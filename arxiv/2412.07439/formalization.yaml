@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2412.07439"
+  description: "Lean 4 formalization of \"Fractional Hardy's inequality for half-spaces in the Heisenberg group\" (arXiv:2412.07439v1), proving the horizontal-singular fractional Hardy inequalities on half-spaces and the whole Heisenberg group on the canonical HeisenbergGroupN carrier under standard Lean axioms."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fractional Hardy's inequality for half-spaces in the Heisenberg group"
+    authors:
+      - "Rama Rawat"
+      - "Haripada Roy"
+    id: "https://arxiv.org/abs/2412.07439v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2412.07439v1"
+    source_category: "arxiv"
+    arxiv: "2412.07439"
+    arxiv_version: "v1"
+    doi: "10.1016/j.jmaa.2025.129674"
+
+classification:
+  arxiv:
+    - "math.FA"
+    - "math.AP"
+  msc2020:
+    - "46E35"
+    - "26D15"
+    - "43A80"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of Sections 1-4 of arXiv:2412.07439v1 (Theorems 1.1 and 1.2, Properties 1-6, Lemmas 2.1, 2.2, 3.1, and 3.2, Appendix boundary-distance estimates, W_0^{s,p,alpha} closure extensions, non-vacuity witnesses, and Case-1 counterexamples/repairs for the two intermediate decomposition lemma discrepancies)."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2412_07439.fractional_hardy_halfSpaceX"
+      file: "Papers/arxiv_2412_07439/HalfSpaceHardy.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2412_07439.fractional_hardy_halfSpaceX_boundaryDist"
+      file: "Papers/arxiv_2412_07439/HalfSpaceHardy.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2412_07439.fractional_hardy_wholeSpace_subcritical"
+      file: "Papers/arxiv_2412_07439/WholeSpaceHardy.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2412_07439.fractional_hardy_wholeSpace_supercritical"
+      file: "Papers/arxiv_2412_07439/WholeSpaceHardy.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2412_07439.fractional_hardy_halfSpaceX_sobolevZero"
+      file: "Papers/arxiv_2412_07439/SobolevHardy.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2412_07439.fractional_hardy_wholeSpace_subcritical_sobolevZero"
+      file: "Papers/arxiv_2412_07439/SobolevHardy.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2412_07439.fractional_hardy_wholeSpace_supercritical_sobolevZero"
+      file: "Papers/arxiv_2412_07439/SobolevHardy.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Two Case-1 intermediate-lemma statement discrepancies in arXiv:2412.07439v1 are formally refuted and repaired while keeping all main theorems unconditional: (1) in Section 2 (main.tex:473-483, 504-506), Lemma 2.1's class range 1 <= k <= 2^(j-1) is empty at j = 0 (empty_halfSpaceClass_zero) and boundary-straddling vertical intervals clip |E_2| below S x_1^(Q-1) |z| (not_lemma_2_1_unrestricted_ell), repaired via interior intervals (lemma_2_1) and a uniform-t refined partition (lemma_2_1_partition) yielding Lemma 2.2 and Theorem 1.1 unconditionally; (2) in Section 3 (main.tex:612-618, 646), Lemma 3.2 prints the inner integration domain as B^c x B^c rather than B^c x B_z(0, r)^c (not_lemma_3_2_literal), repaired in lemma_3_2_asymmetric and lemma_3_2 to yield Theorem 1.2(ii) unconditionally."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

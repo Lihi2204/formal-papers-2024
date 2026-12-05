@@ -1,0 +1,147 @@
+# Continuous and Algebraic Domains in Univalent Foundations (`arXiv:2407.06956`)
+
+Lean 4 formalization of *Continuous and algebraic domains in univalent foundations* by Tom de Jong
+and Martín Hötzel Escardó (`arXiv:2407.06956`, *Journal of Pure and Applied Algebra*, 2025).
+
+## Formalization Notes
+
+Source paper: Tom de Jong and Martín Hötzel Escardó, *Continuous and algebraic domains in univalent
+foundations*, `arXiv:2407.06956` (`submission.tex`), *Journal of
+Pure and Applied Algebra* (2025), DOI: https://doi.org/10.1016/j.jpaa.2025.108072.
+
+All discrepancies recorded below concern minor wording slips in `submission.tex`; in each case the
+intended mathematical statement is clear from the surrounding proof and is formalized alongside a
+counterexample to the literal wording on the paper's carriers.
+
+### 1. Branch order in the introductory WLEM family on `2` (Section 3.1, `submission.tex`, ll. 834–840)
+
+- **Compiled text**: Section 3.1 (lines 834–840) considers the two-element poset $\mathbf{2}$ with
+  $0 \sqsubseteq 1$, a proposition $A$, and "the directed family $A + \mathbf{1} \to \mathbf{2}$
+  that maps the left component to $0$ and the right component to $1$", concluding by case analysis
+  on its supremum that $\neg A$ is decidable ($\neg A \vee \neg\neg A$).
+- **Observation and counterexample**: Because $0 \sqsubseteq 1$ in $\mathbf{2}$ and the right
+  summand $\mathbf{1}$ is always inhabited, the literal map sending $\mathrm{inl} \mapsto 0$ and
+  $\mathrm{inr} \mapsto 1$ constructively has supremum $1$ (`true`) for *every* proposition $A$
+  (`Papers.arxiv_2407_06956.two_left_zero_right_one_has_sup_one` in `BasicDomainTheory.lean`).
+  In particular, at $A = \mathrm{False}$ its supremum is $1$ while $\neg\neg A$ fails
+  (`Papers.arxiv_2407_06956.two_left_zero_right_one_sup_one_not_implies_not_not`).
+- **Resolution**: Swapping the two branches so that $\mathrm{inl} \mapsto 1$ and
+  $\mathrm{inr} \mapsto 0$ yields a directed family
+  (`Papers.arxiv_2407_06956.two_left_one_right_zero_isDirected`) whose supremum implies
+  $\neg A \vee \neg\neg A$ (`Papers.arxiv_2407_06956.two_left_one_right_zero_implies_wlem`).
+
+### 2. Omitted strict-order premise in the definition of density (Section 8.2, `submission.tex`, ll. 3699–3700)
+
+- **Compiled text**: In the Definition of order properties in Section 8.2 (lines 3699–3700), a
+  binary relation ${<}$ on $X$ is defined to be *dense* "if for every $x, y : X$, there exists some
+  $z : X$ such that $x < z < y$", omitting the premise $x < y$; Lemma 8.18
+  (line 3708) then states that $(\mathbb{D}, \prec)$ is dense.
+- **Observation and counterexample**: For any irreflexive transitive relation on an inhabited type
+  — and specifically for $(\mathbb{D}, \prec)$ at $x = y = \mathrm{middle}$ — there is no $z$ with
+  $x \prec z \prec x$ (`Papers.arxiv_2407_06956.dyadics_not_dense_unrestricted` in
+  `Dyadics.lean`). The proof in `submission.tex` (line 3723) explicitly begins with "Suppose that
+  $x \prec y$".
+- **Resolution**: `Papers.arxiv_2407_06956.IsDense` includes the standard premise $x < y$, under
+  which `Papers.arxiv_2407_06956.dyadics_dense` and
+  `Papers.arxiv_2407_06956.dyadics_order_properties` are proved in full.
+
+## Source & Attribution
+
+- **Title**: *Continuous and algebraic domains in univalent foundations*
+- **Author(s)**: Tom de Jong, Martín Hötzel Escardó
+- **Copyright**: Copyright © 2025 Tom de Jong, Martín Hötzel Escardó (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2407.06956 (`arXiv:2407.06956`); DOI: https://doi.org/10.1016/j.jpaa.2025.108072; Journal of Pure and Applied Algebra
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Foundational Notes
+
+All declarations across `Papers/arxiv-2407.06956/` are proved under standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or megatheorems.
+
+Because the source paper develops predicative and constructive domain theory in univalent
+foundations (tracking independent universes $\mathcal{V}$, $\mathcal{U}$, and $\mathcal{T}$ for
+directed indexing, carrier elements, and order truth values), the formalization preserves the
+three-universe stratification explicitly inside Lean 4's Calculus of Inductive Constructions:
+
+- **Universe-stratified domain structures**: `Preorder.{u, t}`, `Poset.{u, t}`, `DCPO.{v, u, t}`,
+  and `PointedDCPO.{v, u, t}` carry explicit universe levels `v` (indexing/smallness universe),
+  `u` (carrier universe), and `t` (truth-value universe via `Omega.{t}`), together with explicit
+  smallness witnesses (`IsSmall`, `LocalSmall`, `WayBelowSmall`).
+- **Data vs. property**: Type-valued structures (`ContinuityData`, `AlgebraicityData`,
+  `SmallBasis`, `SmallCompactBasis`, `DecidableOmega`) are distinguished from their
+  propositionally truncated counterparts (`PropTrunc`, `IsContinuous`, `IsPseudocontinuous`,
+  `IsAlgebraic`, `HasSmallBasis`, `HasSmallCompactBasis`). Non-propositionality of the untruncated
+  data types is established explicitly (`continuityData_not_isProp_example`,
+  `smallCompactBasis_not_isProp_example`).
+- **Foundational principles and Lean 4's `Prop`**: Where the paper states meta-theorems conditioned
+  on `PropositionalResizing`, `SetReplacement`, or `TypeTheoreticChoice` (e.g., Sections 2.5, 6.2,
+  7.3, and 7.4), those principles are defined explicitly and passed as hypotheses in the
+  corresponding equivalences, alongside separate declarations noting when Lean 4's impredicative
+  `Prop` or `Classical.choice` discharges them ambiently. For Proposition 6.5
+  (Section 6.1), Lean's built-in `Eq` satisfies uniqueness
+  of identity proofs (`UIP`) and therefore cannot be equivalent to `DCPOIso` on domains with
+  nontrivial automorphisms (`dcpoIso_not_isProp_continuous_example`); the constructive content is
+  formalized via the equivalence `dcpoIso_equiv_orderEquiv` between dcpo isomorphisms and poset
+  order-equivalences together with `continuousDCPO_eq_iff` and `dcpo_eq_iff_toPoset_eq`.
+
+See `## Formalization Notes` for two minor statement discrepancies in `submission.tex` (Section 3.1
+and Section 8.2) together with their formalized counterexamples and repairs.
+
+## Module Map
+
+- `Papers/arxiv-2407.06956.lean` — Top-level umbrella exporting all 15 modules.
+- `Papers/arxiv-2407.06956/Foundations.lean` — Section 2: finite
+  universe-lifted types, `IsProp`, `IsSet`, `PropTrunc`, constant-map factorization through
+  truncation, `IsSmall`, `Omega`, `Powerset`, `TotalSpace`, set replacement, and propositional
+  resizing.
+- `Papers/arxiv-2407.06956/BasicDomainTheory.lean` — Sections 3.1–3.4: `Preorder`, `Poset`,
+  `posets_are_sets`, `DCPO`,
+  `PointedDCPO`, `LocalSmall`, `omegaDCPO`, `powersetDCPO`, `discreteDCPO`, `ScottContinuous`,
+  `SemidirectedComplete`, `DCPOIso`, `ContinuousRetract`, `Lifting` (`liftingPoset`, `liftingDCPO`),
+  `dcpoProd`, and `dcpoExp` (`exponential_universal_property`).
+- `Papers/arxiv-2407.06956/Bilimits.lean` — Section 3.5: `IsDeflation`,
+  `EPPair`, `DirectedEPDiagram`, `bilimitDCPO`, `bilimitProj`, `bilimitKappa`, `bilimitRho`,
+  `bilimitEmb`, `bilimitEPPair`, universal limit and colimit theorems (`bilimit_isLimit`,
+  `bilimit_isColimit`), and `locally_small_bilimit`.
+- `Papers/arxiv-2407.06956/ScottDInfty.lean` — Section 3.6: stages
+  `scottDInftyStage`, transition ep-pairs, `scottDInfty`, self-exponential isomorphism
+  `scottDInfty_iso_selfExp` ($D_\infty \cong D_\infty^{D_\infty}$), and `scottDInfty_nontrivial`.
+- `Papers/arxiv-2407.06956/WayBelow.lean` — Section 4: `WayBelow`,
+  `IsCompact`, compact elements in `Omega`, `Lifting`, and `Powerset`, `binaryJoin_isCompact`,
+  Kuratowski finiteness and induction, and way-below preservation/reflection along retracts and
+  ep-pairs.
+- `Papers/arxiv-2407.06956/IndCompletion.lean` — Section 5 (core):
+  `IndFam`, `Exceeds`, `indPreorder`, directed completeness of `Ind_v(X)`, `indSupMap`,
+  monotonicity, and left-adjunct families.
+- `Papers/arxiv-2407.06956/Continuity.lean` — Section 5 (end) and Sections 6.1, 6.3:
+  `Approximates`, coincidence with
+  left adjoints to `⊔`, `ContinuityData`, `IsContinuous`, nullary/unary/binary interpolation,
+  closure under retracts, `WayBelowSmall`, `AlgebraicityData`, and `IsAlgebraic`.
+- `Papers/arxiv-2407.06956/Pseudocontinuity.lean` — Section 6.2:
+  `PosetReflection`, `indQuotPoset`, `indSupQuotMap`, `IsPseudocontinuous`, comparison with
+  `IsContinuous` under `TypeTheoreticChoice`, and unique left adjoint on `Ind_v(D)/≈`.
+- `Papers/arxiv-2407.06956/SmallBases.lean` — Section 7: `SmallBasis`,
+  `SmallCompactBasis`, basis interpolation, `subbasis_lemma`, retract closure, `dcpoExp_locallySmall`,
+  small compact bases for `Omega`, `Lifting`, and `Powerset`, the large algebraic dcpo `ordinalDCPO`
+  having no small basis, and the canonical basis of compact elements.
+- `Papers/arxiv-2407.06956/Dyadics.lean` — Section 8.2: inductive dyadic
+  rationals `Dyadic`, decidable equality, sethood, and order properties (`dyadics_order_properties`).
+- `Papers/arxiv-2407.06956/RoundIdealCompletion.lean` — Sections 8.1–8.2:
+  `AbstractBasis`, `RoundIdeal`, `idlDCPO`,
+  `principalIdeal`, way-below characterization in `Idl_v(B, ≺)`, reflexive abstract bases,
+  `idlMediatingMap`, and `dyadicsAbstractBasis`.
+- `Papers/arxiv-2407.06956/IdealPresentations.lean` — Sections 8.1–8.3:
+  bundled small (compact) bases of `idlDCPO`,
+  continuous non-algebraicity of `Idl_{U_0}(Dyadic, ≺)`, `SmallBasis.idlWayBelowIso`,
+  `SmallBasis.idlLeEPPair`, `SmallCompactBasis.idlLeIso`, and presentation corollaries.
+- `Papers/arxiv-2407.06956/ContinuousBilimits.lean` — Section 9.1:
+  `bilimitDCPO_continuityData`,
+  `bilimitDCPO_algebraicityData`, `bilimitDCPO_smallBasis`, and `bilimitDCPO_smallCompactBasis`.
+- `Papers/arxiv-2407.06956/StepFunctions.lean` — Sections 9.2.1–9.2.2 & Section 10 remark:
+  `singleStepFun`, `singleStepHom`, `SupComplete`, `FiniteJoins`, `directification`,
+  `dcpoExp_smallCompactBasis`, and `liftingNat_not_isSupComplete`.
+- `Papers/arxiv-2407.06956/ExponentialBases.lean` — Section 9.2.3: `FiniteJoinClosedBasis`,
+  `SmallBasis.directificationSmallBasis`, `FiniteJoinClosedBasis.idlSupComplete`,
+  `dcpoExp_smallBasis`, `scottDInfty_smallCompactBasis`, and `scottDInfty_isAlgebraic`.

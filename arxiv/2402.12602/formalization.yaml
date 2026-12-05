@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2402.12602"
+  description: "Lean 4 formalization of \"Physically Consistent Modeling of Stacked Intelligent Metasurfaces Implemented with Beyond Diagonal RIS\" (arXiv:2402.12602)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Physically Consistent Modeling of Stacked Intelligent Metasurfaces Implemented with Beyond Diagonal RIS"
+    authors:
+      - "Matteo Nerini"
+      - "Bruno Clerckx"
+    id: "https://arxiv.org/abs/2402.12602"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2402.12602"
+    source_category: "arxiv"
+    arxiv: "2402.12602"
+    arxiv_version: "v2"
+    submitted_date: "2024-02-19"
+    updated_date: "2024-05-13"
+    note: "source_tarball_sha256=84e31b180a263ed08a07b567fc79dc4f1865b11128b6ca3bb18e989f665c4d34"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

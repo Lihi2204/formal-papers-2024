@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2410.06445"
+  description: "Lean 4 formalization of \"On a family of Einstein like Walker metrics\" (arXiv:2410.06445)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On a family of Einstein like Walker metrics"
+    authors:
+      - "Issa Allassane Kaboye"
+      - "Mamadou Ciss"
+      - "Abdoul Salam Diallo"
+    id: "https://arxiv.org/abs/2410.06445"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2410.06445"
+    source_category: "arxiv"
+    arxiv: "2410.06445"
+    arxiv_version: "v1"
+    doi: "10.22098/jfga.2025.16924.1150"
+    venue: "Journal of Finsler Geometry and its Applications Vol. 6, No. 2 (2025), pp 1-11"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

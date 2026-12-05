@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2409.02947"
+  description: "Lean 4 formalization of \"Metric dimensions of bicyclic graphs with potential applications in Supply Chain Logistics\" (arXiv:2409.02947)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Metric dimensions of bicyclic graphs with potential applications in Supply Chain Logistics"
+    authors:
+      - "Muwen Wang"
+      - "Ghulam Haidar"
+      - "Faisal Yousafzai"
+      - "Murad Ul Islam Khan"
+      - "Waseem Sikandar"
+      - "Asad Ul Islam Khan"
+    id: "https://arxiv.org/abs/2409.02947"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2409.02947"
+    source_category: "arxiv"
+    arxiv: "2409.02947"
+    arxiv_version: "v1"
+    submitted_date: "2024-08-29"
+    updated_date: "2024-08-29"
+    venue: "arXiv math.GM (2024)"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

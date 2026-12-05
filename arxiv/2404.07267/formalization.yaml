@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2404.07267"
+  description: "Lean 4 formalization of \"Closed-Loop Model Identification and MPC-based Navigation of Quadcopters: A Case Study of Parrot Bebop 2\" (arXiv:2404.07267)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Closed-Loop Model Identification and MPC-based Navigation of Quadcopters: A Case Study of Parrot Bebop 2"
+    authors:
+      - "Mohsen Amiri"
+      - "Mehdi Hosseinzadeh"
+    id: "https://arxiv.org/abs/2404.07267"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.07267"
+    source_category: "arxiv"
+    arxiv: "2404.07267"
+    arxiv_version: "v1"
+    submitted_date: "2024-04-10"
+    updated_date: "2025-05-01"
+    note: "source_tarball_sha256=3accd890981ced48619845146187f0edd1dc891e7792ac9ee6696dea67b4c6d7"
+
+classification:
+  arxiv:
+    - "cs.RO"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

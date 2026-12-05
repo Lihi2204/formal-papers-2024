@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2404.06768"
+  description: "Lean 4 formalization of \"A new approach to construct minimal linear codes over $\\mathbb{F}_{3}$\" (arXiv:2404.06768)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A new approach to construct minimal linear codes over $\\mathbb{F}_{3}$"
+    authors:
+      - "Wajid M. Shaikh"
+      - "Rupali S. Jain"
+      - "B. Surendranath Reddy"
+      - "Bhagyashri S. Patil"
+      - "Sahar M. A. Maqbol"
+    id: "https://arxiv.org/abs/2404.06768"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.06768"
+    source_category: "arxiv"
+    arxiv: "2404.06768"
+    arxiv_version: "v1"
+    submitted_date: "2024-04-10"
+    venue: "MJMS-2024-0154"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2409.18362"
+  description: "Lean 4 formalization of Xinlong Du and Harsha Honnappa, *Renewal Processes Represented as Doubly Stochastic Poisson Processes* (`arXiv:2409.18362v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms. All declarations live inside `namespace Papers.arxiv_2409_18362`."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Renewal Processes Represented as Doubly Stochastic Poisson Processes"
+    authors:
+      - "Xinlong Du"
+      - "Harsha Honnappa"
+    id: "https://arxiv.org/abs/2409.18362"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2409.18362"
+    source_category: "arxiv"
+    arxiv: "2409.18362"
+    arxiv_version: "v1"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.PR"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

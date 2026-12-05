@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2412.08222"
+  description: "Lean 4 formalization of \"Structured IB: Improving Information Bottleneck with Structured Feature Learning\" (arXiv:2412.08222)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Structured IB: Improving Information Bottleneck with Structured Feature Learning"
+    authors:
+      - "Hanzhe Yang"
+      - "Youlong Wu"
+      - "Dingzhu Wen"
+      - "Yong Zhou"
+      - "Yuanming Shi"
+    id: "https://arxiv.org/abs/2412.08222"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2412.08222"
+    source_category: "arxiv"
+    arxiv: "2412.08222"
+    arxiv_version: "v2"
+    submitted_date: "2025-03-04"
+    updated_date: "2025-04-18"
+    doi: "10.1609/aaai.v39i20.35499"
+    venue: "Proceedings of the AAAI Conference on Artificial Intelligence, 2025, Vol. 39, No. 20"
+    note: "source_tarball_sha256=bff413521d7abce8ee5492658b070f16edc2a00863e24c7ece3bbb262c5a92a2"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "cs.LG"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

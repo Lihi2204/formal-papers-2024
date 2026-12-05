@@ -1,0 +1,155 @@
+# Formalization of `arXiv:2410.06908v1`
+
+Lean 4 formalization of Ivan Gadjev, Parvan Parvanov, and Rumen Uluchev, *Higher Order
+Approximation of Functions by Modified Goodman-Sharma Operators* (`arXiv:2410.06908v1`, `math.CA`).
+
+## Source & Attribution
+
+- **Title**: *Higher Order Approximation of Functions by Modified Goodman-Sharma Operators*
+- **Author(s)**: Ivan Gadjev, Parvan Parvanov, Rumen Uluchev
+- **Copyright**: Copyright © 2024 Ivan Gadjev, Parvan Parvanov, Rumen Uluchev (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2410.06908v1 (`arXiv:2410.06908v1`); arXiv math.CA (2024)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+All definitions, propositions, lemmas, and main theorems (Direct Theorem 1.1, Strong Converse
+Theorem 1.2, and the Section 1 $K$-functional equivalence Remark) of `main.tex`
+(`arXiv:2410.06908v1`, English) are formalized under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`), with zero custom axioms and zero `sorry`s.
+
+An intermediate step in the proof of Lemma 4.2 (Eqs. (4.5) and (4.10),
+`main.tex` lines 779 and 855–860) omits a factor of $2$ in the negative-part correction for
+$b_n(x)$; we formalize explicit counterexamples (`erratum_eq_4_5_counterexample` and
+`erratum_eq_4_10_counterexample`), prove the sharp bound `b_n(x) ≤ 5 n` (`auxiliaryB_le`), and
+recover the paper's exact constant $\widetilde{C} = 6.5 + \sqrt{6}$ (`lemma_4_2`) via sign
+cancellation at $k = 2$ on $(0, 1/n)$ (`auxiliaryD_le`). See [Formalization Notes](#formalization-notes).
+
+In Lemma 4.1 (`main.tex` line 568), applying Eq. (2.6) (`norm_goodmanSharmaOp_sub_le`) to
+$\widetilde{D}^2 f$ uses $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$ (`hf₂ :
+InWeightedSobolevW2Fun (iteratedWeightedSecondDeriv 2 (evalUnit f))`), which we state
+explicitly on `lemma_4_1` and verify automatically for polynomial iterates $\widetilde{U}_n^3 f$
+in the proof of Theorem 1.2.
+
+## Module Map
+
+- [Papers/arxiv_2410_06908.lean](Papers/arxiv_2410_06908/): top-level paper import bundle.
+- [Defs.lean](Papers/arxiv_2410_06908/Defs.lean): `evalUnit`, `bernsteinBasis`, `bernsteinCentralMoment`, `jacobiWeight`,
+  `weightedSecondDerivFun`, `weightedSecondDeriv`, `iteratedWeightedSecondDeriv`,
+  `linftyUnitNorm`, `InWeightedSobolevW2Fun`, `InWeightedSobolevW2`, `InWeightedSobolevW2Zero`,
+  `goodmanSharmaCoeff`, `goodmanSharmaOp`, `modifiedBernsteinBasis`, `modifiedGoodmanSharmaOp`,
+  `goodmanSharmaKFunctional`, `auxiliaryT`, `auxiliaryPhi`, `tailLambda`, `tailTheta`,
+  `bernsteinTypeConst`.
+- [Preliminaries.lean](Papers/arxiv_2410_06908/Preliminaries.lean): Bernstein identities and central moments
+  (`proposition_2_1_a`, `proposition_2_1_b`), `auxiliaryT`/`auxiliaryPhi` identities
+  (`proposition_2_3_a`, `proposition_2_3_b`), and tail bounds (`proposition_2_4`).
+- [GoodmanSharmaOp.lean](Papers/arxiv_2410_06908/GoodmanSharmaOp.lean): linearity, positivity, polynomial reproduction,
+  contraction (`norm_goodmanSharmaOp_le`), Korovkin convergence (`tendsto_goodmanSharmaOp` via
+  `PaperLib.Analysis.Approximation.Korovkin`), and consecutive difference identity
+  (`goodmanSharmaOp_diff_succ`).
+- [GoodmanSharmaProps.lean](Papers/arxiv_2410_06908/GoodmanSharmaProps.lean): Parvanov--Popov integral representation
+  (`weightedSecondDeriv_goodmanSharmaOp_of_mem_W2`), commutativity (`goodmanSharmaOp_comm`),
+  Proposition 2.2 `(a)`–`(g)` (`proposition_2_2_a`..`g`), and Eq. (2.6)
+  (`norm_goodmanSharmaOp_sub_le`).
+- [DirectTheorem.lean](Papers/arxiv_2410_06908/DirectTheorem.lean): operator norm bound (`lemma_3_1`), weighted Sobolev
+  Jackson-type inequality (`lemma_3_2`), and direct approximation theorem (`theorem_1_1`).
+- [VoronovskayaLemma.lean](Papers/arxiv_2410_06908/VoronovskayaLemma.lean): `InWeightedSobolevW2ZeroFun`, pointwise
+  estimate (`abs_modifiedGoodmanSharmaOp_sub_add_tailLambda_le`), and Voronovskaya-type lemma
+  (`lemma_4_1`).
+- [BernsteinDerivBounds.lean](Papers/arxiv_2410_06908/BernsteinDerivBounds.lean): derivative expansion
+  $\widetilde{D}\widetilde{P}_{n,k} = -A_{n,k} + B_{n,k} + C_{n,k}$, estimates for $a_n(x)$ and
+  $c_n(x)$ (`auxiliaryA_eq`, `auxiliaryC_le`), reflection symmetries, and summation by parts for
+  $B_{n,k}$ (`sum_termB_eq`, `auxiliaryB_eq_four_pred_add_two_max`, `termB_neg_imp`).
+- [BernsteinInequality.lean](Papers/arxiv_2410_06908/BernsteinInequality.lean): Bernstein basis peak bounds, negative-part
+  bounds, `erratum_eq_4_10_counterexample`, sharp bounds `auxiliaryB_le` and `auxiliaryD_le`,
+  and Bernstein-type inequality (`lemma_4_2`).
+- [ConverseTheorem.lean](Papers/arxiv_2410_06908/ConverseTheorem.lean): commutativity of $\widetilde{U}_n$ on
+  $C([0, 1])$ (`modifiedGoodmanSharmaOp_comm`), strong converse inequality with universal constants
+  (`theorem_1_2_uniform`) and literal quantifier order (`theorem_1_2`), $K$-functional
+  equivalence Remark (`kFunctional_equiv_modifiedGoodmanSharmaOp`), and Eq. (4.5)
+  counterexample (`erratum_eq_4_5_counterexample`).
+
+## Source-to-Lean Correspondence
+
+| Paper Reference (`main.tex`) | Lean Declaration(s) | Status |
+| :--- | :--- | :--- |
+| Section 1, Eqs. (1.1)–(1.6) | `goodmanSharmaOp`, `bernsteinBasis`, `weightedSecondDeriv`, `modifiedGoodmanSharmaOp`, `modifiedBernsteinBasis`, `goodmanSharmaKFunctional` | Exact |
+| Section 1, Theorem 1.1 | `Papers.arxiv_2410_06908.theorem_1_1` | Proved |
+| Section 1, Theorem 1.2 | `Papers.arxiv_2410_06908.theorem_1_2`, `theorem_1_2_uniform` | Proved |
+| Section 1, Remark (lines 192–195) | `Papers.arxiv_2410_06908.kFunctional_equiv_modifiedGoodmanSharmaOp` | Proved ($k = 16$) |
+| Section 2, Proposition 2.1 (Eqs. (2.1)–(2.5)) | `proposition_2_1_a`, `proposition_2_1_b` | Proved |
+| Section 2, Proposition 2.2 `(a)`–`(g)` (Eq. (2.6)) | `proposition_2_2_a`..`g`, `norm_goodmanSharmaOp_sub_le` | Proved |
+| Section 2, Proposition 2.3 (Eqs. (2.7)–(2.10)) | `auxiliaryT_eq_moment_form`, `deriv_auxiliaryT`, `iteratedDeriv_two_auxiliaryT`, `proposition_2_3_a`, `proposition_2_3_b` | Proved |
+| Section 2, Proposition 2.4 (Eqs. (2.11)–(2.12)) | `proposition_2_4` | Proved |
+| Section 3, Lemma 3.1 (Eq. (3.1)) | `Papers.arxiv_2410_06908.lemma_3_1` | Proved |
+| Section 3, Lemma 3.2 (Eq. (3.2)) | `Papers.arxiv_2410_06908.lemma_3_2` | Proved |
+| Section 4, Lemma 4.1 (Eq. (4.1)) | `Papers.arxiv_2410_06908.lemma_4_1`, `abs_modifiedGoodmanSharmaOp_sub_add_tailLambda_le` | Proved (explicit `hf₂`) |
+| Section 4, Lemma 4.2 (Eq. (4.2)) | `Papers.arxiv_2410_06908.lemma_4_2`, `lemma_4_2_pointwise` | Proved (intermediate Eqs. (4.5), (4.10) repaired in [Formalization Notes](#formalization-notes)) |
+| Section 4, Eqs. (4.5), (4.10) | `erratum_eq_4_5_counterexample`, `erratum_eq_4_10_counterexample`, `auxiliaryB_le`, `auxiliaryD_le` | Refuted & repaired |
+
+## Formalization Notes
+
+Source: Ivan Gadjev, Parvan Parvanov, Rumen Uluchev, *Higher Order Approximation of Functions by
+Modified Goodman-Sharma Operators* (`arXiv:2410.06908v1`, `main.tex`).
+
+### 1. Intermediate negative-part bound for $b_n(x)$ in Lemma 4.2 (Eqs. (4.5) and (4.10), `main.tex` lines 779, 855–860)
+
+- **Location**: `main.tex` (`arXiv:2410.06908v1`), proof of
+  Lemma 4.2, lines 774–781 (Eq. (4.5)) and lines 853–861 (Eq. (4.10)).
+- **Source statements**:
+  1. Line 779 (Eq. (4.5)) asserts that for $k = 1, \ldots, \lfloor (n-1)/2 \rfloor$ and
+     $x \in [\xi_k, k/n]$,
+     $$b_n(x) = 4(n - 1) + \frac{2\varphi(x)}{n} |T_{n,k}'(x) P_{n,k}'(x)|.$$
+  2. Lines 855–860 (Eq. (4.10)) deduce from Eq. (4.5) and
+     $h_k \le h_1 \le n/2$ that
+     $$b_n(x) \le 4(n - 1) + \frac{n}{2} \le 4.5\,n, \qquad x \in [0, 1].$$
+- **Mathematical discrepancy**: By lines 702–704 (Eq. (4.4)),
+  $$S(x) = \sum_{k=0}^n B_{n,k}(x) = 4(n - 1), \qquad
+    B_{n,k}(x) := -\frac{2\varphi(x)}{n} T_{n,k}'(x) P_{n,k}'(x).$$
+  Since $|r| = r + 2\max(-r, 0)$ for every $r \in \mathbb{R}$, the term where $B_{n,k}(x) < 0$
+  contributes $2|B_{n,k}(x)| = 2(-B_{n,k}(x))$ above $S(x)$, rather than $1 \cdot |B_{n,k}(x)|$:
+  $$b_n(x) = \sum_{k=0}^n |B_{n,k}(x)| = 4(n - 1) + 2 \sum_{k=0}^n \max(-B_{n,k}(x), 0).$$
+  For $k = 1$ and $x \in (0, 1/n)$, $B_{n,1}(x) < 0$ and the sharp supremum of $2(-B_{n,1}(x))$
+  approaches $n$ (not $n/2$) as $n \to \infty$ near $x \approx 1/(2n)$.
+- **Formalized counterexamples (proved under standard Lean axioms)**:
+  - `Papers.arxiv_2410_06908.erratum_eq_4_5_counterexample` (`ConverseTheorem.lean`):
+    exhibits $n = 200$, $k = 1$ ($\xi_1 = 0$), and
+    $x = 1/500 \in (\xi_1, 1/n] \subset [\frac{k-1}{n}, \frac{k}{n}]$ with $B_{n,1}(x) < 0$
+    satisfying
+    $$4(n - 1) + |B_{n,1}(x)| < b_n(x).$$
+  - `Papers.arxiv_2410_06908.erratum_eq_4_10_counterexample` (`BernsteinInequality.lean`):
+    exhibits $n = 200$, $x = 1/500 \in (0, 1)$ satisfying
+    $$4.5\,n < b_n(x).$$
+- **Sharp repair and preservation of Lemma 4.2 and downstream theorems**:
+  - `Papers.arxiv_2410_06908.auxiliaryB_eq_four_pred_add_two_max` (`BernsteinDerivBounds.lean`)
+    establishes the exact identity $b_n(x) = 4(n - 1) + 2\sum_{k=0}^n \max(-B_{n,k}(x), 0)$.
+  - `Papers.arxiv_2410_06908.auxiliaryB_le` (`BernsteinInequality.lean`) proves the sharp
+    uniform bound $b_n(x) \le 5\,n$ on $(0, 1)$ for all $n \ge 2$ (split across the cases
+    $x \in (0, 1/n)$ for $n \ge 4$, where $2(-B_{n,1}(x)) \le n$, and the complement, where
+    $2\sum \max(-B_{n,k}(x), 0) \le n/2$).
+  - `Papers.arxiv_2410_06908.auxiliaryD_le` (`BernsteinInequality.lean`) proves that
+    $d_n(x) := \sum_{k=0}^n |-A_{n,k}(x) + B_{n,k}(x)| \le 6.5\,n$ on $(0, 1)$ for all $n \ge 2$,
+    matching the paper's constant $2(n-1) + 4.5\,n < 6.5\,n$ directly on the combined sum by
+    exploiting sign cancellation at $k = 2$ on $(0, 1/n)$ (`termA_two_ge` and `termB_two_ge` show
+    $A_{n,2}(x) \ge n/2$ and $B_{n,2}(x) \ge n/4$, giving at least $n/2$ of cancellation against
+    $|A_{n,2}(x)| + |B_{n,2}(x)|$).
+  - Consequently, Lemma 4.2 (`Papers.arxiv_2410_06908.lemma_4_2`) with the paper's exact
+    constant $\widetilde{C} = 6.5 + \sqrt{6}$, Theorem 1.2
+    (`Papers.arxiv_2410_06908.theorem_1_2` and
+    `Papers.arxiv_2410_06908.theorem_1_2_uniform`), and the Section 1 $K$-functional
+    equivalence Remark (`Papers.arxiv_2410_06908.kFunctional_equiv_modifiedGoodmanSharmaOp`)
+    all hold without modification.
+
+### 2. Explicit $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$ regularity hypothesis in Lemma 4.1 (`main.tex` line 568)
+
+- In `main.tex` line 568, Lemma 4.1 states $f, \widetilde{D} f \in W^2_0(\varphi)[0, 1]$ and
+  $\widetilde{D}^3 f \in L_\infty[0, 1]$, and its proof (line 586) applies Eq. (2.6)
+  (`norm_goodmanSharmaOp_sub_le`) to $\widetilde{D}^2 f$, which requires
+  $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$.
+- We make this implicit regularity explicit on `Papers.arxiv_2410_06908.lemma_4_1` (and
+  `abs_modifiedGoodmanSharmaOp_sub_add_tailLambda_le`) via the hypothesis
+  `hf₂ : InWeightedSobolevW2Fun (iteratedWeightedSecondDeriv 2 (evalUnit f))`, and verify it
+  automatically for the polynomial iterates $\widetilde{U}_n^3 f$ in the proof of Theorem 1.2
+  (`theorem_1_2_uniform`).

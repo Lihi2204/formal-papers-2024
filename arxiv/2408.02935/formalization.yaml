@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2408.02935"
+  description: "Lean 4 formalization of \"Numerical Ergodicity of Stochastic Allen--Cahn Equation driven by Multiplicative White Noise\" (arXiv:2408.02935v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Numerical Ergodicity of Stochastic Allen--Cahn Equation driven by Multiplicative White Noise"
+    authors:
+      - "Zhihui Liu"
+    id: "https://arxiv.org/abs/2408.02935"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2408.02935"
+    source_category: "arxiv"
+    arxiv: "2408.02935"
+    arxiv_version: "v2"
+    updated_date: "2025-11-13"
+    doi: "10.4208/cmr.2024-0042"
+    venue: "Commun. Math. Res. 41 (2025), no. 1, 30--44"
+    note: "source_tarball_sha256=e32413e7a017dae52ffd269f04b5f972d5eaf3e4f168faa2ac53779172962407"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

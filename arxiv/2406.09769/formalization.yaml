@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2406.09769"
+  description: "Lean 4 formalization of \"Approximate Contraction of Arbitrary Tensor Networks with a Flexible and Efficient Density Matrix Algorithm\" (arXiv:2406.09769)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Approximate Contraction of Arbitrary Tensor Networks with a Flexible and Efficient Density Matrix Algorithm"
+    authors:
+      - "Linjian Ma"
+      - "Matthew T. Fishman"
+      - "E. M. Stoudenmire"
+      - "Edgar Solomonik"
+    id: "https://arxiv.org/abs/2406.09769"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2406.09769"
+    source_category: "arxiv"
+    arxiv: "2406.09769"
+    arxiv_version: "v1"
+    submitted_date: "2024-06-14"
+    updated_date: "2024-12-22"
+    doi: "10.22331/q-2024-12-27-1580"
+    venue: "Quantum 8, 1580 (2024)"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

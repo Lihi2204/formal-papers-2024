@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2404.04172"
+  description: "Lean 4 formalization of \"Thermal Area Law in Long-Range Interacting Systems\" (arXiv:2404.04172)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Thermal Area Law in Long-Range Interacting Systems"
+    authors:
+      - "Donghoon Kim"
+      - "Tomotaka Kuwahara"
+      - "Keiji Saito"
+    id: "https://arxiv.org/abs/2404.04172"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2404.04172"
+    source_category: "arxiv"
+    arxiv: "2404.04172"
+    arxiv_version: "v3"
+    submitted_date: "2025-08-04"
+    updated_date: "2025-08-05"
+    doi: "10.1103/PhysRevLett.134.020402"
+    venue: "Phys. Rev. Lett. 134, 020402 (2025)"
+    note: "source_tarball_sha256=b67befe0081559a3249be45da6ee2e239e2318302859da1fffd21d37386705e5"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cond-mat.stat-mech"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

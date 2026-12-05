@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2403.08220"
+  description: "Lean 4 formalization of \"Derivative-informed neural operator acceleration of geometric MCMC for infinite-dimensional Bayesian inverse problems\" (arXiv:2403.08220)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Derivative-informed neural operator acceleration of geometric MCMC for infinite-dimensional Bayesian inverse problems"
+    authors:
+      - "Lianghao Cao"
+      - "Thomas O'Leary-Roseberry"
+      - "Omar Ghattas"
+    id: "https://arxiv.org/abs/2403.08220"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2403.08220"
+    source_category: "arxiv"
+    arxiv: "2403.08220"
+    arxiv_version: "v2"
+    updated_date: "2024-05-20"
+    venue: "arXiv math.NA (2024)"
+    note: "source_tarball_sha256=92c46094f2e9b7e2798ad0e9c6bfb379856689832d3a768a280df727f7d327cf"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

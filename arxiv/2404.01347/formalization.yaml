@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2404_01347"
+  description: "Lean 4 formalization of \"Mining Sequential Patterns in Uncertain Databases Using Hierarchical Index Structure\" (arXiv:2404.01347v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Mining Sequential Patterns in Uncertain Databases Using Hierarchical Index Structure"
+    authors:
+      - "Kashob Kumar Roy"
+      - "Md Hasibul Haque Moon"
+      - "Md Mahmudur Rahman"
+      - "Chowdhury Farhan Ahmed"
+      - "Carson K. Leung"
+    id: "arxiv:2404.01347"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.01347v1"
+    source_category: "arxiv"
+    arxiv: "2404.01347"
+    arxiv_version: "v1"
+    language: "en"
+    note: "arXiv:2404.01347v1 open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
+
+classification:
+  arxiv:
+    - "cs.DB"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

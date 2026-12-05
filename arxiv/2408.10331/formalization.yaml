@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2408.10331"
+  description: "Lean 4 formalization of \"Revisiting Dice Relabeling using Cyclotomic Polynomials\" (arXiv:2408.10331)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Revisiting Dice Relabeling using Cyclotomic Polynomials"
+    authors:
+      - "Yikai Chao"
+      - "Josh Gabel"
+      - "Carlye Larson"
+      - "George David Nasr"
+    id: "https://arxiv.org/abs/2408.10331"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2408.10331"
+    source_category: "arxiv"
+    arxiv: "2408.10331"
+    arxiv_version: "v2"
+    submitted_date: "2024-08-19"
+    updated_date: "2024-12-06"
+    note: "source_tarball_sha256=c17ec479c967c363ded2c2194a67a666da97ce0a647000df95631e52b4ddaec0"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes (Lemma 3.12, Eq. 3.8, Corollary 5.2, Example 5.8, Remark 6.3)"
+
+review:
+  status: "agent-reviewed"

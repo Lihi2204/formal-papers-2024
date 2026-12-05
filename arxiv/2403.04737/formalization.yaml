@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2403.04737"
+  description: "Lean 4 formalization of \"Assessing the query complexity limits of quantum phase estimation using symmetry aware spectral bounds\" (arxiv:2403.04737)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Assessing the query complexity limits of quantum phase estimation using symmetry aware spectral bounds"
+    authors:
+      - "Cristian L. Cortes"
+      - "Dario Rocca"
+      - "Jerome Gonthier"
+      - "Pauline J. Ollitrault"
+      - "Robert M. Parrish"
+      - "Gian-Luca R. Anselmetti"
+      - "Matthias Degroote"
+      - "Nikolaj Moll"
+      - "Raffaele Santagati"
+      - "Michael Streif"
+    id: "arxiv:2403.04737"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2403.04737"
+    source_category: "arxiv"
+    arxiv: "2403.04737"
+    language: "en"
+    note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

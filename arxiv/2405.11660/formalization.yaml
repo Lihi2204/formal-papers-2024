@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2405.11660"
+  description: "Lean 4 formalization of \"On a Conjecture by Hayashi on Finite Connected Quandles\" (arxiv:2405.11660)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On a Conjecture by Hayashi on Finite Connected Quandles"
+    authors:
+      - "António Lages"
+      - "Pedro Lopes"
+    id: "arxiv:2405.11660"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2405.11660"
+    source_category: "arxiv"
+    arxiv: "2405.11660"
+    arxiv_version: "v2"
+    doi: "10.26493/1855-3974.3529.4e5"
+    venue: "Ars Math. Contemp."
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "20N99"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Full formalization of all definitions, lemmas, propositions, theorems, and corollaries in arXiv:2405.11660 (Sections 1-4)."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

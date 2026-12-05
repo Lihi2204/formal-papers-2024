@@ -1,0 +1,40 @@
+# Centralizers in the Plactic Monoid (`arXiv:2410.20460v1`)
+
+Lean 4 formalization of Bruce E. Sagan and Alexander N. Wilson, *"Centralizers in the plactic monoid"* (`arXiv:2410.20460v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Formalization Notes
+
+1. **Boundary case $n = r$ in Theorem 5.5 and Corollary 5.6(b)–(c)** (`main.tex`, lines 1104–1170, `arXiv:2410.20460v1`):
+   - **Note**: Theorem 5.5 states that for fixed $n \ge r$ and all $m \ge n$, $c_{n, m}(u)$ is a polynomial in $m$ of degree $n - r$ with leading coefficient $1 / (n - r)!$; Corollary 5.6(b) and (c) specialize this to $u = 12$ ($r = 2$, $n \ge 2$) and $u = k(k - 1)\dots 1$ ($r = k$, $n \ge k$). In the proof (lines 1144–1148), the unique partition $\lambda \vdash n$ achieving $n'' = n - r$ is asserted to be $\lambda = (1^n)$. When $n = r$, however, $n - r = 0$, so *every* partition $\lambda \vdash r$ has $n'' = 0 = n - r$ and contributes a constant term $g_m^\lambda f^\lambda \ge 0$ to the degree-$0$ polynomial $c_{r, m}(u)$. Consequently, while $c_{r, m}(u)$ is indeed a constant polynomial of degree $0 = n - r$ for all $m \ge r$, its constant value (leading coefficient) is $\sum_{\lambda \vdash r} g_r^\lambda f^\lambda$, which equals $1 / (r - r)! = 1$ only when $r = 1$ (or when a single partition contributes) and can exceed $1$ for $n = r \ge 2$.
+   - **Counterexample**: Take $r = 2$, $n = 2$, and $u = 21$ (`descSeq (2 : ℕ+) 2 = [2, 1]`), which satisfies the hypothesis of Theorem 5.5 with $r = 2$ by Theorem 4.3. For every $m \ge 2$, every word $w \in [2]^2$ has insertion tableau with entries at most $2$ in its first two rows, so all four words $11, 12, 21, 22$ lie in $C(21)$, yielding $c_{2, m}(21) = 4 \ne 1 = 1 / (2 - 2)!$ (similarly, for $u = 12$ and $n = 2$, $c_{2, m}(12) = 2 \ne 1$ for all $m \ge 2$). Formalized in `Papers.arxiv_2410_20460.centralizerCount_two_descSeq_two_eq_four` (`Papers/arxiv_2410_20460/Polynomiality.lean`).
+   - **Formalized statement**: Restrict the leading-coefficient formula $1 / (n - r)!$ to $n \ge r + 1$ (formalized in `Papers.arxiv_2410_20460.exists_poly_centralizerCount_of_gt`, with corollary specializations `exists_poly_centralizerCount_one` for $n \ge 1$, `exists_poly_centralizerCount_one_two` for $n \ge 3$, and `exists_poly_centralizerCount_descSeq` for $n \ge k + 1$), and record separately that at $n = r \ge 1$, $c_{r, m}(u)$ equals the constant polynomial $c_{r, r}(u) \ge 1$ of degree $0$ for all $m \ge r$ (`Papers.arxiv_2410_20460.exists_poly_centralizerCount_eq_rank_poly`).
+
+## Source & Attribution
+
+- **Title**: *Centralizers in the plactic monoid*
+- **Author(s)**: Bruce E. Sagan, Alexander N. Wilson
+- **Copyright**: Copyright © 2024 Bruce E. Sagan, Alexander N. Wilson (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2410.20460 (`arXiv:2410.20460v1`); arXiv math.CO (2024)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Overview
+
+This formalization covers every compiled definition, lemma, proposition, theorem, corollary, and open conjecture in Sections 1–6 of `arXiv:2410.20460v1` inside `namespace Papers.arxiv_2410_20460`, built on canonical carriers for words (`List ℕ+`), Knuth equivalence and the plactic monoid (`Plactic.KnuthEquiv`, `Plactic.PlacticMonoid`), Schensted row and column insertion (`Plactic.insertionTableau`, `Plactic.colInsert`, `Plactic.transposeTableau`), semistandard Young tableaux (`SemistandardYoungTableau`), the Bender–Knuth involution (`SemistandardYoungTableau.benderKnuth`), Greene's theorem (`Plactic.greeneInc`), and Stanley's labeled $(P, \omega)$-partitions (`Order.IsPPartition`, `Order.pPartitionPoly`).
+
+- **Unconditional results (Sections 1–5 and Section 6 lemma/implications)**: All proved theorems, lemmas, and corollaries are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- **Open conjectures (Section 6)**: The four open conjectures in Section 6 are formalized as named `Prop` predicates (`ConjectureMaxRowBound`, `ConjecturePowerInclusionStability`, `ConjecturePowerEqualityStability`, `ConjectureCentralizerOneBinomial`, and `ConjectureReverseComplementCentralizer`), together with the paper's proved implications between them and the proved shape-preservation lemma for $m$-evacuation (`map_length_evacuationTableau_eq`).
+- **Boundary clarification (`## Formalization Notes`)**: In Theorem 5.5 and Corollary 5.6(b)–(c), the leading-coefficient formula $1 / (n - r)!$ holds for all $n \ge r + 1$ (and for $n = r = 1$), whereas at the boundary $n = r \ge 2$ the count $c_{r, m}(u)$ is a positive constant polynomial of degree $0 = n - r$ that can exceed $1$ (for instance, $c_{2, m}([2, 1]) = 4$ for all $m \ge 2$). Both the sharp $n \ge r + 1$ theorem and the $n = r$ constant-polynomial statement are formalized.
+
+## Module Structure
+
+| Source Section / Item | Lean Module | Key Declarations |
+|:--- |:--- |:--- |
+| Section 1 (Eq. (1)), Section 2 (Lemma 2.1, Corollary 2.2, Lemma 2.3), & Eq. (2) | [`Papers/arxiv_2410_20460/Necessary.lean`](Papers/arxiv_2410_20460/Necessary.lean) | `centralizer`, `centralizerCount`, `centralizerCount_eq_sum_partition`, `rowMultiplicity_dominates_append_cons`, `rowMultiplicity_eq_of_mem_centralizer`, `rowInsertTrace_ne_of_mem_centralizer`, `le_of_mem_row_of_sublist_descSeq` |
+| Section 3 (Theorems 3.1, 3.2, Corollary 3.3, Theorems 3.4, 3.5) | [`Papers/arxiv_2410_20460/ShortWords.lean`](Papers/arxiv_2410_20460/ShortWords.lean) | `mem_centralizer_singleton_iff_row`, `mem_centralizer_singleton_iff_col`, `mem_centralizer_one_iff_row_zero`, `mem_centralizer_one_iff_lwi`, `IsYamanouchi`, `mem_centralizer_one_iff_isYamanouchi`, `mem_centralizer_one_two_iff_col`, `mem_centralizer_two_one_two_iff_col` |
+| Section 4 (Lemma 4.1, Theorems 4.2, 4.3) | [`Papers/arxiv_2410_20460/LongWords.lean`](Papers/arxiv_2410_20460/LongWords.lean) | `wordPow`, `centralizer_subset_centralizer_wordPow`, `centralizer_replicate_eq`, `mem_centralizer_descSeq_iff` |
+| Section 5, part 1 (Theorem 5.1, Corollaries 5.2, 5.3, Theorem 5.4) | [`Papers/arxiv_2410_20460/Enumeration.lean`](Papers/arxiv_2410_20460/Enumeration.lean) | `kroneckerDelta`, `centralizerCount_singleton`, `centralizerCount_replicate`, `centralizerCount_two_one_eq_centralBinom`, `centralizerCount_two_two_eq_centralBinom`, `pPartitionSeries_mul_one_sub_X_pow` |
+| Section 5, part 2 (Theorem 5.5, Corollary 5.6, Theorem 5.7) | [`Papers/arxiv_2410_20460/Polynomiality.lean`](Papers/arxiv_2410_20460/Polynomiality.lean) | `exists_poly_centralizerCount_of_gt`, `exists_poly_centralizerCount_eq_rank`, `centralizerCount_two_descSeq_two_eq_four`, `exists_poly_centralizerCount_one`, `exists_poly_centralizerCount_one_two`, `exists_poly_centralizerCount_descSeq`, `centralizerCount_one_eq_one` … `centralizerCount_eight_eq` |
+| Section 6 (Conjectures 6.1, 6.2, 6.3, Lemma 6.4, Conjecture 6.5) | [`Papers/arxiv_2410_20460/Conjectures.lean`](Papers/arxiv_2410_20460/Conjectures.lean) | `ConjectureMaxRowBound`, `le_of_mem_row_of_sublist_descSeq_of_conjectureMaxRowBound`, `ConjecturePowerInclusionStability`, `ConjecturePowerEqualityStability`, `logConcave_isUnimodal`, `ConjectureCentralizerOneBinomial`, `map_length_evacuationTableau_eq`, `isTableauRows_splitEvacuationTableau`, `ConjectureReverseComplementCentralizer` |
+| Top-level export | [`Papers/arxiv_2410_20460.lean`](Papers/arxiv_2410_20460/) | Re-exports all modules in `Papers.arxiv_2410_20460` |

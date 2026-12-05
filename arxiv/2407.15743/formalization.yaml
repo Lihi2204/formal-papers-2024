@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2407_15743"
+  description: "Lean 4 formalization of \"Cache-Aided MIMO Communications: DoF Analysis and Transmitter Optimization\" (arxiv:2407.15743)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Cache-Aided MIMO Communications: DoF Analysis and Transmitter Optimization"
+    authors:
+      - "Mohammad NaseriTehrani"
+      - "MohammadJavad Salehi"
+      - "Antti Tölli"
+    id: "arxiv:2407.15743"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2407.15743"
+    source_category: "arxiv"
+    arxiv: "2407.15743"
+    arxiv_version: "v3"
+    submitted_date: "2025-11-14"
+    updated_date: "2025-11-17"
+    note: "source_tarball_sha256=c2d1e172d2accfd77dc0e9b395c817514032a34e7c60fe648d3028a5928018b1"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

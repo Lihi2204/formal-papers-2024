@@ -1,0 +1,77 @@
+# Optimal Communication Complexity of Chained Index (`arXiv:2404.07026`)
+
+Lean 4 (`v4.36.0`) formalization of Janani Sundaresan, *Optimal Communication Complexity of Chained Index* (`arXiv:2404.07026v2`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Source & Attribution
+
+- **Title**: *Optimal Communication Complexity of Chained Index*
+- **Author(s)**: Janani Sundaresan
+- **Copyright**: Copyright © 2024 Janani Sundaresan (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2404.07026v2 (`arXiv:2404.07026v2`, updated 2024-05-30)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Formalization License**: Apache License 2.0 (Apache-2.0) (https://www.apache.org/licenses/LICENSE-2.0) for the Lean 4 formalization code and documentation, in accordance with `formalization.yaml`.
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview
+
+The paper establishes the optimal $\Omega(n - k \log n)$ randomized communication complexity lower bound for the $k$-player one-way blackboard **Chained Index** problem ($\mathrm{chain}_{n,k}$) and its stronger prefix-revealing variant **Augmented Chained Index** ($\mathrm{aug\text{-}chain}_{n,k}$), resolving the conjecture of Cormode, Dark, and Konrad (2019) in the natural regime $k \log n = o(n)$. It also derives tight streaming space lower bounds for $\alpha$-approximate Maximum Independent Set in vertex-arrival streams and $(1/2 + \varepsilon)$-approximate monotone submodular maximization under a cardinality constraint, and includes an appendix protocol achieving $\Omega(1/\sqrt{k})$ advantage for $\mathrm{index}_n$ in $O(n/k)$ bits of communication.
+
+All declarations live inside `namespace Papers.arxiv_2404_07026` and are re-exported by `Papers/arxiv_2404_07026.lean`.
+
+## Module Structure
+
+| Module | Contents |
+| :--- | :--- |
+| `Papers/arxiv_2404_07026.lean` | Root re-export of all nine submodules. |
+| `Papers/arxiv_2404_07026/Prelims.lean` | Binary entropy in bits, sharp Stirling binomial bounds (**Fact 2.1**), Shannon entropy and conditional entropy identities (**Fact 2.4**), binary Fano's inequality (**Proposition 2.5**), and Kraft–Gibbs prefix-free entropy bounds. |
+| `Papers/arxiv_2404_07026/Model.lean` | Multi-player one-way blackboard protocols (`BlackboardProtocol`), prefix-free binary message trees (`MsgTree`), `RandomizedCost` instantiation, private-to-public coin reduction, private-message-to-blackboard translation, and definitions of `chain_{n,k}` (**Definition 1.1**, **Definition 3.1**), **Conjecture 1.2**, and `aug-chain_{n,k}` (**Definition 3.11**). |
+| `Papers/arxiv_2404_07026/BiasedIndexAlt.lean` | Balanced strings $L_{n/2}$, hard biased-index distribution $\mathcal{D}_\theta$ (**Definition 3.5**), de-correlated alternate distribution $\mathcal{D}'_b$, and **Claims 3.7, 3.8, 3.10** and **Observation 3.9**. |
+| `Papers/arxiv_2404_07026/BiasedIndex.lean` | Exact two-integer convex mixture of $\mathcal{D}'_{b_0}$ and $\mathcal{D}'_{b_1}$ with elementary binary-entropy Jensen gap, proving **Claim 3.12** (`clm:bias-aug-ind`) and **Lemma 3.6** (`lem:bias-ind`) for all even $n \ge 2$ and all $\theta \in [-1/2, 1/2]$. |
+| `Papers/arxiv_2404_07026/LowerBound.lean` | Hard input distributions, **Observation 3.2**, **Claim 3.3**, **Lemma 3.4** (both sharp $2/n$ and literal $12/n$ bounds), **Theorem 2** (`thm:aug-chain-lb`), **Theorem 1** (`thm:main`), `ℕ∞` complexity bounds, and non-vacuity witness `chain_nonvacuity_witness`. |
+| `Papers/arxiv_2404_07026/IndexUpperBound.lean` | Appendix A protocol for $\mathrm{index}_n$: **Observation A.1** (`obs:dist-ind-uniform`), **Claim A.2** (`clm:anti-conc-bin`), and **Lemma A.3** (`lem:proof-index-ub`) yielding $O(n/k)$ communication with advantage $\Omega(1/\sqrt{k})$. |
+| `Papers/arxiv_2404_07026/SubmodularCoverage.lean` | Hierarchical weighted-coverage monotone submodular family via `Cslib.Algorithms.Lean.Submodular.weightedCoverage`, prefix-visibility, completeness $= 1$, soundness $\le 1/2 + (2 + \log \ell)/\sqrt{\ell}$, and threshold $\ell_0 = \max(2, \lceil (12/\varepsilon)^4 \rceil)$. |
+| `Papers/arxiv_2404_07026/ApplicationsMIS.lean` | Prime-field affine-line graph reduction (**Proposition 4.1**), vertex-arrival MIS space lower bound (**Corollary 4.2**), and non-vacuity witness `vertexArrivalMIS_nonvacuity_witness`. |
+| `Papers/arxiv_2404_07026/ApplicationsSubmodular.lean` | Value-oracle streaming submodular maximization reduction (**Proposition 4.3**), space lower bound (**Corollary 4.4**), and non-vacuity witness `streamingSubmodular_nonvacuity_witness`. |
+
+## Formalization Map
+
+| Paper Item | Source Location | Lean Declaration (`Papers.arxiv_2404_07026.*`) | Module | Status | Axioms | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Definition 1.1 / Definition 3.1 ($\mathrm{chain}_{n,k}$) | `intro.tex:11-16`, `lb.tex:18-32` | `ChainInput`, `ChainPromise`, `ChainRel`, `chainRandCC`, `PrivateMessageProtocol.toBlackboard` | `Model` | Formalized | Standard Lean axioms | Both blackboard and private-message formulations linked via `toBlackboard`. |
+| Conjecture 1.2 (Cormode–Dark–Konrad) | `intro.tex:35-37` | `cormodeDarkKonradConjecture` | `Model` | Formalized | Standard Lean axioms | Stated as a `Prop` definition on `blackboardRandomizedCost`. |
+| Theorem 1 (`thm:main`, $\mathrm{chain}_{n,k}$ lower bound) | `intro.tex:46-48`, `lb.tex:41-43` | `chain_comm_lower_bound`, `chainRandCC_ge_linear`, `chain_nonvacuity_witness` | `LowerBound` | Proved | Standard Lean axioms | Proves $n/75 - k \log_2 n \le s$ and $1 \le s$ for all $n, k \ge 1$; witnessed for all $n, k \ge 1$. |
+| Fact 2.1 (`fact:binom-lower-bound`) | `prelim.tex:19-24` | `choose_bounds_stirling`, `choose_bounds_stirling_sharp` | `Prelims` | Proved | Standard Lean axioms | Proved for all $1 \le q \le p - 1$ with corrected numerator $p$ (see Notes). |
+| Definition 2.2 (`def:rand-cc`) | `prelim.tex:83-85` | `BlackboardProtocol`, `blackboardRandomizedCost`, `randCommComplexity`, `PrivatePublicProtocol.toPublicCoin` | `Model` | Formalized | Standard Lean axioms | Instantiates `Cslib.RandomizedCost`; proves private+public coins reduce to public coins. |
+| Definition 2.3 (`def:entropy`) | `prelim.tex:95-105` | `Cslib.Probability.PMF.entropy`, `conditionalEntropy`, `condEntropyOnEvent`, `binEntropyBits` | `Prelims` | Formalized | Standard Lean axioms | Reuses `CslibFrontier.Probability.Entropy` directly. |
+| Fact 2.4 (`fact:en-mi-facts`) | `prelim.tex:107-119` | `entropy_bounds`, `condEntropy_le_entropy`, `condEntropy_eq_entropy_iff_indep`, `entropy_chain_rule`, `condEntropy_chain_rule`, `entropy_subadditive`, `condEntropy_subadditive` | `Prelims` | Proved | Standard Lean axioms | Covers all four parts (bounds, conditioning, chain rule, subadditivity) plus independence equality. |
+| Proposition 2.5 (`prop:fanos`, Fano) | `prelim.tex:138-143` | `fano_binary` | `Prelims` | Proved | Standard Lean axioms | Derived via `CslibFrontier.Probability.Entropy.Fano`. |
+| Observation 3.2 (`obs:indep-sigma-Z`) | `lb.tex:84-89` | `chainHardDist_cond_indep` | `LowerBound` | Proved | Standard Lean axioms | Conditional independence of $(X_i, \sigma_i)$ from $\Gamma_{< i}$ given $Z = z$. |
+| Claim 3.3 (`clm:entropy-low`) | `lb.tex:104-115` | `chainHardDist_entropy_low`, `augChainHardDist_entropy_low` | `LowerBound` | Proved | Standard Lean axioms | Proves $H(Z \mid \Gamma) \le 24/25$ for both `chain` and `aug-chain`. |
+| Lemma 3.4 (`lem:dist-ub`) | `lb.tex:119-123` | `chain_dist_entropy_lower_bound`, `augChain_dist_entropy_lower_bound` | `LowerBound` | Proved | Standard Lean axioms | Proves both sharp $2/n$ and literal $12/n$ bounds (see Notes). |
+| Definition 3.5 (`def:bias-index`) | `lb.tex:143-147` | `balancedStrings`, `balancedPairsWithBit`, `biasedIndexDist`, `biasedIndexAltDist` | `BiasedIndexAlt` | Formalized | Standard Lean axioms | Exact distributions $\mathcal{D}_\theta$ and $\mathcal{D}'_b$ on balanced strings. |
+| Lemma 3.6 (`lem:bias-ind`) | `lb.tex:154-159` | `biasedIndex_entropy_lower_bound` | `BiasedIndex` | Proved | Standard Lean axioms | Proves exact $\log_2 n$ bound for all even $n \ge 2$, $\theta \in [-1/2, 1/2]$ (see Notes). |
+| Claim 3.7 (`clm:prob-sample-D1`) | `lb.tex:252-270` | `biasedIndexDist_snd_apply`, `biasedIndexDist_map_Y` | `BiasedIndexAlt` | Proved | Standard Lean axioms | Exact point mass of $(Y, \rho)$ under $\mathcal{D}_\theta$ and uniform marginal of $Y$. |
+| Claim 3.8 (`clm:cD-two-same`) | `lb.tex:272-310` | `biasedIndexAltDist_map_eq` | `BiasedIndexAlt` | Proved | Standard Lean axioms | Exact pushforward identity $\mathcal{D}'_b \mapsto \mathcal{D}_{\theta_b}$. |
+| Observation 3.9 (`obs:ind-cond-M-T`) | `lb.tex:313-318` | `biasedIndexAltDist_indep_cond_T` | `BiasedIndexAlt` | Proved | Standard Lean axioms | Independence of $Y$ and $\rho$ conditioned on $T$. |
+| Claim 3.10 (`clm:entropy-large`) | `lb.tex:322-340` | `biasedIndexAltDist_condEntropy_Y_given_T` | `BiasedIndexAlt` | Proved | Standard Lean axioms | Both exact $\log_2 \binom{b}{n/2}$ identity and Stirling lower bound. |
+| Definition 3.11 (`def:aug-chain`) | `augchain.tex:10-24` | `AugRev`, `stringPrefix`, `augReveal`, `AugChainInput`, `AugChainPromise`, `AugChainRel`, `augChainRandCC` | `Model` | Formalized | Standard Lean axioms | Reveals $(\sigma_i, X_i(< \sigma_i))$ for each player $i$ (see Notes). |
+| Theorem 2 (`thm:aug-chain-lb`) | `augchain.tex:35-37` | `augChain_comm_lower_bound`, `augChainRandCC_ge_linear` | `LowerBound` | Proved | Standard Lean axioms | Proves $n/75 - k \log_2 n \le s$ and $1 \le s$ for all $n, k \ge 1$. |
+| Claim 3.12 (`clm:bias-aug-ind`) | `augchain.tex:49-80` | `biasedAugIndex_entropy_lower_bound`, `biasedIndexAltDist_aug_lower_bound` | `BiasedIndex` | Proved | Standard Lean axioms | Augmented biased-index entropy lower bound for all even $n \ge 2$, $\theta \in [-1/2, 1/2]$. |
+| Proposition 4.1 (`prop:chain-ind-sets`) | `applications.tex:18-20` | `VertexArrivalAlg`, `ApproximatesMIS`, `chain_of_vertexArrivalMIS` | `ApplicationsMIS` | Proved | Standard Lean axioms | Complete prime-field affine-line graph reduction via Bertrand's postulate. |
+| Corollary 4.2 (`cor:ind-sets`) | `applications.tex:25-27` | `vertexArrivalMIS_space_lower_bound`, `vertexArrivalMIS_nonvacuity_witness` | `ApplicationsMIS` | Proved | Standard Lean axioms | Proves $\Omega(n^2/\alpha^5 - \log n)$ space lower bound; witnessed by `vertexArrivalMIS_nonvacuity_witness`. |
+| Proposition 4.3 (`prop:chain-submod-maxim`) | `applications.tex:47-50` | `SubmodularStreamAlg`, `ApproximatesSubmodular`, `covObj`, `chain_of_streamingSubmodular` | `SubmodularCoverage`, `ApplicationsSubmodular` | Proved | Standard Lean axioms | Complete hierarchical weighted-coverage family and parallel streaming reduction. |
+| Corollary 4.4 (`cor:submod-max-chain`) | `applications.tex:54-56` | `streamingSubmodular_space_lower_bound`, `streamingSubmodular_nonvacuity_witness` | `ApplicationsSubmodular` | Proved | Standard Lean axioms | Proves $\Omega(|V|\varepsilon/\ell^2 - \varepsilon \log |V|)$ space lower bound; witnessed by `streamingSubmodular_nonvacuity_witness`. |
+| Observation A.1 (`obs:dist-ind-uniform`) | `index-ub.tex:25-30` | `indexTransform_uniform`, `indexTransform_fst_uniform` | `IndexUpperBound` | Proved | Standard Lean axioms | Joint uniformity of masked string $Y$ and permuted index $P(\sigma)$. |
+| Claim A.2 (`clm:anti-conc-bin`) | `index-ub.tex:34-55` | `binomial_anti_concentration` | `IndexUpperBound` | Proved | Standard Lean axioms | Explicit anti-concentration bound with finite-$t$ condition (see Notes). |
+| Lemma A.3 (`lem:proof-index-ub`) | `index-ub.tex:57-94` | `indexPubProtocol`, `indexPubProtocol_solves`, `indexPubProtocol_solves_antiConc`, `index_randCC_upper_bound` | `IndexUpperBound` | Proved | Standard Lean axioms | Unconditional all-$t \ge 1$ majority-block protocol with advantage $\ge 1/(2\sqrt{t})$ in $m = n/t$ bits. |
+
+## Formalization Notes
+
+The following minor typographical and finite-regime details in the compiled TeX source (`arXiv:2404.07026v2`) were noted and handled rigorously during formalization:
+
+1. **Typographical numerator in Fact 2.1 (`prelim.tex:22`)**: The displayed Stirling inequality writes $\sqrt{\frac{n}{8q(p-q)}}$ and $\sqrt{\frac{n}{\pi q(p-q)}}$ with $n$ instead of $p$ in the numerators inside the square roots. The formalization proves the intended MacWilliams–Sloane inequalities with $p$ in `choose_bounds_stirling` and the sharper constant $2\pi$ in `choose_bounds_stirling_sharp`.
+2. **Integrality of $b = n/(1+2\theta)$ and $\log n$ vs. $2\log n$ in Lemma 3.6 (`lb.tex:157, 237, 373`)**: The proof of `lem:bias-ind` treats $b = n/(1+2\theta)$ as an integer and concludes with additive error $(2/n)(H(M) + 2\log n)$ (`lb.tex:373`), whereas the theorem statement writes $(2/n)(H(M) + \log n)$ (`lb.tex:157`). Our formalization proves the exact stated bound with $1 \cdot \log_2 n$ unconditionally for all even $n \ge 2$ and all real $\theta \in [-1/2, 1/2]$ by taking a convex mixture of the two bracketing integers $b_0 = \lfloor m/p \rfloor$ and $b_1 \in \{b_0, b_0 + 1\}$ and bounding the binary-entropy Jensen gap by $\Delta = m/b_0 - m/b_1 \le 2/n$ (`biasedAugIndex_entropy_lower_bound`, `biasedIndex_entropy_lower_bound`).
+3. **Constant $2/n$ vs. $12/n$ in Lemma 3.4 (`lb.tex:121, 173`)**: The statement of `lem:dist-ub` writes $12/n$ while its inductive proof yields the sharper factor $2/n$; `chain_dist_entropy_lower_bound` establishes both bounds. For variable-length non-oblivious blackboard protocols, the Kraft–Gibbs prefix-free tree inequality (`BlackboardProtocol.sum_condEntropy_msg_le_cost`) bounds $\sum_j H(M_j \mid \Gamma_{< j}) \le s$ directly by the worst-case communication cost $s$.
+4. **Index subscript typo in Definition 3.11 (`augchain.tex:22`)**: The prose definition of $\mathrm{aug\text{-}chain}_{n,k}$ writes $X_{i-1}(< \sigma_{i-1})$ where the protocol and proof (`augchain.tex:49-80`) reveal $X_i(< \sigma_i)$ alongside $\sigma_i$ after player $i$ speaks. The formalization (`AugChainPromise`, `augReveal`) matches the intended per-round prefix $X_i(< \sigma_i)$.
+5. **Small-$t$ regime in Claim A.2 (`index-ub.tex:34-38`)**: The open interval $|k - t/2| < c\sqrt{t}$ can contain up to $2c\sqrt{t} + 1$ integers, so when $0 < c\sqrt{t} < 2$ the additive $+1$ term prevents the bound $2c$ from holding without a minimum size condition. `Papers.arxiv_2404_07026.binomial_anti_concentration_small_t_counterexample` verifies the concrete counterexample at $t = 2$, $c = 1/5$ (where $k = 1$ has probability $1/2 > 2/5$), `binomial_anti_concentration` proves the sharp bound under $c = 0 \lor 4 \le c^2 t$ (using $\sqrt{2/\pi} \le 4/5$), and `indexPubProtocol_solves` additionally proves **Lemma A.3** unconditionally for every $t \ge 1$ via the exact binomial mean absolute deviation identity.

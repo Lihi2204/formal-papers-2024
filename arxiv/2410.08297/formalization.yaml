@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2410.08297"
+  description: "Lean 4 formalization of \"Matrix-Free Stochastic Calculation of Operator Norms Without Using Adjoints\" (arXiv:2410.08297)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Matrix-Free Stochastic Calculation of Operator Norms Without Using Adjoints"
+    authors:
+      - "Jonas Bresch"
+      - "Dirk A. Lorenz"
+      - "Felix Schneppe"
+      - "Maximilian Winkler"
+    id: "https://arxiv.org/abs/2410.08297"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2410.08297"
+    source_category: "arxiv"
+    arxiv: "2410.08297"
+    arxiv_version: "v3"
+    submitted_date: "2025-12-03"
+    updated_date: "2025-12-04"
+    doi: "10.1137/25m1772277"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

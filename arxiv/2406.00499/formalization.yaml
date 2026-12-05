@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2406.00499"
+  description: "Lean 4 formalization of \"Conformal Transformation of Kernels: A Geometric Perspective on Text Classification\" (arXiv:2406.00499)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Conformal Transformation of Kernels: A Geometric Perspective on Text Classification"
+    authors:
+      - "Ioana Rădulescu"
+      - "Alexandra Băicoianu"
+      - "Adela Mihai"
+    id: "https://arxiv.org/abs/2406.00499"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2406.00499"
+    source_category: "arxiv"
+    arxiv: "2406.00499"
+    arxiv_version: "v1"
+    submitted_date: "2024-06-01"
+    updated_date: "2026-10-06"
+    doi: "10.22190/FUMI250126019R"
+    venue: "Facta Universitatis, Series: Mathematics and Informatics Vol. 41, No 2 (2026)"
+    note: "source_tarball_sha256=18fb0222cadd1c1868b96aa3f78fbba4155f29d0b6dc947e6e766d9ddf2f4f73"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.IT"
+    - "math.DG"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

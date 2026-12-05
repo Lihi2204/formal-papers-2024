@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2411.03451"
+  description: "Lean 4 formalization of \"Redundancy Is All You Need (for CSP Sparsification)\" (arXiv:2411.03451)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Redundancy Is All You Need (for CSP Sparsification)"
+    authors:
+      - "Joshua Brakensiek"
+      - "Venkatesan Guruswami"
+    id: "https://arxiv.org/abs/2411.03451"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2411.03451"
+    source_category: "arxiv"
+    arxiv: "2411.03451"
+    arxiv_version: "v2"
+    submitted_date: "2026-05-15"
+    updated_date: "2026-05-19"
+    venue: "arXiv cs.DS (2026)"
+    note: "source_tarball_sha256=621d17ed4aca817fd6dca017c7c7312176d7f3d58bcf5028e1d7bba4c98be0a5"
+
+classification:
+  arxiv:
+    - "cs.DS"
+    - "cs.DM"
+    - "cs.IT"
+    - "cs.LO"
+    - "math.CO"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

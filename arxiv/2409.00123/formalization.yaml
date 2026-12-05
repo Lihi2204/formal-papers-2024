@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2409.00123"
+  description: "Lean 4 formalization of \"Fast and Efficient Estimation of Resonant Modes: A Case Study of Mechanical Drivelines\" (arXiv:2409.00123)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fast and Efficient Estimation of Resonant Modes: A Case Study of Mechanical Drivelines"
+    authors:
+      - "Amin Rezaeizadeh"
+      - "Silvia Mastellone"
+    id: "https://arxiv.org/abs/2409.00123"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2409.00123"
+    source_category: "arxiv"
+    arxiv: "2409.00123"
+    arxiv_version: "v1"
+    submitted_date: "2024-08-28"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.SY"
+    - "eess.SP"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Section II-A simulation damping factor zeta = 0.02 matches Figure 5 (figures/fr_zeta.pdf) where main.tex prose gives no explicit numeral; frequency window [8, 12] Hz is represented in rad/s as [16*pi, 24*pi]."
+
+review:
+  status: "agent-reviewed"

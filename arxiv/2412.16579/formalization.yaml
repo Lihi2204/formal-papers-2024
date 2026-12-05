@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2412.16579"
+  description: "Lean 4 formalization of \"A generalisation of bent vectors for Butson Hadamard matrices\" (arXiv:2412.16579)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A generalisation of bent vectors for Butson Hadamard matrices"
+    authors:
+      - "José Andrés Armario"
+      - "Ronan Egan"
+      - "Hadi Kharaghani"
+      - "Padraig Ó Catháin"
+    id: "https://arxiv.org/abs/2412.16579"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2412.16579"
+    source_category: "arxiv"
+    arxiv: "2412.16579"
+    arxiv_version: "v2"
+    submitted_date: "2025-04-16"
+    updated_date: "2026-10-22"
+    doi: "10.1007/s12095-026-00922-x"
+    venue: "Cryptogr. Commun. 18 (2026) 2429-2442"
+    note: "source_tarball_sha256=ade97f48c5b90f14d4ecf4f59d3806a36f65656d337d1512054d7053fe9a2e46"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

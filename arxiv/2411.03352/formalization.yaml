@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2411.03352"
+  description: "Lean 4 formalization of \"The Bohr's Phenomenon for the class of K-quasiconformal harmonic mappings\" (arXiv:2411.03352)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Bohr's Phenomenon for the class of K-quasiconformal harmonic mappings"
+    authors:
+      - "Raju Biswas"
+      - "Rajib Mandal"
+    id: "https://arxiv.org/abs/2411.03352"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2411.03352"
+    source_category: "arxiv"
+    arxiv: "2411.03352"
+    arxiv_version: "v1"
+    submitted_date: "2024-11-04"
+    updated_date: "2026-04-14"
+    doi: "10.1007/s10473-026-0215-1"
+    venue: "Acta Math. Sci. 46B(2) (2026), 790-811"
+    note: "source_tarball_sha256=f88bee2807443262e6e15d0e045dcb772f3b4ea24a015526fd98944ceae1f101"
+
+classification:
+  arxiv:
+    - "math.CV"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2401.11594"
+  description: "Lean 4 formalization of \"On non-stability of one-dimensional non-periodic ground states\" (arXiv:2401.11594)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On non-stability of one-dimensional non-periodic ground states"
+    authors:
+      - "Damian Głodkowski"
+      - "Jacek Miȩkisz"
+    id: "https://arxiv.org/abs/2401.11594"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2401.11594"
+    source_category: "arxiv"
+    arxiv: "2401.11594"
+    arxiv_version: "v1"
+    submitted_date: "2024-01-21"
+    updated_date: "2025-05-30"
+    venue: "J. Stat. Phys. 192, 4 (2025)"
+    note: "source_tarball_sha256=548d20f53f8128c2d58cdfe59eae37b5dd1f446f31049c97e276581adae0a749"
+
+classification:
+  arxiv:
+    - "cond-mat.stat-mech"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

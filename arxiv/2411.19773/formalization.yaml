@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2411_19773"
+  description: "Lean 4 formalization of \"Complete tripartite subgraphs of balanced tripartite graphs with large minimum degree\" (arxiv:2411.19773v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Complete tripartite subgraphs of balanced tripartite graphs with large minimum degree"
+    authors:
+      - "Yihan Chen"
+      - "Jialin He"
+      - "Allan Lo"
+      - "Cong Luo"
+      - "Jie Ma"
+      - "Yi Zhao"
+    id: "arxiv:2411.19773"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2411.19773v2"
+    source_category: "arxiv"
+    arxiv: "2411.19773"
+    arxiv_version: "v2"
+    submitted_date: "2026-10-13"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

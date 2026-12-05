@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2406.04036"
+  description: "Lean 4 formalization of \"A classification of nilpotent compatible Lie algebras\" (arXiv:2406.04036)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A classification of nilpotent compatible Lie algebras"
+    authors:
+      - "Manuel Ladra"
+      - "Bernardo Leite da Cunha"
+      - "Samuel A. Lopes"
+    id: "https://arxiv.org/abs/2406.04036"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2406.04036"
+    source_category: "arxiv"
+    arxiv: "2406.04036"
+    arxiv_version: "v2"
+    doi: "10.1007/s12215-024-01126-z"
+    note: "source_tarball_sha256=d402ffef143ef9c12a1237ed5c36caaee6bb4837a6885fa48c2ebc6dfb1e0592"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

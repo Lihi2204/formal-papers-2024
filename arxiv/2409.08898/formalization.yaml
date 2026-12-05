@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2409.08898"
+  description: "Lean 4 formalization of \"Kraus is King: High-order Completely Positive and Trace Preserving (CPTP) Low Rank Method for the Lindblad Master Equation\" (arXiv:2409.08898)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Kraus is King: High-order Completely Positive and Trace Preserving (CPTP) Low Rank Method for the Lindblad Master Equation"
+    authors:
+      - "Daniel Appelo"
+      - "Yingda Cheng"
+    id: "https://arxiv.org/abs/2409.08898"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2409.08898"
+    source_category: "arxiv"
+    arxiv: "2409.08898"
+    arxiv_version: "v2"
+    submitted_date: "2025-04-30"
+    updated_date: "2025-05-01"
+    note: "source_tarball_sha256=0a3ec3be73bc79ea8b6d8331e98ea70e18ae7bea80f08983d0584c8bb0b2aa83"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

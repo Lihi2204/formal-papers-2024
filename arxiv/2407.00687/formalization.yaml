@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2407.00687"
+  description: "Lean 4 formalization of \"Field Knowledge as a Dual to Distributed Knowledge: A Characterization by Weighted Modal Logic\" (arXiv:2407.00687)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Field Knowledge as a Dual to Distributed Knowledge: A Characterization by Weighted Modal Logic"
+    authors:
+      - "Xiaolong Liang"
+      - "Yì N. Wáng"
+    id: "https://arxiv.org/abs/2407.00687"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2407.00687"
+    source_category: "arxiv"
+    arxiv: "2407.00687"
+    arxiv_version: "v1"
+    submitted_date: "2024-06-30"
+    venue: "Liao et al. (eds.) Fourth International Workshop on Logics for New-Generation Artificial Intelligence (LNGAI 2024), pp. 9--31, College Publications, 24 June 2024"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

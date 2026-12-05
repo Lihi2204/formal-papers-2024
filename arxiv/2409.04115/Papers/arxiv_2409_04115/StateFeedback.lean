@@ -1,0 +1,816 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Olle Kjellqvist, Anders Rantzer, "Output
+   Feedback Minimax Adaptive Control", arXiv:2409.04115 (v1), https://arxiv.org/abs/2409.04115v1.
+   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2409_04115.Defs
+
+/-!
+# State-Feedback Minimax Adaptive Control and Principal Problem Reduction
+
+Formulation of the state-feedback minimax adaptive control problem with uncertain linear dynamics
+and known quadratic stage cost, construction of the reduced stage-cost Hessian, verification of
+Schur-complement admissibility, and exact trajectory, policy-cost, and minimax-value equivalence
+with the principal problem for `arXiv:2409.04115v1`.
+
+## Main declarations
+
+- `StateFeedbackProblem`, `StateFeedbackPolicy`, `stateFeedbackStepPair`, `stateFeedbackState`,
+  `stateFeedbackControl`, `stateFeedbackCost`, `stateFeedbackWorstCost`, `stateFeedbackValue`.
+- `stateFeedbackResidualMat`, `stateFeedbackHessian`, `quadForm₃_stateFeedbackHessian`,
+  `toBlocks₂₂_stateFeedbackHessian`, `schurComplementDD_stateFeedbackHessian`,
+  `isAdmissibleHessian_stateFeedbackHessian`, `continuous_stateFeedbackHessian`,
+  `StateFeedbackProblem.toPrincipalProblem`.
+- `reducePrincipalPolicy`, `liftStateFeedbackPolicy`,
+  `principalState_toPrincipalProblem_eq_stateFeedbackState`,
+  `principalControl_toPrincipalProblem_eq_stateFeedbackControl`,
+  `principalCost_toPrincipalProblem_eq_stateFeedbackCost`,
+  `stateFeedbackState_reducePrincipalPolicy_eq`,
+  `stateFeedbackControl_reducePrincipalPolicy_eq`,
+  `principalWorstCost_toPrincipalProblem`, `stateFeedbackWorstCost_eq_principalWorstCost_lift`,
+  `stateFeedbackValue_eq_principalValue`, `stateFeedback_reduction`.
+
+## Source correspondence
+
+Corresponds to `tex/state_feedback.tex`:
+- `\label{prob:state_feedback}` (Problem 2, equations `\eqref{eq:adaptive_state_feedback:cost}`,
+  `\eqref{eq:state_feedback:dynamics}`, `\eqref{eq:state_feedback:control_law}`):
+  `StateFeedbackProblem`, `StateFeedbackPolicy`, `stateFeedbackState`, `stateFeedbackControl`,
+  `stateFeedbackCost`, `stateFeedbackWorstCost`, `stateFeedbackValue`.
+- Equations `\eqref{eq:state_feedback:H}` and `\eqref{eq:state_feedback:Riccati_operator}`:
+  `stateFeedbackResidualMat`, `stateFeedbackHessian`, `stateFeedbackHessian_eq_fromRows`,
+  `quadForm₃_stateFeedbackHessian`, `schurComplementDD_stateFeedbackHessian`,
+  `isAdmissibleHessian_stateFeedbackHessian`, `StateFeedbackProblem.toPrincipalProblem`.
+- Theorem 2 (State-feedback reduction): `reducePrincipalPolicy`, `liftStateFeedbackPolicy`,
+  `principalWorstCost_toPrincipalProblem`, `stateFeedbackWorstCost_eq_principalWorstCost_lift`,
+  `stateFeedbackValue_eq_principalValue`, `stateFeedback_reduction` (with causal control history
+  `(x_0^t, u_0^{t-1})` matching `\eqref{eq:state_feedback:control_law}`).
+
+## Formalization Notes
+
+None.
+-/
+
+@[expose] public section
+
+open Matrix PaperLib
+open scoped MatrixOrder
+
+namespace Papers.arxiv_2409_04115
+
+/-! ## State-Feedback Minimax Adaptive Control Problem -/
+
+section ProblemFormulation
+
+/-- State-feedback minimax adaptive control problem with positive definite state and control stage
+weights `Q ≻ 0`, `R ≻ 0`, attenuation parameter `γ > 0`, and compact nonempty uncertainty set `M`
+of state-input matrix pairs `(A, B)`. -/
+structure StateFeedbackProblem (ιX ιU : Type*) [Fintype ιX] [Fintype ιU]
+    [DecidableEq ιX] where
+  /-- State stage-cost weight matrix `Q`. -/
+  Q : Matrix ιX ιX ℝ
+  /-- Control stage-cost weight matrix `R`. -/
+  R : Matrix ιU ιU ℝ
+  /-- Positive definiteness `Q ≻ 0` of the state stage-cost weight matrix. -/
+  hQ : Q.PosDef
+  /-- Positive definiteness `R ≻ 0` of the control stage-cost weight matrix. -/
+  hR : R.PosDef
+  /-- Disturbance attenuation level `γ`. -/
+  γ : ℝ
+  /-- Strict positivity `0 < γ` of the attenuation level. -/
+  hγ : 0 < γ
+  /-- Compact nonempty uncertainty set `M` of candidate dynamics pairs `(A, B)`. -/
+  M : Set (Matrix ιX ιX ℝ × Matrix ιX ιU ℝ)
+  /-- Nonemptiness of the uncertainty set `M`. -/
+  nonempty_M : M.Nonempty
+  /-- Compactness of the uncertainty set `M`. -/
+  compact_M : IsCompact M
+
+/-- Causal state-feedback control policy `μ_t(x_0^t, u_0^{t-1})` mapping state history up to time
+`t` and prior control history up to time `t - 1` to the control action `u_t`. -/
+abbrev StateFeedbackPolicy (ιX ιU : Type*) :=
+  ∀ t : ℕ, (Fin (t + 1) → ιX → ℝ) → (Fin t → ιU → ℝ) → (ιU → ℝ)
+
+end ProblemFormulation
+
+section Trajectory
+
+variable {ιX ιU : Type*} [Fintype ιX] [Fintype ιU]
+
+/-- Joint state-control history `(x_0^t, u_0^{t-1})` generated by `x_{t+1} = A x_t + B u_t + w_t`
+and causal state feedback `u_t = μ_t(x_0^t, u_0^{t-1})`. -/
+def stateFeedbackStepPair (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) :
+    ∀ t : ℕ, (Fin (t + 1) → ιX → ℝ) × (Fin t → ιU → ℝ)
+  | 0 => (fun _ ↦ x₀, Fin.elim0)
+  | t + 1 =>
+    let prev := stateFeedbackStepPair μ x₀ A B w t
+    let ut := μ t prev.1 prev.2
+    let xNext := A *ᵥ prev.1 (Fin.last t) + B *ᵥ ut + w t
+    (Fin.snoc prev.1 xNext, Fin.snoc prev.2 ut)
+
+/-- Closed-loop state trajectory `x_t` generated by state-feedback policy `μ` from initial state
+`x₀` under linear model `(A, B)` and disturbance sequence `w`. -/
+def stateFeedbackState (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) (t : ℕ) : ιX → ℝ :=
+  (stateFeedbackStepPair μ x₀ A B w t).1 (Fin.last t)
+
+/-- Closed-loop control trajectory `u_t` generated by state-feedback policy `μ` from initial state
+`x₀` under linear model `(A, B)` and disturbance sequence `w`. -/
+def stateFeedbackControl (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) (t : ℕ) : ιU → ℝ :=
+  (stateFeedbackStepPair μ x₀ A B w (t + 1)).2 (Fin.last t)
+
+private lemma stateFeedbackStepPair_fst_castSucc (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) (t : ℕ) (i : Fin (t + 1)) :
+    (stateFeedbackStepPair μ x₀ A B w (t + 1)).1 i.castSucc =
+      (stateFeedbackStepPair μ x₀ A B w t).1 i := by
+  simp [stateFeedbackStepPair, Fin.snoc_castSucc]
+
+private lemma stateFeedbackStepPair_snd_castSucc (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) (t : ℕ) (i : Fin t) :
+    (stateFeedbackStepPair μ x₀ A B w (t + 1)).2 i.castSucc =
+      (stateFeedbackStepPair μ x₀ A B w t).2 i := by
+  simp [stateFeedbackStepPair, Fin.snoc_castSucc]
+
+private lemma stateFeedbackStepPair_fst_eq (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) (t : ℕ) (i : Fin (t + 1)) :
+    (stateFeedbackStepPair μ x₀ A B w t).1 i = stateFeedbackState μ x₀ A B w i.1 := by
+  induction t with
+  | zero =>
+    have hi : i = 0 := Fin.eq_zero i
+    subst hi; rfl
+  | succ t ih =>
+    refine Fin.lastCases ?_ (fun j ↦ ?_) i
+    · simp [stateFeedbackState]
+    · rw [stateFeedbackStepPair_fst_castSucc, ih j]; rfl
+
+private lemma stateFeedbackStepPair_snd_eq (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) (t : ℕ) (i : Fin t) :
+    (stateFeedbackStepPair μ x₀ A B w t).2 i = stateFeedbackControl μ x₀ A B w i.1 := by
+  induction t with
+  | zero => exact Fin.elim0 i
+  | succ t ih =>
+    refine Fin.lastCases ?_ (fun j ↦ ?_) i
+    · simp [stateFeedbackControl]
+    · rw [stateFeedbackStepPair_snd_castSucc, ih j]; rfl
+
+/-- Initial condition `stateFeedbackState μ x₀ A B w 0 = x₀`. -/
+@[simp] theorem stateFeedbackState_zero (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) :
+    stateFeedbackState μ x₀ A B w 0 = x₀ := rfl
+
+/-- One-step state transition `x_{t+1} = A x_t + B u_t + w_t` for `stateFeedbackState`. -/
+@[simp] theorem stateFeedbackState_succ (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) (t : ℕ) :
+    stateFeedbackState μ x₀ A B w (t + 1) =
+      A *ᵥ stateFeedbackState μ x₀ A B w t +
+        B *ᵥ stateFeedbackControl μ x₀ A B w t + w t := by
+  simp [stateFeedbackState, stateFeedbackControl, stateFeedbackStepPair, Fin.snoc_last]
+
+/-- Unfolding equation for `stateFeedbackControl` in terms of state and control histories. -/
+theorem stateFeedbackControl_eq (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) (t : ℕ) :
+    stateFeedbackControl μ x₀ A B w t =
+      μ t (fun i ↦ stateFeedbackState μ x₀ A B w i.1)
+          (fun i ↦ stateFeedbackControl μ x₀ A B w i.1) := by
+  have h1 : (stateFeedbackStepPair μ x₀ A B w t).1 = fun i ↦ stateFeedbackState μ x₀ A B w i.1 :=
+    funext (stateFeedbackStepPair_fst_eq μ x₀ A B w t)
+  have h2 : (stateFeedbackStepPair μ x₀ A B w t).2 = fun i ↦ stateFeedbackControl μ x₀ A B w i.1 :=
+    funext (stateFeedbackStepPair_snd_eq μ x₀ A B w t)
+  simp only [stateFeedbackControl, stateFeedbackStepPair, Fin.snoc_last, h1, h2]
+
+/-- Bridge identifying `stateFeedbackState` with the canonical `Dynamics.stateRollout` carrier. -/
+theorem stateFeedbackState_eq_stateRollout (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) :
+    stateFeedbackState μ x₀ A B w =
+      Dynamics.stateRollout (fun _ x p ↦ A *ᵥ x + B *ᵥ p.1 + p.2)
+        x₀ (fun t ↦ (stateFeedbackControl μ x₀ A B w t, w t)) := by
+  refine (Dynamics.isStateTrajectory_iff_eq_stateRollout _ _ _ _).mp ?_
+  exact ⟨stateFeedbackState_zero μ x₀ A B w, fun t ↦ stateFeedbackState_succ μ x₀ A B w t⟩
+
+/-- Strict causality of `(stateFeedbackState, stateFeedbackControl)` with respect to the process
+disturbance `w`. -/
+theorem stateFeedbackState_congr_w (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) {w₁ w₂ : ℕ → ιX → ℝ} {t : ℕ}
+    (hw : ∀ s < t, w₁ s = w₂ s) :
+    (∀ s ≤ t, stateFeedbackState μ x₀ A B w₁ s = stateFeedbackState μ x₀ A B w₂ s) ∧
+      (∀ s < t, stateFeedbackControl μ x₀ A B w₁ s = stateFeedbackControl μ x₀ A B w₂ s) := by
+  induction t with
+  | zero =>
+    refine ⟨fun s hs ↦ ?_, fun _ hs ↦ absurd hs (Nat.not_lt_zero _)⟩
+    obtain rfl : s = 0 := Nat.eq_zero_of_le_zero hs
+    rfl
+  | succ t ih =>
+    have hw_t : ∀ s < t, w₁ s = w₂ s := fun s hs ↦ hw s (Nat.lt_succ_of_lt hs)
+    obtain ⟨hx_le, hu_lt⟩ := ih hw_t
+    have hu_t : stateFeedbackControl μ x₀ A B w₁ t = stateFeedbackControl μ x₀ A B w₂ t := by
+      rw [stateFeedbackControl_eq, stateFeedbackControl_eq]
+      congr 1
+      · ext i j; exact congrFun (hx_le i.1 (Nat.lt_succ_iff.mp i.2)) j
+      · ext i j; exact congrFun (hu_lt i.1 i.2) j
+    refine ⟨fun s hs ↦ ?_, fun s hs ↦ ?_⟩
+    · rcases Nat.of_le_succ hs with h | rfl
+      · exact hx_le s h
+      · rw [stateFeedbackState_succ, stateFeedbackState_succ, hx_le t le_rfl, hu_t,
+          hw t (Nat.lt_succ_self t)]
+    · rcases Nat.lt_succ_iff_lt_or_eq.mp hs with h | rfl
+      · exact hu_lt s h
+      · exact hu_t
+
+end Trajectory
+
+section CostAndValue
+
+variable {ιX ιU : Type*} [Fintype ιX] [Fintype ιU] [DecidableEq ιX]
+
+/-- Finite-horizon state-feedback cost
+`J_μ^N(x₀, M, w) = ∑_{t < N} (|x_t|_Q^2 + |u_t|_R^2 - γ^2 |w_t|^2)`. -/
+def stateFeedbackCost (P : StateFeedbackProblem ιX ιU) (μ : StateFeedbackPolicy ιX ιU)
+    (x₀ : ιX → ℝ) (M : Matrix ιX ιX ℝ × Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) (N : ℕ) : ℝ :=
+  ∑ t ∈ Finset.range N,
+    (vecQuadForm P.Q (stateFeedbackState μ x₀ M.1 M.2 w t) +
+      vecQuadForm P.R (stateFeedbackControl μ x₀ M.1 M.2 w t) -
+      P.γ ^ 2 * (w t ⬝ᵥ w t))
+
+/-- Definitional unfolding of `stateFeedbackCost`. -/
+theorem stateFeedbackCost_def (P : StateFeedbackProblem ιX ιU) (μ : StateFeedbackPolicy ιX ιU)
+    (x₀ : ιX → ℝ) (M : Matrix ιX ιX ℝ × Matrix ιX ιU ℝ) (w : ℕ → ιX → ℝ) (N : ℕ) :
+    stateFeedbackCost P μ x₀ M w N =
+      ∑ t ∈ Finset.range N,
+        (vecQuadForm P.Q (stateFeedbackState μ x₀ M.1 M.2 w t) +
+          vecQuadForm P.R (stateFeedbackControl μ x₀ M.1 M.2 w t) -
+          P.γ ^ 2 * (w t ⬝ᵥ w t)) := rfl
+
+/-- Zero-horizon cost `stateFeedbackCost P μ x₀ M w 0 = 0`. -/
+@[simp] theorem stateFeedbackCost_zero (P : StateFeedbackProblem ιX ιU)
+    (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ) (M : Matrix ιX ιX ℝ × Matrix ιX ιU ℝ)
+    (w : ℕ → ιX → ℝ) :
+    stateFeedbackCost P μ x₀ M w 0 = 0 := by
+  simp [stateFeedbackCost]
+
+/-- One-step horizon recursion for `stateFeedbackCost`. -/
+@[simp] theorem stateFeedbackCost_succ (P : StateFeedbackProblem ιX ιU)
+    (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ) (M : Matrix ιX ιX ℝ × Matrix ιX ιU ℝ)
+    (w : ℕ → ιX → ℝ) (N : ℕ) :
+    stateFeedbackCost P μ x₀ M w (N + 1) =
+      stateFeedbackCost P μ x₀ M w N +
+        (vecQuadForm P.Q (stateFeedbackState μ x₀ M.1 M.2 w N) +
+          vecQuadForm P.R (stateFeedbackControl μ x₀ M.1 M.2 w N) -
+          P.γ ^ 2 * (w N ⬝ᵥ w N)) := by
+  rw [stateFeedbackCost, stateFeedbackCost, Finset.sum_range_succ]
+
+/-- Worst-case infinite-horizon cost `⨆_{M ∈ P.M, w, N} J_μ^N(x₀, M, w)` of a state-feedback
+policy `μ`. -/
+noncomputable def stateFeedbackWorstCost (P : StateFeedbackProblem ιX ιU)
+    (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ) : EReal :=
+  ⨆ (m : P.M) (w : ℕ → ιX → ℝ) (N : ℕ), (stateFeedbackCost P μ x₀ m.1 w N : EReal)
+
+/-- Definitional unfolding of `stateFeedbackWorstCost`. -/
+theorem stateFeedbackWorstCost_def (P : StateFeedbackProblem ιX ιU)
+    (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ) :
+    stateFeedbackWorstCost P μ x₀ =
+      ⨆ (m : P.M) (w : ℕ → ιX → ℝ) (N : ℕ), (stateFeedbackCost P μ x₀ m.1 w N : EReal) := rfl
+
+/-- Optimal minimax value `⨅_μ ⨆_{M ∈ P.M, w, N} J_μ^N(x₀, M, w)` of the state-feedback adaptive
+control problem. -/
+noncomputable def stateFeedbackValue (P : StateFeedbackProblem ιX ιU) (x₀ : ιX → ℝ) : EReal :=
+  ⨅ μ : StateFeedbackPolicy ιX ιU, stateFeedbackWorstCost P μ x₀
+
+/-- Definitional unfolding of `stateFeedbackValue`. -/
+theorem stateFeedbackValue_def (P : StateFeedbackProblem ιX ιU) (x₀ : ιX → ℝ) :
+    stateFeedbackValue P x₀ = ⨅ μ : StateFeedbackPolicy ιX ιU, stateFeedbackWorstCost P μ x₀ := rfl
+
+end CostAndValue
+
+/-! ## State-Feedback Stage-Cost Hessian and Admissibility -/
+
+section BlockPosSemidef
+
+variable {ιX ιU : Type*}
+
+private lemma posSemidef_fromBlocks_zero {Q : Matrix ιX ιX ℝ} {R : Matrix ιU ιU ℝ}
+    (hQ : Q.PosSemidef) (hR : R.PosSemidef) :
+    (fromBlocks Q (0 : Matrix ιX ιU ℝ) 0 R).PosSemidef := by
+  refine ⟨IsHermitian.fromBlocks hQ.isHermitian (by simp) hR.isHermitian, fun x ↦ ?_⟩
+  obtain ⟨⟨x₁, x₂⟩, rfl⟩ := Finsupp.sumFinsuppEquivProdFinsupp.symm.surjective x
+  have hsum₁ : (x₁.sum fun _ _ ↦ (0 : ℝ)) = 0 := Finset.sum_const_zero
+  have hsum₂ : (x₂.sum fun _ _ ↦ (0 : ℝ)) = 0 := Finset.sum_const_zero
+  change 0 ≤ (x₁.sumElim x₂).sum fun i xi ↦
+    (x₁.sumElim x₂).sum fun j xj ↦ star xi * (fromBlocks Q 0 0 R) i j * xj
+  simp only [Finsupp.sum_sumElim, Function.comp_def, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
+    fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.zero_apply, mul_zero, zero_mul, hsum₁, hsum₂,
+    add_zero, zero_add]
+  exact add_nonneg (hQ.2 x₁) (hR.2 x₂)
+
+end BlockPosSemidef
+
+section ResidualMat
+
+variable {ιX ιU : Type*} [DecidableEq ιX]
+
+/-- Block row matrix `[-A  -B  I]` mapping `(z, u, d)` to the disturbance residual
+`d - A z - B u`. -/
+def stateFeedbackResidualMat (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) :
+    Matrix ιX ((ιX ⊕ ιU) ⊕ ιX) ℝ :=
+  fromCols (fromCols (-A) (-B)) 1
+
+/-- Definitional unfolding of `stateFeedbackResidualMat`. -/
+theorem stateFeedbackResidualMat_def (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) :
+    stateFeedbackResidualMat A B = fromCols (fromCols (-A) (-B)) 1 := rfl
+
+/-- The transpose of `stateFeedbackResidualMat A B` is the stacked column-block matrix
+`[-Aᵀ; -Bᵀ; I]`. -/
+theorem transpose_stateFeedbackResidualMat (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) :
+    (stateFeedbackResidualMat A B)ᵀ = fromRows (fromRows (-Aᵀ) (-Bᵀ)) 1 := by
+  simp [stateFeedbackResidualMat, transpose_fromCols]
+
+end ResidualMat
+
+section ResidualMulVec
+
+variable {ιX ιU : Type*} [Fintype ιX] [Fintype ιU] [DecidableEq ιX]
+
+/-- Multiplying `stateFeedbackResidualMat A B` by the stacked vector `(z, u, d)` produces the
+residual `d - A *ᵥ z - B *ᵥ u`. -/
+theorem stateFeedbackResidualMat_mulVec (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ)
+    (z : ιX → ℝ) (u : ιU → ℝ) (d : ιX → ℝ) :
+    stateFeedbackResidualMat A B *ᵥ Sum.elim (Sum.elim z u) d = d - A *ᵥ z - B *ᵥ u := by
+  rw [stateFeedbackResidualMat, fromCols_mulVec_sumElim, fromCols_mulVec_sumElim,
+    neg_mulVec, neg_mulVec, one_mulVec]
+  abel
+
+end ResidualMulVec
+
+section StateFeedbackHessian
+
+variable {ιX ιU : Type*} [Fintype ιX] [DecidableEq ιX]
+
+/-- Reduced stage-cost Hessian `H_M` on `((ιX ⊕ ιU) ⊕ ιX)` associated with weights `(Q, R, γ)` and
+dynamics pair `(A, B)`. -/
+def stateFeedbackHessian (Q : Matrix ιX ιX ℝ) (R : Matrix ιU ιU ℝ) (γ : ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) :
+    Matrix ((ιX ⊕ ιU) ⊕ ιX) ((ιX ⊕ ιU) ⊕ ιX) ℝ :=
+  fromBlocks (fromBlocks Q 0 0 R) 0 0 0 -
+    γ ^ 2 • ((stateFeedbackResidualMat A B)ᵀ * stateFeedbackResidualMat A B)
+
+/-- Definitional unfolding of `stateFeedbackHessian`. -/
+theorem stateFeedbackHessian_def (Q : Matrix ιX ιX ℝ) (R : Matrix ιU ιU ℝ) (γ : ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) :
+    stateFeedbackHessian Q R γ A B =
+      fromBlocks (fromBlocks Q 0 0 R) 0 0 0 -
+        γ ^ 2 • ((stateFeedbackResidualMat A B)ᵀ * stateFeedbackResidualMat A B) := rfl
+
+/-- Outer-product representation of `stateFeedbackHessian` in terms of the stacked matrix
+`[-Aᵀ; -Bᵀ; I]`. -/
+theorem stateFeedbackHessian_eq_fromRows (Q : Matrix ιX ιX ℝ) (R : Matrix ιU ιU ℝ) (γ : ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) :
+    stateFeedbackHessian Q R γ A B =
+      fromBlocks (fromBlocks Q 0 0 R) 0 0 0 -
+        γ ^ 2 • (fromRows (fromRows (-Aᵀ) (-Bᵀ)) 1 *
+          (fromRows (fromRows (-Aᵀ) (-Bᵀ)) 1)ᵀ) := by
+  rw [stateFeedbackHessian_def, ← transpose_stateFeedbackResidualMat, transpose_transpose]
+
+private lemma residualGram_eq_fromBlocks (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) :
+    (stateFeedbackResidualMat A B)ᵀ * stateFeedbackResidualMat A B =
+      fromBlocks ((fromCols (-A) (-B))ᵀ * fromCols (-A) (-B))
+        (fromCols (-A) (-B))ᵀ (fromCols (-A) (-B)) 1 := by
+  rw [stateFeedbackResidualMat, transpose_fromCols, transpose_one, fromRows_mul_fromCols]
+  simp only [Matrix.mul_one, Matrix.one_mul]
+
+/-- Explicit `2 × 2` block decomposition of `stateFeedbackHessian` along `(ιX ⊕ ιU) ⊕ ιX`. -/
+theorem stateFeedbackHessian_eq_fromBlocks (Q : Matrix ιX ιX ℝ) (R : Matrix ιU ιU ℝ) (γ : ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) :
+    stateFeedbackHessian Q R γ A B =
+      fromBlocks
+        (fromBlocks Q 0 0 R - γ ^ 2 • ((fromCols (-A) (-B))ᵀ * fromCols (-A) (-B)))
+        (-(γ ^ 2 • (fromCols (-A) (-B))ᵀ))
+        (-(γ ^ 2 • fromCols (-A) (-B)))
+        (-(γ ^ 2 • (1 : Matrix ιX ιX ℝ))) := by
+  rw [stateFeedbackHessian_def, residualGram_eq_fromBlocks]
+  ext (i | i) (j | j) <;> simp
+
+/-- The `(d, d)` block of `stateFeedbackHessian Q R γ A B` equals `-γ^2 I`. -/
+@[simp] theorem toBlocks₂₂_stateFeedbackHessian (Q : Matrix ιX ιX ℝ) (R : Matrix ιU ιU ℝ)
+    (γ : ℝ) (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) :
+    (stateFeedbackHessian Q R γ A B).toBlocks₂₂ = -(γ ^ 2 • (1 : Matrix ιX ιX ℝ)) := by
+  rw [stateFeedbackHessian_eq_fromBlocks]
+  rfl
+
+private lemma inv_neg_smul_one {c : ℝ} (hc : c ≠ 0) :
+    (-(c • (1 : Matrix ιX ιX ℝ)))⁻¹ = -(c⁻¹ • (1 : Matrix ιX ιX ℝ)) := by
+  have hmul : (-(c • (1 : Matrix ιX ιX ℝ))) * (-(c⁻¹ • (1 : Matrix ιX ιX ℝ))) = 1 := by
+    rw [neg_mul_neg, smul_mul_smul, mul_inv_cancel₀ hc, Matrix.mul_one, one_smul]
+  exact inv_eq_right_inv hmul
+
+/-- For `γ ≠ 0`, the Schur complement of the `(d, d)` block in `stateFeedbackHessian Q R γ A B`
+is the block-diagonal weight matrix `diag(Q, R)`. -/
+theorem schurComplementDD_stateFeedbackHessian (Q : Matrix ιX ιX ℝ) (R : Matrix ιU ιU ℝ)
+    {γ : ℝ} (hγ : γ ≠ 0) (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) :
+    schurComplementDD (stateFeedbackHessian Q R γ A B) = fromBlocks Q 0 0 R := by
+  have hc : γ ^ 2 ≠ 0 := pow_ne_zero 2 hγ
+  rw [schurComplementDD_def, stateFeedbackHessian_eq_fromBlocks]
+  change (fromBlocks Q 0 0 R - γ ^ 2 • ((fromCols (-A) (-B))ᵀ * fromCols (-A) (-B))) -
+      (-(γ ^ 2 • (fromCols (-A) (-B))ᵀ)) * (-(γ ^ 2 • (1 : Matrix ιX ιX ℝ)))⁻¹ *
+        (-(γ ^ 2 • fromCols (-A) (-B))) =
+    fromBlocks Q 0 0 R
+  have hmid :
+      (-(γ ^ 2 • (fromCols (-A) (-B))ᵀ)) * (-(γ ^ 2 • (1 : Matrix ιX ιX ℝ)))⁻¹ =
+        (fromCols (-A) (-B))ᵀ := by
+    rw [inv_neg_smul_one hc, Matrix.neg_mul, Matrix.mul_neg, neg_neg, Matrix.smul_mul,
+      Matrix.mul_smul, Matrix.mul_one, smul_smul, mul_inv_cancel₀ hc, one_smul]
+  rw [hmid, Matrix.mul_neg, Matrix.mul_smul, sub_neg_eq_add, sub_add_cancel]
+
+/-- Every state-feedback Hessian `stateFeedbackHessian Q R γ A B` with `Q ≻ 0`, `R ≻ 0`, and
+`0 < γ` satisfies `IsAdmissibleHessian`. -/
+theorem isAdmissibleHessian_stateFeedbackHessian {Q : Matrix ιX ιX ℝ} {R : Matrix ιU ιU ℝ}
+    {γ : ℝ} (hQ : Q.PosDef) (hR : R.PosDef) (hγ : 0 < γ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) :
+    IsAdmissibleHessian (stateFeedbackHessian Q R γ A B) where
+  isSymm := by
+    have hQs : Q.IsSymm := by simpa [isHermitian_iff_isSymm] using hQ.isHermitian
+    have hRs : R.IsSymm := by simpa [isHermitian_iff_isSymm] using hR.isHermitian
+    have hQR : (fromBlocks Q (0 : Matrix ιX ιU ℝ) 0 R).IsSymm :=
+      IsSymm.fromBlocks hQs (by simp) hRs
+    have h1 : (fromBlocks (fromBlocks Q 0 0 R)
+        (0 : Matrix (ιX ⊕ ιU) ιX ℝ) 0 0).IsSymm :=
+      IsSymm.fromBlocks hQR (by simp) isSymm_zero
+    have h2 : (γ ^ 2 • ((stateFeedbackResidualMat A B)ᵀ *
+        stateFeedbackResidualMat A B)).IsSymm := by
+      rw [IsSymm, transpose_smul, transpose_mul, transpose_transpose]
+    exact h1.sub h2
+  dd_negDef := by
+    rw [toBlocks₂₂_stateFeedbackHessian, neg_neg]
+    exact PosDef.one.smul (sq_pos_of_pos hγ)
+  schur_posSemidef := by
+    rw [schurComplementDD_stateFeedbackHessian Q R hγ.ne' A B]
+    exact posSemidef_fromBlocks_zero hQ.posSemidef hR.posSemidef
+  schur_uu_posDef := by
+    rw [schurComplementDD_stateFeedbackHessian Q R hγ.ne' A B]
+    exact hR
+
+/-- Continuity of the map `(A, B) ↦ stateFeedbackHessian Q R γ A B`. -/
+theorem continuous_stateFeedbackHessian (Q : Matrix ιX ιX ℝ) (R : Matrix ιU ιU ℝ) (γ : ℝ) :
+    Continuous (fun p : Matrix ιX ιX ℝ × Matrix ιX ιU ℝ ↦
+      stateFeedbackHessian Q R γ p.1 p.2) := by
+  have hres : Continuous (fun p : Matrix ιX ιX ℝ × Matrix ιX ιU ℝ ↦
+      stateFeedbackResidualMat p.1 p.2) := by
+    refine continuous_matrix fun k col ↦ ?_
+    rcases col with (jx | ju) | jd
+    · simp only [stateFeedbackResidualMat, fromCols_apply_inl]
+      exact (continuous_fst.matrix_elem k jx).neg
+    · simp only [stateFeedbackResidualMat, fromCols_apply_inl, fromCols_apply_inr]
+      exact (continuous_snd.matrix_elem k ju).neg
+    · simp only [stateFeedbackResidualMat, fromCols_apply_inr]
+      exact continuous_const
+  exact continuous_const.sub ((hres.matrix_transpose.matrix_mul hres).const_smul (γ ^ 2))
+
+end StateFeedbackHessian
+
+section HessianQuadFormAndProblemReduction
+
+variable {ιX ιU : Type*} [Fintype ιX] [Fintype ιU] [DecidableEq ιX]
+
+/-- Three-block quadratic form identity for `stateFeedbackHessian`:
+`σ_{H_M}(z, u, d) = |z|_Q^2 + |u|_R^2 - γ^2 |d - A z - B u|^2`. -/
+theorem quadForm₃_stateFeedbackHessian (Q : Matrix ιX ιX ℝ) (R : Matrix ιU ιU ℝ) (γ : ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (z : ιX → ℝ) (u : ιU → ℝ) (d : ιX → ℝ) :
+    quadForm₃ (stateFeedbackHessian Q R γ A B) z u d =
+      vecQuadForm Q z + vecQuadForm R u -
+        γ ^ 2 * ((d - A *ᵥ z - B *ᵥ u) ⬝ᵥ (d - A *ᵥ z - B *ᵥ u)) := by
+  let v := Sum.elim (Sum.elim z u) d
+  let L := stateFeedbackResidualMat A B
+  rw [quadForm₃_def, stateFeedbackHessian_def, vecQuadForm_sub_mat, vecQuadForm_smul_mat]
+  have helim₁ : ∀ (x₁ x₂ : ιX ⊕ ιU → ℝ) (y₁ y₂ : ιX → ℝ),
+      Sum.elim x₁ y₁ ⬝ᵥ Sum.elim x₂ y₂ = x₁ ⬝ᵥ x₂ + y₁ ⬝ᵥ y₂ := fun x₁ x₂ y₁ y₂ ↦ by
+    simp [dotProduct, Fintype.sum_sum_type]
+  have helim₂ : ∀ (x₁ x₂ : ιX → ℝ) (y₁ y₂ : ιU → ℝ),
+      Sum.elim x₁ y₁ ⬝ᵥ Sum.elim x₂ y₂ = x₁ ⬝ᵥ x₂ + y₁ ⬝ᵥ y₂ := fun x₁ x₂ y₁ y₂ ↦ by
+    simp [dotProduct, Fintype.sum_sum_type]
+  have hdiag : vecQuadForm (fromBlocks (fromBlocks Q 0 0 R) 0 0 0) v =
+      vecQuadForm Q z + vecQuadForm R u := by
+    simp only [vecQuadForm_def, v, fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr,
+      Matrix.zero_mulVec, add_zero, zero_add, helim₁, helim₂, dotProduct_zero]
+  have hgram : vecQuadForm (Lᵀ * L) v = (d - A *ᵥ z - B *ᵥ u) ⬝ᵥ (d - A *ᵥ z - B *ᵥ u) := by
+    rw [vecQuadForm_def, ← mulVec_mulVec, dotProduct_mulVec v Lᵀ (L *ᵥ v), vecMul_transpose]
+    simp only [L, v, stateFeedbackResidualMat_mulVec]
+  rw [hdiag, hgram]
+
+/-- Canonical reduction of a `StateFeedbackProblem` to an instance of `PrincipalProblem` with
+`Â = 0`, `B̂ = 0`, `Ĝ = I`, and stage-cost Hessian set `{H_M : M ∈ P.M}`. -/
+def StateFeedbackProblem.toPrincipalProblem (P : StateFeedbackProblem ιX ιU) :
+    PrincipalProblem ιX ιU ιX where
+  Ahat := 0
+  Bhat := 0
+  Ghat := 1
+  M := (fun m ↦ stateFeedbackHessian P.Q P.R P.γ m.1 m.2) '' P.M
+  nonempty_M := P.nonempty_M.image _
+  compact_M := by
+    have hcont : Continuous (fun m : Matrix ιX ιX ℝ × Matrix ιX ιU ℝ ↦
+        stateFeedbackHessian P.Q P.R P.γ m.1 m.2) :=
+      continuous_stateFeedbackHessian P.Q P.R P.γ
+    exact P.compact_M.image hcont
+  admissible_M := by
+    rintro _ ⟨m, -, rfl⟩
+    exact isAdmissibleHessian_stateFeedbackHessian P.hQ P.hR P.hγ m.1 m.2
+
+/-- The state matrix `Â` of `P.toPrincipalProblem` is `0`. -/
+@[simp] theorem toPrincipalProblem_Ahat (P : StateFeedbackProblem ιX ιU) :
+    P.toPrincipalProblem.Ahat = 0 := rfl
+
+/-- The input matrix `B̂` of `P.toPrincipalProblem` is `0`. -/
+@[simp] theorem toPrincipalProblem_Bhat (P : StateFeedbackProblem ιX ιU) :
+    P.toPrincipalProblem.Bhat = 0 := rfl
+
+/-- The disturbance matrix `Ĝ` of `P.toPrincipalProblem` is `1`. -/
+@[simp] theorem toPrincipalProblem_Ghat (P : StateFeedbackProblem ιX ιU) :
+    P.toPrincipalProblem.Ghat = 1 := rfl
+
+/-- The Hessian uncertainty set of `P.toPrincipalProblem` is the image of `P.M` under
+`stateFeedbackHessian`. -/
+@[simp] theorem toPrincipalProblem_M (P : StateFeedbackProblem ιX ιU) :
+    P.toPrincipalProblem.M = (fun m ↦ stateFeedbackHessian P.Q P.R P.γ m.1 m.2) '' P.M := rfl
+
+end HessianQuadFormAndProblemReduction
+
+/-! ## Policy Correspondence and State-Feedback Reduction -/
+
+section PolicyMaps
+
+variable {ιX ιU : Type*}
+
+/-- Reduction of a causal policy `μ̂` for the principal problem with `(z_t, d_t) = (x_t, x_{t+1})`
+to a state-feedback policy `μ_t(x_0^t, u_0^{t-1}) = μ̂_t(x_0^t, u_0^{t-1}, x_1^t)`. -/
+def reducePrincipalPolicy (μhat : CausalPolicy ιX ιU ιX) : StateFeedbackPolicy ιX ιU :=
+  fun t xHist uHist ↦ μhat t xHist uHist (Fin.tail xHist)
+
+/-- Definitional unfolding of `reducePrincipalPolicy`. -/
+theorem reducePrincipalPolicy_def (μhat : CausalPolicy ιX ιU ιX) :
+    reducePrincipalPolicy μhat = fun t xHist uHist ↦ μhat t xHist uHist (Fin.tail xHist) := rfl
+
+/-- Pointwise evaluation of `reducePrincipalPolicy`. -/
+@[simp] theorem reducePrincipalPolicy_apply (μhat : CausalPolicy ιX ιU ιX) (t : ℕ)
+    (xHist : Fin (t + 1) → ιX → ℝ) (uHist : Fin t → ιU → ℝ) :
+    reducePrincipalPolicy μhat t xHist uHist = μhat t xHist uHist (Fin.tail xHist) := rfl
+
+/-- Embedding of a state-feedback policy `μ` into a causal policy of the principal problem by
+ignoring the explicit disturbance history argument. -/
+def liftStateFeedbackPolicy (μ : StateFeedbackPolicy ιX ιU) : CausalPolicy ιX ιU ιX :=
+  fun t zHist uHist _ ↦ μ t zHist uHist
+
+/-- Definitional unfolding of `liftStateFeedbackPolicy`. -/
+theorem liftStateFeedbackPolicy_def (μ : StateFeedbackPolicy ιX ιU) :
+    liftStateFeedbackPolicy μ = fun t zHist uHist _ ↦ μ t zHist uHist := rfl
+
+/-- Pointwise evaluation of `liftStateFeedbackPolicy`. -/
+@[simp] theorem liftStateFeedbackPolicy_apply (μ : StateFeedbackPolicy ιX ιU) (t : ℕ)
+    (zHist : Fin (t + 1) → ιX → ℝ) (uHist : Fin t → ιU → ℝ) (dHist : Fin t → ιX → ℝ) :
+    liftStateFeedbackPolicy μ t zHist uHist dHist = μ t zHist uHist := rfl
+
+/-- Reducing a lifted state-feedback policy recovers the original policy. -/
+@[simp] theorem reducePrincipalPolicy_liftStateFeedbackPolicy (μ : StateFeedbackPolicy ιX ιU) :
+    reducePrincipalPolicy (liftStateFeedbackPolicy μ) = μ := rfl
+
+end PolicyMaps
+
+section ReductionTheorem
+
+variable {ιX ιU : Type*} [Fintype ιX] [Fintype ιU] [DecidableEq ιX]
+
+/-- In `P.toPrincipalProblem`, the next state `z_{t+1}` equals the disturbance `d_t`. -/
+theorem principalState_toPrincipalProblem_succ (P : StateFeedbackProblem ιX ιU)
+    (μhat : CausalPolicy ιX ιU ιX) (x₀ : ιX → ℝ) (d : ℕ → ιX → ℝ) (t : ℕ) :
+    principalState P.toPrincipalProblem μhat x₀ d (t + 1) = d t := by
+  simp
+
+/-- Forward state trajectory correspondence: under `d_t = x_{t+1}`, the principal state trajectory
+of `μ̂` equals the closed-loop state-feedback trajectory of `reducePrincipalPolicy μ̂`. -/
+theorem principalState_toPrincipalProblem_eq_stateFeedbackState (P : StateFeedbackProblem ιX ιU)
+    (μhat : CausalPolicy ιX ιU ιX) (x₀ : ιX → ℝ) (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ)
+    (w : ℕ → ιX → ℝ) :
+    let μ := reducePrincipalPolicy μhat
+    let d := fun t ↦ stateFeedbackState μ x₀ A B w (t + 1)
+    principalState P.toPrincipalProblem μhat x₀ d = stateFeedbackState μ x₀ A B w := by
+  intro μ d
+  funext t
+  cases t with
+  | zero => rfl
+  | succ t => simp [d]
+
+/-- Forward control trajectory correspondence: under `d_t = x_{t+1}`, the principal control
+trajectory of `μ̂` equals the closed-loop control trajectory of `reducePrincipalPolicy μ̂`. -/
+theorem principalControl_toPrincipalProblem_eq_stateFeedbackControl (P : StateFeedbackProblem ιX ιU)
+    (μhat : CausalPolicy ιX ιU ιX) (x₀ : ιX → ℝ) (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ)
+    (w : ℕ → ιX → ℝ) :
+    let μ := reducePrincipalPolicy μhat
+    let d := fun t ↦ stateFeedbackState μ x₀ A B w (t + 1)
+    principalControl P.toPrincipalProblem μhat x₀ d = stateFeedbackControl μ x₀ A B w := by
+  intro μ d
+  have hz := principalState_toPrincipalProblem_eq_stateFeedbackState P μhat x₀ A B w
+  suffices ∀ t, ∀ s < t,
+      principalControl P.toPrincipalProblem μhat x₀ d s = stateFeedbackControl μ x₀ A B w s by
+    funext t
+    exact this (t + 1) t (Nat.lt_succ_self t)
+  intro t
+  induction t with
+  | zero => intro _ hs; exact absurd hs (Nat.not_lt_zero _)
+  | succ t ih =>
+    intro s hs
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hs with hlt | rfl
+    · exact ih s hlt
+    · rw [principalControl_eq, stateFeedbackControl_eq]
+      dsimp only [μ]
+      rw [reducePrincipalPolicy_apply]
+      congr 1
+      · ext i j; exact congrFun (congrFun hz i.1) j
+      · ext i j; exact congrFun (ih i.1 i.2) j
+
+/-- Forward finite-horizon cost identity under `d_t = x_{t+1}` and `H = H_{(A, B)}`. -/
+theorem principalCost_toPrincipalProblem_eq_stateFeedbackCost (P : StateFeedbackProblem ιX ιU)
+    (μhat : CausalPolicy ιX ιU ιX) (x₀ : ιX → ℝ) (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ)
+    (w : ℕ → ιX → ℝ) (N : ℕ) :
+    let μ := reducePrincipalPolicy μhat
+    let d := fun t ↦ stateFeedbackState μ x₀ A B w (t + 1)
+    principalCost P.toPrincipalProblem μhat x₀ (stateFeedbackHessian P.Q P.R P.γ A B) d N =
+      stateFeedbackCost P μ x₀ (A, B) w N := by
+  intro μ d
+  have hz := principalState_toPrincipalProblem_eq_stateFeedbackState P μhat x₀ A B w
+  have hu := principalControl_toPrincipalProblem_eq_stateFeedbackControl P μhat x₀ A B w
+  rw [principalCost_def, stateFeedbackCost_def]
+  refine Finset.sum_congr rfl fun t _ ↦ ?_
+  have hzt : principalState P.toPrincipalProblem μhat x₀ d t =
+      stateFeedbackState μ x₀ A B w t := congrFun hz t
+  have hut : principalControl P.toPrincipalProblem μhat x₀ d t =
+      stateFeedbackControl μ x₀ A B w t := congrFun hu t
+  have hres : d t - A *ᵥ stateFeedbackState μ x₀ A B w t -
+      B *ᵥ stateFeedbackControl μ x₀ A B w t = w t := by
+    simp only [d, stateFeedbackState_succ]
+    abel
+  rw [hzt, hut, quadForm₃_stateFeedbackHessian, hres]
+
+/-- Process disturbance `w_t = d_t - A z_t - B u_t` reconstructed from a principal-problem
+disturbance sequence `d` under model `(A, B)`. -/
+def stateFeedbackDisturbance (P : StateFeedbackProblem ιX ιU) (μhat : CausalPolicy ιX ιU ιX)
+    (x₀ : ιX → ℝ) (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (d : ℕ → ιX → ℝ) (t : ℕ) :
+    ιX → ℝ :=
+  d t - A *ᵥ principalState P.toPrincipalProblem μhat x₀ d t -
+    B *ᵥ principalControl P.toPrincipalProblem μhat x₀ d t
+
+/-- Definitional unfolding of `stateFeedbackDisturbance`. -/
+theorem stateFeedbackDisturbance_def (P : StateFeedbackProblem ιX ιU)
+    (μhat : CausalPolicy ιX ιU ιX) (x₀ : ιX → ℝ) (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ)
+    (d : ℕ → ιX → ℝ) (t : ℕ) :
+    stateFeedbackDisturbance P μhat x₀ A B d t =
+      d t - A *ᵥ principalState P.toPrincipalProblem μhat x₀ d t -
+        B *ᵥ principalControl P.toPrincipalProblem μhat x₀ d t := rfl
+
+private lemma trajectory_eq_of_stateFeedbackDisturbance (P : StateFeedbackProblem ιX ιU)
+    (μhat : CausalPolicy ιX ιU ιX) (x₀ : ιX → ℝ) (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ)
+    (d : ℕ → ιX → ℝ) :
+    ∀ t,
+      (∀ s ≤ t,
+        stateFeedbackState (reducePrincipalPolicy μhat) x₀ A B
+            (stateFeedbackDisturbance P μhat x₀ A B d) s =
+          principalState P.toPrincipalProblem μhat x₀ d s) ∧
+      (∀ s < t,
+        stateFeedbackControl (reducePrincipalPolicy μhat) x₀ A B
+            (stateFeedbackDisturbance P μhat x₀ A B d) s =
+          principalControl P.toPrincipalProblem μhat x₀ d s) := by
+  intro t
+  induction t with
+  | zero =>
+    refine ⟨fun s hs ↦ ?_, fun _ hs ↦ absurd hs (Nat.not_lt_zero _)⟩
+    obtain rfl : s = 0 := Nat.eq_zero_of_le_zero hs
+    rfl
+  | succ t ih =>
+    obtain ⟨hx_le, hu_lt⟩ := ih
+    have hu_t :
+        stateFeedbackControl (reducePrincipalPolicy μhat) x₀ A B
+            (stateFeedbackDisturbance P μhat x₀ A B d) t =
+          principalControl P.toPrincipalProblem μhat x₀ d t := by
+      rw [stateFeedbackControl_eq, reducePrincipalPolicy_apply, principalControl_eq]
+      congr 1
+      · ext i j; exact congrFun (hx_le i.1 (Nat.lt_succ_iff.mp i.2)) j
+      · ext i j; exact congrFun (hu_lt i.1 i.2) j
+      · ext i j
+        have htail :
+            (Fin.tail fun k : Fin (t + 1) ↦
+              stateFeedbackState (reducePrincipalPolicy μhat) x₀ A B
+                (stateFeedbackDisturbance P μhat x₀ A B d) k.1) i =
+              d i.1 := by
+          simp only [Fin.tail, Fin.val_succ]
+          rw [hx_le (i.1 + 1) (Nat.succ_le_of_lt i.2), principalState_toPrincipalProblem_succ]
+        exact congrFun htail j
+    refine ⟨fun s hs ↦ ?_, fun s hs ↦ ?_⟩
+    · rcases Nat.of_le_succ hs with h | rfl
+      · exact hx_le s h
+      · rw [stateFeedbackState_succ, hx_le t le_rfl, hu_t, stateFeedbackDisturbance_def,
+          principalState_toPrincipalProblem_succ]
+        abel
+    · rcases Nat.lt_succ_iff_lt_or_eq.mp hs with h | rfl
+      · exact hu_lt s h
+      · exact hu_t
+
+/-- Converse state trajectory correspondence: for any sequence `d`, applying the reconstructed
+disturbance `w_t = d_t - A z_t - B u_t` under `reducePrincipalPolicy μ̂` reproduces `z_t`. -/
+theorem stateFeedbackState_reducePrincipalPolicy_eq (P : StateFeedbackProblem ιX ιU)
+    (μhat : CausalPolicy ιX ιU ιX) (x₀ : ιX → ℝ) (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ)
+    (d : ℕ → ιX → ℝ) :
+    stateFeedbackState (reducePrincipalPolicy μhat) x₀ A B
+        (stateFeedbackDisturbance P μhat x₀ A B d) =
+      principalState P.toPrincipalProblem μhat x₀ d :=
+  funext fun t ↦ (trajectory_eq_of_stateFeedbackDisturbance P μhat x₀ A B d t).1 t le_rfl
+
+/-- Converse control trajectory correspondence: for any sequence `d`, applying the reconstructed
+disturbance `w_t = d_t - A z_t - B u_t` under `reducePrincipalPolicy μ̂` reproduces `u_t`. -/
+theorem stateFeedbackControl_reducePrincipalPolicy_eq (P : StateFeedbackProblem ιX ιU)
+    (μhat : CausalPolicy ιX ιU ιX) (x₀ : ιX → ℝ) (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ)
+    (d : ℕ → ιX → ℝ) :
+    stateFeedbackControl (reducePrincipalPolicy μhat) x₀ A B
+        (stateFeedbackDisturbance P μhat x₀ A B d) =
+      principalControl P.toPrincipalProblem μhat x₀ d :=
+  funext fun t ↦
+    (trajectory_eq_of_stateFeedbackDisturbance P μhat x₀ A B d (t + 1)).2 t (Nat.lt_succ_self t)
+
+/-- Converse finite-horizon cost identity: for any sequence `d`, the principal cost at `H_{(A, B)}`
+equals the state-feedback cost under `stateFeedbackDisturbance P μhat x₀ A B d`. -/
+theorem principalCost_toPrincipalProblem_eq_stateFeedbackCost_of_disturbance
+    (P : StateFeedbackProblem ιX ιU) (μhat : CausalPolicy ιX ιU ιX) (x₀ : ιX → ℝ)
+    (A : Matrix ιX ιX ℝ) (B : Matrix ιX ιU ℝ) (d : ℕ → ιX → ℝ) (N : ℕ) :
+    principalCost P.toPrincipalProblem μhat x₀ (stateFeedbackHessian P.Q P.R P.γ A B) d N =
+      stateFeedbackCost P (reducePrincipalPolicy μhat) x₀ (A, B)
+        (stateFeedbackDisturbance P μhat x₀ A B d) N := by
+  have hx := stateFeedbackState_reducePrincipalPolicy_eq P μhat x₀ A B d
+  have hu := stateFeedbackControl_reducePrincipalPolicy_eq P μhat x₀ A B d
+  rw [principalCost_def, stateFeedbackCost_def]
+  refine Finset.sum_congr rfl fun t _ ↦ ?_
+  dsimp only
+  rw [congrFun hx t, congrFun hu t, quadForm₃_stateFeedbackHessian, ← stateFeedbackDisturbance_def]
+
+/-- Policy-level worst-case cost equivalence: for every causal policy `μ̂` of the reduced principal
+problem, its worst-case cost equals the worst-case state-feedback cost of
+`reducePrincipalPolicy μ̂`. -/
+theorem principalWorstCost_toPrincipalProblem (P : StateFeedbackProblem ιX ιU)
+    (μhat : CausalPolicy ιX ιU ιX) (x₀ : ιX → ℝ) :
+    principalWorstCost P.toPrincipalProblem μhat x₀ =
+      stateFeedbackWorstCost P (reducePrincipalPolicy μhat) x₀ := by
+  refine le_antisymm ?_ ?_
+  · refine iSup_le fun H ↦ iSup_le fun d ↦ iSup_le fun N ↦ ?_
+    obtain ⟨m, hm, hmH⟩ := H.2
+    rw [← hmH, principalCost_toPrincipalProblem_eq_stateFeedbackCost_of_disturbance]
+    let mSub : P.M := ⟨m, hm⟩
+    let w := stateFeedbackDisturbance P μhat x₀ m.1 m.2 d
+    exact le_iSup_of_le mSub (le_iSup_of_le w
+      (le_iSup (fun k ↦ (stateFeedbackCost P (reducePrincipalPolicy μhat) x₀ mSub.1 w k : EReal))
+        N))
+  · refine iSup_le fun m ↦ iSup_le fun w ↦ iSup_le fun N ↦ ?_
+    let H : P.toPrincipalProblem.M :=
+      ⟨stateFeedbackHessian P.Q P.R P.γ m.1.1 m.1.2, ⟨m.1, m.2, rfl⟩⟩
+    let d := fun t ↦ stateFeedbackState (reducePrincipalPolicy μhat) x₀ m.1.1 m.1.2 w (t + 1)
+    have hcost := principalCost_toPrincipalProblem_eq_stateFeedbackCost P μhat x₀ m.1.1 m.1.2 w N
+    change (stateFeedbackCost P (reducePrincipalPolicy μhat) x₀ (m.1.1, m.1.2) w N : EReal) ≤ _
+    rw [← hcost]
+    exact le_iSup_of_le H (le_iSup_of_le d
+      (le_iSup (fun k ↦ (principalCost P.toPrincipalProblem μhat x₀ H.1 d k : EReal)) N))
+
+/-- Dual policy-level worst-case cost identity: every state-feedback policy `μ` has the same
+worst-case cost as its lifted causal policy `liftStateFeedbackPolicy μ` in
+`P.toPrincipalProblem`. -/
+theorem stateFeedbackWorstCost_eq_principalWorstCost_lift (P : StateFeedbackProblem ιX ιU)
+    (μ : StateFeedbackPolicy ιX ιU) (x₀ : ιX → ℝ) :
+    stateFeedbackWorstCost P μ x₀ =
+      principalWorstCost P.toPrincipalProblem (liftStateFeedbackPolicy μ) x₀ := by
+  rw [principalWorstCost_toPrincipalProblem, reducePrincipalPolicy_liftStateFeedbackPolicy]
+
+/-- Optimal minimax value equivalence: the minimax value of `P` equals the minimax value of the
+reduced principal problem `P.toPrincipalProblem`. -/
+theorem stateFeedbackValue_eq_principalValue (P : StateFeedbackProblem ιX ιU) (x₀ : ιX → ℝ) :
+    stateFeedbackValue P x₀ = principalValue P.toPrincipalProblem x₀ := by
+  refine le_antisymm ?_ ?_
+  · refine le_iInf fun μhat ↦ ?_
+    rw [principalWorstCost_toPrincipalProblem]
+    exact iInf_le _ (reducePrincipalPolicy μhat)
+  · refine le_iInf fun μ ↦ ?_
+    rw [stateFeedbackWorstCost_eq_principalWorstCost_lift]
+    exact iInf_le _ (liftStateFeedbackPolicy μ)
+
+/-- Full state-feedback reduction: equality of optimal minimax values together with policy-level
+worst-case objective preservation under `reducePrincipalPolicy`. -/
+theorem stateFeedback_reduction (P : StateFeedbackProblem ιX ιU) (x₀ : ιX → ℝ) :
+    stateFeedbackValue P x₀ = principalValue P.toPrincipalProblem x₀ ∧
+      ∀ μhat : CausalPolicy ιX ιU ιX,
+        principalWorstCost P.toPrincipalProblem μhat x₀ =
+          stateFeedbackWorstCost P (reducePrincipalPolicy μhat) x₀ :=
+  ⟨stateFeedbackValue_eq_principalValue P x₀,
+    fun μhat ↦ principalWorstCost_toPrincipalProblem P μhat x₀⟩
+
+end ReductionTheorem
+
+end Papers.arxiv_2409_04115

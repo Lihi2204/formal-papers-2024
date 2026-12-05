@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2405.13230"
+  description: "Lean 4 formalization of \"q-Analogs of divisible design graphs and Deza graphs\" (arxiv:2405.13230)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "q-Analogs of divisible design graphs and Deza graphs"
+    authors:
+      - "Dean Crnković"
+      - "Maarten De Boeck"
+      - "Francesco Pavese"
+      - "Andrea Švob"
+    id: "arxiv:2405.13230"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2405.13230"
+    source_category: "arxiv"
+    arxiv: "2405.13230"
+    arxiv_version: "v3"
+    updated_date: "2025-10-01"
+    doi: "10.1016/j.jcta.2025.106047"
+    venue: "Journal of Combinatorial Theory, Series A"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05E30"
+    - "05B05"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete Lean 4 formalization of all compiled mathematical definitions, examples, lemmas, propositions, theorems, and corollaries in arXiv:2405.13230v3 (main.tex lines 1-799), together with repaired statements and formal counterexamples for three minor omissions noted in the paper."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Theorem th:dezastandardequation and Theorem th:q-Deza->Deza are formalized with sharp repaired hypotheses (distinguishing open common neighborhoods N_E(X) cap N_E(Y) \\ {X,Y} with Y != X and requiring a < b <= [k+1]_q - 1), alongside formal counterexamples to the literal text; the Magma uniqueness sentence in main.tex line 683 for Case 2 (20 good lines) has an explicit 2-regular non-Deza witness (23, 9, 14) formalized in witness_nonSinger_twenty_goodLines, showing the implicit q-Deza condition is needed there while the classification Proposition itself holds."
+
+review:
+  status: "agent-reviewed"

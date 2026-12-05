@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2402.00646"
+  description: "Lean 4 formalization of \"Cell-Free Massive MIMO SWIPT with Beyond Diagonal Reconfigurable Intelligent Surfaces\" (arXiv:2402.00646)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Cell-Free Massive MIMO SWIPT with Beyond Diagonal Reconfigurable Intelligent Surfaces"
+    authors:
+      - "Thien Duc Hua"
+      - "Mohammadali Mohammadi"
+      - "Hien Quoc Ngo"
+      - "Michail Matthaiou"
+    id: "https://arxiv.org/abs/2402.00646"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2402.00646"
+    source_category: "arxiv"
+    arxiv: "2402.00646"
+    arxiv_version: "v3"
+    submitted_date: "2025-08-20"
+    updated_date: "2025-08-21"
+    doi: "10.1109/WCNC57260.2024.10571002"
+    venue: "2024 IEEE Wireless Communications and Networking Conference (WCNC)"
+    note: "source_tarball_sha256=680f7d28a0b4356a8394db1ad8546f19c4dcd890da65dbfc450d1102d3013cf0"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

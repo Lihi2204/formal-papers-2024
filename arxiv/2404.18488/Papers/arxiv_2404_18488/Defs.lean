@@ -1,0 +1,1485 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Tingting Zhu, Xiongtao Zhang, "Emergent
+   dynamics of the inertial Kuramoto model with frustration on a locally coupled graph",
+   arXiv:2404.18488, https://arxiv.org/abs/2404.18488v1. Original paper copyright (c) 2024 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
+/-
+Source paper attribution (adapted work):
+Adapted (AI-generated Lean 4 formalization) from: Tingting Zhu and Xiongtao Zhang,
+"Emergent dynamics of the inertial Kuramoto model with frustration on a locally coupled graph",
+arXiv:2404.18488 (v1), https://arxiv.org/abs/2404.18488v1 (Nonlinearity, 2025-09-09,
+DOI: https://doi.org/10.1088/1361-6544/adfff4). Original paper copyright (c) 2024 Tingting Zhu and
+Xiongtao Zhang, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
+https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
+proofs translated and formalized in Lean 4; no endorsement by the original authors or copyright
+holders is implied. See Papers/arxiv_2404_18488/README.md.
+-/
+
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.LinearAlgebra.Matrix.Symmetric
+
+import Mathlib.Algebra.Order.Rearrangement
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+
+/-!
+# Inertial Frustrated Kuramoto Dynamics, Sorted Convex Combinations, and Hypocoercive Energies
+
+Foundational definitions, graph-weight bounds, ensemble diameter estimates, higher-order time
+derivatives along solutions of the inertial Kuramoto ODE with phase frustration, sorted geometric
+convex combinations, rearrangement and Lipschitz bounds, hypocoercive energy functionals, and
+initial-configuration estimates for locally coupled oscillator networks.
+
+## Main declarations
+
+- **Interaction graph and weights**: `posWeightGraph`, `posEdgeSet`, `IsSymmetricConnectedGraph`,
+  `maxEdgeWeight`, `minEdgeWeight`, `pathThreeMatrix`, `isSymmetricConnectedGraph_pathThreeMatrix`.
+- **Ensemble extrema and diameter**: `oscMax`, `oscMin`, `oscDiameter`,
+  `oscDiameter_eq_sub_of_monotone`, `oscDiameter_eq_sSup_abs_sub`, `lipschitzWith_oscDiameter`.
+- **Inertial frustrated Kuramoto ODE and higher derivatives**: `kuramotoFreqRHS`,
+  `IsInertialKuramotoSol`, `kuramotoAccel`, `kuramotoJerk`, `kuramotoSnap`,
+  `hasDerivWithinAt_kuramotoAccel`, `hasDerivWithinAt_kuramotoJerk`, `IsAsymptoticFreqSync`,
+  `isAsymptoticFreqSync_iff_tendsto_oscDiameter`.
+- **Sorted convex combinations and hypocoercive energies**: `geomWeightSum`, `combRatio`,
+  `upperConvexComb`, `lowerConvexComb`, `convexCombDiam`, `convexCombDiam_bounds`,
+  `abs_weighted_diff_le_convexCombDiam`, `lipschitzWith_convexCombDiam`, `phaseConvDiam`,
+  `freqConvDiam`, `accelConvDiam`, `jerkConvDiam`, `phaseEnergy`, `freqEnergy`.
+- **Parameter regimes and initial estimates**: `InitialConfigBound`, `ConvexCombParamBound`,
+  `CouplingInertiaBound`, `initial_diameter_energy_lt_beta`,
+  `initial_deriv_diameter_energy_lt_beta`, `phaseEnergy_zero_lt_beta`,
+  `exists_consistent_parameters`, `exists_params_pathThreeMatrix`.
+
+## Source correspondence
+
+Sections 1 and 2 of `arXiv:2404.18488v1`:
+- Section 1 (`\label{s_phs}`, Notation): `posWeightGraph`, `posEdgeSet`,
+  `IsSymmetricConnectedGraph`, `maxEdgeWeight`, `minEdgeWeight`, `oscMax`, `oscMin`, `oscDiameter`,
+  `kuramotoFreqRHS`, `IsInertialKuramotoSol`, `kuramotoAccel`, `kuramotoJerk`,
+  `kuramotoSnap`.
+- Section 1, Assumptions $(\mathcal{H}1)$–$(\mathcal{H}3)$ (`\label{assum_2}`,
+  `\label{assume_3}`–`\label{assume_5}`): `InitialConfigBound`, `ConvexCombParamBound`,
+  `CouplingInertiaBound`, `exists_consistent_parameters`, `exists_params_pathThreeMatrix`.
+- Section 2, Definition 2.1, Eqs. `\label{Y_function}`–`\label{energy_fre}`, Lemma 2.1, and
+  Lemma 2.2:
+  `IsAsymptoticFreqSync`, `isAsymptoticFreqSync_iff_tendsto_oscDiameter`, `upperConvexComb`,
+  `lowerConvexComb`, `convexCombDiam`, `convexCombDiam_bounds`, `phaseConvDiam`, `freqConvDiam`,
+  `accelConvDiam`, `jerkConvDiam`, `phaseEnergy`, `freqEnergy`, `initial_diameter_energy_lt_beta`,
+  `initial_deriv_diameter_energy_lt_beta`, `phaseEnergy_zero_lt_beta`.
+
+## Formalization Notes
+
+None.
+-/
+
+@[expose] public section
+
+namespace Papers.arxiv_2404_18488
+
+/-! ### Weighted interaction graph and edge weights -/
+
+section Graph
+
+variable {N : ℕ}
+
+/-- Simple graph on `Fin N` generated by positive entries of an interaction matrix `Ψ`. -/
+def posWeightGraph (Ψ : Matrix (Fin N) (Fin N) ℝ) : SimpleGraph (Fin N) :=
+  SimpleGraph.fromRel fun i j ↦ 0 < Ψ i j
+theorem posWeightGraph_def (Ψ : Matrix (Fin N) (Fin N) ℝ) :
+    posWeightGraph Ψ = SimpleGraph.fromRel fun i j ↦ 0 < Ψ i j := rfl
+
+@[simp] theorem posWeightGraph_adj (Ψ : Matrix (Fin N) (Fin N) ℝ) (i j : Fin N) :
+    (posWeightGraph Ψ).Adj i j ↔ i ≠ j ∧ (0 < Ψ i j ∨ 0 < Ψ j i) := SimpleGraph.fromRel_adj _ i j
+
+/-- Under matrix symmetry, adjacency in `posWeightGraph Ψ` is `i ≠ j ∧ 0 < Ψ i j`. -/
+theorem posWeightGraph_adj_of_isSymm {Ψ : Matrix (Fin N) (Fin N) ℝ} (hΨ : Ψ.IsSymm) (i j : Fin N) :
+    (posWeightGraph Ψ).Adj i j ↔ i ≠ j ∧ 0 < Ψ i j := by
+  rw [posWeightGraph_adj, hΨ.apply i j, or_self]
+
+/-- Directed positive-weight edge set $E = \{(j, i) \mid \psi_{ij} > 0\}$. -/
+def posEdgeSet (Ψ : Matrix (Fin N) (Fin N) ℝ) : Set (Fin N × Fin N) := {p | 0 < Ψ p.2 p.1}
+theorem posEdgeSet_def (Ψ : Matrix (Fin N) (Fin N) ℝ) : posEdgeSet Ψ = {p | 0 < Ψ p.2 p.1} := rfl
+
+@[simp, grind =] theorem mem_posEdgeSet_iff {Ψ : Matrix (Fin N) (Fin N) ℝ} {p : Fin N × Fin N} :
+    p ∈ posEdgeSet Ψ ↔ 0 < Ψ p.2 p.1 := Iff.rfl
+
+/-- Under matrix symmetry, `posEdgeSet Ψ` is closed under swapping endpoints. -/
+theorem swap_mem_posEdgeSet_iff {Ψ : Matrix (Fin N) (Fin N) ℝ} (hΨ : Ψ.IsSymm)
+    {p : Fin N × Fin N} : p.swap ∈ posEdgeSet Ψ ↔ p ∈ posEdgeSet Ψ := by simp [hΨ.apply p.1 p.2]
+
+/-- Standing network assumption: at least two oscillators and a symmetric nonnegative weight matrix
+whose positive-weight graph is connected. -/
+def IsSymmetricConnectedGraph (Ψ : Matrix (Fin N) (Fin N) ℝ) : Prop :=
+  2 ≤ N ∧ Ψ.IsSymm ∧ (∀ i j, 0 ≤ Ψ i j) ∧ (posWeightGraph Ψ).Connected
+theorem isSymmetricConnectedGraph_def (Ψ : Matrix (Fin N) (Fin N) ℝ) :
+    IsSymmetricConnectedGraph Ψ =
+      (2 ≤ N ∧ Ψ.IsSymm ∧ (∀ i j, 0 ≤ Ψ i j) ∧ (posWeightGraph Ψ).Connected) := rfl
+
+@[simp, grind =] theorem isSymmetricConnectedGraph_iff {Ψ : Matrix (Fin N) (Fin N) ℝ} :
+    IsSymmetricConnectedGraph Ψ ↔
+      2 ≤ N ∧ Ψ.IsSymm ∧ (∀ i j, 0 ≤ Ψ i j) ∧ (posWeightGraph Ψ).Connected := Iff.rfl
+
+namespace IsSymmetricConnectedGraph
+theorem two_le {Ψ : Matrix (Fin N) (Fin N) ℝ} (hG : IsSymmetricConnectedGraph Ψ) : 2 ≤ N := hG.1
+theorem isSymm {Ψ : Matrix (Fin N) (Fin N) ℝ} (hG : IsSymmetricConnectedGraph Ψ) : Ψ.IsSymm :=
+  hG.2.1
+theorem nonneg {Ψ : Matrix (Fin N) (Fin N) ℝ} (hG : IsSymmetricConnectedGraph Ψ) (i j : Fin N) :
+    0 ≤ Ψ i j := hG.2.2.1 i j
+theorem connected {Ψ : Matrix (Fin N) (Fin N) ℝ} (hG : IsSymmetricConnectedGraph Ψ) :
+    (posWeightGraph Ψ).Connected := hG.2.2.2
+theorem neZero {Ψ : Matrix (Fin N) (Fin N) ℝ} (hG : IsSymmetricConnectedGraph Ψ) : NeZero N :=
+  ⟨by have := hG.two_le; omega⟩
+end IsSymmetricConnectedGraph
+
+/-- Maximum positive edge weight $\psi_u = \max_{(i, j) \in E} \psi_{ji}$. -/
+noncomputable def maxEdgeWeight (Ψ : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
+  sSup ((fun p : Fin N × Fin N ↦ Ψ p.2 p.1) '' posEdgeSet Ψ)
+theorem maxEdgeWeight_def (Ψ : Matrix (Fin N) (Fin N) ℝ) :
+    maxEdgeWeight Ψ = sSup ((fun p : Fin N × Fin N ↦ Ψ p.2 p.1) '' posEdgeSet Ψ) := rfl
+
+/-- Minimum positive edge weight $\psi_l = \min_{(i, j) \in E} \psi_{ji}$. -/
+noncomputable def minEdgeWeight (Ψ : Matrix (Fin N) (Fin N) ℝ) : ℝ :=
+  sInf ((fun p : Fin N × Fin N ↦ Ψ p.2 p.1) '' posEdgeSet Ψ)
+theorem minEdgeWeight_def (Ψ : Matrix (Fin N) (Fin N) ℝ) :
+    minEdgeWeight Ψ = sInf ((fun p : Fin N × Fin N ↦ Ψ p.2 p.1) '' posEdgeSet Ψ) := rfl
+
+/-- A symmetric connected network on $N \ge 2$ vertices has at least one positive-weight edge. -/
+theorem posEdgeSet_nonempty {Ψ : Matrix (Fin N) (Fin N) ℝ} (hG : IsSymmetricConnectedGraph Ψ) :
+    (posEdgeSet Ψ).Nonempty := by
+  have hN : 2 ≤ N := hG.two_le
+  let u : Fin N := ⟨0, by omega⟩
+  have hwalk : ∀ x : Fin N, u ≠ x → (posWeightGraph Ψ).Walk u x → (posEdgeSet Ψ).Nonempty := by
+    intro x hux w
+    cases w with
+    | nil => exact (hux rfl).elim
+    | @cons _ b _ hab _ =>
+      rw [posWeightGraph_adj_of_isSymm hG.isSymm] at hab; exact ⟨(b, u), hab.2⟩
+  let v : Fin N := ⟨1, by omega⟩
+  obtain ⟨w⟩ := hG.connected u v
+  exact hwalk v (by simp [u, v, Fin.ext_iff]) w
+
+/-- The minimum positive edge weight $\psi_l$ of a symmetric connected network is positive. -/
+theorem minEdgeWeight_pos {Ψ : Matrix (Fin N) (Fin N) ℝ} (hG : IsSymmetricConnectedGraph Ψ) :
+    0 < minEdgeWeight Ψ := by
+  let S : Set ℝ := (fun p : Fin N × Fin N ↦ Ψ p.2 p.1) '' posEdgeSet Ψ
+  obtain ⟨p, hp, hmem⟩ := S.toFinite.isCompact.sInf_mem ((posEdgeSet_nonempty hG).image _)
+  rw [minEdgeWeight_def]; exact hmem ▸ hp
+
+/-- Lower bound $\psi_l \le \psi_{ij}$ for any positive interaction entry $\psi_{ij} > 0$. -/
+theorem minEdgeWeight_le_of_pos {Ψ : Matrix (Fin N) (Fin N) ℝ} {i j : Fin N} (hpos : 0 < Ψ i j) :
+    minEdgeWeight Ψ ≤ Ψ i j := by
+  rw [minEdgeWeight_def]; exact csInf_le (Set.toFinite _).bddBelow ⟨(j, i), hpos, rfl⟩
+
+/-- Comparison $\psi_l \le \psi_u$ between extremal positive edge weights. -/
+theorem minEdgeWeight_le_maxEdgeWeight {Ψ : Matrix (Fin N) (Fin N) ℝ}
+    (hG : IsSymmetricConnectedGraph Ψ) : minEdgeWeight Ψ ≤ maxEdgeWeight Ψ := by
+  rw [minEdgeWeight_def, maxEdgeWeight_def]
+  obtain ⟨x, hx⟩ := (posEdgeSet_nonempty hG).image fun p : Fin N × Fin N ↦ Ψ p.2 p.1
+  exact (csInf_le (Set.toFinite _).bddBelow hx).trans (le_csSup (Set.toFinite _).bddAbove hx)
+
+/-- The maximum positive edge weight $\psi_u$ of a symmetric connected network is positive. -/
+theorem maxEdgeWeight_pos {Ψ : Matrix (Fin N) (Fin N) ℝ} (hG : IsSymmetricConnectedGraph Ψ) :
+    0 < maxEdgeWeight Ψ :=
+  (minEdgeWeight_pos hG).trans_le (minEdgeWeight_le_maxEdgeWeight hG)
+
+/-- Upper bound $\psi_{ij} \le \psi_u$ for every entry of a symmetric connected weight matrix. -/
+theorem le_maxEdgeWeight {Ψ : Matrix (Fin N) (Fin N) ℝ} (hG : IsSymmetricConnectedGraph Ψ)
+    (i j : Fin N) : Ψ i j ≤ maxEdgeWeight Ψ := by
+  rcases (hG.nonneg i j).eq_or_lt with hzero | hpos
+  · exact hzero ▸ (maxEdgeWeight_pos hG).le
+  · rw [maxEdgeWeight_def]; exact le_csSup (Set.toFinite _).bddAbove ⟨(j, i), hpos, rfl⟩
+
+/-- Concrete $3 \times 3$ adjacency matrix of the path graph $0 - 1 - 2$, witnessing a locally
+coupled (non-all-to-all) symmetric connected interaction topology. -/
+def pathThreeMatrix : Matrix (Fin 3) (Fin 3) ℝ :=
+  Matrix.of fun i j ↦ if (i.val + 1 = j.val) ∨ (j.val + 1 = i.val) then 1 else 0
+
+theorem pathThreeMatrix_def : pathThreeMatrix =
+    Matrix.of fun i j ↦ if (i.val + 1 = j.val) ∨ (j.val + 1 = i.val) then 1 else 0 := rfl
+
+@[simp]
+theorem pathThreeMatrix_apply (i j : Fin 3) :
+    pathThreeMatrix i j = if (i.val + 1 = j.val) ∨ (j.val + 1 = i.val) then 1 else 0 := rfl
+
+/-- Endpoints $0$ and $2$ are non-adjacent in `pathThreeMatrix`. -/
+theorem pathThreeMatrix_zero_two_eq_zero : pathThreeMatrix 0 2 = 0 := by simp
+
+/-- The $3$-vertex path matrix `pathThreeMatrix` satisfies `IsSymmetricConnectedGraph`. -/
+theorem isSymmetricConnectedGraph_pathThreeMatrix :
+    IsSymmetricConnectedGraph pathThreeMatrix := by
+  refine ⟨by decide, ?_, ?_, ?_⟩
+  · ext i j; simp [Matrix.transpose_apply, or_comm]
+  · intro i j; simp only [pathThreeMatrix_apply]; split_ifs <;> norm_num
+  · have hadj01 : (posWeightGraph pathThreeMatrix).Adj 0 1 := by simp
+    have hadj12 : (posWeightGraph pathThreeMatrix).Adj 1 2 := by simp
+    have hreach1 : ∀ u : Fin 3, (posWeightGraph pathThreeMatrix).Reachable u 1 := fun u ↦ by
+      fin_cases u
+      · exact hadj01.reachable
+      · exact SimpleGraph.Reachable.refl 1
+      · exact hadj12.symm.reachable
+    exact ⟨fun u v ↦ (hreach1 u).trans (hreach1 v).symm⟩
+
+private lemma image_posEdgeSet_pathThreeMatrix :
+    (fun p : Fin 3 × Fin 3 ↦ pathThreeMatrix p.2 p.1) '' posEdgeSet pathThreeMatrix = {1} := by
+  ext x; simp only [Set.mem_image, mem_posEdgeSet_iff, Set.mem_singleton_iff]
+  refine ⟨fun ⟨⟨j, i⟩, hpos, h⟩ ↦ ?_, fun h ↦ h ▸ ⟨(1, 0), by simp, by simp⟩⟩
+  rw [← h]; rw [pathThreeMatrix_apply] at hpos ⊢
+  split_ifs at hpos ⊢ <;> first | rfl | norm_num at hpos
+
+/-- The minimum positive edge weight of `pathThreeMatrix` equals $1$. -/
+theorem minEdgeWeight_pathThreeMatrix : minEdgeWeight pathThreeMatrix = 1 := by
+  rw [minEdgeWeight_def, image_posEdgeSet_pathThreeMatrix, csInf_singleton]
+
+/-- The maximum positive edge weight of `pathThreeMatrix` equals $1$. -/
+theorem maxEdgeWeight_pathThreeMatrix : maxEdgeWeight pathThreeMatrix = 1 := by
+  rw [maxEdgeWeight_def, image_posEdgeSet_pathThreeMatrix, csSup_singleton]
+
+end Graph
+
+/-! ### Ensemble extrema and diameter -/
+
+section Diameter
+
+variable {N : ℕ}
+
+/-- Maximum state value $\max_{1 \le i \le N} z_i$ across an ensemble of $N$ oscillators. -/
+noncomputable def oscMax (z : Fin N → ℝ) : ℝ := sSup (Set.range z)
+theorem oscMax_def (z : Fin N → ℝ) : oscMax z = sSup (Set.range z) := rfl
+
+/-- Minimum state value $\min_{1 \le i \le N} z_i$ across an ensemble of $N$ oscillators. -/
+noncomputable def oscMin (z : Fin N → ℝ) : ℝ := sInf (Set.range z)
+theorem oscMin_def (z : Fin N → ℝ) : oscMin z = sInf (Set.range z) := rfl
+
+/-- Ensemble diameter $D_z = \max_{1 \le i \le N} z_i - \min_{1 \le i \le N} z_i$. -/
+noncomputable def oscDiameter (z : Fin N → ℝ) : ℝ := oscMax z - oscMin z
+theorem oscDiameter_def (z : Fin N → ℝ) : oscDiameter z = oscMax z - oscMin z := rfl
+
+/-- Every oscillator coordinate is bounded below by `oscMin z`. -/
+theorem oscMin_le_apply (z : Fin N → ℝ) (i : Fin N) : oscMin z ≤ z i :=
+  csInf_le (Set.finite_range z).bddBelow (Set.mem_range_self i)
+
+/-- Every oscillator coordinate is bounded above by `oscMax z`. -/
+theorem apply_le_oscMax (z : Fin N → ℝ) (i : Fin N) : z i ≤ oscMax z :=
+  le_csSup (Set.finite_range z).bddAbove (Set.mem_range_self i)
+
+/-- Every pairwise difference $z_i - z_j$ is bounded above by `oscDiameter z`. -/
+theorem sub_le_oscDiameter (z : Fin N → ℝ) (i j : Fin N) : z i - z j ≤ oscDiameter z :=
+  sub_le_sub (apply_le_oscMax z i) (oscMin_le_apply z j)
+
+/-- Every pairwise absolute difference $|z_i - z_j|$ is bounded above by `oscDiameter z`. -/
+theorem abs_sub_le_oscDiameter (z : Fin N → ℝ) (i j : Fin N) : |z i - z j| ≤ oscDiameter z :=
+  abs_sub_le_iff.mpr ⟨sub_le_oscDiameter z i j, sub_le_oscDiameter z j i⟩
+
+section NonemptyEnsemble
+variable [NeZero N]
+
+/-- For a nonempty ensemble, `oscMin z ≤ oscMax z`. -/
+theorem oscMin_le_oscMax (z : Fin N → ℝ) : oscMin z ≤ oscMax z :=
+  (oscMin_le_apply z 0).trans (apply_le_oscMax z 0)
+
+/-- The ensemble diameter is nonnegative for any nonempty ensemble. -/
+theorem oscDiameter_nonneg (z : Fin N → ℝ) : 0 ≤ oscDiameter z :=
+  sub_nonneg.mpr (oscMin_le_oscMax z)
+
+/-- In a nonempty finite ensemble, `oscMax z` is attained at some oscillator index. -/
+theorem exists_oscMax_eq (z : Fin N → ℝ) : ∃ i : Fin N, oscMax z = z i := by
+  obtain ⟨i, hi⟩ := (Set.finite_range z).isCompact.sSup_mem (Set.range_nonempty z)
+  exact ⟨i, hi.symm⟩
+
+/-- In a nonempty finite ensemble, `oscMin z` is attained at some oscillator index. -/
+theorem exists_oscMin_eq (z : Fin N → ℝ) : ∃ i : Fin N, oscMin z = z i := by
+  obtain ⟨i, hi⟩ := (Set.finite_range z).isCompact.sInf_mem (Set.range_nonempty z)
+  exact ⟨i, hi.symm⟩
+
+/-- In a nonempty finite ensemble, `oscDiameter z` is attained as $z_i - z_j$. -/
+theorem exists_oscDiameter_eq_sub (z : Fin N → ℝ) : ∃ i j : Fin N, oscDiameter z = z i - z j := by
+  obtain ⟨i, hi⟩ := exists_oscMax_eq z; obtain ⟨j, hj⟩ := exists_oscMin_eq z
+  exact ⟨i, j, by rw [oscDiameter_def, hi, hj]⟩
+
+/-- If `z ∘ σ` is monotone for a permutation `σ`, then `oscMax z` is attained at `σ ⟨N - 1, _⟩`. -/
+theorem oscMax_eq_of_monotone {z : Fin N → ℝ} {σ : Equiv.Perm (Fin N)} (hσ : Monotone (z ∘ σ)) :
+    oscMax z = z (σ ⟨N - 1, Nat.sub_lt (NeZero.pos N) Nat.one_pos⟩) := by
+  refine le_antisymm ?_ (apply_le_oscMax z _)
+  rw [oscMax_def]
+  refine csSup_le (Set.range_nonempty z) fun _ ⟨i, hiz⟩ ↦ hiz ▸ ?_
+  have hk : σ.symm i ≤ ⟨N - 1, Nat.sub_lt (NeZero.pos N) Nat.one_pos⟩ := by
+    change (σ.symm i).val ≤ N - 1; have := (σ.symm i).isLt; omega
+  simpa using hσ hk
+
+/-- If `z ∘ σ` is monotone for a permutation `σ`, then `oscMin z` is attained at `σ ⟨0, _⟩`. -/
+theorem oscMin_eq_of_monotone {z : Fin N → ℝ} {σ : Equiv.Perm (Fin N)} (hσ : Monotone (z ∘ σ)) :
+    oscMin z = z (σ ⟨0, NeZero.pos N⟩) := by
+  refine le_antisymm (oscMin_le_apply z _) ?_
+  rw [oscMin_def]
+  refine le_csInf (Set.range_nonempty z) fun _ ⟨i, hiz⟩ ↦ hiz ▸ ?_
+  simpa using hσ (show (⟨0, NeZero.pos N⟩ : Fin N) ≤ σ.symm i from Nat.zero_le _)
+
+/-- If `z ∘ σ` is monotone for a permutation `σ`, then `oscDiameter z` equals the difference
+between the last and first `σ`-ordered coordinates. -/
+theorem oscDiameter_eq_sub_of_monotone {z : Fin N → ℝ} {σ : Equiv.Perm (Fin N)}
+    (hσ : Monotone (z ∘ σ)) :
+    oscDiameter z =
+      z (σ ⟨N - 1, Nat.sub_lt (NeZero.pos N) Nat.one_pos⟩) - z (σ ⟨0, NeZero.pos N⟩) := by
+  rw [oscDiameter_def, oscMax_eq_of_monotone hσ, oscMin_eq_of_monotone hσ]
+
+/-- Equivalence between $\max_i z_i - \min_i z_i$ and $\max_{i, j} |z_i - z_j|$. -/
+theorem oscDiameter_eq_sSup_abs_sub (z : Fin N → ℝ) :
+    oscDiameter z = sSup (Set.range fun p : Fin N × Fin N ↦ |z p.1 - z p.2|) := by
+  refine le_antisymm ?_ (csSup_le (Set.range_nonempty _) fun _ ⟨⟨i, j⟩, h⟩ ↦
+    h ▸ abs_sub_le_oscDiameter z i j)
+  obtain ⟨i, j, hij⟩ := exists_oscDiameter_eq_sub z
+  have hnonneg : 0 ≤ z i - z j := hij ▸ oscDiameter_nonneg z
+  exact le_csSup (Set.finite_range _).bddAbove ⟨(i, j), by simp [hij, abs_of_nonneg hnonneg]⟩
+
+private lemma oscMax_sub_le_dist (y z : Fin N → ℝ) : oscMax y - oscMax z ≤ dist y z := by
+  rw [sub_le_iff_le_add, oscMax_def]
+  refine csSup_le (Set.range_nonempty y) fun _ ⟨i, hiy⟩ ↦ hiy ▸ ?_
+  have hi : |y i - z i| ≤ dist y z := by simpa [Real.dist_eq] using dist_le_pi_dist y z i
+  linarith [(abs_sub_le_iff.mp hi).1, apply_le_oscMax z i]
+
+private lemma oscMin_sub_le_dist (y z : Fin N → ℝ) : oscMin y - oscMin z ≤ dist y z := by
+  have hle : oscMin y - dist y z ≤ oscMin z := by
+    refine le_csInf (Set.range_nonempty z) fun _ ⟨i, hiz⟩ ↦ hiz ▸ ?_
+    have hi : |y i - z i| ≤ dist y z := by simpa [Real.dist_eq] using dist_le_pi_dist y z i
+    linarith [(abs_sub_le_iff.mp hi).1, oscMin_le_apply y i]
+  linarith
+
+end NonemptyEnsemble
+
+/-- `oscMax` is $1$-Lipschitz with respect to the $\ell^\infty$ norm on `Fin N → ℝ`. -/
+theorem lipschitzWith_oscMax : LipschitzWith 1 (oscMax (N := N)) :=
+  LipschitzWith.of_dist_le_mul fun y z ↦ by
+    rcases Nat.eq_zero_or_pos N with rfl | hN
+    · simp [Subsingleton.elim y z]
+    · have : NeZero N := ⟨hN.ne'⟩; simp only [NNReal.coe_one, one_mul, Real.dist_eq]
+      exact abs_sub_le_iff.mpr ⟨oscMax_sub_le_dist y z, dist_comm y z ▸ oscMax_sub_le_dist z y⟩
+
+/-- `oscMin` is $1$-Lipschitz with respect to the $\ell^\infty$ norm on `Fin N → ℝ`. -/
+theorem lipschitzWith_oscMin : LipschitzWith 1 (oscMin (N := N)) :=
+  LipschitzWith.of_dist_le_mul fun y z ↦ by
+    rcases Nat.eq_zero_or_pos N with rfl | hN
+    · simp [Subsingleton.elim y z]
+    · have : NeZero N := ⟨hN.ne'⟩; simp only [NNReal.coe_one, one_mul, Real.dist_eq]
+      exact abs_sub_le_iff.mpr ⟨oscMin_sub_le_dist y z, dist_comm y z ▸ oscMin_sub_le_dist z y⟩
+
+private lemma lipschitzWith_two_sub {α : Type*} [PseudoMetricSpace α] {f g : α → ℝ}
+    (hf : LipschitzWith 1 f) (hg : LipschitzWith 1 g) : LipschitzWith 2 (fun x ↦ f x - g x) := by
+  refine LipschitzWith.of_dist_le_mul fun y z ↦ ?_
+  have h1 := hf.dist_le_mul y z; have h2 := hg.dist_le_mul y z
+  simp only [NNReal.coe_one, one_mul, Real.dist_eq] at h1 h2
+  simp only [NNReal.coe_ofNat, Real.dist_eq]
+  have hsub : |f y - g y - (f z - g z)| ≤ |f y - f z| + |g y - g z| := by
+    simpa [sub_sub_sub_comm] using abs_sub (f y - f z) (g y - g z)
+  linarith
+
+/-- `oscDiameter` is $2$-Lipschitz with respect to the $\ell^\infty$ norm on `Fin N → ℝ`. -/
+theorem lipschitzWith_oscDiameter : LipschitzWith 2 (oscDiameter (N := N)) :=
+  lipschitzWith_two_sub lipschitzWith_oscMax lipschitzWith_oscMin
+
+end Diameter
+
+/-! ### Inertial frustrated Kuramoto system, acceleration, jerk, snap, and synchronization -/
+
+section Dynamics
+
+variable {N : ℕ}
+
+/-- Right-hand side of the frustrated inertial Kuramoto frequency ODE
+$m^{-1} (-\omega_i + \Omega_i + \frac{K}{N} \sum_j \psi_{ij} \sin(\theta_j - \theta_i + \alpha))$.
+-/
+noncomputable def kuramotoFreqRHS (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α : ℝ) (θ ω : Fin N → ℝ) (i : Fin N) : ℝ :=
+  m⁻¹ * (-ω i + Ω i + (K / (N : ℝ)) * ∑ j : Fin N, Ψ i j * Real.sin (θ j - θ i + α))
+theorem kuramotoFreqRHS_def (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α : ℝ) (θ ω : Fin N → ℝ) (i : Fin N) :
+    kuramotoFreqRHS Ψ Ω m K α θ ω i =
+      m⁻¹ * (-ω i + Ω i + (K / (N : ℝ)) * ∑ j : Fin N, Ψ i j * Real.sin (θ j - θ i + α)) := rfl
+
+/-- Solution predicate on $[0, \infty)$ for the inertial Kuramoto system with phase frustration:
+$\dot{\theta}_i = \omega_i$ and $\dot{\omega}_i = \mathrm{kuramotoFreqRHS}_i(\theta, \omega)$. -/
+def IsInertialKuramotoSol (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α : ℝ) (θ ω : ℝ → Fin N → ℝ) : Prop :=
+  (∀ t ∈ Set.Ici (0 : ℝ), ∀ i : Fin N, HasDerivWithinAt (fun s ↦ θ s i) (ω t i) (Set.Ici 0) t) ∧
+    (∀ t ∈ Set.Ici (0 : ℝ), ∀ i : Fin N,
+      HasDerivWithinAt (fun s ↦ ω s i) (kuramotoFreqRHS Ψ Ω m K α (θ t) (ω t) i) (Set.Ici 0) t)
+theorem isInertialKuramotoSol_def (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α : ℝ) (θ ω : ℝ → Fin N → ℝ) : IsInertialKuramotoSol Ψ Ω m K α θ ω =
+      ((∀ t ∈ Set.Ici (0 : ℝ), ∀ i : Fin N,
+          HasDerivWithinAt (fun s ↦ θ s i) (ω t i) (Set.Ici 0) t) ∧
+        (∀ t ∈ Set.Ici (0 : ℝ), ∀ i : Fin N, HasDerivWithinAt (fun s ↦ ω s i)
+          (kuramotoFreqRHS Ψ Ω m K α (θ t) (ω t) i) (Set.Ici 0) t)) := rfl
+
+@[simp, grind =] theorem isInertialKuramotoSol_iff {Ψ : Matrix (Fin N) (Fin N) ℝ} {Ω : Fin N → ℝ}
+    {m K α : ℝ} {θ ω : ℝ → Fin N → ℝ} : IsInertialKuramotoSol Ψ Ω m K α θ ω ↔
+      (∀ t ∈ Set.Ici (0 : ℝ), ∀ i : Fin N,
+        HasDerivWithinAt (fun s ↦ θ s i) (ω t i) (Set.Ici 0) t) ∧
+      (∀ t ∈ Set.Ici (0 : ℝ), ∀ i : Fin N, HasDerivWithinAt (fun s ↦ ω s i)
+        (kuramotoFreqRHS Ψ Ω m K α (θ t) (ω t) i) (Set.Ici 0) t) := Iff.rfl
+
+/-- Oscillator acceleration $a_i(t) = \dot{\omega}_i(t)$ given by `kuramotoFreqRHS`. -/
+noncomputable def kuramotoAccel (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) (i : Fin N) : ℝ :=
+  kuramotoFreqRHS Ψ Ω m K α (θ t) (ω t) i
+theorem kuramotoAccel_def (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) (i : Fin N) :
+    kuramotoAccel Ψ Ω m K α θ ω t i = kuramotoFreqRHS Ψ Ω m K α (θ t) (ω t) i := rfl
+
+/-- Oscillator jerk $b_i(t) = \dot{a}_i(t)$ determined by the differentiated frequency equation. -/
+noncomputable def kuramotoJerk (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) (i : Fin N) : ℝ :=
+  m⁻¹ * (-kuramotoAccel Ψ Ω m K α θ ω t i +
+    (K / (N : ℝ)) * ∑ j : Fin N, Ψ i j * Real.cos (θ t j - θ t i + α) * (ω t j - ω t i))
+theorem kuramotoJerk_def (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) (i : Fin N) :
+    kuramotoJerk Ψ Ω m K α θ ω t i = m⁻¹ * (-kuramotoAccel Ψ Ω m K α θ ω t i +
+      (K / (N : ℝ)) * ∑ j : Fin N, Ψ i j * Real.cos (θ t j - θ t i + α) * (ω t j - ω t i)) := rfl
+
+/-- Oscillator snap $\dot{b}_i(t)$ obtained by differentiating the jerk equation. -/
+noncomputable def kuramotoSnap (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) (i : Fin N) : ℝ :=
+  m⁻¹ * (-kuramotoJerk Ψ Ω m K α θ ω t i +
+    (K / (N : ℝ)) * ∑ j : Fin N, Ψ i j *
+      (Real.cos (θ t j - θ t i + α) *
+          (kuramotoAccel Ψ Ω m K α θ ω t j - kuramotoAccel Ψ Ω m K α θ ω t i) -
+        Real.sin (θ t j - θ t i + α) * (ω t j - ω t i) ^ 2))
+theorem kuramotoSnap_def (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) (i : Fin N) :
+    kuramotoSnap Ψ Ω m K α θ ω t i = m⁻¹ * (-kuramotoJerk Ψ Ω m K α θ ω t i +
+      (K / (N : ℝ)) * ∑ j : Fin N, Ψ i j * (Real.cos (θ t j - θ t i + α) *
+        (kuramotoAccel Ψ Ω m K α θ ω t j - kuramotoAccel Ψ Ω m K α θ ω t i) -
+        Real.sin (θ t j - θ t i + α) * (ω t j - ω t i) ^ 2)) := rfl
+
+/-- Second-order phase balance $m a_i(t) + \omega_i(t) = \Omega_i + \frac{K}{N} \sum_j \psi_{ij}
+\sin(\theta_j(t) - \theta_i(t) + \alpha)$ for $m \ne 0$. -/
+theorem mul_accel_add_freq_eq (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ) {m : ℝ} (hm : m ≠ 0)
+    (K α : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) (i : Fin N) :
+    m * kuramotoAccel Ψ Ω m K α θ ω t i + ω t i =
+      Ω i + (K / (N : ℝ)) * ∑ j : Fin N, Ψ i j * Real.sin (θ t j - θ t i + α) := by
+  rw [kuramotoAccel_def, kuramotoFreqRHS_def, ← mul_assoc, mul_inv_cancel₀ hm, one_mul]; ring
+
+/-- First-order acceleration balance $m b_i(t) + a_i(t) = \frac{K}{N} \sum_j \psi_{ij}
+\cos(\theta_j(t) - \theta_i(t) + \alpha) (\omega_j(t) - \omega_i(t))$ for $m \ne 0$. -/
+theorem mul_jerk_add_accel_eq (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ) {m : ℝ} (hm : m ≠ 0)
+    (K α : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) (i : Fin N) :
+    m * kuramotoJerk Ψ Ω m K α θ ω t i + kuramotoAccel Ψ Ω m K α θ ω t i =
+      (K / (N : ℝ)) * ∑ j : Fin N, Ψ i j * Real.cos (θ t j - θ t i + α) * (ω t j - ω t i) := by
+  rw [kuramotoJerk_def, ← mul_assoc, mul_inv_cancel₀ hm, one_mul]; ring
+
+/-- First-order jerk balance for $m \dot{b}_i(t) + b_i(t)$ when $m \ne 0$. -/
+theorem mul_snap_add_jerk_eq (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ) {m : ℝ} (hm : m ≠ 0)
+    (K α : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) (i : Fin N) :
+    m * kuramotoSnap Ψ Ω m K α θ ω t i + kuramotoJerk Ψ Ω m K α θ ω t i =
+      (K / (N : ℝ)) * ∑ j : Fin N, Ψ i j *
+        (Real.cos (θ t j - θ t i + α) *
+            (kuramotoAccel Ψ Ω m K α θ ω t j - kuramotoAccel Ψ Ω m K α θ ω t i) -
+          Real.sin (θ t j - θ t i + α) * (ω t j - ω t i) ^ 2) := by
+  rw [kuramotoSnap_def, ← mul_assoc, mul_inv_cancel₀ hm, one_mul]; ring
+
+section AlongSolution
+
+variable {Ψ : Matrix (Fin N) (Fin N) ℝ} {Ω : Fin N → ℝ} {m K α : ℝ} {θ ω : ℝ → Fin N → ℝ}
+
+/-- Along a solution of the inertial Kuramoto system, $\theta$ is continuous on $[0, \infty)$. -/
+theorem continuousOn_theta (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω) :
+    ContinuousOn θ (Set.Ici 0) :=
+  continuousOn_pi.mpr fun i t ht ↦ (hsol.1 t ht i).continuousWithinAt
+
+/-- Along a solution of the inertial Kuramoto system, $\omega$ is continuous on $[0, \infty)$. -/
+theorem continuousOn_omega (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω) :
+    ContinuousOn ω (Set.Ici 0) :=
+  continuousOn_pi.mpr fun i t ht ↦ (hsol.2 t ht i).continuousWithinAt
+
+/-- Along any solution of the inertial Kuramoto system, `kuramotoAccel` has right-hand derivative
+`kuramotoJerk` on $[0, \infty)$. -/
+theorem hasDerivWithinAt_kuramotoAccel (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω)
+    {t : ℝ} (ht : t ∈ Set.Ici (0 : ℝ)) (i : Fin N) :
+    HasDerivWithinAt (fun s ↦ kuramotoAccel Ψ Ω m K α θ ω s i)
+      (kuramotoJerk Ψ Ω m K α θ ω t i) (Set.Ici 0) t := by
+  have hsum : HasDerivWithinAt
+      (fun s ↦ ∑ j : Fin N, Ψ i j * Real.sin (θ s j - θ s i + α))
+      (∑ j : Fin N, Ψ i j * Real.cos (θ t j - θ t i + α) * (ω t j - ω t i))
+      (Set.Ici 0) t := by
+    refine HasDerivWithinAt.fun_sum fun j _ ↦ ?_
+    have hphase : HasDerivWithinAt (fun s ↦ θ s j - θ s i + α) (ω t j - ω t i) (Set.Ici 0) t :=
+      ((hsol.1 t ht j).sub (hsol.1 t ht i)).add_const α
+    have hsin := (Real.hasDerivAt_sin (θ t j - θ t i + α)).comp_hasDerivWithinAt t hphase
+    simpa [mul_assoc] using hsin.const_mul (Ψ i j)
+  have h1 := ((hsol.2 t ht i).neg.add_const (Ω i)).add (hsum.const_mul (K / (N : ℝ)))
+  simpa [kuramotoAccel_def, kuramotoFreqRHS_def, kuramotoJerk_def] using h1.const_mul m⁻¹
+
+/-- Along any solution of the inertial Kuramoto system, `kuramotoJerk` has right-hand derivative
+`kuramotoSnap` on $[0, \infty)$. -/
+theorem hasDerivWithinAt_kuramotoJerk (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω)
+    {t : ℝ} (ht : t ∈ Set.Ici (0 : ℝ)) (i : Fin N) :
+    HasDerivWithinAt (fun s ↦ kuramotoJerk Ψ Ω m K α θ ω s i)
+      (kuramotoSnap Ψ Ω m K α θ ω t i) (Set.Ici 0) t := by
+  have hsum : HasDerivWithinAt
+      (fun s ↦ ∑ j : Fin N, Ψ i j * Real.cos (θ s j - θ s i + α) * (ω s j - ω s i))
+      (∑ j : Fin N, Ψ i j * (Real.cos (θ t j - θ t i + α) *
+          (kuramotoAccel Ψ Ω m K α θ ω t j - kuramotoAccel Ψ Ω m K α θ ω t i) -
+        Real.sin (θ t j - θ t i + α) * (ω t j - ω t i) ^ 2)) (Set.Ici 0) t := by
+    refine HasDerivWithinAt.fun_sum fun j _ ↦ ?_
+    have hphase : HasDerivWithinAt (fun s ↦ θ s j - θ s i + α) (ω t j - ω t i) (Set.Ici 0) t :=
+      ((hsol.1 t ht j).sub (hsol.1 t ht i)).add_const α
+    have hcos := (Real.hasDerivAt_cos (θ t j - θ t i + α)).comp_hasDerivWithinAt t hphase
+    have hfreq : HasDerivWithinAt (fun s ↦ ω s j - ω s i)
+        (kuramotoAccel Ψ Ω m K α θ ω t j - kuramotoAccel Ψ Ω m K α θ ω t i) (Set.Ici 0) t :=
+      (hsol.2 t ht j).sub (hsol.2 t ht i)
+    have hprod : HasDerivWithinAt
+        (fun s ↦ Ψ i j * Real.cos (θ s j - θ s i + α) * (ω s j - ω s i))
+        (Ψ i j * (-Real.sin (θ t j - θ t i + α) * (ω t j - ω t i) * (ω t j - ω t i) +
+          Real.cos (θ t j - θ t i + α) *
+            (kuramotoAccel Ψ Ω m K α θ ω t j - kuramotoAccel Ψ Ω m K α θ ω t i)))
+        (Set.Ici 0) t := by
+      simpa [Function.comp_apply, mul_assoc] using (hcos.mul hfreq).const_mul (Ψ i j)
+    exact hprod.congr_deriv (by ring)
+  have h1 := (hasDerivWithinAt_kuramotoAccel hsol ht i).neg.add (hsum.const_mul (K / (N : ℝ)))
+  simpa [kuramotoJerk_def, kuramotoSnap_def] using h1.const_mul m⁻¹
+
+/-- Along a solution, `derivWithin` of $\theta_i$ on $[0, \infty)$ equals $\omega_i$. -/
+theorem derivWithin_theta_eq (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω)
+    {t : ℝ} (ht : t ∈ Set.Ici (0 : ℝ)) (i : Fin N) :
+    derivWithin (fun s ↦ θ s i) (Set.Ici 0) t = ω t i :=
+  (hsol.1 t ht i).derivWithin (uniqueDiffOn_Ici 0 t ht)
+
+/-- Along a solution, `derivWithin` of $\omega_i$ on $[0, \infty)$ equals `kuramotoAccel`. -/
+theorem derivWithin_omega_eq (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω)
+    {t : ℝ} (ht : t ∈ Set.Ici (0 : ℝ)) (i : Fin N) :
+    derivWithin (fun s ↦ ω s i) (Set.Ici 0) t = kuramotoAccel Ψ Ω m K α θ ω t i :=
+  (hsol.2 t ht i).derivWithin (uniqueDiffOn_Ici 0 t ht)
+
+/-- Along a solution, `derivWithin` of `kuramotoAccel` on $[0, \infty)$ equals `kuramotoJerk`. -/
+theorem derivWithin_kuramotoAccel_eq (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω)
+    {t : ℝ} (ht : t ∈ Set.Ici (0 : ℝ)) (i : Fin N) :
+    derivWithin (fun s ↦ kuramotoAccel Ψ Ω m K α θ ω s i) (Set.Ici 0) t =
+      kuramotoJerk Ψ Ω m K α θ ω t i :=
+  (hasDerivWithinAt_kuramotoAccel hsol ht i).derivWithin (uniqueDiffOn_Ici 0 t ht)
+
+/-- Along a solution, `derivWithin` of `kuramotoJerk` on $[0, \infty)$ equals `kuramotoSnap`. -/
+theorem derivWithin_kuramotoJerk_eq (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω)
+    {t : ℝ} (ht : t ∈ Set.Ici (0 : ℝ)) (i : Fin N) :
+    derivWithin (fun s ↦ kuramotoJerk Ψ Ω m K α θ ω s i) (Set.Ici 0) t =
+      kuramotoSnap Ψ Ω m K α θ ω t i :=
+  (hasDerivWithinAt_kuramotoJerk hsol ht i).derivWithin (uniqueDiffOn_Ici 0 t ht)
+
+/-- Along a solution, `kuramotoAccel` is continuous on $[0, \infty)$. -/
+theorem continuousOn_kuramotoAccel (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω) :
+    ContinuousOn (kuramotoAccel Ψ Ω m K α θ ω) (Set.Ici 0) :=
+  continuousOn_pi.mpr fun i _ ht ↦ (hasDerivWithinAt_kuramotoAccel hsol ht i).continuousWithinAt
+
+/-- Along a solution, `kuramotoJerk` is continuous on $[0, \infty)$. -/
+theorem continuousOn_kuramotoJerk (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω) :
+    ContinuousOn (kuramotoJerk Ψ Ω m K α θ ω) (Set.Ici 0) :=
+  continuousOn_pi.mpr fun i _ ht ↦ (hasDerivWithinAt_kuramotoJerk hsol ht i).continuousWithinAt
+
+end AlongSolution
+
+/-- Asymptotic complete frequency synchronization:
+$\lim_{t \to \infty} (\omega_i(t) - \omega_j(t)) = 0$ for all oscillator pairs $(i, j)$. -/
+def IsAsymptoticFreqSync (ω : ℝ → Fin N → ℝ) : Prop :=
+  ∀ i j : Fin N, Filter.Tendsto (fun t ↦ ω t i - ω t j) Filter.atTop (nhds 0)
+theorem isAsymptoticFreqSync_def (ω : ℝ → Fin N → ℝ) : IsAsymptoticFreqSync ω =
+    ∀ i j : Fin N, Filter.Tendsto (fun t ↦ ω t i - ω t j) Filter.atTop (nhds 0) := rfl
+@[simp, grind =] theorem isAsymptoticFreqSync_iff {ω : ℝ → Fin N → ℝ} : IsAsymptoticFreqSync ω ↔
+    ∀ i j : Fin N, Filter.Tendsto (fun t ↦ ω t i - ω t j) Filter.atTop (nhds 0) := Iff.rfl
+
+/-- For a nonempty ensemble, asymptotic complete frequency synchronization is equivalent to
+$\lim_{t \to \infty} D_\omega(t) = 0$. -/
+theorem isAsymptoticFreqSync_iff_tendsto_oscDiameter [NeZero N] (ω : ℝ → Fin N → ℝ) :
+    IsAsymptoticFreqSync ω ↔
+      Filter.Tendsto (fun t ↦ oscDiameter (ω t)) Filter.atTop (nhds 0) := by
+  refine ⟨fun hsync ↦ Metric.tendsto_atTop.mpr fun ε hε ↦ ?_, fun hdiam i j ↦ ?_⟩
+  · have hall : ∀ᶠ t in Filter.atTop, ∀ p : Fin N × Fin N, |ω t p.1 - ω t p.2| < ε :=
+      Filter.eventually_all.mpr fun p ↦ by
+        simpa [Real.dist_eq] using Metric.tendsto_nhds.mp (hsync p.1 p.2) ε hε
+    obtain ⟨T, hT⟩ := Filter.eventually_atTop.mp hall
+    refine ⟨T, fun t ht ↦ ?_⟩
+    obtain ⟨i, j, hij⟩ := exists_oscDiameter_eq_sub (ω t)
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg (oscDiameter_nonneg (ω t)), hij]
+    exact (le_abs_self _).trans_lt (hT t ht (i, j))
+  · rw [tendsto_zero_iff_norm_tendsto_zero]
+    exact squeeze_zero (fun _ ↦ norm_nonneg _)
+      (fun t ↦ by simpa [Real.norm_eq_abs] using abs_sub_le_oscDiameter (ω t) i j) hdiam
+
+end Dynamics
+
+/-! ### Sorted geometric convex combinations and hypocoercive energies -/
+
+section ConvexCombinations
+
+/-- Geometric normalization sum $\sum_{n=0}^{N-1} c^n$. -/
+def geomWeightSum (N : ℕ) (c : ℝ) : ℝ := ∑ n ∈ Finset.range N, c ^ n
+theorem geomWeightSum_def (N : ℕ) (c : ℝ) :
+    geomWeightSum N c = ∑ n ∈ Finset.range N, c ^ n := rfl
+
+/-- Summing $c^i$ over `Fin N` equals `geomWeightSum N c`. -/
+theorem sum_fin_pow_eq_geomWeightSum (N : ℕ) (c : ℝ) :
+    (∑ i : Fin N, c ^ (i : ℕ)) = geomWeightSum N c := Fin.sum_univ_eq_sum_range (fun n ↦ c ^ n) N
+
+private lemma revPerm_val_eq {N : ℕ} (i : Fin N) : (Fin.revPerm i : ℕ) = N - 1 - (i : ℕ) := by
+  change (Fin.rev i : ℕ) = N - 1 - (i : ℕ); rw [Fin.val_rev]; omega
+
+/-- Summing the reversed weights $c^{N - 1 - i}$ over `Fin N` equals `geomWeightSum N c`. -/
+theorem sum_fin_rev_pow_eq_geomWeightSum (N : ℕ) (c : ℝ) :
+    (∑ i : Fin N, c ^ (N - 1 - (i : ℕ))) = geomWeightSum N c :=
+  (Finset.sum_congr rfl fun i _ ↦ by rw [revPerm_val_eq]).trans <|
+    (Equiv.sum_comp Fin.revPerm fun i : Fin N ↦ c ^ (i : ℕ)).trans
+      (sum_fin_pow_eq_geomWeightSum N c)
+
+/-- For $N \ge 1$ and $c \ge 0$, $1 \le \sum_{n=0}^{N-1} c^n$. -/
+theorem one_le_geomWeightSum {N : ℕ} [NeZero N] {c : ℝ} (hc : 0 ≤ c) : 1 ≤ geomWeightSum N c := by
+  rw [geomWeightSum_def]
+  simpa using Finset.single_le_sum (fun n _ ↦ pow_nonneg hc n) (Finset.mem_range.mpr (NeZero.pos N))
+
+/-- For $N \ge 1$ and $c > 0$, $\sum_{n=0}^{N-1} c^n > 0$. -/
+theorem geomWeightSum_pos {N : ℕ} [NeZero N] {c : ℝ} (hc : 0 < c) : 0 < geomWeightSum N c :=
+  lt_of_lt_of_le zero_lt_one (one_le_geomWeightSum hc.le)
+
+/-- Division-free recurrence $c \sum_{n=0}^{N-2} c^n + 1 = \sum_{n=0}^{N-1} c^n$ for $N \ge 1$. -/
+theorem mul_sum_range_pred_add_one_eq_geomWeightSum {N : ℕ} [NeZero N] (c : ℝ) :
+    c * (∑ n ∈ Finset.range (N - 1), c ^ n) + 1 = geomWeightSum N c := by
+  have hN : N - 1 + 1 = N := Nat.sub_add_cancel NeZero.one_le
+  rw [geomWeightSum_def, ← hN, Finset.sum_range_succ' (fun n ↦ c ^ n) (N - 1), pow_zero,
+    Finset.mul_sum]
+  exact congrArg (· + 1) (Finset.sum_congr rfl fun n _ ↦ (pow_succ' c n).symm)
+
+/-- Convex-combination diameter ratio $\eta = 1 - 2/c$. -/
+noncomputable def combRatio (c : ℝ) : ℝ := 1 - 2 / c
+theorem combRatio_def (c : ℝ) : combRatio c = 1 - 2 / c := rfl
+
+/-- For $c > 0$, $\eta = 1 - 2/c < 1$. -/
+theorem combRatio_lt_one_of_pos {c : ℝ} (hc : 0 < c) : combRatio c < 1 := by
+  rw [combRatio_def]; linarith [div_pos zero_lt_two hc]
+
+/-- For $c \ge 2$, $\eta = 1 - 2/c \ge 0$. -/
+theorem combRatio_nonneg_of_two_le {c : ℝ} (hc : 2 ≤ c) : 0 ≤ combRatio c := by
+  rw [combRatio_def, sub_nonneg, div_le_one (by linarith)]; exact hc
+
+/-- For $c > 2$, $\eta = 1 - 2/c > 0$. -/
+theorem combRatio_pos_of_two_lt {c : ℝ} (hc : 2 < c) : 0 < combRatio c := by
+  rw [combRatio_def, sub_pos, div_lt_one (by linarith)]; exact hc
+
+variable {N : ℕ}
+
+/-- Upper sorted geometric convex combination
+$\bar{z} = (\sum_{n=0}^{N-1} c^n)^{-1} \sum_{i=0}^{N-1} c^i z_{\sigma(i)}$. -/
+noncomputable def upperConvexComb (c : ℝ) (z : Fin N → ℝ) : ℝ :=
+  (geomWeightSum N c)⁻¹ * ∑ i : Fin N, c ^ (i : ℕ) * z (Tuple.sort z i)
+theorem upperConvexComb_def (c : ℝ) (z : Fin N → ℝ) : upperConvexComb c z =
+    (geomWeightSum N c)⁻¹ * ∑ i : Fin N, c ^ (i : ℕ) * z (Tuple.sort z i) := rfl
+
+/-- Lower sorted geometric convex combination
+$\underline{z} = (\sum_{n=0}^{N-1} c^n)^{-1} \sum_{i=0}^{N-1} c^{N-1-i} z_{\sigma(i)}$. -/
+noncomputable def lowerConvexComb (c : ℝ) (z : Fin N → ℝ) : ℝ :=
+  (geomWeightSum N c)⁻¹ * ∑ i : Fin N, c ^ (N - 1 - (i : ℕ)) * z (Tuple.sort z i)
+theorem lowerConvexComb_def (c : ℝ) (z : Fin N → ℝ) : lowerConvexComb c z =
+    (geomWeightSum N c)⁻¹ * ∑ i : Fin N, c ^ (N - 1 - (i : ℕ)) * z (Tuple.sort z i) := rfl
+
+/-- Sorted convex-combination diameter $Y = \bar{z} - \underline{z}$. -/
+noncomputable def convexCombDiam (c : ℝ) (z : Fin N → ℝ) : ℝ :=
+  upperConvexComb c z - lowerConvexComb c z
+theorem convexCombDiam_def (c : ℝ) (z : Fin N → ℝ) :
+    convexCombDiam c z = upperConvexComb c z - lowerConvexComb c z := rfl
+
+/-- Any permutation `σ` sorting `z` in nondecreasing order computes `upperConvexComb c z`. -/
+theorem upperConvexComb_eq_of_monotone (c : ℝ) {z : Fin N → ℝ} {σ : Equiv.Perm (Fin N)}
+    (hσ : Monotone (z ∘ σ)) :
+    upperConvexComb c z = (geomWeightSum N c)⁻¹ * ∑ i : Fin N, c ^ (i : ℕ) * z (σ i) := by
+  have heq : z ∘ Tuple.sort z = z ∘ σ := Tuple.unique_monotone (Tuple.monotone_sort z) hσ
+  rw [upperConvexComb_def]; refine congrArg _ (Finset.sum_congr rfl fun i _ ↦ ?_)
+  have hi : z (Tuple.sort z i) = z (σ i) := congr_fun heq i; rw [hi]
+
+/-- Any permutation `σ` sorting `z` in nondecreasing order computes `lowerConvexComb c z`. -/
+theorem lowerConvexComb_eq_of_monotone (c : ℝ) {z : Fin N → ℝ} {σ : Equiv.Perm (Fin N)}
+    (hσ : Monotone (z ∘ σ)) :
+    lowerConvexComb c z =
+      (geomWeightSum N c)⁻¹ * ∑ i : Fin N, c ^ (N - 1 - (i : ℕ)) * z (σ i) := by
+  have heq : z ∘ Tuple.sort z = z ∘ σ := Tuple.unique_monotone (Tuple.monotone_sort z) hσ
+  rw [lowerConvexComb_def]; refine congrArg _ (Finset.sum_congr rfl fun i _ ↦ ?_)
+  have hi : z (Tuple.sort z i) = z (σ i) := congr_fun heq i; rw [hi]
+
+/-- Any permutation `σ` sorting `z` in nondecreasing order computes `convexCombDiam c z` as a
+single weighted sum. -/
+theorem convexCombDiam_eq_of_monotone (c : ℝ) {z : Fin N → ℝ} {σ : Equiv.Perm (Fin N)}
+    (hσ : Monotone (z ∘ σ)) : convexCombDiam c z =
+      (geomWeightSum N c)⁻¹ * ∑ i : Fin N, (c ^ (i : ℕ) - c ^ (N - 1 - (i : ℕ))) * z (σ i) := by
+  rw [convexCombDiam_def, upperConvexComb_eq_of_monotone c hσ,
+    lowerConvexComb_eq_of_monotone c hσ, ← mul_sub, ← Finset.sum_sub_distrib]
+  exact congrArg _ (Finset.sum_congr rfl fun _ _ ↦ (sub_mul _ _ _).symm)
+
+/-- For $N \ge 1$ and $c > 0$, `upperConvexComb c z ≤ oscMax z`. -/
+theorem upperConvexComb_le_oscMax [NeZero N] {c : ℝ} (hc : 0 < c) (z : Fin N → ℝ) :
+    upperConvexComb c z ≤ oscMax z := by
+  rw [upperConvexComb_def, inv_mul_le_iff₀ (geomWeightSum_pos hc)]
+  exact (Finset.sum_le_sum fun (i : Fin N) _ ↦ mul_le_mul_of_nonneg_left
+    (apply_le_oscMax z (Tuple.sort z i)) (pow_nonneg hc.le (i : ℕ))).trans_eq
+    (by rw [← Finset.sum_mul, sum_fin_pow_eq_geomWeightSum])
+
+/-- For $N \ge 1$ and $c > 0$, `oscMin z ≤ lowerConvexComb c z`. -/
+theorem oscMin_le_lowerConvexComb [NeZero N] {c : ℝ} (hc : 0 < c) (z : Fin N → ℝ) :
+    oscMin z ≤ lowerConvexComb c z := by
+  rw [lowerConvexComb_def, le_inv_mul_iff₀ (geomWeightSum_pos hc)]
+  exact (show geomWeightSum N c * oscMin z = ∑ i : Fin N, c ^ (N - 1 - (i : ℕ)) * oscMin z by
+    rw [← Finset.sum_mul, sum_fin_rev_pow_eq_geomWeightSum]).trans_le
+    (Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left (oscMin_le_apply z _)
+      (pow_nonneg hc.le (N - 1 - (i : ℕ))))
+
+/-- Upper bound $Y \le D_z$ comparing the sorted convex-combination diameter to `oscDiameter z`. -/
+theorem convexCombDiam_le_oscDiameter [NeZero N] {c : ℝ} (hc : 0 < c) (z : Fin N → ℝ) :
+    convexCombDiam c z ≤ oscDiameter z := by
+  rw [convexCombDiam_def, oscDiameter_def]
+  exact sub_le_sub (upperConvexComb_le_oscMax hc z) (oscMin_le_lowerConvexComb hc z)
+
+/-- Lower bound $\eta D_z \le Y$ comparing $\eta = 1 - 2/c$ times `oscDiameter z` to
+`convexCombDiam c z`. -/
+theorem combRatio_mul_oscDiameter_le_convexCombDiam [NeZero N] {c : ℝ} (hc : 0 < c)
+    (z : Fin N → ℝ) : combRatio c * oscDiameter z ≤ convexCombDiam c z := by
+  let S := geomWeightSum N c; let P := ∑ n ∈ Finset.range (N - 1), c ^ n
+  have hS : 0 < S := geomWeightSum_pos hc
+  let iMin : Fin N := ⟨0, NeZero.pos N⟩
+  let iMax : Fin N := ⟨N - 1, Nat.sub_lt (NeZero.pos N) Nat.one_pos⟩
+  have hmax : oscMax z = z (Tuple.sort z iMax) := oscMax_eq_of_monotone (Tuple.monotone_sort z)
+  have hmin : oscMin z = z (Tuple.sort z iMin) := oscMin_eq_of_monotone (Tuple.monotone_sort z)
+  have hrange : P + c ^ (N - 1) = S := by
+    have hN : N - 1 + 1 = N := Nat.sub_add_cancel NeZero.one_le
+    simpa [P, S, geomWeightSum_def, hN] using (Finset.sum_range_succ (fun n ↦ c ^ n) (N - 1)).symm
+  have herase_top : ∑ i ∈ Finset.univ.erase iMax, c ^ (i : ℕ) = P := by
+    have : (∑ i ∈ Finset.univ.erase iMax, c ^ (i : ℕ)) + c ^ (N - 1) = S := by
+      simp [iMax, S, sum_fin_pow_eq_geomWeightSum]
+    linarith
+  have herase_bot : ∑ i ∈ Finset.univ.erase iMin, c ^ (N - 1 - (i : ℕ)) = P := by
+    have : (∑ i ∈ Finset.univ.erase iMin, c ^ (N - 1 - (i : ℕ))) + c ^ (N - 1) = S := by
+      simp [iMin, S, sum_fin_rev_pow_eq_geomWeightSum]
+    linarith
+  have hupper_diff : -P * oscDiameter z ≤ S * upperConvexComb c z - S * oscMax z := by
+    have hmul : S * upperConvexComb c z = ∑ i : Fin N, c ^ (i : ℕ) * z (Tuple.sort z i) := by
+      rw [upperConvexComb_def, ← mul_assoc, mul_inv_cancel₀ hS.ne', one_mul]
+    have hconst : S * oscMax z = ∑ i : Fin N, c ^ (i : ℕ) * oscMax z := by
+      rw [← Finset.sum_mul, sum_fin_pow_eq_geomWeightSum]
+    have htop0 : c ^ (iMax : ℕ) * z (Tuple.sort z iMax) - c ^ (iMax : ℕ) * oscMax z = 0 := by
+      rw [hmax, sub_self]
+    rw [hmul, hconst, ← Finset.sum_sub_distrib,
+      ← Finset.sum_erase_add Finset.univ _ (Finset.mem_univ iMax), htop0, add_zero]
+    refine (show -P * oscDiameter z =
+        ∑ i ∈ Finset.univ.erase iMax, c ^ (i : ℕ) * (-oscDiameter z) by
+        rw [← Finset.sum_mul, herase_top]; ring).trans_le (Finset.sum_le_sum fun i _ ↦ ?_)
+    have hge : -oscDiameter z ≤ z (Tuple.sort z i) - oscMax z := by
+      have := oscMin_le_apply z (Tuple.sort z i); rw [oscDiameter_def]; linarith
+    simpa [mul_sub] using mul_le_mul_of_nonneg_left hge (pow_nonneg hc.le (i : ℕ))
+  have hlower_diff : -P * oscDiameter z ≤ S * oscMin z - S * lowerConvexComb c z := by
+    have hmul : S * lowerConvexComb c z =
+        ∑ i : Fin N, c ^ (N - 1 - (i : ℕ)) * z (Tuple.sort z i) := by
+      rw [lowerConvexComb_def, ← mul_assoc, mul_inv_cancel₀ hS.ne', one_mul]
+    have hconst : S * oscMin z = ∑ i : Fin N, c ^ (N - 1 - (i : ℕ)) * oscMin z := by
+      rw [← Finset.sum_mul, sum_fin_rev_pow_eq_geomWeightSum]
+    have hbot0 : c ^ (N - 1 - (iMin : ℕ)) * oscMin z -
+        c ^ (N - 1 - (iMin : ℕ)) * z (Tuple.sort z iMin) = 0 := by rw [hmin, sub_self]
+    rw [hmul, hconst, ← Finset.sum_sub_distrib,
+      ← Finset.sum_erase_add Finset.univ _ (Finset.mem_univ iMin), hbot0, add_zero]
+    refine (show -P * oscDiameter z =
+        ∑ i ∈ Finset.univ.erase iMin, c ^ (N - 1 - (i : ℕ)) * (-oscDiameter z) by
+        rw [← Finset.sum_mul, herase_bot]; ring).trans_le (Finset.sum_le_sum fun i _ ↦ ?_)
+    have hge : -oscDiameter z ≤ oscMin z - z (Tuple.sort z i) := by
+      have := apply_le_oscMax z (Tuple.sort z i); rw [oscDiameter_def]; linarith
+    simpa [mul_sub] using mul_le_mul_of_nonneg_left hge (pow_nonneg hc.le (N - 1 - (i : ℕ)))
+  have hcoef : combRatio c * S ≤ S - 2 * P := by
+    have hrec : c * P + 1 = S := mul_sum_range_pred_add_one_eq_geomWeightSum c
+    have hP_le : 2 * P ≤ 2 / c * S := by rw [div_mul_eq_mul_div, le_div_iff₀ hc]; linarith
+    rw [combRatio_def, sub_mul, one_mul]; linarith
+  have hprod : combRatio c * S * oscDiameter z ≤ S * convexCombDiam c z :=
+    (mul_le_mul_of_nonneg_right hcoef (oscDiameter_nonneg z)).trans
+      (by rw [convexCombDiam_def, oscDiameter_def] at *; linarith)
+  exact le_of_mul_le_mul_left (by simpa [mul_assoc, mul_left_comm] using hprod) hS
+
+/-- Equivalence bounds $\eta D_z \le Y \le D_z$ between `oscDiameter z` and `convexCombDiam c z`
+for $N \ge 1$ and $c > 0$. -/
+theorem convexCombDiam_bounds [NeZero N] {c : ℝ} (hc : 0 < c) (z : Fin N → ℝ) :
+    combRatio c * oscDiameter z ≤ convexCombDiam c z ∧ convexCombDiam c z ≤ oscDiameter z :=
+  ⟨combRatio_mul_oscDiameter_le_convexCombDiam hc z, convexCombDiam_le_oscDiameter hc z⟩
+
+/-- Rearrangement upper bound: for $c \ge 1$ and any permutation $\sigma$, the $(c^i - c^{N-1-i})$
+weighted combination of $z \circ \sigma$ is at most `convexCombDiam c z`. -/
+theorem weighted_diff_le_convexCombDiam {c : ℝ} (hc : 1 ≤ c) (σ : Equiv.Perm (Fin N))
+    (z : Fin N → ℝ) :
+    (geomWeightSum N c)⁻¹ * ∑ i : Fin N, (c ^ (i : ℕ) - c ^ (N - 1 - (i : ℕ))) * z (σ i) ≤
+      convexCombDiam c z := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp [convexCombDiam_def, upperConvexComb_def, lowerConvexComb_def]
+  · have : NeZero N := ⟨hN.ne'⟩
+    have hS : 0 < geomWeightSum N c := geomWeightSum_pos (lt_of_lt_of_le zero_lt_one hc)
+    let f : Fin N → ℝ := fun i ↦ c ^ (i : ℕ); let g : Fin N → ℝ := z ∘ Tuple.sort z
+    have hf : Monotone f := fun _ _ hij ↦ pow_le_pow_right₀ hc hij
+    have hg : Monotone g := Tuple.monotone_sort z
+    let τ : Equiv.Perm (Fin N) := σ.trans (Tuple.sort z).symm
+    have hupper : ∑ i : Fin N, f i * z (σ i) ≤ ∑ i : Fin N, f i * g i := by
+      have hτ : ∀ i : Fin N, g (τ i) = z (σ i) := fun i ↦ by simp [g, τ]
+      simpa [hτ] using (hf.monovary hg).sum_mul_comp_perm_le_sum_mul (σ := τ)
+    let gRev : Fin N → ℝ := g ∘ Fin.revPerm
+    let π : Equiv.Perm (Fin N) := Fin.revPerm.trans (τ.trans Fin.revPerm)
+    have hlower_rev : ∑ i : Fin N, f i * gRev i ≤ ∑ i : Fin N, f i * z (σ (Fin.revPerm i)) := by
+      have hπ : ∀ i : Fin N, g (π i).rev = z (σ i.rev) := fun i ↦ by
+        simp [g, π, τ, Fin.revPerm_apply]
+      simpa [gRev, Fin.revPerm_apply, hπ] using
+        (hf.antivary (hg.comp_antitone Fin.rev_anti)).sum_mul_le_sum_mul_comp_perm (σ := π)
+    have hlhs : ∑ i : Fin N, c ^ (N - 1 - (i : ℕ)) * z (Tuple.sort z i) =
+        ∑ i : Fin N, f i * gRev i :=
+      (Finset.sum_congr rfl fun i _ ↦ by
+        simp only [f, g, Function.comp_apply, ← revPerm_val_eq, Fin.revPerm_apply, Fin.rev_rev]
+        ).trans (Equiv.sum_comp Fin.revPerm fun i : Fin N ↦ f i * g (Fin.revPerm i))
+    have hrhs : ∑ i : Fin N, c ^ (N - 1 - (i : ℕ)) * z (σ i) =
+        ∑ i : Fin N, f i * z (σ (Fin.revPerm i)) :=
+      (Finset.sum_congr rfl fun i _ ↦ by
+        simp only [f, ← revPerm_val_eq, Fin.revPerm_apply, Fin.rev_rev]).trans
+        (Equiv.sum_comp Fin.revPerm fun i : Fin N ↦ f i * z (σ (Fin.revPerm i)))
+    rw [convexCombDiam_def, upperConvexComb_def, lowerConvexComb_def, ← mul_sub]
+    refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr hS.le)
+    have hsplit : ∑ i : Fin N, (c ^ (i : ℕ) - c ^ (N - 1 - (i : ℕ))) * z (σ i) =
+        (∑ i : Fin N, f i * z (σ i)) - ∑ i : Fin N, c ^ (N - 1 - (i : ℕ)) * z (σ i) := by
+      rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ sub_mul _ _ _
+    rw [hsplit, hlhs, hrhs]; exact sub_le_sub hupper hlower_rev
+
+/-- Two-sided rearrangement bound: for $c \ge 1$ and any permutation $\sigma$, the absolute value
+of the $(c^i - c^{N-1-i})$ weighted combination of $z \circ \sigma$ is bounded by
+`convexCombDiam c z`. -/
+theorem abs_weighted_diff_le_convexCombDiam {c : ℝ} (hc : 1 ≤ c) (σ : Equiv.Perm (Fin N))
+    (z : Fin N → ℝ) :
+    |(geomWeightSum N c)⁻¹ * ∑ i : Fin N, (c ^ (i : ℕ) - c ^ (N - 1 - (i : ℕ))) * z (σ i)| ≤
+      convexCombDiam c z := by
+  refine abs_le.mpr ⟨?_, weighted_diff_le_convexCombDiam hc σ z⟩
+  have hrev : -((geomWeightSum N c)⁻¹ *
+        ∑ i : Fin N, (c ^ (i : ℕ) - c ^ (N - 1 - (i : ℕ))) * z (σ i)) =
+      (geomWeightSum N c)⁻¹ *
+        ∑ i : Fin N, (c ^ (i : ℕ) - c ^ (N - 1 - (i : ℕ))) * z ((Fin.revPerm.trans σ) i) := by
+    rw [← mul_neg, ← Finset.sum_neg_distrib]
+    refine congrArg _ ((Finset.sum_congr rfl fun i _ ↦ ?_).trans
+      (Equiv.sum_comp Fin.revPerm fun i : Fin N ↦
+        (c ^ (i : ℕ) - c ^ (N - 1 - (i : ℕ))) * z (σ (Fin.revPerm i))))
+    have hi : (i : ℕ) < N := i.isLt
+    have hsub : N - 1 - (N - 1 - (i : ℕ)) = (i : ℕ) := by omega
+    rw [revPerm_val_eq, hsub, Fin.revPerm_apply, Fin.revPerm_apply, Fin.rev_rev]; ring
+  linarith [weighted_diff_le_convexCombDiam hc (Fin.revPerm.trans σ) z]
+
+/-- For $c \ge 1$, `convexCombDiam c z` is nonnegative. -/
+theorem convexCombDiam_nonneg {c : ℝ} (hc : 1 ≤ c) (z : Fin N → ℝ) : 0 ≤ convexCombDiam c z :=
+  (abs_nonneg _).trans (abs_weighted_diff_le_convexCombDiam hc (Equiv.refl _) z)
+
+private lemma card_filter_comp_perm (σ : Equiv.Perm (Fin N)) (p : ℝ → Prop) [DecidablePred p]
+    (f : Fin N → ℝ) :
+    (Finset.univ.filter fun k : Fin N ↦ p (f (σ k))).card =
+      (Finset.univ.filter fun j : Fin N ↦ p (f j)).card :=
+  Finset.card_bij (fun k _ ↦ σ k) (fun _ hk ↦ by simpa using hk)
+    (fun _ _ _ _ h ↦ σ.injective h) (fun j hj ↦ ⟨σ.symm j, by simpa using hj, by simp⟩)
+
+private lemma sort_apply_le_add_norm (y z : Fin N → ℝ) (i : Fin N) :
+    (y ∘ Tuple.sort y) i ≤ (z ∘ Tuple.sort z) i + ‖y - z‖ := by
+  classical
+  let b := (z ∘ Tuple.sort z) i; let a := b + ‖y - z‖
+  rw [← Tuple.lt_card_le_iff_apply_le_of_monotone (Tuple.monotone_sort y)]
+  have hb : i < (Finset.univ.filter fun k : Fin N ↦ (z ∘ Tuple.sort z) k ≤ b).card :=
+    (Tuple.lt_card_le_iff_apply_le_of_monotone (Tuple.monotone_sort z)).mpr le_rfl
+  have hsub : Finset.univ.filter (fun j : Fin N ↦ z j ≤ b) ⊆
+      Finset.univ.filter (fun j : Fin N ↦ y j ≤ a) := fun j hj ↦ by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
+    have hdiff : |y j - z j| ≤ ‖y - z‖ := by
+      simpa [Real.dist_eq, dist_eq_norm] using dist_le_pi_dist y z j
+    linarith [(abs_sub_le_iff.mp hdiff).1]
+  exact (hb.trans_eq (card_filter_comp_perm (Tuple.sort z) (· ≤ b) z)).trans_le
+    ((Finset.card_le_card hsub).trans_eq (card_filter_comp_perm (Tuple.sort y) (· ≤ a) y).symm)
+
+/-- Order-statistics nonexpansiveness: sorting maps are $1$-Lipschitz coordinatewise in the
+$\ell^\infty$ norm on `Fin N → ℝ`. -/
+theorem abs_sort_sub_sort_le_norm (y z : Fin N → ℝ) (i : Fin N) :
+    |(y ∘ Tuple.sort y) i - (z ∘ Tuple.sort z) i| ≤ ‖y - z‖ :=
+  abs_sub_le_iff.mpr
+    ⟨by linarith [sort_apply_le_add_norm y z i],
+      by have h := sort_apply_le_add_norm z y i; rw [norm_sub_rev] at h; linarith⟩
+
+private lemma lipschitzWith_weighted_sort {c : ℝ} (hc : 0 < c) (w : Fin N → ℝ)
+    (hw : ∀ i, 0 ≤ w i) (hsum : ∑ i : Fin N, w i = geomWeightSum N c) : LipschitzWith 1
+      (fun z : Fin N → ℝ ↦ (geomWeightSum N c)⁻¹ * ∑ i : Fin N, w i * z (Tuple.sort z i)) := by
+  refine LipschitzWith.of_dist_le_mul fun y z ↦ ?_
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp [Subsingleton.elim y z]
+  · have : NeZero N := ⟨hN.ne'⟩; have hS : 0 < geomWeightSum N c := geomWeightSum_pos hc
+    rw [NNReal.coe_one, one_mul, Real.dist_eq, dist_eq_norm, ← mul_sub, ← Finset.sum_sub_distrib,
+      abs_mul, abs_of_nonneg (inv_nonneg.mpr hS.le)]
+    have h1 : |∑ i : Fin N, (w i * y (Tuple.sort y i) - w i * z (Tuple.sort z i))| ≤
+        ∑ i : Fin N, w i * ‖y - z‖ :=
+      (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ by
+        rw [← mul_sub, abs_mul, abs_of_nonneg (hw i)]
+        exact mul_le_mul_of_nonneg_left (abs_sort_sub_sort_le_norm y z i) (hw i))
+    exact (mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr hS.le)).trans_eq
+      (by rw [← Finset.sum_mul, hsum, ← mul_assoc, inv_mul_cancel₀ hS.ne', one_mul])
+
+/-- For $c > 0$, `upperConvexComb c` is $1$-Lipschitz with respect to the $\ell^\infty$ norm. -/
+theorem lipschitzWith_upperConvexComb {c : ℝ} (hc : 0 < c) :
+    LipschitzWith 1 (upperConvexComb (N := N) c) :=
+  lipschitzWith_weighted_sort hc (fun i ↦ c ^ (i : ℕ)) (fun i ↦ pow_nonneg hc.le (i : ℕ))
+    (sum_fin_pow_eq_geomWeightSum N c)
+
+/-- For $c > 0$, `lowerConvexComb c` is $1$-Lipschitz with respect to the $\ell^\infty$ norm. -/
+theorem lipschitzWith_lowerConvexComb {c : ℝ} (hc : 0 < c) :
+    LipschitzWith 1 (lowerConvexComb (N := N) c) :=
+  lipschitzWith_weighted_sort hc (fun i ↦ c ^ (N - 1 - (i : ℕ)))
+    (fun i ↦ pow_nonneg hc.le (N - 1 - (i : ℕ))) (sum_fin_rev_pow_eq_geomWeightSum N c)
+
+/-- For $c > 0$, `convexCombDiam c` is $2$-Lipschitz with respect to the $\ell^\infty$ norm. -/
+theorem lipschitzWith_convexCombDiam {c : ℝ} (hc : 0 < c) :
+    LipschitzWith 2 (convexCombDiam (N := N) c) :=
+  lipschitzWith_two_sub (lipschitzWith_upperConvexComb hc) (lipschitzWith_lowerConvexComb hc)
+
+/-- Phase convex-combination diameter $Q(t) = \bar{\theta}(t) - \underline{\theta}(t)$. -/
+noncomputable def phaseConvDiam (c : ℝ) (θ : ℝ → Fin N → ℝ) (t : ℝ) : ℝ := convexCombDiam c (θ t)
+theorem phaseConvDiam_def (c : ℝ) (θ : ℝ → Fin N → ℝ) (t : ℝ) :
+    phaseConvDiam c θ t = convexCombDiam c (θ t) := rfl
+
+/-- Frequency convex-combination diameter $F(t) = \bar{\omega}(t) - \underline{\omega}(t)$. -/
+noncomputable def freqConvDiam (c : ℝ) (ω : ℝ → Fin N → ℝ) (t : ℝ) : ℝ := convexCombDiam c (ω t)
+theorem freqConvDiam_def (c : ℝ) (ω : ℝ → Fin N → ℝ) (t : ℝ) :
+    freqConvDiam c ω t = convexCombDiam c (ω t) := rfl
+
+/-- Acceleration convex-combination diameter $A(t) = \bar{a}(t) - \underline{a}(t)$. -/
+noncomputable def accelConvDiam (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α c : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) : ℝ :=
+  convexCombDiam c (kuramotoAccel Ψ Ω m K α θ ω t)
+theorem accelConvDiam_def (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α c : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) :
+    accelConvDiam Ψ Ω m K α c θ ω t = convexCombDiam c (kuramotoAccel Ψ Ω m K α θ ω t) := rfl
+
+/-- Jerk convex-combination diameter $B(t) = \bar{b}(t) - \underline{b}(t)$. -/
+noncomputable def jerkConvDiam (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α c : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) : ℝ :=
+  convexCombDiam c (kuramotoJerk Ψ Ω m K α θ ω t)
+theorem jerkConvDiam_def (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α c : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) :
+    jerkConvDiam Ψ Ω m K α c θ ω t = convexCombDiam c (kuramotoJerk Ψ Ω m K α θ ω t) := rfl
+
+/-- Hypocoercive phase energy functional $\mathcal{E}_1(t)$ combining $Q(t)$, $F(t)$, and $A(t)$. -/
+noncomputable def phaseEnergy (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α c γ : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) : ℝ :=
+  phaseConvDiam c θ t + (combRatio c * minEdgeWeight Ψ * Real.sin γ /
+    (2 * (N : ℝ) * maxEdgeWeight Ψ * geomWeightSum N c * γ)) * m * freqConvDiam c ω t +
+    2 * m ^ 2 * accelConvDiam Ψ Ω m K α c θ ω t
+theorem phaseEnergy_def (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α c γ : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) : phaseEnergy Ψ Ω m K α c γ θ ω t =
+      phaseConvDiam c θ t + (combRatio c * minEdgeWeight Ψ * Real.sin γ /
+        (2 * (N : ℝ) * maxEdgeWeight Ψ * geomWeightSum N c * γ)) * m * freqConvDiam c ω t +
+        2 * m ^ 2 * accelConvDiam Ψ Ω m K α c θ ω t := rfl
+
+/-- Hypocoercive frequency energy functional $\mathcal{E}_2(t)$ combining $F(t)$, $A(t)$, and
+$B(t)$. -/
+noncomputable def freqEnergy (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α c : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) : ℝ :=
+  freqConvDiam c ω t + (combRatio c * minEdgeWeight Ψ /
+    (2 * (N : ℝ) * maxEdgeWeight Ψ * geomWeightSum N c)) * m * accelConvDiam Ψ Ω m K α c θ ω t +
+    2 * m ^ 2 * jerkConvDiam Ψ Ω m K α c θ ω t
+theorem freqEnergy_def (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α c : ℝ) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) : freqEnergy Ψ Ω m K α c θ ω t =
+      freqConvDiam c ω t + (combRatio c * minEdgeWeight Ψ /
+        (2 * (N : ℝ) * maxEdgeWeight Ψ * geomWeightSum N c)) * m * accelConvDiam Ψ Ω m K α c θ ω t +
+        2 * m ^ 2 * jerkConvDiam Ψ Ω m K α c θ ω t := rfl
+
+/-- Diameter equivalence $\eta D_\theta(t) \le Q(t) \le D_\theta(t)$ for $N \ge 1$ and $c > 0$. -/
+theorem phaseConvDiam_bounds [NeZero N] {c : ℝ} (hc : 0 < c) (θ : ℝ → Fin N → ℝ) (t : ℝ) :
+    combRatio c * oscDiameter (θ t) ≤ phaseConvDiam c θ t ∧
+      phaseConvDiam c θ t ≤ oscDiameter (θ t) := convexCombDiam_bounds hc (θ t)
+
+/-- Diameter equivalence $\eta D_\omega(t) \le F(t) \le D_\omega(t)$ for $N \ge 1$ and $c > 0$. -/
+theorem freqConvDiam_bounds [NeZero N] {c : ℝ} (hc : 0 < c) (ω : ℝ → Fin N → ℝ) (t : ℝ) :
+    combRatio c * oscDiameter (ω t) ≤ freqConvDiam c ω t ∧
+      freqConvDiam c ω t ≤ oscDiameter (ω t) := convexCombDiam_bounds hc (ω t)
+
+/-- Diameter equivalence $\eta D_a(t) \le A(t) \le D_a(t)$ for $N \ge 1$ and $c > 0$. -/
+theorem accelConvDiam_bounds [NeZero N] (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α : ℝ) {c : ℝ} (hc : 0 < c) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) :
+    combRatio c * oscDiameter (kuramotoAccel Ψ Ω m K α θ ω t) ≤
+        accelConvDiam Ψ Ω m K α c θ ω t ∧
+      accelConvDiam Ψ Ω m K α c θ ω t ≤ oscDiameter (kuramotoAccel Ψ Ω m K α θ ω t) :=
+  convexCombDiam_bounds hc (kuramotoAccel Ψ Ω m K α θ ω t)
+
+/-- Diameter equivalence $\eta D_b(t) \le B(t) \le D_b(t)$ for $N \ge 1$ and $c > 0$. -/
+theorem jerkConvDiam_bounds [NeZero N] (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α : ℝ) {c : ℝ} (hc : 0 < c) (θ ω : ℝ → Fin N → ℝ) (t : ℝ) :
+    combRatio c * oscDiameter (kuramotoJerk Ψ Ω m K α θ ω t) ≤
+        jerkConvDiam Ψ Ω m K α c θ ω t ∧
+      jerkConvDiam Ψ Ω m K α c θ ω t ≤ oscDiameter (kuramotoJerk Ψ Ω m K α θ ω t) :=
+  convexCombDiam_bounds hc (kuramotoJerk Ψ Ω m K α θ ω t)
+
+section EnergyContinuity
+variable {Ψ : Matrix (Fin N) (Fin N) ℝ} {Ω : Fin N → ℝ} {m K α c γ : ℝ} {θ ω : ℝ → Fin N → ℝ}
+
+/-- Along a Kuramoto solution and for $c > 0$, $Q(t)$ is continuous on $[0, \infty)$. -/
+theorem continuousOn_phaseConvDiam (hc : 0 < c) (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω) :
+    ContinuousOn (phaseConvDiam c θ) (Set.Ici 0) :=
+  (lipschitzWith_convexCombDiam hc).continuous.comp_continuousOn (continuousOn_theta hsol)
+
+/-- Along a Kuramoto solution and for $c > 0$, $F(t)$ is continuous on $[0, \infty)$. -/
+theorem continuousOn_freqConvDiam (hc : 0 < c) (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω) :
+    ContinuousOn (freqConvDiam c ω) (Set.Ici 0) :=
+  (lipschitzWith_convexCombDiam hc).continuous.comp_continuousOn (continuousOn_omega hsol)
+
+/-- Along a Kuramoto solution and for $c > 0$, $A(t)$ is continuous on $[0, \infty)$. -/
+theorem continuousOn_accelConvDiam (hc : 0 < c) (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω) :
+    ContinuousOn (accelConvDiam Ψ Ω m K α c θ ω) (Set.Ici 0) :=
+  (lipschitzWith_convexCombDiam hc).continuous.comp_continuousOn (continuousOn_kuramotoAccel hsol)
+
+/-- Along a Kuramoto solution and for $c > 0$, $B(t)$ is continuous on $[0, \infty)$. -/
+theorem continuousOn_jerkConvDiam (hc : 0 < c) (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω) :
+    ContinuousOn (jerkConvDiam Ψ Ω m K α c θ ω) (Set.Ici 0) :=
+  (lipschitzWith_convexCombDiam hc).continuous.comp_continuousOn (continuousOn_kuramotoJerk hsol)
+
+/-- Along a Kuramoto solution and for $c > 0$, $\mathcal{E}_1(t)$ is continuous on $[0, \infty)$. -/
+theorem continuousOn_phaseEnergy (hc : 0 < c) (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω) :
+    ContinuousOn (phaseEnergy Ψ Ω m K α c γ θ ω) (Set.Ici 0) :=
+  ((continuousOn_phaseConvDiam hc hsol).add
+    (continuousOn_const.mul (continuousOn_freqConvDiam hc hsol))).add
+    (continuousOn_const.mul (continuousOn_accelConvDiam hc hsol))
+
+/-- Along a Kuramoto solution and for $c > 0$, $\mathcal{E}_2(t)$ is continuous on $[0, \infty)$. -/
+theorem continuousOn_freqEnergy (hc : 0 < c) (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω) :
+    ContinuousOn (freqEnergy Ψ Ω m K α c θ ω) (Set.Ici 0) :=
+  ((continuousOn_freqConvDiam hc hsol).add
+    (continuousOn_const.mul (continuousOn_accelConvDiam hc hsol))).add
+    (continuousOn_const.mul (continuousOn_jerkConvDiam hc hsol))
+end EnergyContinuity
+
+end ConvexCombinations
+
+/-! ### Standing parameter regimes $(\mathcal{H}1)$–$(\mathcal{H}3)$ and initial energy bound -/
+
+section Assumptions
+
+/-- Initial-configuration assumption $(\mathcal{H}1)$ constraining initial phase and frequency
+diameters into a half-circle parameter $\beta \in (0, \pi)$. -/
+def InitialConfigBound {N : ℕ} (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω θ₀ ω₀ : Fin N → ℝ)
+    (m K α β : ℝ) : Prop :=
+  0 < β ∧ β < Real.pi ∧
+    2 * m * oscDiameter Ω + 4 * m * K * maxEdgeWeight Ψ * Real.sin α +
+      (1 + 4 * m * K * maxEdgeWeight Ψ * Real.cos α) * oscDiameter θ₀ + 3 * m * oscDiameter ω₀ < β
+theorem initialConfigBound_def {N : ℕ} (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω θ₀ ω₀ : Fin N → ℝ)
+    (m K α β : ℝ) : InitialConfigBound Ψ Ω θ₀ ω₀ m K α β = (0 < β ∧ β < Real.pi ∧
+      2 * m * oscDiameter Ω + 4 * m * K * maxEdgeWeight Ψ * Real.sin α +
+        (1 + 4 * m * K * maxEdgeWeight Ψ * Real.cos α) * oscDiameter θ₀ +
+        3 * m * oscDiameter ω₀ < β) := rfl
+
+@[simp, grind =] theorem initialConfigBound_iff {N : ℕ} {Ψ : Matrix (Fin N) (Fin N) ℝ}
+    {Ω θ₀ ω₀ : Fin N → ℝ} {m K α β : ℝ} : InitialConfigBound Ψ Ω θ₀ ω₀ m K α β ↔
+      0 < β ∧ β < Real.pi ∧ 2 * m * oscDiameter Ω + 4 * m * K * maxEdgeWeight Ψ * Real.sin α +
+        (1 + 4 * m * K * maxEdgeWeight Ψ * Real.cos α) * oscDiameter θ₀ +
+        3 * m * oscDiameter ω₀ < β := Iff.rfl
+
+/-- Convex-combination parameter assumption $(\mathcal{H}2)$ relating $\alpha, \beta, \gamma,
+D^\infty, \delta$, and the geometric weight base $c$. -/
+def ConvexCombParamBound (α β γ D_inf δ c : ℝ) : Prop :=
+  0 < γ ∧ 0 < D_inf ∧ 0 < δ ∧ 0 < c ∧ β < γ ∧ γ < Real.pi ∧
+    D_inf < min (Real.pi / 2) β ∧ α < δ ∧ δ < Real.pi / 2 - D_inf ∧
+    max (2 / Real.cos (D_inf + δ)) (2 / (1 - β / γ)) < c
+theorem convexCombParamBound_def (α β γ D_inf δ c : ℝ) :
+    ConvexCombParamBound α β γ D_inf δ c = (0 < γ ∧ 0 < D_inf ∧ 0 < δ ∧ 0 < c ∧ β < γ ∧
+      γ < Real.pi ∧ D_inf < min (Real.pi / 2) β ∧ α < δ ∧ δ < Real.pi / 2 - D_inf ∧
+      max (2 / Real.cos (D_inf + δ)) (2 / (1 - β / γ)) < c) := rfl
+
+@[simp, grind =] theorem convexCombParamBound_iff {α β γ D_inf δ c : ℝ} :
+    ConvexCombParamBound α β γ D_inf δ c ↔ 0 < γ ∧ 0 < D_inf ∧ 0 < δ ∧ 0 < c ∧ β < γ ∧
+      γ < Real.pi ∧ D_inf < min (Real.pi / 2) β ∧ α < δ ∧ δ < Real.pi / 2 - D_inf ∧
+      max (2 / Real.cos (D_inf + δ)) (2 / (1 - β / γ)) < c := Iff.rfl
+
+namespace ConvexCombParamBound
+variable {α β γ D_inf δ c : ℝ}
+theorem gamma_pos (h : ConvexCombParamBound α β γ D_inf δ c) : 0 < γ := h.1
+theorem d_inf_pos (h : ConvexCombParamBound α β γ D_inf δ c) : 0 < D_inf := h.2.1
+theorem delta_pos (h : ConvexCombParamBound α β γ D_inf δ c) : 0 < δ := h.2.2.1
+theorem c_pos (h : ConvexCombParamBound α β γ D_inf δ c) : 0 < c := h.2.2.2.1
+theorem beta_lt_gamma (h : ConvexCombParamBound α β γ D_inf δ c) : β < γ := h.2.2.2.2.1
+theorem gamma_lt_pi (h : ConvexCombParamBound α β γ D_inf δ c) : γ < Real.pi := h.2.2.2.2.2.1
+theorem d_inf_lt_pi_div_two (h : ConvexCombParamBound α β γ D_inf δ c) : D_inf < Real.pi / 2 :=
+  (lt_min_iff.mp h.2.2.2.2.2.2.1).1
+theorem d_inf_lt_beta (h : ConvexCombParamBound α β γ D_inf δ c) : D_inf < β :=
+  (lt_min_iff.mp h.2.2.2.2.2.2.1).2
+theorem alpha_lt_delta (h : ConvexCombParamBound α β γ D_inf δ c) : α < δ := h.2.2.2.2.2.2.2.1
+theorem delta_lt_pi_div_two_sub (h : ConvexCombParamBound α β γ D_inf δ c) :
+    δ < Real.pi / 2 - D_inf := h.2.2.2.2.2.2.2.2.1
+
+/-- Under $(\mathcal{H}2)$, $\cos(D^\infty + \delta) > 0$. -/
+theorem cos_add_delta_pos (h : ConvexCombParamBound α β γ D_inf δ c) :
+    0 < Real.cos (D_inf + δ) := by
+  have hd := h.d_inf_pos; have hδ := h.delta_pos; have hsum := h.delta_lt_pi_div_two_sub
+  exact Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], by linarith⟩
+
+/-- Under $(\mathcal{H}2)$, $1 < c \cos(D^\infty + \delta) - 1$. -/
+theorem one_lt_mul_cos_sub_one (h : ConvexCombParamBound α β γ D_inf δ c) :
+    1 < c * Real.cos (D_inf + δ) - 1 := by
+  have hlt : 2 / Real.cos (D_inf + δ) < c := (max_lt_iff.mp h.2.2.2.2.2.2.2.2.2).1
+  rw [div_lt_iff₀ h.cos_add_delta_pos] at hlt; linarith
+
+/-- Under $(\mathcal{H}2)$, $2 < c$. -/
+theorem two_lt_c (h : ConvexCombParamBound α β γ D_inf δ c) : 2 < c := by
+  have h1 := h.one_lt_mul_cos_sub_one
+  have hle := mul_le_mul_of_nonneg_left (Real.cos_le_one (D_inf + δ)) h.c_pos.le; linarith
+
+/-- Under $(\mathcal{H}2)$, the combination ratio $\eta = 1 - 2/c$ is strictly positive. -/
+theorem combRatio_pos (h : ConvexCombParamBound α β γ D_inf δ c) : 0 < combRatio c :=
+  combRatio_pos_of_two_lt h.two_lt_c
+
+/-- Under $(\mathcal{H}2)$, $\eta < 1$. -/
+theorem combRatio_lt_one (h : ConvexCombParamBound α β γ D_inf δ c) : combRatio c < 1 :=
+  combRatio_lt_one_of_pos h.c_pos
+
+/-- Under $(\mathcal{H}2)$, $\beta / \gamma < \eta = 1 - 2/c$. -/
+theorem beta_div_gamma_lt_combRatio (h : ConvexCombParamBound α β γ D_inf δ c) :
+    β / γ < combRatio c := by
+  have hsub : 0 < 1 - β / γ := sub_pos.mpr ((div_lt_one h.gamma_pos).mpr h.beta_lt_gamma)
+  have hlt : 2 / (1 - β / γ) < c := (max_lt_iff.mp h.2.2.2.2.2.2.2.2.2).2
+  rw [div_lt_iff₀ hsub] at hlt
+  have hdiv : 2 / c < 1 - β / γ := (div_lt_iff₀ h.c_pos).mpr (by linarith)
+  rw [combRatio_def]; linarith
+end ConvexCombParamBound
+
+/-- Coupling-strength and inertia-smallness regime $(\mathcal{H}3)$ governing exponential
+hypocoercive dissipation of $\mathcal{E}_1$ and $\mathcal{E}_2$. -/
+def CouplingInertiaBound {N : ℕ} (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α c γ D_inf : ℝ) : Prop :=
+  m * K < min (combRatio c ^ 2 * minEdgeWeight Ψ * Real.sin γ /
+      (16 * (N : ℝ) * maxEdgeWeight Ψ ^ 2 * geomWeightSum N c * γ))
+      ((N : ℝ) * geomWeightSum N c / (2 * minEdgeWeight Ψ)) ∧
+    4 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) *
+      (N : ℝ) * geomWeightSum N c * γ /
+      (D_inf * combRatio c * minEdgeWeight Ψ * Real.cos α * Real.sin γ) < K ∧
+    64 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) *
+      (D_inf * Real.cos α + Real.sin α) * (N : ℝ) ^ 3 * maxEdgeWeight Ψ ^ 2 *
+      geomWeightSum N c ^ 3 * γ ^ 2 /
+      (combRatio c ^ 3 * minEdgeWeight Ψ ^ 3 * Real.cos α * Real.sin γ ^ 2) < K
+theorem couplingInertiaBound_def {N : ℕ} (Ψ : Matrix (Fin N) (Fin N) ℝ) (Ω : Fin N → ℝ)
+    (m K α c γ D_inf : ℝ) : CouplingInertiaBound Ψ Ω m K α c γ D_inf =
+      (m * K < min (combRatio c ^ 2 * minEdgeWeight Ψ * Real.sin γ /
+          (16 * (N : ℝ) * maxEdgeWeight Ψ ^ 2 * geomWeightSum N c * γ))
+          ((N : ℝ) * geomWeightSum N c / (2 * minEdgeWeight Ψ)) ∧
+        4 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) *
+          (N : ℝ) * geomWeightSum N c * γ /
+          (D_inf * combRatio c * minEdgeWeight Ψ * Real.cos α * Real.sin γ) < K ∧
+        64 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) *
+          (D_inf * Real.cos α + Real.sin α) * (N : ℝ) ^ 3 * maxEdgeWeight Ψ ^ 2 *
+          geomWeightSum N c ^ 3 * γ ^ 2 /
+          (combRatio c ^ 3 * minEdgeWeight Ψ ^ 3 * Real.cos α * Real.sin γ ^ 2) < K) := rfl
+
+@[simp, grind =] theorem couplingInertiaBound_iff {N : ℕ} {Ψ : Matrix (Fin N) (Fin N) ℝ}
+    {Ω : Fin N → ℝ} {m K α c γ D_inf : ℝ} : CouplingInertiaBound Ψ Ω m K α c γ D_inf ↔
+      m * K < min (combRatio c ^ 2 * minEdgeWeight Ψ * Real.sin γ /
+          (16 * (N : ℝ) * maxEdgeWeight Ψ ^ 2 * geomWeightSum N c * γ))
+          ((N : ℝ) * geomWeightSum N c / (2 * minEdgeWeight Ψ)) ∧
+        4 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) *
+          (N : ℝ) * geomWeightSum N c * γ /
+          (D_inf * combRatio c * minEdgeWeight Ψ * Real.cos α * Real.sin γ) < K ∧
+        64 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) *
+          (D_inf * Real.cos α + Real.sin α) * (N : ℝ) ^ 3 * maxEdgeWeight Ψ ^ 2 *
+          geomWeightSum N c ^ 3 * γ ^ 2 /
+          (combRatio c ^ 3 * minEdgeWeight Ψ ^ 3 * Real.cos α * Real.sin γ ^ 2) < K := Iff.rfl
+
+/-- Bound on the acceleration diameter $D_a$ in terms of the frequency, natural-frequency, and
+phase diameters for $m > 0$, $K > 0$, and $\alpha \in (0, \pi/2)$. -/
+theorem oscDiameter_kuramotoFreqRHS_le {N : ℕ} {Ψ : Matrix (Fin N) (Fin N) ℝ}
+    (hG : IsSymmetricConnectedGraph Ψ) (Ω θ₀ ω₀ : Fin N → ℝ)
+    {m K α : ℝ} (hm : 0 < m) (hK : 0 < K) (hα₀ : 0 < α) (hα : α < Real.pi / 2) :
+    oscDiameter (kuramotoFreqRHS Ψ Ω m K α θ₀ ω₀) ≤
+      m⁻¹ * oscDiameter ω₀ + m⁻¹ * oscDiameter Ω +
+        (2 * K * maxEdgeWeight Ψ * Real.cos α / m) * oscDiameter θ₀ +
+        2 * K * maxEdgeWeight Ψ * Real.sin α / m := by
+  have : NeZero N := hG.neZero
+  have hN_pos : 0 < (N : ℝ) := Nat.cast_pos.mpr (NeZero.pos N)
+  have hsinα : 0 < Real.sin α := Real.sin_pos_of_pos_of_lt_pi hα₀ (by linarith [Real.pi_pos])
+  have hcosα : 0 < Real.cos α := Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hα⟩
+  obtain ⟨i, j, hij⟩ := exists_oscDiameter_eq_sub (kuramotoFreqRHS Ψ Ω m K α θ₀ ω₀)
+  rw [hij, kuramotoFreqRHS_def, kuramotoFreqRHS_def, ← mul_sub]
+  have hterm : ∀ u k : Fin N, |Ψ u k * Real.sin (θ₀ k - θ₀ u + α)| ≤
+      maxEdgeWeight Ψ * (Real.cos α * oscDiameter θ₀ + Real.sin α) := fun u k ↦ by
+    rw [Real.sin_add, abs_mul, abs_of_nonneg (hG.nonneg u k)]
+    refine mul_le_mul (le_maxEdgeWeight hG u k) ?_ (abs_nonneg _) (maxEdgeWeight_pos hG).le
+    have h1 := mul_le_mul_of_nonneg_right
+      (Real.abs_sin_le_abs.trans (abs_sub_le_oscDiameter θ₀ k u)) hcosα.le
+    have h2 := mul_le_mul_of_nonneg_right (Real.abs_cos_le_one (θ₀ k - θ₀ u)) hsinα.le
+    have h3 := abs_add_le (Real.sin (θ₀ k - θ₀ u) * Real.cos α)
+      (Real.cos (θ₀ k - θ₀ u) * Real.sin α)
+    rw [abs_mul, abs_mul, abs_of_pos hcosα, abs_of_pos hsinα] at h3; linarith
+  have hsum_bound : ∀ u : Fin N, |∑ k : Fin N, Ψ u k * Real.sin (θ₀ k - θ₀ u + α)| ≤
+      (N : ℝ) * (maxEdgeWeight Ψ * (Real.cos α * oscDiameter θ₀ + Real.sin α)) := fun u ↦
+    (Finset.abs_sum_le_sum_abs _ _).trans
+      ((Finset.sum_le_sum fun k _ ↦ hterm u k).trans_eq (by simp))
+  have hdiff_sum : (K / (N : ℝ)) * (∑ k : Fin N, Ψ i k * Real.sin (θ₀ k - θ₀ i + α)) -
+      (K / (N : ℝ)) * (∑ k : Fin N, Ψ j k * Real.sin (θ₀ k - θ₀ j + α)) ≤
+      2 * K * maxEdgeWeight Ψ * Real.cos α * oscDiameter θ₀ +
+        2 * K * maxEdgeWeight Ψ * Real.sin α := by
+    rw [← mul_sub]
+    have habs : (∑ k : Fin N, Ψ i k * Real.sin (θ₀ k - θ₀ i + α)) -
+          (∑ k : Fin N, Ψ j k * Real.sin (θ₀ k - θ₀ j + α)) ≤
+        2 * ((N : ℝ) * (maxEdgeWeight Ψ * (Real.cos α * oscDiameter θ₀ + Real.sin α))) := by
+      linarith [(le_abs_self _).trans (hsum_bound i), (neg_le_abs _).trans (hsum_bound j)]
+    have hmul := mul_le_mul_of_nonneg_left habs (div_nonneg hK.le hN_pos.le)
+    have hsimp : (K / (N : ℝ)) *
+          (2 * ((N : ℝ) * (maxEdgeWeight Ψ * (Real.cos α * oscDiameter θ₀ + Real.sin α)))) =
+        2 * K * maxEdgeWeight Ψ * Real.cos α * oscDiameter θ₀ +
+          2 * K * maxEdgeWeight Ψ * Real.sin α := by field_simp [hN_pos.ne']
+    linarith
+  have hinner : (-ω₀ i + Ω i + (K / (N : ℝ)) * ∑ k : Fin N, Ψ i k * Real.sin (θ₀ k - θ₀ i + α)) -
+      (-ω₀ j + Ω j + (K / (N : ℝ)) * ∑ k : Fin N, Ψ j k * Real.sin (θ₀ k - θ₀ j + α)) ≤
+      oscDiameter ω₀ + oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.cos α * oscDiameter θ₀ +
+        2 * K * maxEdgeWeight Ψ * Real.sin α := by
+    linarith [sub_le_oscDiameter ω₀ j i, sub_le_oscDiameter Ω i j]
+  exact (mul_le_mul_of_nonneg_left hinner (inv_nonneg.mpr hm.le)).trans_eq
+    (by rw [div_eq_mul_inv, div_eq_mul_inv]; ring)
+
+/-- Initial-configuration estimate: the initial bound $(\mathcal{H}1)$ implies that the weighted
+combination of initial phase, frequency, and acceleration diameters is strictly less than
+$\beta$. -/
+theorem initial_diameter_energy_lt_beta {N : ℕ} {Ψ : Matrix (Fin N) (Fin N) ℝ}
+    (hG : IsSymmetricConnectedGraph Ψ) {Ω : Fin N → ℝ} {m K α c γ β : ℝ}
+    (hm : 0 < m) (hK : 0 < K) (hα₀ : 0 < α) (hα : α < Real.pi / 2)
+    (hc : 0 < c) (hγ₀ : 0 < γ) (hγ : γ < Real.pi) (θ ω : ℝ → Fin N → ℝ)
+    (hinit : 2 * m * oscDiameter Ω + 4 * m * K * maxEdgeWeight Ψ * Real.sin α +
+      (1 + 4 * m * K * maxEdgeWeight Ψ * Real.cos α) * oscDiameter (θ 0) +
+      3 * m * oscDiameter (ω 0) < β) :
+    oscDiameter (θ 0) +
+      (combRatio c * minEdgeWeight Ψ * Real.sin γ /
+        (2 * (N : ℝ) * maxEdgeWeight Ψ * geomWeightSum N c * γ)) * m * oscDiameter (ω 0) +
+      2 * m ^ 2 * oscDiameter (kuramotoAccel Ψ Ω m K α θ ω 0) < β := by
+  have : NeZero N := hG.neZero
+  have hN_ge : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hG.two_le
+  have hψl_pos : 0 < minEdgeWeight Ψ := minEdgeWeight_pos hG
+  have hψu_pos : 0 < maxEdgeWeight Ψ := maxEdgeWeight_pos hG
+  have hψ_le : minEdgeWeight Ψ ≤ maxEdgeWeight Ψ := minEdgeWeight_le_maxEdgeWeight hG
+  have hS_ge : 1 ≤ geomWeightSum N c := one_le_geomWeightSum hc.le
+  have hsinγ_pos : 0 < Real.sin γ := Real.sin_pos_of_pos_of_lt_pi hγ₀ hγ
+  have hsinγ_lt : Real.sin γ < γ := Real.sin_lt hγ₀
+  have hη_lt : combRatio c < 1 := combRatio_lt_one_of_pos hc
+  have hden_pos : 0 < 2 * (N : ℝ) * maxEdgeWeight Ψ * geomWeightSum N c * γ := by positivity
+  have hfrac_le_one : combRatio c * minEdgeWeight Ψ * Real.sin γ /
+      (2 * (N : ℝ) * maxEdgeWeight Ψ * geomWeightSum N c * γ) ≤ 1 := by
+    rw [div_le_one hden_pos]
+    rcases lt_or_ge (combRatio c) 0 with hη_neg | hη_nonneg
+    · linarith [mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hη_neg hψl_pos) hsinγ_pos]
+    · refine (mul_le_mul (mul_le_mul hη_lt.le hψ_le hψl_pos.le zero_le_one) hsinγ_lt.le
+        hsinγ_pos.le (by positivity)).trans (mul_le_mul_of_nonneg_right ?_ hγ₀.le)
+      exact (show 1 * maxEdgeWeight Ψ ≤ (2 * (N : ℝ)) * maxEdgeWeight Ψ * 1 by
+        nlinarith [hψu_pos.le]).trans (mul_le_mul_of_nonneg_left hS_ge (by positivity))
+  have hfreq_term : (combRatio c * minEdgeWeight Ψ * Real.sin γ /
+      (2 * (N : ℝ) * maxEdgeWeight Ψ * geomWeightSum N c * γ)) * m * oscDiameter (ω 0) ≤
+      m * oscDiameter (ω 0) := by
+    rw [mul_assoc]
+    exact mul_le_of_le_one_left (mul_nonneg hm.le (oscDiameter_nonneg (ω 0))) hfrac_le_one
+  have hmul := mul_le_mul_of_nonneg_left
+    (oscDiameter_kuramotoFreqRHS_le hG Ω (θ 0) (ω 0) hm hK hα₀ hα)
+    (show 0 ≤ 2 * m ^ 2 by positivity)
+  have hrhs : 2 * m ^ 2 * (m⁻¹ * oscDiameter (ω 0) + m⁻¹ * oscDiameter Ω +
+        (2 * K * maxEdgeWeight Ψ * Real.cos α / m) * oscDiameter (θ 0) +
+        2 * K * maxEdgeWeight Ψ * Real.sin α / m) =
+      2 * m * oscDiameter (ω 0) + 2 * m * oscDiameter Ω +
+        4 * m * K * maxEdgeWeight Ψ * Real.cos α * oscDiameter (θ 0) +
+        4 * m * K * maxEdgeWeight Ψ * Real.sin α := by field_simp [hm.ne']; ring
+  have heq : kuramotoAccel Ψ Ω m K α θ ω 0 = kuramotoFreqRHS Ψ Ω m K α (θ 0) (ω 0) := rfl
+  rw [heq]; linarith
+
+/-- Derivative form of the initial-configuration estimate along a genuine solution `hsol` of the
+inertial Kuramoto system, bounding `derivWithin` of $\omega$ at $t = 0$. -/
+theorem initial_deriv_diameter_energy_lt_beta {N : ℕ} {Ψ : Matrix (Fin N) (Fin N) ℝ}
+    (hG : IsSymmetricConnectedGraph Ψ) {Ω : Fin N → ℝ} {m K α c γ β : ℝ}
+    (hm : 0 < m) (hK : 0 < K) (hα₀ : 0 < α) (hα : α < Real.pi / 2)
+    (hc : 0 < c) (hγ₀ : 0 < γ) (hγ : γ < Real.pi)
+    {θ ω : ℝ → Fin N → ℝ} (hsol : IsInertialKuramotoSol Ψ Ω m K α θ ω)
+    (hinit : 2 * m * oscDiameter Ω + 4 * m * K * maxEdgeWeight Ψ * Real.sin α +
+      (1 + 4 * m * K * maxEdgeWeight Ψ * Real.cos α) * oscDiameter (θ 0) +
+      3 * m * oscDiameter (ω 0) < β) :
+    oscDiameter (θ 0) +
+      (combRatio c * minEdgeWeight Ψ * Real.sin γ /
+        (2 * (N : ℝ) * maxEdgeWeight Ψ * geomWeightSum N c * γ)) * m * oscDiameter (ω 0) +
+      2 * m ^ 2 * oscDiameter (fun i ↦ derivWithin (fun s ↦ ω s i) (Set.Ici 0) 0) < β := by
+  have hderiv : (fun i ↦ derivWithin (fun s ↦ ω s i) (Set.Ici 0) 0) =
+      kuramotoAccel Ψ Ω m K α θ ω 0 := funext fun i ↦ derivWithin_omega_eq hsol le_rfl i
+  rw [hderiv]; exact initial_diameter_energy_lt_beta hG hm hK hα₀ hα hc hγ₀ hγ θ ω hinit
+
+/-- Under $(\mathcal{H}1)$ and $c > 2$, the initial hypocoercive phase energy satisfies
+$\mathcal{E}_1(0) < \beta$. -/
+theorem phaseEnergy_zero_lt_beta {N : ℕ} {Ψ : Matrix (Fin N) (Fin N) ℝ}
+    (hG : IsSymmetricConnectedGraph Ψ) {Ω : Fin N → ℝ} {m K α c γ β : ℝ}
+    (hm : 0 < m) (hK : 0 < K) (hα₀ : 0 < α) (hα : α < Real.pi / 2)
+    (hc : 2 < c) (hγ₀ : 0 < γ) (hγ : γ < Real.pi) (θ ω : ℝ → Fin N → ℝ)
+    (hinit : 2 * m * oscDiameter Ω + 4 * m * K * maxEdgeWeight Ψ * Real.sin α +
+      (1 + 4 * m * K * maxEdgeWeight Ψ * Real.cos α) * oscDiameter (θ 0) +
+      3 * m * oscDiameter (ω 0) < β) :
+    phaseEnergy Ψ Ω m K α c γ θ ω 0 < β := by
+  have : NeZero N := hG.neZero; have hc_pos : 0 < c := by linarith
+  have hQ := (phaseConvDiam_bounds hc_pos θ 0).2; have hF := (freqConvDiam_bounds hc_pos ω 0).2
+  have hA := (accelConvDiam_bounds Ψ Ω m K α hc_pos θ ω 0).2
+  have hcoef_pos : 0 ≤ (combRatio c * minEdgeWeight Ψ * Real.sin γ /
+      (2 * (N : ℝ) * maxEdgeWeight Ψ * geomWeightSum N c * γ)) * m := by
+    have := combRatio_pos_of_two_lt hc; have := minEdgeWeight_pos hG
+    have := maxEdgeWeight_pos hG; have := geomWeightSum_pos (N := N) hc_pos
+    have := Real.sin_pos_of_pos_of_lt_pi hγ₀ hγ; positivity
+  have := mul_le_mul_of_nonneg_left hF hcoef_pos
+  have := mul_le_mul_of_nonneg_left hA (show 0 ≤ 2 * m ^ 2 by positivity)
+  have := initial_diameter_energy_lt_beta hG hm hK hα₀ hα hc_pos hγ₀ hγ θ ω hinit
+  rw [phaseEnergy_def]; linarith
+
+private lemma ratio_lt_coupling {D R S ψu α K : ℝ} (hD : 0 ≤ D) (hR : 0 ≤ R) (hR_le : R ≤ S)
+    (hψu : 0 < ψu) (hsin : 0 < Real.sin α) (hcos : 1 / 2 ≤ Real.cos α)
+    (hα_prod : 4 * S * ψu * Real.sin α < 1 / 4) (hK : K = 8 * S * D + 1) :
+    (D + 2 * K * ψu * Real.sin α) * R / Real.cos α < K := by
+  have hK_pos : 0 < K := by rw [hK]; linarith [mul_nonneg (by linarith : 0 ≤ 8 * S) hD]
+  rw [div_lt_iff₀ (by linarith)]
+  have := mul_le_mul_of_nonneg_left hR_le (show 0 ≤ D + 2 * K * ψu * Real.sin α by positivity)
+  have := mul_lt_mul_of_pos_left hα_prod hK_pos
+  have := mul_le_mul_of_nonneg_left hcos hK_pos.le
+  rw [hK] at *; linarith
+
+/-- Parameter-consistency guarantee: on any symmetric connected network `Ψ`, for any natural
+frequencies `Ω`, initial velocities `ω₀`, half-circle bound $\beta \in (0, \pi)$, and initial
+phases `θ₀` with $D_{\theta_0} < \beta$, sufficiently large coupling $K$ and sufficiently small
+frustration $\alpha > 0$ and inertia $m > 0$ jointly satisfy $(\mathcal{H}1)$–$(\mathcal{H}3)$. -/
+theorem exists_consistent_parameters {N : ℕ} {Ψ : Matrix (Fin N) (Fin N) ℝ}
+    (hG : IsSymmetricConnectedGraph Ψ) (Ω θ₀ ω₀ : Fin N → ℝ) {β : ℝ}
+    (hβ₀ : 0 < β) (hβπ : β < Real.pi) (hθ₀ : oscDiameter θ₀ < β) :
+    ∃ m K α γ D_inf δ c : ℝ, 0 < m ∧ 0 < K ∧ 0 < α ∧ α < Real.pi / 2 ∧
+      InitialConfigBound Ψ Ω θ₀ ω₀ m K α β ∧ ConvexCombParamBound α β γ D_inf δ c ∧
+      CouplingInertiaBound Ψ Ω m K α c γ D_inf := by
+  have : NeZero N := hG.neZero
+  have hN_pos : 0 < (N : ℝ) := Nat.cast_pos.mpr (NeZero.pos N)
+  have hπ : 0 < Real.pi := Real.pi_pos
+  have hψl : 0 < minEdgeWeight Ψ := minEdgeWeight_pos hG
+  have hψu : 0 < maxEdgeWeight Ψ := maxEdgeWeight_pos hG
+  let γ : ℝ := (β + Real.pi) / 2; let δ : ℝ := Real.pi / 8
+  let D_inf : ℝ := min (Real.pi / 4) (β / 2)
+  have hγ_pos : 0 < γ := by dsimp [γ]; linarith
+  have hβγ : β < γ := by dsimp [γ]; linarith
+  have hγπ : γ < Real.pi := by dsimp [γ]; linarith
+  have hD_pos : 0 < D_inf := lt_min (by positivity) (by positivity)
+  have hD_pi4 : D_inf ≤ Real.pi / 4 := min_le_left _ _
+  have hD_β2 : D_inf ≤ β / 2 := min_le_right _ _
+  have hδ_pos : 0 < δ := by dsimp [δ]; positivity
+  have hcos_sum_pos : 0 < Real.cos (D_inf + δ) :=
+    Real.cos_pos_of_mem_Ioo ⟨by dsimp [δ]; linarith, by dsimp [δ]; linarith⟩
+  let c : ℝ := max (2 / Real.cos (D_inf + δ)) (2 / (1 - β / γ)) + 1
+  have hH2_of_lt : ∀ α : ℝ, α < δ → ConvexCombParamBound α β γ D_inf δ c := fun α hαδ ↦
+    ⟨hγ_pos, hD_pos, hδ_pos, lt_trans (div_pos zero_lt_two hcos_sum_pos)
+      ((le_max_left _ _).trans_lt (lt_add_one _)), hβγ, hγπ, lt_min (by linarith) (by linarith),
+      hαδ, by dsimp [δ]; linarith, lt_add_one _⟩
+  have hH2_zero : ConvexCombParamBound 0 β γ D_inf δ c := hH2_of_lt 0 hδ_pos
+  have hc_pos : 0 < c := hH2_zero.c_pos; have hη_pos : 0 < combRatio c := hH2_zero.combRatio_pos
+  have hS_pos : 0 < geomWeightSum N c := geomWeightSum_pos hc_pos
+  have hsinγ_pos : 0 < Real.sin γ := Real.sin_pos_of_pos_of_lt_pi hγ_pos hγπ
+  obtain ⟨R₁, hR₁⟩ : ∃ R₁ : ℝ, R₁ = 4 * (N : ℝ) * geomWeightSum N c * γ /
+      (D_inf * combRatio c * minEdgeWeight Ψ * Real.sin γ) := ⟨_, rfl⟩
+  obtain ⟨R₂, hR₂⟩ : ∃ R₂ : ℝ, R₂ = 64 * (D_inf + 1) * (N : ℝ) ^ 3 * maxEdgeWeight Ψ ^ 2 *
+      geomWeightSum N c ^ 3 * γ ^ 2 / (combRatio c ^ 3 * minEdgeWeight Ψ ^ 3 * Real.sin γ ^ 2) :=
+    ⟨_, rfl⟩
+  have hR₁_pos : 0 < R₁ := by rw [hR₁]; positivity
+  have hR₂_pos : 0 < R₂ := by rw [hR₂]; positivity
+  obtain ⟨α, hα⟩ : ∃ α : ℝ, α = min (Real.pi / 16) (1 / (16 * (R₁ + R₂) * maxEdgeWeight Ψ + 1)) :=
+    ⟨_, rfl⟩
+  have hα_pos : 0 < α := by rw [hα]; exact lt_min (by positivity) (by positivity)
+  have hα_le_pi16 : α ≤ Real.pi / 16 := hα ▸ min_le_left _ _
+  have hcosα_ge : 1 / 2 ≤ Real.cos α := Real.cos_pi_div_three ▸
+    Real.cos_le_cos_of_nonneg_of_le_pi hα_pos.le (by linarith) (by linarith)
+  have hcosα_pos : 0 < Real.cos α := by linarith
+  have hsinα_pos : 0 < Real.sin α := Real.sin_pos_of_pos_of_lt_pi hα_pos (by linarith)
+  have hα_prod : 4 * (R₁ + R₂) * maxEdgeWeight Ψ * Real.sin α < 1 / 4 := by
+    have := (le_div_iff₀' (by positivity)).mp (hα ▸ min_le_right _ _)
+    have := mul_lt_mul_of_pos_left (Real.sin_lt hα_pos)
+      (show 0 < 16 * (R₁ + R₂) * maxEdgeWeight Ψ by positivity)
+    linarith
+  obtain ⟨K, hK⟩ : ∃ K : ℝ, K = 8 * (R₁ + R₂) * oscDiameter Ω + 1 := ⟨_, rfl⟩
+  have hΩ_nn : 0 ≤ oscDiameter Ω := oscDiameter_nonneg Ω
+  have hK_pos : 0 < K := by rw [hK]; positivity
+  have hbound4 : 4 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) *
+        (N : ℝ) * geomWeightSum N c * γ /
+      (D_inf * combRatio c * minEdgeWeight Ψ * Real.cos α * Real.sin γ) < K := by
+    have hq : 4 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) * (N : ℝ) *
+          geomWeightSum N c * γ /
+        (D_inf * combRatio c * minEdgeWeight Ψ * Real.cos α * Real.sin γ) =
+        (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) * R₁ / Real.cos α := by
+      rw [hR₁]; field_simp [hD_pos.ne', hη_pos.ne', hψl.ne', hcosα_pos.ne', hsinγ_pos.ne']
+    rw [hq]
+    exact ratio_lt_coupling hΩ_nn hR₁_pos.le (by linarith) hψu hsinα_pos hcosα_ge hα_prod hK
+  have hbound5 : 64 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) *
+        (D_inf * Real.cos α + Real.sin α) * (N : ℝ) ^ 3 * maxEdgeWeight Ψ ^ 2 *
+        geomWeightSum N c ^ 3 * γ ^ 2 /
+      (combRatio c ^ 3 * minEdgeWeight Ψ ^ 3 * Real.cos α * Real.sin γ ^ 2) < K := by
+    have hd_le : D_inf * Real.cos α + Real.sin α ≤ D_inf + 1 := by
+      have := mul_le_mul_of_nonneg_left (Real.cos_le_one α) hD_pos.le; linarith [Real.sin_le_one α]
+    have hfac_nn : 0 ≤ 64 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) *
+        (N : ℝ) ^ 3 * maxEdgeWeight Ψ ^ 2 * geomWeightSum N c ^ 3 * γ ^ 2 := by positivity
+    have hnum_le : 64 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) *
+          (D_inf * Real.cos α + Real.sin α) * (N : ℝ) ^ 3 * maxEdgeWeight Ψ ^ 2 *
+          geomWeightSum N c ^ 3 * γ ^ 2 ≤
+        64 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) * (D_inf + 1) * (N : ℝ) ^ 3 *
+          maxEdgeWeight Ψ ^ 2 * geomWeightSum N c ^ 3 * γ ^ 2 := by
+      have hm := mul_le_mul_of_nonneg_right hd_le hfac_nn; linarith
+    refine (div_le_div_of_nonneg_right hnum_le (by positivity)).trans_lt ?_
+    have hq : 64 * (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) * (D_inf + 1) *
+          (N : ℝ) ^ 3 * maxEdgeWeight Ψ ^ 2 * geomWeightSum N c ^ 3 * γ ^ 2 /
+        (combRatio c ^ 3 * minEdgeWeight Ψ ^ 3 * Real.cos α * Real.sin γ ^ 2) =
+        (oscDiameter Ω + 2 * K * maxEdgeWeight Ψ * Real.sin α) * R₂ / Real.cos α := by
+      rw [hR₂]; field_simp [hη_pos.ne', hψl.ne', hcosα_pos.ne', hsinγ_pos.ne']
+    rw [hq]
+    exact ratio_lt_coupling hΩ_nn hR₂_pos.le (by linarith) hψu hsinα_pos hcosα_ge hα_prod hK
+  obtain ⟨M_cap, hM_cap⟩ : ∃ M_cap : ℝ, M_cap = min (combRatio c ^ 2 * minEdgeWeight Ψ *
+      Real.sin γ / (16 * (N : ℝ) * maxEdgeWeight Ψ ^ 2 * geomWeightSum N c * γ))
+      ((N : ℝ) * geomWeightSum N c / (2 * minEdgeWeight Ψ)) := ⟨_, rfl⟩
+  have hM_pos : 0 < M_cap := by rw [hM_cap]; exact lt_min (by positivity) (by positivity)
+  obtain ⟨L_coeff, hL⟩ : ∃ L_coeff : ℝ, L_coeff = 2 * oscDiameter Ω +
+      4 * K * maxEdgeWeight Ψ * Real.sin α + 4 * K * maxEdgeWeight Ψ * Real.cos α * oscDiameter θ₀ +
+      3 * oscDiameter ω₀ + 1 := ⟨_, rfl⟩
+  have hL_pos : 0 < L_coeff := by
+    rw [hL]; have := oscDiameter_nonneg θ₀; have := oscDiameter_nonneg ω₀; positivity
+  obtain ⟨m, hm_def⟩ : ∃ m : ℝ, m = min (M_cap / (2 * K)) ((β - oscDiameter θ₀) / (2 * L_coeff)) :=
+    ⟨_, rfl⟩
+  have hm_pos : 0 < m := by
+    rw [hm_def]; have : 0 < β - oscDiameter θ₀ := sub_pos.mpr hθ₀
+    exact lt_min (by positivity) (by positivity)
+  have hmK : m * K < M_cap := by
+    have hmul := mul_le_mul_of_nonneg_right (hm_def ▸ min_le_left _ _) hK_pos.le
+    have hsimp : M_cap / (2 * K) * K = M_cap / 2 := by field_simp [hK_pos.ne']
+    linarith
+  have hH1 : InitialConfigBound Ψ Ω θ₀ ω₀ m K α β := by
+    refine ⟨hβ₀, hβπ, ?_⟩
+    have hmul := mul_le_mul_of_nonneg_right (hm_def ▸ min_le_right _ _) hL_pos.le
+    have hsimp : (β - oscDiameter θ₀) / (2 * L_coeff) * L_coeff = (β - oscDiameter θ₀) / 2 := by
+      field_simp [hL_pos.ne']
+    have hexpand : 2 * m * oscDiameter Ω + 4 * m * K * maxEdgeWeight Ψ * Real.sin α +
+        (1 + 4 * m * K * maxEdgeWeight Ψ * Real.cos α) * oscDiameter θ₀ +
+        3 * m * oscDiameter ω₀ = oscDiameter θ₀ + m * (L_coeff - 1) := by rw [hL]; ring
+    linarith
+  exact ⟨m, K, α, γ, D_inf, δ, c, hm_pos, hK_pos, hα_pos, by linarith,
+    hH1, hH2_of_lt α (by dsimp [δ]; linarith), ⟨hM_cap ▸ hmK, hbound4, hbound5⟩⟩
+
+/-- Concrete non-vacuity witness on the locally coupled $3$-vertex path network `pathThreeMatrix`
+with non-identical natural frequencies and non-synchronized initial phases. -/
+theorem exists_params_pathThreeMatrix :
+    ∃ (Ω θ₀ ω₀ : Fin 3 → ℝ) (m K α β γ D_inf δ c : ℝ),
+      Ω 0 ≠ Ω 2 ∧ θ₀ 0 ≠ θ₀ 2 ∧ 0 < m ∧ 0 < K ∧ 0 < α ∧ α < Real.pi / 2 ∧
+      InitialConfigBound pathThreeMatrix Ω θ₀ ω₀ m K α β ∧
+      ConvexCombParamBound α β γ D_inf δ c ∧
+      CouplingInertiaBound pathThreeMatrix Ω m K α c γ D_inf := by
+  let Ω : Fin 3 → ℝ := fun i ↦ (i : ℝ)
+  let θ₀ : Fin 3 → ℝ := fun i ↦ if i = 0 then 0 else Real.pi / 4
+  have hπ : 0 < Real.pi := Real.pi_pos
+  have hθ₀_diam : oscDiameter θ₀ < Real.pi / 2 := by
+    have hmax : oscMax θ₀ ≤ Real.pi / 4 := csSup_le (Set.range_nonempty θ₀) fun _ ⟨i, h⟩ ↦ by
+      rw [← h]; dsimp [θ₀]; split_ifs <;> linarith
+    have hmin : 0 ≤ oscMin θ₀ := le_csInf (Set.range_nonempty θ₀) fun _ ⟨i, h⟩ ↦ by
+      rw [← h]; dsimp [θ₀]; split_ifs <;> linarith
+    rw [oscDiameter_def]; linarith
+  obtain ⟨m, K, α, γ, D_inf, δ, c, hm, hK, hα₀, hα, hH1, hH2, hH3⟩ :=
+    exists_consistent_parameters isSymmetricConnectedGraph_pathThreeMatrix Ω θ₀ 0
+      (by positivity) (by linarith) hθ₀_diam
+  exact ⟨Ω, θ₀, 0, m, K, α, Real.pi / 2, γ, D_inf, δ, c, by simp [Ω],
+    by dsimp [θ₀]; exact (by positivity : (0 : ℝ) < Real.pi / 4).ne, hm, hK, hα₀, hα, hH1, hH2, hH3⟩
+
+end Assumptions
+end Papers.arxiv_2404_18488

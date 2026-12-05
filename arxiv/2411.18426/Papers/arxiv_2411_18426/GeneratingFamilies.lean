@@ -1,0 +1,616 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Zhen Jia, Qing Xiang, Jimeng Xiao, Huajun
+   Zhang, "Non-uniform Cross-intersecting Families", arXiv:2411.18426,
+   https://arxiv.org/abs/2411.18426. Original paper copyright (c) 2024 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2411_18426.ExtremalFamilies
+
+import Mathlib.Data.Finset.Max
+import Mathlib.Tactic.FinCases
+
+/-!
+# Monotone Families, Generating Families, and Prefix Slices
+
+This module formalizes the generating-set framework of Zhen Jia, Qing Xiang, Jimeng Xiao, and
+Huajun Zhang, *"Non-uniform Cross-intersecting Families"* (`arXiv:2411.18426`):
+
+1. `IsMonotoneFamily`, `upSet`, `upSetSingleton`: upward-closed subfamilies inside
+   `uniformFamily n R` and up-sets `⟨𝒜⟩_R`.
+2. `isGeneratingSet`, `generatingFamily`: minimal generating sets and the generating family `𝒢`,
+   together with `exists_mem_generatingFamily_subset` and `upSet_generatingFamily_eq`.
+3. `setMax`, `familyExtent`, `boundaryGeneratingFamily`, `dSlice`, `dSliceFamily`: 1-indexed
+   maximum element, extent `l(ℱ)`, boundary generating family `\overline{𝒢}`, and prefix slices
+   `𝒟_R(E)` with disjointness (`disjoint_dSlice_of_generatingFamily`) and binomial cardinality
+   (`card_dSlice`, `card_dSliceFamily_of_subset_generatingFamily`).
+
+## Source correspondence
+
+From `main.tex` (Section 2, Preliminaries; Section 3):
+- `IsMonotoneFamily`, `upSet`, `upSetSingleton`:
+  monotone families and `\langle \mathcal{A} \rangle_R`.
+- `isGeneratingSet`, `generatingFamily`, `setMax`, `familyExtent`, `boundaryGeneratingFamily`:
+  generating sets, extent, and boundary generating family `\overline{\mathcal{G}}`.
+- `dSlice`, `dSliceFamily`: prefix slices `\mathscr{D}_R(E)` and `\mathscr{D}_R(\mathcal{G})`.
+
+## Formalization Notes
+
+None.
+-/
+
+public section
+
+open Finset
+
+namespace Papers.arxiv_2411_18426
+
+/-! ### 1. Monotone families and up-sets -/
+
+section MonotoneAndUpSet
+
+/-- A family `ℱ ⊆ uniformFamily n R` is *monotone* if `A ∈ ℱ`, `A ⊆ B`, `#B ∈ R` imply `B ∈ ℱ`. -/
+def IsMonotoneFamily (n : ℕ) (R : Finset ℕ) (ℱ : Finset (Finset (Fin n))) : Prop :=
+  ℱ ⊆ uniformFamily n R ∧ ∀ ⦃A B : Finset (Fin n)⦄, A ∈ ℱ → A ⊆ B → #B ∈ R → B ∈ ℱ
+
+/-- Definitional unfolding of `IsMonotoneFamily`. -/
+theorem isMonotoneFamily_def (n : ℕ) (R : Finset ℕ) (ℱ : Finset (Finset (Fin n))) :
+    IsMonotoneFamily n R ℱ = (ℱ ⊆ uniformFamily n R ∧
+      ∀ ⦃A B : Finset (Fin n)⦄, A ∈ ℱ → A ⊆ B → #B ∈ R → B ∈ ℱ) := by rfl
+
+/-- Unfolding equivalence for `IsMonotoneFamily`. -/
+@[grind =] theorem isMonotoneFamily_iff {n : ℕ} {R : Finset ℕ} {ℱ : Finset (Finset (Fin n))} :
+    IsMonotoneFamily n R ℱ ↔
+      ℱ ⊆ uniformFamily n R ∧ ∀ ⦃A B : Finset (Fin n)⦄, A ∈ ℱ → A ⊆ B → #B ∈ R → B ∈ ℱ := by rfl
+
+/-- Ambient `uniformFamily` inclusion projection for `IsMonotoneFamily`. -/
+theorem IsMonotoneFamily.subset {n : ℕ} {R : Finset ℕ} {ℱ : Finset (Finset (Fin n))}
+    (h : IsMonotoneFamily n R ℱ) : ℱ ⊆ uniformFamily n R := h.1
+
+/-- Upward-closure projection for `IsMonotoneFamily`. -/
+theorem IsMonotoneFamily.mem_of_subset {n : ℕ} {R : Finset ℕ} {ℱ : Finset (Finset (Fin n))}
+    (h : IsMonotoneFamily n R ℱ) {A B : Finset (Fin n)} (hA : A ∈ ℱ) (hAB : A ⊆ B)
+    (hB : #B ∈ R) : B ∈ ℱ := h.2 hA hAB hB
+
+/-- The empty family is monotone. -/
+@[simp] theorem isMonotoneFamily_empty (n : ℕ) (R : Finset ℕ) :
+    IsMonotoneFamily n R (∅ : Finset (Finset (Fin n))) :=
+  ⟨empty_subset _, fun _ _ hA ↦ (notMem_empty _ hA).elim⟩
+
+/-- `uniformFamily n R` is monotone. -/
+theorem isMonotoneFamily_uniformFamily (n : ℕ) (R : Finset ℕ) :
+    IsMonotoneFamily n R (uniformFamily n R) :=
+  ⟨Subset.rfl, fun _ _ _ _ hB ↦ mem_uniformFamily.mpr hB⟩
+
+/-- `starFamilyAt n R x` is monotone. -/
+theorem isMonotoneFamily_starFamilyAt (n : ℕ) (R : Finset ℕ) (x : Fin n) :
+    IsMonotoneFamily n R (starFamilyAt n R x) :=
+  ⟨starFamilyAt_subset_uniformFamily n R x, fun _ _ hA hAB hB ↦
+    mem_starFamilyAt.mpr ⟨hB, hAB (mem_starFamilyAt.mp hA).2⟩⟩
+
+/-- `M1Family n R K` is monotone. -/
+theorem isMonotoneFamily_M1Family (n : ℕ) (R : Finset ℕ) (K : Finset (Fin n)) :
+    IsMonotoneFamily n R (M1Family n R K) :=
+  ⟨M1Family_subset_uniformFamily n R K, fun _ _ hA hAB hB ↦
+    mem_M1Family.mpr ⟨hB, (mem_M1Family.mp hA).2.mono (inter_subset_inter hAB Subset.rfl)⟩⟩
+
+/-- `M2Family n R K` is monotone. -/
+theorem isMonotoneFamily_M2Family (n : ℕ) (R : Finset ℕ) (K : Finset (Fin n)) :
+    IsMonotoneFamily n R (M2Family n R K) :=
+  ⟨M2Family_subset_uniformFamily n R K, fun _ _ hA hAB hB ↦
+    mem_M2Family.mpr ⟨hB, (mem_M2Family.mp hA).2.trans hAB⟩⟩
+
+/-- The `R`-up-set `⟨𝒜⟩_R` generated by a family `𝒜 : Finset (Finset (Fin n))`. -/
+def upSet (n : ℕ) (R : Finset ℕ) (𝒜 : Finset (Finset (Fin n))) : Finset (Finset (Fin n)) :=
+  (uniformFamily n R).filter fun F ↦ ∃ A ∈ 𝒜, A ⊆ F
+
+/-- Definitional unfolding of `upSet`. -/
+theorem upSet_def (n : ℕ) (R : Finset ℕ) (𝒜 : Finset (Finset (Fin n))) :
+    upSet n R 𝒜 = (uniformFamily n R).filter fun F ↦ ∃ A ∈ 𝒜, A ⊆ F := by rfl
+
+/-- Membership characterization for `upSet`. -/
+@[simp, grind =] theorem mem_upSet {n : ℕ} {R : Finset ℕ} {𝒜 : Finset (Finset (Fin n))}
+    {F : Finset (Fin n)} : F ∈ upSet n R 𝒜 ↔ #F ∈ R ∧ ∃ A ∈ 𝒜, A ⊆ F := by simp [upSet_def]
+
+/-- `upSet n R ∅` is empty. -/
+@[simp] theorem upSet_empty (n : ℕ) (R : Finset ℕ) :
+    upSet n R (∅ : Finset (Finset (Fin n))) = ∅ := by ext F; simp
+
+/-- `upSet n R 𝒜` is contained in `uniformFamily n R`. -/
+theorem upSet_subset_uniformFamily (n : ℕ) (R : Finset ℕ) (𝒜 : Finset (Finset (Fin n))) :
+    upSet n R 𝒜 ⊆ uniformFamily n R := filter_subset _ _
+
+/-- Every `upSet n R 𝒜` is a monotone family. -/
+theorem isMonotoneFamily_upSet (n : ℕ) (R : Finset ℕ) (𝒜 : Finset (Finset (Fin n))) :
+    IsMonotoneFamily n R (upSet n R 𝒜) := by
+  refine ⟨upSet_subset_uniformFamily n R 𝒜, fun F G hF hFG hG ↦ ?_⟩
+  rcases mem_upSet.mp hF with ⟨_, A, hA, hAF⟩; exact mem_upSet.mpr ⟨hG, A, hA, hAF.trans hFG⟩
+
+/-- Monotonicity of `upSet n R` under inclusion of generating families. -/
+theorem upSet_mono {n : ℕ} {R : Finset ℕ} {𝒜 ℬ : Finset (Finset (Fin n))} (h : 𝒜 ⊆ ℬ) :
+    upSet n R 𝒜 ⊆ upSet n R ℬ := fun _ hF ↦
+  let ⟨hFR, A, hA, hAF⟩ := mem_upSet.mp hF; mem_upSet.mpr ⟨hFR, A, h hA, hAF⟩
+
+/-- Distributivity of `upSet n R` over binary unions. -/
+theorem upSet_union (n : ℕ) (R : Finset ℕ) (𝒜 ℬ : Finset (Finset (Fin n))) :
+    upSet n R (𝒜 ∪ ℬ) = upSet n R 𝒜 ∪ upSet n R ℬ := by
+  ext F; simp only [mem_upSet, mem_union]; refine ⟨?_, ?_⟩
+  · rintro ⟨hFR, A, hA | hA, hAF⟩
+    · exact Or.inl ⟨hFR, A, hA, hAF⟩
+    · exact Or.inr ⟨hFR, A, hA, hAF⟩
+  · rintro (⟨hFR, A, hA, hAF⟩ | ⟨hFR, A, hA, hAF⟩)
+    · exact ⟨hFR, A, Or.inl hA, hAF⟩
+    · exact ⟨hFR, A, Or.inr hA, hAF⟩
+
+/-- The `R`-up-set `⟨E⟩_R = upSet n R {E}` generated by a single set `E : Finset (Fin n)`. -/
+def upSetSingleton (n : ℕ) (R : Finset ℕ) (E : Finset (Fin n)) : Finset (Finset (Fin n)) :=
+  upSet n R {E}
+
+/-- Definitional unfolding of `upSetSingleton`. -/
+theorem upSetSingleton_def (n : ℕ) (R : Finset ℕ) (E : Finset (Fin n)) :
+    upSetSingleton n R E = upSet n R {E} := by rfl
+
+/-- Membership characterization for `upSetSingleton`. -/
+@[simp, grind =] theorem mem_upSetSingleton {n : ℕ} {R : Finset ℕ} {E F : Finset (Fin n)} :
+    F ∈ upSetSingleton n R E ↔ #F ∈ R ∧ E ⊆ F := by simp [upSetSingleton_def]
+
+/-- `upSetSingleton n R E` coincides with `M2Family n R E`. -/
+theorem upSetSingleton_eq_M2Family (n : ℕ) (R : Finset ℕ) (E : Finset (Fin n)) :
+    upSetSingleton n R E = M2Family n R E := by ext F; simp
+
+/-- Antitonicity of `upSetSingleton n R` with respect to subset inclusion. -/
+theorem upSetSingleton_anti {n : ℕ} {R : Finset ℕ} {E₁ E₂ : Finset (Fin n)} (h : E₁ ⊆ E₂) :
+    upSetSingleton n R E₂ ⊆ upSetSingleton n R E₁ := fun _ hF ↦
+  mem_upSetSingleton.mpr ⟨(mem_upSetSingleton.mp hF).1, h.trans (mem_upSetSingleton.mp hF).2⟩
+
+/-- `upSetSingleton n R E` is a monotone family. -/
+theorem isMonotoneFamily_upSetSingleton (n : ℕ) (R : Finset ℕ) (E : Finset (Fin n)) :
+    IsMonotoneFamily n R (upSetSingleton n R E) := isMonotoneFamily_upSet n R {E}
+
+/-- Exact cardinality of `upSetSingleton n R E`. -/
+theorem card_upSetSingleton (n : ℕ) (R : Finset ℕ) (E : Finset (Fin n)) :
+    #(upSetSingleton n R E) = ∑ a ∈ R, if #E ≤ a then (n - #E).choose (a - #E) else 0 := by
+  rw [upSetSingleton_eq_M2Family, card_M2Family]
+
+/-- Decomposition of `upSet n R 𝒜` as the union of `upSetSingleton n R E` over `E ∈ 𝒜`. -/
+theorem upSet_eq_biUnion_upSetSingleton (n : ℕ) (R : Finset ℕ) (𝒜 : Finset (Finset (Fin n))) :
+    upSet n R 𝒜 = 𝒜.biUnion (upSetSingleton n R) := by
+  ext F; simp only [mem_upSet, mem_biUnion, mem_upSetSingleton]
+  exact ⟨fun ⟨hFR, E, hE, hEF⟩ ↦ ⟨E, hE, hFR, hEF⟩, fun ⟨E, hE, hFR, hEF⟩ ↦ ⟨hFR, E, hE, hEF⟩⟩
+
+/-- If `ℱ` is monotone and `𝒜 ⊆ ℱ`, then `upSet n R 𝒜 ⊆ ℱ`. -/
+theorem upSet_subset_of_isMonotoneFamily {n : ℕ} {R : Finset ℕ}
+    {ℱ 𝒜 : Finset (Finset (Fin n))} (hℱ : IsMonotoneFamily n R ℱ) (h𝒜 : 𝒜 ⊆ ℱ) :
+    upSet n R 𝒜 ⊆ ℱ := fun _ hF ↦
+  let ⟨hFR, _, hA, hAF⟩ := mem_upSet.mp hF; hℱ.mem_of_subset (h𝒜 hA) hAF hFR
+
+/-- Every monotone family `ℱ` equals `upSet n R ℱ`. -/
+theorem upSet_self_of_isMonotoneFamily {n : ℕ} {R : Finset ℕ}
+    {ℱ : Finset (Finset (Fin n))} (hℱ : IsMonotoneFamily n R ℱ) :
+    upSet n R ℱ = ℱ :=
+  Subset.antisymm (upSet_subset_of_isMonotoneFamily hℱ Subset.rfl) fun F hF ↦
+    mem_upSet.mpr ⟨mem_uniformFamily.mp (hℱ.subset hF), F, hF, Subset.rfl⟩
+
+end MonotoneAndUpSet
+
+/-! ### 2. Generating sets, extent, boundary generating family, and prefix slices -/
+
+section GeneratingAndSlices
+
+/-- Equivalence between `s.sup id` and `s.max' hs` for a non-empty `s : Finset ℕ`. -/
+theorem sup_id_eq_max' {s : Finset ℕ} (hs : s.Nonempty) : s.sup id = s.max' hs :=
+  le_antisymm (Finset.sup_le fun x hx ↦ le_max' s x hx) (le_sup (f := id) (max'_mem s hs))
+
+/-- `E : Finset (Fin n)` is a *generating set* of `ℱ` with respect to `R` if `1 ≤ #E ≤ R.sup id`,
+`upSetSingleton n R E ⊆ ℱ`, and no non-empty proper subset `E' ⊂ E` satisfies
+`upSetSingleton n R E' ⊆ ℱ`. -/
+def isGeneratingSet (n : ℕ) (R : Finset ℕ) (ℱ : Finset (Finset (Fin n)))
+    (E : Finset (Fin n)) : Prop :=
+  1 ≤ #E ∧ #E ≤ R.sup id ∧ upSetSingleton n R E ⊆ ℱ ∧
+    ∀ E' ∈ E.powerset, E' ≠ E → 1 ≤ #E' → ¬ (upSetSingleton n R E' ⊆ ℱ)
+
+/-- Definitional unfolding of `isGeneratingSet`. -/
+theorem isGeneratingSet_def (n : ℕ) (R : Finset ℕ) (ℱ : Finset (Finset (Fin n)))
+    (E : Finset (Fin n)) : isGeneratingSet n R ℱ E = (1 ≤ #E ∧ #E ≤ R.sup id ∧
+      upSetSingleton n R E ⊆ ℱ ∧
+      ∀ E' ∈ E.powerset, E' ≠ E → 1 ≤ #E' → ¬ (upSetSingleton n R E' ⊆ ℱ)) := by rfl
+
+/-- Unfolding equivalence for `isGeneratingSet`. -/
+@[grind =] theorem isGeneratingSet_iff {n : ℕ} {R : Finset ℕ}
+    {ℱ : Finset (Finset (Fin n))} {E : Finset (Fin n)} : isGeneratingSet n R ℱ E ↔
+      1 ≤ #E ∧ #E ≤ R.sup id ∧ upSetSingleton n R E ⊆ ℱ ∧
+        ∀ E' ∈ E.powerset, E' ≠ E → 1 ≤ #E' → ¬ (upSetSingleton n R E' ⊆ ℱ) := by rfl
+
+/-- Decidability of `isGeneratingSet n R ℱ`. -/
+@[instance_reducible] def decidablePredIsGeneratingSet (n : ℕ) (R : Finset ℕ)
+    (ℱ : Finset (Finset (Fin n))) : DecidablePred (isGeneratingSet n R ℱ) :=
+  fun E ↦ decidable_of_iff (1 ≤ #E ∧ #E ≤ R.sup id ∧ upSetSingleton n R E ⊆ ℱ ∧
+    ∀ E' ∈ E.powerset, E' ≠ E → 1 ≤ #E' → ¬ (upSetSingleton n R E' ⊆ ℱ))
+    isGeneratingSet_iff.symm
+
+attribute [instance] decidablePredIsGeneratingSet
+
+/-- Proper-subset characterization of `isGeneratingSet`. -/
+theorem isGeneratingSet_iff_ssubset {n : ℕ} {R : Finset ℕ}
+    {ℱ : Finset (Finset (Fin n))} {E : Finset (Fin n)} : isGeneratingSet n R ℱ E ↔
+      1 ≤ #E ∧ #E ≤ R.sup id ∧ upSetSingleton n R E ⊆ ℱ ∧
+        ∀ E' ⊂ E, 1 ≤ #E' → ¬ (upSetSingleton n R E' ⊆ ℱ) := by
+  rw [isGeneratingSet_iff]
+  refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
+  exact ⟨fun h E' hss ↦ h E' (mem_powerset.mpr hss.subset) hss.ne,
+    fun h E' hmem hne ↦ h E' (Finset.ssubset_iff_subset_ne.mpr ⟨mem_powerset.mp hmem, hne⟩)⟩
+
+/-- Maximum-element characterization of `isGeneratingSet` when `R.Nonempty`. -/
+theorem isGeneratingSet_iff_max' {n : ℕ} {R : Finset ℕ} (hR : R.Nonempty)
+    {ℱ : Finset (Finset (Fin n))} {E : Finset (Fin n)} : isGeneratingSet n R ℱ E ↔
+      1 ≤ #E ∧ #E ≤ R.max' hR ∧ upSetSingleton n R E ⊆ ℱ ∧
+        ∀ E' ⊂ E, 1 ≤ #E' → ¬ (upSetSingleton n R E' ⊆ ℱ) := by
+  rw [isGeneratingSet_iff_ssubset, sup_id_eq_max' hR]
+
+/-- The generating family `𝒢` consisting of all generating sets of `ℱ` with respect to `R`. -/
+def generatingFamily (n : ℕ) (R : Finset ℕ) (ℱ : Finset (Finset (Fin n))) :
+    Finset (Finset (Fin n)) := univ.filter (isGeneratingSet n R ℱ)
+
+/-- Definitional unfolding of `generatingFamily`. -/
+theorem generatingFamily_def (n : ℕ) (R : Finset ℕ) (ℱ : Finset (Finset (Fin n))) :
+    generatingFamily n R ℱ = univ.filter (isGeneratingSet n R ℱ) := by rfl
+
+/-- Membership characterization for `generatingFamily`. -/
+@[simp, grind =] theorem mem_generatingFamily {n : ℕ} {R : Finset ℕ}
+    {ℱ : Finset (Finset (Fin n))} {E : Finset (Fin n)} :
+    E ∈ generatingFamily n R ℱ ↔ isGeneratingSet n R ℱ E := by
+  rw [generatingFamily_def, mem_filter]; exact and_iff_right (mem_univ E)
+
+/-- Every member of `generatingFamily n R ℱ` is non-empty. -/
+theorem generatingFamily_nonempty_of_mem {n : ℕ} {R : Finset ℕ}
+    {ℱ : Finset (Finset (Fin n))} {E : Finset (Fin n)}
+    (hE : E ∈ generatingFamily n R ℱ) : E.Nonempty :=
+  card_pos.mp (mem_generatingFamily.mp hE).1
+
+/-- Any set `A` with `1 ≤ #A ≤ R.sup id` and `upSetSingleton n R A ⊆ ℱ` contains a generating set
+in `generatingFamily n R ℱ`. -/
+theorem exists_mem_generatingFamily_subset {n : ℕ} {R : Finset ℕ}
+    {ℱ : Finset (Finset (Fin n))} {A : Finset (Fin n)} (hA1 : 1 ≤ #A) (hA2 : #A ≤ R.sup id)
+    (hAsub : upSetSingleton n R A ⊆ ℱ) : ∃ E ∈ generatingFamily n R ℱ, E ⊆ A := by
+  suffices hmain : ∀ (m : ℕ) (B : Finset (Fin n)), #B = m →
+      1 ≤ #B → #B ≤ R.sup id → upSetSingleton n R B ⊆ ℱ →
+      ∃ E ∈ generatingFamily n R ℱ, E ⊆ B from hmain #A A rfl hA1 hA2 hAsub
+  intro m; induction m using Nat.strong_induction_on with
+  | ind m ih =>
+    intro B hm hB1 hB2 hBsub
+    by_cases hgen : isGeneratingSet n R ℱ B
+    · exact ⟨B, mem_generatingFamily.mpr hgen, Subset.rfl⟩
+    · rw [isGeneratingSet_iff_ssubset] at hgen; push Not at hgen
+      obtain ⟨E', hE'ss, hE'1, hE'sub⟩ := hgen hB1 hB2 hBsub
+      have hlt : #E' < m := hm ▸ card_lt_card hE'ss
+      obtain ⟨E, hEgen, hEE'⟩ := ih #E' hlt E' rfl hE'1 (hlt.le.trans (hm ▸ hB2)) hE'sub
+      exact ⟨E, hEgen, hEE'.trans hE'ss.subset⟩
+
+/-- For any monotone family `ℱ ⊆ uniformFamily n R` with `R ⊆ Icc 1 n`, `ℱ` is generated by
+`generatingFamily n R ℱ`: `upSet n R (generatingFamily n R ℱ) = ℱ`. -/
+theorem upSet_generatingFamily_eq {n : ℕ} {R : Finset ℕ} (hR : R ⊆ Icc 1 n)
+    {ℱ : Finset (Finset (Fin n))} (hℱ : IsMonotoneFamily n R ℱ) :
+    upSet n R (generatingFamily n R ℱ) = ℱ := by
+  ext F; simp only [mem_upSet, mem_generatingFamily]
+  refine ⟨fun ⟨hFR, _, hE, hEF⟩ ↦ hE.2.2.1 (mem_upSetSingleton.mpr ⟨hFR, hEF⟩), fun hF ↦ ?_⟩
+  have hFR : #F ∈ R := mem_uniformFamily.mp (hℱ.subset hF)
+  have hFsub : upSetSingleton n R F ⊆ ℱ := fun _ hG ↦
+    hℱ.mem_of_subset hF (mem_upSetSingleton.mp hG).2 (mem_upSetSingleton.mp hG).1
+  obtain ⟨E, hEgen, hEF⟩ :=
+    exists_mem_generatingFamily_subset (mem_Icc.mp (hR hFR)).1 (le_sup (f := id) hFR) hFsub
+  exact ⟨hFR, E, mem_generatingFamily.mp hEgen, hEF⟩
+
+/-- The `1`-indexed maximum element `max(E)` of `E : Finset (Fin n)`, or `0` when `E = ∅`. -/
+def setMax {n : ℕ} (E : Finset (Fin n)) : ℕ :=
+  if h : E.Nonempty then (E.max' h).val + 1 else 0
+
+/-- Definitional unfolding of `setMax`. -/
+theorem setMax_def {n : ℕ} (E : Finset (Fin n)) :
+    setMax E = if h : E.Nonempty then (E.max' h).val + 1 else 0 := by rfl
+
+/-- Evaluation of `setMax E` on a non-empty set `E`. -/
+theorem setMax_of_nonempty {n : ℕ} {E : Finset (Fin n)} (h : E.Nonempty) :
+    setMax E = (E.max' h).val + 1 := by rw [setMax_def, dite_eq_left h]
+
+/-- `setMax ∅ = 0`. -/
+@[simp] theorem setMax_empty (n : ℕ) : setMax (∅ : Finset (Fin n)) = 0 := by
+  rw [setMax_def, dite_eq_right Finset.not_nonempty_empty]
+
+/-- Evaluation of `setMax {x}` on a singleton. -/
+@[simp] theorem setMax_singleton {n : ℕ} (x : Fin n) :
+    setMax ({x} : Finset (Fin n)) = x.val + 1 := by
+  rw [setMax_of_nonempty (singleton_nonempty x), max'_singleton]
+
+/-- For a non-empty subset `E`, `0 < setMax E`. -/
+theorem setMax_pos {n : ℕ} {E : Finset (Fin n)} (h : E.Nonempty) : 0 < setMax E := by
+  rw [setMax_of_nonempty h]; exact Nat.succ_pos _
+
+/-- For a non-empty subset `E`, `1 ≤ setMax E`. -/
+theorem one_le_setMax {n : ℕ} {E : Finset (Fin n)} (h : E.Nonempty) : 1 ≤ setMax E := setMax_pos h
+
+/-- Upper bound `setMax E ≤ n` for every `E : Finset (Fin n)`. -/
+theorem setMax_le {n : ℕ} (E : Finset (Fin n)) : setMax E ≤ n := by
+  by_cases h : E.Nonempty
+  · rw [setMax_of_nonempty h]; exact (E.max' h).isLt
+  · rw [setMax_def, dite_eq_right h]; exact Nat.zero_le n
+
+/-- Every element `x ∈ E` satisfies `x.val < setMax E`. -/
+theorem lt_setMax_of_mem {n : ℕ} {E : Finset (Fin n)} {x : Fin n} (hx : x ∈ E) :
+    x.val < setMax E := by rw [setMax_of_nonempty ⟨x, hx⟩, Nat.lt_succ_iff]; exact le_max' E x hx
+
+/-- Every set `E : Finset (Fin n)` is contained in `finInitialSegment n (setMax E)`. -/
+theorem subset_finInitialSegment_setMax {n : ℕ} (E : Finset (Fin n)) :
+    E ⊆ finInitialSegment n (setMax E) := fun _ hx ↦ mem_finInitialSegment.mpr (lt_setMax_of_mem hx)
+
+/-- Characterization of `setMax E = l` when `0 < l`. -/
+theorem setMax_eq_iff {n : ℕ} {E : Finset (Fin n)} {l : ℕ} (hl : 0 < l) :
+    setMax E = l ↔ ∃ h : E.Nonempty, (E.max' h).val + 1 = l := by
+  by_cases h : E.Nonempty
+  · rw [setMax_of_nonempty h]; exact ⟨fun heq ↦ ⟨h, heq⟩, fun ⟨_, heq⟩ ↦ heq⟩
+  · rw [setMax_def, dite_eq_right h]
+    exact ⟨fun heq ↦ (hl.ne heq).elim, fun ⟨hne, _⟩ ↦ (h hne).elim⟩
+
+/-- If `E.Nonempty` and `setMax E = l`, then `⟨l - 1, _⟩ ∈ E`. -/
+theorem pred_mem_of_setMax_eq {n : ℕ} {E : Finset (Fin n)} {l : ℕ}
+    (hE : E.Nonempty) (hl : setMax E = l) :
+    ⟨l - 1, by have := one_le_setMax hE; have := setMax_le E; omega⟩ ∈ E := by
+  rw [setMax_of_nonempty hE] at hl
+  have hmem := max'_mem E hE
+  have heq : (⟨l - 1, by have := one_le_setMax hE; have := setMax_le E; omega⟩ : Fin n) =
+      E.max' hE := Fin.ext (by dsimp; omega)
+  rwa [heq]
+
+/-- The extent `l(ℱ)` of `ℱ`, defined as the maximum `setMax E` over all generating sets
+`E ∈ generatingFamily n R ℱ`. -/
+def familyExtent (n : ℕ) (R : Finset ℕ) (ℱ : Finset (Finset (Fin n))) : ℕ :=
+  (generatingFamily n R ℱ).sup setMax
+
+/-- Definitional unfolding of `familyExtent`. -/
+theorem familyExtent_def (n : ℕ) (R : Finset ℕ) (ℱ : Finset (Finset (Fin n))) :
+    familyExtent n R ℱ = (generatingFamily n R ℱ).sup setMax := by rfl
+
+/-- Upper bound `familyExtent n R ℱ ≤ n`. -/
+theorem familyExtent_le (n : ℕ) (R : Finset ℕ) (ℱ : Finset (Finset (Fin n))) :
+    familyExtent n R ℱ ≤ n := Finset.sup_le fun E _ ↦ setMax_le E
+
+/-- Every generating set `E ∈ generatingFamily n R ℱ` satisfies `setMax E ≤ familyExtent n R ℱ`. -/
+theorem setMax_le_familyExtent {n : ℕ} {R : Finset ℕ} {ℱ : Finset (Finset (Fin n))}
+    {E : Finset (Fin n)} (hE : E ∈ generatingFamily n R ℱ) :
+    setMax E ≤ familyExtent n R ℱ := le_sup (f := setMax) hE
+
+/-- When `generatingFamily n R ℱ` is non-empty, `0 < familyExtent n R ℱ`. -/
+theorem familyExtent_pos_of_nonempty {n : ℕ} {R : Finset ℕ} {ℱ : Finset (Finset (Fin n))}
+    (hne : (generatingFamily n R ℱ).Nonempty) : 0 < familyExtent n R ℱ := by
+  obtain ⟨E, hE⟩ := hne
+  exact (setMax_pos (generatingFamily_nonempty_of_mem hE)).trans_le (setMax_le_familyExtent hE)
+
+/-- The boundary generating family `𝒢̄` at level `l`. -/
+def boundaryGeneratingFamily (n : ℕ) (R : Finset ℕ) (ℱ : Finset (Finset (Fin n)))
+    (l : ℕ) : Finset (Finset (Fin n)) :=
+  (generatingFamily n R ℱ).filter fun E ↦ E.Nonempty ∧ setMax E = l
+
+/-- Definitional unfolding of `boundaryGeneratingFamily`. -/
+theorem boundaryGeneratingFamily_def (n : ℕ) (R : Finset ℕ) (ℱ : Finset (Finset (Fin n)))
+    (l : ℕ) : boundaryGeneratingFamily n R ℱ l =
+      (generatingFamily n R ℱ).filter fun E ↦ E.Nonempty ∧ setMax E = l := by rfl
+
+/-- Membership characterization for `boundaryGeneratingFamily`. -/
+@[simp, grind =] theorem mem_boundaryGeneratingFamily {n : ℕ} {R : Finset ℕ}
+    {ℱ : Finset (Finset (Fin n))} {l : ℕ} {E : Finset (Fin n)} :
+    E ∈ boundaryGeneratingFamily n R ℱ l ↔
+      E ∈ generatingFamily n R ℱ ∧ E.Nonempty ∧ setMax E = l := by
+  simp [boundaryGeneratingFamily_def]
+
+/-- Existential `max'` membership characterization for `boundaryGeneratingFamily`. -/
+theorem mem_boundaryGeneratingFamily_iff_exists {n : ℕ} {R : Finset ℕ}
+    {ℱ : Finset (Finset (Fin n))} {l : ℕ} {E : Finset (Fin n)} :
+    E ∈ boundaryGeneratingFamily n R ℱ l ↔
+      E ∈ generatingFamily n R ℱ ∧ ∃ h : E.Nonempty, (E.max' h).val + 1 = l := by
+  rw [mem_boundaryGeneratingFamily]
+  refine and_congr_right fun _ ↦ ⟨fun ⟨h, heq⟩ ↦ ⟨h, setMax_of_nonempty h ▸ heq⟩,
+    fun ⟨h, heq⟩ ↦ ⟨h, (setMax_of_nonempty h).trans heq⟩⟩
+
+/-- Simplified membership characterization for `boundaryGeneratingFamily`. -/
+theorem mem_boundaryGeneratingFamily_iff {n : ℕ} {R : Finset ℕ}
+    {ℱ : Finset (Finset (Fin n))} {l : ℕ} {E : Finset (Fin n)} :
+    E ∈ boundaryGeneratingFamily n R ℱ l ↔ E ∈ generatingFamily n R ℱ ∧ setMax E = l := by
+  rw [mem_boundaryGeneratingFamily]
+  exact ⟨fun ⟨h1, _, h3⟩ ↦ ⟨h1, h3⟩,
+    fun ⟨h1, h3⟩ ↦ ⟨h1, generatingFamily_nonempty_of_mem h1, h3⟩⟩
+
+/-- `boundaryGeneratingFamily n R ℱ l` is a subset of `generatingFamily n R ℱ`. -/
+theorem boundaryGeneratingFamily_subset (n : ℕ) (R : Finset ℕ) (ℱ : Finset (Finset (Fin n)))
+    (l : ℕ) : boundaryGeneratingFamily n R ℱ l ⊆ generatingFamily n R ℱ := filter_subset _ _
+
+/-- The prefix slice `𝒟_R(E) = {A ∈ uniformFamily n R | A ∩ [max(E)] = E}`. -/
+def dSlice (n : ℕ) (R : Finset ℕ) (E : Finset (Fin n)) : Finset (Finset (Fin n)) :=
+  (uniformFamily n R).filter fun A ↦ A ∩ finInitialSegment n (setMax E) = E
+
+/-- Definitional unfolding of `dSlice`. -/
+theorem dSlice_def (n : ℕ) (R : Finset ℕ) (E : Finset (Fin n)) :
+    dSlice n R E = (uniformFamily n R).filter fun A ↦ A ∩ finInitialSegment n (setMax E) = E := by
+  rfl
+
+/-- Membership characterization for `dSlice`. -/
+@[simp, grind =] theorem mem_dSlice {n : ℕ} {R : Finset ℕ} {E A : Finset (Fin n)} :
+    A ∈ dSlice n R E ↔ #A ∈ R ∧ A ∩ finInitialSegment n (setMax E) = E := by simp [dSlice_def]
+
+/-- `dSlice n R E` is a subset of `uniformFamily n R`. -/
+theorem dSlice_subset_uniformFamily (n : ℕ) (R : Finset ℕ) (E : Finset (Fin n)) :
+    dSlice n R E ⊆ uniformFamily n R := filter_subset _ _
+
+/-- `dSlice n R E` is a subset of `upSetSingleton n R E`. -/
+theorem dSlice_subset_upSetSingleton (n : ℕ) (R : Finset ℕ) (E : Finset (Fin n)) :
+    dSlice n R E ⊆ upSetSingleton n R E := fun _ hA ↦
+  mem_upSetSingleton.mpr ⟨(mem_dSlice.mp hA).1, (mem_dSlice.mp hA).2 ▸ inter_subset_left⟩
+
+/-- If `dSlice n R E₁` and `dSlice n R E₂` intersect, then `E₁ ⊆ E₂` or `E₂ ⊆ E₁`. -/
+theorem subset_or_subset_of_not_disjoint_dSlice {n : ℕ} {R : Finset ℕ}
+    {E₁ E₂ : Finset (Fin n)} (hnot : ¬ Disjoint (dSlice n R E₁) (dSlice n R E₂)) :
+    E₁ ⊆ E₂ ∨ E₂ ⊆ E₁ := by
+  rw [not_disjoint_iff] at hnot; obtain ⟨A, hA₁, hA₂⟩ := hnot; rw [mem_dSlice] at hA₁ hA₂
+  rcases le_total (setMax E₁) (setMax E₂) with hle | hle
+  · refine Or.inl ?_
+    have heq : E₁ = E₂ ∩ finInitialSegment n (setMax E₁) := by
+      calc E₁ = A ∩ finInitialSegment n (setMax E₁) := hA₁.2.symm
+        _ = A ∩ (finInitialSegment n (setMax E₂) ∩ finInitialSegment n (setMax E₁)) := by
+          rw [inter_eq_right.mpr (finInitialSegment_mono hle)]
+        _ = (A ∩ finInitialSegment n (setMax E₂)) ∩ finInitialSegment n (setMax E₁) := by
+          rw [inter_assoc]
+        _ = E₂ ∩ finInitialSegment n (setMax E₁) := by rw [hA₂.2]
+    exact heq ▸ inter_subset_left
+  · refine Or.inr ?_
+    have heq : E₂ = E₁ ∩ finInitialSegment n (setMax E₂) := by
+      calc E₂ = A ∩ finInitialSegment n (setMax E₂) := hA₂.2.symm
+        _ = A ∩ (finInitialSegment n (setMax E₁) ∩ finInitialSegment n (setMax E₂)) := by
+          rw [inter_eq_right.mpr (finInitialSegment_mono hle)]
+        _ = (A ∩ finInitialSegment n (setMax E₁)) ∩ finInitialSegment n (setMax E₂) := by
+          rw [inter_assoc]
+        _ = E₁ ∩ finInitialSegment n (setMax E₂) := by rw [hA₁.2]
+    exact heq ▸ inter_subset_left
+
+/-- Distinct generating sets in `generatingFamily n R ℱ` have disjoint `dSlice`s. -/
+theorem disjoint_dSlice_of_generatingFamily {n : ℕ} {R : Finset ℕ}
+    {ℱ : Finset (Finset (Fin n))} {E₁ E₂ : Finset (Fin n)}
+    (hE₁ : E₁ ∈ generatingFamily n R ℱ) (hE₂ : E₂ ∈ generatingFamily n R ℱ)
+    (hne : E₁ ≠ E₂) : Disjoint (dSlice n R E₁) (dSlice n R E₂) := by
+  by_contra hnot
+  rw [mem_generatingFamily, isGeneratingSet_iff_ssubset] at hE₁ hE₂
+  rcases subset_or_subset_of_not_disjoint_dSlice hnot with hsub | hsub
+  · exact hE₂.2.2.2 E₁ (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hne⟩) hE₁.1 hE₁.2.2.1
+  · exact hE₁.2.2.2 E₂ (Finset.ssubset_iff_subset_ne.mpr ⟨hsub, hne.symm⟩) hE₂.1 hE₂.2.2.1
+
+/-- Exact cardinality of `dSlice n R E`. -/
+theorem card_dSlice (n : ℕ) (R : Finset ℕ) (E : Finset (Fin n)) :
+    #(dSlice n R E) = ∑ a ∈ R, if #E ≤ a then (n - setMax E).choose (a - #E) else 0 := by
+  rw [dSlice_def, card_filter_inter_eq R (subset_finInitialSegment_setMax E),
+    card_finInitialSegment_of_le (setMax_le E)]
+
+/-- Guarded binomial form of `card_dSlice`. -/
+theorem card_dSlice_eq_guardedChoose (n : ℕ) (R : Finset ℕ) (E : Finset (Fin n)) :
+    #(dSlice n R E) = ∑ a ∈ R, guardedChoose (n - setMax E) ((a : ℤ) - #E) := by
+  rw [card_dSlice]; exact sum_congr rfl fun a _ ↦ (guardedChoose_eq_ite (n - setMax E) #E a).symm
+
+/-- The union `𝒟_R(𝒢) = ⋃_{E ∈ 𝒢} 𝒟_R(E)` of prefix slices over a family `𝒢`. -/
+def dSliceFamily (n : ℕ) (R : Finset ℕ) (𝒢 : Finset (Finset (Fin n))) : Finset (Finset (Fin n)) :=
+  𝒢.biUnion (dSlice n R)
+
+/-- Definitional unfolding of `dSliceFamily`. -/
+theorem dSliceFamily_def (n : ℕ) (R : Finset ℕ) (𝒢 : Finset (Finset (Fin n))) :
+    dSliceFamily n R 𝒢 = 𝒢.biUnion (dSlice n R) := by rfl
+
+/-- Membership characterization for `dSliceFamily`. -/
+@[simp, grind =] theorem mem_dSliceFamily {n : ℕ} {R : Finset ℕ}
+    {𝒢 : Finset (Finset (Fin n))} {A : Finset (Fin n)} :
+    A ∈ dSliceFamily n R 𝒢 ↔ ∃ E ∈ 𝒢, A ∈ dSlice n R E := by simp [dSliceFamily_def]
+
+/-- `dSliceFamily n R ∅` is empty. -/
+@[simp] theorem dSliceFamily_empty (n : ℕ) (R : Finset ℕ) :
+    dSliceFamily n R (∅ : Finset (Finset (Fin n))) = ∅ := by ext A; simp
+
+/-- `dSliceFamily n R {E} = dSlice n R E`. -/
+theorem dSliceFamily_singleton (n : ℕ) (R : Finset ℕ) (E : Finset (Fin n)) :
+    dSliceFamily n R {E} = dSlice n R E := by ext A; simp
+
+/-- `dSliceFamily n R 𝒢` is contained in `upSet n R 𝒢`. -/
+theorem dSliceFamily_subset_upSet (n : ℕ) (R : Finset ℕ) (𝒢 : Finset (Finset (Fin n))) :
+    dSliceFamily n R 𝒢 ⊆ upSet n R 𝒢 := by
+  intro A hA; rcases mem_dSliceFamily.mp hA with ⟨E, hE, hAE⟩
+  have hup := dSlice_subset_upSetSingleton n R E hAE
+  rw [mem_upSetSingleton] at hup; exact mem_upSet.mpr ⟨hup.1, E, hE, hup.2⟩
+
+/-- Exact cardinality of `dSliceFamily n R 𝒢` for any family `𝒢 ⊆ generatingFamily n R ℱ`. -/
+theorem card_dSliceFamily_of_subset_generatingFamily {n : ℕ} {R : Finset ℕ}
+    {ℱ 𝒢 : Finset (Finset (Fin n))} (h𝒢 : 𝒢 ⊆ generatingFamily n R ℱ) :
+    #(dSliceFamily n R 𝒢) = ∑ E ∈ 𝒢, #(dSlice n R E) :=
+  card_biUnion fun _ h₁ _ h₂ hne ↦ disjoint_dSlice_of_generatingFamily (h𝒢 h₁) (h𝒢 h₂) hne
+
+end GeneratingAndSlices
+
+/-! ### 3. Generating-family and `dSlice` benchmark on `Fin 6` -/
+
+/-- Concrete generating-family, extent, boundary-generating-family, `dSlice` cardinality, and
+permutation benchmark on `Fin 6`. -/
+theorem benchmark_fin6_generating_and_dSlice :
+    let ℱ := M1Init 6 2 {2, 3}
+    IsMonotoneFamily 6 {2, 3} ℱ ∧
+      familyExtent 6 {2, 3} ℱ = 2 ∧
+      #(boundaryGeneratingFamily 6 {2, 3} ℱ 2) = 1 ∧
+      #(dSlice 6 {2, 3} {(0 : Fin 6)}) = 15 ∧
+      #(permFamily (Equiv.swap (0 : Fin 6) 3) ℱ) = #ℱ := by
+  intro ℱ
+  have hgen_pt : ∀ x : Fin 6, x.val < 2 → ({x} : Finset (Fin 6)) ∈ generatingFamily 6 {2, 3} ℱ := by
+    intro x hx; rw [mem_generatingFamily, isGeneratingSet_iff_ssubset]
+    refine ⟨by rw [card_singleton], ?_, fun F hF ↦ ?_, fun E' hE' _ ↦ ?_⟩
+    · rw [card_singleton]; exact (by decide : 1 ≤ ({2, 3} : Finset ℕ).sup id)
+    · rw [mem_upSetSingleton, singleton_subset_iff] at hF
+      exact mem_M1Init.mpr ⟨hF.1, ⟨x, mem_inter.mpr ⟨hF.2, mem_finInitialSegment.mpr hx⟩⟩⟩
+    · have hcard := card_lt_card hE'; rw [card_singleton] at hcard; omega
+  have hgen0 := hgen_pt (0 : Fin 6) (by decide)
+  have hgen1 := hgen_pt (1 : Fin 6) (by decide)
+  have hgen_eq : generatingFamily 6 {2, 3} ℱ =
+      {({(0 : Fin 6)} : Finset (Fin 6)), {(1 : Fin 6)}} := by
+    ext E; refine ⟨fun hE ↦ ?_, fun hE ↦ ?_⟩
+    · rw [mem_generatingFamily, isGeneratingSet_iff_ssubset] at hE
+      have h01 : (0 : Fin 6) ∈ E ∨ (1 : Fin 6) ∈ E := by
+        by_contra hnot; push Not at hnot
+        have hex : ∃ F : Finset (Fin 6), E ⊆ F ∧ #F ∈ ({2, 3} : Finset ℕ) ∧
+            (0 : Fin 6) ∉ F ∧ (1 : Fin 6) ∉ F := by
+          have hEle : #E ≤ 3 := (by decide : ({2, 3} : Finset ℕ).sup id = 3) ▸ hE.2.1
+          rcases Nat.lt_or_eq_of_le hEle with hlt | heq
+          · have hsub : E ⊆ ({(2 : Fin 6), 3, 4, 5} : Finset (Fin 6)) := fun x hx ↦ by
+              fin_cases x <;> simp_all
+            have hpos : 0 < #(({(2 : Fin 6), 3, 4, 5} : Finset (Fin 6)) \ E) := by
+              rw [card_sdiff_of_subset hsub]
+              have h4 : #({(2 : Fin 6), 3, 4, 5} : Finset (Fin 6)) = 4 := by decide
+              omega
+            obtain ⟨y, hy⟩ := card_pos.mp hpos; rw [mem_sdiff] at hy
+            refine ⟨insert y E, subset_insert y E, ?_, fun h0 ↦ ?_, fun h1 ↦ ?_⟩
+            · rw [card_insert_of_notMem hy.2]; have := hE.1
+              rcases (by omega : #E = 1 ∨ #E = 2) with h | h <;> simp [h]
+            · rcases mem_insert.mp h0 with rfl | h0E <;> simp_all
+            · rcases mem_insert.mp h1 with rfl | h1E <;> simp_all
+          · exact ⟨E, Subset.rfl, by simp [heq], hnot.1, hnot.2⟩
+        obtain ⟨F, hEF, hFR, _, _⟩ := hex
+        have hFmem := hE.2.2.1 (mem_upSetSingleton.mpr ⟨hFR, hEF⟩)
+        rw [mem_M1Init] at hFmem; obtain ⟨x, hx⟩ := hFmem.2
+        rw [mem_inter, mem_finInitialSegment] at hx; fin_cases x <;> simp_all
+      rcases h01 with h0 | h1
+      · by_cases heq : E = {(0 : Fin 6)}
+        · simp [heq]
+        · exact (hE.2.2.2 {(0 : Fin 6)} (Finset.ssubset_iff_subset_ne.mpr
+            ⟨singleton_subset_iff.mpr h0, Ne.symm heq⟩) (by decide)
+            (mem_generatingFamily.mp hgen0).2.2.1).elim
+      · by_cases heq : E = {(1 : Fin 6)}
+        · simp [heq]
+        · exact (hE.2.2.2 {(1 : Fin 6)} (Finset.ssubset_iff_subset_ne.mpr
+            ⟨singleton_subset_iff.mpr h1, Ne.symm heq⟩) (by decide)
+            (mem_generatingFamily.mp hgen1).2.2.1).elim
+    · rcases mem_insert.mp hE with rfl | hE
+      · exact hgen0
+      · rw [mem_singleton.mp hE]; exact hgen1
+  have hbd_eq : boundaryGeneratingFamily 6 {2, 3} ℱ 2 = {({(1 : Fin 6)} : Finset (Fin 6))} := by
+    ext E
+    rw [mem_boundaryGeneratingFamily_iff, hgen_eq]
+    simp only [mem_insert, mem_singleton]
+    constructor
+    · rintro ⟨rfl | rfl, hmax⟩
+      · rw [setMax_singleton] at hmax; simp at hmax
+      · rfl
+    · rintro rfl; exact ⟨Or.inr rfl, by rw [setMax_singleton]; decide⟩
+  refine ⟨?_, ?_, ?_, ?_, card_permFamily _ _⟩
+  · dsimp only [ℱ]; rw [M1Init_def]
+    exact isMonotoneFamily_M1Family 6 {2, 3} (finInitialSegment 6 2)
+  · rw [familyExtent_def, hgen_eq]
+    simp [setMax_singleton]
+  · rw [hbd_eq, card_singleton]
+  · rw [card_dSlice, card_singleton, setMax_singleton]
+    decide
+
+end Papers.arxiv_2411_18426
+end

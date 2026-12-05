@@ -1,0 +1,1171 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Diego Alberici, Pierluigi Contucci,
+   Emanuele Mingione, Filippo Zimmaro, "Ferromagnetic Ising Model on multiregular random
+   graphs", arXiv:2403.14307 (v1), https://arxiv.org/abs/2403.14307v1. Original paper copyright
+   (c) 2024 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2403_14307.GraphBalls
+
+import TauCeti.Analysis.SpecialFunctions.Artanh
+
+/-!
+# General Tree Ising Recursion, Pinned Boundary Conditions, and Closed-Ball Bounds
+
+Exact cavity recursions and nearest-neighbor two-point correlations on arbitrary finite trees,
+together with pinned boundary-condition Ising expectations and GKS/FKG closed-ball comparison
+inequalities for finite simple graphs.
+
+## Main declarations
+- Tree metric helpers and partition (Section 3.1, Appendix A): `isTree_length_eq_dist`,
+  `isTree_dist_adj_cases`, `treeSubtreeVerts`, `treeChildren`, `treeSubtreeVerts_children_disjoint`,
+  `treeSubtreeVerts_eq_insert_biUnion`, `treeSplitLeft`, `treeSplitRight`, `treeSplit_unique_edge`.
+- General finite tree Ising recursion (Section 3.1, Appendix A): `abs_isingExpect_spin_lt_one`,
+  `general_tree_recursion`, `general_tree_recursion_leaf`, `general_tree_twoPointCorr`.
+- Pinned boundary conditions and closed-ball bounds (Section 4): `isingPinnedExpect`,
+  `isingPinnedExpect_empty`, `isingPinnedExpect_equiv`, `isingPinnedExpect_graph_iso`,
+  `isingPinnedExpect_eq_limit_atTop`, `isingPinnedExpect_eq_restricted`, `gks_subgraph_lower`,
+  `graph_pinned_eq_induce`, `fkg_ball_magnetization_bounds`, `gks_ball_magnetization_bounds`,
+  `gks_ball_twoPointCorr_bounds`.
+
+## Source correspondence
+In `Draft2.tex` (`arXiv:2403.14307v1`):
+- Section 3.1 & Appendix A (`Draft2.tex:559-612`, `1463-1523`): Lemma `lemma_general_tree_recirsion`
+  and Lemma `lemma general two points correlation`.
+- Section 4 (`Draft2.tex:1114-1195`): pinned boundary conditions and closed-ball comparison bounds
+  `GKS_ball`, `eq: two point correlation ball`, and `FKG_ball`.
+
+## Formalization Notes
+None.
+-/
+
+@[expose] public section
+
+namespace Papers.arxiv_2403_14307
+
+open Finset Filter Matrix ProbabilityTheory SimpleGraph
+open scoped Topology
+
+/-! ### 1. General Finite Tree Partition and Ising Recursion -/
+
+section TreeMetricHelpers
+
+/-- In a tree, the length of any path between `x` and `y` equals the graph distance `T.dist x y`. -/
+theorem isTree_length_eq_dist {V : Type*} {T : SimpleGraph V} (hT : T.IsTree) {x y : V}
+    {p : T.Walk x y} (hp : p.IsPath) : p.length = T.dist x y := by
+  obtain ⟨q, hq, hqlen⟩ := hT.connected.exists_path_of_dist x y
+  exact ((hT.existsUnique_path x y).unique hp hq) ▸ hqlen
+
+/-- In a tree rooted at `v`, adjacent vertices differ in distance from `v` by exactly `1`. -/
+theorem isTree_dist_adj_cases {V : Type*} {T : SimpleGraph V} (hT : T.IsTree) (v : V)
+    {x y : V} (hadj : T.Adj x y) :
+    T.dist v y = T.dist v x + 1 ∨ T.dist v x = T.dist v y + 1 := by
+  obtain ⟨p, hp, hplen⟩ := hT.connected.exists_path_of_dist v x
+  obtain ⟨q, hq, hqlen⟩ := hT.connected.exists_path_of_dist v y
+  by_cases hy : y ∈ p.support
+  · right; have h := congrArg Walk.length (hT.isAcyclic.path_concat hq hp hadj.symm hy)
+    rwa [Walk.length_concat, hplen, hqlen] at h
+  · left; have h := congrArg Walk.length ((hT.existsUnique_path v y).unique hq (hp.concat hy hadj))
+    rwa [Walk.length_concat, hplen, hqlen] at h
+
+private noncomputable def finsetSplitEquiv {V : Type*} {L R : Finset V}
+    (hdisj : Disjoint L R) (hcov : ∀ x : V, x ∈ L ∨ x ∈ R) : V ≃ L ⊕ R := by
+  classical
+  exact
+    { toFun := fun x ↦ if hx : x ∈ L then Sum.inl ⟨x, hx⟩ else Sum.inr ⟨x, (hcov x).resolve_left hx⟩
+      invFun := Sum.elim Subtype.val Subtype.val
+      left_inv := fun x ↦ by by_cases hx : x ∈ L <;> simp [hx]
+      right_inv := fun s ↦ by
+        rcases s with ⟨x, hx⟩ | ⟨y, hy⟩
+        · simp [hx]
+        · simp [Finset.disjoint_right.mp hdisj hy] }
+
+private lemma sum_finsetSplit {V : Type*} [Fintype V] {L R : Finset V}
+    (hdisj : Disjoint L R) (hcov : ∀ x : V, x ∈ L ∨ x ∈ R) (g : V → ℝ) :
+    (∑ x : V, g x) = (∑ x : L, g x.1) + ∑ y : R, g y.1 := by
+  rw [← Equiv.sum_comp (finsetSplitEquiv hdisj hcov).symm, Fintype.sum_sum_type]; rfl
+
+private abbrev subMat {V : Type*} (J : Matrix V V ℝ) (S : Finset V) : Matrix S S ℝ :=
+  J.submatrix Subtype.val Subtype.val
+
+private abbrev subFld {V : Type*} (h : V → ℝ) (S : Finset V) : S → ℝ := h ∘ Subtype.val
+
+end TreeMetricHelpers
+
+section GeneralTreePartition
+
+variable {V : Type*} [Fintype V]
+
+/-- Vertices of the rooted subtree $T_w$ generated by $w$ and all descendants further from $v$. -/
+noncomputable def treeSubtreeVerts (T : SimpleGraph V) (v w : V) : Finset V := by
+  classical exact Finset.univ.filter fun x ↦ T.dist v x = T.dist v w + T.dist w x
+
+/-- Membership characterization for `treeSubtreeVerts`. -/
+theorem mem_treeSubtreeVerts {T : SimpleGraph V} {v w x : V} :
+    x ∈ treeSubtreeVerts T v w ↔ T.dist v x = T.dist v w + T.dist w x := by
+  classical simp [treeSubtreeVerts]
+
+/-- Children of $w$ in a graph $T$ rooted at $v$. -/
+noncomputable def treeChildren (T : SimpleGraph V) (v w : V) : Finset V := by
+  classical exact Finset.univ.filter fun u ↦ T.Adj w u ∧ T.dist v u = T.dist v w + 1
+
+/-- Membership characterization for `treeChildren`. -/
+theorem mem_treeChildren {T : SimpleGraph V} {v w u : V} :
+    u ∈ treeChildren T v w ↔ T.Adj w u ∧ T.dist v u = T.dist v w + 1 := by
+  classical simp [treeChildren]
+
+/-- Every vertex $w$ belongs to its own rooted subtree `treeSubtreeVerts T v w`. -/
+theorem self_mem_treeSubtreeVerts (T : SimpleGraph V) (v w : V) : w ∈ treeSubtreeVerts T v w := by
+  rw [mem_treeSubtreeVerts, T.dist_self, add_zero]
+
+/-- The subtree rooted at the tree root $v$ itself is the entire vertex set. -/
+theorem treeSubtreeVerts_self_eq_univ (T : SimpleGraph V) (v : V) :
+    treeSubtreeVerts T v v = Finset.univ := by ext x; simp [mem_treeSubtreeVerts]
+
+private lemma isTree_mem_subtree_iff_mem_support {T : SimpleGraph V} (hT : T.IsTree)
+    {v w x : V} {p : T.Walk v x} (hp : p.IsPath) :
+    x ∈ treeSubtreeVerts T v w ↔ w ∈ p.support := by
+  classical
+  rw [mem_treeSubtreeVerts]
+  refine ⟨fun hdist ↦ ?_, fun hw ↦ ?_⟩
+  · obtain ⟨p₁, _, hlen₁⟩ := hT.connected.exists_path_of_dist v w
+    obtain ⟨p₂, _, hlen₂⟩ := hT.connected.exists_path_of_dist w x
+    have hpq : p = p₁.append p₂ := (hT.existsUnique_path v x).unique hp
+      ((p₁.append p₂).isPath_of_length_eq_dist (by rw [Walk.length_append, hlen₁, hlen₂, hdist]))
+    rw [hpq, Walk.mem_support_append_iff]; exact Or.inr p₂.start_mem_support
+  · have hspec := congrArg Walk.length (p.take_spec hw)
+    rw [Walk.length_append, isTree_length_eq_dist hT hp, isTree_length_eq_dist hT (hp.takeUntil hw),
+      isTree_length_eq_dist hT (hp.dropUntil hw)] at hspec
+    exact hspec.symm
+
+private lemma isTree_child_subtree_props {T : SimpleGraph V} (hT : T.IsTree) {v w u x : V}
+    (hu : u ∈ treeChildren T v w) (hx : x ∈ treeSubtreeVerts T v u) :
+    x ∈ treeSubtreeVerts T v w ∧ x ≠ w ∧ T.dist w x = 1 + T.dist u x := by
+  obtain ⟨hadj, hdu⟩ := mem_treeChildren.mp hu
+  have hdx := mem_treeSubtreeVerts.mp hx
+  have h1 : T.dist v x ≤ T.dist v w + T.dist w x := hT.connected.dist_triangle
+  have h2 : T.dist w x ≤ T.dist w u + T.dist u x := hT.connected.dist_triangle
+  have hwu : T.dist w u = 1 := T.dist_eq_one_iff_adj.mpr hadj
+  have hwx : T.dist w x = 1 + T.dist u x := by omega
+  exact ⟨mem_treeSubtreeVerts.mpr (by omega), fun h ↦ by subst h; rw [T.dist_self] at hwx; omega,
+    hwx⟩
+
+/-- Distinct children of $w$ in a tree generate disjoint subtrees. -/
+theorem treeSubtreeVerts_children_disjoint {T : SimpleGraph V} (hT : T.IsTree) {v w u₁ u₂ : V}
+    (hu₁ : u₁ ∈ treeChildren T v w) (hu₂ : u₂ ∈ treeChildren T v w) (hne : u₁ ≠ u₂) :
+    Disjoint (treeSubtreeVerts T v u₁) (treeSubtreeVerts T v u₂) := by
+  classical
+  refine Finset.disjoint_left.mpr fun x hx₁ hx₂ ↦ hne ?_
+  obtain ⟨p, hp, _⟩ := hT.connected.exists_path_of_dist v x
+  have hw := (isTree_mem_subtree_iff_mem_support hT hp).mp (isTree_child_subtree_props hT hu₁ hx₁).1
+  have hdrop : ∀ {u}, u ∈ treeChildren T v w → x ∈ treeSubtreeVerts T v u →
+      u ∈ (p.dropUntil w hw).support := fun {u} hu hxu ↦ by
+    have hsp : u ∈ ((p.takeUntil w hw).append (p.dropUntil w hw)).support := by
+      rw [p.take_spec hw]; exact (isTree_mem_subtree_iff_mem_support hT hp).mp hxu
+    refine (Walk.mem_support_append_iff _ _ |>.mp hsp).resolve_left fun ht ↦ ?_
+    have := mem_treeSubtreeVerts.mp
+      ((isTree_mem_subtree_iff_mem_support hT (hp.takeUntil hw)).mpr ht)
+    have := (mem_treeChildren.mp hu).2; omega
+  exact (hT.isAcyclic.eq_snd_of_adj_start (hp.dropUntil hw) (mem_treeChildren.mp hu₁).1
+      (hdrop hu₁ hx₁)).trans
+    (hT.isAcyclic.eq_snd_of_adj_start (hp.dropUntil hw) (mem_treeChildren.mp hu₂).1
+      (hdrop hu₂ hx₂)).symm
+
+/-- Rooted subtree decomposition: `treeSubtreeVerts T v w` is `{w}` together with the disjoint
+union of the subtrees of the children of $w$. -/
+theorem treeSubtreeVerts_eq_insert_biUnion [DecidableEq V] {T : SimpleGraph V} (hT : T.IsTree)
+    (v w : V) :
+    treeSubtreeVerts T v w = insert w ((treeChildren T v w).biUnion (treeSubtreeVerts T v)) := by
+  ext x; simp only [Finset.mem_insert, Finset.mem_biUnion]
+  refine ⟨fun hx ↦ ?_, ?_⟩
+  · by_cases hxw : x = w
+    · exact Or.inl hxw
+    · right
+      obtain ⟨p, hp, _⟩ := hT.connected.exists_path_of_dist v x
+      have hw := (isTree_mem_subtree_iff_mem_support hT hp).mp hx
+      let q := p.dropUntil w hw
+      have hq : q.IsPath := hp.dropUntil hw
+      have hqnn : ¬ q.Nil := fun hnil ↦ hxw hnil.eq.symm
+      have hu_in_q : q.snd ∈ q.support := by
+        cases hq_eq : q with
+        | nil => exact absurd hq_eq (by simp [hqnn])
+        | cons _ _ => simp [Walk.snd]
+      have hxu : x ∈ treeSubtreeVerts T v q.snd := (isTree_mem_subtree_iff_mem_support hT hp).mpr
+        (by rw [← p.take_spec hw, Walk.mem_support_append_iff]; exact Or.inr hu_in_q)
+      have hdu : T.dist v q.snd = T.dist v w + 1 := by
+        have h1 := mem_treeSubtreeVerts.mp hx; have h2 := mem_treeSubtreeVerts.mp hxu
+        have h3 : T.dist w x = 1 + T.dist q.snd x := by
+          rw [← isTree_length_eq_dist hT hq, ← isTree_length_eq_dist hT hq.tail,
+            ← q.length_tail_add_one hqnn]; omega
+        omega
+      exact ⟨q.snd, mem_treeChildren.mpr ⟨q.adj_snd hqnn, hdu⟩, hxu⟩
+  · rintro (rfl | ⟨_, hu, hxu⟩)
+    · exact self_mem_treeSubtreeVerts T v x
+    · exact (isTree_child_subtree_props hT hu hxu).1
+
+/-- The root $w$ does not lie in any child's subtree. -/
+theorem self_not_mem_biUnion_treeSubtreeVerts [DecidableEq V] {T : SimpleGraph V} (hT : T.IsTree)
+    (v w : V) : w ∉ (treeChildren T v w).biUnion (treeSubtreeVerts T v) := by
+  simp only [Finset.mem_biUnion, not_exists, not_and]
+  exact fun _ hu hwu ↦ (isTree_child_subtree_props hT hu hwu).2.1 rfl
+
+/-- Inside `treeSubtreeVerts T v w`, the neighbors of $w$ are precisely `treeChildren T v w`. -/
+theorem treeSubtreeVerts_adj_root_iff {T : SimpleGraph V} {v w x : V}
+    (hx : x ∈ treeSubtreeVerts T v w) : T.Adj w x ↔ x ∈ treeChildren T v w := by
+  rw [mem_treeChildren]
+  exact ⟨fun hadj ↦ ⟨hadj, by
+    have h := mem_treeSubtreeVerts.mp hx; rwa [T.dist_eq_one_iff_adj.mpr hadj] at h⟩, fun h ↦ h.1⟩
+
+/-- In a tree, no edge connects subtrees of two distinct children of $w$. -/
+theorem treeSubtreeVerts_not_adj_between_children {T : SimpleGraph V} (hT : T.IsTree)
+    {v w u₁ u₂ x y : V} (hu₁ : u₁ ∈ treeChildren T v w) (hu₂ : u₂ ∈ treeChildren T v w)
+    (hne : u₁ ≠ u₂) (hx : x ∈ treeSubtreeVerts T v u₁) (hy : y ∈ treeSubtreeVerts T v u₂) :
+    ¬ T.Adj x y := fun hadj ↦ by
+  have hstep : ∀ {a b ua ub}, ua ∈ treeChildren T v w → ub ∈ treeChildren T v w → ua ≠ ub →
+      a ∈ treeSubtreeVerts T v ua → b ∈ treeSubtreeVerts T v ub → T.Adj a b →
+      T.dist v b = T.dist v a + 1 → False := by
+    intro a b ua ub hua hub hne' ha hb hab hdb
+    obtain ⟨p, hp, _⟩ := hT.connected.exists_path_of_dist v a
+    obtain ⟨q, hq, _⟩ := hT.connected.exists_path_of_dist v b
+    have hnot : b ∉ p.support := fun h ↦ by
+      have := mem_treeSubtreeVerts.mp ((isTree_mem_subtree_iff_mem_support hT hp).mpr h); omega
+    have hqeq : q = p.concat hab := (hT.existsUnique_path v b).unique hq (hp.concat hnot hab)
+    exact Finset.disjoint_left.mp (treeSubtreeVerts_children_disjoint hT hua hub hne')
+      ((isTree_mem_subtree_iff_mem_support hT hq).mpr (hqeq ▸ Walk.support_subset_support_concat p
+        hab ((isTree_mem_subtree_iff_mem_support hT hp).mp ha))) hb
+  rcases isTree_dist_adj_cases hT v hadj with h1 | h2
+  · exact hstep hu₁ hu₂ hne hx hy hadj h1
+  · exact hstep hu₂ hu₁ hne.symm hy hx hadj.symm h2
+
+/-- Left component of a tree after deleting `s(w, w')`: vertices strictly closer to $w$. -/
+noncomputable def treeSplitLeft (T : SimpleGraph V) (w w' : V) : Finset V := by
+  classical exact Finset.univ.filter fun x ↦ T.dist w x < T.dist w' x
+
+/-- Membership characterization for `treeSplitLeft`. -/
+theorem mem_treeSplitLeft {T : SimpleGraph V} {w w' x : V} :
+    x ∈ treeSplitLeft T w w' ↔ T.dist w x < T.dist w' x := by classical simp [treeSplitLeft]
+
+/-- Right component of a tree after deleting `s(w, w')`: vertices strictly closer to $w'$. -/
+noncomputable def treeSplitRight (T : SimpleGraph V) (w w' : V) : Finset V := treeSplitLeft T w' w
+
+/-- Definitional unfolding of `treeSplitRight`. -/
+theorem treeSplitRight_def (T : SimpleGraph V) (w w' : V) :
+    treeSplitRight T w w' = treeSplitLeft T w' w := rfl
+
+/-- Membership characterization for `treeSplitRight`. -/
+theorem mem_treeSplitRight {T : SimpleGraph V} {w w' x : V} :
+    x ∈ treeSplitRight T w w' ↔ T.dist w' x < T.dist w x := by
+  rw [treeSplitRight_def, mem_treeSplitLeft]
+
+/-- The endpoint $w$ belongs to `treeSplitLeft T w w'` when `T.Adj w w'`. -/
+theorem left_mem_treeSplitLeft {T : SimpleGraph V} {w w' : V} (hadj : T.Adj w w') :
+    w ∈ treeSplitLeft T w w' := by
+  rw [mem_treeSplitLeft, T.dist_self, T.dist_eq_one_iff_adj.mpr hadj.symm]; exact zero_lt_one
+
+/-- The endpoint $w'$ belongs to `treeSplitRight T w w'` when `T.Adj w w'`. -/
+theorem right_mem_treeSplitRight {T : SimpleGraph V} {w w' : V} (hadj : T.Adj w w') :
+    w' ∈ treeSplitRight T w w' := left_mem_treeSplitLeft hadj.symm
+
+/-- `treeSplitLeft T w w'` and `treeSplitRight T w w'` are disjoint. -/
+theorem treeSplitLeft_disjoint_right (T : SimpleGraph V) (w w' : V) :
+    Disjoint (treeSplitLeft T w w') (treeSplitRight T w w') :=
+  Finset.disjoint_left.mpr fun _ h1 h2 ↦
+    lt_asymm (mem_treeSplitLeft.mp h1) (mem_treeSplitRight.mp h2)
+
+/-- In a tree with edge `T.Adj w w'`, `treeSplitLeft T w w'` equals `treeSubtreeVerts T w' w`. -/
+theorem treeSplitLeft_eq_treeSubtreeVerts {T : SimpleGraph V} (hT : T.IsTree) {w w' : V}
+    (hadj : T.Adj w w') : treeSplitLeft T w w' = treeSubtreeVerts T w' w := by
+  ext x; rw [mem_treeSplitLeft, mem_treeSubtreeVerts, T.dist_eq_one_iff_adj.mpr hadj.symm]
+  have hc := isTree_dist_adj_cases hT x hadj
+  rw [T.dist_comm (u := x) (v := w'), T.dist_comm (u := x) (v := w)] at hc; omega
+
+/-- Every vertex lies in either `treeSplitLeft T w w'` or `treeSplitRight T w w'`. -/
+theorem mem_treeSplitLeft_or_right {T : SimpleGraph V} (hT : T.IsTree) {w w' : V}
+    (hadj : T.Adj w w') (x : V) : x ∈ treeSplitLeft T w w' ∨ x ∈ treeSplitRight T w w' := by
+  rw [mem_treeSplitLeft, mem_treeSplitRight]
+  have hc := isTree_dist_adj_cases hT x hadj
+  rw [T.dist_comm (u := x) (v := w'), T.dist_comm (u := x) (v := w)] at hc; omega
+
+/-- In a tree with edge `T.Adj w w'`, `treeSplitLeft` and `treeSplitRight` partition `univ`. -/
+theorem treeSplitLeft_union_right [DecidableEq V] {T : SimpleGraph V} (hT : T.IsTree) {w w' : V}
+    (hadj : T.Adj w w') : treeSplitLeft T w w' ∪ treeSplitRight T w w' = Finset.univ := by
+  ext x; simp [mem_treeSplitLeft_or_right hT hadj x]
+
+/-- The only edge in a tree between `treeSplitLeft T w w'` and `treeSplitRight T w w'` is
+`{w, w'}`. -/
+theorem treeSplit_unique_edge {T : SimpleGraph V} (hT : T.IsTree) {w w' x y : V}
+    (hadj : T.Adj w w') (hx : x ∈ treeSplitLeft T w w') (hy : y ∈ treeSplitRight T w w')
+    (hxy : T.Adj x y) : x = w ∧ y = w' := by
+  have hy_sub : y ∈ treeSubtreeVerts T w w' := by
+    rwa [← treeSplitLeft_eq_treeSubtreeVerts hT hadj.symm]
+  have hx_not : x ∉ treeSubtreeVerts T w w' := by
+    rw [← treeSplitLeft_eq_treeSubtreeVerts hT hadj.symm]
+    exact Finset.disjoint_left.mp (treeSplitLeft_disjoint_right T w w') hx
+  obtain ⟨p, hp, _⟩ := hT.connected.exists_path_of_dist w x
+  obtain ⟨q, hq, _⟩ := hT.connected.exists_path_of_dist w y
+  have hw'_not_p : w' ∉ p.support := fun h ↦
+    hx_not ((isTree_mem_subtree_iff_mem_support hT hp).mpr h)
+  have hw'_in_q : w' ∈ q.support := (isTree_mem_subtree_iff_mem_support hT hq).mp hy_sub
+  rcases isTree_dist_adj_cases hT w hxy with h1 | h2
+  · have hy_not_p : y ∉ p.support := fun h ↦ by
+      have := mem_treeSubtreeVerts.mp ((isTree_mem_subtree_iff_mem_support hT hp).mpr h); omega
+    have hqeq : q = p.concat hxy := (hT.existsUnique_path w y).unique hq (hp.concat hy_not_p hxy)
+    rw [hqeq, Walk.support_concat, List.mem_append, List.mem_singleton] at hw'_in_q
+    obtain rfl : y = w' := (hw'_in_q.resolve_left hw'_not_p).symm
+    have hdx0 : T.dist w x = 0 := by rw [T.dist_eq_one_iff_adj.mpr hadj] at h1; omega
+    exact ⟨(hT.connected.dist_eq_zero_iff.mp hdx0).symm, rfl⟩
+  · have hx_not_q : x ∉ q.support := fun h ↦ by
+      have := mem_treeSubtreeVerts.mp ((isTree_mem_subtree_iff_mem_support hT hq).mpr h); omega
+    have hpeq : p = q.concat hxy.symm :=
+      (hT.existsUnique_path w x).unique hp (hq.concat hx_not_q hxy.symm)
+    exact (hw'_not_p (hpeq ▸ Walk.support_subset_support_concat q hxy.symm hw'_in_q)).elim
+
+end GeneralTreePartition
+
+section GeneralTreeIsing
+
+variable {V : Type*} [Fintype V]
+
+private lemma isingCondPartition_eq_tsum {W : Type*} [Fintype W] (β₀ : ℝ) (J : Matrix W W ℝ)
+    (h : W → ℝ) (w : W) (b : Bool) :
+    isingCondPartition β₀ J h w b =
+      ∑' σ : W → Bool, if σ w = b then isingBoltzmannWeight β₀ J h σ else 0 := by
+  let _ : Fintype (W → Bool) := Fintype.ofFinite (W → Bool)
+  rw [isingCondPartition_def, tsum_fintype]
+
+private lemma spin_split_expect {W : Type*} [Fintype W] (β₀ : ℝ) (J : Matrix W W ℝ) (h : W → ℝ)
+    (w : W) :
+    isingExpect β₀ J h (isingSpinProd {w}) =
+      (isingCondPartition β₀ J h w true - isingCondPartition β₀ J h w false) /
+        (isingCondPartition β₀ J h w true + isingCondPartition β₀ J h w false) := by
+  let _ : Fintype (W → Bool) := Fintype.ofFinite (W → Bool)
+  rw [isingExpect_eq_sum, isingPartition_def, isingCondPartition_def, isingCondPartition_def,
+    ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+  exact congrArg₂ (· / ·)
+    (Finset.sum_congr rfl fun σ _ ↦ by cases hσ : σ w <;> simp [isingSpinProd_singleton, hσ])
+    (Finset.sum_congr rfl fun σ _ ↦ by cases hσ : σ w <;> simp)
+
+/-- Strict magnetization bound $|\langle \sigma_w \rangle| < 1$ on every finite Ising model. -/
+theorem abs_isingExpect_spin_lt_one (β₀ : ℝ) (J : Matrix V V ℝ) (h : V → ℝ) (w : V) :
+    |isingExpect β₀ J h (isingSpinProd {w})| < 1 := by
+  have hp := isingCondPartition_pos β₀ J h w true
+  have hn := isingCondPartition_pos β₀ J h w false
+  rw [spin_split_expect, abs_lt]
+  exact ⟨by rw [lt_div_iff₀ (add_pos hp hn)]; linarith,
+    by rw [div_lt_iff₀ (add_pos hp hn)]; linarith⟩
+
+private lemma artanh_sub_div_add {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    Real.artanh ((a - b) / (a + b)) = (1 / 2 : ℝ) * Real.log (a / b) := by
+  have hab : 0 < a + b := add_pos ha hb
+  have hmem : (a - b) / (a + b) ∈ Set.Icc (-1 : ℝ) 1 :=
+    ⟨by rw [le_div_iff₀ hab]; linarith, by rw [div_le_iff₀ hab]; linarith⟩
+  rw [Real.artanh_eq_half_log hmem]; congr 2
+  rw [show 1 + (a - b) / (a + b) = 2 * a / (a + b) by field_simp [hab.ne']; ring,
+    show 1 - (a - b) / (a + b) = 2 * b / (a + b) by field_simp [hab.ne']; ring]
+  field_simp [hab.ne', hb.ne']
+
+private lemma exp_weighted_ratio_eq_tanh {β a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    (Real.exp β * a + Real.exp (-β) * b) / (Real.exp (-β) * a + Real.exp β * b) =
+      (1 + Real.tanh β * ((a - b) / (a + b))) / (1 - Real.tanh β * ((a - b) / (a + b))) := by
+  have hab : a + b ≠ 0 := (add_pos ha hb).ne'
+  have hch : Real.cosh β ≠ 0 := (Real.cosh_pos β).ne'
+  have hp : Real.exp β = Real.cosh β * (1 + Real.tanh β) := by
+    rw [Real.tanh_eq_sinh_div_cosh, mul_add, mul_one, mul_div_cancel₀ _ hch, Real.cosh_add_sinh]
+  have hn : Real.exp (-β) = Real.cosh β * (1 - Real.tanh β) := by
+    rw [Real.tanh_eq_sinh_div_cosh, mul_sub, mul_one, mul_div_cancel₀ _ hch, Real.cosh_sub_sinh]
+  rw [show Real.exp β * a + Real.exp (-β) * b =
+      Real.cosh β * (a + b) * (1 + Real.tanh β * ((a - b) / (a + b))) by
+        rw [hp, hn]; field_simp [hab]; ring,
+    show Real.exp (-β) * a + Real.exp β * b =
+      Real.cosh β * (a + b) * (1 - Real.tanh β * ((a - b) / (a + b))) by
+        rw [hp, hn]; field_simp [hab]; ring,
+    mul_div_mul_left _ _ (mul_ne_zero hch hab)]
+
+private noncomputable def treeSubtreeEquiv {T : SimpleGraph V} (hT : T.IsTree) (v w : V) :
+    treeSubtreeVerts T v w ≃ Unit ⊕ (Σ u : treeChildren T v w, treeSubtreeVerts T v u.1) := by
+  classical
+  exact
+    { toFun := fun s ↦ if hs : s.1 = w then Sum.inl ()
+        else
+          have hex : ∃ u ∈ treeChildren T v w, s.1 ∈ treeSubtreeVerts T v u :=
+            Finset.mem_biUnion.mp ((Finset.mem_insert.mp
+              (treeSubtreeVerts_eq_insert_biUnion hT v w ▸ s.2)).resolve_left hs)
+          Sum.inr ⟨⟨hex.choose, hex.choose_spec.1⟩, ⟨s.1, hex.choose_spec.2⟩⟩
+      invFun := fun
+        | Sum.inl () => ⟨w, self_mem_treeSubtreeVerts T v w⟩
+        | Sum.inr ⟨u, x⟩ => ⟨x.1, (isTree_child_subtree_props hT u.2 x.2).1⟩
+      left_inv := fun s ↦ by
+        by_cases hs : s.1 = w
+        · simp only [hs, ↓reduceDIte]; exact Subtype.ext hs.symm
+        · simp only [hs, ↓reduceDIte]
+      right_inv := fun s ↦ by
+        rcases s with ⟨⟩ | ⟨u, x⟩
+        · simp
+        · have hne : x.1 ≠ w := (isTree_child_subtree_props hT u.2 x.2).2.1
+          simp only [hne, ↓reduceDIte, Sum.inr.injEq]
+          have hex : ∃ u' ∈ treeChildren T v w, x.1 ∈ treeSubtreeVerts T v u' := ⟨u.1, u.2, x.2⟩
+          have hu_eq : (⟨hex.choose, hex.choose_spec.1⟩ : treeChildren T v w) = u :=
+            Subtype.ext (by
+              by_contra hne_u
+              exact Finset.disjoint_left.mp
+                (treeSubtreeVerts_children_disjoint hT hex.choose_spec.1 u.2 hne_u)
+                hex.choose_spec.2 x.2)
+          have hsig : ∀ (u₁ u₂ : treeChildren T v w) (h1 : x.1 ∈ treeSubtreeVerts T v u₁.1)
+              (h2 : x.1 ∈ treeSubtreeVerts T v u₂.1), u₁ = u₂ →
+              (⟨u₁, ⟨x.1, h1⟩⟩ : Σ u : treeChildren T v w, treeSubtreeVerts T v u.1) =
+                ⟨u₂, ⟨x.1, h2⟩⟩ := by rintro _ _ _ _ rfl; rfl
+          exact hsig _ _ _ _ hu_eq }
+
+private lemma treeSubtree_hamiltonian_split {T : SimpleGraph V} (hT : T.IsTree) {J : Matrix V V ℝ}
+    (hJsupp : ∀ x y, ¬ T.Adj x y → J x y = 0) (hJsym : ∀ x y, J x y = J y x) (h : V → ℝ)
+    (v w : V) (σ : treeSubtreeVerts T v w → Bool) :
+    isingHamiltonian (subMat J (treeSubtreeVerts T v w)) (subFld h _) σ =
+      -(h w * isingSpin (σ ⟨w, self_mem_treeSubtreeVerts T v w⟩)) -
+        (∑ u : treeChildren T v w, J w u.1 * isingSpin (σ ⟨w, self_mem_treeSubtreeVerts T v w⟩) *
+          isingSpin (σ ⟨u.1, (isTree_child_subtree_props hT u.2
+            (self_mem_treeSubtreeVerts T v u.1)).1⟩)) +
+        ∑ u : treeChildren T v w, isingHamiltonian (subMat J (treeSubtreeVerts T v u.1))
+          (subFld h _) (fun x ↦ σ ⟨x.1, (isTree_child_subtree_props hT u.2 x.2).1⟩) := by
+  classical
+  let wS : treeSubtreeVerts T v w := ⟨w, self_mem_treeSubtreeVerts T v w⟩
+  have hsumS : ∀ g : treeSubtreeVerts T v w → ℝ, (∑ s, g s) = g wS +
+      ∑ u : treeChildren T v w, ∑ x : treeSubtreeVerts T v u.1,
+        g ⟨x.1, (isTree_child_subtree_props hT u.2 x.2).1⟩ := fun g ↦ by
+    rw [← Equiv.sum_comp (treeSubtreeEquiv hT v w).symm, Fintype.sum_sum_type,
+      Fintype.sum_unique, Fintype.sum_sigma]; rfl
+  have hJw : ∀ u : treeChildren T v w, (∑ x : treeSubtreeVerts T v u.1,
+      J w x.1 * isingSpin (σ wS) * isingSpin (σ ⟨x.1, (isTree_child_subtree_props hT u.2 x.2).1⟩)) =
+      J w u.1 * isingSpin (σ wS) * isingSpin (σ ⟨u.1, (isTree_child_subtree_props hT u.2
+        (self_mem_treeSubtreeVerts T v u.1)).1⟩) := fun u ↦ by
+    rw [Finset.sum_eq_single ⟨u.1, self_mem_treeSubtreeVerts T v u.1⟩]
+    · intro x _ hne
+      have hna : ¬ T.Adj w x.1 := fun hadj ↦ hne (Subtype.ext (by
+        by_contra hne'
+        exact Finset.disjoint_left.mp (treeSubtreeVerts_children_disjoint hT
+          ((treeSubtreeVerts_adj_root_iff (isTree_child_subtree_props hT u.2 x.2).1).mp hadj) u.2
+          hne') (self_mem_treeSubtreeVerts T v x.1) x.2))
+      rw [hJsupp w x.1 hna, zero_mul, zero_mul]
+    · exact fun h0 ↦ absurd (Finset.mem_univ _) h0
+  have hquad : (∑ s₁ : treeSubtreeVerts T v w, ∑ s₂ : treeSubtreeVerts T v w,
+        J s₁.1 s₂.1 * isingSpin (σ s₁) * isingSpin (σ s₂)) =
+      2 * (∑ u : treeChildren T v w, J w u.1 * isingSpin (σ wS) *
+        isingSpin (σ ⟨u.1, (isTree_child_subtree_props hT u.2
+          (self_mem_treeSubtreeVerts T v u.1)).1⟩)) +
+      ∑ u : treeChildren T v w, ∑ x : treeSubtreeVerts T v u.1, ∑ y : treeSubtreeVerts T v u.1,
+        J x.1 y.1 * isingSpin (σ ⟨x.1, (isTree_child_subtree_props hT u.2 x.2).1⟩) *
+          isingSpin (σ ⟨y.1, (isTree_child_subtree_props hT u.2 y.2).1⟩) := by
+    rw [hsumS]; simp_rw [hsumS, Finset.sum_add_distrib]
+    have h0 : J w w * isingSpin (σ wS) * isingSpin (σ wS) = 0 := by
+      rw [hJsupp w w (T.loopless.irrefl w), zero_mul, zero_mul]
+    have hcol : (∑ u : treeChildren T v w, ∑ x : treeSubtreeVerts T v u.1,
+        J x.1 w * isingSpin (σ ⟨x.1, (isTree_child_subtree_props hT u.2 x.2).1⟩) *
+          isingSpin (σ wS)) =
+        ∑ u : treeChildren T v w, J w u.1 * isingSpin (σ wS) * isingSpin (σ ⟨u.1,
+          (isTree_child_subtree_props hT u.2 (self_mem_treeSubtreeVerts T v u.1)).1⟩) :=
+      Finset.sum_congr rfl fun u _ ↦ by
+        rw [← hJw u]; exact Finset.sum_congr rfl fun x _ ↦ by rw [hJsym x.1 w]; ring
+    have hblk : (∑ u₁ : treeChildren T v w, ∑ x : treeSubtreeVerts T v u₁.1,
+        ∑ u₂ : treeChildren T v w, ∑ y : treeSubtreeVerts T v u₂.1,
+          J x.1 y.1 * isingSpin (σ ⟨x.1, (isTree_child_subtree_props hT u₁.2 x.2).1⟩) *
+            isingSpin (σ ⟨y.1, (isTree_child_subtree_props hT u₂.2 y.2).1⟩)) =
+        ∑ u : treeChildren T v w, ∑ x : treeSubtreeVerts T v u.1, ∑ y : treeSubtreeVerts T v u.1,
+          J x.1 y.1 * isingSpin (σ ⟨x.1, (isTree_child_subtree_props hT u.2 x.2).1⟩) *
+            isingSpin (σ ⟨y.1, (isTree_child_subtree_props hT u.2 y.2).1⟩) :=
+      Finset.sum_congr rfl fun u₁ _ ↦ Finset.sum_congr rfl fun x _ ↦
+        Finset.sum_eq_single u₁ (fun u₂ _ hne ↦ Finset.sum_eq_zero fun y _ ↦ by
+          rw [hJsupp x.1 y.1 (treeSubtreeVerts_not_adj_between_children hT u₁.2 u₂.2
+            (Subtype.coe_ne_coe.mpr hne.symm) x.2 y.2), zero_mul, zero_mul])
+          (fun h0 ↦ absurd (Finset.mem_univ _) h0)
+    rw [h0, zero_add, Finset.sum_congr rfl fun u _ ↦ hJw u, hcol, hblk]; ring
+  simp only [isingHamiltonian_def, subMat, subFld, Matrix.submatrix_apply, Function.comp_apply]
+  rw [hquad, hsumS (fun s ↦ h s.1 * isingSpin (σ s))]
+  simp only [wS, Finset.sum_sub_distrib, ← Finset.mul_sum]; ring
+
+private lemma treeSubtree_condPartition_eq {T : SimpleGraph V} (hT : T.IsTree) {J : Matrix V V ℝ}
+    (hJsupp : ∀ x y, ¬ T.Adj x y → J x y = 0) (hJsym : ∀ x y, J x y = J y x) (h : V → ℝ)
+    (v w : V) (ξ : Bool) :
+    isingCondPartition 1 (subMat J (treeSubtreeVerts T v w)) (subFld h _)
+        ⟨w, self_mem_treeSubtreeVerts T v w⟩ ξ =
+      Real.exp (h w * isingSpin ξ) * ∏ u : treeChildren T v w,
+        (Real.exp (J w u.1 * isingSpin ξ) *
+            isingCondPartition 1 (subMat J (treeSubtreeVerts T v u.1)) (subFld h _)
+              ⟨u.1, self_mem_treeSubtreeVerts T v u.1⟩ true +
+          Real.exp (-(J w u.1 * isingSpin ξ)) *
+            isingCondPartition 1 (subMat J (treeSubtreeVerts T v u.1)) (subFld h _)
+              ⟨u.1, self_mem_treeSubtreeVerts T v u.1⟩ false) := by
+  classical
+  let S := treeSubtreeVerts T v w; let C := treeChildren T v w
+  let wS : S := ⟨w, self_mem_treeSubtreeVerts T v w⟩
+  let σCurry : ((Σ u : C, treeSubtreeVerts T v u.1) → Bool) ≃
+      (∀ u : C, treeSubtreeVerts T v u.1 → Bool) :=
+    ⟨fun f u x ↦ f ⟨u, x⟩, fun g p ↦ g p.1 p.2, fun _ ↦ rfl, fun _ ↦ rfl⟩
+  let φ : (S → Bool) ≃ Bool × (∀ u : C, treeSubtreeVerts T v u.1 → Bool) :=
+    (Equiv.arrowCongr (treeSubtreeEquiv hT v w) (Equiv.refl Bool)).trans
+      ((Equiv.sumArrowEquivProdArrow Unit (Σ u : C, treeSubtreeVerts T v u.1) Bool).trans
+        (Equiv.prodCongr (Equiv.funUnique Unit Bool) σCurry))
+  have hφ_w : ∀ σ : S → Bool, (φ σ).1 = σ wS := fun _ ↦ rfl
+  have hφ_sub : ∀ (σ : S → Bool) (u : C),
+      (φ σ).2 u = fun x ↦ σ ⟨x.1, (isTree_child_subtree_props hT u.2 x.2).1⟩ := fun _ _ ↦ rfl
+  let fac : ∀ u : C, (treeSubtreeVerts T v u.1 → Bool) → ℝ := fun u τ ↦
+    Real.exp (J w u.1 * isingSpin ξ * isingSpin (τ ⟨u.1, self_mem_treeSubtreeVerts T v u.1⟩)) *
+      isingBoltzmannWeight 1 (subMat J (treeSubtreeVerts T v u.1)) (subFld h _) τ
+  have hW : ∀ σ, isingBoltzmannWeight 1 (subMat J S) (subFld h S) σ =
+      Real.exp (h w * isingSpin (σ wS)) * ∏ u : C, (Real.exp (J w u.1 * isingSpin (σ wS) *
+        isingSpin ((φ σ).2 u ⟨u.1, self_mem_treeSubtreeVerts T v u.1⟩)) *
+        isingBoltzmannWeight 1 (subMat J (treeSubtreeVerts T v u.1)) (subFld h _) ((φ σ).2 u)) := by
+    intro σ
+    rw [isingBoltzmannWeight_def, treeSubtree_hamiltonian_split hT hJsupp hJsym h v w σ,
+      neg_one_mul]
+    simp_rw [isingBoltzmannWeight_def, neg_one_mul, ← Real.exp_add, ← Real.exp_sum,
+      ← Real.exp_add, hφ_sub, Finset.sum_add_distrib, Finset.sum_neg_distrib]
+    congr 1; dsimp only [wS]; ring
+  rw [isingCondPartition_eq_tsum, ← Equiv.tsum_eq φ.symm, tsum_fintype, Fintype.sum_prod_type]
+  have hcond : ∀ b τ, (if φ.symm (b, τ) wS = ξ then
+      isingBoltzmannWeight 1 (subMat J S) (subFld h S) (φ.symm (b, τ)) else 0) =
+      if b = ξ then Real.exp (h w * isingSpin ξ) * ∏ u : C, fac u (τ u) else 0 := by
+    intro b τ
+    have hw1 : φ.symm (b, τ) wS = b := by rw [← hφ_w (φ.symm (b, τ)), Equiv.apply_symm_apply]
+    have h2 : (φ (φ.symm (b, τ))).2 = τ := by rw [Equiv.apply_symm_apply]
+    rw [hw1]; split_ifs with hb
+    · subst hb; rw [hW, hw1, h2]
+    · rfl
+  trans (∑ b : Bool, ∑ τ : (∀ u : C, treeSubtreeVerts T v u.1 → Bool),
+    if b = ξ then Real.exp (h w * isingSpin ξ) * ∏ u : C, fac u (τ u) else 0)
+  · exact Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun τ _ ↦ hcond b τ
+  rw [Finset.sum_eq_single ξ (fun b _ hne ↦ by simp [hne]) (fun h0 ↦ absurd (Finset.mem_univ _) h0)]
+  simp only [↓reduceIte, ← Finset.mul_sum]; congr 1
+  rw [← Fintype.prod_sum fac]
+  refine Finset.prod_congr rfl fun u _ ↦ ?_
+  simp_rw [isingCondPartition_eq_tsum, tsum_fintype, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun τ _ ↦ by
+    dsimp only [fac]; cases τ ⟨u.1, self_mem_treeSubtreeVerts T v u.1⟩ <;> simp
+
+/-- **General finite tree Ising recursion** (`Draft2.tex` Lemma `lemma_general_tree_recirsion`):
+for any finite tree $T$, symmetric coupling matrix $J$ supported on edges of $T$, external field
+$h$, root $v$, and vertex $w$, $\mathrm{artanh}(m_w) = h_w + \sum_{u}
+F_{J_{wu}}(\mathrm{artanh}(m_u))$ over all children $u$ of $w$. -/
+theorem general_tree_recursion {T : SimpleGraph V} (hT : T.IsTree) {J : Matrix V V ℝ}
+    (hJsupp : ∀ x y, ¬ T.Adj x y → J x y = 0) (hJsym : ∀ x y, J x y = J y x)
+    (h : V → ℝ) (v w : V) :
+    Real.artanh (isingExpect 1
+      (J.submatrix (Subtype.val : treeSubtreeVerts T v w → V) Subtype.val)
+      (h ∘ Subtype.val) (isingSpinProd {⟨w, self_mem_treeSubtreeVerts T v w⟩})) =
+      h w + ∑ u ∈ treeChildren T v w, cavityF (J w u) (Real.artanh (isingExpect 1
+        (J.submatrix (Subtype.val : treeSubtreeVerts T v u → V) Subtype.val)
+        (h ∘ Subtype.val) (isingSpinProd {⟨u, self_mem_treeSubtreeVerts T v u⟩}))) := by
+  let m : V → ℝ := fun x ↦ isingExpect 1 (subMat J (treeSubtreeVerts T v x)) (subFld h _)
+    (isingSpinProd {⟨x, self_mem_treeSubtreeVerts T v x⟩})
+  let Zc : V → Bool → ℝ := fun x b ↦ isingCondPartition 1 (subMat J (treeSubtreeVerts T v x))
+    (subFld h _) ⟨x, self_mem_treeSubtreeVerts T v x⟩ b
+  have hm_eq : ∀ x, m x = (Zc x true - Zc x false) / (Zc x true + Zc x false) := fun x ↦
+    spin_split_expect 1 _ _ _
+  have hm_lt : ∀ x, |m x| < 1 := fun x ↦ abs_isingExpect_spin_lt_one 1 _ _ _
+  have hprod_lt : ∀ u : treeChildren T v w, |Real.tanh (J w u.1) * m u.1| < 1 := fun u ↦ by
+    rw [abs_mul]; nlinarith [abs_tanh_lt_one (J w u.1), hm_lt u.1,
+      abs_nonneg (Real.tanh (J w u.1)), abs_nonneg (m u.1)]
+  have hfac_pos : ∀ u : treeChildren T v w,
+      0 < (1 + Real.tanh (J w u.1) * m u.1) / (1 - Real.tanh (J w u.1) * m u.1) := fun u ↦ by
+    have hlt := abs_lt.mp (hprod_lt u); exact div_pos (by linarith) (by linarith)
+  have hratio : Zc w true / Zc w false = Real.exp (2 * h w) * ∏ u : treeChildren T v w,
+      (1 + Real.tanh (J w u.1) * m u.1) / (1 - Real.tanh (J w u.1) * m u.1) := by
+    rw [show Zc w true = _ from treeSubtree_condPartition_eq hT hJsupp hJsym h v w true,
+      show Zc w false = _ from treeSubtree_condPartition_eq hT hJsupp hJsym h v w false]
+    simp only [isingSpin_true, isingSpin_false, mul_one, mul_neg, neg_neg]
+    rw [mul_div_mul_comm, ← Real.exp_sub, show h w - -h w = 2 * h w by ring,
+      ← Finset.prod_div_distrib]
+    exact congrArg _ (Finset.prod_congr rfl fun u _ ↦ by
+      rw [hm_eq u.1]; exact exp_weighted_ratio_eq_tanh (isingCondPartition_pos ..)
+        (isingCondPartition_pos ..))
+  change Real.artanh (m w) = h w + ∑ u ∈ treeChildren T v w, cavityF (J w u) (Real.artanh (m u))
+  rw [hm_eq w, artanh_sub_div_add (isingCondPartition_pos ..) (isingCondPartition_pos ..), hratio,
+    Real.log_mul (Real.exp_pos _).ne' (Finset.prod_pos fun u _ ↦ hfac_pos u).ne', Real.log_exp,
+    Real.log_prod fun u _ ↦ (hfac_pos u).ne', mul_add,
+    show (1 / 2 : ℝ) * (2 * h w) = h w by ring, Finset.mul_sum,
+    ← Finset.sum_attach (s := treeChildren T v w)]
+  refine congrArg _ (Finset.sum_congr rfl fun u _ ↦ ?_)
+  rw [cavityF_def, Real.tanh_artanh (abs_lt.mp (hm_lt u.1)),
+    Real.artanh_eq_half_log (Set.Ioo_subset_Icc_self (abs_lt.mp (hprod_lt u)))]
+
+/-- Boundary specialization of `general_tree_recursion`: if $w$ has no children in the rooted tree,
+then $\mathrm{artanh}(m_w) = h_w$. -/
+theorem general_tree_recursion_leaf {T : SimpleGraph V} (hT : T.IsTree) {J : Matrix V V ℝ}
+    (hJsupp : ∀ x y, ¬ T.Adj x y → J x y = 0) (hJsym : ∀ x y, J x y = J y x)
+    (h : V → ℝ) {v w : V} (hleaf : treeChildren T v w = ∅) :
+    Real.artanh (isingExpect 1
+      (J.submatrix (Subtype.val : treeSubtreeVerts T v w → V) Subtype.val)
+      (h ∘ Subtype.val) (isingSpinProd {⟨w, self_mem_treeSubtreeVerts T v w⟩})) = h w := by
+  rw [general_tree_recursion hT hJsupp hJsym h v w, hleaf, Finset.sum_empty, add_zero]
+
+private lemma treeSplit_hamiltonian_split {T : SimpleGraph V} (hT : T.IsTree) {w w' : V}
+    (hadj : T.Adj w w') {J : Matrix V V ℝ}
+    (hJsupp : ∀ x y, ¬ T.Adj x y → J x y = 0) (hJsym : ∀ x y, J x y = J y x) (h : V → ℝ)
+    (σ : V → Bool) :
+    isingHamiltonian J h σ =
+      isingHamiltonian (subMat J (treeSplitLeft T w w')) (subFld h _) (fun x ↦ σ x.1) +
+      isingHamiltonian (subMat J (treeSplitRight T w w')) (subFld h _) (fun y ↦ σ y.1) -
+      J w w' * isingSpin (σ w) * isingSpin (σ w') := by
+  classical
+  have hsum := sum_finsetSplit (treeSplitLeft_disjoint_right T w w')
+    (mem_treeSplitLeft_or_right hT hadj)
+  have hLR : (∑ x : treeSplitLeft T w w', ∑ y : treeSplitRight T w w',
+      J x.1 y.1 * isingSpin (σ x.1) * isingSpin (σ y.1)) =
+      J w w' * isingSpin (σ w) * isingSpin (σ w') := by
+    rw [Finset.sum_eq_single ⟨w, left_mem_treeSplitLeft hadj⟩]
+    · rw [Finset.sum_eq_single ⟨w', right_mem_treeSplitRight hadj⟩]
+      · intro y _ hne
+        rw [hJsupp w y.1 fun h1 ↦ hne (Subtype.ext (treeSplit_unique_edge hT hadj
+          (left_mem_treeSplitLeft hadj) y.2 h1).2), zero_mul, zero_mul]
+      · exact fun h0 ↦ absurd (Finset.mem_univ _) h0
+    · intro x _ hne
+      exact Finset.sum_eq_zero fun y _ ↦ by
+        rw [hJsupp x.1 y.1 fun h1 ↦ hne (Subtype.ext (treeSplit_unique_edge hT hadj
+          x.2 y.2 h1).1), zero_mul, zero_mul]
+    · exact fun h0 ↦ absurd (Finset.mem_univ _) h0
+  have hRL : (∑ y : treeSplitRight T w w', ∑ x : treeSplitLeft T w w',
+      J y.1 x.1 * isingSpin (σ y.1) * isingSpin (σ x.1)) =
+      J w w' * isingSpin (σ w) * isingSpin (σ w') := by
+    rw [Finset.sum_comm, ← hLR]
+    exact Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun y _ ↦ by rw [hJsym y.1 x.1]; ring
+  simp only [isingHamiltonian_def, subMat, subFld, Matrix.submatrix_apply, Function.comp_apply]
+  rw [hsum, hsum]; simp_rw [hsum, Finset.sum_add_distrib]; rw [hLR, hRL]; ring
+
+/-- **General finite tree two-point correlation** (`Draft2.tex` Lemma
+`lemma general two points correlation`): along any edge `s(w, w')` of a finite tree $T$,
+$\langle \sigma_w \sigma_{w'} \rangle_T = \tanh(J_{w w'} + \mathrm{artanh}(m_L m_R))$ where
+$m_L, m_R$ are the magnetizations on the two subtrees obtained by deleting `s(w, w')`. -/
+theorem general_tree_twoPointCorr {T : SimpleGraph V} (hT : T.IsTree) {w w' : V}
+    (hadj : T.Adj w w') {J : Matrix V V ℝ}
+    (hJsupp : ∀ x y, ¬ T.Adj x y → J x y = 0) (hJsym : ∀ x y, J x y = J y x) (h : V → ℝ) :
+    isingExpect 1 J h (fun σ ↦ isingSpin (σ w) * isingSpin (σ w')) =
+      Real.tanh (J w w' + Real.artanh (
+        isingExpect 1 (J.submatrix (Subtype.val : treeSplitLeft T w w' → V) Subtype.val)
+          (h ∘ Subtype.val) (isingSpinProd {⟨w, left_mem_treeSplitLeft hadj⟩}) *
+        isingExpect 1 (J.submatrix (Subtype.val : treeSplitRight T w w' → V) Subtype.val)
+          (h ∘ Subtype.val) (isingSpinProd {⟨w', right_mem_treeSplitRight hadj⟩}))) := by
+  classical
+  let L := treeSplitLeft T w w'; let R := treeSplitRight T w w'
+  let wL : L := ⟨w, left_mem_treeSplitLeft hadj⟩; let wR : R := ⟨w', right_mem_treeSplitRight hadj⟩
+  let JL := subMat J L; let JR := subMat J R; let hL := subFld h L; let hR := subFld h R
+  let mL := isingExpect 1 JL hL (isingSpinProd {wL})
+  let mR := isingExpect 1 JR hR (isingSpinProd {wR})
+  let φ : (V → Bool) ≃ (L → Bool) × (R → Bool) :=
+    (Equiv.arrowCongr (finsetSplitEquiv (treeSplitLeft_disjoint_right T w w')
+      (mem_treeSplitLeft_or_right hT hadj)) (Equiv.refl Bool)).trans
+      (Equiv.sumArrowEquivProdArrow L R Bool)
+  let SL := isingCondPartition 1 JL hL wL; let SR := isingCondPartition 1 JR hR wR
+  have hA : ∀ same : Bool,
+      (∑' σ : V → Bool, if (σ w == σ w') = same then isingBoltzmannWeight 1 J h σ else 0) =
+        Real.exp (isingSpin same * J w w') * (SL true * SR same + SL false * SR (!same)) := by
+    intro same
+    rw [← Equiv.tsum_eq φ.symm, tsum_fintype, Fintype.sum_prod_type]
+    have ht : ∀ τL τR, (if (φ.symm (τL, τR) w == φ.symm (τL, τR) w') = same then
+          isingBoltzmannWeight 1 J h (φ.symm (τL, τR)) else 0) =
+        Real.exp (isingSpin same * J w w') *
+          ((if τL wL = true then isingBoltzmannWeight 1 JL hL τL else 0) *
+            (if τR wR = same then isingBoltzmannWeight 1 JR hR τR else 0) +
+           (if τL wL = false then isingBoltzmannWeight 1 JL hL τL else 0) *
+            (if τR wR = !same then isingBoltzmannWeight 1 JR hR τR else 0)) := fun τL τR ↦ by
+      have hrL : (fun x : L ↦ φ.symm (τL, τR) x.1) = τL := funext fun x ↦ by
+        exact congrFun (congrArg Prod.fst (φ.apply_symm_apply (τL, τR))) x
+      have hrR : (fun y : R ↦ φ.symm (τL, τR) y.1) = τR := funext fun y ↦ by
+        exact congrFun (congrArg Prod.snd (φ.apply_symm_apply (τL, τR))) y
+      have hw1 : φ.symm (τL, τR) w = τL wL := congrFun hrL wL
+      have hw2 : φ.symm (τL, τR) w' = τR wR := congrFun hrR wR
+      have hW : isingBoltzmannWeight 1 J h (φ.symm (τL, τR)) =
+          Real.exp (J w w' * isingSpin (τL wL) * isingSpin (τR wR)) *
+            isingBoltzmannWeight 1 JL hL τL * isingBoltzmannWeight 1 JR hR τR := by
+        rw [isingBoltzmannWeight_def, isingBoltzmannWeight_def, isingBoltzmannWeight_def,
+          treeSplit_hamiltonian_split hT hadj hJsupp hJsym h, hrL, hrR, hw1, hw2,
+          ← Real.exp_add, ← Real.exp_add]; congr 1; ring
+      rw [hw1, hw2, hW]
+      cases τL wL <;> cases τR wR <;> cases same <;>
+        simp [isingSpin_true, isingSpin_false, mul_comm, mul_assoc]
+    trans (∑ τL : L → Bool, ∑ τR : R → Bool, Real.exp (isingSpin same * J w w') *
+      ((if τL wL = true then isingBoltzmannWeight 1 JL hL τL else 0) *
+        (if τR wR = same then isingBoltzmannWeight 1 JR hR τR else 0) +
+       (if τL wL = false then isingBoltzmannWeight 1 JL hL τL else 0) *
+        (if τR wR = !same then isingBoltzmannWeight 1 JR hR τR else 0)))
+    · exact Finset.sum_congr rfl fun τL _ ↦ Finset.sum_congr rfl fun τR _ ↦ ht τL τR
+    simp_rw [← Finset.mul_sum]; congr 1
+    simp_rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, SL, SR,
+      isingCondPartition_eq_tsum, tsum_fintype]
+  let Ap := ∑' σ : V → Bool, if (σ w == σ w') = true then isingBoltzmannWeight 1 J h σ else 0
+  let An := ∑' σ : V → Bool, if (σ w == σ w') = false then isingBoltzmannWeight 1 J h σ else 0
+  have hSLp := isingCondPartition_pos 1 JL hL wL true
+  have hSLn := isingCondPartition_pos 1 JL hL wL false
+  have hSRp := isingCondPartition_pos 1 JR hR wR true
+  have hSRn := isingCondPartition_pos 1 JR hR wR false
+  have hAp_eq : Ap = Real.exp (J w w') * (SL true * SR true + SL false * SR false) := by
+    simpa [Ap] using hA true
+  have hAn_eq : An = Real.exp (-J w w') * (SL true * SR false + SL false * SR true) := by
+    simpa [An] using hA false
+  have hAp_pos : 0 < Ap := hAp_eq ▸ mul_pos (Real.exp_pos _) (add_pos (mul_pos hSLp hSRp)
+    (mul_pos hSLn hSRn))
+  have hAn_pos : 0 < An := hAn_eq ▸ mul_pos (Real.exp_pos _) (add_pos (mul_pos hSLp hSRn)
+    (mul_pos hSLn hSRp))
+  have hexp : isingExpect 1 J h (fun σ ↦ isingSpin (σ w) * isingSpin (σ w')) =
+      (Ap - An) / (Ap + An) := by
+    rw [isingExpect_eq_tsum, isingPartition_eq_tsum]; dsimp only [Ap, An]
+    rw [tsum_fintype, tsum_fintype, tsum_fintype, tsum_fintype, ← Finset.sum_sub_distrib,
+      ← Finset.sum_add_distrib]
+    exact congrArg₂ (· / ·)
+      (Finset.sum_congr rfl fun σ _ ↦ by cases σ w <;> cases σ w' <;> simp)
+      (Finset.sum_congr rfl fun σ _ ↦ by cases σ w <;> cases σ w' <;> simp)
+  have hlt : |mL * mR| < 1 := by
+    rw [abs_mul]; nlinarith [abs_isingExpect_spin_lt_one 1 JL hL wL,
+      abs_isingExpect_spin_lt_one 1 JR hR wR, abs_nonneg mL, abs_nonneg mR]
+  have hpr : (SL true * SR true + SL false * SR false) /
+      (SL true * SR false + SL false * SR true) = (1 + mL * mR) / (1 - mL * mR) := by
+    rw [div_eq_div_iff (add_pos (mul_pos hSLp hSRn) (mul_pos hSLn hSRp)).ne'
+      (by linarith [(abs_lt.mp hlt).2]), show mL = _ from spin_split_expect 1 JL hL wL,
+      show mR = _ from spin_split_expect 1 JR hR wR]
+    dsimp only [SL, SR]; field_simp [(add_pos hSLp hSLn).ne', (add_pos hSRp hSRn).ne']; ring
+  have hart : Real.artanh ((Ap - An) / (Ap + An)) = J w w' + Real.artanh (mL * mR) := by
+    rw [artanh_sub_div_add hAp_pos hAn_pos, hAp_eq, hAn_eq, mul_div_mul_comm, ← Real.exp_sub,
+      show J w w' - -J w w' = 2 * J w w' by ring,
+      Real.log_mul (Real.exp_pos _).ne' (div_pos (add_pos (mul_pos hSLp hSRp) (mul_pos hSLn hSRn))
+        (add_pos (mul_pos hSLp hSRn) (mul_pos hSLn hSRp))).ne',
+      Real.log_exp, mul_add, show (1 / 2 : ℝ) * (2 * J w w') = J w w' by ring, hpr,
+      ← Real.artanh_eq_half_log (Set.Ioo_subset_Icc_self (abs_lt.mp hlt))]
+  have hmemA : (Ap - An) / (Ap + An) ∈ Set.Ioo (-1 : ℝ) 1 :=
+    ⟨by rw [lt_div_iff₀ (add_pos hAp_pos hAn_pos)]; linarith,
+     by rw [div_lt_iff₀ (add_pos hAp_pos hAn_pos)]; linarith⟩
+  change isingExpect 1 J h (fun σ ↦ isingSpin (σ w) * isingSpin (σ w')) =
+    Real.tanh (J w w' + Real.artanh (mL * mR))
+  rw [hexp, ← hart, Real.tanh_artanh hmemA]
+
+end GeneralTreeIsing
+
+/-! ### 2. Pinned Boundary Conditions and Closed-Ball Comparison Bounds -/
+
+section PinnedBoundaryAndBalls
+
+/-- Ising expectation on a finite vertex set with all spins in `B` pinned to `bval`. -/
+noncomputable def isingPinnedExpect {V : Type*} [Fintype V] (J : Matrix V V ℝ) (h : V → ℝ)
+    (B : Finset V) (bval : Bool) (f : (V → Bool) → ℝ) : ℝ :=
+  (∑' σ : V → Bool, if ∀ v ∈ B, σ v = bval then isingBoltzmannWeight 1 J h σ * f σ else 0) /
+    (∑' σ : V → Bool, if ∀ v ∈ B, σ v = bval then isingBoltzmannWeight 1 J h σ else 0)
+
+/-- Definitional unfolding of `isingPinnedExpect`. -/
+theorem isingPinnedExpect_def {V : Type*} [Fintype V] (J : Matrix V V ℝ) (h : V → ℝ)
+    (B : Finset V) (bval : Bool) (f : (V → Bool) → ℝ) :
+    isingPinnedExpect J h B bval f =
+      (∑' σ : V → Bool, if ∀ v ∈ B, σ v = bval then isingBoltzmannWeight 1 J h σ * f σ else 0) /
+        (∑' σ : V → Bool, if ∀ v ∈ B, σ v = bval then isingBoltzmannWeight 1 J h σ else 0) := rfl
+
+/-- With empty pinned set `B = ∅`, `isingPinnedExpect` reduces to `isingExpect 1`. -/
+theorem isingPinnedExpect_empty {V : Type*} [Fintype V] (J : Matrix V V ℝ) (h : V → ℝ)
+    (bval : Bool) (f : (V → Bool) → ℝ) :
+    isingPinnedExpect J h ∅ bval f = isingExpect 1 J h f := by
+  simp [isingPinnedExpect_def, isingExpect_eq_tsum, isingPartition_eq_tsum]
+
+private lemma isingPinned_denom_pos {V : Type*} [Fintype V] (J : Matrix V V ℝ) (h : V → ℝ)
+    (B : Finset V) (bval : Bool) :
+    0 < ∑' σ : V → Bool, if ∀ v ∈ B, σ v = bval then isingBoltzmannWeight 1 J h σ else 0 := by
+  classical
+  rw [tsum_fintype]
+  exact Finset.sum_pos' (fun σ _ ↦ by split_ifs; exacts [(isingBoltzmannWeight_pos ..).le, le_rfl])
+    ⟨fun _ ↦ bval, Finset.mem_univ _, by simp [isingBoltzmannWeight_pos]⟩
+
+/-- Invariance of `isingPinnedExpect` under a vertex equivalence preserving couplings, fields,
+boundary set, and observable. -/
+theorem isingPinnedExpect_equiv {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂] (e : V₁ ≃ V₂)
+    {J₁ : Matrix V₁ V₁ ℝ} {J₂ : Matrix V₂ V₂ ℝ} {h₁ : V₁ → ℝ} {h₂ : V₂ → ℝ}
+    {B₁ : Finset V₁} {B₂ : Finset V₂} (bval : Bool)
+    {f₁ : (V₁ → Bool) → ℝ} {f₂ : (V₂ → Bool) → ℝ}
+    (hJ : ∀ u v, J₁ u v = J₂ (e u) (e v)) (hh : ∀ u, h₁ u = h₂ (e u))
+    (hB : ∀ u, u ∈ B₁ ↔ e u ∈ B₂) (hf : ∀ σ : V₂ → Bool, f₁ (σ ∘ e) = f₂ σ) :
+    isingPinnedExpect J₁ h₁ B₁ bval f₁ = isingPinnedExpect J₂ h₂ B₂ bval f₂ := by
+  let φ : (V₂ → Bool) ≃ (V₁ → Bool) := Equiv.arrowCongr e.symm (Equiv.refl Bool)
+  have hH : ∀ σ : V₂ → Bool, isingHamiltonian J₁ h₁ (φ σ) = isingHamiltonian J₂ h₂ σ := fun σ ↦ by
+    simp only [isingHamiltonian_def]
+    have hcomp : ∀ u, φ σ u = σ (e u) := fun _ ↦ rfl
+    simp_rw [hcomp, hJ, hh]
+    refine congrArg₂ (· - ·) (congrArg _ ?_) (Equiv.sum_comp e (fun i ↦ h₂ i * isingSpin (σ i)))
+    rw [← Equiv.sum_comp e (fun u ↦ ∑ v : V₂, J₂ u v * isingSpin (σ u) * isingSpin (σ v))]
+    exact Finset.sum_congr rfl fun u _ ↦
+      Equiv.sum_comp e (fun v ↦ J₂ (e u) v * isingSpin (σ (e u)) * isingSpin (σ v))
+  have hP : ∀ σ : V₂ → Bool, (∀ u ∈ B₁, φ σ u = bval) ↔ (∀ v ∈ B₂, σ v = bval) := fun σ ↦
+    ⟨fun h v hv ↦ by simpa [φ] using h (e.symm v) ((hB _).mpr (by simpa using hv)),
+      fun h u hu ↦ h (e u) ((hB u).mp hu)⟩
+  rw [isingPinnedExpect_def, isingPinnedExpect_def, ← Equiv.tsum_eq φ, ← Equiv.tsum_eq φ]
+  refine congrArg₂ (· / ·) (tsum_congr fun σ ↦ ?_) (tsum_congr fun σ ↦ ?_)
+  · simp only [hP σ, isingBoltzmannWeight_def, hH σ, show f₁ (φ σ) = f₂ σ from hf σ]
+  · simp only [hP σ, isingBoltzmannWeight_def, hH σ]
+
+/-- Invariance of `isingPinnedExpect` under class- and boundary-preserving graph isomorphisms. -/
+theorem isingPinnedExpect_graph_iso {n : ℕ} {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂]
+    {cls₁ : V₁ → Fin n} {cls₂ : V₂ → Fin n} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
+    (e : G₁ ≃g G₂) (hcls : ∀ v, cls₂ (e v) = cls₁ v) (β : Matrix (Fin n) (Fin n) ℝ)
+    (h : Fin n → ℝ) {B₁ : Finset V₁} {B₂ : Finset V₂} (hB : ∀ v, v ∈ B₁ ↔ e v ∈ B₂)
+    (bval : Bool) {f₁ : (V₁ → Bool) → ℝ} {f₂ : (V₂ → Bool) → ℝ}
+    (hf : ∀ σ : V₂ → Bool, f₁ (σ ∘ e) = f₂ σ) :
+    isingPinnedExpect (graphCouplingMatrix cls₁ G₁ β) (fun v ↦ h (cls₁ v)) B₁ bval f₁ =
+      isingPinnedExpect (graphCouplingMatrix cls₂ G₂ β) (fun v ↦ h (cls₂ v)) B₂ bval f₂ := by
+  refine isingPinnedExpect_equiv e.toEquiv bval (fun u v ↦ ?_)
+    (fun u ↦ by simp only [RelIso.coe_fn_toEquiv, hcls]) hB hf
+  simp only [RelIso.coe_fn_toEquiv]
+  by_cases hadj : G₁.Adj u v
+  · rw [graphCouplingMatrix_of_adj cls₁ G₁ β hadj,
+      graphCouplingMatrix_of_adj cls₂ G₂ β (e.map_adj_iff.mpr hadj), hcls, hcls]
+  · rw [graphCouplingMatrix_of_not_adj cls₁ G₁ β hadj,
+      graphCouplingMatrix_of_not_adj cls₂ G₂ β (mt e.map_adj_iff.mp hadj)]
+
+private lemma tendsto_sum_finset {ι : Type*} (s : Finset ι) {f : ι → ℝ → ℝ}
+    {l : ι → ℝ} (hf : ∀ i ∈ s, Tendsto (f i) atTop (nhds (l i))) :
+    Tendsto (fun x ↦ ∑ i ∈ s, f i x) atTop (nhds (∑ i ∈ s, l i)) := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp
+  | @insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact (hf a (Finset.mem_insert_self a s)).add
+      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
+/-- Infinite-field limit: adding field `±H` on `B` and sending `H → +∞` converges to
+`isingPinnedExpect J h B bval f`. -/
+theorem isingPinnedExpect_eq_limit_atTop {V : Type*} [Fintype V] [DecidableEq V]
+    (J : Matrix V V ℝ) (h : V → ℝ) (B : Finset V) (bval : Bool) (f : (V → Bool) → ℝ) :
+    Tendsto (fun H : ℝ ↦
+        isingExpect 1 J (fun v ↦ h v + if v ∈ B then isingSpin bval * H else 0) f)
+      atTop (nhds (isingPinnedExpect J h B bval f)) := by
+  let D : (V → Bool) → ℝ := fun σ ↦ (∑ v ∈ B, isingSpin bval * isingSpin (σ v)) - (B.card : ℝ)
+  have hW : ∀ (H : ℝ) (σ : V → Bool),
+      isingBoltzmannWeight 1 J (fun v ↦ h v + if v ∈ B then isingSpin bval * H else 0) σ *
+        Real.exp (-(H * (B.card : ℝ))) = isingBoltzmannWeight 1 J h σ * Real.exp (H * D σ) := by
+    intro H σ
+    simp only [isingBoltzmannWeight_def, isingHamiltonian_def, ← Real.exp_add]; congr 1
+    have hlin : (∑ v : V, (h v + if v ∈ B then isingSpin bval * H else 0) * isingSpin (σ v)) =
+        (∑ v : V, h v * isingSpin (σ v)) + H * ∑ v ∈ B, isingSpin bval * isingSpin (σ v) := by
+      simp_rw [add_mul, Finset.sum_add_distrib, ite_mul, zero_mul, Finset.sum_ite_mem,
+        Finset.univ_inter, Finset.mul_sum]
+      exact congrArg _ (Finset.sum_congr rfl fun _ _ ↦ by ring)
+    rw [hlin]; dsimp only [D]; ring
+  have hterm : ∀ (σ : V → Bool) (c : ℝ),
+      Tendsto (fun H : ℝ ↦ c * Real.exp (H * D σ)) atTop
+        (nhds (if ∀ v ∈ B, σ v = bval then c else 0)) := fun σ c ↦ by
+    by_cases hp : ∀ v ∈ B, σ v = bval
+    · have hD0 : D σ = 0 := by
+        dsimp only [D]; rw [sub_eq_zero]
+        exact (Finset.sum_congr rfl fun v hv ↦ by rw [hp v hv, ← sq, isingSpin_sq]).trans (by simp)
+      rw [ite_eq_left hp]; simp only [hD0, mul_zero, Real.exp_zero, mul_one]
+      exact tendsto_const_nhds
+    · rw [ite_eq_right hp]; push Not at hp; obtain ⟨v₀, hv₀, hne⟩ := hp
+      have hDneg : D σ < 0 := by
+        dsimp only [D]
+        have hle : (∑ v ∈ B, isingSpin bval * isingSpin (σ v)) ≤
+            ((B.erase v₀).card : ℝ) + (-1) := by
+          rw [← Finset.add_sum_erase _ _ hv₀, add_comm]
+          refine add_le_add ((Finset.sum_le_sum fun v _ ↦ (show isingSpin bval *
+              isingSpin (σ v) ≤ 1 by cases bval <;> cases σ v <;> norm_num)).trans (by simp)) ?_
+          cases bval <;> cases hσ : σ v₀ <;> simp [hσ] at hne ⊢
+        have : ((B.erase v₀).card : ℝ) + 1 = (B.card : ℝ) := by
+          exact_mod_cast Finset.card_erase_add_one hv₀
+        linarith
+      simpa using (Real.tendsto_exp_atBot.comp
+        (Tendsto.atTop_mul_const_of_neg hDneg tendsto_id)).const_mul c
+  have heq : ∀ H : ℝ,
+      isingExpect 1 J (fun v ↦ h v + if v ∈ B then isingSpin bval * H else 0) f =
+        (∑ σ : V → Bool, isingBoltzmannWeight 1 J h σ * f σ * Real.exp (H * D σ)) /
+          (∑ σ : V → Bool, isingBoltzmannWeight 1 J h σ * Real.exp (H * D σ)) := fun H ↦ by
+    rw [isingExpect_eq_tsum, isingPartition_eq_tsum, tsum_fintype, tsum_fintype,
+      ← mul_div_mul_right _ _ (Real.exp_pos (-(H * (B.card : ℝ)))).ne',
+      Finset.sum_mul, Finset.sum_mul]
+    exact congrArg₂ (· / ·) (Finset.sum_congr rfl fun σ _ ↦ by rw [mul_right_comm, hW H σ]; ring)
+      (Finset.sum_congr rfl fun σ _ ↦ hW H σ)
+  simp_rw [heq]
+  have hden := isingPinned_denom_pos J h B bval; rw [tsum_fintype] at hden
+  have hlim := (tendsto_sum_finset Finset.univ fun σ _ ↦
+    hterm σ (isingBoltzmannWeight 1 J h σ * f σ)).div
+    (tendsto_sum_finset Finset.univ fun σ _ ↦ hterm σ (isingBoltzmannWeight 1 J h σ))
+    (by convert hden.ne')
+  have hlim_eq : ((∑ σ : V → Bool, if ∀ v ∈ B, σ v = bval then
+      isingBoltzmannWeight 1 J h σ * f σ else 0) /
+    (∑ σ : V → Bool, if ∀ v ∈ B, σ v = bval then isingBoltzmannWeight 1 J h σ else 0)) =
+    isingPinnedExpect J h B bval f := by
+    rw [isingPinnedExpect_def, tsum_fintype, tsum_fintype]
+    exact congrArg₂ (· / ·) (Finset.sum_congr rfl fun _ _ ↦ by congr 1)
+      (Finset.sum_congr rfl fun _ _ ↦ by congr 1)
+  rw [← hlim_eq]; exact hlim
+
+/-- Markov separation / domain restriction for `isingPinnedExpect`: if `J` has no edges between
+unpinned vertices of `S` and vertices outside `S`, then any observable depending only on `σ|_S`
+has the same pinned expectation on `V` and on `S`. -/
+theorem isingPinnedExpect_eq_restricted {V : Type*} [Fintype V] [DecidableEq V]
+    (J : Matrix V V ℝ) (h : V → ℝ) (S B : Finset V) (bval : Bool) (f : (S → Bool) → ℝ)
+    (hsep : ∀ u ∈ S, u ∉ B → ∀ v ∉ S, J u v = 0 ∧ J v u = 0) :
+    isingPinnedExpect J h B bval (fun σ ↦ f (fun u : S ↦ σ u.1)) =
+      isingPinnedExpect (J.submatrix (Subtype.val : S → V) Subtype.val) (h ∘ Subtype.val)
+        (Finset.univ.filter fun u : S ↦ u.1 ∈ B) bval f := by
+  let Sc : Finset V := Sᶜ
+  have hcov : ∀ x : V, x ∈ S ∨ x ∈ Sc := fun x ↦ by
+    by_cases hx : x ∈ S; exacts [Or.inl hx, Or.inr (Finset.mem_compl.mpr hx)]
+  let φ : (V → Bool) ≃ (S → Bool) × (Sc → Bool) :=
+    (Equiv.arrowCongr (finsetSplitEquiv disjoint_compl_right hcov) (Equiv.refl Bool)).trans
+      (Equiv.sumArrowEquivProdArrow S Sc Bool)
+  let B_in : Finset S := Finset.univ.filter fun u : S ↦ u.1 ∈ B
+  let B_out : Finset Sc := Finset.univ.filter fun v : Sc ↦ v.1 ∈ B
+  let wOut : (Sc → Bool) → ℝ := fun τ ↦ Real.exp (
+    (1 / 2 : ℝ) * (∑ u : S, ∑ v : Sc, (J u.1 v.1 + J v.1 u.1) * isingSpin bval * isingSpin (τ v)) +
+    (1 / 2 : ℝ) * (∑ v₁ : Sc, ∑ v₂ : Sc, J v₁.1 v₂.1 * isingSpin (τ v₁) * isingSpin (τ v₂)) +
+    ∑ v : Sc, h v.1 * isingSpin (τ v))
+  have hr₁ : ∀ τ₁ τ₂ (u : S), φ.symm (τ₁, τ₂) u.1 = τ₁ u := fun τ₁ τ₂ u ↦
+    congrFun (congrArg Prod.fst (φ.apply_symm_apply (τ₁, τ₂))) u
+  have hr₂ : ∀ τ₁ τ₂ (v : Sc), φ.symm (τ₁, τ₂) v.1 = τ₂ v := fun τ₁ τ₂ v ↦
+    congrFun (congrArg Prod.snd (φ.apply_symm_apply (τ₁, τ₂))) v
+  have hsplit : ∀ τ₁ τ₂, (∀ u ∈ B_in, τ₁ u = bval) →
+      isingBoltzmannWeight 1 J h (φ.symm (τ₁, τ₂)) =
+        isingBoltzmannWeight 1 (subMat J S) (subFld h S) τ₁ * wOut τ₂ := fun τ₁ τ₂ hpin₁ ↦ by
+    have hcross : (∑ u : S, ∑ v : Sc, J u.1 v.1 * isingSpin (τ₁ u) * isingSpin (τ₂ v)) +
+        (∑ v : Sc, ∑ u : S, J v.1 u.1 * isingSpin (τ₂ v) * isingSpin (τ₁ u)) =
+        ∑ u : S, ∑ v : Sc, (J u.1 v.1 + J v.1 u.1) * isingSpin bval * isingSpin (τ₂ v) := by
+      rw [Finset.sum_comm (s := Finset.univ (α := Sc)), ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun u _ ↦ by
+        rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun v _ ↦ ?_
+        by_cases huB : u.1 ∈ B
+        · rw [hpin₁ u (Finset.mem_filter.mpr ⟨Finset.mem_univ _, huB⟩)]; ring
+        · obtain ⟨h1, h2⟩ := hsep u.1 u.2 huB v.1 (Finset.mem_compl.mp v.2); rw [h1, h2]; ring
+    simp only [isingBoltzmannWeight_def, isingHamiltonian_def, subMat, subFld,
+      Matrix.submatrix_apply, Function.comp_apply, wOut, ← Real.exp_add]; congr 1
+    have hS := sum_finsetSplit disjoint_compl_right hcov
+    rw [hS, hS]; simp_rw [hS, Finset.sum_add_distrib, hr₁, hr₂]; linarith [hcross]
+  have hpin_iff : ∀ τ₁ τ₂, (∀ x ∈ B, φ.symm (τ₁, τ₂) x = bval) ↔
+      (∀ u ∈ B_in, τ₁ u = bval) ∧ (∀ v ∈ B_out, τ₂ v = bval) := fun τ₁ τ₂ ↦
+    ⟨fun h ↦ ⟨fun u hu ↦ by rw [← hr₁ τ₁ τ₂ u]; exact h u.1 (Finset.mem_filter.mp hu).2,
+        fun v hv ↦ by rw [← hr₂ τ₁ τ₂ v]; exact h v.1 (Finset.mem_filter.mp hv).2⟩,
+      fun ⟨h1, h2⟩ x hx ↦ by
+        by_cases hxS : x ∈ S
+        · exact (hr₁ τ₁ τ₂ ⟨x, hxS⟩).trans
+            (h1 ⟨x, hxS⟩ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩))
+        · exact (hr₂ τ₁ τ₂ ⟨x, Finset.mem_compl.mpr hxS⟩).trans
+            (h2 ⟨x, Finset.mem_compl.mpr hxS⟩ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩))⟩
+  let Zout : ℝ := ∑ τ₂ : Sc → Bool, if ∀ v ∈ B_out, τ₂ v = bval then wOut τ₂ else 0
+  have hZout_pos : 0 < Zout :=
+    Finset.sum_pos' (fun _ _ ↦ by split_ifs; exacts [(Real.exp_pos _).le, le_rfl])
+      ⟨fun _ ↦ bval, Finset.mem_univ _, by simp [wOut, Real.exp_pos]⟩
+  have hfac : ∀ g : (S → Bool) → ℝ,
+      (∑' σ : V → Bool, if ∀ v ∈ B, σ v = bval then
+          isingBoltzmannWeight 1 J h σ * g (fun u : S ↦ σ u.1) else 0) =
+        (∑' τ₁ : S → Bool, if ∀ u ∈ B_in, τ₁ u = bval then
+          isingBoltzmannWeight 1 (subMat J S) (subFld h S) τ₁ * g τ₁ else 0) * Zout := fun g ↦ by
+    rw [← Equiv.tsum_eq φ.symm, tsum_fintype, tsum_fintype, Fintype.sum_prod_type, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun τ₁ _ ↦ by
+      dsimp only [Zout]; rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun τ₂ _ ↦ ?_
+      rw [show (fun u : S ↦ φ.symm (τ₁, τ₂) u.1) = τ₁ from funext (hr₁ τ₁ τ₂)]
+      by_cases h1 : ∀ u ∈ B_in, τ₁ u = bval
+      · by_cases h2 : ∀ v ∈ B_out, τ₂ v = bval
+        · rw [ite_eq_left ((hpin_iff τ₁ τ₂).mpr ⟨h1, h2⟩), ite_eq_left h1, ite_eq_left h2,
+            hsplit τ₁ τ₂ h1]; ring
+        · rw [ite_eq_right (fun h ↦ h2 ((hpin_iff τ₁ τ₂).mp h).2), ite_eq_right h2, mul_zero]
+      · rw [ite_eq_right (fun h ↦ h1 ((hpin_iff τ₁ τ₂).mp h).1), ite_eq_right h1, zero_mul]
+  rw [isingPinnedExpect_def, isingPinnedExpect_def]
+  have hnum : (∑' σ : V → Bool, if ∀ v ∈ B, σ v = bval then
+      isingBoltzmannWeight 1 J h σ * f (fun u : S ↦ σ u.1) else 0) =
+    (∑' τ₁ : S → Bool, if ∀ u ∈ B_in, τ₁ u = bval then
+      isingBoltzmannWeight 1 (subMat J S) (subFld h S) τ₁ * f τ₁ else 0) * Zout := hfac f
+  have hden : (∑' σ : V → Bool, if ∀ v ∈ B, σ v = bval then isingBoltzmannWeight 1 J h σ else 0) =
+    (∑' τ₁ : S → Bool, if ∀ u ∈ B_in, τ₁ u = bval then
+      isingBoltzmannWeight 1 (subMat J S) (subFld h S) τ₁ else 0) * Zout := by
+    simpa only [mul_one] using hfac (fun _ ↦ 1)
+  calc _ = ((∑' τ₁ : S → Bool, if ∀ u ∈ B_in, τ₁ u = bval then
+          isingBoltzmannWeight 1 (subMat J S) (subFld h S) τ₁ * f τ₁ else 0) * Zout) /
+        ((∑' τ₁ : S → Bool, if ∀ u ∈ B_in, τ₁ u = bval then
+          isingBoltzmannWeight 1 (subMat J S) (subFld h S) τ₁ else 0) * Zout) := by
+        refine congrArg₂ (· / ·) ((tsum_congr fun _ ↦ by congr 1).trans hnum)
+          ((tsum_congr fun _ ↦ by congr 1).trans hden)
+    _ = _ := by
+        rw [mul_div_mul_right _ _ hZout_pos.ne']
+        exact congrArg₂ (· / ·) (tsum_congr fun _ ↦ by congr 1) (tsum_congr fun _ ↦ by congr 1)
+
+private lemma subMat_graphCouplingMatrix_induce {n : ℕ} {V : Type*} (cls : V → Fin n)
+    (G : SimpleGraph V) (β : Matrix (Fin n) (Fin n) ℝ) (S : Finset V) :
+    subMat (graphCouplingMatrix cls G β) S =
+      graphCouplingMatrix (cls ∘ Subtype.val) (G.induce (S : Set V)) β := by
+  ext u v; dsimp only [subMat, Matrix.submatrix_apply, Function.comp_apply]
+  by_cases hadj : G.Adj u.1 v.1
+  · rw [graphCouplingMatrix_of_adj cls G β hadj,
+      graphCouplingMatrix_of_adj (cls ∘ Subtype.val) (G.induce (S : Set V)) β hadj]; rfl
+  · rw [graphCouplingMatrix_of_not_adj cls G β hadj,
+      graphCouplingMatrix_of_not_adj (cls ∘ Subtype.val) (G.induce (S : Set V)) β hadj]
+
+/-- GKS subgraph monotonicity: for ferromagnetic couplings and nonnegative fields, restricting a
+class-labeled graph to an induced subgraph `S` cannot increase any spin-product expectation. -/
+theorem gks_subgraph_lower {n : ℕ} {V : Type*} [Fintype V] (cls : V → Fin n)
+    (G : SimpleGraph V) {β : Matrix (Fin n) (Fin n) ℝ} (hβ : ∀ a b, 0 ≤ β a b)
+    {h : Fin n → ℝ} (hh : ∀ a, 0 ≤ h a) (S : Finset V) (A : Finset S) :
+    isingExpect 1 (graphCouplingMatrix (cls ∘ Subtype.val) (G.induce (S : Set V)) β)
+        (fun u : S ↦ h (cls u.1)) (isingSpinProd A) ≤
+      isingExpect 1 (graphCouplingMatrix cls G β) (fun v ↦ h (cls v))
+        (isingSpinProd (A.map ⟨Subtype.val, Subtype.val_injective⟩)) := by
+  classical
+  let J₀ : Matrix V V ℝ := fun u v ↦
+    if u ∈ S ∧ v ∈ S then graphCouplingMatrix cls G β u v else 0
+  have hle : isingExpect 1 J₀ (fun v ↦ h (cls v))
+        (isingSpinProd (A.map ⟨Subtype.val, Subtype.val_injective⟩)) ≤
+      isingExpect 1 (graphCouplingMatrix cls G β) (fun v ↦ h (cls v))
+        (isingSpinProd (A.map ⟨Subtype.val, Subtype.val_injective⟩)) :=
+    isingExpect_isingSpinProd_mono zero_le_one
+      (fun u v huv ↦ by
+        change 0 ≤ if u ∈ S ∧ v ∈ S then graphCouplingMatrix cls G β u v else 0
+        split_ifs
+        · exact isFerromagnetic_graphCouplingMatrix cls G hβ u v huv
+        · exact le_rfl)
+      (fun u v huv ↦ by
+        change (if u ∈ S ∧ v ∈ S then graphCouplingMatrix cls G β u v else 0) ≤ _
+        split_ifs
+        · exact le_rfl
+        · exact isFerromagnetic_graphCouplingMatrix cls G hβ u v huv)
+      (fun v ↦ hh (cls v)) (fun _ ↦ le_rfl) _
+  have hsubJ : subMat J₀ S = graphCouplingMatrix (cls ∘ Subtype.val) (G.induce (S : Set V)) β := by
+    rw [← subMat_graphCouplingMatrix_induce]; ext u v
+    change (if u.1 ∈ S ∧ v.1 ∈ S then graphCouplingMatrix cls G β u.1 v.1 else 0) = _
+    simp [u.2, v.2]
+  have hres := isingPinnedExpect_eq_restricted J₀ (fun v ↦ h (cls v)) S ∅ true (isingSpinProd A)
+    (fun u _ _ v hv ↦ by simp [J₀, hv])
+  have hfe : (Finset.univ.filter fun u : S ↦ u.1 ∈ (∅ : Finset V)) = ∅ := by ext; simp
+  rw [hfe, isingPinnedExpect_empty, isingPinnedExpect_empty] at hres
+  have hobs : (fun σ : V → Bool ↦ isingSpinProd A (fun u : S ↦ σ u.1)) =
+      isingSpinProd (A.map ⟨Subtype.val, Subtype.val_injective⟩) := by
+    ext σ; simp [isingSpinProd_def, Finset.prod_map]
+  rw [hobs, show J₀.submatrix (Subtype.val : S → V) Subtype.val = subMat J₀ S from rfl,
+    hsubJ] at hres
+  exact hres ▸ hle
+
+/-- Markov separation for a class-labeled graph: pinning a separating boundary `B ⊆ S` equates
+the pinned expectation on `G` with that on the induced subgraph `G.induce S`. -/
+theorem graph_pinned_eq_induce {n : ℕ} {V : Type*} [Fintype V] (cls : V → Fin n)
+    (G : SimpleGraph V) (β : Matrix (Fin n) (Fin n) ℝ) (h : Fin n → ℝ) (S : Finset V)
+    (B : Finset S) (bval : Bool) (f : (S → Bool) → ℝ)
+    (hsep : ∀ u : S, u ∉ B → ∀ v : V, G.Adj u.1 v → v ∈ S) :
+    isingPinnedExpect (graphCouplingMatrix cls G β) (fun v ↦ h (cls v))
+        (B.map ⟨Subtype.val, Subtype.val_injective⟩) bval (fun σ ↦ f (fun u : S ↦ σ u.1)) =
+      isingPinnedExpect (graphCouplingMatrix (cls ∘ Subtype.val) (G.induce (S : Set V)) β)
+        (fun u : S ↦ h (cls u.1)) B bval f := by
+  classical
+  have hres := isingPinnedExpect_eq_restricted (graphCouplingMatrix cls G β) (fun v ↦ h (cls v))
+    S (B.map ⟨Subtype.val, Subtype.val_injective⟩) bval f (fun u hu huB v hv ↦ by
+      have hna : ¬ G.Adj u v := fun hadj ↦ hv (hsep ⟨u, hu⟩
+        (fun hm ↦ huB (Finset.mem_map.mpr ⟨⟨u, hu⟩, hm, rfl⟩)) v hadj)
+      exact ⟨graphCouplingMatrix_of_not_adj cls G β hna,
+        graphCouplingMatrix_of_not_adj cls G β (fun h' ↦ hna h'.symm)⟩)
+  have hBfilt : (Finset.univ.filter fun u : S ↦
+      u.1 ∈ B.map ⟨Subtype.val, Subtype.val_injective⟩) = B := by ext u; simp
+  rwa [hBfilt, show (graphCouplingMatrix cls G β).submatrix _ _ =
+    subMat (graphCouplingMatrix cls G β) S from rfl, subMat_graphCouplingMatrix_induce] at hres
+
+/-- **FKG closed-ball magnetization bounds** (`Draft2.tex` Eq. `FKG_ball`): for any ferromagnetic
+coupling matrix and arbitrary external fields $h \in \mathbb{R}^n$, the magnetization at $i$ in $G$
+lies between the $-\infty$ and $+\infty$ pinned magnetizations on `ballGraph G i t`. -/
+theorem fkg_ball_magnetization_bounds {n : ℕ} {V : Type*} [Fintype V] (cls : V → Fin n)
+    (G : SimpleGraph V) {k : Matrix (Fin n) (Fin n) ℕ} {β : Matrix (Fin n) (Fin n) ℝ}
+    (hβ : IsFerromagneticCoupling k β) (h : Fin n → ℝ) (i : V) (t : ℕ) :
+    isingPinnedExpect (graphCouplingMatrix (cls ∘ Subtype.val) (ballGraph G i t) β)
+        (fun v ↦ h (cls v.1)) (ballBoundary G i t) false
+        (isingSpinProd {⟨i, self_mem_ballVerts G i t⟩}) ≤
+      graphMagnetization cls G β h i ∧
+    graphMagnetization cls G β h i ≤
+      isingPinnedExpect (graphCouplingMatrix (cls ∘ Subtype.val) (ballGraph G i t) β)
+        (fun v ↦ h (cls v.1)) (ballBoundary G i t) true
+        (isingSpinProd {⟨i, self_mem_ballVerts G i t⟩}) := by
+  classical
+  let B_V : Finset V := (ballBoundary G i t).map ⟨Subtype.val, Subtype.val_injective⟩
+  have hmono : Monotone (isingSpinProd ({i} : Finset V)) := fun _ _ hle ↦ by
+    simp only [isingSpinProd_singleton]; exact monotone_isingSpin (hle i)
+  have hres : ∀ bval, isingPinnedExpect (graphCouplingMatrix cls G β) (fun v ↦ h (cls v)) B_V bval
+        (isingSpinProd {i}) =
+      isingPinnedExpect (graphCouplingMatrix (cls ∘ Subtype.val) (ballGraph G i t) β)
+        (fun v ↦ h (cls v.1)) (ballBoundary G i t) bval
+        (isingSpinProd {⟨i, self_mem_ballVerts G i t⟩}) := fun bval ↦ by
+    have h1 := graph_pinned_eq_induce cls G β h (ballVerts G i t) (ballBoundary G i t) bval
+      (isingSpinProd {⟨i, self_mem_ballVerts G i t⟩})
+      (fun u hu v hadj ↦ mem_ballVerts_of_adj_of_not_mem_ballBoundary hu hadj)
+    rw [show (fun σ : V → Bool ↦ isingSpinProd {⟨i, self_mem_ballVerts G i t⟩}
+      (fun u : ballVerts G i t ↦ σ u.1)) = isingSpinProd {i} from by ext σ; simp] at h1
+    exact h1
+  refine ⟨?_, ?_⟩
+  · rw [← hres false, graphMagnetization_def]
+    refine le_of_tendsto (isingPinnedExpect_eq_limit_atTop _ _ B_V false _)
+      (eventually_atTop.mpr ⟨0, fun H hH ↦ isingExpect_mono_field zero_le_one
+        (isFerromagnetic_graphCouplingMatrix cls G hβ.nonneg)
+        (fun v ↦ by split_ifs <;> simp [hH]) hmono⟩)
+  · rw [← hres true, graphMagnetization_def]
+    refine ge_of_tendsto (isingPinnedExpect_eq_limit_atTop _ _ B_V true _)
+      (eventually_atTop.mpr ⟨0, fun H hH ↦ isingExpect_mono_field zero_le_one
+        (isFerromagnetic_graphCouplingMatrix cls G hβ.nonneg)
+        (fun v ↦ by split_ifs <;> simp [hH]) hmono⟩)
+
+/-- **GKS closed-ball magnetization bounds** (`Draft2.tex` Eq. `GKS_ball`): for ferromagnetic
+couplings and nonnegative external fields, the magnetization at $i$ in $G$ lies between the free
+and $+\infty$-pinned magnetizations on `ballGraph G i t`. -/
+theorem gks_ball_magnetization_bounds {n : ℕ} {V : Type*} [Fintype V] (cls : V → Fin n)
+    (G : SimpleGraph V) {k : Matrix (Fin n) (Fin n) ℕ} {β : Matrix (Fin n) (Fin n) ℝ}
+    (hβ : IsFerromagneticCoupling k β) {h : Fin n → ℝ} (hh : ∀ a, 0 ≤ h a) (i : V) (t : ℕ) :
+    graphMagnetization (cls ∘ Subtype.val) (ballGraph G i t) β h
+        ⟨i, self_mem_ballVerts G i t⟩ ≤
+      graphMagnetization cls G β h i ∧
+    graphMagnetization cls G β h i ≤
+      isingPinnedExpect (graphCouplingMatrix (cls ∘ Subtype.val) (ballGraph G i t) β)
+        (fun v ↦ h (cls v.1)) (ballBoundary G i t) true
+        (isingSpinProd {⟨i, self_mem_ballVerts G i t⟩}) := by
+  refine ⟨?_, (fkg_ball_magnetization_bounds cls G hβ h i t).2⟩
+  rw [graphMagnetization_def, graphMagnetization_def]
+  have h1 := gks_subgraph_lower cls G hβ.nonneg hh (ballVerts G i t)
+    {⟨i, self_mem_ballVerts G i t⟩}
+  rw [Finset.map_singleton] at h1; exact h1
+
+/-- **GKS edge-ball two-point correlation bounds** (`Draft2.tex` Eq.
+`eq: two point correlation ball`): for ferromagnetic couplings, nonnegative external fields, and
+an edge `G.Adj i j`, the correlation $\langle \sigma_i \sigma_j \rangle_G$ lies between the free
+and $+\infty$-pinned correlations on `edgeBallGraph G i j t`. -/
+theorem gks_ball_twoPointCorr_bounds {n : ℕ} {V : Type*} [Fintype V] (cls : V → Fin n)
+    (G : SimpleGraph V) {k : Matrix (Fin n) (Fin n) ℕ} {β : Matrix (Fin n) (Fin n) ℝ}
+    (hβ : IsFerromagneticCoupling k β) {h : Fin n → ℝ} (hh : ∀ a, 0 ≤ h a)
+    {i j : V} (hadj : G.Adj i j) (t : ℕ) :
+    graphTwoPointCorr (cls ∘ Subtype.val) (edgeBallGraph G i j t) β h
+        ⟨i, left_mem_edgeBallVerts G i j t⟩ ⟨j, right_mem_edgeBallVerts G i j t⟩ ≤
+      graphTwoPointCorr cls G β h i j ∧
+    graphTwoPointCorr cls G β h i j ≤
+      isingPinnedExpect (graphCouplingMatrix (cls ∘ Subtype.val) (edgeBallGraph G i j t) β)
+        (fun v ↦ h (cls v.1)) (edgeBallBoundary G i j t) true
+        (fun σ ↦ isingSpin (σ ⟨i, left_mem_edgeBallVerts G i j t⟩) *
+          isingSpin (σ ⟨j, right_mem_edgeBallVerts G i j t⟩)) := by
+  classical
+  let S := edgeBallVerts G i j t
+  let iS : S := ⟨i, left_mem_edgeBallVerts G i j t⟩
+  let jS : S := ⟨j, right_mem_edgeBallVerts G i j t⟩
+  have hneS : iS ≠ jS := fun h ↦ hadj.ne (congrArg Subtype.val h)
+  have hobsV : (fun σ : V → Bool ↦ isingSpin (σ i) * isingSpin (σ j)) =
+      isingSpinProd ({i, j} : Finset V) := by
+    ext σ; simp [isingSpinProd_def, Finset.prod_pair hadj.ne]
+  have hobsS : (fun σ : S → Bool ↦ isingSpin (σ iS) * isingSpin (σ jS)) =
+      isingSpinProd ({iS, jS} : Finset S) := by
+    ext σ; simp [isingSpinProd_def, Finset.prod_pair hneS]
+  have hmap : ({iS, jS} : Finset S).map ⟨Subtype.val, Subtype.val_injective⟩ = {i, j} := by
+    ext x; simp [iS, jS]
+  refine ⟨?_, ?_⟩
+  · rw [graphTwoPointCorr_def, graphTwoPointCorr_def, hobsS, hobsV, ← hmap]
+    exact gks_subgraph_lower cls G hβ.nonneg hh S {iS, jS}
+  · let B_V : Finset V := (edgeBallBoundary G i j t).map ⟨Subtype.val, Subtype.val_injective⟩
+    have hres := graph_pinned_eq_induce cls G β h S (edgeBallBoundary G i j t) true
+      (fun σ ↦ isingSpin (σ iS) * isingSpin (σ jS))
+      (fun u hu v h1 ↦ mem_edgeBallVerts_of_adj_of_not_mem_edgeBallBoundary hu h1)
+    change isingPinnedExpect (graphCouplingMatrix cls G β) (fun v ↦ h (cls v)) B_V true
+        (fun σ ↦ isingSpin (σ i) * isingSpin (σ j)) =
+      isingPinnedExpect (graphCouplingMatrix (cls ∘ Subtype.val) (edgeBallGraph G i j t) β)
+        (fun v ↦ h (cls v.1)) (edgeBallBoundary G i j t) true
+        (fun σ ↦ isingSpin (σ iS) * isingSpin (σ jS)) at hres
+    rw [← hres, graphTwoPointCorr_def, hobsV]
+    refine ge_of_tendsto (isingPinnedExpect_eq_limit_atTop _ _ B_V true _)
+      (eventually_atTop.mpr ⟨0, fun H hH ↦ isingExpect_isingSpinProd_mono zero_le_one
+        (isFerromagnetic_graphCouplingMatrix cls G hβ.nonneg) (fun _ _ _ ↦ le_rfl)
+        (fun v ↦ hh (cls v)) (fun v ↦ by split_ifs <;> simp [hH]) {i, j}⟩)
+
+end PinnedBoundaryAndBalls
+
+end Papers.arxiv_2403_14307

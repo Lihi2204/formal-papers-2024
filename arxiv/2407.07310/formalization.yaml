@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2407.07310"
+  description: "Lean 4 formalization of \"Optimal Sensor and Actuator Selection for Factored Markov Decision Processes: Complexity, Approximability and Algorithms\" (arXiv:2407.07310)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Optimal Sensor and Actuator Selection for Factored Markov Decision Processes: Complexity, Approximability and Algorithms"
+    authors:
+      - "Jayanth Bhargav"
+      - "Mahsa Ghasemi"
+      - "Shreyas Sundaram"
+    id: "https://arxiv.org/abs/2407.07310"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2407.07310"
+    source_category: "arxiv"
+    arxiv: "2407.07310"
+    arxiv_version: "v3"
+    submitted_date: "2026-09-02"
+    updated_date: "2026-09-03"
+    venue: "arXiv eess.SY (2026)"
+    note: "source_tarball_sha256=012313b9e94bc86d858d4770c94bd7cd4e1d801dc8e5e5151ac46bf5120b0728"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.CC"
+    - "cs.SY"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

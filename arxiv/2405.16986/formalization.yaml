@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2405.16986"
+  description: "Lean 4 formalization of \"Analysis of scalar fields with series convolution\" (arXiv:2405.16986)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Analysis of scalar fields with series convolution"
+    authors:
+      - "Emir Baysazan"
+      - "Tolga Birkandan"
+      - "Ismail Eyuphan Unver"
+    id: "https://arxiv.org/abs/2405.16986"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2405.16986"
+    source_category: "arxiv"
+    arxiv: "2405.16986"
+    arxiv_version: "v1"
+    submitted_date: "2024-05-27"
+    updated_date: "2024-10-02"
+    doi: "10.1140/epjc/s10052-024-13312-5"
+    venue: "Eur. Phys. J. C 84, 995 (2024)"
+
+classification:
+  arxiv:
+    - "gr-qc"
+    - "hep-th"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

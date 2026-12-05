@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2411.17667"
+  description: "Lean 4 formalization of \"Rapid Bayesian Computation and Estimation for Neural Networks via Log-Concave Coupling\" (arXiv:2411.17667, August 2026 TeX source McDonald_Barron_Log_Concave_arxiv_august_2026.tex; Math. Stat. Learn. 2026, DOI: 10.4171/MSL/59)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Rapid Bayesian Computation and Estimation for Neural Networks via Log-Concave Coupling"
+    authors:
+      - "Curtis McDonald"
+      - "Andrew R. Barron"
+    id: "https://arxiv.org/abs/2411.17667"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2411.17667"
+    source_category: "arxiv"
+    arxiv: "2411.17667"
+    doi: "10.4171/MSL/59"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

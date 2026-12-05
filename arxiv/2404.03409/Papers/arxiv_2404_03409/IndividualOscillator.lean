@@ -1,0 +1,701 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yuzhen Qin, Ahmed El-Gazzar,
+   Danielle S. Bassett, Fabio Pasqualetti, and Marcel van Gerven, "Analytical Characterization
+   of Epileptic Dynamics in a Bistable System", arXiv:2404.03409 (v1),
+   https://arxiv.org/abs/2404.03409v1. Original paper copyright (c) 2024 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md. -/
+
+public import Papers.arxiv_2404_03409.Basins
+
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+/-!
+# Individual Bistable Oscillators: Forward Invariance and Exact Regions of Attraction
+
+Formalizes the forward invariance lemmas, exponential Lyapunov decay bounds, and exact basin of
+attraction identities (Theorem 1 `\label{stability}` and its Appendix proof) from Section III-A and
+the Appendix of Qin et al., *"Analytical Characterization of Epileptic Dynamics in a Bistable
+System"* (`arXiv:2404.03409v1`):
+
+1. **Lipschitz barrier invariance and radial orbit trapping**: forward invariance of the circles
+   $\mathcal{C}_1$, $\mathcal{C}_2$ and regions $\mathcal{A}_e$, $\mathcal{A}_\ell'$,
+   $\mathcal{A}_\ell''$, $\mathcal{A}_\ell$, plus fixed-point invariance of $0$.
+2. **Theorem 1(i)**: exponential convergence on $\mathcal{A}_e$ and the
+   exact equilibrium basin identity
+   `equilibriumBasin (bistableFlow ω a b σ) 0 = regionOfAttractionEq a b σ`.
+3. **Theorem 1(ii)**: exponential decay of `lyapunovCycleInner` on
+   $\mathcal{A}_\ell'$ and `lyapunovCycleOuter` on $\mathcal{A}_\ell''$, and the exact
+   limit-cycle basin identity
+   `limitCycleBasin (bistableFlow ω a b σ) (outerLimitCycle a b σ) = regionOfAttractionCycle a b σ`.
+
+## Main declarations (in `Papers.arxiv_2404_03409`)
+
+* `le_of_hasDerivWithinAt_le_mul_above_barrier`, `ge_of_hasDerivWithinAt_ge_mul_below_barrier`
+* `mem_innerLimitCycle_of_mem`, `mem_outerLimitCycle_of_mem`, `mem_regionOfAttractionEq_of_mem`,
+  `mem_regionOfAttractionCycleInner_of_mem`, `mem_regionOfAttractionCycleOuter_of_mem`,
+  `mem_regionOfAttractionCycle_of_mem`, `bistableFlow_zero_right`
+* `norm_sq_le_mul_exp_of_mem_regionOfAttractionEq`, `tendsto_zero_of_mem_regionOfAttractionEq`,
+  `not_tendsto_zero_of_notMem_regionOfAttractionEq`, `equilibriumBasin_bistableFlow`
+* `tendsto_infDist_circle_of_tendsto_norm_sq`, `tendsto_norm_sq_of_tendsto_infDist_circle_zero`,
+  `lyapunovCycleInner_le_mul_exp_of_mem_regionOfAttractionCycleInner`,
+  `lyapunovCycleOuter_le_mul_exp_of_mem_regionOfAttractionCycleOuter`,
+  `tendsto_infDist_outerLimitCycle_zero_of_mem_regionOfAttractionCycle`,
+  `limitCycleBasin_bistableFlow`
+
+## Source correspondence (`main.tex`, `arXiv:2404.03409v1`)
+
+* Section III-A, Theorem 1 (`\label{stability}`, lines 189–199) and Appendix proof of Theorem 1
+  (lines 440–463): `equilibriumBasin_bistableFlow`, `limitCycleBasin_bistableFlow`, and all
+  supporting invariance and exponential convergence lemmas.
+
+## Formalization Notes
+
+None (Appendix display typos are recorded in `Papers.arxiv_2404_03409.Basins`).
+-/
+
+@[expose] public section
+
+namespace Papers.arxiv_2404_03409
+
+open Filter Function Metric Real Set
+open scoped NNReal Topology InnerProductSpace RealInnerProductSpace
+
+/-! ## 1. Lipschitz Barrier Invariance and Radial Invariance of $\mathcal{C}_1, \mathcal{C}_2,
+$\mathcal{A}_e, \mathcal{A}_\ell$ -/
+
+/-- **Lipschitz upper-barrier forward invariance on `[0, T]`**: if `V` is continuous on `[0, T]`,
+`V 0 ≤ B`, and `V' s ≤ M * (V s - B)` whenever `B ≤ V s` on `[0, T)`, then `V t ≤ B` on `[0, T]`. -/
+theorem le_of_hasDerivWithinAt_le_mul_above_barrier {V V' : ℝ → ℝ} {T B M : ℝ}
+    (hV : ContinuousOn V (Icc 0 T)) (hVd : ∀ s ∈ Ico 0 T, HasDerivWithinAt V (V' s) (Ici s) s)
+    (hV0 : V 0 ≤ B) (hdec : ∀ s ∈ Ico 0 T, B ≤ V s → V' s ≤ M * (V s - B))
+    {t : ℝ} (ht : t ∈ Icc 0 T) : V t ≤ B := by
+  let U : ℝ → ℝ := fun s ↦ (V s - B) * Real.exp (-M * s)
+  let U' : ℝ → ℝ := fun s ↦ (V' s - M * (V s - B)) * Real.exp (-M * s)
+  have hU_cont : ContinuousOn U (Icc 0 T) :=
+    (hV.sub continuousOn_const).mul
+      (Real.continuous_exp.comp (continuous_const.mul continuous_id) |>.continuousOn)
+  have hUd : ∀ s ∈ Ico 0 T, HasDerivWithinAt U (U' s) (Ici s) s := fun s hs ↦ by
+    have hexp : HasDerivWithinAt (fun u ↦ Real.exp (-M * u)) (Real.exp (-M * s) * (-M))
+        (Ici s) s :=
+      (((hasDerivAt_id s).const_mul (-M)).exp.congr_deriv (by simp [mul_comm])).hasDerivWithinAt
+    exact ((hVd s hs).sub_const B |>.mul hexp).congr_deriv (by dsimp [U']; ring)
+  have hU0 : U 0 ≤ 0 := by
+    dsimp [U]; rw [mul_zero, Real.exp_zero, mul_one]; exact sub_nonpos.mpr hV0
+  have hUdec : ∀ s ∈ Ico 0 T, 0 ≤ U s → U' s ≤ 0 := fun s hs hUs ↦ by
+    have hexp_pos : 0 < Real.exp (-M * s) := Real.exp_pos _
+    have hBs : B ≤ V s := sub_nonneg.mp (nonneg_of_mul_nonneg_left hUs hexp_pos)
+    exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hdec s hs hBs)) hexp_pos.le
+  have hUt := le_of_hasDerivWithinAt_nonpos_above_barrier hU_cont hUd hU0 hUdec ht
+  linarith [nonpos_of_mul_nonpos_left hUt (Real.exp_pos (-M * t))]
+
+/-- **Lipschitz lower-barrier forward invariance on `[0, T]`**: if `V` is continuous on `[0, T]`,
+`B ≤ V 0`, and `-M * (B - V s) ≤ V' s` whenever `V s ≤ B` on `[0, T)`, then `B ≤ V t` on `[0, T]`.
+-/
+theorem ge_of_hasDerivWithinAt_ge_mul_below_barrier {V V' : ℝ → ℝ} {T B M : ℝ}
+    (hV : ContinuousOn V (Icc 0 T)) (hVd : ∀ s ∈ Ico 0 T, HasDerivWithinAt V (V' s) (Ici s) s)
+    (hV0 : B ≤ V 0) (hinc : ∀ s ∈ Ico 0 T, V s ≤ B → -M * (B - V s) ≤ V' s)
+    {t : ℝ} (ht : t ∈ Icc 0 T) : B ≤ V t := by
+  have hle := le_of_hasDerivWithinAt_le_mul_above_barrier
+    (V := fun s ↦ -V s) (V' := fun s ↦ -V' s) (B := -B) (M := M)
+    hV.neg (fun s hs ↦ (hVd s hs).neg) (neg_le_neg hV0)
+    (fun s hs hBs ↦ by linarith [hinc s hs (neg_le_neg_iff.mp hBs)]) ht
+  exact neg_le_neg_iff.mp hle
+
+/-- Continuity of `s ↦ ‖z s‖ ^ 2` on `[0, ∞)` along any global forward bistable solution `z`. -/
+theorem continuousOn_norm_sq_Ici_of_bistable {ω a b σ : ℝ}
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z) :
+    ContinuousOn (fun s ↦ ‖z s‖ ^ 2) (Ici 0) :=
+  (continuous_norm.pow 2).comp_continuousOn hz.continuousOn
+
+/-- Continuity of `s ↦ ‖z s‖ ^ 2` on `[0, t]` along any global forward bistable solution `z`. -/
+theorem continuousOn_norm_sq_Icc_of_bistable {ω a b σ : ℝ}
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z) (t : ℝ) :
+    ContinuousOn (fun s ↦ ‖z s‖ ^ 2) (Icc 0 t) :=
+  (continuousOn_norm_sq_Ici_of_bistable hz).mono Icc_subset_Ici_self
+
+/-- Right-hand derivative of `u ↦ ‖z u‖ ^ 2` at `s ≥ 0` along a global forward bistable
+solution `z`. -/
+theorem hasDerivWithinAt_norm_sq_Ici_of_bistable {ω a b σ : ℝ}
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    {s : ℝ} (hs : 0 ≤ s) :
+    HasDerivWithinAt (fun u ↦ ‖z u‖ ^ 2)
+      (2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2)) (Ici s) s :=
+  hasDerivWithinAt_norm_sq_of_bistable_ode (hz.hasDerivWithinAt_Ici hs)
+
+private lemma norm_sq_le_initial_of_radialGain_nonpos {ω a b σ : ℝ}
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z) {t : ℝ} (ht : 0 ≤ t)
+    (hgain : ∀ s ∈ Ico 0 t, radialGain a b σ (‖z s‖ ^ 2) ≤ 0) : ‖z t‖ ^ 2 ≤ ‖z₀‖ ^ 2 := by
+  have hle : ∀ s ∈ Ico 0 t,
+      2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) ≤ -0 * ‖z s‖ ^ 2 := fun s hs ↦ by
+    rw [neg_zero, zero_mul]
+    exact mul_nonpos_of_nonneg_of_nonpos (by positivity) (hgain s hs)
+  simpa [hz.apply_zero] using ODE.le_mul_exp_of_hasDerivWithinAt_le_neg_mul_Icc
+    (continuousOn_norm_sq_Icc_of_bistable hz t)
+    (fun s hs ↦ hasDerivWithinAt_norm_sq_Ici_of_bistable hz hs.1)
+    hle ⟨ht, le_rfl⟩
+
+/-- Along any global forward solution `z` of `bistableVectorField ω a b σ` (`b > 0`,
+`-a ^ 2 * b ≤ σ`), `‖z t‖ ^ 2 ≤ max (‖z₀‖ ^ 2) (a + bistableGammaZero a b σ)` for all `t ≥ 0`. -/
+theorem norm_sq_le_max_add_bistableGammaZero {ω a b σ : ℝ} (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    {t : ℝ} (ht : 0 ≤ t) : ‖z t‖ ^ 2 ≤ max (‖z₀‖ ^ 2) (a + bistableGammaZero a b σ) := by
+  let B : ℝ := max (‖z₀‖ ^ 2) (a + bistableGammaZero a b σ)
+  have hV0 : ‖z 0‖ ^ 2 ≤ B := by rw [hz.apply_zero]; exact le_max_left _ _
+  have hdec : ∀ s ∈ Ico 0 t, B ≤ ‖z s‖ ^ 2 →
+      2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) ≤ 0 := fun s _ hBs ↦
+    mul_nonpos_of_nonneg_of_nonpos (by positivity)
+      (radialGain_nonpos_of_add_bistableGammaZero_le hb hσ ((le_max_right _ _).trans hBs))
+  exact le_of_hasDerivWithinAt_nonpos_above_barrier (continuousOn_norm_sq_Icc_of_bistable hz t)
+    (fun s hs ↦ hasDerivWithinAt_norm_sq_Ici_of_bistable hz hs.1) hV0 hdec ⟨ht, le_rfl⟩
+
+/-- **Invariance of `‖z‖ ^ 2 ≤ a + γ₀`** (`b > 0`, `-a ^ 2 * b ≤ σ`). -/
+theorem norm_sq_le_add_bistableGammaZero_of_le {ω a b σ : ℝ} (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : ‖z₀‖ ^ 2 ≤ a + bistableGammaZero a b σ) {t : ℝ} (ht : 0 ≤ t) :
+    ‖z t‖ ^ 2 ≤ a + bistableGammaZero a b σ :=
+  (norm_sq_le_max_add_bistableGammaZero hb hσ hz ht).trans (max_le hz₀ le_rfl)
+
+/-- **Invariance of `a + γ₀ ≤ ‖z‖ ^ 2`** (`b > 0`, `-a ^ 2 * b ≤ σ`). -/
+theorem add_bistableGammaZero_le_norm_sq_of_le {ω a b σ : ℝ} (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : a + bistableGammaZero a b σ ≤ ‖z₀‖ ^ 2) {t : ℝ} (ht : 0 ≤ t) :
+    a + bistableGammaZero a b σ ≤ ‖z t‖ ^ 2 := by
+  let B : ℝ := a + bistableGammaZero a b σ
+  let M : ℝ := 2 * b * |B| * |a - bistableGammaZero a b σ|
+  have hV0 : B ≤ ‖z 0‖ ^ 2 := by rw [hz.apply_zero]; exact hz₀
+  have hinc : ∀ s ∈ Ico 0 t, ‖z s‖ ^ 2 ≤ B →
+      -M * (B - ‖z s‖ ^ 2) ≤ 2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) := fun s _ hBs ↦ by
+    have hnsq : 0 ≤ ‖z s‖ ^ 2 := sq_nonneg _
+    have hBs_abs : ‖z s‖ ^ 2 ≤ |B| := hBs.trans (le_abs_self B)
+    have hfac : 2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) =
+        (2 * b * ‖z s‖ ^ 2 * (‖z s‖ ^ 2 - (a - bistableGammaZero a b σ))) *
+          (B - ‖z s‖ ^ 2) := by rw [radialGain_eq_mul_roots hb hσ]; dsimp [B]; ring
+    rw [hfac]; refine mul_le_mul_of_nonneg_right ?_ (sub_nonneg.mpr hBs)
+    have h1 : -|a - bistableGammaZero a b σ| ≤ ‖z s‖ ^ 2 - (a - bistableGammaZero a b σ) := by
+      linarith [le_abs_self (a - bistableGammaZero a b σ)]
+    have h2 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ 2 * b * ‖z s‖ ^ 2 by positivity)
+    have h3 : (2 * b * ‖z s‖ ^ 2) * |a - bistableGammaZero a b σ| ≤ M :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hBs_abs (by positivity))
+        (abs_nonneg _)
+    linarith
+  exact ge_of_hasDerivWithinAt_ge_mul_below_barrier (continuousOn_norm_sq_Icc_of_bistable hz t)
+    (fun s hs ↦ hasDerivWithinAt_norm_sq_Ici_of_bistable hz hs.1) hV0 hinc ⟨ht, le_rfl⟩
+
+/-- **Invariance of `‖z‖ ^ 2 ≤ a - γ₀`** (`b > 0`, `-a ^ 2 * b ≤ σ`). -/
+theorem norm_sq_le_sub_bistableGammaZero_of_le {ω a b σ : ℝ} (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : ‖z₀‖ ^ 2 ≤ a - bistableGammaZero a b σ) {t : ℝ} (ht : 0 ≤ t) :
+    ‖z t‖ ^ 2 ≤ a - bistableGammaZero a b σ := by
+  let B : ℝ := a - bistableGammaZero a b σ
+  let A : ℝ := a + bistableGammaZero a b σ
+  let M : ℝ := 2 * b * |A| * |A|
+  have hγ : 0 ≤ bistableGammaZero a b σ := bistableGammaZero_nonneg a b σ
+  have hz₀_add : ‖z₀‖ ^ 2 ≤ A := by dsimp [A]; linarith
+  have hV0 : ‖z 0‖ ^ 2 ≤ B := by rw [hz.apply_zero]; exact hz₀
+  have hdec : ∀ s ∈ Ico 0 t, B ≤ ‖z s‖ ^ 2 →
+      2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) ≤ M * (‖z s‖ ^ 2 - B) := fun s hs hBs ↦ by
+    have hnsq : 0 ≤ ‖z s‖ ^ 2 := sq_nonneg _
+    have hAs : ‖z s‖ ^ 2 ≤ A := norm_sq_le_add_bistableGammaZero_of_le hb hσ hz hz₀_add hs.1
+    have hAs_abs : ‖z s‖ ^ 2 ≤ |A| := hAs.trans (le_abs_self A)
+    have hfac : 2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) =
+        (2 * b * ‖z s‖ ^ 2 * (A - ‖z s‖ ^ 2)) * (‖z s‖ ^ 2 - B) := by
+      rw [radialGain_eq_mul_roots hb hσ]; dsimp [A, B]; ring
+    rw [hfac]; refine mul_le_mul_of_nonneg_right ?_ (sub_nonneg.mpr hBs)
+    have h1 : A - ‖z s‖ ^ 2 ≤ |A| := by linarith [le_abs_self A]
+    have h2 : 2 * b * ‖z s‖ ^ 2 ≤ 2 * b * |A| :=
+      mul_le_mul_of_nonneg_left hAs_abs (by positivity)
+    exact mul_le_mul h2 h1 (sub_nonneg.mpr hAs) (by positivity)
+  exact le_of_hasDerivWithinAt_le_mul_above_barrier (continuousOn_norm_sq_Icc_of_bistable hz t)
+    (fun s hs ↦ hasDerivWithinAt_norm_sq_Ici_of_bistable hz hs.1) hV0 hdec ⟨ht, le_rfl⟩
+
+/-- **Invariance of `a - γ₀ ≤ ‖z‖ ^ 2`** (`b > 0`, `-a ^ 2 * b ≤ σ`). -/
+theorem sub_bistableGammaZero_le_norm_sq_of_le {ω a b σ : ℝ} (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : a - bistableGammaZero a b σ ≤ ‖z₀‖ ^ 2) {t : ℝ} (ht : 0 ≤ t) :
+    a - bistableGammaZero a b σ ≤ ‖z t‖ ^ 2 := by
+  let B : ℝ := a - bistableGammaZero a b σ
+  let M : ℝ := 2 * b * |B| * |a + bistableGammaZero a b σ|
+  have hV0 : B ≤ ‖z 0‖ ^ 2 := by rw [hz.apply_zero]; exact hz₀
+  have hinc : ∀ s ∈ Ico 0 t, ‖z s‖ ^ 2 ≤ B →
+      -M * (B - ‖z s‖ ^ 2) ≤ 2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) := fun s _ hBs ↦ by
+    have hnsq : 0 ≤ ‖z s‖ ^ 2 := sq_nonneg _
+    have hBs_abs : ‖z s‖ ^ 2 ≤ |B| := hBs.trans (le_abs_self B)
+    have hfac : 2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) =
+        (-(2 * b * ‖z s‖ ^ 2 * (a + bistableGammaZero a b σ - ‖z s‖ ^ 2))) *
+          (B - ‖z s‖ ^ 2) := by rw [radialGain_eq_mul_roots hb hσ]; dsimp [B]; ring
+    rw [hfac]; refine mul_le_mul_of_nonneg_right (neg_le_neg ?_) (sub_nonneg.mpr hBs)
+    have h1 : a + bistableGammaZero a b σ - ‖z s‖ ^ 2 ≤ |a + bistableGammaZero a b σ| := by
+      linarith [le_abs_self (a + bistableGammaZero a b σ)]
+    have h2 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ 2 * b * ‖z s‖ ^ 2 by positivity)
+    have h3 : (2 * b * ‖z s‖ ^ 2) * |a + bistableGammaZero a b σ| ≤ M :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hBs_abs (by positivity))
+        (abs_nonneg _)
+    exact h2.trans h3
+  exact ge_of_hasDerivWithinAt_ge_mul_below_barrier (continuousOn_norm_sq_Icc_of_bistable hz t)
+    (fun s hs ↦ hasDerivWithinAt_norm_sq_Ici_of_bistable hz hs.1) hV0 hinc ⟨ht, le_rfl⟩
+
+/-- **Forward invariance of the inner limit cycle $\mathcal{C}_2$** (`b > 0`, `-a ^ 2 * b ≤ σ`). -/
+theorem mem_innerLimitCycle_of_mem {ω a b σ : ℝ} (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ innerLimitCycle a b σ) {t : ℝ} (ht : 0 ≤ t) : z t ∈ innerLimitCycle a b σ := by
+  rw [mem_innerLimitCycle_iff] at hz₀ ⊢
+  exact le_antisymm (norm_sq_le_sub_bistableGammaZero_of_le hb hσ hz hz₀.le ht)
+    (sub_bistableGammaZero_le_norm_sq_of_le hb hσ hz hz₀.ge ht)
+
+/-- **Forward invariance of the outer limit cycle $\mathcal{C}_1$** (`b > 0`, `-a ^ 2 * b ≤ σ`). -/
+theorem mem_outerLimitCycle_of_mem {ω a b σ : ℝ} (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ outerLimitCycle a b σ) {t : ℝ} (ht : 0 ≤ t) : z t ∈ outerLimitCycle a b σ := by
+  rw [mem_outerLimitCycle_iff] at hz₀ ⊢
+  exact le_antisymm (norm_sq_le_add_bistableGammaZero_of_le hb hσ hz hz₀.le ht)
+    (add_bistableGammaZero_le_norm_sq_of_le hb hσ hz hz₀.ge ht)
+
+/-- When `‖z₀‖ ^ 2 ≤ a - γ₀` (`b > 0`, `-a ^ 2 * b ≤ σ`), `‖z t‖ ^ 2 ≤ ‖z₀‖ ^ 2` for `t ≥ 0`. -/
+theorem norm_sq_le_initial_of_le_sub_bistableGammaZero {ω a b σ : ℝ} (hb : 0 < b)
+    (hσ : -a ^ 2 * b ≤ σ) {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : ‖z₀‖ ^ 2 ≤ a - bistableGammaZero a b σ) {t : ℝ} (ht : 0 ≤ t) : ‖z t‖ ^ 2 ≤ ‖z₀‖ ^ 2 :=
+  norm_sq_le_initial_of_radialGain_nonpos hz ht fun _ hs ↦
+    radialGain_nonpos_of_le_sub_bistableGammaZero hb hσ
+      (norm_sq_le_sub_bistableGammaZero_of_le hb hσ hz hz₀ hs.1)
+
+/-- **Forward invariance of $\mathcal{A}_e$ (`regionOfAttractionEq`)** (`b > 0`,
+`-a ^ 2 * b ≤ σ`). -/
+theorem mem_regionOfAttractionEq_of_mem {ω a b σ : ℝ} (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionEq a b σ) {t : ℝ} (ht : 0 ≤ t) :
+    z t ∈ regionOfAttractionEq a b σ :=
+  (norm_sq_le_initial_of_le_sub_bistableGammaZero hb hσ hz hz₀.le ht).trans_lt hz₀
+
+/-- **Radial bounds on $\mathcal{A}_\ell'$**: `‖z₀‖ ^ 2 ≤ ‖z t‖ ^ 2 ≤ a + γ₀` for `t ≥ 0`. -/
+theorem norm_sq_bounds_of_mem_regionOfAttractionCycleInner {ω a b σ : ℝ} (hb : 0 < b)
+    (hσ : -a ^ 2 * b ≤ σ) {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycleInner a b σ) {t : ℝ} (ht : 0 ≤ t) :
+    ‖z₀‖ ^ 2 ≤ ‖z t‖ ^ 2 ∧ ‖z t‖ ^ 2 ≤ a + bistableGammaZero a b σ := by
+  have hup : ∀ s ≥ 0, ‖z s‖ ^ 2 ≤ a + bistableGammaZero a b σ :=
+    fun s hs ↦ norm_sq_le_add_bistableGammaZero_of_le hb hσ hz hz₀.2 hs
+  have hlow : ∀ s ≥ 0, a - bistableGammaZero a b σ ≤ ‖z s‖ ^ 2 :=
+    fun s hs ↦ sub_bistableGammaZero_le_norm_sq_of_le hb hσ hz hz₀.1.le hs
+  refine ⟨?_, hup t ht⟩
+  have hle : ∀ s ∈ Ico 0 t,
+      -(2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2)) ≤ -0 * -(‖z s‖ ^ 2) := fun s hs ↦ by
+    rw [neg_zero, zero_mul, neg_nonpos]
+    exact mul_nonneg (by positivity)
+      (radialGain_nonneg_of_mem_Icc_bistableGammaZero hb hσ (hlow s hs.1) (hup s hs.1))
+  simpa [hz.apply_zero] using ODE.le_mul_exp_of_hasDerivWithinAt_le_neg_mul_Icc
+    (continuousOn_norm_sq_Icc_of_bistable hz t).neg
+    (fun s hs ↦ (hasDerivWithinAt_norm_sq_Ici_of_bistable hz hs.1).neg) hle ⟨ht, le_rfl⟩
+
+/-- **Forward invariance of $\mathcal{A}_\ell'$ (`regionOfAttractionCycleInner`)**. -/
+theorem mem_regionOfAttractionCycleInner_of_mem {ω a b σ : ℝ} (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycleInner a b σ) {t : ℝ} (ht : 0 ≤ t) :
+    z t ∈ regionOfAttractionCycleInner a b σ := by
+  obtain ⟨hge, hle⟩ := norm_sq_bounds_of_mem_regionOfAttractionCycleInner hb hσ hz hz₀ ht
+  exact ⟨hz₀.1.trans_le hge, hle⟩
+
+/-- **Radial bounds on $\mathcal{A}_\ell''$**: `a + γ₀ ≤ ‖z t‖ ^ 2 ≤ ‖z₀‖ ^ 2` for `t ≥ 0`. -/
+theorem norm_sq_bounds_of_mem_regionOfAttractionCycleOuter {ω a b σ : ℝ} (hb : 0 < b)
+    (hσ : -a ^ 2 * b ≤ σ) {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycleOuter a b σ) {t : ℝ} (ht : 0 ≤ t) :
+    a + bistableGammaZero a b σ ≤ ‖z t‖ ^ 2 ∧ ‖z t‖ ^ 2 ≤ ‖z₀‖ ^ 2 := by
+  have hlow : ∀ s ≥ 0, a + bistableGammaZero a b σ ≤ ‖z s‖ ^ 2 :=
+    fun s hs ↦ add_bistableGammaZero_le_norm_sq_of_le hb hσ hz hz₀ hs
+  exact ⟨hlow t ht, norm_sq_le_initial_of_radialGain_nonpos hz ht fun s hs ↦
+    radialGain_nonpos_of_add_bistableGammaZero_le hb hσ (hlow s hs.1)⟩
+
+/-- **Forward invariance of $\mathcal{A}_\ell''$ (`regionOfAttractionCycleOuter`)**. -/
+theorem mem_regionOfAttractionCycleOuter_of_mem {ω a b σ : ℝ} (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycleOuter a b σ) {t : ℝ} (ht : 0 ≤ t) :
+    z t ∈ regionOfAttractionCycleOuter a b σ :=
+  (norm_sq_bounds_of_mem_regionOfAttractionCycleOuter hb hσ hz hz₀ ht).1
+
+/-- **Forward invariance of $\mathcal{A}_\ell$ (`regionOfAttractionCycle`)**. -/
+theorem mem_regionOfAttractionCycle_of_mem {ω a b σ : ℝ} (hb : 0 < b) (hσ : -a ^ 2 * b < σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycle a b σ) {t : ℝ} (ht : 0 ≤ t) :
+    z t ∈ regionOfAttractionCycle a b σ := by
+  rw [regionOfAttractionCycle_eq_union hb hσ] at hz₀ ⊢
+  exact hz₀.elim (fun h ↦ Or.inl (mem_regionOfAttractionCycleInner_of_mem hb hσ.le hz h ht))
+    (fun h ↦ Or.inr (mem_regionOfAttractionCycleOuter_of_mem hb hσ.le hz h ht))
+
+/-- The constant zero curve is a global forward ODE solution starting at `0`. -/
+theorem isGlobalForwardODESol_zero_bistableVectorField (ω a b σ : ℝ) :
+    ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ 0
+      (fun _ ↦ (0 : EuclideanSpace ℝ (Fin 2))) := by
+  refine ⟨rfl, fun _ _ ↦ trivial, fun t _ ↦ ?_⟩
+  rw [bistableVectorField_zero]; exact hasDerivWithinAt_const t (Ici 0) 0
+
+/-- Any global forward ODE solution of `bistableVectorField ω a b σ` starting at `0` vanishes. -/
+theorem eq_zero_of_isGlobalForwardODESol_zero {ω a b σ : ℝ} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ 0 z)
+    {t : ℝ} (ht : 0 ≤ t) : z t = 0 :=
+  ODE.eqOn_Ici_of_locallyLipschitzOn (locallyLipschitzOn_bistableVectorField ω a b σ univ)
+    hz (isGlobalForwardODESol_zero_bistableVectorField ω a b σ) ht
+
+/-- When `0 < a` and `0 < b`, `0` is a fixed point of `bistableFlow ω a b σ t` for all `t ≥ 0`. -/
+theorem bistableFlow_zero_right {ω a b σ : ℝ} (ha : 0 < a) (hb : 0 < b) {t : ℝ} (ht : 0 ≤ t) :
+    bistableFlow ω a b σ t 0 = 0 :=
+  eq_zero_of_isGlobalForwardODESol_zero (isGlobalForwardODESol_bistableFlow ω σ ha hb 0) ht
+
+/-! ## 2. Exact Equilibrium Basin of Attraction ($\mathcal{A}_e$) -/
+
+/-- **Exponential decay of `‖z t‖ ^ 2` on $\mathcal{A}_e$**:
+$\|z(t)\|^2 \le \|z_0\|^2 e^{2 f(\|z_0\|^2) t}$ for all $t \ge 0$. -/
+theorem norm_sq_le_mul_exp_of_mem_regionOfAttractionEq {ω a b σ : ℝ} (hb : 0 < b)
+    (hσ : -a ^ 2 * b ≤ σ) {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionEq a b σ) {t : ℝ} (ht : 0 ≤ t) :
+    ‖z t‖ ^ 2 ≤ ‖z₀‖ ^ 2 * Real.exp (2 * radialGain a b σ (‖z₀‖ ^ 2) * t) := by
+  have hγ : 0 ≤ bistableGammaZero a b σ := bistableGammaZero_nonneg a b σ
+  have hz₀_le_a : ‖z₀‖ ^ 2 ≤ a := by rw [mem_regionOfAttractionEq_iff] at hz₀; linarith
+  have hle : ∀ s ∈ Ici 0,
+      2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) ≤
+        -(-2 * radialGain a b σ (‖z₀‖ ^ 2)) * ‖z s‖ ^ 2 := fun s hs ↦ by
+    have hzs_le := norm_sq_le_initial_of_le_sub_bistableGammaZero hb hσ hz hz₀.le hs
+    have hgain_le := monotoneOn_radialGain_Iic hb.le σ (hzs_le.trans hz₀_le_a) hz₀_le_a hzs_le
+    have hnsq : 0 ≤ ‖z s‖ ^ 2 := sq_nonneg _; nlinarith
+  simpa [hz.apply_zero, sub_zero] using ODE.le_mul_exp_of_hasDerivWithinAt_le_neg_mul
+    (continuousOn_norm_sq_Ici_of_bistable hz)
+    (fun _ hs ↦ hasDerivWithinAt_norm_sq_Ici_of_bistable hz hs) hle ht
+
+/-- For `z₀ ∈ regionOfAttractionEq a b σ` (`b > 0`, `-a ^ 2 * b ≤ σ`), `‖z t‖ ^ 2 → 0`. -/
+theorem tendsto_norm_sq_zero_of_mem_regionOfAttractionEq {ω a b σ : ℝ} (hb : 0 < b)
+    (hσ : -a ^ 2 * b ≤ σ) {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionEq a b σ) :
+    Filter.Tendsto (fun t ↦ ‖z t‖ ^ 2) Filter.atTop (nhds 0) := by
+  have hgain_neg := radialGain_neg_of_lt_sub_bistableGammaZero hb hσ hz₀
+  have hrate_pos : 0 < -2 * radialGain a b σ (‖z₀‖ ^ 2) := by linarith
+  have hkl : Filter.Tendsto
+      (fun t ↦ ‖z₀‖ ^ 2 * Real.exp (-(-2 * radialGain a b σ (‖z₀‖ ^ 2)) * t))
+      Filter.atTop (nhds 0) := by
+    simpa only [one_mul] using (ODE.isClassKL_mul_exp one_pos hrate_pos).tendsto_right
+      (sq_nonneg ‖z₀‖)
+  refine squeeze_zero' (Eventually.of_forall fun t ↦ sq_nonneg ‖z t‖)
+    ((eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦ ?_) hkl
+  simpa only [neg_mul, neg_neg] using
+    norm_sq_le_mul_exp_of_mem_regionOfAttractionEq hb hσ hz hz₀ ht
+
+/-- **Equilibrium basin trajectory convergence**: for `z₀ ∈ regionOfAttractionEq a b σ` (`b > 0`,
+`-a ^ 2 * b ≤ σ`), `z t → 0` as `t → ∞`. -/
+theorem tendsto_zero_of_mem_regionOfAttractionEq {ω a b σ : ℝ} (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionEq a b σ) : Filter.Tendsto z Filter.atTop (nhds 0) := by
+  rw [tendsto_zero_iff_norm_tendsto_zero]
+  have hsqrt := (Real.continuous_sqrt.tendsto 0).comp
+    (tendsto_norm_sq_zero_of_mem_regionOfAttractionEq hb hσ hz hz₀)
+  rw [Real.sqrt_zero] at hsqrt; exact hsqrt.congr fun t ↦ Real.sqrt_sq (norm_nonneg (z t))
+
+/-- **Converse of equilibrium basin convergence**: if `z₀ ∉ regionOfAttractionEq a b σ`
+(`a > 0`, `b > 0`, `-a ^ 2 * b ≤ σ < 0`), `z` cannot tend to `0`. -/
+theorem not_tendsto_zero_of_notMem_regionOfAttractionEq {ω a b σ : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hσ₁ : -a ^ 2 * b ≤ σ) (hσ₂ : σ < 0)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∉ regionOfAttractionEq a b σ) : ¬ Filter.Tendsto z Filter.atTop (nhds 0) := by
+  rw [mem_regionOfAttractionEq_iff, not_lt] at hz₀; intro hlim
+  have hsq_lim : Filter.Tendsto (fun t ↦ ‖z t‖ ^ 2) Filter.atTop (nhds 0) := by
+    simpa using (hlim.norm).pow 2
+  have hge : ∀ᶠ t in Filter.atTop, a - bistableGammaZero a b σ ≤ ‖z t‖ ^ 2 :=
+    (eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦
+      sub_bistableGammaZero_le_norm_sq_of_le hb hσ₁ hz hz₀ ht
+  exact (sub_bistableGammaZero_pos ha hb hσ₂).not_ge (ge_of_tendsto hsq_lim hge)
+
+/-- **Exact equilibrium basin in the bistable regime**: when `-a ^ 2 * b < σ < 0`
+(`a > 0`, `b > 0`), `equilibriumBasin (bistableFlow ω a b σ) 0 = regionOfAttractionEq a b σ`. -/
+theorem equilibriumBasin_bistableFlow {ω a b σ : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hσ₁ : -a ^ 2 * b < σ) (hσ₂ : σ < 0) :
+    equilibriumBasin (bistableFlow ω a b σ) 0 = regionOfAttractionEq a b σ := by
+  ext z₀; rw [mem_equilibriumBasin_iff]
+  have hz := isGlobalForwardODESol_bistableFlow ω σ ha hb z₀
+  refine ⟨fun hlim ↦ ?_, tendsto_zero_of_mem_regionOfAttractionEq hb hσ₁.le hz⟩
+  by_contra hnot
+  exact not_tendsto_zero_of_notMem_regionOfAttractionEq ha hb hσ₁.le hσ₂ hz hnot hlim
+
+/-! ## 3. Exact Limit-Cycle Basin of Attraction ($\mathcal{A}_\ell$) -/
+
+/-- If `‖z t‖ ^ 2 → L` and `R > 0`, `Metric.infDist (z t) {w | ‖w‖ ^ 2 = R} → |√L - √R|`. -/
+theorem tendsto_infDist_circle_of_tendsto_norm_sq {L R : ℝ} (hR : 0 < R)
+    {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hlim : Filter.Tendsto (fun t ↦ ‖z t‖ ^ 2) Filter.atTop (nhds L)) :
+    Filter.Tendsto (fun t ↦ Metric.infDist (z t) {w : EuclideanSpace ℝ (Fin 2) | ‖w‖ ^ 2 = R})
+      Filter.atTop (nhds |√L - √R|) := by
+  have hcont : Continuous (fun x : ℝ ↦ |√x - √R|) :=
+    (Real.continuous_sqrt.sub continuous_const).abs
+  refine ((hcont.tendsto L).comp hlim).congr fun t ↦ ?_
+  dsimp [Function.comp_apply]
+  rw [Real.sqrt_sq (norm_nonneg (z t)), ← infDist_circle_eq_abs_norm_sub_sqrt hR (z t)]
+
+/-- Conversely, if `Metric.infDist (z t) {w | ‖w‖ ^ 2 = R} → 0` (`R > 0`), then `‖z t‖ ^ 2 → R`. -/
+theorem tendsto_norm_sq_of_tendsto_infDist_circle_zero {R : ℝ} (hR : 0 < R)
+    {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hlim : Filter.Tendsto
+      (fun t ↦ Metric.infDist (z t) {w : EuclideanSpace ℝ (Fin 2) | ‖w‖ ^ 2 = R})
+      Filter.atTop (nhds 0)) : Filter.Tendsto (fun t ↦ ‖z t‖ ^ 2) Filter.atTop (nhds R) := by
+  have habs : Filter.Tendsto (fun t ↦ |‖z t‖ - √R|) Filter.atTop (nhds 0) :=
+    hlim.congr fun t ↦ infDist_circle_eq_abs_norm_sub_sqrt hR (z t)
+  have hsub : Filter.Tendsto (fun t ↦ ‖z t‖ - √R) Filter.atTop (nhds 0) :=
+    tendsto_zero_iff_norm_tendsto_zero.mpr (by simpa only [Real.norm_eq_abs] using habs)
+  have hnorm : Filter.Tendsto (fun t ↦ ‖z t‖) Filter.atTop (nhds √R) := by
+    simpa using hsub.add (tendsto_const_nhds (x := √R))
+  simpa [Real.sq_sqrt hR.le] using hnorm.pow 2
+
+/-- **Exponential decay of `lyapunovCycleInner` on $\mathcal{A}_\ell'$**:
+$0 \le V_\ell'(z(t)) \le V_\ell'(z_0) e^{-2 b \|z_0\|^2 (\|z_0\|^2 - (a - \gamma_0)) t}$. -/
+theorem lyapunovCycleInner_le_mul_exp_of_mem_regionOfAttractionCycleInner {ω a b σ : ℝ} (hb : 0 < b)
+    (hσ : -a ^ 2 * b ≤ σ) {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycleInner a b σ) {t : ℝ} (ht : 0 ≤ t) :
+    lyapunovCycleInner a b σ (z t) ≤
+      lyapunovCycleInner a b σ z₀ *
+        Real.exp (-2 * b * ‖z₀‖ ^ 2 * (‖z₀‖ ^ 2 - (a - bistableGammaZero a b σ)) * t) := by
+  let lam : ℝ := 2 * b * ‖z₀‖ ^ 2 * (‖z₀‖ ^ 2 - (a - bistableGammaZero a b σ))
+  have hV_cont : ContinuousOn (fun s ↦ lyapunovCycleInner a b σ (z s)) (Ici 0) :=
+    continuousOn_const.sub (continuousOn_norm_sq_Ici_of_bistable hz)
+  have hVd : ∀ s ∈ Ici 0, HasDerivWithinAt (fun u ↦ lyapunovCycleInner a b σ (z u))
+      (-2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2)) (Ici s) s :=
+    fun s hs ↦ hasDerivWithinAt_lyapunovCycleInner_of_bistable_ode (hz.hasDerivWithinAt_Ici hs)
+  have hle : ∀ s ∈ Ici 0, -2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) ≤
+      -lam * lyapunovCycleInner a b σ (z s) := fun s hs ↦ by
+    obtain ⟨hge, hle⟩ := norm_sq_bounds_of_mem_regionOfAttractionCycleInner hb hσ hz hz₀ hs
+    have hV_nn : 0 ≤ lyapunovCycleInner a b σ (z s) := sub_nonneg.mpr hle
+    have hfac : -2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) =
+        -(2 * b * ‖z s‖ ^ 2 * (‖z s‖ ^ 2 - (a - bistableGammaZero a b σ))) *
+          lyapunovCycleInner a b σ (z s) := by
+      rw [radialGain_eq_mul_roots hb hσ, lyapunovCycleInner_def]; ring
+    rw [hfac]
+    have h2 : 0 ≤ ‖z₀‖ ^ 2 - (a - bistableGammaZero a b σ) := sub_nonneg.mpr hz₀.1.le
+    have h3 := sub_le_sub_right hge (a - bistableGammaZero a b σ)
+    have h4 : 2 * b * ‖z₀‖ ^ 2 ≤ 2 * b * ‖z s‖ ^ 2 :=
+      mul_le_mul_of_nonneg_left hge (by positivity)
+    have hrate : lam ≤ 2 * b * ‖z s‖ ^ 2 * (‖z s‖ ^ 2 - (a - bistableGammaZero a b σ)) :=
+      mul_le_mul h4 h3 h2 (by positivity)
+    exact mul_le_mul_of_nonneg_right (neg_le_neg hrate) hV_nn
+  have hbound := ODE.le_mul_exp_of_hasDerivWithinAt_le_neg_mul hV_cont hVd hle ht
+  have hexp_eq : -lam * (t - 0) =
+      -2 * b * ‖z₀‖ ^ 2 * (‖z₀‖ ^ 2 - (a - bistableGammaZero a b σ)) * t := by dsimp [lam]; ring
+  rw [hz.apply_zero, hexp_eq] at hbound; exact hbound
+
+/-- For `z₀ ∈ regionOfAttractionCycleInner a b σ` (`z₀ ≠ 0`), `lyapunovCycleInner` tends to `0`. -/
+theorem tendsto_lyapunovCycleInner_zero_of_mem_regionOfAttractionCycleInner {ω a b σ : ℝ}
+    (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ) {z₀ : EuclideanSpace ℝ (Fin 2)}
+    {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycleInner a b σ) (hne : z₀ ≠ 0) :
+    Filter.Tendsto (fun t ↦ lyapunovCycleInner a b σ (z t)) Filter.atTop (nhds 0) := by
+  have hzn : 0 < ‖z₀‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hne)
+  have hdiff : 0 < ‖z₀‖ ^ 2 - (a - bistableGammaZero a b σ) := sub_pos.mpr hz₀.1
+  let c : ℝ := 2 * b * ‖z₀‖ ^ 2 * (‖z₀‖ ^ 2 - (a - bistableGammaZero a b σ))
+  have hc : 0 < c := by positivity
+  have hkl : Filter.Tendsto (fun t ↦ lyapunovCycleInner a b σ z₀ * Real.exp (-c * t))
+      Filter.atTop (nhds 0) := by
+    simpa only [one_mul] using (ODE.isClassKL_mul_exp one_pos hc).tendsto_right
+      (lyapunovCycleInner_nonneg_of_mem_regionOfAttractionCycleInner hz₀)
+  refine squeeze_zero'
+    ((eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦
+      lyapunovCycleInner_nonneg_of_mem_regionOfAttractionCycleInner
+        (mem_regionOfAttractionCycleInner_of_mem hb hσ hz hz₀ ht))
+    ((eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦ ?_) hkl
+  have hbound := lyapunovCycleInner_le_mul_exp_of_mem_regionOfAttractionCycleInner hb hσ hz hz₀ ht
+  have heq : -2 * b * ‖z₀‖ ^ 2 * (‖z₀‖ ^ 2 - (a - bistableGammaZero a b σ)) * t = -c * t := by
+    dsimp [c]; ring
+  rw [← heq]; exact hbound
+
+/-- For `z₀ ∈ regionOfAttractionCycleInner a b σ` with `z₀ ≠ 0`, `‖z t‖ ^ 2 → a + γ₀`. -/
+theorem tendsto_norm_sq_add_bistableGammaZero_of_mem_regionOfAttractionCycleInner {ω a b σ : ℝ}
+    (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycleInner a b σ) (hne : z₀ ≠ 0) :
+    Filter.Tendsto (fun t ↦ ‖z t‖ ^ 2) Filter.atTop (nhds (a + bistableGammaZero a b σ)) := by
+  have hV := tendsto_lyapunovCycleInner_zero_of_mem_regionOfAttractionCycleInner hb hσ hz hz₀ hne
+  have hsub := (tendsto_const_nhds (x := a + bistableGammaZero a b σ)).sub hV
+  rw [sub_zero] at hsub; exact hsub.congr fun t ↦ by rw [lyapunovCycleInner_def]; ring
+
+/-- **Exponential decay of `lyapunovCycleOuter` on $\mathcal{A}_\ell''$**:
+$0 \le V_\ell''(z(t)) \le V_\ell''(z_0) e^{-4 b (a + \gamma_0) \gamma_0 t}$. -/
+theorem lyapunovCycleOuter_le_mul_exp_of_mem_regionOfAttractionCycleOuter {ω a b σ : ℝ}
+    (ha : 0 ≤ a) (hb : 0 < b) (hσ : -a ^ 2 * b ≤ σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycleOuter a b σ) {t : ℝ} (ht : 0 ≤ t) :
+    lyapunovCycleOuter a b σ (z t) ≤
+      lyapunovCycleOuter a b σ z₀ *
+        Real.exp (-4 * b * (a + bistableGammaZero a b σ) * bistableGammaZero a b σ * t) := by
+  let lam : ℝ := 4 * b * (a + bistableGammaZero a b σ) * bistableGammaZero a b σ
+  have hγ : 0 ≤ bistableGammaZero a b σ := bistableGammaZero_nonneg a b σ
+  have hadd_nn : 0 ≤ a + bistableGammaZero a b σ := add_nonneg ha hγ
+  have hV_cont : ContinuousOn (fun s ↦ lyapunovCycleOuter a b σ (z s)) (Ici 0) :=
+    ((continuousOn_norm_sq_Ici_of_bistable hz).sub continuousOn_const).sub continuousOn_const
+  have hVd : ∀ s ∈ Ici 0,
+      HasDerivWithinAt (fun u ↦ lyapunovCycleOuter a b σ (z u))
+        (2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2)) (Ici s) s :=
+    fun s hs ↦ hasDerivWithinAt_lyapunovCycleOuter_of_bistable_ode (hz.hasDerivWithinAt_Ici hs)
+  have hle : ∀ s ∈ Ici 0,
+      2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) ≤
+        -lam * lyapunovCycleOuter a b σ (z s) := fun s hs ↦ by
+    have hge := add_bistableGammaZero_le_norm_sq_of_le hb hσ hz hz₀ hs
+    have hV_nn := lyapunovCycleOuter_nonneg_of_mem_regionOfAttractionCycleOuter hge
+    have hfac : 2 * ‖z s‖ ^ 2 * radialGain a b σ (‖z s‖ ^ 2) =
+        -(2 * b * ‖z s‖ ^ 2 * (‖z s‖ ^ 2 - (a - bistableGammaZero a b σ))) *
+          lyapunovCycleOuter a b σ (z s) := by
+      rw [radialGain_eq_mul_roots hb hσ, lyapunovCycleOuter_def]; ring
+    rw [hfac]
+    have h1 : 2 * bistableGammaZero a b σ ≤ ‖z s‖ ^ 2 - (a - bistableGammaZero a b σ) := by linarith
+    have h2 : 2 * b * (a + bistableGammaZero a b σ) ≤ 2 * b * ‖z s‖ ^ 2 :=
+      mul_le_mul_of_nonneg_left hge (by positivity)
+    have hrate : lam ≤ 2 * b * ‖z s‖ ^ 2 * (‖z s‖ ^ 2 - (a - bistableGammaZero a b σ)) := by
+      calc lam = (2 * b * (a + bistableGammaZero a b σ)) * (2 * bistableGammaZero a b σ) := by
+            dsimp [lam]; ring
+        _ ≤ (2 * b * ‖z s‖ ^ 2) * (‖z s‖ ^ 2 - (a - bistableGammaZero a b σ)) :=
+            mul_le_mul h2 h1 (by positivity) (by positivity)
+        _ = 2 * b * ‖z s‖ ^ 2 * (‖z s‖ ^ 2 - (a - bistableGammaZero a b σ)) := by ring
+    exact mul_le_mul_of_nonneg_right (neg_le_neg hrate) hV_nn
+  have hbound := ODE.le_mul_exp_of_hasDerivWithinAt_le_neg_mul hV_cont hVd hle ht
+  have hexp_eq : -lam * (t - 0) =
+      -4 * b * (a + bistableGammaZero a b σ) * bistableGammaZero a b σ * t := by
+    dsimp [lam]; ring
+  rw [hz.apply_zero, hexp_eq] at hbound; exact hbound
+
+/-- For `z₀ ∈ regionOfAttractionCycleOuter a b σ` (`a > 0`, `b > 0`, `-a ^ 2 * b < σ`),
+`lyapunovCycleOuter a b σ (z t) → 0`. -/
+theorem tendsto_lyapunovCycleOuter_zero_of_mem_regionOfAttractionCycleOuter {ω a b σ : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hσ : -a ^ 2 * b < σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycleOuter a b σ) :
+    Filter.Tendsto (fun t ↦ lyapunovCycleOuter a b σ (z t)) Filter.atTop (nhds 0) := by
+  have hγ : 0 < bistableGammaZero a b σ := bistableGammaZero_pos hb hσ
+  have hadd : 0 < a + bistableGammaZero a b σ := add_bistableGammaZero_pos ha b σ
+  let c : ℝ := 4 * b * (a + bistableGammaZero a b σ) * bistableGammaZero a b σ
+  have hc : 0 < c := by positivity
+  have hkl : Filter.Tendsto (fun t ↦ lyapunovCycleOuter a b σ z₀ * Real.exp (-c * t))
+      Filter.atTop (nhds 0) := by
+    simpa only [one_mul] using (ODE.isClassKL_mul_exp one_pos hc).tendsto_right
+      (lyapunovCycleOuter_nonneg_of_mem_regionOfAttractionCycleOuter hz₀)
+  refine squeeze_zero'
+    ((eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦
+      lyapunovCycleOuter_nonneg_of_mem_regionOfAttractionCycleOuter
+        (mem_regionOfAttractionCycleOuter_of_mem hb hσ.le hz hz₀ ht))
+    ((eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦ ?_) hkl
+  have hbound :=
+    lyapunovCycleOuter_le_mul_exp_of_mem_regionOfAttractionCycleOuter ha.le hb hσ.le hz hz₀ ht
+  have heq : -4 * b * (a + bistableGammaZero a b σ) * bistableGammaZero a b σ * t = -c * t := by
+    dsimp [c]; ring
+  rw [← heq]; exact hbound
+
+/-- For `z₀ ∈ regionOfAttractionCycleOuter a b σ` (`a > 0`, `b > 0`, `-a ^ 2 * b < σ`),
+`‖z t‖ ^ 2 → a + γ₀`. -/
+theorem tendsto_norm_sq_add_bistableGammaZero_of_mem_regionOfAttractionCycleOuter {ω a b σ : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hσ : -a ^ 2 * b < σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycleOuter a b σ) :
+    Filter.Tendsto (fun t ↦ ‖z t‖ ^ 2) Filter.atTop (nhds (a + bistableGammaZero a b σ)) := by
+  have hV := tendsto_lyapunovCycleOuter_zero_of_mem_regionOfAttractionCycleOuter ha hb hσ hz hz₀
+  have hadd := (tendsto_const_nhds (x := a + bistableGammaZero a b σ)).add hV
+  rw [add_zero] at hadd; exact hadd.congr fun t ↦ by rw [lyapunovCycleOuter_def]; ring
+
+/-- For any `z₀ ∈ regionOfAttractionCycle a b σ` with `z₀ ≠ 0` (`a > 0`, `b > 0`, `-a ^ 2 * b < σ`),
+`‖z t‖ ^ 2 → a + γ₀`. -/
+theorem tendsto_norm_sq_add_bistableGammaZero_of_mem_regionOfAttractionCycle_of_ne_zero
+    {ω a b σ : ℝ} (ha : 0 < a) (hb : 0 < b) (hσ : -a ^ 2 * b < σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycle a b σ) (hne : z₀ ≠ 0) :
+    Filter.Tendsto (fun t ↦ ‖z t‖ ^ 2) Filter.atTop (nhds (a + bistableGammaZero a b σ)) := by
+  rw [regionOfAttractionCycle_eq_union hb hσ] at hz₀
+  exact hz₀.elim
+    (fun h ↦ tendsto_norm_sq_add_bistableGammaZero_of_mem_regionOfAttractionCycleInner
+      hb hσ.le hz h hne)
+    (tendsto_norm_sq_add_bistableGammaZero_of_mem_regionOfAttractionCycleOuter ha hb hσ hz)
+
+/-- In the bistable regime `-a ^ 2 * b < σ < 0`, for `z₀ ∈ regionOfAttractionCycle a b σ`,
+`‖z t‖ ^ 2 → a + γ₀`. -/
+theorem tendsto_norm_sq_add_bistableGammaZero_of_mem_regionOfAttractionCycle {ω a b σ : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hσ₁ : -a ^ 2 * b < σ) (hσ₂ : σ < 0)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycle a b σ) :
+    Filter.Tendsto (fun t ↦ ‖z t‖ ^ 2) Filter.atTop (nhds (a + bistableGammaZero a b σ)) := by
+  have hne : z₀ ≠ 0 := by
+    rintro rfl; rw [mem_regionOfAttractionCycle_iff, norm_zero, sq, mul_zero] at hz₀
+    exact (sub_bistableGammaZero_pos ha hb hσ₂).not_gt hz₀
+  exact tendsto_norm_sq_add_bistableGammaZero_of_mem_regionOfAttractionCycle_of_ne_zero
+    ha hb hσ₁ hz hz₀ hne
+
+/-- **Limit-cycle basin trajectory convergence**: for `z₀ ∈ regionOfAttractionCycle a b σ`
+(`a > 0`, `b > 0`, `-a ^ 2 * b < σ < 0`), `Metric.infDist (z t) (outerLimitCycle a b σ) → 0`
+as `t → ∞`. -/
+theorem tendsto_infDist_outerLimitCycle_zero_of_mem_regionOfAttractionCycle {ω a b σ : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hσ₁ : -a ^ 2 * b < σ) (hσ₂ : σ < 0)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∈ regionOfAttractionCycle a b σ) :
+    Filter.Tendsto (fun t ↦ Metric.infDist (z t) (outerLimitCycle a b σ))
+      Filter.atTop (nhds 0) := by
+  have hsq := tendsto_norm_sq_add_bistableGammaZero_of_mem_regionOfAttractionCycle
+    ha hb hσ₁ hσ₂ hz hz₀
+  simpa [outerLimitCycle_def] using
+    tendsto_infDist_circle_of_tendsto_norm_sq (add_bistableGammaZero_pos ha b σ) hsq
+
+/-- **Converse of limit-cycle basin convergence**: if `z₀ ∉ regionOfAttractionCycle a b σ`
+(`a > 0`, `b > 0`, `-a ^ 2 * b < σ`), `z` does not converge to `outerLimitCycle a b σ`. -/
+theorem not_tendsto_infDist_outerLimitCycle_zero_of_notMem_regionOfAttractionCycle {ω a b σ : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hσ : -a ^ 2 * b < σ)
+    {z₀ : EuclideanSpace ℝ (Fin 2)} {z : ℝ → EuclideanSpace ℝ (Fin 2)}
+    (hz : ODE.IsGlobalForwardODESol (bistableVectorField ω a b σ) univ z₀ z)
+    (hz₀ : z₀ ∉ regionOfAttractionCycle a b σ) :
+    ¬ Filter.Tendsto (fun t ↦ Metric.infDist (z t) (outerLimitCycle a b σ))
+        Filter.atTop (nhds 0) := by
+  rw [mem_regionOfAttractionCycle_iff, not_lt] at hz₀; intro hlim
+  have hsq_lim :=
+    tendsto_norm_sq_of_tendsto_infDist_circle_zero (add_bistableGammaZero_pos ha b σ) hlim
+  have hle : ∀ᶠ t in Filter.atTop, ‖z t‖ ^ 2 ≤ a - bistableGammaZero a b σ :=
+    (eventually_ge_atTop (0 : ℝ)).mono fun t ht ↦
+      norm_sq_le_sub_bistableGammaZero_of_le hb hσ.le hz hz₀ ht
+  have hadd_le_sub := le_of_tendsto hsq_lim hle
+  have hγ : 0 < bistableGammaZero a b σ := bistableGammaZero_pos hb hσ; linarith
+
+/-- **Exact limit-cycle basin in the bistable regime**: when `-a ^ 2 * b < σ < 0`
+(`a > 0`, `b > 0`), `limitCycleBasin (bistableFlow ω a b σ) (outerLimitCycle a b σ) =
+regionOfAttractionCycle a b σ`. -/
+theorem limitCycleBasin_bistableFlow {ω a b σ : ℝ}
+    (ha : 0 < a) (hb : 0 < b) (hσ₁ : -a ^ 2 * b < σ) (hσ₂ : σ < 0) :
+    limitCycleBasin (bistableFlow ω a b σ) (outerLimitCycle a b σ) =
+      regionOfAttractionCycle a b σ := by
+  ext z₀; rw [mem_limitCycleBasin_iff]
+  have hz := isGlobalForwardODESol_bistableFlow ω σ ha hb z₀
+  refine ⟨fun hlim ↦ ?_,
+    tendsto_infDist_outerLimitCycle_zero_of_mem_regionOfAttractionCycle ha hb hσ₁ hσ₂ hz⟩
+  by_contra hnot
+  exact not_tendsto_infDist_outerLimitCycle_zero_of_notMem_regionOfAttractionCycle
+    ha hb hσ₁ hz hnot hlim
+
+end Papers.arxiv_2404_03409

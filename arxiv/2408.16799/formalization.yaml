@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2408.16799"
+  description: "Lean 4 formalization of \"Replica Analysis for Ensemble Techniques in Variable Selection\" (arXiv:2408.16799)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Replica Analysis for Ensemble Techniques in Variable Selection"
+    authors:
+      - "Takashi Takahashi"
+    id: "https://arxiv.org/abs/2408.16799"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2408.16799"
+    source_category: "arxiv"
+    arxiv: "2408.16799"
+    arxiv_version: "v1"
+    submitted_date: "2024-08-29"
+    doi: "10.7566/JPSJ.94.031011"
+    venue: "J. Phys. Soc. Jpn. 94, 031011 (2025)"
+
+classification:
+  arxiv:
+    - "math.ST"
+    - "cond-mat.dis-nn"
+    - "cond-mat.stat-mech"
+    - "cs.IT"
+    - "math.IT"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

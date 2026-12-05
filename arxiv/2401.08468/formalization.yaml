@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2401.08468"
+  description: "Lean 4 formalization of \"Nonparametric Evaluation of Noisy ICA Solutions\" (arXiv:2401.08468v4)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Nonparametric Evaluation of Noisy ICA Solutions"
+    authors:
+      - "Syamantak Kumar"
+      - "Purnamrita Sarkar"
+      - "Peter Bickel"
+      - "Derek Bean"
+    id: "https://arxiv.org/abs/2401.08468"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2401.08468"
+    source_category: "arxiv"
+    arxiv: "2401.08468"
+    arxiv_version: "v4"
+    submitted_date: "2026-02-06"
+    updated_date: "2026-02-09"
+    doi: "10.52202/079017-4217"
+    venue: "Advances in Neural Information Processing Systems, 37, pp.132647-132690 (2024)"
+    note: "source_tarball_sha256=27271068a308d828e99ec5082a8a1b6d20ed557f9006fab867d17f58eb1eb1ab"
+
+classification:
+  arxiv:
+    - "math.ST"
+    - "cs.LG"
+    - "eess.SP"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

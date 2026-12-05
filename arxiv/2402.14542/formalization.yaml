@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2402_14542"
+  description: "Lean 4 formalization of \"Extending the definition of single and set tolerances\" (arXiv:2402.14542v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Extending the definition of single and set tolerances"
+    authors:
+      - "Gerold Jäger"
+      - "Marcel Turkensteen"
+    id: "arxiv:2402.14542"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2402.14542v1"
+    source_category: "arxiv"
+    arxiv: "2402.14542"
+    arxiv_version: "v1"
+    language: "en"
+    note: "arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Listed on arXiv as \"Extending the definition of set tolerances\" (arXiv:2402.14542v1); titled \"Extending the definition of single and set tolerances\" in the LaTeX source."
+
+classification:
+  arxiv:
+    - "cs.DM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,350 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Ruddarraju Amrutha, Pratyusha
+   Chattopadhyay, "Equality of elementary symplectic group and symplectic group",
+   arXiv:2412.10696, https://arxiv.org/abs/2412.10696. Original paper copyright (c) 2024 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2412_10696.Defs
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+import Mathlib.Algebra.Polynomial.Div
+import Mathlib.Algebra.Polynomial.Eval.Coeff
+
+/-!
+# Base-Change Notation and Polynomial `X`-Ideal Intersection
+
+Section 3 base-change notation (`phiBaseChange`, `SpPhiPoly`, `ESpPhiPoly`) and Lemma 3.5
+(`lemma_ESp_cap_Sp_X`: `ESp_{2n}(R[X], (X)) = ESp_{2n}(R[X]) ∩ Sp_{2n}(R[X], (X))`) for
+Amrutha–Chattopadhyay (`arXiv:2412.10696`), together with the `(X)`-ideal characterization
+lemmas `mem_ideal_span_X_iff_eval_zero` and `sub_C_eval_zero_mem_ideal_span_X`, splitting lemma
+`mul_inv_map_evalZeroPoly_mem_ESpStdRel`, and nontriviality witness
+`exists_mem_ESpStdRel_rat_poly_X_ne_one`.
+Verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+-/
+
+public section
+
+namespace Papers.arxiv_2412_10696
+
+open Matrix Matrix.GeneralLinearGroup
+
+/-! ## 1. Base-change notation over `Polynomial R` -/
+
+section BaseChangeNotation
+
+/-- Entrywise base change `φ ⊗ R[X]` of a `2n × 2n` matrix `φ` over `R` to `Polynomial R`. -/
+noncomputable def phiBaseChange {n : ℕ} {R : Type*} [CommRing R]
+    (φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R) :
+    Matrix (Fin (2 * n)) (Fin (2 * n)) (Polynomial R) :=
+  φ.map Polynomial.C
+
+/-- Definitional characterization of `phiBaseChange`. -/
+theorem phiBaseChange_def {n : ℕ} {R : Type*} [CommRing R]
+    (φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R) :
+    phiBaseChange φ = φ.map Polynomial.C := by
+  rfl
+
+/-- Entrywise evaluation of `phiBaseChange φ`. -/
+@[simp] theorem phiBaseChange_apply {n : ℕ} {R : Type*} [CommRing R]
+    (φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R) (i j : Fin (2 * n)) :
+    phiBaseChange φ i j = Polynomial.C (φ i j) := by
+  rfl
+
+/-- Determinant of the polynomial base change `φ ⊗ R[X]`. -/
+@[simp] theorem det_phiBaseChange {n : ℕ} {R : Type*} [CommRing R]
+    (φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R) :
+    (phiBaseChange φ).det = Polynomial.C φ.det := by
+  rw [phiBaseChange_def]
+  exact (RingHom.map_det Polynomial.C φ).symm
+
+/-- Base change preserves the alternating property of a `2n × 2n` matrix. -/
+theorem isAlternating_phiBaseChange {n : ℕ} {R : Type*} [CommRing R]
+    {φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R} (hφ : φ.IsAlternating) :
+    (phiBaseChange φ).IsAlternating := by
+  rw [phiBaseChange_def]
+  exact hφ.map Polynomial.C
+
+/-- Base change preserves invertibility of the determinant. -/
+theorem isUnit_det_phiBaseChange {n : ℕ} {R : Type*} [CommRing R]
+    {φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R} (hdet : IsUnit φ.det) :
+    IsUnit (phiBaseChange φ).det := by
+  rw [det_phiBaseChange]
+  exact hdet.map Polynomial.C
+
+/-- Base change commutes with taking the Pfaffian. -/
+theorem pfaffian_phiBaseChange {n : ℕ} {R : Type*} [CommRing R]
+    {φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R} (hφ : φ.IsAlternating) :
+    (isAlternating_phiBaseChange hφ).pfaffian = Polynomial.C hφ.pfaffian := by
+  have heq : (isAlternating_phiBaseChange hφ).pfaffian = (hφ.map Polynomial.C).pfaffian :=
+    Matrix.IsAlternating.pfaffian_eq_of_eq _ _ rfl fun i j ↦ phiBaseChange_apply φ i j
+  rw [heq]
+  exact hφ.map_pfaffian Polynomial.C
+
+/-- The form-preserving symplectic group `Sp_{φ ⊗ R[X]}(R[X]) ≤ GL_{2n}(R[X])`. -/
+noncomputable def SpPhiPoly (n : ℕ) (R : Type*) [CommRing R]
+    (φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R) :
+    Subgroup (GL (Fin (2 * n)) (Polynomial R)) :=
+  SpPhi n (Polynomial R) (phiBaseChange φ)
+
+/-- Definitional characterization of `SpPhiPoly`. -/
+theorem SpPhiPoly_def (n : ℕ) (R : Type*) [CommRing R]
+    (φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R) :
+    SpPhiPoly n R φ = SpPhi n (Polynomial R) (phiBaseChange φ) := by
+  rfl
+
+/-- Membership criterion for `SpPhiPoly`. -/
+@[simp] theorem mem_SpPhiPoly_iff {n : ℕ} {R : Type*} [CommRing R]
+    {φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R}
+    {g : GL (Fin (2 * n)) (Polynomial R)} :
+    g ∈ SpPhiPoly n R φ ↔
+      (g : Matrix (Fin (2 * n)) (Fin (2 * n)) (Polynomial R))ᵀ * phiBaseChange φ *
+        (g : Matrix (Fin (2 * n)) (Fin (2 * n)) (Polynomial R)) = phiBaseChange φ := by
+  rw [SpPhiPoly_def, mem_SpPhi_iff]
+
+/-- The elementary symplectic group `ESp_{φ ⊗ R[X]}(R[X]) ≤ GL_{2n}(R[X])` generated by
+`C_{φ ⊗ R[X]}(v)` and `R_{φ ⊗ R[X]}(v)` for `v : Fin (2n - 1) → Polynomial R`. -/
+noncomputable def ESpPhiPoly {n : ℕ} (hn : 1 ≤ n) {R : Type*} [CommRing R]
+    {φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R}
+    (hφ : φ.IsAlternating) (hdet : IsUnit φ.det) :
+    Subgroup (GL (Fin (2 * n)) (Polynomial R)) :=
+  ESpPhi hn (isAlternating_phiBaseChange hφ) (isUnit_det_phiBaseChange hdet)
+
+/-- Definitional characterization of `ESpPhiPoly`. -/
+theorem ESpPhiPoly_def {n : ℕ} (hn : 1 ≤ n) {R : Type*} [CommRing R]
+    {φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R}
+    (hφ : φ.IsAlternating) (hdet : IsUnit φ.det) :
+    ESpPhiPoly hn hφ hdet =
+      ESpPhi hn (isAlternating_phiBaseChange hφ) (isUnit_det_phiBaseChange hdet) := by
+  rfl
+
+/-- Membership criterion for `ESpPhiPoly`. -/
+@[simp] theorem mem_ESpPhiPoly_iff {n : ℕ} (hn : 1 ≤ n) {R : Type*} [CommRing R]
+    {φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R}
+    (hφ : φ.IsAlternating) (hdet : IsUnit φ.det)
+    {g : GL (Fin (2 * n)) (Polynomial R)} :
+    g ∈ ESpPhiPoly hn hφ hdet ↔
+      g ∈ ESpPhi hn (isAlternating_phiBaseChange hφ) (isUnit_det_phiBaseChange hdet) :=
+  Iff.rfl
+
+/-- Subgroup containment `ESp_{φ ⊗ R[X]}(R[X]) ≤ Sp_{φ ⊗ R[X]}(R[X])`. -/
+theorem ESpPhiPoly_le_SpPhiPoly {n : ℕ} (hn : 1 ≤ n) {R : Type*} [CommRing R]
+    {φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R}
+    (hφ : φ.IsAlternating) (hdet : IsUnit φ.det) :
+    ESpPhiPoly hn hφ hdet ≤ SpPhiPoly n R φ := by
+  rw [ESpPhiPoly_def, SpPhiPoly_def]
+  exact ESpPhi_le_SpPhi hn (isAlternating_phiBaseChange hφ) (isUnit_det_phiBaseChange hdet)
+
+/-- Generator `C_{φ ⊗ R[X]}(v)` belongs to `ESpPhiPoly`. -/
+theorem vasersteinC_mem_ESpPhiPoly {n : ℕ} (hn : 1 ≤ n) {R : Type*} [CommRing R]
+    {φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R}
+    (hφ : φ.IsAlternating) (hdet : IsUnit φ.det)
+    (v : Fin (2 * n - 1) → Polynomial R) :
+    vasersteinC hn (isAlternating_phiBaseChange hφ) (isUnit_det_phiBaseChange hdet) v ∈
+      ESpPhiPoly hn hφ hdet :=
+  vasersteinC_mem_ESpPhi hn (isAlternating_phiBaseChange hφ) (isUnit_det_phiBaseChange hdet) v
+
+/-- Generator `R_{φ ⊗ R[X]}(v)` belongs to `ESpPhiPoly`. -/
+theorem vasersteinR_mem_ESpPhiPoly {n : ℕ} (hn : 1 ≤ n) {R : Type*} [CommRing R]
+    {φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R}
+    (hφ : φ.IsAlternating) (hdet : IsUnit φ.det)
+    (v : Fin (2 * n - 1) → Polynomial R) :
+    vasersteinR hn (isAlternating_phiBaseChange hφ) (isUnit_det_phiBaseChange hdet) v ∈
+      ESpPhiPoly hn hφ hdet :=
+  vasersteinR_mem_ESpPhi hn (isAlternating_phiBaseChange hφ) (isUnit_det_phiBaseChange hdet) v
+
+/-- Universal subgroup bound for `ESpPhiPoly`. -/
+theorem ESpPhiPoly_le_iff {n : ℕ} (hn : 1 ≤ n) {R : Type*} [CommRing R]
+    {φ : Matrix (Fin (2 * n)) (Fin (2 * n)) R}
+    (hφ : φ.IsAlternating) (hdet : IsUnit φ.det)
+    {H : Subgroup (GL (Fin (2 * n)) (Polynomial R))} :
+    ESpPhiPoly hn hφ hdet ≤ H ↔
+      ∀ v : Fin (2 * n - 1) → Polynomial R,
+        vasersteinC hn (isAlternating_phiBaseChange hφ) (isUnit_det_phiBaseChange hdet) v ∈ H ∧
+        vasersteinR hn (isAlternating_phiBaseChange hφ) (isUnit_det_phiBaseChange hdet) v ∈ H := by
+  rw [ESpPhiPoly_def, ESpPhi_le_iff]
+
+end BaseChangeNotation
+
+/-! ## 2. Polynomial `(X)`-ideal intersection in `ESp_{2n}(R[X])` -/
+
+section PolynomialXIdeal
+
+/-- A polynomial belongs to the ideal `(X)` over `R` if and only if its constant term `p.eval 0`
+vanishes. -/
+theorem mem_ideal_span_X_iff_eval_zero {R : Type*} [CommRing R] (p : Polynomial R) :
+    p ∈ Ideal.span {(Polynomial.X : Polynomial R)} ↔ p.eval 0 = 0 := by
+  rw [Ideal.mem_span_singleton, Polynomial.X_dvd_iff, Polynomial.coeff_zero_eq_eval_zero]
+
+/-- Subtracting the constant term `C (p.eval 0)` places any polynomial in `(X)`. -/
+theorem sub_C_eval_zero_mem_ideal_span_X {R : Type*} [CommRing R] (p : Polynomial R) :
+    p - Polynomial.C (p.eval 0) ∈ Ideal.span {(Polynomial.X : Polynomial R)} := by
+  rw [mem_ideal_span_X_iff_eval_zero, Polynomial.eval_sub, Polynomial.eval_C, sub_self]
+
+/-- Reducing an invertible matrix over `Polynomial R` modulo `(X)` yields the identity if and only
+if evaluating at `X = 0` yields the identity. -/
+theorem map_quotient_mk_span_X_eq_one_iff {n : ℕ} {R : Type*} [CommRing R]
+    (g : GL (Fin (2 * n)) (Polynomial R)) :
+    GeneralLinearGroup.map
+        (Ideal.Quotient.mk (Ideal.span {(Polynomial.X : Polynomial R)})) g = 1 ↔
+      GeneralLinearGroup.map (Polynomial.evalRingHom (0 : R)) g = 1 := by
+  rw [GeneralLinearGroup.ext_iff, GeneralLinearGroup.ext_iff]
+  refine forall₂_congr fun i j ↦ ?_
+  simp only [GeneralLinearGroup.map_apply, Units.val_one, Matrix.one_apply]
+  by_cases hij : i = j <;> simp only [hij, ↓reduceIte]
+  · rw [← map_one (Ideal.Quotient.mk (Ideal.span {(Polynomial.X : Polynomial R)})),
+      Ideal.Quotient.eq, mem_ideal_span_X_iff_eval_zero, Polynomial.eval_sub,
+      Polynomial.eval_one, sub_eq_zero]
+    rfl
+  · rw [Ideal.Quotient.eq_zero_iff_mem, mem_ideal_span_X_iff_eval_zero]
+    rfl
+
+/-- Membership in the principal congruence subgroup `Sp_{2n}(R[X], (X))` is equivalent to
+preserving the standard symplectic form and evaluating to the identity at `X = 0`. -/
+theorem mem_SpStdRel_span_X_iff {n : ℕ} {R : Type*} [CommRing R]
+    (g : GL (Fin (2 * n)) (Polynomial R)) :
+    g ∈ SpStdRel n (Polynomial R) (Ideal.span {(Polynomial.X : Polynomial R)}) ↔
+      g ∈ SpStd n (Polynomial R) ∧
+        GeneralLinearGroup.map (Polynomial.evalRingHom (0 : R)) g = 1 := by
+  rw [mem_SpStdRel_iff, map_quotient_mk_span_X_eq_one_iff]
+
+/-- The constant-term endomorphism `p ↦ C (p.eval 0)` on `Polynomial R`. -/
+noncomputable def evalZeroPoly (R : Type*) [CommRing R] : Polynomial R →+* Polynomial R :=
+  Polynomial.C.comp (Polynomial.evalRingHom 0)
+
+/-- Definitional characterization of `evalZeroPoly`. -/
+theorem evalZeroPoly_def (R : Type*) [CommRing R] :
+    evalZeroPoly R = Polynomial.C.comp (Polynomial.evalRingHom 0) := by
+  rfl
+
+/-- Application formula for `evalZeroPoly`. -/
+@[simp] theorem evalZeroPoly_apply (R : Type*) [CommRing R] (p : Polynomial R) :
+    evalZeroPoly R p = Polynomial.C (p.eval 0) := by
+  rfl
+
+/-- Scalar extension along `Polynomial.C` maps `ESpStd n R` into `ESpStd n (Polynomial R)`. -/
+theorem map_C_mem_ESpStd {n : ℕ} {R : Type*} [CommRing R] {g : GL (Fin (2 * n)) R}
+    (hg : g ∈ ESpStd n R) :
+    GeneralLinearGroup.map Polynomial.C g ∈ ESpStd n (Polynomial R) := by
+  rw [mem_ESpStd_iff] at hg ⊢
+  exact map_symplecticElemSubgroup_le Polynomial.C (Subgroup.mem_map_of_mem _ hg)
+
+/-- Evaluating at `0` maps `ESpStd n (Polynomial R)` into `ESpStd n R`. -/
+theorem map_evalZero_mem_ESpStd {n : ℕ} {R : Type*} [CommRing R]
+    {g : GL (Fin (2 * n)) (Polynomial R)} (hg : g ∈ ESpStd n (Polynomial R)) :
+    GeneralLinearGroup.map (Polynomial.evalRingHom 0) g ∈ ESpStd n R := by
+  rw [mem_ESpStd_iff] at hg ⊢
+  exact map_symplecticElemSubgroup_le (Polynomial.evalRingHom (0 : R))
+    (Subgroup.mem_map_of_mem _ hg)
+
+private theorem map_evalZeroPoly_mem_ESpStd {n : ℕ} {R : Type*} [CommRing R]
+    {g : GL (Fin (2 * n)) (Polynomial R)} (hg : g ∈ ESpStd n (Polynomial R)) :
+    GeneralLinearGroup.map (Polynomial.C.comp (Polynomial.evalRingHom (0 : R))) g ∈
+      ESpStd n (Polynomial R) := by
+  rw [GeneralLinearGroup.map_comp, MonoidHom.comp_apply]
+  exact map_C_mem_ESpStd (map_evalZero_mem_ESpStd hg)
+
+/-- For every `g ∈ ESp_{2n}(R[X])`, the quotient `g * (g(0))⁻¹` lies in the relative elementary
+symplectic group `ESp_{2n}(R[X], (X))`. -/
+theorem mul_inv_map_evalZeroPoly_mem_ESpStdRel {n : ℕ} {R : Type*} [CommRing R]
+    {g : GL (Fin (2 * n)) (Polynomial R)} (hg : g ∈ ESpStd n (Polynomial R)) :
+    g * (GeneralLinearGroup.map (Polynomial.C.comp (Polynomial.evalRingHom (0 : R))) g)⁻¹ ∈
+      ESpStdRel n (Polynomial R) (Ideal.span {(Polynomial.X : Polynomial R)}) := by
+  let π : GL (Fin (2 * n)) (Polynomial R) →* GL (Fin (2 * n)) (Polynomial R) :=
+    GeneralLinearGroup.map (Polynomial.C.comp (Polynomial.evalRingHom (0 : R)))
+  change g * (π g)⁻¹ ∈ ESpStdRel n (Polynomial R) (Ideal.span {(Polynomial.X : Polynomial R)})
+  rw [mem_ESpStd_iff, symplecticElemSubgroup_def] at hg
+  induction hg using Subgroup.closure_induction with
+  | mem y hy =>
+    rcases hy with ⟨i, j, hij, p, rfl⟩
+    have hsplit : symplecticElemUnit hij p =
+        symplecticElemUnit hij (p - Polynomial.C (p.eval 0)) *
+          symplecticElemUnit hij (Polynomial.C (p.eval 0)) := by
+      rw [← symplecticElemUnit_add, sub_add_cancel]
+    have hpi : π (symplecticElemUnit hij p) =
+        symplecticElemUnit hij (Polynomial.C (p.eval 0)) := by
+      dsimp [π]
+      rw [map_symplecticElemUnit, map_symplecticElemUnit]
+      rfl
+    rw [hpi, hsplit, mul_inv_cancel_right, mem_ESpStdRel_iff]
+    exact symplecticElemUnit_mem_relSymplecticElemSubgroup hij (sub_C_eval_zero_mem_ideal_span_X p)
+  | one =>
+    rw [map_one, inv_one, mul_one]
+    exact Subgroup.one_mem _
+  | mul x y hx _ ihx ihy =>
+    have hx' : x ∈ ESpStd n (Polynomial R) := by
+      rwa [mem_ESpStd_iff, symplecticElemSubgroup_def]
+    have hπx : π x ∈ symplecticElemSubgroup n (Polynomial R) :=
+      (mem_ESpStd_iff).mp (map_evalZeroPoly_mem_ESpStd hx')
+    have hid : (x * y) * (π (x * y))⁻¹ =
+        (x * (π x)⁻¹) * ((π x) * (y * (π y)⁻¹) * (π x)⁻¹) := by
+      rw [map_mul, _root_.mul_inv_rev]
+      group
+    rw [hid]
+    refine Subgroup.mul_mem _ ihx ?_
+    rw [mem_ESpStdRel_iff] at ihy ⊢
+    exact relSymplecticElemSubgroup_conj_mem hπx ihy
+  | inv x hx ihx =>
+    have hx' : x ∈ ESpStd n (Polynomial R) := by
+      rwa [mem_ESpStd_iff, symplecticElemSubgroup_def]
+    have hπx : (π x)⁻¹ ∈ symplecticElemSubgroup n (Polynomial R) :=
+      Subgroup.inv_mem _ ((mem_ESpStd_iff).mp (map_evalZeroPoly_mem_ESpStd hx'))
+    have hid : x⁻¹ * (π x⁻¹)⁻¹ = (π x)⁻¹ * (x * (π x)⁻¹)⁻¹ * π x := by
+      rw [map_inv, inv_inv]
+      group
+    rw [hid]
+    have ihinv : (x * (π x)⁻¹)⁻¹ ∈
+        ESpStdRel n (Polynomial R) (Ideal.span {(Polynomial.X : Polynomial R)}) :=
+      Subgroup.inv_mem _ ihx
+    rw [mem_ESpStdRel_iff] at ihinv ⊢
+    simpa only [inv_inv] using relSymplecticElemSubgroup_conj_mem hπx ihinv
+
+/-- Over any commutative ring `R`, the relative elementary symplectic group
+`ESp_{2n}(R[X], (X))` equals `ESp_{2n}(R[X]) ∩ Sp_{2n}(R[X], (X))`. -/
+theorem lemma_ESp_cap_Sp_X (n : ℕ) (R : Type*) [CommRing R] :
+    ESpStdRel n (Polynomial R) (Ideal.span {(Polynomial.X : Polynomial R)}) =
+      ESpStd n (Polynomial R) ⊓
+        SpStdRel n (Polynomial R) (Ideal.span {(Polynomial.X : Polynomial R)}) := by
+  apply le_antisymm
+  · refine le_inf ?_ ?_
+    · rw [ESpStdRel_def, ESpStd_def]
+      exact relSymplecticElemSubgroup_le_symplecticElemSubgroup _
+    · rw [ESpStdRel_def, SpStdRel_def, SpPhiRel_def, psiMatrix_def]
+      exact relSymplecticElemSubgroup_le_formCongruenceSubgroup _
+  · rintro g ⟨hgE, hgSp⟩
+    have hev : GeneralLinearGroup.map (Polynomial.evalRingHom (0 : R)) g = 1 :=
+      (mem_SpStdRel_span_X_iff g).mp hgSp |>.2
+    have hπ :
+        GeneralLinearGroup.map (Polynomial.C.comp (Polynomial.evalRingHom (0 : R))) g = 1 := by
+      rw [GeneralLinearGroup.map_comp, MonoidHom.comp_apply, hev, map_one]
+    have hmem := mul_inv_map_evalZeroPoly_mem_ESpStdRel hgE
+    rwa [hπ, inv_one, mul_one] at hmem
+
+/-- Nontriviality example: `se_{1,0}(X)` is a non-identity element of `ESp_4(ℚ[X], (X))`. -/
+theorem exists_mem_ESpStdRel_rat_poly_X_ne_one :
+    ∃ g ∈ ESpStdRel 2 (Polynomial ℚ) (Ideal.span {(Polynomial.X : Polynomial ℚ)}), g ≠ 1 := by
+  have h10 : (⟨1, by omega⟩ : Fin (2 * 2)) ≠ ⟨0, by omega⟩ := by decide
+  refine ⟨seUnit h10 (Polynomial.X : Polynomial ℚ), ?_, ?_⟩
+  · rw [mem_ESpStdRel_iff, seUnit_def]
+    exact symplecticElemUnit_mem_relSymplecticElemSubgroup h10
+      (Ideal.subset_span (Set.mem_singleton _))
+  · intro h1
+    have h10_entry := congrArg
+      (fun m : GL (Fin (2 * 2)) (Polynomial ℚ) ↦
+        (m : Matrix (Fin (2 * 2)) (Fin (2 * 2)) (Polynomial ℚ)) ⟨1, by omega⟩ ⟨0, by omega⟩) h1
+    simp only [coe_seUnit, symplecticElemMatrix_apply, Units.val_one, Matrix.one_apply] at h10_entry
+    have hflip : (⟨1, by omega⟩ : Fin (2 * 2)) = symplecticPairFlip ⟨0, by omega⟩ := by
+      rw [symplecticPairFlip_def]
+      rfl
+    simp only [← hflip, ne_eq, not_true_eq_false, false_and, ↓reduceIte, sub_zero, Fin.ext_iff,
+      one_ne_zero, zero_add] at h10_entry
+    exact Polynomial.X_ne_zero h10_entry
+
+end PolynomialXIdeal
+
+end Papers.arxiv_2412_10696

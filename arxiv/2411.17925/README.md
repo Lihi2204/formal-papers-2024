@@ -1,0 +1,98 @@
+# Stability and Synchronization of Kuramoto Oscillators (`arXiv:2411.17925v1`)
+
+Lean 4 formalization of Abhiram Gorle, *Stability and Synchronization of Kuramoto Oscillators* (`arXiv:2411.17925v1`).
+
+## Formalization Notes
+
+This section records mathematical discrepancies identified in the compiled LaTeX source (`main.tex`) of Abhiram Gorle, *Stability and Synchronization of Kuramoto Oscillators* (`arXiv:2411.17925v1`), together with Lean 4 counterexamples and repaired statements.
+
+### 1. Laplacian Expansion of $1 - r^2$ (`main.tex`, Section 2.1, line 200)
+
+- **Source statement (`arXiv:2411.17925v1`, `main.tex`, line 200)**:
+  For $N$ oscillators with phases $\theta = (\theta_1, \dots, \theta_N)^T$, order parameter $r = \left|\frac{1}{N}\sum_{j=1}^N e^{i\theta_j}\right|$, and complete-graph Laplacian $L = N I_N - \mathbf{1}_N \mathbf{1}_N^T$, the text states
+  $$1 - r^2 = \frac{1}{N}\bigl(\cos(\theta)^T L \cos(\theta) + \sin(\theta)^T L \sin(\theta)\bigr).$$
+- **Mathematical discrepancy**:
+  Expanding $\cos(\theta)^T L \cos(\theta) + \sin(\theta)^T L \sin(\theta) = \frac{1}{2}\sum_{i,j=1}^N \bigl((\cos\theta_i - \cos\theta_j)^2 + (\sin\theta_i - \sin\theta_j)^2\bigr) = N^2(1 - r^2)$ shows that the prefactor is $1/N^2$ rather than $1/N$ (or equivalently $4/N^2$ when written via $\left\|\sin(B^T \theta / 2)\right\|_2^2$, as on line 287).
+- **Lean counterexample**:
+  `Papers.arxiv_2411_17925.erratum_orderParameter_sq_line200_counterexample` in [`GraphLaplacianSetup.lean`](Papers/arxiv_2411_17925/GraphLaplacianSetup.lean) takes $N = 2$ (`Fin 2`), $G = \top$, and $\theta = (0, \pi)$, where $r(\theta)^2 = 0$ whereas $1 - \frac{1}{2}\bigl(\cos(\theta)^T L \cos(\theta) + \sin(\theta)^T L \sin(\theta)\bigr) = -1 \ne 0$.
+- **Repaired statement**:
+  `Papers.arxiv_2411_17925.one_sub_orderParameter_sq_eq` in [`GraphLaplacianSetup.lean`](Papers/arxiv_2411_17925/GraphLaplacianSetup.lean) proves $1 - r(\theta)^2 = \frac{1}{N^2}\bigl(\cos(\theta)^T L \cos(\theta) + \sin(\theta)^T L \sin(\theta)\bigr)$.
+
+### 2. Factor of $\sqrt{N}$ in the $L^2$-Norm Fixed-Point Existence Bound $K_L$ (`main.tex`, Sections 2.3–2.4, lines 318–332)
+
+- **Source statement (`arXiv:2411.17925v1`, `main.tex`, lines 318–332)**:
+  For a connected graph $G$ with Laplacian algebraic connectivity $\lambda_2(L) > 0$ and zero-mean frequencies $\omega \in \mathbf{1}_N^\perp$, the text bounds the $L^2$ norm of the fixed-point map by $\frac{\pi}{4}\sqrt{N}$ and states that for
+  $$K \ge K_L := 2\,\frac{\sqrt{N}\,\|\omega\|_2}{\lambda_2(L)},$$
+  there exists at least one equilibrium $\theta^*$ satisfying $|\theta_i^*| < \pi/4$ or $|(B^T \theta^*)_e| < \pi/2$.
+- **Mathematical discrepancy**:
+  Enforcing $\|\theta\|_2 \le \frac{\pi}{4}\sqrt{N}$ does not imply $\|\theta\|_\infty \le \frac{\pi}{4}$ or $|(B^T \theta)_e| \le \frac{\pi}{2}$ (a vector of $L^2$ norm $\frac{\pi}{4}\sqrt{N}$ can concentrate on a single coordinate up to $\frac{\pi}{4}\sqrt{N}$), and for large $N$ the threshold $2\frac{\sqrt{N}\|\omega\|_2}{\lambda_2(L)}$ falls strictly below the minimum coupling required for any equilibrium to exist. Requiring $\|\theta\|_2 \le \frac{\pi}{4}$ (which guarantees $\|\theta\|_\infty \le \frac{\pi}{4}$ and $|(B^T \theta)_e| \le \frac{\pi}{2\sqrt{2}} < \frac{\pi}{2}$) yields the sufficient threshold $K \ge 2\frac{N \|\omega\|_2}{\lambda_2(L)}$ (or $K \ge \sqrt{2}\frac{N \|\omega\|_2}{\lambda_2(L)}$ for edge differences in $[-\pi/2, \pi/2]$).
+- **Lean counterexample**:
+  `Papers.arxiv_2411_17925.erratum_fixedPoint_KL_counterexample` in [`FixedPointBounds.lean`](Papers/arxiv_2411_17925/FixedPointBounds.lean) constructs $N = 100$ (`Fin 100`), $G = \top$ ($\lambda_2(L) = 100$), and $\omega = (1, -1, 0, \dots, 0)$ ($\sum_i \omega_i = 0$, $\|\omega\|_2 = \sqrt{2}$). Here $K_L = 2\frac{10\sqrt{2}}{100} = \frac{\sqrt{2}}{5} < \frac{1}{2}$, yet at $K = \frac{1}{2} \ge K_L$ no equilibrium $\theta \in \mathbb{R}^{100}$ exists because $\omega_0 - \omega_1 = 2$ exceeds the maximum restoring coupling $\frac{K}{100}\sum_j (\sin(\theta_0 - \theta_j) - \sin(\theta_1 - \theta_j)) \le 1$.
+- **Repaired statements**:
+  `Papers.arxiv_2411_17925.exists_stable_fixedPoint_of_ge` ($K \ge 2\frac{N \|\omega\|_2}{\lambda_2(G)}$) and `Papers.arxiv_2411_17925.exists_edge_cohesive_fixedPoint_of_ge` ($K \ge \sqrt{2}\frac{N \|\omega\|_2}{\lambda_2(G)}$) in [`FixedPointBounds.lean`](Papers/arxiv_2411_17925/FixedPointBounds.lean).
+
+### 3. Monotonicity of the Order Parameter for Heterogeneous Frequencies (`main.tex`, Section 2.4, line 342)
+
+- **Source statement (`arXiv:2411.17925v1`, `main.tex`, lines 336–342)**:
+  For non-identical frequencies $\omega_i$ and coupling $K \ge \frac{\pi^2}{4}\frac{N \lambda_{\max}(L)\|\omega\|_2}{\lambda_2(L)^2}$, item 2 states that there is a unique stable fixed point (up to $\mathrm{span}(\mathbf{1}_N)$) and that "the order parameter is strictly increasing under this stronger coupling condition".
+- **Mathematical discrepancy**:
+  While $r(t)^2$ satisfies $\frac{d}{dt}(r(t)^2) = \frac{2}{KN}\|\dot{\theta}(t)\|_2^2 \ge 0$ in the identical-frequency case ($\omega = 0$), for heterogeneous frequencies $\omega \ne 0$ the unique stable equilibrium $\theta^*$ has distinct phases ($r(\theta^*) < 1$), so trajectories initialized closer to phase alignment ($r(\theta(0)) > r(\theta^*)$) inside the cohesive region decrease in $r(t)$ as they relax toward $\theta^*$.
+- **Lean counterexample**:
+  `Papers.arxiv_2411_17925.erratum_orderParameter_strictlyIncreasing_counterexample` in [`FixedPointBounds.lean`](Papers/arxiv_2411_17925/FixedPointBounds.lean) takes $N = 2$ (`Fin 2`), $G = \top$, $\omega = (1, -1)$, $K = 100 > \frac{\pi^2}{4}\frac{2 \cdot 2 \sqrt{2}}{4}$, and $\theta(0) = \bigl(\frac{1}{2}\arcsin(1/100), 0\bigr)$ (with $|\theta_i(0)| < \pi/4$), proving $\left.\frac{d}{dt}\bigl(r(\theta(t))^2\bigr)\right|_{t=0} < 0$.
+- **Repaired statement**:
+  `Papers.arxiv_2411_17925.hasDerivAt_orderParameter_sq_identical` and `Papers.arxiv_2411_17925.deriv_orderParameter_sq_identical_pos_of_ne_zero` in [`FixedPointBounds.lean`](Papers/arxiv_2411_17925/FixedPointBounds.lean) establish strict increase of $r(t)^2$ away from equilibrium when $\omega = 0$.
+
+### 4. Exponential Convergence Rate $\sqrt{K \sin(2\epsilon)}$ vs. $K \sin(2\epsilon)$ (`main.tex`, Section 3.5, line 1148)
+
+- **Source statement (`arXiv:2411.17925v1`, `main.tex`, Section 3.5, Result 3, line 1148)**:
+  Under the hypotheses of Result 3 ($\theta(0) \in \Delta(\epsilon)$ with $\epsilon \in (0, \pi/4)$ and $N |\omega_i - \omega_j| < 2 K \cos(2\epsilon)$), the convergence bound for $\delta(t) = \dot{\theta}(t) - \frac{1}{N}\sum_{k=1}^N \omega_k \mathbf{1}_N$ is stated with exponent $-\sqrt{K \sin(2\epsilon)}\, t$.
+- **Mathematical discrepancy**:
+  In the Lyapunov dissipation inequality $\frac{d}{dt}\bigl(\|\delta(t)\|_2^2\bigr) \le -K \sin(2\epsilon)\,\|\delta(t)\|_2^2$ (`main.tex`, line 1176; the sharp bound is $-2 K \sin(2\epsilon)\,\|\delta(t)\|_2^2$), dividing by $2\|\delta(t)\|_2$ yields an exponential decay rate proportional to $K \sin(2\epsilon)$ rather than $\sqrt{K \sin(2\epsilon)}$. Whenever $0 < K \sin(2\epsilon) < 1$, we have $\sqrt{K \sin(2\epsilon)} > K \sin(2\epsilon)$, so $e^{-K\sin(2\epsilon)\,t}$ decays strictly more slowly than $e^{-\sqrt{K\sin(2\epsilon)}\,t}$.
+- **Lean counterexamples**:
+  `Papers.arxiv_2411_17925.erratum_exponential_rate_sqrt_counterexample` and `Papers.arxiv_2411_17925.erratum_exponential_rate_sqrt_not_bound` in [`SufficientSynchronization.lean`](Papers/arxiv_2411_17925/SufficientSynchronization.lean) take $N = 2$ (`Fin 2`), $\omega = 0$, $\epsilon = \pi/12$, $K = 1/8$ ($K \sin(2\epsilon) = 1/16 < 1$), and $\theta(0) = (\pi/3, 0)$, proving that $\|\delta(0)\|_2 > 0$ and that for every $C > 0$ there exists $t \ge 0$ with $\|\delta(t)\|_2 > C e^{-\sqrt{K\sin(2\epsilon)}\, t}$.
+- **Repaired statements**:
+  `Papers.arxiv_2411_17925.exponentialFrequencySync_rate` (giving the sharp rate $K \sin(2\epsilon)$ for all $K > 0$, $\epsilon \in (0, \pi/4)$) and `Papers.arxiv_2411_17925.exponentialFrequencySync_sqrt_rate_of_ge_one` (recovering the $\sqrt{K \sin(2\epsilon)}$ rate whenever $K \sin(2\epsilon) \ge 1$) in [`SufficientSynchronization.lean`](Papers/arxiv_2411_17925/SufficientSynchronization.lean).
+
+### 5. Non-Uniqueness of Locally Stable Equilibria on Cycles of Length $\ge 5$ (`main.tex`, Section 2.4, Item 2, lines 336–342)
+
+- **Source statement (`arXiv:2411.17925v1`, `main.tex`, lines 327 and 336–342)**:
+  For a connected $N$-oscillator network with distinct zero-mean natural frequencies $\omega_i$ ($\sum_{i=1}^N \omega_i = 0$) and coupling strength
+  $$K \ge \frac{\pi^2}{4}\frac{N \lambda_{\max}(L)\,\|\omega\|_2}{\lambda_2(L)^2},$$
+  Section 2.4, Item 2 states that there is a unique stable fixed point up to $\mathrm{span}(\mathbf{1}_N)$ (referring back to Section 2.3, line 327, which notes that fixed points with edge phase differences strictly in $(-\pi/2, \pi/2)$ are locally stable).
+- **Mathematical discrepancy**:
+  Strict concavity of $\sin$ on $(-\pi/2, \pi/2)$ guarantees uniqueness up to $\mathrm{span}(\mathbf{1}_N)$ within the edge-cohesive region $|\theta_i - \theta_j| < \pi/2$ (`main.tex`, lines 323–326). However, on connected graphs containing cycles of length $\ge 5$, there exist additional *twisted* (splay-like) equilibria outside the lifted cohesive region whose adjacent phase differences modulo $2\pi$ still satisfy $|\theta_i - \theta_j - 2\pi k_{ij}| < \pi/2$ on every edge, so that $\cos(\theta_i - \theta_j) > 0$ along all edges and their rotational orbits are likewise locally exponentially stable under the nonlinear Kuramoto flow even for arbitrarily large $K$. Consequently, uniqueness up to $\mathrm{span}(\mathbf{1}_N)$ holds within the edge-cohesive region $|\theta_i - \theta_j| < \pi/2$, rather than globally across all locally stable equilibria.
+- **Lean counterexamples**:
+  `Papers.arxiv_2411_17925.erratum_unique_stable_fixedPoint_twisted_counterexample` and `Papers.arxiv_2411_17925.not_forall_unique_locallyStable_fixedPoint_of_ge` in [`TwistedEquilibria.lean`](Papers/arxiv_2411_17925/TwistedEquilibria.lean) take $N = 5$ (`Fin 5`) on the connected 5-cycle $G = C_5$ (`SimpleGraph.cycleGraph 5`), distinct zero-sum frequencies $\omega_i = (i - 2)/10000$, and $K = 100 \ge \frac{\pi^2}{4}\frac{5 \lambda_{\max}(C_5)\|\omega\|_2}{\lambda_2(C_5)^2}$. Applying Brouwer's fixed-point theorem both near the origin and near the $2\pi/5$-twisted splay state constructs two zero-sum equilibria $\theta_{\mathrm{coh}}$ and $\theta_{\mathrm{twist}}$ with strictly positive edge cosines on every edge of $C_5$, both locally exponentially stable under `graphKuramotoFlow`, that are congruent neither modulo $\mathrm{span}(\mathbf{1}_5)$ in $\mathbb{R}^5$ nor modulo $2\pi \mathbb{Z}^5 + \mathrm{span}(\mathbf{1}_5)$ on $\mathbb{T}^5$.
+- **Repaired statements**:
+  `Papers.arxiv_2411_17925.unique_stable_fixedPoint_mod_const_of_ge`, `Papers.arxiv_2411_17925.unique_stable_fixedPoint_of_ge`, `Papers.arxiv_2411_17925.unique_stable_fixedPoint_mod_const_of_injective_ge`, and `Papers.arxiv_2411_17925.unique_stable_fixedPoint_of_injective_ge` in [`FixedPointBounds.lean`](Papers/arxiv_2411_17925/FixedPointBounds.lean) establish existence, nonlinear local exponential stability, and uniqueness up to $\mathrm{span}(\mathbf{1}_N)$ within the edge-cohesive region $|\theta_i - \theta_j| < \pi/2$ under the weak coupling inequality $K \ge \frac{\pi^2}{4}\frac{N \lambda_{\max}(G)\|\omega\|_2}{\lambda_2(G)^2}$ (with $K > 0$ automatic when $\omega$ has distinct coordinates).
+
+## Source & Attribution
+
+- **Title**: *Stability and Synchronization of Kuramoto Oscillators*
+- **Author(s)**: Abhiram Gorle
+- **Copyright**: Copyright © 2024 Abhiram Gorle (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2411.17925 (`arXiv:2411.17925v1`); arXiv math.DS (2024)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md`/`## Formalization Notes` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Formalization Summary
+
+Every formalizable mathematical definition, lemma, proposition, theorem, and application across Sections 1–4 of `arXiv:2411.17925v1` (`main.tex`) is formalized inside `namespace Papers.arxiv_2411_17925` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Numerical simulation plots and video renders referenced in Section 4.4 are outside the scope of formal proof, whereas the exact algebraic steady-state configurations (Cases A and B) are formalized.
+
+Five formula or hypothesis discrepancies in `arXiv:2411.17925v1` were identified during formalization (the $1/N$ vs. $1/N^2$ prefactor in the Laplacian expansion of $1 - r^2$ in Section 2.1, the missing $\sqrt{N}$ factor in the $L^2$-norm threshold $K_L$ in Sections 2.3–2.4, strict monotonicity of $r(t)$ for non-identical frequencies in Section 2.4, non-uniqueness of locally exponentially stable equilibria outside the edge-cohesive region $|\theta_i - \theta_j| < \pi/2$ on cycles of length $\ge 5$ in Section 2.4, and the $\sqrt{K\sin(2\epsilon)}$ vs. $K\sin(2\epsilon)$ exponential decay rate when $K\sin(2\epsilon) < 1$ in Section 3.5). Each discrepancy is documented with a compiling Lean counterexample and its sharp repaired theorem in [`## Formalization Notes`](`## Formalization Notes`). In addition, `main.tex` line 302 writes $\lambda_2(B W(\phi) B^T) \le (2/\pi)\lambda_2(B B^T)$ in prose when applying the lower bound $\lambda_2(B W(\phi) B^T) \ge (2/\pi)\lambda_2(B B^T)$, which is formalized directly in [`IdenticalSynchronization.lean`](Papers/arxiv_2411_17925/IdenticalSynchronization.lean) to obtain the stated rate $(2K / (\pi N))\lambda_2(L)$.
+
+## Section-to-Module Map
+
+| Source Section (`main.tex`) | Lean Module | Key Formalized Declarations (`Papers.arxiv_2411_17925`) |
+| :--- | :--- | :--- |
+| Sec. 1 & 1.1: Winfree vs. Kuramoto models, order parameter, polar form | [`OrderParameter.lean`](Papers/arxiv_2411_17925/OrderParameter.lean) | `winfreeVectorField`, `not_translationInvariant_winfreeVectorField`, `kuramotoVectorField`, `kuramotoVectorField_add_const`, `sum_kuramotoVectorField`, `orderParameterComplex`, `orderParameter`, `orderParameter_le_one`, `orderParameter_eq_one_iff`, `orderParameter_splay_eq_zero`, `exists_orderParameter_polar`, `kuramotoVectorField_eq_orderParameter`, `kuramotoFlow` |
+| Sec. 2.1: Weighted incidence Laplacians, Rayleigh bounds, $1 - r^2$, pseudoinverses | [`GraphLaplacianSetup.lean`](Papers/arxiv_2411_17925/GraphLaplacianSetup.lean) | `weightedIncidenceLaplacian`, `weightedIncidenceLaplacian_eq_outLaplacian`, `weightedIncidenceLaplacian_mulVec_eq_zero_iff`, `weightedIncidenceLaplacian_rayleigh_ge_algebraicConnectivity`, `weightedIncidenceLaplacian_rayleigh_le_maxLapEigenvalue`, `one_sub_orderParameter_sq_eq`, `erratum_orderParameter_sq_line200_counterexample`, `weightedIncidenceLaplacian_pinv_eq`, `norm_weightedIncidenceLaplacian_pinv_mulVec_le`, `reducedIncidence_pinv_eq`, `lapMatrix_pinv_eq`, `sin_incMatrix_transpose_range_proj` |
+| Sec. 2.1: Network Kuramoto dynamics, flows, rotating frames | [`GraphKuramotoDynamics.lean`](Papers/arxiv_2411_17925/GraphKuramotoDynamics.lean) | `graphKuramotoVectorField`, `weightedGraphVectorField`, `graphKuramotoVectorField_eq_incMatrix`, `weightedGraphVectorField_eq_incMatrix`, `graphKuramotoFlow`, `weightedGraphFlow`, `meanFrequency`, `rotatingFrame`, `hasDerivAt_rotatingFrame`, `graphKuramotoFlow_sub_meanFrequency`, `weightedGraphFlow_sub_meanFrequency` |
+| Sec. 2.2: Identical oscillator synchronization & Lyapunov proofs | [`IdenticalSynchronization.lean`](Papers/arxiv_2411_17925/IdenticalSynchronization.lean) | `no_phaseSynchronization_of_ne_omega_allToAll`, `no_phaseSynchronization_of_ne_omega_graph`, `trigonometricLyapunov`, `hasDerivAt_trigonometricLyapunov`, `tendsto_graphKuramotoField_zero_atTop`, `quadraticLyapunov`, `orthOnePerp`, `hasDerivAt_norm_sq_orthOnePerp`, `phaseBox_halfPi_positively_invariant`, `exponential_convergence_to_synchronized_state` |
+| Sec. 2.3 & 2.4: Brouwer fixed-point existence & cohesive uniqueness bounds | [`FixedPointBounds.lean`](Papers/arxiv_2411_17925/FixedPointBounds.lean) | `sincEdgeWeights`, `sincWeightedLaplacian`, `fixedPointMap`, `equilibrium_iff_fixedPointMap`, `exists_stable_fixedPoint_of_ge`, `exists_edge_cohesive_fixedPoint_of_ge`, `erratum_fixedPoint_KL_counterexample`, `unique_cohesive_equilibrium_mod_const`, `unique_stable_fixedPoint_mod_const_of_ge`, `unique_stable_fixedPoint_of_ge`, `unique_stable_fixedPoint_mod_const_of_injective_ge`, `unique_stable_fixedPoint_of_injective_ge`, `hasDerivAt_orderParameter_sq_identical`, `erratum_orderParameter_strictlyIncreasing_counterexample` |
+| Sec. 2.4 (Item 2): Twisted locally stable equilibria on $C_5$ above uniqueness bound | [`TwistedEquilibria.lean`](Papers/arxiv_2411_17925/TwistedEquilibria.lean) | `erratum_unique_stable_fixedPoint_twisted_counterexample`, `not_forall_unique_locallyStable_fixedPoint_of_ge` |
+| Sec. 3.1 & 3.2: Synchronization notions, Jacobian, local & global exponential sync | [`WeightedSynchronization.lean`](Papers/arxiv_2411_17925/WeightedSynchronization.lean) | `IsFrequencySynchronized`, `IsPhaseSynchronized`, `arcCohesiveSet`, `graphCohesiveSet`, `IsPhaseCohesiveGraph`, `IsAsymptoticallyPhaseSynchronized`, `IsAsymptoticallyFrequencySynchronized`, `synchronization_frequency_eq_average_weighted`, `weightedGraphJacobianMatrix`, `hasFDerivAt_weightedGraphField`, `neg_jacobian_isWeightedLaplacian`, `reduced_jacobian_negDef`, `local_exponential_stability_equilibrium_orbit`, `local_exponential_stability_equilibrium_orbit_mod_two_pi`, `local_exponential_stability_graphKuramotoFlow_mod_two_pi`, `exponential_frequencySync_of_mem_graphCohesiveSet` |
+| Sec. 3.3: Critical coupling bound $K_c$ and comparison with $K_L$ | [`CriticalCoupling.lean`](Papers/arxiv_2411_17925/CriticalCoupling.lean) | `pairCouplingObj`, `maxPairCouplingObj`, `pairCouplingObj_le_maxPairCouplingObj`, `exists_pairCouplingObj_eq_maxPairCouplingObj`, `criticalCoupling`, `linearCouplingBound`, `linearCouplingBound_lt_criticalCoupling`, `no_asymptoticFrequencySync_of_lt_criticalCoupling`, `no_equilibrium_of_lt_criticalCoupling` |
+| Sec. 3.4 & 3.5: Cohesive box invariance, asymptotic & exponential sync | [`SufficientSynchronization.lean`](Papers/arxiv_2411_17925/SufficientSynchronization.lean) | `cohesiveBox`, `cohesiveBox_positively_invariant`, `asymptoticFrequencySync_of_mem_cohesiveBox`, `freqDeviation`, `hasDerivAt_sum_sq_freqDeviation`, `exponentialFrequencySync_rate`, `exponentialFrequencySync_pairwise_rate`, `erratum_exponential_rate_sqrt_counterexample`, `erratum_exponential_rate_sqrt_not_bound` |
+| Sec. 4: Physical & engineering applications and steady-state examples | [`Applications.lean`](Papers/arxiv_2411_17925/Applications.lean) | `admittanceMatrix`, `complexPowerInjection_eq`, `powerNetwork_kuramoto_eq`, `springPotential`, `overdampedSpring_kuramoto_eq`, `vicsek_zeroControl_line`, `vicsek_constControl_circle`, `vicsek_gradientControl_eq`, `manim_caseA_solution`, `manim_caseB_cycle5_splay_solution` |

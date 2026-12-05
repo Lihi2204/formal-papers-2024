@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Formal Papers formalization of arXiv:2406.16410"
+  description: "Formalization in Lean 4 of Perfectly Clustering Words and Iterated Palindromes over a Ternary Alphabet (arXiv:2406.16410v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Perfectly Clustering Words and Iterated Palindromes over a Ternary Alphabet"
+    authors:
+      - "Mélodie Lapointe"
+      - "Nathan Plourde-Hébert"
+    id: "arxiv:2406.16410"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2406.16410"
+    source_category: "arxiv"
+    arxiv: "2406.16410"
+    arxiv_version: "v1"
+    submitted_date: "2024-06-24"
+    updated_date: "2024-06-24"
+    doi: "10.4204/EPTCS.403.28"
+    venue: "EPTCS 403, 2024, pp. 134-138"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.FL"
+  msc2020:
+    - "68R15"
+    - "05A05"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all definitions, lemmas, propositions, examples, and the open intersection conjecture predicate from arXiv:2406.16410v1 under standard Lean axioms, together with unconditional proofs of Lemma 2-factors ([PS2008]), the binary [MRS2003] structure theorem, and the ternary [LR2024] characterization."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2406_16410.factK_two_subset_of_isPerfectlyClustering"
+      file: "Papers/arxiv-2406.16410/TwoFactors.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2406_16410.mem_pclSet_iff_isLyndon_and_isPerfectlyClustering"
+      file: "Papers/arxiv-2406.16410/PerfectlyClusteringCharacterization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2406_16410.unique_palindromicSpecialFactorization_of_mem_pclSet"
+      file: "Papers/arxiv-2406.16410/PerfectlyClusteringCharacterization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2406_16410.P1Set_ne_P2Set"
+      file: "Papers/arxiv-2406.16410/IteratedPalindromes.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2406_16410.P1Set_eq_theta_P2Set"
+      file: "Papers/arxiv-2406.16410/Basic.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2406_16410.iteratedPal_mem_P1Set_iff"
+      file: "Papers/arxiv-2406.16410/IteratedPalindromes.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2406_16410.iteratedPal_letB_not_mem_P1Set_and_P2Set"
+      file: "Papers/arxiv-2406.16410/IteratedPalindromes.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2406_16410.iteratedPal_mem_P2Set_iff"
+      file: "Papers/arxiv-2406.16410/IteratedPalindromes.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2406_16410.iteratedPal_mem_P1Set_inter_P2Set_iff"
+      file: "Papers/arxiv-2406.16410/IteratedPalindromes.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2406_16410.mem_P1Set_inter_P2Set_of_iteratedPal"
+      file: "Papers/arxiv-2406.16410/IteratedPalindromes.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

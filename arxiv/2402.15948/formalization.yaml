@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2402.15948"
+  description: "Lean 4 formalization of \"Criticality measure-based error estimates for infinite dimensional optimization\" (arXiv:2402.15948)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Criticality measure-based error estimates for infinite dimensional optimization"
+    authors:
+      - "Danlin Li"
+      - "Johannes Milz"
+    id: "https://arxiv.org/abs/2402.15948"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2402.15948"
+    source_category: "arxiv"
+    arxiv: "2402.15948"
+    arxiv_version: "v1"
+    submitted_date: "2024-02-25"
+    updated_date: "2025-07-01"
+    doi: "10.1137/24M1647023"
+    venue: "SIAM J. Numer. Anal., 63(1):193--213, 2025"
+    note: "source_tarball_sha256=8a14478dee920bd0498b3b8d1b8e355d4208dd86451b3ec32f9713e5146fcc1b"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

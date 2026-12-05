@@ -1,0 +1,35 @@
+# Global Dynamical Structure from Infinitesimal Data
+
+## Source & Attribution
+
+- **Title**: *Global dynamical structure from infinitesimal data*
+- **Author(s)**: Benjamin McInroe, Robert J. Full, Daniel E. Koditschek, Yuliy Baryshnikov
+- **Copyright**: Copyright © 2024 Benjamin McInroe, Robert J. Full, Daniel E. Koditschek, Yuliy Baryshnikov (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2410.02111 (`arXiv:2410.02111v2`); arXiv q-bio.QM (2024, v2 revised 2026)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Scope
+
+This directory contains a Lean 4 formalization of `arXiv:2410.02111v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). It covers all mathematical definitions, propositions, and theorems in the paper's theoretical framework and analytical dynamical-system testbeds:
+
+1. **Fiberwise Distance Estimator and Error Bounds (Section "VERT: Vielbein Recovery of Templates" and Appendix A)**:
+   - The fiberwise distance estimator $f(z) = \Vert H(z) v(z) \Vert$ (`fiberwiseDistanceEstimator`, Definition 1), nonnegativity, vanishing at equilibria, and invariance under linear isometries / orthogonal coordinate changes (`fiberwiseDistanceEstimator_conj_linearIsometryEquiv`).
+   - Local coordinate decomposition $v(x, y) = (u_0, A_1 y) + B(x, y)$ (`linearizedLocalField`, `localDecomposedField`, Eq. (3)), Fréchet derivative decomposition $H(x_*, y_*) = \mathrm{diag}(0, A_1) + G(x_*, y_*)$ (`fderiv_localDecomposedField`), and exact linear scaling $C_-^2 \Vert y_* \Vert \le f(x_*, y_*) \le C_+^2 \Vert y_* \Vert$ when $B = 0$ (`fiberwiseDistanceEstimator_linearizedLocalField_bounds`).
+   - Vertical contraction modulus $C_-(A_1) = \Vert A_1^{-1} \Vert^{-1}$ (`verticalLowerBoundOfEquiv`) and supremum constants (`residualJacobianSupNorm`, `verticalUpperSupNorm`, `verticalLowerSupModulus`, `attractorSpeedSupNorm`, Definition 2), mean value residual estimates (`norm_residual_sub_le_of_convex`, `norm_residual_fiber_le_of_convex`, Appendix A), and the residual error bound $E(\rho) = C_G((2 C_+ + C_G)\rho + v_0)$ (`errorBound`, Definition 3).
+   - The two-sided accuracy bound $C_-^2 \Vert y_* \Vert - E(\Vert y_* \Vert) \le f(z_*) \le C_+^2 \Vert y_* \Vert + E(\Vert y_* \Vert)$ (`fiberwiseDistanceEstimator_bounds`, `fiberwiseDistanceEstimator_bounds_of_equiv`, and `fiberwiseDistanceEstimator_bounds_of_sSup`, Theorem 1), its Euclidean specialization (`fiberwiseDistanceEstimator_bounds_euclidean`), strict positivity of $f(z_*)$ away from the attractor when $E(\Vert y_* \Vert) < C_-^2 \Vert y_* \Vert$ (`fiberwiseDistanceEstimator_pos_of_small_residual`), and sublevel-set proximity bounds (`fiberwiseDistanceEstimator_norm_snd_le_of_le`).
+
+2. **Analytical Testbed Systems: Anchored Hopf Model and Anchored van der Pol System (Sections "Background" and "Results")**:
+   - Polar and Cartesian Anchored Hopf Model (A-HM, Eqs. (1)–(2)): `polarHopfField`, `polarAnchoredHopfField`, `polarToCartesianHopf`, `cartesianHopfField`, `anchoredHopfField`, pushforward compatibility under polar-to-Cartesian transformation (`fderiv_polarToCartesianHopf_polarHopfField`), phase-difference decoupling $\dot{\theta}_1 - \dot{\theta}_2 = 2\gamma_\theta \sin(\theta_1 - \theta_2)$ (`polarHopfField_phase_diff`), the nested invariant manifolds $\mathcal{S}, \mathcal{S}_\pi \subseteq \mathcal{T} \subseteq \mathcal{C} \cap \mathcal{P}$ (`hopfPlaneSet`, `hopfCylinderSet`, `hopfTorusSet`, `hopfLimitCycleSet`, `hopfAntiPhaseLimitCycleSet`, Table 1), and fiberwise distance estimator bounds (`anchoredHopfField_distanceEstimator_bounds`).
+   - Anchored van der Pol (A-vdP) system (Eq. (4)): `vdpPlaneField`, `dampedOscillatorField`, `anchoredVdpField`, invariance of the van der Pol plane and equilibria $(k\pi, 0, 0, 0)$, Hamiltonian energy $E_{\mathrm{Ham}}(x_1, x_2) = \frac{1}{2}x_2^2 + (1 - \cos x_1)$ and its exact Lie derivative $\mu(\cos^2 x_1 - \frac{1}{2})x_2^2$ (`vdpHamiltonianEnergy_lieDeriv`, conservation at $\mu = 0$ in `vdpHamiltonianEnergy_lieDeriv_zero`), invertibility and strict quadratic Lyapunov stability of the linear anchoring oscillator for $b > 0$ (`dampedOscillatorEquiv`, `oscillatorLyapunov_lieDeriv_neg`), and specializations of Theorem 1 to A-vdP (`anchoredVdpField_distanceEstimator_bounds` and `anchoredVdpField_distanceEstimator_bounds_unitDamping`).
+
+Numerical ODE integrations (`ode45`), finite-difference/local-PCA implementation recipes described in the Supplement, and empirical human treadmill running kinematics analyses are experimental evaluations and are outside the formal scope.
+
+## Section-to-Module Mapping
+
+| Paper Section | Lean Module | Key Declarations |
+|:--- |:--- |:--- |
+| Section "VERT: Vielbein Recovery of Templates" (Defs. 1–3, Thm. 1) & Appendix A | `Papers/arxiv_2410_02111/DistanceEstimator.lean` | `fiberwiseDistanceEstimator`, `fiberwiseDistanceEstimator_conj_linearIsometryEquiv`, `linearizedLocalField`, `localDecomposedField`, `fderiv_localDecomposedField`, `verticalLowerBoundOfEquiv`, `residualJacobianSupNorm`, `verticalUpperSupNorm`, `verticalLowerSupModulus`, `attractorSpeedSupNorm`, `errorBound`, `fiberwiseDistanceEstimator_bounds`, `fiberwiseDistanceEstimator_bounds_of_equiv`, `fiberwiseDistanceEstimator_bounds_of_sSup`, `fiberwiseDistanceEstimator_pos_of_small_residual`, `fiberwiseDistanceEstimator_norm_snd_le_of_le` |
+| Section "Background" (Parallel Composition, Eqs. (1)–(2), Table 1) & Section "Results" (Subsection "VERT is Sensitive to Attractor Hierarchies") | `Papers/arxiv_2410_02111/AnchoredModels.lean` | `polarHopfField`, `polarAnchoredHopfField`, `polarToCartesianHopf`, `fderiv_polarToCartesianHopf_polarHopfField`, `polarHopfField_phase_diff`, `hopfPlaneSet`, `hopfCylinderSet`, `hopfTorusSet`, `hopfLimitCycleSet`, `hopfAntiPhaseLimitCycleSet`, `cartesianHopfField`, `anchoredHopfField`, `anchoredHopfField_distanceEstimator_bounds` |
+| Section "Background" (Sequential Composition, Eq. (4)) & Section "Results" (Subsection "VERT Finds Continuous Attractors in Subdomains of Hybrid Systems") | `Papers/arxiv_2410_02111/AnchoredModels.lean` | `vdpPlaneField`, `dampedOscillatorField`, `anchoredVdpField`, `vdpHamiltonianEnergy`, `vdpHamiltonianEnergy_lieDeriv`, `vdpHamiltonianEnergy_lieDeriv_zero`, `dampedOscillatorEquiv`, `oscillatorLyapunov`, `oscillatorLyapunov_lieDeriv_neg`, `anchoredVdpField_distanceEstimator_bounds`, `anchoredVdpField_distanceEstimator_bounds_unitDamping` |

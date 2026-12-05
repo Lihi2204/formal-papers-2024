@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2408_02826"
+  description: "Lean 4 formalization of \"Efficient ECC-based authentication scheme for fog-based IoT environment\" (arXiv:2408.02826v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Efficient ECC-based authentication scheme for fog-based IoT environment"
+    authors:
+      - "Mohamed Ali Shaaban"
+      - "Almohammady S. Alsharkawy"
+      - "Mohammad T. AbouKreisha"
+      - "Mohammed Abdel Razek"
+    id: "arxiv:2408.02826"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2408.02826v1"
+    source_category: "arxiv"
+    arxiv: "2408.02826"
+    arxiv_version: "v1"
+    doi: "10.5121/ijcnc.2023.15404"
+    language: "en"
+    note: "Open-access arXiv preprint (v1) licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). This Lean 4 formalization is an independent adaptation released under Apache-2.0 with full CC-BY-4.0 attribution to the original authors."
+
+classification:
+  arxiv:
+    - "cs.CR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2403.11546"
+  description: "Lean 4 formalization of \"Norm-induced Cuts: Outer Approximation for Lipschitzian Constraint Functions\" (arXiv:2403.11546)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Norm-induced Cuts: Outer Approximation for Lipschitzian Constraint Functions"
+    authors:
+      - "Adrian Göß"
+      - "Alexander Martin"
+      - "Sebastian Pokutta"
+      - "Kartikey Sharma"
+    id: "https://arxiv.org/abs/2403.11546"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2403.11546"
+    source_category: "arxiv"
+    arxiv: "2403.11546"
+    updated_date: "2026-02-11"
+    doi: "10.1007/s10898-025-01563-9"
+    venue: "Journal of Global Optimization, Volume 94, pp. 35-63 (2026)"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

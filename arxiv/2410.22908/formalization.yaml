@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2410_22908"
+  description: "Lean 4 formalization of \"Federated UCBVI: Communication-Efficient Federated Regret Minimization with Heterogeneous Agents\" (arxiv:2410.22908)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Federated UCBVI: Communication-Efficient Federated Regret Minimization with Heterogeneous Agents"
+    authors:
+      - "Safwan Labbi"
+      - "Daniil Tiapkin"
+      - "Lorenzo Mancini"
+      - "Paul Mangold"
+      - "Eric Moulines"
+    id: "arxiv:2410.22908"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2410.22908"
+    source_category: "arxiv"
+    arxiv: "2410.22908"
+    arxiv_version: "v1"
+    submitted_date: "2024-10-30"
+    updated_date: "2024-10-30"
+    venue: "arXiv:2410.22908"
+    language: "en"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

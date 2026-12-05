@@ -1,0 +1,53 @@
+# Spaces of Metrics Are Baire (`arXiv:2402.04565`)
+
+## Formalization Notes
+
+The notes below record minor missing hypotheses encountered when formalizing Yoshito Ishiki's preprint *Spaces of metrics are Baire* (`smbaire.tex`, `arXiv:2402.04565`), together with compiling Lean 4 counterexamples and amended statements in [NonArchimedeanBaire.lean](Papers/arxiv_2402_04565/NonArchimedeanBaire.lean).
+
+### 1. Nonzero Range-Set Hypothesis in Theorem 2.2
+
+- **Source location**: `smbaire.tex`, Theorem 2.2 (lines 1511–1573).
+- **Note**: Theorem 2.2 asserts that for every ultraparacompact Hausdorff space $X$, every range set $R \subseteq [0, \infty)$ with $0 \in R$, and every open covering $\mathcal{C}$ of $X$, the locus $\mathrm{UL}(\mathcal{C}; R)$ of $R$-valued continuous pseudo-ultrametrics admitting a positive Lebesgue number for $\mathcal{C}$ is nonempty. In the proof (line 1546), an element $r \in R$ is chosen as a positive Lebesgue number. When $R = \{0\}$, the only element of $R$ is $r = 0 \notin (0, \infty)$, and $\mathrm{UCPM}(X, \{0\}) = \{0\}$. Taking $X = \mathrm{Bool}$ (a compact ultrametric Hausdorff space) and the open covering $\mathcal{C} = \{\{\mathrm{false}\}, \{\mathrm{true}\}\}$, every open ball $U(x, r; 0)$ with $r > 0$ equals $\mathrm{Bool}$ and is contained in neither $\{\mathrm{false}\}$ nor $\{\mathrm{true}\}$, so $\mathrm{UL}(\mathcal{C}; \{0\}) = \emptyset$.
+- **Lean counterexample**: `Papers.arxiv_2402_04565.not_ultraLebesgueNumberSet_nonempty_bool_zero` in [NonArchimedeanBaire.lean](Papers/arxiv_2402_04565/NonArchimedeanBaire.lean).
+- **Amended formalization**: `exists_ultraContinuousPseudometric_lebesgueNumber` and `ultraLebesgueNumberSet_nonempty` in [NonArchimedeanBaire.lean](Papers/arxiv_2402_04565/NonArchimedeanBaire.lean) add the sharp hypothesis `(R \ {0}).Nonempty` (equivalently $R \neq \{0\}$).
+
+### 2. Characteristic Range-Set Hypothesis in Theorems 1.5, 1.6, 1.7, and 1.8
+
+- **Source location**: `smbaire.tex`, Theorem 1.5 (lines 1127–1145 and 1917–2058), Theorem 1.6 (lines 1168–1180 and 2061–2095), Theorem 1.7 (lines 1185–1201 and 2097–2119), and Theorem 1.8 (lines 1215–1232 and 2121–2147).
+- **Note**: In Case 2 of the proof of Theorem 1.5 (`smbaire.tex`, lines 2031–2048), for a non-characteristic range set $R$, putting $\delta = \frac{1}{2}\inf(R \setminus \{0\})$ yields $U(x, \delta; d) = \{x\}$ only when $d$ is a metric ($d(x, y) = 0 \implies x = y$), not for an arbitrary continuous pseudo-ultrametric $d \in \mathrm{UCPM}(X, R)$ (and when $R = \{0\}$, $R \setminus \{0\} = \emptyset$). Taking $X = \mathrm{Bool}$ (compact, completely metrizable, ultraparacompact Hausdorff, and $\{0, 1\}$-valued ultrametrizable), $R = \{0, 1\}$, $\mathcal{C} = \{\{\mathrm{false}\}, \{\mathrm{true}\}\}$, and $w$ the discrete $\{0, 1\}$-metric on $\mathrm{Bool}$:
+  - The ambient space $\mathrm{UCPM}(\mathrm{Bool}, \{0, 1\})$ consists of two elements — the identically zero pseudometric $d_0$ and the discrete ultrametric $d_1$ — at distance $\mathcal{UD}_{\mathrm{Bool}}^{\{0, 1\}}(d_0, d_1) = 1$, so $\{d_0\}$ is open and nonempty in $\mathrm{UCPM}(\mathrm{Bool}, \{0, 1\})$.
+  - Since $d_0(\mathrm{false}, \mathrm{true}) = 0$, $d_0$ belongs to none of $\mathrm{UL}(\mathcal{C}; \{0, 1\})$, $\mathrm{UI}(w; \{0, 1\})$, $\mathrm{UMet}(\mathrm{Bool}; \{0, 1\})$, or $\mathrm{UComp}(\mathrm{Bool}; \{0, 1\})$. Hence none of these four sets is dense or comeager in $\mathrm{UCPM}(\mathrm{Bool}, \{0, 1\})$.
+- **Lean counterexamples**:
+  - Theorem 1.5: `Papers.arxiv_2402_04565.not_dense_ultraLebesgueNumberSet_bool_zero_one`
+  - Theorem 1.6: `Papers.arxiv_2402_04565.not_mem_residual_ultraUniformIdSet_bool_zero_one`
+  - Theorem 1.7: `Papers.arxiv_2402_04565.not_mem_residual_ultraCompatibleMetricSet_bool_zero_one`
+  - Theorem 1.8: `Papers.arxiv_2402_04565.not_mem_residual_ultraCompleteMetricSet_bool_zero_one`
+- **Amended formalization**: In [NonArchimedeanBaire.lean](Papers/arxiv_2402_04565/NonArchimedeanBaire.lean), assuming `IsCharacteristicRangeSet R` restores all four ambient-$\mathrm{UCPM}(X, R)$ density and comeagerness statements (`dense_ultraLebesgueNumberSet`, `mem_residual_ultraUniformIdSet`, `mem_residual_ultraCompatibleMetricSet`, `mem_residual_ultraCompleteMetricSet`). Moreover, the remaining conclusions hold unconditionally for *every* range set $R$ (`IsRangeSet R`): $\mathrm{UL}(\mathcal{C}; R)$ is open in $\mathrm{UCPM}(X, R)$ (`isOpen_ultraLebesgueNumberSet`), $(\mathrm{UMet}(X; R), \mathcal{UD}_X^R)$ is a Baire space (`baireSpace_ultraCompatibleMetricSet`), and $\mathrm{UComp}(X; R)$ is comeager in $(\mathrm{UMet}(X; R), \mathcal{UD}_X^R)$ (`mem_residual_ultraCompleteMetricSet_in_ultraCompatibleMetricSet`).
+
+## Source & Attribution
+
+- **Title**: *Spaces of metrics are Baire*
+- **Author(s)**: Yoshito Ishiki
+- **Copyright**: Copyright © 2024 Yoshito Ishiki (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2402.04565 (`arXiv:2402.04565`); arXiv math.MG (2024)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview & Mathematical Scope
+
+This formalization covers all definitions, preliminary lemmas, and main theorems (Theorems 1.1–1.8, Theorems 2.1–2.2, and Lemmas 2.3–2.6) of Yoshito Ishiki's preprint *Spaces of metrics are Baire* (`arXiv:2402.04565`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+
+- **Archimedean spaces of metrics**: For any topological space $X$, the space $\mathrm{CPM}(X)$ of continuous pseudometrics equipped with the supremum extended metric $\mathcal{D}_X$ is complete and therefore Baire (Lemma 2.4). When $X$ is paracompact Hausdorff and $\mathcal{C}$ is an open covering, the locus $\mathrm{L}(\mathcal{C})$ of continuous pseudometrics admitting a positive Lebesgue number for $\mathcal{C}$ is nonempty (Theorem 2.1) and open and dense in $\mathrm{CPM}(X)$ (Theorem 1.1). When $X$ is metrizable, for every $w \in \mathrm{CPM}(X)$ the locus $\mathrm{I}(w)$ where $\mathrm{id}_X : (X, d) \to (X, w)$ is uniformly continuous is comeager in $\mathrm{CPM}(X)$ (Theorem 1.2); consequently, the space $\mathrm{Met}(X)$ of metrics generating the topology of $X$ is comeager in $\mathrm{CPM}(X)$ and Baire (Theorem 1.3), and when $X$ is completely metrizable, the subset $\mathrm{Comp}(X)$ of complete compatible metrics is comeager in both $\mathrm{CPM}(X)$ and $\mathrm{Met}(X)$ (Theorem 1.4).
+- **Non-Archimedean spaces of ultrametrics**: For a range set $R \subseteq [0, \infty)$ with $0 \in R$, the space $\mathrm{UCPM}(X, R)$ of $R$-valued continuous pseudo-ultrametrics equipped with the non-Archimedean supremum extended ultrametric $\mathcal{UD}_X^R$ is complete and Baire (Lemma 2.4). When $X$ is ultraparacompact and $R \neq \{0\}$, every open covering $\mathcal{C}$ admits an element in $\mathrm{UL}(\mathcal{C}; R)$ (Theorem 2.2), and $\mathrm{UL}(\mathcal{C}; R)$ is unconditionally open in $\mathrm{UCPM}(X, R)$ and dense whenever $R$ is characteristic (Theorem 1.5). For every characteristic range set $R$ and every $R$-valued ultrametrizable space $X$, $\mathrm{UI}(w; R)$ (Theorem 1.6), $\mathrm{UMet}(X; R)$ (Theorem 1.7), and — when $X$ is completely metrizable — $\mathrm{UComp}(X; R)$ (Theorem 1.8) are comeager in $\mathrm{UCPM}(X, R)$. Furthermore, $(\mathrm{UMet}(X; R), \mathcal{UD}_X^R)$ is Baire and $\mathrm{UComp}(X; R)$ is comeager in $\mathrm{UMet}(X; R)$ for *every* range set $R$, characteristic or not.
+- **Hypothesis scope for non-characteristic range sets**: As documented with compiling counterexamples on `Bool` in `## Formalization Notes`, Theorem 2.2 requires $R \neq \{0\}$, and the ambient-$\mathrm{UCPM}(X, R)$ density and comeagerness statements in Theorems 1.5–1.8 require $R$ to be a characteristic range set (`IsCharacteristicRangeSet R`).
+
+## Module Structure & Source Mapping
+
+| Source (`smbaire.tex`) | Module | Key Lean Declarations (`Papers.arxiv_2402_04565.*`) |
+|:--- |:--- |:--- |
+| §1.2, Lemmas 2.3, 2.4 (Archimedean), 2.5 | [ContinuousPseudometric.lean](Papers/arxiv_2402_04565/ContinuousPseudometric.lean) | `ContinuousPseudometric`, `ContinuousPseudometric.supEDist`, `compatibleMetricSet`, `completeMetricSet`, `compatibleMetricEquiv`, `baireSpace_of_mem_residual`, `completeSpace_continuousPseudometric`, `baireSpace_continuousPseudometric`, `lebesgueNumberSet`, `uniformIdSet`, `uniformIdSet_subset_compatibleMetricSet` |
+| Theorems 1.1, 1.2, 1.3, 1.4, 2.1 | [ArchimedeanBaire.lean](Papers/arxiv_2402_04565/ArchimedeanBaire.lean) | `exists_continuousPseudometric_lebesgueNumber`, `lebesgueNumberSet_nonempty`, `isOpen_lebesgueNumberSet`, `dense_lebesgueNumberSet`, `mem_residual_uniformIdSet`, `mem_residual_compatibleMetricSet`, `baireSpace_compatibleMetricSet`, `baireSpace_compatibleMetric`, `mem_residual_completeMetricSet`, `mem_residual_completeMetricSet_in_compatibleMetricSet`, `mem_residual_isComplete_compatibleMetric` |
+| §1.3, §2, Lemmas 2.4 (Non-Archimedean), 2.6 | [UltraPseudometric.lean](Papers/arxiv_2402_04565/UltraPseudometric.lean) | `IsRangeSet`, `IsCharacteristicRangeSet`, `UltraparacompactSpace`, `ultraparacompactSpace_of_isUltrametricDist`, `UltraContinuousPseudometric`, `UltraContinuousPseudometric.ultraSupEDist`, `completeSpace_ultraContinuousPseudometric`, `baireSpace_ultraContinuousPseudometric`, `ultraCompatibleMetricSet`, `ultraCompleteMetricSet`, `IsRUltrametrizable`, `ultraLebesgueNumberSet`, `ultraUniformIdSet`, `ultraUniformIdSet_subset_ultraCompatibleMetricSet` |
+| Theorems 1.5, 1.6, 1.7, 1.8, 2.2, counterexamples & witnesses | [NonArchimedeanBaire.lean](Papers/arxiv_2402_04565/NonArchimedeanBaire.lean) | `exists_ultraContinuousPseudometric_lebesgueNumber`, `ultraLebesgueNumberSet_nonempty`, `isOpen_ultraLebesgueNumberSet`, `dense_ultraLebesgueNumberSet`, `mem_residual_ultraUniformIdSet`, `mem_residual_ultraCompatibleMetricSet`, `baireSpace_ultraCompatibleMetricSet`, `mem_residual_ultraCompleteMetricSet`, `mem_residual_ultraCompleteMetricSet_in_ultraCompatibleMetricSet`, `piNatBool_intendedDomain_witness`, `piNatReal_intendedDomain_witness` |
+| Umbrella re-export | [arxiv_2402_04565.lean](Papers/arxiv_2402_04565/) | Imports all four paper modules above |

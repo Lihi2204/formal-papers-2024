@@ -1,0 +1,295 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2405.09775"
+  description: "Lean 4 formalization of \"Some exact constants for bilateral approximations in quasi-normed groups\" (arXiv:2405.09775)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Some exact constants for bilateral approximations in quasi-normed groups"
+    authors:
+      - "Oleh Lopushansky"
+    id: "https://arxiv.org/abs/2405.09775"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2405.09775"
+    source_category: "arxiv"
+    arxiv: "2405.09775"
+    arxiv_version: "v1"
+    venue: "arXiv math.FA (2024)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2405_09775.aokiRolewicz_oneQuasiNorm"
+      file: "Papers/arxiv_2405_09775/BilateralApprox.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.bilateral_bernstein_jackson"
+      file: "Papers/arxiv_2405_09775/BilateralApprox.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.approxScaleEquivKTwoThetaQ"
+      file: "Papers/arxiv_2405_09775/BilateralApprox.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.approxScaleMap"
+      file: "Papers/arxiv_2405_09775/BilateralApprox.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.reiteration_theta_q"
+      file: "Papers/arxiv_2405_09775/BilateralApprox.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.reiteration_theta_q_zero_endpoint"
+      file: "Papers/arxiv_2405_09775/ReiterationEndpoint.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.reiteration_theta_q_one_endpoint"
+      file: "Papers/arxiv_2405_09775/ReiterationEndpoint.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.eFunctional_sndToSum_eq_rearrangement"
+      file: "Papers/arxiv_2405_09775/LebesgueLorentz.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.approxScaleENorm_sndToSum_eq_eLorentzNorm"
+      file: "Papers/arxiv_2405_09775/LebesgueLorentz.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.bilateral_lebesgueZeroInf"
+      file: "Papers/arxiv_2405_09775/LebesgueLorentz.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.mem_approxScaleSubgroup_expTypeLp_iff_memBesov"
+      file: "Papers/arxiv_2405_09775/ExamplesFourierBesov.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.exists_norm_equiv_besovSpace_expTypeLp"
+      file: "Papers/arxiv_2405_09775/ExamplesFourierBesov.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.trigPolyCouple_bilateral"
+      file: "Papers/arxiv_2405_09775/ExamplesPeriodicTrig.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.bilateral_spectralDiag"
+      file: "Papers/arxiv_2405_09775/ExamplesSpectralProb.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2405_09775.bilateral_inverseGaussian"
+      file: "Papers/arxiv_2405_09775/ExamplesSpectralProb.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+
+alignment:
+  - tex: "oll2024.tex:L131-145"
+    label: "Section 2, Aoki-Rolewicz renorming"
+    declarations:
+      - "Papers.arxiv_2405_09775.aokiRolewicz_exponent_props"
+      - "Papers.arxiv_2405_09775.aokiRolewicz_pNormRenorm"
+      - "Papers.arxiv_2405_09775.aokiRolewicz_oneQuasiNorm"
+    file: "Papers/arxiv_2405_09775/BilateralApprox.lean"
+  - tex: "oll2024.tex:L155:Bes0"
+    label: "Definition 1"
+    declarations:
+      - "Papers.arxiv_2405_09775.ApproxScaleSpaceThetaQ"
+      - "Papers.arxiv_2405_09775.approxScaleSpaceThetaQ_isQuasiNormedGroup"
+      - "Papers.arxiv_2405_09775.approxScaleSpaceThetaQ_isQuasiNormedGroup_printedBerghLofstromKappa"
+      - "Papers.arxiv_2405_09775.approxScaleSpaceThetaQ_isQuasiNormedGroup_rpow_printedBerghLofstromKappa"
+      - "Papers.arxiv_2405_09775.printedBerghLofstromKappa"
+      - "Papers.arxiv_2405_09775.printedBerghLofstromKappa_value_discrepancy"
+      - "Papers.arxiv_2405_09775.berghLofstromKappa_counterexample"
+    files:
+      - "Papers/arxiv_2405_09775/BilateralApprox.lean"
+      - "Papers/arxiv_2405_09775/Basic.lean"
+      - "Papers/arxiv_2405_09775/Counterexamples.lean"
+  - tex: "oll2024.tex:L213:t2.1"
+    label: "Theorem 1"
+    declarations:
+      - "Papers.arxiv_2405_09775.jackson_approxScaleSpace"
+      - "Papers.arxiv_2405_09775.bilateral_bernstein_jackson"
+      - "Papers.arxiv_2405_09775.printed_jackson_of_le_one"
+      - "Papers.arxiv_2405_09775.printed_bernstein_of_one_le"
+      - "Papers.arxiv_2405_09775.kTwoMethodENorm_interToSum_le_printedNormFactorBL"
+      - "Papers.arxiv_2405_09775.kInfMethodENorm_rpow_eq_approxScaleENorm_theta_q"
+      - "Papers.arxiv_2405_09775.kInf_equiv_kTwo"
+      - "Papers.arxiv_2405_09775.nonDense_interType_approxScaleSpace_top"
+      - "Papers.arxiv_2405_09775.eq_on_quasiClosure_of_eq_on_interType"
+      - "Papers.arxiv_2405_09775.bilateral_sharpness_all"
+    file: "Papers/arxiv_2405_09775/BilateralApprox.lean"
+  - tex: "oll2024.tex:L386:c2.0"
+    label: "Corollary 2"
+    declarations:
+      - "Papers.arxiv_2405_09775.approxScaleEquivKTwoThetaQ"
+      - "Papers.arxiv_2405_09775.toSum_approxScaleEquivKTwoThetaQ"
+      - "Papers.arxiv_2405_09775.toSum_approxScaleEquivKTwoThetaQ_symm"
+      - "Papers.arxiv_2405_09775.approxScaleENorm_rpow_le_kTwoMethodENorm_theta_q"
+      - "Papers.arxiv_2405_09775.kTwoMethodENorm_rpow_le_approxScaleENorm_theta_q"
+      - "Papers.arxiv_2405_09775.approxScale_kTwo_rpow_equiv"
+      - "Papers.arxiv_2405_09775.kInfMethodENorm_top_eq_approxScaleENorm_theta"
+      - "Papers.arxiv_2405_09775.approxScaleSpaceThetaQ_and_kTwo_isQuasiComplete"
+    file: "Papers/arxiv_2405_09775/BilateralApprox.lean"
+  - tex: "oll2024.tex:L400:2.4"
+    label: "Corollary 3"
+    declarations:
+      - "Papers.arxiv_2405_09775.approxScaleMap"
+      - "Papers.arxiv_2405_09775.toSum_approxScaleMap"
+      - "Papers.arxiv_2405_09775.norm_approxScaleMap_le"
+      - "Papers.arxiv_2405_09775.one_le_printedOperatorFactor"
+      - "Papers.arxiv_2405_09775.norm_approxScaleMap_theta_q_le_printed"
+    file: "Papers/arxiv_2405_09775/BilateralApprox.lean"
+  - tex: "oll2024.tex:L419:c2.2"
+    label: "Corollary 4"
+    declarations:
+      - "Papers.arxiv_2405_09775.reiteration_theta_q"
+      - "Papers.arxiv_2405_09775.reiteration_theta_q_zero_endpoint"
+      - "Papers.arxiv_2405_09775.reiteration_theta_q_one_endpoint"
+      - "Papers.arxiv_2405_09775.ep_zero_direct"
+      - "Papers.arxiv_2405_09775.ep_zero_converse_top"
+      - "Papers.arxiv_2405_09775.ep_zero_converse_finite"
+      - "Papers.arxiv_2405_09775.reiteration_exponent_counterexample"
+      - "Papers.arxiv_2405_09775.reiteration_endpoint_zero_counterexample"
+      - "Papers.arxiv_2405_09775.reiteration_endpoint_one_counterexample"
+    files:
+      - "Papers/arxiv_2405_09775/BilateralApprox.lean"
+      - "Papers/arxiv_2405_09775/ReiterationEndpoint.lean"
+      - "Papers/arxiv_2405_09775/Counterexamples.lean"
+  - tex: "oll2024.tex:L438:c2.3"
+    label: "Corollary 5"
+    declarations:
+      - "Papers.arxiv_2405_09775.approxScaleSubgroup_mono_secondary_theta_q"
+      - "Papers.arxiv_2405_09775.approxScaleENorm_le_of_exponent_le_theta_q"
+    file: "Papers/arxiv_2405_09775/BilateralApprox.lean"
+  - tex: "oll2024.tex:L450:Corollary_6"
+    label: "Corollary 6 (L450-457)"
+    declarations:
+      - "Papers.arxiv_2405_09775.approxScaleSubgroup_mono_primary_theta_q"
+      - "Papers.arxiv_2405_09775.kInfMethodENorm_mono_of_embed_theta_q"
+    file: "Papers/arxiv_2405_09775/BilateralApprox.lean"
+  - tex: "oll2024.tex:L561:1"
+    label: "Theorem 7 (L561-585, Eqs. (17)-(18))"
+    declarations:
+      - "Papers.arxiv_2405_09775.eFunctional_sndToSum_eq_rearrangement"
+      - "Papers.arxiv_2405_09775.eFunctionalStrict_sndToSum_ae_eq_rearrangement"
+      - "Papers.arxiv_2405_09775.eFunctional_lpInf_eq_decreasingRearrangement"
+      - "Papers.arxiv_2405_09775.approxScaleENorm_sndToSum_eq_eLorentzNorm"
+      - "Papers.arxiv_2405_09775.approxScaleENorm_ofMeasFun_diag_eq_eLpNorm"
+      - "Papers.arxiv_2405_09775.rearrangement_le_approxScaleENorm"
+      - "Papers.arxiv_2405_09775.bilateral_lebesgueZeroInf"
+      - "Papers.arxiv_2405_09775.rearrangement_ne_eFunctionalStrict_dirac_counterexample"
+    files:
+      - "Papers/arxiv_2405_09775/LebesgueLorentz.lean"
+      - "Papers/arxiv_2405_09775/Counterexamples.lean"
+  - tex: "oll2024.tex:L687:maincor"
+    label: "Corollary 8 (Eqs. (25)-(26))"
+    declarations:
+      - "Papers.arxiv_2405_09775.decreasingRearrangement_le_eLorentzNorm_two"
+      - "Papers.arxiv_2405_09775.decreasingRearrangement_le_rpow_neg_mul_eLpNorm"
+      - "Papers.arxiv_2405_09775.chebyshev_decreasingRearrangement_one"
+      - "Papers.arxiv_2405_09775.decreasingRearrangement_le_inv_mul_eLpNorm_one"
+      - "Papers.arxiv_2405_09775.printedBigCConst_q2_and_jackson1_counterexample"
+      - "Papers.arxiv_2405_09775.chebyshev_l1_two_div_pi_counterexample"
+    files:
+      - "Papers/arxiv_2405_09775/LebesgueLorentz.lean"
+      - "Papers/arxiv_2405_09775/Counterexamples.lean"
+  - tex: "oll2024.tex:L703:jackson2"
+    label: "Corollary 9 (Eqs. (27)-(28))"
+    declarations:
+      - "Papers.arxiv_2405_09775.approxScaleENorm_ofAEStronglyMeasurable_eq_eLorentzNorm"
+      - "Papers.arxiv_2405_09775.approxScaleENorm_ofAEStronglyMeasurable_diag_eq_eLpNorm"
+      - "Papers.arxiv_2405_09775.rearrangement_le_approxScaleENorm"
+      - "Papers.arxiv_2405_09775.rearrangement_le_approxScaleENorm_theta_q"
+      - "Papers.arxiv_2405_09775.decreasingRearrangement_le_eLorentzNorm"
+      - "Papers.arxiv_2405_09775.bilateral_lebesgueZeroInf"
+      - "Papers.arxiv_2405_09775.bilateral_lebesgueZeroInf_rescaled"
+      - "Papers.arxiv_2405_09775.lorentz_ne_lebesgue_indicator_counterexample"
+      - "Papers.arxiv_2405_09775.memLp_one_not_memLorentz_half_two_counterexample"
+      - "Papers.arxiv_2405_09775.printedJackson_gt_one_q_counterexample"
+      - "Papers.arxiv_2405_09775.printedBernstein_small_q_counterexample"
+    files:
+      - "Papers/arxiv_2405_09775/LebesgueLorentz.lean"
+      - "Papers/arxiv_2405_09775/Counterexamples.lean"
+  - tex: "oll2024.tex:L749:Example_1"
+    label: "Example 1 (L749-779)"
+    declarations:
+      - "Papers.arxiv_2405_09775.ExpTypeSpace"
+      - "Papers.arxiv_2405_09775.expTypeLpCouple"
+      - "Papers.arxiv_2405_09775.eFunctional_expTypeLpCouple_eq"
+      - "Papers.arxiv_2405_09775.bilateral_expTypeLp"
+      - "Papers.arxiv_2405_09775.besovQuasiNorm"
+      - "Papers.arxiv_2405_09775.mem_approxScale_and_norm_le_of_besov"
+      - "Papers.arxiv_2405_09775.mem_approxScaleSubgroup_expTypeLp_iff_memBesov"
+      - "Papers.arxiv_2405_09775.exists_norm_equiv_besovSpace_expTypeLp"
+      - "Papers.arxiv_2405_09775.exists_norm_equiv_besovSpace_expTypeLp_normed"
+    files:
+      - "Papers/arxiv_2405_09775/ExamplesFourierTrig.lean"
+      - "Papers/arxiv_2405_09775/ExamplesFourierBesov.lean"
+  - tex: "oll2024.tex:L781:Example_2"
+    label: "Example 2 (L781-812)"
+    declarations:
+      - "Papers.arxiv_2405_09775.TrigPolyMeanZero"
+      - "Papers.arxiv_2405_09775.TrigPolySpace"
+      - "Papers.arxiv_2405_09775.trigPolyCouple"
+      - "Papers.arxiv_2405_09775.trigPolyCouple_jackson"
+      - "Papers.arxiv_2405_09775.trigPolyCouple_bilateral"
+      - "Papers.arxiv_2405_09775.torusLInfCouple"
+      - "Papers.arxiv_2405_09775.torusLInf_bilateral_rescaled"
+    file: "Papers/arxiv_2405_09775/ExamplesPeriodicTrig.lean"
+  - tex: "oll2024.tex:L814:jackson3"
+    label: "Example 3 (L814-872, Eqs. (29)-(31))"
+    declarations:
+      - "Papers.arxiv_2405_09775.isProbabilityMeasure_spectralDiag"
+      - "Papers.arxiv_2405_09775.spectralCutoffOp"
+      - "Papers.arxiv_2405_09775.tendsto_spectralCutoffOp"
+      - "Papers.arxiv_2405_09775.norm_inner_borelFunc_sub_spectralCutoffOp_le"
+      - "Papers.arxiv_2405_09775.decreasingRearrangement_spectralDiag_le_eLorentzNorm"
+      - "Papers.arxiv_2405_09775.bilateral_spectralDiag"
+      - "Papers.arxiv_2405_09775.bilateral_spectralDiag_rescaled"
+      - "Papers.arxiv_2405_09775.chebyshev_spectralDiag_one"
+      - "Papers.arxiv_2405_09775.decreasingRearrangement_spectralDiag_le_inv_mul_integral"
+      - "Papers.arxiv_2405_09775.spectralSetIntegral"
+      - "Papers.arxiv_2405_09775.spectralOpValued"
+      - "Papers.arxiv_2405_09775.chebyshev_spectralOpValued_one"
+      - "Papers.arxiv_2405_09775.decreasingRearrangement_spectralOpValued_le_inv_mul_integral"
+      - "Papers.arxiv_2405_09775.spectral_chebyshev_two_div_pi_lt_witness"
+      - "Papers.arxiv_2405_09775.spectral_chebyshev_two_div_pi_counterexample"
+    files:
+      - "Papers/arxiv_2405_09775/ExamplesSpectralProb.lean"
+      - "Papers/arxiv_2405_09775/Counterexamples.lean"
+  - tex: "oll2024.tex:L874:4.4"
+    label: "Example 4 (L874-921)"
+    declarations:
+      - "Papers.arxiv_2405_09775.inverseGaussianDensity"
+      - "Papers.arxiv_2405_09775.inverseGaussianDensity_nonneg"
+      - "Papers.arxiv_2405_09775.inverseGaussianDensity_pos_of_pos"
+      - "Papers.arxiv_2405_09775.eLpZeroFun_inverseGaussianDensity"
+      - "Papers.arxiv_2405_09775.gaussianReal_zero_one_Ioi"
+      - "Papers.arxiv_2405_09775.eFunctional_inverseGaussianLInf_eq"
+      - "Papers.arxiv_2405_09775.decreasingRearrangement_inverseGaussianDensity_eq_zero_of_half_le"
+      - "Papers.arxiv_2405_09775.memLp_inverseGaussianDensity"
+      - "Papers.arxiv_2405_09775.memLorentz_inverseGaussianDensity"
+      - "Papers.arxiv_2405_09775.bilateral_inverseGaussian"
+      - "Papers.arxiv_2405_09775.bilateral_inverseGaussian_rescaled"
+      - "Papers.arxiv_2405_09775.decreasingRearrangement_inverseGaussian_le_eLorentzNorm"
+      - "Papers.arxiv_2405_09775.inverseGaussianDensity_ten_two_four"
+      - "Papers.arxiv_2405_09775.fig2_3_constants"
+      - "Papers.arxiv_2405_09775.fig2_3_exponents"
+      - "Papers.arxiv_2405_09775.fig2_3_memLorentz_half_two"
+      - "Papers.arxiv_2405_09775.fig2_3_bilateral_ineq"
+    file: "Papers/arxiv_2405_09775/ExamplesSpectralProb.lean"

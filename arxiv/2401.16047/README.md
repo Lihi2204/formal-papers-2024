@@ -1,0 +1,49 @@
+# `arxiv-2401.16047`
+
+Lean 4 formalization of the mathematical derivations in Francisco Alcántara-Ávila, Luis Miguel García-Raffi, Sergio Hoyas, and Martin Oberlack, *Validation of symmetry-induced high moment velocity and temperature scaling laws in a turbulent channel flow* (`arXiv:2401.16047v1`).
+
+All definitions, theorems, and proofs in `Papers/arxiv_2401_16047/` are verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorems, open-conjecture axioms, or `sorry`s. Two minor statement discrepancies in the source preprint are repaired and documented in `## Formalization Notes`. Section 4.2 of the preprint evaluates the scaling laws numerically against Direct Numerical Simulation (DNS) datasets; the formalization covers all analytical derivations, the relative $L^\infty$ fitting error metric, low-order parameter identifiability, and concrete intended-domain witnesses.
+
+## Formalization Notes
+
+The notes below record mathematical statement discrepancies and typographical clarifications observed while formalizing *Validation of symmetry-induced high moment velocity and temperature scaling laws in a turbulent channel flow* (`arXiv:2401.16047v1`, `thermal_symmetries_review.tex`).
+
+### 1. Integration-constant sign in Equations (44)–(45) vs. (46)–(47) (`thermal_symmetries_review.tex:440-455`)
+
+- **Source statement**: When integrating the characteristic ODE (43) (`\eqref{char_sys_pro}`), Equation (45) (`\eqref{origin_prefactor}`, `thermal_symmetries_review.tex:443`) specifies a strictly positive constant
+  $$C'_{1_{\{n\}}\Theta_{\{m\}}} = e^{c'_{nm}[n(a_{Sx}-a_{St})+ma_\Theta+a_{Ss}]} > 0$$
+  in Equation (44) (`\eqref{inv_sol}`, `thermal_symmetries_review.tex:441-442`), while Equations (46)–(47) (`\eqref{scaling_law}`–`\eqref{prefactor}`, `thermal_symmetries_review.tex:453-454`) write the centerline deficit $(H_{1_{\{n\}}\Theta_{\{m\}},cl} - H_{1_{\{n\}}\Theta_{\{m\}}}) / (u_\tau^n \theta_\tau^m) = C'_{nm} (x_2/h)^{\dots}$ with $C'_{nm} = \alpha' e^{n\beta'+m\beta'_\Theta}$ and $\alpha' > 0$ (as shown in Figure 4(b)).
+- **Note**: Integrating $\int dH / (A H + a^H) = \frac{1}{A}\ln|A H + a^H|$ introduces an integration sign $\pm e^{c'_{nm} A}$. Setting $C'_{1_{\{n\}}\Theta_{\{m\}}} = +e^{c'_{nm} A} > 0$ via Equation (45) in Equation (44) forces $H_{cl} - H(x_2) = -e^{c'_{nm} A} x_2^{A/a_{Sx}} < 0$ for $x_2 > 0$, contradicting $\alpha' > 0$ in Equations (46)–(47) whenever $u_\tau, \theta_\tau, h > 0$.
+- **Lean verification and repair (`Papers/arxiv_2401_16047/ScalingLaws.lean`)**:
+  - Counterexample theorems: `Papers.arxiv_2401_16047.strict_pos_prefactor_deficit_neg` and `Papers.arxiv_2401_16047.not_deficit_scaling_law_of_pos_origin_prefactor`.
+  - Adjusted formulation: `Papers.arxiv_2401_16047.deficit_scaling_law_of_signed_prefactor` and `Papers.arxiv_2401_16047.exists_neg_exp_constant_of_lt_centerline` prove that retaining the negative branch $C = -\exp(c' A)$ (applicable whenever $H(x_2) < H_{cl}$) yields Equations (46)–(47) with $\alpha' > 0$.
+
+### 2. First-order temperature moment exponent in prose (`thermal_symmetries_review.tex:446`)
+
+- **Source statement**: In the paragraph following Equations (44)–(45) (`thermal_symmetries_review.tex:446`), the text writes: *"while for pure temperature moments, i.e. $n = 0$, we have for $m = 1$ the exponent $\sigma_\Theta$"*.
+- **Note**: Evaluating the general exponent $n(\sigma_2 - \sigma_1) + m\sigma_\Theta + 2\sigma_1 - \sigma_2$ from Equations (44) and (46) at $(n, m) = (0, 1)$ gives $\sigma_\Theta + (2\sigma_1 - \sigma_2)$, which equals $\sigma_\Theta$ if and only if the anomalous intermittency offset $2\sigma_1 - \sigma_2 = a_{Ss}/a_{Sx}$ is zero (whereas the paper highlights $2\sigma_1 - \sigma_2 \ne 0$, approximately $1.95$ in Figure 3). Once $\sigma_1$ and $\sigma_2$ are fixed from $(1, 0)$ and $(2, 0)$, $\sigma_\Theta$ remains uniquely identifiable from the $(0, 1)$ exponent via $\sigma_\Theta = E(0, 1) - (2\sigma_1 - \sigma_2)$.
+- **Lean verification (`Papers/arxiv_2401_16047/ScalingLaws.lean`)**: `Papers.arxiv_2401_16047.momentExponent_zero_one`, `Papers.arxiv_2401_16047.momentExponent_zero_one_eq_sigmaTheta_iff`, `Papers.arxiv_2401_16047.existsUnique_momentExponent_params_of_low_order`, and the non-vacuity witness `Papers.arxiv_2401_16047.exists_nontrivial_anomalous_scaling_family`.
+
+### 3. Typographical variable and index notes (`thermal_symmetries_review.tex:325, 646, 657-659`)
+
+- **Hyperbolic invariant surface equation (30) (`thermal_symmetries_review.tex:325`)**: prints $\partial \Psi_j / \partial \xi_i$ instead of the spatial partial derivative $\partial \Psi_j / \partial x_i$ produced by applying the generator (28) (`\eqref{inf_gen}`) to $\boldsymbol{y} - \boldsymbol{\Psi}(\boldsymbol{x})$. Formalized with the spatial derivative in `Papers.arxiv_2401_16047.infinitesimalGen_invariantSurface_iff` (`LieSymmetries.lean`).
+- **Appendix A intermediate products (`thermal_symmetries_review.tex:646, 657-659`)**: Equations (A1) and (A2) (`\eqref{MPC_HF_start}`, `\eqref{MPC_HF_intro}`) print the exclusion index as $d \ne c$ rather than $d \ne b$ in the temperature product $\prod_{d=n+1}^{n+m} \Theta(\boldsymbol{x}_{(d)})$, matching the explicit terms on lines 641–644 and the resulting MPC equation (A3) (`\eqref{MPC_HF_final}`). Formalized with the intended $d \ne b$ exclusion in `Papers.arxiv_2401_16047.IsClassicalChannelSystem.deriv_mpcVelProd_mul_mpcTempProd` (`MPCDerivation.lean`).
+
+## Source & Attribution
+
+- **Title**: *Validation of symmetry-induced high moment velocity and temperature scaling laws in a turbulent channel flow*
+- **Author(s)**: Francisco Alcántara-Ávila, Luis Miguel García-Raffi, Sergio Hoyas, Martin Oberlack
+- **Copyright**: Copyright © 2024 Francisco Alcántara-Ávila, Luis Miguel García-Raffi, Sergio Hoyas, Martin Oberlack (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2401.16047 (`arXiv:2401.16047v1`); arXiv math-ph (2024)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Module Map
+
+- [`Papers/arxiv_2401_16047.lean`](Papers/arxiv_2401_16047/): Top-level export of all modules in `Papers.arxiv_2401_16047`.
+- [`Defs.lean`](Papers/arxiv_2401_16047/Defs.lean): Incompressible Navier–Stokes (`TauCeti.PDE.IsClassicalNavierStokesOn` / `IsClassicalNavierStokes3D`) and passive-scalar thermal energy PDEs (`IsClassicalThermalEnergyOn`, `IsClassicalChannelSystem`) on `IncompressibleNavierStokes.Vec3`, UHF transformed temperature (`transformedTemp`), probability-space ensemble Reynolds averaging (`ensembleAvg`, `fluctuation`), two-point correlations, and the linear $(n, m)$ multi-point correlation (MPC) PDE hierarchy (`MPCHierarchy`, `SatisfiesMPCEq`, `SatisfiesNondimMPCEq`, `SatisfiesMPCCont1`, `SatisfiesMPCCont2`, `IsMPCSolution`).
+- [`ReynoldsChannel.lean`](Papers/arxiv_2401_16047/ReynoldsChannel.lean): Reynolds averaging properties ($\overline{\overline{\Phi}} = \overline{\Phi}$, $\overline{\phi} = 0$, product decomposition), two-point fluctuation–instantaneous identity and one-point limit, reduction of the mean momentum and energy equations under developed channel-flow assumptions, UHF wall-normal defect invariance, and a non-vacuity channel ensemble witness (`exists_nontrivial_developedChannelEnsemble`).
+- [`MPCDerivation.lean`](Papers/arxiv_2401_16047/MPCDerivation.lean): Dominated integral differentiation lemmas (and finite-ensemble discharge `isRegularMPCEnsemble_of_finite`), Appendix A step-by-step derivation of the $(n, m)$ MPC equation, nondimensional $\mathrm{Re}_\tau$/$\mathrm{Pe}_\tau$ form, and both continuity equations (`ensembleMPCHierarchy_isMPCSolution`), plus Appendix B two-point correlation (TPC) specializations (`tpc_momentum_eq`, `tpc_heatFlux_eq`, `tpc_energy_eq`).
+- [`LieSymmetries.lean`](Papers/arxiv_2401_16047/LieSymmetries.lean): PDE symmetry and 1-parameter Lie group framework, hyperbolic invariant-surface and characteristic characterization (`infinitesimalGen_invariantSurface_iff`), Euler scaling symmetries and viscous symmetry breaking (`a_St = 2 a_Sx`), infinite-dimensional passive-scalar temperature symmetry, the 6-family multi-parameter MPC Lie symmetry group (`MPCGroupParams`, `mpcTransform`), microscopic-to-MPC symmetry transfer, full MPC invariance and viscous breaking (`isMPCSolution_mpcTransform_inviscid`, `isMPCSolution_mpcTransform_viscous`), and infinitesimal generator differentiation (`mpcInfinitesimal_eq_deriv`).
+- [`ScalingLaws.lean`](Papers/arxiv_2401_16047/ScalingLaws.lean): Exponent parameterization (`sigmaOne`, `sigmaTwo`, `sigmaTheta`, `momentExponent`), characteristic ODE integration and uniqueness (`satisfiesCharMomentODE_iff_powerLaw`, plus $A = 0$ logarithmic and $a_{Sx} = 0$ exponential cases), Case-1 sign counterexample and negative-branch repair for the centerline deficit scaling law and exponential prefactor (`strict_pos_prefactor_deficit_neg`, `deficit_scaling_law_of_signed_prefactor`), relative $L^\infty$ fitting error (`relLInfError`), low-order moment parameter identifiability (`momentExponent_determined_by_low_order`, `prefactor_determined_by_low_order`), and non-degenerate witnesses (`exists_nontrivial_regular_mpc_ensemble`, `exists_nontrivial_anomalous_scaling_family`).

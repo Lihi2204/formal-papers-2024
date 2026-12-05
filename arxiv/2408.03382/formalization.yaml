@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2408.03382"
+  description: "Lean 4 formalization of \"Local permutation polynomials and their companions\" (arXiv:2408.03382)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Local permutation polynomials and their companions"
+    authors:
+      - "Sartaj Ul Hasan"
+      - "Hridesh Kumar"
+    id: "https://arxiv.org/abs/2408.03382"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2408.03382"
+    source_category: "arxiv"
+    arxiv: "2408.03382"
+    arxiv_version: "v1"
+    updated_date: "2026-08-31"
+    doi: "10.1016/j.ffa.2025.102717"
+    note: "source_tarball_sha256=0ee1a8ef0b43d84bbc419cdb6d824d76e08654b1fc0f33b62edd4c577428610b"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

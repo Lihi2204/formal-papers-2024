@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2405.05279"
+  description: "Lean 4 formalization of \"Transcendence for Pisot Morphic Words over an Algebraic Base\" (arXiv:2405.05279)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Transcendence for Pisot Morphic Words over an Algebraic Base"
+    authors:
+      - "Pavol Kebis"
+      - "Florian Luca"
+      - "Joel Ouaknine"
+      - "Andrew Scoones"
+      - "James Worrell"
+    id: "https://arxiv.org/abs/2405.05279"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2405.05279"
+    source_category: "arxiv"
+    arxiv: "2405.05279"
+    submitted_date: "2025-05-15"
+    updated_date: "2025-05-16"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "cs.FL"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+    - "PaperLib.SymbolicDynamics.Substitution.bargeDiamond_hasPureDiscreteSpectrum_of_card_eq_two"
+    - "PaperLib.SymbolicDynamics.Substitution.hollanderSolomyak_hasPureDiscreteSpectrum_iff_terminatesWithCoincidence"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,66 @@
+# Vector-Valued Piecewise Continuous Almost Automorphic Functions (`arXiv:2406.08088`)
+
+## Formalization Notes
+
+The notes below record two statement discrepancies and minor formalization clarifications identified while formalizing Alan Chávez and Lenin Quiñones Huatangari, *"Vector valued piecewise continuous almost automorphic functions and some consequences"* (`arXiv:2406.08088`, `main.tex`), together with formal counterexamples proved under standard Lean axioms in [`ErrataDisproofs.lean`](Papers/arxiv_2406_08088/ErrataDisproofs.lean) and the amended formulations used in the main modules.
+
+### 1. Omitted Global Boundedness in $\mathbb{Z}AA(\mathbb{R}; \mathbb{X})$ (Section 3.1, Definition 3.3, Lemma 3.8, Theorem 3.9(3))
+
+- **Source location**: `main.tex`, Definition 3.3 (lines 486–491), Lemma 3.8 (lines 539–542), and Theorem 3.9 item 3 (line 610).
+- **Note**: Definition 3.3 defines $\mathbb{Z}AA(\mathbb{R}; \mathbb{X})$ as functions $f \in PC_{\mathbb{Z}}(\mathbb{R}; \mathbb{X})$ satisfying the two-sided integer-shift subsequence convergence condition, without requiring $f \in B(\mathbb{R}; \mathbb{X})$ (unlike classical $AA(\mathbb{R}; \mathbb{X})$, where real-shift subsequences force boundedness). Without global boundedness, both Lemma 3.8 ($\sup_{n \in \mathbb{Z}} \Vert f(n) - f(n^-) \Vert < \infty$) and Theorem 3.9(3) ($f$ is bounded) fail. In the proof of Lemma 3.8 (line 587), uniform continuity of the piecewise extension $F_f$ on each individual interval $[\eta_{n_0} - 1, \eta_{n_0}]$ does not provide a uniform modulus of continuity across varying $n_0 \in \mathbb{N}$ when $\delta_{n_0} \to 0$.
+- **Counterexamples (`ErrataDisproofs.lean`)**:
+  - `unbounded_raw_zaa_counterexample`: defines `dyadicSpikeFn : ℝ → ℝ` supported on $(n, n + 1)$ with peak height $2^{v_2(n)}$ (where $v_2(n)$ is the $2$-adic valuation of $n \ne 0$). Every integer sequence $\{s'_n\}$ has either a constant subsequence or a $2$-adic Cauchy subsequence along which $v_2(m + s_n) = v_2(m)$ eventually for every $m \ne 0$, so `dyadicSpikeFn` is continuous and belongs to raw $\mathbb{Z}AA(\mathbb{R}; \mathbb{R})$ while being globally unbounded (and outside $AA(\mathbb{R}; \mathbb{R})$).
+  - `unbounded_jump_raw_zaa_counterexample`: defines `dyadicJumpFn : ℝ → ℝ` with left-hand limits $f(n^-) = 2^{v_2(n - 1)}$ for $n \ne 1$ (and $f(1^-) = 0$) and $f(n) = 0$ at integers $n \in \mathbb{Z}$. It belongs to raw $\mathbb{Z}AA(\mathbb{R}; \mathbb{R})$, yet $\sup_{n \in \mathbb{Z}} \lvert f(n) - f(n^-) \rvert = +\infty$.
+- **Formalization**:
+  - Properties that hold unconditionally for raw `IsZAlmostAutomorphic`—including vector-space closure (`IsZAlmostAutomorphic.add`, `IsZAlmostAutomorphic.smul`), supremum preservation along shift limits, asymptotic annihilation (`eq_zero_of_isZAlmostAutomorphic_of_tendsto_zero`, Theorem 3.17), and the characterization $\mathcal{K}AA(\mathbb{R}; E) = \mathbb{Z}AA(\mathbb{R}; E) \cap UC(\mathbb{R}; E)$ (`isCompactAlmostAutomorphic_iff_isZAlmostAutomorphic_and_uniformContinuous`, Theorem 3.16)—are proved without boundedness assumptions.
+  - Normed-space, Banach algebra, jump-boundedness, composition, convolution, DEPCA, and heat-equation results are formulated with the boundedness repair: `IsBoundedZAlmostAutomorphic f` ($f \in \mathbb{Z}AA(\mathbb{R}; E) \cap B(\mathbb{R}; E)$) and `IsBoundedAsymptoticallyZAlmostAutomorphic f` in [`ZAlmostAutomorphic.lean`](Papers/arxiv_2406_08088/ZAlmostAutomorphic.lean), [`AsymptoticZAA.lean`](Papers/arxiv_2406_08088/AsymptoticZAA.lean), [`AsymptoticZAASpace.lean`](Papers/arxiv_2406_08088/AsymptoticZAASpace.lean), [`CompositionZAA.lean`](Papers/arxiv_2406_08088/CompositionZAA.lean), [`ConvolutionZAA.lean`](Papers/arxiv_2406_08088/ConvolutionZAA.lean) (including the 1D Cauchy heat equation, Theorem 4.11, with `IsBoundedZAlmostAutomorphic u0`), [`DepcaLinear.lean`](Papers/arxiv_2406_08088/DepcaLinear.lean) (Theorem 4.7, with `IsBoundedZAlmostAutomorphic f`), and [`DepcaNonlinear.lean`](Papers/arxiv_2406_08088/DepcaNonlinear.lean) (Theorem 4.8, with `Bornology.IsBounded (Set.range (fun t => f t 0 0))`).
+
+### 2. Transposed Arguments in the Nonlinear DEPCA Lipschitz Condition (Section 4.3, Line 1325)
+
+- **Source location**: `main.tex`, Section 4.3, unnumbered display at line 1325 preceding the nonlinear DEPCA theorem.
+- **Note**: Line 1325 states that $f : \mathbb{R} \times \mathbb{C}^p \times \mathbb{C}^p \to \mathbb{C}^p$ is $L_f$-Lipschitz if
+  $$\lvert f(t, x, y) - f(t, z, w) \rvert \le L_f(\lvert x - y \rvert + \lvert z - w \rvert) \qquad \forall t \in \mathbb{R},\; \forall (x, y), (z, w) \in \mathbb{C}^p \times \mathbb{C}^p,$$
+  transposing $(y, z)$ so the right-hand side measures within-pair distances $\lvert x - y \rvert + \lvert z - w \rvert$ instead of cross-pair distances $\lvert x - z \rvert + \lvert y - w \rvert$. Any map $f(t, x, y)$ depending non-trivially on $x + y$ fails this inequality on diagonal pairs $x = y$ and $z = w$ with $x \ne z$.
+- **Counterexample (`ErrataDisproofs.lean`)**:
+  - `transposed_lipschitz_counterexample`: shows that the standard $1$-Lipschitz map $f(t, x, y) = x$ on $\mathbb{R} \times \mathbb{C} \times \mathbb{C}$ does not satisfy $\Vert f(t, x, y) - f(t, z, w) \Vert \le L_f(\Vert x - y \Vert + \Vert z - w \Vert)$ for any $L_f \in \mathbb{R}$ (evaluating at $(x, y) = (0, 0)$ and $(z, w) = (1, 1)$).
+- **Formalization**: [`DepcaNonlinear.lean`](Papers/arxiv_2406_08088/DepcaNonlinear.lean) uses the standard Lipschitz condition $\Vert f(t, x, y) - f(t, z, w) \Vert \le L_f(\Vert x - z \Vert + \Vert y - w \Vert)$ in `existsUnique_compactAlmostAutomorphic_sol_nonlinearDEPCA` (together with `Bornology.IsBounded (Set.range (fun t => f t 0 0))`), matching the contraction estimate required by the proof.
+
+### 3. Additional Formalization Clarifications (Sections 3.1–3.4)
+
+- **Commutative Banach algebras for multivariable polynomials (Corollary 3.15 and Theorem 3.20)**: Because Lean's multivariable polynomial evaluation `MvPolynomial.aeval` targets a commutative algebra, `isZAlmostAutomorphic_mvPolynomial_aeval` and `isBoundedZAlmostAutomorphic_mvPolynomial_aeval` in [`ZAlmostAutomorphic.lean`](Papers/arxiv_2406_08088/ZAlmostAutomorphic.lean) (Corollary 3.15) and `isBoundedAsymptoticallyZAlmostAutomorphic_mvPolynomial_aeval` in [`AsymptoticZAASpace.lean`](Papers/arxiv_2406_08088/AsymptoticZAASpace.lean) (Theorem 3.20) restrict to a commutative Banach algebra `[NormedCommRing E]`.
+- **Explicit measurability in operator-valued Volterra convolution (Corollary 3.33)**: In [`ConvolutionZAA.lean`](Papers/arxiv_2406_08088/ConvolutionZAA.lean), `isBoundedAsymptoticallyZAlmostAutomorphic_opVolterraConv` makes the Bochner measurability hypothesis `AEStronglyMeasurable R` on the operator kernel $R$ explicit.
+
+## Source & Attribution
+
+- **Title**: *Vector valued piecewise continuous almost automorphic functions and some consequences*
+- **Author(s)**: Alan Chávez, Lenin Quiñones Huatangari
+- **Copyright**: Copyright © 2025 Alan Chávez, Lenin Quiñones Huatangari (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2406.08088 (`arXiv:2406.08088`); DOI: https://doi.org/10.1016/j.jmaa.2024.128768; *Journal of Mathematical Analysis and Applications* (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview & Scope
+
+This formalization covers all definitions, propositions, lemmas, theorems, and corollaries in Sections 2–4 of Chávez and Quiñones Huatangari (`arXiv:2406.08088`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), without introducing any additional axioms:
+
+- **Background theory (Section 2)**: Continuous, compact, Bochner almost periodic, discrete, parametric, vanishing-at-top, and asymptotically almost automorphic function spaces and Banach algebra / direct-sum structures are formalized in reusable domain modules `PaperLib.Analysis.FunctionalSpaces.AlmostAutomorphic` and `PaperLib.Analysis.FunctionalSpaces.AlmostAutomorphicSpaces`.
+- **Piecewise continuous $\mathbb{Z}$-almost automorphic spaces (Section 3.1)**: Completeness of $PC_{\mathbb{Z}}(\mathbb{R}; E) \cap B(\mathbb{R}; E)$, floor discretization $\psi(\lfloor \cdot \rfloor)$, strict inclusion $AA \subsetneq \mathbb{Z}AA$, piecewise continuous extension on $[n, n+1]$, Banach space and unital Banach algebra structure on bounded $\mathbb{Z}AA(\mathbb{R}; E)$, invariance under multivariable polynomials, and the characterization $\mathcal{K}AA(\mathbb{R}; E) = \mathbb{Z}AA(\mathbb{R}; E) \cap UC(\mathbb{R}; E)$.
+- **Asymptotically $\mathbb{Z}$-almost automorphic spaces (Section 3.2)**: Asymptotic annihilation (Theorem 3.17), unique decomposition $\mathbb{Z}AAA(\mathbb{R}^+; E) = \mathbb{Z}AA(\mathbb{R}; E) \oplus PC_{\mathbb{Z}, 0}(\mathbb{R}^+; E)$, direct-sum Banach space and unital Banach algebra structure, and characterization of $\mathcal{K}AAA(\mathbb{R}^+; E)$.
+- **Composition and convolution invariance (Sections 3.3–3.4)**: Composition theorems for $\mathbb{Z}AA$ and $\mathbb{Z}AAA$ under uniform continuity and Lipschitz conditions, full-line and causal $L^1$ convolution invariance on bounded $\mathbb{Z}AA$, and scalar and operator-valued Volterra convolution invariance on bounded $\mathbb{Z}AAA$.
+- **Sequence extensions, DEPCA, and 1D heat equation (Sections 4.1–4.4)**: Piecewise linear and midpoint extensions of discrete almost automorphic sequences to compact almost automorphic functions that are not Bochner almost periodic; discrete bi-almost automorphic exponential dichotomy and unique compact almost automorphic solutions for linear and nonlinear differential equations with piecewise constant argument (DEPCA), including scalar and Lasota–Wazewska models; and smoothing of bounded $\mathbb{Z}$-almost automorphic initial data into compact almost automorphic positive-time solutions of the 1D Cauchy heat equation.
+- **Concluding open question (Section 4.5) & formalization notes**: Section 4.5 poses as an open question whether $AA(\mathbb{R}; \mathbb{R}) \subsetneq \mathbb{Z}AA(\mathbb{R}; \mathbb{R}) \cap C(\mathbb{R}; \mathbb{R})$ in the bounded setting; for unbounded raw $\mathbb{Z}AA(\mathbb{R}; \mathbb{R})$, `ErrataDisproofs.unbounded_raw_zaa_counterexample` constructs an explicit continuous unbounded element outside $AA(\mathbb{R}; \mathbb{R})$. Two statement discrepancies in `arXiv:2406.08088` are documented and repaired with formal counterexamples in `## Formalization Notes`.
+
+## Module Map
+
+- [`Papers/arxiv_2406_08088.lean`](Papers/arxiv_2406_08088/): Root umbrella importing all modules below.
+- [`ZAlmostAutomorphic.lean`](Papers/arxiv_2406_08088/ZAlmostAutomorphic.lean): $PC_{\mathbb{Z}}(\mathbb{R}; E)$, $\mathbb{Z}AA(\mathbb{R}; E)$, bounded Banach algebra structure, polynomial invariance, and $\mathcal{K}AA = \mathbb{Z}AA \cap UC$ (Section 3.1).
+- [`AsymptoticZAA.lean`](Papers/arxiv_2406_08088/AsymptoticZAA.lean): Asymptotically $\mathbb{Z}$-almost automorphic functions $\mathbb{Z}AAA(\mathbb{R}^+; E)$, uniqueness of decomposition, and $\mathcal{K}AAA$ characterization (Section 3.2).
+- [`AsymptoticZAASpace.lean`](Papers/arxiv_2406_08088/AsymptoticZAASpace.lean): Direct-sum equivalence and unital Banach algebra structure on bounded $\mathbb{Z}AAA(\mathbb{R}^+; E)$ (Section 3.2).
+- [`CompositionZAA.lean`](Papers/arxiv_2406_08088/CompositionZAA.lean): Parameter-dependent $\mathbb{Z}AA$ and $\mathbb{Z}AAA$ composition theorems (Section 3.3).
+- [`ConvolutionZAA.lean`](Papers/arxiv_2406_08088/ConvolutionZAA.lean): Full-line, causal, and Volterra convolution invariance, plus 1D Cauchy heat equation regularity (Sections 3.4 and 4.4).
+- [`SequenceExtensions.lean`](Papers/arxiv_2406_08088/SequenceExtensions.lean): Piecewise linear and midpoint extensions of almost automorphic sequences (Sections 4.1–4.2).
+- [`DiscreteDichotomy.lean`](Papers/arxiv_2406_08088/DiscreteDichotomy.lean): Discrete bi-almost automorphic exponential dichotomy and Green's function summability (Section 4.3).
+- [`DepcaLinear.lean`](Papers/arxiv_2406_08088/DepcaLinear.lean): Linear nonautonomous ODE propagators, DEPCA solution concept, uniform continuity, and unique compact almost automorphic solutions for linear DEPCA (Section 4.3).
+- [`DepcaNonlinear.lean`](Papers/arxiv_2406_08088/DepcaNonlinear.lean): Contraction-mapping existence and uniqueness of compact almost automorphic solutions for nonlinear DEPCA, scalar models, and Lasota–Wazewska equations (Section 4.3).
+- [`ErrataDisproofs.lean`](Papers/arxiv_2406_08088/ErrataDisproofs.lean): Formal counterexamples disproving the unbounded raw $\mathbb{Z}AA$ claims and the transposed Lipschitz inequality (Section 3.1 and Section 4.3).

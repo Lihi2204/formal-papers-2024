@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2411.04560"
+  description: "Lean 4 formalization of \"Characterization of graphs with orientable total domination number equal to $|V|-1$\" (arXiv:2411.04560)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Characterization of graphs with orientable total domination number equal to $|V|-1$"
+    authors:
+      - "Zoltán L. Blázsik"
+      - "Leila Vivien Nagy"
+    id: "https://arxiv.org/abs/2411.04560"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2411.04560"
+    source_category: "arxiv"
+    arxiv: "2411.04560"
+    arxiv_version: "v1"
+    venue: "arXiv math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with no megatheorem axioms."

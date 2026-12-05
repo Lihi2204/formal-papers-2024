@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2405.18501"
+  description: "Lean 4 formalization of \"Small volume bodies of constant width\" (arXiv:2405.18501)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Small volume bodies of constant width"
+    authors:
+      - "Andrii Arman"
+      - "Andriy Bondarenko"
+      - "Fedor Nazarov"
+      - "Andriy Prymak"
+      - "Danylo Radchenko"
+    id: "https://arxiv.org/abs/2405.18501"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2405.18501"
+    source_category: "arxiv"
+    arxiv: "2405.18501"
+    arxiv_version: "v2"
+    submitted_date: "2025-01-17"
+    updated_date: "2025-03-21"
+    doi: "10.1093/imrn/rnaf020"
+    venue: "International Mathematics Research Notices, 2025 (2025), no. 4, 1-7"
+
+classification:
+  arxiv:
+    - "math.MG"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2411.19188"
+  description: "Lean 4 formalization of \"Characterization of Trees with Maximum Security\" (arXiv:2411.19188)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Characterization of Trees with Maximum Security"
+    authors:
+      - "Alex S. A. Alochukwu"
+      - "Audace A. V. Dossou-Olory"
+      - "Fadekemi J. Osaye"
+      - "Valisoa R. M. Rakotonarivo"
+      - "Shashank Ravichandran"
+      - "Sarah J. Selkirk"
+      - "Hua Wang"
+      - "Hays Whitlatch"
+    id: "https://arxiv.org/abs/2411.19188"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2411.19188"
+    source_category: "arxiv"
+    arxiv: "2411.19188"
+    doi: "10.46298/dmtcs.14872"
+    venue: "Discrete Mathematics & Theoretical Computer Science, vol. 28:2, Graph Theory (April 9, 2026) dmtcs:14872"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

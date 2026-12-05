@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2405.17091"
+  description: "Formalization in Lean 4 of Anton Rarovskii, *\"Non-invertible quasihomogeneous singularities and their Landau-Ginzburg orbifolds\"* (`arXiv:2405.17091v2`, 2025-07-18 revision)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Non-invertible quasihomogeneous singularities and their Landau-Ginzburg orbifolds"
+    authors:
+      - "Anton Rarovskii"
+    id: "https://arxiv.org/abs/2405.17091"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2405.17091"
+    source_category: "arxiv"
+    arxiv: "2405.17091"
+    arxiv_version: "v2"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.AG"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+    - "RingTheory.MatrixFactorization.baranovskyPecharich_ionov_crepant_orbifold_equivalence"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

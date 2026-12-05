@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Studying wildfire fronts using advection-diffusion-reaction models"
+  description: "Lean 4 formalization of the advection-diffusion-reaction (ADR) wildfire models, non-dimensionalization, one-dimensional travelling wave ODE reduction, first-integral conservation law, equilibrium and necessary-condition (h < 1) analysis, directional symmetry, Claim 1 analysis, shooting algorithm objective properties, and unconditional existence witnesses from Mitra, Peng, and Reisch (arXiv:2401.17468)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Studying wildfire fronts using advection-diffusion-reaction models"
+    authors:
+      - "Koondanibha Mitra"
+      - "Qiyao Peng"
+      - "Cordula Reisch"
+    id: "arXiv:2401.17468"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2401.17468"
+    source_category: "arxiv"
+    arxiv: "2401.17468"
+    arxiv_version: "v1"
+    submitted_date: "2024-01-30"
+    updated_date: "2024-01-30"
+    doi: "10.1007/978-3-031-86169-7_19"
+    venue: "arXiv math.AP"
+    note: "Original paper copyright (c) 2024 Koondanibha Mitra, Qiyao Peng, and Cordula Reisch, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+classification:
+  arxiv:
+    - "math.AP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all analytical definitions, PDE-to-ODE reductions, conservation laws, equilibrium characterizations, necessary condition h < 1, directional symmetry, Claim 1 analysis, Algorithm 1 shooting properties, and unconditional non-degenerate existence witnesses; empirical FEM/RK4 numerical simulation plots and tables in Section 4 are outside deductive scope."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Formalization Notes in Papers/arxiv_2401_17468/README.md for exact treatment of the Y_ref factor in Equation (7), [0, t] vs (-infty, t] ignition history for x < 0, split-domain regularity across xi = 0, and literal sign/zero-wind wording in Claim 1."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

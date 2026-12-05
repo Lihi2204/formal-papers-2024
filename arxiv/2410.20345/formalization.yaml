@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2410.20345"
+  description: "Lean 4 formalization of \"Logarithmically Quantized Distributed Optimization over Dynamic Multi-Agent Networks\" (arXiv:2410.20345)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Logarithmically Quantized Distributed Optimization over Dynamic Multi-Agent Networks"
+    authors:
+      - "Mohammadreza Doostmohammadian"
+      - "Sérgio Pequito"
+    id: "https://arxiv.org/abs/2410.20345"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2410.20345"
+    source_category: "arxiv"
+    arxiv: "2410.20345"
+    arxiv_version: "v1"
+    submitted_date: "2024-10-27"
+    venue: "LCSS Journal 2024"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.LG"
+    - "cs.MA"
+    - "cs.SY"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

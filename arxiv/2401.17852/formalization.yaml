@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2401.17852"
+  description: "Lean 4 formalization of \"Theoretical Smoothing Frameworks for Nonsmooth Simple Bilevel Problems\" (arXiv:2401.17852)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Theoretical Smoothing Frameworks for Nonsmooth Simple Bilevel Problems"
+    authors:
+      - "Jan Harold Alcantara"
+      - "Akiko Takeda"
+    id: "https://arxiv.org/abs/2401.17852"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2401.17852"
+    source_category: "arxiv"
+    arxiv: "2401.17852"
+    arxiv_version: "v2"
+    doi: "10.1287/moor.2024.0405"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,145 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2411.16218"
+  description: "Complete Lean 4 formalization of \"Canonical Ramsey numbers for partite hypergraphs\" (arXiv:2411.16218), proving the single-exponential partite Erdős–Rado upper bounds for k = 2, k = 3, and k >= 4 (Theorem 1.2), the sharp (3 + ε)t graph exponent, Propositions 2.1, 2.3, and 2.4, and the (t^k - 1)-colour lower bound (1.1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Canonical Ramsey numbers for partite hypergraphs"
+    authors:
+      - "Matías Azócar Carvajal"
+      - "Giovanne Santos"
+      - "Mathias Schacht"
+    id: "arxiv:2411.16218"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2411.16218"
+    source_category: "arxiv"
+    arxiv: "2411.16218"
+    submitted_date: "2026-07-02"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05D10"
+    - "05C35"
+    - "05C65"
+    - "05D40"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete unconditional formalization of all definitions, lemmas, propositions, Theorem 1.2, the sharp k = 2 (3 + ε)t remark, and the asymptotic lower bound (1.1) of arXiv:2411.16218."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv-2411.16218.main_thm_1_2"
+      file: "Papers/arxiv-2411.16218/MainResult.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv-2411.16218.multipartiteErdosRado_main_thm_1_2"
+      file: "Papers/arxiv-2411.16218/MainResult.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv-2411.16218.erdosRadoPartite_two_le_rpow_add"
+      file: "Papers/arxiv-2411.16218/MainResult.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv-2411.16218.exists_tendsto_zero_erdosRadoPartite_ge"
+      file: "Papers/arxiv-2411.16218/LowerBound.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+
+alignment:
+  declarations:
+    - file: "Papers/arxiv-2411.16218/Defs.lean"
+      lean: "Papers.arxiv-2411.16218.PartiteHypergraph.IsJCanonicalOn"
+      source: "Definition 1.1"
+    - file: "Papers/arxiv-2411.16218/Defs.lean"
+      lean: "Papers.arxiv-2411.16218.PartiteHypergraph.IsCanonicalOn"
+      source: "Definition 1.1 (canonical colouring)"
+    - file: "Papers/arxiv-2411.16218/Defs.lean"
+      lean: "Papers.arxiv-2411.16218.erdosRadoPartite"
+      source: "Section 1 (partite Erdos-Rado number)"
+    - file: "Papers/arxiv-2411.16218/LowerBound.lean"
+      lean: "Papers.arxiv-2411.16218.exists_tendsto_zero_erdosRadoPartite_ge"
+      source: "Equation (1.1) (eq:ER-lb)"
+    - file: "Papers/arxiv-2411.16218/LowerBound.lean"
+      lean: "Papers.arxiv-2411.16218.exists_tendsto_zero_multipartiteErdosRado_ge"
+      source: "Equation (1.1) (multipartiteErdosRado form)"
+    - file: "Papers/arxiv-2411.16218/MainResult.lean"
+      lean: "Papers.arxiv-2411.16218.main_thm_1_2"
+      source: "Theorem 1.2 (thm:main)"
+    - file: "Papers/arxiv-2411.16218/MainResult.lean"
+      lean: "Papers.arxiv-2411.16218.multipartiteErdosRado_main_thm_1_2"
+      source: "Theorem 1.2 (multipartiteErdosRado form)"
+    - file: "Papers/arxiv-2411.16218/MainResult.lean"
+      lean: "Papers.arxiv-2411.16218.erdosRadoPartite_two_le_rpow_add"
+      source: "Section 1 & 3 Remark (k = 2 exponent (3 + epsilon)t)"
+    - file: "Papers/arxiv-2411.16218/Extremal.lean"
+      lean: "Papers.arxiv-2411.16218.realChoose_gt_of_two_mul_le"
+      source: "Equation (2.3) (eq:binom)"
+    - file: "Papers/arxiv-2411.16218/Extremal.lean"
+      lean: "Papers.arxiv-2411.16218.PartiteHypergraph.card_copySet_gt_of_density"
+      source: "Proposition 2.1 (prop:unbE64)"
+    - file: "Papers/arxiv-2411.16218/Extremal.lean"
+      lean: "Papers.arxiv-2411.16218.PartiteHypergraph.copySet_nonempty_of_density"
+      source: "Proposition 2.1 (copy existence)"
+    - file: "Papers/arxiv-2411.16218/Defs.lean"
+      lean: "Papers.arxiv-2411.16218.PartiteHypergraph.IsDeltaJBoundedOn"
+      source: "Definition 2.2 ((delta, J)-bounded colouring)"
+    - file: "Papers/arxiv-2411.16218/Defs.lean"
+      lean: "Papers.arxiv-2411.16218.PartiteHypergraph.IsDeltajBoundedOn"
+      source: "Definition 2.2 ((delta, j)-bounded colouring)"
+    - file: "Papers/arxiv-2411.16218/Defs.lean"
+      lean: "Papers.arxiv-2411.16218.PartiteHypergraph.IsBoundedColoringOn"
+      source: "Definition 2.2 (delta-bounded colouring)"
+    - file: "Papers/arxiv-2411.16218/BoundedColorings.lean"
+      lean: "Papers.arxiv-2411.16218.PartiteHypergraph.card_exactObstructionPairs_le"
+      source: "Equation (2.6) (eq:bddJ)"
+    - file: "Papers/arxiv-2411.16218/BoundedColorings.lean"
+      lean: "Papers.arxiv-2411.16218.completePartite_hasRainbowCopy_of_isBoundedColoringOn"
+      source: "Proposition 2.3 (prop:simplebdd)"
+    - file: "Papers/arxiv-2411.16218/DensityRainbow.lean"
+      lean: "Papers.arxiv-2411.16218.PartiteHypergraph.exists_inducedSub_rainbow_density_ge_of_isBoundedColoringOn"
+      source: "Proposition 2.4 (prop:densitybdd)"
+    - file: "Papers/arxiv-2411.16218/ParameterBounds.lean"
+      lean: "Papers.arxiv-2411.16218.IsValidParamSystem"
+      source: "Equations (3.1)-(3.5) (IsValidParamSystem)"
+    - file: "Papers/arxiv-2411.16218/ParameterBounds.lean"
+      lean: "Papers.arxiv-2411.16218.isValidParamSystem_two_of_rpow_le"
+      source: "Section 3 (k = 2 parameter hierarchy)"
+    - file: "Papers/arxiv-2411.16218/ParameterBounds.lean"
+      lean: "Papers.arxiv-2411.16218.isValidParamSystem_three"
+      source: "Section 3 (k = 3 parameter hierarchy)"
+    - file: "Papers/arxiv-2411.16218/ParameterBounds.lean"
+      lean: "Papers.arxiv-2411.16218.isValidParamSystem_general"
+      source: "Section 3 (k >= 4 parameter hierarchy)"
+    - file: "Papers/arxiv-2411.16218/MainResult.lean"
+      lean: "Papers.arxiv-2411.16218.isPartiteErdosRado_of_isValidParamSystem"
+      source: "Section 3 (master canonical-copy dichotomy)"

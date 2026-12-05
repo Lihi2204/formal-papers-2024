@@ -1,0 +1,1445 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted from: Marcello Basili and Luca Pratelli, "A new approach for Imprecise
+   Probabilities", arXiv:2402.02556 (v1), https://arxiv.org/abs/2402.02556.
+   Copyright (c) 2024 Marcello Basili, Luca Pratelli. Licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/,
+   https://creativecommons.org/licenses/by/4.0/legalcode); provided without warranties
+   (Section 5). Modifications: AI-generated Lean 4 formalization adapted from the
+   source preprint; no endorsement by the original authors is implied. -/
+
+public import Papers.arxiv_2402_02556.UncertaintyFamily
+public import Papers.arxiv_2402_02556.WeakComplementation
+
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+
+/-!
+# Interval Probability Measures from Weak and $\mathcal{Z}$-Complementation
+
+This module formalizes the weak-complementation and $\mathcal{Z}$-complementation interval
+probability theory from Section 3, Section 8, and Appendix 9.3 of Marcello Basili and Luca
+Pratelli, *"A new approach for Imprecise Probabilities"* (`arXiv:2402.02556v1`), in Lean with
+standard axioms. For a probability measure $P$ and weak complementation $\psi$ on measurable
+events, $P_\psi(H) = [P(H), P(H) + P(H_\psi)]$ has width $P(H_\psi)$ for
+$H_\psi = H^c \setminus \psi(H)$; for a finite measurable partition $\mathcal{Z}$,
+$P_{\psi_{\mathcal{Z}}}$ is characterized axiomatically via the generated Boolean subalgebra.
+
+## Main declarations
+
+- `intervalProbOfWeakCompl`, `intervalProbOfWeakCompl_length_antitone`,
+  `intervalProbOfWeakCompl_snd_eq_one_sub`, `measureReal_apply_apply_le`,
+  `weakComplUncertaintyFamily`, `isIntervalProbMeasure_intervalProbOfWeakCompl`,
+  `not_exists_weakComplementation_eq_keynesWeightIntervalProb`, `zComplPartitionWeight`,
+  `intervalProbOfFamily_zComplPartitionWeight`: weak-complementation interval probabilities,
+  Keynes-weight separation, and partitioned uncertainty specialization.
+- `umbrellaUniformProb`, `umbrellaRefinedPartition`, `isIntervalProbMeasure_umbrellaConvexComb`,
+  `not_exists_regularWeakComplementation_umbrellaHalfConvex`,
+  `not_exists_weakComplementation_umbrellaConvexComb`,
+  `not_exists_weakComplementation_umbrellaRefinedHalfConvex`: uniform measure on `UmbrellaSpace`
+  and convex-combination separation from regular and general weak complementations.
+- `fullWidthEventClass`, `eq_intervalProbOfWeakCompl_of_subalgebra`,
+  `eq_pure_of_subalgebra_eq_bot`, `intervalProbOfWeakCompl_zCompl_atom_snd`,
+  `intervalProbOfWeakCompl_zCompl_length_union_add`,
+  `booleanSubalgebraOfPartition_eq_fullWidthEventClass_iff`, `prop13CounterexamplePartition`:
+  axiomatic characterization of $P_{\psi_{\mathcal{Z}}}$, sharp converse, and `ℕ` counterexample.
+- `umbrella_intervalProbOfWeakCompl_not_isotone`, `eventually_uncertainSet_zCompl_eq_of_monotone`,
+  `tendsto_measureReal_uncertainSet_zCompl_of_monotone`,
+  `tendsto_measureReal_uncertainSet_zCompl_of_antitone`, `tailSeqNat`, `IsNormalizedCapacity`,
+  `capacityZInterval`, `umbrellaUnanimityCapacity`, `outerZIntervalProb`, `ipccEvent`,
+  `intervalProbOfWeakCompl_ipccEvent`, `IpccSpace`, `ipccProb`, `ipccProb_intervalProb_values`:
+  non-isotonicity, monotone/antitone sequence convergence, capacities, outer supremum, and the
+  IPCC 7-bin scale.
+
+## Source correspondence
+
+- Section 3, Definition 6, Eqs. (13)–(14), Examples 8 & 12 (`main.tex` lines 280–341):
+  `intervalProbOfWeakCompl`, `intervalProbOfWeakCompl_length_antitone`,
+  `intervalProbOfWeakCompl_snd_eq_one_sub`, `weakComplUncertaintyFamily`,
+  `not_exists_weakComplementation_eq_keynesWeightIntervalProb`, `zComplPartitionWeight`,
+  `intervalProbOfFamily_zComplPartitionWeight_fin`.
+- Section 3, Proposition 13 & Appendix 9.3 (`main.tex` lines 349–373, 841–845):
+  `fullWidthEventClass`, `eq_intervalProbOfWeakCompl_of_subalgebra`,
+  `eq_pure_of_subalgebra_eq_bot`, `booleanSubalgebraOfPartition_eq_fullWidthEventClass_iff`,
+  `prop13CounterexamplePartition`, `fullWidthEventClass_prop13CounterexamplePartition_eq_univ`.
+- Section 3, non-isotonicity, Eq. (15), Remark 15 & Example 17 (`main.tex` lines 375–490):
+  `umbrella_intervalProbOfWeakCompl_not_isotone`,
+  `tendsto_measureReal_uncertainSet_zCompl_of_monotone`,
+  `tendsto_measureReal_uncertainSet_zCompl_of_antitone`,
+  `not_tendsto_uncertainSet_zCompl_tailSeqNat`, `IsNormalizedCapacity`, `capacityZInterval`,
+  `outerZIntervalProb`, `ipccEvent`, `ipccProb`, `ipccProb_intervalProb_values`.
+- Section 8 (`main.tex` lines 767–768): `umbrellaUniformProb`,
+  `not_exists_regularWeakComplementation_umbrellaHalfConvex`,
+  `not_exists_weakComplementation_umbrellaConvexComb`,
+  `not_exists_weakComplementation_umbrellaRefinedHalfConvex`.
+
+## Formalization Notes
+
+In `arXiv:2402.02556v1`, the converse of Proposition 13 (`main.tex` lines 372–373, 845) asserts
+without qualification on $P$ that if $Q = P_{\psi_{\mathcal{Z}}}$ for a finite partition
+$\mathcal{Z}$, then `(i)`–`(iii)` hold with $\mathcal{W}$ generated by $\mathcal{Z}$. While `(ii)`,
+`(iii)`, and `(𝒲 : Set (Set Ω)) ⊆ fullWidthEventClass Q` hold unconditionally, a $P$-null block
+$Z \in \mathcal{Z}$ containing a nonempty measurable proper subset $B \subsetneq Z$ yields
+$Q(B) = [0, 1]$ and $Q(B^c) = [1, 1]$ with $B \notin \mathcal{W}$, as witnessed on $\mathbb{N}$
+with $P = \delta_0$ by `prop13CounterexamplePartition` (`fullWidthEventClass Q = Set.univ`). The
+exact condition for equality in `(i)` is `booleanSubalgebraOfPartition_eq_fullWidthEventClass_iff`.
+-/
+
+public section
+
+namespace Papers.arxiv_2402_02556
+
+open MeasureTheory ProbabilityTheory
+open scoped ENNReal NNReal
+
+/-! ### 1. Interval probability measures from weak complementation -/
+
+section WeakComplIntervalProb
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- The interval probability measure $P_\psi(H) = [P(H), P(H) + P(H_\psi)]$ associated with `P` and
+`ψ`. -/
+noncomputable def intervalProbOfWeakCompl (P : Measure Ω) (ψ : Set Ω → Set Ω)
+    (H : Set Ω) : NonemptyInterval ℝ :=
+  ⟨(P.real H, P.real H + P.real (uncertainSet ψ H)), le_add_of_nonneg_right measureReal_nonneg⟩
+theorem intervalProbOfWeakCompl_def (P : Measure Ω) (ψ : Set Ω → Set Ω) (H : Set Ω) :
+    intervalProbOfWeakCompl P ψ H = ⟨(P.real H, P.real H + P.real (uncertainSet ψ H)),
+      le_add_of_nonneg_right measureReal_nonneg⟩ := by rfl
+@[simp, grind =] theorem intervalProbOfWeakCompl_fst (P : Measure Ω) (ψ : Set Ω → Set Ω)
+    (H : Set Ω) : (intervalProbOfWeakCompl P ψ H).fst = P.real H := by rfl
+@[simp, grind =] theorem intervalProbOfWeakCompl_snd (P : Measure Ω) (ψ : Set Ω → Set Ω)
+    (H : Set Ω) : (intervalProbOfWeakCompl P ψ H).snd = P.real H + P.real (uncertainSet ψ H) := by
+  rfl
+@[simp, grind =] theorem intervalProbOfWeakCompl_length (P : Measure Ω) (ψ : Set Ω → Set Ω)
+    (H : Set Ω) : (intervalProbOfWeakCompl P ψ H).length = P.real (uncertainSet ψ H) := by
+  rw [NonemptyInterval.length, intervalProbOfWeakCompl_snd, intervalProbOfWeakCompl_fst,
+    add_sub_cancel_left]
+
+/-- Under a finite measure `P`, `(intervalProbOfWeakCompl P ψ H).length = 0` iff `uncertainSet ψ H`
+is `P`-null. -/
+theorem intervalProbOfWeakCompl_length_eq_zero_iff (P : Measure Ω) [IsFiniteMeasure P]
+    (ψ : Set Ω → Set Ω) (H : Set Ω) :
+    (intervalProbOfWeakCompl P ψ H).length = 0 ↔ P (uncertainSet ψ H) = 0 := by
+  rw [intervalProbOfWeakCompl_length, measureReal_eq_zero_iff]
+
+/-- Under a finite measure `P`, `intervalProbOfWeakCompl P ψ H` degenerates to `[P(H), P(H)]` iff
+`uncertainSet ψ H` is `P`-null. -/
+theorem intervalProbOfWeakCompl_eq_pure_iff (P : Measure Ω) [IsFiniteMeasure P]
+    (ψ : Set Ω → Set Ω) (H : Set Ω) :
+    intervalProbOfWeakCompl P ψ H = NonemptyInterval.pure (P.real H) ↔
+      P (uncertainSet ψ H) = 0 := by
+  rw [NonemptyInterval.ext_iff, Prod.ext_iff, intervalProbOfWeakCompl_fst,
+    intervalProbOfWeakCompl_snd]; simp [measureReal_eq_zero_iff]
+
+/-- Width antitonicity of `intervalProbOfWeakCompl P ψ` across measurable events. -/
+theorem intervalProbOfWeakCompl_length_antitone (P : Measure Ω) [IsFiniteMeasure P]
+    {ψ : Set Ω → Set Ω} (hψ : IsWeakComplementation (measurableBooleanSubalgebra Ω) ψ)
+    {H K : Set Ω} (hH : MeasurableSet H) (hK : MeasurableSet K) (hHK : H ⊆ K) :
+    (intervalProbOfWeakCompl P ψ K).length ≤ (intervalProbOfWeakCompl P ψ H).length := by
+  rw [intervalProbOfWeakCompl_length, intervalProbOfWeakCompl_length]
+  exact measureReal_mono (hψ.uncertainSet_antitone (mem_measurableBooleanSubalgebra.mpr hH)
+    (mem_measurableBooleanSubalgebra.mpr hK) hHK)
+
+/-- The right endpoint of `intervalProbOfWeakCompl P ψ H` agrees with the left endpoint of
+`intervalProbOfWeakCompl P ψ (ψ H)ᶜ`. -/
+theorem intervalProbOfWeakCompl_snd_eq_fst_compl_apply (P : Measure Ω) [IsFiniteMeasure P]
+    {ψ : Set Ω → Set Ω} (hψ : IsWeakComplementation (measurableBooleanSubalgebra Ω) ψ)
+    {H : Set Ω} (hH : MeasurableSet H) :
+    (intervalProbOfWeakCompl P ψ H).snd = (intervalProbOfWeakCompl P ψ (ψ H)ᶜ).fst := by
+  have hH' := mem_measurableBooleanSubalgebra.mpr hH
+  rw [intervalProbOfWeakCompl_snd, intervalProbOfWeakCompl_fst,
+    compl_apply_eq_union_uncertainSet hψ hH', measureReal_union (disjoint_self_uncertainSet ψ H)
+      (mem_measurableBooleanSubalgebra.mp (hψ.uncertainSet_mem hH'))]
+
+/-- Duality rule `(intervalProbOfWeakCompl P ψ H).snd = 1 - P.real (ψ H)`. -/
+theorem intervalProbOfWeakCompl_snd_eq_one_sub (P : Measure Ω) [IsProbabilityMeasure P]
+    {ψ : Set Ω → Set Ω} (hψ : IsWeakComplementation (measurableBooleanSubalgebra Ω) ψ)
+    {H : Set Ω} (hH : MeasurableSet H) :
+    (intervalProbOfWeakCompl P ψ H).snd = 1 - P.real (ψ H) := by
+  rw [intervalProbOfWeakCompl_snd_eq_fst_compl_apply P hψ hH, intervalProbOfWeakCompl_fst,
+    probReal_compl_eq_one_sub
+      (mem_measurableBooleanSubalgebra.mp (hψ.mem (mem_measurableBooleanSubalgebra.mpr hH)))]
+
+/-- Double-application bound `P.real (ψ (ψ H)) ≤ P.real H` for a regular weak complementation. -/
+theorem measureReal_apply_apply_le (P : Measure Ω) [IsFiniteMeasure P]
+    {ψ : Set Ω → Set Ω} (hψ : IsRegularWeakComplementation (measurableBooleanSubalgebra Ω) ψ)
+    {H : Set Ω} (hH : MeasurableSet H) : P.real (ψ (ψ H)) ≤ P.real H :=
+  measureReal_mono (hψ.apply_apply_subset (mem_measurableBooleanSubalgebra.mpr hH))
+
+/-- The indicator uncertainty family `Y_H = 1_{uncertainSet ψ H}` induced by an operator `ψ`. -/
+noncomputable def weakComplUncertaintyFamily {α : Type*} (ψ : Set α → Set α) (H : Set α) :
+    α → ℝ := (uncertainSet ψ H).indicator 1
+theorem weakComplUncertaintyFamily_def {α : Type*} (ψ : Set α → Set α) (H : Set α) :
+    weakComplUncertaintyFamily ψ H = (uncertainSet ψ H).indicator 1 := by rfl
+@[simp] theorem weakComplUncertaintyFamily_apply_of_mem {α : Type*} (ψ : Set α → Set α)
+    {H : Set α} {ω : α} (hω : ω ∈ uncertainSet ψ H) :
+    weakComplUncertaintyFamily ψ H ω = 1 := Set.indicator_of_mem hω _
+@[simp] theorem weakComplUncertaintyFamily_apply_of_notMem {α : Type*} (ψ : Set α → Set α)
+    {H : Set α} {ω : α} (hω : ω ∉ uncertainSet ψ H) :
+    weakComplUncertaintyFamily ψ H ω = 0 := Set.indicator_of_notMem hω _
+
+/-- `weakComplUncertaintyFamily ψ` is a non-increasing uncertainty family when `ψ` is a weak
+complementation on measurable events. -/
+theorem isNonIncreasingUncertaintyFamily_weakComplUncertaintyFamily
+    {ψ : Set Ω → Set Ω} (hψ : IsWeakComplementation (measurableBooleanSubalgebra Ω) ψ) :
+    IsNonIncreasingUncertaintyFamily (weakComplUncertaintyFamily ψ) :=
+  isNonIncreasingUncertaintyFamily_iff.mpr
+    ⟨fun _ hH ↦ measurable_const.indicator (mem_measurableBooleanSubalgebra.mp
+        (hψ.uncertainSet_mem (mem_measurableBooleanSubalgebra.mpr hH))),
+      fun H _ ω ↦ by by_cases hω : ω ∈ uncertainSet ψ H <;> simp [hω],
+      fun _ _ _ hω ↦ weakComplUncertaintyFamily_apply_of_notMem ψ
+        fun hU ↦ (mem_uncertainSet.mp hU).1 hω,
+      fun _ _ hH hK hHK ↦ Set.indicator_le_indicator_of_subset
+        (hψ.uncertainSet_antitone (mem_measurableBooleanSubalgebra.mpr hH)
+          (mem_measurableBooleanSubalgebra.mpr hK) hHK) fun _ ↦ zero_le_one⟩
+
+/-- Bridge identifying `intervalProbOfWeakCompl P ψ` with
+`intervalProbOfFamily P (weakComplUncertaintyFamily ψ)` on measurable events. -/
+theorem intervalProbOfWeakCompl_eq_intervalProbOfFamily (P : Measure Ω)
+    {ψ : Set Ω → Set Ω} (hψ : IsWeakComplementation (measurableBooleanSubalgebra Ω) ψ)
+    {H : Set Ω} (hH : MeasurableSet H) :
+    intervalProbOfWeakCompl P ψ H = intervalProbOfFamily P (weakComplUncertaintyFamily ψ) H := by
+  have hY := isNonIncreasingUncertaintyFamily_weakComplUncertaintyFamily hψ
+  have hU_meas : MeasurableSet (uncertainSet ψ H) :=
+    mem_measurableBooleanSubalgebra.mp
+      (hψ.uncertainSet_mem (mem_measurableBooleanSubalgebra.mpr hH))
+  ext : 1; refine Prod.ext rfl ?_
+  rw [intervalProbOfWeakCompl_snd, intervalProbOfFamily_snd P hY hH, weakComplUncertaintyFamily_def,
+    integral_indicator_one hU_meas]
+
+/-- `intervalProbOfWeakCompl P ψ` is an interval probability measure when `P` is a probability
+measure and `ψ` is a weak complementation on measurable events. -/
+theorem isIntervalProbMeasure_intervalProbOfWeakCompl {P : Measure Ω} [IsProbabilityMeasure P]
+    {ψ : Set Ω → Set Ω} (hψ : IsWeakComplementation (measurableBooleanSubalgebra Ω) ψ) :
+    IsIntervalProbMeasure (intervalProbOfWeakCompl P ψ) := by
+  have hY := isIntervalProbMeasure_intervalProbOfFamily (P := P)
+    (isNonIncreasingUncertaintyFamily_weakComplUncertaintyFamily hψ)
+  refine isIntervalProbMeasure_iff.mpr
+    ⟨fun H hH ↦ ?_, ⟨P, inferInstance, fun _ _ ↦ rfl⟩,
+      fun _ _ hH hK hHK ↦ intervalProbOfWeakCompl_length_antitone P hψ hH hK hHK⟩
+  rw [intervalProbOfWeakCompl_eq_intervalProbOfFamily P hψ hH]
+  exact ⟨hY.fst_nonneg hH, hY.snd_le_one hH⟩
+
+/-- The canonical left-endpoint probability measure of `intervalProbOfWeakCompl P ψ` is `P`. -/
+theorem leftMeasure_intervalProbOfWeakCompl {P : Measure Ω} [IsProbabilityMeasure P]
+    {ψ : Set Ω → Set Ω} (hψ : IsWeakComplementation (measurableBooleanSubalgebra Ω) ψ) :
+    (isIntervalProbMeasure_intervalProbOfWeakCompl (P := P) hψ).leftMeasure = P :=
+  IsIntervalProbMeasure.leftMeasure_eq_of_real _ fun _ _ ↦ rfl
+
+@[simp] theorem intervalProbOfWeakCompl_compl (P : Measure Ω) (H : Set Ω) :
+    intervalProbOfWeakCompl P compl H = NonemptyInterval.pure (P.real H) :=
+  NonemptyInterval.ext (Prod.ext rfl (by simp))
+@[simp] theorem intervalProbOfWeakCompl_zCompl_empty (P : Measure Ω) [IsProbabilityMeasure P]
+    (mathcalZ : Set (Set Ω)) :
+    intervalProbOfWeakCompl P (zCompl mathcalZ) ∅ = ⟨(0, 1), zero_le_one⟩ := by
+  have hU : uncertainSet (zCompl mathcalZ) ∅ = Set.univ := by
+    rw [uncertainSet_def, zCompl_empty, Set.compl_empty, Set.sdiff_empty]
+  exact NonemptyInterval.ext (Prod.ext (by simp) (by simp [hU]))
+@[simp] theorem intervalProbOfWeakCompl_zCompl_univ (P : Measure Ω) [IsProbabilityMeasure P]
+    (mathcalZ : Set (Set Ω)) :
+    intervalProbOfWeakCompl P (zCompl mathcalZ) Set.univ = NonemptyInterval.pure 1 := by
+  have hU : uncertainSet (zCompl mathcalZ) Set.univ = ∅ := by
+    rw [uncertainSet_def, zCompl_univ, Set.compl_univ, Set.empty_sdiff]
+  exact NonemptyInterval.ext (Prod.ext (by simp) (by simp [hU]))
+
+/-- Under pairwise disjoint `mathcalZ`, any measurable union `⋃₀ S` (`S ⊆ mathcalZ`) has interval
+probability `[P(⋃₀ S), 1]`. -/
+theorem intervalProbOfWeakCompl_zCompl_sUnion (P : Measure Ω) [IsProbabilityMeasure P]
+    {mathcalZ S : Set (Set Ω)} (hdisj : mathcalZ.PairwiseDisjoint id) (hS : S ⊆ mathcalZ)
+    (hmeas : MeasurableSet (⋃₀ S)) : intervalProbOfWeakCompl P (zCompl mathcalZ) (⋃₀ S) =
+      ⟨(P.real (⋃₀ S), 1), (measureReal_mono (Set.subset_univ _)).trans probReal_univ.le⟩ := by
+  have hU : uncertainSet (zCompl mathcalZ) (⋃₀ S) = (⋃₀ S)ᶜ := by
+    rw [uncertainSet_def, zCompl_sUnion_of_subset hdisj hS, Set.sdiff_empty]
+  ext : 1; refine Prod.ext rfl ?_; change P.real (⋃₀ S) + P.real _ = 1
+  rw [hU, measureReal_add_measureReal_compl hmeas, probReal_univ]
+
+/-- Every measurable block `Z ∈ mathcalZ` of a partition has interval probability `[P(Z), 1]`. -/
+theorem intervalProbOfWeakCompl_zCompl_mem (P : Measure Ω) [IsProbabilityMeasure P]
+    {mathcalZ : Set (Set Ω)} (hpart : Setoid.IsPartition mathcalZ) {Z : Set Ω}
+    (hZ : Z ∈ mathcalZ) (hmeas : MeasurableSet Z) : intervalProbOfWeakCompl P (zCompl mathcalZ) Z =
+      ⟨(P.real Z, 1), (measureReal_mono (Set.subset_univ _)).trans probReal_univ.le⟩ := by
+  simpa using intervalProbOfWeakCompl_zCompl_sUnion P hpart.pairwiseDisjoint
+    (Set.singleton_subset_iff.mpr hZ) (by simpa using hmeas)
+
+/-- For a countable measurable partition `mathcalZ`, `uncertainSet (zCompl mathcalZ) H` has
+interval probability `[P(uncertainSet (zCompl mathcalZ) H), 1]`. -/
+theorem intervalProbOfWeakCompl_zCompl_uncertainSet (P : Measure Ω) [IsProbabilityMeasure P]
+    {mathcalZ : Set (Set Ω)} (hpart : Setoid.IsPartition mathcalZ) (hcount : mathcalZ.Countable)
+    (hmeas : ∀ Z ∈ mathcalZ, MeasurableSet Z) (H : Set Ω) :
+    intervalProbOfWeakCompl P (zCompl mathcalZ) (uncertainSet (zCompl mathcalZ) H) =
+      ⟨(P.real (uncertainSet (zCompl mathcalZ) H), 1),
+        (measureReal_mono (Set.subset_univ _)).trans probReal_univ.le⟩ := by
+  let S : Set (Set Ω) := {Z ∈ mathcalZ | H ∩ Z = ∅}
+  have hEq : uncertainSet (zCompl mathcalZ) H = ⋃₀ S := by
+    rw [uncertainSet_zCompl_eq_biUnion_disjoint hpart]
+    ext ω; simp only [Set.mem_iUnion, exists_prop, Set.mem_sUnion, S, Set.mem_ofPred_eq]
+    exact ⟨fun ⟨Z, hZ, h0, hω⟩ ↦ ⟨Z, ⟨hZ, h0⟩, hω⟩, fun ⟨Z, ⟨hZ, h0⟩, hω⟩ ↦ ⟨Z, hZ, h0, hω⟩⟩
+  have hS_meas : MeasurableSet (uncertainSet (zCompl mathcalZ) H) := hEq ▸ Set.sUnion_eq_biUnion ▸
+    MeasurableSet.biUnion (hcount.mono (Set.sep_subset _ _)) fun Z hZ ↦ hmeas Z hZ.1
+  have hU : uncertainSet (zCompl mathcalZ) (uncertainSet (zCompl mathcalZ) H) =
+      (uncertainSet (zCompl mathcalZ) H)ᶜ := by
+    rw [uncertainSet_def, hEq, zCompl_sUnion_of_subset hpart.pairwiseDisjoint (Set.sep_subset _ _),
+      Set.sdiff_empty]
+  ext : 1; refine Prod.ext rfl ?_; change P.real _ + P.real _ = 1
+  rw [hU, measureReal_add_measureReal_compl hS_meas, probReal_univ]
+
+/-- For `r ∈ (0, 1)` and any probability measure charging a measurable singleton,
+`keynesWeightIntervalProb P r` is not of the form `intervalProbOfWeakCompl P ψ`. -/
+theorem not_exists_weakComplementation_eq_keynesWeightIntervalProb
+    {P : Measure Ω} [IsProbabilityMeasure P] {r : ℝ} (hr : r ∈ Set.Ioo (0 : ℝ) 1)
+    (hω : ∃ ω : Ω, MeasurableSet ({ω} : Set Ω) ∧ P {ω} ≠ 0) :
+    ¬ ∃ ψ : Set Ω → Set Ω, IsWeakComplementation (measurableBooleanSubalgebra Ω) ψ ∧
+      ∀ ⦃H : Set Ω⦄, MeasurableSet H →
+        keynesWeightIntervalProb P r H = intervalProbOfWeakCompl P ψ H := by
+  rcases hω with ⟨ω₀, hω₀_meas, hPω₀⟩; rintro ⟨ψ, -, heq⟩
+  refine not_exists_measurableSet_compl_eq_keynesWeightIntervalProb hr hPω₀
+    ⟨uncertainSet ψ ({ω₀} : Set Ω)ᶜ,
+      by simpa only [compl_compl] using uncertainSet_subset_compl ψ ({ω₀} : Set Ω)ᶜ, ?_⟩
+  rw [heq hω₀_meas.compl, intervalProbOfWeakCompl_length]
+
+/-- Partition-inclusion weight `α_i(H) = 1_{K_i ⊆ Hᶜ}` recovering $\mathcal{Z}$-complementation
+inside `partitionedUncertaintyFamily`. -/
+noncomputable def zComplPartitionWeight {α ι : Type*} (K : ι → Set α) (i : ι) (H : Set α) : ℝ :=
+  @ite ℝ (K i ⊆ Hᶜ) (Classical.propDecidable _) 1 0
+theorem zComplPartitionWeight_def {α ι : Type*} (K : ι → Set α) (i : ι) (H : Set α) :
+    zComplPartitionWeight K i H = @ite ℝ (K i ⊆ Hᶜ) (Classical.propDecidable _) 1 0 := by rfl
+@[simp] theorem zComplPartitionWeight_of_subset {α ι : Type*} {K : ι → Set α} {i : ι} {H : Set α}
+    (h : K i ⊆ Hᶜ) : zComplPartitionWeight K i H = 1 := by rw [zComplPartitionWeight_def]; simp [h]
+@[simp] theorem zComplPartitionWeight_of_not_subset {α ι : Type*} {K : ι → Set α} {i : ι}
+    {H : Set α} (h : ¬ K i ⊆ Hᶜ) : zComplPartitionWeight K i H = 0 := by
+  rw [zComplPartitionWeight_def]; simp [h]
+
+/-- `partitionedUncertaintyFamily K (zComplPartitionWeight K)` coincides with
+`weakComplUncertaintyFamily (zCompl (Set.range K))` for any indexed partition `K`. -/
+theorem partitionedUncertaintyFamily_zComplPartitionWeight {α ι : Type*} {K : ι → Set α}
+    (hK : IndexedPartition K) (H : Set α) :
+    partitionedUncertaintyFamily K (zComplPartitionWeight K) H =
+      weakComplUncertaintyFamily (zCompl (Set.range K)) H := by
+  ext ω; by_cases hω : ω ∈ H
+  · rw [partitionedUncertaintyFamily_apply_of_mem _ _ hω,
+      weakComplUncertaintyFamily_apply_of_notMem _ fun hU ↦ (mem_uncertainSet.mp hU).1 hω]
+  · rw [partitionedUncertaintyFamily_apply_of_notMem hK _ hω]
+    have hmem_iff : ω ∈ uncertainSet (zCompl (Set.range K)) H ↔ K (hK.index ω) ⊆ Hᶜ := by
+      rw [uncertainSet_zCompl_range_eq_biUnion_subset_compl hK]
+      simp only [Set.mem_iUnion, exists_prop]
+      exact ⟨fun ⟨i, hsub, hωi⟩ ↦ hK.eq_of_mem hωi (hK.mem_index ω) ▸ hsub,
+        fun hsub ↦ ⟨hK.index ω, hsub, hK.mem_index ω⟩⟩
+    by_cases hsub : K (hK.index ω) ⊆ Hᶜ
+    · rw [zComplPartitionWeight_of_subset hsub,
+        weakComplUncertaintyFamily_apply_of_mem _ (hmem_iff.mpr hsub)]
+    · rw [zComplPartitionWeight_of_not_subset hsub,
+        weakComplUncertaintyFamily_apply_of_notMem _ (mt hmem_iff.mp hsub)]
+
+/-- For a countable measurable indexed partition `K`, `intervalProbOfFamily` on
+`zComplPartitionWeight K` agrees with `intervalProbOfWeakCompl P (zCompl (Set.range K))`. -/
+theorem intervalProbOfFamily_zComplPartitionWeight {ι : Type*} [Countable ι]
+    (P : Measure Ω) {K : ι → Set Ω} (hK : IndexedPartition K)
+    (hmK : ∀ i, MeasurableSet (K i)) {H : Set Ω} (hH : MeasurableSet H) :
+    intervalProbOfFamily P (partitionedUncertaintyFamily K (zComplPartitionWeight K)) H =
+      intervalProbOfWeakCompl P (zCompl (Set.range K)) H := by
+  have hψ := isWeakComplementation_zCompl_measurableBooleanSubalgebra (Set.countable_range K)
+    (by rintro _ ⟨i, rfl⟩; exact hmK i)
+  rw [funext (partitionedUncertaintyFamily_zComplPartitionWeight hK),
+    intervalProbOfWeakCompl_eq_intervalProbOfFamily P hψ hH]
+
+/-- Finite-partition specialization (`Fin (M + 1)`) of
+`intervalProbOfFamily_zComplPartitionWeight`. -/
+theorem intervalProbOfFamily_zComplPartitionWeight_fin {M : ℕ} (P : Measure Ω)
+    {K : Fin (M + 1) → Set Ω} (hK : IndexedPartition K) (hmK : ∀ i, MeasurableSet (K i))
+    {H : Set Ω} (hH : MeasurableSet H) :
+    intervalProbOfFamily P (partitionedUncertaintyFamily K (zComplPartitionWeight K)) H =
+      intervalProbOfWeakCompl P (zCompl (Set.range K)) H :=
+  intervalProbOfFamily_zComplPartitionWeight P hK hmK hH
+
+end WeakComplIntervalProb
+
+/-! ### 2. Uniform umbrella measure and convex-combination separation -/
+
+/-- The uniform probability measure assigning mass `1 / 4` to each state of `UmbrellaSpace`. -/
+noncomputable def umbrellaUniformProb : Measure UmbrellaSpace :=
+  ∑ ω : UmbrellaSpace, (1 / 4 : ℝ≥0) • Measure.dirac ω
+theorem umbrellaUniformProb_def :
+    umbrellaUniformProb = ∑ ω : UmbrellaSpace, (1 / 4 : ℝ≥0) • Measure.dirac ω := by rfl
+
+instance instIsProbabilityMeasureUmbrellaUniformProb :
+    IsProbabilityMeasure umbrellaUniformProb := by
+  refine ⟨?_⟩; have hdirac (ω : UmbrellaSpace) :
+      ((1 / 4 : ℝ≥0) • Measure.dirac ω) Set.univ = ((1 / 4 : ℝ≥0) : ℝ≥0∞) := by
+    rw [ENNReal.smul_def, smul_apply, Measure.dirac_apply' _ MeasurableSet.univ,
+      Set.indicator_univ, Pi.one_apply, smul_eq_mul, mul_one]
+  rw [umbrellaUniformProb_def, Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_bool,
+    Fintype.sum_bool]; simp only [add_apply, hdirac, ← ENNReal.coe_add]
+  exact mod_cast (by norm_num : (1 / 4 : ℝ≥0) + 1 / 4 + (1 / 4 + 1 / 4) = 1)
+
+@[simp] theorem umbrellaUniformProb_real_singleton (ω : UmbrellaSpace) :
+    umbrellaUniformProb.real {ω} = 1 / 4 := by
+  have hsum : umbrellaUniformProb.real {ω} =
+      ∑ x : UmbrellaSpace, ((1 / 4 : ℝ≥0) • Measure.dirac x).real {ω} := by
+    rw [umbrellaUniformProb_def, Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_bool,
+      Fintype.sum_bool, measureReal_add_apply, measureReal_add_apply, measureReal_add_apply]
+    simp [Fintype.sum_prod_type]
+  rw [hsum, Finset.sum_eq_single ω]
+  · simp [measureReal_def]
+  · intro x _ hx; simp [measureReal_def, hx.symm]
+  · simp
+
+/-- Every singleton in `UmbrellaSpace` has nonzero `umbrellaUniformProb` measure. -/
+theorem umbrellaUniformProb_singleton_ne_zero (ω : UmbrellaSpace) :
+    umbrellaUniformProb {ω} ≠ 0 := by
+  rw [← measureReal_ne_zero_iff, umbrellaUniformProb_real_singleton]; norm_num
+
+private lemma umbrellaUniformProb_real_eq_ncard (S : Set UmbrellaSpace) :
+    umbrellaUniformProb.real S = (1 / 4 : ℝ) * (S.ncard : ℝ) := by
+  classical
+  nth_rw 1 [(Set.coe_toFinset S).symm]
+  rw [← sum_measureReal_singleton, Set.ncard_eq_toFinset_card' S]; simp [mul_comm]
+
+@[simp] theorem umbrellaUniformProb_real_umbrellaZ0 :
+    umbrellaUniformProb.real umbrellaZ0 = 1 / 2 := by
+  rw [umbrellaUniformProb_real_eq_ncard, umbrellaZ0_def,
+    Set.ncard_pair (by decide : ((false, true) : UmbrellaSpace) ≠ (true, false))]; norm_num
+@[simp] theorem umbrellaUniformProb_real_umbrellaZ1 :
+    umbrellaUniformProb.real umbrellaZ1 = 1 / 2 := by
+  rw [umbrellaUniformProb_real_eq_ncard, umbrellaZ1_def,
+    Set.ncard_pair (by decide : ((true, true) : UmbrellaSpace) ≠ (false, false))]; norm_num
+
+/-- Convex combinations of `intervalProbOfWeakCompl umbrellaUniformProb (zCompl umbrellaPartition)`
+and `intervalProbOfWeakCompl umbrellaUniformProb compl` remain interval probability measures. -/
+theorem isIntervalProbMeasure_umbrellaConvexComb {t : ℝ} (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
+    IsIntervalProbMeasure (convexCombIntervalProb t ht₀ ht₁
+      (intervalProbOfWeakCompl umbrellaUniformProb (zCompl umbrellaPartition))
+      (intervalProbOfWeakCompl umbrellaUniformProb compl)) :=
+  isIntervalProbMeasure_convexCombIntervalProb ht₀ ht₁
+    (isIntervalProbMeasure_intervalProbOfWeakCompl
+      (isWeakComplementation_zCompl_measurableBooleanSubalgebra
+        (umbrellaPartition_def ▸ Set.countable_range _) fun _ _ ↦ .of_discrete))
+    (isIntervalProbMeasure_intervalProbOfWeakCompl
+      (isRegularWeakComplementation_compl _).isWeakComplementation)
+
+/-- For any `t ∈ (0, 1)` with `t ≠ 1 / 2`, the `t`-convex combination on `umbrellaPartition` and
+`compl` is not induced by any weak complementation `ψ` on `⊤`. -/
+theorem not_exists_weakComplementation_umbrellaConvexComb {t : ℝ}
+    (ht : t ∈ Set.Ioo (0 : ℝ) 1) (ht_ne : t ≠ 1 / 2) :
+    ¬ ∃ ψ : Set UmbrellaSpace → Set UmbrellaSpace, IsWeakComplementation ⊤ ψ ∧
+      ∀ H : Set UmbrellaSpace, convexCombIntervalProb t ht.1.le ht.2.le
+        (intervalProbOfWeakCompl umbrellaUniformProb (zCompl umbrellaPartition))
+        (intervalProbOfWeakCompl umbrellaUniformProb compl) H =
+        intervalProbOfWeakCompl umbrellaUniformProb ψ H := by
+  rintro ⟨ψ, -, heq⟩
+  have hlen := congrArg NonemptyInterval.length (heq {(false, true)})
+  rw [convexCombIntervalProb_length, intervalProbOfWeakCompl_length,
+    uncertainSet_umbrella_false_true, umbrellaUniformProb_real_umbrellaZ1,
+    intervalProbOfWeakCompl_compl, NonemptyInterval.length_pure, mul_zero, add_zero,
+    intervalProbOfWeakCompl_length, umbrellaUniformProb_real_eq_ncard] at hlen
+  have hle4 : (uncertainSet ψ {(false, true)}).ncard ≤ 4 :=
+    (Set.ncard_le_ncard (Set.subset_univ _)).trans_eq (by simp)
+  interval_cases (uncertainSet ψ {(false, true)}).ncard <;> norm_num at hlen <;>
+    first | linarith [ht.1, ht.2] | exact ht_ne (by linarith)
+
+/-- The `1 / 2`-convex combination on `umbrellaPartition` and `compl` is not induced by any regular
+weak complementation `ψ` on `⊤`. -/
+theorem not_exists_regularWeakComplementation_umbrellaHalfConvex :
+    ¬ ∃ ψ : Set UmbrellaSpace → Set UmbrellaSpace, IsRegularWeakComplementation ⊤ ψ ∧
+      ∀ H : Set UmbrellaSpace, convexCombIntervalProb (1 / 2) (by norm_num) (by norm_num)
+        (intervalProbOfWeakCompl umbrellaUniformProb (zCompl umbrellaPartition))
+        (intervalProbOfWeakCompl umbrellaUniformProb compl) H =
+        intervalProbOfWeakCompl umbrellaUniformProb ψ H := by
+  rintro ⟨ψ, hreg, heq⟩; have hψ := hreg.isWeakComplementation
+  have hncard (H : Set UmbrellaSpace) :
+      (1 / 2 : ℝ) * umbrellaUniformProb.real (uncertainSet (zCompl umbrellaPartition) H) =
+        (1 / 4 : ℝ) * ((uncertainSet ψ H).ncard : ℝ) := by
+    simpa [umbrellaUniformProb_real_eq_ncard] using congrArg NonemptyInterval.length (heq H)
+  have hU_ft_card : (uncertainSet ψ {(false, true)}).ncard = 1 := by
+    have h1 := hncard {(false, true)}
+    rw [uncertainSet_umbrella_false_true, umbrellaUniformProb_real_umbrellaZ1] at h1
+    exact_mod_cast (by linarith : ((uncertainSet ψ {(false, true)}).ncard : ℝ) = 1)
+  have hU_Z0_card : (uncertainSet ψ umbrellaZ0).ncard = 1 := by
+    have hU : uncertainSet (zCompl umbrellaPartition) umbrellaZ0 = umbrellaZ1 := by
+      rw [uncertainSet_def, umbrellaPartition_def, ← umbrellaBlock_zero,
+        zCompl_range_apply umbrellaBlockIndexedPartition 0, Set.sdiff_empty]
+      ext ⟨b₁, b₂⟩; cases b₁ <;> cases b₂ <;> simp [umbrellaZ0_def, umbrellaZ1_def]
+    have h1 := hncard umbrellaZ0; rw [hU, umbrellaUniformProb_real_umbrellaZ1] at h1
+    exact_mod_cast (by linarith : ((uncertainSet ψ umbrellaZ0).ncard : ℝ) = 1)
+  obtain ⟨u, hu_eq⟩ := Set.ncard_eq_one.mp hU_Z0_card
+  have hu_Z1 : u ∈ umbrellaZ1 := by
+    have hsub := uncertainSet_subset_compl ψ umbrellaZ0 (hu_eq ▸ Set.mem_singleton u)
+    rcases u with ⟨b₁, b₂⟩; cases b₁ <;> cases b₂ <;>
+      simp [umbrellaZ0_def, umbrellaZ1_def] at hsub ⊢
+  have hU_ft_eq : uncertainSet ψ {(false, true)} = {u} :=
+    (Set.eq_of_subset_of_ncard_le (hψ.uncertainSet_antitone BooleanSubalgebra.mem_top
+      BooleanSubalgebra.mem_top (by simp [umbrellaZ0_def]))
+      (by rw [hU_ft_card, hU_Z0_card])).symm.trans hu_eq
+  have hpsi_eq : ψ {(false, true)} = ({(false, true)} : Set UmbrellaSpace)ᶜ \ {u} := by
+    have hsub := hψ.subset_compl (H := {(false, true)}) BooleanSubalgebra.mem_top
+    ext x; simp only [Set.mem_sdiff, Set.mem_compl_iff, Set.mem_singleton_iff]
+    exact ⟨fun hx ↦ ⟨hsub hx, fun hxu ↦ (mem_uncertainSet.mp (hU_ft_eq ▸ hxu ▸ rfl)).2 hx⟩,
+      fun ⟨hx1, hx2⟩ ↦ by_contra fun hx ↦ hx2 (Set.mem_singleton_iff.mp
+        (hU_ft_eq ▸ mem_uncertainSet.mpr ⟨hx1, hx⟩))⟩
+  have hU_psi_empty : uncertainSet (zCompl umbrellaPartition) (ψ {(false, true)}) = ∅ := by
+    rw [umbrellaPartition_def, uncertainSet_zCompl_range_eq_biUnion_disjoint
+      umbrellaBlockIndexedPartition]
+    ext x; simp only [Set.mem_iUnion, exists_prop, Set.mem_empty_iff_false, iff_false, not_exists,
+      not_and]; intro i hdisj _; fin_cases i
+    · dsimp at hdisj; rw [umbrellaBlock_zero, hpsi_eq] at hdisj
+      have htf : (true, false) ≠ u := fun h ↦ by simp [← h, umbrellaZ1_def] at hu_Z1
+      exact Set.notMem_empty (true, false) (hdisj ▸ ⟨⟨by decide, htf⟩, by simp [umbrellaZ0_def]⟩)
+    · dsimp at hdisj; rw [umbrellaBlock_one, hpsi_eq] at hdisj
+      rcases u with ⟨b₁, b₂⟩; cases b₁ <;> cases b₂ <;> simp [umbrellaZ1_def] at hu_Z1
+      · exact Set.notMem_empty (true, true) (hdisj ▸ ⟨by decide, by simp [umbrellaZ1_def]⟩)
+      · exact Set.notMem_empty (false, false) (hdisj ▸ ⟨by decide, by simp [umbrellaZ1_def]⟩)
+  have hU2_empty : uncertainSet ψ (ψ {(false, true)}) = ∅ := by
+    have h1 := hncard (ψ {(false, true)}); rw [hU_psi_empty, measureReal_empty, mul_zero] at h1
+    exact (Set.ncard_eq_zero).mp
+      (by exact_mod_cast (by linarith : ((uncertainSet ψ _).ncard : ℝ) = 0))
+  have hu_psi2 : u ∈ ψ (ψ {(false, true)}) := by_contra fun hnot ↦ Set.notMem_empty u (hU2_empty ▸
+    mem_uncertainSet.mpr ⟨(mem_uncertainSet.mp (hU_ft_eq ▸ Set.mem_singleton u)).2, hnot⟩)
+  simp [Set.mem_singleton_iff.mp (hreg.apply_apply_subset BooleanSubalgebra.mem_top hu_psi2),
+    umbrellaZ1_def] at hu_Z1
+
+/-- The refined three-block umbrella partition
+`mathcalZ' = {{(true, false)}, {(false, true)}, umbrellaZ1}`. -/
+def umbrellaRefinedPartition : Set (Set UmbrellaSpace) :=
+  {{(true, false)}, {(false, true)}, umbrellaZ1}
+theorem umbrellaRefinedPartition_def : umbrellaRefinedPartition =
+    ({{(true, false)}, {(false, true)}, umbrellaZ1} : Set (Set UmbrellaSpace)) := by rfl
+
+/-- `umbrellaRefinedPartition` is a partition of `UmbrellaSpace`. -/
+theorem umbrellaRefinedPartition_isPartition : Setoid.IsPartition umbrellaRefinedPartition := by
+  refine Set.PairwiseDisjoint.isPartition_of_exists_of_ne_empty ?_ ?_ ?_
+  · intro A hA B hB hAB; rw [umbrellaRefinedPartition_def] at hA hB
+    rw [Function.onFun, id_eq, id_eq, Set.disjoint_iff_inter_eq_empty]
+    rcases hA with rfl | rfl | rfl <;> rcases hB with rfl | rfl | rfl <;>
+      first | exact absurd rfl hAB | (ext ⟨b₁, b₂⟩; cases b₁ <;> cases b₂ <;> simp [umbrellaZ1_def])
+  · rintro ⟨b₁, b₂⟩; cases b₁ <;> cases b₂
+    · exact ⟨umbrellaZ1, by simp [umbrellaRefinedPartition_def], by simp [umbrellaZ1_def]⟩
+    · exact ⟨{(false, true)}, by simp [umbrellaRefinedPartition_def], by simp⟩
+    · exact ⟨{(true, false)}, by simp [umbrellaRefinedPartition_def], by simp⟩
+    · exact ⟨umbrellaZ1, by simp [umbrellaRefinedPartition_def], by simp [umbrellaZ1_def]⟩
+  · rintro (h | h | h); exacts [Set.singleton_ne_empty _ h.symm, Set.singleton_ne_empty _ h.symm,
+      Set.notMem_empty (true, true) (h ▸ by simp [umbrellaZ1_def])]
+
+/-- On `umbrellaRefinedPartition`, the `1 / 2`-convex combination with `compl` is an interval
+probability measure not induced by any weak complementation `ψ` on `⊤`. -/
+theorem not_exists_weakComplementation_umbrellaRefinedHalfConvex :
+    IsIntervalProbMeasure (convexCombIntervalProb (1 / 2) (by norm_num) (by norm_num)
+      (intervalProbOfWeakCompl umbrellaUniformProb (zCompl umbrellaRefinedPartition))
+      (intervalProbOfWeakCompl umbrellaUniformProb compl)) ∧
+    ¬ ∃ ψ : Set UmbrellaSpace → Set UmbrellaSpace, IsWeakComplementation ⊤ ψ ∧
+      ∀ H : Set UmbrellaSpace, convexCombIntervalProb (1 / 2) (by norm_num) (by norm_num)
+        (intervalProbOfWeakCompl umbrellaUniformProb (zCompl umbrellaRefinedPartition))
+        (intervalProbOfWeakCompl umbrellaUniformProb compl) H =
+        intervalProbOfWeakCompl umbrellaUniformProb ψ H := by
+  refine ⟨isIntervalProbMeasure_convexCombIntervalProb (by norm_num) (by norm_num)
+    (isIntervalProbMeasure_intervalProbOfWeakCompl
+      (isWeakComplementation_zCompl_measurableBooleanSubalgebra (Set.to_countable _)
+        fun _ _ ↦ .of_discrete))
+    (isIntervalProbMeasure_intervalProbOfWeakCompl
+      (isRegularWeakComplementation_compl _).isWeakComplementation), fun ⟨ψ, _, heq⟩ ↦ ?_⟩
+  let H : Set UmbrellaSpace := {(true, false)}ᶜ
+  have hU : uncertainSet (zCompl umbrellaRefinedPartition) H = {(true, false)} := by
+    rw [uncertainSet_zCompl_eq_biUnion_subset_compl umbrellaRefinedPartition_isPartition]
+    ext ⟨b₁, b₂⟩; simp only [Set.mem_iUnion, exists_prop, H, compl_compl,
+      umbrellaRefinedPartition_def, Set.mem_insert_iff, Set.mem_singleton_iff]
+    refine ⟨?_, fun hmem ↦ ⟨{(true, false)}, Or.inl rfl, subset_rfl, hmem⟩⟩
+    rintro ⟨Z, rfl | rfl | rfl, hsub, hmem⟩
+    exacts [hmem, False.elim (by simpa using hsub (Set.mem_singleton (false, true))),
+      False.elim (by simpa using hsub (by simp [umbrellaZ1_def] : (true, true) ∈ umbrellaZ1))]
+  have hlen := congrArg NonemptyInterval.length (heq H)
+  rw [convexCombIntervalProb_length, intervalProbOfWeakCompl_length, hU,
+    umbrellaUniformProb_real_singleton, intervalProbOfWeakCompl_compl, NonemptyInterval.length_pure,
+    mul_zero, add_zero, intervalProbOfWeakCompl_length, umbrellaUniformProb_real_eq_ncard] at hlen
+  have hbad : ((uncertainSet ψ H).ncard : ℝ) = 1 / 2 := by linarith
+  have hle4 : (uncertainSet ψ H).ncard ≤ 4 :=
+    (Set.ncard_le_ncard (Set.subset_univ _)).trans_eq (by simp)
+  interval_cases (uncertainSet ψ H).ncard <;> norm_num at hbad
+
+/-! ### 3. Axiomatic characterization of $P_{\psi_{\mathcal{Z}}}$ -/
+
+private lemma zCompl_union_zCompl_compl_eq_biUnion {Ω : Type*} {mathcalZ : Set (Set Ω)}
+    (hpart : Setoid.IsPartition mathcalZ) (H : Set Ω) : zCompl mathcalZ H ∪ zCompl mathcalZ Hᶜ =
+      ⋃ (Z ∈ mathcalZ) (_ : (H ∩ Z).Nonempty ∧ (Hᶜ ∩ Z).Nonempty), Z := by
+  ext ω; obtain ⟨Z₀, ⟨hZ₀, hωZ₀⟩, huniq⟩ := hpart.2 ω
+  simp only [Set.mem_union, mem_zCompl, Set.mem_compl_iff, not_not, Set.mem_iUnion, exists_prop]
+  refine ⟨?_, fun ⟨Z, hZ, ⟨hHZ, hHcZ⟩, hωZ⟩ ↦ ?_⟩
+  · rintro (⟨hωH, Z, hZ, hHZ, hωZ⟩ | ⟨hωH, Z, hZ, hHcZ, hωZ⟩)
+    · exact ⟨Z, hZ, ⟨hHZ, ⟨ω, hωH, hωZ⟩⟩, hωZ⟩
+    · exact ⟨Z, hZ, ⟨⟨ω, hωH, hωZ⟩, hHcZ⟩, hωZ⟩
+  · obtain rfl := huniq Z ⟨hZ, hωZ⟩
+    by_cases hωH : ω ∈ H <;> [exact Or.inr ⟨hωH, Z, hZ, hHcZ, hωZ⟩;
+      exact Or.inl ⟨hωH, Z, hZ, hHZ, hωZ⟩]
+
+section GeneralMeasurableSpace
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- The class of events consisting of `∅` together with all measurable events `H` such that
+`Q H = [a, 1]` and `Q Hᶜ = [1 - a, 1]` for some `a ∈ [0, 1]`. -/
+def fullWidthEventClass (Q : Set Ω → NonemptyInterval ℝ) : Set (Set Ω) :=
+  {∅} ∪ {H : Set Ω | MeasurableSet H ∧ ∃ a ∈ Set.Icc (0 : ℝ) 1,
+    (Q H).fst = a ∧ (Q H).snd = 1 ∧ (Q Hᶜ).fst = 1 - a ∧ (Q Hᶜ).snd = 1}
+theorem fullWidthEventClass_def (Q : Set Ω → NonemptyInterval ℝ) :
+    fullWidthEventClass Q = {∅} ∪ {H : Set Ω | MeasurableSet H ∧ ∃ a ∈ Set.Icc (0 : ℝ) 1,
+      (Q H).fst = a ∧ (Q H).snd = 1 ∧ (Q Hᶜ).fst = 1 - a ∧ (Q Hᶜ).snd = 1} := by rfl
+@[simp, grind =] theorem mem_fullWidthEventClass {Q : Set Ω → NonemptyInterval ℝ} {H : Set Ω} :
+    H ∈ fullWidthEventClass Q ↔ H = ∅ ∨ (MeasurableSet H ∧ ∃ a ∈ Set.Icc (0 : ℝ) 1,
+      (Q H).fst = a ∧ (Q H).snd = 1 ∧ (Q Hᶜ).fst = 1 - a ∧ (Q Hᶜ).snd = 1) := by
+  simp [fullWidthEventClass_def]
+
+private lemma length_eq_measureReal_compl_biUnion_of_atoms
+    {Q : Set Ω → NonemptyInterval ℝ} (hQ : IsIntervalProbMeasure Q)
+    {𝒲 : BooleanSubalgebra (Set Ω)} (h𝒲_meas : 𝒲 ≤ measurableBooleanSubalgebra Ω) [Finite 𝒲]
+    (hii : ∀ Z ∈ atomsOfBooleanSubalgebra 𝒲, ∀ ⦃H : Set Ω⦄,
+      MeasurableSet H → H.Nonempty → H ⊆ Z → (Q H).snd = 1 - (Q (Z ∩ Hᶜ)).fst)
+    (hiii : ∀ Z ∈ atomsOfBooleanSubalgebra 𝒲, ∀ W ∈ 𝒲, Disjoint Z W →
+      ∀ ⦃H K : Set Ω⦄, MeasurableSet H → MeasurableSet K → H.Nonempty → K.Nonempty →
+        H ⊆ Z → K ⊆ W → (Q (H ∪ K)).length + (Q Z).fst = (Q K).length) :
+    ∀ {S : Finset (Set Ω)}, S.Nonempty → (S : Set (Set Ω)) ⊆ atomsOfBooleanSubalgebra 𝒲 →
+      ∀ {E : Set Ω}, MeasurableSet E → E ⊆ (⋃ Z ∈ S, Z) → (∀ Z ∈ S, (E ∩ Z).Nonempty) →
+        (Q E).length = hQ.leftMeasure.real (Set.univ \ ⋃ Z ∈ S, Z) := by
+  classical
+  intro S hS_ne; induction hS_ne using Finset.Nonempty.cons_induction with
+  | singleton Z =>
+    intro hS_sub E hE hEZ_sub hEZ_ne
+    have hZ_atom : Z ∈ atomsOfBooleanSubalgebra 𝒲 := hS_sub (Finset.mem_singleton_self Z)
+    have hZ_meas : MeasurableSet Z :=
+      mem_measurableBooleanSubalgebra.mp (h𝒲_meas (atomsOfBooleanSubalgebra_subset 𝒲 hZ_atom))
+    have hEZ : E ⊆ Z := by simpa using hEZ_sub
+    have hsnd := hii Z hZ_atom hE
+      ((hEZ_ne Z (Finset.mem_singleton_self Z)).mono Set.inter_subset_left) hEZ
+    have hdisj_E : Disjoint E (Z ∩ Eᶜ) := Set.disjoint_left.mpr fun _ h1 h2 ↦ h2.2 h1
+    have hP_Z : hQ.leftMeasure.real E + hQ.leftMeasure.real (Z ∩ Eᶜ) = hQ.leftMeasure.real Z := by
+      rw [← measureReal_union hdisj_E (hZ_meas.inter hE.compl), Set.union_inter_distrib_left,
+        Set.union_compl_self, Set.inter_univ, Set.union_eq_right.mpr hEZ]
+    have hcompl_Z : hQ.leftMeasure.real (Set.univ \ Z) = 1 - hQ.leftMeasure.real Z := by
+      rw [show Set.univ \ Z = Zᶜ by ext; simp, probReal_compl_eq_one_sub hZ_meas]
+    simp only [Finset.mem_singleton, Set.iUnion_iUnion_eq_left]
+    rw [NonemptyInterval.length, hsnd, ← hQ.leftMeasure_real hE,
+      ← hQ.leftMeasure_real (hZ_meas.inter hE.compl), hcompl_Z]; linarith
+  | cons Z S' hZS' hS'_ne ih =>
+    intro hS_sub E hE hE_sub hE_ne
+    have hZ_atom : Z ∈ atomsOfBooleanSubalgebra 𝒲 := hS_sub (Finset.mem_cons_self Z S')
+    have hS'_sub : (S' : Set (Set Ω)) ⊆ atomsOfBooleanSubalgebra 𝒲 :=
+      fun B hB ↦ hS_sub (Finset.mem_cons_of_mem hB)
+    have hZ_meas : MeasurableSet Z :=
+      mem_measurableBooleanSubalgebra.mp (h𝒲_meas (atomsOfBooleanSubalgebra_subset 𝒲 hZ_atom))
+    let W : Set Ω := ⋃₀ (S' : Set (Set Ω))
+    have hW_eq : W = ⋃ B ∈ S', B := Set.sUnion_eq_biUnion
+    have hbiUnion_cons : (⋃ B ∈ Finset.cons Z S' hZS', B) = Z ∪ W := by ext ω; simp [hW_eq]
+    have hW_mem : W ∈ 𝒲 := sUnion_mem_of_subset_atomsOfBooleanSubalgebra hS'_sub
+    have hW_meas : MeasurableSet W := mem_measurableBooleanSubalgebra.mp (h𝒲_meas hW_mem)
+    have hZW_disj : Disjoint Z W := hW_eq ▸ Set.disjoint_iUnion₂_right.mpr fun B hB ↦
+      pairwiseDisjoint_atomsOfBooleanSubalgebra 𝒲 hZ_atom (hS'_sub hB) fun hEq ↦ hZS' (hEq ▸ hB)
+    obtain ⟨B₀, hB₀⟩ := hS'_ne
+    have hK₁_ne : (E ∩ W).Nonempty := (hE_ne B₀ (Finset.mem_cons_of_mem hB₀)).mono
+      (Set.inter_subset_inter_right E (Set.subset_sUnion_of_mem hB₀))
+    have hHK_union : (E ∩ Z) ∪ (E ∩ W) = E := by
+      rw [← Set.inter_union_distrib_left,
+        Set.inter_eq_self_of_subset_left (hbiUnion_cons ▸ hE_sub)]
+    have hstep := hiii Z hZ_atom W hW_mem hZW_disj (hE.inter hZ_meas) (hE.inter hW_meas)
+      (hE_ne Z (Finset.mem_cons_self Z S')) hK₁_ne Set.inter_subset_right Set.inter_subset_right
+    rw [hHK_union, ← hQ.leftMeasure_real hZ_meas] at hstep
+    have hih := ih hS'_sub (hE.inter hW_meas) (hW_eq ▸ Set.inter_subset_right) fun B hB ↦ by
+      rw [Set.inter_assoc, Set.inter_eq_self_of_subset_right (Set.subset_sUnion_of_mem hB)]
+      exact hE_ne B (Finset.mem_cons_of_mem hB)
+    rw [← hW_eq] at hih; rw [hbiUnion_cons]
+    have hdisj_compl : Disjoint (Set.univ \ (Z ∪ W)) Z :=
+      Set.disjoint_left.mpr fun _ h1 h2 ↦ h1.2 (Or.inl h2)
+    have hadd_Z : hQ.leftMeasure.real (Set.univ \ (Z ∪ W)) + hQ.leftMeasure.real Z =
+        hQ.leftMeasure.real (Set.univ \ W) := by
+      rw [← measureReal_union hdisj_compl hZ_meas]; congr 1; ext ω
+      simp only [Set.mem_union, Set.mem_sdiff, Set.mem_univ, true_and, not_or]
+      exact ⟨by rintro (⟨_, hW⟩ | hZ); exacts [hW, Set.disjoint_left.mp hZW_disj hZ],
+        fun hW ↦ by by_cases hZ : ω ∈ Z <;> simp [hZ, hW]⟩
+    linarith
+
+/-- Axiomatic characterization of $\mathcal{Z}$-complementation interval probability measures on a
+nonempty measurable space via a finite measurable Boolean subalgebra `𝒲`. -/
+theorem eq_intervalProbOfWeakCompl_of_subalgebra [Nonempty Ω]
+    {Q : Set Ω → NonemptyInterval ℝ} (hQ : IsIntervalProbMeasure Q)
+    {𝒲 : BooleanSubalgebra (Set Ω)} (h𝒲_meas : 𝒲 ≤ measurableBooleanSubalgebra Ω) [Finite 𝒲]
+    (hi : (𝒲 : Set (Set Ω)) = fullWidthEventClass Q)
+    (hii : ∀ Z ∈ atomsOfBooleanSubalgebra 𝒲, ∀ ⦃H : Set Ω⦄,
+      MeasurableSet H → H.Nonempty → H ⊆ Z → (Q H).snd = 1 - (Q (Z ∩ Hᶜ)).fst)
+    (hiii : ∀ Z ∈ atomsOfBooleanSubalgebra 𝒲, ∀ W ∈ 𝒲, Disjoint Z W →
+      ∀ ⦃H K : Set Ω⦄, MeasurableSet H → MeasurableSet K → H.Nonempty → K.Nonempty →
+        H ⊆ Z → K ⊆ W → (Q (H ∪ K)).length + (Q Z).fst = (Q K).length)
+    {H : Set Ω} (hH : MeasurableSet H) :
+    Q H = intervalProbOfWeakCompl hQ.leftMeasure (zCompl (atomsOfBooleanSubalgebra 𝒲)) H := by
+  classical
+  by_cases hH_empty : H = ∅
+  · subst hH_empty
+    have huniv_mem : (Set.univ : Set Ω) ∈ fullWidthEventClass Q :=
+      hi ▸ (𝒲.top_mem : (Set.univ : Set Ω) ∈ (𝒲 : Set (Set Ω)))
+    rcases mem_fullWidthEventClass.mp huniv_mem with hemp | ⟨-, _, _, -, -, -, hsnd_empty⟩
+    · exact False.elim (Set.univ_nonempty.ne_empty hemp)
+    · rw [Set.compl_univ] at hsnd_empty; rw [intervalProbOfWeakCompl_zCompl_empty]
+      exact NonemptyInterval.ext (Prod.ext hQ.fst_empty hsnd_empty)
+  · have hH_ne : H.Nonempty := Set.nonempty_iff_ne_empty.mpr hH_empty
+    let mathcalZ := atomsOfBooleanSubalgebra 𝒲
+    have hpart : Setoid.IsPartition mathcalZ := isPartition_atomsOfBooleanSubalgebra 𝒲
+    have hS_fin : {Z ∈ mathcalZ | (H ∩ Z).Nonempty}.Finite :=
+      (atomsOfBooleanSubalgebra_finite 𝒲).subset (Set.sep_subset _ _)
+    let S : Finset (Set Ω) := hS_fin.toFinset
+    have hH_sub_S : H ⊆ ⋃ Z ∈ S, Z := fun ω hωH ↦ by
+      obtain ⟨Z, ⟨hZ, hωZ⟩, -⟩ := hpart.2 ω
+      exact Set.mem_biUnion (hS_fin.mem_toFinset.mpr ⟨hZ, ⟨ω, hωH, hωZ⟩⟩) hωZ
+    have hS_ne : S.Nonempty := by
+      rcases hH_ne with ⟨ω, hωH⟩; obtain ⟨Z, ⟨hZ, hωZ⟩, -⟩ := hpart.2 ω
+      exact ⟨Z, hS_fin.mem_toFinset.mpr ⟨hZ, ⟨ω, hωH, hωZ⟩⟩⟩
+    have hS_sub : (S : Set (Set Ω)) ⊆ mathcalZ := fun _ hZ ↦ (hS_fin.mem_toFinset.mp hZ).1
+    have hS_inter : ∀ Z ∈ S, (H ∩ Z).Nonempty := fun _ hZ ↦ (hS_fin.mem_toFinset.mp hZ).2
+    have hlen := length_eq_measureReal_compl_biUnion_of_atoms hQ h𝒲_meas hii hiii
+      hS_ne hS_sub hH hH_sub_S hS_inter
+    have hU_eq : Set.univ \ (⋃ Z ∈ S, Z) = uncertainSet (zCompl mathcalZ) H := by
+      rw [uncertainSet_zCompl_eq_biUnion_disjoint hpart]; ext ω
+      obtain ⟨Z₀, ⟨hZ₀, hωZ₀⟩, huniq⟩ := hpart.2 ω
+      simp only [Set.mem_sdiff, Set.mem_univ, true_and, Set.mem_iUnion, exists_prop]
+      exact ⟨fun hnot ↦ ⟨Z₀, hZ₀, Set.not_nonempty_iff_eq_empty.mp fun hne ↦
+          hnot ⟨Z₀, hS_fin.mem_toFinset.mpr ⟨hZ₀, hne⟩, hωZ₀⟩, hωZ₀⟩,
+        fun ⟨Z, hZm, hdisj, hωZ⟩ ⟨Z', hZ'S, hωZ'⟩ ↦ (hS_inter Z' hZ'S).ne_empty
+          (huniq Z' ⟨hS_sub hZ'S, hωZ'⟩ ▸ huniq Z ⟨hZm, hωZ⟩ ▸ hdisj)⟩
+    rw [hU_eq] at hlen; ext : 1; refine Prod.ext (hQ.leftMeasure_real hH).symm ?_
+    rw [intervalProbOfWeakCompl_snd, hQ.leftMeasure_real hH, ← hlen, NonemptyInterval.length]; ring
+
+/-- When `𝒲 = ⊥`, every nonempty measurable event `H` has degenerate interval `[Q_l(H), Q_l(H)]`. -/
+theorem eq_pure_of_subalgebra_eq_bot [Nonempty Ω]
+    {Q : Set Ω → NonemptyInterval ℝ} (hQ : IsIntervalProbMeasure Q)
+    {𝒲 : BooleanSubalgebra (Set Ω)} (h𝒲_meas : 𝒲 ≤ measurableBooleanSubalgebra Ω) [Finite 𝒲]
+    (hi : (𝒲 : Set (Set Ω)) = fullWidthEventClass Q)
+    (hii : ∀ Z ∈ atomsOfBooleanSubalgebra 𝒲, ∀ ⦃H : Set Ω⦄,
+      MeasurableSet H → H.Nonempty → H ⊆ Z → (Q H).snd = 1 - (Q (Z ∩ Hᶜ)).fst)
+    (hiii : ∀ Z ∈ atomsOfBooleanSubalgebra 𝒲, ∀ W ∈ 𝒲, Disjoint Z W →
+      ∀ ⦃H K : Set Ω⦄, MeasurableSet H → MeasurableSet K → H.Nonempty → K.Nonempty →
+        H ⊆ Z → K ⊆ W → (Q (H ∪ K)).length + (Q Z).fst = (Q K).length)
+    (h𝒲_bot : 𝒲 = ⊥) {H : Set Ω} (hH : MeasurableSet H) (hH_ne : H.Nonempty) :
+    Q H = NonemptyInterval.pure (hQ.leftMeasure.real H) := by
+  rw [eq_intervalProbOfWeakCompl_of_subalgebra hQ h𝒲_meas hi hii hiii hH,
+    atomsOfBooleanSubalgebra_eq_singleton_univ_of_eq_bot h𝒲_bot]
+  exact NonemptyInterval.ext
+    (Prod.ext rfl (by simp [uncertainSet_zCompl_singleton_univ_of_nonempty hH_ne]))
+
+/-- Unconditional converse atom-endpoint identity for `intervalProbOfWeakCompl P (zCompl mathcalZ)`.
+-/
+theorem intervalProbOfWeakCompl_zCompl_atom_snd (P : Measure Ω) [IsProbabilityMeasure P]
+    {mathcalZ : Set (Set Ω)} (hpart : Setoid.IsPartition mathcalZ) (hfin : mathcalZ.Finite)
+    (hmeas : mathcalZ ⊆ (measurableBooleanSubalgebra Ω : Set (Set Ω))) {Z : Set Ω}
+    (hZ : Z ∈ atomsOfBooleanSubalgebra (booleanSubalgebraOfPartition mathcalZ hpart hfin))
+    {H : Set Ω} (hH : MeasurableSet H) (hH_ne : H.Nonempty) (hHZ : H ⊆ Z) :
+    (intervalProbOfWeakCompl P (zCompl mathcalZ) H).snd =
+      1 - (intervalProbOfWeakCompl P (zCompl mathcalZ) (Z ∩ Hᶜ)).fst := by
+  rw [atomsOfBooleanSubalgebra_booleanSubalgebraOfPartition] at hZ
+  rw [intervalProbOfWeakCompl_snd_eq_one_sub P (isWeakComplementation_zCompl hfin hmeas) hH,
+    zCompl_eq_inter_compl_of_subset hpart hZ hHZ hH_ne, intervalProbOfWeakCompl_fst]
+
+/-- Unconditional converse disjoint-union width identity for
+`intervalProbOfWeakCompl P (zCompl mathcalZ)`. -/
+theorem intervalProbOfWeakCompl_zCompl_length_union_add (P : Measure Ω) [IsFiniteMeasure P]
+    {mathcalZ : Set (Set Ω)} (hpart : Setoid.IsPartition mathcalZ) {Z : Set Ω} (hZ : Z ∈ mathcalZ)
+    (hZ_meas : MeasurableSet Z) {H K : Set Ω} (hZK : Disjoint Z K)
+    (hH_ne : H.Nonempty) (hHZ : H ⊆ Z) :
+    (intervalProbOfWeakCompl P (zCompl mathcalZ) (H ∪ K)).length +
+      (intervalProbOfWeakCompl P (zCompl mathcalZ) Z).fst =
+      (intervalProbOfWeakCompl P (zCompl mathcalZ) K).length := by
+  have hU_split : uncertainSet (zCompl mathcalZ) K =
+      uncertainSet (zCompl mathcalZ) (H ∪ K) ∪ Z := by
+    rw [uncertainSet_zCompl_eq_biUnion_disjoint hpart,
+      uncertainSet_zCompl_eq_biUnion_disjoint hpart]
+    ext ω; obtain ⟨B, ⟨hBm, hωB⟩, huniq⟩ := hpart.2 ω
+    simp only [Set.mem_union, Set.mem_iUnion, exists_prop]; constructor
+    · rintro ⟨B', hB'm, hKB', hωB'⟩; obtain rfl := huniq B' ⟨hB'm, hωB'⟩
+      by_cases hBZ : B' = Z
+      · exact Or.inr (hBZ ▸ hωB)
+      · have hHB' : H ∩ B' = ∅ := Set.disjoint_iff_inter_eq_empty.mp
+          (Disjoint.mono_left hHZ (hpart.pairwiseDisjoint hZ hB'm (Ne.symm hBZ)))
+        exact Or.inl ⟨B', hB'm,
+          by rw [Set.union_inter_distrib_right, hHB', hKB', Set.empty_union], hωB'⟩
+    · rintro (⟨B', hB'm, hHKB', hωB'⟩ | hωZ)
+      · exact ⟨B', hB'm, Set.eq_empty_of_subset (Set.inter_subset_inter_left B'
+        Set.subset_union_right)
+          hHKB', hωB'⟩
+      · exact ⟨Z, hZ, Set.disjoint_iff_inter_eq_empty.mp hZK.symm, hωZ⟩
+  have hU_disj : Disjoint (uncertainSet (zCompl mathcalZ) (H ∪ K)) Z := by
+    refine Set.disjoint_left.mpr fun ω hωU hωZ ↦ ?_
+    rw [uncertainSet_zCompl_eq_biUnion_disjoint hpart] at hωU
+    simp only [Set.mem_iUnion, exists_prop] at hωU
+    rcases hωU with ⟨B, hBm, hHKB, hωB⟩; rcases hH_ne with ⟨x, hxH⟩
+    exact Set.notMem_empty x (hHKB ▸ ⟨Or.inl hxH,
+      (hpart.pairwiseDisjoint.elim_set hBm hZ ω hωB hωZ).symm ▸ hHZ hxH⟩)
+  rw [intervalProbOfWeakCompl_length, intervalProbOfWeakCompl_fst,
+    intervalProbOfWeakCompl_length, hU_split, measureReal_union hU_disj hZ_meas]
+
+private lemma mem_fullWidthEventClass_zCompl_of_null (P : Measure Ω) [IsProbabilityMeasure P]
+    {mathcalZ : Set (Set Ω)} (hfin : mathcalZ.Finite)
+    (hmeas : mathcalZ ⊆ (measurableBooleanSubalgebra Ω : Set (Set Ω)))
+    {H : Set Ω} (hH : MeasurableSet H)
+    (hnull : P (zCompl mathcalZ H ∪ zCompl mathcalZ Hᶜ) = 0) :
+    H ∈ fullWidthEventClass (intervalProbOfWeakCompl P (zCompl mathcalZ)) := by
+  have hψ := isWeakComplementation_zCompl hfin hmeas
+  refine mem_fullWidthEventClass.mpr (Or.inr ⟨hH, P.real H,
+    ⟨measureReal_nonneg, (measureReal_mono (Set.subset_univ _)).trans probReal_univ.le⟩, rfl,
+    by rw [intervalProbOfWeakCompl_snd_eq_one_sub P hψ hH,
+      (measureReal_eq_zero_iff).mpr (measure_mono_null Set.subset_union_left hnull), sub_zero],
+    by rw [intervalProbOfWeakCompl_fst, probReal_compl_eq_one_sub hH],
+    by rw [intervalProbOfWeakCompl_snd_eq_one_sub P hψ hH.compl,
+      (measureReal_eq_zero_iff).mpr (measure_mono_null Set.subset_union_right hnull), sub_zero]⟩)
+
+/-- Unconditional inclusion `booleanSubalgebraOfPartition mathcalZ hpart hfin ⊆ fullWidthEventClass`
+for `intervalProbOfWeakCompl P (zCompl mathcalZ)`. -/
+theorem subset_fullWidthEventClass_intervalProbOfWeakCompl_zCompl (P : Measure Ω)
+    [IsProbabilityMeasure P] {mathcalZ : Set (Set Ω)} (hpart : Setoid.IsPartition mathcalZ)
+    (hfin : mathcalZ.Finite) (hmeas : mathcalZ ⊆ (measurableBooleanSubalgebra Ω : Set (Set Ω))) :
+    (booleanSubalgebraOfPartition mathcalZ hpart hfin : Set (Set Ω)) ⊆
+      fullWidthEventClass (intervalProbOfWeakCompl P (zCompl mathcalZ)) := by
+  intro W hW
+  have hW_meas : MeasurableSet W :=
+    mem_measurableBooleanSubalgebra.mp (booleanSubalgebraOfPartition_le hmeas hW)
+  obtain ⟨S, hS, rfl⟩ := mem_booleanSubalgebraOfPartition.mp hW
+  have hW_compl : (⋃₀ S)ᶜ = ⋃₀ (mathcalZ \ S) := by
+    ext ω; obtain ⟨Z₀, ⟨hZ₀, hωZ₀⟩, huniq⟩ := hpart.2 ω
+    simp only [Set.mem_compl_iff, Set.mem_sUnion, Set.mem_sdiff]
+    exact ⟨fun hnot ↦ ⟨Z₀, ⟨hZ₀, fun hZ₀S ↦ hnot ⟨Z₀, hZ₀S, hωZ₀⟩⟩, hωZ₀⟩,
+      fun ⟨Z, ⟨hZm, hZS⟩, hωZ⟩ ⟨Z', hZ'S, hωZ'⟩ ↦
+        hZS (huniq Z ⟨hZm, hωZ⟩ ▸ huniq Z' ⟨hS hZ'S, hωZ'⟩ ▸ hZ'S)⟩
+  refine mem_fullWidthEventClass_zCompl_of_null P hfin hmeas hW_meas ?_
+  rw [zCompl_sUnion_of_subset hpart.pairwiseDisjoint hS, hW_compl,
+    zCompl_sUnion_of_subset hpart.pairwiseDisjoint Set.sdiff_subset, Set.union_empty, measure_empty]
+
+/-- Exact characterization of full-width subalgebra equality for
+`intervalProbOfWeakCompl P (zCompl mathcalZ)` on a finite measurable partition `mathcalZ`. -/
+theorem booleanSubalgebraOfPartition_eq_fullWidthEventClass_iff (P : Measure Ω)
+    [IsProbabilityMeasure P] {mathcalZ : Set (Set Ω)} (hpart : Setoid.IsPartition mathcalZ)
+    (hfin : mathcalZ.Finite) (hmeas : mathcalZ ⊆ (measurableBooleanSubalgebra Ω : Set (Set Ω))) :
+    (booleanSubalgebraOfPartition mathcalZ hpart hfin : Set (Set Ω)) =
+        fullWidthEventClass (intervalProbOfWeakCompl P (zCompl mathcalZ)) ↔
+      ∀ Z ∈ mathcalZ, (∃ B : Set Ω, MeasurableSet B ∧ B.Nonempty ∧ B ⊂ Z) → P Z ≠ 0 := by
+  have hψ := isWeakComplementation_zCompl hfin hmeas; constructor
+  · rintro hEq Z hZ ⟨B, hB_meas, ⟨x, hxB⟩, hBZ⟩ hPZ
+    have hB_notMem : B ∉ (booleanSubalgebraOfPartition mathcalZ hpart hfin : Set (Set Ω)) := by
+      intro hBm; obtain ⟨S, hS, hBS⟩ := mem_booleanSubalgebraOfPartition.mp hBm
+      rcases Set.mem_sUnion.mp (hBS ▸ hxB) with ⟨Z', hZ'S, hxZ'⟩
+      have hZZ' : Z = Z' := hpart.pairwiseDisjoint.elim_set hZ (hS hZ'S) x (hBZ.subset hxB) hxZ'
+      exact hBZ.not_subset (hBS ▸ hZZ' ▸ Set.subset_sUnion_of_mem hZ'S)
+    have hsub_Z : zCompl mathcalZ B ∪ zCompl mathcalZ Bᶜ ⊆ Z := by
+      rw [zCompl_union_zCompl_compl_eq_biUnion hpart]
+      refine Set.iUnion₂_subset fun Z' hZ' ↦ Set.iUnion_subset fun ⟨⟨y, hyB, hyZ'⟩, _⟩ ↦ ?_
+      exact (hpart.pairwiseDisjoint.elim_set hZ hZ' y (hBZ.subset hyB) hyZ').symm.subset
+    exact hB_notMem (hEq.symm ▸ mem_fullWidthEventClass_zCompl_of_null P hfin hmeas hB_meas
+      (measure_mono_null hsub_Z hPZ))
+  · refine fun hcond ↦ Set.Subset.antisymm
+      (subset_fullWidthEventClass_intervalProbOfWeakCompl_zCompl P hpart hfin hmeas) fun H hH_f ↦ ?_
+    rcases mem_fullWidthEventClass.mp hH_f with rfl | ⟨hH_meas, _, _, -, hsnd1, -, hsnd2⟩
+    · exact (booleanSubalgebraOfPartition mathcalZ hpart hfin).bot_mem
+    · rw [intervalProbOfWeakCompl_snd_eq_one_sub P hψ hH_meas, sub_eq_self,
+        measureReal_eq_zero_iff] at hsnd1
+      rw [intervalProbOfWeakCompl_snd_eq_one_sub P hψ hH_meas.compl, sub_eq_self,
+        measureReal_eq_zero_iff] at hsnd2
+      have hunion_null : P (zCompl mathcalZ H ∪ zCompl mathcalZ Hᶜ) = 0 :=
+        measure_union_null hsnd1 hsnd2
+      rw [zCompl_union_zCompl_compl_eq_biUnion hpart] at hunion_null
+      refine mem_booleanSubalgebraOfPartition.mpr ⟨{Z ∈ mathcalZ | Z ⊆ H}, Set.sep_subset _ _, ?_⟩
+      ext ω; obtain ⟨Z₀, ⟨hZ₀, hωZ₀⟩, _⟩ := hpart.2 ω
+      simp only [Set.mem_sUnion, Set.mem_ofPred_eq]
+      refine ⟨fun hωH ↦ ⟨Z₀, ⟨hZ₀, by_contra fun hnot_sub ↦ ?_⟩, hωZ₀⟩, fun ⟨_, ⟨_, h⟩, hω⟩ ↦ h hω⟩
+      rcases Set.not_subset.mp hnot_sub with ⟨y, hyZ₀, hyH⟩
+      exact hcond Z₀ hZ₀ ⟨H ∩ Z₀, hH_meas.inter (mem_measurableBooleanSubalgebra.mp (hmeas hZ₀)),
+        ⟨ω, hωH, hωZ₀⟩, ⟨Set.inter_subset_right, fun hsub ↦ hyH (hsub hyZ₀).1⟩⟩
+        (measure_mono_null (fun z hz ↦ Set.mem_iUnion₂.mpr ⟨Z₀, hZ₀, Set.mem_iUnion.mpr
+          ⟨⟨⟨ω, hωH, hωZ₀⟩, ⟨y, hyH, hyZ₀⟩⟩, hz⟩⟩) hunion_null)
+
+/-- Whenever every block of a finite measurable partition `mathcalZ` has positive probability,
+`booleanSubalgebraOfPartition mathcalZ hpart hfin` coincides with `fullWidthEventClass` and all
+three axiomatic conditions hold simultaneously. -/
+theorem booleanSubalgebraOfPartition_eq_fullWidthEventClass_of_ne_zero (P : Measure Ω)
+    [IsProbabilityMeasure P] {mathcalZ : Set (Set Ω)} (hpart : Setoid.IsPartition mathcalZ)
+    (hfin : mathcalZ.Finite) (hmeas : mathcalZ ⊆ (measurableBooleanSubalgebra Ω : Set (Set Ω)))
+    (hpos : ∀ Z ∈ mathcalZ, P Z ≠ 0) :
+    let 𝒲 := booleanSubalgebraOfPartition mathcalZ hpart hfin
+    let Q := intervalProbOfWeakCompl P (zCompl mathcalZ)
+    (𝒲 : Set (Set Ω)) = fullWidthEventClass Q ∧
+      (∀ Z ∈ atomsOfBooleanSubalgebra 𝒲, ∀ ⦃H : Set Ω⦄,
+        MeasurableSet H → H.Nonempty → H ⊆ Z → (Q H).snd = 1 - (Q (Z ∩ Hᶜ)).fst) ∧
+      (∀ Z ∈ atomsOfBooleanSubalgebra 𝒲, ∀ W ∈ 𝒲, Disjoint Z W →
+        ∀ ⦃H K : Set Ω⦄, MeasurableSet H → MeasurableSet K → H.Nonempty → K.Nonempty →
+          H ⊆ Z → K ⊆ W → (Q (H ∪ K)).length + (Q Z).fst = (Q K).length) := by
+  refine ⟨(booleanSubalgebraOfPartition_eq_fullWidthEventClass_iff P hpart hfin hmeas).mpr
+      fun Z hZ _ ↦ hpos Z hZ,
+    fun _ hZ _ hH hH_ne hHZ ↦
+      intervalProbOfWeakCompl_zCompl_atom_snd P hpart hfin hmeas hZ hH hH_ne hHZ,
+    fun _ hZ _ _ hZW _ _ _ _ hH_ne _ hHZ hKW ↦ ?_⟩
+  rw [atomsOfBooleanSubalgebra_booleanSubalgebraOfPartition] at hZ
+  exact intervalProbOfWeakCompl_zCompl_length_union_add P hpart hZ
+    (mem_measurableBooleanSubalgebra.mp (hmeas hZ)) (hZW.mono_right hKW) hH_ne hHZ
+
+end GeneralMeasurableSpace
+
+/-- Concrete two-block partition `{{0}, {n : ℕ | 1 ≤ n}}` of `ℕ` witnessing that under `P = δ_0` a
+`P`-null multi-point block enlarges `fullWidthEventClass` strictly beyond the generated subalgebra.
+-/
+def prop13CounterexamplePartition : Set (Set ℕ) := {{0}, {n : ℕ | 1 ≤ n}}
+theorem prop13CounterexamplePartition_def :
+    prop13CounterexamplePartition = ({{0}, {n : ℕ | 1 ≤ n}} : Set (Set ℕ)) := by rfl
+
+/-- `prop13CounterexamplePartition` is a partition of `ℕ`. -/
+theorem prop13CounterexamplePartition_isPartition :
+    Setoid.IsPartition prop13CounterexamplePartition := by
+  refine Set.PairwiseDisjoint.isPartition_of_exists_of_ne_empty ?_ ?_ ?_
+  · intro A hA B hB hAB; rw [prop13CounterexamplePartition_def] at hA hB
+    rw [Function.onFun, id_eq, id_eq, Set.disjoint_iff_inter_eq_empty]
+    rcases hA with rfl | rfl <;> rcases hB with rfl | rfl <;>
+      first | exact absurd rfl hAB | (ext n; simp)
+  · intro n; rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact ⟨{0}, by simp [prop13CounterexamplePartition_def], rfl⟩
+    · exact ⟨{k : ℕ | 1 ≤ k}, by simp [prop13CounterexamplePartition_def], hn⟩
+  · rintro (h | h); exacts [Set.singleton_ne_empty 0 h.symm,
+      Set.notMem_empty 1 (h ▸ (le_rfl : 1 ≤ (1 : ℕ)))]
+
+/-- `prop13CounterexamplePartition` is finite. -/
+theorem prop13CounterexamplePartition_finite : prop13CounterexamplePartition.Finite := by
+  rw [prop13CounterexamplePartition_def]; exact (Set.finite_singleton _).insert _
+
+/-- Under `Measure.dirac 0` on `ℕ`, `fullWidthEventClass` of
+`intervalProbOfWeakCompl (Measure.dirac 0) (zCompl prop13CounterexamplePartition)` equals
+`Set.univ`, strictly larger than `booleanSubalgebraOfPartition`. -/
+theorem fullWidthEventClass_prop13CounterexamplePartition_eq_univ :
+    let Q := intervalProbOfWeakCompl (Measure.dirac 0) (zCompl prop13CounterexamplePartition)
+    fullWidthEventClass Q = Set.univ ∧
+      (booleanSubalgebraOfPartition prop13CounterexamplePartition
+        prop13CounterexamplePartition_isPartition prop13CounterexamplePartition_finite :
+        Set (Set ℕ)) ≠ fullWidthEventClass Q := by
+  have hmeas : prop13CounterexamplePartition ⊆ (measurableBooleanSubalgebra ℕ : Set (Set ℕ)) :=
+    fun _ _ ↦ mem_measurableBooleanSubalgebra.mpr .of_discrete
+  refine ⟨Set.eq_univ_iff_forall.mpr fun H ↦ ?_, fun hEq ↦ ?_⟩
+  · have hsub : zCompl prop13CounterexamplePartition H ∪
+        zCompl prop13CounterexamplePartition Hᶜ ⊆ {n : ℕ | 1 ≤ n} := by
+      rw [zCompl_union_zCompl_compl_eq_biUnion prop13CounterexamplePartition_isPartition]
+      refine Set.iUnion₂_subset fun Z hZ ↦ Set.iUnion_subset ?_
+      rintro ⟨⟨x, hxH, hxZ⟩, ⟨y, hyHc, hyZ⟩⟩
+      rw [prop13CounterexamplePartition_def] at hZ; rcases hZ with rfl | rfl
+      · rw [Set.mem_singleton_iff] at hxZ hyZ; exact False.elim (hyHc (hyZ ▸ hxZ ▸ hxH))
+      · exact subset_rfl
+    exact mem_fullWidthEventClass_zCompl_of_null (Measure.dirac 0)
+      prop13CounterexamplePartition_finite hmeas .of_discrete
+      (measure_mono_null hsub (by simp : (Measure.dirac 0) {n : ℕ | 1 ≤ n} = 0))
+  · have hcond := (booleanSubalgebraOfPartition_eq_fullWidthEventClass_iff (Measure.dirac 0)
+      prop13CounterexamplePartition_isPartition prop13CounterexamplePartition_finite hmeas).mp hEq
+    refine hcond {n : ℕ | 1 ≤ n} (by simp [prop13CounterexamplePartition_def])
+      ⟨{1}, .of_discrete, Set.singleton_nonempty 1, ⟨by simp, fun hsub ↦ ?_⟩⟩ (by simp)
+    have h2 : (2 : ℕ) ∈ ({1} : Set ℕ) := hsub (by norm_num : 1 ≤ (2 : ℕ)); norm_num at h2
+
+/-! ### 4. Non-isotonicity and monotone versus antitone sequence convergence -/
+
+/-- Witness on `UmbrellaSpace` with `umbrellaUniformProb` showing that `H ⊂ K` implies neither
+interval inclusion `(P_Z H : Set ℝ) ⊆ (P_Z K : Set ℝ)` nor right-endpoint monotonicity. -/
+theorem umbrella_intervalProbOfWeakCompl_not_isotone :
+    let H : Set UmbrellaSpace := umbrellaZ0
+    let K : Set UmbrellaSpace := umbrellaZ0 ∪ {(true, true)}
+    let Q := intervalProbOfWeakCompl umbrellaUniformProb (zCompl umbrellaPartition)
+    H ⊂ K ∧ ¬ ((Q H : Set ℝ) ⊆ (Q K : Set ℝ)) ∧ ¬ ((Q H).snd ≤ (Q K).snd) := by
+  intro H K Q
+  have hHK : H ⊂ K := ⟨Set.subset_union_left, fun hsub ↦ by
+    have htt : (true, true) ∈ umbrellaZ0 := hsub (Or.inr rfl); simp [umbrellaZ0_def] at htt⟩
+  have hQH : Q H = ⟨(1 / 2, 1), by norm_num⟩ := by
+    dsimp only [Q]; rw [intervalProbOfWeakCompl_zCompl_mem umbrellaUniformProb
+      umbrellaPartition_isPartition (umbrellaPartition_def ▸ ⟨0, umbrellaBlock_zero⟩) .of_discrete]
+    exact NonemptyInterval.ext (Prod.ext umbrellaUniformProb_real_umbrellaZ0 rfl)
+  have hUK : uncertainSet (zCompl umbrellaPartition) K = ∅ := by
+    rw [umbrellaPartition_def, uncertainSet_zCompl_range_eq_biUnion_disjoint
+      umbrellaBlockIndexedPartition]
+    ext x; simp only [Set.mem_iUnion, exists_prop, Set.mem_empty_iff_false, iff_false, not_exists,
+      not_and]; intro i hdisj _; fin_cases i
+    · exact Set.notMem_empty (false, true)
+        (hdisj ▸ ⟨Or.inl (by simp [umbrellaZ0_def]), by simp [umbrellaZ0_def]⟩)
+    · exact Set.notMem_empty (true, true) (hdisj ▸ ⟨Or.inr rfl, by simp [umbrellaZ1_def]⟩)
+  have hQK_snd : (Q K).snd = 3 / 4 := by
+    change umbrellaUniformProb.real K + umbrellaUniformProb.real (uncertainSet _ K) = 3 / 4
+    rw [measureReal_union (by simp [umbrellaZ0_def]) .of_discrete,
+      umbrellaUniformProb_real_umbrellaZ0, umbrellaUniformProb_real_singleton, hUK,
+      measureReal_empty]; norm_num
+  have hQH_snd : (Q H).snd = 1 := by rw [hQH]
+  refine ⟨hHK, fun hsub ↦ ?_, by linarith⟩
+  have h1_mem : (1 : ℝ) ∈ (Q H : Set ℝ) := by rw [hQH]; exact ⟨by norm_num, le_rfl⟩
+  linarith [(hsub h1_mem).2]
+
+/-- For an increasing sequence `H : ℕ → Set Ω` with union `E` and a finite partition `mathcalZ`,
+`uncertainSet (zCompl mathcalZ) (H n)` stabilizes to `uncertainSet (zCompl mathcalZ) E`. -/
+theorem eventually_uncertainSet_zCompl_eq_of_monotone {Ω : Type*} {mathcalZ : Set (Set Ω)}
+    (hpart : Setoid.IsPartition mathcalZ) (hfin : mathcalZ.Finite) {H : ℕ → Set Ω}
+    (hmono : Monotone H) {E : Set Ω} (hE : (⋃ n, H n) = E) :
+    ∃ N : ℕ, ∀ n ≥ N, uncertainSet (zCompl mathcalZ) (H n) = uncertainSet (zCompl mathcalZ) E := by
+  classical
+  let T : Set (Set Ω) := {Z ∈ mathcalZ | (E ∩ Z).Nonempty}
+  have hT_fin : T.Finite := hfin.subset (Set.sep_subset _ _)
+  have hex : ∀ Z : T, ∃ k : ℕ, (H k ∩ Z.1).Nonempty := by
+    rintro ⟨Z, _, x, hxE, hxZ⟩; rcases Set.mem_iUnion.mp (hE ▸ hxE) with ⟨k, hxHk⟩
+    exact ⟨k, x, hxHk, hxZ⟩
+  choose idx hidx using hex
+  let _ : Fintype T := hT_fin.fintype
+  refine ⟨Finset.univ.sup idx, fun n hn ↦ ?_⟩
+  rw [uncertainSet_zCompl_eq_biUnion_disjoint hpart, uncertainSet_zCompl_eq_biUnion_disjoint hpart]
+  ext ω; simp only [Set.mem_iUnion, exists_prop]
+  refine ⟨fun ⟨Z, hZ, hHnZ, hωZ⟩ ↦ ⟨Z, hZ, ?_, hωZ⟩, fun ⟨Z, hZ, hEZ, hωZ⟩ ↦ ⟨Z, hZ, ?_, hωZ⟩⟩
+  · by_contra hEZ_ne
+    have hZT : Z ∈ T := ⟨hZ, Set.nonempty_iff_ne_empty.mpr hEZ_ne⟩
+    have hle : idx ⟨Z, hZT⟩ ≤ n := (Finset.le_sup (Finset.mem_univ ⟨Z, hZT⟩)).trans hn
+    exact ((hidx ⟨Z, hZT⟩).mono (Set.inter_subset_inter_left Z (hmono hle))).ne_empty hHnZ
+  · exact Set.eq_empty_of_subset (Set.inter_subset_inter_left Z (hE ▸ Set.subset_iUnion H n)) hEZ
+
+section MeasurableSequence
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- Monotone sequence convergence of uncertain-set probabilities for a finite partition. -/
+theorem tendsto_measureReal_uncertainSet_zCompl_of_monotone (P : Measure Ω)
+    {mathcalZ : Set (Set Ω)} (hpart : Setoid.IsPartition mathcalZ) (hfin : mathcalZ.Finite)
+    {H : ℕ → Set Ω} (hmono : Monotone H) {E : Set Ω} (hE : (⋃ n, H n) = E) :
+    Filter.Tendsto (fun n ↦ P.real (uncertainSet (zCompl mathcalZ) (H n))) Filter.atTop
+      (nhds (P.real (uncertainSet (zCompl mathcalZ) E))) := by
+  obtain ⟨N, hN⟩ := eventually_uncertainSet_zCompl_eq_of_monotone hpart hfin hmono hE
+  exact tendsto_atTop_of_eventually_const fun n hn ↦ by rw [hN n hn]
+
+/-- Endpoint convergence of `P_Z((H n)_Z)` along an increasing sequence `H` with union `E`. -/
+theorem tendsto_intervalProbOfWeakCompl_zCompl_uncertainSet_of_monotone (P : Measure Ω)
+    {mathcalZ : Set (Set Ω)} (hpart : Setoid.IsPartition mathcalZ) (hfin : mathcalZ.Finite)
+    {H : ℕ → Set Ω} (hmono : Monotone H) {E : Set Ω} (hE : (⋃ n, H n) = E) :
+    let Q := intervalProbOfWeakCompl P (zCompl mathcalZ)
+    let U := uncertainSet (zCompl mathcalZ)
+    Filter.Tendsto (fun n ↦ (Q (U (H n))).fst) Filter.atTop (nhds (Q (U E)).fst) ∧
+      Filter.Tendsto (fun n ↦ (Q (U (H n))).snd) Filter.atTop (nhds (Q (U E)).snd) := by
+  intro Q U; obtain ⟨N, hN⟩ := eventually_uncertainSet_zCompl_eq_of_monotone hpart hfin hmono hE
+  exact ⟨tendsto_atTop_of_eventually_const fun n hn ↦ by dsimp [U]; rw [hN n hn],
+    tendsto_atTop_of_eventually_const fun n hn ↦ by dsimp [U]; rw [hN n hn]⟩
+
+/-- Endpoint convergence of `P_Z(H n)` to `P_Z(E)` along an increasing sequence `H`. -/
+theorem tendsto_intervalProbOfWeakCompl_zCompl_of_monotone (P : Measure Ω) [IsFiniteMeasure P]
+    {mathcalZ : Set (Set Ω)} (hpart : Setoid.IsPartition mathcalZ) (hfin : mathcalZ.Finite)
+    {H : ℕ → Set Ω} (hmono : Monotone H) {E : Set Ω} (hE : (⋃ n, H n) = E) :
+    let Q := intervalProbOfWeakCompl P (zCompl mathcalZ)
+    Filter.Tendsto (fun n ↦ (Q (H n)).fst) Filter.atTop (nhds (Q E).fst) ∧
+      Filter.Tendsto (fun n ↦ (Q (H n)).snd) Filter.atTop (nhds (Q E).snd) := by
+  have hfst : Filter.Tendsto (fun n ↦ P.real (H n)) Filter.atTop (nhds (P.real E)) :=
+    (ENNReal.tendsto_toReal (measure_ne_top P E)).comp (hE ▸ tendsto_measure_iUnion_atTop hmono)
+  exact ⟨hfst,
+    hfst.add (tendsto_measureReal_uncertainSet_zCompl_of_monotone P hpart hfin hmono hE)⟩
+
+/-- Antitone sequence convergence of uncertain-set probabilities when `P_Z(E)` is degenerate. -/
+theorem tendsto_measureReal_uncertainSet_zCompl_of_antitone (P : Measure Ω) [IsFiniteMeasure P]
+    (mathcalZ : Set (Set Ω)) {H : ℕ → Set Ω} {E : Set Ω} (hE : (⋂ n, H n) = E)
+    (hdeg : (intervalProbOfWeakCompl P (zCompl mathcalZ) E).length = 0) :
+    Filter.Tendsto (fun n ↦ P.real (uncertainSet (zCompl mathcalZ) (H n))) Filter.atTop
+      (nhds (P.real (uncertainSet (zCompl mathcalZ) E))) := by
+  rw [intervalProbOfWeakCompl_length] at hdeg
+  have hzero (n : ℕ) : P.real (uncertainSet (zCompl mathcalZ) (H n)) = 0 :=
+    le_antisymm ((measureReal_mono
+      ((isWeakComplementation_zCompl_top mathcalZ).uncertainSet_antitone
+        BooleanSubalgebra.mem_top BooleanSubalgebra.mem_top
+        (hE ▸ Set.iInter_subset H n))).trans_eq hdeg) measureReal_nonneg
+  rw [hdeg]; exact tendsto_atTop_of_eventually_const (i₀ := 0) fun n _ ↦ hzero n
+
+/-- Endpoint convergence of `P_Z((H n)_Z)` along a decreasing sequence when `P_Z(E)` is
+degenerate. -/
+theorem tendsto_intervalProbOfWeakCompl_zCompl_uncertainSet_of_antitone (P : Measure Ω)
+    [IsProbabilityMeasure P] {mathcalZ : Set (Set Ω)} (hpart : Setoid.IsPartition mathcalZ)
+    (hcount : mathcalZ.Countable) (hmeas : ∀ Z ∈ mathcalZ, MeasurableSet Z)
+    {H : ℕ → Set Ω} {E : Set Ω} (hE : (⋂ n, H n) = E)
+    (hdeg : (intervalProbOfWeakCompl P (zCompl mathcalZ) E).length = 0) :
+    let Q := intervalProbOfWeakCompl P (zCompl mathcalZ)
+    let U := uncertainSet (zCompl mathcalZ)
+    Filter.Tendsto (fun n ↦ (Q (U (H n))).fst) Filter.atTop (nhds (Q (U E)).fst) ∧
+      Filter.Tendsto (fun n ↦ (Q (U (H n))).snd) Filter.atTop (nhds (Q (U E)).snd) := by
+  intro Q U; refine ⟨tendsto_measureReal_uncertainSet_zCompl_of_antitone P mathcalZ hE hdeg, ?_⟩
+  have hsnd : ∀ A, (Q (U A)).snd = 1 := fun A ↦ by
+    dsimp [Q, U]; rw [intervalProbOfWeakCompl_zCompl_uncertainSet P hpart hcount hmeas A]
+  rw [hsnd E]; exact tendsto_atTop_of_eventually_const (i₀ := 0) fun n _ ↦ hsnd (H n)
+
+/-- Endpoint convergence of `P_Z(H n)` to `P_Z(E)` along a decreasing measurable sequence when
+`P_Z(E)` is degenerate. -/
+theorem tendsto_intervalProbOfWeakCompl_zCompl_of_antitone (P : Measure Ω) [IsFiniteMeasure P]
+    (mathcalZ : Set (Set Ω)) {H : ℕ → Set Ω} (hanti : Antitone H)
+    (hH_meas : ∀ n, MeasurableSet (H n)) {E : Set Ω} (hE : (⋂ n, H n) = E)
+    (hdeg : (intervalProbOfWeakCompl P (zCompl mathcalZ) E).length = 0) :
+    let Q := intervalProbOfWeakCompl P (zCompl mathcalZ)
+    Filter.Tendsto (fun n ↦ (Q (H n)).fst) Filter.atTop (nhds (Q E).fst) ∧
+      Filter.Tendsto (fun n ↦ (Q (H n)).snd) Filter.atTop (nhds (Q E).snd) := by
+  have hfst : Filter.Tendsto (fun n ↦ P.real (H n)) Filter.atTop (nhds (P.real E)) :=
+    (ENNReal.tendsto_toReal (measure_ne_top P E)).comp
+      (hE ▸ tendsto_measure_iInter_atTop (fun n ↦ (hH_meas n).nullMeasurableSet) hanti
+        ⟨0, measure_ne_top P (H 0)⟩)
+  exact ⟨hfst, hfst.add (tendsto_measureReal_uncertainSet_zCompl_of_antitone P mathcalZ hE hdeg)⟩
+
+end MeasurableSequence
+
+/-- Decreasing tail sequence `H_n = {k : ℕ | n ≤ k}` on `ℕ`. -/
+def tailSeqNat (n : ℕ) : Set ℕ := {k : ℕ | n ≤ k}
+theorem tailSeqNat_def (n : ℕ) : tailSeqNat n = {k : ℕ | n ≤ k} := by rfl
+/-- `tailSeqNat` is antitone. -/
+theorem antitone_tailSeqNat : Antitone tailSeqNat := fun _ _ hmn _ hk ↦ le_trans hmn hk
+@[simp] theorem iInter_tailSeqNat : (⋂ n, tailSeqNat n) = ∅ := by
+  ext k; simp only [Set.mem_iInter, tailSeqNat_def, Set.mem_ofPred_eq, Set.mem_empty_iff_false,
+    iff_false, not_forall]; exact ⟨k + 1, Nat.not_succ_le_self k⟩
+
+/-- Counterexample showing that for a decreasing sequence with non-degenerate limit `E = ∅`,
+neither `P((H_n)_Z)` nor the endpoints of `P_Z((H_n)_Z)` or `P_Z(H_n)` converge to those of `∅`. -/
+theorem not_tendsto_uncertainSet_zCompl_tailSeqNat :
+    let P : Measure ℕ := Measure.dirac 0
+    let mathcalZ : Set (Set ℕ) := {Set.univ}
+    let Q := intervalProbOfWeakCompl P (zCompl mathcalZ)
+    Setoid.IsPartition mathcalZ ∧ (∀ n, (tailSeqNat n ∩ Set.univ).Nonempty) ∧
+      (Q ∅).length ≠ 0 ∧
+      ¬ Filter.Tendsto (fun n ↦ P.real (uncertainSet (zCompl mathcalZ) (tailSeqNat n)))
+          Filter.atTop (nhds (P.real (uncertainSet (zCompl mathcalZ) ∅))) ∧
+      ¬ Filter.Tendsto (fun n ↦ (Q (uncertainSet (zCompl mathcalZ) (tailSeqNat n))).fst)
+          Filter.atTop (nhds (Q (uncertainSet (zCompl mathcalZ) ∅)).fst) ∧
+      ¬ Filter.Tendsto (fun n ↦ (Q (tailSeqNat n)).snd) Filter.atTop (nhds (Q ∅).snd) := by
+  intro P mathcalZ Q
+  have hpart : Setoid.IsPartition mathcalZ :=
+    ⟨Set.notMem_singleton_iff.mpr Set.univ_nonempty.ne_empty.symm, fun n ↦
+      ⟨Set.univ, ⟨Set.mem_singleton _, Set.mem_univ n⟩, fun _ ⟨h, _⟩ ↦ h⟩⟩
+  have hUn : ∀ n, uncertainSet (zCompl mathcalZ) (tailSeqNat n) = ∅ := fun n ↦
+    uncertainSet_zCompl_singleton_univ_of_nonempty ⟨n, by simp [tailSeqNat_def]⟩
+  have hU0 : uncertainSet (zCompl mathcalZ) ∅ = Set.univ := by
+    rw [uncertainSet_def, zCompl_empty, Set.compl_empty, Set.sdiff_empty]
+  refine ⟨hpart, fun n ↦ ⟨n, by simp [tailSeqNat_def], Set.mem_univ n⟩,
+    by dsimp [Q]; rw [intervalProbOfWeakCompl_length, hU0]; simp [P],
+    by simp [hUn, hU0, P], by simp [Q, hUn, hU0, P], fun hsnd ↦ ?_⟩
+  have hev : ∀ n ≥ 1, (Q (tailSeqNat n)).snd = 0 := fun n hn ↦ by
+    have h0not : (0 : ℕ) ∉ tailSeqNat n := by simp [tailSeqNat_def]; omega
+    simp [Q, intervalProbOfWeakCompl_snd, hUn n, P, measureReal_def, h0not]
+  dsimp [Q] at hsnd; rw [intervalProbOfWeakCompl_zCompl_empty] at hsnd
+  exact zero_ne_one (tendsto_nhds_unique (tendsto_atTop_of_eventually_const hev) hsnd)
+
+/-! ### 5. Capacity and outer-measure generalizations -/
+
+/-- A normalized capacity on measurable subsets of `Ω` satisfies `ν ∅ = 0`, `ν Set.univ = 1`, and
+monotonicity across measurable events. -/
+def IsNormalizedCapacity {Ω : Type*} [MeasurableSpace Ω] (ν : Set Ω → ℝ) : Prop :=
+  ν ∅ = 0 ∧ ν Set.univ = 1 ∧
+    ∀ ⦃H K : Set Ω⦄, MeasurableSet H → MeasurableSet K → H ⊆ K → ν H ≤ ν K
+theorem isNormalizedCapacity_def {Ω : Type*} [MeasurableSpace Ω] (ν : Set Ω → ℝ) :
+    IsNormalizedCapacity ν = (ν ∅ = 0 ∧ ν Set.univ = 1 ∧
+      ∀ ⦃H K : Set Ω⦄, MeasurableSet H → MeasurableSet K → H ⊆ K → ν H ≤ ν K) := by rfl
+@[simp, grind =] theorem isNormalizedCapacity_iff {Ω : Type*} [MeasurableSpace Ω] {ν : Set Ω → ℝ} :
+    IsNormalizedCapacity ν ↔ ν ∅ = 0 ∧ ν Set.univ = 1 ∧
+      ∀ ⦃H K : Set Ω⦄, MeasurableSet H → MeasurableSet K → H ⊆ K → ν H ≤ ν K := by rfl
+
+/-- For any probability measure `P`, `P.real` is a normalized capacity. -/
+theorem isNormalizedCapacity_measureReal {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] : IsNormalizedCapacity P.real :=
+  isNormalizedCapacity_iff.mpr
+    ⟨measureReal_empty, probReal_univ, fun _ _ _ _ h ↦ measureReal_mono h⟩
+
+/-- The capacity-based interval measure
+`ν_{ψ_Z}(H) = [ν(H), max(ν(H), ν(H ∪ uncertainSet (zCompl mathcalZ) H))]`. -/
+def capacityZInterval {Ω : Type*} (ν : Set Ω → ℝ) (mathcalZ : Set (Set Ω))
+    (H : Set Ω) : NonemptyInterval ℝ :=
+  ⟨(ν H, max (ν H) (ν (H ∪ uncertainSet (zCompl mathcalZ) H))), le_max_left _ _⟩
+theorem capacityZInterval_def {Ω : Type*} (ν : Set Ω → ℝ) (mathcalZ : Set (Set Ω)) (H : Set Ω) :
+    capacityZInterval ν mathcalZ H =
+      ⟨(ν H, max (ν H) (ν (H ∪ uncertainSet (zCompl mathcalZ) H))), le_max_left _ _⟩ := by rfl
+@[simp, grind =] theorem capacityZInterval_fst {Ω : Type*} (ν : Set Ω → ℝ) (mathcalZ : Set (Set Ω))
+    (H : Set Ω) : (capacityZInterval ν mathcalZ H).fst = ν H := by rfl
+
+section MeasurableCapacity
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- Right endpoint of `capacityZInterval ν mathcalZ H` for a normalized capacity `ν` and countable
+measurable `mathcalZ`. -/
+theorem capacityZInterval_snd {ν : Set Ω → ℝ} (hν : IsNormalizedCapacity ν)
+    {mathcalZ : Set (Set Ω)} (hcount : mathcalZ.Countable)
+    (hmeas : ∀ Z ∈ mathcalZ, MeasurableSet Z) {H : Set Ω} (hH : MeasurableSet H) :
+    (capacityZInterval ν mathcalZ H).snd = ν (H ∪ uncertainSet (zCompl mathcalZ) H) := by
+  have hψ := isWeakComplementation_zCompl_measurableBooleanSubalgebra hcount hmeas
+  have hU_meas : MeasurableSet (uncertainSet (zCompl mathcalZ) H) :=
+    mem_measurableBooleanSubalgebra.mp
+      (hψ.uncertainSet_mem (mem_measurableBooleanSubalgebra.mpr hH))
+  change max (ν H) (ν (H ∪ uncertainSet (zCompl mathcalZ) H)) = _
+  exact max_eq_right ((isNormalizedCapacity_iff.mp hν).2.2 hH (hH.union hU_meas)
+    Set.subset_union_left)
+
+/-- `capacityZInterval P.real mathcalZ` recovers `intervalProbOfWeakCompl P (zCompl mathcalZ)` on
+measurable events when `P` is a probability measure and `mathcalZ` is countable and measurable. -/
+theorem capacityZInterval_measureReal (P : Measure Ω) [IsProbabilityMeasure P]
+    {mathcalZ : Set (Set Ω)} (hcount : mathcalZ.Countable)
+    (hmeas : ∀ Z ∈ mathcalZ, MeasurableSet Z) {H : Set Ω} (hH : MeasurableSet H) :
+    capacityZInterval P.real mathcalZ H = intervalProbOfWeakCompl P (zCompl mathcalZ) H := by
+  have hψ := isWeakComplementation_zCompl_measurableBooleanSubalgebra hcount hmeas
+  have hU_meas : MeasurableSet (uncertainSet (zCompl mathcalZ) H) :=
+    mem_measurableBooleanSubalgebra.mp
+      (hψ.uncertainSet_mem (mem_measurableBooleanSubalgebra.mpr hH))
+  ext : 1; refine Prod.ext rfl ?_
+  rw [capacityZInterval_snd (isNormalizedCapacity_measureReal P) hcount hmeas hH,
+    intervalProbOfWeakCompl_snd, measureReal_union (disjoint_self_uncertainSet _ H) hU_meas]
+
+end MeasurableCapacity
+
+/-- Unanimity capacity on `UmbrellaSpace`, sending `Set.univ` to `1` and proper subsets to `0`. -/
+noncomputable def umbrellaUnanimityCapacity (H : Set UmbrellaSpace) : ℝ :=
+  @ite ℝ (H = Set.univ) (Classical.propDecidable _) 1 0
+theorem umbrellaUnanimityCapacity_def (H : Set UmbrellaSpace) : umbrellaUnanimityCapacity H =
+    @ite ℝ (H = Set.univ) (Classical.propDecidable _) 1 0 := by rfl
+
+/-- On `UmbrellaSpace` with `umbrellaPartition`, `umbrellaUnanimityCapacity` is a normalized
+capacity for which `capacityZInterval` violates both the atom right-endpoint formula and width
+antitonicity between `{(false, true)}` and `umbrellaZ0`. -/
+theorem umbrellaUnanimityCapacity_not_atom_snd_and_not_antitone :
+    let C := capacityZInterval umbrellaUnanimityCapacity umbrellaPartition
+    IsNormalizedCapacity umbrellaUnanimityCapacity ∧
+      (C {(false, true)}).snd ≠ 1 - (C (umbrellaZ0 ∩ ({(false, true)} : Set UmbrellaSpace)ᶜ)).fst ∧
+      (C {(false, true)}).length < (C umbrellaZ0).length := by
+  intro C
+  have hcap : IsNormalizedCapacity umbrellaUnanimityCapacity := by
+    refine isNormalizedCapacity_iff.mpr
+      ⟨by rw [umbrellaUnanimityCapacity_def]; simp [Set.univ_nonempty.ne_empty.symm],
+        by simp [umbrellaUnanimityCapacity_def], fun _ _ _ _ h ↦ ?_⟩
+    simp only [umbrellaUnanimityCapacity_def]; split_ifs with hH hK hK
+    exacts [le_rfl, False.elim (hK (Set.univ_subset_iff.mp (hH ▸ h))), by norm_num, le_rfl]
+  have hnot {S : Set UmbrellaSpace} {x : UmbrellaSpace} (hx : x ∉ S) :
+      umbrellaUnanimityCapacity S = 0 := by
+    rw [umbrellaUnanimityCapacity_def]; split_ifs with h
+    exacts [False.elim (hx (h ▸ Set.mem_univ x)), rfl]
+  have hUZ0 : umbrellaZ0 ∪ uncertainSet (zCompl umbrellaPartition) umbrellaZ0 = Set.univ := by
+    rw [← compl_zCompl_eq_union_uncertainSet, umbrellaPartition_def, ← umbrellaBlock_zero,
+      zCompl_range_apply umbrellaBlockIndexedPartition 0, Set.compl_empty]
+  dsimp only [C]; refine ⟨hcap, ?_, ?_⟩
+  · rw [capacityZInterval_snd hcap (Set.to_countable _) (fun _ _ ↦ .of_discrete) .of_discrete,
+      uncertainSet_umbrella_false_true, capacityZInterval_fst,
+      hnot (x := (true, false)) (by simp [umbrellaZ1_def]),
+      hnot (x := (false, true)) (by simp)]; norm_num
+  · rw [NonemptyInterval.length, NonemptyInterval.length,
+      capacityZInterval_snd hcap (Set.to_countable _) (fun _ _ ↦ .of_discrete) .of_discrete,
+      capacityZInterval_snd hcap (Set.to_countable _) (fun _ _ ↦ .of_discrete) .of_discrete,
+      capacityZInterval_fst, capacityZInterval_fst, uncertainSet_umbrella_false_true, hUZ0,
+      hnot (S := {(false, true)} ∪ umbrellaZ1) (x := (true, false)) (by simp [umbrellaZ1_def]),
+      hnot (S := {(false, true)}) (x := (true, false)) (by simp),
+      hnot (S := umbrellaZ0) (x := (true, true)) (by simp [umbrellaZ0_def]),
+      umbrellaUnanimityCapacity_def]; simp
+
+section OuterZInterval
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- Inner-supremum generalization
+`P_{ψ_Z}(H) = [P(H), P(H) + max(0, sup {P(B) | B measurable, B ⊆ H_{ψ_Z}})]`. -/
+noncomputable def outerZIntervalProb (P : Measure Ω) (mathcalZ : Set (Set Ω))
+    (H : Set Ω) : NonemptyInterval ℝ :=
+  ⟨(P.real H, P.real H + max 0 (sSup {r : ℝ | ∃ B : Set Ω,
+      MeasurableSet B ∧ B ⊆ uncertainSet (zCompl mathcalZ) H ∧ r = P.real B})),
+    le_add_of_nonneg_right (le_max_left _ _)⟩
+theorem outerZIntervalProb_def (P : Measure Ω) (mathcalZ : Set (Set Ω)) (H : Set Ω) :
+    outerZIntervalProb P mathcalZ H =
+      ⟨(P.real H, P.real H + max 0 (sSup {r : ℝ | ∃ B : Set Ω,
+          MeasurableSet B ∧ B ⊆ uncertainSet (zCompl mathcalZ) H ∧ r = P.real B})),
+        le_add_of_nonneg_right (le_max_left _ _)⟩ := by rfl
+@[simp, grind =] theorem outerZIntervalProb_fst (P : Measure Ω) (mathcalZ : Set (Set Ω))
+    (H : Set Ω) : (outerZIntervalProb P mathcalZ H).fst = P.real H := by rfl
+
+private lemma bddAbove_innerMeasurableSet (P : Measure Ω) [IsFiniteMeasure P] (S : Set Ω) :
+    ({r : ℝ | ∃ B : Set Ω, MeasurableSet B ∧ B ⊆ S ∧ r = P.real B}).Nonempty ∧
+      BddAbove {r : ℝ | ∃ B : Set Ω, MeasurableSet B ∧ B ⊆ S ∧ r = P.real B} :=
+  ⟨⟨0, ∅, MeasurableSet.empty, Set.empty_subset S, measureReal_empty.symm⟩,
+    ⟨P.real Set.univ, by rintro _ ⟨B, -, -, rfl⟩; exact measureReal_mono (Set.subset_univ B)⟩⟩
+
+/-- Right endpoint of `outerZIntervalProb P mathcalZ H` under a finite measure `P`. -/
+theorem outerZIntervalProb_snd (P : Measure Ω) [IsFiniteMeasure P]
+    (mathcalZ : Set (Set Ω)) (H : Set Ω) :
+    (outerZIntervalProb P mathcalZ H).snd = P.real H + sSup {r : ℝ | ∃ B : Set Ω,
+      MeasurableSet B ∧ B ⊆ uncertainSet (zCompl mathcalZ) H ∧ r = P.real B} := by
+  have hb := bddAbove_innerMeasurableSet P (uncertainSet (zCompl mathcalZ) H)
+  change P.real H + max 0 _ = P.real H + _
+  rw [max_eq_right (le_csSup hb.2 ⟨∅, MeasurableSet.empty, Set.empty_subset _,
+    measureReal_empty.symm⟩)]
+
+/-- `outerZIntervalProb P mathcalZ` is an interval probability measure for any probability measure
+`P` and any (even non-measurable) family `mathcalZ`. -/
+theorem isIntervalProbMeasure_outerZIntervalProb (P : Measure Ω) [IsProbabilityMeasure P]
+    (mathcalZ : Set (Set Ω)) : IsIntervalProbMeasure (outerZIntervalProb P mathcalZ) := by
+  refine isIntervalProbMeasure_iff.mpr ⟨fun H hH ↦ ⟨measureReal_nonneg, ?_⟩,
+    ⟨P, inferInstance, fun _ _ ↦ rfl⟩, fun H K _ _ hHK ↦ ?_⟩
+  · rw [outerZIntervalProb_snd]
+    have hb := bddAbove_innerMeasurableSet P (uncertainSet (zCompl mathcalZ) H)
+    have hsup_le : sSup {r : ℝ | ∃ B : Set Ω,
+        MeasurableSet B ∧ B ⊆ uncertainSet (zCompl mathcalZ) H ∧ r = P.real B} ≤ P.real Hᶜ :=
+      csSup_le hb.1 fun _ ⟨B, _, hBU, hr⟩ ↦
+        hr ▸ measureReal_mono (hBU.trans (uncertainSet_subset_compl _ H))
+    linarith [measureReal_add_measureReal_compl (μ := P) hH, probReal_univ (μ := P)]
+  · simp only [NonemptyInterval.length, outerZIntervalProb_snd, outerZIntervalProb_fst,
+      add_sub_cancel_left]
+    have hbK := bddAbove_innerMeasurableSet P (uncertainSet (zCompl mathcalZ) K)
+    have hbH := bddAbove_innerMeasurableSet P (uncertainSet (zCompl mathcalZ) H)
+    have hsub := (isWeakComplementation_zCompl_top mathcalZ).uncertainSet_antitone
+      BooleanSubalgebra.mem_top BooleanSubalgebra.mem_top hHK
+    exact csSup_le_csSup hbH.2 hbK.1 fun _ ⟨B, hBm, hBK, hr⟩ ↦ ⟨B, hBm, hBK.trans hsub, hr⟩
+
+/-- When `mathcalZ` is countable and measurable, `outerZIntervalProb P mathcalZ` agrees on
+measurable events with `intervalProbOfWeakCompl P (zCompl mathcalZ)`. -/
+theorem outerZIntervalProb_eq_intervalProbOfWeakCompl (P : Measure Ω) [IsFiniteMeasure P]
+    {mathcalZ : Set (Set Ω)} (hcount : mathcalZ.Countable)
+    (hmeas : ∀ Z ∈ mathcalZ, MeasurableSet Z) {H : Set Ω} (hH : MeasurableSet H) :
+    outerZIntervalProb P mathcalZ H = intervalProbOfWeakCompl P (zCompl mathcalZ) H := by
+  have hψ := isWeakComplementation_zCompl_measurableBooleanSubalgebra hcount hmeas
+  have hU_meas : MeasurableSet (uncertainSet (zCompl mathcalZ) H) :=
+    mem_measurableBooleanSubalgebra.mp
+      (hψ.uncertainSet_mem (mem_measurableBooleanSubalgebra.mpr hH))
+  have hb := bddAbove_innerMeasurableSet P (uncertainSet (zCompl mathcalZ) H)
+  ext : 1; refine Prod.ext rfl ?_; rw [outerZIntervalProb_snd, intervalProbOfWeakCompl_snd]; congr 1
+  exact le_antisymm (csSup_le hb.1 (by rintro _ ⟨B, -, hBU, rfl⟩; exact measureReal_mono hBU))
+    (le_csSup hb.2 ⟨uncertainSet (zCompl mathcalZ) H, hU_meas, subset_rfl, rfl⟩)
+
+end OuterZInterval
+
+/-! ### 6. IPCC 7-bin uncertainty scale -/
+
+/-- The `n`-th IPCC scale event `H_n = (⋃_{i < n} Z_i) ∪ (⋃_{j > n} W_j)`. -/
+def ipccEvent {Ω : Type*} (Z W : Fin 7 → Set Ω) (n : Fin 7) : Set Ω :=
+  (⋃ (i : Fin 7) (_ : i < n), Z i) ∪ (⋃ (j : Fin 7) (_ : n < j), W j)
+theorem ipccEvent_def {Ω : Type*} (Z W : Fin 7 → Set Ω) (n : Fin 7) :
+    ipccEvent Z W n = (⋃ (i : Fin 7) (_ : i < n), Z i) ∪ (⋃ (j : Fin 7) (_ : n < j), W j) := by rfl
+@[simp, grind =] theorem mem_ipccEvent {Ω : Type*} {Z W : Fin 7 → Set Ω} {n : Fin 7} {ω : Ω} :
+    ω ∈ ipccEvent Z W n ↔ (∃ i < n, ω ∈ Z i) ∨ (∃ j > n, ω ∈ W j) := by simp [ipccEvent_def]
+
+/-- Measurability of `ipccEvent Z W n` when all `Z i` and `W j` are measurable. -/
+theorem measurableSet_ipccEvent {Ω : Type*} [MeasurableSpace Ω] {Z W : Fin 7 → Set Ω}
+    (hZ_meas : ∀ i, MeasurableSet (Z i)) (hW_meas : ∀ j, MeasurableSet (W j)) (n : Fin 7) :
+    MeasurableSet (ipccEvent Z W n) := by
+  rw [ipccEvent_def]
+  exact (MeasurableSet.iUnion fun i ↦ MeasurableSet.iUnion fun _ ↦ hZ_meas i).union
+    (MeasurableSet.iUnion fun j ↦ MeasurableSet.iUnion fun _ ↦ hW_meas j)
+
+/-- For an indexed 7-bin partition `Z` and nonempty subsets `W j ⊆ Z j`, the uncertain set of
+`ipccEvent Z W n` under `zCompl (Set.range Z)` is `Z n`. -/
+theorem uncertainSet_zCompl_ipccEvent {Ω : Type*} {Z W : Fin 7 → Set Ω}
+    (hZ : IndexedPartition Z) (hW_ne : ∀ j, (W j).Nonempty) (hW_sub : ∀ j, W j ⊆ Z j)
+    (n : Fin 7) : uncertainSet (zCompl (Set.range Z)) (ipccEvent Z W n) = Z n := by
+  rw [uncertainSet_zCompl_range_eq_biUnion_disjoint hZ]
+  ext ω; simp only [Set.mem_iUnion, exists_prop]; constructor
+  · rintro ⟨k, hdisj, hωk⟩; rcases lt_trichotomy k n with hkn | rfl | hnk
+    · exact False.elim (Set.notMem_empty (hZ.some k)
+        (hdisj ▸ ⟨mem_ipccEvent.mpr (Or.inl ⟨k, hkn, hZ.some_mem k⟩), hZ.some_mem k⟩))
+    · exact hωk
+    · rcases hW_ne k with ⟨w, hw⟩
+      exact False.elim (Set.notMem_empty w
+        (hdisj ▸ ⟨mem_ipccEvent.mpr (Or.inr ⟨k, hnk, hw⟩), hW_sub k hw⟩))
+  · refine fun hωn ↦ ⟨n, Set.eq_empty_iff_forall_notMem.mpr fun x ⟨hxE, hxn⟩ ↦ ?_, hωn⟩
+    rcases mem_ipccEvent.mp hxE with ⟨i, hin, hxi⟩ | ⟨j, hnj, hxj⟩
+    exacts [hin.ne (hZ.eq_of_mem hxi hxn), hnj.ne' (hZ.eq_of_mem (hW_sub j hxj) hxn)]
+
+/-- Under a finite measure `P`, if `Z` is a measurable 7-bin partition and each `W j ⊆ Z j` is
+measurable and `P`-null, then `P.real (ipccEvent Z W n) = ∑_{i < n} P.real (Z i)`. -/
+theorem measureReal_ipccEvent {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsFiniteMeasure P]
+    {Z W : Fin 7 → Set Ω} (hZ : IndexedPartition Z) (hZ_meas : ∀ i, MeasurableSet (Z i))
+    (hW_meas : ∀ j, MeasurableSet (W j)) (hW_sub : ∀ j, W j ⊆ Z j)
+    (hW_null : ∀ j, P (W j) = 0) (n : Fin 7) :
+    P.real (ipccEvent Z W n) = ∑ i ∈ Finset.univ.filter (· < n), P.real (Z i) := by
+  let A : Set Ω := ⋃ i ∈ Finset.univ.filter (· < n), Z i
+  let B : Set Ω := ⋃ j ∈ Finset.univ.filter (n < ·), W j
+  have hEq : ipccEvent Z W n = A ∪ B := by ext ω; simp [ipccEvent_def, A, B]
+  have hB_meas : MeasurableSet B := Finset.measurableSet_biUnion _ fun j _ ↦ hW_meas j
+  have hAB_disj : Disjoint A B := Set.disjoint_left.mpr fun ω hωA hωB ↦ by
+    simp only [A, B, Set.mem_iUnion, Finset.mem_filter, Finset.mem_univ, true_and] at hωA hωB
+    rcases hωA with ⟨i, hin, hωi⟩; rcases hωB with ⟨j, hnj, hωj⟩
+    exact (hin.trans hnj).ne (hZ.eq_of_mem hωi (hW_sub j hωj))
+  have hB_zero : P.real B = 0 := (measureReal_eq_zero_iff (h := measure_ne_top P B)).mpr
+    ((measure_biUnion_null_iff (Finset.countable_toSet _)).mpr fun j _ ↦ hW_null j)
+  rw [hEq, measureReal_union (h₁ := measure_ne_top P A) (h₂ := measure_ne_top P B) hAB_disj hB_meas,
+    hB_zero, add_zero,
+    measureReal_biUnion_finset (fun i _ j _ hij ↦ hZ.disjoint hij) (fun i _ ↦ hZ_meas i)]
+
+/-- General IPCC interval-scale formula `[∑_{i < n} P(Z_i), ∑_{i ≤ n} P(Z_i)]`. -/
+theorem intervalProbOfWeakCompl_ipccEvent {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] {Z W : Fin 7 → Set Ω}
+    (hZ : IndexedPartition Z) (hZ_meas : ∀ i, MeasurableSet (Z i))
+    (hW_meas : ∀ j, MeasurableSet (W j)) (hW_ne : ∀ j, (W j).Nonempty)
+    (hW_sub : ∀ j, W j ⊆ Z j) (hW_null : ∀ j, P (W j) = 0) (n : Fin 7) :
+    intervalProbOfWeakCompl P (zCompl (Set.range Z)) (ipccEvent Z W n) =
+      ⟨(∑ i ∈ Finset.univ.filter (· < n), P.real (Z i),
+          ∑ i ∈ Finset.univ.filter (· ≤ n), P.real (Z i)),
+        Finset.sum_le_sum_of_subset_of_nonneg
+          (fun i hi ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ i, (Finset.mem_filter.mp hi).2.le⟩)
+          fun _ _ _ ↦ measureReal_nonneg⟩ := by
+  have hle_split : Finset.univ.filter (· ≤ n) = insert n (Finset.univ.filter (· < n)) := by
+    ext i; simp [le_iff_eq_or_lt]
+  ext : 1; refine Prod.ext (measureReal_ipccEvent P hZ hZ_meas hW_meas hW_sub hW_null n) ?_
+  change P.real (ipccEvent Z W n) +
+      P.real (uncertainSet (zCompl (Set.range Z)) (ipccEvent Z W n)) =
+    ∑ i ∈ Finset.univ.filter (· ≤ n), P.real (Z i)
+  rw [measureReal_ipccEvent P hZ hZ_meas hW_meas hW_sub hW_null n,
+    uncertainSet_zCompl_ipccEvent hZ hW_ne hW_sub n, hle_split, Finset.sum_insert (by simp),
+    add_comm]
+
+/-- Concrete 14-point discrete sample space `Fin 7 × Bool` instantiating the IPCC 7-bin model. -/
+abbrev IpccSpace : Type := Fin 7 × Bool
+/-- The `i`-th partition bin `{(i, false), (i, true)}` of `IpccSpace`. -/
+def ipccBlock (i : Fin 7) : Set IpccSpace := {x | x.1 = i}
+theorem ipccBlock_def (i : Fin 7) : ipccBlock i = {x : IpccSpace | x.1 = i} := by rfl
+@[simp, grind =] theorem mem_ipccBlock {i : Fin 7} {x : IpccSpace} :
+    x ∈ ipccBlock i ↔ x.1 = i := by rfl
+
+/-- `ipccBlock` forms an indexed partition of `IpccSpace`. -/
+def ipccBlockIndexedPartition : IndexedPartition ipccBlock where
+  eq_of_mem h1 h2 := h1.symm.trans h2
+  some i := (i, false); some_mem _ := rfl; index x := x.1; mem_index _ := rfl
+
+/-- Nonempty negligible singleton subset `{(j, true)} ⊆ ipccBlock j`. -/
+def ipccNullSub (j : Fin 7) : Set IpccSpace := {(j, true)}
+theorem ipccNullSub_def (j : Fin 7) : ipccNullSub j = ({(j, true)} : Set IpccSpace) := by rfl
+@[simp, grind =] theorem mem_ipccNullSub {j : Fin 7} {x : IpccSpace} :
+    x ∈ ipccNullSub j ↔ x = (j, true) := by rfl
+
+/-- The seven bin weights `(2%, 8%, 23%, 33%, 24%, 8%, 2%)` of the IPCC probability model. -/
+noncomputable def ipccWeight : Fin 7 → ℝ≥0 :=
+  ![2 / 100, 8 / 100, 23 / 100, 33 / 100, 24 / 100, 8 / 100, 2 / 100]
+theorem ipccWeight_def :
+    ipccWeight = ![2 / 100, 8 / 100, 23 / 100, 33 / 100, 24 / 100, 8 / 100, 2 / 100] := by rfl
+
+/-- Concrete probability measure on `IpccSpace` concentrating `ipccWeight i` on `(i, false)`. -/
+noncomputable def ipccProb : Measure IpccSpace :=
+  ∑ i : Fin 7, ipccWeight i • Measure.dirac (i, false)
+theorem ipccProb_def : ipccProb = ∑ i : Fin 7, ipccWeight i • Measure.dirac (i, false) := by rfl
+private lemma ipccProb_apply (S : Set IpccSpace) :
+    ipccProb S = ∑ i : Fin 7, (ipccWeight i : ℝ≥0∞) * (Measure.dirac (i, false)) S := by
+  rw [ipccProb_def, Fin.sum_univ_seven]
+  simp only [add_apply, ENNReal.smul_def, smul_apply, smul_eq_mul, Fin.sum_univ_seven]
+
+instance instIsProbabilityMeasureIpccProb : IsProbabilityMeasure ipccProb := by
+  refine ⟨?_⟩; rw [ipccProb_apply]
+  simp only [Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ, Pi.one_apply, mul_one,
+    Fin.sum_univ_seven, ipccWeight_def, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, ← ENNReal.coe_add]
+  exact mod_cast (by norm_num :
+    (2 / 100 : ℝ≥0) + 8 / 100 + 23 / 100 + 33 / 100 + 24 / 100 + 8 / 100 + 2 / 100 = 1)
+
+@[simp] theorem ipccProb_nullSub (j : Fin 7) : ipccProb (ipccNullSub j) = 0 := by
+  rw [ipccProb_apply, ipccNullSub_def]; simp
+@[simp] theorem ipccProb_real_block (i : Fin 7) :
+    ipccProb.real (ipccBlock i) = (ipccWeight i : ℝ) := by
+  have hsum : ipccProb.real (ipccBlock i) =
+      ∑ k : Fin 7, (ipccWeight k • Measure.dirac (k, false)).real (ipccBlock i) := by
+    rw [ipccProb_def, Fin.sum_univ_seven]; repeat rw [measureReal_add_apply]
+    rw [Fin.sum_univ_seven]
+  rw [hsum, Finset.sum_eq_single i]; exacts [by simp [measureReal_def],
+    fun k _ hki ↦ by simp [measureReal_def, mem_ipccBlock, hki], by simp]
+
+/-- Exact interval probability evaluations of all seven IPCC uncertainty classes `n = 0, …, 6`. -/
+theorem ipccProb_intervalProb_values :
+    let Q := fun n : Fin 7 ↦ intervalProbOfWeakCompl ipccProb (zCompl (Set.range ipccBlock))
+      (ipccEvent ipccBlock ipccNullSub n)
+    Q 6 = ⟨(98 / 100, 1), by norm_num⟩ ∧ Q 5 = ⟨(90 / 100, 98 / 100), by norm_num⟩ ∧
+      Q 4 = ⟨(66 / 100, 90 / 100), by norm_num⟩ ∧ Q 3 = ⟨(33 / 100, 66 / 100), by norm_num⟩ ∧
+      Q 2 = ⟨(10 / 100, 33 / 100), by norm_num⟩ ∧ Q 1 = ⟨(2 / 100, 10 / 100), by norm_num⟩ ∧
+      Q 0 = ⟨(0, 2 / 100), by norm_num⟩ := by
+  intro Q
+  have eval_bin (n : Fin 7) (a b : ℝ) (hab : a ≤ b)
+      (ha : ∑ i ∈ Finset.univ.filter (· < n), (ipccWeight i : ℝ) = a)
+      (hb : ∑ i ∈ Finset.univ.filter (· ≤ n), (ipccWeight i : ℝ) = b) : Q n = ⟨(a, b), hab⟩ := by
+    dsimp [Q]; rw [intervalProbOfWeakCompl_ipccEvent ipccProb ipccBlockIndexedPartition
+      (fun _ ↦ .of_discrete) (fun _ ↦ .of_discrete)
+      (fun j ↦ ipccNullSub_def j ▸ Set.singleton_nonempty _)
+      (fun j _ hx ↦ by rw [mem_ipccNullSub.mp hx]; rfl) ipccProb_nullSub n]
+    exact NonemptyInterval.ext (Prod.ext (by simpa using ha) (by simpa using hb))
+  refine ⟨eval_bin 6 _ _ _ ?_ ?_, eval_bin 5 _ _ _ ?_ ?_, eval_bin 4 _ _ _ ?_ ?_,
+    eval_bin 3 _ _ _ ?_ ?_, eval_bin 2 _ _ _ ?_ ?_, eval_bin 1 _ _ _ ?_ ?_,
+    eval_bin 0 _ _ _ ?_ ?_⟩ <;>
+  · rw [Finset.sum_filter, Fin.sum_univ_seven]; simp only [ipccWeight_def, Fin.isValue]; norm_num
+
+end Papers.arxiv_2402_02556

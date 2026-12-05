@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2404.14035"
+  description: "Lean 4 formalization of \"A stochastic population model with hierarchic size-structure\" (arXiv:2404.14035)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A stochastic population model with hierarchic size-structure"
+    authors:
+      - "Carles Barril"
+      - "Àngel Calsina"
+      - "József Z. Farkas"
+    id: "https://arxiv.org/abs/2404.14035"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.14035"
+    source_category: "arxiv"
+    arxiv: "2404.14035"
+    arxiv_version: "v2"
+    submitted_date: "2024-07-12"
+    updated_date: "2024-07-12"
+    doi: "10.1007/s12190-024-02187-0"
+    venue: "Journal of Applied Mathematics and Computing, 70 (2024), 5515-5542"
+    note: "source_tarball_sha256=e3457b406866c85ba9a0ed9d712454ea2c3fe936b30217b776bb7511eff6bf9b"
+
+classification:
+  arxiv:
+    - "math.AP"
+    - "q-bio.PE"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

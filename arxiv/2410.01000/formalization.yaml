@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2410.01000"
+  description: "Lean 4 formalization of \"Efficient adjustment sets for time-dependent treatment effect estimation in nonparametric causal graphical model\" (arXiv:2410.01000)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Longitudinal efficient adjustment sets for time-varying treatment effect estimation in nonparametric causal graphical models"
+    authors:
+      - "David Adenyo"
+      - "Mireille E Schnitzer"
+      - "David Berger"
+      - "Jason R Guertin"
+      - "Bernard Candas"
+      - "Denis Talbot"
+    id: "https://arxiv.org/abs/2410.01000"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2410.01000"
+    source_category: "arxiv"
+    arxiv: "2410.01000"
+    arxiv_version: "v2"
+    updated_date: "2025-10-06"
+    venue: "arXiv math.ST (2025)"
+    note: "source_tarball_sha256=88d3ab8e99462ea4b4b3f4c1786546485a9029ef54022ff74299e9852eb2e7ce; formalization targets arXiv:2410.01000v2 (Main.tex, 6 authors, Section 5 optimality conjecture), whereas bundled main.tex is arXiv:2410.01000v1 (5 authors, Theorem 4.4)."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

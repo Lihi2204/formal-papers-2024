@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2410.03041"
+  description: "Lean 4 formalization of \"Minmax Trend Filtering: Generalizations of Total Variation Denoising via a Local Minmax/Maxmin Formula\" (arXiv:2410.03041v4)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Minmax Trend Filtering: Generalizations of Total Variation Denoising via a Local Minmax/Maxmin Formula"
+    authors:
+      - "Sabyasachi Chatterjee"
+    id: "https://arxiv.org/abs/2410.03041"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2410.03041"
+    source_category: "arxiv"
+    arxiv: "2410.03041"
+    arxiv_version: "v4"
+    updated_date: "2026-02-16"
+    venue: "arXiv math.ST"
+    note: "source_tarball_sha256=de9ffebc60c4a7e7718a18b11b9ba37f765fbb648e429f2587c3ed682dfbbb45"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

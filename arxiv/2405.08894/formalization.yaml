@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2405_08894"
+  description: "Lean 4 formalization of \"Global weight optimization of frame structures under free-vibration eigenvalue constraints\" (arxiv:2405.08894)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Global weight optimization of frame structures under free-vibration eigenvalue constraints"
+    authors:
+      - "Marek Tyburec"
+      - "Michal Kočvara"
+      - "Marouan Handa"
+      - "Jan Zeman"
+    id: "arxiv:2405.08894"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2405.08894"
+    source_category: "arxiv"
+    arxiv: "2405.08894"
+    arxiv_version: "v4"
+    doi: "10.1137/24M1713934"
+    venue: "SIAM Journal on Optimization, Vol. 36, Iss. 3 (2026)"
+    note: "source_tarball_sha256=59511cb1448853a536b3f7a35e4d5eedd117b1b80ba09d01e74f5f815ab0dcec"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

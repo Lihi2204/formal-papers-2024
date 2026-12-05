@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2412.17868"
+  description: "Lean 4 formalization of \"Monochromatic Translated Product and Answering Sahasrabudhe's Conjecture\" (arXiv:2412.17868)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Monochromatic Translated Product and Answering Sahasrabudhe's Conjecture"
+    authors:
+      - "Sayan Goswami"
+    id: "https://arxiv.org/abs/2412.17868"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2412.17868"
+    source_category: "arxiv"
+    arxiv: "2412.17868"
+    arxiv_version: "v3"
+    submitted_date: "2026-03-16"
+    updated_date: "2026-03-17"
+    venue: "Advances in Combinatorics, 2026:2, 6pp"
+    note: "source_tarball_sha256=8b767f2287d642eecfb77d696418c1072f603feee89ac4ad6afd8b598a3b833a"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

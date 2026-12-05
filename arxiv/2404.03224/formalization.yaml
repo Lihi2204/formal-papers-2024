@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2404.03224"
+  description: "Lean 4 formalization of \"Diagrammatic Negative Information\" (arXiv:2404.03224)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Diagrammatic Negative Information"
+    authors:
+      - "Vincent Abbott"
+      - "Gioele Zardini"
+    id: "https://arxiv.org/abs/2404.03224"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.03224"
+    source_category: "arxiv"
+    arxiv: "2404.03224"
+    arxiv_version: "v2"
+    submitted_date: "2024-04-04"
+    updated_date: "2024-06-25"
+    note: "source_tarball_sha256=b79cb0db25f1ab148033cea1d1adb47bd44b953a49023828d2e7e73a1427531e"
+
+classification:
+  arxiv:
+    - "math.CT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

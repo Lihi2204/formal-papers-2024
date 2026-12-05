@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2410.20570"
+  description: "Lean 4 formalization of \"Spectra and pseudospectra in the evaluation of material stability in phase field schemes\" (arXiv:2410.20570)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Spectra and pseudospectra in the evaluation of material stability in phase field schemes"
+    authors:
+      - "Michele Benzi"
+      - "Daniele La Pegna"
+      - "Paolo Maria Mariano"
+    id: "https://arxiv.org/abs/2410.20570"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2410.20570"
+    source_category: "arxiv"
+    arxiv: "2410.20570"
+    arxiv_version: "v1"
+    submitted_date: "2024-10-27"
+    updated_date: "2025-02-16"
+    venue: "arXiv math-ph (2024)"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "cond-mat.mtrl-sci"
+    - "cs.NA"
+    - "math.MP"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

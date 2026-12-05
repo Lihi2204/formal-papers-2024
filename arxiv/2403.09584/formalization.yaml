@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2403.09584"
+  description: "Lean 4 formalization of Tristram de Piro, *Functions Analytic at Infinity and Normality* (`arXiv:2403.09584v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `namespace Papers.«arxiv-2403.09584»`."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Functions Analytic at Infinity and Normality"
+    authors:
+      - "Tristram de Piro"
+    id: "https://arxiv.org/abs/2403.09584"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2403.09584"
+    source_category: "arxiv"
+    arxiv: "2403.09584"
+    arxiv_version: "v1"
+    language: "en"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified under standard Lean axioms by Lean 4 kernel, module-system, and linter checks."

@@ -1,0 +1,50 @@
+# MQFL-FHE: Multimodal Quantum Federated Learning Framework with Fully Homomorphic Encryption (`arXiv:2412.01858`)
+
+Lean 4 (`v4.36.0`) formalization of the mathematical framework, quantum circuit model, CKKS cyclotomic homomorphic aggregation, attention/MQMoE gating architecture, and Appendix A $\mathrm{SO}(3)$ noise-stabilization analysis from `arXiv:2412.01858`, proved under standard Lean axioms.
+
+## Source & Attribution
+
+- **Title**: *MQFL-FHE: Multimodal Quantum Federated Learning Framework with Fully Homomorphic Encryption*
+- **Author(s)**: Siddhant Dutta, Nouhaila Innan, Sadok Ben Yahia, Muhammad Shafique, David Esteban Bernal Neira
+- **Copyright**: Copyright © 2024 Siddhant Dutta, Nouhaila Innan, Sadok Ben Yahia, Muhammad Shafique, David Esteban Bernal Neira (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2412.01858 (`arXiv:2412.01858`); DOI: https://doi.org/10.1109/IJCNN64981.2025.11228914
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Scope
+
+`arXiv:2412.01858` presents a hybrid systems and mathematical framework for Multimodal Quantum Federated Learning with Fully Homomorphic Encryption (QFL-FHE, MQFL-FHE, and MQMoE-FL-FHE), together with a mathematical analysis of error propagation and periodic noise stabilization in Appendix A.
+
+- **Formalized in Lean 4 (under standard Lean axioms)**: every mathematical definition, equation, algorithmic aggregation step, and theoretical claim across Section 3 (`main.tex:122–129`), Section 4.1 (`main.tex:134–170`, Eqs. (1)–(6)), Section 4.2 (`main.tex:172–238`, Algorithm 1 and Eqs. (8)–(9), with Eq. (7) schematizing local multimodal training over $\mathcal{D}_k = \bigcup_{m=1}^M \mathcal{D}_{k,m}$), Section 4.3 (`main.tex:239–259`, Eqs. (10)–(11)), and Appendix A (`main.tex:450–490`, Eqs. (12)–(17)), plus end-to-end parameter-noise stability bounds connecting CKKS FedAvg with the parameterized quantum circuit and MQMoE layers, and a joint non-vacuity witness on a 6-qubit biological 2-expert setup.
+- **Outside formal scope**: empirical machine-learning training runs, dataset benchmarks, ROC curves, confusion matrices, and runtime/memory measurements reported in Section 5 (`main.tex:260–432`, Tables 1–4, Figs. 4–5) and Appendices B–C (`main.tex:491–585`, Tables 5–7, Fig. 6).
+
+## Module Structure & Source Correspondence
+
+All declarations live in `namespace Papers.arxiv_2412_01858` and are re-exported by [arxiv-2412.01858.lean](Papers/arxiv_2412_01858/).
+
+| Source reference (`main.tex`) | Module | Main Lean declarations |
+| :--- | :--- | :--- |
+| §3 (`124–128`), §4.1 (`148–154`) CKKS ring, addition, 3-component multiplication & relinearization | [CKKSFedAvg.lean](Papers/arxiv_2412_01858/CKKSFedAvg.lean) | `cyclotomic_two_pow_succ`, `ckks_paper_params`, `CKKSCiphertext`, `CKKSTripleCiphertext`, `CKKSCiphertext.decryptRing_add`, `CKKSCiphertext.decryptComplex_add`, `CKKSCiphertext.decryptRing_mulRaw`, `CKKSCiphertext.decryptRing_relinearize_mulRaw` |
+| §3 (`124`), §4.1 Eq. (4) (`160`), §4.2 Algorithm 1 (`176–221`) & Eq. (9) (`233–236`) | [CKKSFedAvg.lean](Papers/arxiv_2412_01858/CKKSFedAvg.lean) | `fedAvg`, `totalSamples`, `clientWeight`, `weightedFedAvg`, `sum_clientWeight_eq_one`, `weightedFedAvg_uniform`, `norm_weightedFedAvg_error_le_weighted_avg`, `norm_weightedFedAvg_error_le_sup`, `norm_fedAvg_error_le`, `noisyAggregationRound_drift_le`, `mqfl_fhe_pqc_end_to_end_stability` |
+| §4.1 Eq. (3) (`156`) multi-qubit $R_x^\dagger$ angle encoding | [QuantumCircuits.lean](Papers/arxiv_2412_01858/QuantumCircuits.lean) | `rxMatrix`, `rxGate`, `angleEncodingCircuit`, `angleEncodedState`, `norm_angleEncodedState`, `angleEncodedState_apply`, `angleEncodedState_dist_le` |
+| §4.1 Eqs. (5)–(6) (`164, 168`) & App. A Eq. (12) (`454`) PQC and unitary norm preservation | [QuantumCircuits.lean](Papers/arxiv_2412_01858/QuantumCircuits.lean) | `pqcEntangleLayer`, `pqcRotationLayer`, `pqcLayerCircuit`, `pqcCircuit`, `norm_unitaryEquiv`, `dist_unitaryEquiv`, `placedRx_dist_eq`, `pqcCircuit_norm_eval`, `pqcCircuit_state_error_invariant`, `pqcCircuit_param_perturbation_bound`, `pqcCircuit_param_perturbation_l1_bound`, `pqcCircuit_param_perturbation_le_two_norm`, `pqcCircuit_period_four_pi` |
+| §4.2 Eq. (8) (`228`) scaled dot-product attention | [AttentionMoE.lean](Papers/arxiv_2412_01858/AttentionMoE.lean) | `softmax`, `attentionWeights`, `scaledDotProductAttention`, `scaledDotProductAttention_eq_mul`, `scaledDotProductAttention_row_norm_le`, `scaledDotProductAttention_add_const_row` |
+| §4.3 Eqs. (10)–(11) (`250–257`) & Fig. 2 (`245`) MQMoE gating & joint witness | [AttentionMoE.lean](Papers/arxiv_2412_01858/AttentionMoE.lean) | `mqmoeGate`, `quantumExpertOutput`, `mqmoeOutput`, `norm_quantumExpertOutput`, `norm_mqmoeOutput_le`, `norm_mqmoeOutput_angleEncoded_le_one`, `mqmoeOutput_pqc_joint_perturbation_bound`, `nonvacuity_biological_mqmoe_6qubit` |
+| App. A Eqs. (12)–(17) (`452–489`) generator $J$, spectrum, $SP(t) = \exp(tJ) \in \mathrm{SO}(3)$, period & angular error bounds | [NoiseStabilization.lean](Papers/arxiv_2412_01858/NoiseStabilization.lean) | `generatorJ`, `generatorJ_eq_crossProductMatrix`, `trace_generatorJ`, `transpose_generatorJ`, `generatorJ_cube`, `det_sub_generatorJ_complex`, `isEigenvalue_generatorJ_iff`, `rotationSP`, `rotationSP_eq_rodrigues`, `rotationSP_closed_form`, `rotationSP_mem_specialOrthogonalGroup`, `rotationSP_add_period`, `rotationSP_eq_one_iff`, `oscillationPeriod_isMinimalPositivePeriod`, `norm_rotationSP_rowAct`, `error_norm_invariant_rotationSP`, `deltaAz_periodic`, `deltaEl_periodic`, `deltaAz_bounded`, `deltaEl_bounded`, `discrete_perp_drift_sum_eq_zero`, `blochRot_eulerSU2_eq_rotZYZ`, `hasDerivAt_blochRot_eulerSU2` |
+
+## Formalization Notes
+
+Three minor notational / terminological discrepancies in the compiled source of `arXiv:2412.01858` are clarified and accompanied by compiling Lean witnesses:
+
+1. **Fundamental period vs. frequency and non-degeneracy in Appendix A Eq. (16) (`main.tex:473–476, 489`)**: `main.tex:473` introduces $\omega = 2\pi / \sqrt{\theta^2 + (\phi + \psi)^2}$ as the "fundamental frequency" of oscillations, whereas `main.tex:489` calls the same quantity "periodicity $\omega$". Formally, the eigenvalues of $J$ are $\{0, \pm i\Omega\}$ with angular frequency $\Omega = \sqrt{\theta^2 + (\phi + \psi)^2}$ (`isEigenvalue_generatorJ_iff`), and $T = 2\pi / \Omega$ is the **fundamental (minimal positive) period** of $SP(t) = \exp(tJ)$ (`oscillationPeriod_isMinimalPositivePeriod`), satisfying $T \cdot (\Omega / (2\pi)) = 1$ (`oscillationPeriod_mul_ordinaryFreq`; concrete witness `oscillationPeriod_witness_133` at $(\phi, \theta, \psi) = (1, 3, 3)$ where $\Omega = 5$ and $T = 2\pi / 5 \ne 5$). The formula also implicitly requires $\theta^2 + (\phi + \psi)^2 > 0$; at the degenerate locus $\theta = 0$ and $\phi + \psi = 0$, $J = 0$ and $SP(t) = I_3$ for all $t$ (`rotationSP_eq_one_of_degenerate`).
+2. **Polynomial indeterminate in Section 4.1 Eq. (2) (`main.tex:148, 152`)**: Eq. (1) writes $\mathrm{Enc}_{\mathrm{CKKS}}(g_i(\theta, x_i)) = \sum_{j=0}^N c_j X^j + E$ at a cyclotomic root of unity $X$, while Eq. (2) writes $\sum_{j=0}^N c_j (\sum_{i=1}^M g_i(\theta, x_i))^j + E'$, substituting $\sum_i g_i$ for $X$. Under additive homomorphic encryption in $\mathbb{Z}[X]/(X^n + 1)$, summing ciphertexts adds the polynomial coefficients termwise at the same root of unity $X$ (`ckks_homomorphic_sum_eq_coeff_sum`, `CKKSCiphertext.decryptComplex_add`). `eq2_substitution_ne_homomorphic_sum` gives a concrete witness ($M = 2, N = 2, c = (1, 1, 1), X = 1, g = (1, 1)$) where the literal Eq. (2) expression evaluates to $7$ while the homomorphic sum evaluates to $6$.
+3. **Omitted averaging factor in §3 (`main.tex:128`) and client index in Eq. (4) (`main.tex:160`)**: `main.tex:124` defines global aggregation with the $1/K$ averaging factor, whereas `main.tex:128` writes $\mathbf{w}^{t+1} \approx \mathbf{w}_1 + \cdots + \mathbf{w}_K$ without $1/K$ (witnessed by `fedAvg_ne_sum_witness`), and Eq. (4) (`main.tex:160`) omits the client index $i$ on $M(\boldsymbol{\theta})$. All federated averaging results (`fedAvg`, `weightedFedAvg`, `norm_fedAvg_error_le`, `norm_weightedFedAvg_error_le_sup`) are stated with the exact indexed weights from `main.tex:124` and Algorithm 1 (`main.tex:202–206`).
+
+## Upstream Reuse
+
+This formalization builds directly on canonical upstream carriers and results:
+
+- **`CslibFrontier`**: `Cslib.Quantum.Qubits`, `Cslib.Quantum.Gate`, `Cslib.Quantum.PlacedGate`, `Cslib.Quantum.Circuit`, `Cslib.Quantum.Circuit.eval`, `Cslib.Quantum.Circuit.norm_eval`, `Cslib.Quantum.Gate.cnot`, `Cslib.Quantum.ket`, `Cslib.Quantum.unitaryEquiv`, `Cslib.Quantum.pauliX` (`CslibFrontier.Computability.Circuit.Quantum.Basic`, `CslibFrontier.Foundations.Quantum.Pauli`), and `Cslib.GameTheory.PredictionMarket.lmsrPrice` (`CslibFrontier.GameTheory.PredictionMarket.LMSR`).
+- **`TauCeti`**: `TauCeti.SU2`, `TauCeti.SU2.torusHom` (`TauCeti.RepresentationTheory.SU2.Basic`), `TauCeti.pauli`, `TauCeti.pauliCoord` (`TauCeti.LinearAlgebra.Matrix.Pauli`), `TauCeti.crossProductMatrix` (`TauCeti.LinearAlgebra.Matrix.CrossProduct`), and `TauCeti.Cyclotomic`, `TauCeti.Cyclotomic.complexEmbedding`, `TauCeti.Cyclotomic.zeta` (`TauCeti.RingTheory.Cyclotomic.Basic`).
+- **`Mathlib`**: `Matrix.unitaryGroup`, `Matrix.specialUnitaryGroup`, `Matrix.specialOrthogonalGroup`, `EuclideanSpace`, `NormedSpace.exp`, `Polynomial.cyclotomic_prime_pow_eq_geom_sum`, `Complex.arg`, and `Real.arcsin`.

@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2402_09293"
+  description: "Lean 4 formalization of the mathematical definitions, propositions, lemmas, Thue–LLL reduction bounds, and an explicit non-principal ideal class counterexample for István Gaál, *\"On the monogenity of totally complex pure octic fields\"*, `arXiv:2402.09293v1` (2024)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the monogenity of totally complex pure octic fields"
+    authors:
+      - "István Gaál"
+    id: "https://arxiv.org/abs/2402.09293"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2402.09293"
+    source_category: "arxiv"
+    arxiv: "2402.09293"
+    arxiv_version: "v1"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard-axiom checks."

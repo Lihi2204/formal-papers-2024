@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2410.11678"
+  description: "Lean 4 formalization of \"Strings as Hyper-Fractons\" (arXiv:2410.11678)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Strings as Hyper-Fractons"
+    authors:
+      - "Erica Bertolini"
+      - "Hyungrok Kim"
+    id: "https://arxiv.org/abs/2410.11678"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2410.11678"
+    source_category: "arxiv"
+    arxiv: "2410.11678"
+    arxiv_version: "v3"
+    submitted_date: "2025-08-18"
+    updated_date: "2025-10-10"
+    doi: "10.1007/JHEP10(2025)058"
+    venue: "JHEP 2025, 58 (2025)"
+    note: "source_tarball_sha256=0b8337f9faa8f16346b91366b418822910101eea678361ba98914e79e75486b3"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "cond-mat.str-el"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

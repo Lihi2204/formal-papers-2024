@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2406_03774"
+  description: "Lean 4 formalization of Tian-Xiao He and Roksana Słowik, *Total Positivity of Almost-Riordan Arrays*, *Graphs and Combinatorics* (2025), DOI `10.1007/s00373-025-02979-6` (`arXiv:2406.03774v1`). All definitions, propositions, theorems, corollaries, and examples are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Total Positivity of Almost-Riordan Arrays"
+    authors:
+      - "Tian-Xiao He"
+      - "Roksana Słowik"
+    id: "https://arxiv.org/abs/2406.03774"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2406.03774"
+    source_category: "arxiv"
+    arxiv: "2406.03774"
+    arxiv_version: "v1"
+    language: "en"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard-axiom checks."

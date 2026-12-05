@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2403.03761"
+  description: "Lean 4 formalization of \"Parameterized quantum comb and simpler circuits for reversing unknown qubit-unitary operations\" (arXiv:2403.03761)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Parameterized quantum comb and simpler circuits for reversing unknown qubit-unitary operations"
+    authors:
+      - "Yin Mo"
+      - "Lei Zhang"
+      - "Yu-Ao Chen"
+      - "Yingjian Liu"
+      - "Tengxiang Lin"
+      - "Xin Wang"
+    id: "https://arxiv.org/abs/2403.03761"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2403.03761"
+    source_category: "arxiv"
+    arxiv: "2403.03761"
+    arxiv_version: "v2"
+    submitted_date: "2024-03-06"
+    updated_date: "2025-02-25"
+    doi: "10.1038/s41534-025-00979-1"
+    venue: "npj Quantum Information volume 11, Article number: 32 (2025)"
+    note: "source_tarball_sha256=2213229d827a439ed4e758214e7f576e7c9aec6962f8d49de42404496b1b847c"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.IT"
+    - "cs.LG"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

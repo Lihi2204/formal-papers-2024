@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2409.05858"
+  description: "Lean 4 formalization of \"Largest eigenvalue of positive mean Gaussian matrices\" (arXiv:2409.05858)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Largest eigenvalue of positive mean Gaussian matrices"
+    authors:
+      - "Arijit Chakrabarty"
+      - "Rajat Subhra Hazra"
+      - "Moumanti Podder"
+    id: "https://arxiv.org/abs/2409.05858"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2409.05858"
+    source_category: "arxiv"
+    arxiv: "2409.05858"
+    arxiv_version: "v2"
+    submitted_date: "2024-09-09"
+    updated_date: "2024-10-17"
+    note: "source_tarball_sha256=8e515c0ff215f8212d797812d44526aa8d3b3f5f9001064b0042cd1bf5cb8c84"
+
+classification:
+  arxiv:
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

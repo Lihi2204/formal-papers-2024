@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2406.17344"
+  description: "Lean 4 formalization of \"Recurrence and transience for non-Archimedean and directed graphs\" (arXiv:2406.17344)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Recurrence and transience for non-Archimedean and directed graphs"
+    authors:
+      - "Matthias Keller"
+      - "Anna Muranova"
+    id: "https://arxiv.org/abs/2406.17344"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2406.17344"
+    source_category: "arxiv"
+    arxiv: "2406.17344"
+    arxiv_version: "v1"
+    submitted_date: "2024-06-25"
+    updated_date: "2026-06-18"
+    doi: "10.1002/mana.70040"
+    venue: "Mathematische Nachrichten. Volume 298, Issue 10, pp. 3307-3330 (2025)"
+    note: "source_tarball_sha256=a0d7eca5145fcd94d5ef4a48a09037cb11257e2a83b019001f2c69378de81e64"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math-ph"
+    - "math.AP"
+    - "math.MP"
+    - "math.PR"
+    - "math.SP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

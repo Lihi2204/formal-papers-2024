@@ -1,0 +1,73 @@
+# Expressiveness of Commutative Quantum Circuits: A Probabilistic Approach
+
+Lean 4 formalization of *Expressiveness of Commutative Quantum Circuits: A Probabilistic Approach* (`arXiv:2404.19727`, DOI: `10.1109/TQE.2024.3488518`) by Jorge M. Ramirez, Elaine Wong, Caio Alves, Sarah Chehade, and Ryan Bennink.
+
+All compiled definitions, theorems, propositions, lemmas, corollaries, and Examples 1–2 in the source paper (`arXiv:2404.19727`, DOI: `10.1109/TQE.2024.3488518`) are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with four subtle source-statement clarifications (each accompanied by a compiling counterexample and a sharp repaired theorem) documented in [Formalization Notes](#formalization-notes). In addition, the authors' Section 5 observation that the half-lattice volume `v_U` is always a power of `2` is proved unconditionally.
+
+## Source & Attribution
+
+- **Title**: *Expressiveness of Commutative Quantum Circuits: A Probabilistic Approach*
+- **Author(s)**: Jorge M. Ramirez, Elaine Wong, Caio Alves, Sarah Chehade, Ryan Bennink
+- **Copyright**: Copyright © 2024 Jorge M. Ramirez, Elaine Wong, Caio Alves, Sarah Chehade, Ryan Bennink (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2404.19727 (`arXiv:2404.19727`); DOI: https://doi.org/10.1109/TQE.2024.3488518
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Module Structure
+
+| Module | Contents |
+| :--- | :--- |
+| `Papers.arxiv_2404_19727` | Root export module |
+| `Papers.arxiv_2404_19727.Defs` | Definition 1 (`framePotential`, `haarFramePotential`, `expressiveness`), `CommCircuit`, random-walk PMFs, covariance matrices, `walkLattice`, `latticeVolume`, approximations |
+| `Papers.arxiv_2404_19727.FramePotential` | Theorem 1 (`thm_main`), Equation `eq_compFUP2`, Corollary 1 (`cor:monotone`), Note 1 disproof |
+| `Papers.arxiv_2404_19727.LocalLimitTheorem` | Self-contained Fourier-analytic lattice local limit theorem (`lattice_llt_error_bound`) |
+| `Papers.arxiv_2404_19727.Asymptotics` | Theorem 2 (`thm_CLTBound`), Corollary 2 (`cor_exp`), Note 2 disproof |
+| `Papers.arxiv_2404_19727.PauliCircuits` | `PauliZCircuit`, Sylvester Hadamard matrices, Proposition 1 (`prop_KUA`), Theorem 3 (`thm_distK`), Proposition 2 (`prop_relate2A`), Proposition 3 (`prop:FEapproxComm`), Section 4 `t = 1` identities |
+| `Papers.arxiv_2404_19727.LatticeVolume` | Half-lattice `lat(W/2)`, `v_U = 2^k` proof, Lemma 1 (`lem_minor`), Theorem 4 (`thm:maxminvol`), Note 3 disproof |
+| `Papers.arxiv_2404_19727.ExtremeCases` | Theorem 5 (`thm:FUExpMultinomial`), Theorem 6 (unlabeled minimum-rotations formula), Note 4 disproof, Examples 1–2 (`exampleCircuit45`), joint non-vacuity witness |
+
+## Main Results
+
+All declarations live in `namespace Papers.arxiv_2404_19727`.
+
+| Paper item (`main.tex`) | Lean declaration(s) | Notes |
+| :--- | :--- | :--- |
+| Definition 1 (`def_Exp`, L148–163) | `quantumExpectation`, `fidelity`, `framePotential`, `haarFramePotential`, `expressiveness`, `haarFramePotential_le_inv_pow` | Exact definitions and Haar upper bound |
+| Section 2 setup (`sec_General`, L171–299) | `CommCircuit`, `CommCircuit.hamiltonian`, `CommCircuit.unitary`, `CommCircuit.wavePMF`, `CommCircuit.diffPMF`, `CommCircuit.sumPMF`, `CommCircuit.walkPMF`, `CommCircuit.covMatrixK`, `CommCircuit.covMatrixD`, `CommCircuit.walkLattice`, `CommCircuit.latticeVolume`, `CommCircuit.approxFramePotential`, `CommCircuit.approxExpressiveness` | Includes `unitary_eq_list_prod`, characteristic-function identities, `covMatrixD_eq_two_smul_covMatrixK`, `walkLattice_eq_natSpan`; see Note 1 on `def_VU` |
+| Theorem 1 (`thm_main`, L303–356) | `CommCircuit.framePotential_eq_walkPMF_zero`, `CommCircuit.framePotential_eq_single_integral` | Exact identity $\mathcal{F}_U(t) = \mathbb{P}(W_t = 0)$ |
+| Equation `eq_compFUP2` (L741–743) | `CommCircuit.framePotential_eq_tsum_sumPMF_sq` | Exact collision identity $\mathcal{F}_U(t) = \sum_s \mathbb{P}(S_t = s)^2$ |
+| Corollary 1 (`cor:monotone`, L358–367) | `CommCircuit.framePotential_antitone_extend`, `CommCircuit.expressiveness_monotone_extend` | Adding commuting gates decreases $\mathcal{F}_U(t)$ and increases $\mathcal{E}_U(t)$ |
+| Theorem 2 (`thm_CLTBound`, L383–415) | `CommCircuit.framePotential_approx_bound` | Sharp $O(t^{-(N+2)/2})$ local limit bound under `C.covMatrixK.PosDef` (see Note 2) |
+| Corollary 2 (`cor_exp`, L417–429) | `CommCircuit.expressiveness_approx_bound` | Sharp $O(t^{-1})$ relative approximation bound for $\mathcal{E}_U(t)$ under `C.covMatrixK.PosDef` |
+| Section 3 setup (`sec_CommC`, L438–482) | `plusState`, `singleQubitOp`, `pauliZHamiltonian`, `binaryTupleMatrix`, `sylvesterHadamard`, `PauliZCircuit`, `PauliZCircuit.archMatrix`, `PauliZCircuit.eigvalMatrix` | Uses `Cslib.Quantum.pauliZ` and `Matrix.IsHadamard` |
+| Proposition 1 (`prop_KUA`, L484–502) | `PauliZCircuit.eigvalMatrix_col_eq_sylvesterHadamard`, `PauliZCircuit.eigvalMatrix_rank`, `PauliZCircuit.eigvalMatrix_eq_one_sub_two_mul_arch` | Hadamard-column characterization, $\mathrm{rank}(K) = N$, and $K = \mathbf{1} - 2(UA)_{\bmod 2}$ |
+| Theorem 3 (`thm_distK`, L504–541) | `PauliZCircuit.rowSpace`, `PauliZCircuit.rowSpaceRank`, `PauliZCircuit.omega`, `PauliZCircuit.card_omega`, `PauliZCircuit.wavePMF_toReal_of_mem_omega`, `PauliZCircuit.wavePMF_support_eq_omega`, `PauliZCircuit.marginal_eq_half`, `PauliZCircuit.meanK_eq_zero`, `PauliZCircuit.covMatrixK_eq_one`, `PauliZCircuit.covMatrixK_posDef` | Uniform distribution on $\Omega$ of size $2^r$, zero mean, and $\mathrm{Var}(K) = I_N$ |
+| Example 1 (`ex_omega`, L543–576) | `exampleCircuit45`, `exampleCircuit45_rowSpaceRank`, `exampleCircuit45_card_omega` | Concrete $n = 4, N = 5$ circuit with $r = 3$ and $\#(\Omega) = 8$ |
+| Proposition 2 (`prop_relate2A`, L580–593) | `PauliZCircuit.walkLattice_eq_omega_sub_one`, `PauliZCircuit.walkLattice_eq_two_smul_rowSpace` | $\mathrm{lat}(W) = \mathrm{span}_{\mathbb{Z}}(\Omega - \mathbf{1}) = \mathrm{span}_{\mathbb{Z}}(2\,\mathrm{row}_{\mathbb{Z}_2^N}(A))$ |
+| Proposition 3 (`prop:FEapproxComm`, L600–607) | `PauliZCircuit.approxFramePotential_eq`, `PauliZCircuit.approxExpressiveness_eq`, `PauliZCircuit.framePotential_approx_bound`, `PauliZCircuit.expressiveness_approx_bound` | Explicit approximations $\tilde{\mathcal{F}}_U(t) = V_U / (4\pi t)^{N/2}$ and $\tilde{\mathcal{E}}_U(t) = (4\pi t)^{N/2}\mathcal{F}_{\mathrm{Haar}}(t)/V_U$ |
+| Example 2 (L609–611) | `exampleCircuit45_latticeVolume`, `headline_joint_nonvacuity` | Verified $v_U = 4$ and $V_U = 128$; serves as a non-degenerate joint witness |
+| Lemma 1 (`lem_minor`, L615–631) | `PauliZCircuit.subBinary`, `PauliZCircuit.borderedHadamardSubmatrix`, `PauliZCircuit.borderedHadamardSubmatrix_det`, `PauliZCircuit.borderedHadamardSubmatrix_abs_det`, `PauliZCircuit.exists_bordered_hadamard_minor_dvd`, `PauliZCircuit.latticeVolume_eq_bordered_hadamard_minor_of_span` | Bordered $(N+1)\times(N+1)$ Hadamard submatrix $\Omega''$ identity and divisibility (see Note 3) |
+| Theorem 4 (`thm:maxminvol`, L635–652) | `PauliZCircuit.volMin`, `PauliZCircuit.volMax`, `PauliZCircuit.latticeVolume_bounds`, `PauliZCircuit.halfLatticeVolume_bounds`, `PauliZCircuit.latticeVolume_eq_volMax_iff`, `PauliZCircuit.latticeVolume_eq_volMin_iff` | Full bound chain $V_{\min} \le 2^N \le V_U \le (N+1)^{(N+1)/2} \le V_{\max}$ and exact attainment characterizations |
+| Theorem 5 (`thm:FUExpMultinomial`, L661–687) | `canonWalkPMF`, `canonWalkPMF_toReal_eq_multinomial`, `PauliZCircuit.sumPMF_eq_map_canonWalkPMF`, `PauliZCircuit.framePotential_allRotations` | Multinomial expectation formula for $N = 2^n - 1$ |
+| Theorem 6 (unlabeled, L691–724) | `PauliZCircuit.framePotential_minRotations` | Exact Gamma formula for all $t \in \mathbb{N}$ (even and odd) under $N = n$ and $\mathrm{rank}_{\mathbb{Z}_2}(A) = n$ (see Note 4) |
+| Section 4 $t = 1$ identities (L734–737) | `PauliZCircuit.framePotential_one`, `PauliZCircuit.expressiveness_one` | $\mathcal{F}_U(1) = 2^{-r}$ and $\mathcal{E}_U(1) = 2^{r - n}$ |
+| Section 5 observation (`def_vU`, L806–856) | `PauliZCircuit.latticeVolume_eq_two_pow_mul_halfLatticeVolume`, `PauliZCircuit.halfLatticeVolume_is_pow_two` | Unconditional proof that $V_U = 2^N v_U$ and $\exists k,\, v_U = 2^k$ |
+
+## Formalization Notes
+
+During formalization of *Expressiveness of Commutative Quantum Circuits: A Probabilistic Approach* (`arXiv:2404.19727`, DOI: `10.1109/TQE.2024.3488518`), four subtle statement-level points were clarified and paired with compiling counterexamples and sharp repairs under standard Lean axioms:
+
+1. **Row-selected lattice basis in Equation `def_VU` (`main.tex:293-295`)**: In Section 2, the lattice volume $V_U$ is introduced as $|\det(\mathbf{\Delta}^*)|$ for an $N \times N$ matrix $\mathbf{\Delta}^*$ obtained by selecting $N$ rows from the difference matrix $\mathbf{\Delta}$. For general integer-eigenvalue Hamiltonians, the index $[\mathbb{Z}^N : \mathrm{lat}(W)]$ need not be realized by any $N$-element subset of the support of $D$: for example, with $n = 2, N = 2$, $H_1 = \mathrm{diag}(0, 2, 5, 0)$, and $H_2 = \mathrm{diag}(0, 0, 0, 1)$, we have $\gcd(2, 5) = 1$ so $\mathrm{lat}(W) = \mathbb{Z}^2$ (index $1$), yet every $2 \times 2$ submatrix formed from rows of $\mathbf{\Delta}$ has $|\det| \in \{0, 2, 3, 5\}$ (`Papers.arxiv_2404_19727.def_VU_row_selection_false`). In the formalization, `CommCircuit.latticeVolume` is defined canonically as the subgroup index `C.walkLattice.index` (`[ℤ^N : lat(W)]`), which agrees with $|\det(B)|$ for any $\mathbb{Z}$-basis $B$ of `C.walkLattice` (`CommCircuit.exists_walkLattice_basis`) and makes Theorem 2, Corollary 2, Proposition 3, Lemma 1, and Theorem 4 hold identically.
+
+2. **Nondegeneracy condition $\mathrm{Var}(K) \succ 0$ in Theorem 2 (`thm_CLTBound`, `main.tex:383-392`) and Corollary 2 (`cor_exp`, `main.tex:417-429`)**: The statements of Theorem 2 and Corollary 2 omit the explicit hypothesis that $\mathrm{Var}(K)$ is nonsingular (positive definite), even though $\det(\mathrm{Var}(K))^{-1/2}$ appears in the defining formula for $\tilde{\mathcal{F}}_U(t)$ in Theorem 2 (`main.tex:390-392`). Without positive definiteness, the approximation breaks down: for $n = 2, N = 2$, $H_1 = I_4$, $H_2 = Z \otimes I_2$, and $|\psi_0\rangle = |+\rangle^{\otimes 2}$, we have $\mathrm{Var}(K)$ singular ($\det(\mathrm{Var}(K)) = 0$), $\tilde{\mathcal{F}}_U(t) = 0$ under division-by-zero totalization (and the subgroup index $[\mathbb{Z}^2 : \mathrm{lat}(W)]$ is infinite), whereas $\mathcal{F}_U(t) \ge 1/(2t + 1)$ decays only as $t^{-1/2}$, violating $|\mathcal{F}_U(t) - 0| \le c / t^2$ (`Papers.arxiv_2404_19727.thm_CLTBound_without_posDef_false`). Both `CommCircuit.framePotential_approx_bound` and `CommCircuit.expressiveness_approx_bound` include `C.covMatrixK.PosDef` (which holds automatically for all Pauli-`Z` circuits by Theorem 3, `PauliZCircuit.covMatrixK_posDef`).
+
+3. **Bordered $(N + 1) \times (N + 1)$ minor vs. $N \times N$ minor in Lemma 1 (`lem_minor`, `main.tex:615-631`)**: The statement of Lemma 1 asserts that $V_U$ equals the absolute value of an $N \times N$ minor of $\mathbf{H}_{2^n}$ (`main.tex:620-623`) and refers to rows spanning $\mathrm{lat}(W)$ rather than $\mathrm{lat}(W/2)$ (`main.tex:620`). The literal $N \times N$ minor claim cannot hold in general: for the complete $n = 2, N = 3$ Pauli-`Z` circuit ($Q_0 = \{0\}, Q_1 = \{1\}, Q_2 = \{0, 1\}$), we have $V_U = 16$, whereas by Hadamard's inequality every $3 \times 3$ submatrix of $\mathbf{H}_4$ has $|\det| \le \sqrt{27} < 6$ (`Papers.arxiv_2404_19727.lem_minor_nxn_false`). As the paper's own proof constructs (`main.tex:626-630`), the determinant identity actually uses the $(N + 1) \times (N + 1)$ bordered submatrix $\mathbf{\Omega}''$ (`PauliZCircuit.borderedHadamardSubmatrix`), which satisfies $|\det(\mathbf{\Omega}'')| = 2^N |\det((UA)_{\bmod 2}^*)|$ (`PauliZCircuit.borderedHadamardSubmatrix_abs_det`), yields $V_U \mid |\det(\mathbf{\Omega}'')|$ unconditionally (`PauliZCircuit.exists_bordered_hadamard_minor_dvd`), equals $V_U$ whenever the chosen $N$ rows span $\mathrm{lat}(W/2)$ (`PauliZCircuit.latticeVolume_eq_bordered_hadamard_minor_of_span`), and produces the exact $(N + 1)^{(N + 1)/2}$ upper bound in Theorem 4.
+
+4. **Full $\mathbb{Z}_2$-rank hypothesis in the unlabeled minimum-rotations theorem (`main.tex:691-724`)**: The statement of the unlabeled theorem for $N = n$ (`main.tex:691-699`) omits the full-rank hypothesis $r = \mathrm{rank}_{\mathbb{Z}_2}(A) = n$, although its proof immediately assumes $r = n = N$ (`main.tex:701`). Without $r = n$, the formula fails: for $n = 3, N = 3$ with $Q_0 = \{0\}, Q_1 = \{1\}, Q_2 = \{0, 1\}$, we have $r = 2 < 3$ and $\mathcal{F}_U(1) = 1/4 \neq 1/8 = (\Gamma(3/2)/(\sqrt{\pi}\,\Gamma(2)))^3$ (`Papers.arxiv_2404_19727.pauliZ_minRotations_without_fullRank_false`). With `hN : N = n` and `hr : P.rowSpaceRank = n`, `PauliZCircuit.framePotential_minRotations` proves the exact Gamma formula for all $t \in \mathbb{N}$ (both even and odd, completing the odd-$t$ case omitted in the paper's proof).
+
+## Upstream Library Reuse
+
+- **Mathlib**: `Matrix.IsHadamard` (`Mathlib.LinearAlgebra.Matrix.HadamardMatrix`), Schur complement `Matrix.det_fromBlocks_one₁₁` (`Mathlib.LinearAlgebra.Matrix.SchurComplement`), sublattice index `AddSubgroup.index_eq_natAbs_det` (`Mathlib.LinearAlgebra.FreeModule.Finite.CardQuotient`), `Nat.multinomial` (`Mathlib.Data.Nat.Choose.Multinomial`), Vandermonde identity `Nat.sum_range_choose_sq` (`Mathlib.Data.Nat.Choose.Vandermonde`), `PMF`, `MeasureTheory`, and `Real.Gamma`.
+- **TauCeti**: `inner_toEuclideanLin_sum_smul_eigenvectorBasis` (`TauCeti.Analysis.Matrix.Spectrum`), `Matrix.PosSemidef.det_le_trace_div_card_pow` (`TauCeti.Analysis.Matrix.PosSemidef.Determinant`), and `Real.Gamma_nat_add_half_eq_factorial` (`TauCeti.Analysis.SpecialFunctions.Gamma.Basic`).
+- **Cslib & CslibFrontier**: `Cslib.Quantum.pauliZ` (`CslibFrontier.Foundations.Quantum.Pauli`) and `Cslib.Probability.PMF.uniformOfFintype` (`Cslib.Probability.PMF`).

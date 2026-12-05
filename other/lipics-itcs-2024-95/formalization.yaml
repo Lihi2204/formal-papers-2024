@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.lipics-itcs-2024-95"
+  description: "Lean 4 formalization of \"Stretching Demi-Bits and Nondeterministic-Secure Pseudorandomness\" (doi:10.4230/LIPIcs.ITCS.2024.95)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Stretching Demi-Bits and Nondeterministic-Secure Pseudorandomness"
+    authors:
+      - "Iddo Tzameret"
+      - "Lu-Ming Zhang"
+    id: "doi:10.4230/LIPIcs.ITCS.2024.95"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITCS.2024.95"
+    source_category: "other"
+    doi: "10.4230/LIPIcs.ITCS.2024.95"
+    venue: "LIPIcs ITCS 2024"
+    language: "en"
+    note: "Published open-access under CC-BY-4.0 in LIPIcs ITCS 2024 (Article 95)."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

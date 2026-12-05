@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2412.01287"
+  description: "Lean 4 formalization of \"Linear minimum-variance approximants for noisy data\" (arXiv:2412.01287)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Linear minimum-variance approximants for noisy data"
+    authors:
+      - "Sergio López-Ureña"
+      - "Dionisio F. Yáñez"
+    id: "https://arxiv.org/abs/2412.01287v4"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2412.01287v4"
+    source_category: "arxiv"
+    arxiv: "2412.01287"
+    arxiv_version: "v4"
+    submitted_date: "2025-12-22"
+    updated_date: "2025-12-23"
+    doi: "10.1016/j.apnum.2025.12.002"
+    note: "source_tarball_sha256=fcc8a0f841419d1f3d3f962b9547caff6aac3361b754b74cf1f8383f0ff07136; arXiv:2412.01287v4 (millorLPR.tex, v4 revision 2025-12-22, updated 2025-12-23; originally posted Dec 2024) corresponding to Applied Numerical Mathematics DOI 10.1016/j.apnum.2025.12.002"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

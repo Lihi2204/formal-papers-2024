@@ -1,0 +1,766 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Mihailo Stojnic, "Deep ReLU networks --
+   injectivity capacity upper bounds", arXiv:2412.19677 (v1), https://arxiv.org/abs/2412.19677v1.
+   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2412_19677.GaussianCoordinates
+public import Papers.arxiv_2412_19677.SubspaceInjectivity
+
+/-!
+# 2-Layer Random Duality Comparison, Concentration, and Typical Injectivity (Theorem 1)
+
+Formalizes the compact domain setup, 2-fold continuum Gordon expectation and lower-tail bounds,
+`O(1 / √n)` Gaussian Lipschitz concentration, proportional-regime operator-norm ball coercion,
+and the random dual injectivity transfer chain (Theorem 1, `(eq:ta17)`) for 2-layer ReLU networks
+from Mihailo Stojnic, *"Deep ReLU networks -- injectivity capacity upper bounds"*,
+`arXiv:2412.19677v1` (Section 3.1).
+
+## Source Correspondence
+
+- Continuum Gordon expectation & lower-tail comparison (`integral_fRd2Ball_le_integral_fRp2Ball`,
+  `measureReal_fRp2Ball_le_sub_le`): Theorem 1 (`thm:thm1`, `(eq:ta16)`–`(eq:ta17)`).
+- `O(1 / √n)` Lipschitz concentration (`lipschitzWith_fRd2Ball`,
+  `measureReal_abs_fRd2Ball_sub_integral_ge_le`): `(eq:ta15)` and Section 3.1.
+- Asymptotic probability transfer & Theorem 1 (`tendsto_measureReal_fRd2Ball_pos`,
+  `tendsto_measureReal_fRp2Ball_gt_pos`, `tendsto_measureReal_fRp2_pos_of_ball`,
+  `isTypicallyInjectiveByMode_two_of_phi0_2Ball_pos`): Theorem 1 (`thm:thm1`, `(eq:ta17)`).
+-/
+
+open Filter MeasureTheory ProbabilityTheory TauCeti.Probability
+open scoped ENNReal NNReal Topology Matrix
+
+namespace Papers.arxiv_2412_19677
+
+public section
+
+/-! ### Part 1: Compact 2-Layer Domains and Flat Gordon Identities -/
+
+/-- Ball-regularized 2-layer outer primal/dual optimization domain. -/
+def outerSet2 (mode : InjectivityMode) (R₁ R₂ : ℝ) (n m₁ m₂ : ℕ) :
+    Set ((Fin n → ℝ) × (Fin m₁ → ℝ) × (Fin m₂ → ℝ)) :=
+  {p | euclNorm p.1 = 1 ∧ euclNorm p.2.1 ≤ R₁ * √(n : ℝ) ∧
+    euclNorm p.2.2 ≤ R₂ * (n : ℝ) ∧ fInj mode n p.2.2 < 0}
+
+/-- 2-layer inner dual sphere product `{ (y₁, y₂) | ‖y₁‖₂ = 1, ‖y₂‖₂ = 1 / √n }`. -/
+def innerSet2 (n m₁ m₂ : ℕ) : Set ((Fin m₁ → ℝ) × (Fin m₂ → ℝ)) :=
+  {q | euclNorm q.1 = 1 ∧ euclNorm q.2 = (√(n : ℝ))⁻¹}
+
+theorem mem_outerSet2_iff (mode : InjectivityMode) (R₁ R₂ : ℝ) (n m₁ m₂ : ℕ)
+    (p : (Fin n → ℝ) × (Fin m₁ → ℝ) × (Fin m₂ → ℝ)) :
+    p ∈ outerSet2 mode R₁ R₂ n m₁ m₂ ↔
+      euclNorm p.1 = 1 ∧ euclNorm p.2.1 ≤ R₁ * √(n : ℝ) ∧
+        euclNorm p.2.2 ≤ R₂ * (n : ℝ) ∧ fInj mode n p.2.2 < 0 := by
+  unfold outerSet2; rfl
+
+theorem mem_innerSet2_iff (n m₁ m₂ : ℕ) (q : (Fin m₁ → ℝ) × (Fin m₂ → ℝ)) :
+    q ∈ innerSet2 n m₁ m₂ ↔ euclNorm q.1 = 1 ∧ euclNorm q.2 = (√(n : ℝ))⁻¹ := by
+  unfold innerSet2; rfl
+
+/-- Compactness and nonemptiness of `innerSet2 n m₁ m₂` for positive layer dimensions. -/
+theorem inner2_compact_nonempty (n m₁ m₂ : ℕ) [NeZero m₁] [NeZero m₂] :
+    CompactSpace ↥(innerSet2 n m₁ m₂) ∧ Nonempty ↥(innerSet2 n m₁ m₂) := by
+  have hcomp : IsCompact (innerSet2 n m₁ m₂) := by
+    rw [show innerSet2 n m₁ m₂ = {y₁ | euclNorm y₁ = 1} ×ˢ {y₂ | euclNorm y₂ = (√(n : ℝ))⁻¹}
+      from rfl]
+    exact (isCompact_euclNorm_eq m₁ 1).prod (isCompact_euclNorm_eq m₂ (√(n : ℝ))⁻¹)
+  have hne : (innerSet2 n m₁ m₂).Nonempty :=
+    ⟨((1 : ℝ) • Pi.single 0 1, (√(n : ℝ))⁻¹ • Pi.single 0 1),
+      euclNorm_single_eq zero_le_one, euclNorm_single_eq (by positivity)⟩
+  exact ⟨isCompact_iff_compactSpace.mp hcomp, hne.to_subtype⟩
+
+/-- Compactness and nonemptiness of `outerSet2` and `innerSet2` when `R₁, R₂ ≥ 0`. -/
+theorem outer2_compact_nonempty (mode : InjectivityMode) {R₁ R₂ : ℝ} (hR₁ : 0 ≤ R₁)
+    (hR₂ : 0 ≤ R₂) (n m₁ m₂ : ℕ) [NeZero n] [NeZero m₁] [NeZero m₂] :
+    CompactSpace ↥(outerSet2 mode R₁ R₂ n m₁ m₂) ∧ Nonempty ↥(outerSet2 mode R₁ R₂ n m₁ m₂) ∧
+      CompactSpace ↥(innerSet2 n m₁ m₂) ∧ Nonempty ↥(innerSet2 n m₁ m₂) := by
+  have hcomp_out : IsCompact (outerSet2 mode R₁ R₂ n m₁ m₂) := by
+    refine ((isCompact_euclNorm_eq n 1).prod ((isCompact_euclNorm_le m₁ _).prod
+        (isCompact_euclNorm_le m₂ _))).of_isClosed_subset ?_ fun p hp ↦ ⟨hp.1, hp.2.1, hp.2.2.1⟩
+    rw [show outerSet2 mode R₁ R₂ n m₁ m₂ = ({x | euclNorm x = 1} ×ˢ
+        ({z | euclNorm z ≤ R₁ * √(n : ℝ)} ×ˢ {t | euclNorm t ≤ R₂ * (n : ℝ)})) ∩
+        {p | fInj mode n p.2.2 < 0} by ext p; simp [outerSet2, and_assoc]]
+    exact ((isCompact_euclNorm_eq n 1).isClosed.prod ((isCompact_euclNorm_le m₁ _).isClosed.prod
+      (isCompact_euclNorm_le m₂ _).isClosed)).inter
+      ((isClosed_setOf_fInj_lt_zero mode n m₂).preimage (continuous_snd.comp continuous_snd))
+  have hne_out : (outerSet2 mode R₁ R₂ n m₁ m₂).Nonempty :=
+    ⟨((1 : ℝ) • Pi.single 0 1, 0, 0), euclNorm_single_eq zero_le_one,
+      by rw [euclNorm_zero]; positivity, by rw [euclNorm_zero]; positivity,
+      fInj_zero_lt_zero mode n m₂⟩
+  obtain ⟨hci, hni⟩ := inner2_compact_nonempty n m₁ m₂
+  exact ⟨isCompact_iff_compactSpace.mp hcomp_out, hne_out.to_subtype, hci, hni⟩
+
+/-- Expansion of `phiRp2` on flat i.i.d. primal Gaussian coordinates. -/
+theorem phiRp2_primal2OfFlat_eq {n m₁ m₂ : ℕ}
+    (p : (Fin n → ℝ) × (Fin m₁ → ℝ) × (Fin m₂ → ℝ)) (q : (Fin m₁ → ℝ) × (Fin m₂ → ℝ))
+    (g : Primal2Idx n m₁ m₂ → ℝ) :
+    phiRp2 (primal2OfFlat g).1 (primal2OfFlat g).2 p.1 p.2.1 p.2.2 q.1 q.2 =
+      (∑ a : Primal2Idx n m₁ m₂,
+        Sum.elim (layer1PrimalCoeff p.1 q.1) (layerReluPrimalCoeff (reluVec p.2.1) q.2) a * g a) +
+      (-(∑ i : Fin m₁, q.1 i * p.2.1 i) - (∑ j : Fin m₂, q.2 j * p.2.2 j)) := by
+  rw [phiRp2_def, Fintype.sum_sum_type]; simp_rw [mul_sub, Finset.sum_sub_distrib]
+  rw [matrix_inner_eq_sum_prod, matrix_inner_eq_sum_prod]
+  simp only [primal2OfFlat_def, Matrix.of_apply, Sum.elim_inl, Sum.elim_inr,
+    layer1PrimalCoeff_apply, layerReluPrimalCoeff_apply]; ring
+
+/-- Expansion of `phiRd2` on flat i.i.d. dual Gaussian coordinates. -/
+theorem phiRd2_dual2OfFlat_eq {n m₁ m₂ : ℕ}
+    (p : (Fin n → ℝ) × (Fin m₁ → ℝ) × (Fin m₂ → ℝ)) (q : (Fin m₁ → ℝ) × (Fin m₂ → ℝ))
+    (h : Dual2Idx n m₁ m₂ → ℝ) :
+    phiRd2 (dual2OfFlat h) p.1 p.2.1 p.2.2 q.1 q.2 =
+      (∑ b : Dual2Idx n m₁ m₂, Sum.elim (layer1DualCoeff p.1 q.1)
+          (layerReluDualCoeff (√(n : ℝ))⁻¹ (reluVec p.2.1) q.2) b * h b) +
+      (-(∑ i : Fin m₁, q.1 i * p.2.1 i) - (∑ j : Fin m₂, q.2 j * p.2.2 j)) := by
+  rw [phiRd2_def, Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
+  simp only [dual2OfFlat_def, Function.comp_apply, Sum.elim_inl, Sum.elim_inr,
+    layer1DualCoeff_def, layerReluDualCoeff_def, reluVec_apply, Finset.mul_sum]
+  simp_rw [mul_assoc (euclNorm (reluVec p.2.1)), mul_assoc (√(n : ℝ))⁻¹]; ring
+
+end
+
+private lemma fRp2Ball_eq_iInf_iSup (mode : InjectivityMode) (R₁ R₂ : ℝ) {n m₁ m₂ : ℕ}
+    (A₁ : Matrix (Fin m₁) (Fin n) ℝ) (A₂ : Matrix (Fin m₂) (Fin m₁) ℝ) :
+    fRp2Ball mode R₁ R₂ A₁ A₂ = (√(n : ℝ))⁻¹ *
+      (⨅ p : ↥(outerSet2 mode R₁ R₂ n m₁ m₂), ⨆ q : ↥(innerSet2 n m₁ m₂),
+        phiRp2 A₁ A₂ p.1.1 p.1.2.1 p.1.2.2 q.1.1 q.1.2) := by
+  rw [fRp2Ball_def]; congr 1
+  rw [← sInf_sSup_subtype_eq (outerSet2 mode R₁ R₂ n m₁ m₂) (innerSet2 n m₁ m₂)
+    (fun p q ↦ phiRp2 A₁ A₂ p.1 p.2.1 p.2.2 q.1 q.2)]
+  congr 1; ext v; simp only [Set.mem_ofPred_eq, Prod.exists, outerSet2, innerSet2, and_assoc]
+
+private lemma fRd2Ball_eq_iInf_iSup (mode : InjectivityMode) (R₁ R₂ : ℝ) {n m₁ m₂ : ℕ}
+    (G : GaussianDual2 n m₁ m₂) :
+    fRd2Ball mode R₁ R₂ G = (√(n : ℝ))⁻¹ *
+      (⨅ p : ↥(outerSet2 mode R₁ R₂ n m₁ m₂), ⨆ q : ↥(innerSet2 n m₁ m₂),
+        phiRd2 G p.1.1 p.1.2.1 p.1.2.2 q.1.1 q.1.2) := by
+  rw [fRd2Ball_def]; congr 1
+  rw [← sInf_sSup_subtype_eq (outerSet2 mode R₁ R₂ n m₁ m₂) (innerSet2 n m₁ m₂)
+    (fun p q ↦ phiRd2 G p.1 p.2.1 p.2.2 q.1 q.2)]
+  congr 1; ext v; simp only [Set.mem_ofPred_eq, Prod.exists, outerSet2, innerSet2, and_assoc]
+
+private lemma gordon_hypotheses_2layer (mode : InjectivityMode) {R₁ R₂ : ℝ} (n m₁ m₂ : ℕ) :
+    let X := ↥(outerSet2 mode R₁ R₂ n m₁ m₂)
+    let Y := ↥(innerSet2 n m₁ m₂)
+    let A : X → Y → Primal2Idx n m₁ m₂ → ℝ := fun p q ↦
+      Sum.elim (layer1PrimalCoeff p.1.1 q.1.1) (layerReluPrimalCoeff (reluVec p.1.2.1) q.1.2)
+    let B : X → Y → Dual2Idx n m₁ m₂ → ℝ := fun p q ↦
+      Sum.elim (layer1DualCoeff p.1.1 q.1.1)
+        (layerReluDualCoeff (√(n : ℝ))⁻¹ (reluVec p.1.2.1) q.1.2)
+    let d : X → Y → ℝ := fun p q ↦
+      -(∑ i : Fin m₁, q.1.1 i * p.1.2.1 i) - (∑ j : Fin m₂, q.1.2 j * p.1.2.2 j)
+    (∀ a, Continuous (Function.uncurry fun p q ↦ A p q a)) ∧
+      (∀ b, Continuous (Function.uncurry fun p q ↦ B p q b)) ∧
+      Continuous (Function.uncurry d) ∧
+      (∀ p : X, ∀ q : Y, ∑ a, A p q a ^ 2 ≤ ∑ b, B p q b ^ 2) ∧
+      (∀ p p' : X, ∀ q q' : Y, ∑ a, (A p q a - A p' q' a) ^ 2 ≤ ∑ b, (B p q b - B p' q' b) ^ 2) ∧
+      (∀ p : X, ∀ q q' : Y, ∑ b, (B p q b - B p q' b) ^ 2 ≤ ∑ a, (A p q a - A p q' a) ^ 2) := by
+  intro X Y A B d
+  have hcr := continuous_reluVec m₁; have hcn := continuous_euclNorm m₁
+  have hp1 : Continuous (fun pq : X × Y ↦ pq.1.1.1) :=
+    continuous_fst.comp (continuous_subtype_val.comp continuous_fst)
+  have hp21 : Continuous (fun pq : X × Y ↦ pq.1.1.2.1) :=
+    continuous_fst.comp (continuous_snd.comp (continuous_subtype_val.comp continuous_fst))
+  have hp22 : Continuous (fun pq : X × Y ↦ pq.1.1.2.2) :=
+    continuous_snd.comp (continuous_snd.comp (continuous_subtype_val.comp continuous_fst))
+  have hq1 : Continuous (fun pq : X × Y ↦ pq.2.1.1) :=
+    continuous_fst.comp (continuous_subtype_val.comp continuous_snd)
+  have hq2 : Continuous (fun pq : X × Y ↦ pq.2.1.2) :=
+    continuous_snd.comp (continuous_subtype_val.comp continuous_snd)
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rintro (⟨i, a⟩ | ⟨j, i⟩)
+    · simp only [A, Sum.elim_inl, layer1PrimalCoeff_apply]
+      exact ((continuous_apply i).comp hq1).mul ((continuous_apply a).comp hp1)
+    · simp only [A, Sum.elim_inr, layerReluPrimalCoeff_apply]
+      exact ((continuous_apply j).comp hq2).mul (((continuous_apply i).comp hcr).comp hp21)
+  · rintro ((i | a) | (j | i))
+    · simp only [B, Sum.elim_inl, layer1DualCoeff_def]
+      exact (continuous_apply i).comp hq1
+    · simp only [B, Sum.elim_inl, layer1DualCoeff_def]
+      exact (continuous_apply a).comp hp1
+    · simp only [B, Sum.elim_inr, layerReluDualCoeff_def]
+      exact ((hcn.comp hcr).comp hp21).mul ((continuous_apply j).comp hq2)
+    · simp only [B, Sum.elim_inr, layerReluDualCoeff_def]
+      exact continuous_const.mul (((continuous_apply i).comp hcr).comp hp21)
+  · have h1 : Continuous (fun pq : X × Y ↦ ∑ i : Fin m₁, pq.2.1.1 i * pq.1.1.2.1 i) :=
+      continuous_finsetSum _ fun i _ ↦
+        ((continuous_apply i).comp hq1).mul ((continuous_apply i).comp hp21)
+    have h2 : Continuous (fun pq : X × Y ↦ ∑ j : Fin m₂, pq.2.1.2 j * pq.1.1.2.2 j) :=
+      continuous_finsetSum _ fun j _ ↦
+        ((continuous_apply j).comp hq2).mul ((continuous_apply j).comp hp22)
+    exact h1.neg.sub h2
+  · intro p q; dsimp only [A, B]
+    rw [Fintype.sum_sum_type (f := fun a : Primal2Idx n m₁ m₂ ↦ _),
+      Fintype.sum_sum_type (f := fun b : Dual2Idx n m₁ m₂ ↦ _)]
+    simp only [Sum.elim_inl, Sum.elim_inr]
+    rw [layer1_primal_var_eq p.2.1 q.2.1, layerRelu_primal_var_eq _ q.2.2,
+      layer1_dual_var_eq p.2.1 q.2.1, layerRelu_dual_var_eq _ q.2.2]
+    nlinarith [sq_nonneg ((√(n : ℝ))⁻¹ * euclNorm (reluVec p.1.2.1))]
+  · intro p p' q q'; dsimp only [A, B]
+    rw [Fintype.sum_sum_type (f := fun a : Primal2Idx n m₁ m₂ ↦ _),
+      Fintype.sum_sum_type (f := fun b : Dual2Idx n m₁ m₂ ↦ _)]
+    simp only [Sum.elim_inl, Sum.elim_inr]
+    linarith [layer1_increment_sub_nonneg p.2.1 p'.2.1 q.2.1 q'.2.1,
+      layerRelu_increment_sub_nonneg (reluVec p.1.2.1) (reluVec p'.1.2.1) q.2.2 q'.2.2]
+  · intro p q q'; dsimp only [A, B]
+    rw [Fintype.sum_sum_type (f := fun b : Dual2Idx n m₁ m₂ ↦ _),
+      Fintype.sum_sum_type (f := fun a : Primal2Idx n m₁ m₂ ↦ _)]
+    simp only [Sum.elim_inl, Sum.elim_inr]
+    linarith [layer1_increment_sub_eq_zero_of_eq p.2.1 q.2.1 q'.2.1,
+      layerRelu_increment_sub_eq_zero_of_eq (reluVec p.1.2.1) q.2.2 q'.2.2]
+
+private lemma gordon_dual2_var_bnd {mode : InjectivityMode} {R₁ R₂ : ℝ} (n m₁ m₂ : ℕ)
+    (p : ↥(outerSet2 mode R₁ R₂ n m₁ m₂)) (q : ↥(innerSet2 n m₁ m₂)) :
+    ∑ b : Dual2Idx n m₁ m₂, Sum.elim (layer1DualCoeff p.1.1 q.1.1)
+      (layerReluDualCoeff (√(n : ℝ))⁻¹ (reluVec p.1.2.1) q.1.2) b ^ 2 ≤ 2 + 2 * R₁ ^ 2 := by
+  rw [Fintype.sum_sum_type]; simp only [Sum.elim_inl, Sum.elim_inr]
+  rw [layer1_dual_var_eq p.2.1 q.2.1, layerRelu_dual_var_eq _ q.2.2]
+  linarith [norm_inv_sqrt_sq_mul_le (euclNorm_nonneg _)
+    ((euclNorm_reluVec_le_norm p.1.2.1).trans p.2.2.1)]
+
+private lemma gordon_primal2_var_bnd {mode : InjectivityMode} {R₁ R₂ : ℝ} (n m₁ m₂ : ℕ)
+    (p : ↥(outerSet2 mode R₁ R₂ n m₁ m₂)) (q : ↥(innerSet2 n m₁ m₂)) :
+    ∑ a : Primal2Idx n m₁ m₂, Sum.elim (layer1PrimalCoeff p.1.1 q.1.1)
+      (layerReluPrimalCoeff (reluVec p.1.2.1) q.1.2) a ^ 2 ≤ 1 + R₁ ^ 2 := by
+  rw [Fintype.sum_sum_type]; simp only [Sum.elim_inl, Sum.elim_inr]
+  rw [layer1_primal_var_eq p.2.1 q.2.1, layerRelu_primal_var_eq _ q.2.2]
+  linarith [norm_inv_sqrt_sq_mul_le (euclNorm_nonneg _)
+    ((euclNorm_reluVec_le_norm p.1.2.1).trans p.2.2.1)]
+
+private lemma fRp2Ball_primal2MeasEquiv_eq (mode : InjectivityMode) (R₁ R₂ : ℝ) {n m₁ m₂ : ℕ}
+    (g : Primal2Idx n m₁ m₂ → ℝ) :
+    fRp2Ball mode R₁ R₂ (primal2MeasEquiv n m₁ m₂ g).1 (primal2MeasEquiv n m₁ m₂ g).2 =
+      (√(n : ℝ))⁻¹ * ⨅ p : ↥(outerSet2 mode R₁ R₂ n m₁ m₂), ⨆ q : ↥(innerSet2 n m₁ m₂),
+        ((∑ a, Sum.elim (layer1PrimalCoeff p.1.1 q.1.1)
+            (layerReluPrimalCoeff (reluVec p.1.2.1) q.1.2) a * g a) +
+          (-(∑ i, q.1.1 i * p.1.2.1 i) - ∑ j, q.1.2 j * p.1.2.2 j)) := by
+  rw [primal2MeasEquiv_apply, fRp2Ball_eq_iInf_iSup]; congr 1
+  exact iInf_congr fun p ↦ iSup_congr fun q ↦ phiRp2_primal2OfFlat_eq p.1 q.1 g
+
+private lemma fRd2Ball_dual2MeasEquiv_eq (mode : InjectivityMode) (R₁ R₂ : ℝ) {n m₁ m₂ : ℕ}
+    (h : Dual2Idx n m₁ m₂ → ℝ) :
+    fRd2Ball mode R₁ R₂ (dual2MeasEquiv n m₁ m₂ h) =
+      (√(n : ℝ))⁻¹ * ⨅ p : ↥(outerSet2 mode R₁ R₂ n m₁ m₂), ⨆ q : ↥(innerSet2 n m₁ m₂),
+        ((∑ b, Sum.elim (layer1DualCoeff p.1.1 q.1.1)
+            (layerReluDualCoeff (√(n : ℝ))⁻¹ (reluVec p.1.2.1) q.1.2) b * h b) +
+          (-(∑ i, q.1.1 i * p.1.2.1 i) - ∑ j, q.1.2 j * p.1.2.2 j)) := by
+  rw [dual2MeasEquiv_apply, fRd2Ball_eq_iInf_iSup]; congr 1
+  exact iInf_congr fun p ↦ iSup_congr fun q ↦ phiRd2_dual2OfFlat_eq p.1 q.1 h
+
+public section
+
+/-! ### Part 2: 2-Layer Gordon Comparison, Concentration, and Theorem 1 -/
+
+/-- `O(1 / √n)` Euclidean Lipschitz property of `G ↦ fRd2Ball mode R₁ R₂ G` on flat
+`EuclideanSpace ℝ (Dual2Idx n m₁ m₂)` (`(eq:ta15)`). -/
+theorem lipschitzWith_fRd2Ball (mode : InjectivityMode) {R₁ R₂ : ℝ} (hR₁ : 0 ≤ R₁)
+    (hR₂ : 0 ≤ R₂) (n m₁ m₂ : ℕ) [NeZero n] [NeZero m₁] [NeZero m₂] :
+    LipschitzWith (⟨√(2 + 2 * R₁ ^ 2) / √(n : ℝ), by positivity⟩ : ℝ≥0)
+      (fun u : EuclideanSpace ℝ (Dual2Idx n m₁ m₂) ↦ fRd2Ball mode R₁ R₂ (dual2OfFlat u.ofLp)) := by
+  obtain ⟨_, _, _, _⟩ := outer2_compact_nonempty mode hR₁ hR₂ n m₁ m₂
+  obtain ⟨_, _, hdc, _, _, _⟩ := gordon_hypotheses_2layer mode (R₁ := R₁) (R₂ := R₂) n m₁ m₂
+  have hlip := lipschitzWith_iInf_iSup_linear
+    (fun (p : ↥(outerSet2 mode R₁ R₂ n m₁ m₂)) (q : ↥(innerSet2 n m₁ m₂)) ↦
+      Sum.elim (layer1DualCoeff p.1.1 q.1.1)
+        (layerReluDualCoeff (√(n : ℝ))⁻¹ (reluVec p.1.2.1) q.1.2))
+    (fun p q ↦ -(∑ i : Fin m₁, q.1.1 i * p.1.2.1 i) - (∑ j : Fin m₂, q.1.2 j * p.1.2.2 j))
+    hdc (inv_nonneg.mpr (Real.sqrt_nonneg n)) (by positivity) (gordon_dual2_var_bnd n m₁ m₂)
+  have hconst : (⟨(√(n : ℝ))⁻¹ * √(2 + 2 * R₁ ^ 2), by positivity⟩ : ℝ≥0) =
+      ⟨√(2 + 2 * R₁ ^ 2) / √(n : ℝ), by positivity⟩ := by ext; simp [div_eq_inv_mul]
+  have hfn : (fun u : EuclideanSpace ℝ (Dual2Idx n m₁ m₂) ↦
+      fRd2Ball mode R₁ R₂ (dual2OfFlat u.ofLp)) = fun u ↦ (√(n : ℝ))⁻¹ *
+        ⨅ p : ↥(outerSet2 mode R₁ R₂ n m₁ m₂), ⨆ q : ↥(innerSet2 n m₁ m₂),
+          ((∑ b, Sum.elim (layer1DualCoeff p.1.1 q.1.1)
+              (layerReluDualCoeff (√(n : ℝ))⁻¹ (reluVec p.1.2.1) q.1.2) b * u.ofLp b) +
+            (-(∑ i, q.1.1 i * p.1.2.1 i) - ∑ j, q.1.2 j * p.1.2.2 j)) :=
+    funext fun u ↦ by rw [← dual2MeasEquiv_apply u.ofLp, fRd2Ball_dual2MeasEquiv_eq]
+  rw [hfn, ← hconst]; exact hlip
+
+/-- Measurability of `G ↦ fRd2Ball mode R₁ R₂ G`. -/
+theorem measurable_fRd2Ball (mode : InjectivityMode) {R₁ R₂ : ℝ} (hR₁ : 0 ≤ R₁)
+    (hR₂ : 0 ≤ R₂) (n m₁ m₂ : ℕ) [NeZero n] [NeZero m₁] [NeZero m₂] :
+    Measurable (fun G : GaussianDual2 n m₁ m₂ ↦ fRd2Ball mode R₁ R₂ G) :=
+  measurable_of_flat_equiv (dual2MeasEquiv n m₁ m₂) (by
+    rw [show ((fun G : GaussianDual2 n m₁ m₂ ↦ fRd2Ball mode R₁ R₂ G) ∘ ⇑(dual2MeasEquiv n m₁ m₂)) =
+        fun h ↦ fRd2Ball mode R₁ R₂ (dual2OfFlat h) from
+      funext fun h ↦ congrArg (fRd2Ball mode R₁ R₂) (dual2MeasEquiv_apply h)]
+    exact (lipschitzWith_fRd2Ball mode hR₁ hR₂ n m₁ m₂).continuous.comp (PiLp.continuous_toLp 2 _))
+
+/-- Measurability of `(A₁, A₂) ↦ fRp2Ball mode R₁ R₂ A₁ A₂`. -/
+theorem measurable_fRp2Ball (mode : InjectivityMode) {R₁ R₂ : ℝ} (hR₁ : 0 ≤ R₁)
+    (hR₂ : 0 ≤ R₂) (n m₁ m₂ : ℕ) [NeZero n] [NeZero m₁] [NeZero m₂] :
+    Measurable (fun A : Matrix (Fin m₁) (Fin n) ℝ × Matrix (Fin m₂) (Fin m₁) ℝ ↦
+      fRp2Ball mode R₁ R₂ A.1 A.2) := by
+  obtain ⟨_, _, _, _⟩ := outer2_compact_nonempty mode hR₁ hR₂ n m₁ m₂
+  obtain ⟨_, _, hdc, _, _, _⟩ := gordon_hypotheses_2layer mode (R₁ := R₁) (R₂ := R₂) n m₁ m₂
+  refine measurable_of_flat_equiv (primal2MeasEquiv n m₁ m₂) ?_
+  have hc := continuous_scaled_iInf_iSup_flat
+    (fun (p : ↥(outerSet2 mode R₁ R₂ n m₁ m₂)) (q : ↥(innerSet2 n m₁ m₂)) ↦
+      Sum.elim (layer1PrimalCoeff p.1.1 q.1.1)
+        (layerReluPrimalCoeff (reluVec p.1.2.1) q.1.2))
+    (fun p q ↦ -(∑ i : Fin m₁, q.1.1 i * p.1.2.1 i) - (∑ j : Fin m₂, q.1.2 j * p.1.2.2 j))
+    hdc (inv_nonneg.mpr (Real.sqrt_nonneg n)) (by positivity) (gordon_primal2_var_bnd n m₁ m₂)
+  have hfn : ((fun A : Matrix (Fin m₁) (Fin n) ℝ × Matrix (Fin m₂) (Fin m₁) ℝ ↦
+        fRp2Ball mode R₁ R₂ A.1 A.2) ∘ ⇑(primal2MeasEquiv n m₁ m₂)) =
+      fun g : Primal2Idx n m₁ m₂ → ℝ ↦ (√(n : ℝ))⁻¹ *
+        ⨅ p : ↥(outerSet2 mode R₁ R₂ n m₁ m₂), ⨆ q : ↥(innerSet2 n m₁ m₂),
+          ((∑ a, Sum.elim (layer1PrimalCoeff p.1.1 q.1.1)
+              (layerReluPrimalCoeff (reluVec p.1.2.1) q.1.2) a * g a) +
+            (-(∑ i, q.1.1 i * p.1.2.1 i) - ∑ j, q.1.2 j * p.1.2.2 j)) :=
+    funext fun g ↦ fRp2Ball_primal2MeasEquiv_eq mode R₁ R₂ g
+  rw [hfn]; exact hc
+
+/-- **2-Layer Continuum Gordon Expectation Comparison** (`(eq:ta16)`–`(eq:ta17)`):
+`𝔼[fRd2Ball] ≤ 𝔼[fRp2Ball]` for all `R₁ ≥ 0`, `R₂ ≥ 0` and positive dimensions. -/
+theorem integral_fRd2Ball_le_integral_fRp2Ball (mode : InjectivityMode) {R₁ R₂ : ℝ}
+    (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) (n m₁ m₂ : ℕ) [NeZero n] [NeZero m₁] [NeZero m₂] :
+    ∫ G, fRd2Ball mode R₁ R₂ G ∂gaussianDual2Measure n m₁ m₂ ≤
+      ∫ A, fRp2Ball mode R₁ R₂ A.1 A.2
+        ∂(stdGaussianMatrix m₁ n).prod (stdGaussianMatrix m₂ m₁) := by
+  obtain ⟨_, _, _, _⟩ := outer2_compact_nonempty mode hR₁ hR₂ n m₁ m₂
+  obtain ⟨hAc, hBc, hdc, _, hcross, hrow⟩ :=
+    gordon_hypotheses_2layer mode (R₁ := R₁) (R₂ := R₂) n m₁ m₂
+  exact integral_scaled_le_of_gordon (primal2MeasEquiv n m₁ m₂) (dual2MeasEquiv n m₁ m₂)
+    (measurePreserving_primal2MeasEquiv n m₁ m₂) (measurePreserving_dual2MeasEquiv n m₁ m₂)
+    _ _ _ (inv_nonneg.mpr (Real.sqrt_nonneg n)) _ _
+    (fRp2Ball_primal2MeasEquiv_eq mode R₁ R₂) (fRd2Ball_dual2MeasEquiv_eq mode R₁ R₂)
+    hAc hBc hdc hcross hrow
+
+/-- **2-Layer Continuum Gordon Lower-Tail Comparison** (`(eq:ta16)`–`(eq:ta17)`):
+For any `lam : ℝ` and `0 < ε`,
+`ℙ(fRp2Ball ≤ lam - ε) ≤ ε⁻¹ * 𝔼[max 0 (lam - fRd2Ball)]`. -/
+theorem measureReal_fRp2Ball_le_sub_le (mode : InjectivityMode) {R₁ R₂ : ℝ}
+    (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) (n m₁ m₂ : ℕ) [NeZero n] [NeZero m₁] [NeZero m₂]
+    (lam : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ((stdGaussianMatrix m₁ n).prod (stdGaussianMatrix m₂ m₁)).real
+        {A | fRp2Ball mode R₁ R₂ A.1 A.2 ≤ lam - ε} ≤
+      ε⁻¹ * ∫ G, max 0 (lam - fRd2Ball mode R₁ R₂ G) ∂gaussianDual2Measure n m₁ m₂ := by
+  obtain ⟨_, _, _, _⟩ := outer2_compact_nonempty mode hR₁ hR₂ n m₁ m₂
+  obtain ⟨hAc, hBc, hdc, hdiag, hcross, hrow⟩ :=
+    gordon_hypotheses_2layer mode (R₁ := R₁) (R₂ := R₂) n m₁ m₂
+  have hn_pos : 0 < (√(n : ℝ))⁻¹ :=
+    inv_pos.mpr (Real.sqrt_pos.mpr (by exact_mod_cast NeZero.pos n))
+  exact measureReal_scaled_le_sub_le_of_gordon (primal2MeasEquiv n m₁ m₂) (dual2MeasEquiv n m₁ m₂)
+    (measurePreserving_primal2MeasEquiv n m₁ m₂) (measurePreserving_dual2MeasEquiv n m₁ m₂)
+    _ _ _ hn_pos _ _ (fRp2Ball_primal2MeasEquiv_eq mode R₁ R₂)
+    (fRd2Ball_dual2MeasEquiv_eq mode R₁ R₂)
+    (measurable_fRp2Ball mode hR₁ hR₂ n m₁ m₂) lam hε hAc hBc hdc hdiag hcross hrow
+
+/-- **2-Layer Gaussian Lipschitz Concentration** (`(eq:ta15)`):
+`ℙ(|fRd2Ball - 𝔼[fRd2Ball]| ≥ ε) ≤ 2 * exp (- n * ε ^ 2 / (2 * (2 + 2 * R₁ ^ 2)))`. -/
+theorem measureReal_abs_fRd2Ball_sub_integral_ge_le (mode : InjectivityMode) {R₁ R₂ : ℝ}
+    (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) (n m₁ m₂ : ℕ) [NeZero n] [NeZero m₁] [NeZero m₂]
+    {ε : ℝ} (hε : 0 ≤ ε) :
+    (gaussianDual2Measure n m₁ m₂).real
+        {G | ε ≤ |fRd2Ball mode R₁ R₂ G -
+          ∫ G', fRd2Ball mode R₁ R₂ G' ∂gaussianDual2Measure n m₁ m₂|} ≤
+      2 * Real.exp (-((n : ℝ) * ε ^ 2 / (2 * (2 + 2 * R₁ ^ 2)))) :=
+  measureReal_abs_sub_integral_ge_le_of_flat (dual2MeasEquiv n m₁ m₂)
+    (measurePreserving_dual2MeasEquiv n m₁ m₂) (NeZero.pos n) (by positivity)
+    (fRd2Ball mode R₁ R₂) (measurable_fRd2Ball mode hR₁ hR₂ n m₁ m₂)
+    (by simpa only [dual2MeasEquiv_apply] using lipschitzWith_fRd2Ball mode hR₁ hR₂ n m₁ m₂) hε
+
+private lemma eventually_dims3_pos {α₁ α₂ : ℝ} {m : ℕ → Fin 3 → ℕ}
+    (hprop : IsProportionalRegime m ![1, α₁, α₂]) (hα₁ : 0 < α₁) (hα₂ : 0 < α₂) :
+    ∀ᶠ n : ℕ in atTop, 0 < m n 0 ∧ 0 < m n 1 ∧ 0 < m n 2 := by
+  obtain ⟨hm0, _, hlim⟩ := (isProportionalRegime_iff m ![1, α₁, α₂]).mp hprop
+  have hm1_ev : ∀ᶠ n : ℕ in atTop, 0 < m n 1 := by
+    filter_upwards [(by simpa using hlim 1 :
+        Tendsto (fun n ↦ (m n 1 : ℝ) / (n : ℝ)) atTop (nhds α₁)).eventually (lt_mem_nhds hα₁),
+      Filter.eventually_ge_atTop 1] with n hn _
+    by_contra h0; simp [Nat.eq_zero_of_not_pos h0] at hn
+  have hm2_ev : ∀ᶠ n : ℕ in atTop, 0 < m n 2 := by
+    filter_upwards [(by simpa using hlim 2 :
+        Tendsto (fun n ↦ (m n 2 : ℝ) / (n : ℝ)) atTop (nhds α₂)).eventually (lt_mem_nhds hα₂),
+      Filter.eventually_ge_atTop 1] with n hn _
+    by_contra h0; simp [Nat.eq_zero_of_not_pos h0] at hn
+  filter_upwards [Filter.eventually_ge_atTop 1, hm1_ev, hm2_ev] with n hn hm1 hm2
+  exact ⟨by rw [hm0 n]; exact hn, hm1, hm2⟩
+
+/-- **Theorem 1, first implication** (`(eq:ta17)`): `phi0_2Ball > 0` implies
+`ℙ(fRd2Ball > 0) → 1` along `m`. -/
+theorem tendsto_measureReal_fRd2Ball_pos (mode : InjectivityMode) {α₁ α₂ R₁ R₂ : ℝ}
+    (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) {m : ℕ → Fin 3 → ℕ}
+    (hprop : IsProportionalRegime m ![1, α₁, α₂]) (hα₁ : 0 < α₁) (hα₂ : 0 < α₂)
+    (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRd2Ball mode R₁ R₂ G
+      ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2)) atTop (nhds L))
+    (hphi : 0 < phi0_2Ball mode R₁ R₂ m) :
+    Tendsto (fun n ↦ (gaussianDual2Measure (m n 0) (m n 1) (m n 2)).real
+      {G | 0 < fRd2Ball mode R₁ R₂ G}) atTop (nhds 1) := by
+  classical
+  obtain ⟨hm0, _, _⟩ := (isProportionalRegime_iff m ![1, α₁, α₂]).mp hprop
+  have hdims := eventually_dims3_pos hprop hα₁ hα₂
+  let f : ∀ n, GaussianDual2 (m n 0) (m n 1) (m n 2) → ℝ := fun n G ↦
+    if 0 < m n 0 ∧ 0 < m n 1 ∧ 0 < m n 2 then fRd2Ball mode R₁ R₂ G else 0
+  have hf_m : ∀ n, Measurable (f n) := fun n ↦ by
+    by_cases hn : 0 < m n 0 ∧ 0 < m n 1 ∧ 0 < m n 2
+    · have : NeZero (m n 0) := ⟨hn.1.ne'⟩
+      have : NeZero (m n 1) := ⟨hn.2.1.ne'⟩
+      have : NeZero (m n 2) := ⟨hn.2.2.ne'⟩
+      have hfn : f n = fRd2Ball mode R₁ R₂ := funext fun G ↦ ite_eq_left hn
+      rw [hfn]; exact measurable_fRd2Ball mode hR₁ hR₂ (m n 0) (m n 1) (m n 2)
+    · have hfn : f n = fun _ ↦ 0 := funext fun G ↦ ite_eq_right hn
+      rw [hfn]; exact measurable_const
+  obtain ⟨L, hL⟩ := hconv
+  have hL_f : Tendsto (fun n ↦ ∫ G, f n G ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2))
+      atTop (nhds L) := by
+    refine hL.congr' ?_
+    filter_upwards [hdims] with n hn
+    have hfn : f n = fRd2Ball mode R₁ R₂ := funext fun G ↦ ite_eq_left hn
+    rw [hfn]
+  have hphi_eq : phi0_2Ball mode R₁ R₂ m =
+      limUnder atTop fun n ↦ ∫ G, f n G ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2) := by
+    rw [phi0_2Ball_def, hL.limUnder_eq, hL_f.limUnder_eq]
+  have hprob_f := tendsto_measureReal_pos_of_concentration
+    (fun n ↦ gaussianDual2Measure (m n 0) (m n 1) (m n 2)) f hf_m (2 + 2 * R₁ ^ 2)
+    (phi0_2Ball mode R₁ R₂ m) (by positivity) hphi ⟨L, hL_f⟩ hphi_eq (by
+      filter_upwards [hdims] with n hn
+      have : NeZero (m n 0) := ⟨hn.1.ne'⟩
+      have : NeZero (m n 1) := ⟨hn.2.1.ne'⟩
+      have : NeZero (m n 2) := ⟨hn.2.2.ne'⟩
+      have hf_eq : f n = fRd2Ball mode R₁ R₂ := funext fun G ↦ ite_eq_left hn
+      have h1 := measureReal_abs_fRd2Ball_sub_integral_ge_le mode hR₁ hR₂ (m n 0) (m n 1) (m n 2)
+        (ε := phi0_2Ball mode R₁ R₂ m / 2) (by positivity)
+      have hcast : ((m n 0 : ℝ)) = (n : ℝ) := by rw [hm0 n]
+      rw [← hf_eq] at h1
+      rwa [hcast] at h1)
+  refine hprob_f.congr' ?_
+  filter_upwards [hdims] with n hn
+  have hfn : f n = fRd2Ball mode R₁ R₂ := funext fun G ↦ ite_eq_left hn
+  rw [hfn]
+
+/-- **Theorem 1, second implication (ball-regularized)** (`(eq:ta17)`): `phi0_2Ball > 0` implies
+`ℙ(phi0_2Ball / 4 < fRp2Ball) → 1` along `m`. -/
+theorem tendsto_measureReal_fRp2Ball_gt_pos (mode : InjectivityMode) {α₁ α₂ R₁ R₂ : ℝ}
+    (hR₁ : 0 ≤ R₁) (hR₂ : 0 ≤ R₂) {m : ℕ → Fin 3 → ℕ}
+    (hprop : IsProportionalRegime m ![1, α₁, α₂]) (hα₁ : 0 < α₁) (hα₂ : 0 < α₂)
+    (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRd2Ball mode R₁ R₂ G
+      ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2)) atTop (nhds L))
+    (hphi : 0 < phi0_2Ball mode R₁ R₂ m) :
+    Tendsto (fun n ↦ ((stdGaussianMatrix (m n 1) (m n 0)).prod
+        (stdGaussianMatrix (m n 2) (m n 1))).real
+      {A | phi0_2Ball mode R₁ R₂ m / 4 < fRp2Ball mode R₁ R₂ A.1 A.2}) atTop (nhds 1) := by
+  let φ := phi0_2Ball mode R₁ R₂ m
+  let V := 2 + 2 * R₁ ^ 2
+  have hV : 0 < V := by positivity
+  obtain ⟨hm0, _, _⟩ := (isProportionalRegime_iff m ![1, α₁, α₂]).mp hprop
+  obtain ⟨L, hL⟩ := hconv
+  have hLφ : L = φ := by simpa [φ, phi0_2Ball_def] using hL.limUnder_eq.symm
+  have hmean_ev : ∀ᶠ n : ℕ in atTop, φ / 2 + φ / 4 ≤
+      ∫ G, fRd2Ball mode R₁ R₂ G ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2) :=
+    ((hLφ ▸ hL).eventually (lt_mem_nhds (by linarith : φ / 2 + φ / 4 < φ))).mono
+      fun _ h ↦ h.le
+  let a := (φ / 4) ^ 2 / (2 * V)
+  have ha : 0 < a := by positivity
+  refine tendsto_measureReal_one_of_one_sub_le
+    (fun n ↦ (stdGaussianMatrix (m n 1) (m n 0)).prod (stdGaussianMatrix (m n 2) (m n 1)))
+    (fun n ↦ {A | φ / 4 < fRp2Ball mode R₁ R₂ A.1 A.2})
+    (fun n ↦ (V / (φ / 4) ^ 2) * Real.exp (-a * (n : ℝ)))
+    (by simpa using (Real.tendsto_exp_atBot.comp (Filter.Tendsto.const_mul_atTop_of_neg
+      (neg_lt_zero.mpr ha) tendsto_natCast_atTop_atTop)).const_mul (V / (φ / 4) ^ 2)) ?_
+  filter_upwards [Filter.eventually_ge_atTop 1, eventually_dims3_pos hprop hα₁ hα₂, hmean_ev]
+    with n hn1 hdims hmean
+  have : NeZero (m n 0) := ⟨hdims.1.ne'⟩
+  have : NeZero (m n 1) := ⟨hdims.2.1.ne'⟩
+  have : NeZero (m n 2) := ⟨hdims.2.2.ne'⟩
+  have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn1
+  have hn_ge : (1 : ℝ) ≤ n := by exact_mod_cast hn1
+  have htail := measureReal_fRp2Ball_le_sub_le mode hR₁ hR₂ (m n 0) (m n 1) (m n 2)
+    (φ / 2) (by positivity : 0 < φ / 4)
+  have hmpD := measurePreserving_dual2MeasEquiv (m n 0) (m n 1) (m n 2)
+  have hint_eq : (∫ G, max 0 (φ / 2 - fRd2Ball mode R₁ R₂ G)
+        ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2)) =
+      ∫ h, max 0 (φ / 2 - fRd2Ball mode R₁ R₂ (dual2OfFlat h))
+        ∂Measure.pi fun _ : Dual2Idx (m n 0) (m n 1) (m n 2) ↦ gaussianReal 0 1 := by
+    rw [← hmpD.integral_comp' (fun G ↦ max 0 (φ / 2 - fRd2Ball mode R₁ R₂ G))]
+    exact integral_congr_ae (ae_of_all _ fun h ↦ by dsimp only; rw [dual2MeasEquiv_apply])
+  have hmean_flat : φ / 2 + φ / 4 ≤
+      ∫ h, fRd2Ball mode R₁ R₂ (dual2OfFlat h)
+        ∂Measure.pi fun _ : Dual2Idx (m n 0) (m n 1) (m n 2) ↦ gaussianReal 0 1 := by
+    have hcomp := hmpD.integral_comp' (fRd2Ball mode R₁ R₂)
+    have hcomp2 : ∫ h, fRd2Ball mode R₁ R₂ (dual2MeasEquiv (m n 0) (m n 1) (m n 2) h)
+        ∂Measure.pi (fun _ : Dual2Idx (m n 0) (m n 1) (m n 2) ↦ gaussianReal 0 1) =
+        ∫ h, fRd2Ball mode R₁ R₂ (dual2OfFlat h)
+          ∂Measure.pi (fun _ : Dual2Idx (m n 0) (m n 1) (m n 2) ↦ gaussianReal 0 1) :=
+      integral_congr_ae (ae_of_all _ fun h ↦ by dsimp only; rw [dual2MeasEquiv_apply])
+    linarith
+  have hlip := lipschitzWith_fRd2Ball mode hR₁ hR₂ (m n 0) (m n 1) (m n 2)
+  have hKpos : (0 : ℝ) <
+      (⟨√(2 + 2 * R₁ ^ 2) / √(m n 0 : ℝ), by positivity⟩ : ℝ≥0) := by
+    change 0 < √(2 + 2 * R₁ ^ 2) / √(m n 0 : ℝ)
+    exact div_pos (Real.sqrt_pos.mpr (by positivity))
+      (Real.sqrt_pos.mpr (by exact_mod_cast hdims.1))
+  have hmgf := integral_max_zero_sub_le_of_lipschitzWith hlip hKpos (by positivity : 0 < φ / 4)
+    hmean_flat
+  have hKsq : (√(2 + 2 * R₁ ^ 2) / √(m n 0 : ℝ)) ^ 2 = V / (n : ℝ) := by
+    rw [div_pow, Real.sq_sqrt (by positivity), hm0 n, Real.sq_sqrt hn_pos.le]
+  have hexp_eq : -(φ / 4) ^ 2 / (2 * (√(2 + 2 * R₁ ^ 2) / √(m n 0 : ℝ)) ^ 2) = -a * (n : ℝ) := by
+    rw [hKsq]; dsimp [a]; field_simp [hn_pos.ne', hV.ne']
+  have hmgf' : (φ / 4)⁻¹ * ∫ G, max 0 (φ / 2 - fRd2Ball mode R₁ R₂ G)
+        ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2) ≤
+      (V / (φ / 4) ^ 2) * Real.exp (-a * (n : ℝ)) := by
+    rw [hint_eq]
+    have hmul := mul_le_mul_of_nonneg_left hmgf (inv_nonneg.mpr (by positivity : 0 ≤ φ / 4))
+    have hsimp : (φ / 4)⁻¹ * (((√(2 + 2 * R₁ ^ 2) / √(m n 0 : ℝ)) ^ 2 / (φ / 4)) *
+          Real.exp (-(φ / 4) ^ 2 / (2 * (√(2 + 2 * R₁ ^ 2) / √(m n 0 : ℝ)) ^ 2))) =
+        ((n : ℝ)⁻¹ * (V / (φ / 4) ^ 2)) * Real.exp (-a * (n : ℝ)) := by
+      rw [hexp_eq, hKsq]; field_simp [hn_pos.ne', (show φ / 4 ≠ 0 by positivity)]
+    have hn_inv : (n : ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hn_ge
+    calc (φ / 4)⁻¹ * ∫ h, max 0 (φ / 2 - fRd2Ball mode R₁ R₂ (dual2OfFlat h)) ∂_
+        ≤ ((n : ℝ)⁻¹ * (V / (φ / 4) ^ 2)) * Real.exp (-a * (n : ℝ)) := hmul.trans_eq hsimp
+      _ ≤ (1 * (V / (φ / 4) ^ 2)) * Real.exp (-a * (n : ℝ)) := by gcongr
+      _ = (V / (φ / 4) ^ 2) * Real.exp (-a * (n : ℝ)) := by ring
+  have hmeas_le : MeasurableSet
+      {A : Matrix (Fin (m n 1)) (Fin (m n 0)) ℝ × Matrix (Fin (m n 2)) (Fin (m n 1)) ℝ |
+        fRp2Ball mode R₁ R₂ A.1 A.2 ≤ φ / 4} :=
+    measurableSet_le (measurable_fRp2Ball mode hR₁ hR₂ (m n 0) (m n 1) (m n 2)) measurable_const
+  have hcompl : {A : Matrix (Fin (m n 1)) (Fin (m n 0)) ℝ × Matrix (Fin (m n 2)) (Fin (m n 1)) ℝ |
+        fRp2Ball mode R₁ R₂ A.1 A.2 ≤ φ / 4}ᶜ =
+      {A | φ / 4 < fRp2Ball mode R₁ R₂ A.1 A.2} := by
+    ext A; simp [not_le]
+  have hcompl_eq := probReal_compl_eq_one_sub
+    (μ := (stdGaussianMatrix (m n 1) (m n 0)).prod (stdGaussianMatrix (m n 2) (m n 1))) hmeas_le
+  rw [hcompl] at hcompl_eq
+  have hle_tail : ((stdGaussianMatrix (m n 1) (m n 0)).prod
+      (stdGaussianMatrix (m n 2) (m n 1))).real {A | fRp2Ball mode R₁ R₂ A.1 A.2 ≤ φ / 4} ≤
+      (V / (φ / 4) ^ 2) * Real.exp (-a * (n : ℝ)) := by
+    have hrew : φ / 2 - φ / 4 = φ / 4 := by ring
+    exact (hrew ▸ htail).trans hmgf'
+  linarith
+
+/-- Reusable 2-layer operator-norm ball-to-unconstrained probability bridge: if
+`ℙ(c < fRp2Ball mode R₁ R₂ A₁ A₂) → 1` with `c > 0`, `2 (√α₁ + 1) < R₁`, and
+`2 R₁ (√α₂ + √α₁) < R₂`, then `ℙ(0 < fRp2 mode A₁ A₂) → 1`. -/
+theorem tendsto_measureReal_fRp2_pos_of_ball (mode : InjectivityMode) {α₁ α₂ R₁ R₂ c : ℝ}
+    (hc : 0 < c) (hα₁ : 0 < α₁) (hα₂ : 0 < α₂)
+    (hR₁ : 2 * (√α₁ + 1) < R₁) (hR₂ : 2 * R₁ * (√α₂ + √α₁) < R₂)
+    {m : ℕ → Fin 3 → ℕ} (hprop : IsProportionalRegime m ![1, α₁, α₂])
+    (hball : Tendsto (fun n ↦ ((stdGaussianMatrix (m n 1) (m n 0)).prod
+        (stdGaussianMatrix (m n 2) (m n 1))).real
+      {A | c < fRp2Ball mode R₁ R₂ A.1 A.2}) atTop (nhds 1)) :
+    Tendsto (fun n ↦ ((stdGaussianMatrix (m n 1) (m n 0)).prod
+        (stdGaussianMatrix (m n 2) (m n 1))).real
+      {A | 0 < fRp2 mode A.1 A.2}) atTop (nhds 1) := by
+  classical
+  have hR₁_pos : 0 < R₁ := by nlinarith [Real.sqrt_nonneg α₁]
+  have hR₂_pos : 0 < R₂ := by nlinarith [Real.sqrt_nonneg α₂, Real.sqrt_nonneg α₁]
+  obtain ⟨hm0, _, hlim⟩ := (isProportionalRegime_iff m ![1, α₁, α₂]).mp hprop
+  have hm0_lim : Tendsto (fun n ↦ (m n 0 : ℝ) / (n : ℝ)) atTop (nhds 1) := by
+    simpa using hlim 0
+  have hm1_lim : Tendsto (fun n ↦ (m n 1 : ℝ) / (n : ℝ)) atTop (nhds α₁) := by
+    simpa using hlim 1
+  have hm2_lim : Tendsto (fun n ↦ (m n 2 : ℝ) / (n : ℝ)) atTop (nhds α₂) := by
+    simpa using hlim 2
+  have hop1 : Tendsto (fun n ↦ (stdGaussianMatrix (m n 1) (m n 0)).real
+      {A₁ | ‖A₁.toEuclideanLin.toContinuousLinearMap‖ ≤ (R₁ / 2) * √(n : ℝ)}) atTop (nhds 1) :=
+    tendsto_measureReal_opNorm_le hm1_lim hm0_lim (by rw [Real.sqrt_one]; linarith)
+  have hop2 : Tendsto (fun n ↦ (stdGaussianMatrix (m n 2) (m n 1)).real
+      {A₂ | ‖A₂.toEuclideanLin.toContinuousLinearMap‖ ≤ (R₂ / (2 * R₁)) * √(n : ℝ)})
+      atTop (nhds 1) :=
+    tendsto_measureReal_opNorm_le hm2_lim hm1_lim (by
+      rw [lt_div_iff₀ (by positivity : 0 < 2 * R₁)]; linarith)
+  let μ := fun n ↦ (stdGaussianMatrix (m n 1) (m n 0)).prod (stdGaussianMatrix (m n 2) (m n 1))
+  let S₁ := fun n ↦ ({A₁ : Matrix (Fin (m n 1)) (Fin (m n 0)) ℝ |
+    ‖A₁.toEuclideanLin.toContinuousLinearMap‖ ≤ (R₁ / 2) * √(n : ℝ)} ×ˢ
+    (Set.univ : Set (Matrix (Fin (m n 2)) (Fin (m n 1)) ℝ)))
+  let S₂ := fun n ↦ ((Set.univ : Set (Matrix (Fin (m n 1)) (Fin (m n 0)) ℝ)) ×ˢ
+    {A₂ : Matrix (Fin (m n 2)) (Fin (m n 1)) ℝ |
+      ‖A₂.toEuclideanLin.toContinuousLinearMap‖ ≤ (R₂ / (2 * R₁)) * √(n : ℝ)})
+  let S₃ := fun n ↦ if 0 < m n 0 ∧ 0 < m n 1 ∧ 0 < m n 2
+    then {A : Matrix (Fin (m n 1)) (Fin (m n 0)) ℝ × Matrix (Fin (m n 2)) (Fin (m n 1)) ℝ |
+      c < fRp2Ball mode R₁ R₂ A.1 A.2}
+    else Set.univ
+  have hS₁_m : ∀ n, MeasurableSet (S₁ n) := fun n ↦
+    (measurableSet_opNorm_le _ _ _).prod MeasurableSet.univ
+  have hS₂_m : ∀ n, MeasurableSet (S₂ n) := fun n ↦
+    MeasurableSet.univ.prod (measurableSet_opNorm_le _ _ _)
+  have hS₃_m : ∀ n, MeasurableSet (S₃ n) := fun n ↦ by
+    by_cases hd : 0 < m n 0 ∧ 0 < m n 1 ∧ 0 < m n 2
+    · have : NeZero (m n 0) := ⟨hd.1.ne'⟩
+      have : NeZero (m n 1) := ⟨hd.2.1.ne'⟩
+      have : NeZero (m n 2) := ⟨hd.2.2.ne'⟩
+      have hS3 : S₃ n = {A | c < fRp2Ball mode R₁ R₂ A.1 A.2} := ite_eq_left hd
+      rw [hS3]
+      exact measurableSet_lt measurable_const
+        (measurable_fRp2Ball mode hR₁_pos.le hR₂_pos.le (m n 0) (m n 1) (m n 2))
+    · have hS3 : S₃ n = Set.univ := ite_eq_right hd
+      rw [hS3]; exact MeasurableSet.univ
+  have hS₁_t : Tendsto (fun n ↦ (μ n).real (S₁ n)) atTop (nhds 1) := by
+    refine hop1.congr fun n ↦ ?_
+    simp only [μ, S₁, Measure.real, Measure.prod_prod, measure_univ, mul_one]
+  have hS₂_t : Tendsto (fun n ↦ (μ n).real (S₂ n)) atTop (nhds 1) := by
+    refine hop2.congr fun n ↦ ?_
+    simp only [μ, S₂, Measure.real, Measure.prod_prod, measure_univ, one_mul]
+  have hS₃_t : Tendsto (fun n ↦ (μ n).real (S₃ n)) atTop (nhds 1) := by
+    refine hball.congr' ?_
+    filter_upwards [eventually_dims3_pos hprop hα₁ hα₂] with n hd
+    dsimp only [μ, S₃]; rw [ite_eq_left hd]
+  have hinter : Tendsto (fun n ↦ (μ n).real ((S₁ n ∩ S₂ n) ∩ S₃ n)) atTop (nhds 1) :=
+    tendsto_measureReal_inter_one μ (fun n ↦ S₁ n ∩ S₂ n) S₃
+      (fun n ↦ (hS₁_m n).inter (hS₂_m n)) hS₃_m
+      (tendsto_measureReal_inter_one μ S₁ S₂ hS₁_m hS₂_m hS₁_t hS₂_t) hS₃_t
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hinter tendsto_const_nhds ?_
+    (Eventually.of_forall fun _ ↦ measureReal_le_one)
+  filter_upwards [eventually_dims3_pos hprop hα₁ hα₂] with n hd
+  have : NeZero (m n 0) := ⟨hd.1.ne'⟩
+  have : NeZero (m n 1) := ⟨hd.2.1.ne'⟩
+  have : NeZero (m n 2) := ⟨hd.2.2.ne'⟩
+  refine measureReal_mono fun A ⟨⟨h1, h2⟩, h3⟩ ↦ ?_
+  dsimp only [S₁, S₂, S₃] at h1 h2 h3 ⊢; rw [ite_eq_left hd] at h3
+  simp only [Set.mem_prod, Set.mem_univ, and_true, true_and, Set.mem_ofPred_eq] at h1 h2 h3 ⊢
+  have hm0_sqrt : √(n : ℝ) = √(m n 0 : ℝ) := by rw [hm0 n]
+  have hA₁ : ∀ x : Fin (m n 0) → ℝ,
+      euclNorm (A.1.mulVec x) ≤ (R₁ / 2) * √(m n 0 : ℝ) * euclNorm x := fun x ↦ by
+    rw [hm0_sqrt] at h1
+    exact (euclNorm_mulVec_le_of_opNorm A.1 x).trans
+      (mul_le_mul_of_nonneg_right h1 (euclNorm_nonneg _))
+  have hA₂ : ∀ u : Fin (m n 1) → ℝ,
+      euclNorm (A.2.mulVec u) ≤ (R₂ / (2 * R₁)) * √(m n 0 : ℝ) * euclNorm u := fun u ↦ by
+    rw [hm0_sqrt] at h2
+    exact (euclNorm_mulVec_le_of_opNorm A.2 u).trans
+      (mul_le_mul_of_nonneg_right h2 (euclNorm_nonneg _))
+  have hmin := min_fRp2Ball_le_fRp2 mode hR₁_pos hR₂_pos A.1 A.2 hA₁ hA₂
+  have hpos_min : 0 < min c (min (R₁ / 2) (R₂ / 2)) :=
+    lt_min hc (lt_min (half_pos hR₁_pos) (half_pos hR₂_pos))
+  exact lt_of_lt_of_le (lt_of_lt_of_le hpos_min (min_le_min h3.le le_rfl)) hmin
+
+/-- Measurable equivalence splitting a 2-layer weight tuple `W` into `(W 0, W 1)` and preserving
+`matrixChainMeasure dims (fun _ ↦ 1)`. -/
+theorem measurePreserving_two_matrixChainMeasure (dims : Fin 3 → ℕ) :
+    MeasurePreserving (fun W : (l : Fin 2) → Matrix (Fin (dims l.succ)) (Fin (dims l.castSucc)) ℝ ↦
+        (W 0, W 1))
+      (matrixChainMeasure dims (fun _ ↦ 1))
+      ((stdGaussianMatrix (dims 1) (dims 0)).prod (stdGaussianMatrix (dims 2) (dims 1))) := by
+  let α : Fin 2 → Type := fun l ↦ Matrix (Fin (dims l.succ)) (Fin (dims l.castSucc)) ℝ
+  let μl : (l : Fin 2) → Measure (α l) :=
+    fun l ↦ scaledGaussianMatrix (dims l.succ) (dims l.castSucc) 1
+  let e : ((l : Fin 2) → α l) ≃ᵐ α 0 × α 1 :=
+    { toFun := fun W ↦ (W 0, W 1)
+      invFun := fun p ↦ Fin.cases p.1 (Fin.cases p.2 fun i ↦ i.elim0)
+      left_inv := fun W ↦ funext fun l ↦ by fin_cases l <;> rfl
+      right_inv := fun p ↦ Prod.ext rfl rfl
+      measurable_toFun := (measurable_pi_apply 0).prodMk (measurable_pi_apply 1)
+      measurable_invFun := by
+        refine measurable_pi_iff.mpr fun l ↦ ?_
+        fin_cases l
+        · exact measurable_fst
+        · exact measurable_snd }
+  have hinv : MeasurePreserving e.symm ((μl 0).prod (μl 1)) (Measure.pi μl) := by
+    refine ⟨e.symm.measurable, (Measure.pi_eq fun s hs ↦ ?_).symm⟩
+    have hpre : e.symm ⁻¹' (Set.univ.pi s) = s 0 ×ˢ s 1 := by
+      ext ⟨A₁, A₂⟩
+      simp only [Set.mem_preimage, Set.mem_univ_pi, Set.mem_prod]
+      dsimp only [e]
+      exact ⟨fun h ↦ ⟨h 0, h 1⟩, fun ⟨h0, h1⟩ l ↦ by
+        fin_cases l
+        · exact h0
+        · exact h1⟩
+    rw [Measure.map_apply e.symm.measurable (MeasurableSet.univ_pi hs), hpre, Measure.prod_prod,
+      Fin.prod_univ_two]
+  have h0 : μl 0 = stdGaussianMatrix (dims 1) (dims 0) := by simp [μl, scaledGaussianMatrix_one]
+  have h1 : μl 1 = stdGaussianMatrix (dims 2) (dims 1) := by simp [μl, scaledGaussianMatrix_one]
+  simpa [matrixChainMeasure_def, μl, h0, h1, e] using hinv.symm e.symm
+
+/-- Measurability of `{A | 0 < fRp2 mode A.1 A.2}` for positive dimensions. -/
+theorem measurableSet_fRp2_pos (mode : InjectivityMode) (n m₁ m₂ : ℕ)
+    [NeZero n] [NeZero m₁] [NeZero m₂] :
+    MeasurableSet {A : Matrix (Fin m₁) (Fin n) ℝ × Matrix (Fin m₂) (Fin m₁) ℝ |
+      0 < fRp2 mode A.1 A.2} := by
+  have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (NeZero.pos n)
+  have hsn_pos : 0 < √(n : ℝ) := Real.sqrt_pos.mpr hn_pos
+  have hle_iff (c : ℝ) (A₁ : Matrix (Fin m₁) (Fin n) ℝ) (A₂ : Matrix (Fin m₂) (Fin m₁) ℝ) :
+      c ≤ fRp2 mode A₁ A₂ ↔ ∀ k : ℕ, c ≤ fRp2Ball mode (k : ℝ) (k : ℝ) A₁ A₂ := by
+    let S : Set ℝ := {v : ℝ | ∃ (x : Fin n → ℝ) (z : Fin m₁ → ℝ) (t : Fin m₂ → ℝ),
+      euclNorm x = 1 ∧ fInj mode n t < 0 ∧
+      v = euclNorm (A₁.mulVec x - z) + (√(n : ℝ))⁻¹ * euclNorm (A₂.mulVec (reluVec z) - t)}
+    let Sball (k : ℕ) : Set ℝ := {v : ℝ | ∃ (x : Fin n → ℝ) (z : Fin m₁ → ℝ) (t : Fin m₂ → ℝ),
+      euclNorm x = 1 ∧ euclNorm z ≤ (k : ℝ) * √(n : ℝ) ∧ euclNorm t ≤ (k : ℝ) * (n : ℝ) ∧
+      fInj mode n t < 0 ∧
+      v = euclNorm (A₁.mulVec x - z) + (√(n : ℝ))⁻¹ * euclNorm (A₂.mulVec (reluVec z) - t)}
+    have hSball_ne (k : ℕ) : (Sball k).Nonempty := by
+      refine ⟨_, Pi.single 0 1, 0, 0, by simp [euclNorm_def, Pi.single_apply], ?_, ?_,
+        fInj_zero_lt_zero mode n m₂, rfl⟩ <;> rw [euclNorm_zero] <;> positivity
+    have hSne : S.Nonempty := by
+      obtain ⟨v, x, z, t, hx, _, _, hfi, hv⟩ := hSball_ne 0
+      exact ⟨v, x, z, t, hx, hfi, hv⟩
+    have hSbdd : BddBelow S := ⟨0, fun _ ⟨_, _, _, _, _, hv⟩ ↦ by
+      rw [hv]; exact add_nonneg (euclNorm_nonneg _)
+        (mul_nonneg (inv_nonneg.mpr hsn_pos.le) (euclNorm_nonneg _))⟩
+    constructor
+    · intro hc k
+      have hle_inf : sInf S ≤ sInf (Sball k) :=
+        csInf_le_csInf hSbdd (hSball_ne k) fun _ ⟨x, z, t, hx, _, _, hfi, hv⟩ ↦
+          ⟨x, z, t, hx, hfi, hv⟩
+      rw [fRp2_eq_sInf_norm] at hc
+      rw [fRp2Ball_eq_sInf_norm]
+      exact hc.trans (mul_le_mul_of_nonneg_left hle_inf (inv_nonneg.mpr hsn_pos.le))
+    · intro hall
+      rw [fRp2_eq_sInf_norm]
+      have hle_sInf : c * √(n : ℝ) ≤ sInf S := by
+        refine le_csInf hSne ?_
+        rintro v ⟨x, z, t, hx, hfi, rfl⟩
+        obtain ⟨k, hk⟩ := exists_nat_ge (max (euclNorm z / √(n : ℝ)) (euclNorm t / (n : ℝ)))
+        have hk1 : euclNorm z ≤ (k : ℝ) * √(n : ℝ) :=
+          (div_le_iff₀ hsn_pos).mp ((le_max_left _ _).trans hk)
+        have hk2 : euclNorm t ≤ (k : ℝ) * (n : ℝ) :=
+          (div_le_iff₀ hn_pos).mp ((le_max_right _ _).trans hk)
+        have hball_k := hall k
+        rw [fRp2Ball_eq_sInf_norm] at hball_k
+        have hcs : c * √(n : ℝ) ≤ sInf (Sball k) := by
+          calc c * √(n : ℝ) ≤ ((√(n : ℝ))⁻¹ * sInf (Sball k)) * √(n : ℝ) :=
+                mul_le_mul_of_nonneg_right hball_k hsn_pos.le
+            _ = sInf (Sball k) := by field_simp [hsn_pos.ne']
+        have hSball_bdd : BddBelow (Sball k) := ⟨0, fun _ ⟨_, _, _, _, _, _, _, hv⟩ ↦ by
+          rw [hv]; exact add_nonneg (euclNorm_nonneg _)
+            (mul_nonneg (inv_nonneg.mpr hsn_pos.le) (euclNorm_nonneg _))⟩
+        exact hcs.trans (csInf_le hSball_bdd ⟨x, z, t, hx, hk1, hk2, hfi, rfl⟩)
+      calc c = (√(n : ℝ))⁻¹ * (c * √(n : ℝ)) := by field_simp [hsn_pos.ne']
+        _ ≤ (√(n : ℝ))⁻¹ * sInf S :=
+            mul_le_mul_of_nonneg_left hle_sInf (inv_nonneg.mpr hsn_pos.le)
+  have hset : {A : Matrix (Fin m₁) (Fin n) ℝ × Matrix (Fin m₂) (Fin m₁) ℝ |
+        0 < fRp2 mode A.1 A.2} =
+      ⋃ r : ℕ, ⋂ k : ℕ, {A | ((r : ℝ) + 1)⁻¹ ≤ fRp2Ball mode (k : ℝ) (k : ℝ) A.1 A.2} := by
+    ext A; simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_iInter, ← hle_iff]
+    exact ⟨fun h ↦ exists_nat_one_div_lt h |>.imp fun r hr ↦ by simpa [one_div] using hr.le,
+      fun ⟨r, hr⟩ ↦ lt_of_lt_of_le (by positivity) hr⟩
+  rw [hset]
+  exact MeasurableSet.iUnion fun r ↦ MeasurableSet.iInter fun k ↦
+    measurableSet_le measurable_const (measurable_fRp2Ball mode (Nat.cast_nonneg k)
+      (Nat.cast_nonneg k) n m₁ m₂)
+
+/-- **Theorem 1 (`thm:thm1`, `(eq:ta17)`)**: Under a proportional regime `m` with positive
+expansion ratios `α₁, α₂ > 0`, typically injective first-layer subnetwork, convergent
+ball-regularized random dual expectation `𝔼[fRd2Ball]`, and positive limit `0 < phi0_2Ball`
+for radii `R₁ > 2(√α₁ + 1)` and `R₂ > 2 R₁ (√α₂ + √α₁)`, the 2-layer Gaussian ReLU network
+is typically injective in `mode`. -/
+theorem isTypicallyInjectiveByMode_two_of_phi0_2Ball_pos (mode : InjectivityMode)
+    {α₁ α₂ R₁ R₂ : ℝ} (hα₁ : 0 < α₁) (hα₂ : 0 < α₂)
+    (hR₁ : 2 * (√α₁ + 1) < R₁) (hR₂ : 2 * R₁ * (√α₂ + √α₁) < R₂)
+    {m : ℕ → Fin 3 → ℕ} (hprop : IsProportionalRegime m ![1, α₁, α₂])
+    (hPrev : IsTypicallyInjectiveByMode mode (fun n j ↦ m n j.castSucc))
+    (hconv : ∃ L : ℝ, Tendsto (fun n ↦ ∫ G, fRd2Ball mode R₁ R₂ G
+      ∂gaussianDual2Measure (m n 0) (m n 1) (m n 2)) atTop (nhds L))
+    (hphi : 0 < phi0_2Ball mode R₁ R₂ m) :
+    IsTypicallyInjectiveByMode mode m := by
+  have hR₁_nn : 0 ≤ R₁ := by nlinarith [Real.sqrt_nonneg α₁]
+  have hR₂_nn : 0 ≤ R₂ := by nlinarith [Real.sqrt_nonneg α₂, Real.sqrt_nonneg α₁]
+  obtain ⟨hm0, _, _⟩ := (isProportionalRegime_iff m ![1, α₁, α₂]).mp hprop
+  have hball := tendsto_measureReal_fRp2Ball_gt_pos mode hR₁_nn hR₂_nn hprop hα₁ hα₂ hconv hphi
+  have hprod := tendsto_measureReal_fRp2_pos_of_ball mode
+    (by positivity : 0 < phi0_2Ball mode R₁ R₂ m / 4) hα₁ hα₂ hR₁ hR₂ hprop hball
+  refine isTypicallyInjectiveByMode_two_of_fRp2_pos mode hm0 hPrev (hprod.congr' ?_)
+  filter_upwards [eventually_dims3_pos hprop hα₁ hα₂] with n hd
+  have : NeZero (m n 0) := ⟨hd.1.ne'⟩
+  have : NeZero (m n 1) := ⟨hd.2.1.ne'⟩
+  have : NeZero (m n 2) := ⟨hd.2.2.ne'⟩
+  exact (measurePreserving_two_matrixChainMeasure (m n)).measureReal_preimage
+    (measurableSet_fRp2_pos mode (m n 0) (m n 1) (m n 2)).nullMeasurableSet |>.symm
+
+end
+
+end Papers.arxiv_2412_19677

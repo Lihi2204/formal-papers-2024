@@ -1,0 +1,59 @@
+# Quantitative Asymptotic Regularity of the VAM Iteration with Error Terms for $m$-Accretive Operators in Banach Spaces
+
+Lean 4 formalization of **Paulo Firmino and Laurențiu Leuștean**, *"Quantitative asymptotic regularity of the VAM iteration with error terms for $m$-accretive operators in Banach spaces"*, `arXiv:2402.17947v1` (`arXiv:2402.17947`, submitted 2024-02-27).
+
+## Formalization Notes
+
+Source inspected: Paulo Firmino and Laurențiu Leuștean, *"Quantitative asymptotic regularity of the VAM iteration with error terms for $m$-accretive operators in Banach spaces"*, `arXiv:2402.17947v1` (`arXiv:2402.17947`, submitted 2024-02-27), `main.tex`.
+
+### 1. Theorem 5.4 and Inexact HPPA Specialization — Error-Summability / Iterate-Boundedness Hypothesis
+
+- **Source location (`arXiv:2402.17947v1`)**: Section 5, Theorem 5.4 (`main.tex`, lines 562–629, specifically lines 563–564 and line 589), together with the corresponding specialization to the inexact HPPA iteration in Subsection 5.2 (`main.tex`, lines 735–738).
+- **Observation**:
+  In Theorem 5.4, the explicit assumption on the error sequence $(e_n)$ is `(H2e_n)` ($\lim_{n \to \infty} \|e_n\| = 0$ with rate of convergence $\theta_2$). At the same time, line 564 asks for $K_z \in \mathbb{N}^*$ satisfying inequality Eq. (12) (`main.tex`, line 481),
+  $$K_z \ge \max\left\{\|x - z\|, \frac{\|f(z) - z\|}{1 - \alpha}\right\} + \left\lceil \sum_{i=0}^{\theta_1(0)} \|e_i\| \right\rceil + 1,$$
+  which involves the Cauchy modulus $\theta_1$ from `(H1e_n)` ($\sum_{n=0}^\infty \|e_n\| < \infty$ with Cauchy modulus $\theta_1$), and line 589 of the proof invokes Lemma 4.3(i) (which requires `(H3e_n)`, i.e., an upper bound $E \in \mathbb{N}^*$ on $\sum_{n=0}^\infty \|e_n\|$) to deduce $K_{z,n} \le K_z$ and hence $\|J_{\lambda_n}^A x_n - f(x_n)\| \le 2 K_z$.
+
+  When `(H2e_n)` holds without $\sum_{n=0}^\infty \|e_n\| < \infty$, the VAMe trajectory $(x_n)$ can still be asymptotically regular with an explicit rate $\Phi$, while $\|x_n - z\|$ grows unboundedly so that $\alpha_n \|J_{\lambda_n}^A x_n - f(x_n)\|$ decays more slowly than $\alpha_n$ and $\|e_n\|$. In that regime, the quantitative formulas
+  $$\Psi(k) = \max\{\sigma_3(6 K_z (k + 1) - 1),\, \Phi(3 k + 2),\, \theta_2(3 k + 2)\}$$
+  and
+  $$\Theta_m(k) = \max\{N_\Lambda,\, \Psi(\Lambda_m \Lambda (k + 1) - 1),\, \Psi(2 k + 1)\}$$
+  need not be rates of $(J_{\lambda_n}^A)$- or $J_{\lambda_m}^A$-asymptotic regularity for any choice of $K_z \in \mathbb{N}^*$. (By contrast, the qualitative counterpart in Corollary 5.6, `main.tex` lines 656–663, remains valid as stated without assuming $\sum_{n=0}^\infty \|e_n\| < \infty$, via the one-step estimate $(1 - \alpha)\alpha_n \|x_n - z\| \le \|x_{n+1} - x_n\| + \alpha_n \|f(z) - z\| + \|e_n\|$.)
+- **Formalized counterexample**:
+  `Papers.arxiv_2402_17947.exists_counterexample_vame_resolvent_rate_without_summable_error` in `Papers/arxiv-2402.17947/AsymptoticRegularity.lean` constructs, on the complete real normed (Hilbert/Banach) space `EuclideanSpace ℝ (Fin 2)`, an $m$-accretive normal-cone operator $A$ with $0 \in \mathrm{zer} A$, a $\frac{112}{113}$-contraction $f$, constant stepsizes $\lambda_n = 1$ satisfying `(H2λ_n)` with $\Lambda = 1$, $N_\Lambda = 0$, and $\Lambda_0 = 1$, weights $\alpha_n = (n + 1)^{-3/4} \in (0, 1]$ satisfying `(H3α_n)` with rate $\sigma_3$, and an error sequence $(e_n)$ satisfying `(H2e_n)` with rate $\theta_2$ and $\sum_{n=0}^\infty \|e_n\| = \infty$, such that $(x_n)$ is asymptotically regular with explicit rate $\Phi$, yet for every $K_z \in \mathbb{N}^*$, neither `vamePsi Kz σ₃ Φ θ₂` nor `vameTheta 0 1 1 (vamePsi Kz σ₃ Φ θ₂)` is a rate of $(J_{\lambda_n}^A)$- or $J_{\lambda_0}^A$-asymptotic regularity.
+- **Formalized amended statements**:
+  `Papers/arxiv-2402.17947/AsymptoticRegularity.lean` proves all three natural amended versions of Theorem 5.4 (and their inexact-HPPA specializations in `isRateOfFamilyAsymptoticRegularity_hppaIter*` and `isRateOfMapAsymptoticRegularity_hppaIter*`), preserving the exact formulas $\Psi$ and $\Theta_m$:
+  1. **Uniform iterate-bound form** (`isRateOfFamilyAsymptoticRegularity_vameIter_of_vameBoundSeq_le` and `isRateOfMapAsymptoticRegularity_vameIter_of_vameBoundSeq_le`): assuming `∀ n, vameBoundSeq α f eSeq x z n ≤ (Kz : ℝ)`.
+  2. **`(H3e_n)` form** (`isRateOfFamilyAsymptoticRegularity_vameIter_of_isH3Error` and `isRateOfMapAsymptoticRegularity_vameIter_of_isH3Error`): assuming `IsH3Error eSeq E` and $K_z \ge \max\{\|x - z\|, \|f(z) - z\| / (1 - \alpha)\} + E$, directly matching Lemma 4.3(i) as invoked at line 589 (and as applied in Proposition 5.10).
+  3. **`(H1e_n)` form** (`isRateOfFamilyAsymptoticRegularity_vameIter` and `isRateOfMapAsymptoticRegularity_vameIter`): assuming `IsH1Error eSeq θ₁` so that Eq. (12) is well-defined and implies $K_{z,n} \le K_z$ via Lemma 4.3.
+
+## Source & Attribution
+
+- **Title**: *Quantitative asymptotic regularity of the VAM iteration with error terms for m-accretive operators in Banach spaces*
+- **Author(s)**: Paulo Firmino, Laurentiu Leustean
+- **Copyright**: Copyright © 2024 Paulo Firmino, Laurentiu Leustean (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2402.17947 (`arXiv:2402.17947v1` / `arXiv:2402.17947`); arXiv math.OC (2024)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+Every definition, lemma, proposition, theorem, remark, and corollary across Sections 1–5 of `arXiv:2402.17947v1` is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no imported megatheorems, no open-conjecture hypotheses, and no omitted sections.
+
+- **Carriers and generality**: Accretive and $m$-accretive set-valued operators $A : X \to \mathcal{P}(X)$ and their single-valued resolvents $J_\gamma^A = (\mathrm{Id} + \gamma A)^{-1}$ are formalized over real normed and Banach spaces in `PaperLib.Optimization.MonotoneOperator.Accretive`. All positive bounds and asymptotic-regularity theorems in Sections 4 and 5 hold over arbitrary real normed vector spaces without requiring completeness, and therefore apply immediately to every real Banach space.
+- **Intended-domain non-vacuity**: `lp_one_vame_joint_nonvacuity_witness` in `LinearRates.lean` instantiates the VAMe framework and parameter hypotheses simultaneously on the infinite-dimensional non-Hilbert Banach sequence space $\ell^1(\mathbb{N})$ (`lp (fun _ : ℕ ↦ ℝ) 1`) with a nonlinear $m$-accretive operator possessing multiple distinct zeros, a non-constant contraction, and nonzero error sequence; `vam_subset_nonMAccretive_witness` in `VAMIteration.lean` instantiates the subset-$C$ accretive VAM framework on an accretive operator that is not $m$-accretive.
+- **Statement discrepancy note**: Theorem 5.4 and its inexact-HPPA specialization in Subsection 5.2 reference the error-bound inequality Eq. (12) (involving $\theta_1(0)$ from `(H1e_n)`) and apply Lemma 4.3(i) (`(H3e_n)`) while explicitly assuming only `(H2e_n)` ($\lim_{n\to\infty} \|e_n\| = 0$). `AsymptoticRegularity.lean` establishes a standing-assumption-compliant counterexample on `EuclideanSpace ℝ (Fin 2)` when $\sum_{n=0}^\infty \|e_n\| = \infty$ together with three sharp amended forms (under a uniform bound on $K_{z,n}$, under `(H3e_n)`, and under `(H1e_n)`), and proves qualitative Corollary 5.6 unconditionally as stated. See `## Formalization Notes` for details.
+
+## Section-to-Module Mapping
+
+All paper-specific declarations live in `namespace Papers.arxiv_2402_17947` and are re-exported by `Papers/arxiv-2402.17947.lean`:
+
+| Paper Section | Module | Main Formalized Results |
+|:--- |:--- |:--- |
+| Section 2 (Preliminaries) | `PaperLib/Optimization/MonotoneOperator/Accretive.lean`, `Papers/arxiv-2402.17947/VAMeBounds.lean` | Set-valued operator domain, range, zero set, accretive & $m$-accretive operators (`IsAccretive`, `IsMAccretive`), resolvent nonexpansiveness, fixed-point / zero-set equality, resolvent identity Eq. (2), and stepsize perturbation inequality Eq. (3) (`accretive_resolvent_combo_mem_and_eq`, `accretive_norm_resolvent_sub_le`, `mAccretive_resolvent_combo_eq`, `mAccretive_norm_resolvent_sub_le`) |
+| Section 3 & Subsection 4.1 (Quantitative notions, real-sequence lemmas & parameter hypotheses) | `Papers/arxiv-2402.17947/QuantitativeLemmas.lean` | Qualitative-iff-quantitative characterizations, rates of $T$- and $(T_n)$-asymptotic regularity (`IsRateOfMapAsymptoticRegularity`, `IsRateOfFamilyAsymptoticRegularity`), Lemma 3.1 (`sub_two_le_of_isRateOfDivergence`), Lemma 3.2 (`isCauchyModulus_nat_linearComb`), Proposition 3.3 (`isRateOfConvergence_xu_additive`), Lemma 3.4 (`sabach_shtern_bound`), hypotheses `(H1α_n)`–`(H3e_n)`, Lemma 4.3(ii) (`IsH1Error.isH2Error`, `IsH1Error.isH3Error`), and Lemma 4.4 (`IsH2Lambda.isH1Lambda`, `IsH2Lambda.isH1StarLambda`) |
+| Section 4 (VAMe iteration & quantitative bounds) | `Papers/arxiv-2402.17947/VAMeBounds.lean` | VAMe (`vameIter`), VAM (`vamIter`, `vamSubsetIter`), and HPPA (`hppaIter`, `exactHppaIter`) iterations, $K_{z,n}$ (`vameBoundSeq`), Lemma 4.1 (`norm_vameIter_and_apply_sub_zero_le`, `norm_vameIter_succ_sub_le`, `norm_resolvent_vameIter_sub_zero_le`, `norm_resolvent_vameIter_sub_self_and_apply_le`), Proposition 4.2 (`norm_vameIter_add_two_sub_add_one_le`, `norm_vameIter_add_two_sub_add_one_star_le`), Lemma 4.3(i) (`vameBoundSeq_le_of_isH3Error`), and subset-$C$ accretive VAM analogues |
+| Section 5 & Subsection 5.2 (Main VAMe & inexact HPPA rates, qualitative corollaries) | `Papers/arxiv-2402.17947/AsymptoticRegularity.lean` | Theorem 5.1 (`isRateOfAsymptoticRegularity_vameIter`), Remarks 5.2–5.3 (`isRateOfAsymptoticRegularity_vameIter_star`, `isRateOfAsymptoticRegularity_vameIter_of_isH2Lambda_isH3Lambda`), amended Theorem 5.4 (`isRateOfFamilyAsymptoticRegularity_vameIter*`, `isRateOfMapAsymptoticRegularity_vameIter*`) and counterexample (`exists_counterexample_vame_resolvent_rate_without_summable_error`), Corollaries 5.5–5.6 (`tendsto_norm_vameIter_sub_succ_zero`, `tendsto_norm_vameIter_sub_resolvent_zero`, `tendsto_norm_vameIter_sub_resolvent_const_zero`), and inexact HPPA specializations |
+| Subsections 5.1 & 5.2 (Exact VAM, subset-$C$ accretive VAM & exact HPPA rates) | `Papers/arxiv-2402.17947/VAMIteration.lean` | Proposition 5.7 (`isRateOfAsymptoticRegularity_vamIter`) + Remark 5.2/5.3 variants, Proposition 5.8 (`isRateOfFamilyAsymptoticRegularity_vamIter`, `isRateOfMapAsymptoticRegularity_vamIter`), VAM qualitative corollaries, subset-$C$ accretive VAM Propositions 5.7–5.8 (`isRateOfAsymptoticRegularity_vamSubsetIter` et seq.), and exact HPPA specializations (`isRateOfAsymptoticRegularity_exactHppaIter` et seq.) |
+| Subsection 5.3 (Linear rates for concrete parameter schedules) | `Papers/arxiv-2402.17947/LinearRates.lean` | Step schedule $\alpha_n = \frac{2}{(1-\alpha)(n+J)}$ (`linearStepJ`, `linearAlphaSeq`), Subsection 5.3.1 linear rates $\Phi_0, \Psi_0$ (`isRateOfAsymptoticRegularity_vamIter_linearConst`, `isRateOfMapAsymptoticRegularity_vamIter_linearConst`), Subsection 5.3.2 Propositions 5.9–5.10 (`norm_vameIter_succ_sub_linearVar_le`, `isRateOfAsymptoticRegularity_vameIter_linearVar`, `isRateOfFamilyAsymptoticRegularity_vameIter_linearVar`, `isRateOfMapAsymptoticRegularity_vameIter_linearVar`), and $\ell^1(\mathbb{N})$ non-vacuity witness (`lp_one_vame_joint_nonvacuity_witness`) |

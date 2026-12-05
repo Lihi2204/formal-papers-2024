@@ -1,0 +1,623 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Eugene Kogan, "The exact travelling wave
+   solutions of a KPP equation", arXiv:2410.12873 (v1), https://arxiv.org/abs/2410.12873, DOI:
+   https://doi.org/10.3390/sym1010000. Original paper copyright (c) 2024 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.LHopital
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+/-!
+# Large-Speed Perturbation Expansion for the KPP Abel Equation
+
+Formalizes Appendix C (`\label{per}`, `\ref{ex}`–`\ref{eq2}`) of Eugene Kogan, "The exact
+travelling wave solutions of a KPP equation" (`arXiv:2410.12873v1`):
+
+* The recursive coefficient hierarchy `p^{(1)}(u) = -F(u)` and
+  `p^{(k)}(u) = -∑_{m=1}^{k-1} p^{(m)}(u) (p^{(k-m)})'(u)` (`\ref{qp1}`), its explicit second
+  term `p^{(2)}(u) = -F(u) F'(u)`, and the exact formal-series residual identity showing that the
+  `N`-term odd-power truncation `p_N(u) = ∑_{k=1}^N c^{-(2k-1)} p^{(k)}(u)` cancels all powers
+  `c^0, c^{-2}, …, c^{-(2N-2)}` in `p_N(u) p_N'(u) + c p_N(u) + F(u)`.
+* Differentiation of the second-order implicit quadrature relation
+  `ξ / c = -∫_{u₀}^u ds / F(s) + (1 / c) log |F(u)|` (`\ref{p7}`) yielding `\ref{p}`.
+* Specialization to the Fisher nonlinearity `F(u) = u (1 - u)` (`\ref{eq}`, `\ref{eq2}`),
+  including the derivative of the implicit equation and the `O(1 / c^2)` asymptotic residual of the
+  explicit two-term expansion.
+
+## Main declarations
+
+* `Papers.arxiv_2410_12873.largeSpeedCoeff`: recursive coefficients `p^{(k)}` in powers of
+  `1 / c`.
+* `Papers.arxiv_2410_12873.largeSpeedTrunc_abel_residual`: exact formal-series cancellation of all
+  terms up to `O(c^{-2N})` in `p_N p_N' + c p_N + F`.
+* `Papers.arxiv_2410_12873.hasDerivAt_largeSpeedQuadrature`: derivative of the second-order
+  implicit quadrature formula `\ref{p7}`.
+* `Papers.arxiv_2410_12873.fisherPerturbSol_implicit_asymptotic`: exact `O(1 / c^2)` asymptotic
+  residual for the two-term Fisher wave profile.
+
+## Source correspondence
+
+* Appendix C (`\label{per}`, `\ref{ex}`–`\ref{eq2}`, lines 525–589): `largeSpeedCoeff`,
+  `largeSpeedTrunc`, `largeSpeedTrunc_abel_residual`, `largeSpeedQuadrature`,
+  `hasDerivAt_largeSpeedQuadrature`, `fisherImplicitLHS`, `fisherPerturbSol`,
+  `fisherPerturbSol_implicit_asymptotic`.
+-/
+
+open Filter MeasureTheory Set
+open scoped Topology
+
+namespace Papers.arxiv_2410_12873
+
+public section
+
+/-! ### Appendix C: Large-speed perturbation hierarchy -/
+
+/-- Recursive coefficient functions `p^{(k)}(u)` in the large-speed expansion
+`p(u) = ∑_{k ≥ 1} c^{-k} p^{(k)}(u)` (`\ref{qp1}`). For `k = 0`, returns `0`. -/
+noncomputable def largeSpeedCoeff (F : ℝ → ℝ) : ℕ → ℝ → ℝ
+  | 0 => fun _ ↦ 0
+  | 1 => fun u ↦ -F u
+  | k + 2 => fun u ↦
+      -∑ m ∈ (Finset.Icc 1 (k + 1)).attach,
+        largeSpeedCoeff F m.1 u * deriv (largeSpeedCoeff F (k + 2 - m.1)) u
+termination_by k => k
+decreasing_by
+  · have hm := Finset.mem_Icc.mp m.2
+    omega
+  · have hm := Finset.mem_Icc.mp m.2
+    omega
+
+@[simp]
+theorem largeSpeedCoeff_zero (F : ℝ → ℝ) (u : ℝ) : largeSpeedCoeff F 0 u = 0 := by
+  simp [largeSpeedCoeff]
+
+@[simp]
+theorem largeSpeedCoeff_one (F : ℝ → ℝ) (u : ℝ) : largeSpeedCoeff F 1 u = -F u := by
+  simp [largeSpeedCoeff]
+
+theorem largeSpeedCoeff_succ_succ (F : ℝ → ℝ) (k : ℕ) (u : ℝ) :
+    largeSpeedCoeff F (k + 2) u =
+      -∑ m ∈ Finset.Icc 1 (k + 1),
+        largeSpeedCoeff F m u * deriv (largeSpeedCoeff F (k + 2 - m)) u := by
+  rw [largeSpeedCoeff]
+  dsimp only
+  congr 1
+  exact Finset.sum_attach (Finset.Icc 1 (k + 1))
+    (fun m ↦ largeSpeedCoeff F m u * deriv (largeSpeedCoeff F (k + 2 - m)) u)
+
+/-- Explicit second-order coefficient `p^{(2)}(u) = -F(u) F'(u)`. -/
+theorem largeSpeedCoeff_two {F : ℝ → ℝ} (u : ℝ) :
+    largeSpeedCoeff F 2 u = -F u * deriv F u := by
+  rw [largeSpeedCoeff_succ_succ]
+  simp only [Finset.Icc_self, Finset.sum_singleton, largeSpeedCoeff_one]
+  have h1 : largeSpeedCoeff F 1 = fun x ↦ -F x := by
+    ext x
+    exact largeSpeedCoeff_one F x
+  rw [h1]
+  have hneg : deriv (fun x ↦ -F x) u = -deriv F u := deriv.fun_neg
+  rw [hneg]
+  ring
+
+/-- `N`-term truncation `p_N(u) = ∑_{k=1}^N c^{-(2k-1)} p^{(k)}(u)` of the large-speed series
+(`\ref{ex}`). Note: in `p p_u + c p = -F(u)`, balancing `c p` against `p p_u` advances the exponent
+of `1 / c` by `2` at each step (`c^{-1}, c^{-3}, c^{-5}, …`), whereas `\ref{ex}` writes `c^{-k}`. -/
+noncomputable def largeSpeedTrunc (F : ℝ → ℝ) (N : ℕ) (c u : ℝ) : ℝ :=
+  ∑ k ∈ Finset.Icc 1 N, c⁻¹ ^ (2 * k - 1) * largeSpeedCoeff F k u
+
+@[simp]
+theorem largeSpeedTrunc_apply (F : ℝ → ℝ) (N : ℕ) (c u : ℝ) :
+    largeSpeedTrunc F N c u = ∑ k ∈ Finset.Icc 1 N, c⁻¹ ^ (2 * k - 1) * largeSpeedCoeff F k u := by
+  unfold largeSpeedTrunc
+  rfl
+
+theorem largeSpeedTrunc_def (F : ℝ → ℝ) (N : ℕ) (c : ℝ) :
+    largeSpeedTrunc F N c =
+      fun u ↦ ∑ k ∈ Finset.Icc 1 N, c⁻¹ ^ (2 * k - 1) * largeSpeedCoeff F k u := by
+  ext u
+  exact largeSpeedTrunc_apply F N c u
+
+/-- Counterexample showing that the paper's `c^{-k}` series `\ref{ex}`
+(`p(u) = ∑_{k=1}^N c^{-k} p^{(k)}(u)`) fails to cancel the `O(1 / c)` term in `p p_u + c p + F(u)`
+for `N = 2` on the Fisher reaction `F(u) = u (1 - u)` at `u = 1 / 4` and `c = 10` (residual
+`159 / 160000 ≠ 0`, with an uncanceled `-F(u) F'(u) / c = -3 / 320` term). -/
+theorem largeSpeed_paper_exponent_counterexample :
+    let F : ℝ → ℝ := fun u ↦ u * (1 - u)
+    let p_paper : ℝ → ℝ := fun u ↦ (10 : ℝ)⁻¹ * (-F u) + (10 : ℝ)⁻¹ ^ 2 * (-F u * (1 - 2 * u))
+    p_paper (1 / 4) * deriv p_paper (1 / 4) + 10 * p_paper (1 / 4) + F (1 / 4) ≠ 0 := by
+  dsimp only
+  have hderiv : HasDerivAt
+      (fun u : ℝ ↦ (10 : ℝ)⁻¹ * -(u * (1 - u)) + (10 : ℝ)⁻¹ ^ 2 * (-(u * (1 - u)) * (1 - 2 * u)))
+      ((10 : ℝ)⁻¹ * -(1 * (1 - (1 / 4 : ℝ)) + (1 / 4 : ℝ) * (-1)) +
+        (10 : ℝ)⁻¹ ^ 2 * (-(1 * (1 - (1 / 4 : ℝ)) + (1 / 4 : ℝ) * (-1)) * (1 - 2 * (1 / 4 : ℝ)) +
+          -((1 / 4 : ℝ) * (1 - (1 / 4 : ℝ))) * (-2))) (1 / 4 : ℝ) := by
+    have hid : HasDerivAt (fun x : ℝ ↦ x) 1 (1 / 4 : ℝ) := hasDerivAt_id (1 / 4 : ℝ)
+    have hsub1 : HasDerivAt (fun x : ℝ ↦ 1 - x) (-1) (1 / 4 : ℝ) := by
+      simpa using hid.const_sub (1 : ℝ)
+    have hF : HasDerivAt (fun x : ℝ ↦ x * (1 - x))
+        (1 * (1 - (1 / 4 : ℝ)) + (1 / 4 : ℝ) * (-1)) (1 / 4 : ℝ) := hid.mul hsub1
+    have hsub2 : HasDerivAt (fun x : ℝ ↦ 1 - 2 * x) (-2) (1 / 4 : ℝ) := by
+      simpa using (hid.const_mul (2 : ℝ)).const_sub (1 : ℝ)
+    exact (hF.neg.const_mul (10 : ℝ)⁻¹).add ((hF.neg.mul hsub2).const_mul ((10 : ℝ)⁻¹ ^ 2))
+  rw [hderiv.deriv]
+  norm_num
+
+/-- Exact formal-series cancellation for the `N`-term truncation `p_N(u)` (`\ref{ex}`, `\ref{qp1}`):
+in `p_N(u) p_N'(u) + c p_N(u) + F(u)`, every term of order `c^0, c^{-2}, …, c^{-(2N-2)}` vanishes
+identically, leaving only pairs `(m, j)` with `m + j ≥ N + 1`
+(each carrying `c^{-(2(m + j) - 2)}`). -/
+theorem largeSpeedTrunc_abel_residual {F : ℝ → ℝ}
+    (hdiff : ∀ k : ℕ, Differentiable ℝ (largeSpeedCoeff F k))
+    {N : ℕ} (hN : 1 ≤ N) {c : ℝ} (hc : c ≠ 0) (u : ℝ) :
+    largeSpeedTrunc F N c u * deriv (largeSpeedTrunc F N c) u +
+        c * largeSpeedTrunc F N c u + F u =
+      ∑ m ∈ Finset.Icc 1 N, ∑ j ∈ Finset.Icc 1 N,
+        if N + 1 ≤ m + j then
+          c⁻¹ ^ ((2 * m - 1) + (2 * j - 1)) *
+            (largeSpeedCoeff F m u * deriv (largeSpeedCoeff F j) u)
+        else 0 := by
+  have hderiv : deriv (largeSpeedTrunc F N c) u =
+      ∑ j ∈ Finset.Icc 1 N, c⁻¹ ^ (2 * j - 1) * deriv (largeSpeedCoeff F j) u := by
+    have hsum : HasDerivAt
+        (fun x ↦ ∑ j ∈ Finset.Icc 1 N, c⁻¹ ^ (2 * j - 1) * largeSpeedCoeff F j x)
+        (∑ j ∈ Finset.Icc 1 N, c⁻¹ ^ (2 * j - 1) * deriv (largeSpeedCoeff F j) u) u :=
+      HasDerivAt.fun_sum fun j _ ↦ ((hdiff j u).hasDerivAt).const_mul (c⁻¹ ^ (2 * j - 1))
+    rw [largeSpeedTrunc_def]
+    exact hsum.deriv
+  rw [largeSpeedTrunc_apply, hderiv, Finset.sum_mul]
+  have hprod :
+      (∑ m ∈ Finset.Icc 1 N,
+        (c⁻¹ ^ (2 * m - 1) * largeSpeedCoeff F m u) *
+          ∑ j ∈ Finset.Icc 1 N, c⁻¹ ^ (2 * j - 1) * deriv (largeSpeedCoeff F j) u) =
+      ∑ m ∈ Finset.Icc 1 N, ∑ j ∈ Finset.Icc 1 N,
+        c⁻¹ ^ ((2 * m - 1) + (2 * j - 1)) *
+          (largeSpeedCoeff F m u * deriv (largeSpeedCoeff F j) u) := by
+    refine Finset.sum_congr rfl fun m _ ↦ ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [pow_add]
+    ring
+  rw [hprod]
+  obtain ⟨M, rfl⟩ := Nat.exists_eq_add_of_le' hN
+  have hlin : c * (∑ k ∈ Finset.Icc 1 (M + 1), c⁻¹ ^ (2 * k - 1) * largeSpeedCoeff F k u) + F u =
+      ∑ r ∈ Finset.Icc 2 (M + 1), c⁻¹ ^ (2 * r - 2) * largeSpeedCoeff F r u := by
+    have hsplit : Finset.Icc 1 (M + 1) = insert 1 (Finset.Icc 2 (M + 1)) := by
+      ext x
+      simp only [Finset.mem_Icc, Finset.mem_insert]
+      omega
+    rw [hsplit, Finset.sum_insert (by simp)]
+    simp only [largeSpeedCoeff_one]
+    rw [show 2 * 1 - 1 = 1 by norm_num, pow_one]
+    have hcancel : c * (c⁻¹ * -F u) + F u = 0 := by
+      calc c * (c⁻¹ * -F u) + F u = -(c * c⁻¹) * F u + F u := by ring
+        _ = -1 * F u + F u := by rw [mul_inv_cancel₀ hc]
+        _ = 0 := by ring
+    rw [mul_add]
+    have hreassoc : c * (c⁻¹ * -F u) +
+        c * ∑ x ∈ Finset.Icc 2 (M + 1), c⁻¹ ^ (2 * x - 1) * largeSpeedCoeff F x u + F u =
+        (c * (c⁻¹ * -F u) + F u) +
+        c * ∑ x ∈ Finset.Icc 2 (M + 1), c⁻¹ ^ (2 * x - 1) * largeSpeedCoeff F x u := by ring
+    rw [hreassoc, hcancel, zero_add, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun r hr ↦ ?_
+    rw [Finset.mem_Icc] at hr
+    have hexp : 2 * r - 1 = (2 * r - 2) + 1 := by omega
+    rw [hexp, pow_succ']
+    calc c * (c⁻¹ * c⁻¹ ^ (2 * r - 2) * largeSpeedCoeff F r u)
+        = (c * c⁻¹) * c⁻¹ ^ (2 * r - 2) * largeSpeedCoeff F r u := by ring
+      _ = c⁻¹ ^ (2 * r - 2) * largeSpeedCoeff F r u := by rw [mul_inv_cancel₀ hc, one_mul]
+  rw [add_assoc, hlin]
+  have hsplit_pairs :
+      (∑ m ∈ Finset.Icc 1 (M + 1), ∑ j ∈ Finset.Icc 1 (M + 1),
+        c⁻¹ ^ ((2 * m - 1) + (2 * j - 1)) *
+          (largeSpeedCoeff F m u * deriv (largeSpeedCoeff F j) u)) =
+      (∑ m ∈ Finset.Icc 1 (M + 1), ∑ j ∈ Finset.Icc 1 (M + 1),
+        if m + j ≤ M + 1 then
+          c⁻¹ ^ ((2 * m - 1) + (2 * j - 1)) *
+            (largeSpeedCoeff F m u * deriv (largeSpeedCoeff F j) u)
+        else 0) +
+      (∑ m ∈ Finset.Icc 1 (M + 1), ∑ j ∈ Finset.Icc 1 (M + 1),
+        if M + 1 + 1 ≤ m + j then
+          c⁻¹ ^ ((2 * m - 1) + (2 * j - 1)) *
+            (largeSpeedCoeff F m u * deriv (largeSpeedCoeff F j) u)
+        else 0) := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun m _ ↦ ?_
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    by_cases h : m + j ≤ M + 1
+    · have h' : ¬ M + 1 + 1 ≤ m + j := by omega
+      simp [h, h']
+    · have h' : M + 1 + 1 ≤ m + j := by omega
+      simp [h, h']
+  rw [hsplit_pairs]
+  suffices hcancel_low :
+      (∑ m ∈ Finset.Icc 1 (M + 1), ∑ j ∈ Finset.Icc 1 (M + 1),
+        if m + j ≤ M + 1 then
+          c⁻¹ ^ ((2 * m - 1) + (2 * j - 1)) *
+            (largeSpeedCoeff F m u * deriv (largeSpeedCoeff F j) u)
+        else 0) +
+      (∑ r ∈ Finset.Icc 2 (M + 1), c⁻¹ ^ (2 * r - 2) * largeSpeedCoeff F r u) = 0 by
+    linear_combination hcancel_low
+  have hfiber :
+      (∑ m ∈ Finset.Icc 1 (M + 1), ∑ j ∈ Finset.Icc 1 (M + 1),
+        if m + j ≤ M + 1 then
+          c⁻¹ ^ ((2 * m - 1) + (2 * j - 1)) *
+            (largeSpeedCoeff F m u * deriv (largeSpeedCoeff F j) u)
+        else 0) =
+      ∑ r ∈ Finset.Icc 2 (M + 1), c⁻¹ ^ (2 * r - 2) *
+        ∑ m ∈ Finset.Icc 1 (r - 1),
+          largeSpeedCoeff F m u * deriv (largeSpeedCoeff F (r - m)) u := by
+    rw [← Finset.sum_product']
+    let fkey : ℕ × ℕ → ℕ := fun p ↦ if p.1 + p.2 ≤ M + 1 then p.1 + p.2 else 0
+    have hmaps : ∀ p ∈ Finset.Icc 1 (M + 1) ×ˢ Finset.Icc 1 (M + 1),
+        fkey p ∈ insert 0 (Finset.Icc 2 (M + 1)) := by
+      intro p hp
+      simp only [Finset.mem_product, Finset.mem_Icc] at hp
+      simp only [Finset.mem_insert, Finset.mem_Icc, fkey]
+      split_ifs with hle
+      · right; omega
+      · left; rfl
+    have hfib := Finset.sum_fiberwise_of_maps_to
+      (s := Finset.Icc 1 (M + 1) ×ˢ Finset.Icc 1 (M + 1))
+      (t := insert 0 (Finset.Icc 2 (M + 1))) (g := fkey)
+      (f := fun p : ℕ × ℕ ↦
+        if p.1 + p.2 ≤ M + 1 then
+          c⁻¹ ^ ((2 * p.1 - 1) + (2 * p.2 - 1)) *
+            (largeSpeedCoeff F p.1 u * deriv (largeSpeedCoeff F p.2) u)
+        else 0)
+      hmaps
+    rw [← hfib, Finset.sum_insert (by simp)]
+    have hzero_fiber :
+        (∑ p ∈ Finset.filter (fun p : ℕ × ℕ ↦ fkey p = 0)
+            (Finset.Icc 1 (M + 1) ×ˢ Finset.Icc 1 (M + 1)),
+          if p.1 + p.2 ≤ M + 1 then
+            c⁻¹ ^ ((2 * p.1 - 1) + (2 * p.2 - 1)) *
+              (largeSpeedCoeff F p.1 u * deriv (largeSpeedCoeff F p.2) u)
+          else 0) = 0 := by
+      refine Finset.sum_eq_zero fun p hp ↦ ?_
+      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, fkey] at hp
+      split_ifs at hp ⊢ with hle
+      · omega
+      · rfl
+    rw [hzero_fiber, zero_add]
+    refine Finset.sum_congr rfl fun r hr ↦ ?_
+    rw [Finset.mem_Icc] at hr
+    rw [Finset.mul_sum]
+    refine Finset.sum_nbij (fun p : ℕ × ℕ ↦ p.1) ?_ ?_ ?_ ?_
+    · intro p hp
+      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, fkey] at hp ⊢
+      split_ifs at hp with hle
+      · omega
+      · omega
+    · intro p₁ hp₁ p₂ hp₂ heq
+      dsimp only at heq
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, fkey]
+        at hp₁ hp₂
+      split_ifs at hp₁ hp₂ with h₁ h₂
+      · ext <;> omega
+      · omega
+      · omega
+      · omega
+    · intro m hm
+      simp only [Finset.mem_coe, Finset.mem_Icc] at hm
+      refine ⟨(m, r - m), ?_, rfl⟩
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, fkey]
+      have hsum : m + (r - m) = r := by omega
+      rw [hsum]
+      simp only [hr.2, ↓reduceIte, and_true]
+      omega
+    · intro p hp
+      simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, fkey] at hp
+      split_ifs at hp ⊢ with hle
+      · have hexp_eq : (2 * p.1 - 1) + (2 * p.2 - 1) = 2 * r - 2 := by omega
+        rw [hexp_eq, ← hp.2, Nat.add_sub_cancel_left]
+      · omega
+  rw [hfiber, ← Finset.sum_add_distrib]
+  refine Finset.sum_eq_zero fun r hr ↦ ?_
+  rw [Finset.mem_Icc] at hr
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hr.1
+  have hk_eq : 2 + k = k + 2 := by omega
+  rw [hk_eq]
+  rw [show k + 2 - 1 = k + 1 by omega]
+  rw [largeSpeedCoeff_succ_succ]
+  ring
+
+/-- Second-order implicit quadrature expression `\ref{p7}`:
+`-(∫_{u₀}^u ds / F(s)) + c⁻¹ * log |F(u)|`. -/
+noncomputable def largeSpeedQuadrature (F : ℝ → ℝ) (u₀ c u : ℝ) : ℝ :=
+  -(∫ s in u₀..u, (F s)⁻¹) + c⁻¹ * Real.log |F u|
+
+@[simp]
+theorem largeSpeedQuadrature_apply (F : ℝ → ℝ) (u₀ c u : ℝ) :
+    largeSpeedQuadrature F u₀ c u = -(∫ s in u₀..u, (F s)⁻¹) + c⁻¹ * Real.log |F u| := by
+  unfold largeSpeedQuadrature
+  rfl
+
+/-- Differentiating `\ref{p7}` on `(a, b)` yields `-(F u)⁻¹ + c⁻¹ * (deriv F u / F u)`,
+matching `\ref{p}` (`dξ / c = (-1 / F(u) + F'(u) / (c F(u))) du`). -/
+theorem hasDerivAt_largeSpeedQuadrature {F : ℝ → ℝ} {a b u₀ u c : ℝ}
+    (hcont : ContinuousOn F (Set.Icc a b))
+    (hne_int : ∀ s ∈ Set.Icc a b, F s ≠ 0)
+    (hu₀ : u₀ ∈ Set.Icc a b)
+    (hu : u ∈ Set.Ioo a b)
+    (hdiff : DifferentiableAt ℝ F u) :
+    HasDerivAt (largeSpeedQuadrature F u₀ c) (-(F u)⁻¹ + c⁻¹ * (deriv F u / F u)) u := by
+  unfold largeSpeedQuadrature
+  have hinv_cont : ContinuousOn (fun s ↦ (F s)⁻¹) (Set.Icc a b) :=
+    ContinuousOn.inv₀ hcont hne_int
+  have hab : a ≤ b := le_of_lt (lt_trans hu.1 hu.2)
+  have hsub : Set.uIcc u₀ u ⊆ Set.uIcc a b := by
+    rw [Set.uIcc_of_le hab]
+    intro x hx
+    rcases Set.mem_uIcc.mp hx with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact ⟨le_trans hu₀.1 h1, le_trans h2 (le_of_lt hu.2)⟩
+    · exact ⟨le_trans (le_of_lt hu.1) h1, le_trans h2 hu₀.2⟩
+  have hcont_at : ContinuousAt (fun s ↦ (F s)⁻¹) u :=
+    hinv_cont.continuousAt (Icc_mem_nhds hu.1 hu.2)
+  have hsm : StronglyMeasurableAtFilter (fun s ↦ (F s)⁻¹) (𝓝 u) volume :=
+    (hinv_cont.mono Set.Ioo_subset_Icc_self).stronglyMeasurableAtFilter isOpen_Ioo u hu
+  have h1 : HasDerivAt (fun x ↦ ∫ s in u₀..x, (F s)⁻¹) (F u)⁻¹ u :=
+    intervalIntegral.integral_hasDerivAt_right
+      ((hinv_cont.intervalIntegrable_of_Icc hab).mono_set hsub) hsm hcont_at
+  have hFu_ne : F u ≠ 0 := hne_int u ⟨le_of_lt hu.1, le_of_lt hu.2⟩
+  have hlog : HasDerivAt (fun x ↦ Real.log |F x|) (deriv F u / F u) u := by
+    have hraw := (hdiff.hasDerivAt).log hFu_ne
+    refine hraw.congr_of_eventuallyEq ?_
+    filter_upwards with x
+    exact Real.log_abs (F x)
+  exact (h1.neg).add (hlog.const_mul c⁻¹)
+
+/-- Left-hand side `log ((1 - u) / u) + c⁻¹ * log (u * (1 - u))` of the second-order implicit
+relation `\ref{eq}` for the Fisher equation. -/
+noncomputable def fisherImplicitLHS (c u : ℝ) : ℝ :=
+  Real.log ((1 - u) / u) + c⁻¹ * Real.log (u * (1 - u))
+
+@[simp]
+theorem fisherImplicitLHS_apply (c u : ℝ) :
+    fisherImplicitLHS c u = Real.log ((1 - u) / u) + c⁻¹ * Real.log (u * (1 - u)) := by
+  unfold fisherImplicitLHS
+  rfl
+
+/-- Derivative of `fisherImplicitLHS c` on `(0, 1)` (`\ref{eq}`). -/
+theorem hasDerivAt_fisherImplicitLHS {c u : ℝ} (hu0 : 0 < u) (hu1 : u < 1) :
+    HasDerivAt (fisherImplicitLHS c) (-(u * (1 - u))⁻¹ * (1 - c⁻¹ * (1 - 2 * u))) u := by
+  unfold fisherImplicitLHS
+  have h1u : 0 < 1 - u := by linarith
+  have hsub1 : HasDerivAt (fun x : ℝ ↦ 1 - x) (-1) u := by
+    simpa using (hasDerivAt_id u).const_sub (1 : ℝ)
+  have hq : HasDerivAt (fun x : ℝ ↦ (1 - x) / x) (-(u ^ 2)⁻¹) u := by
+    have hid : HasDerivAt (fun x : ℝ ↦ x) 1 u := hasDerivAt_id u
+    have hraw := hsub1.fun_div hid (ne_of_gt hu0)
+    have hval : ((-1 * u - (1 - u) * 1) / u ^ 2) = -(u ^ 2)⁻¹ := by
+      field_simp
+      ring
+    rwa [hval] at hraw
+  have hlog1 : HasDerivAt (fun x : ℝ ↦ Real.log ((1 - x) / x)) (-(u ^ 2)⁻¹ / ((1 - u) / u)) u :=
+    hq.log (ne_of_gt (div_pos h1u hu0))
+  have hp : HasDerivAt (fun x : ℝ ↦ x * (1 - x)) (1 * (1 - u) + u * (-1)) u :=
+    (hasDerivAt_id u).mul hsub1
+  have hlog2 : HasDerivAt (fun x : ℝ ↦ Real.log (x * (1 - x))) ((1 - 2 * u) / (u * (1 - u))) u := by
+    have hraw := hp.log (ne_of_gt (mul_pos hu0 h1u))
+    have hval : (1 * (1 - u) + u * (-1)) / (u * (1 - u)) = (1 - 2 * u) / (u * (1 - u)) := by ring
+    rwa [hval] at hraw
+  have hsum := hlog1.fun_add (hlog2.const_mul c⁻¹)
+  have hfinal : -(u ^ 2)⁻¹ / ((1 - u) / u) + c⁻¹ * ((1 - 2 * u) / (u * (1 - u))) =
+      -(u * (1 - u))⁻¹ * (1 - c⁻¹ * (1 - 2 * u)) := by
+    field_simp
+    ring
+  rwa [hfinal] at hsum
+
+/-- Explicit two-term large-speed Fisher wave profile (`\ref{eq2}`, line 583):
+`u(ξ) = (exp(ξ/c) + 1)⁻¹ + c⁻¹ * (exp(ξ/c) / (exp(ξ/c) + 1)^2) * log (...)`. -/
+noncomputable def fisherPerturbSol (c ξ : ℝ) : ℝ :=
+  let z := Real.exp (ξ / c)
+  1 / (z + 1) + c⁻¹ * (z / (z + 1) ^ 2) * Real.log (z / (z + 1) ^ 2)
+
+@[simp]
+theorem fisherPerturbSol_apply (c ξ : ℝ) :
+    fisherPerturbSol c ξ =
+      1 / (Real.exp (ξ / c) + 1) +
+        c⁻¹ * (Real.exp (ξ / c) / (Real.exp (ξ / c) + 1) ^ 2) *
+          Real.log (Real.exp (ξ / c) / (Real.exp (ξ / c) + 1) ^ 2) := by
+  unfold fisherPerturbSol
+  rfl
+
+/-- For fixed similarity coordinate `y = ξ / c` and `|c|` larger than
+`|log (exp y / (exp y + 1)^2)|`, `fisherPerturbSol c (c * y)` lies strictly inside `(0, 1)`. -/
+theorem fisherPerturbSol_mem_Ioo {c y : ℝ} (hc0 : c ≠ 0)
+    (hc : |Real.log (Real.exp y / (Real.exp y + 1) ^ 2)| < |c|) :
+    fisherPerturbSol c (c * y) ∈ Set.Ioo 0 1 := by
+  rw [fisherPerturbSol_apply, mul_div_cancel_left₀ _ hc0]
+  set z := Real.exp y
+  have hz : 0 < z := Real.exp_pos y
+  have hz1 : 0 < z + 1 := by linarith
+  set w := z / (z + 1) ^ 2
+  have hw_pos : 0 < w := div_pos hz (sq_pos_of_pos hz1)
+  have hcorr : |c⁻¹ * w * Real.log w| < w := by
+    rw [abs_mul, abs_mul, abs_of_pos hw_pos, abs_inv]
+    calc |c|⁻¹ * w * |Real.log w|
+        = w * (|Real.log w| / |c|) := by ring
+      _ < w * 1 := by
+        gcongr
+        rw [div_lt_one (lt_of_le_of_lt (abs_nonneg _) hc)]
+        exact hc
+      _ = w := mul_one w
+  have hw_eq1 : w = (1 / (z + 1)) * (z / (z + 1)) := by
+    dsimp [w]
+    field_simp
+  have hw_lt1 : w < 1 / (z + 1) := by
+    rw [hw_eq1]
+    exact mul_lt_of_lt_one_right (one_div_pos.mpr hz1) ((div_lt_one hz1).mpr (by linarith))
+  have hw_eq2 : w = (z / (z + 1)) * (1 / (z + 1)) := by
+    dsimp [w]
+    field_simp
+  have hw_lt2 : w < z / (z + 1) := by
+    rw [hw_eq2]
+    exact mul_lt_of_lt_one_right (div_pos hz hz1) ((div_lt_one hz1).mpr (by linarith))
+  have habs := abs_lt.mp hcorr
+  constructor
+  · linarith
+  · have hsum : 1 / (z + 1) + z / (z + 1) = 1 := by field_simp; ring
+    linarith
+
+/-- Asymptotic residual of the explicit two-term Fisher wave profile (`\ref{eq}`, `\ref{eq2}`):
+along a fixed similarity coordinate `y = ξ / c`, the implicit residual
+`fisherImplicitLHS c (fisherPerturbSol c (c * y)) - y` is `O(1 / c^2)` as `c → +∞`, i.e.,
+`c^2 * (fisherImplicitLHS c (fisherPerturbSol c (c * y)) - y)` converges to a finite limit. -/
+theorem fisherPerturbSol_implicit_asymptotic (y : ℝ) :
+    ∃ L : ℝ, Tendsto (fun c : ℝ ↦ c ^ 2 * (fisherImplicitLHS c (fisherPerturbSol c (c * y)) - y))
+      atTop (𝓝 L) := by
+  set z := Real.exp y
+  have hz : 0 < z := Real.exp_pos y
+  have hz1 : 0 < z + 1 := by linarith
+  set u₀ : ℝ := 1 / (z + 1)
+  have hu₀0 : 0 < u₀ := one_div_pos.mpr hz1
+  have hu₀1 : u₀ < 1 := (div_lt_one hz1).mpr (by linarith)
+  have h1u₀ : 1 - u₀ = z / (z + 1) := by dsimp [u₀]; field_simp; ring
+  set w : ℝ := z / (z + 1) ^ 2
+  have hprod : u₀ * (1 - u₀) = w := by rw [h1u₀]; dsimp [u₀, w]; field_simp
+  set u₁ : ℝ := w * Real.log w
+  let g : ℝ → ℝ := fun ε ↦
+    Real.log ((1 - (u₀ + ε * u₁)) / (u₀ + ε * u₁)) +
+      ε * Real.log ((u₀ + ε * u₁) * (1 - (u₀ + ε * u₁))) - y
+  have hg0 : g 0 = 0 := by
+    simp only [g, zero_mul, add_zero, h1u₀]
+    have hdiv : (z / (z + 1)) / u₀ = z := by dsimp [u₀]; field_simp
+    rw [hdiv, Real.log_exp]
+    ring
+  have hlin_pt : HasDerivAt (fun ε ↦ u₀ + ε * u₁) u₁ 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).mul_const u₁).const_add u₀
+  have hlog_pt : HasDerivAt (fun x ↦ Real.log ((1 - x) / x)) (-(u₀ * (1 - u₀))⁻¹) u₀ := by
+    have hsub1 : HasDerivAt (fun x : ℝ ↦ 1 - x) (-1) u₀ := by
+      simpa using (hasDerivAt_id u₀).const_sub (1 : ℝ)
+    have hq : HasDerivAt (fun x : ℝ ↦ (1 - x) / x) (-(u₀ ^ 2)⁻¹) u₀ := by
+      have hid : HasDerivAt (fun x : ℝ ↦ x) 1 u₀ := hasDerivAt_id u₀
+      have hraw := hsub1.fun_div hid (ne_of_gt hu₀0)
+      have hval : (-1 * u₀ - (1 - u₀) * 1) / u₀ ^ 2 = -(u₀ ^ 2)⁻¹ := by field_simp; ring
+      rwa [hval] at hraw
+    have hraw2 := hq.log (ne_of_gt (div_pos (by linarith) hu₀0))
+    have hval2 : -(u₀ ^ 2)⁻¹ / ((1 - u₀) / u₀) = -(u₀ * (1 - u₀))⁻¹ := by field_simp
+    rwa [hval2] at hraw2
+  have hterm1 : HasDerivAt (fun ε ↦ Real.log ((1 - (u₀ + ε * u₁)) / (u₀ + ε * u₁)))
+      (-(u₀ * (1 - u₀))⁻¹ * u₁) 0 := by
+    have hpt : u₀ + 0 * u₁ = u₀ := by ring
+    have hlog_pt' : HasDerivAt (fun x ↦ Real.log ((1 - x) / x))
+        (-(u₀ * (1 - u₀))⁻¹) (u₀ + 0 * u₁) := by
+      rwa [hpt]
+    exact hlog_pt'.comp 0 hlin_pt
+  have hlog2_diff : DifferentiableAt ℝ
+      (fun ε ↦ Real.log ((u₀ + ε * u₁) * (1 - (u₀ + ε * u₁)))) 0 := by
+    refine DifferentiableAt.log ?_ ?_
+    · fun_prop
+    · simp only [zero_mul, add_zero, hprod]
+      exact ne_of_gt (div_pos hz (sq_pos_of_pos hz1))
+  have hterm2 : HasDerivAt (fun ε ↦ ε * Real.log ((u₀ + ε * u₁) * (1 - (u₀ + ε * u₁))))
+      (Real.log (u₀ * (1 - u₀))) 0 := by
+    have hraw := (hasDerivAt_id (0 : ℝ)).fun_mul hlog2_diff.hasDerivAt
+    simpa using hraw
+  have hg_deriv : HasDerivAt g 0 0 := by
+    have hsum := (hterm1.fun_add hterm2).sub_const y
+    have hval : -(u₀ * (1 - u₀))⁻¹ * u₁ + Real.log (u₀ * (1 - u₀)) = 0 := by
+      rw [hprod]
+      have hw_ne : w ≠ 0 := ne_of_gt (div_pos hz (sq_pos_of_pos hz1))
+      dsimp [u₁]
+      field_simp [hw_ne]
+      ring
+    change HasDerivAt (fun x ↦ Real.log ((1 - (u₀ + x * u₁)) / (u₀ + x * u₁)) +
+        x * Real.log ((u₀ + x * u₁) * (1 - (u₀ + x * u₁))) - y)
+      (-(u₀ * (1 - u₀))⁻¹ * u₁ + Real.log (u₀ * (1 - u₀))) 0 at hsum
+    rwa [hval] at hsum
+  have hg_c2 : ContDiffAt ℝ 2 g 0 := by
+    have hpos1 : (1 - (u₀ + 0 * u₁)) / (u₀ + 0 * u₁) ≠ 0 := by
+      simp only [zero_mul, add_zero]
+      exact ne_of_gt (div_pos (by linarith) hu₀0)
+    have hpos2 : (u₀ + 0 * u₁) * (1 - (u₀ + 0 * u₁)) ≠ 0 := by
+      simp only [zero_mul, add_zero, hprod]
+      exact ne_of_gt (div_pos hz (sq_pos_of_pos hz1))
+    have h1 : ContDiffAt ℝ 2 (fun ε ↦ Real.log ((1 - (u₀ + ε * u₁)) / (u₀ + ε * u₁))) 0 := by
+      refine ContDiffAt.log ?_ hpos1
+      refine ContDiffAt.div ?_ ?_ ?_
+      · fun_prop
+      · fun_prop
+      · simp only [zero_mul, add_zero]; exact ne_of_gt hu₀0
+    have h2 : ContDiffAt ℝ 2 (fun ε ↦ ε * Real.log ((u₀ + ε * u₁) * (1 - (u₀ + ε * u₁)))) 0 := by
+      refine contDiffAt_id.mul (ContDiffAt.log ?_ hpos2)
+      fun_prop
+    exact (h1.add h2).sub contDiffAt_const
+  obtain ⟨U, hU_mem, _, hU_c2⟩ := hg_c2.contDiffWithinAt.contDiffOn (m := 2) le_rfl (by decide)
+  rw [insert_eq_of_mem (mem_univ (0 : ℝ))] at hU_mem
+  have hU_nhds : U ∈ 𝓝 (0 : ℝ) := by simpa using hU_mem
+  obtain ⟨r, hr_pos, hr_sub⟩ := Metric.mem_nhds_iff.mp hU_nhds
+  have hg_ev : ∀ᶠ ε in 𝓝 (0 : ℝ), ContDiffAt ℝ 2 g ε := by
+    filter_upwards [Metric.ball_mem_nhds 0 hr_pos] with ε hε
+    exact hU_c2.contDiffAt (mem_of_superset (Metric.isOpen_ball.mem_nhds hε) hr_sub)
+  have hdiff_g : ∀ᶠ ε in 𝓝[>] (0 : ℝ), HasDerivAt g (deriv g ε) ε := by
+    filter_upwards [nhdsWithin_le_nhds hg_ev] with ε hε
+    exact (hε.differentiableAt (by decide)).hasDerivAt
+  have hdiff_dg : DifferentiableAt ℝ (deriv g) 0 := by
+    have h1 : ContDiffAt ℝ 1 (deriv g) 0 := by
+      have hU_on : ContDiffOn ℝ 2 g (Metric.ball 0 r) := hU_c2.mono hr_sub
+      have hderiv_on : ContDiffOn ℝ 1 (deriv g) (Metric.ball 0 r) :=
+        hU_on.deriv_of_isOpen Metric.isOpen_ball (by decide)
+      exact hderiv_on.contDiffAt (Metric.ball_mem_nhds 0 hr_pos)
+    exact h1.differentiableAt (by decide)
+  have hlhop2 : Tendsto (fun ε : ℝ ↦ deriv g ε / (2 * ε)) (𝓝[>] 0)
+      (𝓝 (deriv (deriv g) 0 / 2)) := by
+    have hslope := hdiff_dg.hasDerivAt.tendsto_slope_zero_right
+    have hgd0 : deriv g 0 = 0 := hg_deriv.deriv
+    have hdiv2 := hslope.div_const (2 : ℝ)
+    refine hdiv2.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with ε hε
+    simp only [Set.mem_Ioi] at hε
+    simp only [smul_eq_mul, hgd0, sub_zero, zero_add]
+    field_simp [ne_of_gt hε]
+  have hlhop1 : Tendsto (fun ε : ℝ ↦ g ε / ε ^ 2) (𝓝[>] 0) (𝓝 (deriv (deriv g) 0 / 2)) := by
+    refine HasDerivAt.lhopital_zero_nhdsGT hdiff_g ?_ ?_ ?_ ?_ hlhop2
+    · filter_upwards [self_mem_nhdsWithin] with ε _
+      simpa using hasDerivAt_pow 2 ε
+    · filter_upwards [self_mem_nhdsWithin] with ε hε
+      simp only [Set.mem_Ioi] at hε
+      linarith
+    · have hcont : Tendsto g (𝓝[>] (0 : ℝ)) (𝓝 (g 0)) :=
+        hg_deriv.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+      rwa [hg0] at hcont
+    · have hcont : Tendsto (fun ε : ℝ ↦ ε ^ 2) (𝓝[>] (0 : ℝ)) (𝓝 ((0 : ℝ) ^ 2)) :=
+        (continuous_pow 2).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+      simpa using hcont
+  refine ⟨deriv (deriv g) 0 / 2, ?_⟩
+  have hcomp := hlhop1.comp tendsto_inv_atTop_nhdsGT_zero
+  refine hcomp.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with c hc
+  have hc0 : c ≠ 0 := ne_of_gt hc
+  simp only [Function.comp_apply, inv_pow, div_inv_eq_mul]
+  have hmatch : g c⁻¹ = fisherImplicitLHS c (fisherPerturbSol c (c * y)) - y := by
+    simp only [g, fisherImplicitLHS_apply, fisherPerturbSol_apply,
+      mul_div_cancel_left₀ _ hc0, u₀, u₁, w, z]
+    ring_nf
+  rw [hmatch]
+  exact mul_comm _ _
+
+end
+
+end Papers.arxiv_2410_12873

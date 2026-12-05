@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2410.04328"
+  description: "Lean 4 formalization of \"OD-Stega: LLM-Based Relatively Secure Steganography via Optimized Distributions\" (arXiv:2410.04328)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "OD-Stega: LLM-Based Relatively Secure Steganography via Optimized Distributions"
+    authors:
+      - "Yu-Shin Huang"
+      - "Peter Just"
+      - "Hanyun Yin"
+      - "Krishna Narayanan"
+      - "Ruihong Huang"
+      - "Chao Tian"
+    id: "https://arxiv.org/abs/2410.04328"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2410.04328"
+    source_category: "arxiv"
+    arxiv: "2410.04328"
+    arxiv_version: "v1"
+    submitted_date: "2026-01-29"
+    updated_date: "2026-01-30"
+classification:
+  arxiv:
+    - "cs.IT"
+    - "cs.AI"
+    - "cs.CL"
+    - "cs.CR"
+    - "cs.LG"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

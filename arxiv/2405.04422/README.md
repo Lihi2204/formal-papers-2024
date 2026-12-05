@@ -1,0 +1,91 @@
+# Formalization of `arxiv-2405.04422`: Homotopy Braid Groups Are Torsion-Free
+
+Complete, unconditional, **Standard Lean axioms** Lean 4 formalization of Emmanuel Graff's paper:
+
+> **Emmanuel Graff**, *Homotopy braid groups are torsion-free*, International Mathematics Research Notices (2025), arXiv:2405.04422.
+> Informal source staged at `Homotopybraidtorsion.tex`.
+
+## Formalization Notes
+
+### 1. Missing hypothesis $2 \le n$ in Lemma 2.8 (and Section 2.2 intro)
+
+1. **Source location**: `Homotopybraidtorsion.tex`, lines 437 and 447–462 (Lemma 2.8):
+   > "For any $\beta \in hWB_n$, $\phi(\lambda) \circ \phi(\beta)(x_1 x_2 \cdots x_n) \neq \phi(\beta)(x_1 x_2 \cdots x_n)$."
+   (and line 437: "showing that for any integer $n$, the braid $\lambda$ has no classical braid as conjugate.")
+
+2. **Mathematical counterexample**:
+   For $n = 1$ (and similarly for $n = 0$), the homotopy welded braid group $hWB_n$ is the trivial group (`Subsingleton`), so $\lambda_n = 1$ and $\phi(\lambda_n) = \mathrm{id}_{\mathcal{R}F_n}$. Consequently, for every $\beta \in hWB_1$ (in particular $\beta = 1$),
+   $$\phi(\lambda_1)\bigl(\phi(\beta)(x_1)\bigr) = \phi(\beta)(x_1),$$
+   and $\lambda_1 = 1$ is trivially conjugate to the classical braid $1 \in hB_1$. In the paper's proof (line 460), the final contradiction compares $F(M(\omega)) = 1$ against $F(M(\omega)) \equiv 0 \pmod n$, which fails to be a contradiction when $n = 1$ (since $1 \equiv 0 \pmod 1$) and when $n = 0$ (where the cyclic permutation is trivial). Note that Theorem 2.9 only applies Lemma 2.8 to a prime number $p \le n$, which automatically satisfies $p \ge 2$, so the main theorem and its corollary remain completely unaffected and hold for all $n \in \mathbb{N}$.
+
+3. **Compiling Lean disproofs** (`Papers/arxiv_2405_04422/AlgebraicObstruction.lean`):
+   - `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.lambda_artinRep_fixes_orderedGenProd_one`: proves `artinRep 1 (lambda 1) (artinRep 1 β (ReducedFreeGroup.orderedGenProd 1)) = artinRep 1 β (ReducedFreeGroup.orderedGenProd 1)` for all `β : HomotopyWeldedBraidGroup 1`.
+   - `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.not_forall_ne_lambda_artinRep_one`: proves the literal negation of the unguarded statement at `n = 1`.
+   - `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.lambda_artinRep_fixes_orderedGenProd_zero` and `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.not_forall_ne_lambda_artinRep_zero`: corresponding disproofs at `n = 0`.
+   - `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.isConj_lambda_classical_one`: proves `∃ b : HomotopyBraidGroup 1, IsConj (lambda 1) (ofHomotopyBraid 1 b)`.
+
+4. **Sharp amended theorems** (`Papers/arxiv_2405_04422/AlgebraicObstruction.lean`):
+   - `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.lambda_artinRep_ne_self_on_orderedGenProd`: proves the inequality under the exact sharp hypothesis `hn : 2 ≤ n`.
+   - `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.not_isConj_lambda_ofHomotopyBraid`: proves `¬ IsConj (lambda n) (ofHomotopyBraid n b)` under the exact sharp hypothesis `hn : 2 ≤ n`.
+
+## Source & Attribution
+
+- **Title**: *Homotopy braid groups are torsion-free*
+- **Author(s)**: Emmanuel Graff
+- **Source**: [https://arxiv.org/abs/2405.04422](https://arxiv.org/abs/2405.04422) (latest arXiv record: [`arXiv:2405.04422v1`](https://arxiv.org/abs/2405.04422v1), 2024-05-07); DOI: [10.1093/imrn/rnaf275](https://doi.org/10.1093/imrn/rnaf275); Journal reference: International Mathematics Research Notices, 2025, Issue 18, rnaf275
+- **Copyright**: Copyright © 2024 Emmanuel Graff (retained by the original author(s) / copyright holder(s) under CC BY 4.0).
+- **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
+- **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2405_04422.lean` and `Papers/arxiv_2405_04422/**/*.lean`) and accompanying `README.md` is a modified, adapted work generated autonomously by AI from the source preprint: informal definitions, lemmas, and theorems were translated into Lean 4 declarations with machine-checked proofs (and any formalization discrepancies recorded in `## Formalization Notes`). Nothing in this formalization implies endorsement by, or affiliation with, the original authors or copyright holders.
+
+## Architecture
+
+### Layer 3 Reusable Foundations (`PaperLib/GroupTheory/HomotopyBraid/`)
+
+Registered via `PaperLib/GroupTheory/HomotopyBraid.lean` and `PaperLib/GroupTheory/HomotopyBraid`:
+
+- `ReducedFreeGroup.lean`: Milnor's reduced free group $\mathcal{R}F_n$, universal property, kill-last projection and abelian kernel, ordered generator product `orderedGenProd`.
+- `ReducedMagnus.lean`: finite-rank multilinear reduced Magnus algebra $\mathcal{A}_n$ on `NodupeWord n`, reduced Magnus expansion `magnusHom`, Milnor's injectivity theorem, torsion-freeness of $\mathcal{R}F_n$, generator centralizers, and top-degree coefficient-sum invariance `topDegSum`.
+- `StrandDeletion.lean`: pure braid torsion-freeness (`TauCeti.BraidGroup.isMulTorsionFree_pureSubgroup`), mirror involution and Graff–Artin representation, and subset-preserving strand deletion `forgetStrand`.
+- `HomotopyBraidGroup.lean`: Goldsmith's link-homotopy presentation of $hB_n$, pure subgroup $hPB_n$, faithful homotopy Artin representation, Habegger–Lin combing isomorphism, torsion-freeness of $hPB_n$, and homotopy strand deletion.
+- `WeldedBraid.lean`: welded braid group $WB_n$, pure McCool generators $\chi_{i,j}$, cyclic virtual braid $\lambda_n$, welded Artin representation, and intertwined Magnus automorphisms.
+- `HomotopyWeldedBraid.lean`: homotopy welded braid group $hWB_n$, head subgroups and head-sorting factorization, faithfulness (under standard Lean axioms) of `HomotopyWeldedBraidGroup.artinRep`, injective classical embedding `ofHomotopyBraid : hB_n →* hWB_n`, and top-degree Magnus fixed-point obstruction.
+- `ArrowCalculus.lean`: combinatorial uni-trivalent $w$-trees (`WTree n`) with attachment sides and involutive edge twists, expanding-rule surgery (`WTree.surgery`, `WTree.surgeryProd`, `WTree.surgeryOn`), arrow isotopy invariance, vanishing of repeated $w$-trees, head/tail reversal and exchange moves (`tails_exchange`, `heads_exchange`, `head_tail_exchange`), non-head Artin invariance, virtual permutation conjugation, and head-sorting decompositions.
+
+### Layer 4 Paper Modules (`Papers/arxiv_2405_04422/`)
+
+Re-exported by `Papers/arxiv_2405_04422.lean` (`Papers.arxiv_2405_04422`):
+
+- `Preliminaries.lean` (Section 1):
+  - Proposition 1.3 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.homotopyBraid_injects_into_homotopyWeldedBraid`
+  - Definition 1.5, Lemma 1.6 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_arrowIso_preserves_surgery`
+  - Lemma 1.8 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_repeated_surgery_eq_self`
+  - Lemma 1.9 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_head_reversal`, `wTree_tail_reversal`, `wTree_tails_exchange`, `wTree_heads_exchange`, `wTree_head_tail_exchange`
+  - Example 1.11 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.pure_generator_chi_artinRep`
+  - Proposition 1.12 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.homotopyWelded_artinRep_injective`
+  - Lemma 1.13 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTree_artinRep_fixes_nonHead`
+- `TorsionCharacterization.lean` (Section 2.1):
+  - Lemma 2.1 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.lambda_conj_wTreeProd`
+  - Claim 2.3 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.wTreeProd_head_decomp`
+  - Lemma 2.2 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.isConj_wTreeProd_mul_lambda_of_isNCycle`
+  - Proposition 2.4 → `Papers.arxiv_2405_04422.HomotopyBraidGroup.pureHomotopyBraid_isMulTorsionFree`
+  - Lemma 2.5 → `Papers.arxiv_2405_04422.HomotopyBraidGroup.exists_prime_orderOf_eq_of_not_isMulTorsionFree`
+  - Lemma 2.6 → `Papers.arxiv_2405_04422.HomotopyBraidGroup.not_isMulTorsionFree_iff_exists_prime_isConj_lambda`
+- `AlgebraicObstruction.lean` (Section 2.2, first half):
+  - Lemma 2.7 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.classical_fixes_orderedGenProd`
+  - Lemma 2.8 → `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.lambda_artinRep_ne_self_on_orderedGenProd` (adjusted formulation for `2 ≤ n`; compiling counterexamples at `n = 0, 1` documented in `## Formalization Notes`) and `Papers.arxiv_2405_04422.HomotopyWeldedBraidGroup.not_isConj_lambda_ofHomotopyBraid`
+- `MainTheorem.lean` (Section 2.2, finale):
+  - Theorem 2.9 → `Papers.arxiv_2405_04422.HomotopyBraidGroup.homotopyBraidGroup_isMulTorsionFree` (and `homotopyBraid_eq_one_of_pow_eq_one`)
+  - Proposition 2.10 → `Papers.arxiv_2405_04422.TauCeti.BraidGroup.pureBraidGroup_isMulTorsionFree`
+  - Corollary 2.11 → `Papers.arxiv_2405_04422.TauCeti.BraidGroup.braidGroup_isMulTorsionFree`
+  - Explicit solution to Lin's question for all `3 ≤ n` → `Papers.arxiv_2405_04422.HomotopyBraidGroup.homotopyBraidGroup_lin_quotient`
+
+## Verification
+
+```bash
+lake build --no-ansi -q PaperLib.GroupTheory.HomotopyBraid 'Papers.arxiv_2405_04422'
+lake exe runLinter --no-build PaperLib.GroupTheory.HomotopyBraid 'Papers.arxiv_2405_04422'
+lake exe module-system PaperLib Papers
+lake exe axioms --module PaperLib.GroupTheory.HomotopyBraid
+lake exe axioms --module 'Papers.arxiv_2405_04422'
+```

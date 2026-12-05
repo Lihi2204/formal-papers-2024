@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2404.06684"
+  description: "Lean 4 formalization of \"Beyond trees: the metric geometry of subsets of weighted Hamming cubes\" (arXiv:2404.06684)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Beyond trees: the metric geometry of subsets of weighted Hamming cubes"
+    authors:
+      - "Ian Doust"
+      - "Anthony Weston"
+    id: "https://arxiv.org/abs/2404.06684"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.06684"
+    source_category: "arxiv"
+    arxiv: "2404.06684"
+    arxiv_version: "v2"
+    submitted_date: "2024-09-17"
+    updated_date: "2026-08-12"
+    doi: "10.1007/s00010-025-01254-6"
+    venue: "Aequationes Math., 100 (2026), Paper 11, 26pp"
+    note: "source_tarball_sha256=af4d7dcd5fec305dd6fe059f481fdbd652c455083494f9c804968a3d1642d9b9"
+
+classification:
+  arxiv:
+    - "math.FA"
+    - "math.CO"
+    - "math.MG"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2405.07285"
+  description: "Lean 4 formalization of \"Solutions of time fractional anomalous diffusion equations with coefficients depending on both time and space variables\" (arXiv:2405.07285)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Solutions of time fractional anomalous diffusion equations with coefficients depending on both time and space variables"
+    authors:
+      - "Ganbileg Bat-Ochir"
+      - "Khongorzul Dorjgotov"
+      - "Uuganbayar Zunderiya"
+    id: "https://arxiv.org/abs/2405.07285"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2405.07285"
+    source_category: "arxiv"
+    arxiv: "2405.07285"
+    arxiv_version: "v1"
+    updated_date: "2026-07-31"
+    doi: "10.1007/s13540-026-00565-y"
+    note: "source_tarball_sha256=3d79500b2bb6d1d568aadda01e96cc38965ea5dd41fbb2fed0535c4bfe1545f0"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

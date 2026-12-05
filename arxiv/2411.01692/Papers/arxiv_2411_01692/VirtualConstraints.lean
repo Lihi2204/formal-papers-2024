@@ -1,0 +1,431 @@
+/-
+Copyright (c) 2026 The Formal Papers contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Formal Papers contributors
+-/
+module
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Alexandre Anahory Simoes, Anthony Bloch,
+   Leonardo Colombo, Efstratios Stratoglou, "Geometric stabilization of virtual linear
+   nonholonomic constraints", arXiv:2411.01692, https://arxiv.org/abs/2411.01692. Original paper
+   copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import PaperLib.Geometry.Poisson.Metriplectic.FiberDerivative
+public import Papers.arxiv_2411_01692.NonholonomicSystem
+public import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Spray
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Chart
+
+/-!
+# Virtual Nonholonomic Constraints and Mechanical Control Systems
+
+Formalizes Section 3 of Simoes, Bloch, Colombo, and Stratoglou, *Geometric stabilization of
+virtual linear nonholonomic constraints* (`arXiv:2411.01692`, Section 3):
+
+* Input vector fields `Y^a = ♯(f^a)` and input distribution `F = span{Y^a}` (Definition 2),
+* Mechanical control systems `∇^{G}_{q̇} q̇ = Y^0(q, q̇) + ∑_a u_a Y^a(q)` and their equivalent
+  second-order vector fields `Γ(v_q) = G(v_q) + ∑_a u_a (Y^a)^V_{v_q}` on `TQ` (Eqs. `(7)`–`(8)`),
+* Controlled Euler–Lagrange / Lagrangian specialization `Y^0 = -grad_G V` (Remark 1,
+  Eqs. `(9)`–`(10)`),
+* Controlled invariant distributions and virtual nonholonomic constraints (Definition 3),
+* Fiberwise linear functions `μ̂^b` and their joint kernel distribution `D`.
+
+## Main declarations
+
+* `Papers.arxiv_2411_01692.inputVectorField` and `Papers.arxiv_2411_01692.inputDistribution`:
+  musical sharp `♯(f^a)` of the control 1-forms and the resulting input distribution `F`.
+* `Papers.arxiv_2411_01692.unactuatedSecondOrderField` and
+  `Papers.arxiv_2411_01692.controlledSecondOrderField`: second-order vector fields `G` and `Γ`
+  on `TangentBundle I Q`.
+* `Papers.arxiv_2411_01692.IsControlledMechanicalTrajectoryOn`: controlled mechanical trajectory
+  predicate, proved equivalent to `IsMIntegralCurveOn` of `controlledSecondOrderField`.
+* `Papers.arxiv_2411_01692.controlledLagrangianField`: drift field `-grad_G V` for controlled
+  Lagrangian systems.
+* `Papers.arxiv_2411_01692.IsInvariantUnderVectorFieldOn` and
+  `Papers.arxiv_2411_01692.IsVirtualNonholonomicConstraint`: controlled invariance of `D ⊆ TQ`.
+* `Papers.arxiv_2411_01692.fiberLinearForm` and
+  `Papers.arxiv_2411_01692.distributionOfOneForms`: fiberwise linear functions `μ̂^b` and their
+  joint kernel distribution `D`.
+
+## Source correspondence
+
+* `main.tex`, Section 3, Eqs. `(6)`–`(10)`,
+  Definitions 2–3, Remark 1, and
+  Theorem 1.
+
+## Formalization Notes
+
+None.
+-/
+
+public section
+
+open Bundle CovariantDerivative Filter Set TauCeti TauCeti.Manifold
+open scoped ContDiff Manifold Topology
+
+noncomputable section
+
+namespace TauCeti.Bundle
+export PaperLib.Metriplectic (verticalLift)
+end TauCeti.Bundle
+
+namespace Papers.arxiv_2411_01692
+
+section InputDistribution
+
+variable
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q] [IsManifold I 1 Q]
+  [RiemannianBundle (fun q : Q ↦ TangentSpace I q)]
+
+variable (I) in
+/-- Input force vector field `Y^a = ♯(f^a)` obtained by applying the Riemannian musical sharp
+isomorphism to a control 1-form `f^a`. -/
+def inputVectorField {m : ℕ} (f : Fin m → RoughForm I Q ℝ 1) (a : Fin m) (q : Q) :
+    TangentSpace I q :=
+  Riemannian.Tensor.rieszDual (I := I) q
+    ((ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I q) ℝ (0 : Fin 1)).symm (f a q))
+
+/-- Unfolding lemma for `inputVectorField`. -/
+theorem inputVectorField_def {m : ℕ} (f : Fin m → RoughForm I Q ℝ 1) (a : Fin m) (q : Q) :
+    inputVectorField I f a q =
+      Riemannian.Tensor.rieszDual (I := I) q
+        ((ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I q) ℝ (0 : Fin 1)).symm
+          (f a q)) := by
+  unfold inputVectorField
+  rfl
+
+/-- Inner product characterization `⟪Y^a(q), v⟫ = f^a_q(v)`. -/
+@[simp]
+theorem inner_inputVectorField_eq {m : ℕ} (f : Fin m → RoughForm I Q ℝ 1) (a : Fin m) (q : Q)
+    (v : TangentSpace I q) :
+    inner ℝ (inputVectorField I f a q) v = f a q ![v] := by
+  rw [inputVectorField_def, Riemannian.Tensor.inner_rieszDual,
+    ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply, Matrix.vec_single_eq_const]
+
+variable (I) in
+/-- The **input distribution** `F ⊆ TQ` generated by the vector fields `Y^a = ♯(f^a)`
+(Definition 2). -/
+def inputDistribution {m : ℕ} (f : Fin m → RoughForm I Q ℝ 1) (q : Q) :
+    Submodule ℝ (TangentSpace I q) :=
+  Submodule.span ℝ (Set.range (fun a ↦ inputVectorField I f a q))
+
+/-- Membership characterization for `inputDistribution`. -/
+theorem mem_inputDistribution_iff {m : ℕ} (f : Fin m → RoughForm I Q ℝ 1) (q : Q)
+    (v : TangentSpace I q) :
+    v ∈ inputDistribution I f q ↔
+      ∃ u : Fin m → ℝ, ∑ a : Fin m, u a • inputVectorField I f a q = v := by
+  unfold inputDistribution
+  rw [Submodule.mem_span_range_iff_exists_fun]
+
+end InputDistribution
+
+section MechanicalControlSystem
+
+variable
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q] [IsManifold I 2 Q]
+  [RiemannianBundle (fun q : Q ↦ TangentSpace I q)]
+  [IsContMDiffRiemannianBundle I 1 E (fun q : Q ↦ TangentSpace I q)]
+
+variable (I Q) in
+/-- Unactuated second-order vector field `G(v_q) = geodesicSpray(v_q) + (Y^0(v_q))^V_{v_q}` on
+`TangentBundle I Q` determined by `∇^{G}_{q̇} q̇ = Y^0(q, q̇)`. -/
+def unactuatedSecondOrderField (Y₀ : ∀ z : TangentBundle I Q, TangentSpace I z.proj)
+    (z : TangentBundle I Q) : TangentSpace I.tangent z :=
+  geodesicSpray I Q z + PaperLib.Metriplectic.verticalLift I z (Y₀ z)
+
+/-- Unfolding lemma for `unactuatedSecondOrderField`. -/
+theorem unactuatedSecondOrderField_def (Y₀ : ∀ z : TangentBundle I Q, TangentSpace I z.proj)
+    (z : TangentBundle I Q) :
+    unactuatedSecondOrderField I Q Y₀ z =
+      geodesicSpray I Q z + PaperLib.Metriplectic.verticalLift I z (Y₀ z) := by
+  unfold unactuatedSecondOrderField
+  rfl
+
+variable (I Q) in
+/-- Closed-loop second-order vector field
+`Γ(v_q) = G(v_q) + ∑_a u_a(v_q) (Y^a)^V_{v_q}` on `TangentBundle I Q` (Eq. `(8)`). -/
+def controlledSecondOrderField {m : ℕ}
+    (Y₀ : ∀ z : TangentBundle I Q, TangentSpace I z.proj)
+    (Y : Fin m → ∀ q : Q, TangentSpace I q)
+    (u : TangentBundle I Q → (Fin m → ℝ))
+    (z : TangentBundle I Q) : TangentSpace I.tangent z :=
+  unactuatedSecondOrderField I Q Y₀ z +
+    ∑ a : Fin m, u z a • PaperLib.Metriplectic.verticalLift I z (Y a z.proj)
+
+/-- Unfolding lemma for `controlledSecondOrderField`. -/
+theorem controlledSecondOrderField_def {m : ℕ}
+    (Y₀ : ∀ z : TangentBundle I Q, TangentSpace I z.proj)
+    (Y : Fin m → ∀ q : Q, TangentSpace I q)
+    (u : TangentBundle I Q → (Fin m → ℝ))
+    (z : TangentBundle I Q) :
+    controlledSecondOrderField I Q Y₀ Y u z =
+      unactuatedSecondOrderField I Q Y₀ z +
+        ∑ a : Fin m, u z a • PaperLib.Metriplectic.verticalLift I z (Y a z.proj) := by
+  unfold controlledSecondOrderField
+  rfl
+
+/-- Chart representation of `controlledSecondOrderField` in the preferred tangent-bundle chart
+at `z`: `(z.2, -Γ_{z.proj}(z.2, z.2) + triv(Y₀ z + ∑_a u_a Y^a(z.proj)))`. -/
+theorem controlledSecondOrderField_apply {m : ℕ}
+    (Y₀ : ∀ z : TangentBundle I Q, TangentSpace I z.proj)
+    (Y : Fin m → ∀ q : Q, TangentSpace I q)
+    (u : TangentBundle I Q → (Fin m → ℝ))
+    (z : TangentBundle I Q) :
+    controlledSecondOrderField I Q Y₀ Y u z =
+      (z.2,
+        -christoffelMap (Module.finBasis ℝ E)
+          ((leviCivitaConnection I Q).isCovariantDerivativeOn
+            (s := (trivializationAt E (TangentSpace I) z.proj).baseSet)) z.proj z.2 z.2 +
+        (trivializationAt E (TangentSpace I) z.proj).continuousLinearMapAt ℝ z.proj
+          (Y₀ z + ∑ a : Fin m, u z a • Y a z.proj)) := by
+  have hvl : PaperLib.Metriplectic.verticalLift I z (Y₀ z) +
+      ∑ a : Fin m, u z a • PaperLib.Metriplectic.verticalLift I z (Y a z.proj) =
+      PaperLib.Metriplectic.verticalLift I z (Y₀ z + ∑ a : Fin m, u z a • Y a z.proj) := by
+    simp only [map_add, map_sum, map_smul]
+  rw [controlledSecondOrderField_def, unactuatedSecondOrderField_def, add_assoc, hvl,
+    geodesicSpray_apply, PaperLib.Metriplectic.verticalLift_apply]
+  exact Prod.ext (add_zero _) rfl
+
+variable (I) in
+/-- Controlled mechanical trajectory condition on `s ⊆ ℝ` (Eq. `(7)`): `γ` is `C²` on `s` and
+satisfies `∇^{G}_{q̇(t)} q̇(t) = Y^0(γ(t), q̇(t)) + ∑_a u_a(γ(t), q̇(t)) Y^a(γ(t))` for all
+`t ∈ s`. -/
+structure IsControlledMechanicalTrajectoryOn {m : ℕ}
+    (Y₀ : ∀ z : TangentBundle I Q, TangentSpace I z.proj)
+    (Y : Fin m → ∀ q : Q, TangentSpace I q)
+    (u : TangentBundle I Q → (Fin m → ℝ))
+    (γ : ℝ → Q) (s : Set ℝ) : Prop where
+  /-- Unique differentiability of the parameter domain `s`. -/
+  uniqueDiffOn : UniqueDiffOn ℝ s
+  /-- Second-order regularity of the curve `γ` on `s`. -/
+  contMDiffOn : ContMDiffOn 𝓘(ℝ, ℝ) I 2 γ s
+  /-- Controlled covariant acceleration equation along `s`. -/
+  accel_eq :
+    ∀ t ∈ s,
+      accelerationWithin (leviCivitaConnection I Q) γ s t =
+        Y₀ (TotalSpace.mk' E (γ t) (curveVelocityWithin I γ s t)) +
+          ∑ a : Fin m,
+            u (TotalSpace.mk' E (γ t) (curveVelocityWithin I γ s t)) a • Y a (γ t)
+
+/-- Equivalence of the second-order mechanical control equation (Eq. `(7)`) and the integral
+curve equation for `controlledSecondOrderField` on `TQ` (Eq. `(8)`). -/
+theorem isMIntegralCurveOn_controlledSecondOrderField_iff {m : ℕ}
+    (Y₀ : ∀ z : TangentBundle I Q, TangentSpace I z.proj)
+    (Y : Fin m → ∀ q : Q, TangentSpace I q)
+    (u : TangentBundle I Q → (Fin m → ℝ))
+    {γ : ℝ → Q} {s : Set ℝ}
+    (hs : UniqueDiffOn ℝ s) (hγ : ContMDiffOn 𝓘(ℝ, ℝ) I 2 γ s) :
+    IsMIntegralCurveOn (curveVelocityLiftWithin I γ s)
+      (controlledSecondOrderField I Q Y₀ Y u) s ↔
+      IsControlledMechanicalTrajectoryOn I Y₀ Y u γ s := by
+  have : IsManifold I (1 + 1) Q := inferInstanceAs (IsManifold I 2 Q)
+  let : ContMDiffVectorBundle 1 E (TangentSpace I : Q → Type _) I :=
+    TangentBundle.contMDiffVectorBundle
+  refine ⟨fun hint ↦ ⟨hs, hγ, fun t ht ↦ ?_⟩, fun htraj t ht ↦ ?_⟩
+  · have hdt := hint t ht
+    have hxbase := FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) (γ t)
+    have hγd : MDifferentiableOn 𝓘(ℝ, ℝ) I γ s := hγ.mdifferentiableOn (by norm_num)
+    have hcont := ContMDiffOn.continuousOn_curveVelocityLiftWithin (hγ.of_le one_le_two)
+      hs.uniqueMDiffOn t ht
+    rw [curveVelocityLiftWithin_apply, controlledSecondOrderField_apply] at hdt
+    have hunpack := (hasMFDerivWithinAt_totalSpace_curve_iff_of_continuousWithinAt
+      (F := E) (V := fun q : Q ↦ TangentSpace I q) hcont).1 hdt
+    rw [curveVelocityLiftWithin_proj] at hunpack
+    have hsec : (fun r ↦ (trivializationAt E (TangentSpace I) (γ t)
+        (curveVelocityLiftWithin I γ s r)).2) =ᶠ[𝓝[s] t]
+        derivWithin (extChartAt I (γ t) ∘ γ) s := by
+      filter_upwards [(hγd t ht).continuousWithinAt.preimage_mem_nhdsWithin
+          ((trivializationAt E (TangentSpace I) (γ t)).open_baseSet.mem_nhds hxbase),
+        sectionCoord_curveVelocityWithin_eventuallyEq γ hγd ht hxbase] with r hr hr'
+      rw [← hr', curveVelocityLiftWithin_apply, sectionCoord_apply]
+      exact (Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ hr _).symm
+    have hderiv := (hsec.hasDerivWithinAt_iff_of_mem ht).1 hunpack.2
+    have h2 : derivWithin (derivWithin (extChartAt I (γ t) ∘ γ) s) s t =
+        -christoffelMap (Module.finBasis ℝ E)
+          ((leviCivitaConnection I Q).isCovariantDerivativeOn
+            (s := (trivializationAt E (TangentSpace I) (γ t)).baseSet)) (γ t)
+          (curveVelocityWithin I γ s t) (curveVelocityWithin I γ s t) +
+        (trivializationAt E (TangentSpace I) (γ t)).continuousLinearMapAt ℝ (γ t)
+          (Y₀ (TotalSpace.mk' E (γ t) (curveVelocityWithin I γ s t)) +
+            ∑ a : Fin m,
+              u (TotalSpace.mk' E (γ t) (curveVelocityWithin I γ s t)) a • Y a (γ t)) :=
+      hderiv.derivWithin (hs t ht)
+    have hlin : (trivializationAt E (TangentSpace I) (γ t)).continuousLinearMapAt ℝ (γ t)
+        (accelerationWithin (leviCivitaConnection I Q) γ s t) =
+        (trivializationAt E (TangentSpace I) (γ t)).continuousLinearMapAt ℝ (γ t)
+          (Y₀ (TotalSpace.mk' E (γ t) (curveVelocityWithin I γ s t)) +
+            ∑ a : Fin m,
+              u (TotalSpace.mk' E (γ t) (curveVelocityWithin I γ s t)) a • Y a (γ t)) := by
+      rw [accelerationWithin_eq_symmL (leviCivitaConnection I Q) γ hs hγ ht,
+        Trivialization.continuousLinearMapAt_symmL _ hxbase,
+        derivWithin_extChartAt_comp_curve (hγd t ht) (hs t ht), h2]
+      · abel
+      · exact hxbase
+    have hsymm := congrArg ((trivializationAt E (TangentSpace I) (γ t)).symmL ℝ (γ t)) hlin
+    simpa only [Trivialization.symmL_continuousLinearMapAt _ hxbase] using hsymm
+  · have hxbase := FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) (γ t)
+    have hγd : MDifferentiableOn 𝓘(ℝ, ℝ) I γ s := hγ.mdifferentiableOn (by norm_num)
+    have hcont := ContMDiffOn.continuousOn_curveVelocityLiftWithin (hγ.of_le one_le_two)
+      hs.uniqueMDiffOn t ht
+    rw [curveVelocityLiftWithin_apply, controlledSecondOrderField_apply]
+    refine (hasMFDerivWithinAt_totalSpace_curve_iff_of_continuousWithinAt
+      (F := E) (V := fun q : Q ↦ TangentSpace I q) hcont).2 ?_
+    rw [curveVelocityLiftWithin_proj]
+    refine ⟨?_, ?_⟩
+    · simpa only [Function.comp_def, curveVelocityLiftWithin_proj] using
+        hasDerivWithinAt_extChartAt_comp_curve (hasMFDerivWithinAt_curveVelocityWithin (hγd t ht))
+    · have hsec : (fun r ↦ (trivializationAt E (TangentSpace I) (γ t)
+          (curveVelocityLiftWithin I γ s r)).2) =ᶠ[𝓝[s] t]
+          derivWithin (extChartAt I (γ t) ∘ γ) s := by
+        filter_upwards [(hγd t ht).continuousWithinAt.preimage_mem_nhdsWithin
+            ((trivializationAt E (TangentSpace I) (γ t)).open_baseSet.mem_nhds hxbase),
+          sectionCoord_curveVelocityWithin_eventuallyEq γ hγd ht hxbase] with r hr hr'
+        rw [← hr', curveVelocityLiftWithin_apply, sectionCoord_apply]
+        exact (Trivialization.continuousLinearMapAt_apply_of_mem (R := ℝ) _ hr _).symm
+      refine (hsec.hasDerivWithinAt_iff_of_mem ht).2 ?_
+      have hacc := htraj.accel_eq t ht
+      rw [accelerationWithin_eq_symmL (leviCivitaConnection I Q) γ hs hγ ht,
+        derivWithin_extChartAt_comp_curve (hγd t ht) (hs t ht)] at hacc
+      · have hlin := congrArg
+          ((trivializationAt E (TangentSpace I) (γ t)).continuousLinearMapAt ℝ (γ t)) hacc
+        rw [Trivialization.continuousLinearMapAt_symmL _ hxbase] at hlin
+        have h2 : derivWithin (derivWithin (extChartAt I (γ t) ∘ γ) s) s t =
+            -christoffelMap (Module.finBasis ℝ E)
+              ((leviCivitaConnection I Q).isCovariantDerivativeOn
+                (s := (trivializationAt E (TangentSpace I) (γ t)).baseSet)) (γ t)
+              (curveVelocityWithin I γ s t) (curveVelocityWithin I γ s t) +
+            (trivializationAt E (TangentSpace I) (γ t)).continuousLinearMapAt ℝ (γ t)
+              (Y₀ (TotalSpace.mk' E (γ t) (curveVelocityWithin I γ s t)) +
+                ∑ a : Fin m,
+                  u (TotalSpace.mk' E (γ t) (curveVelocityWithin I γ s t)) a • Y a (γ t)) := by
+          rw [← hlin]
+          abel
+        rw [← h2]
+        exact hasDerivWithinAt_derivWithin_extChartAt_comp_curve (hγ t ht) hs ht
+      · exact hxbase
+
+variable (I) in
+/-- Drift force field `Y^0(q, q̇) = -grad_G V(q)` for a controlled Lagrangian system (Remark 1). -/
+def controlledLagrangianField (V : Q → ℝ) (z : TangentBundle I Q) : TangentSpace I z.proj :=
+  -riemannianGrad I V z.proj
+
+/-- Controlled Euler–Lagrange equation (Remark 1, Eq. `(10)`): for `Y^0 = -grad_G V`,
+`IsControlledMechanicalTrajectoryOn` expresses `∇^{G}_{q̇} q̇ + grad_G V(q) = ∑_a u_a Y^a(q)`. -/
+theorem isControlledMechanicalTrajectoryOn_lagrangian_iff {m : ℕ} (V : Q → ℝ)
+    (Y : Fin m → ∀ q : Q, TangentSpace I q)
+    (u : TangentBundle I Q → (Fin m → ℝ))
+    {γ : ℝ → Q} {s : Set ℝ} :
+    IsControlledMechanicalTrajectoryOn I (controlledLagrangianField I V) Y u γ s ↔
+      UniqueDiffOn ℝ s ∧ ContMDiffOn 𝓘(ℝ, ℝ) I 2 γ s ∧
+        ∀ t ∈ s,
+          accelerationWithin (leviCivitaConnection I Q) γ s t + riemannianGrad I V (γ t) =
+            ∑ a : Fin m,
+              u (TotalSpace.mk' E (γ t) (curveVelocityWithin I γ s t)) a • Y a (γ t) := by
+  refine ⟨fun h ↦ ⟨h.uniqueDiffOn, h.contMDiffOn, fun t ht ↦ ?_⟩,
+    fun ⟨hs, hγ, heq⟩ ↦ ⟨hs, hγ, fun t ht ↦ ?_⟩⟩
+  · have h1 := h.accel_eq t ht
+    unfold controlledLagrangianField at h1
+    dsimp only [TotalSpace.mk'] at h1
+    rw [h1]
+    abel
+  · unfold controlledLagrangianField
+    dsimp only [TotalSpace.mk']
+    rw [← heq t ht]
+    abel
+
+end MechanicalControlSystem
+
+section VirtualConstraints
+
+variable
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {Q : Type*} [TopologicalSpace Q] [ChartedSpace H Q]
+
+/-- Fiberwise linear function `μ̂^b : TQ → ℝ` associated with a 1-form `μ^b`, defined by
+`μ̂^b(v_q) = μ^b_q(v_q)`. -/
+def fiberLinearForm {m : ℕ} (μ : Fin m → RoughForm I Q ℝ 1) (b : Fin m)
+    (z : TangentBundle I Q) : ℝ :=
+  (μ b).eval z.proj z.2
+
+/-- Unfolding lemma for `fiberLinearForm`. -/
+theorem fiberLinearForm_def {m : ℕ} (μ : Fin m → RoughForm I Q ℝ 1) (b : Fin m)
+    (z : TangentBundle I Q) :
+    fiberLinearForm μ b z = (μ b).eval z.proj z.2 := by
+  unfold fiberLinearForm
+  rfl
+
+/-- Evaluation of `fiberLinearForm` on `TotalSpace.mk' E q v`. -/
+@[simp]
+theorem fiberLinearForm_mk {m : ℕ} (μ : Fin m → RoughForm I Q ℝ 1) (b : Fin m) (q : Q)
+    (v : TangentSpace I q) :
+    fiberLinearForm μ b (TotalSpace.mk' E q v) = (μ b).eval q v := by
+  unfold fiberLinearForm
+  rfl
+
+/-- Distribution `D_q = ⋂_b ker(μ^b_q)` defined by the annihilation of the 1-forms `μ^b`. -/
+def distributionOfOneForms {m : ℕ} (μ : Fin m → RoughForm I Q ℝ 1) (q : Q) :
+    Submodule ℝ (TangentSpace I q) :=
+  ⨅ b : Fin m, (μ b).ker q
+
+/-- Membership in `distributionOfOneForms μ q` is equivalent to the vanishing of `(μ b).eval q v`
+for all `b`. -/
+@[simp]
+theorem mem_distributionOfOneForms_iff {m : ℕ} (μ : Fin m → RoughForm I Q ℝ 1) (q : Q)
+    (v : TangentSpace I q) :
+    v ∈ distributionOfOneForms μ q ↔ ∀ b : Fin m, (μ b).eval q v = 0 := by
+  unfold distributionOfOneForms
+  simp [Submodule.mem_iInf, RoughForm.ker_eq_ker_eval]
+
+/-- Subset of `TangentBundle I Q` determined by a distribution `D ⊆ TQ`. -/
+def distributionSubbundle (D : ∀ q : Q, Submodule ℝ (TangentSpace I q)) :
+    Set (TangentBundle I Q) :=
+  {z : TangentBundle I Q | z.2 ∈ D z.proj}
+
+/-- Membership characterization for `distributionSubbundle`. -/
+@[simp]
+theorem mem_distributionSubbundle_iff (D : ∀ q : Q, Submodule ℝ (TangentSpace I q))
+    (z : TangentBundle I Q) :
+    z ∈ distributionSubbundle D ↔ z.2 ∈ D z.proj :=
+  Iff.rfl
+
+/-- A point `z ∈ TQ` belongs to `distributionSubbundle (distributionOfOneForms μ)` iff
+`fiberLinearForm μ b z = 0` for every `b`. -/
+theorem mem_distributionSubbundle_ofOneForms_iff {m : ℕ} (μ : Fin m → RoughForm I Q ℝ 1)
+    (z : TangentBundle I Q) :
+    z ∈ distributionSubbundle (distributionOfOneForms μ) ↔
+      ∀ b : Fin m, fiberLinearForm μ b z = 0 := by
+  simp [fiberLinearForm_def]
+
+/-- Forward invariance of a subset `S ⊆ TQ` along integral curves of a vector field `Γ` on
+convex time intervals (flow invariance `φ_t(S) ⊆ S`). -/
+def IsInvariantUnderVectorFieldOn [IsManifold I 1 Q]
+    (Γ : ∀ z : TangentBundle I Q, TangentSpace I.tangent z)
+    (S : Set (TangentBundle I Q)) : Prop :=
+  ∀ (z : ℝ → TangentBundle I Q) (s : Set ℝ) (t₀ : ℝ),
+    Convex ℝ s → t₀ ∈ s → IsMIntegralCurveOn z Γ s → z t₀ ∈ S → ∀ t ∈ s, z t ∈ S
+
+variable (I Q) in
+/-- A **virtual nonholonomic constraint** for a mechanical control system `(Y^0, Y^a)` is a
+controlled invariant distribution `D ⊆ TQ`, i.e., there exists a feedback control `u : TQ → ℝ^m`
+such that `D` is invariant under the closed-loop second-order vector field `Γ(u)` (Definition 3). -/
+def IsVirtualNonholonomicConstraint {m : ℕ} [FiniteDimensional ℝ E] [IsManifold I 2 Q]
+    [RiemannianBundle (fun q : Q ↦ TangentSpace I q)]
+    [IsContMDiffRiemannianBundle I 1 E (fun q : Q ↦ TangentSpace I q)]
+    (Y₀ : ∀ z : TangentBundle I Q, TangentSpace I z.proj)
+    (Y : Fin m → ∀ q : Q, TangentSpace I q)
+    (D : ∀ q : Q, Submodule ℝ (TangentSpace I q)) : Prop :=
+  ∃ u : TangentBundle I Q → (Fin m → ℝ),
+    IsInvariantUnderVectorFieldOn (controlledSecondOrderField I Q Y₀ Y u) (distributionSubbundle D)
+
+end VirtualConstraints
+
+end Papers.arxiv_2411_01692

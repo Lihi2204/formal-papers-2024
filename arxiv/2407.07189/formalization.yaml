@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2407.07189"
+  description: "Lean 4 formalization of \"On Long Orbit Empty Value (LOEV) principle\" (arXiv:2407.07189)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Long Orbit Empty Value (LOEV) principle"
+    authors:
+      - "M. Ivanov"
+      - "D. Kamburova"
+      - "N. Zlateva"
+    id: "https://arxiv.org/abs/2407.07189"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2407.07189"
+    source_category: "arxiv"
+    arxiv: "2407.07189"
+    arxiv_version: "v2"
+    submitted_date: "2025-06-29"
+    updated_date: "2026-11-18"
+    doi: "10.1080/02331934.2026.2661838"
+    note: "source_tarball_sha256=7b3f9933390bfc489a66d621fa3f9d18a59ac19004cc5ca78bb8c80041871a19"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

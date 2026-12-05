@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2407_13600"
+  description: "Complete, zero-sorry, zero-megatheorem Lean 4 formalization of Sergey V. Sudoplatov, \"Spherically orderable groups\" (arXiv:2407.13600v1), covering n-spherical orders, spherical orderability spectra of groups, permutation criteria, derivative permutation actions and generation ranks, finite and cyclic groups, torsion-free and general abelian groups, torsion-free non-abelian groups with empty spherical spectrum, and compiled counterexamples plus sharp repaired theorems for four mathematical discrepancies in the source preprint."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Spherically orderable groups"
+    authors:
+      - "Sergey V. Sudoplatov"
+    id: "arxiv:2407.13600"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2407.13600v1"
+    source_category: "arxiv"
+    arxiv: "2407.13600"
+    arxiv_version: "v1"
+    submitted_date: "2024-07-18"
+
+classification:
+  arxiv:
+    - "math.GR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "100% verified under standard Lean axioms (propext, Classical.choice, Quot.sound) with 0 sorry and 0 megatheorems across 6 leaf modules and spine Papers/arxiv_2407_13600.lean. Four source discrepancies in main.tex (3-spherical vs circular orders, Corollary 2.10 on abelian groups, Proposition 2.19 / Theorem 2.20 on cyclic groups Z_m for even arities, and the |G| = n derivative-subgroup remark in Remark 2.6) are accompanied by compiled counterexamples on shared carriers and sharp repaired theorems documented in README.md."

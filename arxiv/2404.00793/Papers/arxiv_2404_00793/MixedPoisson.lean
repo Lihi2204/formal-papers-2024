@@ -1,0 +1,1231 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Lourens Touwen, Doina Bucur, Remco van der
+   Hofstad, Alessandro Garavaglia, Nelly Litvak, "Learning the mechanisms of network growth",
+   arXiv:2404.00793 (v1), https://arxiv.org/abs/2404.00793, DOI:
+   https://doi.org/10.1038/s41598-024-61940-4 10.1038/s41598-024-61940-4. Original paper
+   copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2404_00793.Models
+public import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
+public import TauCeti.Probability.Distributions.Poisson.Mixed.Basic
+
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Topology.Order.IntermediateValue
+import TauCeti.Probability.Distributions.Poisson.Basic
+
+/-!
+# Mixed-Poisson Offspring Distributions, Cumulative Aging, and Mixture Counterexample
+
+This module formalizes the mixed-Poisson limiting degree/offspring framework for supercritical
+continuous-time branching processes (CTBPs) without preferential attachment, connecting the
+offspring mixtures to `TauCeti.Probability.mixedPoissonMeasure` and the generative-model carriers
+(`GrowthClass`, `cumAging`, `logNormalAgingDensity`) from `Models.lean` for Touwen, Bucur, van der
+Hofstad, Garavaglia, and Litvak, *Learning the mechanisms of network growth* (`arXiv:2404.00793v1`),
+proved under standard Lean axioms.
+
+## Main declarations
+
+* `mixedPoissonMeasureOfLaw` and `mixedPoissonPMF` — mixed-Poisson distribution on `ℕ` and its PMF,
+  bridged to `TauCeti.Probability.mixedPoissonMeasure` via
+  `isProbabilityMeasure_mixedPoissonMeasureOfLaw`,
+  `mixedPoissonPMF_eq_mixedPoissonMeasureOfLaw_real_singleton`,
+  `integrable_exp_neg_mul_pow_div_factorial`,
+  `integral_descFactorial_mixedPoissonMeasureOfLaw`, `tsum_mixedPoissonPMF`,
+  `tsum_descFactorial_mul_mixedPoissonPMF`, `summable_pow_mul_mixedPoissonPMF`,
+  `tsum_natCast_mul_mixedPoissonPMF`, and
+  `tsum_nat_add_mixedPoissonPMF_eq_integral_regularizedGamma`.
+* `ctbpFitnessAgingMeasure`, `ctbpFitnessAgingPMF`, `naiveProductMeasure`, and `naiveProductPMF` —
+  the inhomogeneous-Poisson CTBP offspring law using `cumAging` and the product-variable mixture
+  `E[e^{-γ η X} (γ η X)^k / k!]`, with pushforward reductions
+  `ctbpFitnessAgingPMF_eq_mixedPoissonPMF_map` and `naiveProductPMF_eq_mixedPoissonPMF_map`.
+* `cumAging_eq_integral_Icc`, `integrable_cumAging_rpow_expMeasure`,
+  `integral_cumAging_rpow_expMeasure_pos`, `integrableOn_logNormalAgingDensity_Ioi`, and
+  `integral_logNormalAgingDensity_Ioi_eq_one` — boundedness and moment positivity for `cumAging`
+  and `logNormalAgingDensity`.
+* `ctbpFitnessAgingPMF_growthClass_U_eq_rpow` and `ctbpFitnessAgingPMF_growthClass_U_eq_div` —
+  exact geometric offspring distribution `(2 : ℝ) ^ (-(k + 1 : ℝ)) = 1 / 2 ^ (k + 1)` for uniform
+  attachment (`GrowthClass.U`) at Malthusian parameter `α = 1`.
+* `exists_malthusianParam_fexpA_witness`, `tsum_natCast_mul_ctbpFitnessAgingPMF_eq_one`,
+  `two_lt_tsum_natCast_mul_naiveProductPMF`, `erratum_eq_fitness_only_ne`, and
+  `erratum_sampleClassLaw_fexpA_ne` — real-carrier disproof showing `naiveProductPMF` has mean
+  `> 2` whereas `ctbpFitnessAgingPMF` has mean `1` on `sampleClassLaw .FexpA`.
+
+## Source correspondence
+
+From `supplementary.tex` (`arXiv:2404.00793v1`):
+
+* Section A.3 (`\label{sup:supercritical}`): Malthusian identity for `F_exp A` and uniform
+  attachment (`U`) benchmark (`ctbpFitnessAgingPMF_growthClass_U_eq_rpow`).
+* Section A.5 (`\label{sup:power-law-proof}`, `\label{eq:fitness-only}`, Equation `(A.4)`):
+  `mixedPoissonMeasureOfLaw`, `mixedPoissonPMF`, `ctbpFitnessAgingMeasure`, `ctbpFitnessAgingPMF`,
+  `naiveProductMeasure`, `naiveProductPMF`.
+
+## Formalization notes
+
+* In `supplementary.tex` (`arXiv:2404.00793v1`, Section A.5, Equation `(A.4)` / `(A.8)`), the
+  offspring PMF at `X ~ Exp(α)` is written as `p_k = E[e^{-γ η X} (γ η X)^k / k!]` with an
+  independent aging variable `γ` having density `h`, rather than the inhomogeneous-Poisson mixture
+  `E[e^{-η H(X)} (η H(X))^k / k!]` with `H(x) = cumAging h x`. On `sampleClassLaw .FexpA`
+  (`λ = 1 / 2`, log-normal aging `(1, 1)`), `ctbpFitnessAgingPMF` has mean `1` whereas
+  `naiveProductPMF` has mean `> 2` (`erratum_eq_fitness_only_ne`).
+-/
+
+public section
+
+noncomputable section
+
+open Filter MeasureTheory ProbabilityTheory Real Set
+open scoped BigOperators ENNReal NNReal Nat Topology
+
+namespace Papers.arxiv_2404_00793
+
+/-! ## Section 1: Mixed-Poisson Measure and PMF Bridges -/
+
+/-- Mixed-Poisson distribution on `ℕ` generated by pushing `P` forward along
+`ω ↦ Real.toNNReal (Λ ω)` into `TauCeti.Probability.mixedPoissonMeasure`. -/
+def mixedPoissonMeasureOfLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Λ : Ω → ℝ) :
+    Measure ℕ :=
+  TauCeti.Probability.mixedPoissonMeasure (P.map fun ω ↦ Real.toNNReal (Λ ω))
+
+/-- Definitional unfolding of `mixedPoissonMeasureOfLaw`. -/
+theorem mixedPoissonMeasureOfLaw_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Λ : Ω → ℝ) :
+    mixedPoissonMeasureOfLaw P Λ =
+      TauCeti.Probability.mixedPoissonMeasure (P.map fun ω ↦ Real.toNNReal (Λ ω)) := by rfl
+
+/-- `mixedPoissonMeasureOfLaw P Λ` is a probability measure when `P` is a probability measure and
+`Λ` is almost everywhere measurable. -/
+theorem isProbabilityMeasure_mixedPoissonMeasureOfLaw_of_aemeasurable {Ω : Type*}
+    [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {Λ : Ω → ℝ}
+    (hΛ : AEMeasurable Λ P) : IsProbabilityMeasure (mixedPoissonMeasureOfLaw P Λ) := by
+  rw [mixedPoissonMeasureOfLaw_def]
+  have _ : IsProbabilityMeasure (P.map fun ω ↦ Real.toNNReal (Λ ω)) :=
+    (Measure.isProbabilityMeasure_map_iff
+      ((by fun_prop : Measurable Real.toNNReal).comp_aemeasurable hΛ)).2 inferInstance
+  infer_instance
+
+/-- `mixedPoissonMeasureOfLaw P Λ` is a probability measure when `P` is a probability measure and
+`Λ` is measurable. -/
+theorem isProbabilityMeasure_mixedPoissonMeasureOfLaw {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Λ : Ω → ℝ} (hΛ : Measurable Λ) :
+    IsProbabilityMeasure (mixedPoissonMeasureOfLaw P Λ) :=
+  isProbabilityMeasure_mixedPoissonMeasureOfLaw_of_aemeasurable hΛ.aemeasurable
+
+/-- Probability mass function of a mixed-Poisson distribution with random rate `Λ` on `(Ω, P)`:
+`mixedPoissonPMF P Λ k = ∫ ω, exp (-Λ ω) * (Λ ω) ^ k / k! ∂P`. -/
+def mixedPoissonPMF {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Λ : Ω → ℝ) (k : ℕ) : ℝ :=
+  ∫ ω, Real.exp (-Λ ω) * (Λ ω) ^ k / (k ! : ℝ) ∂P
+
+/-- Definitional unfolding of `mixedPoissonPMF`. -/
+theorem mixedPoissonPMF_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Λ : Ω → ℝ) (k : ℕ) :
+    mixedPoissonPMF P Λ k = ∫ ω, Real.exp (-Λ ω) * (Λ ω) ^ k / (k ! : ℝ) ∂P := by rfl
+
+/-- Evaluation formula for `mixedPoissonPMF`. -/
+@[simp, grind =]
+theorem mixedPoissonPMF_apply {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Λ : Ω → ℝ) (k : ℕ) :
+    mixedPoissonPMF P Λ k = ∫ ω, Real.exp (-Λ ω) * (Λ ω) ^ k / (k ! : ℝ) ∂P := by rfl
+
+/-- Singleton-mass bridge between `mixedPoissonPMF` and `mixedPoissonMeasureOfLaw` for an
+almost-everywhere measurable, almost-everywhere nonnegative mixing rate `Λ`. -/
+theorem mixedPoissonPMF_eq_mixedPoissonMeasureOfLaw_real_singleton_of_aemeasurable
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {Λ : Ω → ℝ}
+    (hΛm : AEMeasurable Λ P) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) (k : ℕ) :
+    mixedPoissonPMF P Λ k = (mixedPoissonMeasureOfLaw P Λ).real {k} := by
+  rw [mixedPoissonMeasureOfLaw_def, TauCeti.Probability.mixedPoissonMeasure_real_singleton]
+  have hmap_meas : AEMeasurable (fun ω ↦ Real.toNNReal (Λ ω)) P :=
+    (by fun_prop : Measurable Real.toNNReal).comp_aemeasurable hΛm
+  rw [integral_map hmap_meas (by fun_prop : Measurable fun x : ℝ≥0 ↦
+    Real.exp (-(x : ℝ)) * (x : ℝ) ^ k / (k ! : ℝ)).aestronglyMeasurable]
+  exact integral_congr_ae (hΛ.mono fun ω hω ↦ by dsimp only; rw [Real.coe_toNNReal (Λ ω) hω])
+
+/-- Singleton-mass bridge between `mixedPoissonPMF` and `mixedPoissonMeasureOfLaw` for a measurable,
+almost-everywhere nonnegative mixing rate `Λ`. -/
+theorem mixedPoissonPMF_eq_mixedPoissonMeasureOfLaw_real_singleton
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {Λ : Ω → ℝ}
+    (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) (k : ℕ) :
+    mixedPoissonPMF P Λ k = (mixedPoissonMeasureOfLaw P Λ).real {k} :=
+  mixedPoissonPMF_eq_mixedPoissonMeasureOfLaw_real_singleton_of_aemeasurable hΛm.aemeasurable hΛ k
+
+/-- Equivalence between integrability of the `m`-th falling factorial under
+`mixedPoissonMeasureOfLaw P Λ` and integrability of `Λ ^ m` under `P`. -/
+theorem integrable_descFactorial_mixedPoissonMeasureOfLaw_iff {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {Λ : Ω → ℝ} (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) (m : ℕ) :
+    Integrable (fun k : ℕ ↦ (k.descFactorial m : ℝ)) (mixedPoissonMeasureOfLaw P Λ) ↔
+      Integrable (fun ω ↦ (Λ ω) ^ m) P := by
+  rw [mixedPoissonMeasureOfLaw_def,
+    TauCeti.Probability.integrable_descFactorial_mixedPoissonMeasure_iff]
+  have hmap_meas : AEMeasurable (fun ω ↦ Real.toNNReal (Λ ω)) P :=
+    (by fun_prop : Measurable Real.toNNReal).comp_aemeasurable hΛm.aemeasurable
+  rw [integrable_map_measure
+    (by fun_prop : Measurable fun x : ℝ≥0 ↦ (x : ℝ) ^ m).aestronglyMeasurable hmap_meas]
+  exact integrable_congr (hΛ.mono fun ω hω ↦ by
+    dsimp only [Function.comp_apply]; rw [Real.coe_toNNReal (Λ ω) hω])
+
+/-- The `m`-th falling factorial expectation under `mixedPoissonMeasureOfLaw P Λ` equals the `m`-th
+raw moment `∫ ω, (Λ ω) ^ m ∂P`. -/
+theorem integral_descFactorial_mixedPoissonMeasureOfLaw {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {Λ : Ω → ℝ} (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) (m : ℕ) :
+    ∫ k : ℕ, (k.descFactorial m : ℝ) ∂(mixedPoissonMeasureOfLaw P Λ) = ∫ ω, (Λ ω) ^ m ∂P := by
+  rw [mixedPoissonMeasureOfLaw_def,
+    TauCeti.Probability.integral_descFactorial_mixedPoissonMeasure]
+  have hmap_meas : AEMeasurable (fun ω ↦ Real.toNNReal (Λ ω)) P :=
+    (by fun_prop : Measurable Real.toNNReal).comp_aemeasurable hΛm.aemeasurable
+  rw [integral_map hmap_meas
+    (by fun_prop : Measurable fun x : ℝ≥0 ↦ (x : ℝ) ^ m).aestronglyMeasurable]
+  exact integral_congr_ae (hΛ.mono fun ω hω ↦ by dsimp only; rw [Real.coe_toNNReal (Λ ω) hω])
+
+/-- The mean of `mixedPoissonMeasureOfLaw P Λ` equals `∫ ω, Λ ω ∂P`. -/
+theorem integral_natCast_mixedPoissonMeasureOfLaw {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {Λ : Ω → ℝ} (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) :
+    ∫ k : ℕ, (k : ℝ) ∂(mixedPoissonMeasureOfLaw P Λ) = ∫ ω, Λ ω ∂P := by
+  simpa only [Nat.descFactorial_one, pow_one] using
+    integral_descFactorial_mixedPoissonMeasureOfLaw hΛm hΛ 1
+
+/-- Every value of `mixedPoissonPMF P Λ` is nonnegative when `Λ ≥ 0` almost everywhere. -/
+theorem mixedPoissonPMF_nonneg {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {Λ : Ω → ℝ} (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) (k : ℕ) :
+    0 ≤ mixedPoissonPMF P Λ k :=
+  integral_nonneg_of_ae (hΛ.mono fun _ hω ↦ by positivity)
+
+private lemma exp_neg_mul_pow_div_factorial_le_one {z : ℝ} (hz : 0 ≤ z) (k : ℕ) :
+    Real.exp (-z) * z ^ k / (k ! : ℝ) ≤ 1 := by
+  have hle : z ^ k / (k ! : ℝ) ≤ Real.exp z :=
+    (Finset.single_le_sum (f := fun i : ℕ ↦ z ^ i / (i ! : ℝ)) (fun _ _ ↦ by positivity)
+      (Finset.mem_range.mpr (Nat.lt_succ_self k))).trans (Real.sum_le_exp_of_nonneg hz (k + 1))
+  calc Real.exp (-z) * z ^ k / (k ! : ℝ) = Real.exp (-z) * (z ^ k / (k ! : ℝ)) := by ring
+    _ ≤ Real.exp (-z) * Real.exp z := by gcongr
+    _ = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+
+/-- Pointwise Poisson mass `ω ↦ exp (-Λ ω) * (Λ ω) ^ k / k!` is integrable on any probability
+space whenever `Λ` is measurable and almost everywhere nonnegative. -/
+theorem integrable_exp_neg_mul_pow_div_factorial {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Λ : Ω → ℝ}
+    (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) (k : ℕ) :
+    Integrable (fun ω ↦ Real.exp (-Λ ω) * (Λ ω) ^ k / (k ! : ℝ)) P :=
+  Integrable.of_bound (by fun_prop) 1 (hΛ.mono fun _ hω ↦ by
+    rw [Real.norm_of_nonneg (by positivity)]; exact exp_neg_mul_pow_div_factorial_le_one hω k)
+
+private lemma summable_and_tsum_weight_mul_mixedPoissonPMF {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Λ : Ω → ℝ}
+    (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) {w : ℕ → ℝ} (hw : ∀ k, 0 ≤ w k)
+    {g : ℝ → ℝ} (hg0 : ∀ x, 0 ≤ x → 0 ≤ g x) (hgi : Integrable (fun ω ↦ g (Λ ω)) P)
+    (hsum : ∀ x, 0 ≤ x →
+      HasSum (fun k : ℕ ↦ w k * (Real.exp (-x) * x ^ k / (k ! : ℝ))) (g x)) :
+    Summable (fun k : ℕ ↦ w k * mixedPoissonPMF P Λ k) ∧
+      ∑' k : ℕ, w k * mixedPoissonPMF P Λ k = ∫ ω, g (Λ ω) ∂P := by
+  have hterm : ∀ k : ℕ, ENNReal.ofReal (w k * mixedPoissonPMF P Λ k) =
+      ∫⁻ ω, ENNReal.ofReal (w k * (Real.exp (-Λ ω) * (Λ ω) ^ k / (k ! : ℝ))) ∂P := fun k ↦ by
+    rw [mixedPoissonPMF_apply, ← integral_const_mul,
+      ofReal_integral_eq_lintegral_ofReal
+        ((integrable_exp_neg_mul_pow_div_factorial hΛm hΛ k).const_mul _)
+        (hΛ.mono fun _ hω ↦ mul_nonneg (hw k) (by positivity))]
+  have hofReal : ∑' k : ℕ, ENNReal.ofReal (w k * mixedPoissonPMF P Λ k) =
+      ENNReal.ofReal (∫ ω, g (Λ ω) ∂P) := by
+    simp_rw [hterm]
+    rw [← lintegral_tsum (fun k ↦ (by fun_prop : Measurable fun ω ↦ ENNReal.ofReal
+      (w k * (Real.exp (-Λ ω) * (Λ ω) ^ k / (k ! : ℝ)))).aemeasurable)]
+    have hae : (fun ω ↦ ∑' k : ℕ, ENNReal.ofReal
+        (w k * (Real.exp (-Λ ω) * (Λ ω) ^ k / (k ! : ℝ)))) =ᵐ[P]
+        fun ω ↦ ENNReal.ofReal (g (Λ ω)) := by
+      filter_upwards [hΛ] with ω hω
+      have hs := hsum (Λ ω) hω
+      rw [← ENNReal.ofReal_tsum_of_nonneg (fun k ↦ mul_nonneg (hw k) (by positivity))
+        hs.summable, hs.tsum_eq]
+    rw [lintegral_congr_ae hae,
+      ← ofReal_integral_eq_lintegral_ofReal hgi (hΛ.mono fun ω hω ↦ hg0 (Λ ω) hω)]
+  have hnonneg : ∀ k : ℕ, 0 ≤ w k * mixedPoissonPMF P Λ k :=
+    fun k ↦ mul_nonneg (hw k) (mixedPoissonPMF_nonneg hΛ k)
+  refine ⟨(ENNReal.summable_toReal (hofReal ▸ ENNReal.ofReal_ne_top)).congr
+    fun k ↦ ENNReal.toReal_ofReal (hnonneg k), ?_⟩
+  have hint0 : 0 ≤ ∫ ω, g (Λ ω) ∂P := integral_nonneg_of_ae (hΛ.mono fun ω hω ↦ hg0 (Λ ω) hω)
+  calc ∑' k : ℕ, w k * mixedPoissonPMF P Λ k
+      = ∑' k : ℕ, (ENNReal.ofReal (w k * mixedPoissonPMF P Λ k)).toReal :=
+        tsum_congr fun k ↦ (ENNReal.toReal_ofReal (hnonneg k)).symm
+    _ = (∑' k : ℕ, ENNReal.ofReal (w k * mixedPoissonPMF P Λ k)).toReal :=
+        (ENNReal.tsum_toReal_eq fun _ ↦ ENNReal.ofReal_ne_top).symm
+    _ = ∫ ω, g (Λ ω) ∂P := by rw [hofReal, ENNReal.toReal_ofReal hint0]
+
+/-- A mixed-Poisson PMF with a measurable almost-everywhere nonnegative rate sums to `1`. -/
+theorem tsum_mixedPoissonPMF {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Λ : Ω → ℝ}
+    (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) :
+    ∑' k : ℕ, mixedPoissonPMF P Λ k = 1 := by
+  have h := (summable_and_tsum_weight_mul_mixedPoissonPMF hΛm hΛ (w := fun _ ↦ (1 : ℝ))
+    (fun _ ↦ zero_le_one) (g := fun _ ↦ (1 : ℝ)) (fun _ _ ↦ zero_le_one)
+    (integrable_const 1) (fun x _ ↦ by
+      convert (NormedSpace.expSeries_div_hasSum_exp x).mul_left (Real.exp (-x)) using 1
+      · funext k; ring
+      · rw [← Real.exp_eq_exp_ℝ, ← Real.exp_add, neg_add_cancel, Real.exp_zero])).2
+  simp only [one_mul, integral_const, smul_eq_mul, mul_one] at h
+  rwa [measureReal_def, measure_univ, ENNReal.toReal_one] at h
+
+/-- Summability of the `m`-th falling factorial series of `mixedPoissonPMF P Λ` whenever `Λ ^ m`
+is integrable. -/
+theorem summable_descFactorial_mul_mixedPoissonPMF {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Λ : Ω → ℝ}
+    (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) (m : ℕ)
+    (hΛi : Integrable (fun ω ↦ (Λ ω) ^ m) P) :
+    Summable (fun k : ℕ ↦ (Nat.descFactorial k m : ℝ) * mixedPoissonPMF P Λ k) :=
+  (summable_and_tsum_weight_mul_mixedPoissonPMF hΛm hΛ
+    (fun _ ↦ Nat.cast_nonneg _) (fun _ hx ↦ pow_nonneg hx m) hΛi
+    (fun x hx ↦ (TauCeti.Probability.hasSum_descFactorial_poissonMeasure
+      (⟨x, hx⟩ : ℝ≥0) m).congr_fun fun _ ↦ mul_comm _ _)).1
+
+/-- The `m`-th falling factorial moment of `mixedPoissonPMF P Λ` equals `∫ ω, (Λ ω) ^ m ∂P`. -/
+theorem tsum_descFactorial_mul_mixedPoissonPMF {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Λ : Ω → ℝ}
+    (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) (m : ℕ)
+    (hΛi : Integrable (fun ω ↦ (Λ ω) ^ m) P) :
+    ∑' k : ℕ, (Nat.descFactorial k m : ℝ) * mixedPoissonPMF P Λ k = ∫ ω, (Λ ω) ^ m ∂P :=
+  (summable_and_tsum_weight_mul_mixedPoissonPMF hΛm hΛ
+    (fun _ ↦ Nat.cast_nonneg _) (fun _ hx ↦ pow_nonneg hx m) hΛi
+    (fun x hx ↦ (TauCeti.Probability.hasSum_descFactorial_poissonMeasure
+      (⟨x, hx⟩ : ℝ≥0) m).congr_fun fun _ ↦ mul_comm _ _)).2
+
+/-- Bridge equating the falling-factorial series of `mixedPoissonPMF P Λ` to the falling-factorial
+expectation under `mixedPoissonMeasureOfLaw P Λ`. -/
+theorem tsum_descFactorial_mul_mixedPoissonPMF_eq_integral {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Λ : Ω → ℝ}
+    (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) (m : ℕ)
+    (hΛi : Integrable (fun ω ↦ (Λ ω) ^ m) P) :
+    ∑' k : ℕ, (Nat.descFactorial k m : ℝ) * mixedPoissonPMF P Λ k =
+      ∫ k : ℕ, (Nat.descFactorial k m : ℝ) ∂(mixedPoissonMeasureOfLaw P Λ) := by
+  rw [tsum_descFactorial_mul_mixedPoissonPMF hΛm hΛ m hΛi,
+    integral_descFactorial_mixedPoissonMeasureOfLaw hΛm hΛ m]
+
+private lemma pow_le_factorial_mul_sum_descFactorial (k m : ℕ) :
+    (k : ℝ) ^ m ≤ ((m + 1) ! : ℝ) * ∑ j ∈ Finset.range (m + 1), (k.descFactorial j : ℝ) := by
+  have hnat : k ^ m ≤ (m + 1) ! * ∑ j ∈ Finset.range (m + 1), k.descFactorial j := by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      have hstep : ∀ j : ℕ, k.descFactorial j * k =
+          k.descFactorial (j + 1) + j * k.descFactorial j := fun j ↦ by
+        rcases lt_or_ge k j with hkj | hjk
+        · rw [Nat.descFactorial_eq_zero_iff_lt.2 hkj,
+            Nat.descFactorial_eq_zero_iff_lt.2 (by omega)]; ring
+        · rw [Nat.descFactorial_succ]
+          calc k.descFactorial j * k = k.descFactorial j * ((k - j) + j) := by
+                rw [Nat.sub_add_cancel hjk]
+            _ = (k - j) * k.descFactorial j + j * k.descFactorial j := by ring
+      have hsum1 : ∑ j ∈ Finset.range (m + 1), k.descFactorial (j + 1) ≤
+          ∑ j ∈ Finset.range (m + 2), k.descFactorial j := by
+        rw [Finset.sum_range_succ' (fun j ↦ k.descFactorial j) (m + 1)]; exact Nat.le_add_right _ _
+      have hsum2 : ∑ j ∈ Finset.range (m + 1), k.descFactorial j ≤
+          ∑ j ∈ Finset.range (m + 2), k.descFactorial j :=
+        Finset.sum_le_sum_of_subset (Finset.range_mono (Nat.le_succ _))
+      have hsum3 : ∑ j ∈ Finset.range (m + 1), (k.descFactorial (j + 1) + j * k.descFactorial j) ≤
+          ∑ j ∈ Finset.range (m + 1), (k.descFactorial (j + 1) + (m + 1) * k.descFactorial j) :=
+        Finset.sum_le_sum fun j hj ↦
+          Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.le_of_lt (Finset.mem_range.1 hj))) _
+      calc k ^ (m + 1) = k ^ m * k := pow_succ k m
+        _ ≤ ((m + 1) ! * ∑ j ∈ Finset.range (m + 1), k.descFactorial j) * k :=
+              Nat.mul_le_mul_right k ih
+        _ = (m + 1) ! * ∑ j ∈ Finset.range (m + 1),
+              (k.descFactorial (j + 1) + j * k.descFactorial j) := by
+              rw [mul_assoc, Finset.sum_mul, Finset.sum_congr rfl fun j _ ↦ hstep j]
+        _ ≤ (m + 1) ! * ∑ j ∈ Finset.range (m + 1),
+              (k.descFactorial (j + 1) + (m + 1) * k.descFactorial j) :=
+              Nat.mul_le_mul_left _ hsum3
+        _ = (m + 1) ! * ((∑ j ∈ Finset.range (m + 1), k.descFactorial (j + 1)) +
+              (m + 1) * ∑ j ∈ Finset.range (m + 1), k.descFactorial j) := by
+              rw [Finset.sum_add_distrib, ← Finset.mul_sum]
+        _ ≤ (m + 1) ! * ((∑ j ∈ Finset.range (m + 2), k.descFactorial j) +
+              (m + 1) * ∑ j ∈ Finset.range (m + 2), k.descFactorial j) :=
+              Nat.mul_le_mul_left _ (Nat.add_le_add hsum1 (Nat.mul_le_mul_left _ hsum2))
+        _ = (m + 2) ! * ∑ j ∈ Finset.range (m + 2), k.descFactorial j := by
+              rw [Nat.factorial_succ (m + 1)]; ring
+  exact_mod_cast hnat
+
+/-- Summability of the `m`-th raw polynomial moment series `∑' k, k ^ m * mixedPoissonPMF P Λ k`
+whenever `Λ ^ j` is integrable for all `j ≤ m`. -/
+theorem summable_pow_mul_mixedPoissonPMF {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Λ : Ω → ℝ}
+    (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) (m : ℕ)
+    (hΛi : ∀ j ≤ m, Integrable (fun ω ↦ (Λ ω) ^ j) P) :
+    Summable (fun k : ℕ ↦ (k : ℝ) ^ m * mixedPoissonPMF P Λ k) := by
+  have hmaj : Summable (fun k : ℕ ↦ ((m + 1) ! : ℝ) *
+      ∑ j ∈ Finset.range (m + 1), (k.descFactorial j : ℝ) * mixedPoissonPMF P Λ k) :=
+    Summable.mul_left ((m + 1) ! : ℝ) (summable_sum fun j hj ↦
+      summable_descFactorial_mul_mixedPoissonPMF hΛm hΛ j
+        (hΛi j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))))
+  refine Summable.of_nonneg_of_le
+    (fun k ↦ mul_nonneg (pow_nonneg (Nat.cast_nonneg k) m) (mixedPoissonPMF_nonneg hΛ k))
+    (fun k ↦ ?_) hmaj
+  rw [← Finset.sum_mul, ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (pow_le_factorial_mul_sum_descFactorial k m)
+    (mixedPoissonPMF_nonneg hΛ k)
+
+/-- The mean of `mixedPoissonPMF P Λ` equals the expectation `∫ ω, Λ ω ∂P` of its mixing rate. -/
+theorem tsum_natCast_mul_mixedPoissonPMF {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Λ : Ω → ℝ}
+    (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) (hΛi : Integrable Λ P) :
+    ∑' k : ℕ, (k : ℝ) * mixedPoissonPMF P Λ k = ∫ ω, Λ ω ∂P := by
+  simpa only [Nat.descFactorial_one, pow_one] using
+    tsum_descFactorial_mul_mixedPoissonPMF hΛm hΛ 1 (by simpa only [pow_one] using hΛi)
+
+/-- Upper-tail representation of `mixedPoissonPMF P Λ`: for `k ≠ 0`, `∑' s, p (k + s)` equals the
+expectation of `TauCeti.regularizedGamma k (Λ ω)`. -/
+theorem tsum_nat_add_mixedPoissonPMF_eq_integral_regularizedGamma
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {Λ : Ω → ℝ} (hΛm : Measurable Λ) (hΛ : ∀ᵐ ω ∂P, 0 ≤ Λ ω) {k : ℕ} (hk : k ≠ 0) :
+    ∑' s : ℕ, mixedPoissonPMF P Λ (k + s) = ∫ ω, TauCeti.regularizedGamma k (Λ ω) ∂P := by
+  have hreg_int : Integrable (fun ω ↦ TauCeti.regularizedGamma k (Λ ω)) P :=
+    Integrable.of_bound ((TauCeti.measurable_regularizedGamma.comp
+      (measurable_const.prodMk hΛm)).aestronglyMeasurable) 1 (ae_of_all _ fun _ ↦ by
+        rw [Real.norm_of_nonneg (TauCeti.regularizedGamma_nonneg _ _)]
+        exact TauCeti.regularizedGamma_le_one _ _)
+  obtain ⟨hsum_ind, htsum_ind⟩ := summable_and_tsum_weight_mul_mixedPoissonPMF hΛm hΛ
+    (w := fun n : ℕ ↦ if k ≤ n then (1 : ℝ) else 0) (fun _ ↦ by split_ifs <;> norm_num)
+    (g := fun x : ℝ ↦ TauCeti.regularizedGamma k x)
+    (fun _ _ ↦ TauCeti.regularizedGamma_nonneg _ _) hreg_int
+    (fun x hx ↦ by
+      have hhas' : HasSum (fun n : ℕ ↦ Real.exp (-x) * x ^ n / (n ! : ℝ)) 1 := by
+        convert (NormedSpace.expSeries_div_hasSum_exp x).mul_left (Real.exp (-x)) using 1
+        · funext n; ring
+        · rw [← Real.exp_eq_exp_ℝ, ← Real.exp_add, neg_add_cancel, Real.exp_zero]
+      have h1 : HasSum (fun s : ℕ ↦ Real.exp (-x) * x ^ (k + s) / ((k + s) ! : ℝ))
+          (1 - ∑ j ∈ Finset.range k, Real.exp (-x) * x ^ j / (j ! : ℝ)) := by
+        simpa only [add_comm k] using (hasSum_nat_add_iff' k).2
+          (by simpa only [add_comm k] using hhas')
+      have h2 : ∑ j ∈ Finset.range k, Real.exp (-x) * x ^ j / (j ! : ℝ) =
+          1 - TauCeti.regularizedGamma k x := by
+        rw [TauCeti.regularizedGamma_natCast hk hx]; simp_rw [mul_div_assoc, ← Finset.mul_sum]; ring
+      rw [h2, sub_sub_cancel] at h1
+      have hiff : (fun n : ℕ ↦
+          (if k ≤ n then (1 : ℝ) else 0) * (Real.exp (-x) * x ^ n / (n ! : ℝ))) =
+          fun n : ℕ ↦ if k ≤ n then Real.exp (-x) * x ^ n / (n ! : ℝ) else 0 := by
+        ext n; split_ifs <;> simp
+      rw [hiff, ← hasSum_nat_add_iff' k,
+        Finset.sum_eq_zero fun j hj ↦ ite_eq_right (not_le.2 (Finset.mem_range.1 hj)), sub_zero]
+      exact h1.congr_fun fun s ↦ by rw [add_comm s k, ite_eq_left (Nat.le_add_right k s)])
+  have hzero : ∑ j ∈ Finset.range k,
+      (if k ≤ j then (1 : ℝ) else 0) * mixedPoissonPMF P Λ j = 0 :=
+    Finset.sum_eq_zero fun j hj ↦ by rw [ite_eq_right (not_le.2 (Finset.mem_range.1 hj)), zero_mul]
+  have hsplit := hsum_ind.sum_add_tsum_nat_add k
+  rw [hzero, zero_add] at hsplit; rw [← htsum_ind, ← hsplit]
+  exact tsum_congr fun s ↦ by rw [add_comm s k, ite_eq_left (Nat.le_add_right k s), one_mul]
+
+/-! ## Section 2: CTBP Limiting Offspring Law, Product Mixture, and Cumulative Aging -/
+
+/-- Limiting offspring distribution on `ℕ` of a supercritical CTBP without preferential attachment,
+with fitness law `μη`, cumulative aging function `H`, and Malthusian parameter `α`. -/
+def ctbpFitnessAgingMeasure (μη : Measure ℝ) (H : ℝ → ℝ) (α : ℝ) : Measure ℕ :=
+  mixedPoissonMeasureOfLaw (μη.prod (expMeasure α)) (fun p : ℝ × ℝ ↦ p.1 * H p.2)
+
+/-- Definitional unfolding of `ctbpFitnessAgingMeasure`. -/
+theorem ctbpFitnessAgingMeasure_def (μη : Measure ℝ) (H : ℝ → ℝ) (α : ℝ) :
+    ctbpFitnessAgingMeasure μη H α =
+      mixedPoissonMeasureOfLaw (μη.prod (expMeasure α)) (fun p : ℝ × ℝ ↦ p.1 * H p.2) := by rfl
+
+/-- `ctbpFitnessAgingMeasure μη H α` is a probability measure when `μη` is a probability measure,
+`H` is measurable, and `0 < α`. -/
+theorem isProbabilityMeasure_ctbpFitnessAgingMeasure {μη : Measure ℝ} [IsProbabilityMeasure μη]
+    {H : ℝ → ℝ} (hHm : Measurable H) {α : ℝ} (hα : 0 < α) :
+    IsProbabilityMeasure (ctbpFitnessAgingMeasure μη H α) := by
+  have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+  exact isProbabilityMeasure_mixedPoissonMeasureOfLaw (measurable_fst.mul (hHm.comp measurable_snd))
+
+/-- Limiting offspring probability mass function of a supercritical CTBP without preferential
+attachment, with fitness law `μη`, cumulative aging function `H`, and Malthusian parameter `α`. -/
+def ctbpFitnessAgingPMF (μη : Measure ℝ) (H : ℝ → ℝ) (α : ℝ) (k : ℕ) : ℝ :=
+  mixedPoissonPMF (μη.prod (expMeasure α)) (fun p : ℝ × ℝ ↦ p.1 * H p.2) k
+
+/-- Definitional unfolding of `ctbpFitnessAgingPMF`. -/
+theorem ctbpFitnessAgingPMF_def (μη : Measure ℝ) (H : ℝ → ℝ) (α : ℝ) (k : ℕ) :
+    ctbpFitnessAgingPMF μη H α k =
+      mixedPoissonPMF (μη.prod (expMeasure α)) (fun p : ℝ × ℝ ↦ p.1 * H p.2) k := by rfl
+
+/-- Integral evaluation formula for `ctbpFitnessAgingPMF`. -/
+@[simp, grind =]
+theorem ctbpFitnessAgingPMF_apply (μη : Measure ℝ) (H : ℝ → ℝ) (α : ℝ) (k : ℕ) :
+    ctbpFitnessAgingPMF μη H α k =
+      ∫ p : ℝ × ℝ, Real.exp (-(p.1 * H p.2)) * (p.1 * H p.2) ^ k / (k ! : ℝ)
+        ∂(μη.prod (expMeasure α)) := by rfl
+
+/-- Product-variable mixed-Poisson distribution on `ℕ` mixing over `γ * η * X` for independent
+aging law `μγ`, fitness law `μη`, and exponential evaluation-time law `expMeasure α`. -/
+def naiveProductMeasure (μγ μη : Measure ℝ) (α : ℝ) : Measure ℕ :=
+  mixedPoissonMeasureOfLaw (μγ.prod (μη.prod (expMeasure α)))
+    (fun t : ℝ × ℝ × ℝ ↦ t.1 * t.2.1 * t.2.2)
+
+/-- Definitional unfolding of `naiveProductMeasure`. -/
+theorem naiveProductMeasure_def (μγ μη : Measure ℝ) (α : ℝ) :
+    naiveProductMeasure μγ μη α =
+      mixedPoissonMeasureOfLaw (μγ.prod (μη.prod (expMeasure α)))
+        (fun t : ℝ × ℝ × ℝ ↦ t.1 * t.2.1 * t.2.2) := by rfl
+
+/-- `naiveProductMeasure μγ μη α` is a probability measure whenever `μγ` and `μη` are probability
+measures and `0 < α`. -/
+theorem isProbabilityMeasure_naiveProductMeasure {μγ μη : Measure ℝ}
+    [IsProbabilityMeasure μγ] [IsProbabilityMeasure μη] {α : ℝ} (hα : 0 < α) :
+    IsProbabilityMeasure (naiveProductMeasure μγ μη α) := by
+  have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+  exact isProbabilityMeasure_mixedPoissonMeasureOfLaw (by fun_prop)
+
+/-- Product-variable mixed-Poisson PMF `E[exp (-γ η X) (γ η X)^k / k!]` for independent aging law
+`μγ`, fitness law `μη`, and exponential law `expMeasure α`. -/
+def naiveProductPMF (μγ μη : Measure ℝ) (α : ℝ) (k : ℕ) : ℝ :=
+  mixedPoissonPMF (μγ.prod (μη.prod (expMeasure α)))
+    (fun t : ℝ × ℝ × ℝ ↦ t.1 * t.2.1 * t.2.2) k
+
+/-- Definitional unfolding of `naiveProductPMF`. -/
+theorem naiveProductPMF_def (μγ μη : Measure ℝ) (α : ℝ) (k : ℕ) :
+    naiveProductPMF μγ μη α k =
+      mixedPoissonPMF (μγ.prod (μη.prod (expMeasure α)))
+        (fun t : ℝ × ℝ × ℝ ↦ t.1 * t.2.1 * t.2.2) k := by rfl
+
+/-- Integral evaluation formula for `naiveProductPMF`. -/
+@[simp, grind =]
+theorem naiveProductPMF_apply (μγ μη : Measure ℝ) (α : ℝ) (k : ℕ) :
+    naiveProductPMF μγ μη α k =
+      ∫ t : ℝ × ℝ × ℝ, Real.exp (-(t.1 * t.2.1 * t.2.2)) * (t.1 * t.2.1 * t.2.2) ^ k / (k ! : ℝ)
+        ∂(μγ.prod (μη.prod (expMeasure α))) := by rfl
+
+private lemma ae_prod_mul_nonneg {μ : Measure ℝ} {Y : ℝ → ℝ} (α : ℝ)
+    (hμ : ∀ᵐ η ∂μ, 0 ≤ η) (hY : ∀ x, 0 < x → 0 ≤ Y x) :
+    ∀ᵐ p : ℝ × ℝ ∂(μ.prod (expMeasure α)), 0 ≤ p.1 * Y p.2 :=
+  (Measure.quasiMeasurePreserving_fst.ae hμ).mp ((Measure.quasiMeasurePreserving_snd.ae
+    ((TauCeti.Probability.ae_pos_expMeasure α).mono fun y hy ↦ hY y hy)).mono
+    fun _ hy hη ↦ mul_nonneg hη hy)
+
+/-- Singleton-mass bridge equating `ctbpFitnessAgingPMF` to `(ctbpFitnessAgingMeasure _ _ _).real`.
+-/
+theorem ctbpFitnessAgingPMF_eq_ctbpFitnessAgingMeasure_real_singleton {μη : Measure ℝ}
+    (hμη0 : ∀ᵐ η ∂μη, 0 ≤ η) {H : ℝ → ℝ} (hHm : Measurable H) (hH0 : ∀ x, 0 < x → 0 ≤ H x)
+    (α : ℝ) (k : ℕ) :
+    ctbpFitnessAgingPMF μη H α k = (ctbpFitnessAgingMeasure μη H α).real {k} :=
+  mixedPoissonPMF_eq_mixedPoissonMeasureOfLaw_real_singleton
+    (measurable_fst.mul (hHm.comp measurable_snd)) (ae_prod_mul_nonneg α hμη0 hH0) k
+
+/-- Pushforward `(expMeasure α).map H` is a probability measure when `H` is measurable and `0 < α`.
+-/
+theorem isProbabilityMeasure_map_expMeasure {H : ℝ → ℝ} (hHm : Measurable H) {α : ℝ}
+    (hα : 0 < α) : IsProbabilityMeasure ((expMeasure α).map H) := by
+  have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+  exact (Measure.isProbabilityMeasure_map_iff hHm.aemeasurable).2 inferInstance
+
+/-- Pushforward of `expMeasure α` along a measurable function nonnegative on `(0, ∞)` is supported
+on `[0, ∞)`. -/
+theorem ae_nonneg_map_expMeasure {H : ℝ → ℝ} (hHm : Measurable H) (hH0 : ∀ x, 0 < x → 0 ≤ H x)
+    (α : ℝ) : ∀ᵐ w ∂((expMeasure α).map H), 0 ≤ w := by
+  rw [ae_map_iff hHm.aemeasurable measurableSet_Ici]
+  exact (TauCeti.Probability.ae_pos_expMeasure α).mono fun x hx ↦ hH0 x hx
+
+/-- Integrability of `w ^ q` under `(expMeasure α).map H` from integrability of `(H x) ^ q`. -/
+theorem integrable_rpow_map_expMeasure {H : ℝ → ℝ} (hHm : Measurable H) {α q : ℝ}
+    (hYi : Integrable (fun x ↦ (H x) ^ q) (expMeasure α)) :
+    Integrable (fun w : ℝ ↦ w ^ q) ((expMeasure α).map H) :=
+  (integrable_map_measure (by fun_prop : Measurable fun w : ℝ ↦ w ^ q).aestronglyMeasurable
+    hHm.aemeasurable).2 hYi
+
+/-- Moment identity `∫ w ^ q ∂((expMeasure α).map H) = ∫ (H x) ^ q ∂(expMeasure α)`. -/
+theorem integral_rpow_map_expMeasure {H : ℝ → ℝ} (hHm : Measurable H) (α q : ℝ) :
+    ∫ w : ℝ, w ^ q ∂((expMeasure α).map H) = ∫ x : ℝ, (H x) ^ q ∂(expMeasure α) :=
+  integral_map hHm.aemeasurable (by fun_prop : Measurable fun w : ℝ ↦ w ^ q).aestronglyMeasurable
+
+/-- Integrability of `w ^ m` under `(expMeasure α).map H` from integrability of `(H x) ^ m`. -/
+theorem integrable_pow_map_expMeasure {H : ℝ → ℝ} (hHm : Measurable H) {α : ℝ} (m : ℕ)
+    (hYi : Integrable (fun x ↦ (H x) ^ m) (expMeasure α)) :
+    Integrable (fun w : ℝ ↦ w ^ m) ((expMeasure α).map H) :=
+  (integrable_map_measure (by fun_prop : Measurable fun w : ℝ ↦ w ^ m).aestronglyMeasurable
+    hHm.aemeasurable).2 hYi
+
+/-- Fubini pushforward reduction of `ctbpFitnessAgingPMF μη H α` to a bivariate product
+`mixedPoissonPMF (μη.prod ((expMeasure α).map H)) (fun q ↦ q.1 * q.2)`. -/
+theorem ctbpFitnessAgingPMF_eq_mixedPoissonPMF_map {μη : Measure ℝ} [IsProbabilityMeasure μη]
+    (hμη0 : ∀ᵐ η ∂μη, 0 ≤ η) {H : ℝ → ℝ} (hHm : Measurable H) (hH0 : ∀ x, 0 < x → 0 ≤ H x)
+    {α : ℝ} (hα : 0 < α) (k : ℕ) :
+    ctbpFitnessAgingPMF μη H α k =
+      mixedPoissonPMF (μη.prod ((expMeasure α).map H)) (fun q : ℝ × ℝ ↦ q.1 * q.2) k := by
+  let να := expMeasure α; let ν := να.map H
+  have _ : IsProbabilityMeasure να := isProbabilityMeasure_expMeasure hα
+  have _ : IsProbabilityMeasure ν := isProbabilityMeasure_map_expMeasure hHm hα
+  let g : ℝ → ℝ := fun z ↦ Real.exp (-z) * z ^ k / (k ! : ℝ)
+  have hg_meas : Measurable g := by fun_prop
+  have hint1 : Integrable (fun p : ℝ × ℝ ↦ g (p.1 * H p.2)) (μη.prod να) :=
+    integrable_exp_neg_mul_pow_div_factorial
+      (measurable_fst.mul (hHm.comp measurable_snd)) (ae_prod_mul_nonneg α hμη0 hH0) k
+  have hprod_ν : ∀ᵐ q : ℝ × ℝ ∂(μη.prod ν), 0 ≤ q.1 * q.2 :=
+    (Measure.quasiMeasurePreserving_fst.ae hμη0).mp
+      ((Measure.quasiMeasurePreserving_snd.ae (ae_nonneg_map_expMeasure hHm hH0 α)).mono
+        fun _ hw hη ↦ mul_nonneg hη hw)
+  have hint2 : Integrable (fun q : ℝ × ℝ ↦ g (q.1 * q.2)) (μη.prod ν) :=
+    integrable_exp_neg_mul_pow_div_factorial (measurable_fst.mul measurable_snd) hprod_ν k
+  rw [ctbpFitnessAgingPMF_apply, mixedPoissonPMF_apply]
+  change (∫ p : ℝ × ℝ, g (p.1 * H p.2) ∂(μη.prod να)) = ∫ q : ℝ × ℝ, g (q.1 * q.2) ∂(μη.prod ν)
+  rw [integral_prod _ hint1, integral_prod _ hint2]
+  exact integral_congr_ae (ae_of_all _ fun _ ↦ (integral_map hHm.aemeasurable
+    (hg_meas.comp (measurable_const.mul measurable_id)).aestronglyMeasurable).symm)
+
+/-- Pushforward `(μγ.prod (expMeasure α)).map (· * ·)` is a probability measure when `μγ` is a
+probability measure and `0 < α`. -/
+theorem isProbabilityMeasure_map_prod_expMeasure {μγ : Measure ℝ} [IsProbabilityMeasure μγ]
+    {α : ℝ} (hα : 0 < α) :
+    IsProbabilityMeasure ((μγ.prod (expMeasure α)).map (fun p : ℝ × ℝ ↦ p.1 * p.2)) := by
+  have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+  exact (Measure.isProbabilityMeasure_map_iff
+    (by fun_prop : Measurable fun p : ℝ × ℝ ↦ p.1 * p.2).aemeasurable).2 inferInstance
+
+/-- Pushforward of `μγ.prod (expMeasure α)` along multiplication `(γ, x) ↦ γ * x` is supported on
+`[0, ∞)` whenever `μγ` is almost everywhere nonnegative. -/
+theorem ae_nonneg_map_prod_expMeasure {μγ : Measure ℝ}
+    (hγ0 : ∀ᵐ y ∂μγ, 0 ≤ y) (α : ℝ) :
+    ∀ᵐ w ∂((μγ.prod (expMeasure α)).map (fun p : ℝ × ℝ ↦ p.1 * p.2)), 0 ≤ w := by
+  have _ : SigmaFinite (expMeasure α) := by
+    rcases le_or_gt α 0 with hα | hα
+    · rw [ProbabilityTheory.expMeasure_of_nonpos hα]; infer_instance
+    · have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+      infer_instance
+  rw [ae_map_iff (by fun_prop : Measurable fun p : ℝ × ℝ ↦ p.1 * p.2).aemeasurable
+    measurableSet_Ici]
+  exact (Measure.quasiMeasurePreserving_fst.ae hγ0).mp
+    ((Measure.quasiMeasurePreserving_snd.ae (TauCeti.Probability.ae_pos_expMeasure α)).mono
+      fun _ hx hy ↦ mul_nonneg hy hx.le)
+
+/-- Fubini pushforward reduction of `naiveProductPMF μγ μη α` to a bivariate product
+`mixedPoissonPMF (μη.prod ((μγ.prod (expMeasure α)).map (fun p ↦ p.1 * p.2))) (fun q ↦ q.1 * q.2)`.
+-/
+theorem naiveProductPMF_eq_mixedPoissonPMF_map {μγ μη : Measure ℝ}
+    [IsProbabilityMeasure μγ] [IsProbabilityMeasure μη]
+    (hγ0 : ∀ᵐ y ∂μγ, 0 ≤ y) (hμη0 : ∀ᵐ η ∂μη, 0 ≤ η) {α : ℝ} (hα : 0 < α) (k : ℕ) :
+    naiveProductPMF μγ μη α k =
+      mixedPoissonPMF
+        (μη.prod ((μγ.prod (expMeasure α)).map (fun p : ℝ × ℝ ↦ p.1 * p.2)))
+        (fun q : ℝ × ℝ ↦ q.1 * q.2) k := by
+  let να := expMeasure α; let μW := μγ.prod να
+  let hmul : Measurable (fun p : ℝ × ℝ ↦ p.1 * p.2) := by fun_prop
+  let ν := μW.map (fun p : ℝ × ℝ ↦ p.1 * p.2)
+  have _ : IsProbabilityMeasure να := isProbabilityMeasure_expMeasure hα
+  have _ : IsProbabilityMeasure ν := isProbabilityMeasure_map_prod_expMeasure hα
+  let g : ℝ → ℝ := fun z ↦ Real.exp (-z) * z ^ k / (k ! : ℝ)
+  have hg_meas : Measurable g := by fun_prop
+  have htriple0 : ∀ᵐ t : ℝ × ℝ × ℝ ∂(μγ.prod (μη.prod να)), 0 ≤ t.1 * t.2.1 * t.2.2 := by
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hγ0,
+      Measure.quasiMeasurePreserving_snd.ae (Measure.quasiMeasurePreserving_fst.ae hμη0),
+      Measure.quasiMeasurePreserving_snd.ae (Measure.quasiMeasurePreserving_snd.ae
+        (TauCeti.Probability.ae_pos_expMeasure α))] with t ht1 ht2 ht3
+    exact mul_nonneg (mul_nonneg ht1 ht2) ht3.le
+  have hint_triple : Integrable (fun t : ℝ × ℝ × ℝ ↦ g (t.1 * t.2.1 * t.2.2))
+      (μγ.prod (μη.prod να)) :=
+    integrable_exp_neg_mul_pow_div_factorial (by fun_prop) htriple0 k
+  have hprod_ν : ∀ᵐ q : ℝ × ℝ ∂(μη.prod ν), 0 ≤ q.1 * q.2 :=
+    (Measure.quasiMeasurePreserving_fst.ae hμη0).mp
+      ((Measure.quasiMeasurePreserving_snd.ae (ae_nonneg_map_prod_expMeasure hγ0 α)).mono
+        fun _ hw hη ↦ mul_nonneg hη hw)
+  have hint_ν : Integrable (fun q : ℝ × ℝ ↦ g (q.1 * q.2)) (μη.prod ν) :=
+    integrable_exp_neg_mul_pow_div_factorial (measurable_fst.mul measurable_snd) hprod_ν k
+  have hW0 : ∀ᵐ p : ℝ × ℝ ∂μW, 0 ≤ p.1 * p.2 := ae_prod_mul_nonneg α hγ0 (fun _ hx ↦ hx.le)
+  have hint_swap : ∀ η : ℝ, 0 ≤ η → Integrable (fun p : ℝ × ℝ ↦ g (η * (p.1 * p.2))) μW :=
+    fun η hη ↦ integrable_exp_neg_mul_pow_div_factorial (by fun_prop)
+      (hW0.mono fun _ hp ↦ mul_nonneg hη hp) k
+  have hint_uncurry : Integrable (Function.uncurry fun y η : ℝ ↦
+      ∫ x : ℝ, g (y * η * x) ∂να) (μγ.prod μη) := by
+    refine (integrable_exp_neg_mul_pow_div_factorial (by fun_prop) ?_ k
+      : Integrable (fun p : (ℝ × ℝ) × ℝ ↦ g (p.1.1 * p.1.2 * p.2))
+          ((μγ.prod μη).prod να)).integral_prod_left
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae
+      (Measure.quasiMeasurePreserving_fst.ae hγ0),
+      Measure.quasiMeasurePreserving_fst.ae (Measure.quasiMeasurePreserving_snd.ae hμη0),
+      Measure.quasiMeasurePreserving_snd.ae (TauCeti.Probability.ae_pos_expMeasure α)]
+      with p hp1 hp2 hp3
+    exact mul_nonneg (mul_nonneg hp1 hp2) hp3.le
+  rw [naiveProductPMF_apply, mixedPoissonPMF_apply]
+  change (∫ t : ℝ × ℝ × ℝ, g (t.1 * t.2.1 * t.2.2) ∂(μγ.prod (μη.prod να))) =
+    ∫ q : ℝ × ℝ, g (q.1 * q.2) ∂(μη.prod ν)
+  rw [integral_prod _ hint_triple]
+  have hstep1 : (∫ y : ℝ, (∫ p : ℝ × ℝ, g (y * p.1 * p.2) ∂(μη.prod να)) ∂μγ) =
+      ∫ y : ℝ, (∫ η : ℝ, (∫ x : ℝ, g (y * η * x) ∂να) ∂μη) ∂μγ := by
+    refine integral_congr_ae (hγ0.mono fun y hy ↦ integral_prod _
+      (integrable_exp_neg_mul_pow_div_factorial (by fun_prop) ?_ k))
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hμη0,
+      Measure.quasiMeasurePreserving_snd.ae (TauCeti.Probability.ae_pos_expMeasure α)]
+      with p hp1 hp2
+    exact mul_nonneg (mul_nonneg hy hp1) hp2.le
+  rw [hstep1, integral_integral_swap hint_uncurry, integral_prod _ hint_ν]
+  refine integral_congr_ae (hμη0.mono fun η hη ↦ ?_)
+  dsimp only [ν]
+  rw [integral_map (f := fun y : ℝ ↦ g (η * y)) hmul.aemeasurable
+    (hg_meas.comp (measurable_const.mul measurable_id)).aestronglyMeasurable,
+    integral_prod _ (hint_swap η hη)]
+  exact integral_congr_ae (ae_of_all _ fun _ ↦ integral_congr_ae (ae_of_all _ fun _ ↦ by
+    dsimp only; ring_nf))
+
+/-- Integrability of `w ^ q` under `(μγ.prod (expMeasure α)).map (· * ·)`. -/
+theorem integrable_rpow_map_prod_expMeasure {μγ : Measure ℝ}
+    (hγ0 : ∀ᵐ y ∂μγ, 0 ≤ y) {α q : ℝ} (hα : 0 < α) (hq : -1 < q)
+    (hγi : Integrable (fun y : ℝ ↦ y ^ q) μγ) :
+    Integrable (fun w : ℝ ↦ w ^ q)
+      ((μγ.prod (expMeasure α)).map (fun p : ℝ × ℝ ↦ p.1 * p.2)) := by
+  have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+  rw [integrable_map_measure (by fun_prop : Measurable fun w : ℝ ↦ w ^ q).aestronglyMeasurable
+    (by fun_prop : Measurable fun p : ℝ × ℝ ↦ p.1 * p.2).aemeasurable]
+  refine (hγi.mul_prod ((TauCeti.Probability.integrable_rpow_expMeasure_iff hα q).2 hq)).congr ?_
+  filter_upwards [Measure.quasiMeasurePreserving_fst.ae hγ0,
+    Measure.quasiMeasurePreserving_snd.ae (TauCeti.Probability.ae_pos_expMeasure α)] with p hp1 hp2
+  dsimp only [Function.comp_apply]; exact (Real.mul_rpow hp1 hp2.le).symm
+
+/-- Factorization of the `q`-th moment under `(μγ.prod (expMeasure α)).map (· * ·)`. -/
+theorem integral_rpow_map_prod_expMeasure {μγ : Measure ℝ} [IsProbabilityMeasure μγ]
+    (hγ0 : ∀ᵐ y ∂μγ, 0 ≤ y) {α : ℝ} (hα : 0 < α) (q : ℝ) :
+    ∫ w : ℝ, w ^ q ∂((μγ.prod (expMeasure α)).map (fun p : ℝ × ℝ ↦ p.1 * p.2)) =
+      (∫ y : ℝ, y ^ q ∂μγ) * ∫ x : ℝ, x ^ q ∂(expMeasure α) := by
+  have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+  rw [integral_map (by fun_prop : Measurable fun p : ℝ × ℝ ↦ p.1 * p.2).aemeasurable
+    (by fun_prop : Measurable fun w : ℝ ↦ w ^ q).aestronglyMeasurable]
+  have hcongr : (∫ p : ℝ × ℝ, (p.1 * p.2) ^ q ∂(μγ.prod (expMeasure α))) =
+      ∫ p : ℝ × ℝ, p.1 ^ q * p.2 ^ q ∂(μγ.prod (expMeasure α)) := by
+    refine integral_congr_ae ?_
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae hγ0,
+      Measure.quasiMeasurePreserving_snd.ae (TauCeti.Probability.ae_pos_expMeasure α)]
+      with p hp1 hp2
+    exact Real.mul_rpow hp1 hp2.le
+  rw [hcongr, integral_prod_mul (f := fun y : ℝ ↦ y ^ q) (g := fun x : ℝ ↦ x ^ q)]
+
+/-- Integrability of natural-number powers `w ^ m` under `(μγ.prod (expMeasure α)).map (· * ·)`. -/
+theorem integrable_pow_map_prod_expMeasure {μγ : Measure ℝ}
+    {α : ℝ} (hα : 0 < α) (m : ℕ) (hγi : Integrable (fun y : ℝ ↦ y ^ m) μγ) :
+    Integrable (fun w : ℝ ↦ w ^ m)
+      ((μγ.prod (expMeasure α)).map (fun p : ℝ × ℝ ↦ p.1 * p.2)) := by
+  have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+  rw [integrable_map_measure (by fun_prop : Measurable fun w : ℝ ↦ w ^ m).aestronglyMeasurable
+    (by fun_prop : Measurable fun p : ℝ × ℝ ↦ p.1 * p.2).aemeasurable]
+  exact (hγi.mul_prod (TauCeti.Probability.integrable_pow_expMeasure hα m)).congr
+    (ae_of_all _ fun p ↦ (mul_pow p.1 p.2 m).symm)
+
+/-- Agreement of `cumAging h t` (`∫ s in (0, t], h s`) with `∫ s in [0, t], h s`. -/
+theorem cumAging_eq_integral_Icc (h : ℝ → ℝ) (t : ℝ) :
+    cumAging h t = ∫ s in Set.Icc 0 t, h s := by
+  rw [cumAging_apply, MeasureTheory.integral_Icc_eq_integral_Ioc]
+
+/-- Nonnegativity of `cumAging h t` when the aging kernel `h` is nonnegative. -/
+theorem cumAging_nonneg {h : ℝ → ℝ} (hh : ∀ s, 0 ≤ h s) (t : ℝ) : 0 ≤ cumAging h t := by
+  rw [cumAging_apply]; exact setIntegral_nonneg measurableSet_Ioc fun s _ ↦ hh s
+
+/-- Measurability of `cumAging h` for a nonnegative aging kernel integrable on `(0, ∞)`. -/
+theorem measurable_cumAging {h : ℝ → ℝ} (hh : ∀ s, 0 ≤ h s)
+    (hh_int : IntegrableOn h (Set.Ioi 0)) : Measurable (cumAging h) :=
+  Monotone.measurable fun _ _ hxy ↦ by
+    rw [cumAging_apply, cumAging_apply]
+    exact setIntegral_mono_set (hh_int.mono_set Set.Ioc_subset_Ioi_self)
+      (ae_of_all _ hh) (Set.Ioc_subset_Ioc_right hxy).eventuallySubset
+
+/-- For a nonnegative aging density `h` integrating to `1` on `(0, ∞)`, every nonnegative real
+power of `cumAging h` is integrable against `expMeasure α` (`0 < α`). -/
+theorem integrable_cumAging_rpow_expMeasure {α q : ℝ} (hα : 0 < α) (hq : 0 ≤ q)
+    {h : ℝ → ℝ} (hh : ∀ s, 0 ≤ h s) (hh_int : IntegrableOn h (Set.Ioi 0))
+    (hh_one : ∫ s in Set.Ioi 0, h s = 1) :
+    Integrable (fun x : ℝ ↦ (cumAging h x) ^ q) (expMeasure α) := by
+  have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+  refine Integrable.of_bound ((measurable_cumAging hh hh_int).pow_const q).aestronglyMeasurable
+    1 (ae_of_all _ fun x ↦ ?_)
+  have h0 : 0 ≤ cumAging h x := cumAging_nonneg hh x
+  have h1 : cumAging h x ≤ 1 := by
+    rw [cumAging_apply, ← hh_one]
+    exact setIntegral_mono_set hh_int (ae_of_all _ hh) Set.Ioc_subset_Ioi_self.eventuallySubset
+  rw [Real.norm_of_nonneg (Real.rpow_nonneg h0 q)]; exact Real.rpow_le_one h0 h1 hq
+
+/-- Every natural-number power of `cumAging h` is integrable against `expMeasure α` (`0 < α`) when
+`h ≥ 0` integrates to `1` on `(0, ∞)`. -/
+theorem integrable_cumAging_pow_expMeasure {α : ℝ} (hα : 0 < α) (m : ℕ)
+    {h : ℝ → ℝ} (hh : ∀ s, 0 ≤ h s) (hh_int : IntegrableOn h (Set.Ioi 0))
+    (hh_one : ∫ s in Set.Ioi 0, h s = 1) :
+    Integrable (fun x : ℝ ↦ (cumAging h x) ^ m) (expMeasure α) := by
+  simpa only [Real.rpow_natCast] using
+    integrable_cumAging_rpow_expMeasure hα (Nat.cast_nonneg m) hh hh_int hh_one
+
+/-- Strict positivity of the `q`-th moment (`0 ≤ q`) of `cumAging h` under `expMeasure α` (`0 < α`)
+whenever `cumAging h t₀ > 0` at some `t₀ > 0`. -/
+theorem integral_cumAging_rpow_expMeasure_pos {α q : ℝ} (hα : 0 < α) (hq : 0 ≤ q)
+    {h : ℝ → ℝ} (hh : ∀ s, 0 ≤ h s) (hh_int : IntegrableOn h (Set.Ioi 0))
+    (hh_one : ∫ s in Set.Ioi 0, h s = 1) (ht₀ : ∃ t₀ > 0, 0 < cumAging h t₀) :
+    0 < ∫ x : ℝ, (cumAging h x) ^ q ∂(expMeasure α) := by
+  obtain ⟨t₀, _, ht₀_pos⟩ := ht₀
+  have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+  have hmono : Monotone (cumAging h) := fun _ _ hxy ↦ by
+    rw [cumAging_apply, cumAging_apply]
+    exact setIntegral_mono_set (hh_int.mono_set Set.Ioc_subset_Ioi_self) (ae_of_all _ hh)
+      (Set.Ioc_subset_Ioc_right hxy).eventuallySubset
+  have hmono_int := integral_mono
+    ((integrableOn_const (C := (cumAging h t₀) ^ q) (measure_lt_top _ _).ne).integrable_indicator
+      measurableSet_Ioi)
+    (integrable_cumAging_rpow_expMeasure hα hq hh hh_int hh_one)
+    (fun x ↦ by
+      by_cases hx : t₀ < x
+      · rw [Set.indicator_of_mem hx]; exact Real.rpow_le_rpow ht₀_pos.le (hmono hx.le) hq
+      · rw [Set.indicator_of_notMem hx]; exact Real.rpow_nonneg (cumAging_nonneg hh x) q)
+  rw [integral_indicator measurableSet_Ioi, setIntegral_const, smul_eq_mul] at hmono_int
+  have hmeas_pos : 0 < (expMeasure α).real (Set.Ioi t₀) := by
+    rw [TauCeti.Probability.measureReal_Ioi_expMeasure hα t₀]; split_ifs <;> positivity
+  exact lt_of_lt_of_le (mul_pos hmeas_pos (Real.rpow_pos_of_pos ht₀_pos q)) hmono_int
+
+/-- For the no-aging function `x ↦ max x 0`, every real power `q > -1` is integrable under
+`expMeasure α` (`0 < α`). -/
+theorem integrable_max_zero_rpow_expMeasure {α q : ℝ} (hα : 0 < α) (hq : -1 < q) :
+    Integrable (fun x : ℝ ↦ (max x 0) ^ q) (expMeasure α) :=
+  ((TauCeti.Probability.integrable_rpow_expMeasure_iff hα q).2 hq).congr
+    ((TauCeti.Probability.ae_pos_expMeasure α).mono fun x hx ↦ by
+      dsimp only; rw [max_eq_left hx.le])
+
+/-- Every natural-number power of `x ↦ max x 0` is integrable under `expMeasure α` (`0 < α`). -/
+theorem integrable_max_zero_pow_expMeasure {α : ℝ} (hα : 0 < α) (m : ℕ) :
+    Integrable (fun x : ℝ ↦ (max x 0) ^ m) (expMeasure α) := by
+  have hm : (-1 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : (-1 : ℤ) < m)
+  simpa only [Real.rpow_natCast] using integrable_max_zero_rpow_expMeasure hα hm
+
+/-- Strict positivity of the `q`-th moment (`-1 < q`) of `x ↦ max x 0` under `expMeasure α`
+(`0 < α`). -/
+theorem integral_max_zero_rpow_expMeasure_pos {α q : ℝ} (hα : 0 < α) (hq : -1 < q) :
+    0 < ∫ x : ℝ, (max x 0) ^ q ∂(expMeasure α) := by
+  have hcongr : ∫ x : ℝ, (max x 0) ^ q ∂(expMeasure α) = ∫ x : ℝ, x ^ q ∂(expMeasure α) :=
+    integral_congr_ae ((TauCeti.Probability.ae_pos_expMeasure α).mono fun x hx ↦ by
+      dsimp only; rw [max_eq_left hx.le])
+  rw [hcongr, TauCeti.Probability.integral_rpow_expMeasure hα hq]
+  exact div_pos (Real.Gamma_pos_of_pos (by linarith)) (Real.rpow_pos_of_pos hα q)
+
+/-- At unit log-scale `σ = 1`, `logNormalAgingDensity μ 1` coincides with
+`TauCeti.Probability.logNormalPDFReal μ 1`. -/
+theorem logNormalAgingDensity_one (μ t : ℝ) :
+    logNormalAgingDensity μ 1 t = TauCeti.Probability.logNormalPDFReal μ 1 t := by
+  rw [logNormalAgingDensity_def]
+  exact congrArg (fun v ↦ TauCeti.Probability.logNormalPDFReal μ v t)
+    (Subtype.ext (by norm_num) : (⟨(1 : ℝ) ^ 2, sq_nonneg 1⟩ : ℝ≥0) = 1)
+
+/-- Integrability of `logNormalAgingDensity μ σ` on `(0, ∞)` whenever `0 < σ`. -/
+theorem integrableOn_logNormalAgingDensity_Ioi (μ : ℝ) {σ : ℝ} (hσ : 0 < σ) :
+    IntegrableOn (logNormalAgingDensity μ σ) (Set.Ioi 0) := by
+  have hmeas : Measurable (logNormalAgingDensity μ σ) := by
+    rw [funext (logNormalAgingDensity_def μ σ)]
+    exact TauCeti.Probability.measurable_logNormalPDFReal μ ⟨σ ^ 2, sq_nonneg σ⟩
+  have hfin : HasFiniteIntegral (logNormalAgingDensity μ σ) := by
+    rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ (logNormalAgingDensity_nonneg μ σ)),
+      lintegral_logNormalAgingDensity_eq_one μ hσ]
+    exact ENNReal.one_lt_top
+  have hint : Integrable (logNormalAgingDensity μ σ) := ⟨hmeas.aestronglyMeasurable, hfin⟩
+  exact hint.integrableOn
+
+/-- `logNormalAgingDensity μ σ` integrates to `1` over `(0, ∞)` whenever `0 < σ`. -/
+theorem integral_logNormalAgingDensity_Ioi_eq_one (μ : ℝ) {σ : ℝ} (hσ : 0 < σ) :
+    ∫ s in Set.Ioi 0, logNormalAgingDensity μ σ s = 1 := by
+  have hmeas : Measurable (logNormalAgingDensity μ σ) := by
+    rw [funext (logNormalAgingDensity_def μ σ)]
+    exact TauCeti.Probability.measurable_logNormalPDFReal μ ⟨σ ^ 2, sq_nonneg σ⟩
+  have h1 : ∫ s : ℝ, logNormalAgingDensity μ σ s = 1 := by
+    rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ (logNormalAgingDensity_nonneg μ σ))
+      hmeas.aestronglyMeasurable, lintegral_logNormalAgingDensity_eq_one μ hσ, ENNReal.toReal_one]
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero] at h1
+  · exact h1
+  · exact fun s hs ↦ logNormalAgingDensity_of_nonpos (not_lt.mp hs) μ σ
+
+/-- Existence of `t₀ > 0` where cumulative log-normal aging is strictly positive when `0 < σ`. -/
+theorem exists_pos_cumAging_logNormalAgingDensity (μ : ℝ) {σ : ℝ} (hσ : 0 < σ) :
+    ∃ t₀ > 0, 0 < cumAging (logNormalAgingDensity μ σ) t₀ := by
+  obtain ⟨t₀, ht₀_val, ht₀_pos⟩ := (((tendsto_cumAging_logNormal_atTop hσ μ).eventually
+    (lt_mem_nhds zero_lt_one)).and (eventually_gt_atTop (0 : ℝ))).exists
+  exact ⟨t₀, ht₀_pos, ht₀_val⟩
+
+/-! ## Section 3: Uniform Attachment (`GrowthClass.U`) Geometric Benchmark -/
+
+/-- Closed-form offspring PMF `α / (α + 1) ^ (k + 1)` for unit deterministic fitness
+(`Measure.dirac 1`) and no aging (`Set.indicator (Set.Ici 0) (fun _ ↦ 1)`) at any `α > 0`. -/
+theorem ctbpFitnessAgingPMF_dirac_one_noAging {α : ℝ} (hα : 0 < α) (k : ℕ) :
+    ctbpFitnessAgingPMF (Measure.dirac 1)
+      (cumAging (Set.indicator (Set.Ici 0) (fun _ ↦ (1 : ℝ)))) α k =
+      α / (α + 1) ^ (k + 1) := by
+  let H := cumAging (Set.indicator (Set.Ici 0) (fun _ ↦ (1 : ℝ)))
+  have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+  have hHm : Measurable H := by dsimp only [H]; rw [funext cumAging_noAging]; fun_prop
+  have hdirac0 : ∀ᵐ η ∂(Measure.dirac (1 : ℝ)), 0 ≤ η := by
+    rw [ae_dirac_iff measurableSet_Ici]; exact zero_le_one
+  have hint : Integrable
+      (fun p : ℝ × ℝ ↦ Real.exp (-(p.1 * H p.2)) * (p.1 * H p.2) ^ k / (k ! : ℝ))
+      ((Measure.dirac 1).prod (expMeasure α)) :=
+    integrable_exp_neg_mul_pow_div_factorial (measurable_fst.mul (hHm.comp measurable_snd))
+      (ae_prod_mul_nonneg α hdirac0 (fun x _ ↦ by
+        dsimp only [H]; rw [cumAging_noAging]; exact le_max_right x 0)) k
+  rw [ctbpFitnessAgingPMF_apply, integral_prod _ hint, integral_dirac]
+  have hcongr1 : (∫ x : ℝ, Real.exp (-(1 * H x)) * (1 * H x) ^ k / (k ! : ℝ) ∂expMeasure α) =
+      ∫ x : ℝ, Real.exp (-x) * x ^ k / (k ! : ℝ) ∂expMeasure α :=
+    integral_congr_ae ((TauCeti.Probability.ae_pos_expMeasure α).mono fun x hx ↦ by
+      dsimp only [H]; rw [one_mul, cumAging_noAging_of_nonneg hx.le])
+  rw [hcongr1, TauCeti.Probability.integral_expMeasure_eq_integral_Ioi hα]
+  simp only [smul_eq_mul]
+  have hα1 : 0 < α + 1 := by linarith
+  have hcongr2 : (∫ x in Set.Ioi 0,
+      α * Real.exp (-(α * x)) * (Real.exp (-x) * x ^ k / (k ! : ℝ))) =
+      (α / ((α + 1) * (k ! : ℝ))) *
+        ∫ x in Set.Ioi 0, ((α + 1) * Real.exp (-((α + 1) * x))) * x ^ k := by
+    rw [← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioi fun x _ ↦ ?_
+    have hexp : Real.exp (-(α * x)) * Real.exp (-x) = Real.exp (-((α + 1) * x)) := by
+      rw [← Real.exp_add]; congr 1; ring
+    have h1_ne : α + 1 ≠ 0 := hα1.ne'
+    have hfac_ne : (k ! : ℝ) ≠ 0 := by positivity
+    calc α * Real.exp (-(α * x)) * (Real.exp (-x) * x ^ k / (k ! : ℝ))
+        = (α * Real.exp (-((α + 1) * x)) * x ^ k) / (k ! : ℝ) := by rw [← hexp]; ring
+      _ = (α / ((α + 1) * (k ! : ℝ))) *
+            (((α + 1) * Real.exp (-((α + 1) * x))) * x ^ k) := by field_simp
+  have hpow_int : ∫ x in Set.Ioi 0, ((α + 1) * Real.exp (-((α + 1) * x))) * x ^ k =
+      (k ! : ℝ) / (α + 1) ^ k := by
+    have h := TauCeti.Probability.integral_expMeasure_eq_integral_Ioi hα1 (fun x : ℝ ↦ x ^ k)
+    simp only [smul_eq_mul] at h
+    rw [← h, TauCeti.Probability.integral_pow_expMeasure hα1 k]
+  rw [hcongr2, hpow_int, pow_succ]
+  have h1_ne : α + 1 ≠ 0 := hα1.ne'
+  have hfac_ne : (k ! : ℝ) ≠ 0 := by positivity
+  field_simp
+
+/-- For the uniform attachment class `GrowthClass.U` at Malthusian parameter `α = 1`, the limiting
+offspring PMF equals `1 / 2 ^ (k + 1)`. -/
+theorem ctbpFitnessAgingPMF_growthClass_U_eq_div (k : ℕ) :
+    ctbpFitnessAgingPMF (GrowthClass.fitnessMeasure (m := .U) ())
+      (cumAging (GrowthClass.agingFn (m := .U) ())) 1 k = 1 / 2 ^ (k + 1) := by
+  have hfit : GrowthClass.fitnessMeasure (m := .U) () = Measure.dirac 1 := rfl
+  have hage : GrowthClass.agingFn (m := .U) () = Set.indicator (Set.Ici 0) (fun _ ↦ (1 : ℝ)) := rfl
+  rw [hfit, hage, ctbpFitnessAgingPMF_dirac_one_noAging zero_lt_one k]; norm_num
+
+/-- Real-power geometric form `(2 : ℝ) ^ (-(k + 1 : ℝ))` of the uniform attachment (`GrowthClass.U`)
+limiting offspring PMF at Malthusian parameter `α = 1`. -/
+theorem ctbpFitnessAgingPMF_growthClass_U_eq_rpow (k : ℕ) :
+    ctbpFitnessAgingPMF (GrowthClass.fitnessMeasure (m := .U) ())
+      (cumAging (GrowthClass.agingFn (m := .U) ())) 1 k = (2 : ℝ) ^ (-(k + 1 : ℝ)) := by
+  rw [ctbpFitnessAgingPMF_growthClass_U_eq_div k, Real.rpow_neg zero_le_two,
+    show (k + 1 : ℝ) = ((k + 1 : ℕ) : ℝ) by push_cast; rfl, Real.rpow_natCast, one_div]
+
+/-! ## Section 4: Counterexample Comparing `ctbpFitnessAgingPMF` and `naiveProductPMF` -/
+
+private lemma integrableOn_mul_exp_neg {h : ℝ → ℝ} (hh_int : IntegrableOn h (Set.Ioi 0))
+    {α : ℝ} (hα : 0 < α) :
+    IntegrableOn (fun s ↦ h s * Real.exp (-α * s)) (Set.Ioi 0) := by
+  rw [show (fun s : ℝ ↦ h s * Real.exp (-α * s)) = fun s ↦ Real.exp (-α * s) * h s by ext s; ring]
+  exact hh_int.bdd_mul (c := (1 : ℝ))
+    (by fun_prop : AEStronglyMeasurable (fun s : ℝ ↦ Real.exp (-α * s)) _)
+    ((ae_restrict_iff' measurableSet_Ioi).2 (ae_of_all _ fun s hs ↦ by
+      rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]; nlinarith [hs.out]))
+
+private lemma integral_cumAging_expMeasure {α : ℝ} (hα : 0 < α)
+    {h : ℝ → ℝ} (hh0 : ∀ s, 0 ≤ h s) (hh_int : IntegrableOn h (Set.Ioi 0)) :
+    ∫ x : ℝ, cumAging h x ∂(expMeasure α) = ∫ s in Set.Ioi 0, h s * Real.exp (-α * s) := by
+  have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+  have hH_int : Integrable (cumAging h) (expMeasure α) :=
+    Integrable.of_bound (measurable_cumAging hh0 hh_int).aestronglyMeasurable
+      (∫ s in Set.Ioi 0, h s) (ae_of_all _ fun x ↦ by
+        rw [Real.norm_of_nonneg (cumAging_nonneg hh0 x), cumAging_apply]
+        exact setIntegral_mono_set hh_int (ae_of_all _ hh0)
+          Set.Ioc_subset_Ioi_self.eventuallySubset)
+  have hexp_meas : Measurable (exponentialPDF α) := by
+    rw [show exponentialPDF α = fun x : ℝ ↦
+      ENNReal.ofReal (if 0 ≤ x then α * Real.exp (-(α * x)) else 0)
+      from funext (exponentialPDF_eq α)]
+    exact (Measurable.ite measurableSet_Ici (by fun_prop) measurable_const).ennreal_ofReal
+  have hlint : ∫⁻ x, ENNReal.ofReal (cumAging h x) ∂(expMeasure α) =
+      ∫⁻ s in Set.Ioi 0, ENNReal.ofReal (h s * Real.exp (-α * s)) := by
+    rw [TauCeti.Probability.expMeasure_eq_withDensity_restrict_Ioi α,
+      lintegral_withDensity_eq_lintegral_mul _ hexp_meas
+        (measurable_cumAging hh0 hh_int).ennreal_ofReal]
+    let F : ℝ × ℝ → ℝ≥0∞ := ({p : ℝ × ℝ | p.2 ≤ p.1}).indicator
+      (fun p ↦ ENNReal.ofReal (α * Real.exp (-α * p.1)) * ENNReal.ofReal (h p.2))
+    have hF_meas : AEMeasurable F
+        ((volume.restrict (Set.Ioi (0 : ℝ))).prod (volume.restrict (Set.Ioi (0 : ℝ)))) :=
+      (((by fun_prop : Measurable fun x : ℝ ↦
+        ENNReal.ofReal (α * Real.exp (-α * x))).aemeasurable.comp_quasiMeasurePreserving
+        Measure.quasiMeasurePreserving_fst).mul
+        (hh_int.aemeasurable.ennreal_ofReal.comp_quasiMeasurePreserving
+          Measure.quasiMeasurePreserving_snd)).indicator
+        (measurableSet_le measurable_snd measurable_fst)
+    have hL : ∫⁻ x in Set.Ioi 0, (exponentialPDF α * fun x ↦ ENNReal.ofReal (cumAging h x)) x =
+        ∫⁻ x in Set.Ioi 0, ∫⁻ s in Set.Ioi 0, F (x, s) := by
+      refine setLIntegral_congr_fun measurableSet_Ioi fun x hx ↦ ?_
+      have hexp : exponentialPDF α x = ENNReal.ofReal (α * Real.exp (-α * x)) := by
+        rw [exponentialPDF_eq, ite_eq_left hx.out.le, neg_mul]
+      have hHx : ENNReal.ofReal (cumAging h x) =
+          ∫⁻ s in Set.Ioi 0, Set.indicator (Set.Iic x) (fun s ↦ ENNReal.ofReal (h s)) s := by
+        rw [cumAging_apply,
+          ofReal_integral_eq_lintegral_ofReal (hh_int.mono_set Set.Ioc_subset_Ioi_self)
+            (ae_restrict_of_ae (ae_of_all _ hh0)),
+          lintegral_indicator measurableSet_Iic, Measure.restrict_restrict measurableSet_Iic,
+          Set.Iic_inter_Ioi]
+      change exponentialPDF α x * ENNReal.ofReal (cumAging h x) = _
+      rw [hexp, hHx, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      exact setLIntegral_congr_fun measurableSet_Ioi fun s _ ↦ by
+        by_cases hsx : s ≤ x <;> simp [F, hsx]
+    have hR : ∫⁻ s in Set.Ioi 0, ∫⁻ x in Set.Ioi 0, F (x, s) =
+        ∫⁻ s in Set.Ioi 0, ENNReal.ofReal (h s * Real.exp (-α * s)) := by
+      refine setLIntegral_congr_fun measurableSet_Ioi fun s hs ↦ ?_
+      have hinner : ∫⁻ x in Set.Ioi 0, F (x, s) =
+          (∫⁻ x in Set.Ioi s, exponentialPDF α x) * ENNReal.ofReal (h s) := by
+        have hcongr1 : ∫⁻ x in Set.Ioi 0, F (x, s) =
+            ∫⁻ x in Set.Ioi 0, Set.indicator (Set.Ici s)
+              (fun x ↦ ENNReal.ofReal (α * Real.exp (-α * x))) x * ENNReal.ofReal (h s) :=
+          setLIntegral_congr_fun measurableSet_Ioi fun x _ ↦ by
+            by_cases hsx : s ≤ x <;> simp [F, hsx]
+        rw [hcongr1, lintegral_mul_const' _ _ ENNReal.ofReal_ne_top,
+          lintegral_indicator measurableSet_Ici, Measure.restrict_restrict measurableSet_Ici,
+          Set.inter_eq_left.2 fun x hx ↦ hs.out.trans_le hx, ← restrict_Ioi_eq_restrict_Ici]
+        congr 1; refine setLIntegral_congr_fun measurableSet_Ioi fun x hx ↦ ?_
+        rw [exponentialPDF_eq, ite_eq_left (hs.out.trans hx.out).le, neg_mul]
+      have htail : ∫⁻ x in Set.Ioi s, exponentialPDF α x = ENNReal.ofReal (Real.exp (-α * s)) := by
+        have h1 : (expMeasure α) (Set.Ioi s) = ∫⁻ x in Set.Ioi s, exponentialPDF α x := by
+          rw [TauCeti.Probability.expMeasure_eq_withDensity, withDensity_apply _ measurableSet_Ioi]
+        rw [← h1, TauCeti.Probability.measure_Ioi_expMeasure hα s, ite_eq_left hs.out.le, neg_mul]
+      rw [hinner, htail, mul_comm, ← ENNReal.ofReal_mul (hh0 s)]
+    rw [hL, ← lintegral_prod _ hF_meas, lintegral_prod_symm F hF_meas, hR]
+  have h1 := ofReal_integral_eq_lintegral_ofReal hH_int (ae_of_all _ (cumAging_nonneg hh0))
+  have h2 := ofReal_integral_eq_lintegral_ofReal (integrableOn_mul_exp_neg hh_int hα)
+    (ae_restrict_of_ae (ae_of_all _ fun s ↦ mul_nonneg (hh0 s) (Real.exp_pos _).le))
+  rw [← h1, ← h2] at hlint
+  exact (ENNReal.ofReal_eq_ofReal_iff (integral_nonneg_of_ae (ae_of_all _ (cumAging_nonneg hh0)))
+    (setIntegral_nonneg measurableSet_Ioi fun s _ ↦
+      mul_nonneg (hh0 s) (Real.exp_pos _).le)).1 hlint
+
+/-- Existence of a positive Malthusian parameter `α > 0` for the supercritical `GrowthClass.FexpA`
+law with exponential fitness rate `λ = 1 / 2` and log-normal aging `(μ, σ) = (1, 1)`. -/
+theorem exists_malthusianParam_fexpA_witness :
+    ∃ α > 0, (∫ x, x ∂expMeasure (1 / 2)) *
+      (∫ t, Real.exp (-α * t) ∂TauCeti.Probability.logNormalMeasure 1 1) = 1 := by
+  let μγ := TauCeti.Probability.logNormalMeasure 1 1
+  let g : ℝ → ℝ := fun α ↦ ∫ t, Real.exp (-α * t) ∂μγ
+  have hg_cont : ContinuousOn g (Set.Icc 0 3) :=
+    MeasureTheory.continuousOn_of_dominated (bound := fun _ ↦ (1 : ℝ))
+      (fun α _ ↦ (by fun_prop : Measurable fun t ↦ Real.exp (-α * t)).aestronglyMeasurable)
+      (fun α hα ↦ (TauCeti.Probability.ae_pos_logNormalMeasure 1 1).mono fun t ht ↦ by
+        rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]; nlinarith [hα.1, ht])
+      (integrable_const 1)
+      (ae_of_all _ fun t ↦ (by fun_prop : Continuous fun α ↦ Real.exp (-α * t)).continuousOn)
+  have hg0 : g 0 = 1 := by simp [g]
+  have hg3 : g 3 ≤ 1 / 3 := by
+    have hmono : g 3 ≤ ∫ t, (1 / 3 : ℝ) * t ^ (-1 : ℝ) ∂μγ := by
+      refine integral_mono_ae
+        (TauCeti.Probability.integrable_exp_mul_logNormalMeasure 1 1 (by norm_num))
+        ((TauCeti.Probability.integrable_rpow_logNormalMeasure 1 1 (-1)).const_mul _)
+        ((TauCeti.Probability.ae_pos_logNormalMeasure 1 1).mono fun t ht ↦ ?_)
+      have hinv : (Real.exp (3 * t))⁻¹ ≤ (3 * t)⁻¹ :=
+        inv_anti₀ (by positivity) (by linarith [Real.add_one_le_exp (3 * t)])
+      have hrpow : (t : ℝ) ^ (-1 : ℝ) = t⁻¹ := by
+        rw [show (-1 : ℝ) = -((1 : ℕ) : ℝ) by norm_num, Real.rpow_neg ht.le, Real.rpow_natCast,
+          pow_one]
+      dsimp only; rw [hrpow, show (-3 : ℝ) * t = -(3 * t) by ring, Real.exp_neg]
+      linarith [show (3 * t)⁻¹ = (1 / 3 : ℝ) * t⁻¹ by ring]
+    rw [integral_const_mul, TauCeti.Probability.integral_rpow_logNormalMeasure 1 1 (-1)] at hmono
+    have hexp_le : Real.exp ((-1 : ℝ) * 1 + (-1 : ℝ) ^ 2 * ((1 : ℝ≥0) : ℝ) / 2) ≤ 1 := by
+      rw [Real.exp_le_one_iff]; norm_num
+    nlinarith
+  have hmem : (1 / 2 : ℝ) ∈ Set.Icc (g 3) (g 0) := ⟨by linarith, by linarith⟩
+  obtain ⟨α, hα_mem, hα_eq⟩ := intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 3) hg_cont hmem
+  refine ⟨α, lt_of_le_of_ne hα_mem.1 (fun h0 ↦ by rw [← h0] at hα_eq; linarith), ?_⟩
+  rw [TauCeti.Probability.integral_id_expMeasure (by norm_num)]
+  change (1 / 2 : ℝ)⁻¹ * g α = 1; rw [hα_eq]; norm_num
+
+/-- At any Malthusian parameter `α > 0` for the `λ = 1 / 2`, `logNormalAgingDensity 1 1` witness,
+the inhomogeneous-Poisson CTBP offspring distribution `ctbpFitnessAgingPMF` has mean `1`. -/
+theorem tsum_natCast_mul_ctbpFitnessAgingPMF_eq_one {α : ℝ} (hα : 0 < α)
+    (hM : (∫ x, x ∂expMeasure (1 / 2)) *
+      (∫ t, Real.exp (-α * t) ∂TauCeti.Probability.logNormalMeasure 1 1) = 1) :
+    ∑' k : ℕ, (k : ℝ) *
+      ctbpFitnessAgingPMF (expMeasure (1 / 2)) (cumAging (logNormalAgingDensity 1 1)) α k = 1 := by
+  let μη := expMeasure (1 / 2); let h := logNormalAgingDensity 1 1; let H := cumAging h
+  have hσ1 : (0 : ℝ) < 1 := zero_lt_one
+  have _ : IsProbabilityMeasure μη := isProbabilityMeasure_expMeasure (by norm_num)
+  have _ : IsProbabilityMeasure (expMeasure α) := isProbabilityMeasure_expMeasure hα
+  have hHm : Measurable H := measurable_cumAging (logNormalAgingDensity_nonneg 1 1)
+    (integrableOn_logNormalAgingDensity_Ioi 1 hσ1)
+  have hHi : Integrable H (expMeasure α) := by
+    simpa only [Real.rpow_one] using integrable_cumAging_rpow_expMeasure hα zero_le_one
+      (logNormalAgingDensity_nonneg 1 1) (integrableOn_logNormalAgingDensity_Ioi 1 hσ1)
+      (integral_logNormalAgingDensity_Ioi_eq_one 1 hσ1)
+  have hηi : Integrable (fun x : ℝ ↦ x) μη := by
+    simpa only [pow_one] using TauCeti.Probability.integrable_pow_expMeasure (by norm_num) 1
+  have hprod_nonneg : ∀ᵐ p : ℝ × ℝ ∂(μη.prod (expMeasure α)), 0 ≤ p.1 * H p.2 :=
+    (Measure.quasiMeasurePreserving_fst.ae (TauCeti.Probability.ae_pos_expMeasure (1 / 2))).mono
+      fun p hp ↦ mul_nonneg hp.le (cumAging_nonneg (logNormalAgingDensity_nonneg 1 1) p.2)
+  have hlog_eq : ∫ s in Set.Ioi 0, h s * Real.exp (-α * s) =
+      ∫ t, Real.exp (-α * t) ∂TauCeti.Probability.logNormalMeasure 1 1 := by
+    have hnonneg : ∀ s, 0 ≤ h s * Real.exp (-α * s) :=
+      fun s ↦ mul_nonneg (logNormalAgingDensity_nonneg 1 1 s) (Real.exp_pos _).le
+    have h1 := ofReal_integral_eq_lintegral_ofReal
+      (TauCeti.Probability.integrable_exp_mul_logNormalMeasure 1 1 (neg_nonpos.mpr hα.le))
+      (ae_of_all _ fun _ ↦ (Real.exp_pos _).le)
+    have h2 := ofReal_integral_eq_lintegral_ofReal
+      (integrableOn_mul_exp_neg (integrableOn_logNormalAgingDensity_Ioi 1 hσ1) hα)
+      (ae_restrict_of_ae (ae_of_all _ hnonneg))
+    have hlint : ∫⁻ s in Set.Ioi 0, ENNReal.ofReal (h s * Real.exp (-α * s)) =
+        ∫⁻ t, ENNReal.ofReal (Real.exp (-α * t)) ∂TauCeti.Probability.logNormalMeasure 1 1 := by
+      rw [TauCeti.Probability.logNormalMeasure_eq_withDensity 1 one_ne_zero,
+        lintegral_withDensity_eq_lintegral_mul _ (TauCeti.Probability.measurable_logNormalPDF 1 1)
+          (by fun_prop)]
+      have hzero : ∀ᵐ s ∂(volume.restrict (Set.Ioi (0 : ℝ))ᶜ),
+          TauCeti.Probability.logNormalPDF 1 1 s * ENNReal.ofReal (Real.exp (-α * s)) = 0 :=
+        (ae_restrict_iff' measurableSet_Ioi.compl).2 (ae_of_all _ fun s hs ↦ by
+          rw [TauCeti.Probability.logNormalPDF_of_nonpos (not_lt.mp hs) 1 1, zero_mul])
+      have hadd := lintegral_add_compl (μ := volume)
+        (fun s : ℝ ↦ TauCeti.Probability.logNormalPDF 1 1 s * ENNReal.ofReal (Real.exp (-α * s)))
+        (measurableSet_Ioi : MeasurableSet (Set.Ioi (0 : ℝ)))
+      rw [lintegral_eq_zero_of_ae_eq_zero hzero, add_zero] at hadd
+      change ∫⁻ s in Set.Ioi 0, ENNReal.ofReal (h s * Real.exp (-α * s)) =
+        ∫⁻ s, TauCeti.Probability.logNormalPDF 1 1 s * ENNReal.ofReal (Real.exp (-α * s))
+      rw [← hadd]
+      exact setLIntegral_congr_fun measurableSet_Ioi fun s _ ↦ by
+        dsimp only [h]; rw [logNormalAgingDensity_one, TauCeti.Probability.logNormalPDF_eq_ofReal,
+          ← ENNReal.ofReal_mul (TauCeti.Probability.logNormalPDFReal_nonneg 1 1 s)]
+    rw [hlint, ← h1] at h2
+    exact (ENNReal.ofReal_eq_ofReal_iff
+      (setIntegral_nonneg measurableSet_Ioi fun s _ ↦ hnonneg s)
+      (integral_nonneg_of_ae (ae_of_all _ fun _ ↦ (Real.exp_pos _).le))).1 h2
+  have hmean : ∑' k : ℕ, (k : ℝ) * ctbpFitnessAgingPMF μη H α k =
+      (∫ x, x ∂μη) * (∫ x, H x ∂(expMeasure α)) := by
+    rw [← integral_prod_mul (f := fun x : ℝ ↦ x) (g := H) (μ := μη) (ν := expMeasure α)]
+    exact tsum_natCast_mul_mixedPoissonPMF (measurable_fst.mul (hHm.comp measurable_snd))
+      hprod_nonneg (hηi.mul_prod hHi)
+  rw [hmean, integral_cumAging_expMeasure hα (logNormalAgingDensity_nonneg 1 1)
+    (integrableOn_logNormalAgingDensity_Ioi 1 hσ1), hlog_eq, hM]
+
+/-- For the same Malthusian parameter `α > 0`, the product-variable mixture `naiveProductPMF` has
+mean strictly greater than `2`. -/
+theorem two_lt_tsum_natCast_mul_naiveProductPMF {α : ℝ} (hα : 0 < α)
+    (hM : (∫ x, x ∂expMeasure (1 / 2)) *
+      (∫ t, Real.exp (-α * t) ∂TauCeti.Probability.logNormalMeasure 1 1) = 1) :
+    2 < ∑' k : ℕ, (k : ℝ) *
+      naiveProductPMF (TauCeti.Probability.logNormalMeasure 1 1) (expMeasure (1 / 2)) α k := by
+  let μγ := TauCeti.Probability.logNormalMeasure 1 1
+  let μη := expMeasure (1 / 2); let να := expMeasure α
+  have _ : IsProbabilityMeasure μη := isProbabilityMeasure_expMeasure (by norm_num)
+  have _ : IsProbabilityMeasure να := isProbabilityMeasure_expMeasure hα
+  have hη_mean : ∫ x, x ∂μη = 2 := by
+    rw [TauCeti.Probability.integral_id_expMeasure (by norm_num)]; norm_num
+  have hγ_mgf : ∫ t, Real.exp (-α * t) ∂μγ = 1 / 2 := by rw [hη_mean] at hM; linarith
+  have hgauss_mgf : ∫ y, Real.exp (-α * Real.exp y) ∂(gaussianReal 1 1) = 1 / 2 := by
+    have hmap : ∫ t, Real.exp (-α * t) ∂μγ =
+        ∫ y, Real.exp (-α * Real.exp y) ∂(gaussianReal 1 1) := by
+      dsimp only [μγ]
+      rw [TauCeti.Probability.logNormalMeasure_map_exp,
+        integral_map measurable_exp.aemeasurable (by fun_prop)]
+    linarith
+  have hcheb := meas_ge_le_variance_div_sq (memLp_id_gaussianReal 2 (μ := 1) (v := 1))
+    (by norm_num : (0 : ℝ) < 2)
+  dsimp only [id_eq] at hcheb
+  simp only [integral_id_gaussianReal, variance_id_gaussianReal, NNReal.coe_one] at hcheb
+  have htail_le : (gaussianReal 1 1).real (Set.Iio (-1)) ≤ 1 / 4 := by
+    have hsub : Set.Iio (-1 : ℝ) ⊆ {y : ℝ | 2 ≤ |y - 1|} := fun y hy ↦ by
+      rw [Set.mem_Iio] at hy; rw [Set.mem_ofPred_eq, abs_of_neg (by linarith)]; linarith
+    rw [measureReal_def]
+    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top ((measure_mono hsub).trans hcheb)).trans_eq
+      (by norm_num)
+  have hintG : Integrable (fun y : ℝ ↦ Real.exp (-α * Real.exp y)) (gaussianReal 1 1) :=
+    Integrable.of_bound (by fun_prop) 1 (ae_of_all _ fun y ↦ by
+      rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
+      exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hα.le) (Real.exp_pos y).le)
+  have hsplit := integral_add_compl (measurableSet_Iio : MeasurableSet (Set.Iio (-1 : ℝ))) hintG
+  have hleft : ∫ y in Set.Iio (-1), Real.exp (-α * Real.exp y) ∂(gaussianReal 1 1) ≤ 1 / 4 := by
+    have h1 : ∫ y in Set.Iio (-1), Real.exp (-α * Real.exp y) ∂(gaussianReal 1 1) ≤
+        ∫ _ in Set.Iio (-1), (1 : ℝ) ∂(gaussianReal 1 1) :=
+      setIntegral_mono_on hintG.integrableOn
+        (integrableOn_const (C := (1 : ℝ)) (measure_lt_top _ _).ne) measurableSet_Iio
+        fun y _ ↦ Real.exp_le_one_iff.2
+          (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hα.le) (Real.exp_pos y).le)
+    rw [setIntegral_const, smul_eq_mul, mul_one] at h1; exact h1.trans htail_le
+  have hright : ∫ y in (Set.Iio (-1))ᶜ, Real.exp (-α * Real.exp y) ∂(gaussianReal 1 1) ≤
+      Real.exp (-α * Real.exp (-1)) := by
+    have h1 : ∫ y in (Set.Iio (-1))ᶜ, Real.exp (-α * Real.exp y) ∂(gaussianReal 1 1) ≤
+        ∫ _ in (Set.Iio (-1))ᶜ, Real.exp (-α * Real.exp (-1)) ∂(gaussianReal 1 1) :=
+      setIntegral_mono_on hintG.integrableOn
+        (integrableOn_const (C := Real.exp (-α * Real.exp (-1))) (measure_lt_top _ _).ne)
+        measurableSet_Iio.compl fun y hy ↦ by
+          rw [Set.mem_compl_iff, Set.mem_Iio, not_lt] at hy
+          exact Real.exp_le_exp.mpr
+            (mul_le_mul_of_nonpos_left (Real.exp_le_exp.mpr hy) (neg_nonpos.mpr hα.le))
+    rw [setIntegral_const, smul_eq_mul] at h1
+    exact h1.trans (mul_le_of_le_one_left (Real.exp_pos _).le measureReal_le_one)
+  have hexp_ge : 1 / 4 ≤ Real.exp (-α * Real.exp (-1)) := by linarith
+  have hα_le : α ≤ Real.exp 1 * Real.log 4 := by
+    have hlog : Real.log (1 / 4) ≤ -α * Real.exp (-1) := by
+      simpa only [Real.log_exp] using Real.log_le_log (by norm_num) hexp_ge
+    rw [one_div, Real.log_inv] at hlog
+    calc α = Real.exp 1 * (α * Real.exp (-1)) := by
+          rw [mul_left_comm, ← Real.exp_add, add_neg_cancel, Real.exp_zero, mul_one]
+      _ ≤ Real.exp 1 * Real.log 4 := by gcongr; linarith
+  have hlog4_lt_exp : Real.log 4 < Real.exp (1 / 2) := by
+    have hlog4 : Real.log 4 < 8 / 5 := by
+      have h1 : Real.log 4 < Real.log ((6 / 5 : ℝ) ^ 8) :=
+        Real.log_lt_log (by norm_num) (by norm_num)
+      rw [Real.log_pow] at h1
+      linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 6 / 5)]
+    have hexp_half : (79 / 48 : ℝ) ≤ Real.exp (1 / 2) := by
+      have hsum := Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) 4
+      have hval : ∑ i ∈ Finset.range 4, (1 / 2 : ℝ) ^ i / (i ! : ℝ) = 79 / 48 := by
+        simp [Finset.sum_range_succ, Nat.factorial]; norm_num
+      linarith
+    linarith
+  have hα_lt : α < Real.exp (3 / 2) := by
+    calc α ≤ Real.exp 1 * Real.log 4 := hα_le
+      _ < Real.exp 1 * Real.exp (1 / 2) := by gcongr
+      _ = Real.exp (3 / 2) := by rw [← Real.exp_add]; ring_nf
+  have hnonneg : ∀ᵐ t : ℝ × ℝ × ℝ ∂(μγ.prod (μη.prod να)), 0 ≤ t.1 * t.2.1 * t.2.2 := by
+    filter_upwards [Measure.quasiMeasurePreserving_fst.ae
+      (TauCeti.Probability.ae_pos_logNormalMeasure 1 1),
+      Measure.quasiMeasurePreserving_snd.ae (Measure.quasiMeasurePreserving_fst.ae
+        (TauCeti.Probability.ae_pos_expMeasure (1 / 2))),
+      Measure.quasiMeasurePreserving_snd.ae (Measure.quasiMeasurePreserving_snd.ae
+        (TauCeti.Probability.ae_pos_expMeasure α))] with t ht1 ht2 ht3
+    positivity
+  have hγi : Integrable (fun x : ℝ ↦ x) μγ :=
+    (TauCeti.Probability.integrable_pow_logNormalMeasure 1 1 1).congr (ae_of_all _ fun x ↦ by simp)
+  have hηi : Integrable (fun x : ℝ ↦ x) μη := by
+    simpa only [pow_one] using TauCeti.Probability.integrable_pow_expMeasure (by norm_num) 1
+  have hαi : Integrable (fun x : ℝ ↦ x) να := by
+    simpa only [pow_one] using TauCeti.Probability.integrable_pow_expMeasure hα 1
+  simp_rw [naiveProductPMF_def]
+  rw [tsum_natCast_mul_mixedPoissonPMF (by fun_prop) hnonneg
+    (by simpa only [mul_assoc] using hγi.mul_prod (hηi.mul_prod hαi))]
+  have hmean : ∫ t : ℝ × ℝ × ℝ, t.1 * t.2.1 * t.2.2 ∂(μγ.prod (μη.prod να)) =
+      2 * Real.exp (3 / 2) / α := by
+    rw [show (fun t : ℝ × ℝ × ℝ ↦ t.1 * t.2.1 * t.2.2) = fun t ↦ t.1 * (t.2.1 * t.2.2) by
+      ext t; ring, integral_prod_mul (f := fun x : ℝ ↦ x) (g := fun p : ℝ × ℝ ↦ p.1 * p.2)
+      (μ := μγ) (ν := μη.prod να),
+      integral_prod_mul (f := fun x : ℝ ↦ x) (g := fun x : ℝ ↦ x) (μ := μη) (ν := να)]
+    dsimp only [μγ, να]
+    rw [TauCeti.Probability.integral_id_logNormalMeasure,
+      TauCeti.Probability.integral_id_expMeasure hα, hη_mean]; norm_num; ring
+  rw [hmean]; have h1 : 1 < Real.exp (3 / 2) / α := (one_lt_div hα).2 hα_lt
+  calc (2 : ℝ) = 2 * 1 := by ring
+    _ < 2 * (Real.exp (3 / 2) / α) := by gcongr
+    _ = 2 * Real.exp (3 / 2) / α := by ring
+
+/-- Disproof of equality between the product-variable mixture `naiveProductPMF` and the
+inhomogeneous-Poisson CTBP offspring law `ctbpFitnessAgingPMF` at the Malthusian parameter `α`. -/
+theorem erratum_eq_fitness_only_ne {α : ℝ} (hα : 0 < α)
+    (hM : (∫ x, x ∂expMeasure (1 / 2)) *
+      (∫ t, Real.exp (-α * t) ∂TauCeti.Probability.logNormalMeasure 1 1) = 1) :
+    ∃ k : ℕ,
+      naiveProductPMF (TauCeti.Probability.logNormalMeasure 1 1) (expMeasure (1 / 2)) α k ≠
+        ctbpFitnessAgingPMF (expMeasure (1 / 2)) (cumAging (logNormalAgingDensity 1 1)) α k := by
+  by_contra! h
+  have h1 := tsum_natCast_mul_ctbpFitnessAgingPMF_eq_one hα hM
+  have h2 := two_lt_tsum_natCast_mul_naiveProductPMF hα hM
+  simp_rw [h] at h2; linarith
+
+/-- Witnessed disproof on `sampleClassLaw .FexpA` (which lies inside `InSyntheticRange 10.29`):
+there exists a Malthusian parameter `α > 0` at which `naiveProductPMF` and `ctbpFitnessAgingPMF`
+differ at some `k : ℕ`. -/
+theorem erratum_sampleClassLaw_fexpA_ne :
+    InSyntheticRange 10.29 (sampleClassLaw .FexpA) ∧
+      ∃ α > 0, ∃ k : ℕ,
+        naiveProductPMF (TauCeti.Probability.logNormalMeasure 1 1)
+          (GrowthClass.fitnessMeasure (sampleClassLaw .FexpA)) α k ≠
+        ctbpFitnessAgingPMF (GrowthClass.fitnessMeasure (sampleClassLaw .FexpA))
+          (cumAging (GrowthClass.agingFn (sampleClassLaw .FexpA))) α k := by
+  refine ⟨sampleClassLaw_inSyntheticRange_emp .FexpA, ?_⟩
+  obtain ⟨α, hα, hM⟩ := exists_malthusianParam_fexpA_witness
+  refine ⟨α, hα, ?_⟩
+  have hfit : GrowthClass.fitnessMeasure (sampleClassLaw .FexpA) = expMeasure (1 / 2) := by
+    change expMeasure 0.5 = expMeasure (1 / 2); norm_num
+  have hage : GrowthClass.agingFn (sampleClassLaw .FexpA) = logNormalAgingDensity 1 1 := rfl
+  rw [hfit, hage]; exact erratum_eq_fitness_only_ne hα hM
+
+end Papers.arxiv_2404_00793

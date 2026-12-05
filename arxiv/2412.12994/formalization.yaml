@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2412.12994"
+  description: "Lean 4 formalization of \"Model agnostic signal encoding by leaky integrate and fire, performance and uncertainty\" (arXiv:2412.12994)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Model agnostic signal encoding by leaky integrate and fire, performance and uncertainty"
+    authors:
+      - "Diana Carbajal"
+      - "José Luis Romero"
+    id: "https://arxiv.org/abs/2412.12994"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2412.12994"
+    source_category: "arxiv"
+    arxiv: "2412.12994"
+    arxiv_version: "v2"
+    submitted_date: "2026-01-13"
+    updated_date: "2026-01-15"
+    note: "source_tarball_sha256=1e1c6a1a1a21be8282229343d7d826a8acbd85111c042e06f1381fcecc6b5a27"
+
+classification:
+  arxiv:
+    - "math.FA"
+    - "cs.IT"
+    - "math.CA"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

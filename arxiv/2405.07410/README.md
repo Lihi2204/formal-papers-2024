@@ -1,0 +1,30 @@
+# Non-unique Hamiltonians for Discrete Symplectic Dynamics (`arXiv:2405.07410`)
+
+Lean 4 formalization of *Non-unique Hamiltonians for Discrete Symplectic Dynamics* by Liyan Ni, Yihao Zhao, and Zhonghan Hu (`arXiv:2405.07410`, *J. Chem. Phys.* **161**, 054102 (2024)).
+
+## Source & Attribution
+
+- **Title**: *Non-unique Hamiltonians for Discrete Symplectic Dynamics*
+- **Author(s)**: Liyan Ni, Yihao Zhao, Zhonghan Hu
+- **Copyright**: Copyright © 2024 Liyan Ni, Yihao Zhao, Zhonghan Hu (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2405.07410 (`arXiv:2405.07410`); DOI: https://doi.org/10.1063/5.0221014; J. Chem. Phys. 161, 054102 (2024)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- **Formalized Version**: `arXiv:2405.07410` (published in *J. Chem. Phys.* **161**, 054102 (2024)).
+- **Coverage**: Formalizes every mathematical definition, derivation, three-category classification (`Categories i, i-a, i-b, i-c, ii, iii, iii-a, iii-b`), uniqueness/non-existence theorem, continuous trajectory property (`Fig. 1`), and concrete symplectic integrator analysis in `nonunique.tex` (`Eqs. (1)–(22)` and `note1`).
+
+## Module Structure
+
+| Module | Paper Coverage | Main Declarations |
+|:--- |:--- |:--- |
+| [`Papers/arxiv_2405_07410.lean`](Papers/arxiv_2405_07410/) | Root export umbrella | Re-exports all six modules under `Papers.arxiv_2405_07410` |
+| [`MatrixExp2x2.lean`](Papers/arxiv_2405_07410/MatrixExp2x2.lean) | Symplectic condition (`R₁ R₄ - R₂ R₃ = 1`), Jordan similarity (`Eq. (8)`), Cayley–Hamilton reduction (`Eqs. (12)–(14)`), traceless matrix exponential | `mem_symplecticGroup_iff_det_eq_one`, `mat2_mem_symplecticGroup_iff`, `mat2_cayley_hamilton`, `exists_smul_add_smul_one_eq_exp`, `exp_traceless_eq_one_add`, `exp_traceless_eq_cosh_sinh`, `det_exp_of_trace_eq_zero`, `exists_jordan_conj_of_trace_eq_two`, `exists_jordan_conj_of_trace_eq_neg_two` |
+| [`HamiltonianFlow.lean`](Papers/arxiv_2405_07410/HamiltonianFlow.lean) | Harmonic oscillator `H₀`, discrete dynamics (`Eq. (1)`), continuous exponential flow (`Eqs. (10)–(12)`), Hamilton's canonical equations (`Eqs. (2), (15)`), general shadow Hamiltonian (`Eq. (16)`) | `harmonicOscillatorH0`, `discreteStep`, `discreteZStep`, `expFlowMatrix`, `expTrajectory`, `expTrajectory_nat_mul`, `expTrajectory_int_mul`, `generalShadowHamiltonian`, `realShadowHamiltonian`, `SatisfiesCanonicalEquations`, `SatisfiesRealCanonicalEquations`, `satisfiesCanonicalEquations_generalShadowHamiltonian`, `trace_eq_zero_and_eq_add_const_of_canonical_equations`, `det_eq_one_of_exp_eq_of_trace_eq_zero` |
+| [`CategoryOne.lean`](Papers/arxiv_2405_07410/CategoryOne.lean) | Multivalued logarithm (`Eq. (6)`), Category i logarithm (`Eq. (17)`) and shadow Hamiltonian (`Eq. (5)`), Subcases `i-a`, `i-b`, `i-c` (`Eq. (3)` limit) | `multivaluedLog`, `exp_multivaluedLog`, `exists_int_eq_multivaluedLog_of_exp_eq`, `categoryOneLogMatrix`, `categoryOneHamiltonian`, `exp_categoryOneLogMatrix`, `exists_int_eq_categoryOneLogMatrix_of_exp_eq`, `categoryOneHamiltonian_injective_int`, `categoryOneHamiltonian_im_eq_zero_of_abs_trace_lt_two`, `categoryOneHamiltonian_case_ia_real_flow`, `categoryOneHamiltonian_case_ib`, `categoryOneHamiltonian_case_ic`, `not_exists_real_traceless_log_of_trace_lt_neg_two` |
+| [`Classification.lean`](Papers/arxiv_2405_07410/Classification.lean) | Category ii (`Eq. (7)`), Category iii (`Eqs. (8)–(9)`), complete four-regime classification | `categoryTwoLogMatrix`, `categoryTwoHamiltonian`, `exp_categoryTwoLogMatrix`, `exists_categoryTwoLogMatrix_of_exp_eq_pm_one`, `exists_infinitely_many_real_and_complex_categoryTwo`, `categoryThreePlusHamiltonian`, `unique_traceless_log_of_trace_eq_two`, `categoryThreePlus_hamiltonian_unique_up_to_const`, `not_exists_traceless_log_of_trace_eq_neg_two`, `not_exists_hamiltonian_of_trace_eq_neg_two`, `symplectic_shadow_hamiltonian_trichotomy`, `symplectic_shadow_hamiltonian_trichotomy_disjoint` |
+| [`SymplecticEuler.lean`](Papers/arxiv_2405_07410/SymplecticEuler.lean) | Symplectic Euler (`Eq. (18)`), breakdown at `τ = 2`, small/large-step Hamiltonians (`Eqs. (19)–(20)`), `note1` (`arccos` vs `arcsin`), `τ → 0⁺` limit and Maclaurin series convergence/divergence (`Eq. (3)`), trajectories (`Eqs. (21)–(22)`), `Fig. 1` | `symplecticEulerMatrix`, `symplecticEulerMatrix_mem_symplecticGroup`, `symplecticEuler_critical_two`, `symplecticEulerSmallHamiltonian`, `arccos_one_sub_sq_div_two_eq_arcsin`, `arccos_one_sub_sq_div_two_eq_pi_sub_arcsin`, `tendsto_symplecticEulerSmallHamiltonian_zero`, `symplecticEulerKernelCoeff`, `symplecticEulerSeriesCoeff`, `hasSum_symplecticEulerSmallHamiltonian_series`, `not_summable_symplecticEuler_series_of_two_lt`, `symplecticEulerSmallTrajectory`, `symplecticEulerSmallPeriod_strictAnti_natAbs`, `symplecticEuler_fig1_instance`, `symplecticEulerLargeHamiltonian`, `symplecticEulerLargeHamiltonian_valid`, `symplecticEulerLargeTrajectory_unbounded` |
+| [`Integrators.lean`](Papers/arxiv_2405_07410/Integrators.lean) | Velocity-Verlet, Position-Verlet, Double Euler (`R_dE`), Combined Verlet (`R_vp`), critical steps `τ ∈ {2(√5 - 1), 4, 2(√5 + 1)}` and `R_vp(4√2) = 1` | `velocityVerletMatrix`, `positionVerletMatrix`, `doubleEulerMatrix`, `combinedVerletMatrix`, `verlet_and_composite_mem_symplecticGroup`, `velocityVerletSmallHamiltonian`, `positionVerletSmallHamiltonian`, `verlet_small_coeffs_ne_half`, `verlet_classification`, `doubleEuler_classification`, `combinedVerletMatrix_trace_eq_neg_two_iff`, `combinedVerlet_critical_breakdown`, `combinedVerlet_category_summary` |

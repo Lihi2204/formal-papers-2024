@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2406.14260"
+  description: "Lean 4 formalization of \"On exact systems $\\{t^{\\alpha}\\cdot e^{2\\pi i nt}\\}_{n\\in\\mathbb{Z}\\setminus A}$ in $L^2 (0,1)$ which are not Schauder Bases and their generalizations\" (arXiv:2406.14260v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On exact systems $\\{t^{\\alpha}\\cdot e^{2\\pi i nt}\\}_{n\\in\\mathbb{Z}\\setminus A}$ in $L^2 (0,1)$ which are not Schauder Bases and their generalizations"
+    authors:
+      - "Elias Zikkos"
+    id: "https://arxiv.org/abs/2406.14260v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2406.14260v1"
+    source_category: "arxiv"
+    arxiv: "2406.14260v1"
+    submitted_date: "2024-06-20"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

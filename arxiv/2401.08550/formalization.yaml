@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2401.08550"
+  description: "Lean 4 formalization of \"Expanding Hardware-Efficiently Manipulable Hilbert Space via Hamiltonian Embedding\" (arXiv:2401.08550)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Expanding Hardware-Efficiently Manipulable Hilbert Space via Hamiltonian Embedding"
+    authors:
+      - "Jiaqi Leng"
+      - "Joseph Li"
+      - "Yuxiang Peng"
+      - "Xiaodi Wu"
+    id: "https://arxiv.org/abs/2401.08550"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2401.08550"
+    source_category: "arxiv"
+    arxiv: "2401.08550"
+    arxiv_version: "v2"
+    submitted_date: "2025-09-09"
+    updated_date: "2025-09-16"
+    doi: "10.22331/q-2025-09-11-1857"
+    venue: "Quantum 9, 1857 (2025)"
+    note: "source_tarball_sha256=2f35ffe4d33369d96e7d833bfab24bae8e351d9145cb0a7270f7a5f6179bf4e9"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.CE"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

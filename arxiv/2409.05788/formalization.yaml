@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2409.05788"
+  description: "Lean 4 formalization of \"A refinement of the multinomial distribution with application\" (arXiv:2409.05788)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A refinement of the multinomial distribution with application"
+    authors:
+      - "Andrew V. Sills"
+    id: "https://arxiv.org/abs/2409.05788"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2409.05788"
+    source_category: "arxiv"
+    arxiv: "2409.05788"
+    arxiv_version: "v2"
+    submitted_date: "2024-09-09"
+    updated_date: "2025-08-19"
+    doi: "10.1007/978-3-031-69706-7_9"
+    venue: "In: Wanduku, D., Zheng, S., Zhou, H., Chen, Z., Sills, A., Agyingi, E. (eds) Applied Mathematical Analysis and Computations I. SGMC 2021. Springer Proceedings in Mathematics & Statistics, vol 471. Springer, Cham"
+
+classification:
+  arxiv:
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

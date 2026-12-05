@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2410.20929"
+  description: "Lean 4 formalization of \"Two-spinon effects on the thermal Tonks-Girardeau gas\" (arXiv:2410.20929)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Two-spinon effects on the thermal Tonks-Girardeau gas"
+    authors:
+      - "Felipe Taha Sant'Ana"
+      - "Hui Liu"
+    id: "https://arxiv.org/abs/2410.20929"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2410.20929"
+    source_category: "arxiv"
+    arxiv: "2410.20929"
+    arxiv_version: "v4"
+    submitted_date: "2025-08-04"
+    updated_date: "2025-12-10"
+    doi: "10.1088/1402-4896/ae24c1"
+    venue: "arXiv cond-mat.quant-gas (2025)"
+    note: "source_tarball_sha256=acf54244815107a797a900aced963ebe64ae8e908cf5015694f8d0285e43abde"
+
+classification:
+  arxiv:
+    - "cond-mat.quant-gas"
+    - "cond-mat.stat-mech"
+    - "math-ph"
+    - "math.MP"
+    - "nlin.SI"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2409.12280"
+  description: "Lean 4 formalization of \"Remarks on the construction of $K_σ$ sets associated to trees not satisfying a separation condition\" (arXiv:2409.12280)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Remarks on the construction of $K_σ$ sets associated to trees not satisfying a separation condition"
+    authors:
+      - "Paul Hagelstein"
+      - "Blanca Radillo-Murguia"
+      - "Alex Stokolos"
+    id: "https://arxiv.org/abs/2409.12280"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2409.12280"
+    source_category: "arxiv"
+    arxiv: "2409.12280"
+    submitted_date: "2025-07-10"
+    updated_date: "2025-07-14"
+
+classification:
+  arxiv:
+    - "math.CA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

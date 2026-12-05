@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2404.18351"
+  description: "Lean 4 formalization of \"Maximal Ideals in Commutative Rings and the Axiom of Choice\" (arxiv:2404.18351)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Maximal Ideals in Commutative Rings and the Axiom of Choice"
+    authors:
+      - "Alexei Entin"
+    id: "arxiv:2404.18351"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2404.18351"
+    source_category: "arxiv"
+    arxiv: "2404.18351"
+    arxiv_version: "v3"
+    submitted_date: "2025-06-27"
+    updated_date: "2025-06-30"
+    note: "source_tarball_sha256=a522f109288ceb4e87e2524c19fa17cf51392ab916c1094a40711f54e0fdb3bc"
+
+classification:
+  arxiv:
+    - "math.AC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Two boundary conditions remain tacitly assumed in parts of `main.tex` in `arXiv:2404.18351v3`: non-emptiness `[Nonempty X]` (in `WZL`, Proposition 7 `main.tex:124`, and Lemma 14 `main.tex:155`), and `0 ∉ S` in Proposition 7 (`main.tex:124`, whereas Theorem 1 `main.tex:86` and Lemma 14 `main.tex:155` include `0 ∉ S` explicitly). Formal counterexamples to the unguarded readings on the exact shared definitions are proved in Counterexamples.lean alongside the sharp repaired theorems."
+
+review:
+  status: "agent-reviewed"

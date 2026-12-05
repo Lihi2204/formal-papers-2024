@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Formalization of arXiv:2410.04131"
+  description: "Lean 4 formalization of \"A several variables Kowalski-Słodkowski theorem for topological spaces\" by Jaikishan, Sneh Lata, and Dinesh Singh (arXiv:2410.04131), covering the Banach-algebra GKZ and Kowalski–Słodkowski theorems, Hardy-space KS and weighted composition theorems for 0 < p <= infinity, several-variables polynomial and topological-space KS theorems, vector-valued polydisc Hardy-space corollaries, Example 3.7 continuity necessity (with literal-formula counterexample and sharp repair), and the Section 4 multiplicative GKZ theorem for Hardy spaces.\n"
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A several variables Kowalski-Słodkowski theorem for topological spaces"
+    authors:
+      - "Jaikishan"
+      - "Sneh Lata"
+      - "Dinesh Singh"
+    id: "arXiv:2410.04131"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2410.04131"
+    source_category: "arxiv"
+    arxiv: "2410.04131"
+    submitted_date: "2025-03-08"
+    updated_date: "2025-03-08"
+    venue: "arXiv math.FA (2025)"
+
+classification:
+  arxiv:
+    - "math.FA"
+  msc2020:
+    - "32A65"
+    - "32A35"
+    - "46E40"
+    - "47B38"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of Sections 1-4 of KS-several-variables-3.tex (arXiv:2410.04131)"
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "(1) Example 3.7 (KS-several-variables-3.tex:454) defines F(p + g) = p(w) + delta unconditionally, which yields F(0) = delta != 0; we formally disprove F(0) = 0 for the literal formula and prove the intended continuity necessity via the sharp piecewise repair F(p + g) = p(w) for g = 0 and p(w) + delta for g != 0. (2) Theorems 3.1, 3.2, Remark 3.5, and Corollary 3.6 (KS-several-variables-3.tex:286, 298-302, 374-391, 435-441) literally require a zero p(z) = 0 in A, which is vacuous whenever dim_C A >= 2 (e.g., m >= 2 in Corollary 3.6); we prove both the literal statements, the vacuity obstruction for dim_C A >= 2, and the sharp non-vacuous spectral repair replacing p(z) = 0 by p(z) not in G(A). See Papers/arxiv-2410.04131/README.md (Formalization Notes).\n"
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "dual-pass reviewer"

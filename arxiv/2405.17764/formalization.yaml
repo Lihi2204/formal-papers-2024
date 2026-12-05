@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2405.17764"
+  description: "Lean 4 formalization of \"BBScoreV2: Learning Time-Evolution and Latent Alignment from Stochastic Representation\" (arXiv:2405.17764)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "BBScoreV2: Learning Time-Evolution and Latent Alignment from Stochastic Representation"
+    authors:
+      - "Tianhao Zhang"
+      - "Zhecheng Sheng"
+      - "Zhexiao Lin"
+      - "Chen Jiang"
+      - "Dongyeop Kang"
+    id: "https://arxiv.org/abs/2405.17764"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2405.17764"
+    source_category: "arxiv"
+    arxiv: "2405.17764"
+    arxiv_version: "v4"
+    submitted_date: "2025-09-19"
+    updated_date: "2025-09-22"
+    venue: "The 2025 Conference on Empirical Methods in Natural Language Processing"
+    note: "source_tarball_sha256=227042746dd26a31c1ab42fb84661a8aca441b31e84be3d747a81c7023b65ccc"
+
+classification:
+  arxiv:
+    - "cs.CL"
+    - "cs.AI"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2405.20264"
+  description: "Lean 4 formalization of \"Transmission of multiple pathogens across species\" (arXiv:2405.20264)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Transmission of multiple pathogens across species"
+    authors:
+      - "Clotilde Djuikem"
+      - "Julien Arino"
+    id: "https://arxiv.org/abs/2405.20264"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2405.20264"
+    source_category: "arxiv"
+    arxiv: "2405.20264"
+    arxiv_version: "v2"
+    submitted_date: "2025-04-09"
+    doi: "10.1007/s11538-025-01469-3"
+    venue: "arXiv q-bio.PE (2025)"
+    note: "source_tarball_sha256=ab409cc2c866f1a81e6034b6aa90ecf83142af34a7beefaf9e3872edf98e7014"
+
+classification:
+  arxiv:
+    - "q-bio.PE"
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

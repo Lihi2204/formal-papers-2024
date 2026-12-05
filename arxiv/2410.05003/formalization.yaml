@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2410.05003"
+  description: "Lean 4 formalization of \"$m$-step rational extensions of the trigonometric Darboux-Pöschl-Teller potential based on para-Jacobi polynomials\" (arXiv:2410.05003)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "$m$-step rational extensions of the trigonometric Darboux-Pöschl-Teller potential based on para-Jacobi polynomials"
+    authors:
+      - "Yves Grandati"
+      - "Christiane Quesne"
+    id: "https://arxiv.org/abs/2410.05003"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2410.05003"
+    source_category: "arxiv"
+    arxiv: "2410.05003"
+    arxiv_version: "v2"
+    submitted_date: "2025-10-14"
+    updated_date: "2025-10-15"
+    venue: "J. Math. Phys. 66 (2025) 102101"
+    note: "source_tarball_sha256=26b1688dca81183bbe416867611d9b4ee0cabba02fb64e60f56c5f5986c34783"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+    - "nlin.SI"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

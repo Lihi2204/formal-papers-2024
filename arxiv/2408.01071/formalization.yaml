@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2408.01071"
+  description: "Lean 4 formalization of \"Generalisation of an IMO Geometry Problem\" (arXiv:2408.01071)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Generalisation of an IMO Geometry Problem"
+    authors:
+      - "Dina Kamber Hamzić"
+      - "László Németh"
+      - "Zenan Šabanac"
+    id: "https://arxiv.org/abs/2408.01071"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2408.01071"
+    source_category: "arxiv"
+    arxiv: "2408.01071"
+    arxiv_version: "v1"
+    submitted_date: "2024-08-02"
+    updated_date: "2025-06-25"
+    doi: "10.1017/mag.2025.10076"
+    venue: "Math. Gaz. 109 (2025) 273-280"
+    note: "source_tarball_sha256=99abcc30e57dc8421c936fd1dfa8e12380f8af457fc7cdf216cc98ef472f1f65"
+
+classification:
+  arxiv:
+    - "math.MG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2404.06658"
+  description: "Lean 4 formalization of \"Polygonal equalities and $p$-negative type\" (arXiv:2404.06658)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Polygonal equalities and $p$-negative type"
+    authors:
+      - "Ian Doust"
+      - "Anthony Weston"
+    id: "https://arxiv.org/abs/2404.06658"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.06658"
+    source_category: "arxiv"
+    arxiv: "2404.06658"
+    arxiv_version: "v1"
+    submitted_date: "2024-04-09"
+    updated_date: "2024-04-09"
+    doi: "10.1090/bproc/263"
+    venue: "Proc. Amer. Math Soc. Ser. B, 12 (2025), 166-171"
+    note: "source_tarball_sha256=67cf8b68b13dd549eabe0f42b8bb945b0c976748a6399d5bc6e0caa0da79f222"
+
+classification:
+  arxiv:
+    - "math.FA"
+    - "math.MG"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

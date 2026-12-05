@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2402.09217"
+  description: "Lean 4 formalization of \"Inferentialist Resource Semantics\" (arXiv:2402.09217)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Inferentialist Resource Semantics"
+    authors:
+      - "Alexander V. Gheorghiu"
+      - "Tao Gu"
+      - "David J. Pym"
+    id: "https://arxiv.org/abs/2402.09217"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2402.09217"
+    source_category: "arxiv"
+    arxiv: "2402.09217"
+    arxiv_version: "v1"
+    submitted_date: "2024-02-14"
+    updated_date: "2024-12-07"
+    doi: "10.46298/entics.14727"
+    venue: "Electronic Notes in Theoretical Informatics and Computer Science, Volume 4 - Proceedings of MFPS XL (December 11, 2024) entics:14727"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "cs.CR"
+    - "cs.SY"
+    - "eess.SY"
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

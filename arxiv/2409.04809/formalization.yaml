@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2409.04809"
+  description: "Lean 4 formalization of \"Ramsey-type problems for generalised Sidon sets\" (arXiv:2409.04809)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Ramsey-type problems for generalised Sidon sets"
+    authors:
+      - "Christian Reiher"
+      - "Vojtěch Rödl"
+      - "Mathias Schacht"
+    id: "https://arxiv.org/abs/2409.04809"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2409.04809"
+    source_category: "arxiv"
+    arxiv: "2409.04809"
+    arxiv_version: "v2"
+    doi: "10.1090/proc/17675"
+    venue: "Proceedings of the American Mathematical Society"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Formalization of all definitions, lemmas, propositions, and theorems of arXiv:2409.04809 (with the sharp repair, standard-Lean-axioms counterexample, and BklWitness non-vacuity witness for Theorem 1.1 clause (iv)) under standard Lean axioms, passing the ordered girth-Ramsey hypothesis SimpleGraph.OrderedGirthRamsey (adapting Theorem 13.12 and Section 3.5 of the unrefereed 2023 preprint arXiv:2308.15589) explicitly as a : Prop binder to Proposition 2.1 and Theorem 1.1."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_2409_04809.proposition_2_1"
+      file: "Papers/arxiv_2409_04809/LocalRamsey.lean"
+      sorry_count: 0
+      literature_dependencies:
+        - statement: "Ordered girth-Ramsey predicate (SimpleGraph.OrderedGirthRamsey, passed as explicit Prop hypothesis)"
+          source: "Christian Reiher and Vojtěch Rödl, The girth Ramsey theorem, unrefereed preprint arXiv:2308.15589 (2023), Theorem 13.12 and Section 3.5, adapted to ordered graphs in arXiv:2409.04809 main.tex:737-749"
+    - declaration: "Papers.arxiv_2409_04809.theorem_1_1"
+      file: "Papers/arxiv_2409_04809/MainTheorem.lean"
+      sorry_count: 0
+      literature_dependencies:
+        - statement: "Ordered girth-Ramsey predicate (SimpleGraph.OrderedGirthRamsey, passed as explicit Prop hypothesis)"
+          source: "Christian Reiher and Vojtěch Rödl, The girth Ramsey theorem, unrefereed preprint arXiv:2308.15589 (2023), Theorem 13.12 and Section 3.5, adapted to ordered graphs in arXiv:2409.04809 main.tex:737-749"
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

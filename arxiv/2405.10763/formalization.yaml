@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2405.10763"
+  description: "Lean 4 formalization of \"Integer Traffic Assignment Problem: Algorithms and Insights on Random Graphs\" (arXiv:2405.10763)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Integer Traffic Assignment Problem: Algorithms and Insights on Random Graphs"
+    authors:
+      - "Rayan Harfouche"
+      - "Giovanni Piccioli"
+      - "Lenka Zdeborová"
+    id: "https://arxiv.org/abs/2405.10763"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2405.10763"
+    source_category: "arxiv"
+    arxiv: "2405.10763"
+    arxiv_version: "v1"
+    submitted_date: "2024-05-17"
+    updated_date: "2025-04-21"
+    doi: "10.1103/PhysRevE.111.014316"
+    venue: "Physical Review E 111.1 (2025): 014316"
+    note: "source_tarball_sha256=2dd7ab8cb76c6c0114da6a79ca3f1794125b4e956231ac3d82c310513d75a7e2"
+
+classification:
+  arxiv:
+    - "cond-mat.dis-nn"
+    - "cs.DM"
+    - "math.OC"
+    - "stat.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

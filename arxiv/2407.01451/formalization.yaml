@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2407.01451"
+  description: "Lean 4 formalization of \"Representing arbitrary ground states of toric code by a restricted Boltzmann machine\" (arXiv:2407.01451)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Representing arbitrary ground states of toric code by a restricted Boltzmann machine"
+    authors:
+      - "Penghua Chen"
+      - "Bowen Yan"
+      - "Shawn X. Cui"
+    id: "https://arxiv.org/abs/2407.01451"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2407.01451"
+    source_category: "arxiv"
+    arxiv: "2407.01451"
+    arxiv_version: "v1"
+    submitted_date: "2024-07-01"
+    updated_date: "2025-01-02"
+    doi: "10.1103/PhysRevB.111.045101"
+    venue: "Phys. Rev. B 111, 045101 (2025)"
+
+classification:
+  arxiv:
+    - "cond-mat.dis-nn"
+    - "cond-mat.str-el"
+    - "math-ph"
+    - "math.MP"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

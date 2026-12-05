@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2403.18088"
+  description: "Lean 4 formalization of \"Discretize first, filter next: learning divergence-consistent closure models for large-eddy simulation\" (arXiv:2403.18088)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Discretize first, filter next: learning divergence-consistent closure models for large-eddy simulation"
+    authors:
+      - "Syver Døving Agdestein"
+      - "Benjamin Sanderse"
+    id: "https://arxiv.org/abs/2403.18088"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2403.18088"
+    source_category: "arxiv"
+    arxiv: "2403.18088"
+    arxiv_version: "v2"
+    submitted_date: "2024-03-26"
+    updated_date: "2024-11-08"
+    doi: "10.1016/j.jcp.2024.113577"
+    venue: "Journal of Computational Physics, 2024"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "physics.flu-dyn"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

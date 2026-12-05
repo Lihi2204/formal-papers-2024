@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2402.03356"
+  description: "Lean 4 formalization of \"Another Topological Proof of the Infinitude of Prime Numbers\" (arXiv:2402.03356)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Another Topological Proof of the Infinitude of Prime Numbers"
+    authors:
+      - "Jhixon Macías"
+    id: "https://arxiv.org/abs/2402.03356"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2402.03356"
+    source_category: "arxiv"
+    arxiv: "2402.03356"
+    submitted_date: "2024-01-27"
+    updated_date: "2024-02-22"
+    doi: "10.5281/zenodo.11221653"
+    venue: "INTEGERS 24 (2024)"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

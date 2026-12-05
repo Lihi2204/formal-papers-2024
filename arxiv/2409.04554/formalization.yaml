@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2409.04554"
+  description: "Lean 4 formalization of \"The Strength of Flow Refueling Location Problem Formulations and an Extension to Cyclic Routing\" (arXiv:2409.04554)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Strength of Flow Refueling Location Problem Formulations and an Extension to Cyclic Routing"
+    authors:
+      - "Nagisa Sugishita"
+      - "Margarida Carvalho"
+      - "Ribal Atallah"
+    id: "https://arxiv.org/abs/2409.04554"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2409.04554"
+    source_category: "arxiv"
+    arxiv: "2409.04554"
+    arxiv_version: "v2"
+    updated_date: "2026-10-20"
+    doi: "10.1007/s10288-026-00617-2"
+    note: "source_tarball_sha256=dc5b2b88e522f8926225a597b47a9cf2f83cbc8c49507514337fb10d1ebce8bc"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

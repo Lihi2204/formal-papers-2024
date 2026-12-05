@@ -1,0 +1,42 @@
+# Generalized Fixed-Depth Prefix and Postfix Symbolic Regression Grammars
+
+Lean 4 formalization of the mathematical definitions, fixed-depth prefix and postfix symbolic regression grammars, grasp-bound list-level genetic operations, and algorithmic invariants from Edward Finkelstein, *Generalized Fixed-Depth Prefix and Postfix Symbolic Regression Grammars* (`arXiv:2410.08137`).
+
+## Source & Attribution
+
+- **Title**: *Generalized Fixed-Depth Prefix and Postfix Symbolic Regression Grammars*
+- **Author(s)**: Edward Finkelstein
+- **Copyright**: Copyright © 2024 Edward Finkelstein (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2410.08137 (`arXiv:2410.08137`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope & Verification Summary
+
+Every mathematical definition, fixed-depth grammar property, grasp-bound subexpression slicing and depth-preservation claim, and Section 3 algorithmic formula in the compiled text of `arXiv:2410.08137` (`main.tex`) is proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+
+- **Empirical experiments outside formal proof scope**: Sections 4–5 (`main.tex:533-672`) report empirical 50-trial C++/Eigen runtime plots on the 5 Hemberg and 5 Feynman benchmarks together with a fitted empirical decision tree (70% classification accuracy); those experimental runtime curves and statistical plots are computational benchmarks rather than mathematical theorems and are not formalized as statistical claims, though representative benchmark expressions (Figure 2 and Hemberg Benchmark 1) are formally instantiated and verified in `Examples.lean`.
+- **Unary-only postfix edge case**: One minor hypothesis clarification in Section 2.4 (`N_B = 0`, `N ≥ 1`) is documented in `## Formalization Notes` below, with a compiling counterexample and a sharp repair proved under standard Lean axioms.
+
+## Module Structure
+
+| Module | Source Coverage | Key Results |
+| :--- | :--- | :--- |
+| `Papers.arxiv_2410_08137.Defs` | §§1, 2.1, 2.2 (`main.tex:54-73, 155-196, 235-238`) | `Token`, `Expr`, `depth`, `size`, `eval`, `toPrefix`, `toPostfix`, `card_token` ($N_T = N_U + N_B + N_L$), `toPrefix_injective`, `toPostfix_injective`, `toPrefix_prefix_free`, `toPostfix_extend_unary`, `toPostfix_extend_binary`, `prefixDepthEquivPostfixDepth` |
+| `Papers.arxiv_2410_08137.PrefixGrammar` | §§2.3, 2.5 (`main.tex:239-253, 267-268`) | `PrefixState`, `prefixAllowed`, `PrefixGrammarDerives`, `prefixGrammarLang`, `prefixState_minDepth_eq_min`, `prefixAllowed_unary_iff_exists_completion`, `prefixAllowed_binary_iff_exists_completion`, `prefixGrammar_sound`, `prefixGrammar_complete`, `prefixGrammarLang_eq_prefixDepthLang`, `prefixGrammar_terminal_iff_complete`, `prefixGrammar_length_le`, `prefixGrammar_no_dead_ends` |
+| `Papers.arxiv_2410_08137.PostfixGrammar` | §§2.4, 2.5 (`main.tex:255-268`) | `postfixFoldDepth`, `postfixParse`, `PostfixState`, `postfixAllowed`, `PostfixGrammarDerives`, `postfixGrammarLang`, `postfixFoldDepth_binary_eq`, `postfixFoldDepth_zero_cons`, `postfixGrammar_sound`, `postfixGrammar_complete`, `postfixGrammarLang_eq_postfixDepthLang`, `postfixGrammar_terminal_iff_complete`, `postfixGrammar_length_le`, `postfixGrammar_no_dead_ends` |
+| `Papers.arxiv_2410_08137.PostfixRepair` | Abstract, §§2.2, 2.4 (`main.tex:49, 238, 264`) | `postfixGrammar_dead_end_of_isEmpty_binary`, `postfixGrammar_dead_end_counterexample_of_isEmpty_binary`, `postfixAllowedRepaired`, `postfixAllowedRepaired_iff_postfixAllowed_of_nonempty_binary`, `postfixAllowedRepaired_leaf_iff_exists_completion`, `postfixGrammarRepaired_sound`, `postfixGrammarRepaired_complete`, `postfixGrammarRepairedLang_eq_postfixDepthLang`, `postfixGrammarRepaired_terminal_iff_complete`, `postfixGrammarRepaired_length_le`, `postfixGrammarRepaired_no_dead_ends` |
+| `Papers.arxiv_2410_08137.GraspBound` | §§3.4, 3.5 (`main.tex:517-531`) | `prefixSubexprLen`, `prefixSubexprSlice`, `prefixSplice`, `postfixSubexprLen`, `postfixSubexprSlice`, `postfixSplice`, `prefixSubexprSlice_toPrefix`, `prefixSplice_toPrefix`, `postfixSubexprSlice_toPostfix`, `postfixSplice_toPostfix`, `exists_preorderSubtree_of_depth`, `exists_postorderSubtree_of_depth`, `prefixMutation_preserves_lang`, `prefixCrossover_preserves_lang`, `postfixMutation_preserves_lang`, `postfixCrossover_preserves_lang` |
+| `Papers.arxiv_2410_08137.Algorithms` | §§3.1–3.3, 3.5 (`main.tex:353-363, 487-516, 525-531`) | `srScore` (Eq. 1: `srScore_mem_Icc`, `srScore_eq_one_iff`, `srScore_le_srScore_iff`), `uctValue` / `updateQ` / `mctsRunC` (Eqs. 2–3: `uctValue_ge_q`, `foldUpdateQ_mem_Icc_of_forall`, `sqrt_two_le_mctsRunC`), `psoVelocityUpdate` / `psoSelectIndex` (Eq. 4: `psoSelectIndex_lt`), `saAcceptProb` / `saClampedAcceptProb` / `saCoolRatio` / `saEscapeTemp` (Eq. 5 + fn. 5) |
+| `Papers.arxiv_2410_08137.Examples` | Fig. 2, Table 1, §3 (`main.tex:158-194, 542-550`) | `fig2Expr_prefix_and_postfix`, `fig2Expr_grasp_splice_witness`, `hemberg1Expr_depth_and_grammars`, `section3_algorithms_nonvacuity` |
+
+## Formalization Notes
+
+### Section 2.4 Postfix Leaf Rule When No Binary Operators Are Present (`N_B = 0`, `N ≥ 1`)
+
+- **Source reference**: `main.tex:49` (Abstract), `main.tex:238` (Section 2.2), and `main.tex:264` (Section 2.4, `subsec:postfix_grammar`) in `arXiv:2410.08137`.
+- **Observation**: The Abstract and Section 2.2 describe the fixed-depth prefix and postfix grammars as supporting any combination of operands, unary operators **and/or** binary operators (`N_U`, `N_B`, `N_L`). In Section 2.4 (`main.tex:264`), the subsequent-step leaf rule states that a leaf node is valid whenever adding a leaf keeps the stack-folded minimum depth `≤ N`. When binary operators are present (`N_B ≥ 1`, which holds for all ten benchmarks in Section 4) or when `N = 0`, this rule is completely faultless and dead-end-free (`Papers.arxiv_2410_08137.postfixGrammar_no_dead_ends`). However, when `N_B = 0` (`IsEmpty B`) and `N ≥ 1` (a unary-only operator alphabet with `N_U ≥ 1`), after the initial leaf `[l]`, pushing a second leaf produces `[l, l]` whose stack-folded depth is `max(0, 0) + 1 = 1 ≤ N`, so the literal rule admits `[l, l]`, even though reducing a two-element RPN stack to a single expression requires a binary operator.
+- **Formal counterexample**: Proved under standard Lean axioms in `Papers.arxiv_2410_08137.postfixGrammar_dead_end_of_isEmpty_binary` (for all `N ≥ 1` and `[IsEmpty B]`) and concretely at `N = 1`, `L = Unit`, `U = Unit`, `B = Empty` in `Papers.arxiv_2410_08137.postfixGrammar_dead_end_counterexample_of_isEmpty_binary`, where `[.leaf (), .leaf ()]` is derived by `PostfixGrammarDerives 1`, has zero allowed continuations, and is not a valid postfix expression.
+- **Sharp repair**: Requiring `Nonempty B` in the subsequent-step leaf rule (`Papers.arxiv_2410_08137.postfixAllowedRepaired`) aligns the leaf rule with the exact semantic criterion that adding a leaf can yield a valid expression of depth `≤ N` over `(L, U, B)` (`postfixAllowedRepaired_leaf_iff_exists_completion`). Under this repair, the postfix grammar agrees identically with the literal Section 2.4 grammar whenever `N_B ≥ 1` (`postfixAllowedRepaired_iff_postfixAllowed_of_nonempty_binary`), and is sound, complete, terminating, and dead-end-free for all `(L, U, B)` with `Nonempty L` and `N = 0 ∨ Nonempty U ∨ Nonempty B` (`postfixGrammarRepaired_no_dead_ends`), matching the exact hypothesis of the Section 2.3 prefix grammar.
+- **Note on GP mutation/crossover depth index (`main.tex:520`)**: Section 3.4 draws a subexpression depth `n ∈ [0, N - 1]` for GP mutation and crossover (implicitly requiring `N ≥ 1`), whereas Section 3.5 draws `n ∈ [0, N]` for Simulated Annealing. In `GraspBound.lean`, `exists_preorderSubtree_of_depth` and `exists_postorderSubtree_of_depth` hold for all `0 ≤ n ≤ N`, and the mutation and crossover depth-preservation theorems hold for every valid subtree index.

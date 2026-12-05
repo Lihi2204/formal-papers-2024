@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2404.03603"
+  description: "Lean 4 formalization of \"A semi-implicit second-order temporal scheme for solving the pressure head-based form of Richards' and advection-dispersion equations\" (arXiv:2404.03603)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A semi-implicit second-order temporal scheme for solving the pressure head-based form of Richards' and advection-dispersion equations"
+    authors:
+      - "Nour-eddine Toutlini"
+      - "Abdelaziz Beljadid"
+      - "Azzeddine Soulaïmani"
+    id: "https://arxiv.org/abs/2404.03603"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.03603"
+    source_category: "arxiv"
+    arxiv: "2404.03603"
+    arxiv_version: "v3"
+    submitted_date: "2024-04-04"
+    updated_date: "2024-06-09"
+    note: "source_tarball_sha256=e9f19299f44184b11d316cb37098844dbc31c1202712b9408426670a880862e3"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

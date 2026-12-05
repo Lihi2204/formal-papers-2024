@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2404.09776"
+  description: "Lean 4 formalization of \"A cut-and-project perspective for linearized Bregman iterations\" (arXiv:2404.09776)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A cut-and-project perspective for linearized Bregman iterations"
+    authors:
+      - "Yu-Hong Dai"
+      - "Kangkang Deng"
+      - "Hui Zhang"
+    id: "https://arxiv.org/abs/2404.09776"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.09776"
+    source_category: "arxiv"
+    arxiv: "2404.09776"
+    arxiv_version: "v1"
+    doi: "10.1093/imanum/drag022"
+    venue: "arXiv math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

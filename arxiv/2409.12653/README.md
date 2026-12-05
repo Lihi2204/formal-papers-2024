@@ -1,0 +1,70 @@
+# Dunkl–Schrödinger Equation in Higher Dimensions (`arXiv:2409.12653v1`)
+
+Lean 4 formalization of B. Hamil, B. C. Lütfüoğlu, and M. Merad, *"Dunkl-Schrödinger Equation in Higher Dimensions"* (`arXiv:2409.12653v1`, *Phys. Scr.* **100**, 035301 (2025), DOI `10.1088/1402-4896/ada9b2`).
+
+## Source & Attribution
+
+- **Title**: *Dunkl-Schrodinger Equation in Higher Dimension*
+- **Author(s)**: B. Hamil, B. C. Lütfüoğlu, M. Merad
+- **Copyright**: Copyright © 2024 B. Hamil, B. C. Lütfüoğlu, M. Merad (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2409.12653 (`arXiv:2409.12653v1`); DOI: https://doi.org/10.1088/1402-4896/ada9b2; Phys. Scrp. 100, 035301 (2025)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and the companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope and Mathematical Coverage
+
+Every analytical definition, coordinate transformation, variable separation, angular/radial differential equation, energy spectrum, closed-form eigenfunction, and asymptotic limit in `main.tex` (`arXiv:2409.12653v1`) is formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2409_12653`:
+
+1. **Dunkl Operators & Hyperoctahedral Reflections (`Operators.lean`, Section 2, `main.tex:89–111`)**:
+   - Coordinate reflections `coordReflect`, `reflectOp` ($R_j^2 = \mathbf{1}$, commuting for $i \ne j$), $d$-dimensional Dunkl derivatives `dunklDeriv` ($D_j = \partial_{x_j} + \frac{\mu_j}{x_j}(1 - R_j)$), `dunklDerivSq` ($D_j^2$), Dunkl–Laplacian `dunklLaplacian`, and Dunkl–Schrödinger Hamiltonian `dunklSchrodingerOp`.
+   - Exact product-rule identity `dunklDeriv_mul` and second-order expansion `dunklDerivSq_of_ne_zero` away from the reflection hyperplane $x_j = 0$.
+2. **Cartesian Coordinate Separation & Isotropic Dunkl Oscillator (`Cartesian.lean`, Section 2.1, `main.tex:113–209`)**:
+   - Separation of $H = \sum_{j=1}^d H_j$ on product wavefunctions $\psi(x) = \prod_{j=1}^d \varphi_j(x_j)$ (`dunklSchrodingerOp_harmonicPotential_prod`, `dunklSchrodingerOp_harmonicPotential_prod_eigen`).
+   - Even ($s_j = +1$), odd ($s_j = -1$), and unified parity 1D solutions `cartesianFactorPos`, `cartesianFactorNeg`, `cartesianFactor1D` in terms of generalized Laguerre polynomials `Polynomial.genLaguerre` (`dunklOscillator1D_cartesianFactor1D`) and generalized Hermite polynomials `Polynomial.genHermite` (`cartesianFactorPos_eq_genHermite`, `cartesianFactorNeg_eq_genHermite`).
+   - Full $d$-dimensional energy spectrum `cartesianTotalEnergy` ($\mathcal{E}_n = \hbar\omega [2n + d + \sum_{j=1}^d \mu_j - \frac{1}{2}\sum_{j=1}^d s_j]$) and parity ordering bounds (`cartesianTotalEnergy_all_pos_le`, `cartesianTotalEnergy_le_all_neg`).
+3. **Hyperspherical Coordinates, Dunkl–Laplacian & Separation (`PolarCoords.lean`, Section 2.2, `main.tex:211–331, 424–435`)**:
+   - Hyperspherical coordinate map `polarToCart`, bridge to `MeasureTheory.sphericalCoord` (`polarToCart_eq_sphericalCoord`), radial norm identity `sum_sq_polarToCart`, Jacobian `polarJacobian`, and reflection actions `coordReflect_zero_polarToCart`, `coordReflect_one_polarToCart`, `coordReflect_of_two_le_polarToCart`.
+   - Orthonormal polar frame `polarNormalizedOrthonormalBasis`, hyperspherical Laplacian `laplacian_polarToCart`, Dunkl–Laplacian `dunklLaplacian_polarToCart`, and separated radial/angular equations `polar_separation_of_variables`.
+4. **Angular Eigenfunctions & Separation Constants (`Angular.lean`, Section 2.2, `main.tex:324–422`)**:
+   - Jacobi-polynomial angular eigenfunctions `angularSolFirst` ($\Theta_1^{s_1, s_2}(\theta_1)$) and `angularSolHigher` ($\Theta_j^{s_{j+1}}(\theta_j)$) built on `Polynomial.jacobiPoly`, with reflection parity laws, exact angular differential equations (`angularOpFirstR_angularSolFirst`, `angularOpHigherR_angularSolHigher`, `angularOpHigher_angularSolAt`), explicit $\Theta_2$ (`angularSolSecond_eq`), and Tables 1–2 (`angularSolHigher_table1_j3`..`j6`, `angularEigenval_table2_j3`..`j6`, `angularEigenval_table2_general`).
+5. **Confluent Hypergeometric Bridge & Radial Bound States (`ConfluentBridge.lean`, `RadialHarmonic.lean`, `RadialCoulomb.lean`, Sections 3, 3.1, and 4, `main.tex:438–665`)**:
+   - Real Kummer confluent hypergeometric ODE (`SpecialFunctions.confluentHypergeometric`) and polynomial truncation to `Polynomial.genLaguerre` (`confluentHypergeometric_neg_nat_eq_genLaguerre`).
+   - Section 3 isotropic harmonic oscillator (`harmonicEnergy`, `radialDunklOp_harmonicRadialEigenfun`, `radialDunklOp_harmonicLaguerre`, $d = 3$ reduction `harmonicEnergy_dim_three`, monotonicity in $n$ and $d$, and high-$d$ limit `harmonicEnergy_tendsto_high_dim`).
+   - Section 3.1 pseudoharmonic oscillator (PHO): exact frequency $\Omega = \sqrt{2 D_e / (m r_e^2)}$ and energy `phoEnergyExact` (`phoEnergyExact_solves_ode`), plus formal counterexample (`pho_paper_formula_counterexample`, `pho_paper_energy_fails_exact_eigenfun`) to the printed $4$ prefactor (see `## Formalization Notes` below).
+   - Section 4 Coulomb potential (`coulombEnergy`, `radialDunklOp_coulombRadialEigenfun`, `radialDunklOp_coulombLaguerreEigenfun`, $d = 3$ specialization `coulombEnergy_three`, monotonicity, and $O(d^{-2})$ / $O(d^{-3})$ asymptotics `tendsto_sq_mul_coulombEnergy`, `tendsto_cube_mul_coulombEnergy_sub`).
+6. **Full `d`-Dimensional Polar Bound States & Non-Vacuity Witnesses (`PolarChart.lean`, `BoundStates.lean`, `Witnesses.lean`)**:
+   - Smooth local polar coordinate chart `polarLocalAngle` and Cartesian-space separated wavefunctions `polarCartesianEigenfun`.
+   - Full $d$-dimensional Cartesian-space bound-state theorems (`dunklHarmonicHamiltonian_polarEigenfun`, `dunklSchrodingerOp_phoPotential_polarEigenfun`, `dunklSchrodingerOp_coulombPotential_polarEigenfun`), uniform-$\mu$ specializations (`harmonicEnergy_uniform_mu`, `coulombEnergy_uniform_mu`), and unconditional $d = 3$ non-vacuity witnesses (`polar_harmonic_3d_witness`, `polar_pho_3d_witness`, `polar_coulomb_3d_witness`).
+   - Note: Figures 1–7 (`fig1.eps`–`fig7.eps`, `main.tex:508–548, 647–662`) are numerical plots of energy eigenvalue curves and reduced probability densities and introduce no separate theorem statements.
+
+## Module Structure
+
+- `Papers/arxiv_2409_12653.lean`: Root umbrella module re-exporting all submodules.
+- `Papers/arxiv_2409_12653/Operators.lean`: Dunkl derivatives, reflections, Laplacian, Schrödinger operator, and polar/angular/radial operators.
+- `Papers/arxiv_2409_12653/ConfluentBridge.lean`: Real Kummer confluent hypergeometric ODE and Laguerre polynomial truncation.
+- `Papers/arxiv_2409_12653/Cartesian.lean`: Section 2.1 Cartesian separation and $1\mathrm{D}/d\mathrm{D}$ isotropic Dunkl oscillator.
+- `Papers/arxiv_2409_12653/PolarCoords.lean`: Section 2.2 hyperspherical coordinates, Laplacian, Dunkl–Laplacian, and variable separation.
+- `Papers/arxiv_2409_12653/Angular.lean`: Section 2.2 Jacobi-polynomial angular eigenfunctions and Tables 1–2.
+- `Papers/arxiv_2409_12653/RadialHarmonic.lean`: Section 3 radial harmonic oscillator and Section 3.1 pseudoharmonic oscillator.
+- `Papers/arxiv_2409_12653/RadialCoulomb.lean`: Section 4 radial Dunkl–Coulomb bound states and large-$d$ asymptotics.
+- `Papers/arxiv_2409_12653/PolarChart.lean`: Separated angular family and smooth local polar angle chart.
+- `Papers/arxiv_2409_12653/BoundStates.lean`: Full $d$-dimensional Cartesian-space polar bound-state theorems.
+- `Papers/arxiv_2409_12653/Witnesses.lean`: Unconditional $d = 3$ non-vacuity witnesses.
+
+## Formalization Notes
+
+- **Pseudoharmonic oscillator frequency and energy prefactor (Section 3.1, Eqs. `(62)` and `(64)`, `main.tex:567, 571–576`, `arXiv:2409.12653v1`)**:
+  Expanding the pseudoharmonic oscillator potential $V(r) = D_e (r/r_e - r_e/r)^2 = \frac{D_e}{r_e^2} r^2 + \frac{D_e r_e^2}{r^2} - 2 D_e$ and matching $\frac{1}{2} m \Omega^2 r^2 = \frac{D_e}{r_e^2} r^2$ gives $\Omega^2 = \frac{2 D_e}{m r_e^2}$ (hence $\Omega = \sqrt{2 D_e / (m r_e^2)}$) rather than the printed $\Omega^2 = \frac{4 D_e}{m r_e^2}$ in Eq. `(62)` (`main.tex:567`), so the exact energy spacing prefactor in Eq. `(64)` (`main.tex:571–576`) is $2\sqrt{2}\,\hbar\sqrt{D_e/(m r_e^2)}$ rather than $4\hbar\sqrt{D_e/(m r_e^2)}$. Under standard Lean axioms, `Papers.arxiv_2409_12653.pho_paper_formula_counterexample` and `Papers.arxiv_2409_12653.pho_paper_energy_fails_exact_eigenfun` (`RadialHarmonic.lean`) prove on concrete parameters ($d = 3, n = 0, \hbar = m = D_e = r_e = 1, \varpi^2 = 0, \sum \mu_j = 0$) that the printed formula `phoEnergyPaper` differs from `phoEnergyExact`, violates the potential identity at $r = 1$, and fails the radial Dunkl–Schrödinger eigenvalue equation on the genuine nonvanishing ground-state eigenfunction. The sharp repair and full $d$-dimensional bound states are formalized in `Papers.arxiv_2409_12653.phoPotential_expand`, `Papers.arxiv_2409_12653.pho_ode_eq_harmonic_ode`, `Papers.arxiv_2409_12653.phoEnergyExact`, `Papers.arxiv_2409_12653.phoEnergyExact_solves_ode`, `Papers.arxiv_2409_12653.dunklSchrodingerOp_phoPotential_polarEigenfun`, and `Papers.arxiv_2409_12653.polar_pho_3d_witness`.
+- **Cartesian 1D quantum number indexing (Section 2.1, `main.tex:174, 195`)**:
+  In the 1D Cartesian eigenvalue formulas for $\varepsilon_j^+$ and $\varepsilon_j^-$, the paper prints $n_j \in \{1, 2, 3, \dots\}$ (and writes $x^2$ without coordinate subscript in the 1D factors). In `Cartesian.lean` (`Papers.arxiv_2409_12653.cartesianFactorPos`, `Papers.arxiv_2409_12653.cartesianFactorNeg`, `Papers.arxiv_2409_12653.cartesianFactor1D`, `Papers.arxiv_2409_12653.dunklOscillator1D_cartesianFactor1D`, `Papers.arxiv_2409_12653.dunklHarmonicHamiltonian_cartesianWavefun`, `Papers.arxiv_2409_12653.cartesian_3d_ground_witness`), the quantum numbers are indexed by `n_j : ℕ` starting at `0` so that the ground-state ($n_j = 0$) Laguerre eigenfunctions and eigenvalues are included, and each 1D factor is evaluated at its own coordinate $x_j$.
+- **Polar reflection, Laplacian, and angular operator typographical repairs (Section 2.2, `main.tex:224, 258, 297, 308`)**:
+  In `PolarCoords.lean` (`Papers.arxiv_2409_12653.coordReflect_of_two_le_polarToCart`, `Papers.arxiv_2409_12653.laplacian_polarToCart`, `Papers.arxiv_2409_12653.dunklLaplacian_polarToCart`, `Papers.arxiv_2409_12653.polar_separation_of_variables`), four typographical slips in the polar coordinate formulas are repaired:
+  1. For $j \ge 3$, the reflection $R_j$ ($x_j \mapsto -x_j$) acts as $\theta_{j-1} \mapsto \pi - \theta_{j-1}$ rather than $\theta_j \mapsto \pi - \theta_j$ (`main.tex:224`).
+  2. In the hyperspherical Euclidean Laplacian $\Delta$, the first-order angular coefficient is $(j - 1)\cot\theta_j$ rather than $(j - 1)\tan\theta_j$ (`main.tex:258`).
+  3. In $\mathcal{J}_{\theta_1}$, the first-derivative term is $2(\mu_1 \tan\theta_1 - \mu_2 \cot\theta_1)\,\partial_{\theta_1}$ without the spurious $1/r^2$ factor (`main.tex:297`), as $1/r^2$ is already factored out of the angular part.
+  4. In $\mathcal{J}_{\theta_{d-1}}$, the leading differential terms carry the same minus signs $-\partial_{\theta_{d-1}}^2 - [(d - 2) + 2(\mu_1 + \cdots + \mu_{d-1})\cot\theta_{d-1} - 2\mu_d \tan\theta_{d-1}]\,\partial_{\theta_{d-1}}$ as $\mathcal{J}_{\theta_2}, \dots, \mathcal{J}_{\theta_{d-2}}$ rather than the printed reversed signs (`main.tex:308`).
+- **Angular eigenfunction and Table 1 index typographical repairs (Section 2.2, `main.tex:319, 359, 377–388`)**:
+  In `Angular.lean` (`Papers.arxiv_2409_12653.angularOpHigher_angularSolAt`, `Papers.arxiv_2409_12653.angularSolSecond_eq`, `Papers.arxiv_2409_12653.angularSolHigher_table1_j3`..`j6`), four index typos in the angular equations and Table 1 are repaired: the right-hand side of the $\Theta_3$ equation uses $\Theta_3(\theta_3)$ rather than $\Theta_{d-1}(\theta_{d-1})$ (`main.tex:319`); $\Theta_2^{s_3}(\theta_2)$ uses $\cos^{e_3}\theta_2$ (and Jacobi parameter $\mu_3 + e_3 - 1/2$) rather than $\cos^{e_3}\theta_1$ (`main.tex:359`); Table 1 row $j = 4$ uses $\theta_4$ in the trigonometric prefactor rather than $\theta_2$ (`main.tex:378`); and Table 1 row $j = 6$ sums $\mu_1 + \cdots + \mu_6$ in the first Jacobi parameter rather than $\mu_1 + \cdots + \mu_5$ (`main.tex:386`), matching the general $k$-th row.
+- **General Wigner parameters $\mu_j$ and large-$d$ asymptotic convention (Sections 2, 3, and 4, `main.tex:110, 526, 639–642`)**:
+  While the source paper imposes $\mu_1 = \mu_2 = \cdots = \mu_d$ (`main.tex:110`), the formalization works throughout with arbitrary per-coordinate deformation parameters $\mu : \operatorname{Fin} d \to \mathbb{R}$ (recovering the equal-parameter case in `Papers.arxiv_2409_12653.harmonicEnergy_uniform_mu` and `Papers.arxiv_2409_12653.coulombEnergy_uniform_mu` in `BoundStates.lean`). In the high-dimensional asymptotic limits for the harmonic oscillator (`main.tex:526`, formalized in `Papers.arxiv_2409_12653.harmonicEnergy_tendsto_high_dim` in `RadialHarmonic.lean`) and the Coulomb potential (`main.tex:639–642`, formalized in `Papers.arxiv_2409_12653.tendsto_sq_mul_coulombEnergy` and `Papers.arxiv_2409_12653.tendsto_cube_mul_coulombEnergy_sub` in `RadialCoulomb.lean`), the total deformation sum $M_{\mathrm{total}} = \sum_{j=1}^d \mu_j$ is held fixed as $d \to \infty$; if instead a nonzero uniform constant $\mu_0$ were held fixed across all coordinates so that $\sum_{j=1}^d \mu_j = d\mu_0$, the harmonic limit would scale as $(1 + 2\mu_0)\,d\hbar\omega/2$ and the leading $d^{-2}$ coefficient of the Coulomb limit would likewise shift by $(1 + 2\mu_0)^{-2}$.

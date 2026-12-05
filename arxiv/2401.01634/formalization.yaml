@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2401.01634"
+  description: "Lean 4 formalization of 'A minimal Gr\\\"obner basis for simple sl_n- or sp_n-modules' (arXiv:2401.01634) in PaperLib."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A minimal Gr\\\"obner basis for simple sl_n- or sp_n-modules"
+    authors:
+      - "Ghislain Fourier"
+      - "León van Eß"
+    id: "https://arxiv.org/abs/2401.01634"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2401.01634"
+    source_category: "arxiv"
+    arxiv: "2401.01634"
+    arxiv_version: "v1"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.RT"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Kernel-verified (0 sorry) and audited against upstream TeX source and PaperLib static quality gates."

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2412.16588"
+  description: "Lean 4 formalization of \"Kernel Methods for the Approximation of the Eigenfunctions of the Koopman Operator\" (arXiv:2412.16588)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Kernel Methods for the Approximation of the Eigenfunctions of the Koopman Operator"
+    authors:
+      - "Jonghyeon Lee"
+      - "Boumediene Hamzi"
+      - "Boya Hou"
+      - "Houman Owhadi"
+      - "Gabriele Santin"
+      - "Umesh Vaidya"
+    id: "https://arxiv.org/abs/2412.16588"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2412.16588"
+    source_category: "arxiv"
+    arxiv: "2412.16588"
+    arxiv_version: "v1"
+    doi: "10.1016/j.physd.2025.134662"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

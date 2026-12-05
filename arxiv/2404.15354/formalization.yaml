@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2404.15354"
+  description: "Lean 4 formalization of \"Polynomial Selection in Spectral Graph Neural Networks: An Error-Sum of Function Slices Approach\" (arXiv:2404.15354)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Polynomial Selection in Spectral Graph Neural Networks: An Error-Sum of Function Slices Approach"
+    authors:
+      - "Guoming Li"
+      - "Jian Yang"
+      - "Shangsong Liang"
+      - "Dongsheng Luo"
+    id: "https://arxiv.org/abs/2404.15354"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.15354"
+    source_category: "arxiv"
+    arxiv: "2404.15354"
+    arxiv_version: "v1"
+    submitted_date: "2024-04-15"
+    updated_date: "2025-01-24"
+    doi: "10.1145/3696410.3714760"
+
+classification:
+  arxiv:
+    - "eess.SP"
+    - "cs.AI"
+    - "cs.LG"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

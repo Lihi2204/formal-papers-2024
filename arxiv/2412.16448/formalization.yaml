@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2412.16448"
+  description: "Lean 4 formalization of \"Lower bounds for the universal TSP on the plane\" (arXiv:2412.16448v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lower bounds for the universal TSP on the plane"
+    authors:
+      - "Cosmas Kravaris"
+    id: "https://arxiv.org/abs/2412.16448"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2412.16448"
+    source_category: "arxiv"
+    arxiv: "2412.16448"
+    arxiv_version: "v2"
+    note: "source_tarball_sha256=09485646a69a3a0b6222300ed36a78cd444213a6ca38c43c0a60edc49b203962"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "cs.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2401.14143"
+  description: "Lean 4 formalization of \"Generalized (co)homology of symmetric quandles over homogeneous Beck modules\" (arXiv:2401.14143)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Generalized (co)homology of symmetric quandles over homogeneous Beck modules"
+    authors:
+      - "Biswadeep Karmakar"
+      - "Deepanshi Saraf"
+      - "Mahender Singh"
+    id: "https://arxiv.org/abs/2401.14143"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2401.14143"
+    source_category: "arxiv"
+    arxiv: "2401.14143"
+    arxiv_version: "v1"
+    submitted_date: "2024-01-25"
+    updated_date: "2025-10-17"
+    doi: "10.1016/j.jpaa.2025.107956"
+    venue: "Journal of Pure and Applied Algebra 229 (2025), 107956, 31 pp"
+
+classification:
+  arxiv:
+    - "math.QA"
+    - "math.GT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

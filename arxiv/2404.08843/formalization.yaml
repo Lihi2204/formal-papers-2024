@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2404.08843"
+  description: "Lean 4 formalization of \"Mal'tsev products of varieties, II\" (arXiv:2404.08843v1; Algebra Universalis 83, Article no. 21, 2022)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Mal'tsev products of varieties, II"
+    authors:
+      - "Tomasz Penza"
+      - "Anna B. Romanowska"
+    id: "https://arxiv.org/abs/2404.08843"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.08843v1"
+    source_category: "arxiv"
+    arxiv: "2404.08843"
+    arxiv_version: "v1"
+    doi: "10.1007/s00012-022-00777-2"
+    notes: "Formalized from arXiv:2404.08843v1 (posted April 2024); journal version published in Algebra Universalis 83, Article no. 21 (2022), DOI 10.1007/s00012-022-00777-2."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

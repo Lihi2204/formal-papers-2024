@@ -1,0 +1,82 @@
+# Formalization of `arXiv:2405.06359`: Quantum Krylov-Subspace Method Based Linear Solver
+
+## Source & Attribution
+
+- **Title**: *Quantum Krylov-Subspace Method Based Linear Solver*
+- **Author(s)**: Rui-Bin Xu, Zhu-Jun Zheng, Zheng Zheng
+- **Copyright**: Copyright © 2024 Rui-Bin Xu, Zhu-Jun Zheng, Zheng Zheng (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2405.06359 (`arXiv:2405.06359`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Overview & Scope
+
+This package formalizes the mathematical framework, quantum circuit identities, error bounds, asymptotic complexity derivations, and sparse Ising benchmark model of Rui-Bin Xu, Zhu-Jun Zheng, and Zheng Zheng, *Quantum Krylov-Subspace Method Based Linear Solver* (`arXiv:2405.06359`).
+
+All mathematical claims in Sections 1–4 (`main.tex`) are proved unconditionally in Lean 4 (`v4.36.0`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms. Four localized mathematical discrepancies found in the compiled source text are documented in [Formalization Notes](#formalization-notes) below, each backed by both a compiling counterexample theorem and a sharp repaired theorem under standard Lean axioms. The PennyLane and Trotter–Suzuki numerical simulation curves plotted in Section 4 (Figures 4–5) are empirical experiments rather than mathematical theorems; the underlying $n$-qubit sparse transverse-field Ising Hamiltonian Eq. (20) and Hadamard initial state Eq. (21) are formalized completely, together with unconditional joint non-vacuity witnesses for arbitrary $n \ge 2$ (including the paper's 10-qubit $2^{10} \times 2^{10}$ benchmark).
+
+## Module Structure
+
+All declarations live in `namespace Papers.arxiv_2405_06359` and are re-exported by `Papers/arxiv_2405_06359.lean`:
+
+- `Papers/arxiv_2405_06359/Defs.lean`: QLSP sparsity (`IsDSparse`) and spectral (`HasQLSPEigenvalues`) predicates, unitary time evolution (`timeEvol`), matrix sine (`matrixSin`), classical and quantum Krylov subspaces/states, Vandermonde bridge matrix, projected Galerkin system (`projectedMatrix`, `projectedRhs`), and exact norm bounds on $\mathcal{H}$ and $\mathcal{H}^{-1}$.
+- `Papers/arxiv_2405_06359/FourierApproach.lean`: Section 2 Fourier approximation Eq. (1), exact sine-sum reduction Eq. (2), oddness and odd-power Taylor series expansion, minimal- and characteristic-polynomial matrix inverse representations, and an explicit $2 \times 2$ QLSP witness whose inverse requires even powers of $\mathcal{H}$.
+- `Papers/arxiv_2405_06359/KrylovMethod.lean`: Section 2.1 quantum/classical Krylov equivalence, Vandermonde bridge determinant and invertibility for $\tau \neq 0$, quantitative and asymptotic $O(\tau^M)$ Taylor bridge Eq. (4), fixed-$\hat{c}$ $O(\tau)$ approximation, and the Bubnov–Galerkin, Hermiticity, and Toeplitz properties of Eqs. (6)–(7).
+- `Papers/arxiv_2405_06359/OverlapEvaluation.lean`: Section 2.2 real- and imaginary-part Hadamard-test circuits (Figure 2), sign-discrepancy counterexample for Eqs. (8)–(12), sharp repaired $O(t)$ finite-difference estimators for $e^{-i\mathcal{H}t}$ (complex, real, imaginary, and diagonal), and exact verification of the literal formula for $e^{+i\mathcal{H}t}$.
+- `Papers/arxiv_2405_06359/LCUReconstruction.lean`: Section 3.1 LCU operators, Householder state-preparation unitary existence, block-encoding identity Eq. (13), ancilla-zero measurement probability and post-measurement state, $m$-qubit binary-controlled evolution factorization (Figure 3), ancilla dimension note, telescoping error budgets, and LCU scale-invariance / overhead lower-bound analysis.
+- `Papers/arxiv_2405_06359/Complexity.lean`: Fourier term-count scaling (`Remark 1`), general $c$-parametric and bounded-$c$ query complexity (Eq. (15)), binary controlled-evolution geometric sum and intermediate gate complexity (Eqs. (17)–(18)), repaired logarithmic gate-complexity bound, and a counterexample to dropping $\kappa$ from the logarithms in Eq. (19) and Table 1.
+- `Papers/arxiv_2405_06359/BenchmarkModel.lean`: Section 4 $n$-qubit sparse transverse-field Ising Hamiltonian Eq. (20), Hadamard initial state Eq. (21) built via `Cslib.Quantum.Circuit`, $(n+1)$-sparsity, spectral inclusion in $[1/\kappa, 1]$, non-eigenvector proof for $n \ge 2$, and unconditional joint non-vacuity witnesses (`qlsp_joint_nonvacuity_witness`).
+
+## Formalized Results
+
+| Paper Reference (`main.tex`) | Lean Declaration (`Papers.arxiv_2405_06359.*`) | Notes |
+| --- | --- | --- |
+| §1 QLSP $d$-sparsity, spectral interval $[-1,-1/\kappa]\cup[1/\kappa,1]$, norm bounds (`main.tex:50,202,214`) | `IsDSparse`, `HasQLSPEigenvalues`, `isUnit_of_hasQLSPEigenvalues`, `l2OpNorm_le_one_of_hasQLSPEigenvalues`, `one_le_norm_inv_mul_of_hasQLSPEigenvalues`, `norm_inv_mul_le_kappa_of_hasQLSPEigenvalues`, `one_sub_eps_le_norm_of_approx_inv` | Unconditional on `Matrix ι ι ℂ` |
+| §2 Eq. (1)–(2): Fourier approximation & sine-sum reduction (`main.tex:62-79`) | `fourierApprox`, `fourierApprox_eq_sin_sum`, `fourierApprox_neg` | Exact algebraic identity |
+| §2 Odd-power expansion of Eq. (2) (`main.tex:81`) | `matrixSin_eq_tsum_odd_powers`, `fourierApprox_eq_tsum_odd_powers` | Absolute norm-convergent `tsum` |
+| §2 Minimal/Cayley–Hamilton inverse & even-power necessity (`main.tex:82-83`) | `minpoly_coeff_zero_ne_zero_of_isUnit`, `inv_eq_minpoly_sum`, `inv_eq_charpoly_sum`, `exists_qlsp_inv_requires_even_power` | Explicit $2 \times 2$ witness |
+| §2.1 Quantum vs. classical Krylov subspace & Vandermonde bridge (`main.tex:98-114`) | `quantumKrylovSubspace_eq_classical_timeEvol`, `vandermondeBridgeMatrix_eq_diagonal_mul_transpose_vandermonde`, `det_vandermondeBridgeMatrix`, `isUnit_vandermondeBridgeMatrix_of_ne_zero` | Exact determinant $(-i\tau)^{M(M-1)/2}$ |
+| §2.1 Eq. (4): Taylor expansion bridge $O(\tau^M)$ and fixed-$\hat{c}$ $O(\tau)$ (`main.tex:106-114`) | `norm_exp_sub_taylor_le`, `norm_krylovState_sub_classical_le`, `krylovState_sub_classical_isBigO`, `quantumKrylov_approx_classical_isBigO` | Quantitative + `IsBigO` at `nhdsWithin 0 {0}ᶜ` |
+| §2.1 Eqs. (5)–(7): Galerkin projected system $\mathcal{F}(\mathcal{H})\bm{c}=\bm{s}$, Hermiticity, Toeplitz (`main.tex:117-128,161,180`) | `projectedMatrix_mulVec_eq_rhs_iff`, `projectedMatrix_mulVec_eq_rhs_of_exact`, `projectedMatrix_isHermitian`, `overlap_timeEvol_toeplitz`, `projectedMatrix_toeplitz`, `projectedRhs_toeplitz` | Unitary time-shift invariance |
+| §2.1 Remark 1: Fourier term count $\Theta((\kappa^2/\epsilon)\log^2(\kappa/\epsilon))$ (`main.tex:65,131-133`) | `fourier_term_count_bounds`, `fourier_term_count_isTheta` | Quantitative + filter `IsTheta` |
+| §2.2 Figure 2: Real- and imaginary-part Hadamard-test circuits (`main.tex:130,161,177-182`) | `ctrlMatrix_mem_unitaryGroup`, `condState_hadamardTestRealState`, `condState_hadamardTestImagState`, `hadamardTestReal_prob_diff`, `hadamardTestImag_prob_diff`, `hadamardTest_overlap_timeEvol` | Built on `Cslib.Quantum` |
+| §2.2 Eqs. (8)–(12): Finite-difference overlap evaluation (`main.tex:140-175`) | `paper_literal_overlap_sign_counterexample`, `overlap_finiteDiff_neg_bound`, `overlap_finiteDiff_neg_isBigO`, `overlap_re_finiteDiff_neg_bound`, `overlap_im_finiteDiff_neg_bound`, `overlap_diag_re_finiteDiff_neg_bound`, `overlap_finiteDiff_pos_bound` | See Formalization Note 1 |
+| §3.1 Eq. (13): LCU state prep, block encoding, success probability & post-measurement state (`main.tex:186-199`) | `exists_lcuStatePrep_unitary`, `condState_lcuWalk_base`, `lcu_block_encoding_identity`, `lcu_measureProb_base`, `lcu_postMeasure_base` | Explicit Householder unitary $\mathcal{V}$ |
+| §3.1 Figure 3: Binary-controlled evolution factorization & ancilla register size (`main.tex:186,196,226`) | `lcuSelectMatrix_timeEvol_eq_prod_ctrlBit`, `ancilla_dim_off_by_one` | See Formalization Note 2 |
+| §3.1–3.3 LCU error propagation & rescaling analysis (`main.tex:202,209,233`) | `lcuOperator_approx_error_le`, `unitary_list_prod_approx_error_le`, `lcu_ratio_scale_invariant`, `lcu_coeff_sum_lower_bound_counterexample` | See Formalization Note 3 |
+| §3.2 Eq. (15): Query complexity (`main.tex:204-221`) | `lcuQueryCost_general_bound`, `lcuQueryCost_of_unit_l1_bound` | General $c$ and bounded $c$ |
+| §3.3 Eqs. (16)–(19) & Table 1: Binary sum & gate complexity (`main.tex:223-268`) | `binaryEvolutionSum_eq`, `selectGateCost_eq`, `selectGateCost_intermediate_bound`, `gate_complexity_repaired_bound`, `gate_complexity_dropped_kappa_counterexample` | See Formalization Note 4 |
+| §4 Eqs. (20)–(21): Sparse Ising benchmark Hamiltonian, Hadamard initial state & joint non-vacuity (`main.tex:287-297`) | `benchmarkHamiltonian_isHermitian`, `benchmarkHamiltonian_isDSparse`, `benchmarkHamiltonian_l2OpNorm_le`, `benchmarkHamiltonian_hasQLSPEigenvalues`, `norm_hadamardAllState`, `hadamardAllState_apply`, `hadamardAllState_not_eigenvector`, `qlsp_joint_nonvacuity_witness` | Works for every $n \ge 2$ (incl. $n = 10$) |
+
+## Formalization Notes
+
+During formalization of `arXiv:2405.06359` (`main.tex`), four localized discrepancies in the compiled source text were identified and resolved with both compiling counterexamples and repaired theorems under standard Lean axioms:
+
+1. **Sign of the linear term in the finite-difference overlap expansion (Section 2.2, Eqs. (8)–(12), `main.tex:140-175`, `arXiv:2405.06359`)**:
+   Eq. (8) (`main.tex:142`) expands $\bra{\phi_{n'}} e^{-i\mathcal{H}t} \ket{\phi_n}$ with $+i \bra{\phi_{n'}} \mathcal{H} \ket{\phi_n} t$, whereas $e^{-i\mathcal{H}t} = I - i\mathcal{H}t - \frac{1}{2}\mathcal{H}^2 t^2 + \dots$ has linear coefficient $-i$. Consequently, the literal quotient $\frac{1}{it}(\bra{\phi_{n'}} e^{-i\mathcal{H}t}\ket{\phi_n} - \braket{\phi_{n'}|\phi_n})$ in Eq. (10) (`main.tex:158`) and its real/imaginary projections in Eqs. (11)–(12) (`main.tex:163-171`) converge to $-\bra{\phi_{n'}}\mathcal{H}\ket{\phi_n}$ rather than $+\bra{\phi_{n'}}\mathcal{H}\ket{\phi_n}$.
+   - **Counterexample**: `Papers.arxiv_2405_06359.paper_literal_overlap_sign_counterexample` (on the QLSP-admissible $2 \times 2$ matrix $\mathcal{H} = \mathrm{diag}(1, 1/2)$ with $\kappa = 2$ and $\ket{\bm{b}} = \ket{0}$, the literal quotient stays at distance $\ge 1$ from $\bra{\phi_0}\mathcal{H}\ket{\phi_0} = 1$ for all $0 < |t| \le 1/2$).
+   - **Repairs**: Replacing $\frac{1}{it}$ by $\frac{i}{t} = -\frac{1}{it}$ restores exact $O(t)$ convergence for $e^{-i\mathcal{H}t}$ in `Papers.arxiv_2405_06359.overlap_finiteDiff_neg_bound`, `overlap_finiteDiff_neg_isBigO`, `overlap_re_finiteDiff_neg_bound`, `overlap_im_finiteDiff_neg_bound`, and `overlap_diag_re_finiteDiff_neg_bound`; alternatively, evolving under $e^{+i\mathcal{H}t}$ makes the paper's literal $\frac{1}{it}$ quotient hold verbatim (`Papers.arxiv_2405_06359.overlap_finiteDiff_pos_bound`).
+
+2. **Ancilla qubit count off-by-one in binary LCU indexing (Section 3.1 & Figure 3, `main.tex:186,196,226`, `arXiv:2405.06359`)**:
+   The text states $\log(M - 1) = m$ (which corresponds to $M = 2^m + 1$ basis states) while simultaneously using an $m$-qubit ancilla register $\ket{\bm{0}^m}$ (dimension $2^m$) and listing $m + 1$ controlled evolutions $\{c\text{-}e^{-i\mathcal{H}2^r\tau}\}_{r=0}^m$. An $m$-qubit register indexes exactly $M = 2^m$ basis states $\ket{0}, \dots, \ket{2^m - 1}$ via $m$ single-bit controlled evolutions $\{c\text{-}e^{-i\mathcal{H}2^r\tau}\}_{r=0}^{m-1}$.
+   - **Counterexample**: `Papers.arxiv_2405_06359.ancilla_dim_off_by_one` proves `Fintype.card (Fin m → Bool) = 2 ^ m < 2 ^ m + 1` for every $m \in \mathbb{N}$.
+   - **Repair**: `Papers.arxiv_2405_06359.lcuSelectMatrix_timeEvol_eq_prod_ctrlBit` proves the exact factorization of the $2^m$-term select unitary into the product of the $m$ single-bit controlled evolutions indexed by $r \in \{0, \dots, m - 1\}$.
+
+3. **Scale invariance of LCU overhead versus rescaling $c = O(1)$ (Sections 3.1–3.2, `main.tex:202,209`, `arXiv:2405.06359`)**:
+   Section 3.1 cites $\|\mathcal{M}\ket{\bm{b}}\| \ge 1$ (`main.tex:202`) to bound amplitude-amplification repetitions by $\Theta(c)$, while Section 3.2 (`main.tex:209`) states that classical coefficients $c_n$ can always be rescaled to $c = O(1)$ prior to LCU. However, any positive rescaling $c_n \mapsto s c_n$ multiplies both $c$ and $\|\mathcal{M}\ket{\bm{b}}\|$ by $s$, leaving the repetition ratio $c / \|\mathcal{M}\ket{\bm{b}}\|$ and the measurement probability $(\|\mathcal{M}\ket{\bm{b}}\|/c)^2$ strictly invariant; moreover, for a general QLSP instance with condition number $\kappa > 1$, the ratio $c / \|\mathcal{M}\ket{\bm{b}}\|$ cannot be bounded independently of $\kappa$ for nonnegative LCU weights.
+   - **Counterexamples**: `Papers.arxiv_2405_06359.lcu_ratio_scale_invariant` establishes exact scale invariance under $s > 0$, and `Papers.arxiv_2405_06359.lcu_coeff_sum_lower_bound_counterexample` constructs a QLSP-admissible $2 \times 2$ instance $\mathcal{H} = \mathrm{diag}(1, \kappa^{-1})$, $\ket{\bm{b}} = (\sqrt{1-\kappa^{-2}}, \kappa^{-1})^T$ where every nonnegative-coefficient LCU approximating $\mathcal{H}^{-1}\ket{\bm{b}} / \|\mathcal{H}^{-1}\ket{\bm{b}}\|$ to error $\epsilon$ satisfies $c / \|\mathcal{M}\ket{\bm{b}}\| \ge (1/\sqrt{2} - \epsilon)\kappa$.
+   - **Repairs**: `Papers.arxiv_2405_06359.lcuQueryCost_general_bound` proves the unconditional $c$-parametric query complexity bound $O(c \, d \kappa \log(1/\epsilon)\log(c\kappa/\epsilon))$, while `Papers.arxiv_2405_06359.lcuQueryCost_of_unit_l1_bound` recovers the paper's Eq. (15) bound $O(d \kappa \log(1/\epsilon)\log(\kappa/\epsilon))$ explicitly under the regime where $c$ is bounded by a constant $C_0$.
+
+4. **Omitted $\kappa$ factor inside logarithmic terms of overall gate complexity (Section 3.3, Eqs. (18)–(19) & Table 1, `main.tex:260,265`, `arXiv:2405.06359`)**:
+   Substituting $\tau_{\max} = \Theta(\kappa \log(1/\epsilon))$ and $\bar{\epsilon} = \Theta(\epsilon / \log(\kappa \log(1/\epsilon)))$ into the intermediate gate complexity Eq. (18) (`main.tex:260`) gives $\tau_{\max}/\bar{\epsilon} = \Theta((\kappa/\epsilon)\log(1/\epsilon)\log(\kappa\log(1/\epsilon)))$, whose logarithm scales as $\Theta(\log(\kappa/\epsilon))$ rather than $O(\log(1/\epsilon))$. Dropping $\kappa$ inside the logarithmic factors in Eq. (19) (`main.tex:265`) and Table 1 (`main.tex:247`) breaks the asymptotic domination as $\kappa \to \infty$ at fixed $\epsilon$.
+   - **Counterexample**: `Papers.arxiv_2405_06359.gate_complexity_dropped_kappa_counterexample` proves that for $d = 1$, $N = 2$, $\epsilon = 1/4$, no constant $C$ bounds the Eq. (18) intermediate cost by $C$ times the Eq. (19) / Table 1 expression uniformly over $\kappa \ge 2$.
+   - **Repairs**: `Papers.arxiv_2405_06359.selectGateCost_intermediate_bound` proves Eq. (18) from the exact binary sum `binaryEvolutionSum_eq`, and `Papers.arxiv_2405_06359.gate_complexity_repaired_bound` proves the sharp repaired substitution $O(d \kappa \log(1/\epsilon)\log(\kappa/\epsilon)(\log N + \log^{2.5}(\kappa/\epsilon)))$ under bounded $c$.
+
+## Upstream Reuse
+
+This formalization directly builds on canonical carriers and theorems from:
+
+- **Mathlib**: `Matrix.IsHermitian`, `Matrix.IsHermitian.eigenvalues`, `Matrix.IsHermitian.eigenvectorBasis`, `Matrix.toEuclideanCLM`, `Matrix.unitaryGroup`, `NormedSpace.exp`, `Matrix.exp_conjTranspose`, `Matrix.exp_diagonal`, `Matrix.vandermonde`, `Matrix.det_vandermonde_id_eq_superFactorial`, `Matrix.aeval_self_charpoly`, `minpoly`, `Asymptotics.IsBigO`, and `Asymptotics.IsTheta`.
+- **TauCeti**: `Matrix.norm_apply_le_l2_opNorm`, `Matrix.l2_opNorm_one_le`, and `NormedSpace.exp_add_smul`.
+- **CslibFrontier**: `Cslib.Quantum.{ket, measureProb, prodState, condState, postMeasure, Qubits, Circuit, PlacedGate, Gate.hadamardMatrix, Gate.hadamard, pauliX, pauliZ}`, `Matrix.IsHermitian.mem_unitaryGroup_of_mul_self`, and `Matrix.mem_unitaryGroup_iff_forall_norm_toEuclideanCLM`.

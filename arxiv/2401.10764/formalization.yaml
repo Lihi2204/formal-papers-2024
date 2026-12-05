@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2401.10764"
+  description: "Lean 4 formalization of \"Shadowing, Hyers--Ulam stability and hyperbolicity for nonautonomous linear delay differential equations\" (arXiv:2401.10764)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Shadowing, Hyers--Ulam stability and hyperbolicity for nonautonomous linear delay differential equations"
+    authors:
+      - "Lucas Backes"
+      - "Davor Dragičević"
+      - "Mihály Pituk"
+    id: "https://arxiv.org/abs/2401.10764"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2401.10764"
+    source_category: "arxiv"
+    arxiv: "2401.10764"
+    arxiv_version: "v1"
+    doi: "10.1142/s0219199724500123"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

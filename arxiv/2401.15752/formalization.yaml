@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2401.15752"
+  description: "Lean 4 formalization of \"Integrated Sensing and Communication in the Finite Blocklength Regime\" (arXiv:2401.15752)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Integrated Sensing and Communication in the Finite Blocklength Regime"
+    authors:
+      - "Homa Nikbakht"
+      - "Michèle Wigger"
+      - "Shlomo Shamai"
+      - "H. Vincent Poor"
+    id: "https://arxiv.org/abs/2401.15752"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2401.15752"
+    source_category: "arxiv"
+    arxiv: "2401.15752"
+    arxiv_version: "v1"
+    submitted_date: "2024-01-28"
+    doi: "10.1109/ISIT57864.2024.10619685"
+    venue: "2024 IEEE International Symposium on Information Theory (ISIT)"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes and ## Refuted Key Results): Berry-Esseen constant 27 vs 0.7975, Theorem 1 Markov slack and integer-M quantization, Theorem 2 quantifier/non-feedback i.i.d. random-codebook scope and deterministic-code counterexample, Proposition 1 operational refutation, and Section V typos."
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2407.05215"
+  description: "Lean 4 formalization of \"Can one hear the full nonlinearity of a PDE from its small excitations?\" (arXiv:2407.05215v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Can one hear the full nonlinearity of a PDE from its small excitations?"
+    authors:
+      - "Maxim Olshanii"
+      - "Danshyl Boodhoo"
+    id: "https://arxiv.org/abs/2407.05215v2"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2407.05215v2"
+    source_category: "arxiv"
+    arxiv: "2407.05215v2"
+    # arXiv:2407.05215 v1 appeared in 2024; v2 / SciPost submission 2025-06-12, published 2025-08-27
+    submitted_date: "2025-06-12"
+    updated_date: "2025-08-27"
+    doi: "10.21468/SciPostPhysCore.8.3.055"
+    venue: "SciPost Phys. Core 8, 055 (2025)"
+
+classification:
+  arxiv:
+    - "math.AP"
+    - "cond-mat.quant-gas"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

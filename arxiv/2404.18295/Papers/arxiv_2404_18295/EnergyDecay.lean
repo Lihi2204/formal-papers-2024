@@ -1,0 +1,1399 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Kaïs Ammari, Rachid Assel, Mouez Dimassi,
+   "Spectral analysis and best decay rate of the wave propagator on the tadpole graph",
+   arXiv:2404.18295 (v1), https://arxiv.org/abs/2404.18295. Original paper copyright (c) 2024 the
+   author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
+   without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
+   endorsement by the original authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2404_18295.RieszBasis
+public import Papers.arxiv_2404_18295.Spectrum
+public import TauCeti.Analysis.Semigroups.CauchyProblem.Basic
+public import TauCeti.Analysis.Semigroups.CauchyProblem.Uniqueness
+public import TauCeti.Analysis.Semigroups.Dissipative.Basic
+public import TauCeti.Analysis.Semigroups.Generation.LumerPhillips
+public import TauCeti.Analysis.Semigroups.Generator.ComplexLinear
+public import TauCeti.LinearAlgebra.LinearPMap.RestrictScalars
+import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import TauCeti.Analysis.Semigroups.Dissipative.Hilbert
+import TauCeti.Topology.Algebra.Module.LinearPMap.Resolvent.RestrictScalars
+
+/-! # Semigroup Generation, Well-Posedness, Energy Identity, and Optimal Exponential Decay
+Sec. 2 (`main.tex` L310–338) and Sec. 5 (`main.tex` L1091–1246) of `arXiv:2404.18295v1`:
+- Lumer–Phillips $C_0$-contraction semigroup generation by $(\mathcal{A}_\alpha,
+  \mathcal{D}(\mathcal{A}_\alpha))$ for $\alpha \ge 0$, plus complex-linearity of $S_\alpha(t)$.
+- **Corollary 5.1 (`\label{wp}`)**: unique mild solution for all $U_0 \in \mathcal{H}$, unique
+  strong/classical solution for $U_0 \in \mathcal{D}(\mathcal{A}_\alpha)$, and energy dissipation
+  identity `(2.3)` (`\label{energid}`):
+  $$\|U(t)\|_{\mathcal{H}}^2 - \|U_0\|_{\mathcal{H}}^2 = -2\alpha \int_0^t |v_1(s, 0)|^2\,ds.$$
+- **Theorem 2.2 & Theorem 5.2 (`\label{energyen}`, `\label{energy}`, `\label{optimaldecay}`)**:
+  1. Orthogonality $\mathcal{H}_{p,\alpha} \perp \mathcal{H}_p$
+     (`orthogonal_discreteSpectralSubspace_embeddedSpectralSubspace`).
+  2. Exact spectral abscissa $\sup_{\lambda \in \Sigma_{p,\alpha}} \Re(\lambda) = -\omega_\alpha <
+  0$
+     (`sup_re_sigmaPAlpha_eq`).
+  3. Isometry $E^p(t) = E^p(0)$ on $\mathcal{H}_p$ (`tadpolePropagator_embeddedSpectralSubspace`)
+     and repaired sharp exponential decay on $\mathcal{H}_{p,\alpha}$
+     (`tadpolePropagator_discreteSpectralSubspace`, `energy_decay_repaired`,
+     `state_decay_repaired`):
+     $$E^{p,\alpha}(t) \le \left(\frac{1+\alpha}{|3-\alpha|}\right)^2 e^{-2\omega_\alpha t}
+       E^{p,\alpha}(0)$$
+     together with optimality of the rate $2\omega_\alpha$ (`energy_decay_rate_optimal`).
+  4. Source discrepancy counterexamples (`erratum_thm52_static_limit_false`,
+     `erratum_thm52_constant_free_decay_false`) and unconditional non-degenerate joint-hypothesis
+     witnesses (`witness_semigroup_and_spectrum`, `witness_energy_decay_subOneThree`,
+     `witness_energy_decay_gtThree`).
+Uses standard Lean axioms. Source discrepancies: `main.tex` L334–336 & L1110–1115 omit the time
+evolution $e^{t\mathcal{A}_\alpha}$ on $(u_0^p, u_1^p)$ in the state convergence limit when
+$(u_0^p, u_1^p) \ne 0$ and omit the Riesz condition-number prefactor
+$M_\alpha = \left(\frac{1+\alpha}{|3-\alpha|}\right)^2$ in
+$E^{p,\alpha}(t) \le M_\alpha e^{-2\omega_\alpha t} E^{p,\alpha}(0)$; both are refuted on
+$L = 1, \alpha = 2$ and repaired below. -/
+
+public noncomputable section
+namespace Papers.arxiv_2404_18295
+open MeasureTheory Set Filter TopologicalSpace intervalIntegral TauCeti TauCeti.Semigroups
+open scoped InnerProductSpace NNReal Topology
+
+/-! ### 1. Lumer–Phillips $C_0$-Semigroup Generation for $\alpha \ge 0$ -/
+
+/-- For $\alpha \ge 0$, the real restriction of $\mathcal{A}_\alpha$ is densely defined and
+m-dissipative on $\mathcal{H}$. -/
+theorem isMDissipative_tadpoleOp_restrictScalars (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) :
+    IsMDissipative ((tadpoleOp α L).restrictScalars ℝ) := by
+  refine isMDissipative_of_forall_norm_resolvent_le (fun lam hlam ↦ ?_) (fun lam hlam ↦ ?_)
+  · rw [LinearPMap.mem_resolventSet_restrictScalars_iff]
+    exact mem_resolventSet_of_re_pos (L := L) hα (by simpa using hlam)
+  · have hmem : lam ∈ ((tadpoleOp α L).restrictScalars ℝ).resolventSet :=
+      LinearPMap.mem_resolventSet_restrictScalars_iff.2
+        (mem_resolventSet_of_re_pos (L := L) hα (by simpa using hlam))
+    rw [← LinearPMap.restrictScalars_resolvent hmem, ContinuousLinearMap.norm_restrictScalars]
+    simpa using norm_resolvent_le_of_re_pos (L := L) hα (z := (lam : ℂ)) (by simpa using hlam)
+
+/-- The $C_0$-contraction semigroup $(e^{t\mathcal{A}_\alpha})_{t \ge 0}$ generated by
+$\mathcal{A}_\alpha$ via Lumer–Phillips for $\alpha \ge 0$. -/
+def tadpoleSemigroup (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) :
+    ContractionSemigroup (EnergySpace L) :=
+  (isMDissipative_tadpoleOp_restrictScalars α L hα).yosidaLimitSemigroup
+    (by
+      rw [LinearPMap.restrictScalars_domain, Submodule.coe_restrictScalars]
+      exact dense_tadpoleOpDomain (α := α) (L := L))
+
+theorem tadpoleSemigroup_generator (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) :
+    (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.generator =
+      (tadpoleOp α L).restrictScalars ℝ :=
+  IsMDissipative.yosidaLimitSemigroup_generator _ _
+
+theorem tadpoleSemigroup_domain (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) :
+    (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.domain =
+      ((tadpoleOp α L).domain.restrictScalars ℝ) := by
+  rw [← (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.generator_domain,
+    tadpoleSemigroup_generator, LinearPMap.restrictScalars_domain]
+
+theorem mem_tadpoleSemigroup_domain_iff (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α)
+    {U : EnergySpace L} :
+    U ∈ (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.domain ↔
+      U ∈ (tadpoleOp α L).domain := by
+  rw [tadpoleSemigroup_domain, Submodule.restrictScalars_mem]
+
+theorem tadpoleSemigroup_isComplexLinear (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) :
+    (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.IsComplexLinear :=
+  StronglyContinuousSemigroup.isComplexLinear_of_generator_eq_restrictScalars _
+    (tadpoleSemigroup_generator α L hα)
+
+theorem tadpoleSemigroup_complexGenerator (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) :
+    (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.complexGenerator
+        (tadpoleSemigroup_isComplexLinear α L hα) =
+      tadpoleOp α L :=
+  StronglyContinuousSemigroup.complexGenerator_eq_of_generator_eq_restrictScalars _
+    (tadpoleSemigroup_isComplexLinear α L hα) (tadpoleSemigroup_generator α L hα)
+
+/-- Propagator action $e^{t\mathcal{A}_\alpha} U_0$ for $t \ge 0$ (`realOperator` on `ℝ`). -/
+def tadpolePropagator (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (t : ℝ)
+    (U : EnergySpace L) : EnergySpace L :=
+  (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.realOperator t U
+
+theorem tadpolePropagator_def (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (t : ℝ)
+    (U : EnergySpace L) :
+    tadpolePropagator α L hα t U =
+      (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.realOperator t U := by
+  unfold tadpolePropagator; rfl
+
+theorem tadpolePropagator_zero (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (U : EnergySpace L) :
+    tadpolePropagator α L hα 0 U = U :=
+  (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.realOperator_zero_apply U
+
+theorem tadpolePropagator_add (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) {s t : ℝ}
+    (hs : 0 ≤ s) (ht : 0 ≤ t) (U : EnergySpace L) :
+    tadpolePropagator α L hα (s + t) U =
+      tadpolePropagator α L hα s (tadpolePropagator α L hα t U) :=
+  (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.realOperator_add_apply s t hs ht U
+
+theorem tadpolePropagator_map_zero (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (t : ℝ) :
+    tadpolePropagator α L hα t 0 = 0 :=
+  ((tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.realOperator t).map_zero
+
+theorem tadpolePropagator_map_add (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (t : ℝ)
+    (U V : EnergySpace L) :
+    tadpolePropagator α L hα t (U + V) =
+      tadpolePropagator α L hα t U + tadpolePropagator α L hα t V :=
+  ((tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.realOperator t).map_add U V
+
+theorem tadpolePropagator_map_sub (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (t : ℝ)
+    (U V : EnergySpace L) :
+    tadpolePropagator α L hα t (U - V) =
+      tadpolePropagator α L hα t U - tadpolePropagator α L hα t V :=
+  ((tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.realOperator t).map_sub U V
+
+theorem tadpolePropagator_map_smul (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (t : ℝ)
+    (c : ℂ) (U : EnergySpace L) :
+    tadpolePropagator α L hα t (c • U) = c • tadpolePropagator α L hα t U :=
+  (tadpoleSemigroup_isComplexLinear α L hα).realOperator_map_smul t c U
+
+theorem continuous_tadpolePropagator_time (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α)
+    (U : EnergySpace L) : Continuous fun t ↦ tadpolePropagator α L hα t U :=
+  (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.continuous_realOperator_apply U
+
+theorem continuous_tadpolePropagator_state (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (t : ℝ) :
+    Continuous fun U : EnergySpace L ↦ tadpolePropagator α L hα t U :=
+  ((tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.realOperator t).continuous
+
+theorem norm_tadpolePropagator_le (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (t : ℝ)
+    (U : EnergySpace L) : ‖tadpolePropagator α L hα t U‖ ≤ ‖U‖ :=
+  (((tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.realOperator t).le_opNorm U).trans
+    (mul_le_of_le_one_left (norm_nonneg U) ((tadpoleSemigroup α L hα).contracting_real t))
+
+theorem tadpolePropagator_mem_domain (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (t : ℝ)
+    {U : EnergySpace L} (hU : U ∈ (tadpoleOp α L).domain) :
+    tadpolePropagator α L hα t U ∈ (tadpoleOp α L).domain :=
+  (mem_tadpoleSemigroup_domain_iff α L hα).1 <|
+    (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup.realOperator_mem_domain
+      ((mem_tadpoleSemigroup_domain_iff α L hα).2 hU)
+
+theorem tadpolePropagator_comm_generator (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (t : ℝ)
+    (U : (tadpoleOp α L).domain) :
+    tadpoleOp α L ⟨tadpolePropagator α L hα t U, tadpolePropagator_mem_domain α L hα t U.2⟩ =
+      tadpolePropagator α L hα t (tadpoleOp α L U) := by
+  let S := (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup
+  let x : S.domain := ⟨U, (mem_tadpoleSemigroup_domain_iff α L hα).2 U.2⟩
+  have hcomm := S.realOperator_generator_map x (s := t)
+  have h1 : S.generator ⟨S.realOperator t (x : EnergySpace L),
+      by rw [S.generator_domain]; exact S.realOperator_mem_domain x.property⟩ =
+      tadpoleOp α L ⟨tadpolePropagator α L hα t U, tadpolePropagator_mem_domain α L hα t U.2⟩ :=
+    LinearPMap.congr_fun_restrictScalars ℝ (tadpoleSemigroup_generator α L hα) _ _
+  have h2 : S.realOperator t (S.generator ⟨(x : EnergySpace L),
+      by rw [S.generator_domain]; exact x.property⟩) =
+      tadpolePropagator α L hα t (tadpoleOp α L U) := by
+    congr 1
+    exact LinearPMap.congr_fun_restrictScalars ℝ (tadpoleSemigroup_generator α L hα) _ U.2
+  exact h1.symm.trans (hcomm.trans h2)
+
+theorem tadpolePropagator_hasDerivWithinAt (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α)
+    (U : (tadpoleOp α L).domain) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivWithinAt (fun s ↦ tadpolePropagator α L hα s U)
+      (tadpoleOp α L ⟨tadpolePropagator α L hα t U, tadpolePropagator_mem_domain α L hα t U.2⟩)
+      (Ici 0) t := by
+  let S := (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup
+  let x : S.domain := ⟨U, (mem_tadpoleSemigroup_domain_iff α L hα).2 U.2⟩
+  have hd := S.realOperator_hasDerivWithinAt_Ici x ht
+  have heq : S.generator ⟨S.realOperator t (x : EnergySpace L),
+      by rw [S.generator_domain]; exact S.realOperator_mem_domain x.property⟩ =
+      tadpoleOp α L ⟨tadpolePropagator α L hα t U, tadpolePropagator_mem_domain α L hα t U.2⟩ :=
+    LinearPMap.congr_fun_restrictScalars ℝ (tadpoleSemigroup_generator α L hα) _ _
+  exact heq ▸ hd
+
+/-! ### 2. Corollary 5.1 (`\label{wp}`) and Energy Identity `(2.3)` (`\label{energid}`) -/
+
+/-- **Corollary 5.1 (`\label{wp}`, mild well-posedness)**: for $\alpha \ge 0$ and every
+$U_0 \in \mathcal{H}$, the abstract Cauchy problem `pbfirstorderch` admits a unique mild solution
+$U(t) = e^{t\mathcal{A}_\alpha} U_0$ on $[0, \infty)$. -/
+theorem corollary5_1_mild (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (U₀ : EnergySpace L) :
+    IsMildSolution ((tadpoleOp α L).restrictScalars ℝ) U₀
+      (fun t ↦ tadpolePropagator α L hα t U₀) ∧
+    ∀ V : ℝ → EnergySpace L,
+      IsMildSolution ((tadpoleOp α L).restrictScalars ℝ) U₀ V →
+      EqOn V (fun t ↦ tadpolePropagator α L hα t U₀) (Ici 0) := by
+  let S := (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup
+  have hmild : IsMildSolution ((tadpoleOp α L).restrictScalars ℝ) U₀
+      (fun t ↦ tadpolePropagator α L hα t U₀) := by
+    rw [← tadpoleSemigroup_generator α L hα]
+    exact S.isMildSolution_realOperator U₀
+  refine ⟨hmild, fun V hV ↦ ?_⟩
+  rw [← tadpoleSemigroup_generator α L hα] at hV
+  exact hV.unique (S.isMildSolution_realOperator U₀)
+
+/-- **Corollary 5.1 (`\label{wp}`, strong/classical well-posedness)**: for $\alpha \ge 0$ and every
+$U_0 \in \mathcal{D}(\mathcal{A}_\alpha)$, the abstract Cauchy problem `pbfirstorderch` admits a
+unique classical solution $U(t) = e^{t\mathcal{A}_\alpha} U_0$ on $[0, \infty)$ taking values in
+$\mathcal{D}(\mathcal{A}_\alpha)$. -/
+theorem corollary5_1_classical (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α)
+    (U₀ : (tadpoleOp α L).domain) :
+    (∀ t : ℝ, tadpolePropagator α L hα t U₀ ∈ (tadpoleOp α L).domain) ∧
+    IsClassicalSolution ((tadpoleOp α L).restrictScalars ℝ) (U₀ : EnergySpace L)
+      (fun t ↦ tadpolePropagator α L hα t U₀) ∧
+    ∀ V : ℝ → EnergySpace L,
+      IsClassicalSolution ((tadpoleOp α L).restrictScalars ℝ) (U₀ : EnergySpace L) V →
+      EqOn V (fun t ↦ tadpolePropagator α L hα t U₀) (Ici 0) := by
+  let S := (tadpoleSemigroup α L hα).toStronglyContinuousSemigroup
+  let x : S.domain := ⟨U₀, (mem_tadpoleSemigroup_domain_iff α L hα).2 U₀.2⟩
+  have hclass : IsClassicalSolution ((tadpoleOp α L).restrictScalars ℝ) (U₀ : EnergySpace L)
+      (fun t ↦ tadpolePropagator α L hα t U₀) := by
+    rw [← tadpoleSemigroup_generator α L hα]
+    exact S.isClassicalSolution_realOperator x
+  refine ⟨fun t ↦ tadpolePropagator_mem_domain α L hα t U₀.2, hclass, fun V hV ↦ ?_⟩
+  rw [← tadpoleSemigroup_generator α L hα] at hV
+  exact hV.unique (S.isClassicalSolution_realOperator x)
+
+private theorem continuous_domVH_trajectory (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α)
+    (U₀ : (tadpoleOp α L).domain) :
+    Continuous fun t : ℝ ↦
+      domVH ⟨tadpolePropagator α L hα t U₀, tadpolePropagator_mem_domain α L hα t U₀.2⟩ := by
+  have hL : 0 < L := Fact.out
+  let v : ℝ → H1Graph L := fun t ↦
+    domVH ⟨tadpolePropagator α L hα t U₀, tadpolePropagator_mem_domain α L hα t U₀.2⟩
+  have hL2_cont : Continuous fun t : ℝ ↦ H1Graph.toL2L L (v t) := by
+    have heq : (fun t : ℝ ↦ H1Graph.toL2L L (v t)) =
+        fun t ↦ (tadpolePropagator α L hα t U₀).second := by
+      ext1 t; exact domVH_toL2L _
+    rw [heq]
+    have hcomp : Continuous fun t ↦ EnergySpace.secondL L (tadpolePropagator α L hα t U₀) :=
+      (EnergySpace.secondL L).continuous.comp (continuous_tadpolePropagator_time α L hα U₀)
+    simpa only [EnergySpace.secondL_apply] using hcomp
+  have hDer_cont : Continuous fun t : ℝ ↦ H1Graph.derivL2L L (v t) := by
+    have heq : (fun t : ℝ ↦ H1Graph.derivL2L L (v t)) =
+        fun t ↦ HatH1Graph.derivLM L (tadpolePropagator α L hα t (tadpoleOp α L U₀)).first := by
+      ext1 t
+      rw [← H1Graph.derivLM_toHatH1]
+      congr 1
+      have hcomm := tadpolePropagator_comm_generator α L hα t U₀
+      have hfirst := congrArg EnergySpace.first hcomm
+      dsimp only [v]
+      obtain ⟨vH, u1', u2', hv, hu1, hu2, _, hAU⟩ :=
+        tadpoleOp_exists ⟨tadpolePropagator α L hα t U₀,
+          tadpolePropagator_mem_domain α L hα t U₀.2⟩
+      have hvEq : domVH ⟨tadpolePropagator α L hα t U₀,
+          tadpolePropagator_mem_domain α L hα t U₀.2⟩ = vH :=
+        H1Graph.toL2L_injective L ((domVH_toL2L _).trans hv.symm)
+      rw [hvEq]
+      rw [hAU, EnergySpace.first_mk] at hfirst
+      exact hfirst
+    have hderiv_cont : Continuous (HatH1Graph.derivLM L) := by
+      have hfun : (HatH1Graph.derivLM L : HatH1Graph L → L2Graph L) = fun q ↦
+          (HatH1Graph.derivLIE L q : zeroMeanL2GraphSubmodule L).1 := by
+        ext1 q; exact (HatH1Graph.derivLIE_apply L q).symm
+      rw [hfun]
+      exact continuous_subtype_val.comp (HatH1Graph.derivLIE L).continuous
+    rw [heq]
+    have hfst : Continuous fun t ↦
+        EnergySpace.firstL L (tadpolePropagator α L hα t (tadpoleOp α L U₀)) :=
+      (EnergySpace.firstL L).continuous.comp
+        (continuous_tadpolePropagator_time α L hα (tadpoleOp α L U₀))
+    have hfst' : Continuous fun t ↦ (tadpolePropagator α L hα t (tadpoleOp α L U₀)).first := by
+      simpa only [EnergySpace.firstL_apply] using hfst
+    exact hderiv_cont.comp hfst'
+  rw [continuous_iff_continuousAt]
+  intro t₀
+  rw [Metric.continuousAt_iff]
+  intro ε hε
+  obtain ⟨δ₁, hδ₁, hL2⟩ := Metric.continuousAt_iff.1 hL2_cont.continuousAt (ε / 2) (half_pos hε)
+  obtain ⟨δ₂, hδ₂, hDer⟩ := Metric.continuousAt_iff.1 hDer_cont.continuousAt (ε / 2) (half_pos hε)
+  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun t ht ↦ ?_⟩
+  have h1 := hL2 (lt_of_lt_of_le ht (min_le_left _ _))
+  have h2 := hDer (lt_of_lt_of_le ht (min_le_right _ _))
+  rw [dist_eq_norm, ← map_sub] at h1 h2
+  rw [dist_eq_norm]
+  have hsq : ‖v t - v t₀‖ ^ 2 ≤
+      (‖H1Graph.derivL2L L (v t - v t₀)‖ + ‖H1Graph.toL2L L (v t - v t₀)‖) ^ 2 := by
+    rw [H1Graph.norm_sq_eq]
+    nlinarith [norm_nonneg (H1Graph.derivL2L L (v t - v t₀)),
+      norm_nonneg (H1Graph.toL2L L (v t - v t₀))]
+  have hle : ‖v t - v t₀‖ ≤
+      ‖H1Graph.derivL2L L (v t - v t₀)‖ + ‖H1Graph.toL2L L (v t - v t₀)‖ :=
+    le_of_sq_le_sq hsq (by positivity)
+  linarith
+
+/-- **Derivative of squared norm along classical solutions**: for
+$U_0 \in \mathcal{D}(\mathcal{A}_\alpha)$ and $t \ge 0$,
+$$\frac{d}{dt} \|e^{t\mathcal{A}_\alpha} U_0\|_{\mathcal{H}}^2 = -2\alpha |v_1(t, 0)|^2.$$ -/
+theorem hasDerivWithinAt_norm_sq_tadpolePropagator (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α)
+    (U₀ : (tadpoleOp α L).domain) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivWithinAt (fun s ↦ ‖tadpolePropagator α L hα s U₀‖ ^ 2)
+      (-2 * α *
+        ‖(domVH ⟨tadpolePropagator α L hα t U₀,
+          tadpolePropagator_mem_domain α L hα t U₀.2⟩).trace‖ ^ 2)
+      (Ici 0) t := by
+  let y : ℝ → EnergySpace L := fun s ↦ tadpolePropagator α L hα s U₀
+  let Ut : (tadpoleOp α L).domain := ⟨y t, tadpolePropagator_mem_domain α L hα t U₀.2⟩
+  have hy : HasDerivWithinAt y (tadpoleOp α L Ut) (Ici 0) t :=
+    tadpolePropagator_hasDerivWithinAt α L hα U₀ ht
+  have hnorm_eq : (fun s ↦ ‖y s‖ ^ 2) = fun s ↦ Complex.reCLM ⟪y s, y s⟫_ℂ := by
+    ext1 s
+    rw [Complex.reCLM_apply, inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]
+    norm_cast
+  have hinner : HasDerivWithinAt (fun s ↦ ⟪y s, y s⟫_ℂ)
+      (⟪y t, tadpoleOp α L Ut⟫_ℂ + ⟪tadpoleOp α L Ut, y t⟫_ℂ) (Ici 0) t :=
+    hy.inner ℂ hy
+  have hre_deriv : HasDerivWithinAt (fun s ↦ Complex.reCLM ⟪y s, y s⟫_ℂ)
+      (Complex.reCLM (⟪y t, tadpoleOp α L Ut⟫_ℂ + ⟪tadpoleOp α L Ut, y t⟫_ℂ)) (Ici 0) t :=
+    Complex.reCLM.hasFDerivAt.comp_hasDerivWithinAt t hinner
+  have hval : Complex.reCLM (⟪y t, tadpoleOp α L Ut⟫_ℂ + ⟪tadpoleOp α L Ut, y t⟫_ℂ) =
+      -2 * α * ‖(domVH Ut).trace‖ ^ 2 := by
+    rw [map_add, Complex.reCLM_apply, Complex.reCLM_apply,
+      ← inner_conj_symm (y t) (tadpoleOp α L Ut), Complex.conj_re]
+    have hself := congrArg Complex.re (inner_tadpoleOp_self Ut)
+    have hre_self : (⟪tadpoleOp α L Ut, (Ut : EnergySpace L)⟫_ℂ).re =
+        -α * ‖(domVH Ut).trace‖ ^ 2 := by
+      rw [hself, Complex.sub_re]
+      have h1 : (-2 * Complex.I *
+          (((⟪(HatH1Graph.derivLM L (Ut : EnergySpace L).first).edge1,
+              (H1Graph.derivL2L L (domVH Ut)).edge1⟫_ℂ).im : ℂ) +
+           ((⟪(HatH1Graph.derivLM L (Ut : EnergySpace L).first).edge2,
+              (H1Graph.derivL2L L (domVH Ut)).edge2⟫_ℂ).im : ℂ))).re = 0 := by
+        simp [Complex.mul_re]
+      have h2 : ((α : ℂ) * (‖(domVH Ut).trace‖ : ℂ) ^ 2).re = α * ‖(domVH Ut).trace‖ ^ 2 := by
+        rw [← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.ofReal_re]
+      rw [h1, h2, zero_sub, neg_mul]
+    have hyt : (y t : EnergySpace L) = (Ut : EnergySpace L) := rfl
+    rw [hyt, hre_self]
+    ring
+  exact hnorm_eq ▸ (hval ▸ hre_deriv)
+
+/-- **Energy dissipation identity `(2.3)` (`\label{energid}`)**: for $\alpha \ge 0$,
+$U_0 \in \mathcal{D}(\mathcal{A}_\alpha)$, and all $t \ge 0$,
+$$\|e^{t\mathcal{A}_\alpha} U_0\|_{\mathcal{H}}^2 - \|U_0\|_{\mathcal{H}}^2 =
+  -2\alpha \int_0^t |v_1(s, 0)|^2\,ds.$$ -/
+theorem energy_identity (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α)
+    (U₀ : (tadpoleOp α L).domain) {t : ℝ} (ht : 0 ≤ t) :
+    ‖tadpolePropagator α L hα t U₀‖ ^ 2 - ‖(U₀ : EnergySpace L)‖ ^ 2 =
+      -2 * α * ∫ s in (0 : ℝ)..t,
+        ‖(domVH ⟨tadpolePropagator α L hα s U₀,
+          tadpolePropagator_mem_domain α L hα s U₀.2⟩).trace‖ ^ 2 := by
+  have hcont_f : ContinuousOn (fun s ↦ ‖tadpolePropagator α L hα s U₀‖ ^ 2) (Icc 0 t) :=
+    ((continuous_tadpolePropagator_time α L hα U₀).norm.pow 2).continuousOn
+  have hderiv : ∀ s ∈ Ioo 0 t, HasDerivAt (fun r ↦ ‖tadpolePropagator α L hα r U₀‖ ^ 2)
+      (-2 * α *
+        ‖(domVH ⟨tadpolePropagator α L hα s U₀,
+          tadpolePropagator_mem_domain α L hα s U₀.2⟩).trace‖ ^ 2)
+      s := fun s hs ↦
+    (hasDerivWithinAt_norm_sq_tadpolePropagator α L hα U₀ hs.1.le).hasDerivAt
+      (Ici_mem_nhds hs.1)
+  have htr_cont : Continuous fun s : ℝ ↦
+      -2 * α *
+        ‖(domVH ⟨tadpolePropagator α L hα s U₀,
+          tadpolePropagator_mem_domain α L hα s U₀.2⟩).trace‖ ^ 2 := by
+    have htr1 : Continuous fun s : ℝ ↦
+        H1Graph.traceL L (domVH ⟨tadpolePropagator α L hα s U₀,
+          tadpolePropagator_mem_domain α L hα s U₀.2⟩) :=
+      (H1Graph.traceL L).continuous.comp (continuous_domVH_trajectory α L hα U₀)
+    have htr3 : Continuous fun s : ℝ ↦
+        ‖(domVH ⟨tadpolePropagator α L hα s U₀,
+          tadpolePropagator_mem_domain α L hα s U₀.2⟩).trace‖ ^ 2 := by
+      simpa only [Function.comp_def, H1Graph.traceL_apply] using (continuous_pow 2).comp htr1.norm
+    exact continuous_const.mul htr3
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht hcont_f hderiv
+    (htr_cont.intervalIntegrable 0 t)
+  rw [tadpolePropagator_zero] at hftc
+  rw [← hftc, intervalIntegral.integral_const_mul]
+
+/-! ### 3. Eigenmode Evolution, Embedded Eigenspace $\mathcal{H}_p$, and Orthogonality -/
+
+private theorem hasDerivAt_cexp_smul {L : ℝ} [Fact (0 < L)] (lam : ℂ) (U : EnergySpace L)
+    (t : ℝ) :
+    HasDerivAt (fun s : ℝ ↦ Complex.exp (lam * s) • U)
+      ((lam * Complex.exp (lam * t)) • U) t := by
+  have h1 : HasDerivAt (fun s : ℝ ↦ (s : ℂ)) 1 t := by
+    simpa [Complex.real_smul] using (hasDerivAt_id t).smul_const (1 : ℂ)
+  have h2 : HasDerivAt (fun s : ℝ ↦ Complex.exp (lam * s)) (lam * Complex.exp (lam * t)) t :=
+    ((Complex.hasDerivAt_exp (lam * t)).comp t (h1.const_mul lam)).congr_deriv (by ring)
+  exact h2.smul_const U
+
+/-- **Eigenvector evolution**: for $\alpha \ge 0$, any eigenvector
+$U \in \mathcal{D}(\mathcal{A}_\alpha)$ with $\mathcal{A}_\alpha U = \lambda U$ evolves by
+$e^{t\mathcal{A}_\alpha} U = e^{\lambda t} U$ for all $t \ge 0$. -/
+theorem tadpolePropagator_of_eigenvector (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α)
+    {U : (tadpoleOp α L).domain} {lam : ℂ}
+    (hEig : tadpoleOp α L U = lam • (U : EnergySpace L)) {t : ℝ} (ht : 0 ≤ t) :
+    tadpolePropagator α L hα t U = Complex.exp (lam * t) • (U : EnergySpace L) := by
+  let γ : ℝ → EnergySpace L := fun s ↦ Complex.exp (lam * s) • (U : EnergySpace L)
+  have hclass : IsClassicalSolution ((tadpoleOp α L).restrictScalars ℝ) (U : EnergySpace L) γ := by
+    rw [isClassicalSolution_iff]
+    refine ⟨by simp [γ], fun s ↦ (lam * Complex.exp (lam * s)) • (U : EnergySpace L),
+      (by fun_prop : Continuous fun s : ℝ ↦ (lam * Complex.exp (lam * s)) •
+        (U : EnergySpace L)).continuousOn, fun s _ ↦ ?_⟩
+    have hmem : γ s ∈ ((tadpoleOp α L).restrictScalars ℝ).domain := by
+      rw [LinearPMap.mem_restrictScalars_domain]
+      exact (tadpoleOp α L).domain.smul_mem _ U.2
+    refine ⟨hmem, (hasDerivAt_cexp_smul lam (U : EnergySpace L) s).hasDerivWithinAt, ?_⟩
+    rw [LinearPMap.restrictScalars_apply]
+    have hsm : (⟨γ s, (LinearPMap.mem_restrictScalars_domain ℝ (tadpoleOp α L)).1 hmem⟩ :
+        (tadpoleOp α L).domain) = Complex.exp (lam * s) • U := Subtype.ext rfl
+    rw [hsm, (tadpoleOp α L).map_smul, hEig, smul_smul, mul_comm]
+  exact ((corollary5_1_classical α L hα U).2.2 γ hclass ht).symm
+
+theorem tadpolePropagator_eigenvectorSigmaP (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α) (n : ℤ)
+    {t : ℝ} (ht : 0 ≤ t) :
+    tadpolePropagator α L hα t (eigenvectorSigmaP α L n) =
+      Complex.exp (zP L n * t) • (eigenvectorSigmaP α L n : EnergySpace L) :=
+  tadpolePropagator_of_eigenvector α L hα (tadpoleOp_eigenvectorSigmaP α L n) ht
+
+theorem tadpolePropagator_eigenvectorSigmaPAlpha (α L : ℝ) [Fact (0 < L)]
+    (hα : 1 < α ∧ α ≠ 3) (n : ℤ) {t : ℝ} (ht : 0 ≤ t) :
+    tadpolePropagator α L (by linarith [hα.1]) t (eigenvectorSigmaPAlpha α L hα n) =
+      Complex.exp (zPAlpha α L n * t) • (eigenvectorSigmaPAlpha α L hα n : EnergySpace L) :=
+  tadpolePropagator_of_eigenvector α L (by linarith [hα.1])
+    (tadpoleOp_eigenvectorSigmaPAlpha α L hα n) ht
+
+theorem tadpolePropagator_eigenvectorSigmaPAlphaNorm (α L : ℝ) [Fact (0 < L)]
+    (hα : 1 < α ∧ α ≠ 3) (n : ℤ) {t : ℝ} (ht : 0 ≤ t) :
+    tadpolePropagator α L (by linarith [hα.1]) t (eigenvectorSigmaPAlphaNorm α L hα n) =
+      Complex.exp (zPAlpha α L n * t) • (eigenvectorSigmaPAlphaNorm α L hα n : EnergySpace L) :=
+  tadpolePropagator_of_eigenvector α L (by linarith [hα.1])
+    (tadpoleOp_eigenvectorSigmaPAlphaNorm hα n) ht
+
+/-- Embedded eigenspace $\mathcal{H}_p = \overline{\mathrm{span}}\{U_n : n \in \mathbb{Z}^*\}
+\subset \mathcal{H}$ associated to the purely imaginary eigenvalues $\Sigma_p$. -/
+def embeddedSpectralSubspace (L : ℝ) [Fact (0 < L)] : Submodule ℂ (EnergySpace L) :=
+  (Submodule.span ℂ { U : EnergySpace L |
+    ∃ n : ℤ, n ≠ 0 ∧ U = (eigenvectorSigmaP 0 L n : EnergySpace L) }).topologicalClosure
+
+theorem embeddedSpectralSubspace_def (L : ℝ) [Fact (0 < L)] :
+    embeddedSpectralSubspace L =
+      (Submodule.span ℂ { U : EnergySpace L |
+        ∃ n : ℤ, n ≠ 0 ∧ U = (eigenvectorSigmaP 0 L n : EnergySpace L) }).topologicalClosure := by
+  unfold embeddedSpectralSubspace; rfl
+
+instance instCompleteSpaceEmbeddedSpectralSubspace (L : ℝ) [Fact (0 < L)] :
+    CompleteSpace (embeddedSpectralSubspace L) :=
+  (Submodule.isClosed_topologicalClosure _).completeSpace_coe
+
+instance instHasOrthogonalProjectionEmbeddedSpectralSubspace (L : ℝ) [Fact (0 < L)] :
+    (embeddedSpectralSubspace L).HasOrthogonalProjection :=
+  Submodule.HasOrthogonalProjection.ofCompleteSpace (embeddedSpectralSubspace L)
+
+theorem eigenvectorSigmaP_mem_embeddedSpectralSubspace (α L : ℝ) [Fact (0 < L)] {n : ℤ}
+    (hn : n ≠ 0) :
+    (eigenvectorSigmaP α L n : EnergySpace L) ∈ embeddedSpectralSubspace L := by
+  rw [embeddedSpectralSubspace_def]
+  exact Submodule.le_topologicalClosure _
+    (Submodule.subset_span ⟨n, hn, eigenvectorSigmaP_coe α L n⟩)
+
+/-- **Orthogonality of $\Sigma_p$ and $\Sigma_{p,\alpha}$ eigenvectors**: for $\alpha \in (1, 3)
+\cup (3, \infty)$ and all $n, m \in \mathbb{Z}$, $\langle \Psi_m, U_n \rangle_{\mathcal{H}} = 0$. -/
+theorem inner_eigenvectorSigmaPAlphaNorm_eigenvectorSigmaP (α L : ℝ) [Fact (0 < L)]
+    (hα : 1 < α ∧ α ≠ 3) (m n : ℤ) :
+    ⟪(eigenvectorSigmaPAlphaNorm α L hα m : EnergySpace L),
+      (eigenvectorSigmaP 0 L n : EnergySpace L)⟫_ℂ = 0 := by
+  have hL : 0 < L := Fact.out
+  set Ψ := eigenvectorSigmaPAlphaNorm α L hα m
+  set Φ := eigenvectorSigmaP (-α) L n
+  have hΦ_coe : (Φ : EnergySpace L) = (eigenvectorSigmaP 0 L n : EnergySpace L) :=
+    eigenvectorSigmaP_coe (-α) L n
+  have hgraph : ((Φ : EnergySpace L),
+      starRingEnd ℂ (zP L n) • (Φ : EnergySpace L)) ∈ (tadpoleOp α L).adjoint.graph := by
+    rw [tadpoleOp_adjoint_eq, LinearPMap.mem_graph_iff]
+    refine ⟨Φ, rfl, ?_⟩
+    change -(tadpoleOp (-α) L Φ) = _
+    dsimp only [Φ]
+    rw [tadpoleOp_eigenvectorSigmaP (-α) L n, zP_def]
+    simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, mul_neg, neg_smul]
+  obtain ⟨Φ', hΦ'_eq, hΦ'_adj⟩ := (LinearPMap.mem_graph_iff _).1 hgraph
+  dsimp only at hΦ'_eq hΦ'_adj
+  have hadj : ⟪tadpoleOp α L Ψ, (Φ : EnergySpace L)⟫_ℂ =
+      ⟪(Ψ : EnergySpace L), starRingEnd ℂ (zP L n) • (Φ : EnergySpace L)⟫_ℂ := by
+    have hfa := LinearPMap.adjoint_isFormalAdjoint dense_tadpoleOpDomain Φ' Ψ
+    have hconj := congrArg (starRingEnd ℂ) hfa
+    rw [inner_conj_symm, inner_conj_symm, hΦ'_adj, hΦ'_eq] at hconj
+    exact hconj.symm
+  dsimp only [Ψ] at hadj
+  rw [tadpoleOp_eigenvectorSigmaPAlphaNorm hα m] at hadj
+  rw [inner_smul_left, inner_smul_right] at hadj
+  have hconj_n : starRingEnd ℂ (zP L n) = -zP L n := by
+    rw [zP_def]; simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, mul_neg]
+  rw [hconj_n] at hadj
+  have hmul : (starRingEnd ℂ (zPAlpha α L m) + zP L n) *
+      ⟪(Ψ : EnergySpace L), (Φ : EnergySpace L)⟫_ℂ = 0 := by
+    linear_combination hadj
+  have hne : starRingEnd ℂ (zPAlpha α L m) + zP L n ≠ 0 := by
+    intro h0
+    have hre := congrArg Complex.re h0
+    rw [Complex.add_re, Complex.conj_re, zPAlpha_re_eq, zP_re, add_zero, Complex.zero_re] at hre
+    linarith [decayRate_pos hL hα.1 hα.2]
+  rw [← hΦ_coe]
+  exact (mul_eq_zero.1 hmul).resolve_left hne
+
+/-- **Theorem 2.2(2) & Theorem 5.2(1) (`\label{energyen}`, `\label{energy}`)**:
+for $\alpha \in (1, 3) \cup (3, \infty)$, the discrete stabilization subspace
+$\mathcal{H}_{p,\alpha}$
+is orthogonal to the embedded eigenspace $\mathcal{H}_p$. -/
+theorem orthogonal_discreteSpectralSubspace_embeddedSpectralSubspace (α L : ℝ) [Fact (0 < L)]
+    (hα : 1 < α ∧ α ≠ 3) :
+    discreteSpectralSubspace α L hα ⟂ embeddedSpectralSubspace L := by
+  rw [Submodule.isOrtho_iff_inner_eq]
+  intro u hu v hv
+  let S_p : Set (EnergySpace L) := { U : EnergySpace L |
+    ∃ n : ℤ, n ≠ 0 ∧ U = (eigenvectorSigmaP 0 L n : EnergySpace L) }
+  let S_pa : Set (EnergySpace L) := Set.range fun n : ℤ ↦
+    (eigenvectorSigmaPAlphaNorm α L hα n : EnergySpace L)
+  have hm_orth : ∀ m : ℤ,
+      (eigenvectorSigmaPAlphaNorm α L hα m : EnergySpace L) ∈
+        (Submodule.span ℂ S_p)ᗮ := by
+    intro m
+    rw [Submodule.mem_orthogonal]
+    intro w hw
+    refine Submodule.span_induction (fun z hz ↦ ?_) (by simp)
+      (fun a b _ _ ha hb ↦ by rw [inner_add_left, ha, hb, add_zero])
+      (fun c a _ ha ↦ by rw [inner_smul_left, ha, mul_zero]) hw
+    obtain ⟨n, _, rfl⟩ := hz
+    rw [← inner_conj_symm, inner_eigenvectorSigmaPAlphaNorm_eigenvectorSigmaP α L hα m n,
+      map_zero]
+  have hclosed : IsClosed (((embeddedSpectralSubspace L)ᗮ : Submodule ℂ (EnergySpace L)) :
+      Set (EnergySpace L)) := by
+    have heq : (((embeddedSpectralSubspace L)ᗮ : Submodule ℂ (EnergySpace L)) :
+        Set (EnergySpace L)) =
+        ⋂ y : embeddedSpectralSubspace L, { x : EnergySpace L | ⟪(y : EnergySpace L), x⟫_ℂ =
+          0 } := by
+      ext x; simp [Submodule.mem_orthogonal]
+    rw [heq]
+    exact isClosed_iInter fun _ ↦ isClosed_eq (continuous_const.inner continuous_id)
+      continuous_const
+  have hle : Submodule.span ℂ S_pa ≤ (embeddedSpectralSubspace L)ᗮ := by
+    rw [Submodule.span_le]
+    rintro _ ⟨m, rfl⟩
+    change (eigenvectorSigmaPAlphaNorm α L hα m : EnergySpace L) ∈ (embeddedSpectralSubspace L)ᗮ
+    rw [Submodule.mem_orthogonal]
+    intro w hw
+    have hw_orth := hm_orth m
+    rw [← Submodule.orthogonal_closure, ← embeddedSpectralSubspace_def] at hw_orth
+    exact (Submodule.mem_orthogonal _ _).1 hw_orth w hw
+  have hu_le : discreteSpectralSubspace α L hα ≤ (embeddedSpectralSubspace L)ᗮ := by
+    rw [discreteSpectralSubspace_def]
+    exact Submodule.topologicalClosure_minimal _ hle hclosed
+  rw [← inner_conj_symm, (Submodule.mem_orthogonal _ _).1 (hu_le hu) v hv, map_zero]
+
+private theorem inner_eigenvectorSigmaP_eq_zero (L : ℝ) [Fact (0 < L)] {n m : ℤ}
+    (hnm : n ≠ m) :
+    ⟪(eigenvectorSigmaP 0 L n : EnergySpace L),
+      (eigenvectorSigmaP 0 L m : EnergySpace L)⟫_ℂ = 0 := by
+  have hL : 0 < L := Fact.out
+  set Φn := eigenvectorSigmaP 0 L n
+  set Φm := eigenvectorSigmaP (-0) L m
+  have hΦm_coe : (Φm : EnergySpace L) = (eigenvectorSigmaP 0 L m : EnergySpace L) :=
+    eigenvectorSigmaP_coe (-0) L m
+  have hgraph : ((Φm : EnergySpace L),
+      starRingEnd ℂ (zP L m) • (Φm : EnergySpace L)) ∈ (tadpoleOp 0 L).adjoint.graph := by
+    rw [tadpoleOp_adjoint_eq, LinearPMap.mem_graph_iff]
+    refine ⟨Φm, rfl, ?_⟩
+    change -(tadpoleOp (-0) L Φm) = _
+    dsimp only [Φm]
+    rw [tadpoleOp_eigenvectorSigmaP (-0) L m, zP_def]
+    simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, mul_neg, neg_smul]
+  obtain ⟨Φ', hΦ'_eq, hΦ'_adj⟩ := (LinearPMap.mem_graph_iff _).1 hgraph
+  dsimp only at hΦ'_eq hΦ'_adj
+  have hadj : ⟪tadpoleOp 0 L Φn, (Φm : EnergySpace L)⟫_ℂ =
+      ⟪(Φn : EnergySpace L), starRingEnd ℂ (zP L m) • (Φm : EnergySpace L)⟫_ℂ := by
+    have hfa := LinearPMap.adjoint_isFormalAdjoint dense_tadpoleOpDomain Φ' Φn
+    have hconj := congrArg (starRingEnd ℂ) hfa
+    rw [inner_conj_symm, inner_conj_symm, hΦ'_adj, hΦ'_eq] at hconj
+    exact hconj.symm
+  dsimp only [Φn] at hadj
+  rw [tadpoleOp_eigenvectorSigmaP 0 L n, inner_smul_left, inner_smul_right] at hadj
+  have hconj_n : starRingEnd ℂ (zP L n) = -zP L n := by
+    rw [zP_def]; simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, mul_neg]
+  have hconj_m : starRingEnd ℂ (zP L m) = -zP L m := by
+    rw [zP_def]; simp only [map_mul, Complex.conj_ofReal, Complex.conj_I, mul_neg]
+  rw [hconj_n, hconj_m] at hadj
+  have hmul : (zP L m - zP L n) * ⟪(Φn : EnergySpace L), (Φm : EnergySpace L)⟫_ℂ = 0 := by
+    dsimp only [Φn]
+    linear_combination hadj
+  have hne : zP L m - zP L n ≠ 0 := by
+    intro h0
+    have heq : zP L m = zP L n := sub_eq_zero.1 h0
+    rw [zP_def, zP_def] at heq
+    have hm1 := mul_right_cancel₀ Complex.I_ne_zero heq
+    have hm2 : (2 * Real.pi * (m : ℝ) / L) = 2 * Real.pi * (n : ℝ) / L :=
+      Complex.ofReal_injective hm1
+    have hm4 : (m : ℝ) = (n : ℝ) := by
+      have := congrArg (· * L) hm2
+      field_simp [hL.ne'] at this
+      exact this
+    exact hnm (Int.cast_injective hm4.symm)
+  rw [← hΦm_coe]
+  exact (mul_eq_zero.1 hmul).resolve_left hne
+
+private theorem norm_sum_sq_of_pairwise_orthogonal {L : ℝ} [Fact (0 < L)]
+    {ι : Type*} (s : Finset ι) (f : ι → EnergySpace L)
+    (horth : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → ⟪f i, f j⟫_ℂ = 0) :
+    ‖∑ i ∈ s, f i‖ ^ 2 = ∑ i ∈ s, ‖f i‖ ^ 2 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha]
+    have hinner : ⟪f a, ∑ i ∈ s, f i⟫_ℂ = 0 := by
+      rw [inner_sum]
+      refine Finset.sum_eq_zero fun i hi ↦ ?_
+      exact horth a (Finset.mem_insert_self a s) i (Finset.mem_insert_of_mem hi)
+        (fun h ↦ ha (h ▸ hi))
+    rw [norm_add_sq (𝕜 := ℂ), hinner]
+    simp [ih (fun i hi j hj hij ↦ horth i (Finset.mem_insert_of_mem hi)
+      j (Finset.mem_insert_of_mem hj) hij)]
+
+private theorem tadpolePropagator_finset_sum (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α)
+    (t : ℝ) {ι : Type*} (s : Finset ι) (f : ι → EnergySpace L) :
+    tadpolePropagator α L hα t (∑ i ∈ s, f i) = ∑ i ∈ s, tadpolePropagator α L hα t (f i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.sum_empty]
+    exact tadpolePropagator_map_zero α L hα t
+  | insert a s ha ih =>
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, tadpolePropagator_map_add, ih]
+
+/-- Invariance and isometric evolution on the embedded eigenspace $\mathcal{H}_p$:
+for $\alpha \ge 0$, $v \in \mathcal{H}_p$, and $t \ge 0$, $e^{t\mathcal{A}_\alpha} v \in
+\mathcal{H}_p$
+and $\|e^{t\mathcal{A}_\alpha} v\|_{\mathcal{H}} = \|v\|_{\mathcal{H}}$. -/
+theorem tadpolePropagator_embeddedSpectralSubspace (α L : ℝ) [Fact (0 < L)] (hα : 0 ≤ α)
+    {v : EnergySpace L} (hv : v ∈ embeddedSpectralSubspace L) {t : ℝ} (ht : 0 ≤ t) :
+    tadpolePropagator α L hα t v ∈ embeddedSpectralSubspace L ∧
+      ‖tadpolePropagator α L hα t v‖ = ‖v‖ := by
+  classical
+  let S_p : Set (EnergySpace L) := { U : EnergySpace L |
+    ∃ n : ℤ, n ≠ 0 ∧ U = (eigenvectorSigmaP 0 L n : EnergySpace L) }
+  have hdecomp : ∀ w ∈ Submodule.span ℂ S_p,
+      ∃ (s : Finset ℤ) (c : ℤ → ℂ), (∀ n ∈ s, n ≠ 0) ∧
+        w = ∑ n ∈ s, c n • (eigenvectorSigmaP 0 L n : EnergySpace L) := by
+    intro w hw
+    refine Submodule.span_induction (fun z hz ↦ ?_) ⟨∅, 0, by simp, by simp⟩
+      (fun a b _ _ ha hb ↦ ?_) (fun r a _ ha ↦ ?_) hw
+    · obtain ⟨n, hn, rfl⟩ := hz
+      exact ⟨{n}, fun _ ↦ 1, by simpa using hn, by simp⟩
+    · obtain ⟨s₁, c₁, hs₁, rfl⟩ := ha
+      obtain ⟨s₂, c₂, hs₂, rfl⟩ := hb
+      refine ⟨s₁ ∪ s₂, fun n ↦ (if n ∈ s₁ then c₁ n else 0) + (if n ∈ s₂ then c₂ n else 0),
+        fun n hn ↦ (Finset.mem_union.1 hn).elim (hs₁ n) (hs₂ n), ?_⟩
+      simp_rw [add_smul, Finset.sum_add_distrib]
+      congr 1
+      · rw [← Finset.sum_subset Finset.subset_union_left (fun n _ hn ↦ by simp [hn])]
+        refine Finset.sum_congr rfl fun n hn ↦ by simp [hn]
+      · rw [← Finset.sum_subset Finset.subset_union_right (fun n _ hn ↦ by simp [hn])]
+        refine Finset.sum_congr rfl fun n hn ↦ by simp [hn]
+    · obtain ⟨s₁, c₁, hs₁, rfl⟩ := ha
+      refine ⟨s₁, fun n ↦ r * c₁ n, hs₁, ?_⟩
+      rw [Finset.smul_sum]
+      refine Finset.sum_congr rfl fun n _ ↦ ?_
+      rw [smul_smul]
+  have hspan_prop : ∀ w ∈ Submodule.span ℂ S_p,
+      tadpolePropagator α L hα t w ∈ embeddedSpectralSubspace L ∧
+      ‖tadpolePropagator α L hα t w‖ = ‖w‖ := by
+    intro w hw
+    obtain ⟨s, c, hs, rfl⟩ := hdecomp w hw
+    have hprop : tadpolePropagator α L hα t
+        (∑ n ∈ s, c n • (eigenvectorSigmaP 0 L n : EnergySpace L)) =
+        ∑ n ∈ s, (c n * Complex.exp (zP L n * t)) •
+          (eigenvectorSigmaP 0 L n : EnergySpace L) := by
+      rw [tadpolePropagator_finset_sum]
+      refine Finset.sum_congr rfl fun n _ ↦ ?_
+      rw [tadpolePropagator_map_smul, ← eigenvectorSigmaP_coe α L n,
+        tadpolePropagator_eigenvectorSigmaP α L hα n ht, eigenvectorSigmaP_coe α L n,
+        smul_smul]
+    rw [hprop]
+    refine ⟨Submodule.sum_mem _ fun n hn ↦ (embeddedSpectralSubspace L).smul_mem _
+      (eigenvectorSigmaP_mem_embeddedSpectralSubspace 0 L (hs n hn)), ?_⟩
+    refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 ?_
+    rw [norm_sum_sq_of_pairwise_orthogonal s _ fun i _ j _ hij ↦ ?_,
+      norm_sum_sq_of_pairwise_orthogonal s _ fun i _ j _ hij ↦ ?_]
+    · refine Finset.sum_congr rfl fun n _ ↦ ?_
+      rw [norm_smul, norm_smul, norm_mul, Complex.norm_exp]
+      have hre : (zP L n * (t : ℂ)).re = 0 := by simp [zP_def, Complex.mul_re]
+      rw [hre, Real.exp_zero, mul_one]
+    · rw [inner_smul_left, inner_smul_right, inner_eigenvectorSigmaP_eq_zero L hij,
+        mul_zero, mul_zero]
+    · rw [inner_smul_left, inner_smul_right, inner_eigenvectorSigmaP_eq_zero L hij,
+        mul_zero, mul_zero]
+  have hv_cl : v ∈ closure (Submodule.span ℂ S_p : Set (EnergySpace L)) := by
+    rwa [← Submodule.topologicalClosure_coe, ← embeddedSpectralSubspace_def]
+  rw [Metric.mem_closure_iff] at hv_cl
+  have hex : ∀ k : ℕ, ∃ w : EnergySpace L, w ∈ Submodule.span ℂ S_p ∧
+      dist w v < 1 / ((k : ℝ) + 1) := fun k ↦ by
+    obtain ⟨b, hb, hvb⟩ := hv_cl (1 / ((k : ℝ) + 1)) (by positivity)
+    exact ⟨b, hb, dist_comm v b ▸ hvb⟩
+  choose w hw_mem hw_dist using hex
+  have hw_lim : Tendsto w atTop (𝓝 v) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
+    refine ⟨N, fun k hk ↦ lt_of_lt_of_le (hw_dist k) ?_⟩
+    rw [div_le_iff₀ (by positivity)]
+    have hNk : (N : ℝ) ≤ (k : ℝ) := Nat.cast_le.2 hk
+    have h1 : 1 < (N : ℝ) * ε := (div_lt_iff₀ hε).1 hN
+    nlinarith
+  have hSw_lim : Tendsto (fun k ↦ tadpolePropagator α L hα t (w k)) atTop
+      (𝓝 (tadpolePropagator α L hα t v)) :=
+    (continuous_tadpolePropagator_state α L hα t).continuousAt.tendsto.comp hw_lim
+  have hmem_v : tadpolePropagator α L hα t v ∈ embeddedSpectralSubspace L := by
+    rw [embeddedSpectralSubspace_def]
+    refine (Submodule.isClosed_topologicalClosure _).mem_of_tendsto hSw_lim
+      (Eventually.of_forall fun k ↦ ?_)
+    simpa only [SetLike.mem_coe, ← embeddedSpectralSubspace_def] using
+      (hspan_prop (w k) (hw_mem k)).1
+  refine ⟨hmem_v, ?_⟩
+  have hnorm_Sw : Tendsto (fun k ↦ ‖tadpolePropagator α L hα t (w k)‖) atTop
+      (𝓝 ‖tadpolePropagator α L hα t v‖) :=
+    continuous_norm.continuousAt.tendsto.comp hSw_lim
+  have hnorm_w : Tendsto (fun k ↦ ‖w k‖) atTop (𝓝 ‖v‖) :=
+    continuous_norm.continuousAt.tendsto.comp hw_lim
+  have heq : (fun k ↦ ‖tadpolePropagator α L hα t (w k)‖) = fun k ↦ ‖w k‖ := by
+    ext1 k; exact (hspan_prop (w k) (hw_mem k)).2
+  rw [heq] at hnorm_Sw
+  exact tendsto_nhds_unique hnorm_Sw hnorm_w
+
+/-! ### 4. Spectral Abscissa and Repaired Sharp Exponential Decay (Theorems 2.2 & 5.2) -/
+
+/-- **Spectral abscissa identity**: for $L > 0$ and $\alpha \in (1, 3) \cup (3, \infty)$, every
+eigenvalue in $\Sigma_{p,\alpha}$ has real part $-\omega_\alpha < 0$, and
+$\sup_{\lambda \in \Sigma_{p,\alpha}} \mathrm{Re}(\lambda) = -\omega_\alpha < 0$. -/
+theorem sup_re_sigmaPAlpha_eq (α L : ℝ) (hL : 0 < L) (hα : 1 < α ∧ α ≠ 3) :
+    (∀ z ∈ sigmaPAlpha α L, z.re = -decayRate α L) ∧
+      sSup (Complex.re '' sigmaPAlpha α L) = -decayRate α L ∧
+      -decayRate α L < 0 := by
+  have hmem : ∀ z ∈ sigmaPAlpha α L, z.re = -decayRate α L := by
+    intro z hz
+    obtain ⟨_, n, rfl⟩ := mem_sigmaPAlpha_iff.1 hz
+    exact zPAlpha_re_eq n
+  have himg : Complex.re '' sigmaPAlpha α L = {-decayRate α L} := by
+    ext r
+    simp only [Set.mem_image, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨z, hz, rfl⟩; exact hmem z hz
+    · rintro rfl
+      exact ⟨zPAlpha α L 0, mem_sigmaPAlpha_iff.2 ⟨hα, 0, rfl⟩, zPAlpha_re_eq 0⟩
+  exact ⟨hmem, by rw [himg, csSup_singleton], neg_lt_zero.2 (decayRate_pos hL hα.1 hα.2)⟩
+
+/-- **Sharp exponential decay on $\mathcal{H}_{p,\alpha}$**: for $L > 0$, $\alpha \in (1, 3) \cup
+(3, \infty)$, $u \in \mathcal{H}_{p,\alpha}$, and $t \ge 0$, $e^{t\mathcal{A}_\alpha} u \in
+\mathcal{H}_{p,\alpha}$ and
+$$\|e^{t\mathcal{A}_\alpha} u\|_{\mathcal{H}}^2 \le \left(\frac{1+\alpha}{|3-\alpha|}\right)^2
+  e^{-2\omega_\alpha t} \|u\|_{\mathcal{H}}^2.$$ -/
+theorem tadpolePropagator_discreteSpectralSubspace (α L : ℝ) [Fact (0 < L)]
+    (hα : 1 < α ∧ α ≠ 3) {u : EnergySpace L} (hu : u ∈ discreteSpectralSubspace α L hα)
+    {t : ℝ} (ht : 0 ≤ t) :
+    tadpolePropagator α L (by linarith [hα.1]) t u ∈ discreteSpectralSubspace α L hα ∧
+      ‖tadpolePropagator α L (by linarith [hα.1]) t u‖ ^ 2 ≤
+        ((1 + α) / |3 - α|) ^ 2 * Real.exp (-2 * decayRate α L * t) * ‖u‖ ^ 2 ∧
+      ‖tadpolePropagator α L (by linarith [hα.1]) t u‖ ≤
+        ((1 + α) / |3 - α|) * Real.exp (-decayRate α L * t) * ‖u‖ := by
+  classical
+  have hL : 0 < L := Fact.out
+  have hα0 : 0 ≤ α := by linarith [hα.1]
+  let S_pa : Set (EnergySpace L) := Set.range fun n : ℤ ↦
+    (eigenvectorSigmaPAlphaNorm α L hα n : EnergySpace L)
+  have hdecomp : ∀ w ∈ Submodule.span ℂ S_pa,
+      ∃ (s : Finset ℤ) (c : ℤ → ℂ),
+        w = ∑ n ∈ s, c n • (eigenvectorSigmaPAlphaNorm α L hα n : EnergySpace L) := by
+    intro w hw
+    refine Submodule.span_induction (fun z hz ↦ ?_) ⟨∅, 0, by simp⟩
+      (fun a b _ _ ha hb ↦ ?_) (fun r a _ ha ↦ ?_) hw
+    · obtain ⟨n, rfl⟩ := hz
+      exact ⟨{n}, fun _ ↦ 1, by simp⟩
+    · obtain ⟨s₁, c₁, rfl⟩ := ha
+      obtain ⟨s₂, c₂, rfl⟩ := hb
+      refine ⟨s₁ ∪ s₂, fun n ↦ (if n ∈ s₁ then c₁ n else 0) + (if n ∈ s₂ then c₂ n else 0), ?_⟩
+      simp_rw [add_smul, Finset.sum_add_distrib]
+      congr 1
+      · rw [← Finset.sum_subset Finset.subset_union_left (fun n _ hn ↦ by simp [hn])]
+        refine Finset.sum_congr rfl fun n hn ↦ by simp [hn]
+      · rw [← Finset.sum_subset Finset.subset_union_right (fun n _ hn ↦ by simp [hn])]
+        refine Finset.sum_congr rfl fun n hn ↦ by simp [hn]
+    · obtain ⟨s₁, c₁, rfl⟩ := ha
+      refine ⟨s₁, fun n ↦ r * c₁ n, ?_⟩
+      rw [Finset.smul_sum]
+      refine Finset.sum_congr rfl fun n _ ↦ ?_
+      rw [smul_smul]
+  have hseq := (InnerProductSpace.isRieszSequence_iff_finset.1
+    (isRieszSequence_eigenvectorSigmaPAlphaNorm (L := L) hα)).2.2
+  have hA_pos : 0 < rieszLowerBound α L := rieszLowerBound_pos hL hα
+  have hratio : rieszUpperBound α L / rieszLowerBound α L = ((1 + α) / |3 - α|) ^ 2 :=
+    rieszUpperBound_div_rieszLowerBound hL hα
+  have hspan_prop : ∀ w ∈ Submodule.span ℂ S_pa,
+      tadpolePropagator α L hα0 t w ∈ discreteSpectralSubspace α L hα ∧
+      ‖tadpolePropagator α L hα0 t w‖ ^ 2 ≤
+        ((1 + α) / |3 - α|) ^ 2 * Real.exp (-2 * decayRate α L * t) * ‖w‖ ^ 2 := by
+    intro w hw
+    obtain ⟨s, c, rfl⟩ := hdecomp w hw
+    let d : ℤ → ℂ := fun n ↦ c n * Complex.exp (zPAlpha α L n * t)
+    have hprop : tadpolePropagator α L hα0 t
+        (∑ n ∈ s, c n • (eigenvectorSigmaPAlphaNorm α L hα n : EnergySpace L)) =
+        ∑ n ∈ s, d n • (eigenvectorSigmaPAlphaNorm α L hα n : EnergySpace L) := by
+      rw [tadpolePropagator_finset_sum]
+      refine Finset.sum_congr rfl fun n _ ↦ ?_
+      rw [tadpolePropagator_map_smul, tadpolePropagator_eigenvectorSigmaPAlphaNorm α L hα n ht,
+        smul_smul]
+    rw [hprop]
+    refine ⟨Submodule.sum_mem _ fun n _ ↦ (discreteSpectralSubspace α L hα).smul_mem _
+      (eigenvectorSigmaPAlphaNorm_mem_discreteSpectralSubspace α L hα n), ?_⟩
+    have hlow := (hseq s c).1
+    have hupp := (hseq s d).2
+    have hsum_d : ∑ n ∈ s, ‖d n‖ ^ 2 = Real.exp (-2 * decayRate α L * t) * ∑ n ∈ s, ‖c n‖ ^ 2 := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun n _ ↦ ?_
+      dsimp only [d]
+      rw [norm_mul, mul_pow, Complex.norm_exp]
+      have hre : (zPAlpha α L n * (t : ℂ)).re = -decayRate α L * t := by
+        simp [zPAlpha_re_eq, Complex.mul_re]
+      rw [hre, ← Real.exp_nat_mul]
+      have hexp_eq : (2 : ℕ) * (-decayRate α L * t) = -2 * decayRate α L * t := by
+        push_cast; ring
+      rw [hexp_eq]; ring
+    rw [hsum_d] at hupp
+    have hsum_le : ∑ n ∈ s, ‖c n‖ ^ 2 ≤
+        ‖∑ n ∈ s, c n • (eigenvectorSigmaPAlphaNorm α L hα n : EnergySpace L)‖ ^ 2 /
+          rieszLowerBound α L :=
+      (le_div_iff₀' hA_pos).2 hlow
+    have hB_pos : 0 < rieszUpperBound α L :=
+      hA_pos.trans_le (rieszLowerBound_le_rieszUpperBound hL hα)
+    have hB_nonneg : 0 ≤ rieszUpperBound α L * Real.exp (-2 * decayRate α L * t) := by
+      positivity
+    calc
+      ‖∑ n ∈ s, d n • (eigenvectorSigmaPAlphaNorm α L hα n : EnergySpace L)‖ ^ 2
+          ≤ rieszUpperBound α L *
+              (Real.exp (-2 * decayRate α L * t) * ∑ n ∈ s, ‖c n‖ ^ 2) := hupp
+      _ = (rieszUpperBound α L * Real.exp (-2 * decayRate α L * t)) * ∑ n ∈ s, ‖c n‖ ^ 2 := by
+          ring
+      _ ≤ (rieszUpperBound α L * Real.exp (-2 * decayRate α L * t)) *
+            (‖∑ n ∈ s, c n • (eigenvectorSigmaPAlphaNorm α L hα n : EnergySpace L)‖ ^ 2 /
+              rieszLowerBound α L) :=
+          mul_le_mul_of_nonneg_left hsum_le hB_nonneg
+      _ = (rieszUpperBound α L / rieszLowerBound α L) * Real.exp (-2 * decayRate α L * t) *
+            ‖∑ n ∈ s, c n • (eigenvectorSigmaPAlphaNorm α L hα n : EnergySpace L)‖ ^ 2 := by
+          ring
+      _ = ((1 + α) / |3 - α|) ^ 2 * Real.exp (-2 * decayRate α L * t) *
+            ‖∑ n ∈ s, c n • (eigenvectorSigmaPAlphaNorm α L hα n : EnergySpace L)‖ ^ 2 := by
+          rw [hratio]
+  have hu_cl : u ∈ closure (Submodule.span ℂ S_pa : Set (EnergySpace L)) := by
+    rwa [← Submodule.topologicalClosure_coe, ← discreteSpectralSubspace_def]
+  rw [Metric.mem_closure_iff] at hu_cl
+  have hex : ∀ k : ℕ, ∃ w : EnergySpace L, w ∈ Submodule.span ℂ S_pa ∧
+      dist w u < 1 / ((k : ℝ) + 1) := fun k ↦ by
+    obtain ⟨b, hb, hub⟩ := hu_cl (1 / ((k : ℝ) + 1)) (by positivity)
+    exact ⟨b, hb, dist_comm u b ▸ hub⟩
+  choose w hw_mem hw_dist using hex
+  have hw_lim : Tendsto w atTop (𝓝 u) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
+    refine ⟨N, fun k hk ↦ lt_of_lt_of_le (hw_dist k) ?_⟩
+    rw [div_le_iff₀ (by positivity)]
+    have hNk : (N : ℝ) ≤ (k : ℝ) := Nat.cast_le.2 hk
+    have h1 : 1 < (N : ℝ) * ε := (div_lt_iff₀ hε).1 hN
+    nlinarith
+  have hSw_lim : Tendsto (fun k ↦ tadpolePropagator α L hα0 t (w k)) atTop
+      (𝓝 (tadpolePropagator α L hα0 t u)) :=
+    (continuous_tadpolePropagator_state α L hα0 t).continuousAt.tendsto.comp hw_lim
+  have hmem_u : tadpolePropagator α L hα0 t u ∈ discreteSpectralSubspace α L hα := by
+    rw [discreteSpectralSubspace_def]
+    refine (Submodule.isClosed_topologicalClosure _).mem_of_tendsto hSw_lim
+      (Eventually.of_forall fun k ↦ ?_)
+    simpa only [SetLike.mem_coe, ← discreteSpectralSubspace_def] using
+      (hspan_prop (w k) (hw_mem k)).1
+  have hsq_u : ‖tadpolePropagator α L hα0 t u‖ ^ 2 ≤
+      ((1 + α) / |3 - α|) ^ 2 * Real.exp (-2 * decayRate α L * t) * ‖u‖ ^ 2 := by
+    refine le_of_tendsto_of_tendsto
+      ((continuous_norm.pow 2).continuousAt.tendsto.comp hSw_lim)
+      (tendsto_const_nhds.mul ((continuous_norm.pow 2).continuousAt.tendsto.comp hw_lim))
+      (Eventually.of_forall fun k ↦ (hspan_prop (w k) (hw_mem k)).2)
+  refine ⟨hmem_u, hsq_u, ?_⟩
+  have habs_pos : 0 < |3 - α| := abs_pos.2 (sub_ne_zero.2 hα.2.symm)
+  have hconst_nn : 0 ≤ ((1 + α) / |3 - α|) * Real.exp (-decayRate α L * t) * ‖u‖ := by
+    have : 0 ≤ 1 + α := by linarith [hα.1]
+    positivity
+  refine le_of_sq_le_sq ?_ hconst_nn
+  refine hsq_u.trans_eq ?_
+  have hexp2 : Real.exp (-2 * decayRate α L * t) = (Real.exp (-decayRate α L * t)) ^ 2 := by
+    rw [← Real.exp_nat_mul]
+    congr 1; push_cast; ring
+  rw [hexp2]
+  ring
+
+/-- Total wave energy $E(U) = \frac{1}{2} \|U\|_{\mathcal{H}}^2$ from Theorem 5.2
+(`main.tex` L1103). -/
+def waveEnergy {L : ℝ} [Fact (0 < L)] (U : EnergySpace L) : ℝ :=
+  (1 / 2 : ℝ) * ‖U‖ ^ 2
+
+theorem waveEnergy_def {L : ℝ} [Fact (0 < L)] (U : EnergySpace L) :
+    waveEnergy U = (1 / 2 : ℝ) * ‖U‖ ^ 2 := by
+  unfold waveEnergy; rfl
+
+theorem waveEnergy_nonneg {L : ℝ} [Fact (0 < L)] (U : EnergySpace L) : 0 ≤ waveEnergy U := by
+  rw [waveEnergy_def]; positivity
+
+private theorem starProjection_embeddedSpectralSubspace_eq (α L : ℝ) [Fact (0 < L)]
+    (hα : 1 < α ∧ α ≠ 3) {x y : EnergySpace L} (hx : x ∈ discreteSpectralSubspace α L hα)
+    (hy : y ∈ embeddedSpectralSubspace L) :
+    (embeddedSpectralSubspace L).starProjection (x + y) = y ∧
+      (x + y) - (embeddedSpectralSubspace L).starProjection (x + y) = x := by
+  have hx_orth : x ∈ (embeddedSpectralSubspace L)ᗮ :=
+    (orthogonal_discreteSpectralSubspace_embeddedSpectralSubspace α L hα) hx
+  have hpx : (embeddedSpectralSubspace L).starProjection x = 0 :=
+    (Submodule.starProjection_apply_eq_zero_iff (embeddedSpectralSubspace L)).2 hx_orth
+  have hpy : (embeddedSpectralSubspace L).starProjection y = y := by
+    have h1 := Submodule.orthogonalProjectionOnto_mem_subspace_eq_self ⟨y, hy⟩
+    exact congrArg Subtype.val h1
+  have hp : (embeddedSpectralSubspace L).starProjection (x + y) = y := by
+    rw [map_add, hpx, hpy, zero_add]
+  exact ⟨hp, by rw [hp, add_sub_cancel_right]⟩
+
+/-- **Theorem 2.2(3) & Theorem 5.2(2) (`\label{energyen}`, `\label{energy}`,
+`\label{optimaldecay}`, repaired energy estimate)**: for $L > 0$, $\alpha \in (1, 3) \cup
+(3, \infty)$, $U_0 \in \mathcal{H}_{p,\alpha} \oplus \mathcal{H}_p$, and
+$U_0^p := \mathrm{proj}_{\mathcal{H}_p} U_0$, we have for all $t \ge 0$:
+- $E^p(t) = E^p(0)$,
+- $E(t) = E^p(t) + E^{p,\alpha}(t)$,
+- $E^{p,\alpha}(t) \le \left(\frac{1+\alpha}{|3-\alpha|}\right)^2 e^{-2\omega_\alpha t}
+  E^{p,\alpha}(0)$,
+- $\lim_{t \to +\infty} E(t) = E^p(0)$. -/
+theorem energy_decay_repaired (α L : ℝ) [Fact (0 < L)] (hα : 1 < α ∧ α ≠ 3)
+    {U₀ : EnergySpace L}
+    (hU₀ : U₀ ∈ discreteSpectralSubspace α L hα ⊔ embeddedSpectralSubspace L) :
+    let U₀p := (embeddedSpectralSubspace L).starProjection U₀
+    let hα0 : 0 ≤ α := by linarith [hα.1]
+    (U₀p ∈ embeddedSpectralSubspace L ∧ U₀ - U₀p ∈ discreteSpectralSubspace α L hα) ∧
+    (∀ t : ℝ, 0 ≤ t →
+      waveEnergy (tadpolePropagator α L hα0 t U₀p) = waveEnergy U₀p ∧
+      waveEnergy (tadpolePropagator α L hα0 t U₀) =
+        waveEnergy (tadpolePropagator α L hα0 t U₀p) +
+          waveEnergy (tadpolePropagator α L hα0 t (U₀ - U₀p)) ∧
+      waveEnergy (tadpolePropagator α L hα0 t (U₀ - U₀p)) ≤
+        ((1 + α) / |3 - α|) ^ 2 * Real.exp (-2 * decayRate α L * t) * waveEnergy (U₀ - U₀p)) ∧
+    Tendsto (fun t ↦ waveEnergy (tadpolePropagator α L hα0 t U₀)) atTop (𝓝 (waveEnergy U₀p)) := by
+  intro U₀p hα0
+  have hL : 0 < L := Fact.out
+  obtain ⟨x, hx, y, hy, hxy⟩ := Submodule.mem_sup.1 hU₀
+  have hproj := starProjection_embeddedSpectralSubspace_eq α L hα hx hy
+  have hU₀p_eq : U₀p = y := by
+    dsimp only [U₀p]; rw [← hxy]; exact hproj.1
+  have hsub_eq : U₀ - U₀p = x := by
+    rw [hU₀p_eq, ← hxy]; exact add_sub_cancel_right x y
+  have hmem : U₀p ∈ embeddedSpectralSubspace L ∧ U₀ - U₀p ∈ discreteSpectralSubspace α L hα :=
+    ⟨hU₀p_eq ▸ hy, hsub_eq ▸ hx⟩
+  have hstep : ∀ t : ℝ, 0 ≤ t →
+      waveEnergy (tadpolePropagator α L hα0 t U₀p) = waveEnergy U₀p ∧
+      waveEnergy (tadpolePropagator α L hα0 t U₀) =
+        waveEnergy (tadpolePropagator α L hα0 t U₀p) +
+          waveEnergy (tadpolePropagator α L hα0 t (U₀ - U₀p)) ∧
+      waveEnergy (tadpolePropagator α L hα0 t (U₀ - U₀p)) ≤
+        ((1 + α) / |3 - α|) ^ 2 * Real.exp (-2 * decayRate α L * t) * waveEnergy (U₀ - U₀p) := by
+    intro t ht
+    obtain ⟨hSy_mem, hSy_norm⟩ := tadpolePropagator_embeddedSpectralSubspace α L hα0 hy ht
+    obtain ⟨hSx_mem, hSx_sq, _⟩ := tadpolePropagator_discreteSpectralSubspace α L hα hx ht
+    have hEp : waveEnergy (tadpolePropagator α L hα0 t U₀p) = waveEnergy U₀p := by
+      rw [waveEnergy_def, waveEnergy_def, hU₀p_eq, hSy_norm]
+    have horth_t : ⟪tadpolePropagator α L hα0 t y, tadpolePropagator α L hα0 t x⟫_ℂ = 0 := by
+      rw [← inner_conj_symm]
+      have h0 := (Submodule.isOrtho_iff_inner_eq.1
+        (orthogonal_discreteSpectralSubspace_embeddedSpectralSubspace α L hα))
+        _ hSx_mem _ hSy_mem
+      rw [h0, map_zero]
+    have hsplit : tadpolePropagator α L hα0 t U₀ =
+        tadpolePropagator α L hα0 t y + tadpolePropagator α L hα0 t x := by
+      rw [← hxy, add_comm, tadpolePropagator_map_add]
+    have hE_sum : waveEnergy (tadpolePropagator α L hα0 t U₀) =
+        waveEnergy (tadpolePropagator α L hα0 t U₀p) +
+          waveEnergy (tadpolePropagator α L hα0 t (U₀ - U₀p)) := by
+      rw [waveEnergy_def, waveEnergy_def, waveEnergy_def, hsub_eq, hU₀p_eq, hsplit,
+        norm_add_sq (𝕜 := ℂ), horth_t]
+      simp; ring
+    have hEpa : waveEnergy (tadpolePropagator α L hα0 t (U₀ - U₀p)) ≤
+        ((1 + α) / |3 - α|) ^ 2 * Real.exp (-2 * decayRate α L * t) * waveEnergy (U₀ - U₀p) := by
+      rw [waveEnergy_def, waveEnergy_def, hsub_eq]
+      linarith
+    exact ⟨hEp, hE_sum, hEpa⟩
+  refine ⟨hmem, hstep, ?_⟩
+  have hω : 0 < decayRate α L := decayRate_pos hL hα.1 hα.2
+  have hexp_lim : Tendsto (fun t : ℝ ↦
+      ((1 + α) / |3 - α|) ^ 2 * Real.exp (-2 * decayRate α L * t) * waveEnergy (U₀ - U₀p))
+      atTop (𝓝 0) := by
+    have hlin : Tendsto (fun t : ℝ ↦ (-2 * decayRate α L) * t) atTop atBot :=
+      Tendsto.const_mul_atTop_of_neg (by linarith) tendsto_id
+    have hexp0 : Tendsto (fun t : ℝ ↦ Real.exp (-2 * decayRate α L * t)) atTop (𝓝 0) :=
+      Real.tendsto_exp_atBot.comp hlin
+    simpa using (tendsto_const_nhds.mul hexp0).mul tendsto_const_nhds
+  have hEpa_lim : Tendsto (fun t ↦ waveEnergy (tadpolePropagator α L hα0 t (U₀ - U₀p)))
+      atTop (𝓝 0) :=
+    squeeze_zero' (Eventually.of_forall fun _ ↦ waveEnergy_nonneg _)
+      (eventually_ge_atTop (0 : ℝ) |>.mono fun t ht ↦ (hstep t ht).2.2) hexp_lim
+  have htot := tendsto_const_nhds (x := waveEnergy U₀p) |>.add hEpa_lim
+  rw [add_zero] at htot
+  refine htot.congr' (eventually_ge_atTop (0 : ℝ) |>.mono fun t ht ↦ ?_)
+  dsimp only
+  rw [(hstep t ht).2.1, (hstep t ht).1]
+
+/-- **Theorem 2.2(3) & Theorem 5.2(2) (repaired state convergence in $\mathcal{H}$)**:
+for $U_0 \in \mathcal{H}_{p,\alpha} \oplus \mathcal{H}_p$ and
+$U_0^p := \mathrm{proj}_{\mathcal{H}_p} U_0$, $U(t) - e^{t\mathcal{A}_\alpha} U_0^p \to 0$
+exponentially in $\mathcal{H}$ as $t \to +\infty$. -/
+theorem state_decay_repaired (α L : ℝ) [Fact (0 < L)] (hα : 1 < α ∧ α ≠ 3)
+    {U₀ : EnergySpace L}
+    (hU₀ : U₀ ∈ discreteSpectralSubspace α L hα ⊔ embeddedSpectralSubspace L) :
+    let U₀p := (embeddedSpectralSubspace L).starProjection U₀
+    let hα0 : 0 ≤ α := by linarith [hα.1]
+    (∀ t : ℝ, 0 ≤ t →
+      ‖tadpolePropagator α L hα0 t U₀ - tadpolePropagator α L hα0 t U₀p‖ ≤
+        ((1 + α) / |3 - α|) * Real.exp (-decayRate α L * t) * ‖U₀ - U₀p‖) ∧
+    Tendsto (fun t ↦ ‖tadpolePropagator α L hα0 t U₀ - tadpolePropagator α L hα0 t U₀p‖)
+      atTop (𝓝 0) ∧
+    (U₀ ∈ discreteSpectralSubspace α L hα →
+      Tendsto (fun t ↦ tadpolePropagator α L hα0 t U₀) atTop (𝓝 0)) := by
+  intro U₀p hα0
+  have hL : 0 < L := Fact.out
+  obtain ⟨_, hx_mem⟩ := (energy_decay_repaired α L hα hU₀).1
+  have hbound : ∀ t : ℝ, 0 ≤ t →
+      ‖tadpolePropagator α L hα0 t U₀ - tadpolePropagator α L hα0 t U₀p‖ ≤
+        ((1 + α) / |3 - α|) * Real.exp (-decayRate α L * t) * ‖U₀ - U₀p‖ := by
+    intro t ht
+    rw [← tadpolePropagator_map_sub]
+    exact (tadpolePropagator_discreteSpectralSubspace α L hα hx_mem ht).2.2
+  have hω : 0 < decayRate α L := decayRate_pos hL hα.1 hα.2
+  have hexp_lim : Tendsto (fun t : ℝ ↦
+      ((1 + α) / |3 - α|) * Real.exp (-decayRate α L * t) * ‖U₀ - U₀p‖) atTop (𝓝 0) := by
+    have hlin : Tendsto (fun t : ℝ ↦ (-decayRate α L) * t) atTop atBot :=
+      Tendsto.const_mul_atTop_of_neg (by linarith) tendsto_id
+    have hexp0 : Tendsto (fun t : ℝ ↦ Real.exp (-decayRate α L * t)) atTop (𝓝 0) :=
+      Real.tendsto_exp_atBot.comp hlin
+    simpa using (tendsto_const_nhds.mul hexp0).mul tendsto_const_nhds
+  have hnorm_lim : Tendsto
+      (fun t ↦ ‖tadpolePropagator α L hα0 t U₀ - tadpolePropagator α L hα0 t U₀p‖)
+      atTop (𝓝 0) :=
+    squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _)
+      (eventually_ge_atTop (0 : ℝ) |>.mono fun t ht ↦ hbound t ht) hexp_lim
+  refine ⟨hbound, hnorm_lim, fun hu_pa ↦ ?_⟩
+  have hproj0 : U₀p = 0 := by
+    have h1 := starProjection_embeddedSpectralSubspace_eq α L hα hu_pa
+      (embeddedSpectralSubspace L).zero_mem
+    simpa [U₀p] using h1.1
+  have heq : (fun t ↦ ‖tadpolePropagator α L hα0 t U₀‖) =
+      fun t ↦ ‖tadpolePropagator α L hα0 t U₀ - tadpolePropagator α L hα0 t U₀p‖ := by
+    ext1 t; rw [hproj0, tadpolePropagator_map_zero, sub_zero]
+  rw [tendsto_zero_iff_norm_tendsto_zero, heq]
+  exact hnorm_lim
+
+/-- **Optimality of the exponential decay rate $2\omega_\alpha$**:
+1. Along the ground discrete eigenmode $\Psi_0 \in \mathcal{H}_{p,\alpha}$,
+   $E(\Psi_0) = \frac{1}{2} > 0$ and $E(e^{t\mathcal{A}_\alpha} \Psi_0) = e^{-2\omega_\alpha t}
+   E(\Psi_0)$ for all $t \ge 0$.
+2. No strictly larger rate $\mu > 2\omega_\alpha$ can bound $E(e^{t\mathcal{A}_\alpha}\Psi_0)$
+   for all $t \ge 0$. -/
+theorem energy_decay_rate_optimal (α L : ℝ) [Fact (0 < L)] (hα : 1 < α ∧ α ≠ 3) :
+    let Ψ₀ : EnergySpace L := (eigenvectorSigmaPAlphaNorm α L hα 0 : EnergySpace L)
+    let hα0 : 0 ≤ α := by linarith [hα.1]
+    waveEnergy Ψ₀ = 1 / 2 ∧
+    (∀ t : ℝ, 0 ≤ t →
+      waveEnergy (tadpolePropagator α L hα0 t Ψ₀) =
+        Real.exp (-2 * decayRate α L * t) * waveEnergy Ψ₀) ∧
+    (∀ (μ C : ℝ), 2 * decayRate α L < μ → 0 ≤ C →
+      ∃ t : ℝ, 0 ≤ t ∧ C * Real.exp (-μ * t) * waveEnergy Ψ₀ <
+        waveEnergy (tadpolePropagator α L hα0 t Ψ₀)) := by
+  intro Ψ₀ hα0
+  have hE₀ : waveEnergy Ψ₀ = 1 / 2 := by
+    rw [waveEnergy_def]
+    dsimp only [Ψ₀]
+    rw [norm_eigenvectorSigmaPAlphaNorm hα 0]
+    norm_num
+  have hexact : ∀ t : ℝ, 0 ≤ t →
+      waveEnergy (tadpolePropagator α L hα0 t Ψ₀) =
+        Real.exp (-2 * decayRate α L * t) * waveEnergy Ψ₀ := by
+    intro t ht
+    rw [waveEnergy_def, waveEnergy_def]
+    dsimp only [Ψ₀]
+    rw [tadpolePropagator_eigenvectorSigmaPAlphaNorm α L hα 0 ht, norm_smul, mul_pow,
+      Complex.norm_exp]
+    have hre : (zPAlpha α L 0 * (t : ℂ)).re = -decayRate α L * t := by
+      simp [zPAlpha_re_eq, Complex.mul_re]
+    rw [hre, ← Real.exp_nat_mul]
+    have hexp_eq : (2 : ℕ) * (-decayRate α L * t) = -2 * decayRate α L * t := by
+      push_cast; ring
+    rw [hexp_eq]; ring
+  refine ⟨hE₀, hexact, fun μ C hμ _ ↦ ?_⟩
+  have hdiff : 0 < μ - 2 * decayRate α L := sub_pos.2 hμ
+  have hlim : Tendsto (fun t : ℝ ↦ Real.exp ((μ - 2 * decayRate α L) * t)) atTop atTop :=
+    Real.tendsto_exp_atTop.comp (Tendsto.const_mul_atTop hdiff tendsto_id)
+  obtain ⟨t, ht0, htC⟩ := ((eventually_ge_atTop (0 : ℝ)).and
+    (hlim.eventually (eventually_gt_atTop C))).exists
+  refine ⟨t, ht0, ?_⟩
+  rw [hexact t ht0, hE₀]
+  have hexp_split : Real.exp (-2 * decayRate α L * t) =
+      Real.exp ((μ - 2 * decayRate α L) * t) * Real.exp (-μ * t) := by
+    rw [← Real.exp_add]; congr 1; ring
+  rw [hexp_split]
+  have hpos : 0 < Real.exp (-μ * t) * (1 / 2 : ℝ) := by positivity
+  nlinarith
+
+/-! ### 5. Source Discrepancy Counterexamples and Non-Degenerate Witnesses -/
+
+/-- **Erratum counterexample for Theorem 2.2(3) & Theorem 5.2(2) (`main.tex` L334–336,
+L1110–1111)**: at $L = 1, \alpha = 2$, taking $U_0 = U_1 \in \mathcal{H}_p \setminus \{0\}$ gives
+$U_0^p = U_0 \ne 0$, and $U(t) = e^{2\pi i t} U_0$ oscillates perpetually with
+$\|U(k + 1/2) - U_0^p\|_{\mathcal{H}} = 2\|U_0\|_{\mathcal{H}} > 0$ for all $k \in \mathbb{N}$, so
+$U(t)$ does not converge in $\mathcal{H}$ to the static vector $U_0^p$. -/
+theorem erratum_thm52_static_limit_false :
+    let α : ℝ := 2
+    let hα : 1 < α ∧ α ≠ 3 := ⟨by norm_num, by norm_num⟩
+    let hα0 : 0 ≤ α := by norm_num
+    let U₀ : EnergySpace 1 := (eigenvectorSigmaP α 1 1 : EnergySpace 1)
+    let U₀p := (embeddedSpectralSubspace 1).starProjection U₀
+    U₀ ∈ discreteSpectralSubspace α 1 hα ⊔ embeddedSpectralSubspace 1 ∧
+      U₀p = U₀ ∧
+      U₀ ≠ 0 ∧
+      (∀ k : ℕ, ∃ t : ℝ, (k : ℝ) ≤ t ∧
+        ‖tadpolePropagator α 1 hα0 t U₀ - U₀p‖ = 2 * ‖U₀‖ ∧ 0 < 2 * ‖U₀‖) ∧
+      ¬ Tendsto (fun t ↦ tadpolePropagator α 1 hα0 t U₀) atTop (𝓝 U₀p) := by
+  intro α hα hα0 U₀ U₀p
+  have hU₀_mem : U₀ ∈ embeddedSpectralSubspace 1 :=
+    eigenvectorSigmaP_mem_embeddedSpectralSubspace α 1 (by decide)
+  have hU₀_sup : U₀ ∈ discreteSpectralSubspace α 1 hα ⊔ embeddedSpectralSubspace 1 :=
+    Submodule.mem_sup_right hU₀_mem
+  have hproj : U₀p = U₀ :=
+    congrArg Subtype.val (Submodule.orthogonalProjectionOnto_mem_subspace_eq_self ⟨U₀, hU₀_mem⟩)
+  have hU₀_ne : U₀ ≠ 0 := eigenvectorSigmaP_ne_zero α 1 (by decide)
+  have hosc : ∀ k : ℕ, ∃ t : ℝ, (k : ℝ) ≤ t ∧
+      ‖tadpolePropagator α 1 hα0 t U₀ - U₀p‖ = 2 * ‖U₀‖ ∧ 0 < 2 * ‖U₀‖ := by
+    intro k
+    refine ⟨(k : ℝ) + 1 / 2, by linarith, ?_, mul_pos two_pos (norm_pos_iff.2 hU₀_ne)⟩
+    have ht0 : 0 ≤ (k : ℝ) + 1 / 2 := by positivity
+    dsimp only [U₀]
+    rw [hproj, tadpolePropagator_eigenvectorSigmaP α 1 hα0 1 ht0]
+    have hexp : Complex.exp (zP 1 1 * (((k : ℝ) + 1 / 2 : ℝ) : ℂ)) = -1 := by
+      rw [zP_def]
+      have harg : ((2 * Real.pi * ((1 : ℤ) : ℝ) / (1 : ℝ) : ℝ) : ℂ) * Complex.I *
+          (((k : ℝ) + 1 / 2 : ℝ) : ℂ) =
+          Real.pi * Complex.I + (((k : ℤ) : ℂ) * (2 * Real.pi * Complex.I)) := by
+        push_cast; ring
+      rw [harg, Complex.exp_add, Complex.exp_pi_mul_I, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+    rw [hexp, neg_one_smul, ← neg_add', norm_neg, ← two_smul ℂ, norm_smul,
+      Complex.norm_ofNat]
+  refine ⟨hU₀_sup, hproj, hU₀_ne, hosc, fun hlim ↦ ?_⟩
+  rw [Metric.tendsto_atTop] at hlim
+  obtain ⟨N, hN⟩ := hlim ‖U₀‖ (norm_pos_iff.2 hU₀_ne)
+  obtain ⟨n, hn⟩ := exists_nat_ge N
+  obtain ⟨t, htN, hdist, _⟩ := hosc n
+  have hlt := hN t (le_trans hn htN)
+  rw [dist_eq_norm, hdist] at hlt
+  linarith [norm_pos_iff.2 hU₀_ne]
+
+/-- **Erratum counterexample for Theorem 5.2(2) (`main.tex` L1114, eq. `(5.1)`
+`\label{optimaldecay}`)**: at $L = 1, \alpha = 2$, the non-orthogonal combination
+$U_0 = \Psi_0 - \overline{\langle \Psi_0, \Psi_1 \rangle}\Psi_1 \in \mathcal{H}_{p,2}$ has
+$U_0^p = 0$ and violates the constant-free bound
+$E^{p,\alpha}(t) \le e^{-2\omega_\alpha t} E^{p,\alpha}(0)$ at $t = 1/2$. -/
+theorem erratum_thm52_constant_free_decay_false :
+    let α : ℝ := 2
+    let hα : 1 < α ∧ α ≠ 3 := ⟨by norm_num, by norm_num⟩
+    let hα0 : 0 ≤ α := by norm_num
+    let Ψ₀ : EnergySpace 1 := (eigenvectorSigmaPAlphaNorm α 1 hα 0 : EnergySpace 1)
+    let Ψ₁ : EnergySpace 1 := (eigenvectorSigmaPAlphaNorm α 1 hα 1 : EnergySpace 1)
+    let U₀ : EnergySpace 1 := Ψ₀ - starRingEnd ℂ ⟪Ψ₀, Ψ₁⟫_ℂ • Ψ₁
+    let U₀p := (embeddedSpectralSubspace 1).starProjection U₀
+    U₀ ∈ discreteSpectralSubspace α 1 hα ∧
+      U₀p = 0 ∧
+      Real.exp (-2 * decayRate α 1 * (1 / 2)) * waveEnergy (U₀ - U₀p) <
+        waveEnergy (tadpolePropagator α 1 hα0 (1 / 2) (U₀ - U₀p)) := by
+  intro α hα hα0 Ψ₀ Ψ₁ U₀ U₀p
+  have hU₀_mem : U₀ ∈ discreteSpectralSubspace α 1 hα :=
+    (discreteSpectralSubspace α 1 hα).sub_mem
+      (eigenvectorSigmaPAlphaNorm_mem_discreteSpectralSubspace α 1 hα 0)
+      ((discreteSpectralSubspace α 1 hα).smul_mem _
+        (eigenvectorSigmaPAlphaNorm_mem_discreteSpectralSubspace α 1 hα 1))
+  have hproj0 : U₀p = 0 := by
+    have h1 := starProjection_embeddedSpectralSubspace_eq α 1 hα hU₀_mem
+      (embeddedSpectralSubspace 1).zero_mem
+    simpa [U₀p] using h1.1
+  have hsub : U₀ - U₀p = U₀ := by rw [hproj0, sub_zero]
+  have ht0 : (0 : ℝ) ≤ 1 / 2 := by norm_num
+  have hL1 : (0 : ℝ) < 1 := zero_lt_one
+  have hα_lt : α < 3 := by norm_num
+  let r : ℝ := Real.exp (-decayRate α 1 * (1 / 2))
+  have hexp0 : Complex.exp (zPAlpha α 1 0 * ((1 / 2 : ℝ) : ℂ)) = (r : ℂ) := by
+    rw [zPAlpha_lt_three hα_lt 0]
+    simp only [Int.cast_zero, mul_zero, zero_div, Complex.ofReal_zero, zero_mul, add_zero,
+      ← Complex.ofReal_neg, ← Complex.ofReal_mul, ← Complex.ofReal_exp, r]
+  have hexp1 : Complex.exp (zPAlpha α 1 1 * ((1 / 2 : ℝ) : ℂ)) = -(r : ℂ) := by
+    rw [zPAlpha_lt_three hα_lt 1]
+    have harg : (-((decayRate α 1 : ℝ) : ℂ) +
+        ((2 * Real.pi * ((1 : ℤ) : ℝ) / (1 : ℝ) : ℝ) : ℂ) * Complex.I) *
+        ((1 / 2 : ℝ) : ℂ) =
+        ((-decayRate α 1 * (1 / 2) : ℝ) : ℂ) + Real.pi * Complex.I := by
+      push_cast; ring
+    rw [harg, Complex.exp_add, Complex.exp_pi_mul_I, ← Complex.ofReal_exp]
+    simp [r]
+  have hSU₀ : tadpolePropagator α 1 hα0 (1 / 2) U₀ =
+      (r : ℂ) • (Ψ₀ + starRingEnd ℂ ⟪Ψ₀, Ψ₁⟫_ℂ • Ψ₁) := by
+    dsimp only [U₀, Ψ₀, Ψ₁]
+    rw [tadpolePropagator_map_sub, tadpolePropagator_map_smul,
+      tadpolePropagator_eigenvectorSigmaPAlphaNorm α 1 hα 0 ht0,
+      tadpolePropagator_eigenvectorSigmaPAlphaNorm α 1 hα 1 ht0,
+      hexp0, hexp1, smul_smul, mul_neg, neg_smul, sub_neg_eq_add,
+      mul_comm _ (r : ℂ), ← smul_smul, ← smul_add]
+  have hnorm_SU₀ : ‖tadpolePropagator α 1 hα0 (1 / 2) U₀‖ ^ 2 =
+      Real.exp (-2 * decayRate α 1 * (1 / 2)) * ‖Ψ₀ + starRingEnd ℂ ⟪Ψ₀, Ψ₁⟫_ℂ • Ψ₁‖ ^ 2 := by
+    rw [hSU₀, norm_smul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_nonneg _), mul_pow]
+    have hr2 : r ^ 2 = Real.exp (-2 * decayRate α 1 * (1 / 2)) := by
+      dsimp only [r]
+      rw [← Real.exp_nat_mul]
+      congr 1; push_cast; ring
+    rw [hr2]
+  have hdiff_norms : ‖Ψ₀ + starRingEnd ℂ ⟪Ψ₀, Ψ₁⟫_ℂ • Ψ₁‖ ^ 2 -
+      ‖Ψ₀ - starRingEnd ℂ ⟪Ψ₀, Ψ₁⟫_ℂ • Ψ₁‖ ^ 2 = 4 * ‖⟪Ψ₀, Ψ₁⟫_ℂ‖ ^ 2 := by
+    rw [norm_add_sq (𝕜 := ℂ), norm_sub_sq (𝕜 := ℂ), inner_smul_right]
+    have hconj : starRingEnd ℂ ⟪Ψ₀, Ψ₁⟫_ℂ * ⟪Ψ₀, Ψ₁⟫_ℂ = ((‖⟪Ψ₀, Ψ₁⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
+      simpa [Complex.ofReal_pow] using Complex.conj_mul' ⟪Ψ₀, Ψ₁⟫_ℂ
+    rw [hconj]; simp only [RCLike.re_to_complex, Complex.ofReal_re]
+    ring
+  have hinner_ne : ⟪Ψ₀, Ψ₁⟫_ℂ ≠ 0 := by
+    dsimp only [Ψ₀, Ψ₁]
+    rw [inner_eigenvectorSigmaPAlphaNorm (L := 1) hα 0 1]
+    have hω : 0 < decayRate α 1 := decayRate_pos hL1 hα.1 hα.2
+    have hz0 : zPAlpha α 1 0 ≠ 0 := zPAlpha_ne_zero hL1 hα 0
+    have hz1 : zPAlpha α 1 1 ≠ 0 := zPAlpha_ne_zero hL1 hα 1
+    have hden : (decayRate α 1 : ℂ) +
+        ((Real.pi * ((0 - 1 : ℤ) : ℝ) / (1 : ℝ) : ℝ) : ℂ) * Complex.I ≠ 0 := by
+      intro h0
+      have hre := congrArg Complex.re h0
+      simp at hre
+      linarith
+    exact mul_ne_zero
+      (mul_ne_zero
+        (div_ne_zero ((map_ne_zero _).2 hz0)
+          (Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 hz0)))
+        (div_ne_zero hz1 (Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 hz1))))
+      (div_ne_zero (Complex.ofReal_ne_zero.2 hω.ne') hden)
+  refine ⟨hU₀_mem, hproj0, ?_⟩
+  rw [hsub, waveEnergy_def, waveEnergy_def, hnorm_SU₀]
+  have hexp_pos : 0 < Real.exp (-2 * decayRate α 1 * (1 / 2)) := Real.exp_pos _
+  have hγ_pos : 0 < ‖⟪Ψ₀, Ψ₁⟫_ℂ‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.2 hinner_ne)
+  have hstrict : ‖U₀‖ ^ 2 < ‖Ψ₀ + starRingEnd ℂ ⟪Ψ₀, Ψ₁⟫_ℂ • Ψ₁‖ ^ 2 := by
+    dsimp only [U₀]; linarith
+  nlinarith
+
+/-- **Unconditional non-degenerate witness for Theorem 2.1, Corollary 5.1, and `(2.3)`**:
+at $L = 1, \alpha = 2$, $U_0 = \Psi_0 \in \mathcal{D}(\mathcal{A}_2) \setminus \{0\}$ simultaneously
+inhabits the standing hypotheses with nontrivial discrete spectrum and nontrivial classical
+evolution. -/
+theorem witness_semigroup_and_spectrum :
+    ∃ (α L : ℝ) (_ : Fact (0 < L)) (hα : 0 ≤ α) (U₀ : (tadpoleOp α L).domain),
+      (U₀ : EnergySpace L) ≠ 0 ∧
+      (zPAlpha α L 0 ∈ sigmaPAlpha α L) ∧
+      (tadpoleOp α L).spectrum =
+        (Set.range fun lam : ℝ ↦ (lam : ℂ) * Complex.I) ∪ sigmaPAlpha α L ∧
+      ‖tadpolePropagator α L hα 1 U₀‖ ^ 2 - ‖(U₀ : EnergySpace L)‖ ^ 2 =
+        -2 * α * ∫ s in (0 : ℝ)..(1 : ℝ),
+          ‖(domVH ⟨tadpolePropagator α L hα s U₀,
+            tadpolePropagator_mem_domain α L hα s U₀.2⟩).trace‖ ^ 2 := by
+  have hα : 1 < (2 : ℝ) ∧ (2 : ℝ) ≠ 3 := ⟨by norm_num, by norm_num⟩
+  let U₀ := eigenvectorSigmaPAlphaNorm 2 1 hα 0
+  refine ⟨2, 1, inferInstance, by norm_num, U₀, ?_, mem_sigmaPAlpha_iff.2 ⟨hα, 0, rfl⟩,
+    spectrum_eq (L := 1) (by norm_num),
+    energy_identity 2 1 (by norm_num) U₀ zero_le_one⟩
+  intro h0
+  have hn := norm_eigenvectorSigmaPAlphaNorm (L := 1) hα 0
+  rw [h0, norm_zero] at hn
+  exact zero_ne_one hn
+
+/-- **Unconditional non-degenerate witness for Theorems 2.2, 4.3, and 5.2 in $\alpha \in (1, 3)$**:
+at $L = 1, \alpha = 2$, $U_0 = \Psi_0 + \Phi_1 \in \mathcal{H}_{p,2} \oplus \mathcal{H}_1$ has
+both $U_0^p \ne 0$ and $U_0 - U_0^p \ne 0$ and satisfies the Riesz basis, orthogonality, spectral
+abscissa, and repaired energy/state decay estimates. -/
+theorem witness_energy_decay_subOneThree :
+    ∃ (α L : ℝ) (_ : Fact (0 < L)) (hα : 1 < α ∧ α ≠ 3) (U₀ : EnergySpace L),
+      1 < α ∧ α < 3 ∧
+      U₀ ∈ discreteSpectralSubspace α L hα ⊔ embeddedSpectralSubspace L ∧
+      U₀ ≠ 0 ∧
+      (embeddedSpectralSubspace L).starProjection U₀ ≠ 0 ∧
+      U₀ - (embeddedSpectralSubspace L).starProjection U₀ ≠ 0 ∧
+      InnerProductSpace.IsRieszBasis ℂ (discreteBasisVec α L hα)
+        (rieszLowerBound α L) (rieszUpperBound α L) ∧
+      discreteSpectralSubspace α L hα ⟂ embeddedSpectralSubspace L ∧
+      sSup (Complex.re '' sigmaPAlpha α L) = -decayRate α L ∧
+      waveEnergy (tadpolePropagator α L (by linarith [hα.1]) 1
+        (U₀ - (embeddedSpectralSubspace L).starProjection U₀)) ≤
+        ((1 + α) / |3 - α|) ^ 2 * Real.exp (-2 * decayRate α L * 1) *
+          waveEnergy (U₀ - (embeddedSpectralSubspace L).starProjection U₀) := by
+  have hα : 1 < (2 : ℝ) ∧ (2 : ℝ) ≠ 3 := ⟨by norm_num, by norm_num⟩
+  set x : EnergySpace 1 := (eigenvectorSigmaPAlphaNorm 2 1 hα 0 : EnergySpace 1)
+  set y : EnergySpace 1 := (eigenvectorSigmaP 2 1 1 : EnergySpace 1)
+  have hx : x ∈ discreteSpectralSubspace 2 1 hα :=
+    eigenvectorSigmaPAlphaNorm_mem_discreteSpectralSubspace 2 1 hα 0
+  have hy : y ∈ embeddedSpectralSubspace 1 :=
+    eigenvectorSigmaP_mem_embeddedSpectralSubspace 2 1 (by decide)
+  have hproj := starProjection_embeddedSpectralSubspace_eq 2 1 hα hx hy
+  have hx_ne : x ≠ 0 := by
+    intro h0
+    have hn := norm_eigenvectorSigmaPAlphaNorm (L := 1) hα 0
+    change ‖x‖ = 1 at hn
+    rw [h0, norm_zero] at hn
+    exact zero_ne_one hn
+  have hy_ne : y ≠ 0 := eigenvectorSigmaP_ne_zero 2 1 (by decide)
+  have hxy_ne : x + y ≠ 0 := by
+    intro h0
+    have hy0 : (embeddedSpectralSubspace 1).starProjection (x + y) = 0 := by rw [h0, map_zero]
+    exact hy_ne (hproj.1.symm.trans hy0)
+  refine ⟨2, 1, inferInstance, hα, x + y, by norm_num, by norm_num,
+    Submodule.add_mem_sup hx hy, hxy_ne, by rw [hproj.1]; exact hy_ne,
+    by rw [hproj.2]; exact hx_ne,
+    isRieszBasis_discreteSpectralSubspace hα,
+    orthogonal_discreteSpectralSubspace_embeddedSpectralSubspace 2 1 hα,
+    (sup_re_sigmaPAlpha_eq 2 1 zero_lt_one hα).2.1,
+    ((energy_decay_repaired 2 1 hα (Submodule.add_mem_sup hx hy)).2.1 1 zero_le_one).2.2⟩
+
+/-- **Unconditional non-degenerate witness for Theorems 2.2, 4.3, and 5.2 in $\alpha > 3$**:
+at $L = 1, \alpha = 4$, $U_0 = \Psi_0 + \Phi_1 \in \mathcal{H}_{p,4} \oplus \mathcal{H}_1$ has
+both $U_0^p \ne 0$ and $U_0 - U_0^p \ne 0$ and satisfies the Riesz basis, orthogonality, spectral
+abscissa, and repaired energy/state decay estimates. -/
+theorem witness_energy_decay_gtThree :
+    ∃ (α L : ℝ) (_ : Fact (0 < L)) (hα : 1 < α ∧ α ≠ 3) (U₀ : EnergySpace L),
+      3 < α ∧
+      U₀ ∈ discreteSpectralSubspace α L hα ⊔ embeddedSpectralSubspace L ∧
+      U₀ ≠ 0 ∧
+      (embeddedSpectralSubspace L).starProjection U₀ ≠ 0 ∧
+      U₀ - (embeddedSpectralSubspace L).starProjection U₀ ≠ 0 ∧
+      InnerProductSpace.IsRieszBasis ℂ (discreteBasisVec α L hα)
+        (rieszLowerBound α L) (rieszUpperBound α L) ∧
+      discreteSpectralSubspace α L hα ⟂ embeddedSpectralSubspace L ∧
+      sSup (Complex.re '' sigmaPAlpha α L) = -decayRate α L ∧
+      waveEnergy (tadpolePropagator α L (by linarith [hα.1]) 1
+        (U₀ - (embeddedSpectralSubspace L).starProjection U₀)) ≤
+        ((1 + α) / |3 - α|) ^ 2 * Real.exp (-2 * decayRate α L * 1) *
+          waveEnergy (U₀ - (embeddedSpectralSubspace L).starProjection U₀) := by
+  have hα : 1 < (4 : ℝ) ∧ (4 : ℝ) ≠ 3 := ⟨by norm_num, by norm_num⟩
+  set x : EnergySpace 1 := (eigenvectorSigmaPAlphaNorm 4 1 hα 0 : EnergySpace 1)
+  set y : EnergySpace 1 := (eigenvectorSigmaP 4 1 1 : EnergySpace 1)
+  have hx : x ∈ discreteSpectralSubspace 4 1 hα :=
+    eigenvectorSigmaPAlphaNorm_mem_discreteSpectralSubspace 4 1 hα 0
+  have hy : y ∈ embeddedSpectralSubspace 1 :=
+    eigenvectorSigmaP_mem_embeddedSpectralSubspace 4 1 (by decide)
+  have hproj := starProjection_embeddedSpectralSubspace_eq 4 1 hα hx hy
+  have hx_ne : x ≠ 0 := by
+    intro h0
+    have hn := norm_eigenvectorSigmaPAlphaNorm (L := 1) hα 0
+    change ‖x‖ = 1 at hn
+    rw [h0, norm_zero] at hn
+    exact zero_ne_one hn
+  have hy_ne : y ≠ 0 := eigenvectorSigmaP_ne_zero 4 1 (by decide)
+  have hxy_ne : x + y ≠ 0 := by
+    intro h0
+    have hy0 : (embeddedSpectralSubspace 1).starProjection (x + y) = 0 := by rw [h0, map_zero]
+    exact hy_ne (hproj.1.symm.trans hy0)
+  refine ⟨4, 1, inferInstance, hα, x + y, by norm_num,
+    Submodule.add_mem_sup hx hy, hxy_ne, by rw [hproj.1]; exact hy_ne,
+    by rw [hproj.2]; exact hx_ne,
+    isRieszBasis_discreteSpectralSubspace hα,
+    orthogonal_discreteSpectralSubspace_embeddedSpectralSubspace 4 1 hα,
+    (sup_re_sigmaPAlpha_eq 4 1 zero_lt_one hα).2.1,
+    ((energy_decay_repaired 4 1 hα (Submodule.add_mem_sup hx hy)).2.1 1 zero_le_one).2.2⟩
+
+end Papers.arxiv_2404_18295

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2404_17478"
+  description: "Lean 4 formalization of \"Correction Formulas for the Mølmer-Sørensen Gate Under Strong Driving\" (arxiv:2404.17478)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Correction Formulas for the Mølmer-Sørensen Gate Under Strong Driving"
+    authors:
+      - "Susanna Kirchhoff"
+      - "Frank K. Wilhelm"
+      - "Felix Motzoi"
+    id: "arxiv:2404.17478"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.17478"
+    source_category: "arxiv"
+    arxiv: "2404.17478"
+    arxiv_version: "v1"
+    doi: "10.1103/PRXQuantum.6.010328"
+    language: "en"
+    note: "arXiv:2404.17478v1 (2024) open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); published in PRX Quantum 6, 010328 (2025)."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

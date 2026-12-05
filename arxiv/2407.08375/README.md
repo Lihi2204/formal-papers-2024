@@ -1,0 +1,67 @@
+# Lean 4 Formalization of *Flasque Meadows* (`arXiv:2407.08375v1`)
+
+Complete Lean 4 formalization of João Dias and Bruno Dinis, *Flasque Meadows* (`arXiv:2407.08375v1`), including all definitions, propositions, theorems, examples, and counterexamples, together with formal counterexamples and repairs for two statement discrepancies identified during formalization.
+
+## Formalization Notes
+
+All citations below refer to the compiled LaTeX source `main.tex` (`arXiv:2407.08375v1`).
+
+### 1. Common-Meadow Preservation for the Largest Flasque Submeadow (Section 3, Proposition 3.15, `main.tex`, lines 675–682)
+
+- **Compiled claim**: Proposition 3.15 states that for a pre-meadow $P$ with $\mathbf{a}$, $\overline{P} = P_0 + 0 \cdot P$ is the largest flasque submeadow of $P$ with $\overline{P}_0 = P_0$, and adds: *"In particular, if $P$ is a common meadow then $\overline{P}$ is also a common meadow."* The proof on line 681 argues that for $x \in P_0$, its unit locus $J_x \subseteq 0 \cdot P = 0 \cdot \overline{P}$ has a greatest element because $P$ is a common meadow.
+- **Note**: Although $0 \cdot \overline{P} = 0 \cdot P$, the fiber $\overline{P}_{0 \cdot z}$ is the image $\mathrm{im}(f_{0, 0 \cdot z} : P_0 \to P_{0 \cdot z})$ rather than all of $P_{0 \cdot z}$. Consequently, $x + 0 \cdot z$ may be invertible in $P_{0 \cdot z}$ without its inverse lying in $\overline{P}_{0 \cdot z}$, so the unit locus of $x$ inside $\overline{P}$ can be strictly smaller than $J_x$ in $P$ and need not have a greatest element.
+- **Counterexample in Lean**: Over the 5-node diamond lattice `PreMeadow.Diamond5` with top ring $\mathbb{Z}$, middle ring $\mathbb{Z}_{(5)} = \{q \in \mathbb{Q} \mid 5 \nmid \mathrm{den}(q)\}$, bottom-left and bottom-right rings $\mathbb{Z}_5$, and bottom ring $\{\mathbf{a}\}$ (`Papers.arxiv_2407_08375.PreMeadow.zLoc5CounterexampleSystem`), the ambient pre-meadow is a common meadow (`isCommonMeadow_zLoc5CounterexampleSystem`) because the localization quotient $\mathbb{Z}_{(5)} \to \mathbb{Z}_5$ reflects units. However, for $2 \in \mathbb{Z}$ at the top vertex, both bottom vertices lie in the unit locus of $2$ inside $\overline{P}$, whereas their join (the middle vertex) does not because $2$ is not invertible in the image subring $\mathbb{Z} \subseteq \mathbb{Z}_{(5)}$. Thus $\overline{P}$ is not a common meadow (`not_isCommonMeadow_flasqueCore_zLoc5CounterexampleSystem`, `exists_commonMeadow_not_isCommonMeadow_flasqueCore` in `Papers/arxiv_2407_08375/FlasqueSubmeadow.lean`).
+- **Repairs in Lean**:
+  - **Exact criterion (`isCommonMeadow_flasqueCore_iff`, `forall_inv_mem_flasqueCore_iff_image_unitZeros_eq`, `isCommonMeadow_flasqueCore_of_inv_mem`)**: For a common meadow $P$, $\overline{P}$ is a common meadow if and only if every $y \in P_0$ has a greatest unit-zero locus in $0 \cdot \overline{P}$, equivalently if and only if $y^{-1} \in \overline{P}$ for every $y \in P_0$.
+  - **Artinian sufficiency (`isCommonMeadow_flasqueCore_of_isArtinianRing_fiberTop`)**: When $P$ is a common meadow and $P_0$ is an Artinian ring, every transition image $\mathrm{im}(f_{0, e})$ is an Artinian subring of $P_e$ and hence reflects units, so $\overline{P}$ is unconditionally a common meadow.
+
+### 2. Middle Vertex of the Concluding Diamond Diagram (Section 3, final Example, `main.tex`, lines 699–711)
+
+- **Compiled claim**: Starting from the common meadow $M$ associated with the 5-node diamond having $\mathbb{Z}$ at the top, $\mathbb{R} \times \mathbb{R}$ at the middle vertex (with transition map $1 \mapsto (1, 1)$), $\mathbb{C}$ at bottom-left, $\mathbb{R}$ at bottom-right, and $\{\mathbf{a}\}$ at the bottom (`main.tex`, lines 686–696), the text on lines 699–711 states that taking the image of the transition maps produces the diamond diagram with $\mathbb{Z}$ at the top, $\mathbb{Z} \times \mathbb{Z}$ at the middle vertex (with $1 \mapsto (1, 1)$), $\mathbb{Z}$ at bottom-left and bottom-right, and $\{\mathbf{a}\}$ at the bottom, and asserts that this diagram defines a flasque pre-meadow with $\mathbf{a}$.
+- **Note**: The image of the ring homomorphism $\mathbb{Z} \to \mathbb{R} \times \mathbb{R}$, $n \mapsto (n, n)$, is the diagonal subring $\{(n, n) \mid n \in \mathbb{Z}\} \cong \mathbb{Z}$ rather than $\mathbb{Z} \times \mathbb{Z}$. With $\mathbb{Z} \times \mathbb{Z}$ at the middle vertex, the map $1 \mapsto (1, 1)$ is not surjective (missing $(1, 0)$), so the printed second diagram is not flasque.
+- **Counterexample and repair in Lean**: `Papers.arxiv_2407_08375.PreMeadow.not_isFlasque_intPairPrintedDiamondSystem` proves that the diagram with $\mathbb{Z} \times \mathbb{Z}$ at the middle vertex is not flasque, whereas replacing the middle vertex with the true transition image $\mathbb{Z}$ yields `Papers.arxiv_2407_08375.PreMeadow.intConstantDiamondSystem`, which is a flasque common meadow pre-meadow isomorphic to $\overline{M}$ (`intConstantDiamondToFlasqueCoreEquiv` in `Papers/arxiv_2407_08375/FlasqueSubmeadow.lean`).
+
+### 3. Formalization Notes on Examples 3.9 and 3.11 (Section 3, `main.tex`, lines 550 and 617)
+
+- **Example 3.9 (`main.tex`, line 550)**: The text describes the left-hand 6-node directed lattice $M$ (with $\mathbb{Z}$ at the top, $\mathbb{Z} \times \mathbb{Z}$ at middle-left via $1 \mapsto (1, 1)$, $\mathbb{Z}$ at middle-right, $\mathbb{Z}$ at bottom-left, $\mathbb{R}$ at bottom-middle, and $\{\mathbf{a}\}$ at the bottom) as a "common meadow". At $(1, 2) \in \mathbb{Z} \times \mathbb{Z}$, however, the unit locus consists of the bottom-left node, the bottom-middle node, and $\{\mathbf{a}\}$, which has two incomparable maximal elements and no greatest element. Accordingly, $M$ is formalized as a non-flasque pre-meadow with $\mathbf{a}$ (`not_isFlasque_intRealMixedDiamondSystem` and `not_isCommonMeadow_intRealMixedDiamondSystem` in `Papers/arxiv_2407_08375/DecompositionExamples.lean`), while its monoid-product decomposition $M'$ on the right is a flasque common meadow (`intRealMixedDecompEquivConstantSystem`).
+- **Example 3.11 (`main.tex`, line 617)**: For $M = (\mathbb{Z}_2 \times \mathbb{Z}_2) \times (S \setminus \{\mathbf{a}\}) \sqcup \{\mathbf{a}\}$ where $S = \{0, x, y, \mathbf{a}\}$ and $x \cdot y = \mathbf{a}$, the listed sets $I = \{((0,0), 0), ((0,1), x), ((0,1), y), \mathbf{a}\}$ and $J = \{((0,0), 0), ((0,1), x), ((1,0), y), \mathbf{a}\}$ omit the zero-multiples $((0,0), x)$ and $((0,0), y)$ required by ideal closure ($0 \cdot M \subseteq I$). Completing both sets with $((0,0), x)$ and $((0,0), y)$ (`mem_example311IdealI_iff` and `mem_example311IdealJ_iff` in `Papers/arxiv_2407_08375/DecompositionExamples.lean`) yields the exact ideals whose quotients are $M / I$ (flasque pre-meadow with $\mathbf{a}$, not a common meadow) and $M / J$ (flasque common meadow).
+
+### 4. Implicit Nontriviality Conventions in Theorem 3.8 and Proposition 3.10
+
+- **Theorem 3.8 (`DecompositionMeadow`, `Papers/arxiv_2407_08375/Decomposition.lean`)**: Assumes `[Nontrivial M]` to exclude the degenerate one-element common meadow $0 = 1 = \mathbf{a}$ so that $(0, 0)$ and $(1, 0)$ are distinct elements of $M_0 \times (0 \cdot M \setminus \{\mathbf{a}\})$.
+- **Proposition 3.10 (`MonoidProductMeadow`, `Papers/arxiv_2407_08375/MonoidProduct.lean`)**: Assumes `[Nontrivial R]` and `[Nontrivial S]` so that $(0, 1), (1, 1) \in R \times (S \setminus \{\mathbf{a}\})$ exist and $\{\mathbf{a}\}$ is the unique singleton fiber.
+
+## Source & Attribution
+
+- **Title**: *Flasque Meadows*
+- **Author(s)**: João Dias, Bruno Dinis
+- **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
+- **Source**: https://arxiv.org/abs/2407.08375 (`arXiv:2407.08375v1`); arXiv math.RA (2024)
+- **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Overview and Scope
+
+A *pre-meadow* is a commutative additive and multiplicative monoid equipped with an involutive negation satisfying $x + (-x) = 0 \cdot x$ and $0 \cdot (x + y) = 0 \cdot x \cdot y$. In a *pre-meadow with absorbent element $\mathbf{a}$*, the zero-multiples $0 \cdot P$ form a bounded meet-semilattice with bottom $\mathbf{a}$, the fibers $P_{0 \cdot z} = \{x \in P \mid 0 \cdot x = 0 \cdot z\}$ are commutative rings with identity $1 + 0 \cdot z$, and the maps $f_{0 \cdot w, 0 \cdot z}(x) = x + 0 \cdot z$ ($0 \cdot z \le 0 \cdot w$) are transition ring homomorphisms. A pre-meadow with $\mathbf{a}$ is *flasque* when every transition map is surjective.
+
+All definitions, propositions, theorems, examples, and counterexamples of `arXiv:2407.08375v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms or `sorry`s.
+
+## Module Architecture
+
+### Reusable Foundation (`PaperLib.Algebra.Meadow`)
+
+- [`PaperLib/Algebra/Meadow/Basic.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Algebra/Meadow/Basic.lean): `PreMeadow`, `PreMeadowWithA`, `CommonMeadow`, bounded meet-semilattice `PreMeadow.ZeroMul`, commutative ring fibers `PreMeadow.Fiber`, transition ring homomorphisms `PreMeadow.transitionMap`, morphisms `PreMeadowHom`, equivalences `PreMeadowEquiv`, and sub-pre-meadows `SubPreMeadow`.
+- [`PaperLib/Algebra/Meadow/Ideal.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Algebra/Meadow/Ideal.lean): restricted kernels `PreMeadowHom.rker`, ideals `PreMeadow.Ideal`, fiberwise quotient pre-meadows `PreMeadow.Ideal.Quotient`, and the first isomorphism theorem `PreMeadowHom.quotientRkerEquiv`.
+- [`PaperLib/Algebra/Meadow/Lattice.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Algebra/Meadow/Lattice.lean): contravariant directed ring systems `DirectedRingLattice`, equivalence between `PreMeadowWithA` and directed ring systems (`PreMeadow.meadowEquiv`), unit-locus common-meadow characterization (`PreMeadowWithA.isCommonMeadow_iff_forall_exists_isGreatest_unitZeros`), field-fiber and finite total-order corollaries, and ring-ideal meadows `RingIdealMeadow R`.
+
+### Paper Formalization (`Papers.arxiv_2407_08375`)
+
+- [`Papers/arxiv_2407_08375.lean`](Papers/arxiv_2407_08375/): top-level umbrella module re-exporting all seven paper modules.
+- [`Papers/arxiv_2407_08375/Preliminaries.lean`](Papers/arxiv_2407_08375/Preliminaries.lean): Section 2 concrete examples and directed-lattice models (4-element pre-meadow without $\mathbf{a}$, 5-element common meadow, 5-node ring lattice $\mathbb{Z}, \mathbb{Z}_2, \mathbb{Q}, \mathbb{R}, \{\mathbf{a}\}$, and infinite finite-field divisibility common meadow $\bigsqcup_{n \in \mathbb{N}^+} \mathbb{F}_{p^n}$).
+- [`Papers/arxiv_2407_08375/Flasque.lean`](Papers/arxiv_2407_08375/Flasque.lean): `PreMeadow.IsFlasque`, surjectivity of transition maps in $M(R)$, equivalence with surjectivity from the top fiber $P_0$, additive decomposition $P = P_0 + 0 \cdot P$, field-fiber common-meadow corollary, top-fiber unit-locus reduction, and the non-Artinian countable Boolean product ring $M(\prod_{n \in \mathbb{N}} \mathbb{Z}_2)$.
+- [`Papers/arxiv_2407_08375/Examples.lean`](Papers/arxiv_2407_08375/Examples.lean): concrete flasque and non-flasque examples and counterexamples from Section 3 ($\mathbb{Z}_2 \times \mathbb{Z}_2$ diamond, 8-vertex ideal lattice $M(\mathbb{Z}_2 \times \mathbb{Z}_3 \times \mathbb{Z}_5)$, flasque non-common diamond, non-flasque common diamond, and unit-locus sharpness counterexample).
+- [`Papers/arxiv_2407_08375/MonoidProduct.lean`](Papers/arxiv_2407_08375/MonoidProduct.lean): idempotent commutative monoid with zero product meadows $R \times (S \setminus \{\mathbf{a}\}) \sqcup \{\mathbf{a}\}$, bounded meet-semilattice equivalence, constant-$R$ directed ring systems, and the non-idempotent distributivity correction identity.
+- [`Papers/arxiv_2407_08375/Decomposition.lean`](Papers/arxiv_2407_08375/Decomposition.lean): common meadow decomposition $M' = M_0 \times (0 \cdot M \setminus \{\mathbf{a}\}) \sqcup \{\mathbf{a}\}$, canonical homomorphism $\Phi : M' \to M$, quotient isomorphism $M' / \ker^R(\Phi) \simeq_m M$ when $M$ is flasque, and common-meadow isomorphism $M' \simeq_m M$ when $M_0$ is a field.
+- [`Papers/arxiv_2407_08375/DecompositionExamples.lean`](Papers/arxiv_2407_08375/DecompositionExamples.lean): 6-node mixed-diamond decomposition example and quotients $M / I$ and $M / J$ of $(\mathbb{Z}_2 \times \mathbb{Z}_2) \times (S \setminus \{\mathbf{a}\}) \sqcup \{\mathbf{a}\}$.
+- [`Papers/arxiv_2407_08375/FlasqueSubmeadow.lean`](Papers/arxiv_2407_08375/FlasqueSubmeadow.lean): largest flasque submeadow $\overline{P} = P_0 + 0 \cdot P$, factorization $P_0 \times 0 \cdot P \twoheadrightarrow P_0 + 0 \cdot P \hookrightarrow P$, counterexample and sharp amended criteria for common-meadow preservation under $P \mapsto \overline{P}$, and the concluding 5-element diamond example.

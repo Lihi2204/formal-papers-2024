@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2405.02934"
+  description: "Lean 4 formalization of \"Projected gradient descent algorithm for $\\textit{ab initio}$ crystal structure relaxation under a fixed unit cell volume\" (arXiv:2405.02934)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Projected gradient descent algorithm for $\\textit{ab initio}$ crystal structure relaxation under a fixed unit cell volume"
+    authors:
+      - "Yukuan Hu"
+      - "Junlei Yin"
+      - "Xingyu Gao"
+      - "Xin Liu"
+      - "Haifeng Song"
+    id: "https://arxiv.org/abs/2405.02934"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2405.02934"
+    source_category: "arxiv"
+    arxiv: "2405.02934"
+    arxiv_version: "v1"
+    submitted_date: "2024-05-05"
+    doi: "10.1103/PhysRevB.109.224108"
+    venue: "Physical Review B (2024)"
+
+classification:
+  arxiv:
+    - "physics.comp-ph"
+    - "cond-mat.mtrl-sci"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

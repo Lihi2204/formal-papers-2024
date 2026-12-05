@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2410.10824"
+  description: "Lean 4 formalization of \"Some structural aspects of the ring of arithmetical functions: prime ideals and beyond\" (arXiv:2410.10824v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Some structural aspects of the ring of arithmetical functions: prime ideals and beyond"
+    authors:
+      - "Amartya Goswami"
+      - "Danielle Kleyn"
+      - "Kerry Porrill"
+    id: "https://arxiv.org/abs/2410.10824"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2410.10824"
+    source_category: "arxiv"
+    arxiv: "2410.10824"
+    arxiv_version: "v2"
+    submitted_date: "2025-05-04"
+    updated_date: "2025-05-06"
+    note: "source_tarball_sha256=3077df1635fa5ce223a7273f4145cce1f9655943a035b04dd7af2b0b58ab5f99"
+
+classification:
+  arxiv:
+    - "math.RA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

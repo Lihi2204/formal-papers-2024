@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2401.17679"
+  description: "Lean 4 formalization of \"Global and local minima of $\\alpha$-Brjuno functions\" (arXiv:2401.17679)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Global and local minima of $\\alpha$-Brjuno functions"
+    authors:
+      - "A. Bakhtawar"
+      - "C. Carminati"
+      - "S. Marmi"
+    id: "https://arxiv.org/abs/2401.17679"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2401.17679"
+    source_category: "arxiv"
+    arxiv: "2401.17679"
+    arxiv_version: "v2"
+    updated_date: "2025-01-07"
+    doi: "10.1007/s00605-025-02074-1"
+    note: "source_tarball_sha256=f243b19d22357f8f497b1a5237ffcb691d009557c8b12136287cf8a8b1d6fd52"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2409.08942"
+  description: "Lean 4 formalization of \"Topics, Non-Uniform Substitutions, and Variable Sharing\" (arxiv:2409.08942)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Topics, Non-Uniform Substitutions, and Variable Sharing"
+    authors:
+      - "Shawn Standefer"
+      - "Shay Allen Logan"
+      - "Thomas Macaulay Ferguson"
+    id: "arxiv:2409.08942"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2409.08942"
+    source_category: "arxiv"
+    arxiv: "2409.08942"
+    arxiv_version: "v1"
+    submitted_date: "2025-07-10"
+    updated_date: "2026-04-28"
+    doi: "10.1017/s1755020325100725"
+    venue: "The Review of Symbolic Logic (Rank #233)"
+    note: "source_tarball_sha256=7ea8db96c61bfb43830263f25b3cb6d3597b5026c77cffcbe6b29f55c69f51a6"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

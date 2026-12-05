@@ -1,0 +1,1366 @@
+module
+
+/- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
+Manoj Kumar Yadav, Chirala Satyanarayana, A. Sreedhar, "Comparative study on higher order compact
+RBF-FD formulas with Gaussian and Multiquadric radial functions", arXiv:2412.10036 (v1),
+https://arxiv.org/abs/2412.10036v1. Original paper copyright (c) 2024 the authors, licensed under
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
+proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
+See README.md. -/
+
+public import Papers.arxiv_2412_10036.FirstDerivHighOrder
+public import Papers.arxiv_2412_10036.SecondDeriv
+
+import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Section 4 (Orders 8 and 10): Eighth- and Tenth-Order Second-Derivative Formulas
+
+This module formalizes Subsections 4.2–4.3, Equations (14)–(15), and rows 3–4 of Table 2 of
+Yadav, Satyanarayana, and Sreedhar (`arXiv:2412.10036v1`):
+
+1. **Order 8 formula**: exact $4 \times 4$ Gaussian RBF-HFD collocation weights `weightsD2Ord8`
+   (to $O(t^5)$), the paper's $h^{18}$-truncated Taylor collocation weights `weightsD2Ord8Trunc`
+   reproducing all Table 2 row 3 $t^2$ coefficients (and documenting the missing minus sign on the
+   printed $t$ term of $\alpha_{-2}$), flat-limit convergence to $(155/786, 320/393, -23/2358,
+   -344/1179)$ ($h^2 \alpha_0 \to -265/131$), and exact `O(h^{10})` local truncation error
+   `lteD2Ord8_isBigO` (together with `paper_table2_ord8_rhs_lte_discrepancy`).
+2. **Order 10 formula**: exact $5 \times 5$ Gaussian RBF-HFD collocation weights `weightsD2Ord10`
+   (to $O(t^6)$), the paper's $h^{24}$-truncated Taylor collocation weights `weightsD2Ord10Trunc`
+   matching Table 2 row 4 identically through $t^2$, flat-limit convergence to
+   $(79/16182, 519/1798, 1065/1798, -43/1798, -334/899)$ ($h^2 \alpha_0 \to -14335/8091$), and
+   exact `O(h^{12})` local truncation error `lteD2Ord10_isBigO` (alongside
+   `paper_table2_ord10_lte_denom_discrepancy`).
+
+## Main declarations
+
+* `Papers.arxiv_2412_10036.weightsD2Ord8`,
+  `Papers.arxiv_2412_10036.weightsD2Ord8_spec`,
+  `Papers.arxiv_2412_10036.weightsD2Ord8_isBigO`,
+  `Papers.arxiv_2412_10036.weightsD2Ord8Trunc`,
+  `Papers.arxiv_2412_10036.weightsD2Ord8Trunc_isBigO`,
+  `Papers.arxiv_2412_10036.weightsD2Ord8_flat_limit`,
+  `Papers.arxiv_2412_10036.lteD2Ord8_isBigO`,
+  `Papers.arxiv_2412_10036.paper_table2_ord8_alpha_sign_discrepancy`,
+  `Papers.arxiv_2412_10036.paper_table2_ord8_rhs_lte_discrepancy`
+* `Papers.arxiv_2412_10036.weightsD2Ord10`,
+  `Papers.arxiv_2412_10036.weightsD2Ord10_spec`,
+  `Papers.arxiv_2412_10036.weightsD2Ord10_isBigO`,
+  `Papers.arxiv_2412_10036.weightsD2Ord10Trunc`,
+  `Papers.arxiv_2412_10036.weightsD2Ord10Trunc_isBigO`,
+  `Papers.arxiv_2412_10036.weightsD2Ord10_flat_limit`,
+  `Papers.arxiv_2412_10036.lteD2Ord10_isBigO`,
+  `Papers.arxiv_2412_10036.paper_table2_ord10_alphaNeg2_rhs_sign_discrepancy`,
+  `Papers.arxiv_2412_10036.paper_table2_ord10_lte_denom_discrepancy`
+
+## Source correspondence
+
+* Subsections 4.2–4.3 (lines 379–443) and Table 2 rows 3–4 (`\label{Table2_RBF_HFD}`,
+  lines 496–539) of `main.tex` (`arXiv:2412.10036v1`).
+
+## Formalization Notes
+
+* Table 2, Order 8 (lines 499, 515): $\alpha_{-2} = \alpha_2$ prints $-337172 \varepsilon^2 /
+  463347$ instead of $+337172 \varepsilon^2 / 463347$ (violating $\alpha_0 + 2\alpha_{-1} +
+  2\alpha_{-2} = 0$ on constants; see `paper_table2_ord8_alpha_sign_discrepancy`); the
+  right-hand column prints $\tau_0 \approx +\frac{79 h^8}{1260} u^{(9)}$ instead of
+  $-\frac{79 h^8}{2971080} u^{(10)}$ (`paper_table2_ord8_rhs_lte_discrepancy`).
+* Table 2, Order 10 (lines 520, 538): right column writes $\alpha_{-2} = -\alpha_2$ instead
+  of $\alpha_{-2} = \alpha_2$ (`paper_table2_ord10_alphaNeg2_rhs_sign_discrepancy`); left column
+  prints LTE denominator $29904360$ instead of $299043360$ (cf. right column's $299043360$;
+  `paper_table2_ord10_lte_denom_discrepancy`).
+-/
+
+@[expose] public section
+
+open Filter Set Topology
+open scoped Asymptotics Matrix
+
+namespace Papers.arxiv_2412_10036
+
+/-! ### 1. Exact and $h^{18}$-Truncated Order-8 Second-Derivative Formulas -/
+
+private def qD2Ord8 : Matrix (Fin 4) (Fin 4) IntPoly :=
+  Matrix.of ![
+    ![
+      [14874339939107089793072853132000, 83638840026922663493031201180000,
+       198255194992756497195047503855800, 238584863132715336079495698045000,
+       131097476465807125291416114670890, 66548983570235859622268654234010,
+       322855565087546101383456615535527],
+      [-31895491828188398731537664448000, -198520164939848841516513838752000,
+       -469309202949661330578280617859200, -578083464050325047613180916934400,
+       -433058781732745272900527440200960, -365372263575671791317651970713360,
+       -695920845514766894443332174871608],
+      [-1124520545224590980919597144000, -8985836235662858323286655120000,
+       -33177939406616301484990888285200, -72911293457171922185022790200000,
+       -99150131786306475352629527178660, -66638030638794248198178450874440,
+       36763238246578914463246962621142],
+      [-12676413418895389239457276896000, -59031761348258047904518827864000,
+       -128677849104066027615963810496800, -175480779093086806463023830730800,
+       -173717022573283104976053861728640, -149721676814059633480523947463700,
+       -145655185616181094815482097993892]
+    ],
+    ![
+      [-306687421424888449341708312000, -1908847739806238860735709988000,
+       -4512588489900589717098852094800, -5558494846637740842434431893600,
+       -4164026747430243008658917694240, -3513194842073767224208192026090,
+       -6691546591488143215801270912227],
+      [657639006766771107866755968000, 4488475560151081145212710144000,
+       10842683262453794926718496691200, 12962532136313122621728996556800,
+       13659968170027478780350369292160, 12039470576198188553530229057280,
+       15532573290898234436755178043648],
+      [23185990623187442905558704000, 199210996730708190004940856000,
+       751642451830211132659524487200, 1677675199728549176702951342400,
+       2401903701302385363903552490560, 2030442723120231055709584525260,
+       237930969148436373240735819358],
+      [261369348843203901844479936000, 1374246702806228958860124048000,
+       2852192896744070838178931356800, 4200606741060280069376582894400,
+       4693544115198134224456311315840, 4344700765249075605310324585080,
+       3758279279090453556741540261272]
+    ],
+    ![
+      [-1686780817836886471379395716000, -13478754353494287484929982680000,
+       -49766909109924452227486332427800, -109366940185757883277534185300000,
+       -148725197679459713028944290767990, -99957045958191372297267676311660,
+       55144857369868371694870443931713],
+      [3617014537217241093267157824000, 31076915489990477640770773536000,
+       117256222485512936694885820003200, 261717331157653671565660409414400,
+       374696977403172116768954188527360, 316749064806756044690695185940560,
+       37117231187156074225554787819848],
+      [127522948427530935980572872000, 1320959517277724675678166840000,
+       6593087468019373805242086728400, 20937403675490691528537880482000,
+       46873660025147276606035794074460, 76858743442287339230243990326740,
+       91179403272370479641187293794258],
+      [1437531418637621460144639648000, 10098091444715611473796411752000,
+       34312619509073062302287668125600, 73771881853382738040113713414800,
+       108770914678235183161710349695840, 107454066151332862557192482203500,
+       52699801522382087321854935019892]
+    ],
+    ![
+      [-9507310064171541929592957672000, -44273821011193535928389120898000,
+       -96508386828049520711972857872600, -131610584319815104847267873048100,
+       -130287766929962328732040396296480, -112291257610544725110392960597775,
+       -109241389212135821111611573495419],
+      [20386809209769904343869435008000, 107191242818885858791089675744000,
+       222471045946037525377956645830400, 327647325802701845411373465763200,
+       366096440985454469507592282635520, 338886659689427897214205317636240,
+       293145783769055377425840140379216],
+      [718765709318810730072319824000, 5049045722357805736898205876000,
+       17156309754536531151143834062800, 36885940926691369020056856707400,
+       54385457339117591580855174847920, 53727033075666431278596241101750,
+       26349900761191043660927467509946],
+      [8102449814139320957178878016000, 29902974890586336724335198048000,
+       64624940928543747583823558767200, 101030872597355093003122387075200,
+       122875152587080088888963158181280, 119576260810214624620072333792080,
+       91979803322678469422113314597584]
+    ]
+  ]
+
+private def dD2Ord8 : Fin 4 → ℕ := ![8, 8, 8, 8]
+
+private def scD2Ord8 : Fin 4 → ℤ :=
+  ![36003256422600439238900709711347712000,
+    346185157909619608066352977993728000, 54004884633900658858351064567021568000,
+    27002442316950329429175532283510784000]
+
+/-- Exact integer numerator polynomials (over `denomD2Ord8`) of the Order-8 1D
+second-derivative Gaussian RBF-HFD weights `(h² α_-2, h² α_-1, β_-2, β_-1)` up to `t ^ 4`. -/
+def polyD2Ord8 : Fin 4 → IntPoly :=
+  ![
+    [4842804512986174350, 17870344832992140720, 22705762109071526100, -284664356772439644,
+     -33845250314922191931],
+    [19996096053620332800, -38319914693426446080, -60204805585532213760, 5534915759367071616,
+     71172017891825936016],
+    [-239536567308993570, -1351022633422086240, -3316053640419135000, -4121355854536245864,
+     -1170091682030138186],
+    [-7165267752547285920, -15229709685848972160, -11993067784957810320, 1923226688397589344,
+     15173950584090648620]
+  ]
+
+/-- Common positive integer denominator `24557705465852471220` for `polyD2Ord8`. -/
+def denomD2Ord8 : ℤ := 24557705465852471220
+
+/-- Exact dimensionless Order-8 1D second-derivative Gaussian RBF-HFD weight vector
+`(h² α_-2, h² α_-1, β_-2, β_-1)` solving the exact collocation system as a function of
+$t = \varepsilon^2 h^2$. -/
+noncomputable def weightsD2Ord8 (t : ℝ) : Fin 4 → ℝ :=
+  collocationSol (mkD2Matrix ![2, 1] ![2, 1]) (mkD2Rhs ![2, 1] ![2, 1])
+    polyD2Ord8 denomD2Ord8 t
+
+private theorem preD2Ord8_ok :
+    checkPrecondFast (mkD2Matrix ![2, 1] ![2, 1]) qD2Ord8 dD2Ord8 scD2Ord8 = true := by decide
+
+private theorem resD2Ord8_ok :
+    checkResidualFast (mkD2Matrix ![2, 1] ![2, 1]) (mkD2Rhs ![2, 1] ![2, 1])
+      qD2Ord8 dD2Ord8 polyD2Ord8 denomD2Ord8 5 = true := by decide
+
+/-- `weightsD2Ord8` uniquely solves the exact Order-8 second-derivative collocation system near
+$t = 0$. -/
+theorem weightsD2Ord8_spec :
+    ∀ᶠ t in 𝓝[≠] (0 : ℝ),
+      evalMatrix (mkD2Matrix ![2, 1] ![2, 1]) t *ᵥ weightsD2Ord8 t =
+        evalVec (mkD2Rhs ![2, 1] ![2, 1]) t ∧
+      ∀ v : Fin 4 → ℝ, evalMatrix (mkD2Matrix ![2, 1] ![2, 1]) t *ᵥ v =
+        evalVec (mkD2Rhs ![2, 1] ![2, 1]) t → v = weightsD2Ord8 t :=
+  eventually_collocationSol_spec _ _ _ preD2Ord8_ok
+
+/-- **Order-8 weight Taylor expansions** (valid up to `O(t^5)`):
+* $h^2 \alpha_{-2} = \frac{155}{786} + \frac{337172}{463347} t +
+  \frac{130949165}{141629733} t^2 + O(t^3)$,
+* $h^2 \alpha_{-1} = \frac{320}{393} - \frac{723008}{463347} t -
+  \frac{347214464}{141629733} t^2 + O(t^3)$,
+* $\beta_{-2} = -\frac{23}{2358} - \frac{76472}{1390041} t -
+  \frac{57373250}{424889199} t^2 + O(t^3)$,
+* $\beta_{-1} = -\frac{344}{1179} - \frac{862048}{1390041} t -
+  \frac{207500044}{424889199} t^2 + O(t^3)$,
+with $h^2 \alpha_0 = -2(h^2 \alpha_{-2} + h^2 \alpha_{-1}) = -\frac{265}{131} +
+\frac{257224}{154449} t + \dots + O(t^3)$. -/
+theorem weightsD2Ord8_isBigO (i : Fin 4) :
+    (fun t : ℝ ↦ weightsD2Ord8 t i - IntPoly.eval (polyD2Ord8 i) t / (denomD2Ord8 : ℝ)) =O[𝓝 0]
+      fun t : ℝ ↦ t ^ 5 :=
+  isBigO_collocationSol_sub_nhds preD2Ord8_ok resD2Ord8_ok (by decide) i
+
+/-- **Order-8 flat-limit convergence** (Eq. 14):
+$(h^2 \alpha_{-2}, h^2 \alpha_{-1}, \beta_{-2}, \beta_{-1}) \to
+(155/786, 320/393, -23/2358, -344/1179)$ (with $h^2 \alpha_0 \to -265/131$), matching Collatz
+Table 3. -/
+theorem weightsD2Ord8_flat_limit :
+    Tendsto (fun t : ℝ ↦ weightsD2Ord8 t 0) (𝓝 0) (𝓝 (155 / 786 : ℝ)) ∧
+    Tendsto (fun t : ℝ ↦ weightsD2Ord8 t 1) (𝓝 0) (𝓝 (320 / 393 : ℝ)) ∧
+    Tendsto (fun t : ℝ ↦ weightsD2Ord8 t 2) (𝓝 0) (𝓝 (-23 / 2358 : ℝ)) ∧
+    Tendsto (fun t : ℝ ↦ weightsD2Ord8 t 3) (𝓝 0) (𝓝 (-344 / 1179 : ℝ)) := by
+  have h0 := (continuousAt_collocationSol_zero preD2Ord8_ok resD2Ord8_ok (by decide) 0).tendsto
+  have h1 := (continuousAt_collocationSol_zero preD2Ord8_ok resD2Ord8_ok (by decide) 1).tendsto
+  have h2 := (continuousAt_collocationSol_zero preD2Ord8_ok resD2Ord8_ok (by decide) 2).tendsto
+  have h3 := (continuousAt_collocationSol_zero preD2Ord8_ok resD2Ord8_ok (by decide) 3).tendsto
+  have hv0 : collocationSol (mkD2Matrix ![2, 1] ![2, 1]) (mkD2Rhs ![2, 1] ![2, 1])
+      polyD2Ord8 denomD2Ord8 0 0 = 155 / 786 := by
+    rw [collocationSol_zero]; norm_num [polyD2Ord8, denomD2Ord8]
+  have hv1 : collocationSol (mkD2Matrix ![2, 1] ![2, 1]) (mkD2Rhs ![2, 1] ![2, 1])
+      polyD2Ord8 denomD2Ord8 0 1 = 320 / 393 := by
+    rw [collocationSol_zero]; norm_num [polyD2Ord8, denomD2Ord8]
+  have hv2 : collocationSol (mkD2Matrix ![2, 1] ![2, 1]) (mkD2Rhs ![2, 1] ![2, 1])
+      polyD2Ord8 denomD2Ord8 0 2 = -23 / 2358 := by
+    rw [collocationSol_zero]; norm_num [polyD2Ord8, denomD2Ord8]
+  have hv3 : collocationSol (mkD2Matrix ![2, 1] ![2, 1]) (mkD2Rhs ![2, 1] ![2, 1])
+      polyD2Ord8 denomD2Ord8 0 3 = -344 / 1179 := by
+    rw [collocationSol_zero]; norm_num [polyD2Ord8, denomD2Ord8]
+  rw [hv0] at h0; rw [hv1] at h1; rw [hv2] at h2; rw [hv3] at h3
+  exact ⟨h0, h1, h2, h3⟩
+
+/-- **Order-8 Local Truncation Error** (Table 2, row 3):
+$$\tau_0 = -\frac{79 h^8}{2971080} \bigl(55440 \varepsilon^8 u''(x_0) +
+  22176 \varepsilon^6 u^{(4)}(x_0) + 2376 \varepsilon^4 u^{(6)}(x_0) +
+  88 \varepsilon^2 u^{(8)}(x_0) + u^{(10)}(x_0)\bigr) + O(h^{10})$$
+for every `ContDiff ℝ 12 u`, every $x_0 \in \mathbb{R}$, and every $\varepsilon \in \mathbb{R}$. -/
+theorem lteD2Ord8_isBigO {u : ℝ → ℝ} (hu : ContDiff ℝ ((12 : ℕ) : ℕ∞) u) (x₀ ε : ℝ) :
+    (fun h : ℝ ↦ symSecondDerivLTE ![2, 1] ![2, 1]
+        (fun i ↦ weightsD2Ord8 (ε ^ 2 * h ^ 2) (Fin.castAdd 2 i))
+        (fun k ↦ weightsD2Ord8 (ε ^ 2 * h ^ 2) (Fin.natAdd 2 k)) u x₀ h -
+      (-79 * h ^ 8 / 2971080) * (55440 * ε ^ 8 * iteratedDeriv 2 u x₀ +
+        22176 * ε ^ 6 * iteratedDeriv 4 u x₀ + 2376 * ε ^ 4 * iteratedDeriv 6 u x₀ +
+        88 * ε ^ 2 * iteratedDeriv 8 u x₀ + iteratedDeriv 10 u x₀)) =O[𝓝[≠] 0]
+      fun h : ℝ ↦ h ^ 10 := by
+  have h1 := symSecondDerivLTE_sub_polyTau_isBigO ![2, 1] ![2, 1]
+    (fun t i ↦ weightsD2Ord8 t (Fin.castAdd 2 i))
+    (fun t k ↦ weightsD2Ord8 t (Fin.natAdd 2 k))
+    (fun i ↦ polyD2Ord8 (Fin.castAdd 2 i))
+    (fun k ↦ polyD2Ord8 (Fin.natAdd 2 k)) denomD2Ord8 4
+    (fun i ↦ weightsD2Ord8_isBigO (Fin.castAdd 2 i))
+    (fun k ↦ weightsD2Ord8_isBigO (Fin.natAdd 2 k)) hu x₀ ε
+  let rem : ℝ → ℝ := fun h ↦
+      (-19987 / 62551845 : ℝ) * ε ^ 2 * iteratedDeriv 10 u x₀ +
+      (-445741 / 32434290 : ℝ) * ε ^ 4 * iteratedDeriv 8 u x₀ +
+      (-13046117951 / 10707207814800 : ℝ) * ε ^ 4 * h ^ 2 * iteratedDeriv 10 u x₀ +
+      (-709250 / 3243429 : ℝ) * ε ^ 6 * iteratedDeriv 6 u x₀ +
+      (-215041100647 / 7227365274990 : ℝ) * ε ^ 6 * h ^ 2 * iteratedDeriv 8 u x₀ +
+      (-363614753313361 / 170421273184264200 : ℝ) * ε ^ 6 * h ^ 4 * iteratedDeriv 10 u x₀ +
+      (-8123221 / 6950205 : ℝ) * ε ^ 8 * iteratedDeriv 4 u x₀ +
+      (-666522709753 / 2676801953700 : ℝ) * ε ^ 8 * h ^ 2 * iteratedDeriv 6 u x₀ +
+      (-90399547273833713 / 3749268010053812400 : ℝ) * ε ^ 8 * h ^ 4 * iteratedDeriv 8 u x₀ +
+      (-835828070916593389319 / 618854177739482274744000 : ℝ) * ε ^ 8 * h ^ 6 *
+        iteratedDeriv 10 u x₀
+  have hrem_bdd : rem =O[𝓝[≠] 0] fun _ : ℝ ↦ (1 : ℝ) := by
+    have hc : Continuous rem := by unfold rem; fun_prop
+    exact ((hc.continuousAt (x := (0 : ℝ))).isBigO_one ℝ).mono nhdsWithin_le_nhds
+  have h2 : (fun h : ℝ ↦ symSecondDerivPolyTau ![2, 1] ![2, 1]
+      (fun i ↦ polyD2Ord8 (Fin.castAdd 2 i)) (fun k ↦ polyD2Ord8 (Fin.natAdd 2 k))
+      denomD2Ord8 4 u x₀ ε h -
+      (-79 * h ^ 8 / 2971080) * (55440 * ε ^ 8 * iteratedDeriv 2 u x₀ +
+        22176 * ε ^ 6 * iteratedDeriv 4 u x₀ + 2376 * ε ^ 4 * iteratedDeriv 6 u x₀ +
+        88 * ε ^ 2 * iteratedDeriv 8 u x₀ + iteratedDeriv 10 u x₀)) =O[𝓝[≠] 0]
+      fun h : ℝ ↦ h ^ 10 := by
+    have hm := (Asymptotics.isBigO_refl (fun h : ℝ ↦ h ^ 10) (𝓝[≠] 0)).mul hrem_bdd
+    refine hm.congr' (Filter.Eventually.of_forall fun h ↦ ?_)
+      (Filter.Eventually.of_forall fun h ↦ mul_one _)
+    dsimp only [rem, polyD2Ord8, denomD2Ord8]
+    rw [symSecondDerivPolyTau_def, Fin.sum_univ_two, Fin.sum_univ_two]
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Fin.isValue,
+      Fin.castAdd, Fin.castLE, Fin.natAdd, Nat.add_zero, Fin.val_zero, Fin.val_one, Fin.mk_zero,
+      Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, Nat.factorial, IntPoly.eval_cons,
+      IntPoly.eval_nil]
+    norm_num
+    ring
+  exact (h1.add h2).congr' (Filter.Eventually.of_forall fun h ↦ by dsimp only; ring)
+    EventuallyEq.rfl
+
+private def qD2Ord8Trunc : Matrix (Fin 4) (Fin 4) IntPoly :=
+  Matrix.of ![
+    ![
+      [852102047420736220873096593408000, 4791394248255597617726654545920000,
+       4253660070159813105406125627995443200, 69582012270456149706727264257241344000,
+       21692224030466631235154564168663705962560, 577048891038972791430892969866750871645440,
+       113025436839309258537628994408976039885388893],
+      [-1827187895500135401459835994112000, -11372567770540151816106862706688000,
+       -9123781653736787193248121683602636800, -154678319793203963562740479901677977600,
+       -46586811932007645265876363148690221347840,
+       -1265094963060718362078447058973157728893440,
+       -243015527999842395438038921812696282802032272],
+      [-64420086059299645564289089536000, -514769024073777170520029921280000,
+       -322624569178610691334698752389324800, -6023045188231896753514753729648128000,
+       -1653337797623076673492836452073425370240, -47524605974088239671243859493921499781760,
+       -8652879705466076441002533206038037056374122],
+      [-726190061032105095451986100224000, -3381735587167342156879847817216000,
+       -3622804744272621922853491661800243200, -55805271787054053345938639235657523200,
+       -18437717312938839214916845126105338984960, -474042897694900208182644589204464957993600,
+       -95890479958050927375069401524867208789611528]
+    ],
+    ![
+      [-114199243468758462591239749632000, -710785485658759488506678919168000,
+       -570236353358549199578007605225164800, -9667394987075247722671279993854873600,
+       -2911675745750477829117272696793138834240, -79068435191294897629902941185822358055840,
+       -15188470499990149714877432613293517675127017],
+      [244880851974244950711112040448000, 1671345081307166215526478249984000,
+       1223209113089193050781919873749811200, 21463260094561284178182036834516172800,
+       6253620539488992650750315026719765980160, 173267057994209690074405065443812947194880,
+       32658650528323186218417891891513594000080208],
+      [8633619781143251467378950144000, 74178931146270976932748886016000,
+       43263501667051446077447138920243200, 833112620488593272456997925371494400,
+       221980592366483036793945640106121912960, 6501091841034940052384587625988651418560,
+       1163054720688784299634459374822673867382018],
+      [97324441169251198359544528896000, 511719499517664892317369827328000,
+       485604648505450427687608134655180800, 7770509989914076806225454544271974400,
+       2474562713650153900961264889729791869440, 65004555074609956361110419216635565828480,
+       12884595903642262047312456753548291345167912]
+    ],
+    ![
+      [-96630129088949468346433634304000, -772153536110665755780044881920000,
+       -483936853767916037002048128583987200, -9034567782347845130272130594472192000,
+       -2480006696434615010239254678110138055360, -71286908961132359506865789240882249672640,
+       -12979319558199114661503799809057055584561183],
+      [207206874747438035217094803456000, 1780294347510503446385973264384000,
+       1038324040009234705858731334085836800, 19994702891726238538967950208915865600,
+       5327534216795592883054695362546925911040, 156026204184838561257230103023727634045440,
+       27913313296530823191227024995744172817168432],
+      [7305370584044289703166803968000, 75673429129644199602486312960000,
+       36748449454136906942591184954777600, 769869705920526101670935934868992000,
+       189214134319957220389701690503153351040, 5835373605121062188226994765041532872960,
+       994553431559759201142724980107039497855822],
+      [82351450220135629381153062912000, 578486469336435588764616818688000,
+       411963238077077814132139405170278400, 7302305914362889808369351679702835200,
+       2107034759141243024534623878076569116160, 58727299545459855958364625580238405462400,
+       11007462017369765782919812808891800371034328]
+    ],
+    ![
+      [-272321272887039410794494787584000, -1268150845187753308829942931456000,
+       -1358551779102233221070059373175091200, -20926976920145270004726989713371571200,
+       -6914143992352064705593816922289502119360, -177766086635587578068491720951674359247600,
+       -35958929984269097765651025571825203296104323],
+      [583946647015507190157267173376000, 3070316997105989353904218963968000,
+       2913627891032702566125648807931084800, 46623059939484460837352727265631846400,
+       14847376281900923405767589338378751216640, 390027330447659738166662515299813394970880,
+       77307575421853572283874740521289748071007472],
+      [20587862555033907345288265728000, 144621617334108897191154204672000,
+       102990809519269453533034851292569600, 1825576478590722452092337919925708800,
+       526758689785310756133655969519142279040, 14681824886364963989591156395059601365600,
+       2751865504342441445729953202222950092758582],
+      [232081359711291319165067722752000, 856521574488403043516622176256000,
+       1157298803168845705544259491092070400, 16717950714228150092174373095151206400,
+       5877844010664739509268475395031049039360, 145842179581368149074511811774477365640960,
+       30512281342687039658793666520992277973475928]
+    ]
+  ]
+
+private def dD2Ord8Trunc : Fin 4 → ℕ := ![8, 8, 8, 8]
+
+private def scD2Ord8TruncBase : Fin 4 → ℤ :=
+  ![2062508228069530057657864433254268928000,
+    128906764254345628603616527078391808000, 3093762342104295086486796649881403392000,
+    773440585526073771621699162470350848000]
+
+/-- Exact integer numerator polynomials (over `denomD2Ord8Trunc = 2936834143488`) of the
+$h^{18}$-truncated Order-8 1D second-derivative Gaussian RBF-HFD weights up to `t ^ 2`. -/
+def polyD2Ord8Trunc : Fin 4 → IntPoly :=
+  ![
+    [579146682240, 2137098636288, 2944153572317385],
+    [2391315333120, -4582644498432, -6314613733659984],
+    [-28645964928, -161567594496, -222773335826690],
+    [-856887994368, -1821307428864, -2508226941978088]
+  ]
+
+/-- Common positive integer denominator `2936834143488` for `polyD2Ord8Trunc`. -/
+def denomD2Ord8Trunc : ℤ := 2936834143488
+
+private def scD2Ord8Trunc : Fin 4 → ℤ :=
+  fun i ↦ (Nat.factorial 11 : ℤ) * scD2Ord8TruncBase i
+
+/-- Scale the truncated Taylor `ExpPoly` of degree `N ≤ 11` so all entries share factor `11!`. -/
+def scaleExpPoly11 (e : ExpPoly) (N : ℕ) : ExpPoly :=
+  (scaledTruncExpPoly N e).scale ((Nat.factorial 11 / Nat.factorial N : ℕ) : ℤ)
+
+/-- Paper's $h^{18}$-truncated Order-8 1D second-derivative collocation matrix (Subsection 4.2,
+line 385: Taylor-expanding `φ` to degree 9, `φ''` to degree 10, `φ^(4)` to degree 11 in
+$t = \varepsilon^2 h^2$, cleared by `11!`). -/
+def matD2Ord8Trunc : Matrix (Fin 4) (Fin 4) ExpPoly :=
+  let sPos : Fin 2 → ℤ := ![2, 1]
+  let mPos : Fin 2 → ℤ := ![2, 1]
+  Matrix.of fun r c ↦
+    Fin.addCases
+      (fun rS ↦
+        let j := sPos rS
+        Fin.addCases
+          (fun cS ↦ scaleExpPoly11 (phi1DExp (j - sPos cS) ++ phi1DExp (j + sPos cS) ++
+            (phi1DExp j).scale (-2) ++ (phi1DExp (sPos cS)).scale (-2) ++ [⟨2, 0, 0⟩]) 9)
+          (fun cM ↦ scaleExpPoly11 (d2Phi1DExp (j - mPos cM) ++ d2Phi1DExp (j + mPos cM) ++
+            (d2Phi1DExp (mPos cM)).scale (-2)) 10) c)
+      (fun rM ↦
+        let k := mPos rM
+        Fin.addCases
+          (fun cS ↦ scaleExpPoly11 (d2Phi1DExp (k - sPos cS) ++ d2Phi1DExp (k + sPos cS) ++
+            (d2Phi1DExp k).scale (-2)) 10)
+          (fun cM ↦ scaleExpPoly11 (d4Phi1DExp (k - mPos cM) ++ d4Phi1DExp (k + mPos cM)) 11) c) r
+
+/-- Right-hand side of the $h^{18}$-truncated Order-8 second-derivative collocation system
+(cleared by `11!`). -/
+def rhsD2Ord8Trunc : Fin 4 → ExpPoly :=
+  let sPos : Fin 2 → ℤ := ![2, 1]
+  let mPos : Fin 2 → ℤ := ![2, 1]
+  Fin.addCases (motive := fun _ ↦ ExpPoly)
+    (fun rS ↦ scaleExpPoly11 (d2Phi1DExp (sPos rS) ++ (d2Phi1DExp 0).neg) 10)
+    (fun rM ↦ scaleExpPoly11 (d4Phi1DExp (mPos rM)) 11)
+
+/-- Solution of the paper's $h^{18}$-truncated Order-8 second-derivative collocation system
+(Subsection 4.2, Table 2 row 3). -/
+noncomputable def weightsD2Ord8Trunc (t : ℝ) : Fin 4 → ℝ :=
+  collocationSol matD2Ord8Trunc rhsD2Ord8Trunc polyD2Ord8Trunc denomD2Ord8Trunc t
+
+private theorem preD2Ord8Trunc_ok :
+    checkPrecondFast matD2Ord8Trunc qD2Ord8Trunc dD2Ord8Trunc scD2Ord8Trunc = true := by decide
+
+private theorem resD2Ord8Trunc_ok :
+    checkResidualFast matD2Ord8Trunc rhsD2Ord8Trunc qD2Ord8Trunc dD2Ord8Trunc
+      polyD2Ord8Trunc denomD2Ord8Trunc 3 = true := by decide
+
+/-- **Exact reproduction of Table 2, Order 8** (lines 499–514): solving the $h^{18}$-truncated
+system reproduces every $t^2$ coefficient printed in Table 2 row 3 (such as
+$+981384524105795 / 978944714496$, $-131554452784583 / 61184044656$, etc.) to $O(t^3)$. -/
+theorem weightsD2Ord8Trunc_isBigO (i : Fin 4) :
+    (fun t : ℝ ↦ weightsD2Ord8Trunc t i -
+      IntPoly.eval (polyD2Ord8Trunc i) t / (denomD2Ord8Trunc : ℝ)) =O[𝓝 0]
+      fun t : ℝ ↦ t ^ 3 :=
+  isBigO_collocationSol_sub_nhds preD2Ord8Trunc_ok resD2Ord8Trunc_ok (by decide) i
+
+/-- **Witness to the Order-8 $\alpha_{-2}$ sign discrepancy in Table 2** (line 499):
+`weightsD2Ord8 t 0` ($= h^2 \alpha_{-2}$) has linear coefficient $+337172 / 463347$ at $t = 0$
+(so the printed $-337172 / 463347$ fails at $O(t^2)$). On the constant function $u \equiv 1$,
+`symSecondDerivApprox` vanishes identically, whereas pairing Table 2's printed $\alpha_0$ and
+$\alpha_{-1}$ with the printed $\alpha_{-2}$ yields $(-1348688 / 463347) \varepsilon^2 \neq 0$
+for $\varepsilon \neq 0, h \neq 0$. -/
+theorem paper_table2_ord8_alpha_sign_discrepancy :
+    ((fun t : ℝ ↦ weightsD2Ord8 t 0 - (155 / 786 + 337172 / 463347 * t)) =O[𝓝 0]
+      fun t : ℝ ↦ t ^ 2) ∧
+    ¬ ((fun t : ℝ ↦ weightsD2Ord8 t 0 - (155 / 786 - 337172 / 463347 * t)) =O[𝓝 0]
+      fun t : ℝ ↦ t ^ 2) ∧
+    (∀ x₀ h ε : ℝ,
+      symSecondDerivApprox ![2, 1] ![2, 1]
+        ![155 / 786 + 337172 / 463347 * (ε ^ 2 * h ^ 2),
+          320 / 393 - 723008 / 463347 * (ε ^ 2 * h ^ 2)]
+        ![0, 0] (fun _ ↦ 1) x₀ h = 0) ∧
+    (∀ h ε : ℝ, ε ≠ 0 → h ≠ 0 →
+      ((-265 / 131 + 257224 / 154449 * (ε ^ 2 * h ^ 2)) / h ^ 2 +
+        2 * ((320 / 393 - 723008 / 463347 * (ε ^ 2 * h ^ 2)) / h ^ 2) +
+        2 * ((155 / 786 - 337172 / 463347 * (ε ^ 2 * h ^ 2)) / h ^ 2) =
+          (-1348688 / 463347) * ε ^ 2 ∧
+        (-1348688 / 463347 : ℝ) * ε ^ 2 ≠ 0)) := by
+  have hgood :
+      (fun t : ℝ ↦ weightsD2Ord8 t 0 - (155 / 786 + 337172 / 463347 * t)) =O[𝓝 0]
+        fun t : ℝ ↦ t ^ 2 := by
+    have hpow25 : (fun t : ℝ ↦ t ^ 5) =O[𝓝 0] fun t : ℝ ↦ t ^ 2 := by
+      have hc : (fun t : ℝ ↦ t ^ 3) =O[𝓝 0] fun _ : ℝ ↦ (1 : ℝ) :=
+        ((continuous_pow 3).continuousAt (x := (0 : ℝ))).isBigO_one ℝ
+      exact (hc.mul (Asymptotics.isBigO_refl (fun t : ℝ ↦ t ^ 2) (𝓝 0))).congr'
+        (Filter.Eventually.of_forall fun t ↦ by dsimp only; ring)
+        (Filter.Eventually.of_forall fun t ↦ one_mul _)
+    let tail : ℝ → ℝ := fun t ↦
+      (22705762109071526100 + -284664356772439644 * t + -33845250314922191931 * t ^ 2) /
+        24557705465852471220
+    have htail_bdd : tail =O[𝓝 0] fun _ : ℝ ↦ (1 : ℝ) := by
+      have hc : Continuous tail := by unfold tail; fun_prop
+      exact (hc.continuousAt (x := (0 : ℝ))).isBigO_one ℝ
+    have hpoly :
+        (fun t : ℝ ↦
+          IntPoly.eval (polyD2Ord8 0) t / (denomD2Ord8 : ℝ) -
+            (155 / 786 + 337172 / 463347 * t)) =O[𝓝 0]
+          fun t : ℝ ↦ t ^ 2 := by
+      have hm := (Asymptotics.isBigO_refl (fun t : ℝ ↦ t ^ 2) (𝓝 0)).mul htail_bdd
+      refine hm.congr' (Filter.Eventually.of_forall fun t ↦ ?_)
+        (Filter.Eventually.of_forall fun t ↦ mul_one _)
+      dsimp only [tail, polyD2Ord8, denomD2Ord8, Fin.isValue, Matrix.cons_val_zero]
+      rw [IntPoly.eval_cons, IntPoly.eval_cons, IntPoly.eval_cons, IntPoly.eval_cons,
+        IntPoly.eval_cons, IntPoly.eval_nil]
+      norm_num
+      ring
+    exact (((weightsD2Ord8_isBigO 0).trans hpow25).add hpoly).congr'
+      (Filter.Eventually.of_forall fun t ↦ by dsimp only; ring) EventuallyEq.rfl
+  refine ⟨hgood, ?_, ?_, ?_⟩
+  · intro hbad
+    have hdiff : (fun t : ℝ ↦ (674344 / 463347 : ℝ) * t) =O[𝓝[≠] 0] fun t : ℝ ↦ t ^ 2 := by
+      refine ((hbad.sub hgood).congr' (Filter.Eventually.of_forall fun t ↦ ?_)
+        EventuallyEq.rfl).mono nhdsWithin_le_nhds
+      dsimp only
+      ring
+    have hdiv : (fun _ : ℝ ↦ (674344 / 463347 : ℝ)) =O[𝓝[≠] 0] fun t : ℝ ↦ t := by
+      have hm := hdiff.mul (Asymptotics.isBigO_refl (fun t : ℝ ↦ t⁻¹) (𝓝[≠] 0))
+      refine hm.congr' ?_ ?_
+      · filter_upwards [self_mem_nhdsWithin] with t ht
+        have ht0 : t ≠ 0 := ht
+        field_simp
+      · filter_upwards [self_mem_nhdsWithin] with t ht
+        have ht0 : t ≠ 0 := ht
+        rw [sq]
+        field_simp
+    have ht0 : Tendsto (fun t : ℝ ↦ t) (𝓝[≠] 0) (𝓝 0) :=
+      continuous_id.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    have hc0 : Tendsto (fun _ : ℝ ↦ (674344 / 463347 : ℝ)) (𝓝[≠] 0) (𝓝 0) :=
+      hdiv.trans_tendsto ht0
+    have heq : (674344 / 463347 : ℝ) = 0 := tendsto_nhds_unique tendsto_const_nhds hc0
+    norm_num at heq
+  · intro x₀ h ε
+    rw [symSecondDerivApprox_def]
+    simp
+    ring
+  · intro h ε hε hh
+    have hh2 : h ^ 2 ≠ 0 := pow_ne_zero 2 hh
+    refine ⟨?_, mul_ne_zero (by norm_num) (pow_ne_zero 2 hε)⟩
+    field_simp
+    ring
+
+/-- **Counterexample to the Order-8 compact-FD LTE printed in Table 2 right column** (line 515):
+at the limiting weights $(\varepsilon = 0)$ and $u(x) = x^{10} / 10!$ at $x_0 = 0, h = 1$,
+`symSecondDerivLTE = -79/2971080`, whereas the right column prints $+79/1260 u^{(9)}$. -/
+theorem paper_table2_ord8_rhs_lte_discrepancy :
+    symSecondDerivLTE ![2, 1] ![2, 1] ![(155 / 786 : ℝ), (320 / 393 : ℝ)]
+      ![(-23 / 2358 : ℝ), (-344 / 1179 : ℝ)] (fun x ↦ x ^ 10 / 3628800) 0 1 = -79 / 2971080 ∧
+    ((-79 / 2971080 : ℝ) ≠ 79 / 1260) := by
+  have hd2 : ∀ x : ℝ, iteratedDeriv 2 (fun y : ℝ ↦ y ^ 10 / 3628800) x = x ^ 8 / 40320 := by
+    intro x
+    have hfun : (fun y : ℝ ↦ y ^ 10 / 3628800) = fun y ↦ (1 / 3628800 : ℝ) * y ^ 10 := by
+      ext y; ring
+    rw [hfun, iteratedDeriv_const_mul_field, iteratedDeriv_pow]
+    norm_num
+    ring
+  refine ⟨?_, by norm_num⟩
+  rw [symSecondDerivLTE_def, symSecondDerivApprox_def]
+  simp only [Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, hd2]
+  norm_num
+
+/-! ### 2. Exact and $h^{24}$-Truncated Order-10 Second-Derivative Formulas -/
+
+private def qD2Ord10 : Matrix (Fin 5) (Fin 5) IntPoly :=
+  Matrix.of ![
+    ![
+      [2922495680869676233232954039352124701391164337632000,
+       54347020680445118661527166491610718768357702380192000,
+       484708236115584650435393915627391421706501249991806400,
+       2745425915969699677703964213789342035874486459026424000,
+       11007028313502344629466970465371965996477823186634339600,
+       32880772423737696850117492963626690833753616392615458800,
+       74712343201214901482575618610789698379895128284949020920,
+       128361930843216850547632587730409313850092209152232318040,
+       158967142923400673249206940055890904390447337862419822841],
+      [54746598479802942567585261164657358910029902935488000,
+       582456888353338870926818237980174806178751551313472000,
+       2629955141213874608716088925058449822117620953758921600,
+       5510256673356486771191031475977103414221563550812976000,
+       -1500973675800090189541519948467879399322160425941669600,
+       -46693022579839037431559314989121882416966422481248676000,
+       -159020327850421412680199631341272488211943976254123813520,
+       -314058766764090676871251453056772546368963416808893517840,
+       -391979756942888775781533704119852570999718278996391128926],
+      [-132850853279228411976352987056045057990720485729760000,
+       -1536402622541884855939604432062604725910802309218976000,
+       -7922224795100149040291398764657154706734905767417880000,
+       -23129087060528967681088786543066591815479934995724792000,
+       -37103221611891151835138412572303032572892861343513802000,
+       -9249765594061968901044321539770011380147774721950857200,
+       112359909725878797787674570709104609209169836761606408200,
+       312729574542596336487099638242344661793087759546592594600,
+       441933222446788358326839225612821367115123646754792511815],
+      [-8477468387255549378843683472929827378081240063360000,
+       -124714654562631431004019715326253182968601586107008000,
+       -879405700580848163707886615132159537300252637688800000,
+       -3929279844745927708259417836970011736094087939596102400,
+       -12360922826055033204252642342098632426315412464901448000,
+       -28640999716653940221590128295439538858740248640426302400,
+       -49215329576999806355213348116349020016610467142944757600,
+       -60083020102376055136793225788172714636057745511072660320,
+       -42873647532313068084861663505265728492054180278855596340],
+      [-47741532496649672817698638505446922602878562462080000,
+       -516559403935106916856686793815042300891110022621312000,
+       -2600579246816957460537864472979424151246792011083232000,
+       -7881106593566210543246090805502938346044260729786361600,
+       -15175916506730444869552346011810028615155380440857224000,
+       -16292050478919785460915421209093746329078166054455953600,
+       1552795874554742660270959305662006807634186047421213600,
+       40778705537941273003195568533355223342284364195795013920,
+       76822727663859357051074252994323426152650611355881245740]
+    ],
+    ![
+      [3041477693322385698199181175814297717223883496416000,
+       32358716019629937273712124332231933676597308406304000,
+       146108618956326367150893829169913879006534497431051200,
+       306125370742027042843946193109839078567864641711832000,
+       -83387426433338343863417774914882188851231134774537200,
+       -2594056809991057635086628610506771245387023471180482000,
+       -8834462658356745148899979518959582678441332014117989640,
+       -17447709264671704270625080725376252576053523156049639880,
+       -21776653163493820876751872451102920611095459944243951607],
+      [56975467629107896972372447369834248840209237406144000,
+       152818822591804039427819534956796923309923467251008000,
+       -204302581698922748207310606694405977331546932196483200,
+       -1390228107741714407734518131862820546649103589103376000,
+       -1502664764025912612735715910847618468899988141793432800,
+       4613448774358277516631156324548677018974837125359250400,
+       21623000472921369244191925339316347182995294293588502640,
+       45588544284808207806471528122632545528922713602088316080,
+       58388090381941605229417858440738029259100874870033435202],
+      [-138259539417822952921955144289878953481436841382880000,
+       -498828210486241216725781268592255072418128870109728000,
+       -42474092137328742369000202879465767071932400256216000,
+       2163021123184468796553448531360657797992971488660264000,
+       4052934840023652324918123763062778681127981794484694000,
+       -604877637477335118405632390827165461052600324945623600,
+       -19267294536433379716743049492339932955975715090794500600,
+       -50249095177203128473846609356829775656825785196104166200,
+       -71921280882695856379996263161817302750893333562808578505],
+      [-8822607049332111185615945395491855973626532279680000,
+       -59590994561855057627682706118810060691093998319744000,
+       -160881217391634378071600534876118094088568580263648000,
+       -115662412570854517058537575985168822240323024435603200,
+       621668117041620446816595804460652895411959283796536000,
+       2632120583205183766242570407418234108762930396212692800,
+       5604238510816697037829228370007019238866247199504228000,
+       7528526221031553196220983645716585922707323858417444640,
+       5500182570165888936451849720428770985987369379636771980],
+      [-49685208119922941940047692490401504693580997575040000,
+       -142246767466967130596770288993699951264376388955776000,
+       -66765358445324406508300381559949523241776593655008000,
+       437043898122927241453091705036205162986653570608979200,
+       1191630889479165624184080880799211729145054512790008000,
+       1022423533443451549686937592835451567074748151942683200,
+       -1917459856645422937943616966039605174157169313765628000,
+       -7981288965802033509358533561720006009379946797032006240,
+       -13462231936400464813123781922444934621239997073466837780]
+    ],
+    ![
+      [-2952241183982853599474510823467667955349344127328000,
+       -34142280500930774576435654045835660575795606871532800,
+       -176049439891114423117586639214603437927442350387064000,
+       -513979712456199281801973034290368707010665222127217600,
+       -824516035819803374114186946051178501619841363189195600,
+       -205550346534710420023207145328222475114394993821130160,
+       2496886882797306617503879349091213537981551928035697960,
+       6949546100946585255268880849829881373179727989924279880,
+       9820738276595296851707538346951585935891636594550944707],
+      [-55303815767129181168782057715951581392574736553152000,
+       -199531284194496486690312507436902028967251548043891200,
+       -16989636854931496947600081151786306828772960102486400,
+       865208449273787518621379412544263119197188595464105600,
+       1621173936009460929967249505225111472451192717793877600,
+       -241951054990934047362252956330866184421040129978249440,
+       -7706917814573351886697219796935973182390286036317800240,
+       -20099638070881251389538643742731910262730314078441666480,
+       -28768512353078342551998505264726921100357333425123431402],
+      [134203024813877047212753526364503531863399574643040000,
+       608427804220956253497901980127724906191458436270368000,
+       683916141239103177453820767583595869385037352512273600,
+       -200819635476118258291862678321973536023415622179726400,
+       -836382108636946433689537636342023719478494850452430000,
+       218877986781882821149381389800793525313746536167431600,
+       9154374909101128767236259947759996377407655212461493720,
+       24354845672589451316947995247923540454619919034070744760,
+       37617292604372777597404206958312663344139899244819024125],
+      [8563753052774689830536748953570334526967563117440000,
+       65770286696498341320299236121693642632382255070336000,
+       223249958011559814885087290208277269898220737283116800,
+       431002829865616006480005977882042248948135232387577600,
+       416989842028542208987758063400134743910432629356392000,
+       -223660383904506867067510739661347243144901786467016000,
+       -1574108540870094441209175143882253761559035360071291680,
+       -2841652902207467099856953559079307929128442067808364320,
+       -2499607457364210849982117492115596770664918183714920060],
+      [48227451402467990098285902001685568125554171240320000,
+       182718641836204990905335231894508434797471853804160000,
+       260993724588766494312342364769212879740297083407507200,
+       251898795377764853532045190497077462217188887346553600,
+       23454691255445869677521894172762490651598485852584000,
+       156291383815085936109278431527899746198784841560433600,
+       1505889814613369451314542895086112943793575699534413280,
+       4398354516717754960830212773828048333710776084547377760,
+       7303070881908378984182431778571788969670392387848669860]
+    ],
+    ![
+      [-141291139787592489647394724548830456301354001056000,
+       -2078577576043857183400328588770886382810026435116800,
+       -14656761676347469395131443585535992288337543961480000,
+       -65487997412432128470990297282833528934901465659935040,
+       -206015380434250553404210705701643873771923541081690800,
+       -477349995277565670359835471590658980979004144007105040,
+       -820255492949996772586889135272483666943507785715745960,
+       -1001383668372934252279887096469545243934295758517877672,
+       -714560792205217801414361058421095474867569671314259939],
+      [-2646782114799633355684783618647556792087959683904000,
+       -17877298368556517288304811835643018207328199495923200,
+       -48264365217490313421480160462835428226570574079094400,
+       -34698723771256355117561272795550646672096907330680960,
+       186500435112486134044978741338195868623587785138960800,
+       789636174961555129872771122225470232628879118863807840,
+       1681271553245009111348768511002105771659874159851268400,
+       2258557866309465958866295093714975776812197157525233392,
+       1650054771049766680935554916128631295796210813891031594],
+      [6422814789581017372902561715177750895225672338080000,
+       49327715022373755990224427091270231974286691302752000,
+       167437468508669861163815467656207952423665552962337600,
+       323252122399212004860004483411531686711101424290683200,
+       312742381521406656740818547550101057932824472017294000,
+       -167745287928380150300633054746010432358676339850262000,
+       -1180581405652570830906881357911690321169276520053468760,
+       -2131239676655600324892715169309480946846331550856273240,
+       -1874705593023158137486588119086697577998688637786190045],
+      [409852161215917145542061033042408957210034506880000,
+       4437271742127799599902569796333915181907738174848000,
+       23522360724022457558771806427439670224746579420524800,
+       80612838283476929712389343672133458181672993110969600,
+       197732559918232853072308764282725044507183443595416000,
+       360285737520301257108812070985026043847745421469044800,
+       482146458558041298725953428991786374634255917477822240,
+       429235136328862301615661847786689238746841254632084640,
+       137682182670870466145949269805600970712663182445822460],
+      [2308114802637007082789501607133566232709141696640000,
+       16007066575995714306896318978785993968250434123648000,
+       55243063000186850980372276805039175314080740083155200,
+       121854536415374356212187297985952872014026704874758400,
+       178632864617249542616454541471880741369463467940696000,
+       147653056356882615728253855173100025293770812043016000,
+       -26015901842241969309366999808852324753846606531254240,
+       -266987843674926258894829467051090369032416234709180640,
+       -342640317716199881815724489630925799642880604791745060]
+    ],
+    ![
+      [-795692208277494546961643975090782043381309374368000,
+       -8609323398918448614278113230250705014851833710355200,
+       -43342987446949291008964407882990402520779866851387200,
+       -131351776559436842387434846758382305767404345496439360,
+       -252931941778840747825872433530167143585923007347620400,
+       -271534174648663091015257020151562438817969434240932560,
+       25879931242579044337849321761033446793903100790353560,
+       679645092299021216719926142222587055704739403263250232,
+       1280378794397655950851237549905390435877510189264687429],
+      [-14905562435976882582014307747120451408074299272512000,
+       -42674030240090139179031086698109985379312916686732800,
+       -20029607533597321952490114467984856972532978096502400,
+       131113169436878172435927511510861548895996071182693760,
+       357489266843749687255224264239763518743516353837002400,
+       306727060033035464906081277850635470122424445582804960,
+       -575237956993626881383085089811881552247150794129688400,
+       -2394386689740610052807560068516001802813984039109601872,
+       -4038669580920139443937134576733480386371999122040051334],
+      [36170588551850992573714426501264176094165628430240000,
+       137038981377153743179001423920881326098103890353120000,
+       195745293441574870734256773576909659805222812555630400,
+       188924096533323640149033892872808096662891665509915200,
+       17591018441584402258141420629571867988698864389438000,
+       117218537861314452081958823645924809649088631170325200,
+       1129417360960027088485907171314584707845181774650809960,
+       3298765887538316220622659580371036250283082063410533320,
+       5477303161431284238136823833928841727252794290886502395],
+      [2308114802637007082789501607133566232709141696640000,
+       16007066575995714306896318978785993968250434123648000,
+       55243063000186850980372276805039175314080740083155200,
+       121854536415374356212187297985952872014026704874758400,
+       178632864617249542616454541471880741369463467940696000,
+       147653056356882615728253855173100025293770812043016000,
+       -26015901842241969309366999808852324753846606531254240,
+       -266987843674926258894829467051090369032416234709180640,
+       -342640317716199881815724489630925799642880604791745060],
+      [12998330730639987255709298524383767731572534817920000,
+       39563458510740711225916651993121486308156705769856000,
+       81986948857492167097819400815932520071883210663276800,
+       112540070961673269584897542968640357815854874738873600,
+       115655528988308757267265952761959293942330545054488000,
+       139566420420446915165724846589974985516441094588827200,
+       306315214353624829466125260141900394801070615209892640,
+       693607498416364375880108610476581769902697889924596640,
+       1125117059036484217766567813816561236650824741056790460]
+    ]
+  ]
+
+private def dD2Ord10 : Fin 5 → ℕ := ![10, 10, 10, 10, 10]
+
+private def scD2Ord10 : Fin 5 → ℤ :=
+  ![642951615385604161423409926047963060108283955667731962920960000,
+    35719534188089120079078329224886836672682441981540664606720000,
+    14287813675235648031631331689954734669072976792616265842688000,
+    10715860256426736023723498767466051001804732594462199382016000,
+    10715860256426736023723498767466051001804732594462199382016000]
+
+/-- Exact integer numerator polynomials (over `denomD2Ord10`) of the Order-10 1D
+second-derivative Gaussian RBF-HFD weights
+`(h² α_-3, h² α_-2, h² α_-1, β_-2, β_-1)` up to `t ^ 5`. -/
+def polyD2Ord10 : Fin 5 → IntPoly :=
+  ![
+    [142116230627530548622112880, 1438238043513625168584970200, 6460554225985281834104592900,
+     16050015181980883735393158540, 20370323365290262218002099655,
+     -1063669820525706561868321277],
+    [8402847003306268260935307120, 26942260754064398196240586800,
+     13835228229869211810923077800, -62700004327261294054937458440,
+     -114903056972002807044243189450, -10685035505737657382707915650],
+    [17242836336264307703075341200, -65379446939875098312393111000,
+     -63834966904569542655336663300, 95616946845788910401584682100,
+     193585937450583653153092866105, 45728058547966651781983909533],
+    [-696189636112080029326046640, -4171988217825782931773196000,
+     -10636888132930461897503408400, -12690714175073046146866431600,
+     551247760710695964820194180, 25586932808350105813404361860],
+    [-10815225044717894409065096640, -23494881016176777563143788000,
+     -14188578891456958650145083600, 18057181087787202246679794000,
+     40795442314196911566110303220, 21133824685801423023432365940]
+  ]
+
+/-- Common positive integer denominator `29110441063477206807633299040` for `polyD2Ord10`. -/
+def denomD2Ord10 : ℤ := 29110441063477206807633299040
+
+/-- Exact dimensionless Order-10 1D second-derivative Gaussian RBF-HFD weight vector
+`(h² α_-3, h² α_-2, h² α_-1, β_-2, β_-1)` solving the exact collocation system as a function
+of $t = \varepsilon^2 h^2$. -/
+noncomputable def weightsD2Ord10 (t : ℝ) : Fin 5 → ℝ :=
+  collocationSol (mkD2Matrix ![3, 2, 1] ![2, 1]) (mkD2Rhs ![3, 2, 1] ![2, 1])
+    polyD2Ord10 denomD2Ord10 t
+
+private theorem preD2Ord10_ok :
+    checkPrecondFast (mkD2Matrix ![3, 2, 1] ![2, 1]) qD2Ord10 dD2Ord10 scD2Ord10 = true := by decide
+
+private theorem resD2Ord10_ok :
+    checkResidualFast (mkD2Matrix ![3, 2, 1] ![2, 1]) (mkD2Rhs ![3, 2, 1] ![2, 1])
+      qD2Ord10 dD2Ord10 polyD2Ord10 denomD2Ord10 6 = true := by decide
+
+/-- `weightsD2Ord10` uniquely solves the exact Order-10 second-derivative collocation system near
+$t = 0$. -/
+theorem weightsD2Ord10_spec :
+    ∀ᶠ t in 𝓝[≠] (0 : ℝ),
+      evalMatrix (mkD2Matrix ![3, 2, 1] ![2, 1]) t *ᵥ weightsD2Ord10 t =
+        evalVec (mkD2Rhs ![3, 2, 1] ![2, 1]) t ∧
+      ∀ v : Fin 5 → ℝ, evalMatrix (mkD2Matrix ![3, 2, 1] ![2, 1]) t *ᵥ v =
+        evalVec (mkD2Rhs ![3, 2, 1] ![2, 1]) t → v = weightsD2Ord10 t :=
+  eventually_collocationSol_spec _ _ _ preD2Ord10_ok
+
+/-- **Order-10 weight Taylor expansions** (valid up to `O(t^6)`):
+* $h^2 \alpha_{-3} = \frac{79}{16182} + \frac{5270785}{106682532} t +
+  \frac{4214433321515}{18989704061064} t^2 + O(t^3)$,
+* $h^2 \alpha_{-2} = \frac{519}{1798} + \frac{16456115}{17780422} t +
+  \frac{501398734735}{1054983558948} t^2 + O(t^3)$,
+* $h^2 \alpha_{-1} = \frac{1065}{1798} - \frac{79866475}{35560844} t -
+  \frac{4626851267795}{2109967117896} t^2 + O(t^3)$,
+* $\beta_{-2} = -\frac{43}{1798} - \frac{3822325}{26670633} t -
+  \frac{578232844745}{1582475338422} t^2 + O(t^3)$,
+* $\beta_{-1} = -\frac{334}{899} - \frac{21525725}{26670633} t -
+  \frac{771306629605}{1582475338422} t^2 + O(t^3)$. -/
+theorem weightsD2Ord10_isBigO (i : Fin 5) :
+    (fun t : ℝ ↦ weightsD2Ord10 t i - IntPoly.eval (polyD2Ord10 i) t / (denomD2Ord10 : ℝ)) =O[𝓝 0]
+      fun t : ℝ ↦ t ^ 6 :=
+  isBigO_collocationSol_sub_nhds preD2Ord10_ok resD2Ord10_ok (by decide) i
+
+/-- **Order-10 flat-limit convergence** (Eq. 15):
+$(h^2 \alpha_{-3}, h^2 \alpha_{-2}, h^2 \alpha_{-1}, \beta_{-2}, \beta_{-1}) \to
+(79/16182, 519/1798, 1065/1798, -43/1798, -334/899)$ (with $h^2 \alpha_0 \to -14335/8091$),
+matching Lele Table 3. -/
+theorem weightsD2Ord10_flat_limit :
+    Tendsto (fun t : ℝ ↦ weightsD2Ord10 t 0) (𝓝 0) (𝓝 (79 / 16182 : ℝ)) ∧
+    Tendsto (fun t : ℝ ↦ weightsD2Ord10 t 1) (𝓝 0) (𝓝 (519 / 1798 : ℝ)) ∧
+    Tendsto (fun t : ℝ ↦ weightsD2Ord10 t 2) (𝓝 0) (𝓝 (1065 / 1798 : ℝ)) ∧
+    Tendsto (fun t : ℝ ↦ weightsD2Ord10 t 3) (𝓝 0) (𝓝 (-43 / 1798 : ℝ)) ∧
+    Tendsto (fun t : ℝ ↦ weightsD2Ord10 t 4) (𝓝 0) (𝓝 (-334 / 899 : ℝ)) := by
+  have h0 := (continuousAt_collocationSol_zero preD2Ord10_ok resD2Ord10_ok (by decide) 0).tendsto
+  have h1 := (continuousAt_collocationSol_zero preD2Ord10_ok resD2Ord10_ok (by decide) 1).tendsto
+  have h2 := (continuousAt_collocationSol_zero preD2Ord10_ok resD2Ord10_ok (by decide) 2).tendsto
+  have h3 := (continuousAt_collocationSol_zero preD2Ord10_ok resD2Ord10_ok (by decide) 3).tendsto
+  have h4 := (continuousAt_collocationSol_zero preD2Ord10_ok resD2Ord10_ok (by decide) 4).tendsto
+  have hv0 : collocationSol (mkD2Matrix ![3, 2, 1] ![2, 1]) (mkD2Rhs ![3, 2, 1] ![2, 1])
+      polyD2Ord10 denomD2Ord10 0 0 = 79 / 16182 := by
+    rw [collocationSol_zero]; norm_num [polyD2Ord10, denomD2Ord10]
+  have hv1 : collocationSol (mkD2Matrix ![3, 2, 1] ![2, 1]) (mkD2Rhs ![3, 2, 1] ![2, 1])
+      polyD2Ord10 denomD2Ord10 0 1 = 519 / 1798 := by
+    rw [collocationSol_zero]; norm_num [polyD2Ord10, denomD2Ord10]
+  have hv2 : collocationSol (mkD2Matrix ![3, 2, 1] ![2, 1]) (mkD2Rhs ![3, 2, 1] ![2, 1])
+      polyD2Ord10 denomD2Ord10 0 2 = 1065 / 1798 := by
+    rw [collocationSol_zero]; norm_num [polyD2Ord10, denomD2Ord10]
+  have hv3 : collocationSol (mkD2Matrix ![3, 2, 1] ![2, 1]) (mkD2Rhs ![3, 2, 1] ![2, 1])
+      polyD2Ord10 denomD2Ord10 0 3 = -43 / 1798 := by
+    rw [collocationSol_zero]; norm_num [polyD2Ord10, denomD2Ord10]
+  have hv4 : collocationSol (mkD2Matrix ![3, 2, 1] ![2, 1]) (mkD2Rhs ![3, 2, 1] ![2, 1])
+      polyD2Ord10 denomD2Ord10 0 4 = -334 / 899 := by
+    rw [collocationSol_zero]; norm_num [polyD2Ord10, denomD2Ord10]
+  rw [hv0] at h0; rw [hv1] at h1; rw [hv2] at h2; rw [hv3] at h3; rw [hv4] at h4
+  exact ⟨h0, h1, h2, h3, h4⟩
+
+/-- **Order-10 Local Truncation Error** (repaired Table 2, row 4):
+$$\tau_0 = \frac{619 h^{10}}{299043360} \bigl(1441440 \varepsilon^{10} u''(x_0) +
+  720720 \varepsilon^8 u^{(4)}(x_0) + 102960 \varepsilon^6 u^{(6)}(x_0) +
+  5720 \varepsilon^4 u^{(8)}(x_0) + 130 \varepsilon^2 u^{(10)}(x_0) +
+  u^{(12)}(x_0)\bigr) + O(h^{12})$$
+for every `ContDiff ℝ 14 u`, every $x_0 \in \mathbb{R}$, and every $\varepsilon \in \mathbb{R}$. -/
+theorem lteD2Ord10_isBigO {u : ℝ → ℝ} (hu : ContDiff ℝ ((14 : ℕ) : ℕ∞) u) (x₀ ε : ℝ) :
+    (fun h : ℝ ↦ symSecondDerivLTE ![3, 2, 1] ![2, 1]
+        (fun i ↦ weightsD2Ord10 (ε ^ 2 * h ^ 2) (Fin.castAdd 2 i))
+        (fun k ↦ weightsD2Ord10 (ε ^ 2 * h ^ 2) (Fin.natAdd 3 k)) u x₀ h -
+      (619 * h ^ 10 / 299043360) * (1441440 * ε ^ 10 * iteratedDeriv 2 u x₀ +
+        720720 * ε ^ 8 * iteratedDeriv 4 u x₀ + 102960 * ε ^ 6 * iteratedDeriv 6 u x₀ +
+        5720 * ε ^ 4 * iteratedDeriv 8 u x₀ + 130 * ε ^ 2 * iteratedDeriv 10 u x₀ +
+        iteratedDeriv 12 u x₀)) =O[𝓝[≠] 0]
+      fun h : ℝ ↦ h ^ 12 := by
+  have h1 := symSecondDerivLTE_sub_polyTau_isBigO ![3, 2, 1] ![2, 1]
+    (fun t i ↦ weightsD2Ord10 t (Fin.castAdd 2 i))
+    (fun t k ↦ weightsD2Ord10 t (Fin.natAdd 3 k))
+    (fun i ↦ polyD2Ord10 (Fin.castAdd 2 i))
+    (fun k ↦ polyD2Ord10 (Fin.natAdd 3 k)) denomD2Ord10 5
+    (fun i ↦ weightsD2Ord10_isBigO (Fin.castAdd 2 i))
+    (fun k ↦ weightsD2Ord10_isBigO (Fin.natAdd 3 k)) hu x₀ ε
+  let rem : ℝ → ℝ := fun h ↦
+      (156570479 / 3548687744448 : ℝ) * ε ^ 2 * iteratedDeriv 12 u x₀ +
+      (557062631 / 197149319136 : ℝ) * ε ^ 4 * iteratedDeriv 10 u x₀ +
+      (8846054679029 / 30079691232725376 : ℝ) * ε ^ 4 * h ^ 2 * iteratedDeriv 12 u x₀ +
+      (3083630555 / 40325997096 : ℝ) * ε ^ 6 * iteratedDeriv 8 u x₀ +
+      (24618974518213 / 2193310819052892 : ℝ) * ε ^ 6 * h ^ 2 * iteratedDeriv 10 u x₀ +
+      (205710149964182391709 / 218631678951309613799040 : ℝ) * ε ^ 6 * h ^ 4 *
+        iteratedDeriv 12 u x₀ +
+      (981046757 / 1120166586 : ℝ) * ε ^ 8 * iteratedDeriv 6 u x₀ +
+      (7324481668901 / 39548805151968 : ℝ) * ε ^ 8 * h ^ 2 * iteratedDeriv 8 u x₀ +
+      (19762294960118701150621 / 947403942122341659795840 : ℝ) * ε ^ 8 * h ^ 4 *
+        iteratedDeriv 10 u x₀ +
+      (360580066533512695160994503 / 240913995008087228752827302400 : ℝ) * ε ^ 8 * h ^ 6 *
+        iteratedDeriv 12 u x₀ +
+      (1939858177 / 533412660 : ℝ) * ε ^ 10 * iteratedDeriv 4 u x₀ +
+      (72948498856655 / 66463964213724 : ℝ) * ε ^ 10 * h ^ 2 * iteratedDeriv 6 u x₀ +
+      (1869343916054652211873 / 13182800678882305099200 : ℝ) * ε ^ 10 * h ^ 4 *
+        iteratedDeriv 8 u x₀ +
+      (44435568721295156890120709 / 4533327863055404842123094400 : ℝ) * ε ^ 10 * h ^ 6 *
+        iteratedDeriv 10 u x₀ +
+      (1650651775598748490446575051987 / 4034707131397940863537975246944000 : ℝ) * ε ^ 10 * h ^ 8 *
+        iteratedDeriv 12 u x₀
+  have hrem_bdd : rem =O[𝓝[≠] 0] fun _ : ℝ ↦ (1 : ℝ) := by
+    have hc : Continuous rem := by unfold rem; fun_prop
+    exact ((hc.continuousAt (x := (0 : ℝ))).isBigO_one ℝ).mono nhdsWithin_le_nhds
+  have h2 : (fun h : ℝ ↦ symSecondDerivPolyTau ![3, 2, 1] ![2, 1]
+      (fun i ↦ polyD2Ord10 (Fin.castAdd 2 i)) (fun k ↦ polyD2Ord10 (Fin.natAdd 3 k))
+      denomD2Ord10 5 u x₀ ε h -
+      (619 * h ^ 10 / 299043360) * (1441440 * ε ^ 10 * iteratedDeriv 2 u x₀ +
+        720720 * ε ^ 8 * iteratedDeriv 4 u x₀ + 102960 * ε ^ 6 * iteratedDeriv 6 u x₀ +
+        5720 * ε ^ 4 * iteratedDeriv 8 u x₀ + 130 * ε ^ 2 * iteratedDeriv 10 u x₀ +
+        iteratedDeriv 12 u x₀)) =O[𝓝[≠] 0]
+      fun h : ℝ ↦ h ^ 12 := by
+    have hm := (Asymptotics.isBigO_refl (fun h : ℝ ↦ h ^ 12) (𝓝[≠] 0)).mul hrem_bdd
+    refine hm.congr' (Filter.Eventually.of_forall fun h ↦ ?_)
+      (Filter.Eventually.of_forall fun h ↦ mul_one _)
+    dsimp only [rem, polyD2Ord10, denomD2Ord10]
+    rw [symSecondDerivPolyTau_def, Fin.sum_univ_three, Fin.sum_univ_two]
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Fin.isValue,
+      Fin.castAdd, Fin.castLE, Fin.natAdd, Nat.add_zero, Fin.val_zero, Fin.val_one, Fin.mk_zero,
+      Fin.mk_one, Matrix.cons_val_zero, Matrix.cons_val_one, Nat.factorial, IntPoly.eval_cons,
+      IntPoly.eval_nil]
+    norm_num
+    ring
+  exact (h1.add h2).congr' (Filter.Eventually.of_forall fun h ↦ by dsimp only; ring)
+    EventuallyEq.rfl
+
+private def qD2Ord10Trunc : Matrix (Fin 5) (Fin 5) IntPoly :=
+  Matrix.of ![
+    ![
+      [1066640734794153019818474770194115388404434923945984000,
+       19835357311875538024931956189038357481117106206408704000,
+       176906865086368009194202440122835916257332493808356556800,
+       -641988267135800823133667606499359662464231570224809254912000,
+       -22483821147899026411729531750021469152383658798644978427084800,
+       -385120935294434816118144446851193794085085868199082312730214400,
+       383307251129443874950579493302316544927865727515943002041019781040,
+       19869076014934713037988757973323167750257028250267704897195524743480,
+       503807012139224030708651191028705885209441971323291553020809800625567],
+      [19981193612098103134614786916460756970568574834835456000,
+       212582775552381016331694869720953629503547019376984064000,
+       959870463680292301325820278691990630239055520086569779200,
+       -12043012943547730275130270843891947861768556573766281740288000,
+       -325419543561111043465932793918391749616729588047955596436275200,
+       -4230347360709734248947991260564666778454428587227291623391232000,
+       7225972919765826413226977710965298440169811500370229007938374897760,
+       314882104162841999231225255564276082235567445872965048522530801527920,
+       6695816060740532045503064507011169763993552193409550362226817236577038],
+      [-48487370806863978878007765316839367465255037954949120000,
+       -560750057895746416533841509556031261077843871281446912000,
+       -2891421784457686696857846763330713767410115053942210560000,
+       29220620479009545649956589328932030352623178509153511940096000,
+       816722666860194410804922306052563847253155662625134612043776000,
+       11046294321476733828252899941680997517733839423675653952190873600,
+       -17523762580995823912566665457795271595935426722272538214361795271600,
+       -780315188320592173477821739553752973754173352197751348758148498175800,
+       -16985477800809252708056905542741668890101439825049314750225151931808095],
+      [-3094072360471588912450537501326441584684620390072320000,
+       -45517853680008985519133650197682303370861251915677696000,
+       -320961960282723092275726040845394820391280790051225600000,
+       1863728556312320837126741687926717701532353600943029072691200,
+       57981619543664066717555011468754075968187903565089438490624000,
+       882973858048307446451467975322473675197887252381360850154291200,
+       -1115590469884439246427958920901590380570972170049566487548262731200,
+       -53305839774331552168409906712575463493793024224319705752654658367840,
+       -1249000177820214011935264291600848068174926059292244022086080964801580],
+      [-17424512766866316506958290139048907871644967459880960000,
+       -188531776380319759989529137316881933762337829126406144000,
+       -949148967737674203320902115425991179539768945288413184000,
+       10500934293389470592257009564638281326782212358024420084940800,
+       285673490352330500525383659497714377230634805529057048256512000,
+       3787619743453879407563914123024885458610029043298659265170636800,
+       -6299356699493396781477436129346528483704424071927322447876448676800,
+       -275711713503473565413974293182875735059552145401779718586247155908960,
+       -5917027273986057830481995977176658018067545989081547062624050338132620]
+    ],
+    ![
+      [1110066311783227951923043717581153165031587490824192000,
+       11810154197354500907316381651164090527974834409832448000,
+       53326136871127350073656682149555035013280862227031654400,
+       -669056274641540570840570602438441547876030920764793430016000,
+       -18078863531172835748107377439910652756484977113775310913126400,
+       -235019297817207458274888403364703709914134921512627312410624000,
+       401442939986990356290387650609183246676100638909457167107687494320,
+       17493450231268999957290291975793115679753746992942502695696155640440,
+       371989781152251780305725805945064986888530677411641686790378735365391],
+      [20794677321496499190985872388886640206011570247958528000,
+       55775200041080234057453984227935360479159871074205696000,
+       -74565535644806689740420788975006419104213072041371238400,
+       -12535914113489380194382616025048488520596105998168194957312000,
+       -238924467483476048207184039427307498568639710550170869090713600,
+       -2090416550842857937243687588032240258096071300155799870305075200,
+       7545892368539607276436401928413055646794457742158129797088835331680,
+       267755586891239158803087930297289512672090818362730767995395319390960,
+       4590760695874125867723369616217000037901271217482254907524581630043374],
+      [-50461411348619255371768895711418069448573309220290560000,
+       -182060316616366470612409613468636427015632404491534336000,
+       -15502023542287373253851986332940722649919453021601792000,
+       30419838749701696911413271093065346437931863932989044563968000,
+       607945979640384031493273122522197402449544079614788120598528000,
+       5661200517443596824108953658551802880222455675897639704661196800,
+       -18305247189602568839624737197815793587424411451742081915015985217200,
+       -666685251824975481628659656289759691730219972586488695020668310497400,
+       -11772756924182455666933397026871949030459087323558097184804140184777935],
+      [-3220039683035317723135546661685787806961856843612160000,
+       -21749281835604500141665513836142491541672321748041728000,
+       -58717780510842467671704351708409469762274586710245376000,
+       1941055810110985737845031229545114159150176824904921127321600,
+       44901883652814790313049079996744682551371313495419178770432000,
+       498005218778492687301840198958017999163922213334903217854873600,
+       -1166639619432353030612029909535277986036164158755361523989674904000,
+       -46214559347762480890098053362780351952040090855718268863940163316320,
+       -893933553414066361414139089970865611175514057955119224133263791509740],
+      [-18133907688672578756605446989493647123416772750868480000,
+       -51916653826467986749961365315648423284717972998848512000,
+       -24367752348473541551983146848104988264103422717853696000,
+       10931606277903858763996132984992176628518242348378516940390400,
+       210329114978814764569886499694374484506137533471634906013696000,
+       1909814794938833880329466536179268942277606088697795414222438400,
+       -6579014753683396337176716544941801192745498517116247971758069336000,
+       -234674615596696231372180779437566213532871091984489196164903230902880,
+       -4075165372678411848748312469596760733531115366286546437592744130070860]
+    ],
+    ![
+      [-1077497129041421752844617007040874832561223065665536000,
+       -12461112397683253700752033545689583579507641584032153600,
+       -64253817432393037707952150296238083720224778976493568000,
+       649347121755767681110146429531822896724959522425633598668800,
+       18149392596893209128998273467834752161181236947225213600972800,
+       245473207143927418405619998704022167060751987192792310048686080,
+       -389416946244351642501481454617672702131898371606056404763595450480,
+       -17340337518235381632840483101194510527870518937727807750181077737240,
+       -377455062240205615734597900949814864224476440556651438893892265151291],
+      [-20184564539447702148707558284567227779429323688116224000,
+       -72824126646546588244963845387454570806252961796613734400,
+       -6200809416914949301540794533176289059967781208640716800,
+       12167935499880678764565308437226138575172745573195617825587200,
+       243178391856153612597309249008878960979817631845915248239411200,
+       2264480206977438729643581463420721152088982270359055881864478720,
+       -7322098875841027535849894879126317434969764580696832766006394086880,
+       -266674100729990192651463862515903876692087989034595478008267324198960,
+       -4709102769672982266773358810748779612183634929423238873921656073911174],
+      [48980880942302798001448047915484042961084605771284480000,
+       222061536108177314468435804634322753649361197796950016000,
+       249612966138508128577033611273838016824324722223428403200,
+       -29526632149305611259926390454812771862422101948572220091596800,
+       -617441286838826825473010259028135014154122250971634839336960000,
+       -6091625610519462910634128660987220643292305532745228313619660800,
+       17761779230284288321696073117877290764536181438518045556364851094640,
+       663557321404998295457292022092335489734633631846295313319295485988120,
+       12056573680437344827233216666461670051811067738258720785393001972026875],
+      [3125564191112521115121789791416278140253929503457280000,
+       24004575058498936563965921272377665512319128260575232000,
+       81480872945328696294098604391728000891331955383703961600,
+       -1883989187162270750206199518863659111805985972598658387148800,
+       -45328298690705579150603514376664378966889095044204666576896000,
+       -526946323525242688258835668281425889825136199889920455606272000,
+       1131869559048073049343875578425690133798146915730149194142864411840,
+       45905628672778204895320648920358263103384314329643018993073512680160,
+       911153648067837822676915526587324341900372971683390152307251135109980],
+      [17601861497317882069370079351660092684587918782627840000,
+       66687915970080224345128018140973225383290583562321920000,
+       95256441265015807706250855370776945557452751316084326400,
+       -10610627785847235713956881061075435142590772050421818412236800,
+       -213980270965598652870745808097436353880866551377526396116992000,
+       -2060831216169917226251307916206344619710143903880027689864396800,
+       6383814835712272586437922345269646048649802616941654809108977607360,
+       233695528983383655943504788799580705991696753879809847105706422033120,
+       4177314845037079667104478814991181234628535365856499181301708071970620]
+    ],
+    ![
+      [-51567872674526481874175625022107359744743673167872000,
+       -758630894666816425318894169961371722847687531927961600,
+       -5349366004712051537928767347423247006521346500853760000,
+       31062142605205347285445694798778628358872560015717151211520,
+       966360325727734445292583524479234599469798392751490641510400,
+       14716230967471790774191132922041227919964787539689347502571520,
+       -18593174498073987440465982015026506342849536167492774792471045520,
+       -888430662905525869473498445209591058229883737071995095877577639464,
+       -20816669630336900198921071526680801136248767654870733701434682746693],
+      [-966011904910595316940663998505736342088557053083648000,
+       -6524784550681350042499654150842747462501696524412518400,
+       -17615334153252740301511305512522840928682376013073612800,
+       582316743033295721353509368863534247745053047471476338196480,
+       13470565095844437093914723999023404765411394048625753631129600,
+       149401565633547806190552059687405399749176664000470965356462080,
+       -349991885829705909183608972860583395810849247626608457196902471200,
+       -13864367804328744267029416008834105585612027256715480659182048994896,
+       -268180066024219908424241726991259683352654217386535767239979137452922],
+      [2344173143334390836341342343562208605190447127592960000,
+       18003431293874202422974440954283249134239346195431424000,
+       61110654708996522220573953293796000668498966537777971200,
+       -1412991890371703062654649639147744333854489479448993790361600,
+       -33996224018029184362952635782498284225166821283153499932672000,
+       -395209742643932016194126751211069417368852149917440341704704000,
+       848902169286054787007906683819267600348610186797611895607148308880,
+       34429221504583653671490486690268697327538235747232264244805134510120,
+       683365236050878367007686644940493256425279728762542614230438351332485],
+      [149586195544427962688448377926723638954218288578560000,
+       1619497617220118201624586504267536180224186726219776000,
+       8585096734616280005968223354145137363586449447426457600,
+       -90143836093996218944576079103685507430253003149301796044800,
+       -2453024319274268142197979309269720557741940683362532958208000,
+       -32727122052097279234377633092022070647200629726558263764582400,
+       54073236728704820076851541105744696257448899874372682474659842880,
+       2367218845186697562089947945661815589736945072765814016191542619680,
+       50929126047714451425709144199736317210367710828815963974710542752420],
+      [842406469644936421455998759903127861479018783047680000,
+       5842194863206154585822525085102506930474127118565376000,
+       20162391238595171407446864087407155688874878563673702400,
+       -507773346510167755219623465644014648747534872139881165619200,
+       -11838623114742649072435582058031920017953980162139488821248000,
+       -134694230071994093111143643366688576789690186698910457724928000,
+       305128735360113795770430315423528604011761090842335843759897933120,
+       12144848687208868300102433961166101398056052609797171090297768396320,
+       237423512461330593452484557888291040856642449198270969427948825885380]
+    ],
+    ![
+      [-290408546114438608449304835650815131194082790998016000,
+       -3142196273005329333158818955281365562705630485440102400,
+       -15819149462294570055348368590433186325662815754806886400,
+       175015571556491176537616826077304688779703539300407001415680,
+       4761224839205508342089727658295239620510580092150950804275200,
+       63126995724231323459398568717081424310167150721644321086177280,
+       -104989278324889946357957268822442141395073734532122040797940811280,
+       -4595195225057892756899571553047928917659202423362995309770785931816,
+       -98617121233100963841366599619610966967792433151359117710400838968877],
+      [-5440172306601773626981634096848094137025031825260544000,
+       -15574996147940396024988409594694526985415391899654553600,
+       -7310325704542062465594944054431496479231026815356108800,
+       3279481883371157629198839895497652988555472704513555082117120,
+       63098734493644429370965949908312345351841260041490471804108800,
+       572944438481650164098839960853780682683281826609338624266731520,
+       -1973704426105018901153014963482540357823649555134874391527420800800,
+       -70402384679008869411654233831269864059861327595346758849470969270864,
+       -1222549611803523554624493740879028220059334609885963931277823239021258],
+      [13201396122988411552027559513745069513440939086970880000,
+       50015936977560168258846013605729919037467937671741440000,
+       71442330948761855779688141528082709168089563487063244800,
+       -7957970839385426785467660795806576356943079037816363809177600,
+       -160485203224198989653059356073077265410649913533144797087744000,
+       -1545623412127437919688480937154758464782607927910020767398297600,
+       4787861126784204439828441758952234536487351962706241106831733205520,
+       175271646737537741957628591599685529493772565409857385329279816524840,
+       3132986133777809750328359111243385925971401524392374385976281053977965],
+      [842406469644936421455998759903127861479018783047680000,
+       5842194863206154585822525085102506930474127118565376000,
+       20162391238595171407446864087407155688874878563673702400,
+       -507773346510167755219623465644014648747534872139881165619200,
+       -11838623114742649072435582058031920017953980162139488821248000,
+       -134694230071994093111143643366688576789690186698910457724928000,
+       305128735360113795770430315423528604011761090842335843759897933120,
+       12144848687208868300102433961166101398056052609797171090297768396320,
+       237423512461330593452484557888291040856642449198270969427948825885380],
+      [4744078539579378794515361437349193746223947883479040000,
+       14439712172418535333945972600187732553798025029353472000,
+       29923267276433590882966611914363821151025064220137881600,
+       -2859775072543644404863501644795874249400536944830878600396800,
+       -55541799881911388270666581438970804072866573390089100959744000,
+       -522454517436956793944347120927307516013853783891591035951513600,
+       1720801305850843080489976700232750164744193848035668113969019727680,
+       61702502245507858167074206442832887909295559566626476282432421467680,
+       1084960212903970873390539176340904660921485318117841289663801388648420]
+    ]
+  ]
+
+private def dD2Ord10Trunc : Fin 5 → ℕ := ![10, 10, 10, 10, 10]
+
+private def scD2Ord10TruncBase : Fin 5 → ℤ :=
+  ![234661898035007055053502779887110655661713872989296105378283520000,
+    13036772113055947502972376660395036425650770721627561409904640000,
+    5214708845222379001188950664158014570260308288651024563961856000,
+    3911031633916784250891712998118510927695231216488268422971392000,
+    3911031633916784250891712998118510927695231216488268422971392000]
+
+/-- Exact integer numerator polynomials (over `denomD2Ord10Trunc = 18989704061064`) of the
+$h^{24}$-truncated Order-10 1D second-derivative Gaussian RBF-HFD weights up to `t ^ 2`. -/
+def polyD2Ord10Trunc : Fin 5 → IntPoly :=
+  ![
+    [92707120308, 938210271570, 4214433321515],
+    [5481455176692, 17575328293380, 9025177225230],
+    [11248072761420, -42649176848850, -41641661410155],
+    [-454147538724, -2721525978600, -6938794136940],
+    [-7055129206224, -15326488405800, -9255679555260]
+  ]
+
+/-- Common positive integer denominator `18989704061064` for `polyD2Ord10Trunc`. -/
+def denomD2Ord10Trunc : ℤ := 18989704061064
+
+private def scD2Ord10Trunc : Fin 5 → ℤ :=
+  fun i ↦ (Nat.factorial 14 : ℤ) * scD2Ord10TruncBase i
+
+/-- Scale the truncated Taylor `ExpPoly` of degree `N ≤ 14` so all entries share factor `14!`. -/
+def scaleExpPoly14 (e : ExpPoly) (N : ℕ) : ExpPoly :=
+  (scaledTruncExpPoly N e).scale ((Nat.factorial 14 / Nat.factorial N : ℕ) : ℤ)
+
+/-- Paper's $h^{24}$-truncated Order-10 1D second-derivative collocation matrix (Subsection 4.3,
+line 392: Taylor-expanding `φ` to degree 12, `φ''` to degree 13, `φ^(4)` to degree 14 in
+$t = \varepsilon^2 h^2$, cleared by `14!`). -/
+def matD2Ord10Trunc : Matrix (Fin 5) (Fin 5) ExpPoly :=
+  let sPos : Fin 3 → ℤ := ![3, 2, 1]
+  let mPos : Fin 2 → ℤ := ![2, 1]
+  Matrix.of fun r c ↦
+    Fin.addCases
+      (fun rS ↦
+        let j := sPos rS
+        Fin.addCases
+          (fun cS ↦ scaleExpPoly14 (phi1DExp (j - sPos cS) ++ phi1DExp (j + sPos cS) ++
+            (phi1DExp j).scale (-2) ++ (phi1DExp (sPos cS)).scale (-2) ++ [⟨2, 0, 0⟩]) 12)
+          (fun cM ↦ scaleExpPoly14 (d2Phi1DExp (j - mPos cM) ++ d2Phi1DExp (j + mPos cM) ++
+            (d2Phi1DExp (mPos cM)).scale (-2)) 13) c)
+      (fun rM ↦
+        let k := mPos rM
+        Fin.addCases
+          (fun cS ↦ scaleExpPoly14 (d2Phi1DExp (k - sPos cS) ++ d2Phi1DExp (k + sPos cS) ++
+            (d2Phi1DExp k).scale (-2)) 13)
+          (fun cM ↦ scaleExpPoly14 (d4Phi1DExp (k - mPos cM) ++ d4Phi1DExp (k + mPos cM)) 14) c) r
+
+/-- Right-hand side of the $h^{24}$-truncated Order-10 second-derivative collocation system
+(cleared by `14!`). -/
+def rhsD2Ord10Trunc : Fin 5 → ExpPoly :=
+  let sPos : Fin 3 → ℤ := ![3, 2, 1]
+  let mPos : Fin 2 → ℤ := ![2, 1]
+  Fin.addCases (motive := fun _ ↦ ExpPoly)
+    (fun rS ↦ scaleExpPoly14 (d2Phi1DExp (sPos rS) ++ (d2Phi1DExp 0).neg) 13)
+    (fun rM ↦ scaleExpPoly14 (d4Phi1DExp (mPos rM)) 14)
+
+/-- Solution of the paper's $h^{24}$-truncated Order-10 second-derivative collocation system
+(Subsection 4.3, Table 2 row 4). -/
+noncomputable def weightsD2Ord10Trunc (t : ℝ) : Fin 5 → ℝ :=
+  collocationSol matD2Ord10Trunc rhsD2Ord10Trunc polyD2Ord10Trunc denomD2Ord10Trunc t
+
+private theorem preD2Ord10Trunc_ok :
+    checkPrecondFast matD2Ord10Trunc qD2Ord10Trunc dD2Ord10Trunc scD2Ord10Trunc = true := by
+  decide
+
+private theorem resD2Ord10Trunc_ok :
+    checkResidualFast matD2Ord10Trunc rhsD2Ord10Trunc qD2Ord10Trunc dD2Ord10Trunc
+      polyD2Ord10Trunc denomD2Ord10Trunc 3 = true := by decide
+
+/-- **Exact reproduction of Table 2, Order 10** (lines 520–537): solving the $h^{24}$-truncated
+collocation system reproduces every rational coefficient reported in Table 2 row 4 identically
+through $O(t^3)$. -/
+theorem weightsD2Ord10Trunc_isBigO (i : Fin 5) :
+    (fun t : ℝ ↦ weightsD2Ord10Trunc t i -
+      IntPoly.eval (polyD2Ord10Trunc i) t / (denomD2Ord10Trunc : ℝ)) =O[𝓝 0]
+      fun t : ℝ ↦ t ^ 3 :=
+  isBigO_collocationSol_sub_nhds preD2Ord10Trunc_ok resD2Ord10Trunc_ok (by decide) i
+
+/-- **Counterexample to the Order-10 $\alpha_{-2} = -\alpha_2$ sign typo in Table 2 right column**
+(line 520): Table 2 prints $\alpha_{-2} = -\alpha_2 = \frac{519}{1798 h^2}$, forcing
+$\alpha_2 = -\frac{519}{1798 h^2}$ instead of $+\alpha_{-2} = +\frac{519}{1798 h^2}$. At the
+Order-10 limiting weights on $u(x) = x^2 / 2$ at $x_0 = 0, h = 1$, the symmetric formula gives the
+exact second derivative `1`, whereas negating $\alpha_2$ gives `-139 / 899 ≠ 1`. -/
+theorem paper_table2_ord10_alphaNeg2_rhs_sign_discrepancy :
+    let u : ℝ → ℝ := fun x ↦ x ^ 2 / 2
+    symSecondDerivApprox ![3, 2, 1] ![2, 1]
+        ![(79 / 16182 : ℝ), (519 / 1798 : ℝ), (1065 / 1798 : ℝ)]
+        ![(-43 / 1798 : ℝ), (-334 / 899 : ℝ)] u 0 1 = 1 ∧
+    ((79 / 16182 : ℝ) * (u (-3) + u 3) + (519 / 1798) * u (-2) + (-519 / 1798) * u 2 +
+      (1065 / 1798) * (u (-1) + u 1) + (-14335 / 8091) * u 0 +
+      (-43 / 1798) * (iteratedDeriv 2 u (-2) + iteratedDeriv 2 u 2) +
+      (-334 / 899) * (iteratedDeriv 2 u (-1) + iteratedDeriv 2 u 1) = -139 / 899 ∧
+      (-139 / 899 : ℝ) ≠ 1) := by
+  intro u
+  have hd2 : ∀ x : ℝ, iteratedDeriv 2 u x = 1 := by
+    intro x
+    have hfun : u = fun y : ℝ ↦ (1 / 2 : ℝ) * y ^ 2 := by
+      ext y; dsimp only [u]; ring
+    rw [hfun, iteratedDeriv_const_mul_field, iteratedDeriv_pow]
+    norm_num
+  refine ⟨?_, ?_, by norm_num⟩
+  · rw [symSecondDerivApprox_def]
+    simp only [Fin.sum_univ_three, Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero,
+      Matrix.cons_val_one, hd2]
+    dsimp only [u]
+    norm_num
+  · simp only [hd2]
+    dsimp only [u]
+    norm_num
+
+/-- **Counterexample to the Order-10 LTE denominator printed in Table 2 left column** (line 538):
+at the limiting weights $(\varepsilon = 0)$ and $u(x) = x^{12} / 12!$ at $x_0 = 0, h = 1$,
+`symSecondDerivLTE = 619/299043360` (matching the right column), rather than `619/29904360`. -/
+theorem paper_table2_ord10_lte_denom_discrepancy :
+    symSecondDerivLTE ![3, 2, 1] ![2, 1]
+      ![(79 / 16182 : ℝ), (519 / 1798 : ℝ), (1065 / 1798 : ℝ)]
+      ![(-43 / 1798 : ℝ), (-334 / 899 : ℝ)] (fun x ↦ x ^ 12 / 479001600) 0 1 =
+      619 / 299043360 ∧ ((619 / 299043360 : ℝ) ≠ 619 / 29904360) := by
+  have hd2 : ∀ x : ℝ, iteratedDeriv 2 (fun y : ℝ ↦ y ^ 12 / 479001600) x = x ^ 10 / 3628800 := by
+    intro x
+    have hfun : (fun y : ℝ ↦ y ^ 12 / 479001600) = fun y ↦ (1 / 479001600 : ℝ) * y ^ 12 := by
+      ext y; ring
+    rw [hfun, iteratedDeriv_const_mul_field, iteratedDeriv_pow]
+    norm_num
+    ring
+  refine ⟨?_, by norm_num⟩
+  rw [symSecondDerivLTE_def, symSecondDerivApprox_def]
+  simp only [Fin.sum_univ_three, Fin.sum_univ_two, Fin.isValue, Matrix.cons_val_zero,
+    Matrix.cons_val_one, hd2]
+  norm_num
+
+end Papers.arxiv_2412_10036

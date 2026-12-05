@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2409_06971"
+  description: "Lean 4 formalization of \"Winning Strategies for the Synchronization Game on Subclasses of Finite Automata\" (arXiv:2409.06971)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Winning Strategies for the Synchronization Game on Subclasses of Finite Automata"
+    authors:
+      - "Henning Fernau"
+      - "Carolina Haase"
+      - "Stefan Hoffmann"
+      - "Mikhail Volkov"
+    id: "arxiv:2409.06971"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2409.06971"
+    source_category: "arxiv"
+    arxiv: "2409.06971"
+    arxiv_version: "v1"
+    doi: "10.4204/EPTCS.407.6"
+    language: "en"
+    note: "Published in EPTCS 407 (NCMA 2024), DOI 10.4204/EPTCS.407.6; arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
+
+classification:
+  arxiv:
+    - "cs.FL"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

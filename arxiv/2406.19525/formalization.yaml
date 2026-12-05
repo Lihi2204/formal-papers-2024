@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2406.19525"
+  description: "Lean 4 formalization of \"An Energy Stable Nonlinear Incompressible Multi-Phase Flow Formulation\" (arXiv:2406.19525)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An Energy Stable Nonlinear Incompressible Multi-Phase Flow Formulation"
+    authors:
+      - "Jan Nordström"
+      - "Arnaud. G. Malan"
+    id: "https://arxiv.org/abs/2406.19525"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2406.19525"
+    source_category: "arxiv"
+    arxiv: "2406.19525"
+    arxiv_version: "v2"
+    submitted_date: "2024-06-27"
+    updated_date: "2024-12-17"
+    doi: "10.1016/j.jcp.2024.113685"
+    venue: "Journal of Computational Physics 523 (2025) 113685"
+    note: "source_tarball_sha256=5d6f60f2f6269183649b28338aa36e55aee3da2df325bc9a4690e09bb9e652b3"
+
+classification:
+  arxiv:
+    - "math.AP"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

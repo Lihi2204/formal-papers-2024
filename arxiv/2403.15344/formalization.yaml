@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2403.15344"
+  description: "Lean 4 formalization of \"Regret Minimization in Scalar, Static, Non-linear Optimization Problems\" (arXiv:2403.15344)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Regret Minimization in Scalar, Static, Non-linear Optimization Problems"
+    authors:
+      - "Ying Wang"
+      - "Mirko Pasquini"
+      - "Kévin Colin"
+      - "Håkan Hjalmarsson"
+    id: "https://arxiv.org/abs/2403.15344"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2403.15344"
+    source_category: "arxiv"
+    arxiv: "2403.15344"
+    arxiv_version: "v2"
+    submitted_date: "2024-03-22"
+    updated_date: "2024-09-12"
+    note: "source_tarball_sha256=3520d558d5fc6c8b70b30516d3f009b7a2f3b66549b53d74f3196dab817c2fa1"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.SY"
+    - "eess.SY"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

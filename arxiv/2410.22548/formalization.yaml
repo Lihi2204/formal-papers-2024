@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2410.22548"
+  description: "Lean 4 formalization of \"Fixed Point Homing Shuffles\" (arXiv:2410.22548)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fixed Point Homing Shuffles"
+    authors:
+      - "Jonathan Parlett"
+    id: "https://arxiv.org/abs/2410.22548"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2410.22548"
+    source_category: "arxiv"
+    arxiv: "2410.22548"
+    submitted_date: "2024-10-31"
+    updated_date: "2025-08-20"
+    doi: "10.46298/dmtcs.14653"
+    venue: "Discrete Mathematics & Theoretical Computer Science, vol. 27:1, #9, Permutation Patterns 2024, Special issues (August 18, 2025) dmtcs:14653"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

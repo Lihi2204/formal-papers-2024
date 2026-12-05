@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2406.01810"
+  description: "Lean 4 formalization of \"The Modular Isomorphism Problem – the alternative perspective on counterexamples\" (arXiv:2406.01810v1), covering the 2-group counterexamples G and H of order 2^(n+m+k-1) (n > m >= k >= 3), their presentations and recognition, generalized quaternion and semidihedral variants, modular group algebra isomorphisms over characteristic-2 fields, the Bagiński–Caranti subalgebra invariant, and the odd-prime derived-Frattini centralizer obstruction."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Modular Isomorphism Problem – the alternative perspective on counterexamples"
+    authors:
+      - "Czesław Bagiński"
+      - "Kamil Zabielski"
+    id: "https://arxiv.org/abs/2406.01810"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2406.01810"
+    source_category: "arxiv"
+    arxiv: "2406.01810"
+    arxiv_version: "v1"
+    submitted_date: "2024-06-03"
+    updated_date: "2024-08-12"
+    doi: "10.1016/j.jpaa.2024.107826"
+
+classification:
+  arxiv:
+    - "math.GR"
+    - "math.RA"
+  msc2020:
+    - "16S34"
+    - "16U60"
+    - "20C05"
+    - "20D15"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "All compiled mathematical definitions, lemmas, theorems, propositions, constructions, and remarks of arXiv:2406.01810v1 (Sections 1 and 2), together with compiling counterexample witnesses and sharp repairs documented under Formalization Notes in README.md."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.«arxiv-2406.01810».isEmpty_mulEquiv_groupG_groupH"
+      file: "Papers/arxiv-2406.01810/GroupStructure.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2406.01810».presentedGroupG_mulEquiv_groupG"
+      file: "Papers/arxiv-2406.01810/Presentations.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2406.01810».presentedGroupH_mulEquiv_groupH"
+      file: "Papers/arxiv-2406.01810/Presentations.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2406.01810».nonempty_mulEquiv_groupG_of_twoGroup"
+      file: "Papers/arxiv-2406.01810/Presentations.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2406.01810».groupAlgebraAlgEquiv"
+      file: "Papers/arxiv-2406.01810/GroupAlgebraIso.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2406.01810».exists_nonisomorphic_two_groups_algEquiv_zmod_two"
+      file: "Papers/arxiv-2406.01810/GroupAlgebraIso.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2406.01810».baginski_caranti_ideal_and_factors"
+      file: "Papers/arxiv-2406.01810/DerivedCentralizerIdeal.lean"
+      sorry_count: 0
+    - declaration: "Papers.«arxiv-2406.01810».nonempty_mulEquiv_derivedFrattiniCentralizer_of_rank_two"
+      file: "Papers/arxiv-2406.01810/OddPrimeObstruction.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Four source discrepancies in arXiv:2406.01810v1 are documented under Formalization Notes in README.md with compiling counterexample witnesses and sharp repairs: (1) Lemma 1(iii) proof (main.tex:212) prints z^2 = (ts)^2 c^2 rather than (ts)^2 d^2 (zElem_sq_eq, zElem_sq_ne_ts_sq_c_sq); (2) Lemma 3 (main.tex:244, \\label{lem:group-relations-reverse}) adds the missing disjointness hypothesis ⟨a^2⟩ ∩ ⟨b^2⟩ = 1 (CounterexampleLitLemma3, nonempty_mulEquiv_groupG_of_twoGroup); (3) Lemma 4(i) (main.tex:259, \\label{lem:group-in-group-algebra}) proves the true order 2^m rather than the printed 2^k when m > k (orderOf_betaUnit, counterexample_literal_lemma4_part1); (4) Proposition 8 (main.tex:348, \\label{prop}) is proved unconditionally under standard Lean axioms via an exact commuting-pairs counting identity modulo [M, M] ≤ Φ(H'), bypassing the non-maximal-class proof steps at lines 368–380 (errataG81_refutes_prop8_proof, nonempty_mulEquiv_derivedFrattiniCentralizer_of_rank_two)."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

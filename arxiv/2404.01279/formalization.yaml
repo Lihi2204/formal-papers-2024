@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2404.01279"
+  description: "All mathematical definitions, duality lemmas, additivity theorems and corollaries, worked examples, and integrality-gap constructions in `arXiv:2404.01279v1` are formalized inside `namespace Papers.arxiv_2404_01279` on canonical `AbstractSimplicialComplex` / `RealizationCell`, `TauCeti.OrderedSimplicialChain`, and `LinearProgramming` carriers, under standard Lean axioms. For Section 9 (`sec_ig_2d`), the 17-vertex 2-sphere triangulation from Figure `fig:n17_gap_polys` is constructed explicitly as `sphere17LeftComplex` (with the 24-tetrahedron cone bound `sphere17Left_volZ_le_24`), linear grow"
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lower bounds and integrality gaps in simplicial decomposition"
+    authors:
+      - "Matthew Ellison"
+    id: "https://arxiv.org/abs/2404.01279"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2404.01279"
+    source_category: "arxiv"
+    arxiv: "2404.01279"
+    arxiv_version: "v1"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.AT"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

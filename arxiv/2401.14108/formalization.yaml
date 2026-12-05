@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2401.14108"
+  description: "Lean 4 formalization of \"Travelling waves in nonlinear magneto-inductive lattices\" (arXiv:2401.14108)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Travelling waves in nonlinear magneto-inductive lattices"
+    authors:
+      - "M. Agaoglou"
+      - "M. Feckan"
+      - "M. Pospisil"
+      - "V. M. Rothos"
+      - "H. Susanto"
+    id: "https://arxiv.org/abs/2401.14108"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2401.14108"
+    source_category: "arxiv"
+    arxiv: "2401.14108"
+    arxiv_version: "v1"
+    submitted_date: "2024-01-25"
+    doi: "10.1016/j.jde.2015.09.043"
+    venue: "Journal of Differential Equations, Volume 260, Issue 2, 2016, Pages 1717-1746"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

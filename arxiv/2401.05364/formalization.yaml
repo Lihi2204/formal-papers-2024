@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2401.05364"
+  description: "Lean 4 formalization of \"Constructor Theory as Process Theory\" (arXiv:2401.05364)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Constructor Theory as Process Theory"
+    authors:
+      - "Stefano Gogioso"
+      - "Vincent Wang-Maścianica"
+      - "Muhammad Hamza Waseem"
+      - "Carlo Maria Scandolo"
+      - "Bob Coecke"
+    id: "https://arxiv.org/abs/2401.05364"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2401.05364"
+    source_category: "arxiv"
+    arxiv: "2401.05364"
+    arxiv_version: "v1"
+    submitted_date: "2023-12-14"
+    doi: "10.4204/EPTCS.397.9"
+    venue: "EPTCS 397, 2023, pp. 137-151"
+
+classification:
+  arxiv:
+    - "math.CT"
+    - "math-ph"
+    - "math.MP"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

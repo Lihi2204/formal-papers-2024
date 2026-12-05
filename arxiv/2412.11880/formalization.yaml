@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2412.11880"
+  description: "Lean 4 formalization of \"Eckstein-Ferris-Pennanen-Robinson duality revisited: paramonotonicity, total Fenchel-Rockafellar duality, and the Chambolle-Pock operator\" (arXiv:2412.11880)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Eckstein-Ferris-Pennanen-Robinson duality revisited: paramonotonicity, total Fenchel-Rockafellar duality, and the Chambolle-Pock operator"
+    authors:
+      - "Heinz H. Bauschke"
+      - "Walaa M. Moursi"
+      - "Shambhavi Singh"
+    id: "https://arxiv.org/abs/2412.11880"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2026
+    url: "https://arxiv.org/abs/2412.11880"
+    source_category: "arxiv"
+    arxiv: "2412.11880"
+    arxiv_version: "v3"
+    submitted_date: "2026-03-06"
+    updated_date: "2026-03-10"
+    doi: "10.1080/02331934.2025.2577413"
+    venue: "Optimization, 1-23 (2025)"
+    note: "source_tarball_sha256=598678f748ef28de8cb424d522c63a41b925d10a97c13e7cfac3122947e08bc8"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

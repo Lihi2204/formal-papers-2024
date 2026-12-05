@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2408.13376"
+  description: "Lean 4 formalization of \"Reduce, Reuse, Recycle: Categories for Compositional Reinforcement Learning\" (arXiv:2408.13376)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reduce, Reuse, Recycle: Categories for Compositional Reinforcement Learning"
+    authors:
+      - "Georgios Bakirtzis"
+      - "Michail Savvas"
+      - "Ruihan Zhao"
+      - "Sandeep Chinchali"
+      - "Ufuk Topcu"
+    id: "https://arxiv.org/abs/2408.13376"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2408.13376"
+    source_category: "arxiv"
+    arxiv: "2408.13376"
+    arxiv_version: "v1"
+    submitted_date: "2025-03-11"
+    updated_date: "2025-03-13"
+    doi: "10.3233/faia240797"
+
+classification:
+  arxiv:
+    - "cs.AI"
+    - "cs.LG"
+    - "cs.SY"
+    - "eess.SY"
+    - "math.CT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

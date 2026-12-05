@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2402.17911"
+  description: "Lean 4 formalization of \"Demonstration of Robust and Efficient Quantum Property Learning with Shallow Shadows\" (arXiv:2402.17911)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Demonstration of Robust and Efficient Quantum Property Learning with Shallow Shadows"
+    authors:
+      - "Hong-Ye Hu"
+      - "Andi Gu"
+      - "Swarnadeep Majumder"
+      - "Hang Ren"
+      - "Yipei Zhang"
+      - "Derek S. Wang"
+      - "Yi-Zhuang You"
+      - "Zlatko Minev"
+      - "Susanne F. Yelin"
+      - "Alireza Seif"
+    id: "https://arxiv.org/abs/2402.17911"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2402.17911"
+    source_category: "arxiv"
+    arxiv: "2402.17911"
+    arxiv_version: "v2"
+    submitted_date: "2025-02-05"
+    updated_date: "2025-03-27"
+    doi: "10.1038/s41467-025-57349-w"
+    venue: "Nature Communications 16, 2943 (2025)"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cond-mat.stat-mech"
+    - "cs.IT"
+    - "cs.LG"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

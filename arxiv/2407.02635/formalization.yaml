@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2407.02635"
+  description: "Lean 4 formalization of \"On $\\{1,2\\}$-distance-balancedness of generalized Petersen graphs\" (arXiv:2407.02635)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On $\\{1,2\\}$-distance-balancedness of generalized Petersen graphs"
+    authors:
+      - "Gang Ma"
+      - "Jianfeng Wang"
+      - "Sandi Klavžar"
+    id: "https://arxiv.org/abs/2407.02635"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2407.02635"
+    source_category: "arxiv"
+    arxiv: "2407.02635"
+    arxiv_version: "v2"
+    submitted_date: "2024-07-02"
+    updated_date: "2025-12-10"
+    doi: "10.1016/j.disc.2025.114579"
+    venue: "Discrete Math. 348 (2025) Paper 114579"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

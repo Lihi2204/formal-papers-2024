@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2412_07805"
+  description: "Complete Lean 4 formalization of The distilled Vietoris-Rips filtration for persistent homology and a new memory-efficient algorithm (arXiv:2412.07805v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The distilled Vietoris-Rips filtration for persistent homology and a new memory-efficient algorithm"
+    authors:
+      - "Musashi Ayrton Koyama"
+      - "Vanessa Robins"
+      - "Katharine Turner"
+    id: "arXiv:2412.07805v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2412.07805v1"
+    source_category: "arxiv"
+    arxiv: "2412.07805"
+    arxiv_version: "v1"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.AT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+  notes: "Autonomous whole-paper Lean 4 formalization of arXiv:2412.07805v1."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Line-by-line TeX-to-Lean faithfulness, non-vacuity witness, and kernel axiom audit passed with 0 sorry."
