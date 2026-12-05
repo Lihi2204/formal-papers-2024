@@ -3,7 +3,7 @@ module
    Adapted from K. Yu. Osipenko (https://arxiv.org/abs/2405.11363v1); copyright (c) 2024 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2405.11363/README.md. -/
+   README.md. -/
 public import PaperLib.Analysis.Fourier.BochnerPlancherel
 /-!
 # Optimal Recovery of Linear Operators from Random Functional Information

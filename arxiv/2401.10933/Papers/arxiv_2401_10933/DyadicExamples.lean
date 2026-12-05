@@ -10,7 +10,7 @@ module
    Adapted from Gerhard Schindl (https://arxiv.org/abs/2401.10933); copyright (c) 2024 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2401.10933/README.md.
+   README.md.
 -/
 
 public import Papers.arxiv_2401_10933.DyadicSeq

@@ -8,7 +8,7 @@ module
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in
    Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv-2412.10948/README.md.
+   README.md.
 -/
 
 public import «Papers».arxiv_2412_10948.Schedule

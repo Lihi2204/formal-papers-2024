@@ -18,7 +18,7 @@ Original paper copyright (c) 2024 Christian Offen, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original author is implied. See Papers/arxiv_2407_07642/README.md.
+no endorsement by the original author is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs

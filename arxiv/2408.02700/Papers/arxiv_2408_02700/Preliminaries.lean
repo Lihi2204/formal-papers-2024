@@ -6,7 +6,7 @@ https://arxiv.org/abs/2408.02700. Original paper copyright (c) 2024 Irina George
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
-Papers/arxiv_2408_02700/README.md. -/
+README.md. -/
 
 public import PaperLib.Probability.Possibility.Trapezoidal
 

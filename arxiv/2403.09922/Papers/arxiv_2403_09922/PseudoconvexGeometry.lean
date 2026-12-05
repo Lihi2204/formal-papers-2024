@@ -8,7 +8,7 @@ module
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv-2403.09922/README.md.
+   README.md.
 -/
 
 public import Papers.arxiv_2403_09922.Pseudoconvexity

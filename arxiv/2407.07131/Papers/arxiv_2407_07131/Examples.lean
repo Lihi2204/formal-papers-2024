@@ -4,7 +4,7 @@ module
    Adapted from Zheyan Wan (https://arxiv.org/abs/2407.07131); copyright (c) 2024 the author(s),
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
    Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2407.07131/README.md.
+   README.md.
 -/
 
 public import Mathlib.LinearAlgebra.Matrix.Rank

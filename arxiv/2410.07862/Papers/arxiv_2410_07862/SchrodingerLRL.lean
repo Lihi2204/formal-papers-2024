@@ -9,7 +9,7 @@ Original paper copyright (c) 2024-2025 Christiane Quesne, licensed under CC BY 4
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original author is implied. See Papers/arxiv_2410_07862/README.md.
+no endorsement by the original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2410_07862.SturmInvariance

@@ -18,7 +18,7 @@ https://arxiv.org/abs/2404.11535. Original paper copyright (c) 2024 the authors,
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties (Section 5).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv-2404.11535/README.md.
+endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2404_11535.Parametrix

@@ -9,7 +9,7 @@ module
    (Section 5, Disclaimer of Warranties and Limitation of Liability).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original author or licensors is implied. See
-   Papers/arxiv_2408_16428/README.md.
+   README.md.
 -/
 
 

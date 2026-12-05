@@ -11,7 +11,7 @@ Source paper attribution (adapted work):
   Formalization license: Apache-2.0
   Modifications: Formalized in Lean 4 for Formal Papers; adapted statements, definitions, and
     proofs. No
-    endorsement by the original authors is implied. See Papers/arxiv-2410.02199/README.md.
+    endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2410_02199.RKHS

@@ -7,7 +7,7 @@ copyright (c) 2024 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv_2401_02548/README.md. -/
+README.md. -/
 
 public import PaperLib.Combinatorics.Configuration.HermitianUnital
 public import PaperLib.Probability.Combinatorics.LovaszLocalLemma

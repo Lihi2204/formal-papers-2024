@@ -6,7 +6,7 @@ https://arxiv.org/abs/2407.18831. Original paper copyright (c) 2024 the author(s
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
 CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
-is implied. See Papers/arxiv_2407_18831/README.md. -/
+is implied. See README.md. -/
 
 public import PaperLib.Optimization.Convex.FenchelRockafellar
 public import Mathlib.Analysis.Matrix.Order

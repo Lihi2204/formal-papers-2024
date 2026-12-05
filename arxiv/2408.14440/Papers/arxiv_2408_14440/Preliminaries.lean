@@ -18,7 +18,7 @@ arXiv:2408.14440 (2024-08-26), https://arxiv.org/abs/2408.14440. Original paper 
 2024 Assalé Adjé, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (Section 5, https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original author is implied. See Papers/arxiv_2408_14440/README.md.
+endorsement by the original author is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2

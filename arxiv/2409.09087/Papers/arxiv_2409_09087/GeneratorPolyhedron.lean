@@ -17,7 +17,7 @@ https://arxiv.org/abs/2409.09087v1. Original paper copyright (c) 2024 Carmine De
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original author is
-implied. See Papers/arxiv_2409_09087/README.md.
+implied. See README.md.
 -/
 
 public import PaperLib.Optimization.GameTheory.VariationalInequality

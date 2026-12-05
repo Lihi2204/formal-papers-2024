@@ -9,7 +9,7 @@ module
    provided without warranties (see Section 5 of
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
    and proofs translated and formalized in Lean 4; no endorsement by the original authors or
-   copyright holders is implied. See Papers/arxiv_2408_01837/README.md. -/
+   copyright holders is implied. See README.md. -/
 
 public import Papers.arxiv_2408_01837.GridGames
 

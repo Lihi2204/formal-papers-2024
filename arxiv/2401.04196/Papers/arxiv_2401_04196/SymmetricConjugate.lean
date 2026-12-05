@@ -20,7 +20,7 @@ Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5 of
 CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv_2401_04196/README.md.
+endorsement by the original authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus

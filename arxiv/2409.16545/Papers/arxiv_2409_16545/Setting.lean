@@ -3,7 +3,7 @@ module
    Adapted from Toshiaki Fujiwara et al. (arXiv:2409.16545v2, https://arxiv.org/abs/2409.16545);
    copyright (c) 2025 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2409.16545/README.md. -/
+   README.md. -/
 public import PaperLib.Dynamics.RigidBody.EulerEquations
 
 import Mathlib.Analysis.Calculus.Deriv.Prod

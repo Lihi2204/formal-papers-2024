@@ -3,7 +3,7 @@ module
    Adapted from Eyal Neuman, Sturmius Tuschmann (https://arxiv.org/abs/2403.18368); copyright
    (c) 2025 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2403.18368/README.md. -/
+   README.md. -/
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Topology.UniformSpace.Matrix
 public import Papers.arxiv_2403_18368.MatrixKernels

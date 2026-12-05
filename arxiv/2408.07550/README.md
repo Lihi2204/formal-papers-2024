@@ -17,7 +17,7 @@ None.
 ## Source & Attribution
 
 - **Title**: *Exact values of generic subrank*
-- **Author(s)**: Pawe{\l} Pielasa, Matou\v{s} \v{S}afr\'anek, Anatoli Shatsila
+- **Author(s)**: Paweł Pielasa, Matouš Šafránek, and Anatoli Shatsila
 - **Source**: [https://arxiv.org/abs/2408.07550](https://arxiv.org/abs/2408.07550) (latest arXiv record: [`arXiv:2408.07550v1`](https://arxiv.org/abs/2408.07550v1), 2024-08-14)
 - **Copyright**: Copyright © 2024 Pawe{\l} Pielasa, Matou\v{s} \v{S}afr\'anek, Anatoli Shatsila (retained by the original author(s) / copyright holder(s) under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))

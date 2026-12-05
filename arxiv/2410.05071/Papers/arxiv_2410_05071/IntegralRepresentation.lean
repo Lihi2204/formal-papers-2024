@@ -7,7 +7,7 @@ module
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See Papers/arxiv_2410_05071/README.md. -/
+   authors is implied. See README.md. -/
 public import Papers.arxiv_2410_05071.Defs
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 /-! # Integral Representation and Frequency Moment Bounds (Lemma 1)

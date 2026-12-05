@@ -4,7 +4,7 @@ module
    Adapted from Igor N. Ignashin, Demyan V. Yarmoshik (https://arxiv.org/abs/2403.04863v1);
    copyright (c) 2024 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2403_04863/README.md.
+   README.md.
 -/
 
 /-
@@ -16,7 +16,7 @@ Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode, Section 5).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original authors is implied. See Papers/arxiv_2403_04863/README.md.
+no endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Combinatorics.Network.MultiCommodity

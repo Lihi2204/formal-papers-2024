@@ -7,7 +7,7 @@ domain under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.
 without warranties (see Section 4(b) of
 https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
-is implied. See Papers/arxiv_2409_18404/README.md. -/
+is implied. See README.md. -/
 
 public import Papers.arxiv_2409_18404.Periodicity
 

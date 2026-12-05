@@ -19,7 +19,7 @@ copyright (c) 2025 Amartya Goswami, Danielle Kleyn, and Kerry Porrill, licensed 
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5; see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv_2410_10824/README.md.
+README.md.
 -/
 
 public import PaperLib.RingTheory.Support.WeaklyAssociated

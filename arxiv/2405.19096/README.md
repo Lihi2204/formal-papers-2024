@@ -25,7 +25,7 @@ The formalization establishes all four headline theorems, the singleton-predicat
 
 - **Mathlib (`Mathlib.ModelTheory.*`, `Mathlib.Data.*`, `Mathlib.Order.*`):** `FirstOrder.Language`, `FirstOrder.Language.Structure`, `FirstOrder.Language.Substructure`, `FirstOrder.Language.BoundedFormula`, `FirstOrder.Language.IsRelational`, `FirstOrder.Language.IsUltrahomogeneous`, `OrderIso`.
 - **CSLib (`Cslib.Complexity.*`, `Cslib.Computability.*`, `Cslib.Logic.*`):** `P`, `EXP`, `PolyTimeReducible`, `PolyTimeComplete`, `ComputableInPolyTime`, `APSPACE_eq_EXP`, `P_subset_EXP`, `Turing.MultiTapeTM`, `Cslib.Logic.Vocabulary`, `encNat`, `encBool`, `encPair`, `encSum`, `encList`, `encUnary`.
-- **CSLib Frontier (`CslibFrontier.*`):** Checked via `scripts/search_paper_lib.py` prior to authoring; all definitions build directly on Mathlib and CSLib primitives without duplicating upstream carriers.
+- **CSLib Frontier (`CslibFrontier.*`):** Checked against PaperLib prior to authoring; all definitions build directly on Mathlib and CSLib primitives without duplicating upstream carriers.
 
 ## Module Structure
 

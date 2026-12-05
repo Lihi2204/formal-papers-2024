@@ -9,7 +9,7 @@ module
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See
-   Papers/arxiv_2401_07943/README.md. -/
+   README.md. -/
 
 public import Mathlib.Data.Nat.Size
 public import Papers.arxiv_2401_07943.MisereNim

@@ -9,7 +9,7 @@ module
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4 (formalization code licensed under
    Apache-2.0; see formalization.yaml); no endorsement by the original authors is implied. See
-   Papers/arxiv_2407_17519/README.md.
+   README.md.
 -/
 
 public import Papers.arxiv_2407_17519.Preliminaries

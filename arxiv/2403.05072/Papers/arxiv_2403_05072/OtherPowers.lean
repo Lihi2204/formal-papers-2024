@@ -9,7 +9,7 @@ https://creativecommons.org/licenses/by/4.0/ (legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), without warranties (CC BY 4.0 Section 5).
 Modifications: AI-generated Lean 4 formalization adapted from the source preprint.
 No endorsement by the original author or licensor is implied. See
-Papers/arxiv_2403_05072/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2403_05072.Defs
 

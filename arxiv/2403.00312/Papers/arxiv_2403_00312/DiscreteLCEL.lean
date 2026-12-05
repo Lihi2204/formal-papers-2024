@@ -6,7 +6,7 @@ module
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
-   Papers/arxiv_2403_00312/README.md.
+   README.md.
 -/
 
 public import PaperLib.Geometry.Symplectic.LocallyConformal

@@ -8,7 +8,7 @@ arXiv:2408.08165 (v2), https://arxiv.org/abs/2408.08165. Original paper copyrigh
 Hans Colonius, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original author is implied. See Papers/arxiv-2408.08165/README.md.
+endorsement by the original author is implied. See README.md.
 -/
 
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions

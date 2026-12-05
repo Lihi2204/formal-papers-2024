@@ -6,7 +6,7 @@ arXiv:2404.10995 (v1), https://arxiv.org/abs/2404.10995. Original paper copyrigh
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-original authors is implied. See Papers/arxiv_2404_10995/README.md. -/
+original authors is implied. See README.md. -/
 
 public import Papers.arxiv_2404_10995.RolloutConstruct
 import Mathlib.Analysis.Calculus.FDeriv.Add

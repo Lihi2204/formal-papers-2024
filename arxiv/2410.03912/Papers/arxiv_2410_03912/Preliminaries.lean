@@ -7,7 +7,7 @@ https://arxiv.org/abs/2410.03912v1. Original paper copyright (c) 2024 Kyla Pohl 
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-original authors is implied. See Papers/arxiv_2410_03912/README.md.
+original authors is implied. See README.md.
 -/
 
 public import PaperLib.Combinatorics.SymmetricFunction.JackPlancherel.CornerInterlacing

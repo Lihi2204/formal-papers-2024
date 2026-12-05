@@ -7,7 +7,7 @@ paper copyright (c) 2024 Koya Sakakibara, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
-Papers/arxiv_2408_00212/README.md. -/
+README.md. -/
 
 public import Mathlib.Analysis.InnerProductSpace.Harmonic.HarmonicContOnCl
 public import TauCeti.Analysis.PDE.FundamentalSolution.Planar.Gradient

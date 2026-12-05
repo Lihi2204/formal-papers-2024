@@ -7,7 +7,7 @@ digraphs with large outdegree", arXiv:2408.06015v2, https://arxiv.org/abs/2408.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv-2408.06015/README.md. -/
+README.md. -/
 
 public import PaperLib.Combinatorics.Digraph.CycleSupersaturation
 

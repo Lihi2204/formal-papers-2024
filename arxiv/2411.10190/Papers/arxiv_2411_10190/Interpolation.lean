@@ -8,7 +8,7 @@ module
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See Papers/arxiv_2411_10190/README.md. -/
+   authors is implied. See README.md. -/
 
 public import PaperLib.Analysis.Quasiregular.ZorichPower
 public import Papers.arxiv_2411_10190.ClosingMap

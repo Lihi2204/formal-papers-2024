@@ -19,7 +19,7 @@ No. 5, pp. 1133-1144, 2024). Original paper copyright (c) 2024 the author(s), li
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
-authors is implied. See Papers/arxiv_2402_07308/README.md.
+authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2402_07308.AubinLions

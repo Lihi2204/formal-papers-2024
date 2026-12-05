@@ -11,7 +11,7 @@ Source paper attribution (adapted work):
   Formalization license: Apache-2.0
   Modifications: Formalized in Lean 4 for Formal Papers; adapted statements, definitions, and
     proofs;
-    no endorsement by the original authors is implied. See Papers/arxiv-2410.00611/README.md.
+    no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Mathlib.NumberTheory.GaussSum

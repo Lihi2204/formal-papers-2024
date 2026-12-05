@@ -4,7 +4,7 @@ module
    Adapted from Kanha Behera, Rahul Maurya, P. Muthukumar (https://arxiv.org/abs/2412.03245v2);
    copyright (c) 2025 the author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv_2412_03245/README.md.
+   README.md.
 -/
 
 /-

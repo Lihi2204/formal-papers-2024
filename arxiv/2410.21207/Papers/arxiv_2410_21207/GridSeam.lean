@@ -8,7 +8,7 @@ copyright (c) 2024 the author(s), licensed under CC BY 4.0
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no
 endorsement by the original authors is implied. See
-Papers/arxiv-2410.21207/README.md. -/
+README.md. -/
 
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Data.Matrix.Basic

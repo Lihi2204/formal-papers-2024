@@ -6,7 +6,7 @@ https://arxiv.org/abs/2410.00671. Original paper copyright (c) 2024 Martin Gugat
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original author is implied. See
-Papers/arxiv_2410_00671/README.md. -/
+README.md. -/
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.InnerProductSpace.ProdL2

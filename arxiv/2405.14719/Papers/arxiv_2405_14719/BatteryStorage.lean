@@ -18,7 +18,7 @@ arXiv:2405.14719, https://arxiv.org/abs/2405.14719. Original paper copyright (c)
 author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See Papers/arxiv_2405_14719/README.md.
+endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Optimization.NonlinearProgramming.QuadraticProgram

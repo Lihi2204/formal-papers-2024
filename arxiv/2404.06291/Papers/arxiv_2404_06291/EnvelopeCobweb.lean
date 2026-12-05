@@ -3,7 +3,7 @@ module
    Adapted from Lanjing Bao et al. (https://arxiv.org/abs/2404.06291); copyright (c) 2024 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
-   Papers/arxiv-2404.06291/README.md. -/
+   README.md. -/
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Topology.UniformSpace.HeineCantor

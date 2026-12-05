@@ -6,7 +6,7 @@ module
    (https://creativecommons.org/licenses/by/4.0/).
    Modifications: adapted into Lean 4 formal statements and proofs; provided without
    warranties, and no endorsement by the original authors is implied. See
-   Papers/arxiv_2412_07805/README.md. -/
+   README.md. -/
 
 public import Papers.arxiv_2412_07805.DiscreteMorseBasics
 

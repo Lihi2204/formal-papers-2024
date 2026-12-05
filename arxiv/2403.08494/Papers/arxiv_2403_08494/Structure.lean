@@ -7,7 +7,7 @@ https://arxiv.org/abs/2403.08494. Original paper copyright (c) 2012/2024 the aut
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied. See
-Papers/arxiv-2403.08494/README.md. -/
+README.md. -/
 
 public import Papers.arxiv_2403_08494.SmallSupport
 import Mathlib.LinearAlgebra.Dimension.Finite

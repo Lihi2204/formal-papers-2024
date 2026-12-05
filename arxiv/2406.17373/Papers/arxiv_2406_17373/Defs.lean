@@ -18,7 +18,7 @@ https://arxiv.org/abs/2406.17373. Original paper copyright (c) 2025 the author(s
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
-authors is implied. See Papers/arxiv_2406_17373/README.md.
+authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.Normed.Lp.lpSpace

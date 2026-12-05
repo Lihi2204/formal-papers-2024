@@ -20,7 +20,7 @@ Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode, Section 5).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
-no endorsement by the original authors is implied. See Papers/arxiv_2403_04863/README.md.
+no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2403_04863.Beckmann

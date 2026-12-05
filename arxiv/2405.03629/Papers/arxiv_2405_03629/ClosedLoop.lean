@@ -21,7 +21,7 @@ Tracking", arXiv:2405.03629 (v1), https://arxiv.org/abs/2405.03629, DOI:
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
-is implied. See Papers/arxiv_2405_03629/README.md.
+is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.Convex.StrictConvexSpace
