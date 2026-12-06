@@ -4,13 +4,13 @@ version: "v0.4"
 
 project:
   name: "arxiv-2411.03043"
-  description: "Lean 4 formalization of \"Axiomatization of B\\\"uchi arithmetic\" (arXiv:2411.03043)."
+  description: "Lean 4 formalization of \"Axiomatization of Büchi arithmetic\" (arXiv:2411.03043)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
 
 sources:
-  - title: "Axiomatization of B\\\"uchi arithmetic"
+  - title: "Axiomatization of Büchi arithmetic"
     authors:
       - "Konstantin Kovalyov"
     id: "https://arxiv.org/abs/2411.03043"
@@ -45,9 +45,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

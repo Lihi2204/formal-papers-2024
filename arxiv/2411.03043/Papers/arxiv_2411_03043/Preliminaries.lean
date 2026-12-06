@@ -45,12 +45,12 @@ This module bridges the background theorems cited in Sections 0 and 1 of Kovalyo
     `buchi_bruyere_definable_iff_nfa`.
   - Section 0 (Theorem 0.2, `lines 94–96`, Villemaire / Haase–Różycki):
     `haase_rozycki_exists_isExistsForall`.
-  - Section 1 (`\label{prop_about_automata}`, `lines 131–139`):
+  - Section 1 (Proposition 1.1, `lines 131–139`):
     `prop_automata_compl` (`(i)`), `prop_automata_inter` (`(ii)`),
     `prop_automata_determinize` (`(iii)`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03043
 
@@ -90,7 +90,7 @@ theorem haase_rozycki_exists_isExistsForall {p : ℕ} (hp : 2 ≤ p) (k : ℕ)
 
 /-- Nondeterministic finite automaton `(α, Q, {q₀}, F, Δ)` constructed from a single initial state
 `q₀ : Q`, accepting subset `F : Set Q`, and transition relation `Δ : Set (Q × α × Q)`. -/
-def faOfRelation {α Q : Type*} (q₀ : Q) (F : Set Q) (Δ : Set (Q × α × Q)) : NFA α Q where
+@[expose] def faOfRelation {α Q : Type*} (q₀ : Q) (F : Set Q) (Δ : Set (Q × α × Q)) : NFA α Q where
   step q a := {q' | (q, a, q') ∈ Δ}
   start := {q₀}
   accept := F

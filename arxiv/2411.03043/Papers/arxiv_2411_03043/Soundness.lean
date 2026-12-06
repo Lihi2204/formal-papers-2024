@@ -62,7 +62,7 @@ Section 2 of `arXiv:2411.03043`.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2411.03043`), Section 2 (`lines 162–208`):
-  - `\label{theorem_soundness}` (`lines 164–166`, Theorem 2.1): `models_buchiAxioms_nat`,
+  - Theorem 2.1 (`lines 164–166`): `models_buchiAxioms_nat`,
     `buchiAxioms_subset_buchiTheory`, `buchiTheory_entails_buchiAxioms`,
     `buchiAxioms_isSatisfiable`.
   - Conjunction induction claim (`lines 175–197`): `NormAtom`, `NormFormula`, `normDisjSumFormula`,
@@ -73,7 +73,7 @@ Section 2 of `arXiv:2411.03043`.
     `naiveProjectLastNFA_succ_accepts_ne`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03043
 
@@ -145,7 +145,7 @@ inductive NormAtom (k : ℕ) : Type
   | vpVar (i j : Fin k) (hij : i ≠ j) : NormAtom k
 
 /-- Embeds a `NormAtom k` into `Language.buchi.BoundedFormula Empty k`. -/
-def NormAtom.toBuchi {k : ℕ} : NormAtom k → Language.buchi.BoundedFormula Empty k
+@[expose] def NormAtom.toBuchi {k : ℕ} : NormAtom k → Language.buchi.BoundedFormula Empty k
   | .eqVar i j _ => (&i =' &j)
   | .succVar i j _ => (succTerm &i =' &j)
   | .addVar i j m _ _ _ => ((&i + &j) =' &m)
@@ -223,7 +223,7 @@ inductive NormFormula : ℕ → Type
 
 /-- Number $N_\varphi$ of binary Boolean connectives (`∧`, `∨`, `→`) and quantifiers (`∃`, `∀`)
 in a normalized formula `φ`, excluding negations (`¬`). -/
-def NormFormula.connectiveCount : ∀ {k : ℕ}, NormFormula k → ℕ
+@[expose] def NormFormula.connectiveCount : ∀ {k : ℕ}, NormFormula k → ℕ
   | _, .atom _ => 0
   | _, .not φ => φ.connectiveCount
   | _, .and φ ψ => φ.connectiveCount + ψ.connectiveCount + 1
@@ -267,7 +267,7 @@ theorem NormFormula.connectiveCount_def {k : ℕ} (φ : NormFormula k) :
     (NormFormula.all φ).connectiveCount = φ.connectiveCount + 1 := rfl
 
 /-- Embeds a `NormFormula k` into `Language.buchi.BoundedFormula Empty k`. -/
-def NormFormula.toBuchi : ∀ {k : ℕ}, NormFormula k → Language.buchi.BoundedFormula Empty k
+@[expose] def NormFormula.toBuchi : ∀ {k : ℕ}, NormFormula k → Language.buchi.BoundedFormula Empty k
   | _, .atom a => a.toBuchi
   | _, .not φ => ∼(φ.toBuchi)
   | _, .and φ ψ => φ.toBuchi ⊓ ψ.toBuchi
@@ -312,7 +312,7 @@ theorem NormFormula.toBuchi_def {k : ℕ} (φ : NormFormula k) :
 
 /-- Normalized conjunction `¬(x_0 + x_1 = x_2) ∧ ¬(x_3 + x_4 = x_5)` on `6` distinct variables,
 whose `connectiveCount` equals `1` yet whose minimal base-`p` `DFA` has `9` states. -/
-def normDisjSumFormula : NormFormula 6 :=
+@[expose] def normDisjSumFormula : NormFormula 6 :=
   .and (.not (.atom (.addVar 0 1 2 (by decide) (by decide) (by decide))))
     (.not (.atom (.addVar 3 4 5 (by decide) (by decide) (by decide))))
 
@@ -556,6 +556,7 @@ theorem exists_dfa_normFormula_card_le_iterTwo_four {p : ℕ} (hp : 2 ≤ p) {k 
 
 /-- Naive nondeterministic coordinate projection erasing the last coordinate `Fin.last k` from
 transitions while retaining `M.accept` unchanged (without trailing-zero reachability closure). -/
+@[expose]
 def naiveProjectLastNFA {p k : ℕ} {Q : Type*} (M : DFA (Fin (k + 1) → Fin p) Q) :
     NFA (Fin k → Fin p) Q where
   step q a := Set.range fun d : Fin p ↦ M.step q (Fin.snoc a d)

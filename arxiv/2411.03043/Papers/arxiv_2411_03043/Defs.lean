@@ -47,7 +47,7 @@ sanity checks on `ℕ` and non-standard structures.
     ($\mathsf{T_{BA}}_p$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03043
 
@@ -58,7 +58,7 @@ open FirstOrder.Language.BoundedFormula FirstOrder.Buchi
 
 /-- Iterated base-`2` exponential `2_m^k`: `iterTwo k 0 = k` and
 `iterTwo k (m + 1) = 2 ^ iterTwo k m`. -/
-def iterTwo (k : ℕ) : ℕ → ℕ
+@[expose] def iterTwo (k : ℕ) : ℕ → ℕ
   | 0 => k
   | m + 1 => 2 ^ iterTwo k m
 
@@ -130,7 +130,7 @@ variable (M : Type*) [Language.buchi.Structure M]
 
 /-- Evaluation of the `n`-th numeral term `(n : Language.buchi.Term _)` in an arbitrary
 `Language.buchi.Structure M`. -/
-def buchiNumeral : ℕ → M
+@[expose] def buchiNumeral : ℕ → M
   | 0 => buchiZero M
   | n + 1 => buchiAdd M (buchiNumeral n) (buchiSucc M (buchiZero M))
 
@@ -149,7 +149,7 @@ theorem buchiNumeral_def (n : ℕ) :
 
 /-- `n`-fold iterated `buchiAdd M` starting at `buchiZero M`: `buchiNsmul M 0 x = buchiZero M`
 and `buchiNsmul M (n + 1) x = buchiAdd M (buchiNsmul M n x) x`. -/
-def buchiNsmul : ℕ → M → M
+@[expose] def buchiNsmul : ℕ → M → M
   | 0, _ => buchiZero M
   | n + 1, x => buchiAdd M (buchiNsmul n x) x
 
@@ -195,7 +195,7 @@ end SemanticHelpers
 
 /-- Computable finite conjunction `⋀_{i = a}^{a + k - 1} f i` of bounded formulas over
 `Language.buchi`. -/
-def conjRange {α : Type*} {n : ℕ} (f : ℕ → Language.buchi.BoundedFormula α n) :
+@[expose] def conjRange {α : Type*} {n : ℕ} (f : ℕ → Language.buchi.BoundedFormula α n) :
     ℕ → ℕ → Language.buchi.BoundedFormula α n
   | _, 0 => ⊤
   | a, k + 1 => f a ⊓ conjRange f (a + 1) k
@@ -239,7 +239,7 @@ theorem conjRange_def {α : Type*} {n : ℕ} (f : ℕ → Language.buchi.Bounded
 /-! ### 3. Explicit Sentences of Kovalyov's Axiomatization $\mathsf{T_{BA}}_p$ -/
 
 /-- Axiom `(S0)`: injectivity of successor, `∀ x y, S(x) = S(y) → x = y`. -/
-def axiomS0 : Language.buchi.Sentence :=
+@[expose] def axiomS0 : Language.buchi.Sentence :=
   ∀' ∀' ((succTerm &0 =' succTerm &1) ⟹ (&0 =' &1))
 
 /-- Definitional equation unfolding `axiomS0`. -/
@@ -247,7 +247,7 @@ theorem axiomS0_def :
     axiomS0 = ∀' ∀' ((succTerm &0 =' succTerm &1) ⟹ (&0 =' &1)) := rfl
 
 /-- Axiom `(S1)`: zero is not a successor, `∀ x, 0 ≠ S(x)`. -/
-def axiomS1 : Language.buchi.Sentence :=
+@[expose] def axiomS1 : Language.buchi.Sentence :=
   ∀' (∼((0 : Language.buchi.Term _) =' succTerm &0))
 
 /-- Definitional equation unfolding `axiomS1`. -/
@@ -255,7 +255,7 @@ theorem axiomS1_def :
     axiomS1 = ∀' (∼((0 : Language.buchi.Term _) =' succTerm &0)) := rfl
 
 /-- Axiom `(S2)`: every nonzero element is a successor, `∀ x, x = 0 ∨ ∃ y, x = S(y)`. -/
-def axiomS2 : Language.buchi.Sentence :=
+@[expose] def axiomS2 : Language.buchi.Sentence :=
   ∀' ((&0 =' 0) ⊔ (∃' (&0 =' succTerm &1)))
 
 /-- Definitional equation unfolding `axiomS2`. -/
@@ -263,14 +263,14 @@ theorem axiomS2_def :
     axiomS2 = ∀' ((&0 =' 0) ⊔ (∃' (&0 =' succTerm &1))) := rfl
 
 /-- Axiom `(A0)`: right additive identity, `∀ x, x + 0 = x`. -/
-def axiomA0 : Language.buchi.Sentence :=
+@[expose] def axiomA0 : Language.buchi.Sentence :=
   ∀' ((&0 + 0) =' &0)
 
 /-- Definitional equation unfolding `axiomA0`. -/
 theorem axiomA0_def : axiomA0 = ∀' ((&0 + 0) =' &0) := rfl
 
 /-- Axiom `(A1)`: successor recursion for addition, `∀ x y, x + S(y) = S(x + y)`. -/
-def axiomA1 : Language.buchi.Sentence :=
+@[expose] def axiomA1 : Language.buchi.Sentence :=
   ∀' ∀' ((&0 + succTerm &1) =' succTerm (&0 + &1))
 
 /-- Definitional equation unfolding `axiomA1`. -/
@@ -278,14 +278,14 @@ theorem axiomA1_def :
     axiomA1 = ∀' ∀' ((&0 + succTerm &1) =' succTerm (&0 + &1)) := rfl
 
 /-- Axiom `(V0)`: valuation of zero, `V_p(0) = 0`. -/
-def axiomV0 : Language.buchi.Sentence :=
+@[expose] def axiomV0 : Language.buchi.Sentence :=
   (vpTerm 0 =' 0 : Language.buchi.Sentence)
 
 /-- Definitional equation unfolding `axiomV0`. -/
 theorem axiomV0_def : axiomV0 = (vpTerm 0 =' 0 : Language.buchi.Sentence) := rfl
 
 /-- Axiom `(V1)`: valuation of one, `V_p(1) = 1`. -/
-def axiomV1 : Language.buchi.Sentence :=
+@[expose] def axiomV1 : Language.buchi.Sentence :=
   (vpTerm 1 =' 1 : Language.buchi.Sentence)
 
 /-- Definitional equation unfolding `axiomV1`. -/
@@ -293,7 +293,7 @@ theorem axiomV1_def : axiomV1 = (vpTerm 1 =' 1 : Language.buchi.Sentence) := rfl
 
 /-- Axiom `(V2)`: homogeneity of `V_p` under multiplication by `p`,
 `∀ x, V_p(p x) = p V_p(x)`. -/
-def axiomV2 (p : ℕ) : Language.buchi.Sentence :=
+@[expose] def axiomV2 (p : ℕ) : Language.buchi.Sentence :=
   ∀' (vpTerm (p • &0) =' (p • vpTerm &0))
 
 /-- Definitional equation unfolding `axiomV2`. -/
@@ -301,7 +301,7 @@ theorem axiomV2_def (p : ℕ) :
     axiomV2 p = ∀' (vpTerm (p • &0) =' (p • vpTerm &0)) := rfl
 
 /-- Single conjunct of axiom `(V3)` at remainder `i`: `∀ x, V_p(p x + i) = 1`. -/
-def axiomV3Step (p i : ℕ) : Language.buchi.Sentence :=
+@[expose] def axiomV3Step (p i : ℕ) : Language.buchi.Sentence :=
   ∀' (vpTerm (p • &0 + (i : Language.buchi.Term _)) =' 1)
 
 /-- Definitional equation unfolding `axiomV3Step`. -/
@@ -310,14 +310,14 @@ theorem axiomV3Step_def (p i : ℕ) :
 
 /-- Axiom `(V3)`: valuation on non-multiples of `p`,
 `⋀_{i = 1}^{p - 1} ∀ x, V_p(p x + i) = 1`. -/
-def axiomV3 (p : ℕ) : Language.buchi.Sentence :=
+@[expose] def axiomV3 (p : ℕ) : Language.buchi.Sentence :=
   conjRange (axiomV3Step p) 1 (p - 1)
 
 /-- Definitional equation unfolding `axiomV3`. -/
 theorem axiomV3_def (p : ℕ) : axiomV3 p = conjRange (axiomV3Step p) 1 (p - 1) := rfl
 
 /-- Kovalyov's witness bound `n_φ = p ^ (2_{|φ|}^3)` for a one-variable Büchi formula `φ`. -/
-def boundNum (p : ℕ) (φ : Language.buchi.BoundedFormula Empty 1) : ℕ :=
+@[expose] def boundNum (p : ℕ) (φ : Language.buchi.BoundedFormula Empty 1) : ℕ :=
   p ^ iterTwo 3 (formulaLength φ)
 
 /-- Definitional equation unfolding `boundNum`. -/
@@ -326,7 +326,8 @@ theorem boundNum_def (p : ℕ) (φ : Language.buchi.BoundedFormula Empty 1) :
 
 /-- Bounding axiom schema instance `(Bound_φ)`:
 `∃ x, φ(x) → ∃ x ≤ n_φ, φ(x)`. -/
-def axiomBound (p : ℕ) (φ : Language.buchi.BoundedFormula Empty 1) : Language.buchi.Sentence :=
+@[expose] def axiomBound (p : ℕ) (φ : Language.buchi.BoundedFormula Empty 1) :
+    Language.buchi.Sentence :=
   (∃' φ) ⟹ ∃' (leFormula (&0) (boundNum p φ : Language.buchi.Term _) ⊓ φ)
 
 /-- Definitional equation unfolding `axiomBound`. -/
@@ -335,7 +336,7 @@ theorem axiomBound_def (p : ℕ) (φ : Language.buchi.BoundedFormula Empty 1) :
       (∃' φ) ⟹ ∃' (leFormula (&0) (boundNum p φ : Language.buchi.Term _) ⊓ φ) := rfl
 
 /-- Kovalyov's axiomatization `T_BA_p` of base-`p` Büchi arithmetic. -/
-def buchiAxioms (p : ℕ) : Language.buchi.Theory :=
+@[expose] def buchiAxioms (p : ℕ) : Language.buchi.Theory :=
   {axiomS0, axiomS1, axiomS2, axiomA0, axiomA1, axiomV0, axiomV1, axiomV2 p, axiomV3 p} ∪
     Set.range (axiomBound p)
 
@@ -554,7 +555,7 @@ theorem buchiStructureNat_realize_core_axioms {p : ℕ} (hp : 2 ≤ p) :
 
 /-- Non-standard Büchi structure on `ℕ` with successor `x ↦ x + 2`, used as a negative witness
 separating `(S0)–(S1)` from `(S2)`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def evenStepNatStructure : Language.buchi.Structure ℕ where
   funMap
     | .zero, _ => 0

@@ -56,20 +56,20 @@ all Büchi sentences via the witness-bounding schema `(Bound_φ)`, syntactic com
 ## Source correspondence
 
 - `main.tex` (`arXiv:2411.03043`):
-  - Section 4 (`\label{lemma_about_terms}`, lines 248–291): `hilbertProves_numeral_add` (`(1)`),
+  - Section 4 (Lemma 4.1, lines 248–291): `hilbertProves_numeral_add` (`(1)`),
     `hilbertProves_vp_numeral` (`(2)`), `hilbertProves_numeral_ne` (`(3)`),
     `hilbertProves_closedTerm_eq` (`(4)`), `hilbertProves_leFormula_numeral_iff` (`(5)`).
-  - Section 4 (`\label{lemma_about_quantifier_free_sentences}`, lines 294–304):
+  - Section 4 (Lemma 4.2, lines 294–304):
     `hilbertProves_of_isQF`.
-  - Section 4 (`\label{lemma_about_quantifier_elimination_in_sentences}`, lines 306–316):
+  - Section 4 (Lemma 4.3, lines 306–316):
     `exists_isQF_hilbertProves_iff`.
-  - Sections 2 & 4 (`\label{theorem_completeness}`, lines 211–213, 318–320):
+  - Sections 2 & 4 (Theorem 2.2, lines 211–213, 318–320):
     `hilbertProves_or_not`, `hilbertProves_of_realize_nat`,
     `hilbertProves_buchiAxioms_iff_realize_nat`, `buchiAxioms_entails_buchiTheory_syntactic`,
     `buchiAxioms_isComplete_syntactic`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03043
 
@@ -82,7 +82,7 @@ open PaperLib.FirstOrder.Language.Theory (HilbertProves)
 
 /-- Computable finite disjunction `⋁_{i = a}^{a + k - 1} f i` of bounded formulas over
 `Language.buchi`. -/
-def disjRange {α : Type*} {n : ℕ} (f : ℕ → Language.buchi.BoundedFormula α n) :
+@[expose] def disjRange {α : Type*} {n : ℕ} (f : ℕ → Language.buchi.BoundedFormula α n) :
     ℕ → ℕ → Language.buchi.BoundedFormula α n
   | _, 0 => ⊥
   | a, k + 1 => f a ⊔ disjRange f (a + 1) k
@@ -250,7 +250,7 @@ private lemma term_subst_var {L : Language} {β : Type*} (t : L.Term β) :
 /-! ### 2. Hilbert Calculus Weakening, Substitution, Congruence, and Range Helpers -/
 
 /-- `k`-fold bound-variable weakening of a closed sentence `σ : L.Sentence`. -/
-def weakenIter {L : Language} (σ : L.Sentence) : ∀ k : ℕ, L.BoundedFormula Empty k
+@[expose] def weakenIter {L : Language} (σ : L.Sentence) : ∀ k : ℕ, L.BoundedFormula Empty k
   | 0 => σ
   | k + 1 => (weakenLast (weakenIter σ k))
 

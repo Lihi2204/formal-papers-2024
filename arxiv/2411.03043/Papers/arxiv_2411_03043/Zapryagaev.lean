@@ -22,9 +22,11 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Zapryagaev's negative result (quoted in Konstantin Kovalyov,
 *Axiomatization of Büchi arithmetic*, `arXiv:2411.03043`) showing that combining the complete
-Presburger theory of `ℕ` with the standard algebraic axioms for $V_2$—namely
-$V_2(x) = 0 \leftrightarrow x = 0$, $x\text{ odd} \to V_2(x) = 1$, and
-$x = t + t \to V_2(x) = V_2(t) + V_2(t)$—yields an incomplete theory in `Language.buchi`.
+Presburger theory of `ℕ` (over the full `{0, S, +}`-reduct of `Language.buchi`, via
+`presburgerToBuchiFormula` together with `zapryagaevSucc : ∀ x, S(x) = x + 1`) with the standard
+algebraic axioms for $V_2$—namely $V_2(x) = 0 \leftrightarrow x = 0$,
+$x\text{ odd} \to V_2(x) = 1$, and $x = t + t \to V_2(x) = V_2(t) + V_2(t)$—yields an incomplete
+theory in `Language.buchi`.
 
 Specifically, the true base-$2$ Büchi sentence
 $$V_2(x) = x \to \neg \exists y\, (x < y < x + x \wedge V_2(y) = y)$$
@@ -36,6 +38,7 @@ and agrees with the ultraproduct valuation $V_2^*$ elsewhere.
 ## Main declarations
 
 - **Zapryagaev's theory and separator sentence**:
+  `Papers.arxiv_2411_03043.zapryagaevSucc`,
   `Papers.arxiv_2411_03043.zapryagaevPresburgerAxioms`,
   `Papers.arxiv_2411_03043.zapryagaevV2Zero`,
   `Papers.arxiv_2411_03043.zapryagaevV2Odd`,
@@ -61,6 +64,14 @@ and agrees with the ultraproduct valuation $V_2^*$ elsewhere.
   `Papers.arxiv_2411_03043.zapryagaevTheory_isSatisfiable`,
   `Papers.arxiv_2411_03043.zapryagaevTheory_not_isComplete`,
   `Papers.arxiv_2411_03043.exists_independent_zapryagaevTheory`.
+- **Full `{0, S, +}`-reduct completeness and countermodel exclusion**:
+  `Papers.arxiv_2411_03043.BuchiTermVpFree`,
+  `Papers.arxiv_2411_03043.BuchiFormulaVpFree`,
+  `Papers.arxiv_2411_03043.buchiToPresburgerTerm`,
+  `Papers.arxiv_2411_03043.buchiToPresburgerFormula`,
+  `Papers.arxiv_2411_03043.zapryagaevPresburgerAxioms_entails_of_vpFree`,
+  `Papers.arxiv_2411_03043.distortedSuccNatStructure`,
+  `Papers.arxiv_2411_03043.distortedSuccNat_not_models_zapryagaevTheory`.
 
 ## Source correspondence
 
@@ -69,7 +80,7 @@ and agrees with the ultraproduct valuation $V_2^*$ elsewhere.
   explanation): all declarations in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03043
 
@@ -78,22 +89,36 @@ open PaperLib.FirstOrder.Language.Theory (HilbertProves)
 
 /-! ### 1. Zapryagaev's Theory and Separating Sentence -/
 
-/-- Every first-order Presburger sentence true in `ℕ`, translated into `Language.buchi`. -/
-def zapryagaevPresburgerAxioms : Language.buchi.Theory :=
-  presburgerToBuchiFormula '' (Language.presburger.completeTheory ℕ)
+/-- Successor-addition compatibility axiom `∀ x, S(x) = x + 1` (where `1 = S(0)`), linking
+`Language.buchi`'s unary successor `S` to Presburger arithmetic `{0, 1, +}` over the full
+`{0, S, +}`-reduct. -/
+@[expose] def zapryagaevSucc : Language.buchi.Sentence :=
+  ∀' (succTerm &0 =' (&0 + 1))
+
+/-- Definitional equation unfolding `zapryagaevSucc`. -/
+theorem zapryagaevSucc_def :
+    zapryagaevSucc = ∀' (succTerm &0 =' (&0 + 1)) := rfl
+
+/-- Every first-order Presburger sentence true in `ℕ` (translated from `{0, 1, +}` into
+`Language.buchi`), together with `zapryagaevSucc` (`∀ x, S(x) = x + 1`), axiomatizing the full
+`{0, S, +}`-reduct of `Th(ℕ, 0, S, +, V_p)`. -/
+@[expose] def zapryagaevPresburgerAxioms : Language.buchi.Theory :=
+  insert zapryagaevSucc (presburgerToBuchiFormula '' (Language.presburger.completeTheory ℕ))
 
 /-- Definitional equation unfolding `zapryagaevPresburgerAxioms`. -/
 theorem zapryagaevPresburgerAxioms_def :
     zapryagaevPresburgerAxioms =
-      presburgerToBuchiFormula '' (Language.presburger.completeTheory ℕ) := rfl
+      insert zapryagaevSucc
+        (presburgerToBuchiFormula '' (Language.presburger.completeTheory ℕ)) := rfl
 
 @[simp, grind =]
 theorem mem_zapryagaevPresburgerAxioms_iff {ψ : Language.buchi.Sentence} :
     ψ ∈ zapryagaevPresburgerAxioms ↔
-      ∃ φ ∈ Language.presburger.completeTheory ℕ, presburgerToBuchiFormula φ = ψ := Iff.rfl
+      ψ = zapryagaevSucc ∨
+        ∃ φ ∈ Language.presburger.completeTheory ℕ, presburgerToBuchiFormula φ = ψ := Iff.rfl
 
 /-- Axiom `(ii)`: $V_2(x) = 0 \leftrightarrow x = 0$. -/
-def zapryagaevV2Zero : Language.buchi.Sentence :=
+@[expose] def zapryagaevV2Zero : Language.buchi.Sentence :=
   ∀' ((vpTerm &0 =' 0) ⇔ (&0 =' 0))
 
 /-- Definitional equation unfolding `zapryagaevV2Zero`. -/
@@ -101,7 +126,7 @@ theorem zapryagaevV2Zero_def :
     zapryagaevV2Zero = ∀' ((vpTerm &0 =' 0) ⇔ (&0 =' 0)) := rfl
 
 /-- Axiom `(iii)`: $\neg \exists y\, (x = y + y) \to V_2(x) = 1$. -/
-def zapryagaevV2Odd : Language.buchi.Sentence :=
+@[expose] def zapryagaevV2Odd : Language.buchi.Sentence :=
   ∀' ((∼(∃' (&0 =' (&1 + &1)))) ⟹ (vpTerm &0 =' 1))
 
 /-- Definitional equation unfolding `zapryagaevV2Odd`. -/
@@ -109,7 +134,7 @@ theorem zapryagaevV2Odd_def :
     zapryagaevV2Odd = ∀' ((∼(∃' (&0 =' (&1 + &1)))) ⟹ (vpTerm &0 =' 1)) := rfl
 
 /-- Axiom `(iv)`: $x = t + t \to V_2(x) = V_2(t) + V_2(t)$. -/
-def zapryagaevV2Double : Language.buchi.Sentence :=
+@[expose] def zapryagaevV2Double : Language.buchi.Sentence :=
   ∀' ∀' ((&0 =' (&1 + &1)) ⟹ (vpTerm &0 =' (vpTerm &1 + vpTerm &1)))
 
 /-- Definitional equation unfolding `zapryagaevV2Double`. -/
@@ -119,7 +144,7 @@ theorem zapryagaevV2Double_def :
 
 /-- Zapryagaev's theory in `Language.buchi`, consisting of all Presburger sentences true in `ℕ`
 together with `zapryagaevV2Zero`, `zapryagaevV2Odd`, and `zapryagaevV2Double`. -/
-def zapryagaevTheory : Language.buchi.Theory :=
+@[expose] def zapryagaevTheory : Language.buchi.Theory :=
   zapryagaevPresburgerAxioms ∪ {zapryagaevV2Zero, zapryagaevV2Odd, zapryagaevV2Double}
 
 /-- Definitional equation unfolding `zapryagaevTheory`. -/
@@ -130,7 +155,7 @@ theorem zapryagaevTheory_def :
 /-- Separating base-$2$ Büchi sentence
 $V_2(x) = x \to \neg \exists y\, (x < y < x + x \wedge V_2(y) = y)$, asserting that no fixed
 point of $V_2$ lies strictly between $x$ and $x + x$ when $V_2(x) = x$. -/
-def zapryagaevSeparator : Language.buchi.Sentence :=
+@[expose] def zapryagaevSeparator : Language.buchi.Sentence :=
   ∀' ((vpTerm &0 =' &0) ⟹
     ∼(∃' (leFormula (succTerm &0) &1 ⊓ leFormula (succTerm &1) (&0 + &0) ⊓
       (vpTerm &1 =' &1))))
@@ -156,6 +181,14 @@ private lemma snoc₂_one_eval {M : Type*} (x y : M) :
 section RealizationAPI
 
 variable (M : Type*) [Language.buchi.Structure M]
+
+/-- Semantic characterization of `M ⊨ zapryagaevSucc`. -/
+theorem realize_zapryagaevSucc_iff :
+    M ⊨ zapryagaevSucc ↔
+      ∀ x : M, buchiSucc M x = buchiAdd M x (buchiSucc M (buchiZero M)) := by
+  rw [zapryagaevSucc_def, Sentence.Realize, Formula.Realize]
+  simp only [realize_all, realize_bdEqual, realize_succTerm, realize_add, realize_one,
+    Function.comp_apply, Term.realize_var, Sum.elim_inr, snoc_zero_eval]
 
 /-- Semantic characterization of `M ⊨ zapryagaevV2Zero`. -/
 theorem realize_zapryagaevV2Zero_iff :
@@ -212,10 +245,15 @@ private lemma models_zapryagaevPresburgerAxioms_nat :
     @Theory.Model Language.buchi ℕ (buchiStructureNat 2) zapryagaevPresburgerAxioms := by
   let _ := buchiStructureNat 2
   rw [Theory.model_iff]
-  rintro ψ ⟨φ, hφ, rfl⟩
-  rw [Language.mem_completeTheory, Sentence.Realize, Formula.Realize] at hφ
-  rw [Sentence.Realize, Formula.Realize, realize_presburgerToBuchiFormula_nat 2]
-  simpa only [Subsingleton.elim (Empty.elim : Empty → ℕ) default] using hφ
+  intro ψ hψ
+  rw [mem_zapryagaevPresburgerAxioms_iff] at hψ
+  rcases hψ with rfl | ⟨φ, hφ, rfl⟩
+  · rw [realize_zapryagaevSucc_iff]
+    intro x
+    rfl
+  · rw [Language.mem_completeTheory, Sentence.Realize, Formula.Realize] at hφ
+    rw [Sentence.Realize, Formula.Realize, realize_presburgerToBuchiFormula_nat 2]
+    simpa only [Subsingleton.elim (Empty.elim : Empty → ℕ) default] using hφ
 
 private lemma models_zapryagaevV2Zero_nat :
     @Sentence.Realize Language.buchi ℕ (buchiStructureNat 2) zapryagaevV2Zero := by
@@ -278,7 +316,7 @@ end StandardNatModel
 /-! ### 3. Nonstandard Ultrapower Model `ZapryagaevModel` -/
 
 /-- Nonstandard ultrapower carrier $\prod_U \mathbb{N}$ over `Filter.hyperfilter ℕ`. -/
-def ZapryagaevModel : Type :=
+@[expose] def ZapryagaevModel : Type :=
   (Filter.hyperfilter ℕ : Filter ℕ).Product (fun _ : ℕ ↦ ℕ)
 
 /-- Definitional equation unfolding `ZapryagaevModel`. -/
@@ -286,7 +324,7 @@ theorem zapryagaevModel_def :
     ZapryagaevModel = (Filter.hyperfilter ℕ : Filter ℕ).Product (fun _ : ℕ ↦ ℕ) := rfl
 
 /-- Canonical quotient map `(ℕ → ℕ) → ZapryagaevModel`. -/
-noncomputable def zapryagaevMk (f : ℕ → ℕ) : ZapryagaevModel :=
+@[expose] noncomputable def zapryagaevMk (f : ℕ → ℕ) : ZapryagaevModel :=
   (f : (Filter.hyperfilter ℕ : Filter ℕ).Product (fun _ : ℕ ↦ ℕ))
 
 /-- Equivalence criterion in `ZapryagaevModel` along `Filter.hyperfilter ℕ`. -/
@@ -301,16 +339,16 @@ theorem zapryagaevModel_ind {P : ZapryagaevModel → Prop}
   Quotient.inductionOn' x h
 
 /-- `ZapryagaevModel` is nonempty (inhabited by `[0]_U`). -/
-noncomputable instance instNonemptyZapryagaevModel : Nonempty ZapryagaevModel :=
+@[expose] noncomputable instance instNonemptyZapryagaevModel : Nonempty ZapryagaevModel :=
   ⟨zapryagaevMk (fun _ ↦ 0)⟩
 
 /-- Pointwise addition on `ZapryagaevModel`. -/
-noncomputable def zapryagaevAdd : ZapryagaevModel → ZapryagaevModel → ZapryagaevModel :=
+@[expose] noncomputable def zapryagaevAdd : ZapryagaevModel → ZapryagaevModel → ZapryagaevModel :=
   Quotient.map₂ (fun f g n ↦ f n + g n) fun _ _ hf _ _ hg ↦
     (hf.and hg).mono fun _ ⟨h1, h2⟩ ↦ congrArg₂ (· + ·) h1 h2
 
 /-- Pointwise scalar multiplication by `ℕ` on `ZapryagaevModel`. -/
-noncomputable def zapryagaevNsmul (k : ℕ) : ZapryagaevModel → ZapryagaevModel :=
+@[expose] noncomputable def zapryagaevNsmul (k : ℕ) : ZapryagaevModel → ZapryagaevModel :=
   Quotient.map' (fun f n ↦ k * f n) fun _ _ hf ↦ hf.mono fun _ h ↦ congrArg (k * ·) h
 
 /-- Additive commutative monoid structure with `1` and `ℕ`-cast on `ZapryagaevModel`. -/
@@ -360,7 +398,7 @@ theorem zapryagaevMk_nsmul (k : ℕ) (f : ℕ → ℕ) :
     k • zapryagaevMk f = zapryagaevMk (fun n ↦ k * f n) := rfl
 
 /-- The ultrapower valuation $V_2^*$ on `ZapryagaevModel`. -/
-noncomputable def zapryagaevUltrapowerVp : ZapryagaevModel → ZapryagaevModel :=
+@[expose] noncomputable def zapryagaevUltrapowerVp : ZapryagaevModel → ZapryagaevModel :=
   Quotient.map' (fun f n ↦ Nat.powVal 2 (f n)) fun _ _ hf ↦
     hf.mono fun _ h ↦ congrArg (Nat.powVal 2) h
 
@@ -369,7 +407,7 @@ theorem zapryagaevUltrapowerVp_mk (f : ℕ → ℕ) :
     zapryagaevUltrapowerVp (zapryagaevMk f) = zapryagaevMk (fun n ↦ Nat.powVal 2 (f n)) := rfl
 
 /-- The infinitely $2$-divisible nonstandard element $a = [(n \mapsto 2^n)]_U$. -/
-noncomputable def zapryagaevA : ZapryagaevModel :=
+@[expose] noncomputable def zapryagaevA : ZapryagaevModel :=
   zapryagaevMk (fun n ↦ 2 ^ n)
 
 /-- Definitional equation unfolding `zapryagaevA`. -/
@@ -377,7 +415,7 @@ theorem zapryagaevA_def : zapryagaevA = zapryagaevMk (fun n ↦ 2 ^ n) := rfl
 
 /-- The infinitely $2$-divisible nonstandard element $b = [(n \mapsto 3 \cdot 2^n)]_U$
 (equal to $3 \cdot a$). -/
-noncomputable def zapryagaevB : ZapryagaevModel :=
+@[expose] noncomputable def zapryagaevB : ZapryagaevModel :=
   zapryagaevMk (fun n ↦ 3 * 2 ^ n)
 
 /-- Definitional equation unfolding `zapryagaevB`. -/
@@ -388,7 +426,7 @@ theorem zapryagaevB_eq_three_smul_a : zapryagaevB = 3 • zapryagaevA := rfl
 
 /-- Membership of `x` in the $2^{\mathbb{Z}}$-orbit of `u` inside `ZapryagaevModel`:
 $\exists m\, k \in \mathbb{N},\; 2^m \cdot x = 2^k \cdot u$. -/
-def inTwoOrbit (u x : ZapryagaevModel) : Prop :=
+@[expose] def inTwoOrbit (u x : ZapryagaevModel) : Prop :=
   ∃ m k : ℕ, (2 ^ m) • x = (2 ^ k) • u
 
 /-- Definitional equation unfolding `inTwoOrbit`. -/
@@ -398,7 +436,7 @@ theorem inTwoOrbit_def (u x : ZapryagaevModel) :
 /-- Zapryagaev's modified valuation $V_2'$ on `ZapryagaevModel`: returns `x` on the
 $2^{\mathbb{Z}}$-orbits of `zapryagaevA` and `zapryagaevB`, and `zapryagaevUltrapowerVp x`
 otherwise. -/
-noncomputable def zapryagaevVp (x : ZapryagaevModel) : ZapryagaevModel :=
+@[expose] noncomputable def zapryagaevVp (x : ZapryagaevModel) : ZapryagaevModel :=
   @ite _ (inTwoOrbit zapryagaevA x ∨ inTwoOrbit zapryagaevB x) (Classical.propDecidable _)
     x (zapryagaevUltrapowerVp x)
 
@@ -428,7 +466,7 @@ theorem zapryagaevVp_of_not_inOrbit {x : ZapryagaevModel}
 
 /-- The `Language.buchi`-structure on `ZapryagaevModel` with standard ultraproduct `(0, S, +)`
 and modified valuation `zapryagaevVp`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def zapryagaevBuchiStructure : Language.buchi.Structure ZapryagaevModel where
   funMap
     | .zero, _ => 0
@@ -515,14 +553,20 @@ private lemma models_zapryagaevPresburgerAxioms_zapryagaevModel :
       zapryagaevPresburgerAxioms := by
   let _ := zapryagaevBuchiStructure
   rw [Theory.model_iff]
-  rintro ψ ⟨φ, hφ, rfl⟩
-  have hP : ZapryagaevModel ⊨ φ :=
-    zapryagaevPresburgerEquiv_realize φ (Language.mem_completeTheory.mp hφ)
-  rw [Sentence.Realize, Formula.Realize] at hP
-  rw [Sentence.Realize, Formula.Realize, realize_presburgerToBuchiFormula rfl
-    (by simp [buchiSucc_zapryagaevBuchiStructure, buchiZero_zapryagaevBuchiStructure])
-    (fun _ _ ↦ rfl)]
-  simpa only [Subsingleton.elim (Empty.elim : Empty → ZapryagaevModel) default] using hP
+  intro ψ hψ
+  rw [mem_zapryagaevPresburgerAxioms_iff] at hψ
+  rcases hψ with rfl | ⟨φ, hφ, rfl⟩
+  · rw [realize_zapryagaevSucc_iff]
+    intro x
+    simp only [buchiSucc_zapryagaevBuchiStructure, buchiAdd_zapryagaevBuchiStructure,
+      buchiZero_zapryagaevBuchiStructure, zero_add]
+  · have hP : ZapryagaevModel ⊨ φ :=
+      zapryagaevPresburgerEquiv_realize φ (Language.mem_completeTheory.mp hφ)
+    rw [Sentence.Realize, Formula.Realize] at hP
+    rw [Sentence.Realize, Formula.Realize, realize_presburgerToBuchiFormula rfl
+      (by simp [buchiSucc_zapryagaevBuchiStructure, buchiZero_zapryagaevBuchiStructure])
+      (fun _ _ ↦ rfl)]
+    simpa only [Subsingleton.elim (Empty.elim : Empty → ZapryagaevModel) default] using hP
 
 private lemma models_zapryagaevV2Zero_zapryagaevModel :
     @Sentence.Realize Language.buchi ZapryagaevModel zapryagaevBuchiStructure
@@ -711,5 +755,187 @@ theorem exists_independent_zapryagaevTheory :
     ∃ σ : Language.buchi.Sentence,
       ¬ (zapryagaevTheory ⊨ᵇ σ) ∧ ¬ (zapryagaevTheory ⊨ᵇ ∼σ) :=
   ⟨zapryagaevSeparator, not_entails_zapryagaevSeparator, not_entails_not_zapryagaevSeparator⟩
+
+/-! ### 6. Full `{0, S, +}`-Reduct Completeness and Countermodel Exclusion -/
+
+/-- Predicate asserting that a `Language.buchi.Term` contains no occurrence of `vp`. -/
+@[expose] def BuchiTermVpFree {α : Type*} : Language.buchi.Term α → Prop
+  | .var _ => True
+  | .func .zero _ => True
+  | .func .succ ts => BuchiTermVpFree (ts 0)
+  | .func .add ts => BuchiTermVpFree (ts 0) ∧ BuchiTermVpFree (ts 1)
+  | .func .vp _ => False
+
+/-- Predicate asserting that a `Language.buchi.BoundedFormula` contains no occurrence of `vp`. -/
+@[expose] def BuchiFormulaVpFree {α : Type*} : ∀ {n : ℕ}, Language.buchi.BoundedFormula α n → Prop
+  | _, .falsum => True
+  | _, .equal t₁ t₂ => BuchiTermVpFree t₁ ∧ BuchiTermVpFree t₂
+  | _, .rel r _ => r.elim
+  | _, .imp φ ψ => BuchiFormulaVpFree φ ∧ BuchiFormulaVpFree ψ
+  | _, .all φ => BuchiFormulaVpFree φ
+
+/-- Translates a `{0, S, +}`-term of `Language.buchi` into `Language.presburger` by
+`0 ↦ 0`, `S(t) ↦ t + 1`, and `+ ↦ +` (mapping `vp` arbitrarily to `0`). -/
+@[expose] def buchiToPresburgerTerm {α : Type*} : Language.buchi.Term α → Language.presburger.Term α
+  | .var a => .var a
+  | .func .zero _ => 0
+  | .func .succ ts => buchiToPresburgerTerm (ts 0) + 1
+  | .func .add ts => buchiToPresburgerTerm (ts 0) + buchiToPresburgerTerm (ts 1)
+  | .func .vp _ => 0
+
+/-- Translates a `Language.buchi.BoundedFormula` into `Language.presburger.BoundedFormula` by
+mapping terms along `buchiToPresburgerTerm`. -/
+@[expose] def buchiToPresburgerFormula {α : Type*} :
+    ∀ {n : ℕ}, Language.buchi.BoundedFormula α n → Language.presburger.BoundedFormula α n
+  | _, .falsum => .falsum
+  | _, .equal t₁ t₂ => buchiToPresburgerTerm t₁ =' buchiToPresburgerTerm t₂
+  | _, .rel r _ => r.elim
+  | _, .imp φ ψ => (buchiToPresburgerFormula φ).imp (buchiToPresburgerFormula ψ)
+  | _, .all φ => (buchiToPresburgerFormula φ).all
+
+private lemma realize_buchiToPresburgerTerm_nat {α : Type*} (p : ℕ) (v : α → ℕ)
+    (t : Language.buchi.Term α) (ht : BuchiTermVpFree t) :
+    (buchiToPresburgerTerm t).realize v =
+      @Term.realize Language.buchi ℕ (buchiStructureNat p) α v t := by
+  induction t with
+  | var _ => rfl
+  | func f ts ih =>
+    cases f with
+    | zero => rfl
+    | succ =>
+      change (buchiToPresburgerTerm (ts 0)).realize v + 1 =
+        @Term.realize Language.buchi ℕ (buchiStructureNat p) α v (ts 0) + 1
+      rw [ih 0 ht]
+    | add =>
+      have h₀ := ih 0 ht.1
+      have h₁ := ih 1 ht.2
+      change (buchiToPresburgerTerm (ts 0)).realize v +
+          (buchiToPresburgerTerm (ts 1)).realize v =
+        @Term.realize Language.buchi ℕ (buchiStructureNat p) α v (ts 0) +
+          @Term.realize Language.buchi ℕ (buchiStructureNat p) α v (ts 1)
+      rw [h₀, h₁]
+    | vp => exact ht.elim
+
+private lemma realize_buchiToPresburgerFormula_nat {α : Type*} (p : ℕ) :
+    ∀ {n : ℕ} (φ : Language.buchi.BoundedFormula α n), BuchiFormulaVpFree φ →
+      ∀ (v : α → ℕ) (xs : Fin n → ℕ),
+        (buchiToPresburgerFormula φ).Realize v xs ↔
+          @BoundedFormula.Realize Language.buchi ℕ (buchiStructureNat p) α n φ v xs
+  | _, .falsum, _, _, _ => Iff.rfl
+  | _, .equal t₁ t₂, hφ, v, xs => by
+    simp only [buchiToPresburgerFormula, BoundedFormula.realize_bdEqual]
+    rw [realize_buchiToPresburgerTerm_nat p _ t₁ hφ.1,
+      realize_buchiToPresburgerTerm_nat p _ t₂ hφ.2]
+    rfl
+  | _, .rel r _, _, _, _ => r.elim
+  | _, .imp φ ψ, hφ, v, xs => by
+    simp only [buchiToPresburgerFormula, BoundedFormula.realize_imp]
+    exact imp_congr
+      (realize_buchiToPresburgerFormula_nat p φ hφ.1 v xs)
+      (realize_buchiToPresburgerFormula_nat p ψ hφ.2 v xs)
+  | _, .all φ, hφ, v, xs => by
+    simp only [buchiToPresburgerFormula, BoundedFormula.realize_all]
+    exact forall_congr' fun a ↦
+      realize_buchiToPresburgerFormula_nat p φ hφ v (Fin.snoc xs a)
+
+private lemma realize_presburgerToBuchi_buchiToPresburgerTerm {M : Type*}
+    [Language.buchi.Structure M]
+    (hsucc : ∀ x : M, buchiSucc M x = buchiAdd M x (buchiSucc M (buchiZero M)))
+    {α : Type*} (v : α → M) (t : Language.buchi.Term α) (ht : BuchiTermVpFree t) :
+    (presburgerToBuchiTerm (buchiToPresburgerTerm t)).realize v = t.realize v := by
+  induction t with
+  | var _ => rfl
+  | func f ts ih =>
+    cases f with
+    | zero =>
+      simp only [buchiToPresburgerTerm, presburgerToBuchiTerm_zero, realize_zero]
+      exact (funMap_zero _).symm
+    | succ =>
+      simp only [buchiToPresburgerTerm, presburgerToBuchiTerm_add, presburgerToBuchiTerm_one,
+        realize_add, realize_one]
+      rw [ih 0 ht, ← hsucc]
+      exact (funMap_succ (fun i ↦ (ts i).realize v)).symm
+    | add =>
+      simp only [buchiToPresburgerTerm, presburgerToBuchiTerm_add, realize_add]
+      rw [ih 0 ht.1, ih 1 ht.2]
+      exact (funMap_add (fun i ↦ (ts i).realize v)).symm
+    | vp => exact ht.elim
+
+private lemma realize_presburgerToBuchi_buchiToPresburgerFormula {M : Type*}
+    [Language.buchi.Structure M]
+    (hsucc : ∀ x : M, buchiSucc M x = buchiAdd M x (buchiSucc M (buchiZero M)))
+    {α : Type*} :
+    ∀ {n : ℕ} (φ : Language.buchi.BoundedFormula α n), BuchiFormulaVpFree φ →
+      ∀ (v : α → M) (xs : Fin n → M),
+        (presburgerToBuchiFormula (buchiToPresburgerFormula φ)).Realize v xs ↔ φ.Realize v xs
+  | _, .falsum, _, _, _ => Iff.rfl
+  | _, .equal t₁ t₂, hφ, v, xs => by
+    simp only [buchiToPresburgerFormula, presburgerToBuchiFormula_equal,
+      BoundedFormula.realize_bdEqual]
+    rw [realize_presburgerToBuchi_buchiToPresburgerTerm hsucc _ t₁ hφ.1,
+      realize_presburgerToBuchi_buchiToPresburgerTerm hsucc _ t₂ hφ.2]
+    rfl
+  | _, .rel r _, _, _, _ => r.elim
+  | _, .imp φ ψ, hφ, v, xs => by
+    simp only [buchiToPresburgerFormula, presburgerToBuchiFormula_imp,
+      BoundedFormula.realize_imp]
+    exact imp_congr
+      (realize_presburgerToBuchi_buchiToPresburgerFormula hsucc φ hφ.1 v xs)
+      (realize_presburgerToBuchi_buchiToPresburgerFormula hsucc ψ hφ.2 v xs)
+  | _, .all φ, hφ, v, xs => by
+    simp only [buchiToPresburgerFormula, presburgerToBuchiFormula_all,
+      BoundedFormula.realize_all]
+    exact forall_congr' fun a ↦
+      realize_presburgerToBuchi_buchiToPresburgerFormula hsucc φ hφ v (Fin.snoc xs a)
+
+/-- **Full `{0, S, +}`-reduct completeness**: every `vp`-free sentence of `Language.buchi`
+that holds in `(ℕ, buchiStructureNat 2)` is semantically entailed by
+`zapryagaevPresburgerAxioms` (and hence by `zapryagaevTheory`). -/
+theorem zapryagaevPresburgerAxioms_entails_of_vpFree {σ : Language.buchi.Sentence}
+    (hvp : BuchiFormulaVpFree σ)
+    (hnat : @Sentence.Realize Language.buchi ℕ (buchiStructureNat 2) σ) :
+    zapryagaevPresburgerAxioms ⊨ᵇ σ := by
+  intro M
+  have hM : M ⊨ zapryagaevPresburgerAxioms := inferInstance
+  rw [Theory.model_iff] at hM
+  have hsucc : ∀ x : M, buchiSucc M x = buchiAdd M x (buchiSucc M (buchiZero M)) :=
+    (realize_zapryagaevSucc_iff M).mp (hM zapryagaevSucc (by simp))
+  have hnat_pres : ℕ ⊨ buchiToPresburgerFormula σ := by
+    rw [Sentence.Realize, Formula.Realize, realize_buchiToPresburgerFormula_nat 2 σ hvp]
+    dsimp only [Sentence.Realize, Formula.Realize] at hnat
+    simpa only [Subsingleton.elim (Empty.elim : Empty → ℕ) default] using hnat
+  have hmem :
+      presburgerToBuchiFormula (buchiToPresburgerFormula σ) ∈ zapryagaevPresburgerAxioms := by
+    rw [mem_zapryagaevPresburgerAxioms_iff]
+    exact Or.inr ⟨buchiToPresburgerFormula σ, Language.mem_completeTheory.mpr hnat_pres, rfl⟩
+  have hreal : M ⊨ presburgerToBuchiFormula (buchiToPresburgerFormula σ) := hM _ hmem
+  rw [Sentence.Realize, Formula.Realize,
+    realize_presburgerToBuchi_buchiToPresburgerFormula hsucc σ hvp] at hreal
+  intro v xs
+  simpa only [Subsingleton.elim v default, Subsingleton.elim xs default] using hreal
+
+/-- Standard `(ℕ, 0, +, V_2)` with successor distorted on nonzero elements (`S(0) = 1` and
+`S(n + 1) = 0`), illustrating that `zapryagaevSucc` rules out distorted-`S` models on `ℕ`. -/
+@[expose, instance_reducible]
+def distortedSuccNatStructure : Language.buchi.Structure ℕ where
+  funMap
+    | .zero, _ => 0
+    | .succ, x => if x 0 = 0 then 1 else 0
+    | .add, x => x 0 + x 1
+    | .vp, x => Nat.powVal 2 (x 0)
+
+/-- The distorted-successor structure `distortedSuccNatStructure` fails `zapryagaevSucc` and
+therefore does not model `zapryagaevTheory`. -/
+theorem distortedSuccNat_not_models_zapryagaevTheory :
+    ¬ @Theory.Model Language.buchi ℕ distortedSuccNatStructure zapryagaevTheory := by
+  let _ := distortedSuccNatStructure
+  intro hmod
+  rw [Theory.model_iff] at hmod
+  have hsucc :
+      ∀ x : ℕ, buchiSucc ℕ x = buchiAdd ℕ x (buchiSucc ℕ (buchiZero ℕ)) :=
+    (realize_zapryagaevSucc_iff ℕ).mp (hmod zapryagaevSucc (by simp [zapryagaevTheory_def]))
+  have h1 := hsucc 1
+  change (if (1 : ℕ) = 0 then 1 else 0) = 1 + (if (0 : ℕ) = 0 then 1 else 0) at h1
+  norm_num at h1
 
 end Papers.arxiv_2411_03043

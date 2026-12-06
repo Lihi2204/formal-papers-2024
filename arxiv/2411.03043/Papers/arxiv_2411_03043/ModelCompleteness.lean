@@ -45,18 +45,18 @@ and completeness-dichotomy results developed here.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2411.03043`):
-  - Section 3 (`\label{lemma_about_types}`, lines 222–232):
+  - Section 3 (Lemma 3.1, lines 222–232):
     `FirstOrder.Language.Theory.not_isIsolatedType_insert` in
     `PaperLib/ModelTheory/Buchi/Language.lean` (strictly generalizes the source lemma by
     omitting the unused consistency and language-countability hypotheses), combined with
     omitting types in `exists_countable_model_omitting_insert`.
-  - Section 2 (`\label{theorem_completeness}`, lines 211–213) and Section 3 (lines 234–242):
+  - Section 2 (Theorem 2.2, lines 211–213) and Section 3 (lines 234–242):
     `nonstandardType`, `not_isIsolatedType_nonstandardType_buchiAxioms`,
     `equivNatOfOmitsNonstandardType`, `buchiAxioms_entails_of_realize_nat`,
     `buchiAxioms_entails_buchiTheory`, and `buchiAxioms_isComplete_modelTheoretic`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_03043
 
@@ -67,7 +67,7 @@ open FirstOrder.Language.BoundedFormula FirstOrder.Buchi
 
 /-- The partial `1`-type `{ x ≠ \underline{n} | n : ℕ }` over `Language.buchi`, satisfied
 precisely by elements distinct from every standard numeral. -/
-def nonstandardType : Set (Language.buchi.BoundedFormula Empty 1) :=
+@[expose] def nonstandardType : Set (Language.buchi.BoundedFormula Empty 1) :=
   Set.range fun n : ℕ ↦
     ∼((&0 : Language.buchi.Term (Empty ⊕ Fin 1)) =' (n : Language.buchi.Term _))
 
