@@ -4,13 +4,13 @@ version: "v0.4"
 
 project:
   name: "arxiv-2407.03121"
-  description: "Lean 4 formalization of \"Erd\\H{o}s-Rogers functions for arbitrary pairs of graphs\" (arXiv:2407.03121)."
+  description: "Lean 4 formalization of \"Erdős-Rogers functions for arbitrary pairs of graphs\" (arXiv:2407.03121)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
 
 sources:
-  - title: "Erd\\H{o}s-Rogers functions for arbitrary pairs of graphs"
+  - title: "Erdős-Rogers functions for arbitrary pairs of graphs"
     authors:
       - "Dhruv Mubayi"
       - "Jacques Verstraete"
@@ -45,9 +45,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

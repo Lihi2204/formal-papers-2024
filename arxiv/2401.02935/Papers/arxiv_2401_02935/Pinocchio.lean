@@ -237,7 +237,8 @@ private theorem zmod_pow_mul {H : Type*} [CommGroup H] (hp : ∀ x : H, x ^ p = 
 
 /-- `gpow x 0 = 1`. -/
 @[simp] theorem gpow_zero (B : BilinearGroup p G GT) (x : G) : B.gpow x 0 = 1 := by
-  simp [gpow]
+  rw [show B.gpow x 0 = x ^ (0 : ZMod p).val from rfl]
+  simp
 
 /-- `gpow x 1 = x`. -/
 @[simp] theorem gpow_one (B : BilinearGroup p G GT) (x : G) : B.gpow x 1 = x := by
@@ -246,7 +247,8 @@ private theorem zmod_pow_mul {H : Type*} [CommGroup H] (hp : ∀ x : H, x ^ p = 
 
 /-- `gpow 1 a = 1`. -/
 @[simp] theorem one_gpow (B : BilinearGroup p G GT) (a : ZMod p) : B.gpow 1 a = 1 := by
-  simp [gpow]
+  rw [show B.gpow 1 a = (1 : G) ^ a.val from rfl]
+  simp
 
 /-- Exponent addition law: `gpow x (a + b) = gpow x a * gpow x b`. -/
 theorem gpow_add (B : BilinearGroup p G GT) (x : G) (a b : ZMod p) :
@@ -260,8 +262,9 @@ theorem gpow_mul (B : BilinearGroup p G GT) (x : G) (a b : ZMod p) :
 
 /-- Base multiplication law: `gpow (x * y) a = gpow x a * gpow y a`. -/
 theorem mul_gpow (B : BilinearGroup p G GT) (x y : G) (a : ZMod p) :
-    B.gpow (x * y) a = B.gpow x a * B.gpow y a :=
-  mul_pow x y a.val
+    B.gpow (x * y) a = B.gpow x a * B.gpow y a := by
+  rw [show B.gpow (x * y) a = (x * y) ^ a.val from rfl,
+    show B.gpow x a = x ^ a.val from rfl, show B.gpow y a = y ^ a.val from rfl, mul_pow]
 
 /-- Finite product of powers of the same base equals a single power by the sum of exponents. -/
 theorem prod_gpow {ι : Type*} (B : BilinearGroup p G GT) (s : Finset ι) (x : G)

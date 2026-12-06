@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Najiya V K, Chithra A, "$A_\alpha$-energy
+   Adapted (AI-generated Lean 4 formalization) from: Najiya V K, Chithra A V, "$A_\alpha$-energy
    of graphs formed by some unary operations", arXiv:2404.03905,
    https://arxiv.org/abs/2404.03905. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -26,7 +26,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 # $A_\alpha$-Energy and Unary Graph Operations
 
 Nikiforov's $A_\alpha$-energy $\varepsilon_\alpha(G)$ and the nine unary operations in Najiya V K
-and Chithra A (`arXiv:2404.03905v1`): `middleGraph` ($M(G)$), `centralGraph` ($C(G)$),
+and Chithra A V (`arXiv:2404.03905v1`): `middleGraph` ($M(G)$), `centralGraph` ($C(G)$),
 `SimpleGraph.multiSplittingGraph` ($\mathrm{Spl}_m(G)$), `closedSplittingGraph` ($\Lambda(G)$),
 `SimpleGraph.shadowGraph` ($D_m(G)$), `closedShadowGraph` ($D_2[G]$),
 `extendedBipartiteDoubleGraph` ($\mathrm{Ebd}(G)$), `iteratedLineGraph` ($L^k(G)$), and
@@ -51,13 +51,13 @@ and Chithra A (`arXiv:2404.03905v1`): `middleGraph` ($M(G)$), `centralGraph` ($C
   `extendedBipartiteDoubleGraph`, `iteratedLinePair`, `IteratedLineVertex`, `iteratedLineGraph`,
   `iteratedLineDegree`, `mDuplicatePair`, `MDuplicateVertex`, `mDuplicateGraph`.
 
-## Source correspondence & errata
+## Source correspondence & notes
 
 Corresponds to `unary.tex` (Sections 1–2). See
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph
 open scoped Matrix Kronecker Polynomial
@@ -72,7 +72,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The **$A_\alpha$-energy** $\varepsilon_\alpha(G) = \sum_{i} |\lambda_i(A_\alpha(G)) -
 \frac{2\alpha q}{p}|$ of a finite simple graph `G`. -/
-noncomputable def convexAdjEnergy (G : SimpleGraph V) [DecidableRel G.Adj] (α : ℝ) : ℝ :=
+@[expose] noncomputable def convexAdjEnergy (G : SimpleGraph V) [DecidableRel G.Adj] (α : ℝ) : ℝ :=
   ((G.convexAdjSpectrum α).map
     (fun μ ↦ |μ - 2 * α * (G.edgeFinset.card : ℝ) / (Fintype.card V : ℝ)|)).sum
 
@@ -543,7 +543,7 @@ end SharedHelpers
 section MiddleGraph
 
 /-- The **middle graph** $M(G)$ of a simple graph `G : SimpleGraph V` on `V ⊕ G.edgeSet`. -/
-def middleGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph (V ⊕ G.edgeSet) where
+@[expose] def middleGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph (V ⊕ G.edgeSet) where
   Adj
     | .inl _, .inl _ => False | .inl u, .inr e => u ∈ (e : Sym2 V)
     | .inr e, .inl u => u ∈ (e : Sym2 V) | .inr e₁, .inr e₂ => G.lineGraph.Adj e₁ e₂
@@ -645,7 +645,7 @@ end MiddleGraph
 section CentralGraph
 
 /-- The **central graph** $C(G)$ of a simple graph `G : SimpleGraph V` on `V ⊕ G.edgeSet`. -/
-def centralGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph (V ⊕ G.edgeSet) where
+@[expose] def centralGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph (V ⊕ G.edgeSet) where
   Adj
     | .inl u, .inl v => u ≠ v ∧ ¬ G.Adj u v | .inl u, .inr e => u ∈ (e : Sym2 V)
     | .inr e, .inl u => u ∈ (e : Sym2 V) | .inr _, .inr _ => False
@@ -810,7 +810,7 @@ end MultiSplittingGraph
 section ClosedSplittingGraph
 
 /-- The **closed splitting graph** $\Lambda(G)$ of `G : SimpleGraph V` on `V ⊕ V`. -/
-def closedSplittingGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph (V ⊕ V) where
+@[expose] def closedSplittingGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph (V ⊕ V) where
   Adj
     | .inl u, .inl v => G.Adj u v | .inl u, .inr v => u = v ∨ G.Adj u v
     | .inr u, .inl v => u = v ∨ G.Adj u v | .inr _, .inr _ => False
@@ -962,7 +962,7 @@ end ShadowGraph
 section ClosedShadowGraph
 
 /-- The **closed shadow graph** $D_2[G]$ of `G : SimpleGraph V` on `V ⊕ V`. -/
-def closedShadowGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph (V ⊕ V) where
+@[expose] def closedShadowGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph (V ⊕ V) where
   Adj
     | .inl u, .inl v => G.Adj u v | .inl u, .inr v => u = v ∨ G.Adj u v
     | .inr u, .inl v => u = v ∨ G.Adj u v | .inr u, .inr v => G.Adj u v
@@ -1062,7 +1062,8 @@ end ClosedShadowGraph
 section ExtendedBipartiteDoubleGraph
 
 /-- The **extended bipartite double graph** $\mathrm{Ebd}(G)$ of `G : SimpleGraph V` on `V ⊕ V`. -/
-def extendedBipartiteDoubleGraph {V : Type*} (G : SimpleGraph V) : SimpleGraph (V ⊕ V) where
+@[expose] def extendedBipartiteDoubleGraph {V : Type*} (G : SimpleGraph V) :
+    SimpleGraph (V ⊕ V) where
   Adj
     | .inl _, .inl _ => False | .inl u, .inr v => u = v ∨ G.Adj u v
     | .inr u, .inl v => u = v ∨ G.Adj u v | .inr _, .inr _ => False
@@ -1178,17 +1179,17 @@ section IteratedLineGraph
 universe u
 
 /-- Dependent pair `(W, L^k(G))` defining the `k`-th iterated line graph by recursion on `k`. -/
-def iteratedLinePair {V : Type u} (G : SimpleGraph V) : ℕ → (W : Type u) × SimpleGraph W
+@[expose] def iteratedLinePair {V : Type u} (G : SimpleGraph V) : ℕ → (W : Type u) × SimpleGraph W
   | 0 => ⟨V, G⟩
   | k + 1 => let p := iteratedLinePair G k; ⟨p.2.edgeSet, p.2.lineGraph⟩
 
 /-- The vertex type of the `k`-th iterated line graph of `G`. -/
-def IteratedLineVertex {V : Type u} (G : SimpleGraph V) (k : ℕ) : Type u :=
+@[expose] def IteratedLineVertex {V : Type u} (G : SimpleGraph V) (k : ℕ) : Type u :=
   (iteratedLinePair G k).1
 
 /-- The `k`-th iterated line graph $L^k(G)$ of `G`, with $L^0(G) = G$ and $L^{k+1}(G) = L(L^k(G))$.
 -/
-def iteratedLineGraph {V : Type u} (G : SimpleGraph V) (k : ℕ) :
+@[expose] def iteratedLineGraph {V : Type u} (G : SimpleGraph V) (k : ℕ) :
     SimpleGraph (IteratedLineVertex G k) := (iteratedLinePair G k).2
 
 /-- Canonical `DecidableEq` instance on `IteratedLineVertex G k`. -/
@@ -1222,7 +1223,7 @@ theorem IsRegularOfDegree.lineGraph {V : Type*} [Fintype V] [DecidableEq V]
   rw [degree_lineGraph_mk G he₀, hreg x, hreg y]; omega
 
 /-- Degree recurrence `d_{k+1} = 2 d_k - 2` with `d_0 = r` for iterated line graphs. -/
-def iteratedLineDegree (r : ℕ) : ℕ → ℕ
+@[expose] def iteratedLineDegree (r : ℕ) : ℕ → ℕ
   | 0 => r
   | k + 1 => 2 * iteratedLineDegree r k - 2
 
@@ -1329,16 +1330,17 @@ section MDuplicateGraph
 universe u
 
 /-- Dependent pair `(W, D^m(G))` defining the `m`-duplicate graph by recursion on `m`. -/
-def mDuplicatePair {V : Type u} (G : SimpleGraph V) : ℕ → (W : Type u) × SimpleGraph W
+@[expose] def mDuplicatePair {V : Type u} (G : SimpleGraph V) : ℕ → (W : Type u) × SimpleGraph W
   | 0 => ⟨V, G⟩
   | m + 1 => let p := mDuplicatePair G m; ⟨p.1 ⊕ p.1, p.2.bipartiteDoubleCover⟩
 
 /-- The vertex type of the `m`-duplicate graph of `G`. -/
-def MDuplicateVertex {V : Type u} (G : SimpleGraph V) (m : ℕ) : Type u := (mDuplicatePair G m).1
+@[expose] def MDuplicateVertex {V : Type u} (G : SimpleGraph V) (m : ℕ) : Type u :=
+  (mDuplicatePair G m).1
 
 /-- The `m`-duplicate graph $D^m(G)$ of `G`, with $D^0(G) = G$ and
 $D^{m+1}(G) = \mathrm{bipartiteDoubleCover}(D^m(G))$. -/
-def mDuplicateGraph {V : Type u} (G : SimpleGraph V) (m : ℕ) :
+@[expose] def mDuplicateGraph {V : Type u} (G : SimpleGraph V) (m : ℕ) :
     SimpleGraph (MDuplicateVertex G m) := (mDuplicatePair G m).2
 
 /-- Canonical `Fintype` instance on `MDuplicateVertex G m`. -/

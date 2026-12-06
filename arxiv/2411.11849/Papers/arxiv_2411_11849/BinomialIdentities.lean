@@ -47,22 +47,22 @@ standard Lean axioms.
 - `arXiv:2411.11849v1`:
   - Section 2 (`line 177`, `line 186`): `sum_range_choose_mul_neg_one_pow_div_add`,
     `sum_Icc_choose_mul_neg_one_pow_div_add`.
-  - Section 3 (`\label{bs}`, `line 226`, `line 230`): `gammaChoose`,
+  - Section 3 (`Eq. (4)`, `line 226`, `line 230`): `gammaChoose`,
     `sum_Icc_inv_gammaChoose`, `gamma_natCast_add_half`, `gamma_neg_natCast_add_half`,
     `gammaChoose_natCast_sub_half`, `gammaChoose_natCast_one_half`, `gammaChoose_natCast_half_sub`,
     `gammaChoose_natCast_add_half_of_le`, `gammaChoose_natCast_add_half_of_lt`,
     `gammaChoose_neg_three_halves`.
-  - Section 4 (`\label{thm.f6brbmb}`, `line 255`):
+  - Section 4 (`Theorem 2`, `line 255`):
     `inv_gammaChoose_natCast_add_natCast_sub_half`, `inv_gammaChoose_natCast_sub_half`.
 
 ## Formalization Notes
 
-- In Lemma 2 (`\label{lem.bin}`, line 216 of `arXiv:2411.11849v1`), the third identity omits the
+- In Lemma 2 (`Eq. (12)`, line 216 of `arXiv:2411.11849v1`), the third identity omits the
   factor $1 / \pi$ on the right-hand side (`gammaChoose_natCast_half_sub` restores $1 / \pi$, and
   requires $1 \le v$).
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Nat
@@ -79,8 +79,8 @@ noncomputable def gammaChoose (u v : ℂ) : ℂ :=
 /-- Definitional unfolding of `gammaChoose`. -/
 theorem gammaChoose_def (u v : ℂ) :
     gammaChoose u v =
-      Complex.Gamma (u + 1) / (Complex.Gamma (v + 1) * Complex.Gamma (u - v + 1)) :=
-  rfl
+      Complex.Gamma (u + 1) / (Complex.Gamma (v + 1) * Complex.Gamma (u - v + 1)) := by
+  rw [gammaChoose]
 
 /-- Symmetry of `gammaChoose`: $\binom{u}{u - v} = \binom{u}{v}$ for all $u, v \in \mathbb{C}$. -/
 theorem gammaChoose_sub (u v : ℂ) : gammaChoose u (u - v) = gammaChoose u v := by
@@ -833,7 +833,7 @@ private lemma inv_gammaChoose_natCast_add_natCast_add_one (m : ℕ) {z : ℂ} (h
   rw [div_eq_div_iff (mul_ne_zero hprod (mul_ne_zero hz0 hgamma)) (mul_ne_zero hz0 hprod)]
   ring
 
-/-- Rockett's finite summation identity (`Eq. (10)` / `\label{bs}` of `arXiv:2411.11849v1`):
+/-- Rockett's finite summation identity (`Eq. (4)` of `arXiv:2411.11849v1`):
 for $m \in \mathbb{N}$ and $z \in \mathbb{C} \setminus (\{0, 1\} \cup \mathbb{Z}^-)$,
 $\sum_{k=1}^m \frac{1}{\binom{k + z}{k}} = \frac{1}{z - 1} - \frac{z}{z - 1}
 \frac{1}{\binom{m + z}{m + 1}}$. -/

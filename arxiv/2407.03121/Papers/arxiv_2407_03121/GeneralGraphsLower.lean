@@ -9,13 +9,15 @@ mathematical statements and proofs translated and formalized in Lean 4; no endor
 original authors is implied. See README.md. -/
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Papers.arxiv_2407_03121.CycleCliques
-public import Papers.arxiv_2407_03121.GeneralGraphsLowerCases
-public import Papers.arxiv_2407_03121.RandomOrientations
+public import Papers.arxiv_2407_03121.Defs
+public import TauCeti.Combinatorics.SimpleGraph.Connectivity.VertexConnectivity
 
 import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Data.Fintype.Perm
-import TauCeti.Combinatorics.SimpleGraph.Connectivity.VertexConnectivity
+import Papers.arxiv_2407_03121.CycleCliques
+import Papers.arxiv_2407_03121.GeneralGraphsLowerCases
+import Papers.arxiv_2407_03121.HypergraphGirth
+import Papers.arxiv_2407_03121.RandomOrientations
 
 /-!
 # General-Graph Erdős–Rogers Lower Bound (Theorem 3, Part 2)
@@ -30,9 +32,9 @@ of Dhruv Mubayi and Jacques Verstraëte, *Erdős-Rogers functions for arbitrary 
      `G* = G⁺ - {w}`, and `G** = G* - {v}`, and take `F := orientGraph Fstar Gstar π₀` from
      `exists_orientGraph_sEdge_property`.
    - For every `G`-free graph `H` on `Fin n`, bound the number of `t`-vertex copies of `F` in `H`
-     by `T * n.choose b` (`\label{Tb}`, `card_copyHypergraph_le`) using pigeonhole on `b`-subsets,
+     by `T * n.choose b` (Eq. (5), `card_copyHypergraph_le`) using pigeonhole on `b`-subsets,
      the Erdős–Rado sunflower lemma (`exists_isSunflowerWithCore_of_card_lt`), property
-     `\label{specialprop}`, and the twin-clone gluing lemma (`copy_cloneGraph_of_two_extensions`).
+     Eq. (4), and the twin-clone gluing lemma (`copy_cloneGraph_of_two_extensions`).
    - Apply Spencer's hypergraph independent-set theorem
      (`exists_isStrongIndep_card_ge_max_avgDegree`) to extract an `F`-free induced subgraph of size
      `Ω(n ^ (1 - ε))` (`exists_rpow_le_erdosRogers_of_isVertexConnected_two_of_ne_top`).
@@ -50,8 +52,7 @@ of Dhruv Mubayi and Jacques Verstraëte, *Erdős-Rogers functions for arbitrary 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.03121v1`, Section 4):
-  - Theorem 3 (`\label{general}`, lines 153–156) and proof of Part 2 (lines 394–446, including
-    `\label{Tb}` at line 436):
+  - Theorem 3 (lines 153–156) and proof of Part 2 (lines 394–446, including Eq. (5) at line 436):
     `exists_rpow_le_erdosRogers_of_isVertexConnected_two_of_ne_top`,
     `exists_rpow_le_erdosRogers_of_ne_top`.
 
@@ -158,7 +159,7 @@ private lemma exists_sEdge_extension_of_orient {r t : ℕ} {W : Type*}
     rw [h1, h2]
     exact hadj
 
-/-- **Copy bound (`\label{Tb}`, `main.tex` lines 433–446)**: for a `G`-free graph `H` on `Fin n`,
+/-- **Copy bound (Eq. (5), `main.tex` lines 433–446)**: for a `G`-free graph `H` on `Fin n`,
 the `t`-uniform copy hypergraph `ℋ` of `F := orientGraph Fstar Gstar π₀` in `H` has at most
 `T * n.choose b` edges, where `R = r! + 1` and `T = t! * (R * (t - 1).choose (r - 1) - 1) ^ t`. -/
 private theorem card_copyHypergraph_le {r t b n : ℕ} (hr : 2 ≤ r) (hrt : r ≤ t)
@@ -380,7 +381,7 @@ private theorem card_copyHypergraph_le {r t b n : ℕ} (hr : 2 ≤ r) (hrt : r �
   exact hH (copy_cloneGraph_of_two_extensions hne hnadj hw₁_not_e' hw₂_not_e' hw₁₂
     (ψOf U₁) hGss_U₁ hw₁_adj hw₂_adj)
 
-/-- **Case 3 of Theorem 3 (`\label{general}`, Part 2, `main.tex` lines 397–446)**: for every
+/-- **Case 3 of Theorem 3 (Part 2, `main.tex` lines 397–446)**: for every
 finite `2`-vertex-connected non-complete graph `G ≠ ⊤` and every `ε > 0`, there exist `t > 0`
 and a `G`-free graph `F` on `Fin t` such that `f_{F, G}(n) = Ω(n ^ (1 - ε))`. -/
 theorem exists_rpow_le_erdosRogers_of_isVertexConnected_two_of_ne_top {W : Type*} [Finite W]

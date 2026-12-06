@@ -80,10 +80,10 @@ This repository formalizes all mathematical definitions, formulations, lemmas, t
 | [`MultiAreaModel.lean`](Papers/arxiv_2408_05185/MultiAreaModel.lean) | Decomposable `MultiAreaPowerGrid` carrier with tie lines, whole-system vs. area-level screening, inclusion chain, and multi-area invariance (Lemma 4) |
 | [`MultiAreaMplp.lean`](Papers/arxiv_2408_05185/MultiAreaMplp.lean) | Area-level RHS MPLP encodings, Kirchhoff attainment from feasibility, tie-line schedule piecewise affinity, and non-degenerate two-area witnesses |
 
-### Reusable Library Foundations Used
+### Supporting Foundation Modules
 
-- [`PaperLib.Optimization.ConstraintScreening.Basic`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/ConstraintScreening/Basic.lean): abstract convex symmetric box constraint screening, projection monotonicity, pullback invariance, and multivariate Gaussian affine/reserve chance-constraint quantile reformulations.
-- [`PaperLib.Optimization.MultiParametricLinear.Basic`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/MultiParametricLinear/Basic.lean): right-hand-side MPLP primal–dual theory, unconditional strong duality and attainment from boundedness below, optimal constraint partitions, critical-region convexity under strict complementarity, convexity/continuity, and finite max-affine representations.
+- [`ConstraintScreening.lean`](Papers/arxiv_2408_05185/ConstraintScreening.lean) (also generalized in [`PaperLib/Optimization/Convex/ConstraintScreening.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/Convex/ConstraintScreening.lean)): abstract convex symmetric box constraint screening, projection monotonicity, pullback invariance, and multivariate Gaussian affine/reserve chance-constraint quantile reformulations.
+- [`MultiParametricLinear.lean`](Papers/arxiv_2408_05185/MultiParametricLinear.lean) (also generalized in [`PaperLib/Optimization/LinearProgramming/MultiParametricLinear.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/LinearProgramming/MultiParametricLinear.lean)): right-hand-side MPLP primal–dual theory, unconditional strong duality and attainment from boundedness below, optimal constraint partitions, critical-region convexity under strict complementarity, convexity/continuity, and finite max-affine representations.
 
 ## Source Correspondence Table
 

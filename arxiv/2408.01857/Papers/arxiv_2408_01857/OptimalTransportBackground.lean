@@ -286,6 +286,7 @@ theorem brenier_theorem {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
 /-- **Canonical optimal transport map `T_σ^μ`** (L278–280 and L293–294): selects an optimal
 Kantorovich transport map from `σ` to `μ` for the quadratic cost `‖x - y‖² / 2` whenever one
 exists (covering both the `σ ≪ ρ` Brenier case and the uniform empirical discrete case). -/
+@[nolint defsWithUnderscore]
 def brenierMap {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
     (σ μ : TauCeti.WassersteinSpace 2 E) : E → E :=
   have := Classical.propDecidable (∃ T : E → E, TauCeti.IsKantorovichOptimalTransportMap

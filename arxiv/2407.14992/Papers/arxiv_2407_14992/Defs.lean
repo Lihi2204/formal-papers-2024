@@ -50,40 +50,41 @@ reformulation-linearization technique (RLT) matrix operators from `arXiv:2407.14
 
 Formalizes Sections 1, 2, and 3.1 (and RLT operators of Sections 3, 3.3, 3.4) of
 `main2.4.tex` (`arXiv:2407.14992v1`):
-- `\label{eq:prob}`, `\label{eqn:exact}`: `Papers.arxiv_2407_14992.ballConstraintSet`,
-  `Papers.arxiv_2407_14992.radius_nonneg_of_nonempty`, `Papers.arxiv_2407_14992.liftedQuadCone`.
-- `\label{eqn:burer}`: `Papers.arxiv_2407_14992.lorentzConeLast`,
+- Eq. (1) (`main2.4.tex:65-68`), Eq. (2) (`main2.4.tex:74-76`):
+  `Papers.arxiv_2407_14992.ballConstraintSet`, `Papers.arxiv_2407_14992.radius_nonneg_of_nonempty`,
+  `Papers.arxiv_2407_14992.liftedQuadCone`.
+- Eq. (3) (`main2.4.tex:112-116`): `Papers.arxiv_2407_14992.lorentzConeLast`,
   `Papers.arxiv_2407_14992.burerQ`, `Papers.arxiv_2407_14992.burerP`,
   `Papers.arxiv_2407_14992.burerBallVec`, `Papers.arxiv_2407_14992.homogBallSet`,
   `Papers.arxiv_2407_14992.image_liftHead_homogBallSet`,
-  `Papers.arxiv_2407_14992.convexHull_ballConstraintSet_eq`,
-  `Papers.arxiv_2407_14992.burerCone`.
-- `\label{eqn:kron}`, `\label{lem:kron_equivalence}`: `Papers.arxiv_2407_14992.projX`,
+  `Papers.arxiv_2407_14992.convexHull_ballConstraintSet_eq`, `Papers.arxiv_2407_14992.burerCone`.
+- Eq. (4) (`main2.4.tex:162-164`), Lemma 2 (`main2.4.tex:340-345`): `Papers.arxiv_2407_14992.projX`,
   `Papers.arxiv_2407_14992.projx`, `Papers.arxiv_2407_14992.projPair`,
   `Papers.arxiv_2407_14992.ballArrow`, `Papers.arxiv_2407_14992.posSemidef_ballArrow_iff`,
   `Papers.arxiv_2407_14992.kronBlockH`, `Papers.arxiv_2407_14992.kroneckerRLTTwo`,
   `Papers.arxiv_2407_14992.kroneckerRLT`, `Papers.arxiv_2407_14992.kroneckerRLTTwo_outerSelf`,
   `Papers.arxiv_2407_14992.homogKroneckerRLTTwo`, `Papers.arxiv_2407_14992.homogKroneckerRLT`.
-- `\label{eqn:burer_2}`, `\label{prop:ROG_oneSOC}`:
-  `Papers.arxiv_2407_14992.burerPairCone`,
+- Eq. (5) (`main2.4.tex:186-189`), Eq. (6) (`main2.4.tex:231-238`), Proposition 2
+  (`main2.4.tex:244-251`): `Papers.arxiv_2407_14992.burerPairCone`,
   `Papers.arxiv_2407_14992.burerCone_eq_iInter_burerPairCone`,
   `Papers.arxiv_2407_14992.burerConeTwo`, `Papers.arxiv_2407_14992.burerExactConeTwo`,
   `Papers.arxiv_2407_14992.burerSingleCone`.
-- `\label{fact:Q-P_relation}`: `Papers.arxiv_2407_14992.inner_burerQ_outerSelf_nonneg_iff`,
+- Fact 1 (`main2.4.tex:198-200`): `Papers.arxiv_2407_14992.inner_burerQ_outerSelf_nonneg_iff`,
   `Papers.arxiv_2407_14992.dotProduct_burerQ_mulVec_nonneg_iff`,
   `Papers.arxiv_2407_14992.inner_burerQ_outerSelf_eq_zero_iff_mem_frontier`,
   `Papers.arxiv_2407_14992.dotProduct_burerQ_mulVec_eq_zero_iff_mem_frontier`.
-- `\label{prop:rank_one_rays}`: `Papers.arxiv_2407_14992.rank_one_mem_burerCone`,
+- Proposition 1 (`main2.4.tex:213-215`): `Papers.arxiv_2407_14992.rank_one_mem_burerCone`,
   `Papers.arxiv_2407_14992.rank_one_extreme_ray_burerCone`,
   `Papers.arxiv_2407_14992.inv_smul_mem_homogBallSet_of_rank_one_extreme_ray`.
-- `\label{eq:Zhen}`: `Papers.arxiv_2407_14992.zhenBlock`, `Papers.arxiv_2407_14992.zhenMatrix`.
+- Eq. (11) (`main2.4.tex:475-483`): `Papers.arxiv_2407_14992.zhenBlock`,
+  `Papers.arxiv_2407_14992.zhenMatrix`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Kronecker Pointwise
 
@@ -96,11 +97,11 @@ variable {m n : ℕ}
 
 /-- Lifted vector `(x, t, x₀)` in `EuclideanSpace ℝ (Fin (n + 2))` sending `Fin.castAdd 2 k ↦ x k`,
 `Fin.natAdd n 0 ↦ t`, and `Fin.natAdd n 1 ↦ x₀`. -/
-def liftVec (x : EuclideanSpace ℝ (Fin n)) (t x₀ : ℝ) : EuclideanSpace ℝ (Fin (n + 2)) :=
-  WithLp.toLp 2 (Fin.append x.ofLp ![t, x₀])
+@[nolint defsWithUnderscore] def liftVec (x : EuclideanSpace ℝ (Fin n)) (t x₀ : ℝ) :
+    EuclideanSpace ℝ (Fin (n + 2)) := WithLp.toLp 2 (Fin.append x.ofLp ![t, x₀])
 
 lemma liftVec_def (x : EuclideanSpace ℝ (Fin n)) (t x₀ : ℝ) :
-    liftVec x t x₀ = WithLp.toLp 2 (Fin.append x.ofLp ![t, x₀]) := rfl
+    liftVec x t x₀ = WithLp.toLp 2 (Fin.append x.ofLp ![t, x₀]) := by rfl
 @[simp, grind =] lemma liftVec_castAdd (x : EuclideanSpace ℝ (Fin n)) (t x₀ : ℝ) (k : Fin n) :
     liftVec x t x₀ (Fin.castAdd 2 k) = x k := Fin.append_left x.ofLp ![t, x₀] k
 @[simp, grind =] lemma liftVec_natAdd_zero (x : EuclideanSpace ℝ (Fin n)) (t x₀ : ℝ) :
@@ -111,21 +112,25 @@ lemma liftVec_def (x : EuclideanSpace ℝ (Fin n)) (t x₀ : ℝ) :
   change Fin.append x.ofLp ![t, x₀] (Fin.natAdd n 1) = x₀; rw [Fin.append_right]; rfl
 
 /-- Spatial projection onto the first `n` coordinates of `w : EuclideanSpace ℝ (Fin (n + 2))`. -/
-def liftHead (w : EuclideanSpace ℝ (Fin (n + 2))) : EuclideanSpace ℝ (Fin n) :=
-  WithLp.toLp 2 fun k ↦ w (Fin.castAdd 2 k)
+@[nolint defsWithUnderscore] def liftHead (w : EuclideanSpace ℝ (Fin (n + 2))) :
+    EuclideanSpace ℝ (Fin n) := WithLp.toLp 2 fun k ↦ w (Fin.castAdd 2 k)
 
 lemma liftHead_def (w : EuclideanSpace ℝ (Fin (n + 2))) :
-    liftHead w = WithLp.toLp 2 fun k ↦ w (Fin.castAdd 2 k) := rfl
+    liftHead w = WithLp.toLp 2 fun k ↦ w (Fin.castAdd 2 k) := by rfl
 @[simp, grind =] lemma liftHead_apply (w : EuclideanSpace ℝ (Fin (n + 2))) (k : Fin n) :
-    liftHead w k = w (Fin.castAdd 2 k) := rfl
+    liftHead w k = w (Fin.castAdd 2 k) := by rfl
 
 /-- Projection onto the `(n + 1)`-st quadratic coordinate `w (Fin.natAdd n 0)`. -/
-def liftQuad (w : EuclideanSpace ℝ (Fin (n + 2))) : ℝ := w (Fin.natAdd n 0)
-lemma liftQuad_def (w : EuclideanSpace ℝ (Fin (n + 2))) : liftQuad w = w (Fin.natAdd n 0) := rfl
+@[nolint defsWithUnderscore] def liftQuad (w : EuclideanSpace ℝ (Fin (n + 2))) : ℝ :=
+  w (Fin.natAdd n 0)
+lemma liftQuad_def (w : EuclideanSpace ℝ (Fin (n + 2))) :
+    liftQuad w = w (Fin.natAdd n 0) := by rfl
 
 /-- Projection onto the `(n + 2)`-nd homogenizing coordinate `w (Fin.natAdd n 1)`. -/
-def liftHomog (w : EuclideanSpace ℝ (Fin (n + 2))) : ℝ := w (Fin.natAdd n 1)
-lemma liftHomog_def (w : EuclideanSpace ℝ (Fin (n + 2))) : liftHomog w = w (Fin.natAdd n 1) := rfl
+@[nolint defsWithUnderscore] def liftHomog (w : EuclideanSpace ℝ (Fin (n + 2))) : ℝ :=
+  w (Fin.natAdd n 1)
+lemma liftHomog_def (w : EuclideanSpace ℝ (Fin (n + 2))) :
+    liftHomog w = w (Fin.natAdd n 1) := by rfl
 
 @[simp, grind =] lemma liftHead_liftVec (x : EuclideanSpace ℝ (Fin n)) (t x₀ : ℝ) :
     liftHead (liftVec x t x₀) = x := by ext k; simp
@@ -147,16 +152,16 @@ lemma liftHomog_def (w : EuclideanSpace ℝ (Fin (n + 2))) : liftHomog w = w (Fi
     liftHead (-w) = -liftHead w := by ext k; rfl
 @[simp] lemma liftHead_smul (α : ℝ) (w : EuclideanSpace ℝ (Fin (n + 2))) :
     liftHead (α • w) = α • liftHead w := by ext k; rfl
-@[simp] lemma liftQuad_zero : liftQuad (0 : EuclideanSpace ℝ (Fin (n + 2))) = 0 := rfl
+@[simp] lemma liftQuad_zero : liftQuad (0 : EuclideanSpace ℝ (Fin (n + 2))) = 0 := by rfl
 @[simp] lemma liftQuad_add (w₁ w₂ : EuclideanSpace ℝ (Fin (n + 2))) :
-    liftQuad (w₁ + w₂) = liftQuad w₁ + liftQuad w₂ := rfl
+    liftQuad (w₁ + w₂) = liftQuad w₁ + liftQuad w₂ := by rfl
 @[simp] lemma liftQuad_smul (α : ℝ) (w : EuclideanSpace ℝ (Fin (n + 2))) :
-    liftQuad (α • w) = α * liftQuad w := rfl
-@[simp] lemma liftHomog_zero : liftHomog (0 : EuclideanSpace ℝ (Fin (n + 2))) = 0 := rfl
+    liftQuad (α • w) = α * liftQuad w := by rfl
+@[simp] lemma liftHomog_zero : liftHomog (0 : EuclideanSpace ℝ (Fin (n + 2))) = 0 := by rfl
 @[simp] lemma liftHomog_add (w₁ w₂ : EuclideanSpace ℝ (Fin (n + 2))) :
-    liftHomog (w₁ + w₂) = liftHomog w₁ + liftHomog w₂ := rfl
+    liftHomog (w₁ + w₂) = liftHomog w₁ + liftHomog w₂ := by rfl
 @[simp] lemma liftHomog_smul (α : ℝ) (w : EuclideanSpace ℝ (Fin (n + 2))) :
-    liftHomog (α • w) = α * liftHomog w := rfl
+    liftHomog (α • w) = α * liftHomog w := by rfl
 
 @[simp] lemma liftVec_zero : liftVec (0 : EuclideanSpace ℝ (Fin n)) 0 0 = 0 := by
   ext i; refine Fin.addCases (fun k ↦ by simp) (fun j ↦ ?_) i; fin_cases j <;> simp
@@ -178,11 +183,11 @@ lemma smul_liftVec (α : ℝ) (x : EuclideanSpace ℝ (Fin n)) (t x₀ : ℝ) :
     by simpa using congrArg liftHomog h⟩, fun ⟨hx, ht, hx₀⟩ ↦ by simp [hx, ht, hx₀]⟩
 
 /-- Continuous `ℝ`-linear map projecting `EuclideanSpace ℝ (Fin (n + 2))` via `liftHead`. -/
-noncomputable def liftHeadCLM (n : ℕ) :
+@[nolint defsWithUnderscore] noncomputable def liftHeadCLM (n : ℕ) :
     EuclideanSpace ℝ (Fin (n + 2)) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   LinearMap.toContinuousLinearMap ⟨⟨liftHead, liftHead_add⟩, liftHead_smul⟩
 @[simp, grind =] lemma liftHeadCLM_apply (w : EuclideanSpace ℝ (Fin (n + 2))) :
-    liftHeadCLM n w = liftHead w := rfl
+    liftHeadCLM n w = liftHead w := by rfl
 
 /-- Euclidean inner product of two lifted vectors `liftVec x₁ t₁ x₀₁` and `liftVec x₂ t₂ x₀₂`. -/
 @[simp] theorem inner_liftVec (x₁ : EuclideanSpace ℝ (Fin n)) (t₁ x₀₁ : ℝ)
@@ -201,11 +206,12 @@ noncomputable def liftHeadCLM (n : ℕ) :
 
 /-- Intersection of `m` closed Euclidean balls $\{x \in \mathbb{R}^n : \forall i, \lVert x - c_i
 \rVert_2 \le r_i\}$. -/
+@[expose, nolint defsWithUnderscore]
 def ballConstraintSet (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) :
     Set (EuclideanSpace ℝ (Fin n)) := {x | ∀ i, ‖x - c i‖ ≤ r i}
 
 lemma ballConstraintSet_def (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) :
-    ballConstraintSet c r = {x | ∀ i, ‖x - c i‖ ≤ r i} := rfl
+    ballConstraintSet c r = {x | ∀ i, ‖x - c i‖ ≤ r i} := by rfl
 @[simp, grind =] lemma mem_ballConstraintSet_iff {c : Fin m → EuclideanSpace ℝ (Fin n)}
     {r : Fin m → ℝ} {x : EuclideanSpace ℝ (Fin n)} :
     x ∈ ballConstraintSet c r ↔ ∀ i, ‖x - c i‖ ≤ r i := .rfl
@@ -217,13 +223,14 @@ theorem radius_nonneg_of_nonempty {c : Fin m → EuclideanSpace ℝ (Fin n)} {r 
 
 /-- Conical hull $\mathcal{D} = \mathrm{cone}\{(x x^\top, x) : x \in S\}$ of lifted quadratic
 pairs over `ballConstraintSet c r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def liftedQuadCone (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) :
     PointedCone ℝ (Matrix.SymmFrobenius (Fin n) × EuclideanSpace ℝ (Fin n)) :=
   PointedCone.hull ℝ ((fun x ↦ (Matrix.SymmFrobenius.outerSelf x, x)) '' ballConstraintSet c r)
 
 lemma liftedQuadCone_def (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) :
     liftedQuadCone c r = PointedCone.hull ℝ
-      ((fun x ↦ (Matrix.SymmFrobenius.outerSelf x, x)) '' ballConstraintSet c r) := rfl
+      ((fun x ↦ (Matrix.SymmFrobenius.outerSelf x, x)) '' ballConstraintSet c r) := by rfl
 
 /-- Every feasible `x ∈ ballConstraintSet c r` lifts to `(outerSelf x, x) ∈ liftedQuadCone c r`. -/
 theorem outerSelf_pair_mem_liftedQuadCone {c : Fin m → EuclideanSpace ℝ (Fin n)} {r : Fin m → ℝ}
@@ -233,19 +240,18 @@ theorem outerSelf_pair_mem_liftedQuadCone {c : Fin m → EuclideanSpace ℝ (Fin
 
 /-- Symmetric indefinite matrix $Q = \mathrm{diag}(-2 I_n, \begin{smallmatrix} 0 & 1 \\ 1 & 0
 \end{smallmatrix})$ in `Matrix.SymmFrobenius (Fin (n + 2))`. -/
-def burerQ (n : ℕ) : Matrix.SymmFrobenius (Fin (n + 2)) :=
+@[expose, nolint defsWithUnderscore] def burerQ (n : ℕ) : Matrix.SymmFrobenius (Fin (n + 2)) :=
   Matrix.SymmFrobenius.ofIsSymm
     (Matrix.of fun i j ↦ Fin.addCases
       (fun k ↦ Fin.addCases (fun l ↦ if k = l then (-2 : ℝ) else 0) (fun _ ↦ 0) j)
       (fun a ↦ Fin.addCases (fun _ ↦ 0)
         (fun b ↦ if (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0) then (1 : ℝ) else 0) j) i)
-    (by
-      ext i j; simp only [Matrix.transpose_apply, Matrix.of_apply]
-      refine Fin.addCases (fun k ↦ ?_) (fun a ↦ ?_) i <;>
-        refine Fin.addCases (fun l ↦ ?_) (fun b ↦ ?_) j <;> simp only [Fin.addCases_left,
-          Fin.addCases_right]
-      · by_cases h : k = l <;> simp [h, eq_comm]
-      · fin_cases a <;> fin_cases b <;> simp)
+    (by ext i j; simp only [Matrix.transpose_apply, Matrix.of_apply]
+        refine Fin.addCases (fun k ↦ ?_) (fun a ↦ ?_) i <;>
+          refine Fin.addCases (fun l ↦ ?_) (fun b ↦ ?_) j <;>
+          simp only [Fin.addCases_left, Fin.addCases_right]
+        · by_cases h : k = l <;> simp [h, eq_comm]
+        · fin_cases a <;> fin_cases b <;> simp)
 
 @[simp, grind =] lemma toMatrix_burerQ_castAdd_castAdd (k l : Fin n) :
     (burerQ n).toMatrix (Fin.castAdd 2 k) (Fin.castAdd 2 l) = if k = l then -2 else 0 := by
@@ -304,13 +310,14 @@ theorem inner_burerQ_eq (Z : Matrix.SymmFrobenius (Fin (n + 2))) :
 
 /-- Nonsingular block matrix $P = \mathrm{diag}(2 I_n, \begin{smallmatrix} 1 & -1 \\ 1 & 1
 \end{smallmatrix})$ mapping `(x, t, x₀)` to `(2x, t - x₀, t + x₀)`. -/
-def burerP (n : ℕ) : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ :=
+@[nolint defsWithUnderscore] def burerP (n : ℕ) : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ :=
   Matrix.of fun i j ↦ Fin.addCases
     (fun k ↦ Fin.addCases (fun l ↦ if k = l then (2 : ℝ) else 0) (fun _ ↦ 0) j)
     (fun a ↦ Fin.addCases (fun _ ↦ 0) (fun b ↦ if a = 0 ∧ b = 1 then (-1 : ℝ) else 1) j) i
 
 /-- Explicit inverse matrix $P^{-1}$ of `burerP n`. -/
-noncomputable def burerPInv (n : ℕ) : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ :=
+@[nolint defsWithUnderscore] noncomputable def burerPInv (n : ℕ) :
+    Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ :=
   Matrix.of fun i j ↦ Fin.addCases
     (fun k ↦ Fin.addCases (fun l ↦ if k = l then (2⁻¹ : ℝ) else 0) (fun _ ↦ 0) j)
     (fun a ↦ Fin.addCases (fun _ ↦ 0) (fun b ↦ if a = 1 ∧ b = 0 then (-2⁻¹ : ℝ) else 2⁻¹) j) i
@@ -373,11 +380,11 @@ theorem burerP_mulVec_eq (w : EuclideanSpace ℝ (Fin (n + 2))) :
   exact burerP_mulVec_liftVec (liftHead w) (liftQuad w) (liftHomog w)
 
 /-- Lifted single-ball vector $d = (2 c, -1, r^2 - \lVert c \rVert_2^2)$. -/
-noncomputable def burerBallVecSingle (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
-    EuclideanSpace ℝ (Fin (n + 2)) := liftVec ((2 : ℝ) • c) (-1) (r ^ 2 - ‖c‖ ^ 2)
+@[nolint defsWithUnderscore] noncomputable def burerBallVecSingle (c : EuclideanSpace ℝ (Fin n))
+    (r : ℝ) : EuclideanSpace ℝ (Fin (n + 2)) := liftVec ((2 : ℝ) • c) (-1) (r ^ 2 - ‖c‖ ^ 2)
 
 lemma burerBallVecSingle_def (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
-    burerBallVecSingle c r = liftVec ((2 : ℝ) • c) (-1) (r ^ 2 - ‖c‖ ^ 2) := rfl
+    burerBallVecSingle c r = liftVec ((2 : ℝ) • c) (-1) (r ^ 2 - ‖c‖ ^ 2) := by rfl
 @[simp, grind =] lemma liftHead_burerBallVecSingle (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     liftHead (burerBallVecSingle c r) = (2 : ℝ) • c := by simp [burerBallVecSingle_def]
 @[simp, grind =] lemma liftQuad_burerBallVecSingle (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
@@ -399,11 +406,12 @@ theorem inner_burerBallVecSingle_liftVec (c : EuclideanSpace ℝ (Fin n)) (r : �
   rw [inner_burerBallVecSingle_liftVec, norm_sub_sq_real, real_inner_comm c x]; ring
 
 /-- Indexed lifted ball vector $d^i = (2 c_i, -1, r_i^2 - \lVert c_i \rVert_2^2)$. -/
-noncomputable def burerBallVec (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) (i : Fin m) :
-    EuclideanSpace ℝ (Fin (n + 2)) := burerBallVecSingle (c i) (r i)
+@[expose, nolint defsWithUnderscore]
+noncomputable def burerBallVec (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ)
+    (i : Fin m) : EuclideanSpace ℝ (Fin (n + 2)) := burerBallVecSingle (c i) (r i)
 
 lemma burerBallVec_def (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) (i : Fin m) :
-    burerBallVec c r i = burerBallVecSingle (c i) (r i) := rfl
+    burerBallVec c r i = burerBallVecSingle (c i) (r i) := by rfl
 @[simp, grind =] lemma liftHead_burerBallVec (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ)
     (i : Fin m) : liftHead (burerBallVec c r i) = (2 : ℝ) • c i :=
   liftHead_burerBallVecSingle (c i) (r i)
@@ -419,14 +427,14 @@ lemma burerBallVec_def (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m →
 
 /-- Homogenized lifted ball set $\widetilde{S} = \{w = (x, t, x_0) \in \mathbb{R}^{n+2} :
 x_0 = 1,\ \lVert x \rVert_2^2 = t x_0,\ \forall i,\ \langle d^i, w \rangle \ge 0\}$. -/
-def homogBallSet (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) :
-    Set (EuclideanSpace ℝ (Fin (n + 2))) :=
+@[nolint defsWithUnderscore] def homogBallSet (c : Fin m → EuclideanSpace ℝ (Fin n))
+    (r : Fin m → ℝ) : Set (EuclideanSpace ℝ (Fin (n + 2))) :=
   {w | liftHomog w = 1 ∧ ‖liftHead w‖ ^ 2 = liftQuad w * liftHomog w ∧
     ∀ i, 0 ≤ inner ℝ (burerBallVec c r i) w}
 
 lemma homogBallSet_def (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) :
     homogBallSet c r = {w | liftHomog w = 1 ∧ ‖liftHead w‖ ^ 2 = liftQuad w * liftHomog w ∧
-      ∀ i, 0 ≤ inner ℝ (burerBallVec c r i) w} := rfl
+      ∀ i, 0 ≤ inner ℝ (burerBallVec c r i) w} := by rfl
 @[simp, grind =] lemma mem_homogBallSet_iff {c : Fin m → EuclideanSpace ℝ (Fin n)} {r : Fin m → ℝ}
     {w : EuclideanSpace ℝ (Fin (n + 2))} :
     w ∈ homogBallSet c r ↔ liftHomog w = 1 ∧ ‖liftHead w‖ ^ 2 = liftQuad w * liftHomog w ∧
@@ -450,8 +458,7 @@ theorem image_liftHead_homogBallSet {c : Fin m → EuclideanSpace ℝ (Fin n)} {
     liftVec_one_mem_homogBallSet_of_mem_ballConstraintSet hx, liftHead_liftVec x (‖x‖ ^ 2) 1⟩⟩
   rintro ⟨w, ⟨hx₀, hquad, hball⟩, rfl⟩ i
   have hw : w = liftVec (liftHead w) (‖liftHead w‖ ^ 2) 1 := by
-    conv_lhs => rw [← liftVec_eta w]
-    rw [hx₀, mul_one] at hquad; rw [hx₀, hquad]
+    simpa [hx₀, hquad] using (liftVec_eta w).symm
   have hi := hball i
   rw [hw, inner_burerBallVec_liftVec_one, sub_nonneg] at hi
   exact (sq_le_sq₀ (norm_nonneg _) (radius_nonneg_of_nonempty hS i)).mp hi
@@ -468,13 +475,13 @@ theorem convexHull_ballConstraintSet_eq {c : Fin m → EuclideanSpace ℝ (Fin n
 
 /-- Projection onto the first `n + 1` coordinates `k ↦ u k.castSucc` of
 `u : EuclideanSpace ℝ (Fin (n + 2))`. -/
-def lorentzInit (u : EuclideanSpace ℝ (Fin (n + 2))) : EuclideanSpace ℝ (Fin (n + 1)) :=
-  WithLp.toLp 2 fun k ↦ u k.castSucc
+@[nolint defsWithUnderscore] def lorentzInit (u : EuclideanSpace ℝ (Fin (n + 2))) :
+    EuclideanSpace ℝ (Fin (n + 1)) := WithLp.toLp 2 fun k ↦ u k.castSucc
 
 lemma lorentzInit_def (u : EuclideanSpace ℝ (Fin (n + 2))) :
-    lorentzInit u = WithLp.toLp 2 fun k ↦ u k.castSucc := rfl
+    lorentzInit u = WithLp.toLp 2 fun k ↦ u k.castSucc := by rfl
 @[simp, grind =] lemma lorentzInit_apply (u : EuclideanSpace ℝ (Fin (n + 2))) (k : Fin (n + 1)) :
-    lorentzInit u k = u k.castSucc := rfl
+    lorentzInit u k = u k.castSucc := by rfl
 @[simp] lemma lorentzInit_zero : lorentzInit (0 : EuclideanSpace ℝ (Fin (n + 2))) = 0 := by
   ext k; rfl
 @[simp] lemma lorentzInit_add (u₁ u₂ : EuclideanSpace ℝ (Fin (n + 2))) :
@@ -500,7 +507,7 @@ private lemma fin_castSucc_castSucc_eq_castAdd (n : ℕ) (k : Fin n) :
 
 /-- Linear isometric equivalence sending `u : EuclideanSpace ℝ (Fin (n + 2))` to
 `(u (Fin.natAdd n 1), lorentzInit u)`. -/
-noncomputable def lorentzLastEquiv (n : ℕ) :
+@[nolint defsWithUnderscore] noncomputable def lorentzLastEquiv (n : ℕ) :
     EuclideanSpace ℝ (Fin (n + 2)) ≃ₗᵢ[ℝ] WithLp 2 (ℝ × EuclideanSpace ℝ (Fin (n + 1))) where
   toFun u := WithLp.toLp 2 (u (Fin.natAdd n 1), lorentzInit u)
   invFun z := WithLp.toLp 2 (Fin.snoc z.snd.ofLp z.fst)
@@ -523,9 +530,9 @@ noncomputable def lorentzLastEquiv (n : ℕ) :
     rw [fin_natAdd_one_eq_last]; simp only [lorentzInit_apply]; ring
 
 @[simp, grind =] lemma lorentzLastEquiv_fst (u : EuclideanSpace ℝ (Fin (n + 2))) :
-    (lorentzLastEquiv n u).fst = u (Fin.natAdd n 1) := rfl
+    (lorentzLastEquiv n u).fst = u (Fin.natAdd n 1) := by rfl
 @[simp, grind =] lemma lorentzLastEquiv_snd (u : EuclideanSpace ℝ (Fin (n + 2))) :
-    (lorentzLastEquiv n u).snd = lorentzInit u := rfl
+    (lorentzLastEquiv n u).snd = lorentzInit u := by rfl
 @[simp, grind =] lemma lorentzLastEquiv_symm_natAdd_one
     (z : WithLp 2 (ℝ × EuclideanSpace ℝ (Fin (n + 1)))) :
     (lorentzLastEquiv n).symm z (Fin.natAdd n 1) = z.fst := by
@@ -538,13 +545,14 @@ noncomputable def lorentzLastEquiv (n : ℕ) :
 
 /-- The Lorentz cone $\mathbb{L}^{n+2}$, pulled back from
 `ProperCone.secondOrderCone (EuclideanSpace ℝ (Fin (n + 1)))` along `lorentzLastEquiv n`. -/
-noncomputable def lorentzConeLast (n : ℕ) : ProperCone ℝ (EuclideanSpace ℝ (Fin (n + 2))) :=
+@[nolint defsWithUnderscore] noncomputable def lorentzConeLast (n : ℕ) :
+    ProperCone ℝ (EuclideanSpace ℝ (Fin (n + 2))) :=
   (ProperCone.secondOrderCone (EuclideanSpace ℝ (Fin (n + 1)))).comap
     (lorentzLastEquiv n).toContinuousLinearEquiv.toContinuousLinearMap
 
 lemma lorentzConeLast_def (n : ℕ) :
     lorentzConeLast n = (ProperCone.secondOrderCone (EuclideanSpace ℝ (Fin (n + 1)))).comap
-      (lorentzLastEquiv n).toContinuousLinearEquiv.toContinuousLinearMap := rfl
+      (lorentzLastEquiv n).toContinuousLinearEquiv.toContinuousLinearMap := by rfl
 @[simp, grind =] theorem mem_lorentzConeLast_iff {u : EuclideanSpace ℝ (Fin (n + 2))} :
     u ∈ lorentzConeLast n ↔ ‖lorentzInit u‖ ≤ u (Fin.natAdd n 1) := .rfl
 
@@ -564,10 +572,9 @@ theorem natAdd_one_pos_of_mem_lorentzConeLast {u : EuclideanSpace ℝ (Fin (n + 
 @[simp, grind =] theorem mem_interior_lorentzConeLast_iff {u : EuclideanSpace ℝ (Fin (n + 2))} :
     u ∈ interior (lorentzConeLast n : Set (EuclideanSpace ℝ (Fin (n + 2)))) ↔
       ‖lorentzInit u‖ < u (Fin.natAdd n 1) := by
-  let e := (lorentzLastEquiv n).toHomeomorph
-  have hpre : (lorentzConeLast n : Set (EuclideanSpace ℝ (Fin (n + 2)))) =
-      e ⁻¹' (ProperCone.secondOrderCone (EuclideanSpace ℝ (Fin (n + 1))) : Set _) := rfl
-  rw [hpre, ← e.preimage_interior, Set.mem_preimage]
+  rw [show (lorentzConeLast n : Set _) = (lorentzLastEquiv n).toHomeomorph ⁻¹'
+      (ProperCone.secondOrderCone (EuclideanSpace ℝ (Fin (n + 1))) : Set _) from rfl,
+    ← (lorentzLastEquiv n).toHomeomorph.preimage_interior, Set.mem_preimage]
   exact ProperCone.mem_interior_secondOrderCone_iff
 
 /-- Membership in `frontier (lorentzConeLast n)` holds iff
@@ -586,8 +593,7 @@ theorem natAdd_one_pos_of_mem_lorentzConeLast {u : EuclideanSpace ℝ (Fin (n + 
   have hpre : -(lorentzConeLast n : Set (EuclideanSpace ℝ (Fin (n + 2)))) =
       e ⁻¹' (lorentzConeLast n : Set (EuclideanSpace ℝ (Fin (n + 2)))) := rfl
   rw [hpre, ← e.preimage_frontier, Set.mem_preimage]
-  change -u ∈ frontier (lorentzConeLast n : Set _) ↔ _
-  rw [mem_frontier_lorentzConeLast_iff, lorentzInit_neg, norm_neg, PiLp.neg_apply]
+  exact (mem_frontier_lorentzConeLast_iff (u := -u)).trans (by simp [lorentzInit_neg])
 
 /-- `lorentzConeLast n` is salient (pointed). -/
 theorem isSalient_lorentzConeLast (n : ℕ) : (lorentzConeLast n).IsSalient :=
@@ -616,17 +622,16 @@ theorem isFaceOf_lorentzConeLast_iff {u : EuclideanSpace ℝ (Fin (n + 2))}
       u ∈ frontier (lorentzConeLast n : Set (EuclideanSpace ℝ (Fin (n + 2)))) := by
   let e := (lorentzLastEquiv n).toLinearEquiv
   have hray : (ℝ ∙₊ e u).comap e.toLinearMap = ℝ ∙₊ u := by
-    ext y
-    rw [PointedCone.mem_comap, PointedCone.mem_hull_singleton, PointedCone.mem_hull_singleton]
+    ext y; simp only [PointedCone.mem_comap, PointedCone.mem_hull_singleton]
     exact ⟨fun ⟨r, hr, h⟩ ↦ ⟨r, hr, e.injective ((e.map_smul r u).trans h)⟩,
       fun ⟨r, hr, h⟩ ↦ ⟨r, hr, (e.map_smul r u).symm.trans (congrArg e h)⟩⟩
   have hcone : (lorentzConeLast n).toPointedCone =
       (ProperCone.secondOrderCone (EuclideanSpace ℝ (Fin (n + 1)))).toPointedCone.comap
         e.toLinearMap := rfl
-  have heu : e u ∈ ProperCone.secondOrderCone (EuclideanSpace ℝ (Fin (n + 1))) := hu
-  have he0 : e u ≠ 0 := fun h ↦ hu0 (e.injective (h.trans (map_zero e).symm))
   rw [hcone, ← hray, PointedCone.isFaceOf_comap_iff e.surjective,
-    ProperCone.isFaceOf_secondOrderCone_iff heu he0, mem_frontier_lorentzConeLast_iff]; rfl
+    ProperCone.isFaceOf_secondOrderCone_iff (show e u ∈ ProperCone.secondOrderCone _ from hu)
+      fun h ↦ hu0 (e.injective (h.trans (map_zero e).symm)),
+    mem_frontier_lorentzConeLast_iff]; rfl
 
 /-- Every nonzero frontier vector of `lorentzConeLast n` generates an extreme ray (face) of
 `(lorentzConeLast n).toPointedCone`. -/
@@ -641,6 +646,7 @@ end LiftedCoords
 /-! ### 4. Burer cones and matrix projections -/
 
 /-- Symmetrized outer product $\frac{1}{2}(u v^\top + v u^\top)$ representing `Z ↦ uᵀ Z v`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symmOuter {ι : Type*} (u v : EuclideanSpace ℝ ι) : Matrix.SymmFrobenius ι :=
   (2⁻¹ : ℝ) • (Matrix.SymmFrobenius.outerSelf (u + v) -
     Matrix.SymmFrobenius.outerSelf u - Matrix.SymmFrobenius.outerSelf v)
@@ -670,7 +676,8 @@ section BurerCones
 variable {m n : ℕ}
 
 /-- Continuous `ℝ`-linear map sending `Z : Matrix.SymmFrobenius (Fin (n + 2))` to $P Z d$. -/
-noncomputable def burerAct (n : ℕ) (d : EuclideanSpace ℝ (Fin (n + 2))) :
+@[expose, nolint defsWithUnderscore] noncomputable def burerAct (n : ℕ)
+    (d : EuclideanSpace ℝ (Fin (n + 2))) :
     Matrix.SymmFrobenius (Fin (n + 2)) →L[ℝ] EuclideanSpace ℝ (Fin (n + 2)) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun Z ↦ WithLp.toLp 2 (burerP n *ᵥ (Z.toMatrix *ᵥ d.ofLp))
@@ -679,10 +686,10 @@ noncomputable def burerAct (n : ℕ) (d : EuclideanSpace ℝ (Fin (n + 2))) :
 
 lemma burerAct_def (n : ℕ) (d : EuclideanSpace ℝ (Fin (n + 2)))
     (Z : Matrix.SymmFrobenius (Fin (n + 2))) :
-    burerAct n d Z = WithLp.toLp 2 (burerP n *ᵥ (Z.toMatrix *ᵥ d.ofLp)) := rfl
+    burerAct n d Z = WithLp.toLp 2 (burerP n *ᵥ (Z.toMatrix *ᵥ d.ofLp)) := by rfl
 @[simp, grind =] lemma burerAct_apply (n : ℕ) (d : EuclideanSpace ℝ (Fin (n + 2)))
     (Z : Matrix.SymmFrobenius (Fin (n + 2))) :
-    burerAct n d Z = WithLp.toLp 2 (burerP n *ᵥ (Z.toMatrix *ᵥ d.ofLp)) := rfl
+    burerAct n d Z = WithLp.toLp 2 (burerP n *ᵥ (Z.toMatrix *ᵥ d.ofLp)) := by rfl
 
 /-- On `outerSelf w`, `burerAct n d (outerSelf w) = inner ℝ w d • (P w)`. -/
 theorem burerAct_outerSelf (n : ℕ) (d w : EuclideanSpace ℝ (Fin (n + 2))) :
@@ -697,6 +704,7 @@ theorem burerAct_outerSelf (n : ℕ) (d w : EuclideanSpace ℝ (Fin (n + 2))) :
 /-- Burer's `m`-ball lifted convex cone
 $\mathcal{C}_m = \{Z \in \mathbb{S}_+^{n+2} : \langle Q, Z \rangle = 0,\ \forall i, P Z d^i \in
 \mathbb{L}^{n+2},\ \forall i, j, (d^i)^\top Z d^j \ge 0\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def burerCone (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) :
     ProperCone ℝ (Matrix.SymmFrobenius (Fin (n + 2))) :=
   ProperCone.psdCone (Fin (n + 2)) ⊓
@@ -717,7 +725,7 @@ theorem isSalient_burerCone (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin 
     (burerCone c r).IsSalient := (ProperCone.isSalient_psdCone (Fin (n + 2))).anti inf_le_left
 
 /-- Burer's two-ball cone $\mathcal{C}_2$ parameterized directly by `(c₁, r₁)` and `(c₂, r₂)`. -/
-noncomputable def burerConeTwo (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
+@[nolint defsWithUnderscore] noncomputable def burerConeTwo (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
     (c₂ : EuclideanSpace ℝ (Fin n)) (r₂ : ℝ) :
     ProperCone ℝ (Matrix.SymmFrobenius (Fin (n + 2))) :=
   ProperCone.psdCone (Fin (n + 2)) ⊓
@@ -747,12 +755,14 @@ theorem burerConeTwo_symm (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
   simp only [mem_burerConeTwo_iff, hsymm]; tauto
 
 /-- Pairwise Burer relaxation cone $\mathcal{C}_{\{i, j\}}$ for `i, j : Fin m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def burerPairCone (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ)
     (i j : Fin m) : ProperCone ℝ (Matrix.SymmFrobenius (Fin (n + 2))) :=
   burerConeTwo (c i) (r i) (c j) (r j)
 
 theorem burerPairCone_eq_burerConeTwo (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ)
-    (i j : Fin m) : burerPairCone c r i j = burerConeTwo (c i) (r i) (c j) (r j) := rfl
+    (i j : Fin m) :
+    burerPairCone c r i j = burerConeTwo (c i) (r i) (c j) (r j) := by rfl
 @[simp, grind =] lemma mem_burerPairCone_iff {c : Fin m → EuclideanSpace ℝ (Fin n)} {r : Fin m → ℝ}
     {i j : Fin m} {Z : Matrix.SymmFrobenius (Fin (n + 2))} :
     Z ∈ burerPairCone c r i j ↔ Z.toMatrix.PosSemidef ∧ inner ℝ (burerQ n) Z = 0 ∧
@@ -798,7 +808,8 @@ theorem burerCone_eq_iInter_burerPairCone (hm : 2 ≤ m) (c : Fin m → Euclidea
 
 /-- Single-SOC Burer cone $\mathcal{C}_1(d) = \{Z \succeq 0 : \langle Q, Z \rangle \ge 0,\
 P Z d \in \mathbb{L}^{n+2}\}$. -/
-noncomputable def burerSingleCone (d : EuclideanSpace ℝ (Fin (n + 2))) :
+@[nolint defsWithUnderscore] noncomputable def burerSingleCone
+    (d : EuclideanSpace ℝ (Fin (n + 2))) :
     ProperCone ℝ (Matrix.SymmFrobenius (Fin (n + 2))) :=
   ProperCone.psdCone (Fin (n + 2)) ⊓
     ((ProperCone.positive ℝ ℝ).comap (innerSL ℝ (burerQ n)) ⊓
@@ -812,6 +823,7 @@ noncomputable def burerSingleCone (d : EuclideanSpace ℝ (Fin (n + 2))) :
 /-- Burer's exact two-ball cone $\tilde{\mathcal{C}}_2 = \{Z \succeq 0 :
 \langle Q, Z \rangle \ge 0,\ P Z d^1 \in \mathbb{L}^{n+2},\ P Z d^2 \in \mathbb{L}^{n+2},\
 (d^1)^\top Z d^2 = 0\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def burerExactConeTwo (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
     (c₂ : EuclideanSpace ℝ (Fin n)) (r₂ : ℝ) :
     ProperCone ℝ (Matrix.SymmFrobenius (Fin (n + 2))) :=
@@ -831,6 +843,7 @@ noncomputable def burerExactConeTwo (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : 
         (Z.toMatrix *ᵥ (burerBallVecSingle c₂ r₂).ofLp) = 0 := by simp [burerExactConeTwo]
 
 /-- Principal `n × n` matrix projection $\pi_X : \mathbb{S}^{n+2} \to \mathbb{S}^n$. -/
+@[nolint defsWithUnderscore]
 def projX : Matrix.SymmFrobenius (Fin (n + 2)) →ₗ[ℝ] Matrix.SymmFrobenius (Fin n) where
   toFun Z := Matrix.SymmFrobenius.ofIsSymm
     (Z.toMatrix.submatrix (Fin.castAdd 2) (Fin.castAdd 2))
@@ -839,9 +852,10 @@ def projX : Matrix.SymmFrobenius (Fin (n + 2)) →ₗ[ℝ] Matrix.SymmFrobenius 
   map_smul' _ _ := by ext k l; rfl
 
 lemma projX_def (Z : Matrix.SymmFrobenius (Fin (n + 2))) :
-    (projX Z).toMatrix = Z.toMatrix.submatrix (Fin.castAdd 2) (Fin.castAdd 2) := rfl
+    (projX Z).toMatrix = Z.toMatrix.submatrix (Fin.castAdd 2) (Fin.castAdd 2) := by rfl
 @[simp, grind =] lemma toMatrix_projX_apply (Z : Matrix.SymmFrobenius (Fin (n + 2)))
-    (k l : Fin n) : (projX Z).toMatrix k l = Z.toMatrix (Fin.castAdd 2 k) (Fin.castAdd 2 l) := rfl
+    (k l : Fin n) :
+    (projX Z).toMatrix k l = Z.toMatrix (Fin.castAdd 2 k) (Fin.castAdd 2 l) := by rfl
 
 /-- Positive semidefiniteness of `Z` transfers to `projX Z`. -/
 theorem posSemidef_projX {Z : Matrix.SymmFrobenius (Fin (n + 2))}
@@ -849,24 +863,25 @@ theorem posSemidef_projX {Z : Matrix.SymmFrobenius (Fin (n + 2))}
 
 /-- Linear vector projection $\pi_x : \mathbb{S}^{n+2} \to \mathbb{R}^n$ extracting column
 `Fin.natAdd n 1` on rows `Fin.castAdd 2 k`. -/
+@[nolint defsWithUnderscore]
 def projx : Matrix.SymmFrobenius (Fin (n + 2)) →ₗ[ℝ] EuclideanSpace ℝ (Fin n) where
   toFun Z := WithLp.toLp 2 fun k ↦ Z.toMatrix (Fin.castAdd 2 k) (Fin.natAdd n 1)
   map_add' _ _ := by ext k; rfl
   map_smul' _ _ := by ext k; rfl
 
 lemma projx_def (Z : Matrix.SymmFrobenius (Fin (n + 2))) :
-    projx Z = WithLp.toLp 2 fun k ↦ Z.toMatrix (Fin.castAdd 2 k) (Fin.natAdd n 1) := rfl
+    projx Z = WithLp.toLp 2 fun k ↦ Z.toMatrix (Fin.castAdd 2 k) (Fin.natAdd n 1) := by rfl
 @[simp, grind =] lemma projx_apply (Z : Matrix.SymmFrobenius (Fin (n + 2))) (k : Fin n) :
-    projx Z k = Z.toMatrix (Fin.castAdd 2 k) (Fin.natAdd n 1) := rfl
+    projx Z k = Z.toMatrix (Fin.castAdd 2 k) (Fin.natAdd n 1) := by rfl
 
 /-- Combined linear projection $\pi(Z) = (\pi_X(Z), \pi_x(Z))$. -/
-def projPair :
+@[nolint defsWithUnderscore] def projPair :
     Matrix.SymmFrobenius (Fin (n + 2)) →ₗ[ℝ]
       Matrix.SymmFrobenius (Fin n) × EuclideanSpace ℝ (Fin n) := LinearMap.prod projX projx
 
-lemma projPair_def : (projPair (n := n)) = LinearMap.prod projX projx := rfl
+lemma projPair_def : (projPair (n := n)) = LinearMap.prod projX projx := by rfl
 @[simp, grind =] lemma projPair_apply (Z : Matrix.SymmFrobenius (Fin (n + 2))) :
-    projPair Z = (projX Z, projx Z) := rfl
+    projPair Z = (projX Z, projx Z) := by rfl
 @[simp] theorem projX_outerSelf_liftVec (x : EuclideanSpace ℝ (Fin n)) (t x₀ : ℝ) :
     projX (Matrix.SymmFrobenius.outerSelf (liftVec x t x₀)) = Matrix.SymmFrobenius.outerSelf x := by
   ext k l; simp
@@ -926,8 +941,7 @@ theorem dotProduct_burerQ_mulVec_eq_zero_iff_mem_frontier (w : EuclideanSpace �
       WithLp.toLp 2 (burerP n *ᵥ w.ofLp) ∈
         frontier (lorentzConeLast n : Set (EuclideanSpace ℝ (Fin (n + 2)))) ∪
           frontier (-(lorentzConeLast n : Set (EuclideanSpace ℝ (Fin (n + 2))))) := by
-  rw [← Matrix.SymmFrobenius.inner_outerSelf_right,
-    inner_burerQ_outerSelf_eq_zero_iff_mem_frontier]
+  rw [← Matrix.SymmFrobenius.inner_outerSelf_right, inner_burerQ_outerSelf_eq_zero_iff_mem_frontier]
 
 /-- When `‖x‖ ^ 2 = t * x₀` and `0 < x₀`, `P (liftVec x t x₀)` is a nonzero frontier vector of
 `lorentzConeLast n`. -/
@@ -954,8 +968,7 @@ theorem outerSelf_mem_burerCone_of_mem_homogBallSet {c : Fin m → EuclideanSpac
     Matrix.SymmFrobenius.outerSelf w ∈ burerCone c r := by
   rcases hw with ⟨hx₀, hquad, hball⟩
   have hw_eq : w = liftVec (liftHead w) (‖liftHead w‖ ^ 2) 1 := by
-    conv_lhs => rw [← liftVec_eta w]
-    rw [hx₀, mul_one] at hquad; rw [hx₀, hquad]
+    simpa [hx₀, hquad] using (liftVec_eta w).symm
   have hfr := (burerP_mulVec_mem_frontier_lorentzConeLast_of_pos
     (x := liftHead w) (t := ‖liftHead w‖ ^ 2) (x₀ := 1) (by ring) zero_lt_one).1
   have hPw : WithLp.toLp 2 (burerP n *ᵥ w.ofLp) ∈ lorentzConeLast n := by
@@ -1071,7 +1084,8 @@ theorem inv_smul_mem_homogBallSet_of_rank_one_extreme_ray (hm : 2 ≤ m)
 /-! ### 6. Kronecker and Zhen RLT matrix operators -/
 
 /-- `(n + 1) × (n + 1)` arrow matrix with diagonal entry `r` and border vector `v : Fin n → α`. -/
-def arrowOf {α : Type*} [Zero α] (r : α) (v : Fin n → α) : Matrix (Fin (n + 1)) (Fin (n + 1)) α :=
+@[nolint defsWithUnderscore] def arrowOf {α : Type*} [Zero α] (r : α) (v : Fin n → α) :
+    Matrix (Fin (n + 1)) (Fin (n + 1)) α :=
   Matrix.of fun p q ↦ Fin.lastCases (Fin.lastCases r v q)
     (fun k ↦ Fin.lastCases (v k) (fun l ↦ if k = l then r else 0) q) p
 
@@ -1109,7 +1123,8 @@ lemma arrowOf_congr {α : Type*} [Zero α] {r₁ r₂ : α} {v₁ v₂ : Fin n �
   subst hr; rw [funext hv]
 
 /-- Block-arrow Kronecker border matrix assembling diagonal block `r • A` and border `v k`. -/
-def arrowBorder (r : ℝ) (v : Fin n → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
+@[nolint defsWithUnderscore] def arrowBorder (r : ℝ)
+    (v : Fin n → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     Matrix (Fin (n + 1) × Fin (n + 1)) (Fin (n + 1) × Fin (n + 1)) ℝ :=
   Matrix.of fun p q ↦ arrowOf (r • A) v p.1 q.1 p.2 q.2
@@ -1117,8 +1132,7 @@ def arrowBorder (r : ℝ) (v : Fin n → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
 lemma arrowBorder_smul_right (r c : ℝ) (v : Fin n → Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     arrowBorder r v (c • A) = arrowBorder (c * r) v A := by
-  have h : r • c • A = (c * r) • A := by rw [smul_smul, mul_comm]
-  simp only [arrowBorder, h]
+  simp only [arrowBorder, smul_smul, mul_comm]
 
 lemma arrowBorder_eq_kronecker (r : ℝ) (v : Fin n → ℝ) (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ) :
     arrowBorder r (fun k ↦ v k • A) A = arrowOf r v ⊗ₖ A := by
@@ -1131,8 +1145,8 @@ lemma arrowBorder_eq_kronecker (r : ℝ) (v : Fin n → ℝ) (A : Matrix (Fin (n
 
 /-- `(n + 1) × (n + 1)` arrow matrix $\mathcal{A}(x - c, r)$ indexed by `Fin.castSucc k` and
 `Fin.last n`. -/
-def ballArrow (x c : EuclideanSpace ℝ (Fin n)) (r : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
-  arrowOf r (x - c).ofLp
+@[nolint defsWithUnderscore] def ballArrow (x c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
+    Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ := arrowOf r (x - c).ofLp
 
 @[simp, grind =] lemma ballArrow_castSucc_castSucc (x c : EuclideanSpace ℝ (Fin n)) (r : ℝ)
     (k l : Fin n) : ballArrow x c r k.castSucc l.castSucc = if k = l then r else 0 := by
@@ -1177,9 +1191,9 @@ private lemma ballArrow_eq_submatrix_arrowSymm (x c : EuclideanSpace ℝ (Fin n)
     fun h ↦ h.submatrix (finSuccEquivUnitSum n).injective⟩
 
 /-- Off-diagonal `(n + 1) × (n + 1)` RLT block $H_j(X, x)$. -/
-def kronBlockH (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ) (c₂ : EuclideanSpace ℝ (Fin n))
-    (X : Matrix.SymmFrobenius (Fin n)) (x : EuclideanSpace ℝ (Fin n)) (j : Fin n) :
-    Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
+@[nolint defsWithUnderscore] def kronBlockH (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
+    (c₂ : EuclideanSpace ℝ (Fin n)) (X : Matrix.SymmFrobenius (Fin n))
+    (x : EuclideanSpace ℝ (Fin n)) (j : Fin n) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   arrowOf ((x j - c₂ j) * r₁) fun k ↦ X.toMatrix k j - x j * c₁ k - c₂ j * x k + c₂ j * c₁ k
 
 @[simp, grind =] lemma kronBlockH_castSucc_castSucc (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
@@ -1217,6 +1231,7 @@ theorem isSymm_kronBlockH (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
   exact arrowOf_congr (by simp) fun k ↦ by simp [Pi.smul_apply]; ring
 
 /-- Two-ball Kronecker RLT matrix operator $\mathcal{K}(X, x)$ on `Fin (n + 1) × Fin (n + 1)`. -/
+@[nolint defsWithUnderscore]
 def kroneckerRLTTwo (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ) (c₂ : EuclideanSpace ℝ (Fin n))
     (r₂ : ℝ) (X : Matrix.SymmFrobenius (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin (n + 1) × Fin (n + 1)) (Fin (n + 1) × Fin (n + 1)) ℝ :=
@@ -1253,10 +1268,8 @@ theorem isSymm_kroneckerRLTTwo (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
   simp only [Matrix.transpose_apply] at hA ⊢
   refine Fin.lastCases ?_ (fun k ↦ ?_) p₁ <;> refine Fin.lastCases ?_ (fun l ↦ ?_) q₁
   · simp [hA]
-  · simp only [kroneckerRLTTwo_castSucc_last, kroneckerRLTTwo_last_castSucc]
-    exact congrFun (congrFun (isSymm_kronBlockH c₁ r₁ c₂ X x l) p₂) q₂
-  · simp only [kroneckerRLTTwo_last_castSucc, kroneckerRLTTwo_castSucc_last]
-    exact congrFun (congrFun (isSymm_kronBlockH c₁ r₁ c₂ X x k) p₂) q₂
+  · simp [(isSymm_kronBlockH c₁ r₁ c₂ X x l).apply p₂ q₂]
+  · simp [(isSymm_kronBlockH c₁ r₁ c₂ X x k).apply p₂ q₂]
   · simp only [kroneckerRLTTwo_castSucc_castSucc]; by_cases h : k = l <;> simp [h, eq_comm, hA]
 
 /-- On `(outerSelf x, x)`, `kroneckerRLTTwo` equals `ballArrow x c₂ r₂ ⊗ₖ ballArrow x c₁ r₁`. -/
@@ -1268,14 +1281,15 @@ theorem isSymm_kroneckerRLTTwo (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
   rfl
 
 /-- Indexed Kronecker RLT matrix operator $\mathcal{K}_{i, j}(X, x)$ for `i, j : Fin m`. -/
-def kroneckerRLT (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) (i j : Fin m)
-    (X : Matrix.SymmFrobenius (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
+@[nolint defsWithUnderscore] def kroneckerRLT (c : Fin m → EuclideanSpace ℝ (Fin n))
+    (r : Fin m → ℝ) (i j : Fin m) (X : Matrix.SymmFrobenius (Fin n))
+    (x : EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin (n + 1) × Fin (n + 1)) (Fin (n + 1) × Fin (n + 1)) ℝ :=
   kroneckerRLTTwo (c i) (r i) (c j) (r j) X x
 
 lemma kroneckerRLT_def (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) (i j : Fin m)
     (X : Matrix.SymmFrobenius (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
-    kroneckerRLT c r i j X x = kroneckerRLTTwo (c i) (r i) (c j) (r j) X x := rfl
+    kroneckerRLT c r i j X x = kroneckerRLTTwo (c i) (r i) (c j) (r j) X x := by rfl
 @[simp] theorem kroneckerRLT_outerSelf (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ)
     (i j : Fin m) (x : EuclideanSpace ℝ (Fin n)) :
     kroneckerRLT c r i j (Matrix.SymmFrobenius.outerSelf x) x =
@@ -1283,7 +1297,7 @@ lemma kroneckerRLT_def (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m →
   kroneckerRLTTwo_outerSelf (c i) (r i) (c j) (r j) x
 
 /-- Homogenized `ℝ`-linear arrow block map `Z ↦ ballArrow (projx Z) (z₀ • c₁) (z₀ * r₁)`. -/
-def homogArrowMap (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ) :
+@[nolint defsWithUnderscore] def homogArrowMap (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ) :
     Matrix.SymmFrobenius (Fin (n + 2)) →ₗ[ℝ] Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ where
   toFun Z := arrowOf (Z.toMatrix (Fin.natAdd n 1) (Fin.natAdd n 1) * r₁)
     (projx Z - Z.toMatrix (Fin.natAdd n 1) (Fin.natAdd n 1) • c₁).ofLp
@@ -1294,7 +1308,7 @@ def homogArrowMap (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ) :
     exact arrowOf_congr (by simp; ring) fun k ↦ by simp; ring
 
 /-- Homogenized `ℝ`-linear off-diagonal RLT block map `Z ↦ H_j(Z)`. -/
-def homogKronBlockMap (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
+@[nolint defsWithUnderscore] def homogKronBlockMap (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
     (c₂ : EuclideanSpace ℝ (Fin n)) (j : Fin n) :
     Matrix.SymmFrobenius (Fin (n + 2)) →ₗ[ℝ] Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ where
   toFun Z :=
@@ -1309,7 +1323,7 @@ def homogKronBlockMap (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
 
 /-- Homogenized `ℝ`-linear Kronecker RLT operator on `Z : Matrix.SymmFrobenius (Fin (n + 2))`,
 multiplying constant terms by `Z.toMatrix (Fin.natAdd n 1) (Fin.natAdd n 1)`. -/
-def homogKroneckerRLTTwo (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
+@[nolint defsWithUnderscore] def homogKroneckerRLTTwo (c₁ : EuclideanSpace ℝ (Fin n)) (r₁ : ℝ)
     (c₂ : EuclideanSpace ℝ (Fin n)) (r₂ : ℝ) :
     Matrix.SymmFrobenius (Fin (n + 2)) →ₗ[ℝ]
       Matrix (Fin (n + 1) × Fin (n + 1)) (Fin (n + 1) × Fin (n + 1)) ℝ where
@@ -1386,13 +1400,14 @@ theorem kroneckerRLTTwo_sum_outerSelf_of_sum_eq_one {ι : Type*} (s : Finset ι)
   rw [← hX, ← hx, ← homogKroneckerRLTTwo_eq_kroneckerRLTTwo c₁ r₁ c₂ r₂ hZ1]; simp [Z, map_sum]
 
 /-- Indexed homogenized Kronecker RLT linear map on `Matrix.SymmFrobenius (Fin (n + 2))`. -/
-def homogKroneckerRLT (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) (i j : Fin m) :
+@[nolint defsWithUnderscore] def homogKroneckerRLT (c : Fin m → EuclideanSpace ℝ (Fin n))
+    (r : Fin m → ℝ) (i j : Fin m) :
     Matrix.SymmFrobenius (Fin (n + 2)) →ₗ[ℝ]
       Matrix (Fin (n + 1) × Fin (n + 1)) (Fin (n + 1) × Fin (n + 1)) ℝ :=
   homogKroneckerRLTTwo (c i) (r i) (c j) (r j)
 
 lemma homogKroneckerRLT_def (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) (i j : Fin m) :
-    homogKroneckerRLT c r i j = homogKroneckerRLTTwo (c i) (r i) (c j) (r j) := rfl
+    homogKroneckerRLT c r i j = homogKroneckerRLTTwo (c i) (r i) (c j) (r j) := by rfl
 theorem homogKroneckerRLT_eq_kroneckerRLT (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ)
     (i j : Fin m) {Z : Matrix.SymmFrobenius (Fin (n + 2))}
     (hZ : Z.toMatrix (Fin.natAdd n 1) (Fin.natAdd n 1) = 1) :
@@ -1406,18 +1421,19 @@ theorem homogKroneckerRLT_eq_kroneckerRLT (c : Fin m → EuclideanSpace ℝ (Fin
 
 /-- Off-diagonal `n × n` block $X - x (c^j)^\top - c^i x^\top + c^i (c^j)^\top$ of Zhen's RLT
 matrix inequality. -/
-def zhenBlock (cᵢ cⱼ : EuclideanSpace ℝ (Fin n)) (X : Matrix.SymmFrobenius (Fin n))
-    (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
+@[nolint defsWithUnderscore] def zhenBlock (cᵢ cⱼ : EuclideanSpace ℝ (Fin n))
+    (X : Matrix.SymmFrobenius (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
+    Matrix (Fin n) (Fin n) ℝ :=
   X.toMatrix - Matrix.vecMulVec x.ofLp cⱼ.ofLp - Matrix.vecMulVec cᵢ.ofLp x.ofLp +
     Matrix.vecMulVec cᵢ.ofLp cⱼ.ofLp
 
 lemma zhenBlock_def (cᵢ cⱼ : EuclideanSpace ℝ (Fin n)) (X : Matrix.SymmFrobenius (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) :
     zhenBlock cᵢ cⱼ X x = X.toMatrix - Matrix.vecMulVec x.ofLp cⱼ.ofLp -
-      Matrix.vecMulVec cᵢ.ofLp x.ofLp + Matrix.vecMulVec cᵢ.ofLp cⱼ.ofLp := rfl
+      Matrix.vecMulVec cᵢ.ofLp x.ofLp + Matrix.vecMulVec cᵢ.ofLp cⱼ.ofLp := by rfl
 @[simp, grind =] lemma zhenBlock_apply (cᵢ cⱼ : EuclideanSpace ℝ (Fin n))
     (X : Matrix.SymmFrobenius (Fin n)) (x : EuclideanSpace ℝ (Fin n)) (k l : Fin n) :
-    zhenBlock cᵢ cⱼ X x k l = X.toMatrix k l - x k * cⱼ l - cᵢ k * x l + cᵢ k * cⱼ l := rfl
+    zhenBlock cᵢ cⱼ X x k l = X.toMatrix k l - x k * cⱼ l - cᵢ k * x l + cᵢ k * cⱼ l := by rfl
 
 /-- Explicit transpose formula `(zhenBlock cᵢ cⱼ X x)ᵀ = X - cⱼ xᵀ - x cᵢᵀ + cⱼ cᵢᵀ`. -/
 theorem transpose_zhenBlock (cᵢ cⱼ : EuclideanSpace ℝ (Fin n)) (X : Matrix.SymmFrobenius (Fin n))
@@ -1455,8 +1471,8 @@ theorem trace_zhenBlock_self (cᵢ : EuclideanSpace ℝ (Fin n)) (X : Matrix.Sym
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- Zhen RLT `2n × 2n` block matrix $\mathcal{Z}_{i, j}(X, x)$ on `Fin n ⊕ Fin n`. -/
-def zhenMatrix (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) (i j : Fin m)
-    (X : Matrix.SymmFrobenius (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
+@[nolint defsWithUnderscore] def zhenMatrix (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ)
+    (i j : Fin m) (X : Matrix.SymmFrobenius (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   Matrix.fromBlocks (r i ^ 2 • (1 : Matrix (Fin n) (Fin n) ℝ)) (zhenBlock (c i) (c j) X x)
     (zhenBlock (c i) (c j) X x)ᵀ (r j ^ 2 • (1 : Matrix (Fin n) (Fin n) ℝ))
@@ -1465,7 +1481,7 @@ lemma zhenMatrix_def (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → �
     (X : Matrix.SymmFrobenius (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
     zhenMatrix c r i j X x =
       Matrix.fromBlocks (r i ^ 2 • (1 : Matrix (Fin n) (Fin n) ℝ)) (zhenBlock (c i) (c j) X x)
-        (zhenBlock (c i) (c j) X x)ᵀ (r j ^ 2 • (1 : Matrix (Fin n) (Fin n) ℝ)) := rfl
+        (zhenBlock (c i) (c j) X x)ᵀ (r j ^ 2 • (1 : Matrix (Fin n) (Fin n) ℝ)) := by rfl
 
 /-- `zhenMatrix c r i j X x` is symmetric. -/
 theorem isSymm_zhenMatrix (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) (i j : Fin m)

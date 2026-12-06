@@ -31,7 +31,7 @@ Instantiations and joint non-vacuity / parameter-feasibility verifications for t
 assumptions (`IsRegPotential`, `InverseProblemAssumptions`) and step-size/discrepancy parameter
 conditions across the model problems of Section 4 in `arXiv:2404.03218`:
 
-1. **Example 4.1 (`\label{ex1}`, L1222–1365)**: the linear Fredholm integral
+1. **Example 4.1 (Section 4, L1222–1365)**: the linear Fredholm integral
    operator $(F x)(s) = \int_0^1 \kappa(s, t) x(t)\,dt$ on $L^2[0, 1]$ with continuous Green's
    kernel $\kappa(s, t) = 40 \min(s, t)(1 - \max(s, t))$, quadratic regularizer
    $\mathcal{R}(x) = \frac{1}{2}\|x\|_{L^2[0,1]}^2$, sought solution
@@ -44,11 +44,11 @@ conditions across the model problems of Section 4 in `arXiv:2404.03218`:
    $\ker(L(x^\dagger)) = \mathrm{span}\{e_1\} \subseteq \ker(L(x))$ for all $x \in B_{2\rho}(0)$,
    `InverseProblemAssumptions`, and joint parameter feasibility $0 < 1 - (1 + \eta)/\tau - \eta -
    \mu_0/(4\sigma)$ and $0 < \beta < 1$.
-3. **Example 4.2 (`\label{table2}`, L1413–1447)**: the discrete isotropic total variation plus
+3. **Example 4.2 (Section 4, L1413–1447)**: the discrete isotropic total variation plus
    Frobenius-norm regularizer $\mathcal{R}(x) = \frac{1}{2\kappa}\|x\|_F^2 + |x|_{TV}$ on
    $\mathbb{R}^{I \times J}$ with periodic forward differences $(\nabla_1 x, \nabla_2 x)$ and
    parameters $\tau = 1.05$, $\mu_0 = 0.99(2 - 2/\tau)/\kappa$, $\mu_1 = 100$.
-4. **Example 4.3 (`\label{PDE}`, L1550–1560)**: the continuous isotropic total
+4. **Example 4.3 (Section 4, L1550–1560)**: the continuous isotropic total
    variation plus $L^2(\Omega)$ regularizer $\mathcal{R}(c) = \frac{1}{2\kappa}\|c\|_{L^2(\Omega)}^2
    + |c|_{TV}$ on $L^2(\Omega)$ for any bounded open domain $\Omega \subset E$ with $\kappa > 0$.
 
@@ -67,11 +67,11 @@ conditions across the model problems of Section 4 in `arXiv:2404.03218`:
 - `main_2024.tex` (`arXiv:2404.03218`):
   - Step-size/discrepancy parameter condition: `example1_joint_feasible`,
     `nonlin_joint_feasible`, `example2_param_feasible`, `example3_param_feasible`.
-  - Example 4.1 (`\label{ex1}`, L1222–1365): `example1Kernel`, `example1Op`,
+  - Example 4.1 (Section 4, L1222–1365): `example1Kernel`, `example1Op`,
     `example1xDag`, `example1_inverseProblemAssumptions`, `example1_joint_feasible`.
-  - Example 4.2 (`\label{table2}`, L1413–1447): `discreteGrad1`, `discreteGrad2`, `discreteTV`,
+  - Example 4.2 (Section 4, L1413–1447): `discreteGrad1`, `discreteGrad2`, `discreteTV`,
     `example2Reg`, `isRegPotential_example2Reg`, `example2_param_feasible`.
-  - Example 4.3 (`\label{PDE}`, L1550–1560): `example3Reg`,
+  - Example 4.3 (Section 4, L1550–1560): `example3Reg`,
     `isRegPotential_example3Reg`, `example3_param_feasible`.
 
 ## Formalization Notes
@@ -231,7 +231,7 @@ private instance : SFinite unitIntervalMeasure := by
   infer_instance
 
 /-- Green's kernel $\kappa(s, t) = 40 s(1 - t)$ for $s \le t$ and $40 t(1 - s)$ for $t < s$
-in Example 4.1 (`\label{ex1}`, L1313–1318). -/
+in Example 4.1 (Section 4, L1313–1318). -/
 @[expose] noncomputable def example1Kernel (s t : ℝ) : ℝ :=
   if s ≤ t then 40 * s * (1 - t) else 40 * t * (1 - s)
 
@@ -706,7 +706,7 @@ noncomputable def discreteTV (x : EuclideanSpace ℝ (Fin I × Fin J)) : ℝ :=
   ∑ p : Fin I × Fin J, Real.sqrt (discreteGrad1 x p ^ 2 + discreteGrad2 x p ^ 2)
 
 /-- Regularization functional $\mathcal{R}(x) = \frac{1}{2\kappa}\|x\|_F^2 + |x|_{TV}$ in
-Example 4.2 (`\label{table2}`, L1413). -/
+Example 4.2 (Section 4, L1413). -/
 noncomputable def example2Reg (κ : ℝ) (x : EuclideanSpace ℝ (Fin I × Fin J)) : EReal :=
   (((1 / (2 * κ)) * ‖x‖ ^ 2 + discreteTV x : ℝ) : EReal)
 
@@ -801,7 +801,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- Continuous isotropic total variation plus $L^2(\Omega)$ regularizer
 $\mathcal{R}(c) = \frac{1}{2\kappa}\|c\|_{L^2(\Omega)}^2 + |c|_{TV}$ in Example 4.3
-(`\label{TV}`, L1550–1558). -/
+(Section 4, L1550–1558). -/
 noncomputable def example3Reg (Ω : TopologicalSpace.Opens E) (κ : ℝ)
     (c : Lp ℝ 2 (volume.restrict (Ω : Set E))) : EReal :=
   (((1 / (2 * κ)) * ‖c‖ ^ 2 : ℝ) : EReal) +
@@ -959,5 +959,10 @@ theorem example3_param_feasible :
   norm_num
 
 end Example3
+
+attribute [nolint defsWithUnderscore]
+  unitIntervalMeasure example1Kernel example1Op example1xDag example1ExactY
+  seqE0 seqE1 nonlinProjA nonlinOp nonlinDeriv nonlinExactY
+  discreteGrad1 discreteGrad2 discreteTV example2Reg example3Reg
 
 end Papers.arxiv_2404_03218

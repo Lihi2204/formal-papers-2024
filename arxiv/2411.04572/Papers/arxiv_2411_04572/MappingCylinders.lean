@@ -26,7 +26,7 @@ morphisms, regularity and pre-simpliciality criteria, pushout universal properti
   `PathComplex.MappingCylinderLiteralPath`, `not_dropFirst_closed_mappingCylinderLiteralPath`,
   `PathComplex.MappingCylinderPath`, `PathComplex.mappingCylinder`,
   `mappingCylinder_eq_sInf_literal`, `isRegular_mappingCylinder_iff`.
-- `wkMapCylObj`, `mappingCylinder_id_iso_cylinder`, `isPushout_wkMapCyl`, `wkRPCMapCylObj`,
+- `wkMapCylObj`, `mappingCylinderIdIsoCylinder`, `isPushout_wkMapCyl`, `wkRPCMapCylObj`,
   `isPushout_wkRPCMapCyl`, `mapCylRetract`, `mapCylDeform`, `sysWkPathC_objHomotopyEquiv_mapCyl`,
   `sysWkRPC_objHomotopyEquiv_mapCyl`, `sysWkPathC_objHomotopyEquiv_cyl`,
   `sysWkRPC_objHomotopyEquiv_cyl`.
@@ -34,9 +34,9 @@ morphisms, regularity and pre-simpliciality criteria, pushout universal properti
   `isPreSimplicial_regularize_mappingCylinder`, `oscMapCyl`, `oscMapCylObj`, `isPushout_oscMapCyl`,
   `sysTcOSC_objHomotopyEquiv_oscMapCyl`, `sysTcOSC_objHomotopyEquiv_oscCyl`.
 
-## Source correspondence & errata
+## Source correspondence
 
-- `arXiv:2411.04572v1`, Appendix A (`\section{Mapping cylinders}`, lines 2922–3094).
+- `arXiv:2411.04572v1`, Appendix A (Mapping cylinders, `ms.tex` lines 2922–3094).
 - Definition A.1 (lines 2924–2930): for general weak `f`, truncating `(x₀, 0)` from
   `(x₀, 0)(f x₀, 1) … (f xₖ, 1)` leaves `(f x₀, 1) … (f xₖ, 1)`, which need not lie in `P₂`
   (`not_dropFirst_closed_mappingCylinderLiteralPath`). Adding `MappingCylinderPath.mapRight` gives
@@ -46,7 +46,7 @@ morphisms, regularity and pre-simpliciality criteria, pushout universal properti
   its regularisation is always pre-simplicial (`isPreSimplicial_regularize_mappingCylinder`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -70,7 +70,7 @@ instance instInfSet : InfSet (PathComplex V) where
 lemma sInf_le (hQ : Q ∈ 𝒮) : sInf 𝒮 ≤ Q := fun _ _ hp ↦ hp Q hQ
 /-- Greatest-lower-bound property for `sInf` on path complexes. -/
 lemma le_sInf (h : ∀ Q ∈ 𝒮, P ≤ Q) : P ≤ sInf 𝒮 := fun k p hp Q hQ ↦ h Q hQ k p hp
-@[simp] lemma le_sInf_iff : P ≤ sInf 𝒮 ↔ ∀ Q ∈ 𝒮, P ≤ Q :=
+lemma le_sInf_iff : P ≤ sInf 𝒮 ↔ ∀ Q ∈ 𝒮, P ≤ Q :=
   ⟨fun hP _ hQ ↦ hP.trans (sInf_le hQ), le_sInf⟩
 end PathComplex
 
@@ -93,7 +93,7 @@ theorem isWeakPathMorphism_regularize_right_iff {V₁ : Type u} {V₂ : Type v}
 section MapCylVertexFun
 variable {V₁ : Type u} {V₂ : Type v} (f : V₁ → V₂)
 /-- Vertex map `(x, 0) ↦ Sum.inl x`, `(x, 1) ↦ Sum.inr (f x)` from `V₁ × Fin 2` to `V₁ ⊕ V₂`. -/
-def mapCylFromCylFun (x : V₁ × Fin 2) : V₁ ⊕ V₂ :=
+@[expose] def mapCylFromCylFun (x : V₁ × Fin 2) : V₁ ⊕ V₂ :=
   if x.2 = 0 then Sum.inl x.1 else Sum.inr (f x.1)
 lemma mapCylFromCylFun_def (x : V₁ × Fin 2) :
     mapCylFromCylFun f x = if x.2 = 0 then Sum.inl x.1 else Sum.inr (f x.1) := rfl
@@ -103,7 +103,7 @@ lemma mapCylFromCylFun_def (x : V₁ × Fin 2) :
 end MapCylVertexFun
 
 /-- Canonical bijection `V ⊕ V ≃ V × Fin 2` (`Sum.inl v ↦ (v, 0)`, `Sum.inr v ↦ (v, 1)`). -/
-def sumSelfEquivProdFinTwo (V : Type u) : V ⊕ V ≃ V × Fin 2 where
+@[expose] def sumSelfEquivProdFinTwo (V : Type u) : V ⊕ V ≃ V × Fin 2 where
   toFun := Sum.elim (·, 0) (·, 1)
   invFun := mapCylFromCylFun id
   left_inv x := by cases x <;> rfl
@@ -116,19 +116,19 @@ def sumSelfEquivProdFinTwo (V : Type u) : V ⊕ V ≃ V × Fin 2 where
 namespace ElementaryPath
 variable {V₁ : Type u} {V₂ : Type v} {k : ℕ}
 /-- Left mapping-cylinder `k`-path `(x₀, 0) … (xₖ, 0)` on `V₁ ⊕ V₂`. -/
-def mapCylLeft (p : ElementaryPath V₁ k) : ElementaryPath (V₁ ⊕ V₂) k := p.map Sum.inl
+@[expose] def mapCylLeft (p : ElementaryPath V₁ k) : ElementaryPath (V₁ ⊕ V₂) k := p.map Sum.inl
 lemma mapCylLeft_def (p : ElementaryPath V₁ k) :
     (p.mapCylLeft : ElementaryPath (V₁ ⊕ V₂) k) = p.map Sum.inl := rfl
 @[simp, grind =] lemma mapCylLeft_apply (p : ElementaryPath V₁ k) (j : Fin (k + 1)) :
     (p.mapCylLeft : ElementaryPath (V₁ ⊕ V₂) k) j = Sum.inl (p j) := rfl
 /-- Right mapping-cylinder `k`-path `(y₀, 1) … (yₖ, 1)` on `V₁ ⊕ V₂`. -/
-def mapCylRight (q : ElementaryPath V₂ k) : ElementaryPath (V₁ ⊕ V₂) k := q.map Sum.inr
+@[expose] def mapCylRight (q : ElementaryPath V₂ k) : ElementaryPath (V₁ ⊕ V₂) k := q.map Sum.inr
 lemma mapCylRight_def (q : ElementaryPath V₂ k) :
     (q.mapCylRight : ElementaryPath (V₁ ⊕ V₂) k) = q.map Sum.inr := rfl
 @[simp, grind =] lemma mapCylRight_apply (q : ElementaryPath V₂ k) (j : Fin (k + 1)) :
     (q.mapCylRight : ElementaryPath (V₁ ⊕ V₂) k) j = Sum.inr (q j) := rfl
 /-- Mapping-cylinder step `(k + 1)`-path `(x₀, 0) … (xᵢ, 0)(f xᵢ, 1) … (f xₖ, 1)` on `V₁ ⊕ V₂`. -/
-def mapCylStep (f : V₁ → V₂) (p : ElementaryPath V₁ k) (i : Fin (k + 1)) :
+@[expose] def mapCylStep (f : V₁ → V₂) (p : ElementaryPath V₁ k) (i : Fin (k + 1)) :
     ElementaryPath (V₁ ⊕ V₂) (k + 1) :=
   ⟨fun j ↦ if h : j.1 ≤ i.1 then Sum.inl (p ⟨j.1, by omega⟩)
     else Sum.inr (f (p ⟨j.1 - 1, by omega⟩))⟩
@@ -139,7 +139,7 @@ lemma mapCylStep_def (f : V₁ → V₂) (p : ElementaryPath V₁ k) (i : Fin (k
     (j : Fin (k + 2)) : p.mapCylStep f i j = if h : j.1 ≤ i.1 then Sum.inl (p ⟨j.1, by omega⟩)
       else Sum.inr (f (p ⟨j.1 - 1, by omega⟩)) := rfl
 /-- Mapping-cylinder jump `k`-path `(x₀, 0) … (xᵢ, 0)(f xᵢ₊₁, 1) … (f xₖ, 1)` on `V₁ ⊕ V₂`. -/
-def mapCylJump (f : V₁ → V₂) (p : ElementaryPath V₁ k) (i : Fin k) :
+@[expose] def mapCylJump (f : V₁ → V₂) (p : ElementaryPath V₁ k) (i : Fin k) :
     ElementaryPath (V₁ ⊕ V₂) k := ⟨fun j ↦ if j.1 ≤ i.1 then Sum.inl (p j) else Sum.inr (f (p j))⟩
 lemma mapCylJump_def (f : V₁ → V₂) (p : ElementaryPath V₁ k) (i : Fin k) :
     p.mapCylJump f i = ⟨fun j ↦ if j.1 ≤ i.1 then Sum.inl (p j) else Sum.inr (f (p j))⟩ := rfl
@@ -458,7 +458,7 @@ def wkMapCylFromCyl {X Y : WkPathC.{u}} (f : X ⟶ Y) :
     (isStrongPathMorphism_mapCylFromCylFun X.complex Y.complex f.toFun).isWeakPathMorphism⟩
 
 /-- Isomorphism `MapCyl(𝟙 X) ≅ Cyl(X)` in `WkPathC` induced by `sumSelfEquivProdFinTwo X.V`. -/
-def mappingCylinder_id_iso_cylinder (X : WkPathC.{u}) :
+def mappingCylinderIdIsoCylinder (X : WkPathC.{u}) :
     wkMapCylObj (𝟙 X) ≅ wkPathCCylFunctor.cyl.obj X where
   hom := ⟨sumSelfEquivProdFinTwo X.V,
     (isStrongPathMorphism_mapCylId_to_cylinder X.complex).isWeakPathMorphism⟩
@@ -528,7 +528,7 @@ theorem isPushout_wkRPCMapCyl {X Y : WkRPC.{u}} (f : X ⟶ Y) :
 section MapCylRetractDeform
 variable {V₁ : Type u} {V₂ : Type v}
 /-- Retraction vertex map `ρ : V₁ ⊕ V₂ → V₂` sending `Sum.inl x ↦ f x` and `Sum.inr y ↦ y`. -/
-def mapCylRetract (f : V₁ → V₂) : V₁ ⊕ V₂ → V₂ := Sum.elim f id
+@[expose] def mapCylRetract (f : V₁ → V₂) : V₁ ⊕ V₂ → V₂ := Sum.elim f id
 lemma mapCylRetract_def (f : V₁ → V₂) : mapCylRetract f = Sum.elim f id := rfl
 @[simp, grind =] lemma mapCylRetract_inl (f : V₁ → V₂) (x : V₁) : mapCylRetract f (Sum.inl x) = f x
   := rfl
@@ -548,7 +548,7 @@ theorem isWeakPathMorphism_mapCylRetract {P₁ : PathComplex V₁} {P₂ : PathC
         mapCylRetract f (p.mapCylStep f i i.succ); simp⟩
 
 /-- Deformation-homotopy vertex map `F : (V₁ ⊕ V₂) × Fin 2 → V₁ ⊕ V₂`. -/
-def mapCylDeform (f : V₁ → V₂) (z : (V₁ ⊕ V₂) × Fin 2) : V₁ ⊕ V₂ :=
+@[expose] def mapCylDeform (f : V₁ → V₂) (z : (V₁ ⊕ V₂) × Fin 2) : V₁ ⊕ V₂ :=
   if z.2 = 0 then z.1 else Sum.inr (mapCylRetract f z.1)
 lemma mapCylDeform_def (f : V₁ → V₂) (z : (V₁ ⊕ V₂) × Fin 2) :
     mapCylDeform f z = if z.2 = 0 then z.1 else Sum.inr (mapCylRetract f z.1) := rfl
@@ -654,7 +654,7 @@ theorem sysWkRPC_objHomotopyEquiv_mapCyl {X Y : WkRPC.{u}} (f : X ⟶ Y) :
 theorem sysWkPathC_objHomotopyEquiv_cyl (X : WkPathC.{u}) :
     sysWkPathC.ObjHomotopyEquiv (wkPathCCylFunctor.cyl.obj X) X :=
   wkPathCCylFunctor.isTransitive_toOneStepSystem.objHomotopyEquiv_trans
-    (OneStepSystem.ObjHomotopyEquiv.of_iso (mappingCylinder_id_iso_cylinder X).symm)
+    (OneStepSystem.ObjHomotopyEquiv.of_iso (mappingCylinderIdIsoCylinder X).symm)
     (sysWkPathC_objHomotopyEquiv_mapCyl (𝟙 X))
 
 /-- Every cylinder `Cyl(X)` in `WkRPC` is `sysWkRPC`-homotopy equivalent to `X`. -/
@@ -952,7 +952,7 @@ theorem sysTcOSC_objHomotopyEquiv_oscMapCyl {K₁ K₂ : TcOSC.{u}} (f : K₁ �
   exact ⟨oscMapCylRetract f, oscMapCylInr f, hstep.homotopic.symm, hid ▸ .refl _⟩
 
 /-- Isomorphism `oscMapCylObj (𝟙 K) ≅ oscCylFunctor.cyl.obj K` in `TcOSC`. -/
-def oscMapCyl_id_iso_oscCyl (K : TcOSC.{u}) :
+def oscMapCylIdIsoOscCyl (K : TcOSC.{u}) :
     oscMapCylObj (𝟙 K) ≅ oscCylFunctor.cyl.obj K where
   hom := ⟨sumSelfEquivProdFinTwo K.V,
     (show IsStrongSimplicialMorphism
@@ -973,7 +973,7 @@ def oscMapCyl_id_iso_oscCyl (K : TcOSC.{u}) :
 theorem sysTcOSC_objHomotopyEquiv_oscCyl (K : TcOSC.{u}) :
     sysTcOSC.ObjHomotopyEquiv (oscCylFunctor.cyl.obj K) K :=
   oscCylFunctor.isTransitive_toOneStepSystem.objHomotopyEquiv_trans
-    (OneStepSystem.ObjHomotopyEquiv.of_iso (oscMapCyl_id_iso_oscCyl K).symm)
+    (OneStepSystem.ObjHomotopyEquiv.of_iso (oscMapCylIdIsoOscCyl K).symm)
     (sysTcOSC_objHomotopyEquiv_oscMapCyl (𝟙 K))
 
 end Papers.arxiv_2411_04572

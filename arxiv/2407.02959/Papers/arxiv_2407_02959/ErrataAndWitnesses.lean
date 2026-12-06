@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2407_02959.BranchAndCut
-public import Papers.arxiv_2407_02959.Algorithms
+public import Papers.arxiv_2407_02959.GeneticAlgorithm
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -52,7 +52,7 @@ prize check $\pi' = \sum_{i \in V_{c'}} p_i$ in `FindHeuristicFolSoln` (`IOG.tex
 for both integer and fractional leader vectors.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_02959
 
@@ -61,7 +61,7 @@ namespace Papers.arxiv_2407_02959
 section ConcreteFin4Cycles
 
 /-- Concrete 3-cycle `0 - 1 - 2 - 0` in `K_4`. -/
-def cyc4_012 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
+@[expose] def cyc4012 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
   SimpleGraph.SimpleCycle.ofWalk
     (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 4)).Adj 0 1)
       (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 4)).Adj 1 2)
@@ -73,7 +73,7 @@ def cyc4_012 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
         ⟨SimpleGraph.Walk.IsPath.mk' (by decide), by decide⟩)
 
 /-- Concrete 3-cycle `0 - 1 - 3 - 0` in `K_4`. -/
-def cyc4_013 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
+@[expose] def cyc4013 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
   SimpleGraph.SimpleCycle.ofWalk
     (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 4)).Adj 0 1)
       (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 4)).Adj 1 3)
@@ -85,7 +85,7 @@ def cyc4_013 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
         ⟨SimpleGraph.Walk.IsPath.mk' (by decide), by decide⟩)
 
 /-- Concrete 3-cycle `0 - 2 - 3 - 0` in `K_4`. -/
-def cyc4_023 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
+@[expose] def cyc4023 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
   SimpleGraph.SimpleCycle.ofWalk
     (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 4)).Adj 0 2)
       (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 4)).Adj 2 3)
@@ -97,7 +97,7 @@ def cyc4_023 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
         ⟨SimpleGraph.Walk.IsPath.mk' (by decide), by decide⟩)
 
 /-- Concrete 4-cycle `0 - 1 - 2 - 3 - 0` in `K_4`. -/
-def cyc4_0123 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
+@[expose] def cyc40123 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
   SimpleGraph.SimpleCycle.ofWalk
     (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 4)).Adj 0 1)
       (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 4)).Adj 1 2)
@@ -109,43 +109,43 @@ def cyc4_0123 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
       exact (SimpleGraph.Walk.cons_isCycle_iff _ _).mpr
         ⟨SimpleGraph.Walk.IsPath.mk' (by decide), by decide⟩)
 
-/-- Explicit edge set of `cyc4_012`. -/
-lemma edges_cyc4_012 :
-    cyc4_012.edges = ({s(0, 1), s(1, 2), s(2, 0)} : Finset (Sym2 (Fin 4))) := by
-  ext e; simp [cyc4_012]
+/-- Explicit edge set of `cyc4012`. -/
+lemma edges_cyc4012 :
+    cyc4012.edges = ({s(0, 1), s(1, 2), s(2, 0)} : Finset (Sym2 (Fin 4))) := by
+  ext e; simp [cyc4012]
 
-private lemma edges_cyc4_0123 :
-    cyc4_0123.edges = ({s(0, 1), s(1, 2), s(2, 3), s(3, 0)} : Finset (Sym2 (Fin 4))) := by
-  ext e; simp [cyc4_0123]
+private lemma edges_cyc40123 :
+    cyc40123.edges = ({s(0, 1), s(1, 2), s(2, 3), s(3, 0)} : Finset (Sym2 (Fin 4))) := by
+  ext e; simp [cyc40123]
 
-private lemma tourVertSet_cyc4_012 :
-    tourVertSet cyc4_012 = ({0, 1, 2} : Finset (Fin 4)) := by
+private lemma tourVertSet_cyc4012 :
+    tourVertSet cyc4012 = ({0, 1, 2} : Finset (Fin 4)) := by
   ext v
-  simp only [mem_tourVertSet_iff, cyc4_012,
+  simp only [mem_tourVertSet_iff, cyc4012,
     SimpleGraph.SimpleCycle.mem_edges_ofWalk_iff, SimpleGraph.Walk.edges_cons,
     SimpleGraph.Walk.edges_nil, List.mem_cons, List.not_mem_nil, or_false]
   fin_cases v <;> decide
 
-private lemma tourVertSet_cyc4_013 :
-    tourVertSet cyc4_013 = ({0, 1, 3} : Finset (Fin 4)) := by
+private lemma tourVertSet_cyc4013 :
+    tourVertSet cyc4013 = ({0, 1, 3} : Finset (Fin 4)) := by
   ext v
-  simp only [mem_tourVertSet_iff, cyc4_013,
+  simp only [mem_tourVertSet_iff, cyc4013,
     SimpleGraph.SimpleCycle.mem_edges_ofWalk_iff, SimpleGraph.Walk.edges_cons,
     SimpleGraph.Walk.edges_nil, List.mem_cons, List.not_mem_nil, or_false]
   fin_cases v <;> decide
 
-private lemma tourVertSet_cyc4_023 :
-    tourVertSet cyc4_023 = ({0, 2, 3} : Finset (Fin 4)) := by
+private lemma tourVertSet_cyc4023 :
+    tourVertSet cyc4023 = ({0, 2, 3} : Finset (Fin 4)) := by
   ext v
-  simp only [mem_tourVertSet_iff, cyc4_023,
+  simp only [mem_tourVertSet_iff, cyc4023,
     SimpleGraph.SimpleCycle.mem_edges_ofWalk_iff, SimpleGraph.Walk.edges_cons,
     SimpleGraph.Walk.edges_nil, List.mem_cons, List.not_mem_nil, or_false]
   fin_cases v <;> decide
 
-private lemma tourVertSet_cyc4_0123 :
-    tourVertSet cyc4_0123 = ({0, 1, 2, 3} : Finset (Fin 4)) := by
+private lemma tourVertSet_cyc40123 :
+    tourVertSet cyc40123 = ({0, 1, 2, 3} : Finset (Fin 4)) := by
   ext v
-  simp only [mem_tourVertSet_iff, cyc4_0123,
+  simp only [mem_tourVertSet_iff, cyc40123,
     SimpleGraph.SimpleCycle.mem_edges_ofWalk_iff, SimpleGraph.Walk.edges_cons,
     SimpleGraph.Walk.edges_nil, List.mem_cons, List.not_mem_nil, or_false]
   fin_cases v <;> decide
@@ -158,12 +158,12 @@ section AlgorithmTwoErrata
 
 /-- Uniform unit metric distance on `Sym2 (Fin 4)` (`0` on diagonal, `1` on distinct vertices).
 -/
-def unitMetricDist4 (e : Sym2 (Fin 4)) : ℝ :=
+@[expose] def unitMetricDist4 (e : Sym2 (Fin 4)) : ℝ :=
   if e.IsDiag then 0 else 1
 
 /-- 4-vertex metric `OIGInstance` with depot `0`, strictly positive prizes `[1, 2, 3, 4]`,
 unit metric distances, `leaderBudget = 1`, and `distBudget = 3`. -/
-def depotPreprocInst : OIGInstance (Fin 4) where
+@[expose] def depotPreprocInst : OIGInstance (Fin 4) where
   depot := 0
   prize v := (v.val : ℝ) + 1
   dist := unitMetricDist4
@@ -186,16 +186,16 @@ private lemma tourDist_depotPreprocInst (γ : SimpleGraph.SimpleCycle (⊤ : Sim
     simp only [γ.not_isDiag_of_mem_edges he, ↓reduceIte]
   rw [hcongr, Finset.sum_const, nsmul_eq_mul, mul_one]
 
-private lemma feasibleTour_depotPreproc_012 : depotPreprocInst.FeasibleTour cyc4_012 := by
-  refine ⟨by rw [tourVertSet_cyc4_012]; decide, ?_⟩
+private lemma feasibleTour_depotPreproc_012 : depotPreprocInst.FeasibleTour cyc4012 := by
+  refine ⟨by rw [tourVertSet_cyc4012]; decide, ?_⟩
   rw [tourDist_depotPreprocInst]
-  have hlen : cyc4_012.length = 3 := by simp [cyc4_012]
+  have hlen : cyc4012.length = 3 := by simp [cyc4012]
   rw [hlen]; dsimp [depotPreprocInst]; norm_num
 
-private lemma feasibleTour_depotPreproc_023 : depotPreprocInst.FeasibleTour cyc4_023 := by
-  refine ⟨by rw [tourVertSet_cyc4_023]; decide, ?_⟩
+private lemma feasibleTour_depotPreproc_023 : depotPreprocInst.FeasibleTour cyc4023 := by
+  refine ⟨by rw [tourVertSet_cyc4023]; decide, ?_⟩
   rw [tourDist_depotPreprocInst]
-  have hlen : cyc4_023.length = 3 := by simp [cyc4_023]
+  have hlen : cyc4023.length = 3 := by simp [cyc4023]
   rw [hlen]; dsimp [depotPreprocInst]; norm_num
 
 /-- **Erratum 1(a) — Depot interdiction counterexample to `Algorithm 2`**: on the genuine metric
@@ -233,7 +233,7 @@ theorem alg2_depot_counterexample :
     fin_cases a <;> fin_cases b <;> fin_cases c <;>
       dsimp [depotPreprocInst, unitMetricDist4] <;> norm_num
   have hft : depotPreprocInst.feasibleTourFinset.Nonempty :=
-    ⟨cyc4_012, (depotPreprocInst.mem_feasibleTourFinset_iff _).mpr feasibleTour_depotPreproc_012⟩
+    ⟨cyc4012, (depotPreprocInst.mem_feasibleTourFinset_iff _).mpr feasibleTour_depotPreproc_012⟩
   have hlead : depotPreprocInst.LeaderFeasible (leaderSetInd ({0} : Finset (Fin 4))) := by
     rw [depotPreprocInst.leaderFeasible_leaderSetInd_iff,
       depotPreprocInst.mem_leaderFeasibleSubsets_iff]
@@ -263,8 +263,8 @@ theorem alg2_depot_counterexample :
       hspec⟩
   have hval : depotPreprocInst.valueFn (leaderSetInd ({0} : Finset (Fin 4))) = 7 := by
     have hprof :
-        depotPreprocInst.tourProfit (leaderSetInd ({0} : Finset (Fin 4))) cyc4_023 = 7 := by
-      rw [OIGInstance.tourProfit_def, tourVertSet_cyc4_023]
+        depotPreprocInst.tourProfit (leaderSetInd ({0} : Finset (Fin 4))) cyc4023 = 7 := by
+      rw [OIGInstance.tourProfit_def, tourVertSet_cyc4023]
       rw [Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({2, 3} : Finset (Fin 4))),
         Finset.sum_insert (by decide : (2 : Fin 4) ∉ ({3} : Finset (Fin 4))),
         Finset.sum_singleton]
@@ -338,13 +338,13 @@ theorem alg2_depot_counterexample :
 
 /-- Metric distance on `Fin 4` assigning `0` on the diagonal, `5` on edges incident to vertex `3`,
 and `1` on edges within `{0, 1, 2}`. -/
-def threeCycleMetricDist (e : Sym2 (Fin 4)) : ℝ :=
+@[expose] def threeCycleMetricDist (e : Sym2 (Fin 4)) : ℝ :=
   if e.IsDiag then 0 else if (3 : Fin 4) ∈ e then 5 else 1
 
 /-- Metric 4-vertex `OIGInstance` where every feasible follower tour has length `3` and must visit
 `{0, 1, 2}`, even when non-depot vertex `1` is interdicted and has `alg2WSet threeCycleInst 1 = ∅`.
 -/
-def threeCycleInst : OIGInstance (Fin 4) where
+@[expose] def threeCycleInst : OIGInstance (Fin 4) where
   depot := 0
   prize v := (v.val : ℝ) + 1
   dist := threeCycleMetricDist
@@ -371,7 +371,7 @@ private lemma threeCycleMetricDist_notMem3 {a b : Fin 4} (hab : a ≠ b) (ha : a
     · exact absurd h3b.symm hb
   · rfl
 
-private lemma mem_tourVertSet_cyc4_012_of_feasible_threeCycle
+private lemma mem_tourVertSet_cyc4012_of_feasible_threeCycle
     {γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4))}
     (hγ : threeCycleInst.FeasibleTour γ) : tourVertSet γ = ({0, 1, 2} : Finset (Fin 4)) := by
   classical
@@ -413,9 +413,9 @@ private lemma mem_tourVertSet_cyc4_012_of_feasible_threeCycle
     exact γ.three_le_length
   exact Finset.eq_of_subset_of_card_le hsub (by simpa using hcard3)
 
-private lemma feasibleTour_threeCycle_012 : threeCycleInst.FeasibleTour cyc4_012 := by
-  refine ⟨by rw [tourVertSet_cyc4_012]; decide, ?_⟩
-  rw [OIGInstance.tourDist_def, edges_cyc4_012]
+private lemma feasibleTour_threeCycle_012 : threeCycleInst.FeasibleTour cyc4012 := by
+  refine ⟨by rw [tourVertSet_cyc4012]; decide, ?_⟩
+  rw [OIGInstance.tourDist_def, edges_cyc4012]
   have h1 : s((0 : Fin 4), 1) ∉ ({s((1 : Fin 4), 2), s(2, 0)} : Finset _) := by decide
   have h2 : s((1 : Fin 4), 2) ∉ ({s((2 : Fin 4), 0)} : Finset _) := by decide
   rw [Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_singleton]
@@ -430,7 +430,7 @@ private lemma feasibleTour_threeCycle_012 : threeCycleInst.FeasibleTour cyc4_012
 {1}`, `LeaderFeasible zBar`) with `alg2WSet threeCycleInst 1 = ∅`. Because every feasible tour is
 a 3-cycle on `{0, 1, 2}`, every feasible `(SEP)` solution and tour has `y 1 = 1` and positive
 value `valueFn zBar = 4`. Thus `PreprocOriginalSpec` makes `(SEP)` infeasible even away from the
-depot, while `PreprocRepairedSpec` holds on the unique optimal tour `cyc4_012`. -/
+depot, while `PreprocRepairedSpec` holds on the unique optimal tour `cyc4012`. -/
 theorem alg2_nondepot_threeCycle_counterexample :
     (1 : Fin 4) ≠ threeCycleInst.depot ∧
     (∀ v : Fin 4, threeCycleInst.dist s(v, v) = 0) ∧
@@ -447,9 +447,9 @@ theorem alg2_nondepot_threeCycle_counterexample :
       PreprocOriginalSpec threeCycleInst (leaderSetInd ({1} : Finset (Fin 4)))
         (tourEdgeInd γ) (tourVertInd γ)) ∧
     threeCycleInst.valueFn (leaderSetInd ({1} : Finset (Fin 4))) = 4 ∧
-    threeCycleInst.IsOptimalSEP (leaderSetInd ({1} : Finset (Fin 4))) cyc4_012 ∧
+    threeCycleInst.IsOptimalSEP (leaderSetInd ({1} : Finset (Fin 4))) cyc4012 ∧
     PreprocRepairedSpec threeCycleInst (leaderSetInd ({1} : Finset (Fin 4)))
-      (tourEdgeInd cyc4_012) (tourVertInd cyc4_012) := by
+      (tourEdgeInd cyc4012) (tourVertInd cyc4012) := by
   have hdep : (1 : Fin 4) ≠ threeCycleInst.depot := by decide
   have hdiag : ∀ v : Fin 4, threeCycleInst.dist s(v, v) = 0 := fun v ↦ by
     simp [threeCycleInst, threeCycleMetricDist]
@@ -466,7 +466,7 @@ theorem alg2_nondepot_threeCycle_counterexample :
     fin_cases a <;> fin_cases b <;> fin_cases c <;>
       dsimp [threeCycleInst, threeCycleMetricDist] <;> norm_num
   have hft : threeCycleInst.feasibleTourFinset.Nonempty :=
-    ⟨cyc4_012, (threeCycleInst.mem_feasibleTourFinset_iff _).mpr feasibleTour_threeCycle_012⟩
+    ⟨cyc4012, (threeCycleInst.mem_feasibleTourFinset_iff _).mpr feasibleTour_threeCycle_012⟩
   have hlead : threeCycleInst.LeaderFeasible (leaderSetInd ({1} : Finset (Fin 4))) := by
     rw [threeCycleInst.leaderFeasible_leaderSetInd_iff,
       threeCycleInst.mem_leaderFeasibleSubsets_iff]
@@ -485,7 +485,7 @@ theorem alg2_nondepot_threeCycle_counterexample :
     rintro ⟨x, y, hsep, hspec⟩
     obtain ⟨γ, ⟨hγ_feas, _, hγ_y⟩, _⟩ :=
       threeCycleInst.existsUnique_feasibleTour_of_satisfiesSEPBinary hsep
-    have hverts := mem_tourVertSet_cyc4_012_of_feasible_threeCycle hγ_feas
+    have hverts := mem_tourVertSet_cyc4012_of_feasible_threeCycle hγ_feas
     have hy1 : y 1 = 1 := by
       rw [← hγ_y]
       exact tourVertInd_of_mem (by rw [hverts]; decide)
@@ -499,8 +499,8 @@ theorem alg2_nondepot_threeCycle_counterexample :
     rintro ⟨γ, hγ, hspec⟩
     exact hnsep ⟨tourEdgeInd γ, tourVertInd γ, threeCycleInst.satisfiesSEPBinary_tourInd hγ,
       hspec⟩
-  have hprof : threeCycleInst.tourProfit (leaderSetInd ({1} : Finset (Fin 4))) cyc4_012 = 4 := by
-    rw [OIGInstance.tourProfit_def, tourVertSet_cyc4_012]
+  have hprof : threeCycleInst.tourProfit (leaderSetInd ({1} : Finset (Fin 4))) cyc4012 = 4 := by
+    rw [OIGInstance.tourProfit_def, tourVertSet_cyc4012]
     rw [Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4))),
       Finset.sum_insert (by decide : (1 : Fin 4) ∉ ({2} : Finset (Fin 4))), Finset.sum_singleton]
     rw [leaderSetInd_of_notMem (by decide), leaderSetInd_of_mem (by decide),
@@ -510,25 +510,25 @@ theorem alg2_nondepot_threeCycle_counterexample :
     refine le_antisymm ?_ (hprof ▸ threeCycleInst.tourProfit_le_valueFn feasibleTour_threeCycle_012)
     rw [threeCycleInst.valueFn_le_iff hft]
     intro γ hγ
-    rw [OIGInstance.tourProfit_def, mem_tourVertSet_cyc4_012_of_feasible_threeCycle hγ]
+    rw [OIGInstance.tourProfit_def, mem_tourVertSet_cyc4012_of_feasible_threeCycle hγ]
     rw [Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4))),
       Finset.sum_insert (by decide : (1 : Fin 4) ∉ ({2} : Finset (Fin 4))), Finset.sum_singleton]
     rw [leaderSetInd_of_notMem (by decide), leaderSetInd_of_mem (by decide),
       leaderSetInd_of_notMem (by decide)]
     dsimp [threeCycleInst]; norm_num
-  have hopt : threeCycleInst.IsOptimalSEP (leaderSetInd ({1} : Finset (Fin 4))) cyc4_012 := by
+  have hopt : threeCycleInst.IsOptimalSEP (leaderSetInd ({1} : Finset (Fin 4))) cyc4012 := by
     rw [threeCycleInst.isOptimalSEP_iff_tourProfit_eq_valueFn hft]
     exact ⟨feasibleTour_threeCycle_012, hprof.trans hval.symm⟩
   have hrep : PreprocRepairedSpec threeCycleInst (leaderSetInd ({1} : Finset (Fin 4)))
-      (tourEdgeInd cyc4_012) (tourVertInd cyc4_012) := by
+      (tourEdgeInd cyc4012) (tourVertInd cyc4012) := by
     intro i _ _
     right; left
-    have hsum : ∑ v : Fin 4, tourVertInd cyc4_012 v = 3 := by
+    have hsum : ∑ v : Fin 4, tourVertInd cyc4012 v = 3 := by
       rw [Fin.sum_univ_four]
-      rw [tourVertInd_of_mem (by rw [tourVertSet_cyc4_012]; decide),
-        tourVertInd_of_mem (by rw [tourVertSet_cyc4_012]; decide),
-        tourVertInd_of_mem (by rw [tourVertSet_cyc4_012]; decide),
-        tourVertInd_of_notMem (by rw [tourVertSet_cyc4_012]; decide)]
+      rw [tourVertInd_of_mem (by rw [tourVertSet_cyc4012]; decide),
+        tourVertInd_of_mem (by rw [tourVertSet_cyc4012]; decide),
+        tourVertInd_of_mem (by rw [tourVertSet_cyc4012]; decide),
+        tourVertInd_of_notMem (by rw [tourVertSet_cyc4012]; decide)]
       norm_num
     linarith
   exact ⟨hdep, hdiag, hpos, htri, hft, hlead, hW, hnsep, hntour, hval, hopt, hrep⟩
@@ -541,7 +541,7 @@ section AlgorithmOneErrata
 
 /-- Uniform unit-distance metric 4-vertex `OIGInstance` with `distBudget = 4`, allowing both
 3-cycles and 4-cycles as feasible tours. -/
-def alg1MetricInst : OIGInstance (Fin 4) where
+@[expose] def alg1MetricInst : OIGInstance (Fin 4) where
   depot := 0
   prize v := (v.val : ℝ) + 1
   dist := unitMetricDist4
@@ -559,10 +559,10 @@ private lemma tourDist_alg1MetricInst (γ : SimpleGraph.SimpleCycle (⊤ : Simpl
     simp only [γ.not_isDiag_of_mem_edges he, ↓reduceIte]
   rw [hcongr, Finset.sum_const, nsmul_eq_mul, mul_one]
 
-private lemma feasibleTour_alg1_0123 : alg1MetricInst.FeasibleTour cyc4_0123 := by
-  refine ⟨by rw [tourVertSet_cyc4_0123]; decide, ?_⟩
+private lemma feasibleTour_alg1_0123 : alg1MetricInst.FeasibleTour cyc40123 := by
+  refine ⟨by rw [tourVertSet_cyc40123]; decide, ?_⟩
   rw [tourDist_alg1MetricInst]
-  have hlen : cyc4_0123.length = 4 := by simp [cyc4_0123]
+  have hlen : cyc40123.length = 4 := by simp [cyc40123]
   rw [hlen]; dsimp [alg1MetricInst]; norm_num
 
 private lemma heuristicRepairStep_eq_self_of_len_lt4 {V : Type*} [Fintype V]
@@ -625,65 +625,65 @@ private lemma applyFolOp_insert_eq_self {V : Type*} [Fintype V] (inst : OIGInsta
 /-- **Erratum 2(a) — Integer `zBar` 3-cycle counterexample to `Algorithm 1`**: on `threeCycleInst`
 with `zBar = leaderSetInd {1}` (`LeaderFeasible zBar`) and `tBar = 4 = threeCycleInst.valueFn
 zBar`, `(4, zBar)` satisfies every interdiction cut (`IsFeasibleOIGS 4 zBar`), yet literal
-`findHeuristicFolSolnRaw` returns `some cyc4_012` because `rawTourPrize = 6 > 4` and shortcutting
+`findHeuristicFolSolnRaw` returns `some cyc4012` because `rawTourPrize = 6 > 4` and shortcutting
 cannot shorten a 3-cycle, whereas repaired `findHeuristicFolSoln` returns `none`. -/
 theorem alg1_integer_threeCycle_counterexample :
     let zBar := leaderSetInd ({1} : Finset (Fin 4))
     let order : List (Fin 4) := [0, 1, 2, 3]
     threeCycleInst.IsFeasibleOIGS 4 zBar ∧
     threeCycleInst.SatisfiesICUT 4 zBar ∧
-    threeCycleInst.FeasibleTour cyc4_012 ∧
-    findHeuristicFolSolnRaw threeCycleInst 4 zBar [cyc4_012] order [] = some cyc4_012 ∧
-    findHeuristicFolSoln threeCycleInst 4 zBar [cyc4_012] order [] = none := by
+    threeCycleInst.FeasibleTour cyc4012 ∧
+    findHeuristicFolSolnRaw threeCycleInst 4 zBar [cyc4012] order [] = some cyc4012 ∧
+    findHeuristicFolSoln threeCycleInst 4 zBar [cyc4012] order [] = none := by
   intro zBar order
   obtain ⟨_, _, _, _, hft, hlead, _, _, _, hval, _, _⟩ := alg2_nondepot_threeCycle_counterexample
   have hicut : threeCycleInst.SatisfiesICUT 4 zBar := by
     rw [threeCycleInst.satisfiesICUT_iff_valueFn_le hft, hval]
   have hoigs : threeCycleInst.IsFeasibleOIGS 4 zBar := ⟨hlead, hicut⟩
-  have hlen3 : cyc4_012.length < 4 := by simp [cyc4_012]
-  have hrep : heuristicRepairTour threeCycleInst zBar order cyc4_012 = cyc4_012 := by
-    change order.foldl (fun c i ↦ heuristicRepairStep threeCycleInst zBar i c) cyc4_012 = cyc4_012
+  have hlen3 : cyc4012.length < 4 := by simp [cyc4012]
+  have hrep : heuristicRepairTour threeCycleInst zBar order cyc4012 = cyc4012 := by
+    change order.foldl (fun c i ↦ heuristicRepairStep threeCycleInst zBar i c) cyc4012 = cyc4012
     simp only [order, List.foldl_cons, List.foldl_nil]
     rw [heuristicRepairStep_eq_self_of_len_lt4 _ _ _ hlen3,
       heuristicRepairStep_eq_self_of_len_lt4 _ _ _ hlen3,
       heuristicRepairStep_eq_self_of_len_lt4 _ _ _ hlen3,
       heuristicRepairStep_eq_self_of_len_lt4 _ _ _ hlen3]
-  have hraw_val : rawTourPrize threeCycleInst cyc4_012 = 6 := by
-    change ∑ i ∈ tourVertSet cyc4_012, threeCycleInst.prize i = 6
-    rw [tourVertSet_cyc4_012,
+  have hraw_val : rawTourPrize threeCycleInst cyc4012 = 6 := by
+    change ∑ i ∈ tourVertSet cyc4012, threeCycleInst.prize i = 6
+    rw [tourVertSet_cyc4012,
       Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4))),
       Finset.sum_insert (by decide : (1 : Fin 4) ∉ ({2} : Finset (Fin 4))), Finset.sum_singleton]
     dsimp [threeCycleInst]; norm_num
-  have hprof_val : threeCycleInst.tourProfit zBar cyc4_012 = 4 := by
-    rw [OIGInstance.tourProfit_def, tourVertSet_cyc4_012]
+  have hprof_val : threeCycleInst.tourProfit zBar cyc4012 = 4 := by
+    rw [OIGInstance.tourProfit_def, tourVertSet_cyc4012]
     rw [Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4))),
       Finset.sum_insert (by decide : (1 : Fin 4) ∉ ({2} : Finset (Fin 4))), Finset.sum_singleton]
     dsimp only [zBar]
     rw [leaderSetInd_of_notMem (by decide), leaderSetInd_of_mem (by decide),
       leaderSetInd_of_notMem (by decide)]
     dsimp [threeCycleInst]; norm_num
-  have hraw : findHeuristicFolSolnRaw threeCycleInst 4 zBar [cyc4_012] order [] =
-      some cyc4_012 := by
-    change ([cyc4_012] : List _).findSome? (fun c ↦
+  have hraw : findHeuristicFolSolnRaw threeCycleInst 4 zBar [cyc4012] order [] =
+      some cyc4012 := by
+    change ([cyc4012] : List _).findSome? (fun c ↦
         let cFinal := runImproveWhile threeCycleInst zBar (rawTourPrize threeCycleInst) 4
           (heuristicRepairTour threeCycleInst zBar order c) 0 []
         if 4 < rawTourPrize threeCycleInst cFinal then some cFinal else none) =
-      some cyc4_012
+      some cyc4012
     dsimp only [List.findSome?]
     have hcf : runImproveWhile threeCycleInst zBar (rawTourPrize threeCycleInst) 4
-        (heuristicRepairTour threeCycleInst zBar order cyc4_012) 0 [] = cyc4_012 := hrep
+        (heuristicRepairTour threeCycleInst zBar order cyc4012) 0 [] = cyc4012 := hrep
     rw [hcf, hraw_val]
     split_ifs with hlt
     · rfl
     · norm_num at hlt
-  have hfix : findHeuristicFolSoln threeCycleInst 4 zBar [cyc4_012] order [] = none := by
-    change ([cyc4_012] : List _).findSome? (fun c ↦
+  have hfix : findHeuristicFolSoln threeCycleInst 4 zBar [cyc4012] order [] = none := by
+    change ([cyc4012] : List _).findSome? (fun c ↦
         let cFinal := runImproveWhile threeCycleInst zBar (threeCycleInst.tourProfit zBar) 4
           (heuristicRepairTour threeCycleInst zBar order c) 0 []
         if 4 < threeCycleInst.tourProfit zBar cFinal then some cFinal else none) = none
     dsimp only [List.findSome?]
     have hcf : runImproveWhile threeCycleInst zBar (threeCycleInst.tourProfit zBar) 4
-        (heuristicRepairTour threeCycleInst zBar order cyc4_012) 0 [] = cyc4_012 := hrep
+        (heuristicRepairTour threeCycleInst zBar order cyc4012) 0 [] = cyc4012 := hrep
     rw [hcf, hprof_val]
     split_ifs with hlt
     · norm_num at hlt
@@ -694,8 +694,8 @@ theorem alg1_integer_threeCycle_counterexample :
 instance `alg1MetricInst`, let `zFrac = (0, 0, 1/2, 1/2)` (a fractional LP relaxation leader
 vector with `∑ v, zFrac v = 1 ≤ 1`) and `tBar = 13 / 2 = alg1MetricInst.valueFn zFrac`. Then
 `SatisfiesICUT (13 / 2) zFrac` holds (no violated cut exists), yet literal
-`findHeuristicFolSolnRaw` on `pool = [cyc4_0123]` skips removal because `zFrac i ≠ 1` and returns
-`some cyc4_0123` (`rawTourPrize = 10 > 13 / 2`), whereas repaired `findHeuristicFolSoln` returns
+`findHeuristicFolSolnRaw` on `pool = [cyc40123]` skips removal because `zFrac i ≠ 1` and returns
+`some cyc40123` (`rawTourPrize = 10 > 13 / 2`), whereas repaired `findHeuristicFolSoln` returns
 `none`. -/
 theorem alg1_fractional_fourCycle_counterexample :
     let zFrac : Fin 4 → ℝ := fun v ↦ if v = 2 ∨ v = 3 then (1 / 2 : ℝ) else 0
@@ -703,10 +703,10 @@ theorem alg1_fractional_fourCycle_counterexample :
     Optimization.IsUnitIntervalVec zFrac ∧
     ∑ v : Fin 4, zFrac v ≤ alg1MetricInst.leaderBudget ∧
     alg1MetricInst.SatisfiesICUT (13 / 2) zFrac ∧
-    alg1MetricInst.FeasibleTour cyc4_0123 ∧
-    findHeuristicFolSolnRaw alg1MetricInst (13 / 2) zFrac [cyc4_0123] order [] =
-      some cyc4_0123 ∧
-    findHeuristicFolSoln alg1MetricInst (13 / 2) zFrac [cyc4_0123] order [] = none := by
+    alg1MetricInst.FeasibleTour cyc40123 ∧
+    findHeuristicFolSolnRaw alg1MetricInst (13 / 2) zFrac [cyc40123] order [] =
+      some cyc40123 ∧
+    findHeuristicFolSoln alg1MetricInst (13 / 2) zFrac [cyc40123] order [] = none := by
   intro zFrac order
   have hunit : Optimization.IsUnitIntervalVec zFrac := fun v ↦ by
     dsimp [zFrac]; split_ifs <;> exact ⟨by norm_num, by norm_num⟩
@@ -729,51 +729,51 @@ theorem alg1_fractional_fourCycle_counterexample :
     linarith
   have hne1 : ∀ v : Fin 4, zFrac v ≠ 1 := fun v ↦ by
     dsimp [zFrac]; split_ifs <;> norm_num
-  have hrep : heuristicRepairTour alg1MetricInst zFrac order cyc4_0123 = cyc4_0123 := by
-    change order.foldl (fun c i ↦ heuristicRepairStep alg1MetricInst zFrac i c) cyc4_0123 =
-      cyc4_0123
+  have hrep : heuristicRepairTour alg1MetricInst zFrac order cyc40123 = cyc40123 := by
+    change order.foldl (fun c i ↦ heuristicRepairStep alg1MetricInst zFrac i c) cyc40123 =
+      cyc40123
     simp only [order, List.foldl_cons, List.foldl_nil]
     rw [heuristicRepairStep_eq_self_of_ne_one _ hne1,
       heuristicRepairStep_eq_self_of_ne_one _ hne1,
       heuristicRepairStep_eq_self_of_ne_one _ hne1,
       heuristicRepairStep_eq_self_of_ne_one _ hne1]
-  have hraw_val : rawTourPrize alg1MetricInst cyc4_0123 = 10 := by
-    change ∑ i ∈ tourVertSet cyc4_0123, alg1MetricInst.prize i = 10
-    rw [tourVertSet_cyc4_0123,
+  have hraw_val : rawTourPrize alg1MetricInst cyc40123 = 10 := by
+    change ∑ i ∈ tourVertSet cyc40123, alg1MetricInst.prize i = 10
+    rw [tourVertSet_cyc40123,
       Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({1, 2, 3} : Finset (Fin 4))),
       Finset.sum_insert (by decide : (1 : Fin 4) ∉ ({2, 3} : Finset (Fin 4))),
       Finset.sum_insert (by decide : (2 : Fin 4) ∉ ({3} : Finset (Fin 4))), Finset.sum_singleton]
     dsimp [alg1MetricInst]; norm_num
-  have hprof_val : alg1MetricInst.tourProfit zFrac cyc4_0123 = 13 / 2 := by
-    rw [OIGInstance.tourProfit_def, tourVertSet_cyc4_0123,
+  have hprof_val : alg1MetricInst.tourProfit zFrac cyc40123 = 13 / 2 := by
+    rw [OIGInstance.tourProfit_def, tourVertSet_cyc40123,
       Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({1, 2, 3} : Finset (Fin 4))),
       Finset.sum_insert (by decide : (1 : Fin 4) ∉ ({2, 3} : Finset (Fin 4))),
       Finset.sum_insert (by decide : (2 : Fin 4) ∉ ({3} : Finset (Fin 4))), Finset.sum_singleton]
     dsimp [zFrac, alg1MetricInst]; norm_num
-  have hraw : findHeuristicFolSolnRaw alg1MetricInst (13 / 2) zFrac [cyc4_0123] order [] =
-      some cyc4_0123 := by
-    change ([cyc4_0123] : List _).findSome? (fun c ↦
+  have hraw : findHeuristicFolSolnRaw alg1MetricInst (13 / 2) zFrac [cyc40123] order [] =
+      some cyc40123 := by
+    change ([cyc40123] : List _).findSome? (fun c ↦
         let cFinal := runImproveWhile alg1MetricInst zFrac (rawTourPrize alg1MetricInst) (13 / 2)
           (heuristicRepairTour alg1MetricInst zFrac order c) 0 []
         if (13 / 2 : ℝ) < rawTourPrize alg1MetricInst cFinal then some cFinal else none) =
-      some cyc4_0123
+      some cyc40123
     dsimp only [List.findSome?]
     have hcf : runImproveWhile alg1MetricInst zFrac (rawTourPrize alg1MetricInst) (13 / 2)
-        (heuristicRepairTour alg1MetricInst zFrac order cyc4_0123) 0 [] = cyc4_0123 := hrep
+        (heuristicRepairTour alg1MetricInst zFrac order cyc40123) 0 [] = cyc40123 := hrep
     rw [hcf, hraw_val]
     split_ifs with hlt
     · rfl
     · norm_num at hlt
-  have hfix : findHeuristicFolSoln alg1MetricInst (13 / 2) zFrac [cyc4_0123] order [] =
+  have hfix : findHeuristicFolSoln alg1MetricInst (13 / 2) zFrac [cyc40123] order [] =
       none := by
-    change ([cyc4_0123] : List _).findSome? (fun c ↦
+    change ([cyc40123] : List _).findSome? (fun c ↦
         let cFinal := runImproveWhile alg1MetricInst zFrac (alg1MetricInst.tourProfit zFrac)
           (13 / 2) (heuristicRepairTour alg1MetricInst zFrac order c) 0 []
         if (13 / 2 : ℝ) < alg1MetricInst.tourProfit zFrac cFinal then some cFinal else none) =
       none
     dsimp only [List.findSome?]
     have hcf : runImproveWhile alg1MetricInst zFrac (alg1MetricInst.tourProfit zFrac) (13 / 2)
-        (heuristicRepairTour alg1MetricInst zFrac order cyc4_0123) 0 [] = cyc4_0123 := hrep
+        (heuristicRepairTour alg1MetricInst zFrac order cyc40123) 0 [] = cyc40123 := hrep
     rw [hcf, hprof_val]
     split_ifs with hlt
     · norm_num at hlt
@@ -788,7 +788,7 @@ section CycleCoverWitnesses
 
 /-- Uniform metric 4-vertex `OIGInstance` with edge distances `2` and follower distance budget
 `7`, separating `(SEC)` + `(Logical)` + `(DBUDGET)` from `(CC)`. -/
-def ccSepInst : OIGInstance (Fin 4) where
+@[expose] def ccSepInst : OIGInstance (Fin 4) where
   depot := 0
   prize v := (v.val : ℝ) + 1
   dist e := if e.IsDiag then 0 else 2
@@ -799,13 +799,13 @@ def ccSepInst : OIGInstance (Fin 4) where
 
 /-- Fractional edge weights `x`: `3/4` on the 4-cycle `{0-1-2-3-0}`, `1/2` on chord `s(0, 2)`,
 and `0` elsewhere. -/
-noncomputable def ccFracX (e : Sym2 (Fin 4)) : ℝ :=
+@[expose] noncomputable def ccFracX (e : Sym2 (Fin 4)) : ℝ :=
   if e = s(0, 1) ∨ e = s(1, 2) ∨ e = s(2, 3) ∨ e = s(3, 0) then 3 / 4
   else if e = s(0, 2) then 1 / 2
   else 0
 
 /-- Fractional vertex indicator `y = (1, 3/4, 1, 3/4)` paired with `ccFracX`. -/
-noncomputable def ccFracY (v : Fin 4) : ℝ :=
+@[expose] noncomputable def ccFracY (v : Fin 4) : ℝ :=
   if v = 0 ∨ v = 2 then 1 else 3 / 4
 
 private lemma pairCutCapacity_ccFracX_eq (S : Finset (Fin 4)) :
@@ -847,7 +847,7 @@ private lemma pairCutCapacity_ccFracX_eq (S : Finset (Fin 4)) :
 
 /-- `(ccFracX, ccFracY)` satisfies `[0, 1]` bounds, `(DBUDGET)`, `(SEC.1)`–`(SEC.3)`, and
 `LogicalValid`, yet strictly violates the valid `(CC)` inequality of the over-budget 4-cycle
-`cyc4_0123`. -/
+`cyc40123`. -/
 theorem exists_sec_logical_not_cc_witness :
     Optimization.IsUnitIntervalVec ccFracX ∧
     Optimization.IsUnitIntervalVec ccFracY ∧
@@ -855,10 +855,10 @@ theorem exists_sec_logical_not_cc_witness :
     SatisfiesSEC ccSepInst.depot ccFracX ccFracY ∧
     LogicalValid ccFracX ccFracY ∧
     logicalViolations ccFracX ccFracY = ∅ ∧
-    ccSeparationCheck ccSepInst ccFracX ccFracY cyc4_0123 ∧
-    ¬ CycleCoverValid cyc4_0123 ccFracX ccFracY ∧
+    ccSeparationCheck ccSepInst ccFracX ccFracY cyc40123 ∧
+    ¬ CycleCoverValid cyc40123 ccFracX ccFracY ∧
     (∀ γ, ccSepInst.FeasibleTour γ →
-      CycleCoverValid cyc4_0123 (tourEdgeInd γ) (tourVertInd γ)) := by
+      CycleCoverValid cyc40123 (tourEdgeInd γ) (tourVertInd γ)) := by
   have hx_unit : Optimization.IsUnitIntervalVec ccFracX := fun e ↦ by
     dsimp [ccFracX]; split_ifs <;> exact ⟨by norm_num, by norm_num⟩
   have hy_unit : Optimization.IsUnitIntervalVec ccFracY := fun v ↦ by
@@ -912,16 +912,16 @@ theorem exists_sec_logical_not_cc_witness :
         simp at hje <;> dsimp [ccFracX, ccFracY] <;> norm_num
   have hviol : logicalViolations ccFracX ccFracY = ∅ :=
     (logicalViolations_eq_empty_iff ccFracX ccFracY).mpr hlog
-  have hchk : ccSeparationCheck ccSepInst ccFracX ccFracY cyc4_0123 := by
+  have hchk : ccSeparationCheck ccSepInst ccFracX ccFracY cyc40123 := by
     rw [ccSeparationCheck_iff]
-    refine ⟨by rw [tourVertSet_cyc4_0123]; decide, ?_, ?_⟩
-    · rw [OIGInstance.tourDist_def, edges_cyc4_0123]
+    refine ⟨by rw [tourVertSet_cyc40123]; decide, ?_, ?_⟩
+    · rw [OIGInstance.tourDist_def, edges_cyc40123]
       have h1 : s((0 : Fin 4), 1) ∉ ({s(1, 2), s(2, 3), s(3, 0)} : Finset _) := by decide
       have h2 : s((1 : Fin 4), 2) ∉ ({s(2, 3), s(3, 0)} : Finset _) := by decide
       have h3 : s((2 : Fin 4), 3) ∉ ({s(3, 0)} : Finset _) := by decide
       rw [Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_insert h3, Finset.sum_singleton]
       dsimp [ccSepInst]; norm_num
-    · rw [edges_cyc4_0123, tourVertSet_cyc4_0123]
+    · rw [edges_cyc40123, tourVertSet_cyc40123]
       have h1 : s((0 : Fin 4), 1) ∉ ({s(1, 2), s(2, 3), s(3, 0)} : Finset _) := by decide
       have h2 : s((1 : Fin 4), 2) ∉ ({s(2, 3), s(3, 0)} : Finset _) := by decide
       have h3 : s((2 : Fin 4), 3) ∉ ({s(3, 0)} : Finset _) := by decide
@@ -939,7 +939,7 @@ theorem exists_sec_logical_not_cc_witness :
 
 /-- Metric 6-vertex `OIGInstance` with depot `0`, `distBudget = 3`, unit distances except `2` on
 edges inside `{3, 4, 5}` (satisfying all metric properties). -/
-def fin6MetricInst : OIGInstance (Fin 6) where
+@[expose] def fin6MetricInst : OIGInstance (Fin 6) where
   depot := 0
   prize v := (v.val : ℝ) + 1
   dist e := if e.IsDiag then 0 else if ∀ v ∈ e, (3 : Fin 6) ≤ v then 2 else 1
@@ -949,7 +949,7 @@ def fin6MetricInst : OIGInstance (Fin 6) where
   leaderBudget_nonneg := by norm_num
 
 /-- Concrete 3-cycle `0 - 1 - 2 - 0` in `K_6`. -/
-def cyc6_012 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 6)) :=
+@[expose] def cyc6012 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 6)) :=
   SimpleGraph.SimpleCycle.ofWalk
     (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 6)).Adj 0 1)
       (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 6)).Adj 1 2)
@@ -961,7 +961,7 @@ def cyc6_012 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 6)) :=
         ⟨SimpleGraph.Walk.IsPath.mk' (by decide), by decide⟩)
 
 /-- Concrete 3-cycle `3 - 4 - 5 - 3` in `K_6`. -/
-def cyc6_345 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 6)) :=
+@[expose] def cyc6345 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 6)) :=
   SimpleGraph.SimpleCycle.ofWalk
     (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 6)).Adj 3 4)
       (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 6)).Adj 4 5)
@@ -980,10 +980,10 @@ theorem cc_requires_depot_mem_witness :
     (∀ u v : Fin 6, u ≠ v → 0 < fin6MetricInst.dist s(u, v)) ∧
     (∀ a b c : Fin 6,
       fin6MetricInst.dist s(a, c) ≤ fin6MetricInst.dist s(a, b) + fin6MetricInst.dist s(b, c)) ∧
-    fin6MetricInst.FeasibleTour cyc6_012 ∧
-    fin6MetricInst.depot ∉ tourVertSet cyc6_345 ∧
-    fin6MetricInst.distBudget < fin6MetricInst.tourDist cyc6_345 ∧
-    ¬ CycleCoverValid cyc6_345 (tourEdgeInd cyc6_012) (tourVertInd cyc6_012) := by
+    fin6MetricInst.FeasibleTour cyc6012 ∧
+    fin6MetricInst.depot ∉ tourVertSet cyc6345 ∧
+    fin6MetricInst.distBudget < fin6MetricInst.tourDist cyc6345 ∧
+    ¬ CycleCoverValid cyc6345 (tourEdgeInd cyc6012) (tourVertInd cyc6012) := by
   have hdiag : ∀ v : Fin 6, fin6MetricInst.dist s(v, v) = 0 := fun v ↦ by
     simp [fin6MetricInst]
   have hpos : ∀ u v : Fin 6, u ≠ v → 0 < fin6MetricInst.dist s(u, v) := fun u v huv ↦ by
@@ -998,51 +998,51 @@ theorem cc_requires_depot_mem_witness :
     intro a b c
     fin_cases a <;> fin_cases b <;> fin_cases c <;>
       simp [fin6MetricInst, Sym2.mem_iff] <;> norm_num
-  have hvis012 : tourVertSet cyc6_012 = ({0, 1, 2} : Finset (Fin 6)) := by
+  have hvis012 : tourVertSet cyc6012 = ({0, 1, 2} : Finset (Fin 6)) := by
     ext v
-    simp only [mem_tourVertSet_iff, cyc6_012, SimpleGraph.SimpleCycle.mem_edges_ofWalk_iff,
+    simp only [mem_tourVertSet_iff, cyc6012, SimpleGraph.SimpleCycle.mem_edges_ofWalk_iff,
       SimpleGraph.Walk.edges_cons, SimpleGraph.Walk.edges_nil, List.mem_cons,
       List.not_mem_nil, or_false]
     fin_cases v <;> decide
-  have hvis345 : tourVertSet cyc6_345 = ({3, 4, 5} : Finset (Fin 6)) := by
+  have hvis345 : tourVertSet cyc6345 = ({3, 4, 5} : Finset (Fin 6)) := by
     ext v
-    simp only [mem_tourVertSet_iff, cyc6_345, SimpleGraph.SimpleCycle.mem_edges_ofWalk_iff,
+    simp only [mem_tourVertSet_iff, cyc6345, SimpleGraph.SimpleCycle.mem_edges_ofWalk_iff,
       SimpleGraph.Walk.edges_cons, SimpleGraph.Walk.edges_nil, List.mem_cons,
       List.not_mem_nil, or_false]
     fin_cases v <;> decide
-  have hfeas : fin6MetricInst.FeasibleTour cyc6_012 := by
+  have hfeas : fin6MetricInst.FeasibleTour cyc6012 := by
     refine ⟨by rw [hvis012]; decide, ?_⟩
     rw [OIGInstance.tourDist_def]
-    have hed : cyc6_012.edges = ({s(0, 1), s(1, 2), s(2, 0)} : Finset (Sym2 (Fin 6))) := by
-      ext e; simp [cyc6_012]
+    have hed : cyc6012.edges = ({s(0, 1), s(1, 2), s(2, 0)} : Finset (Sym2 (Fin 6))) := by
+      ext e; simp [cyc6012]
     rw [hed]
     have h1 : s((0 : Fin 6), 1) ∉ ({s(1, 2), s(2, 0)} : Finset _) := by decide
     have h2 : s((1 : Fin 6), 2) ∉ ({s(2, 0)} : Finset _) := by decide
     rw [Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_singleton]
     simp [fin6MetricInst, Sym2.mem_iff]; norm_num
-  have hndep : fin6MetricInst.depot ∉ tourVertSet cyc6_345 := by
+  have hndep : fin6MetricInst.depot ∉ tourVertSet cyc6345 := by
     rw [hvis345]; dsimp [fin6MetricInst]; decide
-  have hgt : fin6MetricInst.distBudget < fin6MetricInst.tourDist cyc6_345 := by
+  have hgt : fin6MetricInst.distBudget < fin6MetricInst.tourDist cyc6345 := by
     rw [OIGInstance.tourDist_def]
-    have hed : cyc6_345.edges = ({s(3, 4), s(4, 5), s(5, 3)} : Finset (Sym2 (Fin 6))) := by
-      ext e; simp [cyc6_345]
+    have hed : cyc6345.edges = ({s(3, 4), s(4, 5), s(5, 3)} : Finset (Sym2 (Fin 6))) := by
+      ext e; simp [cyc6345]
     rw [hed]
     have h1 : s((3 : Fin 6), 4) ∉ ({s(4, 5), s(5, 3)} : Finset _) := by decide
     have h2 : s((4 : Fin 6), 5) ∉ ({s(5, 3)} : Finset _) := by decide
     rw [Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_singleton]
     simp [fin6MetricInst, Sym2.mem_iff]; norm_num
-  have hncc : ¬ CycleCoverValid cyc6_345 (tourEdgeInd cyc6_012) (tourVertInd cyc6_012) := by
+  have hncc : ¬ CycleCoverValid cyc6345 (tourEdgeInd cyc6012) (tourVertInd cyc6012) := by
     rw [cycleCoverValid_iff]
-    have hlhs : ∑ e ∈ cyc6_345.edges, tourEdgeInd cyc6_012 e = 0 := by
+    have hlhs : ∑ e ∈ cyc6345.edges, tourEdgeInd cyc6012 e = 0 := by
       refine Finset.sum_eq_zero fun e he ↦ tourEdgeInd_of_notMem ?_
       intro he'
-      have hed345 : cyc6_345.edges = ({s(3, 4), s(4, 5), s(5, 3)} : Finset _) := by
-        ext x; simp [cyc6_345]
-      have hed012 : cyc6_012.edges = ({s(0, 1), s(1, 2), s(2, 0)} : Finset _) := by
-        ext x; simp [cyc6_012]
+      have hed345 : cyc6345.edges = ({s(3, 4), s(4, 5), s(5, 3)} : Finset _) := by
+        ext x; simp [cyc6345]
+      have hed012 : cyc6012.edges = ({s(0, 1), s(1, 2), s(2, 0)} : Finset _) := by
+        ext x; simp [cyc6012]
       rw [hed345] at he; rw [hed012] at he'
       revert e he he'; decide
-    have hrhs : ∑ j ∈ tourVertSet cyc6_345, tourVertInd cyc6_012 j = 0 := by
+    have hrhs : ∑ j ∈ tourVertSet cyc6345, tourVertInd cyc6012 j = 0 := by
       refine Finset.sum_eq_zero fun j hj ↦ tourVertInd_of_notMem ?_
       rw [hvis345] at hj; rw [hvis012]
       revert j hj; decide
@@ -1056,32 +1056,37 @@ end CycleCoverWitnesses
 section AlgorithmsAndBenchmarks
 
 /-- Intended-domain witnesses for local-search operations (`applyFolOp`, `heuristicRepairTour`),
-`GeneticAlgorithm`, and exact post-processing `(SEP)` optimality on `Fin 4` metric instances. -/
+smallest-prize `repairLeader` ordering, `GeneticAlgorithm` (with lazy `Greedy`, `0/1/2`-bit
+mutation, dynamic pool, and periodic 10-iteration re-evaluation), and exact post-processing `(SEP)`
+optimality on `Fin 4` metric instances. -/
 theorem exists_localSearch_and_ga_witness :
     let pool : List (SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4))) :=
-      [cyc4_012, cyc4_013, cyc4_023]
+      [cyc4012, cyc4013, cyc4023]
+    let gSpec : GreedySpec (Fin 4) := ⟨Equiv.refl _, [false]⟩
     let step : GAStepSpec (Fin 4) :=
-      ⟨[0], [0], Equiv.refl _, 2, {3}, [0, 1, 2, 3]⟩
+      ⟨[0], [0], Equiv.refl _, 2, {3}, by decide⟩
     let res := geneticAlgorithm modelWitnessInst pool [0, 1, 2, 3]
-      [[FolImprovementOp.insert 0 1 3]] 4
-      [greedyLeader modelWitnessInst (Equiv.refl _)] 0 [step]
-    (∃ h3 : 3 ∉ tourVertSet cyc4_012,
-      alg1MetricInst.FeasibleTour (applyFolOp alg1MetricInst 0 (.insert 0 1 3) cyc4_012) ∧
-      (insertVertex cyc4_012 (a := 0) (b := 1) (by rw [edges_cyc4_012]; decide) 3 h3).length =
+      [[FolImprovementOp.insert 0 1 3]] 8 1 4 [gSpec] (List.replicate 10 step)
+    let zOver : Fin 4 → ℝ := leaderSetInd ({1, 3} : Finset (Fin 4))
+    (∃ h3 : 3 ∉ tourVertSet cyc4012,
+      alg1MetricInst.FeasibleTour (applyFolOp alg1MetricInst 0 (.insert 0 1 3) cyc4012) ∧
+      (insertVertex cyc4012 (a := 0) (b := 1) (by rw [edges_cyc4012]; decide) 3 h3).length =
         4 ∧
       alg1MetricInst.tourProfit 0
-        (insertVertex cyc4_012 (a := 0) (b := 1) (by rw [edges_cyc4_012]; decide) 3 h3) = 10) ∧
+        (insertVertex cyc4012 (a := 0) (b := 1) (by rw [edges_cyc4012]; decide) 3 h3) = 10) ∧
     (alg1MetricInst.FeasibleTour
-      (heuristicRepairTour alg1MetricInst (leaderSetInd ({2} : Finset (Fin 4))) [2] cyc4_0123) ∧
+      (heuristicRepairTour alg1MetricInst (leaderSetInd ({2} : Finset (Fin 4))) [2] cyc40123) ∧
       (heuristicRepairTour alg1MetricInst (leaderSetInd ({2} : Finset (Fin 4))) [2]
-        cyc4_0123).length = 3) ∧
+        cyc40123).length = 3) ∧
+    (repairLeader modelWitnessInst (Equiv.refl _) zOver 1 = 0 ∧
+      repairLeader modelWitnessInst (Equiv.refl _) zOver 3 = 1) ∧
     (modelWitnessInst.LeaderFeasible res.1 ∧
       modelWitnessInst.optValOIGB ≤ modelWitnessInst.valueFn res.1 ∧
       res.2 ≤ modelWitnessInst.valueFn res.1 ∧
       0 < res.2 ∧
       ∃ γPost, modelWitnessInst.IsOptimalSEP res.1 γPost ∧
         modelWitnessInst.tourProfit res.1 γPost = modelWitnessInst.valueFn res.1) := by
-  intro pool step res
+  intro pool gSpec step res zOver
   have hmw_dep : modelWitnessInst.depot = (0 : Fin 4) := rfl
   have hmw_dist : ∀ e : Sym2 (Fin 4), modelWitnessInst.dist e = 1 := fun _ ↦ rfl
   have hmw_db : modelWitnessInst.distBudget = 3 := rfl
@@ -1089,30 +1094,30 @@ theorem exists_localSearch_and_ga_witness :
   have hmw_prize : ∀ v : Fin 4, modelWitnessInst.prize v = (v.val : ℝ) + 1 := fun _ ↦ rfl
   have hpool_alg1 : ∀ c ∈ pool, modelWitnessInst.FeasibleTour c := by
     intro c hc
-    have h012 : modelWitnessInst.FeasibleTour cyc4_012 := by
-      refine ⟨by rw [hmw_dep, tourVertSet_cyc4_012]; decide, ?_⟩
-      rw [OIGInstance.tourDist_def, edges_cyc4_012]
+    have h012 : modelWitnessInst.FeasibleTour cyc4012 := by
+      refine ⟨by rw [hmw_dep, tourVertSet_cyc4012]; decide, ?_⟩
+      rw [OIGInstance.tourDist_def, edges_cyc4012]
       have h1 : s((0 : Fin 4), 1) ∉ ({s(1, 2), s(2, 0)} : Finset _) := by decide
       have h2 : s((1 : Fin 4), 2) ∉ ({s(2, 0)} : Finset _) := by decide
       rw [Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_singleton,
         hmw_dist, hmw_dist, hmw_dist, hmw_db]
       norm_num
-    have h013 : modelWitnessInst.FeasibleTour cyc4_013 := by
-      refine ⟨by rw [hmw_dep, tourVertSet_cyc4_013]; decide, ?_⟩
+    have h013 : modelWitnessInst.FeasibleTour cyc4013 := by
+      refine ⟨by rw [hmw_dep, tourVertSet_cyc4013]; decide, ?_⟩
       rw [OIGInstance.tourDist_def]
-      have hed : cyc4_013.edges = ({s(0, 1), s(1, 3), s(3, 0)} : Finset _) := by
-        ext e; simp [cyc4_013]
+      have hed : cyc4013.edges = ({s(0, 1), s(1, 3), s(3, 0)} : Finset _) := by
+        ext e; simp [cyc4013]
       rw [hed]
       have h1 : s((0 : Fin 4), 1) ∉ ({s(1, 3), s(3, 0)} : Finset _) := by decide
       have h2 : s((1 : Fin 4), 3) ∉ ({s(3, 0)} : Finset _) := by decide
       rw [Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_singleton,
         hmw_dist, hmw_dist, hmw_dist, hmw_db]
       norm_num
-    have h023 : modelWitnessInst.FeasibleTour cyc4_023 := by
-      refine ⟨by rw [hmw_dep, tourVertSet_cyc4_023]; decide, ?_⟩
+    have h023 : modelWitnessInst.FeasibleTour cyc4023 := by
+      refine ⟨by rw [hmw_dep, tourVertSet_cyc4023]; decide, ?_⟩
       rw [OIGInstance.tourDist_def]
-      have hed : cyc4_023.edges = ({s(0, 2), s(2, 3), s(3, 0)} : Finset _) := by
-        ext e; simp [cyc4_023]
+      have hed : cyc4023.edges = ({s(0, 2), s(2, 3), s(3, 0)} : Finset _) := by
+        ext e; simp [cyc4023]
       rw [hed]
       have h1 : s((0 : Fin 4), 2) ∉ ({s(2, 3), s(3, 0)} : Finset _) := by decide
       have h2 : s((2 : Fin 4), 3) ∉ ({s(3, 0)} : Finset _) := by decide
@@ -1127,161 +1132,176 @@ theorem exists_localSearch_and_ga_witness :
         · exact h023
         · cases hc
   have hft_mw : modelWitnessInst.feasibleTourFinset.Nonempty :=
-    ⟨cyc4_012, (modelWitnessInst.mem_feasibleTourFinset_iff _).mpr
-      (hpool_alg1 cyc4_012 (List.mem_cons_self ..))⟩
-  have h3_notMem : (3 : Fin 4) ∉ tourVertSet cyc4_012 := by
-    rw [tourVertSet_cyc4_012]; decide
-  have hfeas012_alg1 : alg1MetricInst.FeasibleTour cyc4_012 := by
-    refine ⟨by rw [tourVertSet_cyc4_012]; decide, ?_⟩
+    ⟨cyc4012, (modelWitnessInst.mem_feasibleTourFinset_iff _).mpr
+      (hpool_alg1 cyc4012 (List.mem_cons_self ..))⟩
+  have h3_notMem : (3 : Fin 4) ∉ tourVertSet cyc4012 := by
+    rw [tourVertSet_cyc4012]; decide
+  have hfeas012_alg1 : alg1MetricInst.FeasibleTour cyc4012 := by
+    refine ⟨by rw [tourVertSet_cyc4012]; decide, ?_⟩
     rw [tourDist_alg1MetricInst]
-    have hlen : cyc4_012.length = 3 := by simp [cyc4_012]
+    have hlen : cyc4012.length = 3 := by simp [cyc4012]
     rw [hlen]; dsimp [alg1MetricInst]; norm_num
   have happly_ins :
-      alg1MetricInst.FeasibleTour (applyFolOp alg1MetricInst 0 (.insert 0 1 3) cyc4_012) :=
+      alg1MetricInst.FeasibleTour (applyFolOp alg1MetricInst 0 (.insert 0 1 3) cyc4012) :=
     applyFolOp_feasibleTour alg1MetricInst 0 (.insert 0 1 3) hfeas012_alg1
   have hlen_ins :
-      (insertVertex cyc4_012 (a := 0) (b := 1)
-        (by rw [edges_cyc4_012]; decide) 3 h3_notMem).length = 4 := by
+      (insertVertex cyc4012 (a := 0) (b := 1)
+        (by rw [edges_cyc4012]; decide) 3 h3_notMem).length = 4 := by
     rw [length_insertVertex]
-    simp [cyc4_012]
+    simp [cyc4012]
   have hprof_ins : alg1MetricInst.tourProfit 0
-      (insertVertex cyc4_012 (a := 0) (b := 1) (by rw [edges_cyc4_012]; decide) 3 h3_notMem) =
+      (insertVertex cyc4012 (a := 0) (b := 1) (by rw [edges_cyc4012]; decide) 3 h3_notMem) =
       10 := by
-    rw [tourProfit_insertVertex, OIGInstance.tourProfit_def, tourVertSet_cyc4_012,
+    rw [tourProfit_insertVertex, OIGInstance.tourProfit_def, tourVertSet_cyc4012,
       Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4))),
       Finset.sum_insert (by decide : (1 : Fin 4) ∉ ({2} : Finset (Fin 4))), Finset.sum_singleton]
     dsimp [alg1MetricInst]; norm_num
   have hrepair_feas : alg1MetricInst.FeasibleTour
-      (heuristicRepairTour alg1MetricInst (leaderSetInd ({2} : Finset (Fin 4))) [2] cyc4_0123) :=
+      (heuristicRepairTour alg1MetricInst (leaderSetInd ({2} : Finset (Fin 4))) [2] cyc40123) :=
     heuristicRepairTour_feasibleTour alg1MetricInst _ [2] feasibleTour_alg1_0123
   have hrepair_len :
       (heuristicRepairTour alg1MetricInst (leaderSetInd ({2} : Finset (Fin 4))) [2]
-        cyc4_0123).length = 3 := by
+        cyc40123).length = 3 := by
     change (heuristicRepairStep alg1MetricInst (leaderSetInd ({2} : Finset (Fin 4))) 2
-      cyc4_0123).length = 3
-    have h4 : 4 ≤ cyc4_0123.length := by simp [cyc4_0123]
-    have hmem2 : (2 : Fin 4) ∈ tourVertSet cyc4_0123 := by
-      rw [tourVertSet_cyc4_0123]; decide
+      cyc40123).length = 3
+    have h4 : 4 ≤ cyc40123.length := by simp [cyc40123]
+    have hmem2 : (2 : Fin 4) ∈ tourVertSet cyc40123 := by
+      rw [tourVertSet_cyc40123]; decide
     have hz2 : leaderSetInd ({2} : Finset (Fin 4)) 2 = 1 :=
       leaderSetInd_of_mem (Finset.mem_singleton_self 2)
     have hcond : (2 : Fin 4) ≠ alg1MetricInst.depot ∧
         leaderSetInd ({2} : Finset (Fin 4)) 2 = 1 ∧
-        4 ≤ cyc4_0123.length ∧ (2 : Fin 4) ∈ tourVertSet cyc4_0123 :=
+        4 ≤ cyc40123.length ∧ (2 : Fin 4) ∈ tourVertSet cyc40123 :=
       ⟨by dsimp [alg1MetricInst]; decide, hz2, h4, hmem2⟩
     have hdist_le : alg1MetricInst.dist
-        s(Classical.choose (exists_two_neighbors_in_cycle cyc4_0123 hcond.2.2.2),
+        s(Classical.choose (exists_two_neighbors_in_cycle cyc40123 hcond.2.2.2),
           Classical.choose (Classical.choose_spec
-            (exists_two_neighbors_in_cycle cyc4_0123 hcond.2.2.2))) ≤
+            (exists_two_neighbors_in_cycle cyc40123 hcond.2.2.2))) ≤
         alg1MetricInst.dist
-          s(Classical.choose (exists_two_neighbors_in_cycle cyc4_0123 hcond.2.2.2), 2) +
+          s(Classical.choose (exists_two_neighbors_in_cycle cyc40123 hcond.2.2.2), 2) +
         alg1MetricInst.dist
           s(2, Classical.choose (Classical.choose_spec
-            (exists_two_neighbors_in_cycle cyc4_0123 hcond.2.2.2))) := by
+            (exists_two_neighbors_in_cycle cyc40123 hcond.2.2.2))) := by
       have hspec := Classical.choose_spec (Classical.choose_spec
-        (exists_two_neighbors_in_cycle cyc4_0123 hcond.2.2.2))
+        (exists_two_neighbors_in_cycle cyc40123 hcond.2.2.2))
       dsimp [alg1MetricInst]
       rw [unitMetricDist4_non_diag hspec.1, unitMetricDist4_non_diag hspec.2.1,
         unitMetricDist4_non_diag hspec.2.2.1.symm]
       norm_num
     rw [heuristicRepairStep_eq_shortcut alg1MetricInst (leaderSetInd ({2} : Finset (Fin 4)))
-      2 cyc4_0123 hcond hdist_le, length_shortcutVertex]
-    have hlen4 : cyc4_0123.length = 4 := by simp [cyc4_0123]
+      2 cyc40123 hcond hdist_le, length_shortcutVertex]
+    have hlen4 : cyc40123.length = 4 := by simp [cyc40123]
     omega
-  have hpop : ∀ z ∈ [greedyLeader modelWitnessInst (Equiv.refl _)],
-      modelWitnessInst.LeaderFeasible z := fun z hz ↦ by
-    rw [List.mem_singleton] at hz
-    subst hz
-    exact greedyLeader_leaderFeasible modelWitnessInst _
-  have hga := geneticAlgorithm_bilevel_feasible_and_upper_bound modelWitnessInst hpool_alg1
-    [0, 1, 2, 3] [[FolImprovementOp.insert 0 1 3]] 4 hpop
-    modelWitnessInst.leaderFeasible_zero [step]
+  have hzOver_bin : Optimization.IsBinaryVec zOver := isBinaryVec_leaderSetInd _
+  have hzOver_rep_feas := repairLeader_leaderFeasible modelWitnessInst (Equiv.refl _) hzOver_bin
+  have hrep_sum_ge1 : 1 ≤ ∑ u : Fin 4,
+      repairLeader modelWitnessInst (Equiv.refl _) zOver u := by
+    refine one_le_sum_repairLeader modelWitnessInst (by rw [hmw_lb]) (Equiv.refl _) hzOver_bin ?_
+    have hz1 : zOver 1 = 1 := leaderSetInd_of_mem (by decide)
+    have hz3 : zOver 3 = 1 := leaderSetInd_of_mem (by decide)
+    have hle_sub : ∑ u ∈ ({1, 3} : Finset (Fin 4)), zOver u ≤ ∑ u : Fin 4, zOver u :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
+        fun u _ _ ↦ (hzOver_bin u).nonneg
+    rw [Finset.sum_pair (by decide : (1 : Fin 4) ≠ 3), hz1, hz3] at hle_sub
+    linarith
+  have hrep_0 : repairLeader modelWitnessInst (Equiv.refl _) zOver 0 = 0 :=
+    repairLeader_eq_zero_of_eq_zero modelWitnessInst (Equiv.refl _) zOver
+      (leaderSetInd_of_notMem (by decide))
+  have hrep_2 : repairLeader modelWitnessInst (Equiv.refl _) zOver 2 = 0 :=
+    repairLeader_eq_zero_of_eq_zero modelWitnessInst (Equiv.refl _) zOver
+      (leaderSetInd_of_notMem (by decide))
+  have hrep_13 : repairLeader modelWitnessInst (Equiv.refl _) zOver 1 = 0 ∧
+      repairLeader modelWitnessInst (Equiv.refl _) zOver 3 = 1 := by
+    have hsum_eq : ∑ u : Fin 4, repairLeader modelWitnessInst (Equiv.refl _) zOver u =
+        repairLeader modelWitnessInst (Equiv.refl _) zOver 1 +
+          repairLeader modelWitnessInst (Equiv.refl _) zOver 3 := by
+      rw [Fin.sum_univ_four, hrep_0, hrep_2]; ring
+    have hsum_le1 : ∑ u : Fin 4, repairLeader modelWitnessInst (Equiv.refl _) zOver u ≤ 1 := by
+      simpa [hmw_lb] using hzOver_rep_feas.2
+    rcases hzOver_rep_feas.1 1 with h1_0 | h1_1
+    · refine ⟨h1_0, ?_⟩
+      rcases hzOver_rep_feas.1 3 with h3_0 | h3_1
+      · linarith
+      · exact h3_1
+    · rcases hzOver_rep_feas.1 3 with h3_0 | h3_1
+      · exfalso
+        have hpr := repairLeader_drops_smallest_prize modelWitnessInst (Equiv.refl _) hzOver_bin
+          (leaderSetInd_of_mem (by decide : (3 : Fin 4) ∈ ({1, 3} : Finset (Fin 4))))
+          (leaderSetInd_of_mem (by decide : (1 : Fin 4) ∈ ({1, 3} : Finset (Fin 4)))) h3_0 h1_1
+        rw [hmw_prize, hmw_prize] at hpr; norm_num at hpr
+      · linarith
+  have hga := geneticAlgorithm_bilevel_feasible_and_upper_bound modelWitnessInst hft_mw hpool_alg1
+    [0, 1, 2, 3] [[FolImprovementOp.insert 0 1 3]] 8 1 4 [gSpec] (List.replicate 10 step)
   have hres_pos : 0 < res.2 := by
-    have hest_pos : ∀ z : Fin 4 → ℝ, modelWitnessInst.LeaderFeasible z →
-        0 < estimateObjective modelWitnessInst z pool [0, 1, 2, 3]
-          [[FolImprovementOp.insert 0 1 3]] := by
-      intro z hz
-      let evalTour : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) → ℝ := fun c ↦
-        modelWitnessInst.tourProfit z
-          (improveTourForEstimate modelWitnessInst z [[FolImprovementOp.insert 0 1 3]]
-            (heuristicRepairTour modelWitnessInst z [0, 1, 2, 3] c))
-      have hc0_prof : 0 < evalTour cyc4_012 := by
-        dsimp only [evalTour]
-        have hlen3 : cyc4_012.length < 4 := by simp [cyc4_012]
-        have hrep0 : heuristicRepairTour modelWitnessInst z [0, 1, 2, 3] cyc4_012 = cyc4_012 := by
-          change ([0, 1, 2, 3] : List _).foldl
-            (fun c i ↦ heuristicRepairStep modelWitnessInst z i c) cyc4_012 = cyc4_012
-          simp only [List.foldl_cons, List.foldl_nil]
-          rw [heuristicRepairStep_eq_self_of_len_lt4 _ _ _ hlen3,
-            heuristicRepairStep_eq_self_of_len_lt4 _ _ _ hlen3,
-            heuristicRepairStep_eq_self_of_len_lt4 _ _ _ hlen3,
-            heuristicRepairStep_eq_self_of_len_lt4 _ _ _ hlen3]
-        have himp0 : improveTourForEstimate modelWitnessInst z [[FolImprovementOp.insert 0 1 3]]
-            cyc4_012 = cyc4_012 := by
-          change [FolImprovementOp.insert (0 : Fin 4) 1 3].foldl
-            (fun c' op ↦ applyFolOp modelWitnessInst z op c') cyc4_012 = cyc4_012
-          simp only [List.foldl_cons, List.foldl_nil]
-          have hmem_e : s((0 : Fin 4), 1) ∈ cyc4_012.edges := by
-            rw [edges_cyc4_012]; decide
-          have hdist4 : ¬ modelWitnessInst.tourDist
-              (insertVertex cyc4_012 hmem_e 3 h3_notMem) ≤ modelWitnessInst.distBudget := by
-            have hlen4 : (insertVertex cyc4_012 hmem_e 3 h3_notMem).length = 4 := by
-              rw [length_insertVertex]; simp [cyc4_012]
-            have htd :
-                modelWitnessInst.tourDist (insertVertex cyc4_012 hmem_e 3 h3_notMem) = 4 := by
-              rw [OIGInstance.tourDist_def]
-              have hconst : ∑ e ∈ (insertVertex cyc4_012 hmem_e 3 h3_notMem).edges,
-                  modelWitnessInst.dist e =
-                  ∑ _ ∈ (insertVertex cyc4_012 hmem_e 3 h3_notMem).edges, (1 : ℝ) :=
-                Finset.sum_congr rfl fun e _ ↦ hmw_dist e
-              rw [hconst, Finset.sum_const, nsmul_eq_mul, mul_one,
-                ← SimpleGraph.SimpleCycle.length_def, hlen4]
-              norm_num
-            rw [htd, hmw_db]; norm_num
-          exact applyFolOp_insert_eq_self modelWitnessInst z 0 1 3 cyc4_012 hmem_e h3_notMem
-            hdist4
-        rw [hrep0, himp0, OIGInstance.tourProfit_def, tourVertSet_cyc4_012]
-        have hsum_z : z 0 + z 1 + z 2 ≤ 1 := by
-          have hnonneg : ∀ v : Fin 4, 0 ≤ z v := fun v ↦ (hz.1 v).nonneg
-          have hsub : ∑ v ∈ ({0, 1, 2} : Finset (Fin 4)), z v ≤ ∑ v : Fin 4, z v :=
-            Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun v _ _ ↦ hnonneg v
-          have hbud := hz.2
-          rw [hmw_lb] at hbud
-          have h012 : ∑ v ∈ ({0, 1, 2} : Finset (Fin 4)), z v = z 0 + z 1 + z 2 := by
-            rw [Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4))),
-              Finset.sum_insert (by decide : (1 : Fin 4) ∉ ({2} : Finset (Fin 4))),
-              Finset.sum_singleton]
-            ring
-          linarith
-        have h13 : (1 - z 0) + (1 - z 1) + (1 - z 2) ≥ 2 := by linarith
-        have hnonneg0 : 0 ≤ 1 - z 0 := sub_nonneg.mpr (hz.1 0).le_one
-        have hnonneg1 : 0 ≤ 1 - z 1 := sub_nonneg.mpr (hz.1 1).le_one
-        have hnonneg2 : 0 ≤ 1 - z 2 := sub_nonneg.mpr (hz.1 2).le_one
-        have hexp : ∑ v ∈ ({0, 1, 2} : Finset (Fin 4)),
-            modelWitnessInst.prize v * (1 - z v) =
-            1 * (1 - z 0) + 2 * (1 - z 1) + 3 * (1 - z 2) := by
-          simp_rw [hmw_prize]
-          rw [Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4))),
-            Finset.sum_insert (by decide : (1 : Fin 4) ∉ ({2} : Finset (Fin 4))),
-            Finset.sum_singleton]
-          norm_num; ring
-        rw [hexp]
-        linarith
-      change (pool.map evalTour).foldl max 0 > 0
-      dsimp only [pool, List.map_cons, List.foldl_cons]
-      have hfold_mono : ∀ (l : List ℝ) (a : ℝ), a ≤ l.foldl max a := by
-        intro l; induction l with
-        | nil => intro a; exact le_rfl
-        | cons x _ ih => intro a; exact (le_max_left a x).trans (ih (max a x))
-      exact lt_of_lt_of_le (lt_of_lt_of_le hc0_prof (le_max_right 0 (evalTour cyc4_012)))
-        (hfold_mono _ _)
-    exact hest_pos res.1 hga.1
+    refine lt_of_lt_of_le (b := (2 : ℝ)) (by norm_num) ?_
+    refine geneticAlgorithm_lower_bound_of_mem_initPool modelWitnessInst hft_mw hpool_alg1
+      [0, 1, 2, 3] [[FolImprovementOp.insert 0 1 3]] 8 1 4 [gSpec] (List.replicate 10 step)
+      (c₀ := cyc4012) (List.mem_cons_self ..) fun z hz ↦ ?_
+    have hlen3 : cyc4012.length < 4 := by simp [cyc4012]
+    have hrep0 : heuristicRepairTour modelWitnessInst z [0, 1, 2, 3] cyc4012 = cyc4012 := by
+      change ([0, 1, 2, 3] : List _).foldl
+        (fun c i ↦ heuristicRepairStep modelWitnessInst z i c) cyc4012 = cyc4012
+      simp only [List.foldl_cons, List.foldl_nil]
+      rw [heuristicRepairStep_eq_self_of_len_lt4 _ _ _ hlen3,
+        heuristicRepairStep_eq_self_of_len_lt4 _ _ _ hlen3,
+        heuristicRepairStep_eq_self_of_len_lt4 _ _ _ hlen3,
+        heuristicRepairStep_eq_self_of_len_lt4 _ _ _ hlen3]
+    have himp0 : improveTourForEstimate modelWitnessInst z [[FolImprovementOp.insert 0 1 3]]
+        cyc4012 = cyc4012 := by
+      change [FolImprovementOp.insert (0 : Fin 4) 1 3].foldl
+        (fun c' op ↦ applyFolOp modelWitnessInst z op c') cyc4012 = cyc4012
+      simp only [List.foldl_cons, List.foldl_nil]
+      have hmem_e : s((0 : Fin 4), 1) ∈ cyc4012.edges := by
+        rw [edges_cyc4012]; decide
+      have hdist4 : ¬ modelWitnessInst.tourDist
+          (insertVertex cyc4012 hmem_e 3 h3_notMem) ≤ modelWitnessInst.distBudget := by
+        have hlen4 : (insertVertex cyc4012 hmem_e 3 h3_notMem).length = 4 := by
+          rw [length_insertVertex]; simp [cyc4012]
+        have htd :
+            modelWitnessInst.tourDist (insertVertex cyc4012 hmem_e 3 h3_notMem) = 4 := by
+          rw [OIGInstance.tourDist_def]
+          have hconst : ∑ e ∈ (insertVertex cyc4012 hmem_e 3 h3_notMem).edges,
+              modelWitnessInst.dist e =
+              ∑ _ ∈ (insertVertex cyc4012 hmem_e 3 h3_notMem).edges, (1 : ℝ) :=
+            Finset.sum_congr rfl fun e _ ↦ hmw_dist e
+          rw [hconst, Finset.sum_const, nsmul_eq_mul, mul_one,
+            ← SimpleGraph.SimpleCycle.length_def, hlen4]
+          norm_num
+        rw [htd, hmw_db]; norm_num
+      exact applyFolOp_insert_eq_self modelWitnessInst z 0 1 3 cyc4012 hmem_e h3_notMem hdist4
+    rw [hrep0, himp0, OIGInstance.tourProfit_def, tourVertSet_cyc4012]
+    have hsum_z : z 0 + z 1 + z 2 ≤ 1 := by
+      have hnonneg : ∀ v : Fin 4, 0 ≤ z v := fun v ↦ (hz.1 v).nonneg
+      have hsub : ∑ v ∈ ({0, 1, 2} : Finset (Fin 4)), z v ≤ ∑ v : Fin 4, z v :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun v _ _ ↦ hnonneg v
+      have hbud := hz.2
+      rw [hmw_lb] at hbud
+      have h012 : ∑ v ∈ ({0, 1, 2} : Finset (Fin 4)), z v = z 0 + z 1 + z 2 := by
+        rw [Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4))),
+          Finset.sum_insert (by decide : (1 : Fin 4) ∉ ({2} : Finset (Fin 4))),
+          Finset.sum_singleton]
+        ring
+      linarith
+    have hnonneg0 : 0 ≤ 1 - z 0 := sub_nonneg.mpr (hz.1 0).le_one
+    have hnonneg1 : 0 ≤ 1 - z 1 := sub_nonneg.mpr (hz.1 1).le_one
+    have hnonneg2 : 0 ≤ 1 - z 2 := sub_nonneg.mpr (hz.1 2).le_one
+    have hexp : ∑ v ∈ ({0, 1, 2} : Finset (Fin 4)),
+        modelWitnessInst.prize v * (1 - z v) =
+        1 * (1 - z 0) + 2 * (1 - z 1) + 3 * (1 - z 2) := by
+      simp_rw [hmw_prize]
+      rw [Finset.sum_insert (by decide : (0 : Fin 4) ∉ ({1, 2} : Finset (Fin 4))),
+        Finset.sum_insert (by decide : (1 : Fin 4) ∉ ({2} : Finset (Fin 4))),
+        Finset.sum_singleton]
+      norm_num; ring
+    rw [hexp]
+    linarith
   obtain ⟨γPost, hpost⟩ := modelWitnessInst.exists_isOptimalSEP hft_mw res.1
   have hpost_prof : modelWitnessInst.tourProfit res.1 γPost = modelWitnessInst.valueFn res.1 :=
     ((modelWitnessInst.isOptimalSEP_iff_tourProfit_eq_valueFn hft_mw res.1 γPost).mp hpost).2
-  exact ⟨⟨h3_notMem, happly_ins, hlen_ins, hprof_ins⟩, ⟨hrepair_feas, hrepair_len⟩,
+  exact ⟨⟨h3_notMem, happly_ins, hlen_ins, hprof_ins⟩, ⟨hrepair_feas, hrepair_len⟩, hrep_13,
     ⟨hga.1, hga.2.1, hga.2.2, hres_pos, ⟨γPost, hpost, hpost_prof⟩⟩⟩
 
-private def cyc5_012 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 5)) :=
+private def cyc5012 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 5)) :=
   SimpleGraph.SimpleCycle.ofWalk
     (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 5)).Adj 0 1)
       (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 5)).Adj 1 2)
@@ -1323,17 +1343,17 @@ theorem exists_tsplib_fst_witness :
     norm_num
   have hdep_inst : inst.depot = (0 : Fin 5) := rfl
   have hdist_inst : ∀ e, inst.dist e = if e.IsDiag then 0 else 1 := fun _ ↦ rfl
-  have hvis : tourVertSet cyc5_012 = ({0, 1, 2} : Finset (Fin 5)) := by
+  have hvis : tourVertSet cyc5012 = ({0, 1, 2} : Finset (Fin 5)) := by
     ext v
-    simp only [mem_tourVertSet_iff, cyc5_012, SimpleGraph.SimpleCycle.mem_edges_ofWalk_iff,
+    simp only [mem_tourVertSet_iff, cyc5012, SimpleGraph.SimpleCycle.mem_edges_ofWalk_iff,
       SimpleGraph.Walk.edges_cons, SimpleGraph.Walk.edges_nil, List.mem_cons,
       List.not_mem_nil, or_false]
     fin_cases v <;> decide
-  have hfeas : inst.FeasibleTour cyc5_012 := by
+  have hfeas : inst.FeasibleTour cyc5012 := by
     refine ⟨by rw [hdep_inst, hvis]; decide, ?_⟩
     rw [OIGInstance.tourDist_def]
-    have hed : cyc5_012.edges = ({s(0, 1), s(1, 2), s(2, 0)} : Finset (Sym2 (Fin 5))) := by
-      ext e; simp [cyc5_012]
+    have hed : cyc5012.edges = ({s(0, 1), s(1, 2), s(2, 0)} : Finset (Sym2 (Fin 5))) := by
+      ext e; simp [cyc5012]
     rw [hed]
     have h1 : s((0 : Fin 5), 1) ∉ ({s(1, 2), s(2, 0)} : Finset _) := by decide
     have h2 : s((1 : Fin 5), 2) ∉ ({s(2, 0)} : Finset _) := by decide
@@ -1342,7 +1362,7 @@ theorem exists_tsplib_fst_witness :
     simp only [Sym2.mk_isDiag_iff, Fin.isValue, Fin.reduceEq, ↓reduceIte]
     norm_num
   have hft : inst.feasibleTourFinset.Nonempty :=
-    ⟨cyc5_012, (inst.mem_feasibleTourFinset_iff _).mpr hfeas⟩
+    ⟨cyc5012, (inst.mem_feasibleTourFinset_iff _).mpr hfeas⟩
   exact ⟨hp0, hp1, hp2, hp3, hp4, hdb, hft, (inst.oigs_models_oig hft).1,
     exists_isOptimalSEP_preprocRepaired inst hft 0⟩
 

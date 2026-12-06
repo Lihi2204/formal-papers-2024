@@ -42,10 +42,10 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 1. **1D smooth bump functions (`ContDiffBump`)**: `ballBump` (cutoff on $[-1, 1]$ inside $[-2, 2]$)
    and `annulusBump` (symmetric cutoff supported inside $\{x : 1/2 < |x| < 1\}$, equal to $1$ on
    $\{x : 1/2 + \eta \le |x| \le 1 - \eta\}$, with $1 - 4\eta \le \int w \le 1$).
-2. **1D Fourier transform & rapid decay (`\eqref{decay}`)**: `fourier1D`, `fourier1D_zero`,
+2. **1D Fourier transform & rapid decay (Eq. (2.6))**: `fourier1D`, `fourier1D_zero`,
    `norm_fourier1D_le`, `fourier1D_decay`, and `fourier1D_decay_of_ne_zero`.
-3. **Dual rectangles, periodized product bumps, and Poisson summation (`\eqref{AnStar}`,
-   `\eqref{decay2}`)**: `dualRect`, `rectBump`, `periodized1D`, `periodizedRectBump`,
+3. **Dual rectangles, periodized product bumps, and Poisson summation (Eq. (2.8),
+   Eq. (2.7))**: `dualRect`, `rectBump`, `periodized1D`, `periodizedRectBump`,
    `periodizedCoeff`, `periodizedRectBump_eq_tsum`, `periodizedRectBump_eq_tsum_fourier`,
    `lebesgueCubeIntegral_periodizedRectBump`, `integral_periodizedRectBump_sub_lebesgue`,
    `norm_periodizedCoeff_decay`, and `Real.distInt` pointwise domination/annulus-vanishing bounds.
@@ -69,9 +69,8 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1083–1140 (§2.4
-`\label{sec: rectangle}`) and the elementary divisor bound $d(n) \ll_\varepsilon n^\varepsilon$
-used in Sections 3 and 4.
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1083–1140 (§2.4) and the
+elementary divisor bound $d(n) \ll_\varepsilon n^\varepsilon$ used in Sections 3 and 4.
 -/
 
 open Filter Function MeasureTheory Measure Metric Set
@@ -326,7 +325,7 @@ public theorem integral_annulusBump_pos {η : ℝ} (hη0 : 0 < η) (hη1 : η < 
     0 < ∫ x : ℝ, annulusBump η hη0 hη1 x := by
   linarith [le_integral_annulusBump hη0 hη1]
 
-/-! ### 1D Fourier transform and rapid decay (`\eqref{decay}`) -/
+/-! ### 1D Fourier transform and rapid decay (Eq. (2.6)) -/
 
 /-- One-dimensional Fourier transform $\hat{w}(\xi) = \int_{\mathbb{R}} w(x) e(-\xi x)\,\mathrm{d}x$
 for $w : \mathbb{R} \to \mathbb{R}$ and $\xi \in \mathbb{R}$. -/
@@ -379,7 +378,7 @@ private lemma fourier_complexSchwartz_apply {w : ℝ → ℝ}
   rw [SchwartzMap.fourier_coe]
   exact fourier_complex_eq_fourier1D w ξ
 
-/-- **Rapid polynomial decay of $\hat{w}$ (`\eqref{decay}`)**: for every smooth compactly
+/-- **Rapid polynomial decay of $\hat{w}$ (Eq. (2.6))**: for every smooth compactly
 supported $w : \mathbb{R} \to \mathbb{R}$ and $L \in \mathbb{N}$, there exists $C > 0$ such
 that $|\hat{w}(\xi)| \le C (1 + |\xi|)^{-L}$ for all $\xi \in \mathbb{R}$. -/
 public theorem fourier1D_decay (w : ℝ → ℝ) (hw_smooth : ContDiff ℝ ∞ w)
@@ -463,7 +462,7 @@ public theorem periodized1D_def (w : ℝ → ℝ) (y : ℝ) (n : ℕ) (d : ℝ) 
   rw [periodized1D]
 
 /-- Periodized rectangular indicator $A^*_n(\mathbf{x}; \mathbf{d}) =
-\prod_{j=1}^k \sum_{a_j \in \mathbb{Z}} w((x_j - (a_j + y_j)/n)/d_j)$ (`\eqref{AnStar}`). -/
+\prod_{j=1}^k \sum_{a_j \in \mathbb{Z}} w((x_j - (a_j + y_j)/n)/d_j)$ (Eq. (2.8)). -/
 public noncomputable def periodizedRectBump {k : ℕ} (w : ℝ → ℝ) (y : Fin k → ℝ) (n : ℕ)
     (d : Fin k → ℝ) (x : Fin k → ℝ) : ℝ :=
   ∏ j : Fin k, periodized1D w (y j) n (d j) (x j)
@@ -688,7 +687,7 @@ private lemma prod_tsum_pi_of_summable_norm {α : Type*} [NormedCommRing α] [No
       refine tsum_congr fun p ↦ ?_
       simp only [splitFinSucc_zero, splitFinSucc_succ, Fin.prod_univ_succ]
 
-/-- **Multi-dimensional lattice sum identity (`\eqref{AnStar}`)**:
+/-- **Multi-dimensional lattice sum identity (Eq. (2.8))**:
 $A^*_n(\mathbf{x}; \mathbf{d}) = \sum_{\mathbf{a} \in \mathbb{Z}^k}
 w_{\mathcal{R}(\mathbf{d})}\!\left(\mathbf{x} - \frac{\mathbf{a} + \mathbf{y}}{n}\right)$. -/
 public theorem periodizedRectBump_eq_tsum {k : ℕ} {w : ℝ → ℝ} (hw_supp : HasCompactSupport w)
@@ -850,7 +849,7 @@ private lemma periodized1D_eq_tsum_fourier {w : ℝ → ℝ} (hw_smooth : ContDi
     obtain ⟨r, rfl⟩ := hdvd
     exact ⟨⟨r, by simp [Function.mem_support, hξ.1, stdAddChar_eq_exp]⟩, rfl⟩
 
-/-- Fourier coefficient of $A^*_n(\cdot; \mathbf{d})$ (`\eqref{decay2}` normalization):
+/-- Fourier coefficient of $A^*_n(\cdot; \mathbf{d})$ (Eq. (2.7) normalization):
 supported on $(n\mathbb{Z})^k$, where it equals
 $n^k \prod_{j=1}^k d_j \hat{w}(d_j \xi_j) e(-\boldsymbol{\xi} \cdot \mathbf{y} / n)$. -/
 public noncomputable def periodizedCoeff {k : ℕ} (w : ℝ → ℝ) (y : Fin k → ℝ) (n : ℕ)
@@ -1173,7 +1172,7 @@ public theorem integral_periodizedRectBump_sub_lebesgue {k : ℕ} {w : ℝ → �
     lebesgueCubeIntegral_periodizedRectBump hw_smooth.continuous hw_supp hn hd y]
   push_cast; ring
 
-/-- **Off-dual-box rapid decay of Fourier coefficients (`\eqref{decay2}`)**:
+/-- **Off-dual-box rapid decay of Fourier coefficients (Eq. (2.7))**:
 for any $L \in \mathbb{N}$, there exists $C > 0$ such that whenever $n \ge 1$, $d_j > 0$,
 $t \ge 1$, and $\boldsymbol{\xi} \notin t \mathcal{R}^\vee(\mathbf{d})$,
 $|\widehat{A^*_n}(\boldsymbol{\xi})| \le C t^{-L} n^k \prod_{j=1}^k d_j$. -/

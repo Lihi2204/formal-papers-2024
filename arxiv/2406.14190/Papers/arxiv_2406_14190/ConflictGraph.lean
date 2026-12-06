@@ -83,12 +83,12 @@ variable {V : Type*}
 
 /-- The three extended resolution clauses defining `z ↔ a ∧ b`:
 `¬z ∨ a`, `¬z ∨ b`, and `¬a ∨ ¬b ∨ z` (`main.tex:371-374, 394`). -/
-@[expose] def extAndClauses (z : V) (a b : Literal V) : CNF V :=
+@[expose, nolint defsWithUnderscore] def extAndClauses (z : V) (a b : Literal V) : CNF V :=
   [[(z, false), a], [(z, false), b], [a.negate, b.negate, (z, true)]]
 
 /-- The three extended resolution clauses defining `z ↔ a ∨ b`:
 `¬a ∨ z`, `¬b ∨ z`, and `¬z ∨ a ∨ b` (`main.tex:297, 1037`). -/
-@[expose] def extOrClauses (z : V) (a b : Literal V) : CNF V :=
+@[expose, nolint defsWithUnderscore] def extOrClauses (z : V) (a b : Literal V) : CNF V :=
   [[a.negate, (z, true)], [b.negate, (z, true)], [(z, false), a, b]]
 
 /-- The first clause `¬z ∨ a` belongs to `extAndClauses z a b`. -/
@@ -187,7 +187,7 @@ theorem satisfiable_append_extOrClauses_iff {φ : CNF V} {z : V}
 
 /-- **Literal Block Distance (LBD)** of a clause `c` under decision-level assignment `levelOf`:
 the number of distinct decision levels among the literals of `c` (`main.tex:284-285`). -/
-@[expose] def lbd (levelOf : V → ℕ) (c : Clause V) : ℕ :=
+@[expose, nolint defsWithUnderscore] def lbd (levelOf : V → ℕ) (c : Clause V) : ℕ :=
   (c.map fun l => levelOf l.1).toFinset.card
 
 end ExtendedResolutionDefs
@@ -234,15 +234,19 @@ unit-propagation steps at the current decision level, and a falsified `conflictC
 
 namespace ConflictGraph
 
+attribute [nolint defsWithUnderscore]
+  formula prevLits decisionLit propTrail conflictClause
+
 variable {V : Type*}
 
 /-- The list of literals assigned at the current decision level, starting with `decisionLit`. -/
-@[expose] def currentLits (cg : ConflictGraph V) : List (Literal V) :=
+@[expose, nolint defsWithUnderscore] def currentLits (cg : ConflictGraph V) : List (Literal V) :=
   cg.decisionLit :: cg.propTrail.map Prod.fst
 
 /-- The current-decision-level implication digraph on `Option (Literal V)`, where `some l`
 denotes literal `l` and `none` denotes the conflict vertex `⊥` (`main.tex:203`). -/
-@[expose] def digraph (cg : ConflictGraph V) : Digraph (Option (Literal V)) where
+@[expose, nolint defsWithUnderscore]
+def digraph (cg : ConflictGraph V) : Digraph (Option (Literal V)) where
   Adj u v := match u, v with
     | some l₁, some l₂ =>
         l₁ ∈ cg.currentLits ∧ ∃ p ∈ cg.propTrail, p.1 = l₂ ∧ l₁.negate ∈ p.2 ∧ l₁ ≠ l₂
@@ -251,7 +255,8 @@ denotes literal `l` and `none` denotes the conflict vertex `⊥` (`main.tex:203`
 
 /-- `y` is a previous-decision-level antecedent of vertex `v` in the conflict graph
 (`main.tex:203, 397-403`). -/
-@[expose] def prevAntecedent (cg : ConflictGraph V) (y : Literal V)
+@[expose, nolint defsWithUnderscore]
+def prevAntecedent (cg : ConflictGraph V) (y : Literal V)
     (v : Option (Literal V)) : Prop :=
   y ∈ cg.prevLits ∧ match v with
     | some l => ∃ p ∈ cg.propTrail, p.1 = l ∧ y.negate ∈ p.2
@@ -260,7 +265,7 @@ denotes literal `l` and `none` denotes the conflict vertex `⊥` (`main.tex:203`
 /-- No directed edge leaves the conflict node `none` (`⊥`). -/
 theorem not_digraph_adj_none (cg : ConflictGraph V) (v : Option (Literal V)) :
     ¬ cg.digraph.Adj none v :=
-  id
+  fun (h : cg.digraph.Adj none v) => h
 
 /-- Every target of an edge in `cg.digraph` is either a current-DL literal or `none` (`⊥`). -/
 theorem digraph_adj_mem_target (cg : ConflictGraph V) {u v : Option (Literal V)}
@@ -276,12 +281,12 @@ theorem digraph_adj_mem_target (cg : ConflictGraph V) {u v : Option (Literal V)}
 /-- Adjacency characterization between two literal vertices in `cg.digraph`. -/
 theorem digraph_adj_some_iff (cg : ConflictGraph V) (l₁ l₂ : Literal V) :
     cg.digraph.Adj (some l₁) (some l₂) ↔
-      l₁ ∈ cg.currentLits ∧ ∃ p ∈ cg.propTrail, p.1 = l₂ ∧ l₁.negate ∈ p.2 ∧ l₁ ≠ l₂ :=
-  Iff.rfl
+      l₁ ∈ cg.currentLits ∧ ∃ p ∈ cg.propTrail, p.1 = l₂ ∧ l₁.negate ∈ p.2 ∧ l₁ ≠ l₂ := by rfl
 
 /-- Chronological rank of a vertex in `cg.digraph`: `0` for `some decisionLit`, `i + 1` for
 `some (propTrail[i]).1`, `propTrail.length + 1` for `none` (`⊥`), and `propTrail.length + 2`
 otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def rank (cg : ConflictGraph V) (v : Option (Literal V)) : ℕ :=
   match v with
   | none => cg.propTrail.length + 1
@@ -416,7 +421,7 @@ theorem digraph_nodup_of_isChain (cg : ConflictGraph V) {w : List (Option (Liter
 
 /-- A Unique Implication Point (UIP) of `cg`: a current-decision-level literal through which
 every path from `decisionLit` to `⊥` must pass (`main.tex:283`). -/
-@[expose] def IsUIP (cg : ConflictGraph V) (u : Literal V) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsUIP (cg : ConflictGraph V) (u : Literal V) : Prop :=
   u ∈ cg.currentLits ∧ IsOneVertexDominator cg.digraph (some cg.decisionLit) none (some u)
 
 /-- The decision literal is always a UIP. -/
@@ -425,13 +430,15 @@ theorem isUIP_decisionLit (cg : ConflictGraph V) : cg.IsUIP cg.decisionLit :=
 
 /-- The First Unique Implication Point (1UIP): the UIP closest to `⊥`, i.e. of maximum
 chronological rank (`main.tex:283`). -/
-@[expose] def IsFirstUIP (cg : ConflictGraph V) (f : Literal V) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsFirstUIP (cg : ConflictGraph V) (f : Literal V) : Prop :=
   cg.IsUIP f ∧ ∀ u, cg.IsUIP u → cg.rank (some u) ≤ cg.rank (some f)
 
 /-- A Dual Implication Point (DIP) of `cg`: a pair `{a, b}` of distinct current-decision-level
 literals, neither of which is a UIP, such that every path from `decisionLit` to `⊥` passes
 through `a` or `b` (`main.tex:321-327`). -/
-@[expose] def IsDIP (cg : ConflictGraph V) (a b : Literal V) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsDIP (cg : ConflictGraph V) (a b : Literal V) : Prop :=
   a ∈ cg.currentLits ∧ b ∈ cg.currentLits ∧ a ≠ b ∧ ¬ cg.IsUIP a ∧ ¬ cg.IsUIP b ∧
     ∀ p, cg.digraph.IsDipath (some cg.decisionLit) none p → some a ∈ p ∨ some b ∈ p
 
@@ -482,50 +489,59 @@ namespace ConflictGraph
 
 /-- Current-DL vertices in the 1UIP conflict side: vertices that can reach `⊥` without passing
 through `f` (`main.tex:283-284`). -/
-@[expose] def inUIPRegion (cg : ConflictGraph V) (f : Literal V)
+@[expose, nolint defsWithUnderscore]
+def inUIPRegion (cg : ConflictGraph V) (f : Literal V)
     (v : Option (Literal V)) : Prop :=
   ∃ p, cg.digraph.IsDipath v none p ∧ some f ∉ p
 
 /-- Current-DL vertices strictly after the DIP `{a, b}`: vertices that can reach `⊥` without
 passing through `a` or `b` (`main.tex:401-403`). -/
-@[expose] def inPostRegion (cg : ConflictGraph V) (a b : Literal V)
+@[expose, nolint defsWithUnderscore]
+def inPostRegion (cg : ConflictGraph V) (a b : Literal V)
     (v : Option (Literal V)) : Prop :=
   ∃ p, cg.digraph.IsDipath v none p ∧ some a ∉ p ∧ some b ∉ p
 
 /-- Current-DL vertices strictly after `f` and no later than the DIP `{a, b}`: vertices `≠ some f`
 that can reach `a` or `b` without passing through `f` (`main.tex:397-399`). -/
-@[expose] def inPreRegion (cg : ConflictGraph V) (f a b : Literal V)
+@[expose, nolint defsWithUnderscore]
+def inPreRegion (cg : ConflictGraph V) (f a b : Literal V)
     (v : Option (Literal V)) : Prop :=
   v ≠ some f ∧
     ((∃ p, cg.digraph.IsDipath v (some a) p ∧ some f ∉ p) ∨
      (∃ p, cg.digraph.IsDipath v (some b) p ∧ some f ∉ p))
 
 /-- Previous-decision-level literals with an edge into the 1UIP conflict region. -/
+@[nolint defsWithUnderscore]
 noncomputable def uipPrevLits (cg : ConflictGraph V) (f : Literal V) : List (Literal V) :=
   cg.prevLits.filter fun y =>
     @decide (∃ v, cg.inUIPRegion f v ∧ cg.prevAntecedent y v) (Classical.propDecidable _)
 
 /-- Previous-decision-level literals `C` with an edge into the pre-DIP region
 (`main.tex:397-399`). -/
+@[nolint defsWithUnderscore]
 noncomputable def prePrevLits (cg : ConflictGraph V) (f a b : Literal V) : List (Literal V) :=
   cg.prevLits.filter fun y =>
     @decide (∃ v, cg.inPreRegion f a b v ∧ cg.prevAntecedent y v) (Classical.propDecidable _)
 
 /-- Previous-decision-level literals `D` with an edge into the post-DIP region
 (`main.tex:401-403`). -/
+@[nolint defsWithUnderscore]
 noncomputable def postPrevLits (cg : ConflictGraph V) (a b : Literal V) : List (Literal V) :=
   cg.prevLits.filter fun y =>
     @decide (∃ v, cg.inPostRegion a b v ∧ cg.prevAntecedent y v) (Classical.propDecidable _)
 
 /-- The 1UIP learned clause `¬f ∨ ¬(uipPrevLits)` (`main.tex:283-284`). -/
+@[nolint defsWithUnderscore]
 noncomputable def uipClause (cg : ConflictGraph V) (f : Literal V) : Clause V :=
   f.negate :: (cg.uipPrevLits f).map Std.Sat.Literal.negate
 
 /-- The pre-DIP learned clause `¬f ∨ z ∨ ¬C` (`main.tex:395-399`). -/
+@[nolint defsWithUnderscore]
 noncomputable def preDIPClause (cg : ConflictGraph V) (f a b : Literal V) (z : V) : Clause V :=
   f.negate :: (z, true) :: (cg.prePrevLits f a b).map Std.Sat.Literal.negate
 
 /-- The post-DIP learned clause `¬z ∨ ¬D` (`main.tex:400-403`). -/
+@[nolint defsWithUnderscore]
 noncomputable def postDIPClause (cg : ConflictGraph V) (a b : Literal V) (z : V) : Clause V :=
   (z, false) :: (cg.postPrevLits a b).map Std.Sat.Literal.negate
 
@@ -534,38 +550,44 @@ theorem mem_uipPrevLits (cg : ConflictGraph V) (f y : Literal V) :
     y ∈ cg.uipPrevLits f ↔
       y ∈ cg.prevLits ∧ ∃ v, cg.inUIPRegion f v ∧ cg.prevAntecedent y v := by
   classical
-  simp only [uipPrevLits, List.mem_filter, decide_eq_true_eq]
+  change y ∈ cg.prevLits.filter _ ↔ _
+  simp only [List.mem_filter, decide_eq_true_eq]
 
 /-- Membership characterization of `prePrevLits`. -/
 theorem mem_prePrevLits (cg : ConflictGraph V) (f a b y : Literal V) :
     y ∈ cg.prePrevLits f a b ↔
       y ∈ cg.prevLits ∧ ∃ v, cg.inPreRegion f a b v ∧ cg.prevAntecedent y v := by
   classical
-  simp only [prePrevLits, List.mem_filter, decide_eq_true_eq]
+  change y ∈ cg.prevLits.filter _ ↔ _
+  simp only [List.mem_filter, decide_eq_true_eq]
 
 /-- Membership characterization of `postPrevLits`. -/
 theorem mem_postPrevLits (cg : ConflictGraph V) (a b y : Literal V) :
     y ∈ cg.postPrevLits a b ↔
       y ∈ cg.prevLits ∧ ∃ v, cg.inPostRegion a b v ∧ cg.prevAntecedent y v := by
   classical
-  simp only [postPrevLits, List.mem_filter, decide_eq_true_eq]
+  change y ∈ cg.prevLits.filter _ ↔ _
+  simp only [List.mem_filter, decide_eq_true_eq]
 
 /-- Membership characterization of `uipClause`. -/
 theorem mem_uipClause (cg : ConflictGraph V) (f l : Literal V) :
     l ∈ cg.uipClause f ↔ l = f.negate ∨ ∃ y ∈ cg.uipPrevLits f, y.negate = l := by
-  simp only [uipClause, List.mem_cons, List.mem_map]
+  change l ∈ f.negate :: (cg.uipPrevLits f).map Std.Sat.Literal.negate ↔ _
+  simp only [List.mem_cons, List.mem_map]
 
 /-- Membership characterization of `preDIPClause`. -/
 theorem mem_preDIPClause (cg : ConflictGraph V) (f a b : Literal V) (z : V) (l : Literal V) :
     l ∈ cg.preDIPClause f a b z ↔
       l = f.negate ∨ l = (z, true) ∨ ∃ y ∈ cg.prePrevLits f a b, y.negate = l := by
-  simp only [preDIPClause, List.mem_cons, List.mem_map]
+  change l ∈ f.negate :: (z, true) :: (cg.prePrevLits f a b).map Std.Sat.Literal.negate ↔ _
+  simp only [List.mem_cons, List.mem_map]
 
 /-- Membership characterization of `postDIPClause`. -/
 theorem mem_postDIPClause (cg : ConflictGraph V) (a b : Literal V) (z : V) (l : Literal V) :
     l ∈ cg.postDIPClause a b z ↔
       l = (z, false) ∨ ∃ y ∈ cg.postPrevLits a b, y.negate = l := by
-  simp only [postDIPClause, List.mem_cons, List.mem_map]
+  change l ∈ (z, false) :: (cg.postPrevLits a b).map Std.Sat.Literal.negate ↔ _
+  simp only [List.mem_cons, List.mem_map]
 
 /-- Generic resolution elimination lemma: given `φ.Derives c`, if every literal `l ∈ c` is either
 already in `target` or has a derivable clause `d` whose literals other than `l.negate` lie in

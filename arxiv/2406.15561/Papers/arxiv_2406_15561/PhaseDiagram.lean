@@ -59,14 +59,14 @@ monotone bifurcation branch `orderParam`, and square-root critical scaling.
 ## Source correspondence
 
 * `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`, §2.2.2,
-  `:256-336`):
-  - Eq. (16) (`:289`): `gibbsDensity_deriv_eq_zero_iff`, `gibbsDensity_deriv_eq_zero_tan_iff`.
-  - Eqs. (17)–(20) (`:291-310`): `gibbsZ_polar`, `alpha1_gibbsDensity_polar`,
+  `:256–336`):
+  - Eq. (21) (`:289`): `gibbsDensity_deriv_eq_zero_iff`, `gibbsDensity_deriv_eq_zero_tan_iff`.
+  - Eqs. (22)–(25) (`:291–310`): `gibbsZ_polar`, `alpha1_gibbsDensity_polar`,
     `alpha2_gibbsDensity_polar`, `polar_selfConsistency_iff_of_angle`, `polar_selfConsistency_iff`.
-  - Eqs. (21)–(22) (`:312-322`): `gibbsZ_polar_eq_two_pi_mul_besselI_zero`,
+  - Eqs. (26)–(27) (`:312–322`): `gibbsZ_polar_eq_two_pi_mul_besselI_zero`,
     `integral_cos_mul_exp_cos_eq_two_pi_mul_besselI_one`, `selfConsistency_phi_zero_iff`,
     `unique_orderParam_phi_zero`, `selfConsistency_phi_pi_iff`.
-  - Criticality & Eq. (23) (`:324-335`): `besselIRatio_scaled_hasDerivAt_zero`,
+  - Criticality & Eq. (29) (`:324–335`): `besselIRatio_scaled_hasDerivAt_zero`,
     `besselIRatio_scaled_deriv_eq`, `orderParam_phi_pi_subcritical_unique`,
     `existsUnique_pos_orderParam_phi_pi`, `orderParam`, `strictMonoOn_orderParam`,
     `tendsto_orderParam_nhdsGT_two`, `tendsto_orderParam_atTop`,
@@ -75,9 +75,9 @@ monotone bifurcation branch `orderParam`, and square-root critical scaling.
 
 ## Formalization Notes
 
-* In `:289` (Eq. (16)), `-α₂` traces to `- sin(θ - φ) α₂` in `:236` (`paperGibbsDensity`);
+* In `:289` (Eq. (21)), `-α₂` traces to `- sin(θ - φ) α₂` in `:236` (`paperGibbsDensity`);
   `gibbsDensity` satisfies `α₁ * tan (θ - φ) = α₂` (`erratum_localization_tan_sign`).
-* In `:294, :296` (Eqs. (17)–(18)), `cos(ψ - φ + θ)` reverses the sine moment sign to
+* In `:294, :296` (Eqs. (22)–(23)), `cos(ψ - φ + θ)` reverses the sine moment sign to
   `-r * sin ψ` when `r * sin ψ ≠ 0` (`erratum_polar_sin_sign`, `erratum_polar_sin_sign_witness`);
   `gibbsDensity` yields `cos(θ - φ - ψ)`.
 -/
@@ -480,6 +480,7 @@ theorem existsUnique_pos_orderParam_phi_pi {k : ℝ} (hk : 2 < k) :
       (mul_pos hk_pos hr'_ioo.1) (mul_pos hk_pos hr_ioo.1) (hdiv2.trans hr_eq.symm))
 
 /-- Bifurcation branch `r(k)` solving `r = A₀(k * r)` for `k > 2` (and `0` for `k ≤ 2`). -/
+@[nolint defsWithUnderscore]
 def orderParam (k : ℝ) : ℝ :=
   if hk : 2 < k then Classical.choose (existsUnique_pos_orderParam_phi_pi hk).exists else 0
 
@@ -725,11 +726,12 @@ theorem orderParam_sqrt_asymptotic :
       div_mul_cancel₀ _ (Real.sqrt_pos.mpr (by positivity : 0 < 8 / k ^ 3)).ne'])
 
 /-- Above criticality (`c / D > 1 / 2`) at `φ = π`, ergodicity breaks: there exist at least two
-distinct self-consistent stationary densities (`r` at `ψ = 0` and `ψ = π`). -/
+distinct `C^2` self-consistent stationary densities (`r` at `ψ = 0` and `ψ = π`). -/
 theorem exists_distinct_stationary_gibbs_of_supercritical {c D : ℝ} (hD : 0 < D)
     (hcrit : 1 / 2 < c / D) :
     ∃ ρ₁ ρ₂ : ℝ → ℝ,
       IsRingDensity ρ₁ ∧ IsRingDensity ρ₂ ∧
+        ContDiff ℝ 2 ρ₁ ∧ ContDiff ℝ 2 ρ₂ ∧
         (∀ θ, ringFPOperator c D π ρ₁ θ = 0) ∧
         (∀ θ, ringFPOperator c D π ρ₂ θ = 0) ∧ ρ₁ ≠ ρ₂ := by
   let k : ℝ := 4 * c / D
@@ -753,8 +755,10 @@ theorem exists_distinct_stationary_gibbs_of_supercritical {c D : ℝ} (hD : 0 < 
     Real.sin_pi] at h0 hpi
   let ρ₁ := gibbsDensity c D π r 0
   let ρ₂ := gibbsDensity c D π (-r) 0
+  have hcd₁ : ContDiff ℝ 2 ρ₁ := by dsimp only [ρ₁]; rw [gibbsDensity_def]; fun_prop
+  have hcd₂ : ContDiff ℝ 2 ρ₂ := by dsimp only [ρ₂]; rw [gibbsDensity_def]; fun_prop
   refine ⟨ρ₁, ρ₂, isRingDensity_gibbsDensity _ _ _ _ _, isRingDensity_gibbsDensity _ _ _ _ _,
-    (gibbsDensity_solves_fokkerPlanck c D π r 0 hD h0.1 h0.2).2,
+    hcd₁, hcd₂, (gibbsDensity_solves_fokkerPlanck c D π r 0 hD h0.1 h0.2).2,
     (gibbsDensity_solves_fokkerPlanck c D π (-r) 0 hD hpi.1 hpi.2).2, ?_⟩
   intro heq
   have ha := congrArg alpha1 heq
@@ -873,7 +877,7 @@ theorem o2_circle_stationary_gibbs_of_supercritical {c D : ℝ} (hD : 0 < D)
     linarith
 
 /-- Concrete existential witness (`c = 1, D = 1, φ = π, r = orderParam 4, ψ = π / 2`)
-instantiating `erratum_polar_sin_sign` (Eqs. (17)–(18), `:294, 296`). -/
+instantiating `erratum_polar_sin_sign` (Eqs. (22)–(23), `:294, 296`). -/
 theorem erratum_polar_sin_sign_witness :
     ∃ c D φ r ψ : ℝ, 0 < c ∧ 0 < D ∧ (φ = 0 ∨ φ = π) ∧ 0 < r ∧
       r = (∫ θ' in (0 : ℝ)..(2 * π),

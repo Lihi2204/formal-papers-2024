@@ -11,11 +11,13 @@ module
 -/
 
 public import PaperLib.Probability.Queueing.MM1Sojourn
-public import Mathlib.Analysis.Calculus.Deriv.Add
-public import Mathlib.Analysis.Calculus.Deriv.Inv
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 public import Papers.arxiv_2410_09555.Model
 
 /-!
@@ -309,11 +311,12 @@ private theorem smallLoadAmplification_zero {d : ℝ} (hd : 0 < d) :
     smallLoadAmplification d 0 = 1 := by
   simp [smallLoadAmplification_apply, div_self (by linarith : 1 + d ≠ 0)]
 
-/-- Asymptotic exactness in Corollary 1 as $(\lambda_i, \lambda_j) \to (0^+, 0^+)$. -/
+/-- Asymptotic exactness in Corollary 1 as $(\lambda_i, \lambda_j) \to (0^+, 0^+)$, for all
+$\mu \ge 0$. -/
 theorem corollary_one_tendsto_ratio_one
     {Λ_i Λ_j ε_i ε_j c d μ : ℝ}
     (hΛi : 0 < Λ_i) (hΛj : 0 < Λ_j) (hεi : 1 < ε_i) (hεj : 1 < ε_j)
-    (hc : 0 ≤ c) (hd : 0 < d) (hμ : 0 < μ) :
+    (hc : 0 ≤ c) (hd : 0 < d) (hμ : 0 ≤ μ) :
     Tendsto
       (fun p : ℝ × ℝ ↦
         (mm1IsoelasticOptimalPrice Λ_i ε_i c d μ p.1 /
@@ -333,9 +336,9 @@ theorem corollary_one_tendsto_ratio_one
       smallLoadAmplification d p.1 := by
     filter_upwards [Filter.prod_mem_prod hIoo hIoo] with p ⟨hp1, hp2⟩
     obtain ⟨hlo, hhi⟩ :=
-      corollary_one_price_ratio_bounds hp1.1 hp1.2 hp2.1 hp2.2 hΛi hΛj hεi hεj hc hd hμ.le
-    obtain ⟨hPi_pos, _, _⟩ := single_queue_price_sandwich hp1.1 hp1.2 hΛi hεi hc hd hμ.le
-    obtain ⟨hPj_pos, _, _⟩ := single_queue_price_sandwich hp2.1 hp2.2 hΛj hεj hc hd hμ.le
+      corollary_one_price_ratio_bounds hp1.1 hp1.2 hp2.1 hp2.2 hΛi hΛj hεi hεj hc hd hμ
+    obtain ⟨hPi_pos, _, _⟩ := single_queue_price_sandwich hp1.1 hp1.2 hΛi hεi hc hd hμ
+    obtain ⟨hPj_pos, _, _⟩ := single_queue_price_sandwich hp2.1 hp2.2 hΛj hεj hc hd hμ
     have hR_pos := div_pos hPi_pos hPj_pos
     exact ⟨(le_div_iff₀ hR_pos).mpr hlo, (div_le_iff₀ hR_pos).mpr hhi⟩
   have hprod_le : 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ) ≤ 𝓝 (0 : ℝ) ×ˢ 𝓝 (0 : ℝ) :=
@@ -449,6 +452,87 @@ theorem corollary_two_multiplicative_delay_limit
     tendsto_const_nhds.add (hid.mul tendsto_const_nhds)
   have hdiv := (hnum.div hden hden0).congr (fun _ ↦ rfl)
   rwa [h0] at hdiv
+
+private theorem tendsto_mm1IsoelasticOptimalPrice_queue {Λ c d lam : ℝ}
+    (hlam : 0 < lam) (hΛ : 0 < Λ) :
+    Tendsto (fun q : ℝ × ℝ ↦ mm1IsoelasticOptimalPrice Λ q.2 c d q.1 lam)
+      (𝓝[>] (0 : ℝ) ×ˢ atTop)
+      (𝓝 ((lam / Λ) * (d / (1 + d - lam) ^ 2) + lam * (c / (1 - lam) ^ 2))) := by
+  have hμ : Tendsto (fun q : ℝ × ℝ ↦ q.1) (𝓝[>] (0 : ℝ) ×ˢ atTop) (𝓝 0) :=
+    tendsto_fst.mono_left (Filter.prod_mono nhdsWithin_le_nhds le_rfl)
+  have hsnd : Tendsto (fun q : ℝ × ℝ ↦ q.2) (𝓝[>] (0 : ℝ) ×ˢ atTop) atTop := tendsto_snd
+  have hV := (tendsto_isoelasticGrossValue_atTop hlam hΛ).comp hsnd
+  have hmul : Tendsto (fun q : ℝ × ℝ ↦ isoelasticGrossValue Λ q.2 lam * (d / (1 + d - lam) ^ 2))
+      (𝓝[>] (0 : ℝ) ×ˢ atTop) (𝓝 ((lam / Λ) * (d / (1 + d - lam) ^ 2))) :=
+    hV.mul tendsto_const_nhds
+  have hsum : Tendsto
+      (fun q : ℝ × ℝ ↦
+        isoelasticGrossValue Λ q.2 lam * (d / (1 + d - lam) ^ 2) + lam * (c / (1 - lam) ^ 2) + q.1)
+      (𝓝[>] (0 : ℝ) ×ˢ atTop)
+      (𝓝 ((lam / Λ) * (d / (1 + d - lam) ^ 2) + lam * (c / (1 - lam) ^ 2) + 0)) :=
+    (hmul.add tendsto_const_nhds).add hμ
+  rwa [add_zero] at hsum
+
+/-- Exact-price Corollary 2 limit as $\mu \to 0^+$ and $\varepsilon_i, \varepsilon_j \to \infty$
+(without passing to the small-load approximation first). -/
+theorem corollary_two_exact_elastic_zero_mu_limit
+    {lam_i lam_j Λ_i Λ_j c d : ℝ}
+    (hlami0 : 0 < lam_i) (hlami1 : lam_i < 1) (hlamj0 : 0 < lam_j) (hlamj1 : lam_j < 1)
+    (hΛi : 0 < Λ_i) (hΛj : 0 < Λ_j) (hc : 0 ≤ c) (hd : 0 < d) :
+    Tendsto
+      (fun t : ℝ × ℝ × ℝ ↦
+        mm1IsoelasticOptimalPrice Λ_i t.2.1 c d t.1 lam_i /
+          mm1IsoelasticOptimalPrice Λ_j t.2.2 c d t.1 lam_j)
+      (𝓝[>] (0 : ℝ) ×ˢ atTop ×ˢ atTop)
+      (𝓝 (((lam_i / Λ_i) * (d / (1 + d - lam_i) ^ 2) + lam_i * (c / (1 - lam_i) ^ 2)) /
+        ((lam_j / Λ_j) * (d / (1 + d - lam_j) ^ 2) + lam_j * (c / (1 - lam_j) ^ 2)))) := by
+  have hmap_i : Tendsto (fun t : ℝ × ℝ × ℝ ↦ (t.1, t.2.1))
+      (𝓝[>] (0 : ℝ) ×ˢ atTop ×ˢ atTop) (𝓝[>] (0 : ℝ) ×ˢ atTop) :=
+    tendsto_fst.prodMk (tendsto_fst.comp tendsto_snd)
+  have hmap_j : Tendsto (fun t : ℝ × ℝ × ℝ ↦ (t.1, t.2.2))
+      (𝓝[>] (0 : ℝ) ×ˢ atTop ×ˢ atTop) (𝓝[>] (0 : ℝ) ×ˢ atTop) :=
+    tendsto_fst.prodMk (tendsto_snd.comp tendsto_snd)
+  have hnum := (tendsto_mm1IsoelasticOptimalPrice_queue (c := c) (d := d) hlami0 hΛi).comp hmap_i
+  have hden := (tendsto_mm1IsoelasticOptimalPrice_queue (c := c) (d := d) hlamj0 hΛj).comp hmap_j
+  have hden_pos :
+      0 < (lam_j / Λ_j) * (d / (1 + d - lam_j) ^ 2) + lam_j * (c / (1 - lam_j) ^ 2) := by
+    have h1i : 0 < 1 - lam_i := sub_pos.mpr hlami1
+    have h1 : 0 < 1 + d - lam_j := by linarith
+    have h2 : 0 < 1 - lam_j := by linarith
+    positivity
+  exact hnum.div hden hden_pos.ne'
+
+/-- Exact-price multiplicative delay limit ($c = 0$): the $\mu \to 0^+, \varepsilon \to \infty$
+limit ratio relative to $(\lambda_i / \lambda_j)(\Lambda_j / \Lambda_i)$ equals
+$((1 + d - \lambda_j) / (1 + d - \lambda_i))^2$, which tends to $1$ as
+$(\lambda_i, \lambda_j) \to (0^+, 0^+)$. -/
+theorem corollary_two_exact_multiplicative_delay_limit
+    {Λ_i Λ_j d : ℝ} (hΛi : 0 < Λ_i) (hΛj : 0 < Λ_j) (hd : 0 < d) :
+    (∀ {lam_i lam_j : ℝ}, 0 < lam_i → lam_i < 1 → 0 < lam_j → lam_j < 1 →
+      (((lam_i / Λ_i) * (d / (1 + d - lam_i) ^ 2) + lam_i * ((0 : ℝ) / (1 - lam_i) ^ 2)) /
+        ((lam_j / Λ_j) * (d / (1 + d - lam_j) ^ 2) + lam_j * ((0 : ℝ) / (1 - lam_j) ^ 2))) /
+          ((lam_i / lam_j) * (Λ_j / Λ_i)) =
+        ((1 + d - lam_j) / (1 + d - lam_i)) ^ 2) ∧
+    Tendsto (fun p : ℝ × ℝ ↦ ((1 + d - p.2) / (1 + d - p.1)) ^ 2)
+      (𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ)) (𝓝 1) := by
+  refine ⟨fun {lam_i lam_j} hlami0 hlami1 hlamj0 hlamj1 ↦ ?_, ?_⟩
+  · have h1i : 1 + d - lam_i ≠ 0 := by linarith
+    have h1j : 1 + d - lam_j ≠ 0 := by linarith
+    simp only [zero_div, mul_zero, add_zero]
+    field_simp [hlami0.ne', hlamj0.ne', hΛi.ne', hΛj.ne', hd.ne', h1i, h1j]
+  · have hprod_le : 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ) ≤ 𝓝 (0 : ℝ) ×ˢ 𝓝 (0 : ℝ) :=
+      Filter.prod_mono nhdsWithin_le_nhds nhdsWithin_le_nhds
+    have hfst : Tendsto (fun p : ℝ × ℝ ↦ 1 + d - p.1)
+        (𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ)) (𝓝 (1 + d)) := by
+      simpa using tendsto_const_nhds.sub (tendsto_fst.mono_left hprod_le)
+    have hsnd : Tendsto (fun p : ℝ × ℝ ↦ 1 + d - p.2)
+        (𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ)) (𝓝 (1 + d)) := by
+      simpa using tendsto_const_nhds.sub (tendsto_snd.mono_left hprod_le)
+    have hdiv : Tendsto (fun p : ℝ × ℝ ↦ (1 + d - p.2) / (1 + d - p.1))
+        (𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ)) (𝓝 ((1 + d) / (1 + d))) :=
+      hsnd.div hfst (by linarith)
+    rw [div_self (by linarith)] at hdiv
+    simpa using hdiv.pow 2
 
 end Papers.arxiv_2410_09555
 

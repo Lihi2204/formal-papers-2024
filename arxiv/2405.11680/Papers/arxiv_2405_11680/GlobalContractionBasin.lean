@@ -18,37 +18,37 @@ import Mathlib.Analysis.Calculus.MeanValue
 # Exponential Contraction, Continuity, and Global Basins (`arXiv:2405.11680v1`)
 
 This module formalizes almost-sure exponential decay of the fiber width $X_{\beta,\sigma,n}$ on
-$\tilde{\mathrm{D}}_{\lambda < 0}$ (**Proposition A.12**, `prop:App_expconv`), joint continuity of
+$\tilde{\mathrm{D}}_{\lambda < 0}$ (**Proposition 13**, `prop:App_expconv`), joint continuity of
 $a_{\beta,\sigma}$ on $\mathfrak{S}$, support containment
 $\Pi_{\beta,\sigma}(\Theta_{\beta,\sigma}) \subseteq \mathcal{A}_{\beta,\sigma}$, weak
 continuity of $\mu_{\beta,\sigma}$ and continuity of $\lambda_{\beta,\sigma}(\mu_{\beta,\sigma})$
-on $\tilde{\mathrm{D}}$ (Appendix A.15, `sec:App_ctsD`), and the global attraction and
-physical-measure theorems on $\tilde{\mathrm{D}}_{\lambda < 0}$ (**Corollaries A.14–A.15** and
-**Proposition A.16**, `sec:App_BasinD`) from Ashwin, Newman, and Römer (`arXiv:2405.11680v1`).
+on $\tilde{\mathrm{D}}$ (Appendix A.18, `sec:App_ctsD`), and the global attraction and
+physical-measure theorems on $\tilde{\mathrm{D}}_{\lambda < 0}$ (**Corollaries 15–16** and
+**Proposition 17**, `sec:App_BasinD`) from Ashwin, Newman, and Römer (`arXiv:2405.11680v1`).
 
 ## Main declarations
 
 * `ae_exponential_decay_fiberWidth_of_regionTildeDNeg`,
-  `ae_tendsto_fiberWidth_zero_of_regionTildeDNeg`: **Proposition A.12 (`prop:App_expconv`)**.
+  `ae_tendsto_fiberWidth_zero_of_regionTildeDNeg`: **Proposition 13 (`prop:App_expconv`)**.
 * `globalGraphDomain`, `continuousAt_globalGraph_of_mem_thetaSingletonSet`,
   `continuousOn_globalGraph`, `continuousOn_globalMap`,
   `globalMap_image_thetaSingletonSet_subset_globalAttr`, `continuousOn_globalMeasure`,
-  `fiberLE_globalMeasure_eq`, `continuousOn_fiberLE_globalMeasure`: Appendix A.15 (`sec:App_ctsD`).
+  `fiberLE_globalMeasure_eq`, `continuousOn_fiberLE_globalMeasure`: Appendix A.18 (`sec:App_ctsD`).
 * `globalGraph_thetaShift`, `thetaShift_mapsTo_thetaSingletonSet`,
   `globalGraph_thetaShift_iterate`: shift invariance of $\Theta_{\beta,\sigma}$ and iterated
   invariant-graph identity (`eq:App_a-inv`).
 * `exists_fullMeasure_thetaSingletonSet_tendsto_globalGraph`:
-  **Corollary A.14 (`cor:App_attrinv`)**.
+  **Corollary 15 (`cor:App_attrinv`)**.
 * `exists_fullMeasure_basinOfAttraction_globalAttr`,
-  `volume_prod_compl_basinOfAttraction_globalAttr_eq_zero`: **Corollary A.15 (`cor:App_Dbasin`)**.
+  `volume_prod_compl_basinOfAttraction_globalAttr_eq_zero`: **Corollary 16 (`cor:App_Dbasin`)**.
 * `exists_fullMeasure_measureBasin_globalMeasure`,
   `volume_prod_compl_measureBasin_globalMeasure_eq_zero`, `isPhysicalMeasure_globalMeasure`:
-  **Proposition A.16 (`prop:App_physD`)** and physicality of $\mu_{\beta,\sigma}$ on
+  **Proposition 17 (`prop:App_physD`)** and physicality of $\mu_{\beta,\sigma}$ on
   $\tilde{\mathrm{D}}_{\lambda < 0}$.
 
 ## Source correspondence
 
-* Section 3.1 (p. 10, lines 367–380) and Appendices A.14–A.16 (`prop:App_expconv`, `sec:App_ctsD`,
+* Section 3.1 (p. 10, lines 367–380) and Appendices A.17–A.19 (`prop:App_expconv`, `sec:App_ctsD`,
   `sec:App_BasinD`, pp. 26–27, lines 1163–1194 and 1208–1253).
 
 ## Formalization Notes
@@ -70,7 +70,7 @@ namespace Papers.arxiv_2405_11680
 private lemma extFiberIterPos_add (α β σ : ℝ) (θ : Circle2Pi) (m : ℕ) :
     ∀ (n : ℕ) (x : EReal), extFiberIterPos α β σ θ (m + n) x =
       fiberIter α β σ (triplingMap^[m + 1] θ) n (extFiberIterPos α β σ θ m x)
-  | 0, _ => rfl
+  | 0, _ => by rw [add_zero, fiberIter_zero]
   | k + 1, x => by
     rw [← add_assoc, extFiberIterPos_succ, extFiberIterPos_add α β σ θ m k x, fiberIter_succ,
       ← iterate_add_apply, show k + (m + 1) = m + k + 1 by omega]
@@ -241,7 +241,7 @@ private lemma exists_pesinSet_pos_measure {α β σ : ℝ} (hα : 0 < α)
   exact ⟨(m + 1 : ℝ), Snat m, by linarith [Nat.cast_nonneg (α := ℝ) m], hS_meas m, hm_pos,
     fun p hpS n ↦ hpS n⟩
 
-/-- **Proposition A.12 (`prop:App_expconv`)**: for $\alpha > 1$ and
+/-- **Proposition 13 (`prop:App_expconv`)**: for $\alpha > 1$ and
 $(\beta, \sigma) \in \tilde{\mathrm{D}}_{\lambda < 0}$, there exists $r \in (0, 1)$ such that for
 $\mathbb{P}$-almost every $\theta \in \mathbb{S}^1$, $X_{\beta,\sigma,n+1}(\theta) \le C r^n$ for
 some $C > 0$ and all $n \ge 0$. -/
@@ -386,7 +386,7 @@ theorem ae_exponential_decay_fiberWidth_of_regionTildeDNeg {α β σ : ℝ} (hα
           field_simp [hne]
 
 /-- Almost-sure convergence $X_{\beta,\sigma,n+1}(\theta) \to 0$ on
-$\tilde{\mathrm{D}}_{\lambda < 0}$ (**Proposition A.12**). -/
+$\tilde{\mathrm{D}}_{\lambda < 0}$ (**Proposition 13**). -/
 theorem ae_tendsto_fiberWidth_zero_of_regionTildeDNeg {α β σ : ℝ} (hα : 1 < α)
     (hp : (β, σ) ∈ regionTildeDNeg α) :
     ∀ᵐ θ : Circle2Pi ∂circleProbMeasure,
@@ -401,7 +401,7 @@ theorem ae_tendsto_fiberWidth_zero_of_regionTildeDNeg {α β σ : ℝ} (hα : 1 
 
 /-- The joint singleton-pullback domain
 $\mathfrak{S} = \{((\beta, \sigma), \boldsymbol{\theta}) \in (\mathbb{R} \times [0, \infty)) \times
-\Theta : \boldsymbol{\theta} \in \Theta_{\beta,\sigma}\}$ (Appendix A.15, line 1210). -/
+\Theta : \boldsymbol{\theta} \in \Theta_{\beta,\sigma}\}$ (Appendix A.18, line 1210). -/
 def globalGraphDomain (α : ℝ) : Set ((ℝ × ℝ) × Theta) :=
   {q | q.1 ∈ paramSpace ∧ q.2 ∈ thetaSingletonSet α q.1.1 q.1.2}
 
@@ -413,7 +413,7 @@ lemma globalGraphDomain_def (α : ℝ) : globalGraphDomain α =
 
 /-- Ambient joint continuity of $((\beta, \sigma), \boldsymbol{\theta}) \mapsto
 a_{\beta,\sigma}(\boldsymbol{\theta})$ at every point with
-$\boldsymbol{\theta} \in \Theta_{\beta,\sigma}$ (Appendix A.15, line 1211). -/
+$\boldsymbol{\theta} \in \Theta_{\beta,\sigma}$ (Appendix A.18, line 1211). -/
 theorem continuousAt_globalGraph_of_mem_thetaSingletonSet {α : ℝ} (hα : 0 < α)
     {q₀ : (ℝ × ℝ) × Theta} (hq₀ : q₀.2 ∈ thetaSingletonSet α q₀.1.1 q₀.1.2) :
     ContinuousAt (fun q : (ℝ × ℝ) × Theta ↦ globalGraph α q.1.1 q.1.2 q.2) q₀ := by
@@ -444,7 +444,7 @@ theorem continuousAt_globalGraph_of_mem_thetaSingletonSet {α : ℝ} (hα : 0 < 
   exact ⟨by linarith, by linarith⟩
 
 /-- Joint continuity of $((\beta, \sigma), \boldsymbol{\theta}) \mapsto
-a_{\beta,\sigma}(\boldsymbol{\theta})$ on $\mathfrak{S}$ (Appendix A.15, line 1211). -/
+a_{\beta,\sigma}(\boldsymbol{\theta})$ on $\mathfrak{S}$ (Appendix A.18, line 1211). -/
 theorem continuousOn_globalGraph {α : ℝ} (hα : 0 < α) :
     ContinuousOn (fun q : (ℝ × ℝ) × Theta ↦ globalGraph α q.1.1 q.1.2 q.2)
       (globalGraphDomain α) :=
@@ -459,7 +459,7 @@ theorem continuousOn_globalMap {α : ℝ} (hα : 0 < α) (β σ : ℝ) :
   exact (hg.prodMk (continuous_thetaProj 0).continuousOn).congr fun θ _ ↦ globalMap_apply α β σ θ
 
 /-- For $(\beta, \sigma) \in \tilde{\mathrm{D}}$, $\Pi_{\beta,\sigma}(\Theta_{\beta,\sigma})
-\subseteq \mathcal{A}_{\beta,\sigma}$ (Appendix A.15, line 1213). -/
+\subseteq \mathcal{A}_{\beta,\sigma}$ (Appendix A.18, line 1213). -/
 theorem globalMap_image_thetaSingletonSet_subset_globalAttr {α β σ : ℝ} (hα : 0 < α)
     (hp : (β, σ) ∈ regionTildeD α) :
     globalMap α β σ '' thetaSingletonSet α β σ ⊆ globalAttr α β σ := by
@@ -483,7 +483,7 @@ theorem globalMap_image_thetaSingletonSet_subset_globalAttr {α β σ : ℝ} (h�
     _ ≤ (globalMeasure α β σ : Measure (ℝ × Circle2Pi)) U := measure_mono hWU
 
 /-- Weak continuity of $(\beta, \sigma) \mapsto \mu_{\beta,\sigma}$ over
-$(\beta, \sigma) \in \tilde{\mathrm{D}}$ (Section 3.1 bullet 1 / Appendix A.15, line 1215). -/
+$(\beta, \sigma) \in \tilde{\mathrm{D}}$ (Section 3.1 bullet 1 / Appendix A.18, line 1215). -/
 theorem continuousOn_globalMeasure {α : ℝ} (hα : 0 < α) :
     ContinuousOn (fun p : ℝ × ℝ ↦ globalMeasure α p.1 p.2) (regionTildeD α) := by
   rw [continuousOn_iff_continuous_domRestrict, continuous_iff_seqContinuous]
@@ -574,7 +574,7 @@ theorem globalGraph_thetaShift {α : ℝ} (hα : 0 < α) (β σ : ℝ) (θ : The
   rw [globalGraph_def, globalGraph_def]; exact upperGraph_thetaShift hα β σ θ
 
 /-- Forward shift invariance $\tilde{g}(\Theta_{\beta,\sigma}) \subseteq \Theta_{\beta,\sigma}$
-(Appendix A.16, line 1222). -/
+(Appendix A.19, line 1222). -/
 theorem thetaShift_mapsTo_thetaSingletonSet {α : ℝ} (hα : 0 < α) (β σ : ℝ)
     {θ : Theta} (hθ : θ ∈ thetaSingletonSet α β σ) :
     thetaShift θ ∈ thetaSingletonSet α β σ := by
@@ -588,18 +588,18 @@ lemma thetaShift_iterate_zero_val :
     rw [iterate_succ_apply, thetaShift_iterate_zero_val n (thetaShift θ),
       thetaShift_apply_val, ← θ.2 0, ← iterate_succ_apply]
 
-/-- Iterated invariant-graph identity (`eq:App_a-inv`, Appendix A.16, line 1223):
+/-- Iterated invariant-graph identity (`eq:App_a-inv`, Appendix A.19, line 1223):
 $a_{\beta,\sigma}(\tilde{g}^n(\boldsymbol{\theta})) =
 f_{\beta,\sigma,\theta_0,n}(a_{\beta,\sigma}(\boldsymbol{\theta}))$. -/
 theorem globalGraph_thetaShift_iterate {α : ℝ} (hα : 0 < α) (β σ : ℝ) (θ : Theta) :
     ∀ n : ℕ, globalGraph α β σ (thetaShift^[n] θ) =
       fiberIter α β σ (θ.1 0) n (globalGraph α β σ θ)
-  | 0 => rfl
+  | 0 => by rw [iterate_zero, id_eq, fiberIter_zero]
   | n + 1 => by
     rw [iterate_succ_apply', globalGraph_thetaShift hα, thetaShift_iterate_zero_val,
       globalGraph_thetaShift_iterate hα β σ θ n, fiberIter_succ]
 
-/-- **Corollary A.14 (`cor:App_attrinv`)**: for $\alpha > 1$ and
+/-- **Corollary 15 (`cor:App_attrinv`)**: for $\alpha > 1$ and
 $(\beta, \sigma) \in \tilde{\mathrm{D}}_{\lambda < 0}$, there exists a measurable
 $\tilde{\mathbb{P}}$-full measure set $\tilde{E} \subseteq \Theta_{\beta,\sigma}$ such that for
 every $(x, \boldsymbol{\theta}) \in \mathbb{R} \times \tilde{E}$,
@@ -637,7 +637,7 @@ theorem exists_fullMeasure_thetaSingletonSet_tendsto_globalGraph {α β σ : ℝ
     by linarith [fiberIter_le_extFiberIterPos_top hα0 β σ (θ.1 0) n (globalGraph α β σ θ),
       extFiberIterPos_bot_le_fiberIter hα0 β σ (θ.1 0) n x]⟩
 
-/-- **Corollary A.15 (`cor:App_Dbasin`)**: for $\alpha > 1$ and
+/-- **Corollary 16 (`cor:App_Dbasin`)**: for $\alpha > 1$ and
 $(\beta, \sigma) \in \tilde{\mathrm{D}}_{\lambda < 0}$, there is a measurable $\mathbb{P}$-full
 measure set $E_0 \subseteq \mathbb{S}^1$ such that $\mathbb{R} \times E_0$ is contained in the
 basin of attraction of $\mathcal{A}_{\beta,\sigma}$. -/
@@ -680,7 +680,7 @@ theorem volume_prod_compl_basinOfAttraction_globalAttr_eq_zero {α β σ : ℝ} 
       ⟨mem_univ x, fun hθ ↦ hp_not (hsub ⟨mem_univ x, hθ⟩)⟩) ?_
   rw [Measure.prod_prod, hE₀_zero, mul_zero]
 
-/-- **Proposition A.16 (`prop:App_physD`)**: for $\alpha > 1$ and
+/-- **Proposition 17 (`prop:App_physD`)**: for $\alpha > 1$ and
 $(\beta, \sigma) \in \tilde{\mathrm{D}}_{\lambda < 0}$, there is a measurable $\mathbb{P}$-full
 measure set $R \subseteq \mathbb{S}^1$ such that $\mathbb{R} \times R$ is contained in the basin
 of attraction of $\mu_{\beta,\sigma}$. -/

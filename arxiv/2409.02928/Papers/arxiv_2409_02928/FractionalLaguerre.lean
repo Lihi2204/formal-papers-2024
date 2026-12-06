@@ -28,9 +28,9 @@ $\mathcal{W}_{\alpha,\beta,\nu}$ from Section 2 of
 - the Caputo eigenvalue equation ${}^C D_{0^+}^\alpha E_\alpha(w t^\alpha) = w E_\alpha(w t^\alpha)$
   for $\alpha \in (0, 1)$ and $t > 0$, yielding exact Mittag-Leffler solutions
   $u(x, t) = R e^{k x} E_\alpha(-r t^\alpha)$ to the time-fractional Burgers-like equation
-  (Example 1, `\label{ex}`, eqs. (2.8)--(2.10)) under $r = k^2$ and to the time-fractional
+  (Example 1, eqs. (2.8)--(2.10)) under $r = k^2$ and to the time-fractional
   KdV-like equation (eq. (2.20)) under $r = k^3$;
-- Example 2 (`\label{HBexample}`, `\label{hb}`, eqs. (2.11)--(2.13)): the 3-parameter hyper-Bessel
+- Example 2 (eqs. (2.11)--(2.13)): the 3-parameter hyper-Bessel
   operator
   ${}_t\hat{D}_{\alpha,\beta,\nu} f(t) =
   t^{\alpha - \nu} {}^C D_{0^+}^\beta (s^\nu {}^C D_{0^+}^\alpha f)(t)$
@@ -48,29 +48,29 @@ $\mathcal{W}_{\alpha,\beta,\nu}$ from Section 2 of
   Mittag-Leffler eigenvalue identities for $\alpha \in (0, 1)$ and $t > 0$.
 - `Papers.arxiv_2409_02928.timeFractionalBurgersResidual`,
   `Papers.arxiv_2409_02928.timeFractionalBurgers_mittagLeffler_solution`: Example 1
-  (`\label{ex}`, eqs. (2.8)--(2.10)) exact Mittag-Leffler solution.
+  (eqs. (2.8)--(2.10)) exact Mittag-Leffler solution.
 - `Papers.arxiv_2409_02928.timeFractionalKdvResidual`,
   `Papers.arxiv_2409_02928.timeFractionalKdv_mittagLeffler_solution`: time-fractional KdV-like
   equation exact Mittag-Leffler solution (eq. (2.20)).
 - `Papers.arxiv_2409_02928.hyperBesselDeriv`, `Papers.arxiv_2409_02928.hyperBesselCoeff`,
   `Papers.arxiv_2409_02928.hyperBesselW`, `Papers.arxiv_2409_02928.hyperBesselW_one_one_one`,
-  `Papers.arxiv_2409_02928.summable_norm_hyperBesselW_term`: Example 2 (`\label{HBexample}`)
+  `Papers.arxiv_2409_02928.summable_norm_hyperBesselW_term`: Example 2 (eqs. (2.11)--(2.13))
   hyper-Bessel operator, series convergence, and $\mathcal{W}_{1,1,1}(t) = C_0(-t)$ reduction.
 
 ## Source correspondence
 
 * `main.tex` (Section 2, lines 175--254):
-  - Example 1 (`\label{ex}`, eqs. (2.8)--(2.10)):
+  - Example 1 (eqs. (2.8)--(2.10)):
     `caputoDeriv_zero_mittagLefflerOne_mul_rpow`, `timeFractionalBurgersResidual`,
     `timeFractionalBurgers_mittagLeffler_solution`.
   - Eq. (2.20) time-fractional KdV-like equation: `timeFractionalKdvResidual`,
     `timeFractionalKdv_mittagLeffler_solution`.
-  - Example 2 (`\label{HBexample}`, `\label{hb}`, eqs. (2.11)--(2.13)):
+  - Example 2 (eqs. (2.11)--(2.13)):
     `hyperBesselDeriv`, `hyperBesselCoeff`, `hyperBesselW`, `hyperBesselW_one_one_one`,
     `summable_norm_hyperBesselW_term`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -421,7 +421,8 @@ theorem caputoDeriv_zero_mittagLefflerOne_mul_rpow {α t : ℝ}
 
 /-- PDE residual of the time-fractional Burgers-like equation
 ${}^C D_{0^+}^\alpha u + \left(\frac{2 u_x}{u}\right) u_x - u_{xx}$
-(Example 1, `\label{ex}`, eq. (2.8)). -/
+(Example 1, eq. (2.8)). -/
+@[nolint defsWithUnderscore]
 noncomputable def timeFractionalBurgersResidual
     (α : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   operatorBurgersResidual (MeasureTheory.caputoDeriv α 0) u x t
@@ -431,9 +432,10 @@ lemma timeFractionalBurgersResidual_def (α : ℝ) (u : ℝ → ℝ → ℝ) (x 
     timeFractionalBurgersResidual α u x t =
       MeasureTheory.caputoDeriv α 0 (fun s ↦ u x s) t +
         (2 * deriv (fun y ↦ u y t) x / u x t) * deriv (fun y ↦ u y t) x -
-        deriv (deriv (fun y ↦ u y t)) x := rfl
+        deriv (deriv (fun y ↦ u y t)) x := by
+  rw [timeFractionalBurgersResidual, operatorBurgersResidual_def]
 
-/-- **Example 1 (`\label{ex}`, eqs. (2.8)--(2.10))**: for $\alpha \in (0, 1)$ and $t > 0$,
+/-- **Example 1 (eqs. (2.8)--(2.10))**: for $\alpha \in (0, 1)$ and $t > 0$,
 $u(x, t) = R e^{k x} E_\alpha(-r t^\alpha)$ solves the time-fractional Burgers-like equation
 ${}^C D_{0^+}^\alpha u + (2 u_x / u) u_x - u_{xx} = 0$ under $r = k^2$
 (whenever $R \ne 0$ and $E_\alpha(-r t^\alpha) \ne 0$). -/
@@ -484,6 +486,7 @@ theorem timeFractionalBurgers_mittagLeffler_solution {α R k r t : ℝ}
 
 /-- PDE residual of the time-fractional Korteweg--de Vries-like equation
 ${}^C D_{0^+}^\alpha u + \left(\frac{2 u_{xx}}{u}\right) u_x - u_{xxx}$ (eq. (2.20)). -/
+@[nolint defsWithUnderscore]
 noncomputable def timeFractionalKdvResidual
     (α : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   operatorKdvResidual (MeasureTheory.caputoDeriv α 0) u x t
@@ -493,7 +496,8 @@ lemma timeFractionalKdvResidual_def (α : ℝ) (u : ℝ → ℝ → ℝ) (x t : 
     timeFractionalKdvResidual α u x t =
       MeasureTheory.caputoDeriv α 0 (fun s ↦ u x s) t +
         (2 * deriv (deriv (fun y ↦ u y t)) x / u x t) * deriv (fun y ↦ u y t) x -
-        deriv (deriv (deriv (fun y ↦ u y t))) x := rfl
+        deriv (deriv (deriv (fun y ↦ u y t))) x := by
+  rw [timeFractionalKdvResidual, operatorKdvResidual_def]
 
 /-- Exact Mittag-Leffler solution $u(x, t) = R e^{k x} E_\alpha(-r t^\alpha)$ to the
 time-fractional KdV-like equation ${}^C D_{0^+}^\alpha u + (2 u_{xx} / u) u_x - u_{xxx} = 0$
@@ -553,7 +557,8 @@ theorem timeFractionalKdv_mittagLeffler_solution {α R k r t : ℝ}
 /-- Three-parameter hyper-Bessel fractional differential operator
 ${}_t\hat{D}_{\alpha,\beta,\nu} f(t) =
 t^{\alpha - \nu} \, {}^C D_{0^+}^\beta \bigl(s \mapsto s^\nu \, {}^C D_{0^+}^\alpha f(s)\bigr)(t)$
-(Example 2, `\label{hb}`, eq. (2.11)). -/
+(Example 2, eq. (2.11)). -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperBesselDeriv (α β ν : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   t ^ (α - ν) *
     MeasureTheory.caputoDeriv β 0 (fun s : ℝ ↦ s ^ ν * MeasureTheory.caputoDeriv α 0 f s) t
@@ -562,11 +567,13 @@ noncomputable def hyperBesselDeriv (α β ν : ℝ) (f : ℝ → ℝ) (t : ℝ) 
 lemma hyperBesselDeriv_def (α β ν : ℝ) (f : ℝ → ℝ) (t : ℝ) :
     hyperBesselDeriv α β ν f t =
       t ^ (α - ν) *
-        MeasureTheory.caputoDeriv β 0 (fun s : ℝ ↦ s ^ ν * MeasureTheory.caputoDeriv α 0 f s) t :=
+        MeasureTheory.caputoDeriv β 0
+          (fun s : ℝ ↦ s ^ ν * MeasureTheory.caputoDeriv α 0 f s) t := by
   rfl
 
 /-- Power-series coefficients of the multi-index special function $\mathcal{W}_{\alpha,\beta,\nu}$
-(Example 2, `\label{HBexample}`). -/
+(Example 2). -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperBesselCoeff (α β ν : ℝ) (k : ℕ) : ℝ :=
   (∏ i ∈ Finset.Icc 1 k, Real.Gamma (β * (i : ℝ) + 1 - α) / Real.Gamma (β * (i : ℝ) + 1)) /
     Real.Gamma (β * (k : ℝ) + 1 - α + ν)
@@ -575,18 +582,19 @@ noncomputable def hyperBesselCoeff (α β ν : ℝ) (k : ℕ) : ℝ :=
 lemma hyperBesselCoeff_def (α β ν : ℝ) (k : ℕ) :
     hyperBesselCoeff α β ν k =
       (∏ i ∈ Finset.Icc 1 k, Real.Gamma (β * (i : ℝ) + 1 - α) / Real.Gamma (β * (i : ℝ) + 1)) /
-        Real.Gamma (β * (k : ℝ) + 1 - α + ν) := rfl
+        Real.Gamma (β * (k : ℝ) + 1 - α + ν) := by rfl
 
 /-- Three-parameter multi-index hyper-Bessel function
 $\mathcal{W}_{\alpha,\beta,\nu}(z) = \sum_{k=0}^\infty
 \left(\prod_{i=1}^k \frac{\Gamma(\beta i + 1 - \alpha)}{\Gamma(\beta i + 1)}\right)
-\frac{z^k}{\Gamma(\beta k + 1 - \alpha + \nu)}$ (Example 2, `\label{HBexample}`). -/
+\frac{z^k}{\Gamma(\beta k + 1 - \alpha + \nu)}$ (Example 2). -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperBesselW (α β ν z : ℝ) : ℝ :=
   ∑' k : ℕ, hyperBesselCoeff α β ν k * z ^ k
 
 /-- Definitional unfolding of `hyperBesselW`. -/
 lemma hyperBesselW_def (α β ν z : ℝ) :
-    hyperBesselW α β ν z = ∑' k : ℕ, hyperBesselCoeff α β ν k * z ^ k := rfl
+    hyperBesselW α β ν z = ∑' k : ℕ, hyperBesselCoeff α β ν k * z ^ k := by rfl
 
 /-- Reduction $\mathcal{W}_{1, 1, 1}(t) = C_0(-t)$ to the zeroth-order Tricomi function
 (Example 2). -/

@@ -51,7 +51,8 @@ standard Lean axioms, corresponding to Section 6 of S. Bhalekar, J. Chevala, and
   `glmControllerH3` and `glmControllerH4`, synchronization on the shifted gain interval
   `wuBaleanu_sync_H3` and `wuBaleanu_sync_H4_local`, $r = 0$ GLM synchronization on the
   unshifted interval `glm_zero_right_sync_H3` and `glm_zero_right_sync_H4_local`, explicit
-  gain-interval verification `wuBaleanu_note1_example`, and sufficiency-vs-necessity witness
+  gain-interval verification `wuBaleanu_note1_example`, Note 2 parameter synchronization
+  `wuBaleanu_note2_example`, and sufficiency-vs-necessity witness
   `wuBaleanu_sufficient_not_necessary`.
 - `GLM-Arxiv.tex:412–436`: concrete numerical gain-bound and synchronization instantiations
   `example_6_1_gain_bounds` and `example_6_2_gain_bounds_and_local_sync`.
@@ -72,7 +73,7 @@ standard Lean axioms, corresponding to Section 6 of S. Bhalekar, J. Chevala, and
    $(\mu - 1, \mu)$ in `Counterexamples.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_07174
 
@@ -323,7 +324,7 @@ theorem glmSlaveOrbit_succ (α μ r : ℝ) (H : ℝ → ℝ → ℝ) (x : ℕ �
 
 /-- Predicate stating that $y : \mathbb{N} \to \mathbb{R}$ solves the controlled fractional
 Volterra slave summation equation for `glmMap μ r` driven by $x$ and controller $H$. -/
-def glmSlaveSol (α μ r : ℝ) (H : ℝ → ℝ → ℝ) (x y : ℕ → ℝ) : Prop :=
+@[expose] def glmSlaveSol (α μ r : ℝ) (H : ℝ → ℝ → ℝ) (x y : ℕ → ℝ) : Prop :=
   ∀ t : ℕ, y t = y 0 + ∑ j ∈ Finset.Icc 1 t,
     fracKernel α (t - j) * (glmMap μ r (y (j - 1)) - y (j - 1) + H (x (j - 1)) (y (j - 1)))
 
@@ -354,7 +355,7 @@ theorem glmSlaveSol_glmSlaveOrbit (α μ r : ℝ) (H : ℝ → ℝ → ℝ) (x :
   glmSlaveSol_iff_eq_glmSlaveOrbit.mpr (by rw [glmSlaveOrbit_zero])
 
 /-- Synchronization error sequence $E(t) = x(t) - y(t)$ between master $x$ and slave $y$. -/
-def syncError (x y : ℕ → ℝ) (t : ℕ) : ℝ := x t - y t
+@[expose] def syncError (x y : ℕ → ℝ) (t : ℕ) : ℝ := x t - y t
 
 /-- Unapplied functional form of `syncError`. -/
 theorem syncError_def (x y : ℕ → ℝ) : syncError x y = fun t ↦ x t - y t := rfl
@@ -364,7 +365,7 @@ theorem syncError_def (x y : ℕ → ℝ) : syncError x y = fun t ↦ x t - y t 
 theorem syncError_apply (x y : ℕ → ℝ) (t : ℕ) : syncError x y t = x t - y t := rfl
 
 /-- Master–slave synchronization predicate $\lim_{t \to \infty} (x(t) - y(t)) = 0$. -/
-def IsSynchronized (x y : ℕ → ℝ) : Prop := Tendsto (syncError x y) atTop (𝓝 0)
+@[expose] def IsSynchronized (x y : ℕ → ℝ) : Prop := Tendsto (syncError x y) atTop (𝓝 0)
 
 /-- Definitional characterization of `IsSynchronized`. -/
 theorem isSynchronized_def (x y : ℕ → ℝ) :
@@ -419,7 +420,7 @@ section ControllersH1AndH2
 $$H_1(x, y) = \frac{p (x - y) - p (x^2 - y^2)}{(1 + r \mu x (1 - x))(1 + r \mu y (1 - y))}
   + k (x - y)$$
 achieving exact nonlinear cancellation when $p = \mu$. -/
-noncomputable def glmControllerH1 (μ r p k x y : ℝ) : ℝ :=
+@[expose] noncomputable def glmControllerH1 (μ r p k x y : ℝ) : ℝ :=
   (p * (x - y) - p * (x ^ 2 - y ^ 2)) / ((1 + r * μ * x * (1 - x)) * (1 + r * μ * y * (1 - y))) +
     k * (x - y)
 
@@ -438,7 +439,7 @@ theorem glmControllerH1_apply (μ r p k x y : ℝ) :
 $$H_2(x, y) = \frac{p (x - y) (1 - 2 x)}{(1 + r \mu x (1 - x))(1 + r \mu y (1 - y))}
   + k (x - y)$$
 leaving a purely quadratic synchronization error remainder when $p = \mu$. -/
-noncomputable def glmControllerH2 (μ r p k x y : ℝ) : ℝ :=
+@[expose] noncomputable def glmControllerH2 (μ r p k x y : ℝ) : ℝ :=
   (p * (x - y) * (1 - 2 * x)) / ((1 + r * μ * x * (1 - x)) * (1 + r * μ * y * (1 - y))) +
     k * (x - y)
 
@@ -671,7 +672,7 @@ theorem wuBaleanuMasterOrbit_succ (α μ x₀ : ℝ) (t : ℕ) :
     (μ * wuBaleanuMasterOrbit α μ x₀ j * (1 - wuBaleanuMasterOrbit α μ x₀ j))]
 
 /-- Solution predicate for the Wu–Baleanu fractional logistic master system. -/
-def wuBaleanuMasterSol (α μ : ℝ) (x : ℕ → ℝ) : Prop :=
+@[expose] def wuBaleanuMasterSol (α μ : ℝ) (x : ℕ → ℝ) : Prop :=
   ∀ t : ℕ, x t =
     x 0 + ∑ j ∈ Finset.Icc 1 t, fracKernel α (t - j) * (μ * x (j - 1) * (1 - x (j - 1)))
 
@@ -726,7 +727,7 @@ theorem wuBaleanuSlaveOrbit_succ (α μ : ℝ) (H : ℝ → ℝ → ℝ) (x : �
       H (x j) (wuBaleanuSlaveOrbit α μ H x y₀ j))]
 
 /-- Solution predicate for the controlled Wu–Baleanu fractional logistic slave system. -/
-def wuBaleanuSlaveSol (α μ : ℝ) (H : ℝ → ℝ → ℝ) (x y : ℕ → ℝ) : Prop :=
+@[expose] def wuBaleanuSlaveSol (α μ : ℝ) (H : ℝ → ℝ → ℝ) (x y : ℕ → ℝ) : Prop :=
   ∀ t : ℕ, y t = y 0 + ∑ j ∈ Finset.Icc 1 t,
     fracKernel α (t - j) * (μ * y (j - 1) * (1 - y (j - 1)) + H (x (j - 1)) (y (j - 1)))
 
@@ -755,7 +756,7 @@ theorem wuBaleanuSlaveSol_wuBaleanuSlaveOrbit (α μ : ℝ) (H : ℝ → ℝ →
   wuBaleanuSlaveSol_iff_eq_orbit.mpr (by rw [wuBaleanuSlaveOrbit_zero])
 
 /-- Third feedback controller $H_3(x, y) = k (x - y) - p (x^2 - y^2)$. -/
-def glmControllerH3 (p k x y : ℝ) : ℝ := k * (x - y) - p * (x ^ 2 - y ^ 2)
+@[expose] def glmControllerH3 (p k x y : ℝ) : ℝ := k * (x - y) - p * (x ^ 2 - y ^ 2)
 
 /-- Unapplied functional form of `glmControllerH3`. -/
 theorem glmControllerH3_def (p k : ℝ) :
@@ -767,7 +768,7 @@ theorem glmControllerH3_apply (p k x y : ℝ) :
     glmControllerH3 p k x y = k * (x - y) - p * (x ^ 2 - y ^ 2) := rfl
 
 /-- Fourth feedback controller $H_4(x, y) = k (x - y) + 2 p (x y - x^2)$. -/
-def glmControllerH4 (p k x y : ℝ) : ℝ := k * (x - y) + 2 * p * (x * y - x ^ 2)
+@[expose] def glmControllerH4 (p k x y : ℝ) : ℝ := k * (x - y) + 2 * p * (x * y - x ^ 2)
 
 /-- Unapplied functional form of `glmControllerH4`. -/
 theorem glmControllerH4_def (p k : ℝ) :
@@ -922,47 +923,229 @@ private lemma wuBaleanuMasterOrbit_one_step (μ x₀ : ℝ) (t : ℕ) :
     rw [wuBaleanuMasterOrbit_succ]; congr 1
     exact Finset.sum_congr rfl fun j _ ↦ by simp [fracKernel_one]
 
-private lemma wuBaleanuMasterOrbit_one_half_tendsto_one {x₀ : ℝ} (hlo : 1 / 5 ≤ x₀) (hhi : x₀ ≤ 1) :
-    Tendsto (wuBaleanuMasterOrbit 1 (1 / 2) x₀) atTop (𝓝 1) := by
-  have hbd : ∀ t : ℕ, 1 / 5 ≤ wuBaleanuMasterOrbit 1 (1 / 2) x₀ t ∧
-      wuBaleanuMasterOrbit 1 (1 / 2) x₀ t ≤ 1 ∧
-      1 - wuBaleanuMasterOrbit 1 (1 / 2) x₀ t ≤ (9 / 10 : ℝ) ^ t * (1 - x₀) := fun t ↦ by
-    induction t with
-    | zero => rw [wuBaleanuMasterOrbit_zero, pow_zero, one_mul]; exact ⟨hlo, hhi, le_rfl⟩
-    | succ t ih =>
-      obtain ⟨h1, h2, h3⟩ := ih; rw [wuBaleanuMasterOrbit_one_step]
-      set u := wuBaleanuMasterOrbit 1 (1 / 2) x₀ t
-      refine ⟨by nlinarith, by nlinarith, ?_⟩
-      rw [show 1 - (u + 1 / 2 * u * (1 - u)) = (1 - u) * (1 - u / 2) by ring, pow_succ']
-      exact (mul_le_mul_of_nonneg_left (by linarith) (by linarith : 0 ≤ 1 - u)).trans
-        ((mul_le_mul_of_nonneg_right h3 (by norm_num : (0 : ℝ) ≤ 9 / 10)).trans_eq (by ring))
-  have hzero : Tendsto (fun t : ℕ ↦ 1 - wuBaleanuMasterOrbit 1 (1 / 2) x₀ t) atTop (𝓝 0) :=
-    squeeze_zero (fun t ↦ by linarith [(hbd t).2.1]) (fun t ↦ (hbd t).2.2)
-      (by simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num)
-        (by norm_num : (9 / 10 : ℝ) < 1)).mul_const (1 - x₀))
-  simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hzero
+private lemma wuBaleanuSlaveOrbit_one_step (μ : ℝ) (H : ℝ → ℝ → ℝ) (x : ℕ → ℝ) (y₀ : ℝ)
+    (t : ℕ) :
+    wuBaleanuSlaveOrbit 1 μ H x y₀ (t + 1) = wuBaleanuSlaveOrbit 1 μ H x y₀ t +
+      μ * wuBaleanuSlaveOrbit 1 μ H x y₀ t * (1 - wuBaleanuSlaveOrbit 1 μ H x y₀ t) +
+        H (x t) (wuBaleanuSlaveOrbit 1 μ H x y₀ t) := by
+  rw [wuBaleanuSlaveOrbit_succ, Finset.sum_range_succ, fracKernel_one, one_mul]
+  cases t with
+  | zero => simp [wuBaleanuSlaveOrbit_zero]; ring
+  | succ t =>
+    rw [wuBaleanuSlaveOrbit_succ]
+    have hsum : ∑ j ∈ Finset.range (t + 1), fracKernel 1 (t + 1 - j) *
+        (μ * wuBaleanuSlaveOrbit 1 μ H x y₀ j * (1 - wuBaleanuSlaveOrbit 1 μ H x y₀ j) +
+          H (x j) (wuBaleanuSlaveOrbit 1 μ H x y₀ j)) =
+      ∑ j ∈ Finset.range (t + 1), fracKernel 1 (t - j) *
+        (μ * wuBaleanuSlaveOrbit 1 μ H x y₀ j * (1 - wuBaleanuSlaveOrbit 1 μ H x y₀ j) +
+          H (x j) (wuBaleanuSlaveOrbit 1 μ H x y₀ j)) :=
+      Finset.sum_congr rfl fun j _ ↦ by simp [fracKernel_one]
+    rw [hsum]; ring
+
+private def note2LogisticQ : ℕ → ℚ
+  | 0 => 3 / 20
+  | t + 1 => 4 * note2LogisticQ t * (1 - note2LogisticQ t)
+
+private lemma note2LogisticQ_step_den_dvd {q : ℚ} (hdvd : 5 ∣ q.den) :
+    5 ∣ (4 * q * (1 - q)).den := by
+  let q' : ℚ := 4 * q * (1 - q)
+  have hq_eq : (q'.num : ℤ) * (q.den : ℤ) ^ 2 =
+      (q'.den : ℤ) * (4 * q.num * ((q.den : ℤ) - q.num)) := by
+    have hrat : ((q'.num : ℤ) * (q.den : ℤ) ^ 2 : ℚ) =
+        ((q'.den : ℤ) * (4 * q.num * ((q.den : ℤ) - q.num)) : ℚ) := by
+      calc ((q'.num : ℤ) * (q.den : ℤ) ^ 2 : ℚ)
+          = (q'.num : ℚ) * (q.den : ℚ) ^ 2 := by push_cast; rfl
+        _ = (q' * (q'.den : ℚ)) * (q.den : ℚ) ^ 2 := by rw [Rat.mul_den_eq_num]
+        _ = (q'.den : ℚ) * (4 * (q * (q.den : ℚ)) * ((q.den : ℚ) - q * (q.den : ℚ))) := by
+            dsimp [q']; ring
+        _ = ((q'.den : ℤ) * (4 * q.num * ((q.den : ℤ) - q.num)) : ℚ) := by
+            rw [Rat.mul_den_eq_num]; push_cast; ring
+    exact_mod_cast hrat
+  have hnat : q'.num.natAbs * q.den ^ 2 =
+      q'.den * (4 * q.num.natAbs * ((q.den : ℤ) - q.num).natAbs) := by
+    have h := congrArg Int.natAbs hq_eq
+    simpa [Int.natAbs_mul, Int.natAbs_pow, show (4 : ℤ).natAbs = 4 from rfl] using h
+  have hp5 : Nat.Prime 5 := by decide
+  have h5_rhs : 5 ∣ q'.den * (4 * q.num.natAbs * ((q.den : ℤ) - q.num).natAbs) := by
+    rw [← hnat]
+    exact dvd_mul_of_dvd_right (dvd_pow hdvd (by decide)) _
+  rcases hp5.dvd_mul.mp h5_rhs with h | h
+  · exact h
+  · exfalso
+    have h5q : 5 ∣ q.num.natAbs := by
+      rcases hp5.dvd_mul.mp h with h4q | hdiff
+      · rcases hp5.dvd_mul.mp h4q with h4 | hnum
+        · exact absurd h4 (by decide)
+        · exact hnum
+      · have h5i : (5 : ℤ) ∣ (q.den : ℤ) - q.num := Int.natCast_dvd.mpr hdiff
+        have h5num : (5 : ℤ) ∣ q.num :=
+          (Int.dvd_iff_dvd_of_dvd_sub h5i).mp (Int.natCast_dvd_natCast.mpr hdvd)
+        exact Int.natCast_dvd.mp h5num
+    have h5gcd : 5 ∣ Nat.gcd q.num.natAbs q.den := Nat.dvd_gcd h5q hdvd
+    rw [q.reduced] at h5gcd
+    omega
+
+private lemma note2LogisticQ_bounds (t : ℕ) :
+    0 < note2LogisticQ t ∧ note2LogisticQ t < 1 ∧ 5 ∣ (note2LogisticQ t).den := by
+  induction t with
+  | zero =>
+    refine ⟨by norm_num [note2LogisticQ], by norm_num [note2LogisticQ], ?_⟩
+    have h0_eq : (note2LogisticQ 0).num * 20 = 3 * ((note2LogisticQ 0).den : ℤ) := by
+      have hrat : (((note2LogisticQ 0).num * 20 : ℤ) : ℚ) =
+          ((3 * ((note2LogisticQ 0).den : ℤ) : ℤ) : ℚ) := by
+        calc (((note2LogisticQ 0).num * 20 : ℤ) : ℚ)
+            = (note2LogisticQ 0 * ((note2LogisticQ 0).den : ℚ)) * 20 := by
+                push_cast; rw [Rat.mul_den_eq_num]
+          _ = ((3 * ((note2LogisticQ 0).den : ℤ) : ℤ) : ℚ) := by
+                rw [note2LogisticQ]; push_cast; ring
+      exact_mod_cast hrat
+    have h5_3d : 5 ∣ 3 * (note2LogisticQ 0).den := by
+      have h5z : (5 : ℤ) ∣ 3 * ((note2LogisticQ 0).den : ℤ) := by
+        rw [← h0_eq]
+        exact dvd_mul_of_dvd_right (by decide : (5 : ℤ) ∣ 20) _
+      exact Int.natCast_dvd_natCast.mp h5z
+    exact ((by decide : Nat.Prime 5).dvd_mul.mp h5_3d).resolve_left (by decide)
+  | succ t ih =>
+    obtain ⟨h0, h1, hdvd⟩ := ih
+    have h5_den : 5 ∣ (note2LogisticQ (t + 1)).den := note2LogisticQ_step_den_dvd hdvd
+    have hpos : 0 < note2LogisticQ (t + 1) := by rw [note2LogisticQ]; nlinarith
+    have hle : note2LogisticQ (t + 1) ≤ 1 := by
+      have hsq : 0 ≤ (2 * note2LogisticQ t - 1) ^ 2 := sq_nonneg _
+      rw [note2LogisticQ]; linarith
+    have hne : note2LogisticQ (t + 1) ≠ 1 := fun heq ↦ by
+      have hden1 : (note2LogisticQ (t + 1)).den = 1 := by rw [heq]; rfl
+      rw [hden1] at h5_den
+      omega
+    exact ⟨hpos, lt_of_le_of_ne hle hne, h5_den⟩
+
+private lemma wuBaleanuMasterOrbit_note2_eq (t : ℕ) :
+    (3 / 4 : ℝ) * wuBaleanuMasterOrbit 1 3 (1 / 5) t = (note2LogisticQ t : ℝ) := by
+  induction t with
+  | zero => simp [note2LogisticQ]; norm_num
+  | succ t ih =>
+    rw [wuBaleanuMasterOrbit_one_step, note2LogisticQ]
+    push_cast; rw [← ih]; ring
+
+private lemma wuBaleanu_note2_sync :
+    IsSynchronized (wuBaleanuMasterOrbit 1 3 (1 / 5))
+      (wuBaleanuSlaveOrbit 1 3 (glmControllerH3 (29 / 10) 3)
+        (wuBaleanuMasterOrbit 1 3 (1 / 5)) (3 / 10)) := by
+  let x := wuBaleanuMasterOrbit 1 3 (1 / 5)
+  let y := wuBaleanuSlaveOrbit 1 3 (glmControllerH3 (29 / 10) 3) x (3 / 10)
+  let E := syncError x y
+  have hx_bounds : ∀ t : ℕ, 0 < x t ∧ x t < 4 / 3 := fun t ↦ by
+    obtain ⟨h0, h1, _⟩ := note2LogisticQ_bounds t
+    have h0r : (0 : ℝ) < (note2LogisticQ t : ℝ) := by exact_mod_cast h0
+    have h1r : (note2LogisticQ t : ℝ) < 1 := by exact_mod_cast h1
+    have hEq := wuBaleanuMasterOrbit_note2_eq t
+    dsimp [x]; constructor <;> linarith
+  have hE0 : E 0 = -(1 / 10) := by
+    simp [E, x, y, syncError_apply]; norm_num
+  have hE_step : ∀ t : ℕ, E (t + 1) = (1 - (x t + y t) / 10) * E t := fun t ↦ by
+    rw [show E (t + 1) = syncError x y (t + 1) from rfl,
+      show E t = syncError x y t from rfl, syncError_apply, syncError_apply]
+    dsimp [x, y]
+    rw [wuBaleanuMasterOrbit_one_step, wuBaleanuSlaveOrbit_one_step, glmControllerH3_apply]
+    ring
+  have hE_bounds : ∀ t : ℕ,
+      -(1 / 10 : ℝ) ≤ E t ∧ E t < 0 ∧
+        -E (t + 1) ≤ (1 - x t / 5) * (-E t) ∧ -E (t + 1) ≤ -E t := by
+    have hinv : ∀ t : ℕ, -(1 / 10 : ℝ) ≤ E t ∧ E t < 0 := fun t ↦ by
+      induction t with
+      | zero => rw [hE0]; constructor <;> norm_num
+      | succ t ih =>
+        obtain ⟨hx0, hx1⟩ := hx_bounds t
+        obtain ⟨hElo, hEhi⟩ := ih
+        have hy_eq : y t = x t - E t := by simp [E, syncError_apply]
+        have hxy_lo : 2 * x t < x t + y t := by linarith
+        have hxy_hi : x t + y t < 8 / 3 + 1 / 10 := by linarith
+        have hm_lo : 0 < 1 - (x t + y t) / 10 := by linarith
+        have hm_lt1 : 1 - (x t + y t) / 10 < 1 := by linarith
+        rw [hE_step]
+        exact ⟨by nlinarith, mul_neg_of_pos_of_neg hm_lo hEhi⟩
+    intro t
+    obtain ⟨hx0, _⟩ := hx_bounds t
+    obtain ⟨hElo, hEhi⟩ := hinv t
+    have hy_eq : y t = x t - E t := by simp [E, syncError_apply]
+    have hm_hi : 1 - (x t + y t) / 10 < 1 - x t / 5 := by linarith
+    have hm_lt1 : 1 - (x t + y t) / 10 < 1 := by linarith
+    refine ⟨hElo, hEhi, ?_, ?_⟩
+    · rw [hE_step]; nlinarith
+    · rw [hE_step]; nlinarith
+  let u : ℕ → ℝ := fun t ↦ -E t
+  have hu_anti : Antitone u := antitone_nat_of_succ_le fun t ↦ (hE_bounds t).2.2.2
+  have hu_bdd : BddBelow (Set.range u) := ⟨0, by rintro _ ⟨t, rfl⟩; linarith [(hE_bounds t).2.1]⟩
+  let L : ℝ := ⨅ t : ℕ, u t
+  have hL_tend : Tendsto u atTop (𝓝 L) := tendsto_atTop_ciInf hu_anti hu_bdd
+  have hL_nonneg : 0 ≤ L := le_ciInf fun t ↦ by linarith [(hE_bounds t).2.1]
+  have hL_zero : L = 0 := by
+    by_contra hne
+    have hL_pos : 0 < L := lt_of_le_of_ne hL_nonneg (Ne.symm hne)
+    have hsum_le : ∀ N : ℕ, ∑ t ∈ Finset.range N, x t ≤ 1 / (2 * L) := fun N ↦ by
+      have hterm : ∀ t : ℕ, L * x t ≤ 5 * (u t - u (t + 1)) := fun t ↦ by
+        have hLu : L ≤ u t := ciInf_le hu_bdd t
+        have hx0 : 0 ≤ x t := (hx_bounds t).1.le
+        have hstep : x t * u t ≤ 5 * (u t - u (t + 1)) := by
+          have := (hE_bounds t).2.2.1; dsimp [u]; linarith
+        exact (mul_le_mul_of_nonneg_right hLu hx0).trans (by linarith)
+      have htot : L * ∑ t ∈ Finset.range N, x t ≤ 5 * (u 0 - u N) := by
+        rw [Finset.mul_sum]
+        calc ∑ t ∈ Finset.range N, L * x t
+            ≤ ∑ t ∈ Finset.range N, 5 * (u t - u (t + 1)) :=
+              Finset.sum_le_sum fun t _ ↦ hterm t
+          _ = 5 * ∑ t ∈ Finset.range N, (u t - u (t + 1)) := by rw [← Finset.mul_sum]
+          _ = 5 * (u 0 - u N) := by rw [Finset.sum_range_sub' u N]
+      have hu0 : u 0 = 1 / 10 := by dsimp [u]; linarith [hE0]
+      have huN : 0 ≤ u N := by dsimp [u]; linarith [(hE_bounds N).2.1]
+      exact (le_div_iff₀' (mul_pos two_pos hL_pos)).mpr (by linarith)
+    have hx_summable : Summable x :=
+      summable_of_sum_range_le (fun t ↦ (hx_bounds t).1.le) hsum_le
+    have hx_tend : Tendsto x atTop (𝓝 0) := hx_summable.tendsto_atTop_zero
+    obtain ⟨T, hT⟩ := Metric.tendsto_atTop.mp hx_tend (1 / 3) (by norm_num)
+    have hT_ge : ∀ k : ℕ, x T ≤ x (k + T) := fun k ↦ by
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        have hk_lt : x (k + T) < 1 / 3 := by
+          have := hT (k + T) (Nat.le_add_left T k)
+          rw [Real.dist_eq, sub_zero, abs_of_pos (hx_bounds (k + T)).1] at this
+          exact this
+        have hx_pos : 0 < x (k + T) := (hx_bounds (k + T)).1
+        rw [Nat.succ_add]
+        dsimp [x] at *; rw [wuBaleanuMasterOrbit_one_step]
+        nlinarith
+    have hx_shift : Tendsto (fun k : ℕ ↦ x (k + T)) atTop (𝓝 0) :=
+      hx_tend.comp (tendsto_add_atTop_nat T)
+    have hxT_le : x T ≤ 0 := ge_of_tendsto hx_shift (Eventually.of_forall hT_ge)
+    linarith [(hx_bounds T).1]
+  rw [hL_zero] at hL_tend
+  rw [isSynchronized_iff]
+  change Tendsto E atTop (𝓝 0)
+  simpa [u] using hL_tend.neg
+
+/-- Exact parameter and trajectory verification for Note 2 (`GLM-Arxiv.tex:408–409`): at
+$\alpha = 1$, $\mu = 3$, $p = 2.9$, $k = 3$, $x_0 = 0.2$, and $y_0 = 0.3$, both parameter
+hypotheses $p = \mu$ and $\mu < k < \mu + 2^\alpha$ fail, yet the Wu–Baleanu master and slave
+trajectories synchronize. -/
+theorem wuBaleanu_note2_example :
+    (29 / 10 : ℝ) ≠ 3 ∧ (3 : ℝ) ∉ Set.Ioo 3 (3 + (2 : ℝ) ^ (1 : ℝ)) ∧
+      (1 / 5 : ℝ) ≠ 3 / 10 ∧
+      IsSynchronized (wuBaleanuMasterOrbit 1 3 (1 / 5))
+        (wuBaleanuSlaveOrbit 1 3 (glmControllerH3 (29 / 10) 3)
+          (wuBaleanuMasterOrbit 1 3 (1 / 5)) (3 / 10)) :=
+  ⟨by norm_num, fun h ↦ lt_irrefl _ h.1, by norm_num, wuBaleanu_note2_sync⟩
 
 /-- Sufficiency without necessity of the parameter conditions $p = \mu$ and
-$\mu < k < \mu + 2^\alpha$: at $\alpha = 1$, $\mu = 1 / 2$, $p = 0 \neq \mu$,
-$k = 0 \notin (\mu, \mu + 2^\alpha)$, and distinct initial states $x_0 = 1 / 5 \neq 3 / 10 = y_0$,
-both uncoupled Wu–Baleanu trajectories converge to $1$ and therefore synchronize. -/
+$\mu < k < \mu + 2^\alpha$: instantiated by the exact Note 2 benchmark of Wu–Baleanu
+($\alpha = 1$, $\mu = 3$, $p = 2.9 \neq \mu$, $k = 3 \notin (\mu, \mu + 2^\alpha)$,
+$x_0 = 0.2 \neq 0.3 = y_0$). -/
 theorem wuBaleanu_sufficient_not_necessary :
     ∃ α μ p k x₀ y₀ : ℝ, 0 < α ∧ α ≤ 1 ∧ p ≠ μ ∧
       k ∉ Set.Ioo μ (μ + (2 : ℝ) ^ α) ∧ x₀ ≠ y₀ ∧
       IsSynchronized (wuBaleanuMasterOrbit α μ x₀)
         (wuBaleanuSlaveOrbit α μ (glmControllerH3 p k) (wuBaleanuMasterOrbit α μ x₀) y₀) := by
-  refine ⟨1, 1 / 2, 0, 0, 1 / 5, 3 / 10, one_pos, le_rfl, by norm_num,
-    fun h ↦ by linarith [h.1], by norm_num, ?_⟩
-  have hslave_eq : wuBaleanuSlaveOrbit 1 (1 / 2) (glmControllerH3 0 0)
-      (wuBaleanuMasterOrbit 1 (1 / 2) (1 / 5)) (3 / 10) = wuBaleanuMasterOrbit 1 (1 / 2) (3 / 10) :=
-    ((wuBaleanuMasterSol_iff_eq_orbit (α := 1) (μ := 1 / 2)).mp fun t ↦ by
-      simpa [glmControllerH3_apply] using (wuBaleanuSlaveSol_wuBaleanuSlaveOrbit 1 (1 / 2)
-        (glmControllerH3 0 0) (wuBaleanuMasterOrbit 1 (1 / 2) (1 / 5)) (3 / 10)) t).trans
-      (by rw [wuBaleanuSlaveOrbit_zero])
-  rw [isSynchronized_iff, hslave_eq, syncError_def]
-  simpa using (wuBaleanuMasterOrbit_one_half_tendsto_one (x₀ := 1 / 5) (by norm_num)
-    (by norm_num)).sub (wuBaleanuMasterOrbit_one_half_tendsto_one (x₀ := 3 / 10) (by norm_num)
-      (by norm_num))
+  obtain ⟨hp, hk, hxy, hsync⟩ := wuBaleanu_note2_example
+  exact ⟨1, 3, 29 / 10, 3, 1 / 5, 3 / 10, one_pos, le_rfl, hp, hk, hxy, hsync⟩
 
 end WuBaleanuAndZeroRight
 
@@ -990,27 +1173,25 @@ theorem example_6_1_gain_bounds :
 
 /-- Gain-interval bounds $-1 + 2^{1 / 5} \in (0.148698, 0.148699)$, membership
 $-1 / 2 \in (-1, -1 + 2^{1 / 5})$, and local synchronization under `glmControllerH2` at
-$\alpha = 1 / 5$, $\mu = p = -19 / 5$, $r = 7 / 2$, and $k = -1 / 2$ around the trivial
-master equilibrium orbit $x \equiv 0$. -/
+$\alpha = 1 / 5$, $\mu = p = -19 / 5$, $r = 7 / 2$, and $k = -1 / 2$ around any bounded master
+trajectory uniformly separated from the poles of `glmMap (-19 / 5) (7 / 2)`. -/
 theorem example_6_2_gain_bounds_and_local_sync :
     148698 / 1000000 < -1 + (2 : ℝ) ^ (1 / 5 : ℝ) ∧
       -1 + (2 : ℝ) ^ (1 / 5 : ℝ) < 148699 / 1000000 ∧
       (-1 / 2 : ℝ) ∈ Set.Ioo (-1) (-1 + (2 : ℝ) ^ (1 / 5 : ℝ)) ∧
-      ∃ δ > 0, ∀ y : ℕ → ℝ,
-        glmSlaveSol (1 / 5) (-19 / 5) (7 / 2)
-          (glmControllerH2 (-19 / 5) (7 / 2) (-19 / 5) (-1 / 2)) (fun _ ↦ 0) y →
-        |y 0| < δ →
-        (∀ t : ℕ, glmDenom (-19 / 5) (7 / 2) (y t) ≠ 0) ∧
-          IsSynchronized (fun _ ↦ 0) y := by
+      ∀ x : ℕ → ℝ,
+        volterraMapSol (1 / 5) (glmMap (-19 / 5) (7 / 2)) x →
+        (∃ M : ℝ, ∀ t : ℕ, |x t| ≤ M) →
+        (∃ δp > 0, ∀ t : ℕ, δp ≤ |glmDenom (-19 / 5) (7 / 2) (x t)|) →
+        ∃ δ > 0, ∀ y : ℕ → ℝ,
+          glmSlaveSol (1 / 5) (-19 / 5) (7 / 2)
+            (glmControllerH2 (-19 / 5) (7 / 2) (-19 / 5) (-1 / 2)) x y →
+          |x 0 - y 0| < δ →
+          (∀ t : ℕ, glmDenom (-19 / 5) (7 / 2) (y t) ≠ 0) ∧
+            IsSynchronized x y := by
   obtain ⟨hlo, hhi⟩ := two_rpow_one_fifth_bounds
-  refine ⟨by linarith, by linarith, ⟨by norm_num, by linarith⟩, ?_⟩
-  have hx0 : volterraMapSol (1 / 5) (glmMap (-19 / 5) (7 / 2)) (fun _ ↦ 0) :=
-    (isEquilibrium_iff_volterraMapSol_const (by norm_num) _ 0).mp
-      (isEquilibrium_glmEq1 (-19 / 5) (7 / 2))
-  obtain ⟨δ, hδ, hsync⟩ := glm_sync_H2_local (α := 1 / 5) (μ := -19 / 5) (r := 7 / 2)
-    (p := -19 / 5) (k := -1 / 2) (by norm_num) (by norm_num) rfl (by norm_num) (by linarith) hx0
-    ⟨0, fun _ ↦ by simp⟩ ⟨1, one_pos, fun _ ↦ by simp⟩
-  exact ⟨δ, hδ, fun y hy hy0 ↦ hsync y hy (by simpa using hy0)⟩
+  refine ⟨by linarith, by linarith, ⟨by norm_num, by linarith⟩, fun x hx hbd hpole ↦ ?_⟩
+  exact glm_sync_H2_local (by norm_num) (by norm_num) rfl (by norm_num) (by linarith) hx hbd hpole
 
 end NumericalExamples
 

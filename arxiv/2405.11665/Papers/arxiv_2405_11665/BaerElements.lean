@@ -10,9 +10,10 @@ and proofs translated and formalized in Lean 4; no endorsement by the original a
 See README.md. -/
 
 public import PaperLib.Order.MultiplicativeLattice.Basic
-public import Mathlib.Tactic.TFAE
+public import Mathlib.Data.List.TFAE
 
 import Mathlib.Order.Zorn
+import Mathlib.Tactic.TFAE
 
 /-!
 # Baer Elements, $z$-Elements, Domains, and Homomorphisms (`arXiv:2405.11665`, Section 3)
@@ -36,25 +37,24 @@ and the relations between prime, maximal, and Baer elements.
   `Papers.arxiv_2405_11665.IsBaer.eq_sInf_prime_baer`,
   `Papers.arxiv_2405_11665.isBaer_bot`,
   `Papers.arxiv_2405_11665.isBaer_top`,
-  `Papers.arxiv_2405_11665.isBaer_iInf`: Proposition `\label{epbe}` (1)--(6).
+  `Papers.arxiv_2405_11665.isBaer_iInf`: Proposition 3.1 (1)--(6).
 - `Papers.arxiv_2405_11665.isBaer_iff_ann_le`,
   `Papers.arxiv_2405_11665.isBaer_iff_eq_sSup_ann_ann`,
-  `Papers.arxiv_2405_11665.isBaer_tfae`: equivalent characterizations and Remark
-  `\label{edbe}`.
-- `Papers.arxiv_2405_11665.isBaer_of_isBaer_iInf_coprime`: Proposition `\label{mibe}`
+  `Papers.arxiv_2405_11665.isBaer_tfae`: equivalent characterizations and Remark 3.4.
+- `Papers.arxiv_2405_11665.isBaer_of_isBaer_iInf_coprime`: Proposition 3.5
   (pairwise comaximal finite meet decomposition).
 - `Papers.arxiv_2405_11665.IsBMultiplicative`,
-  `Papers.arxiv_2405_11665.isBaer_mul_iff_isBMultiplicative`: Theorem `\label{cup}`
+  `Papers.arxiv_2405_11665.isBaer_mul_iff_isBMultiplicative`: Theorem 3.6
   and definition of $B$-multiplicative lattices.
 - `Papers.arxiv_2405_11665.IsBaer.residual`,
   `Papers.arxiv_2405_11665.isBaer_ann`,
-  `Papers.arxiv_2405_11665.isBaer_residual_examples`: Proposition `\label{rpb}` (1)--(3).
+  `Papers.arxiv_2405_11665.isBaer_residual_examples`: Proposition 3.8 (1)--(3).
 - `Papers.arxiv_2405_11665.IsStrongHom`,
   `Papers.arxiv_2405_11665.twoToThreeHom`,
   `Papers.arxiv_2405_11665.isStrongHom_twoToThreeHom`,
   `Papers.arxiv_2405_11665.not_surjective_twoToThreeHom`,
-  `Papers.arxiv_2405_11665.isBaer_of_map_isBaer`: Example, definition of strong
-  homomorphism, and Theorem `\label{bep1}`.
+  `Papers.arxiv_2405_11665.isBaer_of_map_isBaer`: Example 3.9, definition of strong
+  homomorphism (Definition 3.10), and Theorem 3.11.
 - `Papers.arxiv_2405_11665.maxAbove`, `Papers.arxiv_2405_11665.maxInf`,
   `Papers.arxiv_2405_11665.IsZElement`,
   `Papers.arxiv_2405_11665.IsCompactZElement`,
@@ -62,48 +62,47 @@ and the relations between prime, maximal, and Baer elements.
   `Papers.arxiv_2405_11665.isCompactZElement_tfae`,
   `Papers.arxiv_2405_11665.forall_isBaer_imp_isCompactZElement_iff_isSemisimple`,
   `Papers.arxiv_2405_11665.algebraicFrame_baer_imp_isCompactZElement_of_isSemisimple`:
-  $z$-elements, compact $z$-elements, Theorem `\label{beiz}`, and the semisimple algebraic-frame
-  corollary.
+  $z$-elements, compact $z$-elements, Theorem 3.13, and the semisimple algebraic-frame
+  corollary (Corollary 3.14).
 - `Papers.arxiv_2405_11665.isDomain_iff_baer_eq_bot_or_top`,
-  `Papers.arxiv_2405_11665.isDomain_iff_no_proper_nonzero_baer`: Theorem `\label{cdbe}`
+  `Papers.arxiv_2405_11665.isDomain_iff_no_proper_nonzero_baer`: Theorem 3.16
   (sharp characterization, noting `⊤` is always a Baer element).
 - `Papers.arxiv_2405_11665.isBaer_or_isBaer_of_inf_prime`,
   `Papers.arxiv_2405_11665.isBaer_and_isBaer_of_incomparable_primes`,
   `Papers.arxiv_2405_11665.isBaer_and_isBaer_of_not_le_maximal`,
   `Papers.arxiv_2405_11665.isBaer_or_maximal_baer_below_isPrime`:
-  Proposition `\label{pmb}` (1)--(4).
+  Proposition 3.17 (1)--(4).
 
 ## Source correspondence
 
-All references are to `main.tex` (`arXiv:2405.11665`, Section 3,
-`\label{zid}`, lines 200--449):
+All references are to `main.tex` (`arXiv:2405.11665v1`, Section 3, lines 200--449):
 - Definition of Baer element (line 203): `IsBaer`, `baerSet`.
-- `\label{epbe}` (lines 208--233): `isBaer_iff_ann_eq`, `IsBaer.isRadical`,
+- Proposition 3.1 (lines 208--233): `isBaer_iff_ann_eq`, `IsBaer.isRadical`,
   `IsBaer.isMinimalPrimeOver_isBaer`, `IsBaer.eq_sInf_prime_baer`, `isBaer_bot`, `isBaer_top`,
   `isBaer_iInf`.
-- Unlabelled Proposition (lines 237--245): `isBaer_iff_ann_le`.
-- Unlabelled Proposition (lines 250--267): `isBaer_iff_eq_sSup_ann_ann`.
-- `\label{edbe}` (lines 269--285): `isBaer_tfae`.
-- `\label{mibe}` (lines 289--300): `isBaer_of_isBaer_iInf_coprime`.
-- `\label{cup}` & Definition of $B$-multiplicative lattice (lines 304--318): `IsBMultiplicative`,
+- Proposition 3.2 (lines 237--245): `isBaer_iff_ann_le`.
+- Proposition 3.3 (lines 250--267): `isBaer_iff_eq_sSup_ann_ann`.
+- Remark 3.4 (lines 269--285): `isBaer_tfae`.
+- Proposition 3.5 (lines 289--300): `isBaer_of_isBaer_iInf_coprime`.
+- Theorem 3.6 & Definition 3.7 of $B$-multiplicative lattice (lines 304--318): `IsBMultiplicative`,
   `isBaer_mul_iff_isBMultiplicative`.
-- `\label{rpb}` (lines 322--342): `IsBaer.residual`, `isBaer_ann`, `isBaer_residual_examples`.
-- Example, Definition of strong homomorphism, `\label{bep1}` (lines 346--370): `twoToThreeHom`,
-  `isStrongHom_twoToThreeHom`, `not_surjective_twoToThreeHom`, `IsStrongHom`,
+- Proposition 3.8 (lines 322--342): `IsBaer.residual`, `isBaer_ann`, `isBaer_residual_examples`.
+- Example 3.9, Definition 3.10 of strong homomorphism, Theorem 3.11 (lines 346--370):
+  `twoToThreeHom`, `isStrongHom_twoToThreeHom`, `not_surjective_twoToThreeHom`, `IsStrongHom`,
   `isBaer_of_map_isBaer`.
-- Definition of $z$-element & Remark (lines 373--386): `maxAbove`, `maxInf`, `IsZElement`,
+- Definition of $z$-element & Remark 3.12 (lines 373--386): `maxAbove`, `maxInf`, `IsZElement`,
   `IsCompactZElement`, `isZElement_tfae`, `isCompactZElement_tfae`.
-- `\label{beiz}` & Corollary (lines 390--406):
+- Theorem 3.13 & Corollary 3.14 (lines 390--406):
   `forall_isBaer_imp_isCompactZElement_iff_isSemisimple`,
   `algebraicFrame_baer_imp_isCompactZElement_of_isSemisimple`.
-- `\label{cdbe}` (lines 414--421): `isDomain_iff_baer_eq_bot_or_top`,
+- Theorem 3.16 (lines 414--421): `isDomain_iff_baer_eq_bot_or_top`,
   `isDomain_iff_no_proper_nonzero_baer`.
-- `\label{pmb}` (lines 425--448): `isBaer_or_isBaer_of_inf_prime`,
+- Proposition 3.17 (lines 425--448): `isBaer_or_isBaer_of_inf_prime`,
   `isBaer_and_isBaer_of_incomparable_primes`, `isBaer_and_isBaer_of_not_le_maximal`,
   `isBaer_or_maximal_baer_below_isPrime`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_11665
 
@@ -119,7 +118,7 @@ variable {L : Type*} [CommMonoid L] [CompleteLattice L]
 
 /-- An element `a` of a multiplicative lattice `L` is a *Baer element* if for every compact
 element `c ≤ a`, its double annihilator satisfies `c⊥⊥ ≤ a`. -/
-def IsBaer (a : L) : Prop :=
+@[expose] def IsBaer (a : L) : Prop :=
   ∀ c : L, IsCompactElement c → c ≤ a → ann (ann c) ≤ a
 
 /-- Unfolding equation for `IsBaer`. -/
@@ -131,7 +130,7 @@ lemma isBaer_iff {a : L} :
     IsBaer a ↔ ∀ c : L, IsCompactElement c → c ≤ a → ann (ann c) ≤ a := Iff.rfl
 
 /-- The set $\mathfrak{B}(L)$ of all Baer elements of `L`. -/
-def baerSet (M : Type*) [CommMonoid M] [CompleteLattice M] : Set M :=
+@[expose] def baerSet (M : Type*) [CommMonoid M] [CompleteLattice M] : Set M :=
   {a : M | IsBaer a}
 
 /-- Unfolding equation for `baerSet`. -/
@@ -140,10 +139,10 @@ lemma baerSet_def : baerSet L = {a : L | IsBaer a} := rfl
 @[simp, grind =]
 lemma mem_baerSet_iff {a : L} : a ∈ baerSet L ↔ IsBaer a := Iff.rfl
 
-/-- Proposition `\label{epbe}`(5): `⊤` is a Baer element. -/
+/-- Proposition 3.1(5): `⊤` is a Baer element. -/
 theorem isBaer_top : IsBaer (⊤ : L) := fun _ _ _ ↦ le_top
 
-/-- Proposition `\label{epbe}`(6): Baer elements are closed under arbitrary indexed meets. -/
+/-- Proposition 3.1(6): Baer elements are closed under arbitrary indexed meets. -/
 theorem isBaer_iInf {ι : Sort*} {f : ι → L} (hf : ∀ i, IsBaer (f i)) : IsBaer (⨅ i, f i) :=
   fun c hc hle ↦ le_iInf fun i ↦ hf i c hc (hle.trans (iInf_le f i))
 
@@ -177,7 +176,7 @@ theorem isBaer_iff_ann_le [IsCompactlyGenerated L] {x : L} :
       exact ann_anti hvc
     exact h c v hc hv hann hcx
 
-/-- Proposition `\label{epbe}`(1): `b` is a Baer element iff for all compact `u, v`,
+/-- Proposition 3.1(1): `b` is a Baer element iff for all compact `u, v`,
 `ann u = ann v` and `u ≤ b` imply `v ≤ b`. -/
 theorem isBaer_iff_ann_eq [IsCompactlyGenerated L] {b : L} :
     IsBaer b ↔ ∀ u v : L, IsCompactElement u → IsCompactElement v →
@@ -215,7 +214,7 @@ theorem isBaer_iff_eq_sSup_ann_ann [IsCompactlyGenerated L] {d : L} :
     rw [heq]
     exact le_sSup ⟨c, hc, hcd, rfl⟩
 
-/-- Remark `\label{edbe}`: TFAE equivalence of the four characterizations of Baer elements. -/
+/-- Remark 3.4: TFAE equivalence of the four characterizations of Baer elements. -/
 theorem isBaer_tfae [IsCompactlyGenerated L] (b : L) :
     List.TFAE
       [IsBaer b,
@@ -251,12 +250,12 @@ end QuantaleDefs
 
 variable {L : Type*} [CommMonoid L] [CompleteLattice L] [IsQuantale L] [IsIntegral L]
 
-/-- Proposition `\label{epbe}`(5): `⊥` is a Baer element. -/
+/-- Proposition 3.1(5): `⊥` is a Baer element. -/
 theorem isBaer_bot : IsBaer (⊥ : L) := by
   intro c _ hc
   rw [le_bot_iff.mp hc, ann_ann_bot]
 
-/-- Proposition `\label{epbe}`(2): every Baer element in a reduced compactly generated
+/-- Proposition 3.1(2): every Baer element in a reduced compactly generated
 multiplicative lattice is a radical element (`b = radical b`). -/
 theorem IsBaer.isRadical [IsReduced L] [IsCompactlyGeneratedMul L] {b : L} (hb : IsBaer b) :
     IsRadical b := by
@@ -353,7 +352,7 @@ lemma IsMinimalPrimeOver.exists_compact_mul_pow_le [IsCompactlyGeneratedMul L] {
     ⟨⊤, IsCompactlyGeneratedMul.isCompactElement_top, hp.1.1.not_ge, 1, by simp⟩
   exact hqS.2 u huM (hqp_eq ▸ hup)
 
-/-- Proposition `\label{epbe}`(3): if `b` is a Baer element, then every minimal prime element
+/-- Proposition 3.1(3): if `b` is a Baer element, then every minimal prime element
 above `b` is also a Baer element. -/
 theorem IsBaer.isMinimalPrimeOver_isBaer [IsReduced L] [IsCompactlyGeneratedMul L] {b p : L}
     (hb : IsBaer b) (hp : IsMinimalPrimeOver b p) : IsBaer p := by
@@ -370,7 +369,7 @@ theorem IsBaer.isMinimalPrimeOver_isBaer [IsReduced L] [IsCompactlyGeneratedMul 
   · exact absurd ht_le htp
   · exact hann_le_p
 
-/-- Proposition `\label{epbe}`(4): every Baer element is the meet of all prime Baer elements
+/-- Proposition 3.1(4): every Baer element is the meet of all prime Baer elements
 above it. -/
 theorem IsBaer.eq_sInf_prime_baer [IsReduced L] [IsCompactlyGeneratedMul L] {b : L}
     (hb : IsBaer b) :
@@ -394,7 +393,7 @@ section BMultiplicativeDef
 variable {L : Type*} [CommMonoid L] [CompleteLattice L]
 
 /-- Definition of a *$B$-multiplicative lattice*: `(c⊥⊥)^2 = c⊥⊥` for all compact `c`. -/
-def IsBMultiplicative (M : Type*) [CommMonoid M] [CompleteLattice M] : Prop :=
+@[expose] def IsBMultiplicative (M : Type*) [CommMonoid M] [CompleteLattice M] : Prop :=
   ∀ c : M, IsCompactElement c → ann (ann c) * ann (ann c) = ann (ann c)
 
 /-- Unfolding equation for `IsBMultiplicative`. -/
@@ -413,13 +412,13 @@ section QuantaleResiduals
 
 variable {L : Type*} [CommMonoid L] [CompleteLattice L] [IsQuantale L]
 
-/-- Proposition `\label{rpb}`(2): for every element `a`, `ann a` is a Baer element. -/
+/-- Proposition 3.8(2): for every element `a`, `ann a` is a Baer element. -/
 theorem isBaer_ann (a : L) : IsBaer (ann a) := by
   intro v _ hv
   have hle : ann (ann v) ≤ ann (ann (ann a)) := ann_ann_mono hv
   rwa [ann_ann_ann] at hle
 
-/-- Proposition `\label{rpb}`(1): if `a` is a Baer element, then `residual a b` is a Baer element
+/-- Proposition 3.8(1): if `a` is a Baer element, then `residual a b` is a Baer element
 for every `b ∈ L`. -/
 theorem IsBaer.residual [IsCompactlyGeneratedMul L] {a : L} (ha : IsBaer a) (b : L) :
     IsBaer (residual a b) := by
@@ -428,7 +427,7 @@ theorem IsBaer.residual [IsCompactlyGeneratedMul L] {a : L} (ha : IsBaer a) (b :
   rw [le_residual_iff] at hu_res ⊢
   exact ha.mul_le_of_ann_le hu hv huv hu_res
 
-/-- Proposition `\label{rpb}`(3): compound residual/meet/join expressions involving Baer elements
+/-- Proposition 3.8(3): compound residual/meet/join expressions involving Baer elements
 remain Baer elements. -/
 theorem isBaer_residual_examples [IsCompactlyGeneratedMul L] {ι κ : Type*}
     {a : L} (ha : IsBaer a) (b c : L)
@@ -452,7 +451,7 @@ end QuantaleResiduals
 
 variable {L : Type*} [CommMonoid L] [CompleteLattice L] [IsQuantale L] [IsIntegral L]
 
-/-- Proposition `\label{mibe}`: if $\{a_i\}_{i \in s}$ is a finite family of pairwise comaximal
+/-- Proposition 3.5: if $\{a_i\}_{i \in s}$ is a finite family of pairwise comaximal
 elements ($a_i \vee a_j = \top$ for $i \neq j$) whose meet $\bigwedge_{i \in s} a_i$ is a Baer
 element, then each $a_i$ ($i \in s$) is a Baer element. -/
 theorem isBaer_of_isBaer_iInf_coprime [IsCompactlyGeneratedMul L] {ι : Type*} (s : Finset ι)
@@ -482,7 +481,7 @@ theorem isBaer_of_isBaer_iInf_coprime [IsCompactlyGeneratedMul L] {ι : Type*} (
   rw [← hv_split]
   exact sup_le (mul_le_right v (a j)) hinf_le
 
-/-- Theorem `\label{cup}`: in a reduced compactly generated multiplicative lattice (with products
+/-- Theorem 3.6: in a reduced compactly generated multiplicative lattice (with products
 of compact elements compact), the product of any two Baer elements is a Baer element if and only
 if `L` is $B$-multiplicative ($c^{\perp\perp} c^{\perp\perp} = c^{\perp\perp}$ for all compact
 $c \in L$). -/
@@ -516,7 +515,7 @@ section StrongHom
 /-- A multiplicative lattice homomorphism `φ : L → M` is *strong* if it is injective, sends
 compact elements to compact elements, and commutes with annihilators of compact elements:
 `φ (ann c) = ann (φ c)` for every compact `c`. -/
-def IsStrongHom {L M : Type*} [CommMonoid L] [CompleteLattice L]
+@[expose] def IsStrongHom {L M : Type*} [CommMonoid L] [CompleteLattice L]
     [CommMonoid M] [CompleteLattice M] (φ : MulLatticeHom L M) : Prop :=
   Function.Injective φ ∧
   (∀ c : L, IsCompactElement c → IsCompactElement (φ c)) ∧
@@ -537,7 +536,7 @@ lemma isStrongHom_iff {L M : Type*} [CommMonoid L] [CompleteLattice L]
       (∀ c : L, IsCompactElement c → IsCompactElement (φ c)) ∧
       (∀ c : L, IsCompactElement c → φ (ann c) = ann (φ c)) := Iff.rfl
 
-/-- Theorem `\label{bep1}`: if `φ : L → M` is a strong homomorphism and `φ x` is a Baer element
+/-- Theorem 3.11: if `φ : L → M` is a strong homomorphism and `φ x` is a Baer element
 in `M`, then `x` is a Baer element in `L`. -/
 theorem isBaer_of_map_isBaer {L M : Type*} [CommMonoid L] [CompleteLattice L] [IsQuantale L]
     [IsCompactlyGenerated L] [CommMonoid M] [CompleteLattice M] [IsQuantale M]
@@ -612,7 +611,7 @@ variable {L : Type*} [CompleteLattice L]
 
 /-- The set $\mathcal{M}_a = \{m \in \mathfrak{M}(L) \mid a \le m\}$ of maximal elements above
 `a`. -/
-def maxAbove (a : L) : Set L := {m : L | IsMaximal m ∧ a ≤ m}
+@[expose] def maxAbove (a : L) : Set L := {m : L | IsMaximal m ∧ a ≤ m}
 
 lemma maxAbove_def (a : L) : maxAbove a = {m : L | IsMaximal m ∧ a ≤ m} := rfl
 
@@ -620,7 +619,7 @@ lemma maxAbove_def (a : L) : maxAbove a = {m : L | IsMaximal m ∧ a ≤ m} := r
 lemma mem_maxAbove_iff {a m : L} : m ∈ maxAbove a ↔ IsMaximal m ∧ a ≤ m := Iff.rfl
 
 /-- The meet $\mathsf{m}_a = \bigwedge \mathcal{M}_a$ of all maximal elements above `a`. -/
-def maxInf (a : L) : L := sInf (maxAbove a)
+@[expose] def maxInf (a : L) : L := sInf (maxAbove a)
 
 lemma maxInf_def (a : L) : maxInf a = sInf (maxAbove a) := rfl
 
@@ -630,7 +629,7 @@ lemma maxInf_bot : maxInf (⊥ : L) = jacobsonRadical L := by
   ext m
   simp
 
-lemma maxInf_anti {a b : L} (h : a ≤ b) : maxInf a ≤ maxInf b := by
+lemma maxInf_mono {a b : L} (h : a ≤ b) : maxInf a ≤ maxInf b := by
   refine sInf_le_sInf ?_
   rintro m ⟨hm, hbm⟩
   exact ⟨hm, h.trans hbm⟩
@@ -640,7 +639,7 @@ lemma le_maxInf (a : L) : a ≤ maxInf a :=
 
 /-- An element `x` in `L` is a *$z$-element* if whenever `maxAbove a = maxAbove b` and `b ≤ x`,
 we have `a ≤ x`. -/
-def IsZElement (x : L) : Prop :=
+@[expose] def IsZElement (x : L) : Prop :=
   ∀ a b : L, maxAbove a = maxAbove b → b ≤ x → a ≤ x
 
 lemma isZElement_def (x : L) :
@@ -652,7 +651,7 @@ lemma isZElement_iff {x : L} :
 
 /-- An element `x` in `L` is a *compact $z$-element* if whenever `a, b` are compact elements with
 `maxAbove a = maxAbove b` and `b ≤ x`, we have `a ≤ x`. -/
-def IsCompactZElement (x : L) : Prop :=
+@[expose] def IsCompactZElement (x : L) : Prop :=
   ∀ a b : L, IsCompactElement a → IsCompactElement b → maxAbove a = maxAbove b → b ≤ x → a ≤ x
 
 lemma isCompactZElement_def (x : L) :
@@ -725,7 +724,7 @@ variable {L : Type*} [CommMonoid L] [CompleteLattice L] [IsQuantale L] [IsIntegr
 `maxInf (a * b) = maxInf a ⊓ maxInf b`. -/
 lemma maxInf_mul_eq_inf (a b : L) : maxInf (a * b) = maxInf a ⊓ maxInf b := by
   apply le_antisymm
-  · exact le_inf (maxInf_anti (mul_le_left a b)) (maxInf_anti (mul_le_right a b))
+  · exact le_inf (maxInf_mono (mul_le_left a b)) (maxInf_mono (mul_le_right a b))
   · refine le_sInf ?_
     rintro m ⟨hm, habm⟩
     have hm_prime : IsPrime m := hm.isPrime
@@ -749,7 +748,7 @@ lemma ann_le_of_maxInf_le_of_isSemisimple [IsCompactlyGenerated L] (hss : IsSemi
       _ = ⊥ := hss
   exact le_bot_iff.mp ((le_maxInf (d * b)).trans hdb_le)
 
-/-- Sharp form of Theorem `\label{beiz}` (lines 390--402): in a compactly generated
+/-- Sharp form of Theorem 3.13 (lines 390--402): in a compactly generated
 multiplicative lattice, every Baer element is a compact $z$-element if and only if `L` is
 semisimple. (For the full uncompactified `IsZElement`, `IsSemisimple L` is necessary via `⊥`
 and sufficient when every element is compact, e.g., finite lattices; see `Counterexamples.lean`
@@ -775,7 +774,7 @@ theorem forall_isBaer_imp_isCompactZElement_iff_isSemisimple [IsCompactlyGenerat
     have hann_ab : ann a ≤ ann b := ann_le_of_maxInf_le_of_isSemisimple hss hminf
     exact (le_ann_ann b).trans ((ann_anti hann_ab).trans (hx a ha hax))
 
-/-- Necessity direction of Theorem `\label{beiz}` (for uncompactified `IsZElement`): if every
+/-- Necessity direction of Theorem 3.13 (for uncompactified `IsZElement`): if every
 Baer element is a $z$-element, then `L` is semisimple. -/
 theorem isSemisimple_of_forall_isBaer_imp_isZElement :
     (∀ x : L, IsBaer x → IsZElement x) → IsSemisimple L := by
@@ -789,7 +788,7 @@ theorem isSemisimple_of_forall_isBaer_imp_isZElement :
     exact ⟨fun hm ↦ hm.1, fun hm ↦ ⟨hm, sInf_le hm⟩⟩
   exact hbot (sInf {m : L | IsMaximal m}) ⊥ heq le_rfl
 
-/-- Sufficiency direction of Theorem `\label{beiz}` when every element is compact (in
+/-- Sufficiency direction of Theorem 3.13 when every element is compact (in
 particular for finite lattices): if `L` is semisimple and all elements are compact, then every
 Baer element is a $z$-element. -/
 theorem IsBaer.isZElement_of_isSemisimple_of_all_compact [IsCompactlyGenerated L]
@@ -831,7 +830,7 @@ theorem algebraicFrame_baer_imp_isCompactZElement_of_isSemisimple {F : Type*} [O
           fun b hb ↦ hlub.2 fun y hy ↦ hb ⟨y, hy, rfl⟩⟩⟩
   exact forall_isBaer_imp_isCompactZElement_iff_isSemisimple.mpr hss x hx
 
-/-- Sharp Theorem `\label{cdbe}` (lines 414--421): in a compactly generated multiplicative
+/-- Sharp Theorem 3.16 (lines 414--421): in a compactly generated multiplicative
 lattice, `L` is a domain if and only if `⊥` and `⊤` are the only Baer elements of `L`
 (equivalently, `L` has no proper nonzero Baer element). Note that `⊤` is always a Baer element
 (`isBaer_top`), whereas the paper writes "no non-zero Baer element" (see
@@ -866,7 +865,7 @@ theorem isDomain_iff_baer_eq_bot_or_top [IsCompactlyGenerated L] :
       · have hmul : ⊤ * x = ⊥ := by rw [← hann_top]; exact ann_mul_self x
         rwa [top_mul] at hmul
 
-/-- Equivalent "no proper nonzero Baer element" formulation of Theorem `\label{cdbe}`. -/
+/-- Equivalent "no proper nonzero Baer element" formulation of Theorem 3.16. -/
 theorem isDomain_iff_no_proper_nonzero_baer [IsCompactlyGenerated L] :
     IsDomain L ↔ ∀ a : L, IsProper a → IsBaer a → a = ⊥ := by
   rw [isDomain_iff_baer_eq_bot_or_top]
@@ -879,7 +878,7 @@ theorem isDomain_iff_no_proper_nonzero_baer [IsCompactlyGenerated L] :
     · rw [isProper_iff, lt_top_iff_ne_top, not_ne_iff] at ha
       exact Or.inr ha
 
-/-- Helper for Proposition `\label{pmb}`(1)--(2): if `p` is prime, `¬ x ≤ p`, and `x ⊓ p`
+/-- Helper for Proposition 3.17(1)--(2): if `p` is prime, `¬ x ≤ p`, and `x ⊓ p`
 is a Baer element, then `p` is a Baer element. -/
 lemma isBaer_prime_of_not_le_of_isBaer_inf [IsCompactlyGeneratedMul L] {x p : L}
     (hp : IsPrime p) (hxp_nle : ¬ x ≤ p) (hxp : IsBaer (x ⊓ p)) : IsBaer p := by
@@ -904,7 +903,7 @@ lemma isBaer_prime_of_not_le_of_isBaer_inf [IsCompactlyGeneratedMul L] {x p : L}
   · exact hv_p
   · exact absurd hy_p hyp
 
-/-- Proposition `\label{pmb}`(1): if `x ∈ L`, `p` is prime, and `x ⊓ p` is a Baer element,
+/-- Proposition 3.17(1): if `x ∈ L`, `p` is prime, and `x ⊓ p` is a Baer element,
 then either `x` is a Baer element or `p` is a Baer element. -/
 theorem isBaer_or_isBaer_of_inf_prime [IsCompactlyGeneratedMul L] {x p : L}
     (hp : IsPrime p) (hxp : IsBaer (x ⊓ p)) : IsBaer x ∨ IsBaer p := by
@@ -914,7 +913,7 @@ theorem isBaer_or_isBaer_of_inf_prime [IsCompactlyGeneratedMul L] {x p : L}
   · right
     exact isBaer_prime_of_not_le_of_isBaer_inf hp hle hxp
 
-/-- Proposition `\label{pmb}`(2): if `p` and `q` are incomparable prime elements (`¬ p ≤ q` and
+/-- Proposition 3.17(2): if `p` and `q` are incomparable prime elements (`¬ p ≤ q` and
 `¬ q ≤ p`) and `p ⊓ q` is a Baer element, then both `p` and `q` are Baer elements. -/
 theorem isBaer_and_isBaer_of_incomparable_primes [IsCompactlyGeneratedMul L] {p q : L}
     (hp : IsPrime p) (hq : IsPrime q) (hpq : ¬ p ≤ q) (hqp : ¬ q ≤ p)
@@ -922,7 +921,7 @@ theorem isBaer_and_isBaer_of_incomparable_primes [IsCompactlyGeneratedMul L] {p 
   ⟨isBaer_prime_of_not_le_of_isBaer_inf hp hqp (inf_comm p q ▸ hinf),
    isBaer_prime_of_not_le_of_isBaer_inf hq hpq hinf⟩
 
-/-- Proposition `\label{pmb}`(3): if `x ∈ L`, `m` is maximal with `¬ x ≤ m`, and `x ⊓ m` is a
+/-- Proposition 3.17(3): if `x ∈ L`, `m` is maximal with `¬ x ≤ m`, and `x ⊓ m` is a
 Baer element, then both `x` and `m` are Baer elements. -/
 theorem isBaer_and_isBaer_of_not_le_maximal [IsCompactlyGeneratedMul L] {x m : L}
     (hm : IsMaximal m) (hxm : ¬ x ≤ m) (hinf : IsBaer (x ⊓ m)) : IsBaer x ∧ IsBaer m := by
@@ -949,7 +948,7 @@ theorem isBaer_and_isBaer_of_not_le_maximal [IsCompactlyGeneratedMul L] {x m : L
   have hall := isBaer_of_isBaer_iInf_coprime Finset.univ f hcoprime hmeet
   exact ⟨hall 0 (Finset.mem_univ 0), hall 1 (Finset.mem_univ 1)⟩
 
-/-- Proposition `\label{pmb}`(4): if `p` is a prime element in `L`, then either `p` is a Baer
+/-- Proposition 3.17(4): if `p` is a prime element in `L`, then either `p` is a Baer
 element or every maximal Baer element below `p` is a prime Baer element (and such a maximal Baer
 element below `p` exists). -/
 theorem isBaer_or_maximal_baer_below_isPrime [IsReduced L] [IsCompactlyGeneratedMul L] {p : L}

@@ -14,7 +14,7 @@ public import Mathlib.Data.Fintype.Pi
 /-!
 # $\mathbb{ST}^+$ as the Relational Product of $\mathbb{K}_3^+$ and $\mathbb{LP}^+$
 
-This module formalizes Section 4 (`\label{sec:st}`) of Quentin Blomet and Paul Égré,
+This module formalizes Section 4 of Quentin Blomet and Paul Égré,
 *"ST and TS as Product and Sum"* (`arXiv:2401.03436`, 2024-01-07), proving the extensional
 relational product identity $\mathbb{ST}^+ = \mathbb{K}_3^+ \mid \mathbb{LP}^+$ over
 `KleeneThreeChain`.
@@ -40,20 +40,19 @@ relational product identity $\mathbb{ST}^+ = \mathbb{K}_3^+ \mid \mathbb{LP}^+$ 
 
 ## Source correspondence
 
-All anchors refer to `STTS.tex` (`arXiv:2401.03436`, Section 4
-`\label{sec:st}`):
+All anchors refer to `STTS.tex` (`arXiv:2401.03436`, Section 4):
 
-- Definition (`\label{D1}`): `Papers.arxiv_2401_03436.IsPartialSharpening`.
-- Corollary (`\label{C1}`): `Papers.arxiv_2401_03436.IsPartialSharpening.mono`.
-- Corollary (`\label{C2}`): `Papers.arxiv_2401_03436.IsPartialSharpening.union`.
-- Lemma (`\label{L1}`): `Papers.arxiv_2401_03436.SKFormula.eval_eq_of_isPartialSharpening`.
-- Definition (`\label{DefConj}`): `Papers.arxiv_2401_03436.literalOfValuation`,
+- Definition 4.2: `Papers.arxiv_2401_03436.IsPartialSharpening`.
+- Corollary 4.1: `Papers.arxiv_2401_03436.IsPartialSharpening.mono`.
+- Corollary 4.2: `Papers.arxiv_2401_03436.IsPartialSharpening.union`.
+- Lemma 4.1: `Papers.arxiv_2401_03436.SKFormula.eval_eq_of_isPartialSharpening`.
+- Definition 4.3: `Papers.arxiv_2401_03436.literalOfValuation`,
   `Papers.arxiv_2401_03436.conjOfValuation`.
-- Definition (`\label{DefDNF}`): `Papers.arxiv_2401_03436.extendVal`,
+- Definition 4.4: `Papers.arxiv_2401_03436.extendVal`,
   `Papers.arxiv_2401_03436.k3DNF`.
-- Unlabelled lemma (ll. 414–418): `Papers.arxiv_2401_03436.eval_conjOfValuation_eq_top`.
-- Lemma (`\label{Lab1}`): `Papers.arxiv_2401_03436.k3Valid_k3DNF_of_nonempty`.
-- Theorem (`\label{thm:st}`, `\label{ThST}`): `Papers.arxiv_2401_03436.stValidSet_eq_relProd`.
+- Lemma 4.2 (ll. 414–418): `Papers.arxiv_2401_03436.eval_conjOfValuation_eq_top`.
+- Lemma 4.3: `Papers.arxiv_2401_03436.k3Valid_k3DNF_of_nonempty`.
+- Theorems 3.1 and 4.4: `Papers.arxiv_2401_03436.stValidSet_eq_relProd`.
 - Concrete illustration (l. 468): `Papers.arxiv_2401_03436.k3Valid_ripley_connecting`,
   `Papers.arxiv_2401_03436.lpValid_ripley_connecting`, `Papers.arxiv_2401_03436.stValid_ripley`,
   `Papers.arxiv_2401_03436.eval_k3DNF_ripley`, `Papers.arxiv_2401_03436.k3Valid_ripley_k3DNF`,
@@ -61,7 +60,7 @@ All anchors refer to `STTS.tex` (`arXiv:2401.03436`, Section 4
   `Papers.arxiv_2401_03436.atoms_k3DNF_ripley_subset`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_03436
 
@@ -75,7 +74,7 @@ def IsPartialSharpening {α : Type*} (v v' : α → KleeneThreeChain)
 
 lemma isPartialSharpening_def {α : Type*} (v v' : α → KleeneThreeChain)
     (S : Set (SKAtom α)) :
-    IsPartialSharpening v v' S = ∀ a ∈ S, a.eval v ≠ .mid → a.eval v' = a.eval v :=
+    IsPartialSharpening v v' S = ∀ a ∈ S, a.eval v ≠ .mid → a.eval v' = a.eval v := by
   rfl
 
 @[simp, grind =] lemma isPartialSharpening_iff {α : Type*} (v v' : α → KleeneThreeChain)
@@ -194,7 +193,7 @@ def literalOfValuation {α : Type*} (v : α → KleeneThreeChain) (a : SKAtom α
   if a.eval v = .top then a.toFormula else .neg a.toFormula
 
 lemma literalOfValuation_def {α : Type*} (v : α → KleeneThreeChain) (a : SKAtom α) :
-    literalOfValuation v a = if a.eval v = .top then a.toFormula else .neg a.toFormula :=
+    literalOfValuation v a = if a.eval v = .top then a.toFormula else .neg a.toFormula := by
   rfl
 
 lemma literalOfValuation_of_eq_top {α : Type*} {v : α → KleeneThreeChain} {a : SKAtom α}
@@ -255,7 +254,7 @@ lemma conjOfValuation_def {α : Type*} [DecidableEq α] (Γ : Finset (SKFormula 
       if Γ.Nonempty ∧ ∀ γ ∈ Γ, γ.eval v = .top then
         SKFormula.finAnd
           (((Finset.skAtoms Γ).filter fun a ↦ a.eval v ≠ .mid).image (literalOfValuation v))
-      else .bot :=
+      else .bot := by
   rfl
 
 lemma conjOfValuation_eq_of_nonempty {α : Type*} [DecidableEq α] {Γ : Finset (SKFormula α)}
@@ -344,7 +343,7 @@ def extendVal {α : Type*} [DecidableEq α] (Γ : Finset (SKFormula α))
 
 lemma extendVal_def {α : Type*} [DecidableEq α] (Γ : Finset (SKFormula α))
     (w : Finset.skVars Γ → KleeneThreeChain) :
-    extendVal Γ w = fun p ↦ if hp : p ∈ Finset.skVars Γ then w ⟨p, hp⟩ else .mid := rfl
+    extendVal Γ w = fun p ↦ if hp : p ∈ Finset.skVars Γ then w ⟨p, hp⟩ else .mid := by rfl
 
 @[simp, grind =] lemma extendVal_apply_of_mem {α : Type*} [DecidableEq α]
     {Γ : Finset (SKFormula α)} (w : Finset.skVars Γ → KleeneThreeChain)
@@ -412,7 +411,7 @@ lemma k3DNF_def {α : Type*} [DecidableEq α] (Γ : Finset (SKFormula α)) :
           (((Finset.univ : Finset (Finset.skVars Γ → KleeneThreeChain)).filter
             fun w ↦ ∀ γ ∈ Γ, γ.eval (extendVal Γ w) = .top).image
               fun w ↦ conjOfValuation Γ (extendVal Γ w))
-      else .bot :=
+      else .bot := by
   rfl
 
 lemma k3DNF_eq_of_nonempty {α : Type*} [DecidableEq α] {Γ : Finset (SKFormula α)}

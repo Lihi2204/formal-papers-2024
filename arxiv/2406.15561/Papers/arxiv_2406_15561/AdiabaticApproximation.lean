@@ -13,11 +13,13 @@ module
 
 public import PaperLib.LinearAlgebra.Determinant.UpperHessenberg
 public import PaperLib.Probability.LargeDeviations.GartnerEllis
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Moments.Variance
 public import Papers.arxiv_2406_15561.Defs
 public import TauCeti.Probability.LargeDeviations.Basic
 
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -68,11 +70,11 @@ symmetry from `arXiv:2406.15561v1`.
 ## Source correspondence
 
 * `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`):
-  - §2.3 Eq. (24) (`:348`): `adiabatic_zeroMoments_concentration`.
-  - §3.1 Eqs. (27)–(35) (`:376–438`): `adiabatic_zeroMoments_eq_brownian` through
+  - §2.3 Eq. (30) (`:348`): `adiabatic_zeroMoments_concentration`.
+  - §3.1 Eqs. (33)–(39) (`:376–438`): `adiabatic_zeroMoments_eq_brownian` through
     `adiabatic_zeroMoments_hasLDP`, `tiltedGenerator_cexp` through
     `truncatedTridiagMatrix_det_eq_add_two`.
-  - §4.1 Eq. (48) & `:749–753`: `adiabatic_zeroMoments_concentration` (asymptotic variance `D`)
+  - §4.1 Eq. (90) & `:749–753`: `adiabatic_zeroMoments_concentration` (asymptotic variance `D`)
     and `tiltedGenerator_rot_conjugacy` through `isAdiabaticProcess_o2_reduction` (`O(2)`
     and `k ↦ -k` symmetries).
 
@@ -97,22 +99,35 @@ theorem isProbabilityMeasure_of_isAdiabaticProcess {Ω : Type*} [MeasurableSpace
     {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ} {θ : ℝ → Ω → ℝ} {c D α₁ α₂ : ℝ}
     (h : IsAdiabaticProcess P W θ c D α₁ α₂) :
     IsProbabilityMeasure P :=
-  (((isAdiabaticProcess_iff P W θ c D α₁ α₂).mp h).1.toIsPreBrownianReal.hasLaw_eval 0
+  (((isAdiabaticProcess_iff P W θ c D α₁ α₂).mp h).2.1.toIsPreBrownianReal.hasLaw_eval 0
     ).isProbabilityMeasure
 
-/-- Non-vacuity witness for `IsAdiabaticProcess`: for any real Brownian motion `(W, P)`, the
-rescaled process `θ t ω = √D W_t(ω)` solves the zero-moment adiabatic SDE (`α₁ = α₂ = 0`). -/
+/-- Non-vacuity witness for `IsAdiabaticProcess`: for any real Brownian motion `(W, P)` and
+`0 < D`, the rescaled process `θ t ω = √D W_t(ω)` solves the zero-moment adiabatic SDE
+(`α₁ = α₂ = 0`). -/
 theorem exists_isAdiabaticProcess_zeroMoments {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ} (hW : ProbabilityTheory.IsBrownianReal W P) (c D : ℝ) :
+    {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ} (hW : ProbabilityTheory.IsBrownianReal W P)
+    (c : ℝ) {D : ℝ} (hD : 0 < D) :
     ∃ θ : ℝ → Ω → ℝ, IsAdiabaticProcess P W θ c D 0 0 := by
-  refine ⟨fun t ω ↦ Real.sqrt D * W ⟨max t 0, le_max_right t 0⟩ ω,
-    (isAdiabaticProcess_iff P W _ c D 0 0).mpr ⟨hW, ?_⟩⟩
-  filter_upwards [hW.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω hW0 t ht
-  have hmax0 : (⟨max (0 : ℝ) 0, le_max_right 0 0⟩ : ℝ≥0) = 0 := Subtype.ext (max_self 0)
-  have hmax : (⟨max t 0, le_max_right t 0⟩ : ℝ≥0) = ⟨t, ht⟩ := Subtype.ext (max_eq_left ht)
-  simp only [zero_mul, sub_self, mul_zero, intervalIntegral.integral_zero, add_zero, hmax0, hmax,
-    right_eq_add, mul_eq_zero]
-  exact Or.inr hW0
+  have _ : IsProbabilityMeasure P := (hW.toIsPreBrownianReal.hasLaw_eval 0).isProbabilityMeasure
+  let θ : ℝ → Ω → ℝ := fun t ω ↦ Real.sqrt D * W t.toNNReal ω
+  refine ⟨θ, (isAdiabaticProcess_iff P W θ c D 0 0).mpr ⟨hD, hW, ?_, ?_, ?_, ?_⟩⟩
+  · intro t _
+    exact (hW.toIsPreBrownianReal.hasLaw_eval t.toNNReal).aemeasurable.const_mul (Real.sqrt D)
+  · filter_upwards [hW.cont] with ω hω
+    exact continuous_const.mul (hω.comp continuous_real_toNNReal)
+  · intro s t
+    have h0 : θ 0 =ᵐ[P] fun _ ↦ (0 : ℝ) := by
+      filter_upwards [hW.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω hW0
+      simp [θ, Real.toNNReal_zero, hW0]
+    exact (ProbabilityTheory.indepFun_const_left (0 : ℝ) (fun ω ↦ W t ω - W s ω)).congr
+      h0.symm Filter.EventuallyEq.rfl
+  · filter_upwards [hW.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω hW0 t ht
+    have h0 : θ 0 ω = 0 := by simp [θ, Real.toNNReal_zero, hW0]
+    have h1 : θ t ω = Real.sqrt D * W ⟨t, ht⟩ ω :=
+      congrArg (fun x : ℝ≥0 ↦ Real.sqrt D * W x ω) (Subtype.ext (Real.coe_toNNReal t ht))
+    simp only [zero_mul, sub_self, mul_zero, intervalIntegral.integral_zero, add_zero]
+    rw [h0, h1, zero_add]
 
 /-- Second derivative of the zero-moment adiabatic SCGF `λ_a(k) = D k² / 2` at `k = 0` equals the
 diffusion coefficient `D` (`σ_a² = λ_a''(0) = D`, `:751`). -/
@@ -133,7 +148,7 @@ theorem adiabatic_zeroMoments_eq_brownian {Ω : Type*} [MeasurableSpace Ω]
       (∀ (t : ℝ) (ht : 0 ≤ t), θ t ω = θ 0 ω + Real.sqrt D * W ⟨t, ht⟩ ω) ∧
       (∀ (t : ℝ) (ht : 0 < t),
         currentObservable (fun s ↦ θ s ω) t = Real.sqrt D * W ⟨t, ht.le⟩ ω / t) := by
-  obtain ⟨_, hSDE⟩ := (isAdiabaticProcess_iff P W θ c D 0 0).mp h
+  obtain ⟨_, _, _, _, _, hSDE⟩ := (isAdiabaticProcess_iff P W θ c D 0 0).mp h
   filter_upwards [hSDE] with ω hω
   have hθ : ∀ (t : ℝ) (ht : 0 ≤ t), θ t ω = θ 0 ω + Real.sqrt D * W ⟨t, ht⟩ ω := by
     intro t ht
@@ -159,7 +174,7 @@ theorem adiabatic_zeroMoments_current_hasLaw {Ω : Type*} [MeasurableSpace Ω]
     (hD : 0 < D) (ht : 0 < t) (h : IsAdiabaticProcess P W θ c D 0 0) :
     HasLaw (fun ω ↦ currentObservable (fun s ↦ θ s ω) t)
       (gaussianReal 0 ⟨D / t, div_nonneg hD.le ht.le⟩) P := by
-  obtain ⟨hW, _⟩ := (isAdiabaticProcess_iff P W θ c D 0 0).mp h
+  obtain ⟨_, hW, _, _, _, _⟩ := (isAdiabaticProcess_iff P W θ c D 0 0).mp h
   let t₀ : ℝ≥0 := ⟨t, ht.le⟩
   let v : ℝ≥0 := ⟨D / t, div_nonneg hD.le ht.le⟩
   have hW_sub : HasLaw (W t₀ - W 0) (gaussianReal 0 t₀) P := by
@@ -900,6 +915,7 @@ theorem tiltedGenerator_eigenproblem_iff_tridRec (c D α₁ α₂ k : ℝ) (lam 
 
 /-- Zero-padded `ℤ → ℂ` extension of a finite vector `v : Fin (2 * N + 1) → ℂ` indexed by
 `n = (i : ℤ) - N`. -/
+@[nolint defsWithUnderscore]
 def tridExtension (N : ℕ) (v : Fin (2 * N + 1) → ℂ) (n : ℤ) : ℂ :=
   if h : -(N : ℤ) ≤ n ∧ n ≤ N then v ⟨(n + N).toNat, by omega⟩ else 0
 
@@ -926,6 +942,7 @@ theorem tridExtension_fin (N : ℕ) (v : Fin (2 * N + 1) → ℂ) (i : Fin (2 * 
 
 /-- Truncated `(2N + 1) × (2N + 1)` Bloch–Fourier tridiagonal matrix indexing `-N ≤ n ≤ N` via
 `n = (i : ℤ) - N`. -/
+@[nolint defsWithUnderscore]
 def truncatedTridiagMatrix (c D α₁ α₂ k : ℝ) (lam : ℂ) (N : ℕ) :
     Matrix (Fin (2 * N + 1)) (Fin (2 * N + 1)) ℂ :=
   Matrix.tridiagonalMatrix
@@ -1135,26 +1152,28 @@ theorem tiltedGenerator_rot_eigenproblem_iff (c D r ψ k : ℝ) (lam : ℂ) (f :
   · rw [tiltedGenerator_rot_conjugacy]
     exact h (θ - ψ)
 
-/-- Exact eigenvalue and bounded periodic eigenfunction invariance between `(r cos ψ, r sin ψ)`
+/-- Exact eigenvalue and `C²` bounded periodic eigenfunction invariance between `(r cos ψ, r sin ψ)`
 and `(r, 0)`. -/
 theorem tiltedGenerator_rot_eigenvalue_iff (c D r ψ k : ℝ) (lam : ℂ) :
-    (∃ g : ℝ → ℂ, Function.Periodic g (2 * π) ∧ BddAbove (Set.range (‖g ·‖)) ∧
-        (∃ θ, g θ ≠ 0) ∧
+    (∃ g : ℝ → ℂ, ContDiff ℝ 2 g ∧ Function.Periodic g (2 * π) ∧
+        BddAbove (Set.range (‖g ·‖)) ∧ (∃ θ, g θ ≠ 0) ∧
         (∀ θ, tiltedGenerator c D (r * Real.cos ψ) (r * Real.sin ψ) k g θ = lam * g θ)) ↔
-      (∃ f : ℝ → ℂ, Function.Periodic f (2 * π) ∧ BddAbove (Set.range (‖f ·‖)) ∧
-        (∃ θ, f θ ≠ 0) ∧
+      (∃ f : ℝ → ℂ, ContDiff ℝ 2 f ∧ Function.Periodic f (2 * π) ∧
+        BddAbove (Set.range (‖f ·‖)) ∧ (∃ θ, f θ ≠ 0) ∧
         (∀ θ, tiltedGenerator c D r 0 k f θ = lam * f θ)) := by
   constructor
-  · rintro ⟨g, hper, hbdd, ⟨θ₀, hne⟩, heig⟩
-    refine ⟨fun ϑ ↦ g (ϑ + ψ), fun ϑ ↦ ?_, ?_, ⟨θ₀ - ψ, ?_⟩, ?_⟩
+  · rintro ⟨g, hcd, hper, hbdd, ⟨θ₀, hne⟩, heig⟩
+    refine ⟨fun ϑ ↦ g (ϑ + ψ), hcd.comp (contDiff_id.add contDiff_const), fun ϑ ↦ ?_, ?_,
+      ⟨θ₀ - ψ, ?_⟩, ?_⟩
     · simpa [add_right_comm] using hper (ϑ + ψ)
     · obtain ⟨M, hM⟩ := hbdd
       exact ⟨M, by rintro _ ⟨ϑ, rfl⟩; exact hM ⟨ϑ + ψ, rfl⟩⟩
     · simpa [sub_add_cancel] using hne
     · rw [← tiltedGenerator_rot_eigenproblem_iff c D r ψ k lam]
       simpa [sub_add_cancel] using heig
-  · rintro ⟨f, hper, hbdd, ⟨θ₀, hne⟩, heig⟩
-    refine ⟨fun ϑ ↦ f (ϑ - ψ), fun ϑ ↦ ?_, ?_, ⟨θ₀ + ψ, ?_⟩, ?_⟩
+  · rintro ⟨f, hcd, hper, hbdd, ⟨θ₀, hne⟩, heig⟩
+    refine ⟨fun ϑ ↦ f (ϑ - ψ), hcd.comp (contDiff_id.sub contDiff_const), fun ϑ ↦ ?_, ?_,
+      ⟨θ₀ + ψ, ?_⟩, ?_⟩
     · simpa [add_sub_right_comm] using hper (ϑ - ψ)
     · obtain ⟨M, hM⟩ := hbdd
       exact ⟨M, by rintro _ ⟨ϑ, rfl⟩; exact hM ⟨ϑ - ψ, rfl⟩⟩
@@ -1171,14 +1190,16 @@ private lemma polar_circle_coords {r α₁ α₂ : ℝ} (hr : 0 ≤ r)
   exact ⟨z.arg, by simpa [z, hnorm] using (Complex.norm_mul_cos_arg z).symm,
     by simpa [z, hnorm] using (Complex.norm_mul_sin_arg z).symm⟩
 
-/-- Exact eigenvalue and bounded periodic eigenfunction invariance across the full `O(2)` circle
-`α₁² + α₂² = r²` (`0 ≤ r`). -/
+/-- Exact eigenvalue and `C²` bounded periodic eigenfunction invariance across the full `O(2)`
+circle `α₁² + α₂² = r²` (`0 ≤ r`). -/
 theorem tiltedGenerator_o2_eigenvalue_iff {c D r α₁ α₂ k : ℝ} (hr : 0 ≤ r)
     (hcirc : α₁ ^ 2 + α₂ ^ 2 = r ^ 2) (lam : ℂ) :
-    (∃ g : ℝ → ℂ, Function.Periodic g (2 * π) ∧ BddAbove (Set.range (‖g ·‖)) ∧
-        (∃ θ, g θ ≠ 0) ∧ (∀ θ, tiltedGenerator c D α₁ α₂ k g θ = lam * g θ)) ↔
-      (∃ f : ℝ → ℂ, Function.Periodic f (2 * π) ∧ BddAbove (Set.range (‖f ·‖)) ∧
-        (∃ θ, f θ ≠ 0) ∧ (∀ θ, tiltedGenerator c D r 0 k f θ = lam * f θ)) := by
+    (∃ g : ℝ → ℂ, ContDiff ℝ 2 g ∧ Function.Periodic g (2 * π) ∧
+        BddAbove (Set.range (‖g ·‖)) ∧ (∃ θ, g θ ≠ 0) ∧
+        (∀ θ, tiltedGenerator c D α₁ α₂ k g θ = lam * g θ)) ↔
+      (∃ f : ℝ → ℂ, ContDiff ℝ 2 f ∧ Function.Periodic f (2 * π) ∧
+        BddAbove (Set.range (‖f ·‖)) ∧ (∃ θ, f θ ≠ 0) ∧
+        (∀ θ, tiltedGenerator c D r 0 k f θ = lam * f θ)) := by
   obtain ⟨ψ, rfl, rfl⟩ := polar_circle_coords hr hcirc
   exact tiltedGenerator_rot_eigenvalue_iff c D r ψ k lam
 
@@ -1336,12 +1357,14 @@ theorem tiltedGenerator_neg_k_symm (c D α₁ α₂ k : ℝ) (f : ℝ → ℂ) (
   ring
 
 private lemma tiltedGenerator_neg_k_imp (c D r k : ℝ) (lam : ℂ)
-    (h : ∃ g : ℝ → ℂ, Function.Periodic g (2 * π) ∧ BddAbove (Set.range (‖g ·‖)) ∧
-      (∃ θ, g θ ≠ 0) ∧ ∀ θ, tiltedGenerator c D r 0 (-k) g θ = lam * g θ) :
-    ∃ f : ℝ → ℂ, Function.Periodic f (2 * π) ∧ BddAbove (Set.range (‖f ·‖)) ∧
-      (∃ θ, f θ ≠ 0) ∧ ∀ θ, tiltedGenerator c D r 0 k f θ = lam * f θ := by
-  rcases h with ⟨g, hper, hbdd, ⟨θ₀, hne⟩, heig⟩
-  refine ⟨fun ϑ ↦ g (-ϑ), fun ϑ ↦ ?_, ?_, ⟨-θ₀, ?_⟩, fun θ ↦ ?_⟩
+    (h : ∃ g : ℝ → ℂ, ContDiff ℝ 2 g ∧ Function.Periodic g (2 * π) ∧
+      BddAbove (Set.range (‖g ·‖)) ∧ (∃ θ, g θ ≠ 0) ∧
+      ∀ θ, tiltedGenerator c D r 0 (-k) g θ = lam * g θ) :
+    ∃ f : ℝ → ℂ, ContDiff ℝ 2 f ∧ Function.Periodic f (2 * π) ∧
+      BddAbove (Set.range (‖f ·‖)) ∧ (∃ θ, f θ ≠ 0) ∧
+      ∀ θ, tiltedGenerator c D r 0 k f θ = lam * f θ := by
+  rcases h with ⟨g, hcd, hper, hbdd, ⟨θ₀, hne⟩, heig⟩
+  refine ⟨fun ϑ ↦ g (-ϑ), hcd.comp contDiff_neg, fun ϑ ↦ ?_, ?_, ⟨-θ₀, ?_⟩, fun θ ↦ ?_⟩
   · have hp := hper (-(ϑ + 2 * π))
     rw [show -(ϑ + 2 * π) + 2 * π = -ϑ by ring] at hp
     exact hp.symm
@@ -1352,12 +1375,14 @@ private lemma tiltedGenerator_neg_k_imp (c D r k : ℝ) (lam : ℂ)
     rw [neg_neg, neg_zero] at hsym
     rw [hsym, heig (-θ)]
 
-/-- Eigenvalue and bounded periodic eigenfunction symmetry under `k ↦ -k` when `α₂ = 0`. -/
+/-- Eigenvalue and `C²` bounded periodic eigenfunction symmetry under `k ↦ -k` when `α₂ = 0`. -/
 theorem tiltedGenerator_neg_k_eigenvalue_iff (c D r k : ℝ) (lam : ℂ) :
-    (∃ g : ℝ → ℂ, Function.Periodic g (2 * π) ∧ BddAbove (Set.range (‖g ·‖)) ∧
-        (∃ θ, g θ ≠ 0) ∧ ∀ θ, tiltedGenerator c D r 0 (-k) g θ = lam * g θ) ↔
-      (∃ f : ℝ → ℂ, Function.Periodic f (2 * π) ∧ BddAbove (Set.range (‖f ·‖)) ∧
-        (∃ θ, f θ ≠ 0) ∧ ∀ θ, tiltedGenerator c D r 0 k f θ = lam * f θ) :=
+    (∃ g : ℝ → ℂ, ContDiff ℝ 2 g ∧ Function.Periodic g (2 * π) ∧
+        BddAbove (Set.range (‖g ·‖)) ∧ (∃ θ, g θ ≠ 0) ∧
+        ∀ θ, tiltedGenerator c D r 0 (-k) g θ = lam * g θ) ↔
+      (∃ f : ℝ → ℂ, ContDiff ℝ 2 f ∧ Function.Periodic f (2 * π) ∧
+        BddAbove (Set.range (‖f ·‖)) ∧ (∃ θ, f θ ≠ 0) ∧
+        ∀ θ, tiltedGenerator c D r 0 k f θ = lam * f θ) :=
   ⟨tiltedGenerator_neg_k_imp c D r k lam, fun h ↦
     tiltedGenerator_neg_k_imp c D r (-k) lam (by simpa using h)⟩
 
@@ -1369,8 +1394,12 @@ theorem isAdiabaticProcess_rot_shift {Ω : Type*} [MeasurableSpace Ω]
     (h : IsAdiabaticProcess P W θ c D (r * Real.cos ψ) (r * Real.sin ψ)) :
     IsAdiabaticProcess P W (fun t ω ↦ θ t ω - ψ) c D r 0 ∧
       ∀ ω t, currentObservable (fun s ↦ θ s ω - ψ) t = currentObservable (fun s ↦ θ s ω) t := by
-  obtain ⟨hW, hSDE⟩ := (isAdiabaticProcess_iff P W θ c D (r * Real.cos ψ) (r * Real.sin ψ)).mp h
-  refine ⟨(isAdiabaticProcess_iff P W (fun t ω ↦ θ t ω - ψ) c D r 0).mpr ⟨hW, ?_⟩,
+  obtain ⟨hD, hW, hmeas, hcont, hindep, hSDE⟩ :=
+    (isAdiabaticProcess_iff P W θ c D (r * Real.cos ψ) (r * Real.sin ψ)).mp h
+  refine ⟨(isAdiabaticProcess_iff P W (fun t ω ↦ θ t ω - ψ) c D r 0).mpr
+      ⟨hD, hW, fun t ht ↦ (hmeas t ht).sub_const ψ,
+        hcont.mono fun ω hω ↦ hω.sub continuous_const,
+        fun s t ↦ (hindep s t).comp (measurable_id.sub_const ψ) measurable_id, ?_⟩,
     fun ω t ↦ by simp [currentObservable_apply]⟩
   filter_upwards [hSDE] with ω hω t ht
   rw [hω t ht]
@@ -1390,19 +1419,31 @@ theorem isAdiabaticProcess_rot_shift_iff {Ω : Type*} [MeasurableSpace Ω]
     IsAdiabaticProcess P W θ c D (r * Real.cos ψ) (r * Real.sin ψ) ↔
       IsAdiabaticProcess P W (fun t ω ↦ θ t ω - ψ) c D r 0 := by
   refine ⟨fun h ↦ (isAdiabaticProcess_rot_shift h).1, fun h ↦ ?_⟩
-  obtain ⟨hW, hSDE⟩ := (isAdiabaticProcess_iff P W (fun t ω ↦ θ t ω - ψ) c D r 0).mp h
-  refine (isAdiabaticProcess_iff P W θ c D (r * Real.cos ψ) (r * Real.sin ψ)).mpr ⟨hW, ?_⟩
-  filter_upwards [hSDE] with ω hω t ht
-  have h1 := hω t ht
-  have hint :
-      (∫ s in (0 : ℝ)..t, 2 * c * (0 * Real.cos (θ s ω - ψ) - r * Real.sin (θ s ω - ψ))) =
-      ∫ s in (0 : ℝ)..t, 2 * c * ((r * Real.sin ψ) * Real.cos (θ s ω) -
-        (r * Real.cos ψ) * Real.sin (θ s ω)) := by
-    refine intervalIntegral.integral_congr fun s _ ↦ ?_
-    rw [Real.sin_sub]
-    ring
-  rw [hint] at h1
-  linarith
+  obtain ⟨hD, hW, hmeas, hcont, hindep, hSDE⟩ :=
+    (isAdiabaticProcess_iff P W (fun t ω ↦ θ t ω - ψ) c D r 0).mp h
+  refine (isAdiabaticProcess_iff P W θ c D (r * Real.cos ψ) (r * Real.sin ψ)).mpr
+    ⟨hD, hW, ?_, ?_, ?_, ?_⟩
+  · intro t ht
+    rw [show θ t = fun ω ↦ (θ t ω - ψ) + ψ from funext fun ω ↦ by ring]
+    exact (hmeas t ht).add_const ψ
+  · filter_upwards [hcont] with ω hω
+    rw [show (fun t ↦ θ t ω) = fun t ↦ (θ t ω - ψ) + ψ from funext fun t ↦ by ring]
+    exact hω.add continuous_const
+  · intro s t
+    rw [show θ 0 = (fun x ↦ x + ψ) ∘ fun ω ↦ θ 0 ω - ψ from funext fun ω ↦ by simp,
+      show (fun ω ↦ W t ω - W s ω) = id ∘ fun ω ↦ W t ω - W s ω from rfl]
+    exact (hindep s t).comp (measurable_id.add_const ψ) measurable_id
+  · filter_upwards [hSDE] with ω hω t ht
+    have h1 := hω t ht
+    have hint :
+        (∫ s in (0 : ℝ)..t, 2 * c * (0 * Real.cos (θ s ω - ψ) - r * Real.sin (θ s ω - ψ))) =
+        ∫ s in (0 : ℝ)..t, 2 * c * ((r * Real.sin ψ) * Real.cos (θ s ω) -
+          (r * Real.cos ψ) * Real.sin (θ s ω)) := by
+      refine intervalIntegral.integral_congr fun s _ ↦ ?_
+      rw [Real.sin_sub]
+      ring
+    rw [hint] at h1
+    linarith
 
 /-- For any `(α₁, α₂)` on the circle `α₁² + α₂² = r²` (`0 ≤ r`), there exists `ψ` such that
 `θ t ω - ψ` solves the reduced `(r, 0)` adiabatic SDE with identical `currentObservable`. -/

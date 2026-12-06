@@ -1,0 +1,43 @@
+✖ [10098/10104] Building Papers.arxiv_2403_05270.InversionReduction (21s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2403_05270/InversionReduction.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_05270/InversionReduction.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_05270/InversionReduction.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2403_05270/InversionReduction.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2403_05270/InversionReduction.setup.json --json
+error: Papers/arxiv_2403_05270/InversionReduction.lean:832:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?p + ?q).coeff ?n
+in the target expression
+  (Polynomial.C (b.ofLp 0 - a.ofLp 0) * Polynomial.X ^ 2).coeff 2 +
+        (Polynomial.C (a.ofLp 1 - b.ofLp 1) * Polynomial.X).coeff 2 +
+      (Polynomial.C ((a.ofLp 0 - R) * (b.ofLp 1 - R) - (a.ofLp 1 - R) * (b.ofLp 0 - R))).coeff 2 =
+    0
+
+R : ℝ
+a b : Plane
+hab : a ≠ b
+h0 : pairLinePoly R a b = 0
+h :
+  (Polynomial.C (b.ofLp 0 - a.ofLp 0) * Polynomial.X ^ 2).coeff 2 +
+        (Polynomial.C (a.ofLp 1 - b.ofLp 1) * Polynomial.X).coeff 2 +
+      (Polynomial.C ((a.ofLp 0 - R) * (b.ofLp 1 - R) - (a.ofLp 1 - R) * (b.ofLp 0 - R))).coeff 2 =
+    0
+⊢ b.ofLp 0 - a.ofLp 0 = 0
+error: Papers/arxiv_2403_05270/InversionReduction.lean:838:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?p + ?q).coeff ?n
+in the target expression
+  (Polynomial.C (b.ofLp 0 - a.ofLp 0) * Polynomial.X ^ 2).coeff 1 +
+        (Polynomial.C (a.ofLp 1 - b.ofLp 1) * Polynomial.X).coeff 1 +
+      (Polynomial.C ((a.ofLp 0 - R) * (b.ofLp 1 - R) - (a.ofLp 1 - R) * (b.ofLp 0 - R))).coeff 1 =
+    0
+
+R : ℝ
+a b : Plane
+hab : a ≠ b
+h0 : pairLinePoly R a b = 0
+hc2 : b.ofLp 0 - a.ofLp 0 = 0
+h :
+  (Polynomial.C (b.ofLp 0 - a.ofLp 0) * Polynomial.X ^ 2).coeff 1 +
+        (Polynomial.C (a.ofLp 1 - b.ofLp 1) * Polynomial.X).coeff 1 +
+      (Polynomial.C ((a.ofLp 0 - R) * (b.ofLp 1 - R) - (a.ofLp 1 - R) * (b.ofLp 0 - R))).coeff 1 =
+    0
+⊢ a.ofLp 1 - b.ofLp 1 = 0
+✔ [10100/10104] Built Papers.arxiv_2403_05270.AvoidingCharacterization (23s)
+Some required targets logged failures:
+- Papers.arxiv_2403_05270.InversionReduction
+error: build failed

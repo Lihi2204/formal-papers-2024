@@ -22,7 +22,7 @@ mathematical statements and proofs translated and formalized in Lean 4; no endor
 original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2402_03965.MinDistanceBCH
+public import Papers.arxiv_2402_03965.BinPolyHelpers
 
 /-!
 # Constructions of Cyclic Codes Whose Minimum Distance Equals Their Maximum BCH Bound
@@ -56,12 +56,10 @@ bound"* (`arXiv:2402.03965`):
 ## Source correspondence
 
 * `main.tex`, Section 3 (lines 519–580):
-  Example 19 (`\label{diseñando ciclicos}`), Corollary 20 (`\label{NO bch cond suficiente true}`),
-  Corollary 21 (`\label{NO bch cond suficiente true con n=q^m-1}`), Example 22
-  (`\label{tabla n=15}`), and Example 23 (`\label{tabla n=21}`).
+  Example 19, Corollary 20, Corollary 21, Example 22, and Example 23.
 -/
 
-@[expose] public section
+public section
 
 open TauCeti Finset Polynomial
 
@@ -621,81 +619,609 @@ theorem exists_finset_binaryCyclicCode_hammingMinDist_eq_maxBCHBound {L : Type*}
     · dsimp [codeOf]; rw [hk_eq]; exact hk.2.2.1
     · dsimp [codeOf]; rw [hk_eq]; exact hk.2.2.2
 end CyclicCodeConstructions
+
 section ConcreteExamples
-/-- Concrete cyclic code design verification for $q = 2, n = 45$:
-$A(45) = \{1, 7\}$, the shifted polynomial $f = \overline{X^5 g}$ has support
-$\mathbb{Z}_{45} \setminus D$ where $D = C_2(1) \cup C_2(3) \cup C_2(9) \cup C_2(21)$ has
-$|D| = 24$ ($\dim C = 21$), contains the three consecutive runs $\{1, 2, 3, 4\}$,
-$\{16, 17, 18, 19\}$, and $\{31, 32, 33, 34\}$, and has $\mathrm{BCH}(D) = \mathrm{BCH}(7 \cdot D)
-= 5$; removing $C_2(21)$ yields $D' = D \setminus C_2(21) = C_2(1) \cup C_2(3) \cup C_2(9)$ with
-$|D'| = 20$ ($\dim C' = 25$), $\{1, 2, 3, 4\} \subseteq D'$, and
-$\mathrm{BCH}(D') = \mathrm{BCH}(7 \cdot D') = 5$. -/
-theorem example_nineteen_n45 :
+/-- Concrete cyclic code design verification for $q = 2, n = 45$ (**Example 19**):
+$A(45) = \{1, 7\}$, `g ∣ X ^ 45 - 1`, `g(1) = 1`, `g(β^3) = β^30`, `D_β(g) = (C_2(0) ∪ C_2(3))ᶜ`,
+the shifted polynomial $f = \overline{X^5 g}$ yields $C = (\varphi^{-1}_{\beta, f})$ with
+$D_\beta(C) = D = C_2(1) \cup C_2(3) \cup C_2(9) \cup C_2(21)$, $|D| = 24$, $\dim C = 21$, and
+$d(C) = \Delta(C) = 5$; removing $C_2(21)$ gives $C' \ge C$ with $D_\beta(C') = D'$, $|D'| = 20$,
+$\dim C' = 25$, and $d(C') = \Delta(C') = 5$. -/
+theorem example_nineteen_n45 {L : Type*} [Field L] [Algebra (ZMod 2) L] {β : L}
+    (hβ : IsPrimitiveRoot β 45) (hβ_min : β ^ 12 + β ^ 3 + 1 = 0) :
+    let Sg : Finset ℕ :=
+      {40, 39, 38, 36, 35, 32, 30, 25, 24, 23, 21, 20, 17, 15, 10, 9, 8, 6, 5, 2, 0}
+    let g := binPoly Sg
+    let f := polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L))
     let D : Finset (ZMod 45) :=
       cyclotomicCoset 2 1 ∪ cyclotomicCoset 2 3 ∪ cyclotomicCoset 2 9 ∪ cyclotomicCoset 2 21
     let D' : Finset (ZMod 45) :=
       cyclotomicCoset 2 1 ∪ cyclotomicCoset 2 3 ∪ cyclotomicCoset 2 9
+    let C := fourierCyclicCode (ZMod 2) 45 β f
+    let C' := fourierCyclicCode (ZMod 2) 45 β (indicatorPoly (R := L) 45 D'ᶜ)
     coprimeCosetReps 2 45 = {1, 7} ∧
     cyclotomicCoset 2 (3 : ZMod 45) = {3, 6, 12, 24} ∧
+    g ∣ X ^ 45 - 1 ∧
+    g.natDegree = 40 ∧
+    polyWeight g = 21 ∧
+    (g.map (algebraMap (ZMod 2) L)).eval 1 = 1 ∧
+    (g.map (algebraMap (ZMod 2) L)).eval (β ^ 3) = β ^ 30 ∧
+    polyDefiningSet 45 β (g.map (algebraMap (ZMod 2) L)) =
+      (cyclotomicCoset 2 (0 : ZMod 45) ∪ cyclotomicCoset 2 3)ᶜ ∧
+    idftPoly 45 β f ∈ Set.range (Polynomial.map (algebraMap (ZMod 2) L)) ∧
     D.card = 24 ∧
     ({1, 2, 3, 4} : Finset (ZMod 45)) ⊆ D ∧
     ({16, 17, 18, 19} : Finset (ZMod 45)) ⊆ D ∧
     ({31, 32, 33, 34} : Finset (ZMod 45)) ⊆ D ∧
     definingSetBCHBound D = 5 ∧
     definingSetBCHBound (D.image ((7 : ZMod 45) * ·)) = 5 ∧
+    codeDefiningSet β C = D ∧
+    Module.finrank (ZMod 2) C = 21 ∧
+    (C : Set (Fin 45 → ZMod 2)).hammingMinDist = maxBCHBound L C ∧
+    maxBCHBound L C = 5 ∧
     D'.card = 20 ∧
     ({1, 2, 3, 4} : Finset (ZMod 45)) ⊆ D' ∧
     definingSetBCHBound D' = 5 ∧
-    definingSetBCHBound (D'.image ((7 : ZMod 45) * ·)) = 5 := by
+    definingSetBCHBound (D'.image ((7 : ZMod 45) * ·)) = 5 ∧
+    C ≤ C' ∧
+    codeDefiningSet β C' = D' ∧
+    Module.finrank (ZMod 2) C' = 25 ∧
+    (C' : Set (Fin 45 → ZMod 2)).hammingMinDist = maxBCHBound L C' ∧
+    maxBCHBound L C' = 5 := by
   dsimp only
   have hc12 : ∀ a : ZMod 45,
       cyclotomicCoset 2 a = (Finset.range 12).image fun k ↦ (2 : ZMod 45) ^ k * a :=
     cyclotomicCoset_eq_image_range (by decide) (by decide)
+  have hC0 : cyclotomicCoset 2 (0 : ZMod 45) = {0} := by rw [hc12]; decide
+  have hC1 : cyclotomicCoset 2 (1 : ZMod 45) =
+      {1, 2, 4, 8, 16, 17, 19, 23, 31, 32, 34, 38} := by rw [hc12]; decide
+  have hC3 : cyclotomicCoset 2 (3 : ZMod 45) = {3, 6, 12, 24} := by rw [hc12]; decide
+  have hC5 : cyclotomicCoset 2 (5 : ZMod 45) = {5, 10, 20, 25, 35, 40} := by rw [hc12]; decide
+  have hC7 : cyclotomicCoset 2 (7 : ZMod 45) =
+      {7, 11, 13, 14, 22, 26, 28, 29, 37, 41, 43, 44} := by rw [hc12]; decide
+  have hC9 : cyclotomicCoset 2 (9 : ZMod 45) = {9, 18, 27, 36} := by rw [hc12]; decide
+  have hC15 : cyclotomicCoset 2 (15 : ZMod 45) = {15, 30} := by rw [hc12]; decide
+  have hC21 : cyclotomicCoset 2 (21 : ZMod 45) = {21, 33, 39, 42} := by rw [hc12]; decide
+  let Sg : Finset ℕ :=
+    {40, 39, 38, 36, 35, 32, 30, 25, 24, 23, 21, 20, 17, 15, 10, 9, 8, 6, 5, 2, 0}
+  let g := binPoly Sg
+  have hg_dvd : g ∣ X ^ 45 - 1 := by
+    refine ⟨binPoly {5, 4, 2, 0}, ?_⟩
+    dsimp only [g]
+    rw [X_pow_sub_one_eq_binPoly (by decide), eq_comm, binPoly_mul_eq_binPoly_iff]
+    decide
+  have hg_deg : g.natDegree = 40 := by
+    rw [natDegree_binPoly_eq_sup (by decide)]; decide
+  have hg_wt : polyWeight g = 21 := by
+    rw [polyWeight_binPoly]; decide
+  have hM : ((binPoly {12, 3, 0}).map (algebraMap (ZMod 2) L)).eval β = 0 := by
+    rw [binPoly_def, Polynomial.map_sum, poly_eval_finset_sum]
+    simp only [Polynomial.map_pow, Polynomial.map_X, eval_pow, eval_X]
+    rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
+    simpa [add_assoc] using hβ_min
+  have hg1 : (g.map (algebraMap (ZMod 2) L)).eval 1 = 1 := by
+    rw [show g = binPoly Sg from rfl, binPoly_def, Polynomial.map_sum, poly_eval_finset_sum]
+    simp only [Polynomial.map_pow, Polynomial.map_X, eval_pow, eval_X, one_pow,
+      Finset.sum_const, nsmul_eq_mul, mul_one]
+    have hcard : Sg.card = 21 := by decide
+    have h21 : ((21 : ℕ) : L) = 1 := by
+      rw [← map_natCast (algebraMap (ZMod 2) L) 21,
+        show ((21 : ℕ) : ZMod 2) = 1 from by decide, map_one]
+    rw [hcard, h21]
+  have hg3 : (g.map (algebraMap (ZMod 2) L)).eval (β ^ 3) = β ^ 30 := by
+    have hf3 : ((binPoly (Sg.image (· + 5))).map (algebraMap (ZMod 2) L)).eval (β ^ 3) = 1 := by
+      simpa using eval_binPoly_pow_eq_of_factor (S := Sg.image (· + 5))
+        (Q := {30, 27, 18, 15}) (R := {42, 39, 33, 30, 21, 15}) hβ.pow_eq_one hM 3 1
+        (by decide) (by rw [binPoly_mul_eq_binPoly_iff]; decide)
+    have hf3' : (g.map (algebraMap (ZMod 2) L)).eval (β ^ 3) * (β ^ 3) ^ 5 = 1 := by
+      rw [binPoly_image_add, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X,
+        eval_mul, eval_pow, eval_X, mul_comm] at hf3
+      exact hf3
+    calc (g.map (algebraMap (ZMod 2) L)).eval (β ^ 3)
+        = (g.map (algebraMap (ZMod 2) L)).eval (β ^ 3) * (β ^ 3) ^ 5 * β ^ 30 := by
+          rw [mul_assoc, ← pow_mul, ← pow_add, show 3 * 5 + 30 = 45 by rfl, hβ.pow_eq_one, mul_one]
+      _ = 1 * β ^ 30 := by rw [hf3']
+      _ = β ^ 30 := one_mul _
+  have hdef_g : polyDefiningSet 45 β (g.map (algebraMap (ZMod 2) L)) =
+      (cyclotomicCoset 2 (0 : ZMod 45) ∪ cyclotomicCoset 2 3)ᶜ := by
+    refine polyDefiningSet_map_eq_of_subset_of_card hβ hg_dvd (fun z hz ↦ ?_) ?_
+    · have hcos_sub : (cyclotomicCoset 2 (0 : ZMod 45) ∪ cyclotomicCoset 2 3)ᶜ ⊆
+          cyclotomicCoset 2 1 ∪ cyclotomicCoset 2 5 ∪ cyclotomicCoset 2 7 ∪
+            cyclotomicCoset 2 9 ∪ cyclotomicCoset 2 15 ∪ cyclotomicCoset 2 21 := by
+        rw [hC0, hC3, hC1, hC5, hC7, hC9, hC15, hC21]; decide
+      have hcos_def : IsUnionOfCyclotomicCosets 2
+          (polyDefiningSet 45 β (g.map (algebraMap (ZMod 2) L))) := by
+        simpa [ZMod.card 2] using isUnionOfCyclotomicCosets_polyDefiningSet_map hβ.pow_eq_one g
+      have hmem_rep : ∀ (a : ZMod 45) (Q R : Finset ℕ),
+          binPowEvalSet 45 Sg a.val 0 = R → binPoly {12, 3, 0} * binPoly Q = binPoly R →
+          cyclotomicCoset 2 a ⊆ polyDefiningSet 45 β (g.map (algebraMap (ZMod 2) L)) := by
+        intro a Q R hR hmul z hz'
+        refine hcos_def a ?_ z hz'
+        rw [mem_polyDefiningSet]
+        simpa using eval_binPoly_pow_eq_of_factor (S := Sg) hβ.pow_eq_one hM a.val 0 hR hmul
+      have hz' := hcos_sub hz
+      simp only [Finset.mem_union] at hz'
+      rcases hz' with ((((hz1 | hz5) | hz7) | hz9) | hz15) | hz21
+      · exact hmem_rep 1 {28, 27, 26, 24, 23, 20, 19, 17, 16, 13, 11, 10, 9, 8, 3, 2, 0} Sg
+          (by decide) (by rw [binPoly_mul_eq_binPoly_iff]; decide) hz1
+      · exact hmem_rep 5 {28, 23, 19, 18, 16, 14, 13, 11, 10, 9, 8, 6, 5, 3, 0}
+          {40, 35, 30, 25, 20, 15, 10, 5, 0}
+          (by decide) (by rw [binPoly_mul_eq_binPoly_iff]; decide) hz5
+      · exact hmem_rep 7 {32, 30, 29, 28, 19, 16, 15, 14, 13, 10, 8, 5, 0}
+          {44, 42, 41, 40, 35, 33, 30, 29, 27, 26, 25, 20, 18, 15, 14, 12, 11, 10, 5, 3, 0}
+          (by decide) (by rw [binPoly_mul_eq_binPoly_iff]; decide) hz7
+      · exact hmem_rep 9 {24, 12, 6, 3, 0} {36, 27, 18, 9, 0}
+          (by decide) (by rw [binPoly_mul_eq_binPoly_iff]; decide) hz9
+      · exact hmem_rep 15 {18, 9, 6, 3, 0} {30, 15, 0}
+          (by decide) (by rw [binPoly_mul_eq_binPoly_iff]; decide) hz15
+      · exact hmem_rep 21 {30, 24, 15, 12, 6, 3, 0} {42, 36, 33, 30, 15, 9, 0}
+          (by decide) (by rw [binPoly_mul_eq_binPoly_iff]; decide) hz21
+    · rw [hC0, hC3, hg_deg]; decide
+  have hn : ((45 : ℕ) : ZMod 2) ≠ 0 := by decide
+  have hnL : ((45 : ℕ) : L) ≠ 0 := by
+    rw [← map_natCast (algebraMap (ZMod 2) L) 45]
+    exact (map_ne_zero (algebraMap (ZMod 2) L)).mpr hn
+  have hSg_lt : ∀ i ∈ Sg, i < 45 := by decide
+  have hf_bin : polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L)) =
+      (binPoly (Sg.image fun i ↦ (i + 5) % 45)).map (algebraMap (ZMod 2) L) := by
+    have hmon : (X ^ 45 - 1 : (ZMod 2)[X]).Monic := by
+      simpa only [C_1] using monic_X_pow_sub_C (1 : ZMod 2) (by decide)
+    have hmap := Polynomial.map_modByMonic (algebraMap (ZMod 2) L) hmon (p := X ^ 5 * g)
+    simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X,
+      Polynomial.map_sub, Polynomial.map_one] at hmap
+    rw [← polyModXn_def, ← polyModXn_def] at hmap
+    exact hmap.symm.trans (congrArg (Polynomial.map (algebraMap (ZMod 2) L))
+      (polyModXn_X_pow_mul_binPoly 5 hSg_lt))
+  have hf_deg : (polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L))).natDegree < 45 :=
+    natDegree_polyModXn_lt _
+  have hsupp_f : polySupportZMod 45 (polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L))) =
+      (Sg.image fun i ↦ (i + 5) % 45).image (fun i : ℕ ↦ (i : ZMod 45)) := by
+    rw [hf_bin]
+    have h1 : polySupportZMod 45 ((binPoly (Sg.image fun i ↦ (i + 5) % 45)).map
+        (algebraMap (ZMod 2) L)) =
+        polySupportZMod 45 (binPoly (Sg.image fun i ↦ (i + 5) % 45)) := by
+      ext z; simp [mem_polySupportZMod, Polynomial.coeff_map]
+    rw [h1, polySupportZMod_binPoly (fun i hi ↦ by
+      obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hi; exact Nat.mod_lt _ (by decide))]
+  have hf_idem : hadamardMul 45 (polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L)))
+      (polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L))) =
+      polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L)) := by
+    rw [hf_bin]
+    ext k
+    rw [coeff_hadamardMul]
+    by_cases hkn : k < 45
+    · simp only [hkn, ↓reduceIte, Polynomial.coeff_map, coeff_binPoly]
+      split_ifs <;> simp
+    · simp only [hkn, ↓reduceIte, Polynomial.coeff_map]
+      rw [coeff_eq_zero_of_natDegree_lt
+        ((natDegree_binPoly_lt (by decide) fun i hi ↦ by
+          obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hi; exact Nat.mod_lt _ (by decide)).trans_le
+          (Nat.not_lt.mp hkn)), map_zero]
+  have hf_coset : IsUnionOfCyclotomicCosets 2
+      (polySupportZMod 45 (polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L)))) := by
+    rw [hsupp_f, isUnionOfCyclotomicCosets_iff_forall_mul_mem]
+    decide
+  have hf_mem : idftPoly 45 β (polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L))) ∈
+      Set.range (Polynomial.map (algebraMap (ZMod 2) L)) :=
+    idftPoly_mem_range_of_hadamardMul_self_of_isUnionOfCyclotomicCosets hn hβ hf_deg hf_idem
+      (by simpa [ZMod.card 2] using hf_coset)
+  have hdef_C : codeDefiningSet β (fourierCyclicCode (ZMod 2) 45 β
+      (polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L)))) =
+      cyclotomicCoset 2 1 ∪ cyclotomicCoset 2 3 ∪ cyclotomicCoset 2 9 ∪ cyclotomicCoset 2 21 := by
+    rw [codeDefiningSet_fourierCyclicCode hnL hβ hf_deg hf_mem, hsupp_f,
+      hC1, hC3, hC9, hC21]
+    decide
+  have hC_cor := fourierCyclicCode_hammingMinDist_eq_maxBCHBound hnL hβ hβ
+    (by omega : g.natDegree < 45) hg_dvd 5 hf_mem
+  have hC_dim : Module.finrank (ZMod 2) (fourierCyclicCode (ZMod 2) 45 β
+      (polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L)))) = 21 := by
+    rw [fourierCyclicCode_finrank_eq_polyWeight hnL hβ hβ (by omega) 5 hf_mem, hg_wt]
+  set D' : Finset (ZMod 45) := cyclotomicCoset 2 1 ∪ cyclotomicCoset 2 3 ∪ cyclotomicCoset 2 9
+  have hD'_cos : IsUnionOfCyclotomicCosets 2 D' := by
+    rw [isUnionOfCyclotomicCosets_iff_forall_mul_mem]
+    dsimp only [D']
+    rw [hC1, hC3, hC9]
+    decide
+  have hmem_D' : idftPoly 45 β (indicatorPoly (R := L) 45 D'ᶜ) ∈
+      Set.range (Polynomial.map (algebraMap (ZMod 2) L)) := by
+    refine idftPoly_mem_range_of_hadamardMul_self_of_isUnionOfCyclotomicCosets hn hβ
+      (natDegree_indicatorPoly_lt _) (hadamardMul_indicatorPoly_self _) ?_
+    rw [polySupportZMod_indicatorPoly,
+      isUnionOfCyclotomicCosets_compl_iff (coprime_card_of_natCast_ne_zero hn), ZMod.card 2]
+    exact hD'_cos
+  have hdef_C' : codeDefiningSet β (fourierCyclicCode (ZMod 2) 45 β
+      (indicatorPoly (R := L) 45 D'ᶜ)) = D' := by
+    rw [codeDefiningSet_fourierCyclicCode hnL hβ (natDegree_indicatorPoly_lt _) hmem_D',
+      polySupportZMod_indicatorPoly, compl_compl]
+  have hC'_dim : Module.finrank (ZMod 2) (fourierCyclicCode (ZMod 2) 45 β
+      (indicatorPoly (R := L) 45 D'ᶜ)) = 25 := by
+    rw [fourierCyclicCode_def, finrank_cyclicCodeOfPoly hβ, ← codeDefiningSet_cyclicCodeOfPoly hβ,
+      ← fourierCyclicCode_def, hdef_C']
+    dsimp only [D']
+    rw [hC1, hC3, hC9]
+    decide
+  have hC_le_C' : fourierCyclicCode (ZMod 2) 45 β
+      (polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L))) ≤
+      fourierCyclicCode (ZMod 2) 45 β (indicatorPoly (R := L) 45 D'ᶜ) := by
+    intro c hc
+    rw [fourierCyclicCode_def, cyclicCodeOfPoly_def,
+      mem_cyclicCodeOfGenPoly_iff_codeDefiningSet_subset hβ (mPoly_dvd_X_pow_sub_one 45 _),
+      ← cyclicCodeOfPoly_def, ← fourierCyclicCode_def] at hc ⊢
+    rw [hdef_C] at hc
+    rw [hdef_C']
+    exact Finset.Subset.trans Finset.subset_union_left hc
+  have hC_bot : fourierCyclicCode (ZMod 2) 45 β
+      (polyModXn 45 (X ^ 5 * g.map (algebraMap (ZMod 2) L))) ≠ ⊥ := fun h0 ↦ by
+    have := congrArg (fun C : LinearCode (ZMod 2) (Fin 45) ↦ Module.finrank (ZMod 2) C) h0
+    rw [hC_dim, finrank_bot] at this
+    omega
+  have hC'_max : maxBCHBound L (fourierCyclicCode (ZMod 2) 45 β
+      (indicatorPoly (R := L) 45 D'ᶜ)) = 5 := by
+    rw [maxBCHBound_eq_sup_coprimeCosetReps hn hβ, hdef_C', ZMod.card 2]
+    have hreps : coprimeCosetReps 2 45 = {1, 7} := by decide
+    rw [hreps]
+    have hb1 : definingSetBCHBound D' = 5 := by
+      dsimp [D']; rw [hC1, hC3, hC9]
+      exact definingSetBCHBound_eq_of_run (by decide) 0 1 (by decide)
+    have hb7 : definingSetBCHBound (D'.image ((7 : ZMod 45) * ·)) = 5 := by
+      dsimp [D']; rw [hC1, hC3, hC9]
+      exact definingSetBCHBound_eq_of_run (by decide) 0 26 (by decide)
+    simp [hb1, hb7]
+  have hC'_eq : (fourierCyclicCode (ZMod 2) 45 β
+      (indicatorPoly (R := L) 45 D'ᶜ) : Set (Fin 45 → ZMod 2)).hammingMinDist =
+      maxBCHBound L (fourierCyclicCode (ZMod 2) 45 β (indicatorPoly (R := L) 45 D'ᶜ)) := by
+    have h1 : maxBCHBound L (fourierCyclicCode (ZMod 2) 45 β
+        (indicatorPoly (R := L) 45 D'ᶜ)) ≤
+        (fourierCyclicCode (ZMod 2) 45 β
+          (indicatorPoly (R := L) 45 D'ᶜ) : Set (Fin 45 → ZMod 2)).hammingMinDist := by
+      rw [fourierCyclicCode_def, cyclicCodeOfPoly_def,
+        maxBCHBound_eq_codeApparentDist L (mPoly_dvd_X_pow_sub_one 45 _)]
+      exact codeApparentDist_le_hammingMinDist L hnL _
+    have h2 : (fourierCyclicCode (ZMod 2) 45 β
+          (indicatorPoly (R := L) 45 D'ᶜ) : Set (Fin 45 → ZMod 2)).hammingMinDist ≤ 5 := by
+      have hle := hammingMinDist_le_of_le hC_bot hC_le_C'
+      rw [hC_cor.1, hC_cor.2.1, hg_deg] at hle
+      exact hle
+    omega
   refine ⟨by decide, ?_⟩
-  rw [hc12 1, hc12 3, hc12 9, hc12 21]
-  exact ⟨by decide, by decide, by decide, by decide, by decide,
-    definingSetBCHBound_eq_of_run (by decide) 0 1 (by decide),
-    definingSetBCHBound_eq_of_run (by decide) 0 11 (by decide),
-    by decide, by decide,
-    definingSetBCHBound_eq_of_run (by decide) 0 1 (by decide),
-    definingSetBCHBound_eq_of_run (by decide) 0 26 (by decide)⟩
-/-- Concrete cyclic code table verification for $q = 2, n = 15$: $A(15) = \{1, 7\}$,
-$|A(15)| = \phi(15) / 4 = 2$, and the defining sets $D_\alpha(C) = \mathbb{Z}_{15} \setminus
-\mathrm{supp}(f)$ corresponding to $f = \overline{X g_2}$, $\overline{X g_3}$,
-$\overline{X^3 g_4}$, and $h_2 h_3 h_5$ yield binary cyclic codes of length 15 with parameters
-$(k, \Delta = d)$ equal to $(10, 2)$, $(8, 4)$, $(8, 4)$, and $(7, 5)$ respectively. -/
-theorem example_twenty_two_n15 :
+  have h_arith : cyclotomicCoset 2 (3 : ZMod 45) = {3, 6, 12, 24} ∧
+      D'.card = 20 ∧ ({1, 2, 3, 4} : Finset (ZMod 45)) ⊆ D' := by
+    dsimp [D']; rw [hC1, hC3, hC9]; decide
+  refine ⟨h_arith.1, hg_dvd, hg_deg, hg_wt, hg1, hg3, hdef_g, hf_mem, ?_, ?_, ?_, ?_, ?_, ?_,
+    hdef_C, hC_dim, hC_cor.1, by rw [hC_cor.2.1, hg_deg], h_arith.2.1, h_arith.2.2, ?_, ?_,
+    hC_le_C', hdef_C', hC'_dim, hC'_eq, hC'_max⟩
+  · dsimp only [D']; rw [hC1, hC3, hC9, hC21]; decide
+  · dsimp only [D']; rw [hC1, hC3, hC9, hC21]; decide
+  · dsimp only [D']; rw [hC1, hC3, hC9, hC21]; decide
+  · dsimp only [D']; rw [hC1, hC3, hC9, hC21]; decide
+  · dsimp only [D']; rw [hC1, hC3, hC9, hC21]
+    exact definingSetBCHBound_eq_of_run (by decide) 0 1 (by decide)
+  · dsimp only [D']; rw [hC1, hC3, hC9, hC21]
+    exact definingSetBCHBound_eq_of_run (by decide) 0 11 (by decide)
+  · dsimp [D']; rw [hC1, hC3, hC9]
+    exact definingSetBCHBound_eq_of_run (by decide) 0 1 (by decide)
+  · dsimp [D']; rw [hC1, hC3, hC9]
+    exact definingSetBCHBound_eq_of_run (by decide) 0 26 (by decide)
+
+/-- Concrete cyclic code table verification for $q = 2, n = 15$ (**Example 22**):
+$X^{15} - 1 = h_1 h_2 h_3 h_4 h_5$, $g_i = (X^{15} - 1)/h_i$, and for $\alpha \in U_{15}$ with
+$\alpha^4 + \alpha + 1 = 0$ (so $h_3 = \min(\alpha)$ and $h_4(\alpha^{13}) = 0$), the codes
+$C_2 = (\varphi^{-1}_{\alpha, \overline{X g_2}})$,
+$C_3 = (\varphi^{-1}_{\alpha, \overline{X g_3}})$,
+$C_4 = (\varphi^{-1}_{\alpha, \overline{X^3 g_4}})$, and $C' = (\varphi^{-1}_{\alpha, h_2 h_3 h_5})$
+have generators $X^{10} + X^5$, $X^{14} + X^{13} + X^{11} + X^7$, $X^8 + X^4 + X^2 + X$
+respectively, dimensions $10, 8, 8, 7$, and $d = \Delta = 2, 4, 4, 5$; meanwhile $g_5(\alpha^3) =
+\alpha^{14}$ fails the gcd divisibility condition of Corollary 20. -/
+theorem example_twenty_two_n15 {L : Type*} [Field L] [Algebra (ZMod 2) L] {α : L}
+    (hα : IsPrimitiveRoot α 15) (hα_min : α ^ 4 + α + 1 = 0) :
+    let h₁ : (ZMod 2)[X] := binPoly {1, 0}
+    let h₂ : (ZMod 2)[X] := binPoly {2, 1, 0}
+    let h₃ : (ZMod 2)[X] := binPoly {4, 1, 0}
+    let h₄ : (ZMod 2)[X] := binPoly {4, 3, 0}
+    let h₅ : (ZMod 2)[X] := binPoly {4, 3, 2, 1, 0}
+    let g₂ : (ZMod 2)[X] := binPoly {13, 12, 10, 9, 7, 6, 4, 3, 1, 0}
+    let g₃ : (ZMod 2)[X] := binPoly {11, 8, 7, 5, 3, 2, 1, 0}
+    let g₄ : (ZMod 2)[X] := binPoly {11, 10, 9, 8, 6, 4, 3, 0}
+    let g₅ : (ZMod 2)[X] := binPoly {11, 10, 6, 5, 1, 0}
+    let f' : (ZMod 2)[X] := binPoly {10, 8, 5, 4, 2, 1, 0}
+    let C₂ := fourierCyclicCode (ZMod 2) 15 α (polyModXn 15 (X * g₂.map (algebraMap (ZMod 2) L)))
+    let C₃ := fourierCyclicCode (ZMod 2) 15 α (polyModXn 15 (X * g₃.map (algebraMap (ZMod 2) L)))
+    let C₄ :=
+      fourierCyclicCode (ZMod 2) 15 α (polyModXn 15 (X ^ 3 * g₄.map (algebraMap (ZMod 2) L)))
+    let C' := fourierCyclicCode (ZMod 2) 15 α (f'.map (algebraMap (ZMod 2) L))
     let D₂ : Finset (ZMod 15) := cyclotomicCoset 2 0 ∪ cyclotomicCoset 2 3
     let D₃ : Finset (ZMod 15) := cyclotomicCoset 2 0 ∪ cyclotomicCoset 2 5 ∪ cyclotomicCoset 2 7
     let D₄ : Finset (ZMod 15) := cyclotomicCoset 2 0 ∪ cyclotomicCoset 2 1 ∪ cyclotomicCoset 2 5
     let D' : Finset (ZMod 15) := cyclotomicCoset 2 3 ∪ cyclotomicCoset 2 7
     coprimeCosetReps 2 15 = {1, 7} ∧
     Nat.totient 15 / 4 = 2 ∧
+    h₁ * h₂ * h₃ * h₄ * h₅ = X ^ 15 - 1 ∧
+    h₂ * g₂ = X ^ 15 - 1 ∧
+    h₃ * g₃ = X ^ 15 - 1 ∧
+    h₄ * g₄ = X ^ 15 - 1 ∧
+    h₅ * g₅ = X ^ 15 - 1 ∧
+    h₂ * h₃ * h₅ = f' ∧
+    (h₄.map (algebraMap (ZMod 2) L)).eval (α ^ 13) = 0 ∧
+    (g₅.map (algebraMap (ZMod 2) L)).eval (α ^ 3) = α ^ 14 ∧
+    ¬ (Nat.gcd 3 (15 / Nat.gcd (Fintype.card (ZMod 2) - 1) 15) ∣ 14) ∧
+    idftPoly 15 α (polyModXn 15 (X * g₂.map (algebraMap (ZMod 2) L))) =
+      (X ^ 10 + X ^ 5 : (ZMod 2)[X]).map (algebraMap (ZMod 2) L) ∧
+    idftPoly 15 α (polyModXn 15 (X * g₃.map (algebraMap (ZMod 2) L))) =
+      (X ^ 14 + X ^ 13 + X ^ 11 + X ^ 7 : (ZMod 2)[X]).map (algebraMap (ZMod 2) L) ∧
+    idftPoly 15 α (polyModXn 15 (X ^ 3 * g₄.map (algebraMap (ZMod 2) L))) =
+      (X ^ 8 + X ^ 4 + X ^ 2 + X : (ZMod 2)[X]).map (algebraMap (ZMod 2) L) ∧
     15 - D₂.card = 10 ∧ definingSetBCHBound D₂ = 2 ∧
       definingSetBCHBound (D₂.image ((7 : ZMod 15) * ·)) = 2 ∧
+    Module.finrank (ZMod 2) C₂ = 10 ∧
+      (C₂ : Set (Fin 15 → ZMod 2)).hammingMinDist = maxBCHBound L C₂ ∧
+      maxBCHBound L C₂ = 2 ∧
     15 - D₃.card = 8 ∧ definingSetBCHBound D₃ = 4 ∧
       definingSetBCHBound (D₃.image ((7 : ZMod 15) * ·)) = 4 ∧
+    Module.finrank (ZMod 2) C₃ = 8 ∧
+      (C₃ : Set (Fin 15 → ZMod 2)).hammingMinDist = maxBCHBound L C₃ ∧
+      maxBCHBound L C₃ = 4 ∧
     15 - D₄.card = 8 ∧ definingSetBCHBound D₄ = 4 ∧
       definingSetBCHBound (D₄.image ((7 : ZMod 15) * ·)) = 4 ∧
+    Module.finrank (ZMod 2) C₄ = 8 ∧
+      (C₄ : Set (Fin 15 → ZMod 2)).hammingMinDist = maxBCHBound L C₄ ∧
+      maxBCHBound L C₄ = 4 ∧
     15 - D'.card = 7 ∧ definingSetBCHBound D' = 5 ∧
-      definingSetBCHBound (D'.image ((7 : ZMod 15) * ·)) = 5 := by
+      definingSetBCHBound (D'.image ((7 : ZMod 15) * ·)) = 5 ∧
+    Module.finrank (ZMod 2) C' = 7 ∧
+      (C' : Set (Fin 15 → ZMod 2)).hammingMinDist = maxBCHBound L C' ∧
+      maxBCHBound L C' = 5 := by
   dsimp only
-  rw [definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl]
-  decide
-/-- Concrete cyclic code table verification for $q = 2, n = 21$: $A(21) = \{1, 5\}$, and the
-defining sets $D_\alpha(C) = \mathbb{Z}_{21} \setminus \mathrm{supp}(f)$ for
-$f = \overline{X g_2}$, $g_3$, $\overline{X^3 g_4}$, $\overline{X g_5}$, $\overline{X^5 g_6}$, and
-$h_1 h_3 h_5 h_6$ yield binary cyclic codes of length 21 with parameters
-$(k, \Delta = d)$ equal to $(14, 2)$, $(12, 3)$, $(12, 3)$, $(8, 6)$, $(8, 6)$, and $(10, 5)$
-respectively. -/
-theorem example_twenty_three_n21 :
+  have hn : ((15 : ℕ) : ZMod 2) ≠ 0 := by decide
+  have hnL : ((15 : ℕ) : L) ≠ 0 := by
+    rw [← map_natCast (algebraMap (ZMod 2) L) 15]
+    exact (map_ne_zero (algebraMap (ZMod 2) L)).mpr hn
+  have hM : ((binPoly {4, 1, 0}).map (algebraMap (ZMod 2) L)).eval α = 0 := by
+    rw [binPoly_def, Polynomial.map_sum, poly_eval_finset_sum]
+    simp only [Polynomial.map_pow, Polynomial.map_X, eval_pow, eval_X]
+    rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
+    simpa [add_assoc] using hα_min
+  have hmul12 : binPoly {1, 0} * binPoly {2, 1, 0} = binPoly {3, 0} := by
+    rw [binPoly_mul_eq_binPoly_iff]; decide
+  have hmul123 : binPoly {3, 0} * binPoly {4, 1, 0} = binPoly {7, 3, 1, 0} := by
+    rw [binPoly_mul_eq_binPoly_iff]; decide
+  have hmul1234 : binPoly {7, 3, 1, 0} * binPoly {4, 3, 0} = binPoly {11, 10, 6, 5, 1, 0} := by
+    rw [binPoly_mul_eq_binPoly_iff]; decide
+  have hmul_all : binPoly {11, 10, 6, 5, 1, 0} * binPoly {4, 3, 2, 1, 0} = binPoly {15, 0} := by
+    rw [binPoly_mul_eq_binPoly_iff]; decide
+  have hfact : binPoly {1, 0} * binPoly {2, 1, 0} * binPoly {4, 1, 0} *
+      binPoly {4, 3, 0} * binPoly {4, 3, 2, 1, 0} = X ^ 15 - 1 := by
+    rw [hmul12, hmul123, hmul1234, hmul_all, ← X_pow_sub_one_eq_binPoly (by decide)]
+  have hg₂_eq : binPoly {2, 1, 0} * binPoly {13, 12, 10, 9, 7, 6, 4, 3, 1, 0} = X ^ 15 - 1 := by
+    rw [X_pow_sub_one_eq_binPoly (by decide), binPoly_mul_eq_binPoly_iff]; decide
+  have hg₃_eq : binPoly {4, 1, 0} * binPoly {11, 8, 7, 5, 3, 2, 1, 0} = X ^ 15 - 1 := by
+    rw [X_pow_sub_one_eq_binPoly (by decide), binPoly_mul_eq_binPoly_iff]; decide
+  have hg₄_eq : binPoly {4, 3, 0} * binPoly {11, 10, 9, 8, 6, 4, 3, 0} = X ^ 15 - 1 := by
+    rw [X_pow_sub_one_eq_binPoly (by decide), binPoly_mul_eq_binPoly_iff]; decide
+  have hg₅_eq : binPoly {4, 3, 2, 1, 0} * binPoly {11, 10, 6, 5, 1, 0} = X ^ 15 - 1 := by
+    rw [X_pow_sub_one_eq_binPoly (by decide), binPoly_mul_eq_binPoly_iff]; decide
+  have hf'_eq : binPoly {2, 1, 0} * binPoly {4, 1, 0} * binPoly {4, 3, 2, 1, 0} =
+      binPoly {10, 8, 5, 4, 2, 1, 0} := by
+    have h23 : binPoly {2, 1, 0} * binPoly {4, 1, 0} = binPoly {6, 5, 4, 3, 0} := by
+      rw [binPoly_mul_eq_binPoly_iff]; decide
+    rw [h23, binPoly_mul_eq_binPoly_iff]; decide
+  have hh₄_13 : ((binPoly {4, 3, 0}).map (algebraMap (ZMod 2) L)).eval (α ^ 13) = 0 := by
+    simpa using eval_binPoly_pow_eq_of_binRem (S := {4, 3, 0}) hα.pow_eq_one hM 13 0 (by decide)
+  have hg₅_3 : ((binPoly {11, 10, 6, 5, 1, 0}).map (algebraMap (ZMod 2) L)).eval (α ^ 3) =
+      α ^ 14 :=
+    eval_binPoly_pow_eq_pow_of_binRem hα.pow_eq_one hM 3 14 (by decide)
+  have hnot_div : ¬ (Nat.gcd 3 (15 / Nat.gcd (Fintype.card (ZMod 2) - 1) 15) ∣ 14) := by
+    rw [ZMod.card 2]; decide
+  have hmon15 : (X ^ 15 - 1 : (ZMod 2)[X]).Monic := by
+    simpa only [C_1] using monic_X_pow_sub_C (1 : ZMod 2) (by decide)
+  have hidft_g2 : idftPoly 15 α (polyModXn 15 (X * (binPoly
+      {13, 12, 10, 9, 7, 6, 4, 3, 1, 0}).map (algebraMap (ZMod 2) L))) =
+      (X ^ 10 + X ^ 5 : (ZMod 2)[X]).map (algebraMap (ZMod 2) L) := by
+    have hmod : polyModXn 15 (X * (binPoly
+        {13, 12, 10, 9, 7, 6, 4, 3, 1, 0}).map (algebraMap (ZMod 2) L)) =
+        (binPoly (({13, 12, 10, 9, 7, 6, 4, 3, 1, 0} : Finset ℕ).image fun i ↦ (i + 1) % 15)).map
+          (algebraMap (ZMod 2) L) := by
+      have hmap := Polynomial.map_modByMonic (algebraMap (ZMod 2) L) hmon15
+        (p := X ^ 1 * binPoly {13, 12, 10, 9, 7, 6, 4, 3, 1, 0})
+      simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X,
+        Polynomial.map_sub, Polynomial.map_one] at hmap
+      rw [← polyModXn_def, ← polyModXn_def] at hmap
+      simpa only [pow_one, Polynomial.map_mul, Polynomial.map_X] using
+        hmap.symm.trans (congrArg (Polynomial.map (algebraMap (ZMod 2) L))
+          (polyModXn_X_pow_mul_binPoly (n := 15) 1
+            (S := {13, 12, 10, 9, 7, 6, 4, 3, 1, 0}) (by decide)))
+    have hdft : dftPoly 15 α ((binPoly {10, 5}).map (algebraMap (ZMod 2) L)) =
+        (binPoly (({13, 12, 10, 9, 7, 6, 4, 3, 1, 0} : Finset ℕ).image fun i ↦ (i + 1) % 15)).map
+          (algebraMap (ZMod 2) L) :=
+      dftPoly_binPoly_eq_of_binRem hα.pow_eq_one hM
+        (fun i hi ↦ by obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hi; exact Nat.mod_lt _ (by decide))
+        (by decide)
+    rw [hmod, ← hdft, idftPoly_dftPoly hnL hα]
+    · have hb : binPoly {10, 5} = X ^ 10 + X ^ 5 := by
+        rw [binPoly_def, Finset.sum_insert (by decide), Finset.sum_singleton]
+      rw [← hb]
+    · rw [Polynomial.natDegree_map_eq_of_injective (algebraMap (ZMod 2) L).injective]
+      exact natDegree_binPoly_lt (by decide) (by decide)
+  have hidft_g3 : idftPoly 15 α (polyModXn 15 (X * (binPoly
+      {11, 8, 7, 5, 3, 2, 1, 0}).map (algebraMap (ZMod 2) L))) =
+      (X ^ 14 + X ^ 13 + X ^ 11 + X ^ 7 : (ZMod 2)[X]).map (algebraMap (ZMod 2) L) := by
+    have hmod : polyModXn 15 (X * (binPoly
+        {11, 8, 7, 5, 3, 2, 1, 0}).map (algebraMap (ZMod 2) L)) =
+        (binPoly (({11, 8, 7, 5, 3, 2, 1, 0} : Finset ℕ).image fun i ↦ (i + 1) % 15)).map
+          (algebraMap (ZMod 2) L) := by
+      have hmap := Polynomial.map_modByMonic (algebraMap (ZMod 2) L) hmon15
+        (p := X ^ 1 * binPoly {11, 8, 7, 5, 3, 2, 1, 0})
+      simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X,
+        Polynomial.map_sub, Polynomial.map_one] at hmap
+      rw [← polyModXn_def, ← polyModXn_def] at hmap
+      simpa only [pow_one, Polynomial.map_mul, Polynomial.map_X] using
+        hmap.symm.trans (congrArg (Polynomial.map (algebraMap (ZMod 2) L))
+          (polyModXn_X_pow_mul_binPoly (n := 15) 1 (S := {11, 8, 7, 5, 3, 2, 1, 0}) (by decide)))
+    have hdft : dftPoly 15 α ((binPoly {14, 13, 11, 7}).map (algebraMap (ZMod 2) L)) =
+        (binPoly (({11, 8, 7, 5, 3, 2, 1, 0} : Finset ℕ).image fun i ↦ (i + 1) % 15)).map
+          (algebraMap (ZMod 2) L) :=
+      dftPoly_binPoly_eq_of_binRem hα.pow_eq_one hM
+        (fun i hi ↦ by obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hi; exact Nat.mod_lt _ (by decide))
+        (by decide)
+    rw [hmod, ← hdft, idftPoly_dftPoly hnL hα]
+    · have hb : binPoly {14, 13, 11, 7} = X ^ 14 + X ^ 13 + X ^ 11 + X ^ 7 := by
+        rw [binPoly_def, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+          Finset.sum_insert (by decide), Finset.sum_singleton]
+        ring
+      rw [← hb]
+    · rw [Polynomial.natDegree_map_eq_of_injective (algebraMap (ZMod 2) L).injective]
+      exact natDegree_binPoly_lt (by decide) (by decide)
+  have hidft_g4 : idftPoly 15 α (polyModXn 15 (X ^ 3 * (binPoly
+      {11, 10, 9, 8, 6, 4, 3, 0}).map (algebraMap (ZMod 2) L))) =
+      (X ^ 8 + X ^ 4 + X ^ 2 + X : (ZMod 2)[X]).map (algebraMap (ZMod 2) L) := by
+    have hmod : polyModXn 15 (X ^ 3 * (binPoly
+        {11, 10, 9, 8, 6, 4, 3, 0}).map (algebraMap (ZMod 2) L)) =
+        (binPoly (({11, 10, 9, 8, 6, 4, 3, 0} : Finset ℕ).image fun i ↦ (i + 3) % 15)).map
+          (algebraMap (ZMod 2) L) := by
+      have hmap := Polynomial.map_modByMonic (algebraMap (ZMod 2) L) hmon15
+        (p := X ^ 3 * binPoly {11, 10, 9, 8, 6, 4, 3, 0})
+      simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_sub,
+        Polynomial.map_one] at hmap
+      rw [← polyModXn_def, ← polyModXn_def] at hmap
+      simpa only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X] using
+        hmap.symm.trans (congrArg (Polynomial.map (algebraMap (ZMod 2) L))
+          (polyModXn_X_pow_mul_binPoly (n := 15) 3
+            (S := {11, 10, 9, 8, 6, 4, 3, 0}) (by decide)))
+    have hdft : dftPoly 15 α ((binPoly {8, 4, 2, 1}).map (algebraMap (ZMod 2) L)) =
+        (binPoly (({11, 10, 9, 8, 6, 4, 3, 0} : Finset ℕ).image fun i ↦ (i + 3) % 15)).map
+          (algebraMap (ZMod 2) L) :=
+      dftPoly_binPoly_eq_of_binRem hα.pow_eq_one hM
+        (fun i hi ↦ by obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hi; exact Nat.mod_lt _ (by decide))
+        (by decide)
+    rw [hmod, ← hdft, idftPoly_dftPoly hnL hα]
+    · have hb : binPoly {8, 4, 2, 1} = X ^ 8 + X ^ 4 + X ^ 2 + X := by
+        rw [binPoly_def, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+          Finset.sum_insert (by decide), Finset.sum_singleton, pow_one]
+        ring
+      rw [← hb]
+    · rw [Polynomial.natDegree_map_eq_of_injective (algebraMap (ZMod 2) L).injective]
+      exact natDegree_binPoly_lt (by decide) (by decide)
+  have hmem2 : idftPoly 15 α (polyModXn 15 (X ^ 1 * (binPoly
+      {13, 12, 10, 9, 7, 6, 4, 3, 1, 0}).map (algebraMap (ZMod 2) L))) ∈
+      Set.range (Polynomial.map (algebraMap (ZMod 2) L)) := by
+    rw [pow_one]; exact ⟨_, hidft_g2.symm⟩
+  have hmem3 : idftPoly 15 α (polyModXn 15 (X ^ 1 * (binPoly
+      {11, 8, 7, 5, 3, 2, 1, 0}).map (algebraMap (ZMod 2) L))) ∈
+      Set.range (Polynomial.map (algebraMap (ZMod 2) L)) := by
+    rw [pow_one]; exact ⟨_, hidft_g3.symm⟩
+  have hmem4 : idftPoly 15 α (polyModXn 15 (X ^ 3 * (binPoly
+      {11, 10, 9, 8, 6, 4, 3, 0}).map (algebraMap (ZMod 2) L))) ∈
+      Set.range (Polynomial.map (algebraMap (ZMod 2) L)) :=
+    ⟨_, hidft_g4.symm⟩
+  have hmem' : idftPoly 15 α (polyModXn 15 (X ^ 0 * (binPoly
+      {10, 8, 5, 4, 2, 1, 0}).map (algebraMap (ZMod 2) L))) ∈
+      Set.range (Polynomial.map (algebraMap (ZMod 2) L)) :=
+    idftPoly_polyModXn_X_pow_mul_binPoly_mem_range hn hα (by decide) 0 (by
+      rw [isUnionOfCyclotomicCosets_def]; decide)
+  have hC2 := fourierCyclicCode_hammingMinDist_eq_maxBCHBound hnL hα hα
+    (natDegree_binPoly_lt (by decide) (by decide))
+    ⟨binPoly {2, 1, 0}, by rw [mul_comm, hg₂_eq]⟩ 1 hmem2
+  have hC2_dim : Module.finrank (ZMod 2) (fourierCyclicCode (ZMod 2) 15 α (polyModXn 15
+      (X * (binPoly {13, 12, 10, 9, 7, 6, 4, 3, 1, 0}).map (algebraMap (ZMod 2) L)))) = 10 := by
+    have hdim := fourierCyclicCode_finrank_eq_polyWeight hnL hα hα
+      (natDegree_binPoly_lt (by decide) (by decide)) 1 hmem2
+    rw [pow_one, polyWeight_binPoly] at hdim
+    exact hdim.trans (by decide)
+  have hC3 := fourierCyclicCode_hammingMinDist_eq_maxBCHBound hnL hα hα
+    (natDegree_binPoly_lt (by decide) (by decide))
+    ⟨binPoly {4, 1, 0}, by rw [mul_comm, hg₃_eq]⟩ 1 hmem3
+  have hC3_dim : Module.finrank (ZMod 2) (fourierCyclicCode (ZMod 2) 15 α (polyModXn 15
+      (X * (binPoly {11, 8, 7, 5, 3, 2, 1, 0}).map (algebraMap (ZMod 2) L)))) = 8 := by
+    have hdim := fourierCyclicCode_finrank_eq_polyWeight hnL hα hα
+      (natDegree_binPoly_lt (by decide) (by decide)) 1 hmem3
+    rw [pow_one, polyWeight_binPoly] at hdim
+    exact hdim.trans (by decide)
+  have hC4 := fourierCyclicCode_hammingMinDist_eq_maxBCHBound hnL hα hα
+    (natDegree_binPoly_lt (by decide) (by decide))
+    ⟨binPoly {4, 3, 0}, by rw [mul_comm, hg₄_eq]⟩ 3 hmem4
+  have hC4_dim : Module.finrank (ZMod 2) (fourierCyclicCode (ZMod 2) 15 α (polyModXn 15
+      (X ^ 3 * (binPoly {11, 10, 9, 8, 6, 4, 3, 0}).map (algebraMap (ZMod 2) L)))) = 8 := by
+    have hdim := fourierCyclicCode_finrank_eq_polyWeight hnL hα hα
+      (natDegree_binPoly_lt (by decide) (by decide)) 3 hmem4
+    rw [polyWeight_binPoly] at hdim
+    exact hdim.trans (by decide)
+  have hf'_dvd : binPoly {10, 8, 5, 4, 2, 1, 0} ∣ X ^ 15 - 1 := by
+    refine ⟨binPoly {1, 0} * binPoly {4, 3, 0}, ?_⟩
+    symm
+    rw [← hf'_eq]
+    calc binPoly {2, 1, 0} * binPoly {4, 1, 0} * binPoly {4, 3, 2, 1, 0} *
+          (binPoly {1, 0} * binPoly {4, 3, 0})
+        = binPoly {1, 0} * binPoly {2, 1, 0} * binPoly {4, 1, 0} *
+            binPoly {4, 3, 0} * binPoly {4, 3, 2, 1, 0} := by ring
+      _ = X ^ 15 - 1 := hfact
+  have hC' := fourierCyclicCode_hammingMinDist_eq_maxBCHBound hnL hα hα
+    (natDegree_binPoly_lt (by decide) (by decide)) hf'_dvd 0 hmem'
+  have hC'_dim : Module.finrank (ZMod 2) (fourierCyclicCode (ZMod 2) 15 α
+      ((binPoly {10, 8, 5, 4, 2, 1, 0}).map (algebraMap (ZMod 2) L))) = 7 := by
+    have hfix : polyModXn 15 (X ^ 0 *
+        (binPoly {10, 8, 5, 4, 2, 1, 0}).map (algebraMap (ZMod 2) L)) =
+        (binPoly {10, 8, 5, 4, 2, 1, 0}).map (algebraMap (ZMod 2) L) := by
+      rw [pow_zero, one_mul, polyModXn_eq_self_of_natDegree_lt]
+      rw [Polynomial.natDegree_map_eq_of_injective (algebraMap (ZMod 2) L).injective]
+      exact natDegree_binPoly_lt (by decide) (by decide)
+    have hdim := fourierCyclicCode_finrank_eq_polyWeight hnL hα hα
+      (natDegree_binPoly_lt (by decide) (by decide)) 0 hmem'
+    rw [hfix, polyWeight_binPoly] at hdim
+    exact hdim.trans (by decide)
+  have hd2 : (binPoly {13, 12, 10, 9, 7, 6, 4, 3, 1, 0}).natDegree = 13 := by
+    rw [natDegree_binPoly_eq_sup (by decide)]; decide
+  have hd3 : (binPoly {11, 8, 7, 5, 3, 2, 1, 0}).natDegree = 11 := by
+    rw [natDegree_binPoly_eq_sup (by decide)]; decide
+  have hd4 : (binPoly {11, 10, 9, 8, 6, 4, 3, 0}).natDegree = 11 := by
+    rw [natDegree_binPoly_eq_sup (by decide)]; decide
+  have hd' : (binPoly {10, 8, 5, 4, 2, 1, 0}).natDegree = 10 := by
+    rw [natDegree_binPoly_eq_sup (by decide)]; decide
+  have hfix' : polyModXn 15 (X ^ 0 *
+      (binPoly {10, 8, 5, 4, 2, 1, 0}).map (algebraMap (ZMod 2) L)) =
+      (binPoly {10, 8, 5, 4, 2, 1, 0}).map (algebraMap (ZMod 2) L) := by
+    rw [pow_zero, one_mul, polyModXn_eq_self_of_natDegree_lt]
+    rw [Polynomial.natDegree_map_eq_of_injective (algebraMap (ZMod 2) L).injective]
+    exact natDegree_binPoly_lt (by decide) (by decide)
+  rw [pow_one] at hC2 hC3
+  rw [hfix'] at hC'
+  refine ⟨by decide, by decide, hfact, hg₂_eq, hg₃_eq, hg₄_eq, hg₅_eq, hf'_eq,
+    hh₄_13, hg₅_3, hnot_div, hidft_g2, hidft_g3, hidft_g4,
+    by decide, ?_, ?_, hC2_dim, hC2.1, by rw [hC2.2.1, hd2],
+    by decide, ?_, ?_, hC3_dim, hC3.1, by rw [hC3.2.1, hd3],
+    by decide, ?_, ?_, hC4_dim, hC4.1, by rw [hC4.2.1, hd4],
+    by decide, ?_, ?_, hC'_dim, hC'.1, by rw [hC'.2.1, hd']⟩ <;>
+  · rw [definingSetBCHBound_eq_supportApparentDist_compl]; decide
+
+/-- Concrete cyclic code table verification for $q = 2, n = 21$ (**Example 23**):
+$X^{21} - 1 = h_1 h_2 h_3 h_4 h_5 h_6$, $g_i = (X^{21} - 1)/h_i$, and for $\alpha \in U_{21}$ with
+$\alpha^6 + \alpha^5 + \alpha^4 + \alpha^2 + 1 = 0$, the codes
+$C_2 = (\varphi^{-1}_{\alpha, \overline{X g_2}})$, $C_3 = (\varphi^{-1}_{\alpha, g_3})$,
+$C_4 = (\varphi^{-1}_{\alpha, \overline{X^3 g_4}})$,
+$C_5 = (\varphi^{-1}_{\alpha, \overline{X g_5}})$,
+$C_6 = (\varphi^{-1}_{\alpha, \overline{X^5 g_6}})$, and
+$C' = (\varphi^{-1}_{\alpha, h_1 h_3 h_5 h_6})$ have dimensions $14, 12, 12, 8, 8, 10$ and
+$d = \Delta = 2, 3, 3, 6, 6, 5$ respectively. -/
+theorem example_twenty_three_n21 {L : Type*} [Field L] [Algebra (ZMod 2) L] {α : L}
+    (hα : IsPrimitiveRoot α 21) (hα_min : α ^ 6 + α ^ 5 + α ^ 4 + α ^ 2 + 1 = 0) :
+    let h₁ : (ZMod 2)[X] := binPoly {1, 0}
+    let h₂ : (ZMod 2)[X] := binPoly {2, 1, 0}
+    let h₃ : (ZMod 2)[X] := binPoly {3, 1, 0}
+    let h₄ : (ZMod 2)[X] := binPoly {3, 2, 0}
+    let h₅ : (ZMod 2)[X] := binPoly {6, 4, 2, 1, 0}
+    let h₆ : (ZMod 2)[X] := binPoly {6, 5, 4, 2, 0}
+    let g₂ : (ZMod 2)[X] := binPoly {19, 18, 16, 15, 13, 12, 10, 9, 7, 6, 4, 3, 1, 0}
+    let g₃ : (ZMod 2)[X] := binPoly {18, 16, 15, 14, 11, 9, 8, 7, 4, 2, 1, 0}
+    let g₄ : (ZMod 2)[X] := binPoly {18, 17, 16, 14, 11, 10, 9, 7, 4, 3, 2, 0}
+    let g₅ : (ZMod 2)[X] := binPoly {15, 13, 10, 7, 6, 3, 1, 0}
+    let g₆ : (ZMod 2)[X] := binPoly {15, 14, 12, 9, 8, 5, 2, 0}
+    let f' : (ZMod 2)[X] := binPoly {16, 12, 11, 8, 6, 4, 3, 2, 1, 0}
+    let C₂ := fourierCyclicCode (ZMod 2) 21 α (polyModXn 21 (X * g₂.map (algebraMap (ZMod 2) L)))
+    let C₃ := fourierCyclicCode (ZMod 2) 21 α (g₃.map (algebraMap (ZMod 2) L))
+    let C₄ :=
+      fourierCyclicCode (ZMod 2) 21 α (polyModXn 21 (X ^ 3 * g₄.map (algebraMap (ZMod 2) L)))
+    let C₅ := fourierCyclicCode (ZMod 2) 21 α (polyModXn 21 (X * g₅.map (algebraMap (ZMod 2) L)))
+    let C₆ :=
+      fourierCyclicCode (ZMod 2) 21 α (polyModXn 21 (X ^ 5 * g₆.map (algebraMap (ZMod 2) L)))
+    let C' := fourierCyclicCode (ZMod 2) 21 α (f'.map (algebraMap (ZMod 2) L))
     let D₂ : Finset (ZMod 21) := cyclotomicCoset 2 0 ∪ cyclotomicCoset 2 3 ∪ cyclotomicCoset 2 9
     let D₃ : Finset (ZMod 21) := cyclotomicCoset 2 3 ∪ cyclotomicCoset 2 5
     let D₄ : Finset (ZMod 21) := cyclotomicCoset 2 1 ∪ cyclotomicCoset 2 9
@@ -706,32 +1232,249 @@ theorem example_twenty_three_n21 :
     let D' : Finset (ZMod 21) :=
       cyclotomicCoset 2 5 ∪ cyclotomicCoset 2 7 ∪ cyclotomicCoset 2 9
     coprimeCosetReps 2 21 = {1, 5} ∧
+    h₁ * h₂ * h₃ * h₄ * h₅ * h₆ = X ^ 21 - 1 ∧
+    h₂ * g₂ = X ^ 21 - 1 ∧
+    h₃ * g₃ = X ^ 21 - 1 ∧
+    h₄ * g₄ = X ^ 21 - 1 ∧
+    h₅ * g₅ = X ^ 21 - 1 ∧
+    h₆ * g₆ = X ^ 21 - 1 ∧
+    h₁ * h₃ * h₅ * h₆ = f' ∧
+    (h₆.map (algebraMap (ZMod 2) L)).eval α = 0 ∧
     21 - D₂.card = 14 ∧ definingSetBCHBound D₂ = 2 ∧
       definingSetBCHBound (D₂.image ((5 : ZMod 21) * ·)) = 2 ∧
+    Module.finrank (ZMod 2) C₂ = 14 ∧
+      (C₂ : Set (Fin 21 → ZMod 2)).hammingMinDist = maxBCHBound L C₂ ∧
+      maxBCHBound L C₂ = 2 ∧
     21 - D₃.card = 12 ∧ definingSetBCHBound D₃ = 3 ∧
       definingSetBCHBound (D₃.image ((5 : ZMod 21) * ·)) = 3 ∧
+    Module.finrank (ZMod 2) C₃ = 12 ∧
+      (C₃ : Set (Fin 21 → ZMod 2)).hammingMinDist = maxBCHBound L C₃ ∧
+      maxBCHBound L C₃ = 3 ∧
     21 - D₄.card = 12 ∧ definingSetBCHBound D₄ = 3 ∧
       definingSetBCHBound (D₄.image ((5 : ZMod 21) * ·)) = 3 ∧
+    Module.finrank (ZMod 2) C₄ = 12 ∧
+      (C₄ : Set (Fin 21 → ZMod 2)).hammingMinDist = maxBCHBound L C₄ ∧
+      maxBCHBound L C₄ = 3 ∧
     21 - D₅.card = 8 ∧ definingSetBCHBound D₅ = 6 ∧
       definingSetBCHBound (D₅.image ((5 : ZMod 21) * ·)) = 6 ∧
+    Module.finrank (ZMod 2) C₅ = 8 ∧
+      (C₅ : Set (Fin 21 → ZMod 2)).hammingMinDist = maxBCHBound L C₅ ∧
+      maxBCHBound L C₅ = 6 ∧
     21 - D₆.card = 8 ∧ definingSetBCHBound D₆ = 6 ∧
       definingSetBCHBound (D₆.image ((5 : ZMod 21) * ·)) = 6 ∧
+    Module.finrank (ZMod 2) C₆ = 8 ∧
+      (C₆ : Set (Fin 21 → ZMod 2)).hammingMinDist = maxBCHBound L C₆ ∧
+      maxBCHBound L C₆ = 6 ∧
     21 - D'.card = 10 ∧ definingSetBCHBound D' = 5 ∧
-      definingSetBCHBound (D'.image ((5 : ZMod 21) * ·)) = 5 := by
+      definingSetBCHBound (D'.image ((5 : ZMod 21) * ·)) = 5 ∧
+    Module.finrank (ZMod 2) C' = 10 ∧
+      (C' : Set (Fin 21 → ZMod 2)).hammingMinDist = maxBCHBound L C' ∧
+      maxBCHBound L C' = 5 := by
   dsimp only
-  exact ⟨by decide,
+  have hn : ((21 : ℕ) : ZMod 2) ≠ 0 := by decide
+  have hnL : ((21 : ℕ) : L) ≠ 0 := by
+    rw [← map_natCast (algebraMap (ZMod 2) L) 21]
+    exact (map_ne_zero (algebraMap (ZMod 2) L)).mpr hn
+  have heval_h6 : ((binPoly {6, 5, 4, 2, 0}).map (algebraMap (ZMod 2) L)).eval α = 0 := by
+    rw [binPoly_def, Polynomial.map_sum, poly_eval_finset_sum]
+    simp only [Polynomial.map_pow, Polynomial.map_X, eval_pow, eval_X]
+    rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]
+    simpa [add_assoc] using hα_min
+  have hmul12 : binPoly {1, 0} * binPoly {2, 1, 0} = binPoly {3, 0} := by
+    rw [binPoly_mul_eq_binPoly_iff]; decide
+  have hmul34 : binPoly {3, 1, 0} * binPoly {3, 2, 0} = binPoly {6, 5, 4, 3, 2, 1, 0} := by
+    rw [binPoly_mul_eq_binPoly_iff]; decide
+  have hmul56 : binPoly {6, 4, 2, 1, 0} * binPoly {6, 5, 4, 2, 0} =
+      binPoly {12, 11, 9, 8, 6, 4, 3, 1, 0} := by
+    rw [binPoly_mul_eq_binPoly_iff]; decide
+  have hmul1234 : binPoly {3, 0} * binPoly {6, 5, 4, 3, 2, 1, 0} =
+      binPoly {9, 8, 7, 2, 1, 0} := by
+    rw [binPoly_mul_eq_binPoly_iff]; decide
+  have hmul_all : binPoly {9, 8, 7, 2, 1, 0} *
+      binPoly {12, 11, 9, 8, 6, 4, 3, 1, 0} = binPoly {21, 0} := by
+    rw [binPoly_mul_eq_binPoly_iff]; decide
+  have hfact : binPoly {1, 0} * binPoly {2, 1, 0} * binPoly {3, 1, 0} *
+      binPoly {3, 2, 0} * binPoly {6, 4, 2, 1, 0} * binPoly {6, 5, 4, 2, 0} = X ^ 21 - 1 := by
+    calc binPoly {1, 0} * binPoly {2, 1, 0} * binPoly {3, 1, 0} *
+          binPoly {3, 2, 0} * binPoly {6, 4, 2, 1, 0} * binPoly {6, 5, 4, 2, 0}
+        = (binPoly {1, 0} * binPoly {2, 1, 0}) * (binPoly {3, 1, 0} * binPoly {3, 2, 0}) *
+            (binPoly {6, 4, 2, 1, 0} * binPoly {6, 5, 4, 2, 0}) := by ring
+      _ = X ^ 21 - 1 := by
+          rw [hmul12, hmul34, hmul56, hmul1234, hmul_all, ← X_pow_sub_one_eq_binPoly (by decide)]
+  have hg₂_eq : binPoly {2, 1, 0} *
+      binPoly {19, 18, 16, 15, 13, 12, 10, 9, 7, 6, 4, 3, 1, 0} = X ^ 21 - 1 := by
+    rw [X_pow_sub_one_eq_binPoly (by decide), binPoly_mul_eq_binPoly_iff]; decide
+  have hg₃_eq : binPoly {3, 1, 0} *
+      binPoly {18, 16, 15, 14, 11, 9, 8, 7, 4, 2, 1, 0} = X ^ 21 - 1 := by
+    rw [X_pow_sub_one_eq_binPoly (by decide), binPoly_mul_eq_binPoly_iff]; decide
+  have hg₄_eq : binPoly {3, 2, 0} *
+      binPoly {18, 17, 16, 14, 11, 10, 9, 7, 4, 3, 2, 0} = X ^ 21 - 1 := by
+    rw [X_pow_sub_one_eq_binPoly (by decide), binPoly_mul_eq_binPoly_iff]; decide
+  have hg₅_eq : binPoly {6, 4, 2, 1, 0} *
+      binPoly {15, 13, 10, 7, 6, 3, 1, 0} = X ^ 21 - 1 := by
+    rw [X_pow_sub_one_eq_binPoly (by decide), binPoly_mul_eq_binPoly_iff]; decide
+  have hg₆_eq : binPoly {6, 5, 4, 2, 0} *
+      binPoly {15, 14, 12, 9, 8, 5, 2, 0} = X ^ 21 - 1 := by
+    rw [X_pow_sub_one_eq_binPoly (by decide), binPoly_mul_eq_binPoly_iff]; decide
+  have hf'_eq : binPoly {1, 0} * binPoly {3, 1, 0} * binPoly {6, 4, 2, 1, 0} *
+      binPoly {6, 5, 4, 2, 0} = binPoly {16, 12, 11, 8, 6, 4, 3, 2, 1, 0} := by
+    have h13 : binPoly {1, 0} * binPoly {3, 1, 0} = binPoly {4, 3, 2, 0} := by
+      rw [binPoly_mul_eq_binPoly_iff]; decide
+    rw [mul_assoc (binPoly {1, 0} * binPoly {3, 1, 0}), h13, hmul56, binPoly_mul_eq_binPoly_iff]
+    decide
+  have hf'_dvd : binPoly {16, 12, 11, 8, 6, 4, 3, 2, 1, 0} ∣ X ^ 21 - 1 := by
+    refine ⟨binPoly {2, 1, 0} * binPoly {3, 2, 0}, ?_⟩
+    symm
+    rw [← hf'_eq]
+    calc binPoly {1, 0} * binPoly {3, 1, 0} * binPoly {6, 4, 2, 1, 0} *
+          binPoly {6, 5, 4, 2, 0} * (binPoly {2, 1, 0} * binPoly {3, 2, 0})
+        = binPoly {1, 0} * binPoly {2, 1, 0} * binPoly {3, 1, 0} *
+            binPoly {3, 2, 0} * binPoly {6, 4, 2, 1, 0} * binPoly {6, 5, 4, 2, 0} := by ring
+      _ = X ^ 21 - 1 := hfact
+  have hmem2 : idftPoly 21 α (polyModXn 21 (X ^ 1 * (binPoly
+      {19, 18, 16, 15, 13, 12, 10, 9, 7, 6, 4, 3, 1, 0}).map (algebraMap (ZMod 2) L))) ∈
+      Set.range (Polynomial.map (algebraMap (ZMod 2) L)) :=
+    idftPoly_polyModXn_X_pow_mul_binPoly_mem_range hn hα (by decide) 1 (by
+      rw [isUnionOfCyclotomicCosets_def]; decide)
+  have hmem3 : idftPoly 21 α (polyModXn 21 (X ^ 0 * (binPoly
+      {18, 16, 15, 14, 11, 9, 8, 7, 4, 2, 1, 0}).map (algebraMap (ZMod 2) L))) ∈
+      Set.range (Polynomial.map (algebraMap (ZMod 2) L)) :=
+    idftPoly_polyModXn_X_pow_mul_binPoly_mem_range hn hα (by decide) 0 (by
+      rw [isUnionOfCyclotomicCosets_def]; decide)
+  have hmem4 : idftPoly 21 α (polyModXn 21 (X ^ 3 * (binPoly
+      {18, 17, 16, 14, 11, 10, 9, 7, 4, 3, 2, 0}).map (algebraMap (ZMod 2) L))) ∈
+      Set.range (Polynomial.map (algebraMap (ZMod 2) L)) :=
+    idftPoly_polyModXn_X_pow_mul_binPoly_mem_range hn hα (by decide) 3 (by
+      rw [isUnionOfCyclotomicCosets_def]; decide)
+  have hmem5 : idftPoly 21 α (polyModXn 21 (X ^ 1 * (binPoly
+      {15, 13, 10, 7, 6, 3, 1, 0}).map (algebraMap (ZMod 2) L))) ∈
+      Set.range (Polynomial.map (algebraMap (ZMod 2) L)) :=
+    idftPoly_polyModXn_X_pow_mul_binPoly_mem_range hn hα (by decide) 1 (by
+      rw [isUnionOfCyclotomicCosets_def]; decide)
+  have hmem6 : idftPoly 21 α (polyModXn 21 (X ^ 5 * (binPoly
+      {15, 14, 12, 9, 8, 5, 2, 0}).map (algebraMap (ZMod 2) L))) ∈
+      Set.range (Polynomial.map (algebraMap (ZMod 2) L)) :=
+    idftPoly_polyModXn_X_pow_mul_binPoly_mem_range hn hα (by decide) 5 (by
+      rw [isUnionOfCyclotomicCosets_def]; decide)
+  have hmem' : idftPoly 21 α (polyModXn 21 (X ^ 0 * (binPoly
+      {16, 12, 11, 8, 6, 4, 3, 2, 1, 0}).map (algebraMap (ZMod 2) L))) ∈
+      Set.range (Polynomial.map (algebraMap (ZMod 2) L)) :=
+    idftPoly_polyModXn_X_pow_mul_binPoly_mem_range hn hα (by decide) 0 (by
+      rw [isUnionOfCyclotomicCosets_def]; decide)
+  have hC2 := fourierCyclicCode_hammingMinDist_eq_maxBCHBound hnL hα hα
+    (natDegree_binPoly_lt (by decide) (by decide))
+    ⟨binPoly {2, 1, 0}, by rw [mul_comm, hg₂_eq]⟩ 1 hmem2
+  have hC2_dim : Module.finrank (ZMod 2) (fourierCyclicCode (ZMod 2) 21 α (polyModXn 21 (X *
+      (binPoly {19, 18, 16, 15, 13, 12, 10, 9, 7, 6, 4, 3, 1, 0}).map (algebraMap (ZMod 2) L)))) =
+      14 := by
+    have hdim := fourierCyclicCode_finrank_eq_polyWeight hnL hα hα
+      (natDegree_binPoly_lt (by decide) (by decide)) 1 hmem2
+    rw [pow_one, polyWeight_binPoly] at hdim
+    exact hdim.trans (by decide)
+  have hC3 := fourierCyclicCode_hammingMinDist_eq_maxBCHBound hnL hα hα
+    (natDegree_binPoly_lt (by decide) (by decide))
+    ⟨binPoly {3, 1, 0}, by rw [mul_comm, hg₃_eq]⟩ 0 hmem3
+  have hC3_dim : Module.finrank (ZMod 2) (fourierCyclicCode (ZMod 2) 21 α
+      ((binPoly {18, 16, 15, 14, 11, 9, 8, 7, 4, 2, 1, 0}).map (algebraMap (ZMod 2) L))) = 12 := by
+    have hfix : polyModXn 21 (X ^ 0 * (binPoly {18, 16, 15, 14, 11, 9, 8, 7, 4, 2, 1, 0}).map
+        (algebraMap (ZMod 2) L)) = (binPoly {18, 16, 15, 14, 11, 9, 8, 7, 4, 2, 1, 0}).map
+        (algebraMap (ZMod 2) L) := by
+      rw [pow_zero, one_mul, polyModXn_eq_self_of_natDegree_lt]
+      rw [Polynomial.natDegree_map_eq_of_injective (algebraMap (ZMod 2) L).injective]
+      exact natDegree_binPoly_lt (by decide) (by decide)
+    have hdim := fourierCyclicCode_finrank_eq_polyWeight hnL hα hα
+      (natDegree_binPoly_lt (by decide) (by decide)) 0 hmem3
+    rw [hfix, polyWeight_binPoly] at hdim
+    exact hdim.trans (by decide)
+  have hC4 := fourierCyclicCode_hammingMinDist_eq_maxBCHBound hnL hα hα
+    (natDegree_binPoly_lt (by decide) (by decide))
+    ⟨binPoly {3, 2, 0}, by rw [mul_comm, hg₄_eq]⟩ 3 hmem4
+  have hC4_dim : Module.finrank (ZMod 2) (fourierCyclicCode (ZMod 2) 21 α (polyModXn 21 (X ^ 3 *
+      (binPoly {18, 17, 16, 14, 11, 10, 9, 7, 4, 3, 2, 0}).map (algebraMap (ZMod 2) L)))) =
+      12 := by
+    have hdim := fourierCyclicCode_finrank_eq_polyWeight hnL hα hα
+      (natDegree_binPoly_lt (by decide) (by decide)) 3 hmem4
+    rw [polyWeight_binPoly] at hdim
+    exact hdim.trans (by decide)
+  have hC5 := fourierCyclicCode_hammingMinDist_eq_maxBCHBound hnL hα hα
+    (natDegree_binPoly_lt (by decide) (by decide))
+    ⟨binPoly {6, 4, 2, 1, 0}, by rw [mul_comm, hg₅_eq]⟩ 1 hmem5
+  have hC5_dim : Module.finrank (ZMod 2) (fourierCyclicCode (ZMod 2) 21 α (polyModXn 21 (X *
+      (binPoly {15, 13, 10, 7, 6, 3, 1, 0}).map (algebraMap (ZMod 2) L)))) = 8 := by
+    have hdim := fourierCyclicCode_finrank_eq_polyWeight hnL hα hα
+      (natDegree_binPoly_lt (by decide) (by decide)) 1 hmem5
+    rw [pow_one, polyWeight_binPoly] at hdim
+    exact hdim.trans (by decide)
+  have hC6 := fourierCyclicCode_hammingMinDist_eq_maxBCHBound hnL hα hα
+    (natDegree_binPoly_lt (by decide) (by decide))
+    ⟨binPoly {6, 5, 4, 2, 0}, by rw [mul_comm, hg₆_eq]⟩ 5 hmem6
+  have hC6_dim : Module.finrank (ZMod 2) (fourierCyclicCode (ZMod 2) 21 α (polyModXn 21 (X ^ 5 *
+      (binPoly {15, 14, 12, 9, 8, 5, 2, 0}).map (algebraMap (ZMod 2) L)))) = 8 := by
+    have hdim := fourierCyclicCode_finrank_eq_polyWeight hnL hα hα
+      (natDegree_binPoly_lt (by decide) (by decide)) 5 hmem6
+    rw [polyWeight_binPoly] at hdim
+    exact hdim.trans (by decide)
+  have hC' := fourierCyclicCode_hammingMinDist_eq_maxBCHBound hnL hα hα
+    (natDegree_binPoly_lt (by decide) (by decide)) hf'_dvd 0 hmem'
+  have hC'_dim : Module.finrank (ZMod 2) (fourierCyclicCode (ZMod 2) 21 α
+      ((binPoly {16, 12, 11, 8, 6, 4, 3, 2, 1, 0}).map (algebraMap (ZMod 2) L))) = 10 := by
+    have hfix : polyModXn 21 (X ^ 0 * (binPoly {16, 12, 11, 8, 6, 4, 3, 2, 1, 0}).map
+        (algebraMap (ZMod 2) L)) = (binPoly {16, 12, 11, 8, 6, 4, 3, 2, 1, 0}).map
+        (algebraMap (ZMod 2) L) := by
+      rw [pow_zero, one_mul, polyModXn_eq_self_of_natDegree_lt]
+      rw [Polynomial.natDegree_map_eq_of_injective (algebraMap (ZMod 2) L).injective]
+      exact natDegree_binPoly_lt (by decide) (by decide)
+    have hdim := fourierCyclicCode_finrank_eq_polyWeight hnL hα hα
+      (natDegree_binPoly_lt (by decide) (by decide)) 0 hmem'
+    rw [hfix, polyWeight_binPoly] at hdim
+    exact hdim.trans (by decide)
+  have hfix3 : polyModXn 21 (X ^ 0 * (binPoly {18, 16, 15, 14, 11, 9, 8, 7, 4, 2, 1, 0}).map
+      (algebraMap (ZMod 2) L)) = (binPoly {18, 16, 15, 14, 11, 9, 8, 7, 4, 2, 1, 0}).map
+      (algebraMap (ZMod 2) L) := by
+    rw [pow_zero, one_mul, polyModXn_eq_self_of_natDegree_lt]
+    rw [Polynomial.natDegree_map_eq_of_injective (algebraMap (ZMod 2) L).injective]
+    exact natDegree_binPoly_lt (by decide) (by decide)
+  have hfix' : polyModXn 21 (X ^ 0 * (binPoly {16, 12, 11, 8, 6, 4, 3, 2, 1, 0}).map
+      (algebraMap (ZMod 2) L)) = (binPoly {16, 12, 11, 8, 6, 4, 3, 2, 1, 0}).map
+      (algebraMap (ZMod 2) L) := by
+    rw [pow_zero, one_mul, polyModXn_eq_self_of_natDegree_lt]
+    rw [Polynomial.natDegree_map_eq_of_injective (algebraMap (ZMod 2) L).injective]
+    exact natDegree_binPoly_lt (by decide) (by decide)
+  have hd2 : (binPoly {19, 18, 16, 15, 13, 12, 10, 9, 7, 6, 4, 3, 1, 0}).natDegree = 19 := by
+    rw [natDegree_binPoly_eq_sup (by decide)]; decide
+  have hd3 : (binPoly {18, 16, 15, 14, 11, 9, 8, 7, 4, 2, 1, 0}).natDegree = 18 := by
+    rw [natDegree_binPoly_eq_sup (by decide)]; decide
+  have hd4 : (binPoly {18, 17, 16, 14, 11, 10, 9, 7, 4, 3, 2, 0}).natDegree = 18 := by
+    rw [natDegree_binPoly_eq_sup (by decide)]; decide
+  have hd5 : (binPoly {15, 13, 10, 7, 6, 3, 1, 0}).natDegree = 15 := by
+    rw [natDegree_binPoly_eq_sup (by decide)]; decide
+  have hd6 : (binPoly {15, 14, 12, 9, 8, 5, 2, 0}).natDegree = 15 := by
+    rw [natDegree_binPoly_eq_sup (by decide)]; decide
+  have hd' : (binPoly {16, 12, 11, 8, 6, 4, 3, 2, 1, 0}).natDegree = 16 := by
+    rw [natDegree_binPoly_eq_sup (by decide)]; decide
+  rw [pow_one] at hC2 hC5
+  rw [hfix3] at hC3
+  rw [hfix'] at hC'
+  exact ⟨by decide, hfact, hg₂_eq, hg₃_eq, hg₄_eq, hg₅_eq, hg₆_eq, hf'_eq, heval_h6,
     by decide, definingSetBCHBound_eq_of_run (by decide) 1 0 (by decide),
       definingSetBCHBound_eq_of_run (by decide) 1 0 (by decide),
+      hC2_dim, hC2.1, by rw [hC2.2.1, hd2],
     by decide, definingSetBCHBound_eq_of_run (by decide) 0 5 (by decide),
       definingSetBCHBound_eq_of_run (by decide) 0 1 (by decide),
+      hC3_dim, hC3.1, by rw [hC3.2.1, hd3],
     by decide, definingSetBCHBound_eq_of_run (by decide) 0 1 (by decide),
       definingSetBCHBound_eq_of_run (by decide) 0 5 (by decide),
+      hC4_dim, hC4.1, by rw [hC4.2.1, hd4],
     by decide, definingSetBCHBound_eq_of_run (by decide) 1 17 (by decide),
       definingSetBCHBound_eq_of_run (by decide) 5 0 (by decide),
+      hC5_dim, hC5.1, by rw [hC5.2.1, hd5],
     by decide, definingSetBCHBound_eq_of_run (by decide) 5 0 (by decide),
       definingSetBCHBound_eq_of_run (by decide) 1 17 (by decide),
+      hC6_dim, hC6.1, by rw [hC6.2.1, hd6],
     by decide, definingSetBCHBound_eq_of_run (by decide) 0 17 (by decide),
-      definingSetBCHBound_eq_of_run (by decide) 0 1 (by decide)⟩
+      definingSetBCHBound_eq_of_run (by decide) 0 1 (by decide),
+      hC'_dim, hC'.1, by rw [hC'.2.1, hd']⟩
 end ConcreteExamples
 
 end Papers.arxiv_2402_03965

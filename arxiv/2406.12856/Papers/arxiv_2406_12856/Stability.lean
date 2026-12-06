@@ -20,10 +20,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Ulam–Hyers–Rassias Stability Definitions, Residual Bounds, and Contractive Stability
 
-Formalizes Definitions `\label{def41}`–`\label{def44}`, Remarks `\label{Rem45}`–`\label{Rem46}`,
-condition `(C2)` (`\eqref{lambda2}`), Lemmas `\label{lem57}`–`\label{lem58}`, counterexamples to the
+Formalizes Definitions 7–8, 10, and 12, Remarks 9 and 13,
+condition `(C2)` (Eq. (29)), Lemmas 14–15, counterexamples to the
 literal uncoupled statements, and contractive-regime Ulam–Hyers and Ulam–Hyers–Rassias stability
-from Section 5 (`\label{sec:5}`, lines 813–1467) of Kanwal, Hussain, Avcı, Etemad, Rezapour, and
+from Section 5 (lines 813–1467) of Kanwal, Hussain, Avcı, Etemad, Rezapour, and
 Torres (*Dynamics of a Model of Polluted Lakes via Fractal-Fractional Operators with Two Different
 Numerical Algorithms*, `arXiv:2406.12856`). Global Gronwall extensions for arbitrary horizons
 $S \ge 0$ in Regimes A ($\theta = 1$) and B ($\sigma = 1$) are developed in `GlobalStability.lean`.
@@ -31,7 +31,7 @@ $S \ge 0$ in Regimes A ($\theta = 1$) and B ($\sigma = 1$) are developed in `Glo
 ## Main declarations
 
 - **Stability predicates, perturbations, and `(C2)` weights**
-  (`\label{def41}`–`\label{def44}`, `\label{Rem45}`, `\label{Rem46}`, `(C2)`):
+  (Definitions 7–8, 10, 12, Remarks 9, 13, `(C2)`):
   - `toLakePath`, `IsUHDiff`, `isUHDiff_def`,
     `IsUHRDiff`, `isUHRDiff_def`, `IsUHIntegral`,
     `Papers.arxiv_2406_12856.isUHIntegral_def`, `Papers.arxiv_2406_12856.IsUHRIntegral`,
@@ -60,14 +60,14 @@ $S \ge 0$ in Regimes A ($\theta = 1$) and B ($\sigma = 1$) are developed in `Glo
     `Papers.arxiv_2406_12856.not_thm47_literal`,
     `Papers.arxiv_2406_12856.not_thm47_componentwise_of_init_eq`,
     `Papers.arxiv_2406_12856.not_thm48_componentwise_of_init_eq`.
-- **Repaired `\label{lem57}` and `\label{lem58}`**:
+- **Repaired Lemmas 14 and 15**:
   - `Papers.arxiv_2406_12856.abs_comp_sub_ffmlMap_le_of_isUHIntegral`,
     `Papers.arxiv_2406_12856.norm_sub_ffmlMap_le_of_isUHIntegral`,
     `Papers.arxiv_2406_12856.abs_comp_sub_ffmlMap_le_of_isUHDiff_one_left`,
     `Papers.arxiv_2406_12856.abs_comp_sub_ffmlMap_le_of_isUHRIntegral`,
     `Papers.arxiv_2406_12856.norm_sub_ffmlMap_le_of_isUHRIntegral`,
     `Papers.arxiv_2406_12856.abs_comp_sub_ffmlMap_le_of_isUHRDiff_one_left`.
-- **Repaired `\label{thm47}` and `\label{thm48}` (Contractive regime)**:
+- **Repaired Theorems 16 and 17 (Contractive regime)**:
   - `Papers.arxiv_2406_12856.isCoupledUHStable_of_contracting`,
     `Papers.arxiv_2406_12856.isCoupledGUHStable_of_contracting`,
     `Papers.arxiv_2406_12856.isCoupledUHRStable_of_contracting`,
@@ -76,8 +76,8 @@ $S \ge 0$ in Regimes A ($\theta = 1$) and B ($\sigma = 1$) are developed in `Glo
 ## Source correspondence
 
 * `Kanwal_Hussain_Avci_Etemad_Rezapour_Torres-rv.tex`,
-  Section 5 (`\label{sec:5}`, lines 813–1467):
-  - `\label{def41}`–`\label{def44}` (`\eqref{eq61}`, `\eqref{eq62}`, lines 837–1000):
+  Section 5 (lines 813–1467):
+  - Definitions 7–8, 10, 12 (Eqs. (24) and (25), lines 837–1000):
     literal predicates `IsUHStableLit`, `IsGUHStableLit`,
     `IsUHRStableLit`, `IsGUHRStableLit`, coupled predicates
     `Papers.arxiv_2406_12856.IsCoupledUHStable`, `Papers.arxiv_2406_12856.IsCoupledGUHStable`,
@@ -85,24 +85,24 @@ $S \ge 0$ in Regimes A ($\theta = 1$) and B ($\sigma = 1$) are developed in `Glo
     $\hbar_j \equiv 1$ (`Papers.arxiv_2406_12856.isUHRDiff_const_one_iff`,
     `Papers.arxiv_2406_12856.isUHRStableLit_const_one_iff`,
     `Papers.arxiv_2406_12856.isCoupledUHRStable_const_one_iff`).
-  - `\label{Rem45}` and `\label{Rem46}` (lines 894–918, 1002–1026):
+  - Remarks 9 and 13 (lines 894–918, 1002–1026):
     `Papers.arxiv_2406_12856.rem45_one_left_iff`, `Papers.arxiv_2406_12856.rem46_one_left_iff`,
     `Papers.arxiv_2406_12856.isUHIntegral_of_hasFractalDerivAt`,
     `Papers.arxiv_2406_12856.isUHRIntegral_of_hasFractalDerivAt`.
-  - `(C2)` and `\eqref{lambda2}` (lines 1135–1144): `HasUHRWeightCond` and witness
+  - `(C2)` and Eq. (29) (lines 1135–1144): `HasUHRWeightCond` and witness
     `Papers.arxiv_2406_12856.hasUHRWeightCond_oneAddPath`.
-  - `\label{lem57}` and `\label{lem58}` (lines 1032–1218):
+  - Lemmas 14 and 15 (lines 1032–1218):
     `Papers.arxiv_2406_12856.not_lem57_literal`, `Papers.arxiv_2406_12856.not_lem58_literal`,
     `Papers.arxiv_2406_12856.abs_comp_sub_ffmlMap_le_of_isUHIntegral`,
     `abs_comp_sub_ffmlMap_le_of_isUHRIntegral`, and their differential counterparts.
-  - `\label{thm47}` and `\label{thm48}` (lines 1223–1466):
+  - Theorems 16 and 17 (lines 1223–1466):
     `not_thm47_literal`, `not_thm47_componentwise_of_init_eq`,
     `not_thm48_componentwise_of_init_eq`, and the repaired contractive theorems
     `Papers.arxiv_2406_12856.isCoupledUHStable_of_contracting` through
     `Papers.arxiv_2406_12856.isCoupledGUHRStable_of_contracting`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -114,6 +114,7 @@ namespace Papers.arxiv_2406_12856
 section Definitions
 
 /-- Restricts a function `Lfn : ℝ → LakeState` continuous on $[0, S]$ to a `LakePath S`. -/
+@[expose]
 def toLakePath {S : ℝ} (Lfn : ℝ → LakeState) (hLfn : ContinuousOn Lfn (Set.Icc 0 S)) :
     LakePath S :=
   ⟨fun s ↦ Lfn s.1, hLfn.domRestrict⟩
@@ -122,23 +123,26 @@ def toLakePath {S : ℝ} (Lfn : ℝ → LakeState) (hLfn : ContinuousOn Lfn (Set
     (hLfn : ContinuousOn Lfn (Set.Icc 0 S)) (s : Set.Icc (0 : ℝ) S) :
     toLakePath Lfn hLfn s = Lfn s.1 := rfl
 
-/-- Pointwise differential Ulam–Hyers inequality `\eqref{eq61}` for `Lfn : ℝ → LakeState` on
+/-- Pointwise differential Ulam–Hyers inequality Eq. (24) for `Lfn : ℝ → LakeState` on
 $[0, S]$ against residual tolerances `r : Fin 3 → ℝ`. -/
+@[expose]
 def IsUHDiff (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ)
     (Lfn : ℝ → LakeState) (r : Fin 3 → ℝ) : Prop :=
   ∀ j : Fin 3, ∀ s ∈ Set.Icc (0 : ℝ) S,
     |ffmlDeriv θ σ 0 (fun w ↦ Lfn w j) s - N.rhs c s (Lfn s) j| < r j
 
-/-- Pointwise weighted differential Ulam–Hyers–Rassias inequality `\eqref{eq62}` for
+/-- Pointwise weighted differential Ulam–Hyers–Rassias inequality Eq. (25) for
 `Lfn : ℝ → LakeState` on $[0, S]$ against weights `ħ : Fin 3 → ScalarPath S` and tolerances
 `r : Fin 3 → ℝ`. -/
+@[expose]
 def IsUHRDiff (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ)
     (Lfn : ℝ → LakeState) (ħ : Fin 3 → ScalarPath S) (r : Fin 3 → ℝ) : Prop :=
   ∀ j : Fin 3, ∀ s : Set.Icc (0 : ℝ) S,
     |ffmlDeriv θ σ 0 (fun w ↦ Lfn w j) s.1 - N.rhs c s.1 (Lfn s.1) j| < r j * ħ j s
 
-/-- Literal componentwise Ulam–Hyers stability predicate (`\label{def41}`) for the IVP
+/-- Literal componentwise Ulam–Hyers stability predicate (Definition 7) for the IVP
 fixed-point problem with initial state `K₀`. -/
+@[expose]
 def IsUHStableLit (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState) : Prop :=
@@ -149,8 +153,9 @@ def IsUHStableLit (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 �
         ∃ L : LakePath S, ffmlMap N c θ σ S hS hθ0 hσ0 hreg hc K₀ L = L ∧
           ∀ j : Fin 3, ∀ s : Set.Icc (0 : ℝ) S, |Lfn s.1 j - L s j| ≤ a j * r j
 
-/-- Literal componentwise generalized Ulam–Hyers stability predicate (`\label{def42}`) for the
+/-- Literal componentwise generalized Ulam–Hyers stability predicate (Definition 8) for the
 IVP fixed-point problem with initial state `K₀`. -/
+@[expose]
 def IsGUHStableLit (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState) : Prop :=
@@ -162,8 +167,9 @@ def IsGUHStableLit (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 �
         ∃ L : LakePath S, ffmlMap N c θ σ S hS hθ0 hσ0 hreg hc K₀ L = L ∧
           ∀ j : Fin 3, ∀ s : Set.Icc (0 : ℝ) S, |Lfn s.1 j - L s j| ≤ a j (r j)
 
-/-- Literal componentwise Ulam–Hyers–Rassias stability predicate (`\label{def43}`) for the IVP
+/-- Literal componentwise Ulam–Hyers–Rassias stability predicate (Definition 10) for the IVP
 fixed-point problem with initial state `K₀`. -/
+@[expose]
 def IsUHRStableLit (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)
@@ -175,8 +181,9 @@ def IsUHRStableLit (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 �
         ∃ L : LakePath S, ffmlMap N c θ σ S hS hθ0 hσ0 hreg hc K₀ L = L ∧
           ∀ j : Fin 3, ∀ s : Set.Icc (0 : ℝ) S, |Lfn s.1 j - L s j| ≤ r j * a j * ħ j s
 
-/-- Literal componentwise generalized Ulam–Hyers–Rassias stability predicate (`\label{def44}`),
+/-- Literal componentwise generalized Ulam–Hyers–Rassias stability predicate (Definition 12),
 preserving the source's unit perturbation and `(r j)`-dependent conclusion. -/
+@[expose]
 def IsGUHRStableLit (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)
@@ -193,6 +200,7 @@ def IsGUHRStableLit (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 
 continuous perturbation $z \in \mathrm{LakePath}\ S$ with $|z_j(s)| < r_j$ such that
 $L^*(s) = K_0 + {}^{\mathbf{FFML}}\mathcal{I}_{0,s}^{(\theta,\sigma)}(\mathbb{Q}(\cdot, L^*) +
 z)(s)$ on $[0, S]$. -/
+@[expose]
 def IsUHIntegral (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (K₀ : LakeState) (Lstar : LakePath S) (r : Fin 3 → ℝ) : Prop :=
   ∃ z : LakePath S, (∀ j : Fin 3, ∀ s : Set.Icc (0 : ℝ) S, |z s j| < r j) ∧
@@ -204,6 +212,7 @@ def IsUHIntegral (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤
 a continuous perturbation $z \in \mathrm{LakePath}\ S$ with $|z_j(s)| < r_j \hbar_j(s)$ such that
 $L^*(s) = K_0 + {}^{\mathbf{FFML}}\mathcal{I}_{0,s}^{(\theta,\sigma)}(\mathbb{Q}(\cdot, L^*) +
 z)(s)$ on $[0, S]$. -/
+@[expose]
 def IsUHRIntegral (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (K₀ : LakeState) (Lstar : LakePath S) (ħ : Fin 3 → ScalarPath S)
     (r : Fin 3 → ℝ) : Prop :=
@@ -212,8 +221,9 @@ def IsUHRIntegral (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 �
       Lstar s = K₀ + ffmlIntegral θ σ 0
         (fun w ↦ N.rhs c w (Lstar (Set.projIcc 0 S hS w)) + z (Set.projIcc 0 S hS w)) s.1
 
-/-- Weight condition `(C2)` (`\eqref{lambda2}`) on a strictly positive monotone continuous weight
+/-- Weight condition `(C2)` (Eq. (29)) on a strictly positive monotone continuous weight
 $\hbar \in C([0, S], \mathbb{R}^+)$ with constant $\Delta > 0$. -/
+@[expose]
 def HasUHRWeightCond (θ σ S : ℝ) (hS : 0 ≤ S) (ħ : ScalarPath S) (Δ : ℝ) : Prop :=
   0 < Δ ∧ Monotone ħ ∧ (∀ s : Set.Icc (0 : ℝ) S, 0 < ħ s) ∧
     ∀ s : Set.Icc (0 : ℝ) S,
@@ -276,6 +286,7 @@ theorem HasUHRWeightCond.integral_lt {θ σ S : ℝ} {hS : 0 ≤ S} {ħ : Scalar
 /-- Coupled Ulam–Hyers stability for the perturbed integral system `ffmlMap`: there exists $a > 0$
 such that every `Lstar` satisfying `IsUHIntegral` with tolerances `r` obeys
 $\|L^*(s) - L(s)\|_1 \le a (r_1 + r_2 + r_3)$ for the solution $L$. -/
+@[expose]
 def IsCoupledUHStable (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState) : Prop :=
@@ -288,6 +299,7 @@ def IsCoupledUHStable (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 
 /-- Coupled generalized Ulam–Hyers stability for `ffmlMap`: there exists a continuous map
 $\psi : [0, \infty) \to [0, \infty)$ with $\psi(0) = 0$ bounding $\|L^*(s) - L(s)\|_1 \le
 \psi(r_1 + r_2 + r_3)$. -/
+@[expose]
 def IsCoupledGUHStable (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState) : Prop :=
@@ -301,6 +313,7 @@ def IsCoupledGUHStable (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS :
 $\hbar_1, \hbar_2, \hbar_3$: there exists $a > 0$ such that every `Lstar` satisfying
 `IsUHRIntegral` with tolerances `r` obeys
 $\|L^*(s) - L(s)\|_1 \le a (r_1 \hbar_1(s) + r_2 \hbar_2(s) + r_3 \hbar_3(s))$. -/
+@[expose]
 def IsCoupledUHRStable (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)
@@ -315,6 +328,7 @@ def IsCoupledUHRStable (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS :
 /-- Coupled generalized Ulam–Hyers–Rassias stability for `ffmlMap` relative to weights
 $\hbar_1, \hbar_2, \hbar_3$: both in the unit-perturbation sense and with a continuous scale
 function vanishing at $0$. -/
+@[expose]
 def IsCoupledGUHRStable (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)
@@ -424,8 +438,8 @@ lemma isCoupledGUHRStable_def (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ
             ∀ s : Set.Icc (0 : ℝ) S,
               ‖Lstar s - L s‖ ≤ ψ (r 0 * ħ 0 s + r 1 * ħ 1 s + r 2 * ħ 2 s)) := Iff.rfl
 
-/-- Reduction of the weighted differential condition `\eqref{eq62}` at unit weights
-$\hbar_j \equiv 1$ to `IsUHDiff` (unlabelled remark in Section 5). -/
+/-- Reduction of the weighted differential condition Eq. (25) at unit weights
+$\hbar_j \equiv 1$ to `IsUHDiff` (Remark 11 in Section 5). -/
 theorem isUHRDiff_const_one_iff (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ)
     (Lfn : ℝ → LakeState) (r : Fin 3 → ℝ) :
     IsUHRDiff N c θ σ S Lfn (fun _ ↦ ContinuousMap.const _ 1) r ↔ IsUHDiff N c θ σ S Lfn r := by
@@ -434,15 +448,15 @@ theorem isUHRDiff_const_one_iff (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : �
   · intro h j s; simpa using h j s.1 s.2
 
 /-- Reduction of the Ulam–Hyers–Rassias integral perturbation condition at unit weights
-$\hbar_j \equiv 1$ to `IsUHIntegral` (unlabelled remark in Section 5). -/
+$\hbar_j \equiv 1$ to `IsUHIntegral` (Remark 11 in Section 5). -/
 theorem isUHRIntegral_const_one_iff (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (K₀ : LakeState) (Lstar : LakePath S) (r : Fin 3 → ℝ) :
     IsUHRIntegral N c θ σ S hS K₀ Lstar (fun _ ↦ ContinuousMap.const _ 1) r ↔
       IsUHIntegral N c θ σ S hS K₀ Lstar r := by
   simp [IsUHRIntegral, IsUHIntegral]
 
-/-- Reduction of literal `\label{def43}` at unit weights $\hbar_j \equiv 1$ to literal
-`\label{def41}` (`IsUHStableLit`, unlabelled remark in Section 5). -/
+/-- Reduction of literal Definition 10 at unit weights $\hbar_j \equiv 1$ to literal
+Definition 7 (`IsUHStableLit`, Remark 11 in Section 5). -/
 theorem isUHRStableLit_const_one_iff (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState) :
@@ -466,6 +480,7 @@ theorem isCoupledUHRStable_const_one_iff (N : LakeNetwork) (c : ℝ → ℝ) (θ
 
 /-- Linear positive monotone path $s \mapsto 1 + s$ on $[0, S]$, providing a universal concrete
 witness for condition `(C2)`. -/
+@[expose]
 def oneAddPath (S : ℝ) : ScalarPath S :=
   ⟨fun s ↦ 1 + s.1, continuous_const.add continuous_subtype_val⟩
 
@@ -640,8 +655,8 @@ theorem ffmlIntegral_one_left_eq_sub_of_hasFractalDerivAt
       rw [Real.rpow_rpow_inv hw.1 hσ.ne', smul_smul]
     rw [← heq, hchg, hftc, huB, hu0]
 
-/-- Equivalence between the differential inequality `\eqref{eq61}` and the continuous residual
-decomposition of `\label{Rem45}` at $\theta = 1$, $\sigma > 0$. -/
+/-- Equivalence between the differential inequality Eq. (24) and the continuous residual
+decomposition of Remark 9 at $\theta = 1$, $\sigma > 0$. -/
 theorem rem45_one_left_iff (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ} (hS : 0 ≤ S)
     (hc : ContinuousOn c (Set.Icc 0 S)) (Lfn : ℝ → LakeState)
     (hLfn : ContinuousOn Lfn (Set.Icc 0 S))
@@ -665,8 +680,8 @@ theorem rem45_one_left_iff (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ} (hS 
     rw [hz_eq j ⟨s, hs⟩, add_sub_cancel_left]
     exact hz_bd j ⟨s, hs⟩
 
-/-- Equivalence between the weighted differential inequality `\eqref{eq62}` and the continuous
-residual decomposition of `\label{Rem46}` at $\theta = 1$, $\sigma > 0$. -/
+/-- Equivalence between the weighted differential inequality Eq. (25) and the continuous
+residual decomposition of Remark 13 at $\theta = 1$, $\sigma > 0$. -/
 theorem rem46_one_left_iff (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ} (hS : 0 ≤ S)
     (hc : ContinuousOn c (Set.Icc 0 S)) (Lfn : ℝ → LakeState)
     (hLfn : ContinuousOn Lfn (Set.Icc 0 S))
@@ -727,7 +742,7 @@ private lemma isUHIntegral_of_diff_bridge (N : LakeNetwork) (c : ℝ → ℝ) {�
   ring
 
 /-- Differential-to-integral implication for Ulam–Hyers perturbations at $\theta = 1$,
-$\sigma > 0$: if `Lfn` satisfies `\eqref{eq61}` (`IsUHDiff`), `Lfn 0 = K₀`, and has continuous
+$\sigma > 0$: if `Lfn` satisfies Eq. (24) (`IsUHDiff`), `Lfn 0 = K₀`, and has continuous
 interior fractal derivative, then `toLakePath Lfn hLfn` satisfies `IsUHIntegral`. -/
 theorem isUHIntegral_of_hasFractalDerivAt (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ} (hS : 0 ≤ S)
     (hσ0 : 0 < σ) (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)
@@ -743,7 +758,7 @@ theorem isUHIntegral_of_hasFractalDerivAt (N : LakeNetwork) (c : ℝ → ℝ) {�
   exact ⟨z, hz_bd, isUHIntegral_of_diff_bridge N c hS hσ0 hc K₀ Lfn hLfn hL0 z hz_deriv⟩
 
 /-- Differential-to-integral implication for weighted Ulam–Hyers–Rassias perturbations at
-$\theta = 1$, $\sigma > 0$: if `Lfn` satisfies `\eqref{eq62}` (`IsUHRDiff`), `Lfn 0 = K₀`, and has
+$\theta = 1$, $\sigma > 0$: if `Lfn` satisfies Eq. (25) (`IsUHRDiff`), `Lfn 0 = K₀`, and has
 continuous interior fractal derivative, then `toLakePath Lfn hLfn` satisfies `IsUHRIntegral`. -/
 theorem isUHRIntegral_of_hasFractalDerivAt (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ} (hS : 0 ≤ S)
     (hσ0 : 0 < σ) (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)
@@ -898,10 +913,10 @@ private lemma biazar_equil_integral_zero :
     rw [toLakePath_apply, biazar_rhs_equil]; rfl
   simp only [hrhs0, ffmlIntegral_one_one, intervalIntegral.integral_zero, add_zero]
 
-/-- Counterexample refuting literal `\label{lem57}` without initial-value agreement: on
+/-- Counterexample refuting literal Lemma 14 without initial-value agreement: on
 `biazarLakeNetwork` with $\theta = \sigma = 1$, $S = 1$, $K_0 = 0$, $c \equiv 0$, and
 $r = (1, 1, 1)$, the constant equilibrium $L^*(s) \equiv (2900, 850, 1180)^T$ satisfies
-`\eqref{eq61}` everywhere on $[0, 1]$, yet fails `\eqref{eq53}` at $s = 1$. -/
+Eq. (24) everywhere on $[0, 1]$, yet fails Eq. (26) at $s = 1$. -/
 theorem not_lem57_literal :
     let Lfn : ℝ → LakeState := fun _ ↦ lakeVec 2900 850 1180
     let Lstar : LakePath 1 := toLakePath Lfn continuousOn_const
@@ -914,10 +929,10 @@ theorem not_lem57_literal :
   rw [biazar_equil_integral_zero, sub_zero, lakeVec_zero, ffmlCoeff_one_one]
   norm_num
 
-/-- Counterexample refuting literal `\label{lem58}` without initial-value agreement: on
+/-- Counterexample refuting literal Lemma 15 without initial-value agreement: on
 `biazarLakeNetwork` with $\theta = \sigma = 1$, $S = 1$, $K_0 = 0$, $c \equiv 0$, $\hbar_j(s) = 1 +
 s$, and $\Delta_j = 2$, `(C2)` holds and the constant equilibrium $(2900, 850, 1180)^T$ satisfies
-`\eqref{eq62}` with $r = (1, 1, 1)$, yet fails `\eqref{eq57}` at $s = 1$. -/
+Eq. (25) with $r = (1, 1, 1)$, yet fails Eq. (30) at $s = 1$. -/
 theorem not_lem58_literal :
     let Lfn : ℝ → LakeState := fun _ ↦ lakeVec 2900 850 1180
     let Lstar : LakePath 1 := toLakePath Lfn continuousOn_const
@@ -936,7 +951,7 @@ theorem not_lem58_literal :
   · rw [biazar_equil_integral_zero, sub_zero, lakeVec_zero, ffmlCoeff_one_one, oneAddPath_apply]
     norm_num
 
-/-- Counterexample refuting literal `\label{thm47}` (`IsUHStableLit`) when initial-value agreement
+/-- Counterexample refuting literal Theorem 16 (`IsUHStableLit`) when initial-value agreement
 is omitted: on `biazarLakeNetwork` with $\theta = \sigma = 1$, $S = 1$, $c \equiv 0$, $K_0 = 0$,
 all contraction conditions $\Lambda(1, 1, 1)\alpha_j < 1$ hold, yet `IsUHStableLit` fails. -/
 theorem not_thm47_literal :
@@ -964,7 +979,7 @@ theorem not_thm47_literal :
       dsimp only [r]; rw [mul_div_assoc', div_lt_one (by linarith [ha_pos 0])]; linarith
     linarith
 
-/-- Counterexample refuting componentwise UH stability (`\label{thm47}`) even with initial-value
+/-- Counterexample refuting componentwise UH stability (Theorem 16) even with initial-value
 agreement $L^*(0) = K_0 = 0$ and `IsUHIntegral` on `biazarLakeNetwork` ($\theta = \sigma = 1$,
 $S = 1$, $c \equiv 0$): no componentwise constant $a_0 > 0$ satisfies
 $|L_1^*(s) - L_1(s)| \le a_0 r_0$ across all valid perturbations. -/
@@ -1003,7 +1018,7 @@ theorem not_thm47_componentwise_of_init_eq :
     rw [mul_one_div, div_lt_one (by linarith [ha_pos 0])]; linarith [ha_pos 0]
   linarith
 
-/-- Counterexample refuting componentwise UHR stability (`\label{thm48}`) even with initial-value
+/-- Counterexample refuting componentwise UHR stability (Theorem 17) even with initial-value
 agreement $L^*(0) = K_0 = 0$, `(C2)` on $\hbar_j(s) = 1 + s$, and `IsUHRIntegral` on
 `biazarLakeNetwork` ($\theta = \sigma = 1$, $S = 1$, $c \equiv 0$). -/
 theorem not_thm48_componentwise_of_init_eq :
@@ -1051,7 +1066,7 @@ theorem not_thm48_componentwise_of_init_eq :
 
 end Counterexamples
 
-/-! ### Repaired Lemmas `\label{lem57}` and `\label{lem58}` -/
+/-! ### Repaired Lemmas 14 and 15 -/
 
 section ResidualLemmas
 
@@ -1085,7 +1100,7 @@ private lemma comp_sub_ffmlMap_eq_ffmlIntegral (N : LakeNetwork) (c : ℝ → �
   rw [← ffmlIntegral_sub hadd_j_int hQ_j_int]
   congr 1; ext w; dsimp; ring
 
-/-- Repaired `\label{lem57}` (componentwise form): if `Lstar` satisfies `IsUHIntegral` with
+/-- Repaired Lemma 14 (componentwise form): if `Lstar` satisfies `IsUHIntegral` with
 tolerances `r`, then each coordinate $j \in \{0, 1, 2\}$ satisfies
 $|L_j^*(s) - F_j(L^*)(s)| \le \Lambda(\theta, \sigma, S) r_j$. -/
 theorem abs_comp_sub_ffmlMap_le_of_isUHIntegral (N : LakeNetwork) (c : ℝ → ℝ) {θ σ S : ℝ}
@@ -1104,7 +1119,7 @@ theorem abs_comp_sub_ffmlMap_le_of_isUHIntegral (N : LakeNetwork) (c : ℝ → �
   rw [Set.projIcc_of_mem hS hwS, Real.norm_eq_abs]
   exact (hz_bd j ⟨w, hwS⟩).le
 
-/-- Repaired `\label{lem57}` (coupled $\ell^1$-norm form): if `Lstar` satisfies `IsUHIntegral`
+/-- Repaired Lemma 14 (coupled $\ell^1$-norm form): if `Lstar` satisfies `IsUHIntegral`
 with tolerances `r`, then $\|L^* - F(L^*)\|_{\mathbb{X}} \le \Lambda(\theta, \sigma, S)
 (r_1 + r_2 + r_3)$. -/
 theorem norm_sub_ffmlMap_le_of_isUHIntegral (N : LakeNetwork) (c : ℝ → ℝ) {θ σ S : ℝ}
@@ -1123,7 +1138,7 @@ theorem norm_sub_ffmlMap_le_of_isUHIntegral (N : LakeNetwork) (c : ℝ → ℝ) 
   simp only [PiLp.sub_apply] at h0 h1 h2 ⊢
   linarith
 
-/-- Differential `\label{lem57}` at $\theta = 1$, $\sigma > 0$: if `Lfn` solves `\eqref{eq61}`
+/-- Differential Lemma 14 at $\theta = 1$, $\sigma > 0$: if `Lfn` solves Eq. (24)
 (`IsUHDiff`) with `Lfn 0 = K₀` and continuous interior fractal derivative, then each component
 satisfies $|L_j^*(s) - F_j(L^*)(s)| \le \Lambda(1, \sigma, S) r_j$. -/
 theorem abs_comp_sub_ffmlMap_le_of_isUHDiff_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ}
@@ -1141,7 +1156,7 @@ theorem abs_comp_sub_ffmlMap_le_of_isUHDiff_one_left (N : LakeNetwork) (c : ℝ 
     (toLakePath Lfn hLfn) hr
     (isUHIntegral_of_hasFractalDerivAt N c hS hσ0 hc K₀ Lfn hLfn hL0 hcontD hderiv hdiff) j s
 
-/-- Repaired `\label{lem58}` (componentwise form): if `ħ j` satisfies `(C2)` with constant `Δ j`
+/-- Repaired Lemma 15 (componentwise form): if `ħ j` satisfies `(C2)` with constant `Δ j`
 and `Lstar` satisfies `IsUHRIntegral` with tolerances `r`, then each coordinate satisfies
 $|L_j^*(s) - F_j(L^*)(s)| \le r_j \Delta_j \hbar_j(s)$. -/
 theorem abs_comp_sub_ffmlMap_le_of_isUHRIntegral (N : LakeNetwork) (c : ℝ → ℝ) {θ σ S : ℝ}
@@ -1197,7 +1212,7 @@ theorem abs_comp_sub_ffmlMap_le_of_isUHRIntegral (N : LakeNetwork) (c : ℝ → 
     _ ≤ r j * (Δ j * ħ j s) := mul_le_mul_of_nonneg_left ((hC2 j).integral_lt s).le (hr j).le
     _ = r j * Δ j * ħ j s := by ring
 
-/-- Repaired `\label{lem58}` (coupled pointwise vector-norm form): under `(C2)`, if `Lstar`
+/-- Repaired Lemma 15 (coupled pointwise vector-norm form): under `(C2)`, if `Lstar`
 satisfies `IsUHRIntegral`, then $\|L^*(s) - F(L^*)(s)\|_1 \le \sum_{j=0}^2 r_j \Delta_j
 \hbar_j(s)$. -/
 theorem norm_sub_ffmlMap_le_of_isUHRIntegral (N : LakeNetwork) (c : ℝ → ℝ) {θ σ S : ℝ}
@@ -1214,7 +1229,7 @@ theorem norm_sub_ffmlMap_le_of_isUHRIntegral (N : LakeNetwork) (c : ℝ → ℝ)
   simp only [PiLp.sub_apply] at h0 h1 h2 ⊢
   linarith
 
-/-- Differential `\label{lem58}` at $\theta = 1$, $\sigma > 0$: if `Lfn` solves `\eqref{eq62}`
+/-- Differential Lemma 15 at $\theta = 1$, $\sigma > 0$: if `Lfn` solves Eq. (25)
 (`IsUHRDiff`) with `Lfn 0 = K₀` and continuous interior fractal derivative, then each component
 satisfies $|L_j^*(s) - F_j(L^*)(s)| \le r_j \Delta_j \hbar_j(s)$. -/
 theorem abs_comp_sub_ffmlMap_le_of_isUHRDiff_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ}
@@ -1236,7 +1251,7 @@ theorem abs_comp_sub_ffmlMap_le_of_isUHRDiff_one_left (N : LakeNetwork) (c : ℝ
 
 end ResidualLemmas
 
-/-! ### Repaired `\label{thm47}` and `\label{thm48}`: Contractive Regime -/
+/-! ### Repaired Theorem 16 and Theorem 17: Contractive Regime -/
 
 section ContractiveStability
 
@@ -1265,7 +1280,7 @@ private lemma coupled_uh_of_contractive_bound (N : LakeNetwork) (c : ℝ → ℝ
     rw [div_mul_eq_mul_div, le_div_iff₀ hden]; linarith
   simpa only [ContinuousMap.sub_apply] using (norm_lakePath_apply_le (Lstar - L) s).trans hnorm
 
-/-- Repaired `\label{thm47}` (coupled UH stability, contractive regime): `ffmlMap` is coupled
+/-- Repaired Theorem 16 (coupled UH stability, contractive regime): `ffmlMap` is coupled
 Ulam–Hyers stable whenever $\Lambda(\theta, \sigma, S) \cdot 2\max(\alpha_1, \alpha_2, \alpha_3)
 < 1$ and $\theta = 1 \lor \sigma = 1$. -/
 theorem isCoupledUHStable_of_contracting (N : LakeNetwork) (c : ℝ → ℝ) {θ σ S : ℝ}
@@ -1280,7 +1295,7 @@ theorem isCoupledUHStable_of_contracting (N : LakeNetwork) (c : ℝ → ℝ) {θ
   exact ⟨L, hL, coupled_uh_of_contractive_bound N c hS.le hθ0 hθ1 hσ0 hreg hc K₀ hcontract hr
     hUH hL⟩
 
-/-- Repaired `\label{thm47}` (coupled generalized UH stability, contractive regime). -/
+/-- Repaired Theorem 16 (coupled generalized UH stability, contractive regime). -/
 theorem isCoupledGUHStable_of_contracting (N : LakeNetwork) (c : ℝ → ℝ) {θ σ S : ℝ}
     (hS : 0 ≤ S) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)
@@ -1408,7 +1423,7 @@ private lemma coupled_uhr_of_contractive_bound (N : LakeNetwork) (c : ℝ → �
     _ = (Δmax / (1 - κ)) * (r 0 * ħ 0 s + r 1 * ħ 1 s + r 2 * ħ 2 s) := by
         simp only [Φ, Set.projIcc_of_mem hS s.2]
 
-/-- Repaired `\label{thm48}` (coupled UHR stability, contractive regime): under `(C2)` and
+/-- Repaired Theorem 17 (coupled UHR stability, contractive regime): under `(C2)` and
 $\Lambda(\theta, \sigma, S) \cdot 2\max(\alpha_1, \alpha_2, \alpha_3) < 1$ with
 $\theta = 1 \lor \sigma = 1$, `ffmlMap` is coupled Ulam–Hyers–Rassias stable. -/
 theorem isCoupledUHRStable_of_contracting (N : LakeNetwork) (c : ℝ → ℝ) {θ σ S : ℝ}
@@ -1428,7 +1443,7 @@ theorem isCoupledUHRStable_of_contracting (N : LakeNetwork) (c : ℝ → ℝ) {�
   exact ⟨L, hL, coupled_uhr_of_contractive_bound N c hS hθ0 hθ1 hσ0 hreg hc K₀ hcontract hC2 hr
     hUHR hL⟩
 
-/-- Repaired `\label{thm48}` (coupled generalized UHR stability, contractive regime). -/
+/-- Repaired Theorem 17 (coupled generalized UHR stability, contractive regime). -/
 theorem isCoupledGUHRStable_of_contracting (N : LakeNetwork) (c : ℝ → ℝ) {θ σ S : ℝ}
     (hS : 0 ≤ S) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)

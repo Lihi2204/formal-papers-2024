@@ -26,9 +26,9 @@ Formalization of Section 2.2 of Jin–Huang (`arXiv:2404.03218`):
    differentiability and gradient formula for `dualObjective`, and pushforward of heavy ball
    iterations on `dualObjective` under $A^*$ to the AHB recursion (`ahbSeq`, `ahb0Seq`).
 2. One-step Bregman descent bounds and the surrogate
-   inequality (`\label{AHB.4}`, Lemma 2.1 `\label{AHB.lem1}`).
-3. Monotonic Bregman descent and $B_{2\rho}(x_0)$ ball invariance (Lemma 2.2 `\label{AHB.lem2}`).
-4. Finite termination under the discrepancy principle (Theorem 2.3 `\label{AHB:thm0}`) and
+   inequality (Section 2.2, Eq. (20), Lemma 2.1).
+3. Monotonic Bregman descent and $B_{2\rho}(x_0)$ ball invariance (Lemma 2.2).
+4. Finite termination under the discrepancy principle (Theorem 2.3) and
    the stopping index `discrepancyStop`.
 
 ## Main declarations
@@ -1083,5 +1083,8 @@ theorem discrepancyStop_mul_le
     (fun _ hn ↦ lt_discrepancyStop hn) hxhatB hxhatF hxhat_top
 
 end DiscrepancyTermination
+
+attribute [nolint defsWithUnderscore]
+  dualObjective discrepancyStop
 
 end Papers.arxiv_2404_03218

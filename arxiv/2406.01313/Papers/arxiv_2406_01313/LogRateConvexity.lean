@@ -57,13 +57,12 @@ Probabilistic LoS Channel* (`arXiv:2406.01313v1`).
 ## Source correspondence
 
 - `arXiv:2406.01313v1`, `double.tex`: Lemma 1 (`double.tex:665`), first-order Taylor expansion
-  `(21)` (`\label{Rr1lb}`, `double.tex:670-677`), interference slack kernel in `(16a)`
-  (`\label{eq15agama2}`, `double.tex:584`), and Appendix A (`\label{lemma1}`, compiled eqs.
-  `(32)`–`(34)`).
+  `(21)` (`double.tex:670-677`), interference slack kernel in `(16a)`
+  (`double.tex:584`), and Appendix A (compiled eqs. `(32)`–`(34)`).
 
 ## Formalization Notes
 
-- Appendix A, compiled eq. `(34)` (`\label{tuidao}`, `double.tex:1067`): omits a factor of `2`
+- Appendix A, compiled eq. `(34)` (`double.tex:1067`): omits a factor of `2`
   in the intermediate lower bound before subtracting the cross term; Lean proves the sharper
   `(3 * y + A)` numerator and deduces the final `y` numerator inequality `logRateHessian_det_ge`.
 -/
@@ -803,5 +802,8 @@ theorem logRateKernel_strict_convex_witness :
       exact mul_pos (by norm_num) (Real.logb_pos one_lt_two (by norm_num))
     rw [htay]
     linarith [show (0 : ℝ) < 1 / (2 * Real.log 2) by positivity]
+
+attribute [nolint defsWithUnderscore] posQuadrant logRateKernel logRateKernel2D logRateGrad
+  logRateHessian rateSlackTaylor invMulKernel
 
 end Papers.arxiv_2406_01313

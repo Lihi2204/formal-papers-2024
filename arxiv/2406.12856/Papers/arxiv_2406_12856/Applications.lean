@@ -22,10 +22,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Compartmental Fluxes, Differential Equivalence, Mass Conservation, and Input Models
 
-Formalizes the compartmental concentration/flux formulation of Section 2 (`\label{sec:2}`),
+Formalizes the compartmental concentration/flux formulation of Section 2,
 the fractal-fractional differential equivalence and total-pollutant conservation laws for
 Regime A ($\theta = 1$, $\sigma > 0$) and the Adams–Bashforth / Newton polynomial schemes
-(Sections 6–7), and the three benchmark input models of Section 8 (`\label{sec:8}`) from
+(Sections 6–7), and the three benchmark input models of Section 8 from
 Kanwal, Hussain, Avcı, Etemad, Rezapour, and Torres (*Dynamics of a Model of Polluted Lakes via
 Fractal-Fractional Operators with Two Different Numerical Algorithms*, `arXiv:2406.12856`).
 
@@ -35,8 +35,7 @@ Fractal-Fractional Operators with Two Different Numerical Algorithms*, `arXiv:24
   - `LakeNetwork.concentration`, `LakeNetwork.flowRate`,
     `Papers.arxiv_2406_12856.LakeNetwork.flux`, `Papers.arxiv_2406_12856.LakeNetwork.rhs₁_eq_flux`,
     `LakeNetwork.rhs₂_eq_flux`, `LakeNetwork.rhs₃_eq_flux`.
-- **Differential equivalence and continuous pollutant conservation** (`\eqref{model2}`,
-  `\eqref{eq42}`, `\eqref{eq43}`):
+- **Differential equivalence and continuous pollutant conservation** (Eqs. (4), (9), (10)):
   - `Papers.arxiv_2406_12856.hasFractalDerivAt_of_ffmlMap_one_left`,
     `Papers.arxiv_2406_12856.ffmlDeriv_eq_of_ffmlMap_one_left`,
     `Papers.arxiv_2406_12856.abrDeriv_eq_of_ffmlMap_one_left`,
@@ -46,8 +45,7 @@ Fractal-Fractional Operators with Two Different Numerical Algorithms*, `arXiv:24
 - **Discrete total-pollutant conservation** (Sections 6–7):
   - `abmStepNetwork_sum_comp`, `npmStepNetwork_sum_comp`,
     `Papers.arxiv_2406_12856.abmTrajectory_one_one_sum_comp`.
-- **Section 8 benchmark input models** (`\label{sec:8.1}`–`\label{sec:8.3}`,
-  `\eqref{model2x2}`–`\eqref{model2x4}`):
+- **Section 8 benchmark input models** (Sections 8.1–8.3, Eqs. (48)–(50)):
   - `linearInput`, `expInput`, `periodicInput`,
     `Papers.arxiv_2406_12856.biazar_rhs_linearInput`, `Papers.arxiv_2406_12856.biazar_rhs_expInput`,
     `Papers.arxiv_2406_12856.biazar_rhs_periodicInput`.
@@ -63,24 +61,24 @@ Fractal-Fractional Operators with Two Different Numerical Algorithms*, `arXiv:24
 ## Source correspondence
 
 * `Kanwal_Hussain_Avci_Etemad_Rezapour_Torres-rv.tex`:
-  - Section 2 (`\label{sec:2}`, lines 205–268): compartmental concentrations, fluxes, and
-    differential system `\eqref{model2}`–`\eqref{model2:IC}`.
-  - Sections 6–7 (`\label{sec:6}`, `\label{sec:7}`): discrete conservation laws for
+  - Section 2 (lines 205–268): compartmental concentrations, fluxes, and
+    differential system Eqs. (4)–(5).
+  - Sections 6–7: discrete conservation laws for
     `abmStepNetwork` and `npmStepNetwork`.
-  - Section 8 (`\label{sec:8}`, lines 1932–2452):
-    - `\label{sec:8.1}` (`\eqref{model2x2}`): `Papers.arxiv_2406_12856.linearInput`,
+  - Section 8 (lines 1932–2452):
+    - Section 8.1 (Eq. (48)): `Papers.arxiv_2406_12856.linearInput`,
       `biazar_rhs_linearInput`, `linearModel_wellPosed_one_left`,
       `linearModel_wellPosed_one_right`, `linearModel_mass_one_one`.
-    - `\label{sec:8.2}` (`\eqref{model2x3}`): `Papers.arxiv_2406_12856.expInput`,
+    - Section 8.2 (Eq. (49)): `Papers.arxiv_2406_12856.expInput`,
       `biazar_rhs_expInput`, `expModel_wellPosed_one_left`,
       `expModel_wellPosed_one_right`, `expModel_mass_one_one`,
       `Papers.arxiv_2406_12856.expModel_zero_ne_of_lt_one_right`.
-    - `\label{sec:8.3}` (`\eqref{model2x4}`): `Papers.arxiv_2406_12856.periodicInput`,
+    - Section 8.3 (Eq. (50)): `Papers.arxiv_2406_12856.periodicInput`,
       `biazar_rhs_periodicInput`, `periodicModel_wellPosed_one_left`,
       `periodicModel_wellPosed_one_right`, `periodicModel_mass_one_one`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -92,6 +90,7 @@ namespace Papers.arxiv_2406_12856
 namespace LakeNetwork
 
 /-- Pollutant concentration $C_i(s) = L_i(s) / V_i$ in lake $i \in \{0, 1, 2\}$. -/
+@[expose]
 noncomputable def concentration (N : LakeNetwork) (i : Fin 3) (L : LakeState) : ℝ :=
   match i with
   | 0 => L 0 / N.vol₁
@@ -114,6 +113,7 @@ lemma concentration_def (N : LakeNetwork) (i : Fin 3) (L : LakeState) :
 
 /-- Inter-lake channel flow rate $F_{ji}$ from lake $i$ into lake $j$ ($F_{12} = 0$ since no
 pipe connects Lake 2 to Lake 1). -/
+@[expose]
 def flowRate (N : LakeNetwork) (j i : Fin 3) : ℝ :=
   match j, i with
   | 0, 2 => N.flow₁₃
@@ -140,6 +140,7 @@ lemma flowRate_def (N : LakeNetwork) (j i : Fin 3) :
 
 /-- Pollutant flux $\mathcal{F}_{ji}(s) = F_{ji} C_i(s) = F_{ji} L_i(s) / V_i$ flowing from
 lake $i$ into lake $j$. -/
+@[expose]
 noncomputable def flux (N : LakeNetwork) (j i : Fin 3) (L : LakeState) : ℝ :=
   N.flowRate j i * N.concentration i L
 
@@ -150,7 +151,7 @@ lemma flux_def (N : LakeNetwork) (j i : Fin 3) (L : LakeState) :
 @[simp, grind =] theorem flux_zero_one (N : LakeNetwork) (L : LakeState) : N.flux 0 1 L = 0 := by
   simp [flux_def]
 
-/-- Compartmental flux balance expression for Lake 1 (`\eqref{model2}` / `\eqref{eq41}`):
+/-- Compartmental flux balance expression for Lake 1 (Eq. (4) / Eq. (8)):
 $\mathbb{Q}_1(s, L) = \mathcal{F}_{13} + c(s) - \mathcal{F}_{31} - \mathcal{F}_{21}$. -/
 theorem rhs₁_eq_flux (N : LakeNetwork) (c : ℝ → ℝ) (s : ℝ) (L : LakeState) :
     N.rhs₁ c s L = N.flux 0 2 L + c s - N.flux 2 0 L - N.flux 1 0 L := by
@@ -158,7 +159,7 @@ theorem rhs₁_eq_flux (N : LakeNetwork) (c : ℝ → ℝ) (s : ℝ) (L : LakeSt
     concentration_zero, concentration_two]
   ring
 
-/-- Compartmental flux balance expression for Lake 2 (`\eqref{model2}` / `\eqref{eq41}`):
+/-- Compartmental flux balance expression for Lake 2 (Eq. (4) / Eq. (8)):
 $\mathbb{Q}_2(L) = \mathcal{F}_{21} - \mathcal{F}_{32}$. -/
 theorem rhs₂_eq_flux (N : LakeNetwork) (L : LakeState) :
     N.rhs₂ L = N.flux 1 0 L - N.flux 2 1 L := by
@@ -166,7 +167,7 @@ theorem rhs₂_eq_flux (N : LakeNetwork) (L : LakeState) :
     concentration_zero, concentration_one]
   ring
 
-/-- Compartmental flux balance expression for Lake 3 (`\eqref{model2}` / `\eqref{eq41}`):
+/-- Compartmental flux balance expression for Lake 3 (Eq. (4) / Eq. (8)):
 $\mathbb{Q}_3(L) = \mathcal{F}_{31} + \mathcal{F}_{32} - \mathcal{F}_{13}$. -/
 theorem rhs₃_eq_flux (N : LakeNetwork) (L : LakeState) :
     N.rhs₃ L = N.flux 2 0 L + N.flux 2 1 L - N.flux 0 2 L := by
@@ -234,7 +235,7 @@ private lemma fixedPoint_one_left_reparam (N : LakeNetwork) (c : ℝ → ℝ) {�
   rw [Set.projIcc_of_mem hS.le ht_mem, ← hKt, hint_eq]
 
 /-- Every fixed point `K : LakePath S` of `ffmlMap N c 1 σ S` solves the vector fractal-fractional
-differential equation `\eqref{model2}` in the interior $(0, S)$:
+differential equation Eq. (4) in the interior $(0, S)$:
 `HasFractalDerivAt σ (fun w ↦ K (proj_{[0,S]} w)) (N.rhs c s (K s)) s` for all
 $s \in (0, S)$. -/
 theorem hasFractalDerivAt_of_ffmlMap_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ}
@@ -309,7 +310,7 @@ theorem ffmlDeriv_eq_of_ffmlMap_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ
   exact hcomp.fractalDeriv hσ0 hs.1.le
 
 /-- Every fixed point `K : LakePath S` of `ffmlMap N c 1 σ S` satisfies the transformed ABR
-system `\eqref{eq42}`/`\eqref{eq43}` on $(0, S)$:
+system Eqs. (9)/(10) on $(0, S)$:
 `${}^{\mathbf{ABR}}\mathcal{D}_{0,s}^1 L_j(s) = \sigma s^{\sigma - 1} \mathbb{Q}_j(s, L(s))$. -/
 theorem abrDeriv_eq_of_ffmlMap_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ}
     (hS : 0 < S) (hσ0 : 0 < σ) (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)
@@ -397,8 +398,8 @@ end DifferentialEquivalence
 
 section DiscreteConservation
 
-/-- Discrete total-pollutant conservation for one Adams–Bashforth update step (`\eqref{eqq61}`–
-`\eqref{eqq63}`): all internal flux terms cancel identically, leaving only $K_0$ and the
+/-- Discrete total-pollutant conservation for one Adams–Bashforth update step (Eqs. (33)–(35)):
+all internal flux terms cancel identically, leaving only $K_0$ and the
 external pollutant source $c$ at the grid nodes. -/
 theorem abmStepNetwork_sum_comp (N : LakeNetwork) (c : ℝ → ℝ) (θ σ h : ℝ) (K₀ : LakeState)
     (L : ℕ → LakeState) (k : ℕ) :
@@ -449,7 +450,7 @@ theorem abmStepNetwork_sum_comp (N : LakeNetwork) (c : ℝ → ℝ) (θ σ h : �
     θ * σ * h ^ θ / (abConst θ * Real.Gamma (θ + 2)) * hsum
 
 /-- Discrete total-pollutant conservation for one Newton polynomial update step
-(`\eqref{eq710}`–`\eqref{eq712}`): all internal flux terms cancel identically. -/
+(Eqs. (45)–(47)): all internal flux terms cancel identically. -/
 theorem npmStepNetwork_sum_comp (N : LakeNetwork) (c : ℝ → ℝ) (θ σ h : ℝ) (K₀ : LakeState)
     (L : ℕ → LakeState) (k : ℕ) :
     (npmStepNetwork N c θ σ h K₀ L k) 0 + (npmStepNetwork N c θ σ h K₀ L k) 1 +
@@ -609,7 +610,8 @@ private lemma biazar_flow₂₁ : biazarLakeNetwork.flow₂₁ = 18 := rfl
 private lemma biazar_flow₃₁ : biazarLakeNetwork.flow₃₁ = 20 := rfl
 private lemma biazar_flow₃₂ : biazarLakeNetwork.flow₃₂ = 18 := rfl
 
-/-- Linear pollutant input rate $c(s) = \mu s$ (`\label{sec:8.1}`). -/
+/-- Linear pollutant input rate $c(s) = \mu s$ (Section 8.1). -/
+@[expose]
 def linearInput (μ s : ℝ) : ℝ := μ * s
 
 /-- Definitional unfolding of `PollutedLake.linearInput`. -/
@@ -634,7 +636,8 @@ theorem integral_linearInput (μ s : ℝ) :
     intervalIntegral.integral_const_mul, integral_id]
   ring
 
-/-- Exponentially decaying pollutant input rate $c(s) = r e^{-p s}$ (`\label{sec:8.2}`). -/
+/-- Exponentially decaying pollutant input rate $c(s) = r e^{-p s}$ (Section 8.2). -/
+@[expose]
 noncomputable def expInput (r p s : ℝ) : ℝ := r * Real.exp (-p * s)
 
 /-- Definitional unfolding of `PollutedLake.expInput`. -/
@@ -666,7 +669,8 @@ theorem integral_expInput (r : ℝ) {p : ℝ} (hp : p ≠ 0) (s : ℝ) :
   field_simp [hp]
   ring
 
-/-- Periodic sinusoidal pollutant input rate $c(s) = a + \tau \sin(b s)$ (`\label{sec:8.3}`). -/
+/-- Periodic sinusoidal pollutant input rate $c(s) = a + \tau \sin(b s)$ (Section 8.3). -/
+@[expose]
 noncomputable def periodicInput (a τ b s : ℝ) : ℝ := a + τ * Real.sin (b * s)
 
 /-- Definitional unfolding of `PollutedLake.periodicInput`. -/
@@ -708,7 +712,7 @@ theorem integral_periodicInput (a τ : ℝ) {b : ℝ} (hb : b ≠ 0) (s : ℝ) :
     intervalIntegral.integral_const_mul, hcomp]
   field_simp [hb]
 
-/-- Exact algebraic match of `biazarLakeNetwork.rhs (linearInput 100)` with `\eqref{model2x2}`
+/-- Exact algebraic match of `biazarLakeNetwork.rhs (linearInput 100)` with Eq. (48)
 (Section 8.1). -/
 theorem biazar_rhs_linearInput (s : ℝ) (L : LakeState) :
     biazarLakeNetwork.rhs (linearInput 100) s L =
@@ -720,7 +724,7 @@ theorem biazar_rhs_linearInput (s : ℝ) (L : LakeState) :
     linearInput_def, biazar_flow₁₃, biazar_flow₂₁, biazar_flow₃₁, biazar_flow₃₂,
     biazar_vol₁, biazar_vol₂, biazar_vol₃]
 
-/-- Exact algebraic match of `biazarLakeNetwork.rhs (expInput 200 10)` with `\eqref{model2x3}`
+/-- Exact algebraic match of `biazarLakeNetwork.rhs (expInput 200 10)` with Eq. (49)
 (Section 8.2). -/
 theorem biazar_rhs_expInput (s : ℝ) (L : LakeState) :
     biazarLakeNetwork.rhs (expInput 200 10) s L =
@@ -733,7 +737,7 @@ theorem biazar_rhs_expInput (s : ℝ) (L : LakeState) :
     expInput_def, biazar_flow₁₃, biazar_flow₂₁, biazar_flow₃₁, biazar_flow₃₂,
     biazar_vol₁, biazar_vol₂, biazar_vol₃]
 
-/-- Exact algebraic match of `biazarLakeNetwork.rhs (periodicInput 1 1 1)` with `\eqref{model2x4}`
+/-- Exact algebraic match of `biazarLakeNetwork.rhs (periodicInput 1 1 1)` with Eq. (50)
 (Section 8.3). -/
 theorem biazar_rhs_periodicInput (s : ℝ) (L : LakeState) :
     biazarLakeNetwork.rhs (periodicInput 1 1 1) s L =
@@ -747,7 +751,7 @@ theorem biazar_rhs_periodicInput (s : ℝ) (L : LakeState) :
     biazar_vol₁, biazar_vol₂, biazar_vol₃]
 
 /-- Global well-posedness and coupled UH/UHR stability for the Section 8.1 linear input model
-`\eqref{model2x2}` on `biazarLakeNetwork` at $\theta = 1$, $\sigma > 0$, $K_0 = 0$, $S > 0$. -/
+Eq. (48) on `biazarLakeNetwork` at $\theta = 1$, $\sigma > 0$, $K_0 = 0$, $S > 0$. -/
 theorem linearModel_wellPosed_one_left {σ S : ℝ} (hS : 0 < S) (hσ0 : 0 < σ) :
     let hc : ContinuousOn (linearInput 100) (Set.Icc 0 S) :=
       (continuous_linearInput 100).continuousOn
@@ -766,7 +770,7 @@ theorem linearModel_wellPosed_one_left {σ S : ℝ} (hS : 0 < S) (hσ0 : 0 < σ)
       (fun _ ↦ hasUHRWeightCond_oneAddPath hS.le zero_lt_one le_rfl hσ0 (Or.inl rfl))⟩
 
 /-- Global well-posedness and coupled UH/UHR stability for the Section 8.1 linear input model
-`\eqref{model2x2}` on `biazarLakeNetwork` at $\sigma = 1$, $\theta \in (0, 1]$, $K_0 = 0$, $S > 0$.
+Eq. (48) on `biazarLakeNetwork` at $\sigma = 1$, $\theta \in (0, 1]$, $K_0 = 0$, $S > 0$.
 -/
 theorem linearModel_wellPosed_one_right {θ S : ℝ} (hS : 0 < S) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) :
     let hc : ContinuousOn (linearInput 100) (Set.Icc 0 S) :=
@@ -798,7 +802,7 @@ theorem linearModel_mass_one_one {S : ℝ} (hS : 0 ≤ S) {K : LakePath S}
   ring
 
 /-- Global well-posedness and coupled UH/UHR stability for the Section 8.2 exponential input
-model `\eqref{model2x3}` on `biazarLakeNetwork` at $\theta = 1$, $\sigma > 0$, $K_0 = 0$, $S > 0$.
+model Eq. (49) on `biazarLakeNetwork` at $\theta = 1$, $\sigma > 0$, $K_0 = 0$, $S > 0$.
 -/
 theorem expModel_wellPosed_one_left {σ S : ℝ} (hS : 0 < S) (hσ0 : 0 < σ) :
     let hc : ContinuousOn (expInput 200 10) (Set.Icc 0 S) :=
@@ -818,7 +822,7 @@ theorem expModel_wellPosed_one_left {σ S : ℝ} (hS : 0 < S) (hσ0 : 0 < σ) :
       (fun _ ↦ hasUHRWeightCond_oneAddPath hS.le zero_lt_one le_rfl hσ0 (Or.inl rfl))⟩
 
 /-- Global well-posedness and coupled UH/UHR stability for the Section 8.2 exponential input
-model `\eqref{model2x3}` on `biazarLakeNetwork` at $\sigma = 1$, $\theta \in (0, 1]$, $K_0 = 0$,
+model Eq. (49) on `biazarLakeNetwork` at $\sigma = 1$, $\theta \in (0, 1]$, $K_0 = 0$,
 $S > 0$. -/
 theorem expModel_wellPosed_one_right {θ S : ℝ} (hS : 0 < S) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) :
     let hc : ContinuousOn (expInput 200 10) (Set.Icc 0 S) :=
@@ -849,7 +853,7 @@ theorem expModel_mass_one_one {S : ℝ} (hS : 0 ≤ S) {K : LakePath S}
   simp only [PiLp.zero_apply, add_zero, zero_add]
   norm_num
 
-/-- Initial-boundary jump for the Section 8.2 integral operator `\eqref{eq47}` when
+/-- Initial-boundary jump for the Section 8.2 integral operator Eq. (16) when
 $0 < \theta < 1$, $\sigma = 1$, and $K_0 = 0$: because $c(0) = 200 > 0$, any fixed point `K` of
 `ffmlMap` violates $K(0) = 0$ (specifically $K(0) \neq 0$). -/
 theorem expModel_zero_ne_of_lt_one_right {θ S : ℝ} (hS : 0 ≤ S) (hθ0 : 0 < θ) (hθ1 : θ < 1)
@@ -872,7 +876,7 @@ theorem expModel_zero_ne_of_lt_one_right {θ S : ℝ} (hS : 0 ≤ S) (hθ0 : 0 <
   linarith
 
 /-- Global well-posedness and coupled UH/UHR stability for the Section 8.3 periodic input model
-`\eqref{model2x4}` on `biazarLakeNetwork` at $\theta = 1$, $\sigma > 0$, $K_0 = 0$, $S > 0$. -/
+Eq. (50) on `biazarLakeNetwork` at $\theta = 1$, $\sigma > 0$, $K_0 = 0$, $S > 0$. -/
 theorem periodicModel_wellPosed_one_left {σ S : ℝ} (hS : 0 < S) (hσ0 : 0 < σ) :
     let hc : ContinuousOn (periodicInput 1 1 1) (Set.Icc 0 S) :=
       (continuous_periodicInput 1 1 1).continuousOn
@@ -891,7 +895,7 @@ theorem periodicModel_wellPosed_one_left {σ S : ℝ} (hS : 0 < S) (hσ0 : 0 < �
       (fun _ ↦ hasUHRWeightCond_oneAddPath hS.le zero_lt_one le_rfl hσ0 (Or.inl rfl))⟩
 
 /-- Global well-posedness and coupled UH/UHR stability for the Section 8.3 periodic input model
-`\eqref{model2x4}` on `biazarLakeNetwork` at $\sigma = 1$, $\theta \in (0, 1]$, $K_0 = 0$, $S > 0$.
+Eq. (50) on `biazarLakeNetwork` at $\sigma = 1$, $\theta \in (0, 1]$, $K_0 = 0$, $S > 0$.
 -/
 theorem periodicModel_wellPosed_one_right {θ S : ℝ} (hS : 0 < S) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) :
     let hc : ContinuousOn (periodicInput 1 1 1) (Set.Icc 0 S) :=

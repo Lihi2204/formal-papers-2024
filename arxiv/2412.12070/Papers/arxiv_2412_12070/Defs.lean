@@ -70,17 +70,17 @@ This module formalizes Sections 1.8, 2.1, and the geometric part of Section 2.2 
 Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 893–1025:
 - Notation (§1.8) & §2.1: `stdAddChar`, `dotIntReal`, `dotReal`,
   `unitCubeLebesgue`, `middleThirdCantorSet`, `middleThirdCantorMeasure`.
-- §2.2: `\eqref{HausdorffMissing}` (`dimH_missingDigitFractal`),
-  Lemma 2.2 `\label{HausdorffCantelli}` (`hausdorffMeasure_limsup_eq_zero`,
+- §2.2: Eq. (2.1) (`dimH_missingDigitFractal`),
+  Lemma 2.2 (`hausdorffMeasure_limsup_eq_zero`,
   `hausdorffMeasure_limsup_eq_zero_of_hypercube`), Ahlfors $s$-regularity
-  (`isAhlforsRegularUpTo_cantorLebesgueMeasure`), and `\eqref{MeasureUpper}`
+  (`isAhlforsRegularUpTo_cantorLebesgueMeasure`), and Eq. (2.2)
   (`cantorLebesgueMeasure_ball_le`).
-- For Fourier $\ell^t$ dimensions (§2.2) and Section 2.3 (`\label{sec: MTP}`, Lemmas 2.3–2.4), see
+- For Fourier $\ell^t$ dimensions (§2.2) and Section 2.3 (Lemmas 2.3–2.4), see
   `Papers/arxiv_2412_12070/FourierDim.lean` and `Papers/arxiv_2412_12070/MomentTransference.lean`.
 
 ## Formalization Notes
 
-- `GallagherOnFractals.tex` §2.2, equation `\eqref{MeasureUpper}` (`arXiv:2412.12070`,
+- `GallagherOnFractals.tex` §2.2, Eq. (2.2) (`arXiv:2412.12070`,
   lines 1008–1013): states that if $\mu$ is a missing-digit measure and
   $\dim_{\mathrm{H}}(\mathrm{supp}(\mu)) = s$, then $\mu(B_r(\mathbf{y})) \ll r^s$ for
   $\mathbf{y} \in \mathbb{R}^k$ and $0 < r \le 1$. While this holds for every Cantor–Lebesgue
@@ -787,7 +787,7 @@ theorem missingDigitMeasure_closedBall_le_maxProb {k b : ℕ} (hb : 2 ≤ b)
         exact mul_le_mul hF_card hpmax_n_le (pow_nonneg hpmax_pos.le n) (by positivity)
     _ = ENNReal.ofReal ((4 : ℝ) ^ k * pmax⁻¹ * r ^ smax) := by ring_nf
 
-/-- **Ball upper bound `\eqref{MeasureUpper}` for Cantor–Lebesgue measures**: for $b \ge 2$ and
+/-- **Ball upper bound Eq. (2.2) for Cantor–Lebesgue measures**: for $b \ge 2$ and
 nonempty $\mathcal{D} \subseteq \{0,\dots,b-1\}^k$, every closed ball (and hence every open ball)
 satisfies $\mu_{b,\mathcal{D}}(\overline{B}(\mathbf{y}, r)) \le 4^k (\#\mathcal{D}) r^s$ for all
 $\mathbf{y} \in \mathbb{R}^k$ and $0 < r \le 1$, where $s = \log(\#\mathcal{D}) / \log b$. -/
@@ -972,7 +972,7 @@ theorem isAhlforsRegularUpTo_cantorLebesgueMeasure {k b : ℕ} (hb : 2 ≤ b)
     (cantorLebesgueMeasure_closedBall_le hb hD x hr0 hr_lt1.le)
   exact ⟨hlow, hup⟩
 
-/-- **Hausdorff dimension of missing-digit fractals (`\eqref{HausdorffMissing}`)**: for $b \ge 2$
+/-- **Hausdorff dimension of missing-digit fractals (Eq. (2.1))**: for $b \ge 2$
 and nonempty $\mathcal{D} \subseteq \{0,\dots,b-1\}^k$,
 $\dim_{\mathrm{H}}(\mathcal{K}_{b,\mathcal{D}}) = \frac{\log \#\mathcal{D}}{\log b}$. -/
 theorem dimH_missingDigitFractal {k b : ℕ} (hb : 2 ≤ b) {D : Finset (Fin k → Fin b)}
@@ -983,7 +983,7 @@ theorem dimH_missingDigitFractal {k b : ℕ} (hb : 2 ≤ b) {D : Finset (Fin k �
   exact (isAhlforsRegularUpTo_cantorLebesgueMeasure hb hD).dimH_eq
     (missingDigitFractal_nonempty hD) (measure_ne_top _ _)
 
-/-- **Counterexample to `\eqref{MeasureUpper}` for non-uniform missing-digit measures**:
+/-- **Counterexample to Eq. (2.2) for non-uniform missing-digit measures**:
 in dimension $k = 1$, base $b = 3$, with $\mathbb{P}(0) = 3/4$ and $\mathbb{P}(2) = 1/4$,
 $\mu_{3,\mathbb{P}}$ is a proper missing-digit measure with support $\mathcal{K}_{3,\{0,2\}}$
 of Hausdorff dimension $s = \log 2 / \log 3$, yet for every $C > 0$ there exists $r \in (0, 1]$

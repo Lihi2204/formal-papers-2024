@@ -29,21 +29,23 @@ Inhomogenous Data With Applications to Wireless Networks* (`arXiv:2404.02262v1`)
 - `cauchyLikeDensity`, `uniformContinuous_cauchyLikeDensity`, `isProbDensityOn_cauchyLikeDensity`,
   `unboundedRegressionFn`, `uniformContinuous_unboundedRegressionFn`,
   `exists_unbounded_regression_infinite_mse`, `exists_unbounded_regression_infinite_avg_mse`,
+  `exists_unbounded_regression_not_isConsistentRegressor`,
   `knnUniversalRegressor_unbounded_infinite_mse`: heavy-tailed Cauchy-like density on `ℝ^1` and
-  `1`-Lipschitz regression functions showing that Theorem 2.1 (`\label{thm_reg}`) fails without a
+  `1`-Lipschitz regression functions showing that Theorem 2.1 fails without a
   boundedness or moment condition on `h`.
 - `eq_kat_tits_unnormalized_counterexample`: counterexample showing that Equation (2.3)
-  (`\label{kat_tits}`) fails without the ball-volume normalization `(\pi_d r^d)^{-1}`.
+  fails without the ball-volume normalization `(\pi_d r^d)^{-1}`.
 
 ## Formalization notes
 
-- Theorem 2.1 (`\label{thm_reg}`) states universal consistency for arbitrary uniformly continuous
+- Theorem 2.1 states universal consistency for arbitrary uniformly continuous
   `h : ℝ^d → ℝ` without a boundedness or moment condition;
-  `exists_unbounded_regression_infinite_mse`, `exists_unbounded_regression_infinite_avg_mse`, and
+  `exists_unbounded_regression_infinite_mse`, `exists_unbounded_regression_infinite_avg_mse`,
+  `exists_unbounded_regression_not_isConsistentRegressor`, and
   `knnUniversalRegressor_unbounded_infinite_mse` show that for `cauchyLikeDensity` on `ℝ^1`, no
-  measurable regressor avoids infinite `ℝ≥0∞` expected squared error or infinite Cesàro average
-  expected squared error across `1`-Lipschitz functions `h`.
-- Equation (2.3) (`\label{kat_tits}`) omits the ball-volume normalization `(\pi_d r^d)^{-1}` on
+  universal regressor satisfies `IsConsistentRegressor` or avoids infinite `ℝ≥0∞` expected
+  squared error across `1`-Lipschitz functions `h`.
+- Equation (2.3) omits the ball-volume normalization `(\pi_d r^d)^{-1}` on
   `\int_{B_r(x)} f(y) dy`; `eq_kat_tits_unnormalized_counterexample` shows that without this
   factor the difference converges to `f(0) > 0` rather than `0`.
 - See `README.md#formalization-notes` for full details.
@@ -63,6 +65,7 @@ section ErrataCounterexamples
 /-- Heavy-tailed Cauchy-like probability density `x ↦ (2 : ℝ)⁻¹ * (1 + ‖x‖) ^ (-2 : ℝ)` on
 `Euc 1`, used to demonstrate that universal regression consistency fails without a boundedness
 or moment hypothesis on the regression function `h`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cauchyLikeDensity (x : Euc 1) : ℝ :=
   (2 : ℝ)⁻¹ * (1 + ‖x‖) ^ (-2 : ℝ)
 
@@ -180,6 +183,7 @@ theorem isProbDensityOn_cauchyLikeDensity : IsProbDensityOn volume cauchyLikeDen
 
 /-- Unbounded `1`-Lipschitz regression function `x ↦ max 0 (‖x‖ - 1)` on `Euc 1`, vanishing on
 `closedBall 0 1` and growing linearly at infinity. -/
+@[nolint defsWithUnderscore]
 noncomputable def unboundedRegressionFn (x : Euc 1) : ℝ := max 0 (‖x‖ - 1)
 
 /-- Function-level definitional expansion of `unboundedRegressionFn`. -/
@@ -510,6 +514,56 @@ theorem knnUniversalRegressor_unbounded_infinite_mse (n : ℕ) :
         ∂(regCovariateMeasure cauchyLikeDensity) = ⊤ :=
   exists_unbounded_regression_infinite_mse (knnUniversalRegressor 1 canonicalKnnCount)
     (measurable_knnUniversalRegressor_uncurry canonicalKnnCount) n
+
+/-- **Negation of `IsConsistentRegressor` for unbounded uniformly continuous `h`**: for the
+heavy-tailed probability density `cauchyLikeDensity` on `Euc 1`, noiseless observations
+`Measure.dirac 0`, and ANY `g : UniversalRegressor 1` (even without assuming measurability a
+priori), there exists a `1`-Lipschitz (hence uniformly continuous) function `h` such that `g` fails
+`IsConsistentRegressor g (fun _ ↦ cauchyLikeDensity) h (fun _ ↦ Measure.dirac 0) 0`. -/
+theorem exists_unbounded_regression_not_isConsistentRegressor (g : UniversalRegressor 1) :
+    ∃ h : Euc 1 → ℝ, UniformContinuous h ∧
+      ¬ IsConsistentRegressor g (fun _ ↦ cauchyLikeDensity) h (fun _ ↦ Measure.dirac 0) 0 := by
+  by_cases hg_meas : ∀ m, Measurable (Function.uncurry (g m))
+  · obtain ⟨h, hh_uc, h_inf⟩ := exists_unbounded_regression_infinite_mse g hg_meas 0
+    refine ⟨h, hh_uc, fun hc ↦ ?_⟩
+    rcases isConsistentRegressor_iff.mp hc with ⟨_, _, h_int_smp, h_int_x, _⟩
+    have hdirac : ∀ x smp,
+        ∫ u : ℝ, (h x + u - g 0 smp x) ^ 2 ∂(Measure.dirac (0 : ℝ)) = (h x - g 0 smp x) ^ 2 :=
+      fun x smp ↦ by
+        have hm : StronglyMeasurable (fun u : ℝ ↦ (h x + u - g 0 smp x) ^ 2) :=
+          Continuous.stronglyMeasurable (by continuity)
+        rw [MeasureTheory.integral_dirac' _ 0 hm, add_zero]
+    have hint_smp : ∀ x, Integrable (fun smp ↦ (h x - g 0 smp x) ^ 2)
+        (regTrainMeasure (fun _ ↦ cauchyLikeDensity) h (fun _ ↦ Measure.dirac 0) 0) :=
+      fun x ↦ (h_int_smp 0 x).congr (ae_of_all _ fun smp ↦ hdirac x smp)
+    have hint_x : Integrable
+        (fun x ↦ ∫ smp, (h x - g 0 smp x) ^ 2
+          ∂(regTrainMeasure (fun _ ↦ cauchyLikeDensity) h (fun _ ↦ Measure.dirac 0) 0))
+        (regCovariateMeasure cauchyLikeDensity) := by
+      have hx0 := h_int_x 0
+      simp_rw [hdirac] at hx0
+      exact hx0
+    have h_inner_eq : ∀ x,
+        ∫⁻ smp, ENNReal.ofReal ((h x - g 0 smp x) ^ 2)
+          ∂(regTrainMeasure (fun _ ↦ cauchyLikeDensity) h (fun _ ↦ Measure.dirac 0) 0) =
+        ENNReal.ofReal (∫ smp, (h x - g 0 smp x) ^ 2
+          ∂(regTrainMeasure (fun _ ↦ cauchyLikeDensity) h (fun _ ↦ Measure.dirac 0) 0)) :=
+      fun x ↦ (MeasureTheory.ofReal_integral_eq_lintegral_ofReal (hint_smp x)
+        (ae_of_all _ fun _ ↦ sq_nonneg _)).symm
+    have h_outer_eq :
+        ∫⁻ x, ∫⁻ smp, ENNReal.ofReal ((h x - g 0 smp x) ^ 2)
+          ∂(regTrainMeasure (fun _ ↦ cauchyLikeDensity) h (fun _ ↦ Measure.dirac 0) 0)
+          ∂(regCovariateMeasure cauchyLikeDensity) =
+        ENNReal.ofReal (∫ x, ∫ smp, (h x - g 0 smp x) ^ 2
+          ∂(regTrainMeasure (fun _ ↦ cauchyLikeDensity) h (fun _ ↦ Measure.dirac 0) 0)
+          ∂(regCovariateMeasure cauchyLikeDensity)) := by
+      simp_rw [h_inner_eq]
+      exact (MeasureTheory.ofReal_integral_eq_lintegral_ofReal hint_x
+        (ae_of_all _ fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _)).symm
+    rw [h_outer_eq] at h_inf
+    exact ENNReal.ofReal_ne_top h_inf
+  · refine ⟨fun _ ↦ 0, uniformContinuous_const, fun hc ↦ ?_⟩
+    exact hg_meas (isConsistentRegressor_iff.mp hc).1
 
 /-- **Unnormalized ball-integral counterexample**:
 for `f_i = fLim = tentProbDensity 1` and `r(n, x) = canonicalRadiusSeq 1 n → 0`, the ratio

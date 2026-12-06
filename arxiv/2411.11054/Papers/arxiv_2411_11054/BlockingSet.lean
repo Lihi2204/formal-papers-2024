@@ -265,6 +265,7 @@ private theorem list_filter_eq_filterMap {α : Type*} (p : α → Bool) (l : Lis
 and a vertex subset `S ⊆ V`, the induced subgraph `G[S]` inherits a connectivity blocking set
 `B.induce S` with the edge order induced from `G` and restricted fault sets
 `(F_i^V ∩ S) ∪ (F_i^E ∩ (S choose 2))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ConnectivityBlockingSet.induce {G : SimpleGraph V}
     (B : ConnectivityBlockingSet G) (S : Set V) :
     ConnectivityBlockingSet (G.induce S) := by

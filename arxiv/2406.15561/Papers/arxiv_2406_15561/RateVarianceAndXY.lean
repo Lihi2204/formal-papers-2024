@@ -12,6 +12,7 @@ module
 -/
 
 public import PaperLib.Dynamics.PhaseReduction.PeriodicAverage
+public import PaperLib.Probability.LargeDeviations.GartnerEllis
 public import PaperLib.Probability.StochasticDifferentialEquation.EulerMaruyama
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
@@ -64,19 +65,19 @@ Appendix D (`:1066–1089`) of `arXiv:2406.15561v1`, under standard Lean axioms.
   `erratum_xyGradient_factor_two`, `xyHamiltonian_eq_kuramotoOrderParam`,
   `xyHamiltonian_add_const`, `xyDrift_eq_kuramotoMeanField`, `measureDrift_empirical_eq_xySum`,
   `deanMeanFieldDrift`, `deanMeanFieldDrift_eq_effectiveDrift`, `deanMeanField_eq_ringFPOperator`.
-* Appendix D: `discreteEmpOcc`, `isProbabilityMeasure_discreteEmpOcc`,
+* Appendix D: `discreteEmpOcc`, `discreteEmpOcc_def`, `isProbabilityMeasure_discreteEmpOcc`,
   `discreteEmpOcc_weights_sum_one`, `measureDrift_discreteEmpOcc_eq`,
   `eulerMaruyamaStep_eq_probabilityTheory`, `emNoise_hasLaw_standardNormal`, `emNoise_indepFun`,
-  `paperDiscreteEmpOcc`, `paperDiscreteEmpOcc_succ`, `isProbabilityMeasure_paperDiscreteEmpOcc`,
-  `measureDrift_paperDiscreteEmpOcc_eq`, `paperEulerMaruyamaStep`,
-  `paperEulerMaruyamaStep_apply`, `paperEulerMaruyamaStep_eq_sum`.
+  `paperDiscreteEmpOcc`, `paperDiscreteEmpOcc_def`, `paperDiscreteEmpOcc_succ`,
+  `isProbabilityMeasure_paperDiscreteEmpOcc`, `measureDrift_paperDiscreteEmpOcc_eq`,
+  `paperEulerMaruyamaStep`, `paperEulerMaruyamaStep_apply`, `paperEulerMaruyamaStep_eq_sum`.
 
 ## Source correspondence & errata
 
 * `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`):
-  §3.2.5 Eqs. (55)–(60) (`:706–735`), §4.1–§4.2 Eqs. (61)–(64) (`:741–821`),
-  Appendix C Eqs. (65)–(70) (`:1023–1064`), Appendix D Eqs. (71)–(73) (`:1066–1089`).
-* Erratum at Eq. (66) (`:1038`): `-dH_N / dθ_i` of the symmetric double sum
+  §3.2.5 Eqs. (85)–(89) (`:706–735`), §4.1–§4.2 Eqs. (90)–(94) (`:741–821`),
+  Appendix C Eqs. (117)–(122) (`:1023–1064`), Appendix D Eqs. (123)–(125) (`:1066–1089`).
+* Erratum at Eq. (118) (`:1038`): `-dH_N / dθ_i` of the symmetric double sum
   `xyHamiltonian (-2 * c) π` equals `(4 * c / N) * ∑ j, sin (θ j - θ i)`, twice the literal
   `(2 * c / N) * ∑ j, sin (θ j - θ i)` written in `:1038` (`erratum_xyGradient_factor_two`).
 -/
@@ -210,7 +211,7 @@ theorem c1Exact_uniform_trig (A a₁ a₂ : ℝ) :
   ring
 
 /-- Explicit first-order perturbation solution `pertSolution` on the uniform background `(2π)⁻¹`
-matching Eq. (55) (`:711`). -/
+matching Eq. (85) (`:711`). -/
 theorem pertSolution_uniform (c D : ℝ) (hD : D ≠ 0) (ρ₁ : ℝ → ℝ) (θ : ℝ) :
     let ρ₀ : ℝ → ℝ := fun _ ↦ (2 * π)⁻¹
     let A : ℝ := -(4 * c / (π * D) - 4 * c ^ 2 / (π * D ^ 2))
@@ -252,7 +253,7 @@ theorem pertSolution_uniform (c D : ℝ) (hD : D ≠ 0) (ρ₁ : ℝ → ℝ) (�
   field_simp [Real.pi_ne_zero, hD]
   ring
 
-/-- Self-consistency of the uniform perturbation solution (Eq. (55), `:711–713`): any fixed
+/-- Self-consistency of the uniform perturbation solution (Eq. (85), `:711–713`): any fixed
 point `ρ₁` satisfies `(1 - 2c/D)² α₁[ρ₁] = 0` and `(1 - 2c/D)² α₂[ρ₁] = 0`, forcing `ρ₁ = 0`
 whenever `c / D ≠ 1 / 2` (and `D ≠ 0`). -/
 theorem pertSolution_uniform_fixedPoint_eq_zero (c D : ℝ) (hD : D ≠ 0) {ρ₁ : ℝ → ℝ}
@@ -307,7 +308,7 @@ theorem pertSolution_uniform_fixedPoint_eq_zero (c D : ℝ) (hD : D ≠ 0) {ρ�
   have ha2 : alpha2 ρ₁ = 0 := (mul_eq_zero.mp he2).resolve_left hsq
   rw [hfp θ, ha1, ha2]; ring
 
-/-- Small-`ω` Taylor expansion of the contracted level-2.5 rate functional (Eqs. (57)–(58),
+/-- Small-`ω` Taylor expansion of the contracted level-2.5 rate functional (Eqs. (86)–(87),
 `:720–722`): expanding around any zero-current `C¹` `IsRingDensity` `ρ₀` via
 `ρ₀ + ω ρ₁ + (ω²/2) ρ₂` yields `I(0) = 0`, `I'(0) = 0`, and
 `I(ω) = (ω² / 2) (asymptoticVarianceC c D π ρ₀ ρ₁)⁻¹ + o(ω²)` as `ω → 0`, with the second-order
@@ -561,7 +562,7 @@ theorem level25RateRingFinal_small_omega_expansion (c D : ℝ) (hD : 0 < D) {ρ�
   exact ⟨hI0, hderiv0, hlo⟩
 
 /-- In the self-repelling regime (`ρ₀ = (2π)⁻¹`, `ρ₁ = 0`), `asymptoticVarianceC = D`
-(Eq. (61), `:747`). -/
+(Eq. (90), `:747`). -/
 theorem asymptoticVarianceC_uniform (c D : ℝ) (hD : 0 < D) :
     asymptoticVarianceC c D π (fun _ : ℝ ↦ (2 * π)⁻¹) (fun _ ↦ 0) = D := by
   rw [asymptoticVarianceC_apply]
@@ -1083,7 +1084,7 @@ theorem selfRepelling_variance_and_rate_eq_brownian {Ω : Type*} [MeasurableSpac
     adiabatic_zeroMoments_rateFunction hD ω, (adiabatic_zeroMoments_concentration hD h).2⟩
 
 /-- Law of total probability / conditioning identity for the ensemble current distribution
-(Eq. (62), `:781`): `P.real A = ∫ ω, P[A.indicator (fun _ ↦ 1) | m] ω ∂P` for `m ≤ mΩ`. -/
+(Eq. (91), `:781`): `P.real A = ∫ ω, P[A.indicator (fun _ ↦ 1) | m] ω ∂P` for `m ≤ mΩ`. -/
 theorem ensembleCurrent_law_of_total_prob {Ω : Type*} [mΩ : MeasurableSpace Ω]
     (m : MeasurableSpace Ω) (hm : m ≤ mΩ) (P : Measure[mΩ] Ω) [IsFiniteMeasure P]
     {A : Set Ω} (hA : MeasurableSet[mΩ] A) :
@@ -1093,7 +1094,7 @@ theorem ensembleCurrent_law_of_total_prob {Ω : Type*} [mΩ : MeasurableSpace Ω
   rw [MeasureTheory.integral_condExp hm, MeasureTheory.integral_indicator (μ := P) hA,
     setIntegral_const, smul_eq_mul, mul_one]
 
-/-- Ergodic `O(2)` collapse of the conditioned ensemble integral (Eqs. (62)–(64), `:781–800`):
+/-- Ergodic `O(2)` collapse of the conditioned ensemble integral (Eqs. (91)–(93), `:781–800`):
 if `ν` is supported on `α₁² + α₂² = r²` and `f = C` on that circle, then `∫ p, f p ∂ν = C`. -/
 theorem ensembleCurrent_ergodic_collapse (ν : Measure (ℝ × ℝ)) [IsProbabilityMeasure ν]
     (r C : ℝ) (hsupp : ν {p : ℝ × ℝ | p.1 ^ 2 + p.2 ^ 2 = r ^ 2}ᶜ = 0)
@@ -1104,7 +1105,7 @@ theorem ensembleCurrent_ergodic_collapse (ν : Measure (ℝ × ℝ)) [IsProbabil
     exact measure_mono_null (fun p hp ↦ fun hcirc ↦ hp (hconst p hcirc)) hsupp
   rw [integral_congr_ae hae, integral_const, probReal_univ, one_smul]
 
-/-- End-to-end conditioned ensemble-current collapse on `α₁² + α₂² = r²` (Eqs. (62)–(64)). -/
+/-- End-to-end conditioned ensemble-current collapse on `α₁² + α₂² = r²` (Eqs. (91)–(93)). -/
 theorem ensembleCurrent_conditioned_circle_collapse {Ω : Type*} [mΩ : MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] {a : Ω → ℝ × ℝ} (ha : Measurable a)
     {A : Set Ω} (hA : MeasurableSet A) {f : ℝ × ℝ → ℝ} (hf : Measurable f) (r C : ℝ)
@@ -1196,7 +1197,7 @@ theorem neg_deriv_xyHamiltonian_eq {N : ℕ} (c : ℝ) (θ : Fin N → ℝ) (i :
       (4 * c / (N : ℝ)) * ∑ j : Fin N, Real.sin (θ j - θ i) := by
   rw [(hasDerivAt_xyHamiltonian c θ i).deriv]; ring
 
-/-- Case-1 disproof of the literal Eq. (66) factor (`2c/N` in `:1038`) as `-dH_N/dθ_i`:
+/-- Disproof of the literal Eq. (118) factor (`2c/N` in `:1038`) as `-dH_N/dθ_i`:
 because `H_N = (2c/N) ∑_{i,j} cos(θ_j - θ_i + π)` sums over all ordered pairs `(i, j)`,
 `-∂H_N/∂θ_0 = 2 ≠ 1` at `N = 2, c = 1, θ = ![0, π/2]`. -/
 theorem erratum_xyGradient_factor_two :
@@ -1288,7 +1289,7 @@ theorem xyDrift_eq_kuramotoMeanField {N : ℕ} (θ : Fin N → ℝ) (i : Fin N) 
   simp only [Complex.add_im, Complex.ofReal_im, zero_add, Complex.mul_im, Complex.ofReal_re,
     Complex.I_im, mul_one, Complex.I_re, mul_zero, add_zero]
 
-/-- Empirical measure drift bridge for finite spin ensembles (Eq. (68), `:1050`):
+/-- Empirical measure drift bridge for finite spin ensembles (Eq. (120), `:1050`):
 evaluating `measureDrift c π` on `N⁻¹ ∑ δ_{θ_j}` recovers `(2c/N) ∑ sin(θ_j - θ_i)`. -/
 theorem measureDrift_empirical_eq_xySum {N : ℕ} (hN : 0 < N) (c : ℝ) (θ : Fin N → ℝ) (i : Fin N) :
     measureDrift c π
@@ -1300,7 +1301,8 @@ theorem measureDrift_empirical_eq_xySum {N : ℕ} (hN : 0 < N) (c : ℝ) (θ : F
     ENNReal.toReal_inv, ENNReal.coe_toReal, NNReal.coe_natCast, smul_eq_mul, ← Finset.mul_sum]
   ring
 
-/-- Mean-field drift of the deterministic `N → ∞` Dean equation (Eq. (69), `:1055`). -/
+/-- Mean-field drift of the deterministic `N → ∞` Dean equation (Eq. (121), `:1055`). -/
+@[nolint defsWithUnderscore]
 def deanMeanFieldDrift (c : ℝ) (ρ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   2 * c * ∫ θ₁ in (0 : ℝ)..(2 * π), Real.sin (θ₁ - θ) * ρ θ₁
 
@@ -1324,9 +1326,15 @@ theorem deanMeanField_eq_ringFPOperator (c D : ℝ) (ρ : ℝ → ℝ) (θ : ℝ
 /-! ### Appendix D: Euler–Maruyama Monte Carlo Discretization -/
 
 /-- Time-discretized empirical occupation measure `ρ̂_n` on `Fin (n + 1)` nodes
-(Eq. (72), `:1077`). -/
+(Eq. (124), `:1077`). -/
+@[nolint defsWithUnderscore]
 def discreteEmpOcc {n : ℕ} (θhat : Fin (n + 1) → ℝ) : Measure ℝ :=
   ((((n + 1 : ℕ) : ℝ≥0)⁻¹ : ℝ≥0∞)) • ∑ l : Fin (n + 1), Measure.dirac (θhat l)
+
+/-- Unfolding of `discreteEmpOcc`. -/
+theorem discreteEmpOcc_def {n : ℕ} (θhat : Fin (n + 1) → ℝ) :
+    discreteEmpOcc θhat =
+      ((((n + 1 : ℕ) : ℝ≥0)⁻¹ : ℝ≥0∞)) • ∑ l : Fin (n + 1), Measure.dirac (θhat l) := by rfl
 
 /-- `discreteEmpOcc θhat` is a probability measure on `ℝ` (`:1087`). -/
 theorem isProbabilityMeasure_discreteEmpOcc {n : ℕ} (θhat : Fin (n + 1) → ℝ) :
@@ -1348,7 +1356,7 @@ theorem discreteEmpOcc_weights_sum_one (n : ℕ) :
   exact mul_inv_cancel₀ (Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n))
 
 /-- Evaluating `measureDrift c π` against `discreteEmpOcc θhat` yields the exact Euler–Maruyama
-drift integral in Eq. (71) (`:1072`). -/
+drift integral in Eq. (123) (`:1072`). -/
 theorem measureDrift_discreteEmpOcc_eq (c : ℝ) {n : ℕ} (θhat : Fin (n + 1) → ℝ) (x : ℝ) :
     measureDrift c π (discreteEmpOcc θhat) x =
       (1 / ((n + 1 : ℕ) : ℝ)) * ∑ l : Fin (n + 1), 2 * c * Real.sin (θhat l - x) := by
@@ -1374,7 +1382,7 @@ theorem eulerMaruyamaStep_eq_probabilityTheory (c D dt : ℝ) (hdt : 0 ≤ dt) (
 
 /-- Normalized Brownian increments `ξ_n = (W_{t_{n+1}} - W_{t_n}) / √(t_{n+1} - t_n)` are
 standard Gaussian random variables `𝒩(0, 1)` with expectation `0` and variance `1`
-(Eq. (73), `:1083–1085`). -/
+(Eq. (125), `:1083–1085`). -/
 theorem emNoise_hasLaw_standardNormal {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
     (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P) {s t : ℝ≥0} (hst : s < t) :
@@ -1417,10 +1425,17 @@ theorem emNoise_indepFun {Ω : Type*} [mΩ : MeasurableSpace Ω]
     ProbabilityTheory.indepFun_past_sub hW h23 (hm1.sub hm0)
   exact hsub_indep.comp (measurable_const_mul _) (measurable_const_mul _)
 
-/-- Literal Appendix D empirical occupation measure `ρ̂_n` (Eq. (72), `:1077–1079`). -/
+/-- Literal Appendix D empirical occupation measure `ρ̂_n` (Eq. (124), `:1077–1079`). -/
+@[nolint defsWithUnderscore]
 def paperDiscreteEmpOcc (n : ℕ) (θhat : ℕ → ℝ) : Measure ℝ :=
   if n = 0 then Measure.dirac 0
   else ((n : ℝ≥0)⁻¹ : ℝ≥0∞) • ∑ l ∈ Finset.range n, Measure.dirac (θhat l)
+
+/-- Unfolding of `paperDiscreteEmpOcc`. -/
+theorem paperDiscreteEmpOcc_def (n : ℕ) (θhat : ℕ → ℝ) :
+    paperDiscreteEmpOcc n θhat =
+      if n = 0 then Measure.dirac 0
+      else ((n : ℝ≥0)⁻¹ : ℝ≥0∞) • ∑ l ∈ Finset.range n, Measure.dirac (θhat l) := by rfl
 
 /-- Bridge from `paperDiscreteEmpOcc (m + 1)` to `Fin (m + 1)`-indexed `discreteEmpOcc`. -/
 theorem paperDiscreteEmpOcc_succ (m : ℕ) (θhat : ℕ → ℝ) :
@@ -1436,7 +1451,7 @@ theorem isProbabilityMeasure_paperDiscreteEmpOcc (n : ℕ) (θhat : ℕ → ℝ)
   · rw [paperDiscreteEmpOcc, ite_eq_left_iff.mpr fun h ↦ absurd rfl h]; infer_instance
   · rw [paperDiscreteEmpOcc_succ]; exact isProbabilityMeasure_discreteEmpOcc _
 
-/-- Drift evaluation against `paperDiscreteEmpOcc n θhat` for `0 < n` (Eq. (71), `:1072`). -/
+/-- Drift evaluation against `paperDiscreteEmpOcc n θhat` for `0 < n` (Eq. (123), `:1072`). -/
 theorem measureDrift_paperDiscreteEmpOcc_eq (c : ℝ) {n : ℕ} (hn : 0 < n) (θhat : ℕ → ℝ)
     (x : ℝ) :
     measureDrift c π (paperDiscreteEmpOcc n θhat) x =
@@ -1445,8 +1460,9 @@ theorem measureDrift_paperDiscreteEmpOcc_eq (c : ℝ) {n : ℕ} (hn : 0 < n) (θ
   rw [paperDiscreteEmpOcc_succ, measureDrift_discreteEmpOcc_eq]
   congr 1; exact Fin.sum_univ_eq_sum_range (fun l ↦ 2 * c * Real.sin (θhat l - x)) (m + 1)
 
-/-- Literal Appendix D Euler–Maruyama step at `n` (Eq. (71), `:1072`; `+measureDrift` since
+/-- Literal Appendix D Euler–Maruyama step at `n` (Eq. (123), `:1072`; `+measureDrift` since
 `measureDrift c π` absorbs `-1` via `sin(θ - x + π) = -sin(θ - x)`). -/
+@[nolint defsWithUnderscore]
 def paperEulerMaruyamaStep (c D dt : ℝ) (n : ℕ) (θhat : ℕ → ℝ) (ξ : ℝ) : ℝ :=
   θhat n + Real.sqrt (dt * D) * ξ +
     dt * measureDrift c π (paperDiscreteEmpOcc n θhat) (θhat n)

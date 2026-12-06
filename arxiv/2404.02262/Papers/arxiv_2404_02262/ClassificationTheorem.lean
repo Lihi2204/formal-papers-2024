@@ -14,8 +14,8 @@ public import Papers.arxiv_2404_02262.ClassificationRatios
 /-!
 # Universal Classification Consistency (`arXiv:2404.02262v1`)
 
-Formalizes Lemma 3.1 (`\label{aux_lem}`) and Theorem 3.1 (`\label{thm_ax}`) of Ghurumuruhan
-Ganesan (`arXiv:2404.02262v1`, Section 3, lines 225–267 & 353–420).
+Formalizes Lemma 3.1 and Theorem 3.1 of Ghurumuruhan Ganesan (`arXiv:2404.02262v1`,
+Section 3, lines 225–267 & 353–420).
 
 ## Main declarations
 
@@ -24,14 +24,14 @@ Ganesan (`arXiv:2404.02262v1`, Section 3, lines 225–267 & 353–420).
 - `marginBallClassifier`, `bayesBoundaryMass`, `tendsto_bayesBoundaryMass_nhdsGT_zero`,
   `limsup_classAvgError_marginBallClassifier_le`, `exists_universal_classifier_limsup_le`,
   `universalClassErrorInf_le_bayesClassError`: $\zeta$-margin local ball majority rule and
-  Lemma 3.1 (`\label{aux_lem}`, `\label{gn_def_ax}`, lines 246–266 & 353–388).
+  Lemma 3.1 (Eq. (3.10), lines 246–266 & 353–388).
 - `universalInhomClassifier`, `optimalClassErrorInf_eq_bayesClassError`,
   `universalClassErrorInf_eq_bayesClassError`,
   `universalClassErrorInf_eq_bayesClassError_of_subset`,
   `tendsto_classAvgError_universalInhomClassifier`,
   `isUniversallyConsistentClassifier_universalInhomClassifier`,
-  `exists_universallyConsistentClassifier`: Theorem 3.1 (`\label{thm_ax}`, `\label{gn_def_ax2}`,
-  lines 226–236 & 390–420), proving `E^* = U^* = L^*` and universal consistency.
+  `exists_universallyConsistentClassifier`: Theorem 3.1 (Eq. (3.29), lines 226–236 & 390–420),
+  proving `E^* = U^* = L^*` and universal consistency.
 
 ## Formalization notes
 
@@ -48,12 +48,13 @@ open scoped ENNReal NNReal ProbabilityTheory Topology
 local notation "ℝ^" d:max => EuclideanSpace ℝ (Fin d)
 local notation "ℙstream" => inhomDataStreamMeasure
 
-/-! ### 1. Margin majority rule and Lemma 3.1 (`\label{aux_lem}`) -/
+/-! ### 1. Margin majority rule and Lemma 3.1 -/
 
 section MarginBallClassifierAndUpperBound
 
 /-- Dimension-uniform canonical radius schedule `r_n` equal to `canonicalRadiusSeq 1` in
 dimension `0` and `canonicalRadiusSeq d` for `d > 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def defaultRadiusSeq (d : ℕ) : ℕ → ℝ :=
   if d = 0 then canonicalRadiusSeq 1 else canonicalRadiusSeq d
 
@@ -95,6 +96,7 @@ private theorem tendsto_measureReal_atTop_one_of_ae_eventually
 
 /-- **The $\zeta$-margin local ball majority classification rule** `g_n(x)`: predicts `1` when
 `N₁ - N₀ > ζ * N_tot` and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def marginBallClassifier {d : ℕ} (r : ℕ → ℝ) (ζ : ℝ) : ClassifierRule d where
   predict n u x :=
     if ζ * (sampleBallLabelCount 0 (r n) n u x + sampleBallLabelCount 1 (r n) n u x) <
@@ -129,6 +131,7 @@ private abbrev bayesBoundarySet {d : ℕ} (hLim : ℝ^d → ℝ) (ζ : ℝ) : Se
 
 /-- **Punctured boundary probability mass**
 `b(ζ) := ℙ(hLim(X) ∈ [1 / 2 - ζ, 1 / 2) ∪ (1 / 2, 1 / 2 + ζ])`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bayesBoundaryMass {d : ℕ} (μ : Measure (ℝ^d)) (hLim : ℝ^d → ℝ) (ζ : ℝ) : ℝ :=
   μ.real {x | hLim x ∈ Ico (1 / 2 - ζ) (1 / 2) ∪ Ioc (1 / 2) (1 / 2 + ζ)}
 
@@ -436,7 +439,7 @@ theorem exists_universal_classifier_limsup_le (d : ℕ) {ζ : ℝ} (hζ : 0 < ζ
 
 end ExistentialLemma31
 
-/-! ### 2. Theorem 3.1 (`\label{thm_ax}`): Optimality $E^* = U^* = L^*$ and universal consistency -/
+/-! ### 2. Theorem 3.1: Optimality $E^* = U^* = L^*$ and universal consistency -/
 
 section Theorem31AndUniversalConsistency
 
@@ -463,6 +466,7 @@ theorem tendsto_inhomCesaroMean_min_self_one_sub {d : ℕ} {h : ℕ → ℝ^d �
 
 /-- **The universal local-ball majority classification rule** `u_n(x)`: outputs `1` iff `N₁ >
 N₀` (equivalently `N₁ > N_tot / 2`). -/
+@[nolint defsWithUnderscore]
 noncomputable def universalInhomClassifier {d : ℕ} (r : ℕ → ℝ) : ClassifierRule d :=
   marginBallClassifier r 0
 

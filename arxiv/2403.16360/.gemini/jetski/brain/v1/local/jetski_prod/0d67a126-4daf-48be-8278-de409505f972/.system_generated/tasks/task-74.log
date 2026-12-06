@@ -1,0 +1,218 @@
+✖ [2/75] Running PaperLib.Geometry.MedianCubeCompletion.GroupAction
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/Geometry/MedianCubeCompletion/GroupAction.lean
+✖ [4/75] Running PaperLib.GroupTheory.GeometricHyperbolic.CubeComplexes
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/GroupTheory/GeometricHyperbolic/CubeComplexes.lean
+✖ [6/75] Running PaperLib.Order.MedianAlgebra.Topological
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/Order/MedianAlgebra/Topological.lean
+✖ [3442/3604] Running Papers.arxiv_2403_16360.Defs
+error: Papers/arxiv_2403_16360/Defs.lean: bad import 'PaperLib.Geometry.MedianCubeCompletion.GroupAction'
+error: Papers/arxiv_2403_16360/Defs.lean: bad import 'PaperLib.GroupTheory.GeometricHyperbolic.CubeComplexes'
+error: Papers/arxiv_2403_16360/Defs.lean: bad import 'PaperLib.Order.MedianAlgebra.Topological'
+✖ [3444/3604] Running Papers.arxiv_2403_16360.WalledAndRoller
+error: Papers/arxiv_2403_16360/WalledAndRoller.lean: bad import 'Papers.arxiv_2403_16360.Defs'
+✖ [3448/3604] Running Papers.arxiv_2403_16360.DimensionAndDecomposition
+error: Papers/arxiv_2403_16360/DimensionAndDecomposition.lean: bad import 'Papers.arxiv_2403_16360.Defs'
+error: Papers/arxiv_2403_16360/DimensionAndDecomposition.lean: bad import 'Papers.arxiv_2403_16360.WalledAndRoller'
+✖ [3484/3641] Running Papers.arxiv_2403_16360.Intervals
+error: Papers/arxiv_2403_16360/Intervals.lean: bad import 'Papers.arxiv_2403_16360.Defs'
+error: Papers/arxiv_2403_16360/Intervals.lean: bad import 'Papers.arxiv_2403_16360.WalledAndRoller'
+error: Papers/arxiv_2403_16360/Intervals.lean: bad import 'Papers.arxiv_2403_16360.DimensionAndDecomposition'
+✔ [4679/4829] Built TauCeti.Order.Chain (3.2s)
+✔ [5554/5825] Built PaperLib.Order.Heyting.PosetComb (5.5s)
+✔ [5880/6075] Built TauCeti.Data.Nat.GCD (3.2s)
+✔ [6123/6209] Built TauCeti.Algebra.Group.Subgroup.Map (4.8s)
+✔ [6141/6219] Built TauCeti.MeasureTheory.MeasurableSpace.TypeTags (2.9s)
+✔ [6149/6239] Built TauCeti.Data.ENNReal.NatCastDiv (3.2s)
+✔ [6166/6249] Built TauCeti.Analysis.Normed.Order.PositiveLinearMap (4.8s)
+✔ [6168/6249] Built PaperLib.Order.UpperLower.CompactPoset (5.9s)
+✔ [6173/6255] Built TauCeti.LinearAlgebra.End.Basic (4.4s)
+✔ [6175/6255] Built TauCeti.Data.Finsupp.MapDomain (3.6s)
+✔ [6179/6285] Built TauCeti.Data.ZMod.Units (5.4s)
+✔ [6181/6285] Built TauCeti.RingTheory.LocalRing.Basic (4.6s)
+✔ [6212/6321] Built TauCeti.Algebra.Module.Equiv.Basic (4.7s)
+✔ [6233/6329] Built TauCeti.LinearAlgebra.End.Centralizer (5.0s)
+✔ [6235/6329] Built TauCeti.RingTheory.SimpleModule.Basic (4.0s)
+✔ [6237/6329] Built TauCeti.Algebra.BigOperators.Finset.Average (3.7s)
+✔ [6355/6475] Built TauCeti.GroupTheory.Index.Basic (5.2s)
+✔ [6395/6499] Built TauCeti.GroupTheory.Finiteness (5.5s)
+✔ [6421/6519] Built TauCeti.Topology.ContinuousMap.Bounded.Normed (8.2s)
+✔ [6423/6519] Built TauCeti.Topology.MetricSpace.SimultaneousApproximation (3.0s)
+✔ [6455/6541] Built TauCeti.RepresentationTheory.Intertwining (7.4s)
+✔ [6461/6543] Built TauCeti.GroupTheory.Amenable.Foelner (6.5s)
+✔ [6464/6547] Built TauCeti.LinearAlgebra.TensorProduct.Basic (7.8s)
+✔ [6468/6561] Built TauCeti.Algebra.MonoidAlgebra.MapDomain (4.4s)
+✔ [6578/6679] Built PaperLib.Order.UpperLower.Dilworth (5.9s)
+✔ [6580/6679] Built TauCeti.RingTheory.KrullSchmidt.Indecomposable (4.0s)
+✔ [6615/6751] Built TauCeti.GroupTheory.ResiduallyFinite (3.5s)
+✔ [6650/6767] Built TauCeti.Data.Nat.Factorization.MulDvd (3.2s)
+✔ [6655/6773] Built TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Precomp (4.3s)
+✔ [6657/6773] Built TauCeti.Topology.Algebra.Group.Units (3.3s)
+✔ [6667/6775] Built TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Map (4.5s)
+✔ [6675/6787] Built TauCeti.RingTheory.Semisimple.Schur (6.1s)
+✔ [6676/6787] Built TauCeti.Algebra.Order.BigOperators.Sum.UnitWeights (3.2s)
+✔ [6681/6793] Built TauCeti.RingTheory.Semisimple.DoubleCentralizer (6.8s)
+✔ [6685/6797] Built TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Basic (6.6s)
+✔ [6689/6797] Built TauCeti.Logic.Equiv.Pi (2.2s)
+✔ [6691/6797] Built TauCeti.RepresentationTheory.Subrepresentation (5.7s)
+✔ [6694/6797] Built TauCeti.LinearAlgebra.TensorProduct.Basis (5.2s)
+✔ [6697/6797] Built TauCeti.GroupTheory.GroupAction.FixedPoints (6.5s)
+✔ [6698/6797] Built PaperLib.Order.UpperLower.InfiniteDilworth (4.4s)
+✔ [6701/6801] Built TauCeti.Algebra.BigOperators.Finset.LayerCake.Real (4.2s)
+✔ [6703/6801] Built TauCeti.Topology.Algebra.Group.UCB.Basic (7.6s)
+✔ [6707/6801] Built TauCeti.Topology.Algebra.ContinuousMonoidHom.TypeTags (3.5s)
+✔ [6708/6813] Built TauCeti.GroupTheory.Amenable.Sequence (4.5s)
+✔ [6711/6813] Built TauCeti.Topology.Algebra.ContinuousMulEquiv (3.7s)
+✔ [6734/6849] Built TauCeti.Data.Int.Interval (2.0s)
+✔ [6774/6877] Built TauCeti.GroupTheory.OrderOfElement.Basic (5.1s)
+✔ [6776/6877] Built TauCeti.MeasureTheory.Measure.AddContent.Basic (5.1s)
+✔ [6785/6887] Built TauCeti.Topology.ContinuousMap.Bounded.SimpleFunc (5.6s)
+✔ [6787/6887] Built TauCeti.Algebra.Group.Equiv.Pi (2.3s)
+✔ [6870/7007] Built TauCeti.RepresentationTheory.Continuous.Subrepresentation (5.7s)
+✔ [6919/7043] Built TauCeti.GroupTheory.NoncommPiCoprod (4.0s)
+✔ [7228/7359] Built TauCeti.LinearAlgebra.TensorProduct.Separation (4.4s)
+✔ [7254/7385] Built TauCeti.MeasureTheory.Integral.AddContent (5.3s)
+✔ [7264/7385] Built TauCeti.GroupTheory.Amenable.LevelSet (5.1s)
+✔ [7269/7391] Built TauCeti.MeasureTheory.Group.Foelner.Int (4.6s)
+✔ [7272/7391] Built TauCeti.MeasureTheory.Group.Foelner.AddContent (4.5s)
+✔ [7274/7397] Built TauCeti.Combinatorics.Quiver.PathWeight (2.8s)
+✔ [7285/7397] Built TauCeti.RepresentationTheory.FDRep.Basic (7.9s)
+✔ [7287/7403] Built TauCeti.Data.Finsupp.Single (2.5s)
+✔ [7289/7423] Built TauCeti.Combinatorics.SimpleGraph.Connectivity.Connected (3.3s)
+✔ [7293/7429] Built TauCeti.Combinatorics.Quiver.Prefunctor (2.3s)
+✔ [7295/7437] Built TauCeti.Algebra.Group.Subgroup.ZPowers (4.8s)
+✔ [7299/7437] Built TauCeti.Topology.Algebra.ContinuousMonoidHom.Basic (7.6s)
+✔ [7301/7437] Built TauCeti.Combinatorics.Graph.Serre.Basic (5.4s)
+✔ [7303/7437] Built TauCeti.GroupTheory.Amenable.Reiter (4.3s)
+✔ [7304/7437] Built TauCeti.RepresentationTheory.Continuous.Unitary.Basic (8.0s)
+✔ [7306/7453] Built TauCeti.Topology.ContinuousMap.Bounded.AddContent (5.8s)
+✔ [7309/7457] Built TauCeti.RepresentationTheory.Irreducible (6.4s)
+✔ [7311/7465] Built TauCeti.GroupTheory.Coprod.Finiteness (4.4s)
+✔ [7325/7475] Built TauCeti.Combinatorics.SimpleGraph.Dart (3.5s)
+✔ [7365/7535] Built TauCeti.GroupTheory.FreeGroup.Basic (3.8s)
+✔ [7367/7535] Built TauCeti.Algebra.FreeAbelianGroup.Basic (3.6s)
+✔ [7379/7545] Built TauCeti.MeasureTheory.Function.Lp.CompMeasurePreservingEquiv (8.0s)
+✔ [7381/7545] Built TauCeti.GroupTheory.FreeGroup.Basis (3.1s)
+✔ [7439/7613] Built PaperLib.GroupTheory.ArithmeticLattice.Congruence (14s)
+✔ [7441/7613] Built TauCeti.Combinatorics.Graph.Serre.Iso (3.1s)
+✔ [7450/7615] Built TauCeti.GroupTheory.GraphOfGroups.Basic (4.0s)
+✔ [7456/7617] Built TauCeti.Topology.Algebra.Group.UCB.Translation (13s)
+✔ [7459/7633] Built TauCeti.Combinatorics.Graph.Serre.Path.Basic (4.5s)
+✔ [7462/7633] Built TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic (6.9s)
+✔ [7463/7633] Built TauCeti.RepresentationTheory.AsModule (8.9s)
+✔ [7466/7633] Built TauCeti.GroupTheory.Index.Map (5.0s)
+✖ [7468/7633] Running Papers.arxiv_2403_16360.Examples
+error: Papers/arxiv_2403_16360/Examples.lean: bad import 'Papers.arxiv_2403_16360.Defs'
+error: Papers/arxiv_2403_16360/Examples.lean: bad import 'Papers.arxiv_2403_16360.WalledAndRoller'
+error: Papers/arxiv_2403_16360/Examples.lean: bad import 'Papers.arxiv_2403_16360.Intervals'
+✖ [7469/7633] Running Papers.arxiv_2403_16360.FiniteOrbitCounterexample
+error: Papers/arxiv_2403_16360/FiniteOrbitCounterexample.lean: bad import 'Papers.arxiv_2403_16360.Defs'
+✔ [7470/7635] Built TauCeti.GroupTheory.Amenable.Mean (15s)
+✔ [7473/7635] Built TauCeti.Algebra.Group.Action.Pointwise.Finset (3.4s)
+✔ [7483/7635] Built TauCeti.GroupTheory.FreeGroup.Abelianization (4.6s)
+✔ [7485/7635] Built PaperLib.GroupTheory.SubgroupGrowth.Defs (5.8s)
+✔ [7487/7643] Built TauCeti.GroupTheory.PresentedGroup (5.2s)
+✖ [7503/7665] Running Papers.arxiv_2403_16360.LiftingAndMeasures
+error: Papers/arxiv_2403_16360/LiftingAndMeasures.lean: bad import 'Papers.arxiv_2403_16360.Defs'
+error: Papers/arxiv_2403_16360/LiftingAndMeasures.lean: bad import 'Papers.arxiv_2403_16360.WalledAndRoller'
+✔ [7505/7673] Built TauCeti.Combinatorics.Graph.Serre.Degree (4.5s)
+✔ [7523/7685] Built TauCeti.Algebra.Group.Action.Equidecomp (4.9s)
+✔ [7525/7685] Built TauCeti.Data.List.CommonPrefix (3.7s)
+✔ [7529/7689] Built TauCeti.GroupTheory.Commutator (6.9s)
+✖ [7556/7706] Running Papers.arxiv_2403_16360.MainResults
+error: Papers/arxiv_2403_16360/MainResults.lean: bad import 'Papers.arxiv_2403_16360.Defs'
+error: Papers/arxiv_2403_16360/MainResults.lean: bad import 'Papers.arxiv_2403_16360.WalledAndRoller'
+error: Papers/arxiv_2403_16360/MainResults.lean: bad import 'Papers.arxiv_2403_16360.DimensionAndDecomposition'
+error: Papers/arxiv_2403_16360/MainResults.lean: bad import 'Papers.arxiv_2403_16360.LiftingAndMeasures'
+error: Papers/arxiv_2403_16360/MainResults.lean: bad import 'Papers.arxiv_2403_16360.Intervals'
+error: Papers/arxiv_2403_16360/MainResults.lean: bad import 'Papers.arxiv_2403_16360.FiniteOrbitCounterexample'
+error: Papers/arxiv_2403_16360/MainResults.lean: bad import 'Papers.arxiv_2403_16360.Examples'
+✔ [7559/7706] Built TauCeti.Algebra.Group.Action.Equipartition (5.3s)
+✔ [7561/7706] Built TauCeti.Data.List.Unsplit (3.7s)
+✔ [7563/7706] Built TauCeti.RepresentationTheory.Continuous.LeftRegular.Basic (7.0s)
+✔ [7565/7706] Built TauCeti.Combinatorics.Additive.Expansion (4.1s)
+✔ [7567/7706] Built TauCeti.Combinatorics.Graph.Serre.Reduction (4.3s)
+✔ [7569/7706] Built TauCeti.Algebra.Group.Action.Paradoxical (2.6s)
+✔ [7571/7706] Built TauCeti.Topology.Algebra.Module.Spaces.WeakDual (3.4s)
+✔ [7573/7706] Built TauCeti.GroupTheory.FreeGroup.Rank (4.9s)
+✔ [7575/7706] Built TauCeti.GroupTheory.GraphOfGroups.Presentation (8.4s)
+✔ [7577/7706] Built TauCeti.GroupTheory.Solvable (3.9s)
+✔ [7579/7706] Built TauCeti.Topology.Algebra.Group.UCB.CompRight (6.8s)
+✔ [7581/7706] Built TauCeti.Combinatorics.Graph.Serre.Cycle.Forest (6.1s)
+✔ [7583/7706] Built TauCeti.RepresentationTheory.Finsupp (6.1s)
+✔ [7585/7706] Built TauCeti.GroupTheory.FreeGroup.Reduce (3.0s)
+✔ [7587/7706] Built TauCeti.MeasureTheory.Integral.RieszMarkovKakutani.Compact (4.3s)
+✔ [7589/7706] Built TauCeti.Combinatorics.Graph.Serre.Core (3.7s)
+✔ [7591/7706] Built TauCeti.Combinatorics.Graph.Serre.Tree (4.0s)
+✔ [7593/7706] Built TauCeti.GroupTheory.FreeGroup.StartsWith (2.1s)
+✔ [7595/7706] Built TauCeti.MeasureTheory.Integral.ContinuousMap (6.9s)
+✔ [7597/7706] Built PaperLib.GroupTheory.SubgroupGrowth.Basic (8.2s)
+✔ [7599/7706] Built TauCeti.MeasureTheory.Group.Paradoxical (4.2s)
+✔ [7601/7706] Built TauCeti.Analysis.LocallyConvex.WeakDual.Basic (4.8s)
+✔ [7603/7706] Built TauCeti.Combinatorics.Graph.Serre.Cycle.Basic (4.1s)
+✔ [7605/7706] Built TauCeti.GroupTheory.FreeGroup.Paradoxical (2.2s)
+✔ [7607/7706] Built TauCeti.Combinatorics.Graph.Serre.Path.Group (2.6s)
+✔ [7609/7706] Built TauCeti.Combinatorics.Graph.Serre.SpanningTree (3.3s)
+✔ [7611/7706] Built TauCeti.Combinatorics.Graph.Stallings.Basic (3.6s)
+✔ [7613/7706] Built TauCeti.Topology.Algebra.Group.UCB.Discrete (6.0s)
+✔ [7615/7706] Built TauCeti.Combinatorics.Graph.Serre.Cycle.Independence (2.7s)
+✔ [7617/7706] Built TauCeti.Combinatorics.Graph.Serre.Path.SpanningTree (1.0s)
+✔ [7619/7706] Built TauCeti.GroupTheory.Amenable.Basic (8.0s)
+✔ [7621/7706] Built TauCeti.Combinatorics.Graph.Stallings.Folded (2.3s)
+✔ [7623/7706] Built TauCeti.RepresentationTheory.Invariants (9.4s)
+✔ [7625/7706] Built TauCeti.Combinatorics.Graph.Serre.Cycle.Basis (3.1s)
+✔ [7627/7706] Built TauCeti.Combinatorics.Graph.Stallings.Morphism (1.8s)
+✔ [7629/7706] Built PaperLib.GroupTheory.SubgroupGrowth.Polycyclic (7.3s)
+✔ [7631/7706] Built TauCeti.Combinatorics.Graph.Serre.Path.Functoriality (2.5s)
+✔ [7633/7706] Built TauCeti.Combinatorics.Graph.Stallings.Core (1.9s)
+✔ [7635/7706] Built TauCeti.Combinatorics.Graph.Stallings.Isomorphism (2.3s)
+✔ [7637/7706] Built TauCeti.GroupTheory.GraphOfGroups.PathGroup (2.3s)
+✔ [7639/7706] Built TauCeti.Combinatorics.Graph.Serre.Cycle.Coefficients (3.8s)
+✔ [7641/7706] Built TauCeti.GroupTheory.Amenable.Finite (5.9s)
+✔ [7643/7706] Built TauCeti.RepresentationTheory.Continuous.AlmostInvariant (4.3s)
+✔ [7645/7706] Built TauCeti.Combinatorics.Graph.Stallings.Complete (2.3s)
+✔ [7647/7706] Built PaperLib.GroupTheory.SubgroupGrowth.WohlfahrtFormula (11s)
+✔ [7649/7706] Built TauCeti.GroupTheory.GraphOfGroups.GraphPresentation (2.9s)
+✔ [7651/7706] Built TauCeti.Combinatorics.Graph.Serre.Cycle.SpanningTree (2.5s)
+✔ [7653/7706] Built TauCeti.GroupTheory.Amenable.Discrete (8.4s)
+✔ [7655/7706] Built TauCeti.Combinatorics.Graph.Stallings.Coset.Basic (1.0s)
+✔ [7657/7706] Built TauCeti.GroupTheory.PropertyT.Basic (2.8s)
+✔ [7659/7706] Built TauCeti.GroupTheory.Amenable.WeakStar (9.2s)
+✔ [7661/7706] Built TauCeti.RepresentationTheory.Continuous.LeftRegular.Foelner (4.0s)
+✔ [7663/7706] Built TauCeti.GroupTheory.GraphOfGroups.Rank (2.1s)
+✔ [7665/7706] Built TauCeti.GroupTheory.Amenable.Subgroup (2.3s)
+✔ [7667/7706] Built TauCeti.Topology.Algebra.Group.UCB.Prod (18s)
+✔ [7669/7706] Built TauCeti.GroupTheory.Amenable.DirectedUnion (2.6s)
+✔ [7671/7706] Built TauCeti.Combinatorics.Graph.Stallings.Basis (2.6s)
+✔ [7673/7706] Built TauCeti.GroupTheory.Amenable.Content (4.6s)
+✔ [7675/7706] Built TauCeti.GroupTheory.PropertyT.Foelner (3.0s)
+✔ [7677/7706] Built TauCeti.GroupTheory.Amenable.Average (3.3s)
+✔ [7679/7706] Built PaperLib.GroupTheory.Geometric.SubgroupSeparability (5.1s)
+✔ [7681/7706] Built TauCeti.GroupTheory.Amenable.Extension (8.0s)
+✔ [7683/7706] Built TauCeti.GroupTheory.Amenable.Prod (8.3s)
+✔ [7685/7706] Built TauCeti.GroupTheory.Amenable.Expansion (3.3s)
+✔ [7687/7706] Built PaperLib.GroupTheory.SubgroupGrowth.PolynomialGrowth (3.8s)
+✔ [7689/7706] Built TauCeti.GroupTheory.Amenable.DiscreteFoelner (7.2s)
+✔ [7691/7706] Built TauCeti.GroupTheory.Amenable.Tarski (2.8s)
+✔ [7693/7706] Built TauCeti.GroupTheory.Amenable.Additive (4.7s)
+✔ [7695/7706] Built TauCeti.GroupTheory.Amenable.FreeGroup (2.6s)
+✔ [7697/7706] Built TauCeti.GroupTheory.Amenable.Int (2.4s)
+✔ [7699/7706] Built TauCeti.GroupTheory.Amenable.Abelian (2.8s)
+✔ [7701/7706] Built PaperLib.GroupTheory.ArithmeticLattice.Arithmetic (9.3s)
+✔ [7703/7706] Built PaperLib.GroupTheory.Amenable.Elementary (4.1s)
+✔ [7705/7706] Built PaperLib.GroupTheory.Amenable.FixedPoint (22s)
+Some required targets logged failures:
+- PaperLib.Geometry.MedianCubeCompletion.GroupAction
+- PaperLib.GroupTheory.GeometricHyperbolic.CubeComplexes
+- PaperLib.Order.MedianAlgebra.Topological
+- Papers.arxiv_2403_16360.Defs
+- Papers.arxiv_2403_16360.WalledAndRoller
+- Papers.arxiv_2403_16360.DimensionAndDecomposition
+- Papers.arxiv_2403_16360.Intervals
+- Papers.arxiv_2403_16360.Examples
+- Papers.arxiv_2403_16360.FiniteOrbitCounterexample
+- Papers.arxiv_2403_16360.LiftingAndMeasures
+- Papers.arxiv_2403_16360.MainResults
+error: build failed

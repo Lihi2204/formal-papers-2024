@@ -71,9 +71,9 @@ Yang, Salamatian, Sun, Suresh, and Beirami (arXiv:2404.01730v1):
 - `main.tex` (arXiv:2404.01730v1):
   - Definition 7 (LDP, L574–582): `SatisfiesSeqRealLDP`, `satisfiesSeqRealLDP_iff`,
     `SatisfiesSeqRealLDP.borel_bounds`, `satisfiesSeqRealLDP_of_borel_bounds`.
-  - Figure `\label{fig:simplex}` vertex asymptotics (L559–566):
+  - Figure 1 vertex asymptotics (L559–566):
     `tendsto_mismatchedTilt_atTop`, `tendsto_mismatchedTilt_atBot`.
-  - Theorem 3 (`\label{thm:mismatched-LDP}`, L1182–1273):
+  - Theorem 3 (mismatched information LDP, L1182–1273):
     `continuous_crossEntropy_mismatchedTilt`, `strictAnti_crossEntropy_mismatchedTilt`,
     `tendsto_crossEntropy_mismatchedTilt_atTop`, `tendsto_crossEntropy_mismatchedTilt_atBot`,
     `existsUnique_crossEntropy_tiltParameter`, `pythagorean_realKL_mismatchedTilt`,
@@ -189,7 +189,7 @@ noncomputable def qArgmax {K : ℕ} [NeZero K] {ζ : ℝ} {q : PMF (Fin K)}
 lemma qArgmax_def {K : ℕ} [NeZero K] {ζ : ℝ} {q : PMF (Fin K)}
     (hq : InSimplexInterior ζ q) :
     qArgmax hq = Classical.choose hq.existsUnique_argmax := by
-  unfold qArgmax; rfl
+  unfold qArgmax; exact (rfl : Classical.choose hq.existsUnique_argmax = _)
 
 /-- Specification of `qArgmax hq`. -/
 lemma qArgmax_spec {K : ℕ} [NeZero K] {ζ : ℝ} {q : PMF (Fin K)}
@@ -206,7 +206,7 @@ noncomputable def qArgmin {K : ℕ} [NeZero K] {ζ : ℝ} {q : PMF (Fin K)}
 lemma qArgmin_def {K : ℕ} [NeZero K] {ζ : ℝ} {q : PMF (Fin K)}
     (hq : InSimplexInterior ζ q) :
     qArgmin hq = Classical.choose hq.existsUnique_argmin := by
-  unfold qArgmin; rfl
+  unfold qArgmin; exact (rfl : Classical.choose hq.existsUnique_argmin = _)
 
 /-- Specification of `qArgmin hq`. -/
 lemma qArgmin_spec {K : ℕ} [NeZero K] {ζ : ℝ} {q : PMF (Fin K)}
@@ -699,7 +699,16 @@ lemma mismatchedInfoRateOfFullSupport_def {K : ℕ} [NeZero K] {ζ : ℝ}
         ENNReal.ofReal (-Real.log (p (qArgmin hq)).toReal)
       else
         ⊤ := by
-  unfold mismatchedInfoRateOfFullSupport; rfl
+  unfold mismatchedInfoRateOfFullSupport
+  exact (rfl : (if t ∈ Set.Ioo (-Real.log (q (qArgmax hq)).toReal)
+      (-Real.log (q (qArgmin hq)).toReal) then
+      ENNReal.ofReal
+        (realKL (mismatchedTilt hp hq.apply_ne_zero (crossEntropyTiltParam hp hq t)) p)
+    else if t = -Real.log (q (qArgmax hq)).toReal then
+      ENNReal.ofReal (-Real.log (p (qArgmax hq)).toReal)
+    else if t = -Real.log (q (qArgmin hq)).toReal then
+      ENNReal.ofReal (-Real.log (p (qArgmin hq)).toReal)
+    else ⊤) = _)
 
 /-- Mismatched information rate function `J_0(t)` (`eq:J-delta-info`, `main.tex:1186`) under
 `hp : InSimplexInterior ζ p` and `hq : InSimplexInterior ζ q`. -/
@@ -711,7 +720,8 @@ noncomputable def mismatchedInfoRate {K : ℕ} [NeZero K] {ζ : ℝ} {p q : PMF 
 lemma mismatchedInfoRate_def {K : ℕ} [NeZero K] {ζ : ℝ} {p q : PMF (Fin K)}
     (hp : InSimplexInterior ζ p) (hq : InSimplexInterior ζ q) (t : ℝ) :
     mismatchedInfoRate hp hq t = mismatchedInfoRateOfFullSupport hp.apply_ne_zero hq t := by
-  unfold mismatchedInfoRate; rfl
+  unfold mismatchedInfoRate
+  exact (rfl : mismatchedInfoRateOfFullSupport hp.apply_ne_zero hq t = _)
 
 /-- Conversion from `ProbabilityMeasure (Fin K)` to `PMF (Fin K)`. -/
 noncomputable def probMeasureToPMF {K : ℕ} (ν : ProbabilityMeasure (Fin K)) :

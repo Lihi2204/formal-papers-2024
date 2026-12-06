@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization under standard Lean axioms of the pricing acceleration strategies from Section 5.4
 of Hagn, Kolisch, Dall'Olio, and Weltge
-(`arXiv:2405.20912v1`).
+(`arXiv:2405.20912v6`).
 
 ## Main declarations
 
@@ -47,8 +47,7 @@ of Hagn, Kolisch, Dall'Olio, and Weltge
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:acceleration_strategies}`,
-  `arXiv:2405.20912v1`).
+- `sections/solution_approach.tex` (Section 5.4, `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
@@ -96,7 +95,8 @@ private lemma evalTaskSteps_last_qTime_le_final (q : Fin P.numProfiles)
   | nil => intro _ h; simp at h
   | cons i rest ih =>
     intro rec hrec
-    simp only [StochasticTravelModel.evalTaskSteps_cons, List.mem_cons] at hrec
+    rw [StochasticTravelModel.evalTaskSteps_cons, List.mem_cons] at hrec
+    rw [StochasticTravelModel.evalTaskSteps_cons]
     rcases hrec with rfl | hrest
     · exact M.evalTaskSteps_qTime_le_final q (M.stepTimingState q st i) rest
     · exact ih (M.stepTimingState q st i) rec hrest
@@ -118,12 +118,18 @@ theorem routeStepRecords_qTime_ordered (tr : TeamRoute P M) :
     (StochasticTravelModel.initTimingState P tr.leaveTime) tr.route.tasks
   have hle_final := evalTaskSteps_last_qTime_le_final P M tr.profile
     (StochasticTravelModel.initTimingState P tr.leaveTime) tr.route.tasks
-  refine ⟨hpos, fun rec hrec ↦ ⟨?_, ?_⟩, hchain⟩
-  · simpa [StochasticTravelModel.initTimingState_def] using hlt_all rec hrec
-  · have h1 := hle_final rec hrec
-    rw [TeamRoute.returnTime_def, StochasticTravelModel.routeReturnTime_def,
-      StochasticTravelModel.routeFinalTaskState_def]
-    dsimp only; omega
+  refine ⟨hpos, fun rec hrec ↦ ?_, ?_⟩
+  · dsimp only [recs] at hrec
+    rw [StochasticTravelModel.routeStepRecords_def] at hrec
+    refine ⟨?_, ?_⟩
+    · simpa [StochasticTravelModel.initTimingState_def] using hlt_all rec hrec
+    · have h1 := hle_final rec hrec
+      rw [TeamRoute.returnTime_def, StochasticTravelModel.routeReturnTime_def,
+        StochasticTravelModel.routeFinalTaskState_def]
+      dsimp only; omega
+  · dsimp only [recs]
+    rw [StochasticTravelModel.routeStepRecords_def]
+    exact hchain
 
 /-- Container of feasible team routes whose depot leave time belongs to `T`. -/
 def leaveTimeContainer (T : Set ℕ) : Set (TeamRoute P M) :=
@@ -217,8 +223,9 @@ theorem deltaLargestDualArcs_def (dual : DualSolution P)
 /-- Every retained $\Delta$-largest-dual arc belongs to the underlying neighbor set `adj i`. -/
 theorem deltaLargestDualArcs_subset (dual : DualSolution P)
     (adj : Fin P.numTasks → Finset (Fin P.numTasks)) (Δ : ℕ) (i : Fin P.numTasks) :
-    deltaLargestDualArcs P dual adj Δ i ⊆ adj i :=
-  @Finset.filter_subset _ _ (Classical.decPred _) (adj i)
+    deltaLargestDualArcs P dual adj Δ i ⊆ adj i := by
+  rw [deltaLargestDualArcs_def P dual adj Δ i]
+  exact @Finset.filter_subset _ _ (Classical.decPred _) (adj i)
 
 /-- Every neighbor kept in `deltaLargestDualArcs` has task dual `≥` every omitted neighbor. -/
 theorem mu_le_of_mem_deltaLargestDualArcs (dual : DualSolution P)
@@ -294,7 +301,7 @@ theorem isFeasibleTeamRoute_iff_isElementary_and_relaxed (r : Route P.numTasks)
     (q : Fin P.numProfiles) (tl : ℕ) :
     IsFeasibleTeamRoute P M r q tl ↔
       r.IsElementary ∧ IsFeasibleRelaxedRoute P M r q tl := by
-  rw [isFeasibleTeamRoute_def, isFeasibleRelaxedRoute_def]
+  rw [isFeasibleTeamRoute_def P M r q tl, isFeasibleRelaxedRoute_def]
 
 /-- Reduced cost of a relaxed walk `(r, q, tl)`, summing `dual.mu` over `r.tasks`. -/
 noncomputable def relaxedWalkReducedCost (dual : DualSolution P) (r : Route P.numTasks)
@@ -328,7 +335,7 @@ def IsCriticalElementary {n : ℕ} (C : Finset (Fin n)) (r : Route n) : Prop :=
 theorem isCriticalElementary_def {n : ℕ} (C : Finset (Fin n)) (r : Route n) :
     IsCriticalElementary C r = ∀ i ∈ C, r.tasks.count i ≤ 1 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCriticalElementary_iff {n : ℕ} (C : Finset (Fin n)) (r : Route n) :
     IsCriticalElementary C r ↔ ∀ i ∈ C, r.tasks.count i ≤ 1 := by rfl
 

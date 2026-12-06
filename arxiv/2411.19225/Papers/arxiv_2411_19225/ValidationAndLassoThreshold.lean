@@ -20,7 +20,7 @@ public import Papers.arxiv_2411_19225.TwoStepAndFista
 /-!
 # Numerical Validation Models, Exact LASSO Null-Solution Threshold, and Localization Metrics
 
-This module formalizes Section 5 (`sec:num`) of Carini, Furci, and Sommariva
+This module formalizes Section 5 of Carini, Furci, and Sommariva
 (`arXiv:2411.19225v1`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -59,18 +59,18 @@ This module formalizes Section 5 (`sec:num`) of Carini, Furci, and Sommariva
 
 ## Source correspondence
 
-Corresponds to `template.tex` Section `\label{sec:num}`:
-Subsection `\label{ssec:num_configuration}` and `\eqref{eq:mvar_conf1}`–`\eqref{eq:mvar_conf2}`
+Corresponds to `template.tex` Section 5:
+Subsection 5.1 and Eqs. (21)–(22)
 (`MVARCoeffSeq`, `mvarCompanionMatrix`, `IsStableMVAR`, `IsConfig1Coeff`, `IsConfig2Coeff`,
-`SatisfiesNormBalance`, `SatisfiesAlphaBandConcentration`); Subsection `\label{ssec:simulations}`
+`SatisfiesNormBalance`, `SatisfiesAlphaBandConcentration`); Subsection 5.2
 (`lassoNullThreshold`, `oneStepLassoObj_zero_le_iff`, `snrTikhonovParam`,
-`pairWasserstein2Dist`, `localizationErrRe`, `localizationErrIm` in `\eqref{eq:eval_crit_re}`);
-and Subsection `\label{ssec:results}` (`alg1Run_eq_zero_of_ge_threshold`,
+`pairWasserstein2Dist`, `localizationErrRe`, `localizationErrIm` in Eq. (24));
+and Subsection 5.3 (`alg1Run_eq_zero_of_ge_threshold`,
 `localizationErrMatrix_smul_pos`).
 
 ## Formalization Notes
 
-- Subsection `\label{ssec:simulations}` (`arXiv:2411.19225v1`): the threshold formula printed as
+- Subsection 5.2 (`arXiv:2411.19225v1`): the threshold formula printed as
   $\lambda^* = 2 \|\boldsymbol{\mathcal{G}} (\mathrm{Re}(\vecS{y}), \mathrm{Im}(\vecS{y}))^\top
   \|_\infty^2$ omits the transpose on $\boldsymbol{\mathcal{G}}$ (size $2m^2 \times 2n^2$) and
   includes an extraneous square, whereas the exact null-solution threshold for
@@ -79,9 +79,14 @@ and Subsection `\label{ssec:results}` (`alg1Run_eq_zero_of_ge_threshold`,
   \mathrm{Im}(\vecS{y}))^\top \|_\infty$. See
   `paperPrintedLambdaStar_counterexample_nonnull_minimizer` and
   `paperPrintedLambdaStar_counterexample_transpose`.
+- Subsection 5.2, Eq. (24) and Subsection 5.3, Table 1 (`arXiv:2411.19225v1`): `supraThresholdEdges`
+  enforces $0 < |M_{ij}|$ (so `supraThresholdEdges 0 = ∅`) and `localizationErrMatrix` is guarded
+  by `0 < maxStrictUpperAbs M` (evaluating to $0$ when no non-null edge exists, avoiding $0 / 0$
+  totalization), while agreeing identically with Eq. (24) whenever `0 < maxStrictUpperAbs M`
+  (`mem_supraThresholdEdges_of_pos`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Kronecker Matrix NNReal RealInnerProductSpace
 
@@ -108,7 +113,7 @@ lemma mvarCompanionMatrix_def {d P : ℕ} (A : MVARCoeffSeq d P) :
       Matrix.of fun (p₁, i₁) (p₂, i₂) ↦
         if p₁.val = 0 then A p₂ i₁ i₂
         else if p₁.val = p₂.val + 1 then (1 : Matrix (Fin d) (Fin d) ℝ) i₁ i₂
-        else 0 := rfl
+        else 0 := by rfl
 
 @[simp, grind =]
 lemma mvarCompanionMatrix_apply {d P : ℕ} (A : MVARCoeffSeq d P)
@@ -116,11 +121,11 @@ lemma mvarCompanionMatrix_apply {d P : ℕ} (A : MVARCoeffSeq d P)
     mvarCompanionMatrix A (p₁, i₁) (p₂, i₂) =
       if p₁.val = 0 then A p₂ i₁ i₂
       else if p₁.val = p₂.val + 1 then (1 : Matrix (Fin d) (Fin d) ℝ) i₁ i₂
-      else 0 := rfl
+      else 0 := by rfl
 
 lemma mvarCompanionMatrix_apply_zero {d P : ℕ} (hP : 0 < P) (A : MVARCoeffSeq d P)
     (p₂ : Fin P) (i₁ i₂ : Fin d) :
-    mvarCompanionMatrix A (⟨0, hP⟩, i₁) (p₂, i₂) = A p₂ i₁ i₂ := rfl
+    mvarCompanionMatrix A (⟨0, hP⟩, i₁) (p₂, i₂) = A p₂ i₁ i₂ := by rfl
 
 lemma mvarCompanionMatrix_apply_succ {d P : ℕ} (A : MVARCoeffSeq d P)
     (r : Fin P) (hr : r.val + 1 < P) (i₁ i₂ : Fin d) :
@@ -138,9 +143,8 @@ lemma isStableMVAR_def {d P : ℕ} (A : MVARCoeffSeq d P) :
     IsStableMVAR A =
       (∀ μ : ℂ,
         Module.End.HasEigenvalue ((mvarCompanionMatrix A).map ((↑) : ℝ → ℂ)).toLin' μ →
-          ‖μ‖ < 1) := rfl
+          ‖μ‖ < 1) := by rfl
 
-@[simp, grind =]
 lemma isStableMVAR_iff {d P : ℕ} (A : MVARCoeffSeq d P) :
     IsStableMVAR A ↔
       ∀ μ : ℂ,
@@ -216,9 +220,8 @@ def IsConfig1Matrix (M : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   M 0 1 = 0 ∧ M 0 2 = 0 ∧ M 1 2 = 0 ∧ M 2 0 = 0 ∧ M 2 1 = 0
 
 lemma isConfig1Matrix_def (M : Matrix (Fin 3) (Fin 3) ℝ) :
-    IsConfig1Matrix M = (M 0 1 = 0 ∧ M 0 2 = 0 ∧ M 1 2 = 0 ∧ M 2 0 = 0 ∧ M 2 1 = 0) := rfl
+    IsConfig1Matrix M = (M 0 1 = 0 ∧ M 0 2 = 0 ∧ M 1 2 = 0 ∧ M 2 0 = 0 ∧ M 2 1 = 0) := by rfl
 
-@[simp, grind =]
 lemma isConfig1Matrix_iff (M : Matrix (Fin 3) (Fin 3) ℝ) :
     IsConfig1Matrix M ↔ M 0 1 = 0 ∧ M 0 2 = 0 ∧ M 1 2 = 0 ∧ M 2 0 = 0 ∧ M 2 1 = 0 := Iff.rfl
 
@@ -227,9 +230,8 @@ def IsConfig2Matrix (M : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   M 0 1 = 0 ∧ M 0 2 = 0 ∧ M 1 2 = 0 ∧ M 2 1 = 0
 
 lemma isConfig2Matrix_def (M : Matrix (Fin 3) (Fin 3) ℝ) :
-    IsConfig2Matrix M = (M 0 1 = 0 ∧ M 0 2 = 0 ∧ M 1 2 = 0 ∧ M 2 1 = 0) := rfl
+    IsConfig2Matrix M = (M 0 1 = 0 ∧ M 0 2 = 0 ∧ M 1 2 = 0 ∧ M 2 1 = 0) := by rfl
 
-@[simp, grind =]
 lemma isConfig2Matrix_iff (M : Matrix (Fin 3) (Fin 3) ℝ) :
     IsConfig2Matrix M ↔ M 0 1 = 0 ∧ M 0 2 = 0 ∧ M 1 2 = 0 ∧ M 2 1 = 0 := Iff.rfl
 
@@ -269,9 +271,8 @@ def IsConfig1Coeff {P : ℕ} (A : MVARCoeffSeq 3 P) : Prop :=
 lemma isConfig1Coeff_def {P : ℕ} (A : MVARCoeffSeq 3 P) :
     IsConfig1Coeff A =
       (∀ k : Fin P,
-        (A k) 0 1 = 0 ∧ (A k) 0 2 = 0 ∧ (A k) 1 2 = 0 ∧ (A k) 2 0 = 0 ∧ (A k) 2 1 = 0) := rfl
+        (A k) 0 1 = 0 ∧ (A k) 0 2 = 0 ∧ (A k) 1 2 = 0 ∧ (A k) 2 0 = 0 ∧ (A k) 2 1 = 0) := by rfl
 
-@[simp, grind =]
 lemma isConfig1Coeff_iff {P : ℕ} (A : MVARCoeffSeq 3 P) :
     IsConfig1Coeff A ↔
       ∀ k : Fin P,
@@ -284,9 +285,8 @@ def IsConfig2Coeff {P : ℕ} (A : MVARCoeffSeq 3 P) : Prop :=
 
 lemma isConfig2Coeff_def {P : ℕ} (A : MVARCoeffSeq 3 P) :
     IsConfig2Coeff A =
-      (∀ k : Fin P, (A k) 0 1 = 0 ∧ (A k) 0 2 = 0 ∧ (A k) 1 2 = 0 ∧ (A k) 2 1 = 0) := rfl
+      (∀ k : Fin P, (A k) 0 1 = 0 ∧ (A k) 0 2 = 0 ∧ (A k) 1 2 = 0 ∧ (A k) 2 1 = 0) := by rfl
 
-@[simp, grind =]
 lemma isConfig2Coeff_iff {P : ℕ} (A : MVARCoeffSeq 3 P) :
     IsConfig2Coeff A ↔
       ∀ k : Fin P, (A k) 0 1 = 0 ∧ (A k) 0 2 = 0 ∧ (A k) 1 2 = 0 ∧ (A k) 2 1 = 0 := Iff.rfl
@@ -301,7 +301,7 @@ noncomputable def l2SignalNorm {T : ℕ} (z : Fin T → ℝ) : ℝ :=
   Real.sqrt (∑ t : Fin T, (z t) ^ 2)
 
 lemma l2SignalNorm_def {T : ℕ} (z : Fin T → ℝ) :
-    l2SignalNorm z = Real.sqrt (∑ t : Fin T, (z t) ^ 2) := rfl
+    l2SignalNorm z = Real.sqrt (∑ t : Fin T, (z t) ^ 2) := by rfl
 
 /-- `l2SignalNorm` is always nonnegative. -/
 theorem l2SignalNorm_nonneg {T : ℕ} (z : Fin T → ℝ) : 0 ≤ l2SignalNorm z := Real.sqrt_nonneg _
@@ -313,9 +313,8 @@ def SatisfiesNormBalance {d T : ℕ} (z : Fin T → (Fin d → ℝ)) : Prop :=
 
 lemma satisfiesNormBalance_def {d T : ℕ} (z : Fin T → (Fin d → ℝ)) :
     SatisfiesNormBalance z =
-      (∀ i j : Fin d, l2SignalNorm (fun t ↦ z t i) < 3 * l2SignalNorm (fun t ↦ z t j)) := rfl
+      (∀ i j : Fin d, l2SignalNorm (fun t ↦ z t i) < 3 * l2SignalNorm (fun t ↦ z t j)) := by rfl
 
-@[simp, grind =]
 lemma satisfiesNormBalance_iff {d T : ℕ} (z : Fin T → (Fin d → ℝ)) :
     SatisfiesNormBalance z ↔
       ∀ i j : Fin d, l2SignalNorm (fun t ↦ z t i) < 3 * l2SignalNorm (fun t ↦ z t j) := Iff.rfl
@@ -325,7 +324,7 @@ noncomputable def alphaBandBins {F : ℕ} (freq : Fin F → ℝ) : Finset (Fin F
   Finset.univ.filter fun k ↦ 8 ≤ freq k ∧ freq k ≤ 12
 
 lemma alphaBandBins_def {F : ℕ} (freq : Fin F → ℝ) :
-    alphaBandBins freq = Finset.univ.filter fun k ↦ 8 ≤ freq k ∧ freq k ≤ 12 := rfl
+    alphaBandBins freq = Finset.univ.filter fun k ↦ 8 ≤ freq k ∧ freq k ≤ 12 := by rfl
 
 @[simp, grind =]
 lemma mem_alphaBandBins {F : ℕ} (freq : Fin F → ℝ) (k : Fin F) :
@@ -346,9 +345,8 @@ lemma satisfiesAlphaBandConcentration_def {d F : ℕ} (freq : Fin F → ℝ)
       ((alphaBandBins freq).Nonempty ∧
         (6 / 5 : ℝ) * ((∑ k : Fin F, ∑ i : Fin d, (S k i i).re) / (F : ℝ)) ≤
           (∑ k ∈ alphaBandBins freq, ∑ i : Fin d, (S k i i).re) /
-            ((alphaBandBins freq).card : ℝ)) := rfl
+            ((alphaBandBins freq).card : ℝ)) := by rfl
 
-@[simp, grind =]
 lemma satisfiesAlphaBandConcentration_iff {d F : ℕ} (freq : Fin F → ℝ)
     (S : Fin F → Matrix (Fin d) (Fin d) ℂ) :
     SatisfiesAlphaBandConcentration freq S ↔
@@ -368,7 +366,7 @@ noncomputable def lInfNorm {ι : Type*} [Fintype ι] (v : EuclideanSpace ℝ ι)
   ((Finset.univ.sup fun i : ι ↦ Real.toNNReal |v i| : ℝ≥0) : ℝ)
 
 lemma lInfNorm_def {ι : Type*} [Fintype ι] (v : EuclideanSpace ℝ ι) :
-    lInfNorm v = ((Finset.univ.sup fun i : ι ↦ Real.toNNReal |v i| : ℝ≥0) : ℝ) := rfl
+    lInfNorm v = ((Finset.univ.sup fun i : ι ↦ Real.toNNReal |v i| : ℝ≥0) : ℝ) := by rfl
 
 /-- `lInfNorm` is always nonnegative. -/
 theorem lInfNorm_nonneg {ι : Type*} [Fintype ι] (v : EuclideanSpace ℝ ι) : 0 ≤ lInfNorm v :=
@@ -431,7 +429,7 @@ noncomputable def lassoNullThreshold {ι₁ ι₂ : Type*} [Fintype ι₁] [Fint
 
 lemma lassoNullThreshold_def {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (G : Matrix ι₂ ι₁ ℝ) (b : EuclideanSpace ℝ ((ι₂ × ι₂) ⊕ (ι₂ × ι₂))) :
-    lassoNullThreshold G b = 2 * lInfNorm (WithLp.toLp 2 ((fwdBlockMatrix G)ᵀ *ᵥ b.ofLp)) := rfl
+    lassoNullThreshold G b = 2 * lInfNorm (WithLp.toLp 2 ((fwdBlockMatrix G)ᵀ *ᵥ b.ofLp)) := by rfl
 
 /-- `lassoNullThreshold` is always nonnegative. -/
 theorem lassoNullThreshold_nonneg {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
@@ -603,9 +601,9 @@ theorem alg1Seq_eq_zero_of_ge_threshold {ι₁ ι₂ : Type*} [Fintype ι₁] [F
       (alg1Seq G SY 0 lam L k).w₂ = 0 := by
   have hblocks := lassoNullThreshold_eq_max_blocks G (WithLp.toLp 2 (realImagVec SY))
   have hinl : (WithLp.toLp 2 (realImagVec SY)).ofLp ∘ Sum.inl = (SY.map Complex.re).vec := by
-    ext p; rfl
+    ext p; simp [realImagVec_def]
   have hinr : (WithLp.toLp 2 (realImagVec SY)).ofLp ∘ Sum.inr = (SY.map Complex.im).vec := by
-    ext p; rfl
+    ext p; simp [realImagVec_def]
   rw [hinl, hinr] at hblocks
   have hre_le : 2 * lInfNorm (WithLp.toLp 2 ((G ⊗ₖ G)ᵀ *ᵥ (SY.map Complex.re).vec)) ≤ lam := by
     have h1 := le_max_left
@@ -678,7 +676,7 @@ noncomputable def paperPrintedLambdaStar {m : ℕ} (G : Matrix (Fin m) (Fin m) �
 lemma paperPrintedLambdaStar_def {m : ℕ} (G : Matrix (Fin m) (Fin m) ℝ)
     (b : EuclideanSpace ℝ ((Fin m × Fin m) ⊕ (Fin m × Fin m))) :
     paperPrintedLambdaStar G b =
-      2 * (lInfNorm (WithLp.toLp 2 (fwdBlockMatrix G *ᵥ b.ofLp))) ^ 2 := rfl
+      2 * (lInfNorm (WithLp.toLp 2 (fwdBlockMatrix G *ᵥ b.ofLp))) ^ 2 := by rfl
 
 /-- Counterexample showing that `paperPrintedLambdaStar G b` fails to be an upper bound for
 non-null LASSO solutions: for $m = 1$, $G = I_1$, and Hermitian $S^y = [1/4]$,
@@ -701,44 +699,34 @@ theorem paperPrintedLambdaStar_counterexample_nonnull_minimizer :
   intro G SY b s
   have hSY : SY.IsHermitian := by ext i j; simp [SY]
   have hfwd_one : fwdBlockMatrix G = 1 := by
-    ext (p | p) (q | q) <;>
-      · fin_cases p; fin_cases q; simp [G, Matrix.one_apply, Matrix.kroneckerMap]
-  have hb_self : lInfNorm (WithLp.toLp 2 b.ofLp) = 1 / 4 := by
-    refine le_antisymm ?_ ?_
-    · rw [lInfNorm_le_iff _ (by norm_num)]
-      rintro (p | p) <;> simp [b, SY]
-    · have hval : (WithLp.toLp 2 b.ofLp) (Sum.inl (0, 0)) = 1 / 4 := by
-        simp [b, SY, realImagVec_apply_inl]
-      have h0 := abs_le_lInfNorm (WithLp.toLp 2 b.ofLp) (Sum.inl (0, 0))
-      rw [hval] at h0; norm_num at h0; exact h0
+    ext (p | p) (q | q) <;> (fin_cases p; fin_cases q; simp [G])
+  have hb_self : lInfNorm (WithLp.toLp 2 b.ofLp) = 1 / 4 :=
+    le_antisymm
+      ((lInfNorm_le_iff _ (by norm_num)).2 fun p ↦ by rcases p with p | p <;> simp [b, SY])
+      (by have h0 := abs_le_lInfNorm (WithLp.toLp 2 b.ofLp) (Sum.inl (0, 0))
+          simp only [b, SY, realImagVec_apply_inl, Matrix.of_apply] at h0
+          norm_num at h0; exact h0)
   have hb_norm : lInfNorm (WithLp.toLp 2 (fwdBlockMatrix G *ᵥ b.ofLp)) = 1 / 4 := by
-    rw [hfwd_one, Matrix.one_mulVec]; exact hb_self
+    rw [hfwd_one, Matrix.one_mulVec, hb_self]
   have htr_norm : lInfNorm (WithLp.toLp 2 ((fwdBlockMatrix G)ᵀ *ᵥ b.ofLp)) = 1 / 4 := by
-    rw [hfwd_one, Matrix.transpose_one, Matrix.one_mulVec]; exact hb_self
+    rw [hfwd_one, Matrix.transpose_one, Matrix.one_mulVec, hb_self]
   have hprinted : paperPrintedLambdaStar G b = 1 / 8 := by
     rw [paperPrintedLambdaStar_def, hb_norm]; norm_num
   have hthresh : lassoNullThreshold G b = 1 / 2 := by
     rw [lassoNullThreshold_def, htr_norm]; norm_num
-  have hs_ne : s ≠ 0 := by
-    intro h0
-    have hval := congr_arg (fun v : EuclideanSpace ℝ _ ↦ v (Sum.inl (0, 0))) h0
-    simp [s] at hval
-  have hobj_lt :
-      oneStepLassoObj G b (paperPrintedLambdaStar G b) s <
-        oneStepLassoObj G b (paperPrintedLambdaStar G b) 0 := by
-    rw [hprinted]
-    have hdiff : oneStepLassoObj G b (1 / 8) s - oneStepLassoObj G b (1 / 8) 0 = -9 / 256 := by
-      rw [oneStepLassoObj_sub_zero, hfwd_one, Matrix.transpose_one, Matrix.one_mulVec,
-        Matrix.one_mulVec]
-      have hsq : ‖WithLp.toLp 2 s.ofLp‖ ^ 2 = (3 / 16 : ℝ) ^ 2 := by
-        rw [EuclideanSpace.real_norm_sq_eq]; simp [s, Fintype.sum_sum_type]
-      have hinner : ⟪s, WithLp.toLp 2 b.ofLp⟫ = (3 / 16 : ℝ) * (1 / 4 : ℝ) := by
-        rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
-        simp [dotProduct, Fintype.sum_sum_type, s, b, SY, realImagVec_def]; norm_num
-      have hl1 : l1Norm s = 3 / 16 := by
-        rw [l1Norm_def]; simp [s, Fintype.sum_sum_type]; norm_num
-      rw [hsq, hinner, hl1]; norm_num
-    linarith
+  have hs_ne : s ≠ 0 := fun h0 ↦ by
+    have hval := congr_arg (fun v : EuclideanSpace ℝ _ ↦ v (Sum.inl (0, 0))) h0; simp [s] at hval
+  have hobj_lt : oneStepLassoObj G b (paperPrintedLambdaStar G b) s <
+      oneStepLassoObj G b (paperPrintedLambdaStar G b) 0 := by
+    rw [hprinted, ← sub_neg, oneStepLassoObj_sub_zero, hfwd_one, Matrix.transpose_one,
+      Matrix.one_mulVec, Matrix.one_mulVec]
+    have hsq : ‖WithLp.toLp 2 s.ofLp‖ ^ 2 = (3 / 16 : ℝ) ^ 2 := by
+      rw [EuclideanSpace.real_norm_sq_eq]; simp [s, Fintype.sum_sum_type]
+    have hinner : ⟪s, WithLp.toLp 2 b.ofLp⟫ = (3 / 16 : ℝ) * (1 / 4 : ℝ) := by
+      rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+      simp [dotProduct, Fintype.sum_sum_type, s, b, SY, realImagVec_def]; norm_num
+    have hl1 : l1Norm s = 3 / 16 := by rw [l1Norm_def]; simp [s, Fintype.sum_sum_type]; norm_num
+    rw [hsq, hinner, hl1]; norm_num
   exact ⟨hSY, hprinted, hthresh, by linarith, hs_ne, hobj_lt⟩
 
 /-- Counterexample showing that omitting the transpose on $\mathcal{G}$ in
@@ -757,36 +745,30 @@ theorem paperPrintedLambdaStar_counterexample_transpose :
       lInfNorm (WithLp.toLp 2 (fwdBlockMatrix G *ᵥ b.ofLp)) ≠
         lInfNorm (WithLp.toLp 2 ((fwdBlockMatrix G)ᵀ *ᵥ b.ofLp)) := by
   intro G SY b
-  have hSY : SY.IsHermitian := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [SY]
-  have hfwd_entries : ∀ p : (Fin 2 × Fin 2) ⊕ (Fin 2 × Fin 2),
-      (fwdBlockMatrix G *ᵥ b.ofLp) p = if p = Sum.inl (0, 0) then 1 else 0 := by
+  have hSY : SY.IsHermitian := by ext i j; fin_cases i <;> fin_cases j <;> simp [SY]
+  have hfwd_entries :
+      ∀ p, (fwdBlockMatrix G *ᵥ b.ofLp) p = if p = Sum.inl (0, 0) then 1 else 0 := by
     rintro (⟨i, j⟩ | ⟨i, j⟩) <;> fin_cases i <;> fin_cases j <;>
       simp [fwdBlockMatrix_def, Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
         Fin.sum_univ_two, Matrix.kroneckerMap, G, b, SY, realImagVec_def]
-  have htr_entries : ∀ p : (Fin 2 × Fin 2) ⊕ (Fin 2 × Fin 2),
-      ((fwdBlockMatrix G)ᵀ *ᵥ b.ofLp) p =
-        match p with
-        | Sum.inl (0, 0) => 1
-        | Sum.inl (0, 1) => 2
-        | Sum.inl (1, 0) => 2
-        | Sum.inl (1, 1) => 4
-        | Sum.inr _ => 0 := by
+  have htr_entries : ∀ p, ((fwdBlockMatrix G)ᵀ *ᵥ b.ofLp) p = match p with
+      | Sum.inl (0, 0) => 1 | Sum.inl (0, 1) => 2
+      | Sum.inl (1, 0) => 2 | Sum.inl (1, 1) => 4 | Sum.inr _ => 0 := by
     rintro (⟨i, j⟩ | ⟨i, j⟩) <;> fin_cases i <;> fin_cases j <;>
       simp [fwdBlockMatrix_def, Matrix.mulVec, dotProduct, Fintype.sum_prod_type,
         Matrix.kroneckerMap, G, b, SY, realImagVec_def]; norm_num
-  have hfwd_val : lInfNorm (WithLp.toLp 2 (fwdBlockMatrix G *ᵥ b.ofLp)) = 1 := by
-    refine le_antisymm ?_ ?_
-    · rw [lInfNorm_le_iff _ zero_le_one]
-      intro p; rw [WithLp.ofLp_toLp, hfwd_entries p]; split_ifs <;> norm_num
-    · have h0 := abs_le_lInfNorm (WithLp.toLp 2 (fwdBlockMatrix G *ᵥ b.ofLp)) (Sum.inl (0, 0))
-      rw [WithLp.ofLp_toLp, hfwd_entries (Sum.inl (0, 0))] at h0; norm_num at h0; exact h0
-  have htr_val : lInfNorm (WithLp.toLp 2 ((fwdBlockMatrix G)ᵀ *ᵥ b.ofLp)) = 4 := by
-    refine le_antisymm ?_ ?_
-    · rw [lInfNorm_le_iff _ (by norm_num)]
-      rintro (⟨i, j⟩ | ⟨i, j⟩) <;> fin_cases i <;> fin_cases j <;> simp [htr_entries] <;> norm_num
-    · have h1 := abs_le_lInfNorm (WithLp.toLp 2 ((fwdBlockMatrix G)ᵀ *ᵥ b.ofLp)) (Sum.inl (1, 1))
-      rw [WithLp.ofLp_toLp, htr_entries (Sum.inl (1, 1))] at h1; norm_num at h1; exact h1
+  have hfwd_val : lInfNorm (WithLp.toLp 2 (fwdBlockMatrix G *ᵥ b.ofLp)) = 1 :=
+    le_antisymm ((lInfNorm_le_iff _ zero_le_one).2 fun p ↦ by
+      rw [WithLp.ofLp_toLp, hfwd_entries p]; split_ifs <;> norm_num)
+      (by have h0 := abs_le_lInfNorm (WithLp.toLp 2 (fwdBlockMatrix G *ᵥ b.ofLp)) (Sum.inl (0, 0))
+          rw [WithLp.ofLp_toLp, hfwd_entries (Sum.inl (0, 0))] at h0; norm_num at h0; exact h0)
+  have htr_val : lInfNorm (WithLp.toLp 2 ((fwdBlockMatrix G)ᵀ *ᵥ b.ofLp)) = 4 :=
+    le_antisymm ((lInfNorm_le_iff _ (by norm_num)).2 fun p ↦ by
+      rcases p with ⟨i, j⟩ | ⟨i, j⟩ <;> fin_cases i <;> fin_cases j <;>
+        simp [htr_entries] <;> norm_num)
+      (by
+        have h1 := abs_le_lInfNorm (WithLp.toLp 2 ((fwdBlockMatrix G)ᵀ *ᵥ b.ofLp)) (Sum.inl (1, 1))
+        rw [WithLp.ofLp_toLp, htr_entries (Sum.inl (1, 1))] at h1; norm_num at h1; exact h1)
   exact ⟨hSY, hfwd_val, htr_val, by rw [hfwd_val, htr_val]; norm_num⟩
 
 /-- SNR-scaled Tikhonov parameter $\lambda = \xi \cdot 10^{-\mathrm{SNR}/10}$ (Section 5.2). -/
@@ -794,7 +776,7 @@ noncomputable def snrTikhonovParam (xi snrDb : ℝ) : ℝ :=
   xi * (10 : ℝ) ^ (-snrDb / 10)
 
 lemma snrTikhonovParam_def (xi snrDb : ℝ) :
-    snrTikhonovParam xi snrDb = xi * (10 : ℝ) ^ (-snrDb / 10) := rfl
+    snrTikhonovParam xi snrDb = xi * (10 : ℝ) ^ (-snrDb / 10) := by rfl
 
 /-- For $\xi > 0$, `snrTikhonovParam xi snrDb` is strictly positive. -/
 theorem snrTikhonovParam_pos {xi : ℝ} (hxi : 0 < xi) (snrDb : ℝ) :
@@ -817,7 +799,7 @@ noncomputable def pairWasserstein2Dist (w₁ w₂ v₁ v₂ : EuclideanSpace ℝ
 lemma pairWasserstein2Dist_def (w₁ w₂ v₁ v₂ : EuclideanSpace ℝ (Fin 3)) :
     pairWasserstein2Dist w₁ w₂ v₁ v₂ =
       Real.sqrt ((1 / 2 : ℝ) *
-        min (‖w₁ - v₁‖ ^ 2 + ‖w₂ - v₂‖ ^ 2) (‖w₁ - v₂‖ ^ 2 + ‖w₂ - v₁‖ ^ 2)) := rfl
+        min (‖w₁ - v₁‖ ^ 2 + ‖w₂ - v₂‖ ^ 2) (‖w₁ - v₂‖ ^ 2 + ‖w₂ - v₁‖ ^ 2)) := by rfl
 
 /-- `pairWasserstein2Dist` is always nonnegative. -/
 theorem pairWasserstein2Dist_nonneg (w₁ w₂ v₁ v₂ : EuclideanSpace ℝ (Fin 3)) :
@@ -858,29 +840,20 @@ theorem pairWasserstein2Dist_comm (w₁ w₂ v₁ v₂ : EuclideanSpace ℝ (Fin
 theorem pairWasserstein2Dist_eq_zero_iff (w₁ w₂ v₁ v₂ : EuclideanSpace ℝ (Fin 3)) :
     pairWasserstein2Dist w₁ w₂ v₁ v₂ = 0 ↔
       (w₁ = v₁ ∧ w₂ = v₂) ∨ (w₁ = v₂ ∧ w₂ = v₁) := by
-  have hnonneg :
-      0 ≤ (1 / 2 : ℝ) *
-        min (‖w₁ - v₁‖ ^ 2 + ‖w₂ - v₂‖ ^ 2) (‖w₁ - v₂‖ ^ 2 + ‖w₂ - v₁‖ ^ 2) :=
-    mul_nonneg (by norm_num) (le_min (add_nonneg (sq_nonneg _) (sq_nonneg _))
-      (add_nonneg (sq_nonneg _) (sq_nonneg _)))
-  rw [pairWasserstein2Dist_def, Real.sqrt_eq_zero hnonneg, mul_eq_zero, min_eq_iff]
-  have hhalf : (1 / 2 : ℝ) ≠ 0 := by norm_num
-  simp only [hhalf, false_or]
-  have hsum_zero (x₁ y₁ x₂ y₂ : EuclideanSpace ℝ (Fin 3)) :
+  have h1 : 0 ≤ ‖w₁ - v₁‖ ^ 2 + ‖w₂ - v₂‖ ^ 2 := add_nonneg (sq_nonneg _) (sq_nonneg _)
+  have h2 : 0 ≤ ‖w₁ - v₂‖ ^ 2 + ‖w₂ - v₁‖ ^ 2 := add_nonneg (sq_nonneg _) (sq_nonneg _)
+  have hsum (x₁ y₁ x₂ y₂ : EuclideanSpace ℝ (Fin 3)) :
       ‖x₁ - y₁‖ ^ 2 + ‖x₂ - y₂‖ ^ 2 = 0 ↔ x₁ = y₁ ∧ x₂ = y₂ := by
     rw [add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _), sq_eq_zero_iff, sq_eq_zero_iff,
       norm_eq_zero, norm_eq_zero, sub_eq_zero, sub_eq_zero]
-  constructor
-  · rintro (⟨h1, -⟩ | ⟨h2, -⟩)
-    · exact Or.inl ((hsum_zero w₁ v₁ w₂ v₂).mp h1)
-    · exact Or.inr ((hsum_zero w₁ v₂ w₂ v₁).mp h2)
-  · rintro (⟨hw1, hw2⟩ | ⟨hw1, hw2⟩)
-    · left
-      have h1 : ‖w₁ - v₁‖ ^ 2 + ‖w₂ - v₂‖ ^ 2 = 0 := (hsum_zero w₁ v₁ w₂ v₂).mpr ⟨hw1, hw2⟩
-      exact ⟨h1, h1 ▸ add_nonneg (sq_nonneg _) (sq_nonneg _)⟩
-    · right
-      have h2 : ‖w₁ - v₂‖ ^ 2 + ‖w₂ - v₁‖ ^ 2 = 0 := (hsum_zero w₁ v₂ w₂ v₁).mpr ⟨hw1, hw2⟩
-      exact ⟨h2, h2 ▸ add_nonneg (sq_nonneg _) (sq_nonneg _)⟩
+  have hmin : min (‖w₁ - v₁‖ ^ 2 + ‖w₂ - v₂‖ ^ 2) (‖w₁ - v₂‖ ^ 2 + ‖w₂ - v₁‖ ^ 2) = 0 ↔
+      ‖w₁ - v₁‖ ^ 2 + ‖w₂ - v₂‖ ^ 2 = 0 ∨ ‖w₁ - v₂‖ ^ 2 + ‖w₂ - v₁‖ ^ 2 = 0 := by
+    rcases min_cases (‖w₁ - v₁‖ ^ 2 + ‖w₂ - v₂‖ ^ 2) (‖w₁ - v₂‖ ^ 2 + ‖w₂ - v₁‖ ^ 2) with
+      ⟨e, h⟩ | ⟨e, h⟩ <;> rw [e]
+    · exact ⟨Or.inl, fun hz ↦ hz.elim id fun hb ↦ le_antisymm (h.trans_eq hb) h1⟩
+    · exact ⟨Or.inr, fun hz ↦ hz.elim (fun ha ↦ le_antisymm (h.le.trans_eq ha) h2) id⟩
+  rw [pairWasserstein2Dist_def, Real.sqrt_eq_zero (mul_nonneg (by norm_num) (le_min h1 h2)),
+    mul_eq_zero, or_iff_right_of_imp (fun h ↦ by norm_num at h), hmin, hsum, hsum]
 
 private lemma sqrt_sum_sq_add_le {a₁ a₂ b₁ b₂ : ℝ}
     (ha₁ : 0 ≤ a₁) (ha₂ : 0 ≤ a₂) (hb₁ : 0 ≤ b₁) (hb₂ : 0 ≤ b₂) :
@@ -968,7 +941,7 @@ def strictUpperPairs (n : ℕ) : Finset (Fin n × Fin n) :=
   Finset.univ.filter fun p : Fin n × Fin n ↦ p.1 < p.2
 
 lemma strictUpperPairs_def (n : ℕ) :
-    strictUpperPairs n = Finset.univ.filter fun p : Fin n × Fin n ↦ p.1 < p.2 := rfl
+    strictUpperPairs n = Finset.univ.filter fun p : Fin n × Fin n ↦ p.1 < p.2 := by rfl
 
 @[simp, grind =]
 lemma mem_strictUpperPairs {n : ℕ} (p : Fin n × Fin n) :
@@ -981,7 +954,7 @@ noncomputable def maxStrictUpperAbs {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) :
 lemma maxStrictUpperAbs_def {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) :
     maxStrictUpperAbs M =
       (((strictUpperPairs n).sup fun p : Fin n × Fin n ↦ Real.toNNReal |M p.1 p.2| : ℝ≥0) : ℝ) :=
-  rfl
+  by rfl
 
 /-- `maxStrictUpperAbs` is always nonnegative. -/
 theorem maxStrictUpperAbs_nonneg {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) :
@@ -1004,24 +977,43 @@ noncomputable def edgeThreshold {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : ℝ
   (1 / 2 : ℝ) * maxStrictUpperAbs M
 
 lemma edgeThreshold_def {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) :
-    edgeThreshold M = (1 / 2 : ℝ) * maxStrictUpperAbs M := rfl
+    edgeThreshold M = (1 / 2 : ℝ) * maxStrictUpperAbs M := by rfl
 
 /-- `edgeThreshold` is always nonnegative. -/
 theorem edgeThreshold_nonneg {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) :
     0 ≤ edgeThreshold M :=
   mul_nonneg (by norm_num) (maxStrictUpperAbs_nonneg M)
 
-/-- Reconstructed supra-threshold edges $\{(i, j) \mid i < j \text{ and } |M_{ij}| \ge \tau\}$. -/
+/-- Reconstructed supra-threshold edges
+$\{(i, j) \mid i < j,\, 0 < |M_{ij}|,\, |M_{ij}| \ge \tau\}$;
+empty when $\max_{i < j} |M_{ij}| = 0$ (no non-null interaction). -/
 noncomputable def supraThresholdEdges {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) :
     Finset (Fin n × Fin n) := by
   classical
-  exact (strictUpperPairs n).filter fun p ↦ edgeThreshold M ≤ |M p.1 p.2|
+  exact (strictUpperPairs n).filter fun p ↦ 0 < |M p.1 p.2| ∧ edgeThreshold M ≤ |M p.1 p.2|
 
 @[simp, grind =]
 lemma mem_supraThresholdEdges {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (p : Fin n × Fin n) :
-    p ∈ supraThresholdEdges M ↔ p ∈ strictUpperPairs n ∧ edgeThreshold M ≤ |M p.1 p.2| := by
+    p ∈ supraThresholdEdges M ↔
+      p ∈ strictUpperPairs n ∧ 0 < |M p.1 p.2| ∧ edgeThreshold M ≤ |M p.1 p.2| := by
   classical
   simp [supraThresholdEdges]
+
+/-- The supra-threshold edge set of the zero matrix is empty. -/
+@[simp]
+lemma supraThresholdEdges_zero (n : ℕ) :
+    supraThresholdEdges (0 : Matrix (Fin n) (Fin n) ℝ) = ∅ := by
+  ext p; simp
+
+/-- When $\max_{i < j} |M_{ij}| > 0$, `supraThresholdEdges M` agrees identically with the
+unfiltered Eq. (24) condition $|M_{ij}| \ge \tau$. -/
+theorem mem_supraThresholdEdges_of_pos {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
+    (hM : 0 < maxStrictUpperAbs M) (p : Fin n × Fin n) :
+    p ∈ supraThresholdEdges M ↔ p ∈ strictUpperPairs n ∧ edgeThreshold M ≤ |M p.1 p.2| := by
+  rw [mem_supraThresholdEdges]
+  refine ⟨fun ⟨hp, _, hle⟩ ↦ ⟨hp, hle⟩, fun ⟨hp, hle⟩ ↦ ⟨hp, ?_, hle⟩⟩
+  have hτ : 0 < edgeThreshold M := mul_pos (by norm_num) hM
+  exact hτ.trans_le hle
 
 /-- Minimum pairwise Wasserstein $2$-distance over `trueEdges` ($0$ if `trueEdges = ∅`). -/
 noncomputable def minPairWasserstein2Dist {m : ℕ} (v : Fin m → EuclideanSpace ℝ (Fin 3))
@@ -1035,7 +1027,7 @@ lemma minPairWasserstein2Dist_def {m : ℕ} (v : Fin m → EuclideanSpace ℝ (F
     minPairWasserstein2Dist v trueEdges u₁ u₂ =
       if h : trueEdges.Nonempty then
         trueEdges.inf' h fun e ↦ pairWasserstein2Dist u₁ u₂ (v e.1) (v e.2)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- `minPairWasserstein2Dist` is always nonnegative. -/
 theorem minPairWasserstein2Dist_nonneg {m : ℕ} (v : Fin m → EuclideanSpace ℝ (Fin 3))
@@ -1056,15 +1048,18 @@ theorem minPairWasserstein2Dist_le_of_mem {m : ℕ} (v : Fin m → EuclideanSpac
   · exact (Finset.inf'_le_iff h).2 ⟨e, he, le_rfl⟩
   · exact absurd ⟨e, he⟩ h
 
-/-- Weighted localization error functional for a real $n \times n$ connectivity matrix $M$. -/
+/-- Weighted localization error functional for a real $n \times n$ connectivity matrix $M$
+($0$ when $\max_{i < j} |M_{ij}| = 0$, avoiding $0 / 0$). -/
 noncomputable def localizationErrMatrix {n m : ℕ}
     (w : Fin n → EuclideanSpace ℝ (Fin 3))
     (v : Fin m → EuclideanSpace ℝ (Fin 3))
     (trueEdges : Finset (Fin m × Fin m))
     (M : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
-  ∑ e ∈ supraThresholdEdges M,
-    (|M e.1 e.2| / maxStrictUpperAbs M) *
-      minPairWasserstein2Dist v trueEdges (w e.1) (w e.2)
+  if 0 < maxStrictUpperAbs M then
+    ∑ e ∈ supraThresholdEdges M,
+      (|M e.1 e.2| / maxStrictUpperAbs M) *
+        minPairWasserstein2Dist v trueEdges (w e.1) (w e.2)
+  else 0
 
 lemma localizationErrMatrix_def {n m : ℕ}
     (w : Fin n → EuclideanSpace ℝ (Fin 3))
@@ -1072,9 +1067,11 @@ lemma localizationErrMatrix_def {n m : ℕ}
     (trueEdges : Finset (Fin m × Fin m))
     (M : Matrix (Fin n) (Fin n) ℝ) :
     localizationErrMatrix w v trueEdges M =
-      ∑ e ∈ supraThresholdEdges M,
-        (|M e.1 e.2| / maxStrictUpperAbs M) *
-          minPairWasserstein2Dist v trueEdges (w e.1) (w e.2) := rfl
+      if 0 < maxStrictUpperAbs M then
+        ∑ e ∈ supraThresholdEdges M,
+          (|M e.1 e.2| / maxStrictUpperAbs M) *
+            minPairWasserstein2Dist v trueEdges (w e.1) (w e.2)
+      else 0 := by rfl
 
 /-- Real-part cross-power spectrum localization error $\mathrm{Err}^{\mathrm{Re}}$. -/
 noncomputable def localizationErrRe {n m : ℕ}
@@ -1090,7 +1087,7 @@ lemma localizationErrRe_def {n m : ℕ}
     (trueEdges : Finset (Fin m × Fin m))
     (SHat : Matrix (Fin n) (Fin n) ℂ) :
     localizationErrRe w v trueEdges SHat =
-      localizationErrMatrix w v trueEdges (SHat.map Complex.re) := rfl
+      localizationErrMatrix w v trueEdges (SHat.map Complex.re) := by rfl
 
 /-- Imaginary-part cross-power spectrum localization error $\mathrm{Err}^{\mathrm{Im}}$. -/
 noncomputable def localizationErrIm {n m : ℕ}
@@ -1106,7 +1103,7 @@ lemma localizationErrIm_def {n m : ℕ}
     (trueEdges : Finset (Fin m × Fin m))
     (SHat : Matrix (Fin n) (Fin n) ℂ) :
     localizationErrIm w v trueEdges SHat =
-      localizationErrMatrix w v trueEdges (SHat.map Complex.im) := rfl
+      localizationErrMatrix w v trueEdges (SHat.map Complex.im) := by rfl
 
 /-- `localizationErrMatrix` is always nonnegative. -/
 theorem localizationErrMatrix_nonneg {n m : ℕ}
@@ -1114,10 +1111,13 @@ theorem localizationErrMatrix_nonneg {n m : ℕ}
     (v : Fin m → EuclideanSpace ℝ (Fin 3))
     (trueEdges : Finset (Fin m × Fin m))
     (M : Matrix (Fin n) (Fin n) ℝ) :
-    0 ≤ localizationErrMatrix w v trueEdges M :=
-  Finset.sum_nonneg fun _ _ ↦
-    mul_nonneg (div_nonneg (abs_nonneg _) (maxStrictUpperAbs_nonneg M))
-      (minPairWasserstein2Dist_nonneg v trueEdges _ _)
+    0 ≤ localizationErrMatrix w v trueEdges M := by
+  rw [localizationErrMatrix_def]
+  split_ifs
+  · exact Finset.sum_nonneg fun _ _ ↦
+      mul_nonneg (div_nonneg (abs_nonneg _) (maxStrictUpperAbs_nonneg M))
+        (minPairWasserstein2Dist_nonneg v trueEdges _ _)
+  · exact le_rfl
 
 /-- `localizationErrRe` is always nonnegative. -/
 theorem localizationErrRe_nonneg {n m : ℕ}
@@ -1148,13 +1148,15 @@ theorem localizationErrMatrix_zero_of_exact_recovery {n m : ℕ}
       ∃ t ∈ trueEdges, (w e.1 = v t.1 ∧ w e.2 = v t.2) ∨ (w e.1 = v t.2 ∧ w e.2 = v t.1)) :
     localizationErrMatrix w v trueEdges M = 0 := by
   rw [localizationErrMatrix_def]
-  refine Finset.sum_eq_zero fun e he ↦ ?_
-  obtain ⟨t, ht, hmatch⟩ := hexact e he
-  have hdist0 : minPairWasserstein2Dist v trueEdges (w e.1) (w e.2) = 0 := by
-    refine le_antisymm ?_ (minPairWasserstein2Dist_nonneg v trueEdges (w e.1) (w e.2))
-    exact (minPairWasserstein2Dist_le_of_mem v ht (w e.1) (w e.2)).trans_eq
-      ((pairWasserstein2Dist_eq_zero_iff (w e.1) (w e.2) (v t.1) (v t.2)).mpr hmatch)
-  rw [hdist0, mul_zero]
+  split_ifs
+  · refine Finset.sum_eq_zero fun e he ↦ ?_
+    obtain ⟨t, ht, hmatch⟩ := hexact e he
+    have hdist0 : minPairWasserstein2Dist v trueEdges (w e.1) (w e.2) = 0 := by
+      refine le_antisymm ?_ (minPairWasserstein2Dist_nonneg v trueEdges (w e.1) (w e.2))
+      exact (minPairWasserstein2Dist_le_of_mem v ht (w e.1) (w e.2)).trans_eq
+        ((pairWasserstein2Dist_eq_zero_iff (w e.1) (w e.2) (v t.1) (v t.2)).mpr hmatch)
+    rw [hdist0, mul_zero]
+  · rfl
 
 /-- `localizationErrRe` vanishes when every real supra-threshold edge matches a true edge. -/
 theorem localizationErrRe_zero_of_exact_recovery {n m : ℕ}
@@ -1183,27 +1185,23 @@ private lemma maxStrictUpperAbs_smul_pos {n : ℕ} {c : ℝ} (hc : 0 < c)
     maxStrictUpperAbs (c • M) = c * maxStrictUpperAbs M := by
   refine le_antisymm ?_ ?_
   · rw [maxStrictUpperAbs_def]
-    have hnn :
-        ((strictUpperPairs n).sup fun p : Fin n × Fin n ↦ Real.toNNReal |(c • M) p.1 p.2|) ≤
-          Real.toNNReal (c * maxStrictUpperAbs M) := by
-      refine Finset.sup_le fun p hp ↦ Real.toNNReal_le_toNNReal ?_
-      rw [Matrix.smul_apply, smul_eq_mul, abs_mul, abs_of_pos hc]
-      exact mul_le_mul_of_nonneg_left (abs_le_maxStrictUpperAbs M hp) hc.le
+    have hnn : ((strictUpperPairs n).sup fun p ↦ Real.toNNReal |(c • M) p.1 p.2|) ≤
+        Real.toNNReal (c * maxStrictUpperAbs M) :=
+      Finset.sup_le fun p hp ↦ Real.toNNReal_le_toNNReal <| by
+        rw [Matrix.smul_apply, smul_eq_mul, abs_mul, abs_of_pos hc]
+        exact mul_le_mul_of_nonneg_left (abs_le_maxStrictUpperAbs M hp) hc.le
     have hcoe := NNReal.coe_le_coe.mpr hnn
-    rw [Real.coe_toNNReal _ (mul_nonneg hc.le (maxStrictUpperAbs_nonneg M))] at hcoe
-    exact hcoe
+    rwa [Real.coe_toNNReal _ (mul_nonneg hc.le (maxStrictUpperAbs_nonneg M))] at hcoe
   · have hsup : maxStrictUpperAbs M ≤ maxStrictUpperAbs (c • M) / c := by
       rw [maxStrictUpperAbs_def]
-      have hnn :
-          ((strictUpperPairs n).sup fun q : Fin n × Fin n ↦ Real.toNNReal |M q.1 q.2|) ≤
-            Real.toNNReal (maxStrictUpperAbs (c • M) / c) := by
-        refine Finset.sup_le fun q hq ↦ Real.toNNReal_le_toNNReal ?_
-        rw [le_div_iff₀ hc, mul_comm]
-        have hq_le := abs_le_maxStrictUpperAbs (c • M) hq
-        rwa [Matrix.smul_apply, smul_eq_mul, abs_mul, abs_of_pos hc] at hq_le
+      have hnn : ((strictUpperPairs n).sup fun q ↦ Real.toNNReal |M q.1 q.2|) ≤
+          Real.toNNReal (maxStrictUpperAbs (c • M) / c) :=
+        Finset.sup_le fun q hq ↦ Real.toNNReal_le_toNNReal <| by
+          rw [le_div_iff₀ hc, mul_comm]
+          have hq_le := abs_le_maxStrictUpperAbs (c • M) hq
+          rwa [Matrix.smul_apply, smul_eq_mul, abs_mul, abs_of_pos hc] at hq_le
       have hcoe := NNReal.coe_le_coe.mpr hnn
-      rw [Real.coe_toNNReal _ (div_nonneg (maxStrictUpperAbs_nonneg _) hc.le)] at hcoe
-      exact hcoe
+      rwa [Real.coe_toNNReal _ (div_nonneg (maxStrictUpperAbs_nonneg _) hc.le)] at hcoe
     exact (mul_le_mul_of_nonneg_left hsup hc.le).trans_eq (mul_div_cancel₀ _ hc.ne')
 
 /-- Positive-scaling invariance of `localizationErrMatrix`: multiplying $M$ by $c > 0$ preserves
@@ -1219,14 +1217,19 @@ theorem localizationErrMatrix_smul_pos {n m : ℕ}
   have hedges : supraThresholdEdges (c • M) = supraThresholdEdges M := by
     ext p
     simp only [mem_supraThresholdEdges, edgeThreshold_def, hmax, Matrix.smul_apply, smul_eq_mul,
-      abs_mul, abs_of_pos hc]
-    refine and_congr_right fun _ ↦ ?_
+      abs_mul, abs_of_pos hc, mul_pos_iff_of_pos_left hc]
+    refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
     have hmul : (1 / 2 : ℝ) * (c * maxStrictUpperAbs M) =
         c * ((1 / 2 : ℝ) * maxStrictUpperAbs M) := by ring
     rw [hmul, mul_le_mul_iff_of_pos_left hc]
+  have hpos : (0 < maxStrictUpperAbs (c • M)) ↔ (0 < maxStrictUpperAbs M) := by
+    rw [hmax, mul_pos_iff_of_pos_left hc]
   rw [localizationErrMatrix_def, localizationErrMatrix_def, hedges]
-  refine Finset.sum_congr rfl fun e _ ↦ ?_
-  rw [Matrix.smul_apply, smul_eq_mul, abs_mul, abs_of_pos hc, hmax, mul_div_mul_left _ _ hc.ne']
+  simp only [hpos]
+  split_ifs
+  · refine Finset.sum_congr rfl fun e _ ↦ ?_
+    rw [Matrix.smul_apply, smul_eq_mul, abs_mul, abs_of_pos hc, hmax, mul_div_mul_left _ _ hc.ne']
+  · rfl
 
 /-- Positive real scaling invariance of `localizationErrRe`. -/
 theorem localizationErrRe_smul_pos {n m : ℕ}
@@ -1302,68 +1305,60 @@ private lemma isStableMVAR_of_lower_tri_two_lag {A : MVARCoeffSeq 3 2}
     (mvarCompanionMatrix A).map ((↑) : ℝ → ℂ)
   have hMv : M *ᵥ v = μ • v := Module.End.mem_eigenspace_iff.mp hv_eig
   have hrow1 : ∀ i : Fin 3, v (0, i) = μ * v (1, i) := by
-    intro i
-    have hi := congrFun hMv (1, i)
+    intro i; have hi := congrFun hMv (1, i)
     simp only [M, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two,
       Fin.sum_univ_three, Matrix.map_apply, mvarCompanionMatrix_apply, Pi.smul_apply,
       smul_eq_mul] at hi
     fin_cases i <;>
-      · simp only [Matrix.one_apply] at hi
-        norm_num at hi
-        simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
-        linear_combination hi
-  have hrow0_0 : (1 / 2 : ℂ) * v (0, 0) = μ * v (0, 0) := by
-    have hi := congrFun hMv (0, 0)
-    simp only [M, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two,
-      Fin.sum_univ_three, Matrix.map_apply, mvarCompanionMatrix_apply, Pi.smul_apply,
-      smul_eq_mul, Fin.val_zero, ↓reduceIte, h0_diag 0, h0_upper 0 1 (by decide),
-      h0_upper 0 2 (by decide), h1_upper 0 0 (by decide), h1_upper 0 1 (by decide),
-      h1_upper 0 2 (by decide), Complex.ofReal_zero, Complex.ofReal_div, Complex.ofReal_one,
-      Complex.ofReal_ofNat, zero_mul, add_zero] at hi
-    exact hi
-  by_cases hv00 : v (0, 0) ≠ 0
-  · have hμ_eq : μ = 1 / 2 := mul_right_cancel₀ hv00 (by linear_combination -hrow0_0)
-    rw [hμ_eq]; norm_num
-  · push Not at hv00
-    by_cases hv10 : v (1, 0) ≠ 0
-    · have hμ0 : μ = 0 := (mul_eq_zero.mp ((hrow1 0).symm.trans hv00)).resolve_right hv10
-      rw [hμ0, norm_zero]; exact zero_lt_one
-    · push Not at hv10
-      have hrow0_1 : (1 / 2 : ℂ) * v (0, 1) = μ * v (0, 1) := by
-        have hi := congrFun hMv (0, 1)
-        simp only [M, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two,
-          Fin.sum_univ_three, Matrix.map_apply, mvarCompanionMatrix_apply, Pi.smul_apply,
-          smul_eq_mul, Fin.val_zero, ↓reduceIte, hv00, hv10, h0_diag 1,
-          h0_upper 1 2 (by decide), h1_upper 1 1 (by decide), h1_upper 1 2 (by decide),
-          Complex.ofReal_zero, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat,
-          mul_zero, zero_mul, zero_add, add_zero] at hi
-        exact hi
-      by_cases hv01 : v (0, 1) ≠ 0
-      · have hμ_eq : μ = 1 / 2 := mul_right_cancel₀ hv01 (by linear_combination -hrow0_1)
-        rw [hμ_eq]; norm_num
-      · push Not at hv01
-        by_cases hv11 : v (1, 1) ≠ 0
-        · have hμ0 : μ = 0 := (mul_eq_zero.mp ((hrow1 1).symm.trans hv01)).resolve_right hv11
-          rw [hμ0, norm_zero]; exact zero_lt_one
-        · push Not at hv11
-          have hrow0_2 : (1 / 2 : ℂ) * v (0, 2) = μ * v (0, 2) := by
-            have hi := congrFun hMv (0, 2)
-            simp only [M, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two,
-              Fin.sum_univ_three, Matrix.map_apply, mvarCompanionMatrix_apply, Pi.smul_apply,
-              smul_eq_mul, Fin.val_zero, ↓reduceIte, hv00, hv10, hv01, hv11, h0_diag 2,
-              h1_upper 2 2 (by decide), Complex.ofReal_zero, Complex.ofReal_div,
-              Complex.ofReal_one, Complex.ofReal_ofNat, mul_zero, zero_mul, zero_add,
-              add_zero] at hi
-            exact hi
-          by_cases hv02 : v (0, 2) ≠ 0
-          · have hμ_eq : μ = 1 / 2 := mul_right_cancel₀ hv02 (by linear_combination -hrow0_2)
-            rw [hμ_eq]; norm_num
-          · push Not at hv02
-            by_cases hv12 : v (1, 2) ≠ 0
-            · have hμ0 : μ = 0 := (mul_eq_zero.mp ((hrow1 2).symm.trans hv02)).resolve_right hv12
-              rw [hμ0, norm_zero]; exact zero_lt_one
-            · push Not at hv12
-              exfalso; apply hv_ne; ext ⟨p, i⟩; fin_cases p <;> fin_cases i <;> assumption
+      · simp only [Matrix.one_apply] at hi; norm_num at hi
+        simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]; linear_combination hi
+  have hstep : ∀ k ≤ 3,
+      (∀ i : Fin 3, i.val < k → v (0, i) = 0 ∧ v (1, i) = 0) ∨ ‖μ‖ < 1 := by
+    intro k hk
+    induction k with
+    | zero => exact Or.inl fun i hi ↦ absurd hi (Nat.not_lt_zero _)
+    | succ k ih =>
+      rcases ih (Nat.le_of_succ_le hk) with hprev | hlt
+      · let i₀ : Fin 3 := ⟨k, hk⟩
+        have hrow0 : (1 / 2 : ℂ) * v (0, i₀) = μ * v (0, i₀) := by
+          have hi := congrFun hMv (0, i₀)
+          simp only [M, Matrix.mulVec, dotProduct, Fintype.sum_prod_type, Fin.sum_univ_two,
+            Matrix.map_apply, mvarCompanionMatrix_apply, Pi.smul_apply, smul_eq_mul,
+            Fin.val_zero, ↓reduceIte] at hi
+          have hsum0 : (∑ j : Fin 3, (A 0 i₀ j : ℂ) * v (0, j)) = (1 / 2 : ℂ) * v (0, i₀) := by
+            rw [Finset.sum_eq_single i₀]
+            · rw [h0_diag i₀]; norm_num
+            · intro j _ hj; rcases lt_trichotomy j i₀ with h | h | h
+              · rw [(hprev j h).1, mul_zero]
+              · exact absurd h hj
+              · rw [h0_upper i₀ j h, Complex.ofReal_zero, zero_mul]
+            · intro hi₀; exact absurd (Finset.mem_univ i₀) hi₀
+          have hsum1 : (∑ j : Fin 3, (A 1 i₀ j : ℂ) * v (1, j)) = 0 :=
+            Finset.sum_eq_zero fun j _ ↦ by
+              rcases lt_or_ge j i₀ with h | h
+              · rw [(hprev j h).2, mul_zero]
+              · rw [h1_upper i₀ j h, Complex.ofReal_zero, zero_mul]
+          change (∑ j : Fin 3, (A 0 i₀ j : ℂ) * v (0, j)) +
+            (∑ j : Fin 3, (A 1 i₀ j : ℂ) * v (1, j)) = μ * v (0, i₀) at hi
+          rw [hsum0, hsum1, add_zero] at hi; exact hi
+        by_cases hv0 : v (0, i₀) ≠ 0
+        · right; have hμ_eq : μ = 1 / 2 :=
+            mul_right_cancel₀ hv0 (by linear_combination -hrow0)
+          rw [hμ_eq]; norm_num
+        · push Not at hv0
+          by_cases hv1 : v (1, i₀) ≠ 0
+          · right; rw [(mul_eq_zero.mp ((hrow1 i₀).symm.trans hv0)).resolve_right hv1, norm_zero]
+            exact zero_lt_one
+          · push Not at hv1
+            refine Or.inl fun i hi ↦ ?_
+            rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
+            · exact hprev i h
+            · obtain rfl : i = i₀ := Fin.ext h; exact ⟨hv0, hv1⟩
+      · exact Or.inr hlt
+  rcases hstep 3 le_rfl with hall | hlt
+  · exfalso; apply hv_ne; ext ⟨p, i⟩
+    fin_cases p <;> [exact (hall i i.isLt).1; exact (hall i i.isLt).2]
+  · exact hlt
 
 /-- `witnessConfig1Coeff` is eigenvalue-stable (`IsStableMVAR`). -/
 theorem witnessConfig1Coeff_isStable : IsStableMVAR witnessConfig1Coeff := by
@@ -1397,93 +1392,102 @@ theorem witness_validation_nonvacuity :
               0 ∧
             (alg1Seq witnessForwardMatrix SY 0 (lassoNullThreshold witnessForwardMatrix b) L k).s₂ =
               0) ∧
-      (∃ (w v : Fin 2 → EuclideanSpace ℝ (Fin 3)) (trueEdges : Finset (Fin 2 × Fin 2))
-        (SHatExact SHatShifted : Matrix (Fin 2) (Fin 2) ℂ),
-        localizationErrRe w v trueEdges SHatExact = 0 ∧
+      (∃ (w v : Fin 3 → EuclideanSpace ℝ (Fin 3)) (trueEdges : Finset (Fin 3 × Fin 3))
+        (SHatExact SHatShifted : Matrix (Fin 3) (Fin 3) ℂ),
+        SHatExact.IsHermitian ∧ SHatShifted.IsHermitian ∧
+          0 < maxStrictUpperAbs (SHatExact.map Complex.re) ∧
+          0 < maxStrictUpperAbs (SHatExact.map Complex.im) ∧
+          (supraThresholdEdges (SHatExact.map Complex.re)).Nonempty ∧
+          (supraThresholdEdges (SHatExact.map Complex.im)).Nonempty ∧
+          localizationErrRe w v trueEdges SHatExact = 0 ∧
           localizationErrIm w v trueEdges SHatExact = 0 ∧
           0 < localizationErrRe w v trueEdges SHatShifted) := by
   refine ⟨⟨witnessConfig1Coeff_isConfig1, witnessConfig1Coeff_isStable⟩,
     ⟨witnessConfig2Coeff_isConfig2, witnessConfig2Coeff_isStable⟩, ?_, ?_, ?_⟩
-  · let z : Fin 2 → (Fin 3 → ℝ) := fun t i ↦
-      if t = 0 then (if i = 0 then 2 else 1) else 0
+  · let z : Fin 2 → (Fin 3 → ℝ) := fun t i ↦ if t = 0 then (if i = 0 then 2 else 1) else 0
     let freq : Fin 2 → ℝ := fun k ↦ if k = 0 then 10 else 25
-    let S : Fin 2 → Matrix (Fin 3) (Fin 3) ℂ := fun k ↦
-      if k = 0 then 1 else 0
-    refine ⟨z, freq, S, ?_, ?_⟩
-    · intro i j
-      have hnorm_ge1 : ∀ a : Fin 3, 1 ≤ l2SignalNorm (fun t ↦ z t a) := by
-        intro a; rw [l2SignalNorm_def, Fin.sum_univ_two]; fin_cases a <;> simp [z]
-      have hnorm_le2 : ∀ a : Fin 3, l2SignalNorm (fun t ↦ z t a) ≤ 2 := by
-        intro a; rw [l2SignalNorm_def, Fin.sum_univ_two]; fin_cases a <;> simp [z]
-      linarith [hnorm_le2 i, hnorm_ge1 j]
-    · have hbins : alphaBandBins freq = {0} := by
-        ext k; fin_cases k <;> simp [freq] <;> norm_num
+    let S : Fin 2 → Matrix (Fin 3) (Fin 3) ℂ := fun k ↦ if k = 0 then 1 else 0
+    refine ⟨z, freq, S, fun i j ↦ ?_, ?_⟩
+    · have h1 : ∀ a : Fin 3, 1 ≤ l2SignalNorm (fun t ↦ z t a) := fun a ↦ by
+        rw [l2SignalNorm_def, Fin.sum_univ_two]; fin_cases a <;> simp [z]
+      have h2 : ∀ a : Fin 3, l2SignalNorm (fun t ↦ z t a) ≤ 2 := fun a ↦ by
+        rw [l2SignalNorm_def, Fin.sum_univ_two]; fin_cases a <;> simp [z]
+      linarith [h2 i, h1 j]
+    · have hbins : alphaBandBins freq = {0} := by ext k; fin_cases k <;> simp [freq] <;> norm_num
       refine ⟨⟨0, by simp [hbins]⟩, ?_⟩
-      rw [hbins, Finset.card_singleton, Finset.sum_singleton, Fin.sum_univ_two]
-      simp [S]; norm_num
-  · have hG_ne : witnessForwardMatrix ≠ 0 := witnessForwardMatrix_ne_zero
-    obtain ⟨i₀, j₀, hij⟩ : ∃ i₀ j₀, witnessForwardMatrix i₀ j₀ ≠ 0 := by
-      by_contra hall; push Not at hall; apply hG_ne; ext i j; exact hall i j
-    let SY : Matrix (Fin 2) (Fin 2) ℂ :=
-      Matrix.of fun i j : Fin 2 ↦ if i = i₀ ∧ j = i₀ then 1 else 0
-    let L : ℝ := oneStepLipschitz witnessForwardMatrix
-    have hL : 0 < L := witness_oneStepLipschitz_pos
-    let b : EuclideanSpace ℝ ((Fin 2 × Fin 2) ⊕ (Fin 2 × Fin 2)) :=
-      WithLp.toLp 2 (realImagVec SY)
-    have hthr_pos : 0 < lassoNullThreshold witnessForwardMatrix b := by
+      rw [hbins, Finset.card_singleton, Finset.sum_singleton, Fin.sum_univ_two]; simp [S]; norm_num
+  · obtain ⟨i₀, j₀, hij⟩ : ∃ i₀ j₀, witnessForwardMatrix i₀ j₀ ≠ 0 := by
+      by_contra hall; push Not at hall; exact witnessForwardMatrix_ne_zero (Matrix.ext hall)
+    let SY : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j ↦ if i = i₀ ∧ j = i₀ then 1 else 0
+    let L := oneStepLipschitz witnessForwardMatrix
+    let b : EuclideanSpace ℝ ((Fin 2 × Fin 2) ⊕ (Fin 2 × Fin 2)) := WithLp.toLp 2 (realImagVec SY)
+    have hthr : 0 < lassoNullThreshold witnessForwardMatrix b := by
       have hj₀ : ((fwdBlockMatrix witnessForwardMatrix)ᵀ *ᵥ b.ofLp) (Sum.inl (j₀, j₀)) =
           (witnessForwardMatrix i₀ j₀) ^ 2 := by
         fin_cases i₀ <;>
           · simp [fwdBlockMatrix_def, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
               Fintype.sum_prod_type, Fin.sum_univ_two, Matrix.kroneckerMap, b, SY,
-              realImagVec_def]
-            ring
+              realImagVec_def]; ring
       have hle := abs_le_lInfNorm (WithLp.toLp 2 ((fwdBlockMatrix witnessForwardMatrix)ᵀ *ᵥ b.ofLp))
         (Sum.inl (j₀, j₀))
       rw [WithLp.ofLp_toLp, hj₀, abs_sq] at hle
-      have hsq_pos : 0 < (witnessForwardMatrix i₀ j₀) ^ 2 := sq_pos_of_ne_zero hij
+      have hsq : 0 < (witnessForwardMatrix i₀ j₀) ^ 2 := sq_pos_of_ne_zero hij
       rw [lassoNullThreshold_def]; linarith
-    refine ⟨SY, L, hL, hthr_pos, fun k ↦ ?_⟩
-    have hseq := alg1Seq_eq_zero_of_ge_threshold witnessForwardMatrix SY hL le_rfl k
+    refine ⟨SY, L, witness_oneStepLipschitz_pos, hthr, fun k ↦ ?_⟩
+    have hseq := alg1Seq_eq_zero_of_ge_threshold witnessForwardMatrix SY
+      witness_oneStepLipschitz_pos le_rfl k
     exact ⟨hseq.1, hseq.2.1⟩
   · let p₀ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 0, 0]
     let p₁ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![5, 0, 0]
     let p₂ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![0, 5, 0]
-    let v : Fin 2 → EuclideanSpace ℝ (Fin 3) := fun i ↦ if i = 0 then p₀ else p₁
-    let wShifted : Fin 2 → EuclideanSpace ℝ (Fin 3) := fun i ↦ if i = 0 then p₀ else p₂
-    let trueEdges : Finset (Fin 2 × Fin 2) := {(0, 1)}
-    let SHat : Matrix (Fin 2) (Fin 2) ℂ :=
-      Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 1 then 1 else if i = 1 ∧ j = 0 then 1 else 0
-    have hre_zero : localizationErrRe wShifted v trueEdges 0 = 0 := by
-      simp [localizationErrRe_def, localizationErrMatrix_def]
-    have him_zero : localizationErrIm wShifted v trueEdges 0 = 0 := by
-      simp [localizationErrIm_def, localizationErrMatrix_def]
-    have hre_shifted : 0 < localizationErrRe wShifted v trueEdges SHat := by
-      have hpairs : strictUpperPairs 2 = {(0, 1)} := by
-        ext ⟨i, j⟩; fin_cases i <;> fin_cases j <;> simp
-      have hmax : maxStrictUpperAbs (SHat.map Complex.re) = 1 := by
-        simp [maxStrictUpperAbs_def, hpairs, SHat]
-      have hedges : supraThresholdEdges (SHat.map Complex.re) = {(0, 1)} := by
-        ext ⟨i, j⟩
-        fin_cases i <;> fin_cases j <;> simp [edgeThreshold_def, hmax, SHat]; norm_num
-      have hdist_pos : 0 < pairWasserstein2Dist p₀ p₂ p₀ p₁ := by
-        rw [pairWasserstein2Dist_def, Real.sqrt_pos]
-        have h1 : ‖p₀ - p₀‖ ^ 2 + ‖p₂ - p₁‖ ^ 2 = 50 := by
-          rw [sub_self, norm_zero, EuclideanSpace.real_norm_sq_eq]
-          simp [p₂, p₁, Fin.sum_univ_three]; norm_num
-        have h2 : ‖p₀ - p₁‖ ^ 2 + ‖p₂ - p₀‖ ^ 2 = 50 := by
-          rw [EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq]
-          simp [p₀, p₁, p₂, Fin.sum_univ_three]; norm_num
-        rw [h1, h2, min_self]; norm_num
-      rw [localizationErrRe_def, localizationErrMatrix_def, hedges, Finset.sum_singleton, hmax,
-        minPairWasserstein2Dist_def]
-      split_ifs with hne
-      · rw [Finset.inf'_singleton]
-        have h01 : |(SHat.map Complex.re) 0 1| = 1 := by simp [SHat]
-        change (|(SHat.map Complex.re) 0 1| / 1) * pairWasserstein2Dist p₀ p₂ p₀ p₁ > 0
-        rw [h01]; linarith
-      · exact absurd (Finset.singleton_nonempty _) hne
-    exact ⟨wShifted, v, trueEdges, 0, SHat, hre_zero, him_zero, hre_shifted⟩
+    let v : Fin 3 → EuclideanSpace ℝ (Fin 3) := ![p₀, p₁, p₂]
+    let trueEdges : Finset (Fin 3 × Fin 3) := {(0, 1)}
+    let SHatExact : Matrix (Fin 3) (Fin 3) ℂ := Matrix.of fun i j : Fin 3 ↦
+      if i = 0 ∧ j = 1 then 1 + Complex.I else if i = 1 ∧ j = 0 then 1 - Complex.I else 0
+    let SHatShifted : Matrix (Fin 3) (Fin 3) ℂ := Matrix.of fun i j : Fin 3 ↦
+      if i = 0 ∧ j = 2 then 1 else if i = 2 ∧ j = 0 then 1 else 0
+    have hpairs : strictUpperPairs 3 = {(0, 1), (0, 2), (1, 2)} := by decide
+    have hExHerm : SHatExact.IsHermitian := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [SHatExact, sub_eq_add_neg]
+    have hShHerm : SHatShifted.IsHermitian := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [SHatShifted]
+    have hmax_re : maxStrictUpperAbs (SHatExact.map Complex.re) = 1 := by
+      simp [maxStrictUpperAbs_def, hpairs, SHatExact]
+    have hmax_im : maxStrictUpperAbs (SHatExact.map Complex.im) = 1 := by
+      simp [maxStrictUpperAbs_def, hpairs, SHatExact]
+    have hedges_re : supraThresholdEdges (SHatExact.map Complex.re) = {(0, 1)} := by
+      ext ⟨i, j⟩; fin_cases i <;> fin_cases j <;>
+        simp [edgeThreshold_def, hmax_re, SHatExact]; norm_num
+    have hedges_im : supraThresholdEdges (SHatExact.map Complex.im) = {(0, 1)} := by
+      ext ⟨i, j⟩; fin_cases i <;> fin_cases j <;>
+        simp [edgeThreshold_def, hmax_im, SHatExact]; norm_num
+    have hre_zero : localizationErrRe v v trueEdges SHatExact = 0 :=
+      localizationErrRe_zero_of_exact_recovery v v trueEdges SHatExact fun e he ↦
+        ⟨(0, 1), Finset.mem_singleton_self _, Or.inl <| by
+          rw [hedges_re, Finset.mem_singleton] at he; subst he; exact ⟨rfl, rfl⟩⟩
+    have him_zero : localizationErrIm v v trueEdges SHatExact = 0 :=
+      localizationErrIm_zero_of_exact_recovery v v trueEdges SHatExact fun e he ↦
+        ⟨(0, 1), Finset.mem_singleton_self _, Or.inl <| by
+          rw [hedges_im, Finset.mem_singleton] at he; subst he; exact ⟨rfl, rfl⟩⟩
+    have hmax_sh : maxStrictUpperAbs (SHatShifted.map Complex.re) = 1 := by
+      simp [maxStrictUpperAbs_def, hpairs, SHatShifted]
+    have hedges_sh : supraThresholdEdges (SHatShifted.map Complex.re) = {(0, 2)} := by
+      ext ⟨i, j⟩; fin_cases i <;> fin_cases j <;>
+        simp [edgeThreshold_def, hmax_sh, SHatShifted]; norm_num
+    have hdist_pos : 0 < pairWasserstein2Dist p₀ p₂ p₀ p₁ := by
+      rw [pairWasserstein2Dist_def, Real.sqrt_pos, EuclideanSpace.real_norm_sq_eq,
+        EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq,
+        EuclideanSpace.real_norm_sq_eq]
+      simp [p₀, p₁, p₂, Fin.sum_univ_three]
+    have hre_shifted : 0 < localizationErrRe v v trueEdges SHatShifted := by
+      rw [localizationErrRe_def, localizationErrMatrix_def, hedges_sh, Finset.sum_singleton,
+        hmax_sh, minPairWasserstein2Dist_def]
+      simpa [trueEdges, v, SHatShifted] using hdist_pos
+    exact ⟨v, v, trueEdges, SHatExact, SHatShifted, hExHerm, hShHerm,
+      by rw [hmax_re]; norm_num, by rw [hmax_im]; norm_num,
+      by rw [hedges_re]; exact Finset.singleton_nonempty _,
+      by rw [hedges_im]; exact Finset.singleton_nonempty _,
+      hre_zero, him_zero, hre_shifted⟩
 
 end ValidationNonVacuityWitness
 

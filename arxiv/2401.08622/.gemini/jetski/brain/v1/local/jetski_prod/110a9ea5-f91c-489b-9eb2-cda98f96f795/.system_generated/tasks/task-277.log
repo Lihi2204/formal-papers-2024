@@ -1,0 +1,30 @@
+✖ [9308/9324] Building Papers.arxiv_2401_08622.GaussMarkov (3.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2401_08622/GaussMarkov.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2401_08622/GaussMarkov.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2401_08622/GaussMarkov.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2401_08622/GaussMarkov.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2401_08622/GaussMarkov.setup.json --json
+error: Papers/arxiv_2401_08622/GaussMarkov.lean:201:4: Type mismatch: After simplification, term
+  hpos
+ has type
+  0 < dotProduct.{0, u_2} (X *ᵥ z) ((V⁻¹ * X) *ᵥ z)
+but is expected to have type
+  0 < dotProduct.{0, u_3} z ((Xᵀ * V⁻¹ * X) *ᵥ z)
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instLT ↦ 2
+✖ [9316/9324] Building Papers.arxiv_2401_08622.ContinuousDistributions (6.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2401_08622/ContinuousDistributions.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2401_08622/ContinuousDistributions.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2401_08622/ContinuousDistributions.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2401_08622/ContinuousDistributions.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2401_08622/ContinuousDistributions.setup.json --json
+error: Papers/arxiv_2401_08622/ContinuousDistributions.lean:623:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a / ?b / ?c
+in the target expression
+  x / σ * rexp (-((x / σ) ^ 2 / 2)) / σ = x / σ ^ 2 * rexp (-(x ^ 2 / (2 * σ ^ 2)))
+
+case inr.inr
+σ : ℝ
+hσ : 0 < σ
+hwpos : 0 < √2 * σ
+hsq2 : √2 ^ 2 = 2
+x : ℝ
+hx : 0 < x
+⊢ x / σ * rexp (-((x / σ) ^ 2 / 2)) / σ = x / σ ^ 2 * rexp (-(x ^ 2 / (2 * σ ^ 2)))
+Some required targets logged failures:
+- Papers.arxiv_2401_08622.GaussMarkov
+- Papers.arxiv_2401_08622.ContinuousDistributions
+error: build failed

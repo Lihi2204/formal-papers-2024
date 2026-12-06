@@ -55,7 +55,7 @@ complexes `allowedPathComplex G` over an arbitrary field `𝔽`, proved under st
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -92,7 +92,7 @@ lemma omegaBoundary_oscOmegaBasis_pair (K : OrderedSimplicialComplex V) {x y : V
     omegaBoundary 𝔽 K.toPathComplex 0 (oscOmegaBasis 𝔽 K 1 ⟨ElementaryPath.pair x y, hxy⟩) =
       oscOmegaBasis 𝔽 K 0 ⟨ElementaryPath.singleton y, K.singleton_mem y⟩ -
         oscOmegaBasis 𝔽 K 0 ⟨ElementaryPath.singleton x, K.singleton_mem x⟩ := by
-  rw [omegaBoundary_oscOmegaBasis, Fin.sum_univ_two]
+  rw [omegaBoundary_oscOmegaBasis 𝔽 K, Fin.sum_univ_two]
   simp only [Fin.val_zero, pow_zero, one_smul, Fin.val_one, pow_one, neg_one_smul,
     pair_deleteVertex_zero, pair_deleteVertex_one, sub_eq_add_neg]
 
@@ -103,7 +103,7 @@ lemma omegaBoundary_oscOmegaBasis_triple (K : OrderedSimplicialComplex V) {x y z
         oscOmegaBasis 𝔽 K 1 ⟨ElementaryPath.pair x z, by simpa using K.deleteVertex_mem 1 hxyz⟩ +
         oscOmegaBasis 𝔽 K 1
           ⟨ElementaryPath.pair x y, by simpa using K.deleteVertex_mem 2 hxyz⟩ := by
-  rw [omegaBoundary_oscOmegaBasis, Fin.sum_univ_three]; simp [sub_eq_add_neg]
+  rw [omegaBoundary_oscOmegaBasis 𝔽 K, Fin.sum_univ_three]; simp [sub_eq_add_neg]
 
 lemma omegaHomology_sc'_f_apply (P : PathComplex V) (k j : ℕ)
     (x : omegaSubmodule 𝔽 P (k + 1)) :
@@ -273,8 +273,9 @@ noncomputable def evalSingleton (K : OrderedSimplicialComplex V) (u : V) :
 lemma evalSingleton_basis [DecidableEq V] (K : OrderedSimplicialComplex V) (u v : V) :
     evalSingleton 𝔽 K u (oscOmegaBasis 𝔽 K 0 ⟨ElementaryPath.singleton v, K.singleton_mem v⟩) =
       if v = u then 1 else 0 := by
-  simp only [evalSingleton, LinearMap.comp_apply, Submodule.coe_subtype, coe_oscOmegaBasis_apply,
-    Finsupp.lapply_apply, Finsupp.single_apply, ElementaryPath.singleton_inj]
+  simp only [evalSingleton, LinearMap.comp_apply, Submodule.coe_subtype,
+    coe_oscOmegaBasis_apply 𝔽 (K := K), Finsupp.lapply_apply, Finsupp.single_apply,
+    ElementaryPath.singleton_inj]
 
 /-- Euler-characteristic identity for ordered simplicial complexes with `K.simplices 3 = ∅`. -/
 theorem three_term_osc_euler_finrank [Finite V] (K : OrderedSimplicialComplex V)
@@ -404,12 +405,12 @@ section DegreeZeroWCC
 variable (𝔽 : Type v) [Field 𝔽]
 
 @[simp] lemma allowedSubmodule_zero_eq_top {V : Type u} (P : PathComplex V) :
-    allowedSubmodule 𝔽 P 0 = ⊤ := by ext x; simp [P.zero_mem]
+    allowedSubmodule 𝔽 P 0 = ⊤ := by ext x; simp [mem_allowedSubmodule_iff, P.zero_mem]
 lemma omegaSubmodule_zero_eq_top {V : Type u} (P : PathComplex V) :
     omegaSubmodule 𝔽 P 0 = ⊤ := allowedSubmodule_zero_eq_top 𝔽 P
 @[simp] lemma omegaSubmodule_one_eq_allowedSubmodule {V : Type u} (P : PathComplex V) :
     omegaSubmodule 𝔽 P 1 = allowedSubmodule 𝔽 P 1 := by
-  ext c; simp [mem_omegaSubmodule_succ, allowedSubmodule_zero_eq_top]
+  ext c; simp [mem_omegaSubmodule_succ, allowedSubmodule_zero_eq_top 𝔽 P]
 
 /-- On any digraph `G`, `(dFl G).toPathComplex` and `allowedPathComplex G` share `0`-chains. -/
 theorem omegaSubmodule_zero_dFl_eq_allowed {V : Type u} (G : Digraph V) :
@@ -477,6 +478,7 @@ lemma wccChainMap_single {V : Type u} (G : Digraph V) (P : PathComplex V)
     (v : V) (c : 𝔽) :
     wccChainMap 𝔽 G P ⟨Finsupp.single (ElementaryPath.singleton v) c,
       single_mem_allowedSubmodule 𝔽 (P.singleton_mem v) c⟩ = Finsupp.single (G.toWCC v) c := by
+  have _ := P.singleton_mem v
   change Finsupp.mapDomain (fun p : ElementaryPath V 0 ↦ G.toWCC (p 0))
     (Finsupp.single (ElementaryPath.singleton v) c) = _; simp
 
@@ -610,7 +612,7 @@ noncomputable def allowedHomologyZeroLinearEquivWCC {V : Type u} (G : Digraph V)
         (wccChainMap_surjective 𝔽 G (allowedPathComplex G))
 
 /-- Pushforward of weakly connected components along a weak digraph map `f : G₁ → G₂`. -/
-def mapWCC {V₁ : Type u} {V₂ : Type w} {G₁ : Digraph V₁} {G₂ : Digraph V₂} {f : V₁ → V₂}
+@[expose] def mapWCC {V₁ : Type u} {V₂ : Type w} {G₁ : Digraph V₁} {G₂ : Digraph V₂} {f : V₁ → V₂}
     (hf : IsWeakDigraphMap G₁ G₂ f) : G₁.WCC → G₂.WCC :=
   SimpleGraph.ConnectedComponent.lift (fun v ↦ G₂.toWCC (f v)) fun _ _ p _ ↦ by
     clear ‹p.IsPath›

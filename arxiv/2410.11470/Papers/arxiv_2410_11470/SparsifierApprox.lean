@@ -229,8 +229,7 @@ def TraceAllGood (k : ℕ) (tr : SparsifierTrace V) : Prop :=
 
 omit [LinearOrder V] in
 theorem traceAllGood_iff {k : ℕ} (tr : SparsifierTrace V) :
-    TraceAllGood k tr ↔ ∀ t ≤ tr.steps.length, (tr.stateAt t).AllLayersGood k :=
-  Iff.rfl
+    TraceAllGood k tr ↔ ∀ t ≤ tr.steps.length, (tr.stateAt t).AllLayersGood k := by rfl
 
 private theorem runSparsifierStepsPMF_bad_prob_le {k M n : ℕ} (hk : 1 ≤ k) (hM : 1 ≤ M)
     (σ : List (DynamicUpdate V)) (st : SparsifierState V)

@@ -1,8 +1,8 @@
 # Simultaneous and Multiplicative Diophantine Approximation on Missing-Digit Fractals
 
 Lean 4 formalization of Sam Chow and Han Yu, *Simultaneous and multiplicative Diophantine
-approximation on missing-digit fractals* (`arXiv:2412.12070`), exported via the umbrella module
-`Papers.arxiv_2412_12070` (`Papers/arxiv_2412_12070.lean`).
+approximation on missing-digit fractals* (`arXiv:2412.12070v2`), under namespace
+`Papers.arxiv_2412_12070` (`Papers/arxiv_2412_12070/*.lean`).
 
 ## Scope
 
@@ -20,7 +20,7 @@ omitted as background context.
 
 Three source-text discrepancies in `GallagherOnFractals.tex`
 (the omitted $[0, 1]^k$ support hypothesis in Theorem 1.8, the quantifier order of $\varepsilon > 0$
-in Theorem 1.15, and the restriction of Eq. (2.2) to uniform Cantor–Lebesgue measures)
+for Eq. (5.2) in Theorem 1.15, and the restriction of Eq. (2.2) to uniform Cantor–Lebesgue measures)
 are proved via formal counterexamples/sharpness witnesses and sharply repaired; see
 [Formalization Notes](#formalization-notes).
 
@@ -59,8 +59,8 @@ placed in reusable `PaperLib` modules:
 | `ConvergentTheory.lean` | §5.1: Theorem 1.12 (inhomogeneous convergent Khinchin and split inhomogeneous convergent Gallagher) |
 | `HausdorffBound.lean` | §1.2 & §5.3: support counterexamples to Theorem 1.8 (`shiftedCubeLebesgue`), quantitative Hausdorff upper bound for Theorem 1.15, and sharpness of Eq. (5.2) |
 | `InhomJarnikBesicovitch.lean` | §1.5: Mass Transference Principle and Theorem 1.14 (Levesley's inhomogeneous Jarník–Besicovitch theorem) |
-| `RationalCounting.lean` | §1.6 & §5.4: Theorem 1.17 and Corollary 1.18 |
-| `IntrinsicApprox.lean` | §1.6–1.7 & §5.5–5.6: Example 1.19, Theorem 1.20, and Theorem 1.22 |
+| `RationalCounting.lean` | §1.6 & §5.4: Theorem 1.17 and Corollary 1.18 ($\ell^\infty$ metric) |
+| `IntrinsicApprox.lean` | §1.6–1.7 & §5.4–5.6: Euclidean $\ell^2$ variants of Theorem 1.17 and Corollary 1.18, Example 1.19, Theorem 1.20, and Theorem 1.22 |
 | `DivergentTheory.lean` | §5.2: shared admissible-system ETP/VTP divergence bridge and inhomogeneous divergent Khinchin half of Theorem 1.13 |
 | `MainTheorem.lean` | §1.2, §1.4–1.5, §5.2: inhomogeneous divergent Gallagher half of Theorem 1.13, Theorem 1.8, literal Theorem 1.15, and joint non-vacuity witnesses on proper missing-digit measures |
 
@@ -87,7 +87,9 @@ placed in reusable `PaperLib` modules:
   `Papers.arxiv_2412_12070.hausdorffConvThm_exists_eps`.
 - **Theorem 1.17 & Corollary 1.18**:
   `Papers.arxiv_2412_12070.rational_counting_missingDigit`,
-  `Papers.arxiv_2412_12070.counting_rational_points_on_fractal`.
+  `Papers.arxiv_2412_12070.rational_counting_missingDigit_euclid`,
+  `Papers.arxiv_2412_12070.counting_rational_points_on_fractal`,
+  `Papers.arxiv_2412_12070.counting_rational_points_on_fractal_euclid`.
 - **Example 1.19 & Theorem 1.20**:
   `Papers.arxiv_2412_12070.example_sharp_counting_lower`,
   `Papers.arxiv_2412_12070.example_sharp_counting_exists_small_dimH`,
@@ -144,7 +146,8 @@ and the corresponding sharp repair used in the formalization.
   Lebesgue measure `Papers.arxiv_2412_12070.shiftedCubeLebesgue k` on $[2, 3]^k$ is a split
   Borel probability measure (`isSplitMeasure_shiftedCubeLebesgue`) with
   $|\widehat{\mu}(\boldsymbol{\xi})| = |\widehat{\lambda_{[0, 1]^k}}(\boldsymbol{\xi})|$
-  (`norm_integral_stdAddChar_shiftedCubeLebesgue`), hence $\dim_{\ell^1}(\mu) = k$, yet fails both
+  (`norm_integral_stdAddChar_shiftedCubeLebesgue`), hence full-$\mathbb{R}^k$ $\ell^1$ Fourier
+  dimension $k$ (`exists_fullFourierL1Bound_shiftedCubeLebesgue`), yet fails both
   the Khinchin and Gallagher zero–one laws
   (`Papers.arxiv_2412_12070.not_isKhinchinMeasure_shiftedCubeLebesgue`,
   `Papers.arxiv_2412_12070.not_isGallagherMeasure_shiftedCubeLebesgue`).
@@ -164,8 +167,8 @@ and the corresponding sharp repair used in the formalization.
   $n^k (n^{-(t + 1)})^\kappa \ll n (n^{-t})^k$ with $\kappa = \dim_{\ell^1}(\mu)$ requires
   $(t + 1)(k - \kappa) < 1$, i.e., $t < \frac{1}{k - \kappa} - 1$. As
   $\kappa \downarrow k - \frac{k}{k + 1}$, the threshold $\frac{1}{k - \kappa} - 1$ tends to
-  $\frac{1}{k}$, so no single $\varepsilon > 0$ works uniformly across all missing-digit fractals
-  satisfying Eq. (1.3).
+  $\frac{1}{k}$, so no single $\varepsilon > 0$ satisfies Eq. (5.2) uniformly across all
+  missing-digit fractals satisfying Eq. (1.3).
 - **Formal sharpness witness**: In `Papers/arxiv_2412_12070/HausdorffBound.lean`,
   `Papers.arxiv_2412_12070.not_firstTermDominates_of_gt` proves that Eq. (5.2)
   fails for every $t > \frac{1}{k - \kappa} - 1$, and
@@ -174,7 +177,8 @@ and the corresponding sharp repair used in the formalization.
   whose Cantor–Lebesgue measure satisfies Eq. (1.3) while Eq. (5.2)
   fails for $t = \frac{1}{k} + \frac{\varepsilon}{2} < \frac{1}{k} + \varepsilon$.
 - **Repair**: Placing $\exists \varepsilon > 0$ after fixing the missing-digit fractal
-  $\mathcal{K}_{b, \mathcal{D}}$ gives the sharp quantitative bound for all
+  $\mathcal{K}_{b, \mathcal{D}}$ matches the proof's §5.3 threshold and gives the sharp
+  quantitative bound for all
   $0 \le t < \frac{1}{k - \dim_{\ell^1}(\mu_{b, \mathcal{D}})} - 1$
   (`Papers.arxiv_2412_12070.dimH_inhomSimulApproxSet_inter_missingDigitFractal_le`,
   `Papers.arxiv_2412_12070.exists_eps_dimH_inhomSimulApproxSet_inter_missingDigitFractal_le`, and

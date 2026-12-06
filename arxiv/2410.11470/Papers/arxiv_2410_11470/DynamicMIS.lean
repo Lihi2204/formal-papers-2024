@@ -15,8 +15,8 @@ public import Cslib.Probability.PMF
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Data.Finset.SymmDiff
-public import Papers.arxiv_2410_11470.Defs
 import CslibFrontier.Foundations.Data.Finset.SymmDiff
+import Papers.arxiv_2410_11470.Defs
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset

@@ -49,7 +49,7 @@ Appendix A of Ashwin, Newman, and Römer (`arXiv:2405.11680v1`).
   positively invariant strip.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric Set Topology
 open scoped BoundedContinuousFunction ENNReal Topology
@@ -61,19 +61,21 @@ namespace Papers.arxiv_2405_11680
 
 /-- A nonempty compact subset $A \subseteq \mathbb{R} \times \mathbb{S}^1$ is invariant under
 $f$ if $f(A) = A$ (Section 3, line 195). -/
+@[expose]
 def IsInvariantSet (f : ℝ × Circle2Pi → ℝ × Circle2Pi) (A : Set (ℝ × Circle2Pi)) : Prop :=
   A.Nonempty ∧ IsCompact A ∧ f '' A = A
 
 lemma isInvariantSet_def (f : ℝ × Circle2Pi → ℝ × Circle2Pi) (A : Set (ℝ × Circle2Pi)) :
-    IsInvariantSet f A = (A.Nonempty ∧ IsCompact A ∧ f '' A = A) := rfl
+    IsInvariantSet f A = (A.Nonempty ∧ IsCompact A ∧ f '' A = A) := by rfl
 
 /-- A compact subset $S \subseteq \mathbb{R} \times \mathbb{S}^1$ is positively invariant under
-$f$ if $f(S) \subseteq S$ (Appendix A.13, line 1047). -/
+$f$ if $f(S) \subseteq S$ (Appendix A.16, line 1047). -/
+@[expose]
 def IsPosInvariantSet (f : ℝ × Circle2Pi → ℝ × Circle2Pi) (S : Set (ℝ × Circle2Pi)) : Prop :=
   IsCompact S ∧ f '' S ⊆ S
 
 lemma isPosInvariantSet_def (f : ℝ × Circle2Pi → ℝ × Circle2Pi) (S : Set (ℝ × Circle2Pi)) :
-    IsPosInvariantSet f S = (IsCompact S ∧ f '' S ⊆ S) := rfl
+    IsPosInvariantSet f S = (IsCompact S ∧ f '' S ⊆ S) := by rfl
 
 lemma isPosInvariantSet_iff_mapsTo {f : ℝ × Circle2Pi → ℝ × Circle2Pi}
     {S : Set (ℝ × Circle2Pi)} :
@@ -83,12 +85,13 @@ lemma isPosInvariantSet_iff_mapsTo {f : ℝ × Circle2Pi → ℝ × Circle2Pi}
 
 /-- The basin of attraction of $A \subseteq \mathbb{R} \times \mathbb{S}^1$ under $f$: initial
 conditions whose forward trajectory approaches $A$ in distance (Section 3, line 195). -/
+@[expose]
 def basinOfAttraction (f : ℝ × Circle2Pi → ℝ × Circle2Pi) (A : Set (ℝ × Circle2Pi)) :
     Set (ℝ × Circle2Pi) :=
   {p | Tendsto (fun n : ℕ ↦ Metric.infDist (f^[n] p) A) atTop (𝓝 0)}
 
 lemma basinOfAttraction_def (f : ℝ × Circle2Pi → ℝ × Circle2Pi) (A : Set (ℝ × Circle2Pi)) :
-    basinOfAttraction f A = {p | Tendsto (fun n : ℕ ↦ Metric.infDist (f^[n] p) A) atTop (𝓝 0)} :=
+    basinOfAttraction f A = {p | Tendsto (fun n : ℕ ↦ Metric.infDist (f^[n] p) A) atTop (𝓝 0)} := by
   rfl
 
 @[simp, grind =]
@@ -101,6 +104,7 @@ lemma mem_basinOfAttraction_iff {f : ℝ × Circle2Pi → ℝ × Circle2Pi}
 /-- $U$ is uniformly attracted to $A$ under $f$ if $A$ is compact and invariant and there exists
 $\varphi_n \ge 0$ with $\varphi_n \to 0$ bounding $\mathrm{dist}(f^n(p), A) \le \varphi_n$ for
 every $p \in U$ and every $n \ge 0$ (Section 3, line 195). -/
+@[expose]
 def IsUniformlyAttracted (f : ℝ × Circle2Pi → ℝ × Circle2Pi)
     (U A : Set (ℝ × Circle2Pi)) : Prop :=
   IsInvariantSet f A ∧
@@ -112,29 +116,32 @@ lemma isUniformlyAttracted_def (f : ℝ × Circle2Pi → ℝ × Circle2Pi)
     IsUniformlyAttracted f U A =
       (IsInvariantSet f A ∧
         ∃ φ : ℕ → ℝ, (∀ n : ℕ, 0 ≤ φ n) ∧ Tendsto φ atTop (𝓝 0) ∧
-          ∀ p ∈ U, ∀ n : ℕ, Metric.infDist (f^[n] p) A ≤ φ n) := rfl
+          ∀ p ∈ U, ∀ n : ℕ, Metric.infDist (f^[n] p) A ≤ φ n) := by rfl
 
 /-- A local attractor is a compact invariant set admitting a neighborhood $U \in \mathcal{N}^s(A)$
 that is uniformly attracted to $A$ (Section 3, line 195). -/
+@[expose]
 def IsLocalAttractor (f : ℝ × Circle2Pi → ℝ × Circle2Pi) (A : Set (ℝ × Circle2Pi)) : Prop :=
   IsInvariantSet f A ∧ ∃ U : Set (ℝ × Circle2Pi), U ∈ 𝓝ˢ A ∧ IsUniformlyAttracted f U A
 
 lemma isLocalAttractor_def (f : ℝ × Circle2Pi → ℝ × Circle2Pi) (A : Set (ℝ × Circle2Pi)) :
     IsLocalAttractor f A =
-      (IsInvariantSet f A ∧ ∃ U : Set (ℝ × Circle2Pi), U ∈ 𝓝ˢ A ∧ IsUniformlyAttracted f U A) :=
+      (IsInvariantSet f A ∧ ∃ U : Set (ℝ × Circle2Pi), U ∈ 𝓝ˢ A ∧ IsUniformlyAttracted f U A) := by
   rfl
 
 /-- A global attractor is a local attractor whose basin is all of $\mathbb{R} \times \mathbb{S}^1$
 (Section 3, line 195). -/
+@[expose]
 def IsGlobalAttractor (f : ℝ × Circle2Pi → ℝ × Circle2Pi) (A : Set (ℝ × Circle2Pi)) : Prop :=
   IsLocalAttractor f A ∧ basinOfAttraction f A = Set.univ
 
 lemma isGlobalAttractor_def (f : ℝ × Circle2Pi → ℝ × Circle2Pi) (A : Set (ℝ × Circle2Pi)) :
-    IsGlobalAttractor f A = (IsLocalAttractor f A ∧ basinOfAttraction f A = Set.univ) := rfl
+    IsGlobalAttractor f A = (IsLocalAttractor f A ∧ basinOfAttraction f A = Set.univ) := by rfl
 
 /-- An edge state $C$ relative to a basin-boundary set $B$ is a compact invariant subset of $B$
 admitting a neighborhood $U$ of $C$ such that $U \cap B$ is uniformly attracted to $C$ under $f$
 (Section 3, line 207). -/
+@[expose]
 def IsEdgeStateOn (f : ℝ × Circle2Pi → ℝ × Circle2Pi)
     (B C : Set (ℝ × Circle2Pi)) : Prop :=
   IsInvariantSet f C ∧ C ⊆ B ∧
@@ -227,14 +234,14 @@ lemma infDist_prod_univ {S : Set ℝ} (hS : S.Nonempty) (x : ℝ) (θ : Circle2P
 
 /-- The basin of attraction of a probability measure $\mu$ under $f$: initial conditions whose
 empirical occupation measures converge weakly to $\mu$ (Section 3.1, line 247). -/
-def measureBasin (f : ℝ × Circle2Pi → ℝ × Circle2Pi)
+@[expose] def measureBasin (f : ℝ × Circle2Pi → ℝ × Circle2Pi)
     (μ : ProbabilityMeasure (ℝ × Circle2Pi)) : Set (ℝ × Circle2Pi) :=
   {p | Tendsto (fun N : ℕ ↦ occupationProbMeasure (fun n ↦ f^[n] p) N) atTop (𝓝 μ)}
 
 lemma measureBasin_def (f : ℝ × Circle2Pi → ℝ × Circle2Pi)
     (μ : ProbabilityMeasure (ℝ × Circle2Pi)) :
     measureBasin f μ =
-      {p | Tendsto (fun N : ℕ ↦ occupationProbMeasure (fun n ↦ f^[n] p) N) atTop (𝓝 μ)} := rfl
+      {p | Tendsto (fun N : ℕ ↦ occupationProbMeasure (fun n ↦ f^[n] p) N) atTop (𝓝 μ)} := by rfl
 
 @[simp, grind =]
 lemma mem_measureBasin_iff {f : ℝ × Circle2Pi → ℝ × Circle2Pi}
@@ -263,7 +270,7 @@ theorem mem_measureBasin_iff_forall_integral {f : ℝ × Circle2Pi → ℝ × Ci
 
 /-- An invariant probability measure $\mu$ on $\mathbb{R} \times \mathbb{S}^1$ is a physical
 measure for $f$ if its basin of attraction has positive Lebesgue measure (Section 3.1, line 247). -/
-def IsPhysicalMeasure (f : ℝ × Circle2Pi → ℝ × Circle2Pi)
+@[expose] def IsPhysicalMeasure (f : ℝ × Circle2Pi → ℝ × Circle2Pi)
     (μ : ProbabilityMeasure (ℝ × Circle2Pi)) : Prop :=
   MeasurePreserving f (μ : Measure (ℝ × Circle2Pi)) (μ : Measure (ℝ × Circle2Pi)) ∧
     0 < ((volume : Measure ℝ).prod circleProbMeasure) (measureBasin f μ)
@@ -272,7 +279,7 @@ lemma isPhysicalMeasure_def (f : ℝ × Circle2Pi → ℝ × Circle2Pi)
     (μ : ProbabilityMeasure (ℝ × Circle2Pi)) :
     IsPhysicalMeasure f μ =
       (MeasurePreserving f (μ : Measure (ℝ × Circle2Pi)) (μ : Measure (ℝ × Circle2Pi)) ∧
-        0 < ((volume : Measure ℝ).prod circleProbMeasure) (measureBasin f μ)) := rfl
+        0 < ((volume : Measure ℝ).prod circleProbMeasure) (measureBasin f μ)) := by rfl
 
 lemma prod_volume_pos_iff_prod_circleProbMeasure_pos (S : Set (ℝ × Circle2Pi)) :
     0 < ((volume : Measure ℝ).prod (volume : Measure Circle2Pi)) S ↔
@@ -292,7 +299,7 @@ lemma skewMap_invariant_compl_closedRangeBox_eq_zero {α : ℝ} (hα : 0 < α) {
     {μ : Measure (ℝ × Circle2Pi)} (hmp : MeasurePreserving (skewMap α β σ) μ μ) :
     μ (closedRangeBox α β σ)ᶜ = 0 := by
   have hm : MeasurableSet (closedRangeBox α β σ)ᶜ :=
-    (isClosed_Icc.prod isClosed_univ).measurableSet.compl
+    (isCompact_closedRangeBox α β σ).isClosed.measurableSet.compl
   rw [← hmp.map_eq, Measure.map_apply (measurable_skewMap α β σ) hm]
   have hpre : skewMap α β σ ⁻¹' (closedRangeBox α β σ)ᶜ = ∅ := by
     ext p
@@ -305,7 +312,7 @@ lemma skewMap_invariant_compl_closedRangeBox_eq_zero {α : ℝ} (hα : 0 < α) {
 lemma support_subset_closedRangeBox_of_measurePreserving {α : ℝ} (hα : 0 < α) {β σ : ℝ}
     {μ : Measure (ℝ × Circle2Pi)} (hmp : MeasurePreserving (skewMap α β σ) μ μ) :
     μ.support ⊆ closedRangeBox α β σ :=
-  Measure.support_subset_of_isClosed (isClosed_Icc.prod isClosed_univ)
+  Measure.support_subset_of_isClosed (isCompact_closedRangeBox α β σ).isClosed
     (ae_iff.mpr (skewMap_invariant_compl_closedRangeBox_eq_zero hα hmp))
 
 /-- Every `skewMap α β σ`-invariant measure ($\alpha > 0$) has compact topological support. -/
@@ -321,7 +328,7 @@ noncomputable def fiberLE (α : ℝ) (μ : Measure (ℝ × Circle2Pi)) : ℝ :=
   ∫ p : ℝ × Circle2Pi, Real.log (fiberDeriv α p.1) ∂μ
 
 lemma fiberLE_def (α : ℝ) (μ : Measure (ℝ × Circle2Pi)) :
-    fiberLE α μ = ∫ p : ℝ × Circle2Pi, Real.log (fiberDeriv α p.1) ∂μ := rfl
+    fiberLE α μ = ∫ p : ℝ × Circle2Pi, Real.log (fiberDeriv α p.1) ∂μ := by rfl
 
 lemma integrable_log_fiberDeriv_of_measurePreserving {α : ℝ} (hα : 0 < α) {β σ : ℝ}
     {μ : Measure (ℝ × Circle2Pi)} [IsProbabilityMeasure μ]
@@ -360,8 +367,9 @@ theorem ae_tendsto_deriv_fiberIter_eq_fiberLE {α : ℝ} (hα : 0 < α) {β σ :
 
 @[simp]
 lemma conjInvolution_conjInvolution (p : ℝ × Circle2Pi) :
-    conjInvolution (conjInvolution p) = p :=
-  conjInvolution.left_inv p
+    conjInvolution (conjInvolution p) = p := by
+  rcases p with ⟨x, θ⟩
+  simp [conjInvolution_apply, add_assoc]
 
 lemma conjInvolution_image_conjInvolution (S : Set (ℝ × Circle2Pi)) :
     conjInvolution '' (conjInvolution '' S) = S := by
@@ -455,18 +463,20 @@ abbrev Theta : Type := BilateralExtension triplingMap
 /-- Left shift $\tilde{g} : \Theta \to \Theta$ on two-sided $g$-orbits. -/
 noncomputable def thetaShift : Theta → Theta := bilateralShift triplingMap
 
-lemma thetaShift_def : thetaShift = bilateralShift triplingMap := rfl
+lemma thetaShift_def : thetaShift = bilateralShift triplingMap := by rfl
 
 @[simp, grind =]
 lemma thetaShift_apply_val (θ : Theta) (k : ℤ) :
-    (thetaShift θ).1 k = θ.1 (k + 1) := rfl
+    (thetaShift θ).1 k = θ.1 (k + 1) := by rfl
 
 /-- Unique shift-invariant probability measure $\tilde{\mathbb{P}}$ on $\Theta$ whose
 coordinate marginals equal $\mathbb{P}$. -/
+@[expose]
 noncomputable def thetaProbMeasure : Measure Theta :=
   bilateralExtensionMeasure measurePreserving_triplingMap
 
 /-- Bundled shift-invariant probability measure $\tilde{\mathbb{P}}$ on $\Theta$. -/
+@[expose]
 noncomputable def thetaProb : ProbabilityMeasure Theta :=
   ⟨thetaProbMeasure, isProbabilityMeasure_bilateralExtensionMeasure measurePreserving_triplingMap⟩
 
@@ -518,14 +528,14 @@ noncomputable def constZeroTheta : Theta :=
   ⟨fun _ ↦ (0 : Circle2Pi), fun _ ↦ triplingMap_zero⟩
 
 @[simp]
-lemma constZeroTheta_apply (k : ℤ) : constZeroTheta.1 k = (0 : Circle2Pi) := rfl
+lemma constZeroTheta_apply (k : ℤ) : constZeroTheta.1 k = (0 : Circle2Pi) := by rfl
 
 /-- Constant two-sided orbit at the fixed point $\pi \in \mathbb{S}^1$. -/
 noncomputable def constCirclePiTheta : Theta :=
   ⟨fun _ ↦ circlePi, fun _ ↦ triplingMap_circlePi⟩
 
 @[simp]
-lemma constCirclePiTheta_apply (k : ℤ) : constCirclePiTheta.1 k = circlePi := rfl
+lemma constCirclePiTheta_apply (k : ℤ) : constCirclePiTheta.1 k = circlePi := by rfl
 
 instance instNonemptyTheta : Nonempty Theta := ⟨constZeroTheta⟩
 
@@ -580,7 +590,8 @@ private lemma measurePreserving_triplingMap_map_snd {α β σ : ℝ}
     MeasurePreserving triplingMap (μ.map Prod.snd) (μ.map Prod.snd) := by
   refine ⟨measurable_triplingMap, ?_⟩
   rw [Measure.map_map measurable_triplingMap measurable_snd]
-  have hcomp : triplingMap ∘ Prod.snd = Prod.snd ∘ skewMap α β σ := rfl
+  have hcomp : triplingMap ∘ Prod.snd = Prod.snd ∘ skewMap α β σ := by
+    ext p; simp [skewMap_def]
   rw [hcomp, ← Measure.map_map measurable_snd (measurable_skewMap α β σ), hmp.map_eq]
 
 /-- For any `skewMap α β σ`-invariant probability measure `μ` with `θ`-marginal `ℙ`, the
@@ -637,7 +648,7 @@ private lemma ae_ergodic_and_marginal_ergodicMixingMeasure {α β σ : ℝ}
       measurePreserving_triplingMap hbary hae_erg'
   have hπ'_dirac : π' = Measure.dirac circleProb := by
     rw [hπ'_eq, ProbabilityTheory.ergodicMixingMeasure_eq_dirac_of_ergodic ergodic_triplingMap]
-    exact congrArg Measure.dirac (ProbabilityMeasure.toMeasure_injective rfl)
+    exact congrArg Measure.dirac (ProbabilityMeasure.toMeasure_injective coe_circleProb.symm)
   have hae_dirac : ∀ᵐ Q : ProbabilityMeasure Circle2Pi ∂π', Q = circleProb := by
     refine ProbabilityMeasure.ae_eq_of_forall_apply_ae_eq (ν := fun Q ↦ Q)
       (ν' := fun _ ↦ circleProb) fun s hs ↦ ?_
@@ -651,10 +662,11 @@ private lemma ae_ergodic_and_marginal_ergodicMixingMeasure {α β σ : ℝ}
       (P : Measure (ℝ × Circle2Pi)).map Prod.snd = circleProbMeasure := by
     have h1 := ae_of_ae_map hproj_meas.aemeasurable hae_dirac
     filter_upwards [h1] with P hP
-    exact congrArg ProbabilityMeasure.toMeasure hP
+    have hP' := congrArg ProbabilityMeasure.toMeasure hP
+    simpa [proj, ProbabilityMeasure.toMeasure_map, coe_circleProb] using hP'
   exact hae_erg.and hae_marg
 
-/-- **Lemma A.1 (`lemma:App_ergdec`), Part 1**: If there exists a $G_{\beta,\sigma}$-invariant
+/-- **Lemma 1 (`lemma:App_ergdec`), Part 1**: If there exists a $G_{\beta,\sigma}$-invariant
 probability measure with $\theta$-marginal $\mathbb{P}$ assigning full measure to a Borel set $A$,
 then there exists a $G_{\beta,\sigma}$-ergodic invariant probability measure with $\theta$-marginal
 $\mathbb{P}$ assigning full measure to $A$. -/
@@ -689,7 +701,7 @@ theorem exists_ergodic_invariant_of_invariant {α β σ : ℝ}
       tsub_zero]
   exact ⟨P, hErg, hPmarg, hPA⟩
 
-/-- **Lemma A.1 (`lemma:App_ergdec`), Part 2**: If there exist two distinct
+/-- **Lemma 1 (`lemma:App_ergdec`), Part 2**: If there exist two distinct
 $G_{\beta,\sigma}$-invariant probability measures with $\theta$-marginal $\mathbb{P}$ both assigning
 full measure to a Borel set $A$, then there exist two distinct $G_{\beta,\sigma}$-ergodic
 invariant probability measures with $\theta$-marginal $\mathbb{P}$ assigning full measure to $A$. -/
@@ -769,7 +781,7 @@ private lemma eq_of_mapClusterPt_of_tendsto {α Z Y : Type*} [TopologicalSpace Z
   obtain ⟨a, haU, haV⟩ := (hfreq.and_eventually hV_ev).exists
   exact Set.disjoint_left.mp hUV haU haV
 
-/-- **Random Krylov–Bogolyubov Theorem** (Crauel Corollary 6.13, Section A.13 line 1065):
+/-- **Random Krylov–Bogolyubov Theorem** (Crauel Corollary 6.13, Appendix A.16 line 1065):
 for any compact positively invariant strip $K = [a, b] \times \mathbb{S}^1$ ($a \le b$) under
 `skewMap α β σ`, there exists an ergodic `skewMap α β σ`-invariant probability measure $\mu$
 with $\theta$-marginal $\mathbb{P}$ assigning full measure $1$ to $K$. -/
@@ -806,7 +818,8 @@ theorem exists_ergodic_invariant_supported_in_box {α β σ a b : ℝ} (hab : a 
   have hμK_map : MapClusterPt μK atTop avgProb := hμK_pt
   let projK : K → Circle2Pi := Prod.snd ∘ Subtype.val
   have hprojK_cont : Continuous projK := continuous_snd.comp continuous_subtype_val
-  have hGK_semi_proj : Semiconj projK GK triplingMap := fun _ ↦ rfl
+  have hGK_semi_proj : Semiconj projK GK triplingMap := fun x ↦ by
+    simp [projK, GK, skewMap_def]
   have hGK_iter_semi_proj (n : ℕ) : Semiconj projK (GK^[n]) (triplingMap^[n]) :=
     hGK_semi_proj.iterate_right n
   have hmarg_avg (N : ℕ) : (avgProb N).map projK = circleProb := by
@@ -823,7 +836,8 @@ theorem exists_ergodic_invariant_supported_in_box {α β σ a b : ℝ} (hab : a 
       have hν₀_proj : (ν₀ : Measure K).map projK = circleProbMeasure := by
         have hid : projK ∘ s₀ = id := by ext θ; rfl
         calc (ν₀ : Measure K).map projK
-            = (circleProbMeasure.map s₀).map projK := rfl
+            = (circleProbMeasure.map s₀).map projK := by
+              rw [ProbabilityMeasure.toMeasure_map, coe_circleProb]
           _ = circleProbMeasure.map (projK ∘ s₀) :=
               Measure.map_map hprojK_cont.measurable hs₀_cont.measurable
           _ = circleProbMeasure := by rw [hid, Measure.map_id]
@@ -932,8 +946,8 @@ theorem exists_ergodic_invariant_supported_in_box {α β σ a b : ℝ} (hab : a 
     rw [hμK_eq]
   have hmarg₀ : μ₀.map Prod.snd = circleProbMeasure := by
     rw [Measure.map_map measurable_snd measurable_subtype_coe]
-    change (μK : Measure K).map projK = circleProbMeasure
-    exact congrArg ProbabilityMeasure.toMeasure hμK_marg
+    have h1 := congrArg ProbabilityMeasure.toMeasure hμK_marg
+    simpa [projK, ProbabilityMeasure.toMeasure_map, coe_circleProb] using h1
   have hfull₀ : μ₀ K = 1 := by
     rw [Measure.map_apply measurable_subtype_coe hK_cpt.measurableSet,
       Subtype.coe_preimage_self, measure_univ]

@@ -42,11 +42,10 @@ Scaling Laws of Multi-RIS Aided Systems"*, `arXiv:2410.13089v1`, under standard 
 ## Source correspondence
 
 * `main.tex`, Section II (line 131, reciprocity): `isSymmetric_toMatrix_iff`.
-* `main.tex`, Section III (lines 140–171, Fig. 1, Assumptions 1–2, Eq. (3) `\label{eq:H1}`):
+* `main.tex`, Section III (lines 140–171, Fig. 1, Assumptions 1–2, Eq. (3)):
   `channel_eq_of_circuit`, `existsUnique_circuit_solution`, `circuit_solution_voltages`.
-* `main.tex`, Section III (lines 173–275, Assumptions 3–6, Eqs. (6)–(7) `\label{eq:H2}`, Eq. (8),
-  Proposition 1 `\label{pro}` / Eq. (9) `\label{eq:M}` / Eqs. (10)–(11) `\label{eq:N}`,
-  Eq. (12) `\label{eq:pro2}`, Eq. (13) `\label{eq:H3}`): `channelOfImpedance_eq_sum`,
+* `main.tex`, Section III (lines 173–275, Assumptions 3–6, Eqs. (6)–(8), Proposition 1,
+  Eqs. (9)–(13)): `channelOfImpedance_eq_sum`,
   `channelOfImpedance_eq_corner`, `zII_eq_blockLowerBidiagonal`,
   `risSumImpedance_eq_blockLowerBidiagonal`, `proposition_one_blockLowerBidiagonal_inv`,
   `proposition_one_prodBlock_inv`, `inv_risSumImpedance_corner_eq`,

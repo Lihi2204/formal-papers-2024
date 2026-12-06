@@ -21,7 +21,7 @@ Formal counterexamples, repaired finite-sum bilinear saddle-point theorems, and 
 intended-domain `MARINA` instantiations anchored to `arxiv.tex`
 (`arXiv:2412.14935v1`):
 
-1. **Omitted stepsize upper bound in Lemma 2 (`\label{lem:2}`, `arxiv.tex:391-395`)**: the lemma
+1. **Omitted stepsize upper bound in Lemma 2 (`arxiv.tex:391-395`)**: the lemma
    omits the stepsize condition $\gamma < \frac{1}{\ell (1 + \alpha / n)}$. For both
    $\gamma > \frac{1}{\ell (1 + \alpha / n)}$ and the boundary value
    $\gamma = \frac{1}{\ell (1 + \alpha / n)}$, every standing and local assumption holds while the
@@ -49,74 +49,76 @@ intended-domain `MARINA` instantiations anchored to `arxiv.tex`
 
 ## Main declarations
 
-- `Optimization.MarinaVI.erratum1_lemma2_counterexample`
-- `Optimization.MarinaVI.erratum1_lemma2_boundary_counterexample`
-- `Optimization.MarinaVI.erratum2_bilinear_cocoercivity_counterexample`
-- `Optimization.MarinaVI.erratum3_bilinear_lipschitz_counterexample`
-- `Optimization.MarinaVI.bilinearFiniteSumObj`, `Optimization.MarinaVI.bilinearFiniteSumObj_def`,
-  `Optimization.MarinaVI.bilinearFiniteSumObj_eq_avg`,
-  `Optimization.MarinaVI.bilinearFiniteSumGrad`, `Optimization.MarinaVI.bilinearFiniteSumGrad_def`,
-  `Optimization.MarinaVI.bilinearFiniteSumGrad_eq_avg`,
-  `Optimization.MarinaVI.finiteSumOp_matrixBilinearSaddleOp_eq_avg`,
-  `Optimization.MarinaVI.hasGradientAt_bilinearFiniteSumObj_fst`,
-  `Optimization.MarinaVI.hasGradientAt_bilinearFiniteSumObj_snd`,
-  `Optimization.MarinaVI.hasGradientAt_bilinearFiniteSumObj`,
-  `Optimization.MarinaVI.strongConvexOn_bilinearFiniteSumObj_fst`,
-  `Optimization.MarinaVI.strongConvexOn_neg_bilinearFiniteSumObj_snd`,
-  `Optimization.MarinaVI.isSaddlePointOn_univ_iff_bilinearFiniteSum_eq_zero`,
-  `Optimization.MarinaVI.norm_bilinearFiniteSumGrad_sub_sq_eq`,
-  `Optimization.MarinaVI.lipschitzWith_bilinearFiniteSumGrad`,
-  `Optimization.MarinaVI.lipschitzWith_finiteSumOp_matrixBilinearSaddleOp`,
-  `Optimization.MarinaVI.isCocoercive_finiteSumOp_matrixBilinearSaddleOp`,
-  `Optimization.MarinaVI.local_cocoercive_matrixBilinearSaddleOp`,
-  `Optimization.MarinaVI.section6_sharpness_for_arbitrary_matrices`,
-  `Optimization.MarinaVI.section6_marina_bilinear_witness`,
-  `Optimization.MarinaVI.remark_1_randK_minimization_witness`.
+- `Papers.arxiv_2412_14935.erratum1_lemma2_counterexample`
+- `Papers.arxiv_2412_14935.erratum1_lemma2_boundary_counterexample`
+- `Papers.arxiv_2412_14935.erratum2_bilinear_cocoercivity_counterexample`
+- `Papers.arxiv_2412_14935.erratum3_bilinear_lipschitz_counterexample`
+- `Papers.arxiv_2412_14935.bilinearFiniteSumObj`,
+  `Papers.arxiv_2412_14935.bilinearFiniteSumObj_def`,
+  `Papers.arxiv_2412_14935.bilinearFiniteSumObj_eq_avg`,
+  `Papers.arxiv_2412_14935.bilinearFiniteSumGrad`,
+  `Papers.arxiv_2412_14935.bilinearFiniteSumGrad_def`,
+  `Papers.arxiv_2412_14935.bilinearFiniteSumGrad_eq_avg`,
+  `Papers.arxiv_2412_14935.finiteSumOp_matrixBilinearSaddleOp_eq_avg`,
+  `Papers.arxiv_2412_14935.hasGradientAt_bilinearFiniteSumObj_fst`,
+  `Papers.arxiv_2412_14935.hasGradientAt_bilinearFiniteSumObj_snd`,
+  `Papers.arxiv_2412_14935.hasGradientAt_bilinearFiniteSumObj`,
+  `Papers.arxiv_2412_14935.strongConvexOn_bilinearFiniteSumObj_fst`,
+  `Papers.arxiv_2412_14935.strongConvexOn_neg_bilinearFiniteSumObj_snd`,
+  `Papers.arxiv_2412_14935.isSaddlePointOn_univ_iff_bilinearFiniteSum_eq_zero`,
+  `Papers.arxiv_2412_14935.norm_bilinearFiniteSumGrad_sub_sq_eq`,
+  `Papers.arxiv_2412_14935.lipschitzWith_bilinearFiniteSumGrad`,
+  `Papers.arxiv_2412_14935.lipschitzWith_finiteSumOp_matrixBilinearSaddleOp`,
+  `Papers.arxiv_2412_14935.isCocoercive_finiteSumOp_matrixBilinearSaddleOp`,
+  `Papers.arxiv_2412_14935.local_cocoercive_matrixBilinearSaddleOp`,
+  `Papers.arxiv_2412_14935.section6_sharpness_for_arbitrary_matrices`,
+  `Papers.arxiv_2412_14935.section6_marina_bilinear_witness`,
+  `Papers.arxiv_2412_14935.remark_1_randK_minimization_witness`.
 
 ## Source correspondence
 
 Anchored to `arxiv.tex` (`arXiv:2412.14935v1`):
 
-- `\label{lem:2}` (`arxiv.tex:391-395`):
-  `Optimization.MarinaVI.erratum1_lemma2_counterexample`,
-  `Optimization.MarinaVI.erratum1_lemma2_boundary_counterexample`.
+- Lemma 2 (`arxiv.tex:391-395`):
+  `Papers.arxiv_2412_14935.erratum1_lemma2_counterexample`,
+  `Papers.arxiv_2412_14935.erratum1_lemma2_boundary_counterexample`.
 - Section 6 analytical finite-sum bilinear saddle-point setup (`arxiv.tex:535-542`):
-  `Optimization.MarinaVI.bilinearFiniteSumObj`,
-  `Optimization.MarinaVI.bilinearFiniteSumGrad`,
-  `Optimization.MarinaVI.bilinearFiniteSumObj_eq_avg`,
-  `Optimization.MarinaVI.finiteSumOp_matrixBilinearSaddleOp_eq_avg`,
-  `Optimization.MarinaVI.hasGradientAt_bilinearFiniteSumObj`,
-  `Optimization.MarinaVI.strongConvexOn_bilinearFiniteSumObj_fst`,
-  `Optimization.MarinaVI.strongConvexOn_neg_bilinearFiniteSumObj_snd`,
-  `Optimization.MarinaVI.isSaddlePointOn_univ_iff_bilinearFiniteSum_eq_zero`,
-  `Optimization.MarinaVI.section6_marina_bilinear_witness`,
-  `Optimization.MarinaVI.remark_1_randK_minimization_witness`.
+  `Papers.arxiv_2412_14935.bilinearFiniteSumObj`,
+  `Papers.arxiv_2412_14935.bilinearFiniteSumGrad`,
+  `Papers.arxiv_2412_14935.bilinearFiniteSumObj_eq_avg`,
+  `Papers.arxiv_2412_14935.finiteSumOp_matrixBilinearSaddleOp_eq_avg`,
+  `Papers.arxiv_2412_14935.hasGradientAt_bilinearFiniteSumObj`,
+  `Papers.arxiv_2412_14935.strongConvexOn_bilinearFiniteSumObj_fst`,
+  `Papers.arxiv_2412_14935.strongConvexOn_neg_bilinearFiniteSumObj_snd`,
+  `Papers.arxiv_2412_14935.isSaddlePointOn_univ_iff_bilinearFiniteSum_eq_zero`,
+  `Papers.arxiv_2412_14935.section6_marina_bilinear_witness`,
+  `Papers.arxiv_2412_14935.remark_1_randK_minimization_witness`.
 - Section 6 cocoercivity constant (`arxiv.tex:541`):
-  `Optimization.MarinaVI.erratum2_bilinear_cocoercivity_counterexample`,
-  `Optimization.MarinaVI.isCocoercive_finiteSumOp_matrixBilinearSaddleOp`,
-  `Optimization.MarinaVI.local_cocoercive_matrixBilinearSaddleOp`,
-  `Optimization.MarinaVI.section6_sharpness_for_arbitrary_matrices`.
+  `Papers.arxiv_2412_14935.erratum2_bilinear_cocoercivity_counterexample`,
+  `Papers.arxiv_2412_14935.isCocoercive_finiteSumOp_matrixBilinearSaddleOp`,
+  `Papers.arxiv_2412_14935.local_cocoercive_matrixBilinearSaddleOp`,
+  `Papers.arxiv_2412_14935.section6_sharpness_for_arbitrary_matrices`.
 - Section 6 smoothness / Lipschitz constant (`arxiv.tex:539`):
-  `Optimization.MarinaVI.erratum3_bilinear_lipschitz_counterexample`,
-  `Optimization.MarinaVI.lipschitzWith_bilinearFiniteSumGrad`,
-  `Optimization.MarinaVI.lipschitzWith_finiteSumOp_matrixBilinearSaddleOp`,
-  `Optimization.MarinaVI.section6_sharpness_for_arbitrary_matrices`.
+  `Papers.arxiv_2412_14935.erratum3_bilinear_lipschitz_counterexample`,
+  `Papers.arxiv_2412_14935.lipschitzWith_bilinearFiniteSumGrad`,
+  `Papers.arxiv_2412_14935.lipschitzWith_finiteSumOp_matrixBilinearSaddleOp`,
+  `Papers.arxiv_2412_14935.section6_sharpness_for_arbitrary_matrices`.
 
 ## Formalization Notes
 
-- `\label{lem:2}` (`arxiv.tex:391-395`): omits $\gamma < \frac{1}{\ell (1 + \alpha / n)}$.
+- Lemma 2 (`arxiv.tex:391-395`): omits $\gamma < \frac{1}{\ell (1 + \alpha / n)}$.
 - Section 6 (`arxiv.tex:541`): writes $\ell = \|A\|_2^2 / \lambda$ instead of
   $\ell = \lambda + \|A\|_2^2 / \lambda$.
 - Section 6 (`arxiv.tex:539`): writes $L = \|A\|_2$ instead of
   $L = \sqrt{\lambda^2 + \|A\|_2^2}$.
 -/
 
-@[expose] public section
+public section
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory Optimization
 open scoped InnerProductSpace Matrix NNReal
 
-namespace Optimization.MarinaVI
+namespace Papers.arxiv_2412_14935
 
 /-! ### Helper Lemmas for Lemma 2 Counterexamples -/
 
@@ -175,9 +177,9 @@ private lemma integral_erratum1_lhs (γ : ℝ) :
   simp_rw [hint]
   rw [integral_const, probReal_univ, one_smul]
 
-/-! ### Erratum 1: Lemma 2 Counterexamples (`\label{lem:2}`, `arxiv.tex:391-395`) -/
+/-! ### Erratum 1: Lemma 2 Counterexamples (`arxiv.tex:391-395`) -/
 
-/-- Counterexample to the unguarded statement of Lemma 2 (`\label{lem:2}`, `arxiv.tex:391-395`):
+/-- Counterexample to the unguarded statement of Lemma 2 (`arxiv.tex:391-395`):
 for $H = \mathbb{R}$, $n = 1$, $F_0(z) = z$, the Rademacher compressor under `fairCoinMeasure`,
 $\ell = \mu = \alpha = 1$, $z_0 \equiv 1$, $\gamma = 1$, and $K = 1$, all standing and local
 assumptions hold simultaneously while the claimed upper bound reverses (`RHS = -2 < 1 = LHS`). -/
@@ -225,8 +227,8 @@ theorem erratum1_lemma2_counterexample :
     memLp_const 1, hrhs, hlhs, ?_⟩
   linarith
 
-/-- Boundary counterexample to the unguarded statement of Lemma 2 (`\label{lem:2}`,
-`arxiv.tex:391-395`) at $\gamma = 2^{-1} = \frac{1}{\ell (1 + \alpha / n)}$: all standing and
+/-- Boundary counterexample to the unguarded statement of Lemma 2 (`arxiv.tex:391-395`) at
+$\gamma = 2^{-1} = \frac{1}{\ell (1 + \alpha / n)}$: all standing and
 local assumptions hold while the denominator $1 - \gamma \ell (1 + \alpha / n)$ vanishes and the
 left-hand side equals $4^{-1} > 0$. -/
 theorem erratum1_lemma2_boundary_counterexample :
@@ -521,12 +523,13 @@ section Section6Repaired
 /-- Section 6 finite-sum bilinear saddle-point objective
 $g(x, y) = \frac{1}{n} \sum_{i=1}^n [x^\top A_i y + a_i^\top x + b_i^\top y +
 \frac{\lambda}{2} \|x\|^2 - \frac{\lambda}{2} \|y\|^2]$. -/
+@[expose]
 noncomputable def bilinearFiniteSumObj {n d : ℕ}
     (A : Fin n → Matrix (Fin d) (Fin d) ℝ) (a b : Fin n → EuclideanSpace ℝ (Fin d))
     (lam : ℝ) (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, Optimization.matrixBilinearSaddleObj (A i) (a i) (b i) lam x y
 
-/-- Definitional unfolding of `Optimization.MarinaVI.bilinearFiniteSumObj`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.bilinearFiniteSumObj`. -/
 theorem bilinearFiniteSumObj_def {n d : ℕ}
     (A : Fin n → Matrix (Fin d) (Fin d) ℝ) (a b : Fin n → EuclideanSpace ℝ (Fin d))
     (lam : ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
@@ -535,8 +538,9 @@ theorem bilinearFiniteSumObj_def {n d : ℕ}
   rfl
 
 /-- Full gradient $\nabla g(x, y) = (\nabla_x g(x, y), \nabla_y g(x, y))$ of
-`Optimization.MarinaVI.bilinearFiniteSumObj` on
+`Papers.arxiv_2412_14935.bilinearFiniteSumObj` on
 `WithLp 2 (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d))`. -/
+@[expose]
 noncomputable def bilinearFiniteSumGrad {n d : ℕ}
     (A : Fin n → Matrix (Fin d) (Fin d) ℝ) (a b : Fin n → EuclideanSpace ℝ (Fin d))
     (lam : ℝ) (z : WithLp 2 (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d))) :
@@ -545,7 +549,7 @@ noncomputable def bilinearFiniteSumGrad {n d : ℕ}
     ((n : ℝ)⁻¹ • ∑ i : Fin n, (WithLp.toLp 2 (A i *ᵥ z.snd.ofLp) + a i + lam • z.fst),
      (n : ℝ)⁻¹ • ∑ i : Fin n, (WithLp.toLp 2 ((A i)ᵀ *ᵥ z.fst.ofLp) + b i - lam • z.snd))
 
-/-- Definitional unfolding of `Optimization.MarinaVI.bilinearFiniteSumGrad`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.bilinearFiniteSumGrad`. -/
 theorem bilinearFiniteSumGrad_def {n d : ℕ}
     (A : Fin n → Matrix (Fin d) (Fin d) ℝ) (a b : Fin n → EuclideanSpace ℝ (Fin d))
     (lam : ℝ) (z : WithLp 2 (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d))) :
@@ -603,7 +607,7 @@ private lemma inv_smul_sum_const_vec {E : Type*} [AddCommMonoid E] [Module ℝ E
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℝ,
     smul_smul, inv_mul_cancel₀ hn_ne, one_smul]
 
-/-- For `0 < n`, `Optimization.MarinaVI.bilinearFiniteSumObj` reduces to
+/-- For `0 < n`, `Papers.arxiv_2412_14935.bilinearFiniteSumObj` reduces to
 `Optimization.matrixBilinearSaddleObj` evaluated at the averaged parameters
 `(n⁻¹ • ∑ i, A i, n⁻¹ • ∑ i, a i, n⁻¹ • ∑ i, b i)`. -/
 theorem bilinearFiniteSumObj_eq_avg {n d : ℕ} (hn : 0 < n)
@@ -660,7 +664,7 @@ theorem finiteSumOp_matrixBilinearSaddleOp_eq_avg {n d : ℕ} (hn : 0 < n)
       smul_add, Finset.sum_neg_distrib, smul_neg, ← Matrix.transpose_sum, ← Matrix.transpose_smul,
       avg_matrix_mulVec_lp, inv_smul_sum_const_vec hn]
 
-/-- For `0 < n`, `Optimization.MarinaVI.bilinearFiniteSumGrad` equals the averaged bilinear
+/-- For `0 < n`, `Papers.arxiv_2412_14935.bilinearFiniteSumGrad` equals the averaged bilinear
 gradient `(A_avg y + a_avg + λ x, A_avgᵀ x + b_avg - λ y)`. -/
 theorem bilinearFiniteSumGrad_eq_avg {n d : ℕ} (hn : 0 < n)
     (A : Fin n → Matrix (Fin d) (Fin d) ℝ) (a b : Fin n → EuclideanSpace ℝ (Fin d))
@@ -680,7 +684,7 @@ theorem bilinearFiniteSumGrad_eq_avg {n d : ℕ} (hn : 0 < n)
       ← Matrix.transpose_sum, ← Matrix.transpose_smul, avg_matrix_mulVec_lp,
       inv_smul_sum_const_vec hn]
 
-/-- Primal partial gradient of `Optimization.MarinaVI.bilinearFiniteSumObj` when `0 < n`. -/
+/-- Primal partial gradient of `Papers.arxiv_2412_14935.bilinearFiniteSumObj` when `0 < n`. -/
 theorem hasGradientAt_bilinearFiniteSumObj_fst {n d : ℕ} (hn : 0 < n)
     (A : Fin n → Matrix (Fin d) (Fin d) ℝ) (a b : Fin n → EuclideanSpace ℝ (Fin d))
     (lam : ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
@@ -710,7 +714,7 @@ private lemma toEuclideanLin_adjoint_apply {d : ℕ} (M : Matrix (Fin d) (Fin d)
   refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦ ?_
   ring
 
-/-- Dual partial gradient of `Optimization.MarinaVI.bilinearFiniteSumObj` when `0 < n`. -/
+/-- Dual partial gradient of `Papers.arxiv_2412_14935.bilinearFiniteSumObj` when `0 < n`. -/
 theorem hasGradientAt_bilinearFiniteSumObj_snd {n d : ℕ} (hn : 0 < n)
     (A : Fin n → Matrix (Fin d) (Fin d) ℝ) (a b : Fin n → EuclideanSpace ℝ (Fin d))
     (lam : ℝ) (x y : EuclideanSpace ℝ (Fin d)) :
@@ -730,7 +734,7 @@ theorem hasGradientAt_bilinearFiniteSumObj_snd {n d : ℕ} (hn : 0 < n)
     A_avg.toEuclideanLin.toContinuousLinearMap a_avg b_avg lam x y
 
 /-- Joint full gradient $\nabla g(z) = (\nabla_x g(x, y), \nabla_y g(x, y))$ of
-`Optimization.MarinaVI.bilinearFiniteSumObj` on
+`Papers.arxiv_2412_14935.bilinearFiniteSumObj` on
 `WithLp 2 (EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d))`. -/
 theorem hasGradientAt_bilinearFiniteSumObj {n d : ℕ} (hn : 0 < n)
     (A : Fin n → Matrix (Fin d) (Fin d) ℝ) (a b : Fin n → EuclideanSpace ℝ (Fin d))
@@ -802,7 +806,7 @@ theorem hasGradientAt_bilinearFiniteSumObj {n d : ℕ} (hn : 0 < n)
   simp only [inner_add_left, inner_sub_left]
   ring
 
-/-- For `0 < n`, `Optimization.MarinaVI.bilinearFiniteSumObj` is $\lambda$-strongly convex in
+/-- For `0 < n`, `Papers.arxiv_2412_14935.bilinearFiniteSumObj` is $\lambda$-strongly convex in
 $x$ and $\lambda$-strongly concave in $y$ (and when $0 \le \lambda$, its global saddle points
 coincide with roots of `finiteSumOp`). -/
 theorem strongConvexOn_bilinearFiniteSumObj_fst {n d : ℕ} (hn : 0 < n)
@@ -837,7 +841,7 @@ theorem strongConvexOn_neg_bilinearFiniteSumObj_snd {n d : ℕ} (hn : 0 < n)
   rw [hobj]
   exact Optimization.strongConvexOn_neg_bilinearSaddleObj_snd _ a_avg b_avg lam x
 
-/-- Saddle-point characterization of `Optimization.MarinaVI.bilinearFiniteSumObj` when `0 < n`
+/-- Saddle-point characterization of `Papers.arxiv_2412_14935.bilinearFiniteSumObj` when `0 < n`
 and `0 ≤ lam`. -/
 theorem isSaddlePointOn_univ_iff_bilinearFiniteSum_eq_zero {n d : ℕ} (hn : 0 < n)
     (A : Fin n → Matrix (Fin d) (Fin d) ℝ) (a b : Fin n → EuclideanSpace ℝ (Fin d))
@@ -857,7 +861,7 @@ theorem isSaddlePointOn_univ_iff_bilinearFiniteSum_eq_zero {n d : ℕ} (hn : 0 <
     A_avg a_avg b_avg hlam xStar yStar
 
 /-- Exact squared-norm identity for differences of
-`Optimization.MarinaVI.bilinearFiniteSumGrad`: when `0 < n`, the symmetric/skew cross terms cancel
+`Papers.arxiv_2412_14935.bilinearFiniteSumGrad`: when `0 < n`, the symmetric/skew cross terms cancel
 identically, matching `‖F(z₁) - F(z₂)‖²`. -/
 theorem norm_bilinearFiniteSumGrad_sub_sq_eq {n d : ℕ} (hn : 0 < n)
     (A : Fin n → Matrix (Fin d) (Fin d) ℝ) (a b : Fin n → EuclideanSpace ℝ (Fin d))
@@ -1316,4 +1320,4 @@ theorem remark_1_randK_minimization_witness :
 
 end IntendedDomainWitnesses
 
-end Optimization.MarinaVI
+end Papers.arxiv_2412_14935

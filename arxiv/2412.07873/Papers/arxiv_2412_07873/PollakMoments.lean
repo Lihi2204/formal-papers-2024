@@ -56,7 +56,7 @@ Anchored to `lucky.tex` (`arXiv:2412.07873v1`, Section 2, lines 119–140):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_07873
 
@@ -130,24 +130,26 @@ theorem expectation_descFactorial_luckySpots (n ℓ : ℕ) :
   rw [hsum, sum_descFactorial_luckyCars_eq_eval_iterateDeriv_one]
 
 /-- The expected number of lucky cars across all parking functions of length `n`. -/
+@[nolint defsWithUnderscore]
 def luckyCarsMean (n : ℕ) : ℚ :=
   (∑ x ∈ parkingFunctions n, ((luckyCars x).card : ℚ)) / ((parkingFunctions n).card : ℚ)
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.luckyCarsMean`. -/
 theorem luckyCarsMean_def (n : ℕ) :
     luckyCarsMean n =
-      (∑ x ∈ parkingFunctions n, ((luckyCars x).card : ℚ)) / ((parkingFunctions n).card : ℚ) :=
-  rfl
+      (∑ x ∈ parkingFunctions n, ((luckyCars x).card : ℚ)) / ((parkingFunctions n).card : ℚ) := by
+  rw [luckyCarsMean]
 
 /-- The expected number of lucky spots across all parking functions of length `n`. -/
+@[nolint defsWithUnderscore]
 def luckySpotsMean (n : ℕ) : ℚ :=
   (∑ x ∈ parkingFunctions n, ((luckySpots x).card : ℚ)) / ((parkingFunctions n).card : ℚ)
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.luckySpotsMean`. -/
 theorem luckySpotsMean_def (n : ℕ) :
     luckySpotsMean n =
-      (∑ x ∈ parkingFunctions n, ((luckySpots x).card : ℚ)) / ((parkingFunctions n).card : ℚ) :=
-  rfl
+      (∑ x ∈ parkingFunctions n, ((luckySpots x).card : ℚ)) / ((parkingFunctions n).card : ℚ) := by
+  rw [luckySpotsMean]
 
 /-- The expected number of lucky spots equals the expected number of lucky cars. -/
 theorem luckySpotsMean_eq_luckyCarsMean (n : ℕ) :
@@ -155,6 +157,7 @@ theorem luckySpotsMean_eq_luckyCarsMean (n : ℕ) :
   simp only [luckySpotsMean_def, luckyCarsMean_def, card_luckyCars_eq_card_luckySpots]
 
 /-- The variance of the number of lucky cars across all parking functions of length `n`. -/
+@[nolint defsWithUnderscore]
 def luckyCarsVariance (n : ℕ) : ℚ :=
   (∑ x ∈ parkingFunctions n, ((luckyCars x).card : ℚ) ^ 2) / ((parkingFunctions n).card : ℚ) -
     luckyCarsMean n ^ 2
@@ -163,9 +166,11 @@ def luckyCarsVariance (n : ℕ) : ℚ :=
 theorem luckyCarsVariance_def (n : ℕ) :
     luckyCarsVariance n =
       (∑ x ∈ parkingFunctions n, ((luckyCars x).card : ℚ) ^ 2) / ((parkingFunctions n).card : ℚ) -
-        luckyCarsMean n ^ 2 := rfl
+        luckyCarsMean n ^ 2 := by
+  rw [luckyCarsVariance]
 
 /-- The variance of the number of lucky spots across all parking functions of length `n`. -/
+@[nolint defsWithUnderscore]
 def luckySpotsVariance (n : ℕ) : ℚ :=
   (∑ x ∈ parkingFunctions n, ((luckySpots x).card : ℚ) ^ 2) / ((parkingFunctions n).card : ℚ) -
     luckySpotsMean n ^ 2
@@ -174,7 +179,8 @@ def luckySpotsVariance (n : ℕ) : ℚ :=
 theorem luckySpotsVariance_def (n : ℕ) :
     luckySpotsVariance n =
       (∑ x ∈ parkingFunctions n, ((luckySpots x).card : ℚ) ^ 2) / ((parkingFunctions n).card : ℚ) -
-        luckySpotsMean n ^ 2 := rfl
+        luckySpotsMean n ^ 2 := by
+  rw [luckySpotsVariance]
 
 /-- The variance of the number of lucky spots equals the variance of the number of lucky cars. -/
 theorem luckySpotsVariance_eq_luckyCarsVariance (n : ℕ) :
@@ -399,12 +405,14 @@ theorem luckyCarsVariance_nonneg (n : ℕ) : 0 ≤ luckyCarsVariance n := by
 
 /-- The standard deviation of the number of lucky cars across all parking functions of length
 `n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def luckyCarsStdDev (n : ℕ) : ℝ :=
   Real.sqrt (luckyCarsVariance n : ℝ)
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.luckyCarsStdDev`. -/
 theorem luckyCarsStdDev_def (n : ℕ) :
-    luckyCarsStdDev n = Real.sqrt (luckyCarsVariance n : ℝ) := rfl
+    luckyCarsStdDev n = Real.sqrt (luckyCarsVariance n : ℝ) := by
+  rw [luckyCarsStdDev]
 
 /-- Exact closed-form standard deviation of the number of lucky cars:
 `√((n - 1) * n * (n + 4) / (6 * (n + 1) ^ 2))`. -/

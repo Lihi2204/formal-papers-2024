@@ -95,7 +95,7 @@ defines an *interleaved permutation* on line 115 via non-adjacency in the natura
 order on the leaves of a representing tree, whereas line 126 defines an *interleaved sequence*
 $(\alpha_i)_{i=1}^n$ of leaves of $A$ via non-adjacency of distinct pairs in the **left-to-right**
 order (`Papers.arxiv_2409_12621.IsLinearInterleavedAddrSeq`). Under the literal left-to-right
-definition, `\label{lem:shapingInT}` (lines 130–132) has a boundary discrepancy: on the four-leaf
+definition, Lemma 3.2 (lines 130–132) has a boundary discrepancy: on the four-leaf
 complete tree $A = B$ (`Papers.arxiv_2409_12621.fourLeafCompleteTree`), $\alpha = (00, 11)$ and
 $\beta = (00, 10)$ are both ordered and linearly interleaved, yet no $g \in T$ sends
 $00\mathfrak{C} \to 00\mathfrak{C}$ and $11\mathfrak{C} \to 10\mathfrak{C}$
@@ -106,10 +106,10 @@ condition on distinct index pairs is vacuous on the one-leaf tree). Strengthenin
 circular leaf non-adjacency (`Papers.arxiv_2409_12621.IsCircularInterleavedAddrSeq`), matching
 line 115, yields the repaired shaping theorem
 (`Papers.arxiv_2409_12621.exists_thompsonT_treePair_of_circularInterleaved`), which applies to
-every sequence invoked in `\label{cor:interleavedSwaps}` and `\label{lem:VFromThreeAndT}`.
+every sequence invoked in Corollary 3.3 and Lemma 3.6.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_12621
 
@@ -149,9 +149,10 @@ noncomputable def cyclicBreakCountDoset :
   Quotient.lift cyclicBreakCount fun _ _ hrel ↦
     cyclicBreakCount_eq_of_doset_thompsonT_eq (DoubleCoset.eq''.mpr hrel)
 @[simp, grind =] theorem cyclicBreakCountDoset_mk (g : ThompsonGroupV) :
-    cyclicBreakCountDoset (DoubleCoset.mk thompsonT thompsonT g) = cyclicBreakCount g := rfl
+    cyclicBreakCountDoset (DoubleCoset.mk thompsonT thompsonT g) = cyclicBreakCount g := by rfl
 theorem cyclicBreakCountDoset_def : cyclicBreakCountDoset = Quotient.lift cyclicBreakCount
-    (fun _ _ hrel ↦ cyclicBreakCount_eq_of_doset_thompsonT_eq (DoubleCoset.eq''.mpr hrel)) := rfl
+    (fun _ _ hrel ↦ cyclicBreakCount_eq_of_doset_thompsonT_eq (DoubleCoset.eq''.mpr hrel)) := by
+  rfl
 
 /-- The identity element `1` and the elementary cone swap `(00\;01)` lie in distinct
 `(thompsonT, thompsonT)`-double cosets of `ThompsonGroupV`. -/
@@ -213,7 +214,7 @@ theorem disjoint_doubleCoset_thompsonT_swapZeroZeroZeroOne_swapZeroZeroOneZero :
 
 /-- A finite sequence `α : Fin k → List Bool` of binary addresses is strictly ordered from left to
 right if `AddrLt (α i) (α j)` whenever `i < j`. -/
-def IsOrderedAddrSeq {k : ℕ} (α : Fin k → List Bool) : Prop :=
+@[expose] def IsOrderedAddrSeq {k : ℕ} (α : Fin k → List Bool) : Prop :=
   ∀ ⦃i j : Fin k⦄, i < j → AddrLt (α i) (α j)
 theorem isOrderedAddrSeq_def {k : ℕ} (α : Fin k → List Bool) :
     IsOrderedAddrSeq α = ∀ ⦃i j : Fin k⦄, i < j → AddrLt (α i) (α j) := rfl
@@ -221,7 +222,7 @@ theorem isOrderedAddrSeq_def {k : ℕ} (α : Fin k → List Bool) :
     IsOrderedAddrSeq α ↔ ∀ ⦃i j : Fin k⦄, i < j → AddrLt (α i) (α j) := Iff.rfl
 
 /-- Decidability of `IsOrderedAddrSeq` on finite address tuples. -/
-instance instDecidablePredIsOrderedAddrSeq {k : ℕ} :
+scoped instance instDecidablePredIsOrderedAddrSeq {k : ℕ} :
     DecidablePred (IsOrderedAddrSeq (k := k)) :=
   fun α ↦ decidable_of_iff (∀ i j : Fin k, i < j → AddrLt (α i) (α j))
     ⟨fun h _ _ hij ↦ h _ _ hij, fun h _ _ hij ↦ h hij⟩
@@ -292,7 +293,8 @@ theorem isOrderedAddrSeq_two_iff {α : Fin 2 → List Bool} :
 /-- A sequence `α : Fin k → List Bool` is **linearly interleaved** on a planar binary tree `A` if
 every `α i` is a leaf address of `A` and, for every pair of distinct indices `i ≠ j`, the
 corresponding leaf positions of `A` are not adjacent in the left-to-right order. -/
-def IsLinearInterleavedAddrSeq (A : BinaryTree Unit) {k : ℕ} (α : Fin k → List Bool) : Prop :=
+@[expose] def IsLinearInterleavedAddrSeq (A : BinaryTree Unit) {k : ℕ} (α : Fin k → List Bool) :
+    Prop :=
   (∀ i : Fin k, α i ∈ A.leaves) ∧
     ∀ ⦃i j : Fin k⦄, i ≠ j → ∀ (p q : Fin A.numLeaves),
       A.leafAddr p = α i → A.leafAddr q = α j → p.1 + 1 ≠ q.1 ∧ q.1 + 1 ≠ p.1
@@ -309,7 +311,7 @@ theorem isLinearInterleavedAddrSeq_def (A : BinaryTree Unit) {k : ℕ} (α : Fin
           A.leafAddr p = α i → A.leafAddr q = α j → p.1 + 1 ≠ q.1 ∧ q.1 + 1 ≠ p.1 := Iff.rfl
 
 /-- Decidability of `IsLinearInterleavedAddrSeq`. -/
-instance instDecidableIsLinearInterleavedAddrSeq (A : BinaryTree Unit) {k : ℕ}
+scoped instance instDecidableIsLinearInterleavedAddrSeq (A : BinaryTree Unit) {k : ℕ}
     (α : Fin k → List Bool) : Decidable (IsLinearInterleavedAddrSeq A α) :=
   decidable_of_iff
     ((∀ i : Fin k, α i ∈ A.leaves) ∧
@@ -365,7 +367,8 @@ theorem isOrderedAddrSeq_and_isLinearInterleavedAddrSeq_iff {A : BinaryTree Unit
 every `α i` is a leaf address of `A` and, for every selected leaf `p` (`A.leafAddr p = α i`), both
 its circular right neighbour `(p + 1) mod A.numLeaves` and its circular left neighbour
 `(p + A.numLeaves - 1) mod A.numLeaves` have addresses outside the sequence `α`. -/
-def IsCircularInterleavedAddrSeq (A : BinaryTree Unit) {k : ℕ} (α : Fin k → List Bool) : Prop :=
+@[expose] def IsCircularInterleavedAddrSeq (A : BinaryTree Unit) {k : ℕ} (α : Fin k → List Bool) :
+    Prop :=
   (∀ i : Fin k, α i ∈ A.leaves) ∧
     ∀ (i : Fin k) (p : Fin A.numLeaves), A.leafAddr p = α i →
       (∀ j : Fin k, A.leafAddr ⟨(p.1 + 1) % A.numLeaves, Nat.mod_lt _ A.numLeaves_pos⟩ ≠ α j) ∧
@@ -386,7 +389,7 @@ theorem isCircularInterleavedAddrSeq_def (A : BinaryTree Unit) {k : ℕ} (α : F
             ⟨(p.1 + A.numLeaves - 1) % A.numLeaves, Nat.mod_lt _ A.numLeaves_pos⟩ ≠ α j := Iff.rfl
 
 /-- Decidability of `IsCircularInterleavedAddrSeq`. -/
-instance instDecidableIsCircularInterleavedAddrSeq (A : BinaryTree Unit) {k : ℕ}
+scoped instance instDecidableIsCircularInterleavedAddrSeq (A : BinaryTree Unit) {k : ℕ}
     (α : Fin k → List Bool) : Decidable (IsCircularInterleavedAddrSeq A α) :=
   decidable_of_iff _ isCircularInterleavedAddrSeq_iff.symm
 
@@ -593,25 +596,33 @@ theorem mem_thompsonF_iff_mem_thompsonT_and_smul_const_false {g : ThompsonGroupV
 /-- The four-leaf complete binary tree `(.nil △ .nil) △ (.nil △ .nil)` with leaf addresses
 `00, 01, 10, 11`. -/
 def fourLeafCompleteTree : BinaryTree Unit := (.nil △ .nil) △ (.nil △ .nil)
-theorem fourLeafCompleteTree_def : fourLeafCompleteTree = (.nil △ .nil) △ (.nil △ .nil) := rfl
-@[simp, grind =] theorem numLeaves_fourLeafCompleteTree : fourLeafCompleteTree.numLeaves = 4 := rfl
+theorem fourLeafCompleteTree_def :
+    fourLeafCompleteTree = (.nil △ .nil) △ (.nil △ .nil) := by rfl
+@[simp, grind =] theorem numLeaves_fourLeafCompleteTree :
+    fourLeafCompleteTree.numLeaves = 4 := by rfl
 @[simp, grind =] theorem leaves_fourLeafCompleteTree :
     fourLeafCompleteTree.leaves =
-      [[false, false], [false, true], [true, false], [true, true]] := rfl
+      [[false, false], [false, true], [true, false], [true, true]] := by rfl
 
 /-- The two-address sequence `(00, 11)` on `fourLeafCompleteTree`, witnessing that linear
 interleaving does not exclude wrap-around circular adjacency between leaf `3` and leaf `0`. -/
 def shapingCounterAlpha : Fin 2 → List Bool := ![[false, false], [true, true]]
-theorem shapingCounterAlpha_def : shapingCounterAlpha = ![[false, false], [true, true]] := rfl
-@[simp, grind =] theorem shapingCounterAlpha_zero : shapingCounterAlpha 0 = [false, false] := rfl
-@[simp, grind =] theorem shapingCounterAlpha_one : shapingCounterAlpha 1 = [true, true] := rfl
+theorem shapingCounterAlpha_def :
+    shapingCounterAlpha = ![[false, false], [true, true]] := by rfl
+@[simp, grind =] theorem shapingCounterAlpha_zero :
+    shapingCounterAlpha 0 = [false, false] := by rfl
+@[simp, grind =] theorem shapingCounterAlpha_one :
+    shapingCounterAlpha 1 = [true, true] := by rfl
 
 /-- The two-address sequence `(00, 10)` on `fourLeafCompleteTree`, which is both linearly and
 circularly interleaved. -/
 def shapingCounterBeta : Fin 2 → List Bool := ![[false, false], [true, false]]
-theorem shapingCounterBeta_def : shapingCounterBeta = ![[false, false], [true, false]] := rfl
-@[simp, grind =] theorem shapingCounterBeta_zero : shapingCounterBeta 0 = [false, false] := rfl
-@[simp, grind =] theorem shapingCounterBeta_one : shapingCounterBeta 1 = [true, false] := rfl
+theorem shapingCounterBeta_def :
+    shapingCounterBeta = ![[false, false], [true, false]] := by rfl
+@[simp, grind =] theorem shapingCounterBeta_zero :
+    shapingCounterBeta 0 = [false, false] := by rfl
+@[simp, grind =] theorem shapingCounterBeta_one :
+    shapingCounterBeta 1 = [true, false] := by rfl
 
 /-- `shapingCounterAlpha = (00, 11)` is strictly ordered left to right. -/
 theorem isOrderedAddrSeq_shapingCounterAlpha : IsOrderedAddrSeq shapingCounterAlpha := by

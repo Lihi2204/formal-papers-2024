@@ -21,11 +21,11 @@ Section 3:
 - **Step 1** (`Papers.arxiv_2404_02266.step1_good_sampling_prob`): high-probability upper bound
   on the total sample count `\#\mathcal{E}(t)` and lower bounds on epoch warmup sample counts.
 - **Step 2** (`Papers.arxiv_2404_02266.step2_cond_expectation_bound`): exponential decay of the
-  conditional expectation bias `|\mathbb{E}_\omega Y_l - m(k)|` (`\ref{mean_conc}`).
+  conditional expectation bias `|\mathbb{E}_\omega Y_l - m(k)|` (Eq. (3.12)).
 - **Step 3** (`Papers.arxiv_2404_02266.step3_cond_concentration_bound`): conditional Hoeffding
-  concentration of `Y_l` around `m(k)` (`\ref{y_conc}`).
+  concentration of `Y_l` around `m(k)` (Eq. (3.14)).
 - **Main Theorem** (`Papers.arxiv_2404_02266.thm_seq`): for sufficiently large `t \ge t_0`,
-  `\mathbb{P}(E_{good}) \ge 1 - \exp(-t^\theta)` (`\ref{e_good_est_ax}`).
+  `\mathbb{P}(E_{good}) \ge 1 - \exp(-t^\theta)` (Eq. (2.16)).
 
 ## Main declarations
 
@@ -39,8 +39,8 @@ Section 3:
 ## Source correspondence
 
 - `mean_track_sub.tex` (`arXiv:2404.02266v1`):
-  - Section 2: Theorem 1 (`\label{thm_seq}`, eq. `\label{e_good_est_ax}`).
-  - Section 3: Steps 1–3 (`\label{a_bounds}` through `\label{y_conc}`).
+  - Section 2: Theorem 1 (Eq. (2.16)).
+  - Section 3: Steps 1–3 (Eqs. (3.1)–(3.14)).
 
 ## Formalization Notes
 
@@ -49,10 +49,10 @@ Section 3:
   `Papers/arxiv_2404_02266/Counterexample.lean`.
 - In Step 1, using direct multiplicative Chernoff bounds on `\#\mathcal{E}(t)` and the warmup
   intervals avoids the sub-stretched-exponential `\exp(-(\log t)^{3/2})` error in
-  `(\ref{e_tot_est})`.
+  Eq. (3.6).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped ENNReal NNReal ProbabilityTheory
@@ -64,15 +64,15 @@ namespace Papers.arxiv_2404_02266
 section Step1
 
 /-- Number of samples in `S` occurring strictly before epoch `k` (`< s k`). -/
-noncomputable def preEpochCount (S : Finset ℕ) (s : ℕ → ℕ) (k : ℕ) : ℕ :=
+@[expose] noncomputable def preEpochCount (S : Finset ℕ) (s : ℕ → ℕ) (k : ℕ) : ℕ :=
   (S.filter (· ≤ s k - 1)).card
 
 /-- Number of warmup samples in `S` lying in `[s k, s k + t ^ γ)`. -/
-noncomputable def warmupCount (S : Finset ℕ) (t : ℕ) (s : ℕ → ℕ) (γ : ℝ) (k : ℕ) : ℕ :=
+@[expose] noncomputable def warmupCount (S : Finset ℕ) (t : ℕ) (s : ℕ → ℕ) (γ : ℝ) (k : ℕ) : ℕ :=
   (S.filter (fun j ↦ s k ≤ j ∧ (j : ℝ) < (s k : ℝ) + (t : ℝ) ^ γ)).card
 
 /-- Nice sampling predicate `E_tot` for Step 1 of the recursive estimator proof. -/
-def recursiveNicePred (t M : ℕ) (s : ℕ → ℕ) (β γ : ℝ) (S : Finset ℕ) : Prop :=
+@[expose] def recursiveNicePred (t M : ℕ) (s : ℕ → ℕ) (β γ : ℝ) (S : Finset ℕ) : Prop :=
   (S.card : ℝ) ≤ 4 * (t : ℝ) ^ (1 - β) / (1 - β) ∧
     (∀ k ∈ Finset.Icc 1 (M - 1),
       (1 / 4) * (t : ℝ) ^ (γ - β) ≤ (warmupCount S t s γ k : ℝ)) ∧
@@ -496,7 +496,7 @@ private lemma integral_mem_Icc_of_bounds {Ω : Type*} [MeasureSpace Ω]
   · rw [integral_undef hint]
     norm_num
 
-/-- Step 2 of Section 3 (`\ref{mean_conc}`): conditional expectation bias bound
+/-- Step 2 of Section 3 (Eq. (3.12)): conditional expectation bias bound
 `|\nu_l - m(k)| \le \exp(-c_{\mathrm{mean}} t^{\gamma - \beta - \delta(1 - \beta)})`. -/
 theorem step2_cond_expectation_bound {Ω : Type*} [MeasureSpace Ω]
     [IsProbabilityMeasure (ℙ : Measure Ω)]
@@ -611,7 +611,7 @@ theorem step2_cond_expectation_bound {Ω : Type*} [MeasureSpace Ω]
     _ ≤ Real.exp (-((1 - β) / 4) ^ δ * (1 / 4) * (t : ℝ) ^ (γ - β - δ * (1 - β))) :=
         Real.exp_le_exp.mpr hexp_le
 
-/-- Step 3 of Section 3 (`\ref{y_conc}`): conditional concentration of `Y_l` around `m(k)` given
+/-- Step 3 of Section 3 (Eq. (3.14)): conditional concentration of `Y_l` around `m(k)` given
 a nice sampling set `S`, for sufficiently large `t`. -/
 theorem step3_cond_concentration_bound {γ₀ μ₀ β γ δ b : ℝ}
     (_hγ₀_le : γ₀ ≤ 1) (hμ₀ : 0 < μ₀)
@@ -1094,7 +1094,7 @@ private lemma measurableSet_trackingGoodEvent_weightedAvg {Ω : Type*} [Measurab
       rw [hP_univ]
       exact MeasurableSet.univ
 
-/-- Theorem 1 (`\label{thm_seq}`, eq. `\ref{e_good_est_ax}`): for `0 < β < γ < γ₀ ≤ 1` and
+/-- Theorem 1 (Eq. (2.16)): for `0 < β < γ < γ₀ ≤ 1` and
 `0 < δ < (γ - β) / (1 - β)`, there exist `b, θ > 0` and a threshold `t₀ ≥ 2` such that for all
 `t ≥ t₀`, the recursive weighted running average `Y_l` satisfies `ℙ(E_good) ≥ 1 - exp(-t^θ)`. -/
 theorem thm_seq {γ₀ μ₀ β γ δ : ℝ}

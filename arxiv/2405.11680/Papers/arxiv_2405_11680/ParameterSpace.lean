@@ -44,7 +44,7 @@ bifurcation segments $L^\pm$ from Section 3.1 of Ashwin, Newman, and Römer (`ar
   $\mathbb{R} \times [0, \infty)$.
 -/
 
-@[expose] public section
+public section
 
 open Set Topology
 
@@ -53,21 +53,21 @@ namespace Papers.arxiv_2405_11680
 /-! ### Parameter half-plane and region definitions -/
 
 /-- The parameter space $\mathbb{R} \times [0, \infty)$. -/
-def paramSpace : Set (ℝ × ℝ) := {p | 0 ≤ p.2}
+@[expose] def paramSpace : Set (ℝ × ℝ) := {p | 0 ≤ p.2}
 
 /-- Definitional unfolding of `paramSpace`. -/
-lemma paramSpace_def : paramSpace = {p : ℝ × ℝ | 0 ≤ p.2} := rfl
+lemma paramSpace_def : paramSpace = {p : ℝ × ℝ | 0 ≤ p.2} := by rfl
 
 @[simp, grind =]
 lemma mem_paramSpace_iff {p : ℝ × ℝ} : p ∈ paramSpace ↔ 0 ≤ p.2 := Iff.rfl
 
 /-- Parameter region $S^- = \{(\beta, \sigma) \in \mathbb{R} \times [0, \infty) :
 \beta + \sigma \le \beta^*\}$. -/
-noncomputable def regionSMinus (α : ℝ) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def regionSMinus (α : ℝ) : Set (ℝ × ℝ) :=
   {p ∈ paramSpace | p.1 + p.2 ≤ critParam α}
 
 lemma regionSMinus_def (α : ℝ) :
-    regionSMinus α = {p ∈ paramSpace | p.1 + p.2 ≤ critParam α} := rfl
+    regionSMinus α = {p ∈ paramSpace | p.1 + p.2 ≤ critParam α} := by rfl
 
 @[simp, grind =]
 lemma mem_regionSMinus_iff {α : ℝ} {p : ℝ × ℝ} :
@@ -75,21 +75,21 @@ lemma mem_regionSMinus_iff {α : ℝ} {p : ℝ × ℝ} :
 
 /-- Parameter region $S^+ = \{(\beta, \sigma) \in \mathbb{R} \times [0, \infty) :
 \beta - \sigma \ge -\beta^*\}$. -/
-noncomputable def regionSPlus (α : ℝ) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def regionSPlus (α : ℝ) : Set (ℝ × ℝ) :=
   {p ∈ paramSpace | -critParam α ≤ p.1 - p.2}
 
 lemma regionSPlus_def (α : ℝ) :
-    regionSPlus α = {p ∈ paramSpace | -critParam α ≤ p.1 - p.2} := rfl
+    regionSPlus α = {p ∈ paramSpace | -critParam α ≤ p.1 - p.2} := by rfl
 
 @[simp, grind =]
 lemma mem_regionSPlus_iff {α : ℝ} {p : ℝ × ℝ} :
     p ∈ regionSPlus α ↔ 0 ≤ p.2 ∧ -critParam α ≤ p.1 - p.2 := Iff.rfl
 
 /-- Bistability triangle $\mathrm{A} = S^+ \cap S^-$. -/
-noncomputable def regionA (α : ℝ) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def regionA (α : ℝ) : Set (ℝ × ℝ) :=
   regionSPlus α ∩ regionSMinus α
 
-lemma regionA_def (α : ℝ) : regionA α = regionSPlus α ∩ regionSMinus α := rfl
+lemma regionA_def (α : ℝ) : regionA α = regionSPlus α ∩ regionSMinus α := by rfl
 
 @[simp, grind =]
 lemma mem_regionA_iff {α : ℝ} {p : ℝ × ℝ} :
@@ -98,11 +98,11 @@ lemma mem_regionA_iff {α : ℝ} {p : ℝ × ℝ} :
 
 /-- Global lower-branch attractor region $\mathrm{B}^- = \{(\beta, \sigma) \in \mathbb{R} \times
 [0, \infty) : \beta + \sigma < -\beta^*\}$. -/
-noncomputable def regionBMinus (α : ℝ) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def regionBMinus (α : ℝ) : Set (ℝ × ℝ) :=
   {p ∈ paramSpace | p.1 + p.2 < -critParam α}
 
 lemma regionBMinus_def (α : ℝ) :
-    regionBMinus α = {p ∈ paramSpace | p.1 + p.2 < -critParam α} := rfl
+    regionBMinus α = {p ∈ paramSpace | p.1 + p.2 < -critParam α} := by rfl
 
 @[simp, grind =]
 lemma mem_regionBMinus_iff {α : ℝ} {p : ℝ × ℝ} :
@@ -110,11 +110,11 @@ lemma mem_regionBMinus_iff {α : ℝ} {p : ℝ × ℝ} :
 
 /-- Global upper-branch attractor region $\mathrm{B}^+ = \{(\beta, \sigma) \in \mathbb{R} \times
 [0, \infty) : \beta - \sigma > \beta^*\}$. -/
-noncomputable def regionBPlus (α : ℝ) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def regionBPlus (α : ℝ) : Set (ℝ × ℝ) :=
   {p ∈ paramSpace | critParam α < p.1 - p.2}
 
 lemma regionBPlus_def (α : ℝ) :
-    regionBPlus α = {p ∈ paramSpace | critParam α < p.1 - p.2} := rfl
+    regionBPlus α = {p ∈ paramSpace | critParam α < p.1 - p.2} := by rfl
 
 @[simp, grind =]
 lemma mem_regionBPlus_iff {α : ℝ} {p : ℝ × ℝ} :
@@ -122,11 +122,11 @@ lemma mem_regionBPlus_iff {α : ℝ} {p : ℝ × ℝ} :
 
 /-- Non-uniform lower-branch attractor region
 $\mathrm{C}^- = S^- \setminus (S^+ \cup \mathrm{B}^-)$. -/
-noncomputable def regionCMinus (α : ℝ) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def regionCMinus (α : ℝ) : Set (ℝ × ℝ) :=
   regionSMinus α \ (regionSPlus α ∪ regionBMinus α)
 
 lemma regionCMinus_def (α : ℝ) :
-    regionCMinus α = regionSMinus α \ (regionSPlus α ∪ regionBMinus α) := rfl
+    regionCMinus α = regionSMinus α \ (regionSPlus α ∪ regionBMinus α) := by rfl
 
 @[simp, grind =]
 lemma mem_regionCMinus_iff {α : ℝ} {p : ℝ × ℝ} :
@@ -143,11 +143,11 @@ lemma mem_regionCMinus_iff {α : ℝ} {p : ℝ × ℝ} :
 
 /-- Non-uniform upper-branch attractor region
 $\mathrm{C}^+ = S^+ \setminus (S^- \cup \mathrm{B}^+)$. -/
-noncomputable def regionCPlus (α : ℝ) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def regionCPlus (α : ℝ) : Set (ℝ × ℝ) :=
   regionSPlus α \ (regionSMinus α ∪ regionBPlus α)
 
 lemma regionCPlus_def (α : ℝ) :
-    regionCPlus α = regionSPlus α \ (regionSMinus α ∪ regionBPlus α) := rfl
+    regionCPlus α = regionSPlus α \ (regionSMinus α ∪ regionBPlus α) := by rfl
 
 @[simp, grind =]
 lemma mem_regionCPlus_iff {α : ℝ} {p : ℝ × ℝ} :
@@ -164,11 +164,11 @@ lemma mem_regionCPlus_iff {α : ℝ} {p : ℝ × ℝ} :
 
 /-- Fused-attractor region
 $\mathrm{D} = (\mathbb{R} \times [0, \infty)) \setminus (S^+ \cup S^-)$. -/
-noncomputable def regionD (α : ℝ) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def regionD (α : ℝ) : Set (ℝ × ℝ) :=
   paramSpace \ (regionSPlus α ∪ regionSMinus α)
 
 lemma regionD_def (α : ℝ) :
-    regionD α = paramSpace \ (regionSPlus α ∪ regionSMinus α) := rfl
+    regionD α = paramSpace \ (regionSPlus α ∪ regionSMinus α) := by rfl
 
 @[simp, grind =]
 lemma mem_regionD_iff {α : ℝ} {p : ℝ × ℝ} :
@@ -183,11 +183,11 @@ lemma mem_regionD_iff {α : ℝ} {p : ℝ × ℝ} :
 
 /-- Closed saddle-node bifurcation line segment $L^- = \{(\beta, \beta^* + \beta) :
 \beta \in [-\beta^*, 0]\}$ forming the shared boundary between $\mathrm{A}$ and $\mathrm{C}^-$. -/
-noncomputable def segLMinus (α : ℝ) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def segLMinus (α : ℝ) : Set (ℝ × ℝ) :=
   {p | ∃ β ∈ Set.Icc (-critParam α) 0, p = (β, critParam α + β)}
 
 lemma segLMinus_def (α : ℝ) :
-    segLMinus α = {p : ℝ × ℝ | ∃ β ∈ Set.Icc (-critParam α) 0, p = (β, critParam α + β)} := rfl
+    segLMinus α = {p : ℝ × ℝ | ∃ β ∈ Set.Icc (-critParam α) 0, p = (β, critParam α + β)} := by rfl
 
 @[simp, grind =]
 lemma mem_segLMinus_iff {α : ℝ} {p : ℝ × ℝ} :
@@ -200,11 +200,11 @@ lemma mem_segLMinus_iff {α : ℝ} {p : ℝ × ℝ} :
 
 /-- Closed saddle-node bifurcation line segment $L^+ = \{(\beta, \beta^* - \beta) :
 \beta \in [0, \beta^*]\}$ forming the shared boundary between $\mathrm{A}$ and $\mathrm{C}^+$. -/
-noncomputable def segLPlus (α : ℝ) : Set (ℝ × ℝ) :=
+@[expose] noncomputable def segLPlus (α : ℝ) : Set (ℝ × ℝ) :=
   {p | ∃ β ∈ Set.Icc 0 (critParam α), p = (β, critParam α - β)}
 
 lemma segLPlus_def (α : ℝ) :
-    segLPlus α = {p : ℝ × ℝ | ∃ β ∈ Set.Icc 0 (critParam α), p = (β, critParam α - β)} := rfl
+    segLPlus α = {p : ℝ × ℝ | ∃ β ∈ Set.Icc 0 (critParam α), p = (β, critParam α - β)} := by rfl
 
 @[simp, grind =]
 lemma mem_segLPlus_iff {α : ℝ} {p : ℝ × ℝ} :
@@ -218,10 +218,11 @@ lemma mem_segLPlus_iff {α : ℝ} {p : ℝ × ℝ} :
 /-! ### Reflection symmetries in the $\sigma$-axis -/
 
 /-- Reflection $(\beta, \sigma) \mapsto (-\beta, \sigma)$ across the $\sigma$-axis. -/
+@[expose]
 def paramReflect (p : ℝ × ℝ) : ℝ × ℝ := (-p.1, p.2)
 
 /-- Definitional unfolding of `paramReflect`. -/
-lemma paramReflect_def (p : ℝ × ℝ) : paramReflect p = (-p.1, p.2) := rfl
+lemma paramReflect_def (p : ℝ × ℝ) : paramReflect p = (-p.1, p.2) := by rfl
 
 lemma paramReflect_involutive : Function.Involutive paramReflect := fun p ↦ by
   ext <;> simp [paramReflect]
@@ -535,7 +536,7 @@ theorem interior_subtype_regionA_eq (α : ℝ) :
     {p : paramSpace | -critParam α < p.1.1 - p.1.2 ∧ p.1.1 + p.1.2 < critParam α}
   have hU_open : IsOpen U := by
     have hU_eq : U = ((fun p : paramSpace ↦ p.1.1 - p.1.2) ⁻¹' Set.Ioi (-critParam α)) ∩
-        ((fun p : paramSpace ↦ p.1.1 + p.1.2) ⁻¹' Set.Iio (critParam α)) := rfl
+        ((fun p : paramSpace ↦ p.1.1 + p.1.2) ⁻¹' Set.Iio (critParam α)) := by rfl
     rw [hU_eq]
     exact (isOpen_Ioi.preimage ((continuous_fst.comp continuous_subtype_val).sub
       (continuous_snd.comp continuous_subtype_val))).inter

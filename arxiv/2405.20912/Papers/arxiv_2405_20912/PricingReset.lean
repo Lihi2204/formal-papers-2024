@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,8 +17,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-! # Task-Resource Reset Extensions, Soundness, and Section 5.2 Counterexample
-Section 5.2 `perf` reset REFs (`arXiv:2405.20912v1`, `main.tex:821-828`) under standard Lean
-axioms: literal, repaired (with triangle soundness), and all-predecessor REFs. See `README.md`. -/
+Section 5.2 `perf` reset REFs (`arXiv:2405.20912v6`, `sections/solution_approach.tex`) under
+standard Lean axioms: literal, repaired (with triangle soundness), and all-predecessor REFs.
+See `README.md`. -/
 
 public section
 namespace Papers.arxiv_2405_20912
@@ -28,7 +29,8 @@ open StochasticTravelModel
 section LiteralResetREF
 variable (P : TaskRoutingProblem) (M : StochasticTravelModel P) (dual : DualSolution P)
 variable (q : Fin P.numProfiles) (s : Fin P.numSkills → ℕ) (L : PricingLabel P)
-/-- Literal Section 5.2 AMP label extension with `perf` reset (`main.tex:821-828`). -/
+/-- Literal Section 5.2 AMP label extension with `perf` reset
+(`sections/solution_approach.tex`). -/
 noncomputable def extendLabelAMPLiteral (j : Fin P.numTasks) : PricingLabel P :=
   let next := M.stepTimingState q L.toTimingState j
   ⟨L.leaveTime, j, L.path ++ [j], L.cost + ampArcWeightStep P M dual q L.toTimingState j,
@@ -63,7 +65,7 @@ theorem extendLabelAMPLiteral_def (j : Fin P.numTasks) :
     (M.stepTimingState q L.toTimingState j).qTime := by rfl
 @[simp] theorem extendLabelAMPLiteral_toTimingState (j : Fin P.numTasks) :
     (extendLabelAMPLiteral P M dual q L j).toTimingState = M.stepTimingState q L.toTimingState j
-    := by rw [PricingLabel.toTimingState_def, stepTimingState_def]; rfl
+    := by simp [PricingLabel.toTimingState_def, stepTimingState_def]
 /-- Literal Section 5.2 DMP label extension with `perf` reset in $\mathcal{G}^{q,s}$. -/
 noncomputable def extendLabelDMPLiteral (j : Fin P.numTasks) : PricingLabel P :=
   let next := M.stepTimingState q L.toTimingState j
@@ -100,7 +102,7 @@ theorem extendLabelDMPLiteral_def (j : Fin P.numTasks) :
     (M.stepTimingState q L.toTimingState j).qTime := by rfl
 @[simp] theorem extendLabelDMPLiteral_toTimingState (j : Fin P.numTasks) :
   (extendLabelDMPLiteral P M dual q s L j).toTimingState = M.stepTimingState q L.toTimingState j
-  := by rw [PricingLabel.toTimingState_def, stepTimingState_def]; rfl
+  := by simp [PricingLabel.toTimingState_def, stepTimingState_def]
 end LiteralResetREF
 
 /-! ### Section 2: Repaired Direct-Arc Reset REFs and Triangle-Inequality Soundness -/
@@ -142,7 +144,7 @@ theorem extendLabelAMPRepaired_def (j : Fin P.numTasks) :
     (M.stepTimingState q L.toTimingState j).qTime := by rfl
 @[simp] theorem extendLabelAMPRepaired_toTimingState (j : Fin P.numTasks) :
     (extendLabelAMPRepaired P M dual q L j).toTimingState = M.stepTimingState q L.toTimingState j
-    := by rw [PricingLabel.toTimingState_def, stepTimingState_def]; rfl
+    := by simp [PricingLabel.toTimingState_def, stepTimingState_def]
 /-- Repaired direct-arc DMP label extension with `perf` reset in $\mathcal{G}^{q,s}$. -/
 noncomputable def extendLabelDMPRepaired (j : Fin P.numTasks) : PricingLabel P :=
   let next := M.stepTimingState q L.toTimingState j
@@ -179,7 +181,7 @@ theorem extendLabelDMPRepaired_def (j : Fin P.numTasks) :
     (M.stepTimingState q L.toTimingState j).qTime := by rfl
 @[simp] theorem extendLabelDMPRepaired_toTimingState (j : Fin P.numTasks) :
   (extendLabelDMPRepaired P M dual q s L j).toTimingState = M.stepTimingState q L.toTimingState j
-  := by rw [PricingLabel.toTimingState_def, stepTimingState_def]; rfl
+  := by simp [PricingLabel.toTimingState_def, stepTimingState_def]
 end RepairedResetREF
 private lemma ite_perf_imp {α : Type*} {j i : α} [Decidable (i = j)] {c : Prop} [Decidable c]
     {a b : ℕ} (ha : a ≤ 1) (h : (if i = j then a - 1 else if c then 1 else b) = 1) :
@@ -213,7 +215,8 @@ private lemma step_wc_mem {P : TaskRoutingProblem} (M : StochasticTravelModel P)
   rw [stepTimingState_def, hl, FinDist.stepDist_eq_map_add, FinDist.support_map,
     FinDist.support_add]
   exact Finset.mem_image.mpr ⟨_, Finset.mem_image₂.mpr
-    ⟨t, ht, _, (M.travelTimeDist _ _ _).maxSupport_mem_support, rfl⟩, rfl⟩
+    ⟨t, ht, _, (M.travelTimeDist _ _ _).maxSupport_mem_support, rfl⟩,
+    by rw [worstCaseTravelTime_def]⟩
 private lemma step_min_det_le {P : TaskRoutingProblem} (M : StochasticTravelModel P)
     (q : Fin P.numProfiles) (st : PathTimingState P) {u : Fin P.numTasks} (hl : st.loc = some u)
     (v : Fin P.numTasks) : st.dist.minSupport + M.detTravelTime (some u) (some v) +
@@ -278,8 +281,10 @@ theorem hasSafePerf_extendLabelAMPRepaired_of_triangle (P : TaskRoutingProblem)
     (hwc : ∀ b₁ b₂ u v w, ∃ b, M.worstCaseTravelTime b (some u) (some w) ≤
       M.worstCaseTravelTime b₁ (some u) (some v) + M.worstCaseTravelTime b₂ (some v) (some w)) :
     HasSafePerf P M q (extendLabelAMPRepaired P M dual q L j) :=
-  hasSafePerf_extend_of_cond hsafe hfeas hfeas' (extendLabelAMPRepaired_leaveTime ..)
-    (extendLabelAMPRepaired_path ..) (extendLabelAMPRepaired_toTimingState ..)
+  hasSafePerf_extend_of_cond hsafe hfeas hfeas'
+    (extendLabelAMPRepaired_leaveTime P M dual q L j)
+    (extendLabelAMPRepaired_path P M dual q L j)
+    (extendLabelAMPRepaired_toTimingState P M dual q L j)
     (fun i hi ↦ ite_perf_imp (hfeas.perf_le_one i) (by rwa [extendLabelAMPRepaired_perf] at hi))
     fun _ _ hc ↦ repaired_reset_infeasible _ j _ (by rw [stepTimingState_def]) hdet hwc hc
 
@@ -294,8 +299,10 @@ theorem hasSafePerf_extendLabelDMPRepaired_of_triangle (P : TaskRoutingProblem)
     (hwc : ∀ b₁ b₂ u v w, ∃ b, M.worstCaseTravelTime b (some u) (some w) ≤
       M.worstCaseTravelTime b₁ (some u) (some v) + M.worstCaseTravelTime b₂ (some v) (some w)) :
     HasSafePerf P M q (extendLabelDMPRepaired P M dual q s L j) :=
-  hasSafePerf_extend_of_cond hsafe hfeas hfeas' (extendLabelDMPRepaired_leaveTime ..)
-    (extendLabelDMPRepaired_path ..) (extendLabelDMPRepaired_toTimingState ..)
+  hasSafePerf_extend_of_cond hsafe hfeas hfeas'
+    (extendLabelDMPRepaired_leaveTime P M dual q s L j)
+    (extendLabelDMPRepaired_path P M dual q s L j)
+    (extendLabelDMPRepaired_toTimingState P M dual q s L j)
     (fun i hi ↦ ite_perf_imp (hfeas.perf_le_one i) (by rwa [extendLabelDMPRepaired_perf] at hi))
     fun _ _ hc ↦ repaired_reset_infeasible _ j _ (by rw [stepTimingState_def]) hdet hwc hc
 
@@ -343,7 +350,7 @@ theorem extendLabelAMPResetAllPred_def (j : Fin P.numTasks) :
 @[simp] theorem extendLabelAMPResetAllPred_toTimingState (j : Fin P.numTasks) :
     (extendLabelAMPResetAllPred P M dual q L j).toTimingState =
       M.stepTimingState q L.toTimingState j := by
-  rw [PricingLabel.toTimingState_def, stepTimingState_def]; rfl
+  simp [PricingLabel.toTimingState_def, stepTimingState_def]
 /-- Unconditional DMP label extension resetting `i ≠ j` when all predecessors `u` fail timing. -/
 noncomputable def extendLabelDMPResetAllPred (j : Fin P.numTasks) : PricingLabel P :=
   let next := M.stepTimingState q L.toTimingState j
@@ -384,7 +391,7 @@ theorem extendLabelDMPResetAllPred_def (j : Fin P.numTasks) :
 @[simp] theorem extendLabelDMPResetAllPred_toTimingState (j : Fin P.numTasks) :
     (extendLabelDMPResetAllPred P M dual q s L j).toTimingState =
       M.stepTimingState q L.toTimingState j := by
-  rw [PricingLabel.toTimingState_def, stepTimingState_def]; rfl
+  simp [PricingLabel.toTimingState_def, stepTimingState_def]
 end AllPredResetREF
 
 private lemma allPred_reset_infeasible {P : TaskRoutingProblem} {M : StochasticTravelModel P}
@@ -421,8 +428,10 @@ theorem hasSafePerf_extendLabelAMPResetAllPred (P : TaskRoutingProblem)
     (hfeas : IsFeasibleLabel P M q L)
     (hfeas' : IsFeasibleLabel P M q (extendLabelAMPResetAllPred P M dual q L j)) :
     HasSafePerf P M q (extendLabelAMPResetAllPred P M dual q L j) :=
-  hasSafePerf_extend_of_cond hsafe hfeas hfeas' (extendLabelAMPResetAllPred_leaveTime ..)
-    (extendLabelAMPResetAllPred_path ..) (extendLabelAMPResetAllPred_toTimingState ..)
+  hasSafePerf_extend_of_cond hsafe hfeas hfeas'
+    (extendLabelAMPResetAllPred_leaveTime P M dual q L j)
+    (extendLabelAMPResetAllPred_path P M dual q L j)
+    (extendLabelAMPResetAllPred_toTimingState P M dual q L j)
     (fun i hi ↦ ite_perf_imp (hfeas.perf_le_one i) (by rwa [extendLabelAMPResetAllPred_perf] at hi))
     fun _ _ hc ↦ allPred_reset_infeasible _ j _ (by rw [stepTimingState_def]) hc
 
@@ -433,18 +442,24 @@ theorem hasSafePerf_extendLabelDMPResetAllPred (P : TaskRoutingProblem)
     (hsafe : HasSafePerf P M q L) (hfeas : IsFeasibleLabel P M q L)
     (hfeas' : IsFeasibleLabel P M q (extendLabelDMPResetAllPred P M dual q s L j)) :
     HasSafePerf P M q (extendLabelDMPResetAllPred P M dual q s L j) :=
-  hasSafePerf_extend_of_cond hsafe hfeas hfeas' (extendLabelDMPResetAllPred_leaveTime ..)
-    (extendLabelDMPResetAllPred_path ..) (extendLabelDMPResetAllPred_toTimingState ..)
+  hasSafePerf_extend_of_cond hsafe hfeas hfeas'
+    (extendLabelDMPResetAllPred_leaveTime P M dual q s L j)
+    (extendLabelDMPResetAllPred_path P M dual q s L j)
+    (extendLabelDMPResetAllPred_toTimingState P M dual q s L j)
     (fun i hi ↦ ite_perf_imp (hfeas.perf_le_one i) (by rwa [extendLabelDMPResetAllPred_perf] at hi))
     fun _ _ hc ↦ allPred_reset_infeasible _ j _ (by rw [stepTimingState_def]) hc
 
 /-! ### Section 4: Counterexamples -/
-private lemma map_dirac (f : ℕ → ℕ) (a : ℕ) : (FinDist.dirac a).map f = FinDist.dirac (f a) :=
-  FinDist.ext (PMF.pure_map f a)
-private lemma map_map (g f : ℕ → ℕ) (d : FinDist) : (d.map f).map g = d.map (fun x ↦ g (f x)) :=
-  FinDist.ext (PMF.map_comp f d.pmf g)
+private lemma map_dirac (f : ℕ → ℕ) (a : ℕ) : (FinDist.dirac a).map f = FinDist.dirac (f a) := by
+  apply FinDist.ext; rw [FinDist.map_def, FinDist.dirac_def, FinDist.dirac_def]
+  exact PMF.pure_map f a
+private lemma map_map (g f : ℕ → ℕ) (d : FinDist) : (d.map f).map g = d.map (fun x ↦ g (f x)) := by
+  apply FinDist.ext; rw [FinDist.map_def, FinDist.map_def, FinDist.map_def]
+  exact PMF.map_comp f d.pmf g
 private lemma dirac_add_eq_map (a : ℕ) (d : FinDist) :
-    (FinDist.dirac a).add d = d.map (a + ·) := FinDist.ext (PMF.pure_bind a _)
+    (FinDist.dirac a).add d = d.map (a + ·) := by
+  apply FinDist.ext; rw [FinDist.add_def, FinDist.dirac_def, FinDist.map_def]
+  exact PMF.pure_bind a _
 private lemma stepDist_dirac_left (a : ℕ) (tr : FinDist) (es p : ℕ) :
     FinDist.stepDist (FinDist.dirac a) tr es p = tr.map (fun t ↦ max (a + t) es + p) := by
   rw [FinDist.stepDist_eq_map_add, dirac_add_eq_map, map_map]
@@ -565,9 +580,9 @@ private lemma ce_step_dirac (q) (u : ceProblem.Location) (a : ℕ) (v : Fin cePr
     ↓reduceIte, stepDist_dirac_left, map_dirac, show ceProblem.earliestStart v = 0 from rfl,
     show ceProblem.procTime v q = 1 from rfl, Nat.max_zero]
 
-/-- Counterexample to the literal Section 5.2 reset REF (`main.tex:821-828`): with `P.numBins = 1`,
-`0 < P.minServiceLevel < 1`, strictly positive distinct-arc `detTravelTime`, and triangle
-inequalities for `det`, `serviceQuantile`, and `worstCase`, `extendLabelAMPLiteral` breaks
+/-- Counterexample to the literal Section 5.2 reset REF (`sections/solution_approach.tex`): with
+`P.numBins = 1`, `0 < P.minServiceLevel < 1`, strictly positive distinct-arc `detTravelTime`, and
+triangle inequalities for `det`, `serviceQuantile`, and `worstCase`, `extendLabelAMPLiteral` breaks
 `HasSafePerf` and prunes `[1, 2]` while `[1, 2, 0]` completes feasibly to a better sink label. -/
 theorem extendLabelAMPLiteral_counterexample :
     ∃ (P : TaskRoutingProblem) (M : StochasticTravelModel P) (dual : DualSolution P)
@@ -683,7 +698,8 @@ theorem extendLabelAMPLiteral_counterexample :
       (· (by simp [L₁', L₁, L₀])) fun h ↦
         let ⟨r, hr, hb⟩ := h [ceT0] (by simp); hb ((hrec0 r hr).symm ▸ hstep0)
   · rw [dominatesAMP_def]; exact ⟨rfl, by rw [hL₁'_cost, hL₂'_cost],
-      fun x _ ↦ by rw [hL₁'_perf, hL₂'_perf], fun τ _ ↦ by simp [hL₁_ts, hL₂_ts, hst2],
+      fun x _ ↦ by rw [hL₁'_perf, hL₂'_perf],
+      (FinDist.fsdLeOn_def _ _ _ _).mpr fun τ _ ↦ by simp [hL₁_ts, hL₂_ts, hst2],
       by simp [hL₁_ts, hL₂_ts, hst2], by simp [hL₁_ts, hL₂_ts, hst2]⟩
   · rw [hS₂_cost, closeLabelAMP_cost, hL₁'_cost, ampArcWeightEnd_def, ce_pen_pos q (by omega)]
     norm_num

@@ -642,13 +642,18 @@ private lemma subseq_heatPolySeries_eq_on_stefanClosedDomain
           hp.1.2.trans ht₀⟩)
     (fun t ht ↦ (hu_dir t (Set.Ioo_subset_Ioc_self ht)).trans (hU'_dir t ht).symm)
     (fun t ht ↦ by
-      refine ⟨-(L * gamma / lam) * deriv s t, hu_neu t (Set.Ioo_subset_Ioc_self ht), ?_⟩
+      have hs'_eq : deriv s t = derivWithin s (Set.Icc 0 T) t := by
+        have hd := ((hs_diff t ht).differentiableAt (isOpen_Ioo.mem_nhds ht)).hasDerivAt
+        exact hd.deriv.trans (hd.hasDerivWithinAt.derivWithin
+          (uniqueDiffOn_Icc hT t (Set.Ioo_subset_Icc_self ht))).symm
+      refine ⟨-(L * gamma / lam) * derivWithin s (Set.Icc 0 T) t,
+        hu_neu t (Set.Ioo_subset_Ioc_self ht), ?_⟩
       have hd_full : HasDerivAt (fun y ↦ PaperLib.PDE.heatPolySeries a b' y t)
           (deriv (fun y ↦ PaperLib.PDE.heatPolySeries a b' y t) (s t)) (s t) :=
         ((PaperLib.PDE.contDiffAt_space_heatPolySeries ha ht₀_pos hC hb'_wid (s t)
           ⟨lt_of_lt_of_le (neg_lt_zero.mpr ht₀_pos) ht.1.le,
             ht.2.trans ht₀⟩).differentiableAt two_ne_zero).hasDerivAt
-      rw [hU'_neu t ht] at hd_full
+      rw [hU'_neu t ht, hs'_eq] at hd_full
       exact hd_full.hasDerivWithinAt)
   exact fun p hp ↦ h_eq p hp
 

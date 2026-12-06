@@ -50,7 +50,7 @@ Complete formalization of the four numerical examples in Section 4 of `arXiv:240
 - `Papers.arxiv_2404_11629.example4_wa_initial_step`, `example4_wb_initial_step`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_11629
 
@@ -161,31 +161,31 @@ section Example1
 
 /-- The fuzzy set $\tilde{A} = \frac{0.2}{x_1} + \frac{0.3}{x_2} + \frac{0.5}{x_3} +
 \frac{1}{x_4}$ on `Fin 4` from Section 4, Example 1. -/
-noncomputable def example1A : Fin 4 → I
+@[expose] noncomputable def example1A : Fin 4 → I
   | 0 => ⟨(1 / 5 : ℝ), by norm_num⟩
   | 1 => ⟨(3 / 10 : ℝ), by norm_num⟩
   | 2 => ⟨(1 / 2 : ℝ), by norm_num⟩
   | 3 => 1
 
 /-- The first superstructure element $\{\varnothing, x_1\}$ in Example 1. -/
-def example1Y₁ : Superstructure (Fin 4) :=
-  .set [.set [], .atom 0]
+noncomputable def example1Y₁ : Superstructure (Fin 4) := by
+  classical exact .set {.set ∅, .atom 0}
 
 /-- The second superstructure element $\{\{x_2\}, \{x_3\}\}$ in Example 1. -/
-def example1Y₂ : Superstructure (Fin 4) :=
-  .set [.set [.atom 1], .set [.atom 2]]
+noncomputable def example1Y₂ : Superstructure (Fin 4) := by
+  classical exact .set {.set {.atom 1}, .set {.atom 2}}
 
 /-- The third superstructure element $\{x_1, \{x_2, \{x_3, \{x_4\}\}\}\}$ in Example 1. -/
-def example1Y₃ : Superstructure (Fin 4) :=
-  .set [.atom 0, .set [.atom 1, .set [.atom 2, .set [.atom 3]]]]
+noncomputable def example1Y₃ : Superstructure (Fin 4) := by
+  classical exact .set {.atom 0, .set {.atom 1, .set {.atom 2, .set {.atom 3}}}}
 
 /-- Exact symbolic membership value $\mu_{\tilde{B}}(\{\varnothing, x_1\}) = 2^{0.2} - 1$
 in Example 1. -/
 theorem example1_mem_Y₁ :
     (superstructureMem example1A example1Y₁ : ℝ) = (2 : ℝ) ^ (0.2 : ℝ) - 1 := by
-  simp only [example1Y₁, coe_superstructureMem_set, List.map_cons, List.map_nil,
-    superstructureMem_empty, Set.Icc.coe_one, Real.rpow_one, superstructureMem_atom,
-    List.prod_cons, List.prod_nil, mul_one]
+  classical
+  rw [example1Y₁, coe_superstructureMem_set, Finset.prod_pair (Superstructure.set_ne_atom ∅ 0)]
+  simp only [superstructureMem_empty, Set.Icc.coe_one, Real.rpow_one, superstructureMem_atom]
   norm_num [example1A]
 
 /-- Exact symbolic membership value
@@ -195,8 +195,14 @@ theorem example1_mem_Y₂ :
     (superstructureMem example1A example1Y₂ : ℝ) =
       ((2 : ℝ) ^ ((2 : ℝ) ^ (0.3 : ℝ) - 1) - 1) *
         ((2 : ℝ) ^ ((2 : ℝ) ^ (0.5 : ℝ) - 1) - 1) := by
-  simp only [example1Y₂, coe_superstructureMem_set, List.map_cons, List.map_nil,
-    superstructureMem_atom, List.prod_cons, List.prod_nil, mul_one]
+  classical
+  have h12 : (Superstructure.set {.atom (1 : Fin 4)} : Superstructure (Fin 4)) ≠
+      Superstructure.set {.atom 2} := by
+    intro h
+    rw [Superstructure.set_eq_iff, Finset.singleton_inj, Superstructure.atom_eq_iff] at h
+    exact absurd h (by decide)
+  rw [example1Y₂, coe_superstructureMem_set, Finset.prod_pair h12]
+  simp only [coe_superstructureMem_set, Finset.prod_singleton, superstructureMem_atom]
   norm_num [example1A]
 
 /-- Exact symbolic membership value
@@ -207,8 +213,12 @@ theorem example1_mem_Y₃ :
       ((2 : ℝ) ^ (0.2 : ℝ) - 1) *
         ((2 : ℝ) ^ (((2 : ℝ) ^ (0.3 : ℝ) - 1) *
           ((2 : ℝ) ^ ((2 : ℝ) ^ (0.5 : ℝ) - 1) - 1)) - 1) := by
-  simp only [example1Y₃, coe_superstructureMem_set, List.map_cons, List.map_nil,
-    superstructureMem_atom, List.prod_cons, List.prod_nil, mul_one]
+  classical
+  rw [example1Y₃, coe_superstructureMem_set, Finset.prod_pair (Superstructure.atom_ne_set _ _),
+    coe_superstructureMem_set, Finset.prod_pair (Superstructure.atom_ne_set _ _),
+    coe_superstructureMem_set, Finset.prod_pair (Superstructure.atom_ne_set _ _),
+    coe_superstructureMem_set, Finset.prod_singleton]
+  simp only [superstructureMem_atom]
   norm_num [example1A]
 
 private lemma ex1_p02_bounds :
@@ -315,7 +325,7 @@ section Example2
 
 /-- The fuzzy set $\tilde{A} = \frac{0.2}{x_1} + \frac{0.3}{x_2} + \frac{0.5}{x_3}$ on
 `Fin 3` from Section 4, Example 2. -/
-noncomputable def example2A : Fin 3 → I
+@[expose] noncomputable def example2A : Fin 3 → I
   | 0 => ⟨(1 / 5 : ℝ), by norm_num⟩
   | 1 => ⟨(3 / 10 : ℝ), by norm_num⟩
   | 2 => ⟨(1 / 2 : ℝ), by norm_num⟩
@@ -444,7 +454,7 @@ section Example3
 
 /-- The finite binary sequence $\mathbf{a} = (10|01)$ ($m^* = -2$, nonzero at $-2, 0, 2$)
 from Section 4, Example 3. -/
-def example3SeqA : BinarySeq where
+@[expose] def example3SeqA : BinarySeq where
   mStar := -2
   mStar_le_zero := by norm_num
   coeff k := decide (k = -2 ∨ k = 0 ∨ k = 2)
@@ -456,7 +466,7 @@ def example3SeqA : BinarySeq where
 
 /-- The finite binary sequence $\mathbf{b} = (|01001)$ ($m^* = 0$, nonzero at $0, 2, 5$)
 from Section 4, Example 3. -/
-def example3SeqB : BinarySeq where
+@[expose] def example3SeqB : BinarySeq where
   mStar := 0
   mStar_le_zero := le_rfl
   coeff k := decide (k = 0 ∨ k = 2 ∨ k = 5)

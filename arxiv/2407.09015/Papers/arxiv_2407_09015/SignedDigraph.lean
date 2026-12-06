@@ -160,11 +160,9 @@ variable {V : Type*}
   | .pos => G.pos.Adj u v
   | .neg => G.neg.Adj u v
 
-@[simp] theorem adj_pos (G : SignedDigraph V) (u v : V) : G.Adj u v .pos ↔ G.pos.Adj u v :=
-  Iff.rfl
+@[simp] theorem adj_pos (G : SignedDigraph V) (u v : V) : G.Adj u v .pos ↔ G.pos.Adj u v := by rfl
 
-@[simp] theorem adj_neg (G : SignedDigraph V) (u v : V) : G.Adj u v .neg ↔ G.neg.Adj u v :=
-  Iff.rfl
+@[simp] theorem adj_neg (G : SignedDigraph V) (u v : V) : G.Adj u v .neg ↔ G.neg.Adj u v := by rfl
 
 /-- Underlying unsigned directed graph `G.pos ⊔ G.neg`. -/
 @[expose] def underlying (G : SignedDigraph V) : Digraph V := G.pos ⊔ G.neg
@@ -207,7 +205,7 @@ theorem le_iff {G H : SignedDigraph V} :
 
 @[simp] theorem induce_adj (G : SignedDigraph V) (S : Set V) (u v : S) (s : Sign) :
     (G.induce S).Adj u v s ↔ G.Adj u.1 v.1 s := by
-  cases s <;> rfl
+  cases G; cases s <;> rfl
 
 /-- The signed digraph retaining only the positive arcs of `G`. -/
 @[expose] def onlyPos (G : SignedDigraph V) : SignedDigraph V where

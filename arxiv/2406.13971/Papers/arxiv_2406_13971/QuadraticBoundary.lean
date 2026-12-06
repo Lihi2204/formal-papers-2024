@@ -247,8 +247,7 @@ theorem boundarySegmentCount_quadLoss_of_not_mem_grid {x₀ : ℝ} (hx₀ : x₀
         lt_of_le_of_ne hmLe1 (hAvoid j₀.1 hmLeN)
       intro hiff
       linarith [hiff.mpr hm1Gt1]
-  change (boundarySegments (fun s ↦ ¬IsBoundedTraj quadLoss s x₀) 0 (3 / 2) N).card = 1
-  rw [hSeg, Finset.card_singleton]
+  rw [boundarySegmentCount_apply, hSeg, Finset.card_singleton]
 
 /-- No dyadic grid point `j * ((3/2) / 2^n)` equals `1`. -/
 theorem dyadic_gridPoint_ne_one {n : ℕ} (hn : 1 ≤ n) (j : ℕ) :

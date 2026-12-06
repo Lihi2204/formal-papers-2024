@@ -63,7 +63,7 @@ difference identities for the genuine Bernstein--Durrmeyer / Goodman--Sharma ope
 ## Source correspondence
 
 - `main.tex` (arXiv:2410.06908v1):
-  `\eqref{eq:1.1}`, `\eqref{eq:1.4}`, and cited Parvanov--Popov (1994) Lemma 4.1.
+  Eqs. (1.1) and (1.4), and cited Parvanov--Popov (1994) Lemma 4.1.
 -/
 
 public section

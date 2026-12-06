@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -43,7 +43,7 @@ Formalizes Section 4 distributional equation (`L1667`), Proposition `[Weak conti
 
 At `L1667`, the source text prints `$N/2 \geq s > N/2 - 1$` (a typo for $s - 2 > N/2 - 1$, and note
 also that $(N - 1)/2 > N/2 - 1$, so $H^{s - 2}_{qp}$ fails to embed into
-$\mathcal{S}'(\mathbb{R}, \mathbb{C})$ by Proposition 2 when $s \le (N + 3)/2$). We resolve this
+$\mathcal{S}'(\mathbb{R}, \mathbb{C})$ by Proposition 4 when $s \le (N + 3)/2$). We resolve this
 canonically by writing $H u_{xx} = \partial_x (H u_x)$ in $\mathcal{S}'(\mathbb{R}, \mathbb{C})$ via
 `TemperedDistribution.derivCLM`, which is well-defined for all $s > N/2 + 1$ since
 $s - 1 > N/2 > (N - 1)/2$.
@@ -131,6 +131,7 @@ def QPSobolev.toTemperedDistributionEvalCLM {N : ℕ} {s : ℝ} (hN : 1 ≤ N)
     (f : QPSobolev N s) :
     QPSobolev.toTemperedDistributionEvalCLM hN hs hα ψ f =
       f.toTemperedDistribution hN hs hα ψ := by
+  show QPSobolev.toTemperedDistributionEvalCLM hN hs hα ψ f = _
   simp [QPSobolev.toTemperedDistributionEvalCLM]
 
 /-- Benjamin–Ono vector field $u u_x + \partial_x (H u_x)$ viewed in
@@ -149,6 +150,7 @@ lemma boVectorFieldDist_apply {N : ℕ} {s : ℝ} (hN : 1 ≤ N) (hs : (N : ℝ)
       (boNonlinear hs α u).toTemperedDistribution hN (by linarith) hα ψ +
         (QPSobolev.hilbertTransform α (QPSobolev.derivOp α u)).toTemperedDistribution
           hN (by linarith) hα (-SchwartzMap.derivCLM ℂ ℂ ψ) := by
+  show boVectorFieldDist hN hs hα u ψ = _
   simp [boVectorFieldDist]
 
 /-- Above the threshold $s - 2 > (N - 1)/2$, `boVectorFieldDist` coincides with the direct
@@ -394,6 +396,7 @@ def rieszDualRep {N : ℕ} {s : ℝ} (ℓ : QPSobolev N s →L[ℝ] ℝ) : QPSob
 
 lemma rieszDualRep_inner {N : ℕ} {s : ℝ} (ℓ : QPSobolev N s →L[ℝ] ℝ) (v : QPSobolev N s) :
     ⟪rieszDualRep ℓ, v⟫_ℝ = ℓ v := by
+  show ⟪rieszDualRep ℓ, v⟫_ℝ = ℓ v
   simp [rieszDualRep]
 
 /-- Dual truncation lemma (`L1684–1694`): for any `m ≤ s`, continuous functional

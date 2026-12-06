@@ -55,7 +55,7 @@ From `main.tex` (`arXiv:2403.19701v1`):
   `Finset.Nat.antidiagonalTuple` and the Pell--Fibonacci generating-function identity.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_19701
 

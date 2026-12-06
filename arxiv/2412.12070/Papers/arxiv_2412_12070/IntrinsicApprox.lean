@@ -13,6 +13,8 @@ public import Papers.arxiv_2412_12070.Defs
 public import Papers.arxiv_2412_12070.FourierDim
 public import Papers.arxiv_2412_12070.AppendixBridge
 public import Papers.arxiv_2412_12070.RationalCounting
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Data.Set.Card
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -33,13 +35,17 @@ This module completes the formalization of Sections 1.5–1.6 and 5.5–5.6 of C
    `example_sharp_counting_exists_small_dimH`, and `example_sharp_counting_heuristic_le`, showing
    the sharpness of the Fourier / Hausdorff dimension threshold for counting rational points on
    missing-digit fractals containing $[0, 1]^{k-1} \times \{0\}$.
-2. **Theorem 1.20 (`\label{OtherBound}`, §5.5)**:
+2. **Theorem 1.20 (§5.5)**:
    `exists_missingDigitFractal_near_optimal_counting`, constructing missing-digit fractals
    containing $[0, 1]^{k-1} \times \{0\}$ with Hausdorff dimension $> k - \eta$ and
    $\#\mathcal{N}_{\mathcal{K}}(Q, 0) \ll Q^{k + \eta}$.
-3. **Theorem 1.22 (`\label{thm: Intrinsic App}`, §5.6)**: `intrinsic_approx_measure_zero`, proving
+3. **Theorem 1.22 (§5.6)**: `intrinsic_approx_measure_zero`, proving
    that under the weak Fourier $\ell^1$ dimension assumption there exists $\varepsilon > 0$ such
    that $\mu(W_k^{\mathcal{K}}(\tau)) = 0$ for every $\tau > 1/k - \varepsilon$.
+
+4. **Euclidean $\ell^2$-metric Theorem 1.17 and Corollary 1.18**: `rationalNearSetEuclid`,
+   `rationalNearCountEuclid`, `rationalNearSetEuclid_zero_eq`,
+   `rational_counting_missingDigit_euclid`, and `counting_rational_points_on_fractal_euclid`.
 
 ## Main declarations
 
@@ -48,11 +54,18 @@ This module completes the formalization of Sections 1.5–1.6 and 5.5–5.6 of C
   `Papers.arxiv_2412_12070.example_sharp_counting_heuristic_le`.
 - `Papers.arxiv_2412_12070.exists_missingDigitFractal_near_optimal_counting`.
 - `Papers.arxiv_2412_12070.intrinsic_approx_measure_zero`.
+- `Papers.arxiv_2412_12070.rationalNearSetEuclid`,
+  `Papers.arxiv_2412_12070.rationalNearCountEuclid`,
+  `Papers.arxiv_2412_12070.rationalNearSetEuclid_zero_eq`,
+  `Papers.arxiv_2412_12070.rational_counting_missingDigit_euclid`,
+  `Papers.arxiv_2412_12070.counting_rational_points_on_fractal_euclid`.
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 797–880 (§1.6–1.7) and
-lines 1918–1990 (§5.5–5.6):
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070v2`), lines 736–880 (§1.6–1.7) and
+lines 1871–1990 (§5.4–5.6):
+- Theorem 1.17 & Corollary 1.18 (Euclidean $\ell^2$ metric):
+  `rational_counting_missingDigit_euclid`, `counting_rational_points_on_fractal_euclid`.
 - Example 1.19: `example_sharp_counting_lower`,
   `example_sharp_counting_exists_small_dimH`, `example_sharp_counting_heuristic_le`.
 - Theorem 1.20: `exists_missingDigitFractal_near_optimal_counting`.
@@ -95,7 +108,7 @@ private lemma slice_subset_missingDigitFractal {k b : ℕ} (hk : 1 ≤ k) (hb : 
   · rw [missingDigitEval_apply_eq_ofDigits]
     simp only [ω, hj, ↓reduceIte, ha j]
 
-/-- **Example 1.19 (`\label{ex: sharp counting}`, lower bound)**: if
+/-- **Example 1.19 (lower bound)**: if
 $\mathcal{D} \supseteq \{0,\dots,b-1\}^{k-1} \times \{0\}$, then
 $[0, 1]^{k-1} \times \{0\} \subseteq \mathcal{K}_{b,\mathcal{D}}$ and
 $\#\mathcal{N}_{\mathcal{K}}(Q, 0) \gg Q^k$ for all $Q \ge 2$. -/
@@ -171,7 +184,7 @@ theorem example_sharp_counting_lower {k b : ℕ} (hk : 1 ≤ k) (hb : 2 ≤ b)
     _ = (box.card : ℝ) := by exact_mod_cast hcard_box.symm
     _ ≤ (rationalNearCount (missingDigitFractal D) Q 0 : ℝ) := by exact_mod_cast hnc
 
-/-- **Example 1.19 (`\label{ex: sharp counting}`, existence with small Hausdorff dimension)**:
+/-- **Example 1.19 (existence with small Hausdorff dimension)**:
 for every $k \ge 1$, there exist $b \ge 2$ and $\mathcal{D} \supseteq \{0,\dots,b-1\}^{k-1} \times
 \{0\}$ with $\dim_{\mathrm{H}}(\mathcal{K}_{b,\mathcal{D}}) < k - \frac{k}{k+1}$ and
 $\#\mathcal{N}_{\mathcal{K}}(Q, 0) \gg Q^k$. -/
@@ -218,7 +231,7 @@ theorem example_sharp_counting_exists_small_dimH {k : ℕ} (hk : 1 ≤ k) :
     linarith
   exact ⟨2, le_rfl, D, hD_contains, hdim_lt, (example_sharp_counting_lower hk le_rfl hD_contains).2⟩
 
-/-- **Example 1.19 (`\label{ex: sharp counting}`, heuristic comparison lines 810–813)**:
+/-- **Example 1.19 (heuristic comparison lines 810–813)**:
 when $\kappa_2 < k - \frac{k}{k+1}$ and $0 < \delta \le Q^{-1/k}$ ($Q \ge 1$), the heuristic
 quantity $\delta^{k - \kappa_2} Q^{\kappa_2 + 1}$ is bounded by $Q^{(k+1)\kappa_2 / k}$ with
 strict exponent drop $(k+1)\kappa_2 / k < k$. -/
@@ -246,7 +259,7 @@ theorem example_sharp_counting_heuristic_le {k : ℕ} (hk : 1 ≤ k) {κ₂ Q δ
       field_simp; ring
     linarith
 
-/-! ### Theorem 1.20 (`\label{OtherBound}`, §5.5) -/
+/-! ### Theorem 1.20 (§5.5) -/
 
 private lemma tendsto_log_two_log_div_log :
     Filter.Tendsto (fun b : ℕ ↦ Real.log (2 * Real.log (b : ℝ)) / Real.log (b : ℝ))
@@ -262,7 +275,7 @@ private lemma tendsto_log_two_log_div_log :
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   exact h1.comp hlog
 
-/-- **Theorem 1.20 (`\label{OtherBound}`, §5.5)**: for every $k \ge 1$ and $\eta > 0$, there exist
+/-- **Theorem 1.20 (§5.5)**: for every $k \ge 1$ and $\eta > 0$, there exist
 a base $b \ge 2$ and digit alphabet $\mathcal{D} \subseteq \{0,\dots,b-1\}^k$ such that
 $[0, 1]^{k-1} \times \{0\} \subseteq \mathcal{K}_{b,\mathcal{D}}$,
 $\dim_{\mathrm{H}}(\mathcal{K}_{b,\mathcal{D}}) > k - \eta$, and
@@ -464,7 +477,7 @@ theorem exists_missingDigitFractal_near_optimal_counting {k : ℕ} (hk : 1 ≤ k
         mul_le_mul_of_nonneg_left (add_le_add hterm1_le hterm2_le) hC_up.le
     _ = C_eff * Q ^ ((k : ℝ) + η) := by dsimp only [C_eff]; ring
 
-/-! ### Theorem 1.22 (`\label{thm: Intrinsic App}`, §5.6) -/
+/-! ### Theorem 1.22 (§5.6) -/
 
 private lemma fourierL1Dim_eq_zero_of_card_eq_one {k b : ℕ}
     {D : Finset (Fin k → Fin b)} (hcard : D.card = 1) :
@@ -531,7 +544,7 @@ private lemma fourierL1Dim_eq_zero_of_card_eq_one {k b : ℕ}
   · rw [fourierL1Dim_def]
     exact fourierLtDim_nonneg zero_le_one μ hμ_Icc
 
-/-- **Theorem 1.22 (`\label{thm: Intrinsic App}`, §5.6)**: for $k \ge 1$, $b \ge 2$, and a proper
+/-- **Theorem 1.22 (§5.6)**: for $k \ge 1$, $b \ge 2$, and a proper
 missing-digit fractal $\mathcal{K} = \mathcal{K}_{b,\mathcal{D}}$ ($1 \le \#\mathcal{D} < b^k$)
 whose Cantor–Lebesgue measure $\mu = \mu_{b,\mathcal{D}}$ satisfies
 $\dim_{\ell^1}(\mu) > k - \frac{k}{k+1}$, there exists $\varepsilon > 0$ such that
@@ -692,5 +705,144 @@ theorem intrinsic_approx_measure_zero {k b : ℕ} (hk : 1 ≤ k) (hb : 2 ≤ b)
             (ENNReal.ofReal_tsum_of_nonneg (fun m ↦ by positivity) hsum_real).symm
     exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top htsum_le
   exact measure_mono_null hsub_limsup (MeasureTheory.measure_limsup_atTop_eq_zero htsum_ne_top)
+
+/-! ### Euclidean $\ell^2$-metric variants of Theorem 1.17 and Corollary 1.18 -/
+
+/-- Rational pairs $(\mathbf{a}, q) \in \mathbb{Z}^k \times (\mathbb{N} \cap [1, Q])$ within
+Euclidean $\ell^2$ distance $\delta / Q$ of $\mathcal{K}$. -/
+noncomputable def rationalNearSetEuclid {k : ℕ} (K : Set (Fin k → ℝ)) (Q δ : ℝ) :
+    Set ((Fin k → ℤ) × ℕ) :=
+  {p | 1 ≤ p.2 ∧ (p.2 : ℝ) ≤ Q ∧
+    Metric.infDist (WithLp.toLp 2 (fun j : Fin k ↦ (p.1 j : ℝ) / (p.2 : ℝ)))
+      (WithLp.toLp 2 '' K) ≤ δ / Q}
+
+/-- Definitional expansion of `rationalNearSetEuclid`. -/
+theorem rationalNearSetEuclid_def {k : ℕ} (K : Set (Fin k → ℝ)) (Q δ : ℝ) :
+    rationalNearSetEuclid K Q δ =
+      {p | 1 ≤ p.2 ∧ (p.2 : ℝ) ≤ Q ∧
+        Metric.infDist (WithLp.toLp 2 (fun j : Fin k ↦ (p.1 j : ℝ) / (p.2 : ℝ)))
+          (WithLp.toLp 2 '' K) ≤ δ / Q} := by
+  rw [rationalNearSetEuclid]
+
+/-- Membership characterization for `rationalNearSetEuclid`. -/
+@[simp, grind =]
+theorem mem_rationalNearSetEuclid_iff {k : ℕ} {K : Set (Fin k → ℝ)} {Q δ : ℝ}
+    {p : (Fin k → ℤ) × ℕ} :
+    p ∈ rationalNearSetEuclid K Q δ ↔
+      1 ≤ p.2 ∧ (p.2 : ℝ) ≤ Q ∧
+        Metric.infDist (WithLp.toLp 2 (fun j : Fin k ↦ (p.1 j : ℝ) / (p.2 : ℝ)))
+          (WithLp.toLp 2 '' K) ≤ δ / Q := by
+  rw [rationalNearSetEuclid_def]; rfl
+
+/-- Cardinality of `rationalNearSetEuclid K Q δ`. -/
+noncomputable def rationalNearCountEuclid {k : ℕ} (K : Set (Fin k → ℝ)) (Q δ : ℝ) : ℕ :=
+  (rationalNearSetEuclid K Q δ).ncard
+
+/-- Definitional expansion of `rationalNearCountEuclid`. -/
+theorem rationalNearCountEuclid_def {k : ℕ} (K : Set (Fin k → ℝ)) (Q δ : ℝ) :
+    rationalNearCountEuclid K Q δ = (rationalNearSetEuclid K Q δ).ncard := by
+  rw [rationalNearCountEuclid]
+
+private lemma infDist_pi_le_euclid {k : ℕ} {K : Set (Fin k → ℝ)} (hK : K.Nonempty)
+    (x : Fin k → ℝ) :
+    Metric.infDist x K ≤ Metric.infDist (WithLp.toLp 2 x) (WithLp.toLp 2 '' K) := by
+  refine (Metric.le_infDist (hK.image _)).mpr fun w ⟨z, hz, hw⟩ ↦ hw ▸
+    (Metric.infDist_le_dist_of_mem hz).trans ((dist_pi_le_iff dist_nonneg).mpr fun j ↦ ?_)
+  rw [PiLp.dist_eq_of_L2]
+  simpa [Real.sqrt_sq dist_nonneg] using Real.sqrt_le_sqrt
+    (Finset.single_le_sum (f := fun i : Fin k ↦ dist (x i) (z i) ^ 2)
+      (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j))
+
+private lemma infDist_euclid_le_sqrt_mul_pi {k : ℕ} (hk : 1 ≤ k) {K : Set (Fin k → ℝ)}
+    (hK : K.Nonempty) (x : Fin k → ℝ) :
+    Metric.infDist (WithLp.toLp 2 x) (WithLp.toLp 2 '' K) ≤ Real.sqrt k * Metric.infDist x K := by
+  have hsq : 0 < Real.sqrt k := Real.sqrt_pos.mpr (by exact_mod_cast hk)
+  have hle : Metric.infDist (WithLp.toLp 2 x) (WithLp.toLp 2 '' K) / Real.sqrt k ≤
+      Metric.infDist x K := (Metric.le_infDist hK).mpr fun z hz ↦ (div_le_iff₀ hsq).mpr <| by
+    refine (Metric.infDist_le_dist_of_mem (Set.mem_image_of_mem _ hz)).trans ?_
+    rw [PiLp.dist_eq_of_L2]
+    have hsum : ∑ j : Fin k, dist (x j) (z j) ^ 2 ≤ (k : ℝ) * dist x z ^ 2 :=
+      (Finset.sum_le_sum fun j _ ↦
+        pow_le_pow_left₀ dist_nonneg (dist_le_pi_dist x z j) 2).trans_eq (by simp)
+    exact (Real.sqrt_le_sqrt hsum).trans_eq
+      (by rw [Real.sqrt_mul (Nat.cast_nonneg k), Real.sqrt_sq dist_nonneg, mul_comm])
+  exact ((div_le_iff₀ hsq).mp hle).trans_eq (mul_comm _ _)
+
+/-- At $\delta = 0$, the Euclidean $\ell^2$ and $\ell^\infty$ rational counting sets coincide. -/
+theorem rationalNearSetEuclid_zero_eq {k : ℕ} {K : Set (Fin k → ℝ)} (hK_closed : IsClosed K)
+    (hK_ne : K.Nonempty) {Q : ℝ} (hQ : 0 < Q) :
+    rationalNearSetEuclid K Q 0 = rationalNearSet K Q 0 := by
+  ext p
+  rw [rationalNearSetEuclid, rationalNearSet_zero_iff hK_closed hK_ne hQ]
+  refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
+  simp only [zero_div]
+  exact ⟨fun h ↦ (hK_closed.mem_iff_infDist_zero hK_ne).mpr
+      (le_antisymm ((infDist_pi_le_euclid hK_ne _).trans h) Metric.infDist_nonneg),
+    fun h ↦ by rw [Metric.infDist_zero_of_mem (Set.mem_image_of_mem _ h)]⟩
+
+/-- **Theorem 1.17 (Euclidean $\ell^2$ metric)**. -/
+theorem rational_counting_missingDigit_euclid {k b : ℕ} (hk : 1 ≤ k) (hb : 2 ≤ b)
+    {D : Finset (Fin k → Fin b)} (hD_proper : 1 ≤ D.card ∧ D.card < b ^ k)
+    (hweak : (k : ℝ) - (k : ℝ) / ((k : ℝ) + 1) < fourierL1Dim (cantorLebesgueMeasure D)) :
+    let K := missingDigitFractal D; let κ₂ := (dimH K).toReal
+    ∃ η > (0 : ℝ), ∀ c > (0 : ℝ), ∃ Q₀ ≥ (1 : ℝ), ∃ c_lo > (0 : ℝ), ∃ C_hi > (0 : ℝ),
+      ∀ Q : ℝ, Q₀ ≤ Q → ∀ δ : ℝ, c * Q ^ (-η - 1 / (k : ℝ)) ≤ δ → δ < 1 →
+        c_lo * (δ ^ ((k : ℝ) - κ₂) * Q ^ (κ₂ + 1)) ≤ (rationalNearCountEuclid K Q δ : ℝ) ∧
+        (rationalNearCountEuclid K Q δ : ℝ) ≤ C_hi * (δ ^ ((k : ℝ) - κ₂) * Q ^ (κ₂ + 1)) := by
+  intro K κ₂
+  have hD : D.Nonempty := Finset.card_pos.mp hD_proper.1
+  have hK_ne : K.Nonempty := missingDigitFractal_nonempty hD
+  have hsq : 0 < Real.sqrt k := Real.sqrt_pos.mpr (by exact_mod_cast hk)
+  have hsq1 : (1 : ℝ) ≤ Real.sqrt k := Real.one_le_sqrt.mpr (by exact_mod_cast hk)
+  obtain ⟨η, hη, hmain⟩ := rational_counting_missingDigit hk hb hD_proper hweak
+  refine ⟨η, hη, fun c hc ↦ ?_⟩
+  obtain ⟨Q₁, hQ₁, _, _, C_hi, hC_hi, hup_orig⟩ := hmain c hc
+  obtain ⟨Q₂, hQ₂, c_lo', hc_lo', _, _, hlo_orig⟩ := hmain (c / Real.sqrt k) (div_pos hc hsq)
+  refine ⟨max Q₁ Q₂, le_trans hQ₁ (le_max_left _ _), c_lo' * (Real.sqrt k) ^ (-((k : ℝ) - κ₂)),
+    by positivity, C_hi, hC_hi, fun Q hQ δ hδ_lo hδ_hi ↦ ?_⟩
+  have hQ1 : 1 ≤ Q := le_trans (le_trans hQ₁ (le_max_left _ _)) hQ
+  have hδ0 : 0 ≤ δ := le_trans (by positivity) hδ_lo
+  have hsub_hi : rationalNearSetEuclid K Q δ ⊆ rationalNearSet K Q δ := fun p hp ↦
+    mem_rationalNearSet_iff.mpr ⟨hp.1, hp.2.1, (infDist_pi_le_euclid hK_ne _).trans hp.2.2⟩
+  have hsub_lo : rationalNearSet K Q (δ / Real.sqrt k) ⊆ rationalNearSetEuclid K Q δ := by
+    intro p hp
+    rw [mem_rationalNearSet_iff] at hp
+    exact ⟨hp.1, hp.2.1, (infDist_euclid_le_sqrt_mul_pi hk hK_ne _).trans
+      ((mul_le_mul_of_nonneg_left hp.2.2 hsq.le).trans_eq
+        (by rw [mul_div_assoc', mul_div_cancel₀ _ hsq.ne']))⟩
+  have hfin := finite_rationalNearSet hK_ne (missingDigitFractal_subset_Icc D) hQ1 hδ0
+  have hlo := (hlo_orig Q ((le_max_right Q₁ Q₂).trans hQ) (δ / Real.sqrt k)
+    (by rw [div_mul_eq_mul_div]; exact div_le_div_of_nonneg_right hδ_lo hsq.le)
+    ((div_lt_one hsq).mpr (hδ_hi.trans_le hsq1))).1
+  have hpow : (δ / Real.sqrt k) ^ ((k : ℝ) - κ₂) =
+      (Real.sqrt k) ^ (-((k : ℝ) - κ₂)) * δ ^ ((k : ℝ) - κ₂) := by
+    rw [div_eq_mul_inv, Real.mul_rpow hδ0 (by positivity), Real.inv_rpow hsq.le,
+      ← Real.rpow_neg hsq.le, mul_comm]
+  refine ⟨?_, (by
+    rw [rationalNearCountEuclid, rationalNearCount_def]
+    exact_mod_cast Set.ncard_le_ncard hsub_hi hfin :
+      (rationalNearCountEuclid K Q δ : ℝ) ≤ (rationalNearCount K Q δ : ℝ)).trans
+      (hup_orig Q ((le_max_left Q₁ Q₂).trans hQ) δ hδ_lo hδ_hi).2⟩
+  calc c_lo' * (Real.sqrt k) ^ (-((k : ℝ) - κ₂)) * (δ ^ ((k : ℝ) - κ₂) * Q ^ (κ₂ + 1))
+      = c_lo' * ((δ / Real.sqrt k) ^ ((k : ℝ) - κ₂) * Q ^ (κ₂ + 1)) := by rw [hpow]; ring
+    _ ≤ (rationalNearCount K Q (δ / Real.sqrt k) : ℝ) := hlo
+    _ ≤ (rationalNearCountEuclid K Q δ : ℝ) := by
+        rw [rationalNearCountEuclid, rationalNearCount_def]
+        exact_mod_cast Set.ncard_le_ncard hsub_lo (hfin.subset hsub_hi)
+
+/-- **Corollary 1.18 (Euclidean $\ell^2$ metric)**. -/
+theorem counting_rational_points_on_fractal_euclid {k b : ℕ} (hk : 1 ≤ k) (hb : 2 ≤ b)
+    {D : Finset (Fin k → Fin b)} (hD_proper : 1 ≤ D.card ∧ D.card < b ^ k)
+    (hweak : (k : ℝ) - (k : ℝ) / ((k : ℝ) + 1) < fourierL1Dim (cantorLebesgueMeasure D)) :
+    let K := missingDigitFractal D; let κ₂ := (dimH K).toReal
+    ∃ η > (0 : ℝ), ∃ C > (0 : ℝ), ∀ Q : ℝ, 1 ≤ Q →
+      (rationalNearCountEuclid K Q 0 : ℝ) ≤ C * Q ^ ((1 + 1 / (k : ℝ)) * κ₂ - η) := by
+  intro K κ₂
+  obtain ⟨η, hη, C, hC, hbound⟩ := counting_rational_points_on_fractal hk hb hD_proper hweak
+  refine ⟨η, hη, C, hC, fun Q hQ ↦ ?_⟩
+  rw [rationalNearCountEuclid, rationalNearSetEuclid_zero_eq (isClosed_missingDigitFractal D)
+    (missingDigitFractal_nonempty (Finset.card_pos.mp hD_proper.1)) (zero_lt_one.trans_le hQ),
+    ← rationalNearCount_def]
+  exact hbound Q hQ
 
 end Papers.arxiv_2412_12070

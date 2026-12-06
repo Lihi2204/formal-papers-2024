@@ -285,7 +285,7 @@ private theorem checkOnePath_iff (σ δ lam : WithTop ℕ) (G : HybridNetwork) (
 
 theorem checkWellFormed_iff (ΔS : WithTop ℕ) (inst : RRPInstance) :
     checkWellFormed ΔS inst = true ↔ inst.IsWellFormed ΔS := by
-  simp only [checkWellFormed, RRPInstance.isWellFormed_iff, HybridNetwork.isWellFormed_iff,
+  simp only [checkWellFormed, RRPInstance.isWellFormed_iff inst, HybridNetwork.isWellFormed_iff,
     Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, List.mem_range, leWithTopBool_eq_true]
   tauto
 

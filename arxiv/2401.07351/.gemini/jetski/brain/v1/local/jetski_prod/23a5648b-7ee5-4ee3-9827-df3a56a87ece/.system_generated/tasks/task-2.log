@@ -1,0 +1,86 @@
+info: Version 4.5.0 of elan is available! Use `elan self update` to update.
+info: downloading https://releases.lean-lang.org/lean4/v4.36.0/lean-4.36.0-linux.tar.zst
+info: installing /opt/elan/toolchains/leanprover--lean4---v4.36.0
+info: cslib: materializing new dependency
+info: cslib: fetching revision '22b39634cb3dc80d829683ad1f65c5680b722309' from https://github.com/leanprover/cslib
+info: cslib: checking out revision '22b39634cb3dc80d829683ad1f65c5680b722309'
+info: TauCeti: materializing new dependency
+info: TauCeti: fetching revision 'd91980bdc255e6e50506be147ad9bcb88eb9fcc0' from https://github.com/TauCetiProject/TauCeti
+info: TauCeti: checking out revision 'd91980bdc255e6e50506be147ad9bcb88eb9fcc0'
+info: mathlib: materializing new dependency
+info: mathlib: fetching revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842' from https://github.com/leanprover-community/mathlib4
+info: mathlib: checking out revision 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
+info: plausible: materializing new dependency
+info: plausible: fetching revision '054b228ce0ac61d767c6e71ba73a24728f191b72' from https://github.com/leanprover-community/plausible
+info: plausible: checking out revision '054b228ce0ac61d767c6e71ba73a24728f191b72'
+info: LeanSearchClient: materializing new dependency
+info: LeanSearchClient: fetching revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9' from https://github.com/leanprover-community/LeanSearchClient
+info: LeanSearchClient: checking out revision '4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9'
+info: importGraph: materializing new dependency
+info: importGraph: fetching revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0' from https://github.com/leanprover-community/import-graph
+info: importGraph: checking out revision '8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0'
+info: proofwidgets: materializing new dependency
+info: proofwidgets: fetching revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203' from https://github.com/leanprover-community/ProofWidgets4
+info: proofwidgets: checking out revision '2f0f3520daeac2d9310ff25b7a877a0e5cdaa203'
+info: aesop: materializing new dependency
+info: aesop: fetching revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a' from https://github.com/leanprover-community/aesop
+info: aesop: checking out revision '66ff77cf0c4c898799e4b94d14db55f7a02d0c5a'
+info: Qq: materializing new dependency
+info: Qq: fetching revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b' from https://github.com/leanprover-community/quote4
+info: Qq: checking out revision 'ff055a2fcc835935e0ae607339b455a5f5896b4b'
+info: batteries: materializing new dependency
+info: batteries: fetching revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458' from https://github.com/leanprover-community/batteries
+info: batteries: checking out revision 'b4b25a3886a16daacaf6615c2eea7170a6e8f458'
+info: Cli: materializing new dependency
+info: Cli: fetching revision '50810f72af7618bee62fe9800dc26e806c188703' from https://github.com/leanprover/lean4-cli
+info: Cli: checking out revision '50810f72af7618bee62fe9800dc26e806c188703'
+✔ [2/5] Built Cache (416ms)
+✔ [4/5] Built Cache:c.o (252ms)
+✔ [5/5] Built cache:exe (401ms)
+cache: could not locate `scripts/fetch_lake_cache.sh` from current directory.
+✔ [1/7] Built Cache.Cli (479ms)
+✔ [6/61] Built Cache.Lean (565ms)
+✔ [8/61] Built Cache.Cli:c.o (194ms)
+✔ [9/61] Built Cache.Lean:c.o (216ms)
+✔ [10/61] Built Cache.Env (420ms)
+✔ [12/61] Built Cache.Env:c.o (237ms)
+✔ [13/61] Built Cache.Infra (454ms)
+✔ [15/61] Built Cache.Infra:c.o (223ms)
+✔ [16/61] Built Batteries.Tactic.OpenPrivate (1.2s)
+✔ [18/61] Built Cache.Location (541ms)
+✔ [20/61] Built Cache.Location:c.o (310ms)
+✔ [21/61] Built Batteries.Tactic.OpenPrivate:c.o (1.5s)
+✔ [22/61] Built Cache.IO (1.8s)
+✔ [24/61] Built Cache.Hashing (792ms)
+✔ [26/61] Built Cache.Hashing:c.o (833ms)
+✔ [27/61] Built Cache.IO:c.o (2.3s)
+✔ [28/61] Built Cache.Requests (2.5s)
+✔ [30/61] Built Cache.Marker (567ms)
+✔ [32/61] Built Cache.Marker:c.o (212ms)
+✔ [33/61] Built Cache.Upload.Curl (640ms)
+✔ [35/61] Built Cache.Upload.Rclone (729ms)
+✔ [37/61] Built Cache.Query (761ms)
+✔ [39/61] Built Cache.Upload.Curl:c.o (252ms)
+✔ [40/61] Built Cache.Upload.Rclone:c.o (392ms)
+✔ [41/61] Built Cache.Query:c.o (389ms)
+✔ [42/61] Built Cache.Upload.Azure (534ms)
+✔ [44/61] Built Cache.Upload.Azure:c.o (197ms)
+✔ [45/61] Built Cache.Upload.S3 (684ms)
+✔ [47/61] Built Cache.Warning (697ms)
+✔ [49/61] Built Cache.Upload.S3:c.o (384ms)
+✔ [50/61] Built Cache.Upload.Defs (535ms)
+✔ [52/61] Built Cache.Warning:c.o (444ms)
+✔ [53/61] Built Cache.Upload.Defs:c.o (241ms)
+✔ [54/61] Built Cache.Upload (469ms)
+✔ [56/61] Built Cache.Upload:c.o (165ms)
+✔ [57/61] Built Cache.Requests:c.o (4.3s)
+✔ [58/61] Built Cache.Main (1.4s)
+✔ [60/61] Built Cache.Main:c.o (1.5s)
+✔ [61/61] Built cache:exe (1.3s)
+Current branch: HEAD
+Using cache from origin: (some leanprover-community/mathlib4)
+Attempting to download 9117 file(s) from leanprover-community/mathlib4 cache at https://cache.mathlib.org/mathlib4-master
+Downloaded: 1 file(s) [attempted 1/9117 = 0%, 215 KB/s]Downloaded: 89 file(s) [attempted 89/9117 = 0%, 2191 KB/s]Downloaded: 185 file(s) [attempted 185/9117 = 2%, 378 KB/s]Downloaded: 288 file(s) [attempted 288/9117 = 3%, 1406 KB/s]Downloaded: 352 file(s) [attempted 352/9117 = 3%, 428 KB/s]Downloaded: 445 file(s) [attempted 445/9117 = 4%, 587 KB/s]Downloaded: 544 file(s) [attempted 544/9117 = 5%, 1634 KB/s]Downloaded: 636 file(s) [attempted 636/9117 = 6%, 2260 KB/s]Downloaded: 738 file(s) [attempted 738/9117 = 8%, 1676 KB/s]Downloaded: 820 file(s) [attempted 820/9117 = 8%, 1012 KB/s]Downloaded: 919 file(s) [attempted 919/9117 = 10%, 1916 KB/s]Downloaded: 1025 file(s) [attempted 1025/9117 = 11%, 786 KB/s]Downloaded: 1127 file(s) [attempted 1127/9117 = 12%, 223 KB/s]Downloaded: 1232 file(s) [attempted 1232/9117 = 13%, 2554 KB/s]Downloaded: 1337 file(s) [attempted 1337/9117 = 14%, 7323 KB/s]Downloaded: 1442 file(s) [attempted 1442/9117 = 15%, 1047 KB/s]Downloaded: 1547 file(s) [attempted 1547/9117 = 16%, 638 KB/s]Downloaded: 1638 file(s) [attempted 1638/9117 = 17%, 3597 KB/s]Downloaded: 1734 file(s) [attempted 1734/9117 = 19%, 811 KB/s]Downloaded: 1812 file(s) [attempted 1812/9117 = 19%, 2492 KB/s]Downloaded: 1918 file(s) [attempted 1918/9117 = 21%, 998 KB/s]Downloaded: 2004 file(s) [attempted 2004/9117 = 21%, 943 KB/s]Downloaded: 2076 file(s) [attempted 2076/9117 = 22%, 1142 KB/s]Downloaded: 2174 file(s) [attempted 2174/9117 = 23%, 2713 KB/s]Downloaded: 2274 file(s) [attempted 2274/9117 = 24%, 2334 KB/s]Downloaded: 2380 file(s) [attempted 2380/9117 = 26%, 1398 KB/s]Downloaded: 2486 file(s) [attempted 2486/9117 = 27%, 743 KB/s]Downloaded: 2588 file(s) [attempted 2588/9117 = 28%, 5455 KB/s]Downloaded: 2690 file(s) [attempted 2690/9117 = 29%, 1045 KB/s]Downloaded: 2766 file(s) [attempted 2766/9117 = 30%, 914 KB/s]Downloaded: 2854 file(s) [attempted 2854/9117 = 31%, 4426 KB/s]Downloaded: 2963 file(s) [attempted 2963/9117 = 32%, 2639 KB/s]Downloaded: 3065 file(s) [attempted 3065/9117 = 33%, 198 KB/s]Downloaded: 3161 file(s) [attempted 3161/9117 = 34%, 1187 KB/s]Downloaded: 3260 file(s) [attempted 3260/9117 = 35%, 466 KB/s]Downloaded: 3328 file(s) [attempted 3328/9117 = 36%, 169 KB/s]Downloaded: 3430 file(s) [attempted 3430/9117 = 37%, 254 KB/s]Downloaded: 3536 file(s) [attempted 3536/9117 = 38%, 2237 KB/s]Downloaded: 3638 file(s) [attempted 3638/9117 = 39%, 8873 KB/s]Downloaded: 3714 file(s) [attempted 3714/9117 = 40%, 3421 KB/s]Downloaded: 3802 file(s) [attempted 3802/9117 = 41%, 1476 KB/s]Downloaded: 3907 file(s) [attempted 3907/9117 = 42%, 2132 KB/s]Downloaded: 4003 file(s) [attempted 4003/9117 = 43%, 305 KB/s]Downloaded: 4071 file(s) [attempted 4071/9117 = 44%, 404 KB/s]Downloaded: 4173 file(s) [attempted 4173/9117 = 45%, 367 KB/s]Downloaded: 4276 file(s) [attempted 4276/9117 = 46%, 2710 KB/s]Downloaded: 4381 file(s) [attempted 4381/9117 = 48%, 1981 KB/s]Downloaded: 4483 file(s) [attempted 4483/9117 = 49%, 508 KB/s]Downloaded: 4538 file(s) [attempted 4538/9117 = 49%, 4097 KB/s]Downloaded: 4644 file(s) [attempted 4644/9117 = 50%, 1441 KB/s]Downloaded: 4743 file(s) [attempted 4743/9117 = 52%, 1590 KB/s]Downloaded: 4845 file(s) [attempted 4845/9117 = 53%, 607 KB/s]Downloaded: 4934 file(s) [attempted 4934/9117 = 54%, 2398 KB/s]Downloaded: 4998 file(s) [attempted 4998/9117 = 54%, 180 KB/s]Downloaded: 5097 file(s) [attempted 5097/9117 = 55%, 410 KB/s]Downloaded: 5196 file(s) [attempted 5196/9117 = 56%, 1075 KB/s]Downloaded: 5271 file(s) [attempted 5271/9117 = 57%, 1502 KB/s]Downloaded: 5390 file(s) [attempted 5390/9117 = 59%, 1494 KB/s]Downloaded: 5474 file(s) [attempted 5474/9117 = 60%, 1928 KB/s]Downloaded: 5573 file(s) [attempted 5573/9117 = 61%, 1129 KB/s]Downloaded: 5624 file(s) [attempted 5624/9117 = 61%, 641 KB/s]Downloaded: 5723 file(s) [attempted 5723/9117 = 62%, 799 KB/s]Downloaded: 5818 file(s) [attempted 5818/9117 = 63%, 6747 KB/s]Downloaded: 5927 file(s) [attempted 5927/9117 = 65%, 724 KB/s]Downloaded: 6036 file(s) [attempted 6036/9117 = 66%, 1392 KB/s]Downloaded: 6142 file(s) [attempted 6142/9117 = 67%, 4508 KB/s]Downloaded: 6244 file(s) [attempted 6244/9117 = 68%, 188 KB/s]Downloaded: 6342 file(s) [attempted 6342/9117 = 69%, 1348 KB/s]Downloaded: 6406 file(s) [attempted 6406/9117 = 70%, 232 KB/s]Downloaded: 6509 file(s) [attempted 6509/9117 = 71%, 520 KB/s]Downloaded: 6590 file(s) [attempted 6590/9117 = 72%, 6527 KB/s]Downloaded: 6667 file(s) [attempted 6667/9117 = 73%, 1014 KB/s]Downloaded: 6766 file(s) [attempted 6766/9117 = 74%, 3279 KB/s]Downloaded: 6868 file(s) [attempted 6868/9117 = 75%, 67 KB/s]Downloaded: 6974 file(s) [attempted 6974/9117 = 76%, 2079 KB/s]Downloaded: 7076 file(s) [attempted 7076/9117 = 77%, 413 KB/s]Downloaded: 7162 file(s) [attempted 7162/9117 = 78%, 1782 KB/s]Downloaded: 7240 file(s) [attempted 7240/9117 = 79%, 389 KB/s]Downloaded: 7342 file(s) [attempted 7342/9117 = 80%, 912 KB/s]Downloaded: 7444 file(s) [attempted 7444/9117 = 81%, 5250 KB/s]Downloaded: 7545 file(s) [attempted 7545/9117 = 82%, 5593 KB/s]Downloaded: 7651 file(s) [attempted 7651/9117 = 83%, 5219 KB/s]Downloaded: 7746 file(s) [attempted 7746/9117 = 84%, 400 KB/s]Downloaded: 7845 file(s) [attempted 7845/9117 = 86%, 886 KB/s]Downloaded: 7941 file(s) [attempted 7941/9117 = 87%, 5317 KB/s]Downloaded: 8002 file(s) [attempted 8002/9117 = 87%, 471 KB/s]Downloaded: 8104 file(s) [attempted 8104/9117 = 88%, 1349 KB/s]Downloaded: 8213 file(s) [attempted 8213/9117 = 90%, 4221 KB/s]Downloaded: 8305 file(s) [attempted 8305/9117 = 91%, 803 KB/s]Downloaded: 8370 file(s) [attempted 8370/9117 = 91%, 3582 KB/s]Downloaded: 8479 file(s) [attempted 8479/9117 = 93%, 1758 KB/s]Downloaded: 8575 file(s) [attempted 8575/9117 = 94%, 1336 KB/s]Downloaded: 8675 file(s) [attempted 8675/9117 = 95%, 7302 KB/s]Downloaded: 8762 file(s) [attempted 8762/9117 = 96%, 2319 KB/s]Downloaded: 8854 file(s) [attempted 8854/9117 = 97%, 1123 KB/s]Downloaded: 8949 file(s) [attempted 8949/9117 = 98%, 164 KB/s]Downloaded: 9055 file(s) [attempted 9055/9117 = 99%, 490 KB/s]Downloaded: 9113 file(s) [attempted 9113/9117 = 99%, 401 KB/s]Downloaded: 9117 file(s) [attempted 9117/9117 = 100%, 401 KB/s]
+Still decompressing downloaded files...
+Decompressed 9117 file(s)
+Already decompressed 9117 file(s)

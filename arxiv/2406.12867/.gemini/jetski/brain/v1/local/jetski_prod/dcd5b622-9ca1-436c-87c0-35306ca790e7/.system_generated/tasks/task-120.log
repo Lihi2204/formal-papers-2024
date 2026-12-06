@@ -1,0 +1,834 @@
+✔ [7448/7464] Built Papers.arxiv_2406_12867.Prelims (2.0s)
+✔ [7450/7464] Built Papers.arxiv_2406_12867.Part1_ClassicalGDD (2.2s)
+✖ [7452/7464] Building Papers.arxiv_2406_12867.Part2_Rank3 (3.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2406_12867/Part2_Rank3.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2406_12867/Part2_Rank3.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2406_12867/Part2_Rank3.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2406_12867/Part2_Rank3.setup.json --json
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:300:6: Invalid field `IsTableA1SporadicRow`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1SporadicRow`, so it is not possible to project the field `IsTableA1SporadicRow` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:301:14: Invalid field `IsTableA1Row8`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row8`, so it is not possible to project the field `IsTableA1Row8` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:302:82: unsolved goals
+K : Type u_1
+inst✝ : CommRing K
+D : GDD 2 K
+⊢ sorry ↔
+    (∃ q, IsPrimitiveRoot (↑q) 12 ∧ IsIso D (mkFin2 (-q⁻¹ ^ 2) (-q ^ 3) (-q ^ 2))) ∨
+      (∃ q, IsPrimitiveRoot (↑q) 12 ∧ IsIso D (mkFin2 (-q⁻¹ ^ 2) q⁻¹ (-1))) ∨
+        (∃ q, IsPrimitiveRoot (↑q) 12 ∧ IsIso D (mkFin2 (-q ^ 2) (-q) (-1))) ∨
+          (∃ q, IsPrimitiveRoot (↑q) 12 ∧ IsIso D (mkFin2 (-q ^ 3) q (-1))) ∨
+            ∃ q, IsPrimitiveRoot (↑q) 12 ∧ IsIso D (mkFin2 (-q ^ 3) (-q⁻¹) (-1))
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:305:14: Invalid field `IsTableA1Row9`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row9`, so it is not possible to project the field `IsTableA1Row9` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:305:76: unsolved goals
+K : Type u_1
+inst✝ : CommRing K
+D : GDD 2 K
+r8 : sorry ↔ IsRow8GDD1 D ∨ IsRow8GDD2 D ∨ IsRow8GDD3 D ∨ IsRow8GDD4 D ∨ IsRow8GDD5 D
+⊢ sorry ↔
+    (∃ q, IsPrimitiveRoot (↑q) 12 ∧ IsIso D (mkFin2 (-q ^ 2) q (-q ^ 2))) ∨
+      (∃ q, IsPrimitiveRoot (↑q) 12 ∧ IsIso D (mkFin2 (-q ^ 2) (q ^ 3) (-1))) ∨
+        ∃ q, IsPrimitiveRoot (↑q) 12 ∧ IsIso D (mkFin2 (-q⁻¹) (-q ^ 3) (-1))
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:308:15: Invalid field `IsTableA1Row10`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row10`, so it is not possible to project the field `IsTableA1Row10` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:308:81: unsolved goals
+K : Type u_1
+inst✝ : CommRing K
+D : GDD 2 K
+r8 : sorry ↔ IsRow8GDD1 D ∨ IsRow8GDD2 D ∨ IsRow8GDD3 D ∨ IsRow8GDD4 D ∨ IsRow8GDD5 D
+r9 : sorry ↔ IsRow9GDD1 D ∨ IsRow9GDD2 D ∨ IsRow9GDD3 D
+⊢ sorry ↔
+    (∃ q, IsPrimitiveRoot (↑q) 9 ∧ IsIso D (mkFin2 (-q) (q⁻¹ ^ 2) (q ^ 3))) ∨
+      (∃ q, IsPrimitiveRoot (↑q) 9 ∧ IsIso D (mkFin2 (q ^ 3) q⁻¹ (-1))) ∨
+        ∃ q, IsPrimitiveRoot (↑q) 9 ∧ IsIso D (mkFin2 (-q ^ 2) q (-1))
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:311:15: Invalid field `IsTableA1Row12`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row12`, so it is not possible to project the field `IsTableA1Row12` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:311:81: unsolved goals
+K : Type u_1
+inst✝ : CommRing K
+D : GDD 2 K
+r8 : sorry ↔ IsRow8GDD1 D ∨ IsRow8GDD2 D ∨ IsRow8GDD3 D ∨ IsRow8GDD4 D ∨ IsRow8GDD5 D
+r9 : sorry ↔ IsRow9GDD1 D ∨ IsRow9GDD2 D ∨ IsRow9GDD3 D
+r10 : sorry ↔ IsRow10GDD1 D ∨ IsRow10GDD2 D ∨ IsRow10GDD3 D
+⊢ sorry ↔
+    (∃ q, IsPrimitiveRoot (↑q) 8 ∧ IsIso D (mkFin2 (q ^ 2) q q⁻¹)) ∨
+      (∃ q, IsPrimitiveRoot (↑q) 8 ∧ IsIso D (mkFin2 (q ^ 2) (-q⁻¹) (-1))) ∨
+        ∃ q, IsPrimitiveRoot (↑q) 8 ∧ IsIso D (mkFin2 q (-q) (-1))
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:314:15: Invalid field `IsTableA1Row13`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row13`, so it is not possible to project the field `IsTableA1Row13` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:315:71: unsolved goals
+K : Type u_1
+inst✝ : CommRing K
+D : GDD 2 K
+r8 : sorry ↔ IsRow8GDD1 D ∨ IsRow8GDD2 D ∨ IsRow8GDD3 D ∨ IsRow8GDD4 D ∨ IsRow8GDD5 D
+r9 : sorry ↔ IsRow9GDD1 D ∨ IsRow9GDD2 D ∨ IsRow9GDD3 D
+r10 : sorry ↔ IsRow10GDD1 D ∨ IsRow10GDD2 D ∨ IsRow10GDD3 D
+r12 : sorry ↔ IsRow12GDD1 D ∨ IsRow12GDD2 D ∨ IsRow12GDD3 D
+⊢ sorry ↔
+    (∃ q, IsPrimitiveRoot (↑q) 24 ∧ IsIso D (mkFin2 (q ^ 6) (-q⁻¹) (-q⁻¹ ^ 4))) ∨
+      (∃ q, IsPrimitiveRoot (↑q) 24 ∧ IsIso D (mkFin2 (q ^ 6) q q⁻¹)) ∨
+        (∃ q, IsPrimitiveRoot (↑q) 24 ∧ IsIso D (mkFin2 (-q⁻¹ ^ 4) (q ^ 5) (-1))) ∨
+          ∃ q, IsPrimitiveRoot (↑q) 24 ∧ IsIso D (mkFin2 q (q⁻¹ ^ 5) (-1))
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:318:15: Invalid field `IsTableA1Row14`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row14`, so it is not possible to project the field `IsTableA1Row14` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:318:65: unsolved goals
+K : Type u_1
+inst✝ : CommRing K
+D : GDD 2 K
+r8 : sorry ↔ IsRow8GDD1 D ∨ IsRow8GDD2 D ∨ IsRow8GDD3 D ∨ IsRow8GDD4 D ∨ IsRow8GDD5 D
+r9 : sorry ↔ IsRow9GDD1 D ∨ IsRow9GDD2 D ∨ IsRow9GDD3 D
+r10 : sorry ↔ IsRow10GDD1 D ∨ IsRow10GDD2 D ∨ IsRow10GDD3 D
+r12 : sorry ↔ IsRow12GDD1 D ∨ IsRow12GDD2 D ∨ IsRow12GDD3 D
+r13 : sorry ↔ IsRow13GDD1 D ∨ IsRow13GDD2 D ∨ IsRow13GDD3 D ∨ IsRow13GDD4 D
+⊢ sorry ↔
+    (∃ q, IsPrimitiveRoot (↑q) 5 ∧ IsIso D (mkFin2 q (q ^ 2) (-1))) ∨
+      ∃ q, IsPrimitiveRoot (↑q) 5 ∧ IsIso D (mkFin2 (-q⁻¹ ^ 2) (q⁻¹ ^ 2) (-1))
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:321:15: Invalid field `IsTableA1Row15`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row15`, so it is not possible to project the field `IsTableA1Row15` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:322:71: unsolved goals
+K : Type u_1
+inst✝ : CommRing K
+D : GDD 2 K
+r8 : sorry ↔ IsRow8GDD1 D ∨ IsRow8GDD2 D ∨ IsRow8GDD3 D ∨ IsRow8GDD4 D ∨ IsRow8GDD5 D
+r9 : sorry ↔ IsRow9GDD1 D ∨ IsRow9GDD2 D ∨ IsRow9GDD3 D
+r10 : sorry ↔ IsRow10GDD1 D ∨ IsRow10GDD2 D ∨ IsRow10GDD3 D
+r12 : sorry ↔ IsRow12GDD1 D ∨ IsRow12GDD2 D ∨ IsRow12GDD3 D
+r13 : sorry ↔ IsRow13GDD1 D ∨ IsRow13GDD2 D ∨ IsRow13GDD3 D ∨ IsRow13GDD4 D
+r14 : sorry ↔ IsRow14GDD1 D ∨ IsRow14GDD2 D
+⊢ sorry ↔
+    (∃ q, IsPrimitiveRoot (↑q) 20 ∧ IsIso D (mkFin2 q (q⁻¹ ^ 3) (-1))) ∨
+      (∃ q, IsPrimitiveRoot (↑q) 20 ∧ IsIso D (mkFin2 (-q) (-q⁻¹ ^ 3) (-1))) ∨
+        (∃ q, IsPrimitiveRoot (↑q) 20 ∧ IsIso D (mkFin2 (-q⁻¹ ^ 2) (q ^ 3) (-1))) ∨
+          ∃ q, IsPrimitiveRoot (↑q) 20 ∧ IsIso D (mkFin2 (-q⁻¹ ^ 2) (-q ^ 3) (-1))
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:325:15: Invalid field `IsTableA1Row16`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row16`, so it is not possible to project the field `IsTableA1Row16` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:326:71: unsolved goals
+K : Type u_1
+inst✝ : CommRing K
+D : GDD 2 K
+r8 : sorry ↔ IsRow8GDD1 D ∨ IsRow8GDD2 D ∨ IsRow8GDD3 D ∨ IsRow8GDD4 D ∨ IsRow8GDD5 D
+r9 : sorry ↔ IsRow9GDD1 D ∨ IsRow9GDD2 D ∨ IsRow9GDD3 D
+r10 : sorry ↔ IsRow10GDD1 D ∨ IsRow10GDD2 D ∨ IsRow10GDD3 D
+r12 : sorry ↔ IsRow12GDD1 D ∨ IsRow12GDD2 D ∨ IsRow12GDD3 D
+r13 : sorry ↔ IsRow13GDD1 D ∨ IsRow13GDD2 D ∨ IsRow13GDD3 D ∨ IsRow13GDD4 D
+r14 : sorry ↔ IsRow14GDD1 D ∨ IsRow14GDD2 D
+r15 : sorry ↔ IsRow15GDD1 D ∨ IsRow15GDD2 D ∨ IsRow15GDD3 D ∨ IsRow15GDD4 D
+⊢ sorry ↔
+    (∃ q, IsPrimitiveRoot (↑q) 15 ∧ IsIso D (mkFin2 (-q) (-q⁻¹ ^ 3) (q ^ 5))) ∨
+      (∃ q, IsPrimitiveRoot (↑q) 15 ∧ IsIso D (mkFin2 (q ^ 3) (-q ^ 4) (-q⁻¹ ^ 4))) ∨
+        (∃ q, IsPrimitiveRoot (↑q) 15 ∧ IsIso D (mkFin2 (q ^ 5) (-q⁻¹ ^ 2) (-1))) ∨
+          ∃ q, IsPrimitiveRoot (↑q) 15 ∧ IsIso D (mkFin2 (q ^ 3) (-q ^ 2) (-1))
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:329:15: Invalid field `IsTableA1Row17`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row17`, so it is not possible to project the field `IsTableA1Row17` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:329:65: unsolved goals
+K : Type u_1
+inst✝ : CommRing K
+D : GDD 2 K
+r8 : sorry ↔ IsRow8GDD1 D ∨ IsRow8GDD2 D ∨ IsRow8GDD3 D ∨ IsRow8GDD4 D ∨ IsRow8GDD5 D
+r9 : sorry ↔ IsRow9GDD1 D ∨ IsRow9GDD2 D ∨ IsRow9GDD3 D
+r10 : sorry ↔ IsRow10GDD1 D ∨ IsRow10GDD2 D ∨ IsRow10GDD3 D
+r12 : sorry ↔ IsRow12GDD1 D ∨ IsRow12GDD2 D ∨ IsRow12GDD3 D
+r13 : sorry ↔ IsRow13GDD1 D ∨ IsRow13GDD2 D ∨ IsRow13GDD3 D ∨ IsRow13GDD4 D
+r14 : sorry ↔ IsRow14GDD1 D ∨ IsRow14GDD2 D
+r15 : sorry ↔ IsRow15GDD1 D ∨ IsRow15GDD2 D ∨ IsRow15GDD3 D ∨ IsRow15GDD4 D
+r16 : sorry ↔ IsRow16GDD1 D ∨ IsRow16GDD2 D ∨ IsRow16GDD3 D ∨ IsRow16GDD4 D
+⊢ sorry ↔
+    (∃ q, IsPrimitiveRoot (↑q) 7 ∧ IsIso D (mkFin2 (-q) (-q⁻¹ ^ 3) (-1))) ∨
+      ∃ q, IsPrimitiveRoot (↑q) 7 ∧ IsIso D (mkFin2 (-q⁻¹ ^ 2) (-q ^ 3) (-1))
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:303:15: This simp argument is unused:
+  isTableA1Row8_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow8GDD1_iff, isRow8GDD2_iff, isRow8GDD3_iff, isRow8GDD4_iff, isRow8GDD5_iff, isPrimRoot_iff,
+    and_or_left, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:304:38: This simp argument is unused:
+  and_or_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row8_def, isRow8GDD1_iff, isRow8GDD2_iff, isRow8GDD3_iff, isRow8GDD4_iff, isRow8GDD5_iff,
+    isPrimRoot_iff, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:304:51: This simp argument is unused:
+  exists_or
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row8_def, isRow8GDD1_iff, isRow8GDD2_iff, isRow8GDD3_iff, isRow8GDD4_iff, isRow8GDD5_iff,
+    isPrimRoot_iff, and_or_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:306:15: This simp argument is unused:
+  isTableA1Row9_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow9GDD1_iff, isRow9GDD2_iff, isRow9GDD3_iff, isPrimRoot_iff, and_or_left, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:307:22: This simp argument is unused:
+  and_or_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row9_def, isRow9GDD1_iff, isRow9GDD2_iff, isRow9GDD3_iff, isPrimRoot_iff, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:307:35: This simp argument is unused:
+  exists_or
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row9_def, isRow9GDD1_iff, isRow9GDD2_iff, isRow9GDD3_iff, isPrimRoot_iff, and_or_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:309:15: This simp argument is unused:
+  isTableA1Row10_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow10GDD1_iff, isRow10GDD2_iff, isRow10GDD3_iff, isPrimRoot_iff, and_or_left, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:310:22: This simp argument is unused:
+  and_or_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row10_def, isRow10GDD1_iff, isRow10GDD2_iff, isRow10GDD3_iff, isPrimRoot_iff, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:310:35: This simp argument is unused:
+  exists_or
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row10_def, isRow10GDD1_iff, isRow10GDD2_iff, isRow10GDD3_iff, isPrimRoot_iff, and_or_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:312:15: This simp argument is unused:
+  isTableA1Row12_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow12GDD1_iff, isRow12GDD2_iff, isRow12GDD3_iff, isPrimRoot_iff, and_or_left, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:313:22: This simp argument is unused:
+  and_or_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row12_def, isRow12GDD1_iff, isRow12GDD2_iff, isRow12GDD3_iff, isPrimRoot_iff, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:313:35: This simp argument is unused:
+  exists_or
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row12_def, isRow12GDD1_iff, isRow12GDD2_iff, isRow12GDD3_iff, isPrimRoot_iff, and_or_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:316:15: This simp argument is unused:
+  isTableA1Row13_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow13GDD1_iff, isRow13GDD2_iff, isRow13GDD3_iff, isRow13GDD4_iff, isPrimRoot_iff, and_or_left,
+    exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:317:39: This simp argument is unused:
+  and_or_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row13_def, isRow13GDD1_iff, isRow13GDD2_iff, isRow13GDD3_iff, isRow13GDD4_iff,
+    isPrimRoot_iff, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:317:52: This simp argument is unused:
+  exists_or
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row13_def, isRow13GDD1_iff, isRow13GDD2_iff, isRow13GDD3_iff, isRow13GDD4_iff,
+    isPrimRoot_iff, and_or_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:319:15: This simp argument is unused:
+  isTableA1Row14_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow14GDD1_iff, isRow14GDD2_iff, isPrimRoot_iff, and_or_left, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:320:22: This simp argument is unused:
+  and_or_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row14_def, isRow14GDD1_iff, isRow14GDD2_iff, isPrimRoot_iff, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:320:35: This simp argument is unused:
+  exists_or
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row14_def, isRow14GDD1_iff, isRow14GDD2_iff, isPrimRoot_iff, and_or_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:323:15: This simp argument is unused:
+  isTableA1Row15_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow15GDD1_iff, isRow15GDD2_iff, isRow15GDD3_iff, isRow15GDD4_iff, isPrimRoot_iff, and_or_left,
+    exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:324:39: This simp argument is unused:
+  and_or_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row15_def, isRow15GDD1_iff, isRow15GDD2_iff, isRow15GDD3_iff, isRow15GDD4_iff,
+    isPrimRoot_iff, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:324:52: This simp argument is unused:
+  exists_or
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row15_def, isRow15GDD1_iff, isRow15GDD2_iff, isRow15GDD3_iff, isRow15GDD4_iff,
+    isPrimRoot_iff, and_or_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:327:15: This simp argument is unused:
+  isTableA1Row16_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow16GDD1_iff, isRow16GDD2_iff, isRow16GDD3_iff, isRow16GDD4_iff, isPrimRoot_iff, and_or_left,
+    exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:328:39: This simp argument is unused:
+  and_or_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row16_def, isRow16GDD1_iff, isRow16GDD2_iff, isRow16GDD3_iff, isRow16GDD4_iff,
+    isPrimRoot_iff, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:328:52: This simp argument is unused:
+  exists_or
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row16_def, isRow16GDD1_iff, isRow16GDD2_iff, isRow16GDD3_iff, isRow16GDD4_iff,
+    isPrimRoot_iff, and_or_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:330:15: This simp argument is unused:
+  isTableA1Row17_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow17GDD1_iff, isRow17GDD2_iff, isPrimRoot_iff, and_or_left, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:331:22: This simp argument is unused:
+  and_or_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row17_def, isRow17GDD1_iff, isRow17GDD2_iff, isPrimRoot_iff, exists_or]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:331:35: This simp argument is unused:
+  exists_or
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isTableA1Row17_def, isRow17GDD1_iff, isRow17GDD2_iff, isPrimRoot_iff, and_or_left]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:340:8: declaration uses `sorry`
+✖ [7454/7464] Building Papers.arxiv_2406_12867.Part3_Rank2SporadicAndClassical (3.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.setup.json --json
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:577:6: Invalid field `IsTableA1Row8`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row8`, so it is not possible to project the field `IsTableA1Row8` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:581:2: aesop: failed to prove the goal after exhaustive search.
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:578:82: unsolved goals
+case mp
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+a : sorry ()
+⊢ (∃ q, IsPrimitiveRoot q 12 ∧ Nonempty (Iso D (mkFin2 (-(q ^ 2)⁻¹) (-q ^ 3) (-q ^ 2)))) ∨
+    (∃ q, IsPrimitiveRoot q 12 ∧ Nonempty (Iso D (mkFin2 (-(q ^ 2)⁻¹) q⁻¹ (-1)))) ∨
+      (∃ q, IsPrimitiveRoot q 12 ∧ Nonempty (Iso D (mkFin2 (-q ^ 2) (-q) (-1)))) ∨
+        (∃ q, IsPrimitiveRoot q 12 ∧ Nonempty (Iso D (mkFin2 (-q ^ 3) q (-1)))) ∨
+          ∃ q, IsPrimitiveRoot q 12 ∧ Nonempty (Iso D (mkFin2 (-q ^ 3) (-q⁻¹) (-1)))
+
+case mpr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 12
+right : Nonempty (Iso D (mkFin2 (-(w ^ 2)⁻¹) (-w ^ 3) (-w ^ 2)))
+⊢ sorry ()
+
+case mpr.inr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 12
+right : Nonempty (Iso D (mkFin2 (-(w ^ 2)⁻¹) w⁻¹ (-1)))
+⊢ sorry ()
+
+case mpr.inr.inr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 12
+right : Nonempty (Iso D (mkFin2 (-w ^ 2) (-w) (-1)))
+⊢ sorry ()
+
+case mpr.inr.inr.inr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 12
+right : Nonempty (Iso D (mkFin2 (-w ^ 3) w (-1)))
+⊢ sorry ()
+
+case mpr.inr.inr.inr.inr
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 12
+right : Nonempty (Iso D (mkFin2 (-w ^ 3) (-w⁻¹) (-1)))
+⊢ sorry ()
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:579:13: This simp argument is unused:
+  isTableA1Row8_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow8GDD1_iff, isRow8GDD2_iff, isRow8GDD3_iff, isRow8GDD4_iff, isRow8GDD5_iff, isPrimRoot_iff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:584:6: Invalid field `IsTableA1Row9`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row9`, so it is not possible to project the field `IsTableA1Row9` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:586:2: aesop: failed to prove the goal after exhaustive search.
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:584:68: unsolved goals
+case mp
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+a : sorry ()
+⊢ (∃ q, IsPrimitiveRoot q 12 ∧ Nonempty (Iso D (mkFin2 (-q ^ 2) q (-q ^ 2)))) ∨
+    (∃ q, IsPrimitiveRoot q 12 ∧ Nonempty (Iso D (mkFin2 (-q ^ 2) (q ^ 3) (-1)))) ∨
+      ∃ q, IsPrimitiveRoot q 12 ∧ Nonempty (Iso D (mkFin2 (-q⁻¹) (-q ^ 3) (-1)))
+
+case mpr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 12
+right : Nonempty (Iso D (mkFin2 (-w ^ 2) w (-w ^ 2)))
+⊢ sorry ()
+
+case mpr.inr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 12
+right : Nonempty (Iso D (mkFin2 (-w ^ 2) (w ^ 3) (-1)))
+⊢ sorry ()
+
+case mpr.inr.inr
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 12
+right : Nonempty (Iso D (mkFin2 (-w⁻¹) (-w ^ 3) (-1)))
+⊢ sorry ()
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:585:13: This simp argument is unused:
+  isTableA1Row9_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow9GDD1_iff, isRow9GDD2_iff, isRow9GDD3_iff, isPrimRoot_iff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:589:6: Invalid field `IsTableA1Row10`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row10`, so it is not possible to project the field `IsTableA1Row10` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:591:2: aesop: failed to prove the goal after exhaustive search.
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:589:72: unsolved goals
+case mp
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+a : sorry ()
+⊢ (∃ q, IsPrimitiveRoot q 9 ∧ Nonempty (Iso D (mkFin2 (-q) (q ^ 2)⁻¹ (q ^ 3)))) ∨
+    (∃ q, IsPrimitiveRoot q 9 ∧ Nonempty (Iso D (mkFin2 (q ^ 3) q⁻¹ (-1)))) ∨
+      ∃ q, IsPrimitiveRoot q 9 ∧ Nonempty (Iso D (mkFin2 (-q ^ 2) q (-1)))
+
+case mpr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 9
+right : Nonempty (Iso D (mkFin2 (-w) (w ^ 2)⁻¹ (w ^ 3)))
+⊢ sorry ()
+
+case mpr.inr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 9
+right : Nonempty (Iso D (mkFin2 (w ^ 3) w⁻¹ (-1)))
+⊢ sorry ()
+
+case mpr.inr.inr
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 9
+right : Nonempty (Iso D (mkFin2 (-w ^ 2) w (-1)))
+⊢ sorry ()
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:590:13: This simp argument is unused:
+  isTableA1Row10_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow10GDD1_iff, isRow10GDD2_iff, isRow10GDD3_iff, isPrimRoot_iff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:594:6: Invalid field `IsTableA1Row12`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row12`, so it is not possible to project the field `IsTableA1Row12` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:596:2: aesop: failed to prove the goal after exhaustive search.
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:594:72: unsolved goals
+case mp
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+a : sorry ()
+⊢ (∃ q, IsPrimitiveRoot q 8 ∧ Nonempty (Iso D (mkFin2 (q ^ 2) q q⁻¹))) ∨
+    (∃ q, IsPrimitiveRoot q 8 ∧ Nonempty (Iso D (mkFin2 (q ^ 2) (-q⁻¹) (-1)))) ∨
+      ∃ q, IsPrimitiveRoot q 8 ∧ Nonempty (Iso D (mkFin2 q (-q) (-1)))
+
+case mpr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 8
+right : Nonempty (Iso D (mkFin2 (w ^ 2) w w⁻¹))
+⊢ sorry ()
+
+case mpr.inr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 8
+right : Nonempty (Iso D (mkFin2 (w ^ 2) (-w⁻¹) (-1)))
+⊢ sorry ()
+
+case mpr.inr.inr
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 8
+right : Nonempty (Iso D (mkFin2 w (-w) (-1)))
+⊢ sorry ()
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:595:13: This simp argument is unused:
+  isTableA1Row12_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow12GDD1_iff, isRow12GDD2_iff, isRow12GDD3_iff, isPrimRoot_iff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:599:6: Invalid field `IsTableA1Row13`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row13`, so it is not possible to project the field `IsTableA1Row13` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:602:2: aesop: failed to prove the goal after exhaustive search.
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:599:88: unsolved goals
+case mp
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+a : sorry ()
+⊢ (∃ q, IsPrimitiveRoot q 24 ∧ Nonempty (Iso D (mkFin2 (q ^ 6) (-q⁻¹) (-(q ^ 4)⁻¹)))) ∨
+    (∃ q, IsPrimitiveRoot q 24 ∧ Nonempty (Iso D (mkFin2 (q ^ 6) q q⁻¹))) ∨
+      (∃ q, IsPrimitiveRoot q 24 ∧ Nonempty (Iso D (mkFin2 (-(q ^ 4)⁻¹) (q ^ 5) (-1)))) ∨
+        ∃ q, IsPrimitiveRoot q 24 ∧ Nonempty (Iso D (mkFin2 q (q ^ 5)⁻¹ (-1)))
+
+case mpr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 24
+right : Nonempty (Iso D (mkFin2 (w ^ 6) (-w⁻¹) (-(w ^ 4)⁻¹)))
+⊢ sorry ()
+
+case mpr.inr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 24
+right : Nonempty (Iso D (mkFin2 (w ^ 6) w w⁻¹))
+⊢ sorry ()
+
+case mpr.inr.inr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 24
+right : Nonempty (Iso D (mkFin2 (-(w ^ 4)⁻¹) (w ^ 5) (-1)))
+⊢ sorry ()
+
+case mpr.inr.inr.inr
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 24
+right : Nonempty (Iso D (mkFin2 w (w ^ 5)⁻¹ (-1)))
+⊢ sorry ()
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:600:13: This simp argument is unused:
+  isTableA1Row13_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow13GDD1_iff, isRow13GDD2_iff, isRow13GDD3_iff, isRow13GDD4_iff, isPrimRoot_iff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:605:6: Invalid field `IsTableA1Row14`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row14`, so it is not possible to project the field `IsTableA1Row14` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:607:2: aesop: failed to prove the goal after exhaustive search.
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:605:56: unsolved goals
+case mp
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+a : sorry ()
+⊢ (∃ q, IsPrimitiveRoot q 5 ∧ Nonempty (Iso D (mkFin2 q (q ^ 2) (-1)))) ∨
+    ∃ q, IsPrimitiveRoot q 5 ∧ Nonempty (Iso D (mkFin2 (-(q ^ 2)⁻¹) (q ^ 2)⁻¹ (-1)))
+
+case mpr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 5
+right : Nonempty (Iso D (mkFin2 w (w ^ 2) (-1)))
+⊢ sorry ()
+
+case mpr.inr
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 5
+right : Nonempty (Iso D (mkFin2 (-(w ^ 2)⁻¹) (w ^ 2)⁻¹ (-1)))
+⊢ sorry ()
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:606:13: This simp argument is unused:
+  isTableA1Row14_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow14GDD1_iff, isRow14GDD2_iff, isPrimRoot_iff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:610:6: Invalid field `IsTableA1Row15`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row15`, so it is not possible to project the field `IsTableA1Row15` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:613:2: aesop: failed to prove the goal after exhaustive search.
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:610:88: unsolved goals
+case mp
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+a : sorry ()
+⊢ (∃ q, IsPrimitiveRoot q 20 ∧ Nonempty (Iso D (mkFin2 q (q ^ 3)⁻¹ (-1)))) ∨
+    (∃ q, IsPrimitiveRoot q 20 ∧ Nonempty (Iso D (mkFin2 (-q) (-(q ^ 3)⁻¹) (-1)))) ∨
+      (∃ q, IsPrimitiveRoot q 20 ∧ Nonempty (Iso D (mkFin2 (-(q ^ 2)⁻¹) (q ^ 3) (-1)))) ∨
+        ∃ q, IsPrimitiveRoot q 20 ∧ Nonempty (Iso D (mkFin2 (-(q ^ 2)⁻¹) (-q ^ 3) (-1)))
+
+case mpr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 20
+right : Nonempty (Iso D (mkFin2 w (w ^ 3)⁻¹ (-1)))
+⊢ sorry ()
+
+case mpr.inr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 20
+right : Nonempty (Iso D (mkFin2 (-w) (-(w ^ 3)⁻¹) (-1)))
+⊢ sorry ()
+
+case mpr.inr.inr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 20
+right : Nonempty (Iso D (mkFin2 (-(w ^ 2)⁻¹) (w ^ 3) (-1)))
+⊢ sorry ()
+
+case mpr.inr.inr.inr
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 20
+right : Nonempty (Iso D (mkFin2 (-(w ^ 2)⁻¹) (-w ^ 3) (-1)))
+⊢ sorry ()
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:611:13: This simp argument is unused:
+  isTableA1Row15_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow15GDD1_iff, isRow15GDD2_iff, isRow15GDD3_iff, isRow15GDD4_iff, isPrimRoot_iff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:616:6: Invalid field `IsTableA1Row16`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row16`, so it is not possible to project the field `IsTableA1Row16` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:619:2: aesop: failed to prove the goal after exhaustive search.
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:616:88: unsolved goals
+case mp
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+a : sorry ()
+⊢ (∃ q, IsPrimitiveRoot q 15 ∧ Nonempty (Iso D (mkFin2 (-q) (-(q ^ 3)⁻¹) (q ^ 5)))) ∨
+    (∃ q, IsPrimitiveRoot q 15 ∧ Nonempty (Iso D (mkFin2 (q ^ 3) (-q ^ 4) (-(q ^ 4)⁻¹)))) ∨
+      (∃ q, IsPrimitiveRoot q 15 ∧ Nonempty (Iso D (mkFin2 (q ^ 5) (-(q ^ 2)⁻¹) (-1)))) ∨
+        ∃ q, IsPrimitiveRoot q 15 ∧ Nonempty (Iso D (mkFin2 (q ^ 3) (-q ^ 2) (-1)))
+
+case mpr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 15
+right : Nonempty (Iso D (mkFin2 (-w) (-(w ^ 3)⁻¹) (w ^ 5)))
+⊢ sorry ()
+
+case mpr.inr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 15
+right : Nonempty (Iso D (mkFin2 (w ^ 3) (-w ^ 4) (-(w ^ 4)⁻¹)))
+⊢ sorry ()
+
+case mpr.inr.inr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 15
+right : Nonempty (Iso D (mkFin2 (w ^ 5) (-(w ^ 2)⁻¹) (-1)))
+⊢ sorry ()
+
+case mpr.inr.inr.inr
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 15
+right : Nonempty (Iso D (mkFin2 (w ^ 3) (-w ^ 2) (-1)))
+⊢ sorry ()
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:617:13: This simp argument is unused:
+  isTableA1Row16_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow16GDD1_iff, isRow16GDD2_iff, isRow16GDD3_iff, isRow16GDD4_iff, isPrimRoot_iff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:622:6: Invalid field `IsTableA1Row17`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1Row17`, so it is not possible to project the field `IsTableA1Row17` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:624:2: aesop: failed to prove the goal after exhaustive search.
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:622:56: unsolved goals
+case mp
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+a : sorry ()
+⊢ (∃ q, IsPrimitiveRoot q 7 ∧ Nonempty (Iso D (mkFin2 (-q) (-(q ^ 3)⁻¹) (-1)))) ∨
+    ∃ q, IsPrimitiveRoot q 7 ∧ Nonempty (Iso D (mkFin2 (-(q ^ 2)⁻¹) (-q ^ 3) (-1)))
+
+case mpr.inl
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 7
+right : Nonempty (Iso D (mkFin2 (-w) (-(w ^ 3)⁻¹) (-1)))
+⊢ sorry ()
+
+case mpr.inr
+K : Type u_1
+inst : CommRing K
+D : GDD 2 K
+w : Kˣ
+left : IsPrimitiveRoot w 7
+right : Nonempty (Iso D (mkFin2 (-(w ^ 2)⁻¹) (-w ^ 3) (-1)))
+⊢ sorry ()
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:623:13: This simp argument is unused:
+  isTableA1Row17_def
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [isRow17GDD1_iff, isRow17GDD2_iff, isPrimRoot_iff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:629:6: Invalid field `IsTableA1SporadicRow`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1SporadicRow`, so it is not possible to project the field `IsTableA1SporadicRow` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:1034:25: Invalid field `IsTableA1SporadicRow`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.IsTableA1SporadicRow`, so it is not possible to project the field `IsTableA1SporadicRow` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 2) Kˣ
+error: Papers/arxiv_2406_12867/Part3_Rank2SporadicAndClassical.lean:1078:8: declaration uses `sorry`
+Some required targets logged failures:
+- Papers.arxiv_2406_12867.Part2_Rank3
+- Papers.arxiv_2406_12867.Part3_Rank2SporadicAndClassical
+error: build failed

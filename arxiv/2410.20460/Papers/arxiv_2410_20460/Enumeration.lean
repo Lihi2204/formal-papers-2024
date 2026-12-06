@@ -19,7 +19,7 @@ public import TauCeti.Combinatorics.Young.BenderKnuth
 /-!
 # Enumeration of Plactic Centralizers: Single-Letter Words and Two-Letter Alphabets
 
-This module formalizes the first half of Section 5 (`\label{e}`: *Enumeration*) of Bruce E. Sagan
+This module formalizes the first half of Section 5 (*Enumeration*) of Bruce E. Sagan
 and Alexander N. Wilson, *"Centralizers in the plactic monoid"*, `arXiv:2410.20460`
 (`arXiv:2410.20460v1`, lines 978--1101), establishing:
 
@@ -67,12 +67,12 @@ Source file: `main.tex` (`arXiv:2410.20460v1`, lines 978--1101)
 
 - Kronecker delta (lines 985--988): `kroneckerDelta`, `kroneckerDelta_def`,
   `kroneckerDelta_self`, `kroneckerDelta_of_ne`.
-- Theorem `\label{cnm1}` (lines 989--1016): `centralizerCount_singleton`.
+- Theorem 5.1 (lines 989--1016): `centralizerCount_singleton`.
 - Corollary on $c_{n,m}(a^k)$ (lines 1021--1029): `centralizerCount_replicate`,
   `centralizerCount_wordPow_singleton`.
 - Corollary on $c_{n,2}(1) = c_{n,2}(2) = \binom{n}{\lfloor n/2 \rfloor}$ (lines 1032--1060):
   `centralizerCount_two_one_eq_centralBinom`, `centralizerCount_two_two_eq_centralBinom`.
-- Theorem `\label{Par_m}` (lines 1077--1101): `pPartitionSeries_mul_one_sub_X_pow`,
+- Theorem 5.4 (lines 1077--1101): `pPartitionSeries_mul_one_sub_X_pow`,
   `card_ssyt_Icc_eq_pPartitionCount`.
 
 ## Formalization Notes
@@ -80,7 +80,7 @@ Source file: `main.tex` (`arXiv:2410.20460v1`, lines 978--1101)
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_20460
 
@@ -92,7 +92,7 @@ section KroneckerDelta
 
 /-- The **Kronecker delta** `\delta_{n, m}` on natural numbers, equal to `1` when `n = m` and `0`
 otherwise. -/
-def kroneckerDelta (n m : ℕ) : ℕ := if n = m then 1 else 0
+@[expose] def kroneckerDelta (n m : ℕ) : ℕ := if n = m then 1 else 0
 
 /-- Unfolds `kroneckerDelta`. -/
 theorem kroneckerDelta_def (n m : ℕ) : kroneckerDelta n m = if n = m then 1 else 0 := rfl
@@ -105,7 +105,7 @@ theorem kroneckerDelta_of_ne {n m : ℕ} (h : n ≠ m) : kroneckerDelta n m = 0 
 
 end KroneckerDelta
 
-/-! ### Single-letter centralizer counts: Theorem `\label{cnm1}` -/
+/-! ### Single-letter centralizer counts: Theorem 5.1 -/
 
 section SingletonEnumeration
 
@@ -783,11 +783,11 @@ theorem centralizerCount_two_two_eq_centralBinom (n : ℕ) :
 
 end TwoLetterEnumeration
 
-/-! ### Labeled $(P, \omega)$-partition generating series: Theorem `\label{Par_m}` -/
+/-! ### Labeled $(P, \omega)$-partition generating series: Theorem 5.4 -/
 
 section PPartitionGeneratingFunction
 
-/-- **Theorem (`\label{Par_m}`, Stanley)**: for any finite poset `P` equipped with a labeling
+/-- **Theorem 5.4 (Stanley)**: for any finite poset `P` equipped with a labeling
 `ω : P ≃ Fin n`, multiplying the `(P, ω)`-partition generating series
 `Order.pPartitionSeries P ω` by `(1 - PowerSeries.X) ^ (n + 1)` yields the poset Eulerian
 polynomial `Order.posetEulerianPoly P ω`. -/
@@ -818,7 +818,7 @@ end PPartitionGeneratingFunction
 
 section Witnesses
 
-/-- Concrete witness for Theorem `\label{cnm1}` inside the alphabet:
+/-- Concrete witness for Theorem 5.1 inside the alphabet:
 `centralizerCount 3 4 [(2 : ℕ+)] = centralizerCount 3 4 [(1 : ℕ+)]`. -/
 theorem centralizerCount_three_four_two :
     centralizerCount 3 4 [(2 : ℕ+)] = centralizerCount 3 4 [(1 : ℕ+)] := by
@@ -830,13 +830,13 @@ theorem centralizerCount_four_two_one :
     centralizerCount 4 2 [(1 : ℕ+)] = 6 := by
   rw [centralizerCount_two_one_eq_centralBinom]; decide
 
-/-- Concrete witness for Theorem `\label{cnm1}` above the alphabet bound with `n > 0`:
+/-- Concrete witness for Theorem 5.1 above the alphabet bound with `n > 0`:
 `centralizerCount 3 2 [(5 : ℕ+)] = 0`. -/
 theorem centralizerCount_three_two_five :
     centralizerCount 3 2 [(5 : ℕ+)] = 0 := by
   rw [centralizerCount_singleton]; decide
 
-/-- Concrete witness for Theorem `\label{cnm1}` above the alphabet bound with `n = 0`:
+/-- Concrete witness for Theorem 5.1 above the alphabet bound with `n = 0`:
 `centralizerCount 0 2 [(5 : ℕ+)] = 1`. -/
 theorem centralizerCount_zero_two_five :
     centralizerCount 0 2 [(5 : ℕ+)] = 1 := by

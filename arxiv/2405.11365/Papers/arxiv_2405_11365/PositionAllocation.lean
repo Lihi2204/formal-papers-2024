@@ -47,11 +47,10 @@ modeling continuous-time and continuous-space charger allocation as a mixed-inte
 
 Corresponds to `main.tex` (`arXiv:2405.11365v1`):
 
-- `\label{sec:the-position-allocation-problem}`,
-  `\label{sec:the-pap-formulation}`: `PAPInstance`, `PAPInstance.IsValid`.
-- `\label{eq:bapobjective}`: `papObjective`, `papObjective_eq_waiting_plus_service`,
+- Section 2, Section 2.2: `PAPInstance`, `PAPInstance.IsValid`.
+- Eq. `(1)`: `papObjective`, `papObjective_eq_waiting_plus_service`,
   `papObjective_le_of_le`.
-- `\label{eq:bapconstrs}` (`\label{subeq:baptime}`–`\label{subeq:bapvspace}`):
+- Eq. `(2)` (`(2a)`–`(2i)`):
   `IsPrintedPAPFeasible`, `IsInscribedPAPFeasible`, `IsPrintedPAPFeasible.time_bounds`,
   `IsPrintedPAPFeasible.disjoint_axisRect`, `exists_isInscribedPAPFeasible_iff_disjoint`,
   `printed_pap_eq2i_overflow_and_incompleteness`, and `twoVehiclePAP_feasible_witness`.
@@ -68,10 +67,10 @@ Corresponds to `main.tex` (`arXiv:2405.11365v1`):
   enforcing $v_i + l_i \le L$) are formalized, together with the explicit counterexample
   `printed_pap_eq2i_overflow_and_incompleteness`.
 - **Implicit off-diagonal scope $i \ne j$**: Pairwise ordering constraints `(2a)`–`(2e)` require
-  $i \ne j$ (as established in `Optimization.not_exists_diagonal_rect_indicators`).
+  $i \ne j$ (as established in `PaperLib.Optimization.not_exists_diagonal_rect_indicators`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_11365
 
@@ -100,7 +99,7 @@ structure PAPInstance (nV : ℕ) where
 
 /-- Standing parameter validity for a `PAPInstance nV`: nonnegative dimensions and box bounds
 `0 ≤ a_i`, `0 ≤ s_i`, `a_i + s_i ≤ T`, and `0 ≤ l_i ≤ L` for every visit `i`. -/
-def PAPInstance.IsValid {nV : ℕ} (P : PAPInstance nV) : Prop :=
+@[expose] def PAPInstance.IsValid {nV : ℕ} (P : PAPInstance nV) : Prop :=
   0 ≤ P.horizon ∧ 0 ≤ P.chargerLength ∧
   ∀ i : Fin nV,
     0 ≤ P.arrivalTime i ∧
@@ -128,11 +127,11 @@ lemma PAPInstance.isValid_iff {nV : ℕ} (P : PAPInstance nV) :
         0 ≤ P.chargeTime i ∧
         P.arrivalTime i + P.chargeTime i ≤ P.horizon ∧
         0 ≤ P.vehicleWidth i ∧
-        P.vehicleWidth i ≤ P.chargerLength := Iff.rfl
+        P.vehicleWidth i ≤ P.chargerLength := by rfl
 
 /-- Section 2.2 Eq. `(1)` PAP objective: total turnaround time
 `∑ i, (d i - P.arrivalTime i)` across all `nV` visits. -/
-def papObjective {nV : ℕ} (P : PAPInstance nV) (d : Fin nV → ℝ) : ℝ :=
+@[expose] def papObjective {nV : ℕ} (P : PAPInstance nV) (d : Fin nV → ℝ) : ℝ :=
   ∑ i : Fin nV, (d i - P.arrivalTime i)
 
 lemma papObjective_def {nV : ℕ} (P : PAPInstance nV) (d : Fin nV → ℝ) :
@@ -145,7 +144,7 @@ theorem papObjective_eq_waiting_plus_service {nV : ℕ} (P : PAPInstance nV)
     {u d : Fin nV → ℝ} (hdet : ∀ i : Fin nV, P.chargeTime i + u i = d i) :
     papObjective P d =
       (∑ i : Fin nV, (u i - P.arrivalTime i)) + ∑ i : Fin nV, P.chargeTime i := by
-  rw [papObjective_def, ← Finset.sum_add_distrib]
+  rw [papObjective_def P d, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   linarith [hdet i]
 
@@ -169,7 +168,7 @@ section PAPFeasibility
 /-- Literal printed Section 2.2 PAP constraint system Eq. `(2a)`–`(2i)`,
 combining the four-way disjunctive rectangle-packing constraints `IsRectPackingBigM` with
 `s_i + u_i = d_i` (`(2f)`), `a_i ≤ u_i ≤ T - s_i` (`(2g)`), and `v_i ∈ [0, L]` (`(2i)`). -/
-def IsPrintedPAPFeasible {nV : ℕ} (P : PAPInstance nV)
+@[expose] def IsPrintedPAPFeasible {nV : ℕ} (P : PAPInstance nV)
     (u d v : Fin nV → ℝ) (σ ψ : Fin nV → Fin nV → ℝ) : Prop :=
   IsRectPackingBigM P.horizon P.chargerLength P.chargeTime P.vehicleWidth u v σ ψ ∧
   (∀ i : Fin nV,
@@ -197,11 +196,11 @@ lemma isPrintedPAPFeasible_iff {nV : ℕ} (P : PAPInstance nV)
         P.chargeTime i + u i = d i ∧
         P.arrivalTime i ≤ u i ∧
         u i ≤ P.horizon - P.chargeTime i ∧
-        v i ∈ Set.Icc 0 P.chargerLength) := Iff.rfl
+        v i ∈ Set.Icc 0 P.chargerLength) := by rfl
 
 /-- Strengthened container-inscribed PAP constraint system replacing `v_i ∈ [0, L]` in Eq. `(2i)`
 with `0 ≤ v_i` and `v_i + l_i ≤ L` (`FitsInBox2D`). -/
-def IsInscribedPAPFeasible {nV : ℕ} (P : PAPInstance nV)
+@[expose] def IsInscribedPAPFeasible {nV : ℕ} (P : PAPInstance nV)
     (u d v : Fin nV → ℝ) (σ ψ : Fin nV → Fin nV → ℝ) : Prop :=
   IsRectPackingBigM P.horizon P.chargerLength P.chargeTime P.vehicleWidth u v σ ψ ∧
   (∀ i : Fin nV,
@@ -228,7 +227,7 @@ lemma isInscribedPAPFeasible_iff {nV : ℕ} (P : PAPInstance nV)
         P.chargeTime i + u i = d i ∧
         P.arrivalTime i ≤ u i ∧
         FitsInBox2D P.horizon P.chargerLength (u i) (v i) (P.chargeTime i) (P.vehicleWidth i)) :=
-  Iff.rfl
+  by rfl
 
 /-- Every inscribed PAP solution satisfies `IsPrintedPAPFeasible` whenever vehicle widths are
 nonnegative (`0 ≤ P.vehicleWidth i`). -/
@@ -304,14 +303,15 @@ theorem exists_isInscribedPAPFeasible_iff_disjoint {nV : ℕ} {P : PAPInstance n
 /-! ### 3. Counterexample for Eq. `(2i)` and concrete PAP benchmark witness -/
 
 /-- Counterexample showing both pathologies of printed Eq. `(2i)` ($v_i \in [0, L]$ instead of
-$v_i + l_i \le L$) on valid `PAPInstance 2` instances with $T = 10, L = 10$:
-(1) a feasible `IsPrintedPAPFeasible` schedule whose rectangle protrudes outside
-`[0, 10) × [0, 10)`, and (2) disjoint rectangles with $v_i \in [0, 10]$ for which no binary
-`(σ, ψ)` satisfies `IsPrintedPAPFeasible`. -/
+$v_i + l_i \le L$) on valid `PAPInstance 2` instances (witnessed at $T = 10, L = 10$):
+(1) a feasible `IsPrintedPAPFeasible` schedule whose rectangle protrudes outside the container
+`[0, P.horizon) × [0, P.chargerLength)`, and (2) disjoint rectangles with
+`v_i ∈ [0, P.chargerLength]` for which no binary `(σ, ψ)` satisfies `IsPrintedPAPFeasible`. -/
 theorem printed_pap_eq2i_overflow_and_incompleteness :
     (∃ (P : PAPInstance 2) (u d v : Fin 2 → ℝ) (σ ψ : Fin 2 → Fin 2 → ℝ),
       P.IsValid ∧ IsPrintedPAPFeasible P u d v σ ψ ∧
-      ¬ axisRect (u 0) (v 0) (P.chargeTime 0) (P.vehicleWidth 0) ⊆ axisRect 0 0 10 10) ∧
+      ¬ axisRect (u 0) (v 0) (P.chargeTime 0) (P.vehicleWidth 0) ⊆
+          axisRect 0 0 P.horizon P.chargerLength) ∧
     (∃ (P : PAPInstance 2) (u d v : Fin 2 → ℝ),
       P.IsValid ∧
       (∀ i : Fin 2,
@@ -351,7 +351,7 @@ theorem printed_pap_eq2i_overflow_and_incompleteness :
         rw [mem_axisRect_iff]
         norm_num [P, u, v]
       have hout := mem_axisRect_iff.mp (hsub hmem)
-      norm_num at hout
+      norm_num [P] at hout
   · let P : PAPInstance 2 := {
       chargerLength := 10
       horizon := 10

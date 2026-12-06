@@ -51,7 +51,7 @@ Sections 3.1, 3.2, 3.4, 3.5, and 4.1 of Rădulescu, Băicoianu, and Mihai,
 
 ## Source correspondence
 
-* Section 3.4 (`\label{first_der_k_0}`, Eqs. (40)–(42), and displays on lines 482–518):
+* Section 3.4 (Eqs. (40)–(42), `main.tex`, lines 482–518):
   - Simplified conformal metric formula specialized to $k_{\mathrm{GC}}$ ↔
     `inducedMetricMatrix_conformal_gc_apply`,
     `isSymm_inducedMetricMatrix_conformal_gc`,
@@ -122,8 +122,8 @@ theorem inducedMetricMatrix_conformal_gc_apply
       (fun t ↦ (hasDerivAt_gaussianCosineKernel_coord_line_left γ i hx
         (x + t • EuclideanSpace.single j 1)).differentiableAt)
       (hasDerivAt_gaussianCosineKernel_coord_line_right γ j x hx).differentiableAt
-      hkij (gaussianCosineKernel_self γ hx) (kernelDiagPartial_gaussianCosineKernel γ i x)
-      (kernelDiagPartial_gaussianCosineKernel γ j x),
+      hkij (gaussianCosineKernel_self γ hx) (kernelDiagPartial_gaussianCosineKernel γ i hx)
+      (kernelDiagPartial_gaussianCosineKernel γ j hx),
     inducedMetricMatrix_gaussianCosineKernel_apply γ hx i j]
 
 /-- Symmetry of the Riemannian metric matrix induced by a conformally transformed Gaussian Cosine
@@ -204,10 +204,12 @@ theorem dotProduct_mulVec_conformal_gc_pos_of_inner_eq_zero
 
 /-- Explicit Riemannian metric induced by the $D_{\mathrm{cos}}$-conformally modified Gaussian
 Cosine kernel $\tilde{k}_{\mathrm{cos}}(x, y) = D_{\mathrm{cos}}(x) D_{\mathrm{cos}}(y)
-k_{\mathrm{GC}}(\gamma, x, y)$ at any nonzero vector $x \ne 0$. -/
+k_{\mathrm{GC}}(\gamma, x, y)$ at any nonzero vector $x \ne 0$ with $\tau_s \ne 0$ and
+$x_s \ne 0$. -/
 theorem inducedMetricMatrix_conformal_gc_cosine_apply
     (sv : Finset ι) (x_sv : ι → EuclideanSpace ℝ (Fin d)) (τ : ι → ℝ)
-    (γ : ℝ) {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) (i j : Fin d) :
+    (γ : ℝ) {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0)
+    (hτ : ∀ s ∈ sv, τ s ≠ 0) (hx_sv : ∀ s ∈ sv, x_sv s ≠ 0) (i j : Fin d) :
     inducedMetricMatrix
         (conformalKernel (cosineConformalFactor sv x_sv τ) (gaussianCosineKernel γ)) x i j =
       cosineConformalFactor sv x_sv τ x ^ 2 *
@@ -220,21 +222,22 @@ theorem inducedMetricMatrix_conformal_gc_cosine_apply
             (((x_sv s) j * ‖x‖ ^ 2 - x j * ⟪x, x_sv s⟫) / (‖x‖ ^ 3 * ‖x_sv s‖))) := by
   have hdiff : ∀ k : Fin d, DifferentiableAt ℝ
       (fun s : ℝ ↦ cosineConformalFactor sv x_sv τ (x + s • EuclideanSpace.single k 1)) 0 :=
-    fun k ↦ (HasDerivAt.fun_sum fun s _ ↦
-      hasDerivAt_cosineConformalTerm_coord_line (τ s) hx (x_sv s) k).differentiableAt
+    fun k ↦ (HasDerivAt.fun_sum fun s hs ↦
+      hasDerivAt_cosineConformalTerm_coord_line (hτ s hs) hx (hx_sv s hs) k).differentiableAt
   rw [inducedMetricMatrix_conformal_gc_apply
       (cosineConformalFactor sv x_sv τ) γ hx i j (hdiff i) (hdiff j),
-    coordPartial_cosineConformalFactor sv x_sv τ i hx,
-    coordPartial_cosineConformalFactor sv x_sv τ j hx]
+    coordPartial_cosineConformalFactor sv x_sv τ i hx hτ hx_sv,
+    coordPartial_cosineConformalFactor sv x_sv τ j hx hτ hx_sv]
 
 /-- Explicit Riemannian metric induced by the $D_{\mathrm{arc}}$-conformally modified Gaussian
 Cosine kernel $\tilde{k}_{\mathrm{arc}}(x, y) = D_{\mathrm{arc}}(x) D_{\mathrm{arc}}(y)
-k_{\mathrm{GC}}(\gamma, x, y)$ at any $x \ne 0$ satisfying $x_i > 0$, $x_j > 0$,
-$(x_s)_i, (x_s)_j \ge 0$, and $|\langle \sqrt{x}, \sqrt{x_s} \rangle| < 1$ for all $s \in SV$. -/
+k_{\mathrm{GC}}(\gamma, x, y)$ at any $x \ne 0$ satisfying $x_i > 0$, $x_j > 0$, and
+$\tau_s \ne 0$, $(x_s)_i, (x_s)_j \ge 0$, $|\langle \sqrt{x}, \sqrt{x_s} \rangle| < 1$ for all
+$s \in SV$. -/
 theorem inducedMetricMatrix_conformal_gc_arccos_apply
     (sv : Finset ι) (x_sv : ι → EuclideanSpace ℝ (Fin d)) (τ : ι → ℝ)
     (γ : ℝ) {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) (i j : Fin d)
-    (hxi : 0 < x i) (hxj : 0 < x j)
+    (hxi : 0 < x i) (hxj : 0 < x j) (hτ : ∀ s ∈ sv, τ s ≠ 0)
     (hxs : ∀ s ∈ sv, 0 ≤ (x_sv s) i ∧ 0 ≤ (x_sv s) j ∧ |sqrtInner x (x_sv s)| < 1) :
     inducedMetricMatrix
         (conformalKernel (arccosConformalFactor sv x_sv τ) (gaussianCosineKernel γ)) x i j =
@@ -251,29 +254,30 @@ theorem inducedMetricMatrix_conformal_gc_arccos_apply
   have hdi : DifferentiableAt ℝ
       (fun s : ℝ ↦ arccosConformalFactor sv x_sv τ (x + s • EuclideanSpace.single i 1)) 0 :=
     (HasDerivAt.fun_sum fun s hs ↦
-      hasDerivAt_arccosConformalTerm_coord_line (τ s) x (x_sv s) i hxi
+      hasDerivAt_arccosConformalTerm_coord_line (hτ s hs) x (x_sv s) i hxi
         (hxs s hs).1 (hxs s hs).2.2).differentiableAt
   have hdj : DifferentiableAt ℝ
       (fun t : ℝ ↦ arccosConformalFactor sv x_sv τ (x + t • EuclideanSpace.single j 1)) 0 :=
     (HasDerivAt.fun_sum fun s hs ↦
-      hasDerivAt_arccosConformalTerm_coord_line (τ s) x (x_sv s) j hxj
+      hasDerivAt_arccosConformalTerm_coord_line (hτ s hs) x (x_sv s) j hxj
         (hxs s hs).2.1 (hxs s hs).2.2).differentiableAt
   rw [inducedMetricMatrix_conformal_gc_apply
       (arccosConformalFactor sv x_sv τ) γ hx i j hdi hdj,
-    coordPartial_arccosConformalFactor sv x_sv τ i hxi
+    coordPartial_arccosConformalFactor sv x_sv τ i hxi hτ
       (fun s hs ↦ ⟨(hxs s hs).1, (hxs s hs).2.2⟩),
-    coordPartial_arccosConformalFactor sv x_sv τ j hxj
+    coordPartial_arccosConformalFactor sv x_sv τ j hxj hτ
       (fun s hs ↦ ⟨(hxs s hs).2.1, (hxs s hs).2.2⟩)]
 
 /-- Specialization of `inducedMetricMatrix_conformal_gc_arccos_apply` to the open
 probability simplex `Convex.probSimplexInt (Fin d)`: if
 $x \in \mathrm{Convex.probSimplexInt}\ (\mathrm{Fin}\ d)$ is distinct from every support vector
-$x_s \in \mathrm{Convex.probSimplexInt}\ (\mathrm{Fin}\ d)$ ($s \in SV$), then the induced
-Riemannian metric matrix of the $D_{\mathrm{arc}}$-GC kernel is given in closed form by the
-simplex geodesic conformal derivative formula. -/
+$x_s \in \mathrm{Convex.probSimplexInt}\ (\mathrm{Fin}\ d)$ and $\tau_s \ne 0$ ($s \in SV$),
+then the induced Riemannian metric matrix of the $D_{\mathrm{arc}}$-GC kernel is given in closed
+form by the simplex geodesic conformal derivative formula. -/
 theorem inducedMetricMatrix_conformal_gc_arccos_apply_of_mem_probSimplex
     (sv : Finset ι) (x_sv : ι → EuclideanSpace ℝ (Fin d)) (τ : ι → ℝ)
     (γ : ℝ) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ Convex.probSimplexInt (Fin d))
+    (hτ : ∀ s ∈ sv, τ s ≠ 0)
     (hx_sv : ∀ s ∈ sv, x_sv s ∈ Convex.probSimplexInt (Fin d) ∧ x ≠ x_sv s) (i j : Fin d) :
     inducedMetricMatrix
         (conformalKernel (arccosConformalFactor sv x_sv τ) (gaussianCosineKernel γ)) x i j =
@@ -289,7 +293,7 @@ theorem inducedMetricMatrix_conformal_gc_arccos_apply_of_mem_probSimplex
             (Real.sqrt ((x_sv s) j) / Real.sqrt (x j))) :=
   inducedMetricMatrix_conformal_gc_arccos_apply sv x_sv τ γ
     (probSimplexInt_ne_zero hx) i j (probSimplexInt_coord_pos hx i)
-    (probSimplexInt_coord_pos hx j) fun s hs ↦
+    (probSimplexInt_coord_pos hx j) hτ fun s hs ↦
       ⟨probSimplexInt_coord_nonneg (hx_sv s hs).1 i,
         probSimplexInt_coord_nonneg (hx_sv s hs).1 j,
         abs_sqrtInner_lt_one_of_mem_probSimplex_of_ne hx (hx_sv s hs).1 (hx_sv s hs).2⟩
@@ -907,7 +911,8 @@ theorem textClassification_conformal_pipeline_witness : let N : ℝ := 10
             simp [Fin.sum_univ_three, docs, doc₀, doc₁, doc₂, doc₃, doc₄, hsq]; norm_num)
       · simp [nearestSV] at hj
   have hτ_cos : ∀ s : Fin 5, 0 < τ_cos s := fun s ↦
-    hcos_near.cosineConformalTau_pos (by decide : 0 < M) hsim_lt (Finset.mem_univ s)
+    hcos_near.cosineConformalTau_pos (by decide : 0 < M)
+      (fun j _ ↦ probSimplexInt_ne_zero (hx_sv_mem j)) hsim_lt (Finset.mem_univ s)
   have hτ_arc : ∀ s : Fin 5, 0 < τ_arc s := fun s ↦
     harc_near.arccosConformalTau_pos (by decide : 0 < M) (fun j _ ↦ hx_sv_mem j)
       (fun a _ b _ hEq ↦ hinj hEq) (Finset.mem_univ s)
@@ -920,13 +925,13 @@ theorem textClassification_conformal_pipeline_witness : let N : ℝ := 10
       (fun s : ℝ ↦ cosineConformalFactor sv x_sv τ_cos
         (θ_test + s • EuclideanSpace.single k 1)) 0 :=
     fun k ↦ (HasDerivAt.fun_sum fun s _ ↦
-      hasDerivAt_cosineConformalTerm_coord_line (τ_cos s)
-        (probSimplexInt_ne_zero hθ_test) (x_sv s) k).differentiableAt
+      hasDerivAt_cosineConformalTerm_coord_line (hτ_cos s).ne'
+        (probSimplexInt_ne_zero hθ_test) (probSimplexInt_ne_zero (hx_sv_mem s)) k).differentiableAt
   have hdiff_arc : ∀ k : Fin 3, DifferentiableAt ℝ
       (fun s : ℝ ↦ arccosConformalFactor sv x_sv τ_arc
         (θ_test + s • EuclideanSpace.single k 1)) 0 :=
     fun k ↦ (HasDerivAt.fun_sum fun s _ ↦
-      hasDerivAt_arccosConformalTerm_coord_line (τ_arc s) θ_test (x_sv s) k
+      hasDerivAt_arccosConformalTerm_coord_line (hτ_arc s).ne' θ_test (x_sv s) k
         (probSimplexInt_coord_pos hθ_test k)
         (probSimplexInt_coord_nonneg (hx_sv_mem s) k)
         (htest_ne s).2).differentiableAt
@@ -947,7 +952,7 @@ theorem textClassification_conformal_pipeline_witness : let N : ℝ := 10
     isMercerKernelOn_conformal_gaussianCosineKernel_arccos hγ
       (Convex.probSimplexInt (Fin 3)) sv x_sv τ_arc,
     fun i j ↦ inducedMetricMatrix_conformal_gc_arccos_apply_of_mem_probSimplex sv x_sv τ_arc γ
-      hθ_test (fun s _ ↦ ⟨hx_sv_mem s, (htest_ne s).1⟩) i j,
+      hθ_test (fun s _ ↦ (hτ_arc s).ne') (fun s _ ↦ ⟨hx_sv_mem s, (htest_ne s).1⟩) i j,
     posSemidef_inducedMetricMatrix_conformal_gc
       (cosineConformalFactor sv x_sv τ_cos) hγ.le (probSimplexInt_ne_zero hθ_test) hdiff_cos,
     posSemidef_inducedMetricMatrix_conformal_gc

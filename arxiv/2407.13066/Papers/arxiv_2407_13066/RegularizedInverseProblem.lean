@@ -89,7 +89,7 @@ From `background.tex`, Section 2.2 (`lines 139–174`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_13066
 
@@ -104,6 +104,7 @@ variable {δ μ : Type*}
 
 /-- Tikhonov-regularized least-squares misfit functional
 `m ↦ (1 / 2) * ‖F m - d_obs‖² + (α / 2) * ‖m‖_R²` on `EuclideanSpace ℝ μ`. -/
+@[expose]
 noncomputable def regMisfitFunctional [Fintype δ] [Fintype μ] [DecidableEq μ]
     (F : Matrix δ μ ℝ) (dObs : EuclideanSpace ℝ δ) (R : Matrix μ μ ℝ) (α : ℝ)
     (m : EuclideanSpace ℝ μ) : ℝ :=
@@ -150,6 +151,7 @@ theorem regMisfitFunctional_nonneg [Fintype δ] [Fintype μ] [DecidableEq μ]
 
 /-- Regularized Gauss-Newton Hessian `Fᵀ * F + α • R` associated to the quadratic misfit
 functional. -/
+@[expose]
 def regHessian [Fintype δ] (F : Matrix δ μ ℝ) (R : Matrix μ μ ℝ) (α : ℝ) : Matrix μ μ ℝ :=
   Fᵀ * F + α • R
 
@@ -187,13 +189,13 @@ theorem regHessian_isSymm_of_posDef [Fintype δ] (F : Matrix δ μ ℝ) {R : Mat
 
 /-- Positive semidefiniteness of `regHessian` when `R` is positive semidefinite and
 `0 ≤ α`. -/
-theorem regHessian_posSemidef [Fintype δ] [Finite μ] (F : Matrix δ μ ℝ) {R : Matrix μ μ ℝ}
+theorem regHessian_posSemidef [Fintype δ] (F : Matrix δ μ ℝ) {R : Matrix μ μ ℝ}
     (hR : R.PosSemidef) {α : ℝ} (hα : 0 ≤ α) : (regHessian F R α).PosSemidef := by
   rw [regHessian_def, ← Matrix.conjTranspose_eq_transpose_of_trivial F]
   exact (Matrix.posSemidef_conjTranspose_mul_self F).add (hR.smul hα)
 
 /-- Positive definiteness of `regHessian` when `R` is positive definite and `0 < α`. -/
-theorem regHessian_posDef [Fintype δ] [Finite μ] (F : Matrix δ μ ℝ) {R : Matrix μ μ ℝ}
+theorem regHessian_posDef [Fintype δ] (F : Matrix δ μ ℝ) {R : Matrix μ μ ℝ}
     (hR : R.PosDef) {α : ℝ} (hα : 0 < α) : (regHessian F R α).PosDef := by
   rw [regHessian_def, ← Matrix.conjTranspose_eq_transpose_of_trivial F]
   exact (hR.smul hα).posSemidef_add (Matrix.posSemidef_conjTranspose_mul_self F)
@@ -221,6 +223,7 @@ variable {δ μ : Type*}
 
 /-- Normal-equation right-hand side `Fᵀ *ᵥ dObs.ofLp` for the regularized linear inverse
 problem. -/
+@[expose]
 def regNormalRHS [Fintype δ] (F : Matrix δ μ ℝ) (dObs : EuclideanSpace ℝ δ) : μ → ℝ :=
   Fᵀ *ᵥ dObs.ofLp
 
@@ -241,6 +244,7 @@ theorem regNormalRHS_zero [Fintype δ] (F : Matrix δ μ ℝ) :
 
 /-- Closed-form regularized inverse solution `(Fᵀ * F + α • R)⁻¹ (Fᵀ d_obs)` in
 `EuclideanSpace ℝ μ`. -/
+@[expose]
 noncomputable def regMinimizer [Fintype δ] [Fintype μ] [DecidableEq μ]
     (F : Matrix δ μ ℝ) (dObs : EuclideanSpace ℝ δ) (R : Matrix μ μ ℝ) (α : ℝ) :
     EuclideanSpace ℝ μ :=
@@ -603,6 +607,7 @@ variable {δ μ : Type*}
 
 /-- Preconditioned data-misfit Hessian `α⁻¹ • (R⁻¹ * (Fᵀ * F))` arising when preconditioning
 `regHessian F R α` on the left by `(α • R)⁻¹`. -/
+@[expose]
 noncomputable def precondMisfitHessian [Fintype δ] [Fintype μ] [DecidableEq μ]
     (F : Matrix δ μ ℝ) (R : Matrix μ μ ℝ) (α : ℝ) : Matrix μ μ ℝ :=
   α⁻¹ • (R⁻¹ * (Fᵀ * F))

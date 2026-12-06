@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma, "On new minimal excludants of overpartitions
-related to some $q$-series of Ramanujan", arXiv:2409.06121, https://arxiv.org/abs/2409.06121.
+related to some $q$-series of Ramanujan", arXiv:2409.06121v2, https://arxiv.org/abs/2409.06121.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 Combinatorial formalization of Section 1 definitions, restricted classes, arithmetic mex sums,
 and overpartition example evaluations from Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma,
 *"On new minimal excludants of overpartitions related to some $q$-series of Ramanujan"*
-(`arXiv:2409.06121`), working directly on canonical `Nat.Partition.IsOverpartition`,
+(`arXiv:2409.06121v2`), working directly on canonical `Nat.Partition.IsOverpartition`,
 `Nat.Partition.overpartitions`, `Nat.Partition.IsOddOverpartition`, and
 `Nat.Partition.oddOverpartitions`:
 
@@ -50,19 +50,19 @@ and overpartition example evaluations from Aritram Dhar, Avi Mukhopadhyay, and R
 
 ## Source correspondence
 
-- `\label{def:mex1}`: `omex`, `omex_eq_iff`, `omex_pi1`, `omex_pi2`, `restrictedOmexCount`.
-- `\label{def:mex2}`: `omoex`, `omoex_eq_iff`, `omoex_pi3`, `omoex_pi4`, `restrictedOmoexCount`.
-- `\label{def:mexord1}`: `overpartitionPartLt`, `occursInOverpartition`, `tildeOmex`,
+- Definition 1.1: `omex`, `omex_eq_iff`, `omex_pi1`, `omex_pi2`, `restrictedOmexCount`.
+- Definition 1.3: `omoex`, `omoex_eq_iff`, `omoex_pi3`, `omoex_pi4`, `restrictedOmoexCount`.
+- Definition 1.5: `overpartitionPartLt`, `occursInOverpartition`, `tildeOmex`,
   `tildeOmex_eq_iff`, `tildeOmex_pi5`, `tildeOmex_pi6`, `restrictedTildeOmexCount`.
-- `\label{def:mexord2}`: `tildeOmoex`, `tildeOmoex_eq_iff`, `tildeOmoex_pi7`, `tildeOmoex_pi8`,
+- Definition 1.7: `tildeOmoex`, `tildeOmoex_eq_iff`, `tildeOmoex_pi7`, `tildeOmoex_pi8`,
   `restrictedTildeOmoexCount`.
 - Section 1.2 (`\sigma\mathrm{omex}`, `\sigma\mathrm{omoex}`): `sigmaOmex`, `sigmaOmoex`,
   `sigmaRestrictedOmex`, `sigmaRestrictedOmoex`, `sigmaRestrictedHalfOmoex`.
 
 ## Formalization Notes
 
-- In Example `\pi_3 = \overline{7} + \overline{7} + 3 + 1` (`arXiv:2409.06121`), the part `7` is
-  overlined twice, whereas by definition only the first occurrence of a part size may be
+- In Example 1.4 (`\pi_3 = \overline{7} + \overline{7} + 3 + 1`, `arXiv:2409.06121v2`), the part
+  `7` is overlined twice, whereas by definition only the first occurrence of a part size may be
   overlined; `omoex_pi3` evaluates the single-overlined overpartition `\overline{7} + 7 + 3 + 1`
   (`p = [7, 7, 3, 1]`, `S = {7}`).
 - Section 1.2 defines `\sigma\mathrm{omex}(n)` and `\sigma\mathrm{omoex}(n)` over all
@@ -706,7 +706,7 @@ end RestrictedClasses
 
 section Examples
 
-/-- Example 1 (`\pi_1 = \overline{5} + \overline{4} + 4 + 2 + 1`): valid overpartition of `16`
+/-- Example 1.2 (`\pi_1 = \overline{5} + \overline{4} + 4 + 2 + 1`): valid overpartition of `16`
 with `omex \pi_1 = 3`. -/
 theorem omex_pi1 :
     IsOverpartition (⟨↑[5, 4, 4, 2, 1], by simp, rfl⟩ : Nat.Partition 16) {5, 4} ∧
@@ -716,7 +716,7 @@ theorem omex_pi1 :
   refine ⟨by decide, by simp, fun j hj1 hjm ↦ ?_⟩
   interval_cases j <;> simp
 
-/-- Example 1 (`\pi_2 = \overline{10} + 8 + 5 + \overline{3} + 2 + \overline{1}`): valid
+/-- Example 1.2 (`\pi_2 = \overline{10} + 8 + 5 + \overline{3} + 2 + \overline{1}`): valid
 overpartition of `29` with `omex \pi_2 = 4`. -/
 theorem omex_pi2 :
     IsOverpartition (⟨↑[10, 8, 5, 3, 2, 1], by simp, rfl⟩ : Nat.Partition 29) {10, 3, 1} ∧
@@ -727,7 +727,7 @@ theorem omex_pi2 :
   refine ⟨by decide, by simp, fun j hj1 hjm ↦ ?_⟩
   interval_cases j <;> simp
 
-/-- Example 2 (`\pi_3 = \overline{7} + 7 + 3 + 1`): valid odd overpartition of `18` with
+/-- Example 1.4 (`\pi_3 = \overline{7} + 7 + 3 + 1`): valid odd overpartition of `18` with
 `omoex \pi_3 = 5`. -/
 theorem omoex_pi3 :
     IsOddOverpartition (⟨↑[7, 7, 3, 1], by simp, rfl⟩ : Nat.Partition 18) {7} ∧
@@ -739,7 +739,7 @@ theorem omoex_pi3 :
     rw [Nat.odd_iff] at hj
     rcases (by omega : j = 1 ∨ j = 3) with rfl | rfl <;> simp
 
-/-- Example 2 (`\pi_4 = \overline{7} + 7 + \overline{5} + 3 + 1`): valid odd overpartition of `23`
+/-- Example 1.4 (`\pi_4 = \overline{7} + 7 + \overline{5} + 3 + 1`): valid odd overpartition of `23`
 with `omoex \pi_4 = 9`. -/
 theorem omoex_pi4 :
     IsOddOverpartition (⟨↑[7, 7, 5, 3, 1], by simp, rfl⟩ : Nat.Partition 23) {7, 5} ∧
@@ -751,7 +751,7 @@ theorem omoex_pi4 :
     rw [Nat.odd_iff] at hj
     rcases (by omega : j = 1 ∨ j = 3 ∨ j = 5 ∨ j = 7) with rfl | rfl | rfl | rfl <;> simp
 
-/-- Example 3 (`\pi_5 = \overline{5} + \overline{3} + 2 + 1`): valid overpartition of `11` with
+/-- Example 1.6 (`\pi_5 = \overline{5} + \overline{3} + 2 + 1`): valid overpartition of `11` with
 `\widetilde{\mathrm{omex}}(\pi_5) = \overline{1}`. -/
 theorem tildeOmex_pi5 :
     IsOverpartition (⟨↑[5, 3, 2, 1], by simp, rfl⟩ : Nat.Partition 11) {5, 3} ∧
@@ -761,7 +761,7 @@ theorem tildeOmex_pi5 :
   rw [tildeOmex_eq_iff]
   exact ⟨le_rfl, by decide, fun j hj1 hjm ↦ absurd hjm (by omega)⟩
 
-/-- Example 3 (`\pi_6 = \overline{7} + 7 + \overline{5} + 3 + \overline{2} + \overline{1}`):
+/-- Example 1.6 (`\pi_6 = \overline{7} + 7 + \overline{5} + 3 + \overline{2} + \overline{1}`):
 valid overpartition of `25` with `\widetilde{\mathrm{omex}}(\pi_6) = \overline{3}`. -/
 theorem tildeOmex_pi6 :
     IsOverpartition (⟨↑[7, 7, 5, 3, 2, 1], by simp, rfl⟩ : Nat.Partition 25) {7, 5, 2, 1} ∧
@@ -772,7 +772,7 @@ theorem tildeOmex_pi6 :
   refine ⟨by decide, by decide, fun j hj1 hjm ↦ ?_⟩
   interval_cases j <;> decide
 
-/-- Example 4 (`\pi_7 = \overline{5} + \overline{3} + 3 + \overline{1}`): valid odd overpartition
+/-- Example 1.8 (`\pi_7 = \overline{5} + \overline{3} + 3 + \overline{1}`): valid odd overpartition
 of `12` with `\widetilde{\mathrm{omoex}}(\pi_7) = \overline{7}`. -/
 theorem tildeOmoex_pi7 :
     IsOddOverpartition (⟨↑[5, 3, 3, 1], by simp, rfl⟩ : Nat.Partition 12) {5, 3, 1} ∧
@@ -785,7 +785,7 @@ theorem tildeOmoex_pi7 :
     rw [Nat.odd_iff] at hj
     rcases (by omega : j = 1 ∨ j = 3 ∨ j = 5) with rfl | rfl | rfl <;> decide
 
-/-- Example 4 (`\pi_8 = 11 + \overline{7} + \overline{5} + \overline{3} + 3 + \overline{1}`):
+/-- Example 1.8 (`\pi_8 = 11 + \overline{7} + \overline{5} + \overline{3} + 3 + \overline{1}`):
 valid odd overpartition of `30` with `\widetilde{\mathrm{omoex}}(\pi_8) = \overline{9}`. -/
 theorem tildeOmoex_pi8 :
     IsOddOverpartition (⟨↑[11, 7, 5, 3, 3, 1], by simp, rfl⟩ : Nat.Partition 30) {7, 5, 3, 1} ∧

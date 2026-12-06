@@ -376,7 +376,7 @@ private lemma forall_connected_of_balanced {n : ℕ} (hn : 240 ≤ n)
     exact hconn0
   | succ k => exact connected_of_singleMidpointConnWitness ε (hwt k)
 
-/-- **Lemma (`\ref{condition to preserve connectedness}` — full regime `ε ≥ 1/2`)**:
+/-- **Lemma 10 (`main.tex:185` — full regime `ε ≥ 1/2`)**:
 For every confidence threshold `ε ≥ 1/2`, the probability that the opinion graph
 `opinionGraph ε (hkOrbit ε x₀ t)` remains connected for all `t ≥ 0` tends to `1` as `n → ∞`. -/
 theorem tendsto_prob_quantileConnWitness_of_ge_half {ε : ℝ} (hε : 1 / 2 ≤ ε) :
@@ -384,9 +384,9 @@ theorem tendsto_prob_quantileConnWitness_of_ge_half {ε : ℝ} (hε : 1 / 2 ≤ 
       (fun n : ℕ ↦ (uniformOpinionMeasure n).real
         {x₀ : Fin n → ℝ | QuantileConnWitness n ε x₀})
       Filter.atTop (nhds 1) := by
-  by_cases hε_gt : 3 / 4 < ε
+  by_cases hε_gt : 2 / 3 < ε
   · refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
-      (tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters hε_gt) tendsto_const_nhds ?_ ?_
+      (tendsto_prob_singleMidpointConnWitness_of_gt_two_thirds hε_gt) tendsto_const_nhds ?_ ?_
     · filter_upwards [Filter.eventually_ge_atTop 3] with n hn
       refine MeasureTheory.measureReal_mono
         (h₂ := measure_ne_top (uniformOpinionMeasure n) _) fun x₀ hx₀ ↦ ?_
@@ -502,7 +502,7 @@ theorem tendsto_prob_quantileConnWitness_of_ge_half {ε : ℝ} (hε : 1 / 2 ≤ 
               have hlin : (1 - 1 / 100) * ((1 / 40 : ℝ) * n) = (99 / 4000 : ℝ) * n := by ring
               linarith
             exact hs8.le
-        exact hx₀ ⟨by omega, forall_connected_of_balanced hn hε hε_gt hbal⟩
+        exact hx₀ ⟨by omega, forall_connected_of_balanced hn hε (by linarith) hbal⟩
       have hm_bad : (uniformOpinionMeasure n).real Bad ≤ err n := by
         have hu2 := MeasureTheory.measureReal_union_le (μ := uniformOpinionMeasure n)
           (B₀ ∪ B₁ ∪ B₂ ∪ (⋃ r : Fin 5, B₃ r) ∪ (⋃ r : Fin 5, B₄ r) ∪

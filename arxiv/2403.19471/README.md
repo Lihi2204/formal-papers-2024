@@ -100,11 +100,10 @@ The notes below record six localized mathematical discrepancies identified while
 
 ## Module Map
 
-### Paper Modules (`Papers/arxiv-2403.19471/`)
+### Paper Modules (`Papers/arxiv_2403_19471/`)
 
 | Module | Source Coverage | Summary |
 |:--- |:--- |:--- |
-| [Papers/arxiv-2403.19471.lean](Papers/arxiv_2403_19471/) | Root export | Public umbrella importing all eight paper modules |
 | [Defs.lean](Papers/arxiv_2403_19471/Defs.lean) | Sec. 3.1–3.2, App. A | ARBO Problem (1), selective adaptability (Eq. (2)), budgeted adaptability, WLOG auxiliary-variable reduction, Lemma 1 |
 | [SelectiveAdaptability.lean](Papers/arxiv_2403_19471/SelectiveAdaptability.lean) | Sec. 3.3, App. A | Model (3), Proposition 1 (Model (4)), Proposition 2 (Model (5)), Remarks 1–2, non-degenerate `Fin 2` witness |
 | [NetworkFlowReformulation.lean](Papers/arxiv_2403_19471/NetworkFlowReformulation.lean) | Sec. 4, `BDD_ex.tex` | Proposition 3 (Model (8)), knapsack BDD exactness (Example 1), Figure 1 reduced BDD, Example 2 (Model (9)), dual-nonnegativity counterexample |

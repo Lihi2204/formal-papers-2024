@@ -36,8 +36,8 @@ renormalization group (RG) recursion $\Phi^{(N+1,J)} = \mathcal{R}[\Phi^{(N,J)}]
 regularization theorems, Fibonacci phase equivariance of perturbed Sabra regularizations
 $\Phi^{(N,J,\varepsilon)}$, perturbation energy norms $\|\delta u(t)\|$, and concrete initial and
 boundary benchmark data for the Gledzer and Sabra five-neighbor shell models from Sections 6, 7,
-and Appendix A of Mailybaev, *RG approach to the inviscid limit for shell models of turbulence*
-(`arXiv:2408.04659v2`).
+and Appendix (Sections 9.1--9.2) of Mailybaev, *RG approach to the inviscid limit for shell models
+of turbulence* (`arXiv:2408.04659v2`).
 
 ## Main declarations
 
@@ -61,20 +61,21 @@ and Appendix A of Mailybaev, *RG approach to the inviscid limit for shell models
 
 ## Source correspondence
 
-- Section 6: truncated eddy-viscosity regularizations $\Phi^{(N,J)}$
-  ($J \ge 2$, nonnegative weights $c_n \ge 0$ including $c_n \equiv 1$ and $c_n \in [0, 3]$),
-  initial data $\mathrm{IC}_1, \mathrm{IC}_2$, and boundary condition $b(t) = (1, 2 + \sin t)$.
-- Section 7 and Appendix `\label{subsec_A1}`--`\label{subsec_A2}`:
-  `\label{eq3_IC1}`, perturbed Sabra
-  regularizations $\Phi^{(N,J,\varepsilon)}$, perturbation norm $\|\delta u(t)\|$, and Sabra
-  benchmark data $\mathrm{IC}_1, \mathrm{IC}_2, b(t) = (1/2, e^{-it})$.
+- Section 6: truncated eddy-viscosity regularizations $\Phi^{(N,J)}$ ($J \ge 2$, nonnegative
+  weights $c_n \ge 0$ including $c_n \equiv 1$ and $c_n \in [0, 3]$), initial data
+  $\mathrm{IC}_1, \mathrm{IC}_2$, and boundary condition $b(t) = (1, 2 + \sin t)$.
+- Section 7 and Appendix (Sections 9.1--9.2): Eqs. (7.3)--(7.4), perturbed Sabra regularizations
+  $\Phi^{(N,J,\varepsilon)}$, perturbation norm $\|\delta u(t)\|$, and Sabra benchmark data
+  $\mathrm{IC}_1, \mathrm{IC}_2, b(t) = (1/2, e^{-it})$.
 
 ## Formalization Notes
 
-None.
+- `TwoBoundaryFlowMap` restricts flow evolution to finite-energy initial states
+  (`HasFiniteTwoBoundaryEnergy a`, $\ell^2$) and $C^1$ boundary forcings
+  (`ContDiffOn ℝ 1 b (Ici 0)`), normalizing outside this domain.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Real Set Topology
 open scoped ContDiff NNReal
@@ -84,7 +85,7 @@ namespace Papers.arxiv_2408_04659
 /-! ## 1. Global ODE Well-Posedness and Exact RG Recursion for Truncated 5-Neighbor Models -/
 
 /-- Zero-extension of an $M$-shell state $w : \mathrm{Fin}\,M \to \mathbb{K}$ to $\mathbb{N}$. -/
-def twoBoundaryExtZero {𝕂 : Type*} [Zero 𝕂] {M : ℕ} (w : Fin M → 𝕂) (k : ℕ) : 𝕂 :=
+@[expose] def twoBoundaryExtZero {𝕂 : Type*} [Zero 𝕂] {M : ℕ} (w : Fin M → 𝕂) (k : ℕ) : 𝕂 :=
   if hk : k < M then w ⟨k, hk⟩ else 0
 
 @[simp, grind =] theorem twoBoundaryExtZero_lt {𝕂 : Type*} [Zero 𝕂] {M : ℕ} (w : Fin M → 𝕂)
@@ -96,8 +97,8 @@ def twoBoundaryExtZero {𝕂 : Type*} [Zero 𝕂] {M : ℕ} (w : Fin M → 𝕂)
   simp [twoBoundaryExtZero, not_lt.mpr hk]
 
 /-- Truncated $M$-shell eddy-viscosity vector field on $\mathrm{Fin}\,M \to \mathbb{K}$. -/
-noncomputable def twoBoundaryTruncField {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
-    (M : ℕ) (cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂) (d : Fin M → ℝ) (b : ℝ → 𝕂 × 𝕂)
+@[expose] noncomputable def twoBoundaryTruncField {𝕂 : Type*} [NormedAddCommGroup 𝕂]
+    [NormedSpace ℝ 𝕂] (M : ℕ) (cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂) (d : Fin M → ℝ) (b : ℝ → 𝕂 × 𝕂)
     (t : ℝ) (w : Fin M → 𝕂) (i : Fin M) : 𝕂 :=
   ((2 : ℝ) ^ (i.1 + 1)) •
     (cpl (twoBoundaryPrev2 (b t).1 (b t).2 (twoBoundaryExtZero w) i.1)
@@ -190,8 +191,7 @@ private lemma truncField_lip_on_ball {𝕂 : Type*} [RCLike 𝕂] {M : ℕ}
     ![twoBoundaryPrev2 (b t).1 (b t).2 (twoBoundaryExtZero u) i.1,
       twoBoundaryPrev1 (b t).2 (twoBoundaryExtZero u) i.1,
       u i, twoBoundaryExtZero u (i.1 + 1), twoBoundaryExtZero u (i.1 + 2)]
-  let x := stencil w
-  let y := stencil v
+  let x := stencil w; let y := stencil v
   have hstR : ∀ (u : Fin M → 𝕂), ‖u‖ ≤ R → ∀ j : Fin 5, ‖stencil u j‖ ≤ R := fun u hu j ↦ by
     fin_cases j
     · rcases i with ⟨_ | _ | k, _⟩ <;>
@@ -201,8 +201,7 @@ private lemma truncField_lip_on_ball {𝕂 : Type*} [RCLike 𝕂] {M : ℕ}
     · exact (norm_extZero_le u (i.1 + 1)).trans hu
     · exact (norm_extZero_le u (i.1 + 2)).trans hu
   have hxy : ‖x - y‖ ≤ ‖w - v‖ := by
-    rw [pi_norm_le_iff_of_nonneg (norm_nonneg (w - v))]
-    intro j; fin_cases j
+    rw [pi_norm_le_iff_of_nonneg (norm_nonneg (w - v))]; intro j; fin_cases j
     · rcases i with ⟨_ | _ | k, _⟩ <;> [simp [x, y, stencil]; simp [x, y, stencil];
         simpa [x, y, stencil] using norm_extZero_sub_le w v k]
     · rcases i with ⟨_ | k, _⟩ <;>
@@ -212,13 +211,12 @@ private lemma truncField_lip_on_ball {𝕂 : Type*} [RCLike 𝕂] {M : ℕ}
     · simpa [x, y, stencil] using norm_extZero_sub_le w v (i.1 + 2)
   have hc_diff := (hlip hR x y (hstR w hw) (hstR v hv)).trans
     (mul_le_mul_of_nonneg_left hxy (by positivity))
-  have hd_le : |d i| ≤ D :=
-    Finset.single_le_sum (fun j _ ↦ abs_nonneg (d j)) (Finset.mem_univ i)
+  have hd_le : |d i| ≤ D := Finset.single_le_sum (fun j _ ↦ abs_nonneg (d j)) (Finset.mem_univ i)
   have hd_diff : ‖(d i * ‖w i‖) • w i - (d i * ‖v i‖) • v i‖ ≤ 2 * D * R * ‖w - v‖ := by
     rw [show (d i * ‖w i‖) • w i - (d i * ‖v i‖) • v i = d i • (‖w i‖ • w i - ‖v i‖ • v i) by
       rw [smul_sub, smul_smul, smul_smul], norm_smul, Real.norm_eq_abs]
-    have hn := norm_norm_smul_sub_le ((norm_le_pi_norm w i).trans hw)
-      ((norm_le_pi_norm v i).trans hv)
+    have hn := norm_norm_smul_sub_le
+      ((norm_le_pi_norm w i).trans hw) ((norm_le_pi_norm v i).trans hv)
     calc |d i| * ‖‖w i‖ • w i - ‖v i‖ • v i‖
       _ ≤ D * (2 * R * ‖w i - v i‖) := mul_le_mul hd_le hn (norm_nonneg _) hD
       _ ≤ D * (2 * R * ‖w - v‖) := by gcongr; exact norm_le_pi_norm (w - v) i
@@ -231,8 +229,7 @@ private lemma truncField_lip_on_ball {𝕂 : Type*} [RCLike 𝕂] {M : ℕ}
         ((cpl (x 0) (x 1) (x 2) (x 3) (x 4) - cpl (y 0) (y 1) (y 2) (y 3) (y 4)) -
           ((d i * ‖w i‖) • w i - (d i * ‖v i‖) • v i)) := by
     simp only [twoBoundaryTruncField, x, y, stencil, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val, smul_sub]
-    abel
+      Matrix.cons_val, smul_sub]; abel
   rw [hsub, norm_smul, Real.norm_of_nonneg (by positivity)]
   calc (2 : ℝ) ^ (i.1 + 1) * _
     _ ≤ (2 : ℝ) ^ M * (C_lip * R * ‖w - v‖ + 2 * D * R * ‖w - v‖) :=
@@ -252,10 +249,10 @@ private lemma truncField_eqOn_Icc_unique {𝕂 : Type*} [RCLike 𝕂] {M : ℕ}
   obtain ⟨C_M, hCM, hlipM⟩ := truncField_lip_on_ball hcpl d (b := b)
   obtain ⟨Bx, hBx⟩ := isCompact_Icc.exists_bound_of_continuousOn hx_cont
   obtain ⟨By, hBy⟩ := isCompact_Icc.exists_bound_of_continuousOn hy_cont
-  obtain ⟨Bb1, hBb1⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (continuous_fst.comp_continuousOn hb)
-  obtain ⟨Bb2, hBb2⟩ := isCompact_Icc.exists_bound_of_continuousOn
-    (continuous_snd.comp_continuousOn hb)
+  obtain ⟨Bb1, hBb1⟩ :=
+    isCompact_Icc.exists_bound_of_continuousOn (continuous_fst.comp_continuousOn hb)
+  obtain ⟨Bb2, hBb2⟩ :=
+    isCompact_Icc.exists_bound_of_continuousOn (continuous_snd.comp_continuousOn hb)
   let R : ℝ := max 1 (max (max Bx By) (max Bb1 Bb2))
   let K : ℝ≥0 := (C_M * R).toNNReal
   have hKLip : ∀ s ∈ Ico 0 T,
@@ -289,35 +286,30 @@ private theorem existsUnique_twoBoundaryTruncSol_core {𝕂 : Type*} [RCLike �
     ∃ x : ℝ → Fin M → 𝕂,
       ODE.IsGlobalODESolutionIci (twoBoundaryTruncField M cpl d b) x₀ x ∧
       ∀ y : ℝ → Fin M → 𝕂,
-        ODE.IsGlobalODESolutionIci (twoBoundaryTruncField M cpl d b) x₀ y →
-        EqOn y x (Ici 0) := by
+        ODE.IsGlobalODESolutionIci (twoBoundaryTruncField M cpl d b) x₀ y → EqOn y x (Ici 0) := by
   classical
   obtain ⟨C_eng, hCeng, heng⟩ := hcpl.energy_bound
-  have hex_nat : ∀ N : ℕ, ∃ x : ℝ → Fin M → 𝕂,
-      ContinuousOn x (Icc 0 N) ∧ x 0 = x₀ ∧
+  have hex_nat : ∀ N : ℕ, ∃ x : ℝ → Fin M → 𝕂, ContinuousOn x (Icc 0 N) ∧ x 0 = x₀ ∧
       ∀ t ∈ Icc (0 : ℝ) N,
         HasDerivWithinAt x (twoBoundaryTruncField M cpl d b t (x t)) (Icc 0 N) t := by
     intro N
     have hb_Icc : ContinuousOn b (Icc 0 N) := hb.mono Icc_subset_Ici_self
-    obtain ⟨Bb1, hBb1⟩ := isCompact_Icc.exists_bound_of_continuousOn
-      (continuous_fst.comp_continuousOn hb_Icc)
-    obtain ⟨Bb2, hBb2⟩ := isCompact_Icc.exists_bound_of_continuousOn
-      (continuous_snd.comp_continuousOn hb_Icc)
+    obtain ⟨Bb1, hBb1⟩ :=
+      isCompact_Icc.exists_bound_of_continuousOn (continuous_fst.comp_continuousOn hb_Icc)
+    obtain ⟨Bb2, hBb2⟩ :=
+      isCompact_Icc.exists_bound_of_continuousOn (continuous_snd.comp_continuousOn hb_Icc)
     let Rb : ℝ := max 1 (max Bb1 Bb2)
     have hRb1 : 1 ≤ Rb := le_max_left _ _
-    let B_env : ℝ := 1 + Rb ^ 2 + Rb ^ 2
-    let μ : ℝ := 2 * C_eng * B_env
+    let B_env : ℝ := 1 + Rb ^ 2 + Rb ^ 2; let μ : ℝ := 2 * C_eng * B_env
     have hμ_nonneg : 0 ≤ μ := by positivity
     let V0 : ℝ := 1 + ∑ i : Fin M, ‖x₀ i‖ ^ 2
-    let R0 : ℝ := Real.sqrt (V0 * Real.exp (μ * N))
-    let R : ℝ := max Rb R0 + 1
+    let R0 : ℝ := Real.sqrt (V0 * Real.exp (μ * N)); let R : ℝ := max Rb R0 + 1
     have hRb_le : Rb ≤ R := (le_max_left _ _).trans (by linarith)
     have hR0_lt : R0 < R := (le_max_right _ _).trans_lt (by linarith)
     have hR1 : 1 ≤ R := hRb1.trans hRb_le
     let bClamp : ℝ → 𝕂 × 𝕂 := fun τ ↦ b (min (max τ 0) N)
-    have hbClamp_cont : Continuous bClamp :=
-      hb_Icc.comp_continuous (by fun_prop) fun τ ↦
-        ⟨le_min (le_max_right τ 0) (Nat.cast_nonneg N), min_le_right _ _⟩
+    have hbClamp_cont : Continuous bClamp := hb_Icc.comp_continuous (by fun_prop) fun τ ↦
+      ⟨le_min (le_max_right τ 0) (Nat.cast_nonneg N), min_le_right _ _⟩
     have hbClamp_bound : ∀ τ : ℝ, ‖(bClamp τ).1‖ ≤ R ∧ ‖(bClamp τ).2‖ ≤ R := fun τ ↦ by
       have hmem : min (max τ 0) (N : ℝ) ∈ Icc (0 : ℝ) N :=
         ⟨le_min (le_max_right τ 0) (Nat.cast_nonneg N), min_le_right _ _⟩
@@ -334,8 +326,8 @@ private theorem existsUnique_twoBoundaryTruncSol_core {𝕂 : Type*} [RCLike �
         rcases i with ⟨_ | _ | _, _⟩ <;>
           [exact continuous_fst.comp hbClamp_cont; exact continuous_snd.comp hbClamp_cont;
             exact continuous_const]
-      have hc2 : Continuous (fun t ↦ twoBoundaryPrev1 (bClamp t).2
-          (twoBoundaryExtZero rw) i.1) := by
+      have hc2 : Continuous (fun t ↦
+          twoBoundaryPrev1 (bClamp t).2 (twoBoundaryExtZero rw) i.1) := by
         rcases i with ⟨_ | _, _⟩ <;>
           [exact continuous_snd.comp hbClamp_cont; exact continuous_const]
       exact (continuous_const.smul ((hcpl.cont.comp (hc1.prodMk (hc2.prodMk
@@ -344,10 +336,10 @@ private theorem existsUnique_twoBoundaryTruncSol_core {𝕂 : Type*} [RCLike �
     have hF_lip : ∀ t ∈ Ici (0 : ℝ), ∀ u v : Fin M → 𝕂,
         ‖F_clamp t u - F_clamp t v‖ ≤ (2 * (C_clamp * R)) * ‖u - v‖ := fun t _ u v ↦ by
       have hR0 : 0 ≤ R := by linarith
-      have huR : ‖TauCeti.radialRetraction R u‖ ≤ R := by
-        rw [TauCeti.norm_radialRetraction hR0]; exact min_le_right _ _
-      have hvR : ‖TauCeti.radialRetraction R v‖ ≤ R := by
-        rw [TauCeti.norm_radialRetraction hR0]; exact min_le_right _ _
+      have huR : ‖TauCeti.radialRetraction R u‖ ≤ R :=
+        (TauCeti.norm_radialRetraction hR0 u).trans_le (min_le_right _ _)
+      have hvR : ‖TauCeti.radialRetraction R v‖ ≤ R :=
+        (TauCeti.norm_radialRetraction hR0 v).trans_le (min_le_right _ _)
       have h1 := hlipClamp t hR1 (hbClamp_bound t).1 (hbClamp_bound t).2 huR hvR
       have h2 : ‖TauCeti.radialRetraction R u - TauCeti.radialRetraction R v‖ ≤ 2 * ‖u - v‖ := by
         simpa [dist_eq_norm] using (TauCeti.lipschitzWith_radialRetraction hR0).dist_le_mul u v
@@ -410,8 +402,7 @@ private theorem existsUnique_twoBoundaryTruncSol_core {𝕂 : Type*} [RCLike �
         linarith [Finset.single_le_sum (f := fun j : Fin M ↦ ‖z τ j‖ ^ 2)
           (fun j _ ↦ sq_nonneg ‖z τ j‖) (Finset.mem_univ i)]
       exact (Real.sqrt_sq (norm_nonneg _)).symm.trans_le (Real.sqrt_le_sqrt (hi.trans hVτ_bound))
-    have hz_bound : ∀ t ∈ Icc (0 : ℝ) N, ‖z t‖ ≤ R0 := by
-      intro t ht
+    have hz_bound : ∀ t ∈ Icc (0 : ℝ) N, ‖z t‖ ≤ R0 := fun t ht ↦ by
       by_contra hnot
       let S : Set ℝ := {s ∈ Icc (0 : ℝ) N | R ≤ ‖z s‖}
       by_cases hSne : S.Nonempty
@@ -422,19 +413,15 @@ private theorem existsUnique_twoBoundaryTruncSol_core {𝕂 : Type*} [RCLike �
         have htstar_mem : tstar ∈ S := hS_closed.csInf_mem hSne hS_bdd
         have hlt_before : ∀ s ∈ Ico 0 tstar, ‖z s‖ ≤ R := fun s hs ↦ by
           by_contra hsR
-          exact hs.2.not_ge (csInf_le hS_bdd ⟨⟨hs.1, hs.2.le.trans htstar_mem.1.2⟩,
-            (not_le.mp hsR).le⟩)
-        have hle_R0 := hgronwall_on htstar_mem.1 hlt_before
-        linarith [htstar_mem.2, hR0_lt]
-      · have hallR : ∀ s ∈ Ico 0 t, ‖z s‖ ≤ R := fun s hs ↦ by
-          by_contra hsR
-          exact hSne ⟨s, ⟨hs.1, hs.2.le.trans ht.2⟩, (not_le.mp hsR).le⟩
-        exact hnot (hgronwall_on ht hallR)
+          exact hs.2.not_ge
+            (csInf_le hS_bdd ⟨⟨hs.1, hs.2.le.trans htstar_mem.1.2⟩, (not_le.mp hsR).le⟩)
+        linarith [htstar_mem.2, hR0_lt, hgronwall_on htstar_mem.1 hlt_before]
+      · exact hnot (hgronwall_on ht fun s hs ↦ by
+          by_contra hsR; exact hSne ⟨s, ⟨hs.1, hs.2.le.trans ht.2⟩, (not_le.mp hsR).le⟩)
     refine ⟨z, hz.continuousOn_Icc N, hz.apply_zero, fun t ht ↦ ?_⟩
     have hd_z := hz.hasDerivWithinAt_Icc N ht
     have hb_eq : bClamp t = b t := by simp [bClamp, max_eq_left ht.1, min_eq_left ht.2]
-    have hr_eq : TauCeti.radialRetraction R (z t) = z t :=
-      TauCeti.radialRetraction_of_norm_le ((hz_bound t ht).trans hR0_lt.le)
+    have hr_eq := TauCeti.radialRetraction_of_norm_le ((hz_bound t ht).trans hR0_lt.le)
     have hF_eq : F_clamp t (z t) = twoBoundaryTruncField M cpl d b t (z t) := by
       ext j; simp only [F_clamp, twoBoundaryTruncField, hr_eq, hb_eq]
     rwa [hF_eq] at hd_z
@@ -462,24 +449,18 @@ private theorem existsUnique_twoBoundaryTruncSol_core {𝕂 : Type*} [RCLike �
     · exact hagree hKN htK
     · exact (hagree hNK ht).symm
   have hx_sol : ODE.IsGlobalODESolutionIci (twoBoundaryTruncField M cpl d b) x₀ x := by
-    refine ⟨fun t ht ↦ ?_, by rw [hx_eq 0 ⟨le_rfl, Nat.cast_nonneg 0⟩, hxN_zero 0],
-      fun t ht ↦ ?_⟩
-    · let N : ℕ := ⌈t⌉₊ + 1
-      have htlt : t < (N : ℝ) := (Nat.le_ceil t).trans_lt (by exact_mod_cast Nat.lt_succ_self ⌈t⌉₊)
-      have hmem : Icc 0 (N : ℝ) ∈ 𝓝[Ici 0] t :=
-        mem_of_superset (inter_mem_nhdsWithin (Ici 0) (Iio_mem_nhds htlt))
-          fun _ hs ↦ ⟨hs.1, hs.2.le⟩
-      exact ((hxN_cont N t ⟨ht, htlt.le⟩).congr (fun s hs ↦ hx_eq N hs)
-        (hx_eq N ⟨ht, htlt.le⟩)).mono_of_mem_nhdsWithin hmem
-    · let N : ℕ := ⌈t⌉₊ + 1
-      have htlt : t < (N : ℝ) := (Nat.le_ceil t).trans_lt (by exact_mod_cast Nat.lt_succ_self ⌈t⌉₊)
-      have hxt : x t = xN N t := hx_eq N ⟨ht, htlt.le⟩
-      have hmem : Icc 0 (N : ℝ) ∈ 𝓝[Ici 0] t :=
-        mem_of_superset (inter_mem_nhdsWithin (Ici 0) (Iio_mem_nhds htlt))
-          fun _ hs ↦ ⟨hs.1, hs.2.le⟩
+    have hlt (t : ℝ) : t < ((⌈t⌉₊ + 1 : ℕ) : ℝ) :=
+      (Nat.le_ceil t).trans_lt (by exact_mod_cast Nat.lt_succ_self ⌈t⌉₊)
+    have hmem (t : ℝ) : Icc 0 ((⌈t⌉₊ + 1 : ℕ) : ℝ) ∈ 𝓝[Ici 0] t :=
+      mem_of_superset (inter_mem_nhdsWithin (Ici 0) (Iio_mem_nhds (hlt t)))
+        fun _ hs ↦ ⟨hs.1, hs.2.le⟩
+    refine ⟨fun t ht ↦ ?_, by rw [hx_eq 0 ⟨le_rfl, Nat.cast_nonneg 0⟩, hxN_zero 0], fun t ht ↦ ?_⟩
+    · exact ((hxN_cont (⌈t⌉₊ + 1) t ⟨ht, (hlt t).le⟩).congr (fun s hs ↦ hx_eq _ hs)
+        (hx_eq _ ⟨ht, (hlt t).le⟩)).mono_of_mem_nhdsWithin (hmem t)
+    · have hxt : x t = xN (⌈t⌉₊ + 1) t := hx_eq _ ⟨ht, (hlt t).le⟩
       rw [hxt]
-      exact ((hxN_deriv N t ⟨ht, htlt.le⟩).congr (fun s hs ↦ hx_eq N hs)
-        hxt).mono_of_mem_nhdsWithin hmem
+      exact ((hxN_deriv (⌈t⌉₊ + 1) t ⟨ht, (hlt t).le⟩).congr (fun s hs ↦ hx_eq _ hs)
+        hxt).mono_of_mem_nhdsWithin (hmem t)
   refine ⟨x, hx_sol, fun y hy t ht ↦ ?_⟩
   exact truncField_eqOn_Icc_unique hcpl d (hb.mono Icc_subset_Ici_self)
     (hy.continuousOn_Icc t) (hx_sol.continuousOn_Icc t) hy.apply_zero hx_sol.apply_zero
@@ -488,7 +469,7 @@ private theorem existsUnique_twoBoundaryTruncSol_core {𝕂 : Type*} [RCLike �
 
 /-- Eddy-viscosity damping profile $d_k = 0$ for $k < N$ and $d_k = c_{k - N}$ for
 $N \le k < N + J$. -/
-noncomputable def twoBoundaryDamping (N J : ℕ) (c : ℕ → ℝ) (i : Fin (N + J)) : ℝ :=
+@[expose] noncomputable def twoBoundaryDamping (N J : ℕ) (c : ℕ → ℝ) (i : Fin (N + J)) : ℝ :=
   if i.1 < N then 0 else c (i.1 - N)
 
 @[simp, grind =] theorem twoBoundaryDamping_lt {N J : ℕ} {c : ℕ → ℝ} {i : Fin (N + J)}
@@ -544,66 +525,69 @@ private lemma twoBoundaryTruncSol_spec {𝕂 : Type*} [RCLike 𝕂] (N J : ℕ)
 private noncomputable def twoBoundaryTruncFlowRaw {𝕂 : Type*} [RCLike 𝕂] (N J : ℕ)
     {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} (hcpl : IsWellPosedFiveCoupling 𝕂 cpl)
     (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k) (t : ℝ) (a : ℕ → 𝕂) (b : ℝ → 𝕂 × 𝕂) : ℕ → 𝕂 :=
-  @dite _ (ContinuousOn b (Ici 0)) (Classical.propDecidable _)
-    (fun hb ↦
-      if t < 0 then a
-      else fun k ↦
-        if hk : k < N + J then twoBoundaryTruncSol N J hcpl c hc a hb t ⟨k, hk⟩
-        else if t = 0 then a k else 0)
+  @dite _ (0 < t ∧ HasFiniteTwoBoundaryEnergy a ∧ ContDiffOn ℝ 1 b (Ici 0))
+    (Classical.propDecidable _)
+    (fun h ↦ fun k ↦
+      if hk : k < N + J then twoBoundaryTruncSol N J hcpl c hc a h.2.2.continuousOn t ⟨k, hk⟩
+      else 0)
     (fun _ ↦ a)
 
 private lemma twoBoundaryTruncFlowRaw_zero {𝕂 : Type*} [RCLike 𝕂] (N J : ℕ)
     {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} (hcpl : IsWellPosedFiveCoupling 𝕂 cpl)
     (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k) (a : ℕ → 𝕂) (b : ℝ → 𝕂 × 𝕂) :
-    twoBoundaryTruncFlowRaw N J hcpl c hc 0 a b = a := by
-  unfold twoBoundaryTruncFlowRaw
-  by_cases hb : ContinuousOn b (Ici 0)
-  · simp only [hb, ↓reduceDIte, lt_irrefl (0 : ℝ), ↓reduceIte]
-    ext k; by_cases hk : k < N + J
-    · simp [hk, (twoBoundaryTruncSol_spec N J hcpl c hc a hb).1.apply_zero]
-    · simp [hk]
-  · simp [hb]
+    twoBoundaryTruncFlowRaw N J hcpl c hc 0 a b = a :=
+  dite_eq_right (fun h ↦ (lt_irrefl 0 h.1).elim)
 
 private noncomputable def twoBoundaryTruncFlowMapCore {𝕂 : Type*} [RCLike 𝕂] (N J : ℕ)
     {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} (hcpl : IsWellPosedFiveCoupling 𝕂 cpl)
     (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k) : TwoBoundaryFlowMap 𝕂 where
   flow := twoBoundaryTruncFlowRaw N J hcpl c hc
   init := by exact twoBoundaryTruncFlowRaw_zero N J hcpl c hc
-  causal := by
-    intro t ht a b₁ b₂ hb₁ hb₂ hbeq
-    rcases eq_or_lt_of_le ht with rfl | hpos
+  energy {t} ht {a} ha {b} hb := by
+    rcases ht.eq_or_lt with rfl | hgt
+    · rw [twoBoundaryTruncFlowRaw_zero]; exact ha
+    · rw [twoBoundaryTruncFlowRaw, dite_eq_left ⟨hgt, ha, hb⟩]
+      exact summable_of_ne_finset_zero (s := Finset.range (N + J)) fun k hk ↦ by
+        simp [not_lt.mp (Finset.mem_range.not.mp hk)]
+  causal {t} ht {a} ha {b₁ b₂} hb₁ hb₂ hbeq := by
+    rcases ht.eq_or_lt with rfl | hpos
     · rw [twoBoundaryTruncFlowRaw_zero, twoBoundaryTruncFlowRaw_zero]
-    · simp only [twoBoundaryTruncFlowRaw, hb₁, hb₂, ↓reduceDIte, not_lt.mpr ht, ↓reduceIte]
-      have hu₁ := (twoBoundaryTruncSol_spec N J hcpl c hc a hb₁).1
-      have hu₂ := (twoBoundaryTruncSol_spec N J hcpl c hc a hb₂).1
-      have hderiv₂ : ∀ s ∈ Ico 0 t, HasDerivWithinAt (twoBoundaryTruncSol N J hcpl c hc a hb₂)
-          (twoBoundaryTruncField (N + J) cpl (twoBoundaryDamping N J c) b₁ s
-            (twoBoundaryTruncSol N J hcpl c hc a hb₂ s)) (Ici s) s := fun s hs ↦ by
-        refine (hu₂.hasDerivWithinAt_Ici hs.1).congr_deriv ?_
-        ext i; simp only [twoBoundaryTruncField, hbeq (Ico_subset_Icc_self hs)]
+    · rw [twoBoundaryTruncFlowRaw, twoBoundaryTruncFlowRaw, dite_eq_left ⟨hpos, ha, hb₁⟩,
+        dite_eq_left ⟨hpos, ha, hb₂⟩]
+      have hu₁ := (twoBoundaryTruncSol_spec N J hcpl c hc a hb₁.continuousOn).1
+      have hu₂ := (twoBoundaryTruncSol_spec N J hcpl c hc a hb₂.continuousOn).1
+      have hderiv₂ : ∀ s ∈ Ico 0 t,
+          HasDerivWithinAt (twoBoundaryTruncSol N J hcpl c hc a hb₂.continuousOn)
+            (twoBoundaryTruncField (N + J) cpl (twoBoundaryDamping N J c) b₁ s
+              (twoBoundaryTruncSol N J hcpl c hc a hb₂.continuousOn s)) (Ici s) s :=
+        fun s hs ↦ (hu₂.hasDerivWithinAt_Ici hs.1).congr_deriv <| by
+          ext i; simp only [twoBoundaryTruncField, hbeq (Ico_subset_Icc_self hs)]
       have heq_Icc := truncField_eqOn_Icc_unique hcpl (twoBoundaryDamping N J c)
-        (hb₁.mono Icc_subset_Ici_self) (hu₁.continuousOn_Icc t) (hu₂.continuousOn_Icc t)
-        hu₁.apply_zero hu₂.apply_zero (fun s hs ↦ hu₁.hasDerivWithinAt_Ici hs.1) hderiv₂
+        (hb₁.continuousOn.mono Icc_subset_Ici_self) (hu₁.continuousOn_Icc t)
+        (hu₂.continuousOn_Icc t) hu₁.apply_zero hu₂.apply_zero
+        (fun s hs ↦ hu₁.hasDerivWithinAt_Ici hs.1) hderiv₂
       ext k; by_cases hk : k < N + J
-      · simp [hk, congrFun (heq_Icc ⟨ht, le_rfl⟩) ⟨k, hk⟩]
-      · simp [hk, hpos.ne']
-  semigroup := by
-    intro t s ht hs a b hb
-    have hb_sh : ContinuousOn (twoBoundaryShift t b) (Ici 0) :=
-      hb.comp (continuous_const.add continuous_id).continuousOn (fun r hr ↦ add_nonneg ht hr)
-    rcases eq_or_lt_of_le ht with rfl | ht_pos
+      · simp only [hk, ↓reduceDIte]; exact congrFun (heq_Icc ⟨ht, le_rfl⟩) ⟨k, hk⟩
+      · simp [hk]
+  semigroup {t s} ht hs {a} ha {b} hb := by
+    have hb_sh := contDiffOn_twoBoundaryShift ht hb
+    rcases ht.eq_or_lt with rfl | ht_pos
     · rw [zero_add, twoBoundaryShift_zero, twoBoundaryTruncFlowRaw_zero]
-    · rcases eq_or_lt_of_le hs with rfl | hs_pos
+    · rcases hs.eq_or_lt with rfl | hs_pos
       · rw [add_zero, twoBoundaryTruncFlowRaw_zero]
       · have hts_pos : 0 < t + s := add_pos ht_pos hs_pos
-        simp only [twoBoundaryTruncFlowRaw, hb, hb_sh, ↓reduceDIte, not_lt.mpr hts_pos.le,
-          not_lt.mpr ht_pos.le, not_lt.mpr hs_pos.le, ↓reduceIte]
-        let U := twoBoundaryTruncSol N J hcpl c hc a hb
-        have hU := (twoBoundaryTruncSol_spec N J hcpl c hc a hb).1
+        let U := twoBoundaryTruncSol N J hcpl c hc a hb.continuousOn
+        have hU := (twoBoundaryTruncSol_spec N J hcpl c hc a hb.continuousOn).1
         let a' : ℕ → 𝕂 := fun k ↦ if hk : k < N + J then U t ⟨k, hk⟩ else 0
-        have ha'_eq : (fun k ↦ if hk : k < N + J then U t ⟨k, hk⟩ else if t = 0 then a k else 0) =
-            a' := by ext k; by_cases hk : k < N + J <;> simp [a', hk, ht_pos.ne']
-        rw [ha'_eq]
+        have ha' : HasFiniteTwoBoundaryEnergy a' :=
+          summable_of_ne_finset_zero (s := Finset.range (N + J)) fun k hk ↦ by
+            simp [a', not_lt.mp (Finset.mem_range.not.mp hk)]
+        have hflow_t : twoBoundaryTruncFlowRaw N J hcpl c hc t a b = a' := by
+          rw [twoBoundaryTruncFlowRaw, dite_eq_left ⟨ht_pos, ha, hb⟩]
+        rw [twoBoundaryTruncFlowRaw, dite_eq_left ⟨hts_pos, ha, hb⟩]
+        change _ = twoBoundaryTruncFlowRaw N J hcpl c hc s
+          (twoBoundaryTruncFlowRaw N J hcpl c hc t a b) (twoBoundaryShift t b)
+        rw [hflow_t, twoBoundaryTruncFlowRaw, dite_eq_left ⟨hs_pos, ha', hb_sh⟩]
         have hshift_sol : ODE.IsGlobalODESolutionIci
             (twoBoundaryTruncField (N + J) cpl (twoBoundaryDamping N J c) (twoBoundaryShift t b))
             (fun i ↦ a' i.1) (fun τ ↦ U (t + τ)) := by
@@ -616,39 +600,43 @@ private noncomputable def twoBoundaryTruncFlowMapCore {𝕂 : Type*} [RCLike �
           have hd_sh := (hU.hasDerivWithinAt (add_nonneg ht_pos.le hτ)).scomp τ hlin hm
           simp only [Function.comp_def, one_smul] at hd_sh
           exact hd_sh.congr_deriv (by ext i; simp [twoBoundaryTruncField, U])
-        have heq_s := (twoBoundaryTruncSol_spec N J hcpl c hc a' hb_sh).2 _ hshift_sol hs_pos.le
+        have heq_s := (twoBoundaryTruncSol_spec N J hcpl c hc a' hb_sh.continuousOn).2
+          _ hshift_sol hs_pos.le
         ext k; by_cases hk : k < N + J
         · simp [hk, ← congrFun heq_s ⟨k, hk⟩, U]
-        · simp [hk, hts_pos.ne', hs_pos.ne']
-  flow_of_neg := by intro t ht a b; simp [twoBoundaryTruncFlowRaw, ht]
-  flow_of_not_continuousOn := by intro t a b hb; simp [twoBoundaryTruncFlowRaw, hb]
+        · simp [hk]
+  flow_of_neg {_} ht _ _ := dite_eq_right (fun h ↦ (not_lt_of_gt ht h.1).elim)
+  flow_of_not_energy _ {_} _ ha := dite_eq_right (fun h ↦ ha h.2.1)
+  flow_of_not_contDiffOn _ _ {_} hb := dite_eq_right (fun h ↦ hb h.2.2)
 
 private lemma twoBoundaryTruncFlowMapCore_apply {𝕂 : Type*} [RCLike 𝕂] (N J : ℕ)
     {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} (hcpl : IsWellPosedFiveCoupling 𝕂 cpl)
-    (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k) {t : ℝ} (ht : 0 ≤ t) (a : ℕ → 𝕂)
-    {b : ℝ → 𝕂 × 𝕂} (hb : ContinuousOn b (Ici 0)) (k : ℕ) :
+    (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k) {t : ℝ} (ht : 0 ≤ t) {a : ℕ → 𝕂}
+    (ha : HasFiniteTwoBoundaryEnergy a) {b : ℝ → 𝕂 × 𝕂} (hb : ContDiffOn ℝ 1 b (Ici 0)) (k : ℕ) :
     (twoBoundaryTruncFlowMapCore N J hcpl c hc).flow t a b k =
-      if hk : k < N + J then twoBoundaryTruncSol N J hcpl c hc a hb t ⟨k, hk⟩
+      if hk : k < N + J then twoBoundaryTruncSol N J hcpl c hc a hb.continuousOn t ⟨k, hk⟩
       else if t = 0 then a k else 0 := by
-  simp [twoBoundaryTruncFlowMapCore, twoBoundaryTruncFlowRaw, hb, not_lt.mpr ht]
+  rcases ht.eq_or_lt with rfl | hpos
+  · rw [(twoBoundaryTruncFlowMapCore N J hcpl c hc).init]
+    by_cases hk : k < N + J
+    · simp [hk, (twoBoundaryTruncSol_spec N J hcpl c hc a hb.continuousOn).1.apply_zero]
+    · simp [hk]
+  · change twoBoundaryTruncFlowRaw N J hcpl c hc t a b k = _
+    rw [twoBoundaryTruncFlowRaw, dite_eq_left ⟨hpos, ha, hb⟩]; simp [hpos.ne']
 
 private lemma twoBoundaryTruncFlowMapCore_timeScaleInvariant {𝕂 : Type*} [RCLike 𝕂] (N J : ℕ)
     {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} (hcpl : IsWellPosedFiveCoupling 𝕂 cpl)
     (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k) :
     IsTwoBoundaryTimeScaleInvariant (twoBoundaryTruncFlowMapCore N J hcpl c hc) := by
-  intro α hα t ht a b hb
-  have hbα : ContinuousOn (twoBoundaryTimeScale α b) (Ici 0) := by
-    have hcb : ContinuousOn (fun τ ↦ b (α * τ)) (Ici 0) :=
-      hb.comp (continuous_const.mul continuous_id).continuousOn fun τ hτ ↦ mul_nonneg hα.le hτ
-    exact (continuousOn_const.smul (continuous_fst.comp_continuousOn hcb)).prodMk
-      (continuousOn_const.smul (continuous_snd.comp_continuousOn hcb))
+  intro α hα t ht a ha b hb
+  have hbα := contDiffOn_twoBoundaryTimeScale hα.le hb
   rcases eq_or_lt_of_le ht with rfl | ht_pos
   · rw [zero_div, (twoBoundaryTruncFlowMapCore N J hcpl c hc).init,
       (twoBoundaryTruncFlowMapCore N J hcpl c hc).init]
     ext k; simp only [Pi.smul_apply, smul_smul, one_div_mul_cancel hα.ne', one_smul]
   · have htα_pos : 0 < t / α := div_pos ht_pos hα
-    let Uα := twoBoundaryTruncSol N J hcpl c hc (α • a) hbα
-    have hUα := (twoBoundaryTruncSol_spec N J hcpl c hc (α • a) hbα).1
+    let Uα := twoBoundaryTruncSol N J hcpl c hc (α • a) hbα.continuousOn
+    have hUα := (twoBoundaryTruncSol_spec N J hcpl c hc (α • a) hbα.continuousOn).1
     let W : ℝ → Fin (N + J) → 𝕂 := fun τ ↦ (1 / α) • Uα (τ / α)
     have hW_sol : ODE.IsGlobalODESolutionIci
         (twoBoundaryTruncField (N + J) cpl (twoBoundaryDamping N J c) b) (fun i ↦ a i.1) W := by
@@ -685,10 +673,10 @@ private lemma twoBoundaryTruncFlowMapCore_timeScaleInvariant {𝕂 : Type*} [RCL
         rw [hcpl.hom]
         simp only [smul_sub, smul_smul]
         congr 1 <;> congr 1 <;> field_simp [hα.ne']
-    have hW_eq := (twoBoundaryTruncSol_spec N J hcpl c hc a hb).2 W hW_sol ht_pos.le
+    have hW_eq := (twoBoundaryTruncSol_spec N J hcpl c hc a hb.continuousOn).2 W hW_sol ht_pos.le
     ext k
-    rw [twoBoundaryTruncFlowMapCore_apply N J hcpl c hc ht_pos.le a hb k, Pi.smul_apply,
-      twoBoundaryTruncFlowMapCore_apply N J hcpl c hc htα_pos.le (α • a) hbα k]
+    rw [twoBoundaryTruncFlowMapCore_apply N J hcpl c hc ht_pos.le ha hb k, Pi.smul_apply,
+      twoBoundaryTruncFlowMapCore_apply N J hcpl c hc htα_pos.le (ha.smul α) hbα k]
     by_cases hk : k < N + J
     · simp only [hk, ↓reduceDIte, ← congrFun hW_eq ⟨k, hk⟩]; rfl
     · simp [hk, ht_pos.ne', htα_pos.ne']
@@ -705,20 +693,37 @@ private lemma twoBoundaryTruncFlowMapCore_rg {𝕂 : Type*} [RCLike 𝕂] (N J :
   have h0lt1 : 0 < N + 1 + J := by omega
   have h1lt1 : 1 < N + 1 + J := by omega
   have h2lt1 : 2 < N + 1 + J := by omega
-  have hex_match : ∀ (a : ℕ → 𝕂) {b : ℝ → 𝕂 × 𝕂} (hb : ContinuousOn b (Ici 0)),
-      let U1 := twoBoundaryTruncSol (N + 1) J hcpl c hc a hb
+  have hex_match : ∀ {a : ℕ → 𝕂}, HasFiniteTwoBoundaryEnergy a → ∀ {b : ℝ → 𝕂 × 𝕂},
+      (hb : ContDiffOn ℝ 1 b (Ici 0)) →
+      let U1 := twoBoundaryTruncSol (N + 1) J hcpl c hc a hb.continuousOn
       let u₁ : ℝ → 𝕂 := fun t ↦ U1 t ⟨0, h0lt1⟩
-      ∃ hu₁_cont : ContinuousOn u₁ (Ici 0), IsTwoBoundaryRgShell1Sol cpl ΦN a b u₁ ∧
-        ∀ t ≥ 0, ∀ i : Fin (N + J), twoBoundaryTruncSol N J hcpl c hc (twoBoundaryScaleUp 2 a)
-          (continuousOn_twoBoundarySpaceScale hb hu₁_cont) t i =
+      ∃ hu₁_cd : ContDiffOn ℝ 1 u₁ (Ici 0), IsTwoBoundaryRgShell1Sol cpl ΦN a b u₁ ∧
+        ∀ t ≥ 0, ∀ i : Fin (N + J),
+          twoBoundaryTruncSol N J hcpl c hc (twoBoundaryScaleUp 2 a)
+            (contDiffOn_twoBoundarySpaceScale hb hu₁_cd).continuousOn t i =
           (2 : ℝ) • U1 t ⟨i.1 + 1, by omega⟩ := by
-    intro a b hb
-    let U1 := twoBoundaryTruncSol (N + 1) J hcpl c hc a hb
-    have hU1 := (twoBoundaryTruncSol_spec (N + 1) J hcpl c hc a hb).1
+    intro a ha b hb
+    let U1 := twoBoundaryTruncSol (N + 1) J hcpl c hc a hb.continuousOn
+    have hU1 := (twoBoundaryTruncSol_spec (N + 1) J hcpl c hc a hb.continuousOn).1
     let u₁ : ℝ → 𝕂 := fun t ↦ U1 t ⟨0, h0lt1⟩
-    have hu₁_cont : ContinuousOn u₁ (Ici 0) :=
-      (continuous_apply (⟨0, h0lt1⟩ : Fin (N + 1 + J))).comp_continuousOn hU1.continuousOn
-    have hbT_cont := continuousOn_twoBoundarySpaceScale hb hu₁_cont
+    have hu₁_cd : ContDiffOn ℝ 1 u₁ (Ici 0) := by
+      refine contDiffOn_one_of_hasDerivWithinAt_vec
+        (fun t ht ↦ hasDerivWithinAt_pi.mp (hU1.hasDerivWithinAt ht) ⟨0, h0lt1⟩) ?_
+      have hcoord : ∀ m (hm : m < N + 1 + J), ContinuousOn (fun t ↦ U1 t ⟨m, hm⟩) (Ici 0) :=
+        fun m hm ↦ (continuous_apply (⟨m, hm⟩ : Fin (N + 1 + J))).comp_continuousOn
+          hU1.continuousOn
+      have harg : ContinuousOn (fun t ↦ ((b t).1, (b t).2, U1 t ⟨0, h0lt1⟩,
+          U1 t ⟨1, h1lt1⟩, U1 t ⟨2, h2lt1⟩)) (Ici 0) :=
+        (continuous_fst.comp_continuousOn hb.continuousOn).prodMk
+          ((continuous_snd.comp_continuousOn hb.continuousOn).prodMk
+            ((hcoord 0 h0lt1).prodMk ((hcoord 1 h1lt1).prodMk (hcoord 2 h2lt1))))
+      exact ((hcpl.cont.comp_continuousOn harg).const_smul ((2 : ℝ) ^ (0 + 1))).congr
+        fun t _ ↦ by
+          simp only [twoBoundaryTruncField, twoBoundaryDamping_lt (i := ⟨0, h0lt1⟩)
+            (Nat.zero_lt_succ N), zero_mul, zero_smul, sub_zero, twoBoundaryPrev2_zero,
+            twoBoundaryPrev1_zero, twoBoundaryExtZero_lt _ h1lt1, twoBoundaryExtZero_lt _ h2lt1]
+          rfl
+    have hbT_cd := contDiffOn_twoBoundarySpaceScale hb hu₁_cd
     let V : ℝ → Fin (N + J) → 𝕂 := fun t i ↦ (2 : ℝ) • U1 t ⟨i.1 + 1, by omega⟩
     have hV_sol : ODE.IsGlobalODESolutionIci (twoBoundaryTruncField (N + J) cpl
         (twoBoundaryDamping N J c) (twoBoundarySpaceScale 2 b u₁))
@@ -753,18 +758,18 @@ private lemma twoBoundaryTruncFlowMapCore_rg {𝕂 : Type*} [RCLike 𝕂] (N J :
         rw [hVi, norm_smul, Real.norm_of_nonneg (by norm_num)]
       rw [hp2, hp1, ← hext_succ (i.1 + 1), ← hext_succ (i.1 + 2), hVi, hcpl.hom, hnorm, ← hdamp]
       simp only [smul_sub, smul_smul, pow_succ']; congr 1 <;> congr 1 <;> ring
-    have hV_eq := (twoBoundaryTruncSol_spec N J hcpl c hc (twoBoundaryScaleUp 2 a) hbT_cont).2
-      V hV_sol
-    refine ⟨hu₁_cont, ⟨hu₁_cont, congrFun hU1.apply_zero ⟨0, h0lt1⟩, fun t ht ↦ ?_⟩,
+    have hV_eq := (twoBoundaryTruncSol_spec N J hcpl c hc (twoBoundaryScaleUp 2 a)
+      hbT_cd.continuousOn).2 V hV_sol
+    refine ⟨hu₁_cd, ⟨hu₁_cd, congrFun hU1.apply_zero ⟨0, h0lt1⟩, fun t ht ↦ ?_⟩,
       fun t ht i ↦ (congrFun (hV_eq ht) i).symm⟩
     refine (hasDerivWithinAt_pi.mp (hU1.hasDerivWithinAt ht) ⟨0, h0lt1⟩).congr_deriv ?_
     have huT0 : ΦN.flow t (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b u₁) 0 =
         (2 : ℝ) • U1 t ⟨1, h1lt1⟩ := by
-      rw [twoBoundaryTruncFlowMapCore_apply N J hcpl c hc ht _ hbT_cont 0]
+      rw [twoBoundaryTruncFlowMapCore_apply N J hcpl c hc ht (ha.scaleUp 2) hbT_cd 0]
       simp only [h0lt, ↓reduceDIte, ← congrFun (hV_eq ht) ⟨0, h0lt⟩]; rfl
     have huT1 : ΦN.flow t (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b u₁) 1 =
         (2 : ℝ) • U1 t ⟨2, h2lt1⟩ := by
-      rw [twoBoundaryTruncFlowMapCore_apply N J hcpl c hc ht _ hbT_cont 1]
+      rw [twoBoundaryTruncFlowMapCore_apply N J hcpl c hc ht (ha.scaleUp 2) hbT_cd 1]
       simp only [h1lt, ↓reduceDIte, ← congrFun (hV_eq ht) ⟨1, h1lt⟩]; rfl
     change twoBoundaryTruncField (N + 1 + J) cpl (twoBoundaryDamping (N + 1) J c) b t (U1 t)
       ⟨0, h0lt1⟩ = _
@@ -772,12 +777,13 @@ private lemma twoBoundaryTruncFlowMapCore_rg {𝕂 : Type*} [RCLike 𝕂] (N J :
       zero_mul, zero_smul, sub_zero, zero_add, pow_one, twoBoundaryPrev2_zero,
       twoBoundaryPrev1_zero, twoBoundaryExtZero_lt _ h1lt1, twoBoundaryExtZero_lt _ h2lt1]
     rw [huT0, huT1, smul_smul, smul_smul]; norm_num; rfl
-  have hRen : IsTwoBoundaryRenormalizable cpl ΦN := fun a b hb ↦ by
-    obtain ⟨_, hu₁_sol, _⟩ := hex_match a hb
+  have hRen : IsTwoBoundaryRenormalizable cpl ΦN := fun a ha b hb ↦ by
+    obtain ⟨_, hu₁_sol, _⟩ := hex_match ha hb
     refine ⟨_, hu₁_sol, fun v₁ hv₁ ↦ ?_⟩
-    have hbv_cont := continuousOn_twoBoundarySpaceScale hb hv₁.1
-    let UN := twoBoundaryTruncSol N J hcpl c hc (twoBoundaryScaleUp 2 a) hbv_cont
-    have hUN := (twoBoundaryTruncSol_spec N J hcpl c hc (twoBoundaryScaleUp 2 a) hbv_cont).1
+    have hbv_cd := contDiffOn_twoBoundarySpaceScale hb hv₁.1
+    let UN := twoBoundaryTruncSol N J hcpl c hc (twoBoundaryScaleUp 2 a) hbv_cd.continuousOn
+    have hUN := (twoBoundaryTruncSol_spec N J hcpl c hc (twoBoundaryScaleUp 2 a)
+      hbv_cd.continuousOn).1
     let W1 : ℝ → Fin (N + 1 + J) → 𝕂 := fun t j ↦
       if hj0 : j.1 = 0 then v₁ t else (1 / 2 : ℝ) • UN t ⟨j.1 - 1, by omega⟩
     have hW1_sol : ODE.IsGlobalODESolutionIci (twoBoundaryTruncField (N + 1 + J) cpl
@@ -785,7 +791,7 @@ private lemma twoBoundaryTruncFlowMapCore_rg {𝕂 : Type*} [RCLike 𝕂] (N J :
       refine ⟨continuousOn_pi.mpr fun j ↦ ?_, ?_, fun t ht ↦ ?_⟩
       · by_cases hj0 : j.1 = 0
         · change ContinuousOn (fun t ↦ if h : j.1 = 0 then v₁ t else _) (Ici 0)
-          simpa only [hj0, ↓reduceDIte] using hv₁.1
+          simpa only [hj0, ↓reduceDIte] using hv₁.1.continuousOn
         · change ContinuousOn (fun t ↦ if h : j.1 = 0 then v₁ t else _) (Ici 0)
           simp only [hj0, ↓reduceDIte]
           exact ((continuous_apply (⟨j.1 - 1, by omega⟩ : Fin (N + J))).comp_continuousOn
@@ -794,7 +800,7 @@ private lemma twoBoundaryTruncFlowMapCore_rg {𝕂 : Type*} [RCLike 𝕂] (N J :
         · simp [W1, hv₁.2.1]
         · have hm_lt : m < N + J := by omega
           change (1 / 2 : ℝ) • twoBoundaryTruncSol N J hcpl c hc (twoBoundaryScaleUp 2 a)
-            hbv_cont 0 ⟨m, hm_lt⟩ = a (m + 1)
+            hbv_cd.continuousOn 0 ⟨m, hm_lt⟩ = a (m + 1)
           rw [congrFun hUN.apply_zero ⟨m, hm_lt⟩, twoBoundaryScaleUp_apply, smul_smul]; norm_num
       · rw [hasDerivWithinAt_pi]; intro j
         by_cases hj0 : j.1 = 0
@@ -803,10 +809,12 @@ private lemma twoBoundaryTruncFlowMapCore_rg {𝕂 : Type*} [RCLike 𝕂] (N J :
             (fun _ _ ↦ rfl) rfl).congr_deriv ?_
           have huT0 : ΦN.flow t (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b v₁) 0 =
               UN t ⟨0, h0lt⟩ := by
-            rw [twoBoundaryTruncFlowMapCore_apply N J hcpl c hc ht _ hbv_cont 0]; simp [h0lt, UN]
+            rw [twoBoundaryTruncFlowMapCore_apply N J hcpl c hc ht (ha.scaleUp 2) hbv_cd 0]
+            simp [h0lt, UN]
           have huT1 : ΦN.flow t (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b v₁) 1 =
               UN t ⟨1, h1lt⟩ := by
-            rw [twoBoundaryTruncFlowMapCore_apply N J hcpl c hc ht _ hbv_cont 1]; simp [h1lt, UN]
+            rw [twoBoundaryTruncFlowMapCore_apply N J hcpl c hc ht (ha.scaleUp 2) hbv_cd 1]
+            simp [h1lt, UN]
           simp only [twoBoundaryTruncField,
             twoBoundaryDamping_lt (i := ⟨0, h0lt1⟩) (Nat.zero_lt_succ N), zero_mul, zero_smul,
             sub_zero, zero_add, pow_one, twoBoundaryPrev2_zero, twoBoundaryPrev1_zero,
@@ -844,27 +852,29 @@ private lemma twoBoundaryTruncFlowMapCore_rg {𝕂 : Type*} [RCLike 𝕂] (N J :
             ← twoBoundaryDamping_succ N J c ⟨m, hm_lt⟩]
           simp only [smul_sub, smul_smul, pow_succ']; congr 1 <;> congr 1 <;> ring
     intro t ht
-    simpa [W1] using congrFun ((twoBoundaryTruncSol_spec (N + 1) J hcpl c hc a hb).2 W1 hW1_sol ht)
+    simpa [W1] using congrFun
+      ((twoBoundaryTruncSol_spec (N + 1) J hcpl c hc a hb.continuousOn).2 W1 hW1_sol ht)
       ⟨0, h0lt1⟩
-  refine ⟨hRen, TwoBoundaryFlowMap.ext_nonneg fun t ht a b hb ↦ ?_⟩
-  obtain ⟨hu₁_cont, hu₁_sol, hV_match⟩ := hex_match a hb
-  let U1 := twoBoundaryTruncSol (N + 1) J hcpl c hc a hb
+  refine ⟨hRen, TwoBoundaryFlowMap.ext_nonneg fun t ht a ha b hb ↦ ?_⟩
+  obtain ⟨hu₁_cd, hu₁_sol, hV_match⟩ := hex_match ha hb
+  let U1 := twoBoundaryTruncSol (N + 1) J hcpl c hc a hb.continuousOn
   let u₁ : ℝ → 𝕂 := fun τ ↦ U1 τ ⟨0, h0lt1⟩
-  have hu₁_eq : EqOn u₁ (twoBoundaryRgShell1 hRen a hb) (Ici 0) :=
-    (twoBoundaryRgShell1_spec hRen a hb).2 u₁ hu₁_sol
+  have hu₁_eq : EqOn u₁ (twoBoundaryRgShell1 hRen a ha hb) (Ici 0) :=
+    (twoBoundaryRgShell1_spec hRen a ha hb).2 u₁ hu₁_sol
   ext k; rcases k with _ | m
-  · rw [twoBoundaryTruncFlowMapCore_apply (N + 1) J hcpl c hc ht a hb 0,
-      (twoBoundaryRgOp_flow_eq hRen ht a hb).1]
+  · rw [twoBoundaryTruncFlowMapCore_apply (N + 1) J hcpl c hc ht ha hb 0,
+      (twoBoundaryRgOp_flow_eq hRen ht ha hb).1]
     simpa only [h0lt1, ↓reduceDIte] using hu₁_eq ht
-  · rw [twoBoundaryTruncFlowMapCore_apply (N + 1) J hcpl c hc ht a hb (m + 1),
-      (twoBoundaryRgOp_flow_eq hRen ht a hb).2 m]
+  · rw [twoBoundaryTruncFlowMapCore_apply (N + 1) J hcpl c hc ht ha hb (m + 1),
+      (twoBoundaryRgOp_flow_eq hRen ht ha hb).2 m]
     have hbu_eq : EqOn (twoBoundarySpaceScale 2 b u₁)
-        (twoBoundarySpaceScale 2 b (twoBoundaryRgShell1 hRen a hb)) (Icc 0 t) :=
+        (twoBoundarySpaceScale 2 b (twoBoundaryRgShell1 hRen a ha hb)) (Icc 0 t) :=
       fun s hs ↦ by simp [hu₁_eq hs.1]
-    have hcont_bu1 := continuousOn_twoBoundarySpaceScale hb hu₁_cont
-    have hcont_bu2 := continuousOn_twoBoundarySpaceScale hb (twoBoundaryRgShell1_spec hRen a hb).1.1
-    rw [← congrFun (ΦN.causal ht (twoBoundaryScaleUp 2 a) hcont_bu1 hcont_bu2 hbu_eq) m,
-      twoBoundaryTruncFlowMapCore_apply N J hcpl c hc ht _ hcont_bu1 m]
+    have hcd_bu1 := contDiffOn_twoBoundarySpaceScale hb hu₁_cd
+    have hcd_bu2 := contDiffOn_twoBoundarySpaceScale hb
+      (twoBoundaryRgShell1_spec hRen a ha hb).1.1
+    rw [← congrFun (ΦN.causal ht (ha.scaleUp 2) hcd_bu1 hcd_bu2 hbu_eq) m,
+      twoBoundaryTruncFlowMapCore_apply N J hcpl c hc ht (ha.scaleUp 2) hcd_bu1 m]
     by_cases hm : m < N + J
     · simp only [show m + 1 < N + 1 + J by omega, hm, ↓reduceDIte]
       rw [hV_match t ht ⟨m, hm⟩, smul_smul]; norm_num
@@ -901,20 +911,18 @@ private lemma gledzer_wellPosed : IsWellPosedFiveCoupling ℝ gledzerCoupling wh
     let t1 := (9 / 40 : ℝ) * (x 1 * x 0 - y 1 * y 0)
     let t2 := (11 / 20 : ℝ) * (x 3 * x 1 - y 3 * y 1)
     let t3 := (2 : ℝ) * (x 4 * x 3 - y 4 * y 3)
-    let t4 := (2 : ℝ) * (x 3 * x 3 - y 3 * y 3)
-    let t5 := x 2 * x 1 - y 2 * y 1
+    let t4 := (2 : ℝ) * (x 3 * x 3 - y 3 * y 3); let t5 := x 2 * x 1 - y 2 * y 1
     have ht1 : ‖t1‖ ≤ (9 / 20 : ℝ) * R * ‖x - y‖ := by
-      rw [norm_mul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 9 / 40)]; linarith [hbnd 1 0]
+      rw [norm_mul, Real.norm_of_nonneg (by norm_num)]; linarith [hbnd 1 0]
     have ht2 : ‖t2‖ ≤ (11 / 10 : ℝ) * R * ‖x - y‖ := by
-      rw [norm_mul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 11 / 20)]; linarith [hbnd 3 1]
+      rw [norm_mul, Real.norm_of_nonneg (by norm_num)]; linarith [hbnd 3 1]
     have ht3 : ‖t3‖ ≤ 4 * R * ‖x - y‖ := by
-      rw [norm_mul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]; linarith [hbnd 4 3]
+      rw [norm_mul, Real.norm_of_nonneg (by norm_num)]; linarith [hbnd 4 3]
     have ht4 : ‖t4‖ ≤ 4 * R * ‖x - y‖ := by
-      rw [norm_mul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]; linarith [hbnd 3 3]
-    have htri : ‖t1 + t2 - t3 + t4 - t5‖ ≤ ‖t1‖ + ‖t2‖ + ‖t3‖ + ‖t4‖ + ‖t5‖ := by
-      linarith [norm_sub_le (t1 + t2 - t3 + t4) t5, norm_add_le (t1 + t2 - t3) t4,
-        norm_sub_le (t1 + t2) t3, norm_add_le t1 t2]
-    linarith [hbnd 2 1, mul_nonneg (by linarith : 0 ≤ R) (norm_nonneg (x - y))]
+      rw [norm_mul, Real.norm_of_nonneg (by norm_num)]; linarith [hbnd 3 3]
+    linarith [norm_sub_le (t1 + t2 - t3 + t4) t5, norm_add_le (t1 + t2 - t3) t4,
+      norm_sub_le (t1 + t2) t3, norm_add_le t1 t2, hbnd 2 1,
+      mul_nonneg (by linarith : 0 ≤ R) (norm_nonneg (x - y))]
   energy_bound := by
     refine ⟨4, by norm_num, fun M b_m1 b_0 w ↦ ?_⟩
     let u := twoBoundaryExtZero w
@@ -965,12 +973,9 @@ private lemma sabra_wellPosed : IsWellPosedFiveCoupling ℂ sabraCoupling where
     let s1 := (1 / 4 : ℂ) * (x 1 * x 0 - y 1 * y 0)
     let s2 := (1 / 2 : ℂ) * (x 3 * starRingEnd ℂ (x 1) - y 3 * starRingEnd ℂ (y 1))
     let s3 := (2 : ℂ) * (x 4 * starRingEnd ℂ (x 3) - y 4 * starRingEnd ℂ (y 3))
-    have hs1 : ‖s1‖ ≤ (1 / 2 : ℝ) * R * ‖x - y‖ := by
-      rw [norm_mul, show ‖(1 / 4 : ℂ)‖ = 1 / 4 by norm_num]; linarith
-    have hs2 : ‖s2‖ ≤ R * ‖x - y‖ := by
-      rw [norm_mul, show ‖(1 / 2 : ℂ)‖ = 1 / 2 by norm_num]; linarith [hconj_le 3 1]
-    have hs3 : ‖s3‖ ≤ 4 * R * ‖x - y‖ := by
-      rw [norm_mul, show ‖(2 : ℂ)‖ = 2 by norm_num]; linarith [hconj_le 4 3]
+    have hs1 : ‖s1‖ ≤ (1 / 2 : ℝ) * R * ‖x - y‖ := by rw [norm_mul]; norm_num; linarith
+    have hs2 : ‖s2‖ ≤ R * ‖x - y‖ := by rw [norm_mul]; norm_num; linarith [hconj_le 3 1]
+    have hs3 : ‖s3‖ ≤ 4 * R * ‖x - y‖ := by rw [norm_mul]; norm_num; linarith [hconj_le 4 3]
     linarith [norm_add_le (s1 - s2) s3, norm_sub_le s1 s2,
       mul_nonneg (by linarith : 0 ≤ R) (norm_nonneg (x - y))]
   energy_bound := by
@@ -986,8 +991,7 @@ private lemma sabra_wellPosed : IsWellPosedFiveCoupling ℂ sabraCoupling where
     rw [hsum_eq, sabraCoupling_energy_sum M b_m1 b_0 u (fun k hk ↦ twoBoundaryExtZero_ge w hk)]
     have hre1 : ((1 / 2 : ℂ) * Complex.I * starRingEnd ℂ (u 0) * b_0 * b_m1).re ≤
         (1 / 2 : ℝ) * ‖u 0‖ * ‖b_0‖ * ‖b_m1‖ := (Complex.re_le_norm _).trans <| by
-      simp only [norm_mul, Complex.norm_I, RCLike.norm_conj, show ‖(1 / 2 : ℂ)‖ = 1 / 2 by norm_num]
-      linarith
+      simp only [norm_mul, Complex.norm_I, RCLike.norm_conj]; norm_num
     have hre2 : (2 * Complex.I * starRingEnd ℂ (u 1) * u 0 * b_0).re ≤
         2 * ‖u 1‖ * ‖u 0‖ * ‖b_0‖ := (Complex.re_le_norm _).trans <| by
       simp only [norm_mul, Complex.norm_I, RCLike.norm_conj, Complex.norm_ofNat]; linarith
@@ -1045,14 +1049,12 @@ private lemma twoBoundaryTruncFlowMapCore_canonical {𝕂 : Type*} [RCLike 𝕂]
   have hiter_eq : twoBoundaryRgIter hcan0 N = Φ N := hcan0.choose_spec.1.unique ⟨rfl, hrg⟩ N
   refine ⟨hcanN, ?_⟩
   change IsTwoBoundaryNLevelRegularization cpl N (Φ N)
-  rw [← hiter_eq]
-  exact twoBoundaryRgIter_isNLevelRegularization hcpl.hom hcan0 N
+  rw [← hiter_eq]; exact twoBoundaryRgIter_isNLevelRegularization hcpl.hom hcan0 N
 
 /-- Canonical global solution on $[0, \infty)$ of the $(N + J)$-shell truncated Gledzer
 eddy-viscosity system. -/
-noncomputable def gledzerTruncSol (N J : ℕ) (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k)
-    (a : ℕ → ℝ) {b : ℝ → ℝ × ℝ} (hb : ContinuousOn b (Ici 0)) :
-    ℝ → Fin (N + J) → ℝ :=
+@[expose] noncomputable def gledzerTruncSol (N J : ℕ) (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k)
+    (a : ℕ → ℝ) {b : ℝ → ℝ × ℝ} (hb : ContinuousOn b (Ici 0)) : ℝ → Fin (N + J) → ℝ :=
   (existsUnique_gledzerTruncSol N J c hc a hb).choose
 
 /-- Specification and forward uniqueness on $[0, \infty)$ of `gledzerTruncSol`. -/
@@ -1063,8 +1065,7 @@ theorem gledzerTruncSol_spec (N J : ℕ) (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c 
       (fun i ↦ a i.1) (gledzerTruncSol N J c hc a hb) ∧
     ∀ y, ODE.IsGlobalODESolutionIci
         (twoBoundaryTruncField (N + J) gledzerCoupling (twoBoundaryDamping N J c) b)
-        (fun i ↦ a i.1) y →
-      EqOn y (gledzerTruncSol N J c hc a hb) (Ici 0) :=
+        (fun i ↦ a i.1) y → EqOn y (gledzerTruncSol N J c hc a hb) (Ici 0) :=
   (existsUnique_gledzerTruncSol N J c hc a hb).choose_spec
 
 /-- **Truncated Gledzer canonical regularization flow map** $\Phi^{(N,J)}$ with general nonnegative
@@ -1073,17 +1074,19 @@ $c_n \in [0, 3]$). -/
 noncomputable def gledzerTruncatedFlowMap (N J : ℕ) (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k) :
     TwoBoundaryFlowMap ℝ where
   flow t a b :=
-    @dite _ (ContinuousOn b (Ici 0)) (Classical.propDecidable _)
-      (fun hb ↦ if t < 0 then a else fun k ↦
-        if hk : k < N + J then gledzerTruncSol N J c hc a hb t ⟨k, hk⟩
-        else if t = 0 then a k else 0)
+    @dite _ (0 < t ∧ HasFiniteTwoBoundaryEnergy a ∧ ContDiffOn ℝ 1 b (Ici 0))
+      (Classical.propDecidable _)
+      (fun h ↦ fun k ↦
+        if hk : k < N + J then gledzerTruncSol N J c hc a h.2.2.continuousOn t ⟨k, hk⟩ else 0)
       (fun _ ↦ a)
-  init := by exact (twoBoundaryTruncFlowMapCore N J gledzer_wellPosed c hc).init
-  causal := by exact (twoBoundaryTruncFlowMapCore N J gledzer_wellPosed c hc).causal
-  semigroup := by exact (twoBoundaryTruncFlowMapCore N J gledzer_wellPosed c hc).semigroup
-  flow_of_neg := by exact (twoBoundaryTruncFlowMapCore N J gledzer_wellPosed c hc).flow_of_neg
-  flow_of_not_continuousOn := by
-    exact (twoBoundaryTruncFlowMapCore N J gledzer_wellPosed c hc).flow_of_not_continuousOn
+  init := (twoBoundaryTruncFlowMapCore N J gledzer_wellPosed c hc).init
+  energy := (twoBoundaryTruncFlowMapCore N J gledzer_wellPosed c hc).energy
+  causal := (twoBoundaryTruncFlowMapCore N J gledzer_wellPosed c hc).causal
+  semigroup := (twoBoundaryTruncFlowMapCore N J gledzer_wellPosed c hc).semigroup
+  flow_of_neg := (twoBoundaryTruncFlowMapCore N J gledzer_wellPosed c hc).flow_of_neg
+  flow_of_not_energy := (twoBoundaryTruncFlowMapCore N J gledzer_wellPosed c hc).flow_of_not_energy
+  flow_of_not_contDiffOn :=
+    (twoBoundaryTruncFlowMapCore N J gledzer_wellPosed c hc).flow_of_not_contDiffOn
 
 /-- Standard unperturbed Gledzer truncated flow map $\Phi^{(N,J)}$ ($c_n \equiv 1$). -/
 noncomputable def gledzerStandardFlowMap (N J : ℕ) : TwoBoundaryFlowMap ℝ :=
@@ -1091,31 +1094,36 @@ noncomputable def gledzerStandardFlowMap (N J : ℕ) : TwoBoundaryFlowMap ℝ :=
 
 /-- Evaluation of `gledzerTruncatedFlowMap` on active shells $k < N + J$ for $t \ge 0$. -/
 theorem gledzerTruncatedFlowMap_apply_lt (N J : ℕ) (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k)
-    {t : ℝ} (ht : 0 ≤ t) (a : ℕ → ℝ) {b : ℝ → ℝ × ℝ} (hb : ContinuousOn b (Ici 0))
-    {k : ℕ} (hk : k < N + J) :
+    {t : ℝ} (ht : 0 ≤ t) {a : ℕ → ℝ} (ha : HasFiniteTwoBoundaryEnergy a)
+    {b : ℝ → ℝ × ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0)) {k : ℕ} (hk : k < N + J) :
     (gledzerTruncatedFlowMap N J c hc).flow t a b k =
-      gledzerTruncSol N J c hc a hb t ⟨k, hk⟩ := by
-  simp [gledzerTruncatedFlowMap, hb, not_lt.mpr ht, hk]
+      gledzerTruncSol N J c hc a hb.continuousOn t ⟨k, hk⟩ := by
+  rcases ht.eq_or_lt with rfl | hpos
+  · rw [(gledzerTruncatedFlowMap N J c hc).init,
+      (gledzerTruncSol_spec N J c hc a hb.continuousOn).1.apply_zero]
+  · rw [gledzerTruncatedFlowMap]; dsimp only; rw [dite_eq_left ⟨hpos, ha, hb⟩, dite_eq_left hk]
 
 /-- Zero cutoff of `gledzerTruncatedFlowMap` on shells $k \ge N + J$ for $t > 0$. -/
 theorem gledzerTruncatedFlowMap_apply_ge_of_pos (N J : ℕ) (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k)
-    {t : ℝ} (ht : 0 < t) (a : ℕ → ℝ) {b : ℝ → ℝ × ℝ} (hb : ContinuousOn b (Ici 0))
-    {k : ℕ} (hk : N + J ≤ k) :
+    {t : ℝ} (ht : 0 < t) {a : ℕ → ℝ} (ha : HasFiniteTwoBoundaryEnergy a)
+    {b : ℝ → ℝ × ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0)) {k : ℕ} (hk : N + J ≤ k) :
     (gledzerTruncatedFlowMap N J c hc).flow t a b k = 0 := by
-  simp [gledzerTruncatedFlowMap, hb, not_lt.mpr ht.le, not_lt.mpr hk, ht.ne']
+  rw [gledzerTruncatedFlowMap]; dsimp only
+  rw [dite_eq_left ⟨ht, ha, hb⟩, dite_eq_right (not_lt.mpr hk)]
 
 /-- Active shells $0 \le k < N + J$ of `gledzerTruncatedFlowMap` solve the $(N + J)$-shell
 truncated Gledzer eddy-viscosity ODE system on $[0, \infty)$. -/
 theorem gledzerTruncatedFlowMap_odeSol (N J : ℕ) (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k)
-    (a : ℕ → ℝ) {b : ℝ → ℝ × ℝ} (hb : ContinuousOn b (Ici 0)) :
+    {a : ℕ → ℝ} (ha : HasFiniteTwoBoundaryEnergy a)
+    {b : ℝ → ℝ × ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0)) :
     ODE.IsGlobalODESolutionIci
       (twoBoundaryTruncField (N + J) gledzerCoupling (twoBoundaryDamping N J c) b)
       (fun i ↦ a i.1)
       (fun t (i : Fin (N + J)) ↦ (gledzerTruncatedFlowMap N J c hc).flow t a b i.1) := by
-  have hsol := (gledzerTruncSol_spec N J c hc a hb).1
-  have heq : EqOn (gledzerTruncSol N J c hc a hb)
+  have hsol := (gledzerTruncSol_spec N J c hc a hb.continuousOn).1
+  have heq : EqOn (gledzerTruncSol N J c hc a hb.continuousOn)
       (fun t (i : Fin (N + J)) ↦ (gledzerTruncatedFlowMap N J c hc).flow t a b i.1) (Ici 0) :=
-    fun t ht ↦ funext fun i ↦ (gledzerTruncatedFlowMap_apply_lt N J c hc ht a hb i.2).symm
+    fun t ht ↦ funext fun i ↦ (gledzerTruncatedFlowMap_apply_lt N J c hc ht ha hb i.2).symm
   exact ⟨hsol.continuousOn.congr heq.symm,
     (heq (le_rfl : (0 : ℝ) ∈ Ici 0)).symm.trans hsol.apply_zero,
     fun t ht ↦ ((hsol.hasDerivWithinAt ht).congr heq.symm (heq ht).symm).congr_deriv
@@ -1128,20 +1136,20 @@ theorem gledzerTruncatedFlowMap_ne_of_damping_ne (N J : ℕ) {c₁ c₂ : ℕ �
     gledzerTruncatedFlowMap N J c₁ hc₁ ≠ gledzerTruncatedFlowMap N J c₂ hc₂ := by
   intro heq
   let a : ℕ → ℝ := fun k ↦ if k = N + m then 1 else 0
-  let b : ℝ → ℝ × ℝ := fun _ ↦ (0, 0)
-  let i₀ : Fin (N + J) := ⟨N + m, by omega⟩
+  have ha : HasFiniteTwoBoundaryEnergy a :=
+    summable_of_ne_finset_zero (s := {N + m}) fun k hk ↦ by simp [a, Finset.mem_singleton.not.mp hk]
+  let b : ℝ → ℝ × ℝ := fun _ ↦ (0, 0); let i₀ : Fin (N + J) := ⟨N + m, by omega⟩
   have h0mem : (0 : ℝ) ∈ Ici 0 := le_rfl
-  have hd₁ := hasDerivWithinAt_pi.mp ((gledzerTruncatedFlowMap_odeSol N J c₁ hc₁ a (b := b)
-    continuousOn_const).hasDerivWithinAt h0mem) i₀
-  have hd₂ := hasDerivWithinAt_pi.mp ((gledzerTruncatedFlowMap_odeSol N J c₂ hc₂ a (b := b)
-    continuousOn_const).hasDerivWithinAt h0mem) i₀
+  have hd₁ := hasDerivWithinAt_pi.mp ((gledzerTruncatedFlowMap_odeSol N J c₁ hc₁ ha (b := b)
+    contDiffOn_const).hasDerivWithinAt h0mem) i₀
+  have hd₂ := hasDerivWithinAt_pi.mp ((gledzerTruncatedFlowMap_odeSol N J c₂ hc₂ ha (b := b)
+    contDiffOn_const).hasDerivWithinAt h0mem) i₀
   rw [heq, (gledzerTruncatedFlowMap N J c₂ hc₂).init a b] at hd₁
   rw [(gledzerTruncatedFlowMap N J c₂ hc₂).init a b] at hd₂
   have hderiv_eq := (uniqueDiffOn_Ici 0 0 h0mem).eq_deriv _ hd₁ hd₂
   simp only [twoBoundaryTruncField, i₀, twoBoundaryDamping_ge (i := i₀) (Nat.le_add_right N m),
     Nat.add_sub_cancel_left, a, ↓reduceIte, norm_one, mul_one, smul_eq_mul] at hderiv_eq
-  have hpow : (2 : ℝ) ^ (N + m + 1) ≠ 0 := by positivity
-  exact hne (by linarith [mul_left_cancel₀ hpow hderiv_eq])
+  exact hne (by linarith [mul_left_cancel₀ (by positivity : (2 : ℝ) ^ (N + m + 1) ≠ 0) hderiv_eq])
 
 /-- Time-scale invariance of `gledzerTruncatedFlowMap`. -/
 theorem gledzerTruncatedFlowMap_timeScaleInvariant (N J : ℕ) (c : ℕ → ℝ) (hc : ∀ k, 0 ≤ c k) :
@@ -1164,9 +1172,8 @@ theorem gledzerTruncatedFlowMap_canonical (N J : ℕ) (hJ : 2 ≤ J) (c : ℕ �
 
 /-- Canonical global solution on $[0, \infty)$ of the $(N + J)$-shell perturbed truncated Sabra
 eddy-viscosity system. -/
-noncomputable def sabraTruncSol (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
-    (a : ℕ → ℂ) {b : ℝ → ℂ × ℂ} (hb : ContinuousOn b (Ici 0)) :
-    ℝ → Fin (N + J) → ℂ :=
+@[expose] noncomputable def sabraTruncSol (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
+    (a : ℕ → ℂ) {b : ℝ → ℂ × ℂ} (hb : ContinuousOn b (Ici 0)) : ℝ → Fin (N + J) → ℂ :=
   (existsUnique_sabraTruncSol N J ε hε a hb).choose
 
 /-- Specification and forward uniqueness on $[0, \infty)$ of `sabraTruncSol`. -/
@@ -1181,61 +1188,70 @@ theorem sabraTruncSol_spec (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
       EqOn y (sabraTruncSol N J ε hε a hb) (Ici 0) :=
   (existsUnique_sabraTruncSol N J ε hε a hb).choose_spec
 
+private lemma sabra_eps_nonneg {ε : ℝ} (hε : -1 ≤ ε) (k : ℕ) : 0 ≤ (fun _ : ℕ ↦ 1 + ε) k := by
+  linarith
+
 /-- **Perturbed truncated Sabra canonical regularization flow map** $\Phi^{(N,J,\varepsilon)}$
 with eddy-viscosity factor $1 + \varepsilon \ge 0$ ($\varepsilon \ge -1$). -/
 noncomputable def sabraTruncatedFlowMap (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε) :
     TwoBoundaryFlowMap ℂ where
   flow t a b :=
-    @dite _ (ContinuousOn b (Ici 0)) (Classical.propDecidable _)
-      (fun hb ↦ if t < 0 then a else fun k ↦
-        if hk : k < N + J then sabraTruncSol N J ε hε a hb t ⟨k, hk⟩
-        else if t = 0 then a k else 0)
+    @dite _ (0 < t ∧ HasFiniteTwoBoundaryEnergy a ∧ ContDiffOn ℝ 1 b (Ici 0))
+      (Classical.propDecidable _)
+      (fun h ↦ fun k ↦
+        if hk : k < N + J then sabraTruncSol N J ε hε a h.2.2.continuousOn t ⟨k, hk⟩ else 0)
       (fun _ ↦ a)
-  init := by exact (twoBoundaryTruncFlowMapCore N J sabra_wellPosed (fun _ ↦ 1 + ε)
-    (fun _ ↦ by linarith)).init
-  causal := by exact (twoBoundaryTruncFlowMapCore N J sabra_wellPosed (fun _ ↦ 1 + ε)
-    (fun _ ↦ by linarith)).causal
-  semigroup := by exact (twoBoundaryTruncFlowMapCore N J sabra_wellPosed (fun _ ↦ 1 + ε)
-    (fun _ ↦ by linarith)).semigroup
-  flow_of_neg := by exact (twoBoundaryTruncFlowMapCore N J sabra_wellPosed (fun _ ↦ 1 + ε)
-    (fun _ ↦ by linarith)).flow_of_neg
-  flow_of_not_continuousOn := by exact (twoBoundaryTruncFlowMapCore N J sabra_wellPosed
-    (fun _ ↦ 1 + ε) (fun _ ↦ by linarith)).flow_of_not_continuousOn
+  init := (twoBoundaryTruncFlowMapCore N J sabra_wellPosed _ (sabra_eps_nonneg hε)).init
+  energy := (twoBoundaryTruncFlowMapCore N J sabra_wellPosed _ (sabra_eps_nonneg hε)).energy
+  causal := (twoBoundaryTruncFlowMapCore N J sabra_wellPosed _ (sabra_eps_nonneg hε)).causal
+  semigroup :=
+    (twoBoundaryTruncFlowMapCore N J sabra_wellPosed _ (sabra_eps_nonneg hε)).semigroup
+  flow_of_neg :=
+    (twoBoundaryTruncFlowMapCore N J sabra_wellPosed _ (sabra_eps_nonneg hε)).flow_of_neg
+  flow_of_not_energy :=
+    (twoBoundaryTruncFlowMapCore N J sabra_wellPosed _ (sabra_eps_nonneg hε)).flow_of_not_energy
+  flow_of_not_contDiffOn :=
+    (twoBoundaryTruncFlowMapCore N J sabra_wellPosed _ (sabra_eps_nonneg hε)).flow_of_not_contDiffOn
 
 /-- Unperturbed truncated Sabra canonical regularization $\Phi^{(N,J)} = \Phi^{(N,J,0)}$. -/
 noncomputable def sabraUnperturbedFlowMap (N J : ℕ) : TwoBoundaryFlowMap ℂ :=
   sabraTruncatedFlowMap N J 0 (by norm_num)
 
 @[simp, grind =] theorem sabraTruncatedFlowMap_zero_eps (N J : ℕ) (hε : -1 ≤ (0 : ℝ)) :
-    sabraTruncatedFlowMap N J 0 hε = sabraUnperturbedFlowMap N J := rfl
+    sabraTruncatedFlowMap N J 0 hε = sabraUnperturbedFlowMap N J := by rw [sabraUnperturbedFlowMap]
 
 /-- Evaluation of `sabraTruncatedFlowMap` on active shells $k < N + J$ for $t \ge 0$. -/
 theorem sabraTruncatedFlowMap_apply_lt (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
-    {t : ℝ} (ht : 0 ≤ t) (a : ℕ → ℂ) {b : ℝ → ℂ × ℂ} (hb : ContinuousOn b (Ici 0))
-    {k : ℕ} (hk : k < N + J) :
+    {t : ℝ} (ht : 0 ≤ t) {a : ℕ → ℂ} (ha : HasFiniteTwoBoundaryEnergy a)
+    {b : ℝ → ℂ × ℂ} (hb : ContDiffOn ℝ 1 b (Ici 0)) {k : ℕ} (hk : k < N + J) :
     (sabraTruncatedFlowMap N J ε hε).flow t a b k =
-      sabraTruncSol N J ε hε a hb t ⟨k, hk⟩ := by
-  simp [sabraTruncatedFlowMap, hb, not_lt.mpr ht, hk]
+      sabraTruncSol N J ε hε a hb.continuousOn t ⟨k, hk⟩ := by
+  rcases ht.eq_or_lt with rfl | hpos
+  · rw [(sabraTruncatedFlowMap N J ε hε).init,
+      (sabraTruncSol_spec N J ε hε a hb.continuousOn).1.apply_zero]
+  · rw [sabraTruncatedFlowMap]; dsimp only; rw [dite_eq_left ⟨hpos, ha, hb⟩, dite_eq_left hk]
 
 /-- Zero cutoff of `sabraTruncatedFlowMap` on shells $k \ge N + J$ for $t > 0$. -/
 theorem sabraTruncatedFlowMap_apply_ge_of_pos (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
-    {t : ℝ} (ht : 0 < t) (a : ℕ → ℂ) {b : ℝ → ℂ × ℂ} (hb : ContinuousOn b (Ici 0))
-    {k : ℕ} (hk : N + J ≤ k) :
+    {t : ℝ} (ht : 0 < t) {a : ℕ → ℂ} (ha : HasFiniteTwoBoundaryEnergy a)
+    {b : ℝ → ℂ × ℂ} (hb : ContDiffOn ℝ 1 b (Ici 0)) {k : ℕ} (hk : N + J ≤ k) :
     (sabraTruncatedFlowMap N J ε hε).flow t a b k = 0 := by
-  simp [sabraTruncatedFlowMap, hb, not_lt.mpr ht.le, not_lt.mpr hk, ht.ne']
+  rw [sabraTruncatedFlowMap]; dsimp only
+  rw [dite_eq_left ⟨ht, ha, hb⟩, dite_eq_right (not_lt.mpr hk)]
 
 /-- Active shells $0 \le k < N + J$ of `sabraTruncatedFlowMap` solve the $(N + J)$-shell
 perturbed truncated Sabra eddy-viscosity ODE system on $[0, \infty)$. -/
 theorem sabraTruncatedFlowMap_odeSol (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
-    (a : ℕ → ℂ) {b : ℝ → ℂ × ℂ} (hb : ContinuousOn b (Ici 0)) :
+    {a : ℕ → ℂ} (ha : HasFiniteTwoBoundaryEnergy a)
+    {b : ℝ → ℂ × ℂ} (hb : ContDiffOn ℝ 1 b (Ici 0)) :
     ODE.IsGlobalODESolutionIci
       (twoBoundaryTruncField (N + J) sabraCoupling (twoBoundaryDamping N J (fun _ ↦ 1 + ε)) b)
       (fun i ↦ a i.1)
       (fun t (i : Fin (N + J)) ↦ (sabraTruncatedFlowMap N J ε hε).flow t a b i.1) := by
-  have hsol := (sabraTruncSol_spec N J ε hε a hb).1
-  have heq : EqOn (sabraTruncSol N J ε hε a hb)
+  have hsol := (sabraTruncSol_spec N J ε hε a hb.continuousOn).1
+  have heq : EqOn (sabraTruncSol N J ε hε a hb.continuousOn)
       (fun t (i : Fin (N + J)) ↦ (sabraTruncatedFlowMap N J ε hε).flow t a b i.1) (Ici 0) :=
-    fun t ht ↦ funext fun i ↦ (sabraTruncatedFlowMap_apply_lt N J ε hε ht a hb i.2).symm
+    fun t ht ↦ funext fun i ↦ (sabraTruncatedFlowMap_apply_lt N J ε hε ht ha hb i.2).symm
   exact ⟨hsol.continuousOn.congr heq.symm,
     (heq (le_rfl : (0 : ℝ) ∈ Ici 0)).symm.trans hsol.apply_zero,
     fun t ht ↦ ((hsol.hasDerivWithinAt ht).congr heq.symm (heq ht).symm).congr_deriv
@@ -1244,21 +1260,18 @@ theorem sabraTruncatedFlowMap_odeSol (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
 /-- Time-scale invariance of `sabraTruncatedFlowMap`. -/
 theorem sabraTruncatedFlowMap_timeScaleInvariant (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε) :
     IsTwoBoundaryTimeScaleInvariant (sabraTruncatedFlowMap N J ε hε) :=
-  twoBoundaryTruncFlowMapCore_timeScaleInvariant N J sabra_wellPosed (fun _ ↦ 1 + ε)
-    (fun _ ↦ by linarith)
+  twoBoundaryTruncFlowMapCore_timeScaleInvariant N J sabra_wellPosed _ (sabra_eps_nonneg hε)
 
 /-- **Fibonacci phase invariance of `sabraTruncatedFlowMap`** for all $N, J \in \mathbb{N}$ and
 $\varepsilon \ge -1$. -/
 theorem sabraTruncatedFlowMap_phaseInvariant (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε) :
     IsPhaseInvariantFlowMap (sabraTruncatedFlowMap N J ε hε) := by
-  intro F hF t ht a b hb
-  have hbF : ContinuousOn (phaseTransformBoundary F b) (Ici 0) :=
-    (continuousOn_const.mul (continuous_fst.comp_continuousOn hb)).prodMk
-      (continuousOn_const.mul (continuous_snd.comp_continuousOn hb))
+  intro F hF t ht a ha b hb
+  have hbF := contDiffOn_phaseTransformBoundary (F := F) hb
   rcases eq_or_lt_of_le ht with rfl | ht_pos
   · rw [(sabraTruncatedFlowMap N J ε hε).init, (sabraTruncatedFlowMap N J ε hε).init]
-  · let U := sabraTruncSol N J ε hε a hb
-    have hU := (sabraTruncSol_spec N J ε hε a hb).1
+  · let U := sabraTruncSol N J ε hε a hb.continuousOn
+    have hU := (sabraTruncSol_spec N J ε hε a hb.continuousOn).1
     let UF : ℝ → Fin (N + J) → ℂ :=
       fun τ i ↦ Complex.exp (Complex.I * F ((i.1 : ℤ) + 1)) * U τ i
     have hUF_sol : ODE.IsGlobalODESolutionIci (twoBoundaryTruncField (N + J) sabraCoupling
@@ -1294,13 +1307,15 @@ theorem sabraTruncatedFlowMap_phaseInvariant (N J : ℕ) (ε : ℝ) (hε : -1 �
         (phaseTransformInit F (twoBoundaryExtZero (U τ)) (i.1 + 2)) - _)
       simp only [phaseTransformInit_apply, sabraCoupling_phase hF0 hF1 hF2, UF, Complex.real_smul]
       ring
-    have hUF_eq := (sabraTruncSol_spec N J ε hε (phaseTransformInit F a) hbF).2 UF hUF_sol ht_pos.le
+    have hUF_eq := (sabraTruncSol_spec N J ε hε (phaseTransformInit F a) hbF.continuousOn).2
+      UF hUF_sol ht_pos.le
     ext k; rw [phaseTransformInit_apply]
     by_cases hk : k < N + J
-    · rw [sabraTruncatedFlowMap_apply_lt N J ε hε ht_pos.le _ hbF hk,
-        sabraTruncatedFlowMap_apply_lt N J ε hε ht_pos.le a hb hk, ← congrFun hUF_eq ⟨k, hk⟩]
-    · simp [sabraTruncatedFlowMap_apply_ge_of_pos N J ε hε ht_pos _ hbF (not_lt.mp hk),
-        sabraTruncatedFlowMap_apply_ge_of_pos N J ε hε ht_pos a hb (not_lt.mp hk)]
+    · rw [sabraTruncatedFlowMap_apply_lt N J ε hε ht_pos.le ha.phaseTransformInit hbF hk,
+        sabraTruncatedFlowMap_apply_lt N J ε hε ht_pos.le ha hb hk, ← congrFun hUF_eq ⟨k, hk⟩]
+    · simp [sabraTruncatedFlowMap_apply_ge_of_pos N J ε hε ht_pos ha.phaseTransformInit hbF
+        (not_lt.mp hk),
+        sabraTruncatedFlowMap_apply_ge_of_pos N J ε hε ht_pos ha hb (not_lt.mp hk)]
 
 /-- **Exact RG recursion $\Phi^{(N+1,J,\varepsilon)} = \mathcal{R}[\Phi^{(N,J,\varepsilon)}]$ for
 the perturbed Sabra model** whenever $J \ge 2$. -/
@@ -1319,20 +1334,19 @@ theorem sabraTruncatedFlowMap_canonical (N J : ℕ) (hJ : 2 ≤ J) (ε : ℝ) (h
 
 /-- Perturbation trajectory $\delta u(t) = \Phi_t^{(N,J,\varepsilon)}(a, b) - \Phi_t^{(N,J)}(a, b)$
 measuring sensitivity of the Sabra RG dynamics to the regularization parameter $\varepsilon$. -/
-noncomputable def sabraPerturbation (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
+@[expose] noncomputable def sabraPerturbation (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
     (a : ℕ → ℂ) (b : ℝ → ℂ × ℂ) (t : ℝ) (k : ℕ) : ℂ :=
   (sabraTruncatedFlowMap N J ε hε).flow t a b k - (sabraUnperturbedFlowMap N J).flow t a b k
 
 /-- Energy norm $\|\delta u(t)\| = \left(\sum_{k=0}^\infty |\delta u_k(t)|^2\right)^{1/2}$ of the
 Sabra RG perturbation. -/
-noncomputable def sabraPerturbationNorm (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
+@[expose] noncomputable def sabraPerturbationNorm (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
     (a : ℕ → ℂ) (b : ℝ → ℂ × ℂ) (t : ℝ) : ℝ :=
   Real.sqrt (∑' k : ℕ, ‖sabraPerturbation N J ε hε a b t k‖ ^ 2)
 
 @[simp, grind =] theorem sabraPerturbation_zero_eps (N J : ℕ) (hε : -1 ≤ (0 : ℝ))
     (a : ℕ → ℂ) (b : ℝ → ℂ × ℂ) (t : ℝ) (k : ℕ) :
-    sabraPerturbation N J 0 hε a b t k = 0 := by
-  simp [sabraPerturbation]
+    sabraPerturbation N J 0 hε a b t k = 0 := by simp [sabraPerturbation]
 
 @[simp, grind =] theorem sabraPerturbation_zero_time (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
     (a : ℕ → ℂ) (b : ℝ → ℂ × ℂ) (k : ℕ) :
@@ -1342,31 +1356,32 @@ noncomputable def sabraPerturbationNorm (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
 
 @[simp, grind =] theorem sabraPerturbationNorm_zero_eps (N J : ℕ) (hε : -1 ≤ (0 : ℝ))
     (a : ℕ → ℂ) (b : ℝ → ℂ × ℂ) (t : ℝ) :
-    sabraPerturbationNorm N J 0 hε a b t = 0 := by
-  simp [sabraPerturbationNorm]
+    sabraPerturbationNorm N J 0 hε a b t = 0 := by simp [sabraPerturbationNorm]
 
 /-- Every Sabra perturbation $\delta u(t)$ has finite $\ell^2$ energy (`Summable`) at all times
-$t \ge 0$ for continuous boundary data $b$, vanishing identically on shells $k \ge N + J$. -/
-theorem summable_sabraPerturbation_sq (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε) (a : ℕ → ℂ)
-    {b : ℝ → ℂ × ℂ} (hb : ContinuousOn b (Ici 0)) {t : ℝ} (ht : 0 ≤ t) :
-    Summable (fun k ↦ ‖sabraPerturbation N J ε hε a b t k‖ ^ 2) := by
+$t \ge 0$ for finite-energy $a$ and $C^1$ boundary data $b$, vanishing for $k \ge N + J$. -/
+theorem summable_sabraPerturbation_sq (N J : ℕ) (ε : ℝ) (hε : -1 ≤ ε)
+    {a : ℕ → ℂ} (ha : HasFiniteTwoBoundaryEnergy a) {b : ℝ → ℂ × ℂ} (hb : ContDiffOn ℝ 1 b (Ici 0))
+    {t : ℝ} (ht : 0 ≤ t) : Summable (fun k ↦ ‖sabraPerturbation N J ε hε a b t k‖ ^ 2) := by
   refine summable_of_ne_finset_zero (s := Finset.range (N + J)) fun k hk ↦ ?_
   have hge : N + J ≤ k := not_lt.mp (Finset.mem_range.not.mp hk)
   rcases eq_or_lt_of_le ht with rfl | hpos
   · simp
   · rw [sq_eq_zero_iff, norm_eq_zero, sabraPerturbation, sabraUnperturbedFlowMap,
-      sabraTruncatedFlowMap_apply_ge_of_pos _ _ _ _ hpos a hb hge,
-      sabraTruncatedFlowMap_apply_ge_of_pos _ _ _ _ hpos a hb hge, sub_self]
+      sabraTruncatedFlowMap_apply_ge_of_pos _ _ _ _ hpos ha hb hge,
+      sabraTruncatedFlowMap_apply_ge_of_pos _ _ _ _ hpos ha hb hge, sub_self]
 
 /-- Non-vacuity and parameter sensitivity of `sabraPerturbationNorm`: for any $N \in \mathbb{N}$,
-$J \ge 1$, and nonzero perturbation parameter $\varepsilon \ne 0$ ($\varepsilon \ge -1$), there
-exist initial data $a$, continuous boundary data $b$, and $t > 0$ such that
-`0 < sabraPerturbationNorm N J ε hε a b t`. -/
+$J \ge 1$, and $\varepsilon \ne 0$ ($\varepsilon \ge -1$), there exist $\ell^2$ initial data $a$,
+$C^1$ boundary data $b$, and $t > 0$ such that `0 < sabraPerturbationNorm N J ε hε a b t`. -/
 theorem exists_sabraPerturbationNorm_pos (N J : ℕ) (hJ : 1 ≤ J) (ε : ℝ) (hε : -1 ≤ ε)
     (hε_ne : ε ≠ 0) :
     ∃ (a : ℕ → ℂ) (b : ℝ → ℂ × ℂ) (t : ℝ),
-      ContinuousOn b (Ici 0) ∧ 0 < t ∧ 0 < sabraPerturbationNorm N J ε hε a b t := by
+      HasFiniteTwoBoundaryEnergy a ∧ ContDiffOn ℝ 1 b (Ici 0) ∧ 0 < t ∧
+        0 < sabraPerturbationNorm N J ε hε a b t := by
   let a : ℕ → ℂ := fun k ↦ if k = N then 1 else 0
+  have ha : HasFiniteTwoBoundaryEnergy a :=
+    summable_of_ne_finset_zero (s := {N}) fun k hk ↦ by simp [a, Finset.mem_singleton.not.mp hk]
   let b : ℝ → ℂ × ℂ := fun _ ↦ (0, 0)
   let i₀ : Fin (N + J) := ⟨N, by omega⟩
   have hex_ne : ∃ t > 0, sabraPerturbation N J ε hε a b t N ≠ 0 := by
@@ -1377,10 +1392,10 @@ theorem exists_sabraPerturbationNorm_pos (N J : ℕ) (hJ : 1 ≤ J) (ε : ℝ) (
       rcases eq_or_lt_of_le hτ with rfl | hpos
       · simp [(sabraTruncatedFlowMap N J ε hε).init, (sabraUnperturbedFlowMap N J).init]
       · exact sub_eq_zero.mp (hzero τ hpos)
-    have hd₁ := hasDerivWithinAt_pi.mp ((sabraTruncatedFlowMap_odeSol N J ε hε a (b := b)
-      continuousOn_const).hasDerivWithinAt h0mem) i₀
-    have hd₂ := hasDerivWithinAt_pi.mp ((sabraTruncatedFlowMap_odeSol N J 0 (by norm_num) a
-      (b := b) continuousOn_const).hasDerivWithinAt h0mem) i₀
+    have hd₁ := hasDerivWithinAt_pi.mp ((sabraTruncatedFlowMap_odeSol N J ε hε ha (b := b)
+      contDiffOn_const).hasDerivWithinAt h0mem) i₀
+    have hd₂ := hasDerivWithinAt_pi.mp ((sabraTruncatedFlowMap_odeSol N J 0 (by norm_num) ha
+      (b := b) contDiffOn_const).hasDerivWithinAt h0mem) i₀
     have hd₁' := hd₁.congr heq_on.symm (heq_on h0mem).symm
     rw [(sabraTruncatedFlowMap N J ε hε).init a b] at hd₁'
     rw [sabraTruncatedFlowMap_zero_eps, (sabraUnperturbedFlowMap N J).init a b] at hd₂
@@ -1393,41 +1408,42 @@ theorem exists_sabraPerturbationNorm_pos (N J : ℕ) (hJ : 1 ≤ J) (ε : ℝ) (
       rw [Complex.ofReal_one]; linear_combination -hsub
     exact hε_ne (by linarith [Complex.ofReal_injective hcast])
   obtain ⟨t, ht, hne⟩ := hex_ne
-  refine ⟨a, b, t, continuousOn_const, ht, Real.sqrt_pos.mpr ?_⟩
+  refine ⟨a, b, t, ha, contDiffOn_const, ht, Real.sqrt_pos.mpr ?_⟩
   exact (sq_pos_of_pos (norm_pos_iff.mpr hne)).trans_le
-    ((summable_sabraPerturbation_sq N J ε hε a (b := b) continuousOn_const ht.le).le_tsum N
+    ((summable_sabraPerturbation_sq N J ε hε ha (b := b) contDiffOn_const ht.le).le_tsum N
       fun _ _ ↦ sq_nonneg _)
 
 /-- Regular real initial condition $\mathrm{IC}_1$: $a_n = 2^{-k_n} = 2^{-2^{k+1}}$. -/
-noncomputable def gledzerIC1 (k : ℕ) : ℝ := (2 : ℝ) ^ (-(2 : ℝ) ^ (k + 1))
+@[expose] noncomputable def gledzerIC1 (k : ℕ) : ℝ := (2 : ℝ) ^ (-(2 : ℝ) ^ (k + 1))
 
 /-- Rough real initial condition $\mathrm{IC}_2$: $a_n = k_n^{-1/4} (2 - \sin n)$. -/
-noncomputable def gledzerIC2 (k : ℕ) : ℝ :=
+@[expose] noncomputable def gledzerIC2 (k : ℕ) : ℝ :=
   ((2 : ℝ) ^ (k + 1)) ^ (-(1 / 4 : ℝ)) * (2 - Real.sin (k + 1))
 
 /-- Gledzer oscillatory boundary condition $b(t) = (1, 2 + \sin t)$. -/
-noncomputable def gledzerBC (t : ℝ) : ℝ × ℝ := (1, 2 + Real.sin t)
+@[expose] noncomputable def gledzerBC (t : ℝ) : ℝ × ℝ := (1, 2 + Real.sin t)
 
 /-- Regular complex Sabra initial condition $\mathrm{IC}_1$: $a_n = 2^{-k_n} e^{i\sqrt{n}}$. -/
-noncomputable def sabraIC1 (k : ℕ) : ℂ :=
+@[expose] noncomputable def sabraIC1 (k : ℕ) : ℂ :=
   (((2 : ℝ) ^ (-(2 : ℝ) ^ (k + 1)) : ℝ) : ℂ) * Complex.exp (Complex.I * Real.sqrt (k + 1))
 
 /-- Rough complex Sabra initial condition $\mathrm{IC}_2$: $a_n = k_n^{-1/4} e^{i\sqrt{n}}$. -/
-noncomputable def sabraIC2 (k : ℕ) : ℂ :=
+@[expose] noncomputable def sabraIC2 (k : ℕ) : ℂ :=
   ((((2 : ℝ) ^ (k + 1)) ^ (-(1 / 4 : ℝ)) : ℝ) : ℂ) * Complex.exp (Complex.I * Real.sqrt (k + 1))
 
 /-- Sabra oscillatory boundary condition $b(t) = (1/2, e^{-i t})$. -/
-noncomputable def sabraBC (t : ℝ) : ℂ × ℂ := (1 / 2, Complex.exp (-Complex.I * t))
+@[expose] noncomputable def sabraBC (t : ℝ) : ℂ × ℂ := (1 / 2, Complex.exp (-Complex.I * t))
 
 theorem contDiff_gledzerBC : ContDiff ℝ ⊤ gledzerBC := by unfold gledzerBC; fun_prop
-
+theorem contDiffOn_gledzerBC : ContDiffOn ℝ 1 gledzerBC (Ici 0) :=
+  (contDiff_gledzerBC.of_le (mod_cast le_top)).contDiffOn
 theorem continuousOn_gledzerBC : ContinuousOn gledzerBC (Ici 0) :=
   contDiff_gledzerBC.continuous.continuousOn
-
 theorem contDiff_sabraBC : ContDiff ℝ ⊤ sabraBC :=
   contDiff_const.prodMk (Complex.contDiff_exp.comp
     (contDiff_const.mul Complex.ofRealCLM.contDiff))
-
+theorem contDiffOn_sabraBC : ContDiffOn ℝ 1 sabraBC (Ici 0) :=
+  (contDiff_sabraBC.of_le (mod_cast le_top)).contDiffOn
 theorem continuousOn_sabraBC : ContinuousOn sabraBC (Ici 0) :=
   contDiff_sabraBC.continuous.continuousOn
 
@@ -1438,36 +1454,34 @@ private lemma pow_ge_succ (k : ℕ) : (k + 1 : ℝ) ≤ (2 : ℝ) ^ (k + 1) := b
     rw [pow_succ']; push_cast at ih ⊢
     linarith [show (1 : ℝ) ≤ (2 : ℝ) ^ (k + 1) from one_le_pow₀ (by norm_num)]
 
-/-- Finite $\ell^2$ energy (`Summable`) of the regular Sabra initial state `sabraIC1` (and
-`gledzerIC1`). -/
+/-- Finite $\ell^2$ energy (`Summable`) of the regular Sabra and Gledzer initial states. -/
 theorem summable_sabraIC1_sq :
     Summable (fun k ↦ ‖sabraIC1 k‖ ^ 2) ∧ Summable (fun k ↦ ‖gledzerIC1 k‖ ^ 2) := by
   have hgeom : Summable (fun k : ℕ ↦ ((1 / 4 : ℝ)) ^ (k + 1)) :=
     (summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one (by norm_num) (by norm_num))
-  have hbound (k : ℕ) : ((2 : ℝ) ^ (-(2 : ℝ) ^ (k + 1))) ^ 2 ≤ (1 / 4 : ℝ) ^ (k + 1) := by
-    have hle : -(2 : ℝ) ^ (k + 1) ≤ -((k + 1 : ℕ) : ℝ) := by
-      have := pow_ge_succ k; push_cast; linarith
-    have hr1 : (2 : ℝ) ^ (-(2 : ℝ) ^ (k + 1)) ≤ (1 / 2 : ℝ) ^ (k + 1) := by
-      refine (Real.rpow_le_rpow_of_exponent_le (by norm_num) hle).trans_eq ?_
-      rw [Real.rpow_neg (by norm_num), Real.rpow_natCast, one_div, inv_pow]
-    refine (pow_le_pow_left₀ (Real.rpow_pos_of_pos (by norm_num) _).le hr1 2).trans_eq ?_
-    rw [← pow_mul, mul_comm, pow_mul]; norm_num
   have hg : Summable (fun k ↦ ‖gledzerIC1 k‖ ^ 2) :=
-    Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _)
-      (fun k ↦ by simpa [gledzerIC1, Real.norm_eq_abs, sq_abs] using hbound k) hgeom
+    Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) (fun k ↦ by
+      have hle : -(2 : ℝ) ^ (k + 1) ≤ -((k + 1 : ℕ) : ℝ) := by
+        have := pow_ge_succ k; push_cast; linarith
+      have hr1 : (2 : ℝ) ^ (-(2 : ℝ) ^ (k + 1)) ≤ (1 / 2 : ℝ) ^ (k + 1) :=
+        (Real.rpow_le_rpow_of_exponent_le (by norm_num) hle).trans_eq <| by
+          rw [Real.rpow_neg (by norm_num), Real.rpow_natCast, one_div, inv_pow]
+      simpa [gledzerIC1, Real.norm_eq_abs, sq_abs] using
+        (pow_le_pow_left₀ (Real.rpow_pos_of_pos (by norm_num) _).le hr1 2).trans_eq
+          (by rw [← pow_mul, mul_comm, pow_mul, show (1 / 2 : ℝ) ^ 2 = (4 : ℝ)⁻¹ by norm_num,
+            ← inv_pow])) hgeom
   refine ⟨Summable.of_nonneg_of_le (fun _ ↦ sq_nonneg _) (fun k ↦ ?_) hg, hg⟩
   simp only [sabraIC1, gledzerIC1, norm_mul, mul_comm Complex.I, Complex.norm_exp_ofReal_mul_I,
     mul_one, Complex.norm_real, le_rfl]
 
-/-- Finite $\ell^2$ energy (`Summable`) of the rough power-law Sabra initial state `sabraIC2` and
-Gledzer initial state `gledzerIC2`. -/
+/-- Finite $\ell^2$ energy (`Summable`) of the rough power-law Sabra and Gledzer initial states. -/
 theorem summable_sabraIC2_sq :
     Summable (fun k ↦ ‖sabraIC2 k‖ ^ 2) ∧ Summable (fun k ↦ ‖gledzerIC2 k‖ ^ 2) := by
   let r : ℝ := (2 : ℝ) ^ (-(1 / 2 : ℝ))
   have hr0 : 0 ≤ r := Real.rpow_nonneg (by norm_num) _
   have hgeom : Summable (fun k : ℕ ↦ r ^ (k + 1)) := (summable_nat_add_iff 1).mpr
-    (summable_geometric_of_lt_one hr0 (Real.rpow_lt_one_of_one_lt_of_neg (by norm_num)
-      (by norm_num)))
+    (summable_geometric_of_lt_one hr0
+      (Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by norm_num)))
   have hpow_eq (k : ℕ) : (((2 : ℝ) ^ (k + 1)) ^ (-(1 / 4 : ℝ))) ^ 2 = r ^ (k + 1) := by
     rw [← Real.rpow_natCast (2 : ℝ) (k + 1), ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
       ← Real.rpow_natCast _ 2, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),

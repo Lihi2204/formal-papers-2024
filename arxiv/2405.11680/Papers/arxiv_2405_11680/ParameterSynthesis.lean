@@ -36,7 +36,7 @@ theory `regionTildeD` / `regionTildeDNeg` (`GlobalContraction`, `GlobalContracti
    $(\beta, \sigma) \mapsto \mathcal{A}_{\beta,\sigma}$ is Hausdorff-continuous on
    $(S^- \cup S^+) \setminus \mathrm{A}$, yet admits no Hausdorff-continuous extension into
    $\mathrm{D}$ across the boundary between $\mathrm{C}^+$ and $\mathrm{D}$ (because Proposition
-   A.9 forces $(a^-_{\beta-\sigma}, \pi) \in \mathcal{A}_{\beta,\sigma}$ for every
+   9 forces $(a^-_{\beta-\sigma}, \pi) \in \mathcal{A}_{\beta,\sigma}$ for every
    $(\beta, \sigma) \in \mathrm{D} \cap \tilde{\mathrm{D}}$, keeping it bounded away from
    $\mathcal{A}^+_{\beta,\sigma} \subseteq [x^*, \infty) \times \mathbb{S}^1$ on $S^+ \setminus
    \mathrm{A}$, and symmetrically for $\mathrm{C}^-$ and $\mathcal{A}^-_{\beta,\sigma}$).
@@ -52,7 +52,8 @@ theory `regionTildeD` / `regionTildeDNeg` (`GlobalContraction`, `GlobalContracti
 
 ## Source correspondence
 
-* Section 3.1 (pp. 9–11, lines 276–389), Appendix A.15 (`sec:App_basinmu`), and Appendix A.16.
+* Section 3.1 (pp. 9–11, lines 276–389), Appendix A.15 (`sec:App_basinmu`), and
+  Appendices A.16–A.19.
 -/
 
 public section
@@ -312,14 +313,12 @@ theorem continuous_globalAttrCompactsOnS {α : ℝ} (hα : 1 < α) :
     have hEq_q : globalAttrCompactsOnS hα q = lowerAttrCompacts hα ⟨q.1, hqM⟩ := by
       ext z
       have hG := (globalMeasure_and_globalAttr_eq_lower_of_regionSMinus_sdiff hα ⟨hqM, q.2.2⟩).2.2
-      simp only [coe_globalAttrCompactsOnS, hG]
-      rfl
+      simp only [coe_globalAttrCompactsOnS, hG, coe_lowerAttrCompacts]
     have hEq_0 : globalAttrCompactsOnS hα ⟨(β₀, σ₀), hp₀⟩ =
         lowerAttrCompacts hα ⟨(β₀, σ₀), hM₀⟩ := by
       ext z
       have hG := (globalMeasure_and_globalAttr_eq_lower_of_regionSMinus_sdiff hα ⟨hM₀, hp₀.2⟩).2.2
-      simp only [coe_globalAttrCompactsOnS, hG]
-      rfl
+      simp only [coe_globalAttrCompactsOnS, hG, coe_lowerAttrCompacts]
     rw [hEq_q, hEq_0]
     exact hball hq_ball
   · have hopen_compl : IsOpen ((regionSMinus α)ᶜ) := (isClosed_regionSMinus α).isOpen_compl

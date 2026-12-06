@@ -10,10 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.NumberTheory.ArithmeticFunction.CohenRamanujan.DirichletSeries
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-public import Mathlib.NumberTheory.Harmonic.Bounds
+public import PaperLib.NumberTheory.ArithmeticFunction.CohenRamanujan.Sums
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+
+import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-!
 # Definitions and Basic Arithmetic Estimates (`arXiv:2411.11890` Sections 1–2)
@@ -29,12 +29,12 @@ foundational estimates in Section 2 of Chandran–Namboothiri (`arXiv:2411.11890
   $\#\{1 \le n \le N : d \mid n + h \wedge e \mid n + h\} \le \lfloor (N + h) / [d, e] \rfloor$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_11890
 
 open Filter Finset PaperLib
-open scoped Topology Asymptotics
+open scoped Topology
 
 /-! ### Cohen–Ramanujan Expansions, Shifts, and Arithmetic Mean Values -/
 
@@ -42,19 +42,22 @@ section CoreDefinitions
 
 /-- An arithmetical function $f : \mathbb{N} \to \mathbb{C}$ admits a Cohen–Ramanujan expansion
 $f(n) = \sum_{r=1}^\infty \widehat{f}(r) c_r^s(n)$ of order $s$ with coefficients $\widehat{f}$
-if the series converges pointwise to $f(n)$ for every $n \ge 1$. -/
+if the ordered partial sums $\sum_{r=1}^R \widehat{f}(r) c_r^s(n)$ converge to $f(n)$ as
+$R \to \infty$ for every $n \ge 1$. -/
 def HasCohenRamanujanExpansion (s : ℕ) (f : ℕ → ℂ) (fHat : ℕ → ℂ) : Prop :=
   ∀ n : ℕ, 1 ≤ n →
-    Summable (fun r : ℕ+ ↦ fHat r * Complex.cohenRamanujanSum s r (n : ℤ)) ∧
-      (∑' r : ℕ+, fHat r * Complex.cohenRamanujanSum s r (n : ℤ)) = f n
+    Tendsto (fun R : ℕ ↦
+      ∑ r ∈ Finset.Icc 1 R, fHat r * Complex.cohenRamanujanSum s r (n : ℤ))
+      atTop (𝓝 (f n))
 
 /-- Definitional equality for `HasCohenRamanujanExpansion`. -/
 theorem hasCohenRamanujanExpansion_def (s : ℕ) (f : ℕ → ℂ) (fHat : ℕ → ℂ) :
     HasCohenRamanujanExpansion s f fHat ↔
       ∀ n : ℕ, 1 ≤ n →
-        Summable (fun r : ℕ+ ↦ fHat r * Complex.cohenRamanujanSum s r (n : ℤ)) ∧
-          (∑' r : ℕ+, fHat r * Complex.cohenRamanujanSum s r (n : ℤ)) = f n :=
-  Iff.rfl
+        Tendsto (fun R : ℕ ↦
+          ∑ r ∈ Finset.Icc 1 R, fHat r * Complex.cohenRamanujanSum s r (n : ℤ))
+          atTop (𝓝 (f n)) := by
+  rfl
 
 /-- An arithmetical function $f : \mathbb{N} \to \mathbb{C}$ admits an *absolutely convergent*
 Cohen–Ramanujan expansion $f(n) = \sum_{r=1}^\infty \widehat{f}(r) c_r^s(n)$ of order $s$ if
@@ -70,26 +73,64 @@ theorem hasAbsConvCohenRamanujanExpansion_def (s : ℕ) (f : ℕ → ℂ) (fHat 
     HasAbsConvCohenRamanujanExpansion s f fHat ↔
       ∀ n : ℕ, 1 ≤ n →
         Summable (fun r : ℕ+ ↦ ‖fHat r * Complex.cohenRamanujanSum s r (n : ℤ)‖) ∧
-          (∑' r : ℕ+, fHat r * Complex.cohenRamanujanSum s r (n : ℤ)) = f n :=
-  Iff.rfl
+          (∑' r : ℕ+, fHat r * Complex.cohenRamanujanSum s r (n : ℤ)) = f n := by
+  rfl
+
+/-- Absolute summability of the terms in an absolutely convergent Cohen–Ramanujan expansion. -/
+theorem HasAbsConvCohenRamanujanExpansion.summable_norm {s : ℕ} {f fHat : ℕ → ℂ}
+    (h : HasAbsConvCohenRamanujanExpansion s f fHat) {n : ℕ} (hn : 1 ≤ n) :
+    Summable (fun r : ℕ+ ↦ ‖fHat r * Complex.cohenRamanujanSum s r (n : ℤ)‖) :=
+  (h n hn).1
+
+/-- Value of the `tsum` in an absolutely convergent Cohen–Ramanujan expansion. -/
+theorem HasAbsConvCohenRamanujanExpansion.tsum_eq {s : ℕ} {f fHat : ℕ → ℂ}
+    (h : HasAbsConvCohenRamanujanExpansion s f fHat) {n : ℕ} (hn : 1 ≤ n) :
+    (∑' r : ℕ+, fHat r * Complex.cohenRamanujanSum s r (n : ℤ)) = f n :=
+  (h n hn).2
 
 /-- Every absolutely convergent Cohen–Ramanujan expansion is pointwise convergent. -/
 theorem HasAbsConvCohenRamanujanExpansion.hasCohenRamanujanExpansion {s : ℕ} {f fHat : ℕ → ℂ}
     (h : HasAbsConvCohenRamanujanExpansion s f fHat) :
-    HasCohenRamanujanExpansion s f fHat := fun n hn ↦
-  ⟨(h n hn).1.of_norm, (h n hn).2⟩
+    HasCohenRamanujanExpansion s f fHat := by
+  intro n hn
+  let e : ℕ ≃ ℕ+ :=
+    ⟨fun k ↦ ⟨k + 1, Nat.succ_pos k⟩, fun r ↦ (r : ℕ) - 1,
+      fun _ ↦ rfl, fun r ↦ Subtype.ext (Nat.sub_add_cancel r.2)⟩
+  let g : ℕ → ℂ := fun k ↦ fHat (k + 1) * Complex.cohenRamanujanSum s (k + 1) (n : ℤ)
+  have hsum_nat : Summable g :=
+    (e.summable_iff (f := fun r : ℕ+ ↦ fHat r * Complex.cohenRamanujanSum s r (n : ℤ))).mpr
+      (h n hn).1.of_norm
+  have htsum_eq : (∑' k : ℕ, g k) = f n := by
+    calc (∑' k : ℕ, g k)
+        = ∑' r : ℕ+, fHat r * Complex.cohenRamanujanSum s r (n : ℤ) :=
+          e.tsum_eq (fun r : ℕ+ ↦ fHat r * Complex.cohenRamanujanSum s r (n : ℤ))
+      _ = f n := (h n hn).2
+  have htend : Tendsto (fun R : ℕ ↦ ∑ k ∈ Finset.range R, g k) atTop (𝓝 (f n)) := by
+    simpa [htsum_eq] using hsum_nat.hasSum.tendsto_sum_nat
+  refine htend.congr fun R ↦ ?_
+  refine Finset.sum_bij (fun k _ ↦ k + 1) ?_ ?_ ?_ ?_
+  · intro k hk
+    rw [Finset.mem_range] at hk
+    exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+  · intro _ _ _ _ heq
+    omega
+  · intro r hr
+    rw [Finset.mem_Icc] at hr
+    exact ⟨r - 1, Finset.mem_range.mpr (by omega), by omega⟩
+  · intro _ _
+    rfl
 
 /-- The $h$-shifted arithmetical function $f_h(n) := f(n + h)$. -/
 def shiftedFun (h : ℕ) (f : ℕ → ℂ) : ℕ → ℂ :=
   fun n ↦ f (n + h)
 
 /-- Definitional equality for `shiftedFun`. -/
-theorem shiftedFun_def (h : ℕ) (f : ℕ → ℂ) : shiftedFun h f = fun n ↦ f (n + h) :=
+theorem shiftedFun_def (h : ℕ) (f : ℕ → ℂ) : shiftedFun h f = fun n ↦ f (n + h) := by
   rfl
 
 /-- Pointwise evaluation of `shiftedFun`. -/
 @[simp]
-theorem shiftedFun_apply (h : ℕ) (f : ℕ → ℂ) (n : ℕ) : shiftedFun h f n = f (n + h) :=
+theorem shiftedFun_apply (h : ℕ) (f : ℕ → ℂ) (n : ℕ) : shiftedFun h f n = f (n + h) := by
   rfl
 
 /-- At shift $h = 0$, `shiftedFun 0 f = f`. -/
@@ -106,8 +147,8 @@ def HasArithMeanValue (f : ℕ → ℂ) (L : ℂ) : Prop :=
 /-- Definitional equality for `HasArithMeanValue`. -/
 theorem hasArithMeanValue_def (f : ℕ → ℂ) (L : ℂ) :
     HasArithMeanValue f L ↔
-      Tendsto (fun N : ℕ ↦ ((N : ℂ))⁻¹ * ∑ n ∈ Finset.Icc 1 N, f n) atTop (𝓝 L) :=
-  Iff.rfl
+      Tendsto (fun N : ℕ ↦ ((N : ℂ))⁻¹ * ∑ n ∈ Finset.Icc 1 N, f n) atTop (𝓝 L) := by
+  rfl
 
 /-- The arithmetic mean value $M(f) = \lim_{N \to \infty} \frac{1}{N} \sum_{1 \le n \le N} f(n)$.
 -/
@@ -116,7 +157,7 @@ noncomputable def arithMeanValue (f : ℕ → ℂ) : ℂ :=
 
 /-- Definitional equality for `arithMeanValue`. -/
 theorem arithMeanValue_def (f : ℕ → ℂ) :
-    arithMeanValue f = limUnder atTop (fun N : ℕ ↦ ((N : ℂ))⁻¹ * ∑ n ∈ Finset.Icc 1 N, f n) :=
+    arithMeanValue f = limUnder atTop (fun N : ℕ ↦ ((N : ℂ))⁻¹ * ∑ n ∈ Finset.Icc 1 N, f n) := by
   rfl
 
 /-- Uniqueness of the arithmetic mean value when `HasArithMeanValue f L` holds. -/
@@ -130,7 +171,7 @@ end CoreDefinitions
 
 section BasicEstimates
 
-/-- **Theorem 2.1 (`\label{l1}`, integer case)**: for every integer $N \ge 1$,
+/-- **Theorem 2.1 (integer case)**: for every integer $N \ge 1$,
 $0 < \sum_{n=1}^N \frac{1}{n} - \log N - \gamma \le \frac{1}{N}$. -/
 theorem harmonic_Icc_sub_log_sub_eulerMascheroni_bounds {N : ℕ} (hN : 1 ≤ N) :
     0 < (∑ n ∈ Finset.Icc 1 N, ((n : ℝ))⁻¹) - Real.log N - Real.eulerMascheroniConstant ∧
@@ -153,7 +194,7 @@ theorem harmonic_Icc_sub_log_sub_eulerMascheroni_bounds {N : ℕ} (hN : 1 ≤ N)
     exact (Real.log_le_sub_one_of_pos (by positivity)).trans (by ring_nf; exact le_rfl)
   exact ⟨by linarith, by linarith⟩
 
-/-- **Theorem 2.1 (`\label{l1}`, real $x \ge 1$)**: for every real $x \ge 1$,
+/-- **Theorem 2.1 (real $x \ge 1$)**: for every real $x \ge 1$,
 $\left|\sum_{1 \le n \le \lfloor x \rfloor} \frac{1}{n} - \log x - \gamma\right| \le \frac{2}{x}$.
 -/
 theorem harmonic_floor_sub_log_sub_eulerMascheroni_abs_le {x : ℝ} (hx : 1 ≤ x) :
@@ -184,7 +225,7 @@ theorem harmonic_floor_sub_log_sub_eulerMascheroni_abs_le {x : ℝ} (hx : 1 ≤ 
   rw [abs_le]
   constructor <;> linarith
 
-/-- **Lemma 2.2 (`\label{l3}`, first part)**: for positive integers $d, e$ and $N \in \mathbb{N}$,
+/-- **Lemma 2.2 (first part)**: for positive integers $d, e$ and $N \in \mathbb{N}$,
 $\#\{1 \le n \le N : d \mid n \wedge e \mid n\} = \lfloor N / [d, e] \rfloor$. -/
 theorem card_Icc_dvd_and_dvd_eq {d e : ℕ} (hd : 1 ≤ d) (he : 1 ≤ e) (N : ℕ) :
     ((Finset.Icc 1 N).filter (fun n ↦ d ∣ n ∧ e ∣ n)).card = N / Nat.lcm d e := by
@@ -209,7 +250,7 @@ theorem card_Icc_dvd_and_dvd_eq {d e : ℕ} (hd : 1 ≤ d) (he : 1 ≤ e) (N : �
   rw [hfilt, Finset.card_image_of_injective _ (mul_right_injective₀ (by omega : L ≠ 0)),
     Nat.card_Icc, Nat.add_sub_cancel]
 
-/-- **Lemma 2.2 (`\label{l3}`, second part)**: for positive integers $d, e$ and
+/-- **Lemma 2.2 (second part)**: for positive integers $d, e$ and
 $N, h \in \mathbb{N}$,
 $\#\{1 \le n \le N : d \mid n + h \wedge e \mid n + h\} \le \lfloor (N + h) / [d, e] \rfloor$. -/
 theorem card_Icc_dvd_and_dvd_add_le {d e : ℕ} (hd : 1 ≤ d) (he : 1 ≤ e) (N h : ℕ) :

@@ -65,9 +65,8 @@ the quadratic moment sum $\Phi(\alpha)$, and the tail series $\lambda(n)$ and $\
 ## Source correspondence
 
 - `main.tex` (arXiv:2410.06908v1):
-  Proposition 2.1 (`pr:2.1`, `\eqref{eq:2.1}`--`\eqref{eq:2.5}`), `\eqref{eq:2.7}`,
-  `\eqref{eq:2.8}`, `\eqref{eq:2.9}`, Proposition 2.3 (`pr:2.3`, `\eqref{eq:2.10}`),
-  Proposition 2.4 (`pr:2.4`, `\eqref{eq:2.11}`--`\eqref{eq:2.12}`).
+  Proposition 2.1 (Eqs. (2.1)--(2.5)), Eqs. (2.7)--(2.9),
+  Proposition 2.3 (Eq. (2.10)), and Proposition 2.4 (Eqs. (2.11)--(2.12)).
 -/
 
 public section
@@ -447,7 +446,7 @@ theorem proposition_2_1_b {n : ℕ} (hn : 1 ≤ n) (x : ℝ) :
 
 /-! ### Auxiliary Function $T_{n, k}(x)$ and Proposition 2.3 -/
 
-/-- Centered moment representation \eqref{eq:2.7} of $T_{n, k}(x)$ on $(0, 1)$. -/
+/-- Centered moment representation Eq. (2.7) of $T_{n, k}(x)$ on $(0, 1)$. -/
 theorem auxiliaryT_eq_moment_form {n : ℕ} (hn : 1 ≤ n) (k : ℤ) {x : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
     auxiliaryT n k x =
@@ -486,14 +485,14 @@ theorem hasDerivAt_auxiliaryT (n : ℕ) (k : ℤ) {x : ℝ} (hx : x ∈ Set.Ioo 
   field_simp
   ring
 
-/-- First derivative formula \eqref{eq:2.8} for $T_{n, k}(x)$ on $(0, 1)$. -/
+/-- First derivative formula Eq. (2.8) for $T_{n, k}(x)$ on $(0, 1)$. -/
 theorem deriv_auxiliaryT (n : ℕ) (k : ℤ) {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
     deriv (auxiliaryT n k) x =
       -((k : ℝ) * ((k : ℝ) - 1) / x ^ 2) +
         ((n : ℝ) - (k : ℝ)) * ((n : ℝ) - (k : ℝ) - 1) / (1 - x) ^ 2 :=
   (hasDerivAt_auxiliaryT n k hx).deriv
 
-/-- Second derivative formula \eqref{eq:2.9} for $T_{n, k}(x)$ on $(0, 1)$. -/
+/-- Second derivative formula Eq. (2.9) for $T_{n, k}(x)$ on $(0, 1)$. -/
 theorem iteratedDeriv_two_auxiliaryT (n : ℕ) (k : ℤ) {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
     iteratedDeriv 2 (auxiliaryT n k) x =
       2 * (k : ℝ) * ((k : ℝ) - 1) / x ^ 3 +

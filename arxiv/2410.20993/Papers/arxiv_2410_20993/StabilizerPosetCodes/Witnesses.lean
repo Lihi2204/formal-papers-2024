@@ -28,7 +28,7 @@ Codes"* (`arXiv:2410.20993v1`), under standard Lean axioms:
 - **Qudit error group order (`quditErrorGroup_card_discrepancy`)**: on `Fin 2` over `ZMod 2`
   (`p = 2`, `m = 1`, `n = 2`), `Nat.card (Matrix.quditErrorGroup binaryBasis binaryBasis (Fin 2)) =
   2 ^ (2 * 1 * 2 + 1) = 32`, differing from `2 * 2 ^ (2 * 1 + 1) = 16` in Section 2.2.
-- **Theorem `intro:T4` counterexamples (`intro_T4_counterexample`)**: exhibits on `Fin 4` over
+- **Theorem 1.4 counterexamples (`intro_T4_counterexample`)**: exhibits on `Fin 4` over
   `ZMod 2` the dimension-sign obstruction (`n - 2k = -2 < 0`), poset-purity obstruction under
   chain order, and characteristic-2 central `-I` obstruction (`D₁^{⊥_a} < D₁` admitting no
   nontrivial stabilizer lift).
@@ -38,21 +38,21 @@ Codes"* (`arXiv:2410.20993v1`), under standard Lean axioms:
 ## Source correspondence
 
 * `smds.tex` (`arXiv:2410.20993v1`):
-  * Section 2.2 (lines 381–383, Eq. ): `quditErrorGroup_card_discrepancy`.
-  * Section 7 (lines 236–239 and 1162–1184, Theorem ):
+  * Section 2.2 (lines 381–383, Eq. (2.4)): `quditErrorGroup_card_discrepancy`.
+  * Section 7 (lines 236–239 and 1162–1184, Theorem 1.4):
     `intro_T4_counterexample` and `witness_mdsStabilizerPosetCode_three_two_two`.
 
 ## Formalization Notes
 
-* Following Eq.  in Section 2.2 (line 382), `quditErrorGroup_card_discrepancy`
+* Following Eq. (2.4) in Section 2.2 (line 382), `quditErrorGroup_card_discrepancy`
   verifies on `Fin 2` over `ZMod 2` (`p = 2, m = 1, n = 2`) that `|G_2| = 32 ≠ 16`.
-* In Theorem  (lines 236–239 and 1162–1184), `intro_T4_counterexample` exhibits on
+* In Theorem 1.4 (lines 236–239 and 1162–1184), `intro_T4_counterexample` exhibits on
   `Fin 4` over `ZMod 2` the dimension-sign, poset-purity, and characteristic-`2` central `-I`
   obstructions, while `witness_mdsStabilizerPosetCode_three_two_two` constructs a concrete
   `[[3, 2, 2]]_2` `P`-pure MDS stabilizer `P`-code satisfying all hypotheses in characteristic `2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_20993
 
@@ -444,6 +444,8 @@ private lemma intro_T4_part2
       change WithLp.toLp 2 (Matrix.mulVec (g₁.1 : Matrix _ _ ℂ)
           fun y : Fin 4 → Unit → ZMod 2 ↦ if y 0 () = y 1 () then (1 : ℂ) else 0) = v₀_vec
       congr 1; ext y
+      dsimp only [g₁]
+      rw [coe_mkBinaryPauli]
       change (∑ x' : Fin 4 → Unit → ZMod 2,
           Matrix.quditPauli binaryBasis binaryBasis ![1, 1, 0, 0] 0 y x' *
             (if x' 0 () = x' 1 () then (1 : ℂ) else 0)) =
@@ -481,6 +483,8 @@ private lemma intro_T4_part2
       change WithLp.toLp 2 (Matrix.mulVec (g₂.1 : Matrix _ _ ℂ)
           fun y : Fin 4 → Unit → ZMod 2 ↦ if y 0 () = y 1 () then (1 : ℂ) else 0) = v₀_vec
       congr 1; ext y
+      dsimp only [g₂]
+      rw [coe_mkBinaryPauli]
       change (∑ x' : Fin 4 → Unit → ZMod 2,
           Matrix.quditPauli binaryBasis binaryBasis 0 ![1, 1, 0, 0] y x' *
             (if x' 0 () = x' 1 () then (1 : ℂ) else 0)) =

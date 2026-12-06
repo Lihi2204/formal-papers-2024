@@ -46,15 +46,15 @@ decoupling, mode evolution with exponential decay of higher harmonics, and spect
 ## Source correspondence
 
 * `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`):
-  §2.2.2 Eq. (15) (`:260–264`) and Appendix B Eqs. (54)–(64) (`:931–1020`).
+  §2.2.2 Eq. (20) (`:260–264`) and Appendix B Eqs. (103)–(115) (`:931–1020`).
 
 ## Formalization Notes
 
 * Line `:1019` writes `Re(λ) < 0 ↔ (c / D) cos φ ≥ -1 / 2`, mixing strict `< 0` with non-strict
-  `≥ -1 / 2` (failing at `c / D = 1 / 2`, `φ = π` where `Re(λ) = 0`); Eq. (15) (`:263`) states
+  `≥ -1 / 2` (failing at `c / D = 1 / 2`, `φ = π` where `Re(λ) = 0`); Eq. (20) (`:263`) states
   `(c / D) cos φ ≥ -1 / 2`. Both sharp equivalences and the counterexample are proved here.
 * Footnote `:998` states `a_k = a_{-k}` instead of `a_{-k} = star (a_k)` for real `η^⊥`, and
-  Eq. (62) writes `∑_{k ≥ 2}` while the full higher-mode expansion ranges over `|k| ≥ 2`.
+  Eq. (112) (`:1001`) writes `∑_{k ≥ 2}` while the full higher-mode expansion ranges over `|k| ≥ 2`.
 -/
 
 public section
@@ -72,6 +72,7 @@ private lemma ci {E : Type*} [NormedAddCommGroup E] {f : ℝ → E} (hf : Contin
 
 /-- Linearized Fokker–Planck operator around `(2π)⁻¹`, sending `η : ℝ → ℂ` and `θ : ℝ` to
 `-(c / π) (∫_0^{2π} cos(θ₁ - θ + φ) η(θ₁) dθ₁) + (D / 2) η''(θ)`. -/
+@[nolint defsWithUnderscore]
 def linearizedFPOp (c D φ : ℝ) (η : ℝ → ℂ) (θ : ℝ) : ℂ :=
   -(c / π : ℂ) * (∫ θ₁ in (0 : ℝ)..(2 * π), (Real.cos (θ₁ - θ + φ) : ℂ) * η θ₁) +
     ((D / 2 : ℝ) : ℂ) * deriv (deriv η) θ
@@ -250,10 +251,18 @@ private theorem deriv_deriv_cexp_mul (k : ℤ) (θ : ℝ) :
       ((k : ℂ) ^ 2) * Complex.exp (Complex.I * (k : ℂ) * θ) by ring, Complex.I_mul_I]; ring
 
 /-- Exact eigenvalue of `linearizedFPOp c D φ` on `e^{i k θ}`. -/
+@[nolint defsWithUnderscore]
 def modeEigenvalue (c D φ : ℝ) (k : ℤ) : ℂ :=
   if k = 1 then -(c : ℂ) * Complex.exp (-Complex.I * φ) - ((D / 2 : ℝ) : ℂ)
   else if k = -1 then -(c : ℂ) * Complex.exp (Complex.I * φ) - ((D / 2 : ℝ) : ℂ)
   else -(((D / 2 : ℝ) * (k : ℝ) ^ 2 : ℝ) : ℂ)
+
+/-- Pointwise unfolding of `modeEigenvalue`. -/
+theorem modeEigenvalue_def (c D φ : ℝ) (k : ℤ) :
+    modeEigenvalue c D φ k =
+      if k = 1 then -(c : ℂ) * Complex.exp (-Complex.I * φ) - ((D / 2 : ℝ) : ℂ)
+      else if k = -1 then -(c : ℂ) * Complex.exp (Complex.I * φ) - ((D / 2 : ℝ) : ℂ)
+      else -(((D / 2 : ℝ) * (k : ℝ) ^ 2 : ℝ) : ℂ) := by rfl
 
 /-- Unfolding of `modeEigenvalue` at `k = 1`. -/
 @[simp] theorem modeEigenvalue_one (c D φ : ℝ) :

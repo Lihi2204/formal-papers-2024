@@ -43,7 +43,6 @@ principles on top of `Mathlib` and `CslibFrontier.Foundations.BooleanAnalysis`, 
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv_2402_13952.lean` | Root re-export module for the full formalization |
 | `Papers/arxiv_2402_13952/Defs.lean` | Variance, restrictions, random restrictions, subcube noise, juntas, real-valued block sensitivity, `(r, ε)`-sensitivity, and Section 1 conjecture predicates |
 | `Papers/arxiv_2402_13952/BlockSensitivity.lean` | Theorem 4.5 (`bs(f) ≤ 4 d² ≤ 6 d²`) and level-1 Fourier `ℓ¹` bound `∑ \|f̂({i})\| ≤ 2 d²` |
 | `Papers/arxiv_2402_13952/Hypercontractivity.lean` | Lemma 5.6 (`L²` truncation), `p`-biased Bonami `(2, 4)` bound, and Lemma 5.7 (one-sided noise anticoncentration) |
@@ -82,8 +81,9 @@ principles on top of `Mathlib` and `CslibFrontier.Foundations.BooleanAnalysis`, 
 Every headline result of `arXiv:2402.13952` — including Theorem 4.2, Theorem 4.5, Theorem 6.1,
 Theorem 6.4, and the Section 7 sensitivity corollary — holds verbatim as stated and is proved
 unconditionally. Six intermediate or subsidiary statements in `main.tex` (`arXiv:2402.13952v1`)
-contain minor literal discrepancies; in each case, the formalization provides both a compiling
-counterexample to the literal wording and the sharp repaired statement used downstream:
+contain minor literal discrepancies (items 1–6 below, plus a domain observation for Theorem 6.4 in
+item 7); in each case, the formalization provides both a compiling counterexample to the literal
+wording and the sharp repaired statement used downstream:
 
 1. **Lemma 5.2 (`lemma:anticoncentration`, `main.tex:270-274`)**: The printed lower bound
    `Pr[∑ a_i x_i ≥ t √(∑ a_i²)] ≥ exp(-K t²)` omits the threshold restriction `t ≥ 1/2` (or a
@@ -104,20 +104,24 @@ counterexample to the literal wording and the sharp repaired statement used down
    still gives arbitrarily strong inverse-polynomial decay `d^{-A} Var[f]` by taking
    `C = exp(A + 1)` and drives Theorems 6.3 and 6.4 unchanged.
 
-3. **Lemma 5.8 (`lemma:interpolation`, `main.tex:380-383`)**: The printed conclusion
-   `∃ j, p(ρ_j) ≥ a₁ / (2(k+1))` omits absolute values around `p(ρ_j)` and `a₁`. For every
-   `k ≥ 1`, `p(x) = x - 1` has `a₁ = 1` yet `p(ρ) < 0` on `[-1/2, 1/2]`
-   (`not_interpolation_literal`), and even with `p(0) = 0` and `k ≥ 2`, `p(x) = x - 10 k x²`
-   violates the one-sided bound for sufficiently shifted nodes or large negative quadratic term
-   (`not_interpolation_literal_zero_const`). The repaired Chebyshev–Lagrange interpolation theorem
-   proves `∃ j, |a₁| / (2(k+1)) ≤ |p(ρ_j)|` (`chebyshev_interpolation_deriv_bound`).
+3. **Lemma 5.8 (`lemma:interpolation`, `main.tex:380-383`)**: The printed statement literally reads
+   "there exists a `j ∈ [k+1]` such that `p(ρ_j) ≥ a₁ / (2(k+1))`", omitting absolute values
+   around `p(ρ_j)` and `a₁`. For every `k ≥ 1`, `p(x) = x - 1` has `a₁ = 1` yet `p(ρ) ≤ -1/2 < 0`
+   on `[-1/2, 1/2]` (`not_interpolation_literal`), and even with `p(0) = 0` and `k ≥ 2`,
+   `p(x) = x - 10 k x²` has `a₁ = 1` yet satisfies `p(x) ≤ 1 / (40 k) < 1 / (2(k+1))`
+   everywhere on `ℝ`, violating the literal one-sided bound for arbitrary nodes
+   `ρ : Fin (k + 1) → ℝ` (`not_interpolation_literal_zero_const`). The repaired
+   Chebyshev–Lagrange interpolation theorem proves `∃ j, |a₁| / (2(k+1)) ≤ |p(ρ_j)|`
+   (`chebyshev_interpolation_deriv_bound`).
 
-4. **Lemma 5.9 (`lemma:noise_lemma`, `main.tex:390-402`)**: The printed lower bound on
-   `Pr_{z ← N_ρ(x₀, S)}[f(z) - f(x₀) ≥ c ∑_{i ∈ S} a_i x₀_i]` does not hold one-sided even when
-   `S = univ` (e.g. `f(x) = x₀ + 2 x₀ x₁` at `x₀ = (false, false)`, where `f(x₀) = 3` is the
-   global maximum of `f`, proved in `not_noise_lemma_literal_one_sided`), nor two-sided for a
-   fixed `x₀` when `S ⊂ univ` (e.g. `f(x) = x₀ - x₀ x₁` with `S = {0}` and `x₀ = (false, false)`,
-   where `f` vanishes identically on the fiber `x₁ = false`, proved in
+4. **Lemma 5.9 (`lemma:noise_lemma`, `main.tex:390-402`)**: Under `ℓ(x₀) = ∑_{i ∈ S} f̂({i}) x₀_i ≥ γ`,
+   the printed conclusion `Pr[f(z) - f(x₀) ≥ γ / (2(k+1))] ≥ 1 / ((k+1) B^k)` omits absolute
+   values around `f(z) - f(x₀)` (which only appear when Lemma 5.9 is cited in Theorem 6.1 at
+   `main.tex:530`). Without absolute values, the literal one-sided bound fails even when `S = univ`
+   (e.g. `f(x) = x₀ + 2 x₀ x₁` at `x₀ = (false, false)`, where `f(x₀) = 3` is the global maximum
+   of `f`, proved in `not_noise_lemma_literal_one_sided`), and even with absolute values it fails
+   for a fixed `x₀` when `S ⊂ univ` (e.g. `f(x) = x₀ - x₀ x₁` with `S = {0}` and
+   `x₀ = (false, false)`, where `f` vanishes identically on the fiber `x₁ = false`, proved in
    `not_noise_lemma_literal_fixed_subset`). The formalization proves both the full-domain
    two-sided bound on the restricted linear form (`noise_lemma_full_domain`) and the averaged
    bound over outside coordinates (`noise_lemma_averaged`).

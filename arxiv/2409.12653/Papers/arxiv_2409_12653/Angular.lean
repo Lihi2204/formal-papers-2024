@@ -14,7 +14,6 @@ module
 public import Papers.arxiv_2409_12653.Operators
 public import PaperLib.Analysis.OrthogonalPolynomials.Jacobi
 
-import all Papers.arxiv_2409_12653.Operators
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -72,16 +71,6 @@ private lemma angularOpHigher_def (Mprev μnext : ℝ) (k : ℕ) (snext : ℝ)
       (((k : ℝ) + 2 * Mprev) / Real.tan θ - 2 * μnext * Real.tan θ) * deriv g θ +
       (μnext * (1 - snext) / (Real.cos θ) ^ 2) * g θ := by rfl
 
-private lemma partialAngularSum_def {d : ℕ} (ℓ : Fin (d - 1) → ℝ) (k : ℕ) :
-    partialAngularSum ℓ k = ∑ i : Fin (d - 1), if i.1 ≤ k then ℓ i else 0 := by rfl
-
-private lemma partialDunklSum_def {d : ℕ} (μ : Fin d → ℝ) (k : ℕ) :
-    partialDunklSum μ k = ∑ j : Fin d, if j.1 ≤ k then μ j else 0 := by rfl
-
-private lemma angularEigenval_def {d : ℕ} (μ : Fin d → ℝ) (ℓ : Fin (d - 1) → ℝ) (k : ℕ) :
-    angularEigenval μ ℓ k = 4 * partialAngularSum ℓ k *
-      (partialAngularSum ℓ k + partialDunklSum μ (k + 1) + (k : ℝ) / 2) := by rfl
-
 private lemma contDiff_poly_eval (P : Polynomial ℝ) : ContDiff ℝ ⊤ (fun x : ℝ ↦ P.eval x) := by
   induction P using Polynomial.induction_on with
   | C a => simpa using contDiff_const (c := a)
@@ -91,7 +80,7 @@ private lemma contDiff_poly_eval (P : Polynomial ℝ) : ContDiff ℝ ⊤ (fun x 
       pow_succ, mul_assoc] using (contDiff_const.mul (contDiff_id.pow (n + 1)) :
         ContDiff ℝ ⊤ (fun x : ℝ ↦ a * x ^ (n + 1)))
 
-private lemma sum_ite_le_step {n : ℕ} (f : Fin n → ℝ) {k : ℕ} (hk : 1 ≤ k) (hkd : k < n) :
+theorem sum_ite_le_step {n : ℕ} (f : Fin n → ℝ) {k : ℕ} (hk : 1 ≤ k) (hkd : k < n) :
     (∑ i : Fin n, if i.1 ≤ k then f i else 0) =
       (∑ i : Fin n, if i.1 ≤ k - 1 then f i else 0) + f ⟨k, hkd⟩ := by
   let idx : Fin n := ⟨k, hkd⟩
@@ -548,6 +537,7 @@ theorem twoPartialAngularNat_eq {d : ℕ} (s : Fin d → ℝ) (m : Fin (d - 1) �
   · simp
 
 /-- Indexed `d`-dimensional angular eigenfunction `Θ_{k+1}` for `k : Fin (d - 1)`. -/
+@[expose]
 def angularSolAt {d : ℕ} (s μ : Fin d → ℝ) (m : Fin (d - 1) → ℕ)
     (k : Fin (d - 1)) (θ : ℝ) : ℝ :=
   angularSolHigher (twoPartialAngularNat s m (k.1 - 1)) (partialDunklSum μ k.1)

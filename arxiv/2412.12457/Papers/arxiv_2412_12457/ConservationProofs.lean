@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,20 +11,23 @@ module
 
 public import Papers.arxiv_2412_12457.ConservationLaws
 
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Papers.arxiv_2412_12457.FractionalLeibniz
+
 /-!
-# Proofs of Benjamin–Ono Conservation Laws and Refutation of Printed `\eqref{CQ4}`
+# Proofs of Benjamin–Ono Conservation Laws and Refutation of Printed (28)
 
-This module completes the formalization of Section 5 (`L1916–2059`) and the `\eqref{CQ4}`
-erratum of Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16):
+This module completes the formalization of Section 5 (`L1916–2059`) and the (28)
+coefficient discrepancy of Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16):
 
-1. Conservation of mass (`cqMass_conserved`, `\eqref{CQ1}`) for every `IsBOSolution` with
+1. Conservation of mass (`cqMass_conserved`, (25)) for every `IsBOSolution` with
    `s > N / 2 + 1`.
 2. Conservation of momentum (`cqMomentum_conserved_of_two_le`, `cqMomentum_conserved`,
-   `\eqref{CQ2}`) for every `IsBOSolution` with `s ≥ 2` (automatic whenever `N ≥ 2`).
-3. Conservation of energy (`cqEnergy_conserved_smooth`, `\eqref{CQ3}`) and the repaired fourth
+   (26)) for every `IsBOSolution` with `s ≥ 2` (automatic whenever `N ≥ 2`).
+3. Conservation of energy (`cqEnergy_conserved_smooth`, (27)) and the repaired fourth
    conservation law (`cqH1Repaired_conserved_smooth`, `L2006–2058` with `+ 2 u_x^2`) for smooth
-   solutions with `s > N / 2 + 3` (extended to `s > N / 2 + 1` in `LocalWellPosedness.lean`).
-4. Explicit refutation of the printed fourth conservation law `cqH1Stated` (`\eqref{CQ4}`,
+   solutions with `s > N / 2 + 3` (extended to `s > N / 2 + 1` in `ConservationExtensions.lean`).
+4. Explicit refutation of the printed fourth conservation law `cqH1Stated` ((28),
    `L1831` & `L1877–1880` with `- 3 / 2 u_x^2`): along any smooth solution starting from
    `sinThreeModeWitness s` ($u_0(x) = \sin x + \sin(\sqrt{2}\, x) + \sin((1 + \sqrt{2})\, x)$)
    with frequency vector `sqrtTwoFreq = (1, √2)`, the initial derivative of `cqH1Stated` is
@@ -38,7 +41,7 @@ Formalizes Section 5 (`L1916–2059`) of `arxiv-copy-BO-QP.tex`
 
 ## Formalization Notes
 
-Equations `(24)` (`L1831`) and `\eqref{CQ4}` (`L1877–1880`) print `- 3 / 2 u_x^2` instead of
+Equations `(24)` (`L1831`) and (28) (`L1877–1880`) print `- 3 / 2 u_x^2` instead of
 `+ 2 u_x^2` (`L2006`). `cqH1Repaired_conserved_smooth` establishes conservation of the `+ 2 u_x^2`
 functional (`L2006–2058`), whereas `hasDerivWithinAt_cqH1Stated_sinThreeModeWitness_neg` and
 `cqH1Stated_not_conserved` prove that `cqH1Stated` strictly decreases initially from
@@ -210,7 +213,7 @@ private lemma inner_toL2_mul_derivOp {N : ℕ} {s : ℝ} (hs1 : (N : ℝ) / 2 + 
   change I = -(_ + I) at h1
   linarith
 
-/-! ### Section 1: Mass Conservation (`\eqref{CQ1}`, `L1916–1938`) -/
+/-! ### Section 1: Mass Conservation ((25), `L1916–1938`) -/
 
 /-- Vanishing of the zeroth Fourier mode of the Benjamin–Ono vector field (`L1921–1936`):
 for $s > N/2 + 1$, $\widehat{u u_x + H u_{xx}}(0) = 0$. -/
@@ -245,7 +248,7 @@ theorem coeff_zero_isBOSolution_eq {N : ℕ} {s : ℝ} {hs : (N : ℝ) / 2 + 1 <
   intro t ht
   rw [eq_of_hasDerivWithinAt_Icc_zero hderiv ht, hu.init]
 
-/-- Conservation of mass (`\eqref{CQ1}`, `L1916–1938`): for any `IsBOSolution` with $s > N/2 + 1$,
+/-- Conservation of mass ((25), `L1916–1938`): for any `IsBOSolution` with $s > N/2 + 1$,
 `cqMass (u t) = cqMass u₀` for all $t \in [0, T]$. -/
 theorem cqMass_conserved {N : ℕ} {s : ℝ} {hs : (N : ℝ) / 2 + 1 < s}
     {α : Fin N → ℝ} {u₀ : QPSobolev N s} {T : ℝ} {u : ℝ → QPSobolev N s}
@@ -253,7 +256,7 @@ theorem cqMass_conserved {N : ℕ} {s : ℝ} {hs : (N : ℝ) / 2 + 1 < s}
     ∀ t ∈ Set.Icc 0 T, cqMass (u t) = cqMass u₀ := fun t ht ↦ by
   rw [cqMass_def, cqMass_def, coeff_zero_isBOSolution_eq hu t ht]
 
-/-- `HasAveragedIntegral` form of mass conservation (`\eqref{CQ1}`) for non-resonant $\alpha$. -/
+/-- `HasAveragedIntegral` form of mass conservation ((25)) for non-resonant $\alpha$. -/
 theorem hasAveragedIntegral_cqMass_isBOSolution {N : ℕ} {s : ℝ} {hs : (N : ℝ) / 2 + 1 < s}
     {α : Fin N → ℝ} (hα : IsNonresonant α) {u₀ : QPSobolev N s} {T : ℝ} {u : ℝ → QPSobolev N s}
     (hu : IsBOSolution hs α u₀ T u) :
@@ -261,7 +264,7 @@ theorem hasAveragedIntegral_cqMass_isBOSolution {N : ℕ} {s : ℝ} {hs : (N : �
   rw [← cqMass_conserved hu t ht]
   exact hasAveragedIntegral_cqMass (lt_trans (lt_add_one _) hs) hα (u t)
 
-/-- Averaged-integral conservation of mass (`\eqref{CQ1}`) for non-resonant $\alpha$. -/
+/-- Averaged-integral conservation of mass ((25)) for non-resonant $\alpha$. -/
 theorem averagedIntegral_cqMass_conserved {N : ℕ} {s : ℝ} {hs : (N : ℝ) / 2 + 1 < s}
     {α : Fin N → ℝ} (hα : IsNonresonant α) {u₀ : QPSobolev N s} {T : ℝ} {u : ℝ → QPSobolev N s}
     (hu : IsBOSolution hs α u₀ T u) :
@@ -271,7 +274,7 @@ theorem averagedIntegral_cqMass_conserved {N : ℕ} {s : ℝ} {hs : (N : ℝ) / 
   rw [← cqMass_eq_averagedIntegral hs₀ hα (u t), ← cqMass_eq_averagedIntegral hs₀ hα u₀]
   exact cqMass_conserved hu t ht
 
-/-! ### Section 2: Momentum Conservation (`\eqref{CQ2}`, `L1939–1955`) -/
+/-! ### Section 2: Momentum Conservation ((26), `L1939–1955`) -/
 
 /-- Algebraic vanishing of the $L^2_{qp}$ momentum pairing (`L1943–1946`): for $s > N/2 + 1$
 and $s \ge 2$, $\langle u, F(u) \rangle_{L^2_{qp}} = 0$. -/
@@ -314,7 +317,7 @@ theorem inner_toL2_boVectorField_eq_zero {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2
     simp [boLinear_def]
   rw [hnonlin, hlin, add_zero]
 
-/-- Conservation of momentum (`\eqref{CQ2}`, `L1939–1955`) whenever $s > N/2 + 1$ and $s \ge 2$:
+/-- Conservation of momentum ((26), `L1939–1955`) whenever $s > N/2 + 1$ and $s \ge 2$:
 `cqMomentum _ (u t) = cqMomentum _ u₀` for all $t \in [0, T]$. -/
 theorem cqMomentum_conserved_of_two_le {N : ℕ} {s : ℝ} {hs : (N : ℝ) / 2 + 1 < s}
     (hs2 : 2 ≤ s) {α : Fin N → ℝ} {u₀ : QPSobolev N s} {T : ℝ} {u : ℝ → QPSobolev N s}
@@ -341,7 +344,7 @@ theorem cqMomentum_conserved_of_two_le {N : ℕ} {s : ℝ} {hs : (N : ℝ) / 2 +
   intro t ht
   rw [eq_of_hasDerivWithinAt_Icc_zero hderiv ht, hu.init]
 
-/-- Conservation of momentum (`\eqref{CQ2}`, `L1939–1955`) for $N \ge 2$ and any $s > N/2 + 1$
+/-- Conservation of momentum ((26), `L1939–1955`) for $N \ge 2$ and any $s > N/2 + 1$
 (since $s > N/2 + 1 \ge 2$ automatically). -/
 theorem cqMomentum_conserved {N : ℕ} (hN : 2 ≤ N) {s : ℝ} {hs : (N : ℝ) / 2 + 1 < s}
     {α : Fin N → ℝ} {u₀ : QPSobolev N s} {T : ℝ} {u : ℝ → QPSobolev N s}
@@ -353,7 +356,7 @@ theorem cqMomentum_conserved {N : ℕ} (hN : 2 ≤ N) {s : ℝ} {hs : (N : ℝ) 
   have hs2 : 2 ≤ s := by linarith
   exact cqMomentum_conserved_of_two_le hs2 hu
 
-/-- `HasAveragedIntegral` form of momentum conservation (`\eqref{CQ2}`) for $s \ge 2$ and
+/-- `HasAveragedIntegral` form of momentum conservation ((26)) for $s \ge 2$ and
 non-resonant $\alpha$. -/
 theorem hasAveragedIntegral_cqMomentum_isBOSolution_of_two_le {N : ℕ} {s : ℝ}
     {hs : (N : ℝ) / 2 + 1 < s} (hs2 : 2 ≤ s) {α : Fin N → ℝ} (hα : IsNonresonant α)
@@ -365,7 +368,7 @@ theorem hasAveragedIntegral_cqMomentum_isBOSolution_of_two_le {N : ℕ} {s : ℝ
   rw [← cqMomentum_conserved_of_two_le hs2 hu t ht]
   exact hasAveragedIntegral_cqMomentum (lt_trans (lt_add_one _) hs) hα (u t)
 
-/-- `HasAveragedIntegral` form of momentum conservation (`\eqref{CQ2}`) for $N \ge 2$,
+/-- `HasAveragedIntegral` form of momentum conservation ((26)) for $N \ge 2$,
 $s > N/2 + 1$, and non-resonant $\alpha$. -/
 theorem hasAveragedIntegral_cqMomentum_isBOSolution {N : ℕ} (hN : 2 ≤ N) {s : ℝ}
     {hs : (N : ℝ) / 2 + 1 < s} {α : Fin N → ℝ} (hα : IsNonresonant α)
@@ -377,7 +380,7 @@ theorem hasAveragedIntegral_cqMomentum_isBOSolution {N : ℕ} (hN : 2 ≤ N) {s 
   have hs2 : 2 ≤ s := by linarith
   exact hasAveragedIntegral_cqMomentum_isBOSolution_of_two_le hs2 hα hu
 
-/-- Averaged-integral conservation of momentum (`\eqref{CQ2}`) for $s \ge 2$ and
+/-- Averaged-integral conservation of momentum ((26)) for $s \ge 2$ and
 non-resonant $\alpha$. -/
 theorem averagedIntegral_cqMomentum_conserved_of_two_le {N : ℕ} {s : ℝ}
     {hs : (N : ℝ) / 2 + 1 < s} (hs2 : 2 ≤ s) {α : Fin N → ℝ} (hα : IsNonresonant α)
@@ -390,7 +393,7 @@ theorem averagedIntegral_cqMomentum_conserved_of_two_le {N : ℕ} {s : ℝ}
   rw [← cqMomentum_eq_averagedIntegral hs₀ hα (u t), ← cqMomentum_eq_averagedIntegral hs₀ hα u₀]
   exact cqMomentum_conserved_of_two_le hs2 hu t ht
 
-/-- Averaged-integral conservation of momentum (`\eqref{CQ2}`) for $N \ge 2$, $s > N/2 + 1$,
+/-- Averaged-integral conservation of momentum ((26)) for $N \ge 2$, $s > N/2 + 1$,
 and non-resonant $\alpha$. -/
 theorem averagedIntegral_cqMomentum_conserved {N : ℕ} (hN : 2 ≤ N) {s : ℝ}
     {hs : (N : ℝ) / 2 + 1 < s} {α : Fin N → ℝ} (hα : IsNonresonant α)
@@ -402,9 +405,9 @@ theorem averagedIntegral_cqMomentum_conserved {N : ℕ} (hN : 2 ≤ N) {s : ℝ}
   have hs2 : 2 ≤ s := by linarith
   exact averagedIntegral_cqMomentum_conserved_of_two_le hs2 hα hu
 
-/-! ### Section 3: Energy Conservation (`\eqref{CQ3}`, `L1956–1996`) -/
+/-! ### Section 3: Energy Conservation ((27), `L1956–1996`) -/
 
-/-- Algebraic cancellation of the gradient pairing for the energy `\eqref{CQ3}` (`L1973–1995`):
+/-- Algebraic cancellation of the gradient pairing for the energy (27) (`L1973–1995`):
 for $s > N/2 + 3$, $\langle u^2 + 2 H u_x, u u_x + H u_{xx} \rangle_{L^2_{qp}} = 0$. -/
 theorem inner_cqEnergy_grad_boVectorField_eq_zero {N : ℕ} {s : ℝ}
     (hs3 : (N : ℝ) / 2 + 3 < s) (α : Fin N → ℝ) (u : QPSobolev N s) :
@@ -470,7 +473,7 @@ theorem inner_cqEnergy_grad_boVectorField_eq_zero {N : ℕ} {s : ℝ}
     real_inner_smul_left]
   linarith [h1, h2, hcross]
 
-/-- Time derivative of the energy `cqEnergy` (`\eqref{CQ3}`) along any smooth `IsBOSolution`
+/-- Time derivative of the energy `cqEnergy` ((27)) along any smooth `IsBOSolution`
 ($s > N/2 + 3$) vanishes on `[0, T]`. -/
 theorem hasDerivWithinAt_cqEnergy_of_isBOSolution {N : ℕ} {s : ℝ}
     (hs3 : (N : ℝ) / 2 + 3 < s) {hs : (N : ℝ) / 2 + 1 < s}
@@ -546,7 +549,7 @@ theorem hasDerivWithinAt_cqEnergy_of_isBOSolution {N : ℕ} {s : ℝ}
   · ext τ; rw [← cqEnergy_castLE hs₂ hs hle₂ α (u τ), cqEnergy_def]; rfl
   · exact hd0.symm
 
-/-- Conservation of energy (`\eqref{CQ3}`, `L1956–1996`) for smooth `IsBOSolution` ($s > N/2 + 3$):
+/-- Conservation of energy ((27), `L1956–1996`) for smooth `IsBOSolution` ($s > N/2 + 3$):
 `cqEnergy hs α (u t) = cqEnergy hs α u₀` for all $t \in [0, T]$. -/
 theorem cqEnergy_conserved_smooth {N : ℕ} {s : ℝ} (hs3 : (N : ℝ) / 2 + 3 < s)
     {hs : (N : ℝ) / 2 + 1 < s} {α : Fin N → ℝ} {u₀ : QPSobolev N s} {T : ℝ}
@@ -555,7 +558,7 @@ theorem cqEnergy_conserved_smooth {N : ℕ} {s : ℝ} (hs3 : (N : ℝ) / 2 + 3 <
   rw [eq_of_hasDerivWithinAt_Icc_zero (hasDerivWithinAt_cqEnergy_of_isBOSolution hs3 hu) ht,
     hu.init]
 
-/-- `HasAveragedIntegral` form of energy conservation (`\eqref{CQ3}`) for smooth solutions
+/-- `HasAveragedIntegral` form of energy conservation ((27)) for smooth solutions
 ($s > N/2 + 3$) and non-resonant $\alpha$. -/
 theorem hasAveragedIntegral_cqEnergy_isBOSolution {N : ℕ} {s : ℝ} (hs3 : (N : ℝ) / 2 + 3 < s)
     {hs : (N : ℝ) / 2 + 1 < s} {α : Fin N → ℝ} (hα : IsNonresonant α) {u₀ : QPSobolev N s}
@@ -568,7 +571,7 @@ theorem hasAveragedIntegral_cqEnergy_isBOSolution {N : ℕ} {s : ℝ} (hs3 : (N 
   rw [← cqEnergy_conserved_smooth hs3 hu t ht]
   exact hasAveragedIntegral_cqEnergy hs hα (u t)
 
-/-- Averaged-integral conservation of energy (`\eqref{CQ3}`) for smooth solutions ($s > N/2 + 3$)
+/-- Averaged-integral conservation of energy ((27)) for smooth solutions ($s > N/2 + 3$)
 and non-resonant $\alpha$. -/
 theorem averagedIntegral_cqEnergy_conserved_smooth {N : ℕ} {s : ℝ} (hs3 : (N : ℝ) / 2 + 3 < s)
     {hs : (N : ℝ) / 2 + 1 < s} {α : Fin N → ℝ} (hα : IsNonresonant α) {u₀ : QPSobolev N s}
@@ -582,7 +585,7 @@ theorem averagedIntegral_cqEnergy_conserved_smooth {N : ℕ} {s : ℝ} (hs3 : (N
   rw [← cqEnergy_eq_averagedIntegral hs hα (u t), ← cqEnergy_eq_averagedIntegral hs hα u₀]
   exact cqEnergy_conserved_smooth hs3 hu t ht
 
-/-! ### Section 4: Repaired Fourth Conservation Law (`\eqref{CQ4}` with `+ 2 u_x^2`) -/
+/-! ### Section 4: Repaired Fourth Conservation Law ((28) with `+ 2 u_x^2`) -/
 
 /-- Algebraic cancellation of the gradient pairing for the repaired fourth conservation law
 (`L2006–2058`): for $s > N/2 + 3$, non-resonant $\alpha$, and $u \in H^s_{qp}$,
@@ -937,7 +940,7 @@ theorem averagedIntegral_cqH1Repaired_conserved_smooth {N : ℕ} {s : ℝ}
     ← cqH1Repaired_eq_averagedIntegral hs hα u₀]
   exact cqH1Repaired_conserved_smooth hs3 hα hu t ht
 
-/-! ### Section 5: Refutation of Printed `\eqref{CQ4}` (`- 3 / 2 u_x^2`, `L1831` & `L1877–1880`) -/
+/-! ### Section 5: Refutation of Printed (28) (`- 3 / 2 u_x^2`, `L1831` & `L1877–1880`) -/
 
 /-- Six-mode lattice support `{(±1, 0), (0, ±1), (±1, ±1)}` of
 $u_0(x) = \sin x + \sin(\sqrt{2}\, x) + \sin((1 + \sqrt{2})\, x)$. -/
@@ -1231,7 +1234,7 @@ theorem hasDerivWithinAt_norm_derivOp_sinThreeModeWitness {s T : ℝ}
   · exact hderiv_val.symm
 
 /-- Strictly negative initial derivative of the printed fourth functional `cqH1Stated`
-(`\eqref{CQ4}`, `L1831` & `L1877–1880`) at `t = 0` along any smooth `IsBOSolution` from
+((28), `L1831` & `L1877–1880`) at `t = 0` along any smooth `IsBOSolution` from
 `sinThreeModeWitness s`: the derivative equals `-(21 / 4) * (2 + √2) < 0`. -/
 theorem hasDerivWithinAt_cqH1Stated_sinThreeModeWitness_neg {s T : ℝ}
     (hs3 : (2 : ℝ) / 2 + 3 < s) (hT : 0 < T) {u : ℝ → QPSobolev 2 s}
@@ -1256,7 +1259,7 @@ theorem hasDerivWithinAt_cqH1Stated_sinThreeModeWitness_neg {s T : ℝ}
   · ext τ; exact cqH1Stated_eq_sub hs sqrtTwoFreq (u τ)
   · exact hd.symm
 
-/-- Refutation of the printed fourth conservation law `\eqref{CQ4}` (`L1831` & `L1877–1880`):
+/-- Refutation of the printed fourth conservation law (28) (`L1831` & `L1877–1880`):
 for every $s > 4$, $T > 0$, and smooth `IsBOSolution` starting at `sinThreeModeWitness s` with
 $\alpha = (1, \sqrt{2})$, there exists $t \in (0, T)$ at which
 `cqH1Stated hs sqrtTwoFreq (u t) < cqH1Stated hs sqrtTwoFreq (sinThreeModeWitness s)`. -/

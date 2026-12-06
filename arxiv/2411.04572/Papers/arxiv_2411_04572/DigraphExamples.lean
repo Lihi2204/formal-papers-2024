@@ -37,16 +37,16 @@ digraph under standard Lean axioms.
   `isAllowedContractible_completeDigraph`, `isDFlContractible_completeDigraph_iff`,
   `isAllowedContractible_compassDigraph`, `not_isDFlContractible_compassDigraph`.
 
-## Source correspondence & errata
+## Source correspondence
 
-- `ms.tex`, Section 5.3 (`\label{sec:examples}`, lines 1910–2347).
-- Errata: Proposition 5.24 (`ms.tex` lines 2043–2067) omits finiteness of `V`, whereas Section 2.2
-  (`ms.tex` line 309) permits infinite digraphs; `natRayDigraph` is an infinite oriented
-  pseudo-tree that is neither `sysAllowed`- nor `sysDFl`-contractible. Adding `[Finite V]` recovers
-  the sharp valid theorem.
+- `ms.tex`, Section 5.3 (`sec:examples`, lines 1910–2347).
+- Formalization note: Proposition 5.24 (`ms.tex` lines 2043–2067) omits finiteness of `V`,
+  whereas Section 2.2 (`ms.tex` line 309) permits infinite digraphs; `natRayDigraph` is an infinite
+  oriented pseudo-tree that is neither `sysAllowed`- nor `sysDFl`-contractible. Adding
+  `[Finite V]` recovers the sharp valid theorem.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -66,22 +66,24 @@ theorem isWeakDigraphMap_induce_val {V : Type u} (G : Digraph V) (A : Set V) :
   (isStrongDigraphMap_induce_val G A).isWeakDigraphMap
 
 /-- Bundled `WkDgr` object associated to an induced subgraph `G.induce A` of a loopless digraph. -/
-def induceWkDgr {V : Type u} {G : Digraph V} (hG : G.IsLoopless) (A : Set V) : WkDgr.{u} :=
+@[expose] def induceWkDgr {V : Type u} {G : Digraph V} (hG : G.IsLoopless) (A : Set V) :
+    WkDgr.{u} :=
   ⟨A, G.induce A, hG.induce A⟩
 /-- Canonical `WkDgr` inclusion morphism from `induceWkDgr hG A` into `WkDgr.mk V G hG`. -/
-def induceWkIncl {V : Type u} {G : Digraph V} (hG : G.IsLoopless) (A : Set V) :
+@[expose] def induceWkIncl {V : Type u} {G : Digraph V} (hG : G.IsLoopless) (A : Set V) :
     induceWkDgr hG A ⟶ WkDgr.mk V G hG := ⟨Subtype.val, isWeakDigraphMap_induce_val G A⟩
 /-- Bundled `TcDgr` object associated to an induced subgraph `G.induce A` of a loopless digraph. -/
-def induceTcDgr {V : Type u} {G : Digraph V} (hG : G.IsLoopless) (A : Set V) : TcDgr.{u} :=
+@[expose] def induceTcDgr {V : Type u} {G : Digraph V} (hG : G.IsLoopless) (A : Set V) :
+    TcDgr.{u} :=
   ⟨A, G.induce A, hG.induce A⟩
 /-- Canonical `TcDgr` inclusion morphism from `induceTcDgr hG A` into `TcDgr.mk V G hG`. -/
-def induceTcIncl {V : Type u} {G : Digraph V} (hG : G.IsLoopless) (A : Set V) :
+@[expose] def induceTcIncl {V : Type u} {G : Digraph V} (hG : G.IsLoopless) (A : Set V) :
     induceTcDgr hG A ⟶ TcDgr.mk V G hG :=
   ⟨Subtype.val, isTriangleCollapsingDigraphMap_induce_val hG A⟩
 /-- The one-vertex loopless digraph `{*}` in `WkDgr.{u}`. -/
-def pointWkDgr : WkDgr.{u} := ⟨ULift.{u} Unit, ⊥, fun _ h ↦ h⟩
+@[expose] def pointWkDgr : WkDgr.{u} := ⟨ULift.{u} Unit, ⊥, fun _ h ↦ h⟩
 /-- The one-vertex loopless digraph `{*}` in `TcDgr.{u}`. -/
-def pointTcDgr : TcDgr.{u} := ⟨ULift.{u} Unit, ⊥, fun _ h ↦ h⟩
+@[expose] def pointTcDgr : TcDgr.{u} := ⟨ULift.{u} Unit, ⊥, fun _ h ↦ h⟩
 @[simp] theorem tcDgrToWkDgr_obj_pointTcDgr :
     tcDgrToWkDgr.obj pointTcDgr.{u} = pointWkDgr.{u} := rfl
 
@@ -163,9 +165,9 @@ theorem IsAllowedContractible.isZero_homology_succ (𝔽 : Type v) [Field 𝔽] 
   exact isZero_osc_homology_of_card_le 𝔽 (dFl (⊥ : Digraph (ULift.{u} Unit))) (by simp)
 
 /-- A weak digraph map `r : V → A` onto `G.induce A` fixing every vertex of `A`. -/
-def IsDigraphRetraction {V : Type u} (G : Digraph V) (A : Set V) (r : V → A) : Prop :=
+@[expose] def IsDigraphRetraction {V : Type u} (G : Digraph V) (A : Set V) (r : V → A) : Prop :=
   IsWeakDigraphMap G (G.induce A) r ∧ ∀ a : A, r a.1 = a
-@[simp, grind =] theorem isDigraphRetraction_iff {V : Type u} {G : Digraph V} {A : Set V}
+@[grind =] theorem isDigraphRetraction_iff {V : Type u} {G : Digraph V} {A : Set V}
     {r : V → A} :
     IsDigraphRetraction G A r ↔ IsWeakDigraphMap G (G.induce A) r ∧ ∀ a : A, r a.1 = a := .rfl
 /-- A retraction `r : V → A` whose composition with `A ↪ V` is `sysAllowed`-homotopic to `𝟙 G`. -/
@@ -174,7 +176,7 @@ def IsAllowedDeformationRetraction {V : Type u} {G : Digraph V} (hG : G.IsLoople
   ∃ hr : IsDigraphRetraction G A r,
     sysAllowed.Homotopic ((⟨r, hr.1⟩ : WkDgr.mk V G hG ⟶ induceWkDgr hG A) ≫ induceWkIncl hG A)
       (𝟙 (WkDgr.mk V G hG))
-@[simp, grind =] theorem isAllowedDeformationRetraction_iff {V : Type u} {G : Digraph V}
+@[grind =] theorem isAllowedDeformationRetraction_iff {V : Type u} {G : Digraph V}
     {hG : G.IsLoopless} {A : Set V} {r : V → A} :
     IsAllowedDeformationRetraction hG A r ↔ ∃ hr : IsDigraphRetraction G A r,
       sysAllowed.Homotopic ((⟨r, hr.1⟩ : WkDgr.mk V G hG ⟶ induceWkDgr hG A) ≫ induceWkIncl hG A)
@@ -186,7 +188,7 @@ def IsDFlDeformationRetraction {V : Type u} {G : Digraph V} (hG : G.IsLoopless) 
   ∃ hr : IsTriangleCollapsingDigraphMap G (G.induce A) r, (∀ a : A, r a.1 = a) ∧
     sysDFl.Homotopic ((⟨r, hr⟩ : TcDgr.mk V G hG ⟶ induceTcDgr hG A) ≫ induceTcIncl hG A)
       (𝟙 (TcDgr.mk V G hG))
-@[simp, grind =] theorem isDFlDeformationRetraction_iff {V : Type u} {G : Digraph V}
+@[grind =] theorem isDFlDeformationRetraction_iff {V : Type u} {G : Digraph V}
     {hG : G.IsLoopless} {A : Set V} {r : V → A} :
     IsDFlDeformationRetraction hG A r ↔ ∃ hr : IsTriangleCollapsingDigraphMap G (G.induce A) r,
       (∀ a : A, r a.1 = a) ∧ sysDFl.Homotopic
@@ -241,7 +243,7 @@ def ConesReciprocalEdge {V : Type u} (G : Digraph V) (w v₀ v₁ : V) : Prop :=
     ConesReciprocalEdge G w v₀ v₁ ↔ (G.Adj w v₀ ∧ G.Adj w v₁) ∨ (G.Adj v₀ w ∧ G.Adj v₁ w) := .rfl
 
 /-- Single-vertex retraction `V → {a}ᶜ` sending `a ↦ b₀` and fixing every vertex `x ≠ a`. -/
-noncomputable def retractVertexTo {V : Type u} (a b₀ : V) (hb₀ : b₀ ≠ a) (x : V) :
+@[expose] noncomputable def retractVertexTo {V : Type u} (a b₀ : V) (hb₀ : b₀ ≠ a) (x : V) :
     ({a}ᶜ : Set V) := by classical exact if hx : x = a then ⟨b₀, hb₀⟩ else ⟨x, hx⟩
 lemma retractVertexTo_def {V : Type u} (a b₀ : V) (hb₀ : b₀ ≠ a) (x : V) :
     retractVertexTo a b₀ hb₀ x =
@@ -344,7 +346,7 @@ theorem isDFlDeformationRetraction_retractVertexTo {V : Type u} {G : Digraph V}
 
 /-- A simple digraph `G` is a pseudo-tree if it is loopless and its inclusive underlying undirected
 simple graph is a tree. -/
-def IsPseudoTree {V : Type u} (G : Digraph V) : Prop :=
+@[expose] def IsPseudoTree {V : Type u} (G : Digraph V) : Prop :=
   G.IsLoopless ∧ G.toSimpleGraphInclusive.IsTree
 @[simp, grind =] theorem isPseudoTree_iff {V : Type u} {G : Digraph V} :
     IsPseudoTree G ↔ G.IsLoopless ∧ G.toSimpleGraphInclusive.IsTree := .rfl
@@ -389,7 +391,7 @@ theorem IsPseudoTree.isTriangleCollapsingDigraphMap_iff_isWeakDigraphMap {V : Ty
   rw [isTriangleCollapsingDigraphMap_iff, hG.dFl_simplices_two_eq_empty]; simp
 
 /-- Infinite oriented ray digraph `0 → 1 → 2 → ⋯` on `ULift.{u} ℕ`. -/
-def natRayDigraph : Digraph (ULift.{u} ℕ) where Adj x y := y.down = x.down + 1
+@[expose] def natRayDigraph : Digraph (ULift.{u} ℕ) where Adj x y := y.down = x.down + 1
 lemma natRayDigraph_def :
     natRayDigraph.{u} = ⟨fun x y : ULift.{u} ℕ ↦ y.down = x.down + 1⟩ := rfl
 @[simp, grind =] theorem natRayDigraph_adj {x y : ULift.{u} ℕ} :
@@ -583,19 +585,19 @@ theorem IsPseudoTree.isDFlContractible_iff_isOriented {V : Type u} [Finite V] {G
 
 /-- A vertex `v₀` is a star centre of `G` if `G.Adj v₀ v` holds for every `v ≠ v₀`. -/
 def IsStarCentre {V : Type u} (G : Digraph V) (v₀ : V) : Prop := ∀ v : V, v ≠ v₀ → G.Adj v₀ v
-@[simp, grind =] theorem isStarCentre_iff {V : Type u} {G : Digraph V} {v₀ : V} :
+@[grind =] theorem isStarCentre_iff {V : Type u} {G : Digraph V} {v₀ : V} :
     IsStarCentre G v₀ ↔ ∀ v : V, v ≠ v₀ → G.Adj v₀ v := .rfl
 /-- A digraph `G` is star-like if it admits at least one star centre. -/
 def IsStarLike {V : Type u} (G : Digraph V) : Prop := ∃ v₀ : V, IsStarCentre G v₀
-@[simp, grind =] theorem isStarLike_iff {V : Type u} {G : Digraph V} :
+@[grind =] theorem isStarLike_iff {V : Type u} {G : Digraph V} :
     IsStarLike G ↔ ∃ v₀ : V, IsStarCentre G v₀ := .rfl
 /-- A vertex `v₀` is an inverted star centre of `G` if `G.Adj v v₀` holds for every `v ≠ v₀`. -/
 def IsInverseStarCentre {V : Type u} (G : Digraph V) (v₀ : V) : Prop := ∀ v : V, v ≠ v₀ → G.Adj v v₀
-@[simp, grind =] theorem isInverseStarCentre_iff {V : Type u} {G : Digraph V} {v₀ : V} :
+@[grind =] theorem isInverseStarCentre_iff {V : Type u} {G : Digraph V} {v₀ : V} :
     IsInverseStarCentre G v₀ ↔ ∀ v : V, v ≠ v₀ → G.Adj v v₀ := .rfl
 /-- A digraph `G` is inverse star-like if it admits at least one inverted star centre. -/
 def IsInverseStarLike {V : Type u} (G : Digraph V) : Prop := ∃ v₀ : V, IsInverseStarCentre G v₀
-@[simp, grind =] theorem isInverseStarLike_iff {V : Type u} {G : Digraph V} :
+@[grind =] theorem isInverseStarLike_iff {V : Type u} {G : Digraph V} :
     IsInverseStarLike G ↔ ∃ v₀ : V, IsInverseStarCentre G v₀ := .rfl
 private lemma isDFlContractible_induce_singleton {V : Type u} {G : Digraph V} (hG : G.IsLoopless)
     (v₀ : V) : IsDFlContractible (induceTcDgr hG {v₀}) :=

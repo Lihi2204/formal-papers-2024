@@ -46,10 +46,10 @@ Ashwin, Newman, and Römer (`arXiv:2405.11680v1`).
   lower-branch statement holds throughout $S^- \setminus \{(\beta^*, 0)\}$
   (`fiberLE_lowerMeasure_neg`), as established in Appendix A.9.
 * See `not_isUniformlyAttracted_Ici_critPt_upperAttr_two_zero` and
-  `README.md#formalization-notes` for Lemma A.2 at $n = 0$.
+  `README.md#formalization-notes` for Lemma 2 at $n = 0$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric Set Topology
 open scoped BoundedContinuousFunction ENNReal Topology
@@ -64,10 +64,10 @@ noncomputable def thetaAddPi (θ : Theta) : Theta :=
   ⟨fun k ↦ θ.1 k + circlePi, fun k ↦ by rw [triplingMap_add_circlePi, θ.2 k]⟩
 
 lemma thetaAddPi_def (θ : Theta) : thetaAddPi θ =
-    ⟨fun k ↦ θ.1 k + circlePi, fun k ↦ by rw [triplingMap_add_circlePi, θ.2 k]⟩ := rfl
+    ⟨fun k ↦ θ.1 k + circlePi, fun k ↦ by rw [triplingMap_add_circlePi, θ.2 k]⟩ := by rfl
 
 @[simp, grind =] lemma thetaAddPi_apply_val (θ : Theta) (k : ℤ) :
-    (thetaAddPi θ).1 k = θ.1 k + circlePi := rfl
+    (thetaAddPi θ).1 k = θ.1 k + circlePi := by rfl
 
 @[simp] lemma thetaAddPi_thetaAddPi (θ : Theta) : thetaAddPi (thetaAddPi θ) = θ := by
   ext k; simp [add_assoc]
@@ -77,8 +77,8 @@ lemma thetaAddPi_def (θ : Theta) : thetaAddPi θ =
 
 @[fun_prop] lemma measurable_thetaAddPi : Measurable thetaAddPi := continuous_thetaAddPi.measurable
 
-lemma thetaAddPi_semiconj_thetaShift : Semiconj thetaAddPi thetaShift thetaShift :=
-  fun _ ↦ by ext _; rfl
+lemma thetaAddPi_semiconj_thetaShift : Semiconj thetaAddPi thetaShift thetaShift := fun θ ↦ by
+  ext k; simp [thetaAddPi_apply_val, thetaShift_apply_val]
 
 /-- `thetaAddPi` preserves the natural extension measure $\tilde{\mathbb{P}}$. -/
 theorem measurePreserving_thetaAddPi :
@@ -97,21 +97,23 @@ on $S^-$ (Appendix A.9). -/
 noncomputable def lowerGraph (α β σ : ℝ) (θ : Theta) : ℝ := -upperGraph α (-β) σ (thetaAddPi θ)
 
 lemma lowerGraph_def (α β σ : ℝ) (θ : Theta) :
-    lowerGraph α β σ θ = -upperGraph α (-β) σ (thetaAddPi θ) := rfl
+    lowerGraph α β σ θ = -upperGraph α (-β) σ (thetaAddPi θ) := by rfl
 
 @[fun_prop] lemma measurable_lowerGraph (α β σ : ℝ) : Measurable (lowerGraph α β σ) :=
   ((measurable_upperGraph α (-β) σ).comp measurable_thetaAddPi).neg
 
 /-- Lower graph map $\Pi^-_{\beta,\sigma}(\boldsymbol{\theta}) =
 (a^-_{\beta,\sigma}(\boldsymbol{\theta}), \theta_0)$. -/
+@[expose]
 noncomputable def lowerMap (α β σ : ℝ) (θ : Theta) : ℝ × Circle2Pi := (lowerGraph α β σ θ, θ.1 0)
 
-lemma lowerMap_def (α β σ : ℝ) (θ : Theta) : lowerMap α β σ θ = (lowerGraph α β σ θ, θ.1 0) := rfl
+lemma lowerMap_def (α β σ : ℝ) (θ : Theta) : lowerMap α β σ θ = (lowerGraph α β σ θ, θ.1 0) :=
+  by rfl
 
 @[simp, grind =] lemma lowerMap_fst (α β σ : ℝ) (θ : Theta) :
-    (lowerMap α β σ θ).1 = lowerGraph α β σ θ := rfl
+    (lowerMap α β σ θ).1 = lowerGraph α β σ θ := by rfl
 
-@[simp, grind =] lemma lowerMap_snd (α β σ : ℝ) (θ : Theta) : (lowerMap α β σ θ).2 = θ.1 0 := rfl
+@[simp, grind =] lemma lowerMap_snd (α β σ : ℝ) (θ : Theta) : (lowerMap α β σ θ).2 = θ.1 0 := by rfl
 
 @[fun_prop] lemma measurable_lowerMap (α β σ : ℝ) : Measurable (lowerMap α β σ) :=
   (measurable_lowerGraph α β σ).prodMk (continuous_thetaProj 0).measurable
@@ -122,7 +124,7 @@ noncomputable def lowerMeasure (α β σ : ℝ) : ProbabilityMeasure (ℝ × Cir
   (upperMeasure α (-β) σ).map conjInvolution
 
 lemma lowerMeasure_def (α β σ : ℝ) :
-    lowerMeasure α β σ = (upperMeasure α (-β) σ).map conjInvolution := rfl
+    lowerMeasure α β σ = (upperMeasure α (-β) σ).map conjInvolution := by rfl
 
 @[simp, grind =] lemma coe_lowerMeasure (α β σ : ℝ) :
     (lowerMeasure α β σ : Measure (ℝ × Circle2Pi)) =
@@ -132,10 +134,11 @@ lemma lowerMeasure_def (α β σ : ℝ) :
 /-- The compact invariant lower-branch attractor
 $\mathcal{A}^-_{\beta,\sigma} = \iota(\mathcal{A}^+_{-\beta,\sigma}) \subseteq
 \mathbb{R} \times \mathbb{S}^1$. -/
+@[expose]
 noncomputable def lowerAttr (α β σ : ℝ) : Set (ℝ × Circle2Pi) :=
   conjInvolution '' upperAttr α (-β) σ
 
-lemma lowerAttr_def (α β σ : ℝ) : lowerAttr α β σ = conjInvolution '' upperAttr α (-β) σ := rfl
+lemma lowerAttr_def (α β σ : ℝ) : lowerAttr α β σ = conjInvolution '' upperAttr α (-β) σ := by rfl
 
 @[simp, grind =] lemma mem_lowerAttr_iff {α β σ : ℝ} {p : ℝ × Circle2Pi} :
     p ∈ lowerAttr α β σ ↔ conjInvolution p ∈ upperAttr α (-β) σ := by
@@ -143,8 +146,9 @@ lemma lowerAttr_def (α β σ : ℝ) : lowerAttr α β σ = conjInvolution '' up
   exact ⟨by rintro ⟨q, hq, rfl⟩; simpa using hq, fun hq ↦ ⟨conjInvolution p, hq, by simp⟩⟩
 
 lemma conjInvolution_upperMap_thetaAddPi (α β σ : ℝ) (θ : Theta) :
-    conjInvolution (upperMap α (-β) σ (thetaAddPi θ)) = lowerMap α β σ θ :=
-  Prod.ext rfl (by simp [upperMap_def, conjInvolution_apply, add_assoc])
+    conjInvolution (upperMap α (-β) σ (thetaAddPi θ)) = lowerMap α β σ θ := by
+  rw [upperMap_def, conjInvolution_apply, lowerMap_def, lowerGraph_def]
+  simp [add_assoc]
 
 lemma lowerAttr_eq_range_lowerMap (α β σ : ℝ) :
     lowerAttr α β σ = lowerMap α β σ '' Set.univ := by
@@ -206,8 +210,10 @@ theorem lowerGraph_thetaShift {α : ℝ} (hα : 0 < α) (β σ : ℝ) (θ : Thet
 /-- Factor semiconjugacy $\Pi^-_{\beta,\sigma} \circ \tilde{g} =
 G_{\beta,\sigma} \circ \Pi^-_{\beta,\sigma}$. -/
 theorem semiconj_lowerMap {α : ℝ} (hα : 0 < α) (β σ : ℝ) :
-    Semiconj (lowerMap α β σ) thetaShift (skewMap α β σ) :=
-  fun θ ↦ Prod.ext (lowerGraph_thetaShift hα β σ θ) (θ.2 0).symm
+    Semiconj (lowerMap α β σ) thetaShift (skewMap α β σ) := fun θ ↦ by
+  rw [lowerMap_def, lowerMap_def, skewMap_def]
+  exact Prod.ext (lowerGraph_thetaShift hα β σ θ)
+    (by simpa [thetaShift_apply_val] using (θ.2 0).symm)
 
 /-- Ergodicity of $\mu^-_{\beta,\sigma}$ under $G_{\beta,\sigma}$. -/
 theorem ergodic_lowerMeasure {α : ℝ} (hα : 0 < α) (β σ : ℝ) :
@@ -249,10 +255,10 @@ noncomputable def lowerAttrCompacts {α : ℝ} (hα : 1 < α) (p : regionSMinus 
 
 lemma lowerAttrCompacts_def {α : ℝ} (hα : 1 < α) (p : regionSMinus α) :
     lowerAttrCompacts hα p = ⟨⟨lowerAttr α p.1.1 p.1.2, (isInvariantSet_lowerAttr hα p.2).2.1⟩,
-      (isInvariantSet_lowerAttr hα p.2).1⟩ := rfl
+      (isInvariantSet_lowerAttr hα p.2).1⟩ := by rfl
 
 @[simp, grind =] lemma coe_lowerAttrCompacts {α : ℝ} (hα : 1 < α) (p : regionSMinus α) :
-    (lowerAttrCompacts hα p : Set (ℝ × Circle2Pi)) = lowerAttr α p.1.1 p.1.2 := rfl
+    (lowerAttrCompacts hα p : Set (ℝ × Circle2Pi)) = lowerAttr α p.1.1 p.1.2 := by rfl
 
 /-- Hausdorff-metric continuity of $(\beta, \sigma) \mapsto \mathcal{A}^-_{\beta,\sigma}$ on
 $S^-$. -/
@@ -262,7 +268,8 @@ theorem continuous_lowerAttrCompacts {α : ℝ} (hα : 1 < α) :
     conjInvolution q) (conjInvolution.continuous.comp continuous_snd)
     ((continuous_upperAttrCompacts hα).comp (((continuous_fst.comp
       continuous_subtype_val).neg.prodMk (continuous_snd.comp continuous_subtype_val)).subtype_mk
-      fun p ↦ paramReflect_mem_regionSPlus_iff.mpr p.2))).congr fun p ↦ by ext q; rfl
+      fun p ↦ paramReflect_mem_regionSPlus_iff.mpr p.2))).congr fun p ↦ by
+        ext q; simp [lowerAttr_def]
 
 /-- Vertical range containment $a^-_{\beta,\sigma}(\boldsymbol{\theta}) \in
 [a^-_{\beta-\sigma}, a^-_{\beta+\sigma}]$ on $S^-$. -/
@@ -322,7 +329,8 @@ theorem lowerAttr_inter_unforcedAttrMinus_sub {α β σ : ℝ} (hα : 1 < α)
     lowerAttr α β σ ∩ ({unforcedAttrMinus α (β - σ)} ×ˢ Set.univ) =
       {(unforcedAttrMinus α (β - σ), circlePi)} := by
   rw [lowerAttr_eq_range_lowerMap]
-  exact inter_endpoint_eq_singleton (lowerGraph_constCirclePiTheta hα hp) rfl fun _ h ↦
+  exact inter_endpoint_eq_singleton (lowerGraph_constCirclePiTheta hα hp)
+    (constCirclePiTheta_apply 0) fun _ h ↦
     (unforcedAttrMinus_sub_lt_lowerGraph_of_ne_circlePi hα hp hσ h).ne'
 
 /-- For $(\beta, \sigma) \in S^-$ with $\sigma > 0$, $\mathcal{A}^-_{\beta,\sigma} \cap
@@ -332,7 +340,8 @@ theorem lowerAttr_inter_unforcedAttrMinus_add {α β σ : ℝ} (hα : 1 < α)
     lowerAttr α β σ ∩ ({unforcedAttrMinus α (β + σ)} ×ˢ Set.univ) =
       {(unforcedAttrMinus α (β + σ), 0)} := by
   rw [lowerAttr_eq_range_lowerMap]
-  exact inter_endpoint_eq_singleton (lowerGraph_constZeroTheta hα hp) rfl fun _ h ↦
+  exact inter_endpoint_eq_singleton (lowerGraph_constZeroTheta hα hp)
+    (constZeroTheta_apply 0) fun _ h ↦
     (lowerGraph_lt_unforcedAttrMinus_add_of_ne_zero hα hp hσ h).ne
 
 theorem isPosInvariantSet_lowerAttr_inter_zero {α β σ : ℝ} (hα : 1 < α)
@@ -348,8 +357,9 @@ theorem isPosInvariantSet_lowerAttr_inter_circlePi {α β σ : ℝ} (hα : 1 < �
 lemma conjInvolution_skewMap_iterate (α β σ : ℝ) (n : ℕ) (x : ℝ) (θ : Circle2Pi) :
     (skewMap α β σ)^[n] (x, θ) =
       conjInvolution ((skewMap α (-β) σ)^[n] (-x, θ + circlePi)) := by
-  have hc : conjInvolution (-x, θ + circlePi) = (x, θ) :=
-    Prod.ext (neg_neg x) (by simp [conjInvolution_apply, add_assoc])
+  have hc : conjInvolution (-x, θ + circlePi) = (x, θ) := by
+    rw [conjInvolution_apply]
+    exact Prod.ext (neg_neg x) (by simp [add_assoc])
   conv_lhs => rw [← hc, ← (conjInvolution_semiconj_skewMap α β σ).iterate_right n _]
 
 private lemma conjInvolution_image_inter_angle (α β σ : ℝ) (θ₀ : Circle2Pi) :
@@ -489,7 +499,7 @@ theorem not_isUniformlyAttracted_Iic_neg_critPt_lowerAttr {α β σ : ℝ} (hα 
   exact h1
 
 /-- Concrete parameter witness ($\alpha = 2, \beta = 0, \sigma = 0 \in S^+$) refuting finite
-real-sequence uniform attraction at $n = 0$ on $[x^*, \infty) \times \mathbb{S}^1$ in Lemma A.2. -/
+real-sequence uniform attraction at $n = 0$ on $[x^*, \infty) \times \mathbb{S}^1$ in Lemma 2. -/
 theorem not_isUniformlyAttracted_Ici_critPt_upperAttr_two_zero :
     ¬ IsUniformlyAttracted (skewMap 2 0 0) (Set.Ici (critPt 2) ×ˢ Set.univ)
       (upperAttr 2 0 0) :=
@@ -504,9 +514,9 @@ theorem Iic_neg_critPt_prod_univ_subset_basinOfAttraction_lowerAttr {α β σ : 
   have hx' : critPt α ≤ -x := by change x ≤ -critPt α at hx; linarith
   exact ⟨(-x, θ + circlePi), Ici_critPt_prod_univ_subset_basinOfAttraction_upperAttr hα
     (paramReflect_mem_regionSPlus_iff.mpr hp) ⟨hx', mem_univ _⟩,
-    Prod.ext (neg_neg x) (by simp [conjInvolution_apply, add_assoc])⟩
+    by rw [conjInvolution_apply]; exact Prod.ext (neg_neg x) (by simp [add_assoc])⟩
 
-/-- **Corollary A.3 (`cor:App_localattr`)**, lower branch: if $(\beta, \sigma)$ lies in the
+/-- **Corollary 3 (`cor:App_localattr`)**, lower branch: if $(\beta, \sigma)$ lies in the
 relative interior of $S^-$ ($\sigma \ge 0$ and $\beta + \sigma < \beta^*$), then
 $\mathcal{A}^-_{\beta,\sigma}$ is a local attractor for $G_{\beta,\sigma}$. -/
 theorem isLocalAttractor_lowerAttr {α β σ : ℝ} (hα : 1 < α) (hσ : 0 ≤ σ)
@@ -514,7 +524,7 @@ theorem isLocalAttractor_lowerAttr {α β σ : ℝ} (hα : 1 < α) (hσ : 0 ≤ 
   rw [lowerAttr_def, ← isLocalAttractor_conjInvolution_iff]
   exact isLocalAttractor_upperAttr hα hσ (by linarith)
 
-/-- Relative-interior formulation of **Corollary A.3** on `paramSpace` for the lower branch. -/
+/-- Relative-interior formulation of **Corollary 3** on `paramSpace` for the lower branch. -/
 theorem isLocalAttractor_lowerAttr_of_mem_interior {α : ℝ} (hα : 1 < α) {p : paramSpace}
     (hp : p ∈ interior (Subtype.val ⁻¹' regionSMinus α : Set paramSpace)) :
     IsLocalAttractor (skewMap α p.1.1 p.1.2) (lowerAttr α p.1.1 p.1.2) := by

@@ -24,7 +24,7 @@ This module formalizes the remaining Section 2.5–2.6 results of Chow–Yu, *Si
 multiplicative Diophantine approximation on missing-digit fractals* (`arXiv:2412.12070`),
 proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Upper-regularization of divergent approximation functions (Remark 2.7 `\label{AssumeUpper}`)**:
+1. **Upper-regularization of divergent approximation functions (Remark 2.7)**:
    `exists_antitone_le_khinchin` and `exists_antitone_le_gallagher`.
 2. **Specializations of Theorem 2.8 and weighted bridge**:
    `simulAdmissibleSet`, `lebesgue_secondMoment_simultaneous`,
@@ -46,7 +46,7 @@ proved completely under standard Lean axioms (`propext`, `Classical.choice`, `Qu
 ## Source correspondence
 
 Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1188–1297 (§2.5 Remark 2.7
-`\label{AssumeUpper}` and §2.6 Theorem 2.8 `\label{LebesgueEstimate}`), together with the
+and §2.6 Theorem 2.8), together with the
 inhomogeneous full-measure power-law lemma used in the divergence proofs.
 -/
 
@@ -149,7 +149,7 @@ private lemma exists_antitone_min_upper {ψ u : ℕ → ℝ} (hψ : IsApproximat
     exact hΦ_mono n hn1 (hu_nn (m₀ + 1)) (le_min (hψ_b n hn1).1 (hu_nn n))
       (le_min (hm₀_gt.le.trans (hψ_a hn1 hm1 hn.2)) (hu_anti hn1 hm1 hn.2))
 
-/-- **Remark 2.7 (`\label{AssumeUpper}`, simultaneous case)**: for $k \ge 1$ and any admissible
+/-- **Remark 2.7 (simultaneous case)**: for $k \ge 1$ and any admissible
 approximation function $\psi$ with $\sum_{n=1}^\infty \psi(n)^k = \infty$, there exists an
 admissible approximation function $\psi' \le \psi$ satisfying $\psi'(n) \le \frac{1}{2} n^{-1/k}$
 for all $n \ge 1$ and $\sum_{n=1}^\infty \psi'(n)^k = \infty$. -/
@@ -184,7 +184,7 @@ theorem exists_antitone_le_khinchin {k : ℕ} (hk : 1 ≤ k) {ψ : ℕ → ℝ}
         rw [pow_succ']; field_simp [hmR.ne']
     _ ≤ ((Finset.Ioc M m).card : ℝ) * ((1 / 2 : ℝ) ^ k * (m : ℝ)⁻¹) := by gcongr
 
-/-- **Remark 2.7 (`\label{AssumeUpper}`, multiplicative case)**: for $k \in \mathbb{N}$ (in
+/-- **Remark 2.7 (multiplicative case)**: for $k \in \mathbb{N}$ (in
 particular $k \ge 2$) and any admissible approximation function $\psi$ with
 $\sum_{n=1}^\infty \psi(n) (\log n)^{k-1} = \infty$, there exists an admissible approximation
 function $\psi' \le \psi$ satisfying $\psi'(n) \le \frac{1}{2} n^{-1}$ for all $n \ge 1$ and
@@ -274,7 +274,7 @@ theorem simulAdmissibleSet_of_not_pos {k : ℕ} (y : Fin k → ℝ) (ψ : ℕ �
   dsimp only [simulAdmissibleSet]
   exact ite_eq_right_iff.mpr fun hc ↦ absurd hc h
 
-/-- **Theorem 2.8 (`\label{LebesgueEstimate}`, simultaneous specialization)**: for $k \ge 2$,
+/-- **Theorem 2.8 (simultaneous specialization)**: for $k \ge 2$,
 $\mathbf{y} \in \mathbb{R}^k$, and an admissible approximation function $\psi$ satisfying
 $\psi(n) \le \frac{1}{2} n^{-1/k}$ and the dyadic lower bound
 $\psi(2^r)/2^r \ge c_0 2^{-(1 + (1+\tau)/k) r}$, the simultaneous system satisfies
@@ -377,7 +377,7 @@ theorem lebesgue_secondMoment_simultaneous {k : ℕ} (hk : 2 ≤ k) (y : Fin k �
         congr 1; ring⟩
   exact ⟨C_err, hCerr, fun N ↦ by simpa only [hAdm_eq] using hbound N⟩
 
-/-- **Theorem 2.8 (`\label{LebesgueEstimate}`, multiplicative specialization)**: for $k \ge 2$,
+/-- **Theorem 2.8 (multiplicative specialization)**: for $k \ge 2$,
 $\mathbf{y} \in \mathbb{R}^k$, and a multiplicative admissible system indexed by
 $I_r \subset \mathbb{Z}^{k-1}$ with side lengths `dyadicBoxSide k (p r / 2 ^ (k * r)) i`,
 $M_N(\lambda_k) \le E_N(\lambda_k)^2 + C_{\mathrm{err}} E_N(\lambda_k)$. -/

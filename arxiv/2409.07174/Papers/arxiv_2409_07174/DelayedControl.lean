@@ -70,7 +70,7 @@ lines 306–341).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_07174
 
@@ -84,7 +84,7 @@ section ControlledSystem
 /-- Unique trajectory $x : \mathbb{N} \to \mathbb{R}$ of the fractional generalized logistic map
 with unit-delay linear feedback ($\tau = 1$) and control gain $b \in \mathbb{R}$ starting at
 $x_0$. -/
-noncomputable def glmDelayedOrbit (α μ r b x₀ : ℝ) : ℕ → ℝ :=
+@[expose] noncomputable def glmDelayedOrbit (α μ r b x₀ : ℝ) : ℕ → ℝ :=
   delayedVolterraOrbit α b (glmMap μ r) x₀
 
 /-- Definitional characterization of `glmDelayedOrbit`. -/
@@ -128,7 +128,7 @@ theorem glmDelayedOrbit_glmEq1 (α μ r b : ℝ) (t : ℕ) :
 
 /-- Predicate stating that $x : \mathbb{N} \to \mathbb{R}$ solves the unit-delay feedback
 controlled fractional generalized logistic map of order $\alpha$ and gain $b$. -/
-def glmDelayedSol (α μ r b : ℝ) (x : ℕ → ℝ) : Prop :=
+@[expose] def glmDelayedSol (α μ r b : ℝ) (x : ℕ → ℝ) : Prop :=
   delayedVolterraSol α b (glmMap μ r) x
 
 /-- Definitional unfolding of `glmDelayedSol`. -/

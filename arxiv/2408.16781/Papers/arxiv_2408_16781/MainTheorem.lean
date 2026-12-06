@@ -86,7 +86,7 @@ Chermak–Delgado measure $m_G(H)$, then:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 

@@ -47,13 +47,13 @@ This module formalizes the nonlinear symplectic shearing building blocks of He a
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.00294v1`):
-  - Section 2.1.1, Eqs. `\label{61XeKpBFWAGpC1mAJ52S}` and `\label{etUqTh6SkoIVJZwDufc3}`
+  - Section 2.1.1, Eqs. (8) and (9)
     (lines 96–121): `qShear`, `pShear`, `isSymplecticMap_qShear`,
     `isSymplecticMap_pShear`.
-  - Section 3.1, Eqs. `\label{crgEDid00Phhk3uChgTs}` and `\label{oprjyQo8NkwkcJbVWpDG}`
+  - Section 3.1, Eqs. (21) and (22)
     (lines 247–291): compact gradient forms and block-shearing Jacobians
     `phaseJacobian_qShear` and `phaseJacobian_pShear`.
-  - Section 3.2, Eq. `\label{jAml09tFVhozwfysrXRU}` (lines 307–340): `qShear_neg_qShear`,
+  - Section 3.2, Eq. (25) (lines 307–340): `qShear_neg_qShear`,
     `pShear_neg_pShear`, `qShearEquiv`, `pShearEquiv`.
 
 ## Formalization Notes
@@ -61,7 +61,7 @@ This module formalizes the nonlinear symplectic shearing building blocks of He a
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff Gradient InnerProductSpace Manifold Matrix
 
@@ -74,6 +74,7 @@ section Hessian
 /-- Coordinate Hessian matrix of $F : \mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n)
 \to \mathbb{R}$ at $x$, whose $(i, j)$-entry is the $i$-th coordinate of
 `fderiv ℝ (∇ F) x (EuclideanSpace.single j 1)`. -/
+@[expose]
 noncomputable def hessianMatrix {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ (fderiv ℝ (∇ F) x (EuclideanSpace.single j 1)).ofLp i
@@ -149,6 +150,7 @@ section Shearing
 
 /-- Symplectic $q$-shearing transformation $\mathrm{qSh}_F(q, p) = (q, p + \nabla F(q))$ associated
 to a scalar potential $F : \mathbb{R}^n \to \mathbb{R}$. -/
+@[expose]
 noncomputable def qShear {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) :=
@@ -156,6 +158,7 @@ noncomputable def qShear {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → ℝ)
 
 /-- Symplectic $p$-shearing transformation $\mathrm{pSh}_G(q, p) = (q + \nabla G(p), p)$ associated
 to a scalar potential $G : \mathbb{R}^n \to \mathbb{R}$. -/
+@[expose]
 noncomputable def pShear {n : ℕ} (G : EuclideanSpace ℝ (Fin n) → ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) :=
@@ -237,6 +240,7 @@ theorem pShear_pShear_neg {n : ℕ} (G : EuclideanSpace ℝ (Fin n) → ℝ)
 
 /-- Algebraic permutation equivalence on phase space induced by `qShear F` with inverse
 `qShear (-F)`. -/
+@[expose]
 noncomputable def qShearEquiv {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → ℝ) :
     Equiv.Perm (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) where
   toFun := qShear F
@@ -262,6 +266,7 @@ lemma qShearEquiv_symm_apply {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → ℝ)
 
 /-- Algebraic permutation equivalence on phase space induced by `pShear G` with inverse
 `pShear (-G)`. -/
+@[expose]
 noncomputable def pShearEquiv {n : ℕ} (G : EuclideanSpace ℝ (Fin n) → ℝ) :
     Equiv.Perm (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) where
   toFun := pShear G
@@ -310,6 +315,7 @@ theorem continuous_pShear {n : ℕ} {G : EuclideanSpace ℝ (Fin n) → ℝ} (hG
   (contDiff_pShear hG (m := 0) (by norm_num)).continuous
 
 /-- Homeomorphism on phase space induced by `qShear F` for a $C^1$ potential $F$. -/
+@[expose]
 noncomputable def qShearHomeomorph {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → ℝ)
     (hF : ContDiff ℝ 1 F) :
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) ≃ₜ
@@ -335,6 +341,7 @@ lemma qShearHomeomorph_symm_apply {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → 
     (qShearHomeomorph F hF).symm z = qShear (-F) z := rfl
 
 /-- Homeomorphism on phase space induced by `pShear G` for a $C^1$ potential $G$. -/
+@[expose]
 noncomputable def pShearHomeomorph {n : ℕ} (G : EuclideanSpace ℝ (Fin n) → ℝ)
     (hG : ContDiff ℝ 1 G) :
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) ≃ₜ
@@ -361,6 +368,7 @@ lemma pShearHomeomorph_symm_apply {n : ℕ} (G : EuclideanSpace ℝ (Fin n) → 
 
 /-- Smooth diffeomorphism on phase space induced by `qShear F` for a $C^\infty$ potential
 $F$. -/
+@[expose]
 noncomputable def qShearDiffeomorph {n : ℕ} (F : EuclideanSpace ℝ (Fin n) → ℝ)
     (hF : ContDiff ℝ ∞ F) :
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) ≃ₘ⟮
@@ -389,6 +397,7 @@ lemma qShearDiffeomorph_symm_apply {n : ℕ} (F : EuclideanSpace ℝ (Fin n) →
 
 /-- Smooth diffeomorphism on phase space induced by `pShear G` for a $C^\infty$ potential
 $G$. -/
+@[expose]
 noncomputable def pShearDiffeomorph {n : ℕ} (G : EuclideanSpace ℝ (Fin n) → ℝ)
     (hG : ContDiff ℝ ∞ G) :
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) ≃ₘ⟮

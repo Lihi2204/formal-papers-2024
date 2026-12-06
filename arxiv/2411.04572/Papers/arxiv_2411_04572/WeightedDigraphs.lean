@@ -46,7 +46,7 @@ Tillmann (`arXiv:2411.04572v1`) under standard Lean axioms:
   `i ≠ k` in `IsPathCollapsing` preserves all downstream implications while ensuring `id`/`comp`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -71,7 +71,8 @@ variable {V : Type u}
 
 namespace DigraphFiltration
 /-- View a filtration of simple digraphs as a functor `(ℝ, ≤) ⥤ StDgr`. -/
-def toStDgrDiagram (F : DigraphFiltration V) : CategoryTheory.Preorder.Diagram ℝ StDgr.{u} where
+@[expose] def toStDgrDiagram (F : DigraphFiltration V) :
+    CategoryTheory.Preorder.Diagram ℝ StDgr.{u} where
   obj t := ⟨V, F.digraph t, F.isLoopless t⟩
   map h := ⟨id, fun _ _ hadj ↦ F.mono h.le hadj⟩
 @[simp, grind =] theorem toStDgrDiagram_obj_digraph (F : DigraphFiltration V) (t : ℝ) :
@@ -79,14 +80,15 @@ def toStDgrDiagram (F : DigraphFiltration V) : CategoryTheory.Preorder.Diagram �
 @[simp, grind =] theorem toStDgrDiagram_map_toFun (F : DigraphFiltration V) {s t : ℝ}
     (h : s ⟶ t) : (F.toStDgrDiagram.map h).toFun = id := rfl
 /-- View a filtration of simple digraphs as a functor `(ℝ, ≤) ⥤ TcDgr`. -/
-def toTcDgrDiagram (F : DigraphFiltration V) : CategoryTheory.Preorder.Diagram ℝ TcDgr.{u} :=
+@[expose] def toTcDgrDiagram (F : DigraphFiltration V) :
+    CategoryTheory.Preorder.Diagram ℝ TcDgr.{u} :=
   F.toStDgrDiagram ⋙ stDgrToTcDgr.{u}
 /-- Restriction of `toStDgrDiagram` to nonnegative filtration parameters `ℝ≥0`. -/
-def toNNRealStDgrDiagram (F : DigraphFiltration V) :
+@[expose] def toNNRealStDgrDiagram (F : DigraphFiltration V) :
     CategoryTheory.Preorder.Diagram ℝ≥0 StDgr.{u} :=
   Monotone.functor (fun ⦃_ _ : ℝ≥0⦄ h ↦ Subtype.coe_le_coe.mpr h) ⋙ F.toStDgrDiagram
 /-- Restriction of `toTcDgrDiagram` to nonnegative filtration parameters `ℝ≥0`. -/
-def toNNRealTcDgrDiagram (F : DigraphFiltration V) :
+@[expose] def toNNRealTcDgrDiagram (F : DigraphFiltration V) :
     CategoryTheory.Preorder.Diagram ℝ≥0 TcDgr.{u} :=
   F.toNNRealStDgrDiagram ⋙ stDgrToTcDgr.{u}
 /-- The entrance time `ET(F)(v, w) ∈ [-∞, +∞]` at which the directed edge `(v, w)` enters `F`. -/
@@ -109,7 +111,7 @@ end DigraphFiltration
 
 /-- Extended distance on `EReal` in `ℝ≥0∞`: `ENNReal.ofReal |a - b|` on finite reals, `0` on
 `(⊤, ⊤)` and `(⊥, ⊥)`, and `⊤` otherwise. -/
-noncomputable def erealDist (x y : EReal) : ℝ≥0∞ :=
+@[expose] noncomputable def erealDist (x y : EReal) : ℝ≥0∞ :=
   EReal.rec (EReal.rec 0 (fun _ ↦ ⊤) ⊤) (fun a ↦ EReal.rec ⊤ (fun b ↦ ENNReal.ofReal |a - b|) ⊤)
     (EReal.rec ⊤ (fun _ ↦ ⊤) 0) x y
 @[simp, grind =] theorem erealDist_coe_coe (a b : ℝ) :
@@ -132,7 +134,7 @@ theorem erealDist_triangle (x y z : EReal) : erealDist x z ≤ erealDist x y + e
 noncomputable def entranceTimeSupDist (F₁ F₂ : DigraphFiltration V) : ℝ≥0∞ :=
   ⨆ p : V × V, erealDist (F₁.entranceTime p.1 p.2) (F₂.entranceTime p.1 p.2)
 @[simp] theorem entranceTimeSupDist_self (F : DigraphFiltration V) :
-    entranceTimeSupDist F F = 0 := by simp [entranceTimeSupDist]
+    entranceTimeSupDist F F = 0 := by let _ := F.digraph; simp [entranceTimeSupDist]
 theorem entranceTimeSupDist_comm (F₁ F₂ : DigraphFiltration V) :
     entranceTimeSupDist F₁ F₂ = entranceTimeSupDist F₂ F₁ := by
   simp only [entranceTimeSupDist, erealDist_comm]
@@ -207,7 +209,7 @@ variable {V : Type u} {G : WeightedDigraph V}
 /-- Single-edge walk associated to `h : G.digraph.Adj u v`. -/
 def single {u v : V} (h : G.digraph.Adj u v) : WeightedWalk G u v := .cons h .nil
 /-- Total weighted length of a directed walk `p`. -/
-def length : ∀ {u v : V}, WeightedWalk G u v → ℝ
+@[expose] def length : ∀ {u v : V}, WeightedWalk G u v → ℝ
   | _, _, .nil => 0
   | _, _, .cons h p => G.weight h + p.length
 @[simp, grind =] theorem length_nil {v : V} : (.nil : WeightedWalk G v v).length = 0 := rfl
@@ -216,7 +218,7 @@ def length : ∀ {u v : V}, WeightedWalk G u v → ℝ
 @[simp, grind =] theorem length_single {u v : V} (h : G.digraph.Adj u v) :
     (single h).length = G.weight h := add_zero _
 /-- Predicate asserting that a `WeightedWalk` traverses at least one edge. -/
-def IsNonempty : ∀ {u v : V}, WeightedWalk G u v → Prop
+@[expose] def IsNonempty : ∀ {u v : V}, WeightedWalk G u v → Prop
   | _, _, .nil => False
   | _, _, .cons _ _ => True
 @[simp] theorem not_isNonempty_nil {v : V} : ¬ (.nil : WeightedWalk G v v).IsNonempty := id
@@ -238,7 +240,7 @@ theorem IsNonempty.length_pos {u v : V} {p : WeightedWalk G u v} (hp : p.IsNonem
 theorem length_pos_of_ne {u v : V} (hne : u ≠ v) (p : WeightedWalk G u v) : 0 < p.length :=
   (isNonempty_of_ne hne p).length_pos
 /-- Concatenation of directed walks. -/
-def append : ∀ {u v w : V}, WeightedWalk G u v → WeightedWalk G v w → WeightedWalk G u w
+@[expose] def append : ∀ {u v w : V}, WeightedWalk G u v → WeightedWalk G v w → WeightedWalk G u w
   | _, _, _, .nil, q => q
   | _, _, _, .cons h p, q => .cons h (p.append q)
 @[simp, grind =] theorem length_append {u v w : V} (p : WeightedWalk G u v)
@@ -261,7 +263,7 @@ theorem exists_isNonempty_iff_transGen {u v : V} :
   · obtain ⟨w, huw, hwv⟩ := TransGen.head'_iff.mp h
     obtain ⟨q⟩ := nonempty_iff_reflTransGen.mpr hwv; exact ⟨.cons huw q, trivial⟩
 /-- Ordered list of visited vertices of a `WeightedWalk`, starting at `u` and ending at `v`. -/
-def vertices : ∀ {u v : V}, WeightedWalk G u v → List V
+@[expose] def vertices : ∀ {u v : V}, WeightedWalk G u v → List V
   | _, v, .nil => [v]
   | u, _, .cons _ p => u :: p.vertices
 theorem vertices_eq_cons :
@@ -314,17 +316,19 @@ namespace WeightedDigraph
 variable {V : Type u}
 /-- Shortest-path digraph `SP(G)_t` at threshold `t : ℝ`, with a directed edge `i → j` (`i ≠ j`)
 whenever there is a walk `p : i ⇝ j` of weighted length `p.length ≤ t`. -/
-def shortestPathDigraph (G : WeightedDigraph V) (t : ℝ) : Digraph V where
+@[expose] def shortestPathDigraph (G : WeightedDigraph V) (t : ℝ) : Digraph V where
   Adj i j := i ≠ j ∧ ∃ p : WeightedWalk G i j, p.length ≤ t
 @[simp, grind =] theorem shortestPathDigraph_adj (G : WeightedDigraph V) (t : ℝ) (i j : V) :
     (G.shortestPathDigraph t).Adj i j ↔ i ≠ j ∧ ∃ p : WeightedWalk G i j, p.length ≤ t := .rfl
 /-- `G.shortestPathDigraph t` is loopless for every `t : ℝ`. -/
 theorem isLoopless_shortestPathDigraph (G : WeightedDigraph V) (t : ℝ) :
-    (G.shortestPathDigraph t).IsLoopless := fun _ h ↦ h.1 rfl
+    (G.shortestPathDigraph t).IsLoopless := fun _ (h : (G.shortestPathDigraph t).Adj _ _) ↦ h.1 rfl
 /-- At thresholds `t ≤ 0`, `G.shortestPathDigraph t` has no edges. -/
 theorem shortestPathDigraph_eq_bot_of_nonpos (G : WeightedDigraph V) {t : ℝ} (ht : t ≤ 0) :
     G.shortestPathDigraph t = ⊥ := by
-  ext i j; simp only [shortestPathDigraph_adj, Digraph.bot_adj, iff_false, not_and, not_exists]
+  ext i j
+  simp only [WeightedDigraph.shortestPathDigraph_adj G, Digraph.bot_adj, iff_false, not_and,
+    not_exists]
   exact fun hne p hpt ↦ not_lt_of_ge (hpt.trans ht) (WeightedWalk.length_pos_of_ne hne p)
 @[simp] theorem shortestPathDigraph_zero (G : WeightedDigraph V) : G.shortestPathDigraph 0 = ⊥ :=
   G.shortestPathDigraph_eq_bot_of_nonpos le_rfl
@@ -332,14 +336,14 @@ theorem shortestPathDigraph_eq_bot_of_nonpos (G : WeightedDigraph V) {t : ℝ} (
 theorem monotone_shortestPathDigraph (G : WeightedDigraph V) : Monotone G.shortestPathDigraph :=
   fun _ _ hst _ _ ⟨hne, p, hp⟩ ↦ ⟨hne, p, hp.trans hst⟩
 /-- Bundled shortest-path filtration `SP(G)` of a weighted digraph `G`. -/
-def shortestPathFiltration (G : WeightedDigraph V) : DigraphFiltration V where
+@[expose] def shortestPathFiltration (G : WeightedDigraph V) : DigraphFiltration V where
   digraph := G.shortestPathDigraph
   isLoopless := G.isLoopless_shortestPathDigraph
   mono := G.monotone_shortestPathDigraph
 @[simp, grind =] theorem shortestPathFiltration_digraph (G : WeightedDigraph V) (t : ℝ) :
     (G.shortestPathFiltration).digraph t = G.shortestPathDigraph t := rfl
 /-- A weighted digraph `G` is a directed acyclic graph (DAG) if `G.digraph` is acyclic. -/
-def IsDAG (G : WeightedDigraph V) : Prop := G.digraph.IsAcyclic
+@[expose] def IsDAG (G : WeightedDigraph V) : Prop := G.digraph.IsAcyclic
 lemma isDAG_def (G : WeightedDigraph V) : G.IsDAG = G.digraph.IsAcyclic := rfl
 @[grind =] theorem isDAG_iff {G : WeightedDigraph V} : G.IsDAG ↔ G.digraph.IsAcyclic := .rfl
 /-- `G` is a DAG iff no vertex admits a nonempty weighted walk back to itself. -/
@@ -375,10 +379,11 @@ section QuasimetricAndPathCollapsing
 namespace WeightedDigraph
 variable {V : Type u}
 /-- Extended shortest-path quasimetric `d_G(i, j) ∈ [0, ∞]` on `V`. -/
-noncomputable def shortestPathDist (G : WeightedDigraph V) (i j : V) : ℝ≥0∞ :=
+@[expose] noncomputable def shortestPathDist (G : WeightedDigraph V) (i j : V) : ℝ≥0∞ :=
   ⨅ p : WeightedWalk G i j, ENNReal.ofReal p.length
 theorem shortestPathDist_le_of_walk (G : WeightedDigraph V) {i j : V} (p : WeightedWalk G i j) :
-    G.shortestPathDist i j ≤ ENNReal.ofReal p.length := iInf_le _ p
+    G.shortestPathDist i j ≤ ENNReal.ofReal p.length :=
+  iInf_le (fun q : WeightedWalk G i j ↦ ENNReal.ofReal q.length) p
 /-- Zero self-distance of the shortest-path quasimetric. -/
 @[simp] theorem shortestPathDist_self (G : WeightedDigraph V) (i : V) :
     G.shortestPathDist i i = 0 :=
@@ -432,10 +437,11 @@ end WeightedDigraph
 variable {V₁ : Type u} {V₂ : Type v} {V₃ : Type w}
 /-- A vertex map `f : V₁ → V₂` between weighted digraphs is a contraction if it does not increase
 the shortest-path quasimetric. -/
-def IsContraction (G : WeightedDigraph V₁) (H : WeightedDigraph V₂) (f : V₁ → V₂) : Prop :=
+@[expose] def IsContraction (G : WeightedDigraph V₁) (H : WeightedDigraph V₂)
+    (f : V₁ → V₂) : Prop :=
   ∀ i j : V₁, H.shortestPathDist (f i) (f j) ≤ G.shortestPathDist i j
 @[simp] theorem isContraction_id (G : WeightedDigraph V₁) : IsContraction G G id :=
-  fun _ _ ↦ le_rfl
+  fun i j ↦ le_refl (G.shortestPathDist i j)
 theorem IsContraction.comp {G₁ : WeightedDigraph V₁} {G₂ : WeightedDigraph V₂}
     {G₃ : WeightedDigraph V₃} {g : V₂ → V₃} {f : V₁ → V₂} (hg : IsContraction G₂ G₃ g)
     (hf : IsContraction G₁ G₂ f) : IsContraction G₁ G₃ (g ∘ f) :=
@@ -462,7 +468,7 @@ theorem IsWeakDigraphMap.reflTransGen {G : Digraph V₁} {H : Digraph V₂} {f :
   | tail _ hadj ih => exact (hf hadj).elim (fun heq ↦ heq ▸ ih) ih.tail
 /-- A weak digraph map `f : G → H` is path-collapsing if whenever `i ≠ k`, `i ⇝ j ⇝ k` in `G`, and
 `f i = f k`, we have `f i = f j ∧ f j = f k`. -/
-def IsPathCollapsing (G : Digraph V₁) (H : Digraph V₂) (f : V₁ → V₂) : Prop :=
+@[expose] def IsPathCollapsing (G : Digraph V₁) (H : Digraph V₂) (f : V₁ → V₂) : Prop :=
   IsWeakDigraphMap G H f ∧
     ∀ ⦃i j k : V₁⦄, i ≠ k → ReflTransGen G.Adj i j → ReflTransGen G.Adj j k →
       f i = f k → f i = f j ∧ f j = f k
@@ -537,14 +543,17 @@ section EdgeSubdivisions
   /-- Unit sum of barycentric coordinates. -/
   sum_coords : ∑ i : Fin (d + 1), coords i = 1
 
-/-- Bundled directed edge `(s, t)` of a digraph `G`. -/
-abbrev DirEdge {V : Type u} (G : Digraph V) : Type u := {e : V × V // G.Adj e.1 e.2}
-/-- Start vertex `st(e)` of a directed edge `e`. -/
-def DirEdge.st {V : Type u} {G : Digraph V} (e : DirEdge G) : V := e.1.1
-/-- Finish vertex `fn(e)` of a directed edge `e`. -/
-def DirEdge.fn {V : Type u} {G : Digraph V} (e : DirEdge G) : V := e.1.2
+/-- Bundled directed edge `(st, fn)` of a digraph `G`. -/
+@[ext] structure DirEdge {V : Type u} (G : Digraph V) : Type u where
+  /-- Start vertex `st(e)` of a directed edge `e`. -/
+  st : V
+  /-- Finish vertex `fn(e)` of a directed edge `e`. -/
+  fn : V
+  /-- Underlying adjacency witness `G.Adj st fn`. -/
+  isAdj : G.Adj st fn
+
 /-- Underlying adjacency witness `G.Adj e.st e.fn` of `e : DirEdge G`. -/
-theorem DirEdge.adj {V : Type u} {G : Digraph V} (e : DirEdge G) : G.Adj e.st e.fn := e.2
+theorem DirEdge.adj {V : Type u} {G : Digraph V} (e : DirEdge G) : G.Adj e.st e.fn := e.isAdj
 
 /-- Edge subdivision data `S` on a subset of directed edges `F ⊆ E(G)`. -/
 structure EdgeSubdivision {V : Type u} (G : WeightedDigraph V) (F : Set (DirEdge G.digraph)) where
@@ -562,7 +571,7 @@ variable {V : Type u} {G : WeightedDigraph V} {F : Set (DirEdge G.digraph)}
   (S : EdgeSubdivision G F)
 
 /-- The `(d(e) + 2)`-vertex chain `(st(e), v_{e,1}, …, v_{e,d(e)}, fn(e))` along `e ∈ F`. -/
-def chainVertex (e : F) : Fin (S.dim e + 2) → SubdivVertex G S :=
+@[expose] def chainVertex (e : F) : Fin (S.dim e + 2) → SubdivVertex G S :=
   Fin.cases (.inl e.1.st) (Fin.lastCases (.inl e.1.fn) fun i ↦ .inr ⟨e, i⟩)
 @[simp] theorem chainVertex_zero (e : F) : S.chainVertex e 0 = .inl e.1.st := rfl
 @[simp] theorem chainVertex_succ (e : F) (k : Fin (S.dim e + 1)) :
@@ -578,7 +587,7 @@ theorem chainVertex_succ_castSucc (e : F) (i : Fin (S.dim e)) :
     S.chainVertex e i.succ.castSucc = .inr ⟨e, i⟩ := by
   rw [← Fin.succ_castSucc, S.chainVertex_interior]
 /-- Cumulative barycentric weight fraction `∑_{j ≤ i} S(e)_j` preceding `v_{e, i+1}`. -/
-def prefixBarySum (e : F) (i : Fin (S.dim e)) : ℝ :=
+@[expose] def prefixBarySum (e : F) (i : Fin (S.dim e)) : ℝ :=
   ∑ j : Fin (S.dim e + 1) with j.1 ≤ i.1, (S.bary e).coords j
 end EdgeSubdivision
 
@@ -590,7 +599,7 @@ variable {V : Type u} (G : WeightedDigraph V) {F : Set (DirEdge G.digraph)}
 inductive SubdivEdgeSpec (x y : SubdivVertex G S) : Type u
   /-- Unsubdivided original edge `(u, v) ∈ E(G) \ F`. -/
   | unsubdiv (u v : V) (h : G.digraph.Adj u v)
-      (hnF : (⟨(u, v), h⟩ : DirEdge G.digraph) ∉ F) (hx : x = .inl u) (hy : y = .inl v)
+      (hnF : (⟨u, v, h⟩ : DirEdge G.digraph) ∉ F) (hx : x = .inl u) (hy : y = .inl v)
   /-- `k`-th subdivided segment `τ_{e, k} = (v_{e, k}, v_{e, k+1})` of `e ∈ F`. -/
   | subdiv (e : F) (k : Fin (S.dim e + 1))
       (hx : x = S.chainVertex e k.castSucc) (hy : y = S.chainVertex e k.succ)
@@ -604,19 +613,19 @@ private theorem chainVertex_succ_eq_inl_iff (e : F) (k : Fin (S.dim e + 1)) (v :
     S.chainVertex e k.succ = .inl v ↔ k = .last (S.dim e) ∧ e.1.fn = v :=
   Fin.lastCases (by simp) (fun i ↦ by simp [(Fin.castSucc_lt_last i).ne]) k
 private theorem not_unsubdiv_and_subdiv {u v : V} (h : G.digraph.Adj u v)
-    (hnF : (⟨(u, v), h⟩ : DirEdge G.digraph) ∉ F) (e : F) (k : Fin (S.dim e + 1))
+    (hnF : (⟨u, v, h⟩ : DirEdge G.digraph) ∉ F) (e : F) (k : Fin (S.dim e + 1))
     (hx : S.chainVertex e k.castSucc = .inl u) (hy : S.chainVertex e k.succ = .inl v) :
     False := by
   obtain ⟨_, hst⟩ := (chainVertex_castSucc_eq_inl_iff e k u).mp hx
   obtain ⟨_, hfn⟩ := (chainVertex_succ_eq_inl_iff e k v).mp hy
-  have heq : (⟨(u, v), h⟩ : DirEdge G.digraph) = e.1 := Subtype.ext (Prod.ext hst.symm hfn.symm)
+  have heq : (⟨u, v, h⟩ : DirEdge G.digraph) = e.1 := DirEdge.ext hst.symm hfn.symm
   exact hnF (heq ▸ e.2)
 private theorem eq_of_st_eq_of_chainVertex_succ_eq {e₁ e₂ : F} (hst : e₁.1.st = e₂.1.st)
     (z₁ : Fin (S.dim e₁ + 1)) (z₂ : Fin (S.dim e₂ + 1))
     (hy : S.chainVertex e₁ z₁.succ = S.chainVertex e₂ z₂.succ) : e₁ = e₂ := by
   revert hy; refine Fin.lastCases ?_ (fun i₁ ↦ ?_) z₁ <;> refine Fin.lastCases ?_ (fun i₂ ↦ ?_) z₂
   · intro hy; have hfn : e₁.1.fn = e₂.1.fn := by simpa using hy
-    exact Subtype.ext (Subtype.ext (Prod.ext hst hfn))
+    exact Subtype.ext (DirEdge.ext hst hfn)
   · intro hy; simp at hy
   · intro hy; simp at hy
   · intro hy; simp only [EdgeSubdivision.chainVertex_interior] at hy
@@ -654,7 +663,7 @@ instance instSubsingletonSubdivEdgeSpec (x y : SubdivVertex G S) :
           obtain rfl : i₁ = i₂ := eq_of_heq hfin; exact ⟨rfl, rfl⟩
 
 /-- Edge weight assigned to a canonical `SubdivEdgeSpec` witness. -/
-def SubdivEdgeSpec.edgeWeight {G : WeightedDigraph V} {F : Set (DirEdge G.digraph)}
+@[expose] def SubdivEdgeSpec.edgeWeight {G : WeightedDigraph V} {F : Set (DirEdge G.digraph)}
     {S : EdgeSubdivision G F} {x y : SubdivVertex G S} : SubdivEdgeSpec G S x y → ℝ
   | .unsubdiv _ _ h _ _ _ => G.weight h
   | .subdiv e k _ _ => (S.bary e).coords k * G.weight e.1.adj
@@ -666,7 +675,7 @@ theorem SubdivEdgeSpec.edgeWeight_pos {G : WeightedDigraph V} {F : Set (DirEdge 
   | subdiv e k _ _ => exact mul_pos ((S.bary e).coords_pos k) (G.weight_pos e.1.adj)
 /-- Subdivided weighted digraph `O^s_S G` obtained by subdividing every edge `e ∈ F` according to
 `S(e) ∈ int(Δ^{d(e)})`. -/
-noncomputable def WeightedDigraph.subdivide : WeightedDigraph (SubdivVertex G S) where
+@[expose] noncomputable def WeightedDigraph.subdivide : WeightedDigraph (SubdivVertex G S) where
   digraph := { Adj x y := Nonempty (SubdivEdgeSpec G S x y) }
   isLoopless x := by
     rintro ⟨s⟩; cases s with
@@ -687,14 +696,14 @@ noncomputable def WeightedDigraph.subdivide : WeightedDigraph (SubdivVertex G S)
   weight h := (Classical.choice h).edgeWeight
   weight_pos h := (Classical.choice h).edgeWeight_pos
 theorem subdivide_adj_unsubdiv {u v : V} (h : G.digraph.Adj u v)
-    (hnF : (⟨(u, v), h⟩ : DirEdge G.digraph) ∉ F) :
+    (hnF : (⟨u, v, h⟩ : DirEdge G.digraph) ∉ F) :
     (G.subdivide S).digraph.Adj (.inl u) (.inl v) := ⟨.unsubdiv u v h hnF rfl rfl⟩
 theorem subdivide_adj_subdiv (e : F) (k : Fin (S.dim e + 1)) :
     (G.subdivide S).digraph.Adj (S.chainVertex e k.castSucc) (S.chainVertex e k.succ) :=
   ⟨.subdiv e k rfl rfl⟩
 /-- Unique edge-weight formula on unsubdivided edges `(u, v) ∈ E(G) \ F`. -/
 @[simp] theorem subdivide_weight_unsubdiv {u v : V} (h : G.digraph.Adj u v)
-    (hnF : (⟨(u, v), h⟩ : DirEdge G.digraph) ∉ F)
+    (hnF : (⟨u, v, h⟩ : DirEdge G.digraph) ∉ F)
     (hadj : (G.subdivide S).digraph.Adj (.inl u) (.inl v) := subdivide_adj_unsubdiv G S h hnF) :
     (G.subdivide S).weight hadj = G.weight h :=
   congrArg SubdivEdgeSpec.edgeWeight
@@ -719,8 +728,8 @@ noncomputable def prefixSubdivWalk (e : F) : (m : ℕ) → (hm : m ≤ S.dim e +
   · intro hS
     have hstep : ∀ {u v : V}, G.digraph.Adj u v →
         TransGen (G.subdivide S).digraph.Adj (.inl u) (.inl v) := fun {u v} huv ↦ by
-      by_cases he : (⟨(u, v), huv⟩ : DirEdge G.digraph) ∈ F
-      · let e : F := ⟨⟨(u, v), huv⟩, he⟩
+      by_cases he : (⟨u, v, huv⟩ : DirEdge G.digraph) ∈ F
+      · let e : F := ⟨⟨u, v, huv⟩, he⟩
         have hp : WeightedWalk (G.subdivide S) (.inl u) (.inl v) :=
           S.chainVertex_last e ▸ prefixSubdivWalk G S e (S.dim e + 1) le_rfl
         have hne : (.inl u : SubdivVertex G S) ≠ .inl v :=
@@ -764,13 +773,13 @@ noncomputable def prefixSubdivWalk (e : F) : (m : ℕ) → (hm : m ≤ S.dim e +
     intro x hxx
     exact (htr hxx).elim (@lt_irrefl V l.toPreorder _) fun ⟨_, hlt⟩ ↦ lt_irrefl _ hlt
 /-- Canonical vertex inclusion `f : V → SubdivVertex G S` (`v ↦ Sum.inl v`). -/
-def subdivIncl : V → SubdivVertex G S := Sum.inl
+@[expose] def subdivIncl : V → SubdivVertex G S := Sum.inl
 @[simp] theorem subdivIncl_apply (v : V) : subdivIncl G S v = .inl v := rfl
 theorem subdivIncl_injective : Function.Injective (subdivIncl G S) := Sum.inl_injective
 /-- Midpoint-rounding vertex retraction `g : SubdivVertex G S → V`, sending interior vertices in
 the first half (`prefixBarySum < 1 / 2`) to `st(e)` and in the second half (`≥ 1 / 2`) to
 `fn(e)`. -/
-noncomputable def subdivRound : SubdivVertex G S → V
+@[expose] noncomputable def subdivRound : SubdivVertex G S → V
   | .inl v => v
   | .inr ⟨e, i⟩ => if S.prefixBarySum e i < 1 / 2 then e.1.st else e.1.fn
 @[simp] theorem subdivRound_inl (v : V) : subdivRound G S (.inl v) = v := rfl
@@ -780,7 +789,7 @@ noncomputable def subdivRound : SubdivVertex G S → V
   funext fun _ ↦ rfl
 /-- Half-collapsing vertex endomap `h : SubdivVertex G S → SubdivVertex G S`, collapsing interior
 vertices in the first half (`prefixBarySum < 1 / 2`) to `st(e)` and fixing all other vertices. -/
-noncomputable def subdivHalf : SubdivVertex G S → SubdivVertex G S
+@[expose] noncomputable def subdivHalf : SubdivVertex G S → SubdivVertex G S
   | .inl v => .inl v
   | .inr ⟨e, i⟩ => if S.prefixBarySum e i < 1 / 2 then .inl e.1.st else .inr ⟨e, i⟩
 @[simp] theorem subdivHalf_inl (v : V) : subdivHalf G S (.inl v) = .inl v := rfl

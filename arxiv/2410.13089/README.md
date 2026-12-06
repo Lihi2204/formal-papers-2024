@@ -75,7 +75,7 @@ In `LoSOptimization.lean` (`norm_physicsHopFactor_optimalPhysicsPhase`, `norm_sq
 - **Source**: https://arxiv.org/abs/2410.13089 (`arXiv:2410.13089v1`); arXiv cs.IT (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Formalization Notes
 
@@ -106,8 +106,8 @@ In `LoSOptimization.lean` (`norm_physicsHopFactor_optimalPhysicsPhase`, `norm_sq
 
 ### Paper Modules (`Papers/arxiv_2410_13089/`)
 
-All paper declarations live inside `namespace Papers.arxiv_2410_13089`, re-exported via
-[Papers/arxiv_2410_13089.lean](Papers/arxiv_2410_13089/):
+All paper declarations live inside `namespace Papers.arxiv_2410_13089` across the concrete modules in
+[Papers/arxiv_2410_13089/](Papers/arxiv_2410_13089/):
 
 - [Defs.lean](Papers/arxiv_2410_13089/Defs.lean): `PortIdx`, `MultiportNetwork`, block projections, the six multiport
   assumptions, `channelOfImpedance`, `scatteringMatrix`, `physicsCompliantChannel`,

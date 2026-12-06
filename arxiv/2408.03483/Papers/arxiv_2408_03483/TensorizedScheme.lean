@@ -47,10 +47,10 @@ temporal discretization for the 2D Shallow Water Equations from Section 4 of `ar
    `reshapeRightEquiv` and `reshapeLeftEquiv`, and rank-preserving 3-mode to 2-mode TT reshape
    maps `ttReshapeRight` and `ttReshapeLeft`.
 5. **Dynamic $\varepsilon_{TT}$ tolerance & TT-SSP-RK3 time integration (Section 4.4)**:
-   `standardEpsTT` and clipped `dynamicEpsTT`, positivity, upper-bound, zero-norm, and
-   norm-monotonicity properties, and 3-stage `ttSSPRK3Step` matching
-   `shuOsherStages shuOsherRK3Alpha shuOsherRK3Beta` when `roundOp = id` together with an explicit
-   Lipschitz one-step rounding perturbation bound.
+   `standardEpsTT` and clipped `dynamicEpsTT` (clipping to $10^{-3}$ at $\|u\|_F = 0$ and in the
+   $\|u\|_F \to 0^+$ limit), upper-bound, nonnegativity, norm-monotonicity properties, and 3-stage
+   `ttSSPRK3Step` matching `shuOsherStages shuOsherRK3Alpha shuOsherRK3Beta` when `roundOp = id`
+   together with an explicit Lipschitz one-step rounding perturbation bound.
 
 ## Main declarations
 
@@ -76,15 +76,14 @@ temporal discretization for the 2D Shallow Water Equations from Section 4 of `ar
   `eval_ttStencilX5_tuple`, `eval_ttStencilY5_tuple`, `idx3D`, `reshapeRightEquiv`,
   `reshapeLeftEquiv`, `ttReshapeRight`, `ttReshapeLeft`, `eval_ttReshapeRight`,
   `eval_ttReshapeLeft`.
-- **Section 4.4**: `standardEpsTT`, `dynamicEpsTT`, `dynamicEpsTT_le_thousandth`,
-  `dynamicEpsTT_nonneg`, `dynamicEpsTT_zero_norm`, `standardEpsTT_anti_norm`,
-  `ttForwardEuler`, `ttSSPRK3Step`, `ttSSPRK3Step_id_eq_shuOsherStages`,
-  `norm_ttSSPRK3Step_sub_shuOsherStages_le`.
+- **Section 4.4**: `standardEpsTT`, `dynamicEpsTT`, `dynamicEpsTT_eq_min_standardEpsTT`,
+  `dynamicEpsTT_le_thousandth`, `dynamicEpsTT_nonneg`, `dynamicEpsTT_zero_norm`,
+  `tendsto_dynamicEpsTT_zero`, `standardEpsTT_anti_norm`, `ttForwardEuler`, `ttSSPRK3Step`,
+  `ttSSPRK3Step_id_eq_shuOsherStages`, `norm_ttSSPRK3Step_sub_shuOsherStages_le`.
 
 ## Source correspondence
 
-- `text.tex` (`arXiv:2408.03483v1`), Section 4
-  (`\label{sec:tensorization-of-the-method}`, lines 451–589):
+- `text.tex` (`arXiv:2408.03483v1`), Section 4 (lines 451–589):
   - Section 4.1.
   - Section 4.2.
   - Section 4.3.1.
@@ -96,7 +95,7 @@ temporal discretization for the 2D Shallow Water Equations from Section 4 of `ar
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_03483
 
@@ -146,10 +145,10 @@ def periodicShiftMat {N : ℕ} [NeZero N] (k : ℤ) : Matrix (Fin N) (Fin N) ℝ
 
 theorem periodicShiftMat_def {N : ℕ} [NeZero N] (k : ℤ) :
     periodicShiftMat (N := N) k =
-      Matrix.of fun i j ↦ if j = i + finOfInt k then 1 else 0 := rfl
+      Matrix.of fun i j ↦ if j = i + finOfInt k then 1 else 0 := by rfl
 
 @[simp, grind =] theorem periodicShiftMat_apply {N : ℕ} [NeZero N] (k : ℤ) (i j : Fin N) :
-    periodicShiftMat k i j = if j = i + finOfInt k then 1 else 0 := rfl
+    periodicShiftMat k i j = if j = i + finOfInt k then 1 else 0 := by rfl
 
 /-- Applying `periodicShiftMat k` to a grid vector `u` shifts the index forward by `k mod N`. -/
 @[simp, grind =] theorem periodicShiftMat_mulVec {N : ℕ} [NeZero N] (k : ℤ)
@@ -243,11 +242,11 @@ def ttShiftY {Nx Ny : ℕ} [NeZero Ny] {r : Fin 3 → ℕ}
 
 theorem ttShiftX_def {Nx Ny : ℕ} [NeZero Nx] {r : Fin 3 → ℕ}
     (T : TensorTrain.TTDecomposition 2 ![Nx, Ny] r ℝ) (k : ℤ) :
-    ttShiftX T k = T.mapCore (0 : Fin 2) (periodicShiftMat (N := Nx) k) := rfl
+    ttShiftX T k = T.mapCore (0 : Fin 2) (periodicShiftMat (N := Nx) k) := by rfl
 
 theorem ttShiftY_def {Nx Ny : ℕ} [NeZero Ny] {r : Fin 3 → ℕ}
     (T : TensorTrain.TTDecomposition 2 ![Nx, Ny] r ℝ) (k : ℤ) :
-    ttShiftY T k = T.mapCore (1 : Fin 2) (periodicShiftMat (N := Ny) k) := rfl
+    ttShiftY T k = T.mapCore (1 : Fin 2) (periodicShiftMat (N := Ny) k) := by rfl
 
 @[simp, grind =] theorem eval_ttShiftX {Nx Ny : ℕ} [NeZero Nx] {r : Fin 3 → ℕ}
     [NeZero (r 0)] [NeZero (r (Fin.last 2))]
@@ -368,7 +367,7 @@ theorem ttFVFluxDiv2D_def {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
     (i : Fin Nx) (j : Fin Ny) :
     ttFVFluxDiv2D dx dy FhatTT GhatTT i j = fun q ↦
       dx⁻¹ * ((FhatTT q).eval (idx2D i j) - (ttShiftX (FhatTT q) (-1)).eval (idx2D i j)) +
-        dy⁻¹ * ((GhatTT q).eval (idx2D i j) - (ttShiftY (GhatTT q) (-1)).eval (idx2D i j)) := rfl
+        dy⁻¹ * ((GhatTT q).eval (idx2D i j) - (ttShiftY (GhatTT q) (-1)).eval (idx2D i j)) := by rfl
 
 /-- **Exact Equivalence of Loop-Indexed and TT Flux Divergence**:
 when `FhatTT` and `GhatTT` evaluate to `Fhat` and `Ghat`, `ttFVFluxDiv2D` coincides entrywise
@@ -454,28 +453,28 @@ theorem ttLinearLLFFluxX_def {Nx Ny : ℕ} (H g : ℝ)
     ttLinearLLFFluxX H g UMinus UPlus i j =
       (1 / 2 : ℝ) •
         (linearSWEFluxX H g (fun q ↦ UMinus q i j) + linearSWEFluxX H g (fun q ↦ UPlus q i j) -
-          linearSWEMaxWaveSpeed g H • ((fun q ↦ UPlus q i j) - (fun q ↦ UMinus q i j))) := rfl
+          linearSWEMaxWaveSpeed g H • ((fun q ↦ UPlus q i j) - (fun q ↦ UMinus q i j))) := by rfl
 
 theorem ttLinearLLFFluxY_def {Nx Ny : ℕ} (H g : ℝ)
     (UMinus UPlus : Fin 3 → (Fin Nx → Fin Ny → ℝ)) (i : Fin Nx) (j : Fin Ny) :
     ttLinearLLFFluxY H g UMinus UPlus i j =
       (1 / 2 : ℝ) •
         (linearSWEFluxY H g (fun q ↦ UMinus q i j) + linearSWEFluxY H g (fun q ↦ UPlus q i j) -
-          linearSWEMaxWaveSpeed g H • ((fun q ↦ UPlus q i j) - (fun q ↦ UMinus q i j))) := rfl
+          linearSWEMaxWaveSpeed g H • ((fun q ↦ UPlus q i j) - (fun q ↦ UMinus q i j))) := by rfl
 
 /-- Exact match between `ttLinearLLFFluxX` and `laxFriedrichsFlux` with speed `√(g H)`. -/
 theorem ttLinearLLFFluxX_eq_laxFriedrichsFlux {Nx Ny : ℕ} (H g : ℝ)
     (UMinus UPlus : Fin 3 → (Fin Nx → Fin Ny → ℝ)) (i : Fin Nx) (j : Fin Ny) :
     ttLinearLLFFluxX H g UMinus UPlus i j =
       laxFriedrichsFlux (linearSWEFluxX H g) (linearSWEMaxWaveSpeed g H)
-        (fun q ↦ UMinus q i j) (fun q ↦ UPlus q i j) := rfl
+        (fun q ↦ UMinus q i j) (fun q ↦ UPlus q i j) := by rfl
 
 /-- Exact match between `ttLinearLLFFluxY` and `laxFriedrichsFlux` with speed `√(g H)`. -/
 theorem ttLinearLLFFluxY_eq_laxFriedrichsFlux {Nx Ny : ℕ} (H g : ℝ)
     (UMinus UPlus : Fin 3 → (Fin Nx → Fin Ny → ℝ)) (i : Fin Nx) (j : Fin Ny) :
     ttLinearLLFFluxY H g UMinus UPlus i j =
       laxFriedrichsFlux (linearSWEFluxY H g) (linearSWEMaxWaveSpeed g H)
-        (fun q ↦ UMinus q i j) (fun q ↦ UPlus q i j) := rfl
+        (fun q ↦ UMinus q i j) (fun q ↦ UPlus q i j) := by rfl
 
 @[simp, grind =] theorem ttLinearLLFFluxX_self {Nx Ny : ℕ} (H g : ℝ)
     (U : Fin 3 → (Fin Nx → Fin Ny → ℝ)) (i : Fin Nx) (j : Fin Ny) :
@@ -506,11 +505,11 @@ noncomputable def nonlinearSWEFluxYWithInv (g invH : ℝ) (U : Fin 3 → ℝ) : 
 
 theorem nonlinearSWEFluxXWithInv_def (g invH : ℝ) (U : Fin 3 → ℝ) :
     nonlinearSWEFluxXWithInv g invH U =
-      sweVec (U 1) (U 1 ^ 2 * invH + (1 / 2) * g * U 0 ^ 2) (U 1 * U 2 * invH) := rfl
+      sweVec (U 1) (U 1 ^ 2 * invH + (1 / 2) * g * U 0 ^ 2) (U 1 * U 2 * invH) := by rfl
 
 theorem nonlinearSWEFluxYWithInv_def (g invH : ℝ) (U : Fin 3 → ℝ) :
     nonlinearSWEFluxYWithInv g invH U =
-      sweVec (U 2) (U 1 * U 2 * invH) (U 2 ^ 2 * invH + (1 / 2) * g * U 0 ^ 2) := rfl
+      sweVec (U 2) (U 1 * U 2 * invH) (U 2 ^ 2 * invH + (1 / 2) * g * U 0 ^ 2) := by rfl
 
 /-- When `invH = (U 0)⁻¹`, `nonlinearSWEFluxXWithInv` equals exact `nonlinearSWEFluxX`. -/
 @[simp, grind =] theorem nonlinearSWEFluxXWithInv_inv_eq (g : ℝ) (U : Fin 3 → ℝ) :
@@ -550,12 +549,12 @@ theorem ttNonlinearLLFFluxXRounded_def {ι : Type*} [Fintype ι]
             (fun q ↦ UMinus q idx) +
           nonlinearSWEFluxXWithInv g (taylorRecipApproxRounded roundOp (UPlus 0) K idx)
             (fun q ↦ UPlus q idx) -
-          lam idx • ((fun q ↦ UPlus q idx) - (fun q ↦ UMinus q idx))) := rfl
+          lam idx • ((fun q ↦ UPlus q idx) - (fun q ↦ UMinus q idx))) := by rfl
 
 @[simp, grind =] theorem ttNonlinearLLFFluxXApprox_eq_rounded_id {ι : Type*} [Fintype ι]
     (g : ℝ) (K : ℕ) (lam : ι → ℝ) (UMinus UPlus : Fin 3 → (ι → ℝ)) (idx : ι) :
     ttNonlinearLLFFluxXApprox g K lam UMinus UPlus idx =
-      ttNonlinearLLFFluxXRounded id g K lam UMinus UPlus idx := rfl
+      ttNonlinearLLFFluxXRounded id g K lam UMinus UPlus idx := by rfl
 
 /-- **Quantitative Truncation and Rounding Error Bound for Nonlinear TT LLF Flux**: when both
 left and right layer thicknesses satisfy $h^\pm = H + \eta^\pm$ with mean $H > 0$, zero-sum
@@ -693,11 +692,11 @@ def periodicExtend2D {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
     (u : Fin Nx → Fin Ny → ℝ) (a b : ℤ) : ℝ := u (finOfInt a) (finOfInt b)
 
 theorem periodicExtend_def {N : ℕ} [NeZero N] (u : Fin N → ℝ) (k : ℤ) :
-    periodicExtend u k = u (finOfInt k) := rfl
+    periodicExtend u k = u (finOfInt k) := by rfl
 
 theorem periodicExtend2D_def {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
     (u : Fin Nx → Fin Ny → ℝ) (a b : ℤ) :
-    periodicExtend2D u a b = u (finOfInt a) (finOfInt b) := rfl
+    periodicExtend2D u a b = u (finOfInt a) (finOfInt b) := by rfl
 
 /-- Three-point periodic circulant matrix $w_0 T^{-1} + w_1 I + w_2 T^1$ on `Fin N`. -/
 noncomputable def periodicStencil3Mat {N : ℕ} [NeZero N] (w : Fin 3 → ℝ) :
@@ -878,14 +877,6 @@ theorem eval_ttUpwind3ReconXMinus {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {r : Fin
   simp_rw [upwind3Step2Mat_mulVec]
   rw [upwind3DimByDimXMinus_comm]; rfl
 
-private lemma upwind3DimByDimXPlus_eq (uAvg : ℤ → ℤ → ℝ) (i j : ℤ) (m : Fin 2) :
-    upwind3DimByDimXPlus uAvg i j m =
-      upwind3Step2 m (fun k ↦ upwind3Step1Plus (fun l ↦ uAvg l k) i) j := rfl
-
-private lemma upwind5DimByDimXPlus_eq (uAvg : ℤ → ℤ → ℝ) (i j : ℤ) (m : Fin 3) :
-    upwind5DimByDimXPlus uAvg i j m =
-      upwind5Step2 m (fun k ↦ upwind5Step1Plus (fun l ↦ uAvg l k) i) j := rfl
-
 /-- **Exact Entrywise Equivalence for Core-Only TT `Upwind3` ($+$ side)**. -/
 theorem eval_ttUpwind3ReconXPlus {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {r : Fin 3 → ℕ}
     [NeZero (r 0)] [NeZero (r (Fin.last 2))]
@@ -898,7 +889,7 @@ theorem eval_ttUpwind3ReconXPlus {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {r : Fin 
     (fun a ↦ (upwind3Step2Mat (N := Ny) m).mulVec (fun b ↦ T.eval (idx2D a b)) j)) i = _
   rw [upwind3Step1PlusMat_mulVec]
   simp_rw [upwind3Step2Mat_mulVec]
-  rw [upwind3DimByDimXPlus_eq]
+  rw [upwind3DimByDimXPlus_def]
   simp only [upwind3Step2_eq_stencil, upwind3Step1Plus_eq_stencil,
     Finset.mul_sum, periodicExtend_def, periodicExtend2D_def]
   rw [Finset.sum_comm]
@@ -932,7 +923,7 @@ theorem eval_ttUpwind5ReconXPlus {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {r : Fin 
     (fun a ↦ (upwind5Step2Mat (N := Ny) m).mulVec (fun b ↦ T.eval (idx2D a b)) j)) i = _
   rw [upwind5Step1PlusMat_mulVec]
   simp_rw [upwind5Step2Mat_mulVec]
-  rw [upwind5DimByDimXPlus_eq]
+  rw [upwind5DimByDimXPlus_def]
   simp only [upwind5Step2_eq_stencil, upwind5Step1Plus_eq_stencil,
     Finset.mul_sum, periodicExtend_def, periodicExtend2D_def]
   rw [Finset.sum_comm]
@@ -961,11 +952,11 @@ def ttStencilY5 {Nx Ny : ℕ} [NeZero Ny] {r : Fin 3 → ℕ}
 
 theorem ttStencilX5_def {Nx Ny : ℕ} [NeZero Nx] {r : Fin 3 → ℕ}
     (T : TensorTrain.TTDecomposition 2 ![Nx, Ny] r ℝ) (s : Fin 5) :
-    ttStencilX5 T s = ttShiftX T ((s : ℤ) - 2) := rfl
+    ttStencilX5 T s = ttShiftX T ((s : ℤ) - 2) := by rfl
 
 theorem ttStencilY5_def {Nx Ny : ℕ} [NeZero Ny] {r : Fin 3 → ℕ}
     (T : TensorTrain.TTDecomposition 2 ![Nx, Ny] r ℝ) (s : Fin 5) :
-    ttStencilY5 T s = ttShiftY T ((s : ℤ) - 2) := rfl
+    ttStencilY5 T s = ttShiftY T ((s : ℤ) - 2) := by rfl
 
 /-- Entrywise evaluation of `ttStencilX5` matches the 5-cell $x$-stencil of `T.eval`. -/
 @[simp, grind =] theorem eval_ttStencilX5 {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny] {r : Fin 3 → ℕ}
@@ -1015,14 +1006,14 @@ def idx3D {n₀ n₁ n₂ : ℕ} (i : Fin n₀) (j : Fin n₁) (q : Fin n₂) :
   Fin.cases i (Fin.cases j (Fin.cases q finZeroElim))
 
 theorem idx3D_def {n₀ n₁ n₂ : ℕ} (i : Fin n₀) (j : Fin n₁) (q : Fin n₂) :
-    idx3D i j q = Fin.cases i (Fin.cases j (Fin.cases q finZeroElim)) := rfl
+    idx3D i j q = Fin.cases i (Fin.cases j (Fin.cases q finZeroElim)) := by rfl
 
 @[simp, grind =] theorem idx3D_zero {n₀ n₁ n₂ : ℕ} (i : Fin n₀) (j : Fin n₁) (q : Fin n₂) :
-    idx3D i j q 0 = i := rfl
+    idx3D i j q 0 = i := by rfl
 @[simp, grind =] theorem idx3D_one {n₀ n₁ n₂ : ℕ} (i : Fin n₀) (j : Fin n₁) (q : Fin n₂) :
-    idx3D i j q 1 = j := rfl
+    idx3D i j q 1 = j := by rfl
 @[simp, grind =] theorem idx3D_two {n₀ n₁ n₂ : ℕ} (i : Fin n₀) (j : Fin n₁) (q : Fin n₂) :
-    idx3D i j q 2 = q := rfl
+    idx3D i j q 2 = q := by rfl
 
 /-- Multi-index reshaping equivalence `(Fin Nx × (Fin Ny × Fin Nq)) ≃ (Fin Nx × Fin (Ny * Nq))`
 merging the $y$- and quadrature modes. -/
@@ -1035,13 +1026,13 @@ def reshapeLeftEquiv (Nx Ny Nq : ℕ) : ((Fin Nx × Fin Nq) × Fin Ny) ≃ (Fin 
   Equiv.prodCongr finProdFinEquiv (Equiv.refl (Fin Ny))
 
 theorem reshapeRightEquiv_def (Nx Ny Nq : ℕ) :
-    reshapeRightEquiv Nx Ny Nq = Equiv.prodCongr (Equiv.refl (Fin Nx)) finProdFinEquiv := rfl
+    reshapeRightEquiv Nx Ny Nq = Equiv.prodCongr (Equiv.refl (Fin Nx)) finProdFinEquiv := by rfl
 theorem reshapeLeftEquiv_def (Nx Ny Nq : ℕ) :
-    reshapeLeftEquiv Nx Ny Nq = Equiv.prodCongr finProdFinEquiv (Equiv.refl (Fin Ny)) := rfl
+    reshapeLeftEquiv Nx Ny Nq = Equiv.prodCongr finProdFinEquiv (Equiv.refl (Fin Ny)) := by rfl
 @[simp, grind =] theorem reshapeRightEquiv_apply (Nx Ny Nq : ℕ) (i : Fin Nx) (j : Fin Ny)
-    (q : Fin Nq) : reshapeRightEquiv Nx Ny Nq (i, (j, q)) = (i, finProdFinEquiv (j, q)) := rfl
+    (q : Fin Nq) : reshapeRightEquiv Nx Ny Nq (i, (j, q)) = (i, finProdFinEquiv (j, q)) := by rfl
 @[simp, grind =] theorem reshapeLeftEquiv_apply (Nx Ny Nq : ℕ) (i : Fin Nx) (j : Fin Ny)
-    (q : Fin Nq) : reshapeLeftEquiv Nx Ny Nq ((i, q), j) = (finProdFinEquiv (i, q), j) := rfl
+    (q : Fin Nq) : reshapeLeftEquiv Nx Ny Nq ((i, q), j) = (finProdFinEquiv (i, q), j) := by rfl
 
 scoped instance instNeZeroVec4Zero (r₁ r₂ : ℕ) : NeZero (![1, r₁, r₂, 1] 0) :=
   ⟨by dsimp; exact Nat.one_ne_zero⟩
@@ -1081,7 +1072,7 @@ theorem ttReshapeRight_def {Nx Ny Nq r₁ r₂ : ℕ}
             (fun α jq _ ↦
               let p := finProdFinEquiv.symm jq
               ∑ γ : Fin r₂, T.cores 1 α p.1 γ * T.cores 2 γ p.2 ⟨0, Nat.zero_lt_one⟩)
-            finZeroElim) } := rfl
+            finZeroElim) } := by rfl
 
 theorem ttReshapeLeft_def {Nx Ny Nq r₁ r₂ : ℕ}
     (T : TensorTrain.TTDecomposition 3 ![Nx, Ny, Nq] ![1, r₁, r₂, 1] ℝ) :
@@ -1092,7 +1083,7 @@ theorem ttReshapeLeft_def {Nx Ny Nq r₁ r₂ : ℕ}
             let b := finProdFinEquiv.symm αγ
             T.cores 0 ⟨0, Nat.zero_lt_one⟩ p.1 b.1 * T.cores 2 b.2 p.2 ⟨0, Nat.zero_lt_one⟩)
           (Fin.cases (fun αγ j _ ↦ let b := finProdFinEquiv.symm αγ; T.cores 1 b.1 j b.2)
-            finZeroElim) } := rfl
+            finZeroElim) } := by rfl
 
 private lemma ttReshapeRight_slice_zero {Nx Ny Nq r₁ r₂ : ℕ}
     (T : TensorTrain.TTDecomposition 3 ![Nx, Ny, Nq] ![1, r₁, r₂, 1] ℝ)
@@ -1242,39 +1233,63 @@ noncomputable def standardEpsTT (Ceps V dx : ℝ) (p : ℕ) (maxNorm : ℝ) : �
   Ceps * (Real.sqrt V * dx ^ ((p : ℝ) - 1 / 2)) / maxNorm
 
 /-- Dynamic per-variable clipped TT rounding tolerance
-$\varepsilon_{TT}^u = \min(10^{-3}, C_\varepsilon V^{1/2} \Delta x^{p - 1/2} / \|u\|_F)$. -/
+$\varepsilon_{TT}^u = \min(10^{-3}, C_\varepsilon V^{1/2} \Delta x^{p - 1/2} / \|u\|_F)$,
+clipped to $10^{-3}$ when $\|u\|_F \le 0$ (in particular when a conserved variable vanishes). -/
 noncomputable def dynamicEpsTT (Ceps V dx : ℝ) (p : ℕ) (uNorm : ℝ) : ℝ :=
-  min ((1 : ℝ) / 1000) (Ceps * (Real.sqrt V * dx ^ ((p : ℝ) - 1 / 2)) / uNorm)
+  if 0 < uNorm then
+    min ((1 : ℝ) / 1000) (Ceps * (Real.sqrt V * dx ^ ((p : ℝ) - 1 / 2)) / uNorm)
+  else (1 : ℝ) / 1000
 
 theorem standardEpsTT_def (Ceps V dx : ℝ) (p : ℕ) (maxNorm : ℝ) :
     standardEpsTT Ceps V dx p maxNorm =
-      Ceps * (Real.sqrt V * dx ^ ((p : ℝ) - 1 / 2)) / maxNorm := rfl
+      Ceps * (Real.sqrt V * dx ^ ((p : ℝ) - 1 / 2)) / maxNorm := by rfl
 
 theorem dynamicEpsTT_def (Ceps V dx : ℝ) (p : ℕ) (uNorm : ℝ) :
     dynamicEpsTT Ceps V dx p uNorm =
-      min ((1 : ℝ) / 1000) (Ceps * (Real.sqrt V * dx ^ ((p : ℝ) - 1 / 2)) / uNorm) := rfl
+      if 0 < uNorm then
+        min ((1 : ℝ) / 1000) (Ceps * (Real.sqrt V * dx ^ ((p : ℝ) - 1 / 2)) / uNorm)
+      else (1 : ℝ) / 1000 := by rfl
 
-theorem dynamicEpsTT_eq_min_standardEpsTT (Ceps V dx : ℝ) (p : ℕ) (uNorm : ℝ) :
-    dynamicEpsTT Ceps V dx p uNorm = min ((1 : ℝ) / 1000) (standardEpsTT Ceps V dx p uNorm) := rfl
+theorem dynamicEpsTT_eq_min_standardEpsTT {Ceps V dx uNorm : ℝ} (hu : 0 < uNorm) (p : ℕ) :
+    dynamicEpsTT Ceps V dx p uNorm = min ((1 : ℝ) / 1000) (standardEpsTT Ceps V dx p uNorm) := by
+  simp [dynamicEpsTT_def, hu, standardEpsTT_def]
 
 /-- The dynamic tolerance is always bounded above by $10^{-3}$ to prevent accuracy loss when
 $\|u\|_F \to 0$. -/
 theorem dynamicEpsTT_le_thousandth (Ceps V dx : ℝ) (p : ℕ) (uNorm : ℝ) :
-    dynamicEpsTT Ceps V dx p uNorm ≤ 1 / 1000 :=
-  min_le_left _ _
+    dynamicEpsTT Ceps V dx p uNorm ≤ 1 / 1000 := by
+  rw [dynamicEpsTT_def]
+  split_ifs
+  · exact min_le_left _ _
+  · exact le_rfl
 
 /-- Nonnegativity of `dynamicEpsTT` for `0 ≤ Ceps`, `0 < dx`, and `0 ≤ uNorm`. -/
 theorem dynamicEpsTT_nonneg {Ceps V dx uNorm : ℝ}
     (hC : 0 ≤ Ceps) (hdx : 0 < dx) (hu : 0 ≤ uNorm) (p : ℕ) :
     0 ≤ dynamicEpsTT Ceps V dx p uNorm := by
   rw [dynamicEpsTT_def]
-  exact le_min (by norm_num)
-    (div_nonneg (mul_nonneg hC (mul_nonneg (Real.sqrt_nonneg V) (Real.rpow_nonneg hdx.le _))) hu)
+  split_ifs
+  · exact le_min (by norm_num)
+      (div_nonneg (mul_nonneg hC (mul_nonneg (Real.sqrt_nonneg V) (Real.rpow_nonneg hdx.le _))) hu)
+  · norm_num
 
-/-- Guarded totalization behavior at zero norm: `dynamicEpsTT Ceps V dx p 0 = 0`. -/
+/-- Clipping behavior at exact zero norm: `dynamicEpsTT Ceps V dx p 0 = 1 / 1000`. -/
 @[simp, grind =] theorem dynamicEpsTT_zero_norm (Ceps V dx : ℝ) (p : ℕ) :
-    dynamicEpsTT Ceps V dx p 0 = 0 := by
+    dynamicEpsTT Ceps V dx p 0 = 1 / 1000 := by
   simp [dynamicEpsTT_def]
+
+open scoped Topology in
+/-- Right-hand limit consistency: as $\|u\|_F \to 0^+$, `dynamicEpsTT` equals $10^{-3}$
+eventually and converges to $10^{-3}$ when $C_\varepsilon > 0$, $V > 0$, and $\Delta x > 0$. -/
+theorem tendsto_dynamicEpsTT_zero {Ceps V dx : ℝ}
+    (hC : 0 < Ceps) (hV : 0 < V) (hdx : 0 < dx) (p : ℕ) :
+    Filter.Tendsto (dynamicEpsTT Ceps V dx p) (nhdsWithin 0 (Set.Ioi 0)) (𝓝 ((1 : ℝ) / 1000)) := by
+  have hnum : 0 < Ceps * (Real.sqrt V * dx ^ ((p : ℝ) - 1 / 2)) :=
+    mul_pos hC (mul_pos (Real.sqrt_pos.mpr hV) (Real.rpow_pos_of_pos hdx _))
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [Ioo_mem_nhdsGT (mul_pos hnum (by norm_num : (0 : ℝ) < 1000))] with u hu
+  simp only [dynamicEpsTT_def, hu.1, ↓reduceIte]
+  exact (min_eq_left ((le_div_iff₀ hu.1).mpr (by linarith [hu.2]))).symm
 
 /-- Monotonicity in the denominator norm: since $\|u\|_F \le \max_{q} \|q\|_F$, the unclipped
 per-variable tolerance is at least the global `standardEpsTT`. -/
@@ -1302,18 +1317,18 @@ noncomputable def ttSSPRK3Step {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 theorem ttForwardEuler_def {V : Type*} [AddCommGroup V] [Module ℝ V]
     (roundOp : V → V) (L : V → V) (dt : ℝ) (u : V) :
-    ttForwardEuler roundOp L dt u = roundOp (u + dt • L u) := rfl
+    ttForwardEuler roundOp L dt u = roundOp (u + dt • L u) := by rfl
 
 theorem ttSSPRK3Step_def {V : Type*} [AddCommGroup V] [Module ℝ V]
     (roundOp : V → V) (L : V → V) (dt : ℝ) (u : V) :
     ttSSPRK3Step roundOp L dt u =
       let u1 := ttForwardEuler roundOp L dt u
       let u2 := roundOp (((3 / 4 : ℝ) • u) + ((1 / 4 : ℝ) • ttForwardEuler roundOp L dt u1))
-      roundOp (((1 / 3 : ℝ) • u) + ((2 / 3 : ℝ) • ttForwardEuler roundOp L dt u2)) := rfl
+      roundOp (((1 / 3 : ℝ) • u) + ((2 / 3 : ℝ) • ttForwardEuler roundOp L dt u2)) := by rfl
 
 @[simp, grind =] theorem ttForwardEuler_id {V : Type*} [AddCommGroup V] [Module ℝ V]
     (L : V → V) (dt : ℝ) (u : V) :
-    ttForwardEuler id L dt u = forwardEulerStep L dt u := rfl
+    ttForwardEuler id L dt u = forwardEulerStep L dt u := by rfl
 
 private lemma rk3Alpha_1_0 : shuOsherRK3Alpha 1 0 = 1 := rfl
 private lemma rk3Alpha_2_0 : shuOsherRK3Alpha 2 0 = 3 / 4 := rfl

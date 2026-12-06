@@ -34,23 +34,26 @@ Lemma 6) of Yang, Salamatian, Sun, Suresh, and Beirami (arXiv:2404.01730v1).
   `Papers.arxiv_2404_01730.example2BestOf2_not_product`
 - `Papers.arxiv_2404_01730.bestOfNPMF_comp_perm`, `Papers.arxiv_2404_01730.bestOfNPMF_swap`
 - `Papers.arxiv_2404_01730.bestOfNPMF_toReal_le`,
-  `Papers.arxiv_2404_01730.realKL_bestOfNPMF_le_log`
+  `Papers.arxiv_2404_01730.realKL_bestOfNPMF_le_log`,
+  `Papers.arxiv_2404_01730.realKL_bestOfNPMF_le_log_of_any`
 
 ## Source correspondence
 
 - `main.tex` (arXiv:2404.01730v1):
   - Definition 3 (best-of-$N$, L340–347): `bestOfNMaxIdx`, `bestOfNWeight`, `bestOfNPMF`,
     `bestOfNPMF_one`, `bestOfNPMF_apply_eq_cumul`.
-  - Example 2 `\label{example:best-of-N-not-product}` & Table 1 `\label{tab:product}` (L906–933):
+  - Example 2 & Table 1 (L906–933):
     `example2RefPMF`, `example2SymbolReward`, `example2BestOf2`, `example2BestOf2_table`,
     `example2BestOf2_marginal_fst_zero`, `example2BestOf2_not_product`.
-  - Lemma 5 `\label{lem:exchangeable}` (L936–948): `bestOfNPMF_comp_perm`, `bestOfNPMF_swap`.
+  - Lemma 5 (exchangeability, L936–948): `bestOfNPMF_comp_perm`, `bestOfNPMF_swap`.
   - Lemma 6 (KL upper bound $\log N$, L954–962): `bestOfNPMF_toReal_le`,
-    `realKL_bestOfNPMF_le_log`.
+    `realKL_bestOfNPMF_le_log`, `realKL_bestOfNPMF_le_log_of_any`.
 
 ## Formalization notes
 
-None.
+- `realKL_bestOfNPMF_le_log` assumes full support `hp : ∀ y, p y ≠ 0` (satisfied under
+  Assumption 1), while `realKL_bestOfNPMF_le_log_of_any` proves the same $\log N$ upper bound for
+  any discrete PMF `p` using `bestOfNPMF_support_subset`.
 -/
 
 public section
@@ -609,6 +612,75 @@ theorem realKL_bestOfNPMF_le_log {Y : Type*} [Fintype Y] [DecidableEq Y] {N : �
         · simp [hy]
         · have hπ_pos := ENNReal.toReal_pos hy ((bestOfNPMF hN p s).apply_ne_top y)
           have hp_pos := ENNReal.toReal_pos (hp y) (p.apply_ne_top y)
+          exact mul_le_mul_of_nonneg_left (Real.log_le_log (div_pos hπ_pos hp_pos)
+            ((div_le_iff₀ hp_pos).mpr (bestOfNPMF_toReal_le hN p s y))) hπ_pos.le
+    _ = Real.log (N : ℝ) := by
+        rw [← Finset.sum_mul, (bestOfNPMF hN p s).sum_toReal_eq_one, one_mul]
+
+/-- Support inclusion `(bestOfNPMF hN p s).support ⊆ p.support` for any `p : PMF Y`. -/
+lemma bestOfNPMF_support_subset {Y : Type*} [Fintype Y] [DecidableEq Y] {N : ℕ}
+    (hN : 1 ≤ N) (p : PMF Y) (s : Y → ℝ) :
+    (bestOfNPMF hN p s).support ⊆ p.support := by
+  intro y hy
+  rw [PMF.mem_support_iff] at hy ⊢
+  intro hpy
+  have hle := bestOfNPMF_toReal_le hN p s y
+  rw [hpy, ENNReal.toReal_zero, mul_zero] at hle
+  have hpos := ENNReal.toReal_pos hy ((bestOfNPMF hN p s).apply_ne_top y)
+  linarith
+
+/-- If `p` has full support, then `bestOfNPMF hN p s` also has full support for every `N ≥ 1`. -/
+lemma bestOfNPMF_apply_ne_zero {Y : Type*} [Fintype Y] [DecidableEq Y] {N : ℕ}
+    (hN : 1 ≤ N) {p : PMF Y} (hp : ∀ y : Y, p y ≠ 0) (s : Y → ℝ) (y : Y) :
+    bestOfNPMF hN p s y ≠ 0 := by
+  let ys₀ : Fin N → Y := fun _ ↦ y
+  have hmax_all : bestOfNMaxIdx s ys₀ = Finset.univ := by
+    ext k
+    simp [ys₀]
+  have hfilt_all : ((bestOfNMaxIdx s ys₀).filter fun k ↦ ys₀ k = y) = Finset.univ := by
+    ext k
+    simp [ys₀]
+  have hterm_pos : 0 < (∏ k : Fin N, (p (ys₀ k)).toReal) *
+      (((bestOfNMaxIdx s ys₀).filter fun k ↦ ys₀ k = y).card : ℝ) /
+        ((bestOfNMaxIdx s ys₀).card : ℝ) := by
+    rw [hfilt_all, hmax_all, Finset.card_univ, Fintype.card_fin]
+    have hN_pos : (0 : ℝ) < N := Nat.cast_pos.mpr (by omega)
+    have hprod_pos : 0 < ∏ k : Fin N, (p (ys₀ k)).toReal :=
+      Finset.prod_pos fun k _ ↦ ENNReal.toReal_pos (hp (ys₀ k)) (p.apply_ne_top (ys₀ k))
+    rw [mul_div_cancel_right₀ _ hN_pos.ne']
+    exact hprod_pos
+  have hle : (∏ k : Fin N, (p (ys₀ k)).toReal) *
+        (((bestOfNMaxIdx s ys₀).filter fun k ↦ ys₀ k = y).card : ℝ) /
+          ((bestOfNMaxIdx s ys₀).card : ℝ) ≤
+      (bestOfNPMF hN p s y).toReal := by
+    rw [bestOfNPMF_apply]
+    exact Finset.single_le_sum (f := fun ys : Fin N → Y ↦
+      (∏ k : Fin N, (p (ys k)).toReal) *
+        (((bestOfNMaxIdx s ys).filter fun k ↦ ys k = y).card : ℝ) /
+          ((bestOfNMaxIdx s ys).card : ℝ))
+      (fun ys _ ↦ div_nonneg (mul_nonneg
+        (Finset.prod_nonneg fun _ _ ↦ ENNReal.toReal_nonneg) (Nat.cast_nonneg _))
+        (Nat.cast_nonneg _)) (Finset.mem_univ ys₀)
+  have hpos : 0 < (bestOfNPMF hN p s y).toReal := lt_of_lt_of_le hterm_pos hle
+  intro h0
+  simp [h0] at hpos
+
+/-- Lemma 6 (`main.tex:954-962`) without full-support hypothesis:
+$D_{\mathrm{KL}}(\pi_N \Vert p) \le \log N$ for any $N \ge 1$, discrete PMF $p$, and reward $s$. -/
+theorem realKL_bestOfNPMF_le_log_of_any {Y : Type*} [Fintype Y] [DecidableEq Y] {N : ℕ}
+    (hN : 1 ≤ N) (p : PMF Y) (s : Y → ℝ) :
+    realKL (bestOfNPMF hN p s) p ≤ Real.log (N : ℝ) := by
+  rw [realKL_def]
+  calc ∑ y : Y, ((bestOfNPMF hN p s y).toReal *
+          Real.log ((bestOfNPMF hN p s y).toReal / (p y).toReal))
+      ≤ ∑ y : Y, (bestOfNPMF hN p s y).toReal * Real.log (N : ℝ) := by
+        refine Finset.sum_le_sum fun y _ ↦ ?_
+        by_cases hy : bestOfNPMF hN p s y = 0
+        · simp [hy]
+        · have hpy : p y ≠ 0 := (p.mem_support_iff y).mp
+            (bestOfNPMF_support_subset hN p s ((bestOfNPMF hN p s).mem_support_iff y |>.mpr hy))
+          have hπ_pos := ENNReal.toReal_pos hy ((bestOfNPMF hN p s).apply_ne_top y)
+          have hp_pos := ENNReal.toReal_pos hpy (p.apply_ne_top y)
           exact mul_le_mul_of_nonneg_left (Real.log_le_log (div_pos hπ_pos hp_pos)
             ((div_le_iff₀ hp_pos).mpr (bestOfNPMF_toReal_le hN p s y))) hπ_pos.le
     _ = Real.log (N : ℝ) := by

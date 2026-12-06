@@ -16,24 +16,26 @@ public import Papers.arxiv_2411_05765.DichotomyAndGrowth
 # Projector and Interval Characterizations of Uniform `h`-Dichotomy
 
 This module formalizes Section 4 of Elorreaga, Peña, and Robledo (`arXiv:2411.05765`), giving
-characterizations of uniform `h`-dichotomy in terms of constant projectors (Proposition `4.1`),
-vector-norm bounds with uniformly bounded projections (Proposition `4.2`), automatic boundedness
+characterizations of uniform `h`-dichotomy in terms of constant projectors (Proposition `2`),
+vector-norm bounds with uniformly bounded projections (Proposition `3`), automatic boundedness
 of projections under uniform bounded `h`-growth (Lemma `4.1`), and extension of a uniform
 `h`-dichotomy from `[T₁, +∞)` to `[e_*, +∞)` (Lemma `4.2`).
 
 ## Main declarations
 
-- `Papers.arxiv_2411_05765.hasUniformHDichotomy_iff_constProjector`: Proposition `4.1` (`(4.1)`).
-- `Papers.arxiv_2411_05765.hasUniformHDichotomy_iff_vectorBounds`: Proposition `4.2`
+- `Papers.arxiv_2411_05765.hasUniformHDichotomy_iff_constProjector`: Proposition `2` (`(4.1)`).
+- `Papers.arxiv_2411_05765.hasUniformHDichotomy_iff_vectorBounds`: Proposition `3`
   (`(4.2a)`–`(4.2c)`).
 - `Papers.arxiv_2411_05765.exists_bound_projector_of_vectorBounds`: Lemma `4.1`.
-- `Papers.arxiv_2411_05765.hasUniformHDichotomy_Ici_starOne_of_Ici`: Lemma `4.2`.
+- `Papers.arxiv_2411_05765.hasUniformHDichotomy_Ici_starOne_of_Ici`,
+  `Papers.arxiv_2411_05765.hasUniformHDichotomyWith_Ici_starOne_of_invariant`: Lemma `4.2`.
 
 ## Source correspondence
 
-- Section 4 (`arXiv:2411.05765`, Propositions `4.1`–`4.2`, Lemmas `4.1`–`4.2`, `(4.1)`–`(4.6)`):
+- Section 4 (`arXiv:2411.05765`, Propositions `2`–`3`, Lemmas `4.1`–`4.2`, `(4.1)`–`(4.6)`):
   `hasUniformHDichotomy_iff_constProjector`, `hasUniformHDichotomy_iff_vectorBounds`,
-  `exists_bound_projector_of_vectorBounds`, `hasUniformHDichotomy_Ici_starOne_of_Ici`.
+  `exists_bound_projector_of_vectorBounds`, `hasUniformHDichotomy_Ici_starOne_of_Ici`,
+  `hasUniformHDichotomyWith_Ici_starOne_of_invariant`.
 
 ## Formalization Notes
 
@@ -527,13 +529,17 @@ theorem exists_bound_projector_of_vectorBounds {J : Set ℝ} (hJ : IsTimeDomain 
   linarith
 
 /-- Lemma `4.2`: if the system has a uniform `h`-dichotomy on `[T₁, +∞)` with `T₁ > e_*`,
-then it has a uniform `h`-dichotomy on `[e_*, +∞)` with the same exponent `α > 0` and an
-invariant projector extending `P(t)`. -/
+invariant projector `P(t)`, and constants `K ≥ 1`, `α > 0`, then it has a uniform `h`-dichotomy on
+`[e_*, +∞)` with the same constant `α > 0` and an invariant projector `Pext(t)` extending `P(t)`
+(`Pext t = P t` on `[T₁, +∞)`). -/
 theorem hasUniformHDichotomy_Ici_starOne_of_Ici {J : Set ℝ} (hJ : IsTimeDomain J)
     (h : GrowthRate J) {A : ℝ → (E →L[ℝ] E)} (hA : ContinuousOn A J) {T₁ : J}
-    (hT₁ : h.one < T₁) (hdich : HasUniformHDichotomy J h A (Set.Ici (T₁ : ℝ))) :
-    HasUniformHDichotomy J h A (Set.Ici (h.one : ℝ)) := by
-  rcases hdich with ⟨P, K, α, hK, hα, hP, h1, h2⟩
+    (hT₁ : h.one < T₁) {P : ℝ → (E →L[ℝ] E)} {K α : ℝ}
+    (hdich : HasUniformHDichotomyWith J h A (Set.Ici (T₁ : ℝ)) P K α) :
+    ∃ (Pext : ℝ → (E →L[ℝ] E)) (K' : ℝ),
+      (∀ t ∈ Set.Ici (T₁ : ℝ), Pext t = P t) ∧
+      HasUniformHDichotomyWith J h A (Set.Ici (h.one : ℝ)) Pext K' α := by
+  rcases hdich with ⟨hK, hα, hP, h1, h2⟩
   let Pext : ℝ → (E →L[ℝ] E) := fun t ↦
     transitionMatrix J A t T₁ * P T₁ * transitionMatrix J A T₁ t
   have hPext_eq : ∀ t ∈ Set.Ici (T₁ : ℝ), Pext t = P t := by
@@ -599,7 +605,7 @@ theorem hasUniformHDichotomy_Ici_starOne_of_Ici {J : Set ℝ} (hJ : IsTimeDomain
   have hK'_ge1 : 1 ≤ K' := by
     have hN2 : 1 ≤ N ^ 2 := one_le_pow₀ hN_ge1
     exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hN2 hK) hT1α_ge1
-  refine ⟨Pext, K', α, hK'_ge1, hα, hPext, ?_, ?_⟩
+  refine ⟨Pext, K', hPext_eq, hK'_ge1, hα, hPext, ?_, ?_⟩
   · intro s t hs ht hst
     have hs_ge1 : 1 ≤ h.val s := by rw [← h.val_one, h.val_le_iff]; exact hs
     have hratio_pos : 0 < h.val t / h.val s := div_pos (h.pos t) (h.pos s)
@@ -840,6 +846,39 @@ theorem hasUniformHDichotomy_Ici_starOne_of_Ici {J : Set ℝ} (hJ : IsTimeDomain
           _ ≤ (N ^ 2 * K) * (h.val T₁ ^ α * (h.val s / h.val t) ^ (-α)) :=
                 mul_le_mul_of_nonneg_left h1_le_rpow (mul_nonneg (sq_nonneg N) hK_pos.le)
           _ = K' * (h.val s / h.val t) ^ (-α) := by dsimp only [K']; ring
+
+/-- Corollary of Lemma `4.2`: when `P` is already an invariant projector on `[e_*, +∞)`,
+the extended uniform `h`-dichotomy holds with literally the same `P` and `α`. -/
+theorem hasUniformHDichotomyWith_Ici_starOne_of_invariant {J : Set ℝ} (hJ : IsTimeDomain J)
+    (h : GrowthRate J) {A : ℝ → (E →L[ℝ] E)} (hA : ContinuousOn A J) {T₁ : J}
+    (hT₁ : h.one < T₁) {P : ℝ → (E →L[ℝ] E)} {K α : ℝ}
+    (hP_full : IsInvariantProjector J A (Set.Ici (h.one : ℝ)) P)
+    (hdich : HasUniformHDichotomyWith J h A (Set.Ici (T₁ : ℝ)) P K α) :
+    ∃ K' : ℝ, HasUniformHDichotomyWith J h A (Set.Ici (h.one : ℝ)) P K' α := by
+  obtain ⟨Pext, K', hPext_eq, hK', hα', hPext, h1, h2⟩ :=
+    hasUniformHDichotomy_Ici_starOne_of_Ici hJ h hA hT₁ hdich
+  have hP_eq : ∀ t ∈ Set.Ici (h.one : ℝ), Pext t = P t := by
+    intro t ht
+    calc Pext t
+        = Pext t * (transitionMatrix J A t T₁ * transitionMatrix J A T₁ t) := by
+            rw [transitionMatrix_mul_inv hJ hA t T₁.1, mul_one]
+      _ = (Pext t * transitionMatrix J A t T₁) * transitionMatrix J A T₁ t := by
+            simp only [mul_assoc]
+      _ = (transitionMatrix J A t T₁ * Pext T₁) * transitionMatrix J A T₁ t := by
+            rw [hPext.invariant t ht T₁.1 hT₁.le]
+      _ = (transitionMatrix J A t T₁ * P T₁) * transitionMatrix J A T₁ t := by
+            rw [hPext_eq T₁.1 le_rfl]
+      _ = (P t * transitionMatrix J A t T₁) * transitionMatrix J A T₁ t := by
+            rw [← hP_full.invariant t ht T₁.1 hT₁.le]
+      _ = P t := by
+            rw [mul_assoc, transitionMatrix_mul_inv hJ hA t T₁.1, mul_one]
+  refine ⟨K', hK', hα', hP_full, ?_, ?_⟩
+  · intro s t hs ht hst
+    rw [← hP_eq s.1 hs]
+    exact h1 s t hs ht hst
+  · intro s t hs ht hts
+    rw [← hP_eq s.1 hs]
+    exact h2 s t hs ht hts
 
 end Projectors
 

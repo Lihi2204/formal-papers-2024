@@ -163,12 +163,13 @@ theorem isUniversalUniform_iff {X : Type*} {G : ℕ → Set (X → ℂ)} {F : Se
 
 /-- Definition 1 (`def.universality`, `main.tex:148-157`) in the `L^2` norm on a measure space
 `(X, μ)`: a monotone sequence `G : ℕ → Set (X → ℂ)` is `L^2`-universal with respect to `F` if
-every `f ∈ F` has an approximant `g ∈ G L` with `(∫ x, ‖f x - g x‖ ^ 2 ∂μ)^(1/2) ≤ ε`. -/
+every `f ∈ F` has an approximant `g ∈ G L` such that `x ↦ ‖f x - g x‖ ^ 2` is `μ`-integrable
+and `(∫ x, ‖f x - g x‖ ^ 2 ∂μ)^(1/2) ≤ ε`. -/
 def IsUniversalL2 {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (G : ℕ → Set (X → ℂ)) (F : Set (X → ℂ)) : Prop :=
   (∀ L, G L ⊆ G (L + 1)) ∧
     ∀ f ∈ F, ∀ ε > 0, ∃ L, ∃ g ∈ G L,
-      Real.sqrt (∫ x, ‖f x - g x‖ ^ 2 ∂μ) ≤ ε
+      Integrable (fun x ↦ ‖f x - g x‖ ^ 2) μ ∧ Real.sqrt (∫ x, ‖f x - g x‖ ^ 2 ∂μ) ≤ ε
 
 /-- Characterization of `IsUniversalL2`. -/
 theorem isUniversalL2_iff {X : Type*} [MeasurableSpace X] {μ : Measure X}
@@ -176,7 +177,7 @@ theorem isUniversalL2_iff {X : Type*} [MeasurableSpace X] {μ : Measure X}
     IsUniversalL2 μ G F ↔
       (∀ L, G L ⊆ G (L + 1)) ∧
         ∀ f ∈ F, ∀ ε > 0, ∃ L, ∃ g ∈ G L,
-          Real.sqrt (∫ x, ‖f x - g x‖ ^ 2 ∂μ) ≤ ε := by
+          Integrable (fun x ↦ ‖f x - g x‖ ^ 2) μ ∧ Real.sqrt (∫ x, ‖f x - g x‖ ^ 2 ∂μ) ≤ ε := by
   rfl
 
 /-- The restriction of Lebesgue measure on `Fin m → ℝ` to `[0, 1]^m`. -/

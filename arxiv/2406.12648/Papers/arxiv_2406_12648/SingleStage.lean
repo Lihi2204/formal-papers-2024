@@ -45,21 +45,21 @@ and the two-stage contract under incomplete information with truthful play (Defi
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.12648v1`, Section 2.2):
-  `\label{eq:principal-utility}`, and `\label{eq:truthfulness-def}`.
+- `main.tex` (`arXiv:2406.12648v1`, Section 2.2–2.3):
+  eq. (2) and eq. (10).
 
 ## Formalization Notes
 
 - Remark 1 in Section 2.2 of `arXiv:2406.12648v1` states that continuity of `\rho` and boundedness
   of `a \mapsto \rho(a) / a` suffice for complete-information Stackelberg equilibrium attainment
-  under standing Assumption `\label{assume:main}` (`U \in \{\mathbb{R}, \mathbb{R}_+^*\}`). When
+  under standing Assumption 1 (`U \in \{\mathbb{R}, \mathbb{R}_+^*\}`). When
   `U = (0, \infty)` (e.g., `A = U = \Theta = (0, \infty)`, `\phi(a) = a^2 / 2`, `\rho(a) = -a`),
   no Stackelberg equilibrium exists (`counterexample_rem1_pos_domain`); attainment holds when
   `A = \mathbb{R}` and `U = \mathbb{R}` (`exists_isStackelbergEquilibrium_of_isBounded_div`,
   `exists_isStackelbergEquilibrium_of_linear_growth`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,7 +70,7 @@ namespace Papers.arxiv_2406_12648
 /-! ### Single-stage utilities and agent best response -/
 
 /-- Principal's single-stage utility `v_p(u, a) = ρ(a) - u * a`. -/
-def principalUtility (ρ : ℝ → ℝ) (u a : ℝ) : ℝ :=
+@[expose] def principalUtility (ρ : ℝ → ℝ) (u a : ℝ) : ℝ :=
   ρ a - u * a
 
 theorem principalUtility_def (ρ : ℝ → ℝ) (u a : ℝ) :
@@ -78,7 +78,7 @@ theorem principalUtility_def (ρ : ℝ → ℝ) (u a : ℝ) :
   rfl
 
 /-- Agent's single-stage utility `v_a(u, a; θ) = u * a - θ * φ(a)` for type `θ`. -/
-def agentUtility (φ : ℝ → ℝ) (u a θ : ℝ) : ℝ :=
+@[expose] def agentUtility (φ : ℝ → ℝ) (u a θ : ℝ) : ℝ :=
   u * a - θ * φ a
 
 theorem agentUtility_def (φ : ℝ → ℝ) (u a θ : ℝ) :
@@ -86,7 +86,7 @@ theorem agentUtility_def (φ : ℝ → ℝ) (u a θ : ℝ) :
   rfl
 
 /-- Agent's best-response map `a_θ(u) = (φ')⁻¹(u / θ)`. -/
-def bestResponse (A : Set ℝ) (φ : ℝ → ℝ) (θ u : ℝ) : ℝ :=
+@[expose] def bestResponse (A : Set ℝ) (φ : ℝ → ℝ) (θ u : ℝ) : ℝ :=
   derivInv A φ (u / θ)
 
 theorem bestResponse_def (A : Set ℝ) (φ : ℝ → ℝ) (θ u : ℝ) :
@@ -172,7 +172,7 @@ theorem bestResponse_unique {A U Θ : Set ℝ} {φ : ℝ → ℝ} (h : IsContrac
 
 /-- **Lemma 1 (homeomorphism)**: for every `θ ∈ Θ`, `a_θ` induces a homeomorphism `U ≃ₜ A`
 with inverse `a ↦ θ * deriv φ a`. -/
-def bestResponseHomeomorph {A U Θ : Set ℝ} {φ : ℝ → ℝ} (h : IsContractSetting A U Θ φ)
+@[expose] def bestResponseHomeomorph {A U Θ : Set ℝ} {φ : ℝ → ℝ} (h : IsContractSetting A U Θ φ)
     {θ : ℝ} (hθ : θ ∈ Θ) : U ≃ₜ A where
   toFun u := ⟨bestResponse A φ θ u.1, h.bestResponse_mem_A hθ u.2⟩
   invFun a := ⟨θ * deriv φ a.1, h.mul_deriv_mem_U hθ a.2⟩
@@ -467,7 +467,7 @@ theorem counterexample_rem1_pos_domain :
 /-- **Remark 2 (ex-ante expected principal utility)**: when the agent's type `θ` is distributed
 according to a prior measure `μ` over `Θ`, the principal's ex-ante expected utility for offering
 incentive `u` is `∫ θ in Θ, principalUtility ρ u (bestResponse A φ θ u) ∂μ`. -/
-def exAntePrincipalUtility (A : Set ℝ) (ρ φ : ℝ → ℝ) (μ : MeasureTheory.Measure ℝ)
+@[expose] def exAntePrincipalUtility (A : Set ℝ) (ρ φ : ℝ → ℝ) (μ : MeasureTheory.Measure ℝ)
     (Θ : Set ℝ) (u : ℝ) : ℝ :=
   ∫ θ in Θ, principalUtility ρ u (bestResponse A φ θ u) ∂μ
 
@@ -508,7 +508,7 @@ structure TwoStageContract where
 
 /-- Cumulative utility `V_a(a₁) = u₁ * a₁ - θ * φ(a₁) + θ * φ⋆(u₂(a₁) / θ)` of a non-myopic
 agent of type `θ` playing `a₁` in stage 1 and best-responding in stage 2. -/
-def cumulUtility (A : Set ℝ) (φ : ℝ → ℝ) (c : TwoStageContract) (θ a₁ : ℝ) : EReal :=
+@[expose] def cumulUtility (A : Set ℝ) (φ : ℝ → ℝ) (c : TwoStageContract) (θ a₁ : ℝ) : EReal :=
   ((c.u₁ * a₁ - θ * φ a₁ : ℝ) : EReal) + (θ : EReal) * convexConj A φ (c.u₂ a₁ / θ)
 
 theorem cumulUtility_def (A : Set ℝ) (φ : ℝ → ℝ) (c : TwoStageContract) (θ a₁ : ℝ) :
@@ -517,7 +517,7 @@ theorem cumulUtility_def (A : Set ℝ) (φ : ℝ → ℝ) (c : TwoStageContract)
   rfl
 
 /-- Real-valued cumulative utility `V_a(a₁)` when `u₂(a₁) / θ ∈ U`. -/
-def cumulUtilityReal (A : Set ℝ) (φ : ℝ → ℝ) (c : TwoStageContract) (θ a₁ : ℝ) : ℝ :=
+@[expose] def cumulUtilityReal (A : Set ℝ) (φ : ℝ → ℝ) (c : TwoStageContract) (θ a₁ : ℝ) : ℝ :=
   c.u₁ * a₁ - θ * φ a₁ + θ * (convexConj A φ (c.u₂ a₁ / θ)).toReal
 
 theorem cumulUtilityReal_def (A : Set ℝ) (φ : ℝ → ℝ) (c : TwoStageContract) (θ a₁ : ℝ) :

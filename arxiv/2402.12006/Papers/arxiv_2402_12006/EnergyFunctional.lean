@@ -66,7 +66,7 @@ Section 2.1, lines 570–605):
 
 * `LMX24.tex` (`\subsection{Formulation of problem}`,
   lines 570–605):
-  * Functional `\eqref{functional1}` (lines 575–577): `energyFunctional`.
+  * Functional Eq. (13) (lines 575–577): `energyFunctional`.
   * Derivative formula `φ'(u)[v]` (lines 583–585): `energyDeriv`, `hasFDerivAt_energyFunctional`.
   * Definition 2.1 (lines 588–599): `IsWeakSolutionEq1`, `IsWeakSolutionEq1Literal`,
     `IsWeakSolutionSystem`.
@@ -74,7 +74,7 @@ Section 2.1, lines 570–605):
 ## Formalization Notes
 
 * Definition 2.1(2) (`LMX24.tex:596`) prints `+ K(x) φ_u u v` instead of `- K(x) φ_u u v`, which
-  is inconsistent with `\eqref{mainequation}`, `\eqref{mainequation1}`, and `φ'(u)[v]`
+  is inconsistent with Eq. (1), Eq. (12), and `φ'(u)[v]`
   (`LMX24.tex:583-584`). Both `IsWeakSolutionEq1` (the intended `- K(x) φ_u u v` equation) and
   `IsWeakSolutionEq1Literal` (the literal `+ K(x) φ_u u v` formula) are defined here.
 -/
@@ -1026,8 +1026,9 @@ theorem nonlocalDeriv_self {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht�
   congr 1
   exact integral_congr_ae (.of_forall fun x ↦ by ring)
 
-/-- The full Euler–Lagrange energy functional `\eqref{functional1}`:
+/-- The full Euler–Lagrange energy functional Eq. (13):
 `φ(u) = (1/2) ‖Qu‖_X² - (1/2) ‖Pu‖_X² - (1/4) Ψ(u) - G(u)`. -/
+@[nolint defsWithUnderscore]
 def energyFunctional {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀ : 0 < t)
     (V : R3 → ℝ) {K : R3 → ℝ} (hK : HasCouplingWeight s K)
     (q : ℝ) (g : R3 → ℝ) (u : Hs s) : ℝ :=
@@ -1080,6 +1081,7 @@ theorem energyFunctional_even {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (h
   simp only [energyFunctional_def, map_neg, specNorm_neg, hpsi_neg, nonlinFunctional_neg]
 
 /-- The directional derivative `φ'(u)[v] = B_{s,V}(u, v) - (1/4) Ψ'(u)[v] - G'(u)[v]`. -/
+@[nolint defsWithUnderscore]
 def energyDeriv {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀ : 0 < t)
     (V : R3 → ℝ) {K : R3 → ℝ} (hK : HasCouplingWeight s K)
     (q : ℝ) (g : R3 → ℝ) (u v : Hs s) : ℝ :=
@@ -1101,6 +1103,7 @@ private lemma quadFormBilin_apply (s : ℝ) (V : R3 → ℝ) (u v : Hs s) :
     quadFormBilin s V u v = ⟪formOperator s V u, v⟫_ℝ := rfl
 
 /-- Continuous linear functional representation of `φ'(u)` in `(H^s(ℝ³))^*`. -/
+@[nolint defsWithUnderscore]
 def energyDerivCLM {s t q : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀ : 0 < t)
     (V : R3 → ℝ) {K g : R3 → ℝ} (hK : HasCouplingWeight s K)
     (hq : HasSubcritNonlinWeight s q g) (u : Hs s) : StrongDual ℝ (Hs s) :=
@@ -1183,7 +1186,7 @@ theorem energyFunctional_sub_half_energyDeriv_self_eq_nonlinFunctional {s t q : 
   rw [energyFunctional_def, energyDeriv_self_eq hs₀ hs₁ ht₀ hV hK hq g u]
   ring
 
-/-- Identity `\eqref{bounded1}`: `φ(u) - (1/2) φ'(u)[u] = (1/4) Ψ(u) + (1/2 - 1/q) ∫ g(x) |u|^q dx`
+/-- Identity Eq. (14): `φ(u) - (1/2) φ'(u)[u] = (1/4) Ψ(u) + (1/2 - 1/q) ∫ g(x) |u|^q dx`
 for `1 < q`. -/
 theorem energyFunctional_sub_half_energyDeriv_self {s t q : ℝ}
     (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀ : 0 < t) {V K : R3 → ℝ}
@@ -1261,8 +1264,9 @@ end EnergyFunctional
 
 section WeakSolutions
 
-/-- Intended weak solution predicate for the reduced equation `\eqref{mainequation1}`
+/-- Intended weak solution predicate for the reduced equation Eq. (12)
 (Definition 2.1(2), with the corrected `- K(x) φ_u u v` coupling sign). -/
+@[nolint defsWithUnderscore]
 def IsWeakSolutionEq1 {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀ : 0 < t)
     (V : R3 → ℝ) {K : R3 → ℝ} (hK : HasCouplingWeight s K) (q : ℝ) (g : R3 → ℝ)
     (u : Hs s) : Prop :=
@@ -1285,6 +1289,7 @@ theorem isWeakSolutionEq1_def {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (h
 
 /-- Literal weak solution predicate from `LMX24.tex:596`, faithfully recording the printed
 `+ K(x) φ_u u v` sign typo in Definition 2.1(2). -/
+@[nolint defsWithUnderscore]
 def IsWeakSolutionEq1Literal {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀ : 0 < t)
     (V : R3 → ℝ) {K : R3 → ℝ} (hK : HasCouplingWeight s K) (q : ℝ) (g : R3 → ℝ)
     (u : Hs s) : Prop :=
@@ -1306,7 +1311,8 @@ theorem isWeakSolutionEq1Literal_def {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s 
             g x * (|u.toLp x| ^ (q - 2) * u.toLp x * v.toLp x)) = 0 := Iff.rfl
 
 /-- Weak solution predicate for the coupled fractional Schrödinger–Bessel system
-`\eqref{mainequation}` on `H^s(ℝ³) × L^{t,2}(ℝ³)` (Definition 2.1(1)). -/
+Eq. (1) on `H^s(ℝ³) × L^{t,2}(ℝ³)` (Definition 2.1(1)). -/
+@[nolint defsWithUnderscore]
 def IsWeakSolutionSystem {s t : ℝ} (V K : R3 → ℝ) (q : ℝ) (g : R3 → ℝ)
     (u : Hs s) (φ : Lt2 t) : Prop :=
   (∀ ψ : Lt2 t, besselInner φ ψ = ∫ x : R3, K x * (u.toLp x ^ 2 * ψ.toLp x)) ∧
@@ -1434,8 +1440,8 @@ theorem isWeakSolutionEq1_iff_fderiv_eq_zero {s t q : ℝ} (hs₀ : 3 / 4 < s) (
     ContinuousLinearMap.ext_iff]
   simp only [energyDerivCLM_apply hs₀ hs₁ ht₀ hV.1.2 hK hq u, zero_apply]
 
-/-- Equivalence between weak solutions `(u, φ)` of the coupled system `\eqref{mainequation}` and
-pairs `(u, phiOf u)` where `u` solves the reduced equation `\eqref{mainequation1}`. -/
+/-- Equivalence between weak solutions `(u, φ)` of the coupled system Eq. (1) and
+pairs `(u, phiOf u)` where `u` solves the reduced equation Eq. (12). -/
 theorem isWeakSolutionSystem_iff_eq1_and_phiOf {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1)
     (ht₀ : 0 < t) (V : R3 → ℝ) {K : R3 → ℝ} (hK : HasCouplingWeight s K)
     (q : ℝ) (g : R3 → ℝ) (u : Hs s) (φ : Lt2 t) :
@@ -1450,7 +1456,7 @@ theorem isWeakSolutionSystem_iff_eq1_and_phiOf {s t : ℝ} (hs₀ : 3 / 4 < s) (
   · rintro ⟨heq1, rfl⟩
     exact ⟨besselInner_phiOf hs₀ hs₁ ht₀ hK u, heq1⟩
 
-/-- Equivalence between weak solutions `(u, φ)` of the coupled system `\eqref{mainequation}` and
+/-- Equivalence between weak solutions `(u, φ)` of the coupled system Eq. (1) and
 critical points `fderiv ℝ φ_EL u = 0` paired with `φ = phiOf u`. -/
 theorem isWeakSolutionSystem_iff_fderiv_eq_zero {s t q : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1)
     (ht₀ : 0 < t) {V K g : R3 → ℝ} (hV : HasSpectralGapPotential s V)

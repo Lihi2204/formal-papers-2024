@@ -69,8 +69,7 @@ and 3.5 of Rădulescu, Băicoianu, and Mihai,
 
 ## Source correspondence
 
-* Section 3.2 (`\label{conf1}`, Eqs. (27)–(30),
-  lines 333–353):
+* Section 3.2 (Eqs. (27)–(30), `main.tex`, lines 333–353):
   - Eq. (27) ↔ `amariWuFactor1999`, `amariWuFactor1999_nonneg`,
     `amariWuFactor1999_pos`
   - Eq. (28) ↔ `wuAmariFactor2002`, `wuAmariFactor2002_nonneg`,
@@ -79,7 +78,7 @@ and 3.5 of Rădulescu, Băicoianu, and Mihai,
     `wuAmariTau_pos`, `IsNearestSVSubset.wuAmariTau_pos`
   - Eq. (30) ↔ `williamsFactor2005`, `williamsFactor2005_pos`,
     `williamsFactor2005_eq_one_of_eq_zero`, `williamsFactor2005_lt_one_of_ne_zero`
-* Section 3.2 (`\label{ConfTransCosine}`, Eqs. (32)–(35), lines 402–433):
+* Section 3.2 (Eqs. (32)–(35), `main.tex`, lines 402–433):
   - Macro `\DOneCos` (line 40) ↔ `cosineConformalTerm`,
     `cosineConformalTerm_eq_gaussianCosineKernel`
   - Eq. (32) ↔ `cosineConformalFactor`,
@@ -105,7 +104,7 @@ and 3.5 of Rădulescu, Băicoianu, and Mihai,
   - Macro `\derarccos` (lines 50, 505–507) ↔ `hasDerivAt_sqrtInner_coord_line`,
     `coordPartial_arccosConformalTerm`, `coordPartial_arccosConformalFactor`,
     `coordPartial_arccosConformalFactor_of_mem_probSimplex`
-* Section 3.5 (`\label{subsec:Algorithm}`, lines 520–533):
+* Section 3.5 (`main.tex`, lines 520–533):
   - Conformally modified kernels ↔ `isMercerKernelOn_conformal_linearKernel_cosine`,
     `isMercerKernel_conformal_linearKernel_cosine`,
     `isMercerKernelOn_conformal_gaussianKernel_cosine`,
@@ -134,7 +133,7 @@ and 3.5 of Rădulescu, Băicoianu, and Mihai,
   `simplex_counterexample_paperPrintedEq42CosineDeriv`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_00499
 
@@ -152,7 +151,7 @@ function `dist`:
 3. `(nearestSV s).card = M`;
 4. every chosen neighbor $j \in \text{nearestSV}\, s$ is at least as close to $x_s$ as every
    excluded distinct support vector $k \in SV \setminus (\{s\} \cup \text{nearestSV}\, s)$. -/
-def IsNearestSVSubset {ι α : Type*} (dist : α → α → ℝ) (sv : Finset ι) (M : ℕ)
+@[expose] def IsNearestSVSubset {ι α : Type*} (dist : α → α → ℝ) (sv : Finset ι) (M : ℕ)
     (x_sv : ι → α) (nearestSV : ι → Finset ι) : Prop :=
   ∀ s ∈ sv, (∀ j ∈ nearestSV s, j ∈ sv) ∧ s ∉ nearestSV s ∧ (nearestSV s).card = M ∧
     ∀ j ∈ nearestSV s, ∀ k ∈ sv, k ≠ s → k ∉ nearestSV s →
@@ -206,7 +205,7 @@ variable {ι α E : Type*}
 /-- The 1999 Amari–Wu conformal factor
 $D_1(x) = \sum_{i \in SV} \alpha_i \exp\left(-\frac{\|x - x_i\|^2}{2 \tau^2}\right)$
 weighted by SVM multipliers $\alpha_i$ with a single bandwidth parameter $\tau \in \mathbb{R}$. -/
-noncomputable def amariWuFactor1999 [SeminormedAddCommGroup E] (sv : Finset ι)
+@[expose] noncomputable def amariWuFactor1999 [SeminormedAddCommGroup E] (sv : Finset ι)
     (α_coeff : ι → ℝ) (x_sv : ι → E) (τ : ℝ) (x : E) : ℝ :=
   ∑ i ∈ sv, α_coeff i * Real.exp (-‖x - x_sv i‖ ^ 2 / (2 * τ ^ 2))
 @[simp, grind =] theorem amariWuFactor1999_apply [SeminormedAddCommGroup E] (sv : Finset ι)
@@ -234,7 +233,7 @@ theorem IsSoftMarginMultiplier.amariWuFactor1999_pos [SeminormedAddCommGroup E] 
 
 /-- The 2002 Wu–Amari conformal factor $D_2(x) = \sum_{i \in SV} \exp\left(-\frac{\|x - x_i\|^2}{2
 \tau_i^2}\right)$ with per-support-vector bandwidth parameters $\tau_i \in \mathbb{R}$. -/
-noncomputable def wuAmariFactor2002 [SeminormedAddCommGroup E] (sv : Finset ι)
+@[expose] noncomputable def wuAmariFactor2002 [SeminormedAddCommGroup E] (sv : Finset ι)
     (x_sv : ι → E) (τ : ι → ℝ) (x : E) : ℝ :=
   ∑ i ∈ sv, Real.exp (-‖x - x_sv i‖ ^ 2 / (2 * (τ i) ^ 2))
 @[simp, grind =] theorem wuAmariFactor2002_apply [SeminormedAddCommGroup E] (sv : Finset ι)
@@ -270,7 +269,7 @@ theorem wuAmariFactor2002_le_card [SeminormedAddCommGroup E] (sv : Finset ι)
 $\tau_i = \frac{1}{M} \sum_{j \in M_i} \|x_j - x_i\|^2$
 averaging the squared Euclidean distances from support vector $x_i$ to its $M$ nearest support
 vectors `nearestSV i` $\subset SV$. -/
-noncomputable def wuAmariTau [SeminormedAddCommGroup E] (M : ℕ) (nearestSV : ι → Finset ι)
+@[expose] noncomputable def wuAmariTau [SeminormedAddCommGroup E] (M : ℕ) (nearestSV : ι → Finset ι)
     (x_sv : ι → E) (i : ι) : ℝ :=
   (1 / (M : ℝ)) * ∑ j ∈ nearestSV i, ‖x_sv j - x_sv i‖ ^ 2
 @[simp, grind =] theorem wuAmariTau_apply [SeminormedAddCommGroup E] (M : ℕ)
@@ -279,9 +278,10 @@ noncomputable def wuAmariTau [SeminormedAddCommGroup E] (M : ℕ) (nearestSV : �
 theorem wuAmariTau_def [SeminormedAddCommGroup E] (M : ℕ) (nearestSV : ι → Finset ι)
     (x_sv : ι → E) : wuAmariTau M nearestSV x_sv =
       fun i ↦ (1 / (M : ℝ)) * ∑ j ∈ nearestSV i, ‖x_sv j - x_sv i‖ ^ 2 := rfl
-/-- The local support-vector bandwidth $\tau_i$ is always nonnegative. -/
-theorem wuAmariTau_nonneg [SeminormedAddCommGroup E] (M : ℕ) (nearestSV : ι → Finset ι)
-    (x_sv : ι → E) (i : ι) : 0 ≤ wuAmariTau M nearestSV x_sv i :=
+/-- For $M > 0$, the local support-vector bandwidth $\tau_i$ is nonnegative. -/
+theorem wuAmariTau_nonneg [SeminormedAddCommGroup E] {M : ℕ} (_hM : 0 < M)
+    (nearestSV : ι → Finset ι) (x_sv : ι → E) (i : ι) :
+    0 ≤ wuAmariTau M nearestSV x_sv i :=
   mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 /-- When $M > 0$ and the neighborhood $M_i$ contains at least one support vector $x_j \ne x_i$,
 the Wu–Amari bandwidth $\tau_i$ is strictly positive. -/
@@ -307,7 +307,8 @@ theorem IsNearestSVSubset.wuAmariTau_pos [NormedAddCommGroup E] {sv : Finset ι}
 
 /-- The 2005 Williams et al. conformal factor $D_3(x) = \exp(-\kappa f(x)^2)$ determined by a
 decision function $f : \alpha \to \mathbb{R}$ and decay parameter $\kappa \in \mathbb{R}$. -/
-noncomputable def williamsFactor2005 (κ : ℝ) (f : α → ℝ) (x : α) : ℝ := Real.exp (-κ * (f x) ^ 2)
+@[expose] noncomputable def williamsFactor2005 (κ : ℝ) (f : α → ℝ) (x : α) : ℝ :=
+  Real.exp (-κ * (f x) ^ 2)
 @[simp, grind =] theorem williamsFactor2005_apply (κ : ℝ) (f : α → ℝ) (x : α) :
     williamsFactor2005 κ f x = Real.exp (-κ * (f x) ^ 2) := rfl
 theorem williamsFactor2005_def (κ : ℝ) (f : α → ℝ) :
@@ -342,7 +343,7 @@ variable {ι E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Single support-vector summand $\exp\left(-\frac{1}{\tau_s}\left(1 - \frac{\langle x, x_s
 \rangle}{\|x\| \|x_s\|}\right)\right)$ of the cosine-distance conformal transformation. -/
-noncomputable def cosineConformalTerm (τ_s : ℝ) (x x_s : E) : ℝ :=
+@[expose] noncomputable def cosineConformalTerm (τ_s : ℝ) (x x_s : E) : ℝ :=
   Real.exp (-(1 / τ_s) * cosineDistance x x_s)
 @[simp, grind =] theorem cosineConformalTerm_apply (τ_s : ℝ) (x x_s : E) :
     cosineConformalTerm τ_s x x_s = Real.exp (-(1 / τ_s) * cosineDistance x x_s) := rfl
@@ -375,7 +376,8 @@ theorem cosineConformalTerm_smul_left (τ_s : ℝ) {c : ℝ} (hc : 0 < c) (x x_s
 /-- The proposed cosine-distance conformal transformation factor
 $D_{\mathrm{cos}}(x) = \sum_{s \in SV}
 \exp\left(-\frac{1}{\tau_s}\left(1 - \frac{\langle x, x_s \rangle}{\|x\| \|x_s\|}\right)\right)$. -/
-noncomputable def cosineConformalFactor (sv : Finset ι) (x_sv : ι → E) (τ : ι → ℝ) (x : E) : ℝ :=
+@[expose] noncomputable def cosineConformalFactor (sv : Finset ι) (x_sv : ι → E) (τ : ι → ℝ) (x : E)
+    : ℝ :=
   ∑ s ∈ sv, Real.exp (-(1 / τ s) * (1 - ⟪x, x_sv s⟫_ℝ / (‖x‖ * ‖x_sv s‖)))
 @[simp, grind =] theorem cosineConformalFactor_apply (sv : Finset ι) (x_sv : ι → E) (τ : ι → ℝ)
     (x : E) : cosineConformalFactor sv x_sv τ x =
@@ -421,7 +423,7 @@ $\tau_s = \frac{1}{M} \sum_{j \in M_s} \left(1 - \frac{\langle x_j, x_s \rangle}
 {\|x_j\| \|x_s\|}\right)$
 averaging the cosine distances from support vector $x_s$ to its $M$ closest support vectors
 `nearestSV s`. -/
-noncomputable def cosineConformalTau (M : ℕ) (nearestSV : ι → Finset ι) (x_sv : ι → E)
+@[expose] noncomputable def cosineConformalTau (M : ℕ) (nearestSV : ι → Finset ι) (x_sv : ι → E)
     (s : ι) : ℝ :=
   (1 / (M : ℝ)) * ∑ j ∈ nearestSV s, (1 - ⟪x_sv j, x_sv s⟫_ℝ / (‖x_sv j‖ * ‖x_sv s‖))
 @[simp, grind =] theorem cosineConformalTau_apply (M : ℕ) (nearestSV : ι → Finset ι)
@@ -434,16 +436,18 @@ theorem cosineConformalTau_def (M : ℕ) (nearestSV : ι → Finset ι) (x_sv : 
 theorem cosineConformalTau_eq_sum_cosineDistance (M : ℕ) (nearestSV : ι → Finset ι)
     (x_sv : ι → E) (s : ι) : cosineConformalTau M nearestSV x_sv s =
       (1 / (M : ℝ)) * ∑ j ∈ nearestSV s, cosineDistance (x_sv j) (x_sv s) := rfl
-/-- Since every cosine distance is nonnegative, $\tau_s \ge 0$. -/
-theorem cosineConformalTau_nonneg (M : ℕ) (nearestSV : ι → Finset ι) (x_sv : ι → E) (s : ι) :
+/-- For $M > 0$ and nonzero support vectors, $\tau_s \ge 0$. -/
+theorem cosineConformalTau_nonneg {M : ℕ} (_hM : 0 < M) (nearestSV : ι → Finset ι)
+    {x_sv : ι → E} {s : ι} (_hxs : x_sv s ≠ 0) (_hnear : ∀ j ∈ nearestSV s, x_sv j ≠ 0) :
     0 ≤ cosineConformalTau M nearestSV x_sv s := by
   rw [cosineConformalTau_eq_sum_cosineDistance]
   exact mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ cosineDistance_nonneg _ _)
-/-- When $M > 0$ and the nearest-neighbor set `nearestSV s` contains at least one support vector
-$x_j$ with $k_{\mathrm{sim}}(x_j, x_s) < 1$, the cosine conformal bandwidth $\tau_s$ is strictly
-positive. -/
+/-- When $M > 0$, the support vectors $x_s$ and $x_j$ ($j \in \text{nearestSV}\, s$) are nonzero,
+and `nearestSV s` contains at least one support vector $x_j$ with
+$k_{\mathrm{sim}}(x_j, x_s) < 1$, the cosine conformal bandwidth $\tau_s$ is strictly positive. -/
 theorem cosineConformalTau_pos {M : ℕ} (hM : 0 < M) {nearestSV : ι → Finset ι}
-    (x_sv : ι → E) (s : ι) (hlt : ∃ j ∈ nearestSV s, cosineSimilarity (x_sv j) (x_sv s) < 1) :
+    {x_sv : ι → E} {s : ι} (_hxs : x_sv s ≠ 0) (_hnear : ∀ j ∈ nearestSV s, x_sv j ≠ 0)
+    (hlt : ∃ j ∈ nearestSV s, cosineSimilarity (x_sv j) (x_sv s) < 1) :
     0 < cosineConformalTau M nearestSV x_sv s := by
   rcases hlt with ⟨j, hj, hsim⟩
   rw [cosineConformalTau_eq_sum_cosineDistance]
@@ -451,15 +455,18 @@ theorem cosineConformalTau_pos {M : ℕ} (hM : 0 < M) {nearestSV : ι → Finset
   refine Finset.sum_pos' (fun _ _ ↦ cosineDistance_nonneg _ _) ⟨j, hj, ?_⟩
   rw [cosineDistance_eq_one_sub_cosineSimilarity]; linarith
 /-- When `nearestSV` satisfies `IsNearestSVSubset cosineDistance sv M x_sv nearestSV` for $M > 0$
-and every distinct pair of support vectors has nonzero cosine distance (`cosineSimilarity < 1`),
-every cosine conformal bandwidth $\tau_s$ ($s \in SV$) is strictly positive. -/
+on nonzero support vectors such that every distinct pair of support vectors has nonzero cosine
+distance (`cosineSimilarity < 1`), every cosine conformal bandwidth $\tau_s$ ($s \in SV$) is
+strictly positive. -/
 theorem IsNearestSVSubset.cosineConformalTau_pos {sv : Finset ι} {M : ℕ} {x_sv : ι → E}
     {nearestSV : ι → Finset ι} (hnear : IsNearestSVSubset cosineDistance sv M x_sv nearestSV)
-    (hM : 0 < M) (hsim : ∀ j ∈ sv, ∀ k ∈ sv, j ≠ k → cosineSimilarity (x_sv j) (x_sv k) < 1)
+    (hM : 0 < M) (hnonzero : ∀ j ∈ sv, x_sv j ≠ 0)
+    (hsim : ∀ j ∈ sv, ∀ k ∈ sv, j ≠ k → cosineSimilarity (x_sv j) (x_sv k) < 1)
     {s : ι} (hs : s ∈ sv) : 0 < cosineConformalTau M nearestSV x_sv s := by
   rcases hnear.nonempty hM hs with ⟨j, hj⟩
   have hjs : j ≠ s := fun heq ↦ hnear.notMem_self hs (heq ▸ hj)
-  exact _root_.Papers.arxiv_2406_00499.cosineConformalTau_pos hM x_sv s
+  exact _root_.Papers.arxiv_2406_00499.cosineConformalTau_pos hM (hnonzero s hs)
+    (fun k hk ↦ hnonzero k (hnear.mem_sv hs hk))
     ⟨j, hj, hsim j (hnear.mem_sv hs hj) s hs hjs⟩
 
 /-- The Linear kernel conformally transformed by $D_{\mathrm{cos}}$ is a Mercer kernel on any
@@ -510,7 +517,7 @@ variable {ι : Type*} {d : ℕ}
 
 /-- Single support-vector summand $\exp\left(-\frac{2 \arccos \langle \sqrt{x}, \sqrt{x_s}
 \rangle}{\tau_s}\right)$ of the multinomial geodesic conformal transformation. -/
-noncomputable def arccosConformalTerm (τ_s : ℝ) (x x_s : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose] noncomputable def arccosConformalTerm (τ_s : ℝ) (x x_s : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Real.exp (-(2 * Real.arccos (sqrtInner x x_s)) / τ_s)
 @[simp, grind =] theorem arccosConformalTerm_apply (τ_s : ℝ) (x x_s : EuclideanSpace ℝ (Fin d)) :
     arccosConformalTerm τ_s x x_s = Real.exp (-(2 * Real.arccos (sqrtInner x x_s)) / τ_s) := rfl
@@ -534,16 +541,18 @@ theorem arccosConformalTerm_self (τ_s : ℝ) {x : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ Convex.probSimplexInt (Fin d)) : arccosConformalTerm τ_s x x = 1 := by
   rw [arccosConformalTerm_eq_exp_sphereGeodesicDist, sphereGeodesicDist_self hx,
     neg_zero, zero_div, Real.exp_zero]
-/-- For $\tau_s > 0$, each geodesic conformal summand is bounded above by $1$. -/
+/-- For $\tau_s > 0$ and $x, x_s \in \mathrm{Convex.probSimplexInt}\ (\mathrm{Fin}\ d)$, each
+geodesic conformal summand is bounded above by $1$. -/
 theorem arccosConformalTerm_le_one {τ_s : ℝ} (hτ : 0 < τ_s)
-    (x x_s : EuclideanSpace ℝ (Fin d)) : arccosConformalTerm τ_s x x_s ≤ 1 := by
+    {x x_s : EuclideanSpace ℝ (Fin d)} (_hx : x ∈ Convex.probSimplexInt (Fin d))
+    (_hxs : x_s ∈ Convex.probSimplexInt (Fin d)) : arccosConformalTerm τ_s x x_s ≤ 1 := by
   rw [arccosConformalTerm_eq_exp_sphereGeodesicDist, Real.exp_le_one_iff]
   exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sphereGeodesicDist_nonneg x x_s)) hτ.le
 
 /-- The proposed multinomial geodesic (arccos) conformal transformation factor
 $D_{\mathrm{arc}}(x) = \sum_{s \in SV}
 \exp\left(-\frac{2 \arccos \langle \sqrt{x}, \sqrt{x_s} \rangle}{\tau_s}\right)$. -/
-noncomputable def arccosConformalFactor (sv : Finset ι)
+@[expose] noncomputable def arccosConformalFactor (sv : Finset ι)
     (x_sv : ι → EuclideanSpace ℝ (Fin d)) (τ : ι → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ s ∈ sv, Real.exp (-(2 * Real.arccos (sqrtInner x (x_sv s))) / τ s)
 @[simp, grind =] theorem arccosConformalFactor_apply (sv : Finset ι)
@@ -583,16 +592,15 @@ theorem arccosConformalFactor_le_card_of_mem_probSimplex {sv : Finset ι}
     (hτ : ∀ s ∈ sv, 0 < τ s) : arccosConformalFactor sv x_sv τ x ≤ sv.card := by
   rw [arccosConformalFactor_eq_sum_arccosConformalTerm, Finset.card_eq_sum_ones, Nat.cast_sum]
   refine Finset.sum_le_sum fun s hs ↦ ?_
-  have hle1 : sqrtInner x (x_sv s) ≤ 1 := sqrtInner_le_one_of_mem_probSimplex hx (hx_sv s hs)
   have hterm_le : arccosConformalTerm (τ s) x (x_sv s) ≤ 1 :=
-    arccosConformalTerm_le_one (hτ s hs) x (x_sv s)
-  rw [Nat.cast_one]; linarith
+    arccosConformalTerm_le_one (hτ s hs) hx (hx_sv s hs)
+  rw [Nat.cast_one]; exact hterm_le
 
 /-- The local geodesic-distance bandwidth parameter
 $\tau_s = \frac{1}{M} \sum_{j \in M_s} 2 \arccos \langle \sqrt{x_j}, \sqrt{x_s} \rangle$
 averaging the spherical geodesic distances from support vector $x_s$ to its $M$ closest support
 vectors `nearestSV s`. -/
-noncomputable def arccosConformalTau (M : ℕ) (nearestSV : ι → Finset ι)
+@[expose] noncomputable def arccosConformalTau (M : ℕ) (nearestSV : ι → Finset ι)
     (x_sv : ι → EuclideanSpace ℝ (Fin d)) (s : ι) : ℝ :=
   (1 / (M : ℝ)) * ∑ j ∈ nearestSV s, 2 * Real.arccos (sqrtInner (x_sv j) (x_sv s))
 @[simp, grind =] theorem arccosConformalTau_apply (M : ℕ) (nearestSV : ι → Finset ι)
@@ -605,9 +613,13 @@ theorem arccosConformalTau_def (M : ℕ) (nearestSV : ι → Finset ι)
 theorem arccosConformalTau_eq_sum_sphereGeodesicDist (M : ℕ) (nearestSV : ι → Finset ι)
     (x_sv : ι → EuclideanSpace ℝ (Fin d)) (s : ι) : arccosConformalTau M nearestSV x_sv s =
       (1 / (M : ℝ)) * ∑ j ∈ nearestSV s, sphereGeodesicDist (x_sv j) (x_sv s) := rfl
-/-- The geodesic conformal bandwidth $\tau_s$ is always nonnegative. -/
-theorem arccosConformalTau_nonneg (M : ℕ) (nearestSV : ι → Finset ι)
-    (x_sv : ι → EuclideanSpace ℝ (Fin d)) (s : ι) : 0 ≤ arccosConformalTau M nearestSV x_sv s := by
+/-- For $M > 0$ on `Convex.probSimplexInt (Fin d)`, the geodesic conformal bandwidth $\tau_s$ is
+nonnegative. -/
+theorem arccosConformalTau_nonneg {M : ℕ} (_hM : 0 < M) {nearestSV : ι → Finset ι}
+    {x_sv : ι → EuclideanSpace ℝ (Fin d)} {s : ι}
+    (_hs : x_sv s ∈ Convex.probSimplexInt (Fin d))
+    (_hnearest : ∀ j ∈ nearestSV s, x_sv j ∈ Convex.probSimplexInt (Fin d)) :
+    0 ≤ arccosConformalTau M nearestSV x_sv s := by
   rw [arccosConformalTau_eq_sum_sphereGeodesicDist]
   exact mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ sphereGeodesicDist_nonneg _ _)
 /-- On the probability simplex $\mathcal{P}_{d-1}$, when $M > 0$ and the nearest-neighbor set
@@ -665,41 +677,46 @@ section ConformalDerivatives
 variable {ι : Type*} {d : ℕ}
 
 /-- Derivative of a single cosine conformal summand $t \mapsto \mathrm{cosineConformalTerm}\,
-\tau_s\, (x + t e_i)\, x_s$ at $t = 0$ for $x \ne 0$. -/
-theorem hasDerivAt_cosineConformalTerm_coord_line (τ_s : ℝ)
-    {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) (x_s : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
+\tau_s\, (x + t e_i)\, x_s$ at $t = 0$ for $x \ne 0$, $\tau_s \ne 0$, and $x_s \ne 0$. -/
+theorem hasDerivAt_cosineConformalTerm_coord_line {τ_s : ℝ} (_hτ : τ_s ≠ 0)
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) {x_s : EuclideanSpace ℝ (Fin d)} (_hxs : x_s ≠ 0)
+    (i : Fin d) :
     HasDerivAt (fun t : ℝ ↦ cosineConformalTerm τ_s (x + t • EuclideanSpace.single i (1 : ℝ)) x_s)
       ((1 / τ_s) * cosineConformalTerm τ_s x x_s *
         ((x_s i * ‖x‖ ^ 2 - x i * ⟪x, x_s⟫_ℝ) / (‖x‖ ^ 3 * ‖x_s‖))) 0 :=
   hasDerivAt_gaussianCosineKernel_coord_line_left (1 / τ_s) i hx x_s
-/-- Coordinate partial derivative of a single cosine conformal summand for $x \ne 0$. -/
-theorem coordPartial_cosineConformalTerm (τ_s : ℝ)
-    {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) (x_s : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
+/-- Coordinate partial derivative of a single cosine conformal summand for $x \ne 0$,
+$\tau_s \ne 0$, and $x_s \ne 0$. -/
+theorem coordPartial_cosineConformalTerm {τ_s : ℝ} (hτ : τ_s ≠ 0)
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) {x_s : EuclideanSpace ℝ (Fin d)} (hxs : x_s ≠ 0)
+    (i : Fin d) :
     coordPartial (fun x' ↦ cosineConformalTerm τ_s x' x_s) i x =
       (1 / τ_s) * cosineConformalTerm τ_s x x_s *
         ((x_s i * ‖x‖ ^ 2 - x i * ⟪x, x_s⟫_ℝ) / (‖x‖ ^ 3 * ‖x_s‖)) :=
-  HasDerivAt.coordPartial_eq (hasDerivAt_cosineConformalTerm_coord_line τ_s hx x_s i)
+  HasDerivAt.coordPartial_eq (hasDerivAt_cosineConformalTerm_coord_line hτ hx hxs i)
 /-- Coordinate partial derivative of the cosine-distance conformal factor $D_{\mathrm{cos}}(x)$:
-for any nonzero vector $x \ne 0$,
+for any nonzero vector $x \ne 0$ and support vectors satisfying $\tau_s \ne 0$ and $x_s \ne 0$,
 $$\frac{\partial D_{\mathrm{cos}}(x)}{\partial x_i} =
 \sum_{s \in SV} \frac{1}{\tau_s}
 \exp\left(-\frac{1}{\tau_s}\left(1 - \frac{\langle x, x_s \rangle}{\|x\| \|x_s\|}\right)\right)
 \frac{(x_s)_i \|x\|^2 - x_i \langle x, x_s \rangle}{\|x\|^3 \|x_s\|}.$$ -/
 theorem coordPartial_cosineConformalFactor (sv : Finset ι)
     (x_sv : ι → EuclideanSpace ℝ (Fin d)) (τ : ι → ℝ) (i : Fin d)
-    {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) :
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0)
+    (hτ : ∀ s ∈ sv, τ s ≠ 0) (hx_sv : ∀ s ∈ sv, x_sv s ≠ 0) :
     coordPartial (cosineConformalFactor sv x_sv τ) i x = ∑ s ∈ sv, (1 / τ s) *
         Real.exp (-(1 / τ s) * (1 - ⟪x, x_sv s⟫_ℝ / (‖x‖ * ‖x_sv s‖))) *
         (((x_sv s) i * ‖x‖ ^ 2 - x i * ⟪x, x_sv s⟫_ℝ) / (‖x‖ ^ 3 * ‖x_sv s‖)) :=
   HasDerivAt.coordPartial_eq
-    (HasDerivAt.fun_sum fun s _ ↦ hasDerivAt_cosineConformalTerm_coord_line (τ s) hx (x_sv s) i)
+    (HasDerivAt.fun_sum fun s hs ↦
+      hasDerivAt_cosineConformalTerm_coord_line (hτ s hs) hx (hx_sv s hs) i)
 
 /-- The un-summed single-support-vector expression
 $D_{\mathrm{cos}}(x) \cdot \frac{(x_{s_0})_i \|x\|^2 - x_i \langle x, x_{s_0} \rangle}
 {\|x\|^3 \|x_{s_0}\|}$
 as literally printed in the first display of Section 3.4 before expanding into the sum over
 $s \in SV$ with factor $1 / \tau_s$. -/
-noncomputable def paperPrintedEq42CosineDeriv (sv : Finset ι)
+@[expose] noncomputable def paperPrintedEq42CosineDeriv (sv : Finset ι)
     (x_sv : ι → EuclideanSpace ℝ (Fin d)) (τ : ι → ℝ) (s₀ : ι) (i : Fin d)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   cosineConformalFactor sv x_sv τ x *
@@ -713,23 +730,29 @@ theorem paperPrintedEq42CosineDeriv_def (sv : Finset ι)
     (x_sv : ι → EuclideanSpace ℝ (Fin d)) (τ : ι → ℝ) (s₀ : ι) (i : Fin d) :
     paperPrintedEq42CosineDeriv sv x_sv τ s₀ i = fun x ↦ cosineConformalFactor sv x_sv τ x *
         (((x_sv s₀) i * ‖x‖ ^ 2 - x i * ⟪x, x_sv s₀⟫_ℝ) / (‖x‖ ^ 3 * ‖x_sv s₀‖)) := rfl
-/-- For a singleton support-vector set $SV = \{s_0\}$ and any $x \ne 0$, the true partial
-derivative of $D_{\mathrm{cos}}$ equals $(1 / \tau_{s_0})$ times `paperPrintedEq42CosineDeriv`. -/
+/-- For a singleton support-vector set $SV = \{s_0\}$ with $\tau_{s_0} \ne 0$, $x_{s_0} \ne 0$,
+and any $x \ne 0$, the true partial derivative of $D_{\mathrm{cos}}$ equals $(1 / \tau_{s_0})$
+times `paperPrintedEq42CosineDeriv`. -/
 theorem coordPartial_cosineConformalFactor_singleton (x_sv : ι → EuclideanSpace ℝ (Fin d))
-    (τ : ι → ℝ) (s₀ : ι) (i : Fin d) {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) :
+    (τ : ι → ℝ) (s₀ : ι) (i : Fin d) {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0)
+    (hτ : τ s₀ ≠ 0) (hxs : x_sv s₀ ≠ 0) :
     coordPartial (cosineConformalFactor {s₀} x_sv τ) i x =
       (1 / τ s₀) * paperPrintedEq42CosineDeriv {s₀} x_sv τ s₀ i x := by
-  rw [coordPartial_cosineConformalFactor {s₀} x_sv τ i hx, paperPrintedEq42CosineDeriv_apply,
-    cosineConformalFactor_apply, Finset.sum_singleton, Finset.sum_singleton, mul_assoc]
-/-- When $SV = \{s_0\}$ is a singleton with unit bandwidth $\tau_{s_0} = 1$ and $x \ne 0$, the
-true partial derivative `coordPartial (cosineConformalFactor {s₀} x_sv τ) i x` coincides with
-`paperPrintedEq42CosineDeriv {s₀} x_sv τ s₀ i x`. -/
+  rw [coordPartial_cosineConformalFactor {s₀} x_sv τ i hx
+      (fun s hs ↦ by rw [Finset.mem_singleton.mp hs]; exact hτ)
+      (fun s hs ↦ by rw [Finset.mem_singleton.mp hs]; exact hxs),
+    paperPrintedEq42CosineDeriv_apply, cosineConformalFactor_apply, Finset.sum_singleton,
+    Finset.sum_singleton, mul_assoc]
+/-- When $SV = \{s_0\}$ is a singleton with unit bandwidth $\tau_{s_0} = 1$, $x_{s_0} \ne 0$, and
+$x \ne 0$, the true partial derivative `coordPartial (cosineConformalFactor {s₀} x_sv τ) i x`
+coincides with `paperPrintedEq42CosineDeriv {s₀} x_sv τ s₀ i x`. -/
 theorem coordPartial_cosineConformalFactor_singleton_eq_paperPrintedEq42CosineDeriv
     (x_sv : ι → EuclideanSpace ℝ (Fin d)) (τ : ι → ℝ) (s₀ : ι) (i : Fin d)
-    {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) (hτ : τ s₀ = 1) :
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) (hτ : τ s₀ = 1) (hxs : x_sv s₀ ≠ 0) :
     coordPartial (cosineConformalFactor {s₀} x_sv τ) i x =
       paperPrintedEq42CosineDeriv {s₀} x_sv τ s₀ i x := by
-  rw [coordPartial_cosineConformalFactor_singleton x_sv τ s₀ i hx, hτ, div_one, one_mul]
+  rw [coordPartial_cosineConformalFactor_singleton x_sv τ s₀ i hx (by rw [hτ]; norm_num) hxs,
+    hτ, div_one, one_mul]
 
 /-- Concrete witness on the open probability simplex `Convex.probSimplexInt (Fin 2)`
 ($x = (1/2, 1/2) \in \mathcal{P}_1$, support vector $x_{s_0} = (1/3, 2/3) \in \mathcal{P}_1$, and
@@ -761,6 +784,7 @@ theorem simplex_counterexample_paperPrintedEq42CosineDeriv :
       coordPartial (cosineConformalFactor {0} x_sv τ) 0 x =
         (1 / 2 : ℝ) * paperPrintedEq42CosineDeriv {0} x_sv τ 0 0 x :=
     coordPartial_cosineConformalFactor_singleton x_sv τ 0 0 (probSimplexInt_ne_zero hx)
+      (by norm_num [τ]) (probSimplexInt_ne_zero hx0)
   have hnorm_x_sq : ‖x‖ ^ 2 = 1 / 2 := by
     rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]; simp [x]; norm_num
   have hinner : ⟪x, x0⟫_ℝ = 1 / 2 := by
@@ -818,9 +842,9 @@ theorem coordPartial_sqrtInner_left (x y : EuclideanSpace ℝ (Fin d)) (i : Fin 
   HasDerivAt.coordPartial_eq (hasDerivAt_sqrtInner_coord_line x y i hx hy)
 
 /-- Derivative of a single geodesic conformal summand
-$t \mapsto \mathrm{arccosConformalTerm}\, \tau_s\, (x + t e_i)\, x_s$ at $t = 0$ when $x_i > 0$,
-$(x_s)_i \ge 0$, and $|\langle \sqrt{x}, \sqrt{x_s} \rangle| < 1$. -/
-theorem hasDerivAt_arccosConformalTerm_coord_line (τ_s : ℝ)
+$t \mapsto \mathrm{arccosConformalTerm}\, \tau_s\, (x + t e_i)\, x_s$ at $t = 0$ when
+$\tau_s \ne 0$, $x_i > 0$, $(x_s)_i \ge 0$, and $|\langle \sqrt{x}, \sqrt{x_s} \rangle| < 1$. -/
+theorem hasDerivAt_arccosConformalTerm_coord_line {τ_s : ℝ} (_hτ : τ_s ≠ 0)
     (x x_s : EuclideanSpace ℝ (Fin d)) (i : Fin d)
     (hx : 0 < x i) (hxs : 0 ≤ x_s i) (hinner : |sqrtInner x x_s| < 1) :
     HasDerivAt (fun t : ℝ ↦ arccosConformalTerm τ_s (x + t • EuclideanSpace.single i (1 : ℝ)) x_s)
@@ -839,16 +863,17 @@ theorem hasDerivAt_arccosConformalTerm_coord_line (τ_s : ℝ)
   · ext t; simp [arccosConformalTerm_apply]
   · simp only [arccosConformalTerm_apply, Function.comp_apply, zero_smul, add_zero, Pi.neg_apply]
     ring
-/-- Coordinate partial derivative of a single geodesic conformal summand when $x_i > 0$,
-$(x_s)_i \ge 0$, and $|\langle \sqrt{x}, \sqrt{x_s} \rangle| < 1$. -/
-theorem coordPartial_arccosConformalTerm (τ_s : ℝ) (x x_s : EuclideanSpace ℝ (Fin d)) (i : Fin d)
+/-- Coordinate partial derivative of a single geodesic conformal summand when $\tau_s \ne 0$,
+$x_i > 0$, $(x_s)_i \ge 0$, and $|\langle \sqrt{x}, \sqrt{x_s} \rangle| < 1$. -/
+theorem coordPartial_arccosConformalTerm {τ_s : ℝ} (hτ : τ_s ≠ 0)
+    (x x_s : EuclideanSpace ℝ (Fin d)) (i : Fin d)
     (hx : 0 < x i) (hxs : 0 ≤ x_s i) (hinner : |sqrtInner x x_s| < 1) :
     coordPartial (fun x' ↦ arccosConformalTerm τ_s x' x_s) i x =
       (1 / τ_s) * arccosConformalTerm τ_s x x_s * (1 / Real.sqrt (1 - sqrtInner x x_s ^ 2)) *
         (Real.sqrt (x_s i) / Real.sqrt (x i)) :=
-  HasDerivAt.coordPartial_eq (hasDerivAt_arccosConformalTerm_coord_line τ_s x x_s i hx hxs hinner)
+  HasDerivAt.coordPartial_eq (hasDerivAt_arccosConformalTerm_coord_line hτ x x_s i hx hxs hinner)
 /-- Coordinate partial derivative of the geodesic conformal factor $D_{\mathrm{arc}}(x)$:
-for any $x$ with $x_i > 0$ and support vectors satisfying $(x_s)_i \ge 0$ and
+for any $x$ with $x_i > 0$ and support vectors satisfying $\tau_s \ne 0$, $(x_s)_i \ge 0$, and
 $|\langle \sqrt{x}, \sqrt{x_s} \rangle| < 1$ for all $s \in SV$,
 $$\frac{\partial D_{\mathrm{arc}}(x)}{\partial x_i} =
 \sum_{s \in SV} \frac{1}{\tau_s}
@@ -858,6 +883,7 @@ $$\frac{\partial D_{\mathrm{arc}}(x)}{\partial x_i} =
 theorem coordPartial_arccosConformalFactor (sv : Finset ι)
     (x_sv : ι → EuclideanSpace ℝ (Fin d)) (τ : ι → ℝ) (i : Fin d)
     {x : EuclideanSpace ℝ (Fin d)} (hx : 0 < x i)
+    (hτ : ∀ s ∈ sv, τ s ≠ 0)
     (hxs : ∀ s ∈ sv, 0 ≤ (x_sv s) i ∧ |sqrtInner x (x_sv s)| < 1) :
     coordPartial (arccosConformalFactor sv x_sv τ) i x = ∑ s ∈ sv, (1 / τ s) *
         Real.exp (-(2 * Real.arccos (sqrtInner x (x_sv s))) / τ s) *
@@ -865,7 +891,8 @@ theorem coordPartial_arccosConformalFactor (sv : Finset ι)
         (Real.sqrt ((x_sv s) i) / Real.sqrt (x i)) :=
   HasDerivAt.coordPartial_eq
     (HasDerivAt.fun_sum fun s hs ↦
-      hasDerivAt_arccosConformalTerm_coord_line (τ s) x (x_sv s) i hx (hxs s hs).1 (hxs s hs).2)
+      hasDerivAt_arccosConformalTerm_coord_line (hτ s hs) x (x_sv s) i hx (hxs s hs).1
+        (hxs s hs).2)
 
 /-- For any two distinct points $\theta \ne \theta'$ in the open probability simplex
 `Convex.probSimplexInt (Fin d)`, the Bhattacharyya inner product satisfies
@@ -880,17 +907,18 @@ theorem abs_sqrtInner_lt_one_of_mem_probSimplex_of_ne
 /-- Specialization of `coordPartial_arccosConformalFactor` to the open probability simplex
 `Convex.probSimplexInt (Fin d)`: if $x \in \mathrm{Convex.probSimplexInt}\ (\mathrm{Fin}\ d)$ is
 distinct from every support vector $x_s \in \mathrm{Convex.probSimplexInt}\ (\mathrm{Fin}\ d)$
-($s \in SV$), then the geodesic conformal factor derivative formula holds along every coordinate
-$i$. -/
+and $\tau_s \ne 0$ ($s \in SV$), then the geodesic conformal factor derivative formula holds along
+every coordinate $i$. -/
 theorem coordPartial_arccosConformalFactor_of_mem_probSimplex (sv : Finset ι)
     (x_sv : ι → EuclideanSpace ℝ (Fin d)) (τ : ι → ℝ) (i : Fin d)
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ Convex.probSimplexInt (Fin d))
+    (hτ : ∀ s ∈ sv, τ s ≠ 0)
     (hx_sv : ∀ s ∈ sv, x_sv s ∈ Convex.probSimplexInt (Fin d) ∧ x ≠ x_sv s) :
     coordPartial (arccosConformalFactor sv x_sv τ) i x = ∑ s ∈ sv, (1 / τ s) *
         Real.exp (-(2 * Real.arccos (sqrtInner x (x_sv s))) / τ s) *
         (1 / Real.sqrt (1 - sqrtInner x (x_sv s) ^ 2)) *
         (Real.sqrt ((x_sv s) i) / Real.sqrt (x i)) :=
-  coordPartial_arccosConformalFactor sv x_sv τ i (probSimplexInt_coord_pos hx i) fun s hs ↦
+  coordPartial_arccosConformalFactor sv x_sv τ i (probSimplexInt_coord_pos hx i) hτ fun s hs ↦
     ⟨probSimplexInt_coord_nonneg (hx_sv s hs).1 i,
       abs_sqrtInner_lt_one_of_mem_probSimplex_of_ne hx (hx_sv s hs).1 (hx_sv s hs).2⟩
 

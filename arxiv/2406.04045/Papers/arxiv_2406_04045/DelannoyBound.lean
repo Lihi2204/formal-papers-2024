@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bela Bajnok, W. Kyle Beatty, "On the
-   Diameter of Undirected Cayley Graphs of Finite Abelian Groups", arXiv:2406.04045,
+   Diameter of Undirected Cayley Graphs of Finite Abelian Groups", arXiv:2406.04045v1,
    https://arxiv.org/abs/2406.04045, DOI: https://doi.org/10.2140/cnt.2025.14.1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Data.ZMod.Units
 This module formalizes the Delannoy number enumeration of bounded signed coefficient vectors,
 the general upper bound on the order of a finite abelian group admitting an $s$-spanning
 $m$-subset (Proposition 1.1 of Béla Bajnok and W. Kyle Beatty, *On the Diameter of Undirected
-Cayley Graphs of Finite Abelian Groups*, `arXiv:2406.04045`), and the characterization and cyclic
+Cayley Graphs of Finite Abelian Groups*, `arXiv:2406.04045v1`), and the characterization and cyclic
 singleton family of perfect $s$-spanning sets:
 
 1. **Cardinality of signed coefficient balls**: We equip `SignedCoeff s A` with a `Fintype`
@@ -55,7 +55,7 @@ singleton family of perfect $s$-spanning sets:
 
 ## Source correspondence
 
-* Proposition 1.1 (`\label{diameter a(m,s)}`, `main.tex:88-93`):
+* Proposition 1.1 (`main.tex:88-93`):
   `card_le_delannoyNumber_of_isSpanningSet`, `card_le_delannoyNumber_of_ediam_le`,
   `card_le_delannoyNumber_of_diam_eq`.
 * Delannoy recurrence (`main.tex:95`): `delannoyNumber_recurrence`.
@@ -67,7 +67,7 @@ singleton family of perfect $s$-spanning sets:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_04045
 
@@ -97,6 +97,7 @@ private instance instFintypeFinDelannoyBall (m s : ℕ) : Fintype (FinDelannoyBa
 
 /-- Canonical `Fintype` instance on `SignedCoeff s A` via the bounded integer box
 `Finset.Icc (-s : ℤ) s`. -/
+@[nolint defsWithUnderscore]
 instance instFintypeSignedCoeff {G : Type*} [DecidableEq G]
     (s : ℕ) (A : Finset G) : Fintype (SignedCoeff s A) :=
   Fintype.ofEquiv
@@ -398,7 +399,7 @@ end SignedCoeffCard
 
 section DelannoyUpperBound
 
-/-- **Proposition 1.1 (`\label{diameter a(m,s)}`, `arXiv:2406.04045`)**:
+/-- **Proposition 1.1** (`main.tex:88-93`, `arXiv:2406.04045v1`):
 If a finite abelian group `G` admits an $s$-spanning subset `A : Finset G`, then
 `Fintype.card G ≤ Nat.delannoyNumber A.card s`. -/
 theorem card_le_delannoyNumber_of_isSpanningSet {G : Type*} [AddCommGroup G] [Fintype G]

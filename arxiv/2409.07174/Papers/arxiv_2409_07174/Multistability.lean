@@ -55,7 +55,7 @@ axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_07174
 
@@ -85,7 +85,7 @@ theorem glm_no_nontrivial_periodic_orbit {α μ r : ℝ} (h0 : 0 < α) (h1 : α 
 
 /-- Linear asymptotic stability region in the `(μ, r)`-plane at fractional order `α` for an
 equilibrium family `eqPt μ r`. -/
-def glmLinearStableSet (α : ℝ) (eqPt : ℝ → ℝ → ℝ) : Set (ℝ × ℝ) :=
+@[expose] def glmLinearStableSet (α : ℝ) (eqPt : ℝ → ℝ → ℝ) : Set (ℝ × ℝ) :=
   {p | IsEquilibrium (glmMap p.1 p.2) (eqPt p.1 p.2) ∧
     glmDenom p.1 p.2 (eqPt p.1 p.2) ≠ 0 ∧
     1 - (2 : ℝ) ^ α < deriv (glmMap p.1 p.2) (eqPt p.1 p.2) ∧
@@ -224,7 +224,7 @@ theorem isAsymptoticallyStable_one_glmEq1 {μ : ℝ} (hlo : -1 < μ) (hhi : μ <
 
 /-- Existence of at least two distinct asymptotically stable equilibria of `glmMap μ r` at
 fractional or integer order `α`. -/
-def HasCoexistingStableEquilibria (α μ r : ℝ) : Prop :=
+@[expose] def HasCoexistingStableEquilibria (α μ r : ℝ) : Prop :=
   ∃ xStar yStar : ℝ, xStar ≠ yStar ∧
     IsAsymptoticallyStable α (glmMap μ r) xStar ∧
     IsAsymptoticallyStable α (glmMap μ r) yStar

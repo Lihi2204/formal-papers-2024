@@ -33,7 +33,7 @@ import Papers.arxiv_2406_15561.FokkerPlanck
 
 Formalization of §3.2.1–§3.2.2 (`:439–541`) of `arXiv:2406.15561v1`: multidimensional Markov/SID
 level-2.5 current and rate integrand, Onsager–Machlup bridge, Girsanov/Radon–Nikodym algebraic
-collapse, periodic 1D integration by parts, and Case-1 sign/factor errata disproofs.
+collapse, periodic 1D integration by parts, and sign/factor discrepancy disproofs.
 
 ## Main declarations
 
@@ -48,14 +48,14 @@ collapse, periodic 1D integration by parts, and Case-1 sign/factor errata dispro
   `radonNikodym_current_step_528`, `radonNikodym_pointwise_collapse`,
   `radonNikodym_periodic_ibp_1d`: Girsanov/Radon–Nikodym algebraic collapse and periodic IBP.
 * `erratum_omAction_div_coeff`, `erratum_radonNikodym_sign_520`,
-  `erratum_radonNikodym_sign_528`: Case-1 disproofs for Eqs. (29)–(31).
+  `erratum_radonNikodym_sign_528`: source-discrepancy disproofs for Eqs. (50)–(52).
 
 ## Source correspondence & errata
 
 * `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`):
-  §3.2.1–§3.2.2 Eqs. (24)–(31) (`:439–541`).
-* Eq. (29) (`:515`): writes `+(1/2) ∇ · F` inside `(1/2)[...]` (coefficient `1/4` vs `1/2`).
-* Eqs. (30)–(31) (`:520`, `:528`): reverse sign on `(F - F̃)·D⁻¹(F + F̃)` and the `:528` analogue.
+  §3.2.1–§3.2.2 Eqs. (41)–(52) (`:439–541`).
+* Eq. (50) (`:515`): writes `+(1/2) ∇ · F` inside `(1/2)[...]` (coefficient `1/4` vs `1/2`).
+* Eqs. (51)–(52) (`:520`, `:528`): reverse sign on `(F - F̃)·D⁻¹(F + F̃)` and the `:528` analogue.
 -/
 
 public section
@@ -106,7 +106,8 @@ private lemma periodic_deriv {f : ℝ → ℝ} {T : ℝ} (hf : Function.Periodic
 /-! ### Section 3.2.1–3.2.2: Multidimensional Markov & SID Level 2.5 -/
 
 /-- Stationary probability current `J_{F,ρ}(x) = ρ(x) F(x) - (1 / 2) D ∇ρ(x)` on `ℝ^d`
-(Eq. (25)). -/
+(Eq. (43)). -/
+@[nolint defsWithUnderscore]
 def markovCurrent {d : ℕ} (F : Euc(d) → Euc(d)) (D : Mat(d))
     (ρ : Euc(d) → ℝ) (x : Euc(d)) : Euc(d) :=
   ρ x • F x - (1 / 2 : ℝ) • Matrix.toEuclideanLin D (gradient ρ x)
@@ -123,7 +124,8 @@ theorem markovCurrent_def {d : ℕ} (F : Euc(d) → Euc(d)) (D : Mat(d)) (ρ : E
       ρ x • F x - (1 / 2 : ℝ) • Matrix.toEuclideanLin D (gradient ρ x) := by rfl
 
 /-- Extended level-2.5 rate integrand `(1 / 2) ρ(x)⁻¹ ⟪j(x) - J(x), D⁻¹ (j(x) - J(x))⟫`
-(Eqs. (24), (32)). -/
+(Eqs. (42), (53)). -/
+@[nolint defsWithUnderscore]
 def level25Integrand {d : ℕ} (D : Mat(d)) (F : Euc(d) → Euc(d))
     (ρ : Euc(d) → ℝ) (j : Euc(d) → Euc(d)) (x : Euc(d)) : ℝ :=
   (1 / 2 : ℝ) * (ρ x)⁻¹ *
@@ -162,48 +164,61 @@ theorem level25Integrand_nonneg {d : ℕ} {D : Mat(d)} (hD : D.PosDef) (F : Euc(
     (ProbabilityTheory.covNormSq_nonneg hD _)
 
 /-- Extended level-2.5 large deviation rate functional `I_{2.5}[ρ, j]` on `ℝ^d`
-(Eqs. (24), (31), `:452`, `:535`): equals `(1 / 2) ∫ (j - J_{F,ρ}) · (ρ D)⁻¹ (j - J_{F,ρ}) dx`
-when `∇ · j = 0`, and `⊤` otherwise. -/
+(Eqs. (42), (53), `:452`, `:535`): equals `(1 / 2) ∫ (j - J_{F,ρ}) · (ρ D)⁻¹ (j - J_{F,ρ}) dx`
+when `D` is positive definite, `ρ` is differentiable and strictly positive, `j` is differentiable
+with `∇ · j = 0`, and the integrand is integrable, and `⊤` otherwise. -/
+@[nolint defsWithUnderscore]
 def level25RateExtended {d : ℕ} (D : Mat(d)) (F : Euc(d) → Euc(d))
     (ρ : Euc(d) → ℝ) (j : Euc(d) → Euc(d)) : ENNReal :=
-  @ite ENNReal (∀ x : Euc(d), ProbabilityTheory.vecFieldDiv j x = 0)
+  @ite ENNReal
+    (D.PosDef ∧ Differentiable ℝ ρ ∧ (∀ x : Euc(d), 0 < ρ x) ∧
+      Differentiable ℝ j ∧ (∀ x : Euc(d), ProbabilityTheory.vecFieldDiv j x = 0) ∧
+      Integrable (level25Integrand D F ρ j))
     (Classical.propDecidable _) (ENNReal.ofReal (∫ x : Euc(d), level25Integrand D F ρ j x)) ⊤
 
 /-- Unfolding of `level25RateExtended`. -/
 theorem level25RateExtended_def {d : ℕ} (D : Mat(d)) (F : Euc(d) → Euc(d))
     (ρ : Euc(d) → ℝ) (j : Euc(d) → Euc(d)) :
     level25RateExtended D F ρ j =
-      @ite ENNReal (∀ x : Euc(d), ProbabilityTheory.vecFieldDiv j x = 0)
+      @ite ENNReal
+        (D.PosDef ∧ Differentiable ℝ ρ ∧ (∀ x : Euc(d), 0 < ρ x) ∧
+          Differentiable ℝ j ∧ (∀ x : Euc(d), ProbabilityTheory.vecFieldDiv j x = 0) ∧
+          Integrable (level25Integrand D F ρ j))
         (Classical.propDecidable _)
         (ENNReal.ofReal (∫ x : Euc(d), level25Integrand D F ρ j x)) ⊤ := by rfl
 
-/-- When `j` is divergence-free (`∇ · j = 0`), `level25RateExtended` reduces to the finite
-`ENNReal.ofReal` integral of `level25Integrand`. -/
-@[simp] theorem level25RateExtended_of_div_eq_zero {d : ℕ} (D : Mat(d)) (F : Euc(d) → Euc(d))
-    (ρ : Euc(d) → ℝ) {j : Euc(d) → Euc(d)}
-    (hdiv : ∀ x : Euc(d), ProbabilityTheory.vecFieldDiv j x = 0) :
+/-- When `D` is positive definite, `ρ` is differentiable and strictly positive, `j` is
+differentiable and divergence-free (`∇ · j = 0`), and `level25Integrand D F ρ j` is integrable,
+`level25RateExtended` reduces to the finite `ENNReal.ofReal` integral of `level25Integrand`. -/
+theorem level25RateExtended_of_div_eq_zero {d : ℕ} {D : Mat(d)} (hD : D.PosDef)
+    (F : Euc(d) → Euc(d)) {ρ : Euc(d) → ℝ} (hρ_diff : Differentiable ℝ ρ)
+    (hρ_pos : ∀ x : Euc(d), 0 < ρ x) {j : Euc(d) → Euc(d)}
+    (hj_diff : Differentiable ℝ j) (hdiv : ∀ x : Euc(d), ProbabilityTheory.vecFieldDiv j x = 0)
+    (hint : Integrable (level25Integrand D F ρ j)) :
     level25RateExtended D F ρ j = ENNReal.ofReal (∫ x : Euc(d), level25Integrand D F ρ j x) := by
-  classical
-  exact ite_eq_left_iff.mpr fun h ↦ absurd hdiv h
+  exact (@ite_eq_left_iff _ _ (Classical.propDecidable _) _ _).mpr
+    fun h ↦ absurd ⟨hD, hρ_diff, hρ_pos, hj_diff, hdiv, hint⟩ h
 
 /-- When `j` is not divergence-free, `level25RateExtended` takes the value `⊤`. -/
 @[simp] theorem level25RateExtended_of_div_ne_zero {d : ℕ} (D : Mat(d)) (F : Euc(d) → Euc(d))
     (ρ : Euc(d) → ℝ) {j : Euc(d) → Euc(d)}
     (hdiv : ¬ ∀ x : Euc(d), ProbabilityTheory.vecFieldDiv j x = 0) :
     level25RateExtended D F ρ j = ⊤ := by
-  classical
-  exact ite_eq_right_iff.mpr fun h ↦ absurd h hdiv
+  exact (@ite_eq_right_iff _ _ (Classical.propDecidable _) _ _).mpr
+    fun h ↦ absurd h.2.2.2.2.1 hdiv
 
-/-- Finite `.toReal` evaluation of `level25RateExtended` for positive-definite `D`, nonnegative
-`ρ`, integrable `level25Integrand`, and divergence-free `j`. -/
+/-- Finite `.toReal` evaluation of `level25RateExtended` for positive-definite `D`,
+differentiable strictly positive `ρ`, integrable `level25Integrand`, and differentiable
+divergence-free `j`. -/
 theorem level25RateExtended_toReal_of_div_eq_zero {d : ℕ} {D : Mat(d)} (hD : D.PosDef)
-    (F : Euc(d) → Euc(d)) {ρ : Euc(d) → ℝ} (hρ : ∀ x : Euc(d), 0 ≤ ρ x)
-    {j : Euc(d) → Euc(d)} (hint : Integrable (level25Integrand D F ρ j))
+    (F : Euc(d) → Euc(d)) {ρ : Euc(d) → ℝ} (hρ_diff : Differentiable ℝ ρ)
+    (hρ_pos : ∀ x : Euc(d), 0 < ρ x) {j : Euc(d) → Euc(d)}
+    (hj_diff : Differentiable ℝ j) (hint : Integrable (level25Integrand D F ρ j))
     (hdiv : ∀ x : Euc(d), ProbabilityTheory.vecFieldDiv j x = 0) :
     (level25RateExtended D F ρ j).toReal = ∫ x : Euc(d), level25Integrand D F ρ j x := by
   have hnn : 0 ≤ᶠ[ae volume] level25Integrand D F ρ j :=
-    Filter.Eventually.of_forall fun x ↦ level25Integrand_nonneg hD F j x (hρ x)
-  rw [level25RateExtended_of_div_eq_zero D F ρ hdiv,
+    Filter.Eventually.of_forall fun x ↦ level25Integrand_nonneg hD F j x (hρ_pos x).le
+  rw [level25RateExtended_of_div_eq_zero hD F hρ_diff hρ_pos hj_diff hdiv hint,
     ofReal_integral_eq_lintegral_ofReal hint hnn,
     ← integral_eq_lintegral_of_nonneg_ae hnn hint.aestronglyMeasurable]
 
@@ -215,7 +230,7 @@ private lemma gradient_log_comp {d : ℕ} {ρ : Euc(d) → ℝ} {x : Euc(d)}
     ext v; simp [smul_eq_mul, mul_comm]
   rw [gradient, hfd.fderiv, map_smul]; rfl
 
-/-- Auxiliary Markov drift formula (Eq. (27)): `j(x) = J_{F̃,ρ}(x)` holds if and only if
+/-- Auxiliary Markov drift formula (Eq. (45)): `j(x) = J_{F̃,ρ}(x)` holds if and only if
 `F̃(x) = ρ(x)⁻¹ j(x) + (1 / 2) D ∇ ln ρ(x)`. -/
 theorem auxDrift_eq_current_add_logDeriv_iff {d : ℕ} (D : Mat(d))
     {ρ : Euc(d) → ℝ} {j auxF : Euc(d) → Euc(d)} {x : Euc(d)}
@@ -686,7 +701,7 @@ theorem radonNikodym_periodic_ibp_1d {d₀ : ℝ} (hd₀ : 0 < d₀) {F ρ : ℝ
     intervalIntegral.integral_const_mul, hibp_zero, mul_zero, sub_zero,
     intervalIntegral.integral_neg]
 
-/-- Disproof of the literal `+(1/2) ∇ · F` coefficient inside `(1/2)[...]` in Eq. (29)
+/-- Disproof of the literal `+(1/2) ∇ · F` coefficient inside `(1/2)[...]` in Eq. (50)
 (`:515`): the literal expression gives divergence coefficient `1/4` instead of `1/2`, failing to
 match `ProbabilityTheory.omActionC1 T 1 F (fun _ ↦ D) φ` on `C^∞` `2π`-periodic drifts. -/
 theorem erratum_omAction_div_coeff :
@@ -716,7 +731,7 @@ theorem erratum_omAction_div_coeff :
   simp_rw [hφ0, hdiv, intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one] at heq
   linarith
 
-/-- Disproof of the literal `- (F - F̃) · D⁻¹ (F + F̃)` sign in Eq. (30) (`:520`): the wrong
+/-- Disproof of the literal `- (F - F̃) · D⁻¹ (F + F̃)` sign in Eq. (51) (`:520`): the wrong
 sign flips the quadratic drift energy difference on a uniform `C^∞` `IsRingDensity` witness with
 smooth `2π`-periodic drifts and zero velocity/current. -/
 theorem erratum_radonNikodym_sign_520 :
@@ -743,9 +758,9 @@ theorem erratum_radonNikodym_sign_520 :
   have hpi : 0 < (2 * π)⁻¹ := inv_pos.mpr Real.two_pi_pos
   linarith
 
-/-- Disproof of the literal `- ((j - J)/ρ) · D⁻¹ ((j - J)/ρ - 2 F̃)` sign in Eq. (31) (`:528`):
+/-- Disproof of the literal `- ((j - J)/ρ) · D⁻¹ ((j - J)/ρ - 2 F̃)` sign in Eq. (52) (`:528`):
 on a uniform `C^∞` `IsRingDensity` with zero current `j = 0` and auxiliary drift `F̃ = 0`
-satisfying Eq. (27), both the pointwise `:528` integrand and its `[0, 2π]` integral are strictly
+satisfying Eq. (44), both the pointwise `:528` integrand and its `[0, 2π]` integral are strictly
 positive (`+1/2`), whereas `- ∫ level25Integrand = -1/2`. -/
 theorem erratum_radonNikodym_sign_528 :
     ¬ (∀ (D : Mat(1)) (F Ftilde : Euc(1) → Euc(1)) (ρ : ℝ → ℝ) (j : Euc(1) → Euc(1)),

@@ -9,9 +9,11 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2404_02262.Concentration
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.Probability.Independence.Basic
 public import Papers.arxiv_2404_02262.Defs
 
+import Papers.arxiv_2404_02262.Concentration
 import TauCeti.Probability.Density
 import TauCeti.Probability.Moments.Basic
 
@@ -42,11 +44,11 @@ Networks* (`arXiv:2404.02262v1`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2404.02262v1`):
-  - Section 2, regression setup and `\label{err_less}`: `UniversalRegressor`,
+  - Section 2, regression setup and Eq. (2.1): `UniversalRegressor`,
     `IsBoundedZeroMeanNoise`, `regStepLaw`, `regTrainMeasure`, `regPointwiseMSE`, `regStepMSE`,
     `regAvgMSE`, `IsConsistentRegressor`, `regStepMSE_eq_integral_add_sigmaSq`,
     `sigmaSq_le_regStepMSE`, `sigmaSq_le_regAvgMSE`, `IndepFun.integral_sq_add_noise_sub_eq`.
-  - Section 2, `\label{knn_def}` and ball-estimator sandwich bound: `knnRank`, `knnIndexSet`,
+  - Section 2, Eq. (2.9) and ball-estimator sandwich bound: `knnRank`, `knnIndexSet`,
     `ballIndexSet`, `knnBallCount`, `knnBallObsSum`, `knnUniversalRegressor`,
     `abs_knnUniversalRegressor_sub_inv_mul_knnBallObsSum_le`.
 
@@ -71,6 +73,7 @@ section RegressionSetup
 
 /-- A universal regression rule in dimension `d` maps `n` training pairs in `Euc d × ℝ` and a
 query covariate in `Euc d` to a real-valued prediction. -/
+@[nolint defsWithUnderscore]
 abbrev UniversalRegressor (d : ℕ) : Type := ∀ n : ℕ, (Fin n → Euc d × ℝ) → Euc d → ℝ
 
 /-- Definitional expansion of `UniversalRegressor`. -/
@@ -79,6 +82,7 @@ theorem universalRegressor_def (d : ℕ) :
 
 /-- A probability measure `ν` on `ℝ` models bounded zero-mean noise with amplitude bound `C` and
 variance `σSq` when `|u| ≤ C` a.e., `∫ u, u ∂ν = 0`, and `∫ u, u ^ 2 ∂ν = σSq`. -/
+@[nolint defsWithUnderscore]
 def IsBoundedZeroMeanNoise (ν : Measure ℝ) (C σSq : ℝ) : Prop :=
   IsProbabilityMeasure ν ∧ (∀ᵐ u ∂ν, |u| ≤ C) ∧ (∫ u, u ∂ν = 0) ∧ (∫ u, u ^ 2 ∂ν = σSq)
 
@@ -88,7 +92,7 @@ theorem isBoundedZeroMeanNoise_def (ν : Measure ℝ) (C σSq : ℝ) :
       (∫ u, u ∂ν = 0) ∧ (∫ u, u ^ 2 ∂ν = σSq)) := by rfl
 
 /-- Logical equivalence unfolding `IsBoundedZeroMeanNoise`. -/
-@[simp, grind =] theorem isBoundedZeroMeanNoise_iff {ν : Measure ℝ} {C σSq : ℝ} :
+theorem isBoundedZeroMeanNoise_iff {ν : Measure ℝ} {C σSq : ℝ} :
     IsBoundedZeroMeanNoise ν C σSq ↔ IsProbabilityMeasure ν ∧ (∀ᵐ u ∂ν, |u| ≤ C) ∧
       (∫ u, u ∂ν = 0) ∧ (∫ u, u ^ 2 ∂ν = σSq) := Iff.rfl
 
@@ -131,6 +135,7 @@ theorem IsBoundedZeroMeanNoise.integrable_sq {ν : Measure ℝ} {C σSq : ℝ}
   exact pow_le_pow_left₀ (abs_nonneg u) hu 2
 
 /-- The covariate measure on `Euc d` associated with a real density function `f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def regCovariateMeasure {d : ℕ} (f : Euc d → ℝ) : Measure (Euc d) :=
   volume.withDensity (fun x ↦ ENNReal.ofReal (f x))
 
@@ -157,6 +162,7 @@ theorem integral_regCovariateMeasure {d : ℕ} {f : Euc d → ℝ} (hf : IsProbD
   simp_rw [smul_eq_mul, mul_comm (f _)]
 
 /-- The observation map sending a covariate-noise pair `(x, u)` to `(x, h x + u)`. -/
+@[nolint defsWithUnderscore]
 def regObsPair {d : ℕ} (h : Euc d → ℝ) (p : Euc d × ℝ) : Euc d × ℝ := (p.1, h p.1 + p.2)
 
 /-- Function-level definitional expansion of `regObsPair`. -/
@@ -173,6 +179,7 @@ theorem measurable_regObsPair {d : ℕ} {h : Euc d → ℝ} (hh : Measurable h) 
   measurable_fst.prodMk ((hh.comp measurable_fst).add measurable_snd)
 
 /-- The single-step joint law of `(X_j, Y_j) = (X_j, h(X_j) + N_j)` on `Euc d × ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def regStepLaw {d : ℕ} (f h : Euc d → ℝ) (ν : Measure ℝ) : Measure (Euc d × ℝ) :=
   ((regCovariateMeasure f).prod ν).map (regObsPair h)
 
@@ -197,6 +204,7 @@ theorem isProbabilityMeasure_regStepLaw {d : ℕ} {f h : Euc d → ℝ} {ν : Me
 
 /-- The joint distribution of the first `n` independent inhomogeneous training observations
 `(X_j, Y_j)` (`j : Fin n`). -/
+@[nolint defsWithUnderscore]
 noncomputable def regTrainMeasure {d : ℕ} (f : ℕ → Euc d → ℝ) (h : Euc d → ℝ)
     (ν : ℕ → Measure ℝ) (n : ℕ) : Measure (Fin n → Euc d × ℝ) :=
   Measure.pi (fun j : Fin n ↦ regStepLaw (f j) h (ν j))
@@ -223,6 +231,7 @@ theorem isProbabilityMeasure_regTrainMeasure {d : ℕ} {f : ℕ → Euc d → �
   rw [regTrainMeasure_def]; infer_instance
 
 /-- The expected squared estimation error `𝔼[(g n smp x - h x)^2]` at query point `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def regPointwiseMSE {d : ℕ} (g : UniversalRegressor d) (f : ℕ → Euc d → ℝ)
     (h : Euc d → ℝ) (ν : ℕ → Measure ℝ) (n : ℕ) (x : Euc d) : ℝ :=
   ∫ smp, (g n smp x - h x) ^ 2 ∂(regTrainMeasure f h ν n)
@@ -246,6 +255,7 @@ theorem regPointwiseMSE_nonneg {d : ℕ} (g : UniversalRegressor d) (f : ℕ →
   rw [regPointwiseMSE_apply]; exact integral_nonneg fun _ ↦ sq_nonneg _
 
 /-- The step mean-squared prediction error `𝔼[(Y_{n+1} - Z_{n+1})^2]` at step `n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def regStepMSE {d : ℕ} (g : UniversalRegressor d) (f : ℕ → Euc d → ℝ)
     (h : Euc d → ℝ) (ν : ℕ → Measure ℝ) (n : ℕ) : ℝ :=
   ∫ x, (∫ smp, (∫ u, (h x + u - g n smp x) ^ 2 ∂(ν n))
@@ -266,6 +276,7 @@ theorem regStepMSE_def {d : ℕ} (g : UniversalRegressor d) (f : ℕ → Euc d �
         ∂(regTrainMeasure f h ν n)) ∂(regCovariateMeasure (f n)) := by rfl
 
 /-- The Cesàro average mean-squared prediction error `n⁻¹ ∑_{i < n} regStepMSE g f h ν i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def regAvgMSE {d : ℕ} (g : UniversalRegressor d) (f : ℕ → Euc d → ℝ)
     (h : Euc d → ℝ) (ν : ℕ → Measure ℝ) (n : ℕ) : ℝ :=
   inhomCesaroMean (regStepMSE g f h ν) n
@@ -280,21 +291,98 @@ theorem regAvgMSE_def {d : ℕ} (g : UniversalRegressor d) (f : ℕ → Euc d �
     (h : Euc d → ℝ) (ν : ℕ → Measure ℝ) (n : ℕ) :
     regAvgMSE g f h ν n = inhomCesaroMean (regStepMSE g f h ν) n := by rfl
 
-/-- A universal regressor `g` is consistent for `(f, h, ν)` with noise variance `σSq` if
-`regAvgMSE g f h ν n → σSq` as `n → ∞`. -/
+/-- A universal regressor `g` is consistent for `(f, h, ν)` with noise variance `σSq` if each
+`g n` is jointly measurable, all nested Bochner integrals defining `regStepMSE g f h ν n` are
+integrable, and `regAvgMSE g f h ν n → σSq` as `n → ∞`. -/
+@[nolint defsWithUnderscore]
 def IsConsistentRegressor {d : ℕ} (g : UniversalRegressor d) (f : ℕ → Euc d → ℝ)
     (h : Euc d → ℝ) (ν : ℕ → Measure ℝ) (σSq : ℝ) : Prop :=
+  (∀ n, Measurable (Function.uncurry (g n))) ∧
+  (∀ n x smp, Integrable (fun u ↦ (h x + u - g n smp x) ^ 2) (ν n)) ∧
+  (∀ n x, Integrable (fun smp ↦ ∫ u, (h x + u - g n smp x) ^ 2 ∂(ν n))
+    (regTrainMeasure f h ν n)) ∧
+  (∀ n, Integrable (fun x ↦ ∫ smp, (∫ u, (h x + u - g n smp x) ^ 2 ∂(ν n))
+    ∂(regTrainMeasure f h ν n)) (regCovariateMeasure (f n))) ∧
   Tendsto (regAvgMSE g f h ν) atTop (𝓝 σSq)
 
 /-- Definitional expansion of `IsConsistentRegressor`. -/
 theorem isConsistentRegressor_def {d : ℕ} (g : UniversalRegressor d) (f : ℕ → Euc d → ℝ)
     (h : Euc d → ℝ) (ν : ℕ → Measure ℝ) (σSq : ℝ) :
-    IsConsistentRegressor g f h ν σSq = Tendsto (regAvgMSE g f h ν) atTop (𝓝 σSq) := by rfl
+    IsConsistentRegressor g f h ν σSq =
+      ((∀ n, Measurable (Function.uncurry (g n))) ∧
+      (∀ n x smp, Integrable (fun u ↦ (h x + u - g n smp x) ^ 2) (ν n)) ∧
+      (∀ n x, Integrable (fun smp ↦ ∫ u, (h x + u - g n smp x) ^ 2 ∂(ν n))
+        (regTrainMeasure f h ν n)) ∧
+      (∀ n, Integrable (fun x ↦ ∫ smp, (∫ u, (h x + u - g n smp x) ^ 2 ∂(ν n))
+        ∂(regTrainMeasure f h ν n)) (regCovariateMeasure (f n))) ∧
+      Tendsto (regAvgMSE g f h ν) atTop (𝓝 σSq)) := by rfl
 
 /-- Logical equivalence unfolding `IsConsistentRegressor`. -/
-@[simp, grind =] theorem isConsistentRegressor_iff {d : ℕ} {g : UniversalRegressor d}
+theorem isConsistentRegressor_iff {d : ℕ} {g : UniversalRegressor d}
     {f : ℕ → Euc d → ℝ} {h : Euc d → ℝ} {ν : ℕ → Measure ℝ} {σSq : ℝ} :
-    IsConsistentRegressor g f h ν σSq ↔ Tendsto (regAvgMSE g f h ν) atTop (𝓝 σSq) := Iff.rfl
+    IsConsistentRegressor g f h ν σSq ↔
+      (∀ n, Measurable (Function.uncurry (g n))) ∧
+      (∀ n x smp, Integrable (fun u ↦ (h x + u - g n smp x) ^ 2) (ν n)) ∧
+      (∀ n x, Integrable (fun smp ↦ ∫ u, (h x + u - g n smp x) ^ 2 ∂(ν n))
+        (regTrainMeasure f h ν n)) ∧
+      (∀ n, Integrable (fun x ↦ ∫ smp, (∫ u, (h x + u - g n smp x) ^ 2 ∂(ν n))
+        ∂(regTrainMeasure f h ν n)) (regCovariateMeasure (f n))) ∧
+      Tendsto (regAvgMSE g f h ν) atTop (𝓝 σSq) := Iff.rfl
+
+/-- Constructor for `IsConsistentRegressor` from joint measurability, sample-wise `L^2`
+integrability, covariate-weighted pointwise MSE integrability, and Cesàro MSE convergence. -/
+theorem isConsistentRegressor_of_integrable {d : ℕ} {g : UniversalRegressor d}
+    {f : ℕ → Euc d → ℝ} {h : Euc d → ℝ} {ν : ℕ → Measure ℝ} {C σSq : ℝ}
+    (hf : ∀ i, IsProbDensityOn volume (f i)) (hh : Measurable h)
+    (hν : ∀ i, IsBoundedZeroMeanNoise (ν i) C σSq)
+    (hg_meas : ∀ n, Measurable (Function.uncurry (g n)))
+    (hg_sample : ∀ n x, Integrable (fun smp ↦ (g n smp x - h x) ^ 2) (regTrainMeasure f h ν n))
+    (hg_x : ∀ n, Integrable (fun x ↦ regPointwiseMSE g f h ν n x * f n x) volume)
+    (htend : Tendsto (regAvgMSE g f h ν) atTop (𝓝 σSq)) :
+    IsConsistentRegressor g f h ν σSq := by
+  have hinner : ∀ n x smp, ∫ u, (h x + u - g n smp x) ^ 2 ∂(ν n) = (g n smp x - h x) ^ 2 + σSq :=
+      fun n x smp ↦ by
+    have : IsProbabilityMeasure (ν n) := (hν n).isProbabilityMeasure
+    let a := g n smp x - h x
+    have hint1 : Integrable (fun _ : ℝ ↦ a ^ 2) (ν n) := integrable_const (a ^ 2)
+    have hint2 : Integrable (fun u : ℝ ↦ (-2 * a) * u) (ν n) :=
+      (hν n).integrable_id.const_mul (-2 * a)
+    have hint12 : Integrable (fun u : ℝ ↦ a ^ 2 + (-2 * a) * u) (ν n) := hint1.add hint2
+    have hid : (fun u : ℝ ↦ (h x + u - g n smp x) ^ 2) =
+        fun u ↦ (a ^ 2 + (-2 * a) * u) + u ^ 2 := by ext u; dsimp [a]; ring
+    rw [hid, integral_add hint12 (hν n).integrable_sq, integral_add hint1 hint2,
+      integral_const, probReal_univ, one_smul, integral_const_mul, (hν n).integral_eq_zero,
+      (hν n).integral_sq_eq]; ring
+  refine ⟨hg_meas, ?_, ?_, ?_, htend⟩
+  · intro n x smp
+    have : IsProbabilityMeasure (ν n) := (hν n).isProbabilityMeasure
+    let a := g n smp x - h x
+    have hid : (fun u : ℝ ↦ (h x + u - g n smp x) ^ 2) =
+        fun u ↦ (a ^ 2 + (-2 * a) * u) + u ^ 2 := by ext u; dsimp [a]; ring
+    rw [hid]
+    exact ((integrable_const (a ^ 2)).add
+      ((hν n).integrable_id.const_mul (-2 * a))).add (hν n).integrable_sq
+  · intro n x
+    simp_rw [hinner n x]
+    have : IsProbabilityMeasure (regTrainMeasure f h ν n) :=
+      isProbabilityMeasure_regTrainMeasure hf hh (fun i ↦ (hν i).isProbabilityMeasure) n
+    exact (hg_sample n x).add (integrable_const σSq)
+  · intro n
+    have : IsProbabilityMeasure (regTrainMeasure f h ν n) :=
+      isProbabilityMeasure_regTrainMeasure hf hh (fun i ↦ (hν i).isProbabilityMeasure) n
+    have hmid : ∀ x, ∫ smp, (∫ u, (h x + u - g n smp x) ^ 2 ∂(ν n))
+        ∂(regTrainMeasure f h ν n) = regPointwiseMSE g f h ν n x + σSq := fun x ↦ by
+      simp_rw [hinner n x]
+      rw [integral_add (hg_sample n x) (integrable_const σSq), integral_const, probReal_univ,
+        one_smul, regPointwiseMSE_apply]
+    simp_rw [hmid]
+    have : IsProbabilityMeasure (regCovariateMeasure (f n)) :=
+      isProbabilityMeasure_regCovariateMeasure (hf n)
+    have hint_mse : Integrable (regPointwiseMSE g f h ν n) (regCovariateMeasure (f n)) := by
+      rw [regCovariateMeasure_def, TauCeti.Probability.integrable_withDensity_ofReal_iff
+        (hf n).measurable.aemeasurable (ae_of_all _ (hf n).nonneg)]
+      simpa [smul_eq_mul, mul_comm (f n _)] using hg_x n
+    exact hint_mse.add (integrable_const σSq)
 
 /-- **Bias-noise orthogonal decomposition for `regStepMSE`**: when each `f i` is a probability
 density, `h` is measurable, and each `ν i` is bounded zero-mean noise of variance `σSq`,
@@ -395,6 +483,7 @@ end RegressionSetup
 section KnnAndBallEstimators
 
 /-- The tie-broken distance rank of training index `i : Fin n` relative to query point `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnRank {d n : ℕ} (X : Fin n → Euc d) (x : Euc d) (i : Fin n) : ℕ :=
   (Finset.univ.filter (fun j : Fin n ↦
     dist (X j) x < dist (X i) x ∨ (dist (X j) x = dist (X i) x ∧ j < i))).card
@@ -440,6 +529,7 @@ theorem knnRank_injective {d n : ℕ} (X : Fin n → Euc d) (x : Euc d) :
   · exact absurd hij.symm (knnRank_lt_of_dist_lt_or_eq X x (Or.inl hgt)).ne
 
 /-- The $k$-nearest neighbour index set `𝒩_k(x) ⊆ Fin n` of query point `x` in `X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnIndexSet {d n : ℕ} (k : ℕ) (X : Fin n → Euc d) (x : Euc d) :
     Finset (Fin n) :=
   Finset.univ.filter (fun i : Fin n ↦ knnRank X x i < k)
@@ -491,6 +581,7 @@ theorem dist_le_of_mem_knnIndexSet {d n : ℕ} {k : ℕ} {X : Fin n → Euc d} {
   exact absurd (knnRank_lt_of_dist_lt_or_eq X x (Or.inl (lt_of_not_ge hgt))) hrank_lt.not_gt
 
 /-- The set of training indices `i : Fin n` whose covariate `X i` lies in `closedBall x r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ballIndexSet {d n : ℕ} (r : ℝ) (X : Fin n → Euc d) (x : Euc d) :
     Finset (Fin n) :=
   Finset.univ.filter (fun i : Fin n ↦ dist (X i) x ≤ r)
@@ -528,6 +619,7 @@ theorem ballIndexSet_subset_knnIndexSet_or_knnIndexSet_subset_ballIndexSet {d n 
 
 /-- The number of covariate sample points `N_X(x) = ∑_{i < n} 1(X_i ∈ B_r(x))` in
 `closedBall x r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnBallCount {d n : ℕ} (r : ℝ) (X : Fin n → Euc d) (x : Euc d) : ℕ :=
   (ballIndexSet r X x).card
 
@@ -554,6 +646,7 @@ theorem knnBallCount_cast_eq_sum_indicator {d n : ℕ} (r : ℝ) (X : Fin n → 
   by_cases hi : dist (X i) x ≤ r <;> simp [mem_closedBall, hi]
 
 /-- The local ball observation sum `Z_{est}(x) = ∑_{i < n} Y_i 1(X_i ∈ B_r(x))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnBallObsSum {d n : ℕ} (r : ℝ) (smp : Fin n → Euc d × ℝ) (x : Euc d) : ℝ :=
   ∑ i ∈ ballIndexSet r (fun j ↦ (smp j).1) x, (smp i).2
 
@@ -612,6 +705,7 @@ theorem abs_sum_knnIndexSet_sub_sum_ballIndexSet_le {d n : ℕ} (k : ℕ) (r : �
 
 /-- The universal $k$-nearest neighbour ($k$-NN) regression rule in dimension `d` associated with
 schedule `k : ℕ → ℕ`, averaging responses over `knnIndexSet (k n)` (and `0` if `k n = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def knnUniversalRegressor (d : ℕ) (k : ℕ → ℕ) : UniversalRegressor d :=
   fun n smp x ↦ if k n = 0 then 0
     else (k n : ℝ)⁻¹ * ∑ i ∈ knnIndexSet (k n) (fun j ↦ (smp j).1) x, (smp i).2

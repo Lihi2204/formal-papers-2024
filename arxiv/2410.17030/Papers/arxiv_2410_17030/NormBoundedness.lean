@@ -262,7 +262,8 @@ theorem continuous_of_isOrderToNormBoundedOp {X Y : Type*}
 
 /-- Promote an order to norm bounded linear operator from an ordered Banach space `X` with a closed
 generating positive cone into a seminormed space `Y` to a continuous linear map. -/
-@[expose] noncomputable def IsOrderToNormBoundedOp.toContinuousLinearMap {X Y : Type*}
+@[expose, nolint defsWithUnderscore]
+noncomputable def IsOrderToNormBoundedOp.toContinuousLinearMap {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
     [PartialOrder X] [IsOrderedAddMonoid X] [PosSMulMono ℝ X]
     [SeminormedAddCommGroup Y] [NormedSpace ℝ Y]
@@ -516,9 +517,12 @@ section ConeCounterexamples
 
 /-- Wrapper equipping a real vector space `X` with the trivial cone order `a ≤ b ↔ a = b`
 (`X_+ = {0}`). -/
+@[nolint defsWithUnderscore]
 structure ZeroConeOrder (X : Type*) where
   /-- The underlying vector in `X`. -/
   val : X
+
+attribute [nolint defsWithUnderscore] ZeroConeOrder.val
 
 namespace ZeroConeOrder
 
@@ -532,30 +536,35 @@ theorem ext {X : Type*} {a b : ZeroConeOrder X} (h : a.val = b.val) : a = b := b
 theorem val_injective {X : Type*} : Function.Injective (ZeroConeOrder.val : ZeroConeOrder X → X) :=
   fun _ _ h ↦ ext h
 
+@[nolint defsWithUnderscore]
 instance instZero {X : Type*} [Zero X] : Zero (ZeroConeOrder X) where
   zero := ⟨0⟩
 
 @[simp]
 theorem val_zero {X : Type*} [Zero X] : (0 : ZeroConeOrder X).val = 0 := rfl
 
+@[nolint defsWithUnderscore]
 instance instAdd {X : Type*} [Add X] : Add (ZeroConeOrder X) where
   add a b := ⟨a.val + b.val⟩
 
 @[simp]
 theorem val_add {X : Type*} [Add X] (a b : ZeroConeOrder X) : (a + b).val = a.val + b.val := rfl
 
+@[nolint defsWithUnderscore]
 instance instNeg {X : Type*} [Neg X] : Neg (ZeroConeOrder X) where
   neg a := ⟨-a.val⟩
 
 @[simp]
 theorem val_neg {X : Type*} [Neg X] (a : ZeroConeOrder X) : (-a).val = -a.val := rfl
 
+@[nolint defsWithUnderscore]
 instance instSub {X : Type*} [Sub X] : Sub (ZeroConeOrder X) where
   sub a b := ⟨a.val - b.val⟩
 
 @[simp]
 theorem val_sub {X : Type*} [Sub X] (a b : ZeroConeOrder X) : (a - b).val = a.val - b.val := rfl
 
+@[nolint defsWithUnderscore]
 instance instSMul {R X : Type*} [SMul R X] : SMul R (ZeroConeOrder X) where
   smul r a := ⟨r • a.val⟩
 
@@ -563,22 +572,26 @@ instance instSMul {R X : Type*} [SMul R X] : SMul R (ZeroConeOrder X) where
 theorem val_smul {R X : Type*} [SMul R X] (r : R) (a : ZeroConeOrder X) :
     (r • a).val = r • a.val := rfl
 
+@[nolint defsWithUnderscore]
 instance instAddCommGroup {X : Type*} [AddCommGroup X] : AddCommGroup (ZeroConeOrder X) :=
   val_injective.addCommGroup ZeroConeOrder.val val_zero val_add val_neg val_sub
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- The additive group isomorphism `ZeroConeOrder X ≃+ X`. -/
-@[expose] def valAddMonoidHom {X : Type*} [AddCommGroup X] : ZeroConeOrder X →+ X where
+@[expose, nolint defsWithUnderscore]
+def valAddMonoidHom {X : Type*} [AddCommGroup X] : ZeroConeOrder X →+ X where
   toFun := ZeroConeOrder.val
   map_zero' := val_zero
   map_add' := val_add
 
+@[nolint defsWithUnderscore]
 instance instModule {R X : Type*} [Semiring R] [AddCommGroup X] [Module R X] :
     Module R (ZeroConeOrder X) :=
   val_injective.module R valAddMonoidHom fun _ _ ↦ rfl
 
 /-- The linear equivalence `ZeroConeOrder X ≃ₗ[ℝ] X`. -/
-@[expose] def toLinearEquiv (X : Type*) [AddCommGroup X] [Module ℝ X] :
+@[expose, nolint defsWithUnderscore]
+def toLinearEquiv (X : Type*) [AddCommGroup X] [Module ℝ X] :
     ZeroConeOrder X ≃ₗ[ℝ] X where
   toFun := ZeroConeOrder.val
   map_add' := val_add
@@ -595,6 +608,7 @@ theorem toLinearEquiv_apply {X : Type*} [AddCommGroup X] [Module ℝ X] (a : Zer
 theorem toLinearEquiv_symm_apply {X : Type*} [AddCommGroup X] [Module ℝ X] (x : X) :
     (toLinearEquiv X).symm x = ⟨x⟩ := rfl
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedAddCommGroup {X : Type*} [NormedAddCommGroup X] :
     NormedAddCommGroup (ZeroConeOrder X) :=
   NormedAddCommGroup.induced (ZeroConeOrder X) X valAddMonoidHom val_injective
@@ -602,6 +616,7 @@ noncomputable instance instNormedAddCommGroup {X : Type*} [NormedAddCommGroup X]
 @[simp]
 theorem norm_def {X : Type*} [NormedAddCommGroup X] (a : ZeroConeOrder X) : ‖a‖ = ‖a.val‖ := rfl
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedSpace {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] :
     NormedSpace ℝ (ZeroConeOrder X) where
   norm_smul_le r a := by
@@ -618,6 +633,7 @@ instance instCompleteSpace {X : Type*} [NormedAddCommGroup X] [CompleteSpace X] 
     Set.eq_univ_of_forall fun x ↦ ⟨⟨x⟩, rfl⟩
   exact isometry_val.isUniformInducing.completeSpace (hrange ▸ isClosed_univ).isComplete
 
+@[nolint defsWithUnderscore]
 instance instPartialOrder {X : Type*} : PartialOrder (ZeroConeOrder X) where
   le a b := a = b
   le_refl _ := rfl
@@ -742,10 +758,13 @@ theorem exists_discontinuous_zeroConeOrder {X : Type*} [NormedAddCommGroup X] [N
 
 /-- Wrapper equipping a real vector space `X` with the coordinatewise positive cone induced by a
 Hamel basis `b : Module.Basis ι ℝ X`: `a ≤ c ↔ ∀ i : ι, 0 ≤ b.repr (c.val - a.val) i`. -/
+@[nolint defsWithUnderscore]
 structure HamelConeOrder {ι X : Type*} [AddCommGroup X] [Module ℝ X]
     (b : Module.Basis ι ℝ X) where
   /-- The underlying vector in `X`. -/
   val : X
+
+attribute [nolint defsWithUnderscore] HamelConeOrder.val
 
 namespace HamelConeOrder
 
@@ -761,6 +780,7 @@ theorem val_injective {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module
     Function.Injective (HamelConeOrder.val : HamelConeOrder b → X) :=
   fun _ _ h ↦ ext h
 
+@[nolint defsWithUnderscore]
 instance instZero {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module.Basis ι ℝ X) :
     Zero (HamelConeOrder b) where
   zero := ⟨0⟩
@@ -769,6 +789,7 @@ instance instZero {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module.Bas
 theorem val_zero {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module.Basis ι ℝ X) :
     (0 : HamelConeOrder b).val = 0 := rfl
 
+@[nolint defsWithUnderscore]
 instance instAdd {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module.Basis ι ℝ X) :
     Add (HamelConeOrder b) where
   add a c := ⟨a.val + c.val⟩
@@ -777,6 +798,7 @@ instance instAdd {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module.Basi
 theorem val_add {ι X : Type*} [AddCommGroup X] [Module ℝ X] {b : Module.Basis ι ℝ X}
     (a c : HamelConeOrder b) : (a + c).val = a.val + c.val := rfl
 
+@[nolint defsWithUnderscore]
 instance instNeg {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module.Basis ι ℝ X) :
     Neg (HamelConeOrder b) where
   neg a := ⟨-a.val⟩
@@ -785,6 +807,7 @@ instance instNeg {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module.Basi
 theorem val_neg {ι X : Type*} [AddCommGroup X] [Module ℝ X] {b : Module.Basis ι ℝ X}
     (a : HamelConeOrder b) : (-a).val = -a.val := rfl
 
+@[nolint defsWithUnderscore]
 instance instSub {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module.Basis ι ℝ X) :
     Sub (HamelConeOrder b) where
   sub a c := ⟨a.val - c.val⟩
@@ -793,6 +816,7 @@ instance instSub {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module.Basi
 theorem val_sub {ι X : Type*} [AddCommGroup X] [Module ℝ X] {b : Module.Basis ι ℝ X}
     (a c : HamelConeOrder b) : (a - c).val = a.val - c.val := rfl
 
+@[nolint defsWithUnderscore]
 instance instSMul {ι R X : Type*} [AddCommGroup X] [Module ℝ X] [SMul R X]
     (b : Module.Basis ι ℝ X) : SMul R (HamelConeOrder b) where
   smul r a := ⟨r • a.val⟩
@@ -801,24 +825,28 @@ instance instSMul {ι R X : Type*} [AddCommGroup X] [Module ℝ X] [SMul R X]
 theorem val_smul {ι R X : Type*} [AddCommGroup X] [Module ℝ X] [SMul R X]
     {b : Module.Basis ι ℝ X} (r : R) (a : HamelConeOrder b) : (r • a).val = r • a.val := rfl
 
+@[nolint defsWithUnderscore]
 instance instAddCommGroup {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module.Basis ι ℝ X) :
     AddCommGroup (HamelConeOrder b) :=
   (val_injective b).addCommGroup HamelConeOrder.val (val_zero b) val_add val_neg val_sub
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- The additive group isomorphism `HamelConeOrder b ≃+ X`. -/
-@[expose] def valAddMonoidHom {ι X : Type*} [AddCommGroup X] [Module ℝ X]
+@[expose, nolint defsWithUnderscore]
+def valAddMonoidHom {ι X : Type*} [AddCommGroup X] [Module ℝ X]
     (b : Module.Basis ι ℝ X) : HamelConeOrder b →+ X where
   toFun := HamelConeOrder.val
   map_zero' := val_zero b
   map_add' := val_add
 
+@[nolint defsWithUnderscore]
 instance instModule {ι R X : Type*} [Semiring R] [AddCommGroup X] [Module ℝ X] [Module R X]
     (b : Module.Basis ι ℝ X) : Module R (HamelConeOrder b) :=
   (val_injective b).module R (valAddMonoidHom b) fun _ _ ↦ rfl
 
 /-- The linear equivalence `HamelConeOrder b ≃ₗ[ℝ] X`. -/
-@[expose] def toLinearEquiv {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module.Basis ι ℝ X) :
+@[expose, nolint defsWithUnderscore]
+def toLinearEquiv {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : Module.Basis ι ℝ X) :
     HamelConeOrder b ≃ₗ[ℝ] X where
   toFun := HamelConeOrder.val
   map_add' := val_add
@@ -835,6 +863,7 @@ theorem toLinearEquiv_apply {ι X : Type*} [AddCommGroup X] [Module ℝ X] (b : 
 theorem toLinearEquiv_symm_apply {ι X : Type*} [AddCommGroup X] [Module ℝ X]
     (b : Module.Basis ι ℝ X) (x : X) : (toLinearEquiv b).symm x = ⟨x⟩ := rfl
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedAddCommGroup {ι X : Type*} [NormedAddCommGroup X]
     [Module ℝ X] (b : Module.Basis ι ℝ X) : NormedAddCommGroup (HamelConeOrder b) :=
   NormedAddCommGroup.induced (HamelConeOrder b) X (valAddMonoidHom b) (val_injective b)
@@ -843,6 +872,7 @@ noncomputable instance instNormedAddCommGroup {ι X : Type*} [NormedAddCommGroup
 theorem norm_def {ι X : Type*} [NormedAddCommGroup X] [Module ℝ X] {b : Module.Basis ι ℝ X}
     (a : HamelConeOrder b) : ‖a‖ = ‖a.val‖ := rfl
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedSpace {ι X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (b : Module.Basis ι ℝ X) : NormedSpace ℝ (HamelConeOrder b) where
   norm_smul_le r a := by
@@ -859,6 +889,7 @@ instance instCompleteSpace {ι X : Type*} [NormedAddCommGroup X] [Module ℝ X] 
     Set.eq_univ_of_forall fun x ↦ ⟨⟨x⟩, rfl⟩
   exact (isometry_val b).isUniformInducing.completeSpace (hrange ▸ isClosed_univ).isComplete
 
+@[nolint defsWithUnderscore]
 instance instPartialOrder {ι X : Type*} [AddCommGroup X] [Module ℝ X]
     (b : Module.Basis ι ℝ X) : PartialOrder (HamelConeOrder b) where
   le a c := ∀ i : ι, 0 ≤ b.repr (c.val - a.val) i
@@ -1154,7 +1185,8 @@ theorem isCollOrderBounded_of_bddAbove_op {X Y : Type*} [AddCommGroup X] [Partia
   exact ⟨(neg_le_neg hTxz).trans hSz_lo, hSz_hi.trans hTxz⟩
 
 /-- Coordinate evaluation `δ^n(x) = x_n` on `ℓ^∞`. -/
-@[expose] def lpInftyEval (n : ℕ) : lp (fun _ : ℕ ↦ ℝ) ∞ →ₗ[ℝ] ℝ where
+@[expose, nolint defsWithUnderscore]
+def lpInftyEval (n : ℕ) : lp (fun _ : ℕ ↦ ℝ) ∞ →ₗ[ℝ] ℝ where
   toFun x := x n
   map_add' _ _ := rfl
   map_smul' _ _ := rfl

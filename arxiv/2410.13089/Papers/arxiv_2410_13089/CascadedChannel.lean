@@ -10,8 +10,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2410_13089.MultiportCircuit
+public import Papers.arxiv_2410_13089.Defs
 
+import Papers.arxiv_2410_13089.MultiportCircuit
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.OfFn
 import Mathlib.Tactic.FinCases
@@ -46,7 +47,7 @@ non-degenerate `L = 2`, `N_I = 2`, `Z₀ = 50` multi-RIS witness under standard 
 
 ## Source correspondence
 
-* `main.tex`, Section III, Eqs. (14)–(18) (`\label{eq:S}`, (15), (16)):
+* `main.tex`, Section III, Eqs. (14)–(18) (lines 279–309):
   `inv_risImpedance_add_ref_eq`,
   `channelOfImpedance_eq_physicsCompliantChannel`, `rxVoltage_eq_physicsCompliantChannel`,
   `physicsCompliantChannel_eq_widelyUsedChannel_sub`, `channelOfImpedance_eq_widelyUsedChannel_sub`.
@@ -352,6 +353,28 @@ def witnessZI : Fin 2 → Matrix (Fin 2) (Fin 2) ℂ
   | ⟨0, _⟩ => Matrix.of fun a b ↦ if a = b then 50 * Complex.I else 0
   | ⟨1, _⟩ => Matrix.of fun a b ↦
       if a = b then (if a = 0 then 50 * Complex.I else -(50 * Complex.I)) else 0
+
+theorem witnessNetwork_def :
+    witnessNetwork =
+      { zTT := 50
+        zTI := 0
+        zTR := 0
+        zIT := Matrix.of fun p _ ↦ if p.1 = 0 then 100 else 0
+        ZII := Matrix.of fun p q ↦
+          if p.1 = q.1 then (if p.2 = q.2 then 50 else 0)
+          else if p.1 = 1 ∧ q.1 = 0 then (if p.2 = 0 ∨ q.2 = 1 then 100 else 0)
+          else 0
+        zIR := 0
+        zRT := 0
+        zRI := Matrix.of fun _ q ↦ if q.1 = 1 then 100 else 0
+        zRR := 50 } := by rfl
+
+theorem witnessZI_def (ℓ : Fin 2) :
+    witnessZI ℓ =
+      if ℓ = 0 then Matrix.of fun a b ↦ if a = b then 50 * Complex.I else 0
+      else Matrix.of fun a b ↦
+        if a = b then (if a = 0 then 50 * Complex.I else -(50 * Complex.I)) else 0 := by
+  fin_cases ℓ <;> rfl
 
 /-- Joint satisfaction of all six multiport assumptions and invertibility of `Z_{I,ℓ} + 50 • 1`
 on `witnessNetwork` and `witnessZI`. -/

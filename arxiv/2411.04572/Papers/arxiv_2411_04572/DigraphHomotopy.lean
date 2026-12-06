@@ -20,7 +20,7 @@ import Mathlib.Tactic.Abel
 
 Pull-back systems of one-step homotopies on simple directed graphs along `allowedWkFunctor` and
 `dFlTcFunctor`, box and cross cylinder digraphs, reciprocal-edge obstructions, and homology
-non-equivalence (`arXiv:2411.04572v1`, Sections 5.1–5.2, lines 1455–1894; errata: None), proved
+non-equivalence (`arXiv:2411.04572v1`, Sections 5.1–5.2, lines 1455–1894), proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ under standard Lean axioms.
   `isTransitive_sysDFl`, `sysDFl_homotopic_imp_sysAllowed`, `oriented_oneStep_iff_crossProduct_tc`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -104,7 +104,7 @@ private lemma eq_deleteVertex_cylStep {V : Type u} {l : ℕ} (q : ElementaryPath
 /-! ### Section 5.1: Standard unit interval, box product, and allowed path homotopy -/
 
 /-- The standard unit interval digraph `I` on `Fin 2` whose unique directed edge is `0 → 1`. -/
-def unitIntervalDigraph : Digraph (Fin 2) where Adj x y := x = 0 ∧ y = 1
+@[expose] def unitIntervalDigraph : Digraph (Fin 2) where Adj x y := x = 0 ∧ y = 1
 lemma unitIntervalDigraph_def : unitIntervalDigraph = ⟨fun x y : Fin 2 ↦ x = 0 ∧ y = 1⟩ := rfl
 @[simp, grind =] theorem unitIntervalDigraph_adj {x y : Fin 2} :
     unitIntervalDigraph.Adj x y ↔ x = 0 ∧ y = 1 := .rfl
@@ -120,7 +120,8 @@ theorem adjOrEq_unitIntervalDigraph_iff {x y : Fin 2} :
   rw [adjOrEq_iff, unitIntervalDigraph_adj]; match x, y with | 0, 0 | 0, 1 | 1, 0 | 1, 1 => decide
 
 /-- Box product `G ⊡ H` of two digraphs on `V × W`. -/
-def boxProduct {V : Type u} {W : Type v} (G : Digraph V) (H : Digraph W) : Digraph (V × W) where
+@[expose] def boxProduct {V : Type u} {W : Type v} (G : Digraph V) (H : Digraph W) :
+    Digraph (V × W) where
   Adj p q := (p.1 = q.1 ∧ H.Adj p.2 q.2) ∨ (G.Adj p.1 q.1 ∧ p.2 = q.2)
 lemma boxProduct_def {V : Type u} {W : Type v} (G : Digraph V) (H : Digraph W) :
     boxProduct G H =
@@ -326,7 +327,8 @@ theorem oscCyl_dFl_not_le_dFl_boxProduct {V : Type u} {G : Digraph V} {u v : V}
   exact ⟨hmem, fun hle ↦ hmem.2 (hle 1 _ hmem.1)⟩
 
 /-- Cross product `G × H` of two digraphs on `V × W`. -/
-def crossProduct {V : Type u} {W : Type v} (G : Digraph V) (H : Digraph W) : Digraph (V × W) where
+@[expose] def crossProduct {V : Type u} {W : Type v} (G : Digraph V) (H : Digraph W) :
+    Digraph (V × W) where
   Adj p q := adjOrEq G p.1 q.1 ∧ adjOrEq H p.2 q.2 ∧ p ≠ q
 lemma crossProduct_def {V : Type u} {W : Type v} (G : Digraph V) (H : Digraph W) :
     crossProduct G H = ⟨fun p q : V × W ↦ adjOrEq G p.1 q.1 ∧ adjOrEq H p.2 q.2 ∧ p ≠ q⟩ := rfl
@@ -441,7 +443,7 @@ between distinct vertices of `G`. -/
 def recipCylTriples {V : Type u} (G : Digraph V) : Set (ElementaryPath (V × Fin 2) 2) :=
   {q | ∃ (v₀ v₁ : V) (α : Fin 2),
     v₀ ≠ v₁ ∧ HasReciprocalEdge G v₀ v₁ ∧ q = ElementaryPath.triple (v₀, 0) (v₁, α) (v₀, 1)}
-@[simp, grind =] theorem mem_recipCylTriples_iff {V : Type u} {G : Digraph V}
+@[grind =] theorem mem_recipCylTriples_iff {V : Type u} {G : Digraph V}
     {q : ElementaryPath (V × Fin 2) 2} :
     q ∈ recipCylTriples G ↔ ∃ (v₀ v₁ : V) (α : Fin 2),
       v₀ ≠ v₁ ∧ HasReciprocalEdge G v₀ v₁ ∧
@@ -928,7 +930,8 @@ theorem exists_isOneStepHomotopy_dFlTcFunctor_iff {G H : TcDgr.{u}} (f g : G ⟶
     exact hc2 x y ((pair_mem_dFl_iff_of_isLoopless G.isLoopless).mp hxy) hfgy
 
 /-- Intrinsic edge-based relation characterizing directional one-step `sysDFl`-homotopies. -/
-def IsDFlOneStep {V : Type u} {W : Type v} (G : Digraph V) (H : Digraph W) (f g : V → W) : Prop :=
+@[expose] def IsDFlOneStep {V : Type u} {W : Type v} (G : Digraph V) (H : Digraph W)
+    (f g : V → W) : Prop :=
   (∀ x y : V, adjOrEq G x y → adjOrEq H (f x) (g y)) ∧
     ∀ x y : V, G.Adj x y → f x = g y → f x = f y ∧ f y = g x ∧ g x = g y
 lemma isDFlOneStep_def {V : Type u} {W : Type v} (G : Digraph V) (H : Digraph W) (f g : V → W) :
@@ -942,7 +945,7 @@ lemma isDFlOneStep_def {V : Type u} {W : Type v} (G : Digraph V) (H : Digraph W)
         ∀ x y : V, G.Adj x y → f x = g y → f x = f y ∧ f y = g x ∧ g x = g y := .rfl
 
 /-- Intrinsic system of one-step homotopies `Sys[dFl]` on `TcDgr`. -/
-def sysDFl : OneStepSystem TcDgr.{u} where
+@[expose] def sysDFl : OneStepSystem TcDgr.{u} where
   homDigraph G H := ⟨fun f g ↦ IsDFlOneStep G.digraph H.digraph f.toFun g.toFun⟩
 lemma sysDFl_def :
     sysDFl.{u} = ⟨fun G H ↦ ⟨fun f g ↦ IsDFlOneStep G.digraph H.digraph f.toFun g.toFun⟩⟩ := rfl

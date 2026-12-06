@@ -50,7 +50,7 @@ compass digraph over an arbitrary field `𝔽`, proved under standard Lean axiom
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -64,7 +64,7 @@ section CompleteDigraph
 variable (𝔽 : Type v) [Field 𝔽]
 
 /-- The complete loopless digraph on `V` with directed arcs between all distinct vertex pairs. -/
-def completeDigraph (V : Type u) : Digraph V where
+@[expose] def completeDigraph (V : Type u) : Digraph V where
   Adj x y := x ≠ y
 
 @[simp] lemma completeDigraph_adj {V : Type u} {x y : V} :
@@ -373,7 +373,9 @@ theorem isZero_dFl_completeDigraph_homology_one {n : ℕ} (hn : 3 ≤ n) :
     oscOmegaBasis 𝔽 K 1 ⟨ElementaryPath.pair u v, by simp [K, huv]⟩
   let tri : ∀ u v w : Fin n, u ≠ v → u ≠ w → v ≠ w → omegaSubmodule 𝔽 K.toPathComplex 2 :=
     fun u v w huv huw hvw ↦
-      oscOmegaBasis 𝔽 K 2 ⟨ElementaryPath.triple u v w, by simp [K, huv, huw, hvw]⟩
+      oscOmegaBasis 𝔽 K 2 ⟨ElementaryPath.triple u v w, by
+        rw [mem_dFl_simplices, isDirectedClique_triple_iff]
+        exact ⟨huv, huw, hvw, huv, huw, hvw⟩⟩
   have hsingle : ∀ (u₀ : {u : Fin n // u ≠ v₀}) (a : 𝔽),
       (∑ u : {u : Fin n // u ≠ v₀}, (if u = u₀ then a else 0) • edge v₀ u.1 u.2.symm) =
         a • edge v₀ u₀.1 u₀.2.symm := fun u₀ a ↦ by
@@ -454,11 +456,11 @@ theorem isZero_dFl_completeDigraph_finFour_homology_one :
 
 /-- Expected Betti-number formula for `dFl (completeDigraph (Fin n))` (`n > 1`) in terms of
 `numDerangements n`. -/
-def CompleteDigraphFlagHomologyFormula (n k : ℕ) : ℕ :=
+@[expose] def CompleteDigraphFlagHomologyFormula (n k : ℕ) : ℕ :=
   if k = 0 then 1 else if k = n - 1 then numDerangements n else 0
 
 /-- Conjectured Betti numbers of `dFl (completeDigraph (Fin n))` for all `n > 1` and `k : ℕ`. -/
-def CompleteDigraphFlagHomologyConjecture : Prop :=
+@[expose] def CompleteDigraphFlagHomologyConjecture : Prop :=
   ∀ n : ℕ, 1 < n → ∀ k : ℕ,
     Module.finrank 𝔽
       ((omegaChainComplex 𝔽 (dFl (completeDigraph (Fin n))).toPathComplex).homology k) =
@@ -471,7 +473,7 @@ lemma completeDigraphFlagHomologyConjecture_def :
           ((omegaChainComplex 𝔽 (dFl (completeDigraph (Fin n))).toPathComplex).homology k) =
           CompleteDigraphFlagHomologyFormula n k) := rfl
 
-@[simp] theorem completeDigraphFlagHomologyConjecture_iff :
+theorem completeDigraphFlagHomologyConjecture_iff :
     CompleteDigraphFlagHomologyConjecture 𝔽 ↔
       ∀ n : ℕ, 1 < n → ∀ k : ℕ,
         Module.finrank 𝔽
@@ -548,12 +550,12 @@ variable (𝔽 : Type v) [Field 𝔽]
 
 /-- Boolean adjacency predicate of the 3-node coned reciprocal digraph (`0 → 1`, `0 → 2`,
 `1 ↔ 2`). -/
-def conedReciprocalAdjBool : Fin 3 → Fin 3 → Bool
+@[expose] def conedReciprocalAdjBool : Fin 3 → Fin 3 → Bool
   | 0, 1 | 0, 2 | 1, 2 | 2, 1 => true
   | _, _ => false
 
 /-- Three-vertex simple digraph with reciprocal edge `1 ↔ 2` coned from `0`. -/
-def conedReciprocalDigraph : Digraph (Fin 3) where
+@[expose] def conedReciprocalDigraph : Digraph (Fin 3) where
   Adj x y := conedReciprocalAdjBool x y = true
 
 /-- Decidability of adjacency in `conedReciprocalDigraph`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Grand-Clément, Nian Si, Shengbo
    Wang, "Dynamic Programming-Compatible Uncertainty Sets in Robust Markov Decision Processes",
-   arXiv:2411.08435v1, https://arxiv.org/abs/2411.08435v1, DOI:
+   arXiv:2411.08435, https://arxiv.org/abs/2411.08435, DOI:
    https://doi.org/10.1287/moor.2024.0760. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,23 +11,24 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_08435.GeneralizedModels
-public import Papers.arxiv_2411_08435.GeneralizedRectExample
+public import PaperLib.Probability.Decision.RobustMDP.Duality
 public import Mathlib.Analysis.Normed.Lp.PiLp
+import Papers.arxiv_2411_08435.GeneralizedModels
+import Papers.arxiv_2411_08435.GeneralizedRectExample
 
 /-!
 # Inclusion Hierarchy and `(ξ, η)`-Rectangularity Comparison
 
-Formalization of Figure 4 (`\label{fig:inclusion_model_simplified}`) strict inclusion and
+Formalization of Figure 4 (`fig:inclusion_model_simplified`) strict inclusion and
 cross-branch separation hierarchy, together with Remark 4 (`(ξ, η)`-rectangularity) of Julien
 Grand-Clément, Nian Si, and Shengbo Wang, *Dynamic Programming–Compatible Uncertainty Sets in
-Robust Markov Decision Processes* (`arXiv:2411.08435v1`,
+Robust Markov Decision Processes* (`arXiv:2411.08435`,
 `moor_arxiv.tex`), proved under standard Lean axioms over
 `PaperLib.Probability.Decision.RobustMDP.{Basic,Bellman,Compatibility,Duality}`.
 
 ## Main declarations
 
-- Figure 4 strict inclusion hierarchy (`\label{fig:inclusion_model_simplified}`):
+- Figure 4 strict inclusion hierarchy (`fig:inclusion_model_simplified`):
   `Papers.arxiv_2411_08435.rRectNotSSet`, `Papers.arxiv_2411_08435.sRectNotGenRSet`,
   `Papers.arxiv_2411_08435.genRNotSPlusRSet`,
   `Papers.arxiv_2411_08435.recModel_strict_hierarchy`.
@@ -43,7 +44,7 @@ Robust Markov Decision Processes* (`arXiv:2411.08435v1`,
 
 Corresponds to `moor_arxiv.tex` Section 4.1.2 Remark 4 and
 Section 4.2 Figure 4:
-- `\label{fig:inclusion_model_simplified}`: `Papers.arxiv_2411_08435.recModel_strict_hierarchy`
+- `fig:inclusion_model_simplified`: `Papers.arxiv_2411_08435.recModel_strict_hierarchy`
   (combining `rRectNotSSet`, `sRectNotGenRSet`, `genRNotSPlusRSet`, `exSPlusRSet`, and
   `exGenRectSet`).
 - Remark 4 (`(ξ, η)`-rectangularity, `moor_arxiv.tex` line 865):
@@ -477,7 +478,7 @@ theorem not_isSRectangular_genRNotSPlusRSet : ¬ IsSRectangular genRNotSPlusRSet
     (isSPlusRRectangular_of_isSRectangular isCompact_genRNotSPlusRSet
       isMDPKernelSet_genRNotSPlusRSet hrec)
 
-/-- Full Figure 4 (`\label{fig:inclusion_model_simplified}`) inclusion and separation hierarchy:
+/-- Full Figure 4 (`fig:inclusion_model_simplified`) inclusion and separation hierarchy:
 all 7 inclusions hold unconditionally on compact MDP kernel sets (with nonempty `S`), and all
 strict inclusions and cross-branch non-inclusions are witnessed by nonempty compact convex MDP
 kernel sets (`rRectNotSSet`, `sRectNotGenRSet`, `genRNotSPlusRSet`, `exSPlusRSet`,

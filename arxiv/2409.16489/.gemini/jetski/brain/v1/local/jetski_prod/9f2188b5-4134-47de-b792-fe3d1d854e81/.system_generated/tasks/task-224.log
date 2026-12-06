@@ -1,0 +1,2 @@
+keys: ['zero_projected_struct_fields', 'schema_version', 'nolint_tags', 'namespace_violations', 'modules', 'expected_namespace_prefix', 'declarations', 'banned_primitives']
+summary: {}

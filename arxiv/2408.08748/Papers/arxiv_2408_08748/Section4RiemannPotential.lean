@@ -41,7 +41,7 @@ Riemann invariant:
    - Flipped `x > \bar{u}_0 t` vs. `x < \bar{u}_0 t` in `U(x, t)` on lines 1044–1045.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,7 +53,7 @@ open Set Filter Topology MeasureTheory
 
 /-- Exact interior minimum `A_min(x, t) = min_{y ≥ 0} ((x - y)^2 / (2 t) + \bar{u}_0 y)`
 (`main.tex`, lines 940–945, 985–987, 997–999, 1038–1040, 1050). -/
-def riemannAmin (u₀_bar x t : ℝ) : ℝ :=
+@[expose] def riemannAmin (u₀_bar x t : ℝ) : ℝ :=
   if u₀_bar * t ≤ x then u₀_bar * x - u₀_bar ^ 2 * t / 2 else x ^ 2 / (2 * t)
 
 theorem riemannAmin_def (u₀_bar x t : ℝ) :
@@ -63,7 +63,7 @@ theorem riemannAmin_def (u₀_bar x t : ℝ) :
 
 /-- Exact boundary-origin minimum `B_0(x, t) = min_{0 ≤ τ_2 < t} (-\bar{u}_b^{+ 2} τ_2 / 2 +
 x^2 / (2 (t - τ_2)))` (`main.tex`, lines 932–936, 952, 969, 981, 1003–1005, 1036). -/
-def riemannB0 (u_b_bar x t : ℝ) : ℝ :=
+@[expose] def riemannB0 (u_b_bar x t : ℝ) : ℝ :=
   if 0 < u_b_bar ∧ x < u_b_bar * t then u_b_bar * x - u_b_bar ^ 2 * t / 2 else x ^ 2 / (2 * t)
 
 theorem riemannB0_def (u_b_bar x t : ℝ) :
@@ -74,7 +74,7 @@ theorem riemannB0_def (u_b_bar x t : ℝ) :
 
 /-- Rankine–Hugoniot shock speed `s = (u_0 + u_b) / 2 - (-1)^{j+1} k = (\bar{u}_0 + \bar{u}_b) / 2`
 in Case 6 (`main.tex`, line 908). -/
-def riemannShockSpeed (k : ℝ) (j : ℕ) (u₀_val u_b_val : ℝ) : ℝ :=
+@[expose] def riemannShockSpeed (k : ℝ) (j : ℕ) (u₀_val u_b_val : ℝ) : ℝ :=
   (u₀_val + u_b_val) / 2 - (-1 : ℝ) ^ (j + 1) * k
 
 theorem riemannShockSpeed_eq_avg_bar (k : ℝ) (j : ℕ) (u₀_val u_b_val : ℝ) :

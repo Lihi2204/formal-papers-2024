@@ -26,7 +26,7 @@ import TauCeti.Analysis.Calculus.Gradient
 import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Pushforward
 
 /-!
-# Counterexamples for Literal Hypotheses in Theorem 2.1 (Brenier) of `arXiv:2408.01857`
+# Counterexamples for Literal Hypotheses in Theorem 2.3 (Brenier) of `arXiv:2408.01857`
 
 This module formalizes three concrete counterexamples on `EuclideanSpace ℝ (Fin 1)` establishing
 the mathematical necessity of the sharpened hypotheses in Brenier's theorem
@@ -54,7 +54,7 @@ the mathematical necessity of the sharpened hypotheses in Brenier's theorem
 
 ## Source correspondence
 
-* `ArXivSubmission20251116.tex` (`L268–276`, Theorem 2.1).
+* `ArXivSubmission20251116.tex` (`L268–276`, Theorem 2.3).
 -/
 
 public section

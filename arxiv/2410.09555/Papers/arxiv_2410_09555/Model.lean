@@ -70,13 +70,11 @@ def expectedUtility (M : ParallelQueueMarket N) (i : Fin N) (v p lam : ℝ) : �
 
 theorem expectedUtility_def :
     expectedUtility = fun (M : ParallelQueueMarket N) i v p lam ↦
-      v * M.delayDiscount i lam - M.delayCost i lam - p := by
-  rfl
+      v * M.delayDiscount i lam - M.delayCost i lam - p := by rfl
 
 @[simp]
 theorem expectedUtility_apply (M : ParallelQueueMarket N) (i : Fin N) (v p lam : ℝ) :
-    expectedUtility M i v p lam = v * M.delayDiscount i lam - M.delayCost i lam - p := by
-  rfl
+    expectedUtility M i v p lam = v * M.delayDiscount i lam - M.delayCost i lam - p := by rfl
 
 /-- Inverse demand / equilibrium price $p_i(\lambda_i) = V_i'(\lambda_i)\overline{D}_i(\lambda_i) -
 \overline{C}_i(\lambda_i)$ solving $u(V_i'(\lambda_i) \mid p_i, \lambda_i) = 0$. -/
@@ -85,19 +83,17 @@ def equilibriumPrice (M : ParallelQueueMarket N) (i : Fin N) (lam : ℝ) : ℝ :
 
 theorem equilibriumPrice_def :
     equilibriumPrice = fun (M : ParallelQueueMarket N) i lam ↦
-      M.marginalValue i lam * M.delayDiscount i lam - M.delayCost i lam := by
-  rfl
+      M.marginalValue i lam * M.delayDiscount i lam - M.delayCost i lam := by rfl
 
 @[simp]
 theorem equilibriumPrice_apply (M : ParallelQueueMarket N) (i : Fin N) (lam : ℝ) :
     equilibriumPrice M i lam =
-      M.marginalValue i lam * M.delayDiscount i lam - M.delayCost i lam := by
-  rfl
+      M.marginalValue i lam * M.delayDiscount i lam - M.delayCost i lam := by rfl
 
 theorem expectedUtility_marginal_eq_zero_iff (M : ParallelQueueMarket N) (i : Fin N)
     (p lam : ℝ) :
     expectedUtility M i (M.marginalValue i lam) p lam = 0 ↔ equilibriumPrice M i lam = p := by
-  simp only [expectedUtility_apply, equilibriumPrice_apply, sub_eq_zero]
+  simp only [expectedUtility_apply M, equilibriumPrice_apply M, sub_eq_zero]
 
 /-- Queue $i$ is active at posted price $p$ when the highest-value user obtains positive
 expected utility when served immediately: $V_i'(0)\overline{D}_i(0) - \overline{C}_i(0) > p$. -/
@@ -105,12 +101,10 @@ def IsQueueActive (M : ParallelQueueMarket N) (i : Fin N) (p : ℝ) : Prop :=
   p < equilibriumPrice M i 0
 
 theorem isQueueActive_def :
-    IsQueueActive = fun (M : ParallelQueueMarket N) i p ↦ p < equilibriumPrice M i 0 := by
-  rfl
+    IsQueueActive = fun (M : ParallelQueueMarket N) i p ↦ p < equilibriumPrice M i 0 := by rfl
 
 theorem isQueueActive_iff (M : ParallelQueueMarket N) (i : Fin N) (p : ℝ) :
-    IsQueueActive M i p ↔ p < equilibriumPrice M i 0 := by
-  rfl
+    IsQueueActive M i p ↔ p < equilibriumPrice M i 0 := by rfl
 
 /-- Local Nash equilibrium demand condition in queue $i$ at posted price $p$: either queue $i$
 is active with $\lambda_i > 0$ and $p_i(\lambda_i) = p$, or queue $i$ is inactive with
@@ -120,13 +114,11 @@ def IsLocalEqmDemand (M : ParallelQueueMarket N) (i : Fin N) (p lam : ℝ) : Pro
 
 theorem isLocalEqmDemand_def :
     IsLocalEqmDemand = fun (M : ParallelQueueMarket N) i p lam ↦
-      (0 < lam ∧ equilibriumPrice M i lam = p) ∨ (lam = 0 ∧ equilibriumPrice M i 0 ≤ p) := by
-  rfl
+      (0 < lam ∧ equilibriumPrice M i lam = p) ∨ (lam = 0 ∧ equilibriumPrice M i 0 ≤ p) := by rfl
 
 theorem isLocalEqmDemand_iff (M : ParallelQueueMarket N) (i : Fin N) (p lam : ℝ) :
     IsLocalEqmDemand M i p lam ↔
-      (0 < lam ∧ equilibriumPrice M i lam = p) ∨ (lam = 0 ∧ equilibriumPrice M i 0 ≤ p) := by
-  rfl
+      (0 < lam ∧ equilibriumPrice M i lam = p) ∨ (lam = 0 ∧ equilibriumPrice M i 0 ≤ p) := by rfl
 
 theorem isLocalEqmDemand_of_pos {M : ParallelQueueMarket N} {i : Fin N} {p lam : ℝ}
     (hlam : 0 < lam) (hp : equilibriumPrice M i lam = p) :
@@ -225,13 +217,11 @@ def queueRevenue (M : ParallelQueueMarket N) (i : Fin N) (lam : ℝ) : ℝ :=
   lam * equilibriumPrice M i lam
 
 theorem queueRevenue_def :
-    queueRevenue = fun (M : ParallelQueueMarket N) i lam ↦ lam * equilibriumPrice M i lam := by
-  rfl
+    queueRevenue = fun (M : ParallelQueueMarket N) i lam ↦ lam * equilibriumPrice M i lam := by rfl
 
 @[simp]
 theorem queueRevenue_apply (M : ParallelQueueMarket N) (i : Fin N) (lam : ℝ) :
-    queueRevenue M i lam = lam * equilibriumPrice M i lam := by
-  rfl
+    queueRevenue M i lam = lam * equilibriumPrice M i lam := by rfl
 
 /-- Total equilibrium fee revenue $\sum_{i=1}^N \lambda_i p_i(\lambda_i)$ across all queues. -/
 def totalRevenue (M : ParallelQueueMarket N) (lam : Fin N → ℝ) : ℝ :=
@@ -239,17 +229,15 @@ def totalRevenue (M : ParallelQueueMarket N) (lam : Fin N → ℝ) : ℝ :=
 
 theorem totalRevenue_def :
     totalRevenue = fun (M : ParallelQueueMarket N) (lam : Fin N → ℝ) ↦
-      ∑ i, queueRevenue M i (lam i) := by
-  rfl
+      ∑ i, queueRevenue M i (lam i) := by rfl
 
 theorem totalRevenue_apply (M : ParallelQueueMarket N) (lam : Fin N → ℝ) :
-    totalRevenue M lam = ∑ i, queueRevenue M i (lam i) := by
-  rfl
+    totalRevenue M lam = ∑ i, queueRevenue M i (lam i) := by rfl
 
 theorem totalRevenue_eq_sum_servedQueues (M : ParallelQueueMarket N) {lam : Fin N → ℝ}
     (hlam : ∀ i, 0 ≤ lam i) :
     totalRevenue M lam = ∑ i ∈ servedQueues lam, queueRevenue M i (lam i) := by
-  rw [totalRevenue_apply, servedQueues_apply, Finset.sum_filter]
+  rw [totalRevenue_apply M, servedQueues_apply, Finset.sum_filter]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   split_ifs with hi
   · rfl
@@ -263,14 +251,12 @@ def queueWelfare (M : ParallelQueueMarket N) (i : Fin N) (lam : ℝ) : ℝ :=
 
 theorem queueWelfare_def :
     queueWelfare = fun (M : ParallelQueueMarket N) i lam ↦
-      M.grossValue i lam * M.delayDiscount i lam - lam * M.delayCost i lam := by
-  rfl
+      M.grossValue i lam * M.delayDiscount i lam - lam * M.delayCost i lam := by rfl
 
 @[simp]
 theorem queueWelfare_apply (M : ParallelQueueMarket N) (i : Fin N) (lam : ℝ) :
     queueWelfare M i lam =
-      M.grossValue i lam * M.delayDiscount i lam - lam * M.delayCost i lam := by
-  rfl
+      M.grossValue i lam * M.delayDiscount i lam - lam * M.delayCost i lam := by rfl
 
 /-- Total social welfare $\sum_{i=1}^N (V_i(\lambda_i)\overline{D}_i(\lambda_i) -
 \lambda_i \overline{C}_i(\lambda_i))$ across all queues. -/
@@ -279,17 +265,15 @@ def totalWelfare (M : ParallelQueueMarket N) (lam : Fin N → ℝ) : ℝ :=
 
 theorem totalWelfare_def :
     totalWelfare = fun (M : ParallelQueueMarket N) (lam : Fin N → ℝ) ↦
-      ∑ i, queueWelfare M i (lam i) := by
-  rfl
+      ∑ i, queueWelfare M i (lam i) := by rfl
 
 theorem totalWelfare_apply (M : ParallelQueueMarket N) (lam : Fin N → ℝ) :
-    totalWelfare M lam = ∑ i, queueWelfare M i (lam i) := by
-  rfl
+    totalWelfare M lam = ∑ i, queueWelfare M i (lam i) := by rfl
 
 theorem totalWelfare_eq_sum_servedQueues (M : ParallelQueueMarket N) {lam : Fin N → ℝ}
     (hlam : ∀ i, 0 ≤ lam i) (hV0 : ∀ i, M.grossValue i 0 = 0) :
     totalWelfare M lam = ∑ i ∈ servedQueues lam, queueWelfare M i (lam i) := by
-  rw [totalWelfare_apply, servedQueues_apply, Finset.sum_filter]
+  rw [totalWelfare_apply M, servedQueues_apply, Finset.sum_filter]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   split_ifs with hi
   · rfl
@@ -303,12 +287,10 @@ def IsUniformPriceEqm (M : ParallelQueueMarket N) (p : ℝ) (lam : Fin N → ℝ
 
 theorem isUniformPriceEqm_def :
     IsUniformPriceEqm = fun (M : ParallelQueueMarket N) p (lam : Fin N → ℝ) ↦
-      0 ≤ p ∧ ∀ i, IsLocalEqmDemand M i p (lam i) := by
-  rfl
+      0 ≤ p ∧ ∀ i, IsLocalEqmDemand M i p (lam i) := by rfl
 
 theorem isUniformPriceEqm_iff (M : ParallelQueueMarket N) (p : ℝ) (lam : Fin N → ℝ) :
-    IsUniformPriceEqm M p lam ↔ 0 ≤ p ∧ ∀ i, IsLocalEqmDemand M i p (lam i) := by
-  rfl
+    IsUniformPriceEqm M p lam ↔ 0 ≤ p ∧ ∀ i, IsLocalEqmDemand M i p (lam i) := by rfl
 
 /-- Relative-price equilibrium $(\mathbf{p}, \boldsymbol{\lambda})$ with
 $\mathbf{p} \in \mathbb{R}_+^N$ satisfying the local Nash equilibrium condition in every queue. -/
@@ -317,12 +299,10 @@ def IsRelativePriceEqm (M : ParallelQueueMarket N) (p lam : Fin N → ℝ) : Pro
 
 theorem isRelativePriceEqm_def :
     IsRelativePriceEqm = fun (M : ParallelQueueMarket N) (p lam : Fin N → ℝ) ↦
-      (∀ i, 0 ≤ p i) ∧ ∀ i, IsLocalEqmDemand M i (p i) (lam i) := by
-  rfl
+      (∀ i, 0 ≤ p i) ∧ ∀ i, IsLocalEqmDemand M i (p i) (lam i) := by rfl
 
 theorem isRelativePriceEqm_iff (M : ParallelQueueMarket N) (p lam : Fin N → ℝ) :
-    IsRelativePriceEqm M p lam ↔ (∀ i, 0 ≤ p i) ∧ ∀ i, IsLocalEqmDemand M i (p i) (lam i) := by
-  rfl
+    IsRelativePriceEqm M p lam ↔ (∀ i, 0 ≤ p i) ∧ ∀ i, IsLocalEqmDemand M i (p i) (lam i) := by rfl
 
 theorem isRelativePriceEqm_of_nonneg_equilibriumPrice (M : ParallelQueueMarket N) {lam : Fin N → ℝ}
     (hlam : ∀ i, 0 ≤ lam i) (hp : ∀ i, 0 ≤ equilibriumPrice M i (lam i)) :

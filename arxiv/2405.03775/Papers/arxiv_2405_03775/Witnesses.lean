@@ -39,10 +39,12 @@ intended-domain objects (strictly avoiding trivial/degenerate carriers such as `
    `ofBoundaries_owner_eq_iff`, `sum_zeroPadSlice`, `sum_fcPack`, `sum_convPack`,
    `prop1_dKeyGen_eq_rlwePublicKey`, `decryptBits_encrypt_dKeyGen_of_bounds`, and
    `aggDecBits_pubKeySwitch_of_bounds`.
-2. `witness_concrete_privacy_theorem`: instantiates the concrete Theorem 4.1 bounds
-   (`mphe_collusion_advantage_le` and `mphe_collusion_guessingAdvantage_le`) for `N = 3`, `n = 4`,
-   `q = 9797`, `C = {0, 1}`, genuine centered-binomial RLWE distributions (`samplePolyCBD`), and
-   distinct messages `m₁ ≠ m₂`.
+2. `witness_concrete_privacy_theorem` and `witness_pubKeySwitch_eavesdropper`: instantiate the
+   concrete Theorem 4.1 collusion bounds (`mphe_collusion_advantage_le`,
+   `mphe_collusion_guessingAdvantage_le`) and the `N = 3` multi-client `MPHE.PubKeySwitch`
+   wire-transcript confidentiality bound (`pubKeySwitch_eavesdropper_advantage_le`) on `N = 3`,
+   `n = 4`, `q = 9797`, `C = {0, 1}`, genuine centered-binomial RLWE distributions
+   (`samplePolyCBD`), and distinct plaintexts/ciphertexts.
 3. `witness_asymptotic_theorem_4_1`: constructs a complete, non-degenerate asymptotic parameter
    family (`N κ = 3`, `n κ = κ + 2`, `q κ = 3329`, `C κ = {0, 1}`, centered-binomial PPT samplers
    via `MLKEM.cbdResidues`, and distinct polynomial-time messages `m₁ κ ≠ m₂ κ`) proving all
@@ -343,6 +345,87 @@ theorem witness_concrete_privacy_theorem :
     omega
   refine ⟨C, cbd, cbd, cbd, cbd, m1, m2, by decide, by decide, hmne, fun D =>
     mphe_collusion_guessingAdvantage_le (by omega) C (by decide) cbd cbd cbd cbd m1 m2 D⟩
+
+/-- **Multi-client `MPHE.PubKeySwitch` wire-transcript non-degenerate witness (`main.tex:418,
+458-465`)**: instantiates `pubKeySwitch_eavesdropper_advantage_le` on `N = 3` clients, `n = 4`,
+`q = 9797`, genuine centered-binomial RLWE laws (`samplePolyCBD`), distinct ciphertexts
+`ct₁ ≠ ct₂`, and distinct client key profiles `sks₁ ≠ sks₂` with distinct decryption phases. -/
+theorem witness_pubKeySwitch_eavesdropper :
+    ∃ (tskLaw tKeyNoise rShareLaw eShareLaw : PMF (CiphertextRing 4 9797))
+      (ct1 ct2 : Ciphertext 4 9797) (sks1 sks2 : Fin 3 → CiphertextRing 4 9797),
+      ct1 ≠ ct2 ∧
+      sks1 ≠ sks2 ∧
+      decPhase (collectiveSecretKey sks1) ct1 ≠ decPhase (collectiveSecretKey sks2) ct2 ∧
+      ∀ D : PubKeySwitchWireView 3 4 9797 → Game,
+        Game.advantage
+            ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct1 sks1).bind D)
+            ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct2 sks2).bind D) ≤
+          Game.advantage
+            ((ModuleLWE.sampleLaw (ringLWESecretLaw tskLaw) (ringLWEErrorLaw1 tKeyNoise)).bind
+              fun p => (wireKeyHopKernel rShareLaw eShareLaw ct1 sks1 p).bind D)
+            ((PMF.uniformOfFintype _).bind
+              fun p => (wireKeyHopKernel rShareLaw eShareLaw ct1 sks1 p).bind D) +
+          (∑ k : Fin 3,
+            Game.advantage
+              ((ModuleLWE.sampleLaw (ringLWESecretLaw rShareLaw)
+                  (ringLWEErrorLaw2 eShareLaw)).bind
+                fun p => (wireCtHopKernel rShareLaw eShareLaw ct1 sks1 k p).bind D)
+              ((PMF.uniformOfFintype _).bind
+                fun p => (wireCtHopKernel rShareLaw eShareLaw ct1 sks1 k p).bind D)) +
+          (∑ k : Fin 3,
+            Game.advantage
+              ((ModuleLWE.sampleLaw (ringLWESecretLaw rShareLaw)
+                  (ringLWEErrorLaw2 eShareLaw)).bind
+                fun p => (wireCtHopKernel rShareLaw eShareLaw ct2 sks2 k p).bind D)
+              ((PMF.uniformOfFintype _).bind
+                fun p => (wireCtHopKernel rShareLaw eShareLaw ct2 sks2 k p).bind D)) +
+          Game.advantage
+            ((ModuleLWE.sampleLaw (ringLWESecretLaw tskLaw) (ringLWEErrorLaw1 tKeyNoise)).bind
+              fun p => (wireKeyHopKernel rShareLaw eShareLaw ct2 sks2 p).bind D)
+            ((PMF.uniformOfFintype _).bind
+              fun p => (wireKeyHopKernel rShareLaw eShareLaw ct2 sks2 p).bind D) := by
+  let cbd : PMF (CiphertextRing 4 9797) :=
+    (ProbComp.eval (MLKEM.samplePolyCBD 4 9797 2)).map Negacyclic.ofCoeffs
+  let ct1 : Ciphertext 4 9797 := ⟨1, encodeBits (fun _ : Fin 4 => false)⟩
+  let ct2 : Ciphertext 4 9797 := ⟨1, encodeBits ![true, false, true, false]⟩
+  let sks1 : Fin 3 → CiphertextRing 4 9797 := fun _ => 0
+  let sks2 : Fin 3 → CiphertextRing 4 9797 := ![1, 0, 1]
+  have hct : ct1 ≠ ct2 := by
+    intro h
+    have hc := congrFun (congrArg Negacyclic.coeffs (congrArg Ciphertext.c0 h)) 0
+    simp only [ct1, ct2, coeffs_encodeBits, encodePolyMsg_apply,
+      Bool.false_eq_true, ↓reduceIte, Matrix.cons_val_zero] at hc
+    have hval := congrArg ZMod.val hc
+    rw [ZMod.val_zero, ZMod.val_natCast_of_lt (by omega)] at hval
+    omega
+  have hsk : sks1 ≠ sks2 := by
+    intro h
+    have h0 := congrFun (congrArg Negacyclic.coeffs (congrFun h 0)) 0
+    simp only [sks1, sks2, Matrix.cons_val_zero, Negacyclic.coeffs_zero,
+      Negacyclic.coeffs_one, Fin.val_zero, ↓reduceIte, Pi.zero_apply] at h0
+    have : Fact (1 < 9797) := ⟨by decide⟩
+    have hval := congrArg ZMod.val h0
+    rw [ZMod.val_zero, ZMod.val_one] at hval
+    omega
+  have hdec : decPhase (collectiveSecretKey sks1) ct1 ≠
+      decPhase (collectiveSecretKey sks2) ct2 := by
+    intro h
+    have hc := congrFun (congrArg Negacyclic.coeffs h) 0
+    dsimp only [ct1, ct2] at hc
+    rw [decPhase_mk, decPhase_mk] at hc
+    simp only [Negacyclic.coeffs_sub, Pi.sub_apply, Pi.add_apply, one_mul,
+      coeffs_collectiveSecretKey, Fin.sum_univ_three, sks1, sks2, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.cons_val, Negacyclic.coeffs_zero, Negacyclic.coeffs_one,
+      Fin.val_zero, ↓reduceIte, Pi.zero_apply, add_zero, sub_zero, coeffs_encodeBits,
+      encodePolyMsg_apply, Bool.false_eq_true] at hc
+    have hc2 : ((9797 / 2 : ℕ) : ZMod 9797) = ((2 : ℕ) : ZMod 9797) := by
+      rw [sub_eq_zero.mp hc.symm]
+      norm_num
+    have hval := congrArg ZMod.val hc2
+    rw [ZMod.val_natCast_of_lt (by omega), ZMod.val_natCast_of_lt (by omega)] at hval
+    omega
+  refine ⟨cbd, cbd, cbd, cbd, ct1, ct2, sks1, sks2, hct, hsk, hdec, fun D =>
+    pubKeySwitch_eavesdropper_advantage_le cbd cbd cbd cbd ct1 ct2 sks1 sks2 D⟩
 
 /-! ### 3. Asymptotic Theorem 4.1 Uniform Strict-PPT Family Witness -/
 

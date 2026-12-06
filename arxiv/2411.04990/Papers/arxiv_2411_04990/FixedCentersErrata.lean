@@ -17,8 +17,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
-# Non-Vacuity and Source Discrepancy Witnesses for `Theorem \ref{thm:fixed_centers}` and
-`Remark \ref{rem:interaction}`
+# Non-Vacuity and Source Discrepancy Witnesses for `Theorem 5.1` and `Remark 2`
 
 Provides unconditional non-vacuity and concrete counterexample witnesses for Section 5.2 of
 Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`, `main_arxiv.tex:721-746, 781-794`):
@@ -34,7 +33,7 @@ Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`, `main_arxiv.tex:721-7
    showing that raw real separation `|θ i - θ j| > c * β ^ (-1 / 2)` without circular wrapping
    allows coincident points on $\mathbb{S}^1$ (`θ = ![0, 2 * π]`).
 4. `Papers.«arxiv-2411.04990».remark_interaction_numerical_witness_and_erratum`: exact verification
-   of the thresholds in `Remark \ref{rem:interaction}` (`main_arxiv.tex:793`), showing why `β = 14`
+   of the thresholds in `Remark 2` (`main_arxiv.tex:793`), showing why `β = 14`
    and `N = 700` at `ε = 0.1, c = 6.5` fall outside the analytical bound `(5.3)^2 / 2 = 14.045` and
    `(0.1 / 5.5) * exp(3 * 5.3^2 / 8) < 695`, whereas `β = 15, N = 682` satisfies all inequalities.
 -/
@@ -90,7 +89,7 @@ private lemma exp_ten_lt : Real.exp 10 < (22030 : ℝ) := by
         (Real.exp_pos 1).le (by norm_num)
     _ < 22030 := by norm_num
 
-/-- **Unconditional non-vacuity witness for `Theorem \ref{thm:fixed_centers}`**:
+/-- **Unconditional non-vacuity witness for `Theorem 5.1`**:
 on a non-degenerate 2-center, 2-particle system (`θ = ![0, π]`, `a = ![1, 1]`, `ε = 1/10`,
 `c = 13/2`, `β = 15`, `μ₀ = sphereCircleTorusMeasure 2`), every hypothesis of
 `thm_fixed_centers` holds simultaneously, yielding almost-sure exponential convergence to an
@@ -171,7 +170,7 @@ theorem thm_fixed_centers_nonvacuity :
   exact ⟨by decide, hβ_pos, by norm_num, ha, hsep, hc_gt, hineq_h, hineq_g,
     Measure.AbsolutelyContinuous.rfl, hae⟩
 
-/-- **Discrepancy witness for missing minus sign in `Theorem \ref{thm:fixed_centers}`
+/-- **Discrepancy witness for missing minus sign in `Theorem 5.1`
 (`main_arxiv.tex:740`)**: at `β = 20, c = 7, N = 3, ε = tauStar 20 * √20`, the parameters satisfy
 `ε > 0`, `c > 2 + 2 * ε`, `N * h((c - 1 - 2 * ε) * β ^ (-1 / 2)) < h(ε * β ^ (-1 / 2))`, and
 the literal line-740 inequality `N * g((c - 2 * ε) * β ^ (-1 / 2)) < g(ε * β ^ (-1 / 2))`
@@ -213,7 +212,7 @@ theorem thm_fixed_centers_missing_minus_sign_witness :
   have hc_gt : 2 + 2 * ε < c := by dsimp [c]; linarith
   obtain ⟨hr20_lo, hr20_hi⟩ := rpow_neg_half_twenty_bounds
   have hg_tau : interactionG 20 (tauStar 20) = 0 := by
-    rw [interactionG_eq_cos, cos_tauStar]
+    rw [interactionG_eq_cos, cos_tauStar (by norm_num)]
     set S := Real.sqrt (4 * (20 : ℝ) ^ 2 + 1)
     have hsq : S ^ 2 = 4 * (20 : ℝ) ^ 2 + 1 := Real.sq_sqrt (by positivity)
     have hzero : (20 : ℝ) * ((-1 + S) / (2 * 20)) ^ 2 + (-1 + S) / (2 * 20) - 20 = 0 := by
@@ -348,12 +347,12 @@ theorem thm_fixed_centers_raw_angle_separation_counterexample :
       push_cast; ring
     rw [hwrap0, abs_zero]
 
-/-- **Numerical threshold discrepancy witness for `Remark \ref{rem:interaction}`
+/-- **Numerical threshold discrepancy witness for `Remark 2`
 (`main_arxiv.tex:793`)**: at `ε = 1 / 10` and `c = 13 / 2`:
 1. The exact lower threshold `(c - 1 - 2 * ε) ^ 2 / 2` equals `2809 / 200` (`14.045`), so `β = 14`
    violates `(c - 1 - 2 * ε) ^ 2 / 2 ≤ β` and `N = 700` violates
    `N ≤ (ε / (c - 1)) * exp (3 * (c - 1 - 2 * ε) ^ 2 / 8)`.
-2. For any `β ≥ 2809 / 200` and `N ≤ 682`, all inequalities of `Remark \ref{rem:interaction}`
+2. For any `β ≥ 2809 / 200` and `N ≤ 682`, all inequalities of `Remark 2`
    hold. -/
 theorem remark_interaction_numerical_witness_and_erratum :
     let ε : ℝ := 1 / 10

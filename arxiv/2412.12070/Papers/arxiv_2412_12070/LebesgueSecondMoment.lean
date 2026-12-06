@@ -27,7 +27,7 @@ Chow–Yu, *Simultaneous and multiplicative Diophantine approximation on missing
 - **Admissible set systems and dyadic boxes**: `dyadicBlockOf`, `admissibleSet`,
   `measurableSet_admissibleSet`, `dyadicBoxSide`, `prod_dyadicBoxSide`, and the asymmetric
   multiplicative box overlap sum `sum_prod_min_dyadic_rpow_le`.
-- **Lebesgue quasi-independence (`\eqref{LebesgueQIA}` / Theorem 2.8 `\label{LebesgueEstimate}`)**:
+- **Lebesgue quasi-independence (Eq. (2.5) / Theorem 2.8)**:
   the unified second-moment bound `lebesgue_secondMoment_admissible` for general admissible set
   systems (covering both simultaneous and multiplicative systems).
 
@@ -42,7 +42,7 @@ Chow–Yu, *Simultaneous and multiplicative Diophantine approximation on missing
 ## Source correspondence
 
 Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1188–1297 (§2.5 admissible
-set/function systems and §2.6 Theorem 2.8 `\label{LebesgueEstimate}`).
+set/function systems and §2.6 Theorem 2.8).
 -/
 
 public section
@@ -1140,7 +1140,7 @@ private lemma sys_mid_diag_block_le {k : ℕ} {ι : Type*} (S : AdmissibleSys k 
           (by dsimp only [C_mid_factor_diag, C_poly]; positivity)
     _ = _ := by ring
 
-/-- **Lebesgue quasi-independence (`\eqref{LebesgueQIA}`, Theorem 2.8 `\label{LebesgueEstimate}`)**:
+/-- **Lebesgue quasi-independence (Eq. (2.5), Theorem 2.8)**:
 for every admissible set system $A_n = \bigsqcup_{i \in I_r} A_n^\circ(\mathbf{d}_{r,i})$
 ($n \in D_r$) in dimension $k \ge 2$ satisfying the scale bounds, volume law, intra-level
 disjointness, and asymmetric overlap bound, there exists $C > 0$ such that

@@ -17,17 +17,16 @@ public import Papers.arxiv_2401_02315.Defs
 
 Edge-colouring extensions to strong products $G \boxtimes H$, Cartesian products $G \square H$,
 and indexed Cartesian products $\square_{i \in \iota} G_i$, together with degree and
-closed-neighbourhood counting formulas (`Lemma \ref{SPColourLemma}` and
-`Lemma \ref{CPColourLemma}`) from Section 2.1 of `arXiv:2401.02315`, and injective
-colour-reindexing lemmas for `compRight`. All declarations live inside
-`namespace Papers.«arxiv-2401.02315»`.
+closed-neighbourhood counting formulas (Lemma 2.1 `SPColourLemma` and Lemma 2.2
+`CPColourLemma`) from Section 2.1 of `arXiv:2401.02315v3`, and injective colour-reindexing
+lemmas for `compRight`. All declarations live inside `namespace Papers.arxiv_2401_02315`.
 
 ## Main declarations
 
-- **Strong product colouring (`Lemma \ref{SPColourLemma}`)**: `strongProdLabeling`,
+- **Strong product colouring (Lemma 2.1 `SPColourLemma`)**: `strongProdLabeling`,
   `strongProdLabeling_get_fst_eq`, `strongProdLabeling_get_fst_ne`,
   `labelDegree_strongProdLabeling`, `closedNbhdColorCount_strongProdLabeling`.
-- **Cartesian product colouring (`Lemma \ref{CPColourLemma}`)**: `boxProdLabeling`,
+- **Cartesian product colouring (Lemma 2.2 `CPColourLemma`)**: `boxProdLabeling`,
   `boxProdLabeling_get_fst_eq`, `boxProdLabeling_get_snd_eq`,
   `labelDegree_boxProdLabeling`, `closedNbhdColorCount_boxProdLabeling`.
 - **Indexed Cartesian product colouring**: `piBoxProdLabeling`, `piBoxProdLabeling_get`,
@@ -38,11 +37,11 @@ colour-reindexing lemmas for `compRight`. All declarations live inside
 
 ## Source correspondence
 
-Section 2.1 (`sections/section2.tex`) of `arXiv:2401.02315`:
-- Coloured strong product and `Lemma \ref{SPColourLemma}`: `strongProdLabeling`,
-  `labelDegree_strongProdLabeling`, `closedNbhdColorCount_strongProdLabeling`.
-- Coloured Cartesian product and `Lemma \ref{CPColourLemma}`: `boxProdLabeling`,
-  `labelDegree_boxProdLabeling`, `closedNbhdColorCount_boxProdLabeling`.
+Section 2.1 (`sections/section2.tex`) of `arXiv:2401.02315v3`:
+- Coloured strong product and Lemma 2.1 (`SPColourLemma`, `sections/section2.tex:14`):
+  `strongProdLabeling`, `labelDegree_strongProdLabeling`, `closedNbhdColorCount_strongProdLabeling`.
+- Coloured Cartesian product and Lemma 2.2 (`CPColourLemma`, `sections/section2.tex:43`):
+  `boxProdLabeling`, `labelDegree_boxProdLabeling`, `closedNbhdColorCount_boxProdLabeling`.
 - Iterated Cartesian product extension used in Section 4 (on `SimpleGraph.piBoxProd`):
   `piBoxProdLabeling`, `labelDegree_piBoxProdLabeling`, `closedNbhdColorCount_piBoxProdLabeling`.
 - Colour-reindexing support for Section 4 product constructions:
@@ -144,7 +143,7 @@ private lemma ncard_finset_biUnion_pairwiseDisjoint {α ι : Type*} [Finite α]
 
 end Helpers
 
-/-! ### 1. Strong Product Colouring (`Lemma \ref{SPColourLemma}`) -/
+/-! ### 1. Strong Product Colouring (Lemma 2.1 `SPColourLemma`) -/
 
 section StrongProduct
 
@@ -186,6 +185,7 @@ private lemma strongProdColorRaw_symm (C_G : G.EdgeLabeling K) (C_H : H.EdgeLabe
 /-- The edge-colouring of the strong product $G \boxtimes H$ inherited from `C_G` and `C_H`:
 edges `{(u, v), (u', v')}` with `u = u'` inherit `C_H {v, v'}`, and edges with `u ≠ u'` inherit
 `C_G {u, u'}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def strongProdLabeling (C_G : G.EdgeLabeling K) (C_H : H.EdgeLabeling K) :
     (G ⊠ H).EdgeLabeling K :=
   EdgeLabeling.mk (strongProdColorRaw C_G C_H) (strongProdColorRaw_symm C_G C_H)
@@ -208,7 +208,7 @@ theorem strongProdLabeling_get_fst_ne (C_G : G.EdgeLabeling K) (C_H : H.EdgeLabe
   unfold strongProdColorRaw
   rw [dite_eq_right h]
 
-/-- Part (i) of `Lemma \ref{SPColourLemma}`: in the coloured strong product $G \boxtimes H$, the
+/-- Part (i) of Lemma 2.1 (`SPColourLemma`): in the coloured strong product $G \boxtimes H$, the
 colour-`j` degree of `(u, v)` is $\deg_j^H(v) + \deg_j^G(u)(1 + \deg^H(v))$. -/
 theorem labelDegree_strongProdLabeling [Finite V] [Finite W]
     (C_G : G.EdgeLabeling K) (C_H : H.EdgeLabeling K) (j : K) (u : V) (v : W) :
@@ -260,7 +260,7 @@ theorem labelDegree_strongProdLabeling [Finite V] [Finite W]
     ← ncard_neighborSet_add_one_eq_ncard_closedNeighborSet H v,
     add_comm ((H.neighborSet v).ncard) 1, labelDegree_def, labelDegree_def]
 
-/-- Part (ii) of `Lemma \ref{SPColourLemma}`: in the coloured strong product $G \boxtimes H$, the
+/-- Part (ii) of Lemma 2.1 (`SPColourLemma`): in the coloured strong product $G \boxtimes H$, the
 closed-neighbourhood colour-`j` count of `(u, v)` is
 $e_j^H[v](1 + \deg^G(u)) + e_j^G[u](1 + \deg^H(v) + 2 \sum_{i} e_i^H[v])$. -/
 theorem closedNbhdColorCount_strongProdLabeling [Finite V] [Finite W] [Fintype K]
@@ -516,7 +516,7 @@ theorem closedNbhdColorCount_strongProdLabeling [Finite V] [Finite W] [Fintype K
 
 end StrongProduct
 
-/-! ### 2. Cartesian Product Colouring (`Lemma \ref{CPColourLemma}`) -/
+/-! ### 2. Cartesian Product Colouring (Lemma 2.2 (`CPColourLemma`)) -/
 
 section CartesianProduct
 
@@ -556,6 +556,7 @@ private lemma boxProdColorRaw_symm (C_G : G.EdgeLabeling K) (C_H : H.EdgeLabelin
 /-- The edge-colouring of the Cartesian product $G \square H$ inherited from `C_G` and `C_H`:
 edges `{(u, v), (u', v')}` with `u = u'` inherit `C_H {v, v'}` and edges with `v = v'` inherit
 `C_G {u, u'}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boxProdLabeling (C_G : G.EdgeLabeling K) (C_H : H.EdgeLabeling K) :
     (G □ H).EdgeLabeling K :=
   EdgeLabeling.mk (boxProdColorRaw C_G C_H) (boxProdColorRaw_symm C_G C_H)
@@ -579,7 +580,7 @@ theorem boxProdLabeling_get_snd_eq (C_G : G.EdgeLabeling K) (C_H : H.EdgeLabelin
   unfold boxProdColorRaw
   rw [dite_eq_right h1]
 
-/-- Part (i) of `Lemma \ref{CPColourLemma}`: in the coloured Cartesian product $G \square H$, the
+/-- Part (i) of Lemma 2.2 (`CPColourLemma`): in the coloured Cartesian product $G \square H$, the
 colour-`j` degree of `(u, v)` is $\deg_j^G(u) + \deg_j^H(v)$. -/
 theorem labelDegree_boxProdLabeling [Finite V] [Finite W]
     (C_G : G.EdgeLabeling K) (C_H : H.EdgeLabeling K) (j : K) (u : V) (v : W) :
@@ -622,7 +623,7 @@ theorem labelDegree_boxProdLabeling [Finite V] [Finite W]
     Set.ncard_prod, Set.ncard_prod, Set.ncard_singleton v, Set.ncard_singleton u, mul_one,
     one_mul, labelDegree_def, labelDegree_def]
 
-/-- Part (ii) of `Lemma \ref{CPColourLemma}`: in the coloured Cartesian product $G \square H$, the
+/-- Part (ii) of Lemma 2.2 (`CPColourLemma`): in the coloured Cartesian product $G \square H$, the
 closed-neighbourhood colour-`j` count of `(u, v)` is $e_j^G[u] + e_j^H[v]$. -/
 theorem closedNbhdColorCount_boxProdLabeling [Finite V] [Finite W]
     (C_G : G.EdgeLabeling K) (C_H : H.EdgeLabeling K) (u : V) (v : W) (j : K) :
@@ -842,6 +843,7 @@ private lemma piBoxProdColorRaw_symm {ι K : Type*} {V : ι → Type*}
 
 /-- The edge-colouring of `piBoxProd G` inherited from edge-colourings `C i` on each factor
 `G i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def piBoxProdLabeling {ι K : Type*} {V : ι → Type*}
     {G : ∀ i, SimpleGraph (V i)} (C : ∀ i, (G i).EdgeLabeling K) :
     (piBoxProd G).EdgeLabeling K :=

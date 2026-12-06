@@ -33,9 +33,12 @@ Hausdorff-type operators on Sobolev spaces* (`arXiv:2406.10668v1`):
   integrable map `H : T → Lᵖ(Ω, ν; ℂ)`, and a jointly measurable representative `F : T → Ω → ℂ`
   with `F u =ᵐ[ν] H u` for `μ`-a.e. `u`, `((B) ∫ u, H u ∂μ)(x) = ∫ u, F(u, x) ∂μ` for `ν`-a.e.
   `x ∈ Ω`.
-- `Papers.arxiv_2406_10668.bochner_integral_banach_function_space_ae`: Lemma 2,
-  extending pointwise a.e. evaluation of Bochner integrals to any Banach space `ℱ` continuously
-  embedded into `Lᵖ(Ω, ν; ℂ)`.
+- `Papers.arxiv_2406_10668.bochner_integral_banach_function_space_ae`,
+  `Papers.arxiv_2406_10668.bochner_integral_banach_function_space_loc_ae`, and
+  `Papers.arxiv_2406_10668.bochner_integral_pointwise_banach_space_ae`: Lemma 2,
+  extending pointwise a.e. evaluation of Bochner integrals to Banach spaces continuously embedded
+  into `Lᵖ(Ω, ν; ℂ)`, locally embedded into `L^{p_k}(E_k, ν)`, or with continuous point
+  evaluations.
 - `Papers.arxiv_2406_10668.aestronglyMeasurable_compIsoLp`: strong `μ`-measurability of
   `u ↦ f ∘ A(u)` in `Lᵖ(Ω; ℂ)` (`1 ≤ p < ∞`) for a measurable family of domain isometries.
 - `Papers.arxiv_2406_10668.hausdorffLpOp`, `norm_hausdorffLpOp_le`, and `hausdorffLpOp_apply_ae`:
@@ -47,6 +50,8 @@ Hausdorff-type operators on Sobolev spaces* (`arXiv:2406.10668v1`):
 - `Papers.arxiv_2406_10668.tendsto_subseq_ae_of_tendsto_lp`
 - `Papers.arxiv_2406_10668.bochner_integral_Lp_apply_ae`
 - `Papers.arxiv_2406_10668.bochner_integral_banach_function_space_ae`
+- `Papers.arxiv_2406_10668.bochner_integral_banach_function_space_loc_ae`
+- `Papers.arxiv_2406_10668.bochner_integral_pointwise_banach_space_ae`
 - `Papers.arxiv_2406_10668.aestronglyMeasurable_compIsoLp`
 - `Papers.arxiv_2406_10668.hausdorffLpOp`
 - `Papers.arxiv_2406_10668.norm_hausdorffLpOp_le`
@@ -372,6 +377,52 @@ theorem bochner_integral_banach_function_space_ae [SFinite μ] [SFinite ν]
   have hcomm : ι (∫ u, G u ∂μ) = ∫ u, ι (G u) ∂μ := (ι.integral_comp_comm hG).symm
   filter_upwards [bochner_integral_Lp_apply_ae hp_top hF_meas hFG (ι.integrable_comp hG)] with x hx
   rw [hcomm, hx]
+
+/-- **Lemma 2 (local `Lᵖ` embedding form)**: extends `bochner_integral_banach_function_space_ae`
+to any Banach space `ℱ` continuously embedded into `L^{p_k}(E_k, ν)` along a countable measurable
+cover `(E_k)_{k ∈ ℕ}` of `Ω'` (for instance `Lᵖ_{loc}`, `W^{1,p}_{loc}`, or weighted spaces). -/
+theorem bochner_integral_banach_function_space_loc_ae [SFinite μ] [SFinite ν]
+    {ℱ : Type*} [NormedAddCommGroup ℱ] [NormedSpace ℂ ℱ] [CompleteSpace ℱ]
+    (E : ℕ → Set Ω') (hE_meas : ∀ k : ℕ, MeasurableSet (E k))
+    (hE_cover : (⋃ k : ℕ, E k) = Set.univ)
+    (p : ℕ → ℝ≥0∞) (hp : ∀ k : ℕ, Fact (1 ≤ p k)) (hp_top : ∀ k : ℕ, p k ≠ ∞)
+    (ι : ∀ k : ℕ, ℱ →L[ℂ] Lp ℂ (p k) (ν.restrict (E k)))
+    (toFun : ℱ → Ω' → ℂ)
+    (htoFun : ∀ (k : ℕ) (f : ℱ), toFun f =ᵐ[ν.restrict (E k)] (ι k f : Ω' → ℂ))
+    {F : T → Ω' → ℂ} {G : T → ℱ}
+    (hF_meas : Measurable (Function.uncurry F))
+    (hFG : ∀ k : ℕ, ∀ᵐ u ∂μ, (fun x ↦ F u x) =ᵐ[ν.restrict (E k)] ι k (G u))
+    (hG : Integrable G μ) :
+    ∀ᵐ x ∂ν, toFun (∫ u, G u ∂μ) x = ∫ u, F u x ∂μ := by
+  have hall : ∀ᵐ x ∂ν, ∀ k : ℕ,
+      x ∈ E k → toFun (∫ u, G u ∂μ) x = ∫ u, F u x ∂μ := by
+    rw [eventually_countable_forall]
+    intro k
+    have hk := @bochner_integral_banach_function_space_ae T Ω' _ _ μ (ν.restrict (E k)) _ _
+      ℱ _ _ _ (p k) (hp k) (hp_top k) (ι k) F G hF_meas (hFG k) hG
+    have hk_eq : toFun (∫ u, G u ∂μ) =ᵐ[ν.restrict (E k)] fun x ↦ ∫ u, F u x ∂μ :=
+      (htoFun k (∫ u, G u ∂μ)).trans hk
+    rw [EventuallyEq, ae_restrict_iff' (hE_meas k)] at hk_eq
+    exact hk_eq
+  filter_upwards [hall] with x hx
+  have hx_mem : x ∈ ⋃ k : ℕ, E k := by
+    rw [hE_cover]
+    exact Set.mem_univ x
+  rcases Set.mem_iUnion.mp hx_mem with ⟨k, hxk⟩
+  exact hx k hxk
+
+/-- **Lemma 2 (continuous point-evaluation form)**: for any Banach space `ℱ` of functions on `Ω'`
+whose point evaluations `f ↦ toFun f x` are continuous linear functionals for `ν`-a.e. `x`, Bochner
+integration commutes with pointwise evaluation `ν`-a.e. -/
+theorem bochner_integral_pointwise_banach_space_ae
+    {ℱ : Type*} [NormedAddCommGroup ℱ] [NormedSpace ℂ ℱ] [CompleteSpace ℱ]
+    (toFun : ℱ → Ω' → ℂ) (ev : Ω' → ℱ →L[ℂ] ℂ)
+    (hev : ∀ᵐ x ∂ν, ∀ f : ℱ, toFun f x = ev x f)
+    {G : T → ℱ} (hG : Integrable G μ) :
+    ∀ᵐ x ∂ν, toFun (∫ u, G u ∂μ) x = ∫ u, toFun (G u) x ∂μ := by
+  filter_upwards [hev] with x hx
+  rw [hx (∫ u, G u ∂μ), ← (ev x).integral_comp_comm hG]
+  refine integral_congr_ae (Eventually.of_forall fun u ↦ (hx (G u)).symm)
 
 end BochnerEval
 
@@ -920,34 +971,46 @@ theorem hausdorffLpOp_apply_ae {n : ℕ} {T : Type*} [MeasurableSpace T] {μ : M
       rw [integral_congr_ae hae0]
       exact integral_zero _ _
     rw [hcompl0, add_zero]
-  filter_upwards [heval] with x hx
+  have hF_int_ae : ∀ᵐ x ∂ν, Integrable (fun u ↦ F u x) (μ.restrict S) := by
+    have hall : ∀ᵐ x ∂ν, ∀ k : ℕ, x ∈ spanningSets ν k →
+        Integrable (fun u ↦ F u x) (μ.restrict S) := by
+      rw [eventually_countable_forall]
+      intro k
+      have hprod := prod_integrable_of_ae_lp (μ := μ.restrict S) (ν := ν) (spanningSets ν k)
+        (measure_spanningSets_lt_top ν k) hF_meas.aestronglyMeasurable hFH hH_int
+      have hk := hprod.prod_left_ae
+      rw [ae_restrict_iff' (measurableSet_spanningSets ν k)] at hk
+      exact hk
+    filter_upwards [hall] with x hx
+    have hx_mem : x ∈ ⋃ k : ℕ, spanningSets ν k := by
+      rw [iUnion_spanningSets]
+      exact Set.mem_univ x
+    rcases Set.mem_iUnion.mp hx_mem with ⟨k, hxk⟩
+    exact hx k hxk
+  filter_upwards [heval, hF_int_ae] with x hx hFx_int_S
   rw [hInt_H_eq, hx]
+  have hFx_int : Integrable (fun u ↦ F u x) μ := by
+    have hind : Integrable (S.indicator (fun u ↦ F u x)) μ :=
+      (integrableOn_iff_integrable_of_support_subset
+        (Set.support_indicator_subset)).mp (hFx_int_S.indicator hS_meas)
+    refine hind.congr ?_
+    have hS_zero_ae : ∀ᵐ u ∂μ, u ∈ Sᶜ → Φ₀ u = 0 := by
+      rw [EventuallyEq, ae_restrict_iff' hS_meas.compl] at hS_zero
+      exact hS_zero
+    filter_upwards [hS_zero_ae] with u hu
+    by_cases huS : u ∈ S
+    · simp [huS]
+    · have huSc : u ∈ Sᶜ := huS
+      simp [huS, F, hu huSc]
   have h1 : ∫ u, F u x ∂(μ.restrict S) = ∫ u, F u x ∂μ := by
-    by_cases hFx_int : Integrable (fun u ↦ F u x) μ
-    · rw [← integral_add_compl hS_meas hFx_int]
-      have hcompl0 : ∫ u, F u x ∂(μ.restrict Sᶜ) = 0 := by
-        have hae0 : (fun u ↦ F u x) =ᵐ[μ.restrict Sᶜ] 0 := by
-          filter_upwards [hS_zero] with u hu
-          simp [F, hu]
-        rw [integral_congr_ae hae0]
-        exact integral_zero _ _
-      rw [hcompl0, add_zero]
-    · have hFx_not_S : ¬ Integrable (fun u ↦ F u x) (μ.restrict S) := by
-        intro hS_int
-        apply hFx_int
-        have hind : Integrable (S.indicator (fun u ↦ F u x)) μ :=
-          (integrableOn_iff_integrable_of_support_subset
-            (Set.support_indicator_subset)).mp (hS_int.indicator hS_meas)
-        refine hind.congr ?_
-        have hS_zero_ae : ∀ᵐ u ∂μ, u ∈ Sᶜ → Φ₀ u = 0 := by
-          rw [EventuallyEq, ae_restrict_iff' hS_meas.compl] at hS_zero
-          exact hS_zero
-        filter_upwards [hS_zero_ae] with u hu
-        by_cases huS : u ∈ S
-        · simp [huS]
-        · have huSc : u ∈ Sᶜ := huS
-          simp [huS, F, hu huSc]
-      rw [integral_undef hFx_not_S, integral_undef hFx_int]
+    rw [← integral_add_compl hS_meas hFx_int]
+    have hcompl0 : ∫ u, F u x ∂(μ.restrict Sᶜ) = 0 := by
+      have hae0 : (fun u ↦ F u x) =ᵐ[μ.restrict Sᶜ] 0 := by
+        filter_upwards [hS_zero] with u hu
+        simp [F, hu]
+      rw [integral_congr_ae hae0]
+      exact integral_zero _ _
+    rw [hcompl0, add_zero]
   rw [h1]
   refine integral_congr_ae ?_
   filter_upwards [hΦ_eq] with u hu

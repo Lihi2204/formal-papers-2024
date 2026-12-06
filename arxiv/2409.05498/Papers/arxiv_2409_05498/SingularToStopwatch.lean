@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Catalin Dima, Mariem Hammami, Youssouf
    Oualhadj, Régine Laleau, "Deciding the synthesis problem for hybrid games through
-   bisimulation", arXiv:2409.05498, https://arxiv.org/abs/2409.05498. Original paper copyright
-   (c) 2024 the author(s), licensed under CC BY 4.0
+   bisimulation", arXiv:2409.05498v1, https://arxiv.org/abs/2409.05498v1. Original paper
+   copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FieldSimp
 # Section 3: From Initialized Singular Games to Stopwatch Games
 
 Formalizes Section 3 (`main.tex:362-702`) of Dima, Hammami, Oualhadj, and Laleau
-(`arXiv:2409.05498`):
+(`arXiv:2409.05498v1`):
 
 - The flow-rescaling transformation `toStopwatch` sending an arbitrary initialized singular game
   `𝒢_S` to an initialized stopwatch game `𝒢_W` (`main.tex:373-419`),
@@ -126,9 +126,9 @@ public theorem gamma1InvMap_gamma1Map (G : InitializedSingularGame L₁ L₂ X A
   · rfl
   · rename_i x
     simp only [gamma1InvMap, gamma1Map, gamma1InvVal, gamma1Val]
-    split_ifs with h
-    · rfl
-    · exact div_mul_cancel₀ _ (Rat.cast_ne_zero.mpr h)
+    by_cases h : G.flow q.1 x = 0
+    · simp [h]
+    · simp [h]
 
 /-- `γ₁⁻¹` is a right inverse of `γ₁`. -/
 @[simp]
@@ -139,9 +139,9 @@ public theorem gamma1Map_gamma1InvMap (G : InitializedSingularGame L₁ L₂ X A
   · rfl
   · rename_i x
     simp only [gamma1InvMap, gamma1Map, gamma1InvVal, gamma1Val]
-    split_ifs with h
-    · rfl
-    · exact mul_div_cancel_right₀ _ (Rat.cast_ne_zero.mpr h)
+    by_cases h : G.flow q.1 x = 0
+    · simp [h]
+    · simp [h]
 
 /-- `γ₁` preserves the initial configuration `q₀ = (l₀, 0)` (`main.tex:463`). -/
 public theorem gamma1Map_initConfig (G : InitializedSingularGame L₁ L₂ X Act Obs) :
@@ -151,7 +151,9 @@ public theorem gamma1Map_initConfig (G : InitializedSingularGame L₁ L₂ X Act
   · rename_i x
     simp only [gamma1Map, gamma1Val, InitializedSingularGame.initConfig_fst,
       InitializedSingularGame.initConfig_snd]
-    split_ifs <;> simp
+    by_cases h : G.flow (Sum.inl G.initLoc) x = 0
+    · simp [h]
+    · simp [h]
 
 /-- Graph relation of `γ₁` on `Q(𝒢_S) × Q(𝒢_W)`. -/
 public def gamma1Rel (G : InitializedSingularGame L₁ L₂ X Act Obs)

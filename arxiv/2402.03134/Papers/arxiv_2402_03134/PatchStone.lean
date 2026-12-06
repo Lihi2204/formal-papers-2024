@@ -100,7 +100,9 @@ universe u v w
 
 namespace Papers.arxiv_2402_03134
 
-open Order
+open PaperLib.Idiom
+open PaperLib.Order
+open scoped PaperLib
 
 section ClosedAndOpenNuclei
 
@@ -119,6 +121,7 @@ theorem closedNucleus_isSmallScottContinuous (u : L) :
       sup_le le_sup_left ((SmallJoinFrame.le_famSup d i).trans le_sup_right)
 
 /-- The closed Scott-continuous nucleus `v ↦ u ⊔ v` induced by an open `u : L`. -/
+@[nolint defsWithUnderscore]
 def closedNucleus (u : L) : PatchFrame.{v, w} L where
   toFun v := u ⊔ v
   map_inf' v₁ v₂ := SmallJoinFrame.sup_inf_left u v₁ v₂
@@ -140,6 +143,7 @@ private lemma compList_closedNucleus {I : Type w} (f : I → L) (s : List I) (x 
       closedNucleus_apply, ih, listSup_cons, sup_left_comm, ← sup_assoc]
 
 /-- The closed-nucleus frame homomorphism `u ↦ closedNucleus u` from `L` into `PatchFrame L`. -/
+@[nolint defsWithUnderscore]
 def closedNucleusHom : SmallFrameHom.{v, v, w} L (PatchFrame.{v, w} L) where
   toFun := closedNucleus
   map_top' := by
@@ -165,6 +169,7 @@ lemma closedNucleusHom_apply (u : L) : closedNucleusHom u = closedNucleus u := b
 
 /-- The open nucleus `v ↦ SmallJoinFrame.himp B u v` induced by an open `u : L` using a small
 intensional basis `B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def openNucleus (B : SmallIntensionalBasis.{v, w} L) (u : L) : Nucleus L where
   toFun v := SmallJoinFrame.himp B u v
   map_inf' v₁ v₂ := by
@@ -194,6 +199,7 @@ lemma openNucleus_apply (B : SmallIntensionalBasis.{v, w} L) (u v : L) :
   rfl
 
 /-- The canonical open nucleus `v ↦ spectralHimp u v` on a spectral `SmallJoinFrame`. -/
+@[nolint defsWithUnderscore]
 noncomputable def spectralOpenNucleus [IsSmallSpectral.{v, w} L] (u : L) : Nucleus L :=
   openNucleus (IsSmallSpectral.toSmallBasis (L := L)).toSmallIntensionalBasis u
 
@@ -230,6 +236,7 @@ theorem openNucleus_isSmallScottContinuous [IsSmallSpectral.{v, w} L]
 
 /-- The open Scott-continuous nucleus `v ↦ spectralHimp u v` on a spectral `SmallJoinFrame`,
 indexed by a compact open `u`. -/
+@[nolint defsWithUnderscore]
 noncomputable def openScottNucleus [IsSmallSpectral.{v, w} L]
     (u : L) (hu : IsSmallCompact.{v, w} u) : PatchFrame.{v, w} L where
   toNucleus := spectralOpenNucleus u
@@ -302,7 +309,7 @@ admitting a `SmallBasis`, the open nucleus `SmallJoinFrame.himp B u` need not be
 continuous without coherence/spectrality. -/
 theorem not_openNucleus_isSmallScottContinuous_of_smallBasis :
     ∃ (L : Type 1) (inst : SmallJoinFrame.{1, 0} L) (B : @SmallBasis.{1, 0} L inst),
-      (∀ x y : L, Small.{0} (PLift (@LE.le L inst.toLE x y))) ∧
+      (∀ x y : L, Small.{0} (PLift (@LE.le L inst.toLattice.toLE x y))) ∧
       ∃ u : L, @IsSmallCompact.{1, 0} L inst u ∧
         ¬ @IsSmallScottContinuous.{1, 1, 0} L L inst inst
           (@SmallJoinFrame.himp.{1, 0} L inst B.toSmallIntensionalBasis u) := by
@@ -316,7 +323,7 @@ theorem not_openNucleus_isSmallScottContinuous_of_smallBasis :
       elem := ULift.up
       coverIndex := fun _ ↦ PUnit
       coverMap := fun a _ ↦ a.down
-      cover_directed := fun a ↦ @isSmallDirected_punit _ inst1.toPreorder a
+      cover_directed := fun a ↦ @isSmallDirected_punit.{1, 0} _ inst1.toLattice.toPreorder a
       cover_eq := fun a ↦ by
         symm
         exact @SmallJoinFrame.famSup_unique _ inst1 PUnit _ (fun _ ↦ ⟨a.down⟩)
@@ -332,8 +339,9 @@ theorem not_openNucleus_isSmallScottContinuous_of_smallBasis :
     have hfalseSup : Sum.inr false ∈ ((@famSup _ inst1.toFamSup I d).down : Set (ℕ ⊕ Bool)) :=
       hle hfalse
     have hfalseUnion : Sum.inr false ∈ ⋃ i : I, ((d i).down : Set (ℕ ⊕ Bool)) := by
-      rw [@SmallJoinFrame.ulift_famSup _ inst0, SmallJoinFrame.famSup_of_frame,
-        TopologicalSpace.Opens.coe_iSup] at hfalseSup
+      rw [@SmallJoinFrame.ulift_famSup _ inst0] at hfalseSup
+      dsimp only at hfalseSup
+      rw [SmallJoinFrame.famSup_of_frame, TopologicalSpace.Opens.coe_iSup] at hfalseSup
       exact hfalseSup
     obtain ⟨i₀, hi₀⟩ := Set.mem_iUnion.mp hfalseUnion
     have hfin : {n : ℕ | Sum.inl n ∉ (d i₀).down}.Finite := (d i₀).down.isOpen.1 hi₀
@@ -344,8 +352,9 @@ theorem not_openNucleus_isSmallScottContinuous_of_smallBasis :
         simp
       have hnSup : Sum.inl n ∈ ((@famSup _ inst1.toFamSup I d).down : Set (ℕ ⊕ Bool)) := hle hn
       have hnUnion : Sum.inl n ∈ ⋃ i : I, ((d i).down : Set (ℕ ⊕ Bool)) := by
-        rw [@SmallJoinFrame.ulift_famSup _ inst0, SmallJoinFrame.famSup_of_frame,
-          TopologicalSpace.Opens.coe_iSup] at hnSup
+        rw [@SmallJoinFrame.ulift_famSup _ inst0] at hnSup
+        dsimp only at hnSup
+        rw [SmallJoinFrame.famSup_of_frame, TopologicalSpace.Opens.coe_iSup] at hnSup
         exact hnSup
       exact Set.mem_iUnion.mp hnUnion
     obtain ⟨i, hi₀i, hfi⟩ := exists_upper_bound_finset hd.2 i₀ hfin.toFinset
@@ -367,7 +376,7 @@ theorem not_openNucleus_isSmallScottContinuous_of_smallBasis :
     ⟨⟨{x | ∃ m < n, x = Sum.inl m},
       ⟨fun h ↦ (by rcases h with ⟨_, _, h⟩; cases h),
        fun h ↦ (by rcases h with ⟨_, _, h⟩; cases h)⟩⟩⟩
-  have hVdir : @IsSmallDirected _ inst1.toPreorder ℕ V :=
+  have hVdir : @IsSmallDirected _ inst1.toLattice.toPreorder ℕ V :=
     ⟨⟨0⟩, fun a b ↦ ⟨max a b,
       fun _ ⟨m, hm, hx⟩ ↦ ⟨m, hm.trans_le (le_max_left a b), hx⟩,
       fun _ ⟨m, hm, hx⟩ ↦ ⟨m, hm.trans_le (le_max_right a b), hx⟩⟩⟩
@@ -385,8 +394,9 @@ theorem not_openNucleus_isSmallScottContinuous_of_smallBasis :
         | false => exact absurd rfl hxW
         | true => exact absurd rfl hxu
     change x ∈ ((@famSup _ inst1.toFamSup ℕ V).down : Set (ℕ ⊕ Bool))
-    rw [@SmallJoinFrame.ulift_famSup _ inst0, SmallJoinFrame.famSup_of_frame,
-      TopologicalSpace.Opens.coe_iSup]
+    rw [@SmallJoinFrame.ulift_famSup _ inst0]
+    dsimp only
+    rw [SmallJoinFrame.famSup_of_frame, TopologicalSpace.Opens.coe_iSup]
     exact hxU
   have hWle : W ≤ @SmallJoinFrame.himp.{1, 0} _ inst1 B.toSmallIntensionalBasis u
       (@famSup _ inst1.toFamSup ℕ V) :=
@@ -402,8 +412,9 @@ theorem not_openNucleus_isSmallScottContinuous_of_smallBasis :
   have htrueUnion : Sum.inr true ∈ ⋃ n : ℕ,
       ((@SmallJoinFrame.himp.{1, 0} _ inst1 B.toSmallIntensionalBasis u (V n)).down :
         Set (ℕ ⊕ Bool)) := by
-    rw [@SmallJoinFrame.ulift_famSup _ inst0, SmallJoinFrame.famSup_of_frame,
-      TopologicalSpace.Opens.coe_iSup] at htrueMem
+    rw [@SmallJoinFrame.ulift_famSup _ inst0] at htrueMem
+    dsimp only at htrueMem
+    rw [SmallJoinFrame.famSup_of_frame, TopologicalSpace.Opens.coe_iSup] at htrueMem
     exact htrueMem
   obtain ⟨n, hn⟩ := Set.mem_iUnion.mp htrueUnion
   let Hn := @SmallJoinFrame.himp.{1, 0} _ inst1 B.toSmallIntensionalBasis u (V n)

@@ -748,9 +748,11 @@ theorem grad_coord_eq_zero_of_anisotropicSmoothGradX_eq_zero_of_nonpos [Decidabl
     (by change (anisotropicSmoothGradX (stdGaussianDensity (EuclideanSpace ℝ ι)) g L x) i = 0
         rw [hsm_neg, PiLp.neg_apply, hzero, neg_zero])
   change (∇ g x) i = 0 at hres; rw [hgrad_neg, PiLp.neg_apply, neg_eq_zero] at hres; exact hres
-/-- Unconditional vanishing of the smoothed spatial gradient at the center of an even function. -/
+/-- Vanishing of the smoothed spatial gradient at the center of an even function (`L.det ≠ 0`,
+measurable `f` of subquadratic exponential growth). -/
 theorem anisotropicSmoothGradX_eq_zero_of_even_center [DecidableEq ι]
-    (f : EuclideanSpace ℝ ι → ℝ) (L : Matrix ι ι ℝ) (xBar : EuclideanSpace ℝ ι)
+    {f : EuclideanSpace ℝ ι → ℝ} (hf_meas : Measurable f) (hf_growth : HasSubquadraticExpGrowth f)
+    {L : Matrix ι ι ℝ} (hL : L.det ≠ 0) (xBar : EuclideanSpace ℝ ι)
     (heven : ∀ y, f (xBar + y) = f (xBar - y)) :
     anisotropicSmoothGradX (stdGaussianDensity (EuclideanSpace ℝ ι)) f L xBar = 0 := by
   let φ : EuclideanSpace ℝ ι → ℝ := fun y ↦ anisotropicSmooth f L y
@@ -762,18 +764,19 @@ theorem anisotropicSmoothGradX_eq_zero_of_even_center [DecidableEq ι]
     rw [show mCLM L (-v) + ((2 : ℝ) • xBar - y) = xBar - (mCLM L v + y - xBar) by
         rw [map_neg, two_smul]; abel,
       ← heven, show xBar + (mCLM L v + y - xBar) = mCLM L v + y by abel]
+  have hdiff : DifferentiableAt ℝ φ xBar :=
+    (hasGradientAt_anisotropicSmooth_x hf_meas hf_growth hL xBar).differentiableAt
+  have hrefl : HasFDerivAt (fun y : EuclideanSpace ℝ ι ↦ (2 : ℝ) • xBar - y)
+      (-ContinuousLinearMap.id ℝ (EuclideanSpace ℝ ι)) xBar :=
+    (hasFDerivAt_const _ xBar).sub (hasFDerivAt_id xBar) |>.congr_fderiv (by ext w; simp)
+  have h2x : (2 : ℝ) • xBar - xBar = xBar := by rw [two_smul, add_sub_cancel_right]
+  have hcomp := ((h2x ▸ hdiff.hasFDerivAt).comp xBar hrefl).fderiv
+  change fderiv ℝ (fun y ↦ φ ((2 : ℝ) • xBar - y)) xBar = _ at hcomp
+  rw [hsym] at hcomp
   have hfd : fderiv ℝ φ xBar = 0 := by
-    by_cases hdiff : DifferentiableAt ℝ φ xBar
-    · have hrefl : HasFDerivAt (fun y : EuclideanSpace ℝ ι ↦ (2 : ℝ) • xBar - y)
-          (-ContinuousLinearMap.id ℝ (EuclideanSpace ℝ ι)) xBar :=
-        (hasFDerivAt_const _ xBar).sub (hasFDerivAt_id xBar) |>.congr_fderiv (by ext w; simp)
-      have h2x : (2 : ℝ) • xBar - xBar = xBar := by rw [two_smul, add_sub_cancel_right]
-      have hcomp := ((h2x ▸ hdiff.hasFDerivAt).comp xBar hrefl).fderiv
-      change fderiv ℝ (fun y ↦ φ ((2 : ℝ) • xBar - y)) xBar = _ at hcomp
-      rw [hsym] at hcomp; ext w; have hw := DFunLike.congr_fun hcomp w
-      simp only [ContinuousLinearMap.comp_apply, neg_apply, ContinuousLinearMap.id_apply, h2x] at hw
-      rw [map_neg] at hw; rw [zero_apply]; linarith
-    · exact fderiv_zero_of_not_differentiableAt hdiff
+    ext w; have hw := DFunLike.congr_fun hcomp w
+    simp only [ContinuousLinearMap.comp_apply, neg_apply, ContinuousLinearMap.id_apply, h2x] at hw
+    rw [map_neg] at hw; rw [zero_apply]; linarith
   rw [anisotropicSmoothGradX_apply, ← anisotropicSmooth_def]
   change ∇ φ xBar = 0; simp [gradient, hfd]
 

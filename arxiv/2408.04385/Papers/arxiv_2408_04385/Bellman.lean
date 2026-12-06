@@ -44,11 +44,11 @@ Fischer, Heitzig, and Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
 ## Source correspondence
 
 `MAIN.tex` (`arXiv:2408.04385v1`):
-- Total `\label{tauhT}` (Section 2, lines 161–165): `TrajectoryFrom`, `TrajectoryFrom.total`,
-  `trajPMF`.
-- Value functions & Bellman equations `\label{Vpibellman}`, `\label{Qpibellman}` (Section 2,
-  lines 166–185): `stateVal`, `actionVal`, `stateVal_of_mem_termStates`,
-  `stateVal_eq_expect_actionVal`, `actionVal_eq_expect_stateVal`, `stateVal_unique_of_bellman`.
+- Total $\tau(h)$ (Section 2, `MAIN.tex:161–165`, Eq. 1): `TrajectoryFrom`,
+  `TrajectoryFrom.total`, `trajPMF`.
+- Value functions & Bellman equations (Section 2, `MAIN.tex:166–185`, Eqs. 2–3): `stateVal`,
+  `actionVal`, `stateVal_of_mem_termStates`, `stateVal_eq_expect_actionVal`,
+  `actionVal_eq_expect_stateVal`, `stateVal_unique_of_bellman`.
 - Aspiration fulfillment & set expectations (Section 3, lines 198–200, 218–219):
   `FulfillsAspiration`, `pmfSetExpect`, `pmfSetExpect_eq_sum_smul`.
 - Reference simplices & inclusions (Section 3, lines 285–300, Equations 6–7): `refStateSimplex`,

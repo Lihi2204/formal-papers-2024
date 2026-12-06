@@ -12,6 +12,9 @@ module
    See README.md. -/
 
 public import Papers.arxiv_2410_05509.DistributedOT
+public import Papers.arxiv_2410_05509.TwoBlockADMM
+
+import Mathlib.Analysis.Convex.Continuous
 
 /-!
 # Distributed ADMM Algorithm and Two-Block ADMM Reformulation
@@ -21,47 +24,60 @@ updates, stopping residual, iterate existence, two-block ADMM edge-consensus ref
 polyhedral saddle-point existence for Yacine Mokhtari, Emmanuel Moulay, Patrick Coirault, and
 Jérôme Le Ny, *"An ADMM-Based Approach to Quadratically-Regularized Distributed Optimal Transport
 on Graphs"*, `arXiv:2410.05509` (`IEEE.tex`, 2025-07-06), Section III-A and Section III-B
-(Steps 1–2).
+(Steps 1–2, Remark 3.4, and Remark 3.5).
 
 ## Main declarations
 
-- **Distributed ADMM updates and stopping criterion (`\eqref{iterate1}`–`\eqref{iterate3}`,
-  `\eqref{error}`)**:
+- **Distributed ADMM updates and stopping criterion (`(7a)`–`(7c)`, `(8)`)**:
   `Papers.arxiv_2410_05509.localPrimalSubprobObj`,
+  `Papers.arxiv_2410_05509.localConsensusSubprobObj`,
   `Papers.arxiv_2410_05509.IsDistributedOTADMMSeq`,
   `Papers.arxiv_2410_05509.IsDistributedOTADMMSeqUncap`,
+  `Papers.arxiv_2410_05509.IsDistributedConsensusADMMSeq`,
   `Papers.arxiv_2410_05509.exists_isDistributedOTADMMSeq`,
   `Papers.arxiv_2410_05509.exists_isDistributedOTADMMSeqUncap`,
+  `Papers.arxiv_2410_05509.exists_isDistributedConsensusADMMSeq`,
   `Papers.arxiv_2410_05509.admmStoppingError`.
-- **Two-block ADMM reformulation and saddle-point existence (`\eqref{D.OT}`–`\eqref{ss}`)**:
+- **Two-block ADMM reformulation and saddle-point existence (`(9)`–`(19)`)**:
   `Papers.arxiv_2410_05509.UndirArc`, `Papers.arxiv_2410_05509.sum_undirNeighbors_eq`,
   `Papers.arxiv_2410_05509.OTBlockOne`, `Papers.arxiv_2410_05509.OTBlockTwo`,
   `Papers.arxiv_2410_05509.OTDualSpace`, `Papers.arxiv_2410_05509.otCouplingB₁`,
   `Papers.arxiv_2410_05509.otCouplingB₂`, `Papers.arxiv_2410_05509.otCouplingRhs`,
   `Papers.arxiv_2410_05509.toTwoBlockADMMSeq_of_isDistributedOTADMMSeq`,
   `Papers.arxiv_2410_05509.toTwoBlockADMMSeq_of_isDistributedOTADMMSeqUncap`,
+  `Papers.arxiv_2410_05509.toTwoBlockADMMSeq_of_isDistributedConsensusADMMSeq`,
   `Papers.arxiv_2410_05509.exists_ot_saddlePoint`,
-  `Papers.arxiv_2410_05509.exists_ot_saddlePoint_uncap`.
+  `Papers.arxiv_2410_05509.exists_ot_saddlePoint_uncap`,
+  `Papers.arxiv_2410_05509.exists_consensus_saddlePoint`.
 
 ## Source correspondence
 
-- `IEEE.tex` Section III-A, Eqs. `\eqref{iterate1}`–`\eqref{iterate3}` and `\eqref{error}`
-  (lines 521–570): `localPrimalSubprobObj`, `IsDistributedOTADMMSeq`,
+- `IEEE.tex` Section III-A, Eqs. `(7a)`–`(7c)` and `(8)` (`iterate1`–`iterate3`, `error`,
+  lines 521–570): `localPrimalSubprobObj`, `IsDistributedOTADMMSeq`,
   `exists_isDistributedOTADMMSeq`, and `admmStoppingError`.
-- `IEEE.tex` Section III-B, Steps 1–2, Eqs. `\eqref{D.OT}`–`\eqref{ss}` (lines 624–846):
+- `IEEE.tex` Section III-B, Steps 1–2, Eqs. `(9)`–`(19)` (`D.OT`–`ss`, lines 624–846):
   `UndirArc`, `sum_undirNeighbors_eq`, `OTBlockOne`, `OTBlockTwo`, `OTDualSpace`,
   `otCouplingB₁`, `otCouplingB₂`, `otCouplingRhs`,
   `toTwoBlockADMMSeq_of_isDistributedOTADMMSeq`, and `exists_ot_saddlePoint`.
-- `IEEE.tex` Remark III.2 (lines 888–895): `IsDistributedOTADMMSeqUncap`,
+- `IEEE.tex` Remark 3.4 (lines 888–895): `IsDistributedOTADMMSeqUncap`,
   `exists_isDistributedOTADMMSeqUncap`, `toTwoBlockADMMSeq_of_isDistributedOTADMMSeqUncap`, and
   `exists_ot_saddlePoint_uncap`.
+- `IEEE.tex` Remark 3.5 (lines 897–899) and Eq. `(1)` (lines 159–162):
+  `localConsensusSubprobObj`, `IsDistributedConsensusADMMSeq`,
+  `exists_isDistributedConsensusADMMSeq`, `toTwoBlockADMMSeq_of_isDistributedConsensusADMMSeq`,
+  and `exists_consensus_saddlePoint`.
 
 ## Formalization Notes
 
-None.
+- `sum_undirNeighbors_eq`, `toTwoBlockADMMSeq_of_isDistributedOTADMMSeq`,
+  `toTwoBlockADMMSeq_of_isDistributedOTADMMSeqUncap`, and
+  `toTwoBlockADMMSeq_of_isDistributedConsensusADMMSeq` include an explicit looplessness
+  hypothesis `[Std.Irrefl D.Adj]` matching the implicit self-loop-free convention of the paper.
+- `instFintypeUndirArc` is declared as a `scoped instance` inside
+  `namespace Papers.arxiv_2410_05509` to keep typeclass resolution clean.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Matrix Set Topology
 open scoped InnerProductSpace
@@ -74,8 +90,43 @@ section DistributedAlgorithm
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
+/-- Local quadratic primal subproblem objective for general local objective functions
+$f_i : \mathbb{R}^{|\mathcal{A}|} \to \mathbb{R}$ (`Remark 3.5`, `IEEE.tex` lines 897–899):
+$\delta^{-1} f_i(\boldsymbol{\pi}^i) + \frac{\delta^{-1}\gamma}{2}\|\boldsymbol{\pi}^i\|^2
++ \alpha_k^i \mathrm{div}(\boldsymbol{\pi}^i)_i
++ \frac{1}{2}(\mathrm{div}(\boldsymbol{\pi}^i)_i - \rho_i)^2
++ (\boldsymbol{s}_k^i)^T \boldsymbol{\pi}^i
++ \frac{1}{2}\sum_{j \in N^+(i) \cup N^-(i)}
+\left\|\boldsymbol{\pi}^i - \frac{\boldsymbol{\pi}_k^i + \boldsymbol{\pi}_k^j}{2}\right\|^2$. -/
+noncomputable def localConsensusSubprobObj (D : Digraph V) [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (ρ0 ρInf : V → ℝ) (γ δ : ℝ)
+    (αk : V → ℝ) (sk : V → GraphArc D → ℝ) (πk : V → GraphArc D → ℝ)
+    (i : V) (π : GraphArc D → ℝ) : ℝ :=
+  δ⁻¹ * f i π +
+    (δ⁻¹ * γ / 2) * ∑ e : GraphArc D, (π e) ^ 2 +
+    αk i * negDiv D π i +
+    (1 / 2 : ℝ) * (negDiv D π i - netDemand ρ0 ρInf i) ^ 2 +
+    (∑ e : GraphArc D, sk i e * π e) +
+    (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, ∑ e : GraphArc D,
+      (π e - (πk i e + πk j e) / 2) ^ 2
+
+/-- Definitional formula for `Papers.arxiv_2410_05509.localConsensusSubprobObj`. -/
+theorem localConsensusSubprobObj_def (D : Digraph V) [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (ρ0 ρInf : V → ℝ) (γ δ : ℝ)
+    (αk : V → ℝ) (sk : V → GraphArc D → ℝ) (πk : V → GraphArc D → ℝ)
+    (i : V) (π : GraphArc D → ℝ) :
+    localConsensusSubprobObj D f ρ0 ρInf γ δ αk sk πk i π =
+      δ⁻¹ * f i π +
+        (δ⁻¹ * γ / 2) * ∑ e : GraphArc D, (π e) ^ 2 +
+        αk i * negDiv D π i +
+        (1 / 2 : ℝ) * (negDiv D π i - netDemand ρ0 ρInf i) ^ 2 +
+        (∑ e : GraphArc D, sk i e * π e) +
+        (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, ∑ e : GraphArc D,
+          (π e - (πk i e + πk j e) / 2) ^ 2 := by
+  delta localConsensusSubprobObj; rfl
+
 /-- Local quadratic primal subproblem objective minimized by agent $i \in V$ at iteration
-$k + 1$ in Eq. `\eqref{iterate1}`:
+$k + 1$ in Eq. `(7a)`:
 $\delta^{-1} f_i(\boldsymbol{\pi}^i) + \frac{\delta^{-1}\gamma}{2}\|\boldsymbol{\pi}^i\|^2
 + \alpha_k^i \mathrm{div}(\boldsymbol{\pi}^i)_i
 + \frac{1}{2}(\mathrm{div}(\boldsymbol{\pi}^i)_i - \rho_i)^2
@@ -106,9 +157,11 @@ theorem localPrimalSubprobObj_def (D : Digraph V) [DecidableRel D.Adj]
         (1 / 2 : ℝ) * (negDiv D π i - netDemand ρ0 ρInf i) ^ 2 +
         (∑ e : GraphArc D, sk i e * π e) +
         (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, ∑ e : GraphArc D,
-          (π e - (πk i e + πk j e) / 2) ^ 2 := rfl
+          (π e - (πk i e + πk j e) / 2) ^ 2 := by
+  exact (by delta localPrimalSubprobObj; rfl :
+    localPrimalSubprobObj D c ρ0 ρInf γ δ αk sk πk i π = _)
 
-/-- Distributed ADMM sequence predicate for Eqs. `\eqref{iterate1}`–`\eqref{iterate3}` initialized
+/-- Distributed ADMM sequence predicate for Eqs. `(7a)`–`(7c)` initialized
 at $\boldsymbol{\pi}_0^i = \boldsymbol{s}_0^i = \boldsymbol{0}$, $\alpha_0^i = 0$ on the
 capacitated box $[\boldsymbol{0}, \boldsymbol{\pi}^c]$. -/
 def IsDistributedOTADMMSeq (D : Digraph V) [DecidableRel D.Adj]
@@ -125,8 +178,62 @@ def IsDistributedOTADMMSeq (D : Digraph V) [DecidableRel D.Adj]
         s (k + 1) i e =
           s k i e + (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, (π (k + 1) i e - π (k + 1) j e))
 
+/-- Characterization of `Papers.arxiv_2410_05509.IsDistributedOTADMMSeq`. -/
+theorem isDistributedOTADMMSeq_iff (D : Digraph V) [DecidableRel D.Adj]
+    (c : GraphArc D → ℝ) (ρ0 ρInf : V → ℝ) (πCap : GraphArc D → ℝ) (γ δ : ℝ)
+    (π : ℕ → V → GraphArc D → ℝ) (α : ℕ → V → ℝ) (s : ℕ → V → GraphArc D → ℝ) :
+    IsDistributedOTADMMSeq D c ρ0 ρInf πCap γ δ π α s ↔
+      π 0 = 0 ∧ α 0 = 0 ∧ s 0 = 0 ∧
+        ∀ k : ℕ,
+          (∀ i : V, InCapBox πCap (π (k + 1) i)) ∧
+          (∀ i : V, ∀ u : GraphArc D → ℝ, InCapBox πCap u →
+            localPrimalSubprobObj D c ρ0 ρInf γ δ (α k) (s k) (π k) i (π (k + 1) i) ≤
+              localPrimalSubprobObj D c ρ0 ρInf γ δ (α k) (s k) (π k) i u) ∧
+          (∀ i : V, α (k + 1) i = α k i + (negDiv D (π (k + 1) i) i - netDemand ρ0 ρInf i)) ∧
+          (∀ i : V, ∀ e : GraphArc D,
+            s (k + 1) i e =
+              s k i e +
+                (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, (π (k + 1) i e - π (k + 1) j e)) := by
+  exact (by delta IsDistributedOTADMMSeq; rfl :
+    IsDistributedOTADMMSeq D c ρ0 ρInf πCap γ δ π α s ↔ _)
+
+/-- Distributed ADMM sequence predicate for general convex local objectives $f_i$ (`Remark 3.5`,
+`IEEE.tex` lines 897–899) initialized at $\boldsymbol{\pi}_0^i = \boldsymbol{s}_0^i =
+\boldsymbol{0}$, $\alpha_0^i = 0$ on the capacitated box $[\boldsymbol{0}, \boldsymbol{\pi}^c]$. -/
+def IsDistributedConsensusADMMSeq (D : Digraph V) [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (ρ0 ρInf : V → ℝ) (πCap : GraphArc D → ℝ) (γ δ : ℝ)
+    (π : ℕ → V → GraphArc D → ℝ) (α : ℕ → V → ℝ) (s : ℕ → V → GraphArc D → ℝ) : Prop :=
+  π 0 = 0 ∧ α 0 = 0 ∧ s 0 = 0 ∧
+    ∀ k : ℕ,
+      (∀ i : V, InCapBox πCap (π (k + 1) i)) ∧
+      (∀ i : V, ∀ u : GraphArc D → ℝ, InCapBox πCap u →
+        localConsensusSubprobObj D f ρ0 ρInf γ δ (α k) (s k) (π k) i (π (k + 1) i) ≤
+          localConsensusSubprobObj D f ρ0 ρInf γ δ (α k) (s k) (π k) i u) ∧
+      (∀ i : V, α (k + 1) i = α k i + (negDiv D (π (k + 1) i) i - netDemand ρ0 ρInf i)) ∧
+      (∀ i : V, ∀ e : GraphArc D,
+        s (k + 1) i e =
+          s k i e + (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, (π (k + 1) i e - π (k + 1) j e))
+
+/-- Characterization of `Papers.arxiv_2410_05509.IsDistributedConsensusADMMSeq`. -/
+theorem isDistributedConsensusADMMSeq_iff (D : Digraph V) [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (ρ0 ρInf : V → ℝ) (πCap : GraphArc D → ℝ) (γ δ : ℝ)
+    (π : ℕ → V → GraphArc D → ℝ) (α : ℕ → V → ℝ) (s : ℕ → V → GraphArc D → ℝ) :
+    IsDistributedConsensusADMMSeq D f ρ0 ρInf πCap γ δ π α s ↔
+      π 0 = 0 ∧ α 0 = 0 ∧ s 0 = 0 ∧
+        ∀ k : ℕ,
+          (∀ i : V, InCapBox πCap (π (k + 1) i)) ∧
+          (∀ i : V, ∀ u : GraphArc D → ℝ, InCapBox πCap u →
+            localConsensusSubprobObj D f ρ0 ρInf γ δ (α k) (s k) (π k) i (π (k + 1) i) ≤
+              localConsensusSubprobObj D f ρ0 ρInf γ δ (α k) (s k) (π k) i u) ∧
+          (∀ i : V, α (k + 1) i = α k i + (negDiv D (π (k + 1) i) i - netDemand ρ0 ρInf i)) ∧
+          (∀ i : V, ∀ e : GraphArc D,
+            s (k + 1) i e =
+              s k i e +
+                (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, (π (k + 1) i e - π (k + 1) j e)) := by
+  delta IsDistributedConsensusADMMSeq; rfl
+
 /-- Uncapacitated distributed ADMM sequence predicate ($\boldsymbol{\pi}^c = +\infty$,
-Remark III.2). -/
+Remark 3.4). -/
 def IsDistributedOTADMMSeqUncap (D : Digraph V) [DecidableRel D.Adj]
     (c : GraphArc D → ℝ) (ρ0 ρInf : V → ℝ) (γ δ : ℝ)
     (π : ℕ → V → GraphArc D → ℝ) (α : ℕ → V → ℝ) (s : ℕ → V → GraphArc D → ℝ) : Prop :=
@@ -141,7 +248,7 @@ def IsDistributedOTADMMSeqUncap (D : Digraph V) [DecidableRel D.Adj]
         s (k + 1) i e =
           s k i e + (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, (π (k + 1) i e - π (k + 1) j e))
 
-/-- Centralized stopping residual $\mathsf{Error}_k$ of Eq. `\eqref{error}`:
+/-- Centralized stopping residual $\mathsf{Error}_k$ of Eq. `(8)`:
 $\sum_{i \in V} \left(\|\boldsymbol{s}_{k+1}^i - \boldsymbol{s}_k^i\| +
 \|\boldsymbol{\pi}_{k+1}^i - \boldsymbol{\pi}_k^i\| +
 |\alpha_{k+1}^i - \alpha_k^i|\right)$. -/
@@ -153,50 +260,110 @@ noncomputable def admmStoppingError (D : Digraph V) [DecidableRel D.Adj]
       Real.sqrt (∑ e : GraphArc D, (π (k + 1) i e - π k i e) ^ 2) +
       |α (k + 1) i - α k i|)
 
+omit [DecidableEq V] in
+/-- Definitional formula for `Papers.arxiv_2410_05509.admmStoppingError`. -/
+theorem admmStoppingError_def (D : Digraph V) [DecidableRel D.Adj]
+    (π : ℕ → V → GraphArc D → ℝ) (s : ℕ → V → GraphArc D → ℝ)
+    (α : ℕ → V → ℝ) (k : ℕ) :
+    admmStoppingError D π s α k =
+      ∑ i : V,
+        (Real.sqrt (∑ e : GraphArc D, (s (k + 1) i e - s k i e) ^ 2) +
+          Real.sqrt (∑ e : GraphArc D, (π (k + 1) i e - π k i e) ^ 2) +
+          |α (k + 1) i - α k i|) := by
+  delta admmStoppingError; rfl
+
+omit [Fintype V] [DecidableEq V] in
+private lemma continuous_sum_arc {ι : Type*} [Fintype ι] (g : ι → ℝ → ℝ)
+    (hg : ∀ e : ι, Continuous (g e)) :
+    Continuous (fun π : ι → ℝ ↦ ∑ e : ι, g e (π e)) := by
+  classical
+  induction (Finset.univ : Finset ι) using Finset.induction_on with
+  | empty => simp [continuous_const]
+  | insert e s he ih =>
+    simp only [Finset.sum_insert he]
+    exact ((hg e).comp (continuous_apply e)).add ih
+
+private lemma continuous_localConsensusSubprobObj (D : Digraph V) [DecidableRel D.Adj]
+    {f : V → (GraphArc D → ℝ) → ℝ} (hf : ∀ i : V, Continuous (f i))
+    (ρ0 ρInf : V → ℝ) (γ δ : ℝ)
+    (αk : V → ℝ) (sk : V → GraphArc D → ℝ) (πk : V → GraphArc D → ℝ) (i : V) :
+    Continuous (localConsensusSubprobObj D f ρ0 ρInf γ δ αk sk πk i) := by
+  have hdef : localConsensusSubprobObj D f ρ0 ρInf γ δ αk sk πk i = fun π : GraphArc D → ℝ ↦
+      δ⁻¹ * f i π +
+        (δ⁻¹ * γ / 2) * ∑ e : GraphArc D, (π e) ^ 2 +
+        αk i * ((∑ e : GraphArc D, if e.src = i then π e else 0) -
+          (∑ e : GraphArc D, if e.dst = i then π e else 0)) +
+        (1 / 2 : ℝ) * (((∑ e : GraphArc D, if e.src = i then π e else 0) -
+          (∑ e : GraphArc D, if e.dst = i then π e else 0)) - netDemand ρ0 ρInf i) ^ 2 +
+        (∑ e : GraphArc D, sk i e * π e) +
+        (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, ∑ e : GraphArc D,
+          (π e - (πk i e + πk j e) / 2) ^ 2 := by
+    ext π; simp only [localConsensusSubprobObj_def, negDiv_def]
+  rw [hdef]
+  have h1 : Continuous (f i) := hf i
+  have hsum (P : GraphArc D → Prop) [DecidablePred P] :
+      Continuous (fun π : GraphArc D → ℝ ↦ ∑ e : GraphArc D, if P e then π e else 0) :=
+    continuous_sum_arc (fun e x ↦ if P e then x else 0) fun _ ↦ by split_ifs <;> fun_prop
+  have h2 : Continuous (fun π : GraphArc D → ℝ ↦
+      (∑ e : GraphArc D, if e.src = i then π e else 0) -
+        (∑ e : GraphArc D, if e.dst = i then π e else 0)) := (hsum _).sub (hsum _)
+  fun_prop
+
 private lemma continuous_localPrimalSubprobObj (D : Digraph V) [DecidableRel D.Adj]
     (c : GraphArc D → ℝ) (ρ0 ρInf : V → ℝ) (γ δ : ℝ)
     (αk : V → ℝ) (sk : V → GraphArc D → ℝ) (πk : V → GraphArc D → ℝ) (i : V) :
     Continuous (localPrimalSubprobObj D c ρ0 ρInf γ δ αk sk πk i) := by
-  have hdef : localPrimalSubprobObj D c ρ0 ρInf γ δ αk sk πk i = fun π : GraphArc D → ℝ ↦
-      δ⁻¹ * ((∑ e : GraphArc D, if e.1.1 = i then c e * π e else 0)) +
-        (δ⁻¹ * γ / 2) * ∑ e : GraphArc D, (π e) ^ 2 +
-        αk i * ((∑ e : GraphArc D, if e.1.1 = i then π e else 0) -
-          (∑ e : GraphArc D, if e.1.2 = i then π e else 0)) +
-        (1 / 2 : ℝ) * (((∑ e : GraphArc D, if e.1.1 = i then π e else 0) -
-          (∑ e : GraphArc D, if e.1.2 = i then π e else 0)) - netDemand ρ0 ρInf i) ^ 2 +
-        (∑ e : GraphArc D, sk i e * π e) +
-        (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, ∑ e : GraphArc D,
-          (π e - (πk i e + πk j e) / 2) ^ 2 := by
-    ext π
-    simp only [localPrimalSubprobObj_def, localArcCost_def, negDiv_def]
-  rw [hdef]
-  have h1 : Continuous (fun π : GraphArc D → ℝ ↦
-      ∑ e : GraphArc D, if e.1.1 = i then c e * π e else 0) := by
-    classical
-    induction (Finset.univ : Finset (GraphArc D)) using Finset.induction_on with
-    | empty => simp [continuous_const]
-    | insert e s he ih =>
-      simp only [Finset.sum_insert he]
-      refine Continuous.add ?_ ih
+  have h1 : ∀ j : V, Continuous (localArcCost D c j) := fun j ↦ by
+    have hdef : localArcCost D c j = fun π : GraphArc D → ℝ ↦
+        ∑ e : GraphArc D, if e.src = j then c e * π e else 0 := by
+      ext π; exact localArcCost_def D c j π
+    rw [hdef]
+    exact continuous_sum_arc (fun e x ↦ if e.src = j then c e * x else 0) fun _ ↦ by
       split_ifs <;> fun_prop
-  have h2 : Continuous (fun π : GraphArc D → ℝ ↦
-      (∑ e : GraphArc D, if e.1.1 = i then π e else 0) -
-        (∑ e : GraphArc D, if e.1.2 = i then π e else 0)) := by
-    classical
-    refine Continuous.sub ?_ ?_
-    · induction (Finset.univ : Finset (GraphArc D)) using Finset.induction_on with
-      | empty => simp [continuous_const]
-      | insert e s he ih =>
-        simp only [Finset.sum_insert he]
-        refine Continuous.add ?_ ih
-        split_ifs <;> fun_prop
-    · induction (Finset.univ : Finset (GraphArc D)) using Finset.induction_on with
-      | empty => simp [continuous_const]
-      | insert e s he ih =>
-        simp only [Finset.sum_insert he]
-        refine Continuous.add ?_ ih
-        split_ifs <;> fun_prop
-  fun_prop
+  change Continuous (localConsensusSubprobObj D (localArcCost D c) ρ0 ρInf γ δ αk sk πk i)
+  exact continuous_localConsensusSubprobObj D h1 ρ0 ρInf γ δ αk sk πk i
+
+omit [Fintype V] [DecidableEq V] in
+private lemma isCompact_capBox (D : Digraph V) (πCap : GraphArc D → ℝ) :
+    IsCompact {u : GraphArc D → ℝ | InCapBox πCap u} := by
+  have heq : {u : GraphArc D → ℝ | InCapBox πCap u} =
+      Set.pi Set.univ fun e ↦ Icc 0 (πCap e) := by
+    ext u
+    simp only [Set.mem_ofPred_eq, inCapBox_iff, Set.mem_pi, Set.mem_univ, forall_true_left,
+      Set.mem_Icc]
+  rw [heq]
+  exact isCompact_univ_pi fun _ ↦ isCompact_Icc
+
+private lemma exists_isDistributedADMMSeq_of_step (D : Digraph V) [DecidableRel D.Adj]
+    (ρ0 ρInf : V → ℝ) (P : (GraphArc D → ℝ) → Prop)
+    (subprob : (V → ℝ) → (V → GraphArc D → ℝ) → (V → GraphArc D → ℝ) → V → (GraphArc D → ℝ) → ℝ)
+    (hex_step : ∀ (αk : V → ℝ) (sk : V → GraphArc D → ℝ) (πk : V → GraphArc D → ℝ) (i : V),
+      ∃ uStar : GraphArc D → ℝ, P uStar ∧
+        ∀ u : GraphArc D → ℝ, P u → subprob αk sk πk i uStar ≤ subprob αk sk πk i u) :
+    ∃ (π : ℕ → V → GraphArc D → ℝ) (α : ℕ → V → ℝ) (s : ℕ → V → GraphArc D → ℝ),
+      π 0 = 0 ∧ α 0 = 0 ∧ s 0 = 0 ∧
+        ∀ k : ℕ,
+          (∀ i : V, P (π (k + 1) i)) ∧
+          (∀ i : V, ∀ u : GraphArc D → ℝ, P u →
+            subprob (α k) (s k) (π k) i (π (k + 1) i) ≤ subprob (α k) (s k) (π k) i u) ∧
+          (∀ i : V, α (k + 1) i = α k i + (negDiv D (π (k + 1) i) i - netDemand ρ0 ρInf i)) ∧
+          (∀ i : V, ∀ e : GraphArc D,
+            s (k + 1) i e = s k i e +
+              (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, (π (k + 1) i e - π (k + 1) j e)) := by
+  let step : (V → GraphArc D → ℝ) × (V → ℝ) × (V → GraphArc D → ℝ) →
+      (V → GraphArc D → ℝ) × (V → ℝ) × (V → GraphArc D → ℝ) := fun st ↦
+    let πNext : V → GraphArc D → ℝ := fun i ↦
+      Classical.choose (hex_step st.2.1 st.2.2 st.1 i)
+    let αNext : V → ℝ := fun i ↦ st.2.1 i + (negDiv D (πNext i) i - netDemand ρ0 ρInf i)
+    let sNext : V → GraphArc D → ℝ := fun i e ↦
+      st.2.2 i e + (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, (πNext i e - πNext j e)
+    (πNext, αNext, sNext)
+  let seq : ℕ → (V → GraphArc D → ℝ) × (V → ℝ) × (V → GraphArc D → ℝ) :=
+    Nat.rec (0, 0, 0) (fun _ st ↦ step st)
+  refine ⟨fun k ↦ (seq k).1, fun k ↦ (seq k).2.1, fun k ↦ (seq k).2.2, rfl, rfl, rfl, fun k ↦ ?_⟩
+  refine ⟨fun i ↦ (Classical.choose_spec (hex_step (seq k).2.1 (seq k).2.2 (seq k).1 i)).1,
+    fun i u hu ↦ (Classical.choose_spec (hex_step (seq k).2.1 (seq k).2.2 (seq k).1 i)).2 u hu,
+    fun _ ↦ rfl, fun _ _ ↦ rfl⟩
 
 /-- Existence of a distributed ADMM iterate sequence under feasibility (`Assumption 1`) when
 $\delta > 0$ and $\gamma \ge 0$. -/
@@ -206,47 +373,41 @@ theorem exists_isDistributedOTADMMSeq {D : Digraph V} [DecidableRel D.Adj]
     ∃ (π : ℕ → V → GraphArc D → ℝ) (α : ℕ → V → ℝ) (s : ℕ → V → GraphArc D → ℝ),
       IsDistributedOTADMMSeq D c ρ0 ρInf πCap γ δ π α s := by
   obtain ⟨π₀, hπ₀⟩ := hFeas
-  have hbox_ne : {u : GraphArc D → ℝ | InCapBox πCap u}.Nonempty := ⟨π₀, hπ₀.1⟩
-  have hbox_comp : IsCompact {u : GraphArc D → ℝ | InCapBox πCap u} := by
-    have heq : {u : GraphArc D → ℝ | InCapBox πCap u} =
-        Set.pi Set.univ fun e ↦ Icc 0 (πCap e) := by
-      ext u
-      simp only [Set.mem_ofPred_eq, inCapBox_iff, Set.mem_pi, Set.mem_univ, forall_true_left,
-        Set.mem_Icc]
-    rw [heq]
-    exact isCompact_univ_pi fun _ ↦ isCompact_Icc
-  let step : (V → GraphArc D → ℝ) × (V → ℝ) × (V → GraphArc D → ℝ) →
-      (V → GraphArc D → ℝ) × (V → ℝ) × (V → GraphArc D → ℝ) := fun st ↦
-    let πNext : V → GraphArc D → ℝ := fun i ↦
-      Classical.choose (hbox_comp.exists_isMinOn hbox_ne
-        (continuous_localPrimalSubprobObj D c ρ0 ρInf γ δ st.2.1 st.2.2 st.1 i).continuousOn)
-    let αNext : V → ℝ := fun i ↦ st.2.1 i + (negDiv D (πNext i) i - netDemand ρ0 ρInf i)
-    let sNext : V → GraphArc D → ℝ := fun i e ↦
-      st.2.2 i e + (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, (πNext i e - πNext j e)
-    (πNext, αNext, sNext)
-  let seq : ℕ → (V → GraphArc D → ℝ) × (V → ℝ) × (V → GraphArc D → ℝ) :=
-    Nat.rec (0, 0, 0) (fun _ st ↦ step st)
-  refine ⟨fun k ↦ (seq k).1, fun k ↦ (seq k).2.1, fun k ↦ (seq k).2.2, rfl, rfl, rfl, fun k ↦ ?_⟩
-  refine ⟨fun i ↦ (Classical.choose_spec (hbox_comp.exists_isMinOn hbox_ne
-      (Continuous.continuousOn
-        (continuous_localPrimalSubprobObj D c ρ0 ρInf γ δ
-          (seq k).2.1 (seq k).2.2 (seq k).1 i)))).1,
-    fun i u hu ↦ (Classical.choose_spec (hbox_comp.exists_isMinOn hbox_ne
-      (Continuous.continuousOn
-        (continuous_localPrimalSubprobObj D c ρ0 ρInf γ δ
-          (seq k).2.1 (seq k).2.2 (seq k).1 i)))).2 hu,
-    fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+  rw [mem_minCostFlowFeasible_iff] at hπ₀
+  exact exists_isDistributedADMMSeq_of_step D ρ0 ρInf (InCapBox πCap)
+    (localPrimalSubprobObj D c ρ0 ρInf γ δ) fun αk sk πk i ↦
+      (isCompact_capBox D πCap).exists_isMinOn ⟨π₀, hπ₀.1⟩
+        (continuous_localPrimalSubprobObj D c ρ0 ρInf γ δ αk sk πk i).continuousOn
+
+/-- Existence of a distributed ADMM iterate sequence for general convex local objectives $f_i$
+(`Remark 3.5`) under feasibility (`Assumption 1`). -/
+theorem exists_isDistributedConsensusADMMSeq {D : Digraph V} [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (hf : ∀ i : V, ConvexOn ℝ Set.univ (f i))
+    {ρ0 ρInf : V → ℝ} {πCap : GraphArc D → ℝ} (γ δ : ℝ)
+    (hFeas : (minCostFlowFeasible D ρ0 ρInf πCap).Nonempty) :
+    ∃ (π : ℕ → V → GraphArc D → ℝ) (α : ℕ → V → ℝ) (s : ℕ → V → GraphArc D → ℝ),
+      IsDistributedConsensusADMMSeq D f ρ0 ρInf πCap γ δ π α s := by
+  obtain ⟨π₀, hπ₀⟩ := hFeas
+  rw [mem_minCostFlowFeasible_iff] at hπ₀
+  have hcont : ∀ i : V, Continuous (f i) := fun i ↦ (hf i).locallyLipschitz.continuous
+  exact exists_isDistributedADMMSeq_of_step D ρ0 ρInf (InCapBox πCap)
+    (localConsensusSubprobObj D f ρ0 ρInf γ δ) fun αk sk πk i ↦
+      (isCompact_capBox D πCap).exists_isMinOn ⟨π₀, hπ₀.1⟩
+        (continuous_localConsensusSubprobObj D hcont ρ0 ρInf γ δ αk sk πk i).continuousOn
 
 /-- Existence of an uncapacitated distributed ADMM iterate sequence when $\delta > 0$, $\gamma > 0$,
-and the uncapacitated flow problem is feasible (Remark III.2). -/
+and the uncapacitated flow problem is feasible (`Remark 3.4`). -/
 theorem exists_isDistributedOTADMMSeqUncap {D : Digraph V} [DecidableRel D.Adj]
     (c : GraphArc D → ℝ) {ρ0 ρInf : V → ℝ} {γ δ : ℝ} (hγ : 0 < γ) (hδ : 0 < δ)
     (hFeas : (minCostFlowFeasibleUncap D ρ0 ρInf).Nonempty) :
     ∃ (π : ℕ → V → GraphArc D → ℝ) (α : ℕ → V → ℝ) (s : ℕ → V → GraphArc D → ℝ),
       IsDistributedOTADMMSeqUncap D c ρ0 ρInf γ δ π α s := by
   obtain ⟨π₀, hπ₀⟩ := hFeas
+  rw [mem_minCostFlowFeasibleUncap_iff] at hπ₀
+  have hπ₀_nn : ∀ e : GraphArc D, 0 ≤ π₀ e := inNonnegBox_iff.mp hπ₀.1
   have hclosed_box : IsClosed {u : GraphArc D → ℝ | InNonnegBox u} := by
-    have heq : {u : GraphArc D → ℝ | InNonnegBox u} = {u | ∀ e : GraphArc D, 0 ≤ u e} := rfl
+    have heq : {u : GraphArc D → ℝ | InNonnegBox u} = {u | ∀ e : GraphArc D, 0 ≤ u e} := by
+      ext u; exact inNonnegBox_iff
     rw [heq, Set.ofPred_forall]
     exact isClosed_iInter fun e ↦ isClosed_le continuous_const (continuous_apply e)
   have hex_step : ∀ (αk : V → ℝ) (sk : V → GraphArc D → ℝ) (πk : V → GraphArc D → ℝ) (i : V),
@@ -259,7 +420,7 @@ theorem exists_isDistributedOTADMMSeqUncap {D : Digraph V} [DecidableRel D.Adj]
     let M : ℝ := f π₀
     let σ : ℝ := δ⁻¹ * γ / 2
     have hσ : 0 < σ := by positivity
-    let L : ℝ := (∑ e : GraphArc D, |δ⁻¹ * (if e.1.1 = i then c e else 0) + sk i e|) +
+    let L : ℝ := (∑ e : GraphArc D, |δ⁻¹ * (if e.src = i then c e else 0) + sk i e|) +
       |αk i| * (2 * (Fintype.card (GraphArc D) : ℝ))
     let R : ℝ := (L + Real.sqrt (L ^ 2 + 4 * σ * max 0 M)) / (2 * σ) + 1
     let S : Set (GraphArc D → ℝ) :=
@@ -280,38 +441,34 @@ theorem exists_isDistributedOTADMMSeqUncap {D : Digraph V} [DecidableRel D.Adj]
       have hlin_bound : -(L * N) ≤
           δ⁻¹ * localArcCost D c i u + αk i * negDiv D u i + (∑ e : GraphArc D, sk i e * u e) := by
         have h1 : δ⁻¹ * localArcCost D c i u + (∑ e : GraphArc D, sk i e * u e) =
-            ∑ e : GraphArc D, (δ⁻¹ * (if e.1.1 = i then c e else 0) + sk i e) * u e := by
+            ∑ e : GraphArc D, (δ⁻¹ * (if e.src = i then c e else 0) + sk i e) * u e := by
           simp only [localArcCost_def, Finset.mul_sum, ← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun e _ ↦ ?_
           split_ifs <;> ring
         have h1_abs : |δ⁻¹ * localArcCost D c i u + (∑ e : GraphArc D, sk i e * u e)| ≤
-            (∑ e : GraphArc D, |δ⁻¹ * (if e.1.1 = i then c e else 0) + sk i e|) * N := by
+            (∑ e : GraphArc D, |δ⁻¹ * (if e.src = i then c e else 0) + sk i e|) * N := by
           rw [h1]
-          calc |∑ e : GraphArc D, (δ⁻¹ * (if e.1.1 = i then c e else 0) + sk i e) * u e|
-              ≤ ∑ e : GraphArc D, |(δ⁻¹ * (if e.1.1 = i then c e else 0) + sk i e) * u e| :=
+          calc |∑ e : GraphArc D, (δ⁻¹ * (if e.src = i then c e else 0) + sk i e) * u e|
+              ≤ ∑ e : GraphArc D, |(δ⁻¹ * (if e.src = i then c e else 0) + sk i e) * u e| :=
                 Finset.abs_sum_le_sum_abs _ _
-            _ ≤ ∑ e : GraphArc D, |δ⁻¹ * (if e.1.1 = i then c e else 0) + sk i e| * N :=
+            _ ≤ ∑ e : GraphArc D, |δ⁻¹ * (if e.src = i then c e else 0) + sk i e| * N :=
                 Finset.sum_le_sum fun e _ ↦ by
                   rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hu_le_N e) (abs_nonneg _)
-            _ = (∑ e : GraphArc D, |δ⁻¹ * (if e.1.1 = i then c e else 0) + sk i e|) * N :=
+            _ = (∑ e : GraphArc D, |δ⁻¹ * (if e.src = i then c e else 0) + sk i e|) * N :=
                 (Finset.sum_mul _ _ _).symm
         have hdiv_abs : |negDiv D u i| ≤ 2 * (Fintype.card (GraphArc D) : ℝ) * N := by
           rw [negDiv_def]
-          have ha : |∑ e : GraphArc D, if e.1.1 = i then u e else 0| ≤
-              ∑ _ : GraphArc D, N :=
-            (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun e _ ↦ by
-              split_ifs
-              · exact hu_le_N e
-              · simp [N, Real.sqrt_nonneg])
-          have hb : |∑ e : GraphArc D, if e.1.2 = i then u e else 0| ≤
-              ∑ _ : GraphArc D, N :=
-            (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun e _ ↦ by
-              split_ifs
-              · exact hu_le_N e
-              · simp [N, Real.sqrt_nonneg])
-          simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at ha hb
-          have htri := abs_sub (∑ e : GraphArc D, if e.1.1 = i then u e else 0)
-            (∑ e : GraphArc D, if e.1.2 = i then u e else 0)
+          have hsum_abs (P : GraphArc D → Prop) [DecidablePred P] :
+              |∑ e : GraphArc D, if P e then u e else 0| ≤
+                (Fintype.card (GraphArc D) : ℝ) * N := by
+            have h1 : |∑ e : GraphArc D, if P e then u e else 0| ≤ ∑ _ : GraphArc D, N :=
+              (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun e _ ↦ by
+                split_ifs <;> [exact hu_le_N e; simp [N, Real.sqrt_nonneg]])
+            simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] using h1
+          have ha := hsum_abs (fun e ↦ e.src = i)
+          have hb := hsum_abs (fun e ↦ e.dst = i)
+          have htri := abs_sub (∑ e : GraphArc D, if e.src = i then u e else 0)
+            (∑ e : GraphArc D, if e.dst = i then u e else 0)
           linarith
         have h2_abs : |αk i * negDiv D u i| ≤
             |αk i| * (2 * (Fintype.card (GraphArc D) : ℝ)) * N := by
@@ -323,11 +480,10 @@ theorem exists_isDistributedOTADMMSeqUncap {D : Digraph V} [DecidableRel D.Adj]
             (∑ e : GraphArc D, sk i e * u e)| ≤ L * N := by
           have htri := abs_add_le
             (δ⁻¹ * localArcCost D c i u + (∑ e : GraphArc D, sk i e * u e)) (αk i * negDiv D u i)
-          have heq : δ⁻¹ * localArcCost D c i u + αk i * negDiv D u i +
+          rw [show δ⁻¹ * localArcCost D c i u + αk i * negDiv D u i +
               (∑ e : GraphArc D, sk i e * u e) =
-              (δ⁻¹ * localArcCost D c i u + (∑ e : GraphArc D, sk i e * u e)) +
-                αk i * negDiv D u i := by ring
-          rw [heq]
+            (δ⁻¹ * localArcCost D c i u + (∑ e : GraphArc D, sk i e * u e)) +
+              αk i * negDiv D u i by ring]
           dsimp only [L]
           nlinarith [htri, h1_abs, h2_abs]
         exact (abs_le.mp htot_abs).1
@@ -370,35 +526,24 @@ theorem exists_isDistributedOTADMMSeqUncap {D : Digraph V} [DecidableRel D.Adj]
         simpa [N, Real.sqrt_sq_eq_abs] using Real.sqrt_le_sqrt h1
       exact hu_le_N.trans hN_le
     have hπ₀_S : π₀ ∈ S := by
-      refine ⟨hπ₀.1, fun e _ ↦ ⟨hπ₀.1 e, ?_⟩⟩
-      simpa [abs_of_nonneg (hπ₀.1 e)] using hnorm_le_R π₀ le_rfl e
+      refine ⟨hπ₀.1, fun e _ ↦ ⟨hπ₀_nn e, ?_⟩⟩
+      simpa [abs_of_nonneg (hπ₀_nn e)] using hnorm_le_R π₀ le_rfl e
     obtain ⟨uStar, huStar_S, huStar_min⟩ := hS_comp.exists_isMinOn ⟨π₀, hπ₀_S⟩
       (Continuous.continuousOn
         (continuous_localPrimalSubprobObj D c ρ0 ρInf γ δ αk sk πk i))
     refine ⟨uStar, huStar_S.1, fun u hu ↦ ?_⟩
+    have hu_nn : ∀ e : GraphArc D, 0 ≤ u e := inNonnegBox_iff.mp hu
     by_cases hfu : f u ≤ M
-    · refine huStar_min ⟨hu, fun e _ ↦ ⟨hu e, ?_⟩⟩
-      simpa [abs_of_nonneg (hu e)] using hnorm_le_R u hfu e
+    · refine huStar_min ⟨hu, fun e _ ↦ ⟨hu_nn e, ?_⟩⟩
+      simpa [abs_of_nonneg (hu_nn e)] using hnorm_le_R u hfu e
     · push Not at hfu
       exact (huStar_min hπ₀_S).trans hfu.le
-  let step : (V → GraphArc D → ℝ) × (V → ℝ) × (V → GraphArc D → ℝ) →
-      (V → GraphArc D → ℝ) × (V → ℝ) × (V → GraphArc D → ℝ) := fun st ↦
-    let πNext : V → GraphArc D → ℝ := fun i ↦
-      Classical.choose (hex_step st.2.1 st.2.2 st.1 i)
-    let αNext : V → ℝ := fun i ↦ st.2.1 i + (negDiv D (πNext i) i - netDemand ρ0 ρInf i)
-    let sNext : V → GraphArc D → ℝ := fun i e ↦
-      st.2.2 i e + (1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, (πNext i e - πNext j e)
-    (πNext, αNext, sNext)
-  let seq : ℕ → (V → GraphArc D → ℝ) × (V → ℝ) × (V → GraphArc D → ℝ) :=
-    Nat.rec (0, 0, 0) (fun _ st ↦ step st)
-  refine ⟨fun k ↦ (seq k).1, fun k ↦ (seq k).2.1, fun k ↦ (seq k).2.2, rfl, rfl, rfl, fun k ↦ ?_⟩
-  refine ⟨fun i ↦ (Classical.choose_spec (hex_step (seq k).2.1 (seq k).2.2 (seq k).1 i)).1,
-    fun i u hu ↦ (Classical.choose_spec (hex_step (seq k).2.1 (seq k).2.2 (seq k).1 i)).2 u hu,
-    fun _ ↦ rfl, fun _ _ ↦ rfl⟩
+  exact exists_isDistributedADMMSeq_of_step D ρ0 ρInf InNonnegBox
+    (localPrimalSubprobObj D c ρ0 ρInf γ δ) hex_step
 
 end DistributedAlgorithm
 
-/-! ### 2. Two-Block ADMM Reformulation (`\eqref{D.OT}`–`\eqref{ss}`) -/
+/-! ### 2. Two-Block ADMM Reformulation (Eqs. `(9)`–`(19)`) -/
 
 section TwoBlockReformulation
 
@@ -406,21 +551,47 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Canonical orientation of undirected neighbor pairs $\{i, j\}$ ($i \ne j$,
 $(i, j) \in \mathcal{A}$ or $(j, i) \in \mathcal{A}$) indexing the consensus auxiliary variables
-$\boldsymbol{z}^{ij}$ in Eq. `\eqref{D.OT}`. -/
-abbrev UndirArc (D : Digraph V) :=
-  {p : V × V //
-    Fintype.equivFin V p.1 < Fintype.equivFin V p.2 ∧ (D.Adj p.1 p.2 ∨ D.Adj p.2 p.1)}
+$\boldsymbol{z}^{ij}$ in Eq. `(9)`. -/
+@[ext]
+structure UndirArc (D : Digraph V) where
+  /-- First endpoint $i$ of the canonical undirected pair $\{i, j\}$. -/
+  fst : V
+  /-- Second endpoint $j$ of the canonical undirected pair $\{i, j\}$. -/
+  snd : V
+  /-- Canonical vertex-ordering witness `Fintype.equivFin V fst < Fintype.equivFin V snd`. -/
+  lt : Fintype.equivFin V fst < Fintype.equivFin V snd
+  /-- Symmetric adjacency proof `D.Adj fst snd ∨ D.Adj snd fst`. -/
+  adj : D.Adj fst snd ∨ D.Adj snd fst
 
-noncomputable instance instFintypeUndirArc (D : Digraph V) : Fintype (UndirArc D) := by
-  classical exact Subtype.fintype _
+/-- Decidable equality on canonical undirected neighbor pairs `UndirArc D`. -/
+instance instDecidableEqUndirArc (D : Digraph V) : DecidableEq (UndirArc D) :=
+  fun a b ↦
+    if h1 : a.fst = b.fst then
+      if h2 : a.snd = b.snd then
+        isTrue (UndirArc.ext h1 h2)
+      else isFalse (fun h ↦ h2 (congrArg UndirArc.snd h))
+    else isFalse (fun h ↦ h1 (congrArg UndirArc.fst h))
+
+/-- Scoped `Fintype` instance on canonical undirected neighbor pairs `UndirArc D`. -/
+noncomputable scoped instance instFintypeUndirArc (D : Digraph V) : Fintype (UndirArc D) := by
+  classical
+  exact Fintype.ofEquiv
+    {p : V × V //
+      Fintype.equivFin V p.1 < Fintype.equivFin V p.2 ∧ (D.Adj p.1 p.2 ∨ D.Adj p.2 p.1)}
+    { toFun := fun p ↦ ⟨p.1.1, p.1.2, p.2.1, p.2.2⟩
+      invFun := fun p ↦ ⟨(p.fst, p.snd), p.lt, p.adj⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
+
+open scoped Papers.arxiv_2410_05509
 
 /-- Splitting a sum over $j \in N^+(i) \cup N^-(i)$ into outgoing and incoming incidences of
 `UndirArc D` on any loopless digraph (`Std.Irrefl D.Adj`). -/
 theorem sum_undirNeighbors_eq (D : Digraph V) [DecidableRel D.Adj] [Std.Irrefl D.Adj]
     (i : V) (f : V → ℝ) :
     ∑ j ∈ undirNeighbors D i, f j =
-      (∑ p : UndirArc D, if p.1.1 = i then f p.1.2 else 0) +
-        (∑ p : UndirArc D, if p.1.2 = i then f p.1.1 else 0) := by
+      (∑ p : UndirArc D, if p.fst = i then f p.snd else 0) +
+        (∑ p : UndirArc D, if p.snd = i then f p.fst else 0) := by
   classical
   let eV := Fintype.equivFin V
   have hdisj : Disjoint
@@ -444,37 +615,37 @@ theorem sum_undirNeighbors_eq (D : Digraph V) [DecidableRel D.Adj] [Std.Irrefl D
       · exact False.elim (hne (eV.injective heq))
       · exact Or.inr ⟨hj, hgt⟩
     · rintro (⟨hj, _⟩ | ⟨hj, _⟩) <;> exact hj
-  have h1 : (∑ p : UndirArc D, if p.1.1 = i then f p.1.2 else 0) =
+  have h1 : (∑ p : UndirArc D, if p.fst = i then f p.snd else 0) =
       ∑ j ∈ (undirNeighbors D i).filter (fun j ↦ eV i < eV j), f j := by
     rw [← Finset.sum_filter]
-    refine Finset.sum_bij (fun p _ ↦ p.1.2) ?_ ?_ ?_ ?_
+    refine Finset.sum_bij (fun p _ ↦ p.snd) ?_ ?_ ?_ ?_
     · intro p hp
       obtain ⟨_, hp_eq⟩ := Finset.mem_filter.mp hp
       rw [Finset.mem_filter, mem_undirNeighbors_iff]
-      exact ⟨hp_eq ▸ p.2.2, hp_eq ▸ p.2.1⟩
+      exact ⟨hp_eq ▸ p.adj, hp_eq ▸ p.lt⟩
     · intro p₁ hp₁ p₂ hp₂ h12
       obtain ⟨_, hp₁_eq⟩ := Finset.mem_filter.mp hp₁
       obtain ⟨_, hp₂_eq⟩ := Finset.mem_filter.mp hp₂
-      exact Subtype.ext (Prod.ext (hp₁_eq.trans hp₂_eq.symm) h12)
+      exact UndirArc.ext (hp₁_eq.trans hp₂_eq.symm) h12
     · intro j hj
       rw [Finset.mem_filter, mem_undirNeighbors_iff] at hj
-      refine ⟨⟨(i, j), hj.2, hj.1⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
+      refine ⟨⟨i, j, hj.2, hj.1⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
     · intro _ _; rfl
-  have h2 : (∑ p : UndirArc D, if p.1.2 = i then f p.1.1 else 0) =
+  have h2 : (∑ p : UndirArc D, if p.snd = i then f p.fst else 0) =
       ∑ j ∈ (undirNeighbors D i).filter (fun j ↦ eV j < eV i), f j := by
     rw [← Finset.sum_filter]
-    refine Finset.sum_bij (fun p _ ↦ p.1.1) ?_ ?_ ?_ ?_
+    refine Finset.sum_bij (fun p _ ↦ p.fst) ?_ ?_ ?_ ?_
     · intro p hp
       obtain ⟨_, hp_eq⟩ := Finset.mem_filter.mp hp
       rw [Finset.mem_filter, mem_undirNeighbors_iff]
-      exact ⟨Or.symm (hp_eq ▸ p.2.2), hp_eq ▸ p.2.1⟩
+      exact ⟨Or.symm (hp_eq ▸ p.adj), hp_eq ▸ p.lt⟩
     · intro p₁ hp₁ p₂ hp₂ h12
       obtain ⟨_, hp₁_eq⟩ := Finset.mem_filter.mp hp₁
       obtain ⟨_, hp₂_eq⟩ := Finset.mem_filter.mp hp₂
-      exact Subtype.ext (Prod.ext h12 (hp₁_eq.trans hp₂_eq.symm))
+      exact UndirArc.ext h12 (hp₁_eq.trans hp₂_eq.symm)
     · intro j hj
       rw [Finset.mem_filter, mem_undirNeighbors_iff] at hj
-      refine ⟨⟨(j, i), hj.2, Or.symm hj.1⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
+      refine ⟨⟨j, i, hj.2, Or.symm hj.1⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
     · intro _ _; rfl
   rw [hunion, Finset.sum_union hdisj, h1, h2]
 
@@ -503,8 +674,8 @@ noncomputable def otCouplingB₁ (D : Digraph V) [DecidableRel D.Adj] :
     { toFun := fun x ↦ WithLp.toLp 2 fun r ↦
         match r with
         | Sum.inl i => negDiv D (fun e ↦ x.ofLp (i, e)) i
-        | Sum.inr (Sum.inl pe) => x.ofLp (pe.1.1.1, pe.2)
-        | Sum.inr (Sum.inr pe) => x.ofLp (pe.1.1.2, pe.2)
+        | Sum.inr (Sum.inl pe) => x.ofLp (pe.1.fst, pe.2)
+        | Sum.inr (Sum.inr pe) => x.ofLp (pe.1.snd, pe.2)
       map_add' := fun x y ↦ by
         ext r
         rcases r with i | (pe | pe)
@@ -521,17 +692,20 @@ noncomputable def otCouplingB₁ (D : Digraph V) [DecidableRel D.Adj] :
 @[simp]
 theorem otCouplingB₁_apply_inl (D : Digraph V) [DecidableRel D.Adj]
     (x : OTBlockOne D) (i : V) :
-    (otCouplingB₁ D x).ofLp (Sum.inl i) = negDiv D (fun e ↦ x.ofLp (i, e)) i := rfl
+    (otCouplingB₁ D x).ofLp (Sum.inl i) = negDiv D (fun e ↦ x.ofLp (i, e)) i := by
+  delta otCouplingB₁; rfl
 
 @[simp]
 theorem otCouplingB₁_apply_inr_inl (D : Digraph V) [DecidableRel D.Adj]
     (x : OTBlockOne D) (pe : UndirArc D × GraphArc D) :
-    (otCouplingB₁ D x).ofLp (Sum.inr (Sum.inl pe)) = x.ofLp (pe.1.1.1, pe.2) := rfl
+    (otCouplingB₁ D x).ofLp (Sum.inr (Sum.inl pe)) = x.ofLp (pe.1.fst, pe.2) := by
+  delta otCouplingB₁; rfl
 
 @[simp]
 theorem otCouplingB₁_apply_inr_inr (D : Digraph V) [DecidableRel D.Adj]
     (x : OTBlockOne D) (pe : UndirArc D × GraphArc D) :
-    (otCouplingB₁ D x).ofLp (Sum.inr (Sum.inr pe)) = x.ofLp (pe.1.1.2, pe.2) := rfl
+    (otCouplingB₁ D x).ofLp (Sum.inr (Sum.inr pe)) = x.ofLp (pe.1.snd, pe.2) := by
+  delta otCouplingB₁; rfl
 
 /-- Continuous linear coupling map $B_2 : E_2 \to F$ sending $(\boldsymbol{z}^p)$ to
 $(0, (-\boldsymbol{z}^p)_p, (-\boldsymbol{z}^p)_p)$. -/
@@ -557,19 +731,21 @@ omit [DecidableEq V] in
 @[simp]
 theorem otCouplingB₂_apply_inl (D : Digraph V) [DecidableRel D.Adj]
     (z : OTBlockTwo D) (i : V) :
-    (otCouplingB₂ D z).ofLp (Sum.inl i) = 0 := rfl
+    (otCouplingB₂ D z).ofLp (Sum.inl i) = 0 := by delta otCouplingB₂; rfl
 
 omit [DecidableEq V] in
 @[simp]
 theorem otCouplingB₂_apply_inr_inl (D : Digraph V) [DecidableRel D.Adj]
     (z : OTBlockTwo D) (pe : UndirArc D × GraphArc D) :
-    (otCouplingB₂ D z).ofLp (Sum.inr (Sum.inl pe)) = -z.ofLp pe := rfl
+    (otCouplingB₂ D z).ofLp (Sum.inr (Sum.inl pe)) = -z.ofLp pe := by
+  delta otCouplingB₂; rfl
 
 omit [DecidableEq V] in
 @[simp]
 theorem otCouplingB₂_apply_inr_inr (D : Digraph V) [DecidableRel D.Adj]
     (z : OTBlockTwo D) (pe : UndirArc D × GraphArc D) :
-    (otCouplingB₂ D z).ofLp (Sum.inr (Sum.inr pe)) = -z.ofLp pe := rfl
+    (otCouplingB₂ D z).ofLp (Sum.inr (Sum.inr pe)) = -z.ofLp pe := by
+  delta otCouplingB₂; rfl
 
 /-- Right-hand side vector $b = (\boldsymbol{\rho}^0 - \boldsymbol{\rho}^\infty, 0, 0) \in F$
 of the linear coupling constraint $B_1 \boldsymbol{\pi} + B_2 \boldsymbol{z} = b$. -/
@@ -584,13 +760,15 @@ omit [DecidableEq V] in
 @[simp]
 theorem otCouplingRhs_apply_inl (D : Digraph V)
     (ρ0 ρInf : V → ℝ) (i : V) :
-    (otCouplingRhs D ρ0 ρInf).ofLp (Sum.inl i) = netDemand ρ0 ρInf i := rfl
+    (otCouplingRhs D ρ0 ρInf).ofLp (Sum.inl i) = netDemand ρ0 ρInf i := by
+  delta otCouplingRhs; rfl
 
 omit [DecidableEq V] in
 @[simp]
 theorem otCouplingRhs_apply_inr (D : Digraph V)
     (ρ0 ρInf : V → ℝ) (r : (UndirArc D × GraphArc D) ⊕ (UndirArc D × GraphArc D)) :
-    (otCouplingRhs D ρ0 ρInf).ofLp (Sum.inr r) = 0 := rfl
+    (otCouplingRhs D ρ0 ρInf).ofLp (Sum.inr r) = 0 := by
+  delta otCouplingRhs; rfl
 
 /-- Convert a local primal family $(\boldsymbol{\pi}^i)_{i \in V}$ into `OTBlockOne D`. -/
 noncomputable def toOTBlockOne {D : Digraph V}
@@ -601,7 +779,7 @@ omit [Fintype V] [DecidableEq V] in
 @[simp]
 theorem toOTBlockOne_apply {D : Digraph V}
     (π : V → GraphArc D → ℝ) (ie : V × GraphArc D) :
-    (toOTBlockOne π).ofLp ie = π ie.1 ie.2 := rfl
+    (toOTBlockOne π).ofLp ie = π ie.1 ie.2 := by delta toOTBlockOne; rfl
 
 /-- Convert an `OTBlockOne D` vector back to a local primal family
 $(\boldsymbol{\pi}^i)_{i \in V}$. -/
@@ -613,17 +791,21 @@ omit [Fintype V] [DecidableEq V] in
 @[simp]
 theorem ofOTBlockOne_apply {D : Digraph V}
     (x : OTBlockOne D) (i : V) (e : GraphArc D) :
-    ofOTBlockOne x i e = x.ofLp (i, e) := rfl
+    ofOTBlockOne x i e = x.ofLp (i, e) := by
+  delta ofOTBlockOne
+  exact (rfl : x.ofLp (i, e) = _)
 
 omit [Fintype V] [DecidableEq V] in
 @[simp]
 theorem ofOTBlockOne_toOTBlockOne {D : Digraph V}
-    (π : V → GraphArc D → ℝ) : ofOTBlockOne (toOTBlockOne π) = π := rfl
+    (π : V → GraphArc D → ℝ) : ofOTBlockOne (toOTBlockOne π) = π := by
+  delta ofOTBlockOne toOTBlockOne; rfl
 
 omit [Fintype V] [DecidableEq V] in
 @[simp]
 theorem toOTBlockOne_ofOTBlockOne {D : Digraph V}
-    (x : OTBlockOne D) : toOTBlockOne (ofOTBlockOne x) = x := rfl
+    (x : OTBlockOne D) : toOTBlockOne (ofOTBlockOne x) = x := by
+  delta toOTBlockOne ofOTBlockOne; rfl
 
 omit [DecidableEq V] in
 private lemma inner_otDualSpace {D : Digraph V} [DecidableRel D.Adj]
@@ -649,15 +831,15 @@ private lemma norm_sq_otDualSpace {D : Digraph V} [DecidableRel D.Adj]
   simp only [sq]
 
 private lemma twoBlockADMM_of_local_steps {D : Digraph V} [DecidableRel D.Adj]
-    [Std.Irrefl D.Adj] {c : GraphArc D → ℝ} {ρ0 ρInf : V → ℝ} {γ δ : ℝ} (hδ : 0 < δ)
+    [Std.Irrefl D.Adj] (f : V → (GraphArc D → ℝ) → ℝ) {ρ0 ρInf : V → ℝ} {γ δ : ℝ} (hδ : 0 < δ)
     {Ω₁ : Set (OTBlockOne D)}
     {π : ℕ → V → GraphArc D → ℝ} {α : ℕ → V → ℝ} {s : ℕ → V → GraphArc D → ℝ}
     (hs0 : s 0 = 0)
     (hstep : ∀ k : ℕ,
       toOTBlockOne (π (k + 1)) ∈ Ω₁ ∧
       (∀ u ∈ Ω₁, ∀ i : V,
-        localPrimalSubprobObj D c ρ0 ρInf γ δ (α k) (s k) (π k) i (π (k + 1) i) ≤
-          localPrimalSubprobObj D c ρ0 ρInf γ δ (α k) (s k) (π k) i (ofOTBlockOne u i)) ∧
+        localConsensusSubprobObj D f ρ0 ρInf γ δ (α k) (s k) (π k) i (π (k + 1) i) ≤
+          localConsensusSubprobObj D f ρ0 ρInf γ δ (α k) (s k) (π k) i (ofOTBlockOne u i)) ∧
       (∀ i : V, α (k + 1) i = α k i + (negDiv D (π (k + 1) i) i - netDemand ρ0 ρInf i)) ∧
       (∀ i : V, ∀ e : GraphArc D,
         s (k + 1) i e =
@@ -666,21 +848,21 @@ private lemma twoBlockADMM_of_local_steps {D : Digraph V} [DecidableRel D.Adj]
       (∀ k : ℕ, ∀ i : V, (lam k).ofLp (Sum.inl i) = δ * α k i) ∧
       (∀ k : ℕ, ∀ i : V, ∀ e : GraphArc D,
         δ * s k i e =
-          (∑ p : UndirArc D, if p.1.1 = i then (lam k).ofLp (Sum.inr (Sum.inl (p, e))) else 0) +
-            (∑ p : UndirArc D, if p.1.2 = i then (lam k).ofLp (Sum.inr (Sum.inr (p, e))) else 0)) ∧
+          (∑ p : UndirArc D, if p.fst = i then (lam k).ofLp (Sum.inr (Sum.inl (p, e))) else 0) +
+            (∑ p : UndirArc D, if p.snd = i then (lam k).ofLp (Sum.inr (Sum.inr (p, e))) else 0)) ∧
       IsTwoBlockADMMSeq
         Ω₁ Set.univ
-        (fun x : OTBlockOne D ↦ regDecentralizedObj D c γ (ofOTBlockOne x))
+        (fun x : OTBlockOne D ↦ regConsensusObj D f γ (ofOTBlockOne x))
         (fun _ : OTBlockTwo D ↦ 0)
         (otCouplingB₁ D) (otCouplingB₂ D) (otCouplingRhs D ρ0 ρInf) δ
         (fun k ↦ toOTBlockOne (π k)) z lam := by
   let z : ℕ → OTBlockTwo D := fun k ↦
     WithLp.toLp 2 fun pe : UndirArc D × GraphArc D ↦
-      (1 / 2 : ℝ) * (π k pe.1.1.1 pe.2 + π k pe.1.1.2 pe.2)
+      (1 / 2 : ℝ) * (π k pe.1.fst pe.2 + π k pe.1.snd pe.2)
   let β : ℕ → UndirArc D → GraphArc D → ℝ :=
-    Nat.rec 0 fun k βk p e ↦ βk p e + (δ / 2) * (π (k + 1) p.1.1 e - π (k + 1) p.1.2 e)
+    Nat.rec 0 fun k βk p e ↦ βk p e + (δ / 2) * (π (k + 1) p.fst e - π (k + 1) p.snd e)
   let θ : ℕ → UndirArc D → GraphArc D → ℝ :=
-    Nat.rec 0 fun k θk p e ↦ θk p e - (δ / 2) * (π (k + 1) p.1.1 e - π (k + 1) p.1.2 e)
+    Nat.rec 0 fun k θk p e ↦ θk p e - (δ / 2) * (π (k + 1) p.fst e - π (k + 1) p.snd e)
   let lam : ℕ → OTDualSpace D := fun k ↦
     WithLp.toLp 2 fun r ↦
       match r with
@@ -697,8 +879,8 @@ private lemma twoBlockADMM_of_local_steps {D : Digraph V} [DecidableRel D.Adj]
       linarith [ih p e]
   have hs_rel : ∀ k : ℕ, ∀ i : V, ∀ e : GraphArc D,
       δ * s k i e =
-        (∑ p : UndirArc D, if p.1.1 = i then β k p e else 0) +
-          (∑ p : UndirArc D, if p.1.2 = i then θ k p e else 0) := by
+        (∑ p : UndirArc D, if p.fst = i then β k p e else 0) +
+          (∑ p : UndirArc D, if p.snd = i then θ k p e else 0) := by
     intro k
     induction k with
     | zero => intro i e; simp [hs0, β, θ]
@@ -708,51 +890,46 @@ private lemma twoBlockADMM_of_local_steps {D : Digraph V} [DecidableRel D.Adj]
       rw [hs_succ i e, mul_add]
       have hsum_nb : δ * ((1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i,
             (π (k + 1) i e - π (k + 1) j e)) =
-          (∑ p : UndirArc D, if p.1.1 = i then
-              (δ / 2) * (π (k + 1) p.1.1 e - π (k + 1) p.1.2 e) else 0) +
-            (∑ p : UndirArc D, if p.1.2 = i then
-              -((δ / 2) * (π (k + 1) p.1.1 e - π (k + 1) p.1.2 e)) else 0) := by
+          (∑ p : UndirArc D, if p.fst = i then
+              (δ / 2) * (π (k + 1) p.fst e - π (k + 1) p.snd e) else 0) +
+            (∑ p : UndirArc D, if p.snd = i then
+              -((δ / 2) * (π (k + 1) p.fst e - π (k + 1) p.snd e)) else 0) := by
         rw [sum_undirNeighbors_eq D i (fun j ↦ π (k + 1) i e - π (k + 1) j e)]
-        have ha : (δ / 2) * (∑ p : UndirArc D, if p.1.1 = i then
-              (π (k + 1) i e - π (k + 1) p.1.2 e) else 0) =
-            ∑ p : UndirArc D, if p.1.1 = i then
-              (δ / 2) * (π (k + 1) p.1.1 e - π (k + 1) p.1.2 e) else 0 := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun p _ ↦ ?_
-          split_ifs with hp
-          · rw [hp]
-          · simp
-        have hb : (δ / 2) * (∑ p : UndirArc D, if p.1.2 = i then
-              (π (k + 1) i e - π (k + 1) p.1.1 e) else 0) =
-            ∑ p : UndirArc D, if p.1.2 = i then
-              -((δ / 2) * (π (k + 1) p.1.1 e - π (k + 1) p.1.2 e)) else 0 := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun p _ ↦ ?_
+        have ha : (δ / 2) * (∑ p : UndirArc D, if p.fst = i then
+              (π (k + 1) i e - π (k + 1) p.snd e) else 0) =
+            ∑ p : UndirArc D, if p.fst = i then
+              (δ / 2) * (π (k + 1) p.fst e - π (k + 1) p.snd e) else 0 := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun p _ ↦ ?_
+          split_ifs with hp <;> [rw [hp]; simp]
+        have hb : (δ / 2) * (∑ p : UndirArc D, if p.snd = i then
+              (π (k + 1) i e - π (k + 1) p.fst e) else 0) =
+            ∑ p : UndirArc D, if p.snd = i then
+              -((δ / 2) * (π (k + 1) p.fst e - π (k + 1) p.snd e)) else 0 := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun p _ ↦ ?_
           split_ifs with hp
           · rw [hp]; ring
           · simp
         linarith
       have hsum_θ :
-          (∑ p : UndirArc D, if p.1.2 = i then
-            θ k p e - (δ / 2) * (π (k + 1) p.1.1 e - π (k + 1) p.1.2 e) else 0) =
-          (∑ p : UndirArc D, if p.1.2 = i then θ k p e else 0) +
-            (∑ p : UndirArc D, if p.1.2 = i then
-              -((δ / 2) * (π (k + 1) p.1.1 e - π (k + 1) p.1.2 e)) else 0) := by
+          (∑ p : UndirArc D, if p.snd = i then
+            θ k p e - (δ / 2) * (π (k + 1) p.fst e - π (k + 1) p.snd e) else 0) =
+          (∑ p : UndirArc D, if p.snd = i then θ k p e else 0) +
+            (∑ p : UndirArc D, if p.snd = i then
+              -((δ / 2) * (π (k + 1) p.fst e - π (k + 1) p.snd e)) else 0) := by
         rw [← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl fun p _ ↦ ?_
-        split_ifs <;> ring
+        exact Finset.sum_congr rfl fun p _ ↦ by split_ifs <;> ring
       simp only [β, θ, ite_add_zero, Finset.sum_add_distrib, hsum_θ]
       linarith [ih i e, hsum_nb]
-  refine ⟨z, lam, fun _ _ ↦ rfl, hs_rel, fun k ↦ ?_⟩
+  refine ⟨z, lam, fun _ _ ↦ rfl, hs_rel, isTwoBlockADMMSeq_iff.mpr fun k ↦ ?_⟩
   obtain ⟨hbox_k1, hmin_k1, hα_k1, _⟩ := hstep k
   refine ⟨hbox_k1, fun u hu ↦ ?_, trivial, fun v _ ↦ ?_, ?_⟩
   · have hlin_split : ∀ (x : V → GraphArc D → ℝ),
         twoBlockAugLagrangian
-          (fun w : OTBlockOne D ↦ regDecentralizedObj D c γ (ofOTBlockOne w))
+          (fun w : OTBlockOne D ↦ regConsensusObj D f γ (ofOTBlockOne w))
           (fun _ : OTBlockTwo D ↦ 0)
           (otCouplingB₁ D) (otCouplingB₂ D) (otCouplingRhs D ρ0 ρInf) δ
           (toOTBlockOne x) (z k) (lam k) -
-        δ * ∑ i : V, localPrimalSubprobObj D c ρ0 ρInf γ δ (α k) (s k) (π k) i (x i) =
+        δ * ∑ i : V, localConsensusSubprobObj D f ρ0 ρInf γ δ (α k) (s k) (π k) i (x i) =
         -(δ * ∑ i : V, α k i * netDemand ρ0 ρInf i) := by
       intro x
       simp only [twoBlockAugLagrangian_apply, inner_otDualSpace, norm_sq_otDualSpace,
@@ -760,23 +937,23 @@ private lemma twoBlockADMM_of_local_steps {D : Digraph V} [DecidableRel D.Adj]
         otCouplingB₁_apply_inr_inr, otCouplingB₂_apply_inl, otCouplingB₂_apply_inr_inl,
         otCouplingB₂_apply_inr_inr, otCouplingRhs_apply_inl, otCouplingRhs_apply_inr,
         toOTBlockOne_apply, add_zero, sub_zero, ofOTBlockOne_toOTBlockOne,
-        regDecentralizedObj_def, localPrimalSubprobObj, lam, z]
+        regConsensusObj_def, localConsensusSubprobObj, lam, z]
       have hsx : ∑ i : V, ∑ e : GraphArc D, (δ * s k i e) * x i e =
           (∑ p : UndirArc D, ∑ e : GraphArc D,
-            β k p e * (x p.1.1 e + -(1 / 2 * (π k p.1.1 e + π k p.1.2 e)))) +
+            β k p e * (x p.fst e + -(1 / 2 * (π k p.fst e + π k p.snd e)))) +
           (∑ p : UndirArc D, ∑ e : GraphArc D,
-            θ k p e * (x p.1.2 e + -(1 / 2 * (π k p.1.1 e + π k p.1.2 e)))) := by
+            θ k p e * (x p.snd e + -(1 / 2 * (π k p.fst e + π k p.snd e)))) := by
         have hstep_sum : ∑ i : V, ∑ e : GraphArc D, (δ * s k i e) * x i e =
-            (∑ p : UndirArc D, ∑ e : GraphArc D, β k p e * x p.1.1 e) +
-              (∑ p : UndirArc D, ∑ e : GraphArc D, θ k p e * x p.1.2 e) := by
+            (∑ p : UndirArc D, ∑ e : GraphArc D, β k p e * x p.fst e) +
+              (∑ p : UndirArc D, ∑ e : GraphArc D, θ k p e * x p.snd e) := by
           simp_rw [hs_rel k]
           have h1 : (∑ i : V, ∑ e : GraphArc D,
-              ((∑ p : UndirArc D, if p.1.1 = i then β k p e else 0) +
-                (∑ p : UndirArc D, if p.1.2 = i then θ k p e else 0)) * x i e) =
+              ((∑ p : UndirArc D, if p.fst = i then β k p e else 0) +
+                (∑ p : UndirArc D, if p.snd = i then θ k p e else 0)) * x i e) =
               (∑ p : UndirArc D, ∑ e : GraphArc D, ∑ i : V,
-                if p.1.1 = i then β k p e * x i e else 0) +
+                if p.fst = i then β k p e * x i e else 0) +
               (∑ p : UndirArc D, ∑ e : GraphArc D, ∑ i : V,
-                if p.1.2 = i then θ k p e * x i e else 0) := by
+                if p.snd = i then θ k p e * x i e else 0) := by
             simp only [add_mul, Finset.sum_add_distrib, Finset.sum_mul, ite_mul, zero_mul]
             exact congrArg₂ (· + ·)
               ((Finset.sum_comm).trans
@@ -785,47 +962,41 @@ private lemma twoBlockADMM_of_local_steps {D : Digraph V} [DecidableRel D.Adj]
                 ((Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm))
           rw [h1]
           have ha : (∑ p : UndirArc D, ∑ e : GraphArc D, ∑ i : V,
-                if p.1.1 = i then β k p e * x i e else 0) =
-              ∑ p : UndirArc D, ∑ e : GraphArc D, β k p e * x p.1.1 e := by
-            refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun e _ ↦ ?_
-            rw [Finset.sum_ite_eq]; simp
+                if p.fst = i then β k p e * x i e else 0) =
+              ∑ p : UndirArc D, ∑ e : GraphArc D, β k p e * x p.fst e :=
+            Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun e _ ↦ by
+              rw [Finset.sum_ite_eq]; simp
           have hb : (∑ p : UndirArc D, ∑ e : GraphArc D, ∑ i : V,
-                if p.1.2 = i then θ k p e * x i e else 0) =
-              ∑ p : UndirArc D, ∑ e : GraphArc D, θ k p e * x p.1.2 e := by
-            refine Finset.sum_congr rfl fun p _ ↦ ?_
-            refine Finset.sum_congr rfl fun e _ ↦ ?_
-            rw [Finset.sum_ite_eq]; simp
+                if p.snd = i then θ k p e * x i e else 0) =
+              ∑ p : UndirArc D, ∑ e : GraphArc D, θ k p e * x p.snd e :=
+            Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun e _ ↦ by
+              rw [Finset.sum_ite_eq]; simp
           exact congrArg₂ (· + ·) ha hb
         rw [hstep_sum]
         simp only [← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl fun p _ ↦ ?_
-        refine Finset.sum_congr rfl fun e _ ↦ ?_
-        have h0 := hβθ k p e
-        have hθ : θ k p e = -β k p e := by linarith
-        rw [hθ]
-        ring
+        refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun e _ ↦ ?_
+        have hθ : θ k p e = -β k p e := by linarith [hβθ k p e]
+        rw [hθ]; ring
       have hnbx : ∑ i : V, ∑ j ∈ undirNeighbors D i, ∑ e : GraphArc D,
             (x i e - (π k i e + π k j e) / 2) ^ 2 =
           (∑ p : UndirArc D, ∑ e : GraphArc D,
-            (x p.1.1 e + -(1 / 2 * (π k p.1.1 e + π k p.1.2 e))) ^ 2) +
+            (x p.fst e + -(1 / 2 * (π k p.fst e + π k p.snd e))) ^ 2) +
           (∑ p : UndirArc D, ∑ e : GraphArc D,
-            (x p.1.2 e + -(1 / 2 * (π k p.1.1 e + π k p.1.2 e))) ^ 2) := by
+            (x p.snd e + -(1 / 2 * (π k p.fst e + π k p.snd e))) ^ 2) := by
         have h1 : ∀ i : V, ∑ j ∈ undirNeighbors D i, ∑ e : GraphArc D,
               (x i e - (π k i e + π k j e) / 2) ^ 2 =
-            (∑ p : UndirArc D, if p.1.1 = i then ∑ e : GraphArc D,
-              (x p.1.1 e + -(1 / 2 * (π k p.1.1 e + π k p.1.2 e))) ^ 2 else 0) +
-            (∑ p : UndirArc D, if p.1.2 = i then ∑ e : GraphArc D,
-              (x p.1.2 e + -(1 / 2 * (π k p.1.1 e + π k p.1.2 e))) ^ 2 else 0) := by
+            (∑ p : UndirArc D, if p.fst = i then ∑ e : GraphArc D,
+              (x p.fst e + -(1 / 2 * (π k p.fst e + π k p.snd e))) ^ 2 else 0) +
+            (∑ p : UndirArc D, if p.snd = i then ∑ e : GraphArc D,
+              (x p.snd e + -(1 / 2 * (π k p.fst e + π k p.snd e))) ^ 2 else 0) := by
           intro i
           rw [sum_undirNeighbors_eq D i]
-          congr 1
-          · refine Finset.sum_congr rfl fun p _ ↦ ?_
-            split_ifs with hp
-            · rw [hp]; refine Finset.sum_congr rfl fun e _ ↦ by ring
+          congr 1 <;> refine Finset.sum_congr rfl fun p _ ↦ ?_
+          · split_ifs with hp
+            · rw [hp]; exact Finset.sum_congr rfl fun e _ ↦ by ring
             · rfl
-          · refine Finset.sum_congr rfl fun p _ ↦ ?_
-            split_ifs with hp
-            · rw [hp]; refine Finset.sum_congr rfl fun e _ ↦ by ring
+          · split_ifs with hp
+            · rw [hp]; exact Finset.sum_congr rfl fun e _ ↦ by ring
             · rfl
         simp_rw [h1, Finset.sum_add_distrib]
         exact congrArg₂ (· + ·)
@@ -837,27 +1008,16 @@ private lemma twoBlockADMM_of_local_steps {D : Digraph V} [DecidableRel D.Adj]
         Finset.mul_sum (a := δ), Finset.mul_sum (a := δ)]
       simp only [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
-      have hloc_cancel : δ * (δ⁻¹ * localArcCost D c i (x i)) = localArcCost D c i (x i) := by
-        field_simp [hδ.ne']
-      have hquad_cancel : δ * ((δ⁻¹ * γ / 2) * ∑ e : GraphArc D, (x i e) ^ 2) =
-          (γ / 2) * ∑ e : GraphArc D, (x i e) ^ 2 := by
-        field_simp [hδ.ne']
       have hs_inner : δ * (∑ e : GraphArc D, s k i e * x i e) =
           ∑ e : GraphArc D, (δ * s k i e) * x i e := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun _ _ ↦ by ring
-      have hnb_cancel : δ * ((1 / 2 : ℝ) * ∑ j ∈ undirNeighbors D i, ∑ e : GraphArc D,
-            (x i e - (π k i e + π k j e) / 2) ^ 2) =
-          (δ / 2) * ∑ j ∈ undirNeighbors D i, ∑ e : GraphArc D,
-            (x i e - (π k i e + π k j e) / 2) ^ 2 := by
-        ring
-      linarith [hloc_cancel, hquad_cancel, hs_inner, hnb_cancel]
+        rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+      simp only [mul_add]; rw [← hs_inner]; field_simp [hδ.ne']; ring
     have hw_u := hlin_split (ofOTBlockOne u)
     rw [toOTBlockOne_ofOTBlockOne] at hw_u
     have hw_π := hlin_split (π (k + 1))
     have hdiff_nn : 0 ≤ δ * ∑ i : V,
-        (localPrimalSubprobObj D c ρ0 ρInf γ δ (α k) (s k) (π k) i (ofOTBlockOne u i) -
-          localPrimalSubprobObj D c ρ0 ρInf γ δ (α k) (s k) (π k) i (π (k + 1) i)) :=
+        (localConsensusSubprobObj D f ρ0 ρInf γ δ (α k) (s k) (π k) i (ofOTBlockOne u i) -
+          localConsensusSubprobObj D f ρ0 ρInf γ δ (α k) (s k) (π k) i (π (k + 1) i)) :=
       mul_nonneg hδ.le (Finset.sum_nonneg fun i _ ↦ sub_nonneg.mpr (hmin_k1 u hu i))
     rw [Finset.sum_sub_distrib, mul_sub] at hdiff_nn
     linarith
@@ -867,53 +1027,52 @@ private lemma twoBlockADMM_of_local_steps {D : Digraph V} [DecidableRel D.Adj]
       otCouplingB₂_apply_inr_inr, otCouplingRhs_apply_inl, otCouplingRhs_apply_inr,
       toOTBlockOne_apply, add_zero, sub_zero, lam, z]
     have hz_diff : (∑ p : UndirArc D, ∑ e : GraphArc D,
-          β k p e * (π (k + 1) p.1.1 e + -v.ofLp (p, e))) +
+          β k p e * (π (k + 1) p.fst e + -v.ofLp (p, e))) +
         (∑ p : UndirArc D, ∑ e : GraphArc D,
-          θ k p e * (π (k + 1) p.1.2 e + -v.ofLp (p, e))) +
+          θ k p e * (π (k + 1) p.snd e + -v.ofLp (p, e))) +
         (δ / 2) * ((∑ p : UndirArc D, ∑ e : GraphArc D,
-            (π (k + 1) p.1.1 e + -v.ofLp (p, e)) ^ 2) +
+            (π (k + 1) p.fst e + -v.ofLp (p, e)) ^ 2) +
           (∑ p : UndirArc D, ∑ e : GraphArc D,
-            (π (k + 1) p.1.2 e + -v.ofLp (p, e)) ^ 2)) -
+            (π (k + 1) p.snd e + -v.ofLp (p, e)) ^ 2)) -
         ((∑ p : UndirArc D, ∑ e : GraphArc D,
             β k p e *
-              (π (k + 1) p.1.1 e + -(1 / 2 * (π (k + 1) p.1.1 e + π (k + 1) p.1.2 e)))) +
+              (π (k + 1) p.fst e + -(1 / 2 * (π (k + 1) p.fst e + π (k + 1) p.snd e)))) +
           (∑ p : UndirArc D, ∑ e : GraphArc D,
             θ k p e *
-              (π (k + 1) p.1.2 e + -(1 / 2 * (π (k + 1) p.1.1 e + π (k + 1) p.1.2 e)))) +
+              (π (k + 1) p.snd e + -(1 / 2 * (π (k + 1) p.fst e + π (k + 1) p.snd e)))) +
           (δ / 2) * ((∑ p : UndirArc D, ∑ e : GraphArc D,
-              (π (k + 1) p.1.1 e + -(1 / 2 * (π (k + 1) p.1.1 e + π (k + 1) p.1.2 e))) ^ 2) +
+              (π (k + 1) p.fst e + -(1 / 2 * (π (k + 1) p.fst e + π (k + 1) p.snd e))) ^ 2) +
             (∑ p : UndirArc D, ∑ e : GraphArc D,
-              (π (k + 1) p.1.2 e + -(1 / 2 * (π (k + 1) p.1.1 e + π (k + 1) p.1.2 e))) ^ 2))) =
+              (π (k + 1) p.snd e + -(1 / 2 * (π (k + 1) p.fst e + π (k + 1) p.snd e))) ^ 2))) =
         δ * ∑ p : UndirArc D, ∑ e : GraphArc D,
-          (v.ofLp (p, e) - (1 / 2) * (π (k + 1) p.1.1 e + π (k + 1) p.1.2 e)) ^ 2 := by
+          (v.ofLp (p, e) - (1 / 2) * (π (k + 1) p.fst e + π (k + 1) p.snd e)) ^ 2 := by
       simp only [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun p _ ↦ ?_
-      refine Finset.sum_congr rfl fun e _ ↦ ?_
-      have h0 := hβθ k p e
-      have hθ : θ k p e = -β k p e := by linarith
-      rw [hθ]
-      ring
+      refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun e _ ↦ ?_
+      rw [show θ k p e = -β k p e by linarith [hβθ k p e]]; ring
     have hz_nn : 0 ≤ δ * ∑ p : UndirArc D, ∑ e : GraphArc D,
-        (v.ofLp (p, e) - (1 / 2) * (π (k + 1) p.1.1 e + π (k + 1) p.1.2 e)) ^ 2 :=
+        (v.ofLp (p, e) - (1 / 2) * (π (k + 1) p.fst e + π (k + 1) p.snd e)) ^ 2 :=
       mul_nonneg hδ.le (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
     linarith
   · ext r
     rcases r with i | (pe | pe)
-    · simp only [lam, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply,
-        smul_eq_mul, otCouplingB₁_apply_inl, otCouplingB₂_apply_inl,
-        otCouplingRhs_apply_inl, toOTBlockOne_apply, add_zero, hα_k1 i]
-      ring
-    · simp only [lam, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply,
-        smul_eq_mul, β, z, otCouplingB₁_apply_inr_inl, otCouplingB₂_apply_inr_inl,
-        otCouplingRhs_apply_inr, toOTBlockOne_apply, sub_zero]
-      ring
-    · simp only [lam, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply,
-        smul_eq_mul, θ, z, otCouplingB₁_apply_inr_inr, otCouplingB₂_apply_inr_inr,
-        otCouplingRhs_apply_inr, toOTBlockOne_apply, sub_zero]
-      ring
+    · simp only [lam, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul,
+        otCouplingB₁_apply_inl, otCouplingB₂_apply_inl, otCouplingRhs_apply_inl,
+        toOTBlockOne_apply, add_zero, hα_k1 i]; ring
+    · simp only [lam, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, β, z,
+        otCouplingB₁_apply_inr_inl, otCouplingB₂_apply_inr_inl, otCouplingRhs_apply_inr,
+        toOTBlockOne_apply, sub_zero]; ring
+    · simp only [lam, PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul, θ, z,
+        otCouplingB₁_apply_inr_inr, otCouplingB₂_apply_inr_inr, otCouplingRhs_apply_inr,
+        toOTBlockOne_apply, sub_zero]; ring
+
+private lemma regDecentralizedObj_eq_regConsensusObj {D : Digraph V} [DecidableRel D.Adj]
+    (c : GraphArc D → ℝ) (γ : ℝ) :
+    regDecentralizedObj D c γ = regConsensusObj D (localArcCost D c) γ := by
+  ext π
+  rw [regDecentralizedObj_def, regConsensusObj_def]
 
 /-- Exact equivalence between the capacitated distributed ADMM sequence `(π, α, s)` of
-Eqs. `\eqref{iterate1}`–`\eqref{iterate3}` and `IsTwoBlockADMMSeq` on
+Eqs. `(7a)`–`(7c)` and `IsTwoBlockADMMSeq` on
 `(OTBlockOne D, OTBlockTwo D, OTDualSpace D)`. -/
 theorem toTwoBlockADMMSeq_of_isDistributedOTADMMSeq {D : Digraph V} [DecidableRel D.Adj]
     [Std.Irrefl D.Adj] {c : GraphArc D → ℝ} {ρ0 ρInf : V → ℝ} {πCap : GraphArc D → ℝ}
@@ -924,21 +1083,22 @@ theorem toTwoBlockADMMSeq_of_isDistributedOTADMMSeq {D : Digraph V} [DecidableRe
       (∀ k : ℕ, ∀ i : V, (lam k).ofLp (Sum.inl i) = δ * α k i) ∧
       (∀ k : ℕ, ∀ i : V, ∀ e : GraphArc D,
         δ * s k i e =
-          (∑ p : UndirArc D, if p.1.1 = i then (lam k).ofLp (Sum.inr (Sum.inl (p, e))) else 0) +
-            (∑ p : UndirArc D, if p.1.2 = i then (lam k).ofLp (Sum.inr (Sum.inr (p, e))) else 0)) ∧
+          (∑ p : UndirArc D, if p.fst = i then (lam k).ofLp (Sum.inr (Sum.inl (p, e))) else 0) +
+            (∑ p : UndirArc D, if p.snd = i then (lam k).ofLp (Sum.inr (Sum.inr (p, e))) else 0)) ∧
       IsTwoBlockADMMSeq
         {x : OTBlockOne D | ∀ i : V, InCapBox πCap (ofOTBlockOne x i)}
         Set.univ
         (fun x : OTBlockOne D ↦ regDecentralizedObj D c γ (ofOTBlockOne x))
         (fun _ : OTBlockTwo D ↦ 0)
         (otCouplingB₁ D) (otCouplingB₂ D) (otCouplingRhs D ρ0 ρInf) δ
-        (fun k ↦ toOTBlockOne (π k)) z lam :=
-  twoBlockADMM_of_local_steps hδ hSeq.2.2.1 fun k ↦
+        (fun k ↦ toOTBlockOne (π k)) z lam := by
+  rw [regDecentralizedObj_eq_regConsensusObj]
+  exact twoBlockADMM_of_local_steps (localArcCost D c) hδ hSeq.2.2.1 fun k ↦
     ⟨(hSeq.2.2.2 k).1, fun u hu i ↦ (hSeq.2.2.2 k).2.1 i (ofOTBlockOne u i) (hu i),
       (hSeq.2.2.2 k).2.2.1, (hSeq.2.2.2 k).2.2.2⟩
 
 /-- Exact equivalence between the uncapacitated distributed ADMM sequence `(π, α, s)` and
-`IsTwoBlockADMMSeq` (Remark III.2). -/
+`IsTwoBlockADMMSeq` (`Remark 3.4`). -/
 theorem toTwoBlockADMMSeq_of_isDistributedOTADMMSeqUncap {D : Digraph V} [DecidableRel D.Adj]
     [Std.Irrefl D.Adj] {c : GraphArc D → ℝ} {ρ0 ρInf : V → ℝ}
     {γ δ : ℝ} (hδ : 0 < δ)
@@ -948,41 +1108,87 @@ theorem toTwoBlockADMMSeq_of_isDistributedOTADMMSeqUncap {D : Digraph V} [Decida
       (∀ k : ℕ, ∀ i : V, (lam k).ofLp (Sum.inl i) = δ * α k i) ∧
       (∀ k : ℕ, ∀ i : V, ∀ e : GraphArc D,
         δ * s k i e =
-          (∑ p : UndirArc D, if p.1.1 = i then (lam k).ofLp (Sum.inr (Sum.inl (p, e))) else 0) +
-            (∑ p : UndirArc D, if p.1.2 = i then (lam k).ofLp (Sum.inr (Sum.inr (p, e))) else 0)) ∧
+          (∑ p : UndirArc D, if p.fst = i then (lam k).ofLp (Sum.inr (Sum.inl (p, e))) else 0) +
+            (∑ p : UndirArc D, if p.snd = i then (lam k).ofLp (Sum.inr (Sum.inr (p, e))) else 0)) ∧
       IsTwoBlockADMMSeq
         {x : OTBlockOne D | ∀ i : V, InNonnegBox (ofOTBlockOne x i)}
         Set.univ
         (fun x : OTBlockOne D ↦ regDecentralizedObj D c γ (ofOTBlockOne x))
         (fun _ : OTBlockTwo D ↦ 0)
         (otCouplingB₁ D) (otCouplingB₂ D) (otCouplingRhs D ρ0 ρInf) δ
-        (fun k ↦ toOTBlockOne (π k)) z lam :=
-  twoBlockADMM_of_local_steps hδ hSeq.2.2.1 fun k ↦
+        (fun k ↦ toOTBlockOne (π k)) z lam := by
+  rw [regDecentralizedObj_eq_regConsensusObj]
+  exact twoBlockADMM_of_local_steps (localArcCost D c) hδ hSeq.2.2.1 fun k ↦
     ⟨(hSeq.2.2.2 k).1, fun u hu i ↦ (hSeq.2.2.2 k).2.1 i (ofOTBlockOne u i) (hu i),
       (hSeq.2.2.2 k).2.2.1, (hSeq.2.2.2 k).2.2.2⟩
 
-private lemma convexOn_regDecentralizedObj_blockOne {D : Digraph V} [DecidableRel D.Adj]
-    (c : GraphArc D → ℝ) {γ : ℝ} (hγ : 0 ≤ γ) :
-    ConvexOn ℝ Set.univ (fun x : OTBlockOne D ↦ regDecentralizedObj D c γ (ofOTBlockOne x)) := by
+/-- Exact equivalence between a distributed consensus ADMM sequence for general local objectives
+$f_i$ (`Remark 3.5`) and `IsTwoBlockADMMSeq`. -/
+theorem toTwoBlockADMMSeq_of_isDistributedConsensusADMMSeq {D : Digraph V} [DecidableRel D.Adj]
+    [Std.Irrefl D.Adj] (f : V → (GraphArc D → ℝ) → ℝ) {ρ0 ρInf : V → ℝ}
+    {πCap : GraphArc D → ℝ} {γ δ : ℝ} (hδ : 0 < δ)
+    {π : ℕ → V → GraphArc D → ℝ} {α : ℕ → V → ℝ} {s : ℕ → V → GraphArc D → ℝ}
+    (hSeq : IsDistributedConsensusADMMSeq D f ρ0 ρInf πCap γ δ π α s) :
+    ∃ (z : ℕ → OTBlockTwo D) (lam : ℕ → OTDualSpace D),
+      (∀ k : ℕ, ∀ i : V, (lam k).ofLp (Sum.inl i) = δ * α k i) ∧
+      (∀ k : ℕ, ∀ i : V, ∀ e : GraphArc D,
+        δ * s k i e =
+          (∑ p : UndirArc D, if p.fst = i then (lam k).ofLp (Sum.inr (Sum.inl (p, e))) else 0) +
+            (∑ p : UndirArc D, if p.snd = i then (lam k).ofLp (Sum.inr (Sum.inr (p, e))) else 0)) ∧
+      IsTwoBlockADMMSeq
+        {x : OTBlockOne D | ∀ i : V, InCapBox πCap (ofOTBlockOne x i)}
+        Set.univ
+        (fun x : OTBlockOne D ↦ regConsensusObj D f γ (ofOTBlockOne x))
+        (fun _ : OTBlockTwo D ↦ 0)
+        (otCouplingB₁ D) (otCouplingB₂ D) (otCouplingRhs D ρ0 ρInf) δ
+        (fun k ↦ toOTBlockOne (π k)) z lam :=
+  twoBlockADMM_of_local_steps f hδ hSeq.2.2.1 fun k ↦
+    ⟨(hSeq.2.2.2 k).1, fun u hu i ↦ (hSeq.2.2.2 k).2.1 i (ofOTBlockOne u i) (hu i),
+      (hSeq.2.2.2 k).2.2.1, (hSeq.2.2.2 k).2.2.2⟩
+
+omit [DecidableEq V] in
+private lemma convexOn_regConsensusObj_blockOne {D : Digraph V} [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (hf : ∀ i : V, ConvexOn ℝ Set.univ (f i))
+    {γ : ℝ} (hγ : 0 ≤ γ) :
+    ConvexOn ℝ Set.univ (fun x : OTBlockOne D ↦ regConsensusObj D f γ (ofOTBlockOne x)) := by
   refine ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ ?_⟩
-  simp only [regDecentralizedObj_def, localArcCost_def, ofOTBlockOne_apply, PiLp.add_apply,
-    PiLp.smul_apply, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+  simp only [regConsensusObj_def, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun i _ ↦ ?_
+  have harg : ofOTBlockOne (a • x + b • y) i = a • ofOTBlockOne x i + b • ofOTBlockOne y i := by
+    ext e
+    simp only [ofOTBlockOne_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
+      Pi.add_apply, Pi.smul_apply]
+  have hfi : f i (ofOTBlockOne (a • x + b • y) i) ≤
+      a * f i (ofOTBlockOne x i) + b * f i (ofOTBlockOne y i) := by
+    rw [harg]
+    simpa only [smul_eq_mul] using
+      (hf i).2 (mem_univ (ofOTBlockOne x i)) (mem_univ (ofOTBlockOne y i)) ha hb hab
+  have hquad_le : (γ / 2) * ∑ e : GraphArc D, (ofOTBlockOne (a • x + b • y) i e) ^ 2 ≤
+      a * ((γ / 2) * ∑ e : GraphArc D, (ofOTBlockOne x i e) ^ 2) +
+        b * ((γ / 2) * ∑ e : GraphArc D, (ofOTBlockOne y i e) ^ 2) := by
+    simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun e _ ↦ ?_
+    simp only [ofOTBlockOne_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+    have hsq : 0 ≤ a * b * (x.ofLp (i, e) - y.ofLp (i, e)) ^ 2 := by positivity
+    have hab_id : a * (x.ofLp (i, e)) ^ 2 + b * (y.ofLp (i, e)) ^ 2 -
+        (a * x.ofLp (i, e) + b * y.ofLp (i, e)) ^ 2 =
+        a * b * (x.ofLp (i, e) - y.ofLp (i, e)) ^ 2 := by
+      calc a * (x.ofLp (i, e)) ^ 2 + b * (y.ofLp (i, e)) ^ 2 -
+            (a * x.ofLp (i, e) + b * y.ofLp (i, e)) ^ 2
+          = (a + b) * (a * (x.ofLp (i, e)) ^ 2 + b * (y.ofLp (i, e)) ^ 2) -
+              (a * x.ofLp (i, e) + b * y.ofLp (i, e)) ^ 2 := by rw [hab, one_mul]
+        _ = a * b * (x.ofLp (i, e) - y.ofLp (i, e)) ^ 2 := by ring
+    nlinarith [hγ, hsq, hab_id]
+  simp only [← Finset.mul_sum]
+  linarith
+
+private lemma convexOn_localArcCost {D : Digraph V} [DecidableRel D.Adj] (c : GraphArc D → ℝ)
+    (i : V) : ConvexOn ℝ Set.univ (localArcCost D c i) := by
+  refine ⟨convex_univ, fun x _ y _ a b _ _ _ ↦ ?_⟩
+  simp only [localArcCost_def, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+    Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun e _ ↦ ?_
-  have hlin : (if e.1.1 = i then c e * (a * x.ofLp (i, e) + b * y.ofLp (i, e)) else 0) =
-      a * (if e.1.1 = i then c e * x.ofLp (i, e) else 0) +
-        b * (if e.1.1 = i then c e * y.ofLp (i, e) else 0) := by
-    split_ifs <;> ring
-  have hsq : 0 ≤ a * b * (x.ofLp (i, e) - y.ofLp (i, e)) ^ 2 := by positivity
-  have hab_id : a * (x.ofLp (i, e)) ^ 2 + b * (y.ofLp (i, e)) ^ 2 -
-      (a * x.ofLp (i, e) + b * y.ofLp (i, e)) ^ 2 =
-      a * b * (x.ofLp (i, e) - y.ofLp (i, e)) ^ 2 := by
-    calc a * (x.ofLp (i, e)) ^ 2 + b * (y.ofLp (i, e)) ^ 2 -
-          (a * x.ofLp (i, e) + b * y.ofLp (i, e)) ^ 2
-        = (a + b) * (a * (x.ofLp (i, e)) ^ 2 + b * (y.ofLp (i, e)) ^ 2) -
-            (a * x.ofLp (i, e) + b * y.ofLp (i, e)) ^ 2 := by rw [hab, one_mul]
-      _ = a * b * (x.ofLp (i, e) - y.ofLp (i, e)) ^ 2 := by ring
-  nlinarith [hγ, hlin, hsq, hab_id]
+  split_ifs <;> nlinarith
 
 private lemma mem_decentralizedOTFeasible_of_coupling_eq {D : Digraph V} [DecidableRel D.Adj]
     {ρ0 ρInf : V → ℝ} {y₁ : OTBlockOne D} {y₂ : OTBlockTwo D}
@@ -997,31 +1203,23 @@ private lemma mem_decentralizedOTFeasible_of_coupling_eq {D : Digraph V} [Decida
   · by_cases hij_eq : i = j
     · subst hij_eq; rfl
     · let eV := Fintype.equivFin V
-      have hne_fin : eV i ≠ eV j := fun h ↦ hij_eq (eV.injective h)
-      rcases lt_or_gt_of_ne hne_fin with hlt | hgt
-      · let p : UndirArc D := ⟨(i, j), hlt, Or.inl hadj⟩
+      have hpair (p : UndirArc D) : ofOTBlockOne y₁ p.fst = ofOTBlockOne y₁ p.snd := by
         ext e
         have h1 := congrFun (congrArg WithLp.ofLp heq) (Sum.inr (Sum.inl (p, e)))
         have h2 := congrFun (congrArg WithLp.ofLp heq) (Sum.inr (Sum.inr (p, e)))
         simp only [PiLp.add_apply, otCouplingB₁_apply_inr_inl, otCouplingB₁_apply_inr_inr,
-          otCouplingB₂_apply_inr_inl, otCouplingB₂_apply_inr_inr, otCouplingRhs_apply_inr,
-          p] at h1 h2
-        change ofOTBlockOne y₁ i e + -y₂.ofLp (p, e) = 0 at h1
-        change ofOTBlockOne y₁ j e + -y₂.ofLp (p, e) = 0 at h2
+          otCouplingB₂_apply_inr_inl, otCouplingB₂_apply_inr_inr, otCouplingRhs_apply_inr]
+          at h1 h2
+        change ofOTBlockOne y₁ p.fst e + -y₂.ofLp (p, e) = 0 at h1
+        change ofOTBlockOne y₁ p.snd e + -y₂.ofLp (p, e) = 0 at h2
         linarith
-      · let p : UndirArc D := ⟨(j, i), hgt, Or.inr hadj⟩
-        ext e
-        have h1 := congrFun (congrArg WithLp.ofLp heq) (Sum.inr (Sum.inl (p, e)))
-        have h2 := congrFun (congrArg WithLp.ofLp heq) (Sum.inr (Sum.inr (p, e)))
-        simp only [PiLp.add_apply, otCouplingB₁_apply_inr_inl, otCouplingB₁_apply_inr_inr,
-          otCouplingB₂_apply_inr_inl, otCouplingB₂_apply_inr_inr, otCouplingRhs_apply_inr,
-          p] at h1 h2
-        change ofOTBlockOne y₁ j e + -y₂.ofLp (p, e) = 0 at h1
-        change ofOTBlockOne y₁ i e + -y₂.ofLp (p, e) = 0 at h2
-        linarith
+      rcases lt_or_gt_of_ne (fun h ↦ hij_eq (eV.injective h)) with hlt | hgt
+      · exact hpair ⟨i, j, hlt, Or.inl hadj⟩
+      · exact (hpair ⟨j, i, hgt, Or.inr hadj⟩).symm
 
 private lemma saddlePoint_of_polyhedral_primal {D : Digraph V} [DecidableRel D.Adj]
-    (c : GraphArc D → ℝ) {ρ0 ρInf : V → ℝ} {γ : ℝ} (hγ : 0 ≤ γ)
+    (f : V → (GraphArc D → ℝ) → ℝ) (hf : ∀ i : V, ConvexOn ℝ Set.univ (f i))
+    {ρ0 ρInf : V → ℝ} {γ : ℝ} (hγ : 0 ≤ γ)
     {Ω₁ : Set (OTBlockOne D)} {κ_ineq : Type*} [Finite κ_ineq]
     (A_ineq : Matrix κ_ineq (V × GraphArc D) ℝ) (b_ineq : κ_ineq → ℝ)
     (hΩ₁_iff : ∀ x : OTBlockOne D, x ∈ Ω₁ ↔ A_ineq *ᵥ x.ofLp ≤ b_ineq)
@@ -1031,37 +1229,37 @@ private lemma saddlePoint_of_polyhedral_primal {D : Digraph V} [DecidableRel D.A
     (hminStar : ∀ x ∈ Ω₁,
       (∀ i : V, negDiv D (ofOTBlockOne x i) i = netDemand ρ0 ρInf i) →
       (∀ i j : V, D.Adj i j → ofOTBlockOne x i = ofOTBlockOne x j) →
-      regDecentralizedObj D c γ πStar ≤ regDecentralizedObj D c γ (ofOTBlockOne x)) :
+      regConsensusObj D f γ πStar ≤ regConsensusObj D f γ (ofOTBlockOne x)) :
     ∃ (x₁Star : OTBlockOne D) (x₂Star : OTBlockTwo D) (lamStar : OTDualSpace D),
       IsTwoBlockSaddlePoint Ω₁ Set.univ
-        (fun x : OTBlockOne D ↦ regDecentralizedObj D c γ (ofOTBlockOne x))
+        (fun x : OTBlockOne D ↦ regConsensusObj D f γ (ofOTBlockOne x))
         (fun _ : OTBlockTwo D ↦ 0)
         (otCouplingB₁ D) (otCouplingB₂ D) (otCouplingRhs D ρ0 ρInf)
         x₁Star x₂Star lamStar := by
   classical
   let x₁Star : OTBlockOne D := toOTBlockOne πStar
-  let x₂Star : OTBlockTwo D := WithLp.toLp 2 fun pe : UndirArc D × GraphArc D ↦ πStar pe.1.1.1 pe.2
+  let x₂Star : OTBlockTwo D := WithLp.toLp 2 fun pe : UndirArc D × GraphArc D ↦ πStar pe.1.fst pe.2
   have hfeasStar : otCouplingB₁ D x₁Star + otCouplingB₂ D x₂Star = otCouplingRhs D ρ0 ρInf := by
     ext r
     rcases r with i | (pe | pe)
     · simp [x₁Star, hdivStar i]
     · simp [x₁Star, x₂Star]
-    · have hadj : πStar pe.1.1.1 = πStar pe.1.1.2 := by
-        rcases pe.1.2.2 with h12 | h21
-        · exact hadjStar pe.1.1.1 pe.1.1.2 h12
-        · exact (hadjStar pe.1.1.2 pe.1.1.1 h21).symm
+    · have hadj : πStar pe.1.fst = πStar pe.1.snd := by
+        rcases pe.1.adj with h12 | h21
+        · exact hadjStar pe.1.fst pe.1.snd h12
+        · exact (hadjStar pe.1.snd pe.1.fst h21).symm
       simp [x₁Star, x₂Star, hadj]
   let ι := (V × GraphArc D) ⊕ (UndirArc D × GraphArc D)
   let κ_eq := V ⊕ ((UndirArc D × GraphArc D) ⊕ (UndirArc D × GraphArc D))
   let toBlockOne : (ι → ℝ) → OTBlockOne D := fun z ↦ WithLp.toLp 2 fun ie ↦ z (Sum.inl ie)
   let toBlockTwo : (ι → ℝ) → OTBlockTwo D := fun z ↦ WithLp.toLp 2 fun pe ↦ z (Sum.inr pe)
-  let F_obj : (ι → ℝ) → ℝ := fun z ↦ regDecentralizedObj D c γ (ofOTBlockOne (toBlockOne z))
-  have hconv₁ := convexOn_regDecentralizedObj_blockOne c hγ
+  let F_obj : (ι → ℝ) → ℝ := fun z ↦ regConsensusObj D f γ (ofOTBlockOne (toBlockOne z))
+  have hconv₁ := convexOn_regConsensusObj_blockOne f hf hγ
   have hF_conv : ConvexOn ℝ Set.univ F_obj := by
     refine ⟨convex_univ, fun z₁ _ z₂ _ a b ha hb hab ↦ ?_⟩
     have hlin : toBlockOne (a • z₁ + b • z₂) = a • toBlockOne z₁ + b • toBlockOne z₂ := by
       ext ie; simp [toBlockOne]
-    change regDecentralizedObj D c γ (ofOTBlockOne (toBlockOne (a • z₁ + b • z₂))) ≤ _
+    change regConsensusObj D f γ (ofOTBlockOne (toBlockOne (a • z₁ + b • z₂))) ≤ _
     rw [hlin]
     exact hconv₁.2 (mem_univ _) (mem_univ _) ha hb hab
   let A_eq : Matrix κ_eq ι ℝ := Matrix.of fun r ↦
@@ -1069,16 +1267,16 @@ private lemma saddlePoint_of_polyhedral_primal {D : Digraph V} [DecidableRel D.A
     | Sum.inl i => fun col ↦
         match col with
         | Sum.inl ie =>
-            if ie.1 = i then (if ie.2.1.1 = i then 1 else 0) - (if ie.2.1.2 = i then 1 else 0)
+            if ie.1 = i then (if ie.2.src = i then 1 else 0) - (if ie.2.dst = i then 1 else 0)
             else 0
         | Sum.inr _ => 0
     | Sum.inr (Sum.inl pe) => fun col ↦
         match col with
-        | Sum.inl ie => if ie = (pe.1.1.1, pe.2) then 1 else 0
+        | Sum.inl ie => if ie = (pe.1.fst, pe.2) then 1 else 0
         | Sum.inr pe' => if pe' = pe then -1 else 0
     | Sum.inr (Sum.inr pe) => fun col ↦
         match col with
-        | Sum.inl ie => if ie = (pe.1.1.2, pe.2) then 1 else 0
+        | Sum.inl ie => if ie = (pe.1.snd, pe.2) then 1 else 0
         | Sum.inr pe' => if pe' = pe then -1 else 0
   let b_eq : κ_eq → ℝ := fun r ↦
     match r with
@@ -1137,7 +1335,7 @@ private lemma saddlePoint_of_polyhedral_primal {D : Digraph V} [DecidableRel D.A
   let zStar : ι → ℝ := fun col ↦
     match col with
     | Sum.inl ie => πStar ie.1 ie.2
-    | Sum.inr pe => πStar pe.1.1.1 pe.2
+    | Sum.inr pe => πStar pe.1.fst pe.2
   have hzStar_b1 : toBlockOne zStar = x₁Star := by ext ie; rfl
   have hzStar_b2 : toBlockTwo zStar = x₂Star := by ext pe; rfl
   have hzStar_eq : A_eq *ᵥ zStar = b_eq :=
@@ -1150,7 +1348,8 @@ private lemma saddlePoint_of_polyhedral_primal {D : Digraph V} [DecidableRel D.A
       have hmin := hminStar (toBlockOne z) ((hA_in_iff z).mp hzineq) hdiv hadj
       simpa [F_obj, hzStar_b1, x₁Star] using hmin
   let lamStar : OTDualSpace D := WithLp.toLp 2 lam
-  refine ⟨x₁Star, x₂Star, lamStar, hx₁_mem, trivial, fun _ ↦ ?_, fun y₁ hy₁ y₂ _ ↦ ?_⟩
+  refine ⟨x₁Star, x₂Star, lamStar, isTwoBlockSaddlePoint_iff.mpr
+    ⟨hx₁_mem, trivial, fun _ ↦ ?_, fun y₁ hy₁ y₂ _ ↦ ?_⟩⟩
   · rw [twoBlockLagrangian_apply, twoBlockLagrangian_apply, hfeasStar, sub_self,
       inner_zero_right, inner_zero_right]
   · rw [twoBlockLagrangian_apply, twoBlockLagrangian_apply, hfeasStar, sub_self,
@@ -1173,9 +1372,53 @@ private lemma saddlePoint_of_polyhedral_primal {D : Digraph V} [DecidableRel D.A
       exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
     simpa [F_obj, hzStar_b1, hz_b1, add_zero, hdot] using hbound
 
+private lemma saddlePoint_of_capBox_opt {D : Digraph V} [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (hf : ∀ i : V, ConvexOn ℝ Set.univ (f i))
+    {ρ0 ρInf : V → ℝ} {πCap : GraphArc D → ℝ} {γ : ℝ} (hγ : 0 ≤ γ)
+    {πStar : V → GraphArc D → ℝ}
+    (hmem : πStar ∈ decentralizedOTFeasible D ρ0 ρInf πCap)
+    (hmin : ∀ π ∈ decentralizedOTFeasible D ρ0 ρInf πCap,
+      regConsensusObj D f γ πStar ≤ regConsensusObj D f γ π) :
+    ∃ (x₁Star : OTBlockOne D) (x₂Star : OTBlockTwo D) (lamStar : OTDualSpace D),
+      IsTwoBlockSaddlePoint
+        {x : OTBlockOne D | ∀ i : V, InCapBox πCap (ofOTBlockOne x i)}
+        Set.univ
+        (fun x : OTBlockOne D ↦ regConsensusObj D f γ (ofOTBlockOne x))
+        (fun _ : OTBlockTwo D ↦ 0)
+        (otCouplingB₁ D) (otCouplingB₂ D) (otCouplingRhs D ρ0 ρInf)
+        x₁Star x₂Star lamStar := by
+  rw [mem_decentralizedOTFeasible_iff] at hmem
+  let κ_ineq := (V × GraphArc D) ⊕ (V × GraphArc D)
+  let A_ineq : Matrix κ_ineq (V × GraphArc D) ℝ := Matrix.of fun r ie ↦
+    match r with
+    | Sum.inl ie' => if ie' = ie then -1 else 0
+    | Sum.inr ie' => if ie' = ie then 1 else 0
+  let b_ineq : κ_ineq → ℝ := fun r ↦
+    match r with
+    | Sum.inl _ => 0
+    | Sum.inr (_, e) => πCap e
+  refine saddlePoint_of_polyhedral_primal f hf hγ A_ineq b_ineq (fun x ↦ ?_) hmem.1 hmem.2.1
+    hmem.2.2 fun x hx hdiv hadj ↦
+      hmin (ofOTBlockOne x) (mem_decentralizedOTFeasible_iff.mpr ⟨hx, hdiv, hadj⟩)
+  constructor
+  · intro hx r
+    rcases r with ie | ie
+    · simp only [A_ineq, b_ineq, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul, neg_mul,
+        one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+      linarith [(inCapBox_iff.mp (hx ie.1) ie.2).1, ofOTBlockOne_apply x ie.1 ie.2]
+    · simp only [A_ineq, b_ineq, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul,
+        one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+      exact (inCapBox_iff.mp (hx ie.1) ie.2).2
+  · intro hAx i
+    refine inCapBox_iff.mpr fun e ↦ ?_
+    have h1 := hAx (Sum.inl (i, e))
+    have h2 := hAx (Sum.inr (i, e))
+    simp only [A_ineq, b_ineq, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul, neg_mul,
+      one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] at h1 h2
+    exact ⟨by linarith [ofOTBlockOne_apply x i e], h2⟩
+
 /-- Existence of a saddle point for the capacitated two-block OT augmented Lagrangian formulation
-`\eqref{D.OT}` without a Slater condition (Remark `\ref{rem: strong duality W_1^gamma}` and
-Step 3). -/
+Eq. `(9)` without a Slater condition (`Remark 2.2` and Step 3). -/
 theorem exists_ot_saddlePoint {D : Digraph V} [DecidableRel D.Adj]
     (c : GraphArc D → ℝ) {ρ0 ρInf : V → ℝ} {πCap : GraphArc D → ℝ} {γ : ℝ} (hγ : 0 ≤ γ)
     (hFeas : (minCostFlowFeasible D ρ0 ρInf πCap).Nonempty) :
@@ -1188,38 +1431,33 @@ theorem exists_ot_saddlePoint {D : Digraph V} [DecidableRel D.Adj]
         (otCouplingB₁ D) (otCouplingB₂ D) (otCouplingRhs D ρ0 ρInf)
         x₁Star x₂Star lamStar := by
   obtain ⟨πStar, hOpt, _⟩ := exists_isRegDecentralizedOTOptimal c γ hFeas
-  let κ_ineq := (V × GraphArc D) ⊕ (V × GraphArc D)
-  let A_ineq : Matrix κ_ineq (V × GraphArc D) ℝ := Matrix.of fun r ie ↦
-    match r with
-    | Sum.inl ie' => if ie' = ie then -1 else 0
-    | Sum.inr ie' => if ie' = ie then 1 else 0
-  let b_ineq : κ_ineq → ℝ := fun r ↦
-    match r with
-    | Sum.inl _ => 0
-    | Sum.inr (_, e) => πCap e
-  refine saddlePoint_of_polyhedral_primal c hγ A_ineq b_ineq (fun x ↦ ?_) hOpt.1.1 hOpt.1.2.1
-    hOpt.1.2.2 fun x hx hdiv hadj ↦ hOpt.2 (ofOTBlockOne x) ⟨hx, hdiv, hadj⟩
-  constructor
-  · intro hx r
-    rcases r with ie | ie
-    · simp only [A_ineq, b_ineq, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul, neg_mul,
-        one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-      have h0 := (hx ie.1 ie.2).1
-      dsimp only [ofOTBlockOne] at h0
-      linarith
-    · simp only [A_ineq, b_ineq, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul,
-        one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-      exact (hx ie.1 ie.2).2
-  · intro hAx i e
-    have h1 := hAx (Sum.inl (i, e))
-    have h2 := hAx (Sum.inr (i, e))
-    simp only [A_ineq, b_ineq, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul, neg_mul,
-      one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] at h1 h2
-    dsimp only [ofOTBlockOne]
-    exact ⟨by linarith, h2⟩
+  rw [isRegDecentralizedOTOptimal_iff] at hOpt
+  rw [regDecentralizedObj_eq_regConsensusObj]
+  refine saddlePoint_of_capBox_opt (localArcCost D c) (convexOn_localArcCost c)
+    hγ hOpt.1 fun π hπ ↦ ?_
+  simpa only [regDecentralizedObj_eq_regConsensusObj] using hOpt.2 π hπ
+
+/-- Existence of a saddle point for the capacitated two-block consensus augmented Lagrangian
+formulation with arbitrary convex local objectives $f_i$ (`Remark 3.5`) without a Slater
+condition. -/
+theorem exists_consensus_saddlePoint {D : Digraph V} [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (hf : ∀ i : V, ConvexOn ℝ Set.univ (f i))
+    {ρ0 ρInf : V → ℝ} {πCap : GraphArc D → ℝ} {γ : ℝ} (hγ : 0 ≤ γ)
+    (hFeas : (minCostFlowFeasible D ρ0 ρInf πCap).Nonempty) :
+    ∃ (x₁Star : OTBlockOne D) (x₂Star : OTBlockTwo D) (lamStar : OTDualSpace D),
+      IsTwoBlockSaddlePoint
+        {x : OTBlockOne D | ∀ i : V, InCapBox πCap (ofOTBlockOne x i)}
+        Set.univ
+        (fun x : OTBlockOne D ↦ regConsensusObj D f γ (ofOTBlockOne x))
+        (fun _ : OTBlockTwo D ↦ 0)
+        (otCouplingB₁ D) (otCouplingB₂ D) (otCouplingRhs D ρ0 ρInf)
+        x₁Star x₂Star lamStar := by
+  obtain ⟨πStar, hOpt, _⟩ := exists_isRegConsensusOptimal hf γ hFeas
+  rw [isRegConsensusOptimal_iff] at hOpt
+  exact saddlePoint_of_capBox_opt f hf hγ hOpt.1 hOpt.2
 
 /-- Existence of a saddle point for the uncapacitated two-block OT augmented Lagrangian formulation
-when $\gamma > 0$ and $c \ge 0$ (Remark III.2). -/
+when $\gamma > 0$ and $c \ge 0$ (`Remark 3.4`). -/
 theorem exists_ot_saddlePoint_uncap {D : Digraph V} [DecidableRel D.Adj]
     {c : GraphArc D → ℝ} {ρ0 ρInf : V → ℝ} {γ : ℝ} (hc : ∀ e : GraphArc D, 0 ≤ c e) (hγ : 0 < γ)
     (hFeas : (minCostFlowFeasibleUncap D ρ0 ρInf).Nonempty) :
@@ -1232,24 +1470,27 @@ theorem exists_ot_saddlePoint_uncap {D : Digraph V} [DecidableRel D.Adj]
         (otCouplingB₁ D) (otCouplingB₂ D) (otCouplingRhs D ρ0 ρInf)
         x₁Star x₂Star lamStar := by
   obtain ⟨πStar, hOpt⟩ := exists_isRegDecentralizedOTOptimalUncap hc hγ hFeas
+  rw [isRegDecentralizedOTOptimalUncap_iff, mem_decentralizedOTFeasibleUncap_iff] at hOpt
+  rw [regDecentralizedObj_eq_regConsensusObj]
   let A_ineq : Matrix (V × GraphArc D) (V × GraphArc D) ℝ := Matrix.of fun r ie ↦
     if r = ie then -1 else 0
   let b_ineq : V × GraphArc D → ℝ := fun _ ↦ 0
-  refine saddlePoint_of_polyhedral_primal c hγ.le A_ineq b_ineq (fun x ↦ ?_) hOpt.1.1 hOpt.1.2.1
-    hOpt.1.2.2 fun x hx hdiv hadj ↦ hOpt.2 (ofOTBlockOne x) ⟨hx, hdiv, hadj⟩
+  refine saddlePoint_of_polyhedral_primal (localArcCost D c) (convexOn_localArcCost c)
+    hγ.le A_ineq b_ineq (fun x ↦ ?_) hOpt.1.1 hOpt.1.2.1
+    hOpt.1.2.2 fun x hx hdiv hadj ↦ by
+      simpa only [regDecentralizedObj_eq_regConsensusObj] using
+        hOpt.2 (ofOTBlockOne x) (mem_decentralizedOTFeasibleUncap_iff.mpr ⟨hx, hdiv, hadj⟩)
   constructor
   · intro hx ie
     simp only [A_ineq, b_ineq, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul, neg_mul,
       one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-    have h0 := hx ie.1 ie.2
-    dsimp only [ofOTBlockOne] at h0
-    linarith
-  · intro hAx i e
+    linarith [inNonnegBox_iff.mp (hx ie.1) ie.2, ofOTBlockOne_apply x ie.1 ie.2]
+  · intro hAx i
+    refine inNonnegBox_iff.mpr fun e ↦ ?_
     have h1 := hAx (i, e)
     simp only [A_ineq, b_ineq, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul, neg_mul,
       one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] at h1
-    dsimp only [ofOTBlockOne]
-    linarith
+    linarith [ofOTBlockOne_apply x i e]
 
 end TwoBlockReformulation
 

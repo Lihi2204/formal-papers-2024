@@ -70,11 +70,11 @@ Preston Martens, and Marshall Moats, *Lucky cars and lucky spots in parking func
 ## Source correspondence
 
 Anchored to `lucky.tex` (`arXiv:2412.07873v1`):
-- Section 1 (`\label{fig:parkingexample}`, lines 41–65): sequential parking process,
+- Section 1 (Figure 1, lines 41–65): sequential parking process,
   parking functions, lucky cars, lucky spots, Figure 1 (`(2, 4, 2, 3, 1)` in `1`-indexed
   coordinates), and the equal-cardinality / equal-moments observation.
-- Section 2 (`\label{sec:Pollak}`, lines 93–108): lucky-car distribution counts `c_k`.
-- Section 3 (`\label{sec:lucky}`, lines 141–167): joint counts `q_n(i, j)` with row and
+- Section 2 (lines 93–108): lucky-car distribution counts `c_k`.
+- Section 3 (lines 141–167): joint counts `q_n(i, j)` with row and
   column sums.
 
 ## Formalization Notes
@@ -82,7 +82,7 @@ Anchored to `lucky.tex` (`arXiv:2412.07873v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_07873
 
@@ -94,7 +94,8 @@ section SequentialParking
 
 /-- The set of spots in `Fin t` occupied after the first `m` cars of `x : Fin s → Fin t`
 attempt to park sequentially. -/
-def parkPrefixOccupied {s t : ℕ} (x : Fin s → Fin t) : ℕ → Finset (Fin t)
+@[expose, nolint defsWithUnderscore] def parkPrefixOccupied {s t : ℕ} (x : Fin s → Fin t) :
+    ℕ → Finset (Fin t)
   | 0 => ∅
   | m + 1 =>
     let prev := parkPrefixOccupied x m
@@ -105,6 +106,7 @@ def parkPrefixOccupied {s t : ℕ} (x : Fin s → Fin t) : ℕ → Finset (Fin t
 
 /-- The parking outcome for car `i : Fin s` under preferences `x : Fin s → Fin t`: `some k` if
 `k` is the smallest unoccupied spot `≥ x i` after cars `< i` park, and `none` if the car exits. -/
+@[nolint defsWithUnderscore]
 def parkOutcome {s t : ℕ} (x : Fin s → Fin t) (i : Fin s) : Option (Fin t) :=
   let avail := Finset.univ.filter fun k : Fin t ↦ x i ≤ k ∧ k ∉ parkPrefixOccupied x i.1
   if h : avail.Nonempty then some (avail.min' h) else none
@@ -112,7 +114,8 @@ def parkOutcome {s t : ℕ} (x : Fin s → Fin t) (i : Fin s) : Option (Fin t) :
 /-- Before any car enters, no spot is occupied. -/
 @[simp, grind =]
 theorem parkPrefixOccupied_zero {s t : ℕ} (x : Fin s → Fin t) :
-    parkPrefixOccupied x 0 = ∅ := rfl
+    parkPrefixOccupied x 0 = ∅ := by
+  rw [parkPrefixOccupied]
 
 /-- Step recurrence for `Papers.arxiv_2412_07873.parkPrefixOccupied` in terms of
 `Papers.arxiv_2412_07873.parkOutcome`. -/
@@ -224,30 +227,36 @@ theorem eq_of_parkOutcome_eq_some {s t : ℕ} {x : Fin s → Fin t} {i₁ i₂ :
 
 /-- A preference vector `x : Fin s → Fin t` is a partial parking function if every car
 successfully parks in `Fin t` under sequential greedy parking. -/
+@[nolint defsWithUnderscore]
 def IsPartialParkingFunction {s t : ℕ} (x : Fin s → Fin t) : Prop :=
   ∀ i : Fin s, (parkOutcome x i).isSome
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.IsPartialParkingFunction`. -/
 theorem isPartialParkingFunction_def {s t : ℕ} (x : Fin s → Fin t) :
-    IsPartialParkingFunction x = ∀ i : Fin s, (parkOutcome x i).isSome := rfl
+    IsPartialParkingFunction x = ∀ i : Fin s, (parkOutcome x i).isSome := by
+  rw [IsPartialParkingFunction]
 
 /-- Characterization of `Papers.arxiv_2412_07873.IsPartialParkingFunction` by outcome
 definedness. -/
 theorem isPartialParkingFunction_iff {s t : ℕ} {x : Fin s → Fin t} :
-    IsPartialParkingFunction x ↔ ∀ i : Fin s, (parkOutcome x i).isSome := Iff.rfl
+    IsPartialParkingFunction x ↔ ∀ i : Fin s, (parkOutcome x i).isSome := by
+  rw [IsPartialParkingFunction]
 
 /-- Decidability instance for `Papers.arxiv_2412_07873.IsPartialParkingFunction`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsPartialParkingFunction {s t : ℕ} (x : Fin s → Fin t) :
     Decidable (IsPartialParkingFunction x) :=
   decidable_of_iff (∀ i : Fin s, (parkOutcome x i).isSome) isPartialParkingFunction_iff.symm
 
 /-- The finset of all partial parking functions for `s` cars and `t` spots. -/
+@[nolint defsWithUnderscore]
 def partialParkingFunctions (s t : ℕ) : Finset (Fin s → Fin t) :=
   Finset.univ.filter IsPartialParkingFunction
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.partialParkingFunctions`. -/
 theorem partialParkingFunctions_def (s t : ℕ) :
-    partialParkingFunctions s t = Finset.univ.filter IsPartialParkingFunction := rfl
+    partialParkingFunctions s t = Finset.univ.filter IsPartialParkingFunction := by
+  rw [partialParkingFunctions]
 
 /-- Membership characterization for `Papers.arxiv_2412_07873.partialParkingFunctions`. -/
 @[simp, grind =]
@@ -454,12 +463,14 @@ section LuckyCarsAndSpots
 
 /-- The totalized spot in which car `i` parks under `x : Fin n → Fin n` (defaulting to `x i` if
 the car exits). -/
+@[nolint defsWithUnderscore]
 def parkedSpot {n : ℕ} (x : Fin n → Fin n) (i : Fin n) : Fin n :=
   (parkOutcome x i).getD (x i)
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.parkedSpot`. -/
 theorem parkedSpot_def {n : ℕ} (x : Fin n → Fin n) (i : Fin n) :
-    parkedSpot x i = (parkOutcome x i).getD (x i) := rfl
+    parkedSpot x i = (parkOutcome x i).getD (x i) := by
+  rw [parkedSpot]
 
 /-- For a parking function `x`, car `i` successfully parks in `parkedSpot x i`. -/
 theorem parkOutcome_eq_some_parkedSpot {n : ℕ} {x : Fin n → Fin n} (hx : IsParkingFunction x)
@@ -495,13 +506,15 @@ theorem parkedSpot_bijective {n : ℕ} {x : Fin n → Fin n} (hx : IsParkingFunc
 
 /-- The permutation of `Fin n` sending each car `i` to its parked spot `parkedSpot x i` for a
 parking function `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def parkedEquiv {n : ℕ} {x : Fin n → Fin n} (hx : IsParkingFunction x) :
     Fin n ≃ Fin n :=
   Equiv.ofBijective (parkedSpot x) (parkedSpot_bijective hx)
 
 @[simp]
 theorem parkedEquiv_apply {n : ℕ} {x : Fin n → Fin n} (hx : IsParkingFunction x) (i : Fin n) :
-    parkedEquiv hx i = parkedSpot x i := rfl
+    parkedEquiv hx i = parkedSpot x i := by
+  rw [parkedEquiv, Equiv.ofBijective_apply]
 
 @[simp]
 theorem parkedSpot_parkedEquiv_symm {n : ℕ} {x : Fin n → Fin n} (hx : IsParkingFunction x)
@@ -535,29 +548,35 @@ theorem parkedSpot_eq_iff {n : ℕ} {x : Fin n → Fin n} (hx : IsParkingFunctio
     exact Option.some.inj hpo'.symm
 
 /-- Car `i` is a lucky car for `x : Fin n → Fin n` if it parks in its preferred spot `x i`. -/
+@[nolint defsWithUnderscore]
 def IsLuckyCar {n : ℕ} (x : Fin n → Fin n) (i : Fin n) : Prop :=
   parkOutcome x i = some (x i)
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.IsLuckyCar`. -/
 theorem isLuckyCar_def {n : ℕ} (x : Fin n → Fin n) (i : Fin n) :
-    IsLuckyCar x i = (parkOutcome x i = some (x i)) := rfl
+    IsLuckyCar x i = (parkOutcome x i = some (x i)) := by
+  rw [IsLuckyCar]
 
 /-- Characterization of `Papers.arxiv_2412_07873.IsLuckyCar`. -/
 theorem isLuckyCar_iff {n : ℕ} (x : Fin n → Fin n) (i : Fin n) :
-    IsLuckyCar x i ↔ parkOutcome x i = some (x i) := Iff.rfl
+    IsLuckyCar x i ↔ parkOutcome x i = some (x i) := by
+  rw [IsLuckyCar]
 
 /-- Decidability instance for `Papers.arxiv_2412_07873.IsLuckyCar`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsLuckyCar {n : ℕ} (x : Fin n → Fin n) (i : Fin n) :
     Decidable (IsLuckyCar x i) :=
   decidable_of_iff (parkOutcome x i = some (x i)) (isLuckyCar_iff x i).symm
 
 /-- The finset of lucky cars for `x : Fin n → Fin n`. -/
+@[nolint defsWithUnderscore]
 def luckyCars {n : ℕ} (x : Fin n → Fin n) : Finset (Fin n) :=
   Finset.univ.filter (IsLuckyCar x)
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.luckyCars`. -/
 theorem luckyCars_def {n : ℕ} (x : Fin n → Fin n) :
-    luckyCars x = Finset.univ.filter (IsLuckyCar x) := rfl
+    luckyCars x = Finset.univ.filter (IsLuckyCar x) := by
+  rw [luckyCars]
 
 /-- Membership characterization for `Papers.arxiv_2412_07873.luckyCars`. -/
 @[simp, grind =]
@@ -592,30 +611,36 @@ theorem isLuckyCar_of_val_eq_zero {n : ℕ} (x : Fin n → Fin n) {i : Fin n} (h
 
 /-- Spot `j : Fin n` is a lucky spot for `x : Fin n → Fin n` if some car preferring `j` parks
 in spot `j`. -/
+@[nolint defsWithUnderscore]
 def IsLuckySpot {n : ℕ} (x : Fin n → Fin n) (j : Fin n) : Prop :=
   ∃ i : Fin n, parkOutcome x i = some j ∧ x i = j
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.IsLuckySpot`. -/
 theorem isLuckySpot_def {n : ℕ} (x : Fin n → Fin n) (j : Fin n) :
-    IsLuckySpot x j = ∃ i : Fin n, parkOutcome x i = some j ∧ x i = j := rfl
+    IsLuckySpot x j = ∃ i : Fin n, parkOutcome x i = some j ∧ x i = j := by
+  rw [IsLuckySpot]
 
 /-- Characterization of `Papers.arxiv_2412_07873.IsLuckySpot`. -/
 theorem isLuckySpot_iff {n : ℕ} (x : Fin n → Fin n) (j : Fin n) :
-    IsLuckySpot x j ↔ ∃ i : Fin n, parkOutcome x i = some j ∧ x i = j := Iff.rfl
+    IsLuckySpot x j ↔ ∃ i : Fin n, parkOutcome x i = some j ∧ x i = j := by
+  rw [IsLuckySpot]
 
 /-- Decidability instance for `Papers.arxiv_2412_07873.IsLuckySpot`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsLuckySpot {n : ℕ} (x : Fin n → Fin n) (j : Fin n) :
     Decidable (IsLuckySpot x j) :=
   decidable_of_iff (∃ i : Fin n, parkOutcome x i = some j ∧ x i = j)
     (isLuckySpot_iff x j).symm
 
 /-- The finset of lucky spots for `x : Fin n → Fin n`. -/
+@[nolint defsWithUnderscore]
 def luckySpots {n : ℕ} (x : Fin n → Fin n) : Finset (Fin n) :=
   Finset.univ.filter (IsLuckySpot x)
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.luckySpots`. -/
 theorem luckySpots_def {n : ℕ} (x : Fin n → Fin n) :
-    luckySpots x = Finset.univ.filter (IsLuckySpot x) := rfl
+    luckySpots x = Finset.univ.filter (IsLuckySpot x) := by
+  rw [luckySpots]
 
 /-- Membership characterization for `Papers.arxiv_2412_07873.luckySpots`. -/
 @[simp, grind =]
@@ -701,21 +726,25 @@ theorem luckySpots_fig1 : luckySpots (![1, 3, 1, 2, 0] : Fin 5 → Fin 5) = {0, 
 
 /-- The number of parking functions of length `n` in which car `i` prefers spot `j` and is
 lucky. -/
+@[nolint defsWithUnderscore]
 def luckyCarSpotCount (n : ℕ) (i j : Fin n) : ℕ :=
   ((parkingFunctions n).filter fun x ↦ x i = j ∧ IsLuckyCar x i).card
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.luckyCarSpotCount`. -/
 theorem luckyCarSpotCount_def (n : ℕ) (i j : Fin n) :
     luckyCarSpotCount n i j =
-      ((parkingFunctions n).filter fun x ↦ x i = j ∧ IsLuckyCar x i).card := rfl
+      ((parkingFunctions n).filter fun x ↦ x i = j ∧ IsLuckyCar x i).card := by
+  rw [luckyCarSpotCount]
 
 /-- The number of parking functions of length `n` in which car `i` is lucky. -/
+@[nolint defsWithUnderscore]
 def luckyCarCount (n : ℕ) (i : Fin n) : ℕ :=
   ((parkingFunctions n).filter fun x ↦ IsLuckyCar x i).card
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.luckyCarCount`. -/
 theorem luckyCarCount_def (n : ℕ) (i : Fin n) :
-    luckyCarCount n i = ((parkingFunctions n).filter fun x ↦ IsLuckyCar x i).card := rfl
+    luckyCarCount n i = ((parkingFunctions n).filter fun x ↦ IsLuckyCar x i).card := by
+  rw [luckyCarCount]
 
 /-- Summing `luckyCarSpotCount n i j` over all spots `j` gives `luckyCarCount n i`. -/
 theorem sum_luckyCarSpotCount_right (n : ℕ) (i : Fin n) :
@@ -733,12 +762,14 @@ theorem sum_luckyCarSpotCount_right (n : ℕ) (i : Fin n) :
   exact ⟨fun ⟨_, hx, _, hlucky⟩ ↦ ⟨hx, hlucky⟩, fun ⟨hx, hlucky⟩ ↦ ⟨x i, hx, rfl, hlucky⟩⟩
 
 /-- The number of parking functions of length `n` in which spot `j` is lucky. -/
+@[nolint defsWithUnderscore]
 def luckySpotCount (n : ℕ) (j : Fin n) : ℕ :=
   ((parkingFunctions n).filter fun x ↦ IsLuckySpot x j).card
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.luckySpotCount`. -/
 theorem luckySpotCount_def (n : ℕ) (j : Fin n) :
-    luckySpotCount n j = ((parkingFunctions n).filter fun x ↦ IsLuckySpot x j).card := rfl
+    luckySpotCount n j = ((parkingFunctions n).filter fun x ↦ IsLuckySpot x j).card := by
+  rw [luckySpotCount]
 
 /-- Summing `luckyCarSpotCount n i j` over all cars `i` gives `luckySpotCount n j`. -/
 theorem sum_luckyCarSpotCount_left (n : ℕ) (j : Fin n) :
@@ -759,13 +790,14 @@ theorem sum_luckyCarSpotCount_left (n : ℕ) (j : Fin n) :
   exact ⟨fun ⟨i, hx, hxi, hl⟩ ↦ ⟨hx, ⟨i, hl, hxi⟩⟩, fun ⟨hx, ⟨i, hl, hxi⟩⟩ ↦ ⟨i, hx, hxi, hl⟩⟩
 
 /-- The number of parking functions of length `n` having exactly `k` lucky cars. -/
+@[nolint defsWithUnderscore]
 def luckyCarDistCount (n k : ℕ) : ℕ :=
   ((parkingFunctions n).filter fun x ↦ (luckyCars x).card = k).card
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.luckyCarDistCount`. -/
 theorem luckyCarDistCount_def (n k : ℕ) :
-    luckyCarDistCount n k = ((parkingFunctions n).filter fun x ↦ (luckyCars x).card = k).card :=
-  rfl
+    luckyCarDistCount n k = ((parkingFunctions n).filter fun x ↦ (luckyCars x).card = k).card := by
+  rw [luckyCarDistCount]
 
 /-- `luckyCarDistCount n k` equally counts parking functions with `k` lucky spots. -/
 theorem luckyCarDistCount_eq_filter_luckySpots (n k : ℕ) :

@@ -22,16 +22,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Network Flow Approximations, Constraint Decoupling, and Solution Evaluation
 
-Formalizes Section 5 (`\label{sec:approximations}`) and Appendix A (`\label{appendix:proofs}`,
+Formalizes Section 5 and Appendix A (`Appendicies/App_Proofs.tex`,
 lines 36–41) of Merve Bodur, Timothy C. Y. Chan, and Ian Yihang Zhu, *Network Flow Models for
 Robust Binary Optimization with Selective Adaptability*, `arXiv:2403.19471v1`, under standard Lean
-axioms: (1) width- and distance-based approximate decision diagrams (`\label{algo:RC}`,
-`\label{ex:knapsack_constraint}`, `\label{alg:QDD}`, `\label{ex:partition_function}`); (2) primal
-inner-approximation bounds (`\label{model:inner_approx}`); (3) single- and multi-network dual
-bounds and decoupling (`\label{model:outer_approx}`, `\label{propn:constraint_decoupling}`,
-`\label{model:multi-network}`); and (4) the cut-generating evaluation oracle, finite termination,
-and optimality-gap bounds (`\label{subsec:evaluation_oracle}`, `\label{ECmodel:evaluation_oracle}`,
-`\label{eq:db_optgap}`).
+axioms: (1) width- and distance-based approximate decision diagrams (Algorithm 1,
+Example 3, Algorithm 2, Example 4); (2) primal
+inner-approximation bounds (Proposition 4 / Model (10)); (3) single- and multi-network dual
+bounds and decoupling (Proposition 5 / Model (11), Proposition 6,
+Model (12)); and (4) the cut-generating evaluation oracle, finite termination,
+and optimality-gap bounds (Section 5.4, Eq. (13),
+Eq. (14)).
 
 ## Main declarations
 
@@ -93,12 +93,12 @@ Corresponds to `main.tex` (Section 5, lines 446–626),
 
 ## Formalization notes
 
-In `arXiv:2403.19471v1`: (1) in `\label{ex:knapsack_constraint}` (`main.tex` lines 470–472), for
+In `arXiv:2403.19471v1`: (1) in Example 3 (`main.tex` lines 470–472), for
 `0 ≤ g` `minStateMerge` is relaxed while `maxStateMerge` is restricted
 (`errata1_minStateMerge_not_restricted`, `errata1_maxStateMerge_not_relaxed`); (2) dual
-nonnegativity `0 ≤ lam` (explicit in `\label{model:compact_MIP}`) is included in
-`\label{model:inner_approx}`, `\label{model:outer_approx}`, and `\label{model:multi-network}`; (3)
-in `\label{eq:db_optgap}` (`main.tex` line 621), `paperPrintedOptGap` upper-bounds `maxTrueOptGap`
+nonnegativity `0 ≤ lam` (explicit in Proposition 2 / Model (5)) is included in
+Proposition 4 / Model (10), Proposition 5 / Model (11), and Model (12); (3)
+in Eq. (14) (`main.tex` line 621), `paperPrintedOptGap` upper-bounds `maxTrueOptGap`
 for maximization (`maxTrueOptGap_le_paperPrintedOptGap`), whereas `minModelOptGap` upper-bounds
 `minTrueOptGap` for minimization (`errata3_paperPrintedOptGap_lt_minTrueOptGap`,
 `errata3_concrete_arbo_optGap_counterexample`, `minTrueOptGap_le_minModelOptGap`).
@@ -110,7 +110,7 @@ open scoped Matrix
 namespace Papers.arxiv_2403_19471
 open Optimization
 
-/-! ### 1. Approximate decision diagrams (`\label{algo:RC}`, `\label{alg:QDD}`) -/
+/-! ### 1. Approximate decision diagrams (Algorithm 1, Algorithm 2) -/
 
 section ApproximateDecisionDiagrams
 section GeneralCompilation
@@ -119,7 +119,7 @@ variable {n : ℕ} {σ : Type u} [DecidableEq σ] (R : RecursiveFormulation n σ
 section WidthBased
 variable (W : ℕ)
   (selectExcess : ∀ S : Finset σ, W < S.card → {M : Finset σ // M ⊆ S ∧ M.card = S.card - W + 1})
-/-- Width-bounded top-down compilation followed by bottom-up reduction (`\label{algo:RC}`). -/
+/-- Width-bounded top-down compilation followed by bottom-up reduction (Algorithm 1). -/
 noncomputable def widthBasedDD (merge : Finset σ → σ) : DecisionDiagram.{u} n :=
   (R.compileWidthMerged W selectExcess merge).reduce
 lemma widthBasedDD_def (merge : Finset σ → σ) :
@@ -167,7 +167,7 @@ theorem width_widthDiscardedDD_le {W : ℕ}
     (retain : ∀ S : Finset σ, W < S.card → {K : Finset σ // K ⊆ S ∧ K.card = W}) (hW : 1 ≤ W) :
     (widthDiscardedDD R W retain).width ≤ W := R.width_reduce_compileWidthDiscarded_le retain hW
 
-/-- Distance-based top-down compilation followed by bottom-up reduction (`\label{alg:QDD}`). -/
+/-- Distance-based top-down compilation followed by bottom-up reduction (Algorithm 2). -/
 noncomputable def distanceBasedDD (Q : ℝ) (partitionFn : ℝ → Finset σ → Finset (Finset σ))
     (merge : Finset σ → σ) : DecisionDiagram.{u} n :=
   (R.compileWithLayerMap (fun S ↦ ((partitionFn Q S).filter Finset.Nonempty).image merge)
@@ -176,7 +176,7 @@ lemma distanceBasedDD_def (Q : ℝ) (partitionFn : ℝ → Finset σ → Finset 
     (merge : Finset σ → σ) : distanceBasedDD R Q partitionFn merge =
       (R.compileWithLayerMap (fun S ↦ ((partitionFn Q S).filter Finset.Nonempty).image merge)
         (fun S t ↦ ((partitionFn Q S).filter (fun C ↦ t ∈ C)).image merge)).reduce := (rfl)
-/-- Relaxed soundness of `distanceBasedDD` under maximal `Q`-partition (`\label{alg:QDD}`). -/
+/-- Relaxed soundness of `distanceBasedDD` under maximal `Q`-partition (Algorithm 2). -/
 theorem isRelaxedFor_distanceBasedDD {distFn : σ → σ → ℝ} {Q : ℝ}
     {partitionFn : ℝ → Finset σ → Finset (Finset σ)}
     (hPart : ∀ S : Finset σ, IsMaximalBoundedPartition distFn Q S (partitionFn Q S))
@@ -188,7 +188,7 @@ theorem isRelaxedFor_distanceBasedDD {distFn : σ → σ → ℝ} {Q : ℝ}
   exact ⟨merge C, Finset.mem_image.mpr ⟨C, Finset.mem_filter.mpr ⟨hCPart, ⟨t, htC⟩⟩, rfl⟩,
     Finset.mem_image.mpr ⟨C, Finset.mem_filter.mpr ⟨hCPart, htC⟩, rfl⟩,
     fun b hSuf ↦ hRelax k C ⟨t, htC⟩ t htC b hSuf⟩
-/-- Restricted soundness of `distanceBasedDD` under restricting merge (`\label{alg:QDD}`). -/
+/-- Restricted soundness of `distanceBasedDD` under restricting merge (Algorithm 2). -/
 theorem isRestrictedFor_distanceBasedDD (Q : ℝ) (partitionFn : ℝ → Finset σ → Finset (Finset σ))
     {merge : Finset σ → σ} (hRestr : IsCompletionRestrictingMerge R merge) :
     (distanceBasedDD R Q partitionFn merge).IsRestrictedFor R.solutionSet := by
@@ -196,7 +196,7 @@ theorem isRestrictedFor_distanceBasedDD (Q : ℝ) (partitionFn : ℝ → Finset 
   refine R.isRestrictedFor_compileWithLayerMap _ _ fun k T t _ w hw b hSuf ↦ ?_
   rcases Finset.mem_image.mp hw with ⟨C, hCFilt, rfl⟩
   exact hRestr k C ⟨t, (Finset.mem_filter.mp hCFilt).2⟩ b hSuf t (Finset.mem_filter.mp hCFilt).2
-/-- Exactness of `distanceBasedDD` at `Q = 0` when `distFn u v ≤ 0 → u = v` (`\label{alg:QDD}`). -/
+/-- Exactness of `distanceBasedDD` at `Q = 0` when `distFn u v ≤ 0 → u = v` (Algorithm 2). -/
 theorem isExactFor_distanceBasedDD_zero {distFn : σ → σ → ℝ}
     {partitionFn : ℝ → Finset σ → Finset (Finset σ)}
     (hPart : ∀ S : Finset σ, IsMaximalBoundedPartition distFn 0 S (partitionFn 0 S))
@@ -220,7 +220,7 @@ theorem isExactFor_distanceBasedDD_zero {distFn : σ → σ → ℝ}
     rwa [hCellEq T C hCPart t htC, hMergeSingle t]
 end GeneralCompilation
 
-/-- Intra-cell `|u - v| ≤ Q` and inter-cell `> Q` bounds (`\label{ex:partition_function}`). -/
+/-- Intra-cell `|u - v| ≤ Q` and inter-cell `> Q` bounds (Example 4). -/
 theorem greedyDistancePartition_bounds {Q : ℝ} (hQ : 0 ≤ Q) (S : Finset ℝ) :
     IsMaximalBoundedPartition (fun u v : ℝ ↦ |u - v|) Q S (greedyDistancePartition Q S) ∧
       (∀ C ∈ greedyDistancePartition Q S, ∀ u ∈ C, ∀ v ∈ C, |u - v| ≤ Q) ∧
@@ -232,7 +232,7 @@ theorem greedyDistancePartition_bounds {Q : ℝ} (hQ : 0 ≤ Q) (S : Finset ℝ)
 section KnapsackMergingSpecialization
 variable {n : ℕ} {g : Fin n → ℝ} {h : ℝ} (hg : 0 ≤ g) (hn : 1 ≤ n ∨ 0 ≤ h)
 include hg hn
-/-- Repaired knapsack polarity (`\label{ex:knapsack_constraint}`): `minStateMerge` is relaxed. -/
+/-- Repaired knapsack polarity (Example 3): `minStateMerge` is relaxed. -/
 theorem isRelaxedFor_widthBasedDD_minStateMerge (W : ℕ)
     (selectExcess :
       ∀ S : Finset ℝ, W < S.card → {M : Finset ℝ // M ⊆ S ∧ M.card = S.card - W + 1}) :
@@ -240,7 +240,7 @@ theorem isRelaxedFor_widthBasedDD_minStateMerge (W : ℕ)
       {y : Fin n → ℝ | IsBinaryVec y ∧ g ⬝ᵥ y ≤ h} :=
   DecisionDiagram.isRelaxedFor_reduce_iff.mpr
     (isRelaxedFor_compileWidthMerged_knapsack W selectExcess hg hn)
-/-- Repaired knapsack polarity (`\label{ex:knapsack_constraint}`): `maxStateMerge` is restricted. -/
+/-- Repaired knapsack polarity (Example 3): `maxStateMerge` is restricted. -/
 theorem isRestrictedFor_widthBasedDD_maxStateMerge (W : ℕ)
     (selectExcess :
       ∀ S : Finset ℝ, W < S.card → {M : Finset ℝ // M ⊆ S ∧ M.card = S.card - W + 1}) :
@@ -296,7 +296,7 @@ private lemma rawNextStates_zero_knapsack_one_two :
   refine ⟨hEq, ?_⟩; change 1 < (R.rawNextStates 0 {0}).card
   rw [hEq, Finset.card_pair (by norm_num : (0 : ℝ) ≠ 1)]; exact Nat.one_lt_two
 
-/-- Counterexample to the literal minimum-merge statement in `\label{ex:knapsack_constraint}`
+/-- Counterexample to the literal minimum-merge statement in Example 3
 (`main.tex` lines 470–472): on `![1, 2] ⬝ᵥ y ≤ 2` at `W = 1`, `minStateMerge` admits `![1, 1]`. -/
 theorem errata1_minStateMerge_not_restricted :
     let g : Fin 2 → ℝ := ![1, 2]
@@ -326,7 +326,7 @@ theorem errata1_minStateMerge_not_restricted :
   exact ⟨fun i ↦ by fin_cases i <;> norm_num [g], hMem, hNotFeas,
     fun hRestr ↦ hNotFeas (DecisionDiagram.isRestrictedFor_iff.mp hRestr hMem)⟩
 
-/-- Counterexample to the literal maximum-merge statement in `\label{ex:knapsack_constraint}`
+/-- Counterexample to the literal maximum-merge statement in Example 3
 (`main.tex` lines 470–472): on `![1, 2] ⬝ᵥ y ≤ 2` at `W = 1`, `maxStateMerge` excludes `![0, 1]`. -/
 theorem errata1_maxStateMerge_not_relaxed :
     let g : Fin 2 → ℝ := ![1, 2]
@@ -358,7 +358,7 @@ theorem errata1_maxStateMerge_not_relaxed :
 
 end ApproximateDecisionDiagrams
 
-/-! ### 2. Primal bounds via restricted decision diagrams (`\label{model:inner_approx}`) -/
+/-! ### 2. Primal bounds via restricted decision diagrams (Proposition 4 / Model (10)) -/
 
 section PrimalBounds
 
@@ -393,20 +393,20 @@ section InnerDefs
 variable {m s : Type*} {n : ℕ} [Fintype s] (c : m → ℝ) (d : s → ℝ)
   (X : Set (m → ℝ)) (T : Matrix s (Fin n) ℝ) (Din : DecisionDiagram.{u} n)
   (U₁ U₂ U₃ : Set (Fin n × m))
-/-- Feasibility predicate for the inner-approximation MILP (`\label{model:inner_approx}`). -/
+/-- Feasibility predicate for the inner-approximation MILP (Proposition 4 / Model (10)). -/
 def InnerApproxFeasible (x : m → ℝ) (y : Fin n → ℝ) (lam : s → ℝ) : Prop :=
   x ∈ X ∧ 0 ≤ lam ∧ Tᵀ *ᵥ lam = y ∧ y ∈ Din.flowProjection ∧ y ∈ selectiveLinkingSet U₁ U₂ U₃ x
 lemma innerApproxFeasible_def (x : m → ℝ) (y : Fin n → ℝ) (lam : s → ℝ) :
     InnerApproxFeasible X T Din U₁ U₂ U₃ x y lam = (x ∈ X ∧ 0 ≤ lam ∧ Tᵀ *ᵥ lam = y ∧
       y ∈ Din.flowProjection ∧ y ∈ selectiveLinkingSet U₁ U₂ U₃ x) := (rfl)
-/-- Objective value set of `InnerApproxFeasible` (`\label{model:inner_approx}`). -/
+/-- Objective value set of `InnerApproxFeasible` (Proposition 4 / Model (10)). -/
 def innerApproxObjSet [Fintype m] : Set ℝ :=
   {z | ∃ (x : m → ℝ) (y : Fin n → ℝ) (lam : s → ℝ),
     InnerApproxFeasible X T Din U₁ U₂ U₃ x y lam ∧ c ⬝ᵥ x + d ⬝ᵥ lam = z}
 lemma innerApproxObjSet_def [Fintype m] : innerApproxObjSet c d X T Din U₁ U₂ U₃ =
     {z | ∃ (x : m → ℝ) (y : Fin n → ℝ) (lam : s → ℝ),
       InnerApproxFeasible X T Din U₁ U₂ U₃ x y lam ∧ c ⬝ᵥ x + d ⬝ᵥ lam = z} := (rfl)
-/-- Optimal value `sInf (innerApproxObjSet c d X T Din U₁ U₂ U₃)` (`\label{model:inner_approx}`). -/
+/-- Optimal value `sInf (innerApproxObjSet c d X T Din U₁ U₂ U₃)` (Proposition 4 / Model (10)). -/
 noncomputable def innerApproxOptVal [Fintype m] : ℝ := sInf (innerApproxObjSet c d X T Din U₁ U₂ U₃)
 lemma innerApproxOptVal_def [Fintype m] :
     innerApproxOptVal c d X T Din U₁ U₂ U₃ = sInf (innerApproxObjSet c d X T Din U₁ U₂ U₃) := (rfl)
@@ -423,7 +423,7 @@ variable {m s : Type*} {n : ℕ} [Fintype s] {X : Set (m → ℝ)} {T : Matrix s
 @[simp, grind =] lemma mem_innerApproxObjSet_iff [Fintype m] {c : m → ℝ} {d : s → ℝ} {z : ℝ} :
     z ∈ innerApproxObjSet c d X T Din U₁ U₂ U₃ ↔ ∃ (x : m → ℝ) (y : Fin n → ℝ) (lam : s → ℝ),
       InnerApproxFeasible X T Din U₁ U₂ U₃ x y lam ∧ c ⬝ᵥ x + d ⬝ᵥ lam = z := Iff.rfl
-/-- Primal first-stage feasibility (`\label{model:inner_approx}`): if `Din` is restricted for
+/-- Primal first-stage feasibility (Proposition 4 / Model (10)): if `Din` is restricted for
 `Y ⊆ {0, 1}^n` and linked coordinates of `x` are binary, `Y ∩ S(x)` is nonempty. -/
 theorem innerApprox_firstStage_feasible {x : m → ℝ} {y : Fin n → ℝ} {lam : s → ℝ}
     (hRestr : Din.IsRestrictedFor Y) (hY : Y ⊆ {y | IsBinaryVec y})
@@ -444,7 +444,7 @@ theorem bddBelow_innerApproxObjSet [Fintype m] (c : m → ℝ) (d : s → ℝ)
   bddBelow_dual_objSet hΞ_ne fun _ ⟨x, y, lam, ⟨hx, hlam_nn, hlam_eq, hy_flow, _⟩, hz⟩ ↦
     ⟨x, y, lam, (hX hx).isUnitIntervalVec, isUnitIntervalVec_of_mem_flowProjection hy_flow,
       hlam_nn, hlam_eq, hz⟩
-/-- Pointwise primal upper bound (`\label{model:inner_approx}`): `arboWorstCaseVal ≤ cᵀx + dᵀλ`. -/
+/-- Pointwise primal upper bound (Proposition 4 / Model (10)): `arboWorstCaseVal ≤ cᵀx + dᵀλ`. -/
 theorem arboWorstCaseVal_le_of_innerApproxFeasible [Fintype m] (c : m → ℝ) (d : s → ℝ)
     {x : m → ℝ} {y : Fin n → ℝ} {lam : s → ℝ} (hΞ_ne : (Matrix.matrixPolyhedron T d).Nonempty)
     (hRestr : Din.IsRestrictedFor Y) (hY : Y ⊆ {y | IsBinaryVec y})
@@ -470,7 +470,7 @@ theorem arboWorstCaseVal_le_of_innerApproxFeasible [Fintype m] (c : m → ℝ) (
   have hweak := Matrix.forall_mem_matrixPolyhedron_dotProduct_le_of_exists_nonneg
     ⟨lam, hlam_nn, hlam_eq, le_rfl⟩ ξ hξ
   rw [dotProduct_comm y ξ, dotProduct_comm lam d] at hweak; linarith
-/-- Optimal-value primal upper bound (`\label{model:inner_approx}`): `arboOptVal ≤
+/-- Optimal-value primal upper bound (Proposition 4 / Model (10)): `arboOptVal ≤
 innerApproxOptVal`. -/
 theorem arboOptVal_le_innerApproxOptVal [Fintype m] (c : m → ℝ) (d : s → ℝ)
     (hΞ_ne : (Matrix.matrixPolyhedron T d).Nonempty) (hRestr : Din.IsRestrictedFor Y)
@@ -493,8 +493,8 @@ theorem arboOptVal_le_innerApproxOptVal [Fintype m] (c : m → ℝ) (d : s → �
 end InnerTheorems
 end PrimalBounds
 
-/-! ### 3. Dual bounds & constraint decoupling (`\label{model:outer_approx}`,
-    `\label{propn:constraint_decoupling}`, `\label{model:multi-network}`) -/
+/-! ### 3. Dual bounds & constraint decoupling (Proposition 5 / Model (11),
+    Proposition 6, Model (12)) -/
 
 section DualBounds
 private lemma generalOuterApprox_sandwich {m s J : Type*} {n : ℕ} [Fintype m] [Fintype s]
@@ -550,7 +550,7 @@ section OuterDefs
 variable {m s J : Type*} {n : ℕ} [Fintype s] (c : m → ℝ) (d : s → ℝ)
   (X : Set (m → ℝ)) (T : Matrix s (Fin n) ℝ) (G : Matrix J (Fin n) ℝ) (h : J → ℝ)
   (Dout : DecisionDiagram.{u} n) (U₁ U₂ U₃ : Set (Fin n × m))
-/-- Feasibility predicate for the outer-approximation MILP (`\label{model:outer_approx}`). -/
+/-- Feasibility predicate for the outer-approximation MILP (Proposition 5 / Model (11)). -/
 def OuterApproxFeasible (x : m → ℝ) (y : Fin n → ℝ) (lam : s → ℝ) : Prop :=
   x ∈ X ∧ 0 ≤ lam ∧ Tᵀ *ᵥ lam = y ∧ y ∈ Dout.flowProjection ∧
     y ∈ continuousRelaxation G h ∧ y ∈ selectiveLinkingSet U₁ U₂ U₃ x
@@ -558,14 +558,14 @@ lemma outerApproxFeasible_def (x : m → ℝ) (y : Fin n → ℝ) (lam : s → �
     OuterApproxFeasible X T G h Dout U₁ U₂ U₃ x y lam = (x ∈ X ∧ 0 ≤ lam ∧ Tᵀ *ᵥ lam = y ∧
       y ∈ Dout.flowProjection ∧ y ∈ continuousRelaxation G h ∧
       y ∈ selectiveLinkingSet U₁ U₂ U₃ x) := (rfl)
-/-- Objective value set of `OuterApproxFeasible` (`\label{model:outer_approx}`). -/
+/-- Objective value set of `OuterApproxFeasible` (Proposition 5 / Model (11)). -/
 def outerApproxObjSet [Fintype m] : Set ℝ :=
   {z | ∃ (x : m → ℝ) (y : Fin n → ℝ) (lam : s → ℝ),
     OuterApproxFeasible X T G h Dout U₁ U₂ U₃ x y lam ∧ c ⬝ᵥ x + d ⬝ᵥ lam = z}
 lemma outerApproxObjSet_def [Fintype m] : outerApproxObjSet c d X T G h Dout U₁ U₂ U₃ =
     {z | ∃ (x : m → ℝ) (y : Fin n → ℝ) (lam : s → ℝ),
       OuterApproxFeasible X T G h Dout U₁ U₂ U₃ x y lam ∧ c ⬝ᵥ x + d ⬝ᵥ lam = z} := (rfl)
-/-- Optimal value `sInf (outerApproxObjSet ...)` (`\label{model:outer_approx}`). -/
+/-- Optimal value `sInf (outerApproxObjSet ...)` (Proposition 5 / Model (11)). -/
 noncomputable def outerApproxOptVal [Fintype m] : ℝ :=
   sInf (outerApproxObjSet c d X T G h Dout U₁ U₂ U₃)
 lemma outerApproxOptVal_def [Fintype m] : outerApproxOptVal c d X T G h Dout U₁ U₂ U₃ =
@@ -613,7 +613,7 @@ private lemma outerApprox_sandwich_aux :
 theorem compactMIPOptVal_le_outerApproxOptVal :
     compactMIPOptVal c d X T G h U₁ U₂ U₃ ≤ outerApproxOptVal c d X T G h Dout U₁ U₂ U₃ :=
   (outerApprox_sandwich_aux c d hRelax hX hΞ_ne hΞ_comp hfeas).1
-/-- Dual lower-bound guarantee (`\label{model:outer_approx}`): `outerApproxOptVal ≤ arboOptVal`. -/
+/-- Dual lower-bound guarantee (Proposition 5 / Model (11)): `outerApproxOptVal ≤ arboOptVal`. -/
 theorem outerApproxOptVal_le_arboOptVal :
     outerApproxOptVal c d X T G h Dout U₁ U₂ U₃ ≤
       arboOptVal c X (Matrix.matrixPolyhedron T d) (binaryConstraintSet G h)
@@ -672,19 +672,19 @@ variable {m s J κ₁ κ₂ : Type*} {n : ℕ} [Fintype s] (c : m → ℝ) (d : 
   (X : Set (m → ℝ)) (T : Matrix s (Fin n) ℝ) (G : Matrix J (Fin n) ℝ) (h : J → ℝ)
   (D_exact : κ₁ → DecisionDiagram.{u} n) (D_outer : κ₂ → DecisionDiagram.{u} n)
   (U₁ U₂ U₃ : Set (Fin n × m))
-/-- Binary feasible set on row subset `J_sub : Set J` (`\label{propn:constraint_decoupling}`). -/
+/-- Binary feasible set on row subset `J_sub : Set J` (Proposition 6). -/
 def binarySubconstraintSet (J_sub : Set J) : Set (Fin n → ℝ) :=
   {y | IsBinaryVec y ∧ ∀ j ∈ J_sub, h j ≤ (G *ᵥ y) j}
 lemma binarySubconstraintSet_def (J_sub : Set J) :
     binarySubconstraintSet G h J_sub = {y | IsBinaryVec y ∧ ∀ j ∈ J_sub, h j ≤ (G *ᵥ y) j} := (rfl)
-/-- Multi-network outer-approximation recourse set (`\label{model:multi-network}`). -/
+/-- Multi-network outer-approximation recourse set (Model (12)). -/
 def multiNetworkRecourseSet : Set (Fin n → ℝ) :=
   continuousRelaxation G h ∩ (⋂ i : κ₁, (D_exact i).flowProjection) ∩
     (⋂ r : κ₂, (D_outer r).flowProjection)
 lemma multiNetworkRecourseSet_def : multiNetworkRecourseSet G h D_exact D_outer =
     continuousRelaxation G h ∩ (⋂ i : κ₁, (D_exact i).flowProjection) ∩
       (⋂ r : κ₂, (D_outer r).flowProjection) := (rfl)
-/-- Feasibility predicate for the multi-network flow MILP (`\label{model:multi-network}`). -/
+/-- Feasibility predicate for the multi-network flow MILP (Model (12)). -/
 def MultiNetworkFeasible (x : m → ℝ) (y : Fin n → ℝ) (lam : s → ℝ) : Prop :=
   x ∈ X ∧ 0 ≤ lam ∧ Tᵀ *ᵥ lam = y ∧ (∀ i : κ₁, y ∈ (D_exact i).flowProjection) ∧
     (∀ r : κ₂, y ∈ (D_outer r).flowProjection) ∧ y ∈ continuousRelaxation G h ∧
@@ -694,7 +694,7 @@ lemma multiNetworkFeasible_def (x : m → ℝ) (y : Fin n → ℝ) (lam : s → 
       (x ∈ X ∧ 0 ≤ lam ∧ Tᵀ *ᵥ lam = y ∧ (∀ i : κ₁, y ∈ (D_exact i).flowProjection) ∧
         (∀ r : κ₂, y ∈ (D_outer r).flowProjection) ∧ y ∈ continuousRelaxation G h ∧
         y ∈ selectiveLinkingSet U₁ U₂ U₃ x) := (rfl)
-/-- Objective value set of `MultiNetworkFeasible` (`\label{model:multi-network}`). -/
+/-- Objective value set of `MultiNetworkFeasible` (Model (12)). -/
 def multiNetworkObjSet [Fintype m] : Set ℝ :=
   {z | ∃ (x : m → ℝ) (y : Fin n → ℝ) (lam : s → ℝ),
     MultiNetworkFeasible X T G h D_exact D_outer U₁ U₂ U₃ x y lam ∧ c ⬝ᵥ x + d ⬝ᵥ lam = z}
@@ -703,7 +703,7 @@ lemma multiNetworkObjSet_def [Fintype m] :
       {z | ∃ (x : m → ℝ) (y : Fin n → ℝ) (lam : s → ℝ),
         MultiNetworkFeasible X T G h D_exact D_outer U₁ U₂ U₃ x y lam ∧ c ⬝ᵥ x + d ⬝ᵥ lam = z} :=
   (rfl)
-/-- Optimal value `sInf (multiNetworkObjSet ...)` (`\label{model:multi-network}`). -/
+/-- Optimal value `sInf (multiNetworkObjSet ...)` (Model (12)). -/
 noncomputable def multiNetworkOptVal [Fintype m] : ℝ :=
   sInf (multiNetworkObjSet c d X T G h D_exact D_outer U₁ U₂ U₃)
 lemma multiNetworkOptVal_def [Fintype m] :
@@ -725,7 +725,7 @@ variable {m s J κ₁ κ₂ : Type*} {n : ℕ} {X : Set (m → ℝ)} {T : Matrix
       y ∈ continuousRelaxation G h ∧ (∀ i : κ₁, y ∈ (D_exact i).flowProjection) ∧
         (∀ r : κ₂, y ∈ (D_outer r).flowProjection) := by
   simp only [multiNetworkRecourseSet_def, Set.mem_inter_iff, Set.mem_iInter, and_assoc]
-/-- Set-theoretic outer-approximation inclusion (`\label{propn:constraint_decoupling}`). -/
+/-- Set-theoretic outer-approximation inclusion (Proposition 6). -/
 theorem convexHull_subset_multiNetworkRecourse (G : Matrix J (Fin n) ℝ) (h : J → ℝ)
     (J₁ : κ₁ → Set J) (J₂ : κ₂ → Set J)
     (hExact : ∀ i : κ₁, (D_exact i).IsExactFor (binarySubconstraintSet G h (J₁ i)))
@@ -779,12 +779,12 @@ private lemma multiNetwork_sandwich_aux :
   exact generalOuterApprox_sandwich c d
     (convexHull_subset_multiNetworkRecourse G h J₁ J₂ hExact hOuter)
     (Set.inter_subset_left.trans Set.inter_subset_left) hX hΞ_ne hΞ_comp hfeas
-/-- Multi-network decoupling dominates LP relaxation (`\label{propn:constraint_decoupling}`). -/
+/-- Multi-network decoupling dominates LP relaxation (Proposition 6). -/
 theorem compactMIPOptVal_le_multiNetworkOptVal :
     compactMIPOptVal c d X T G h U₁ U₂ U₃ ≤
       multiNetworkOptVal c d X T G h D_exact D_outer U₁ U₂ U₃ :=
   (multiNetwork_sandwich_aux c d J₁ J₂ hExact hOuter hX hΞ_ne hΞ_comp hfeas).1
-/-- Multi-network dual lower-bound guarantee (`\label{model:multi-network}`). -/
+/-- Multi-network dual lower-bound guarantee (Model (12)). -/
 theorem multiNetworkOptVal_le_arboOptVal :
     multiNetworkOptVal c d X T G h D_exact D_outer U₁ U₂ U₃ ≤
       arboOptVal c X (Matrix.matrixPolyhedron T d) (binaryConstraintSet G h)
@@ -885,13 +885,13 @@ theorem twoKnapsack_multiNetworkOptVal_sandwich {m s : Type*} [Fintype m] [Finty
       isExactFor_twoKnapsackExactBDD (fun r ↦ Empty.elim r) hX hΞ_ne hΞ_comp hfeas⟩
 end DualBounds
 
-/-! ### 4. Solution evaluation oracle and optimality gap (`\label{subsec:evaluation_oracle}`,
-    `\label{ECmodel:evaluation_oracle}`, `\label{eq:db_optgap}`) -/
+/-! ### 4. Solution evaluation oracle and optimality gap (Section 5.4,
+    Eq. (13), Eq. (14)) -/
 
 section EvaluationOracle
 section CutDefs
 variable {m n : Type*} [Fintype m] [Fintype n] (c : m → ℝ) (x_hat : m → ℝ)
-/-- True worst-case objective `z(x_hat)` of `x_hat` (`\label{ECmodel:evaluation_oracle}`). -/
+/-- True worst-case objective `z(x_hat)` of `x_hat` (Eq. (13)). -/
 noncomputable def evalTrueVal (Ξ F : Set (n → ℝ)) : ℝ := arboWorstCaseVal c x_hat Ξ F
 lemma evalTrueVal_def (Ξ F : Set (n → ℝ)) :
     evalTrueVal c x_hat Ξ F = arboWorstCaseVal c x_hat Ξ F := (rfl)
@@ -940,7 +940,7 @@ private lemma exists_upper_bound_on_compact (c : m → ℝ) (x_hat : m → ℝ) 
 
 section EvalBounds
 variable (c : m → ℝ) (x_hat : m → ℝ) {Ξ Y : Set (n → ℝ)} {S : (m → ℝ) → Set (n → ℝ)}
-/-- Subproblem lower bound (`\label{subsec:evaluation_oracle}`). -/
+/-- Subproblem lower bound (Section 5.4). -/
 theorem evalSubproblemVal_le_evalTrueVal {ξ_hat : n → ℝ} (hY : Y ⊆ {y | IsBinaryVec y})
     (hΞ_comp : IsCompact Ξ) (hF_ne : (Y ∩ S x_hat).Nonempty) (hξ : ξ_hat ∈ Ξ) :
     evalSubproblemVal c x_hat ξ_hat (Y ∩ S x_hat) ≤ evalTrueVal c x_hat Ξ (Y ∩ S x_hat) := by
@@ -955,7 +955,7 @@ theorem evalSubproblemVal_le_evalTrueVal {ξ_hat : n → ℝ} (hY : Y ⊆ {y | I
     linarith [hM ξ hξ']
   rw [evalSubproblemVal_def, evalTrueVal_def, arboWorstCaseVal_def]
   exact le_csSup hBdd ⟨ξ_hat, hξ, rfl⟩
-/-- Master upper bound (`\label{subsec:evaluation_oracle}`): `evalTrueVal ≤ evalMasterVal`. -/
+/-- Master upper bound (Section 5.4): `evalTrueVal ≤ evalMasterVal`. -/
 theorem evalTrueVal_le_evalMasterVal {cuts : Finset (n → ℝ)} (hY : Y ⊆ {y | IsBinaryVec y})
     (hΞ_ne : Ξ.Nonempty) (hΞ_comp : IsCompact Ξ) (hcuts_sub : (cuts : Set (n → ℝ)) ⊆ Y ∩ S x_hat)
     (hcuts_ne : cuts.Nonempty) :
@@ -973,7 +973,7 @@ theorem evalTrueVal_le_evalMasterVal {cuts : Finset (n → ℝ)} (hY : Y ⊆ {y 
   have hrec_le : arboRecourseVal ξ (Y ∩ S x_hat) ≤ ξ ⬝ᵥ y := by
     rw [arboRecourseVal_def]; exact csInf_le (hF_fin.image _).bddBelow ⟨y, hcuts_sub hy, rfl⟩
   linarith
-/-- Iteration sandwich bracket (`\label{subsec:evaluation_oracle}`). -/
+/-- Iteration sandwich bracket (Section 5.4). -/
 theorem eval_sandwich_bounds {cuts : Finset (n → ℝ)} {ξ_hat : n → ℝ}
     (hY : Y ⊆ {y | IsBinaryVec y}) (hΞ_comp : IsCompact Ξ)
     (hcuts_sub : (cuts : Set (n → ℝ)) ⊆ Y ∩ S x_hat) (hcuts_ne : cuts.Nonempty) (hξ : ξ_hat ∈ Ξ) :
@@ -1003,7 +1003,7 @@ theorem eval_new_cut_notMem {c : m → ℝ} {x_hat : m → ℝ} {Ξ : Set (n →
     y_k ∉ cuts ∧ (insert y_k cuts).card = cuts.card + 1 :=
   let hNotMem : y_k ∉ cuts := fun hy ↦ not_le_of_gt hLt ((evalMasterFeasible_iff.mp hMP).2 y_k hy)
   ⟨hNotMem, Finset.card_insert_of_notMem hNotMem⟩
-/-- Finite termination (`\label{subsec:evaluation_oracle}`): `(cutsSeq 0).card + K ≤ |F|`. -/
+/-- Finite termination (Section 5.4): `(cutsSeq 0).card + K ≤ |F|`. -/
 theorem eval_terminates_le_card {c : m → ℝ} {x_hat : m → ℝ} {Ξ F : Set (n → ℝ)} (hF : F.Finite)
     {K : ℕ} {cutsSeq : Fin (K + 1) → Finset (n → ℝ)} {vSeq : Fin K → ℝ}
     {ξSeq ySeq : Fin K → (n → ℝ)} (hInit : (cutsSeq 0 : Set (n → ℝ)) ⊆ F)
@@ -1024,7 +1024,7 @@ theorem eval_terminates_le_card {c : m → ℝ} {x_hat : m → ℝ} {Ξ F : Set 
   exact ⟨hLe, by omega⟩
 end CutTheorems
 
-/-- Printed optimality-gap expression `(dualBound - zHat) / zHat * 100` (`\label{eq:db_optgap}`). -/
+/-- Printed optimality-gap expression `(dualBound - zHat) / zHat * 100` (Eq. (14)). -/
 noncomputable def paperPrintedOptGap (dualBound zHat : ℝ) : ℝ := (dualBound - zHat) / zHat * 100
 lemma paperPrintedOptGap_def (dualBound zHat : ℝ) :
     paperPrintedOptGap dualBound zHat = (dualBound - zHat) / zHat * 100 := (rfl)
@@ -1048,7 +1048,7 @@ lemma maxTrueOptGap_def (zStar zHat : ℝ) :
     maxTrueOptGap zStar zHat = (zStar - zHat) / zHat * 100 := (rfl)
 @[simp, grind =] lemma maxTrueOptGap_apply (zStar zHat : ℝ) :
     maxTrueOptGap zStar zHat = (zStar - zHat) / zHat * 100 := (rfl)
-/-- Sign discrepancy in `\label{eq:db_optgap}` for minimization (`0 < dualBound < zStar < zHat`). -/
+/-- Sign discrepancy in Eq. (14) for minimization (`0 < dualBound < zStar < zHat`). -/
 theorem errata3_paperPrintedOptGap_lt_minTrueOptGap {dualBound zStar zHat : ℝ}
     (hPos : 0 < dualBound) (hDual : dualBound < zStar) (hSub : zStar < zHat) :
     paperPrintedOptGap dualBound zHat < 0 ∧ 0 < minTrueOptGap zStar zHat ∧
@@ -1060,13 +1060,13 @@ theorem errata3_paperPrintedOptGap_lt_minTrueOptGap {dualBound zStar zHat : ℝ}
   have hTruePos : 0 < minTrueOptGap zStar zHat := by
     rw [minTrueOptGap_def]; exact mul_pos (div_pos (by linarith) hzHatPos) (by norm_num)
   exact ⟨hNeg, hTruePos, hNeg.trans hTruePos⟩
-/-- Repaired minimization optimality-gap upper bound (`\label{eq:db_optgap}`). -/
+/-- Repaired minimization optimality-gap upper bound (Eq. (14)). -/
 theorem minTrueOptGap_le_minModelOptGap {dualBound zStar zHat : ℝ}
     (hDual : dualBound ≤ zStar) (hzHat : 0 < zHat) :
     minTrueOptGap zStar zHat ≤ minModelOptGap dualBound zHat := by
   rw [minTrueOptGap_def, minModelOptGap_def]
   exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (by linarith) hzHat.le) (by norm_num)
-/-- Maximization optimality-gap upper bound (`\label{eq:db_optgap}`, Section 6 convention). -/
+/-- Maximization optimality-gap upper bound (Eq. (14), Section 6 convention). -/
 theorem maxTrueOptGap_le_paperPrintedOptGap {dualBound zStar zHat : ℝ}
     (hDual : zStar ≤ dualBound) (hzHat : 0 < zHat) :
     maxTrueOptGap zStar zHat ≤ paperPrintedOptGap dualBound zHat := by
@@ -1091,7 +1091,7 @@ theorem minTrueOptGap_arbo_le_minModelOptGap_outerApprox {m s J : Type*} {n : �
   minTrueOptGap_le_minModelOptGap
     (outerApproxOptVal_le_arboOptVal c d hRelax hX hΞ_ne hΞ_comp ⟨x_hat, hx_hat, hx_rec⟩) hzPos
 
-/-- Unconditional concrete ARBO + outer-approximation counterexample for `\label{eq:db_optgap}`
+/-- Unconditional concrete ARBO + outer-approximation counterexample for Eq. (14)
 (`main.tex` line 621): on a concrete `m = Fin 2, n = 1` instance with relaxed decision diagram
 `Dout`, `dualBound = 2`, `zStar = 3`, and `zHat = 4`, so `paperPrintedOptGap` is negative (`-50`)
 and strictly under-approximates `minTrueOptGap` (`25`), whereas `minModelOptGap` (`50`) is valid. -/

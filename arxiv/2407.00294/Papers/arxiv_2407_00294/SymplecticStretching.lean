@@ -61,14 +61,14 @@ symplecticity criteria, and nonlinear symplectic stretching (`arXiv:2407.00294v1
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.00294v1`):
-  - Section 2.1.2, Eqs. `\label{L3SLMeGtQT0E2b5kwMMF}`, and `\label{eKXfv2VqyDx49nbPufw5}`
+  - Section 2.1.2, Eqs. (10) and (15)
     (lines 123–163):
     `coordStretch`, `mpullback_stdSymplecticForm_coordStretch`,
     `isSymplecticMap_coordStretch_iff`,
     `isSymplecticMap_coordStretch_iff_exists_primitive`,
     `signedSymplecticStretch`.
-  - Section 3.1, Eq. `\label{e2tglIQQmVwg3ghbgXp5}` (lines 259–273): `symplecticStretch`.
-  - Section 3.2, Eqs. `\label{62LLv9yMxX6WDegCRhk3}` and `\label{jAml09tFVhozwfysrXRU}`
+  - Section 3.1, Eq. (23) (lines 259–273): `symplecticStretch`.
+  - Section 3.2, Eqs. (24) and (25)
     (lines 321–340): `hadamardProd_symplecticStretch`,
     `symplecticStretch_recover_coords`, `symplecticStretch_neg_symplecticStretch`,
     `symplecticStretchEquiv`.
@@ -78,7 +78,7 @@ symplecticity criteria, and nonlinear symplectic stretching (`arXiv:2407.00294v1
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff Gradient InnerProductSpace Manifold
 
@@ -91,6 +91,7 @@ section CoordinateStretching
 /-- General coordinate stretching transformation
 $(q, p) \mapsto (k(q, p) \odot q, p / k(q, p))$ associated to a scaling field
 $k : \mathbb{R}^{2n} \to \mathbb{R}^n$. -/
+@[expose]
 noncomputable def coordStretch {n : ℕ}
     (k : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
@@ -179,6 +180,7 @@ theorem contDiff_coordStretch {n : ℕ} {r : WithTop ℕ∞}
   exact h1.prodMk h2
 
 /-- Smooth coordinate product function $(q, p) \mapsto p_i q_i$ as a bundled smooth map. -/
+@[expose]
 noncomputable def pqMap {n : ℕ} (i : Fin n) :
     C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)),
       EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n); 𝓘(ℝ, ℝ), ℝ⟯ :=
@@ -193,6 +195,7 @@ noncomputable def pqMap {n : ℕ} (i : Fin n) :
     exact h2.mul h1⟩
 
 /-- Smooth $i$-th coordinate of the scaling map $k$ as a bundled smooth map. -/
+@[expose]
 noncomputable def kCoordMap {n : ℕ}
     {k : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hk : ContDiff ℝ ∞ k) (i : Fin n) :
@@ -201,6 +204,7 @@ noncomputable def kCoordMap {n : ℕ}
   ⟨fun z ↦ (k z).ofLp i, ((EuclideanSpace.proj (𝕜 := ℝ) i).contDiff.comp hk).contMDiff⟩
 
 /-- Smooth map $\ln |k_i|$ as a bundled smooth map. -/
+@[expose]
 noncomputable def logAbsKMap {n : ℕ}
     {k : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hk : ContDiff ℝ ∞ k) (hnz : ∀ z i, (k z).ofLp i ≠ 0) (i : Fin n) :
@@ -213,6 +217,7 @@ noncomputable def logAbsKMap {n : ℕ}
     simpa [Real.log_abs] using hki.log (hnz z i)⟩
 
 /-- Smooth reciprocal $k_i^{-1}$ as a bundled smooth map. -/
+@[expose]
 noncomputable def invKMap {n : ℕ}
     {k : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hk : ContDiff ℝ ∞ k) (hnz : ∀ z i, (k z).ofLp i ≠ 0) (i : Fin n) :
@@ -225,6 +230,7 @@ noncomputable def invKMap {n : ℕ}
     exact hki.inv (hnz z i)⟩
 
 /-- Smooth coordinate product $1$-form $\mathrm{d}(p_i q_i)$ on phase space. -/
+@[expose]
 noncomputable def dpqForm {n : ℕ} (i : Fin n) :
     TauCeti.SmoothForm
       𝓘(ℝ, EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
@@ -288,6 +294,7 @@ lemma dpqForm_apply_eq_add {n : ℕ} (i : Fin n)
 
 /-- Smooth $1$-form $\mathrm{d}k_i$ associated to the $i$-th coordinate of a smooth scaling map
 $k : \mathbb{R}^{2n} \to \mathbb{R}^n$. -/
+@[expose]
 noncomputable def dkForm {n : ℕ}
     {k : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hk : ContDiff ℝ ∞ k) (i : Fin n) :
@@ -325,6 +332,7 @@ lemma dkForm_apply {n : ℕ}
 
 /-- Smooth $1$-form $\mathrm{d}\ln |k_i| = \frac{1}{k_i}\,\mathrm{d}k_i$ for a smooth nowhere-zero
 scaling map $k$. -/
+@[expose]
 noncomputable def dlogAbsKForm {n : ℕ}
     {k : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hk : ContDiff ℝ ∞ k) (hnz : ∀ z i, (k z).ofLp i ≠ 0) (i : Fin n) :
@@ -371,6 +379,7 @@ lemma dlogAbsKForm_apply {n : ℕ}
 
 /-- Smooth logarithmic $1$-form $\sum_{i=1}^n \ln |k_i|\,\mathrm{d}(p_i q_i)$ associated to a
 smooth nowhere-zero scaling map $k$. -/
+@[expose]
 noncomputable def stretchLogOneForm {n : ℕ}
     {k : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hk : ContDiff ℝ ∞ k) (hnz : ∀ z i, (k z).ofLp i ≠ 0) :
@@ -414,6 +423,7 @@ lemma stretchLogOneForm_apply {n : ℕ}
 
 /-- Smooth symplectic defect $2$-form $\sum_{i=1}^n \frac{\mathrm{d}(p_i q_i)}{k_i} \wedge
 \mathrm{d}k_i$ for a smooth nowhere-zero coordinate stretching map $k$. -/
+@[expose]
 noncomputable def coordStretchDefectForm {n : ℕ}
     {k : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     (hk : ContDiff ℝ ∞ k) (hnz : ∀ z i, (k z).ofLp i ≠ 0) :
@@ -793,6 +803,7 @@ $\sigma_i \mathrm{e}^{\partial_i \Phi(q \odot p)} q_i$,
 $\frac{p_i}{\sigma_i \mathrm{e}^{\partial_i \Phi(q \odot p)}}$ associated to signs
 $\sigma : \mathrm{Fin}\,n \to \mathbb{R}$ and a scalar potential $\Phi : \mathbb{R}^n \to
 \mathbb{R}$. -/
+@[expose]
 noncomputable def signedSymplecticStretch {n : ℕ} (σ : Fin n → ℝ)
     (Φ : EuclideanSpace ℝ (Fin n) → ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
@@ -805,6 +816,7 @@ noncomputable def signedSymplecticStretch {n : ℕ} (σ : Fin n → ℝ)
 $\mathrm{St}_\Phi(q, p) = (\mathrm{e}^{\nabla \Phi(q \odot p)} \odot q,
 \mathrm{e}^{-\nabla \Phi(q \odot p)} \odot p)$ associated to a scalar potential
 $\Phi : \mathbb{R}^n \to \mathbb{R}$. -/
+@[expose]
 noncomputable def symplecticStretch {n : ℕ} (Φ : EuclideanSpace ℝ (Fin n) → ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) :=
@@ -958,6 +970,7 @@ theorem signedSymplecticStretch_neg_signedSymplecticStretch {n : ℕ} {σ : Fin 
 
 /-- Algebraic permutation equivalence on phase space induced by `symplecticStretch Φ`
 with inverse `symplecticStretch (-Φ)`. -/
+@[expose]
 noncomputable def symplecticStretchEquiv {n : ℕ} (Φ : EuclideanSpace ℝ (Fin n) → ℝ) :
     Equiv.Perm (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) where
   toFun := symplecticStretch Φ
@@ -1005,6 +1018,7 @@ theorem continuous_symplecticStretch {n : ℕ} {Φ : EuclideanSpace ℝ (Fin n) 
 
 /-- Homeomorphism on phase space induced by `symplecticStretch Φ` for a $C^1$ potential
 $\Phi$. -/
+@[expose]
 noncomputable def symplecticStretchHomeomorph {n : ℕ} (Φ : EuclideanSpace ℝ (Fin n) → ℝ)
     (hΦ : ContDiff ℝ 1 Φ) :
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) ≃ₜ
@@ -1032,6 +1046,7 @@ lemma symplecticStretchHomeomorph_symm_apply {n : ℕ} (Φ : EuclideanSpace ℝ 
 
 /-- Smooth diffeomorphism on phase space induced by `symplecticStretch Φ` for a
 $C^\infty$ potential $\Phi$. -/
+@[expose]
 noncomputable def symplecticStretchDiffeomorph {n : ℕ} (Φ : EuclideanSpace ℝ (Fin n) → ℝ)
     (hΦ : ContDiff ℝ ∞ Φ) :
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) ≃ₘ⟮
@@ -1197,6 +1212,7 @@ theorem isSymplecticMap_symplecticStretch {n : ℕ} {Φ : EuclideanSpace ℝ (Fi
   fun z ↦ isSymplecticAt_symplecticStretch (hΦ.contDiffAt (x := hadamardProd z.1 z.2))
 
 /-- Smooth scalar potential $(q, p) \mapsto \Phi(q \odot p)$ as a bundled smooth map. -/
+@[expose]
 noncomputable def phiHadamardMap {n : ℕ}
     {Φ : EuclideanSpace ℝ (Fin n) → ℝ} (hΦ : ContDiff ℝ ∞ Φ) :
     C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)),

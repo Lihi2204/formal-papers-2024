@@ -63,8 +63,10 @@ unitary `3`-design Hilbert–Schmidt bounds in `arXiv:2408.12683v1`, under stand
    completeness (`IsTomographicallyComplete S`, cf. Fact 2 at `main.tex:305`).
 2. Definition 2 (`main.tex:349`) omits `𝔼_{U ∈ S}` and writes `⟨j| U Γ⁻¹[O] U† |j⟩²` instead of
    `𝔼_{U ∈ S} ∑_j ⟨j| U† σ U |j⟩ (Re ⟨j| U† Γ⁻¹[O] U |j⟩)²`; `shadowNormSq` uses
-   `Matrix.empiricalShadowThirdMoment`, matching `[Huang2020, Lemma 1]` and
-   `\eqref{eq:shadow norm bound}`.
+   `Matrix.empiricalShadowThirdMoment`, matching `[Huang2020, Lemma 1]` and Eq. (5)
+   (`main.tex:354`).
+3. Section III.A (`main.tex:275, 286`) is specialized to uniform sampling over a finite unitary
+   `Finset S`, covering all Clifford 2- and 3-designs and Pauli ensembles used in the paper.
 -/
 
 public section

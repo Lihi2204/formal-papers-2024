@@ -55,15 +55,19 @@ discrete-image bounds and achieve exact equality `2 * d = (φ 1 + c) / c = 1 / c
 
 ## Source correspondence
 
-Read against `CODES.tex` (`arXiv:2411.05047v1`), Section 1 and Section 2 (`\label{BK}`, and
-lines 311–329).
+Read against `CODES.tex` (`arXiv:2411.05047v1`), Section 1 (Theorem 1.4) and Section 2
+(Definition 2.2, Theorem 2.8, and Theorem 2.9, lines 311–329).
 
 ## Formalization Notes
 
-None.
+As in `PfenderBound.lean`, the unnormalized quotient bounds `(n : ℝ) ≤ (φ 1 + c) / c` carry
+`(hn : 1 ≤ n)` (certified necessary at `n = 0` by `not_pfender_bound_zero`), and the
+discrete-image bounds over `functionalCodePairings f τ` also carry `1 ≤ n` so that
+`1 ∈ functionalCodePairings f τ`. The quadratic bounds and the normalized reciprocal bounds on
+`[-1, 1]` and `ℝ` hold for all `n : ℕ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_05047
 
@@ -141,6 +145,7 @@ theorem IsFunctionalCode.pfender_bound_inv_real {X : Type*} [NormedAddCommGroup 
 
 /-- The finite pairing image `{f j (τ k) : j, k ∈ Fin n} ⊆ ℝ` of a functional pair `(f, τ)` in a
 real normed space `X`. -/
+@[expose]
 def functionalCodePairings {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {n : ℕ}
     (f : Fin n → StrongDual ℝ X) (τ : Fin n → X) : Set ℝ :=
   {r : ℝ | ∃ j k : Fin n, f j (τ k) = r}
@@ -171,6 +176,7 @@ theorem IsFunctionalCode.one_mem_pairings {X : Type*} [NormedAddCommGroup X] [No
 
 /-- The off-diagonal pairing image `{f j (τ k) : j, k ∈ Fin n, j ≠ k} ⊆ ℝ` of a functional pair
 `(f, τ)`. -/
+@[expose]
 def functionalCodeOffDiagPairings {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {n : ℕ}
     (f : Fin n → StrongDual ℝ X) (τ : Fin n → X) : Set ℝ :=
   {r : ℝ | ∃ j k : Fin n, j ≠ k ∧ f j (τ k) = r}
@@ -345,12 +351,14 @@ theorem linfty_not_parallelogram {d : ℕ} (hd : 2 ≤ d) :
 
 /-- Signed standard basis vectors `{± e_i}_{i < d}` in the Banach space `Fin d → ℝ`
 (`ℓ^∞(Fin d)`). -/
+@[expose]
 def linftyCrossVec (d : ℕ) (j : Fin (2 * d)) : Fin d → ℝ :=
   if h : (j : ℕ) < d then Pi.single ⟨j, h⟩ 1
   else -Pi.single ⟨j - d, by omega⟩ 1
 
 /-- Signed coordinate evaluation functionals `{± proj_i}_{i < d}` in `StrongDual ℝ (Fin d → ℝ)`.
 -/
+@[expose]
 def linftyCrossDual (d : ℕ) (j : Fin (2 * d)) : StrongDual ℝ (Fin d → ℝ) :=
   if h : (j : ℕ) < d then ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) ⟨j, h⟩
   else -ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin d ↦ ℝ) ⟨j - d, by omega⟩
@@ -426,6 +434,7 @@ theorem isMetricCode_linftyCross (d : ℕ) :
   (isFunctionalCode_linftyCross d).isMetricCode
 
 /-- Normalized quadratic Pfender test kernel `φ_d(r) = r * (r + 1) / 2 - 1 / (2 * d)`. -/
+@[expose]
 noncomputable def linftyPfenderKernel (d : ℕ) (r : ℝ) : ℝ :=
   r * (r + 1) / 2 - 1 / (2 * (d : ℝ))
 

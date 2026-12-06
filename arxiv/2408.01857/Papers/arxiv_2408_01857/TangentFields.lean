@@ -70,7 +70,10 @@ Systems*, `arXiv:2408.01857` (2025-11-16):
 
 ## Formalization Notes
 
-None.
+* `tangentField_exists_unique` (`thm:vectorfields` (i), `L317`): adds `hμm : Measurable μ` on `ℝ`
+  for Lean's total-function encoding `ℝ → P₂(E)` (required by `TauCeti.IsContinuityEquation`,
+  automatic on `I` from local absolute continuity, and satisfied by constant extension outside
+  `I`). See `README.md#formalization-notes`.
 -/
 
 public section
@@ -90,6 +93,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- **Wasserstein tangent space** (`defn:wp-tangent-space`, L312–314): the tangent space
 `T_σ W₂` at `σ ∈ P₂(E)`, defined as the closure in `L²(σ; E)` of gradients of smooth compactly
 supported functions. -/
+@[nolint defsWithUnderscore]
 def wassersteinTangentSpace (σ : TauCeti.WassersteinSpace 2 E) :
     Submodule ℝ (Lp E 2 ((σ : ProbabilityMeasure E) : Measure E)) :=
   TauCeti.wassersteinTangentSpace ((σ : ProbabilityMeasure E) : Measure E)
@@ -610,6 +614,7 @@ variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
 
 /-- **Wasserstein logarithm map** (`log_σ^{W₂}(μ) = T_σ^μ - id`, L364, L377–379):
 the vector field `x ↦ brenierMap σ μ x - x` on `E`. -/
+@[nolint defsWithUnderscore]
 def wassLogFun (σ μ : TauCeti.WassersteinSpace 2 E) : E → E :=
   fun x ↦ brenierMap σ μ x - x
 
@@ -633,6 +638,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **McCann's displacement interpolation** (L352–355): given `σ ∈ P₂(E)` and `T ∈ L²(σ; E)`,
 the curve `t ↦ ((1 - t) • id + t • T)_# σ` in `TauCeti.WassersteinSpace 2 E`. -/
+@[nolint defsWithUnderscore]
 def mccannGeodesic (σ : TauCeti.WassersteinSpace 2 E) (T : E → E)
     (hT : MemLp T 2 ((σ : ProbabilityMeasure E) : Measure E)) (t : ℝ) :
     TauCeti.WassersteinSpace 2 E :=
@@ -978,6 +984,7 @@ theorem memLp_wassLogFun
   (brenierMap_memLp_of_ac σ μ hσ).sub σ.hasFiniteMoment.memLp_id
 
 /-- **Wasserstein logarithm element in `Lp E 2 σ`** (`log_σ^{W₂}(μ)`, L364, L379). -/
+@[nolint defsWithUnderscore]
 def wassLog
     {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
     [MeasurableSpace F] [BorelSpace F] {ρ : Measure F} [ρ.IsAddHaarMeasure]
@@ -1006,6 +1013,7 @@ theorem wassLog_ae_eq
 
 /-- **Wasserstein exponential map** (`exp_σ^{W₂}(v) = (id + v)_# σ`, L368):
 the pushforward of `σ ∈ P₂(E)` along `x ↦ x + v x` for `v ∈ L²(σ; E)`. -/
+@[nolint defsWithUnderscore]
 def wassExp (σ : TauCeti.WassersteinSpace 2 E) (v : E → E)
     (hv : MemLp v 2 ((σ : ProbabilityMeasure E) : Measure E)) :
     TauCeti.WassersteinSpace 2 E :=

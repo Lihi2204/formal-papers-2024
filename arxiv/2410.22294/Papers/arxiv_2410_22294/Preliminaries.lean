@@ -68,12 +68,12 @@ Kovalev's published circle-to-disk and line-to-plane bi-Lipschitz extension mega
 ## Source correspondence
 
 - `2d_p.tex` (`arXiv:2410.22294`):
-  `\label{thm:simultaneous_switching}`,
-  `\label{cor:gluing_bilip}`.
+  Theorem 1.4 (`2d_p.tex:295-306`),
+  Corollary 2.7 (`2d_p.tex:529-531`).
 
 ## Formalization Notes
 
-- In `\label{lem:gluing_lip}` (`2d_p.tex` L518), when `A₁ \ A₂ = ∅` or `A₂ \ A₁ = ∅` the
+- In Lemma 2.6 (`2d_p.tex:517-519`), when `A₁ \ A₂ = ∅` or `A₂ \ A₁ = ∅` the
   cross-transition hypothesis holds vacuously for `0 < C < 1`, whereas `(C * L)`-Lipschitzness on
   `A₁ ∪ A₂` requires `1 ≤ C` (`not_lipschitz_gluePair_of_lt_one_counterexample`); whenever both
   `A₁ \ A₂` and `A₂ \ A₁` are nonempty, the triangle inequality forces `1 ≤ C` automatically

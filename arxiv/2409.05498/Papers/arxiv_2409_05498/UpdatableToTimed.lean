@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Catalin Dima, Mariem Hammami, Youssouf
    Oualhadj, Régine Laleau, "Deciding the synthesis problem for hybrid games through
-   bisimulation", arXiv:2409.05498, https://arxiv.org/abs/2409.05498. Original paper copyright
-   (c) 2024 the author(s), licensed under CC BY 4.0
+   bisimulation", arXiv:2409.05498v1, https://arxiv.org/abs/2409.05498v1. Original paper
+   copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,15 +20,15 @@ import Mathlib.Tactic.Linarith
 # Section 5: From Updatable Timed Games to Timed Turn-Based Games
 
 Formalizes Section 5 (`main.tex:846-1039`) of Dima, Hammami, Oualhadj, and Laleau
-(`arXiv:2409.05498`):
+(`arXiv:2409.05498v1`):
 
 - The offset-encoding transformation `toTimed` sending an updatable timed game `𝒢_U` to a timed
   turn-based game `𝒢_T` whose clocks are only reset to `0` (`main.tex:855-880`).
 - The relations `gamma2Rel` (`γ₂`, `main.tex:885-889`) and `gamma2InvRel` (`γ₂⁻¹`,
   `main.tex:890-894`).
-- **Lemma (`\label{lemma.gamma2}`, `main.tex:897-900`)**: `gamma2_witnessesSim` (`γ₂` witnesses
+- **Lemma 8 (`main.tex:897-900`)**: `gamma2_witnessesSim` (`γ₂` witnesses
   `T(𝒢_U) ⪯_s T(𝒢_T)`).
-- **Lemma (`main.tex:970-972`)**: `gamma2Inv_witnessesSim` (`γ₂⁻¹` witnesses
+- **Lemma 9 (`main.tex:970-972`)**: `gamma2Inv_witnessesSim` (`γ₂⁻¹` witnesses
   `T(𝒢_T) ⪯_s T(𝒢_U)`).
 - Finiteness of the constructed location sets (`offsetFun_finite`) and preservation of syntactic
   edge determinism (`toTimed_edgeDeterministic`).
@@ -108,7 +108,7 @@ public def initOffsetFun (G : InitializedSingularGame L₁ L₂ X Act Obs) : Off
   fun _ ↦ ⟨0, G.zero_mem_usedConstants⟩
 
 /-- Target offset update `g_{l₂}` along an edge `e ∈ G.edges` (`main.tex:872-876`,
-`\eqref{g.t}`). -/
+Eq. (17)). -/
 @[expose]
 public def nextOffsetFun (G : InitializedSingularGame L₁ L₂ X Act Obs)
     (e : HybridEdge (L₁ ⊕ L₂) X Act) (he : e ∈ G.edges) (g₁ : OffsetFun G) : OffsetFun G :=
@@ -312,7 +312,7 @@ private lemma toTimed_step_backward [Finite X]
       rw [resetApply_some hrst]
       simp
 
-/-- **Lemma (`\label{lemma.gamma2}`, `main.tex:897-900`)**: `γ₂` witnesses
+/-- **Lemma 8 (`main.tex:897-900`)**: `γ₂` witnesses
 `T(𝒢_U) ⪯_s T(𝒢_T)`. -/
 public theorem gamma2_witnessesSim [Finite X]
     {G : InitializedSingularGame L₁ L₂ X Act Obs} (hU : G.IsUpdatableTimedGame) :

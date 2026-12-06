@@ -3,14 +3,14 @@
 Lean 4 formalization of the renormalization group (RG) framework, scaling and phase symmetries,
 truncated eddy-viscosity canonical regularizations, viscous-to-auxiliary matching identities, and
 exact stationary RG eigenvalue derivation from Alexei A. Mailybaev, *RG approach to the inviscid
-limit for shell models of turbulence* (`arXiv:2408.04659v2` / `arXiv:2408.04659v2`).
+limit for shell models of turbulence* (`arXiv:2408.04659v2`).
 
 ## Source & Attribution
 
 - **Title**: *RG approach to the inviscid limit for shell models of turbulence*
 - **Author(s)**: Alexei A. Mailybaev
 - **Copyright**: Copyright © 2025 Alexei A. Mailybaev (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.04659 (`arXiv:2408.04659v2`, revised preprint `arXiv:2408.04659v2`); DOI: https://doi.org/10.1088/1361-6544/adf407; *Nonlinearity* (2025)
+- **Source**: https://arxiv.org/abs/2408.04659 (`arXiv:2408.04659v2`); DOI: https://doi.org/10.1088/1361-6544/adf407; *Nonlinearity*, 38, 085010 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -30,8 +30,11 @@ All declarations in `Papers.arxiv_2408_04659` are proved under standard Lean axi
      (IBVP), and failure of fixed-viscosity time-scale invariance for the viscous system
      $\dot{u}_n = k_n f_n - \nu k_n^2 u_n$ ($\nu > 0$).
 2. **Flow Maps, Renormalizability, RG Operator, and Canonical Regularizations (Section 3)**:
-   - Causal non-autonomous flow maps (`ShellFlowMap`) satisfying initial-value and time-shifted
-     semigroup relations, $N$-level regularizations, and renormalizable flow maps (Definition 1).
+   - Causal non-autonomous flow maps (`ShellFlowMap`) over finite-energy initial sequences
+     $a \in \ell^2$ (`HasFiniteShellEnergy a`) and continuously differentiable boundary forcings
+     $b \in C^1([0, \infty))$ (`ContDiffOn ℝ 1 b (Ici 0)`), satisfying initial-value and
+     time-shifted semigroup relations, $N$-level regularizations, and renormalizable flow maps
+     (Definition 1).
    - Construction of the RG operator $\mathcal{R}[\Phi]$ as a well-defined `ShellFlowMap` (including
      gluing proofs of causality and the non-autonomous semigroup identity) and proof of
      Proposition 1: $\mathcal{R}$ maps renormalizable $N$-level regularizations to $(N+1)$-level
@@ -39,7 +42,7 @@ All declarations in `Papers.arxiv_2408_04659` are proved under standard Lean axi
    - Elimination of the $\alpha$-rescaling ambiguity under time-scale invariance, preservation of
      time-scale invariance under $\mathcal{R}$, and characterization of canonical regularizations
      (Definition 2).
-3. **Global ODE Well-Posedness and Exact RG Recursion for Truncated Models (Section 3 & Appendices 8.1–8.2)**:
+3. **Global ODE Well-Posedness and Exact RG Recursion for Truncated Models (Section 3 & Appendices 9.1–9.2)**:
    - Exact telescoping cancellation $\sum_{n=1}^{N+J} k_n u_n f_n = k_1 b(t)^2 u_1$, dissipation
      drop inequalities, global a priori Euclidean norm bound
      $\|u(t)\| \le \|u(0)\| + k_1 \int_0^t b(s)^2\,ds$, and global existence and uniqueness on
@@ -48,7 +51,7 @@ All declarations in `Papers.arxiv_2408_04659` are proved under standard Lean axi
      identity $\Phi^{(N+1, J)} = \mathcal{R}[\Phi^{(N, J)}]$, instantiated on the paper's regular
      and rough initial states $\mathrm{IC}_1$, $\mathrm{IC}_2$ and smooth boundary forcing
      $b(t) = 2 - \cos t$.
-4. **Fixed-Point RG Attractor, Auxiliary/Viscous Matching, and RG Eigenvalue $\rho = -1/2$ (Sections 4–5 & Appendix 8.3)**:
+4. **Fixed-Point RG Attractor, Auxiliary/Viscous Matching, and RG Eigenvalue $\rho = -1/2$ (Sections 4–5 & Appendix 9.3)**:
    - Formalization of the Section 4 fixed-point RG attractor and linearized eigenmode conjectures
      as explicit `Prop` predicates (`DyadicRGFixedPointConjecture`, `DyadicRGEigenmodeAsymptotic`),
      together with unconditional proofs that compact-interval shellwise uniform convergence of
@@ -69,10 +72,11 @@ All declarations in `Papers.arxiv_2408_04659` are proved under standard Lean axi
    - Real Gledzer and complex Sabra five-neighbor couplings, exact telescoping energy-conservation
      identities, space/time scaling symmetries, and Fibonacci phase symmetry
      $F_n = F_{n-1} + F_{n-2}$ ($n \ge 1$) of the ideal and viscous Sabra models.
-   - Two-boundary flow maps and five-neighbor RG operator $\mathcal{R}$ preserving $N$-level
-     regularization, time-scale invariance, and Fibonacci phase invariance, together with the proof
-     that any surjective $\mathcal{R}$-invariant closed curve $\Phi^{(\theta)}$ ($\theta \in S^1$)
-     produces exact solutions of the ideal Gledzer IBVP.
+   - Two-boundary flow maps (`TwoBoundaryFlowMap`) on $a \in \ell^2$ and $b \in C^1([0, \infty))$
+     and five-neighbor RG operator $\mathcal{R}$ preserving $N$-level regularization, time-scale
+     invariance, and Fibonacci phase invariance, together with the proof that any surjective
+     $\mathcal{R}$-invariant closed curve $\Phi^{(\theta)}$ ($\theta \in S^1$) produces exact
+     solutions of the ideal Gledzer IBVP.
    - Global ODE well-posedness on $[0, \infty)$, active-shell ODE and high-wavenumber cutoff
      specifications, and exact RG recursions $\Phi^{(N+1, J)} = \mathcal{R}[\Phi^{(N, J)}]$ and
      $\Phi^{(N+1, J, \varepsilon)} = \mathcal{R}[\Phi^{(N, J, \varepsilon)}]$ ($J \ge 2$,
@@ -94,13 +98,42 @@ infinitesimal expansion) are not overclaimed as unconditional theorems; all rigo
 definitions, symmetries, well-posedness theorems, RG recursions, stationary solutions, and
 conditional attractor consequences are proved in full.
 
+## Conditional Hypotheses
+
+The following empirical conjectures from Section 4 of the paper are formalized as explicit `Prop`
+predicates (not axioms) and taken as explicit hypotheses in conditional universality/attractor
+statements:
+
+- `DyadicRGFixedPointConjecture`: existence of a fixed-point RG attractor $\Phi^\infty$ with a
+  nontrivial basin of canonical regularizations converging shellwise uniformly on compact time
+  intervals.
+- `DyadicRGEigenmodeAsymptotic`: linearized RG eigenmode asymptotic $\Phi^{(N)} \approx \Phi^\infty + c \rho^N \Omega$ ($\rho \ne 0$).
+
+## Formalization Notes
+
+- **Flow-map domain ($\ell^2 \times C^1$)**: `ShellFlowMap`, `TwoBoundaryFlowMap`, and the RG
+  predicates and operators (`IsRenormalizable`, `rgOp`, `IsTwoBoundaryRenormalizable`,
+  `twoBoundaryRgOp`) restrict initial sequences to finite kinetic energy (`HasFiniteShellEnergy a` /
+  `HasFiniteTwoBoundaryEnergy a`) and boundary forcings to continuously differentiable functions on
+  $[0, \infty)$ (`ContDiffOn ℝ 1 b (Ici 0)`), matching Sections 2–3 and Section 6 of the paper.
+- **Five-neighbor buffer condition ($J \ge 2$)**: In `GledzerSabra.lean`, the five-neighbor RG
+  recursion and canonical regularization theorems require $2 \le J$ so that the first-shell coupling
+  $(b_{-1}, b_0, u_1, u_2, u_3)$ stays inside the active non-dissipative/active window; this holds
+  for all simulations in Sections 6–7 ($J = 2, 3$).
+- **Zero-based Lean shell indexing**: Shell $n \ge 1$ in the paper corresponds to `n - 1 : ℕ`
+  (`0`-indexed `ℕ → ℝ` or `ℕ → ℂ`); in `auxDyadicShellField`, the parameter `N : ℕ` shifts shell
+  indices by `+1` to match $k_{N+1}$ and avoid division by $u_0$.
+- **Explicit analytical passage-to-limit hypotheses**: `isRGFixedPointRelation_of_tendsto_rgIter`
+  uses `ConvergesBoundaryContinuouslyOnCompactTime` to justify interchanging the boundary coupling
+  $u_1^{(N)}$ inside the limit, and `gledzerClosedCurve_isIdealGledzerSolution` states `Surjective rMap`
+  and `IsTwoBoundaryRenormalizable` explicitly.
+
 ## Module Mapping
 
 | Paper Section | Lean Module | Main Contents |
 |:--- |:--- |:--- |
 | Sections 2–3 | `Papers/arxiv_2408_04659/DyadicBasic.lean` | Dyadic scales, ideal/viscous IBVPs, scaling symmetries, `ShellFlowMap`, Definition 1 (`IsRenormalizable`, `rgOp`), Proposition 1 (`isNLevelRegularization_rgOp`), Definition 2 (`IsCanonicalRegularization`) |
-| Section 3, Section 4 data, Appendices 8.1–8.2 | `Papers/arxiv_2408_04659/DyadicTruncated.lean` | Truncated eddy-viscosity vector field, telescoping energy flux, global norm bound and $[0, \infty)$ well-posedness, `truncatedFlowMap`, exact RG recursion $\Phi^{(N+1,J)} = \mathcal{R}[\Phi^{(N,J)}]$, benchmark data $\mathrm{IC}_1, \mathrm{IC}_2, b(t) = 2 - \cos t$ |
-| Sections 4–5, Appendix 8.3 | `Papers/arxiv_2408_04659/AttractorEigenvalue.lean` | Fixed-point RG convergence and ideal-solution / fixed-point consequences, auxiliary $(N, \beta)$ time-scale invariance, $\rho_* = 2^{-4/3} < |\rho| = 1/2$, viscous-to-auxiliary instantaneous matching, cutoff shell $N_t^{(\nu)} \to \infty$, unique $(N, 1)$ equilibrium $\hat{u}^{(N)}$, $\rho = -1/2$, Taylor eigenmode asymptotics |
+| Section 3, Section 4 data, Appendices 9.1–9.2 | `Papers/arxiv_2408_04659/DyadicTruncated.lean` | Truncated eddy-viscosity vector field, telescoping energy flux, global norm bound and $[0, \infty)$ well-posedness, `truncatedFlowMap`, exact RG recursion $\Phi^{(N+1,J)} = \mathcal{R}[\Phi^{(N,J)}]$, benchmark data $\mathrm{IC}_1, \mathrm{IC}_2, b(t) = 2 - \cos t$ |
+| Sections 4–5, Appendix 9.3 | `Papers/arxiv_2408_04659/AttractorEigenvalue.lean` | Fixed-point RG convergence and ideal-solution / fixed-point consequences, auxiliary $(N, \beta)$ time-scale invariance, $\rho_* = 2^{-4/3} < |\rho| = 1/2$, viscous-to-auxiliary instantaneous matching, cutoff shell $N_t^{(\nu)} \to \infty$, unique $(N, 1)$ equilibrium $\hat{u}^{(N)}$, $\rho = -1/2$, Taylor eigenmode asymptotics |
 | Sections 6.1–6.2, Section 7 | `Papers/arxiv_2408_04659/FiveNeighbor.lean` | Gledzer & Sabra five-neighbor couplings and energy identities, Fibonacci phase symmetry, `TwoBoundaryFlowMap`, five-neighbor `twoBoundaryRgOp`, closed-invariant-curve ideal Gledzer solutions |
-| Sections 6–7, Appendices 8.1–8.2 | `Papers/arxiv_2408_04659/GledzerSabra.lean` | Global ODE well-posedness and exact RG recursions for truncated Gledzer ($c_n \ge 0$) and perturbed Sabra ($\varepsilon \ge -1$) regularizations, $\ell^2$ perturbation norm $\|\delta u(t)\|$, Gledzer & Sabra benchmark data |
-| Umbrella | `Papers/arxiv_2408_04659.lean` | Top-level re-export of `Papers.arxiv_2408_04659` |
+| Sections 6–7, Appendices 9.1–9.2 | `Papers/arxiv_2408_04659/GledzerSabra.lean` | Global ODE well-posedness and exact RG recursions for truncated Gledzer ($c_n \ge 0$) and perturbed Sabra ($\varepsilon \ge -1$) regularizations, $\ell^2$ perturbation norm $\|\delta u(t)\|$, Gledzer & Sabra benchmark data |

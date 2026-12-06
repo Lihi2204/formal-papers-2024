@@ -18,7 +18,7 @@ Lean 4 formalization of Nikita Karagodin, Yury Polyanskiy, and Philippe Rigollet
 
 ## Overview & Module Structure
 
-All paper declarations live inside `namespace Papers.arxiv_2411_04990` and are re-exported by [`Papers/arxiv-2411.04990.lean`](Papers/arxiv_2411_04990/). Reusable paper-independent foundations were extracted into four depth-3 `PaperLib` modules under standard Lean axioms (`PaperLib.Dynamics.Hyperbolic.{ShiftedDichotomy,CenterStableGraph,CenterStableBasin}` and `PaperLib.Geometry.Sphere.CapAreaExact`).
+All paper declarations live inside `namespace Papers.arxiv_2411_04990` and are organized across the modules under [`Papers/arxiv_2411_04990/`](Papers/arxiv_2411_04990/). Reusable paper-independent foundations were extracted into four depth-3 `PaperLib` modules under standard Lean axioms (`PaperLib.Dynamics.Hyperbolic.{ShiftedDichotomy,CenterStableGraph,CenterStableBasin}` and `PaperLib.Geometry.Sphere.CapAreaExact`).
 
 | Paper Statement (`main_arxiv.tex`) | Lean Declaration (`Papers.arxiv_2411_04990.*`) | Module | Notes |
 | --- | --- | --- | --- |
@@ -38,11 +38,11 @@ All paper declarations live inside `namespace Papers.arxiv_2411_04990` and are r
 | Lemma 4 (`L888-914`) | `interactionH_periodic`, `interactionG_periodic`, `interactionH_neg`, `interactionG_neg`, `interactionH_nonneg_of_mem_Icc`, `strictMonoOn_interactionH_Icc_tauStar`, `strictAntiOn_interactionH_Icc_tauStar_pi`, `inv_sqrt_add_half_lt_tauStar`, `tauStar_lt_inv_sqrt`, `interactionH_lt_of_pos`, `lemma_interaction_lower_of_mem_Ioc`, `interactionG_gt_of_lt`, `interactionG_gt_neg_of_mem_Ioc_pi_div_two`, `interactionG_gt_neg_of_one_le` | `InteractionPotential` | Complete properties of $h$ and $g$, plus domain counterexamples `lemma_interaction_item4_counterexample` and `lemma_interaction_item5_counterexample` |
 | Lemma 5 (`L1018-1030`) | `lem_interaction`, `lem_interaction_eq_bound`, `lem_interaction_counterexample_neg_eps`, `lem_interaction_counterexample_large_eps` | `InteractionPotential` | Sufficient inequalities for Theorem 5.1 under $0 < \varepsilon \le 0.1$, with counterexamples outside $0 < \varepsilon \le 0.1$ |
 | Lemma 6 (`L1206-1215`) | `inner_mul_inner_le_of_abs_inner_le`, `inner_mul_inner_eq_iff` | `InteractionPotential` | Unit-vector inner product inequality and equality characterization |
-| Appendix D.4 Lemma (`L1816-1825`) | `lintegral_strongRenyiCount_uniform`, `lintegral_strongRenyiCount_finrank_two`, `lintegral_strongRenyiCount_finrank_three`, `strongRenyi_dim_three_counterexample` | `StrongRenyi` | Expected strong Rényi center count $1 / \sigma^{d-1}(B_\delta)$ for general $d$, $d = 2$ ($\pi \delta^{-1}$), and repaired $d = 3$ ($(\sin^2(\delta/2))^{-1}$), plus $d = 3$ counterexample |
+| Appendix D.4 Lemma (`L1816-1825`) | `lintegral_strongRenyiCount_uniform`, `lintegral_strongRenyiCount_uniform_scaling`, `lintegral_strongRenyiCount_finrank_two`, `lintegral_strongRenyiCount_finrank_three`, `strongRenyi_dim_three_counterexample` | `StrongRenyi`, `StrongRenyiScaling` | Expected strong Rényi center count $1 / \sigma^{d-1}(B_\delta)$ for general $d$ with $\Theta(\delta^{-(d-1)})$ scaling, $d = 2$ ($\pi \delta^{-1}$), and repaired $d = 3$ ($(\sin^2(\delta/2))^{-1}$), plus $d = 3$ counterexample |
 
 ## Formalization Notes
 
-During formalization of `arXiv:2411.04990v1` (`main_arxiv.tex`), eight minor statement discrepancies were identified and resolved with verified counterexamples and sharp repairs strictly under standard Lean axioms:
+During formalization of `arXiv:2411.04990v1` (`main_arxiv.tex`), nine minor statement discrepancies were identified and resolved with verified counterexamples and sharp repairs strictly under standard Lean axioms:
 
 1. **Shared rate constant in Lemma 1 (`main_arxiv.tex:395-401`)**:
    - The compiled statement reuses the same constant $c > 0$ in both $\mathrm{dist}(x(t), L' \cap \mathbb{S}^{d-1}) \le C e^{-ct}$ and $\mathrm{dist}(x(t), L \cap \mathbb{S}^{d-1}) \le c t^{-1}$. When $L \subsetneq L'$ and the spectral gap is strictly less than $1$, the exponential rate $c_1$ is bounded above by the spectral gap whereas the $t^{-1}$ coefficient $C_2$ is bounded below by $1$ for generic initial conditions.
@@ -78,4 +78,7 @@ During formalization of `arXiv:2411.04990v1` (`main_arxiv.tex`), eight minor sta
 
 8. **Prefactor in expected strong Rényi center count for $d = 3$ (Appendix D.4, `main_arxiv.tex:1822`)**:
    - Line 1822 writes $1/\sigma^{d-1}(B_\delta) = (3 \sin^2(\delta/2))^{-1}$ for $d = 3$. On $\mathbb{S}^2 \subset \mathbb{R}^3$ with normalized probability measure $\sigma^2$ ($\sigma^2(\mathbb{S}^2) = 1$), the spherical cap of geodesic radius $\delta \in (0, \pi]$ has measure $\sin^2(\delta/2)$ (so a hemisphere $\delta = \pi/2$ has measure $1/2$ and expected count $2$, rather than $2/3$).
-   - Counterexample & repair: `Papers.arxiv_2411_04990.strongRenyi_dim_three_counterexample` and `Papers.arxiv_2411_04990.lintegral_strongRenyiCount_finrank_three` (`StrongRenyi.lean`).
+   - Counterexample & repair: `Papers.arxiv_2411_04990.strongRenyi_dim_three_counterexample` and `Papers.arxiv_2411_04990.lintegral_strongRenyiCount_finrank_three` (`StrongRenyi.lean`), alongside the general-dimension $\Theta(\delta^{-(d-1)})$ scaling theorem `Papers.arxiv_2411_04990.lintegral_strongRenyiCount_uniform_scaling` (`StrongRenyiScaling.lean`).
+
+9. **Projection subspace notation in Conjecture 2 (`main_arxiv.tex:463`)**:
+   - The prose defines $\xi$ as *"the normalized $L$-component of $x_1(0)$"*, while the accompanying formula writes $y_1 := \mathbf{P}_{L^\perp}(x_1(0))$ (where $\mathbf{P}_x$ in Section 2 projects onto $x^\perp$). Since the tokens are driven onto $L$ (not $L^\perp$), `Papers.arxiv_2411_04990.ConjectureMultiTopEigenvalueClustering` (`Defs.lean`) uses orthogonal projection onto $L$ (`L.starProjection`).

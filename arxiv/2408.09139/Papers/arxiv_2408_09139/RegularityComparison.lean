@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ba Khiet Le, Michel Théra, "Explicit
-   Convergence Rate of The Proximal Point Algorithm under R-Continuity", arXiv:2408.09139,
-   https://arxiv.org/abs/2408.09139. Original paper copyright (c) 2024 the author(s), licensed
+   Convergence Rate of The Proximal Point Algorithm under R-Continuity", arXiv:2408.09139v1,
+   https://arxiv.org/abs/2408.09139v1. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,21 +22,21 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 Formalization of the comparison results, closed-graph properties, and separating examples from
 Sections 1 and 2 of Ba Khiet Le and Michel Théra,
 *Explicit Convergence Rate of The Proximal Point Algorithm under R-Continuity*
-(`arXiv:2408.09139`):
+(`arXiv:2408.09139v1`):
 
 1. **Regularity equivalences and separations**: metric subregularity of `A` at `(x₀, 0)` versus
    calmness of `opInv A` at `(0, x₀)`; $R$-Lipschitz continuity at `0` implying calmness at
    `(0, y₀)`; invariance of $R$-continuity under negation (Remark 1); global metric regularity
-   implying global $R$-Lipschitz continuity of the inverse (Proposition 3); and the
+   implying global $R$-Lipschitz continuity of the inverse (Proposition 1); and the
    non-metrically-regular example on `ℝ` whose inverse is $R$-Lipschitz continuous for every
-   positive modulus (Example 4).
-2. **Closed-graph preservation**: symmetry of closed graphs under inversion (Proposition 6),
-   sum with a continuous single-valued mapping (repaired Proposition 7(a) together with a
+   positive modulus (Example 1).
+2. **Closed-graph preservation**: symmetry of closed graphs under inversion (Proposition 2),
+   sum with a continuous single-valued mapping (repaired Proposition 3(a) together with a
    counterexample showing that closedness of a single-valued graph alone is insufficient), and sum
-   with a locally compact closed-graph mapping (Proposition 7(b)).
+   with a locally compact closed-graph mapping (Proposition 3(b)).
 3. **Coercivity and pair monotonicity**: strong monotonicity implying $\gamma$-coercivity,
-   Hilbert-space inner-product characterization of Banach pair monotonicity (Remark 9), and the
-   non-monotone `ℝ²` pair with $6$-strong pair monotonicity (Example 10).
+   Hilbert-space inner-product characterization of Banach pair monotonicity (Equation (13)), and the
+   non-monotone `ℝ²` pair with $6$-strong pair monotonicity (Example 2).
 
 ## Main declarations
 
@@ -47,6 +47,8 @@ Sections 1 and 2 of Ba Khiet Le and Michel Théra,
 - `Papers.arxiv_2408_09139.isGloballyRLipschitz_opInv_of_isGloballyMetricallyRegular`
 - `Papers.arxiv_2408_09139.example4Op`,
   `Papers.arxiv_2408_09139.example4Op_opInv_isRLipschitzAt_zero`,
+  `Papers.arxiv_2408_09139.example4Op_opInv_isGloballyRLipschitzAt_zero`,
+  `Papers.arxiv_2408_09139.example4Op_opInv_isRLipschitz`,
   `Papers.arxiv_2408_09139.example4Op_not_isMetricallyRegularAt`
 - `Papers.arxiv_2408_09139.hasClosedGraph_opInv_iff`,
   `Papers.arxiv_2408_09139.exists_hasClosedGraph_ofFun_not_hasClosedGraph_opAdd`,
@@ -65,29 +67,31 @@ Sections 1 and 2 of Ba Khiet Le and Michel Théra,
 
 ## Source correspondence
 
-- `LT.tex`, Section 1 (p. 3, `\eqref{subregular}` and
-  `\eqref{train}`): `isMetricallySubregularAt_iff_isCalmAt_opInv`,
-  `IsRLipschitzAt.isCalmAt_zero`.
-- `LT.tex`, Section 2: Remark 1 (`opNeg`,
-  `isRContinuousAt_opNeg_iff`), Proposition 3 (`\label{mer}`,
-  `isGloballyRLipschitz_opInv_of_isGloballyMetricallyRegular`), Example 4 (`example4Op`,
-  `example4Op_opInv_isRLipschitzAt_zero`, `example4Op_not_isMetricallyRegularAt`),
-  Proposition 6 (`hasClosedGraph_opInv_iff`), Proposition 7 (`\label{closedgraph}`,
+- `LT.tex`, Section 1 (p. 3, Equations (9) and (8)):
+  `isMetricallySubregularAt_iff_isCalmAt_opInv`, `IsRLipschitzAt.isCalmAt_zero`.
+- `LT.tex`, Section 2: Remark 1 (`opNeg`, `isRContinuousAt_opNeg_iff`),
+  Proposition 1 (lines 396–409, `isGloballyRLipschitz_opInv_of_isGloballyMetricallyRegular`),
+  Example 1 (`example4Op`, `example4Op_opInv_isRLipschitzAt_zero`,
+  `example4Op_opInv_isGloballyRLipschitzAt_zero`, `example4Op_opInv_isRLipschitz`,
+  `example4Op_not_isMetricallyRegularAt`),
+  Proposition 2 (`hasClosedGraph_opInv_iff`), Proposition 3 (lines 434–442,
   `hasClosedGraph_opAdd_ofFun_of_continuous`, `hasClosedGraph_opAdd_of_isLocallyCompact`),
-  Remark 9 (`isBanachSetPairMonotone_iff_isSetPairMonotone`,
+  Remark 2 (`isBanachSetPairMonotone_iff_isSetPairMonotone`,
   `IsBanachSetPairMonotone.norm_sub_le_norm_add`, `IsSetMonotone.isBanachSetPairMonotone_id`),
-  and Example 10 (`\label{ex2}`, `example10B`, `example10C`,
-  `example10_isSetPairStronglyMonotone`).
+  and Example 2 (lines 514–540, `example10B`, `example10C`, `example10_isSetPairStronglyMonotone`).
 
 ## Formalization Notes
 
-- Proposition 7(a) (`\label{closedgraph}`, `LT.tex` lines 435–436 and 440) states that if
-  `A = A₁ + A₂` where `A₁, A₂` have closed graphs and `A₂` is single-valued, then `A` has a
-  closed graph, using `A₂(x_n) → A₂(x)` in the proof. Because a single-valued operator with a
-  closed graph need not be continuous, `exists_hasClosedGraph_ofFun_not_hasClosedGraph_opAdd`
-  provides a counterexample on `ℝ`, and `hasClosedGraph_opAdd_ofFun_of_continuous` proves the
-  repaired statement under continuity of the single-valued summand. See
-  `README.md#formalization-notes`.
+- Example 1 (`LT.tex`, lines 411–417) writes the third case as `(-∞, 0]` if `x < 0`, which
+  overlaps with `{0}` on `-1 < x < 1` (whereas `A⁻¹ = Sign` corresponds to `x = -1`).
+  `example4Op` resolves this via nested `else if` (`x ≤ -1` for the third branch, `∅` for
+  `x > 1`), preserving both separation properties.
+- Proposition 3(a) (`LT.tex`, lines 435–436 and 440) states that if `A = A₁ + A₂` where
+  `A₁, A₂` have closed graphs and `A₂` is single-valued, then `A` has a closed graph, using
+  `A₂(x_n) → A₂(x)` in the proof. Because a single-valued operator with a closed graph need not
+  be continuous, `exists_hasClosedGraph_ofFun_not_hasClosedGraph_opAdd` provides a counterexample
+  on `ℝ`, and `hasClosedGraph_opAdd_ofFun_of_continuous` proves the repaired statement under
+  continuity of the single-valued summand. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -111,7 +115,7 @@ private lemma infEDist_le_ofReal_iff_infDist_le {Z : Type*} [PseudoMetricSpace Z
   simpa [Metric.infDist] using ENNReal.le_ofReal_iff_toReal_le hfin hr
 
 /-- Metric subregularity of `A : X → Set Y` at `(x₀, 0)` is equivalent to calmness of `opInv A`
-at `(0, x₀)` (Section 1, `\eqref{subregular}`). -/
+at `(0, x₀)` (Section 1, Equation (9)). -/
 theorem isMetricallySubregularAt_iff_isCalmAt_opInv {X Y : Type*}
     [SeminormedAddCommGroup X] [NormedAddCommGroup Y]
     {A : X → Set Y} {x₀ : X} :
@@ -185,7 +189,7 @@ theorem isMetricallySubregularAt_iff_isCalmAt_opInv {X Y : Type*}
       simp [hAx, hne0]
 
 /-- Every operator that is $R$-Lipschitz continuous at `0` is calm at `(0, y₀)` for every
-`y₀ ∈ A 0` (Section 1, `\eqref{train}`). -/
+`y₀ ∈ A 0` (Section 1, Equation (8)). -/
 theorem IsRLipschitzAt.isCalmAt_zero {X Y : Type*}
     [SeminormedAddCommGroup X] [SeminormedAddCommGroup Y]
     {A : X → Set Y} {y₀ : Y} (hA : IsRLipschitzAt A 0) (hy₀ : y₀ ∈ A 0) :
@@ -237,7 +241,7 @@ theorem isRContinuousAt_opNeg_iff {X Y : Type*}
     IsRContinuousAt (opNeg A) x₀ ↔ IsRContinuousAt A x₀ :=
   ⟨fun h ↦ by simpa using IsRContinuousAt.opNeg h, IsRContinuousAt.opNeg⟩
 
-/-- Proposition 3: if `A` is globally metrically regular, then `opInv A` is
+/-- Proposition 1: if `A` is globally metrically regular, then `opInv A` is
 globally $R$-Lipschitz continuous. -/
 theorem isGloballyRLipschitz_opInv_of_isGloballyMetricallyRegular {X Y : Type*}
     [SeminormedAddCommGroup X] [NormedAddCommGroup Y]
@@ -274,9 +278,10 @@ end RegularityRelations
 
 section Example4Section
 
-/-- Example 4 operator $\mathcal{A} : \mathbb{R} \rightrightarrows \mathbb{R}$ defined by
+/-- Example 1 operator $\mathcal{A} : \mathbb{R} \rightrightarrows \mathbb{R}$ defined by
 $\mathcal{A}(1) = [0, \infty)$, $\mathcal{A}(x) = \{0\}$ for $-1 < x < 1$,
-$\mathcal{A}(x) = (-\infty, 0]$ for $x < 0$, and $\emptyset$ otherwise. -/
+$\mathcal{A}(x) = (-\infty, 0]$ for $x \le -1$ (resolving the overlapping `x < 0` case in
+`LT.tex` line 416 via nested `else if`), and $\emptyset$ otherwise. -/
 @[expose] noncomputable def example4Op : ℝ → Set ℝ :=
   fun x ↦ if x = 1 then Set.Ici 0
     else if -1 < x ∧ x < 1 then {0}
@@ -347,7 +352,20 @@ private lemma example4Op_opInv_of_neg {y : ℝ} (hy : y < 0) :
         exact h2 ⟨hgt, lt_trans h3 zero_lt_one⟩
       · simp [h1, h2, h3]; linarith
 
-/-- In Example 4, `opInv example4Op` is $R$-Lipschitz continuous at `0` for every modulus
+private lemma example4Op_opInv_of_pos {y : ℝ} (hy : 0 < y) :
+    opInv example4Op y = {1} := by
+  ext x
+  change y ∈ example4Op x ↔ x = 1
+  rw [example4Op_def]
+  by_cases h1 : x = 1
+  · simp [h1, hy.le]
+  · by_cases h2 : -1 < x ∧ x < 1
+    · simp [h1, h2, hy.ne']
+    · by_cases h3 : x < 0
+      · simp [h1, h2, h3, not_le.mpr hy]
+      · simp [h1, h2, h3]
+
+/-- In Example 1, `opInv example4Op` is $R$-Lipschitz continuous at `0` for every modulus
 `L > 0`. -/
 theorem example4Op_opInv_isRLipschitzAt_zero (L : ℝ) (hL : 0 < L) :
     ∃ σ > (0 : ℝ), ∀ y ∈ Metric.closedBall (0 : ℝ) σ, ∀ x ∈ opInv example4Op y,
@@ -356,13 +374,46 @@ theorem example4Op_opInv_isRLipschitzAt_zero (L : ℝ) (hL : 0 < L) :
   rw [sub_self, norm_zero]
   exact mul_nonneg hL.le (norm_nonneg _)
 
-/-- In Example 4, `opInv example4Op` is globally $R$-Lipschitz continuous at `0`. -/
+/-- In Example 1, `opInv example4Op` is globally $R$-Lipschitz continuous at `0`. -/
 theorem example4Op_opInv_isGloballyRLipschitzAt_zero :
     IsGloballyRLipschitzAt (opInv example4Op) 0 := by
   refine ⟨⟨1, by simp⟩, 1, zero_lt_one, fun y x hx ↦ ⟨x, example4Op_opInv_subset_zero y hx, ?_⟩⟩
   simp
 
-/-- Example 4: `example4Op` is not metrically regular at `(1, 0)`. -/
+/-- In Example 1, `opInv example4Op` is $R$-Lipschitz continuous everywhere on its domain for
+every modulus `L > 0` (and in particular `IsRLipschitz (opInv example4Op)`). -/
+theorem example4Op_opInv_isRLipschitz :
+    (∀ y₀ ∈ effectiveDomain (opInv example4Op), ∀ L > (0 : ℝ),
+      ∃ σ > (0 : ℝ), ∀ y ∈ Metric.closedBall y₀ σ, ∀ x ∈ opInv example4Op y,
+        ∃ x₀ ∈ opInv example4Op y₀, ‖x - x₀‖ ≤ L * ‖y - y₀‖) ∧
+    IsRLipschitz (opInv example4Op) := by
+  have hall : ∀ y₀ : ℝ, ∀ L > (0 : ℝ),
+      ∃ σ > (0 : ℝ), ∀ y ∈ Metric.closedBall y₀ σ, ∀ x ∈ opInv example4Op y,
+        ∃ x₀ ∈ opInv example4Op y₀, ‖x - x₀‖ ≤ L * ‖y - y₀‖ := by
+    intro y₀ L hL
+    rcases lt_trichotomy y₀ 0 with hy₀ | rfl | hy₀
+    · refine ⟨(-y₀) / 2, by linarith, fun y hy x hx ↦ ?_⟩
+      have hy_neg : y < 0 := by
+        have hd : |y - y₀| ≤ (-y₀) / 2 := by
+          simpa [Metric.mem_closedBall, Real.dist_eq] using hy
+        linarith [(abs_le.mp hd).2]
+      rw [example4Op_opInv_of_neg hy_neg] at hx
+      rw [example4Op_opInv_of_neg hy₀]
+      exact ⟨x, hx, by rw [sub_self, norm_zero]; exact mul_nonneg hL.le (norm_nonneg _)⟩
+    · exact example4Op_opInv_isRLipschitzAt_zero L hL
+    · refine ⟨y₀ / 2, by linarith, fun y hy x hx ↦ ?_⟩
+      have hy_pos : 0 < y := by
+        have hd : |y - y₀| ≤ y₀ / 2 := by
+          simpa [Metric.mem_closedBall, Real.dist_eq] using hy
+        linarith [(abs_le.mp hd).1]
+      rw [example4Op_opInv_of_pos hy_pos] at hx
+      rw [example4Op_opInv_of_pos hy₀]
+      exact ⟨x, hx, by rw [sub_self, norm_zero]; exact mul_nonneg hL.le (norm_nonneg _)⟩
+  refine ⟨fun y₀ _ L hL ↦ hall y₀ L hL, fun y₀ hy₀ ↦ ?_⟩
+  obtain ⟨σ, hσ, hbound⟩ := hall y₀ 1 zero_lt_one
+  exact ⟨hy₀, σ, hσ, 1, zero_lt_one, hbound⟩
+
+/-- Example 1: `example4Op` is not metrically regular at `(1, 0)`. -/
 theorem example4Op_not_isMetricallyRegularAt :
     ¬ IsMetricallyRegularAt example4Op 1 0 := by
   rintro ⟨_, κ, hκ, δ, hδ, hreg⟩
@@ -431,7 +482,7 @@ theorem isLocallyCompactOp_iff {X Y : Type*} [SeminormedAddCommGroup X] [Topolog
 
 variable {X Y : Type*} [SeminormedAddCommGroup X] [SeminormedAddCommGroup Y]
 
-/-- Proposition 6: `opInv A` has a closed graph if and only if `A` has a closed graph. -/
+/-- Proposition 2: `opInv A` has a closed graph if and only if `A` has a closed graph. -/
 theorem hasClosedGraph_opInv_iff {A : X → Set Y} :
     HasClosedGraph (opInv A) ↔ HasClosedGraph A :=
   ⟨fun h x y x₀ y₀ hmem hx hy ↦
@@ -483,7 +534,7 @@ private lemma hasClosedGraph_ofFun_ite_inv (c a : ℝ) (ha : a ≠ 0) :
       (((tendsto_inv₀ hx₀).const_mul a).comp hx).congr' (hev_eq.mono fun _ h ↦ h.symm)
     rw [tendsto_nhds_unique hy_lim hlim', ite_eq_right_iff.mpr (fun h ↦ absurd h hx₀)]
 
-/-- Counterexample for Proposition 7(a): two single-valued real functions `f₁, f₂ : ℝ → ℝ` whose
+/-- Counterexample for Proposition 3(a): two single-valued real functions `f₁, f₂ : ℝ → ℝ` whose
 graphs are closed in `ℝ × ℝ`, yet the graph of `f₁ + f₂` fails to be closed at `0`. -/
 theorem exists_hasClosedGraph_ofFun_not_hasClosedGraph_opAdd :
     ∃ (f₁ f₂ : ℝ → ℝ),
@@ -509,7 +560,7 @@ theorem exists_hasClosedGraph_ofFun_not_hasClosedGraph_opAdd :
     hclosed x (fun _ ↦ 0) 0 0 hmem hx tendsto_const_nhds
   simp [opAdd_ofFun, f₁, f₂] at h0
 
-/-- Repaired Proposition 7(a): if `A₁ : X → Set Y` has a closed graph
+/-- Repaired Proposition 3(a): if `A₁ : X → Set Y` has a closed graph
 and `f₂ : X → Y` is continuous, then `opAdd A₁ (ofFun f₂)` has a closed graph. -/
 theorem hasClosedGraph_opAdd_ofFun_of_continuous {A₁ : X → Set Y} {f₂ : X → Y}
     (h₁ : HasClosedGraph A₁) (hf₂ : Continuous f₂) :
@@ -526,7 +577,7 @@ theorem hasClosedGraph_opAdd_ofFun_of_continuous {A₁ : X → Set Y} {f₂ : X 
   refine ⟨y₀ - f₂ x₀, h₁ x (fun n ↦ y n - f₂ (x n)) x₀ (y₀ - f₂ x₀) hz_mem hx hz_lim,
     f₂ x₀, rfl, sub_add_cancel y₀ (f₂ x₀)⟩
 
-/-- Proposition 7(b): if `A₁, A₂ : X → Set Y` have closed graphs and
+/-- Proposition 3(b): if `A₁, A₂ : X → Set Y` have closed graphs and
 `A₂` is locally compact, then `opAdd A₁ A₂` has a closed graph. -/
 theorem hasClosedGraph_opAdd_of_isLocallyCompact {A₁ A₂ : X → Set Y}
     (h₁ : HasClosedGraph A₁) (h₂ : HasClosedGraph A₂) (hcomp : IsLocallyCompactOp A₂) :
@@ -579,7 +630,7 @@ theorem IsSetStronglyMonotone.isSetCoercive {H : Type*}
         _ = ‖u - v‖ * ‖x - y‖ := mul_comm _ _
     exact le_of_mul_le_mul_right hmul hpos
 
-/-- In a real inner product space, Banach-space pair monotonicity (`\eqref{pluie}`) is
+/-- In a real inner product space, Banach-space pair monotonicity (Equation (13)) is
 equivalent to inner-product pair monotonicity `MonotoneOperator.IsSetPairMonotone`
 (Section 2, lines 490–493). -/
 theorem isBanachSetPairMonotone_iff_isSetPairMonotone {X H : Type*}
@@ -594,7 +645,7 @@ theorem isBanachSetPairMonotone_iff_isSetPairMonotone {X H : Type*}
   · have h0 := h hxb hyb hxc hyc
     linarith [norm_add_sq_real (xb - yb) (xc - yc)]
 
-/-- Remark 9(2): if `(B, C)` is Banach pair monotone, then
+/-- Remark 2(2): if `(B, C)` is Banach pair monotone, then
 `‖x_b - y_b‖ ≤ ‖(x_b - y_b) + (x_c - y_c)‖` for all `x_b ∈ B x`, `y_b ∈ B y`, `x_c ∈ C x`,
 `y_c ∈ C y`. -/
 theorem IsBanachSetPairMonotone.norm_sub_le_norm_add {X Y : Type*}
@@ -607,7 +658,7 @@ theorem IsBanachSetPairMonotone.norm_sub_le_norm_add {X Y : Type*}
     linarith [h hxb hyb hxc hyc, sq_nonneg ‖xc - yc‖]
   nlinarith [norm_nonneg (xb - yb), norm_nonneg ((xb - yb) + (xc - yc))]
 
-/-- Remark 9(3): if `B : H → Set H` is monotone on a real inner product space `H`, then the pair
+/-- Remark 2(3): if `B : H → Set H` is monotone on a real inner product space `H`, then the pair
 `(B, ofFun id)` is Banach pair monotone. -/
 theorem IsSetMonotone.isBanachSetPairMonotone_id {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -663,7 +714,7 @@ private lemma signSet_monotone {a b u v : ℝ} (hu : u ∈ signSet a) (hv : v �
   · simp only [signSet_of_pos ha, signSet_of_pos hb, Set.mem_singleton_iff] at hu hv
     subst hu; subst hv; norm_num
 
-/-- Operator $\mathcal{B} : \mathbb{R}^2 \rightrightarrows \mathbb{R}^2$ from Example 10:
+/-- Operator $\mathcal{B} : \mathbb{R}^2 \rightrightarrows \mathbb{R}^2$ from Example 2:
 $\mathcal{B}(x_1, x_2) =
 (\mathbf{Sign}(x_2) + 3x_2 + \sin|x_1|,\, \mathbf{Sign}(x_1) + 3x_1 + \cos|x_2|)$. -/
 @[expose] noncomputable def example10B (x : EuclideanSpace ℝ (Fin 2)) :
@@ -687,7 +738,7 @@ theorem mem_example10B_iff {x u : EuclideanSpace ℝ (Fin 2)} :
   Iff.rfl
 
 /-- Single-valued operator $\mathcal{C}_{\mathrm{fun}} : \mathbb{R}^2 \to \mathbb{R}^2$ from
-Example 10: $\mathcal{C}(x_1, x_2) = (3x_2, 3x_1)$. -/
+Example 2: $\mathcal{C}(x_1, x_2) = (3x_2, 3x_1)$. -/
 @[expose] noncomputable def example10CFun (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![3 * x 1, 3 * x 0]
@@ -701,7 +752,7 @@ theorem example10CFun_def (x : EuclideanSpace ℝ (Fin 2)) :
 theorem example10CFun_apply (x : EuclideanSpace ℝ (Fin 2)) :
     example10CFun x = WithLp.toLp 2 ![3 * x 1, 3 * x 0] := rfl
 
-/-- Set-valued lift $\mathcal{C} = \mathrm{ofFun}(\mathcal{C}_{\mathrm{fun}})$ from Example 10. -/
+/-- Set-valued lift $\mathcal{C} = \mathrm{ofFun}(\mathcal{C}_{\mathrm{fun}})$ from Example 2. -/
 @[expose] noncomputable def example10C :
     EuclideanSpace ℝ (Fin 2) → Set (EuclideanSpace ℝ (Fin 2)) :=
   ofFun example10CFun
@@ -714,7 +765,7 @@ theorem example10C_def : example10C = ofFun example10CFun := rfl
 theorem mem_example10C_iff {x u : EuclideanSpace ℝ (Fin 2)} :
     u ∈ example10C x ↔ u = example10CFun x := Iff.rfl
 
-/-- Example 10: $\mathcal{B}$ is not monotone on $\mathbb{R}^2$. -/
+/-- Example 2: $\mathcal{B}$ is not monotone on $\mathbb{R}^2$. -/
 theorem example10B_not_isSetMonotone : ¬ IsSetMonotone example10B := by
   intro hmono
   let x : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, -1]
@@ -735,7 +786,7 @@ theorem example10B_not_isSetMonotone : ¬ IsSetMonotone example10B := by
     Matrix.cons_val_zero, Matrix.cons_val_one, RCLike.inner_apply, conj_trivial, x, u, v] at h0
   linarith [Real.sin_le_one 1, Real.neg_one_le_cos 1]
 
-/-- Example 10: $\mathcal{C}$ is not monotone on $\mathbb{R}^2$. -/
+/-- Example 2: $\mathcal{C}$ is not monotone on $\mathbb{R}^2$. -/
 theorem example10C_not_isSetMonotone : ¬ IsSetMonotone example10C := by
   intro hmono
   let x : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, -1]
@@ -774,7 +825,7 @@ private lemma abs_cos_abs_sub_mul_le (a b c : ℝ) :
     exact neg_abs_le _
   linarith
 
-/-- Example 10: the pair $(\mathcal{B}, \mathcal{C})$ is $6$-strongly monotone
+/-- Example 2: the pair $(\mathcal{B}, \mathcal{C})$ is $6$-strongly monotone
 on $\mathbb{R}^2$. -/
 theorem example10_isSetPairStronglyMonotone :
     IsSetPairStronglyMonotone 6 example10B example10C := by

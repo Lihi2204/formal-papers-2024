@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2410_03014.Defs
-public import PaperLib.Optimization.Convex.PolyhedralRegression.Basic
-public import PaperLib.Optimization.Convex.PolyhedralRegression.Sparsity
 
+import PaperLib.Optimization.Convex.PolyhedralRegression.Basic
+import PaperLib.Optimization.Convex.PolyhedralRegression.Sparsity
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -62,21 +62,21 @@ Regression Framework* (`arXiv:2410.03014v1`).
 
 ## Source correspondence
 
-- `appendix.tex`, `\label{lem:polyhedron-interior}`: `interior_polyhedron_eq`,
+- `appendix.tex`, Lemma 7.1: `interior_polyhedron_eq`,
   `interior_polyhedron_eq_of_row_ne_zero`.
-- `appendix.tex`, `\label{lem:polyhedron-decomposition}`: `polyhedron_decomposition`.
-- `appendix.tex`, `\label{lem:polyhedron-linear}`: `polyhedronHull_isPolyhedron`,
+- `appendix.tex`, Lemma 7.2: `polyhedron_decomposition`.
+- `appendix.tex`, Lemma 7.3: `polyhedronHull_isPolyhedron`,
   `polyhedronHull_isConvexPolyhedron`.
-- `appendix.tex`, `\label{lem:polyhedron-intersect}`: `polyhedron_intersect_iff`,
+- `appendix.tex`, Lemma 7.4: `polyhedron_intersect_iff`,
   `polyhedron_intersect_iff_of_row_ne_zero`.
-- `appendix.tex`, `\label{lem:polyhedron-low-rank}`: `exists_fullColRank_ker_submatrix`,
+- `appendix.tex`, Lemma 7.5: `exists_fullColRank_ker_submatrix`,
   `polyhedron_low_rank_reduction`.
-- `theoretical.tex`, `\label{lem:caratheodory-hull-full}`: `caratheodory_hull_full`.
-- `appendix.tex`, `\label{app:proofs-main:caratheodory-hull}`: `caratheodory_hull_full_rank`.
-- `theoretical.tex`, `\label{thm:caratheodory-hull}`: `caratheodory_hull`.
-- `theoretical.tex`, `\label{cor:caratheodory}`: `caratheodory_convex`, `caratheodory_conical`.
-- `theoretical.tex`, `\label{cor:polyhedral-regression}`: `polyhedral_regression_sparse`.
-- `theoretical.tex`, `\label{thm:caratheodory-hull-local-uniqueness}`:
+- `theoretical.tex`, Lemma 3.4: `caratheodory_hull_full`.
+- `appendix.tex`, Proof of Theorem 3.5: `caratheodory_hull_full_rank`.
+- `theoretical.tex`, Theorem 3.5: `caratheodory_hull`.
+- `theoretical.tex`, Corollary 3.6: `caratheodory_convex`, `caratheodory_conical`.
+- `theoretical.tex`, Corollary 3.7: `polyhedral_regression_sparse`.
+- `theoretical.tex`, Theorem 3.8:
   `caratheodory_hull_local_uniqueness`, `exists_locally_unique_caratheodory_hull`,
   `localUniqueness_rank_cond_iff`.
 

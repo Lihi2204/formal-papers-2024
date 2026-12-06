@@ -12,8 +12,9 @@ module
 
 public import PaperLib.Geometry.Wachspress.Basic
 public import Papers.arxiv_2404_18625.NeveuTree
-public import Mathlib.Analysis.Calculus.FDeriv.Mul
-public import Mathlib.Analysis.Calculus.FDeriv.WithLp
+
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.WithLp
 
 /-!
 # Recursive Material Interpolation and Sensitivity Analysis (`arXiv:2404.18625`)
@@ -37,10 +38,6 @@ Théodore Cherrière's preprint on recursive multimaterial interpolation for top
    derivatives (`hasFDerivAt_recursiveInterp_node`, `hasFDerivAt_recursiveInterp_joint`), and
    chain-rule total design sensitivity `hasFDerivAt_stateObjective_recursiveInterp` for
    state-dependent objectives $f(a(\rho))$ (Eq. (1)).
-4. **Algorithm 1 statement discrepancy and concrete witnesses**: proof that the printed Algorithm 1
-   node update `printedAlgo1NodeStep` vanishes identically under local partition of unity, a
-   concrete depth-1 counterexample `erratum1_printedAlgo1Step_counterexample`, and a depth-2
-   hierarchical witness `depthTwoTree_witness`.
 
 ## Main declarations
 
@@ -61,26 +58,21 @@ Théodore Cherrière's preprint on recursive multimaterial interpolation for top
   `Papers.arxiv_2404_18625.hasFDerivAt_recursiveInterp_node`,
   `Papers.arxiv_2404_18625.hasFDerivAt_recursiveInterp_joint`,
   `Papers.arxiv_2404_18625.hasFDerivAt_stateObjective_recursiveInterp`:
-  state sensitivity, repaired Algorithm 1, and total objective design sensitivity.
-- `Papers.arxiv_2404_18625.printedAlgo1NodeStep`,
-  `Papers.arxiv_2404_18625.printedAlgo1NodeStep_eq_zero`,
-  `Papers.arxiv_2404_18625.erratum1_printedAlgo1Step_counterexample`,
-  `Papers.arxiv_2404_18625.depthTwoTree_witness`:
-  Algorithm 1 discrepancy analysis and concrete witnesses.
+  state sensitivity, repaired Algorithm 1, and total objective design sensitivity (see
+  `Papers.arxiv_2404_18625.AlgoSensitivity` for `printedAlgo1NodeStep` and concrete witnesses).
 
 ## Source correspondence
 
 - Section 1 (`Cherriere_SCEE24.tex`, lines 117–132): `hypercubeBilinearInterp`,
   `hypercubeBilinearInterp_nonaffine_diagonal`, `hasFDerivAt_stateObjective_recursiveInterp`.
 - Section 2 (`Cherriere_SCEE24.tex`, lines 138–186):
-  - Eq. (2) (`\label{eq:Cherriere:interp}`, lines 138–142): `singlePolytopeInterp`,
-    `wachspressPolytopeInterp`.
-  - Eq. (3) (`\label{eq:Cherriere:recursiveInterp}`, lines 159–167): `recursiveInterp`,
-    `recursiveInterp_leaf`, `recursiveInterp_internal`, `recursiveInterp_eq_sum_leaves`,
+  - Eq. (2) (lines 138–142): `singlePolytopeInterp`, `wachspressPolytopeInterp`.
+  - Eq. (3) (lines 159–167): `recursiveInterp`, `recursiveInterp_leaf`,
+    `recursiveInterp_internal`, `recursiveInterp_eq_sum_leaves`,
     `recursiveInterp_mem_convexHull`.
-  - State derivative (`lines 169–170`): `hasFDerivAt_recursiveInterp_state`.
-  - Algorithm 1 (`\label{algo:Cherriere:RhoDerivative}`, lines 172–186): `drhoK`,
-    `hasFDerivAt_recursiveInterp_node`, `hasFDerivAt_recursiveInterp_joint`.
+  - State derivative (lines 169–170): `hasFDerivAt_recursiveInterp_state`.
+  - Algorithm 1 (lines 172–186): `drhoK`, `hasFDerivAt_recursiveInterp_node`,
+    `hasFDerivAt_recursiveInterp_joint`.
 
 ## Formalization Notes
 
@@ -96,7 +88,7 @@ Théodore Cherrière's preprint on recursive multimaterial interpolation for top
   yields `drhoK`, which computes the true partial and joint Fréchet derivatives.
 -/
 
-@[expose] public section
+public section
 
 open scoped Topology InnerProductSpace
 
@@ -110,6 +102,7 @@ section SinglePolytopeSection
 
 /-- Single-polytope material interpolation (Eq. (2) of Cherrière):
 $\tilde{\kappa}(\rho, a) = \sum_{i \in C} \omega_i(\rho)\,\kappa_i(a)$. -/
+@[expose]
 def singlePolytopeInterp {ι A E V : Type*} [AddCommMonoid V] [Module ℝ V]
     (C : Finset ι) (κ : ι → A → V) (ω : ι → E → ℝ) (a : A) (ρ : E) : V :=
   ∑ i ∈ C, ω i ρ • κ i a
@@ -127,6 +120,7 @@ theorem singlePolytopeInterp_empty {ι A E V : Type*} [AddCommMonoid V] [Module 
 
 /-- Single-polytope interpolation (Eq. (2)) instantiated on an oriented convex planar polygon via
 Wachspress generalized barycentric coordinates `Polygon.wachspressCoord`. -/
+@[expose]
 noncomputable def wachspressPolytopeInterp {E A V : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fact (Module.finrank ℝ E = 2)]
     [AddCommMonoid V] [Module ℝ V]
@@ -183,6 +177,7 @@ theorem wachspressPolytopeInterp_mem_convexHull {E A V : Type*}
 (Section 1, line 117 and Figure 1): interpolates four corner properties
 $\kappa_{00}, \kappa_{10}, \kappa_{01}, \kappa_{11}$ via tensor-product weights
 $(1-\rho_1)(1-\rho_2), \rho_1(1-\rho_2), (1-\rho_1)\rho_2, \rho_1\rho_2$. -/
+@[expose]
 def hypercubeBilinearInterp (κ₀₀ κ₁₀ κ₀₁ κ₁₁ : ℝ) (ρ₁ ρ₂ : ℝ) : ℝ :=
   (1 - ρ₁) * (1 - ρ₂) * κ₀₀ + ρ₁ * (1 - ρ₂) * κ₁₀ +
     (1 - ρ₁) * ρ₂ * κ₀₁ + ρ₁ * ρ₂ * κ₁₁
@@ -210,6 +205,7 @@ end SinglePolytopeSection
 section RecursiveInterpSection
 
 /-- Fuel-indexed auxiliary recursion for Eq. (3) material interpolation on a Neveu tree. -/
+@[expose]
 def recursiveInterpAux {A V : Type*} [AddCommMonoid V] [Module ℝ V] {E : List ℕ+ → Type*}
     (T : Finset (List ℕ+)) (κ : List ℕ+ → A → V)
     (ω : ∀ l : List ℕ+, List ℕ+ → E l → ℝ) (a : A) (ρ : ∀ l : List ℕ+, E l) :
@@ -224,6 +220,7 @@ def recursiveInterpAux {A V : Type*} [AddCommMonoid V] [Module ℝ V] {E : List 
 /-- Recursive material interpolation $\tilde{\kappa}_l(a, \rho)$ at node $l$ (Eq. (3) of
 Cherrière): equals $\kappa_l(a)$ at a leaf and $\sum_{i \in \mathcal{C}(l)} \omega_i(\rho_l)\,
 \tilde{\kappa}_i(a, \rho)$ at an internal node. -/
+@[expose]
 def recursiveInterp {A V : Type*} [AddCommMonoid V] [Module ℝ V] {E : List ℕ+ → Type*}
     (T : Finset (List ℕ+)) (κ : List ℕ+ → A → V)
     (ω : ∀ l : List ℕ+, List ℕ+ → E l → ℝ) (a : A) (ρ : ∀ l : List ℕ+, E l)
@@ -317,6 +314,7 @@ theorem recursiveInterp_update_of_not_prefix {A V : Type*} [AddCommMonoid V] [Mo
         recursiveInterp_leaf T κ ω a ρ hint]
 
 /-- Product of edge weights along a suffix $s$ starting from ancestor $l$ in $\mathcal{T}$. -/
+@[expose]
 def neveuSuffixWeight {E : List ℕ+ → Type*} (T : Finset (List ℕ+))
     (ω : ∀ l : List ℕ+, List ℕ+ → E l → ℝ) (ρ : ∀ l : List ℕ+, E l) (l : List ℕ+) :
     List ℕ+ → ℝ
@@ -330,6 +328,7 @@ def neveuSuffixWeight {E : List ℕ+ → Type*} (T : Finset (List ℕ+))
 /-- Path product weight from ancestor node $l$ to descendant node $u$ in $\mathcal{T}$:
 equals $1$ if $l = u$, $0$ if $l$ is not a prefix of $u$, and the product of child shape weights
 $\omega_i(\rho_m)$ along the unique tree path from $l$ to $u$ otherwise. -/
+@[expose]
 def neveuPathWeight {E : List ℕ+ → Type*} (T : Finset (List ℕ+))
     (ω : ∀ l : List ℕ+, List ℕ+ → E l → ℝ) (ρ : ∀ l : List ℕ+, E l) (l u : List ℕ+) : ℝ :=
   if l <+: u then neveuSuffixWeight T ω ρ l (u.drop l.length) else 0
@@ -700,6 +699,7 @@ theorem hasFDerivAt_recursiveInterp_state_sum_leaves {A V : Type*}
     hasFDerivAt_recursiveInterp_state κ Dκ ω ρ hleaf hl
 
 /-- Fuel-indexed auxiliary recursion for the repaired Algorithm 1 sensitivity evaluator `drhoK`. -/
+@[expose]
 def drhoKAux {A V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {E : List ℕ+ → Type*} [∀ l, NormedAddCommGroup (E l)] [∀ l, NormedSpace ℝ (E l)]
     (T : Finset (List ℕ+)) (κ : List ℕ+ → A → V)
@@ -721,6 +721,7 @@ def drhoKAux {A V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 $E_m \to_L V$ of $k\,\tilde{\kappa}_l(a, \rho)$ with respect to $\rho_m$, using the child
 interpolations $\tilde{\kappa}_i(a, \rho)$ ($i \in \mathcal{C}(l)$) in place of
 $\tilde{\kappa}_l$. -/
+@[expose]
 def drhoK {A V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {E : List ℕ+ → Type*} [∀ l, NormedAddCommGroup (E l)] [∀ l, NormedSpace ℝ (E l)]
     (T : Finset (List ℕ+)) (κ : List ℕ+ → A → V)

@@ -22,7 +22,7 @@ service (`lem:unused`, `app:unused`), expected drift terms (`lem:arrival-expecta
 `lem:completion-expect`), exact mean queue length (`thm:e-q-exact-mams`), bounds
 (`cor:e-q-bounds-mams`), heavy-traffic limit (`cor:heavy-traffic-e-q-mams`), and the $3 \times 3$
 cyclic benchmark (`fig:bounds-rho-mams`) for `MamsQueue` (`arXiv:2405.04102v1`).
-All declarations hold under standard Lean axioms. Source discrepancies: none.
+All declarations hold under standard Lean axioms.
 -/
 
 public section

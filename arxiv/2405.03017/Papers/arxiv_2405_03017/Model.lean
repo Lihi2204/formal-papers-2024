@@ -68,26 +68,54 @@ open Cslib.Distributed.ApproxAgreement
 
 /-! ### Dynamic Graphs and `(T, D)`-dynaDegree -/
 
-/-- A dynamic directed graph on `n` nodes without self-loops: `adj t u v` holds when the
-directed link `(u, v)` delivers messages reliably in round `t` (`main.tex:189-193`). -/
+/-- A dynamic directed graph on `n` nodes without self-loops: `G.adj t u v` holds when the
+directed link `(u, v)` delivers messages reliably in round `t` (`main.tex:189-193`).
+Stored as `edgeSet : ℕ → Set (Fin n × Fin n)` to satisfy `linter.structurePropField`. -/
 @[ext]
 structure DynamicGraph (n : ℕ) where
-  /-- `adj t u v` means directed link `(u, v) ∈ ℰ(t)` is reliable in round `t`. -/
-  adj : ℕ → Fin n → Fin n → Prop
+  /-- `edgeSet t` is the set of directed links `(u, v) ∈ ℰ(t)` reliable in round `t`. -/
+  edgeSet : ℕ → Set (Fin n × Fin n)
   /-- The base graph contains no self-loops (`main.tex:193`). -/
-  irrefl : ∀ t u, ¬ adj t u u
+  irrefl' : ∀ t u, (u, u) ∉ edgeSet t
 
 namespace DynamicGraph
 
+/-- `G.adj t u v` holds when directed link `(u, v) ∈ ℰ(t)` is reliable in round `t`. -/
+def adj {n : ℕ} (G : DynamicGraph n) (t : ℕ) (u v : Fin n) : Prop :=
+  (u, v) ∈ G.edgeSet t
+
+/-- The base graph contains no self-loops (`main.tex:193`). -/
+theorem irrefl {n : ℕ} (G : DynamicGraph n) (t : ℕ) (u : Fin n) : ¬ G.adj t u u :=
+  G.irrefl' t u
+
+/-- Construct a `DynamicGraph` from an irreflexive time-indexed adjacency relation. -/
+def ofAdj {n : ℕ} (rel : ℕ → Fin n → Fin n → Prop) (hirr : ∀ t u, ¬ rel t u u) :
+    DynamicGraph n where
+  edgeSet t := {p : Fin n × Fin n | rel t p.1 p.2}
+  irrefl' := hirr
+
+@[simp]
+theorem adj_ofAdj {n : ℕ} (rel : ℕ → Fin n → Fin n → Prop) (hirr : ∀ t u, ¬ rel t u u)
+    (t : ℕ) (u v : Fin n) : (ofAdj rel hirr).adj t u v ↔ rel t u v :=
+  Iff.rfl
+
 /-- The complete dynamic graph delivering all non-self links in every round. -/
-def complete (n : ℕ) : DynamicGraph n where
-  adj _ u v := u ≠ v
-  irrefl _ _ h := h rfl
+def complete (n : ℕ) : DynamicGraph n :=
+  ofAdj (fun _ u v => u ≠ v) (fun _ _ h => h rfl)
+
+@[simp]
+theorem complete_adj {n : ℕ} (t : ℕ) (u v : Fin n) :
+    (complete n).adj t u v ↔ u ≠ v :=
+  Iff.rfl
 
 /-- The static dynamic graph repeating a fixed irreflexive directed graph every round. -/
-def const {n : ℕ} (rel : Fin n → Fin n → Prop) (hirr : ∀ u, ¬ rel u u) : DynamicGraph n where
-  adj _ u v := rel u v
-  irrefl _ := hirr
+def const {n : ℕ} (rel : Fin n → Fin n → Prop) (hirr : ∀ u, ¬ rel u u) : DynamicGraph n :=
+  ofAdj (fun _ u v => rel u v) (fun _ => hirr)
+
+@[simp]
+theorem const_adj {n : ℕ} (rel : Fin n → Fin n → Prop) (hirr : ∀ u, ¬ rel u u)
+    (t : ℕ) (u v : Fin n) : (const rel hirr).adj t u v ↔ rel u v :=
+  Iff.rfl
 
 /-- Aggregated distinct incoming neighbors of node `v` over the `T`-round window
 `[t, t + T - 1]` (`G_t` in `def:ddegree`, `main.tex:238`). -/
@@ -99,7 +127,8 @@ noncomputable def aggInNeighbors {n : ℕ} (G : DynamicGraph n) (T t : ℕ) (v :
 theorem mem_aggInNeighbors {n : ℕ} (G : DynamicGraph n) (T t : ℕ) (v u : Fin n) :
     u ∈ G.aggInNeighbors T t v ↔ ∃ r, t ≤ r ∧ r < t + T ∧ G.adj r u v := by
   classical
-  simp [aggInNeighbors]
+  change u ∈ Finset.univ.filter (fun w => ∃ r, t ≤ r ∧ r < t + T ∧ G.adj r w v) ↔ _
+  simp
 
 theorem self_not_mem_aggInNeighbors {n : ℕ} (G : DynamicGraph n) (T t : ℕ) (v : Fin n) :
     v ∉ G.aggInNeighbors T t v := by
@@ -116,7 +145,7 @@ theorem mem_aggHonestInNeighbors {n : ℕ} (G : DynamicGraph n) (B : Finset (Fin
     (T t : ℕ) (v u : Fin n) :
     u ∈ G.aggHonestInNeighbors B T t v ↔
       u ∉ B ∧ ∃ r, t ≤ r ∧ r < t + T ∧ G.adj r u v := by
-  simp [aggHonestInNeighbors, mem_aggInNeighbors, and_comm]
+  rw [aggHonestInNeighbors, Finset.mem_sdiff, G.mem_aggInNeighbors, and_comm]
 
 theorem aggInNeighbors_complete {n : ℕ} {T : ℕ} (hT : 1 ≤ T) (t : ℕ) (v : Fin n) :
     (complete n).aggInNeighbors T t v = Finset.univ.erase v := by
@@ -231,10 +260,12 @@ theorem exists_round_adj_of_dynaDegree_pred {n : ℕ} {G : DynamicGraph n} {B : 
 /-- The 3-node example dynamic graph from Figure 1 (`main.tex:204-224, 248-249`):
 empty on odd rounds, undirected path `0 — 1 — 2` (i.e. `{(0,1), (1,0), (1,2), (2,1)}`) on even
 rounds. -/
-def exampleGraph : DynamicGraph 3 where
-  adj t u v := Even t ∧ ((u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1))
-  irrefl _ u h := by
-    rcases h.2 with ⟨rfl, h1⟩ | ⟨rfl, h1⟩ | ⟨rfl, h1⟩ | ⟨rfl, h1⟩ <;> simp at h1
+def exampleGraph : DynamicGraph 3 :=
+  DynamicGraph.ofAdj
+    (fun t u v =>
+      Even t ∧ ((u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1)))
+    (fun _ _ h => by
+      rcases h.2 with ⟨rfl, h1⟩ | ⟨rfl, h1⟩ | ⟨rfl, h1⟩ | ⟨rfl, h1⟩ <;> simp at h1)
 
 /-- The 3-node example graph satisfies `(2, 1)`-dynaDegree (`main.tex:249`). -/
 theorem exampleGraph_satisfies_dynaDegree_2_1 :
@@ -247,9 +278,12 @@ theorem exampleGraph_satisfies_dynaDegree_2_1 :
   obtain ⟨r, htr, hrt, hr⟩ := heven
   have hne : (exampleGraph.aggInNeighbors 2 t v).Nonempty := by
     fin_cases v
-    · exact ⟨1, (exampleGraph.mem_aggInNeighbors 2 t 0 1).mpr ⟨r, htr, hrt, hr, by simp⟩⟩
-    · exact ⟨0, (exampleGraph.mem_aggInNeighbors 2 t 1 0).mpr ⟨r, htr, hrt, hr, by simp⟩⟩
-    · exact ⟨1, (exampleGraph.mem_aggInNeighbors 2 t 2 1).mpr ⟨r, htr, hrt, hr, by simp⟩⟩
+    · exact ⟨1, (exampleGraph.mem_aggInNeighbors 2 t 0 1).mpr
+        ⟨r, htr, hrt, by simp [exampleGraph, hr]⟩⟩
+    · exact ⟨0, (exampleGraph.mem_aggInNeighbors 2 t 1 0).mpr
+        ⟨r, htr, hrt, by simp [exampleGraph, hr]⟩⟩
+    · exact ⟨1, (exampleGraph.mem_aggInNeighbors 2 t 2 1).mpr
+        ⟨r, htr, hrt, by simp [exampleGraph, hr]⟩⟩
   exact Finset.one_le_card.mpr hne
 
 /-- The 3-node example graph does not satisfy `(1, 1)`-dynaDegree (`main.tex:249`). -/
@@ -264,6 +298,7 @@ theorem exampleGraph_not_satisfies_dynaDegree_1_1 :
     intro r hr1 hr2 hadj
     have hr : r = 1 := by omega
     subst hr
+    simp only [exampleGraph, DynamicGraph.adj_ofAdj] at hadj
     have : ¬ Even (1 : ℕ) := by decide
     exact this hadj.1
   rw [hempty] at h1
@@ -347,15 +382,21 @@ theorem AnonProtocol.toSyncProtocol_output {n : ℕ} {V State Msg : Type*}
 
 /-- A crash pattern for faulty nodes `B`: each node `u` may crash at some round `crashRound u`
 (`none` means never crashes), and may crash mid-broadcast during its crash round (delivering to an
-arbitrary subset of recipients `crashDeliver u v` in that round, and nothing in later rounds).
+arbitrary subset of recipients `deliverSet` in that round, and nothing in later rounds).
 Fault-free nodes `u ∉ B` never crash. -/
 structure CrashPattern (n : ℕ) (B : Finset (Fin n)) where
   /-- Optional round in which node `u` crashes (`none` if `u` never crashes). -/
   crashRound : Fin n → Option ℕ
-  /-- In its crash round, whether `u`'s broadcast reaches `v` before crashing. -/
-  crashDeliver : Fin n → Fin n → Prop
+  /-- Pairs `(u, v)` such that in `u`'s crash round, `u`'s broadcast reaches `v` before crashing.
+  Stored as `Set (Fin n × Fin n)` to satisfy `linter.structurePropField`. -/
+  deliverSet : Set (Fin n × Fin n)
   /-- Fault-free nodes never crash. -/
   honest_no_crash : ∀ u, u ∉ B → crashRound u = none
+
+/-- Predicate asserting that in `u`'s crash round, `u`'s broadcast reaches `v` before crashing. -/
+def CrashPattern.crashDeliver {n : ℕ} {B : Finset (Fin n)} (C : CrashPattern n B)
+    (u v : Fin n) : Prop :=
+  (u, v) ∈ C.deliverSet
 
 /-- Predicate asserting that node `u` is alive and transmits to `v` in round `t` under crash
 pattern `C`. -/
@@ -380,25 +421,40 @@ theorem CrashPattern.honest_aliveAt {n : ℕ} {B : Finset (Fin n)} (C : CrashPat
     (t : ℕ) {u : Fin n} (hu : u ∉ B) : C.aliveAt t u := by
   simp [CrashPattern.aliveAt, C.honest_no_crash u hu]
 
+theorem CrashPattern.not_aliveAt_of_crashRound {n : ℕ} {B : Finset (Fin n)} (C : CrashPattern n B)
+    {t tc : ℕ} {u : Fin n} (hcrash : C.crashRound u = some tc) (ht : tc ≤ t) :
+    ¬ C.aliveAt t u := by
+  change ¬ (match C.crashRound u with | none => True | some tc' => t < tc')
+  rw [hcrash]
+  omega
+
 /-- Crash pattern where no node ever crashes. -/
 def CrashPattern.none (n : ℕ) (B : Finset (Fin n)) : CrashPattern n B where
   crashRound _ := Option.none
-  crashDeliver _ _ := True
+  deliverSet := Set.univ
   honest_no_crash _ _ := rfl
 
 theorem CrashPattern.none_transmits (n : ℕ) (B : Finset (Fin n)) (t : ℕ) (u v : Fin n) :
     (CrashPattern.none n B).transmits t u v := trivial
 
+theorem CrashPattern.none_aliveAt (n : ℕ) (B : Finset (Fin n)) (t : ℕ) (u : Fin n) :
+    (CrashPattern.none n B).aliveAt t u := trivial
+
 /-- Crash pattern where every node in `B` crashes at round `0` before sending any message. -/
 def CrashPattern.immediate {n : ℕ} (B : Finset (Fin n)) : CrashPattern n B where
   crashRound u := by classical exact if u ∈ B then some 0 else Option.none
-  crashDeliver _ _ := False
+  deliverSet := ∅
   honest_no_crash u hu := by classical simp [hu]
 
 theorem CrashPattern.immediate_not_transmits {n : ℕ} {B : Finset (Fin n)} (t : ℕ) {u : Fin n}
     (hu : u ∈ B) (v : Fin n) : ¬ (CrashPattern.immediate B).transmits t u v := by
   classical
-  simp [CrashPattern.transmits, CrashPattern.immediate, hu]
+  simp [CrashPattern.transmits, CrashPattern.crashDeliver, CrashPattern.immediate, hu]
+
+theorem CrashPattern.immediate_not_aliveAt {n : ℕ} {B : Finset (Fin n)} (t : ℕ) {u : Fin n}
+    (hu : u ∈ B) : ¬ (CrashPattern.immediate B).aliveAt t u := by
+  classical
+  simp [CrashPattern.aliveAt, CrashPattern.immediate, hu]
 
 /-- A Byzantine message strategy: in round `t`, faulty sender `u ∈ B` chooses an optional message
 `msg t u v` sent to recipient `v` (modeling both equivocation and silence). Because the channel is
@@ -421,13 +477,18 @@ noncomputable def crashInbox (B : Finset (Fin n)) (C : CrashPattern n B) (G : Dy
     else if G.adj t j i ∧ C.transmits t j i then some (π.send t j (σ j))
     else none
 
-/-- Global state sequence of a crash execution at round `t`. -/
+/-- Global state sequence of a crash execution at round `t`. Once a node crashes
+(`¬ C.aliveAt t i`), it stops executing and its local state remains frozen
+(`main.tex:185, 446-448`). -/
 noncomputable def crashState (B : Finset (Fin n)) (C : CrashPattern n B) (G : DynamicGraph n)
     (P : PortNumbering n) (x : Fin n → V) : ℕ → Fin n → State
   | 0, i => π.init i (x i)
-  | t + 1, i =>
-      π.update t i (crashState B C G P x t i)
-        (π.crashInbox B C G P t (crashState B C G P x t) i)
+  | t + 1, i => by
+      classical
+      exact if C.aliveAt t i then
+        π.update t i (crashState B C G P x t i)
+          (π.crashInbox B C G P t (crashState B C G P x t) i)
+      else crashState B C G P x t i
 
 /-- Inbox received by fault-free node `i` in round `t` under Byzantine set `B`, strategy `byz`,
 dynamic graph `G`, and port numbering `P`. -/
@@ -460,12 +521,31 @@ theorem crashState_zero (B : Finset (Fin n)) (C : CrashPattern n B) (G : Dynamic
     (P : PortNumbering n) (x : Fin n → V) (i : Fin n) :
     π.crashState B C G P x 0 i = π.init i (x i) := by rfl
 
-@[simp]
 theorem crashState_succ (B : Finset (Fin n)) (C : CrashPattern n B) (G : DynamicGraph n)
     (P : PortNumbering n) (x : Fin n → V) (t : ℕ) (i : Fin n) :
+    π.crashState B C G P x (t + 1) i = by
+      classical
+      exact if C.aliveAt t i then
+        π.update t i (π.crashState B C G P x t i)
+          (π.crashInbox B C G P t (π.crashState B C G P x t) i)
+      else π.crashState B C G P x t i := by rfl
+
+theorem crashState_succ_of_alive (B : Finset (Fin n)) (C : CrashPattern n B) (G : DynamicGraph n)
+    (P : PortNumbering n) (x : Fin n → V) (t : ℕ) {i : Fin n} (hi : C.aliveAt t i) :
     π.crashState B C G P x (t + 1) i =
       π.update t i (π.crashState B C G P x t i)
-        (π.crashInbox B C G P t (π.crashState B C G P x t) i) := by rfl
+        (π.crashInbox B C G P t (π.crashState B C G P x t) i) := by
+  classical
+  rw [π.crashState_succ B C G P x t i]
+  simp [hi]
+
+theorem crashState_succ_of_not_alive (B : Finset (Fin n)) (C : CrashPattern n B)
+    (G : DynamicGraph n) (P : PortNumbering n) (x : Fin n → V) (t : ℕ) {i : Fin n}
+    (hi : ¬ C.aliveAt t i) :
+    π.crashState B C G P x (t + 1) i = π.crashState B C G P x t i := by
+  classical
+  rw [π.crashState_succ B C G P x t i]
+  simp [hi]
 
 @[simp]
 theorem byzState_zero (B : Finset (Fin n)) (byz : ByzantineStrategy n Msg) (G : DynamicGraph n)
@@ -482,11 +562,33 @@ theorem byzState_succ (B : Finset (Fin n)) (byz : ByzantineStrategy n Msg) (G : 
 theorem faultFreeState_eq_crashState (G : DynamicGraph n) (P : PortNumbering n) (x : Fin n → V) :
     π.faultFreeState G P x = π.crashState ∅ (CrashPattern.none n ∅) G P x := by rfl
 
+private lemma crashInbox_eq (B : Finset (Fin n)) (C : CrashPattern n B) (G : DynamicGraph n)
+    (P : PortNumbering n) (t : ℕ) (σ : Fin n → State) (i port : Fin n) :
+    π.crashInbox B C G P t σ i port = by
+      classical
+      exact
+        if (P i).symm port = i then some (π.send t i (σ i))
+        else if G.adj t ((P i).symm port) i ∧ C.transmits t ((P i).symm port) i then
+          some (π.send t ((P i).symm port) (σ ((P i).symm port)))
+        else none := by rfl
+
+private lemma byzInbox_eq (B : Finset (Fin n)) (byz : ByzantineStrategy n Msg)
+    (G : DynamicGraph n) (P : PortNumbering n) (t : ℕ) (σ : Fin n → State) (i port : Fin n) :
+    π.byzInbox B byz G P t σ i port = by
+      classical
+      exact
+        if (P i).symm port = i then some (π.send t i (σ i))
+        else if G.adj t ((P i).symm port) i then
+          if (P i).symm port ∈ B then byz t ((P i).symm port) i
+          else some (π.send t ((P i).symm port) (σ ((P i).symm port)))
+        else none := by rfl
+
 theorem crashInbox_self (B : Finset (Fin n)) (C : CrashPattern n B) (G : DynamicGraph n)
     (P : PortNumbering n) (t : ℕ) (σ : Fin n → State) (i : Fin n) :
     π.crashInbox B C G P t σ i (P i i) = some (π.send t i (σ i)) := by
   classical
-  simp [crashInbox]
+  rw [π.crashInbox_eq B C G P t σ i (P i i)]
+  simp
 
 theorem crashInbox_of_adj (B : Finset (Fin n)) (C : CrashPattern n B) (G : DynamicGraph n)
     (P : PortNumbering n) (t : ℕ) (σ : Fin n → State) {i j : Fin n}
@@ -494,7 +596,8 @@ theorem crashInbox_of_adj (B : Finset (Fin n)) (C : CrashPattern n B) (G : Dynam
     π.crashInbox B C G P t σ i (P i j) = some (π.send t j (σ j)) := by
   classical
   have hne : j ≠ i := fun h => G.irrefl t i (h ▸ hadj)
-  simp [crashInbox, hne, hadj, htr]
+  rw [π.crashInbox_eq B C G P t σ i (P i j)]
+  simp [hne, hadj, htr]
 
 theorem crashInbox_of_not_deliver (B : Finset (Fin n)) (C : CrashPattern n B) (G : DynamicGraph n)
     (P : PortNumbering n) (t : ℕ) (σ : Fin n → State) {i port : Fin n}
@@ -502,14 +605,15 @@ theorem crashInbox_of_not_deliver (B : Finset (Fin n)) (C : CrashPattern n B) (G
     (hnd : ¬ (G.adj t ((P i).symm port) i ∧ C.transmits t ((P i).symm port) i)) :
     π.crashInbox B C G P t σ i port = none := by
   classical
-  simp [crashInbox, hne, hnd]
+  rw [π.crashInbox_eq B C G P t σ i port]
+  simp [hne, hnd]
 
 theorem crashInbox_eq_some_sender (B : Finset (Fin n)) (C : CrashPattern n B) (G : DynamicGraph n)
     (P : PortNumbering n) (t : ℕ) (σ : Fin n → State) (i port : Fin n) {m : Msg}
     (hm : π.crashInbox B C G P t σ i port = some m) :
     m = π.send t ((P i).symm port) (σ ((P i).symm port)) := by
   classical
-  simp only [crashInbox] at hm
+  rw [π.crashInbox_eq B C G P t σ i port] at hm
   by_cases h1 : (P i).symm port = i
   · simp only [h1, ↓reduceIte] at hm
     rw [h1]
@@ -522,7 +626,8 @@ theorem byzInbox_self (B : Finset (Fin n)) (byz : ByzantineStrategy n Msg) (G : 
     (P : PortNumbering n) (t : ℕ) (σ : Fin n → State) (i : Fin n) :
     π.byzInbox B byz G P t σ i (P i i) = some (π.send t i (σ i)) := by
   classical
-  simp [byzInbox]
+  rw [π.byzInbox_eq B byz G P t σ i (P i i)]
+  simp
 
 theorem byzInbox_of_honest_adj (B : Finset (Fin n)) (byz : ByzantineStrategy n Msg)
     (G : DynamicGraph n) (P : PortNumbering n) (t : ℕ) (σ : Fin n → State) {i j : Fin n}
@@ -545,7 +650,8 @@ theorem byzInbox_of_not_adj (B : Finset (Fin n)) (byz : ByzantineStrategy n Msg)
     (hne : (P i).symm port ≠ i) (hnd : ¬ G.adj t ((P i).symm port) i) :
     π.byzInbox B byz G P t σ i port = none := by
   classical
-  simp [byzInbox, hne, hnd]
+  rw [π.byzInbox_eq B byz G P t σ i port]
+  simp [hne, hnd]
 
 theorem byzInbox_eq_some_of_honest (B : Finset (Fin n)) (byz : ByzantineStrategy n Msg)
     (G : DynamicGraph n) (P : PortNumbering n) (t : ℕ) (σ : Fin n → State) (i port : Fin n)
@@ -553,7 +659,7 @@ theorem byzInbox_eq_some_of_honest (B : Finset (Fin n)) (byz : ByzantineStrategy
     (hhon : (P i).symm port ∉ B) :
     m = π.send t ((P i).symm port) (σ ((P i).symm port)) := by
   classical
-  simp only [byzInbox] at hm
+  rw [π.byzInbox_eq B byz G P t σ i port] at hm
   by_cases h1 : (P i).symm port = i
   · simp only [h1, ↓reduceIte] at hm
     rw [h1]
@@ -566,9 +672,14 @@ theorem crashState_output_mono (B : Finset (Fin n)) (C : CrashPattern n B) (G : 
     (P : PortNumbering n) (x : Fin n → V) {t₁ t₂ : ℕ} (ht : t₁ ≤ t₂) (i : Fin n) (v : V)
     (h : π.output (π.crashState B C G P x t₁ i) = some v) :
     π.output (π.crashState B C G P x t₂ i) = some v := by
+  classical
   induction ht with
   | refl => exact h
-  | step _ ih => exact π.output_irrevocable _ _ _ _ v ih
+  | @step k _ ih =>
+    by_cases hk : C.aliveAt k i
+    · rw [π.crashState_succ_of_alive B C G P x k hk]
+      exact π.output_irrevocable _ _ _ _ v ih
+    · rwa [π.crashState_succ_of_not_alive B C G P x k hk]
 
 theorem byzState_output_mono (B : Finset (Fin n)) (byz : ByzantineStrategy n Msg)
     (G : DynamicGraph n) (P : PortNumbering n) (x : Fin n → V) {t₁ t₂ : ℕ} (ht : t₁ ≤ t₂)
@@ -576,7 +687,9 @@ theorem byzState_output_mono (B : Finset (Fin n)) (byz : ByzantineStrategy n Msg
     π.output (π.byzState B byz G P x t₂ i) = some v := by
   induction ht with
   | refl => exact h
-  | step _ ih => exact π.output_irrevocable _ _ _ _ v ih
+  | @step k _ ih =>
+    rw [π.byzState_succ B byz G P x k i]
+    exact π.output_irrevocable _ _ _ _ v ih
 
 theorem crashState_output_unique (B : Finset (Fin n)) (C : CrashPattern n B) (G : DynamicGraph n)
     (P : PortNumbering n) (x : Fin n → V) {t₁ t₂ : ℕ} {i : Fin n} {v₁ v₂ : V}

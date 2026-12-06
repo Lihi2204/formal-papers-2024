@@ -429,13 +429,13 @@ noncomputable def toRaw : StokesTilde N →ₗ[ℝ] StokesRaw N where
 theorem toRaw_def (u : StokesTilde N) :
     u.toRaw = ⟨u.s11, u.s12, u.s21, u.s22, u.u1.toDh, u.u2.toDh, u.p⟩ := by rfl
 
-@[simp] theorem toRaw_s11 (u : StokesTilde N) : u.toRaw.s11 = u.s11 := by rw [toRaw_def]
-@[simp] theorem toRaw_s12 (u : StokesTilde N) : u.toRaw.s12 = u.s12 := by rw [toRaw_def]
-@[simp] theorem toRaw_s21 (u : StokesTilde N) : u.toRaw.s21 = u.s21 := by rw [toRaw_def]
-@[simp] theorem toRaw_s22 (u : StokesTilde N) : u.toRaw.s22 = u.s22 := by rw [toRaw_def]
-@[simp] theorem toRaw_u1 (u : StokesTilde N) : u.toRaw.u1 = u.u1.toDh := by rw [toRaw_def]
-@[simp] theorem toRaw_u2 (u : StokesTilde N) : u.toRaw.u2 = u.u2.toDh := by rw [toRaw_def]
-@[simp] theorem toRaw_p (u : StokesTilde N) : u.toRaw.p = u.p := by rw [toRaw_def]
+@[simp] theorem toRaw_s11 (u : StokesTilde N) : u.toRaw.s11 = u.s11 := by rfl
+@[simp] theorem toRaw_s12 (u : StokesTilde N) : u.toRaw.s12 = u.s12 := by rfl
+@[simp] theorem toRaw_s21 (u : StokesTilde N) : u.toRaw.s21 = u.s21 := by rfl
+@[simp] theorem toRaw_s22 (u : StokesTilde N) : u.toRaw.s22 = u.s22 := by rfl
+@[simp] theorem toRaw_u1 (u : StokesTilde N) : u.toRaw.u1 = u.u1.toDh := by rfl
+@[simp] theorem toRaw_u2 (u : StokesTilde N) : u.toRaw.u2 = u.u2.toDh := by rfl
+@[simp] theorem toRaw_p (u : StokesTilde N) : u.toRaw.p = u.p := by rfl
 
 lemma toRaw_injective : Function.Injective (toRaw (N := N)) := by
   intro u v huv

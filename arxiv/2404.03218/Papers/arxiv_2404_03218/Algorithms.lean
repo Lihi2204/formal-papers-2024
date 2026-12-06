@@ -87,7 +87,7 @@ inductive StepSizeRule where
   /-- Recursive quadratic damping/curvature tracker $\tilde{\gamma}_n$. -/
   gammaTilde : ℝ
 
-/-- Momentum coefficient $\beta_n^\delta$ in Algorithm 1 (`\label{alg:AHB}` (iv)). -/
+/-- Momentum coefficient $\beta_n^\delta$ in Algorithm 1 (step (iv)). -/
 @[expose] noncomputable def ahbBeta (p : AHBParams) (σ : ℝ) (g m : X) (α gammaTilde : ℝ) : ℝ :=
   if _hm : ‖m‖ = 0 then 0
   else
@@ -216,7 +216,7 @@ theorem ahbAlpha_def (p : AHBParams) (F : X → Y) (L : X → (X →L[ℝ] Y)) (
         let g := (L x).adjoint r
         if p.τ * δ < ‖r‖ then min (p.μ₀ * ‖r‖ ^ 2 / ‖g‖ ^ 2) p.μ₁ else 0 := rfl
 
-/-- Step-size $\alpha_n$ in Algorithm 2 (`\label{alg:AHB0}` (ii)) for exact data $y$. -/
+/-- Step-size $\alpha_n$ in Algorithm 2 (step (ii)) for exact data $y$. -/
 @[expose] noncomputable def ahb0Alpha (p : AHBParams) (F : X → Y) (L : X → (X →L[ℝ] Y))
     (Lmax : ℝ) (y : Y) (x : X) : ℝ :=
   match p.rule with
@@ -577,5 +577,11 @@ theorem ahb0Alpha_bounds (hA : InverseProblemAssumptions R σ F D y x₀ ξ₀ �
         _ = p.μ₀ * ‖r‖ ^ 2 := div_mul_cancel₀ _ hg_pos.ne'
 
 end AlgorithmsAlpha
+
+attribute [nolint defsWithUnderscore]
+  instDecidableEqStepSizeRule instReprStepSizeRule instReprStepSizeRule.repr
+  AHBParams.rule AHBParams.τ AHBParams.β AHBParams.μ₀ AHBParams.μ₁
+  AHBState.xiPrev AHBState.xi AHBState.x AHBState.gammaTilde
+  ahbBeta ahbAlpha ahb0Alpha ahbStep ahbSeq ahb0Step ahb0Seq
 
 end Papers.arxiv_2404_03218

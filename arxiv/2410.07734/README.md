@@ -1,4 +1,4 @@
-# Optimisation Abstraite (`arXiv:2410.07734`)
+# Optimisation Abstraite (`arXiv:2410.07734v1`)
 
 ## Source & Attribution
 
@@ -31,11 +31,11 @@ proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`
 | Section 2, Example 3 ($L \dashv R \iff \mathrm{Lan}_L(1_A) = R \land \mathrm{Lan}_L(L) = LR$) | `Papers/arxiv_2410_07734/AdjunctionsAndMonads.lean` | `isLeftKanExtension_right_of_adjunction`, `isLeftKanExtension_comp_of_adjunction`, `adjunctionOfIsLeftKanExtension`, `isLeftAdjoint_iff_isLeftKanExtension` |
 | Section 2, Example 4 (Codensity monad on $\mathrm{Ran}_G(G)$) | `Papers/arxiv_2410_07734/AdjunctionsAndMonads.lean` | `codensityUnit`, `codensityUnit_unique`, `codensityMul`, `codensityMul_unique`, `codensityMonadOfIsRightKanExtension` |
 | Section 3, Theorem 1 & Eqs. (3)--(4) | `Papers/arxiv_2410_07734/Pointwise.lean` | `hasLeftKanExtension_of_hasPointwise`, `leftKanExtensionObjIsoColimit`, `hasRightKanExtension_of_hasPointwise`, `rightKanExtensionObjIsoLimit` |
-| Section 3, Example 5 ($2^x = \sup_{q \le x} 2^q = \inf_{q \ge x} 2^q$) | `Papers/arxiv_2410_07734/Pointwise.lean` | `ratToRealFunctor`, `twoPowRatFunctor`, `twoPowRealFunctor`, `twoPow_eq_sSup_rat_le`, `twoPow_eq_sInf_rat_ge`, `isLeftKanExtension_twoPowReal`, `isRightKanExtension_twoPowReal` |
+| Section 3, Example 5 ($2^x = \sup_{q \le x} 2^q = \inf_{q \ge x} 2^q$) | `Papers/arxiv_2410_07734/Pointwise.lean` | `ratToRealFunctor`, `twoPowRatFunctor`, `twoPowRealFunctor`, `twoPow_eq_sSup_rat_le`, `twoPow_eq_sInf_rat_ge`, `isLUB_twoPowRat_le`, `isGLB_twoPowRat_ge`, `isLeftKanExtension_twoPowReal`, `isRightKanExtension_twoPowReal` |
 | Section 3, Corollary 1 | `Papers/arxiv_2410_07734/Pointwise.lean` | `hasLeftKanExtension_of_small_of_hasColimits`, `hasRightKanExtension_of_small_of_hasLimits` |
 | Section 3, Definition 3 & Proposition 1 | `Papers/arxiv_2410_07734/Pointwise.lean` | `preservesLeftKanExtension_of_adjunction`, `leftKanExtensionCompIsoOfAdjunction`, `preservesRightKanExtension_of_adjunction` |
 | Section 3, Definition 4 & Theorem 2 | `Papers/arxiv_2410_07734/YonedaApplications.lean` | `isPointwiseRightKanExtension_iff_forall_coyoneda`, `isPointwiseLeftKanExtension_iff_forall_yoneda` |
-| Section 3, Example 6 (Yoneda & coYoneda lemmas) | `Papers/arxiv_2410_07734/YonedaApplications.lean` | `isPointwiseRightKanExtension_id`, `yonedaEquivFromPointwiseRightKan`, `isPointwiseLeftKanExtension_id` |
+| Section 3, Example 6 (Yoneda & coYoneda lemmas) | `Papers/arxiv_2410_07734/YonedaApplications.lean` | `isPointwiseRightKanExtensionId`, `yonedaEquivFromPointwiseRightKan`, `isPointwiseLeftKanExtensionId` |
 | Section 3, Corollary 2 ($\mathrm{Ran}_K(X) K \cong X$, $\mathrm{Lan}_K(X) K \cong X$) | `Papers/arxiv_2410_07734/YonedaApplications.lean` | `isIso_counit_of_isPointwiseRightKanExtension_of_fullyFaithful`, `isIso_unit_of_isPointwiseLeftKanExtension_of_fullyFaithful` |
 | Section 3, Theorem 3 ($\mathrm{Lan}_y(y) \cong 1$) | `Papers/arxiv_2410_07734/YonedaApplications.lean` | `lanYonedaSelfIsoId` |
 | Section 3, Exercise 1 & Solution ($\mathrm{Lan}_y(F) \dashv \mathrm{restrictedYoneda}(F)$) | `Papers/arxiv_2410_07734/YonedaApplications.lean` | `hasLeftKanExtension_yoneda`, `rightAdjointOfLanYonedaIsoRestrictedYoneda`, `lanYonedaAdjunctionRestrictedYoneda` |
@@ -49,15 +49,6 @@ proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`
   `CostructuredArrow K b` ($K \downarrow b$) via Mathlib's `Functor.LeftExtension.IsPointwiseLeftKanExtension`,
   and represents the contravariant hom-functors $H_c = C(-, c)$ covariantly as
   `(yoneda.obj c).rightOp : C ⥤ (Type v)ᵒᵖ`.
-- **Example 5 (codomain carrier $\mathbb{R}_+^*$ vs. $\mathbb{R}$)**: The source preprint takes the
-  codomain of $2^-$ to be the ordered set $\mathbb{R}_+^* = (0, \infty)$ while invoking the
-  completeness of $\mathbb{R}$ for bounded suprema. The formalization (`twoPowRatFunctor`,
-  `twoPowRealFunctor`, `isLeftKanExtension_twoPowReal`, `isRightKanExtension_twoPowReal`) uses
-  Mathlib's canonical carrier `ℝ` directly (`ConditionallyCompleteLinearOrder ℝ`) rather than the
-  positive subtype `{x : ℝ // 0 < x}`. Because $2^q > 0$ for all $q \in \mathbb{Q}$ and
-  $(0, \infty) \hookrightarrow \mathbb{R}$ reflects and preserves order as well as the suprema and
-  infima of nonempty bounded subsets of $\{2^q : q \in \mathbb{Q}\}$, the left and right Kan
-  extension universal properties along $I : \mathbb{Q} \hookrightarrow \mathbb{R}$ are unchanged.
 - **Example 4 (minor diagram-label typos)**: In the codensity-monad diagrams of Example 4, the
   lower-middle vertex is printed as $B$ in the statement and as $G$ in the proof diagrams where the
   codomain category $C$ is intended. The formalization (`codensityUnit`, `codensityMul`,

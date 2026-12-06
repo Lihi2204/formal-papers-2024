@@ -11,10 +11,11 @@ module
 -/
 
 public import Mathlib.Analysis.Normed.Lp.ProdLp
-public import Papers.arxiv_2411_00906.ShortArcsAndRoads
 public import Papers.arxiv_2411_00906.BoundaryMetametric
 public import Papers.arxiv_2411_00906.ConformalDeformation
 public import Papers.arxiv_2411_00906.GehringHayman
+
+import Papers.arxiv_2411_00906.ShortArcsAndRoads
 
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -48,32 +49,37 @@ intrinsic Gromov hyperbolic spaces* (`arXiv:2411.00906v1`), formalized under sta
 ## Source correspondence
 
 Citing `main.tex` (`arXiv:2411.00906v1`):
-- §1, Theorem 1.1 (`\label{bhk_result}`, lines 138–140 & §2.5, line 231): `bhk_uniformization`.
-- §1, Theorem 1.2 (`\label{uniformization}`, lines 151–153) & §3 (lines 400–457):
+- §1, Theorem 1.1 (lines 138–140 & §2.5, line 231): `bhk_uniformization`.
+- §1, Theorem 1.2 (lines 151–153) & §3 (lines 400–457):
   `uniformizationEps0`, `uniformizationConst`, `uniformization_of_intrinsic_hyperbolic_with`,
   `uniformization_of_intrinsic_hyperbolic`.
-- §3, Lemma 3.2 (`\label{12}`, eq. `\label{12eq}`, lines 459–557): `deformedDistComparisonConst`,
+- §3, Lemma 3.2 & eq. (3.2) (lines 459–557): `deformedDistComparisonConst`,
   `conformalDist_gromovProduct_comparison`, `exists_conformalDist_gromovProduct_comparison`.
-- §1, Theorem 1.3 (`\label{thm2}`, lines 155–157) & §3 (lines 558–576): `gromovToDeformedBoundary`,
+- §1, Theorem 1.3 (lines 155–157) & §3 (lines 558–576): `gromovToDeformedBoundary`,
   `gromovToDeformedBoundaryEquiv`, `boundaryUniformizationEquiv`, `boundaryQuasiIsometryConst`,
   `boundary_uniformization_quasiIsometry_with`, `boundary_uniformization_quasiIsometry`,
   `boundaryUniformizationHomeomorph`.
 
 ## Formalization Notes
 
-1. In `arXiv:2411.00906v1` §1, Theorems 1.2 and 1.3 omit
-   completeness of $X$ (compare line 150). As shown in `ConformalDeformation.lean`,
-   `Counterexamples.lean`, and `README.md#formalization-notes` on the incomplete intrinsic
-   $0$-hyperbolic space
-   $(0, \infty)$, completeness is needed for $d_\epsilon(x, \partial_\epsilon X) \ge
-   \rho_\epsilon(x) / (e\epsilon)$ in Theorem 1.2 and for surjectivity of
-   $\delta_\infty X \to \delta_\epsilon X$ in Theorem 1.3 (Lemma 3.2 holds without completeness).
+1. In `arXiv:2411.00906v1` §1, Theorems 1.2 and 1.3 omit completeness of $X$ (compare line 150).
+   As shown in `ConformalDeformation.lean`, `Counterexamples.lean`, and
+   `README.md#formalization-notes`, completeness is needed for
+   $d_\epsilon(x, \partial_\epsilon X) \ge \rho_\epsilon(x) / (e\epsilon)$ in Theorem 1.2
+   (counterexample `PuncturedComb`), and for surjectivity of
+   $\delta_\infty X \to \delta_\epsilon X$ in Theorem 1.3 (counterexample $(0, \infty)$;
+   Lemma 3.2 holds without completeness).
 2. Theorem 1.2 also requires $\delta_\infty X \ne \emptyset$ (`Nonempty (Metric.GromovBoundary p)`)
-   for incompleteness of $X_\epsilon$ (see `Counterexamples.lean` and
-   `README.md#formalization-notes`; Theorem 1.1 uses
-   `¬ BoundedSpace X`, which implies boundary nonemptiness for proper geodesic hyperbolic spaces).
+   for incompleteness of $X_\epsilon$ (counterexample `FiniteRayStar` in `Counterexamples.lean`
+   and `README.md#formalization-notes`; Theorem 1.1 uses `¬ BoundedSpace X`, which implies
+   boundary nonemptiness for proper geodesic hyperbolic spaces).
    Lines 451–454 also transcribe $8\delta\epsilon + 8h\epsilon$ as $\delta\epsilon + 9h\epsilon$;
    `uniformizationConst` retains $8\delta\epsilon$.
+3. Theorem 1.3 (`main.tex` lines 155–157) invokes Theorem 2.8 and Lemma 3.2, both of which assume
+   $X$ is intrinsic, and conformal deformations (§2.3, line 193) require rectifiable connectivity;
+   our formalization makes `[TauCeti.IsLengthSpace X]` explicit in Theorem 1.3 and phrases
+   $\epsilon < \min\{1, 1/(5\delta)\}$ multiplication-safely as $\epsilon < 1$ and
+   $\epsilon \delta < 1/5$ to include $\delta = 0$.
 -/
 
 public section

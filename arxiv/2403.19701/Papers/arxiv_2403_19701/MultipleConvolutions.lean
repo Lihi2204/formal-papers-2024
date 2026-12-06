@@ -405,7 +405,7 @@ theorem conv_pell_trib_two_mul (n : ℕ) :
       exact_mod_cast trib_add_three m
     linarith
 
-/-- Corollary `Pell-F-T` (`arXiv:2403.19701v1`, `\eqref{Pell-F-T}`, integer form):
+/-- Corollary 3.3 (`arXiv:2403.19701v1`, Eq. (3.1), integer form):
 $2 \sum_{K(3,n)} \mathcal{P}_{k_1} F_{k_2} T_{k_3} =
   \mathcal{P}_{n+1} - T_{n+3} - T_{n+2} + 2 F_{n+2}$. -/
 theorem conv_pell_fib_trib_two_mul (n : ℕ) :
@@ -417,7 +417,7 @@ theorem conv_pell_fib_trib_two_mul (n : ℕ) :
     exact_mod_cast trib_add_three n
   linarith
 
-/-- Corollary `Pell-F-T` (`arXiv:2403.19701v1`, `\eqref{Pell-F-T}`, rational form):
+/-- Corollary 3.3 (`arXiv:2403.19701v1`, Eq. (3.1), rational form):
 $\sum_{K(3,n)} \mathcal{P}_{k_1} F_{k_2} T_{k_3} =
   \frac{1}{2}(\mathcal{P}_{n+1} - T_{n+3} - T_{n+2}) + F_{n+2}$. -/
 theorem conv_pell_fib_trib (n : ℕ) :
@@ -740,8 +740,7 @@ theorem triple_fibStep_genSeries {m p q : ℕ} (hm : 1 ≤ m) (hp : 1 ≤ p) (hq
     _ = (X : PowerSeries ℤ) ^ m * (1 - X) * (1 - X ^ p) * FSeries m * FSeries (m + p + q) -
           (1 - X) ^ 2 * (FSeries (m + p) - FSeries m) := by rw [hSp]; ring
 
-/-- Case `p = q = 1` of `main_thm_mult` (`arXiv:2403.19701v1`,
-`\eqref{eq:FmFm+1Fm+2=FmFM+2-Fm+1+Fm}`):
+/-- Case `p = q = 1` of Theorem 3.4 (`arXiv:2403.19701v1`, Eq. (3.4)):
 $X^{2m+1} F^{(m)}(X) F^{(m+1)}(X) F^{(m+2)}(X) =
   X^m F^{(m)}(X) F^{(m+2)}(X) - F^{(m+1)}(X) + F^{(m)}(X)$. -/
 theorem triple_fibStep_consec_genSeries {m : ℕ} (hm : 1 ≤ m) :
@@ -792,7 +791,7 @@ theorem conv_fibStep_succ_mul {p m n : ℕ} (hp : 1 ≤ p) (hm : 1 ≤ m) (hn : 
     map_sub, coeff_mul_eq_sum_Iic, coeff_mul_eq_sum_Iic] at hcoeff
   simpa only [PowerSeries.coeff_fibStepGenSeries] using hcoeff
 
-/-- Theorem `thrm:FTQ=Q+Q-T+F` (`arXiv:2403.19701v1`, `\eqref{eq:FTQ=Q+Q-T+F}`):
+/-- Theorem 3.6 (`arXiv:2403.19701v1`, Eq. (3.7)):
 $\sum_{K(3,n)} F_{k_1} T_{k_2} Q_{k_3} = Q_{n+4} + Q_{n+2} - T_{n+5} + F_{n+3}$. -/
 theorem conv_fib_trib_tetra (n : ℕ) :
     ∑ k ∈ Finset.Nat.antidiagonalTuple 3 n,
@@ -838,7 +837,7 @@ theorem conv_trib_tetra_penta {n : ℕ} (hn : 7 ≤ n) :
           (trib n : ℚ) - (trib (n - 2) : ℚ)) - (tetra n : ℚ) := by
   have h := half_rat_of_two_mul (conv_trib_tetra_penta_two_mul hn); push_cast at h; linarith
 
-/-- Theorem `th:FQP_conv` (`arXiv:2403.19701v1`, `\eqref{eq:conv_FQP}`, integer form): for `5 ≤ n`,
+/-- Theorem 3.8 (`arXiv:2403.19701v1`, Eq. (3.8), integer form): for `5 ≤ n`,
 $2 \sum_{K(3,n-5)} F_{k_1} Q_{k_2} P_{k_3} =
   -2 Q_n - 2 Q_{n-2} + (P_{n+1} + P_{n-2} - F_{n+1}) + 2 F_n$. -/
 theorem conv_fib_tetra_penta_two_mul {n : ℕ} (hn : 5 ≤ n) :
@@ -867,7 +866,7 @@ theorem conv_fib_tetra_penta_two_mul {n : ℕ} (hn : 5 ≤ n) :
   rw [show n - 1 + 1 = n by omega, show n - 1 - 1 = n - 2 by omega] at hfq
   simp only [coeff_fibGen, coeff_tetraGen, coeff_pentaGen] at hcoeff; linarith
 
-/-- Theorem `th:FQP_conv` (`arXiv:2403.19701v1`, `\eqref{eq:conv_FQP}`, rational form): for `5 ≤ n`,
+/-- Theorem 3.8 (`arXiv:2403.19701v1`, Eq. (3.8), rational form): for `5 ≤ n`,
 $\sum_{K(3,n-5)} F_{k_1} Q_{k_2} P_{k_3} =
   -Q_n - Q_{n-2} + \frac{1}{2}(P_{n+1} + P_{n-2} - F_{n+1}) + F_n$. -/
 theorem conv_fib_tetra_penta {n : ℕ} (hn : 5 ≤ n) :
@@ -921,7 +920,7 @@ theorem conv_fib_trib_penta {n : ℕ} (hn : 5 ≤ n) :
 
 /-! ### Section 3.3: Convolutions of four Fibonacci $m$-step sequences -/
 
-/-- Unlabelled Theorem (`arXiv:2403.19701v1`, `\eqref{eq:quad_conv_consecutive}`): for `1 ≤ m`,
+/-- Theorem 3.11 (`arXiv:2403.19701v1`, Eq. (3.10)): for `1 ≤ m`,
 $X^{2m+1} F^{(m)}(X) F^{(m+1)}(X) F^{(m+2)}(X) F^{(m+3)}(X) =
   X^m F^{(m)}(X) F^{(m+2)}(X) F^{(m+3)}(X) - F^{(m+1)}(X) F^{(m+3)}(X) +
     F^{(m)}(X) F^{(m+3)}(X)$. -/
@@ -933,7 +932,7 @@ theorem quad_fibStep_consec_genSeries {m : ℕ} (hm : 1 ≤ m) :
   have h := congrArg (· * FSeries (m + 3)) (triple_fibStep_consec_genSeries hm)
   simpa [sub_mul, add_mul] using h
 
-/-- Unlabelled Theorem (`arXiv:2403.19701v1`, Section 3.3, integer form): for `5 ≤ n`,
+/-- Theorem 3.12 (`arXiv:2403.19701v1`, Section 3.3, integer form): for `5 ≤ n`,
 $2 \sum_{K(4,n-5)} F_{k_1} T_{k_2} Q_{k_3} P_{k_4} =
   (P_{n+4} - P_{n+3} + P_{n+2} + T_{n+3} + T_{n+1} - F_n) - 2 Q_{n+3} - 2 Q_{n+1}$. -/
 theorem conv_fib_trib_tetra_penta_two_mul {n : ℕ} (hn : 5 ≤ n) :
@@ -958,7 +957,7 @@ theorem conv_fib_trib_tetra_penta_two_mul {n : ℕ} (hn : 5 ≤ n) :
   have hf2 := fib_add_two_cast n
   simp only [coeff_fibGen, coeff_tribGen, coeff_tetraGen, coeff_pentaGen] at hcoeff; linarith
 
-/-- Unlabelled Theorem (`arXiv:2403.19701v1`, Section 3.3, rational form): for `5 ≤ n`,
+/-- Theorem 3.12 (`arXiv:2403.19701v1`, Section 3.3, rational form): for `5 ≤ n`,
 $\sum_{K(4,n-5)} F_{k_1} T_{k_2} Q_{k_3} P_{k_4} =
   \frac{1}{2}(P_{n+4} - P_{n+3} + P_{n+2} + T_{n+3} + T_{n+1} - F_n) - Q_{n+3} - Q_{n+1}$. -/
 theorem conv_fib_trib_tetra_penta {n : ℕ} (hn : 5 ≤ n) :
@@ -970,7 +969,7 @@ theorem conv_fib_trib_tetra_penta {n : ℕ} (hn : 5 ≤ n) :
         (tetra (n + 3) : ℚ) - (tetra (n + 1) : ℚ) := by
   have h := half_rat_of_two_mul (conv_fib_trib_tetra_penta_two_mul hn); push_cast at h; linarith
 
-/-- Generating-function identity (`arXiv:2403.19701v1`, `\eqref{eq:FTQP=(T-F)(P-Q)}`):
+/-- Generating-function identity (`arXiv:2403.19701v1`, Eq. (3.11)):
 $X^6 F(X) T(X) Q(X) P(X) = (T(X) - F(X)) (P(X) - Q(X))$. -/
 theorem fib_trib_tetra_penta_genSeries :
     (X : PowerSeries ℤ) ^ 6 * fibGen * tribGen * tetraGen * pentaGen =

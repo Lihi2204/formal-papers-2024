@@ -48,14 +48,14 @@ Control with Current State/Output Feedback Strategy* (`arXiv:2409.04144v1`, CC B
 ## Source correspondence
 
 Corresponds to `arXivdecentralized08.tex`, Section 3.2
-(`(a1)`–`(a2)`, Algorithm 1 `\label{alg:Framwork}`) and Section 4 (4D numerical example).
+(`(a1)`–`(a2)`, Algorithm 1) and Section 4 (4D numerical example).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix
 open scoped Topology
@@ -71,7 +71,7 @@ section LeastSquares
 variable {ι : Type*} [Fintype ι]
 
 /-- Quadratic least-squares residual `f(x) = (A *ᵥ x - b) ⬝ᵥ (A *ᵥ x - b)`. -/
-def lsResidual (A : Matrix ι ι ℝ) (b x : ι → ℝ) : ℝ :=
+@[expose] def lsResidual (A : Matrix ι ι ℝ) (b x : ι → ℝ) : ℝ :=
   (A *ᵥ x - b) ⬝ᵥ (A *ᵥ x - b)
 
 /-- Definitional formula for `lsResidual`. -/
@@ -79,7 +79,7 @@ theorem lsResidual_def (A : Matrix ι ι ℝ) (b x : ι → ℝ) :
     lsResidual A b x = (A *ᵥ x - b) ⬝ᵥ (A *ᵥ x - b) := rfl
 
 /-- Gradient `f⁽¹⁾(x) = 2 • Aᵀ *ᵥ (A *ᵥ x - b)` of `lsResidual A b`. -/
-def lsGrad (A : Matrix ι ι ℝ) (b x : ι → ℝ) : ι → ℝ :=
+@[expose] def lsGrad (A : Matrix ι ι ℝ) (b x : ι → ℝ) : ι → ℝ :=
   (2 : ℝ) • (Aᵀ *ᵥ (A *ᵥ x - b))
 
 /-- Definitional formula for `lsGrad`. -/
@@ -87,7 +87,7 @@ theorem lsGrad_def (A : Matrix ι ι ℝ) (b x : ι → ℝ) :
     lsGrad A b x = (2 : ℝ) • (Aᵀ *ᵥ (A *ᵥ x - b)) := rfl
 
 /-- Constant Hessian `f⁽²⁾(x) = 2 • (Aᵀ * A)` of `lsResidual A b`. -/
-def lsHess (A : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+@[expose] def lsHess (A : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   (2 : ℝ) • (Aᵀ * A)
 
 /-- Definitional formula for `lsHess`. -/
@@ -167,7 +167,7 @@ theorem lsGrad_eq_zero_iff_isMin (A : Matrix ι ι ℝ) (b x : ι → ℝ) :
     nlinarith
 
 /-- Continuous linear functional `h ↦ v ⬝ᵥ h` on `ι → ℝ`. -/
-noncomputable def dotProductCLM (v : ι → ℝ) : (ι → ℝ) →L[ℝ] ℝ :=
+@[expose] noncomputable def dotProductCLM (v : ι → ℝ) : (ι → ℝ) →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap
     { toFun := fun h ↦ v ⬝ᵥ h, map_add' := dotProduct_add v
       map_smul' := fun r h ↦ by simp [dotProduct_smul] }
@@ -212,7 +212,7 @@ theorem hasFDerivAt_lsResidual (A : Matrix ι ι ℝ) (b x : ι → ℝ) :
     (Asymptotics.isLittleO_norm_pow_id one_lt_two)
 
 /-- Continuous linear map `(lsHess A).mulVecLin` on `ι → ℝ`. -/
-noncomputable def lsHessCLM (A : Matrix ι ι ℝ) : (ι → ℝ) →L[ℝ] (ι → ℝ) :=
+@[expose] noncomputable def lsHessCLM (A : Matrix ι ι ℝ) : (ι → ℝ) →L[ℝ] (ι → ℝ) :=
   LinearMap.toContinuousLinearMap (lsHess A).mulVecLin
 
 @[simp]
@@ -236,7 +236,7 @@ section OptControlSubproblem
 
 /-- State recurrence `x^{i+1} = x^i + v^i` for the auxiliary finite-horizon optimal control
 subproblem. -/
-def optControlState {ι : Type*} (x₀ : ι → ℝ) (v : ℕ → ι → ℝ) : ℕ → ι → ℝ
+@[expose] def optControlState {ι : Type*} (x₀ : ι → ℝ) (v : ℕ → ι → ℝ) : ℕ → ι → ℝ
   | 0 => x₀
   | i + 1 => optControlState x₀ v i + v i
 
@@ -258,7 +258,7 @@ theorem optControlState_eq_sum {ι : Type*} (x₀ : ι → ℝ) (v : ℕ → ι 
   | succ i ih => rw [optControlState_succ, ih, Finset.sum_range_succ, add_assoc]
 
 /-- Objective functional of the auxiliary finite-horizon optimal control subproblem. -/
-noncomputable def optControlCost {ι : Type*} [Fintype ι] (A : Matrix ι ι ℝ) (b : ι → ℝ)
+@[expose] noncomputable def optControlCost {ι : Type*} [Fintype ι] (A : Matrix ι ι ℝ) (b : ι → ℝ)
     (Rbar : Matrix ι ι ℝ) (I : ℕ) (x₀ : ι → ℝ) (v : ℕ → ι → ℝ) : ℝ :=
   (∑ i ∈ Finset.range (I + 1),
       (lsResidual A b (optControlState x₀ v i) + (1 / 2 : ℝ) * (v i ⬝ᵥ Rbar *ᵥ v i))) +
@@ -280,6 +280,7 @@ theorem optControlCost_nonneg {ι : Type*} [Fintype ι] (A : Matrix ι ι ℝ) (
     (mul_nonneg (by norm_num) (hR.dotProduct_mulVec_nonneg (v i)))) (lsResidual_nonneg A b _)
 
 /-- Regularized Hessian matrix `R̄ + f⁽²⁾` used in the least-squares solver. -/
+@[expose]
 def alg1Matrix {ι : Type*} [Fintype ι] (A Rbar : Matrix ι ι ℝ) : Matrix ι ι ℝ := Rbar + lsHess A
 
 /-- Definitional formula for `alg1Matrix`. -/
@@ -302,7 +303,7 @@ theorem alg1Matrix_isUnit (A : Matrix ι ι ℝ) {Rbar : Matrix ι ι ℝ} (hR :
     IsUnit (alg1Matrix A Rbar) := (alg1Matrix_posDef A hR).isUnit
 
 /-- Inner-loop descent vector `g_j(x)` of the regularized least-squares solver. -/
-noncomputable def alg1Inner (A : Matrix ι ι ℝ) (b : ι → ℝ) (Rbar : Matrix ι ι ℝ) :
+@[expose] noncomputable def alg1Inner (A : Matrix ι ι ℝ) (b : ι → ℝ) (Rbar : Matrix ι ι ℝ) :
     ℕ → (ι → ℝ) → (ι → ℝ)
   | 0, x => (alg1Matrix A Rbar)⁻¹ *ᵥ lsGrad A b x
   | j + 1, x => (alg1Matrix A Rbar)⁻¹ *ᵥ (lsGrad A b x + Rbar *ᵥ alg1Inner A b Rbar j x)
@@ -320,7 +321,7 @@ theorem alg1Inner_succ (A : Matrix ι ι ℝ) (b : ι → ℝ) (Rbar : Matrix ι
 
 /-- Outer-loop iterate `x̄^i` of the regularized least-squares solver:
 `x̄^{i+1} = x̄^i - g_i(x̄^i)`. -/
-noncomputable def alg1OuterSeq (A : Matrix ι ι ℝ) (b : ι → ℝ) (Rbar : Matrix ι ι ℝ)
+@[expose] noncomputable def alg1OuterSeq (A : Matrix ι ι ℝ) (b : ι → ℝ) (Rbar : Matrix ι ι ℝ)
     (x₀ : ι → ℝ) : ℕ → (ι → ℝ)
   | 0 => x₀
   | i + 1 => alg1OuterSeq A b Rbar x₀ i - alg1Inner A b Rbar i (alg1OuterSeq A b Rbar x₀ i)
@@ -338,6 +339,7 @@ theorem alg1OuterSeq_succ (A : Matrix ι ι ℝ) (b : ι → ℝ) (Rbar : Matrix
       alg1OuterSeq A b Rbar x₀ i - alg1Inner A b Rbar i (alg1OuterSeq A b Rbar x₀ i) := rfl
 
 /-- Time-step sequence `\bar{x}(k)` across discrete times `k = 0, 1, ..., N`. -/
+@[expose]
 noncomputable def alg1TimeSeq (As : ℕ → Matrix ι ι ℝ) (bs : ℕ → ι → ℝ) (Rbar : Matrix ι ι ℝ)
     (I : ℕ) (x₀₀ : ι → ℝ) : ℕ → (ι → ℝ)
   | 0 => alg1OuterSeq (As 0) (bs 0) Rbar x₀₀ I
@@ -392,7 +394,7 @@ theorem isMin_optControlCost_zero (A : Matrix ι ι ℝ) (b : ι → ℝ) {Rbar 
 
 /-- Closed-form preconditioner matrix `∑ r ∈ range (j + 1), (M⁻¹ * R̄) ^ r * M⁻¹` for `alg1Inner`.
 -/
-noncomputable def alg1GainMatrix (A Rbar : Matrix ι ι ℝ) (j : ℕ) : Matrix ι ι ℝ :=
+@[expose] noncomputable def alg1GainMatrix (A Rbar : Matrix ι ι ℝ) (j : ℕ) : Matrix ι ι ℝ :=
   ∑ r ∈ Finset.range (j + 1), ((alg1Matrix A Rbar)⁻¹ * Rbar) ^ r * (alg1Matrix A Rbar)⁻¹
 
 /-- Definitional formula for `alg1GainMatrix`. -/
@@ -858,7 +860,7 @@ end Algorithm1
 section NumericalExample
 
 /-- State matrix `A` for the 4D benchmark example. -/
-def exampleA : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def exampleA : Matrix (Fin 4) (Fin 4) ℝ :=
   !![1.1, 0, 0.1, 0; 0.1, 1.1, 0, 1; 0, 0, 1, 0.1; 0, 0.3, 0, 1.2]
 
 /-- Definitional formula for `exampleA`. -/
@@ -866,7 +868,7 @@ theorem exampleA_def :
     exampleA = !![1.1, 0, 0.1, 0; 0.1, 1.1, 0, 1; 0, 0, 1, 0.1; 0, 0.3, 0, 1.2] := rfl
 
 /-- Input matrix `B` for the 4D benchmark example. -/
-def exampleB : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def exampleB : Matrix (Fin 4) (Fin 4) ℝ :=
   !![1, 1, 0, 2; 0, 1, 0, 0; 0, 0, 2, 0; 0, 1, 0, 1]
 
 /-- Definitional formula for `exampleB`. -/
@@ -874,7 +876,7 @@ theorem exampleB_def :
     exampleB = !![1, 1, 0, 2; 0, 1, 0, 0; 0, 0, 2, 0; 0, 1, 0, 1] := rfl
 
 /-- Explicit inverse of `exampleB`. -/
-def exampleBInv : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose] def exampleBInv : Matrix (Fin 4) (Fin 4) ℝ :=
   !![1, 1, 0, -2; 0, 1, 0, 0; 0, 0, 0.5, 0; 0, -1, 0, 1]
 
 /-- Definitional formula for `exampleBInv`. -/
@@ -882,43 +884,43 @@ theorem exampleBInv_def :
     exampleBInv = !![1, 1, 0, -2; 0, 1, 0, 0; 0, 0, 0.5, 0; 0, -1, 0, 1] := rfl
 
 /-- State weighting matrix `Q = I₄`. -/
-def exampleQ : Matrix (Fin 4) (Fin 4) ℝ := 1
+@[expose] def exampleQ : Matrix (Fin 4) (Fin 4) ℝ := 1
 
 /-- Definitional formula for `exampleQ`. -/
 theorem exampleQ_def : exampleQ = 1 := rfl
 
 /-- Control weighting matrix `R = 0.5 I₄`. -/
-def exampleR : Matrix (Fin 4) (Fin 4) ℝ := (0.5 : ℝ) • 1
+@[expose] def exampleR : Matrix (Fin 4) (Fin 4) ℝ := (0.5 : ℝ) • 1
 
 /-- Definitional formula for `exampleR`. -/
 theorem exampleR_def : exampleR = (0.5 : ℝ) • 1 := rfl
 
 /-- Initial Riccati scalar `δ = 2` so `P(0) = 2 I₄`. -/
-def exampleDelta : ℝ := 2
+@[expose] def exampleDelta : ℝ := 2
 
 /-- Definitional formula for `exampleDelta`. -/
 theorem exampleDelta_def : exampleDelta = 2 := rfl
 
 /-- Initial Riccati matrix `P(0) = 2 I₄`. -/
-def exampleP₀ : Matrix (Fin 4) (Fin 4) ℝ := exampleDelta • 1
+@[expose] def exampleP₀ : Matrix (Fin 4) (Fin 4) ℝ := exampleDelta • 1
 
 /-- Definitional formula for `exampleP₀`. -/
 theorem exampleP₀_def : exampleP₀ = exampleDelta • 1 := rfl
 
 /-- Initial state vector `x(0) = [5, 3, 2, 3]ᵀ`. -/
-def examplex₀ : Fin 4 → ℝ := ![5, 3, 2, 3]
+@[expose] def examplex₀ : Fin 4 → ℝ := ![5, 3, 2, 3]
 
 /-- Definitional formula for `examplex₀`. -/
 @[simp] theorem examplex₀_def : examplex₀ = ![5, 3, 2, 3] := rfl
 
 /-- Inner/outer experiment horizon `I = 90`. -/
-def exampleI : ℕ := 90
+@[expose] def exampleI : ℕ := 90
 
 /-- Definitional formula for `exampleI`. -/
 theorem exampleI_def : exampleI = 90 := rfl
 
 /-- Control time horizon `N = 50`. -/
-def exampleN : ℕ := 50
+@[expose] def exampleN : ℕ := 50
 
 /-- Definitional formula for `exampleN`. -/
 theorem exampleN_def : exampleN = 50 := rfl
@@ -989,59 +991,59 @@ theorem exampleA_isUnit : IsUnit exampleA := by
   rw [Matrix.isUnit_iff_isUnit_det, exampleA_det]; exact isUnit_iff_ne_zero.mpr (by norm_num)
 
 /-- Partitioned `Fin 2 ⊕ Fin 2` state matrix `A` for the 4D benchmark example. -/
-def exampleABlock : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
+@[expose] def exampleABlock : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   exampleA.submatrix finSumFinEquiv finSumFinEquiv
 /-- Definitional formula for `exampleABlock`. -/
 theorem exampleABlock_def :
     exampleABlock = exampleA.submatrix finSumFinEquiv finSumFinEquiv := rfl
 /-- Partitioned `Fin 2 ⊕ Fin 2` input matrix `B` for the 4D benchmark example. -/
-def exampleBBlock : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
+@[expose] def exampleBBlock : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   exampleB.submatrix finSumFinEquiv finSumFinEquiv
 /-- Definitional formula for `exampleBBlock`. -/
 theorem exampleBBlock_def :
     exampleBBlock = exampleB.submatrix finSumFinEquiv finSumFinEquiv := rfl
 /-- Partitioned `Fin 2 ⊕ Fin 2` state weight `Q = I` for the 4D benchmark example. -/
-def exampleQBlock : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
+@[expose] def exampleQBlock : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   exampleQ.submatrix finSumFinEquiv finSumFinEquiv
 /-- Definitional formula for `exampleQBlock`. -/
 theorem exampleQBlock_def :
     exampleQBlock = exampleQ.submatrix finSumFinEquiv finSumFinEquiv := rfl
 /-- Partitioned `Fin 2 ⊕ Fin 2` control weight `R = 0.5 I` for the 4D benchmark example. -/
-def exampleRBlock : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
+@[expose] def exampleRBlock : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   exampleR.submatrix finSumFinEquiv finSumFinEquiv
 /-- Definitional formula for `exampleRBlock`. -/
 theorem exampleRBlock_def :
     exampleRBlock = exampleR.submatrix finSumFinEquiv finSumFinEquiv := rfl
 /-- Partitioned `Fin 2 ⊕ Fin 2` initial Riccati matrix `P(0) = 2 I` for the 4D benchmark example.
 -/
-def exampleP₀Block : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
+@[expose] def exampleP₀Block : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   exampleP₀.submatrix finSumFinEquiv finSumFinEquiv
 /-- Definitional formula for `exampleP₀Block`. -/
 @[simp] theorem exampleP₀Block_def :
     exampleP₀Block = exampleP₀.submatrix finSumFinEquiv finSumFinEquiv := rfl
 /-- Partitioned `Fin 2 ⊕ Fin 2` initial state vector `x(0)` for the 4D benchmark example. -/
-def examplex₀Block : Fin 2 ⊕ Fin 2 → ℝ := examplex₀ ∘ finSumFinEquiv
+@[expose] def examplex₀Block : Fin 2 ⊕ Fin 2 → ℝ := examplex₀ ∘ finSumFinEquiv
 /-- Definitional formula for `examplex₀Block`. -/
 @[simp] theorem examplex₀Block_def : examplex₀Block = examplex₀ ∘ finSumFinEquiv := rfl
 /-- Initial state outer product `X(0) = x(0) x(0)ᵀ` for the 4D benchmark example. -/
-def exampleX₀ : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
+@[expose] def exampleX₀ : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   vecMulVec examplex₀Block examplex₀Block
 /-- Definitional formula for `exampleX₀`. -/
 @[simp] theorem exampleX₀_def : exampleX₀ = vecMulVec examplex₀Block examplex₀Block := rfl
 /-- Initial matrix `Υ(0) = R + Bᵀ P(0) B` (in `Fin 2 ⊕ Fin 2` blocks). -/
-def exampleΥ₀ : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
+@[expose] def exampleΥ₀ : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) ℝ :=
   exampleRBlock + exampleBBlockᵀ * exampleP₀Block * exampleBBlock
 /-- Definitional formula for `exampleΥ₀`. -/
 theorem exampleΥ₀_def :
     exampleΥ₀ = exampleRBlock + exampleBBlockᵀ * exampleP₀Block * exampleBBlock := rfl
 /-- Initial Kronecker coefficient matrix `\bar{A}(0)` for the 4D benchmark example. -/
-def exampleBarA₀ :
+@[expose] def exampleBarA₀ :
     Matrix ((Fin 2 × Fin 2) ⊕ (Fin 2 × Fin 2)) ((Fin 2 × Fin 2) ⊕ (Fin 2 × Fin 2)) ℝ :=
   kroneckerSysMatOfBlocks exampleX₀ exampleΥ₀
 /-- Definitional formula for `exampleBarA₀`. -/
 theorem exampleBarA₀_def : exampleBarA₀ = kroneckerSysMatOfBlocks exampleX₀ exampleΥ₀ := rfl
 /-- Initial Kronecker right-hand side `\bar{b}(0)` for the 4D benchmark example. -/
-def exampleBarb₀ : (Fin 2 × Fin 2) ⊕ (Fin 2 × Fin 2) → ℝ :=
+@[expose] def exampleBarb₀ : (Fin 2 × Fin 2) ⊕ (Fin 2 × Fin 2) → ℝ :=
   kroneckerSysRhsOfBlocks exampleX₀ (exampleBBlockᵀ * exampleP₀Block * exampleABlock)
 /-- Definitional formula for `exampleBarb₀`. -/
 theorem exampleBarb₀_def :

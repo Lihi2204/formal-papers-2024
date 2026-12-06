@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Künnemann, Marco Patrignani, Ethan
    Cecchetti, "Computationally Bounded Robust Compilation and Universally Composable Security",
-   arXiv:2401.15041, https://arxiv.org/abs/2401.15041, DOI:
+   arXiv:2401.15041v1, https://arxiv.org/abs/2401.15041, DOI:
    https://doi.org/10.1109/CSF61375.2024.00024. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -12,7 +12,7 @@ module
 -/
 
 public import Mathlib.Basic.ENNReal.Basic
-public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+import Mathlib.Topology.Algebra.InfiniteSum.Basic
 public import Papers.arxiv_2401_15041.Indistinguishability
 public import Papers.arxiv_2401_15041.RobustCompilation
 
@@ -21,12 +21,13 @@ public import Papers.arxiv_2401_15041.RobustCompilation
 
 Formalizes Sections 3.1–3.3 and the computational and statistical instantiations of Section 4 of
 Künnemann, Patrignani, and Cecchetti, *Computationally Bounded Robust Compilation and Universally
-Composable Security* (`arXiv:2401.15041`):
+Composable Security* (`arXiv:2401.15041v1`):
 
 * Security-parameterized traces `ParamTrace Act = (μ, ρ, n)` and slices `Behav_n(W)`
   (`main.tex:548-557`).
 * Definition 5 (`def:prgm-comp-ind`): Computational Indistinguishability `≊` on trace sets and
-  whole programs (`compInd`, `progCompInd`).
+  whole programs (`compInd`, `progCompInd`), restricted to non-probabilistic PPT environments so
+  `traceBitWeight` aligns with `Axiom 2` (`ax:canon-env`).
 * Definition 6 (`defn:comprhc`): Computationally-Robust Hyperproperty-Preserving Compilation
   (`CRHC`).
 * The hyperproperty class `CH(F)` and `CH` (`compHyperOf`, `compHyper`, `main.tex:656-669`).
@@ -59,15 +60,14 @@ structure ParamTrace (Act : Type*) where
 def behavAt {Prog Ctx Whole Act : Type*}
     (L : TraceSemantics Prog Ctx Whole (ParamTrace Act)) (n : ℕ) (W : Whole) :
     Set (List Act × ℝ≥0) :=
-  { p | L.sem W ⟨p.1, p.2, n⟩ }
+  { p | (W, ⟨p.1, p.2, n⟩) ∈ L.sem }
 
 /-- Membership in `behavAt L n W`. -/
 @[simp]
 theorem mem_behavAt {Prog Ctx Whole Act : Type*}
     (L : TraceSemantics Prog Ctx Whole (ParamTrace Act)) {n : ℕ} {W : Whole}
     {p : List Act × ℝ≥0} :
-    p ∈ behavAt L n W ↔ L.sem W ⟨p.1, p.2, n⟩ :=
-  Iff.rfl
+    p ∈ behavAt L n W ↔ (W, ⟨p.1, p.2, n⟩) ∈ L.sem := by rfl
 
 /-- The total weight assigned by a trace set `T : Set (ParamTrace Act)` to final bit `b` at
 security parameter `n` when restricted to traces consistent with environment `Z`
@@ -101,7 +101,8 @@ variable (isPPT isNonProb : Env → Prop)
 /-- **Definition 5** (`def:prgm-comp-ind`, `main.tex:566-572`, trace-set form): Two sets of
 parameterized traces `T₁, T₂` are computationally indistinguishable (`T₁ ≊ T₂`) if for every
 non-probabilistic PPT environment `Z`, their restricted output-bit weight ensembles are
-indistinguishable (`WeightIndist`). -/
+indistinguishable (`WeightIndist`). The `isNonProb Z` restriction is required under `Axiom 2`
+(`main.tex:711-716`) for subset restriction `traceBitWeight`; see `README.md`. -/
 def compInd (T₁ T₂ : Set (ParamTrace Act)) : Prop :=
   ∀ Z, isPPT Z → isNonProb Z →
     WeightIndist (fun n ↦ traceBitWeight consistent finalBit T₁ Z n true)
@@ -143,7 +144,8 @@ theorem compInd_trans {T₁ T₂ T₃ : Set (ParamTrace Act)}
   fun Z hZ hnp ↦ weightIndist_trans (h₁₂ Z hZ hnp) (h₂₃ Z hZ hnp)
 
 /-- **Section 4.1** (`main.tex:909`): Statistical indistinguishability `T₁ ≅ T₂` leaves
-environments computationally unbounded while requiring indistinguishable restricted behaviors. -/
+environments computationally unbounded while restricting to non-probabilistic environments
+(`isNonProb Z`) so `traceBitWeight` aligns with `Axiom 2` (`main.tex:711-716`); see `README.md`. -/
 def statInd (T₁ T₂ : Set (ParamTrace Act)) : Prop :=
   ∀ Z, isNonProb Z →
     WeightIndist (fun n ↦ traceBitWeight consistent finalBit T₁ Z n true)
@@ -210,7 +212,8 @@ theorem prhc_compInd_iff_crhc (comp : SrcProg → TrgProg) :
   rfl
 
 /-- The hyperproperty `CH(F)` (`main.tex:656-659`): trace sets computationally indistinguishable
-from `Behav(S ⋈ F)` for some polynomial-time source context `S`. -/
+(over non-probabilistic PPT environments, matching `compInd` and `Axiom 2`) from `Behav(S ⋈ F)`
+for some polynomial-time source context `S`; see `README.md`. -/
 def compHyperOf (F : SrcProg) : Set (Set (ParamTrace Act)) :=
   { T | ∃ S, polyS (L_S.link S F) ∧
     ∀ Z, isPPT Z → isNonProb Z →

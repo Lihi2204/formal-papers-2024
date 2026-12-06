@@ -39,9 +39,9 @@ This module completes the proof of Lemma 2.2 of Shen, Squassina, and Zeng
 ## Source correspondence
 
 * `LMX24.tex` (`\subsection{Formulation of problem}`, lines 607–699):
-  * Lemma 2.2(ii) `\label{Psi}` (lines 613–616): `tendsto_nonlocalFunctional_of_weak`,
+  * Lemma 2.2(ii) (lines 613–616): `tendsto_nonlocalFunctional_of_weak`,
     `tendsto_nonlocalDeriv_of_weak`.
-  * Lemma 2.2(iii) `\label{Psi}` (lines 617–624): `exists_pos_lower_bound_nonlocalFunctional`.
+  * Lemma 2.2(iii) (lines 617–624): `exists_pos_lower_bound_nonlocalFunctional`.
 
 ## Formalization Notes
 
@@ -303,10 +303,7 @@ theorem tendsto_nonlocalFunctional_of_weak {s t : ℝ} (hs₀ : 3 / 4 < s) (hs�
       (𝓝 (besselNorm (phiOf hs₀ hs₁ ht₀ hK u₀))) := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
     refine squeeze_zero (fun _ ↦ norm_nonneg _) (fun n ↦ ?_) hdiff
-    change |besselNorm (phiOf hs₀ hs₁ ht₀ hK (u n)) - besselNorm (phiOf hs₀ hs₁ ht₀ hK u₀)| ≤
-      besselNorm (phiOf hs₀ hs₁ ht₀ hK (u n) - phiOf hs₀ hs₁ ht₀ hK u₀)
-    rw [besselNorm_def, besselNorm_def, besselNorm_def, PaperLib.RealFracSobolev.toBessel_sub]
-    exact abs_norm_sub_norm_le _ _
+    exact abs_besselNorm_sub_besselNorm_le _ _
   simpa only [nonlocalFunctional_eq_besselNorm_sq] using hbn_tend.pow 2
 
 /-- Norm convergence of the Fréchet derivative `Ψ'(u_n) → Ψ'(u₀)` along weakly convergent

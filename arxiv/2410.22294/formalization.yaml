@@ -42,11 +42,11 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
-    - "PaperLib.EuclideanSpace.exists_kovalev_circle_extension"
-    - "PaperLib.EuclideanSpace.exists_kovalev_line_extension"
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.EuclideanSpace.exists_kovalev_circle_extension
+    - PaperLib.EuclideanSpace.exists_kovalev_line_extension
   sorry_count: 0
   sorry_in_definitions: 0
 

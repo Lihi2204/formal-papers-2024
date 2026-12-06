@@ -6,11 +6,15 @@ Heterotic string Gepner models"* (`arXiv:2406.15144v1`, compiled source
 `Classical.choice`, `Quot.sound`), with zero `sorry`s and no additional axioms.
 
 All declarations for this paper live inside `namespace Papers.arxiv_2406_15144` on canonical
-shared carriers from `Mathlib`, `TauCeti`, and `PaperLib`. Narrative physics motivation,
-operator-product contour integrals, and Section 9 (`Conclusion`) are represented through their exact
-algebraic, representation-theoretic, conformal-weight, charge, lattice, and mutual-locality
-invariants; three mathematical discrepancies in `version_14.tex` (`version_14.tex:720, 741, 863`)
-are formally disproved and repaired in [Formalization Notes](#formalization-notes).
+shared carriers from `Mathlib`, `TauCeti`, and `PaperLib`. Narrative physics motivation, 2D CFT
+operator-product contour integrals, oscillator polynomials ($P_{\mathrm{gh}}, P_{\mathrm{st}},
+P_{\mathrm{int}}$), BRST charges ($Q_{\mathrm{BRST}}, \bar{Q}_{\mathrm{BRST}}$), modular-invariance
+framing (`version_14.tex:122–124, 226–286, 506–535`), and Section 9 (`Conclusion`) are represented through their exact algebraic,
+representation-theoretic, conformal-weight, charge, lattice, and mutual-locality invariants
+(`LeftVec`, `RightVec`, `ghostPictureWeight`, `leftWeight`, `rightWeight`, `NSUnitaryRepresentation`,
+and `MutuallyLocalFull`); three mathematical discrepancies in `version_14.tex`
+(`version_14.tex:720, 741, 863`) are formally disproved and repaired in
+[Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
@@ -24,8 +28,6 @@ are formally disproved and repaired in [Formalization Notes](#formalization-note
 
 ## Module Overview
 
-- [`Papers/arxiv_2406_15144.lean`](Papers/arxiv_2406_15144/): root export module re-exporting all seven
-  paper submodules.
 - [`Defs.lean`](Papers/arxiv_2406_15144/Defs.lean): critical central charges (`IsCriticalModel`,
   `leftTotalMatterCentralCharge_eq_fifteen_iff`, `rightTotalMatterCentralCharge_eq_twentySix_iff`),
   conformal weights, `D_2 = SO(1,3)` / `D_5 = SO(10)` conjugacy classes (`d2_dual_partition`,
@@ -90,6 +92,28 @@ are formally disproved and repaired in [Formalization Notes](#formalization-note
 
 ## Formalization Notes
 
+- **Algebraic-invariant representation (`version_14.tex:122–124, 226–286, 506–535`)**:
+  The paper's 2D CFT framing—bosonized ghost/matter OPEs, oscillator prefactors
+  $P_{\mathrm{gh}}, P_{\mathrm{st}}, P_{\mathrm{int}}$, contour-integral BRST operators
+  $Q_{\mathrm{BRST}}, \bar{Q}_{\mathrm{BRST}}$, and modular-invariance background—is formalized
+  through the exact finite-dimensional algebraic, conformal-weight, lattice, representation-theoretic,
+  and monodromy invariants that `version_14.tex` computes: `LeftVec` and `RightVec`
+  (`Defs.lean`), `ghostPictureWeight`, `leftWeight`, `rightWeight`, `N2MinimalModelLabel`,
+  `LieSuperalgebra.N2Superconformal.NSUnitaryRepresentation`, `e8Lattice`, `typeE₆GluedLattice`,
+  and `MutuallyLocalFull`.
+- **Convention notes**:
+  - In `RightSector.lean`, `e6SimpleRootReal` follows eq. (4.10) (`version_14.tex:605–607`)
+    verbatim, while `RightGSO` and `typeE₆GluedLattice` (`PaperLib`) follow eqs. (5.1)–(5.2)
+    (`version_14.tex:644–666`); the two `E_6` root-lattice realizations are isometric via the $D_5$
+    outer automorphism $e_5 \mapsto -e_5$ exchanging `[S]` and `[C]`.
+  - In `QuinticSpectrum.lean` and `QuinticLocality.lean`, both the `(7.5)` (`singlet5`, $Q_L = -1$,
+    net $Q_R = 0$, with pre-descendant right chiral primary charge $Q_{R,\mathrm{prim}} = +1$
+    before $\bar{G}^-_{j,-1/2}$ shifts $s_R^j$ from $0$ to $2$) and `(7.20)` (`singlet20`,
+    $Q_L = +1$, net $Q_R = 0$ on both `quintic20PhysLabel` and `quintic20SeedLabel`, where $-1$ is
+    only the seed's coordinate sum $\sum_i q_{R,\mathrm{seed}}^i / 5 = -1$) twisted
+    $E_8 \times E_6$ singlets carry opposite left-moving twist signs (`+quinticGen` / $n = 4$ vs.
+    `-quinticGen` / $n = 1$ in $\mathbb{Z}/5\mathbb{Z}$), matching `version_14.tex:911, 916, 934–974`
+    up to left- vs. right-moving spectral-flow convention.
 - Three local discrepancies in `version_14.tex` are formally disproved under standard Lean
   axioms and repaired below:
   1. `version_14.tex:720` (eq. (6.5), `[S]` row): ghost picture $q = 1/2$ repaired to $q = -1/2$

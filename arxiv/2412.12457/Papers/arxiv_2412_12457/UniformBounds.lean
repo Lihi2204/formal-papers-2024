@@ -3,35 +3,39 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md. -/
 
+public import Papers.arxiv_2412_12457.FractionalLeibniz
 public import Papers.arxiv_2412_12457.RegularizedExistence
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Uniform A Priori Bounds for Regularized Quasiperiodic Benjamin-Ono Solutions
 
 This module formalizes the uniform $L^2_{qp}$ conservation, the
 Riccati a priori estimate on $\|D^s_x u_n\|_{L^2_{qp}}$, the $H^s_{qp}$
-uniform bound (`\eqref{UB-prop-est2}`), the global continuation lemma
-`exists_isRegBOSolution_of_apriori_bound`, and Corollary `\label{UniformBound}` (uniform existence
+uniform bound ((7)), the global continuation lemma
+`exists_isRegBOSolution_of_apriori_bound`, and Corollary 18 (uniform existence
 time and uniform bound, including for compact subsets of initial data) from Section 3.3 of
 Aitzhan–Ambrose (`arXiv:2412.12457v1`).
 
 ## Source correspondence
 
-Formalizes Section 3.3 (Proposition `\label{UB-prop-L2}`, Proposition `\label{UB-prop}`,
-Corollary `\label{UniformBound}`, and `\eqref{UB-prop-est2}`, lines 705–910) of
+Formalizes Section 3.3 (Proposition 16, Proposition 17,
+Corollary 18, and (7), lines 705–910) of
 `arXiv:2412.12457v1` (2024-12-16).
 
 ## Formalization Notes
 
-None (note that the closed-form inverse-difference formula in Proposition `\label{UB-prop}`
+None (note that the closed-form inverse-difference formula in Proposition 17
 requires $u_0 \neq 0$ so that $(\|D^s_x u_0\|_{L^2_{qp}} + \|u_0\|_{L^2_{qp}})^{-1}$ is
 defined; we also provide the division-free form $A / (1 - C A t)$ valid for all
 $u_0 \in H^s_{qp}$, including $u_0 = 0$).
@@ -85,8 +89,8 @@ theorem norm_toL2_isRegBOSolution_eq {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fi
     simpa [y, hu.init] using hconst
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
 
-/-- Uniform Riccati constant `C = riccatiConst N s α > 0` in Proposition `\label{UB-prop}` and
-Corollary `\label{UniformBound}`, independent of the truncation parameter `n`. -/
+/-- Uniform Riccati constant `C = riccatiConst N s α > 0` in Proposition 17 and
+Corollary 18, independent of the truncation parameter `n`. -/
 def riccatiConst (N : ℕ) (s : ℝ) (α : Fin N → ℝ) : ℝ :=
   2 * fracLeibnizConst N s (s - 1) * freqNorm α * (2 : ℝ) ^ s +
     (1 / 2 : ℝ) * sobolevConst N (s - 1) * freqNorm α * (2 : ℝ) ^ (s / 2) + 1
@@ -118,7 +122,7 @@ lemma chiTrunc_fracDerivL2_chiTrunc {N : ℕ} {s : ℝ} (hs : 0 ≤ s) (α : Fin
     (n : ℝ) (u : QPSobolev N s) :
     QPSobolev.chiTrunc α n (QPSobolev.fracDerivL2 hs (QPSobolev.chiTrunc α n u)) =
       QPSobolev.fracDerivL2 hs (QPSobolev.chiTrunc α n u) := by
-  rw [QPSobolev.fracDerivL2_chiTrunc, QPSobolev.chiTrunc_idempotent]
+  rw [QPSobolev.fracDerivL2_chiTrunc hs α n u, QPSobolev.chiTrunc_idempotent]
 
 /-- Static homogeneous $H^s_{qp}$ energy inner-product bound for `regBOVectorField`:
 $\langle D^s_x u, D^s_x F_n(u) \rangle_{L^2_{qp}} \le
@@ -150,7 +154,7 @@ theorem inner_fracDerivL2_regBOVectorField_le {s : ℝ} (hs : (N : ℝ) / 2 + 1 
       QPSobolev.inner_chiHilbertDeriv2Op_self]
   have hsplit_eq : QPSobolev.fracDerivL2 hs_nn
         (QPSobolev.algebraMul hs_alg v (QPSobolev.chiDerivOp α n u)) =
-      QPSobolev.fracLeibnizComm_sub_one hs v (QPSobolev.derivOp α v) +
+      QPSobolev.fracLeibnizCommSubOne hs v (QPSobolev.derivOp α v) +
         QPSobolev.l1L2Mul hs₁ (QPSobolev.castLE (sub_le_self s zero_le_one) v)
           (QPSobolev.chiDerivOp α n Dv) := by
     have hcomm := QPSobolev.fracLeibnizComm_eq hs_gt1 hs₁ hs_alg
@@ -164,7 +168,7 @@ theorem inner_fracDerivL2_regBOVectorField_le {s : ℝ} (hs : (N : ℝ) / 2 + 1 
     have hLHS : QPSobolev.fracLeibnizComm hs_gt1 hs₁
           (QPSobolev.castLE (by rw [sub_add_cancel, max_self]) v)
           (QPSobolev.castLE (by rw [max_self]) (QPSobolev.derivOp α v)) =
-        QPSobolev.fracLeibnizComm_sub_one hs v (QPSobolev.derivOp α v) := by
+        QPSobolev.fracLeibnizCommSubOne hs v (QPSobolev.derivOp α v) := by
       ext k; simp [QPSobolev.fracLeibnizComm_sub_one_coeff, QPSobolev.fracLeibnizComm_coeff]
     have hM1 : QPSobolev.algebraMul hs_alg
           (QPSobolev.castLE (le_max_left s (s - 1 + 1))
@@ -186,7 +190,7 @@ theorem inner_fracDerivL2_regBOVectorField_le {s : ℝ} (hs : (N : ℝ) / 2 + 1 
     rw [hLHS, hM1, hM2] at hcomm
     exact eq_add_of_sub_eq hcomm.symm
   have hnonlin_inner : ⟪Du, QPSobolev.fracDerivL2 hs_nn (regBONonlinear hs_alg α n u)⟫_ℝ =
-      ⟪Dv, QPSobolev.fracLeibnizComm_sub_one hs v (QPSobolev.derivOp α v)⟫_ℝ +
+      ⟪Dv, QPSobolev.fracLeibnizCommSubOne hs v (QPSobolev.derivOp α v)⟫_ℝ +
         ⟪Dv, QPSobolev.l1L2Mul hs₁ (QPSobolev.castLE (sub_le_self s zero_le_one) v)
           (QPSobolev.chiDerivOp α n Dv)⟫_ℝ := by
     rw [regBONonlinear_def, QPSobolev.fracDerivL2_chiTrunc, real_inner_comm,
@@ -207,10 +211,10 @@ theorem inner_fracDerivL2_regBOVectorField_le {s : ℝ} (hs : (N : ℝ) / 2 + 1 
       _ ≤ (2 : ℝ) ^ (s / 2) * (‖QPSobolev.toL2 hs_nn u‖ + ‖Du‖) :=
           QPSobolev.norm_le_toL2_add_fracDerivL2 hs_nn u
       _ = (2 : ℝ) ^ (s / 2) * A := by simp only [A, add_comm]
-  have hI : ⟪Dv, QPSobolev.fracLeibnizComm_sub_one hs v (QPSobolev.derivOp α v)⟫_ℝ ≤
+  have hI : ⟪Dv, QPSobolev.fracLeibnizCommSubOne hs v (QPSobolev.derivOp α v)⟫_ℝ ≤
       2 * fracLeibnizConst N s (s - 1) * freqNorm α * (2 : ℝ) ^ s * ‖Du‖ * A ^ 2 := by
     have hcs :=
-      real_inner_le_norm Dv (QPSobolev.fracLeibnizComm_sub_one hs v (QPSobolev.derivOp α v))
+      real_inner_le_norm Dv (QPSobolev.fracLeibnizCommSubOne hs v (QPSobolev.derivOp α v))
     have hcomm := QPSobolev.norm_fracLeibnizComm_sub_one_le hs v (QPSobolev.derivOp α v)
     have hdv := QPSobolev.norm_derivOp_le α v
     have h2s : ((2 : ℝ) ^ (s / 2)) ^ 2 = (2 : ℝ) ^ s := by
@@ -219,8 +223,8 @@ theorem inner_fracDerivL2_regBOVectorField_le {s : ℝ} (hs : (N : ℝ) / 2 + 1 
       calc ‖v‖ * ‖v‖ = ‖v‖ ^ 2 := (sq _).symm
         _ ≤ ((2 : ℝ) ^ (s / 2) * A) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hv_le_A 2
         _ = (2 : ℝ) ^ s * A ^ 2 := by rw [mul_pow, h2s]
-    calc ⟪Dv, QPSobolev.fracLeibnizComm_sub_one hs v (QPSobolev.derivOp α v)⟫_ℝ
-        ≤ ‖Dv‖ * ‖QPSobolev.fracLeibnizComm_sub_one hs v (QPSobolev.derivOp α v)‖ := hcs
+    calc ⟪Dv, QPSobolev.fracLeibnizCommSubOne hs v (QPSobolev.derivOp α v)⟫_ℝ
+        ≤ ‖Dv‖ * ‖QPSobolev.fracLeibnizCommSubOne hs v (QPSobolev.derivOp α v)‖ := hcs
       _ ≤ ‖Du‖ * (2 * fracLeibnizConst N s (s - 1) * ‖v‖ * (freqNorm α * ‖v‖)) :=
           mul_le_mul hDv_le_Du
             (hcomm.trans (mul_le_mul_of_nonneg_left hdv
@@ -287,7 +291,7 @@ theorem inner_fracDerivL2_regBOVectorField_le {s : ℝ} (hs : (N : ℝ) / 2 + 1 
   rw [regBOVectorField_def, map_add, inner_add_right, hnonlin_inner, hlin, add_zero]
   have h1_nn : 0 ≤ 1 * ‖Du‖ * A ^ 2 :=
     mul_nonneg (mul_nonneg zero_le_one (norm_nonneg _)) (sq_nonneg _)
-  calc ⟪Dv, QPSobolev.fracLeibnizComm_sub_one hs v (QPSobolev.derivOp α v)⟫_ℝ +
+  calc ⟪Dv, QPSobolev.fracLeibnizCommSubOne hs v (QPSobolev.derivOp α v)⟫_ℝ +
         ⟪Dv, QPSobolev.l1L2Mul hs₁ (QPSobolev.castLE (sub_le_self s zero_le_one) v)
           (QPSobolev.chiDerivOp α n Dv)⟫_ℝ
       ≤ 2 * fracLeibnizConst N s (s - 1) * freqNorm α * (2 : ℝ) ^ s * ‖Du‖ * A ^ 2 +
@@ -411,7 +415,7 @@ theorem norm_fracDerivL2_isRegBOSolution_le_riccati_div {s : ℝ} (hs : (N : ℝ
   change ‖D (u t)‖ ≤ A / (1 - C * A * t)
   exact le_of_tendsto_of_tendsto tendsto_const_nhds h_rhs_ten hev
 
-/-- Proposition `\label{UB-prop}` (`L763–770`): for $s > N / 2 + 1$ and nonzero initial datum
+/-- Proposition 17 (`L763–770`): for $s > N / 2 + 1$ and nonzero initial datum
 $u_0 \neq 0$, every regularized solution $u_n$ satisfies the $n$-independent bound
 $\|D^s_x u_n(t)\|_{L^2_{qp}} \le ((\|D^s_x u_0\|_{L^2_{qp}} + \|u_0\|_{L^2_{qp}})^{-1} - C t)^{-1}$
 for $t \in [0, T]$ with $t < C^{-1} (\|D^s_x u_0\|_{L^2_{qp}} + \|u_0\|_{L^2_{qp}})^{-1}$. -/
@@ -450,7 +454,7 @@ theorem norm_fracDerivL2_isRegBOSolution_le_riccati {s : ℝ} (hs : (N : ℝ) / 
     field_simp [hA_pos.ne']
   exact hdiv.trans_eq heq
 
-/-- Uniform $H^s_{qp}$ bound (`\eqref{UB-prop-est2}`): any regularized solution $u_n$ on $[0, T]$
+/-- Uniform $H^s_{qp}$ bound ((7)): any regularized solution $u_n$ on $[0, T]$
 satisfies the $n$-independent $H^s_{qp}$ bound in terms of $\|u_0\|_{H^s_{qp}}$ and the Riccati
 majorant. -/
 theorem norm_isRegBOSolution_le_riccati {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
@@ -704,7 +708,7 @@ theorem exists_isRegBOSolution_of_apriori_bound {s : ℝ} (hs : (N : ℝ) / 2 < 
   exact ⟨u, hu⟩
 
 /-- Uniform existence and uniform bound for the regularized Benjamin–Ono problem
-(`\label{UniformBound}`, `\eqref{UB-prop-est2}`): for $s > N / 2 + 1$, radius $R \ge 0$, initial
+(Corollary 18, (7)): for $s > N / 2 + 1$, radius $R \ge 0$, initial
 datum $u_0$ with $\|u_0\|_{H^s_{qp}} \le R$, and any cutoff $n \in \mathbb{R}$, a unique solution
 $u_n$ exists on the $n$-independent interval $[0, T]$ with
 $T = \mathrm{uniformExistTime}(N,s,\alpha,R)$ and obeys
@@ -728,7 +732,7 @@ theorem exists_unique_isRegBOSolution_uniform {s : ℝ} (hs : (N : ℝ) / 2 + 1 
     isRegBOSolution_norm_bound_on_uniformExistTime hs α n hu₀ le_rfl hu,
     fun v hv ↦ isRegBOSolution_unique hs_alg α n hv hu⟩
 
-/-- Compact-data version of Corollary `\label{UniformBound}` (`L863–864`): for any compact
+/-- Compact-data version of Corollary 18 (`L863–864`): for any compact
 $\mathcal{K} \subseteq H^s_{qp}$ ($s > N/2 + 1$), there exist a common existence time $T > 0$
 and uniform $H^s_{qp}$ bound $B \ge 0$, independent of both $n \in \mathbb{R}$ and
 $u_0 \in \mathcal{K}$. -/

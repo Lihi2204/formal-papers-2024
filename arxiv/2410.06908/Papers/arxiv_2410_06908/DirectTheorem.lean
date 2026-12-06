@@ -44,8 +44,8 @@ under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (arXiv:2410.06908v1):
-  Section 3 (`le:3.1`, `le:3.2`, `\eqref{eq:3.1}`, `\eqref{eq:3.2}`, `\eqref{eq:3.3}`) and
-  Section 1 Theorem `th:1.1`.
+  Section 3 (Lemma 3.1, Lemma 3.2, Eqs. (3.1)--(3.3)) and
+  Section 1 Theorem 1.1.
 -/
 
 public section
@@ -126,7 +126,7 @@ private lemma abs_goodmanSharmaCoeff_le {n k : ℕ} (hn : 1 ≤ n) (hk : k ≤ n
         _ = ‖f‖ := by rw [hbeta, one_mul]
 
 /-- **Lemma 3.1**: Uniform operator norm bound $\|\widetilde{U}_n f\| \le \sqrt{3}\,\|f\|$
-for $n \ge 1$ and $f \in C([0, 1])$ (`main.tex` `le:3.1`, `\eqref{eq:3.1}`). -/
+for $n \ge 1$ and $f \in C([0, 1])$ (`main.tex` Lemma 3.1, Eq. (3.1)). -/
 theorem lemma_3_1 {n : ℕ} (hn : 1 ≤ n) (f : C(unitInterval, ℝ)) :
     ‖modifiedGoodmanSharmaOp n f‖ ≤ Real.sqrt 3 * ‖f‖ := by
   have hsqrt_ge : (1 : ℝ) ≤ Real.sqrt 3 := by
@@ -250,7 +250,7 @@ private lemma tailLambda_le_one_div_sq {n : ℕ} (hn : 1 ≤ n) :
 /-- **Lemma 3.2**: Weighted Sobolev Jackson-type inequality
 $\|\widetilde{U}_n f - f\| \le \frac{1}{n^2} \|\widetilde{D}^2 f\|_{L^\infty}$ for $n \ge 1$,
 $f \in W^2_0(\varphi)[0, 1]$, and $\widetilde{D} f \in W^2(\varphi)[0, 1]$
-(`main.tex` `le:3.2`, `\eqref{eq:3.2}`). -/
+(`main.tex` Lemma 3.2, Eq. (3.2)). -/
 theorem lemma_3_2 {n : ℕ} (hn : 1 ≤ n) {f : C(unitInterval, ℝ)}
     (hf₀ : InWeightedSobolevW2Zero f) (hf₁ : InWeightedSobolevW2Fun (weightedSecondDeriv f)) :
     ‖modifiedGoodmanSharmaOp n f - f‖ ≤
@@ -396,7 +396,7 @@ theorem lemma_3_2 {n : ℕ} (hn : 1 ≤ n) {f : C(unitInterval, ℝ)}
 
 /-- **Theorem 1.1**: Direct approximation inequality
 $\|\widetilde{U}_n f - f\| \le (1 + \sqrt{3})\, K(f, 1/n^2)$ for $n \ge 2$ and
-$f \in C([0, 1])$ (`main.tex` `th:1.1`). -/
+$f \in C([0, 1])$ (`main.tex` Theorem 1.1). -/
 theorem theorem_1_1 {n : ℕ} (hn : 2 ≤ n) (f : C(unitInterval, ℝ)) :
     ‖modifiedGoodmanSharmaOp n f - f‖ ≤
       (1 + Real.sqrt 3) * goodmanSharmaKFunctional f (1 / (n : ℝ) ^ 2) := by

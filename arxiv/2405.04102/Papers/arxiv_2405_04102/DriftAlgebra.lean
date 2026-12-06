@@ -52,13 +52,12 @@ All declarations in this module hold under standard Lean axioms.
 ## Source correspondence
 
 * `arXiv:2405.04102v1`, Section 6.1:
-  - `\label{lem:generator-expand}` (`main.tex:961-979`): `MamsQueue.gen_testFunc_eq_add`.
-  - `\label{lem:arrival-simp}`,
-    `\label{eq:g-A-a-term}` (`main.tex:984-1034`): `MamsQueue.arrivalDriftTerm_eq`.
-  - `\label{lem:completion-simp}`, `\label{eq:gc-decomp-u-term}`
-    (`main.tex:1095-1166`): `MamsQueue.completionDriftTerm_eq`, `MamsQueue.gen_testFunc_eq`.
+  - Lemma 6.1 (`main.tex:961-979`): `MamsQueue.gen_testFunc_eq_add`.
+  - Lemma 6.2 (`main.tex:984-1034`): `MamsQueue.arrivalDriftTerm_eq`.
+  - Lemma 6.4 (`main.tex:1095-1166`):
+    `MamsQueue.completionDriftTerm_eq`, `MamsQueue.gen_testFunc_eq`.
 * `arXiv:2405.04102v1`, Appendix C:
-  - Proof of `\label{lem:polynomial-finite-expectation}` (`appendix_lemmas.tex:291-306`):
+  - Proof of Lemma C.2 (`appendix_lemmas.tex:291-306`):
     `MamsQueue.lyapunovFunc`, `MamsQueue.relMaxAbs`, `MamsQueue.gen_lyapunovFunc_le`,
     `MamsQueue.abs_lyapunovFunc_sub_le`, `MamsQueue.queue_le_lyapunovFunc_add`,
     `MamsQueue.queue_pow_le_mul_one_add_lyapunovFunc_pow`.

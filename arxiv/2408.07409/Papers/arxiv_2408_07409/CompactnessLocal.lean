@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serhii Bardyla, Branislav Novotný, Jaroslav
-   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409,
+   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409v1,
    https://arxiv.org/abs/2408.07409, DOI: https://doi.org/10.1016/j.jmaa.2025.129472. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,7 +27,7 @@ This module develops the topological decomposition lemma for spaces covered by a
 discrete set, introduces the closed subspace `D_2(X, Y)` of minimal USCO
 maps with image of cardinality at most `2`, formalizes local `σ`-compactness
 (`IsLocallySigmaCompact`), proves the local and global `σ`-compactness discreteness lemmas for
-`D_2(X, Y)` (`\label{lem:local}` and `\label{lem:global}`), and establishes the compactness
+`D_2(X, Y)` (Lemma 3.5 and Lemma 3.6), and establishes the compactness
 characterization of `MU(X, Y)`.
 
 ## Main declarations
@@ -55,11 +55,11 @@ characterization of `MU(X, Y)`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.07409`), Section 3:
+- `main.tex` (`arXiv:2408.07409v1`), Section 3:
   - Lines 207--213: `exists_isCompact_isOpen_superset_of_union_discrete`.
-  - Lines 234--245 (`D_2(X, Y)` and `\label{closed}`): `twoValuedMinimalUscoSet`,
+  - Lines 234--245 (`D_2(X, Y)` and Lemma 3.4): `twoValuedMinimalUscoSet`,
     `TwoValuedMinimalUscoSpace`, `isClosed_twoValuedMinimalUscoSet`.
-  - Lines 251--287 (`\label{lem:local}` and embedded Claim):
+  - Lines 251--287 (Lemma 3.5 and embedded Claim):
     `exists_isCompact_isOpen_discrete_compl_of_isLocallySigmaCompact_twoValued`,
     `discreteTopology_of_isLocallySigmaCompact_twoValued_of_not_discreteTopology`.
   - Lines 291--302: `discreteTopology_of_sigmaCompactSpace_twoValued`.
@@ -867,5 +867,8 @@ theorem compactSpace_minimalUscoSpace_tfae (X Y : Type*) [Nonempty X] [Topologic
   tfae_finish
 
 end CompactnessTFAE
+
+attribute [nolint defsWithUnderscore] twoValuedMinimalUscoSet TwoValuedMinimalUscoSpace
+  constTwoValuedMinimalUsco IsLocallySigmaCompact
 
 end Papers.arxiv_2408_07409

@@ -53,8 +53,8 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1015–1082 (§2.3
-`\label{sec: MTP}`, Lemma 2.3 `\label{GenConv}`, Lemma 2.4 `\label{GenDiv}`).
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1015–1082 (§2.3, Lemma 2.3,
+Lemma 2.4).
 -/
 
 public section
@@ -386,7 +386,7 @@ theorem satisfiesVTPAlong_of_lebesgue_bound {k : ℕ} {μ : Measure (Fin k → �
 
 /-! ### Lemma 2.3: General convergence principle -/
 
-/-- **General convergence principle (Lemma 2.3 `\label{GenConv}`)**:
+/-- **General convergence principle (Lemma 2.3)**:
 Let $\mu$ be a Borel probability measure supported on $[0, 1]^k$, let $(A_n)_{n \ge 1}$ be a
 sequence of subsets of $\mathbb{R}^k$, and let $f_n : \mathbb{R}^k \to [0, \infty)$ be
 $\mu$-integrable functions such that $f_n(\mathbf{x}) \ge c > 0$ on $A_n \cap [0, 1]^k$ for all
@@ -604,7 +604,7 @@ theorem secondMomentMN_le_of_ETP_VTP {k : ℕ} (μ : Measure (Fin k → ℝ)) [I
   have hCElam : C * Elam ^ 2 ≤ C * (1 + 6 * δ) * Eμ ^ 2 := by nlinarith
   nlinarith [sq_nonneg Eμ]
 
-/-- **General divergence principle (Lemma 2.4 `\label{GenDiv}`)**:
+/-- **General divergence principle (Lemma 2.4)**:
 Let $C \ge 1$, let $\mu$ be a Borel probability measure supported on $[0, 1]^k$, let
 $(A_n)_{n \ge 1}$ be measurable sets in $\mathbb{R}^k$, and let
 $f_n : \mathbb{R}^k \to [0, \infty)$ be $L^2$-functions with respect to both $\mu$ and

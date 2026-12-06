@@ -11,18 +11,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.Control.Controllability.ContinuousGramian
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
+import PaperLib.Optimization.Control.Controllability.ContinuousGramian
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Matrix.Mul
+import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Analysis.ODE.Inhomogeneous
 
@@ -81,7 +81,7 @@ From `MambaJSCC-v7.tex` (`arXiv:2409.16592v1`):
 - Section III.A (Definition 1, Definition 2): `ssmOp`,
   `ssmZeroStateLin`, `IsMatrixTransform`, `ssmForwardProd`, `ssmTransitionProd`, `ssmMatrix`,
   `ssmMatrix_eq_zero_of_lt`, `ssmOp_zero_eq_ssmMatrix_mulVec`, `isMatrixTransform_ssmMatrix`.
-- Section III.B (`\label{CSISSM}` and continuous-time solution formulas):
+- Section III.B (initial-state expansion and continuous-time solution formulas):
   `ltiOutputZeroInput`, `ltiOutputZeroState`, `ltiOutput_eq_zeroInput_add_zeroState`,
   `ssmState_eq_transitionProd_add_sum`, `ssmOp_eq_ssmMatrix_mulVec_add_init`.
 
@@ -92,7 +92,7 @@ None.
 
 namespace Papers.arxiv_2409_16592
 
-@[expose] public section
+public section
 
 open Matrix MeasureTheory
 open scoped Matrix.Norms.L2Operator
@@ -172,47 +172,47 @@ variation-of-constants integral. -/
 lemma ltiStateSolution_zero_init {N : ℕ} (P : LtiSsmCoeffs N) (x : ℝ → ℝ) (t₀ t : ℝ) :
     ltiStateSolution P x t₀ 0 t =
       ∫ τ in t₀..t, NormedSpace.exp ((t - τ) • P.A) *ᵥ (x τ • P.B) := by
-  simp [ltiStateSolution_def]
+  simp [ltiStateSolution_def P]
 
 /-- Defining formula for `ltiOutputZeroInput`. -/
 theorem ltiOutputZeroInput_def {N : ℕ} (P : LtiSsmCoeffs N) (t₀ : ℝ) (h₀ : Fin N → ℝ)
     (t : ℝ) :
-    ltiOutputZeroInput P t₀ h₀ t = P.C ⬝ᵥ (NormedSpace.exp ((t - t₀) • P.A) *ᵥ h₀) := rfl
+    ltiOutputZeroInput P t₀ h₀ t = P.C ⬝ᵥ (NormedSpace.exp ((t - t₀) • P.A) *ᵥ h₀) := by rfl
 
 /-- At the initial time $t = t_0$, `ltiOutputZeroInput` equals $\tilde{\mathbf{C}} \cdot
 \mathbf{h}_0$. -/
 @[simp, grind =]
 lemma ltiOutputZeroInput_self {N : ℕ} (P : LtiSsmCoeffs N) (t₀ : ℝ) (h₀ : Fin N → ℝ) :
     ltiOutputZeroInput P t₀ h₀ t₀ = P.C ⬝ᵥ h₀ := by
-  simp [ltiOutputZeroInput]
+  rw [ltiOutputZeroInput_def P]; simp
 
 /-- With zero initial state $\mathbf{h}_0 = 0$, `ltiOutputZeroInput` vanishes identically. -/
 @[simp, grind =]
 lemma ltiOutputZeroInput_zero {N : ℕ} (P : LtiSsmCoeffs N) (t₀ t : ℝ) :
     ltiOutputZeroInput P t₀ 0 t = 0 := by
-  simp [ltiOutputZeroInput]
+  rw [ltiOutputZeroInput_def P]; simp
 
 /-- Defining integral formula for `ltiOutputZeroState`. -/
 theorem ltiOutputZeroState_def {N : ℕ} (P : LtiSsmCoeffs N) (x : ℝ → ℝ) (t₀ t : ℝ) :
     ltiOutputZeroState P x t₀ t =
-      ∫ τ in t₀..t, P.C ⬝ᵥ (NormedSpace.exp ((t - τ) • P.A) *ᵥ (x τ • P.B)) := rfl
+      ∫ τ in t₀..t, P.C ⬝ᵥ (NormedSpace.exp ((t - τ) • P.A) *ᵥ (x τ • P.B)) := by rfl
 
 /-- At the initial time $t = t_0$, `ltiOutputZeroState` vanishes. -/
 @[simp, grind =]
 lemma ltiOutputZeroState_self {N : ℕ} (P : LtiSsmCoeffs N) (x : ℝ → ℝ) (t₀ : ℝ) :
     ltiOutputZeroState P x t₀ t₀ = 0 := by
-  simp [ltiOutputZeroState]
+  rw [ltiOutputZeroState_def P]; simp
 
 /-- With identically zero input $x = 0$, `ltiOutputZeroState` vanishes identically. -/
 @[simp, grind =]
 lemma ltiOutputZeroState_zero {N : ℕ} (P : LtiSsmCoeffs N) (t₀ t : ℝ) :
     ltiOutputZeroState P 0 t₀ t = 0 := by
-  simp [ltiOutputZeroState]
+  rw [ltiOutputZeroState_def P]; simp
 
 /-- Defining output projection formula for `ltiOutputSolution`. -/
 theorem ltiOutputSolution_def {N : ℕ} (P : LtiSsmCoeffs N) (x : ℝ → ℝ) (t₀ : ℝ)
     (h₀ : Fin N → ℝ) (t : ℝ) :
-    ltiOutputSolution P x t₀ h₀ t = P.C ⬝ᵥ ltiStateSolution P x t₀ h₀ t := rfl
+    ltiOutputSolution P x t₀ h₀ t = P.C ⬝ᵥ ltiStateSolution P x t₀ h₀ t := by rfl
 
 /-- At the initial time $t = t_0$, `ltiOutputSolution` equals $\tilde{\mathbf{C}} \cdot
 \mathbf{h}_0$. -/
@@ -220,19 +220,19 @@ theorem ltiOutputSolution_def {N : ℕ} (P : LtiSsmCoeffs N) (x : ℝ → ℝ) (
 lemma ltiOutputSolution_self {N : ℕ} (P : LtiSsmCoeffs N) (x : ℝ → ℝ) (t₀ : ℝ)
     (h₀ : Fin N → ℝ) :
     ltiOutputSolution P x t₀ h₀ t₀ = P.C ⬝ᵥ h₀ := by
-  simp [ltiOutputSolution]
+  rw [ltiOutputSolution_def P, ltiStateSolution_self P]
 
 /-- Under zero input $x = 0$, `ltiOutputSolution` reduces to `ltiOutputZeroInput`. -/
 @[simp, grind =]
 lemma ltiOutputSolution_zero_forcing {N : ℕ} (P : LtiSsmCoeffs N) (t₀ : ℝ) (h₀ : Fin N → ℝ)
     (t : ℝ) :
     ltiOutputSolution P 0 t₀ h₀ t = ltiOutputZeroInput P t₀ h₀ t := by
-  simp [ltiOutputSolution, ltiOutputZeroInput]
+  rw [ltiOutputSolution_def P, ltiOutputZeroInput_def P, ltiStateSolution_zero_forcing P]
 
 /-- Under zero initial state and zero input, `ltiOutputSolution` vanishes identically. -/
 theorem ltiOutputSolution_zero_init_zero_forcing {N : ℕ} (P : LtiSsmCoeffs N) (t₀ t : ℝ) :
     ltiOutputSolution P 0 t₀ 0 t = 0 := by
-  simp [ltiOutputSolution]
+  rw [ltiOutputSolution_def P, ltiStateSolution_zero_forcing P]; simp
 
 private lemma exp_smul_add_mul {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) (s t : ℝ) :
     NormedSpace.exp ((s + t) • A) = NormedSpace.exp (s • A) * NormedSpace.exp (t • A) := by
@@ -457,7 +457,7 @@ def ssmState {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (h₀ : Fin N → R) (x :
 
 /-- Defining recursion characterization of `ssmState`. -/
 theorem ssmState_def {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (h₀ : Fin N → R) (x : Fin T → R) :
-    ssmState P h₀ x = Fin.induction h₀ (fun t prev ↦ P.A t *ᵥ prev + x t • P.B t) := rfl
+    ssmState P h₀ x = Fin.induction h₀ (fun t prev ↦ P.A t *ᵥ prev + x t • P.B t) := by rfl
 
 /-- At step $0$, `ssmState` equals the initial hidden state $\mathbf{h}_0$. -/
 @[simp, grind =]
@@ -483,13 +483,13 @@ def ssmOp {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (h₀ : Fin N → R) (x : Fi
 
 /-- Defining expression for `ssmOp`. -/
 theorem ssmOp_def {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (h₀ : Fin N → R) (x : Fin T → R) :
-    ssmOp P h₀ x = fun t ↦ P.C t ⬝ᵥ ssmState P h₀ x t.succ := rfl
+    ssmOp P h₀ x = fun t ↦ P.C t ⬝ᵥ ssmState P h₀ x t.succ := by rfl
 
 /-- Pointwise evaluation of `ssmOp` at time index `t : Fin T`. -/
 @[simp, grind =]
 lemma ssmOp_apply {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (h₀ : Fin N → R) (x : Fin T → R)
     (t : Fin T) :
-    ssmOp P h₀ x t = P.C t ⬝ᵥ ssmState P h₀ x t.succ := rfl
+    ssmOp P h₀ x t = P.C t ⬝ᵥ ssmState P h₀ x t.succ := by rfl
 
 /-- Joint additivity of `ssmState` in the initial state and input sequence. -/
 theorem ssmState_add {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (h₀ h₁ : Fin N → R)
@@ -497,7 +497,9 @@ theorem ssmState_add {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (h₀ h₁ : Fin 
     ssmState P (h₀ + h₁) (x + y) = ssmState P h₀ x + ssmState P h₁ y := by
   funext k
   induction k using Fin.induction with
-  | zero => simp
+  | zero =>
+    simp only [Pi.add_apply]
+    rw [ssmState_zero P, ssmState_zero P, ssmState_zero P]
   | succ t ih =>
     simp only [Pi.add_apply, ssmState_succ, ih, Matrix.mulVec_add, add_smul]
     abel
@@ -508,7 +510,9 @@ theorem ssmState_smul {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (c : R) (h₀ : 
     ssmState P (c • h₀) (c • x) = c • ssmState P h₀ x := by
   funext k
   induction k using Fin.induction with
-  | zero => simp
+  | zero =>
+    simp only [Pi.smul_apply]
+    rw [ssmState_zero P, ssmState_zero P]
   | succ t ih =>
     simp only [Pi.smul_apply, ssmState_succ, ih, Matrix.mulVec_smul, smul_add, smul_eq_mul,
       smul_smul]
@@ -518,14 +522,14 @@ theorem ssmOp_add {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (h₀ h₁ : Fin N �
     (x y : Fin T → R) :
     ssmOp P (h₀ + h₁) (x + y) = ssmOp P h₀ x + ssmOp P h₁ y := by
   ext t
-  simp only [ssmOp_apply, Pi.add_apply, ssmState_add, dotProduct_add]
+  simp only [ssmOp_apply P, Pi.add_apply, ssmState_add P, dotProduct_add]
 
 /-- Joint scalar homogeneity of `ssmOp` in the initial state and input sequence. -/
 theorem ssmOp_smul {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (c : R) (h₀ : Fin N → R)
     (x : Fin T → R) :
     ssmOp P (c • h₀) (c • x) = c • ssmOp P h₀ x := by
   ext t
-  simp only [ssmOp_apply, Pi.smul_apply, ssmState_smul, dotProduct_smul]
+  simp only [ssmOp_apply P, Pi.smul_apply, ssmState_smul P, dotProduct_smul]
 
 /-- Zero-initial-state SSM sequence operator bundled as an $R$-linear map. -/
 def ssmZeroStateLin {T N : ℕ} (P : DiscreteSsmCoeffs R T N) :
@@ -536,23 +540,23 @@ def ssmZeroStateLin {T N : ℕ} (P : DiscreteSsmCoeffs R T N) :
 
 /-- Underlying function characterization of `ssmZeroStateLin`. -/
 theorem ssmZeroStateLin_def {T N : ℕ} (P : DiscreteSsmCoeffs R T N) :
-    (ssmZeroStateLin P : (Fin T → R) → (Fin T → R)) = ssmOp P 0 := rfl
+    (ssmZeroStateLin P : (Fin T → R) → (Fin T → R)) = ssmOp P 0 := by rfl
 
 /-- Pointwise evaluation of `ssmZeroStateLin`. -/
 @[simp, grind =]
 lemma ssmZeroStateLin_apply {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (x : Fin T → R) :
-    ssmZeroStateLin P x = ssmOp P 0 x := rfl
+    ssmZeroStateLin P x = ssmOp P 0 x := by rfl
 
 /-- Matrix-transformation predicate for a sequence map $f : R^T \to R^T$: $f$ is represented by
 matrix multiplication $\mathbf{x} \mapsto M \mathbf{x}$. -/
-def IsMatrixTransform {T : ℕ} (M : Matrix (Fin T) (Fin T) R)
+@[expose] def IsMatrixTransform {T : ℕ} (M : Matrix (Fin T) (Fin T) R)
     (f : (Fin T → R) → (Fin T → R)) : Prop :=
   ∀ x, f x = M *ᵥ x
 
 /-- Defining characterization of `IsMatrixTransform`. -/
 theorem isMatrixTransform_def {T : ℕ} (M : Matrix (Fin T) (Fin T) R)
     (f : (Fin T → R) → (Fin T → R)) :
-    IsMatrixTransform M f = ∀ x, f x = M *ᵥ x := rfl
+    IsMatrixTransform M f = ∀ x, f x = M *ᵥ x := by rfl
 
 /-- Equivalence characterization of `IsMatrixTransform`. -/
 @[simp]
@@ -562,7 +566,7 @@ lemma isMatrixTransform_iff {T : ℕ} (M : Matrix (Fin T) (Fin T) R)
 
 /-- Forward cumulative matrix product over `d` steps starting at $0$-based index `j`, multiplying
 on the left by $\mathbf{A}_{j+d+1}$ (totalized to $1$ if $j + d \ge T$). -/
-def ssmForwardProd {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (j : ℕ) :
+@[expose] def ssmForwardProd {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (j : ℕ) :
     ℕ → Matrix (Fin N) (Fin N) R
   | 0 => 1
   | d + 1 => (if h : j + d < T then P.A ⟨j + d, h⟩ else 1) * ssmForwardProd P j d
@@ -595,19 +599,19 @@ def ssmTransitionProd {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (i j : ℕ) :
 
 /-- Defining piecewise formula for `ssmTransitionProd`. -/
 theorem ssmTransitionProd_def {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (i j : ℕ) :
-    ssmTransitionProd P i j = if j ≤ i then ssmForwardProd P j (i - j) else 0 := rfl
+    ssmTransitionProd P i j = if j ≤ i then ssmForwardProd P j (i - j) else 0 := by rfl
 
 /-- When $i < j$, `ssmTransitionProd P i j` vanishes. -/
 @[simp, grind =]
 lemma ssmTransitionProd_lt {T N : ℕ} (P : DiscreteSsmCoeffs R T N) {i j : ℕ} (hij : i < j) :
     ssmTransitionProd P i j = 0 := by
-  simp [ssmTransitionProd, Nat.not_le_of_lt hij]
+  rw [ssmTransitionProd_def P]; simp [Nat.not_le_of_lt hij]
 
 /-- On the diagonal $i = j$, `ssmTransitionProd P i i` is the identity matrix. -/
 @[simp, grind =]
 lemma ssmTransitionProd_self {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (i : ℕ) :
     ssmTransitionProd P i i = 1 := by
-  simp [ssmTransitionProd]
+  rw [ssmTransitionProd_def P]; simp
 
 /-- Left-step recurrence for `ssmTransitionProd`: for $j \le i < T$,
 $\mathbf{A}^\times_{(i+1):j} = \mathbf{A}_{i+1} \mathbf{A}^\times_{i:j}$. -/
@@ -617,7 +621,7 @@ theorem ssmTransitionProd_succ_left {T N : ℕ} (P : DiscreteSsmCoeffs R T N) {i
   have hle : j ≤ i + 1 := Nat.le_succ_of_le hji
   have hsub : i + 1 - j = (i - j) + 1 := Nat.sub_add_comm hji
   have hadd : j + (i - j) = i := Nat.add_sub_of_le hji
-  simp only [ssmTransitionProd, hle, hji, ↓reduceIte, hsub, ssmForwardProd_succ]
+  simp only [ssmTransitionProd, hle, hji, ↓reduceIte, hsub, ssmForwardProd_succ P]
   congr 1
   simp only [hadd, hiT, ↓reduceDIte]
 
@@ -629,7 +633,7 @@ theorem ssmTransitionProd_mul {T N : ℕ} (P : DiscreteSsmCoeffs R T N) {i j k :
   have hki : k ≤ i := hkj.trans hji
   have hsub : i - k = (j - k) + (i - j) := by omega
   have hadd : k + (j - k) = j := Nat.add_sub_of_le hkj
-  simp only [ssmTransitionProd, hji, hkj, hki, ↓reduceIte, hsub, ssmForwardProd_add, hadd]
+  simp only [ssmTransitionProd, hji, hkj, hki, ↓reduceIte, hsub, ssmForwardProd_add P, hadd]
 
 /-- Right-step recurrence for `ssmTransitionProd`: for $j < i \le T$,
 $\mathbf{A}^\times_{i:j} = \mathbf{A}^\times_{i:(j+1)} \mathbf{A}_{j+1}$. -/
@@ -664,7 +668,7 @@ def ssmMatrix {T N : ℕ} (P : DiscreteSsmCoeffs R T N) : Matrix (Fin T) (Fin T)
 /-- Entrywise formula for `ssmMatrix`. -/
 @[simp, grind =]
 lemma ssmMatrix_apply {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (i j : Fin T) :
-    ssmMatrix P i j = P.C i ⬝ᵥ (ssmTransitionProd P (i.1 + 1) (j.1 + 1) *ᵥ P.B j) := rfl
+    ssmMatrix P i j = P.C i ⬝ᵥ (ssmTransitionProd P (i.1 + 1) (j.1 + 1) *ᵥ P.B j) := by rfl
 
 /-- `ssmMatrix P` is lower triangular: strictly upper entries $i < j$ vanish. -/
 theorem ssmMatrix_eq_zero_of_lt {T N : ℕ} (P : DiscreteSsmCoeffs R T N) {i j : Fin T}
@@ -676,7 +680,7 @@ theorem ssmMatrix_eq_zero_of_lt {T N : ℕ} (P : DiscreteSsmCoeffs R T N) {i j :
 /-- Diagonal entries of `ssmMatrix P` equal $\mathbf{C}_{i+1} \cdot \mathbf{B}_{i+1}$. -/
 theorem ssmMatrix_diag {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (i : Fin T) :
     ssmMatrix P i i = P.C i ⬝ᵥ P.B i := by
-  simp
+  rw [ssmMatrix_apply P]; simp
 
 /-- Closed-form transition-product expansion of the discrete SSM hidden state $\mathbf{h}_k$:
 $\mathbf{h}_k = \mathbf{A}^\times_{k:0}\mathbf{h}_0 +
@@ -757,7 +761,7 @@ the lower-triangular matrix `ssmMatrix P`. -/
 theorem ssmOp_zero_eq_ssmMatrix_mulVec {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (x : Fin T → R) :
     ssmOp P 0 x = ssmMatrix P *ᵥ x := by
   ext t
-  rw [ssmOp_eq_ssmMatrix_mulVec_add_init]
+  rw [ssmOp_eq_ssmMatrix_mulVec_add_init P]
   simp
 
 /-- The zero-initial-state discrete SSM operator is a matrix transformation represented by

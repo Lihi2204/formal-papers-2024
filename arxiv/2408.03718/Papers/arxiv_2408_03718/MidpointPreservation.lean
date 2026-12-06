@@ -13,20 +13,21 @@ module
 public import Papers.arxiv_2408_03718.InitialConnectedness
 
 /-!
-# Connectedness Preservation via Three-Checkpoint Edge Overlap (`ε > 3/4`)
+# Connectedness Preservation via Three-Checkpoint Edge Overlap (`ε > 2/3`)
 
 Formalizes the single-midpoint three-checkpoint event `ℋ_t` (`u₀, um, un`) used in the proof of
-Lemma `\ref{condition to preserve connectedness}` in `arXiv:2408.03718`:
+Lemma 10 (`main.tex:185`) in `arXiv:2408.03718v1`:
 
-- `EdgeOverlapGood ε x u v`: the hypothesis of Lemma `\ref{condition to keep edge}` for a pair of
+- `EdgeOverlapGood ε x u v`: the hypothesis of Lemma 8 (`main.tex:155`) for a pair of
   agents `(u, v)`.
 - `SingleMidpointConnWitness n ε x`: the event `ℋ_t` asserting that the minimum agent `(1)`, the
   median agent `(⌈n/2⌉)`, and the maximum agent `(n)` satisfy `EdgeOverlapGood` in pairs.
 - `connected_of_singleMidpointConnWitness`: `ℋ_t` implies `opinionGraph ε x` is connected.
 - `singleMidpointConnWitness_hkStep`: forward invariance `ℋ_t → ℋ_{t+1}` under synchronous HK
   updates for `0 ≤ ε`.
-- `tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters`: for every `ε > 3/4`,
+- `tendsto_prob_singleMidpointConnWitness_of_gt_two_thirds`: for every `ε > 2/3`,
   `P(∀ t ≥ 0, SingleMidpointConnWitness n ε (hkOrbit ε x₀ t)) → 1` as `n → ∞`.
+- `tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters`: specialization to `ε > 3/4`.
 
 ## Main declarations
 
@@ -34,19 +35,20 @@ Lemma `\ref{condition to preserve connectedness}` in `arXiv:2408.03718`:
 - `Papers.arxiv_2408_03718.SingleMidpointConnWitness`
 - `Papers.arxiv_2408_03718.connected_of_singleMidpointConnWitness`
 - `Papers.arxiv_2408_03718.singleMidpointConnWitness_hkStep`
+- `Papers.arxiv_2408_03718.tendsto_prob_singleMidpointConnWitness_of_gt_two_thirds`
 - `Papers.arxiv_2408_03718.tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters`
 
 ## Source correspondence
 
-- `main.tex`: Lemma `\ref{condition to preserve connectedness}`
-  (`arXiv:2408.03718`).
+- `main.tex`: Lemma 10 (`main.tex:185`, `arXiv:2408.03718v1`).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` (Note 2): the three-checkpoint single-midpoint event `ℋ_t`
-holds with asymptotic probability `1` for `ε > 3/4` (where `deg(u₀), deg(un) ≥ 2n/3`), whereas
-for `1/2 ≤ ε ≤ 3/4` (including `ε = 1/2`), `Papers/arxiv_2408_03718/QuantilePreservation.lean`
-proves Lemma `\ref{condition to preserve connectedness}` via six quantile checkpoints.
+holds with asymptotic probability `1` throughout the sharp range `ε > 2/3` (where
+`deg(u₀), deg(un) ≥ 2n/3`), whereas for `1/2 ≤ ε ≤ 2/3` (including `ε = 1/2`),
+`Papers/arxiv_2408_03718/QuantilePreservation.lean` proves Lemma 10 (`main.tex:185`) via six
+quantile checkpoints.
 -/
 
 public section
@@ -58,7 +60,7 @@ open Filter MeasureTheory ProbabilityTheory Topology
 section MidpointPreservation
 
 /-- Helper predicate asserting that two agents `(u, v)` lie within confidence threshold `ε`
-and satisfy the overlap condition of Lemma `\ref{condition to keep edge}`. -/
+and satisfy the overlap condition of Lemma 8 (`main.tex:155`). -/
 def EdgeOverlapGood {ι : Type*} [Fintype ι] [DecidableEq ι] (ε : ℝ) (x : ι → ℝ) (u v : ι) : Prop :=
   |x u - x v| ≤ ε ∧
     2 * max (neighborSet ε x u \ neighborSet ε x v).card
@@ -76,9 +78,9 @@ theorem edgeOverlapGood_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
   unfold EdgeOverlapGood
   rfl
 
-/-- **Single-midpoint event `ℋ_t` from Lemma `\ref{condition to preserve connectedness}`**:
+/-- **Single-midpoint event `ℋ_t` from Lemma 10 (`main.tex:185`)**:
 the minimum agent `(1)`, median agent `(⌈n/2⌉)`, and maximum agent `(n)` satisfy the
-edge-overlap condition of Lemma `\ref{condition to keep edge}`. -/
+edge-overlap condition of Lemma 8 (`main.tex:155`). -/
 def SingleMidpointConnWitness (n : ℕ) (ε : ℝ) (x : Fin n → ℝ) : Prop :=
   ∃ hn : 3 ≤ n,
     let u₀ : Fin n := Tuple.sort x ⟨0, by omega⟩
@@ -350,16 +352,28 @@ theorem singleMidpointConnWitness_hkStep {n : ℕ} {ε : ℝ} (hε : 0 ≤ ε) {
   · refine ⟨hall_adj _ _, ?_⟩
     simp [hall_N]
 
-/-- **Lemma (`\ref{condition to preserve connectedness}` — three-checkpoint regime `ε > 3/4`)**:
-For every confidence threshold `ε > 3/4`, the single-midpoint three-checkpoint event
+/-- **Lemma 10 (`main.tex:185` — sharp regime `ε > 2/3`)**:
+For every confidence threshold `ε > 2/3`, the single-midpoint three-checkpoint event
 `SingleMidpointConnWitness n ε (hkOrbit ε x₀ t)` holds for all `t ≥ 0` with probability tending
 to `1` as `n → ∞`. -/
-theorem tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters {ε : ℝ} (hε : 3 / 4 < ε) :
+theorem tendsto_prob_singleMidpointConnWitness_of_gt_two_thirds {ε : ℝ} (hε : 2 / 3 < ε) :
     Filter.Tendsto
       (fun n : ℕ ↦ (uniformOpinionMeasure n).real
         {x₀ : Fin n → ℝ | ∀ t : ℕ, SingleMidpointConnWitness n ε (hkOrbit ε x₀ t)})
       Filter.atTop (nhds 1) := by
   have hε_pos : 0 < ε := by linarith
+  let p : ℝ := min ε 1
+  have hp_gt : 2 / 3 < p := lt_min hε (by norm_num)
+  have hp_le_one : p ≤ 1 := min_le_right _ _
+  have hp_le_eps : p ≤ ε := min_le_left _ _
+  have hp_pos : 0 < p := by linarith
+  let γ : ℝ := (p - 2 / 3) / (2 * p)
+  have hγ_pos : 0 < γ := div_pos (by linarith) (by positivity)
+  have hγ_val : (1 - γ) * p = (p + 2 / 3) / 2 := by
+    dsimp [γ]
+    have hp0 : p ≠ 0 := hp_pos.ne'
+    field_simp
+    ring
   let δ : ℝ := min (1 / 8) ((ε - 1 / 2) / 2)
   have hδ_pos : 0 < δ := lt_min (by norm_num) (by linarith)
   have hδ_le_eighth : δ ≤ 1 / 8 := min_le_left _ _
@@ -369,8 +383,8 @@ theorem tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters {ε : ℝ} (
       1 - (Real.exp (-(δ * n)) + Real.exp (-(δ * n)) +
           Real.exp (-((1 / 2 - δ) * n) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3) +
           Real.exp (-((1 / 2 + δ) * n) * ((δ / 2) / (1 / 2 + δ)) ^ 2 / 2) +
-          Real.exp (-((3 / 4 : ℝ) * n) * ((1 / 12 : ℝ) ^ 2) / 2) +
-          Real.exp (-((3 / 4 : ℝ) * n) * ((1 / 12 : ℝ) ^ 2) / 2)) ≤
+          Real.exp (-(p * n) * γ ^ 2 / 2) +
+          Real.exp (-(p * n) * γ ^ 2 / 2)) ≤
         (uniformOpinionMeasure n).real
           {x₀ : Fin n → ℝ | ∀ t : ℕ, SingleMidpointConnWitness n ε (hkOrbit ε x₀ t)} := by
     intro n hnN
@@ -388,10 +402,8 @@ theorem tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters {ε : ℝ} (
       (intervalCount 0 (1 / 2 - δ) x₀ : ℝ)}
     let B₄ := {x₀ : Fin n → ℝ | (intervalCount 0 (1 / 2 + δ) x₀ : ℝ) ≤
       (1 - (δ / 2) / (1 / 2 + δ)) * ((1 / 2 + δ) * n)}
-    let B₅ := {x₀ : Fin n → ℝ | (intervalCount 0 (3 / 4) x₀ : ℝ) ≤
-      (1 - 1 / 12) * ((3 / 4 : ℝ) * n)}
-    let B₆ := {x₀ : Fin n → ℝ | (intervalCount (1 / 4) 1 x₀ : ℝ) ≤
-      (1 - 1 / 12) * ((3 / 4 : ℝ) * n)}
+    let B₅ := {x₀ : Fin n → ℝ | (intervalCount 0 p x₀ : ℝ) ≤ (1 - γ) * (p * n)}
+    let B₆ := {x₀ : Fin n → ℝ | (intervalCount (1 - p) 1 x₀ : ℝ) ≤ (1 - γ) * (p * n)}
     have hcompl_sub : Aᶜ ⊆ B₀ ∪ B₁ ∪ B₂ ∪ B₃ ∪ B₄ ∪ B₅ ∪ B₆ := by
       intro x₀ hx₀
       by_cases hx01 : ∀ i : Fin n, x₀ i ∈ Set.Icc (0 : ℝ) 1
@@ -405,11 +417,9 @@ theorem tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters {ε : ℝ} (
             · by_cases h4 : (intervalCount 0 (1 / 2 + δ) x₀ : ℝ) ≤
                   (1 - (δ / 2) / (1 / 2 + δ)) * ((1 / 2 + δ) * n)
               · exact Or.inl (Or.inl (Or.inr h4))
-              · by_cases h5 : (intervalCount 0 (3 / 4) x₀ : ℝ) ≤
-                    (1 - 1 / 12) * ((3 / 4 : ℝ) * n)
+              · by_cases h5 : (intervalCount 0 p x₀ : ℝ) ≤ (1 - γ) * (p * n)
                 · exact Or.inl (Or.inr h5)
-                · by_cases h6 : (intervalCount (1 / 4) 1 x₀ : ℝ) ≤
-                      (1 - 1 / 12) * ((3 / 4 : ℝ) * n)
+                · by_cases h6 : (intervalCount (1 - p) 1 x₀ : ℝ) ≤ (1 - γ) * (p * n)
                   · exact Or.inr h6
                   · exfalso
                     apply hx₀
@@ -484,46 +494,56 @@ theorem tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters {ε : ℝ} (
                         constructor <;> linarith [(hx01 j).1, (hx01 j).2]
                       have hNu₀_ge : 2 * n ≤ 3 * (neighborSet ε x₀ u₀).card := by
                         have hsub :
-                            Finset.univ.filter (fun j : Fin n ↦ x₀ j ∈ Set.Icc (0 : ℝ) (3 / 4)) ⊆
+                            Finset.univ.filter (fun j : Fin n ↦ x₀ j ∈ Set.Icc (0 : ℝ) p) ⊆
                               neighborSet ε x₀ u₀ := by
                           intro j hj
                           have hj01 := (Finset.mem_filter.mp hj).2
                           rw [mem_neighborSet, abs_le]
                           constructor <;> linarith [(hx01 u₀).1, hj01.1, hj01.2]
                         have hcard_le :
-                            intervalCount 0 (3 / 4) x₀ ≤ (neighborSet ε x₀ u₀).card := by
+                            intervalCount 0 p x₀ ≤ (neighborSet ε x₀ u₀).card := by
                           classical
                           rw [intervalCount_def]
                           exact Finset.card_le_card hsub
+                        have htwo_thirds : (2 / 3 : ℝ) < (1 - γ) * p := by
+                          rw [hγ_val]
+                          linarith
                         have hcard_real :
                             ((2 * n : ℕ) : ℝ) ≤ ((3 * (neighborSet ε x₀ u₀).card : ℕ) : ℝ) := by
-                          have h1' : 2 * (n : ℝ) ≤ 3 * (intervalCount 0 (3 / 4) x₀ : ℝ) := by
-                            linarith
+                          have h1' : 2 * (n : ℝ) ≤ 3 * (intervalCount 0 p x₀ : ℝ) := by
+                            have hmul : (2 / 3 : ℝ) * n ≤ ((1 - γ) * p) * n := by
+                              gcongr
+                            linarith [h5]
                           have h2' :
-                              (intervalCount 0 (3 / 4) x₀ : ℝ) ≤ (neighborSet ε x₀ u₀).card :=
+                              (intervalCount 0 p x₀ : ℝ) ≤ (neighborSet ε x₀ u₀).card :=
                             Nat.cast_le.mpr hcard_le
                           push_cast
                           linarith
                         exact Nat.cast_le.mp hcard_real
                       have hNun_ge : 2 * n ≤ 3 * (neighborSet ε x₀ un).card := by
                         have hsub :
-                            Finset.univ.filter (fun j : Fin n ↦ x₀ j ∈ Set.Icc (1 / 4 : ℝ) 1) ⊆
+                            Finset.univ.filter (fun j : Fin n ↦ x₀ j ∈ Set.Icc (1 - p) 1) ⊆
                               neighborSet ε x₀ un := by
                           intro j hj
                           have hj01 := (Finset.mem_filter.mp hj).2
                           rw [mem_neighborSet, abs_le]
                           constructor <;> linarith [(hx01 un).2, hj01.1, hj01.2]
                         have hcard_le :
-                            intervalCount (1 / 4) 1 x₀ ≤ (neighborSet ε x₀ un).card := by
+                            intervalCount (1 - p) 1 x₀ ≤ (neighborSet ε x₀ un).card := by
                           classical
                           rw [intervalCount_def]
                           exact Finset.card_le_card hsub
+                        have htwo_thirds : (2 / 3 : ℝ) < (1 - γ) * p := by
+                          rw [hγ_val]
+                          linarith
                         have hcard_real :
                             ((2 * n : ℕ) : ℝ) ≤ ((3 * (neighborSet ε x₀ un).card : ℕ) : ℝ) := by
-                          have h1' : 2 * (n : ℝ) ≤ 3 * (intervalCount (1 / 4) 1 x₀ : ℝ) := by
-                            linarith
+                          have h1' : 2 * (n : ℝ) ≤ 3 * (intervalCount (1 - p) 1 x₀ : ℝ) := by
+                            have hmul : (2 / 3 : ℝ) * n ≤ ((1 - γ) * p) * n := by
+                              gcongr
+                            linarith [h6]
                           have h2' :
-                              (intervalCount (1 / 4) 1 x₀ : ℝ) ≤ (neighborSet ε x₀ un).card :=
+                              (intervalCount (1 - p) 1 x₀ : ℝ) ≤ (neighborSet ε x₀ un).card :=
                             Nat.cast_le.mpr hcard_le
                           push_cast
                           linarith
@@ -563,8 +583,8 @@ theorem tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters {ε : ℝ} (
         Real.exp (-(δ * n)) + Real.exp (-(δ * n)) +
           Real.exp (-((1 / 2 - δ) * n) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3) +
           Real.exp (-((1 / 2 + δ) * n) * ((δ / 2) / (1 / 2 + δ)) ^ 2 / 2) +
-          Real.exp (-((3 / 4 : ℝ) * n) * ((1 / 12 : ℝ) ^ 2) / 2) +
-          Real.exp (-((3 / 4 : ℝ) * n) * ((1 / 12 : ℝ) ^ 2) / 2) := by
+          Real.exp (-(p * n) * γ ^ 2 / 2) +
+          Real.exp (-(p * n) * γ ^ 2 / 2) := by
       have hu1 :=
         MeasureTheory.measureReal_mono (h₂ := measure_ne_top (uniformOpinionMeasure n) _) hcompl_sub
       have hu2 := MeasureTheory.measureReal_union_le (μ := uniformOpinionMeasure n)
@@ -600,20 +620,16 @@ theorem tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters {ε : ℝ} (
           Real.exp (-((1 / 2 + δ) * n) * ((δ / 2) / (1 / 2 + δ)) ^ 2 / 2) := by
         have hd0 : 0 ≤ (δ / 2) / (1 / 2 + δ) := by positivity
         simpa [B₄] using intervalCount_le_prob_le n le_rfl (by linarith) (by linarith) hd0
-      have hb5 : (uniformOpinionMeasure n).real B₅ ≤
-          Real.exp (-((3 / 4 : ℝ) * n) * ((1 / 12 : ℝ) ^ 2) / 2) := by
-        have h := intervalCount_le_prob_le n (a := 0) (b := 3 / 4) (δ := 1 / 12)
-          (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        dsimp [B₅]
-        norm_num at h ⊢
-        exact h
-      have hb6 : (uniformOpinionMeasure n).real B₆ ≤
-          Real.exp (-((3 / 4 : ℝ) * n) * ((1 / 12 : ℝ) ^ 2) / 2) := by
-        have h := intervalCount_le_prob_le n (a := 1 / 4) (b := 1) (δ := 1 / 12)
-          (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-        dsimp [B₆]
-        norm_num at h ⊢
-        exact h
+      have hb5 : (uniformOpinionMeasure n).real B₅ ≤ Real.exp (-(p * n) * γ ^ 2 / 2) := by
+        have h := intervalCount_le_prob_le n (a := 0) (b := p) (δ := γ)
+          le_rfl hp_pos.le hp_le_one hγ_pos.le
+        simpa [B₅] using h
+      have hb6 : (uniformOpinionMeasure n).real B₆ ≤ Real.exp (-(p * n) * γ ^ 2 / 2) := by
+        have h := intervalCount_le_prob_le n (a := 1 - p) (b := 1) (δ := γ)
+          (by linarith) (by linarith) le_rfl hγ_pos.le
+        have hlen : 1 - (1 - p) = p := by ring
+        rw [hlen] at h
+        simpa [B₆] using h
       linarith
     have huniv : (uniformOpinionMeasure n).real Set.univ ≤
         (uniformOpinionMeasure n).real A + (uniformOpinionMeasure n).real Aᶜ := by
@@ -631,8 +647,8 @@ theorem tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters {ε : ℝ} (
       (fun n : ℕ ↦ 1 - (Real.exp (-(δ * n)) + Real.exp (-(δ * n)) +
           Real.exp (-((1 / 2 - δ) * n) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3) +
           Real.exp (-((1 / 2 + δ) * n) * ((δ / 2) / (1 / 2 + δ)) ^ 2 / 2) +
-          Real.exp (-((3 / 4 : ℝ) * n) * ((1 / 12 : ℝ) ^ 2) / 2) +
-          Real.exp (-((3 / 4 : ℝ) * n) * ((1 / 12 : ℝ) ^ 2) / 2)))
+          Real.exp (-(p * n) * γ ^ 2 / 2) +
+          Real.exp (-(p * n) * γ ^ 2 / 2)))
       Filter.atTop (nhds 1) := by
     have ht1 := hexp_zero δ hδ_pos
     have hhalf_sub : 0 < 1 / 2 - δ := by linarith
@@ -649,17 +665,17 @@ theorem tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters {ε : ℝ} (
       convert hexp_zero _ hc using 2 with n
       ring_nf
     have ht5 : Filter.Tendsto
-        (fun n : ℕ ↦ Real.exp (-((3 / 4 : ℝ) * (n : ℝ)) * ((1 / 12 : ℝ) ^ 2) / 2))
+        (fun n : ℕ ↦ Real.exp (-(p * (n : ℝ)) * γ ^ 2 / 2))
         Filter.atTop (nhds 0) := by
-      have hc : 0 < (3 / 4 : ℝ) * ((1 / 12 : ℝ) ^ 2) / 2 := by positivity
+      have hc : 0 < p * γ ^ 2 / 2 := by positivity
       convert hexp_zero _ hc using 2 with n
       ring_nf
     have hsum_zero : Filter.Tendsto
         (fun n : ℕ ↦ Real.exp (-(δ * (n : ℝ))) + Real.exp (-(δ * (n : ℝ))) +
           Real.exp (-((1 / 2 - δ) * (n : ℝ)) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3) +
           Real.exp (-((1 / 2 + δ) * (n : ℝ)) * ((δ / 2) / (1 / 2 + δ)) ^ 2 / 2) +
-          Real.exp (-((3 / 4 : ℝ) * (n : ℝ)) * ((1 / 12 : ℝ) ^ 2) / 2) +
-          Real.exp (-((3 / 4 : ℝ) * (n : ℝ)) * ((1 / 12 : ℝ) ^ 2) / 2))
+          Real.exp (-(p * (n : ℝ)) * γ ^ 2 / 2) +
+          Real.exp (-(p * (n : ℝ)) * γ ^ 2 / 2))
         Filter.atTop (nhds 0) := by
       simpa using ((((ht1.add ht1).add ht3).add ht4).add ht5).add ht5
     simpa using tendsto_const_nhds.sub hsum_zero
@@ -671,6 +687,15 @@ theorem tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters {ε : ℝ} (
       (Set.subset_univ {x₀ : Fin n → ℝ | ∀ t : ℕ, SingleMidpointConnWitness n ε (hkOrbit ε x₀ t)})
     simp at hle
     simp
+
+/-- **Lemma 10 (`main.tex:185` — three-checkpoint regime `ε > 3/4`)**:
+Specialization of `tendsto_prob_singleMidpointConnWitness_of_gt_two_thirds` to `ε > 3/4`. -/
+theorem tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters {ε : ℝ} (hε : 3 / 4 < ε) :
+    Filter.Tendsto
+      (fun n : ℕ ↦ (uniformOpinionMeasure n).real
+        {x₀ : Fin n → ℝ | ∀ t : ℕ, SingleMidpointConnWitness n ε (hkOrbit ε x₀ t)})
+      Filter.atTop (nhds 1) :=
+  tendsto_prob_singleMidpointConnWitness_of_gt_two_thirds (by linarith)
 
 end MidpointPreservation
 

@@ -11,25 +11,29 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import PaperLib.Dynamics.Hamiltonian.NoncanonicalPoisson.Basic
 
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Metriplectic Formulation and the Continuous Landau Collision Operator
 
-Formalization of Section 2 (`\label{sec:metriplectic}`) of S. Jeyakumar, M. Kraus, M. J. Hole,
+Formalization of Section 2 of S. Jeyakumar, M. Kraus, M. J. Hole,
 and D. Pfefferlé, *Structure-preserving particle methods for the Landau collision operator
 using the metriplectic framework*, `arXiv:2404.18432v1`.
 
 ## Main declarations
 
-- **Abstract metriplectic bracket system** (`\label{sec:metriplectic}`, Subsections 2.1–2.2):
+- **Abstract metriplectic bracket system** (Section 2, Subsections 2.1–2.2):
   `Papers.arxiv_2404_18432.MetriplecticBracketSystem`,
   `Papers.arxiv_2404_18432.IsPoissonCasimir`,
   `Papers.arxiv_2404_18432.IsMetricCasimir`,
@@ -49,62 +53,97 @@ using the metriplectic framework*, `arXiv:2404.18432v1`.
   `Papers.arxiv_2404_18432.landauTensor_posSemidef`,
   `Papers.arxiv_2404_18432.landauTensor_smul_cube_idempotent`,
   `Papers.arxiv_2404_18432.continuousEntropy`,
+  `Papers.arxiv_2404_18432.continuousMass`,
+  `Papers.arxiv_2404_18432.continuousMomentum`,
+  `Papers.arxiv_2404_18432.continuousEnergy`,
   `Papers.arxiv_2404_18432.continuousLandauBracket`,
   `Papers.arxiv_2404_18432.continuousLandauBracket_symm`,
   `Papers.arxiv_2404_18432.continuousLandauBracket_self_nonneg`,
   `Papers.arxiv_2404_18432.continuousLandauBracket_mass_eq_zero`,
   `Papers.arxiv_2404_18432.continuousLandauBracket_momentum_eq_zero`,
   `Papers.arxiv_2404_18432.continuousLandauBracket_energy_eq_zero`,
+  `Papers.arxiv_2404_18432.continuousLandauBracket_grad_mass_eq_zero`,
+  `Papers.arxiv_2404_18432.continuousLandauBracket_grad_momentum_eq_zero`,
+  `Papers.arxiv_2404_18432.continuousLandauBracket_grad_energy_eq_zero`,
   `Papers.arxiv_2404_18432.maxwellianDistribution`,
   `Papers.arxiv_2404_18432.continuousEnergyCasimir_iff_maxwellian`,
-  `Papers.arxiv_2404_18432.landauTwoParticleBracketSystem`.
+  `Papers.arxiv_2404_18432.SmoothObservable`,
+  `Papers.arxiv_2404_18432.constMetriplecticBracketSystem`,
+  `Papers.arxiv_2404_18432.landauTwoParticleBracketSystem`,
+  `Papers.arxiv_2404_18432.landauJointMetriplecticWitness`.
 
 ## Source correspondence
 
 - `body.tex`:
-  - Subsection 2.1 (`\eqref{eq:metriplectic_evolution_1}`, lines 24–45):
-    `MetriplecticBracketSystem`, `metriplecticEvolution`, `metriplecticEvolution_eq_sub`.
-  - Subsection 2.2 (`\eqref{eq:energy_casimir}`, lines 46–61):
+  - Subsection 2.1 (Eq. 1, lines 24–45):
+    `MetriplecticBracketSystem`, `metriplecticEvolution`, `metriplecticEvolution_eq_sub`,
+    `constMetriplecticBracketSystem`.
+  - Subsection 2.2 (Eq. 4, lines 46–61):
     `metriplecticEvolution_hamiltonian_eq_zero`, `metriplecticEvolution_entropy_nonpos`,
     `IsEnergyCasimirEquilibrium`.
-  - Subsection 2.3 (lines 62–85): `landauTensor`, `landauTensor_smul_cube_idempotent`.
-  - Subsection 2.4 (`\eqref{eq:f_eom}`–`\eqref{eq:conserved_quantities_VM}`, lines 86–137):
-    `continuousEntropy`, `continuousLandauBracket`, `continuousLandauBracket_symm`,
+  - Subsection 2.3 (Eq. 9, lines 62–85): `landauTensor`, `landauTensor_smul_cube_idempotent`.
+  - Subsection 2.4 (Eqs. 12–17, lines 86–137):
+    `continuousEntropy`, `continuousMass`, `continuousMomentum`, `continuousEnergy`,
+    `continuousLandauBracket`, `continuousLandauBracket_symm`,
     `continuousLandauBracket_self_nonneg`, `continuousLandauBracket_mass_eq_zero`,
     `continuousLandauBracket_momentum_eq_zero`, `continuousLandauBracket_energy_eq_zero`,
-    `maxwellianDistribution`, `continuousEnergyCasimir_iff_maxwellian`.
+    `continuousLandauBracket_grad_mass_eq_zero`, `continuousLandauBracket_grad_momentum_eq_zero`,
+    `continuousLandauBracket_grad_energy_eq_zero`, `maxwellianDistribution`,
+    `continuousEnergyCasimir_iff_maxwellian`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_18432
 
-open scoped Matrix
+open scoped Matrix ContDiff
 
 /-! ### Abstract Metriplectic Bracket Formulation -/
 
 section AbstractMetriplectic
 
-/-- An abstract metriplectic bracket system on an ordered observable space `P` over a commutative
-ring `R`, consisting of an antisymmetric bilinear Poisson bracket `{·, ·}` and a symmetric
-positive semi-definite bilinear metric bracket `(·, ·)`. -/
+/-- An abstract metriplectic bracket system on a partially ordered commutative observable
+algebra `P` over a commutative ring `R`, consisting of an antisymmetric bilinear Poisson bracket
+`{·, ·}` satisfying the Jacobi identity and Leibniz' rule, and a symmetric positive semi-definite
+bilinear metric bracket `(·, ·)` satisfying Leibniz' rule. -/
 structure MetriplecticBracketSystem (R P : Type*) [CommRing R]
-    [AddCommGroup P] [PartialOrder P] [Module R P] where
+    [CommRing P] [PartialOrder P] [Algebra R P] where
   /-- The conservative Poisson bracket `{A, B}`. -/
   poisson : P →ₗ[R] P →ₗ[R] P
   /-- The dissipative metric bracket `(A, B)`. -/
   metric : P →ₗ[R] P →ₗ[R] P
   /-- Antisymmetry `{A, B} = -{B, A}` of the Poisson bracket. -/
   poisson_antisymm : ∀ A B : P, poisson A B = -poisson B A
+  /-- Jacobi identity `{A, {B, C}} + {B, {C, A}} + {C, {A, B}} = 0` of the Poisson bracket. -/
+  poisson_jacobi : ∀ A B C : P,
+    poisson A (poisson B C) + poisson B (poisson C A) + poisson C (poisson A B) = 0
+  /-- Leibniz' rule `{A * B, C} = A * {B, C} + B * {A, C}` for the Poisson bracket. -/
+  poisson_leibniz : ∀ A B C : P,
+    poisson (A * B) C = A * poisson B C + B * poisson A C
   /-- Symmetry `(A, B) = (B, A)` of the metric bracket. -/
   metric_symm : ∀ A B : P, metric A B = metric B A
   /-- Positive semi-definiteness `0 ≤ (A, A)` of the metric bracket. -/
   metric_self_nonneg : ∀ A : P, 0 ≤ metric A A
+  /-- Leibniz' rule `(A * B, C) = A * (B, C) + B * (A, C)` for the metric bracket. -/
+  metric_leibniz : ∀ A B C : P,
+    metric (A * B) C = A * metric B C + B * metric A C
 
-variable {R P : Type*} [CommRing R] [AddCommGroup P] [PartialOrder P] [Module R P]
+variable {R P : Type*} [CommRing R] [CommRing P] [PartialOrder P] [Algebra R P]
+
+/-- Right-hand Leibniz' rule `{A, B * C} = B * {A, C} + C * {A, B}` for the Poisson bracket. -/
+theorem MetriplecticBracketSystem.poisson_leibniz_right (sys : MetriplecticBracketSystem R P)
+    (A B C : P) : sys.poisson A (B * C) = B * sys.poisson A C + C * sys.poisson A B := by
+  rw [sys.poisson_antisymm A (B * C), sys.poisson_leibniz B C A, neg_add,
+    ← mul_neg, ← mul_neg, ← sys.poisson_antisymm A C, ← sys.poisson_antisymm A B]
+
+/-- Right-hand Leibniz' rule `(A, B * C) = B * (A, C) + C * (A, B)` for the metric bracket. -/
+theorem MetriplecticBracketSystem.metric_leibniz_right (sys : MetriplecticBracketSystem R P)
+    (A B C : P) : sys.metric A (B * C) = B * sys.metric A C + C * sys.metric A B := by
+  rw [sys.metric_symm A (B * C), sys.metric_leibniz B C A,
+    sys.metric_symm C A, sys.metric_symm B A]
 
 /-- An observable `C` is a Casimir invariant of the Poisson bracket if `{C, A} = 0` for all `A`. -/
-def IsPoissonCasimir (sys : MetriplecticBracketSystem R P) (C : P) : Prop :=
+@[expose] def IsPoissonCasimir (sys : MetriplecticBracketSystem R P) (C : P) : Prop :=
   ∀ A : P, sys.poisson C A = 0
 
 theorem isPoissonCasimir_def (sys : MetriplecticBracketSystem R P) (C : P) :
@@ -119,7 +158,7 @@ theorem IsPoissonCasimir.poisson_right {sys : MetriplecticBracketSystem R P} {C 
   rw [sys.poisson_antisymm, hC A, neg_zero]
 
 /-- An observable `I` is a Casimir invariant of the metric bracket if `(I, A) = 0` for all `A`. -/
-def IsMetricCasimir (sys : MetriplecticBracketSystem R P) (I : P) : Prop :=
+@[expose] def IsMetricCasimir (sys : MetriplecticBracketSystem R P) (I : P) : Prop :=
   ∀ A : P, sys.metric I A = 0
 
 theorem isMetricCasimir_def (sys : MetriplecticBracketSystem R P) (I : P) :
@@ -134,14 +173,13 @@ theorem IsMetricCasimir.metric_right {sys : MetriplecticBracketSystem R P} {I : 
   rw [sys.metric_symm, hI A]
 
 /-- The free energy functional `F = H - S`. -/
-def freeEnergy (H S : P) : P := H - S
+@[expose] def freeEnergy (H S : P) : P := H - S
 
-omit [PartialOrder P] in
+omit [PartialOrder P] [Algebra R P] in
 theorem freeEnergy_def (H S : P) : freeEnergy H S = H - S := rfl
 
-/-- Metriplectic time evolution `\dot{A} = {A, F} + (A, F)` with `F = H - S`
-(`\eqref{eq:metriplectic_evolution_1}`). -/
-def metriplecticEvolution (sys : MetriplecticBracketSystem R P) (H S A : P) : P :=
+/-- Metriplectic time evolution `\dot{A} = {A, F} + (A, F)` with `F = H - S` (Eq. 1). -/
+@[expose] def metriplecticEvolution (sys : MetriplecticBracketSystem R P) (H S A : P) : P :=
   sys.poisson A (freeEnergy H S) + sys.metric A (freeEnergy H S)
 
 theorem metriplecticEvolution_def (sys : MetriplecticBracketSystem R P) (H S A : P) :
@@ -200,9 +238,9 @@ section EnergyCasimirDef
 variable {R : Type*} [CommRing R]
 
 /-- Energy-Casimir equilibrium condition
-`\delta F[u_{eq}] + \sum_i \lambda_i \delta C_i[u_{eq}] = 0` (`\eqref{eq:energy_casimir}`). -/
-def IsEnergyCasimirEquilibrium {ι V : Type*} [Fintype ι] [AddCommGroup V] [Module R V]
-    (dF : V) (dC : ι → V) (lam : ι → R) : Prop :=
+`\delta F[u_{eq}] + \sum_i \lambda_i \delta C_i[u_{eq}] = 0` (Eq. 4). -/
+@[expose] def IsEnergyCasimirEquilibrium {ι V : Type*} [Fintype ι] [AddCommGroup V]
+    [Module R V] (dF : V) (dC : ι → V) (lam : ι → R) : Prop :=
   dF + ∑ i : ι, lam i • dC i = 0
 
 theorem isEnergyCasimirEquilibrium_def {ι V : Type*} [Fintype ι] [AddCommGroup V] [Module R V]
@@ -218,7 +256,7 @@ section ContinuousLandau
 /-- The Landau collision tensor
 `U_{ij}(w) = |w|^{-3} (\delta_{ij} - w_i w_j / |w|^2)` on `\mathbb{R}^d`
 (totalized to `0` at `w = 0`). -/
-noncomputable def landauTensor {d : ℕ} (w : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
+@[expose] noncomputable def landauTensor {d : ℕ} (w : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   let n2 := dotProduct w w
   let n := Real.sqrt n2
   Matrix.of fun i j ↦ (1 / n ^ 3) * ((if i = j then (1 : ℝ) else 0) - w i * w j / n2)
@@ -404,8 +442,8 @@ theorem landauTensor_posSemidef {d : ℕ} (w : Fin d → ℝ) :
   rw [star_trivial]
   exact dotProduct_landauTensor_mulVec_nonneg w ξ
 
-/-- The Boltzmann entropy functional `S[f] = -\int f(v) \log f(v) \, dv` (`\eqref{eq:entropy}`). -/
-noncomputable def continuousEntropy {d : ℕ} (f : (Fin d → ℝ) → ℝ) : ℝ :=
+/-- The Boltzmann entropy functional `S[f] = -\int f(v) \log f(v) \, dv` (Eq. 14). -/
+@[expose] noncomputable def continuousEntropy {d : ℕ} (f : (Fin d → ℝ) → ℝ) : ℝ :=
   -∫ v : Fin d → ℝ, f v * Real.log (f v)
 
 theorem continuousEntropy_def {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
@@ -413,8 +451,8 @@ theorem continuousEntropy_def {d : ℕ} (f : (Fin d → ℝ) → ℝ) :
 
 /-- The continuous Landau metric bracket
 `(A, B) = \frac{1}{2} \iint (\nabla A_f(v) - \nabla A_f(v'))^T f(v) U(v - v') f(v')
-(\nabla B_f(v) - \nabla B_f(v')) \, dv \, dv'` (`\eqref{eq:landau_bracket}`). -/
-noncomputable def continuousLandauBracket {d : ℕ} (f : (Fin d → ℝ) → ℝ)
+(\nabla B_f(v) - \nabla B_f(v')) \, dv \, dv'` (Eq. 15). -/
+@[expose] noncomputable def continuousLandauBracket {d : ℕ} (f : (Fin d → ℝ) → ℝ)
     (dA dB : (Fin d → ℝ) → (Fin d → ℝ)) : ℝ :=
   (1 / 2 : ℝ) * ∫ p : (Fin d → ℝ) × (Fin d → ℝ),
     f p.1 * f p.2 *
@@ -449,6 +487,19 @@ theorem continuousLandauBracket_self_nonneg {d : ℕ} {f : (Fin d → ℝ) → �
   exact mul_nonneg (mul_nonneg (hf p.1) (hf p.2))
     (dotProduct_landauTensor_mulVec_nonneg (p.1 - p.2) (dA p.1 - dA p.2))
 
+/-- Continuous total mass `\mathcal{M}[f] = m \int f(v)\,dv` (Eq. 17). -/
+@[expose] noncomputable def continuousMass {d : ℕ} (m : ℝ) (f : (Fin d → ℝ) → ℝ) : ℝ :=
+  m * ∫ v : Fin d → ℝ, f v
+
+/-- Continuous total momentum `\mathcal{P}_k[f] = m \int v_k f(v)\,dv` (Eq. 17). -/
+@[expose] noncomputable def continuousMomentum {d : ℕ} (m : ℝ) (f : (Fin d → ℝ) → ℝ)
+    (k : Fin d) : ℝ :=
+  m * ∫ v : Fin d → ℝ, v k * f v
+
+/-- Continuous total kinetic energy `\mathcal{E}[f] = m \int |v|^2 f(v)\,dv` (Eq. 17). -/
+@[expose] noncomputable def continuousEnergy {d : ℕ} (m : ℝ) (f : (Fin d → ℝ) → ℝ) : ℝ :=
+  m * ∫ v : Fin d → ℝ, dotProduct v v * f v
+
 /-- Mass `M[f] = m \int f \, dv` (`\delta M / \delta f = m`, gradient `0`) is a Casimir of the
 continuous Landau metric bracket. -/
 theorem continuousLandauBracket_mass_eq_zero {d : ℕ} (f : (Fin d → ℝ) → ℝ)
@@ -456,12 +507,37 @@ theorem continuousLandauBracket_mass_eq_zero {d : ℕ} (f : (Fin d → ℝ) → 
     continuousLandauBracket f dA (fun _ ↦ 0) = 0 := by
   simp [continuousLandauBracket_def]
 
+/-- Velocity gradient of the functional derivative `\delta \mathcal{M}/\delta f(v) = m` vanishes,
+so `(A, \mathcal{M}) = 0`. -/
+theorem continuousLandauBracket_grad_mass_eq_zero {d : ℕ} (m : ℝ) (f : (Fin d → ℝ) → ℝ)
+    (dA : (Fin d → ℝ) → (Fin d → ℝ)) :
+    continuousLandauBracket f dA (PaperLib.Dynamics.grad (fun _ : Fin d → ℝ ↦ m)) = 0 := by
+  have hg : PaperLib.Dynamics.grad (fun _ : Fin d → ℝ ↦ m) = fun _ ↦ 0 := by
+    ext v i; exact congrFun (PaperLib.Dynamics.grad_const m v) i
+  rw [hg]
+  exact continuousLandauBracket_mass_eq_zero f dA
+
 /-- Momentum `P_k[f] = m \int v_k f \, dv` (`\nabla (\delta P_k / \delta f) = m e_k`) is a
 Casimir of the continuous Landau metric bracket. -/
 theorem continuousLandauBracket_momentum_eq_zero {d : ℕ} (f : (Fin d → ℝ) → ℝ)
     (dA : (Fin d → ℝ) → (Fin d → ℝ)) (c : Fin d → ℝ) :
     continuousLandauBracket f dA (fun _ ↦ c) = 0 := by
   simp [continuousLandauBracket_def]
+
+/-- Velocity gradient of `\delta \mathcal{P}_k/\delta f(v) = m v_k` is constant `m e_k`,
+so `(A, \mathcal{P}_k) = 0`. -/
+theorem continuousLandauBracket_grad_momentum_eq_zero {d : ℕ} (m : ℝ) (k : Fin d)
+    (f : (Fin d → ℝ) → ℝ) (dA : (Fin d → ℝ) → (Fin d → ℝ)) :
+    continuousLandauBracket f dA
+      (PaperLib.Dynamics.grad (fun v : Fin d → ℝ ↦ m * v k)) = 0 := by
+  have hg : PaperLib.Dynamics.grad (fun v : Fin d → ℝ ↦ m * v k) =
+      fun _ ↦ m • Pi.single k (1 : ℝ) := by
+    ext v i
+    have hsm := congrFun (PaperLib.Dynamics.grad_const_smul m (fun u : Fin d → ℝ ↦ u k) v) i
+    have hco := congrFun (PaperLib.Dynamics.grad_coord k v) i
+    rw [hsm, Pi.smul_apply, smul_eq_mul, hco]; rfl
+  exact (congrArg (continuousLandauBracket f dA) hg).trans
+    (continuousLandauBracket_momentum_eq_zero f dA _)
 
 /-- Kinetic energy `E[f] = m \int |v|^2 f \, dv` (`\nabla (\delta E / \delta f) = 2 m v`) is a
 Casimir of the continuous Landau metric bracket because `U(v - v')(v - v') = 0`. -/
@@ -478,10 +554,46 @@ theorem continuousLandauBracket_energy_eq_zero {d : ℕ} (f : (Fin d → ℝ) �
     rw [hsmul, Matrix.mulVec_smul, landauTensor_mulVec_self, smul_zero, dotProduct_zero, mul_zero]
   rw [hzero, MeasureTheory.integral_zero, mul_zero]
 
+/-- Velocity gradient of `\delta \mathcal{E}/\delta f(v) = m |v|^2` equals `2 m v`,
+so `(A, \mathcal{E}) = 0`. -/
+theorem continuousLandauBracket_grad_energy_eq_zero {d : ℕ} (m : ℝ)
+    (f : (Fin d → ℝ) → ℝ) (dA : (Fin d → ℝ) → (Fin d → ℝ)) :
+    continuousLandauBracket f dA
+      (PaperLib.Dynamics.grad (fun v : Fin d → ℝ ↦ m * dotProduct v v)) = 0 := by
+  have hg : PaperLib.Dynamics.grad (fun v : Fin d → ℝ ↦ m * dotProduct v v) =
+      fun v ↦ (2 * m) • v := by
+    ext v i
+    have hcoord : ∀ j : Fin d, DifferentiableAt ℝ (fun u : Fin d → ℝ ↦ u j) v :=
+      fun j ↦ differentiableAt_apply j v
+    have hdiff : ∀ j : Fin d, DifferentiableAt ℝ (fun u : Fin d → ℝ ↦ u j * u j) v :=
+      fun j ↦ (hcoord j).mul (hcoord j)
+    have hdot : (fun u : Fin d → ℝ ↦ dotProduct u u) = fun u ↦ ∑ j : Fin d, u j * u j := rfl
+    have hpartial : PaperLib.Dynamics.partialDeriv i (fun u : Fin d → ℝ ↦ dotProduct u u) v =
+        2 * v i := by
+      rw [hdot, PaperLib.Dynamics.partialDeriv_finset_sum Finset.univ i fun j _ ↦ hdiff j]
+      have hterm : ∀ j : Fin d,
+          PaperLib.Dynamics.partialDeriv i (fun u : Fin d → ℝ ↦ u j * u j) v =
+            if i = j then 2 * v j else 0 := fun j ↦ by
+        rw [PaperLib.Dynamics.partialDeriv_mul i (hcoord j) (hcoord j)]
+        by_cases hij : i = j
+        · subst hij
+          rw [PaperLib.Dynamics.partialDeriv_coord_self, ite_eq_left rfl]
+          ring
+        · rw [PaperLib.Dynamics.partialDeriv_coord_of_ne hij, ite_eq_right hij]
+          ring
+      simp_rw [hterm]
+      simp
+    simp only [PaperLib.Dynamics.grad_apply, PaperLib.Dynamics.partialDeriv_const_mul,
+      Pi.smul_apply, smul_eq_mul]
+    rw [hpartial]
+    ring
+  rw [hg]
+  exact continuousLandauBracket_energy_eq_zero f dA (2 * m)
+
 /-- Maxwellian equilibrium distribution
 `f_{eq}(v) = \exp(-(\lambda_M m + 2 \lambda_P \cdot m v + \lambda_E m |v|^2))`. -/
-noncomputable def maxwellianDistribution {d : ℕ} (m lamM : ℝ) (lamP : Fin d → ℝ) (lamE : ℝ)
-    (v : Fin d → ℝ) : ℝ :=
+@[expose] noncomputable def maxwellianDistribution {d : ℕ} (m lamM : ℝ) (lamP : Fin d → ℝ)
+    (lamE : ℝ) (v : Fin d → ℝ) : ℝ :=
   Real.exp (-(lamM * m + 2 * dotProduct lamP (m • v) + lamE * m * dotProduct v v))
 
 theorem maxwellianDistribution_apply {d : ℕ} (m lamM : ℝ) (lamP : Fin d → ℝ) (lamE : ℝ)
@@ -521,110 +633,350 @@ theorem continuousEnergyCasimir_iff_maxwellian {d : ℕ} {m : ℝ} (hm : m ≠ 0
     have hinv : m⁻¹ * m = 1 := inv_mul_cancel₀ hm
     linear_combination hinv
 
-/-! ### Non-Degenerate Two-Particle Metriplectic Witness -/
+/-! ### Smooth Observable Algebra and Non-Degenerate Metriplectic Witnesses -/
 
-/-- Non-degenerate 2-particle metric bracket on `\mathbb{R}^2` built from `U(e_1)` with
-`e_1 = (1, 0) \in \mathbb{R}^2`, witnessing a non-trivial `MetriplecticBracketSystem` with zero
-Poisson bracket and nonzero positive semi-definite metric bracket. -/
-noncomputable def landauTwoParticleBracketSystem :
-    MetriplecticBracketSystem ℝ (Fin 2 → ℝ) where
-  poisson := 0
-  metric :=
-    LinearMap.mk₂ ℝ
-      (fun A B : Fin 2 → ℝ ↦
-        (dotProduct A ((landauTensor (![1, 0] : Fin 2 → ℝ)).mulVec B)) • (![1, 1] : Fin 2 → ℝ))
-      (fun A₁ A₂ B ↦ by rw [add_dotProduct, add_smul])
-      (fun r A B ↦ by rw [smul_dotProduct, smul_eq_mul, mul_smul])
-      (fun A B₁ B₂ ↦ by rw [Matrix.mulVec_add, dotProduct_add, add_smul])
-      (fun r A B ↦ by rw [Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul, mul_smul])
-  poisson_antisymm _ _ := by simp
-  metric_symm A B := by
-    simp only [LinearMap.mk₂_apply]
-    congr 1
-    rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
-      landauTensor_transpose, dotProduct_comm]
-  metric_self_nonneg A i := by
-    simp only [LinearMap.mk₂_apply, Pi.zero_apply, Pi.smul_apply, smul_eq_mul]
-    refine mul_nonneg (dotProduct_landauTensor_mulVec_nonneg ![1, 0] A) ?_
-    fin_cases i <;> norm_num
+/-- Smooth (`C^∞`) observable algebra `C^∞(ℝ^n, ℝ)` equipped with pointwise ring, algebra,
+and partial-order operations. -/
+structure SmoothObservable (n : ℕ) where
+  /-- Underlying smooth scalar function on `ℝ^n`. -/
+  toFun : (Fin n → ℝ) → ℝ
+  /-- Smoothness (`C^∞`) regularity. -/
+  contDiff : ContDiff ℝ ∞ toFun
 
-/-- Non-degenerate 3-component metriplectic system on `\mathbb{R}^3` with BOTH a nonzero
-antisymmetric Poisson bracket `(A, B) ↦ (A₀ B₁ - A₁ B₀) e₂` and a nonzero symmetric positive
-semi-definite metric bracket `(A, B) ↦ (Aᵀ U(e₀) B) e₂`, together with explicit observables
-`H = e₀`, `S = e₂` witnessing joint satisfaction of the First and Second Laws with strict
-entropy dissipation `\dot{S} < 0`. -/
-noncomputable def landauJointMetriplecticWitness :
-    MetriplecticBracketSystem ℝ (Fin 3 → ℝ) where
+instance {n : ℕ} : FunLike (SmoothObservable n) (Fin n → ℝ) ℝ where
+  coe f := f.toFun
+  coe_injective f g h := by cases f; cases g; congr
+
+@[ext]
+theorem SmoothObservable.ext {n : ℕ} {f g : SmoothObservable n} (h : ∀ x, f x = g x) :
+    f = g :=
+  DFunLike.ext f g h
+
+instance {n : ℕ} : Zero (SmoothObservable n) := ⟨⟨0, contDiff_const⟩⟩
+instance {n : ℕ} : One (SmoothObservable n) := ⟨⟨1, contDiff_const⟩⟩
+instance {n : ℕ} : Add (SmoothObservable n) :=
+  ⟨fun f g ↦ ⟨fun x ↦ f x + g x, ContDiff.add f.contDiff g.contDiff⟩⟩
+instance {n : ℕ} : Sub (SmoothObservable n) :=
+  ⟨fun f g ↦ ⟨fun x ↦ f x - g x, ContDiff.sub f.contDiff g.contDiff⟩⟩
+instance {n : ℕ} : Neg (SmoothObservable n) :=
+  ⟨fun f ↦ ⟨fun x ↦ -f x, ContDiff.neg f.contDiff⟩⟩
+instance {n : ℕ} : Mul (SmoothObservable n) :=
+  ⟨fun f g ↦ ⟨fun x ↦ f x * g x, ContDiff.mul f.contDiff g.contDiff⟩⟩
+instance {n : ℕ} : SMul ℝ (SmoothObservable n) :=
+  ⟨fun r f ↦ ⟨fun x ↦ r * f x, ContDiff.mul contDiff_const f.contDiff⟩⟩
+
+@[simp] theorem SmoothObservable.coe_zero {n : ℕ} :
+    ((0 : SmoothObservable n) : (Fin n → ℝ) → ℝ) = 0 := rfl
+@[simp] theorem SmoothObservable.coe_one {n : ℕ} :
+    ((1 : SmoothObservable n) : (Fin n → ℝ) → ℝ) = 1 := rfl
+@[simp] theorem SmoothObservable.coe_add {n : ℕ} (f g : SmoothObservable n) :
+    ((f + g : SmoothObservable n) : (Fin n → ℝ) → ℝ) = fun x ↦ f x + g x := rfl
+@[simp] theorem SmoothObservable.coe_sub {n : ℕ} (f g : SmoothObservable n) :
+    ((f - g : SmoothObservable n) : (Fin n → ℝ) → ℝ) = fun x ↦ f x - g x := rfl
+@[simp] theorem SmoothObservable.coe_neg {n : ℕ} (f : SmoothObservable n) :
+    ((-f : SmoothObservable n) : (Fin n → ℝ) → ℝ) = fun x ↦ -f x := rfl
+@[simp] theorem SmoothObservable.coe_mul {n : ℕ} (f g : SmoothObservable n) :
+    ((f * g : SmoothObservable n) : (Fin n → ℝ) → ℝ) = fun x ↦ f x * g x := rfl
+@[simp] theorem SmoothObservable.coe_smul {n : ℕ} (r : ℝ) (f : SmoothObservable n) :
+    ((r • f : SmoothObservable n) : (Fin n → ℝ) → ℝ) = fun x ↦ r * f x := rfl
+
+instance {n : ℕ} : CommRing (SmoothObservable n) where
+  add_assoc a b c := by ext x; simp [add_assoc]
+  zero_add a := by ext x; simp
+  add_zero a := by ext x; simp
+  nsmul := nsmulRec
+  add_comm a b := by ext x; simp [add_comm]
+  zsmul := zsmulRec
+  neg_add_cancel a := by ext x; simp
+  mul_assoc a b c := by ext x; simp [mul_assoc]
+  one_mul a := by ext x; simp
+  mul_one a := by ext x; simp
+  left_distrib a b c := by ext x; simp [mul_add]
+  right_distrib a b c := by ext x; simp [add_mul]
+  zero_mul a := by ext x; simp
+  mul_zero a := by ext x; simp
+  npow := npowRec
+  mul_comm a b := by ext x; simp [mul_comm]
+
+instance {n : ℕ} : Algebra ℝ (SmoothObservable n) where
+  algebraMap :=
+    { toFun r := ⟨fun _ ↦ r, contDiff_const⟩
+      map_one' := rfl
+      map_mul' _ _ := rfl
+      map_zero' := rfl
+      map_add' _ _ := rfl }
+  commutes' _ _ := by ext x; simp [mul_comm]
+  smul_def' _ _ := rfl
+
+instance {n : ℕ} : PartialOrder (SmoothObservable n) :=
+  PartialOrder.lift (fun f : SmoothObservable n ↦ (f : (Fin n → ℝ) → ℝ)) DFunLike.coe_injective
+
+instance {n : ℕ} : IsOrderedAddMonoid (SmoothObservable n) where
+  add_le_add_left _ _ h c x := add_le_add_left (h x) (c x)
+
+private lemma contDiff_partialDeriv_infty {n : ℕ} {f : (Fin n → ℝ) → ℝ}
+    (hf : ContDiff ℝ ∞ f) (i : Fin n) :
+    ContDiff ℝ ∞ (PaperLib.Dynamics.partialDeriv i f) := by
+  have hf' : ContDiff ℝ ∞ (fderiv ℝ f) := hf.fderiv_right (by simp)
+  let ev : ((Fin n → ℝ) →L[ℝ] ℝ) →L[ℝ] ℝ :=
+    ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))
+  exact ev.contDiff.comp hf'
+
+/-- Smoothness of the constant-matrix noncanonical bracket on `SmoothObservable n`. -/
+theorem contDiff_constBracket_infty {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+    (f g : SmoothObservable n) :
+    ContDiff ℝ ∞ (PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ A) f g) := by
+  have heq : PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ A) f g =
+      fun x ↦ ∑ i : Fin n, ∑ j : Fin n,
+        A i j * (PaperLib.Dynamics.partialDeriv i f x * PaperLib.Dynamics.partialDeriv j g x) := by
+    ext x
+    simp only [PaperLib.Dynamics.noncanonicalBracket_apply, dotProduct, Matrix.mulVec,
+      PaperLib.Dynamics.grad_apply, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+    ring
+  rw [heq]
+  exact ContDiff.sum fun i _ ↦ ContDiff.sum fun j _ ↦
+    contDiff_const.mul ((contDiff_partialDeriv_infty f.contDiff i).mul
+      (contDiff_partialDeriv_infty g.contDiff j))
+
+/-- Canonical `MetriplecticBracketSystem` on `SmoothObservable n` induced by a constant
+skew-symmetric matrix `J` (`Jᵀ = -J`) and a constant symmetric positive semi-definite matrix
+`M` (`Mᵀ = M`, `M.PosSemidef`). -/
+@[expose] noncomputable def constMetriplecticBracketSystem {n : ℕ}
+    (J M : Matrix (Fin n) (Fin n) ℝ) (hJ : J.transpose = -J)
+    (hM_symm : M.transpose = M) (hM_psd : M.PosSemidef) :
+    MetriplecticBracketSystem ℝ (SmoothObservable n) where
   poisson :=
     LinearMap.mk₂ ℝ
-      (fun A B : Fin 3 → ℝ ↦ (A 0 * B 1 - A 1 * B 0) • (![0, 0, 1] : Fin 3 → ℝ))
-      (fun A₁ A₂ B ↦ by simp [add_mul, sub_add_sub_comm])
-      (fun r A B ↦ by
-        have h : r * A 0 * B 1 - r * A 1 * B 0 = r * (A 0 * B 1 - A 1 * B 0) := by ring
-        simp [h, mul_smul])
-      (fun A B₁ B₂ ↦ by simp [mul_add, sub_add_sub_comm])
-      (fun r A B ↦ by
-        have h : A 0 * (r * B 1) - A 1 * (r * B 0) = r * (A 0 * B 1 - A 1 * B 0) := by ring
-        simp [h, mul_smul])
+      (fun f g : SmoothObservable n ↦
+        ⟨PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) f g,
+          contDiff_constBracket_infty J f g⟩)
+      (fun f₁ f₂ g ↦ by
+        ext x
+        have h₁ : DifferentiableAt ℝ (f₁ : (Fin n → ℝ) → ℝ) x :=
+          (f₁.contDiff.differentiable (by simp)).differentiableAt
+        have h₂ : DifferentiableAt ℝ (f₂ : (Fin n → ℝ) → ℝ) x :=
+          (f₂.contDiff.differentiable (by simp)).differentiableAt
+        change PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) (fun y ↦ f₁ y + f₂ y) g x =
+          PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) f₁ g x +
+            PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) f₂ g x
+        simp only [PaperLib.Dynamics.noncanonicalBracket_apply]
+        rw [PaperLib.Dynamics.grad_add h₁ h₂, add_dotProduct])
+      (fun r f g ↦ by
+        ext x
+        change PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) (fun y ↦ r * f y) g x =
+          r * PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) f g x
+        simp only [PaperLib.Dynamics.noncanonicalBracket_apply]
+        rw [PaperLib.Dynamics.grad_const_smul, smul_dotProduct, smul_eq_mul])
+      (fun f g₁ g₂ ↦ by
+        ext x
+        have h₁ : DifferentiableAt ℝ (g₁ : (Fin n → ℝ) → ℝ) x :=
+          (g₁.contDiff.differentiable (by simp)).differentiableAt
+        have h₂ : DifferentiableAt ℝ (g₂ : (Fin n → ℝ) → ℝ) x :=
+          (g₂.contDiff.differentiable (by simp)).differentiableAt
+        change PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) f (fun y ↦ g₁ y + g₂ y) x =
+          PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) f g₁ x +
+            PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) f g₂ x
+        simp only [PaperLib.Dynamics.noncanonicalBracket_apply]
+        rw [PaperLib.Dynamics.grad_add h₁ h₂, Matrix.mulVec_add, dotProduct_add])
+      (fun r f g ↦ by
+        ext x
+        change PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) f (fun y ↦ r * g y) x =
+          r * PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) f g x
+        simp only [PaperLib.Dynamics.noncanonicalBracket_apply]
+        rw [PaperLib.Dynamics.grad_const_smul, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul])
   metric :=
     LinearMap.mk₂ ℝ
-      (fun A B : Fin 3 → ℝ ↦
-        (dotProduct A ((landauTensor (![1, 0, 0] : Fin 3 → ℝ)).mulVec B)) •
-          (![0, 0, 1] : Fin 3 → ℝ))
-      (fun A₁ A₂ B ↦ by rw [add_dotProduct, add_smul])
-      (fun r A B ↦ by rw [smul_dotProduct, smul_eq_mul, mul_smul])
-      (fun A B₁ B₂ ↦ by rw [Matrix.mulVec_add, dotProduct_add, add_smul])
-      (fun r A B ↦ by rw [Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul, mul_smul])
-  poisson_antisymm A B := by
-    simp only [LinearMap.mk₂_apply, ← neg_smul]
-    congr 1
+      (fun f g : SmoothObservable n ↦
+        ⟨PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) f g,
+          contDiff_constBracket_infty M f g⟩)
+      (fun f₁ f₂ g ↦ by
+        ext x
+        have h₁ : DifferentiableAt ℝ (f₁ : (Fin n → ℝ) → ℝ) x :=
+          (f₁.contDiff.differentiable (by simp)).differentiableAt
+        have h₂ : DifferentiableAt ℝ (f₂ : (Fin n → ℝ) → ℝ) x :=
+          (f₂.contDiff.differentiable (by simp)).differentiableAt
+        change PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) (fun y ↦ f₁ y + f₂ y) g x =
+          PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) f₁ g x +
+            PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) f₂ g x
+        simp only [PaperLib.Dynamics.noncanonicalBracket_apply]
+        rw [PaperLib.Dynamics.grad_add h₁ h₂, add_dotProduct])
+      (fun r f g ↦ by
+        ext x
+        change PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) (fun y ↦ r * f y) g x =
+          r * PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) f g x
+        simp only [PaperLib.Dynamics.noncanonicalBracket_apply]
+        rw [PaperLib.Dynamics.grad_const_smul, smul_dotProduct, smul_eq_mul])
+      (fun f g₁ g₂ ↦ by
+        ext x
+        have h₁ : DifferentiableAt ℝ (g₁ : (Fin n → ℝ) → ℝ) x :=
+          (g₁.contDiff.differentiable (by simp)).differentiableAt
+        have h₂ : DifferentiableAt ℝ (g₂ : (Fin n → ℝ) → ℝ) x :=
+          (g₂.contDiff.differentiable (by simp)).differentiableAt
+        change PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) f (fun y ↦ g₁ y + g₂ y) x =
+          PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) f g₁ x +
+            PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) f g₂ x
+        simp only [PaperLib.Dynamics.noncanonicalBracket_apply]
+        rw [PaperLib.Dynamics.grad_add h₁ h₂, Matrix.mulVec_add, dotProduct_add])
+      (fun r f g ↦ by
+        ext x
+        change PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) f (fun y ↦ r * g y) x =
+          r * PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) f g x
+        simp only [PaperLib.Dynamics.noncanonicalBracket_apply]
+        rw [PaperLib.Dynamics.grad_const_smul, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul])
+  poisson_antisymm f g := by
+    ext x
+    exact PaperLib.Dynamics.IsSkewSymmetricOperatorField.noncanonicalBracket_swap
+      (J := fun _ ↦ J) (fun _ ↦ hJ) f g x
+  poisson_jacobi f g h := by
+    ext x
+    have hf2 : ContDiff ℝ 2 (f : (Fin n → ℝ) → ℝ) := f.contDiff.of_le (by simp)
+    have hg2 : ContDiff ℝ 2 (g : (Fin n → ℝ) → ℝ) := g.contDiff.of_le (by simp)
+    have hh2 : ContDiff ℝ 2 (h : (Fin n → ℝ) → ℝ) := h.contDiff.of_le (by simp)
+    exact PaperLib.Dynamics.satisfiesJacobiIdentity_const_of_transpose_eq_neg hJ
+      f g h hf2 hg2 hh2 x
+  poisson_leibniz f g h := by
+    ext x
+    have hf : DifferentiableAt ℝ (f : (Fin n → ℝ) → ℝ) x :=
+      (f.contDiff.differentiable (by simp)).differentiableAt
+    have hg : DifferentiableAt ℝ (g : (Fin n → ℝ) → ℝ) x :=
+      (g.contDiff.differentiable (by simp)).differentiableAt
+    have hL := PaperLib.Dynamics.noncanonicalBracket_mul_left (fun _ ↦ J) (g := h) hf hg
+    change PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) (fun y ↦ f y * g y) h x =
+      f x * PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) g h x +
+        g x * PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) f h x
+    rw [hL, mul_comm (g x) _, mul_comm (f x) _]
     ring
-  metric_symm A B := by
-    simp only [LinearMap.mk₂_apply]
-    congr 1
-    rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
-      landauTensor_transpose, dotProduct_comm]
-  metric_self_nonneg A i := by
-    simp only [LinearMap.mk₂_apply, Pi.zero_apply, Pi.smul_apply, smul_eq_mul]
-    refine mul_nonneg (dotProduct_landauTensor_mulVec_nonneg ![1, 0, 0] A) ?_
-    fin_cases i <;> norm_num
+  metric_symm f g := by
+    ext x
+    change dotProduct (PaperLib.Dynamics.grad f x) (M.mulVec (PaperLib.Dynamics.grad g x)) =
+      dotProduct (PaperLib.Dynamics.grad g x) (M.mulVec (PaperLib.Dynamics.grad f x))
+    rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hM_symm, dotProduct_comm]
+  metric_self_nonneg f x := by
+    change 0 ≤ dotProduct (PaperLib.Dynamics.grad f x) (M.mulVec (PaperLib.Dynamics.grad f x))
+    simpa [star_trivial] using hM_psd.dotProduct_mulVec_nonneg (PaperLib.Dynamics.grad f x)
+  metric_leibniz f g h := by
+    ext x
+    have hf : DifferentiableAt ℝ (f : (Fin n → ℝ) → ℝ) x :=
+      (f.contDiff.differentiable (by simp)).differentiableAt
+    have hg : DifferentiableAt ℝ (g : (Fin n → ℝ) → ℝ) x :=
+      (g.contDiff.differentiable (by simp)).differentiableAt
+    have hL := PaperLib.Dynamics.noncanonicalBracket_mul_left (fun _ ↦ M) (g := h) hf hg
+    change PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) (fun y ↦ f y * g y) h x =
+      f x * PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) g h x +
+        g x * PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) f h x
+    rw [hL, mul_comm (g x) _, mul_comm (f x) _]
+    ring
 
-/-- Non-vacuity and non-degeneracy of `landauJointMetriplecticWitness`: with `H = e₀` and
-`S = e₂`, both brackets are nonzero, `S` is a Poisson Casimir, `H` is a metric Casimir,
-`\dot{H} = 0`, and entropy strictly dissipates (`(\dot{S}) 2 = -1 < 0`). -/
+@[simp]
+theorem constMetriplecticBracketSystem_poisson_apply {n : ℕ}
+    (J M : Matrix (Fin n) (Fin n) ℝ) (hJ : J.transpose = -J)
+    (hM_symm : M.transpose = M) (hM_psd : M.PosSemidef)
+    (f g : SmoothObservable n) (x : Fin n → ℝ) :
+    (constMetriplecticBracketSystem J M hJ hM_symm hM_psd).poisson f g x =
+      PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ J) f g x := rfl
+
+@[simp]
+theorem constMetriplecticBracketSystem_metric_apply {n : ℕ}
+    (J M : Matrix (Fin n) (Fin n) ℝ) (hJ : J.transpose = -J)
+    (hM_symm : M.transpose = M) (hM_psd : M.PosSemidef)
+    (f g : SmoothObservable n) (x : Fin n → ℝ) :
+    (constMetriplecticBracketSystem J M hJ hM_symm hM_psd).metric f g x =
+      PaperLib.Dynamics.noncanonicalBracket (fun _ ↦ M) f g x := rfl
+
+/-- Non-degenerate 2-particle metriplectic system on `SmoothObservable 2` built from `U(e_0)` with
+`e_0 = (1, 0) \in \mathbb{R}^2`, witnessing a genuine `MetriplecticBracketSystem` (including
+Jacobi identity and Leibniz' rule for both brackets) with zero Poisson bracket and nonzero
+positive semi-definite metric bracket. -/
+noncomputable def landauTwoParticleBracketSystem :
+    MetriplecticBracketSystem ℝ (SmoothObservable 2) :=
+  constMetriplecticBracketSystem 0 (landauTensor (![1, 0] : Fin 2 → ℝ))
+    (by ext i j; simp)
+    (landauTensor_transpose ![1, 0])
+    (landauTensor_posSemidef ![1, 0])
+
+/-- Smooth coordinate observable `x ↦ x i` on `ℝ^n`. -/
+@[expose] def SmoothObservable.coord {n : ℕ} (i : Fin n) : SmoothObservable n :=
+  ⟨fun x ↦ x i, (ContinuousLinearMap.proj (R := ℝ) (ι := Fin n) (φ := fun _ ↦ ℝ) i).contDiff⟩
+
+@[simp]
+theorem SmoothObservable.coord_apply {n : ℕ} (i : Fin n) (x : Fin n → ℝ) :
+    SmoothObservable.coord i x = x i := rfl
+
+private def skewMatrix3D : Matrix (Fin 3) (Fin 3) ℝ :=
+  Matrix.of fun i j ↦ if i = 0 ∧ j = 1 then -1 else if i = 1 ∧ j = 0 then 1 else 0
+
+private lemma skewMatrix3D_transpose : skewMatrix3D.transpose = -skewMatrix3D := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [skewMatrix3D]
+
+/-- Non-degenerate 3-component metriplectic system on `SmoothObservable 3` with BOTH a nonzero
+antisymmetric Poisson bracket satisfying the Jacobi identity and Leibniz' rule, and a nonzero
+symmetric positive semi-definite metric bracket built from `U(e₀)` satisfying Leibniz' rule,
+together with explicit coordinate observables `H = x₀`, `S = x₂` witnessing joint satisfaction
+of the First and Second Laws with strict entropy dissipation `\dot{S} = -1 < 0`. -/
+noncomputable def landauJointMetriplecticWitness :
+    MetriplecticBracketSystem ℝ (SmoothObservable 3) :=
+  constMetriplecticBracketSystem skewMatrix3D (landauTensor (![1, 0, 0] : Fin 3 → ℝ))
+    skewMatrix3D_transpose
+    (landauTensor_transpose ![1, 0, 0])
+    (landauTensor_posSemidef ![1, 0, 0])
+
+/-- Non-vacuity and non-degeneracy of `landauJointMetriplecticWitness`: with `H = x₀` and
+`S = x₂`, both brackets are nonzero, `S` is a Poisson Casimir, `H` is a metric Casimir,
+`\dot{H} = 0`, and entropy strictly dissipates (`(\dot{S})(x) = -1 < 0` everywhere). -/
 theorem landauJointMetriplecticWitness_props :
     let sys := landauJointMetriplecticWitness
-    let H : Fin 3 → ℝ := ![1, 0, 0]
-    let S : Fin 3 → ℝ := ![0, 0, 1]
-    sys.poisson ![1, 0, 0] ![0, 1, 0] ≠ 0 ∧
+    let H : SmoothObservable 3 := SmoothObservable.coord 0
+    let S : SmoothObservable 3 := SmoothObservable.coord 2
+    sys.poisson (SmoothObservable.coord 0) (SmoothObservable.coord 1) ≠ 0 ∧
       IsPoissonCasimir sys S ∧
       IsMetricCasimir sys H ∧
       metriplecticEvolution sys H S H = 0 ∧
       metriplecticEvolution sys H S S ≤ 0 ∧
-      metriplecticEvolution sys H S S 2 = -1 := by
+      ∀ x : Fin 3 → ℝ, metriplecticEvolution sys H S S x = -1 := by
   dsimp only
-  have hPne : landauJointMetriplecticWitness.poisson ![1, 0, 0] ![0, 1, 0] ≠ 0 := by
+  have hgrad : ∀ k : Fin 3, ∀ x : Fin 3 → ℝ,
+      PaperLib.Dynamics.grad (SmoothObservable.coord k) x = Pi.single k (1 : ℝ) := fun k x ↦ by
+    change PaperLib.Dynamics.grad (fun y : Fin 3 → ℝ ↦ y k) x = Pi.single k (1 : ℝ)
+    exact PaperLib.Dynamics.grad_coord k x
+  have hPne : landauJointMetriplecticWitness.poisson
+      (SmoothObservable.coord 0) (SmoothObservable.coord 1) ≠ 0 := by
     intro h
-    have h2 := congrFun h 2
-    simp [landauJointMetriplecticWitness] at h2
-  have hS : IsPoissonCasimir landauJointMetriplecticWitness ![0, 0, 1] := by
+    have hx := DFunLike.congr_fun h 0
+    rw [landauJointMetriplecticWitness, constMetriplecticBracketSystem_poisson_apply] at hx
+    simp only [PaperLib.Dynamics.noncanonicalBracket_apply, hgrad, SmoothObservable.coe_zero,
+      Pi.zero_apply, dotProduct, Matrix.mulVec, Fin.sum_univ_three, Fin.isValue, Pi.single_apply,
+      skewMatrix3D, Matrix.of_apply] at hx
+    norm_num at hx
+  have hS : IsPoissonCasimir landauJointMetriplecticWitness (SmoothObservable.coord 2) := by
     intro A
-    ext i
-    fin_cases i <;> simp [landauJointMetriplecticWitness]
-  have hH : IsMetricCasimir landauJointMetriplecticWitness ![1, 0, 0] := by
+    ext x
+    rw [landauJointMetriplecticWitness, constMetriplecticBracketSystem_poisson_apply]
+    simp only [PaperLib.Dynamics.noncanonicalBracket_apply, hgrad, SmoothObservable.coe_zero,
+      Pi.zero_apply, dotProduct, Matrix.mulVec, Fin.sum_univ_three, Fin.isValue, Pi.single_apply,
+      skewMatrix3D, Matrix.of_apply]
+    norm_num
+  have hH : IsMetricCasimir landauJointMetriplecticWitness (SmoothObservable.coord 0) := by
     intro A
+    ext x
     have hker : (landauTensor (![1, 0, 0] : Fin 3 → ℝ)).mulVec ![1, 0, 0] = 0 :=
       landauTensor_mulVec_self ![1, 0, 0]
-    have hdot : dotProduct (![1, 0, 0] : Fin 3 → ℝ)
-        ((landauTensor (![1, 0, 0] : Fin 3 → ℝ)).mulVec A) = 0 := by
-      rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, landauTensor_transpose,
+    have hpi0 : (Pi.single 0 (1 : ℝ) : Fin 3 → ℝ) = ![1, 0, 0] := by
+      ext i; fin_cases i <;> simp
+    have hdot : dotProduct (Pi.single 0 (1 : ℝ) : Fin 3 → ℝ)
+        ((landauTensor (![1, 0, 0] : Fin 3 → ℝ)).mulVec (PaperLib.Dynamics.grad A x)) = 0 := by
+      rw [hpi0, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, landauTensor_transpose,
         dotProduct_comm, hker, dotProduct_zero]
-    simp [landauJointMetriplecticWitness, hdot]
+    rw [landauJointMetriplecticWitness, constMetriplecticBracketSystem_metric_apply]
+    simp only [PaperLib.Dynamics.noncanonicalBracket_apply, hgrad, hdot, SmoothObservable.coe_zero,
+      Pi.zero_apply]
   have hdotH := metriplecticEvolution_hamiltonian_eq_zero landauJointMetriplecticWitness hS hH
   have hdotS := metriplecticEvolution_entropy_nonpos landauJointMetriplecticWitness hS hH
-  have hdotS2 :
-      metriplecticEvolution landauJointMetriplecticWitness ![1, 0, 0] ![0, 0, 1] ![0, 0, 1] 2 =
+  have hdotS_eq : ∀ x : Fin 3 → ℝ,
+      metriplecticEvolution landauJointMetriplecticWitness
+        (SmoothObservable.coord 0) (SmoothObservable.coord 2) (SmoothObservable.coord 2) x =
         -1 := by
+    intro x
     rw [metriplecticEvolution_entropy_eq_neg landauJointMetriplecticWitness hS hH]
     have hne : (![1, 0, 0] : Fin 3 → ℝ) ≠ 0 := by
       intro h; have h0 := congrFun h 0; norm_num at h0
@@ -636,10 +988,49 @@ theorem landauJointMetriplecticWitness_props :
     have horth : dotProduct (![0, 0, 1] : Fin 3 → ℝ) ![1, 0, 0] = 0 := by
       simp [dotProduct, Fin.sum_univ_three]
     rw [h100, h001, horth, Real.sqrt_one] at hqd
-    norm_num at hqd
-    simp [landauJointMetriplecticWitness, hqd]
-  exact ⟨hPne, hS, hH, hdotH, hdotS, hdotS2⟩
+    have hqd1 : dotProduct (![0, 0, 1] : Fin 3 → ℝ)
+        ((landauTensor (![1, 0, 0] : Fin 3 → ℝ)).mulVec ![0, 0, 1]) = 1 := by
+      rw [hqd]; norm_num
+    have hpi2 : (Pi.single 2 (1 : ℝ) : Fin 3 → ℝ) = ![0, 0, 1] := by
+      ext i; fin_cases i <;> simp
+    change -((landauJointMetriplecticWitness.metric
+      (SmoothObservable.coord 2) (SmoothObservable.coord 2)) x) = -1
+    rw [landauJointMetriplecticWitness, constMetriplecticBracketSystem_metric_apply,
+      PaperLib.Dynamics.noncanonicalBracket_apply, hgrad, hpi2, hqd1]
+  exact ⟨hPne, hS, hH, hdotH, hdotS, hdotS_eq⟩
 
 end ContinuousLandau
+
+attribute [nolint defsWithUnderscore]
+  MetriplecticBracketSystem.poisson
+  MetriplecticBracketSystem.metric
+  IsPoissonCasimir
+  IsMetricCasimir
+  freeEnergy
+  metriplecticEvolution
+  IsEnergyCasimirEquilibrium
+  landauTensor
+  continuousEntropy
+  continuousLandauBracket
+  continuousMass
+  continuousMomentum
+  continuousEnergy
+  maxwellianDistribution
+  SmoothObservable.toFun
+  instFunLikeSmoothObservableForallFinReal
+  instZeroSmoothObservable
+  instOneSmoothObservable
+  instAddSmoothObservable
+  instSubSmoothObservable
+  instNegSmoothObservable
+  instMulSmoothObservable
+  instSMulRealSmoothObservable
+  instCommRingSmoothObservable
+  instAlgebraRealSmoothObservable
+  instPartialOrderSmoothObservable
+  constMetriplecticBracketSystem
+  landauTwoParticleBracketSystem
+  SmoothObservable.coord
+  landauJointMetriplecticWitness
 
 end Papers.arxiv_2404_18432

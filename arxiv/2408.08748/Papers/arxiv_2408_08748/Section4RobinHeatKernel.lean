@@ -31,12 +31,12 @@ This module completes Section 4 (`main.tex`, lines 839–1056) of K. D. Joseph a
 (`arXiv:2408.08748`) from first principles using `ProbabilityTheory.gaussianQ` and
 `ProbabilityTheory.millsRatio`:
 
-1. **Exact Robin heat-equation solution `riemannRobinHeatSol` (`\label{e3.18}`, lines 739–759,
+1. **Exact Robin heat-equation solution `riemannRobinHeatSol` (Eq. (3.18), lines 739–759,
    850–860)**:
    - Solves `∂_t w^ε = ε ∂_{xx} w^ε` classically on `quarterPlane` for every `ε > 0`.
    - Satisfies the exact Robin boundary condition `2 ε w^ε_x(0, t) + \bar{u}_b w^ε(0, t) = 0` for
      every `t > 0`, and initial limit `lim_{t → 0^+} w^ε(x, t) = exp(-\bar{u}_0 x / (2 ε))` for
-     every `x > 0`.
+     every `x > 0` (`riemannRobinHeatSol_tendsto_initial`).
    - Strictly positive (`0 < w^ε(x, t)`) and satisfies the exact convex-combination representation
      `hopfColeVelocity ε w^ε x t ∈ [min \bar{u}_0 \bar{u}_b, max \bar{u}_0 \bar{u}_b]` for ALL
      `x ≥ 0, t > 0, ε > 0` via strict monotonicity of `u ↦ (u - ξ) * millsRatio u` (`ξ ≥ 0`).
@@ -44,7 +44,8 @@ This module completes Section 4 (`main.tex`, lines 839–1056) of K. D. Joseph a
    For all constant Riemann states `(u_0, σ_0)` and `(u_b, σ_b)` on the `c`-level set of the `j`-th
    Riemann invariant:
    - `(u^ε, σ^ε)` defined by (3.18) solves the parabolic elastodynamics system (3.1) with exact
-     initial and boundary traces.
+     initial and boundary traces (`riemannViscous_parabolic_and_boundary`,
+     `riemannViscous_initial_trace`).
    - As `ε → 0^+`, `u^ε(x, t) → variationalVelocity(x, t)` and `σ^ε(x, t) → variationalStress(x, t)`
      pointwise at every non-shock point of `quarterPlane` (hence almost everywhere on
      `quarterPlane`), and in the sense of distributions against every compactly supported continuous
@@ -53,7 +54,7 @@ This module completes Section 4 (`main.tex`, lines 839–1056) of K. D. Joseph a
      system (1.1) weakly on `quarterPlane`, and satisfies the initial condition (1.2).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -222,7 +223,7 @@ theorem tendsto_sq_mul_one_sub_mul_millsRatio_atTop :
 /-! ### 4.5 Explicit Robin heat-equation building blocks and exact PDE / boundary identities -/
 
 /-- Fundamental Gaussian heat kernel `G_ε(x, t) = (4 π ε t)^{-1/2} exp(-x^2 / (4 ε t))`. -/
-def riemannHeatKernel (ε x t : ℝ) : ℝ :=
+@[expose] def riemannHeatKernel (ε x t : ℝ) : ℝ :=
   (Real.sqrt (4 * Real.pi * ε * t))⁻¹ * Real.exp (-x ^ 2 / (4 * ε * t))
 
 theorem riemannHeatKernel_def (ε x t : ℝ) :
@@ -232,7 +233,7 @@ theorem riemannHeatKernel_def (ε x t : ℝ) :
 
 /-- Exponential-Gaussian mode `E_ε(α, x, t) = exp(-(α x - α^2 t / 2) / (2 ε)) Q((α t - x) /
 √(2 ε t))`. -/
-def riemannHeatMode (ε α x t : ℝ) : ℝ :=
+@[expose] def riemannHeatMode (ε α x t : ℝ) : ℝ :=
   Real.exp (-(α * x - α ^ 2 * t / 2) / (2 * ε)) *
     gaussianQ ((α * t - x) / Real.sqrt (2 * ε * t))
 
@@ -245,7 +246,7 @@ theorem riemannHeatMode_def (ε α x t : ℝ) :
 /-- Closed-form positive Robin heat solution `w^ε(x, t)` (`main.tex`, lines 740–750) for constant
 Riemann parameters `α = \bar{u}_0` and `β = \bar{u}_b`, covering both `α + β ≠ 0` and the resonant
 case `α + β = 0`. -/
-def riemannRobinHeatSol (ε α β x t : ℝ) : ℝ :=
+@[expose] def riemannRobinHeatSol (ε α β x t : ℝ) : ℝ :=
   if α + β ≠ 0 then
     riemannHeatMode ε α x t +
       ((α - β) / (α + β)) * riemannHeatMode ε α (-x) t +
@@ -267,9 +268,9 @@ theorem riemannRobinHeatSol_def (ε α β x t : ℝ) :
           2 * β * t * riemannHeatKernel ε x t :=
   rfl
 
-/-- Viscous velocity `u^ε(x, t)` defined from `riemannRobinHeatSol` via (3.18) (`\label{e3.18}`,
-`main.tex`, lines 755, 851). -/
-def riemannViscousVelocity (ε k : ℝ) (j : ℕ) (u₀_val u_b_val x t : ℝ) : ℝ :=
+/-- Viscous velocity `u^ε(x, t)` defined from `riemannRobinHeatSol` via (3.18)
+(`main.tex`, lines 755, 851). -/
+@[expose] def riemannViscousVelocity (ε k : ℝ) (j : ℕ) (u₀_val u_b_val x t : ℝ) : ℝ :=
   viscousLevelSetVelocity ε k j
     (riemannRobinHeatSol ε (shiftedBurgersVel k j u₀_val) (shiftedBurgersVel k j u_b_val)) x t
 
@@ -280,9 +281,9 @@ theorem riemannViscousVelocity_def (ε k : ℝ) (j : ℕ) (u₀_val u_b_val x t 
         x t :=
   rfl
 
-/-- Viscous stress `σ^ε(x, t)` defined from `riemannRobinHeatSol` via (3.18) (`\label{e3.18}`,
-`main.tex`, lines 756, 851). -/
-def riemannViscousStress (ε k c : ℝ) (j : ℕ) (u₀_val u_b_val x t : ℝ) : ℝ :=
+/-- Viscous stress `σ^ε(x, t)` defined from `riemannRobinHeatSol` via (3.18)
+(`main.tex`, lines 756, 851). -/
+@[expose] def riemannViscousStress (ε k c : ℝ) (j : ℕ) (u₀_val u_b_val x t : ℝ) : ℝ :=
   viscousLevelSetStress ε k c j
     (riemannRobinHeatSol ε (shiftedBurgersVel k j u₀_val) (shiftedBurgersVel k j u_b_val)) x t
 
@@ -956,5 +957,293 @@ theorem riemannViscous_parabolic_and_boundary {ε k c : ℝ} (hε : 0 < ε) (j :
   unfold riemannViscousVelocity at hu0_bc
   unfold riemannViscousStress
   rw [viscousLevelSetStress_def, hu0_bc]
+
+/-- Small-time decay `riemannHeatKernel ε x t → 0` as `(x, t) → (x₀, 0)` in `quarterPlane`
+for any `ε > 0` and `x₀ > 0`. -/
+theorem tendsto_riemannHeatKernel_quarterPlane {ε x₀ : ℝ} (hε : 0 < ε) (hx₀ : 0 < x₀) :
+    Tendsto (fun p : ℝ × ℝ ↦ riemannHeatKernel ε p.1 p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 0) := by
+  have hx_half : ∀ᶠ p : ℝ × ℝ in 𝓝[quarterPlane] (x₀, 0), x₀ / 2 < p.1 :=
+    ((continuous_fst.continuousAt (x := (x₀, 0))).tendsto.mono_left nhdsWithin_le_nhds).eventually
+      (Ioi_mem_nhds (by linarith))
+  have hC_lim : Tendsto
+      (fun p : ℝ × ℝ ↦
+        (4 * ε / (Real.sqrt (4 * Real.pi * ε) * (x₀ / 2) ^ 2)) * Real.sqrt p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 0) := by
+    have hcont : Continuous
+        (fun p : ℝ × ℝ ↦
+          (4 * ε / (Real.sqrt (4 * Real.pi * ε) * (x₀ / 2) ^ 2)) * Real.sqrt p.2) :=
+      continuous_const.mul continuous_snd.sqrt
+    have ht := (hcont.continuousWithinAt (x := (x₀, 0)) (s := quarterPlane)).tendsto
+    simpa using ht
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hC_lim ?_ ?_
+  · filter_upwards [self_mem_nhdsWithin] with p hp
+    exact (riemannHeatKernel_pos hε hp.2 p.1).le
+  · filter_upwards [self_mem_nhdsWithin, hx_half] with p hp hpx
+    have hp1 : 0 < p.1 := hp.1
+    have hp2 : 0 < p.2 := hp.2
+    have h4εt : 0 < 4 * ε * p.2 := by positivity
+    have hx_sq : (x₀ / 2) ^ 2 ≤ p.1 ^ 2 :=
+      pow_le_pow_left₀ (by positivity) hpx.le 2
+    have hu_pos : 0 < p.1 ^ 2 / (4 * ε * p.2) := by positivity
+    have hexp_le : Real.exp (-p.1 ^ 2 / (4 * ε * p.2)) ≤ 4 * ε * p.2 / p.1 ^ 2 := by
+      have harg : -p.1 ^ 2 / (4 * ε * p.2) = -(p.1 ^ 2 / (4 * ε * p.2)) := by ring
+      rw [harg, Real.exp_neg]
+      have hadd := Real.add_one_le_exp (p.1 ^ 2 / (4 * ε * p.2))
+      have hle_exp : p.1 ^ 2 / (4 * ε * p.2) ≤ Real.exp (p.1 ^ 2 / (4 * ε * p.2)) := by
+        linarith
+      calc
+        (Real.exp (p.1 ^ 2 / (4 * ε * p.2)))⁻¹ ≤ (p.1 ^ 2 / (4 * ε * p.2))⁻¹ :=
+          inv_anti₀ hu_pos hle_exp
+        _ = 4 * ε * p.2 / p.1 ^ 2 := by rw [inv_div]
+    have hdiv_le : 4 * ε * p.2 / p.1 ^ 2 ≤ 4 * ε * p.2 / (x₀ / 2) ^ 2 :=
+      div_le_div_of_nonneg_left (by positivity) (by positivity) hx_sq
+    have hker_le : riemannHeatKernel ε p.1 p.2 ≤
+        (Real.sqrt (4 * Real.pi * ε * p.2))⁻¹ * (4 * ε * p.2 / (x₀ / 2) ^ 2) := by
+      unfold riemannHeatKernel
+      exact mul_le_mul_of_nonneg_left (hexp_le.trans hdiv_le) (by positivity)
+    have hsqrt_eq : Real.sqrt (4 * Real.pi * ε * p.2) =
+        Real.sqrt (4 * Real.pi * ε) * Real.sqrt p.2 := by
+      rw [← Real.sqrt_mul (by positivity)]
+    have hpi_ne : Real.sqrt (4 * Real.pi * ε) ≠ 0 :=
+      (Real.sqrt_pos.mpr (by positivity)).ne'
+    have hs_ne : Real.sqrt p.2 ≠ 0 := (Real.sqrt_pos.mpr hp2).ne'
+    have hrew : (Real.sqrt (4 * Real.pi * ε * p.2))⁻¹ * (4 * ε * p.2 / (x₀ / 2) ^ 2) =
+        (4 * ε / (Real.sqrt (4 * Real.pi * ε) * (x₀ / 2) ^ 2)) * Real.sqrt p.2 := by
+      rw [hsqrt_eq]
+      field_simp [hpi_ne, hs_ne, hx₀.ne']
+      rw [Real.sq_sqrt hp2.le]
+    exact hker_le.trans_eq hrew
+
+/-- Small-time limits of `riemannHeatMode` as `(x, t) → (x₀, 0)` in `quarterPlane` for `ε > 0`
+and `x₀ > 0`: the forward mode tends to `exp(-γ x₀ / (2 ε))` while the reflected mode tends to
+`0`. -/
+theorem tendsto_riemannHeatMode_quarterPlane {ε x₀ : ℝ} (hε : 0 < ε) (hx₀ : 0 < x₀) (γ : ℝ) :
+    Tendsto (fun p : ℝ × ℝ ↦ riemannHeatMode ε γ p.1 p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 (Real.exp (-γ * x₀ / (2 * ε)))) ∧
+    Tendsto (fun p : ℝ × ℝ ↦ riemannHeatMode ε γ (-p.1) p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 0) := by
+  have hσ_lim : Tendsto (fun p : ℝ × ℝ ↦ Real.sqrt (2 * ε * p.2))
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 0) := by
+    have hcont : Continuous (fun p : ℝ × ℝ ↦ Real.sqrt (2 * ε * p.2)) :=
+      (continuous_const.mul continuous_snd).sqrt
+    have ht := (hcont.continuousWithinAt (x := (x₀, 0)) (s := quarterPlane)).tendsto
+    simpa using ht
+  have hσ_pos : ∀ᶠ p : ℝ × ℝ in 𝓝[quarterPlane] (x₀, 0), 0 < Real.sqrt (2 * ε * p.2) := by
+    filter_upwards [self_mem_nhdsWithin] with p hp
+    exact Real.sqrt_pos.mpr (mul_pos (mul_pos two_pos hε) hp.2)
+  have hσ_inv : Tendsto (fun p : ℝ × ℝ ↦ (Real.sqrt (2 * ε * p.2))⁻¹)
+      (𝓝[quarterPlane] (x₀, 0)) atTop :=
+    tendsto_inv_nhdsGT_zero.comp (tendsto_nhdsWithin_iff.mpr ⟨hσ_lim, hσ_pos⟩)
+  have hfwd : Tendsto (fun p : ℝ × ℝ ↦ riemannHeatMode ε γ p.1 p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 (Real.exp (-γ * x₀ / (2 * ε)))) := by
+    have hexp_lim : Tendsto
+        (fun p : ℝ × ℝ ↦ Real.exp (-(γ * p.1 - γ ^ 2 * p.2 / 2) / (2 * ε)))
+        (𝓝[quarterPlane] (x₀, 0)) (𝓝 (Real.exp (-γ * x₀ / (2 * ε)))) := by
+      have hcont : Continuous
+          (fun p : ℝ × ℝ ↦ Real.exp (-(γ * p.1 - γ ^ 2 * p.2 / 2) / (2 * ε))) :=
+        Real.continuous_exp.comp
+          ((((continuous_const.mul continuous_fst).sub
+            ((continuous_const.mul continuous_snd).div_const 2)).neg).div_const (2 * ε))
+      have ht := (hcont.continuousWithinAt (x := (x₀, 0)) (s := quarterPlane)).tendsto
+      convert ht using 2
+      ring_nf
+    have hnum_lim : Tendsto (fun p : ℝ × ℝ ↦ γ * p.2 - p.1)
+        (𝓝[quarterPlane] (x₀, 0)) (𝓝 (-x₀)) := by
+      have hcont : Continuous (fun p : ℝ × ℝ ↦ γ * p.2 - p.1) :=
+        (continuous_const.mul continuous_snd).sub continuous_fst
+      have ht := (hcont.continuousWithinAt (x := (x₀, 0)) (s := quarterPlane)).tendsto
+      convert ht using 2
+      ring
+    have harg_lim : Tendsto (fun p : ℝ × ℝ ↦ (γ * p.2 - p.1) / Real.sqrt (2 * ε * p.2))
+        (𝓝[quarterPlane] (x₀, 0)) atBot := by
+      have hbot : Tendsto (fun p : ℝ × ℝ ↦ -(x₀ / 2) * (Real.sqrt (2 * ε * p.2))⁻¹)
+          (𝓝[quarterPlane] (x₀, 0)) atBot :=
+        Filter.Tendsto.const_mul_atTop_of_neg (by linarith) hσ_inv
+      refine tendsto_atBot_mono' (𝓝[quarterPlane] (x₀, 0)) ?_ hbot
+      filter_upwards [hnum_lim.eventually (Iic_mem_nhds (by linarith : -x₀ < -(x₀ / 2)))] with
+        p hp
+      rw [div_eq_mul_inv]
+      exact mul_le_mul_of_nonneg_right hp (inv_nonneg.mpr (Real.sqrt_nonneg _))
+    have hq_lim := tendsto_gaussianQ_atBot.comp harg_lim
+    have hmul := hexp_lim.mul hq_lim
+    rw [mul_one] at hmul
+    exact hmul
+  have href : Tendsto (fun p : ℝ × ℝ ↦ riemannHeatMode ε γ (-p.1) p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 0) := by
+    have hexp_lim : Tendsto
+        (fun p : ℝ × ℝ ↦ Real.exp (-(γ * (-p.1) - γ ^ 2 * p.2 / 2) / (2 * ε)))
+        (𝓝[quarterPlane] (x₀, 0)) (𝓝 (Real.exp (γ * x₀ / (2 * ε)))) := by
+      have hcont : Continuous
+          (fun p : ℝ × ℝ ↦ Real.exp (-(γ * (-p.1) - γ ^ 2 * p.2 / 2) / (2 * ε))) :=
+        Real.continuous_exp.comp
+          ((((continuous_const.mul continuous_fst.neg).sub
+            ((continuous_const.mul continuous_snd).div_const 2)).neg).div_const (2 * ε))
+      have ht := (hcont.continuousWithinAt (x := (x₀, 0)) (s := quarterPlane)).tendsto
+      convert ht using 2
+      ring_nf
+    have hnum_lim : Tendsto (fun p : ℝ × ℝ ↦ γ * p.2 - -p.1)
+        (𝓝[quarterPlane] (x₀, 0)) (𝓝 x₀) := by
+      have hcont : Continuous (fun p : ℝ × ℝ ↦ γ * p.2 - -p.1) :=
+        (continuous_const.mul continuous_snd).sub continuous_fst.neg
+      have ht := (hcont.continuousWithinAt (x := (x₀, 0)) (s := quarterPlane)).tendsto
+      convert ht using 2
+      ring
+    have harg_lim : Tendsto (fun p : ℝ × ℝ ↦ (γ * p.2 - -p.1) / Real.sqrt (2 * ε * p.2))
+        (𝓝[quarterPlane] (x₀, 0)) atTop := by
+      have htop : Tendsto (fun p : ℝ × ℝ ↦ (x₀ / 2) * (Real.sqrt (2 * ε * p.2))⁻¹)
+          (𝓝[quarterPlane] (x₀, 0)) atTop :=
+        Filter.Tendsto.const_mul_atTop (by positivity) hσ_inv
+      refine tendsto_atTop_mono' (𝓝[quarterPlane] (x₀, 0)) ?_ htop
+      filter_upwards [hnum_lim.eventually (Ici_mem_nhds (by linarith : x₀ / 2 < x₀))] with p hp
+      rw [div_eq_mul_inv]
+      exact mul_le_mul_of_nonneg_right hp (inv_nonneg.mpr (Real.sqrt_nonneg _))
+    have hq_lim := tendsto_gaussianQ_atTop.comp harg_lim
+    have hmul := hexp_lim.mul hq_lim
+    rw [mul_zero] at hmul
+    exact hmul
+  exact ⟨hfwd, href⟩
+
+private lemma tendsto_prod_quarterPlane_of_x_pos {x₀ : ℝ} (hx₀ : 0 < x₀) :
+    Tendsto (fun t : ℝ ↦ (x₀, t)) (𝓝[>] 0) (𝓝[quarterPlane] (x₀, 0)) := by
+  refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+  · exact (continuous_const.prodMk continuous_id).continuousAt.tendsto.mono_left
+      nhdsWithin_le_nhds
+  · filter_upwards [self_mem_nhdsWithin] with t ht
+    exact ⟨hx₀, mem_Ioi.mp ht⟩
+
+/-- **Initial-datum limit of `riemannRobinHeatSol`** (`main.tex`, lines 743–746): for every
+`ε > 0`, `α, β ∈ ℝ`, and `x₀ > 0`, `w^ε(x, t) → exp(-α x₀ / (2 ε))` both jointly as
+`(x, t) → (x₀, 0)` in `quarterPlane` and along `t → 0^+` at fixed `x₀`. -/
+theorem riemannRobinHeatSol_tendsto_initial {ε : ℝ} (hε : 0 < ε) (α β : ℝ)
+    {x₀ : ℝ} (hx₀ : 0 < x₀) :
+    Tendsto (fun p : ℝ × ℝ ↦ riemannRobinHeatSol ε α β p.1 p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 (Real.exp (-α * x₀ / (2 * ε)))) ∧
+    Tendsto (fun t ↦ riemannRobinHeatSol ε α β x₀ t)
+      (𝓝[>] 0) (𝓝 (Real.exp (-α * x₀ / (2 * ε)))) := by
+  have hjoint : Tendsto (fun p : ℝ × ℝ ↦ riemannRobinHeatSol ε α β p.1 p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 (Real.exp (-α * x₀ / (2 * ε)))) := by
+    by_cases hsum : α + β ≠ 0
+    · have heq : (fun p : ℝ × ℝ ↦ riemannRobinHeatSol ε α β p.1 p.2) =
+          fun p : ℝ × ℝ ↦ riemannHeatMode ε α p.1 p.2 +
+            ((α - β) / (α + β)) * riemannHeatMode ε α (-p.1) p.2 +
+            (2 * β / (α + β)) * riemannHeatMode ε (-β) (-p.1) p.2 := by
+        ext p; simp only [riemannRobinHeatSol, ne_eq, hsum, not_false_eq_true, ↓reduceIte]
+      rw [heq]
+      have h1 := (tendsto_riemannHeatMode_quarterPlane hε hx₀ α).1
+      have h2 := (tendsto_riemannHeatMode_quarterPlane hε hx₀ α).2.const_mul ((α - β) / (α + β))
+      have h3 := (tendsto_riemannHeatMode_quarterPlane hε hx₀ (-β)).2.const_mul
+        (2 * β / (α + β))
+      have hsum_lim := (h1.add h2).add h3
+      rw [show Real.exp (-α * x₀ / (2 * ε)) + (α - β) / (α + β) * 0 +
+          2 * β / (α + β) * 0 = Real.exp (-α * x₀ / (2 * ε)) by ring] at hsum_lim
+      exact hsum_lim
+    · have hα_eq : α = -β := by push Not at hsum; linarith
+      have heq : (fun p : ℝ × ℝ ↦ riemannRobinHeatSol ε α β p.1 p.2) =
+          fun p : ℝ × ℝ ↦ riemannHeatMode ε (-β) p.1 p.2 +
+            (1 + β * (β * p.2 - p.1) / ε) * riemannHeatMode ε (-β) (-p.1) p.2 +
+            2 * β * p.2 * riemannHeatKernel ε p.1 p.2 := by
+        ext p; simp only [riemannRobinHeatSol, hsum, ↓reduceIte]
+      rw [heq]
+      have h1 : Tendsto (fun p : ℝ × ℝ ↦ riemannHeatMode ε (-β) p.1 p.2)
+          (𝓝[quarterPlane] (x₀, 0)) (𝓝 (Real.exp (-α * x₀ / (2 * ε)))) := by
+        have ht1 := (tendsto_riemannHeatMode_quarterPlane hε hx₀ (-β)).1
+        rw [show -(-β) * x₀ / (2 * ε) = -α * x₀ / (2 * ε) by rw [hα_eq]] at ht1
+        exact ht1
+      have hlin : Tendsto (fun p : ℝ × ℝ ↦ 1 + β * (β * p.2 - p.1) / ε)
+          (𝓝[quarterPlane] (x₀, 0)) (𝓝 (1 + β * (β * 0 - x₀) / ε)) := by
+        have hcont : Continuous (fun p : ℝ × ℝ ↦ 1 + β * (β * p.2 - p.1) / ε) :=
+          continuous_const.add
+            ((continuous_const.mul
+              ((continuous_const.mul continuous_snd).sub continuous_fst)).div_const ε)
+        exact (hcont.continuousWithinAt (x := (x₀, 0)) (s := quarterPlane)).tendsto
+      have h2 := hlin.mul (tendsto_riemannHeatMode_quarterPlane hε hx₀ (-β)).2
+      have h2βt : Tendsto (fun p : ℝ × ℝ ↦ 2 * β * p.2) (𝓝[quarterPlane] (x₀, 0)) (𝓝 0) := by
+        have hcont : Continuous (fun p : ℝ × ℝ ↦ 2 * β * p.2) :=
+          continuous_const.mul continuous_snd
+        have ht := (hcont.continuousWithinAt (x := (x₀, 0)) (s := quarterPlane)).tendsto
+        rw [mul_zero] at ht
+        exact ht
+      have h3 := h2βt.mul (tendsto_riemannHeatKernel_quarterPlane hε hx₀)
+      have hsum_lim := (h1.add h2).add h3
+      rw [show Real.exp (-α * x₀ / (2 * ε)) + (1 + β * (β * 0 - x₀) / ε) * 0 + 0 * 0 =
+          Real.exp (-α * x₀ / (2 * ε)) by ring] at hsum_lim
+      exact hsum_lim
+  have hslice := tendsto_prod_quarterPlane_of_x_pos hx₀
+  have hjoint_t := hjoint.comp hslice
+  exact ⟨hjoint, hjoint_t⟩
+
+/-- **Pointwise initial trace of the closed-form Section 4 viscous Riemann pair**
+`(riemannViscousVelocity, riemannViscousStress)` (`main.tex`, lines 743–746, 851): for every
+`ε > 0`, `k, c, u₀_val, u_b_val ∈ ℝ`, `j : ℕ`, and `x₀ > 0`, `(u^ε(x, t), σ^ε(x, t)) →
+(u₀_val, levelSetStress k c j u₀_val)` both jointly as `(x, t) → (x₀, 0)` in `quarterPlane` and
+along `t → 0^+` at fixed `x₀`. -/
+theorem riemannViscous_initial_trace {ε k c : ℝ} (hε : 0 < ε) (j : ℕ)
+    (u₀_val u_b_val : ℝ) {x₀ : ℝ} (hx₀ : 0 < x₀) :
+    Tendsto (fun p : ℝ × ℝ ↦ riemannViscousVelocity ε k j u₀_val u_b_val p.1 p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 u₀_val) ∧
+    Tendsto (fun p : ℝ × ℝ ↦ riemannViscousStress ε k c j u₀_val u_b_val p.1 p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 (levelSetStress k c j u₀_val)) ∧
+    Tendsto (fun t ↦ riemannViscousVelocity ε k j u₀_val u_b_val x₀ t)
+      (𝓝[>] 0) (𝓝 u₀_val) ∧
+    Tendsto (fun t ↦ riemannViscousStress ε k c j u₀_val u_b_val x₀ t)
+      (𝓝[>] 0) (𝓝 (levelSetStress k c j u₀_val)) := by
+  set α := shiftedBurgersVel k j u₀_val
+  set β := shiftedBurgersVel k j u_b_val
+  have hd_lim : Tendsto
+      (fun p : ℝ × ℝ ↦ riemannHeatMode ε α p.1 p.2 - riemannHeatMode ε α (-p.1) p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 (Real.exp (-α * x₀ / (2 * ε)))) := by
+    have hsub := (tendsto_riemannHeatMode_quarterPlane hε hx₀ α).1.sub
+      (tendsto_riemannHeatMode_quarterPlane hε hx₀ α).2
+    rw [sub_zero] at hsub
+    exact hsub
+  have hw_lim : Tendsto (fun p : ℝ × ℝ ↦ riemannRobinHeatSol ε α β p.1 p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 (Real.exp (-α * x₀ / (2 * ε)))) :=
+    (riemannRobinHeatSol_tendsto_initial hε α β hx₀).1
+  have hquot_lim : Tendsto
+      (fun p : ℝ × ℝ ↦
+        (riemannHeatMode ε α p.1 p.2 - riemannHeatMode ε α (-p.1) p.2) /
+          riemannRobinHeatSol ε α β p.1 p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 1) := by
+    have hq := hd_lim.div hw_lim (Real.exp_ne_zero _)
+    rw [div_self (Real.exp_ne_zero _)] at hq
+    exact hq
+  have hcomb_lim : Tendsto
+      (fun p : ℝ × ℝ ↦
+        β + (α - β) * ((riemannHeatMode ε α p.1 p.2 - riemannHeatMode ε α (-p.1) p.2) /
+          riemannRobinHeatSol ε α β p.1 p.2))
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 α) := by
+    have hlim := (tendsto_const_nhds (x := β)).add (hquot_lim.const_mul (α - β))
+    rw [show β + (α - β) * 1 = α by ring] at hlim
+    exact hlim
+  have hv_lim : Tendsto
+      (fun p : ℝ × ℝ ↦ hopfColeVelocity ε (riemannRobinHeatSol ε α β) p.1 p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 α) := by
+    refine hcomb_lim.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with p hp
+    exact ((riemannRobinHeatSol_pos_and_hopfCole_bounds hε hp.2 α β hp.1.le).2.2.2.1).symm
+  have hu_joint : Tendsto
+      (fun p : ℝ × ℝ ↦ riemannViscousVelocity ε k j u₀_val u_b_val p.1 p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 u₀_val) := by
+    have h1 := hv_lim.add_const ((-1 : ℝ) ^ (j + 1) * k)
+    have hα_cancel : α + (-1 : ℝ) ^ (j + 1) * k = u₀_val := by
+      dsimp only [α]
+      rw [shiftedBurgersVel_def]
+      ring
+    rw [hα_cancel] at h1
+    exact h1.congr fun p ↦ by
+      rw [riemannViscousVelocity_def, viscousLevelSetVelocity_def]
+  have hσ_joint : Tendsto
+      (fun p : ℝ × ℝ ↦ riemannViscousStress ε k c j u₀_val u_b_val p.1 p.2)
+      (𝓝[quarterPlane] (x₀, 0)) (𝓝 (levelSetStress k c j u₀_val)) := by
+    have hcomp := (continuous_levelSetStress k c j).continuousAt.tendsto.comp hu_joint
+    exact hcomp.congr fun p ↦ by
+      dsimp only [Function.comp_def]
+      unfold riemannViscousStress
+      rw [viscousLevelSetStress_def, ← riemannViscousVelocity_def]
+  have hslice := tendsto_prod_quarterPlane_of_x_pos hx₀
+  have hu_t := hu_joint.comp hslice
+  have hσ_t := hσ_joint.comp hslice
+  exact ⟨hu_joint, hσ_joint, hu_t, hσ_t⟩
 
 end Papers.arxiv_2408_08748

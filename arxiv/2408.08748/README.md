@@ -59,7 +59,7 @@ theorem verified purely from standard Lean axioms.
 
 - **3A. Swapped boundary time index in `(3.13)` & `(3.19)` (`main.tex`, lines 674 & 765)**:
   In Section 3 (`0 ≤ τ_1 ≤ τ_2 < t`), the outgoing interior segment from `(0, τ_2)` to `(x, t)` has
-  action `x^2 / (2 (t - τ_2))` (`\label{e3.7}`, line 596), so `∂_x B = x / (t - τ_2)`. Lines 674 and
+  action `x^2 / (2 (t - τ_2))` (Eq. (3.7), line 596), so `∂_x B = x / (t - τ_2)`. Lines 674 and
   765 printed `x / (t - t_1(x,t))` and `x / (t - τ_1(x,t))` (mixing in Section 4's reversed
   numbering `0 ≤ τ_2 ≤ τ_1 < t` on line 915).
   - **Public counterexample**: `Papers.arxiv_2408_08748.not_literal_swapped_exit_index_e3_13`
@@ -148,7 +148,6 @@ theorem verified purely from standard Lean axioms.
 All declarations live in `namespace Papers.arxiv_2408_08748` and are proved from standard Lean
 axioms with zero `sorry` and zero megatheorems:
 
-- `Papers/arxiv_2408_08748.lean`: Umbrella module re-exporting all submodules.
 - `Papers/arxiv_2408_08748/Section1RiemannInvariants.lean`: Section 1 nonlinear elastodynamics
   system `(1.1)`–`(1.3)`, matrix formulation, local and global non-conservativity, strict
   hyperbolicity `(1.4)`, characterization of `1`- and `2`-Riemann invariants, and Lemma `(1.5)`
@@ -208,8 +207,9 @@ axioms with zero `sorry` and zero megatheorems:
   discrepancy counterexamples.
 - `Papers/arxiv_2408_08748/Section4RobinHeatKernel.lean`: Shifted Mills'-ratio monotonicity,
   second-order Gaussian-tail asymptotics, closed-form positive Robin heat solution
-  `riemannRobinHeatSol`, exact heat PDE and Robin boundary verification, and uniform convex
-  combination bounds `min \bar{u}_0 \bar{u}_b ≤ v^ε ≤ max \bar{u}_0 \bar{u}_b`.
+  `riemannRobinHeatSol`, exact heat PDE, Robin boundary, and `t → 0^+` / joint quarter-plane
+  initial-datum trace verification, and uniform convex combination bounds
+  `min \bar{u}_0 \bar{u}_b ≤ v^ε ≤ max \bar{u}_0 \bar{u}_b`.
 - `Papers/arxiv_2408_08748/Section4VanishingViscosity.lean`: Vanishing-viscosity convergence
   `ε → 0^+` across initial-wave, boundary-wave, and rarefaction-fan regimes (including resonant
   `\bar{u}_0 + \bar{u}_b = 0`), a.e. pointwise and distributional convergence of `(u^ε, σ^ε)`, and
@@ -219,21 +219,21 @@ axioms with zero `sorry` and zero megatheorems:
 
 | Source (`main.tex`) | Lean Declaration(s) |
 | --- | --- |
-| §1 System `(1.1)`–`(1.3)` (`\label{e1.1}`–`\label{e1.3}`, L43–88) | `IsClassicalElastodynamicsSolution`, `elastodynamics_matrix_form_iff`, `HasQuarterPlaneInitialTrace`, `HasStrongBoundaryTrace` |
+| §1 System `(1.1)`–`(1.3)` (L43–88) | `IsClassicalElastodynamicsSolution`, `elastodynamics_matrix_form_iff`, `HasQuarterPlaneInitialTrace`, `HasStrongBoundaryTrace` |
 | §1 Non-conservativity of `(1.1)` (L97–109) | `IsConservativeFluxOn`, `not_exists_local_conservativeFlux`, `not_exists_conservativeFlux` |
-| §1 Eigenvalues `(1.4)` & eigenvectors (`\label{e1.4}`, L114–139) | `charSpeedOne`, `charSpeedTwo`, `rightEigvecOne`, `rightEigvecTwo`, `det_sub_elastodynamicsMatrix_eq_zero_iff`, `charSpeedOne_lt_charSpeedTwo`, `elastodynamicsMatrix_mulVec_rightEigvecOne`, `elastodynamicsMatrix_mulVec_rightEigvecTwo` |
-| §1 Riemann invariants & Lemma `(1.5)` (`\label{e1.5}`, L141–207) | `riemannInvariantOne`, `riemannInvariantTwo`, `isFirstRiemannInvariant_iff_exists_profile`, `isSecondRiemannInvariant_iff_exists_profile`, `isClassicalElastodynamicsSolution_iff_riemannTransport`, `fieldRiemannOne_const_along_secondCharacteristic`, `fieldRiemannTwo_const_along_firstCharacteristic` |
-| §2 Perturbation & linearized system `(2.1)`–`(2.2)` (`\label{e2.1}`, L210–279) | `linearized_residual_hasDerivAt_zero`, `IsLinearizedElastodynamicsSolution`, `isLinearizedElastodynamicsSolution_iff_riemannTransport` |
-| §2 Scalar transport `(2.3)` (`\label{e2.3}`, L281–316) | `scalarTransport_neg_speed_solution_and_unique`, `quarterPlaneTransportSol`, `quarterPlaneTransportSol_properties`, `scalarTransport_pos_speed_unique` |
-| §2 Linearized IBVP Cases 1–3 `(2.4)`–`(2.6)` (`\label{e2.4}`–`\label{e2.6}`, L317–466) | `linearizedIBVP_case1_solution`, `not_linearizedCase2Literal_boundaryCondition`, `linearizedIBVP_case2_solution`, `linearizedCase3_riemannBoundary_det`, `linearizedCase3Boundary_solves_relations`, `linearizedIBVP_case3_solution`, `linearizedCase3Boundary_dirichlet` |
-| §3 Parabolic system `(3.1)` & Burgers reduction `(3.3)`–`(3.4)` (`\label{e3.1}`–`\label{e3.4}`, L490–550, L691–733) | `IsParabolicElastodynamicsSolution`, `IsViscousBurgersSolution`, `IsInviscidBurgersSolution`, `isClassicalElastodynamicsSolution_levelSet_iff`, `isParabolicElastodynamicsSolution_levelSet_iff`, `isParabolicElastodynamicsSolution_rationalWave` |
-| §3 Path action `J(β)` & `A, B, Q, U_0, U` `(3.5)`–`(3.10)` (`\label{e3.5}`–`\label{e3.10}`, L551–633) | `interiorAction`, `threePieceBoundaryPath_action_eq`, `boundaryPathAction`, `boundaryMinAction`, `combinedAction`, `initialPotential`, `variationalPotential`, `sInf_strictBoundaryTimes_eq_boundaryMinAction`, `not_exists_isMinOn_strictBoundaryTimes`, `exists_minimizer_boundaryMinAction`, `boundaryMinimizer_strict_and_exitSlope` |
+| §1 Eigenvalues `(1.4)` & eigenvectors (L114–139) | `charSpeedOne`, `charSpeedTwo`, `rightEigvecOne`, `rightEigvecTwo`, `det_sub_elastodynamicsMatrix_eq_zero_iff`, `charSpeedOne_lt_charSpeedTwo`, `elastodynamicsMatrix_mulVec_rightEigvecOne`, `elastodynamicsMatrix_mulVec_rightEigvecTwo` |
+| §1 Riemann invariants & Lemma `(1.5)` (L141–207) | `riemannInvariantOne`, `riemannInvariantTwo`, `isFirstRiemannInvariant_iff_exists_profile`, `isSecondRiemannInvariant_iff_exists_profile`, `isClassicalElastodynamicsSolution_iff_riemannTransport`, `fieldRiemannOne_const_along_secondCharacteristic`, `fieldRiemannTwo_const_along_firstCharacteristic` |
+| §2 Perturbation & linearized system `(2.1)`–`(2.2)` (L210–279) | `linearized_residual_hasDerivAt_zero`, `IsLinearizedElastodynamicsSolution`, `isLinearizedElastodynamicsSolution_iff_riemannTransport` |
+| §2 Scalar transport `(2.3)` (L281–316) | `scalarTransport_neg_speed_solution_and_unique`, `quarterPlaneTransportSol`, `quarterPlaneTransportSol_properties`, `scalarTransport_pos_speed_unique` |
+| §2 Linearized IBVP Cases 1–3 `(2.4)`–`(2.6)` (L317–466) | `linearizedIBVP_case1_solution`, `not_linearizedCase2Literal_boundaryCondition`, `linearizedIBVP_case2_solution`, `linearizedCase3_riemannBoundary_det`, `linearizedCase3Boundary_solves_relations`, `linearizedIBVP_case3_solution`, `linearizedCase3Boundary_dirichlet` |
+| §3 Parabolic system `(3.1)` & Burgers reduction `(3.3)`–`(3.4)` (L490–550, L691–733) | `IsParabolicElastodynamicsSolution`, `IsViscousBurgersSolution`, `IsInviscidBurgersSolution`, `isClassicalElastodynamicsSolution_levelSet_iff`, `isParabolicElastodynamicsSolution_levelSet_iff`, `isParabolicElastodynamicsSolution_rationalWave` |
+| §3 Path action `J(β)` & `A, B, Q, U_0, U` `(3.5)`–`(3.10)` (L551–633) | `interiorAction`, `threePieceBoundaryPath_action_eq`, `boundaryPathAction`, `boundaryMinAction`, `combinedAction`, `initialPotential`, `variationalPotential`, `sInf_strictBoundaryTimes_eq_boundaryMinAction`, `not_exists_isMinOn_strictBoundaryTimes`, `exists_minimizer_boundaryMinAction`, `boundaryMinimizer_strict_and_exitSlope` |
 | §3 Attainment `(3.11)`–`(3.12)`, Lipschitz regularity & envelope HJ (L634–683) | `exists_minimizer_variationalPotential`, `lipschitzOnWith_variationalPotential_strip`, `locallyLipschitzOn_variationalPotential`, `ae_differentiableAt_variationalPotential`, `variationalPotential_envelope_calculus`, `tie_minimizers_eq_zero_at_diff` |
 | §3 General parabolic/Hopf–Cole existence `(3.1)`–`(3.2)`, `(3.18)` & vanishing-viscosity convergence `ε → 0+` (L490–550, L662–798) | `robinHeatSolution`, `robinBoundaryDensity_eq`, `robinHeatSolution_smooth_heat`, `robinHeatSolution_pos`, `robinHeatSolution_parabolic_and_robinBC`, `robinHeatSolution_viscousVelocity_strip_bound`, `robinHeatSolution_viscous_initial_trace`, `robinHeatSolution_varadhan_bounds`, `tendsto_hopfCole_potential_robinHeatSolution`, `viscousBurgers_semiconcave_interior`, `tendsto_deriv_of_semiconcave_tendsto`, `robinHeatSolution_tendsto_at_differentiableAt`, `robinHeatSolution_ae_tendsto_variational`, `robinHeatSolution_tendsto_distributions`, `robinHeatSolution_viscous_weak_identity`, `robinHeatSolution_existence_and_vanishing_viscosity` |
 | §3 Theorem 3.1, weak solution, BLN & entropy (L662–837) | `variationalSlope_eq_formula_ae`, `hopfCole_heat_to_viscousBurgers_and_parabolic`, `weak_limit_passage_dominated_convergence`, `variational_isWeakLevelSetElastodynamicsSolution`, `variationalPotential_tendsto_initialPotential`, `variationalVelocity_tendsto_initial_at_continuousAt`, `variationalSlope_semiconcave_step`, `variationalVelocity_oleinik_entropy_jump`, `variationalVelocity_repaired_bln_boundary`, `theorem_3_1_levelSet_ibvp` |
 | §3 Formalization-note counterexamples (L666–676, L763–767, L830) | `not_literal_swapped_exit_index_e3_13`, `rarefaction_cone_interior_eq_boundary_infinite_measure`, `boundary_dominated_minimizer_nonunique_infinite_measure`, `not_literal_printed_bln_boundary` |
 | §4 Constant Riemann potential & sector formulas (L862–1055) | `variationalPotential_const_eq_min`, `riemannConstantRegimes_velocity_stress`, `riemannCase3_velocity_stress`, `riemannCase4_velocity_stress`, `riemannCase6_velocity_stress`, `not_literal_case1_printed_formula`, `not_literal_case3_unbarred_sector`, `not_literal_case6_copy_paste_ub`, `not_literal_case4_potential_flipped` |
-| §4 Robin heat kernel & Theorem 4.1 vanishing viscosity (L850–911) | `riemannRobinHeatSol_pos_and_hopfCole_bounds`, `riemannRobinHeatSol_heat_eq`, `riemannViscous_parabolic_and_boundary`, `tendsto_hopfCole_riemannRobinHeatSol_regimes`, `riemannViscous_tendsto_ae`, `riemannViscous_tendsto_distributions`, `theorem_4_1_riemann_vanishing_viscosity` |
+| §4 Robin heat kernel & Theorem 4.1 vanishing viscosity (L743–759, L850–911) | `riemannRobinHeatSol_pos_and_hopfCole_bounds`, `riemannRobinHeatSol_heat_eq`, `riemannRobinHeatSol_tendsto_initial`, `riemannViscous_parabolic_and_boundary`, `riemannViscous_initial_trace`, `tendsto_hopfCole_riemannRobinHeatSol_regimes`, `riemannViscous_tendsto_ae`, `riemannViscous_tendsto_distributions`, `theorem_4_1_riemann_vanishing_viscosity` |
 
 See `## Formalization Notes` above for detailed notes on all source observations, counterexample
 theorems, and repaired formulations.

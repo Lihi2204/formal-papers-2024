@@ -17,28 +17,33 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 # Statement and Proof Discrepancies in `arXiv:2403.15595v1`
 
 Formalizes concrete, non-vacuous counterexamples on canonical carriers (`Bool`, `ℝ × ℝ`, and
-`unitInterval`) documenting four statement and proof discrepancies in the compiled source of
-`arXiv:2403.15595v1`:
+`unitInterval`) documenting the statement and proof discrepancies in the compiled source of
+`arXiv:2403.15595v1` (with the `CantorCircleBouquet` witness placed in `SectionFiveExamples.lean`):
 
-1. **Continuum definition omits connectedness (`\label{definitions}`, `main.tex` L86)**:
+1. **Continuum definition omits connectedness (Section 2, `main.tex:86`)**:
    `main.tex` defines a continuum merely as a compact space with more than one point. The discrete
    two-point space `Bool` satisfies `CompactSpace Bool` and `Nontrivial Bool`, yet fails
    `ConnectedSpace Bool`, `(⊤ : NonemptyCompacts Bool) ∉ subcontinuaHyperspace Bool`, and
    `({true} : NonemptyCompacts Bool) ∉ meagerCompacts Bool`, while
    `({true} : NonemptyCompacts Bool) ∈ ccHyperspace Bool 1`.
-2. **Coordinate typo `(-1, 0)` for `(0, -1)` (`main.tex` L509, referencing `\label{dosenos}`)**:
+2. **Coordinate typo `(-1, 0)` for `(0, -1)` (`main.tex:509`, referencing Example 3.9)**:
    In the two-sided topologist's sine curve `dosenosSet : Set (ℝ × ℝ)`, the point `(-1, 0)` does
    not belong to `dosenosSet` since `Real.sin (-1) = -Real.sin 1 < 0`, whereas the intended
    limit-bar endpoint `(0, -1)` lies in `dosenosSet`.
-3. **Proof discrepancy in `\label{lemacc}` reverse implication (`main.tex` L606)**:
+3. **Proof discrepancy in Lemma 3.19 reverse implication (`main.tex:606`)**:
    Taking `n = 2` on `unitInterval`, `A = {0, 1}`, `B = {1 / 2}`, `y = 1 / 3`,
    `V_y = Icc (1 / 4) (5 / 12)`, `U = (V_y ∪ B)ᶜ`, and `V = U`, the open neighborhood `V`
    satisfies `A ⊆ V ⊆ U` and `ENat.card (ConnectedComponents ↥(Vᶜ : Set unitInterval)) ≤ 2`,
    yet `connectedComponentIn (Vᶜ : Set unitInterval) y = V_y` is disjoint from `B`.
-4. **Ambient-interior boundary discrepancy in `CC_n^k` (`main.tex` L657)**:
+4. **Ambient-interior boundary discrepancy in `CC_n^k` (`main.tex:657`)**:
    Under the literal predicate `IsLiteralCCk` using the ambient interior `interior D` in `X`,
    `({(0 : unitInterval)} : NonemptyCompacts unitInterval) ∈ ccHyperspace unitInterval 1` holds,
    yet `¬ IsLiteralCCk unitInterval 1 r {(0 : unitInterval)}` for every `r ≤ 1 / 2`.
+5. **Aposyndesis wording in Example 5.16 (`main.tex:973–975`)**:
+   `main.tex:974` states that `(C × S^1) / (C × {q})` is "not aposyndetic at `[C × {q}]`", whereas
+   `isAposyndeticAt_cantorCircleBase` (`SectionFiveExamples.lean`) proves it *is* aposyndetic at
+   `cantorCircleBase` and instead fails aposyndesis *with respect to* `{cantorCircleBase}` (and
+   global aposyndesis), as stated in `cantorCircleBouquet_singletons_eq`.
 
 ## Main declarations
 
@@ -48,7 +53,7 @@ Formalizes concrete, non-vacuous counterexamples on canonical carriers (`Bool`, 
 - **Two-sided topologist's sine curve**: `dosenosSet`, `dosenosSet_def`, `mem_dosenosSet_iff`,
   `neg_one_zero_notMem_dosenosSet`, `zero_neg_one_mem_dosenosSet`,
   `neg_one_sin_neg_one_mem_dosenosSet`.
-- **Reverse step discrepancy in `\label{lemacc}`**: `lemacc_reverse_A_satisfies_open_shrink`,
+- **Reverse step discrepancy in Lemma 3.19**: `lemacc_reverse_A_satisfies_open_shrink`,
   `lemacc_reverse_step_counterexample`.
 - **Ambient-interior discrepancy in `CC_n^k`**: `IsLiteralCCk`, `isLiteralCCk_def`,
   `isLiteralCCk_iff`, `exists_mem_not_mem_interior_subset_of_isClosed`,
@@ -57,7 +62,7 @@ Formalizes concrete, non-vacuous counterexamples on canonical carriers (`Bool`, 
 
 ## Formalization Notes
 
-Documents all four compiled-source discrepancies above under standard Lean axioms.
+Documents the compiled-source discrepancies above under standard Lean axioms.
 -/
 
 public section
@@ -128,7 +133,7 @@ end ContinuumConnectednessDiscrepancy
 
 section DosenosCoordinateDiscrepancy
 
-/-- The two-sided topologist's sine curve in `ℝ × ℝ` from Example `\label{dosenos}`. -/
+/-- The two-sided topologist's sine curve in `ℝ × ℝ` from Example 3.9. -/
 def dosenosSet : Set (ℝ × ℝ) :=
   {p | p.1 ∈ Icc (-1 : ℝ) 1 \ {0} ∧ p.2 = Real.sin (1 / p.1)} ∪
     {p | p.1 = 0 ∧ p.2 ∈ Icc (-1 : ℝ) 1}
@@ -167,12 +172,12 @@ theorem neg_one_sin_neg_one_mem_dosenosSet : ((-1 : ℝ), Real.sin (-1)) ∈ dos
 
 end DosenosCoordinateDiscrepancy
 
-/-! ### Section 3: Proof Discrepancy in `\label{lemacc}` Reverse Step (`n = 2`) -/
+/-! ### Section 3: Proof Discrepancy in Lemma 3.19 Reverse Step (`n = 2`) -/
 
 section LemaccReverseStepDiscrepancy
 
 /-- The two-point closed set `A = {0, 1}` in `unitInterval` satisfies the open-shrinking
-hypothesis of `\label{lemacc}` for `n = 2`: every open `U ⊇ A` contains an open `V` with
+hypothesis of Lemma 3.19 for `n = 2`: every open `U ⊇ A` contains an open `V` with
 `A ⊆ V ⊆ U` whose complement has at most two connected components. -/
 theorem lemacc_reverse_A_satisfies_open_shrink :
     let A_nc : NonemptyCompacts unitInterval :=
@@ -212,7 +217,7 @@ theorem lemacc_reverse_A_satisfies_open_shrink :
     rw [hVc, enatCard_connectedComponents_eq_one_iff_isConnected.mpr (isConnected_Icc hab)]
     norm_num
 
-/-- Counterexample on `unitInterval` for `n = 2` refuting the deduction step in `\label{lemacc}`:
+/-- Counterexample on `unitInterval` for `n = 2` refuting the deduction step in Lemma 3.19:
 with `A = {0, 1}`, `B = {1 / 2}`, `y = 1 / 3`, `V_y = Icc (1 / 4) (5 / 12)`, `U = (V_y ∪ B)ᶜ`,
 and `V = U`, `V` is an open set with `A ⊆ V ⊆ U` and at most `2` components in `Vᶜ`, yet the
 connected component `connectedComponentIn Vᶜ y = V_y` is disjoint from `B`. -/

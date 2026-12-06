@@ -448,7 +448,7 @@ theorem plnaCov_zero {hA : PLNAAssumption f g θ ε₀ ε₁ ΨStar}
     {ε : ℝ} {hε_pos : 0 < ε} {hε₁ : ε < ε₁} {hε_lt : ENNReal.ofReal ε < ε₀}
     (sd : PLNASpectralData hA hε_pos hε₁ hε_lt) :
     plnaCov sd 0 = plnaInitCov sd := by
-  rw [plnaCov_def, periodicCovariance_zero]
+  rw [plnaCov_def sd, periodicCovariance_zero]
 
 theorem plnaCov_eq_add_eps_gramian {hA : PLNAAssumption f g θ ε₀ ε₁ ΨStar}
     {ε : ℝ} {hε_pos : 0 < ε} {hε₁ : ε < ε₁} {hε_lt : ENNReal.ofReal ε < ε₀}
@@ -457,7 +457,7 @@ theorem plnaCov_eq_add_eps_gramian {hA : PLNAAssumption f g θ ε₀ ε₁ ΨSta
       fundamentalMatrix (plnaLogJacobian f g ε (ΨStar ε)) t * plnaInitCov sd *
           (fundamentalMatrix (plnaLogJacobian f g ε (ΨStar ε)) t)ᵀ +
         ε • plnaGramianAt hA ε t := by
-  rw [plnaCov_def, periodicCovariance_def, plnaGramianAt_def]
+  rw [plnaCov_def sd, periodicCovariance_def, plnaGramianAt_def]
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul]
 
 /-- Positive spectral lower-bound constant `\varrho_\epsilon` from Theorem 4.1 (`ε` fallback when

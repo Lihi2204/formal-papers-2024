@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma, "On new minimal excludants of overpartitions
-related to some $q$-series of Ramanujan", arXiv:2409.06121, https://arxiv.org/abs/2409.06121.
+related to some $q$-series of Ramanujan", arXiv:2409.06121v2, https://arxiv.org/abs/2409.06121.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.RingTheory.PowerSeries.PiTopology
 Formal power series helpers over topological T2 commutative rings and the Section 3.4 weighted
 sum-of-tails evaluation `B(q)` in Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma (*"On new
 minimal excludants of overpartitions related to some $q$-series of Ramanujan"*,
-`arXiv:2409.06121`).
+`arXiv:2409.06121v2`).
 
 ## Main declarations
 
@@ -29,15 +29,15 @@ minimal excludants of overpartitions related to some $q$-series of Ramanujan"*,
 
 ## Source correspondence
 
-- Section 3.4 (`B(q)` in `\label{thm:mexsum1}`): `sum_nat_mul_qPochhammer_neg_mul_pow_tri`.
-- Section 3.5 (`\label{thm:mexsum2}` odd-base $q$-difference step): `hasSum_oddSq_qBinom_eq`.
+- Section 3.4 (`B(q)` in Theorem 2.5): `sum_nat_mul_qPochhammer_neg_mul_pow_tri`.
+- Section 3.5 (Theorem 2.6 odd-base $q$-difference step): `hasSum_oddSq_qBinom_eq`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_06121
 
@@ -637,7 +637,7 @@ private lemma dual_sum_tri_eq (R : Type*) [CommRing R] [TopologicalSpace R] [T2S
   · exact congrArg TrivSqZeroExt.fst (hcoeff d)
   · exact congrArg TrivSqZeroExt.snd (hcoeff d)
 
-/-- Section 3.4 weighted sum-of-tails identity (`B(q)` in `\label{thm:mexsum1}`):
+/-- Section 3.4 weighted sum-of-tails identity (`B(q)` in Theorem 2.5):
 `\sum_{m=1}^{\infty} \frac{m q^{m(m+1)/2}}{(-q)_m} =
 (q)_\infty \left(G_0(q) + 2 \sum_{n=1}^{\infty} \frac{q^n}{(q)_n (1 + q^n)} G_n(q)\right)`. -/
 theorem sum_nat_mul_qPochhammer_neg_mul_pow_tri

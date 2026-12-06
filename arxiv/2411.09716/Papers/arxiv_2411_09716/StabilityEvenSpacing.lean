@@ -18,11 +18,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Stable Tables: Even-Spacing Perfection and Expected Stable Matching Count
 
-This module formalizes the second half of Section 4 (`\label{sec:analysis}`) of Kenny Peng,
+This module formalizes the second half of Section 4 of Kenny Peng,
 *"Stable Tables"* (`arXiv:2411.09716v1`):
 
 1. **Even-spacing characterization (`isPerfect_uniqueStableMatching_iff`,
-   `\label{lem:unmatched-conditions}`(ii))**: in the unique stable matching $\mu_\pi$ of a
+   Lemma 5(ii))**: in the unique stable matching $\mu_\pi$ of a
    regular preference profile $\pi$, no person is unmatched (`IsPerfect`) if and only if there is
    an even number of seats strictly between any two adjacent natural pairs (`IsEvenSpaced π`).
 2. **Expected number of stable matchings (`expectedNumStableMatchings`,
@@ -34,7 +34,7 @@ This module formalizes the second half of Section 4 (`\label{sec:analysis}`) of 
 
 - `Papers.«arxiv-2411.09716».isPerfect_uniqueStableMatching_iff`: characterization of when
   `uniqueStableMatching π hreg` is perfect via `IsEvenSpaced π`
-  (`\label{lem:unmatched-conditions}`(ii)).
+  (Lemma 5(ii)).
 - `Papers.«arxiv-2411.09716».expectedNumStableMatchings`: expected number of stable matchings
   under uniform random preferences $\pi \in \Pi_n$.
 - `Papers.«arxiv-2411.09716».expectedNumStableMatchings_one`,
@@ -49,28 +49,27 @@ This module formalizes the second half of Section 4 (`\label{sec:analysis}`) of 
 
 Anchored to `main.tex` (`arXiv:2411.09716v1`):
 
-- `sec:analysis` (line 294): `expectedNumStableMatchings`, `expectedNumStableMatchings_one`,
+- Section 4 (line 294): `expectedNumStableMatchings`, `expectedNumStableMatchings_one`,
   `expectedNumStableMatchings_two_mul`, `expectedNumStableMatchings_two_mul_add_one`, and
   `tendsto_expectedNumStableMatchings`.
-- `sec:analysis` (lines 304, 328): `isPerfect_uniqueStableMatching_iff`
-  (`\label{lem:unmatched-conditions}`(ii)).
+- Section 4 (lines 304, 328): `isPerfect_uniqueStableMatching_iff`
+  (Lemma 5(ii)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_09716
 
 open scoped Fin.NatCast
 open Filter Topology
 
-/-! ### 1. Even-spacing characterization of perfect regular matchings
-(`lem:unmatched-conditions`(ii)) -/
+/-! ### 1. Even-spacing characterization of perfect regular matchings (Lemma 5(ii)) -/
 
 section EvenSpacingPerfection
 
 /-- In the unique stable matching $\mu_\pi$ of a regular preference profile `π`, no person is
 unmatched (`IsPerfect`) if and only if there is an even number of seats between any two adjacent
-natural pairs (`IsEvenSpaced π`, `\label{lem:unmatched-conditions}`(ii)). -/
+natural pairs (`IsEvenSpaced π`, Lemma 5(ii)). -/
 theorem isPerfect_uniqueStableMatching_iff {n : ℕ} [NeZero n] {π : PrefProfile n}
     (hreg : IsRegular π) :
     (uniqueStableMatching π hreg).IsPerfect ↔ IsEvenSpaced π := by
@@ -265,7 +264,7 @@ theorem isPerfect_uniqueStableMatching_iff {n : ℕ} [NeZero n] {π : PrefProfil
 
 end EvenSpacingPerfection
 
-/-! ### 2. Expected number of stable matchings (`prop:stable` discussion, line 294) -/
+/-! ### 2. Expected number of stable matchings (Proposition 4 discussion, line 294) -/
 
 section ExpectedStableCount
 

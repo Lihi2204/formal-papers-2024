@@ -11,10 +11,11 @@ module
 -/
 
 public import Mathlib.RingTheory.PowerSeries.Derivative
+public import PaperLib.Algebra.CharP.Derivation
 public import Papers.arxiv_2401_17386.Defs
-public import Papers.arxiv_2401_17386.EulerOperator
 
 import PaperLib.Combinatorics.Analytic.CompositionalEgf
+import Papers.arxiv_2401_17386.EulerOperator
 import TauCeti.RingTheory.PowerSeries.Order
 
 /-!
@@ -63,20 +64,20 @@ sign-preservation implication from Section 2.
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2401.17386`),
-Sections `\label{sec2}` (lines 156–298) and `\label{sec4}` (lines 528–536):
+Section 2 (lines 156–298) and Section 4 (lines 528–536):
 
 - Line 156: `Combinatorics.altMomentSum_eq_eval_neg_one_iterate_eulerDerivation`.
-- `\label{genthm}` (lines 168–190): `Combinatorics.oddPart`, `Combinatorics.evenPart`,
+- Theorem 2.2 (lines 168–190): `Combinatorics.oddPart`, `Combinatorics.evenPart`,
   `Combinatorics.compPoly_eq_X_mul_sum_cutSet`,
   `Combinatorics.sum_cutSet_mul_eulerDerivation_compPoly_eq`,
   `Combinatorics.compPoly_add_comp_neg_X`, `Combinatorics.sum_compPoly_oddPart_mul_add_eq`,
   `Combinatorics.invOf_two_mul_sum_compPoly_oddPart_mul_add_eq`,
   `Combinatorics.compPoly_comp_neg_X_of_evenPart_eq_empty`.
-- `\label{tworec}` (lines 234–264): `Combinatorics.charRatioSeries`,
+- Theorem 2.3 (lines 234–264): `Combinatorics.charRatioSeries`,
   `Combinatorics.X_mul_derivative_charSeries_mul_charRatioSeries`,
   `Combinatorics.eulerDerivation_compPoly_eq_sum_charRatio`,
   `Combinatorics.eulerDerivation_compPoly_eq_sum`.
-- `\label{prodrec}` (lines 268–289): `Combinatorics.altMomentSum_succ_eq_sum_charRatio`,
+- Corollary 2.4 (lines 268–289): `Combinatorics.altMomentSum_succ_eq_sum_charRatio`,
   `Combinatorics.altMomentSum_succ_eq_sum_choose`,
   `Combinatorics.erratum2_prodrec_single_n_counterexample`,
   `Combinatorics.nonneg_altSign_of_forall_le_zero`,
@@ -87,7 +88,7 @@ Sections `\label{sec2}` (lines 156–298) and `\label{sec4}` (lines 528–536):
   `Combinatorics.inv_compBivarSeries_add_sub_union_of_disjoint`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset Polynomial PowerSeries
 
@@ -121,7 +122,7 @@ end EulerOperatorFormula
 section OddEvenParts
 
 /-- The subset of odd elements of `A : Set ℕ`. -/
-def oddPart (A : Set ℕ) : Set ℕ := {a ∈ A | a % 2 = 1}
+@[expose] def oddPart (A : Set ℕ) : Set ℕ := {a ∈ A | a % 2 = 1}
 
 /-- Definitional unfolding of `Combinatorics.oddPart`. -/
 theorem oddPart_def (A : Set ℕ) : oddPart A = {a ∈ A | a % 2 = 1} := rfl
@@ -131,7 +132,7 @@ theorem oddPart_def (A : Set ℕ) : oddPart A = {a ∈ A | a % 2 = 1} := rfl
 theorem mem_oddPart_iff {A : Set ℕ} {a : ℕ} : a ∈ oddPart A ↔ a ∈ A ∧ a % 2 = 1 := Iff.rfl
 
 /-- The subset of even elements of `A : Set ℕ`. -/
-def evenPart (A : Set ℕ) : Set ℕ := {a ∈ A | a % 2 = 0}
+@[expose] def evenPart (A : Set ℕ) : Set ℕ := {a ∈ A | a % 2 = 0}
 
 /-- Definitional unfolding of `Combinatorics.evenPart`. -/
 theorem evenPart_def (A : Set ℕ) : evenPart A = {a ∈ A | a % 2 = 0} := rfl
@@ -570,7 +571,7 @@ section TwoRecurrences
 
 /-- The formal power series `f_A(x) / (x * f'_A(x))`, formed after dividing both numerator and
 denominator by the maximal common power of `X`. -/
-noncomputable def charRatioSeries (R : Type*) [CommRing R] (A : Set ℕ) : R⟦X⟧ :=
+@[expose] noncomputable def charRatioSeries (R : Type*) [CommRing R] (A : Set ℕ) : R⟦X⟧ :=
   PowerSeries.divXPowOrder (charSeries R A) *
     Ring.inverse (PowerSeries.divXPowOrder (PowerSeries.X * d⁄dX (charSeries R A)))
 

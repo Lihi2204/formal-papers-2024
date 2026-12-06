@@ -3,28 +3,29 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pintu Debnath, Sayan Goswami, Sourav Kanti
    Patra, "Dynamical characterization of central sets in adequate partial semigroups",
-   arXiv:2406.16918, https://arxiv.org/abs/2406.16918. Original paper copyright (c) 2024 the
+   arXiv:2406.16918v1, https://arxiv.org/abs/2406.16918. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Topology.Algebra.BetaSemigroup.DeltaSemigroup
 public import PaperLib.Topology.Algebra.BetaSemigroup.Ultralimit
-public import Papers.arxiv_2406_16918.Syndeticity
 
 /-!
 # Topological Dynamics of Partial Semigroup Actions and Iterated Ultralimits
 
 This module formalizes topological dynamical systems for partial semigroup actions, proximal and
 uniformly recurrent points, dynamically central sets, and iterated ultralimit formulas from
-Sections 1.1 and 2 of Debnath, Goswami, and Patra (`arXiv:2406.16918`):
+Sections 1.1 and 2 of Debnath, Goswami, and Patra (`arXiv:2406.16918v1`):
 
 1. **Dynamical systems for partial semigroup actions (`PartialDynamicalSystem`)**:
-   Definition 2.1, continuous actions `act : S → X → X` on a
-   compact Hausdorff space `X` satisfying `act s (act t x) = act (s · t) x` whenever `t ∈ phi s`,
-   the induced ultrafilter action `PartialDynamicalSystem.ultralimitAction`, and the embedding of
-   semigroup dynamical systems (`SemigroupDynamicalSystem`, Definition 1.1).
+   Definition 2.1, continuous actions `act : S → X → X` on a topological space `X` satisfying
+   `act s (act t x) = act (s · t) x` whenever `t ∈ phi s` (with compactness and Hausdorff
+   separation assumed where needed on ultralimit actions and theorems), the induced ultrafilter
+   action `PartialDynamicalSystem.ultralimitAction`, and the embedding of semigroup dynamical
+   systems (`SemigroupDynamicalSystem`, Definition 1.1).
 2. **Uniform recurrence, proximality, and dynamically central sets**:
    Definition 2.8 (`IsUniformlyRecurrent`, `AreProximal`) and
    Definition 2.9 (`IsDynamicallyCentral`).
@@ -52,32 +53,30 @@ Sections 1.1 and 2 of Debnath, Goswami, and Patra (`arXiv:2406.16918`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.16918`):
-  - Definition 1.1: `Papers.arxiv_2406_16918.SemigroupDynamicalSystem`
-  - Definition 2.1: `Papers.arxiv_2406_16918.PartialDynamicalSystem`
-  - Definition 2.8: `Papers.arxiv_2406_16918.IsUniformlyRecurrent`,
+- `main.tex` (`arXiv:2406.16918v1`):
+  - Definition 1.1 (`main.tex:82-89`): `Papers.arxiv_2406_16918.SemigroupDynamicalSystem`
+  - Definition 2.1 (`main.tex:246-253`): `Papers.arxiv_2406_16918.PartialDynamicalSystem`
+  - Definition 2.8 (`main.tex:293-300`): `Papers.arxiv_2406_16918.IsUniformlyRecurrent`,
     `Papers.arxiv_2406_16918.AreProximal`
-  - Definition 2.9: `Papers.arxiv_2406_16918.IsDynamicallyCentral`
-  - Lemma 2.12: `Papers.arxiv_2406_16918.areProximal_iff_exists_delta_ultralimitAction_eq`
-  - Lemma 2.15: `Papers.arxiv_2406_16918.betaMulDelta_eq_pLim_restrict`
-  - Theorem 2.16: `Papers.arxiv_2406_16918.pLim_betaMulDelta`
-  - Corollary 2.17: `Papers.arxiv_2406_16918.ultralimitAction_betaMulDelta`
+  - Definition 2.9 (`main.tex:303-312`): `Papers.arxiv_2406_16918.IsDynamicallyCentral`
+  - Lemma 2.12 (`main.tex:328-330`):
+    `Papers.arxiv_2406_16918.areProximal_iff_exists_delta_ultralimitAction_eq`
+  - Lemma 2.15 (`main.tex:356-359`): `Papers.arxiv_2406_16918.betaMulDelta_eq_pLim_restrict`
+  - Theorem 2.16 (`main.tex:361-363`): `Papers.arxiv_2406_16918.pLim_betaMulDelta`
+  - Corollary 2.17 (`main.tex:379-381`): `Papers.arxiv_2406_16918.ultralimitAction_betaMulDelta`
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology PaperLib PaperLib.Ultrafilter
-
-namespace Ultrafilter
-export PaperLib.Ultrafilter (HasPLimit pLim restrict)
-end Ultrafilter
 
 namespace Papers.arxiv_2406_16918
 
 /-! ### 1. Dynamical Systems for Semigroup and Partial Semigroup Actions -/
 
-/-- A topological dynamical system `(X, ⟨T_s⟩_{s ∈ S})` for a semigroup `S` on a compact Hausdorff
-space `X`: each `T_s : X → X` is continuous and `T_s (T_t x) = T_{st} x` for all `s, t ∈ S`. -/
+/-- A topological dynamical system `(X, ⟨T_s⟩_{s ∈ S})` for a semigroup `S` on a topological
+space `X` (compactness and Hausdorff separation are assumed where needed on actions and theorems):
+each `T_s : X → X` is continuous and `T_s (T_t x) = T_{st} x` for all `s, t ∈ S`. -/
 @[ext]
 structure SemigroupDynamicalSystem (S X : Type*) [Semigroup S] [TopologicalSpace X] where
   /-- Continuous transition maps `T_s : X → X`. -/
@@ -87,9 +86,10 @@ structure SemigroupDynamicalSystem (S X : Type*) [Semigroup S] [TopologicalSpace
   /-- Semigroup action compatibility `act s (act t x) = act (s * t) x`. -/
   act_mul : ∀ (s t : S) (x : X), act s (act t x) = act (s * t) x
 
-/-- A topological dynamical system `(X, ⟨T_s⟩_{s ∈ S})` for a partial semigroup `S` on a compact
-Hausdorff space `X`: each `T_s : X → X` is continuous and `T_s (T_t x) = T_{st} x` whenever
-`t ∈ PartialSemigroup.phi s`. -/
+/-- A topological dynamical system `(X, ⟨T_s⟩_{s ∈ S})` for a partial semigroup `S` on a topological
+space `X` (compactness and Hausdorff separation are assumed where needed on actions and theorems):
+each `T_s : X → X` is continuous and `T_s (T_t x) = T_{st} x` whenever `t ∈ PartialSemigroup.phi s`.
+-/
 @[ext]
 structure PartialDynamicalSystem (S X : Type*) [PartialSemigroup S] [TopologicalSpace X] where
   /-- Continuous transition maps `T_s : X → X`. -/
@@ -120,14 +120,14 @@ variable {S X : Type*} [PartialSemigroup S] [TopologicalSpace X]
 
 /-- The ultrafilter action `T_p(x) := p-lim_{s ∈ S} T_s(x)` of `p : Ultrafilter S` on `x : X` when
 `X` is compact. -/
-noncomputable def ultralimitAction [CompactSpace X] (DS : PartialDynamicalSystem S X)
+@[expose] noncomputable def ultralimitAction [CompactSpace X] (DS : PartialDynamicalSystem S X)
     (p : Ultrafilter S) (x : X) : X :=
-  p.pLim (fun s ↦ DS.act s x)
+  pLim p (fun s ↦ DS.act s x)
 
 /-- Definitional unfolding of `PartialDynamicalSystem.ultralimitAction`. -/
 theorem ultralimitAction_def [CompactSpace X] (DS : PartialDynamicalSystem S X)
     (p : Ultrafilter S) (x : X) :
-    DS.ultralimitAction p x = p.pLim (fun s ↦ DS.act s x) := rfl
+    DS.ultralimitAction p x = pLim p (fun s ↦ DS.act s x) := rfl
 
 /-- At a principal ultrafilter `pure s`, `DS.ultralimitAction (pure s) x = DS.act s x`. -/
 @[simp]
@@ -154,7 +154,7 @@ variable {S X : Type*} [PartialSemigroup S] [TopologicalSpace X]
 
 /-- A point `y : X` is *uniformly recurrent* for `DS : PartialDynamicalSystem S X` if for every
 neighborhood `U` of `y`, the return-time set `{s : S | DS.act s y ∈ U}` is syndetic. -/
-def IsUniformlyRecurrent (DS : PartialDynamicalSystem S X) (y : X) : Prop :=
+@[expose] def IsUniformlyRecurrent (DS : PartialDynamicalSystem S X) (y : X) : Prop :=
   ∀ U ∈ nhds y, PartialSemigroup.IsSyndetic {s : S | DS.act s y ∈ U}
 
 /-- Definitional unfolding of `IsUniformlyRecurrent`. -/
@@ -171,7 +171,7 @@ theorem isUniformlyRecurrent_iff {DS : PartialDynamicalSystem S X} {y : X} :
 /-- Two points `x, y : X` are *proximal* for `DS : PartialDynamicalSystem S X` if for every
 neighborhood `U` of the diagonal in `X × X` and every nonempty finite subset `H : Finset S`, there
 exists `s ∈ PartialSemigroup.sigma H` such that `(DS.act s x, DS.act s y) ∈ U`. -/
-def AreProximal (DS : PartialDynamicalSystem S X) (x y : X) : Prop :=
+@[expose] def AreProximal (DS : PartialDynamicalSystem S X) (x y : X) : Prop :=
   ∀ U ∈ nhdsSet (Set.diagonal X), ∀ H : Finset S, H.Nonempty →
     ∃ s ∈ PartialSemigroup.sigma H, (DS.act s x, DS.act s y) ∈ U
 
@@ -196,7 +196,7 @@ universe u
 compact Hausdorff space `X`, a dynamical system `DS : PartialDynamicalSystem S X`,
 points `x, y : X`, and a neighborhood `U` of `y` such that `y` is uniformly recurrent, `x` and `y`
 are proximal, and `C = {s : S | DS.act s x ∈ U}`. -/
-def IsDynamicallyCentral {S : Type u} [PartialSemigroup S] (C : Set S) : Prop :=
+@[expose] def IsDynamicallyCentral {S : Type u} [PartialSemigroup S] (C : Set S) : Prop :=
   ∃ (X : Type u) (_ : TopologicalSpace X) (_ : CompactSpace X) (_ : T2Space X)
     (DS : PartialDynamicalSystem S X) (x y : X) (U : Set X),
     U ∈ nhds y ∧ IsUniformlyRecurrent DS y ∧ AreProximal DS x y ∧ C = {s : S | DS.act s x ∈ U}
@@ -216,7 +216,7 @@ theorem isDynamicallyCentral_iff {S : Type u} [PartialSemigroup S] {C : Set S} :
       ∃ (X : Type u) (_ : TopologicalSpace X) (_ : CompactSpace X) (_ : T2Space X)
         (DS : PartialDynamicalSystem S X) (x y : X) (U : Set X),
         U ∈ nhds y ∧ IsUniformlyRecurrent DS y ∧ AreProximal DS x y ∧
-          C = {s : S | DS.act s x ∈ U} := Iff.rfl
+          C = {s : S | DS.act s x ∈ U} := by rfl
 
 /-! ### 3. Ultrafilter Characterization of Proximality -/
 
@@ -333,7 +333,7 @@ theorem areProximal_iff_exists_delta_ultralimitAction_eq
       Ultrafilter.hasPLimit_pLim p (fun s ↦ DS.act s x) V hV
     have hyV : {s : S | DS.act s y ∈ V} ∈ p := by
       have hyz : DS.ultralimitAction p y = z := heq.symm
-      have hVy : V ∈ nhds (p.pLim (fun s ↦ DS.act s y)) := by
+      have hVy : V ∈ nhds (Ultrafilter.pLim p (fun s ↦ DS.act s y)) := by
         change V ∈ nhds (DS.ultralimitAction p y)
         rw [hyz]
         exact hV
@@ -358,12 +358,12 @@ variable {S : Type*} [PartialSemigroup S]
 `betaMulDelta p q = p-lim_{s ∈ S} (q|_{phi s})-lim_{t ∈ phi s} pure (s · t)`. -/
 theorem betaMulDelta_eq_pLim_restrict (p : Ultrafilter S) (q : PartialSemigroup.delta S) :
     PartialSemigroup.betaMulDelta p q =
-      p.pLim (fun s : S ↦
-        (q.1.restrict (q.2 s)).pLim
+      Ultrafilter.pLim p (fun s : S ↦
+        Ultrafilter.pLim (Ultrafilter.restrict q.1 (q.2 s))
           (fun t : PartialSemigroup.phi s ↦
             (pure (PartialSemigroup.pmulOfMemPhi t.2) : Ultrafilter S))) := by
   have hinner : ∀ s : S,
-      (q.1.restrict (q.2 s)).pLim
+      Ultrafilter.pLim (Ultrafilter.restrict q.1 (q.2 s))
           (fun t : PartialSemigroup.phi s ↦
             (pure (PartialSemigroup.pmulOfMemPhi t.2) : Ultrafilter S)) =
         PartialSemigroup.smulUltrafilter s q.1 (q.2 s) := by
@@ -374,11 +374,12 @@ theorem betaMulDelta_eq_pLim_restrict (p : Ultrafilter S) (q : PartialSemigroup.
     let f : PartialSemigroup.phi s → {u : Ultrafilter S | PartialSemigroup.phi s ∈ u} :=
       fun t ↦ ⟨pure t.1, Ultrafilter.mem_pure.mpr t.2⟩
     let u₀ : {u : Ultrafilter S | PartialSemigroup.phi s ∈ u} := ⟨q.1, q.2 s⟩
-    have hf : (q.1.restrict (q.2 s)).HasPLimit f u₀ := by
+    have hf : Ultrafilter.HasPLimit (Ultrafilter.restrict q.1 (q.2 s)) f u₀ := by
       rw [Ultrafilter.hasPLimit_iff_tendsto, nhds_induced, Filter.tendsto_comap_iff]
       intro V hV
       rw [Filter.mem_map]
-      change Subtype.val ⁻¹' ((pure : S → Ultrafilter S) ⁻¹' V) ∈ q.1.restrict (q.2 s)
+      change Subtype.val ⁻¹' ((pure : S → Ultrafilter S) ⁻¹' V) ∈
+        Ultrafilter.restrict q.1 (q.2 s)
       rw [Ultrafilter.preimage_mem_restrict_iff (q.2 s)]
       exact Ultrafilter.tendsto_pure_self q.1 hV
     have hmap := hf.map_continuous (PartialSemigroup.continuous_smulUltrafilter s)
@@ -389,7 +390,7 @@ theorem betaMulDelta_eq_pLim_restrict (p : Ultrafilter S) (q : PartialSemigroup.
       exact PartialSemigroup.extendOp_pure_pure t.2
     rwa [hfun] at hmap
   have houter : (fun s : S ↦
-      (q.1.restrict (q.2 s)).pLim
+      Ultrafilter.pLim (Ultrafilter.restrict q.1 (q.2 s))
         (fun t : PartialSemigroup.phi s ↦
           (pure (PartialSemigroup.pmulOfMemPhi t.2) : Ultrafilter S))) =
       fun s : S ↦ PartialSemigroup.betaMulDelta (pure s) q := by
@@ -399,39 +400,39 @@ theorem betaMulDelta_eq_pLim_restrict (p : Ultrafilter S) (q : PartialSemigroup.
     ← Continuous.map_pLim (PartialSemigroup.continuous_betaMulDelta_left q) p pure,
     Ultrafilter.pLim_pure_ultrafilter]
 
-/-- **Iterated `p`-limit theorem for adequate partial semigroups**: for any family `x : S → X`
-into a compact Hausdorff space `X`, `p : Ultrafilter S`, and `q : PartialSemigroup.delta S`,
-`(betaMulDelta p q).pLim x = p.pLim (fun s ↦ (q|_{phi s}).pLim (fun t ↦ x (s · t)))`. -/
+/-- **Iterated `p`-limit theorem for partial semigroups**: for any family `x : S → X` into a compact
+Hausdorff space `X`, `p : Ultrafilter S`, and `q : PartialSemigroup.delta S`,
+`pLim (betaMulDelta p q) x = pLim p (fun s ↦ pLim (q|_{phi s}) (fun t ↦ x (s · t)))`. -/
 theorem pLim_betaMulDelta {X : Type*} [TopologicalSpace X] [CompactSpace X] [T2Space X]
     (p : Ultrafilter S) (q : PartialSemigroup.delta S) (x : S → X) :
-    (PartialSemigroup.betaMulDelta p q).pLim x =
-      p.pLim (fun s : S ↦
-        (q.1.restrict (q.2 s)).pLim
+    Ultrafilter.pLim (PartialSemigroup.betaMulDelta p q) x =
+      Ultrafilter.pLim p (fun s : S ↦
+        Ultrafilter.pLim (Ultrafilter.restrict q.1 (q.2 s))
           (fun t : PartialSemigroup.phi s ↦ x (PartialSemigroup.pmulOfMemPhi t.2))) := by
-  let extX : Ultrafilter S → X := fun u ↦ u.pLim x
+  let extX : Ultrafilter S → X := fun u ↦ Ultrafilter.pLim u x
   have hext_cont : Continuous extX := Ultrafilter.continuous_pLim x
   calc
-    (PartialSemigroup.betaMulDelta p q).pLim x
+    Ultrafilter.pLim (PartialSemigroup.betaMulDelta p q) x
         = extX (PartialSemigroup.betaMulDelta p q) := rfl
-    _ = extX (p.pLim (fun s : S ↦
-          (q.1.restrict (q.2 s)).pLim
+    _ = extX (Ultrafilter.pLim p (fun s : S ↦
+          Ultrafilter.pLim (Ultrafilter.restrict q.1 (q.2 s))
             (fun t : PartialSemigroup.phi s ↦
               (pure (PartialSemigroup.pmulOfMemPhi t.2) : Ultrafilter S)))) := by
           rw [betaMulDelta_eq_pLim_restrict p q]
-    _ = p.pLim (fun s : S ↦
-          extX ((q.1.restrict (q.2 s)).pLim
+    _ = Ultrafilter.pLim p (fun s : S ↦
+          extX (Ultrafilter.pLim (Ultrafilter.restrict q.1 (q.2 s))
             (fun t : PartialSemigroup.phi s ↦
               (pure (PartialSemigroup.pmulOfMemPhi t.2) : Ultrafilter S)))) :=
           Continuous.map_pLim hext_cont p _
-    _ = p.pLim (fun s : S ↦
-          (q.1.restrict (q.2 s)).pLim
+    _ = Ultrafilter.pLim p (fun s : S ↦
+          Ultrafilter.pLim (Ultrafilter.restrict q.1 (q.2 s))
             (fun t : PartialSemigroup.phi s ↦
               extX (pure (PartialSemigroup.pmulOfMemPhi t.2)))) := by
           congr 1
           funext s
-          exact Continuous.map_pLim hext_cont (q.1.restrict (q.2 s)) _
-    _ = p.pLim (fun s : S ↦
-          (q.1.restrict (q.2 s)).pLim
+          exact Continuous.map_pLim hext_cont (Ultrafilter.restrict q.1 (q.2 s)) _
+    _ = Ultrafilter.pLim p (fun s : S ↦
+          Ultrafilter.pLim (Ultrafilter.restrict q.1 (q.2 s))
             (fun t : PartialSemigroup.phi s ↦ x (PartialSemigroup.pmulOfMemPhi t.2))) := by
           congr 1
           funext s
@@ -454,7 +455,7 @@ theorem ultralimitAction_betaMulDelta {X : Type*} [TopologicalSpace X] [CompactS
       fun t : PartialSemigroup.phi s ↦ DS.act s (DS.act t.1 x) := by
     funext t
     exact (DS.act_mul t.2 x).symm
-  rw [hact, ← Continuous.map_pLim (DS.continuous_act s) (q.1.restrict (q.2 s))
+  rw [hact, ← Continuous.map_pLim (DS.continuous_act s) (Ultrafilter.restrict q.1 (q.2 s))
     (fun t : PartialSemigroup.phi s ↦ DS.act t.1 x),
     Ultrafilter.pLim_restrict q.1 (q.2 s) (fun t : S ↦ DS.act t x),
     ← PartialDynamicalSystem.ultralimitAction_def]

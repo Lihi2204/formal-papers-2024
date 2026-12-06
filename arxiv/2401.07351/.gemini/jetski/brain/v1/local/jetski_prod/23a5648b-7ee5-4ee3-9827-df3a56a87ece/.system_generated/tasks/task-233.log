@@ -1,0 +1,41 @@
+total 264
+drwxrwxr-x 1 leanuser 317070   220 Dec  6 13:36 .
+drwxrwxr-x 1 leanuser 317070   200 Dec  6 13:30 ..
+-rw-r--r-- 1 leanuser 317070 15914 Jan  1  1970 Axioms.lean
+-rw-r--r-- 1 leanuser 317070  2693 Jan  1  1970 Cache.lean
+-rw-r--r-- 1 leanuser 317070 11145 Jan  1  1970 KernelCheck.lean
+-rw-r--r-- 1 leanuser 317070  7857 Jan  1  1970 ModuleSystem.lean
+drwxrwxr-x 1 leanuser 317070    60 Dec  6 13:36 __pycache__
+-rw-r--r-- 1 leanuser 317070 49404 Jan  1  1970 audit_env_v2.lean
+-rw-r--r-- 1 leanuser 317070 98344 Jan  1  1970 formalization_yaml.py
+-rw-r--r-- 1 leanuser 317070 54044 Jan  1  1970 google_status.py
+-rw-r--r-- 1 leanuser 317070 28316 Jan  1  1970 runLinter.lean
+total 11
+drwxrwxrwx  1 root     root    120 Dec  6 13:30 .
+drwxrwxrwx  1 root     root    120 Dec  6 13:30 ..
+drwxrwxr-x  1 leanuser 317070   60 Nov 11 19:30 .config
+lrwxrwxrwx  1 leanuser 317070    7 Feb  2  2026 bin -> usr/bin
+drwxrwxr-x  1 leanuser 317070   40 Jan  2  2026 boot
+drwxrwxr-x  1 leanuser 317070  160 Nov 11 19:36 cache
+drwxr-xr-x  6 root     root    360 Dec  6 12:59 dev
+drwxrwxr-x  1 leanuser 317070 2340 Dec  6 10:51 etc
+drwxrwxr-x  1 leanuser 317070   60 Dec  6 12:59 home
+lrwxrwxrwx  1 leanuser 317070    7 Feb  2  2026 lib -> usr/lib
+lrwxrwxrwx  1 leanuser 317070    9 Feb  2  2026 lib64 -> usr/lib64
+drwxrwxr-x  1 leanuser 317070   40 Nov 10 15:15 logs
+drwxrwxr-x  1 leanuser 317070   40 Feb  2  2026 media
+drwxrwxr-x  1 leanuser 317070   40 Feb  2  2026 mnt
+drwxrwxr-x  1 leanuser 317070   60 Dec  6 13:30 opt
+drwxrwxr-x  1 leanuser 317070  200 Dec  6 13:30 paperlib
+dr-xr-xr-x 12 root     root      0 Dec  6 12:59 proc
+drwxrwxr-x  1 leanuser 317070  180 Dec  6 10:51 root
+drwxrwxr-x  1 leanuser 317070   40 Nov 10 12:08 run
+drwxrwxrwx  2 leanuser 317070   60 Dec  6 14:20 runtime_files
+lrwxrwxrwx  1 leanuser 317070    8 Feb  2  2026 sbin -> usr/sbin
+drwxrwxr-x  1 leanuser 317070   40 Feb  2  2026 srv
+drwxr-xr-x 12 root     root      0 Dec  6 12:59 sys
+drwxrwxrwt  7 root     root    200 Dec  6 14:20 tmp
+drwxrwxr-x  1 leanuser 317070  240 Nov 11 19:34 usr
+drwxrwxr-x  1 leanuser 317070  260 Dec  6 10:51 var
+drwxrwxr-x  1 leanuser 317070   60 Dec  6 12:59 work
+drwxrwxr-x  1 leanuser 317070   40 Nov 10 15:09 workspace

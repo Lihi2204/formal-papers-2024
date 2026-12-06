@@ -9,9 +9,9 @@ Source: Angshuman Robin Goswami, *On approximately Convex and Affine Sequences*,
 ### 1. Existential Quantifier in Equation (2) and Theorems 1.3 and 1.4
 
 - **Compiled source location (`arXiv:2406.15380v1`)**:
-  - Abstract (`main.tex`, lines 99–110), Introduction Equation `(2)` (`\label{E1}`, `main.tex`, lines 147–150),
-  - Section 1, Theorem 1.3 (`\label{T10}`, `main.tex`, lines 235–237, and proof step at lines 277–286),
-  - Section 1, Theorem 1.4 (`\label{T11}`, `main.tex`, lines 298–301).
+  - Abstract (`main.tex`, lines 99–110), Introduction Equation `(2)` (`main.tex`, lines 147–150),
+  - Section 1, Theorem 1.3 (`main.tex`, lines 235–237, and proof step at lines 277–286),
+  - Section 1, Theorem 1.4 (`main.tex`, lines 298–301).
 - **Note**:
   Equation `(2)` defines a sequence $\langle u_n \rangle_{n=0}^{\infty}$ to be $\varepsilon$-convex ($\varepsilon > 0$) if for all $i, j \in \mathbb{N}$ with $i < j$ there exists at least one $n \in [i + 1, j] \cap \mathbb{N}$ such that
   \[
@@ -39,9 +39,16 @@ Source: Angshuman Robin Goswami, *On approximately Convex and Affine Sequences*,
 ### 2. Typographical Notation Slip `f(n) = v_n` in Theorem 1.3
 
 - **Compiled source location (`arXiv:2406.15380v1`)**:
-  Section 1, Theorem 1.3 (`\label{T10}`, `main.tex`, line 237, and proof line 241).
+  Section 1, Theorem 1.3 (`main.tex`, line 237, and proof line 241).
 - **Note**:
-  Line 237 states that the $\varepsilon$-convex function $f : \mathbb{R}_+ \to \mathbb{R}$ satisfies $f(n) = v_n$ for all $n \in \mathbb{N} \cup \{0\}$ (before the sequence $\langle v_n \rangle_{n=0}^{\infty}$ is introduced in the next sentence), and line 241 repeats $f(n) = v_n$, whereas Equation `\label{E7878}` (`main.tex`, line 240) defines $f$ by piecewise-affine interpolation of $\langle u_n \rangle_{n=0}^{\infty}$ so that $f(n) = u_n$ (as subsequently used on lines 278, 295, and 300, while $v_n = g(n)$ is the approximating convex sequence on line 295). In the formalization, $f(n) = u_n$ is stated in `exists_isSlopeEpsConvexOn_and_isConvexSeq_of_isSecantEpsConvexSeq` and `exists_isSlopeEpsConvexOn_and_isConvexSeq_of_isUniversalIncEpsConvexSeq`.
+  Line 237 states that the $\varepsilon$-convex function $f : \mathbb{R}_+ \to \mathbb{R}$ satisfies $f(n) = v_n$ for all $n \in \mathbb{N} \cup \{0\}$ (before the sequence $\langle v_n \rangle_{n=0}^{\infty}$ is introduced in the next sentence), and line 241 repeats $f(n) = v_n$, whereas Equation `(9)` (`main.tex`, line 240) defines $f$ by piecewise-affine interpolation of $\langle u_n \rangle_{n=0}^{\infty}$ so that $f(n) = u_n$ (as subsequently used on lines 278, 295, and 300, while $v_n = g(n)$ is the approximating convex sequence on line 295). In the formalization, $f(n) = u_n$ is stated in `exists_isSlopeEpsConvexOn_and_isConvexSeq_of_isSecantEpsConvexSeq` and `exists_isSlopeEpsConvexOn_and_isConvexSeq_of_isUniversalIncEpsConvexSeq`.
+
+### 3. Strictly Positive Denominators in Lemma 1.2
+
+- **Compiled source location (`arXiv:2406.15380v1`)**:
+  Introduction (`main.tex`, line 117) and Section 1, Lemma 1.2 (`main.tex`, lines 224–227, Equation `(7)`).
+- **Note**:
+  Line 117 defines $\mathbb{R}_+$ as the set of non-negative real numbers, and Lemma 1.2 states the mediant inequality for $b_1, \dots, b_n \in \mathbb{R}_+$ and $n \in \mathbb{N}$. Because the ratios $a_i / b_i$ and $(a_1 + \dots + a_n) / (b_1 + \dots + b_n)$ require nonzero denominators (and Lean totalizes division by zero to $0$), `mediant_mem_Icc_of_nonempty` and `mediant_fin_bounds` (`Papers/arxiv_2406_15380/EpsAffineFunctions.lean`) explicitly assume strictly positive denominators $0 < b_i$ (together with $0 < n$ for `Fin n`).
 
 ## Source & Attribution
 
@@ -51,7 +58,7 @@ Source: Angshuman Robin Goswami, *On approximately Convex and Affine Sequences*,
 - **Source**: https://arxiv.org/abs/2406.15380 (`arXiv:2406.15380v1`); arXiv math.GM (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -73,4 +80,3 @@ This formalization covers all definitions, lemmas, characterizations, and main s
 | Introduction (convex, concave, arithmetic, and Wright-convex functions & sequences) and Section 1, Theorem 1.5 | [`ConvexSequences.lean`](Papers/arxiv_2406_15380/ConvexSequences.lean) | `IsConvexSeq`, `IsConcaveSeq`, `IsArithmeticSeq`, `isConvexSeq_iff_sub_le_sub`, `isConvexSeq_iff_monotone_diff`, `isArithmeticSeq_iff_isConvexSeq_and_isConcaveSeq`, `IsWrightConvexOn`, `isWrightConvexOn_iff_four_point`, `isWrightConvexOn_of_convexOn`, `IsWrightConvexSeq`, `isConvexSeq_iff_isWrightConvexSeq`, `isConvexSeqPos_iff_isWrightConvexSeqPos` |
 | Section 1, Theorem 1.1 and Lemma 1.2 | [`EpsAffineFunctions.lean`](Papers/arxiv_2406_15380/EpsAffineFunctions.lean) | `mediant_mem_Icc_of_nonempty`, `mediant_fin_bounds`, `IsSlopeEpsConvexOn`, `isSlopeEpsConvexOn_iff_isEpsConvexOn`, `exists_convexOn_abs_sub_le_half_of_isEpsConvexOn`, `exists_affineMap_between_of_concaveOn_of_convexOn`, `IsEpsAffineOn`, `exists_affineMap_abs_sub_le_of_isEpsAffineOn`, `exists_affine_subtype_abs_sub_le` |
 | Abstract, Introduction Equation `(2)`, and Section 1, Theorems 1.3 & 1.4 | [`ApproxConvexSequences.lean`](Papers/arxiv_2406_15380/ApproxConvexSequences.lean) | `IsLiteralEpsConvexSeq`, `IsLiteralEpsAffineSeq`, `linearInterpolate_barycentric`, `linearInterpolate_secant_bounds`, `rampCounterexampleSeq_not_ext_and_not_approx_convex`, `rampCounterexampleSeq_not_approx_arithmetic`, `IsSecantEpsConvexSeq`, `IsSecantEpsAffineSeq`, `isSlopeEpsConvexOn_linearInterpolate_iff_isSecantEpsConvexSeq`, `exists_isSlopeEpsConvexOn_and_isConvexSeq_of_isSecantEpsConvexSeq`, `exists_isArithmeticSeq_abs_sub_le_of_isSecantEpsAffineSeq`, `IsUniversalIncEpsConvexSeq`, `exists_isSlopeEpsConvexOn_and_isConvexSeq_of_isUniversalIncEpsConvexSeq`, `isUniversalIncEpsAffineSeq_iff_isArithmeticSeq` |
-| Paper Umbrella | [`../arxiv-2406.15380.lean`](Papers/arxiv_2406_15380/) | Re-exports all paper modules |

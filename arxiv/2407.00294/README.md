@@ -11,7 +11,7 @@ Wei Cai, *"Deep Neural Networks with Symplectic Preservation Properties"* (`arXi
 ### 1. Transposed Variables in the Complementary Real NVP Coupling Block
 
 - **Source location**: `main.tex` (`arXiv:2407.00294v1`), Section 2.2,
-  Equation `\label{Y9lpGfmCh2alj0m1WYpk}`, lines 203–209.
+  Equation (18), lines 203–209.
 - **Note**: Following the lower Real NVP coupling block
   $x_A = z_A$, $x_B = \mathrm{e}^{s(z_A)} \odot z_B + b(z_A)$, the
   complementary block intended to hold $x_B$ unchanged and transform $x_A$ is written as

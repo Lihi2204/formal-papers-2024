@@ -20,9 +20,8 @@ import Mathlib.Data.Nat.Choose.Sum
 /-!
 # Random High-Girth Uniform Hypergraph Alteration
 
-This module formalizes Appendix Proposition B (`\label{random}`, lines 487–515) of Dhruv Mubayi
-and Jacques Verstraëte, *Erdős-Rogers functions for arbitrary pairs of graphs*
-(`arXiv:2407.03121v1`):
+This module formalizes Appendix Proposition B (lines 487–515) of Dhruv Mubayi and Jacques
+Verstraëte, *Erdős-Rogers functions for arbitrary pairs of graphs* (`arXiv:2407.03121v1`):
 
 For every uniformity $r \ge 2$, setting $\delta = 1 / (5 r^2)$, for all sufficiently large $t$
 there exists a $t$-vertex $r$-uniform hypergraph $F^*$ of extended Berge girth at least $r + 2$
@@ -38,7 +37,7 @@ $|e \cap S| = r - 1$.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.03121v1`, Appendix):
-  - `\label{random}` (Proposition B, lines 487–515):
+  - Proposition B (lines 487–515):
     `eventually_exists_egirth_ge_and_sEdge_card_ge`,
     `exists_threshold_egirth_ge_and_sEdge_card_ge`.
 
@@ -979,20 +978,19 @@ every vertex subset `S ⊆ Fin t` with `(t : ℝ) ^ (1 - δ) ≤ #S` and `#S < t
 hyperedges `e ∈ Fstar.edges` with `#(e ∩ S) = r - 1` (equivalently `#(e \ S) = 1`) is at least
 `(1 / 10) * (#S).choose (r - 1) * (t - #S) * t ^ (1 - r + 1 / (2 * r))`. -/
 theorem eventually_exists_egirth_ge_and_sEdge_card_ge {r : ℕ} (hr : 2 ≤ r) :
-    let δ : ℝ := 1 / (5 * (r : ℝ) ^ 2)
     ∀ᶠ t : ℕ in Filter.atTop,
       ∃ Fstar : UniformHypergraph r (Fin t),
         ((r + 2 : ℕ) : ℕ∞) ≤ Fstar.toHypergraph.egirth ∧
         (∀ ℓ, 2 ≤ ℓ → ℓ ≤ r + 1 → ¬ HasLooseCycle Fstar ℓ) ∧
         ∀ S : Finset (Fin t),
-          (t : ℝ) ^ (1 - δ) ≤ (#S : ℝ) → #S < t →
+          (t : ℝ) ^ (1 - 1 / (5 * (r : ℝ) ^ 2)) ≤ (#S : ℝ) → #S < t →
             ((1 : ℝ) / 10) * ((#S).choose (r - 1) : ℝ) * ((t - #S : ℕ) : ℝ) *
                 (t : ℝ) ^ ((1 : ℝ) - (r : ℝ) + 1 / (2 * (r : ℝ))) ≤
               (#(Fstar.edges.filter fun e ↦ #(e ∩ S) = r - 1) : ℝ) ∧
             #(Fstar.edges.filter fun e ↦ #(e \ S) = 1) =
               #(Fstar.edges.filter fun e ↦ #(e ∩ S) = r - 1) := by
   classical
-  intro δ
+  let δ : ℝ := 1 / (5 * (r : ℝ) ^ 2)
   have hr_pos : (0 : ℝ) < (r : ℝ) := by exact_mod_cast (by omega : 0 < r)
   have hδ_lt_one : 0 < 1 - δ := by
     have hr2 : (4 : ℝ) ≤ (r : ℝ) ^ 2 := by
@@ -1179,13 +1177,12 @@ theorem eventually_exists_egirth_ge_and_sEdge_card_ge {r : ℕ} (hr : 2 ≤ r) :
 `2 ≤ r`, there exists `t₀ : ℕ` such that for all `t ≥ t₀`, the high-girth `r`-uniform hypergraph
 `Fstar : UniformHypergraph r (Fin t)` exists. -/
 theorem exists_threshold_egirth_ge_and_sEdge_card_ge {r : ℕ} (hr : 2 ≤ r) :
-    let δ : ℝ := 1 / (5 * (r : ℝ) ^ 2)
     ∃ t₀ : ℕ, ∀ t ≥ t₀,
       ∃ Fstar : UniformHypergraph r (Fin t),
         ((r + 2 : ℕ) : ℕ∞) ≤ Fstar.toHypergraph.egirth ∧
         (∀ ℓ, 2 ≤ ℓ → ℓ ≤ r + 1 → ¬ HasLooseCycle Fstar ℓ) ∧
         ∀ S : Finset (Fin t),
-          (t : ℝ) ^ (1 - δ) ≤ (#S : ℝ) → #S < t →
+          (t : ℝ) ^ (1 - 1 / (5 * (r : ℝ) ^ 2)) ≤ (#S : ℝ) → #S < t →
             ((1 : ℝ) / 10) * ((#S).choose (r - 1) : ℝ) * ((t - #S : ℕ) : ℝ) *
                 (t : ℝ) ^ ((1 : ℝ) - (r : ℝ) + 1 / (2 * (r : ℝ))) ≤
               (#(Fstar.edges.filter fun e ↦ #(e ∩ S) = r - 1) : ℝ) ∧

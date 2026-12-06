@@ -65,9 +65,9 @@ and Cantor–Lebesgue measures on $[0, 1]^k$, proved in Lean with standard axiom
 
 ## Source correspondence
 
-Appendix A (`\label{sec: morel1}`, lines 1993–2106) of `GallagherOnFractals.tex`
-(`arXiv:2412.12070`): §A.1 (`\label{sec: special}`, Theorem A.1 `\label{thm: l1 bound}`) and
-§A.2 (`\label{sec: compute}`, `\eqref{ProductFormula}` and Theorem A.2 `\label{l1lower}`).
+Appendix A (lines 1993–2106) of `GallagherOnFractals.tex`
+(`arXiv:2412.12070`): §A.1 (Theorem A.1) and
+§A.2 (Eq. (A.1) and Theorem A.2).
 
 ## Formalization Notes
 

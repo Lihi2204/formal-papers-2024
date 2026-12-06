@@ -111,6 +111,7 @@ theorem hasFiniteMoment_multivariateGaussian (d : ℕ) (t : ℝ) :
 /-- Isotropic centered Gaussian curve `t ↦ N(0, t I_d)` in the quadratic Wasserstein space
 `P₂(EuclideanSpace ℝ (Fin d))`. For `t ≤ 0`, `t • 1` fails to be positive semidefinite unless
 `t = 0` or `d = 0`, in which case Mathlib's `multivariateGaussian` defaults to `δ₀`. -/
+@[nolint defsWithUnderscore]
 def gaussianIsoMeasure (d : ℕ) (t : ℝ) :
     TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin d)) :=
   TauCeti.WassersteinSpace.mk

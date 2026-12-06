@@ -137,21 +137,24 @@ Extensions of Univariate and Bivariate Functions"* (`extension8.tex`,
 - **Formalized mathematical scope**: Covers all mathematical definitions, objective functionals,
   existence and uniqueness theorems, algebraic closure and sharpness counterexamples, spline
   model-reflection equivalences, finite-dimensional basis and dimension theorems, and analytic
-  test-function memberships across Sections 1–5 of `extension8.tex`. Empirical floating-point
-  MINRES/least-squares numerical runs and plots (Figures 1–13) are outside the formal scope, while
-  the exact analytic test functions ($f_1$, $f_2$, $f_3$, $\cos(2x)$, $e^{-2x}$) and their
-  theoretical properties (such as $f_2 \in B^{(4)}$, dimension $85$ for $f_3$ at $m = 6, N = 8$,
-  and endpoint model blending at $x = 0$ and $x = 8$) are proved formally using standard Lean
+  test-function properties across Sections 1–5 of `extension8.tex`. Empirical floating-point
+  MINRES/least-squares numerical runs for $f_1, f_2, f_3, f_4, \cos(2x), e^{-2x}$ and plots
+  (Figures 1–13) are outside the formal scope. The benchmark function $f_2$ (`levinTestFun2`,
+  Eq. (17)) is explicitly defined in Lean and proved to belong to $B^{(4)}$ for every basepoint
+  and positive step $d > 0$ (`levinTestFun2_sample_mem_B4_of_pos`, `levinTestFun2_sample_mem_B4`)
+  and to satisfy no constant-coefficient linear model
+  (`levinTestFun2_sample_not_eventually_const_recurrence`, `levinTestFun2_not_satisfiesConstStrideModel`,
+  `levinTestFun2_not_continuous_const_model`; Section 3.3, Remark 1), while the structural
+  properties invoked in the $f_3$ ($m = 6, N = 8$, dimension $85$) and $\cos(2x) \to e^{-2x}$
+  ($[0, 8]$ linear model blending) examples are proved for arbitrary models using standard Lean
   axioms.
 
 ## Module Overview (`namespace Papers.arxiv_2410_09423`)
 
-Root umbrella: [`Papers/arxiv_2410_09423.lean`](Papers/arxiv_2410_09423/).
-
 | Source Section (`extension8.tex`) | Lean Module | Main Formalized Content |
 |:--- |:--- |:--- |
 | Sections 2.1, 3.1, 3.2, 5.2 | [`UnivariateModels.lean`](Papers/arxiv_2410_09423/UnivariateModels.lean) | Uniform grids; varying-coefficient prediction (Eq. (1)); least-squares (Eq. (2)) & Tikhonov (Eq. (3)) minimizers; Prony characteristic polynomial (Eq. (5)) & exponential-sum characterization/extension (Eqs. (4), (6)–(8)); discrete smoothing functional (Eqs. (10)–(12)) & minimizer uniqueness; linear blending between models $M_1$ and $M_2$ |
-| Section 3.3 | [`AsymptoticModels.lean`](Papers/arxiv_2410_09423/AsymptoticModels.lean) | Poincaré inverse-power asymptotic expansions (Eq. (14)); Levin–Sidi classes $B^{(m)}$ (Eq. (13)); power-exponential recurrence $k^\alpha e^{ck} \in B^{(1)}$ (Eq. (15)); convergent algebraic closure (Eq. (16)) & unrestricted sharpness; Bessel sequences $J_\nu(kd) \in B^{(2)}$; benchmark $f_2 \in B^{(4)}$ (Eq. (17)) |
+| Section 3.3 | [`AsymptoticModels.lean`](Papers/arxiv_2410_09423/AsymptoticModels.lean) | Poincaré inverse-power asymptotic expansions (Eq. (14)); Levin–Sidi classes $B^{(m)}$ (Eq. (13)); power-exponential recurrence $k^\alpha e^{ck} \in B^{(1)}$ (Eq. (15)); convergent algebraic closure (Eq. (16)) & unrestricted sharpness; Bessel sequences $J_\nu(kd) \in B^{(2)}$; benchmark $f_2 \in B^{(4)}$ and non-existence of constant-coefficient models (Eq. (17), Remark 1) |
 | Sections 1, 2, 4 | [`BivariateModels.lean`](Papers/arxiv_2410_09423/BivariateModels.lean) | 2-D constant-coefficient models (Eq. (18)) & least-squares extraction (Eq. (19)); infinite-dimensionality & non-exponential richness via $\exp(-(x-y)^2)$; direct-extension non-uniqueness; discrete biharmonic functional (Eqs. (20)–(23)) & minimizer existence/uniqueness |
 | Sections 5 (Propositions 5.1, 5.2) & 5.1 (1-D) | [`SplineModels1D.lean`](Papers/arxiv_2410_09423/SplineModels1D.lean) | Cardinal shift-series forward & converse model reflection in 1-D, 2-D, and arbitrary finite dimension; $m$-dimensional univariate cubic model-spline basis (Eqs. (31)–(32)), shift invariance, linear independence, and least-squares spline fit |
 | Section 5.1 (2-D) | [`SplineModels2D.lean`](Papers/arxiv_2410_09423/SplineModels2D.lean) | Tensor-product bi-cubic model-spline basis (Eqs. (33)–(35)), boundary layer cardinality $(m - 1)(2N + 7 - m)$ (`85` at $m = 6, N = 8$), and Lean witnesses for Section 5.1 index-range adjustments |

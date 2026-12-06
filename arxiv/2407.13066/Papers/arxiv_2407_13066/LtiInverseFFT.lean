@@ -59,7 +59,7 @@ See `README.md#formalization-notes` for verified errata in `eq:FFTMatrixVectorPr
 `eq:AdjointFFTMatvec`, and `tab:ComputationalCost`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_13066
 

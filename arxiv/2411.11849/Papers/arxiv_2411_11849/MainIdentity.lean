@@ -9,15 +9,17 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2411_11849.DigammaForwardDiff
+public import Papers.arxiv_2411_11849.BinomialIdentities
+public import Papers.arxiv_2411_11849.ComplexHarmonic
 
+import Papers.arxiv_2411_11849.DigammaForwardDiff
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Main Identity (Theorem 1) and Analytic Differentiation of Reciprocal Binomial Series
 
-This module proves the main identity `Theorem 1` (`Eq. (1)` / `\label{main}`) of Adegoke–Frontczak
+This module proves the main identity `Theorem 1` (`Eq. (1)`) of Adegoke–Frontczak
 (`arXiv:2411.11849v1`) on its exact half-plane of convergence $\mathrm{Re}(z) > -1$ by
 combining the trigamma forward-difference expansion (`DigammaForwardDiff`) with Frisch's binomial
 identity (`BinomialIdentities`). It also develops the complex derivative formulas and uniform
@@ -27,7 +29,7 @@ $\sum_{n=1}^\infty a_n / \binom{n+z}{n}$ term-by-term with respect to $z$.
 ## Main declarations
 
 - `hasSum_one_div_sq_mul_gammaChoose`, `tsum_one_div_sq_mul_gammaChoose`,
-  `hasSum_one_div_sq_mul_gammaChoose_nat`: Theorem 1 (`Eq. (1)` / `\label{main}`) on
+  `hasSum_one_div_sq_mul_gammaChoose_nat`: Theorem 1 (`Eq. (1)`) on
   $\mathrm{Re}(z) > -1$.
 - `hasDerivAt_inv_gammaChoose_natCast_add`, `hasDerivAt_harmonicDiff_div_gammaChoose`: first and
   second complex derivatives of $z \mapsto 1 / \binom{n + z}{n}$.
@@ -39,7 +41,7 @@ $\sum_{n=1}^\infty a_n / \binom{n+z}{n}$ term-by-term with respect to $z$.
 ## Source correspondence
 
 - `arXiv:2411.11849v1`:
-  - Section 1 (`\label{main}`, line 102) & Section 2 (lines 167–189):
+  - Section 1 (`Eq. (1)`, line 102) & Section 2 (lines 167–189):
     `hasSum_one_div_sq_mul_gammaChoose`, `tsum_one_div_sq_mul_gammaChoose`,
     `hasSum_one_div_sq_mul_gammaChoose_nat`.
   - Section 4 (lines 271, 310, 393, 449, 525, 577, 636, 682):
@@ -54,14 +56,14 @@ $\sum_{n=1}^\infty a_n / \binom{n+z}{n}$ term-by-term with respect to $z$.
   $\mathrm{Re}(z) > -1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_11849
 
 open Complex Filter Finset Set
 open scoped Topology
 
-/-! ### Theorem 1 (`Eq. (1)` / `\label{main}`) -/
+/-! ### Theorem 1 (`Eq. (1)`) -/
 
 private lemma succ_mul_choose_eq_succ (m r : ℕ) :
     (m + 1) * m.choose r = (r + 1) * (m + 1).choose (r + 1) := by
@@ -85,7 +87,7 @@ private lemma succ_mul_choose_eq_succ (m r : ℕ) :
       simp only [Nat.succ_eq_add_one] at *
       linarith
 
-/-- **Main Identity (`Theorem 1`, `Eq. (1)` / `\label{main}` of `arXiv:2411.11849v1`)**:
+/-- **Main Identity (`Theorem 1`, `Eq. (1)` of `arXiv:2411.11849v1`)**:
 for every complex number $z$ with $\mathrm{Re}(z) > -1$,
 $$\sum_{n=1}^\infty \frac{1}{n^2 \binom{n+z}{n}} = \zeta(2) - H_z^{(2)}.$$ -/
 theorem hasSum_one_div_sq_mul_gammaChoose {z : ℂ} (hz : -1 < z.re) :
@@ -157,7 +159,7 @@ theorem hasSum_one_div_sq_mul_gammaChoose {z : ℂ} (hz : -1 < z.re) :
   rw [hm_cast, hreindex, hchoose_term, hfrisch]
   field_simp [hn0]
 
-/-- `tsum` form of Theorem 1 (`Eq. (1)` / `\label{main}`) on $\mathrm{Re}(z) > -1$. -/
+/-- `tsum` form of Theorem 1 (`Eq. (1)`) on $\mathrm{Re}(z) > -1$. -/
 theorem tsum_one_div_sq_mul_gammaChoose {z : ℂ} (hz : -1 < z.re) :
     (∑' m : ℕ,
         1 / (((m + 1 : ℕ) : ℂ) ^ 2 *
@@ -211,7 +213,7 @@ private lemma hasDerivAt_prod_Icc_add (n : ℕ) {z : ℂ} (hz : ∀ k : ℕ, z +
           (genHarmonic 1 ((n : ℂ) + z) - genHarmonic 1 z) + 1 / (z + ((n + 1 : ℕ) : ℂ)) := by
       rw [genHarmonic_nat_add_sub 1 (n + 1) hz_shift, genHarmonic_nat_add_sub 1 n hz_shift,
         Finset.sum_range_succ]
-      simp only [pow_one]
+      simp only [Complex.cpow_one]
       have hden : (n : ℂ) + 1 + z = z + ((n + 1 : ℕ) : ℂ) := by push_cast; ring
       rw [hden]
     rw [hstep_harm]
@@ -495,7 +497,7 @@ theorem norm_harmonicDiff_div_gammaChoose_ball_bound {z : ℂ} (hz : -1 < z.re) 
         simpa [add_assoc, add_comm (1 : ℂ) (j : ℂ)] using
           not_neg_natCast_of_neg_one_lt_re hw_gt j)]
       have hreindex :
-          (∑ k ∈ Finset.range n, 1 / ((k : ℂ) + 1 + w) ^ 1) =
+          (∑ k ∈ Finset.range n, 1 / ((k : ℂ) + 1 + w) ^ (1 : ℂ)) =
             ∑ k ∈ Finset.Icc 1 n, 1 / (w + (k : ℂ)) := by
         refine Finset.sum_bij (fun k _ ↦ k + 1) ?_ ?_ ?_ ?_
         · intro k hk; rw [Finset.mem_range] at hk; rw [Finset.mem_Icc]; omega
@@ -503,7 +505,7 @@ theorem norm_harmonicDiff_div_gammaChoose_ball_bound {z : ℂ} (hz : -1 < z.re) 
         · intro k hk; rw [Finset.mem_Icc] at hk
           refine ⟨k - 1, Finset.mem_range.mpr (by omega), by omega⟩
         · intro k _
-          simp only [pow_one]; congr 1; push_cast; ring
+          simp only [Complex.cpow_one]; congr 1; push_cast; ring
       rw [hreindex]
       calc
         ‖∑ k ∈ Finset.Icc 1 n, 1 / (w + (k : ℂ))‖

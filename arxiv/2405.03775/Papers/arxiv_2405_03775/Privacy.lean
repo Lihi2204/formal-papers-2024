@@ -21,8 +21,8 @@ import Mathlib.Tactic.Abel
 # Concrete Ring-LWE Privacy Analysis for `(N - 1)`-Client Collusion (`arXiv:2405.03775`, §IV-C)
 
 This module proves the concrete finite-instance Ring-LWE reduction underlying **Theorem 4.1**
-(, `main.tex:451-453`) and target-key-switched output confidentiality
-(`main.tex:458-465`) in `arXiv:2405.03775`.
+(`main.tex:451-453`) and multi-client target-key-switched wire confidentiality
+(`main.tex:418, 458-465`) in `arXiv:2405.03775`.
 
 For any `N ≥ 1` clients, any colluding subset `C : Finset (Fin N)` of size `|C| ≤ N - 1`
 (guaranteeing at least one honest client `h ∉ C`), any key/encryption secret and error
@@ -42,6 +42,12 @@ PMF identities and yielding concrete `Game.advantage` and `Game.guessingAdvantag
 1/2|`) bounds in terms of `Cslib.Crypto.ModuleLWE.sampleLaw`. The full asymptotic uniform strict
 PPT security theorem is proved on top of these exact PMF identities in `AsymptoticPrivacy.lean`.
 
+For the `MPHE.PubKeySwitch` decryption phase (`main.tex:418, 458-465`), we likewise formalize the
+full multi-client wire transcript `PubKeySwitchWireView N n q` consisting of
+`(tpk, {h_i}_{i=0}^{N-1})` where `h_i = pubKeySwitchShare ct (sks i) tpk (r' i) (e1' i) (e2' i) i`,
+proving concrete Ring-LWE confidentiality via one `1 × 1` target-key hop and `N` per-client
+`2 × 1` share hops.
+
 ## Main definitions
 
 * `Papers.arxiv_2405_03775.CollusionView`: passive adversary transcript for coalition `C`.
@@ -52,6 +58,9 @@ PPT security theorem is proved on top of these exact PMF identities in `Asymptot
   hybrid distributions and Ring-LWE reduction kernels.
 * `Papers.arxiv_2405_03775.collusionHiddenBitGame`: hidden-bit guessing game for distinguishing
   `MPHE.Enc(cpk, m₁)` and `MPHE.Enc(cpk, m₂)`.
+* `Papers.arxiv_2405_03775.PubKeySwitchWireView`,
+  `Papers.arxiv_2405_03775.pubKeySwitchWireView`: full `N`-client client-to-coordinator wire
+  transcript `(tpk, {h_i}_{i=0}^{N-1})`.
 
 ## Main results
 
@@ -63,7 +72,10 @@ PPT security theorem is proved on top of these exact PMF identities in `Asymptot
 * `Papers.arxiv_2405_03775.mphe_collusion_guessingAdvantage_le`: concrete Theorem 4.1 in the
   hidden-bit `|Pr[win] - 1/2|` form matching `main.tex:452`.
 * `Papers.arxiv_2405_03775.pubKeySwitch_eavesdropper_advantage_le`: concrete Ring-LWE
-  confidentiality of the aggregated target-key-switched output `ct' = ∑ h_i` (`main.tex:458-465`).
+  confidentiality of the full multi-client `MPHE.PubKeySwitch` wire transcript `{h_i}_{i=0}^{N-1}`
+  (`main.tex:418, 458-465`).
+* `Papers.arxiv_2405_03775.pubKeySwitchAgg_eavesdropper_advantage_le`: corollary for the
+  aggregated target-key ciphertext `(tpk, ct')`.
 -/
 
 public section
@@ -761,8 +773,8 @@ noncomputable def collusionHiddenBitGame (C : Finset (Fin N))
     ((collusionEncView C secretLaw keyNoise ephemeralLaw encNoise
         (if b then m2 else m1)).bind D).map (fun guess => guess == b)
 
-/-- **Theorem 4.1 — Concrete Finite-Instance Ring-LWE Bound (,
-`main.tex:451-453`)**: for any `N ≥ 1` clients, any colluding subset `C : Finset (Fin N)` of size
+/-- **Theorem 4.1 — Concrete Finite-Instance Ring-LWE Bound (`main.tex:451-453`)**:
+for any `N ≥ 1` clients, any colluding subset `C : Finset (Fin N)` of size
 `|C| ≤ N - 1`, any secret/noise distributions, any two plaintext polynomials `m₁, m₂`, and any
 distinguisher `D`, there exists an honest client `h ∉ C` such that the distinguishing advantage
 between `collusionEncView C ... m₁` and `collusionEncView C ... m₂` is bounded by the sum of two
@@ -869,7 +881,7 @@ theorem mphe_collusion_advantage_le (hN : 0 < N) (C : Finset (Fin N)) (hC : C.ca
             ≤ (_ + _) + (_ + _) := add_le_add hm1 hm2
           _ = _ := by abel
 
-/-- **Theorem 4.1 — Hidden-Bit `1/2`-Chance Form (, `main.tex:451-453`)**:
+/-- **Theorem 4.1 — Hidden-Bit `1/2`-Chance Form (`main.tex:451-453`)**:
 twice the adversary's guessing advantage `|Pr[win] - 1/2|` in distinguishing `MPHE.Enc(cpk, m₁)`
 and `MPHE.Enc(cpk, m₂)` under at most `N - 1` colluding clients is bounded by the same four
 concrete Ring-LWE advantages. -/
@@ -911,47 +923,575 @@ theorem mphe_collusion_guessingAdvantage_le (hN : 0 < N) (C : Finset (Fin N)) (h
   rw [← hEq]
   exact mphe_collusion_advantage_le hN C hC secretLaw keyNoise ephemeralLaw encNoise m1 m2 D
 
-/-- **Eavesdropper confidentiality of target-key-switched output (`Section IV-C`,
-`main.tex:458-465`)**: because `pubKeySwitchAgg` equals `encrypt tpk rAgg e1Agg e2Agg y` where
-`y = decPhase csk ct` (`pubKeySwitchAgg_eq_encrypt`), the view `(tpk, ct')` observed by an
-eavesdropper on the client-to-coordinator channel is a `1`-party (`C = ∅`) instance of
-`collusionEncView` under `(tpk, tsk)`. Hence distinguishing two switched prediction outputs
-`y₁, y₂` reduces directly to `1 × 1` and `2 × 1` Ring-LWE under the coordinator's target key. -/
-theorem pubKeySwitch_eavesdropper_advantage_le
-    (tskLaw tKeyNoise rAggLaw eAggLaw : PMF (CiphertextRing n q))
-    (y1 y2 : CiphertextRing n q) (D : PublicKey n q × Ciphertext n q → Game) :
-    let D' : CollusionView 1 n q ∅ → Game := fun v => D (v.cpk, v.ciphertext)
-    Game.advantage
-        ((collusionEncView (N := 1) ∅ tskLaw tKeyNoise rAggLaw eAggLaw y1).bind D')
-        ((collusionEncView (N := 1) ∅ tskLaw tKeyNoise rAggLaw eAggLaw y2).bind D') ≤
-      Game.advantage
-        ((ModuleLWE.sampleLaw (ringLWESecretLaw tskLaw) (ringLWEErrorLaw1 tKeyNoise)).bind
-          fun p => (keyHopKernel (N := 1) ∅ 0 tskLaw tKeyNoise rAggLaw eAggLaw y1 p).bind D')
-        ((PMF.uniformOfFintype _).bind
-          fun p => (keyHopKernel (N := 1) ∅ 0 tskLaw tKeyNoise rAggLaw eAggLaw y1 p).bind D') +
-      Game.advantage
-        ((ModuleLWE.sampleLaw (ringLWESecretLaw rAggLaw) (ringLWEErrorLaw2 eAggLaw)).bind
-          fun p => (ctHopKernel (N := 1) ∅ 0 tskLaw tKeyNoise y1 p).bind D')
-        ((PMF.uniformOfFintype _).bind
-          fun p => (ctHopKernel (N := 1) ∅ 0 tskLaw tKeyNoise y1 p).bind D') +
-      Game.advantage
-        ((ModuleLWE.sampleLaw (ringLWESecretLaw rAggLaw) (ringLWEErrorLaw2 eAggLaw)).bind
-          fun p => (ctHopKernel (N := 1) ∅ 0 tskLaw tKeyNoise y2 p).bind D')
-        ((PMF.uniformOfFintype _).bind
-          fun p => (ctHopKernel (N := 1) ∅ 0 tskLaw tKeyNoise y2 p).bind D') +
-      Game.advantage
-        ((ModuleLWE.sampleLaw (ringLWESecretLaw tskLaw) (ringLWEErrorLaw1 tKeyNoise)).bind
-          fun p => (keyHopKernel (N := 1) ∅ 0 tskLaw tKeyNoise rAggLaw eAggLaw y2 p).bind D')
-        ((PMF.uniformOfFintype _).bind
-          fun p => (keyHopKernel (N := 1) ∅ 0 tskLaw tKeyNoise rAggLaw eAggLaw y2 p).bind D') := by
-  intro D'
-  obtain ⟨h, -, hbound⟩ :=
-    mphe_collusion_advantage_le (N := 1) (by omega) ∅ (by simp)
-      tskLaw tKeyNoise rAggLaw eAggLaw y1 y2 D'
-  have hh0 : h = 0 := Subsingleton.elim h 0
-  subst hh0
-  exact hbound
-
 end ConcreteSecurity
+
+/-! ### Multi-Client `MPHE.PubKeySwitch` Confidentiality (`main.tex:418, 458-465`) -/
+
+/-- Effective plaintext payload encrypted under `tpk` in client `i`'s `MPHE.PubKeySwitch`
+share: `pubKeySwitchShare ct (sks i) tpk r' e1' e2' i` equals
+`encrypt tpk r' e1' e2' (pubKeySwitchMsg ct sks i)`. -/
+@[expose] def pubKeySwitchMsg {N n q : ℕ} (ct : Ciphertext n q)
+    (sks : Fin N → CiphertextRing n q) (i : Fin N) : CiphertextRing n q :=
+  (if i.val = 0 then ct.c0 else 0) - ct.c1 * sks i
+
+/-- Every individual client share `h_i = pubKeySwitchShare ct (sks i) tpk r' e1' e2' i` is an
+RLWE encryption under `tpk` of `pubKeySwitchMsg ct sks i`. -/
+theorem pubKeySwitchShare_eq_encrypt {N n q : ℕ} (ct : Ciphertext n q)
+    (sks : Fin N → CiphertextRing n q) (tpk : PublicKey n q)
+    (r' e1' e2' : CiphertextRing n q) (i : Fin N) :
+    pubKeySwitchShare ct (sks i) tpk r' e1' e2' i =
+      encrypt tpk r' e1' e2' (pubKeySwitchMsg ct sks i) := by
+  rcases ct with ⟨c1, c0⟩; ext
+  · simp [pubKeySwitchMsg]
+  · simp [pubKeySwitchMsg]; abel
+
+/-- Multi-client wire transcript observed by an eavesdropper on the client-to-coordinator channel
+during `MPHE.PubKeySwitch`: the coordinator's target public key `tpk` and every client's
+individual key-switched share `h_i = pubKeySwitchShare ct (sks i) tpk (r' i) (e1' i) (e2' i) i`
+(`Section IV-B-2, IV-C`, `main.tex:418, 458-465`). -/
+@[ext]
+structure PubKeySwitchWireView (N n q : ℕ) where
+  /-- Target public key `tpk = rlwePublicKey aT tsk eT` broadcast by the coordinator. -/
+  tpk : PublicKey n q
+  /-- All `N` client-to-coordinator key-switched shares `{h_i}_{i=0}^{N-1}`. -/
+  shares : Fin N → Ciphertext n q
+
+/-- **Ideal uniform wire view** (independent of both `ct` and `sks`): `tpk` and all `N` wire
+shares `{h_i}_{i=0}^{N-1}` are independent uniform random elements. -/
+noncomputable def wireIdealUniformView (N n q : ℕ) [NeZero q] :
+    PMF (PubKeySwitchWireView N n q) := do
+  let aT ← PMF.uniformOfFintype (CiphertextRing n q)
+  let bT ← PMF.uniformOfFintype (CiphertextRing n q)
+  let uShares ←
+    PMF.pi (fun _ : Fin N => PMF.uniformOfFintype (CiphertextRing n q × CiphertextRing n q))
+  pure ⟨⟨aT, bT⟩, fun i => ⟨(uShares i).1, (uShares i).2⟩⟩
+
+section WireSecurity
+
+variable {N n q : ℕ} [NeZero q]
+
+/-- **Real client-to-coordinator wire distribution** for `MPHE.PubKeySwitch` across `N` clients:
+the coordinator draws uniform `aT`, `tsk ← tskLaw`, `eT ← tKeyNoise`, publishes `tpk = (aT, aT *
+tsk + eT)`, and each client `i : Fin N` independently draws `(r'_i, e'_{1,i}, e'_{2,i})` and
+transmits `h_i = pubKeySwitchShare ct (sks i) tpk (r' i) (e1' i) (e2' i) i`. -/
+noncomputable def pubKeySwitchWireView
+    (tskLaw tKeyNoise rShareLaw eShareLaw : PMF (CiphertextRing n q))
+    (ct : Ciphertext n q) (sks : Fin N → CiphertextRing n q) :
+    PMF (PubKeySwitchWireView N n q) := do
+  let aT ← PMF.uniformOfFintype (CiphertextRing n q)
+  let tsk ← tskLaw
+  let eT ← tKeyNoise
+  let tpk := rlwePublicKey aT tsk eT
+  let r' ← PMF.pi (fun _ : Fin N => rShareLaw)
+  let e1' ← PMF.pi (fun _ : Fin N => eShareLaw)
+  let e2' ← PMF.pi (fun _ : Fin N => eShareLaw)
+  pure ⟨tpk, fun i => pubKeySwitchShare ct (sks i) tpk (r' i) (e1' i) (e2' i) i⟩
+
+/-- **Target-key hop kernel** embedding a `1 × 1` Ring-LWE challenge `(A, bVec)` as the
+coordinator's target public key `tpk = (aT, bT)` and generating all `N` client shares under
+`tpk`. -/
+noncomputable def wireKeyHopKernel
+    (rShareLaw eShareLaw : PMF (CiphertextRing n q))
+    (ct : Ciphertext n q) (sks : Fin N → CiphertextRing n q)
+    (sample : Matrix (Fin 1) (Fin 1) (Fin n → ZMod q) × (Fin 1 → Fin n → ZMod q)) :
+    PMF (PubKeySwitchWireView N n q) := do
+  let aT := Negacyclic.ofCoeffs (sample.1 0 0)
+  let bT := Negacyclic.ofCoeffs (sample.2 0)
+  let tpk : PublicKey n q := ⟨aT, bT⟩
+  let r' ← PMF.pi (fun _ : Fin N => rShareLaw)
+  let e1' ← PMF.pi (fun _ : Fin N => eShareLaw)
+  let e2' ← PMF.pi (fun _ : Fin N => eShareLaw)
+  pure ⟨tpk, fun i => pubKeySwitchShare ct (sks i) tpk (r' i) (e1' i) (e2' i) i⟩
+
+/-- **Wire Hybrid 1**: target public key `tpk = (aT, bT)` is uniform, independent of `tsk`. -/
+noncomputable def wireHybrid1View
+    (rShareLaw eShareLaw : PMF (CiphertextRing n q))
+    (ct : Ciphertext n q) (sks : Fin N → CiphertextRing n q) :
+    PMF (PubKeySwitchWireView N n q) :=
+  (PMF.uniformOfFintype
+    (Matrix (Fin 1) (Fin 1) (Fin n → ZMod q) × (Fin 1 → Fin n → ZMod q))).bind
+      (wireKeyHopKernel rShareLaw eShareLaw ct sks)
+
+/-- **Intermediate wire hybrid at step `k`**: `tpk = (aT, bT)` is uniform, shares `h_i` for
+`i < k` are independent uniform ciphertexts, and shares `h_i` for `i ≥ k` are honest
+`pubKeySwitchShare` ciphertexts under `tpk`. -/
+noncomputable def wireStepView
+    (rShareLaw eShareLaw : PMF (CiphertextRing n q))
+    (ct : Ciphertext n q) (sks : Fin N → CiphertextRing n q) (k : ℕ) :
+    PMF (PubKeySwitchWireView N n q) := do
+  let aT ← PMF.uniformOfFintype (CiphertextRing n q)
+  let bT ← PMF.uniformOfFintype (CiphertextRing n q)
+  let tpk : PublicKey n q := ⟨aT, bT⟩
+  let uShares ←
+    PMF.pi (fun _ : Fin N => PMF.uniformOfFintype (CiphertextRing n q × CiphertextRing n q))
+  let r' ← PMF.pi (fun _ : Fin N => rShareLaw)
+  let e1' ← PMF.pi (fun _ : Fin N => eShareLaw)
+  let e2' ← PMF.pi (fun _ : Fin N => eShareLaw)
+  pure ⟨tpk, fun i =>
+    if i.val < k then ⟨(uShares i).1, (uShares i).2⟩
+    else pubKeySwitchShare ct (sks i) tpk (r' i) (e1' i) (e2' i) i⟩
+
+/-- **Per-client share ciphertext-hop kernel**: embeds a `2 × 1` Ring-LWE challenge `(M, w)` as
+`tpk = (M 0 0, M 1 0)` and client `k`'s wire message `h_k = (w 0, w 1 + pubKeySwitchMsg ct sks k)`,
+keeping shares `< k` uniform and shares `> k` honest. -/
+noncomputable def wireCtHopKernel
+    (rShareLaw eShareLaw : PMF (CiphertextRing n q))
+    (ct : Ciphertext n q) (sks : Fin N → CiphertextRing n q) (k : Fin N)
+    (sample : Matrix (Fin 2) (Fin 1) (Fin n → ZMod q) × (Fin 2 → Fin n → ZMod q)) :
+    PMF (PubKeySwitchWireView N n q) := do
+  let aT := Negacyclic.ofCoeffs (sample.1 0 0)
+  let bT := Negacyclic.ofCoeffs (sample.1 1 0)
+  let tpk : PublicKey n q := ⟨aT, bT⟩
+  let hk : Ciphertext n q :=
+    ⟨Negacyclic.ofCoeffs (sample.2 0),
+     Negacyclic.ofCoeffs (sample.2 1) + pubKeySwitchMsg ct sks k⟩
+  let uShares ←
+    PMF.pi (fun _ : Fin N => PMF.uniformOfFintype (CiphertextRing n q × CiphertextRing n q))
+  let r' ← PMF.pi (fun _ : Fin N => rShareLaw)
+  let e1' ← PMF.pi (fun _ : Fin N => eShareLaw)
+  let e2' ← PMF.pi (fun _ : Fin N => eShareLaw)
+  pure ⟨tpk, fun i =>
+    if i.val < k.val then ⟨(uShares i).1, (uShares i).2⟩
+    else if i = k then hk
+    else pubKeySwitchShare ct (sks i) tpk (r' i) (e1' i) (e2' i) i⟩
+
+/-- **Exact Wire Hybrid 0 identity**: `pubKeySwitchWireView` is the pushforward of a real `1 × 1`
+Ring-LWE sample under `wireKeyHopKernel`. -/
+theorem pubKeySwitchWireView_eq_wireKeyHop
+    (tskLaw tKeyNoise rShareLaw eShareLaw : PMF (CiphertextRing n q))
+    (ct : Ciphertext n q) (sks : Fin N → CiphertextRing n q) :
+    pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct sks =
+      (ModuleLWE.sampleLaw (ringLWESecretLaw tskLaw) (ringLWEErrorLaw1 tKeyNoise)).bind
+        (wireKeyHopKernel rShareLaw eShareLaw ct sks) := by
+  rcases ct with ⟨c1, c0⟩
+  rw [ModuleLWE.sampleLaw, ringLWESecretLaw, ringLWEErrorLaw1, pmf_pi_fin1, pmf_pi_fin1,
+    ← PMF.uniformOfFintype_map_equiv (mat11Equiv n q)]
+  simp only [pmf_norm, pubKeySwitchWireView, wireKeyHopKernel]
+  rw [PMF.bind_comm tskLaw (PMF.uniformOfFintype (CiphertextRing n q))]
+  refine congrArg _ (funext fun aT => congrArg _ (funext fun tsk =>
+    congrArg _ (funext fun eT => ?_)))
+  have h0 : Negacyclic.ofCoeffs (mat11Equiv n q aT 0 0) = aT := rfl
+  rw [h0, sample_1x1_apply]
+  rfl
+
+/-- At step `k = 0`, `wireStepView` equals `wireHybrid1View`. -/
+theorem wireStepView_zero
+    (rShareLaw eShareLaw : PMF (CiphertextRing n q))
+    (ct : Ciphertext n q) (sks : Fin N → CiphertextRing n q) :
+    wireStepView rShareLaw eShareLaw ct sks 0 =
+      wireHybrid1View rShareLaw eShareLaw ct sks := by
+  have hLHS : wireStepView rShareLaw eShareLaw ct sks 0 =
+      (PMF.uniformOfFintype (CiphertextRing n q)).bind fun aT =>
+        (PMF.uniformOfFintype (CiphertextRing n q)).bind fun bT =>
+          (PMF.pi (fun _ : Fin N => rShareLaw)).bind fun r' =>
+            (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e1' =>
+              (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e2' =>
+                PMF.pure ⟨⟨aT, bT⟩,
+                  fun i => pubKeySwitchShare ct (sks i) ⟨aT, bT⟩ (r' i) (e1' i) (e2' i) i⟩ := by
+    unfold wireStepView
+    refine congrArg _ (funext fun aT => congrArg _ (funext fun bT => ?_))
+    simp only [Nat.not_lt_zero, ↓reduceIte]
+    exact PMF.bind_const _ _
+  rw [hLHS]
+  unfold wireHybrid1View
+  rw [← Cslib.Probability.PMF.uniformOfFintype_prod,
+    ← PMF.uniformOfFintype_map_equiv (mat11Equiv n q),
+    ← PMF.uniformOfFintype_map_equiv (vec1Equiv n q)]
+  have h0 : ∀ a : CiphertextRing n q, Negacyclic.ofCoeffs (mat11Equiv n q a 0 0) = a :=
+    fun _ => rfl
+  have h1 : ∀ b : CiphertextRing n q, Negacyclic.ofCoeffs (vec1Equiv n q b 0) = b :=
+    fun _ => rfl
+  simp only [pmf_norm, wireKeyHopKernel, h0, h1]
+
+/-- At step `k = N`, `wireStepView` equals the message- and key-independent
+`wireIdealUniformView`. -/
+theorem wireStepView_N
+    (rShareLaw eShareLaw : PMF (CiphertextRing n q))
+    (ct : Ciphertext n q) (sks : Fin N → CiphertextRing n q) :
+    wireStepView rShareLaw eShareLaw ct sks N = wireIdealUniformView N n q := by
+  rcases ct with ⟨c1, c0⟩; unfold wireStepView wireIdealUniformView
+  refine congrArg _ (funext fun aT => congrArg _ (funext fun bT => ?_))
+  dsimp only
+  refine congrArg _ (funext fun uShares => ?_)
+  simp only [Fin.isLt, ↓reduceIte, pmf_norm, PMF.bind_const]
+
+/-- **Exact Wire Hybrid step (`k` real)**: `wireStepView ... k` is the pushforward of a real
+`2 × 1` Ring-LWE sample under `wireCtHopKernel ... k`. -/
+theorem wireStepView_eq_wireCtHop
+    (rShareLaw eShareLaw : PMF (CiphertextRing n q))
+    (ct : Ciphertext n q) (sks : Fin N → CiphertextRing n q) (k : Fin N) :
+    wireStepView rShareLaw eShareLaw ct sks k.val =
+      (ModuleLWE.sampleLaw (ringLWESecretLaw rShareLaw) (ringLWEErrorLaw2 eShareLaw)).bind
+        (wireCtHopKernel rShareLaw eShareLaw ct sks k) := by
+  let body (tpk : PublicKey n q)
+      (uShares : Fin N → CiphertextRing n q × CiphertextRing n q)
+      (r' e1' e2' : Fin N → CiphertextRing n q) (hk : Ciphertext n q) :
+      PMF (PubKeySwitchWireView N n q) :=
+    PMF.pure ⟨tpk, fun i =>
+      if i.val < k.val then ⟨(uShares i).1, (uShares i).2⟩
+      else if i = k then hk
+      else pubKeySwitchShare ct (sks i) tpk (r' i) (e1' i) (e2' i) i⟩
+  rw [ModuleLWE.sampleLaw, ringLWESecretLaw, ringLWEErrorLaw2, pmf_pi_fin1, pmf_pi_fin2,
+    ← PMF.uniformOfFintype_map_equiv (mat21Equiv n q),
+    ← Cslib.Probability.PMF.uniformOfFintype_prod]
+  simp only [pmf_norm, wireCtHopKernel]
+  rw [PMF.bind_comm rShareLaw (PMF.uniformOfFintype (CiphertextRing n q))]
+  symm
+  unfold wireStepView
+  refine congrArg _ (funext fun aT => ?_)
+  rw [PMF.bind_comm rShareLaw (PMF.uniformOfFintype (CiphertextRing n q))]
+  refine congrArg _ (funext fun bT => ?_)
+  have h0 : Negacyclic.ofCoeffs (mat21Equiv n q (aT, bT) 0 0) = aT := by simp [mat21Equiv]
+  have h1 : Negacyclic.ofCoeffs (mat21Equiv n q (aT, bT) 1 0) = bT := by simp [mat21Equiv]
+  simp_rw [h0, h1, sample_2x1_apply0, sample_2x1_apply1]
+  have hk_eq : ∀ rk e1k e2k,
+      (⟨aT * rk + e1k, bT * rk + e2k + pubKeySwitchMsg ct sks k⟩ : Ciphertext n q) =
+        pubKeySwitchShare ct (sks k) ⟨aT, bT⟩ rk e1k e2k k := fun rk e1k e2k =>
+    (pubKeySwitchShare_eq_encrypt ct sks ⟨aT, bT⟩ rk e1k e2k k).symm
+  simp_rw [hk_eq]
+  simp_rw [PMF.bind_comm eShareLaw
+      (PMF.pi fun _ : Fin N => PMF.uniformOfFintype (CiphertextRing n q × CiphertextRing n q)),
+    PMF.bind_comm rShareLaw
+      (PMF.pi fun _ : Fin N => PMF.uniformOfFintype (CiphertextRing n q × CiphertextRing n q))]
+  symm
+  refine congrArg _ (funext fun uShares => ?_)
+  simp only [pmf_norm]
+  have hL : (PMF.pi (fun _ : Fin N => rShareLaw)).bind (fun r' =>
+      (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e1' =>
+        (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e2' =>
+          PMF.pure (PubKeySwitchWireView.mk ⟨aT, bT⟩ fun i =>
+            if i.val < k.val then ⟨(uShares i).1, (uShares i).2⟩
+            else pubKeySwitchShare ct (sks i) ⟨aT, bT⟩ (r' i) (e1' i) (e2' i) i)) =
+      (PMF.pi (fun _ : Fin N => rShareLaw)).bind (fun r' =>
+        (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e1' =>
+          (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e2' =>
+            body ⟨aT, bT⟩ uShares r' e1' e2'
+              (pubKeySwitchShare ct (sks k) ⟨aT, bT⟩ (r' k) (e1' k) (e2' k) k)) := by
+    refine congrArg _ (funext fun r' => congrArg _ (funext fun e1' =>
+      congrArg _ (funext fun e2' => congrArg PMF.pure ?_)))
+    refine PubKeySwitchWireView.ext rfl (funext fun i => ?_)
+    by_cases hik : i = k <;> simp [hik]
+  rw [hL]
+  have hr : ∀ f : (Fin N → CiphertextRing n q) → CiphertextRing n q →
+      PMF (PubKeySwitchWireView N n q),
+      (∀ x y a, (∀ i ≠ k, x i = y i) → f x a = f y a) →
+      (PMF.pi (fun _ : Fin N => rShareLaw)).bind (fun x => f x (x k)) =
+        rShareLaw.bind (fun a => (PMF.pi (fun _ : Fin N => rShareLaw)).bind fun x => f x a) :=
+    fun f hf => pi_bind_update_self rShareLaw k f hf
+  rw [hr (fun r' rk => (PMF.pi fun _ : Fin N => eShareLaw).bind fun e1' =>
+      (PMF.pi fun _ : Fin N => eShareLaw).bind fun e2' =>
+        body ⟨aT, bT⟩ uShares r' e1' e2'
+          (pubKeySwitchShare ct (sks k) ⟨aT, bT⟩ rk (e1' k) (e2' k) k))
+      (fun x y rk hxy => congrArg _ (funext fun e1' => congrArg _ (funext fun e2' =>
+        congrArg PMF.pure (PubKeySwitchWireView.ext rfl (funext fun i => by
+          dsimp only; split_ifs with hlt hik <;> simp_all)))))]
+  refine congrArg _ (funext fun rk => ?_)
+  have he1 : ∀ r' : Fin N → CiphertextRing n q,
+      (PMF.pi (fun _ : Fin N => eShareLaw)).bind (fun e1' =>
+        (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e2' =>
+          body ⟨aT, bT⟩ uShares r' e1' e2'
+            (pubKeySwitchShare ct (sks k) ⟨aT, bT⟩ rk (e1' k) (e2' k) k)) =
+      eShareLaw.bind fun e1k =>
+        (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e1' =>
+          (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e2' =>
+            body ⟨aT, bT⟩ uShares r' e1' e2'
+              (pubKeySwitchShare ct (sks k) ⟨aT, bT⟩ rk e1k (e2' k) k) :=
+    fun r' => pi_bind_update_self eShareLaw k
+      (fun e1' e1k => (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e2' =>
+        body ⟨aT, bT⟩ uShares r' e1' e2'
+          (pubKeySwitchShare ct (sks k) ⟨aT, bT⟩ rk e1k (e2' k) k))
+      (fun x y e1k hxy => congrArg _ (funext fun e2' =>
+        congrArg PMF.pure (PubKeySwitchWireView.ext rfl (funext fun i => by
+          dsimp only [body]; split_ifs with hlt hik
+          · rfl
+          · rfl
+          · rw [hxy i hik]))))
+  simp_rw [he1]
+  rw [PMF.bind_comm (PMF.pi fun _ : Fin N => rShareLaw) eShareLaw]
+  refine congrArg _ (funext fun e1k => ?_)
+  have he2 : ∀ (r' e1' : Fin N → CiphertextRing n q),
+      (PMF.pi (fun _ : Fin N => eShareLaw)).bind (fun e2' =>
+        body ⟨aT, bT⟩ uShares r' e1' e2'
+          (pubKeySwitchShare ct (sks k) ⟨aT, bT⟩ rk e1k (e2' k) k)) =
+      eShareLaw.bind fun e2k =>
+        (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e2' =>
+          body ⟨aT, bT⟩ uShares r' e1' e2'
+            (pubKeySwitchShare ct (sks k) ⟨aT, bT⟩ rk e1k e2k k) :=
+    fun r' e1' => pi_bind_update_self eShareLaw k
+      (fun e2' e2k => body ⟨aT, bT⟩ uShares r' e1' e2'
+        (pubKeySwitchShare ct (sks k) ⟨aT, bT⟩ rk e1k e2k k))
+      (fun x y e2k hxy => congrArg PMF.pure (PubKeySwitchWireView.ext rfl (funext fun i => by
+        dsimp only [body]; split_ifs with hlt hik
+        · rfl
+        · rfl
+        · rw [hxy i hik])))
+  simp_rw [he2, PMF.bind_comm (PMF.pi fun _ : Fin N => eShareLaw) eShareLaw,
+    PMF.bind_comm (PMF.pi fun _ : Fin N => rShareLaw) eShareLaw]
+  rfl
+
+/-- **Exact Wire Hybrid step (`k` uniform)**: embedding a uniform `2 × 1` sample into
+`wireCtHopKernel ... k` advances `wireStepView` from `k` to `k + 1`. -/
+theorem wireStepView_succ_eq_uniform
+    (rShareLaw eShareLaw : PMF (CiphertextRing n q))
+    (ct : Ciphertext n q) (sks : Fin N → CiphertextRing n q) (k : Fin N) :
+    (PMF.uniformOfFintype
+      (Matrix (Fin 2) (Fin 1) (Fin n → ZMod q) × (Fin 2 → Fin n → ZMod q))).bind
+        (wireCtHopKernel rShareLaw eShareLaw ct sks k) =
+      wireStepView rShareLaw eShareLaw ct sks (k.val + 1) := by
+  let eShare : (CiphertextRing n q × CiphertextRing n q) ≃ (Fin 2 → Fin n → ZMod q) :=
+    ((Equiv.refl _).prodCongr (Equiv.addRight (-(pubKeySwitchMsg ct sks k)))).trans
+      (vec2Equiv n q)
+  rw [← Cslib.Probability.PMF.uniformOfFintype_prod,
+    ← PMF.uniformOfFintype_map_equiv (mat21Equiv n q),
+    ← Cslib.Probability.PMF.uniformOfFintype_prod,
+    ← PMF.uniformOfFintype_map_equiv eShare]
+  simp only [pmf_norm, wireCtHopKernel, wireStepView]
+  refine congrArg _ (funext fun aT => congrArg _ (funext fun bT => ?_))
+  have h0 : Negacyclic.ofCoeffs (mat21Equiv n q (aT, bT) 0 0) = aT := by simp [mat21Equiv]
+  have h1 : Negacyclic.ofCoeffs (mat21Equiv n q (aT, bT) 1 0) = bT := by simp [mat21Equiv]
+  have hw : ∀ p : CiphertextRing n q × CiphertextRing n q,
+      (⟨Negacyclic.ofCoeffs (eShare p 0),
+        Negacyclic.ofCoeffs (eShare p 1) + pubKeySwitchMsg ct sks k⟩ : Ciphertext n q) =
+        ⟨p.1, p.2⟩ := by
+    intro ⟨p1, p2⟩
+    refine Ciphertext.ext ?_ ?_
+    · simp [eShare, vec2Equiv]
+    · change Negacyclic.ofCoeffs ((p2 + -pubKeySwitchMsg ct sks k).coeffs) +
+        pubKeySwitchMsg ct sks k = p2
+      rw [Negacyclic.ofCoeffs_coeffs]
+      abel
+  simp_rw [h0, h1, hw]
+  let tpk : PublicKey n q := ⟨aT, bT⟩
+  symm
+  have hrew :
+      (fun uShares : Fin N → CiphertextRing n q × CiphertextRing n q =>
+        (PMF.pi (fun _ : Fin N => rShareLaw)).bind fun r' =>
+          (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e1' =>
+            (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e2' =>
+              PMF.pure (PubKeySwitchWireView.mk tpk fun i =>
+                if i.val < k.val + 1 then ⟨(uShares i).1, (uShares i).2⟩
+                else pubKeySwitchShare ct (sks i) tpk (r' i) (e1' i) (e2' i) i)) =
+      fun uShares =>
+        (PMF.pi (fun _ : Fin N => rShareLaw)).bind fun r' =>
+          (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e1' =>
+            (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e2' =>
+              PMF.pure (PubKeySwitchWireView.mk tpk fun i =>
+                if i.val < k.val then ⟨(uShares i).1, (uShares i).2⟩
+                else if i = k then ⟨(uShares k).1, (uShares k).2⟩
+                else pubKeySwitchShare ct (sks i) tpk (r' i) (e1' i) (e2' i) i) := by
+    funext uShares; congr 1; funext r'; congr 1; funext e1'; congr 1; funext e2'
+    refine congrArg PMF.pure (PubKeySwitchWireView.ext rfl (funext fun i => ?_))
+    by_cases hik : i = k
+    · subst hik; simp
+    · have hne : i.val ≠ k.val := fun h => hik (Fin.ext h)
+      have hiff : i.val < k.val + 1 ↔ i.val < k.val := by omega
+      simp [hik, hiff]
+  rw [hrew]
+  exact pi_bind_update_self (PMF.uniformOfFintype (CiphertextRing n q × CiphertextRing n q)) k
+    (fun uShares uk =>
+      (PMF.pi (fun _ : Fin N => rShareLaw)).bind fun r' =>
+        (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e1' =>
+          (PMF.pi (fun _ : Fin N => eShareLaw)).bind fun e2' =>
+            PMF.pure (PubKeySwitchWireView.mk tpk fun i =>
+              if i.val < k.val then ⟨(uShares i).1, (uShares i).2⟩
+              else if i = k then ⟨uk.1, uk.2⟩
+              else pubKeySwitchShare ct (sks i) tpk (r' i) (e1' i) (e2' i) i))
+    (fun x y uk hxy => congrArg _ (funext fun r' => congrArg _ (funext fun e1' =>
+      congrArg _ (funext fun e2' => congrArg PMF.pure
+        (PubKeySwitchWireView.ext rfl (funext fun i => by
+          dsimp only
+          split_ifs with hlt hik
+          · have hne : i ≠ k := fun h => by subst h; exact Nat.lt_irrefl _ hlt
+            rw [hxy i hne]
+          · rfl
+          · rfl))))))
+
+/-- **Eavesdropper confidentiality of the multi-client `MPHE.PubKeySwitch` wire transcript
+(`Section IV-B-2, IV-C`, `main.tex:418, 458-465`)**:
+an eavesdropper intercepting the coordinator's target public key `tpk` and **all `N` individual
+client wire shares** `{h_i}_{i=0}^{N-1}` (`h_i = pubKeySwitchShare ct (sks i) tpk (r' i) (e1' i)
+(e2' i) i`) transmitted between the clients and the coordinator cannot distinguish `(ct₁, sks₁)`
+from `(ct₂, sks₂)` beyond two `1 × 1` Ring-LWE advantages (for `tpk`) and `2 * N` `2 × 1` Ring-LWE
+advantages (one per client share `h_k` in each world). Taking `ct₁ = ct₂ = ct` covers an
+eavesdropper who also observes the broadcast ciphertext `ct`. -/
+theorem pubKeySwitch_eavesdropper_advantage_le
+    (tskLaw tKeyNoise rShareLaw eShareLaw : PMF (CiphertextRing n q))
+    (ct1 ct2 : Ciphertext n q) (sks1 sks2 : Fin N → CiphertextRing n q)
+    (D : PubKeySwitchWireView N n q → Game) :
+    Game.advantage
+        ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct1 sks1).bind D)
+        ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct2 sks2).bind D) ≤
+      Game.advantage
+        ((ModuleLWE.sampleLaw (ringLWESecretLaw tskLaw) (ringLWEErrorLaw1 tKeyNoise)).bind
+          fun p => (wireKeyHopKernel rShareLaw eShareLaw ct1 sks1 p).bind D)
+        ((PMF.uniformOfFintype _).bind
+          fun p => (wireKeyHopKernel rShareLaw eShareLaw ct1 sks1 p).bind D) +
+      (∑ k : Fin N,
+        Game.advantage
+          ((ModuleLWE.sampleLaw (ringLWESecretLaw rShareLaw) (ringLWEErrorLaw2 eShareLaw)).bind
+            fun p => (wireCtHopKernel rShareLaw eShareLaw ct1 sks1 k p).bind D)
+          ((PMF.uniformOfFintype _).bind
+            fun p => (wireCtHopKernel rShareLaw eShareLaw ct1 sks1 k p).bind D)) +
+      (∑ k : Fin N,
+        Game.advantage
+          ((ModuleLWE.sampleLaw (ringLWESecretLaw rShareLaw) (ringLWEErrorLaw2 eShareLaw)).bind
+            fun p => (wireCtHopKernel rShareLaw eShareLaw ct2 sks2 k p).bind D)
+          ((PMF.uniformOfFintype _).bind
+            fun p => (wireCtHopKernel rShareLaw eShareLaw ct2 sks2 k p).bind D)) +
+      Game.advantage
+        ((ModuleLWE.sampleLaw (ringLWESecretLaw tskLaw) (ringLWEErrorLaw1 tKeyNoise)).bind
+          fun p => (wireKeyHopKernel rShareLaw eShareLaw ct2 sks2 p).bind D)
+        ((PMF.uniformOfFintype _).bind
+          fun p => (wireKeyHopKernel rShareLaw eShareLaw ct2 sks2 p).bind D) := by
+  have hToIdeal (ct : Ciphertext n q) (sks : Fin N → CiphertextRing n q) :
+      Game.advantage
+          ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct sks).bind D)
+          ((wireIdealUniformView N n q).bind D) ≤
+        Game.advantage
+          ((ModuleLWE.sampleLaw (ringLWESecretLaw tskLaw) (ringLWEErrorLaw1 tKeyNoise)).bind
+            fun p => (wireKeyHopKernel rShareLaw eShareLaw ct sks p).bind D)
+          ((PMF.uniformOfFintype _).bind
+            fun p => (wireKeyHopKernel rShareLaw eShareLaw ct sks p).bind D) +
+        ∑ k : Fin N,
+          Game.advantage
+            ((ModuleLWE.sampleLaw (ringLWESecretLaw rShareLaw) (ringLWEErrorLaw2 eShareLaw)).bind
+              fun p => (wireCtHopKernel rShareLaw eShareLaw ct sks k p).bind D)
+            ((PMF.uniformOfFintype _).bind
+              fun p => (wireCtHopKernel rShareLaw eShareLaw ct sks k p).bind D) := by
+    let ctAdv (k : Fin N) :=
+      Game.advantage
+        ((ModuleLWE.sampleLaw (ringLWESecretLaw rShareLaw) (ringLWEErrorLaw2 eShareLaw)).bind
+          fun p => (wireCtHopKernel rShareLaw eShareLaw ct sks k p).bind D)
+        ((PMF.uniformOfFintype _).bind
+          fun p => (wireCtHopKernel rShareLaw eShareLaw ct sks k p).bind D)
+    have hKey :
+        Game.advantage
+            ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct sks).bind D)
+            ((wireHybrid1View rShareLaw eShareLaw ct sks).bind D) =
+          Game.advantage
+            ((ModuleLWE.sampleLaw (ringLWESecretLaw tskLaw) (ringLWEErrorLaw1 tKeyNoise)).bind
+              fun p => (wireKeyHopKernel rShareLaw eShareLaw ct sks p).bind D)
+            ((PMF.uniformOfFintype _).bind
+              fun p => (wireKeyHopKernel rShareLaw eShareLaw ct sks p).bind D) := by
+      rw [pubKeySwitchWireView_eq_wireKeyHop, wireHybrid1View, PMF.bind_bind, PMF.bind_bind]
+    have hChain : ∀ m : ℕ, m ≤ N →
+        Game.advantage
+            ((wireStepView rShareLaw eShareLaw ct sks 0).bind D)
+            ((wireStepView rShareLaw eShareLaw ct sks m).bind D) ≤
+          ∑ j ∈ Finset.range m, if hj : j < N then ctAdv ⟨j, hj⟩ else 0 := by
+      intro m
+      induction m with
+      | zero => intro _; simp
+      | succ m ih =>
+          intro hm
+          have hmN : m < N := Nat.lt_of_succ_le hm
+          have hStep :
+              Game.advantage
+                  ((wireStepView rShareLaw eShareLaw ct sks m).bind D)
+                  ((wireStepView rShareLaw eShareLaw ct sks (m + 1)).bind D) =
+                ctAdv ⟨m, hmN⟩ := by
+            have hL : (wireStepView rShareLaw eShareLaw ct sks m).bind D =
+                (ModuleLWE.sampleLaw (ringLWESecretLaw rShareLaw)
+                  (ringLWEErrorLaw2 eShareLaw)).bind
+                  fun p => (wireCtHopKernel rShareLaw eShareLaw ct sks ⟨m, hmN⟩ p).bind D := by
+              rw [wireStepView_eq_wireCtHop (k := ⟨m, hmN⟩), PMF.bind_bind]
+            have hR : (wireStepView rShareLaw eShareLaw ct sks (m + 1)).bind D =
+                (PMF.uniformOfFintype _).bind
+                  fun p => (wireCtHopKernel rShareLaw eShareLaw ct sks ⟨m, hmN⟩ p).bind D := by
+              rw [← wireStepView_succ_eq_uniform (k := ⟨m, hmN⟩), PMF.bind_bind]
+            exact congrArg₂ Game.advantage hL hR
+          calc Game.advantage
+                  ((wireStepView rShareLaw eShareLaw ct sks 0).bind D)
+                  ((wireStepView rShareLaw eShareLaw ct sks (m + 1)).bind D)
+              ≤ Game.advantage
+                  ((wireStepView rShareLaw eShareLaw ct sks 0).bind D)
+                  ((wireStepView rShareLaw eShareLaw ct sks m).bind D) +
+                Game.advantage
+                  ((wireStepView rShareLaw eShareLaw ct sks m).bind D)
+                  ((wireStepView rShareLaw eShareLaw ct sks (m + 1)).bind D) :=
+                Game.advantage_triangle _ _ _
+            _ ≤ (∑ j ∈ Finset.range m, _) + ctAdv ⟨m, hmN⟩ :=
+                  add_le_add (ih (Nat.le_of_lt hmN)) hStep.le
+            _ = ∑ j ∈ Finset.range (m + 1), _ := by
+                  rw [Finset.sum_range_succ]
+                  simp [hmN]
+    have hShares :
+        Game.advantage
+            ((wireHybrid1View rShareLaw eShareLaw ct sks).bind D)
+            ((wireIdealUniformView N n q).bind D) ≤
+          ∑ k : Fin N, ctAdv k := by
+      have hN' := hChain N le_rfl
+      rw [wireStepView_zero, wireStepView_N] at hN'
+      refine hN'.trans_eq ?_
+      rw [← Fin.sum_univ_eq_sum_range]
+      exact Finset.sum_congr rfl fun k _ => by simp [k.isLt]
+    calc Game.advantage
+            ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct sks).bind D)
+            ((wireIdealUniformView N n q).bind D)
+        ≤ Game.advantage
+            ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct sks).bind D)
+            ((wireHybrid1View rShareLaw eShareLaw ct sks).bind D) +
+          Game.advantage
+            ((wireHybrid1View rShareLaw eShareLaw ct sks).bind D)
+            ((wireIdealUniformView N n q).bind D) :=
+          Game.advantage_triangle _ _ _
+      _ ≤ _ := add_le_add hKey.le hShares
+  calc Game.advantage
+          ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct1 sks1).bind D)
+          ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct2 sks2).bind D)
+      ≤ Game.advantage
+          ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct1 sks1).bind D)
+          ((wireIdealUniformView N n q).bind D) +
+        Game.advantage
+          ((wireIdealUniformView N n q).bind D)
+          ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct2 sks2).bind D) :=
+        Game.advantage_triangle _ _ _
+    _ = Game.advantage
+          ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct1 sks1).bind D)
+          ((wireIdealUniformView N n q).bind D) +
+        Game.advantage
+          ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct2 sks2).bind D)
+          ((wireIdealUniformView N n q).bind D) := by
+        rw [Game.advantage_comm ((wireIdealUniformView N n q).bind D)]
+    _ ≤ _ := add_le_add (hToIdeal ct1 sks1) (hToIdeal ct2 sks2) |>.trans_eq (by abel)
+
+/-- **Aggregated target-key ciphertext confidentiality corollary**: specializing
+`pubKeySwitch_eavesdropper_advantage_le` to a distinguisher observing only the coordinator's
+target public key and aggregated ciphertext `(tpk, pubKeySwitchAgg shares)` bounds its
+distinguishing advantage for any `N` clients. -/
+theorem pubKeySwitchAgg_eavesdropper_advantage_le
+    (tskLaw tKeyNoise rShareLaw eShareLaw : PMF (CiphertextRing n q))
+    (ct1 ct2 : Ciphertext n q) (sks1 sks2 : Fin N → CiphertextRing n q)
+    (D : PublicKey n q × Ciphertext n q → Game) :
+    let D' : PubKeySwitchWireView N n q → Game := fun v => D (v.tpk, pubKeySwitchAgg v.shares)
+    Game.advantage
+        ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct1 sks1).bind D')
+        ((pubKeySwitchWireView tskLaw tKeyNoise rShareLaw eShareLaw ct2 sks2).bind D') ≤
+      Game.advantage
+        ((ModuleLWE.sampleLaw (ringLWESecretLaw tskLaw) (ringLWEErrorLaw1 tKeyNoise)).bind
+          fun p => (wireKeyHopKernel rShareLaw eShareLaw ct1 sks1 p).bind D')
+        ((PMF.uniformOfFintype _).bind
+          fun p => (wireKeyHopKernel rShareLaw eShareLaw ct1 sks1 p).bind D') +
+      (∑ k : Fin N,
+        Game.advantage
+          ((ModuleLWE.sampleLaw (ringLWESecretLaw rShareLaw) (ringLWEErrorLaw2 eShareLaw)).bind
+            fun p => (wireCtHopKernel rShareLaw eShareLaw ct1 sks1 k p).bind D')
+          ((PMF.uniformOfFintype _).bind
+            fun p => (wireCtHopKernel rShareLaw eShareLaw ct1 sks1 k p).bind D')) +
+      (∑ k : Fin N,
+        Game.advantage
+          ((ModuleLWE.sampleLaw (ringLWESecretLaw rShareLaw) (ringLWEErrorLaw2 eShareLaw)).bind
+            fun p => (wireCtHopKernel rShareLaw eShareLaw ct2 sks2 k p).bind D')
+          ((PMF.uniformOfFintype _).bind
+            fun p => (wireCtHopKernel rShareLaw eShareLaw ct2 sks2 k p).bind D')) +
+      Game.advantage
+        ((ModuleLWE.sampleLaw (ringLWESecretLaw tskLaw) (ringLWEErrorLaw1 tKeyNoise)).bind
+          fun p => (wireKeyHopKernel rShareLaw eShareLaw ct2 sks2 p).bind D')
+        ((PMF.uniformOfFintype _).bind
+          fun p => (wireKeyHopKernel rShareLaw eShareLaw ct2 sks2 p).bind D') :=
+  pubKeySwitch_eavesdropper_advantage_le tskLaw tKeyNoise rShareLaw eShareLaw ct1 ct2 sks1 sks2
+    (fun v => D (v.tpk, pubKeySwitchAgg v.shares))
+
+end WireSecurity
 
 end Papers.arxiv_2405_03775

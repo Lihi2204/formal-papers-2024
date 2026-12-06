@@ -32,11 +32,11 @@ import Mathlib.Tactic.LinearCombination
 This module formalizes Section 2 (`main.tex`, lines 210–466) of K. D. Joseph and P. A. Dinesh
 (`arXiv:2408.08748`):
 
-1. **Linearized system (`\label{e2.1}`, lines 212–244)**: First-order perturbation
+1. **Linearized system (Eq. (2.1), lines 212–244)**: First-order perturbation
    derivation around a constant state `(ū, σ̄)`, equivalence with the decoupled Riemann-invariant
    transport system `∂_t w_1 + (ū + k) ∂_x w_1 = 0`, `∂_t w_2 + (ū - k) ∂_x w_2 = 0`, and general
    traveling-wave solution `w_i(x, t) = φ_i(x - λ_i t)`.
-2. **Quarter-plane scalar transport (`\label{e2.3}`, lines 268–310)**: Explicit formulas, corner
+2. **Quarter-plane scalar transport (Eq. (2.3), lines 268–310)**: Explicit formulas, corner
    `C^1` compatibility, and uniqueness for `a_t + λ a_x = 0` on `x > 0, t > 0` in both regimes
    `λ < 0` (no boundary condition needed; boundary trace forced) and `λ > 0` (inflow boundary
    condition required on `0 < x < λ t`).
@@ -46,12 +46,12 @@ This module formalizes Section 2 (`main.tex`, lines 210–466) of K. D. Joseph a
      with `k β - α ≠ 0`; includes both a public counterexample refuting the duplicated `2 k` factor
      printed on lines 354 and 361 of `main.tex` and the sharp repaired explicit solution and
      uniqueness theorems.
-   - **Case 3 (`ū - k > 0`)**: Two independent boundary relations (`\label{e2.4}`–`\label{e2.6}`),
+   - **Case 3 (`ū - k > 0`)**: Two independent boundary relations ((2.4)–(2.6)),
      determinant identity `det M̃ = 2 k (α₁₁ β₂₂ - β₁₁ α₂₂)`, explicit quarter-plane solution, and
      Dirichlet boundary specialization (`α₁₁ = 1, β₁₁ = 0, α₂₂ = 0, β₂₂ = 1`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,9 +61,10 @@ open Set Filter Topology Matrix
 
 /-! ### 2.1 Linearized elastodynamics system and perturbation derivation -/
 
-/-- Classical solution of the linearized elastodynamics system (2.1) (`\label{e2.1}`, `main.tex`,
+/-- Classical solution of the linearized elastodynamics system (2.1) (`main.tex`,
 lines 220–228) around background velocity `uBar`:
 `∂_t u + uBar ∂_x u - ∂_x σ = 0` and `∂_t σ + uBar ∂_x σ - k^2 ∂_x u = 0` on `Ω`. -/
+@[expose]
 def IsLinearizedElastodynamicsSolution (k uBar : ℝ) (Ω : Set (ℝ × ℝ)) (u σ : ℝ → ℝ → ℝ) : Prop :=
   ∀ x t, (x, t) ∈ Ω →
     DifferentiableAt ℝ (fun s ↦ u x s) t ∧
@@ -107,12 +108,12 @@ theorem linearized_residual_hasDerivAt_zero (k uBar uVal ut ux σt σx : ℝ) :
 
 /-- Reconstruct velocity `u(x, t) = (w_2(x, t) - w_1(x, t)) / (2 k)` from Riemann invariant fields
 `(w_1, w_2)`. -/
-def velocityFromInvariants (k : ℝ) (w₁ w₂ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def velocityFromInvariants (k : ℝ) (w₁ w₂ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   (w₂ x t - w₁ x t) / (2 * k)
 
 /-- Reconstruct stress `σ(x, t) = (w_1(x, t) + w_2(x, t)) / 2` from Riemann invariant fields
 `(w_1, w_2)`. -/
-def stressFromInvariants (w₁ w₂ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def stressFromInvariants (w₁ w₂ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   (w₁ x t + w₂ x t) / 2
 
 @[simp]
@@ -133,7 +134,7 @@ theorem fieldRiemannTwo_fromInvariants {k : ℝ} (hk : k ≠ 0) (w₁ w₂ : ℝ
   field_simp [hk]
   ring
 
-/-- **Riemann-invariant decoupling of the linearized system (`\label{e2.2}`, `main.tex`,
+/-- **Riemann-invariant decoupling of the linearized system (Eq. (2.2), `main.tex`,
 lines 231–238)**: for `k ≠ 0` and partially differentiable fields `(u, σ)` on `Ω`, `(u, σ)` solves
 the linearized system (2.1) if and only if `w_1 = σ - k u` and `w_2 = σ + k u` satisfy
 `∂_t w_1 + (uBar + k) ∂_x w_1 = 0` and `∂_t w_2 + (uBar - k) ∂_x w_2 = 0` on `Ω`. -/
@@ -183,11 +184,11 @@ theorem isLinearizedElastodynamicsSolution_iff_riemannTransport {k uBar : ℝ} (
         deriv (fun z ↦ σ z t) x) = 0 := by linear_combination (ht2 - ht1) / 2
     exact ⟨hut, hux, hσt, hσx, (mul_eq_zero.mp h1k).resolve_left hk, h2eq⟩
 
-/-! ### 2.2 Quarter-plane scalar linear transport (`\label{e2.3}`, `main.tex`, lines 268–310) -/
+/-! ### 2.2 Quarter-plane scalar linear transport (Eq. (2.3), `main.tex`, lines 268–310) -/
 
 /-- Classical solution of the constant-speed scalar transport PDE `∂_t a + λ ∂_x a = 0` on `Ω`
 (`main.tex`, line 270). -/
-def IsScalarTransportSolution (lam : ℝ) (Ω : Set (ℝ × ℝ)) (a : ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsScalarTransportSolution (lam : ℝ) (Ω : Set (ℝ × ℝ)) (a : ℝ → ℝ → ℝ) : Prop :=
   ∀ x t, (x, t) ∈ Ω →
     DifferentiableAt ℝ (fun s ↦ a x s) t ∧
     DifferentiableAt ℝ (fun z ↦ a z t) x ∧
@@ -290,10 +291,10 @@ theorem scalarTransport_neg_speed_solution_and_unique {lam : ℝ} (hlam : lam < 
       rw [hyt, mul_zero, add_zero, hic y hy] at hconst
       exact hconst
 
-/-- Explicit piecewise quarter-plane scalar transport formula (`\label{e2.3}`, `main.tex`,
+/-- Explicit piecewise quarter-plane scalar transport formula (Eq. (2.3), `main.tex`,
 lines 303–309) for `λ > 0`:
 `a_0(x - λ t)` if `x ≥ λ t`, and `a_b(t - x / λ)` if `x < λ t`. -/
-def quarterPlaneTransportSol (lam : ℝ) (a₀ a_b : ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def quarterPlaneTransportSol (lam : ℝ) (a₀ a_b : ℝ → ℝ) (x t : ℝ) : ℝ :=
   if lam * t ≤ x then a₀ (x - lam * t) else a_b (t - x / lam)
 
 /-- **Scalar transport Case 2 (`λ > 0`, `main.tex`, lines 296–309)**: for `λ > 0`,
@@ -548,11 +549,11 @@ theorem scalarTransport_pos_speed_unique {lam : ℝ} (hlam : 0 < lam) {a₀ a_b 
 /-! ### 2.3 Linearized elastodynamics IBVP: Cases 1, 2, and 3 (`main.tex`, lines 317–455) -/
 
 /-- Initial first Riemann invariant `w_{10}(x) = σ_0(x) - k u_0(x)` (`main.tex`, line 256). -/
-def initialRiemannOne (k : ℝ) (u₀ σ₀ : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] def initialRiemannOne (k : ℝ) (u₀ σ₀ : ℝ → ℝ) (x : ℝ) : ℝ :=
   σ₀ x - k * u₀ x
 
 /-- Initial second Riemann invariant `w_{20}(x) = σ_0(x) + k u_0(x)` (`main.tex`, line 257). -/
-def initialRiemannTwo (k : ℝ) (u₀ σ₀ : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] def initialRiemannTwo (k : ℝ) (u₀ σ₀ : ℝ → ℝ) (x : ℝ) : ℝ :=
   σ₀ x + k * u₀ x
 
 private theorem isLinearizedElastodynamicsSolution_fromInvariants {k uBar : ℝ} (hk : k ≠ 0)
@@ -637,7 +638,7 @@ theorem linearBoundaryRelation_iff_riemannInvariants {k : ℝ} (hk : k ≠ 0)
 
 /-- **Literal printed formula** for `w_1(x, t)` in Section 2, Case 2 (`main.tex`, lines 354 and
 361), which contains the duplicated factor `2 * k` (`(2 * k / (k * β - α)) * (2 * k * γ(...))`). -/
-def linearizedCase2W1Literal (k uBar α β : ℝ) (u₀ σ₀ γ : ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def linearizedCase2W1Literal (k uBar α β : ℝ) (u₀ σ₀ γ : ℝ → ℝ) (x t : ℝ) : ℝ :=
   if (uBar + k) * t ≤ x then
     initialRiemannOne k u₀ σ₀ (x - (uBar + k) * t)
   else
@@ -667,7 +668,7 @@ theorem not_linearizedCase2Literal_boundaryCondition :
 /-- **Repaired formula** for `w_1(x, t)` in Section 2, Case 2 (`uBar - k < 0 < uBar + k` and
 `k β - α ≠ 0`), obtained by dividing line 338 `(k β + α) w_2(0, τ) + (k β - α) w_1(0, τ) = 2 k γ(τ)`
 by `k β - α`. -/
-def linearizedCase2W1 (k uBar α β : ℝ) (u₀ σ₀ γ : ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def linearizedCase2W1 (k uBar α β : ℝ) (u₀ σ₀ γ : ℝ → ℝ) (x t : ℝ) : ℝ :=
   quarterPlaneTransportSol (uBar + k) (initialRiemannOne k u₀ σ₀)
     (fun τ ↦ (2 * k / (k * β - α)) * γ τ -
       ((k * β + α) / (k * β - α)) * initialRiemannTwo k u₀ σ₀ ((k - uBar) * τ)) x t
@@ -754,15 +755,15 @@ theorem linearizedCase3_riemannBoundary_det (k α₁₁ β₁₁ α₂₂ β₂�
   rw [det_fin_two_of, det_fin_two_of]
   ring
 
-/-- Boundary value `w_{1b}(t)` solved from equations (2.5)–(2.6) (`\label{e2.5}`,
-`main.tex`, lines 387–394, 411–425). -/
-def linearizedCase3BoundaryW1 (k α₁₁ β₁₁ α₂₂ β₂₂ : ℝ) (γ₁ γ₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
+/-- Boundary value `w_{1b}(t)` solved from equations (2.5)–(2.6)
+(`main.tex`, lines 387–394, 411–425). -/
+@[expose] def linearizedCase3BoundaryW1 (k α₁₁ β₁₁ α₂₂ β₂₂ : ℝ) (γ₁ γ₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
   let d := α₁₁ * β₂₂ - β₁₁ * α₂₂
   ((α₁₁ + k * β₁₁) * γ₂ t - (α₂₂ + k * β₂₂) * γ₁ t) / d
 
-/-- Boundary value `w_{2b}(t)` solved from equations (2.5)–(2.6) (`\label{e2.5}`,
-`main.tex`, lines 387–394, 411–425). -/
-def linearizedCase3BoundaryW2 (k α₁₁ β₁₁ α₂₂ β₂₂ : ℝ) (γ₁ γ₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
+/-- Boundary value `w_{2b}(t)` solved from equations (2.5)–(2.6)
+(`main.tex`, lines 387–394, 411–425). -/
+@[expose] def linearizedCase3BoundaryW2 (k α₁₁ β₁₁ α₂₂ β₂₂ : ℝ) (γ₁ γ₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
   let d := α₁₁ * β₂₂ - β₁₁ * α₂₂
   ((k * β₂₂ - α₂₂) * γ₁ t - (k * β₁₁ - α₁₁) * γ₂ t) / d
 

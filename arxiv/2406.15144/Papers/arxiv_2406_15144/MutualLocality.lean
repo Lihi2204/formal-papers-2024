@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Sections 6 and 7 (`version_14.tex:670–798`) of Alexander Belavin and Sergej
 Parkhomenko, *"Conformal bootstrap and Heterotic string Gepner models"* (`arXiv:2406.15144v1`),
-including the Case-1 repair of the `[S]` row in `(6.Modinv)`.
+including the repair of the `[S]` row in `(6.Modinv)`.
 
 ## Main declarations
 - `IsQuasiDiagonalSeed`, `fullInner_of_isQuasiDiagonalSeed`, and
@@ -51,7 +51,7 @@ including the Case-1 repair of the `[S]` row in `(6.Modinv)`.
   conditions, and compatibility with `β₀..β₇` shifts.
 
 ## Formalization Notes
-- Case-1 Erratum #1 (`version_14.tex:720`, `(6.Modinv)` `[S]` row): literal `q = 1/2` violates
+- Discrepancy in eq. (6.5) (`version_14.tex:720`, `[S]` row): literal `q = 1/2` violates
   `LeftGSO` and fails `MutuallyLocalFull` against every `[C]` state; repaired to `q = -1/2`.
 -/
 

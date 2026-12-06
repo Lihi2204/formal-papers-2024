@@ -16,25 +16,26 @@ public import Papers.arxiv_2404_18432.SemiDiscreteLandau
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Pi
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Data.Fintype.Prod
 
 /-!
 # Discrete-Gradient Time Discretisation for the Particle Landau System
 
-Formalization of Section 4 (`\label{sec:time-discretisation}`) of S. Jeyakumar, M. Kraus,
+Formalization of Section 4 of S. Jeyakumar, M. Kraus,
 M. J. Hole, and D. Pfefferlé, *Structure-preserving particle methods for the Landau collision
 operator using the metriplectic framework*, `arXiv:2404.18432v1`.
 
 ## Main declarations
 
-- **Particle discrete gradients & Gonzalez midpoint specialization (`\eqref{eq:disc_grad_props}`)**:
+- **Particle discrete gradients & Gonzalez midpoint specialization (Eq. 58)**:
   `particleVelFlatEquiv`, `IsParticleDiscreteGradient`, `IsParticleDiscreteGradientOn`,
   `isParticleDiscreteGradient_iff_flat`, `gonzalezParticleDiscreteGradient`,
   `isParticleDiscreteGradient_gonzalez`, `projectedPositivityDomain`,
   `isOpen_projectedPositivityDomain`, `differentiableOn_discreteEntropy_positivityDomain`.
-- **Midpoint operator & discrete-gradient update rule (`\eqref{eq:disc_grad_update_rule}`,
-  `\eqref{eq:midpoint_G}`)**:
-  `midpointBlockG`, `midpointBlockG_diag`, `midpointBlockG_transpose`,
+- **Midpoint operator & discrete-gradient update rule (Eqs. 61–62)**:
+  `midpointBlockG`, `midpointBlockG_diag`, `continuousAt_semiDiscreteBlockG`,
+  `midpointBlockG_tendsto`, `midpointBlockG_transpose`,
   `midpointBlockG_quadForm_nonpos`, `IsDiscreteLandauStep`, `isDiscreteLandauStep_iff_div`.
 - **Exact conservation laws (Subsection 4.1)**:
   `discreteStateMass`, `timeDiscrete_mass_eq`, `timeDiscrete_momentum_eq`,
@@ -47,18 +48,17 @@ operator using the metriplectic framework*, `arXiv:2404.18432v1`.
 ## Source correspondence
 
 - `body.tex`:
-  - Section 4 intro (`\eqref{eq:disc_grad_approx}`–`\eqref{eq:midpoint_G}`, lines 368–401):
+  - Section 4 intro (Eqs. 57–62, lines 368–401):
     `IsParticleDiscreteGradient`, `IsParticleDiscreteGradientOn`,
     `gonzalezParticleDiscreteGradient`, `isParticleDiscreteGradient_gonzalez`,
-    `midpointBlockG`, `IsDiscreteLandauStep`.
-  - Subsection 4.1 (`\eqref{eq:disc_energy_proof_1}`–`\eqref{eq:disc_energy_proof_3}`,
-    lines 402–464): `timeDiscrete_mass_eq`, `timeDiscrete_momentum_eq`,
+    `midpointBlockG`, `midpointBlockG_diag`, `midpointBlockG_tendsto`, `IsDiscreteLandauStep`.
+  - Subsection 4.1 (Eqs. 65–67, lines 402–464): `timeDiscrete_mass_eq`, `timeDiscrete_momentum_eq`,
     `timeDiscrete_energy_splitting`, `timeDiscrete_energy_eq`.
   - Subsection 4.2 (lines 465–479): `timeDiscrete_entropy_sub_eq`, `timeDiscrete_entropy_mono`,
     `timeDiscrete_entropy_mono_on_positivity`, `timeDiscrete_gonzalez_entropy_mono`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_18432
 
@@ -70,7 +70,7 @@ section ParticleDiscreteGradient
 
 /-- Canonical linear equivalence flattening particle velocity arrays `Fin N → Fin d → ℝ`
 into vectors `Fin (N * d) → ℝ` via `finProdFinEquiv`. -/
-def particleVelFlatEquiv (d N : ℕ) :
+@[expose] def particleVelFlatEquiv (d N : ℕ) :
     (Fin N → Fin d → ℝ) ≃ₗ[ℝ] (Fin (N * d) → ℝ) where
   toFun V idx := V (finProdFinEquiv.symm idx).1 (finProdFinEquiv.symm idx).2
   invFun z γ m := z (finProdFinEquiv (γ, m))
@@ -123,9 +123,8 @@ theorem dotProduct_particleVelFlatEquiv (d N : ℕ) (U V : Fin N → Fin d → �
 /-- A continuous map `\bar{\nabla} S : (Fin N → Fin d → ℝ) → (Fin N → Fin d → ℝ) →
 Fin N → Fin d → ℝ` is a particle discrete gradient of `S` if it satisfies the direction-exactness
 identity `\sum_\gamma (v'_\gamma - v_\gamma) \cdot \bar{\nabla}_\gamma S(v, v') = S(v') - S(v)`
-and diagonal consistency `\bar{\nabla}_\gamma S(v, v) = \nabla_{v_\gamma} S(v)`
-(`\eqref{eq:disc_grad_props}`). -/
-def IsParticleDiscreteGradient {d N : ℕ} (S : (Fin N → Fin d → ℝ) → ℝ)
+and diagonal consistency `\bar{\nabla}_\gamma S(v, v) = \nabla_{v_\gamma} S(v)` (Eq. 58). -/
+@[expose] def IsParticleDiscreteGradient {d N : ℕ} (S : (Fin N → Fin d → ℝ) → ℝ)
     (dgS : (Fin N → Fin d → ℝ) → (Fin N → Fin d → ℝ) → Fin N → Fin d → ℝ) : Prop :=
   Continuous (Function.uncurry dgS) ∧
     (∀ V V' : Fin N → Fin d → ℝ,
@@ -155,8 +154,8 @@ theorem isParticleDiscreteGradient_iff {d N : ℕ} {S : (Fin N → Fin d → ℝ
 
 /-- Local-domain particle discrete gradient on a velocity domain `U ⊆ (Fin N → Fin d → ℝ)`:
 `dgS` is continuous on `U ×ˢ U`, satisfies direction-exactness on `U ×ˢ U`, and satisfies
-diagonal consistency on `U` (`\eqref{eq:disc_grad_props}`). -/
-def IsParticleDiscreteGradientOn {d N : ℕ} (S : (Fin N → Fin d → ℝ) → ℝ)
+diagonal consistency on `U` (Eq. 58). -/
+@[expose] def IsParticleDiscreteGradientOn {d N : ℕ} (S : (Fin N → Fin d → ℝ) → ℝ)
     (dgS : (Fin N → Fin d → ℝ) → (Fin N → Fin d → ℝ) → Fin N → Fin d → ℝ)
     (U : Set (Fin N → Fin d → ℝ)) : Prop :=
   ContinuousOn (Function.uncurry dgS) (U ×ˢ U) ∧
@@ -185,7 +184,7 @@ theorem IsParticleDiscreteGradient.on {d N : ℕ} {S : (Fin N → Fin d → ℝ)
 
 /-- Open positivity domain `{V | ∀ i, 0 < projectedBasisCoeff φ w V i}` on which all projected
 basis coefficients are strictly positive and `discreteEntropy φ w` is differentiable. -/
-def projectedPositivityDomain {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
+@[expose] def projectedPositivityDomain {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
     (w : Fin N → ℝ) : Set (Fin N → Fin d → ℝ) :=
   {V | ∀ i : Fin M, 0 < projectedBasisCoeff φ w V i}
 
@@ -349,7 +348,7 @@ theorem isParticleDiscreteGradient_iff_flat {d N : ℕ} {S : (Fin N → Fin d �
 
 /-- Gonzalez midpoint discrete gradient on particle velocity space `Fin N → Fin d → ℝ`
 (`NumericalAnalysis.midpointDiscreteGradient` transported via `particleVelFlatEquiv d N`). -/
-noncomputable def gonzalezParticleDiscreteGradient {d N : ℕ}
+@[expose] noncomputable def gonzalezParticleDiscreteGradient {d N : ℕ}
     (S : (Fin N → Fin d → ℝ) → ℝ) (V V' : Fin N → Fin d → ℝ) : Fin N → Fin d → ℝ :=
   (particleVelFlatEquiv d N).symm
     (NumericalAnalysis.midpointDiscreteGradient (S ∘ (particleVelFlatEquiv d N).symm)
@@ -411,8 +410,8 @@ section TimeDiscreteLandau
 
 /-- Midpoint collision operator block
 `\tilde{\mathbb{G}}_{\gamma\sigma}(v_n, v_{n+1}) = \mathbb{G}_{\gamma\sigma}((v_n + v_{n+1})/2)`
-(`\eqref{eq:midpoint_G}`). -/
-noncomputable def midpointBlockG {d N : ℕ} (w : Fin N → ℝ) (V V' : Fin N → Fin d → ℝ)
+(Eq. 62). -/
+@[expose] noncomputable def midpointBlockG {d N : ℕ} (w : Fin N → ℝ) (V V' : Fin N → Fin d → ℝ)
     (γ σ : Fin N) : Matrix (Fin d) (Fin d) ℝ :=
   semiDiscreteBlockG w ((2⁻¹ : ℝ) • (V + V')) γ σ
 
@@ -432,6 +431,101 @@ theorem midpointBlockG_diag {d N : ℕ} (w : Fin N → ℝ) (V : Fin N → Fin d
     rw [← two_smul ℝ V, smul_smul]; norm_num
   rw [midpointBlockG_def, hmid]
 
+private lemma continuousAt_landauTensor_apply {d : ℕ} {w₀ : Fin d → ℝ} (hw₀ : w₀ ≠ 0)
+    (i j : Fin d) :
+    ContinuousAt (fun w : Fin d → ℝ ↦ landauTensor w i j) w₀ := by
+  let n2 : (Fin d → ℝ) → ℝ := fun w ↦ ∑ k : Fin d, w k * w k
+  have hn2_cont : Continuous n2 := by fun_prop
+  have hn2_ne : n2 w₀ ≠ 0 := fun h0 ↦ by
+    have hnonneg : ∀ k ∈ (Finset.univ : Finset (Fin d)), 0 ≤ w₀ k ^ 2 := fun k _ ↦ sq_nonneg _
+    have hsum0 : (∑ k : Fin d, w₀ k ^ 2) = 0 := by simpa [n2, sq] using h0
+    exact hw₀ (funext fun k ↦ sq_eq_zero_iff.mp
+      ((Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp hsum0 k (Finset.mem_univ k)))
+  have hsqrt_ne : Real.sqrt (n2 w₀) ^ 3 ≠ 0 :=
+    pow_ne_zero 3 (Real.sqrt_ne_zero'.mpr (lt_of_le_of_ne
+      (Finset.sum_nonneg fun k _ ↦ mul_self_nonneg _) (Ne.symm hn2_ne)))
+  have hpref : ContinuousAt (fun w ↦ 1 / Real.sqrt (n2 w) ^ 3) w₀ :=
+    continuousAt_const.div (hn2_cont.continuousAt.sqrt.pow 3) hsqrt_ne
+  have hratio : ContinuousAt (fun w ↦ w i * w j / n2 w) w₀ :=
+    ((continuous_apply i).continuousAt.mul (continuous_apply j).continuousAt).div
+      hn2_cont.continuousAt hn2_ne
+  have heq : (fun w : Fin d → ℝ ↦ landauTensor w i j) =
+      fun w ↦ (1 / Real.sqrt (n2 w) ^ 3) *
+        ((if i = j then (1 : ℝ) else 0) - w i * w j / n2 w) := by
+    ext w
+    simp [landauTensor_apply, n2, dotProduct]
+  rw [heq]
+  exact hpref.mul (continuousAt_const.sub hratio)
+
+/-- Continuity of `U ↦ semiDiscreteBlockG w U γ σ` at every collisionless velocity
+configuration `V ∈ collisionlessVelDomain d N`. -/
+theorem continuousAt_semiDiscreteBlockG {d N : ℕ} (w : Fin N → ℝ)
+    {V : Fin N → Fin d → ℝ} (hV : V ∈ collisionlessVelDomain d N) (γ σ : Fin N) :
+    ContinuousAt (fun U ↦ semiDiscreteBlockG w U γ σ) V := by
+  change ContinuousAt (fun (U : Fin N → Fin d → ℝ) (i : Fin d) ↦ semiDiscreteBlockG w U γ σ i) V
+  rw [continuousAt_pi]
+  intro i
+  change ContinuousAt
+    (fun (U : Fin N → Fin d → ℝ) (j : Fin d) ↦ semiDiscreteBlockG w U γ σ i j) V
+  rw [continuousAt_pi]
+  intro j
+  by_cases hγσ : γ = σ
+  · subst hγσ
+    have heq : (fun U : Fin N → Fin d → ℝ ↦ semiDiscreteBlockG w U γ γ i j) =
+        fun U ↦ -(∑ β ∈ Finset.univ.erase γ, (w β / w γ) * landauTensor (U γ - U β) i j) := by
+      ext U
+      simp [semiDiscreteBlockG_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+    rw [heq]
+    have hsum : ∀ s : Finset (Fin N),
+        (∀ β ∈ s, ContinuousAt (fun U : Fin N → Fin d → ℝ ↦
+          (w β / w γ) * landauTensor (U γ - U β) i j) V) →
+        ContinuousAt (fun U ↦ ∑ β ∈ s, (w β / w γ) * landauTensor (U γ - U β) i j) V := by
+      intro s hs
+      induction s using Finset.induction_on with
+      | empty => simp [continuousAt_const]
+      | insert a s ha ih =>
+        have heq_s : (fun U : Fin N → Fin d → ℝ ↦
+            ∑ β ∈ insert a s, (w β / w γ) * landauTensor (U γ - U β) i j) =
+            fun U ↦ (w a / w γ) * landauTensor (U γ - U a) i j +
+              ∑ β ∈ s, (w β / w γ) * landauTensor (U γ - U β) i j := by
+          ext U
+          exact Finset.sum_insert ha
+        rw [heq_s]
+        exact (hs a (Finset.mem_insert_self a s)).add
+          (ih fun b hb ↦ hs b (Finset.mem_insert_of_mem hb))
+    refine ContinuousAt.neg (hsum _ fun β hβ ↦ ?_)
+    have hne : V γ - V β ≠ 0 := sub_ne_zero.mpr (hV γ β (Finset.ne_of_mem_erase hβ).symm)
+    have hdiff : Continuous (fun U : Fin N → Fin d → ℝ ↦ U γ - U β) :=
+      (continuous_apply γ).sub (continuous_apply β)
+    exact continuousAt_const.mul
+      ((continuousAt_landauTensor_apply hne i j).comp_of_eq hdiff.continuousAt rfl)
+  · have heq : (fun U : Fin N → Fin d → ℝ ↦ semiDiscreteBlockG w U γ σ i j) =
+        fun U ↦ landauTensor (U γ - U σ) i j := by
+      ext U
+      simp [semiDiscreteBlockG_apply, hγσ]
+    rw [heq]
+    have hne : V γ - V σ ≠ 0 := sub_ne_zero.mpr (hV γ σ hγσ)
+    have hdiff : Continuous (fun U : Fin N → Fin d → ℝ ↦ U γ - U σ) :=
+      (continuous_apply γ).sub (continuous_apply σ)
+    exact (continuousAt_landauTensor_apply hne i j).comp_of_eq hdiff.continuousAt rfl
+
+/-- Continuity limit `\tilde{\mathbb{G}}_{\gamma\sigma}(v_n, v_{n+1}) \to
+\mathbb{G}_{\gamma\sigma}(v_n)` as `v_{n+1} \to v_n` on `collisionlessVelDomain d N`
+(`body.tex:377`). -/
+theorem midpointBlockG_tendsto {d N : ℕ} (w : Fin N → ℝ)
+    {V : Fin N → Fin d → ℝ} (hV : V ∈ collisionlessVelDomain d N) (γ σ : Fin N) :
+    Filter.Tendsto (fun V' ↦ midpointBlockG w V V' γ σ) (𝓝 V)
+      (𝓝 (semiDiscreteBlockG w V γ σ)) := by
+  have hmid_cont : Continuous (fun V' : Fin N → Fin d → ℝ ↦ (2⁻¹ : ℝ) • (V + V')) := by
+    fun_prop
+  have hmid_val : (2⁻¹ : ℝ) • (V + V) = V := by
+    ext α m
+    simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+    ring
+  have hcomp : ContinuousAt (fun V' ↦ midpointBlockG w V V' γ σ) V :=
+    (continuousAt_semiDiscreteBlockG w hV γ σ).comp_of_eq hmid_cont.continuousAt hmid_val
+  simpa [midpointBlockG_diag] using hcomp.tendsto
+
 /-- Block symmetry `\tilde{\mathbb{G}}_{\gamma\sigma}^T = \tilde{\mathbb{G}}_{\sigma\gamma}`. -/
 theorem midpointBlockG_transpose {d N : ℕ} (w : Fin N → ℝ) (V V' : Fin N → Fin d → ℝ)
     (γ σ : Fin N) :
@@ -446,10 +540,10 @@ theorem midpointBlockG_quadForm_nonpos {d N : ℕ} {w : Fin N → ℝ} (hw : ∀
       dotProduct (p γ) ((midpointBlockG w V V' γ σ).mulVec (p σ))) ≤ 0 :=
   semiDiscreteG_quadForm_nonpos hw ((2⁻¹ : ℝ) • (V + V')) p
 
-/-- Discrete-gradient time-stepping update rule (`\eqref{eq:disc_grad_update_rule}`):
+/-- Discrete-gradient time-stepping update rule (Eq. 61):
 `v_\gamma^{n+1} - v_\gamma^n = \Delta t \sum_\sigma \tilde{\mathbb{G}}_{\gamma\sigma}(v_n, v_{n+1})
 \bar{\nabla}_\sigma S_h(v_n, v_{n+1})`. -/
-def IsDiscreteLandauStep {d N : ℕ} (w : Fin N → ℝ) (dt : ℝ)
+@[expose] def IsDiscreteLandauStep {d N : ℕ} (w : Fin N → ℝ) (dt : ℝ)
     (dgS : (Fin N → Fin d → ℝ) → (Fin N → Fin d → ℝ) → Fin N → Fin d → ℝ)
     (V V' : Fin N → Fin d → ℝ) : Prop :=
   ∀ γ : Fin N,
@@ -464,7 +558,7 @@ theorem isDiscreteLandauStep_def {d N : ℕ} (w : Fin N → ℝ) (dt : ℝ)
 
 /-- Divided-difference form `(v_\gamma^{n+1} - v_\gamma^n)/\Delta t = \sum_\sigma
 \tilde{\mathbb{G}}_{\gamma\sigma}(v_n, v_{n+1}) \bar{\nabla}_\sigma S_h(v_n, v_{n+1})`
-for `dt ≠ 0` (`\eqref{eq:disc_grad_update_rule}`). -/
+for `dt ≠ 0` (Eq. 61). -/
 theorem isDiscreteLandauStep_iff_div {d N : ℕ} (w : Fin N → ℝ) {dt : ℝ} (hdt : dt ≠ 0)
     (dgS : (Fin N → Fin d → ℝ) → (Fin N → Fin d → ℝ) → Fin N → Fin d → ℝ)
     (V V' : Fin N → Fin d → ℝ) :
@@ -479,7 +573,7 @@ theorem isDiscreteLandauStep_iff_div {d N : ℕ} (w : Fin N → ℝ) {dt : ℝ} 
 
 /-- Total particle mass `M_h(V) = \sum_\alpha w_\alpha` viewed as a state observable on particle
 velocities `V`. -/
-def discreteStateMass {d N : ℕ} (w : Fin N → ℝ) (_V : Fin N → Fin d → ℝ) : ℝ :=
+@[expose] def discreteStateMass {d N : ℕ} (w : Fin N → ℝ) (_V : Fin N → Fin d → ℝ) : ℝ :=
   discreteMass w
 
 @[simp]
@@ -514,8 +608,7 @@ theorem timeDiscrete_momentum_eq {d N : ℕ} {w : Fin N → ℝ} (hw : ∀ γ, w
         rw [semiDiscrete_blockG_momentum_rate_eq_zero hw ((2⁻¹ : ℝ) • (V + V')) (dgS V V'),
           smul_zero]
 
-/-- Exact quadratic energy splitting identity
-(`\eqref{eq:disc_energy_proof_1}`–`\eqref{eq:disc_energy_proof_3}`):
+/-- Exact quadratic energy splitting identity (Eqs. 65–67):
 `\Delta E = \Delta t \sum_\gamma w_\gamma \frac{v_\gamma^n + v_\gamma^{n+1}}{2} \cdot
 \sum_\sigma \tilde{\mathbb{G}}_{\gamma\sigma}(v_n, v_{n+1})
 \bar{\nabla}_\sigma S_h(v_n, v_{n+1})`. -/
@@ -818,5 +911,15 @@ theorem exists_timeDiscrete_witness :
   exact ⟨S, w, V, V', hne, hw_pos, hG01_ne, hdg, hstep, hP, hE, hS_lt⟩
 
 end Witness
+
+attribute [nolint defsWithUnderscore]
+  particleVelFlatEquiv
+  IsParticleDiscreteGradient
+  IsParticleDiscreteGradientOn
+  projectedPositivityDomain
+  gonzalezParticleDiscreteGradient
+  midpointBlockG
+  IsDiscreteLandauStep
+  discreteStateMass
 
 end Papers.arxiv_2404_18432

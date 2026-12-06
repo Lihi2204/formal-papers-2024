@@ -43,7 +43,7 @@ $\mathrm{Lan}_K \dashv K^* \dashv \mathrm{Ran}_K$, and Examples 1--2) of Fethi K
 * `main.tex` (`arXiv:2410.07734v1`, Section 2, lines 449--612).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_07734
 
@@ -56,7 +56,7 @@ variable {A : Type*} [Category* A] {B : Type*} [Category* B] {C : Type*} [Catego
 /-- Equation (1): if `(L, η)` is a left Kan extension of `X : A ⥤ C` along `K : A ⥤ B`,
 then natural transformations `L ⟶ H` are in bijection with natural transformations
 `X ⟶ K ⋙ H` via `α ↦ η ≫ whiskerLeft K α`. -/
-noncomputable def leftKanExtensionHomEquiv {X : A ⥤ C} {K : A ⥤ B} (L : B ⥤ C)
+@[expose] noncomputable def leftKanExtensionHomEquiv {X : A ⥤ C} {K : A ⥤ B} (L : B ⥤ C)
     (η : X ⟶ K ⋙ L) [L.IsLeftKanExtension η] (H : B ⥤ C) :
     (L ⟶ H) ≃ (X ⟶ K ⋙ H) :=
   L.homEquivOfIsLeftKanExtension η H
@@ -82,7 +82,7 @@ lemma leftKanExtensionHomEquiv_naturality {X : A ⥤ C} {K : A ⥤ B} (L : B ⥤
 /-- Equation (2): if `(R, ε)` is a right Kan extension of `X : A ⥤ C` along `K : A ⥤ B`,
 then natural transformations `H ⟶ R` are in bijection with natural transformations
 `K ⋙ H ⟶ X` via `α ↦ whiskerLeft K α ≫ ε`. -/
-noncomputable def rightKanExtensionHomEquiv {X : A ⥤ C} {K : A ⥤ B} (R : B ⥤ C)
+@[expose] noncomputable def rightKanExtensionHomEquiv {X : A ⥤ C} {K : A ⥤ B} (R : B ⥤ C)
     (ε : K ⋙ R ⟶ X) [R.IsRightKanExtension ε] (H : B ⥤ C) :
     (H ⟶ R) ≃ (K ⋙ H ⟶ X) :=
   R.homEquivOfIsRightKanExtension ε H
@@ -123,12 +123,12 @@ universe w v u
 variable {C : Type u} [Category.{v} C]
 
 /-- The constant singleton functor `* : Discrete PUnit ⥤ Type v` from the terminal category. -/
-def terminalSingletonFunctor : Discrete PUnit.{w + 1} ⥤ Type v :=
+@[expose] def terminalSingletonFunctor : Discrete PUnit.{w + 1} ⥤ Type v :=
   (Functor.const (Discrete PUnit.{w + 1})).obj PUnit.{v + 1}
 
 /-- The canonical unit natural transformation `* ⟶ c ⋙ coyoneda.obj (op c)` selecting `𝟙 c`
 at the unique object of the terminal category. -/
-def representableLeftKanUnit (c : C) :
+@[expose] def representableLeftKanUnit (c : C) :
     terminalSingletonFunctor.{w, v} ⟶ Functor.fromPUnit.{w} c ⋙ coyoneda.obj (op c) where
   app _ := TypeCat.ofHom (fun _ ↦ 𝟙 c)
   naturality _ _ f := by
@@ -178,7 +178,7 @@ variable {I : Type w} [Category.{w'} I] {A : Type u} [Category.{v} A]
 /-- Precomposing `Functor.fromPUnit a : Discrete PUnit ⥤ A` with the unique functor
 `Δ₁ = Functor.star I : I ⥤ Discrete PUnit` recovers the constant diagram
 `(Functor.const I).obj a`. -/
-@[simps!]
+@[expose, simps!]
 def starCompFromPUnitIso (a : A) :
     Functor.star.{w''} I ⋙ Functor.fromPUnit.{w''} a ≅ (Functor.const I).obj a :=
   NatIso.ofComponents (fun _ ↦ Iso.refl a)

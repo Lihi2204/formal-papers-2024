@@ -38,7 +38,7 @@ and Regression Error Bounds for Inhomogenous Data With Applications to Wireless 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2404.02262v1`):
-  - Section 4, wireless network regression (`\label{sec_conc}`, lines 426–435):
+  - Section 4, wireless network regression (lines 426–435):
     `wirelessPathLossProfile`, `tendsto_regAvgMSE_wirelessPathLossProfile`, `tentKernel`,
     `tentProbDensity`, `inhomTentDensitySeq`, `exists_inhomogeneous_wireless_regression_witness`,
     `rademacherNoise`, `exists_inhomogeneous_noisy_regression_witness`.
@@ -63,6 +63,7 @@ section WirelessApplications
 
 /-- Regularized wireless path-loss regression function
 `h(x) = (‖x‖ ^ 2 + r₀ ^ 2) ^ (-δ / 2)` on `Euc d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wirelessPathLossProfile {d : ℕ} (r₀ δ : ℝ) (x : Euc d) : ℝ :=
   (‖x‖ ^ 2 + r₀ ^ 2) ^ (-δ / 2)
 
@@ -118,6 +119,7 @@ theorem tendsto_regAvgMSE_wirelessPathLossProfile {d : ℕ} (hd : 0 < d) {f : �
         by simp, by simp⟩)
 
 /-- Unnormalized radial tent kernel `x ↦ max 0 (1 - ‖x‖)` on `Euc d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tentKernel (d : ℕ) (x : Euc d) : ℝ := max 0 (1 - ‖x‖)
 
 /-- Function-level definitional expansion of `tentKernel`. -/
@@ -184,6 +186,7 @@ theorem integral_tentKernel_pos (d : ℕ) : 0 < ∫ x, tentKernel d x := by
 
 /-- Normalized radial tent probability density
 `tentProbDensity d x = (∫ y, tentKernel d y)⁻¹ * tentKernel d x` on `Euc d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tentProbDensity (d : ℕ) (x : Euc d) : ℝ :=
   (∫ y, tentKernel d y)⁻¹ * tentKernel d x
 
@@ -211,6 +214,7 @@ theorem uniformContinuous_tentProbDensity (d : ℕ) : UniformContinuous (tentPro
 
 /-- Explicit genuinely inhomogeneous sequence of probability densities
 `f_i(x) = (1 - (i + 2)⁻¹) * tentProbDensity d x + (i + 2)⁻¹ * tentProbDensity d (x - v)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inhomTentDensitySeq (d : ℕ) (i : ℕ) (x : Euc d) : ℝ :=
   (1 - ((i : ℝ) + 2)⁻¹) * tentProbDensity d x +
     ((i : ℝ) + 2)⁻¹ * tentProbDensity d (x - WithLp.toLp 2 (fun _ : Fin d ↦ (2 : ℝ)))
@@ -341,6 +345,7 @@ theorem exists_inhomogeneous_wireless_regression_witness {d : ℕ} (hd : 0 < d) 
 
 /-- Symmetric Rademacher noise measure `(1 / 2) δ_{-1} + (1 / 2) δ_{1}` on `ℝ`, having amplitude
 bound `1`, mean `0`, and variance `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rademacherNoise : Measure ℝ :=
   (2 : ℝ≥0∞)⁻¹ • Measure.dirac (-1 : ℝ) + (2 : ℝ≥0∞)⁻¹ • Measure.dirac (1 : ℝ)
 
@@ -383,14 +388,13 @@ theorem isBoundedZeroMeanNoise_rademacherNoise :
     norm_num
   exact isBoundedZeroMeanNoise_iff.mpr ⟨hprob, hae, hint_id, hint_sq⟩
 
-/-- **Inhomogeneous noisy regression witness**: in every positive dimension `d > 0`, for `r₀ > 0`
-and `δ > 2`, there exist pairwise-distinct inhomogeneous probability densities `f_i` converging
-uniformly in Cesàro mean to `fLim`, a non-constant bounded uniformly continuous regression
-function `h` (`wirelessPathLossProfile r₀ δ`), and bounded zero-mean noise `ν` with strictly
-positive amplitude `C = 1` and variance `σSq = 1` such that `regAvgMSE` of
+/-- **Inhomogeneous noisy regression witness**: in every positive dimension `d > 0`, there exist
+pairwise-distinct inhomogeneous probability densities `f_i` converging uniformly in Cesàro mean to
+`fLim`, a non-constant bounded uniformly continuous regression function `h`
+(`wirelessPathLossProfile 1 3`), and bounded zero-mean noise `ν` with strictly positive amplitude
+`C = 1` and variance `σSq = 1` such that `regAvgMSE` of
 `knnUniversalRegressor d canonicalKnnCount` converges to `1`. -/
-theorem exists_inhomogeneous_noisy_regression_witness {d : ℕ} (hd : 0 < d) {r₀ δ : ℝ}
-    (hr₀ : 0 < r₀) (hδ : 2 < δ) :
+theorem exists_inhomogeneous_noisy_regression_witness {d : ℕ} (hd : 0 < d) :
     ∃ (f : ℕ → Euc d → ℝ) (fLim h : Euc d → ℝ) (ν : ℕ → Measure ℝ) (M C σSq : ℝ),
       (∀ i, IsProbDensityOn volume (f i)) ∧ (∀ i j, i ≠ j → f i ≠ f j) ∧
       IsProbDensityOn volume fLim ∧ UniformContinuous fLim ∧
@@ -398,26 +402,26 @@ theorem exists_inhomogeneous_noisy_regression_witness {d : ℕ} (hd : 0 < d) {r�
       (∃ x y, h x ≠ h y) ∧ 0 < C ∧ 0 < σSq ∧
       (∀ i, IsBoundedZeroMeanNoise (ν i) C σSq) ∧
       Tendsto (regAvgMSE (knnUniversalRegressor d canonicalKnnCount) f h ν) atTop (𝓝 σSq) := by
-  refine ⟨inhomTentDensitySeq d, tentProbDensity d, wirelessPathLossProfile r₀ δ,
-    fun _ ↦ rademacherNoise, (r₀ ^ 2) ^ (-δ / 2), 1, 1,
+  refine ⟨inhomTentDensitySeq d, tentProbDensity d, wirelessPathLossProfile 1 3,
+    fun _ ↦ rademacherNoise, ((1 : ℝ) ^ 2) ^ (-(3 : ℝ) / 2), 1, 1,
     isProbDensityOn_inhomTentDensitySeq d, fun _ _ hij ↦ inhomTentDensitySeq_ne_of_ne hd hij,
     isProbDensityOn_tentProbDensity d, uniformContinuous_tentProbDensity d,
     hasUniformCesaroConvergence_inhomTentDensitySeq d,
-    uniformContinuous_wirelessPathLossProfile hr₀ (by linarith),
-    abs_wirelessPathLossProfile_le hr₀ (by linarith), ?_, zero_lt_one, zero_lt_one,
+    uniformContinuous_wirelessPathLossProfile zero_lt_one (by norm_num),
+    abs_wirelessPathLossProfile_le zero_lt_one (by norm_num), ?_, zero_lt_one, zero_lt_one,
     fun _ ↦ isBoundedZeroMeanNoise_rademacherNoise,
     tendsto_regAvgMSE_knnUniversalRegressor hd (isProbDensityOn_inhomTentDensitySeq d)
       (isProbDensityOn_tentProbDensity d) (uniformContinuous_tentProbDensity d)
       (hasUniformCesaroConvergence_inhomTentDensitySeq d)
-      (uniformContinuous_wirelessPathLossProfile hr₀ (by linarith))
-      (abs_wirelessPathLossProfile_le hr₀ (by linarith))
+      (uniformContinuous_wirelessPathLossProfile zero_lt_one (by norm_num))
+      (abs_wirelessPathLossProfile_le zero_lt_one (by norm_num))
       (fun _ ↦ isBoundedZeroMeanNoise_rademacherNoise)⟩
   let y : Euc d := WithLp.toLp 2 (fun _ : Fin d ↦ (1 : ℝ))
   have hy_norm : 1 ≤ ‖y‖ := by simpa [y] using PiLp.norm_apply_le (p := 2) y ⟨0, hd⟩
   refine ⟨0, y, ne_of_gt ?_⟩
   rw [wirelessPathLossProfile_apply, wirelessPathLossProfile_apply, norm_zero, zero_pow two_ne_zero,
     zero_add]
-  exact Real.rpow_lt_rpow_of_neg (sq_pos_of_pos hr₀) (by nlinarith) (by linarith)
+  exact Real.rpow_lt_rpow_of_neg (sq_pos_of_pos zero_lt_one) (by nlinarith) (by norm_num)
 
 end WirelessApplications
 

@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2404_01730.MemorylessTypes
+public import Papers.arxiv_2404_01730.BestOfNTypeConvergence
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 
@@ -19,14 +19,12 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 Formal counterexamples on Example 1 (`ternaryRefPMF`, `ternaryAlignPMF` on $\mathrm{Fin}\,3$
 with margin $\zeta = 1/10$), standing-hypothesis non-vacuity witness, and sharp regime repairs for
-two statement-level nuances in `main.tex` (`arXiv:2404.01730v1`),
+statement-level nuances in `main.tex` (`arXiv:2404.01730v1`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Upper KL-budget range for $\alpha(\delta)$ (`main.tex:373, 546, 988, 998, 1024`)**:
-   Lemma `\label{lemma:solution_to_KL_RL}`, Lemma `\label{lemma:solution_to_KL_RL_iid}`,
-   Lemma `\label{lemma:type_convergence}`, Lemma `\label{cor:same_reward}`, and Theorem
-   `\label{thm:kl_divergence}` write $\delta \in [0, \log(1/\zeta)]$ (or $\Delta \ge 0$ in
-   `main.tex:373`) and define $\alpha(\delta) \ge 0$ via
+   Lemma 1, Lemma 4, Lemma 7, Lemma 8, and Theorem 2 write $\delta \in [0, \log(1/\zeta)]$ (or
+   $\Delta \ge 0$ in `main.tex:373`) and define $\alpha(\delta) \ge 0$ via
    $D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p) = \delta$. Because
    $\sup_{\alpha \ge 0} D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p) = -\log p(k_{\max}) <
    \log(1/\zeta)$ for $K \ge 2$,
@@ -35,13 +33,17 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
    $\zeta = 1/10$), $\delta = 2 \in [0, \log(1/\zeta)]$ has no solution $\alpha \ge 0$.
    The sharp repair restricts $\alpha(\delta)$ to $\delta \in [0, -\log p(k_{\max}))$, while for
    $\delta \ge -\log p(k_{\max})$ the unique optimal aligned distribution is the point mass
-   $\delta_{k_{\max}}^{\otimes m}$.
+   $\delta_{k_{\max}}^{\otimes m}$. Under this exact optimal model $\phi_\delta$, Lemma 7 and
+   Lemma 8 hold for **all** $\delta \ge 0$ (including $[0, \log(1/\zeta)]$), whereas Theorem 2
+   holds on $[0, -\log p(k_{\max}))$ and diverges to $+\infty$ for $\delta \ge -\log p(k_{\max})$
+   (`klDiv_bestOfNPMF_saturated_eq_top`, `counterexample_theorem2_saturated_klDiv`) because
+   $\pi_{N(m)}^m$ retains full support while $\delta_{k_{\max}}^{\otimes m}$ has singleton support.
 
 2. **Coordinate collision of $\phi_\delta = T(q, p, \alpha(\delta))$ in $\mathcal{S}^K_\zeta$
    (`main.tex:531`)**:
-   Lemma `\label{lemma:solution_to_KL_RL_iid}` states that $\phi_\delta^m$ satisfies Assumption 1
-   (`InSimplexInterior ζ`), which requires pairwise distinct symbol probabilities
-   ($\phi_\delta(k) \ne \phi_\delta(k')$ for $k \ne k'$) in addition to $\phi_\delta(k) > \zeta$.
+   Lemma 4 states that $\phi_\delta^m$ satisfies Assumption 1 (`InSimplexInterior ζ`), which
+   requires pairwise distinct symbol probabilities ($\phi_\delta(k) \ne \phi_\delta(k')$ for
+   $k \ne k'$) in addition to $\phi_\delta(k) > \zeta$.
    On Example 1 at $\alpha^* = \log(3/2) / \log 6 > 0$, we have
    $0 < \delta^* = D_{\mathrm{KL}}(T(q, p, \alpha^*) \Vert p) < \log 5 < \log 10$, yet
    $\phi_{\delta^*}(0) = \phi_{\delta^*}(1)$, so $\phi_{\delta^*} \notin \mathcal{S}^3_{1/10}$.
@@ -55,6 +57,8 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 - `Papers.arxiv_2404_01730.counterexample_klBudget_upperBound`
 - `Papers.arxiv_2404_01730.sharpRepair_klBudget_regime`
 - `Papers.arxiv_2404_01730.sharpRepair_klBudget_regime_general`
+- `Papers.arxiv_2404_01730.klDiv_bestOfNPMF_saturated_eq_top`,
+  `Papers.arxiv_2404_01730.counterexample_theorem2_saturated_klDiv`
 - `Papers.arxiv_2404_01730.collisionTiltParam`,
   `Papers.arxiv_2404_01730.collisionTiltedPMF`,
   `Papers.arxiv_2404_01730.collisionKLBudget`
@@ -64,19 +68,18 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 ## Source correspondence
 
 - `main.tex` (`arXiv:2404.01730v1`):
-  - Assumption `\label{assump:memoryless}` (`main.tex:467-472`): `InSimplexInterior`,
-    `standingHypotheses_nonvacuous`.
-  - Lemma `\label{lemma:solution_to_KL_RL_iid}` (`main.tex:529-556`):
+  - Assumption 1 (`main.tex:467-472`): `InSimplexInterior`, `standingHypotheses_nonvacuous`.
+  - Lemma 4 (`main.tex:529-556`):
     `counterexample_klBudget_upperBound`, `sharpRepair_klBudget_regime`,
     `sharpRepair_klBudget_regime_general`, `counterexample_tilted_simplexInterior`,
     `sharpRepair_tilted_openSimplex`.
   - Example 1 (ternary memoryless source, `main.tex:569-571`): `ternaryRefPMF`,
     `ternaryAlignPMF`.
-  - Lemma `\label{lemma:type_convergence}` (`main.tex:986-992`),
-    Lemma `\label{cor:same_reward}` (`main.tex:996-1003`),
-    Theorem `\label{thm:kl_divergence}` (`main.tex:1021-1028`):
+  - Lemma 7 (`main.tex:986-992`), Lemma 8 (`main.tex:996-1003`),
+    Theorem 2 (`main.tex:1021-1028`):
     `counterexample_klBudget_upperBound`, `sharpRepair_klBudget_regime`,
-    `sharpRepair_klBudget_regime_general`.
+    `sharpRepair_klBudget_regime_general`, `klDiv_bestOfNPMF_saturated_eq_top`,
+    `counterexample_theorem2_saturated_klDiv`.
 -/
 
 public section
@@ -236,7 +239,8 @@ theorem sharpRepair_klBudget_regime_general {K : ℕ} [NeZero K] (hK : 2 ≤ K) 
             ψ = pmfPi m (PMF.pure kmax)) := by
   have hp0 := hp.apply_ne_zero
   have hq0 := hq.apply_ne_zero
-  refine ⟨fun δ hδ ↦ ?_, fun δ hδ ↦ ⟨?_, fun m hm ↦ ?_⟩⟩
+  refine ⟨fun δ hδ ↦ ?_,
+    fun δ hδ ↦ ⟨?_, fun m _ ↦ pure_kmax_isOptimalKLAligned_iid_of_ge hp hq kmax hkmax hδ m⟩⟩
   · obtain ⟨α, ⟨hα0, hα_eq⟩, hα_uniq⟩ :=
       existsUnique_tiltParameter hp0 hq0 kmax hkmax hδ.1 hδ.2
     refine ⟨α, ⟨hα0, hα_eq, fun m ↦ ?_⟩, fun β ⟨hβ0, hβ_eq, _⟩ ↦ hα_uniq β ⟨hβ0, hβ_eq⟩⟩
@@ -249,57 +253,6 @@ theorem sharpRepair_klBudget_regime_general {K : ℕ} [NeZero K] (hK : 2 ≤ K) 
     have hlt :=
       realKL_mismatchedTilt_lt_neg_log_max (by simpa using hK) hp0 hq0 kmax hkmax hα0
     linarith
-  · let y0 : Fin m → Fin K := fun _ ↦ kmax
-    have hpi_pure : pmfPi m (PMF.pure kmax) = PMF.pure y0 := by
-      ext y
-      have heq : (pmfPi m (PMF.pure kmax) y).toReal = (PMF.pure y0 y).toReal := by
-        rw [pmfPi_apply_toReal]
-        by_cases hy : y = y0
-        · subst hy; simp [y0]
-        · have hex : ∃ i : Fin m, y i ≠ kmax := by
-            by_contra hall; push Not at hall; exact hy (funext hall)
-          obtain ⟨i0, hi0⟩ := hex
-          have hprod0 : ∏ i : Fin m, (PMF.pure kmax (y i)).toReal = 0 :=
-            Finset.prod_eq_zero (Finset.mem_univ i0) (by simp [PMF.pure_apply, hi0])
-          rw [hprod0]; simp [PMF.pure_apply, hy]
-      exact (ENNReal.toReal_eq_toReal_iff'
-        ((pmfPi m (PMF.pure kmax)).apply_ne_top y) ((PMF.pure y0).apply_ne_top y)).mp heq
-    have hpi_argmax : ∀ y : Fin m → Fin K, y ≠ y0 →
-        (pmfPi m q y).toReal < (pmfPi m q y0).toReal := by
-      intro y hy
-      rw [pmfPi_apply_toReal, pmfPi_apply_toReal]
-      have hex : ∃ i : Fin m, y i ≠ kmax := by
-        by_contra hall; push Not at hall; exact hy (funext hall)
-      obtain ⟨i0, hi0⟩ := hex
-      rw [← Finset.mul_prod_erase Finset.univ (fun i : Fin m ↦ (q (y i)).toReal)
-          (Finset.mem_univ i0),
-        ← Finset.mul_prod_erase Finset.univ (fun i : Fin m ↦ (q (y0 i)).toReal)
-          (Finset.mem_univ i0)]
-      have h0_lt : (q (y i0)).toReal < (q (y0 i0)).toReal := hkmax (y i0) hi0
-      have hrest_pos : 0 < ∏ i ∈ Finset.univ.erase i0, (q (y i)).toReal :=
-        Finset.prod_pos fun i _ ↦ hq.apply_toReal_pos (y i)
-      have hrest_le : ∏ i ∈ Finset.univ.erase i0, (q (y i)).toReal ≤
-          ∏ i ∈ Finset.univ.erase i0, (q (y0 i)).toReal := by
-        induction Finset.univ.erase i0 using Finset.induction_on with
-        | empty => simp
-        | insert j s hj ih =>
-          rw [Finset.prod_insert hj, Finset.prod_insert hj]
-          have hj_le : (q (y j)).toReal ≤ (q (y0 j)).toReal := by
-            rcases eq_or_ne (y j) kmax with h0 | hne
-            · simp [y0, h0]
-            · exact (hkmax (y j) hne).le
-          exact mul_le_mul hj_le ih (Finset.prod_nonneg fun i _ ↦ ENNReal.toReal_nonneg)
-            ENNReal.toReal_nonneg
-      have hy0_nn : 0 ≤ (q (y i0)).toReal := ENNReal.toReal_nonneg
-      nlinarith
-    have hpi_budget : -Real.log (pmfPi m p y0).toReal ≤ (m : ℝ) * δ := by
-      rw [pmfPi_apply_toReal]
-      simp only [y0, Finset.prod_const, Finset.card_univ, Fintype.card_fin, Real.log_pow]
-      have hm_nonneg : (0 : ℝ) ≤ m := Nat.cast_nonneg m
-      nlinarith
-    rw [hpi_pure]
-    exact pure_ymax_isOptimalKLAligned_of_ge (pmfPi_apply_ne_zero m hp0)
-      (pmfPi_apply_ne_zero m hq0) y0 hpi_argmax hpi_budget
 
 /-- **Sharp repair for Counterexample 1 (Example 1 specialization)**:
 On Example 1 ($p = (1/5, 3/10, 1/2)$, $q = (2/3, 1/9, 2/9)$), $\alpha(\delta) \ge 0$ exists
@@ -337,6 +290,65 @@ theorem sharpRepair_klBudget_regime :
   have hbg : β = γ := (hα₀_uniq β ⟨hβ0, hβ_eq⟩).trans (hα₀_uniq γ ⟨hγ0, hγ_eq⟩).symm
   rw [hbg]
   exact ⟨hopt, huniq⟩
+
+/-- Saturated-regime divergence of Theorem 2 (`thm:kl_divergence`, `main.tex:1021-1028`):
+whenever `2 ≤ K` and `1 ≤ m`, the best-of-$N(m)$ distribution $\pi_{N(m)}^m$ has full support
+while the optimal KL-aligned model for $\delta \ge -\log p(k_{\max})$ is the point mass
+$\delta_{k_{\max}}^{\otimes m}$, so
+$D_{\mathrm{KL}}(\pi_{N(m)}^m \Vert \delta_{k_{\max}}^{\otimes m}) = \top$. -/
+theorem klDiv_bestOfNPMF_saturated_eq_top {K : ℕ} (hK : 2 ≤ K) {ζ : ℝ}
+    {p : PMF (Fin K)} (hp : InSimplexInterior ζ p) (q : PMF (Fin K)) (kmax : Fin K)
+    (δ : ℝ) {m : ℕ} (hm : 1 ≤ m) :
+    klDiv (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m)).toMeasure
+      (pmfPi m (PMF.pure kmax)).toMeasure = ⊤ := by
+  classical
+  refine InformationTheory.klDiv_of_not_ac fun hac ↦ ?_
+  have hex_k : ∃ k₀ : Fin K, k₀ ≠ kmax := by
+    by_contra hall
+    push Not at hall
+    have hcard : Fintype.card (Fin K) ≤ 1 := Fintype.card_le_one_iff_subsingleton.mpr
+      ⟨fun a b ↦ (hall a).trans (hall b).symm⟩
+    rw [Fintype.card_fin] at hcard
+    omega
+  obtain ⟨k₀, hk₀⟩ := hex_k
+  let y₀ : Fin m → Fin K := fun _ ↦ k₀
+  have hν0 : (pmfPi m (PMF.pure kmax)).toMeasure {y₀} = 0 := by
+    rw [PMF.toMeasure_apply_singleton _ y₀ (measurableSet_singleton y₀), pmfPi_apply]
+    have i₀ : Fin m := ⟨0, by omega⟩
+    exact Finset.prod_eq_zero (Finset.mem_univ i₀) (by simp [PMF.pure_apply, y₀, hk₀])
+  have hμ0 : (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p)
+      (seqReward q m)).toMeasure {y₀} = 0 :=
+    hac hν0
+  rw [PMF.toMeasure_apply_singleton _ y₀ (measurableSet_singleton y₀)] at hμ0
+  exact bestOfNPMF_apply_ne_zero (one_le_bestOfNSampleCount δ m)
+    (pmfPi_apply_ne_zero m hp.apply_ne_zero) (seqReward q m) y₀ hμ0
+
+/-- **Counterexample for Theorem 2 on $\delta \in [-\log p(k_{\max}), \log(1/\zeta)]
+(`main.tex:1024`)**: on Example 1 ($p = (1/5, 3/10, 1/2)$, $q = (2/3, 1/9, 2/9)$, $\zeta = 1/10$),
+$\delta = 2$ lies inside $[0, \log(1/\zeta)] = [0, \log 10]$, and for every $m \ge 1$ the unique
+optimal KL-aligned model at budget $m \delta$ is $\delta_0^{\otimes m}$, yet
+$D_{\mathrm{KL}}(\pi_{N(m)}^m \Vert \delta_0^{\otimes m}) = \top \ne 0$. -/
+theorem counterexample_theorem2_saturated_klDiv :
+    InSimplexInterior (1 / 10) ternaryRefPMF ∧
+    InSimplexInterior (1 / 10) ternaryAlignPMF ∧
+    (2 : ℝ) ∈ Set.Icc (0 : ℝ) (Real.log (1 / (1 / 10 : ℝ))) ∧
+    ∀ m : ℕ, 1 ≤ m →
+      IsOptimalKLAligned (pmfPi m ternaryRefPMF) (pmfPi m ternaryAlignPMF)
+        (pmfPi m (PMF.pure 0)) ((m : ℝ) * 2) ∧
+      (∀ ψ : PMF (Fin m → Fin 3),
+        IsOptimalKLAligned (pmfPi m ternaryRefPMF) (pmfPi m ternaryAlignPMF)
+          ψ ((m : ℝ) * 2) → ψ = pmfPi m (PMF.pure 0)) ∧
+      klDiv (bestOfNPMF (one_le_bestOfNSampleCount 2 m) (pmfPi m ternaryRefPMF)
+        (seqReward ternaryAlignPMF m)).toMeasure (pmfPi m (PMF.pure 0)).toMeasure = ⊤ := by
+  have h2_ge : -Real.log (ternaryRefPMF 0).toReal ≤ (2 : ℝ) := by
+    rw [neg_log_ternaryRefPMF_zero]
+    exact log_five_lt_two_and_two_lt_log_ten.1.le
+  have hrep := sharpRepair_klBudget_regime.2 2 h2_ge
+  refine ⟨ternaryRefPMF_inSimplexInterior, ternaryAlignPMF_inSimplexInterior,
+    ⟨by norm_num, log_five_lt_two_and_two_lt_log_ten.2.le⟩, fun m hm ↦ ?_⟩
+  exact ⟨(hrep.2 m hm).1, (hrep.2 m hm).2,
+    klDiv_bestOfNPMF_saturated_eq_top (by decide : 2 ≤ 3) ternaryRefPMF_inSimplexInterior
+      ternaryAlignPMF 0 2 hm⟩
 
 end KLBudgetUpperBound
 

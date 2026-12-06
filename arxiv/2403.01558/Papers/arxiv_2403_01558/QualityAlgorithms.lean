@@ -31,9 +31,11 @@ Specifically, for any target delivery time `T_tar ≥ T_MAN` and integer cache r
 we formalize all three quality allocation algorithms and their analytical guarantees:
 1. **Section V-A (Proportional Fairness Optimization, Equations (18)–(19) & Iterative Refinement)**:
    `propFairCandidate`, `propFairMultiplier`, `propFairProfile`, feasibility
-   (`propFairProfile_feasible`), multiplier optimality (`propFairMultiplier_optimal`), and one
-   iterative water-filling step (`propFairWaterfillStep`, `propFairWaterfillStep_ge`,
-   `propFairWaterfillStep_feasible`).
+   (`propFairProfile_feasible`), multiplier optimality (`propFairMultiplier_optimal`),
+   single-step water-filling refinement (`propFairWaterfillStep`, `propFairWaterfillStep_ge`,
+   `propFairWaterfillStep_feasible`), and `K`-step iterated water-filling (`propFairWaterfillIter`,
+   `propFairWaterfillIter_feasible`, `propFairWaterfillIter_optimal_quality`,
+   `propFairWaterfillIter_optimal_multiplier`).
 2. **Section V-B (Max-Min Optimization for General `T_tar`, Equations (20)–(21))**:
    `maxMinGeneralScalar`, `maxMinGeneralProfile`, feasibility
    (`maxMinGeneralProfile_feasible`), and worst-user optimality (`maxMinGeneralProfile_optimal`).
@@ -86,6 +88,7 @@ private theorem baselineQuality_isPositive {K : ℕ} (ch : ChannelParams K) :
 
 /-- Per-constraint proportional fairness scaling candidate `β_k` for user `k`
 (Section V-A, Equations (18)–(19)). -/
+@[nolint defsWithUnderscore]
 noncomputable def propFairCandidate (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ)
     (k : Fin K) : ℝ :=
   (ch.α k * T_tar * (Nat.choose K t : ℝ)) / cumulLoad K t (baselineQuality ch) k
@@ -97,6 +100,7 @@ theorem propFairCandidate_def (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ) (
   rfl
 
 /-- Proportional fairness multiplier `β = min_k β_k` (Section V-A, Equations (18)–(19)). -/
+@[nolint defsWithUnderscore]
 noncomputable def propFairMultiplier (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ)
     [NeZero K] : ℝ :=
   Finset.inf' Finset.univ Finset.univ_nonempty (propFairCandidate K t ch T_tar)
@@ -126,6 +130,7 @@ theorem one_le_propFairMultiplier {K t : ℕ} (ht : t < K) (ch : ChannelParams K
 
 /-- Proportionally fair quality profile `Q_k = min {β · α_k, 1}` (Section V-A,
 Equations (18)–(19)). -/
+@[nolint defsWithUnderscore]
 noncomputable def propFairProfile (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ) [NeZero K]
     (ht : t < K) (hT : tMAN K t ≤ T_tar) : QualityProfile K :=
   scaledFairQuality ch (propFairMultiplier K t ch T_tar)
@@ -254,6 +259,7 @@ private noncomputable def waterfillActiveSet (K t : ℕ) (ch : ChannelParams K)
 
 /-- Updated scaling multiplier `β` in one iterative water-filling refinement step
 (Section V-A, Note). -/
+@[nolint defsWithUnderscore]
 noncomputable def propFairWaterfillMultiplier (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ)
     (Q_prev : QualityProfile K) : ℝ :=
   if hS : (waterfillActiveSet K t ch Q_prev).Nonempty then
@@ -272,6 +278,7 @@ private theorem propFairWaterfillMultiplier_nonneg (K t : ℕ) (ch : ChannelPara
 /-- One iterative water-filling refinement step from the Note in Section V-A: users already
 saturated at `Q_prev.Q k = 1` remain frozen at `1`, while unsaturated users are re-scaled to
 `max (Q_prev.Q k) (min (β_new * α_k) 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def propFairWaterfillStep (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ)
     (Q_prev : QualityProfile K) : QualityProfile K where
   Q k :=
@@ -292,7 +299,7 @@ theorem propFairWaterfillStep_Q (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ)
       max (Q_prev.Q k)
         (min (propFairWaterfillMultiplier K t ch T_tar Q_prev * ch.α k) 1) := by
   unfold propFairWaterfillStep
-  rfl
+  exact show max (Q_prev.Q k) _ = _ from rfl
 
 /-- **Section V-A (Note) Monotonicity**: One water-filling refinement step never decreases any
 user's quality (`Q_prev.Q k ≤ (propFairWaterfillStep ... Q_prev).Q k`). -/
@@ -439,10 +446,437 @@ theorem propFairWaterfillStep_feasible {K t : ℕ} (ht : t < K) (ch : ChannelPar
     rw [hload_eq]
     linarith
 
+private noncomputable def propFairWaterfillProfileSeq (K t : ℕ) (ch : ChannelParams K)
+    (T_tar : ℝ) [NeZero K] (ht : t < K) (hT : tMAN K t ≤ T_tar) : ℕ → QualityProfile K
+  | 0 => propFairProfile K t ch T_tar ht hT
+  | m + 1 =>
+    propFairWaterfillStep K t ch T_tar (propFairWaterfillProfileSeq K t ch T_tar ht hT m)
+
+private noncomputable def propFairWaterfillBetaSeq (K t : ℕ) (ch : ChannelParams K)
+    (T_tar : ℝ) [NeZero K] (ht : t < K) (hT : tMAN K t ≤ T_tar) : ℕ → ℝ
+  | 0 => propFairMultiplier K t ch T_tar
+  | m + 1 =>
+    let Qm := propFairWaterfillProfileSeq K t ch T_tar ht hT m
+    if (waterfillActiveSet K t ch Qm).Nonempty then
+      propFairWaterfillMultiplier K t ch T_tar Qm
+    else
+      propFairWaterfillBetaSeq K t ch T_tar ht hT m
+
+private theorem waterfillActiveSet_empty_iff {K t : ℕ} (ht : t < K) (ch : ChannelParams K)
+    (Q : QualityProfile K) :
+    ¬ (waterfillActiveSet K t ch Q).Nonempty ↔ ∀ k : Fin K, Q.Q k = 1 := by
+  constructor
+  · intro hemp k
+    by_contra hne
+    have hlt : Q.Q k < 1 := lt_of_le_of_ne (Q.Q_le_one k) hne
+    have hmem : k ∈ waterfillActiveSet K t ch Q := by
+      rw [waterfillActiveSet, Finset.mem_filter]
+      refine ⟨Finset.mem_univ k, ?_⟩
+      rw [waterfillUnsatLoad]
+      refine Finset.sum_pos' (fun j _ => ?_) ⟨k.1, Finset.mem_range.mpr (by omega), ?_⟩
+      · split_ifs
+        · exact mul_nonneg (le_of_lt (ch.α_pos _)) (Nat.cast_nonneg _)
+        · exact le_rfl
+        · exact le_rfl
+      · rw [dite_eq_left k.2, ite_eq_left hlt]
+        have hidx : K - (k.1 + 1) + k.1 = K - 1 := by omega
+        rw [hidx]
+        exact mul_pos (ch.α_pos k) (Nat.cast_pos.mpr (Nat.choose_pos (by omega)))
+    exact hemp ⟨k, hmem⟩
+  · intro hall ⟨w, hw⟩
+    rw [waterfillActiveSet, Finset.mem_filter] at hw
+    have hzero : waterfillUnsatLoad K t ch Q w = 0 := by
+      rw [waterfillUnsatLoad]
+      refine Finset.sum_eq_zero fun j _ => ?_
+      split_ifs with hj hlt
+      · exfalso
+        linarith [hall ⟨j, hj⟩]
+      · rfl
+      · rfl
+    linarith [hw.2]
+
+private theorem propFairWaterfillSeq_invariants {K t : ℕ} (ht : t < K) (ch : ChannelParams K)
+    {T_tar : ℝ} (hT : tMAN K t ≤ T_tar) [NeZero K] :
+    ∀ m : ℕ,
+      1 ≤ propFairWaterfillBetaSeq K t ch T_tar ht hT m ∧
+        (∀ k : Fin K,
+          (propFairWaterfillProfileSeq K t ch T_tar ht hT m).Q k =
+            min (propFairWaterfillBetaSeq K t ch T_tar ht hT m * ch.α k) 1) ∧
+        deliveryTime K t ch (propFairWaterfillProfileSeq K t ch T_tar ht hT m) ≤ T_tar := by
+  intro m
+  induction m with
+  | zero =>
+    refine ⟨one_le_propFairMultiplier ht ch hT, fun k => ?_, propFairProfile_feasible ht ch hT⟩
+    exact propFairProfile_Q K t ch T_tar ht hT k
+  | succ m ih =>
+    obtain ⟨hβm, hQm, hfeasm⟩ := ih
+    set Qm := propFairWaterfillProfileSeq K t ch T_tar ht hT m
+    set βm := propFairWaterfillBetaSeq K t ch T_tar ht hT m
+    have hprop_m : ∀ k : Fin K, Qm.Q k < 1 → Qm.Q k = βm * ch.α k := by
+      intro k hk
+      rw [hQm k] at hk ⊢
+      exact min_eq_left (le_of_lt ((min_lt_iff.mp hk).resolve_right (lt_irrefl 1)))
+    have hfeas_succ : deliveryTime K t ch (propFairWaterfillStep K t ch T_tar Qm) ≤ T_tar :=
+      propFairWaterfillStep_feasible ht ch T_tar Qm hfeasm hprop_m
+    by_cases hact : (waterfillActiveSet K t ch Qm).Nonempty
+    · have hβ_eq : propFairWaterfillBetaSeq K t ch T_tar ht hT (m + 1) =
+          propFairWaterfillMultiplier K t ch T_tar Qm := dite_eq_left hact
+      have hCt_pos : (0 : ℝ) < (Nat.choose K t : ℝ) :=
+        Nat.cast_pos.mpr (Nat.choose_pos (by omega))
+      have hβ_le : βm ≤ propFairWaterfillMultiplier K t ch T_tar Qm := by
+        rw [propFairWaterfillMultiplier, dite_eq_left hact]
+        refine le_max_of_le_right ?_
+        rw [Finset.le_inf'_iff]
+        intro u hu
+        have hu_pos : 0 < waterfillUnsatLoad K t ch Qm u := (Finset.mem_filter.mp hu).2
+        rw [waterfillCandidate, le_div_iff₀ hu_pos]
+        have hdecomp_u : cumulLoad K t Qm u =
+            waterfillSatLoad K t Qm u + βm * waterfillUnsatLoad K t ch Qm u := by
+          rw [cumulLoad_def, waterfillSatLoad, waterfillUnsatLoad, Finset.mul_sum,
+            ← Finset.sum_add_distrib]
+          refine Finset.sum_congr rfl fun j hj => ?_
+          rw [Finset.mem_range] at hj
+          rw [qualityAt_of_lt Qm (by omega), dite_eq_left (by omega), dite_eq_left (by omega)]
+          split_ifs with h1 h2 h2
+          · exfalso; linarith
+          · rw [h1, one_mul, mul_zero, add_zero]
+          · rw [zero_add, hprop_m ⟨j, by omega⟩ h2]
+            ring
+          · exact absurd (lt_of_le_of_ne (Qm.Q_le_one _) h1) h2
+        have hu_feas := (deliveryTime_le_iff.mp hfeasm) u
+        rw [div_le_iff₀ (mul_pos (ch.α_pos u) hCt_pos), hdecomp_u] at hu_feas
+        have hcomm_u : T_tar * (ch.α u * (Nat.choose K t : ℝ)) =
+            ch.α u * T_tar * (Nat.choose K t : ℝ) := by ring
+        linarith
+      have hβ_succ : 1 ≤ propFairWaterfillBetaSeq K t ch T_tar ht hT (m + 1) := by
+        rw [hβ_eq]
+        exact le_trans hβm hβ_le
+      refine ⟨hβ_succ, fun k => ?_, hfeas_succ⟩
+      rw [propFairWaterfillProfileSeq, propFairWaterfillStep_Q, hQm k, hβ_eq]
+      exact max_eq_right (min_le_min
+        (mul_le_mul_of_nonneg_right hβ_le (le_of_lt (ch.α_pos k))) le_rfl)
+    · have hβ_eq : propFairWaterfillBetaSeq K t ch T_tar ht hT (m + 1) = βm :=
+        dite_eq_right hact
+      have hall := (waterfillActiveSet_empty_iff ht ch Qm).mp hact
+      refine ⟨by rw [hβ_eq]; exact hβm, fun k => ?_, hfeas_succ⟩
+      rw [propFairWaterfillProfileSeq, propFairWaterfillStep_Q, hβ_eq, ← hQm k, hall k]
+      exact max_eq_left (min_le_right _ _)
+
+private theorem propFairWaterfillBetaSeq_mono_step {K t : ℕ} (ht : t < K) (ch : ChannelParams K)
+    {T_tar : ℝ} (hT : tMAN K t ≤ T_tar) [NeZero K] (m : ℕ) :
+    propFairWaterfillBetaSeq K t ch T_tar ht hT m ≤
+      propFairWaterfillBetaSeq K t ch T_tar ht hT (m + 1) := by
+  obtain ⟨hβm, hQm, hfeasm⟩ := propFairWaterfillSeq_invariants ht ch hT m
+  set Qm := propFairWaterfillProfileSeq K t ch T_tar ht hT m
+  set βm := propFairWaterfillBetaSeq K t ch T_tar ht hT m
+  have hprop_m : ∀ k : Fin K, Qm.Q k < 1 → Qm.Q k = βm * ch.α k := by
+    intro k hk
+    rw [hQm k] at hk ⊢
+    exact min_eq_left (le_of_lt ((min_lt_iff.mp hk).resolve_right (lt_irrefl 1)))
+  by_cases hact : (waterfillActiveSet K t ch Qm).Nonempty
+  · change βm ≤ if (waterfillActiveSet K t ch Qm).Nonempty then
+        propFairWaterfillMultiplier K t ch T_tar Qm else βm
+    rw [ite_eq_left hact, propFairWaterfillMultiplier, dite_eq_left hact]
+    refine le_max_of_le_right ?_
+    rw [Finset.le_inf'_iff]
+    intro u hu
+    have hu_pos : 0 < waterfillUnsatLoad K t ch Qm u := (Finset.mem_filter.mp hu).2
+    have hCt_pos : (0 : ℝ) < (Nat.choose K t : ℝ) :=
+      Nat.cast_pos.mpr (Nat.choose_pos (by omega))
+    rw [waterfillCandidate, le_div_iff₀ hu_pos]
+    have hdecomp_u : cumulLoad K t Qm u =
+        waterfillSatLoad K t Qm u + βm * waterfillUnsatLoad K t ch Qm u := by
+      rw [cumulLoad_def, waterfillSatLoad, waterfillUnsatLoad, Finset.mul_sum,
+        ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      rw [Finset.mem_range] at hj
+      rw [qualityAt_of_lt Qm (by omega), dite_eq_left (by omega), dite_eq_left (by omega)]
+      split_ifs with h1 h2 h2
+      · exfalso; linarith
+      · rw [h1, one_mul, mul_zero, add_zero]
+      · rw [zero_add, hprop_m ⟨j, by omega⟩ h2]
+        ring
+      · exact absurd (lt_of_le_of_ne (Qm.Q_le_one _) h1) h2
+    have hu_feas := (deliveryTime_le_iff.mp hfeasm) u
+    rw [div_le_iff₀ (mul_pos (ch.α_pos u) hCt_pos), hdecomp_u] at hu_feas
+    have hcomm_u : T_tar * (ch.α u * (Nat.choose K t : ℝ)) =
+        ch.α u * T_tar * (Nat.choose K t : ℝ) := by ring
+    linarith
+  · change βm ≤ if (waterfillActiveSet K t ch Qm).Nonempty then
+        propFairWaterfillMultiplier K t ch T_tar Qm else βm
+    rw [ite_eq_right hact]
+
+private theorem propFairWaterfillBetaSeq_mono {K t : ℕ} (ht : t < K) (ch : ChannelParams K)
+    {T_tar : ℝ} (hT : tMAN K t ≤ T_tar) [NeZero K] :
+    Monotone (propFairWaterfillBetaSeq K t ch T_tar ht hT) := by
+  intro m₁ m₂ hm
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hm
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    exact le_trans (ih (by omega))
+      (propFairWaterfillBetaSeq_mono_step ht ch hT (m₁ + d))
+
+private theorem propFairWaterfillProfileSeq_mono {K t : ℕ} (ch : ChannelParams K)
+    (T_tar : ℝ) [NeZero K] (ht : t < K) (hT : tMAN K t ≤ T_tar) :
+    ∀ {m₁ m₂ : ℕ}, m₁ ≤ m₂ → ∀ k : Fin K,
+      (propFairWaterfillProfileSeq K t ch T_tar ht hT m₁).Q k ≤
+        (propFairWaterfillProfileSeq K t ch T_tar ht hT m₂).Q k := by
+  intro m₁ m₂ hm k
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hm
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    exact le_trans (ih (by omega))
+      (propFairWaterfillStep_ge K t ch T_tar _ k)
+
+/-- Final proportional fairness scaling multiplier after `K` iterative water-filling refinement
+steps (Section V-A, Note). -/
+@[nolint defsWithUnderscore]
+noncomputable def propFairWaterfillIterMultiplier (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ)
+    [NeZero K] (ht : t < K) (hT : tMAN K t ≤ T_tar) : ℝ :=
+  propFairWaterfillBetaSeq K t ch T_tar ht hT K
+
+/-- Final proportionally fair quality profile obtained by `K` iterative water-filling refinement
+steps starting from `propFairProfile` (Section V-A, Note). -/
+@[nolint defsWithUnderscore]
+noncomputable def propFairWaterfillIter (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ) [NeZero K]
+    (ht : t < K) (hT : tMAN K t ≤ T_tar) : QualityProfile K :=
+  propFairWaterfillProfileSeq K t ch T_tar ht hT K
+
+theorem propFairWaterfillIter_ge_one {K t : ℕ} (ht : t < K) (ch : ChannelParams K)
+    {T_tar : ℝ} (hT : tMAN K t ≤ T_tar) [NeZero K] :
+    1 ≤ propFairWaterfillIterMultiplier K t ch T_tar ht hT :=
+  (propFairWaterfillSeq_invariants ht ch hT K).1
+
+theorem propFairWaterfillIter_eq_scaledFairQuality {K t : ℕ} (ht : t < K) (ch : ChannelParams K)
+    {T_tar : ℝ} (hT : tMAN K t ≤ T_tar) [NeZero K] :
+    propFairWaterfillIter K t ch T_tar ht hT =
+      scaledFairQuality ch (propFairWaterfillIterMultiplier K t ch T_tar ht hT)
+        (le_trans zero_le_one (propFairWaterfillIter_ge_one ht ch hT)) := by
+  ext k
+  rw [scaledFairQuality_Q]
+  exact (propFairWaterfillSeq_invariants ht ch hT K).2.1 k
+
+/-- **Section V-A (Note) Iterated Monotonicity**: Iterated water-filling never decreases any
+user's quality relative to the single-pass `propFairProfile`. -/
+theorem propFairWaterfillIter_ge_propFair {K t : ℕ} (ht : t < K) (ch : ChannelParams K)
+    {T_tar : ℝ} (hT : tMAN K t ≤ T_tar) [NeZero K] (k : Fin K) :
+    (propFairProfile K t ch T_tar ht hT).Q k ≤
+      (propFairWaterfillIter K t ch T_tar ht hT).Q k :=
+  propFairWaterfillProfileSeq_mono ch T_tar ht hT (Nat.zero_le K) k
+
+/-- **Section V-A (Note) Iterated Feasibility**: `propFairWaterfillIter` satisfies the target
+delivery time constraint `deliveryTime ≤ T_tar`. -/
+theorem propFairWaterfillIter_feasible {K t : ℕ} (ht : t < K) (ch : ChannelParams K)
+    {T_tar : ℝ} (hT : tMAN K t ≤ T_tar) [NeZero K] :
+    deliveryTime K t ch (propFairWaterfillIter K t ch T_tar ht hT) ≤ T_tar :=
+  (propFairWaterfillSeq_invariants ht ch hT K).2.2
+
+private theorem propFairWaterfillIter_step_le_of_unsat {K t : ℕ} (ht : t < K)
+    (ch : ChannelParams K) {T_tar : ℝ} (hT : tMAN K t ≤ T_tar) [NeZero K]
+    (hunsat_K : ∃ k : Fin K, (propFairWaterfillIter K t ch T_tar ht hT).Q k < 1) :
+    ∃ m < K, ∀ {β : ℝ} (hβ : 0 ≤ β),
+      deliveryTime K t ch (scaledFairQuality ch β hβ) ≤ T_tar →
+        β ≤ propFairWaterfillBetaSeq K t ch T_tar ht hT (m + 1) := by
+  let satSet : ℕ → Finset (Fin K) := fun m =>
+    Finset.univ.filter fun k : Fin K =>
+      (propFairWaterfillProfileSeq K t ch T_tar ht hT m).Q k = 1
+  have hsub : ∀ m, satSet m ⊆ satSet (m + 1) := by
+    intro m k hk
+    rw [Finset.mem_filter] at hk ⊢
+    refine ⟨Finset.mem_univ k, le_antisymm
+      ((propFairWaterfillProfileSeq K t ch T_tar ht hT (m + 1)).Q_le_one k) ?_⟩
+    rw [← hk.2]
+    exact propFairWaterfillStep_ge K t ch T_tar _ k
+  have hcard_lt : (satSet K).card < K := by
+    obtain ⟨k₀, hk₀⟩ := hunsat_K
+    have hssub : satSet K ⊂ (Finset.univ : Finset (Fin K)) :=
+      Finset.ssubset_iff_subset_ne.mpr ⟨Finset.filter_subset _ _, fun heq => by
+        have hmem : k₀ ∈ satSet K := by rw [heq]; exact Finset.mem_univ k₀
+        rw [Finset.mem_filter] at hmem
+        exact ne_of_lt hk₀ hmem.2⟩
+    simpa [Finset.card_univ, Fintype.card_fin] using Finset.card_lt_card hssub
+  have hex_eq : ∃ m < K, (satSet m).card = (satSet (m + 1)).card := by
+    by_contra hnone
+    push Not at hnone
+    have hgrow : ∀ n ≤ K, n ≤ (satSet n).card := by
+      intro n hn
+      induction n with
+      | zero => exact Nat.zero_le _
+      | succ n ih =>
+        have hlt : (satSet n).card < (satSet (n + 1)).card :=
+          lt_of_le_of_ne (Finset.card_le_card (hsub n)) (hnone n (by omega))
+        have ihn := ih (by omega)
+        omega
+    exact absurd (hgrow K le_rfl) (not_le_of_gt hcard_lt)
+  obtain ⟨m, hmK, hm_card⟩ := hex_eq
+  refine ⟨m, hmK, ?_⟩
+  have hset_eq : satSet m = satSet (m + 1) :=
+    Finset.eq_of_subset_of_card_le (hsub m) (le_of_eq hm_card.symm)
+  obtain ⟨hβm1, hQm, _⟩ := propFairWaterfillSeq_invariants ht ch hT m
+  obtain ⟨hβm2, hQm2, _⟩ := propFairWaterfillSeq_invariants ht ch hT (m + 1)
+  set Qm := propFairWaterfillProfileSeq K t ch T_tar ht hT m
+  set βm := propFairWaterfillBetaSeq K t ch T_tar ht hT m
+  set βm1 := propFairWaterfillBetaSeq K t ch T_tar ht hT (m + 1)
+  have hact : (waterfillActiveSet K t ch Qm).Nonempty := by
+    obtain ⟨k₀, hk₀⟩ := hunsat_K
+    have hk₀_lt : Qm.Q k₀ < 1 :=
+      lt_of_le_of_lt (propFairWaterfillProfileSeq_mono ch T_tar ht hT (Nat.le_of_lt hmK) k₀) hk₀
+    by_contra hemp
+    exact ne_of_lt hk₀_lt ((waterfillActiveSet_empty_iff ht ch Qm).mp hemp k₀)
+  have hβm1_eq : βm1 = propFairWaterfillMultiplier K t ch T_tar Qm := dite_eq_left hact
+  have hβm1_pos : 0 < βm1 := lt_of_lt_of_le zero_lt_one hβm2
+  have hinf_eq :
+      (waterfillActiveSet K t ch Qm).inf' hact (waterfillCandidate K t ch T_tar Qm) = βm1 := by
+    rw [hβm1_eq, propFairWaterfillMultiplier, dite_eq_left hact] at hβm1_pos ⊢
+    rcases le_total 0 ((waterfillActiveSet K t ch Qm).inf' hact
+        (waterfillCandidate K t ch T_tar Qm)) with hpos | hneg
+    · exact (max_eq_right hpos).symm
+    · rw [max_eq_left hneg] at hβm1_pos
+      exact absurd hβm1_pos (lt_irrefl 0)
+  obtain ⟨w, hw_mem, hw_eq⟩ := Finset.exists_mem_eq_inf' hact
+    (waterfillCandidate K t ch T_tar Qm)
+  have hcand_eq : waterfillCandidate K t ch T_tar Qm w = βm1 := by
+    rw [← hw_eq, hinf_eq]
+  have hw_pos : 0 < waterfillUnsatLoad K t ch Qm w := (Finset.mem_filter.mp hw_mem).2
+  have hCt_pos : (0 : ℝ) < (Nat.choose K t : ℝ) := Nat.cast_pos.mpr (Nat.choose_pos (by omega))
+  have htight : waterfillSatLoad K t Qm w + βm1 * waterfillUnsatLoad K t ch Qm w =
+      ch.α w * T_tar * (Nat.choose K t : ℝ) := by
+    rw [waterfillCandidate, div_eq_iff (ne_of_gt hw_pos)] at hcand_eq
+    linarith
+  have hunsat_same : ∀ j : Fin K, Qm.Q j < 1 → βm1 * ch.α j < 1 := by
+    intro j hj
+    have hj_not_sat : j ∉ satSet m := by
+      rw [Finset.mem_filter]
+      intro hmem
+      linarith [hmem.2]
+    rw [hset_eq, Finset.mem_filter] at hj_not_sat
+    have hj_lt2 : (propFairWaterfillProfileSeq K t ch T_tar ht hT (m + 1)).Q j < 1 :=
+      lt_of_le_of_ne ((propFairWaterfillProfileSeq K t ch T_tar ht hT (m + 1)).Q_le_one j)
+        (fun h => hj_not_sat ⟨Finset.mem_univ j, h⟩)
+    rw [hQm2 j] at hj_lt2
+    exact (min_lt_iff.mp hj_lt2).resolve_right (lt_irrefl 1)
+  intro β hβ hfeas
+  by_contra hgt
+  push Not at hgt
+  have hterm_ge : ∀ j ∈ Finset.range (w.1 + 1),
+      (if hj : j < K then
+        if Qm.Q ⟨j, hj⟩ = 1 then (Nat.choose (K - (w.1 + 1) + j) t : ℝ) else 0
+      else 0) +
+      βm1 * (if hj : j < K then
+        if Qm.Q ⟨j, hj⟩ < 1 then ch.α ⟨j, hj⟩ * (Nat.choose (K - (w.1 + 1) + j) t : ℝ) else 0
+      else 0) ≤
+      qualityAt (scaledFairQuality ch β hβ) j * (Nat.choose (K - (w.1 + 1) + j) t : ℝ) := by
+    intro j hj
+    rw [Finset.mem_range] at hj
+    have hjK : j < K := by omega
+    rw [dite_eq_left hjK, qualityAt_of_lt _ hjK, scaledFairQuality_Q]
+    split_ifs with h1 h2 h2
+    · exfalso; linarith
+    · have hmin1 : 1 ≤ βm * ch.α ⟨j, hjK⟩ := by
+        have hq := hQm ⟨j, hjK⟩
+        rw [h1] at hq
+        exact (le_min_iff.mp (by rw [← hq])).1
+      have hβ_ge1 : 1 ≤ β * ch.α ⟨j, hjK⟩ := by
+        have hβm_le : βm ≤ βm1 := propFairWaterfillBetaSeq_mono_step ht ch hT m
+        nlinarith [ch.α_pos ⟨j, hjK⟩]
+      rw [min_eq_right hβ_ge1, one_mul, mul_zero, add_zero]
+    · rw [zero_add]
+      have hlt1 : βm1 * ch.α ⟨j, hjK⟩ < 1 := hunsat_same ⟨j, hjK⟩ h2
+      have hle_min : βm1 * ch.α ⟨j, hjK⟩ ≤ min (β * ch.α ⟨j, hjK⟩) 1 :=
+        le_min (mul_le_mul_of_nonneg_right (le_of_lt hgt) (le_of_lt (ch.α_pos _))) (le_of_lt hlt1)
+      have hmul := mul_le_mul_of_nonneg_right hle_min
+        (Nat.cast_nonneg (Nat.choose (K - (w.1 + 1) + j) t))
+      linarith
+    · exact absurd (lt_of_le_of_ne (Qm.Q_le_one _) h1) h2
+  have hex_strict : ∃ j₀ ∈ Finset.range (w.1 + 1),
+      (if hj : j₀ < K then
+        if Qm.Q ⟨j₀, hj⟩ = 1 then (Nat.choose (K - (w.1 + 1) + j₀) t : ℝ) else 0
+      else 0) +
+      βm1 * (if hj : j₀ < K then
+        if Qm.Q ⟨j₀, hj⟩ < 1 then ch.α ⟨j₀, hj⟩ * (Nat.choose (K - (w.1 + 1) + j₀) t : ℝ) else 0
+      else 0) <
+      qualityAt (scaledFairQuality ch β hβ) j₀ * (Nat.choose (K - (w.1 + 1) + j₀) t : ℝ) := by
+    by_contra hnone
+    push Not at hnone
+    have hzero_u : waterfillUnsatLoad K t ch Qm w = 0 := by
+      rw [waterfillUnsatLoad]
+      refine Finset.sum_eq_zero fun j hj => ?_
+      rw [Finset.mem_range] at hj
+      have hjK : j < K := by omega
+      rw [dite_eq_left hjK]
+      split_ifs with hlt
+      · by_contra hne_zero
+        have hpos_term : 0 < ch.α ⟨j, hjK⟩ * (Nat.choose (K - (w.1 + 1) + j) t : ℝ) :=
+          lt_of_le_of_ne (mul_nonneg (le_of_lt (ch.α_pos _)) (Nat.cast_nonneg _)) (Ne.symm hne_zero)
+        have hch_pos : (0 : ℝ) < (Nat.choose (K - (w.1 + 1) + j) t : ℝ) := by
+          by_contra hle0
+          have h0 : (Nat.choose (K - (w.1 + 1) + j) t : ℝ) = 0 :=
+            le_antisymm (le_of_not_gt hle0) (Nat.cast_nonneg _)
+          rw [h0, mul_zero] at hpos_term
+          exact lt_irrefl 0 hpos_term
+        have hlt1 : βm1 * ch.α ⟨j, hjK⟩ < 1 := hunsat_same ⟨j, hjK⟩ hlt
+        have hlt_min : βm1 * ch.α ⟨j, hjK⟩ < min (β * ch.α ⟨j, hjK⟩) 1 :=
+          lt_min (mul_lt_mul_of_pos_right hgt (ch.α_pos _)) hlt1
+        have hstrict := mul_lt_mul_of_pos_right hlt_min hch_pos
+        have hne1 : Qm.Q ⟨j, hjK⟩ ≠ 1 := ne_of_lt hlt
+        have hj_not := hnone j (Finset.mem_range.mpr hj)
+        simp only [dite_eq_left hjK, ite_eq_right hne1, ite_eq_left hlt, zero_add,
+          qualityAt_of_lt _ hjK, scaledFairQuality_Q] at hj_not
+        linarith
+      · rfl
+    linarith
+  have hsum_lt :
+      waterfillSatLoad K t Qm w + βm1 * waterfillUnsatLoad K t ch Qm w <
+        cumulLoad K t (scaledFairQuality ch β hβ) w := by
+    rw [waterfillSatLoad, waterfillUnsatLoad, Finset.mul_sum, ← Finset.sum_add_distrib,
+      cumulLoad_def]
+    exact Finset.sum_lt_sum hterm_ge hex_strict
+  have hw_feas := (deliveryTime_le_iff.mp hfeas) w
+  rw [div_le_iff₀ (mul_pos (ch.α_pos w) hCt_pos)] at hw_feas
+  linarith
+
+/-- **Section V-A (Note) Unconditional Multiplier Optimality**: Whenever the iterated
+water-filling profile is not completely saturated (`∃ k, Q_wf.Q k < 1`),
+`propFairWaterfillIterMultiplier` is the global maximum over ALL feasible proportional scaling
+factors `β ≥ 0` (removing the `hunsat` hypothesis from `propFairMultiplier_optimal`). -/
+theorem propFairWaterfillIter_optimal_multiplier {K t : ℕ} (ht : t < K) (ch : ChannelParams K)
+    {T_tar : ℝ} (hT : tMAN K t ≤ T_tar) [NeZero K]
+    (hunsat : ∃ k : Fin K, (propFairWaterfillIter K t ch T_tar ht hT).Q k < 1)
+    {β : ℝ} (hβ : 0 ≤ β)
+    (hfeas : deliveryTime K t ch (scaledFairQuality ch β hβ) ≤ T_tar) :
+    β ≤ propFairWaterfillIterMultiplier K t ch T_tar ht hT := by
+  obtain ⟨m, hmK, hm_opt⟩ := propFairWaterfillIter_step_le_of_unsat ht ch hT hunsat
+  exact le_trans (hm_opt hβ hfeas)
+    (propFairWaterfillBetaSeq_mono ht ch hT (by omega : m + 1 ≤ K))
+
+/-- **Section V-A (Note) Unconditional Quality Optimality**: For EVERY feasible proportional scaling
+factor `β ≥ 0` (`deliveryTime K t ch (scaledFairQuality ch β hβ) ≤ T_tar`)—with or without
+saturation—every user's quality under `scaledFairQuality ch β hβ` is at most its quality under
+`propFairWaterfillIter`. -/
+theorem propFairWaterfillIter_optimal_quality {K t : ℕ} (ht : t < K) (ch : ChannelParams K)
+    {T_tar : ℝ} (hT : tMAN K t ≤ T_tar) [NeZero K]
+    {β : ℝ} (hβ : 0 ≤ β)
+    (hfeas : deliveryTime K t ch (scaledFairQuality ch β hβ) ≤ T_tar) (k : Fin K) :
+    (scaledFairQuality ch β hβ).Q k ≤
+      (propFairWaterfillIter K t ch T_tar ht hT).Q k := by
+  by_cases hsat : ∀ j : Fin K, (propFairWaterfillIter K t ch T_tar ht hT).Q j = 1
+  · rw [hsat k]
+    exact (scaledFairQuality ch β hβ).Q_le_one k
+  · push Not at hsat
+    have hunsat : ∃ j : Fin K, (propFairWaterfillIter K t ch T_tar ht hT).Q j < 1 := by
+      obtain ⟨j, hj⟩ := hsat
+      exact ⟨j, lt_of_le_of_ne ((propFairWaterfillIter K t ch T_tar ht hT).Q_le_one j) hj⟩
+    have hβ_le := propFairWaterfillIter_optimal_multiplier ht ch hT hunsat hβ hfeas
+    rw [propFairWaterfillIter_eq_scaledFairQuality, scaledFairQuality_Q, scaledFairQuality_Q]
+    exact min_le_min (mul_le_mul_of_nonneg_right hβ_le (le_of_lt (ch.α_pos k))) le_rfl
+
 /-! ## Section V-B: Max-Min Optimization for General `T_tar` (Equations (20)–(21)) -/
 
 /-- Max-min quality guarantee `Q_MaxMin` for general target delay `T_tar`, capped at `1`
 (Section V-B, Equation (20)). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxMinGeneralScalar (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ)
     [NeZero K] : ℝ :=
   min (Finset.inf' Finset.univ Finset.univ_nonempty fun w : Fin K =>
@@ -464,6 +898,7 @@ theorem maxMinGeneralScalar_le_one (K t : ℕ) (ch : ChannelParams K) (T_tar : �
 
 /-- Max-min quality profile `Q_k = max {Q_MaxMin, α_k}` for general `T_tar ≥ T_MAN`
 (Section V-B, Equation (21)). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxMinGeneralProfile (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ) [NeZero K]
     (_ht : t < K) (_hT : tMAN K t ≤ T_tar) : QualityProfile K where
   Q k := max (maxMinGeneralScalar K t ch T_tar) (ch.α k)
@@ -555,6 +990,7 @@ theorem maxMinGeneralProfile_optimal {K t : ℕ} (ht : t < K) (ch : ChannelParam
 /-! ## Section V-C: Sum-Quality Maximization (Equations (22)–(27)) -/
 
 /-- Helper reading `ch.α j` at natural index `j` (totalized to `0` for `j ≥ K`). -/
+@[nolint defsWithUnderscore]
 def alphaAt {K : ℕ} (ch : ChannelParams K) (j : ℕ) : ℝ :=
   if hj : j < K then ch.α ⟨j, hj⟩ else 0
 
@@ -566,6 +1002,7 @@ theorem alphaAt_of_lt {K : ℕ} (ch : ChannelParams K) {j : ℕ} (hj : j < K) :
 
 /-- Candidate upper bound for user `n` induced by prefix constraint `w ≥ n` given previous
 qualities `prev 0, ..., prev (n - 1)` (Section V-C, Equations (25)–(27)). -/
+@[nolint defsWithUnderscore]
 noncomputable def sumQualityCand (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ)
     (prev : ℕ → ℝ) (n w : ℕ) : ℝ :=
   (alphaAt ch w * T_tar * (Nat.choose K t : ℝ) -
@@ -583,6 +1020,7 @@ theorem sumQualityCand_def (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ)
 
 /-- Recursive greedy quality sequence `Q_0, Q_1, ..., Q_{K-1}` from Equations (25)–(27),
 capped at `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sumQualitySeq (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ) : ℕ → ℝ
   | n =>
     if hn : n < K then
@@ -797,6 +1235,7 @@ private theorem sumQualitySeq_props {K t : ℕ} (ht : t < K) (ch : ChannelParams
 
 /-- Sum-quality maximizing allocation `Q` computed sequentially by Equations (25)–(27) and
 capped at `1` (Section V-C). -/
+@[nolint defsWithUnderscore]
 noncomputable def sumQualityProfile (K t : ℕ) (ch : ChannelParams K) (T_tar : ℝ)
     (ht : t < K) (hT : tMAN K t ≤ T_tar) : QualityProfile K where
   Q k := sumQualitySeq K t ch T_tar k.1

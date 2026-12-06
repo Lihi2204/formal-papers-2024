@@ -51,15 +51,25 @@ of Lyu and Lei (`arXiv:2409.11519v1`).
 
 ## Source correspondence
 
-- `main.tex`, Section 2.3 (`sec:free_energy`, Eqs. 10–12 and
-  radial cutoff $s(r)$) and Section 2.4 (`sec:memory`, Eqs. 13–19 and Lyapunov condition).
+- `main.tex`, Section 2.3 (`sec:free_energy`, Eqs. 10–13 and
+  radial cutoff $s(r)$) and Section 2.4 (`sec:memory`, Eqs. 14–21 and Lyapunov condition).
 
 ## Formalization Notes
 
-None.
+- `offDiagFrictionBlock_rotate_so3` and `frictionTensor_rotate_so3` prove the right-action
+  $\mathrm{SO}(3)$ equivariance $\boldsymbol{\Xi}_{\mu\nu}(\mathbf{Q}\mathcal{U}) =
+  \mathcal{U}^T \boldsymbol{\Xi}_{\mu\nu}(\mathbf{Q}) \mathcal{U}$, repairing the transpose
+  order $\mathcal{U}\boldsymbol{\Xi}_{\mu\nu}(\mathbf{Q})\mathcal{U}^T$ written in Eq. (17)
+  of `main.tex` (refuted for non-symmetric $\mathcal{U} \in \mathrm{SO}(3)$ in
+  `frictionTensor_rotate_so3_literal_conj_false`).
+- `localEnvFeature` and `genCoordFeature` restrict sums to the neighbor set
+  $\mathcal{N}_\mu = \{\nu \neq \mu : I_\nu = I_\mu \lor r_{\mu\nu} < r_c\}$ (`isNeighbor`),
+  while `frictionTensor` sets
+  $\boldsymbol{\Xi}_{\mu\mu} = -\sum_{\nu \neq \mu} \boldsymbol{\Xi}_{\mu\nu}$
+  as in Eq. (21) so row sums vanish identically (`frictionTensor_row_sum_zero`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_11519
 
@@ -71,6 +81,7 @@ section CutoffAndGeometry
 /-- Piecewise radial weight $s(r)$ separating intra-molecular pairs (`sameMol = true`, linear
 scaling $r / r_c^2$) from inter-molecular pairs (`sameMol = false`, smooth cosine taper on
 $[r_{cs}, r_c]$). -/
+@[nolint defsWithUnderscore]
 noncomputable def radialCutoff (sameMol : Bool) (r rcs rc : ℝ) : ℝ :=
   if sameMol then
     r / rc ^ 2
@@ -90,7 +101,7 @@ theorem radialCutoff_def (sameMol : Bool) (r rcs rc : ℝ) :
       else if r < rc then
         (1 / (2 * r)) * (1 + Real.cos (Real.pi * (r - rcs) / (rc - rcs)))
       else
-        0 :=
+        0 := by
   rfl
 
 /-- Continuity of the inter-molecular cutoff at the inner transition radius $r = r_{cs}$:
@@ -114,51 +125,72 @@ theorem radialCutoff_taper_at_rc {rcs rc : ℝ} (hdiff : rc - rcs ≠ 0) :
 
 /-- Global coarse-grained position configuration for $M$ molecules with $m$ CG coordinates each
 in $\mathbb{R}^3$. -/
+@[nolint defsWithUnderscore]
 abbrev GlobalCGPos (M m : ℕ) := Matrix (Fin M × Fin m) (Fin 3) ℝ
 
 /-- Global spatial translation of all CG coordinates by $c \in \mathbb{R}^3$. -/
+@[nolint defsWithUnderscore]
 def translateGlobalCG {M m : ℕ} (Q : GlobalCGPos M m) (c : Fin 3 → ℝ) : GlobalCGPos M m :=
   Matrix.of fun μ α ↦ Q μ α + c α
 
+theorem translateGlobalCG_def {M m : ℕ} (Q : GlobalCGPos M m) (c : Fin 3 → ℝ) :
+    translateGlobalCG Q c = Matrix.of fun μ α ↦ Q μ α + c α := by
+  rfl
+
 /-- Global right-action rotation of all CG coordinates by $\mathcal{U} \in \mathrm{SO}(3)$. -/
+@[nolint defsWithUnderscore]
 def rotateGlobalCG {M m : ℕ} (Q : GlobalCGPos M m)
     (U : Matrix.specialOrthogonalGroup (Fin 3) ℝ) : GlobalCGPos M m :=
   Q * (U : Matrix (Fin 3) (Fin 3) ℝ)
 
+theorem rotateGlobalCG_def {M m : ℕ} (Q : GlobalCGPos M m)
+    (U : Matrix.specialOrthogonalGroup (Fin 3) ℝ) :
+    rotateGlobalCG Q U = Q * (U : Matrix (Fin 3) (Fin 3) ℝ) := by
+  rfl
+
 /-- Molecular index permutation action
 $(\sigma \cdot \mathbf{Q})_{(I, i)} = \mathbf{Q}_{(\sigma I, i)}$ for $\sigma \in S_M$. -/
+@[nolint defsWithUnderscore]
 def permuteMoleculesCG {M m : ℕ} (σ : Equiv.Perm (Fin M)) (Q : GlobalCGPos M m) :
     GlobalCGPos M m :=
   Matrix.of fun μ α ↦ Q (σ μ.1, μ.2) α
 
+theorem permuteMoleculesCG_def {M m : ℕ} (σ : Equiv.Perm (Fin M)) (Q : GlobalCGPos M m) :
+    permuteMoleculesCG σ Q = Matrix.of fun μ α ↦ Q (σ μ.1, μ.2) α := by
+  rfl
+
 /-- Squared Euclidean distance between CG coordinates $\mu$ and $\nu$. -/
+@[nolint defsWithUnderscore]
 def pairSqDist {M m : ℕ} (Q : GlobalCGPos M m) (μ ν : Fin M × Fin m) : ℝ :=
   ∑ α : Fin 3, (Q ν α - Q μ α) ^ 2
 
 theorem pairSqDist_def {M m : ℕ} (Q : GlobalCGPos M m) (μ ν : Fin M × Fin m) :
-    pairSqDist Q μ ν = ∑ α : Fin 3, (Q ν α - Q μ α) ^ 2 :=
+    pairSqDist Q μ ν = ∑ α : Fin 3, (Q ν α - Q μ α) ^ 2 := by
   rfl
 
 /-- Euclidean distance $r_{\nu\mu} = \|\mathbf{Q}_\nu - \mathbf{Q}_\mu\|_2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairDist {M m : ℕ} (Q : GlobalCGPos M m) (μ ν : Fin M × Fin m) : ℝ :=
   Real.sqrt (pairSqDist Q μ ν)
 
 theorem pairDist_def {M m : ℕ} (Q : GlobalCGPos M m) (μ ν : Fin M × Fin m) :
-    pairDist Q μ ν = Real.sqrt (pairSqDist Q μ ν) :=
+    pairDist Q μ ν = Real.sqrt (pairSqDist Q μ ν) := by
   rfl
 
 /-- Intra- and inter-molecular indicator $b_{\nu\mu} \in \{1, -1\}$: equals $1$ when $\mu$ and
 $\nu$ belong to the same molecule and $-1$ otherwise. -/
+@[nolint defsWithUnderscore]
 def molPairSign {M m : ℕ} (μ ν : Fin M × Fin m) : ℝ :=
   if μ.1 = ν.1 then 1 else -1
 
 theorem molPairSign_def {M m : ℕ} (μ ν : Fin M × Fin m) :
-    molPairSign μ ν = if μ.1 = ν.1 then 1 else -1 :=
+    molPairSign μ ν = if μ.1 = ν.1 then 1 else -1 := by
   rfl
 
 /-- Normalized displacement vector
 $\hat{\mathbf{r}}_{\nu\mu} = \frac{s(r_{\nu\mu})}{r_{\nu\mu}} (\mathbf{Q}_\nu - \mathbf{Q}_\mu)$
 (set to $0$ when $r_{\nu\mu} = 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def scaledDisp {M m : ℕ} (rcs rc : ℝ) (Q : GlobalCGPos M m)
     (μ ν : Fin M × Fin m) (α : Fin 3) : ℝ :=
   let r := pairDist Q μ ν
@@ -170,7 +202,7 @@ theorem scaledDisp_def {M m : ℕ} (rcs rc : ℝ) (Q : GlobalCGPos M m)
     scaledDisp rcs rc Q μ ν α =
       let r := pairDist Q μ ν
       let s := radialCutoff (decide (μ.1 = ν.1)) r rcs rc
-      if r = 0 then 0 else (s / r) * (Q ν α - Q μ α) :=
+      if r = 0 then 0 else (s / r) * (Q ν α - Q μ α) := by
   rfl
 
 theorem pairSqDist_translate {M m : ℕ} (Q : GlobalCGPos M m) (c : Fin 3 → ℝ)
@@ -270,8 +302,62 @@ section FreeEnergySymmetry
 
 variable {M m K₁ K₂ : ℕ}
 
+/-- Neighbor-set membership $\nu \in \mathcal{N}_\mu$: $\nu \neq \mu$, and either $\mu$ and $\nu$
+belong to the same molecule (intra-molecular interactions are always retained) or their Euclidean
+distance satisfies $r_{\mu\nu} < r_c$. -/
+@[nolint defsWithUnderscore]
+noncomputable def isNeighbor {M m : ℕ} (rc : ℝ) (Q : GlobalCGPos M m)
+    (μ ν : Fin M × Fin m) : Bool :=
+  @decide (ν ≠ μ ∧ (μ.1 = ν.1 ∨ pairDist Q μ ν < rc)) (Classical.propDecidable _)
+
+theorem isNeighbor_def {M m : ℕ} (rc : ℝ) (Q : GlobalCGPos M m)
+    (μ ν : Fin M × Fin m) :
+    isNeighbor rc Q μ ν =
+      @decide (ν ≠ μ ∧ (μ.1 = ν.1 ∨ pairDist Q μ ν < rc)) (Classical.propDecidable _) := by
+  rfl
+
+theorem isNeighbor_eq_true {M m : ℕ} (rc : ℝ) (Q : GlobalCGPos M m)
+    (μ ν : Fin M × Fin m) :
+    isNeighbor rc Q μ ν = true ↔ ν ≠ μ ∧ (μ.1 = ν.1 ∨ pairDist Q μ ν < rc) := by
+  classical
+  simp [isNeighbor]
+
+theorem isNeighbor_translate {M m : ℕ} (rc : ℝ) (Q : GlobalCGPos M m) (c : Fin 3 → ℝ)
+    (μ ν : Fin M × Fin m) :
+    isNeighbor rc (translateGlobalCG Q c) μ ν = isNeighbor rc Q μ ν := by
+  rw [Bool.eq_iff_iff, isNeighbor_eq_true, isNeighbor_eq_true, pairDist_translate]
+
+theorem isNeighbor_rotate_so3 {M m : ℕ} (rc : ℝ) (Q : GlobalCGPos M m)
+    (U : Matrix.specialOrthogonalGroup (Fin 3) ℝ) (μ ν : Fin M × Fin m) :
+    isNeighbor rc (rotateGlobalCG Q U) μ ν = isNeighbor rc Q μ ν := by
+  rw [Bool.eq_iff_iff, isNeighbor_eq_true, isNeighbor_eq_true, pairDist_rotate_so3]
+
+theorem isNeighbor_permuteMolecules {M m : ℕ} (rc : ℝ) (σ : Equiv.Perm (Fin M))
+    (Q : GlobalCGPos M m) (μ ν : Fin M × Fin m) :
+    isNeighbor rc (permuteMoleculesCG σ Q) μ ν =
+      isNeighbor rc Q (σ μ.1, μ.2) (σ ν.1, ν.2) := by
+  rw [Bool.eq_iff_iff, isNeighbor_eq_true, isNeighbor_eq_true, pairDist_permuteMolecules]
+  simp [Prod.ext_iff, σ.injective.eq_iff]
+
+example :
+    let Q : GlobalCGPos 2 2 := 0
+    isNeighbor 1 Q (0, 0) (0, 1) = true := by
+  intro Q
+  rw [isNeighbor_eq_true]
+  exact ⟨by decide, Or.inl rfl⟩
+
+example :
+    let Q : GlobalCGPos 2 1 := Matrix.of fun μ α ↦ if μ.1 = 1 ∧ α = 0 then (1 : ℝ) else 0
+    isNeighbor 2 Q (0, 0) (1, 0) = true := by
+  intro Q
+  rw [isNeighbor_eq_true]
+  refine ⟨by decide, Or.inr ?_⟩
+  simp only [pairDist, pairSqDist, Q, Matrix.of_apply, Fin.sum_univ_three]
+  norm_num
+
 /-- Scalar feature tuple $(s(r_{\nu\mu}), a_\nu, a_\mu, b_{\nu\mu}) \in \mathbb{R}^4$ feeding
 the radial-type embedding networks $\mathbf{g}_1, \mathbf{g}_2, \mathbf{g}_3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def scalarPairTuple (rcs rc : ℝ) (Q : GlobalCGPos M m)
     (μ ν : Fin M × Fin m) : Fin 4 → ℝ :=
   ![radialCutoff (decide (μ.1 = ν.1)) (pairDist Q μ ν) rcs rc,
@@ -281,13 +367,14 @@ theorem scalarPairTuple_def (rcs rc : ℝ) (Q : GlobalCGPos M m)
     (μ ν : Fin M × Fin m) :
     scalarPairTuple rcs rc Q μ ν =
       ![radialCutoff (decide (μ.1 = ν.1)) (pairDist Q μ ν) rcs rc,
-        (ν.2.val : ℝ), (μ.2.val : ℝ), molPairSign μ ν] :=
+        (ν.2.val : ℝ), (μ.2.val : ℝ), molPairSign μ ν] := by
   rfl
 
 /-- Inner product $\langle \tilde{\mathbf{Q}}_{\nu\mu}, \tilde{\mathbf{Q}}_{\lambda\mu} \rangle_7$
 between two 7-dimensional local environment rows $(a_\nu, a_\mu, b_{\nu\mu}, s_{\nu\mu},
 \hat{\mathbf{r}}_{\nu\mu})$ and $(a_\lambda, a_\mu, b_{\lambda\mu}, s_{\lambda\mu},
 \hat{\mathbf{r}}_{\lambda\mu})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def localEnvRowDot (rcs rc : ℝ) (Q : GlobalCGPos M m)
     (μ ν lam : Fin M × Fin m) : ℝ :=
   (ν.2.val : ℝ) * (lam.2.val : ℝ) +
@@ -305,20 +392,24 @@ theorem localEnvRowDot_def (rcs rc : ℝ) (Q : GlobalCGPos M m)
         molPairSign μ ν * molPairSign μ lam +
         radialCutoff (decide (μ.1 = ν.1)) (pairDist Q μ ν) rcs rc *
           radialCutoff (decide (μ.1 = lam.1)) (pairDist Q μ lam) rcs rc +
-        ∑ α : Fin 3, scaledDisp rcs rc Q μ ν α * scaledDisp rcs rc Q μ lam α :=
+        ∑ α : Fin 3, scaledDisp rcs rc Q μ ν α * scaledDisp rcs rc Q μ lam α := by
   rfl
 
 /-- Symmetry-preserving local environment descriptor matrix
 $\mathbf{D}(\tilde{\mathbf{Q}}_\mu) = \mathbf{G}_{1,\mu}^T \tilde{\mathbf{Q}}_\mu
-\tilde{\mathbf{Q}}_\mu^T \mathbf{G}_{2,\mu} \in \mathbb{R}^{K_1 \times K_2}$. -/
+\tilde{\mathbf{Q}}_\mu^T \mathbf{G}_{2,\mu} \in \mathbb{R}^{K_1 \times K_2}$,
+summing over pairs $\nu, \lambda \in \mathcal{N}_\mu$. -/
+@[nolint defsWithUnderscore]
 noncomputable def localEnvFeature (rcs rc : ℝ)
     (g₁ : (Fin 4 → ℝ) → Fin K₁ → ℝ) (g₂ : (Fin 4 → ℝ) → Fin K₂ → ℝ)
     (Q : GlobalCGPos M m) (μ : Fin M × Fin m) : Matrix (Fin K₁) (Fin K₂) ℝ :=
   Matrix.of fun k₁ k₂ ↦
     ∑ ν : Fin M × Fin m, ∑ lam : Fin M × Fin m,
-      g₁ (scalarPairTuple rcs rc Q μ ν) k₁ *
-        g₂ (scalarPairTuple rcs rc Q μ lam) k₂ *
-        localEnvRowDot rcs rc Q μ ν lam
+      if isNeighbor rc Q μ ν && isNeighbor rc Q μ lam then
+        g₁ (scalarPairTuple rcs rc Q μ ν) k₁ *
+          g₂ (scalarPairTuple rcs rc Q μ lam) k₂ *
+          localEnvRowDot rcs rc Q μ ν lam
+      else 0
 
 theorem localEnvFeature_def (rcs rc : ℝ)
     (g₁ : (Fin 4 → ℝ) → Fin K₁ → ℝ) (g₂ : (Fin 4 → ℝ) → Fin K₂ → ℝ)
@@ -326,13 +417,16 @@ theorem localEnvFeature_def (rcs rc : ℝ)
     localEnvFeature rcs rc g₁ g₂ Q μ =
       Matrix.of fun k₁ k₂ ↦
         ∑ ν : Fin M × Fin m, ∑ lam : Fin M × Fin m,
-          g₁ (scalarPairTuple rcs rc Q μ ν) k₁ *
-            g₂ (scalarPairTuple rcs rc Q μ lam) k₂ *
-            localEnvRowDot rcs rc Q μ ν lam :=
+          if isNeighbor rc Q μ ν && isNeighbor rc Q μ lam then
+            g₁ (scalarPairTuple rcs rc Q μ ν) k₁ *
+              g₂ (scalarPairTuple rcs rc Q μ lam) k₂ *
+              localEnvRowDot rcs rc Q μ ν lam
+          else 0 := by
   rfl
 
 /-- Extensive coarse-grained free energy
 $U(\mathbf{Q}) = \sum_{\mu} \tilde{U}(\mathbf{D}(\tilde{\mathbf{Q}}_\mu))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalFreeEnergy (rcs rc : ℝ)
     (g₁ : (Fin 4 → ℝ) → Fin K₁ → ℝ) (g₂ : (Fin 4 → ℝ) → Fin K₂ → ℝ)
     (uLocal : Matrix (Fin K₁) (Fin K₂) ℝ → ℝ) (Q : GlobalCGPos M m) : ℝ :=
@@ -342,7 +436,7 @@ theorem totalFreeEnergy_def (rcs rc : ℝ)
     (g₁ : (Fin 4 → ℝ) → Fin K₁ → ℝ) (g₂ : (Fin 4 → ℝ) → Fin K₂ → ℝ)
     (uLocal : Matrix (Fin K₁) (Fin K₂) ℝ → ℝ) (Q : GlobalCGPos M m) :
     totalFreeEnergy rcs rc g₁ g₂ uLocal Q =
-      ∑ μ : Fin M × Fin m, uLocal (localEnvFeature rcs rc g₁ g₂ Q μ) :=
+      ∑ μ : Fin M × Fin m, uLocal (localEnvFeature rcs rc g₁ g₂ Q μ) := by
   rfl
 
 theorem scalarPairTuple_translate (rcs rc : ℝ) (Q : GlobalCGPos M m) (c : Fin 3 → ℝ)
@@ -374,7 +468,8 @@ theorem totalFreeEnergy_translate (rcs rc : ℝ)
     (uLocal : Matrix (Fin K₁) (Fin K₂) ℝ → ℝ) (Q : GlobalCGPos M m) (c : Fin 3 → ℝ) :
     totalFreeEnergy rcs rc g₁ g₂ uLocal (translateGlobalCG Q c) =
       totalFreeEnergy rcs rc g₁ g₂ uLocal Q := by
-  simp [totalFreeEnergy, localEnvFeature, scalarPairTuple_translate, localEnvRowDot_translate]
+  simp [totalFreeEnergy, localEnvFeature, scalarPairTuple_translate, localEnvRowDot_translate,
+    isNeighbor_translate]
 
 /-- $\mathrm{SO}(3)$-rotational invariance of the CG free energy:
 $U(\mathbf{Q}\mathcal{U}) = U(\mathbf{Q})$ for every $\mathcal{U} \in \mathrm{SO}(3)$. -/
@@ -384,7 +479,8 @@ theorem totalFreeEnergy_rotate_so3 (rcs rc : ℝ)
     (U : Matrix.specialOrthogonalGroup (Fin 3) ℝ) :
     totalFreeEnergy rcs rc g₁ g₂ uLocal (rotateGlobalCG Q U) =
       totalFreeEnergy rcs rc g₁ g₂ uLocal Q := by
-  simp [totalFreeEnergy, localEnvFeature, scalarPairTuple_rotate_so3, localEnvRowDot_rotate_so3]
+  simp [totalFreeEnergy, localEnvFeature, scalarPairTuple_rotate_so3, localEnvRowDot_rotate_so3,
+    isNeighbor_rotate_so3]
 
 /-- Molecular permutation invariance of the CG free energy:
 for every permutation $\sigma \in S_M$ of the molecule indices,
@@ -419,30 +515,41 @@ theorem totalFreeEnergy_permute_molecules (rcs rc : ℝ)
       simp [molPairSign, he, σ.injective.eq_iff]
     simp only [localEnvRowDot, pairDist_permuteMolecules, scaledDisp_permuteMolecules,
       heq₁, heq₂, hsign₁, hsign₂, he]
+  have hneigh : ∀ μ ν, isNeighbor rc (permuteMoleculesCG σ Q) μ ν =
+      isNeighbor rc Q (e μ) (e ν) := fun μ ν ↦
+    isNeighbor_permuteMolecules rc σ Q μ ν
   have hfeat : ∀ μ, localEnvFeature rcs rc g₁ g₂ (permuteMoleculesCG σ Q) μ =
       localEnvFeature rcs rc g₁ g₂ Q (e μ) := by
     intro μ
     ext k₁ k₂
-    simp only [localEnvFeature, Matrix.of_apply, htuple, hdot]
+    simp only [localEnvFeature, Matrix.of_apply, htuple, hdot, hneigh]
     have hstep1 :
         (∑ ν : Fin M × Fin m, ∑ lam : Fin M × Fin m,
-          g₁ (scalarPairTuple rcs rc Q (e μ) (e ν)) k₁ *
-            g₂ (scalarPairTuple rcs rc Q (e μ) (e lam)) k₂ *
-            localEnvRowDot rcs rc Q (e μ) (e ν) (e lam)) =
+          if isNeighbor rc Q (e μ) (e ν) && isNeighbor rc Q (e μ) (e lam) then
+            g₁ (scalarPairTuple rcs rc Q (e μ) (e ν)) k₁ *
+              g₂ (scalarPairTuple rcs rc Q (e μ) (e lam)) k₂ *
+              localEnvRowDot rcs rc Q (e μ) (e ν) (e lam)
+          else 0) =
         ∑ ν : Fin M × Fin m, ∑ lam : Fin M × Fin m,
+          if isNeighbor rc Q (e μ) ν && isNeighbor rc Q (e μ) (e lam) then
+            g₁ (scalarPairTuple rcs rc Q (e μ) ν) k₁ *
+              g₂ (scalarPairTuple rcs rc Q (e μ) (e lam)) k₂ *
+              localEnvRowDot rcs rc Q (e μ) ν (e lam)
+          else 0 :=
+      Equiv.sum_comp e fun ν ↦ ∑ lam : Fin M × Fin m,
+        if isNeighbor rc Q (e μ) ν && isNeighbor rc Q (e μ) (e lam) then
           g₁ (scalarPairTuple rcs rc Q (e μ) ν) k₁ *
             g₂ (scalarPairTuple rcs rc Q (e μ) (e lam)) k₂ *
-            localEnvRowDot rcs rc Q (e μ) ν (e lam) :=
-      Equiv.sum_comp e fun ν ↦ ∑ lam : Fin M × Fin m,
-        g₁ (scalarPairTuple rcs rc Q (e μ) ν) k₁ *
-          g₂ (scalarPairTuple rcs rc Q (e μ) (e lam)) k₂ *
-          localEnvRowDot rcs rc Q (e μ) ν (e lam)
+            localEnvRowDot rcs rc Q (e μ) ν (e lam)
+        else 0
     rw [hstep1]
     refine Finset.sum_congr rfl fun ν _ ↦ ?_
     exact Equiv.sum_comp e fun lam ↦
-      g₁ (scalarPairTuple rcs rc Q (e μ) ν) k₁ *
-        g₂ (scalarPairTuple rcs rc Q (e μ) lam) k₂ *
-        localEnvRowDot rcs rc Q (e μ) ν lam
+      if isNeighbor rc Q (e μ) ν && isNeighbor rc Q (e μ) lam then
+        g₁ (scalarPairTuple rcs rc Q (e μ) ν) k₁ *
+          g₂ (scalarPairTuple rcs rc Q (e μ) lam) k₂ *
+          localEnvRowDot rcs rc Q (e μ) ν lam
+      else 0
   simp only [totalFreeEnergy, hfeat]
   exact Equiv.sum_comp e fun μ ↦ uLocal (localEnvFeature rcs rc g₁ g₂ Q μ)
 
@@ -454,31 +561,60 @@ variable {M m K₃ : ℕ}
 
 /-- Generalized coordinate feature vector
 $\widehat{\mathbf{Q}}_\mu^k = \mathbf{Q}_\mu +
-\sum_{\nu} g_{3,k}(s_{\nu\mu}, a_\nu, a_\mu, b_{\nu\mu}) \hat{\mathbf{r}}_{\nu\mu}
-\in \mathbb{R}^3$ for $k \in \{1, \dots, K_3\}$. -/
+\sum_{\nu \in \mathcal{N}_\mu} g_{3,k}(s_{\nu\mu}, a_\nu, a_\mu, b_{\nu\mu})
+\hat{\mathbf{r}}_{\nu\mu} \in \mathbb{R}^3$ for $k \in \{1, \dots, K_3\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def genCoordFeature (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin K₃ → ℝ)
     (Q : GlobalCGPos M m) (μ : Fin M × Fin m) (k : Fin K₃) (α : Fin 3) : ℝ :=
   Q μ α + ∑ ν : Fin M × Fin m,
-    g₃ (scalarPairTuple rcs rc Q μ ν) k * scaledDisp rcs rc Q μ ν α
+    if isNeighbor rc Q μ ν then
+      g₃ (scalarPairTuple rcs rc Q μ ν) k * scaledDisp rcs rc Q μ ν α
+    else 0
+
+theorem genCoordFeature_def (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin K₃ → ℝ)
+    (Q : GlobalCGPos M m) (μ : Fin M × Fin m) (k : Fin K₃) (α : Fin 3) :
+    genCoordFeature rcs rc g₃ Q μ k α =
+      Q μ α + ∑ ν : Fin M × Fin m,
+        if isNeighbor rc Q μ ν then
+          g₃ (scalarPairTuple rcs rc Q μ ν) k * scaledDisp rcs rc Q μ ν α
+        else 0 := by
+  rfl
 
 /-- Relative generalized coordinate difference
 $\widehat{\mathbf{Q}}_{\mu\nu}^k = \widehat{\mathbf{Q}}_\mu^k - \widehat{\mathbf{Q}}_\nu^k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def relGenCoordDiff (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin K₃ → ℝ)
     (Q : GlobalCGPos M m) (μ ν : Fin M × Fin m) (k : Fin K₃) (α : Fin 3) : ℝ :=
   genCoordFeature rcs rc g₃ Q μ k α - genCoordFeature rcs rc g₃ Q ν k α
 
+theorem relGenCoordDiff_def (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin K₃ → ℝ)
+    (Q : GlobalCGPos M m) (μ ν : Fin M × Fin m) (k : Fin K₃) (α : Fin 3) :
+    relGenCoordDiff rcs rc g₃ Q μ ν k α =
+      genCoordFeature rcs rc g₃ Q μ k α - genCoordFeature rcs rc g₃ Q ν k α := by
+  rfl
+
 /-- Gram matrix $\widehat{\mathbf{Q}}_{\mu\nu} \widehat{\mathbf{Q}}_{\mu\nu}^T
 \in \mathbb{R}^{K_3 \times K_3}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def relGenCoordGram (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin K₃ → ℝ)
     (Q : GlobalCGPos M m) (μ ν : Fin M × Fin m) : Matrix (Fin K₃) (Fin K₃) ℝ :=
   Matrix.of fun k l ↦
     ∑ α : Fin 3, relGenCoordDiff rcs rc g₃ Q μ ν k α * relGenCoordDiff rcs rc g₃ Q μ ν l α
+
+theorem relGenCoordGram_def (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin K₃ → ℝ)
+    (Q : GlobalCGPos M m) (μ ν : Fin M × Fin m) :
+    relGenCoordGram rcs rc g₃ Q μ ν =
+      Matrix.of fun k l ↦
+        ∑ α : Fin 3, relGenCoordDiff rcs rc g₃ Q μ ν k α *
+          relGenCoordDiff rcs rc g₃ Q μ ν l α := by
+  rfl
 
 /-- Off-diagonal $3 \times 3$ state-dependent friction block
 $\boldsymbol{\Xi}_{\mu\nu}(\mathbf{Q}) =
 \sum_{k=1}^{K_3} h_k(\widehat{\mathbf{Q}}_{\mu\nu}\widehat{\mathbf{Q}}_{\mu\nu}^T)
 (\hat{\mathbf{Q}}_{\mu\nu}^k \otimes \hat{\mathbf{Q}}_{\mu\nu}^k) +
 h_0(\widehat{\mathbf{Q}}_{\mu\nu}\widehat{\mathbf{Q}}_{\mu\nu}^T) I_3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def offDiagFrictionBlock (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin K₃ → ℝ)
     (h : Matrix (Fin K₃) (Fin K₃) ℝ → Fin K₃ → ℝ)
     (h₀ : Matrix (Fin K₃) (Fin K₃) ℝ → ℝ)
@@ -489,9 +625,22 @@ noncomputable def offDiagFrictionBlock (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) �
       relGenCoordDiff rcs rc g₃ Q μ ν k β) +
       h₀ G * (1 : Matrix (Fin 3) (Fin 3) ℝ) α β
 
+theorem offDiagFrictionBlock_def (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin K₃ → ℝ)
+    (h : Matrix (Fin K₃) (Fin K₃) ℝ → Fin K₃ → ℝ)
+    (h₀ : Matrix (Fin K₃) (Fin K₃) ℝ → ℝ)
+    (Q : GlobalCGPos M m) (μ ν : Fin M × Fin m) :
+    offDiagFrictionBlock rcs rc g₃ h h₀ Q μ ν =
+      let G := relGenCoordGram rcs rc g₃ Q μ ν
+      Matrix.of fun α β ↦
+        (∑ k : Fin K₃, h G k * relGenCoordDiff rcs rc g₃ Q μ ν k α *
+          relGenCoordDiff rcs rc g₃ Q μ ν k β) +
+          h₀ G * (1 : Matrix (Fin 3) (Fin 3) ℝ) α β := by
+  rfl
+
 /-- Full friction tensor $\boldsymbol{\Xi}_{\mu\nu}(\mathbf{Q})$ incorporating Newton's third
 law $\boldsymbol{\Xi}_{\mu\mu} = -\sum_{\nu \neq \mu} \boldsymbol{\Xi}_{\mu\nu}$ on the
 diagonal. -/
+@[nolint defsWithUnderscore]
 noncomputable def frictionTensor (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin K₃ → ℝ)
     (h : Matrix (Fin K₃) (Fin K₃) ℝ → Fin K₃ → ℝ)
     (h₀ : Matrix (Fin K₃) (Fin K₃) ℝ → ℝ)
@@ -501,11 +650,23 @@ noncomputable def frictionTensor (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin 
   else
     offDiagFrictionBlock rcs rc g₃ h h₀ Q μ ν
 
+theorem frictionTensor_def (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin K₃ → ℝ)
+    (h : Matrix (Fin K₃) (Fin K₃) ℝ → Fin K₃ → ℝ)
+    (h₀ : Matrix (Fin K₃) (Fin K₃) ℝ → ℝ)
+    (Q : GlobalCGPos M m) (μ ν : Fin M × Fin m) :
+    frictionTensor rcs rc g₃ h h₀ Q μ ν =
+      if μ = ν then
+        -∑ lam ∈ Finset.univ.erase μ, offDiagFrictionBlock rcs rc g₃ h h₀ Q μ lam
+      else
+        offDiagFrictionBlock rcs rc g₃ h h₀ Q μ ν := by
+  rfl
+
 theorem relGenCoordDiff_translate (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin K₃ → ℝ)
     (Q : GlobalCGPos M m) (c : Fin 3 → ℝ) (μ ν : Fin M × Fin m) (k : Fin K₃) (α : Fin 3) :
     relGenCoordDiff rcs rc g₃ (translateGlobalCG Q c) μ ν k α =
       relGenCoordDiff rcs rc g₃ Q μ ν k α := by
-  simp only [relGenCoordDiff, genCoordFeature, scalarPairTuple_translate, scaledDisp_translate]
+  simp only [relGenCoordDiff, genCoordFeature, scalarPairTuple_translate, scaledDisp_translate,
+    isNeighbor_translate]
   simp only [translateGlobalCG, Matrix.of_apply]
   ring
 
@@ -533,21 +694,38 @@ theorem relGenCoordDiff_rotate_so3 (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fi
     relGenCoordDiff rcs rc g₃ (rotateGlobalCG Q U) μ ν k α =
       ∑ β : Fin 3, relGenCoordDiff rcs rc g₃ Q μ ν k β *
         (U : Matrix (Fin 3) (Fin 3) ℝ) β α := by
-  simp only [relGenCoordDiff, genCoordFeature, scalarPairTuple_rotate_so3, scaledDisp_rotate_so3]
+  simp only [relGenCoordDiff, genCoordFeature, scalarPairTuple_rotate_so3, scaledDisp_rotate_so3,
+    isNeighbor_rotate_so3]
   simp only [rotateGlobalCG, Matrix.mul_apply]
   have hswap : ∀ a : Fin M × Fin m,
-      (∑ x : Fin M × Fin m, g₃ (scalarPairTuple rcs rc Q a x) k *
-        ∑ β : Fin 3, scaledDisp rcs rc Q a x β * (U : Matrix (Fin 3) (Fin 3) ℝ) β α) =
+      (∑ x : Fin M × Fin m,
+        if isNeighbor rc Q a x then
+          g₃ (scalarPairTuple rcs rc Q a x) k *
+            ∑ β : Fin 3, scaledDisp rcs rc Q a x β * (U : Matrix (Fin 3) (Fin 3) ℝ) β α
+        else 0) =
       ∑ β : Fin 3, (∑ x : Fin M × Fin m,
-        g₃ (scalarPairTuple rcs rc Q a x) k * scaledDisp rcs rc Q a x β) *
-        (U : Matrix (Fin 3) (Fin 3) ℝ) β α := by
+        if isNeighbor rc Q a x then
+          g₃ (scalarPairTuple rcs rc Q a x) k * scaledDisp rcs rc Q a x β
+        else 0) * (U : Matrix (Fin 3) (Fin 3) ℝ) β α := by
     intro a
-    simp_rw [Finset.mul_sum]
+    have hsplit : ∀ x : Fin M × Fin m,
+        (if isNeighbor rc Q a x then
+          g₃ (scalarPairTuple rcs rc Q a x) k *
+            ∑ β : Fin 3, scaledDisp rcs rc Q a x β * (U : Matrix (Fin 3) (Fin 3) ℝ) β α
+        else 0) =
+        ∑ β : Fin 3, (if isNeighbor rc Q a x then
+          g₃ (scalarPairTuple rcs rc Q a x) k * scaledDisp rcs rc Q a x β
+        else 0) * (U : Matrix (Fin 3) (Fin 3) ℝ) β α := by
+      intro x
+      split_ifs
+      · simp only [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun β _ ↦ ?_
+        ring
+      · simp
+    simp_rw [hsplit]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun β _ ↦ ?_
     rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun x _ ↦ ?_
-    ring
   rw [hswap μ, hswap ν]
   simp_rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun β _ ↦ ?_
@@ -633,6 +811,54 @@ theorem frictionTensor_rotate_so3 (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin
     rw [Matrix.mul_neg, Matrix.neg_mul, Finset.mul_sum, Finset.sum_mul]
   · exact offDiagFrictionBlock_rotate_so3 rcs rc g₃ h h₀ Q U μ ν
 
+/-- Counterexample showing that the literal matrix conjugation order
+$\mathcal{U}\boldsymbol{\Xi}_{\mu\nu}(\mathbf{Q})\mathcal{U}^T$ stated in Eq. (17)
+(`eq:memory_symmetry_condition`) fails under right multiplication
+$\mathbf{Q} \mapsto \mathbf{Q}\mathcal{U}$ for non-symmetric $\mathcal{U} \in \mathrm{SO}(3)$:
+the true right-action equivariance is
+$\mathcal{U}^T \boldsymbol{\Xi}_{\mu\nu}(\mathbf{Q}) \mathcal{U}$ (`frictionTensor_rotate_so3`). -/
+theorem frictionTensor_rotate_so3_literal_conj_false :
+    ∃ (M m K₃ : ℕ) (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) → Fin K₃ → ℝ)
+      (h : Matrix (Fin K₃) (Fin K₃) ℝ → Fin K₃ → ℝ)
+      (h₀ : Matrix (Fin K₃) (Fin K₃) ℝ → ℝ)
+      (Q : GlobalCGPos M m) (U : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
+      (μ ν : Fin M × Fin m),
+      frictionTensor rcs rc g₃ h h₀ (rotateGlobalCG Q U) μ ν ≠
+        (U : Matrix (Fin 3) (Fin 3) ℝ) *
+          frictionTensor rcs rc g₃ h h₀ Q μ ν *
+          (U : Matrix (Fin 3) (Fin 3) ℝ)ᵀ := by
+  let Umat : Matrix (Fin 3) (Fin 3) ℝ := !![0, -1, 0; 1, 0, 0; 0, 0, 1]
+  have hUmem : Umat ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ := by
+    rw [Matrix.mem_specialOrthogonalGroup_iff]
+    refine ⟨?_, ?_⟩
+    · rw [Matrix.mem_unitaryGroup_iff]
+      ext i j
+      fin_cases i <;> fin_cases j <;>
+        norm_num [Umat, Matrix.mul_apply, Fin.sum_univ_three, Matrix.star_eq_conjTranspose]
+    · norm_num [Umat, Matrix.det_fin_three]
+  let U : Matrix.specialOrthogonalGroup (Fin 3) ℝ := ⟨Umat, hUmem⟩
+  let Q : GlobalCGPos 2 1 := Matrix.of fun μ α ↦
+    if μ.1 = 0 ∧ (α = 0 ∨ α = 2) then 1 else 0
+  let g₃ : (Fin 4 → ℝ) → Fin 1 → ℝ := fun _ _ ↦ 0
+  let h : Matrix (Fin 1) (Fin 1) ℝ → Fin 1 → ℝ := fun _ _ ↦ 1
+  let h₀ : Matrix (Fin 1) (Fin 1) ℝ → ℝ := fun _ ↦ 0
+  refine ⟨2, 1, 1, 1, 2, g₃, h, h₀, Q, U, (0, 0), (1, 0), ?_⟩
+  intro heq
+  have h12 := congrArg (fun M' : Matrix (Fin 3) (Fin 3) ℝ ↦ M' 1 2) heq
+  rw [frictionTensor_rotate_so3] at h12
+  have hQ0 : frictionTensor 1 2 g₃ h h₀ Q (0, 0) (1, 0) =
+      Matrix.of fun α β : Fin 3 ↦ (if α = 0 ∨ α = 2 then (1 : ℝ) else 0) *
+        (if β = 0 ∨ β = 2 then 1 else 0) := by
+    ext α β
+    simp only [frictionTensor, offDiagFrictionBlock, relGenCoordDiff, genCoordFeature,
+      g₃, h, h₀, Q, Matrix.of_apply, Fin.sum_univ_one, zero_mul, ite_self, Finset.sum_const_zero,
+      add_zero, one_mul]
+    fin_cases α <;> fin_cases β <;> simp
+  rw [hQ0] at h12
+  simp only [U, Umat, Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
+    Fin.sum_univ_three] at h12
+  norm_num at h12
+
 /-- Molecular permutation equivariance of the friction tensor:
 $\boldsymbol{\Xi}_{(I, i), (J, j)}(\sigma \cdot \mathbf{Q}) =
 \boldsymbol{\Xi}_{(\sigma I, i), (\sigma J, j)}(\mathbf{Q})$ for every $\sigma \in S_M$. -/
@@ -652,15 +878,20 @@ theorem frictionTensor_permute_molecules (rcs rc : ℝ) (g₃ : (Fin 4 → ℝ) 
     have hsign : molPairSign a b = molPairSign (e a) (e b) := by
       simp [molPairSign, he, σ.injective.eq_iff]
     simp only [scalarPairTuple, pairDist_permuteMolecules, heq, hsign, he]
+  have hneigh : ∀ a b, isNeighbor rc (permuteMoleculesCG σ Q) a b =
+      isNeighbor rc Q (e a) (e b) := fun a b ↦
+    isNeighbor_permuteMolecules rc σ Q a b
   have hgen : ∀ a k α, genCoordFeature rcs rc g₃ (permuteMoleculesCG σ Q) a k α =
       genCoordFeature rcs rc g₃ Q (e a) k α := by
     intro a k α
-    simp only [genCoordFeature, htuple, scaledDisp_permuteMolecules]
+    simp only [genCoordFeature, htuple, scaledDisp_permuteMolecules, hneigh]
     simp only [permuteMoleculesCG, Matrix.of_apply, he]
     congr 1
     exact Equiv.sum_comp e fun lam ↦
-      g₃ (scalarPairTuple rcs rc Q (σ a.1, a.2) lam) k *
-        scaledDisp rcs rc Q (σ a.1, a.2) lam α
+      if isNeighbor rc Q (σ a.1, a.2) lam then
+        g₃ (scalarPairTuple rcs rc Q (σ a.1, a.2) lam) k *
+          scaledDisp rcs rc Q (σ a.1, a.2) lam α
+      else 0
   have hdiff : ∀ a b k α, relGenCoordDiff rcs rc g₃ (permuteMoleculesCG σ Q) a b k α =
       relGenCoordDiff rcs rc g₃ Q (e a) (e b) k α := by
     intro a b k α

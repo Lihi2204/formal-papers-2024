@@ -28,30 +28,30 @@ covering:
   (`tableau4s3pA_decoupled`, giving $\mathcal{O}(\varepsilon |\tau|^3)$ perturbation without
   smoothness of $f^\varepsilon - f$ in `norm_tableau4s3pA_splitStep_sub_rkStep_le`), order-1
   exactness and tight ($< 2 \cdot 10^{-15}$) order-2/3 and smooth Grant order-3 residuals
-  (`tableau4s3pA_order_residuals`), stepwise equivalence with eqs. `(3)--(7)`
-  (`tableau4s3pA_stepwise_equiv`, repairing the omitted $f$ in eq. `(7)`), counterexample for the
-  literal printed eq. `(7)` (`tableau4s3pA_printed_step5_counterexample`), and failure of
+  (`tableau4s3pA_order_residuals`), stepwise equivalence with eqs. `(4)--(8)`
+  (`tableau4s3pA_stepwise_equiv`, repairing the omitted $f$ in eq. `(8)`), counterexample for the
+  literal printed eq. `(8)` (`tableau4s3pA_printed_step5_counterexample`), and failure of
   $A$-stability (`not_tableau4s3pA_isAStable`, $|R_A(-2000)| > 1$).
 
 ## Main declarations
 
 - `norm_splitStep_sub_rkStep_cubic_of_sum_weights_lowMatrix_eq_zero`.
 - `tableau4s3pA`, `tableau4s3pA_decoupled`, `norm_tableau4s3pA_splitStep_sub_rkStep_le`,
-  `tableau4s3pA_order_residuals`, `printedStep5_4s3pA`, `tableau4s3pA_stepwise_equiv`,
+  `tableau4s3pA_order_residuals`, `printed4s3pAStep5`, `tableau4s3pA_stepwise_equiv`,
   `tableau4s3pA_printed_step5_counterexample`, `not_tableau4s3pA_isAStable`.
 
 ## Source correspondence
 
 - `Sections/mixedRK.tex`: Subsections `2.2` (`sec:mixedp_RK`, `subsec:4s3pA`, `ButchertabA`, eqs.
-  `(3)--(7)`) and `2.3` (`sec:stability`).
+  `(4)--(8)`) and `2.3` (`sec:stability`).
 
 ## Formalization Notes
 
-- `Sections/mixedRK.tex:123`, eq. `(7)` (`mpAstep5`, `arXiv:2412.16638v1`): omits `f` in
+- `Sections/mixedRK.tex:123`, eq. `(8)` (`mpAstep5`, `arXiv:2412.16638v1`): omits `f` in
   `u^{n+1} = u^n + (\tau/2)(y^{(2)} + y^{(4)})` (`tableau4s3pA_printed_step5_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_16638
 
@@ -394,6 +394,7 @@ section Method4s3pA
 
 /-- Split mixed-precision Butcher tableau for Method `4s3pA` (`Sections/mixedRK.tex`,
 Subsection `2.2.1`, Table `ButchertabA`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tableau4s3pA : SplitButcherTableau 4 where
   highMatrix := Matrix.of fun i j : Fin 4 ↦
     match i.1, j.1 with
@@ -450,7 +451,7 @@ lemma tableau4s3pA_def :
           | 0 => 0.788675134594813
           | 1 => 0.211324865405187
           | 2 => 0.684800648252415
-          | _ => 0.788675134594813⟩ := rfl
+          | _ => 0.788675134594813⟩ := by rfl
 
 /-- Entrywise evaluation of `tableau4s3pA.highMatrix`. -/
 @[simp, grind =] lemma tableau4s3pA_highMatrix_apply (i j : Fin 4) :
@@ -462,7 +463,7 @@ lemma tableau4s3pA_def :
       | 3, 0 => 0.705123240545107
       | 3, 1 => 0.943370088535775
       | 3, 2 => -0.859818194486069
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Entrywise evaluation of `tableau4s3pA.lowMatrix`. -/
 @[simp, grind =] lemma tableau4s3pA_lowMatrix_apply (i j : Fin 4) :
@@ -471,7 +472,7 @@ lemma tableau4s3pA_def :
       | 0, 0 => 0.788675134594813
       | 2, 0 => 0.051944240459852
       | 2, 2 => 0.788675134594813
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Componentwise evaluation of `tableau4s3pA.weights`. -/
 @[simp, grind =] lemma tableau4s3pA_weights_apply (i : Fin 4) :
@@ -479,7 +480,7 @@ lemma tableau4s3pA_def :
       match i.1 with
       | 1 => 1 / 2
       | 3 => 1 / 2
-      | _ => 0 := rfl
+      | _ => 0 := by rfl
 
 /-- Componentwise evaluation of the row-sum nodes `tableau4s3pA.nodes`. -/
 @[simp, grind =] lemma tableau4s3pA_nodes_apply (i : Fin 4) :
@@ -488,7 +489,7 @@ lemma tableau4s3pA_def :
       | 0 => 0.788675134594813
       | 1 => 0.211324865405187
       | 2 => 0.684800648252415
-      | _ => 0.788675134594813 := rfl
+      | _ => 0.788675134594813 := by rfl
 
 /-- Node consistency `c_i = ∑_j (a_{ij} + a^{(\varepsilon)}_{ij})` for Method `4s3pA`. -/
 theorem tableau4s3pA_toButcherTableau_isNodeConsistent :
@@ -567,25 +568,26 @@ theorem tableau4s3pA_order_residuals :
   · simp [Fin.sum_univ_four]
     norm_num
 
-/-- Literal printed update in eq. `(7)` (`mpAstep5`) of `Sections/mixedRK.tex`, which omits `f`
+/-- Literal printed update in eq. `(8)` (`mpAstep5`) of `Sections/mixedRK.tex`, which omits `f`
 in `u^{n+1} = u^n + (\tau / 2) (y^{(2)} + y^{(4)})`. -/
-noncomputable def printedStep5_4s3pA {E : Type*} [AddCommGroup E] [Module ℝ E]
+@[nolint defsWithUnderscore]
+noncomputable def printed4s3pAStep5 {E : Type*} [AddCommGroup E] [Module ℝ E]
     (τ : ℝ) (uₙ : E) (Y : Fin 4 → E) : E :=
   uₙ + (τ / 2) • (Y 1 + Y 3)
 
-/-- Definitional unfolding of `printedStep5_4s3pA`. -/
-lemma printedStep5_4s3pA_def {E : Type*} [AddCommGroup E] [Module ℝ E]
+/-- Definitional unfolding of `printed4s3pAStep5`. -/
+lemma printed4s3pAStep5_def {E : Type*} [AddCommGroup E] [Module ℝ E]
     (τ : ℝ) (uₙ : E) (Y : Fin 4 → E) :
-    printedStep5_4s3pA τ uₙ Y = uₙ + (τ / 2) • (Y 1 + Y 3) := rfl
+    printed4s3pAStep5 τ uₙ Y = uₙ + (τ / 2) • (Y 1 + Y 3) := by rfl
 
-/-- Evaluation formula for `printedStep5_4s3pA`. -/
-@[simp, grind =] lemma printedStep5_4s3pA_apply {E : Type*} [AddCommGroup E] [Module ℝ E]
+/-- Evaluation formula for `printed4s3pAStep5`. -/
+@[grind =] lemma printed4s3pAStep5_apply {E : Type*} [AddCommGroup E] [Module ℝ E]
     (τ : ℝ) (uₙ : E) (Y : Fin 4 → E) :
-    printedStep5_4s3pA τ uₙ Y = uₙ + (τ / 2) • (Y 1 + Y 3) := rfl
+    printed4s3pAStep5 τ uₙ Y = uₙ + (τ / 2) • (Y 1 + Y 3) := by rfl
 
-/-- **Exact stepwise equivalence for Method `4s3pA`** (`Sections/mixedRK.tex`, eqs. `(3)--(7)`):
+/-- **Exact stepwise equivalence for Method `4s3pA`** (`Sections/mixedRK.tex`, eqs. `(4)--(8)`):
 `tableau4s3pA.IsSplitStageSolution f fPert τ uₙ Y` is equivalent to the four stage equations
-`mpAstep1`--`mpAstep4`, and the stage readout equals the repaired eq. `(7)`
+`mpAstep1`--`mpAstep4`, and the stage readout equals the repaired eq. `(8)`
 `uₙ + (τ / 2) • (f (Y 1) + f (Y 3))`. -/
 theorem tableau4s3pA_stepwise_equiv {E : Type*} [AddCommGroup E] [Module ℝ E]
     (f fPert : E → E) (τ : ℝ) (uₙ : E) (Y : Fin 4 → E) :
@@ -639,10 +641,10 @@ theorem tableau4s3pA_stepwise_equiv {E : Type*} [AddCommGroup E] [Module ℝ E]
     norm_num
     rw [← smul_add, ← smul_add, smul_smul, mul_one_div, smul_add]
 
-/-- **Counterexample for the literal printed eq. `(7)` (`mpAstep5`)**:
+/-- **Counterexample for the literal printed eq. `(8)` (`mpAstep5`)**:
 On `E = ℝ`, `f = 0`, `fPert = 0`, `uₙ = 1`, `τ = 2`, the constant stage vector `Y = fun _ ↦ 1`
 solves the `4s3pA` stage equations and gives exact readout `1`, whereas the literal printed
-eq. `(7)` (`uₙ + (τ / 2) • (Y 1 + Y 3)` with omitted `f`) evaluates to `3 ≠ 1`. -/
+eq. `(8)` (`uₙ + (τ / 2) • (Y 1 + Y 3)` with omitted `f`) evaluates to `3 ≠ 1`. -/
 theorem tableau4s3pA_printed_step5_counterexample :
     let f : ℝ → ℝ := fun _ ↦ 0
     let fPert : ℝ → ℝ := fun _ ↦ 0
@@ -651,18 +653,18 @@ theorem tableau4s3pA_printed_step5_counterexample :
     let Y : Fin 4 → ℝ := fun _ ↦ 1
     tableau4s3pA.IsSplitStageSolution f fPert τ uₙ Y ∧
       tableau4s3pA.toButcherTableau.stageOut f τ uₙ Y = 1 ∧
-      printedStep5_4s3pA τ uₙ Y = 3 ∧
-      printedStep5_4s3pA τ uₙ Y ≠ tableau4s3pA.toButcherTableau.stageOut f τ uₙ Y := by
+      printed4s3pAStep5 τ uₙ Y = 3 ∧
+      printed4s3pAStep5 τ uₙ Y ≠ tableau4s3pA.toButcherTableau.stageOut f τ uₙ Y := by
   intro f fPert uₙ τ Y
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [(tableau4s3pA_stepwise_equiv f fPert τ uₙ Y).1]
     simp [f, fPert, uₙ, τ, Y]
   · rw [(tableau4s3pA_stepwise_equiv f fPert τ uₙ Y).2]
     simp [f, uₙ, τ, Y]
-  · simp [uₙ, τ, Y, printedStep5_4s3pA_apply]
+  · simp [uₙ, τ, Y, printed4s3pAStep5_apply]
     norm_num
   · rw [(tableau4s3pA_stepwise_equiv f fPert τ uₙ Y).2]
-    simp [f, uₙ, τ, Y, printedStep5_4s3pA_apply]
+    simp [f, uₙ, τ, Y, printed4s3pAStep5_apply]
 
 /-- **Method `4s3pA` is not $A$-stable** (`Sections/mixedRK.tex`, Subsection `2.2.1` and
 Subsection `2.3`): at `z = (-2000 : ℂ)` (`z.re ≤ 0`), `1 < ‖R_A(-2000)‖`. -/

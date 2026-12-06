@@ -83,6 +83,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 for step size `H : ℝ`, vector-field map `F : ℝ → P₂(E) → E → E`, and initial measure `μ₀`,
 `μ_{(0)} = μ₀` and `μ_{(n+1)} = (id + H • F(nH, μ_{(n)}))_# μ_{(n)}`, using
 `MeasureTheory.tangentPushforward`. -/
+@[nolint defsWithUnderscore]
 def wassersteinEulerSeq (F : ℝ → TauCeti.WassersteinSpace 2 E → E → E) (H : ℝ)
     (μ₀ : TauCeti.WassersteinSpace 2 E) : ℕ → TauCeti.WassersteinSpace 2 E :=
   Nat.rec μ₀ fun n μn ↦ MeasureTheory.tangentPushforward μn (F ((n : ℝ) * H) μn) H

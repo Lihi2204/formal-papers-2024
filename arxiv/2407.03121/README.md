@@ -29,7 +29,7 @@ All references below are to the compiled LaTeX source `main.tex`
   strongly regular graph with independence number $\alpha(C_{16}) = 5$ and chromatic number
   $\chi(C_{16}) = 4$). Set $G = C_{16} \vee_0 K_3$ (`clebschWedgeTriangle`, the $1$-vertex wedge
   joining $C_{16}$ and $K_3$ at a single cut vertex, which is connected and contains cycles) and
-  $F = C_{16} \sqcup K_3$ (`clebschDisjointTriangle`, which has $49$ edges).
+  $F = C_{16} \sqcup K_3$ (`clebschDisjointTriangle`, which has $43$ edges).
   1. $F$ is $\mathrm{hom}(G)$-free (`isHomFree_clebschDisjointTriangle_clebschWedgeTriangle`): any
      connected component of a blowup of $F$ is either a blowup of $C_{16}$ (which is triangle-free)
      or a blowup of $K_3$ (which is $3$-colorable), whereas $G$ is connected, contains $K_3$, and
@@ -51,7 +51,8 @@ All references below are to the compiled LaTeX source `main.tex`
      $f_{F, G}(n) = \Omega(n)$, contradicting $f_{F, G}(n) = O(n^{1 - \varepsilon_G})$ for any
      $\varepsilon_G > 0$.
   - Formalized in `Papers/arxiv_2407_03121/ClebschGraph.lean` as
-    `not_exists_erdosRogers_isBigO_sub_eps_clebsch`.
+    `not_exists_erdosRogers_isBigO_sub_eps_clebsch` and
+    `not_forall_exists_eps_isBigO_rpow_erdosRogers`.
 - **Formalized statement**: Assuming $G$ is `2`-vertex-connected (`G.IsVertexConnected 2`), every
   copy of $G$ in $H'$ must lie entirely within a single clique $K^i$, so for every finite
   $\mathrm{hom}(G)$-free graph $F$ with at least one edge,
@@ -77,7 +78,7 @@ All references below are to the compiled LaTeX source `main.tex`
      $\mathcal{H}$ of a connected $K_4$-free graph on $n$ vertices, take $k = 3, n = 10$ and let
      $G$ (`tadpoleTenGraph`) be the connected $K_4$-free graph consisting of one triangle attached
      to a $7$-vertex path. Its $3$-cycle hypergraph $\mathcal{H}$ (`tadpoleCycleHypergraph`) has
-     a single edge, so $d = 3/10 > 0$, while $(1 - 1/3) \cdot 10 / (3/10)^{1/2} = 20/\sqrt{30} > 10 = |V(\mathcal{H})|$.
+     a single edge, so $d = 3/10 > 0$, while $(1 - 1/3) \cdot 10 / (3/10)^{1/2} = 20\sqrt{30}/9 > 10 = |V(\mathcal{H})|$.
   - Formalized in `Papers/arxiv_2407_03121/CycleCliques.lean` as
     `not_forall_exists_isStrongIndep_of_pos_avgDegree`.
 - **Formalized statement**: Replacing $d$ by $\max(d, 1)$ (so $p = \max(d, 1)^{-1/(k-1)} \le 1$)
@@ -87,6 +88,26 @@ All references below are to the compiled LaTeX source `main.tex`
   - Formalized in `Papers/arxiv_2407_03121/CycleCliques.lean` as
     `exists_isStrongIndep_card_ge_max_avgDegree` and
     `exists_isStrongIndep_card_ge_of_one_le_avgDegree`.
+
+### 3. Lemma 1: Domain Guards ($d \ge 2$, $k \ge 3$) and Unordered vs. Ordered Edge Counting
+
+- **Source location**: `main.tex`, lines 260–302 (definition of $e(X, Y)$ and Lemma 1),
+  `arXiv:2407.03121v1`.
+- **Note**: Lemma 1 assumes a graph $G$ of maximum degree $d$ and a vertex $v_0$ lying in at least
+  $\delta d^{k-1}$ cycles of length $k$ ($\delta > 0$). In Lean, we include the explicit guards
+  `2 ≤ d` (ensuring $\log_2 d \ge 1$ and $(\log_2 d)^{k-3} > 0$; for $d \le 1$, no vertex lies in
+  any $k$-cycle of length $k \ge 3$ by `cyclesThrough_eq_empty_of_forall_degree_le_one`, while
+  $d = 0$ would make $\log_2 d$ ill-defined) and `3 ≤ k` (the minimum length of a simple cycle,
+  matching the natural-number subtraction `k - 3`). Furthermore, the subsets $X, Y \subseteq V(G)$
+  produced by geometric degree bucketing are not guaranteed to be disjoint, so $(X, Y)$ need not
+  form a bipartite subgraph. Because the bucketing argument yields the stronger bound
+  $\delta |X||Y| / (2\log_2 d)^{k-3}$ for ordered pairs in `G.interedges X Y` (and
+  $2\log_2 d \ge 2$ gives $(2\log_2 d)^3 / 2 \ge 4$ to spare), both the literal unordered-edge
+  bound (`main.tex:260-261`) and the ordered-pair `G.interedges X Y` bound hold.
+- **Formalized statements**:
+  - `Papers/arxiv_2407_03121/CycleBucketing.lean`: `exists_dense_edgeFinset_of_cyclesThrough_ge`
+    (literal unordered-edge count $e(X, Y)$) and `exists_dense_interedges_of_cyclesThrough_ge`
+    (ordered-pair `G.interedges X Y` count used downstream in `CycleCliques.lean`).
 
 ## Source & Attribution
 
@@ -113,7 +134,7 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
      (`erdosRogersClique`), monotonicity laws, greedy degree lower bounds, and
      $f_{K_2,K_3}(n) = \Omega(\sqrt{n})$.
    - Characterization of $\mathrm{hom}(G)$-freeness (`IsHomFree F G`) via graph blowups
-     (`SimpleGraph.IsBlowup`) and homomorphisms.
+     (`IsBlowup`) and homomorphisms.
    - **Proposition 1**: $f_{F,G}(r(G, t) - 1) < r(F, t)$ for all nonempty finite graphs $F, G$ and
      $t \ge 1$.
 2. **Triangle-Free Target Graphs vs. $K_3$ (Section 2 & Appendix Proposition A)**:
@@ -124,7 +145,9 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
      $f_{F,K_3}(n) = n^{1/2 + O(\sqrt{\log\log n / \log n})} = f_{K_2,K_3}(n)^{1 + o(1)}$.
 3. **Graphs Containing a Cycle vs. Cliques $K_s$ (Section 3)**:
    - **Lemma 1**: Dyadic degree bucketing of $k$-cycles through a high-degree vertex to extract a
-     dense bipartite subgraph.
+     dense pair of vertex subsets $(X, Y)$ (proved for both literal unordered edges $e(X, Y)$
+     and ordered pairs `G.interedges X Y`; see `## Formalization Notes` for the forced
+     $d \ge 2$, $k \ge 3$ domain guards and non-disjointness).
    - **Lemma 2**: Dependent random choice for pairs of vertex subsets $(X, Y)$.
    - **Lemma 3**: Spencer's hypergraph independent-set lower bound (repaired by clamping average
      degree at $\max(d, 1)$; see `## Formalization Notes` for a counterexample when $0 < d < 1$).
@@ -150,13 +173,13 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 
 | Paper Statement (`arXiv:2407.03121v1`) | Lean Module | Key Declarations (`Papers.arxiv_2407_03121`) |
 |:--- |:--- |:--- |
-| Section 1: $f_{F,G}(n)$, $f_{s,t}(n)$, $\mathrm{hom}(G)$-free | `Papers/arxiv_2407_03121/Defs.lean` | `erdosRogers`, `erdosRogersClique`, `IsHomFree`, `nonempty_hom_iff_exists_isBlowup_isContained` |
+| Section 1: $f_{F,G}(n)$, $f_{s,t}(n)$, $\mathrm{hom}(G)$-free | `Papers/arxiv_2407_03121/Defs.lean` | `erdosRogers`, `erdosRogersClique`, `IsBlowup`, `IsHomFree`, `nonempty_hom_iff_exists_isBlowup_isContained` |
 | Proposition 1 | `Papers/arxiv_2407_03121/Defs.lean` | `erdosRogers_ramsey_sub_one_lt` |
-| Theorem 3, Part 1 counterexample (non-$2$-connected $G$) | `Papers/arxiv_2407_03121/ClebschGraph.lean` | `clebschWedgeTriangle`, `clebschDisjointTriangle`, `not_exists_erdosRogers_isBigO_sub_eps_clebsch` |
+| Theorem 3, Part 1 counterexample (non-$2$-connected $G$) | `Papers/arxiv_2407_03121/ClebschGraph.lean` | `clebschWedgeTriangle`, `clebschDisjointTriangle`, `not_exists_erdosRogers_isBigO_sub_eps_clebsch`, `not_forall_exists_eps_isBigO_rpow_erdosRogers` |
 | Theorem 4 & Appendix Proposition A | `Papers/arxiv_2407_03121/BehrendHypergraph.lean` | `IsLinear`, `IsTriangleFree`, `exists_linear_triangleFree_uniformHypergraph` |
 | Theorem 1 | `Papers/arxiv_2407_03121/TriangleFreeAsymptotics.lean` | `erdosRogers_completeGraph_three_rpow_bounds`, `isBigO_abs_log_erdosRogers_completeGraph_three_div_log_sub_half`, `tendsto_log_erdosRogers_completeGraph_three_div_log` |
 | Lemma 4 & girth obstructions | `Papers/arxiv_2407_03121/HypergraphGirth.lean` | `exists_sunflower_of_card_lt`, `exists_isSunflowerWithCore_of_card_lt`, `free_of_isVertexConnected_two_of_card_eq_add_one`, `not_hasLooseCycle_of_le_egirth` |
-| Lemma 1 | `Papers/arxiv_2407_03121/CycleBucketing.lean` | `cyclesThrough`, `exists_dense_interedges_of_cyclesThrough_ge` |
+| Lemma 1 | `Papers/arxiv_2407_03121/CycleBucketing.lean` | `cyclesThrough`, `exists_dense_edgeFinset_of_cyclesThrough_ge`, `exists_dense_interedges_of_cyclesThrough_ge` |
 | Appendix Proposition B | `Papers/arxiv_2407_03121/RandomHypergraph.lean` | `eventually_exists_egirth_ge_and_sEdge_card_ge`, `exists_threshold_egirth_ge_and_sEdge_card_ge` |
 | Lemma 2 | `Papers/arxiv_2407_03121/CycleCliques.lean` | `exists_subset_commonNeighbors_ge_of_interedges_ge`, `exists_subset_commonNeighbors_ge_of_disjoint_interedges_ge` |
 | Lemma 3 & counterexample | `Papers/arxiv_2407_03121/CycleCliques.lean` | `not_forall_exists_isStrongIndep_of_pos_avgDegree`, `exists_isStrongIndep_card_ge_max_avgDegree`, `exists_isStrongIndep_card_ge_of_one_le_avgDegree` |
@@ -166,4 +189,3 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 | Theorem 3, Part 2 (Cases 1–2) | `Papers/arxiv_2407_03121/GeneralGraphsLowerCases.lean` | `exists_rpow_le_erdosRogers_of_isAcyclic_of_ne_top`, `exists_rpow_le_erdosRogers_of_not_isAcyclic_of_not_isVertexConnected_two` |
 | Twin-clone extension $G^+$ & random orientation (Equation (4)) | `Papers/arxiv_2407_03121/RandomOrientations.lean` | `cloneGraph`, `orientGraph`, `free_orientGraph_of_isVertexConnected_two`, `exists_orientGraph_sEdge_property` |
 | Theorem 3, Part 2 (Case 3 & full) | `Papers/arxiv_2407_03121/GeneralGraphsLower.lean` | `exists_rpow_le_erdosRogers_of_isVertexConnected_two_of_ne_top`, `exists_rpow_le_erdosRogers_of_ne_top` |
-| Umbrella re-export | `Papers/arxiv_2407_03121.lean` | Re-exports all 12 submodules above |

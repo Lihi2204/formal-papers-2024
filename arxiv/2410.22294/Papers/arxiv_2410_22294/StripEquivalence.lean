@@ -48,8 +48,8 @@ omit redundant `1 ≤ L` and `L`-bi-Lipschitz hypotheses on `f`.
 ## Source correspondence
 
 - `2d_p.tex` (`arXiv:2410.22294`):
-  `\label{thm:bil_ext_equiv}`,
-  `\label{bil_wsep}`.
+  Theorem 1.3 (`2d_p.tex:272-293`),
+  Theorem 1.3(ii) (`2d_p.tex:276-287`).
 
 ## Formalization Notes
 

@@ -9,7 +9,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_00906.ShortArcsAndRoads
+import Papers.arxiv_2411_00906.ShortArcsAndRoads
 public import Papers.arxiv_2411_00906.BoundaryMetametric
 public import Papers.arxiv_2411_00906.ConformalDeformation
 public import Papers.arxiv_2411_00906.GehringHayman
@@ -79,14 +79,14 @@ our formalization are mathematically necessary:
 ## Source correspondence
 
 Citing `main.tex` (`arXiv:2411.00906v1`):
-- §1, Theorem 1.2 (`\label{uniformization}`, lines 151–153), §2.5 standing unboundedness assumption
-  (line 231), and §3 proof steps at line 422 and eq. (3.1) (`\label{bdry}`, lines 438–440):
+- §1, Theorem 1.2 (lines 151–153), §2.5 standing unboundedness assumption (line 231),
+  and §3 proof steps at line 422 and eq. (3.1) (lines 438–440):
   `PuncturedComb`, `not_isUniformMetricSpace_conformalDeformation_puncturedComb`,
   `counterexample_uniformization_without_completeness`, `FiniteRayStar`,
   `completeSpace_conformalDeformation_finiteRayStar`,
   `not_isUniformMetricSpace_conformalDeformation_finiteRayStar`,
   `counterexample_uniformization_empty_gromovBoundary`.
-- §1, Theorem 1.3 (`\label{thm2}`, lines 155–157) and §3 surjectivity step (line 571):
+- §1, Theorem 1.3 (lines 155–157) and §3 surjectivity step (line 571):
   `OpenHalfLine`, `subsingleton_gromovBoundary_Ioi`, `nontrivial_deformedMetricBoundary_Ioi`,
   `no_surjection_gromovBoundary_to_deformedMetricBoundary_Ioi`,
   `no_quasiIsometry_identification_Ioi`,
@@ -111,7 +111,7 @@ Citing `main.tex` (`arXiv:2411.00906v1`):
    cannot satisfy the incompleteness requirement of Definition 2.1 (`IsUniformMetricSpace`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology
@@ -196,12 +196,14 @@ end GeodesicHelpers
 
 section OpenHalfLineCounterexample
 
+open scoped IoiZero
+
 /-- The open positive half-line $(0, \infty) \subset \mathbb{R}$, an incomplete, unbounded,
 geodesic, $0$-hyperbolic metric space with singleton Gromov boundary $\{+\infty\}$. -/
 abbrev OpenHalfLine : Type := Ioi (0 : ℝ)
 
 /-- Canonical basepoint $1 \in (0, \infty)$. -/
-def openHalfLineBase : Ioi (0 : ℝ) := ⟨1, one_pos⟩
+@[expose] def openHalfLineBase : Ioi (0 : ℝ) := ⟨1, one_pos⟩
 /-- Definitional equation for `openHalfLineBase`. -/
 theorem openHalfLineBase_def : openHalfLineBase = (⟨1, one_pos⟩ : Ioi (0 : ℝ)) := rfl
 /-- Underlying real value of `openHalfLineBase`. -/
@@ -494,7 +496,7 @@ abbrev PuncturedComb : Type :=
   { q : HalfJungleRiver // q.t = 0 ∨ ∃ n : ℕ, q.s = (n : ℝ) + 1 ∧ q.t < 2 / ((n : ℝ) + 1) }
 
 /-- Canonical basepoint $(0, 0)$ of `PuncturedComb`. -/
-def puncturedCombBase : PuncturedComb := ⟨⟨0, 0, le_rfl, le_rfl⟩, Or.inl rfl⟩
+@[expose] def puncturedCombBase : PuncturedComb := ⟨⟨0, 0, le_rfl, le_rfl⟩, Or.inl rfl⟩
 
 /-- Definitional equation for `puncturedCombBase`. -/
 theorem puncturedCombBase_def : puncturedCombBase = ⟨⟨0, 0, le_rfl, le_rfl⟩, Or.inl rfl⟩ := rfl
@@ -924,7 +926,7 @@ namespace FiniteRayStar
 /-- `FiniteRayStar` is canonically inhabited by `root`. -/
 instance instInhabited : Inhabited FiniteRayStar := ⟨root⟩
 /-- Radial height from `root` on `FiniteRayStar` ($0$ at `root` and $t$ at `rayPt n t _ _`). -/
-def height : FiniteRayStar → ℝ
+@[expose] def height : FiniteRayStar → ℝ
   | root => 0
   | rayPt _ t _ _ => t
 /-- Height of `FiniteRayStar.root`. -/
@@ -940,7 +942,7 @@ theorem height_nonneg (x : FiniteRayStar) : 0 ≤ x.height := by
 @[simp, grind =] theorem height_eq_zero_iff {x : FiniteRayStar} : x.height = 0 ↔ x = root := by
   cases x with | root => simp | rayPt _ _ ht_pos _ => simp [ht_pos.ne']
 /-- Relation asserting that two points of `FiniteRayStar` lie on the same open ray $n$. -/
-def SameRay : FiniteRayStar → FiniteRayStar → Prop
+@[expose] def SameRay : FiniteRayStar → FiniteRayStar → Prop
   | rayPt m _ _ _, rayPt n _ _ _ => m = n
   | _, _ => False
 /-- Decidability of `FiniteRayStar.SameRay`. -/
@@ -1412,6 +1414,8 @@ end FiniteRayStarCounterexample
 /-! ### 4. Combined End-to-End Hypothesis-Sharpness Witnesses -/
 
 section CombinedSharpnessSummary
+
+open scoped IoiZero
 
 /-- Complete witness on `OpenHalfLine = Set.Ioi (0 : ℝ)` verifying geodesicity, length-space
 structure, $0$-hyperbolicity, unboundedness, nonemptiness of the Gromov boundary, and absence of any

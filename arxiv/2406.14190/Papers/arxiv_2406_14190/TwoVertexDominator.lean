@@ -51,8 +51,8 @@ This module formalizes the graph-theoretic framework of Section 4.1 (`sec:algori
   terminals `s, t` (`main.tex:535-543`).
 * `Papers.arxiv_2406_14190.tvd_mem_internal_paths`: every TVD `{u, v}` intersects the internal
   vertices of both internally vertex-disjoint `s`–`t` paths `πₐ` and `π_b`.
-* `Papers.arxiv_2406_14190.tvd_iff_no_crossingSeparator_and_not_bypassed`: Theorem
-  `\ref{thm:TVDproperty}` (`main.tex:631-636`) for arbitrary (possibly cyclic) directed graphs.
+* `Papers.arxiv_2406_14190.tvd_iff_no_crossingSeparator_and_not_bypassed`: TVD property
+  theorem (Section 4.1, `main.tex:631-636`) for arbitrary (possibly cyclic) directed graphs.
 * `Papers.arxiv_2406_14190.tvd_interval_left`, `Papers.arxiv_2406_14190.tvd_interval_right`:
   the compact linear-size interval representation of all TVDs (`main.tex:644-658`).
 * `Papers.arxiv_2406_14190.twoParallelPathsDigraph_isTVD`: explicit family with `m * n` TVDs on
@@ -71,15 +71,15 @@ variable {V : Type*}
 
 /-- The internal vertices of a path `p`: all vertices other than its first and last vertices
 (`main.tex:560-561`). -/
-@[expose] def internalVertices (p : List V) : List V :=
+@[expose, nolint defsWithUnderscore] def internalVertices (p : List V) : List V :=
   p.tail.dropLast
 
 /-- Two paths are vertex-disjoint if they share no internal vertices (`main.tex:561-562`). -/
-@[expose] def PathsVertexDisjoint (p q : List V) : Prop :=
+@[expose, nolint defsWithUnderscore] def PathsVertexDisjoint (p q : List V) : Prop :=
   (internalVertices p).Disjoint (internalVertices q)
 
 /-- A path `π` avoids `πₐ` and `π_b` if it is vertex-disjoint from both (`main.tex:563-564`). -/
-@[expose] def PathAvoids (πₐ π_b π : List V) : Prop :=
+@[expose, nolint defsWithUnderscore] def PathAvoids (πₐ π_b π : List V) : Prop :=
   PathsVertexDisjoint π πₐ ∧ PathsVertexDisjoint π π_b
 
 /-- A single-edge path `[u, v]` has no internal vertices, hence avoids any pair of paths. -/
@@ -88,13 +88,13 @@ theorem pathAvoids_pair (πₐ π_b : List V) (u v : V) : PathAvoids πₐ π_b 
 
 /-- A vertex `u` is a one-vertex dominator from `s` to `t` in `G` if every simple directed
 `s`–`t` path passes through `u`. -/
-@[expose] def IsOneVertexDominator (G : Digraph V) (s t u : V) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsOneVertexDominator (G : Digraph V) (s t u : V) : Prop :=
   ∀ p, G.IsDipath s t p → u ∈ p
 
 /-- A pair `{a, b}` of distinct vertices outside `{s, t}` is a Two-Vertex Dominator (TVD) from
 `s` to `t` in `G` if every simple directed `s`–`t` path passes through `a` or `b`
 (`main.tex:540-543`). -/
-@[expose] def IsTVD (G : Digraph V) (s t a b : V) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsTVD (G : Digraph V) (s t a b : V) : Prop :=
   a ≠ s ∧ a ≠ t ∧ b ≠ s ∧ b ≠ t ∧ a ≠ b ∧ ∀ p, G.IsDipath s t p → a ∈ p ∨ b ∈ p
 
 /-- Symmetry of the TVD relation in the pair `{a, b}`. -/
@@ -124,7 +124,8 @@ theorem isTVD_iff_isVertexCut_pair [DecidableEq V] {G : Digraph V} {s t a b : V}
 
 /-- A node `πₐ[i]` on `πₐ` is bypassed if there are indices `j < i < j'` and a simple directed
 path `π` from `πₐ[j]` to `πₐ[j']` avoiding `πₐ` and `π_b` (`defiC`, `main.tex:616-621`). -/
-@[expose] def IsBypassed (G : Digraph V) (πₐ π_b : List V) (i : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsBypassed (G : Digraph V) (πₐ π_b : List V) (i : ℕ) : Prop :=
   ∃ (j j' : ℕ) (hj : j < πₐ.length) (hj' : j' < πₐ.length),
     j < i ∧ i < j' ∧ ∃ π, G.IsDipath πₐ[j] πₐ[j'] π ∧ PathAvoids πₐ π_b π
 
@@ -132,7 +133,8 @@ path `π` from `πₐ[j]` to `πₐ[j']` avoiding `πₐ` and `π_b` (`defiC`, `
 joined by a simple directed path `π` avoiding `πₐ` and `π_b` with either (a) `i' < i`, `j' > j`,
 `π` from `πₐ[i']` to `π_b[j']`, or (b) `i' > i`, `j' < j`, `π` from `π_b[j']` to `πₐ[i']`
 (`defi`, `main.tex:623-629`). -/
-@[expose] def HasCrossingSeparator (G : Digraph V) (πₐ π_b : List V) (i j : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def HasCrossingSeparator (G : Digraph V) (πₐ π_b : List V) (i j : ℕ) : Prop :=
   (∃ (i' j' : ℕ) (hi' : i' < πₐ.length) (hj' : j' < π_b.length),
     i' < i ∧ j < j' ∧ ∃ π, G.IsDipath πₐ[i'] π_b[j'] π ∧ PathAvoids πₐ π_b π) ∨
   (∃ (i' j' : ℕ) (hi' : i' < πₐ.length) (hj' : j' < π_b.length),
@@ -523,11 +525,11 @@ theorem tvd_mem_internal_paths {G : Digraph V} {s t u v : V} {πₐ π_b : List 
     exact hdisj (mem_internalVertices_of_nodup_of_ne hπₐ hva hvs hvt)
       (mem_internalVertices_of_nodup_of_ne hπ_b hvb hvs hvt)
 
-/-- **Theorem `\ref{thm:TVDproperty}`** (`main.tex:631-636`): Given two internally vertex-disjoint
-simple directed `s`–`t` paths `πₐ = (a_0, …, a_ℓ)` and `π_b = (b_0, …, b_k)` in an arbitrary
-(acyclic or cyclic) directed graph `G`, for `0 < i < ℓ` and `0 < j < k`, the internal vertices
-`a_i` and `b_j` form a two-vertex dominator (TVD) if and only if they have no crossing separator
-and neither `a_i` nor `b_j` is bypassed. -/
+/-- **TVD property theorem (Section 4.1)** (`main.tex:631-636`): Given two internally
+vertex-disjoint simple directed `s`–`t` paths `πₐ = (a_0, …, a_ℓ)` and `π_b = (b_0, …, b_k)` in an
+arbitrary (acyclic or cyclic) directed graph `G`, for `0 < i < ℓ` and `0 < j < k`, the internal
+vertices `a_i` and `b_j` form a two-vertex dominator (TVD) if and only if they have no crossing
+separator and neither `a_i` nor `b_j` is bypassed. -/
 theorem tvd_iff_no_crossingSeparator_and_not_bypassed {G : Digraph V} {s t : V}
     {πₐ π_b : List V} (hπₐ : G.IsDipath s t πₐ) (hπ_b : G.IsDipath s t π_b)
     (hdisj : PathsVertexDisjoint πₐ π_b)
@@ -830,6 +832,7 @@ theorem tvd_iff_no_crossingSeparator_and_not_bypassed {G : Digraph V} {s t : V}
 /-- Subsequence of internal indices `i` (`0 < i < πₐ.length - 1`) of `πₐ` such that `πₐ[i]`
 participates in at least one TVD with an internal vertex of `π_b` (`a'_1, …, a'_{ℓ'}` in
 `main.tex:646-650`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tvdIndicesLeft (G : Digraph V) (s t : V) (πₐ π_b : List V) : List ℕ :=
   (List.range πₐ.length).filter fun i =>
     @decide (∃ (hi0 : 0 < i) (hi1 : i + 1 < πₐ.length) (j : ℕ) (hj0 : 0 < j)
@@ -839,6 +842,7 @@ noncomputable def tvdIndicesLeft (G : Digraph V) (s t : V) (πₐ π_b : List V)
 /-- Subsequence of internal indices `j` (`0 < j < π_b.length - 1`) of `π_b` such that `π_b[j]`
 participates in at least one TVD with an internal vertex of `πₐ` (`b'_1, …, b'_{k'}` in
 `main.tex:651-652`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tvdIndicesRight (G : Digraph V) (s t : V) (πₐ π_b : List V) : List ℕ :=
   (List.range π_b.length).filter fun j =>
     @decide (∃ (hj0 : 0 < j) (hj1 : j + 1 < π_b.length) (i : ℕ) (hi0 : 0 < i)
@@ -1012,7 +1016,8 @@ section QuadraticAndCyclicWitnesses
 
 /-- Two parallel paths `s → a_0 → … → a_{m-1} → t` and `s → b_0 → … → b_{n-1} → t`,
 realizing `m * n` distinct TVDs on `m + n + 2` vertices (`main.tex:645-646`). -/
-@[expose] def twoParallelPathsDigraph (m n : ℕ) : Digraph (Bool ⊕ Fin m ⊕ Fin n) where
+@[expose, nolint defsWithUnderscore]
+def twoParallelPathsDigraph (m n : ℕ) : Digraph (Bool ⊕ Fin m ⊕ Fin n) where
   Adj u v := match u, v with
     | .inl false, .inr (.inl i) => i.1 = 0
     | .inr (.inl i), .inr (.inl i') => i.1 + 1 = i'.1
@@ -1121,19 +1126,20 @@ theorem twoParallelPathsDigraph_isTVD {m n : ℕ} (i : Fin m) (j : Fin n) :
 /-- Concrete cyclic digraph non-vacuity witness for `tvd_iff_no_crossingSeparator_and_not_bypassed`
 (`main.tex:639-640`): a 6-vertex digraph containing the directed cycle `2 → 1 → 2` in which
 `{1, 3}` is a valid TVD between `0` and `5`. -/
-@[expose] def cyclicTvdWitnessDigraph : Digraph (Fin 6) where
+@[expose, nolint defsWithUnderscore] def cyclicTvdWitnessDigraph : Digraph (Fin 6) where
   Adj u v :=
     (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 5) ∨
     (u = 2 ∧ v = 1) ∨
     (u = 0 ∧ v = 3) ∨ (u = 3 ∧ v = 4) ∨ (u = 4 ∧ v = 5)
 
 /-- Decidability of adjacency in `cyclicTvdWitnessDigraph`. -/
+@[nolint defsWithUnderscore]
 local instance instDecidableRelCyclicTvdWitness :
     DecidableRel cyclicTvdWitnessDigraph.Adj := fun u v => by
   unfold cyclicTvdWitnessDigraph
   infer_instance
 
-/-- Non-vacuity witness confirming Theorem `\ref{thm:TVDproperty}` holds on a genuine cyclic
+/-- Non-vacuity witness confirming TVD property theorem (Section 4.1) holds on a genuine cyclic
 digraph (`main.tex:639-640`). -/
 theorem cyclicTvdWitness_valid :
     cyclicTvdWitnessDigraph.Adj 1 2 ∧ cyclicTvdWitnessDigraph.Adj 2 1 ∧

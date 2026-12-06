@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,7 +36,7 @@ main local well-posedness theorem (`L135–139`) of Aitzhan–Ambrose (`arXiv:24
 Formalizes Proposition `[Continuous dependence in H^s_{qp} for regularized equation]`
 (`HsContData`, `L1484–1585`), strong/norm continuity (`L1730–1771`), Remark
 `ContinuityInInitialDataForRegEquation` (`L1773–1779`), Proposition
-`[Continuity in initial data]` (`L1781–1806`), and Theorem 1 (`L135–139`) of Aitzhan–Ambrose,
+`[Continuity in initial data]` (`L1781–1806`), and Theorem 2 (`L135–139`) of Aitzhan–Ambrose,
 `arXiv:2412.12457v1` (2024-12-16).
 -/
 

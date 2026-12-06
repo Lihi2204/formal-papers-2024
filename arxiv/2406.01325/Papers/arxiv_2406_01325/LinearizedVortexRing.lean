@@ -260,11 +260,11 @@ theorem circularVortexRing_solves_extendedLIE (q : EuclideanSpace ℝ (Fin 3))
   intro t s
   let β : ℝ := B / (2 * R)
   let θ : ℝ → ℝ → ℝ := fun t' s' ↦ s' / R + φ₀ + β * (t' / R ^ 2)
-  have hrt : deriv (fun t' ↦ circularVortexRing q R φ₀ A β (t' / R ^ 2) (s / R)) t =
-      WithLp.toLp 2
+  have hrt_hd : HasDerivAt (fun t' ↦ circularVortexRing q R φ₀ A β (t' / R ^ 2) (s / R))
+      (WithLp.toLp 2
         ![-R * Real.sin (θ t s) * (β / R ^ 2), R * Real.cos (θ t s) * (β / R ^ 2),
-          R * (A * (1 / R ^ 2))] := by
-    refine (hasDerivAt_vec3_of_coords ?_ ?_ ?_).deriv
+          R * (A * (1 / R ^ 2))]) t := by
+    refine hasDerivAt_vec3_of_coords ?_ ?_ ?_
     · have h0 : (fun u ↦ circularVortexRing q R φ₀ A β (u / R ^ 2) (s / R) 0) =
           fun u ↦ q 0 + R * Real.cos ((s / R + φ₀) + (β / R ^ 2) * u) := by
         funext u; simp only [circularVortexRing_apply_zero]; congr 2; ring
@@ -286,11 +286,14 @@ theorem circularVortexRing_solves_extendedLIE (q : EuclideanSpace ℝ (Fin 3))
         funext u; simp only [circularVortexRing_apply_two]; ring
       rw [h2]
       exact hasDerivAt_const_add_mul (q 2) (R * (A * (1 / R ^ 2))) t
-  have hrs_fun :
-      (fun s' ↦ deriv (fun u ↦ circularVortexRing q R φ₀ A β (t / R ^ 2) (u / R)) s') =
-        fun s' ↦ WithLp.toLp 2 ![-Real.sin (θ t s'), Real.cos (θ t s'), 0] := by
-    funext s'
-    refine (hasDerivAt_vec3_of_coords ?_ ?_ ?_).deriv
+  have hrt : deriv (fun t' ↦ circularVortexRing q R φ₀ A β (t' / R ^ 2) (s / R)) t =
+      WithLp.toLp 2
+        ![-R * Real.sin (θ t s) * (β / R ^ 2), R * Real.cos (θ t s) * (β / R ^ 2),
+          R * (A * (1 / R ^ 2))] := hrt_hd.deriv
+  have hrs_hd : ∀ s', HasDerivAt (fun u ↦ circularVortexRing q R φ₀ A β (t / R ^ 2) (u / R))
+      (WithLp.toLp 2 ![-Real.sin (θ t s'), Real.cos (θ t s'), 0]) s' := by
+    intro s'
+    refine hasDerivAt_vec3_of_coords ?_ ?_ ?_
     · have h0 : (fun u ↦ circularVortexRing q R φ₀ A β (t / R ^ 2) (u / R) 0) =
           fun u ↦ q 0 + R * Real.cos ((φ₀ + β * (t / R ^ 2)) + (1 / R) * u) := by
         funext u; simp only [circularVortexRing_apply_zero]; congr 2; ring
@@ -312,16 +315,16 @@ theorem circularVortexRing_solves_extendedLIE (q : EuclideanSpace ℝ (Fin 3))
         funext u; simp only [circularVortexRing_apply_two]
       rw [h2]
       exact hasDerivAt_const s' _
-  have hrss_fun :
-      (fun s' ↦ iteratedDeriv 2 (fun u ↦ circularVortexRing q R φ₀ A β (t / R ^ 2) (u / R)) s') =
-        fun s' ↦ WithLp.toLp 2
-          ![-(1 / R) * Real.cos (θ t s'), -(1 / R) * Real.sin (θ t s'), 0] := by
-    funext s'
-    rw [iteratedDeriv_succ, iteratedDeriv_one]
-    change deriv (fun u ↦ deriv (fun v ↦ circularVortexRing q R φ₀ A β (t / R ^ 2) (v / R)) u) s' =
-      _
+  have hrs_fun :
+      (fun s' ↦ deriv (fun u ↦ circularVortexRing q R φ₀ A β (t / R ^ 2) (u / R)) s') =
+        fun s' ↦ WithLp.toLp 2 ![-Real.sin (θ t s'), Real.cos (θ t s'), 0] :=
+    funext fun s' ↦ (hrs_hd s').deriv
+  have hrss_hd : ∀ s', HasDerivAt
+      (fun u ↦ deriv (fun v ↦ circularVortexRing q R φ₀ A β (t / R ^ 2) (v / R)) u)
+      (WithLp.toLp 2 ![-(1 / R) * Real.cos (θ t s'), -(1 / R) * Real.sin (θ t s'), 0]) s' := by
+    intro s'
     rw [hrs_fun]
-    refine (hasDerivAt_vec3_of_coords ?_ ?_ ?_).deriv
+    refine hasDerivAt_vec3_of_coords ?_ ?_ ?_
     · have h0 : (fun u ↦ (WithLp.toLp 2 ![-Real.sin (θ t u), Real.cos (θ t u), 0] :
           EuclideanSpace ℝ (Fin 3)) 0) =
           fun u ↦ -Real.sin ((φ₀ + β * (t / R ^ 2)) + (1 / R) * u) := by
@@ -340,14 +343,18 @@ theorem circularVortexRing_solves_extendedLIE (q : EuclideanSpace ℝ (Fin 3))
       have harg : φ₀ + β * (t / R ^ 2) + (1 / R) * s' = θ t s' := by simp only [θ]; ring
       rw [harg]
     · exact hasDerivAt_const s' 0
-  have hrsss_val :
-      iteratedDeriv 3 (fun u ↦ circularVortexRing q R φ₀ A β (t / R ^ 2) (u / R)) s =
-        WithLp.toLp 2 ![(1 / R ^ 2) * Real.sin (θ t s), -(1 / R ^ 2) * Real.cos (θ t s), 0] := by
-    rw [iteratedDeriv_succ]
-    change deriv (fun s' ↦
-      iteratedDeriv 2 (fun u ↦ circularVortexRing q R φ₀ A β (t / R ^ 2) (u / R)) s') s = _
+  have hrss_fun :
+      (fun s' ↦ iteratedDeriv 2 (fun u ↦ circularVortexRing q R φ₀ A β (t / R ^ 2) (u / R)) s') =
+        fun s' ↦ WithLp.toLp 2
+          ![-(1 / R) * Real.cos (θ t s'), -(1 / R) * Real.sin (θ t s'), 0] := by
+    funext s'
+    rw [iteratedDeriv_succ, iteratedDeriv_one]
+    exact (hrss_hd s').deriv
+  have hrsss_hd : HasDerivAt
+      (fun s' ↦ iteratedDeriv 2 (fun u ↦ circularVortexRing q R φ₀ A β (t / R ^ 2) (u / R)) s')
+      (WithLp.toLp 2 ![(1 / R ^ 2) * Real.sin (θ t s), -(1 / R ^ 2) * Real.cos (θ t s), 0]) s := by
     rw [hrss_fun]
-    refine (hasDerivAt_vec3_of_coords ?_ ?_ ?_).deriv
+    refine hasDerivAt_vec3_of_coords ?_ ?_ ?_
     · have h0 : (fun u ↦ (WithLp.toLp 2
           ![-(1 / R) * Real.cos (θ t u), -(1 / R) * Real.sin (θ t u), 0] :
           EuclideanSpace ℝ (Fin 3)) 0) =
@@ -370,6 +377,11 @@ theorem circularVortexRing_solves_extendedLIE (q : EuclideanSpace ℝ (Fin 3))
       have harg : φ₀ + β * (t / R ^ 2) + (1 / R) * s = θ t s := by simp only [θ]; ring
       rw [harg]; ring
     · exact hasDerivAt_const s 0
+  have hrsss_val :
+      iteratedDeriv 3 (fun u ↦ circularVortexRing q R φ₀ A β (t / R ^ 2) (u / R)) s =
+        WithLp.toLp 2 ![(1 / R ^ 2) * Real.sin (θ t s), -(1 / R ^ 2) * Real.cos (θ t s), 0] := by
+    rw [iteratedDeriv_succ]
+    exact hrsss_hd.deriv
   have hrs_val := congrFun hrs_fun s
   have hrss_val := congrFun hrss_fun s
   have hnorm_sq :
@@ -383,6 +395,8 @@ theorem circularVortexRing_solves_extendedLIE (q : EuclideanSpace ℝ (Fin 3))
       (-(1 / R) * Real.cos (θ t s)) ^ 2 + (-(1 / R) * Real.sin (θ t s)) ^ 2 + 0 ^ 2
         = (1 / R ^ 2) * (Real.cos (θ t s) ^ 2 + Real.sin (θ t s) ^ 2) := by ring
       _ = 1 / R ^ 2 := by rw [htrig, mul_one]
+  refine ⟨hrt_hd.differentiableAt, (hrs_hd s).differentiableAt, (hrss_hd s).differentiableAt,
+    hrsss_hd.differentiableAt, ?_⟩
   rw [hrt, hnorm_sq, hrs_val, hrss_val, hrsss_val]
   ext i
   match i with
@@ -475,6 +489,9 @@ under the local induction equation (`A = 1`):
 `∂_τ 𝔍 = -i ∂_ξ² 𝔍 - (i / 2)(𝔍 - conj 𝔍)`. -/
 def SolvesLinearizedRingEq (J : ℝ → ℝ → ℂ) : Prop :=
   ∀ τ ξ : ℝ,
+    DifferentiableAt ℝ (fun τ' ↦ J τ' ξ) τ ∧
+    DifferentiableAt ℝ (fun ξ' ↦ J τ ξ') ξ ∧
+    DifferentiableAt ℝ (deriv (fun ξ' ↦ J τ ξ')) ξ ∧
     deriv (fun τ' ↦ J τ' ξ) τ =
       -Complex.I * iteratedDeriv 2 (fun ξ' ↦ J τ ξ') ξ -
         (Complex.I / 2) * (J τ ξ - starRingEnd ℂ (J τ ξ))
@@ -482,6 +499,9 @@ def SolvesLinearizedRingEq (J : ℝ → ℝ → ℂ) : Prop :=
 theorem solvesLinearizedRingEq_def (J : ℝ → ℝ → ℂ) :
     SolvesLinearizedRingEq J =
       (∀ τ ξ : ℝ,
+        DifferentiableAt ℝ (fun τ' ↦ J τ' ξ) τ ∧
+        DifferentiableAt ℝ (fun ξ' ↦ J τ ξ') ξ ∧
+        DifferentiableAt ℝ (deriv (fun ξ' ↦ J τ ξ')) ξ ∧
         deriv (fun τ' ↦ J τ' ξ) τ =
           -Complex.I * iteratedDeriv 2 (fun ξ' ↦ J τ ξ') ξ -
             (Complex.I / 2) * (J τ ξ - starRingEnd ℂ (J τ ξ))) := by
@@ -612,39 +632,49 @@ theorem ringCoupledNormalMode_solves_linearizedRingEq {n : ℤ} (hn : 1 ≤ |n|)
       simp only [Em, θ, Complex.ofReal_intCast]; congr 4; ring
     rw [hfun, ← harg]
     exact hasDerivAt_exp_neg_I_add_mul (ω * τ') (n : ℝ) ξ'
-  have hlhs :
-      deriv (fun τ' ↦ ringCoupledNormalMode n jn τ' ξ) τ =
-        jn * (Complex.I * (ω : ℂ) * Ep τ ξ) +
-          (c : ℂ) * starRingEnd ℂ jn * (-Complex.I * (ω : ℂ) * Em τ ξ) := by
+  have hlhs_hd : HasDerivAt (fun τ' ↦ ringCoupledNormalMode n jn τ' ξ)
+      (jn * (Complex.I * (ω : ℂ) * Ep τ ξ) +
+        (c : ℂ) * starRingEnd ℂ jn * (-Complex.I * (ω : ℂ) * Em τ ξ)) τ := by
     have hfun : (fun τ' ↦ ringCoupledNormalMode n jn τ' ξ) =
         fun τ' ↦ jn * Ep τ' ξ + (c : ℂ) * starRingEnd ℂ jn * Em τ' ξ :=
       funext fun τ' ↦ hmode_eq τ' ξ
     rw [hfun]
-    exact (((hEp_t τ ξ).const_mul jn).add
-      ((hEm_t τ ξ).const_mul ((c : ℂ) * starRingEnd ℂ jn))).deriv
-  have hderiv1 :
-      (fun ξ' ↦ deriv (fun u ↦ ringCoupledNormalMode n jn τ u) ξ') =
-        fun ξ' ↦
-          jn * (Complex.I * (n : ℂ) * Ep τ ξ') +
-            (c : ℂ) * starRingEnd ℂ jn * (-Complex.I * (n : ℂ) * Em τ ξ') := by
-    funext ξ'
+    exact ((hEp_t τ ξ).const_mul jn).add ((hEm_t τ ξ).const_mul ((c : ℂ) * starRingEnd ℂ jn))
+  have hlhs :
+      deriv (fun τ' ↦ ringCoupledNormalMode n jn τ' ξ) τ =
+        jn * (Complex.I * (ω : ℂ) * Ep τ ξ) +
+          (c : ℂ) * starRingEnd ℂ jn * (-Complex.I * (ω : ℂ) * Em τ ξ) := hlhs_hd.deriv
+  have hderiv1_hd : ∀ ξ', HasDerivAt (fun u ↦ ringCoupledNormalMode n jn τ u)
+      (jn * (Complex.I * (n : ℂ) * Ep τ ξ') +
+        (c : ℂ) * starRingEnd ℂ jn * (-Complex.I * (n : ℂ) * Em τ ξ')) ξ' := by
+    intro ξ'
     have hfun : (fun u ↦ ringCoupledNormalMode n jn τ u) =
         fun u ↦ jn * Ep τ u + (c : ℂ) * starRingEnd ℂ jn * Em τ u :=
       funext fun u ↦ hmode_eq τ u
     rw [hfun]
-    exact (((hEp_s τ ξ').const_mul jn).add
-      ((hEm_s τ ξ').const_mul ((c : ℂ) * starRingEnd ℂ jn))).deriv
+    exact ((hEp_s τ ξ').const_mul jn).add ((hEm_s τ ξ').const_mul ((c : ℂ) * starRingEnd ℂ jn))
+  have hderiv1 :
+      (fun ξ' ↦ deriv (fun u ↦ ringCoupledNormalMode n jn τ u) ξ') =
+        fun ξ' ↦
+          jn * (Complex.I * (n : ℂ) * Ep τ ξ') +
+            (c : ℂ) * starRingEnd ℂ jn * (-Complex.I * (n : ℂ) * Em τ ξ') :=
+    funext fun ξ' ↦ (hderiv1_hd ξ').deriv
+  have hrhs2_hd : HasDerivAt
+      (fun ξ' ↦ deriv (fun u ↦ ringCoupledNormalMode n jn τ u) ξ')
+      (jn * (Complex.I * (n : ℂ) * (Complex.I * (n : ℂ) * Ep τ ξ)) +
+        (c : ℂ) * starRingEnd ℂ jn *
+          (-Complex.I * (n : ℂ) * (-Complex.I * (n : ℂ) * Em τ ξ))) ξ := by
+    rw [hderiv1]
+    exact ((hEp_s τ ξ).const_mul (Complex.I * (n : ℂ))).const_mul jn |>.add
+      (((hEm_s τ ξ).const_mul (-Complex.I * (n : ℂ))).const_mul
+        ((c : ℂ) * starRingEnd ℂ jn))
   have hrhs2 :
       iteratedDeriv 2 (fun ξ' ↦ ringCoupledNormalMode n jn τ ξ') ξ =
         jn * (Complex.I * (n : ℂ) * (Complex.I * (n : ℂ) * Ep τ ξ)) +
           (c : ℂ) * starRingEnd ℂ jn *
             (-Complex.I * (n : ℂ) * (-Complex.I * (n : ℂ) * Em τ ξ)) := by
     rw [iteratedDeriv_succ, iteratedDeriv_one]
-    change deriv (fun ξ' ↦ deriv (fun u ↦ ringCoupledNormalMode n jn τ u) ξ') ξ = _
-    rw [hderiv1]
-    exact (((hEp_s τ ξ).const_mul (Complex.I * (n : ℂ))).const_mul jn |>.add
-      (((hEm_s τ ξ).const_mul (-Complex.I * (n : ℂ))).const_mul
-        ((c : ℂ) * starRingEnd ℂ jn))).deriv
+    exact hrhs2_hd.deriv
   have hconj_Ep : starRingEnd ℂ (Ep τ ξ) = Em τ ξ := by
     simp only [Ep, Em, ← Complex.exp_conj, map_mul, Complex.conj_I, Complex.conj_ofReal]
     ring_nf
@@ -664,6 +694,7 @@ theorem ringCoupledNormalMode_solves_linearizedRingEq {n : ℤ} (hn : 1 ≤ |n|)
   have hdisp_c : ((n : ℂ) ^ 2 - 1 / 2) ^ 2 - (ω : ℂ) ^ 2 = 1 / 4 := by
     have hcr := congrArg Complex.ofReal hdisp
     simpa [ω] using hcr
+  refine ⟨hlhs_hd.differentiableAt, (hderiv1_hd ξ).differentiableAt, hrhs2_hd.differentiableAt, ?_⟩
   rw [hlhs, hrhs2, hconj_mode, hmode_eq]
   have hcoeff_p :
       Complex.I * (ω : ℂ) =
@@ -716,37 +747,150 @@ theorem linearizedRingHamiltonian_def (m₀ E₀ : ℝ) (K : ℕ) (p : Euclidean
         E₀ * ∑ n ∈ Finset.Icc 2 K, Complex.normSq (j_neg n) * ringModeFrequency (n : ℤ) := by
   exact linearizedRingHamiltonian.eq_def m₀ E₀ K p j_neg
 
-/-- Canonical complex Poisson bracket `{F, G} = (i / (m₀ R₀ v₀)) ∑_{n=2}^K (∂F/∂𝔧_{-n} ·
+/-- Directional derivative of `linearizedRingHamiltonian` along a single complex mode variation
+`j_neg + t * δ_m v`, identifying its Wirtinger derivatives `∂H₀/∂𝔧_{-m}` and
+`∂H₀/∂\overline{𝔧_{-m}}` for every `m ∈ Finset.Icc 1 K` (including `m = 1` where `ω_1 = 0`). -/
+theorem linearizedRingHamiltonian_hasDerivAt_mode (m₀ E₀ : ℝ) {K m : ℕ}
+    (hm : m ∈ Finset.Icc 1 K) (p : EuclideanSpace ℝ (Fin 3)) (j_neg : ℕ → ℂ) (v : ℂ) :
+    let dHj : ℂ := (E₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * starRingEnd ℂ (j_neg m)
+    let dHjBar : ℂ := (E₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * j_neg m
+    HasDerivAt
+      (fun t : ℝ ↦
+        linearizedRingHamiltonian m₀ E₀ K p
+          (fun k ↦ j_neg k + if k = m then (t : ℂ) * v else 0))
+      ((v * dHj + starRingEnd ℂ v * dHjBar).re) 0 := by
+  dsimp only
+  have hfreq1 : ringModeFrequency (1 : ℤ) = 0 := by simp [ringModeFrequency]
+  have hdiff_id : HasDerivAt (fun t : ℝ ↦ t) 1 0 := hasDerivAt_id 0
+  have hdiff_sq : HasDerivAt (fun t : ℝ ↦ t ^ 2) 0 0 := by
+    simpa using (hasDerivAt_pow 2 (0 : ℝ))
+  have hquad : ∀ t : ℝ,
+      Complex.normSq (j_neg m + (t : ℂ) * v) =
+        Complex.normSq (j_neg m) +
+          2 * (v * starRingEnd ℂ (j_neg m)).re * t +
+          Complex.normSq v * t ^ 2 := by
+    intro t
+    have hre : (j_neg m * starRingEnd ℂ ((t : ℂ) * v)).re =
+        t * (v * starRingEnd ℂ (j_neg m)).re := by
+      simp only [map_mul, Complex.conj_ofReal]
+      have hcomm : j_neg m * ((t : ℂ) * starRingEnd ℂ v) =
+          (t : ℂ) * starRingEnd ℂ (v * starRingEnd ℂ (j_neg m)) := by
+        simp only [map_mul, starRingEnd_self_apply]; ring
+      rw [hcomm, Complex.re_ofReal_mul, Complex.conj_re]
+    rw [Complex.normSq_add, Complex.normSq_mul, Complex.normSq_ofReal]
+    linarith
+  have hre_id :
+      (v * ((E₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * starRingEnd ℂ (j_neg m)) +
+        starRingEnd ℂ v * ((E₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * j_neg m)).re =
+        E₀ * ringModeFrequency (m : ℤ) * (2 * (v * starRingEnd ℂ (j_neg m)).re) := by
+    have h1 :
+        v * ((E₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * starRingEnd ℂ (j_neg m)) =
+          ((E₀ * ringModeFrequency (m : ℤ) : ℝ) : ℂ) * (v * starRingEnd ℂ (j_neg m)) := by
+      push_cast; ring
+    have h2 :
+        starRingEnd ℂ v * ((E₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * j_neg m) =
+          ((E₀ * ringModeFrequency (m : ℤ) : ℝ) : ℂ) *
+            starRingEnd ℂ (v * starRingEnd ℂ (j_neg m)) := by
+      simp only [map_mul, starRingEnd_self_apply]; push_cast; ring
+    rw [Complex.add_re, h1, h2, Complex.re_ofReal_mul, Complex.re_ofReal_mul, Complex.conj_re]
+    ring
+  by_cases hm2 : m ∈ Finset.Icc 2 K
+  · have hsum_eq : ∀ t : ℝ,
+        linearizedRingHamiltonian m₀ E₀ K p
+          (fun k ↦ j_neg k + if k = m then (t : ℂ) * v else 0) =
+          ‖p‖ ^ 2 / (2 * m₀) +
+            E₀ * ((∑ k ∈ (Finset.Icc 2 K).erase m,
+                Complex.normSq (j_neg k) * ringModeFrequency (k : ℤ)) +
+              (Complex.normSq (j_neg m) +
+                2 * (v * starRingEnd ℂ (j_neg m)).re * t +
+                Complex.normSq v * t ^ 2) * ringModeFrequency (m : ℤ)) := by
+      intro t
+      rw [linearizedRingHamiltonian_def, ← Finset.add_sum_erase _ _ hm2]
+      have hfilt :
+          (∑ k ∈ (Finset.Icc 2 K).erase m,
+            Complex.normSq (j_neg k + if k = m then (t : ℂ) * v else 0) *
+              ringModeFrequency (k : ℤ)) =
+            ∑ k ∈ (Finset.Icc 2 K).erase m,
+              Complex.normSq (j_neg k) * ringModeFrequency (k : ℤ) := by
+        refine Finset.sum_congr rfl fun k hk ↦ ?_
+        have hkm : k ≠ m := Finset.ne_of_mem_erase hk
+        simp [hkm]
+      rw [hfilt]
+      simp only [↓reduceIte, hquad t]
+      ring
+    simp_rw [hsum_eq]
+    have hd_q : HasDerivAt
+        (fun t : ℝ ↦
+          Complex.normSq (j_neg m) + 2 * (v * starRingEnd ℂ (j_neg m)).re * t +
+            Complex.normSq v * t ^ 2)
+        (2 * (v * starRingEnd ℂ (j_neg m)).re) 0 := by
+      have hd1 := (hasDerivAt_const (0 : ℝ) (Complex.normSq (j_neg m))).add
+        (hdiff_id.const_mul (2 * (v * starRingEnd ℂ (j_neg m)).re))
+      have hd2 := hd1.add (hdiff_sq.const_mul (Complex.normSq v))
+      exact hd2.congr_deriv (by simp)
+    have hd_full :=
+      ((hasDerivAt_const (0 : ℝ) (‖p‖ ^ 2 / (2 * m₀))).add
+        (((hasDerivAt_const (0 : ℝ)
+          (∑ k ∈ (Finset.Icc 2 K).erase m,
+            Complex.normSq (j_neg k) * ringModeFrequency (k : ℤ))).add
+          (hd_q.mul_const (ringModeFrequency (m : ℤ)))).const_mul E₀))
+    refine hd_full.congr_deriv ?_
+    rw [hre_id]
+    ring
+  · have hm1 : m = 1 := by
+      rcases Finset.mem_Icc.mp hm with ⟨h1, hK⟩
+      by_contra hne
+      exact hm2 (Finset.mem_Icc.mpr ⟨by omega, hK⟩)
+    subst hm1
+    have hconst : ∀ t : ℝ,
+        linearizedRingHamiltonian m₀ E₀ K p
+          (fun k ↦ j_neg k + if k = 1 then (t : ℂ) * v else 0) =
+          linearizedRingHamiltonian m₀ E₀ K p j_neg := by
+      intro t
+      rw [linearizedRingHamiltonian_def, linearizedRingHamiltonian_def]
+      congr 2
+      refine Finset.sum_congr rfl fun k hk ↦ ?_
+      have hk1 : k ≠ 1 := by
+        have := (Finset.mem_Icc.mp hk).1
+        omega
+      simp [hk1]
+    simp_rw [hconst]
+    simp only [Nat.cast_one, hfreq1, Complex.ofReal_zero, mul_zero, zero_mul, add_zero,
+      Complex.zero_re]
+    exact hasDerivAt_const (0 : ℝ) (linearizedRingHamiltonian m₀ E₀ K p j_neg)
+
+/-- Canonical complex Poisson bracket `{F, G} = (i / (m₀ R₀ v₀)) ∑_{n=1}^K (∂F/∂𝔧_{-n} ·
 ∂G/∂\overline{𝔧_{-n}} - ∂F/∂\overline{𝔧_{-n}} · ∂G/∂𝔧_{-n})` induced by
-`{𝔧_m, \overline{𝔧_n}} = (i / (m₀ R₀ v₀)) δ_{mn}`. -/
+`{𝔧_m, \overline{𝔧_n}} = (i / (m₀ R₀ v₀)) δ_{mn}` for `m, n = -1, -2, ...`. -/
 def linearizedComplexPoissonBracket (m₀ R₀ v₀ : ℝ) (K : ℕ)
     (dFj dFjBar dGj dGjBar : ℕ → ℂ) : ℂ :=
   (Complex.I / ((m₀ * R₀ * v₀ : ℝ) : ℂ)) *
-    ∑ n ∈ Finset.Icc 2 K, (dFj n * dGjBar n - dFjBar n * dGj n)
+    ∑ n ∈ Finset.Icc 1 K, (dFj n * dGjBar n - dFjBar n * dGj n)
 
 theorem linearizedComplexPoissonBracket_def (m₀ R₀ v₀ : ℝ) (K : ℕ)
     (dFj dFjBar dGj dGjBar : ℕ → ℂ) :
     linearizedComplexPoissonBracket m₀ R₀ v₀ K dFj dFjBar dGj dGjBar =
       (Complex.I / ((m₀ * R₀ * v₀ : ℝ) : ℂ)) *
-        ∑ n ∈ Finset.Icc 2 K, (dFj n * dGjBar n - dFjBar n * dGj n) := by
+        ∑ n ∈ Finset.Icc 1 K, (dFj n * dGjBar n - dFjBar n * dGj n) := by
   exact linearizedComplexPoissonBracket.eq_def m₀ R₀ v₀ K dFj dFjBar dGj dGjBar
 
-/-- Canonical mode-evolution theorem: for any excited mode `n ∈ Finset.Icc 2 K` and positive
+/-- Canonical mode-evolution theorem: for any mode `n ∈ Finset.Icc 1 K` and positive
 dimensional constants `m₀, ϱ₀, v₀ > 0` with `R₀ = scaleRadius m₀ ϱ₀`, `t₀ = scaleTime m₀ ϱ₀ v₀`,
-and `E₀ = scaleEnergy m₀ v₀`, substituting the Wirtinger gradients of `linearizedRingHamiltonian`
-and `𝔧_{-n}` into `linearizedComplexPoissonBracket` yields `{H₀, 𝔧_{-n}} = -(i / t₀) ω_n 𝔧_{-n}`
+and `E₀ = scaleEnergy m₀ v₀`, substituting the full Wirtinger gradients of
+`linearizedRingHamiltonian` (verified by `linearizedRingHamiltonian_hasDerivAt_mode`) and
+`𝔧_{-n}` into `linearizedComplexPoissonBracket` yields `{H₀, 𝔧_{-n}} = -(i / t₀) ω_n 𝔧_{-n}`
 (equivalently `{𝔧_{-n}, H₀} = (i / t₀) ω_n 𝔧_{-n}`, generating `𝔧_{-n}(τ) = 𝔧_{-n} exp(i ω_n τ)`
 under `t = t₀ τ`). -/
 theorem linearizedHamiltonian_mode_flow {m₀ ϱ₀ v₀ : ℝ}
     (hm : 0 < m₀) (hϱ : 0 < ϱ₀) (hv : 0 < v₀)
-    {K n : ℕ} (hn : n ∈ Finset.Icc 2 K) (j_neg : ℕ → ℂ) :
+    {K n : ℕ} (hn : n ∈ Finset.Icc 1 K) (j_neg : ℕ → ℂ) :
     let R₀ : ℝ := scaleRadius m₀ ϱ₀
     let t₀ : ℝ := scaleTime m₀ ϱ₀ v₀
     let E₀ : ℝ := scaleEnergy m₀ v₀
     let dHj : ℕ → ℂ := fun m ↦
-      if m = n then (E₀ : ℂ) * (ringModeFrequency (n : ℤ) : ℂ) * starRingEnd ℂ (j_neg n) else 0
+      (E₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * starRingEnd ℂ (j_neg m)
     let dHjBar : ℕ → ℂ := fun m ↦
-      if m = n then (E₀ : ℂ) * (ringModeFrequency (n : ℤ) : ℂ) * j_neg n else 0
+      (E₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * j_neg m
     let djm : ℕ → ℂ := fun m ↦ if m = n then 1 else 0
     let djmBar : ℕ → ℂ := fun _ ↦ 0
     linearizedComplexPoissonBracket m₀ R₀ v₀ K dHj dHjBar djm djmBar =
@@ -754,12 +898,10 @@ theorem linearizedHamiltonian_mode_flow {m₀ ϱ₀ v₀ : ℝ}
   dsimp only
   rw [linearizedComplexPoissonBracket_def]
   have hsum :
-      (∑ m ∈ Finset.Icc 2 K,
-        ((if m = n then
-            (scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (n : ℤ) : ℂ) * starRingEnd ℂ (j_neg n)
-            else 0) * 0 -
-          (if m = n then
-            (scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (n : ℤ) : ℂ) * j_neg n else 0) *
+      (∑ m ∈ Finset.Icc 1 K,
+        (((scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) *
+            starRingEnd ℂ (j_neg m)) * 0 -
+          ((scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * j_neg m) *
             (if m = n then (1 : ℂ) else 0))) =
         -((scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (n : ℤ) : ℂ) * j_neg n) := by
     rw [Finset.sum_eq_single n]
@@ -788,14 +930,14 @@ theorem linearizedHamiltonian_mode_flow {m₀ ϱ₀ v₀ : ℝ}
 `∂_t 𝔧_{-n}(t / t₀)` for `𝔧_{-n}(τ) = 𝔧_{-n} exp(i ω_n τ)`. -/
 theorem linearizedHamiltonian_coord_bracket {m₀ ϱ₀ v₀ : ℝ}
     (hm : 0 < m₀) (hϱ : 0 < ϱ₀) (hv : 0 < v₀)
-    {K n : ℕ} (hn : n ∈ Finset.Icc 2 K) (j_neg : ℕ → ℂ) :
+    {K n : ℕ} (hn : n ∈ Finset.Icc 1 K) (j_neg : ℕ → ℂ) :
     let R₀ : ℝ := scaleRadius m₀ ϱ₀
     let t₀ : ℝ := scaleTime m₀ ϱ₀ v₀
     let E₀ : ℝ := scaleEnergy m₀ v₀
     let dHj : ℕ → ℂ := fun m ↦
-      if m = n then (E₀ : ℂ) * (ringModeFrequency (n : ℤ) : ℂ) * starRingEnd ℂ (j_neg n) else 0
+      (E₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * starRingEnd ℂ (j_neg m)
     let dHjBar : ℕ → ℂ := fun m ↦
-      if m = n then (E₀ : ℂ) * (ringModeFrequency (n : ℤ) : ℂ) * j_neg n else 0
+      (E₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * j_neg m
     let djm : ℕ → ℂ := fun m ↦ if m = n then 1 else 0
     let djmBar : ℕ → ℂ := fun _ ↦ 0
     linearizedComplexPoissonBracket m₀ R₀ v₀ K djm djmBar dHj dHjBar =
@@ -805,20 +947,16 @@ theorem linearizedHamiltonian_coord_bracket {m₀ ϱ₀ v₀ : ℝ}
   dsimp only at hflow
   rw [linearizedComplexPoissonBracket_def] at hflow ⊢
   have hanti :
-      (∑ m ∈ Finset.Icc 2 K,
+      (∑ m ∈ Finset.Icc 1 K,
         ((if m = n then (1 : ℂ) else 0) *
-            (if m = n then
-              (scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (n : ℤ) : ℂ) * j_neg n else 0) -
+            ((scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * j_neg m) -
           0 *
-            (if m = n then
-              (scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (n : ℤ) : ℂ) * starRingEnd ℂ (j_neg n)
-              else 0))) =
-        -∑ m ∈ Finset.Icc 2 K,
-          ((if m = n then
-              (scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (n : ℤ) : ℂ) * starRingEnd ℂ (j_neg n)
-              else 0) * 0 -
-            (if m = n then
-              (scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (n : ℤ) : ℂ) * j_neg n else 0) *
+            ((scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) *
+              starRingEnd ℂ (j_neg m)))) =
+        -∑ m ∈ Finset.Icc 1 K,
+          (((scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) *
+              starRingEnd ℂ (j_neg m)) * 0 -
+            ((scaleEnergy m₀ v₀ : ℂ) * (ringModeFrequency (m : ℤ) : ℂ) * j_neg m) *
               (if m = n then (1 : ℂ) else 0)) := by
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun m _ ↦ ?_

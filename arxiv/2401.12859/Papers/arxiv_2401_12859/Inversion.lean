@@ -31,25 +31,25 @@ Formalizes the second half of Section 4 of Basser, Ovenhouse, and Sakarda
 ## Main declarations
 
 - `Papers.arxiv_2401_12859.higherCF_inv`, `Papers.arxiv_2401_12859.higherCF_inv_top`:
-  reciprocal inversion identity for $x \ge 1$ (Proposition `\ref{lemma8}`).
+  reciprocal inversion identity for $x \ge 1$ (Proposition 2).
 - `Papers.arxiv_2401_12859.higherCF_inv_nat`, `Papers.arxiv_2401_12859.ex_inv_nat_m2`,
   `Papers.arxiv_2401_12859.ex_inv_nat_m3`: evaluations at $1/n$ (Example 7).
 - `Papers.arxiv_2401_12859.higherCF_strictMonoOn_Ici_zero`,
   `Papers.arxiv_2401_12859.higherCF_bijOn_Ici_zero`: strict monotonicity and bijectivity of
-  $r_{i,m}$ on $[0, \infty)$ (Theorem `\ref{thm3}` and Section 1 remark).
+  $r_{i,m}$ on $[0, \infty)$ (Theorem 4 and Section 1 remark).
 
 ## Source correspondence
 
 From `paper.tex`:
 - Section 1 (lines 161–163): bijectivity of $r_{i,m}$ on $[0, \infty)$.
-- Section 4 (`\label{lemma8}`, Example 7, lines 494–525).
+- Section 4 (Proposition 2, Example 7, Theorem 4, lines 494–525).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Set Topology
 

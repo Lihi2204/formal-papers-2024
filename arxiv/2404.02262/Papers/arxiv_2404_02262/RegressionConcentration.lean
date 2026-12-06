@@ -37,21 +37,21 @@ Bounds for Inhomogenous Data With Applications to Wireless Networks* (`arXiv:240
 
 ## Source correspondence (`main.tex`, `arXiv:2404.02262v1`)
 
-- `\label{nx_dev}`: `measureReal_abs_knnBallCount_sub_ge_le_two_mul_exp`,
+- Eq. (2.5): `measureReal_abs_knnBallCount_sub_ge_le_two_mul_exp`,
   `eventually_measureReal_abs_knnBallCount_sub_ge_le_two_mul_exp`.
-- `\label{k_y_conv}`: `tendstoUniformlyOn_knnExpectedBallObsSum_div_sub`.
-- `\label{ny_est_dev}`: `eventually_measureReal_abs_knnBallObsSum_sub_ge_le_exp`.
-- `\label{e_tot_est}`: `knnTotalGoodEvent`, `eventually_measureReal_knnTotalGoodEvent_ge`.
-- `\label{knn_bound_ax}`: `abs_knnUniversalRegressor_sub_le_of_mem_knnTotalGoodEvent`,
+- Eq. (2.6): `tendstoUniformlyOn_knnExpectedBallObsSum_div_sub`.
+- Eq. (2.7): `eventually_measureReal_abs_knnBallObsSum_sub_ge_le_exp`.
+- Eq. (2.8): `knnTotalGoodEvent`, `eventually_measureReal_knnTotalGoodEvent_ge`.
+- Eq. (2.10): `abs_knnUniversalRegressor_sub_le_of_mem_knnTotalGoodEvent`,
   `eventually_measureReal_abs_knnUniversalRegressor_sub_ge_le_exp`.
-- `\label{knn_bound}`: `eventually_regPointwiseMSE_knnUniversalRegressor_le_exp`,
+- Eq. (2.11): `eventually_regPointwiseMSE_knnUniversalRegressor_le_exp`,
   `regPointwiseMSE_knnUniversalRegressor_le`,
   `tendstoUniformlyOn_regPointwiseMSE_knnUniversalRegressor_regGoodSet`,
   `tendstoUniformlyOn_regPointwiseMSE_knnUniversalRegressor_regJointGoodSet`.
 
 ## Formalization notes
 
-- Eq. (2.5) (`\label{nx_dev}`) omits the two-sided Chernoff prefactor `2` before
+- Eq. (2.5) omits the two-sided Chernoff prefactor `2` before
   `exp (-k * ε ^ 2 / 8)`; restored in `measureReal_abs_knnBallCount_sub_ge_le_two_mul_exp` (see
   `README.md#formalization-notes`).
 -/
@@ -199,17 +199,19 @@ theorem tendstoUniformlyOn_knnExpectedBallObsSum_div_sub {d : ℕ} (hd : 0 < d)
   rw [tendstoUniformlyOn_iff]; intro ε hε
   have hM_nn : 0 ≤ M := (abs_nonneg (h 0)).trans (hM 0)
   obtain ⟨δ, hδ_pos, hδ_uc⟩ := Metric.uniformContinuous_iff.mp hh_uc (ε / 4) (by positivity)
-  have hrad_lt := (tendsto_order.mp (tendsto_knnTheoreticalRadius_upper_zero hd hk_ratio c₁)).2
+  have hrad_lt := (tendsto_order.mp (tendsto_knnTheoreticalRadius_upper_zero hd hk_ratio hc₁)).2
     δ hδ_pos
   have hk_conv := tendstoUniformlyOn_knnExpectedBallCount_div_sub_one
     hd hf hfLim_uc h_cesaro hk_pos hk_ratio hc₁
   filter_upwards [(tendstoUniformlyOn_iff.mp hk_conv) (min 1 (ε / (3 * (M + 1))))
-    (lt_min zero_lt_one (by positivity)), hrad_lt, hk_pos] with n hn_kconv hn_rad hn_k x hx
+    (lt_min zero_lt_one (by positivity)), hrad_lt, hk_pos,
+    eventually_gt_atTop 0] with n hn_kconv hn_rad hn_k hn_pos x hx
   let r : ℝ := knnTheoreticalRadius (k n) n fLim x
   let B := closedBall x r
   let N := knnExpectedBallCount f n r x
   let Z := knnExpectedBallObsSum f h n r x
-  have hr_lt_δ : r < δ := (knnTheoreticalRadius_le_of_le (k n) n hc₁ hx).trans_lt hn_rad
+  have hr_lt_δ : r < δ :=
+    (knnTheoreticalRadius_le_of_le hd (k n) hn_pos hc₁ hx).trans_lt hn_rad
   have hk_real : (0 : ℝ) < (k n : ℝ) := Nat.cast_pos.mpr hn_k
   have hh_meas : Measurable h := hh_uc.continuous.measurable
   have hdiff_bound : |Z - h x * N| ≤ (ε / 4) * N := by
@@ -268,6 +270,7 @@ theorem tendstoUniformlyOn_knnExpectedBallObsSum_div_sub {d : ℕ} (hd : 0 < d)
 
 /-- The joint concentration event
 `E_{tot}(x) = {|N_X(x) - k| ≤ 2 ε k} ∩ {|Z_{est}(x) - k h(x)| ≤ 2 ε k |h(x)|}`. -/
+@[nolint defsWithUnderscore]
 def knnTotalGoodEvent {d n : ℕ} (k : ℕ) (r ε : ℝ) (h : Euc d → ℝ) (x : Euc d) :
     Set (Fin n → Euc d × ℝ) :=
   {smp | |(knnBallCount r (fun j ↦ (smp j).1) x : ℝ) - (k : ℝ)| ≤ 2 * ε * (k : ℝ)} ∩
@@ -280,7 +283,7 @@ theorem knnTotalGoodEvent_def {d n : ℕ} (k : ℕ) (r ε : ℝ) (h : Euc d → 
         {smp | |knnBallObsSum r smp x - (k : ℝ) * h x| ≤ 2 * ε * (k : ℝ) * |h x|} := by rfl
 
 /-- Membership characterization for `knnTotalGoodEvent`. -/
-@[simp, grind =] theorem mem_knnTotalGoodEvent_iff {d n : ℕ} {k : ℕ} {r ε : ℝ} {h : Euc d → ℝ}
+theorem mem_knnTotalGoodEvent_iff {d n : ℕ} {k : ℕ} {r ε : ℝ} {h : Euc d → ℝ}
     {x : Euc d} {smp : Fin n → Euc d × ℝ} :
     smp ∈ knnTotalGoodEvent k r ε h x ↔
       |(knnBallCount r (fun j ↦ (smp j).1) x : ℝ) - (k : ℝ)| ≤ 2 * ε * (k : ℝ) ∧

@@ -42,6 +42,19 @@ theorem witness_binEntropy_sign_typo :
     binEntropyBits (1 / 2) = 1 :=
   ⟨by rw [show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num]; ring, binEntropyBits_half⟩
 
+/-- Witness for `sections/introduction.tex:178` (`thm:main-result` at `t = n / 2`): for every
+`m ≥ 1` (`n = 2 * m`), the exact bound `3^(m/3) * M'(m, 2m/3) = ((8 + 5 * √3)^(1/6))^(2m)`
+strictly exceeds `1.598^(2m)` while remaining strictly below `1.5982^(2m)`. -/
+theorem witness_enum3_half_rounding {m : ℕ} (hm : 0 < m) :
+    (1.598 : ℝ) ^ (2 * m) <
+      (3 : ℝ) ^ ((m : ℝ) / 3) * mPrimeReal (m : ℝ) (2 * (m : ℝ) / 3) ∧
+    (3 : ℝ) ^ ((m : ℝ) / 3) * mPrimeReal (m : ℝ) (2 * (m : ℝ) / 3) <
+      (1.5982 : ℝ) ^ (2 * m) := by
+  rw [monotone_bound_at_half_exact]
+  have hm2 : 0 < 2 * m := by omega
+  exact ⟨pow_lt_pow_left₀ enum3_half_base_bounds.1 (by norm_num) hm2.ne',
+    pow_lt_pow_left₀ enum3_half_base_bounds.2 (by linarith [enum3_half_base_bounds.1]) hm2.ne'⟩
+
 /-- Witness for `sections/non-monotone.tex:104` (`lemma:double-marking-weight`): using uniform
 weight `W^+(P)` instead of path weight `W(P)` fails on a 2-child root node, where `σ(P) = 1`
 while `λ^{W^+(P) + W_{\ge 2}(P)} = λ < 1`. -/

@@ -57,7 +57,7 @@ $\|U_n f - f\| \le \frac{1}{n} \|\widetilde{D} f\|_{L^\infty}$.
 ## Source correspondence
 
 - `main.tex` (arXiv:2410.06908v1):
-  Proposition `pr:2.2` (`(a)`--`(g)`), `\eqref{eq:2.6}`, and cited
+  Proposition 2.2 (`(a)`--`(g)`), Eq. (2.6), and cited
   Parvanov--Popov (1994) Lemma 4.2.
 -/
 
@@ -518,7 +518,8 @@ theorem modifiedGoodmanSharmaOp_inWeightedSobolevW2Zero (n : ℕ) (f : C(unitInt
   dsimp only at hmain; rwa [hres] at hmain
 
 /-- **Proposition 2.2 (a)**: $\widetilde{D} U_n f = U_n \widetilde{D} f$ for
-$f \in W^2_0(\varphi)[0, 1]$ and $n \ge 2$ (`main.tex` `pr:2.2`, Parvanov--Popov 1994 Lemma 4.2). -/
+$f \in W^2_0(\varphi)[0, 1]$ and $n \ge 2$ (`main.tex` Proposition 2.2,
+Parvanov--Popov 1994 Lemma 4.2). -/
 theorem proposition_2_2_a {n : ℕ} (hn : 2 ≤ n) {f : C(unitInterval, ℝ)}
     (hf : InWeightedSobolevW2Zero f) :
     weightedSecondDeriv (goodmanSharmaOp n f) =
@@ -910,7 +911,7 @@ theorem goodmanSharmaOp_comm {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) (f : C(un
       (continuous_goodmanSharmaOp hm)).continuousAt.tendsto.comp ht).congr
       fun r ↦ (hcomm_poly r).symm)
 
-/-! ### Proposition 2.2 (b)--(g), $W^2(\varphi)$ Rate \eqref{eq:2.6}, and Linearity -/
+/-! ### Proposition 2.2 (b)--(g), $W^2(\varphi)$ Rate Eq. (2.6), and Linearity -/
 
 /-- Additivity of `modifiedGoodmanSharmaOp` on `C(unitInterval, ℝ)`. -/
 theorem modifiedGoodmanSharmaOp_add (n : ℕ) (f g : C(unitInterval, ℝ)) :
@@ -971,7 +972,7 @@ theorem modifiedGoodmanSharmaOp_apply_eq_sub (n : ℕ) (f : C(unitInterval, ℝ)
   simpa using modifiedGoodmanSharmaOpFun_apply_eq_sub n (evalUnit f) x
 
 /-- **Proposition 2.2 (b)**: $\widetilde{U}_n f = U_n f - \frac{1}{n} U_n \widetilde{D} f$
-for $f \in W^2_0(\varphi)[0, 1]$ and $n \ge 2$ (`main.tex` `pr:2.2`). -/
+for $f \in W^2_0(\varphi)[0, 1]$ and $n \ge 2$ (`main.tex` Proposition 2.2). -/
 theorem proposition_2_2_b {n : ℕ} (hn : 2 ≤ n) {f : C(unitInterval, ℝ)}
     (hf : InWeightedSobolevW2Zero f) :
     modifiedGoodmanSharmaOp n f =
@@ -981,7 +982,7 @@ theorem proposition_2_2_b {n : ℕ} (hn : 2 ≤ n) {f : C(unitInterval, ℝ)}
 
 /-- **Proposition 2.2 (b)** (combined integrand form):
 $\widetilde{U}_n f = U_n(f - \frac{1}{n} \widetilde{D} f)$ for $f \in W^2_0(\varphi)[0, 1]$
-and $n \ge 2$ (`main.tex` `pr:2.2`). -/
+and $n \ge 2$ (`main.tex` Proposition 2.2). -/
 theorem proposition_2_2_b_combined {n : ℕ} (hn : 2 ≤ n) {f : C(unitInterval, ℝ)}
     (hf : InWeightedSobolevW2Zero f) :
     modifiedGoodmanSharmaOp n f =
@@ -1037,7 +1038,7 @@ private lemma goodmanSharmaOpFun_weightedSecondDeriv_goodmanSharmaOp (m n : ℕ)
     rw [uIcc_of_le zero_le_one] at ht; rw [evalUnit_of_mem _ ht]; rfl
 
 /-- **Proposition 2.2 (c)**: $\widetilde{D} \widetilde{U}_n f = \widetilde{U}_n \widetilde{D} f$
-for $f \in W^2_0(\varphi)[0, 1]$ and $n \ge 2$ (`main.tex` `pr:2.2`). -/
+for $f \in W^2_0(\varphi)[0, 1]$ and $n \ge 2$ (`main.tex` Proposition 2.2). -/
 theorem proposition_2_2_c {n : ℕ} (hn : 2 ≤ n) {f : C(unitInterval, ℝ)}
     (hf : InWeightedSobolevW2Zero f) :
     weightedSecondDeriv (modifiedGoodmanSharmaOp n f) =
@@ -1107,7 +1108,7 @@ theorem proposition_2_2_c {n : ℕ} (hn : 2 ≤ n) {f : C(unitInterval, ℝ)}
       evalUnit_def, dite_eq_right_iff.mpr (fun h ↦ absurd h hx)]
 
 /-- **Proposition 2.2 (d)**: $U_n \widetilde{U}_n f = \widetilde{U}_n U_n f$ for
-$f \in W^2_0(\varphi)[0, 1]$ and $n \ge 2$ (`main.tex` `pr:2.2`). -/
+$f \in W^2_0(\varphi)[0, 1]$ and $n \ge 2$ (`main.tex` Proposition 2.2). -/
 theorem proposition_2_2_d {n : ℕ} (hn : 2 ≤ n) {f : C(unitInterval, ℝ)}
     (hf : InWeightedSobolevW2Zero f) :
     goodmanSharmaOp n (modifiedGoodmanSharmaOp n f) =
@@ -1120,7 +1121,7 @@ theorem proposition_2_2_d {n : ℕ} (hn : 2 ≤ n) {f : C(unitInterval, ℝ)}
   rw [goodmanSharmaOpFun_weightedSecondDeriv_goodmanSharmaOp] at ha2; exact ha2.symm
 
 /-- **Proposition 2.2 (e)**: $\widetilde{U}_m \widetilde{U}_n f = \widetilde{U}_n \widetilde{U}_m f$
-for $f \in W^2_0(\varphi)[0, 1]$ and $m, n \ge 2$ (`main.tex` `pr:2.2`). -/
+for $f \in W^2_0(\varphi)[0, 1]$ and $m, n \ge 2$ (`main.tex` Proposition 2.2). -/
 theorem proposition_2_2_e {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) {f : C(unitInterval, ℝ)}
     (hf : InWeightedSobolevW2Zero f) :
     modifiedGoodmanSharmaOp m (modifiedGoodmanSharmaOp n f) =
@@ -1160,7 +1161,7 @@ theorem proposition_2_2_e {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) {f : C(unitI
     smul_eq_mul]; ring
 
 /-- **Proposition 2.2 (g)**: $\|\widetilde{D} U_n f\|_{L^\infty} \le \|\widetilde{D} f\|_{L^\infty}$
-for $f \in W^2(\varphi)[0, 1]$ and $n \ge 2$ (`main.tex` `pr:2.2`). -/
+for $f \in W^2(\varphi)[0, 1]$ and $n \ge 2$ (`main.tex` Proposition 2.2). -/
 theorem proposition_2_2_g {n : ℕ} (hn : 2 ≤ n) {f : C(unitInterval, ℝ)}
     (hf : InWeightedSobolevW2 f) :
     linftyUnitNorm (weightedSecondDeriv (goodmanSharmaOp n f)) ≤
@@ -1220,7 +1221,7 @@ theorem proposition_2_2_g {n : ℕ} (hn : 2 ≤ n) {f : C(unitInterval, ℝ)}
 
 /-- Parvanov--Popov $W^2(\varphi)[0, 1]$ approximation bound
 $\|U_n f - f\| \le \frac{1}{n} \|\widetilde{D} f\|_{L^\infty}$ for $n \ge 1$ and
-$f \in W^2(\varphi)[0, 1]$ (Parvanov--Popov 1994, eq. (4.8); `main.tex` `\eqref{eq:2.6}`). -/
+$f \in W^2(\varphi)[0, 1]$ (Parvanov--Popov 1994, eq. (4.8); `main.tex` Eq. (2.6)). -/
 theorem norm_goodmanSharmaOp_sub_le {n : ℕ} (hn : 1 ≤ n) {f : C(unitInterval, ℝ)}
     (hf : InWeightedSobolevW2 f) :
     ‖goodmanSharmaOp n f - f‖ ≤ (1 / (n : ℝ)) * linftyUnitNorm (weightedSecondDeriv f) := by
@@ -1260,7 +1261,7 @@ theorem norm_goodmanSharmaOp_sub_le {n : ℕ} (hn : 1 ≤ n) {f : C(unitInterval
   exact le_of_tendsto' (tendsto_const_nhds.sub ht).norm htele
 
 /-- **Proposition 2.2 (f)**: $\lim_{n \to \infty} \widetilde{U}_n f = f$ in $C([0, 1])$ for every
-$f \in W^2(\varphi)[0, 1]$ (`main.tex` `pr:2.2`). -/
+$f \in W^2(\varphi)[0, 1]$ (`main.tex` Proposition 2.2). -/
 theorem proposition_2_2_f {f : C(unitInterval, ℝ)} (hf : InWeightedSobolevW2 f) :
     Tendsto (fun n ↦ modifiedGoodmanSharmaOp n f) atTop (𝓝 f) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]

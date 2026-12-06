@@ -112,6 +112,7 @@ open scoped Topology
 
 /-- A map `f : ℝ → α` is periodic with period `T` on the half-line `[0, ∞)` if `f (t + T) = f t`
 for every `t ≥ 0`. -/
+@[nolint defsWithUnderscore]
 def IsPeriodicOnIci {α : Type*} (f : ℝ → α) (T : ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t → f (t + T) = f t
 
@@ -195,6 +196,7 @@ theorem IsPeriodicOnIci.const_mul {α : Type*} [Mul α] {f : ℝ → α} {T : �
 
 /-- A map `f : ℝ → α` is positively periodic on `[0, ∞)` if it admits some period `T > 0` on
 `[0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def IsPosPeriodicOnIci {α : Type*} (f : ℝ → α) : Prop :=
   ∃ T : ℝ, 0 < T ∧ IsPeriodicOnIci f T
 
@@ -241,6 +243,7 @@ theorem isPosPeriodic_iff_isPosPeriodicOnIci {f : ℝ → ℝ} {T₀ : ℝ}
 
 /-- `HasMinimalPeriod f T` means `T > 0` is a period of `f` on `ℝ` and no `0 < S < T` is a period
 of `f` on `ℝ`. -/
+@[nolint defsWithUnderscore]
 def HasMinimalPeriod {α : Type*} (f : ℝ → α) (T : ℝ) : Prop :=
   0 < T ∧ Function.Periodic f T ∧ ∀ S : ℝ, 0 < S → S < T → ¬ Function.Periodic f S
 
@@ -296,6 +299,7 @@ theorem HasMinimalPeriod.comp_mul_left {α : Type*} {f : ℝ → α} {T c : ℝ}
 
 /-- `HasMinimalPeriodOnIci f T` means `T > 0` is a period of `f` on `[0, ∞)` and no `0 < S < T` is
 a period of `f` on `[0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def HasMinimalPeriodOnIci {α : Type*} (f : ℝ → α) (T : ℝ) : Prop :=
   0 < T ∧ IsPeriodicOnIci f T ∧ ∀ S : ℝ, 0 < S → S < T → ¬ IsPeriodicOnIci f S
 
@@ -354,6 +358,7 @@ theorem HasMinimalPeriod.hasMinimalPeriodOnIci {α : Type*} {f : ℝ → α} {T 
   (hasMinimalPeriod_iff_hasMinimalPeriodOnIci h.periodic h.pos).mp h
 
 /-- `IsAePeriodicOnIci f T` means `f (t + T) = f t` for Lebesgue-almost-every `t ∈ [0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def IsAePeriodicOnIci {α : Type*} (f : ℝ → α) (T : ℝ) : Prop :=
   ∀ᵐ t ∂(volume.restrict (Ici (0 : ℝ))), f (t + T) = f t
 
@@ -371,6 +376,7 @@ theorem IsPeriodicOnIci.isAePeriodicOnIci {α : Type*} {f : ℝ → α} {T : ℝ
 
 /-- `HasAeMinimalPeriodOnIci f T` means `T > 0` is a pointwise period of `f` on `[0, ∞)` and no
 `0 < S < T` is even an almost-everywhere period of `f` on `[0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def HasAeMinimalPeriodOnIci {α : Type*} (f : ℝ → α) (T : ℝ) : Prop :=
   0 < T ∧ IsPeriodicOnIci f T ∧ ∀ S : ℝ, 0 < S → S < T → ¬ IsAePeriodicOnIci f S
 
@@ -561,6 +567,7 @@ theorem HasAeMinimalPeriodOnIci.exists_pos_nat_mul_eq {α : Type*} {g : ℝ → 
 
 /-- Two real numbers `T₁` and `T₂` are commensurate if `T₁` is a nonzero rational multiple of
 `T₂`. -/
+@[nolint defsWithUnderscore]
 def AreCommensurate (T₁ T₂ : ℝ) : Prop :=
   ∃ q : ℚ, q ≠ 0 ∧ T₁ = (q : ℝ) * T₂
 

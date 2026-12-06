@@ -12,12 +12,12 @@ module
 -/
 
 public import PaperLib.GroupTheory.Thompson.Swaps
-public import Papers.arxiv_2409_12621.InterleavedSwaps
+import Papers.arxiv_2409_12621.InterleavedSwaps
 
 /-!
 # Generation of Thompson's Group $V$ by $T$ and Any Small-Support $3$-Cycle
 
-This module formalizes Lemma 3.6 (`\label{lem:VFromThreeAndT}`, lines 158–192) of J. Belk,
+This module formalizes Lemma 3.6 (lines 158–192) of J. Belk,
 C. Bleak, M. Quick, and R. Skipper, *The maximality of $T$ in Thompson's group $V$*
 (`arXiv:2409.12621`, *Archiv der Mathematik*, 2025, `TMaxInV.tex`):
 

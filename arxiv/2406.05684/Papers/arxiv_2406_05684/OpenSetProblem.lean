@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleksandr Maslyuchenko, Ziemowit Wójcicki,
    "Takagi-van der Waerden functions in metric spaces and its Lipschitz derivatives",
-   arXiv:2406.05684, https://arxiv.org/abs/2406.05684. Original paper copyright (c) 2024 the
+   arXiv:2406.05684v2, https://arxiv.org/abs/2406.05684v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 /-!
 # The $\ell$-$L$-$\mathbb{L}$-Problem for Open Sets
 
-Formalization of Section 7 of Maslyuchenko and Wójcicki (`arXiv:2406.05684`) under standard Lean
+Formalization of Section 7 of Maslyuchenko and Wójcicki (`arXiv:2406.05684v2`) under standard Lean
 axioms, constructing an $\alpha$-Lipschitz distance cutoff function whose zero set is a prescribed
 closed set `Gᶜ` and solving the $\ell$-$L$-$\mathbb{L}$-problem for open sets:
 * for an open subset `G ⊆ X^d` of a hermetic metric space `X`, there exists a continuous function
@@ -61,6 +61,7 @@ namespace Papers.arxiv_2406_05684
 
 /-- The `α`-Lipschitz distance cutoff function `g(x) = α · min(1, d(x, Gᶜ))` (or constant `α`
 when `Gᶜ = ∅`) associated with a subset `G ⊆ X` and scale `α : ℝ`. -/
+@[nolint defsWithUnderscore]
 def cutoffDistFunc {X : Type*} [MetricSpace X] (G : Set X) (α : ℝ) (x : X) : ℝ :=
   by classical exact if Gᶜ = ∅ then α else α * min 1 (Metric.infDist x Gᶜ)
 

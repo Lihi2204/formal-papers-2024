@@ -20,7 +20,7 @@ sources:
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
-    year: 2024
+    year: 2025
     url: "https://arxiv.org/abs/2407.19503"
     source_category: "arxiv"
     arxiv: "2407.19503"
@@ -50,9 +50,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

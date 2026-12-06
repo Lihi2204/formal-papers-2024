@@ -28,63 +28,63 @@ strongly monotone distributed variational inequalities.
 ## Main declarations
 
 - **Epoch contraction and main linear convergence**:
-  `Optimization.MarinaVI.epoch_norm_finiteSumOp_sq_le`,
-  `Optimization.MarinaVI.theorem_1`,
-  `Optimization.MarinaVI.theorem_1_of_pos`,
-  `Optimization.MarinaVI.theorem_1_iter`.
+  `Papers.arxiv_2412_14935.epoch_norm_finiteSumOp_sq_le`,
+  `Papers.arxiv_2412_14935.theorem_1`,
+  `Papers.arxiv_2412_14935.theorem_1_of_pos`,
+  `Papers.arxiv_2412_14935.theorem_1_iter`.
 - **Communication complexity definitions and API**:
-  `Optimization.MarinaVI.workerCommCost`,
-  `Optimization.MarinaVI.workerCommCost_def`,
-  `Optimization.MarinaVI.workerCommCost_zero_left`,
-  `Optimization.MarinaVI.workerCommCost_one_right`,
-  `Optimization.MarinaVI.outerEpochsForAccuracy`,
-  `Optimization.MarinaVI.outerEpochsForAccuracy_def`,
-  `Optimization.MarinaVI.outerEpochsForAccuracy_eq_zero_of_le`,
-  `Optimization.MarinaVI.outerEpochsForAccuracy_eq_ceil_of_lt`,
-  `Optimization.MarinaVI.innerStepsChoice`,
-  `Optimization.MarinaVI.innerStepsChoice_def`,
-  `Optimization.MarinaVI.le_innerStepsChoice`.
+  `Papers.arxiv_2412_14935.workerCommCost`,
+  `Papers.arxiv_2412_14935.workerCommCost_def`,
+  `Papers.arxiv_2412_14935.workerCommCost_zero_left`,
+  `Papers.arxiv_2412_14935.workerCommCost_one_right`,
+  `Papers.arxiv_2412_14935.outerEpochsForAccuracy`,
+  `Papers.arxiv_2412_14935.outerEpochsForAccuracy_def`,
+  `Papers.arxiv_2412_14935.outerEpochsForAccuracy_eq_zero_of_le`,
+  `Papers.arxiv_2412_14935.outerEpochsForAccuracy_eq_ceil_of_lt`,
+  `Papers.arxiv_2412_14935.innerStepsChoice`,
+  `Papers.arxiv_2412_14935.innerStepsChoice_def`,
+  `Papers.arxiv_2412_14935.le_innerStepsChoice`.
 - **Accuracy and communication complexity bounds**:
-  `Optimization.MarinaVI.corollary_1_accuracy`,
-  `Optimization.MarinaVI.corollary_1_comm_bound`,
-  `Optimization.MarinaVI.corollary_1_isBigO`.
+  `Papers.arxiv_2412_14935.corollary_1_accuracy`,
+  `Papers.arxiv_2412_14935.corollary_1_comm_bound`,
+  `Papers.arxiv_2412_14935.corollary_1_isBigO`.
 - **Balanced variance-compression regime and $\mathrm{Rand}\text{-}K$ instantiation**:
-  `Optimization.MarinaVI.remark_1`,
-  `Optimization.MarinaVI.remark_1_randK_instantiation`.
+  `Papers.arxiv_2412_14935.remark_1`,
+  `Papers.arxiv_2412_14935.remark_1_randK_instantiation`.
 
 ## Source correspondence
 
 Anchored to `arxiv.tex` (`arXiv:2412.14935v1`):
 
-- `\label{th:1}` (lines 473–497, per-epoch second-moment contraction by $1 / 2$):
-  `Optimization.MarinaVI.epoch_norm_finiteSumOp_sq_le`,
-  `Optimization.MarinaVI.theorem_1`,
-  `Optimization.MarinaVI.theorem_1_of_pos`,
-  `Optimization.MarinaVI.theorem_1_iter`.
-- `\label{cor:1}` (lines 499–519, $\varepsilon$-accuracy guarantee and per-worker gradient
+- Theorem 1 (`arxiv.tex:473-497`, per-epoch second-moment contraction by $1 / 2$):
+  `Papers.arxiv_2412_14935.epoch_norm_finiteSumOp_sq_le`,
+  `Papers.arxiv_2412_14935.theorem_1`,
+  `Papers.arxiv_2412_14935.theorem_1_of_pos`,
+  `Papers.arxiv_2412_14935.theorem_1_iter`.
+- Corollary 1 (`arxiv.tex:499-519`, $\varepsilon$-accuracy guarantee and per-worker gradient
   transmission complexity):
-  `Optimization.MarinaVI.workerCommCost`,
-  `Optimization.MarinaVI.outerEpochsForAccuracy`,
-  `Optimization.MarinaVI.innerStepsChoice`,
-  `Optimization.MarinaVI.corollary_1_accuracy`,
-  `Optimization.MarinaVI.corollary_1_comm_bound`,
-  `Optimization.MarinaVI.corollary_1_isBigO`.
-- Remark 1 (lines 520–525, communication complexity under $\alpha = n$ and $\delta \le 1 / \alpha$,
-  with concrete $\mathrm{Rand}\text{-}K$ realization):
-  `Optimization.MarinaVI.remark_1`,
-  `Optimization.MarinaVI.remark_1_randK_instantiation`.
+  `Papers.arxiv_2412_14935.workerCommCost`,
+  `Papers.arxiv_2412_14935.outerEpochsForAccuracy`,
+  `Papers.arxiv_2412_14935.innerStepsChoice`,
+  `Papers.arxiv_2412_14935.corollary_1_accuracy`,
+  `Papers.arxiv_2412_14935.corollary_1_comm_bound`,
+  `Papers.arxiv_2412_14935.corollary_1_isBigO`.
+- Remark 1 (`arxiv.tex:520-525`, communication complexity under $\alpha = n$ and
+  $\delta \le 1 / \alpha$, with concrete $\mathrm{Rand}\text{-}K$ realization):
+  `Papers.arxiv_2412_14935.remark_1`,
+  `Papers.arxiv_2412_14935.remark_1_randK_instantiation`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory Optimization
 open scoped InnerProductSpace
 
-namespace Optimization.MarinaVI
+namespace Papers.arxiv_2412_14935
 
 /-! ### Private Norm, Measure, and Exponential Helpers -/
 
@@ -400,7 +400,7 @@ theorem theorem_1_of_pos
   exact theorem_1 hμ hF hstrong hC hC_meas hγ hK zInit (s - 1)
 
 /-- **Multi-epoch geometric convergence of `MARINA`**: after `S` outer epochs under the stepsize
-and inner-epoch-length conditions of `Optimization.MarinaVI.theorem_1`,
+and inner-epoch-length conditions of `Papers.arxiv_2412_14935.theorem_1`,
 $\mathbb{E}\|F(\tilde{z}^S)\|^2 \le (1 / 2)^S \|F(z_{\mathrm{init}})\|^2$. -/
 theorem theorem_1_iter
     {Ξ H : Type*} [MeasurableSpace Ξ]
@@ -447,10 +447,11 @@ section ComplexityDefs
 /-- Per-worker full-operator-equivalent communication cost across `S` outer epochs of length `K`
 when each compressed message transmits a fraction `δ` of a full operator evaluation:
 `S * (1 + δ * (K - 1))`. -/
+@[expose]
 noncomputable def workerCommCost (S K : ℕ) (δ : ℝ) : ℝ :=
   (S : ℝ) * (1 + δ * ((K : ℝ) - 1))
 
-/-- Definitional unfolding of `Optimization.MarinaVI.workerCommCost`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.workerCommCost`. -/
 theorem workerCommCost_def (S K : ℕ) (δ : ℝ) :
     workerCommCost S K δ = (S : ℝ) * (1 + δ * ((K : ℝ) - 1)) :=
   rfl
@@ -470,12 +471,13 @@ theorem workerCommCost_one_right (S : ℕ) (δ : ℝ) :
 /-- Number of outer epochs sufficient to guarantee $\mathbb{E}\|F(\tilde{z}^S)\|^2 \le
 \varepsilon^2$: `0` when `‖finiteSumOp F zInit‖ ^ 2 ≤ ε ^ 2`, and
 `⌈log₂ (‖finiteSumOp F zInit‖ ^ 2 / ε ^ 2)⌉₊` otherwise. -/
-noncomputable def outerEpochsForAccuracy {H : Type*} [NormedAddCommGroup H] [Module ℝ H] {n : ℕ}
-    (F : Fin n → H → H) (zInit : H) (ε : ℝ) : ℕ :=
+@[expose]
+noncomputable def outerEpochsForAccuracy {H : Type*} [NormedAddCommGroup H] [Module ℝ H]
+    {n : ℕ} (F : Fin n → H → H) (zInit : H) (ε : ℝ) : ℕ :=
   if ‖finiteSumOp F zInit‖ ^ 2 ≤ ε ^ 2 then 0
   else Nat.ceil (Real.logb 2 (‖finiteSumOp F zInit‖ ^ 2 / ε ^ 2))
 
-/-- Definitional unfolding of `Optimization.MarinaVI.outerEpochsForAccuracy`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.outerEpochsForAccuracy`. -/
 theorem outerEpochsForAccuracy_def {H : Type*} [NormedAddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (zInit : H) (ε : ℝ) :
     outerEpochsForAccuracy F zInit ε =
@@ -501,15 +503,16 @@ theorem outerEpochsForAccuracy_eq_ceil_of_lt {H : Type*} [NormedAddCommGroup H] 
   rw [outerEpochsForAccuracy_def, ite_eq_right (not_le.mpr h)]
 
 /-- Canonical integer inner-epoch length `⌈30 * ℓ * (1 + α / n) / μ⌉₊` for `MARINA`. -/
+@[expose]
 noncomputable def innerStepsChoice (ℓ α μ : ℝ) (n : ℕ) : ℕ :=
   Nat.ceil (30 * ℓ * (1 + α / (n : ℝ)) / μ)
 
-/-- Definitional unfolding of `Optimization.MarinaVI.innerStepsChoice`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.innerStepsChoice`. -/
 theorem innerStepsChoice_def (ℓ α μ : ℝ) (n : ℕ) :
     innerStepsChoice ℓ α μ n = Nat.ceil (30 * ℓ * (1 + α / (n : ℝ)) / μ) :=
   rfl
 
-/-- `Optimization.MarinaVI.innerStepsChoice` satisfies the inner-epoch threshold
+/-- `Papers.arxiv_2412_14935.innerStepsChoice` satisfies the inner-epoch threshold
 `30 * ℓ * (1 + α / n) / μ ≤ innerStepsChoice ℓ α μ n`. -/
 theorem le_innerStepsChoice (ℓ α μ : ℝ) (n : ℕ) :
     30 * ℓ * (1 + α / (n : ℝ)) / μ ≤ (innerStepsChoice ℓ α μ n : ℝ) := by
@@ -784,4 +787,4 @@ theorem remark_1_randK_instantiation {n k d : ℕ} (hn : 0 < n) (hk_pos : 1 ≤ 
 
 end Remark1Section
 
-end Optimization.MarinaVI
+end Papers.arxiv_2412_14935

@@ -58,24 +58,24 @@ the elementary unit-sphere inner-product lemma of Karagodin, Polyanskiy, and Rig
 ## Source correspondence
 
 Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`):
-- Appendix B.2, `Lemma \ref{lemma:interaction}` (lines 888–975): interaction potential properties.
-- Appendix B.2, `Lemma \ref{lem:interaction}` (lines 1018–1070) and Section 5.2,
-  `Remark \ref{rem:interaction}` (lines 781–794): explicit parameter regime bounds.
-- Section 6.2, `Lemma \ref{lemma:scalar}` (lines 1206–1225): spherical inner-product inequality.
+- Appendix A.2, Lemma 4 (lines 888–975): interaction potential properties.
+- Appendix A.2, Lemma 5 (lines 1018–1070) and Section 5.2,
+  Remark 2 (lines 781–794): explicit parameter regime bounds.
+- Appendix B.2, Lemma 6 (lines 1206–1225): spherical inner-product inequality.
 
 ## Formalization notes
 
-- In `Lemma \ref{lemma:interaction}` item 4 (line 903), the lower bound
+- In Lemma 4 item 4 (line 903), the lower bound
   $e^{-\beta x^2/2}(x - x^3/6) < h(x)$ is stated for all $x > 0$, but fails past $\pi$ (e.g.
   $\beta = 1, x = 3\pi/2$ in `lemma_interaction_item4_counterexample`). The repaired statement
   `lemma_interaction_lower_of_mem_Ioc` restricts to $x \in (0, \pi]$.
-- In `Lemma \ref{lemma:interaction}` item 5 (line 911), the lower bound
+- In Lemma 4 item 5 (line 911), the lower bound
   $-e^{-\beta x^2/2 + \beta x^4/24}\beta x^2 < g(x)$ is stated for all $x > 0$, but fails for
   small $\beta$ past $\pi/2$ (e.g. $\beta = 1/100, x = \pi$ in
   `lemma_interaction_item5_counterexample`). The repaired statements restrict either to
   $x \in (0, \pi/2]$ (`interactionG_gt_neg_of_mem_Ioc_pi_div_two`) or to $\beta \ge 1$
   (`interactionG_gt_neg_of_one_le`).
-- In `Lemma \ref{lem:interaction}` (lines 1018–1029), the hypotheses $0 < \varepsilon$ and
+- In Lemma 5 (lines 1018–1029), the hypotheses $0 < \varepsilon$ and
   $\varepsilon \le 1/10$ are omitted from the statement even though used in the proof (and the
   derivative $f'(r)$ on line 1067 has a sign error on the leading term, though $f(r) < 0$ remains
   true). Counterexamples `lem_interaction_counterexample_neg_eps` and
@@ -83,7 +83,7 @@ Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`):
   and `lem_interaction_eq_bound` formalize the repaired statement.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04990
 
@@ -180,43 +180,50 @@ end PeriodicityAndSign
 
 section MaximizerAndMonotonicity
 
-/-- Unique maximizer $\tau_\beta^* = \arccos\left(\frac{-1 + \sqrt{4\beta^2 + 1}}{2\beta}\right)$
-of the interaction potential $h(x)$ on $[0, \pi]$. -/
+/-- Unique maximizer $\tau_\beta^* = \arccos\left(\frac{2\beta}{1 + \sqrt{4\beta^2 + 1}}\right)$
+(equivalently $\arccos\left(\frac{-1 + \sqrt{4\beta^2 + 1}}{2\beta}\right)$ for $\beta \ne 0$) of
+the interaction potential $h(x)$ on $[0, \pi]$. -/
 noncomputable def tauStar (β : ℝ) : ℝ :=
-  Real.arccos ((-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β))
+  Real.arccos ((2 * β) / (1 + Real.sqrt (4 * β ^ 2 + 1)))
 
 /-- Definitional unfolding of `tauStar`. -/
 theorem tauStar_def (β : ℝ) :
-    tauStar β = Real.arccos ((-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β)) :=
+    tauStar β = Real.arccos ((2 * β) / (1 + Real.sqrt (4 * β ^ 2 + 1))) := by
   rfl
 
-private lemma tauStar_arg_mem_Ioo (β : ℝ) :
-    (-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β) ∈ Set.Ioo (-1) 1 := by
-  rcases lt_trichotomy β 0 with hβ | rfl | hβ
-  · have hsqrt_gt : 1 < Real.sqrt (4 * β ^ 2 + 1) :=
-      Real.lt_sqrt_of_sq_lt (by nlinarith [sq_pos_of_ne_zero hβ.ne])
-    have hsqrt_lt : Real.sqrt (4 * β ^ 2 + 1) < 1 - 2 * β :=
-      (Real.sqrt_lt' (by linarith)).mpr (by nlinarith)
-    have hnum_pos : 0 < -1 + Real.sqrt (4 * β ^ 2 + 1) := by linarith
-    refine ⟨?_, (div_neg_of_pos_of_neg hnum_pos (by linarith)).trans zero_lt_one⟩
-    rw [lt_div_iff_of_neg (by linarith)]
-    linarith
-  · simp
-  · have hsqrt_gt : 1 < Real.sqrt (4 * β ^ 2 + 1) :=
-      Real.lt_sqrt_of_sq_lt (by nlinarith [sq_pos_of_ne_zero hβ.ne'])
-    have hsqrt_lt : Real.sqrt (4 * β ^ 2 + 1) < 2 * β + 1 :=
-      (Real.sqrt_lt' (by linarith)).mpr (by nlinarith)
-    have hnum_pos : 0 < -1 + Real.sqrt (4 * β ^ 2 + 1) := by linarith
-    refine ⟨lt_trans (by norm_num) (div_pos hnum_pos (by linarith)), ?_⟩
-    rw [div_lt_one (by linarith)]
-    linarith
+private lemma rational_arg_eq_of_ne_zero {β : ℝ} (hβ : β ≠ 0) :
+    (2 * β) / (1 + Real.sqrt (4 * β ^ 2 + 1)) = (-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β) := by
+  have hden : 0 < 1 + Real.sqrt (4 * β ^ 2 + 1) := by positivity
+  have hsq : Real.sqrt (4 * β ^ 2 + 1) ^ 2 = 4 * β ^ 2 + 1 := Real.sq_sqrt (by positivity)
+  rw [div_eq_div_iff hden.ne' (mul_ne_zero two_ne_zero hβ)]
+  nlinarith [hsq]
 
-/-- Cosine formula $\cos \tau_\beta^* = \frac{-1 + \sqrt{4\beta^2 + 1}}{2\beta}$. -/
-theorem cos_tauStar (β : ℝ) :
-    Real.cos (tauStar β) = (-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β) := by
+/-- Equivalence with the paper's un-rationalized formula for `β ≠ 0`. -/
+theorem tauStar_eq_arccos_of_ne_zero {β : ℝ} (hβ : β ≠ 0) :
+    tauStar β = Real.arccos ((-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β)) := by
+  rw [tauStar_def, rational_arg_eq_of_ne_zero hβ]
+
+private lemma tauStar_arg_mem_Ioo (β : ℝ) :
+    (2 * β) / (1 + Real.sqrt (4 * β ^ 2 + 1)) ∈ Set.Ioo (-1) 1 := by
+  have hden : 0 < 1 + Real.sqrt (4 * β ^ 2 + 1) := by positivity
+  have hsqrt_gt : |2 * β| < Real.sqrt (4 * β ^ 2 + 1) := by
+    rw [← Real.sqrt_sq_eq_abs]
+    exact Real.sqrt_lt_sqrt (by positivity) (by nlinarith)
+  have hlo : -1 * (1 + Real.sqrt (4 * β ^ 2 + 1)) < 2 * β := by linarith [neg_abs_le (2 * β)]
+  have hhi : 2 * β < 1 + Real.sqrt (4 * β ^ 2 + 1) := by linarith [le_abs_self (2 * β)]
+  exact ⟨(lt_div_iff₀ hden).mpr hlo, (div_lt_one hden).mpr hhi⟩
+
+/-- Rationalized cosine formula $\cos \tau_\beta^* = \frac{2\beta}{1 + \sqrt{4\beta^2 + 1}}$. -/
+theorem cos_tauStar_rational (β : ℝ) :
+    Real.cos (tauStar β) = (2 * β) / (1 + Real.sqrt (4 * β ^ 2 + 1)) := by
   have hmem := tauStar_arg_mem_Ioo β
   rw [tauStar_def]
   exact Real.cos_arccos hmem.1.le hmem.2.le
+
+/-- Cosine formula $\cos \tau_\beta^* = \frac{-1 + \sqrt{4\beta^2 + 1}}{2\beta}$ for `β ≠ 0`. -/
+theorem cos_tauStar {β : ℝ} (hβ : β ≠ 0) :
+    Real.cos (tauStar β) = (-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β) := by
+  rw [cos_tauStar_rational, rational_arg_eq_of_ne_zero hβ]
 
 /-- For every `β`, `tauStar β` lies in `(0, π)`. -/
 theorem tauStar_mem_Ioo_zero_pi (β : ℝ) : tauStar β ∈ Set.Ioo 0 Real.pi := by
@@ -226,10 +233,8 @@ theorem tauStar_mem_Ioo_zero_pi (β : ℝ) : tauStar β ∈ Set.Ioo 0 Real.pi :=
 
 /-- For `0 < β`, `tauStar β` lies in `(0, π / 2)`. -/
 theorem tauStar_mem_Ioo {β : ℝ} (hβ : 0 < β) : tauStar β ∈ Set.Ioo 0 (Real.pi / 2) := by
-  have hsqrt_gt : 1 < Real.sqrt (4 * β ^ 2 + 1) :=
-    Real.lt_sqrt_of_sq_lt (by nlinarith [sq_pos_of_ne_zero hβ.ne'])
-  have harg_pos : 0 < (-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β) :=
-    div_pos (by linarith) (by linarith)
+  have hden : 0 < 1 + Real.sqrt (4 * β ^ 2 + 1) := by positivity
+  have harg_pos : 0 < (2 * β) / (1 + Real.sqrt (4 * β ^ 2 + 1)) := div_pos (by linarith) hden
   have hmem := tauStar_arg_mem_Ioo β
   rw [tauStar_def]
   exact ⟨Real.arccos_pos.mpr hmem.2, Real.arccos_lt_pi_div_two.mpr harg_pos⟩
@@ -241,9 +246,9 @@ private lemma quad_cos_pos_of_lt_tauStar {β x : ℝ} (hx : x ∈ Set.Ico 0 (tau
   have htau_pi : tauStar β ∈ Set.Icc 0 Real.pi := ⟨htau.1.le, htau.2.le⟩
   have hcos_lt : Real.cos (tauStar β) < Real.cos x :=
     Real.strictAntiOn_cos hx_pi htau_pi hx.2
-  rw [cos_tauStar] at hcos_lt
   rcases lt_trichotomy β 0 with hβ | rfl | hβ
-  · have hlin : 2 * β * Real.cos x + 1 < Real.sqrt (4 * β ^ 2 + 1) := by
+  · rw [cos_tauStar hβ.ne] at hcos_lt
+    have hlin : 2 * β * Real.cos x + 1 < Real.sqrt (4 * β ^ 2 + 1) := by
       have hmul := mul_lt_mul_of_neg_left hcos_lt (show 2 * β < 0 by linarith)
       have hcancel : 2 * β * ((-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β)) =
           -1 + Real.sqrt (4 * β ^ 2 + 1) := by
@@ -265,10 +270,11 @@ private lemma quad_cos_pos_of_lt_tauStar {β x : ℝ} (hx : x ∈ Set.Ico 0 (tau
       rwa [Real.sq_sqrt (by positivity)] at hsq'
     have hprod : 4 * β * (β * Real.cos x ^ 2 + Real.cos x - β) < 0 := by linarith
     exact pos_of_mul_neg_right hprod (by linarith)
-  · simp only [zero_mul, zero_add, sub_zero]
-    have hcos_tau0 : ((-1 + Real.sqrt (4 * (0 : ℝ) ^ 2 + 1)) / (2 * (0 : ℝ))) = 0 := by simp
-    linarith
-  · have hlin : Real.sqrt (4 * β ^ 2 + 1) < 2 * β * Real.cos x + 1 := by
+  · rw [cos_tauStar_rational] at hcos_lt
+    simp only [mul_zero, zero_mul, zero_div, zero_add, sub_zero] at hcos_lt ⊢
+    exact hcos_lt
+  · rw [cos_tauStar hβ.ne'] at hcos_lt
+    have hlin : Real.sqrt (4 * β ^ 2 + 1) < 2 * β * Real.cos x + 1 := by
       have hmul := mul_lt_mul_of_pos_left hcos_lt (show 0 < 2 * β by linarith)
       have hcancel : 2 * β * ((-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β)) =
           -1 + Real.sqrt (4 * β ^ 2 + 1) := by
@@ -289,9 +295,9 @@ private lemma quad_cos_neg_of_tauStar_lt {β x : ℝ} (hx : x ∈ Set.Ioc (tauSt
   have htau_pi : tauStar β ∈ Set.Icc 0 Real.pi := ⟨htau.1.le, htau.2.le⟩
   have hcos_lt : Real.cos x < Real.cos (tauStar β) :=
     Real.strictAntiOn_cos htau_pi hx_pi hx.1
-  rw [cos_tauStar] at hcos_lt
   rcases lt_trichotomy β 0 with hβ | rfl | hβ
-  · have hlin : Real.sqrt (4 * β ^ 2 + 1) < 2 * β * Real.cos x + 1 := by
+  · rw [cos_tauStar hβ.ne] at hcos_lt
+    have hlin : Real.sqrt (4 * β ^ 2 + 1) < 2 * β * Real.cos x + 1 := by
       have hmul := mul_lt_mul_of_neg_left hcos_lt (show 2 * β < 0 by linarith)
       have hcancel : 2 * β * ((-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β)) =
           -1 + Real.sqrt (4 * β ^ 2 + 1) := by
@@ -304,10 +310,11 @@ private lemma quad_cos_neg_of_tauStar_lt {β x : ℝ} (hx : x ∈ Set.Ioc (tauSt
         _ < (2 * β * Real.cos x + 1) ^ 2 := pow_lt_pow_left₀ hlin hpos_sqrt (by norm_num)
     have hprod : 0 < 4 * β * (β * Real.cos x ^ 2 + Real.cos x - β) := by linarith
     exact neg_of_mul_pos_right hprod (by linarith)
-  · simp only [zero_mul, zero_add, sub_zero]
-    have hcos_tau0 : ((-1 + Real.sqrt (4 * (0 : ℝ) ^ 2 + 1)) / (2 * (0 : ℝ))) = 0 := by simp
-    linarith
-  · have hlin : 2 * β * Real.cos x + 1 < Real.sqrt (4 * β ^ 2 + 1) := by
+  · rw [cos_tauStar_rational] at hcos_lt
+    simp only [mul_zero, zero_mul, zero_div, zero_add, sub_zero] at hcos_lt ⊢
+    exact hcos_lt
+  · rw [cos_tauStar hβ.ne'] at hcos_lt
+    have hlin : 2 * β * Real.cos x + 1 < Real.sqrt (4 * β ^ 2 + 1) := by
       have hmul := mul_lt_mul_of_pos_left hcos_lt (show 0 < 2 * β by linarith)
       have hcancel : 2 * β * ((-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β)) =
           -1 + Real.sqrt (4 * β ^ 2 + 1) := by
@@ -360,7 +367,7 @@ theorem strictMonoOn_interactionH_Icc_tauStar (β : ℝ) :
     simpa only [funext (interactionH_apply β)] using hcont
   · intro x hx
     rw [interior_Icc] at hx
-    change 0 < interactionG β x
+    rw [← interactionG_def]
     exact interactionG_pos_of_Ioo_tauStar hx
 
 /-- `interactionH β` is strictly decreasing on `[tauStar β, π]`. -/
@@ -372,7 +379,7 @@ theorem strictAntiOn_interactionH_Icc_tauStar_pi (β : ℝ) :
     simpa only [funext (interactionH_apply β)] using hcont
   · intro x hx
     rw [interior_Icc] at hx
-    change interactionG β x < 0
+    rw [← interactionG_def]
     exact interactionG_neg_of_Ioo_tauStar_pi hx
 
 /-- For `0 < β`, `(Real.sqrt (β + 1 / 2))⁻¹ < tauStar β`. -/
@@ -413,7 +420,7 @@ theorem inv_sqrt_add_half_lt_tauStar_of_pos {β : ℝ} (hβ : 0 < β) :
       linarith
     have hsqrt_lt : Real.sqrt (4 * β ^ 2 + 1) < 2 * β * Real.cos x + 1 :=
       (Real.sqrt_lt' h2b_pos).mpr hsq
-    rw [cos_tauStar, div_lt_iff₀ (by linarith)]
+    rw [cos_tauStar hβ.ne', div_lt_iff₀ (by linarith)]
     linarith
   have htau := tauStar_mem_Ioo_zero_pi β
   have htau_pi : tauStar β ∈ Set.Icc 0 Real.pi := ⟨htau.1.le, htau.2.le⟩
@@ -455,7 +462,7 @@ theorem tauStar_lt_inv_sqrt {β : ℝ} (hβ : 1 ≤ β) :
       _ = (β ^ 2)⁻¹ := by rw [← inv_pow]
   have hcos_z : Real.cos z < 1 - z ^ 2 / 2 + z ^ 4 / 24 := cos_lt_taylor4 hz_pos.ne'
   have hcos_lt : Real.cos z < Real.cos (tauStar β) := by
-    rw [cos_tauStar]
+    rw [cos_tauStar (by linarith)]
     have hpoly : 2 * β * (1 - z ^ 2 / 2 + z ^ 4 / 24) = 2 * β - 1 + (12 * β)⁻¹ := by
       rw [hz_sq, hz_four]
       field_simp [show β ≠ 0 by linarith]

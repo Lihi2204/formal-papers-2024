@@ -54,7 +54,7 @@ quadratic polynomials $F(\lambda) = \lambda^2 + B \lambda + C$ with real coeffic
 
 ## Source correspondence
 
-- Lemma  of `RB-GIB.tex`:
+- Lemma 2 of `RB-GIB.tex`:
   items `(i.1)`–`(i.6)`, `(ii)`, and `(iii.1)`–`(iii.2)`.
 
 ## Formalization Notes
@@ -62,14 +62,14 @@ quadratic polynomials $F(\lambda) = \lambda^2 + B \lambda + C$ with real coeffic
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_00323
 
 open Polynomial
 
 /-- Evaluation of the monic real quadratic polynomial $F(x) = x^2 + B x + C$ at $x \in \R$. -/
-def realQuadEval (B C x : ℝ) : ℝ := x ^ 2 + B * x + C
+@[expose] def realQuadEval (B C x : ℝ) : ℝ := x ^ 2 + B * x + C
 
 @[simp]
 theorem realQuadEval_def (B C x : ℝ) : realQuadEval B C x = x ^ 2 + B * x + C := rfl
@@ -83,7 +83,7 @@ theorem realQuadEval_neg_one (B C : ℝ) : realQuadEval B C (-1) = 1 - B + C := 
 
 /-- Predicate asserting that $\lambda_1, \lambda_2 \in \C$ are the two roots (with multiplicity) of
 the monic real quadratic polynomial $X^2 + B X + C$. -/
-def IsComplexQuadRoots (B C : ℝ) (lam₁ lam₂ : ℂ) : Prop :=
+@[expose] def IsComplexQuadRoots (B C : ℝ) (lam₁ lam₂ : ℂ) : Prop :=
   Polynomial.X ^ 2 + Polynomial.C (B : ℂ) * Polynomial.X + Polynomial.C (C : ℂ) =
     (Polynomial.X - Polynomial.C lam₁) * (Polynomial.X - Polynomial.C lam₂)
 

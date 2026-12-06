@@ -43,11 +43,11 @@ This module formalizes Section 1 (`main.tex`, lines 41–208) of K. D. Joseph an
 2. **Non-conservativity (`main.tex`, lines 97–109)**: Proof that `A(u, σ)` is not the Jacobian
    matrix of any differentiable flux `f : ℝ × ℝ → ℝ × ℝ` globally on `ℝ × ℝ` or locally on any
    open ball.
-3. **Strict hyperbolicity (`\label{e1.4}`, lines 110–140)**: Characteristic polynomial
+3. **Strict hyperbolicity (Eq. (1.4), lines 110–140)**: Characteristic polynomial
    `det (λ I - A(u, σ)) = (λ - u)^2 - k^2`, distinct real characteristic speeds
    `λ_1(u) = u - k < u + k = λ_2(u)` for `k > 0`, and right eigenvectors `r_1 = ![1, k]`,
    `r_2 = ![1, -k]`.
-4. **Riemann invariants and Lemma (`\label{e1.5}`, lines 141–207)**: Definitions of `1`- and
+4. **Riemann invariants and Lemma (Lemma (1.5), lines 141–207)**: Definitions of `1`- and
    `2`-Riemann invariants `Dw_i(u, σ) · r_i = 0`, explicit global invariants
    `w_1(u, σ) = σ - k u` and `w_2(u, σ) = σ + k u`, complete characterization via arbitrary
    differentiable scalar profiles `φ_1(σ - k u)` and `φ_2(σ + k u)`, equivalence between the
@@ -57,7 +57,7 @@ This module formalizes Section 1 (`main.tex`, lines 41–208) of K. D. Joseph an
    classical solution witnesses.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,7 +70,7 @@ open Set Filter Topology Matrix
 /-- The `2 × 2` quasilinear coefficient matrix `A(u, σ) = !![u, -1; -k^2, u]` of system (1.1)
 (`main.tex`, lines 90–96). Note that `A(u, σ)` depends on velocity `u` and wave speed `k`, and is
 independent of stress `σ`. -/
-def elastodynamicsMatrix (k u _σ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def elastodynamicsMatrix (k u _σ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![u, -1; -k ^ 2, u]
 
 @[simp]
@@ -90,16 +90,17 @@ theorem elastodynamicsMatrix_11 (k u σ : ℝ) : elastodynamicsMatrix k u σ 1 1
   rfl
 
 /-- The quarter-plane spacetime domain `{(x, t) : x > 0 ∧ t > 0}` (`main.tex`, line 58). -/
-def quarterPlane : Set (ℝ × ℝ) :=
+@[expose] def quarterPlane : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | 0 < p.1 ∧ 0 < p.2}
 
 @[simp]
 theorem mem_quarterPlane_iff {x t : ℝ} : (x, t) ∈ quarterPlane ↔ 0 < x ∧ 0 < t := by
   rfl
 
-/-- Classical pointwise solution of the nonlinear elastodynamics system (1.1) (`\label{e1.1}`,
-`main.tex`, lines 43–51) on a spacetime domain `Ω ⊆ ℝ × ℝ`:
+/-- Classical pointwise solution of the nonlinear elastodynamics system (1.1) (`main.tex`,
+lines 43–51) on a spacetime domain `Ω ⊆ ℝ × ℝ`:
 `∂_t u + u ∂_x u - ∂_x σ = 0` and `∂_t σ + u ∂_x σ - k^2 ∂_x u = 0`. -/
+@[expose]
 def IsClassicalElastodynamicsSolution (k : ℝ) (Ω : Set (ℝ × ℝ)) (u σ : ℝ → ℝ → ℝ) : Prop :=
   ∀ x t, (x, t) ∈ Ω →
     DifferentiableAt ℝ (fun s ↦ u x s) t ∧
@@ -122,14 +123,14 @@ theorem elastodynamics_matrix_form_iff (k uVal σVal ut ux σt σx : ℝ) :
     Pi.add_apply, Pi.zero_apply]
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩, fun ⟨h1, h2⟩ ↦ ⟨by linarith, by linarith⟩⟩
 
-/-- Pointwise initial condition `(u(x, 0), σ(x, 0)) = (u_0(x), σ_0(x))` for `x > 0` (`\label{e1.2}`,
+/-- Pointwise initial condition `(u(x, 0), σ(x, 0)) = (u_0(x), σ_0(x))` for `x > 0` (Eq. (1.2),
 `main.tex`, lines 60–64). -/
-def HasQuarterPlaneInitialTrace (u σ : ℝ → ℝ → ℝ) (u₀ σ₀ : ℝ → ℝ) : Prop :=
+@[expose] def HasQuarterPlaneInitialTrace (u σ : ℝ → ℝ → ℝ) (u₀ σ₀ : ℝ → ℝ) : Prop :=
   ∀ x > 0, u x 0 = u₀ x ∧ σ x 0 = σ₀ x
 
 /-- Strong pointwise Dirichlet boundary condition `(u(0, t), σ(0, t)) = (u_b(t), σ_b(t))` for
-`t > 0` (`\label{e1.3}`, `main.tex`, lines 66–70). -/
-def HasStrongBoundaryTrace (u σ : ℝ → ℝ → ℝ) (u_b σ_b : ℝ → ℝ) : Prop :=
+`t > 0` (Eq. (1.3), `main.tex`, lines 66–70). -/
+@[expose] def HasStrongBoundaryTrace (u σ : ℝ → ℝ → ℝ) (u_b σ_b : ℝ → ℝ) : Prop :=
   ∀ t > 0, u 0 t = u_b t ∧ σ 0 t = σ_b t
 
 /-! ### 1.2 Non-conservativity of system (1.1) (`main.tex`, lines 97–109) -/
@@ -137,7 +138,7 @@ def HasStrongBoundaryTrace (u σ : ℝ → ℝ → ℝ) (u_b σ_b : ℝ → ℝ)
 /-- Predicate expressing that a map `f : ℝ × ℝ → ℝ × ℝ` is a conservative flux representation for
 `A(u, σ)` on a state-space region `S ⊆ ℝ × ℝ`, i.e., `f` has partial derivatives on `S` matching
 the entries of `elastodynamicsMatrix k u σ` (`main.tex`, lines 103–109). -/
-def IsConservativeFluxOn (k : ℝ) (S : Set (ℝ × ℝ)) (f : ℝ × ℝ → ℝ × ℝ) : Prop :=
+@[expose] def IsConservativeFluxOn (k : ℝ) (S : Set (ℝ × ℝ)) (f : ℝ × ℝ → ℝ × ℝ) : Prop :=
   ∀ u σ, (u, σ) ∈ S →
     HasDerivAt (fun z ↦ (f (z, σ)).1) u u ∧
     HasDerivAt (fun w ↦ (f (u, w)).1) (-1) σ ∧
@@ -210,20 +211,20 @@ theorem not_exists_conservativeFlux (k : ℝ) :
 
 /-! ### 1.3 Characteristic speeds, strict hyperbolicity, and right eigenvectors -/
 
-/-- First (smaller) characteristic speed `λ_1(u) = u - k` (`\label{e1.4}`, `main.tex`, line 129). -/
-def charSpeedOne (k u : ℝ) : ℝ :=
+/-- First (smaller) characteristic speed `λ_1(u) = u - k` (Eq. (1.4), `main.tex`, line 129). -/
+@[expose] def charSpeedOne (k u : ℝ) : ℝ :=
   u - k
 
-/-- Second (larger) characteristic speed `λ_2(u) = u + k` (`\label{e1.4}`, `main.tex`, line 129). -/
-def charSpeedTwo (k u : ℝ) : ℝ :=
+/-- Second (larger) characteristic speed `λ_2(u) = u + k` (Eq. (1.4), `main.tex`, line 129). -/
+@[expose] def charSpeedTwo (k u : ℝ) : ℝ :=
   u + k
 
 /-- First right eigenvector `r_1 = ![1, k]` for `λ_1 = u - k` (`main.tex`, line 138). -/
-def rightEigvecOne (k : ℝ) : Fin 2 → ℝ :=
+@[expose] def rightEigvecOne (k : ℝ) : Fin 2 → ℝ :=
   ![1, k]
 
 /-- Second right eigenvector `r_2 = ![1, -k]` for `λ_2 = u + k` (`main.tex`, lines 138–139). -/
-def rightEigvecTwo (k : ℝ) : Fin 2 → ℝ :=
+@[expose] def rightEigvecTwo (k : ℝ) : Fin 2 → ℝ :=
   ![1, -k]
 
 /-- Characteristic determinant identity `det (λ I - A(u, σ)) = (λ - u)^2 - k^2` (`main.tex`,
@@ -238,7 +239,7 @@ theorem det_sub_elastodynamicsMatrix (k u σ lam : ℝ) :
   ring
 
 /-- The roots of `det (λ I - A(u, σ)) = 0` are precisely `λ_1(u) = u - k` and `λ_2(u) = u + k`
-(`\label{e1.4}`, `main.tex`, lines 124–131). -/
+(Eq. (1.4), `main.tex`, lines 124–131). -/
 theorem det_sub_elastodynamicsMatrix_eq_zero_iff (k u σ lam : ℝ) :
     det (lam • (1 : Matrix (Fin 2) (Fin 2) ℝ) - elastodynamicsMatrix k u σ) = 0 ↔
       lam = charSpeedOne k u ∨ lam = charSpeedTwo k u := by
@@ -284,18 +285,18 @@ theorem det_rightEigvecs_ne_zero {k : ℝ} (hk : k ≠ 0) :
   apply hk
   linarith
 
-/-! ### 1.4 Riemann invariants and Lemma (`\label{e1.5}`, `main.tex`, lines 141–207) -/
+/-! ### 1.4 Riemann invariants and Lemma (Lemma (1.5), `main.tex`, lines 141–207) -/
 
 /-- A function `w : ℝ × ℝ → ℝ` is a `1`-Riemann invariant of system (1.1) if `w` is Fréchet
 differentiable everywhere and `Dw(u, σ) · r_1 = ∂_u w(u, σ) + k ∂_σ w(u, σ) = 0` (`main.tex`,
 lines 141–147, 161–163). -/
-def IsFirstRiemannInvariant (k : ℝ) (w : ℝ × ℝ → ℝ) : Prop :=
+@[expose] def IsFirstRiemannInvariant (k : ℝ) (w : ℝ × ℝ → ℝ) : Prop :=
   ∀ u σ : ℝ, DifferentiableAt ℝ w (u, σ) ∧ fderiv ℝ w (u, σ) (1, k) = 0
 
 /-- A function `w : ℝ × ℝ → ℝ` is a `2`-Riemann invariant of system (1.1) if `w` is Fréchet
 differentiable everywhere and `Dw(u, σ) · r_2 = ∂_u w(u, σ) - k ∂_σ w(u, σ) = 0` (`main.tex`,
 lines 141–147, 163–164). -/
-def IsSecondRiemannInvariant (k : ℝ) (w : ℝ × ℝ → ℝ) : Prop :=
+@[expose] def IsSecondRiemannInvariant (k : ℝ) (w : ℝ × ℝ → ℝ) : Prop :=
   ∀ u σ : ℝ, DifferentiableAt ℝ w (u, σ) ∧ fderiv ℝ w (u, σ) (1, -k) = 0
 
 /-- Partial-derivative formulation `w_u + k w_σ = 0` of `IsFirstRiemannInvariant` (`main.tex`,
@@ -358,14 +359,12 @@ theorem isSecondRiemannInvariant_iff_partials (k : ℝ) (w : ℝ × ℝ → ℝ)
     refine ⟨hd, ?_⟩
     rw [hdec, map_sub, map_smul, smul_eq_mul, ← hdu.deriv, ← hdσ.deriv, h0]
 
-/-- Canonical first Riemann invariant `w_1(u, σ) = σ - k u` (`\label{e1.5}`, `main.tex`,
-line 153). -/
-def riemannInvariantOne (k : ℝ) (p : ℝ × ℝ) : ℝ :=
+/-- Canonical first Riemann invariant `w_1(u, σ) = σ - k u` (Eq. (1.5), `main.tex`, line 153). -/
+@[expose] def riemannInvariantOne (k : ℝ) (p : ℝ × ℝ) : ℝ :=
   p.2 - k * p.1
 
-/-- Canonical second Riemann invariant `w_2(u, σ) = σ + k u` (`\label{e1.5}`, `main.tex`,
-line 154). -/
-def riemannInvariantTwo (k : ℝ) (p : ℝ × ℝ) : ℝ :=
+/-- Canonical second Riemann invariant `w_2(u, σ) = σ + k u` (Eq. (1.5), `main.tex`, line 154). -/
+@[expose] def riemannInvariantTwo (k : ℝ) (p : ℝ × ℝ) : ℝ :=
   p.2 + k * p.1
 
 @[simp]
@@ -494,7 +493,7 @@ theorem isSecondRiemannInvariant_iff_exists_profile (k : ℝ) (w : ℝ × ℝ �
     rw [hdu.deriv, hdσ.deriv]
     ring
 
-/-- **Lemma (`\label{e1.5}`, part 1, `main.tex`, lines 151–158)**: `w_1(u, σ) = σ - k u` is a
+/-- **Lemma (Lemma (1.5), part 1, `main.tex`, lines 151–158)**: `w_1(u, σ) = σ - k u` is a
 `1`-Riemann invariant and `w_2(u, σ) = σ + k u` is a `2`-Riemann invariant. -/
 theorem riemannInvariants_are_first_and_second (k : ℝ) :
     IsFirstRiemannInvariant k (riemannInvariantOne k) ∧
@@ -532,7 +531,7 @@ theorem riemannInvariant_transport_algebraic_identities (k u ut ux σt σx : ℝ
   exact ⟨by ring, by ring⟩
 
 /-- Composite spacetime field `W_1(x, t) = σ(x, t) - k u(x, t)` (`main.tex`, lines 172–177). -/
-def fieldRiemannOne (k : ℝ) (u σ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def fieldRiemannOne (k : ℝ) (u σ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   riemannInvariantOne k (u x t, σ x t)
 
 theorem fieldRiemannOne_def (k : ℝ) (u σ : ℝ → ℝ → ℝ) (x t : ℝ) :
@@ -540,7 +539,7 @@ theorem fieldRiemannOne_def (k : ℝ) (u σ : ℝ → ℝ → ℝ) (x t : ℝ) :
   rfl
 
 /-- Composite spacetime field `W_2(x, t) = σ(x, t) + k u(x, t)` (`main.tex`, lines 172–177). -/
-def fieldRiemannTwo (k : ℝ) (u σ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def fieldRiemannTwo (k : ℝ) (u σ : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   riemannInvariantTwo k (u x t, σ x t)
 
 theorem fieldRiemannTwo_def (k : ℝ) (u σ : ℝ → ℝ → ℝ) (x t : ℝ) :
@@ -608,7 +607,7 @@ theorem isClassicalElastodynamicsSolution_iff_riemannTransport {k : ℝ} (hk : k
         deriv (fun z ↦ σ z t) x = 0 := (mul_eq_zero.mp h1k).resolve_left hk
     exact ⟨hut, hux, hσt, hσx, h1eq, h2eq⟩
 
-/-- **Lemma (`\label{e1.5}`, part 2, `main.tex`, lines 199–206)**: along any `2`-characteristic
+/-- **Lemma (Lemma (1.5), part 2, `main.tex`, lines 199–206)**: along any `2`-characteristic
 curve `x = β_2(t)` satisfying `β_2'(t) = λ_2(u(β_2(t), t)) = u(β_2(t), t) + k` in `Ω`, the
 `1`-Riemann invariant `t ↦ w_1(u(β_2(t), t), σ(β_2(t), t))` has zero time derivative and is
 constant on any convex time interval `I`. -/
@@ -664,7 +663,7 @@ theorem fieldRiemannOne_const_along_secondCharacteristic
     (fun s hs ↦ by simp [(hg s hs).deriv]) ht₂ ht₁
   exact sub_eq_zero.mp (norm_le_zero_iff.mp (hle.trans_eq (zero_mul _)))
 
-/-- **Lemma (`\label{e1.5}`, part 3, `main.tex`, lines 199–206)**: along any `1`-characteristic
+/-- **Lemma (Lemma (1.5), part 3, `main.tex`, lines 199–206)**: along any `1`-characteristic
 curve `x = β_1(t)` satisfying `β_1'(t) = λ_1(u(β_1(t), t)) = u(β_1(t), t) - k` in `Ω`, the
 `2`-Riemann invariant `t ↦ w_2(u(β_1(t), t), σ(β_1(t), t))` has zero time derivative and is
 constant on any convex time interval `I`. -/

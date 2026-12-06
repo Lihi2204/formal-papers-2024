@@ -61,16 +61,16 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `template.tex` Section `\label{sec:problem}`:
+Corresponds to `template.tex` Section 2:
 
 - Standing zero-mean and stationarity assumptions: `IsStationaryZeroMean`,
   `isStationaryZeroMean_def`, `isStationaryZeroMean_iff`.
-- `\label{def:cps}` and the auto-power spectrum remark: `crossCovariance`, `autoCovariance`,
+- Definition 2.1 and Remark 2.1: `crossCovariance`, `autoCovariance`,
   `crossPowerSpectrum`, `autoPowerSpectrum`, `autoPowerSpectrum_isHermitian`.
-- `\label{teo:fwd_model}` and `\eqref{eq:fwd}`–`\eqref{eq:fwd_matrix}`: `linearForwardProcess`,
+- Theorem 2.1 and Eqs. (2)–(3): `linearForwardProcess`,
   `isStationaryZeroMean_linearForwardProcess`, `autoCovariance_linearForwardProcess`,
   `integrable_autoCovariance_linearForwardProcess`, `autoPowerSpectrum_linearForwardProcess`.
-- `\eqref{eq:fwd_vec}`, `\eqref{eq:fwd_vec2}`, and the Hermitian real/imaginary symmetry remark:
+- Eqs. (4)–(5) and the Hermitian real/imaginary symmetry remark:
   `vec_autoPowerSpectrum_linearForwardProcess`, `fwdBlockMatrix`, `realImagVec`,
   `fwdBlockMatrix_mulVec_realImagVec_add`, `isSymm_map_re_of_isHermitian`,
   `transpose_map_im_of_isHermitian`, `isSymm_map_re_autoPowerSpectrum`,
@@ -81,7 +81,7 @@ Corresponds to `template.tex` Section `\label{sec:problem}`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open ComplexConjugate MeasureTheory ProbabilityTheory
 open scoped Kronecker Matrix ProbabilityTheory
@@ -111,19 +111,19 @@ lemma isStationaryZeroMean_def (X : ℝ → Ω → (ι → ℝ)) (μ : Measure �
         (∀ (t : ℝ) (j : ι), ∫ ω, X t ω j ∂μ = 0) ∧
         (∀ (t s : ℝ) (j k : ι),
           cov[fun ω ↦ X t ω j, fun ω ↦ X s ω k; μ] =
-            cov[fun ω ↦ X 0 ω j, fun ω ↦ X (s - t) ω k; μ])) :=
+            cov[fun ω ↦ X 0 ω j, fun ω ↦ X (s - t) ω k; μ])) := by
   rfl
 
 /-- Equivalence characterization for `IsStationaryZeroMean`. -/
-@[simp, grind =]
+@[grind =]
 lemma isStationaryZeroMean_iff {X : ℝ → Ω → (ι → ℝ)} {μ : Measure Ω} :
     IsStationaryZeroMean X μ ↔
       (∀ (t : ℝ) (j : ι), MemLp (fun ω ↦ X t ω j) 2 μ) ∧
         (∀ (t : ℝ) (j : ι), ∫ ω, X t ω j ∂μ = 0) ∧
         (∀ (t s : ℝ) (j k : ι),
           cov[fun ω ↦ X t ω j, fun ω ↦ X s ω k; μ] =
-            cov[fun ω ↦ X 0 ω j, fun ω ↦ X (s - t) ω k; μ]) :=
-  Iff.rfl
+            cov[fun ω ↦ X 0 ω j, fun ω ↦ X (s - t) ω k; μ]) := by
+  exact Iff.rfl
 
 /-- Every coordinate at every time of a stationary zero-mean process lies in $L^2(\mu)$. -/
 lemma IsStationaryZeroMean.memLp {X : ℝ → Ω → (ι → ℝ)} {μ : Measure Ω}
@@ -185,14 +185,14 @@ noncomputable def crossCovariance (X : ℝ → Ω → (ι₁ → ℝ)) (E : ℝ 
 lemma crossCovariance_def (X : ℝ → Ω → (ι₁ → ℝ)) (E : ℝ → Ω → (ι₂ → ℝ))
     (μ : Measure Ω) (τ : ℝ) :
     crossCovariance X E μ τ =
-      Matrix.of fun j k ↦ cov[fun ω ↦ X 0 ω j, fun ω ↦ E τ ω k; μ] :=
+      Matrix.of fun j k ↦ cov[fun ω ↦ X 0 ω j, fun ω ↦ E τ ω k; μ] := by
   rfl
 
 /-- Entrywise evaluation of `crossCovariance`. -/
 @[simp, grind =]
 lemma crossCovariance_apply (X : ℝ → Ω → (ι₁ → ℝ)) (E : ℝ → Ω → (ι₂ → ℝ))
     (μ : Measure Ω) (τ : ℝ) (j : ι₁) (k : ι₂) :
-    crossCovariance X E μ τ j k = cov[fun ω ↦ X 0 ω j, fun ω ↦ E τ ω k; μ] :=
+    crossCovariance X E μ τ j k = cov[fun ω ↦ X 0 ω j, fun ω ↦ E τ ω k; μ] := by
   rfl
 
 /-- Lag-$\tau$ auto-covariance matrix $\Gamma^X(\tau) := \Gamma^{XX}(\tau)$. -/
@@ -202,13 +202,13 @@ noncomputable def autoCovariance (X : ℝ → Ω → (ι → ℝ)) (μ : Measure
 
 /-- Definitional equality for `autoCovariance`. -/
 lemma autoCovariance_def (X : ℝ → Ω → (ι → ℝ)) (μ : Measure Ω) (τ : ℝ) :
-    autoCovariance X μ τ = crossCovariance X X μ τ :=
+    autoCovariance X μ τ = crossCovariance X X μ τ := by
   rfl
 
 /-- Entrywise evaluation of `autoCovariance`. -/
 @[simp, grind =]
 lemma autoCovariance_apply (X : ℝ → Ω → (ι → ℝ)) (μ : Measure Ω) (τ : ℝ) (j k : ι) :
-    autoCovariance X μ τ j k = cov[fun ω ↦ X 0 ω j, fun ω ↦ X τ ω k; μ] :=
+    autoCovariance X μ τ j k = cov[fun ω ↦ X 0 ω j, fun ω ↦ X τ ω k; μ] := by
   rfl
 
 /-- Transpose-negation symmetry for the auto-covariance matrix of a stationary zero-mean process:
@@ -294,7 +294,7 @@ lemma crossPowerSpectrum_def (X : ℝ → Ω → (ι₁ → ℝ)) (E : ℝ → �
     crossPowerSpectrum X E μ f =
       Matrix.of fun j k ↦
         ∫ τ : ℝ, ((crossCovariance X E μ τ j k : ℝ) : ℂ) *
-          Complex.exp (-2 * Real.pi * Complex.I * f * τ) :=
+          Complex.exp (-2 * Real.pi * Complex.I * f * τ) := by
   rfl
 
 /-- Entrywise evaluation of `crossPowerSpectrum`. -/
@@ -303,7 +303,7 @@ lemma crossPowerSpectrum_apply (X : ℝ → Ω → (ι₁ → ℝ)) (E : ℝ →
     (μ : Measure Ω) (f : ℝ) (j : ι₁) (k : ι₂) :
     crossPowerSpectrum X E μ f j k =
       ∫ τ : ℝ, ((crossCovariance X E μ τ j k : ℝ) : ℂ) *
-        Complex.exp (-2 * Real.pi * Complex.I * f * τ) :=
+        Complex.exp (-2 * Real.pi * Complex.I * f * τ) := by
   rfl
 
 /-- Auto-power spectrum $S^X(f) := S^{XX}(f)$ of a process $X$ wrt $\mu$. -/
@@ -313,7 +313,7 @@ noncomputable def autoPowerSpectrum (X : ℝ → Ω → (ι → ℝ)) (μ : Meas
 
 /-- Definitional equality for `autoPowerSpectrum`. -/
 lemma autoPowerSpectrum_def (X : ℝ → Ω → (ι → ℝ)) (μ : Measure Ω) (f : ℝ) :
-    autoPowerSpectrum X μ f = crossPowerSpectrum X X μ f :=
+    autoPowerSpectrum X μ f = crossPowerSpectrum X X μ f := by
   rfl
 
 /-- Entrywise evaluation of `autoPowerSpectrum`. -/
@@ -321,7 +321,7 @@ lemma autoPowerSpectrum_def (X : ℝ → Ω → (ι → ℝ)) (μ : Measure Ω) 
 lemma autoPowerSpectrum_apply (X : ℝ → Ω → (ι → ℝ)) (μ : Measure Ω) (f : ℝ) (j k : ι) :
     autoPowerSpectrum X μ f j k =
       ∫ τ : ℝ, ((autoCovariance X μ τ j k : ℝ) : ℂ) *
-        Complex.exp (-2 * Real.pi * Complex.I * f * τ) :=
+        Complex.exp (-2 * Real.pi * Complex.I * f * τ) := by
   rfl
 
 /-- Multiplying an integrable real-valued function on $\mathbb{R}$ by the Fourier kernel
@@ -419,7 +419,7 @@ def linearForwardProcess (G : Matrix ι₂ ι₁ ℝ) (X : ℝ → Ω → (ι₁
 /-- Definitional equality for `linearForwardProcess`. -/
 lemma linearForwardProcess_def (G : Matrix ι₂ ι₁ ℝ) (X : ℝ → Ω → (ι₁ → ℝ))
     (E : ℝ → Ω → (ι₂ → ℝ)) (t : ℝ) (ω : Ω) :
-    linearForwardProcess G X E t ω = G *ᵥ X t ω + E t ω :=
+    linearForwardProcess G X E t ω = G *ᵥ X t ω + E t ω := by
   rfl
 
 /-- Pointwise evaluation of `linearForwardProcess`. -/
@@ -669,31 +669,31 @@ def fwdBlockMatrix (G : Matrix ι₂ ι₁ ℝ) :
 
 /-- Definitional equality for `fwdBlockMatrix`. -/
 lemma fwdBlockMatrix_def (G : Matrix ι₂ ι₁ ℝ) :
-    fwdBlockMatrix G = Matrix.fromBlocks (G ⊗ₖ G) 0 0 (G ⊗ₖ G) :=
+    fwdBlockMatrix G = Matrix.fromBlocks (G ⊗ₖ G) 0 0 (G ⊗ₖ G) := by
   rfl
 
 /-- Top-left block evaluation of `fwdBlockMatrix`. -/
 @[simp, grind =]
 lemma fwdBlockMatrix_apply₁₁ (G : Matrix ι₂ ι₁ ℝ) (i : ι₂ × ι₂) (j : ι₁ × ι₁) :
-    fwdBlockMatrix G (Sum.inl i) (Sum.inl j) = (G ⊗ₖ G) i j :=
+    fwdBlockMatrix G (Sum.inl i) (Sum.inl j) = (G ⊗ₖ G) i j := by
   rfl
 
 /-- Top-right block evaluation of `fwdBlockMatrix`. -/
 @[simp, grind =]
 lemma fwdBlockMatrix_apply₁₂ (G : Matrix ι₂ ι₁ ℝ) (i : ι₂ × ι₂) (j : ι₁ × ι₁) :
-    fwdBlockMatrix G (Sum.inl i) (Sum.inr j) = 0 :=
+    fwdBlockMatrix G (Sum.inl i) (Sum.inr j) = 0 := by
   rfl
 
 /-- Bottom-left block evaluation of `fwdBlockMatrix`. -/
 @[simp, grind =]
 lemma fwdBlockMatrix_apply₂₁ (G : Matrix ι₂ ι₁ ℝ) (i : ι₂ × ι₂) (j : ι₁ × ι₁) :
-    fwdBlockMatrix G (Sum.inr i) (Sum.inl j) = 0 :=
+    fwdBlockMatrix G (Sum.inr i) (Sum.inl j) = 0 := by
   rfl
 
 /-- Bottom-right block evaluation of `fwdBlockMatrix`. -/
 @[simp, grind =]
 lemma fwdBlockMatrix_apply₂₂ (G : Matrix ι₂ ι₁ ℝ) (i : ι₂ × ι₂) (j : ι₁ × ι₁) :
-    fwdBlockMatrix G (Sum.inr i) (Sum.inr j) = (G ⊗ₖ G) i j :=
+    fwdBlockMatrix G (Sum.inr i) (Sum.inr j) = (G ⊗ₖ G) i j := by
   rfl
 
 /-- Stacked real-and-imaginary vector $(\mathrm{Re}(\mathrm{vec}(S)),
@@ -703,19 +703,19 @@ def realImagVec (S : Matrix ι₁ ι₁ ℂ) : (ι₁ × ι₁) ⊕ (ι₁ × ι
 
 /-- Definitional equality for `realImagVec`. -/
 lemma realImagVec_def (S : Matrix ι₁ ι₁ ℂ) :
-    realImagVec S = Sum.elim (S.map Complex.re).vec (S.map Complex.im).vec :=
+    realImagVec S = Sum.elim (S.map Complex.re).vec (S.map Complex.im).vec := by
   rfl
 
 /-- Left-branch evaluation of `realImagVec`. -/
 @[simp, grind =]
 lemma realImagVec_apply_inl (S : Matrix ι₁ ι₁ ℂ) (i : ι₁ × ι₁) :
-    realImagVec S (Sum.inl i) = (S i.2 i.1).re :=
+    realImagVec S (Sum.inl i) = (S i.2 i.1).re := by
   rfl
 
 /-- Right-branch evaluation of `realImagVec`. -/
 @[simp, grind =]
 lemma realImagVec_apply_inr (S : Matrix ι₁ ι₁ ℂ) (i : ι₁ × ι₁) :
-    realImagVec S (Sum.inr i) = (S i.2 i.1).im :=
+    realImagVec S (Sum.inr i) = (S i.2 i.1).im := by
   rfl
 
 /-- Real-valued stacked forward equation splitting real and imaginary parts:
@@ -809,7 +809,7 @@ noncomputable def phaseRademacherUniformMeasure : Measure ℝ :=
 
 /-- Definitional equality for `phaseRademacherUniformMeasure`. -/
 lemma phaseRademacherUniformMeasure_def :
-    phaseRademacherUniformMeasure = volume.restrict (Set.Ico (0 : ℝ) 1) :=
+    phaseRademacherUniformMeasure = volume.restrict (Set.Ico (0 : ℝ) 1) := by
   rfl
 
 /-- `phaseRademacherUniformMeasure` is a probability measure on $\mathbb{R}$. -/
@@ -844,7 +844,7 @@ noncomputable def phaseRademacherProcess (n : ℕ) (t : ℝ) (ω : PhaseRademach
 /-- Definitional equality for `phaseRademacherProcess`. -/
 lemma phaseRademacherProcess_def (n : ℕ) (t : ℝ) (ω : PhaseRademacherSpace n) (j : Fin n) :
     phaseRademacherProcess n t ω j =
-      ProbabilityTheory.rademacherCoordProcess ⌊t + ω.2⌋ (ω.1 j) :=
+      ProbabilityTheory.rademacherCoordProcess ⌊t + ω.2⌋ (ω.1 j) := by
   rfl
 
 private lemma measurable_rademacherCoordProcess (m : ℤ) :

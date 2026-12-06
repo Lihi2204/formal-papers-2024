@@ -43,14 +43,13 @@ showing that `[Infinite α]` is sharp for the reverse inclusion.
 
 All anchors refer to `STTS.tex` (arXiv:2401.03436):
 
-- Section 5 (`\label{sec:ts}`), Lemma (`\label{L2}`): `midValuation`,
+- Section 5, Lemma 5.1: `midValuation`,
   `eval_mid_ne_bot_and_ne_top`, `eval_mid_ne_bot_of_exists`, `eval_mid_ne_top_of_exists`.
-- Section 5 (`\label{sec:ts}`), Lemma (`\label{Lem12}`): `tsValid_elim`,
+- Section 5, Lemma 5.2: `tsValid_elim`,
   `tsValid_iff_exists_eval_eq_bot_or_top`.
-- Section 3 (`\label{sec:relations}`), Theorem (`\label{thm:ts}`), and Section 5 (`\label{sec:ts}`),
-  unlabelled main theorem: `tsValidSet_subset_relSum`, `relSum_subset_tsValidSet`,
-  `tsValidSet_eq_relSum`.
-- Section 5 (`\label{sec:ts}`), concluding prose on $\mathsf{K}_3$-theorems and
+- Section 3, Theorem 3.2, and Section 5, Theorem 5.3:
+  `tsValidSet_subset_relSum`, `relSum_subset_tsValidSet`, `tsValidSet_eq_relSum`.
+- Section 5, concluding prose on $\mathsf{K}_3$-theorems and
   $\mathsf{LP}$-antitheorems: `lpValid_empty_iff_exists_eval_eq_bot`,
   `k3Valid_empty_iff_exists_eval_eq_top`, `tsValid_iff_lpValid_empty_or_k3Valid_empty`,
   `tsValidSet_eq_lpAntitheoremSet_union_k3TheoremSet`,
@@ -58,7 +57,7 @@ All anchors refer to `STTS.tex` (arXiv:2401.03436):
   `isTrivialTheoremOrAntitheorem_of_k3Valid_empty`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_03436
 
@@ -68,10 +67,10 @@ variable {α : Type*}
 /-- The constant Strong Kleene valuation assigning `.mid` to every propositional variable. -/
 def midValuation : α → KleeneThreeChain := fun _ ↦ .mid
 
-lemma midValuation_def : (midValuation : α → KleeneThreeChain) = fun _ ↦ .mid := rfl
+lemma midValuation_def : (midValuation : α → KleeneThreeChain) = fun _ ↦ .mid := by rfl
 
 @[simp, grind =]
-lemma midValuation_apply (p : α) : (midValuation : α → KleeneThreeChain) p = .mid := rfl
+lemma midValuation_apply (p : α) : (midValuation : α → KleeneThreeChain) p = .mid := by rfl
 
 /-- Simultaneous middle-valuation lemma: for every formula `φ`, if some valuation evaluates `φ`
 to a value distinct from `.bot`, then `midValuation` evaluates `φ` to a value distinct from

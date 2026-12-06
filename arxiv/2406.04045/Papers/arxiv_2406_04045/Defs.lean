@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bela Bajnok, W. Kyle Beatty, "On the
-   Diameter of Undirected Cayley Graphs of Finite Abelian Groups", arXiv:2406.04045,
+   Diameter of Undirected Cayley Graphs of Finite Abelian Groups", arXiv:2406.04045v1,
    https://arxiv.org/abs/2406.04045, DOI: https://doi.org/10.2140/cnt.2025.14.1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,9 +27,9 @@ import Mathlib.Tactic.Ring
 # Core Definitions for Undirected Cayley Graph Diameters of Finite Abelian Groups
 
 This module defines the fundamental notions studied by Béla Bajnok and W. Kyle Beatty in
-*On the Diameter of Undirected Cayley Graphs of Finite Abelian Groups* (`arXiv:2406.04045`),
+*On the Diameter of Undirected Cayley Graphs of Finite Abelian Groups* (`arXiv:2406.04045v1`),
 stated on canonical `Mathlib` (`SimpleGraph.addCayley`, `SimpleGraph.ediam`, `SimpleGraph.diam`,
-`ZMod`, `IsCyclic`) and `PaperLib` (`Nat.delannoyNumber`) carriers:
+`ZMod`, `IsAddCyclic`) and `PaperLib` (`Nat.delannoyNumber`) carriers:
 
 1. **$s$-spans and $s$-spanning sets**: For an additive abelian group `G`, a finite subset
    `A : Finset G`, and `s : ℕ`, `signedSpan s A` consists of all signed integer combinations
@@ -66,8 +66,7 @@ stated on canonical `Mathlib` (`SimpleGraph.addCayley`, `SimpleGraph.ediam`, `Si
 
 * Section 1 (`main.tex:82-140, 179, 205`): `signedSpan`, `IsSpanningSet`,
   `isSpanningSet_iff_ediam_addCayley_le`, `IsPerfectSpanningSet`, `IsSRegular`.
-* Conjecture 1.6 (`\label{conj on f pm (2,s) noncyclic}`, `main.tex:152-162`):
-  `NoncyclicMaxSpanningOrderConjecture`.
+* Conjecture 1.6 (`main.tex:152-162`): `NoncyclicMaxSpanningOrderConjecture`.
 * Conjecture 1.10 (`main.tex:207-215`): `PerfectSpanningSetConjecture`.
 * Section 2 (`main.tex:230-233`): `pairSignedSpan`, `indexSet2`.
 * Section 3 (`main.tex:336`): `IsSRegular`.
@@ -78,7 +77,7 @@ stated on canonical `Mathlib` (`SimpleGraph.addCayley`, `SimpleGraph.ediam`, `Si
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_04045
 
@@ -92,6 +91,7 @@ variable {G : Type*} [AddCommGroup G]
 
 /-- The $s$-span of a finite subset `A : Finset G`, consisting of all signed integer combinations
 `∑ a : A, c a • (a : G)` whose `ℓ¹` coefficient norm `∑ a : A, |c a|` is at most `s`. -/
+@[expose, nolint defsWithUnderscore]
 def signedSpan (s : ℕ) (A : Finset G) : Set G :=
   { g : G | ∃ c : A → ℤ, (∑ a : A, |c a|) ≤ (s : ℤ) ∧ (∑ a : A, c a • (a : G)) = g }
 
@@ -103,6 +103,7 @@ theorem mem_signedSpan_iff {s : ℕ} {A : Finset G} {g : G} :
   Iff.rfl
 
 /-- The explicit two-generator $s$-span `⟨{a₁, a₂}⟩_s` for `a₁, a₂ : G`. -/
+@[expose, nolint defsWithUnderscore]
 def pairSignedSpan (s : ℕ) (a₁ a₂ : G) : Set G :=
   { g : G | ∃ l₁ l₂ : ℤ, |l₁| + |l₂| ≤ (s : ℤ) ∧ l₁ • a₁ + l₂ • a₂ = g }
 
@@ -219,6 +220,7 @@ theorem pairSignedSpan_eq_signedSpan [DecidableEq G] (s : ℕ) (a₁ a₂ : G) :
 
 /-- A finite subset `A : Finset G` is an *$s$-spanning set* of `G` if every element of `G`
 lies in `signedSpan s A`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSpanningSet (s : ℕ) (A : Finset G) : Prop :=
   ∀ g : G, g ∈ signedSpan s A
 
@@ -450,16 +452,19 @@ section PerfectAndRegular
 variable {G : Type*} [AddCommGroup G]
 
 /-- Coefficient vectors `c : A → ℤ` with `ℓ¹` norm `∑ a : A, |c a| ≤ s`. -/
+@[expose, nolint defsWithUnderscore]
 def SignedCoeff (s : ℕ) (A : Finset G) : Type _ :=
   { c : A → ℤ // (∑ a : A, |c a|) ≤ (s : ℤ) }
 
 /-- Evaluation map sending a signed coefficient vector `c : SignedCoeff s A` to
 `∑ a : A, c a • (a : G)`. -/
+@[expose, nolint defsWithUnderscore]
 def evalSigned {s : ℕ} {A : Finset G} (c : SignedCoeff s A) : G :=
   ∑ a : A, c.1 a • (a : G)
 
 /-- A finite subset `A : Finset G` is a *perfect $s$-spanning set* of `G` if every element of `G`
 arises in a unique way as a signed sum of at most `s` elements of `A`. -/
+@[expose, nolint defsWithUnderscore]
 def IsPerfectSpanningSet (s : ℕ) (A : Finset G) : Prop :=
   Function.Bijective (evalSigned (s := s) (A := A))
 
@@ -476,6 +481,7 @@ theorem IsPerfectSpanningSet.isSpanningSet {s : ℕ} {A : Finset G}
   exact ⟨c.1, c.2, rfl⟩
 
 /-- The two-variable integer diamond `I(s) = {(λ₁, λ₂) ∈ ℤ² | |λ₁| + |λ₂| ≤ s}`. -/
+@[expose, nolint defsWithUnderscore]
 def indexSet2 (s : ℕ) : Finset (ℤ × ℤ) :=
   (Finset.Icc (-(s : ℤ)) s ×ˢ Finset.Icc (-(s : ℤ)) s).filter
     (fun p ↦ |p.1| + |p.2| ≤ (s : ℤ))
@@ -493,6 +499,7 @@ theorem mem_indexSet2_iff {s : ℕ} {p : ℤ × ℤ} :
 
 /-- The group `ZMod c × ZMod (c * k)` is *$s$-regular* if it has an $s$-spanning set of the form
 `{(1, u), (1, v)}` for some `u, v : ZMod (c * k)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSRegular (c k s : ℕ) : Prop :=
   ∃ u v : ZMod (c * k), IsSpanningSet s ({((1 : ZMod c), u), ((1 : ZMod c), v)} : Finset _)
 
@@ -548,11 +555,12 @@ end PerfectAndRegular
 
 section OpenConjectures
 
-/-- **Conjecture 1.6** (`\label{conj on f pm (2,s) noncyclic}`, `arXiv:2406.04045`):
+/-- **Conjecture 1.6** (`main.tex:152-162`, `arXiv:2406.04045v1`):
 For every integer `s ≥ 3`, the maximum order of a noncyclic finite abelian group admitting an
 `s`-spanning 2-subset is `2 * s ^ 2` when `2 * s + 1` is prime, and
 `2 * s ^ 2 + 2 * s - (p ^ 2 - 1) / 2` when `2 * s + 1` is composite with smallest prime
 divisor `p`. -/
+@[expose, nolint defsWithUnderscore]
 def NoncyclicMaxSpanningOrderConjecture : Prop :=
   ∀ s : ℕ, 3 ≤ s →
     let M : ℕ :=
@@ -563,13 +571,14 @@ def NoncyclicMaxSpanningOrderConjecture : Prop :=
     (∃ (G : Type) (_ : AddCommGroup G) (_ : Fintype G),
       ¬ IsAddCyclic G ∧ Fintype.card G = M ∧ ∃ A : Finset G, A.card = 2 ∧ IsSpanningSet s A)
 
-/-- **Conjecture 1.10** (`arXiv:2406.04045`):
+/-- **Conjecture 1.10** (`main.tex:207-215`, `arXiv:2406.04045v1`):
 Every perfect `s`-spanning `m`-subset `A` of a finite abelian group `G` (`m, s ≥ 1`) falls into
 one of three families:
 1. `m = 1`, `G` is cyclic of order `2 * s + 1`, and `A = {a}` generates `G`;
 2. `s = 1` and `G` is the disjoint union of `{0}`, `A`, and `-A`; or
 3. `m = 2`, `G` is cyclic of order `2 * s ^ 2 + 2 * s + 1`, and `A = d • {s, s + 1}` for some
    `d` coprime to `2 * s ^ 2 + 2 * s + 1`. -/
+@[expose, nolint defsWithUnderscore]
 def PerfectSpanningSetConjecture : Prop :=
   ∀ (G : Type) [AddCommGroup G] [Fintype G] (s : ℕ) (A : Finset G),
     1 ≤ s → 1 ≤ A.card → IsPerfectSpanningSet s A →
@@ -583,13 +592,14 @@ def PerfectSpanningSetConjecture : Prop :=
               {((d : ZMod (2 * s ^ 2 + 2 * s + 1)) *
                 ((s + 1 : ℕ) : ZMod (2 * s ^ 2 + 2 * s + 1)))})
 
-/-- **Conjecture 4.1** (`arXiv:2406.04045`):
+/-- **Conjecture 4.1** (`main.tex:444-454`, `arXiv:2406.04045v1`):
 For positive integers `k` and `s`, the group `ZMod 2 × ZMod (2 * k)` possesses an `s`-spanning
 2-subset if and only if:
 - `s` is odd and `k ≤ (s ^ 2 - 1) / 2`;
 - `s` is even and `k ≤ (s ^ 2 - s) / 2`;
 - `s % 4 = 0`, `Even k`, and `(s ^ 2 - s) / 2 < k ∧ k ≤ s ^ 2 / 2`; or
 - `s % 4 = 2`, `k % 4 = 2`, and `(s ^ 2 - s) / 2 < k ∧ k ≤ s ^ 2 / 2`. -/
+@[expose, nolint defsWithUnderscore]
 def ZModTwoSpanningConjecture : Prop :=
   ∀ k s : ℕ, 1 ≤ k → 1 ≤ s →
     ((∃ A : Finset (ZMod 2 × ZMod (2 * k)), A.card = 2 ∧ IsSpanningSet s A) ↔

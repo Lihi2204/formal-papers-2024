@@ -31,12 +31,10 @@ This formalization builds directly on canonical `Mathlib`, `Cslib`, and `CslibFr
 
 ## Module Overview
 
-All declarations live in `namespace Papers.arxiv_2412_16560` and are exported by
-`Papers/arxiv_2412_16560.lean`:
+All declarations live in `namespace Papers.arxiv_2412_16560` across the modules below:
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv_2412_16560.lean` | Root umbrella re-exporting all submodules |
 | `Papers/arxiv_2412_16560/Defs.lean` | Core definitions (`SimonEquiv`, `simonCongruence`, `subwordDist`, `rightDist`, `leftDist`, `piecewiseComplexity`, `IsReduced`, `minimalityIndex`, `IsShuffle`, `rTable`, `lTable`, `rVector`, `lVector`) |
 | `Papers/arxiv_2412_16560/SimonCongruence.lean` | Section 2: Lemma `lem-useful` (parts 1–7) and Lemma `lem-uv-uav` |
 | `Papers/arxiv_2412_16560/SideDistance.lean` | Sections 3.1–3.3: characterizations of `h` and `ρ`, Remark 3.5, `(R1)`–`(R4)` & mirrors, monotonicity, insertion bound, and Eq. `eq-algo-ri` |
@@ -100,7 +98,7 @@ example in `main.tex` is formalized 1:1 below (all names inside
 | :--- | :--- |
 | `r`-table & Example 4.1 (`ex-w1`, L1186–1240) | `rTable`, `lTable`, `example_w1_rTable` |
 | Corollary `coro-algo-h` (`O(|A| · |u|)` / fixed-`|A|` linear time, L1242–1246) | `HTable.program`, `HTable.exec`, `piecewiseComplexity_uniformComputableInTimeLogWord`, `piecewiseComplexity_fixedAlphabet_linearTime` |
-| Definition `def-r-l-vectors`, Eq. `eq-rho-by-rl`, Example 4.2 (L1258–1288) | `rVector`, `lVector`, `minimalityIndex_eq_sup_rVector_lVector`, `example_w1_vectors_and_rho` |
+| Definition `def-r-l-vectors`, Eq. `eq-rho-by-rl`, Example 4.4 (L1258–1288) | `rVector`, `lVector`, `minimalityIndex_eq_sup_rVector_lVector`, `example_w1_vectors_and_rho` |
 | Eq. `eq-algo-ri` (L1303–1311) | `getElem_rVector_eq_zero_of_first_occ`, `getElem_rVector_eq_succ_inf`, `getElem_lVector_eq_succ_inf` |
 | Figure 1 (`fig-algo-rvector`, L1326–1349) | `RVector.coreCode`, `RVector.listProgram`, `rVector_computesListInTime` |
 | Corollary `coro-algo-rho` (`O(|A| + |u|)` time for `ρ(u)`, L1351–1354) | `RVector.rhoProgram`, `RVector.rhoCode_exec`, `minimalityIndex_uniformComputableInTimeLogWord` |

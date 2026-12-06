@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,46 +23,43 @@ import Mathlib.Tactic.NormNum
 /-!
 # Pricing Graph Arc Removal and Counterexamples (Section 5.1)
 
-Formalization of the arc-removal graph-reduction rule from Section 5.1
-(`\label{section:pricing_step}`, `\eqref{giacomo _arc_removal_1}`) of Hagn, Kolisch, Dall'Olio,
-and Weltge (`arXiv:2405.20912v1`):
+Formalization of the arc-removal graph-reduction rule from Section 5.1 (Eq. (15)) of Hagn, Kolisch,
+Dall'Olio, and Weltge (`arXiv:2405.20912v6`):
 
 - Repaired route-splitting theorem: if direct arrival is clamped at `ES_j` across all bins and a
   depot round-trip with `+ 1` strict interval separation is clamped at `ES_j` using worst-case
   `(d, j)` travel time `t_{d,j}^{b₂}(\omega_{\max})` across all bin pairs `(b₁, b₂)`, any
   feasible team route traversing `(i, j)` splits into two feasible non-overlapping team routes of
   equal combined expected cost and at most the same workforce occupation at every time step.
-- Counterexamples to literal `\eqref{giacomo _arc_removal_1}` showing why (1) $\omega_{\max}$ is
-  required on `(d, j)` when $\gamma < 1$, and (2) strict `+ 1` non-overlap is required even when
-  $\gamma = \alpha = 1$ and travel times are deterministic.
+- Counterexamples to literal Eq. (15) showing why (1) $\omega_{\max}$ is required on `(d, j)` when
+  $\gamma < 1$, and (2) strict `+ 1` non-overlap is required even when $\gamma = \alpha = 1$ and
+  travel times are deterministic.
 
 ## Main declarations
 
 - `Papers.arxiv_2405_20912.splitTeamRoute_feasible_and_eq_cost_of_arcRemoval`: repaired
   route-splitting theorem under arc removal.
-- `Papers.arxiv_2405_20912.arcRemoval_literal_counterexample`: counterexamples to literal
-  `\eqref{giacomo _arc_removal_1}`.
+- `Papers.arxiv_2405_20912.arcRemoval_literal_counterexample`: counterexamples to literal Eq. (15).
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:pricing_step}`,
-  `\eqref{giacomo _arc_removal_1}`, `arXiv:2405.20912v1`).
+- `sections/solution_approach.tex` (Section 5.1, Eq. (15), `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
-- Section 5.1 (`\eqref{giacomo _arc_removal_1}`): using `\omega_\gamma` instead of `\omega_{\max}`
-  on `(d, j)`, identical bins `k`, and non-strict inequality without `+ 1` or direct `(i, j)`
-  dominance fails to guarantee a feasible non-overlapping equal-cost split (see
-  `arcRemoval_literal_counterexample` and `Papers/arxiv_2405_20912/README.md`).
+- Section 5.1 (Eq. (15)): using `\omega_\gamma` instead of `\omega_{\max}` on `(d, j)`, identical
+  bins `k`, and non-strict inequality without `+ 1` or direct `(i, j)` dominance fails to
+  guarantee a feasible non-overlapping equal-cost split (see `arcRemoval_literal_counterexample`
+  and `Papers/arxiv_2405_20912/README.md`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
 namespace Papers.arxiv_2405_20912
 
-/-! ### Repaired Arc Removal (`\eqref{giacomo _arc_removal_1}`) -/
+/-! ### Repaired Arc Removal (Section 5.1, Eq. (15)) -/
 
 section ArcRemoval
 
@@ -79,7 +76,7 @@ private lemma evalTaskSteps_cost_append (M : StochasticTravelModel P)
           (fun rec ↦ taskExpectedCost P rec.task rec.dist)).sum := by
   rw [M.evalTaskSteps_append, List.map_append, List.sum_append]
 
-/-- Repaired route-splitting theorem for arc removal (`\eqref{giacomo _arc_removal_1}`):
+/-- Repaired route-splitting theorem for arc removal (Section 5.1, Eq. (15)):
 if a feasible team route `tr` visits `tasks₁ ++ tasks₂` (`i` last in `tasks₁`, `j` first in
 `tasks₂`), and if (1) direct arrival satisfies `LF_i^e + t_{i,j}^b(\omega_{\max}) \le \mathrm{ES}_j`
 and (2) round-trip via depot with a 1-step separation satisfies
@@ -150,8 +147,11 @@ theorem splitTeamRoute_feasible_and_eq_cost_of_arcRemoval (M : StochasticTravelM
   rw [hres_app] at hrecs
   dsimp only at hrecs
   have hrecs₁ : ∀ rec ∈ M.routeStepRecords r₁ tr.profile tl₁,
-      SatisfiesChanceConstraint P rec.task rec.dist ∧ SatisfiesExtTimeWindow P rec.task rec.dist :=
-    fun rec hrec ↦ hrecs rec (List.mem_append_left _ hrec)
+      SatisfiesChanceConstraint P rec.task rec.dist ∧
+        SatisfiesExtTimeWindow P rec.task rec.dist := by
+    intro rec hrec
+    rw [StochasticTravelModel.routeStepRecords_def] at hrec
+    exact hrecs rec (List.mem_append_left _ hrec)
   have hst0_le : st₀.qTime ≤ st₀.dist.maxSupport := by
     simp [st₀, StochasticTravelModel.initTimingState_def]
   have hres₁_qmax : res₁.2.qTime ≤ res₁.2.dist.maxSupport :=
@@ -170,18 +170,23 @@ theorem splitTeamRoute_feasible_and_eq_cost_of_arcRemoval (M : StochasticTravelM
       intro _ st
       cases t with
       | nil =>
-        refine ⟨rfl, ⟨a, (M.stepTimingState tr.profile st a).dist,
-          (M.stepTimingState tr.profile st a).qTime⟩, by simp, rfl, rfl, rfl⟩
+        simp only [StochasticTravelModel.evalTaskSteps_cons,
+          StochasticTravelModel.evalTaskSteps_nil]
+        refine ⟨by rw [StochasticTravelModel.stepTimingState_def]; simp,
+          ⟨a, (M.stepTimingState tr.profile st a).dist,
+            (M.stepTimingState tr.profile st a).qTime⟩,
+          by simp, rfl, rfl, rfl⟩
       | cons b t' =>
         obtain ⟨hloc', rec, hmem, ht, hd, hq⟩ :=
           ih (by simp) (M.stepTimingState tr.profile st a)
-        refine ⟨hloc', rec, ?_, ht, hd, hq⟩
-        rw [StochasticTravelModel.evalTaskSteps_cons, List.mem_cons]
-        exact Or.inr hmem
+        rw [StochasticTravelModel.evalTaskSteps_cons]
+        refine ⟨hloc', rec, List.mem_cons_of_mem _ hmem, ht, hd, hq⟩
   obtain ⟨hloc₁, rec_last, hrec_last_mem, hrec_last_t, hrec_last_d, _⟩ :=
     hlast_eq tasks₁ hne₁ st₀
   have hres₁_max_le : res₁.2.dist.maxSupport ≤ P.extLatestFinish (tasks₁.getLast hne₁) := by
-    have hext_last := (hrecs₁ rec_last hrec_last_mem).2
+    have hrec_last_mem' : rec_last ∈ M.routeStepRecords r₁ tr.profile tl₁ := by
+      rw [StochasticTravelModel.routeStepRecords_def]; exact hrec_last_mem
+    have hext_last := (hrecs₁ rec_last hrec_last_mem').2
     rw [satisfiesExtTimeWindow_iff_forall_support] at hext_last
     rw [← hrec_last_t, ← hrec_last_d]
     exact hext_last _ rec_last.dist.maxSupport_mem_support
@@ -201,7 +206,9 @@ theorem splitTeamRoute_feasible_and_eq_cost_of_arcRemoval (M : StochasticTravelM
     omega
   have hj_dep_max : tl₂ + travel_dep.maxSupport ≤ P.earliestStart j := by
     have htr₁_eq : tr₁_ret = res₁.2.qTime +
-        M.quantileTravelTime (P.binOf res₁.2.dist.median) res₁.2.loc none := rfl
+        M.quantileTravelTime (P.binOf res₁.2.dist.median) res₁.2.loc none := by
+      dsimp only [tr₁_ret]
+      rw [StochasticTravelModel.routeReturnTime_def, StochasticTravelModel.routeFinalTaskState_def]
     have h1 := hsplit (P.binOf res₁.2.dist.median) (P.binOf (FinDist.dirac tl₂).median)
     rw [hloc₁] at htr₁_eq
     rw [StochasticTravelModel.worstCaseTravelTime_def] at h1
@@ -247,12 +254,14 @@ theorem splitTeamRoute_feasible_and_eq_cost_of_arcRemoval (M : StochasticTravelM
       simp [hne']
   have hst_j_dir_dist :
       (M.stepTimingState tr.profile res₁.2 j).dist =
-        FinDist.dirac (P.earliestStart j + P.procTime j tr.profile) :=
-    hstep_clamp res₁.2.dist travel_dir hj_dir_max
+        FinDist.dirac (P.earliestStart j + P.procTime j tr.profile) := by
+    rw [StochasticTravelModel.stepTimingState_def]
+    exact hstep_clamp res₁.2.dist travel_dir hj_dir_max
   have hst_j_dep_dist :
       (M.stepTimingState tr.profile (StochasticTravelModel.initTimingState P tl₂) j).dist =
-        FinDist.dirac (P.earliestStart j + P.procTime j tr.profile) :=
-    hstep_clamp (FinDist.dirac tl₂) travel_dep (by
+        FinDist.dirac (P.earliestStart j + P.procTime j tr.profile) := by
+    rw [StochasticTravelModel.stepTimingState_def, StochasticTravelModel.initTimingState_def]
+    exact hstep_clamp (FinDist.dirac tl₂) travel_dep (by
       simpa [StochasticTravelModel.initTimingState_def] using hj_dep_max)
   have hst_j_dir_q :
       (M.stepTimingState tr.profile res₁.2 j).qTime =
@@ -260,8 +269,11 @@ theorem splitTeamRoute_feasible_and_eq_cost_of_arcRemoval (M : StochasticTravelM
     rw [StochasticTravelModel.stepTimingState_def]
     dsimp only
     have hq_le : res₁.2.qTime + M.quantileTravelTime (P.binOf res₁.2.dist.median) res₁.2.loc
-        (some j) ≤ P.earliestStart j :=
-      (Nat.add_le_add hres₁_qmax (M.quantileTravelTime_le_worstCase _ _ _)).trans hj_dir_max
+        (some j) ≤ P.earliestStart j := by
+      have hle_wc := M.quantileTravelTime_le_worstCase (P.binOf res₁.2.dist.median)
+        res₁.2.loc (some j)
+      rw [StochasticTravelModel.worstCaseTravelTime_def] at hle_wc
+      exact (Nat.add_le_add hres₁_qmax hle_wc).trans hj_dir_max
     omega
   have hst_j_dep_q :
       (M.stepTimingState tr.profile (StochasticTravelModel.initTimingState P tl₂) j).qTime =
@@ -269,8 +281,11 @@ theorem splitTeamRoute_feasible_and_eq_cost_of_arcRemoval (M : StochasticTravelM
     rw [StochasticTravelModel.stepTimingState_def, StochasticTravelModel.initTimingState_def]
     dsimp only
     have hq_le : tl₂ + M.quantileTravelTime (P.binOf (FinDist.dirac tl₂).median) none (some j) ≤
-        P.earliestStart j :=
-      (Nat.add_le_add_left (M.quantileTravelTime_le_worstCase _ _ _) tl₂).trans hj_dep_max
+        P.earliestStart j := by
+      have hle_wc := M.quantileTravelTime_le_worstCase (P.binOf (FinDist.dirac tl₂).median)
+        none (some j)
+      rw [StochasticTravelModel.worstCaseTravelTime_def] at hle_wc
+      exact (Nat.add_le_add_left hle_wc tl₂).trans hj_dep_max
     omega
   have hst_j_eq :
       M.stepTimingState tr.profile (StochasticTravelModel.initTimingState P tl₂) j =
@@ -331,10 +346,12 @@ theorem splitTeamRoute_feasible_and_eq_cost_of_arcRemoval (M : StochasticTravelM
     rw [heval₂_eq] at hrec
     exact hrecs rec (List.mem_append_right _ hrec)
   have hfeas₁ : IsFeasibleTeamRoute P M r₁ tr.profile tl₁ :=
-    ⟨helem.1, hprof₁, hhor₁, hrecs₁⟩
+    (isFeasibleTeamRoute_def ..).mpr ⟨helem.1, hprof₁, hhor₁, hrecs₁⟩
   have hfeas₂ : IsFeasibleTeamRoute P M r₂ tr.profile tl₂ :=
-    ⟨helem.2.1, hprof₂, hhor₂, hrecs₂⟩
-  refine ⟨hfeas₁, hfeas₂, htr₁_lt_tl₂, hret₂_eq, ?_, ?_, ?_⟩
+    (isFeasibleTeamRoute_def ..).mpr ⟨helem.2.1, hprof₂, hhor₂, hrecs₂⟩
+  refine ⟨hfeas₁, hfeas₂, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [TeamRoute.returnTime_def]; exact htr₁_lt_tl₂
+  · rw [TeamRoute.returnTime_def]; exact hret₂_eq
   · rw [Finset.disjoint_left]
     intro τ hτ₁ hτ₂
     rw [Finset.mem_Icc] at hτ₁ hτ₂
@@ -348,28 +365,36 @@ theorem splitTeamRoute_feasible_and_eq_cost_of_arcRemoval (M : StochasticTravelM
     rw [heval₂_eq, evalTaskSteps_cost_append]
   · intro k τ
     by_cases hm₁ : tl₁ ≤ τ ∧ τ ≤ tr₁_ret
-    · have hnot₂ : ¬ (tl₂ ≤ τ ∧ τ ≤ M.routeReturnTime r₂ tr.profile tl₂) := by
-        rw [hret₂_eq]; dsimp only [tl₂]; omega
-      rw [aggWorkforceUsage_of_mem P M (tr := ⟨r₁, tr.profile, tl₁, hfeas₁⟩) hm₁.1 hm₁.2 k,
+    · have hlt₁_ret : (⟨r₁, tr.profile, tl₁, hfeas₁⟩ : TeamRoute P M).returnTime = tr₁_ret := by
+        rw [TeamRoute.returnTime_def]
+      have hnot₂ : ¬ (tl₂ ≤ τ ∧
+          τ ≤ (⟨r₂, tr.profile, tl₂, hfeas₂⟩ : TeamRoute P M).returnTime) := by
+        rw [TeamRoute.returnTime_def, hret₂_eq]; dsimp only [tl₂]; omega
+      rw [aggWorkforceUsage_of_mem P M (tr := ⟨r₁, tr.profile, tl₁, hfeas₁⟩) hm₁.1
+          (hlt₁_ret ▸ hm₁.2) k,
         aggWorkforceUsage_of_not_mem P M (tr := ⟨r₂, tr.profile, tl₂, hfeas₂⟩) hnot₂ k,
         aggWorkforceUsage_of_mem P M (tr := tr) hm₁.1 (hm₁.2.trans htr₁_lt_tr.le) k]
       exact Nat.le_refl _
-    · have hnot₁ : ¬ (tl₁ ≤ τ ∧ τ ≤ M.routeReturnTime r₁ tr.profile tl₁) := hm₁
+    · have hnot₁ : ¬ (tl₁ ≤ τ ∧
+          τ ≤ (⟨r₁, tr.profile, tl₁, hfeas₁⟩ : TeamRoute P M).returnTime) := by
+        rw [TeamRoute.returnTime_def]; exact hm₁
       rw [aggWorkforceUsage_of_not_mem P M (tr := ⟨r₁, tr.profile, tl₁, hfeas₁⟩) hnot₁ k,
         zero_add]
       by_cases hm₂ : tl₂ ≤ τ ∧ τ ≤ tr.returnTime
-      · have hle₂ : τ ≤ M.routeReturnTime r₂ tr.profile tl₂ := by rw [hret₂_eq]; exact hm₂.2
+      · have hle₂ : τ ≤ (⟨r₂, tr.profile, tl₂, hfeas₂⟩ : TeamRoute P M).returnTime := by
+          rw [TeamRoute.returnTime_def, hret₂_eq]; exact hm₂.2
         have hlt₁ := M.leaveTime_lt_routeReturnTime r₁ tr.profile tl₁
         rw [aggWorkforceUsage_of_mem P M (tr := ⟨r₂, tr.profile, tl₂, hfeas₂⟩) hm₂.1 hle₂ k,
           aggWorkforceUsage_of_mem P M (tr := tr) (by omega) hm₂.2 k]
-      · have hnot₂ : ¬ (tl₂ ≤ τ ∧ τ ≤ M.routeReturnTime r₂ tr.profile tl₂) := by
-          rw [hret₂_eq]; exact hm₂
+      · have hnot₂ : ¬ (tl₂ ≤ τ ∧
+            τ ≤ (⟨r₂, tr.profile, tl₂, hfeas₂⟩ : TeamRoute P M).returnTime) := by
+          rw [TeamRoute.returnTime_def, hret₂_eq]; exact hm₂
         rw [aggWorkforceUsage_of_not_mem P M (tr := ⟨r₂, tr.profile, tl₂, hfeas₂⟩) hnot₂ k]
         exact Nat.zero_le _
 
 end ArcRemoval
 
-/-! ### Counterexamples to Literal `\eqref{giacomo _arc_removal_1}` -/
+/-! ### Counterexamples to Literal Eq. (15) (Section 5.1) -/
 
 section ArcRemovalCounterexample
 
@@ -508,14 +533,14 @@ private lemma ar_quantile_dirac_eq (n : ℕ) {q : ℝ} (hq : q ≤ 1) :
     ((FinDist.dirac n).quantile_le_of_le_cdf (by simp) (by simp [hq]))
     (by simpa using (FinDist.dirac n).minSupport_le_quantile q)
 
-/-- Counterexample to the literal arc-removal condition `\eqref{giacomo _arc_removal_1}`:
+/-- Counterexample to the literal arc-removal condition (Section 5.1, Eq. (15)):
 (1) when $\gamma < 1$, there exists a feasible two-task route `[i₀, i₁]` satisfying
 $t_{i_0,d}^b(\omega_\gamma) + t_{d,i_1}^b(\omega_\gamma) \le \mathrm{ES}_{i_1} -
 \mathrm{LF}_{i_0}^{\mathrm{e}}$ for all bins $b$, for which no depot leave time makes the second
 split route `[i₁]` feasible;
 (2) even with $\gamma = \alpha = 1$ and deterministic travel times, when equality holds in
-`\eqref{giacomo _arc_removal_1}`, every pair of feasible single-task routes overlapping at
-$\tau = \mathrm{tr}_1$ violates the combined workforce bound. -/
+Eq. (15), every pair of feasible single-task routes overlapping at $\tau = \mathrm{tr}_1$ violates
+the combined workforce bound. -/
 theorem arcRemoval_literal_counterexample :
     (∃ (P : TaskRoutingProblem) (M : StochasticTravelModel P)
       (_ : ∀ u v, u ≠ v → 0 < M.detTravelTime u v)
@@ -689,7 +714,7 @@ theorem arcRemoval_literal_counterexample :
           arTravelA.routeStepRecords ⟨[arTask1], by simp⟩ arProf0 tl₂ := by
         simp [StochasticTravelModel.routeStepRecords_def, st]
       have hext := (satisfiesExtTimeWindow_iff_forall_support arProblemA arTask1 st.dist).mp
-        (hfeas.2.2.2 _ hrec_mem).2
+        (((isFeasibleTeamRoute_def ..).mp hfeas).2.2.2 _ hrec_mem).2
       have h11_mem : 11 ∈ (arTravelA.travelTimeDist
           (arProblemA.binOf (FinDist.dirac tl₂).median) none (some arTask1)).support := by
         rw [FinDist.mem_support_iff_prob_pos, htr_d1_probs]
@@ -819,7 +844,7 @@ theorem arcRemoval_literal_counterexample :
             arTravelB.routeStepRecords tr₁.route tr₁.profile tl₁ := by
           simp [StochasticTravelModel.routeStepRecords_def, tr₁, trB, hst₁_eq]
         have hext := (satisfiesExtTimeWindow_iff_forall_support arProblemB arBTask0 _).mp
-          (h₁.2.2.2 _ hrec_mem).2
+          (((isFeasibleTeamRoute_def ..).mp h₁).2.2.2 _ hrec_mem).2
         have hle := hext (tl₁ + 2) (by simp)
         simp [arProblemB] at hle
         omega
@@ -847,7 +872,7 @@ theorem arcRemoval_literal_counterexample :
             arTravelB.routeStepRecords tr₂.route tr₂.profile tl₂ := by
           simp [StochasticTravelModel.routeStepRecords_def, tr₂, trB, hst₂_eq]
         have hext := (satisfiesExtTimeWindow_iff_forall_support arProblemB arBTask1 _).mp
-          (h₂.2.2.2 _ hrec_mem).2
+          (((isFeasibleTeamRoute_def ..).mp h₂).2.2.2 _ hrec_mem).2
         have hle := hext (max (tl₂ + 1) 4 + 1) (by simp)
         simp [arProblemB] at hle
         omega

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bela Bajnok, W. Kyle Beatty, "On the
-   Diameter of Undirected Cayley Graphs of Finite Abelian Groups", arXiv:2406.04045,
+   Diameter of Undirected Cayley Graphs of Finite Abelian Groups", arXiv:2406.04045v1,
    https://arxiv.org/abs/2406.04045, DOI: https://doi.org/10.2140/cnt.2025.14.1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # $s$-Regular Rank-2 Abelian Groups and Upper Bounds
 
 This module formalizes Section 3 and Theorem 1.8 of Béla Bajnok and W. Kyle Beatty,
-*On the Diameter of Undirected Cayley Graphs of Finite Abelian Groups* (`arXiv:2406.04045`),
+*On the Diameter of Undirected Cayley Graphs of Finite Abelian Groups* (`arXiv:2406.04045v1`),
 working over the canonical rank-2 finite abelian group carrier `ZMod c × ZMod (c * k)`:
 
 1. **$s$-regularity for odd prime $c$** (`isSRegular_of_prime`, Theorem 3.1): When `c` is an odd
@@ -57,15 +57,15 @@ working over the canonical rank-2 finite abelian group carrier `ZMod c × ZMod (
 ## Source correspondence
 
 * Theorem 1.8 (`main.tex:183-192`): `isSRegular_order_cases`.
-* Lemma 2.1(1) (`\label{lemma on index set}`, `main.tex:232-246`): `card_filter_sum_eq`
+* Lemma 2.1(1) (`main.tex:232-246`): `card_filter_sum_eq`
   (internal fiber cardinality helper).
-* Theorem 2.4 (`\label{thm floor ceiling s-spanning}`, `main.tex:294-321`, specialized to `c = 3`,
+* Theorem 2.4 (`main.tex:294-321`, specialized to `c = 3`,
   `s % 3 = 1`): `isSRegular_three_max_of_mod_three_eq_one`.
-* Theorem 3.1 (`\label{s regular prime c}`, `main.tex:339-365`): `isSRegular_of_prime`.
-* Theorem 3.2 (`\label{thm on s-regular max order by type}`, `main.tex:369-416`):
+* Theorem 3.1 (`main.tex:339-365`): `isSRegular_of_prime`.
+* Theorem 3.2 (`main.tex:369-416`):
   `card_le_filter_sum_eq_of_isSRegular`, `mul_card_le_filter_sum_eq_of_isSRegular`,
   `card_le_of_isSRegular_even`, `card_le_of_isSRegular_odd`.
-* Theorem 3.3 (`\label{thm on s-regular max order}`, `main.tex:421-434`):
+* Theorem 3.3 (`main.tex:421-434`):
   `card_le_of_isSRegular_three_le`, `card_eq_max_of_isSRegular_iff`,
   `isSRegular_three_max_of_mod_three_eq_one`.
 
@@ -74,7 +74,7 @@ working over the canonical rank-2 finite abelian group carrier `ZMod c × ZMod (
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_04045
 
@@ -225,7 +225,7 @@ private lemma isSpanningSet_one_pair_of_mod_ne {k s c : ℕ} (hk : 1 ≤ k) (hc_
   rcases hg₀_bij.2 g with ⟨x, rfl⟩
   exact ⟨x.1.1.1, x.1.1.2, mem_indexSet2_iff.mp x.1.2, rfl⟩
 
-/-- **Theorem 3.1** (`\label{s regular prime c}`, `main.tex:339-343`):
+/-- **Theorem 3.1** (`main.tex:339-343`):
 If `c` is an odd prime, `k ≥ 1`, `s ≥ 1`, and `ZMod c × ZMod (c * k)` has an $s$-spanning
 2-subset, then `ZMod c × ZMod (c * k)` is $s$-regular. -/
 theorem isSRegular_of_prime {k s c : ℕ} (hk : 1 ≤ k) (_hs : 1 ≤ s)
@@ -457,7 +457,7 @@ private lemma card_filter_mod_eq_sum_Icc {c s : ℕ} (hc : 2 ≤ c) (a : ℤ)
   · intro _ _
     rfl
 
-/-- **Fiber-sum inequality (`\label{lambda i}`, `main.tex:388-395`)**:
+/-- **Fiber-sum inequality (Eq. (6), `main.tex:388-395`)**:
 If `ZMod c × ZMod (c * k)` is $s$-regular (`c ≥ 2`, `k ≥ 1`, `s ≥ 1`), then for every residue
 `i : ZMod c`, at least `c * k` pairs `(λ₁, λ₂) ∈ indexSet2 s` satisfy `λ₁ + λ₂ ≡ i (mod c)`. -/
 theorem card_le_filter_sum_eq_of_isSRegular {c k s : ℕ} (hc : 2 ≤ c) (hk : 1 ≤ k)
@@ -481,14 +481,13 @@ theorem card_le_filter_sum_eq_of_isSRegular {c k s : ℕ} (hc : 2 ≤ c) (hk : 1
     exact ⟨⟨(l₁, l₂), hmem⟩, hsnd⟩
   simpa [F] using Fintype.card_le_of_surjective φ hsurj
 
-/-- Scaled fiber-sum inequality `c * (c * k) ≤ c * N(i)` (`\label{lambda i}`,
-`main.tex:393-395`). -/
+/-- Scaled fiber-sum inequality `c * (c * k) ≤ c * N(i)` (Eq. (6), `main.tex:393-395`). -/
 theorem mul_card_le_filter_sum_eq_of_isSRegular {c k s : ℕ} (hc : 2 ≤ c) (hk : 1 ≤ k)
     (hs : 1 ≤ s) (hreg : IsSRegular c k s) (i : ZMod c) :
     c * (c * k) ≤ c * ((indexSet2 s).filter (fun p ↦ ((p.1 + p.2 : ℤ) : ZMod c) = i)).card :=
   Nat.mul_le_mul_left c (card_le_filter_sum_eq_of_isSRegular hc hk hs hreg i)
 
-/-- **Theorem 3.2(1)** (`\label{thm on s-regular max order by type}`, `main.tex:373`):
+/-- **Theorem 3.2(1)** (`main.tex:373`):
 If `c ≥ 2` is even and `ZMod c × ZMod (c * k)` is $s$-regular (`k, s ≥ 1`), then
 `c * (c * k) ≤ 2 * s ^ 2`, and equality implies `c ∣ s`. -/
 theorem card_le_of_isSRegular_even {c k s : ℕ} (hc : 2 ≤ c) (hc_even : Even c)
@@ -975,7 +974,7 @@ private lemma odd_case_upper {c k s : ℕ} (hc : 2 ≤ c) (hc_odd : Odd c) (hk :
       nlinarith [sq (2 * (s : ℤ) - (c : ℤ))]
     exact lt_of_le_of_lt hfiber (lt_of_le_of_lt hle1 hlt1)
 
-/-- **Theorem 3.2(2)** (`\label{thm on s-regular max order by type}`, `main.tex:374-380`):
+/-- **Theorem 3.2(2)** (`main.tex:374-380`):
 If `c ≥ 2` is odd and `ZMod c × ZMod (c * k)` is $s$-regular (`k, s ≥ 1`), then `c * (c * k)`
 satisfies the sharp upper bound corresponding to the residue of `s` modulo `c`. -/
 theorem card_le_of_isSRegular_odd {c k s : ℕ} (hc : 2 ≤ c) (hc_odd : Odd c)
@@ -1110,7 +1109,7 @@ end FiberAndTypeBounds
 
 section MaxOrderThreeLe
 
-/-- **Theorem 3.3 (upper bound)** (`\label{thm on s-regular max order}`, `main.tex:421-425`):
+/-- **Theorem 3.3 (upper bound)** (`main.tex:421-425`):
 For `s ≥ 3`, `c ≥ 2`, and `k ≥ 1`, every $s$-regular group `ZMod c × ZMod (c * k)` has order
 at most `2 * s ^ 2 + 2 * s - 4`. -/
 theorem card_le_of_isSRegular_three_le {c k s : ℕ} (hs : 3 ≤ s) (hc : 2 ≤ c)
@@ -1140,8 +1139,7 @@ theorem card_le_of_isSRegular_three_le {c k s : ℕ} (hs : 3 ≤ s) (hc : 2 ≤ 
     · omega
     · omega
 
-/-- **Theorem 3.3 (equality characterization)** (`\label{thm on s-regular max order}`,
-`main.tex:421-425`):
+/-- **Theorem 3.3 (equality characterization)** (`main.tex:421-425`):
 For `s ≥ 3`, `c ≥ 2`, and `k ≥ 1`, an $s$-regular group `ZMod c × ZMod (c * k)` attains the
 maximum order `2 * s ^ 2 + 2 * s - 4` if and only if `c = 3`, `s % 3 = 1`, and
 `3 * k = (2 * s ^ 2 + 2 * s - 4) / 3`. -/
@@ -1233,8 +1231,7 @@ private lemma reflection_abs_le (u l₁ l₂ : ℤ) (_hu : 1 ≤ u)
       abs_of_nonpos (by omega : l₂ - 3 * u ≤ 0)]
     omega
 
-/-- **Theorem 3.3 (achievability for $s \equiv 1 \pmod 3$)**
-(`\label{thm on s-regular max order}`, `main.tex:421-425`, via Theorem 2.4):
+/-- **Theorem 3.3 (achievability for $s \equiv 1 \pmod 3$)** (`main.tex:421-425`, via Theorem 2.4):
 For every `s ≥ 3` with `s % 3 = 1`, setting `k := (2 * s ^ 2 + 2 * s - 4) / 9` yields
 `1 ≤ k`, `3 * (3 * k) = 2 * s ^ 2 + 2 * s - 4`, and `IsSRegular 3 k s` witnessed by
 `{(1, s / 3), (1, s / 3 + 1)}`. -/

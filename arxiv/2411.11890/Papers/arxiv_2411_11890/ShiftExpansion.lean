@@ -10,8 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_11890.CorrelationEstimates
-public import Papers.arxiv_2411_11890.MomentEstimates
+public import Papers.arxiv_2411_11890.Defs
+
+import PaperLib.NumberTheory.ArithmeticFunction.CohenRamanujan.DirichletSeries
+import Papers.arxiv_2411_11890.CorrelationEstimates
+import Papers.arxiv_2411_11890.MomentEstimates
 
 /-!
 # Cohen–Ramanujan Coefficients and Series for Shifted Functions (`arXiv:2411.11890` Theorem 1.3)
@@ -33,9 +36,11 @@ studied in Theorem 1.3 of Chandran–Namboothiri (`arXiv:2411.11890`):
 - `shiftedFun_cohenRamanujan_series_ne_at_prime_three`: constructs a counterexample at $s = 1$,
   $f(n) = c_3(n)$, $h = 1$, $n = 1$ showing that without an evenness/periodicity condition, the
   projected series evaluates to $1/2$ whereas $f_1(1) = c_3(2) = -1$.
+- `not_hasAbsConvCohenRamanujanExpansion_shiftedFun_at_prime_three`: direct refutation of the
+  unrestricted pointwise shift-expansion claim in Theorem 1.3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_11890
 
@@ -81,7 +86,7 @@ private lemma sum_Icc_shiftedFun_mul_eq_tsum {s : ℕ} {f fHat : ℕ → ℂ}
     intro n hn
     have hn1 : 1 ≤ n := (Finset.mem_Icc.mp hn).1
     have hnh : 1 ≤ n + h := by omega
-    exact ((hf (n + h) hnh).1.of_norm).mul_right _
+    exact ((hf.summable_norm hnh).of_norm).mul_right _
   have hrewrite :
       (∑ n ∈ Finset.Icc 1 N,
           shiftedFun h f n * Complex.cohenRamanujanSum s r (n : ℤ)) =
@@ -92,14 +97,14 @@ private lemma sum_Icc_shiftedFun_mul_eq_tsum {s : ℕ} {f fHat : ℕ → ℂ}
     refine Finset.sum_congr rfl fun n hn ↦ ?_
     have hn1 : 1 ≤ n := (Finset.mem_Icc.mp hn).1
     have hnh : 1 ≤ n + h := by omega
-    rw [shiftedFun_apply, ← (hf (n + h) hnh).2, ← tsum_mul_right]
+    rw [shiftedFun_apply, ← hf.tsum_eq hnh, ← tsum_mul_right]
   rw [hrewrite, ← Summable.tsum_finsetSum hsummable_n]
   refine tsum_congr fun q ↦ ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   ring
 
-/-- **Theorem 1.3 (`\label{th:fhexpansion}`, mean-value formula)**: if $s \ge 1$ and $f$ admits
+/-- **Theorem 1.3 (mean-value formula)**: if $s \ge 1$ and $f$ admits
 an absolutely convergent Cohen–Ramanujan expansion with $\sum_{q=1}^\infty |\widehat{f}(q)| \tau(q)
 < \infty$, then for every $r \ge 1$ and $h \in \mathbb{N}$ the arithmetic mean value of
 $f_h(n) c_r^s(n)$ exists and equals $\widehat{f}(r) c_r^s(h)$. -/
@@ -309,7 +314,7 @@ theorem hasArithMeanValue_shiftedFun_mul_cohenRamanujanSum {s : ℕ} (hs : 1 ≤
     _ < ε / 2 + ε / 2 := add_lt_add h1 h2
     _ = ε := add_halves ε
 
-/-- **Theorem 1.3 (`\label{th:fhexpansion}`, orthogonal coefficient formula)**: under the
+/-- **Theorem 1.3 (orthogonal coefficient formula)**: under the
 hypotheses of `hasArithMeanValue_shiftedFun_mul_cohenRamanujanSum`, the normalized Cohen–Ramanujan
 projection coefficient of $f_h$ is $\widehat{f}(r) c_r^s(h) / \Phi_s(r^s)$. -/
 theorem arithMeanValue_shiftedFun_mul_cohenRamanujanSum_div_kleeTotient {s : ℕ} (hs : 1 ≤ s)
@@ -322,7 +327,7 @@ theorem arithMeanValue_shiftedFun_mul_cohenRamanujanSum_div_kleeTotient {s : ℕ
         (ArithmeticFunction.kleeTotient s (r ^ s) : ℂ) := by
   rw [(hasArithMeanValue_shiftedFun_mul_cohenRamanujanSum hs hf hsum r h).arithMeanValue_eq]
 
-/-- **Theorem 1.3 (`\label{th:fhexpansion}`, absolute convergence of the projected series)**: for
+/-- **Theorem 1.3 (absolute convergence of the projected series)**: for
 $s \ge 1$, $\sum_{r=1}^\infty |\widehat{f}(r)| \tau(r) < \infty$, $h \in \mathbb{N}$, and
 $n \ge 1$, the Cohen–Ramanujan series with coefficients $\widehat{f}(r) c_r^s(h) / \Phi_s(r^s)$
 converges absolutely. -/
@@ -373,7 +378,7 @@ theorem summable_norm_shiftCoeff_mul_cohenRamanujanSum {s : ℕ} (hs : 1 ≤ s)
             mul_le_mul_of_nonneg_left (hh_bound r) (norm_nonneg _)
     exact mul_le_mul hdiv_le (hn_bound r) (norm_nonneg _) (by positivity)
 
-/-- **Theorem 1.3 (`\label{th:fhexpansion}`, exact expansion under $r^s \mid h$ on support)**:
+/-- **Theorem 1.3 (exact expansion under $r^s \mid h$ on support)**:
 when every $r \ge 1$ with $\widehat{f}(r) \neq 0$ satisfies $r^s \mid h$, the projected series
 converges absolutely to $f_h(n) = f(n + h)$ for all $n \ge 1$. -/
 theorem hasAbsConvCohenRamanujanExpansion_shiftedFun_of_dvd {s : ℕ} (hs : 1 ≤ s)
@@ -383,10 +388,11 @@ theorem hasAbsConvCohenRamanujanExpansion_shiftedFun_of_dvd {s : ℕ} (hs : 1 �
     HasAbsConvCohenRamanujanExpansion s (shiftedFun h f)
       (fun r ↦ fHat r * Complex.cohenRamanujanSum s r (h : ℤ) /
         (ArithmeticFunction.kleeTotient s (r ^ s) : ℂ)) := by
+  rw [hasAbsConvCohenRamanujanExpansion_def]
   intro n hn
   refine ⟨summable_norm_shiftCoeff_mul_cohenRamanujanSum hs hsum h n hn, ?_⟩
   have hnh : 1 ≤ n + h := by omega
-  rw [shiftedFun_apply, ← (hf (n + h) hnh).2]
+  rw [shiftedFun_apply, ← hf.tsum_eq hnh]
   refine tsum_congr fun r ↦ ?_
   by_cases hfr : fHat r = 0
   · simp [hfr]
@@ -409,7 +415,6 @@ theorem hasAbsConvCohenRamanujanExpansion_shiftedFun_of_dvd {s : ℕ} (hs : 1 �
         push_cast
         linarith
       rw [hcast, Complex.cohenRamanujanSum_add_mul_right s r]
-    dsimp only
     rw [hch, mul_div_cancel_right₀ _ hphi_ne, hcnh]
 
 /-- Specialization of `hasAbsConvCohenRamanujanExpansion_shiftedFun_of_dvd` at shift $h = 0$. -/
@@ -438,7 +443,8 @@ theorem shiftedFun_cohenRamanujan_series_ne_at_prime_three :
   intro r₃ fHat f
   have hsupp : ∀ q : ℕ+, q ≠ r₃ → (q : ℕ) ≠ 3 := fun q hq heq ↦ hq (Subtype.ext heq)
   refine ⟨?_, ?_, ?_⟩
-  · intro n _
+  · rw [hasAbsConvCohenRamanujanExpansion_def]
+    intro n _
     refine ⟨summable_of_ne_finset_zero (s := {r₃}) fun q hq ↦ ?_, ?_⟩
     · simp only [Finset.mem_singleton] at hq
       simp [fHat, hsupp q hq]
@@ -464,6 +470,20 @@ theorem shiftedFun_cohenRamanujan_series_ne_at_prime_three :
     dsimp only [fHat, f]
     rw [hr3, h11, pow_one, one_mul, hc31, hc32, hphi3]
     norm_num
+
+/-- Direct refutation of the unrestricted pointwise shift-expansion claim in Theorem 1.3 at
+$s = 1$, $f(n) = c_3^1(n)$, and $h = 1$. -/
+theorem not_hasAbsConvCohenRamanujanExpansion_shiftedFun_at_prime_three :
+    let fHat : ℕ → ℂ := fun q ↦ if q = 3 then 1 else 0
+    let f : ℕ → ℂ := fun n ↦ Complex.cohenRamanujanSum 1 3 (n : ℤ)
+    HasAbsConvCohenRamanujanExpansion 1 f fHat ∧
+      Summable (fun q : ℕ+ ↦ ‖fHat q‖ * (ArithmeticFunction.sigma 0 q : ℝ)) ∧
+      ¬HasAbsConvCohenRamanujanExpansion 1 (shiftedFun 1 f)
+        (fun r ↦ fHat r * Complex.cohenRamanujanSum 1 r (1 : ℤ) /
+          (ArithmeticFunction.kleeTotient 1 (r ^ 1) : ℂ)) := by
+  intro fHat f
+  rcases shiftedFun_cohenRamanujan_series_ne_at_prime_three with ⟨hf, hsum, hne⟩
+  refine ⟨hf, hsum, fun hexp ↦ hne (hexp.tsum_eq le_rfl)⟩
 
 end ShiftExpansion
 

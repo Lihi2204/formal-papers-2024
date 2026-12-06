@@ -38,10 +38,11 @@ of `arXiv:2406.12648v1`.
   `Papers.arxiv_2406_12648.inducesTruthfulAdjustedPlay_curve_iff`,
   `Papers.arxiv_2406_12648.hasDerivAt_of_inducesTruthfulAdjustedPlay_curve`,
   `Papers.arxiv_2406_12648.inducesTruthfulAdjustedPlay_curve_iff_deriv`,
+  `Papers.arxiv_2406_12648.inducesTruthfulAdjustedPlay_curve_iff_deriv_of_monotoneOn`,
   `Papers.arxiv_2406_12648.inducesTruthfulAdjustedPlay_curve_iff_deriv_of_monotoneOn_u₂`,
   `Papers.arxiv_2406_12648.counterexample_prop3_decreasing`: characterization of truthful play
-  for curve-supported penalties, necessity of the ODE for `f`, repaired equivalence under
-  monotonicity of `c` (or `u₂`), and counterexample when `c` is decreasing.
+  for curve-supported penalties, necessity of the ODE for `f`, sharp equivalence via
+  `0 ≤ u₁ + u₂(a₁) c'(a₁)`, monotone corollaries, and counterexample when `c` decreases too fast.
 - `Papers.arxiv_2406_12648.PenalizesInconsistency`,
   `Papers.arxiv_2406_12648.extremePenalty`,
   `Papers.arxiv_2406_12648.secondStageMax_iff_asymmetric_bound`,
@@ -55,16 +56,17 @@ of `arXiv:2406.12648v1`.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2406.12648v1`, Section 4):
-  `\label{sec:observable}`, and
-  `\label{eq:pi-crazy-infty}`.
+  Section 4, Proposition 3, eq. (16), Definition 2, Proposition 4, and eq. (18).
 
 ## Formalization Notes
 
-- In Section 4.1 (`\label{prop:truth-gen}` of `arXiv:2406.12648v1`), the sufficiency proof claims
+- In Section 4.1 (Proposition 3 of `arXiv:2406.12648v1`), the sufficiency proof claims
   that convexity of `\phi` gives `\phi'(z) \ge \phi'(a_1)` for `z \ge a_1` (misprinted as
   `\phi(a_1)`) and concludes that the integrand ratio times `(\phi \circ c)'(z)` is at least
   `(\phi \circ c)'(z)`, which requires `(\phi \circ c)'(z) \ge 0` (i.e., `c` non-decreasing).
-  When `c` is decreasing, `\eqref{eq:f'}` is necessary but not sufficient for truthful play
+  The exact necessary and sufficient condition alongside eq. (16) is
+  `0 \le u_1 + u_2(a_1) c'(a_1)` (`inducesTruthfulAdjustedPlay_curve_iff_deriv`); when `c`
+  decreases rapidly enough to violate this bound, eq. (16) is necessary but not sufficient
   (`counterexample_prop3_decreasing`).
 - In Section 4.2 (Proposition 4 of `arXiv:2406.12648v1`), the necessity proof claims that
   `\pi(a_1, \hat{a}_2) \ge \theta [\phi(a_2) - \phi(\hat{a}_2)] - u_2(a_1)(a_2 - \hat{a}_2)`
@@ -74,7 +76,7 @@ of `arXiv:2406.12648v1`.
   `\pi(a_1, \hat{a}_2) \ge u_2(a_1)(\hat{a}_2 - a_2)` suffice (`counterexample_prop4_asymmetric`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -99,7 +101,7 @@ structure AdjustedContract where
 /-- Agent's cumulative utility
 `V_a(a₁, a₂; θ) = u₁ * a₁ - θ * φ(a₁) + u₂(a₁) * a₂ - θ * φ(a₂) - π(a₁, a₂)`
 under an adjusted two-stage contract. -/
-def adjustedCumulUtility (φ : ℝ → ℝ) (c : AdjustedContract) (θ a₁ a₂ : ℝ) : EReal :=
+@[expose] def adjustedCumulUtility (φ : ℝ → ℝ) (c : AdjustedContract) (θ a₁ a₂ : ℝ) : EReal :=
   ((c.u₁ * a₁ - θ * φ a₁ + c.u₂ a₁ * a₂ - θ * φ a₂ : ℝ) : EReal) - c.π a₁ a₂
 
 theorem adjustedCumulUtility_def (φ : ℝ → ℝ) (c : AdjustedContract) (θ a₁ a₂ : ℝ) :
@@ -109,7 +111,7 @@ theorem adjustedCumulUtility_def (φ : ℝ → ℝ) (c : AdjustedContract) (θ a
 
 /-- Consistency curve `c(a₁) = (φ')⁻¹((u₂(a₁) / u₁) * φ'(a₁))` relating truthful first- and
 second-stage actions. -/
-def consistencyCurve (A : Set ℝ) (φ : ℝ → ℝ) (u₁ : ℝ) (u₂ : ℝ → ℝ) (a₁ : ℝ) : ℝ :=
+@[expose] def consistencyCurve (A : Set ℝ) (φ : ℝ → ℝ) (u₁ : ℝ) (u₂ : ℝ → ℝ) (a₁ : ℝ) : ℝ :=
   derivInv A φ (u₂ a₁ / u₁ * deriv φ a₁)
 
 theorem consistencyCurve_def (A : Set ℝ) (φ : ℝ → ℝ) (u₁ : ℝ) (u₂ : ℝ → ℝ) (a₁ : ℝ) :
@@ -427,6 +429,52 @@ private lemma curve_step_bounds {A : Set ℝ} {φ : ℝ → ℝ}
     rw [hid2, hdcy, sub_self, zero_mul, sub_zero]
     linarith
 
+private lemma phi_consistencyCurve_sub_le {A : Set ℝ} {φ : ℝ → ℝ}
+    (h : IsContractSetting A (Set.Ioi 0) (Set.Ioi 0) φ) (u₁ : ℝ)
+    (hu₁ : u₁ ∈ Set.Ioi (0 : ℝ)) (u₂ f : ℝ → ℝ)
+    (hineq : ∀ a₁ ∈ A, ∀ aHat ∈ A,
+      let c := consistencyCurve A φ u₁ u₂
+      u₂ aHat * c aHat - u₂ a₁ * c a₁ -
+          (u₁ / deriv φ a₁) * (bregmanDiv φ aHat a₁ + φ (c aHat) - φ (c a₁)) ≤
+        f aHat - f a₁)
+    {x y : ℝ} (hxA : x ∈ A) (hyA : y ∈ A) (hlt : x < y) :
+    φ (consistencyCurve A φ u₁ u₂ x) - φ (consistencyCurve A φ u₁ u₂ y) ≤
+      deriv φ y * (y - x) := by
+  set c := consistencyCurve A φ u₁ u₂
+  have hdx_pos : 0 < deriv φ x := h.deriv_mem_U hxA
+  have hdy_pos : 0 < deriv φ y := h.deriv_mem_U hyA
+  have hdxy : deriv φ x < deriv φ y := h.strictMonoOn_deriv hxA hyA hlt
+  have h1 := hineq x hxA y hyA
+  have h2 := hineq y hyA x hxA
+  dsimp only at h1 h2
+  set θx := u₁ / deriv φ x; set θy := u₁ / deriv φ y
+  have hθx_pos : 0 < θx := div_pos hu₁ hdx_pos
+  have hθyx : θy < θx := div_lt_div_of_pos_left hu₁ hdx_pos hdxy
+  have hb_xy_nn : 0 ≤ bregmanDiv φ x y :=
+    bregmanDiv_nonneg h.isOpen_A h.strictConvex_phi.convexOn h.diff_phi hxA hyA
+  have hsum_b : bregmanDiv φ y x + bregmanDiv φ x y = (deriv φ y - deriv φ x) * (y - x) := by
+    rw [bregmanDiv_eq_of_differentiableAt (h.differentiableAt_phi hxA),
+      bregmanDiv_eq_of_differentiableAt (h.differentiableAt_phi hyA)]; ring
+  have hdiff_φc : (θx - θy) * (φ (c x) - φ (c y)) ≤
+      θx * (deriv φ y - deriv φ x) * (y - x) := by
+    have hmul : θy * bregmanDiv φ x y ≤ θx * bregmanDiv φ x y :=
+      mul_le_mul_of_nonneg_right hθyx.le hb_xy_nn
+    have hstep : (θx - θy) * (φ (c x) - φ (c y)) ≤ θx * (bregmanDiv φ y x + bregmanDiv φ x y) := by
+      linarith [h1, h2, hmul]
+    rw [hsum_b, ← mul_assoc] at hstep; exact hstep
+  have hθ_sub : θx - θy = θx * ((deriv φ y - deriv φ x) / deriv φ y) := by
+    have hdx_ne : deriv φ x ≠ 0 := hdx_pos.ne'
+    have hdy_ne : deriv φ y ≠ 0 := hdy_pos.ne'
+    simp only [θx, θy]; field_simp
+  have hfac_pos : 0 < θx * (deriv φ y - deriv φ x) := mul_pos hθx_pos (sub_pos.2 hdxy)
+  have hcomb' : (θx * (deriv φ y - deriv φ x)) * ((φ (c x) - φ (c y)) / deriv φ y) ≤
+      (θx * (deriv φ y - deriv φ x)) * (y - x) := by
+    have hid : (θx * (deriv φ y - deriv φ x)) * ((φ (c x) - φ (c y)) / deriv φ y) =
+        (θx - θy) * (φ (c x) - φ (c y)) := by rw [hθ_sub]; ring
+    exact hid.symm ▸ hdiff_φc
+  have := (div_le_iff₀ hdy_pos).1 (le_of_mul_le_mul_left hcomb' hfac_pos)
+  linarith
+
 private lemma consistencyCurve_sub_le_on_Icc {A : Set ℝ} {φ : ℝ → ℝ}
     (h : IsContractSetting A (Set.Ioi 0) (Set.Ioi 0) φ) (u₁ : ℝ)
     (hu₁ : u₁ ∈ Set.Ioi (0 : ℝ)) (u₂ f : ℝ → ℝ) (hu₂ : ∀ a ∈ A, u₂ a ∈ Set.Ioi (0 : ℝ))
@@ -458,48 +506,8 @@ private lemma consistencyCurve_sub_le_on_Icc {A : Set ℝ} {φ : ℝ → ℝ}
     have hyA : y ∈ A := hIcc hy
     have hcxA : c x ∈ A := h.consistencyCurve_mem_A u₁ u₂ hu₁ hxA (hu₂ x hxA)
     have hcyA : c y ∈ A := h.consistencyCurve_mem_A u₁ u₂ hu₁ hyA (hu₂ y hyA)
-    have hdx_pos : 0 < deriv φ x := h.deriv_mem_U hxA
-    have hdy_pos : 0 < deriv φ y := h.deriv_mem_U hyA
-    have hdxy : deriv φ x < deriv φ y := h.strictMonoOn_deriv hxA hyA hlt
-    have h1 := hineq x hxA y hyA
-    have h2 := hineq y hyA x hxA
-    dsimp only at h1 h2
-    set θx := u₁ / deriv φ x
-    set θy := u₁ / deriv φ y
-    have hθx_pos : 0 < θx := div_pos hu₁ hdx_pos
-    have hθyx : θy < θx := div_lt_div_of_pos_left hu₁ hdx_pos hdxy
-    have hb_xy_nonneg : 0 ≤ bregmanDiv φ x y :=
-      bregmanDiv_nonneg h.isOpen_A h.strictConvex_phi.convexOn h.diff_phi hxA hyA
-    have hdiff_φc : (θx - θy) * (φ (c x) - φ (c y)) ≤
-        θx * bregmanDiv φ y x + θy * bregmanDiv φ x y := by linarith
-    have hsum_b : bregmanDiv φ y x + bregmanDiv φ x y = (deriv φ y - deriv φ x) * (y - x) := by
-      rw [bregmanDiv_eq_of_differentiableAt (h.differentiableAt_phi hxA),
-        bregmanDiv_eq_of_differentiableAt (h.differentiableAt_phi hyA)]
-      ring
-    have hθ_upper : θx * bregmanDiv φ y x + θy * bregmanDiv φ x y ≤
-        θx * ((deriv φ y - deriv φ x) * (y - x)) := by
-      have hmul : θy * bregmanDiv φ x y ≤ θx * bregmanDiv φ x y :=
-        mul_le_mul_of_nonneg_right hθyx.le hb_xy_nonneg
-      have h1' : θx * bregmanDiv φ y x + θy * bregmanDiv φ x y ≤
-          θx * (bregmanDiv φ y x + bregmanDiv φ x y) := by linarith
-      rwa [hsum_b] at h1'
-    have hθ_sub : θx - θy = θx * ((deriv φ y - deriv φ x) / deriv φ y) := by
-      simp only [θx, θy]
-      have hdx_ne : deriv φ x ≠ 0 := hdx_pos.ne'
-      have hdy_ne : deriv φ y ≠ 0 := hdy_pos.ne'
-      field_simp
-    have hcomb : θx * ((deriv φ y - deriv φ x) / deriv φ y) * (φ (c x) - φ (c y)) ≤
-        θx * ((deriv φ y - deriv φ x) * (y - x)) :=
-      (hθ_sub ▸ hdiff_φc).trans hθ_upper
-    have hfac_pos : 0 < θx * (deriv φ y - deriv φ x) := mul_pos hθx_pos (sub_pos.2 hdxy)
-    have hcomb' : (θx * (deriv φ y - deriv φ x)) * ((φ (c x) - φ (c y)) / deriv φ y) ≤
-        (θx * (deriv φ y - deriv φ x)) * (y - x) := by
-      have hidL : θx * ((deriv φ y - deriv φ x) / deriv φ y) * (φ (c x) - φ (c y)) =
-          (θx * (deriv φ y - deriv φ x)) * ((φ (c x) - φ (c y)) / deriv φ y) := by ring
-      linarith
-    have hφc_le : φ (c x) - φ (c y) ≤ deriv φ y * (y - x) := by
-      have := (div_le_iff₀ hdy_pos).1 (le_of_mul_le_mul_left hcomb' hfac_pos)
-      linarith
+    have hφc_le : φ (c x) - φ (c y) ≤ deriv φ y * (y - x) :=
+      phi_consistencyCurve_sub_le h u₁ hu₁ u₂ f hineq hxA hyA hlt
     have hconv := add_deriv_mul_sub_le_of_convexOn h.isOpen_A h.strictConvex_phi.convexOn
       h.diff_phi hcxA hcyA
     have hdcy_pos : 0 < deriv φ (c y) := h.deriv_mem_U hcyA
@@ -807,45 +815,32 @@ theorem hasDerivAt_of_inducesTruthfulAdjustedPlay_curve {A : Set ℝ} {φ : ℝ 
         |deriv φ (c (z (k + 1))) - deriv φ (c (z k))| * |c (z (k + 1)) - c (z k)|) ≤ ε₀ / 3 := by
       have hterm : ∀ k ∈ Finset.range N,
           |deriv φ (c (z (k + 1))) - deriv φ (c (z k))| * |c (z (k + 1)) - c (z k)| ≤
-            η * |c (z (k + 1)) - c (z k)| := by
-        intro k hk
+            η * |c (z (k + 1)) - c (z k)| := fun k hk ↦ by
         rw [Finset.mem_range] at hk
         have hk0 := partitionPt_mem_Icc hxIcc.1 hxy hyIcc.2 hk.le hNpos
         have hk1 := partitionPt_mem_Icc hxIcc.1 hxy hyIcc.2 hk hNpos
         have hdist : dist (z (k + 1)) (z k) < δ₂ := by
-          rw [Real.dist_eq, partitionPt_sub,
+          rwa [Real.dist_eq, partitionPt_sub,
             abs_of_nonneg (div_nonneg (sub_nonneg.2 hxy) hN_pos.le)]
-          exact hstep_lt
-        have hφc_dist := hδ₂ _ hk1 _ hk0 hdist
-        rw [Real.dist_eq] at hφc_dist
-        exact mul_le_mul_of_nonneg_right hφc_dist.le (abs_nonneg _)
-      calc
-        Mθ * (∑ k ∈ Finset.range N,
-            |deriv φ (c (z (k + 1))) - deriv φ (c (z k))| * |c (z (k + 1)) - c (z k)|)
-            ≤ Mθ * (∑ k ∈ Finset.range N, η * |c (z (k + 1)) - c (z k)|) :=
-          mul_le_mul_of_nonneg_left (Finset.sum_le_sum hterm) hMθnn
-        _ = Mθ * η * ∑ k ∈ Finset.range N, |c (z (k + 1)) - c (z k)| := by
-          rw [← Finset.mul_sum]; ring
-        _ ≤ Mθ * η * V := mul_le_mul_of_nonneg_left
+        exact mul_le_mul_of_nonneg_right (by simpa [Real.dist_eq] using hδ₂ _ hk1 _ hk0 hdist |>.le)
+          (abs_nonneg _)
+      have hsum1 := mul_le_mul_of_nonneg_left (Finset.sum_le_sum hterm) hMθnn
+      rw [← Finset.mul_sum] at hsum1
+      have hsum2 : Mθ * (η * ∑ k ∈ Finset.range N, |c (z (k + 1)) - c (z k)|) ≤ Mθ * η * V := by
+        rw [← mul_assoc]; exact mul_le_mul_of_nonneg_left
           (c_abs_variation_le c hMnn hxIcc.1 hxy hyIcc.2 hM N hNpos) (mul_nonneg hMθnn hη.le)
-        _ ≤ (Mθ * V + 1) * η := by
-          have : Mθ * η * V = (Mθ * V) * η := by ring
-          rw [this]; exact mul_le_mul_of_nonneg_right (by linarith) hη.le
-        _ = ε₀ / 3 := by
-          simp only [η]
-          have hpos : Mθ * V + 1 ≠ 0 := by positivity
-          field_simp
+      have hsum3 : Mθ * η * V ≤ (Mθ * V + 1) * η := by nlinarith [hη.le]
+      have hpos : Mθ * V + 1 ≠ 0 := by positivity
+      linarith [hsum1, hsum2, hsum3, show (Mθ * V + 1) * η = ε₀ / 3 by simp only [η]; field_simp]
     have hN_bound := partition_sum_bound h u₁ hu₁ u₂ f hu₂ hineq hMnn hMθnn hKpos.le hIcc_sub hM hMθ
       hxIcc hyIcc hxy hend hu₂_sub N hNpos
-    dsimp only at hN_bound
-    linarith
+    dsimp only at hN_bound; linarith
   rw [hasDerivAt_iff_tendsto_slope]
   have heq_slope : (fun x ↦ slope f a₁ x) =ᶠ[𝓝[≠] a₁]
       fun x ↦ ((f x - f a₁) - (u₂ x - u₂ a₁) * c a₁) / (x - a₁) +
         ((u₂ x - u₂ a₁) / (x - a₁)) * c a₁ := by
     filter_upwards [self_mem_nhdsWithin] with x hx
-    have hne : x - a₁ ≠ 0 := sub_ne_zero.2 hx
-    rw [slope_def_field]; field_simp; ring
+    have hne : x - a₁ ≠ 0 := sub_ne_zero.2 hx; rw [slope_def_field]; field_simp; ring
   rw [tendsto_congr' heq_slope]
   have hrem_zero : Tendsto
       (fun x ↦ ((f x - f a₁) - (u₂ x - u₂ a₁) * c a₁) / (x - a₁)) (𝓝[≠] a₁) (𝓝 0) := by
@@ -854,10 +849,8 @@ theorem hasDerivAt_of_inducesTruthfulAdjustedPlay_curve {A : Set ℝ} {φ : ℝ 
     have hc_at : ContinuousAt c a₁ := (hc_cont a₁ ha₁).continuousAt (h.isOpen_A.mem_nhds ha₁)
     obtain ⟨δc, hδcpos, hδc⟩ := Metric.continuousAt_iff.1 hc_at (ε / (4 * K)) (by positivity)
     set δ := min (min r δ₁) (min δc (ε / (4 * K * (M + 1))))
-    have hδpos : 0 < δ := lt_min (lt_min hrpos hδ₁pos) (lt_min hδcpos (by positivity))
-    refine ⟨δ, hδpos, fun x hxne hxdist ↦ ?_⟩
-    rw [Real.dist_eq, sub_zero]
-    rw [Real.dist_eq] at hxdist
+    refine ⟨δ, lt_min (lt_min hrpos hδ₁pos) (lt_min hδcpos (by positivity)), fun x hxne hxdist ↦ ?_⟩
+    rw [Real.dist_eq, sub_zero]; rw [Real.dist_eq] at hxdist
     have hxr : |x - a₁| < r := hxdist.trans_le ((min_le_left _ _).trans (min_le_left _ _))
     have hxδ₁ : |x - a₁| < δ₁ := hxdist.trans_le ((min_le_left _ _).trans (min_le_right _ _))
     have hxδc : |x - a₁| < δc := hxdist.trans_le ((min_le_right _ _).trans (min_le_left _ _))
@@ -881,47 +874,28 @@ theorem hasDerivAt_of_inducesTruthfulAdjustedPlay_curve {A : Set ℝ} {φ : ℝ 
         have hcx' : c a₁ - c x ≤ |c x - c a₁| := by rw [abs_sub_comm]; exact le_abs_self _
         rw [hax, abs_sub_comm (c a₁) (c x)] at hp
         rw [habs_f]
-        calc
-          |(f a₁ - f x) - (u₂ a₁ - u₂ x) * c a₁|
-              ≤ |u₂ a₁ - u₂ x| * |c x - c a₁| +
-                  K * |x - a₁| * (c a₁ - c x + 2 * M * |x - a₁|) := hp
-          _ ≤ (K * |x - a₁|) * |c x - c a₁| +
-                K * |x - a₁| * (|c x - c a₁| + 2 * M * |x - a₁|) := by gcongr
-          _ = K * |x - a₁| * (2 * |c x - c a₁| + 2 * M * |x - a₁|) := by ring
+        nlinarith [mul_nonneg hKpos.le (abs_nonneg (x - a₁)), abs_nonneg (c x - c a₁)]
       · have hp := hpart_bound a₁ x ha₁Icc hxIcc hle (Or.inl rfl)
           (by rwa [abs_of_nonneg (sub_nonneg.2 hle)] at hxδ₁)
         have hxa : x - a₁ = |x - a₁| := (abs_of_nonneg (sub_nonneg.2 hle)).symm
         have hcx' : c x - c a₁ ≤ |c x - c a₁| := le_abs_self _
         rw [hxa] at hp
-        calc
-          |(f x - f a₁) - (u₂ x - u₂ a₁) * c a₁|
-              ≤ |u₂ x - u₂ a₁| * |c x - c a₁| +
-                  K * |x - a₁| * (c x - c a₁ + 2 * M * |x - a₁|) := hp
-          _ ≤ (K * |x - a₁|) * |c x - c a₁| +
-                K * |x - a₁| * (|c x - c a₁| + 2 * M * |x - a₁|) := by gcongr
-          _ = K * |x - a₁| * (2 * |c x - c a₁| + 2 * M * |x - a₁|) := by ring
+        nlinarith [mul_nonneg hKpos.le (abs_nonneg (x - a₁)), abs_nonneg (c x - c a₁)]
     have hx_abs_pos : 0 < |x - a₁| := abs_pos.2 (sub_ne_zero.2 hxne)
     rw [abs_div, div_lt_iff₀ hx_abs_pos]
+    have hKne : K ≠ 0 := hKpos.ne'
+    have hM1ne : M + 1 ≠ 0 := by positivity
     have hterm1 : K * (2 * |c x - c a₁|) < ε / 2 := by
       calc K * (2 * |c x - c a₁|) < K * (2 * (ε / (4 * K))) := by gcongr
-        _ = ε / 2 := by have hKne : K ≠ 0 := hKpos.ne'; field_simp; norm_num
+        _ = ε / 2 := by field_simp; norm_num
     have hterm2 : K * (2 * M * |x - a₁|) < ε / 2 := by
-      have hMle : M ≤ M + 1 := by linarith
-      calc K * (2 * M * |x - a₁|) ≤ K * (2 * (M + 1) * |x - a₁|) := by gcongr
+      calc K * (2 * M * |x - a₁|) ≤ K * (2 * (M + 1) * |x - a₁|) := by gcongr; linarith
         _ < K * (2 * (M + 1) * (ε / (4 * K * (M + 1)))) := by gcongr
-        _ = ε / 2 := by
-          have hKne : K ≠ 0 := hKpos.ne'; have hM1ne : M + 1 ≠ 0 := by positivity
-          field_simp; norm_num
-    calc
-      |(f x - f a₁) - (u₂ x - u₂ a₁) * c a₁|
-          ≤ K * |x - a₁| * (2 * |c x - c a₁| + 2 * M * |x - a₁|) := hnum_le
-      _ = (K * (2 * |c x - c a₁|) + K * (2 * M * |x - a₁|)) * |x - a₁| := by ring
-      _ < (ε / 2 + ε / 2) * |x - a₁| :=
-        mul_lt_mul_of_pos_right (add_lt_add hterm1 hterm2) hx_abs_pos
-      _ = ε * |x - a₁| := by ring
+        _ = ε / 2 := by field_simp; norm_num
+    nlinarith [hnum_le, hterm1, hterm2, hx_abs_pos]
   simpa using hrem_zero.add (hslope_lim.mul_const (c a₁))
 
-/-- Derivative identity matching `\eqref{eq:f'}` whenever both `u₂` and `consistencyCurve` are
+/-- Derivative identity matching eq. (16) whenever both `u₂` and `consistencyCurve` are
 differentiable at `a₁ ∈ A`. -/
 theorem deriv_curve_eq {A : Set ℝ} {φ : ℝ → ℝ}
     (h : IsContractSetting A (Set.Ioi 0) (Set.Ioi 0) φ) (u₁ : ℝ)
@@ -946,31 +920,65 @@ theorem deriv_curve_eq {A : Set ℝ} {φ : ℝ → ℝ}
   field_simp
   ring
 
-/-- Repaired characterization of truthful play under a curve-supported adjustment penalty when `u₂`
-and `consistencyCurve` are differentiable on `A` and `consistencyCurve` is monotone on `A`. -/
+/-- Sharp characterization of truthful play under a curve-supported adjustment penalty when `u₂`
+and `consistencyCurve` are differentiable on `A`: `(u₂, curvePenalty)` induces truthful play iff
+`f` is differentiable on `A`, satisfies eq. (16), and `0 ≤ u₁ + u₂(a₁) * c'(a₁)` holds
+for all `a₁ ∈ A`. -/
 theorem inducesTruthfulAdjustedPlay_curve_iff_deriv {A : Set ℝ} {φ : ℝ → ℝ}
     (h : IsContractSetting A (Set.Ioi 0) (Set.Ioi 0) φ) (u₁ : ℝ)
     (hu₁ : u₁ ∈ Set.Ioi (0 : ℝ)) (u₂ f : ℝ → ℝ) (hu₂ : ∀ a ∈ A, u₂ a ∈ Set.Ioi (0 : ℝ))
     (hu₂diff : DifferentiableOn ℝ u₂ A)
-    (hcdiff : DifferentiableOn ℝ (consistencyCurve A φ u₁ u₂) A)
-    (hcmono : MonotoneOn (consistencyCurve A φ u₁ u₂) A) :
+    (hcdiff : DifferentiableOn ℝ (consistencyCurve A φ u₁ u₂) A) :
     InducesTruthfulAdjustedPlay A φ (Set.Ioi 0) ⟨u₁, u₂, curvePenalty A φ u₁ u₂ f⟩ ↔
       DifferentiableOn ℝ f A ∧
-        ∀ a₁ ∈ A,
+        (∀ a₁ ∈ A,
           deriv f a₁ =
             deriv (fun x ↦ u₂ x * consistencyCurve A φ u₁ u₂ x) a₁ -
-              u₁ * (deriv (φ ∘ consistencyCurve A φ u₁ u₂) a₁ / deriv φ a₁) := by
+              u₁ * (deriv (φ ∘ consistencyCurve A φ u₁ u₂) a₁ / deriv φ a₁)) ∧
+        ∀ a₁ ∈ A, 0 ≤ u₁ + u₂ a₁ * deriv (consistencyCurve A φ u₁ u₂) a₁ := by
   set c := consistencyCurve A φ u₁ u₂
   constructor
   · intro htruth
     have hderiv : ∀ a₁ ∈ A, HasDerivAt f (deriv u₂ a₁ * c a₁) a₁ := fun a₁ ha₁ ↦
       hasDerivAt_of_inducesTruthfulAdjustedPlay_curve h u₁ hu₁ u₂ f hu₂ hu₂diff htruth ha₁
-    refine ⟨fun a₁ ha₁ ↦ (hderiv a₁ ha₁).differentiableAt.differentiableWithinAt, fun a₁ ha₁ ↦ ?_⟩
-    rw [(hderiv a₁ ha₁).deriv]
-    exact deriv_curve_eq h u₁ hu₁ u₂ hu₂ ha₁
-      ((hu₂diff a₁ ha₁).differentiableAt (h.isOpen_A.mem_nhds ha₁))
-      ((hcdiff a₁ ha₁).differentiableAt (h.isOpen_A.mem_nhds ha₁))
-  · rintro ⟨hfdiff, hf_eq⟩
+    refine ⟨fun a₁ ha₁ ↦ (hderiv a₁ ha₁).differentiableAt.differentiableWithinAt,
+      fun a₁ ha₁ ↦ ?_, fun a₁ ha₁ ↦ ?_⟩
+    · rw [(hderiv a₁ ha₁).deriv]
+      exact deriv_curve_eq h u₁ hu₁ u₂ hu₂ ha₁
+        ((hu₂diff a₁ ha₁).differentiableAt (h.isOpen_A.mem_nhds ha₁))
+        ((hcdiff a₁ ha₁).differentiableAt (h.isOpen_A.mem_nhds ha₁))
+    · have hineq := (inducesTruthfulAdjustedPlay_curve_iff_mem h u₁ hu₁ u₂ f hu₂).1 htruth
+      have hca₁ : c a₁ ∈ A := h.consistencyCurve_mem_A u₁ u₂ hu₁ ha₁ (hu₂ a₁ ha₁)
+      have hc_at : HasDerivAt c (deriv c a₁) a₁ :=
+        ((hcdiff a₁ ha₁).differentiableAt (h.isOpen_A.mem_nhds ha₁)).hasDerivAt
+      have hslope : Tendsto (fun y ↦ (c y - c a₁) / (y - a₁)) (𝓝[>] a₁) (𝓝 (deriv c a₁)) :=
+        (hasDerivAt_iff_tendsto_slope.1 hc_at |>.congr fun y ↦ by
+          simp [slope_def_field]).mono_left (nhdsGT_le_nhdsNE a₁)
+      have hu₂_lim : Tendsto u₂ (𝓝[>] a₁) (𝓝 (u₂ a₁)) :=
+        ((hu₂diff a₁ ha₁).differentiableAt (h.isOpen_A.mem_nhds ha₁)).continuousAt.tendsto.mono_left
+          nhdsWithin_le_nhds
+      refine ge_of_tendsto (tendsto_const_nhds.add (hu₂_lim.mul hslope)) ?_
+      filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (h.isOpen_A.mem_nhds ha₁)]
+        with y hy hyA
+      rw [mem_Ioi] at hy
+      have hcy : c y ∈ A := h.consistencyCurve_mem_A u₁ u₂ hu₁ hyA (hu₂ y hyA)
+      have hφc_le := phi_consistencyCurve_sub_le h u₁ hu₁ u₂ f hineq ha₁ hyA hy
+      have hconv := add_deriv_mul_sub_le_of_convexOn h.isOpen_A h.strictConvex_phi.convexOn
+        h.diff_phi hca₁ hcy
+      have hdc := h.deriv_consistencyCurve u₁ u₂ hu₁ hyA (hu₂ y hyA)
+      have hdy_pos : 0 < deriv φ y := h.deriv_mem_U hyA
+      have hmul : deriv φ y * (u₂ y / u₁ * (c a₁ - c y)) ≤ deriv φ y * (y - a₁) := by
+        rw [hdc] at hconv; linarith [hφc_le, hconv]
+      have hdiv_y : u₂ y * (c a₁ - c y) ≤ u₁ * (y - a₁) := by
+        have h1 : (u₂ y * (c a₁ - c y)) / u₁ ≤ y - a₁ := by
+          have := le_of_mul_le_mul_left hmul hdy_pos
+          rwa [div_mul_eq_mul_div] at this
+        linarith [(div_le_iff₀ hu₁).1 h1]
+      have hdiv : -(u₂ y * ((c y - c a₁) / (y - a₁))) ≤ u₁ := by
+        have := (div_le_iff₀ (sub_pos.2 hy)).2 hdiv_y
+        linarith [show -(u₂ y * ((c y - c a₁) / (y - a₁))) = u₂ y * (c a₁ - c y) / (y - a₁) by ring]
+      linarith
+  · rintro ⟨hfdiff, hf_eq, hfac⟩
     rw [inducesTruthfulAdjustedPlay_curve_iff_mem h u₁ hu₁ u₂ f hu₂]
     intro a₁ ha₁ aHat haHat
     have hfat : ∀ x ∈ A, HasDerivAt f (deriv u₂ x * c x) x := fun x hx ↦ by
@@ -984,40 +992,23 @@ theorem inducesTruthfulAdjustedPlay_curve_iff_deriv {A : Set ℝ} {φ : ℝ → 
     set θ₁ := u₁ / deriv φ a₁
     set ψ : ℝ → ℝ := fun x ↦ f x - u₂ x * c x + θ₁ * (bregmanDiv φ x a₁ + φ (c x))
     have hψ_deriv : ∀ x ∈ A, HasDerivAt ψ
-        ((deriv φ x - deriv φ a₁) / deriv φ a₁ * (u₁ + u₂ x * deriv c x)) x := by
-      intro x hx
-      have hfx := hfat x hx
-      have hu₂x : HasDerivAt u₂ (deriv u₂ x) x :=
-        ((hu₂diff x hx).differentiableAt (h.isOpen_A.mem_nhds hx)).hasDerivAt
-      have hcx : HasDerivAt c (deriv c x) x :=
-        ((hcdiff x hx).differentiableAt (h.isOpen_A.mem_nhds hx)).hasDerivAt
-      have hφx : HasDerivAt φ (deriv φ x) x := (h.differentiableAt_phi hx).hasDerivAt
-      have hcxA : c x ∈ A := h.consistencyCurve_mem_A u₁ u₂ hu₁ hx (hu₂ x hx)
-      have hφcx : HasDerivAt (φ ∘ c) (deriv φ (c x) * deriv c x) x :=
-        (h.differentiableAt_phi hcxA).hasDerivAt.comp x hcx
+        ((deriv φ x - deriv φ a₁) / deriv φ a₁ * (u₁ + u₂ x * deriv c x)) x := fun x hx ↦ by
+      have hu₂x := ((hu₂diff x hx).differentiableAt (h.isOpen_A.mem_nhds hx)).hasDerivAt
+      have hcx := ((hcdiff x hx).differentiableAt (h.isOpen_A.mem_nhds hx)).hasDerivAt
+      have hφcx := (h.differentiableAt_phi (h.consistencyCurve_mem_A u₁ u₂ hu₁ hx
+        (hu₂ x hx))).hasDerivAt.comp x hcx
       have hbreg : HasDerivAt (fun z ↦ bregmanDiv φ z a₁) (deriv φ x - deriv φ a₁) x := by
-        convert (hφx.sub_const (φ a₁)).sub
+        convert ((h.differentiableAt_phi hx).hasDerivAt.sub_const (φ a₁)).sub
           (((hasDerivAt_id x).sub_const a₁).const_mul (deriv φ a₁)) using 1
         · ext z; exact bregmanDiv_eq_of_differentiableAt (h.differentiableAt_phi ha₁) z
         · ring
-      convert (hfx.sub (hu₂x.mul hcx)).add ((hbreg.add hφcx).const_mul θ₁) using 1
+      convert ((hfat x hx).sub (hu₂x.mul hcx)).add ((hbreg.add hφcx).const_mul θ₁) using 1
       · rfl
       · have hdc := h.deriv_consistencyCurve u₁ u₂ hu₁ hx (hu₂ x hx)
         have hda₁_ne : deriv φ a₁ ≠ 0 := (h.deriv_mem_U ha₁ : 0 < deriv φ a₁).ne'
         have hu₁_ne : u₁ ≠ 0 := (hu₁ : 0 < u₁).ne'
         simp only [θ₁]; rw [hdc]; field_simp; ring
-    have hdc_nonneg : ∀ x ∈ A, 0 ≤ deriv c x := fun x hxA ↦ by
-      have hcx_at := (hcdiff x hxA).differentiableAt (h.isOpen_A.mem_nhds hxA)
-      refine ge_of_tendsto
-        ((hasDerivAt_iff_tendsto_slope.1 hcx_at.hasDerivAt).mono_left (nhdsGT_le_nhdsNE x)) ?_
-      filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (h.isOpen_A.mem_nhds hxA)]
-        with y hy hyA
-      rw [mem_Ioi] at hy
-      rw [slope_def_field]
-      exact div_nonneg (sub_nonneg.2 (hcmono hxA hyA hy.le)) (sub_pos.2 hy).le
     have hψ_le : ψ a₁ ≤ ψ aHat := by
-      have hfac : ∀ x ∈ A, 0 ≤ u₁ + u₂ x * deriv c x := fun x hxA ↦
-        add_nonneg hu₁.le (mul_nonneg (hu₂ x hxA : 0 < u₂ x).le (hdc_nonneg x hxA))
       have hcont : ∀ s ⊆ A, ContinuousOn ψ s := fun s hs x hx ↦
         (hψ_deriv x (hs hx)).continuousAt.continuousWithinAt
       have hdiff : ∀ s ⊆ A, DifferentiableOn ℝ ψ (interior s) := fun s hs x hx ↦
@@ -1039,9 +1030,33 @@ theorem inducesTruthfulAdjustedPlay_curve_iff_deriv {A : Set ℝ} {φ : ℝ → 
         exact mul_nonpos_of_nonpos_of_nonneg (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2
           (h.strictMonoOn_deriv.monotoneOn hxA ha₁ (interior_subset hx).2))
           (h.deriv_mem_U ha₁).le) (hfac x hxA)
-    dsimp only [ψ] at hψ_le
-    rw [bregmanDiv_self, zero_add] at hψ_le
-    linarith
+    dsimp only [ψ] at hψ_le; rw [bregmanDiv_self, zero_add] at hψ_le; linarith
+
+/-- Repaired characterization of truthful play under a curve-supported adjustment penalty when `u₂`
+and `consistencyCurve` are differentiable on `A` and `consistencyCurve` is monotone on `A`. -/
+theorem inducesTruthfulAdjustedPlay_curve_iff_deriv_of_monotoneOn {A : Set ℝ} {φ : ℝ → ℝ}
+    (h : IsContractSetting A (Set.Ioi 0) (Set.Ioi 0) φ) (u₁ : ℝ)
+    (hu₁ : u₁ ∈ Set.Ioi (0 : ℝ)) (u₂ f : ℝ → ℝ) (hu₂ : ∀ a ∈ A, u₂ a ∈ Set.Ioi (0 : ℝ))
+    (hu₂diff : DifferentiableOn ℝ u₂ A)
+    (hcdiff : DifferentiableOn ℝ (consistencyCurve A φ u₁ u₂) A)
+    (hcmono : MonotoneOn (consistencyCurve A φ u₁ u₂) A) :
+    InducesTruthfulAdjustedPlay A φ (Set.Ioi 0) ⟨u₁, u₂, curvePenalty A φ u₁ u₂ f⟩ ↔
+      DifferentiableOn ℝ f A ∧
+        ∀ a₁ ∈ A,
+          deriv f a₁ =
+            deriv (fun x ↦ u₂ x * consistencyCurve A φ u₁ u₂ x) a₁ -
+              u₁ * (deriv (φ ∘ consistencyCurve A φ u₁ u₂) a₁ / deriv φ a₁) := by
+  rw [inducesTruthfulAdjustedPlay_curve_iff_deriv h u₁ hu₁ u₂ f hu₂ hu₂diff hcdiff]
+  refine ⟨fun ⟨hf, hderiv, _⟩ ↦ ⟨hf, hderiv⟩, fun ⟨hf, hderiv⟩ ↦ ⟨hf, hderiv, fun x hxA ↦ ?_⟩⟩
+  have hcx_at := (hcdiff x hxA).differentiableAt (h.isOpen_A.mem_nhds hxA)
+  have hdc_nn : 0 ≤ deriv (consistencyCurve A φ u₁ u₂) x := by
+    refine ge_of_tendsto
+      ((hasDerivAt_iff_tendsto_slope.1 hcx_at.hasDerivAt).mono_left (nhdsGT_le_nhdsNE x)) ?_
+    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (h.isOpen_A.mem_nhds hxA)]
+      with y hy hyA
+    rw [slope_def_field]
+    exact div_nonneg (sub_nonneg.2 (hcmono hxA hyA (mem_Ioi.1 hy).le)) (sub_pos.2 hy).le
+  exact add_nonneg hu₁.le (mul_nonneg (hu₂ x hxA : 0 < u₂ x).le hdc_nn)
 
 /-- Repaired characterization of truthful play under a curve-supported adjustment penalty when `u₂`
 and `consistencyCurve` are differentiable on `A` and `u₂` is monotone on `A`. -/
@@ -1057,7 +1072,7 @@ theorem inducesTruthfulAdjustedPlay_curve_iff_deriv_of_monotoneOn_u₂ {A : Set 
           deriv f a₁ =
             deriv (fun x ↦ u₂ x * consistencyCurve A φ u₁ u₂ x) a₁ -
               u₁ * (deriv (φ ∘ consistencyCurve A φ u₁ u₂) a₁ / deriv φ a₁) :=
-  inducesTruthfulAdjustedPlay_curve_iff_deriv h u₁ hu₁ u₂ f hu₂ hu₂diff hcdiff
+  inducesTruthfulAdjustedPlay_curve_iff_deriv_of_monotoneOn h u₁ hu₁ u₂ f hu₂ hu₂diff hcdiff
     (h.monotoneOn_consistencyCurve u₁ u₂ hu₁ hu₂ hu₂mono)
 
 /-- Counterexample showing that the ODE characterization fails when `consistencyCurve` is
@@ -1195,22 +1210,18 @@ theorem extremePenalty_self (A : Set ℝ) (φ : ℝ → ℝ) (u₁ : ℝ) (u₂ 
 @[simp, grind =]
 theorem extremePenalty_of_ne (A : Set ℝ) (φ : ℝ → ℝ) (u₁ : ℝ) (u₂ : ℝ → ℝ) {a₁ a₂ : ℝ}
     (hne : a₂ ≠ consistencyCurve A φ u₁ u₂ a₁) :
-    extremePenalty A φ u₁ u₂ a₁ a₂ = ⊤ := by
-  classical
-  simp [extremePenalty, hne]
+    extremePenalty A φ u₁ u₂ a₁ a₂ = ⊤ := by classical simp [extremePenalty, hne]
 
 @[simp]
 theorem extremePenalty_ne_bot (A : Set ℝ) (φ : ℝ → ℝ) (u₁ : ℝ) (u₂ : ℝ → ℝ) (a₁ a₂ : ℝ) :
     extremePenalty A φ u₁ u₂ a₁ a₂ ≠ ⊥ := by
-  classical
-  by_cases h : a₂ = consistencyCurve A φ u₁ u₂ a₁ <;> simp [extremePenalty, h]
+  classical by_cases h : a₂ = consistencyCurve A φ u₁ u₂ a₁ <;> simp [extremePenalty, h]
 
 theorem penalizesInconsistency_extremePenalty (A : Set ℝ) (φ : ℝ → ℝ) (u₁ : ℝ) (u₂ : ℝ → ℝ) :
     PenalizesInconsistency A φ u₁ u₂ (extremePenalty A φ u₁ u₂) := by
   classical
-  refine ⟨fun a₁ _ a₂ _ ↦ ?_, fun a₁ _ a₂ _ ↦ ?_⟩
-  · by_cases h : a₂ = consistencyCurve A φ u₁ u₂ a₁ <;> simp [extremePenalty, h]
-  · by_cases h : a₂ = consistencyCurve A φ u₁ u₂ a₁ <;> simp [extremePenalty, h]
+  refine ⟨fun a₁ _ a₂ _ ↦ ?_, fun a₁ _ a₂ _ ↦ ?_⟩ <;>
+    (by_cases h : a₂ = consistencyCurve A φ u₁ u₂ a₁ <;> simp [extremePenalty, h])
 
 theorem secondStageMax_of_extremePenalty (A : Set ℝ) (φ : ℝ → ℝ) (u₁ : ℝ) (u₂ : ℝ → ℝ)
     (θ a₁ aHat₂ : ℝ) :
@@ -1218,11 +1229,8 @@ theorem secondStageMax_of_extremePenalty (A : Set ℝ) (φ : ℝ → ℝ) (u₁ 
       adjustedCumulUtility φ ⟨u₁, u₂, extremePenalty A φ u₁ u₂⟩ θ a₁
         (consistencyCurve A φ u₁ u₂ a₁) := by
   by_cases h : aHat₂ = consistencyCurve A φ u₁ u₂ a₁
-  · subst h
-    exact le_rfl
-  · dsimp only [adjustedCumulUtility]
-    rw [extremePenalty_of_ne A φ u₁ u₂ h]
-    simp
+  · subst h; exact le_rfl
+  · dsimp only [adjustedCumulUtility]; rw [extremePenalty_of_ne A φ u₁ u₂ h]; simp
 
 private lemma ereal_coe_sub_le_coe_iff {x y : ℝ} {p : EReal} (hp : p ≠ ⊥) :
     ((x : ℝ) : EReal) - p ≤ ((y : ℝ) : EReal) ↔ ((x - y : ℝ) : EReal) ≤ p := by
@@ -1231,8 +1239,7 @@ private lemma ereal_coe_sub_le_coe_iff {x y : ℝ} {p : EReal} (hp : p ≠ ⊥) 
   | coe q =>
     rw [← EReal.coe_sub, EReal.coe_le_coe_iff, EReal.coe_le_coe_iff]
     constructor <;> intro h <;> linarith
-  | top =>
-    simp
+  | top => simp
 
 /-- Exact asymmetric characterization of second-stage cumulative-utility maximization by
 `consistencyCurve A φ u₁ u₂ a₁` across all types `θ ∈ (0, ∞)` for any inconsistency-penalizing

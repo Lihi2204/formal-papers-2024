@@ -18,7 +18,7 @@ public import PaperLib.Probability.Concentration.MultiplicativeChernoff
 
 Formalizes interval counting under `uniformOpinionMeasure n`, multiplicative Chernoff
 concentration bounds for interval occupancy, quantile-to-order-statistic bridges, and
-Lemma `\ref{connected initially}` of `arXiv:2408.03718`: for every confidence threshold `ε > 0`,
+Lemma 9 (`main.tex:178`) of `arXiv:2408.03718v1`: for every confidence threshold `ε > 0`,
 the initial opinion graph `opinionGraph ε x₀` is asymptotically almost surely connected as `n → ∞`.
 
 ## Main declarations
@@ -31,11 +31,11 @@ the initial opinion graph `opinionGraph ε x₀` is asymptotically almost surely
   `Papers.arxiv_2408_03718.le_sortedOpinion_of_intervalCount_le`,
   `Papers.arxiv_2408_03718.le_sortedOpinion_last_of_intervalCount_pos`: order-statistic bounds.
 - `Papers.arxiv_2408_03718.tendsto_prob_initial_connected`:
-  Lemma `\ref{connected initially}` (`P(𝒢(0) connected) → 1` as `n → ∞` for any `ε > 0`).
+  Lemma 9 (`main.tex:178`, `P(𝒢(0) connected) → 1` as `n → ∞` for any `ε > 0`).
 
 ## Source correspondence
 
-- `main.tex`: Lemma `\ref{connected initially}` (`arXiv:2408.03718`).
+- `main.tex`: Lemma 9 (`main.tex:178`, `arXiv:2408.03718v1`).
 
 ## Formalization Notes
 
@@ -283,7 +283,7 @@ end IntervalCounts
 
 section InitialConnectedness
 
-/-- **Lemma (`\ref{connected initially}`)**: For every confidence threshold `ε > 0`, the
+/-- **Lemma 9 (`main.tex:178`)**: For every confidence threshold `ε > 0`, the
 initial opinion graph `opinionGraph ε x₀` is asymptotically almost surely connected as
 `n → ∞` under `uniformOpinionMeasure n`. -/
 theorem tendsto_prob_initial_connected {ε : ℝ} (hε : 0 < ε) :

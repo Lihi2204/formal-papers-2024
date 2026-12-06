@@ -28,7 +28,7 @@ Jacques Verstraëte, *Erdős-Rogers functions for arbitrary pairs of graphs* (`a
 2. **Ramsey upper bound**: `erdosRogers_ramsey_sub_one_lt`, proving
    $f_{F, G}(r(G, t) - 1) < r(F, t)$ for all nonempty finite graphs $F, G$ and $t \ge 1$.
 3. **Graph blowups and `hom(G)`-freeness**: `IsHomFree F G` (no blowup of $F$ contains
-   $G$, built on `SimpleGraph.IsBlowup`), equivalence between homomorphic images and containment in
+   $G$, built on `IsBlowup`), equivalence between homomorphic images and containment in
    blowups (`nonempty_hom_iff_exists_isBlowup_isContained` and
    `isHomFree_iff_isEmpty_hom`), finite-blowup characterization, failure of
    `hom(G)`-freeness for bipartite $G$ when $F$ has an edge
@@ -37,6 +37,7 @@ Jacques Verstraëte, *Erdős-Rogers functions for arbitrary pairs of graphs* (`a
 
 ## Main declarations
 
+- `IsBlowup`, `isBlowup_def`
 - `erdosRogers`, `erdosRogers_def`,
   `erdosRogers_eq_sSup_of_exists_free`, `erdosRogersClique`,
   `erdosRogersClique_def`
@@ -57,9 +58,9 @@ Jacques Verstraëte, *Erdős-Rogers functions for arbitrary pairs of graphs* (`a
   - Lines 86–89 (definition of $f_{F,G}(n)$ and $f_{s,t}(n)$): `erdosRogers`,
     `erdosRogersClique`, `le_erdosRogers_iff`,
     `erdosRogers_lt_iff_card_eq`.
-  - `\label{prop}` (Proposition 1, lines 127–130): `erdosRogers_ramsey_sub_one_lt`.
+  - Proposition 1 (lines 127–130): `erdosRogers_ramsey_sub_one_lt`.
   - Lines 148–161 (blowups, $\mathrm{hom}(G)$-freeness, bipartite and clique specializations):
-    `IsHomFree`, `nonempty_hom_iff_exists_isBlowup_isContained`,
+    `IsBlowup`, `IsHomFree`, `nonempty_hom_iff_exists_isBlowup_isContained`,
     `isHomFree_iff_isEmpty_hom`, `not_isHomFree_of_isBipartite`,
     `isHomFree_top_iff_free`.
 
@@ -70,16 +71,20 @@ None in this module.
 
 public section
 
-/-- A simple graph `B` on `V` is a **blowup** of `F` on `W` if there exists a vertex map
-`f : V → W` such that `B = F.comap f`. -/
-def SimpleGraph.IsBlowup {V W : Type*} (B : SimpleGraph V) (F : SimpleGraph W) : Prop :=
-  ∃ f : V → W, B = F.comap f
-
 namespace Papers.arxiv_2407_03121
 
 open Finset SimpleGraph
 
 universe u v w
+
+/-- A simple graph `B` on `V` is a **blowup** of `F` on `W` if there exists a vertex map
+`f : V → W` such that `B = F.comap f`. -/
+def IsBlowup {V W : Type*} (B : SimpleGraph V) (F : SimpleGraph W) : Prop :=
+  ∃ f : V → W, B = F.comap f
+
+/-- Definitional unfolding of `IsBlowup`. -/
+lemma isBlowup_def {V W : Type*} (B : SimpleGraph V) (F : SimpleGraph W) :
+    IsBlowup B F = ∃ f : V → W, B = F.comap f := by rfl
 
 /-! ### 1. Generalized Erdős–Rogers Function -/
 
@@ -95,7 +100,7 @@ noncomputable def erdosRogers {W₁ : Type u} {W₂ : Type v} (F : SimpleGraph W
   sSup {m : ℕ | m ≤ n ∧ ∀ H : SimpleGraph (Fin n), G.Free H →
     ∃ S : Finset (Fin n), m ≤ #S ∧ F.Free (H.induce (S : Set (Fin n)))}
 
-/-- Definitional unfolding of `SimpleGraph.erdosRogers`. -/
+/-- Definitional unfolding of `erdosRogers`. -/
 lemma erdosRogers_def {W₁ : Type u} {W₂ : Type v} (F : SimpleGraph W₁) (G : SimpleGraph W₂)
     (n : ℕ) :
     erdosRogers F G n =
@@ -106,7 +111,7 @@ lemma erdosRogers_def {W₁ : Type u} {W₂ : Type v} (F : SimpleGraph W₁) (G 
 noncomputable def erdosRogersClique (s t n : ℕ) : ℕ :=
   erdosRogers (⊤ : SimpleGraph (Fin s)) (⊤ : SimpleGraph (Fin t)) n
 
-/-- Definitional unfolding of `SimpleGraph.erdosRogersClique`. -/
+/-- Definitional unfolding of `erdosRogersClique`. -/
 lemma erdosRogersClique_def (s t n : ℕ) :
     erdosRogersClique s t n =
       erdosRogers (⊤ : SimpleGraph (Fin s)) (⊤ : SimpleGraph (Fin t)) n := by rfl
@@ -274,7 +279,7 @@ theorem erdosRogers_anti_right {W₁ : Type u} [Nonempty W₁] {W₂ : Type v} {
   refine ⟨erdosRogers_le F G₂ n, fun H hH ↦ ?_⟩
   exact exists_free_induce_fin_card_ge_erdosRogers F G₂ (fun h ↦ hH (hG.trans h))
 
-/-- Isomorphism invariance of `SimpleGraph.erdosRogers` in both graph arguments. -/
+/-- Isomorphism invariance of `erdosRogers` in both graph arguments. -/
 theorem erdosRogers_congr {W₁ : Type u} [Nonempty W₁] {W₁' : Type*} {W₂ : Type v} {W₂' : Type*}
     {F₁ : SimpleGraph W₁} {F₂ : SimpleGraph W₁'} {G₁ : SimpleGraph W₂} {G₂ : SimpleGraph W₂'}
     (eF : F₁ ≃g F₂) (eG : G₁ ≃g G₂) (n : ℕ) :
@@ -494,19 +499,19 @@ end Proposition1
 
 section HomFree
 
-/-- A graph `F` on `W₁` is **$\mathrm{hom}(G)$-free** (`SimpleGraph.IsHomFree F G`) if no blowup
+/-- A graph `F` on `W₁` is **$\mathrm{hom}(G)$-free** (`IsHomFree F G`) if no blowup
 `B` of `F` contains a copy of `G`. -/
 def IsHomFree {W₁ : Type u} {W₂ : Type v} (F : SimpleGraph W₁) (G : SimpleGraph W₂) : Prop :=
-  ∀ ⦃V : Type v⦄ (B : SimpleGraph V), B.IsBlowup F → G.Free B
+  ∀ ⦃V : Type v⦄ (B : SimpleGraph V), IsBlowup B F → G.Free B
 
 /-- Definitional unfolding of `IsHomFree`. -/
 lemma isHomFree_def {W₁ : Type u} {W₂ : Type v} (F : SimpleGraph W₁) (G : SimpleGraph W₂) :
-    IsHomFree F G = ∀ ⦃V : Type v⦄ (B : SimpleGraph V), B.IsBlowup F → G.Free B := by rfl
+    IsHomFree F G = ∀ ⦃V : Type v⦄ (B : SimpleGraph V), IsBlowup B F → G.Free B := by rfl
 
 /-- A graph `G` admits a homomorphism into `F` if and only if some blowup of `F` contains `G`. -/
 theorem nonempty_hom_iff_exists_isBlowup_isContained {W₁ : Type u} {W₂ : Type v}
     {F : SimpleGraph W₁} {G : SimpleGraph W₂} :
-    Nonempty (G →g F) ↔ ∃ (V : Type v) (B : SimpleGraph V), B.IsBlowup F ∧ G ⊑ B := by
+    Nonempty (G →g F) ↔ ∃ (V : Type v) (B : SimpleGraph V), IsBlowup B F ∧ G ⊑ B := by
   refine ⟨fun ⟨φ⟩ ↦ ⟨W₂, F.comap φ, ⟨φ, rfl⟩, ?_⟩, fun ⟨_, B, ⟨f, hf⟩, ⟨c⟩⟩ ↦ ?_⟩
   · exact ⟨Copy.ofLE G (F.comap φ) fun _ _ hadj ↦ φ.map_adj hadj⟩
   · exact ⟨(RelHom.mk f fun hadj ↦ by rw [hf] at hadj; exact hadj).comp c.toHom⟩
@@ -550,7 +555,7 @@ theorem isHomFree_mono {W₁ : Type u} {W₁' : Type*} {W₂ : Type v} {W₂' : 
 contains `G`. -/
 theorem isHomFree_iff_forall_fin_isBlowup {W₁ : Type u} {W₂ : Type v} [Finite W₂]
     {F : SimpleGraph W₁} {G : SimpleGraph W₂} :
-    IsHomFree F G ↔ ∀ (m : ℕ) (B : SimpleGraph (Fin m)), B.IsBlowup F → G.Free B := by
+    IsHomFree F G ↔ ∀ (m : ℕ) (B : SimpleGraph (Fin m)), IsBlowup B F → G.Free B := by
   rw [isHomFree_iff_isEmpty_hom]
   refine ⟨fun h m B ⟨f, hf⟩ ⟨c⟩ ↦
       h.false ((RelHom.mk f fun hadj ↦ by rw [hf] at hadj; exact hadj).comp c.toHom),

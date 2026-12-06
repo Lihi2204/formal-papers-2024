@@ -47,12 +47,12 @@ $A = \{2, 3\}$ and $A = \{1, 4\}$.
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2401.17386`), Sections `\label{sec2}`
-and `\label{sec3}`: Remark 2.5 (`main.tex:296`), Theorem `\label{negthm}` (`main.tex:423-466`),
+Source: `main.tex` (`arXiv:2401.17386`), Section 2 and Section 3:
+Remark 2.5 (`main.tex:296`), Theorem 3.9 (`main.tex:423-466`),
 and Corollary 3.10 (`main.tex:467-472`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Polynomial PowerSeries ComplexConjugate IntermediateField
 
@@ -64,7 +64,7 @@ section EventualPeriodicity
 
 /-- A sequence `s : ℕ → α` is eventually periodic if there exist a threshold `N : ℕ` and a
 positive period `d : ℕ` such that `s (n + d) = s n` for all `n ≥ N`. -/
-def IsEventuallyPeriodic {α : Type*} (s : ℕ → α) : Prop :=
+@[expose] def IsEventuallyPeriodic {α : Type*} (s : ℕ → α) : Prop :=
   ∃ N d : ℕ, 0 < d ∧ ∀ n, N ≤ n → s (n + d) = s n
 
 /-- Definitional unfolding of `Combinatorics.IsEventuallyPeriodic`. -/

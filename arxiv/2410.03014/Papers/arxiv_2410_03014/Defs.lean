@@ -13,25 +13,28 @@ module
 
 public import PaperLib.Optimization.Convex.PolyhedralRegression.Basic
 public import Mathlib.Analysis.Normed.Lp.WithLp
+public import Mathlib.Data.EReal.Basic
 
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Data.EReal.Operations
 
 /-!
 # Definitions for Unified Sparse Polyhedral Regression (arXiv:2410.03014v1)
 
 Canonical definitions and `@[simp]`/`_def` APIs for James Yang and Trevor Hastie, *A Fast
 Coordinate Descent Method for High-Dimensional Non-Negative Least Squares using a Unified Sparse
-Regression Framework* (`arXiv:2410.03014v1`), stated on `Matrix`, `Set`, `Finset`, and `WithLp 2`:
+Regression Framework* (`arXiv:2410.03014v1`), stated on `Matrix`, `Set`, `Finset`, `EReal`, and
+`WithLp 2`:
 
 - **Polyhedra, binding constraints, dimension, and hulls**: `polyhedronSet`, `BindsConstraint`,
   `BindsKConstraints`, `maxAffineSet`, `polyhedronDim`, `polyhedronHull`,
   `IsPolyhedronCombination`, `IsConvexCombinationCols`, `IsConicalCombinationCols`.
 - **Least-squares objective and sparse regression models**: `l2NormSq`, `l1Norm`,
   `leastSquaresLoss`, `IsPolyhedralRegSol`, `IsNNLSSol`, `posSupport`, `IsBVLSSol`,
-  `bvlsInteriorSupport`, `IsISLSSol`, `IsSLSSol`, `lassoLoss`, `IsLassoSol`, `nonzeroSupport`,
-  `IsBoxLassoSol`, `boxLassoInteriorSupport`.
+  `bvlsInteriorSupport`, `IsExtBVLSSol`, `extBvlsInteriorSupport`, `IsISLSSol`, `IsSLSSol`,
+  `lassoLoss`, `IsLassoSol`, `nonzeroSupport`, `IsBoxLassoSol`, `boxLassoInteriorSupport`.
 - **Coordinate descent and KKT quantities**: `bvlsGrad`, `bvlsViolation`, `bvlsInit`,
-  `bvlsCoordUpdate`.
+  `bvlsCoordUpdate`, `erealAbs`, `extBvlsViolation`, `extBvlsInit`, `extBvlsCoordUpdate`.
 
 ## Main declarations
 
@@ -40,29 +43,37 @@ Regression Framework* (`arXiv:2410.03014v1`), stated on `Matrix`, `Set`, `Finset
   `Papers.arxiv_2410_03014.polyhedronDim`, `Papers.arxiv_2410_03014.polyhedronHull`.
 - `Papers.arxiv_2410_03014.leastSquaresLoss`, `Papers.arxiv_2410_03014.IsPolyhedralRegSol`,
   `Papers.arxiv_2410_03014.IsNNLSSol`, `Papers.arxiv_2410_03014.IsBVLSSol`,
-  `Papers.arxiv_2410_03014.IsISLSSol`, `Papers.arxiv_2410_03014.IsSLSSol`,
-  `Papers.arxiv_2410_03014.IsLassoSol`, `Papers.arxiv_2410_03014.IsBoxLassoSol`.
+  `Papers.arxiv_2410_03014.IsExtBVLSSol`, `Papers.arxiv_2410_03014.IsISLSSol`,
+  `Papers.arxiv_2410_03014.IsSLSSol`, `Papers.arxiv_2410_03014.IsLassoSol`,
+  `Papers.arxiv_2410_03014.IsBoxLassoSol`.
 - `Papers.arxiv_2410_03014.bvlsGrad`, `Papers.arxiv_2410_03014.bvlsViolation`,
-  `Papers.arxiv_2410_03014.bvlsInit`, `Papers.arxiv_2410_03014.bvlsCoordUpdate`.
+  `Papers.arxiv_2410_03014.bvlsInit`, `Papers.arxiv_2410_03014.bvlsCoordUpdate`,
+  `Papers.arxiv_2410_03014.erealAbs`, `Papers.arxiv_2410_03014.extBvlsViolation`,
+  `Papers.arxiv_2410_03014.extBvlsInit`, `Papers.arxiv_2410_03014.extBvlsCoordUpdate`.
 
 ## Source correspondence
 
-- `theoretical.tex`, `\label{def:polyhedron}`: `polyhedronSet`, `BindsConstraint`,
+- `theoretical.tex`, Definition 3.1: `polyhedronSet`, `BindsConstraint`,
   `BindsKConstraints`.
-- `theoretical.tex`, `\label{def:polyhedron-dimension}`: `maxAffineSet`, `polyhedronDim`.
-- `theoretical.tex`, `\label{def:hull}`: `polyhedronHull`, `IsPolyhedronCombination`.
-- `theoretical.tex`, `\label{eq:polyhedral-regression}` and `\label{sec:theoretical:applications}`:
+- `theoretical.tex`, Definition 3.2: `maxAffineSet`, `polyhedronDim`.
+- `theoretical.tex`, Definition 3.3: `polyhedronHull`, `IsPolyhedronCombination`.
+- `theoretical.tex`, Eq. (3) and Section 3.3:
   `leastSquaresLoss`, `IsPolyhedralRegSol`, `IsNNLSSol`, `IsBVLSSol`, `IsISLSSol`, `IsSLSSol`,
   `lassoLoss`, `IsLassoSol`, `IsBoxLassoSol`.
-- `algorithm.tex`, `\label{eq:violations}`:
-  `bvlsGrad`, `bvlsViolation`, `bvlsInit`, `bvlsCoordUpdate`.
+- `algorithm.tex`, Section 4, Eq. (34), Algorithm 1:
+  `IsExtBVLSSol`, `extBvlsInteriorSupport`, `bvlsGrad`, `bvlsViolation`, `bvlsInit`,
+  `bvlsCoordUpdate`, `erealAbs`, `extBvlsViolation`, `extBvlsInit`, `extBvlsCoordUpdate`.
 
 ## Formalization Notes
 
-None.
+`IsExtBVLSSol`, `extBvlsInteriorSupport`, `extBvlsViolation`, `extBvlsInit`, and
+`extBvlsCoordUpdate` formalize Section 4 BVLS bounds `ℓ, u : p → EReal` (`ℝ̄^p`, including mixed
+half-infinite boxes and NNLS `ℓ = 0, u = ⊤`), while `IsBVLSSol` and finite-bound helpers are
+retained as finite specializations. On unconstrained coordinates `(ℓ i = ⊥ ∧ u i = ⊤)`,
+`extBvlsInit` returns `0` rather than `+∞` so the initialization always lies in `ℝ^p`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -86,7 +97,8 @@ namespace Papers.arxiv_2410_03014
 section Polyhedra
 
 /-- Half-space polyhedron `{x : p → ℝ | A *ᵥ x ≤ b}` represented by `A` and `b`. -/
-def polyhedronSet {m p : Type*} [Fintype p] (A : Matrix m p ℝ) (b : m → ℝ) : Set (p → ℝ) :=
+@[expose] def polyhedronSet {m p : Type*} [Fintype p]
+    (A : Matrix m p ℝ) (b : m → ℝ) : Set (p → ℝ) :=
   A.halfspacePolyhedron b
 
 /-- Definitional equality for `polyhedronSet`. -/
@@ -102,7 +114,7 @@ lemma mem_polyhedronSet_iff {m p : Type*} [Fintype p] {A : Matrix m p ℝ} {b : 
   Iff.rfl
 
 /-- Predicate asserting that `x` binds the `i`-th constraint `(A *ᵥ x) i = b i`. -/
-def BindsConstraint {m p : Type*} [Fintype p] (A : Matrix m p ℝ) (b : m → ℝ)
+@[expose] def BindsConstraint {m p : Type*} [Fintype p] (A : Matrix m p ℝ) (b : m → ℝ)
     (x : p → ℝ) (i : m) : Prop :=
   i ∈ A.polyhedronBindingSet b x
 
@@ -121,7 +133,7 @@ lemma bindsConstraint_iff {m p : Type*} [Fintype p] {A : Matrix m p ℝ} {b : m 
 
 /-- Predicate asserting that `x` binds at least `k` constraints of `(A, b)`, i.e. there exists
 a `Finset m` of cardinality `k` whose elements are bound by `x`. -/
-def BindsKConstraints {m p : Type*} [Fintype p] (A : Matrix m p ℝ) (b : m → ℝ)
+@[expose] def BindsKConstraints {m p : Type*} [Fintype p] (A : Matrix m p ℝ) (b : m → ℝ)
     (x : p → ℝ) (k : ℕ) : Prop :=
   ∃ S : Finset m, S.card = k ∧ ∀ i ∈ S, BindsConstraint A b x i
 
@@ -139,7 +151,7 @@ lemma bindsKConstraints_iff {m p : Type*} [Fintype p] {A : Matrix m p ℝ} {b : 
   Iff.rfl
 
 /-- Maximal affine constraint set `S(A, b) = {i | ∀ x ∈ polyhedronSet A b, (A *ᵥ x) i = b i}`. -/
-def maxAffineSet {m p : Type*} [Fintype p] (A : Matrix m p ℝ) (b : m → ℝ) : Set m :=
+@[expose] def maxAffineSet {m p : Type*} [Fintype p] (A : Matrix m p ℝ) (b : m → ℝ) : Set m :=
   A.polyhedronMaxAffineSet b
 
 /-- Definitional equality for `maxAffineSet`. -/
@@ -154,7 +166,7 @@ lemma mem_maxAffineSet_iff {m p : Type*} [Fintype p] {A : Matrix m p ℝ} {b : m
   Iff.rfl
 
 /-- Polyhedral dimension `Fintype.card p - rank A_S` of `(A, b)`. -/
-noncomputable def polyhedronDim {m p : Type*} [Fintype p]
+@[expose] noncomputable def polyhedronDim {m p : Type*} [Fintype p]
     (A : Matrix m p ℝ) (b : m → ℝ) : ℕ :=
   A.polyhedronDim b
 
@@ -172,7 +184,7 @@ lemma polyhedronDim_eq {m p : Type*} [Fintype p] (A : Matrix m p ℝ) (b : m →
 
 /-- The `P`-hull of `Q`: `{Q *ᵥ w | w ∈ polyhedronSet A b}` when `polyhedronSet A b` is nonempty,
 and `Set.univ` when `polyhedronSet A b` is empty. -/
-noncomputable def polyhedronHull {m n p : Type*} [Fintype p]
+@[expose] noncomputable def polyhedronHull {m n p : Type*} [Fintype p]
     (Q : Matrix n p ℝ) (A : Matrix m p ℝ) (b : m → ℝ) : Set (n → ℝ) :=
   Matrix.polyhedronHull Q A b
 
@@ -214,7 +226,7 @@ lemma polyhedronHull_of_empty {m n p : Type*} [Fintype p]
 
 /-- Predicate asserting that `x` is a `P`-combination of `Q` with witness
 `w ∈ polyhedronSet A b`. -/
-def IsPolyhedronCombination {m n p : Type*} [Fintype p]
+@[expose] def IsPolyhedronCombination {m n p : Type*} [Fintype p]
     (Q : Matrix n p ℝ) (A : Matrix m p ℝ) (b : m → ℝ) (x : n → ℝ) (w : p → ℝ) : Prop :=
   w ∈ polyhedronSet A b ∧ Q *ᵥ w = x
 
@@ -232,7 +244,8 @@ lemma isPolyhedronCombination_iff {m n p : Type*} [Fintype p]
   Iff.rfl
 
 /-- Predicate asserting that `x` is a convex combination of the columns of `Q`. -/
-def IsConvexCombinationCols {n p : Type*} [Fintype p] (Q : Matrix n p ℝ) (x : n → ℝ) : Prop :=
+@[expose] def IsConvexCombinationCols {n p : Type*} [Fintype p]
+    (Q : Matrix n p ℝ) (x : n → ℝ) : Prop :=
   ∃ w : p → ℝ, 0 ≤ w ∧ (∑ j : p, w j = 1) ∧ Q *ᵥ w = x
 
 /-- Definitional equality for `IsConvexCombinationCols`. -/
@@ -247,7 +260,8 @@ lemma isConvexCombinationCols_iff {n p : Type*} [Fintype p] {Q : Matrix n p ℝ}
   Iff.rfl
 
 /-- Predicate asserting that `x` is a conical combination of the columns of `Q`. -/
-def IsConicalCombinationCols {n p : Type*} [Fintype p] (Q : Matrix n p ℝ) (x : n → ℝ) : Prop :=
+@[expose] def IsConicalCombinationCols {n p : Type*} [Fintype p]
+    (Q : Matrix n p ℝ) (x : n → ℝ) : Prop :=
   ∃ w : p → ℝ, 0 ≤ w ∧ Q *ᵥ w = x
 
 /-- Definitional equality for `IsConicalCombinationCols`. -/
@@ -268,7 +282,7 @@ end Polyhedra
 section SparseModels
 
 /-- Squared Euclidean $\ell_2$ norm `‖WithLp.toLp 2 v‖ ^ 2` of `v : n → ℝ`. -/
-noncomputable def l2NormSq {n : Type*} [Fintype n] (v : n → ℝ) : ℝ :=
+@[expose] noncomputable def l2NormSq {n : Type*} [Fintype n] (v : n → ℝ) : ℝ :=
   ‖WithLp.toLp 2 v‖ ^ 2
 
 /-- Definitional equality for `l2NormSq`. -/
@@ -285,7 +299,7 @@ lemma l2NormSq_eq_sum {n : Type*} [Fintype n] (v : n → ℝ) :
   rw [WithLp.ofLp_toLp, Real.norm_eq_abs, sq_abs]
 
 /-- Coordinate $\ell_1$ norm `∑ j : p, |v j|` of `v : p → ℝ`. -/
-def l1Norm {p : Type*} [Fintype p] (v : p → ℝ) : ℝ :=
+@[expose] def l1Norm {p : Type*} [Fintype p] (v : p → ℝ) : ℝ :=
   ∑ j : p, |v j|
 
 /-- Definitional equality for `l1Norm`. -/
@@ -300,7 +314,7 @@ lemma l1Norm_apply {p : Type*} [Fintype p] (v : p → ℝ) :
   rfl
 
 /-- Half squared-error least-squares loss `(1 / 2) * ‖y - X *ᵥ β‖₂^2`. -/
-noncomputable def leastSquaresLoss {n p : Type*} [Fintype n] [Fintype p]
+@[expose] noncomputable def leastSquaresLoss {n p : Type*} [Fintype n] [Fintype p]
     (X : Matrix n p ℝ) (y : n → ℝ) (β : p → ℝ) : ℝ :=
   (1 / 2 : ℝ) * l2NormSq (y - X *ᵥ β)
 
@@ -327,7 +341,7 @@ lemma leastSquaresLoss_eq_withLp {n p : Type*} [Fintype n] [Fintype p]
 
 /-- Optimal solution predicate for polyhedron-constrained least squares over
 `polyhedronSet A b`. -/
-def IsPolyhedralRegSol {m n p : Type*} [Fintype n] [Fintype p]
+@[expose] def IsPolyhedralRegSol {m n p : Type*} [Fintype n] [Fintype p]
     (X : Matrix n p ℝ) (y : n → ℝ) (A : Matrix m p ℝ) (b : m → ℝ) (βhat : p → ℝ) : Prop :=
   βhat ∈ polyhedronSet A b ∧
     ∀ β ∈ polyhedronSet A b, leastSquaresLoss X y βhat ≤ leastSquaresLoss X y β
@@ -350,7 +364,7 @@ lemma isPolyhedralRegSol_iff {m n p : Type*} [Fintype n] [Fintype p]
   Iff.rfl
 
 /-- Optimal solution predicate for non-negative least squares (NNLS). -/
-def IsNNLSSol {n p : Type*} [Fintype n] [Fintype p]
+@[expose] def IsNNLSSol {n p : Type*} [Fintype n] [Fintype p]
     (X : Matrix n p ℝ) (y : n → ℝ) (βhat : p → ℝ) : Prop :=
   0 ≤ βhat ∧ ∀ β : p → ℝ, 0 ≤ β → leastSquaresLoss X y βhat ≤ leastSquaresLoss X y β
 
@@ -370,7 +384,7 @@ lemma isNNLSSol_iff {n p : Type*} [Fintype n] [Fintype p]
   Iff.rfl
 
 /-- Finset of strictly positive coordinates `{j | 0 < β j}`. -/
-noncomputable def posSupport {p : Type*} [Fintype p] (β : p → ℝ) : Finset p :=
+@[expose] noncomputable def posSupport {p : Type*} [Fintype p] (β : p → ℝ) : Finset p :=
   let _ := Classical.propDecidable
   Finset.univ.filter (fun j ↦ 0 < β j)
 
@@ -389,7 +403,7 @@ lemma mem_posSupport_iff {p : Type*} [Fintype p] {β : p → ℝ} {j : p} :
   simp [posSupport]
 
 /-- Optimal solution predicate for bounded-variable least squares (BVLS) on `[ℓ, u]`. -/
-def IsBVLSSol {n p : Type*} [Fintype n] [Fintype p]
+@[expose] def IsBVLSSol {n p : Type*} [Fintype n] [Fintype p]
     (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u βhat : p → ℝ) : Prop :=
   (ℓ ≤ βhat ∧ βhat ≤ u) ∧
     ∀ β : p → ℝ, ℓ ≤ β → β ≤ u → leastSquaresLoss X y βhat ≤ leastSquaresLoss X y β
@@ -412,7 +426,8 @@ lemma isBVLSSol_iff {n p : Type*} [Fintype n] [Fintype p]
   Iff.rfl
 
 /-- Finset of coordinates strictly between lower and upper bounds `{j | ℓ j < β j ∧ β j < u j}`. -/
-noncomputable def bvlsInteriorSupport {p : Type*} [Fintype p] (ℓ u β : p → ℝ) : Finset p :=
+@[expose] noncomputable def bvlsInteriorSupport {p : Type*} [Fintype p]
+    (ℓ u β : p → ℝ) : Finset p :=
   let _ := Classical.propDecidable
   Finset.univ.filter (fun j ↦ ℓ j < β j ∧ β j < u j)
 
@@ -430,8 +445,92 @@ lemma mem_bvlsInteriorSupport_iff {p : Type*} [Fintype p] {ℓ u β : p → ℝ}
   classical
   simp [bvlsInteriorSupport]
 
+/-- Optimal solution predicate for extended-real bounded-variable least squares (BVLS) on
+`[ℓ, u] ⊆ ℝ̄^p` (`ℓ, u : p → EReal`, allowing `⊥` / `⊤` bounds such as NNLS and mixed
+half-infinite boxes). -/
+@[expose] def IsExtBVLSSol {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u : p → EReal) (βhat : p → ℝ) : Prop :=
+  (∀ i : p, ℓ i ≤ (βhat i : EReal) ∧ (βhat i : EReal) ≤ u i) ∧
+    ∀ β : p → ℝ, (∀ i : p, ℓ i ≤ (β i : EReal) ∧ (β i : EReal) ≤ u i) →
+      leastSquaresLoss X y βhat ≤ leastSquaresLoss X y β
+
+/-- Definitional equality for `IsExtBVLSSol`. -/
+lemma isExtBVLSSol_def {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u : p → EReal) (βhat : p → ℝ) :
+    IsExtBVLSSol X y ℓ u βhat =
+      ((∀ i : p, ℓ i ≤ (βhat i : EReal) ∧ (βhat i : EReal) ≤ u i) ∧
+        ∀ β : p → ℝ, (∀ i : p, ℓ i ≤ (β i : EReal) ∧ (β i : EReal) ≤ u i) →
+          leastSquaresLoss X y βhat ≤ leastSquaresLoss X y β) :=
+  rfl
+
+/-- Equivalence characterization for `IsExtBVLSSol`. -/
+@[simp, grind =]
+lemma isExtBVLSSol_iff {n p : Type*} [Fintype n] [Fintype p]
+    {X : Matrix n p ℝ} {y : n → ℝ} {ℓ u : p → EReal} {βhat : p → ℝ} :
+    IsExtBVLSSol X y ℓ u βhat ↔
+      (∀ i : p, ℓ i ≤ (βhat i : EReal) ∧ (βhat i : EReal) ≤ u i) ∧
+        ∀ β : p → ℝ, (∀ i : p, ℓ i ≤ (β i : EReal) ∧ (β i : EReal) ≤ u i) →
+          leastSquaresLoss X y βhat ≤ leastSquaresLoss X y β :=
+  Iff.rfl
+
+/-- Finite-bound specialization: `IsExtBVLSSol` on coerced finite vectors equals `IsBVLSSol`. -/
+lemma isExtBVLSSol_coe_iff {n p : Type*} [Fintype n] [Fintype p]
+    {X : Matrix n p ℝ} {y : n → ℝ} {ℓ u : p → ℝ} {βhat : p → ℝ} :
+    IsExtBVLSSol X y (fun i ↦ (ℓ i : EReal)) (fun i ↦ (u i : EReal)) βhat ↔
+      IsBVLSSol X y ℓ u βhat := by
+  simp only [isExtBVLSSol_iff, isBVLSSol_iff, EReal.coe_le_coe_iff, Pi.le_def]
+  exact ⟨fun ⟨h1, h2⟩ ↦ ⟨⟨fun i ↦ (h1 i).1, fun i ↦ (h1 i).2⟩,
+      fun β hℓ hu ↦ h2 β fun i ↦ ⟨hℓ i, hu i⟩⟩,
+    fun ⟨⟨h1, h2⟩, h3⟩ ↦ ⟨fun i ↦ ⟨h1 i, h2 i⟩,
+      fun β h ↦ h3 β (fun i ↦ (h i).1) (fun i ↦ (h i).2)⟩⟩
+
+/-- NNLS specialization: `IsExtBVLSSol` with `ℓ = 0` and `u = ⊤` equals `IsNNLSSol`. -/
+lemma isExtBVLSSol_nnls_iff {n p : Type*} [Fintype n] [Fintype p]
+    {X : Matrix n p ℝ} {y : n → ℝ} {βhat : p → ℝ} :
+    IsExtBVLSSol X y 0 (fun _ ↦ ⊤) βhat ↔ IsNNLSSol X y βhat := by
+  simp only [isExtBVLSSol_iff, isNNLSSol_iff, Pi.zero_apply, EReal.coe_nonneg, le_top, and_true,
+    Pi.le_def]
+
+/-- Finset of coordinates strictly between extended-real bounds
+`{j | ℓ j < (β j : EReal) ∧ (β j : EReal) < u j}`. -/
+@[expose] noncomputable def extBvlsInteriorSupport {p : Type*} [Fintype p]
+    (ℓ u : p → EReal) (β : p → ℝ) : Finset p :=
+  let _ := Classical.propDecidable
+  Finset.univ.filter (fun j ↦ ℓ j < (β j : EReal) ∧ (β j : EReal) < u j)
+
+/-- Definitional equality for `extBvlsInteriorSupport`. -/
+lemma extBvlsInteriorSupport_def {p : Type*} [Fintype p]
+    (ℓ u : p → EReal) (β : p → ℝ) :
+    extBvlsInteriorSupport ℓ u β =
+      let _ := Classical.propDecidable
+      Finset.univ.filter (fun j ↦ ℓ j < (β j : EReal) ∧ (β j : EReal) < u j) :=
+  rfl
+
+/-- Membership characterization for `extBvlsInteriorSupport`. -/
+@[simp, grind =]
+lemma mem_extBvlsInteriorSupport_iff {p : Type*} [Fintype p]
+    {ℓ u : p → EReal} {β : p → ℝ} {j : p} :
+    j ∈ extBvlsInteriorSupport ℓ u β ↔ ℓ j < (β j : EReal) ∧ (β j : EReal) < u j := by
+  classical
+  simp [extBvlsInteriorSupport]
+
+/-- Finite-bound specialization for `extBvlsInteriorSupport`. -/
+@[simp]
+lemma extBvlsInteriorSupport_coe {p : Type*} [Fintype p] (ℓ u β : p → ℝ) :
+    extBvlsInteriorSupport (fun i ↦ (ℓ i : EReal)) (fun i ↦ (u i : EReal)) β =
+      bvlsInteriorSupport ℓ u β := by
+  ext j
+  simp [EReal.coe_lt_coe_iff]
+
+/-- NNLS specialization for `extBvlsInteriorSupport`. -/
+@[simp]
+lemma extBvlsInteriorSupport_nnls {p : Type*} [Fintype p] (β : p → ℝ) :
+    extBvlsInteriorSupport (0 : p → EReal) (fun _ ↦ ⊤) β = posSupport β := by
+  ext j
+  simp [EReal.coe_lt_top]
+
 /-- Optimal solution predicate for inequality-simplex constrained least squares (ISLS). -/
-def IsISLSSol {n p : Type*} [Fintype n] [Fintype p]
+@[expose] def IsISLSSol {n p : Type*} [Fintype n] [Fintype p]
     (X : Matrix n p ℝ) (y : n → ℝ) (C : ℝ) (βhat : p → ℝ) : Prop :=
   (0 ≤ βhat ∧ ∑ j : p, βhat j ≤ C) ∧
     ∀ β : p → ℝ, 0 ≤ β → ∑ j : p, β j ≤ C → leastSquaresLoss X y βhat ≤ leastSquaresLoss X y β
@@ -456,7 +555,7 @@ lemma isISLSSol_iff {n p : Type*} [Fintype n] [Fintype p]
   Iff.rfl
 
 /-- Optimal solution predicate for simplex constrained least squares (SLS). -/
-def IsSLSSol {n p : Type*} [Fintype n] [Fintype p]
+@[expose] def IsSLSSol {n p : Type*} [Fintype n] [Fintype p]
     (X : Matrix n p ℝ) (y : n → ℝ) (C : ℝ) (βhat : p → ℝ) : Prop :=
   (0 ≤ βhat ∧ ∑ j : p, βhat j = C) ∧
     ∀ β : p → ℝ, 0 ≤ β → ∑ j : p, β j = C → leastSquaresLoss X y βhat ≤ leastSquaresLoss X y β
@@ -481,7 +580,7 @@ lemma isSLSSol_iff {n p : Type*} [Fintype n] [Fintype p]
   Iff.rfl
 
 /-- Penalized lasso objective `(1 / 2) * ‖y - X *ᵥ β‖₂^2 + lam * ‖β‖₁`. -/
-noncomputable def lassoLoss {n p : Type*} [Fintype n] [Fintype p]
+@[expose] noncomputable def lassoLoss {n p : Type*} [Fintype n] [Fintype p]
     (X : Matrix n p ℝ) (y : n → ℝ) (lam : ℝ) (β : p → ℝ) : ℝ :=
   leastSquaresLoss X y β + lam * l1Norm β
 
@@ -499,7 +598,7 @@ lemma lassoLoss_apply {n p : Type*} [Fintype n] [Fintype p]
   rfl
 
 /-- Optimal solution predicate for unconstrained $\ell_1$-penalized lasso. -/
-def IsLassoSol {n p : Type*} [Fintype n] [Fintype p]
+@[expose] def IsLassoSol {n p : Type*} [Fintype n] [Fintype p]
     (X : Matrix n p ℝ) (y : n → ℝ) (lam : ℝ) (βhat : p → ℝ) : Prop :=
   ∀ β : p → ℝ, lassoLoss X y lam βhat ≤ lassoLoss X y lam β
 
@@ -517,7 +616,7 @@ lemma isLassoSol_iff {n p : Type*} [Fintype n] [Fintype p]
   Iff.rfl
 
 /-- Finset of nonzero coordinates `{j | β j ≠ 0}`. -/
-noncomputable def nonzeroSupport {p : Type*} [Fintype p] (β : p → ℝ) : Finset p :=
+@[expose] noncomputable def nonzeroSupport {p : Type*} [Fintype p] (β : p → ℝ) : Finset p :=
   let _ := Classical.propDecidable
   Finset.univ.filter (fun j ↦ β j ≠ 0)
 
@@ -536,7 +635,7 @@ lemma mem_nonzeroSupport_iff {p : Type*} [Fintype p] {β : p → ℝ} {j : p} :
   simp [nonzeroSupport]
 
 /-- Optimal solution predicate for box-constrained lasso on `[ℓ, u]`. -/
-def IsBoxLassoSol {n p : Type*} [Fintype n] [Fintype p]
+@[expose] def IsBoxLassoSol {n p : Type*} [Fintype n] [Fintype p]
     (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u : p → ℝ) (lam : ℝ) (βhat : p → ℝ) : Prop :=
   (ℓ ≤ βhat ∧ βhat ≤ u) ∧ ∀ β : p → ℝ, ℓ ≤ β → β ≤ u → lassoLoss X y lam βhat ≤ lassoLoss X y lam β
 
@@ -558,7 +657,7 @@ lemma isBoxLassoSol_iff {n p : Type*} [Fintype n] [Fintype p]
   Iff.rfl
 
 /-- Finset of nonzero, strictly interior coordinates `{j | β j ≠ 0 ∧ ℓ j < β j ∧ β j < u j}`. -/
-noncomputable def boxLassoInteriorSupport {p : Type*} [Fintype p]
+@[expose] noncomputable def boxLassoInteriorSupport {p : Type*} [Fintype p]
     (ℓ u β : p → ℝ) : Finset p :=
   let _ := Classical.propDecidable
   Finset.univ.filter (fun j ↦ β j ≠ 0 ∧ ℓ j < β j ∧ β j < u j)
@@ -584,7 +683,7 @@ end SparseModels
 section CoordinateDescent
 
 /-- Gradient `-Xᵀ *ᵥ (y - X *ᵥ β)` of `leastSquaresLoss X y` at `β`. -/
-def bvlsGrad {n p : Type*} [Fintype n] [Fintype p]
+@[expose] def bvlsGrad {n p : Type*} [Fintype n] [Fintype p]
     (X : Matrix n p ℝ) (y : n → ℝ) (β : p → ℝ) : p → ℝ :=
   -(Xᵀ *ᵥ (y - X *ᵥ β))
 
@@ -602,7 +701,7 @@ lemma bvlsGrad_apply {n p : Type*} [Fintype n] [Fintype p]
   simp [bvlsGrad, Matrix.mulVec, dotProduct]
 
 /-- KKT violation `(∂ᵢ f(β))₋ 𝟙_{βᵢ < uᵢ} + (∂ᵢ f(β))₊ 𝟙_{βᵢ > ℓᵢ}` for coordinate `i`. -/
-noncomputable def bvlsViolation {n p : Type*} [Fintype n] [Fintype p]
+@[expose] noncomputable def bvlsViolation {n p : Type*} [Fintype n] [Fintype p]
     (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u β : p → ℝ) (i : p) : ℝ :=
   let _ := Classical.propDecidable
   (if β i < u i then max (-bvlsGrad X y β i) 0 else 0) +
@@ -639,7 +738,7 @@ lemma bvlsViolation_eq_zero_iff {n p : Type*} [Fintype n] [Fintype p]
     simp [h1, h2]
 
 /-- Vertex initialization `β₀ i = if |ℓ i| < |u i| then ℓ i else u i` for BVLS. -/
-noncomputable def bvlsInit {p : Type*} (ℓ u : p → ℝ) : p → ℝ :=
+@[expose] noncomputable def bvlsInit {p : Type*} (ℓ u : p → ℝ) : p → ℝ :=
   fun i ↦ if |ℓ i| < |u i| then ℓ i else u i
 
 /-- Definitional equality for `bvlsInit`. -/
@@ -655,7 +754,7 @@ lemma bvlsInit_apply {p : Type*} (ℓ u : p → ℝ) (i : p) :
 
 /-- Exact single-coordinate BVLS update minimizing
 `t ↦ leastSquaresLoss X y (Function.update β k t)` over `t ∈ [ℓ k, u k]`. -/
-noncomputable def bvlsCoordUpdate {n p : Type*} [Fintype n] [Fintype p]
+@[expose] noncomputable def bvlsCoordUpdate {n p : Type*} [Fintype n] [Fintype p]
     (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u β : p → ℝ) (k : p) : ℝ :=
   let d := ∑ i : n, X i k ^ 2
   if d = 0 then ℓ k else max (ℓ k) (min (u k) (β k - bvlsGrad X y β k / d))
@@ -676,6 +775,194 @@ lemma bvlsCoordUpdate_apply {n p : Type*} [Fintype n] [Fintype p]
       let d := ∑ i : n, X i k ^ 2
       if d = 0 then ℓ k else max (ℓ k) (min (u k) (β k - bvlsGrad X y β k / d)) :=
   rfl
+
+/-- Extended-real absolute value `max x (-x)` on `EReal` (`|±∞| = ⊤`, `|(r : EReal)| = |r|`). -/
+@[expose] noncomputable def erealAbs (x : EReal) : EReal :=
+  max x (-x)
+
+/-- Definitional equality for `erealAbs`. -/
+lemma erealAbs_def (x : EReal) : erealAbs x = max x (-x) :=
+  rfl
+
+/-- Evaluation of `erealAbs` on finite reals. -/
+@[simp, grind =]
+lemma erealAbs_coe (r : ℝ) : erealAbs (r : EReal) = ((|r| : ℝ) : EReal) := by
+  rw [erealAbs, ← EReal.coe_neg]
+  rcases le_total 0 r with hr | hr
+  · rw [abs_of_nonneg hr, max_eq_left (EReal.coe_le_coe_iff.mpr (by linarith))]
+  · rw [abs_of_nonpos hr, max_eq_right (EReal.coe_le_coe_iff.mpr (by linarith))]
+
+/-- Evaluation of `erealAbs ⊥`. -/
+@[simp, grind =]
+lemma erealAbs_bot : erealAbs ⊥ = ⊤ := by
+  simp [erealAbs]
+
+/-- Evaluation of `erealAbs ⊤`. -/
+@[simp, grind =]
+lemma erealAbs_top : erealAbs ⊤ = ⊤ := by
+  simp [erealAbs]
+
+/-- Every extended-real absolute value `erealAbs x` is nonnegative. -/
+lemma erealAbs_nonneg (x : EReal) : 0 ≤ erealAbs x := by
+  induction x with
+  | bot => simp
+  | top => simp
+  | coe r => simp [abs_nonneg]
+
+/-- `erealAbs x < ⊤` holds if and only if `x` is finite (`x ≠ ⊥ ∧ x ≠ ⊤`). -/
+@[simp, grind =]
+lemma erealAbs_lt_top_iff {x : EReal} : erealAbs x < ⊤ ↔ x ≠ ⊥ ∧ x ≠ ⊤ := by
+  induction x with
+  | bot => simp
+  | top => simp
+  | coe r => simp [EReal.coe_lt_top]
+
+/-- Extended-real KKT violation `(∂ᵢ f(β))₋ 𝟙_{βᵢ < uᵢ} + (∂ᵢ f(β))₊ 𝟙_{βᵢ > ℓᵢ}` for
+`ℓ, u : p → EReal` (`ℝ̄^p`). -/
+@[expose] noncomputable def extBvlsViolation {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u : p → EReal) (β : p → ℝ) (i : p) : ℝ :=
+  let _ := Classical.propDecidable
+  (if (β i : EReal) < u i then max (-bvlsGrad X y β i) 0 else 0) +
+    (if ℓ i < (β i : EReal) then max (bvlsGrad X y β i) 0 else 0)
+
+/-- Definitional equality for `extBvlsViolation`. -/
+lemma extBvlsViolation_def {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u : p → EReal) (β : p → ℝ) (i : p) :
+    extBvlsViolation X y ℓ u β i =
+      let _ := Classical.propDecidable
+      (if (β i : EReal) < u i then max (-bvlsGrad X y β i) 0 else 0) +
+        (if ℓ i < (β i : EReal) then max (bvlsGrad X y β i) 0 else 0) :=
+  rfl
+
+/-- Every extended-real coordinate KKT violation `extBvlsViolation X y ℓ u β i` is nonnegative. -/
+lemma extBvlsViolation_nonneg {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u : p → EReal) (β : p → ℝ) (i : p) :
+    0 ≤ extBvlsViolation X y ℓ u β i := by
+  classical
+  dsimp only [extBvlsViolation]
+  split_ifs <;> positivity
+
+/-- Vanishing of `extBvlsViolation X y ℓ u β i` is equivalent to the directional dual-feasibility
+conditions at coordinate `i` for extended-real bounds `ℓ, u : p → EReal`. -/
+@[simp, grind =]
+lemma extBvlsViolation_eq_zero_iff {n p : Type*} [Fintype n] [Fintype p]
+    {X : Matrix n p ℝ} {y : n → ℝ} {ℓ u : p → EReal} {β : p → ℝ} {i : p} :
+    extBvlsViolation X y ℓ u β i = 0 ↔
+      ((β i : EReal) < u i → 0 ≤ bvlsGrad X y β i) ∧
+        (ℓ i < (β i : EReal) → bvlsGrad X y β i ≤ 0) := by
+  classical
+  rw [extBvlsViolation_def, add_eq_zero_iff_of_nonneg (by split_ifs <;> positivity)
+    (by split_ifs <;> positivity)]
+  by_cases h1 : (β i : EReal) < u i <;> by_cases h2 : ℓ i < (β i : EReal) <;>
+    simp [h1, h2]
+
+/-- Finite-bound specialization for `extBvlsViolation`. -/
+@[simp]
+lemma extBvlsViolation_coe {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u β : p → ℝ) (i : p) :
+    extBvlsViolation X y (fun j ↦ (ℓ j : EReal)) (fun j ↦ (u j : EReal)) β i =
+      bvlsViolation X y ℓ u β i := by
+  simp [extBvlsViolation_def, bvlsViolation_def, EReal.coe_lt_coe_iff]
+
+/-- NNLS specialization for `extBvlsViolation` (`ℓ = 0, u = ⊤`). -/
+@[simp]
+lemma extBvlsViolation_nnls {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) (β : p → ℝ) (i : p) :
+    extBvlsViolation X y 0 (fun _ ↦ ⊤) β i =
+      max (-bvlsGrad X y β i) 0 + (if 0 < β i then max (bvlsGrad X y β i) 0 else 0) := by
+  simp [extBvlsViolation_def, EReal.coe_lt_top]
+
+/-- Extended-real BVLS vertex initialization on `[ℓ, u] ⊆ ℝ̄^p`: selects `ℓ i` when
+`erealAbs (ℓ i) < erealAbs (u i)`, `u i` otherwise when at least one bound is finite, and `0` on
+unconstrained coordinates `(ℓ i = ⊥ ∧ u i = ⊤)`. -/
+@[expose] noncomputable def extBvlsInit {p : Type*} (ℓ u : p → EReal) : p → ℝ :=
+  fun i ↦
+    if ℓ i = ⊥ ∧ u i = ⊤ then 0
+    else if erealAbs (ℓ i) < erealAbs (u i) then (ℓ i).toReal
+    else (u i).toReal
+
+/-- Definitional equality for `extBvlsInit`. -/
+lemma extBvlsInit_def {p : Type*} (ℓ u : p → EReal) :
+    extBvlsInit ℓ u =
+      fun i ↦
+        if ℓ i = ⊥ ∧ u i = ⊤ then 0
+        else if erealAbs (ℓ i) < erealAbs (u i) then (ℓ i).toReal
+        else (u i).toReal :=
+  rfl
+
+/-- Coordinate evaluation of `extBvlsInit`. -/
+@[simp, grind =]
+lemma extBvlsInit_apply {p : Type*} (ℓ u : p → EReal) (i : p) :
+    extBvlsInit ℓ u i =
+      if ℓ i = ⊥ ∧ u i = ⊤ then 0
+      else if erealAbs (ℓ i) < erealAbs (u i) then (ℓ i).toReal
+      else (u i).toReal :=
+  rfl
+
+/-- Finite-bound specialization for `extBvlsInit`. -/
+@[simp]
+lemma extBvlsInit_coe {p : Type*} (ℓ u : p → ℝ) :
+    extBvlsInit (fun i ↦ (ℓ i : EReal)) (fun i ↦ (u i : EReal)) = bvlsInit ℓ u := by
+  ext i
+  simp [extBvlsInit_apply, bvlsInit_apply]
+
+/-- NNLS specialization for `extBvlsInit` (`ℓ = 0, u = ⊤`). -/
+@[simp]
+lemma extBvlsInit_nnls {p : Type*} :
+    extBvlsInit (0 : p → EReal) (fun _ ↦ ⊤) = 0 := by
+  ext i
+  simp [extBvlsInit_apply]
+
+/-- Exact single-coordinate extended-real BVLS update minimizing
+`t ↦ leastSquaresLoss X y (Function.update β k t)` over
+`{t : ℝ | ℓ k ≤ (t : EReal) ∧ (t : EReal) ≤ u k}`. -/
+@[expose] noncomputable def extBvlsCoordUpdate {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u : p → EReal) (β : p → ℝ) (k : p) : ℝ :=
+  let d := ∑ i : n, X i k ^ 2
+  let s : ℝ := if d = 0 then 0 else β k - bvlsGrad X y β k / d
+  (max (ℓ k) (min (u k) (s : EReal))).toReal
+
+/-- Definitional equality for `extBvlsCoordUpdate`. -/
+lemma extBvlsCoordUpdate_def {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u : p → EReal) (β : p → ℝ) (k : p) :
+    extBvlsCoordUpdate X y ℓ u β k =
+      let d := ∑ i : n, X i k ^ 2
+      let s : ℝ := if d = 0 then 0 else β k - bvlsGrad X y β k / d
+      (max (ℓ k) (min (u k) (s : EReal))).toReal :=
+  rfl
+
+/-- Evaluation lemma for `extBvlsCoordUpdate`. -/
+@[simp, grind =]
+lemma extBvlsCoordUpdate_apply {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u : p → EReal) (β : p → ℝ) (k : p) :
+    extBvlsCoordUpdate X y ℓ u β k =
+      let d := ∑ i : n, X i k ^ 2
+      let s : ℝ := if d = 0 then 0 else β k - bvlsGrad X y β k / d
+      (max (ℓ k) (min (u k) (s : EReal))).toReal :=
+  rfl
+
+/-- Finite-bound specialization for `extBvlsCoordUpdate` when column `k` is nonzero. -/
+lemma extBvlsCoordUpdate_coe_of_ne_zero {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) (ℓ u β : p → ℝ) (k : p)
+    (hd : ∑ i : n, X i k ^ 2 ≠ 0) :
+    extBvlsCoordUpdate X y (fun i ↦ (ℓ i : EReal)) (fun i ↦ (u i : EReal)) β k =
+      bvlsCoordUpdate X y ℓ u β k := by
+  rw [extBvlsCoordUpdate_apply, bvlsCoordUpdate_apply]
+  dsimp only
+  rw [ite_eq_right_iff.mpr fun h ↦ absurd h hd, ite_eq_right_iff.mpr fun h ↦ absurd h hd]
+  rw [← EReal.coe_strictMono.monotone.map_min, ← EReal.coe_strictMono.monotone.map_max,
+    EReal.toReal_coe]
+
+/-- NNLS specialization for `extBvlsCoordUpdate` (`ℓ = 0, u = ⊤`) when column `k` is nonzero. -/
+lemma extBvlsCoordUpdate_nnls_of_ne_zero {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) (β : p → ℝ) (k : p)
+    (hd : ∑ i : n, X i k ^ 2 ≠ 0) :
+    extBvlsCoordUpdate X y 0 (fun _ ↦ ⊤) β k =
+      max 0 (β k - bvlsGrad X y β k / ∑ i : n, X i k ^ 2) := by
+  rw [extBvlsCoordUpdate_apply]
+  dsimp only
+  rw [ite_eq_right_iff.mpr fun h ↦ absurd h hd, Pi.zero_apply, min_eq_right (le_top),
+    ← EReal.coe_zero, ← EReal.coe_strictMono.monotone.map_max, EReal.toReal_coe]
 
 end CoordinateDescent
 

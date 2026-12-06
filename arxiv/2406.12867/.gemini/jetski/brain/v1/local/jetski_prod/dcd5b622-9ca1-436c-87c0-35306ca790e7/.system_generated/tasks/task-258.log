@@ -1,0 +1,50 @@
+✔ [41/72] Built Batteries.Tactic.Lint:c.o (170ms)
+✔ [42/72] Built Batteries.Tactic.Unreachable:c.o (184ms)
+✔ [43/72] Built Batteries.Lean.TagAttribute:c.o (131ms)
+✔ [48/72] Built Batteries.Util.LibraryNote:c.o (355ms)
+✔ [49/72] Built Batteries.Linter:c.o (124ms)
+✔ [52/72] Built Batteries.Tactic.Basic:c.o (136ms)
+✔ [53/72] Built Batteries.Tactic.Lint.TypeClass:c.o (569ms)
+✔ [54/72] Built Batteries.Lean.AttributeExtra:c.o (421ms)
+✔ [55/72] Built Batteries.Classes.Order:c.o (147ms)
+✔ [56/72] Built Batteries.Data.UInt:c.o (154ms)
+✔ [57/72] Built Batteries.Tactic.Init:c.o (506ms)
+✔ [58/72] Built Batteries.CodeAction.Deprecated:c.o (714ms)
+✔ [59/72] Built Batteries.Tactic.SeqFocus:c.o (554ms)
+✔ [60/72] Built Batteries.Tactic.Lint.Misc:c.o (830ms)
+✔ [61/72] Built Batteries.Linter.UnnecessarySeqFocus:c.o (807ms)
+✔ [62/72] Built Batteries.Tactic.Lint.Basic:c.o (1.2s)
+✔ [63/72] Built Batteries.Linter.UnreachableTactic:c.o (1.1s)
+✔ [64/72] Built Batteries.Data.Array.Basic:c.o (902ms)
+✔ [65/72] Built Batteries.Tactic.Lint.Simp:c.o (1.6s)
+✔ [66/72] Built Batteries.Tactic.Lint.Frontend:c.o (2.6s)
+✔ [67/72] Built Batteries.Tactic.Alias:c.o (2.5s)
+✔ [68/72] Built runLinter (2.4s)
+✔ [70/72] Built Batteries.Util.ProofWanted:c.o (3.5s)
+✔ [71/72] Built runLinter:c.o (2.4s)
+✔ [72/72] Built runLinter:exe (1.7s)
+[«arxiv-2406-12867»/Papers_arxiv_2406_12867:default] Axiom audit: 5711 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.RepresentationTheory.NicholsAlgebra.PBWBasis.0.PaperLib.NicholsAlgebra.kharchenko_heckenberger_pbw_basis.megatheoremAx, propext, _private.PaperLib.RepresentationTheory.NicholsAlgebra.HeckenbergerClassification.0.PaperLib.NicholsAlgebra.GeneralizedDynkinDiagram.heckenberger_rankThree_isArithmetic_iff.megatheoremAx]
+-- Found 11 errors in 2777 declarations (plus 2934 automatically generated ones) in «arxiv-2406-12867»/Papers_arxiv_2406_12867:default with 15 linters
+
+/- The `defsWithUnderscore` linter reports:
+FOUND definitions with an underscore in their name.
+This linter can be disabled with `@[nolint defsWithUnderscore]`. -/
+-- Papers.arxiv_2406_12867.Part2_Rank3
+/work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean:141:1: error: @Papers.arxiv_2406_12867.IsSeedT7_3 The definition `Papers.arxiv_2406_12867.IsSeedT7_3` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean:827:1: error: @Papers.arxiv_2406_12867.IsPrintedT7_2_3 The definition `Papers.arxiv_2406_12867.IsPrintedT7_2_3` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean:835:1: error: @Papers.arxiv_2406_12867.IsAnyT7_2_3 The definition `Papers.arxiv_2406_12867.IsAnyT7_2_3` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean:915:1: error: @Papers.arxiv_2406_12867.IsPrintedT7_3_3 The definition `Papers.arxiv_2406_12867.IsPrintedT7_3_3` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean:926:1: error: @Papers.arxiv_2406_12867.IsRepairedT7_3_3 The definition `Papers.arxiv_2406_12867.IsRepairedT7_3_3` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean:1140:1: error: @Papers.arxiv_2406_12867.IsPrintedT7_3_11 The definition `Papers.arxiv_2406_12867.IsPrintedT7_3_11` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean:1148:1: error: @Papers.arxiv_2406_12867.IsPrintedT7_3_12 The definition `Papers.arxiv_2406_12867.IsPrintedT7_3_12` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean:1158:1: error: @Papers.arxiv_2406_12867.IsRepairedT7_3_11 The definition `Papers.arxiv_2406_12867.IsRepairedT7_3_11` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean:1383:1: error: @Papers.arxiv_2406_12867.IsPrintedT7_1_6 The definition `Papers.arxiv_2406_12867.IsPrintedT7_1_6` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- Papers.arxiv_2406_12867.Part2_Rank3
+/work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean:938:1: error: @Papers.arxiv_2406_12867.braidedCartanInt_eq_neg_one_of_diag_neg_one✝ 1 unused argument:
+  argument 4: [CharZero K]
+/work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean:982:1: error: @Papers.arxiv_2406_12867.repaired_T7_3_3_isSection2GluedChain 1 unused argument:
+  argument 3: [CharZero K]

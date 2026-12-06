@@ -28,7 +28,7 @@ every statement discrepancy documented in `README.md#formalization-notes`:
     frame corollary (`main.tex` lines 404--406) since `OfFrame (Fin 3)` is a non-semisimple
     finite algebraic frame whose `⊥` Baer element fails to be a compact $z$-element.
   - `baerClosure_mid_fin3`, `not_isMultiplicativeNucleus_baerClosure_fin3`: refutes
-    `baerClosure a = ⊤ → a = ⊤` (`\label{lclk}`(3)) and the multiplicative-nucleus claim
+    `baerClosure a = ⊤ → a = ⊤` (Proposition 4.2(3)) and the multiplicative-nucleus claim
     (`main.tex` lines 574--580).
   - `maximal_isBaer_bot_fin3`, `not_isMaximal_bot_fin3`: refutes the maximal-Baer equivalence
     (`main.tex` lines 607--617), showing `⊥` is maximal among proper Baer elements of
@@ -36,13 +36,13 @@ every statement discrepancy documented in `README.md#formalization-notes`:
   - `baerElem_fin3_not_equiv`: shows `BaerElem (OfFrame (Fin 3))` has only two elements while
     `OfFrame (Fin 3)` has three, so `MulLatticeHom.id` does not factor through `BaerElem`.
 - **Two-element domain `OfFrame Bool`**:
-  - `top_isBaer_and_ne_bot_bool`: refutes the literal phrasing of Theorem `\label{cdbe}` ("no
+  - `top_isBaer_and_ne_bot_bool`: refutes the literal phrasing of Theorem 3.16 ("no
     non-zero Baer element") and its proof claim `a⊥⊥ = ⊥`.
 - **Semisimple coherent algebraic frame `OfFrame (TopologicalSpace.Opens BaerPt)`**:
   - `BaerPt`, `instTopologicalSpaceBaerPt`, `instIsCompactlyGeneratedMulOpensBaerPt`,
     `isSemisimple_opensBaerPt`, `natOpens`, `isBaer_natOpens`, `not_isZElement_natOpens`:
     a semisimple coherent algebraic frame whose non-compact Baer element `natOpens` fails to be
-    a $z$-element, refuting the uncompactified Theorem `\label{beiz}` (`main.tex` lines
+    a $z$-element, refuting the uncompactified Theorem 3.13 (`main.tex` lines
     390--402).
   - `ultrafilterHom`, `ultrafilterHom_surjective`, `not_sSup_preserving_ultrafilterHom`:
     a surjective multiplicative lattice homomorphism (preserving binary joins, binary meets, and
@@ -60,7 +60,7 @@ every statement discrepancy documented in `README.md#formalization-notes`:
 Corresponds to `README.md#formalization-notes` and `main.tex`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_11665
 
@@ -135,7 +135,7 @@ theorem not_isZElement_bot_fin3 : ¬ IsZElement (⊥ : OfFrame (Fin 3)) := by
   intro hz
   exact not_isCompactZElement_bot_fin3 fun a b _ _ hab hbx ↦ hz a b hab hbx
 
-/-- Counterexample for Proposition `\label{lclk}`(3) (lines 471--472): in `OfFrame (Fin 3)`,
+/-- Counterexample for Proposition 4.2(3) (lines 471--472): in `OfFrame (Fin 3)`,
 `⟨1⟩ ≠ ⊤` yet `baerClosure ⟨1⟩ = ⊤`. -/
 theorem baerClosure_mid_fin3 :
     baerClosure (⟨1⟩ : OfFrame (Fin 3)) = ⊤ ∧ (⟨1⟩ : OfFrame (Fin 3)) ≠ ⊤ := by
@@ -209,7 +209,7 @@ theorem baerElem_fin3_not_equiv : IsEmpty (BaerElem (OfFrame (Fin 3)) ≃ OfFram
   · exact absurd hx not_isBaer_mid_fin3
   · exact Or.inr (BaerElem.ext (by rw [BaerElem.coe_top]; rfl))
 
-/-- Counterexample for Theorem `\label{cdbe}` (lines 414--421): `OfFrame Bool` is a domain
+/-- Counterexample for Theorem 3.16 (lines 414--421): `OfFrame Bool` is a domain
 satisfying all standing assumptions, yet `⊤` is a nonzero Baer element with `ann (ann ⊤) ≠ ⊥`. -/
 theorem top_isBaer_and_ne_bot_bool :
     IsDomain (OfFrame Bool) ∧ IsBaer (⊤ : OfFrame Bool) ∧
@@ -532,7 +532,7 @@ theorem isBaer_natOpens : IsBaer natOpens := by
   rw [hann_ann_c]
   exact hle
 
-/-- Counterexample for uncompactified Theorem `\label{beiz}` (lines 390--402): in the semisimple
+/-- Counterexample for uncompactified Theorem 3.13 (lines 390--402): in the semisimple
 coherent algebraic frame `OfFrame (TopologicalSpace.Opens BaerPt)`, `natOpens` is a Baer
 element that is not a $z$-element. -/
 theorem not_isZElement_natOpens : ¬ IsZElement natOpens := by
@@ -706,7 +706,7 @@ lemma ext {x y : FourChain} (h : x.val = y.val) : x = y := by
   cases x; cases y; congr
 
 /-- Underlying bijection `FourChain ≃ Fin 4`. -/
-def equiv : FourChain ≃ Fin 4 where
+@[expose] def equiv : FourChain ≃ Fin 4 where
   toFun := FourChain.val
   invFun := FourChain.mk
   left_inv _ := rfl

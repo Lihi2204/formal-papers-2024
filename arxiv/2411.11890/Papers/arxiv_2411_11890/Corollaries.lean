@@ -10,23 +10,28 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_11890.Asymptotics
+public import PaperLib.NumberTheory.ArithmeticFunction.CohenRamanujan.DirichletSeries
+public import Papers.arxiv_2411_11890.Defs
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 
+import Papers.arxiv_2411_11890.Asymptotics
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 
 /-!
-# Divisor-Sum Correlation Application (`arXiv:2411.11890`, Corollary 3.1)
+# Divisor-Sum Correlation Application (`arXiv:2411.11890`, Corollary 3.4)
 
 This module proves the normalized power-divisor-sum correlation application of
 Chandran–Namboothiri (`arXiv:2411.11890`):
 
-- **Corollary 3.1**: `hasAbsConvCohenRamanujanExpansion_realPowerSigma_div_rpow`,
+- **Corollary 3.4**: `realPowerSigma_neg_one_eq_div_rpow`,
+  `hasAbsConvCohenRamanujanExpansion_realPowerSigma_div_rpow`,
   `tendsto_inv_mul_sum_sigma_div_rpow_mul_shift`, `isEquivalent_sum_sigma_div_rpow_mul_shift`,
   and the $s = 1$ specialization `tendsto_inv_mul_sum_sigma_div_rpow_mul_shift_one`, proving
   $\sum_{n \le N} \frac{\sigma_{as}(n)}{n^{as}} \frac{\sigma_{bs}(n + h)}{(n + h)^{bs}} \sim
   N \frac{\zeta(as + 1) \zeta(bs + 1)}{\zeta((a + b)s + 2)} \sigma_{-(a + b)s - 1}(h)$ for
-  $a, b > 1/2$, $s \ge 1$, and $h \ge 1$, alongside the $s = 2$ discrepancy check
-  `coro_3_1_claimed_constant_ne_actual_at_s_eq_two`.
+  $a, b > 1/2$, $s \ge 1$, and $h \ge 1$, alongside the $s = 2$ discrepancy checks
+  `coro_3_4_claimed_constant_ne_actual_at_s_eq_two` and
+  `not_isEquivalent_coro_3_4_claimed_at_s_eq_two`.
 -/
 
 public section
@@ -36,9 +41,9 @@ namespace Papers.arxiv_2411_11890
 open Filter Finset PaperLib
 open scoped Topology Asymptotics
 
-/-! ### Corollary 3.1: Shifted Correlation of Normalized Power-Divisor Sums -/
+/-! ### Corollary 3.4: Shifted Correlation of Normalized Power-Divisor Sums -/
 
-section Corollary31
+section Corollary34
 
 private lemma isEquivalent_of_tendsto_inv_mul {a : ℕ → ℂ} {limVal : ℂ}
     (ht : Tendsto (fun N : ℕ ↦ ((N : ℂ))⁻¹ * a N) atTop (𝓝 limVal)) (hlim : limVal ≠ 0) :
@@ -60,6 +65,39 @@ private lemma summable_pnat_rpow_neg {α : ℝ} (hα : 1 < α) :
       rw [Real.rpow_neg (Nat.cast_nonneg n), inv_eq_one_div, one_div]
   exact h1.comp_injective PNat.coe_injective
 
+/-- For every $n \ge 1$ and $u \in \mathbb{R}$,
+$\sigma_{-u, 1}^{\mathbb{R}}(n) = \frac{\sigma_u(n)}{n^u} =
+\frac{1}{n^u} \sum_{d \mid n} d^u$. -/
+theorem realPowerSigma_neg_one_eq_div_rpow {u : ℝ} {n : ℕ} (hn : 1 ≤ n) :
+    ArithmeticFunction.realPowerSigma (-u) 1 n =
+      (∑ d ∈ n.divisors, (d : ℝ) ^ u) / (n : ℝ) ^ u := by
+  have hn0 : n ≠ 0 := by omega
+  have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
+  rw [ArithmeticFunction.realPowerSigma_apply, Nat.powDivisors_one_left]
+  simp only [pow_one]
+  rw [Finset.sum_div]
+  refine Finset.sum_bij (fun d _ ↦ n / d) ?_ ?_ ?_ ?_
+  · intro d hd
+    exact Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd (Nat.dvd_of_mem_divisors hd), hn0⟩
+  · intro d₁ hd₁ d₂ hd₂ heq
+    have h1 := Nat.mul_div_cancel' (Nat.dvd_of_mem_divisors hd₁)
+    have h2 := Nat.mul_div_cancel' (Nat.dvd_of_mem_divisors hd₂)
+    have hpos : 0 < n / d₁ := Nat.div_pos (Nat.le_of_dvd hn (Nat.dvd_of_mem_divisors hd₁))
+      (Nat.pos_of_mem_divisors hd₁)
+    rw [heq] at h1
+    nlinarith
+  · intro d hd
+    exact ⟨n / d, Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd (Nat.dvd_of_mem_divisors hd), hn0⟩,
+      Nat.div_div_self (Nat.dvd_of_mem_divisors hd) hn0⟩
+  · intro d hd
+    have hd_pos : (0 : ℝ) < (d : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_mem_divisors hd)
+    have hmul : (d : ℝ) * ((n / d : ℕ) : ℝ) = (n : ℝ) := by
+      exact_mod_cast Nat.mul_div_cancel' (Nat.dvd_of_mem_divisors hd)
+    have hdiv_eq : ((n / d : ℕ) : ℝ) = (n : ℝ) / (d : ℝ) := by
+      rw [← hmul, mul_div_cancel_left₀ _ hd_pos.ne']
+    rw [hdiv_eq, Real.div_rpow hn_pos.le hd_pos.le, Real.rpow_neg hd_pos.le, inv_eq_one_div]
+    field_simp [(Real.rpow_pos_of_pos hd_pos u).ne', (Real.rpow_pos_of_pos hn_pos u).ne']
+
 /-- For $u > 0$, the normalized divisor sum $\sigma_{-u}(n) = \sigma_u(n) / n^u$ admits an
 absolutely convergent $s = 1$ Ramanujan expansion with coefficients
 $\widehat{f}(r) = \zeta(u + 1) / r^{u + 1}$. -/
@@ -68,6 +106,7 @@ theorem hasAbsConvCohenRamanujanExpansion_realPowerSigma_div_rpow {u : ℝ} (hu 
       (fun n ↦ (ArithmeticFunction.realPowerSigma (-u) 1 n : ℂ))
       (fun r ↦ if r = 0 then 0 else
         riemannZeta (((u + 1 : ℝ) : ℂ)) / ((r : ℂ) ^ (((u + 1 : ℝ) : ℂ)))) := by
+  rw [hasAbsConvCohenRamanujanExpansion_def]
   intro n hn
   have htsum := Complex.tsum_cohenRamanujanSum_div_rpow le_rfl hn hu
   simp only [Nat.cast_one, mul_one] at htsum
@@ -98,7 +137,6 @@ theorem hasAbsConvCohenRamanujanExpansion_realPowerSigma_div_rpow {u : ℝ} (hu 
       _ = (‖riemannZeta (((u + 1 : ℝ) : ℂ))‖ *
             (ArithmeticFunction.powerSigma 1 1 n : ℝ)) * ((r : ℕ) : ℝ) ^ (-(u + 1)) := by ring
   refine ⟨hsummable, ?_⟩
-  dsimp only
   rw [htsum, ← tsum_mul_left]
   refine tsum_congr fun r ↦ ?_
   have hr0 : (r : ℕ) ≠ 0 := r.ne_zero
@@ -285,7 +323,7 @@ private lemma summable_double_sigma_coeff {u v : ℝ} (hu : 1 / 2 < u) (hv : 1 /
           ((‖riemannZeta (((v + 1 : ℝ) : ℂ))‖ * C₂) * ((p.2 : ℕ) : ℝ) ^ (-(v + 1 / 2 - δ₂))) := by
         rw [← heq1, ← heq2]
 
-/-- **Corollary 3.1 (general $s \ge 1$, mean-value formula)**: for $a, b > 1/2$, $s \ge 1$, and
+/-- **Corollary 3.4 (general $s \ge 1$, mean-value formula)**: for $a, b > 1/2$, $s \ge 1$, and
 $h \ge 1$,
 $\lim_{N \to \infty} \frac{1}{N} \sum_{n=1}^N \frac{\sigma_{as}(n)}{n^{as}}
 \frac{\sigma_{bs}(n + h)}{(n + h)^{bs}} =
@@ -369,7 +407,7 @@ theorem tendsto_inv_mul_sum_sigma_div_rpow_mul_shift {a b : ℝ} (ha : 1 / 2 < a
     conv_lhs => rw [hmul_div, mul_assoc]
   rwa [h_id] at ht
 
-/-- **Corollary 3.1 (general $s \ge 1$, asymptotic equivalence)**: for $a, b > 1/2$, $s \ge 1$,
+/-- **Corollary 3.4 (general $s \ge 1$, asymptotic equivalence)**: for $a, b > 1/2$, $s \ge 1$,
 and $h \ge 1$,
 $\sum_{n=1}^N \frac{\sigma_{as}(n)}{n^{as}} \frac{\sigma_{bs}(n + h)}{(n + h)^{bs}} \sim
 N \frac{\zeta(as + 1) \zeta(bs + 1)}{\zeta((a + b)s + 2)} \sigma_{-(a + b)s - 1}(h)$. -/
@@ -408,7 +446,7 @@ theorem isEquivalent_sum_sigma_div_rpow_mul_shift {a b : ℝ} (ha : 1 / 2 < a) (
   exact isEquivalent_of_tendsto_inv_mul
     (tendsto_inv_mul_sum_sigma_div_rpow_mul_shift ha hb hs hh) hlim
 
-/-- **Corollary 3.1 ($s = 1$ specialization)**: for $a, b > 1/2$ and $h \ge 1$,
+/-- **Corollary 3.4 ($s = 1$ specialization)**: for $a, b > 1/2$ and $h \ge 1$,
 $\lim_{N \to \infty} \frac{1}{N} \sum_{n=1}^N \frac{\sigma_a(n)}{n^a}
 \frac{\sigma_b(n + h)}{(n + h)^b} =
 \frac{\zeta(a + 1) \zeta(b + 1)}{\zeta(a + b + 2)} \sigma_{-(a + b + 1)}(h)$. -/
@@ -536,9 +574,9 @@ private lemma riemannZeta_natCast_re_le {m : ℕ} (hm : 2 ≤ m) :
   exact hsum_F.trans ((hdyadic K).trans hsum_K)
 
 /-- Counterexample showing that at $s = 2$, $a = 2$, $b = 2$, $h = 1 = 1^2 \cdot 1$, the true
-asymptotic limit $\frac{\zeta(5)^2}{\zeta(10)} \sigma_{-9}(1)$ in Corollary 3.1 differs from the
+asymptotic limit $\frac{\zeta(5)^2}{\zeta(10)} \sigma_{-9}(1)$ in Corollary 3.4 differs from the
 paper's claimed constant $\frac{\zeta(3)^2}{\zeta(6)} \sigma_{-10}(1)$. -/
-theorem coro_3_1_claimed_constant_ne_actual_at_s_eq_two :
+theorem coro_3_4_claimed_constant_ne_actual_at_s_eq_two :
     (riemannZeta (((2 * (2 : ℝ) + 1 : ℝ) : ℂ)) * riemannZeta (((2 * (2 : ℝ) + 1 : ℝ) : ℂ)) /
         riemannZeta ((((2 + 2) * (2 : ℝ) + 2 : ℝ) : ℂ))) *
       (ArithmeticFunction.realPowerSigma (-((2 + 2) * (2 : ℝ) + 1)) 1 1 : ℂ) ≠
@@ -602,6 +640,73 @@ theorem coro_3_1_claimed_constant_ne_actual_at_s_eq_two :
           div_lt_div_of_pos_right hnum hz6_pos
   linarith
 
-end Corollary31
+/-- Compatibility alias for `coro_3_4_claimed_constant_ne_actual_at_s_eq_two` (preserving the
+earlier `Corollary 3.1` identifier). -/
+theorem coro_3_1_claimed_constant_ne_actual_at_s_eq_two :
+    (riemannZeta (((2 * (2 : ℝ) + 1 : ℝ) : ℂ)) * riemannZeta (((2 * (2 : ℝ) + 1 : ℝ) : ℂ)) /
+        riemannZeta ((((2 + 2) * (2 : ℝ) + 2 : ℝ) : ℂ))) *
+      (ArithmeticFunction.realPowerSigma (-((2 + 2) * (2 : ℝ) + 1)) 1 1 : ℂ) ≠
+    (riemannZeta (((2 + 1 : ℝ) : ℂ)) * riemannZeta (((2 + 1 : ℝ) : ℂ)) /
+        riemannZeta (((2 + 2 + 2 : ℝ) : ℂ))) *
+      (ArithmeticFunction.realPowerSigma (-((2 + 2 + 1) * (2 : ℝ))) 1 1 : ℂ) :=
+  coro_3_4_claimed_constant_ne_actual_at_s_eq_two
+
+/-- Direct refutation of the literal printed asymptotic in Corollary 3.4 at $a = 2$, $b = 2$,
+$s = 2$, and $h = 1 = 1^2 \cdot 1$ ($m = 1$, $k = 1$). -/
+theorem not_isEquivalent_coro_3_4_claimed_at_s_eq_two :
+    ¬((fun N : ℕ ↦ ∑ n ∈ Finset.Icc 1 N,
+        (ArithmeticFunction.realPowerSigma (-(2 * (2 : ℝ))) 1 n : ℂ) *
+          (ArithmeticFunction.realPowerSigma (-(2 * (2 : ℝ))) 1 (n + 1) : ℂ)) ~[atTop]
+      (fun N : ℕ ↦ (N : ℂ) *
+        ((riemannZeta (((2 + 1 : ℝ) : ℂ)) * riemannZeta (((2 + 1 : ℝ) : ℂ)) /
+            riemannZeta (((2 + 2 + 2 : ℝ) : ℂ))) *
+          (ArithmeticFunction.realPowerSigma (-((2 + 2 + 1) * (2 : ℝ))) 1 1 : ℂ)))) := by
+  intro heq
+  set claimed : ℂ :=
+    (riemannZeta (((2 + 1 : ℝ) : ℂ)) * riemannZeta (((2 + 1 : ℝ) : ℂ)) /
+        riemannZeta (((2 + 2 + 2 : ℝ) : ℂ))) *
+      (ArithmeticFunction.realPowerSigma (-((2 + 2 + 1) * (2 : ℝ))) 1 1 : ℂ)
+  have ht_actual := tendsto_inv_mul_sum_sigma_div_rpow_mul_shift
+    (a := 2) (b := 2) (by norm_num) (by norm_num) (s := 2) (h := 1) (by decide) (by decide)
+  have hclaimed_ne : claimed ≠ 0 := by
+    have hsig1 : ArithmeticFunction.realPowerSigma (-((2 + 2 + 1) * (2 : ℝ))) 1 1 = 1 := by
+      simp [ArithmeticFunction.realPowerSigma_apply]
+    have h3 : (((2 + 1 : ℝ) : ℂ)) = ((3 : ℕ) : ℂ) := by norm_num
+    have h6 : (((2 + 2 + 2 : ℝ) : ℂ)) = ((6 : ℕ) : ℂ) := by norm_num
+    dsimp only [claimed]
+    rw [hsig1, h3, h6, Complex.ofReal_one, mul_one]
+    have hz3 : riemannZeta ((3 : ℕ) : ℂ) ≠ 0 :=
+      riemannZeta_ne_zero_of_one_lt_re (by norm_num)
+    have hz6 : riemannZeta ((6 : ℕ) : ℂ) ≠ 0 :=
+      riemannZeta_ne_zero_of_one_lt_re (by norm_num)
+    exact div_ne_zero (mul_ne_zero hz3 hz3) hz6
+  have ht_one : Tendsto (fun N : ℕ ↦
+      (∑ n ∈ Finset.Icc 1 N,
+        (ArithmeticFunction.realPowerSigma (-(2 * (2 : ℝ))) 1 n : ℂ) *
+          (ArithmeticFunction.realPowerSigma (-(2 * (2 : ℝ))) 1 (n + 1) : ℂ)) /
+        ((N : ℂ) * claimed)) atTop (𝓝 1) := by
+    have hzero := heq.isLittleO.tendsto_div_nhds_zero.add_const (1 : ℂ)
+    rw [zero_add] at hzero
+    refine hzero.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with N hN
+    have hN0 : ((N : ℂ)) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    dsimp only [Pi.sub_apply]
+    field_simp [hN0, hclaimed_ne]
+    ring
+  have ht_claimed : Tendsto (fun N : ℕ ↦ ((N : ℂ))⁻¹ *
+      ∑ n ∈ Finset.Icc 1 N,
+        (ArithmeticFunction.realPowerSigma (-(2 * (2 : ℝ))) 1 n : ℂ) *
+          (ArithmeticFunction.realPowerSigma (-(2 * (2 : ℝ))) 1 (n + 1) : ℂ))
+      atTop (𝓝 claimed) := by
+    have hmul := ht_one.mul_const claimed
+    rw [one_mul] at hmul
+    refine hmul.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with N hN
+    have hN0 : ((N : ℂ)) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    field_simp [hN0, hclaimed_ne]
+  exact coro_3_4_claimed_constant_ne_actual_at_s_eq_two
+    (tendsto_nhds_unique ht_actual ht_claimed)
+
+end Corollary34
 
 end Papers.arxiv_2411_11890

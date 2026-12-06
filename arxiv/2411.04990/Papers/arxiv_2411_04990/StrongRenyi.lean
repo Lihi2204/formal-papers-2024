@@ -30,8 +30,8 @@ import TauCeti.Geometry.Euclidean.Circle
 /-!
 # Polar Reduction, Strong Rényi Metastability, and Expected Center Counts
 
-Two-dimensional polar-coordinate reduction of causal self-attention (`\eqref{eqn:csa-2d}`),
-metastable stationarity of strong Rényi centers (`Lemma \ref{lemma:meta}` and its parameter
+Two-dimensional polar-coordinate reduction of causal self-attention (`Eq. (CSA-2d)`),
+metastable stationarity of strong Rényi centers (`Lemma 2` and its parameter
 remark), and the expected number of strong Rényi parking centers for general i.i.d. spherical
 sequences and uniform laws in dimensions two and three (Appendix D.4) from Karagodin, Polyanskiy,
 and Rigollet (`arXiv:2411.04990v1`).
@@ -55,10 +55,10 @@ and Rigollet (`arXiv:2411.04990v1`).
   `Papers.«arxiv-2411.04990».lintegral_strongRenyiCount_finrank_three`,
   `Papers.«arxiv-2411.04990».strongRenyi_dim_three_counterexample`.
 
-## Source correspondence & errata
+## Source correspondence
 
-Corresponds to Section 5 (`\eqref{eqn:csa-2d}`, lines 570–584), Section 5.1 & Appendix C.1
-(`Lemma \ref{lemma:meta}` and Remark, lines 634–691, 1467–1519), and Appendix D.4 (lines
+Corresponds to Section 5 (`Eq. (CSA-2d)`, lines 570–584), Section 5.1 & Appendix C.1
+(`Lemma 2` and Remark, lines 634–691, 1467–1519), and Appendix D.4 (lines
 1816–1842) of `main_arxiv.tex`. In Appendix D.4 (line 1822), the
 $d = 3$ inverse cap measure is written $(3\sin^2(\delta/2))^{-1}$; since
 $\sigma^2(B_\delta) = \sin^2(\delta/2)$, the exact value is $(\sin^2(\delta/2))^{-1}$
@@ -73,7 +73,7 @@ namespace Papers.arxiv_2411_04990
 open MeasureTheory Metric ProbabilityTheory Real Set Filter Topology
 open scoped BigOperators ENNReal InnerProductSpace NNReal
 
-/-! ### Section 1: 2D Polar Coordinate Reduction (`\eqref{eqn:csa-2d}`) -/
+/-! ### Section 1: 2D Polar Coordinate Reduction (`Eq. (CSA-2d)`) -/
 
 section PolarReduction
 
@@ -192,7 +192,7 @@ theorem tangentProj_polarSphere2D (γ α : ℝ) :
       Fin.mk_one, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero, Real.sin_sub]
     linear_combination -Real.sin α * Real.cos_sq_add_sin_sq γ
 
-/-- Dropping the diagonal $j = k$ term in `causalAttention2DField` (`\eqref{eqn:csa-2d}`):
+/-- Dropping the diagonal $j = k$ term in `causalAttention2DField` (`Eq. (CSA-2d)`):
 summing over $j \le k$ equals summing over $j < k$ because $h(0) = 0$. -/
 theorem causalAttention2DField_eq_sum_Iio (β : ℝ) {n : ℕ} (φ : Fin n → ℝ) (k : Fin n) :
     causalAttention2DField β φ k =
@@ -226,7 +226,7 @@ private lemma tangentProj_sum_right {E ι : Type*} [NormedAddCommGroup E] [Inner
       tangentProj_def, inner_add_right, add_div, add_smul]
     abel
 
-/-- **Polar vector-field reduction (`\eqref{eqn:csa-2d}`)**: for $d = 2$ and $Q = K = V = I_2$,
+/-- **Polar vector-field reduction (`Eq. (CSA-2d)`)**: for $d = 2$ and $Q = K = V = I_2$,
 evaluating `causalAttentionField` at $x_i = (\cos\phi_i, \sin\phi_i)$ gives
 `causalAttention2DField β φ k • polarTangent2D (φ k)`. -/
 theorem causalAttentionField_polarSphere2D (β : ℝ) {n : ℕ} (φ : Fin n → ℝ) (k : Fin n) :
@@ -251,7 +251,7 @@ theorem causalAttentionField_polarSphere2D (β : ℝ) {n : ℕ} (φ : Fin n → 
   have hexp : Real.exp β ≠ 0 := (Real.exp_pos β).ne'
   field_simp [hexp]
 
-/-- **Polar ODE trajectory equivalence (`\eqref{eqn:csa-2d}`)**: if `φ : ℝ → Fin n → ℝ` has
+/-- **Polar ODE trajectory equivalence (`Eq. (CSA-2d)`)**: if `φ : ℝ → Fin n → ℝ` has
 pointwise derivative `dφ`, then `t ↦ fun k ↦ polarSphere2D (φ t k)` solves the 2D causal
 attention ODE with $Q = K = V = I_2$ if and only if `dφ t k = causalAttention2DField β (φ t) k`. -/
 theorem isCausalAttentionSolution_polarSphere2D_iff (β : ℝ) {n : ℕ} {φ dφ : ℝ → Fin n → ℝ}
@@ -453,7 +453,7 @@ theorem exists_polar_lift_of_isCausalAttentionSolution (β : ℝ) {n : ℕ}
 
 end PolarReduction
 
-/-! ### Section 2: Metastability of Strong Rényi Centers (`Lemma \ref{lemma:meta}`) -/
+/-! ### Section 2: Metastability of Strong Rényi Centers (`Lemma 2`) -/
 
 section MetaStability
 
@@ -670,8 +670,9 @@ private lemma neg_causalAttention2DField_minimizer_le {β Δ : ℝ} {n : ℕ} {�
 
 private lemma causalAttention2DField_neg {β : ℝ} {n : ℕ} (ψ : Fin n → ℝ) (k : Fin n) :
     causalAttention2DField β (-ψ) k = -causalAttention2DField β ψ k := by
-  have hZ : causalAttention2DZ β (-ψ) k = causalAttention2DZ β ψ k :=
-    Finset.sum_congr rfl fun j _ ↦ by
+  have hZ : causalAttention2DZ β (-ψ) k = causalAttention2DZ β ψ k := by
+    rw [causalAttention2DZ_def, causalAttention2DZ_def]
+    exact Finset.sum_congr rfl fun j _ ↦ by
       simp only [Pi.neg_apply, show -ψ k - -ψ j = -(ψ k - ψ j) by ring, Real.cos_neg]
   rw [causalAttention2DField_def, causalAttention2DField_def, hZ, ← mul_neg,
     ← Finset.sum_neg_distrib]
@@ -811,7 +812,7 @@ private lemma finset_inf_sub_le_of_deriv_ge {ι : Type*} {I : Finset ι} (hne : 
   have hle_max : g t₀ ≤ g tStar := htStar_max ⟨le_rfl, ht.le⟩
   rw [htStar_eq] at hle_max; dsimp only [g, Δ] at hle_max; linarith
 
-/-- **Strong Rényi center metastability in geodesic distance (`Lemma \ref{lemma:meta}`)**:
+/-- **Strong Rényi center metastability in geodesic distance (`Lemma 2`)**:
 for $d = 2$ and $Q = K = V = I_2$, if token `idx` initially lies at spherical geodesic distance
 strictly exceeding $c (1 + 2\varepsilon) \beta^{-1/2}$ from all preceding tokens $i < \mathrm{idx}$,
 with $c > \beta^{1/2} \tau_\beta^*$ and
@@ -840,7 +841,7 @@ theorem lemma_meta_sphericalDist {n : ℕ} {β c ε T : ℝ}
   set δ₀ : ℝ := c * β ^ (-(1 / 2 : ℝ))
   have hεδ₀_pos : 0 < ε * c * β ^ (-(1 / 2 : ℝ)) := mul_pos (mul_pos hε hc) hrpow_pos
   have htau_lt_δ₀ : tauStar β < δ₀ := by
-    rw [← tauStar_def] at hc_tau
+    rw [← tauStar_eq_arccos_of_ne_zero hβ.ne'] at hc_tau
     calc
       tauStar β = tauStar β * (β ^ (-(1 / 2 : ℝ)) * β ^ (1 / 2 : ℝ)) := by rw [hrpow_mul, mul_one]
       _ = (β ^ (1 / 2 : ℝ) * tauStar β) * β ^ (-(1 / 2 : ℝ)) := by ring
@@ -1009,10 +1010,10 @@ theorem lemma_meta_sphericalDist {n : ℕ} {β c ε T : ℝ}
       _ ≤ (((idx : ℕ) : ℝ) * interactionH β δ₀) * t := hmvt
       _ < ε * c * β ^ (-(1 / 2 : ℝ)) := hstrict
 
-/-- **Strong Rényi center metastability in Euclidean chordal norm (`Lemma \ref{lemma:meta}`)**:
+/-- **Strong Rényi center metastability in Euclidean chordal norm (`Lemma 2`)**:
 for $d = 2$ and $Q = K = V = I_2$, if token `idx` satisfies the literal chordal separation
-`\eqref{eq:renyi}` against all $i < \mathrm{idx}$, together with `\eqref{eq:c}` and
-`\eqref{eq:time_bd}`, then its Euclidean displacement (and spherical geodesic displacement) on
+`Eq. (1)` against all $i < \mathrm{idx}$, together with `Eq. (2)` and
+`Eq. (3)`, then its Euclidean displacement (and spherical geodesic displacement) on
 $[0, T]$ is strictly less than $\varepsilon c \beta^{-1/2}$. -/
 theorem lemma_meta {n : ℕ} {β c ε T : ℝ}
     (hβ : 0 < β) (hc : 0 < c) (hε : 0 < ε)
@@ -1036,7 +1037,7 @@ theorem lemma_meta {n : ℕ} {β c ε T : ℝ}
   intro t ht
   exact (lemma_meta_sphericalDist hβ hc hε hx idx hsep_geo hc_tau htime t ht).symm
 
-/-- Subsequence formulation of `Lemma \ref{lemma:meta}` for $x_{s_1}, \ldots, x_{s_m}$. -/
+/-- Subsequence formulation of `Lemma 2` for $x_{s_1}, \ldots, x_{s_m}$. -/
 theorem lemma_meta_subseq {m n : ℕ} {β c ε : ℝ} {T : Fin m → ℝ}
     (hβ : 0 < β) (hc : 0 < c) (hε : 0 < ε)
     {x : ℝ → Fin n → Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1}
@@ -1054,23 +1055,23 @@ theorem lemma_meta_subseq {m n : ℕ} {β c ε : ℝ} {T : Fin m → ℝ}
         ε * c * β ^ (-(1 / 2 : ℝ)) := fun j t ht ↦
   (lemma_meta hβ hc hε hx (s j) (hsep j) hc_tau (htime j) t ht).1
 
-/-- **Remark after `Lemma \ref{lemma:meta}` (item 1)**: for $\beta > 1$, $c > 1$ suffices for
-`\eqref{eq:c}`. -/
+/-- **Remark after `Lemma 2` (item 1)**: for $\beta > 1$, $c > 1$ suffices for
+`Eq. (2)`. -/
 theorem remark_meta_c_of_one_lt {β c : ℝ} (hβ : 1 < β) (hc : 1 < c) :
     β ^ (1 / 2 : ℝ) * Real.arccos ((-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β)) < c := by
   have hβ0 : 0 < β := zero_lt_one.trans hβ
   have htau : tauStar β < β ^ (-(1 / 2 : ℝ)) := by
     simpa only [show (-1 / 2 : ℝ) = -(1 / 2 : ℝ) by ring] using tauStar_lt_rpow_neg_half hβ.le
-  rw [← tauStar_def]
+  rw [← tauStar_eq_arccos_of_ne_zero hβ0.ne']
   calc
     β ^ (1 / 2 : ℝ) * tauStar β < β ^ (1 / 2 : ℝ) * β ^ (-(1 / 2 : ℝ)) :=
       mul_lt_mul_of_pos_left htau (Real.rpow_pos_of_pos hβ0 _)
     _ = 1 := by rw [← Real.rpow_add hβ0, add_neg_cancel, Real.rpow_zero]
     _ < c := hc
 
-/-- **Remark after `Lemma \ref{lemma:meta}` (item 2)**: for $\beta > 0$, $c > 0$, $\varepsilon > 0$,
+/-- **Remark after `Lemma 2` (item 2)**: for $\beta > 0$, $c > 0$, $\varepsilon > 0$,
 and $T \ge 0$, $T (\mathrm{idx} + 1) < e^{c^2 / 2 - c^4 / (24\beta)} \varepsilon$ suffices for
-`\eqref{eq:time_bd}`. -/
+`Eq. (3)`. -/
 theorem remark_meta_time_bd {n : ℕ} {β c ε T : ℝ}
     (hβ : 0 < β) (hc : 0 < c) (hε : 0 < ε) (hT : 0 ≤ T) (idx : Fin n)
     (hbd : T * (((idx : ℕ) + 1 : ℝ)) < Real.exp (c ^ 2 / 2 - c ^ 4 / (24 * β)) * ε) :

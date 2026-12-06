@@ -38,10 +38,10 @@ Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
   `stateTrajEntropy_eq_fullTrajEntropy_iff_injOn`: Equations (14)–(16) and equality criterion.
 - `Papers.arxiv_2408_04385.maxDisorderingPolicy`, `toReal_maxDisorderingPolicy_apply`,
   `fullTrajEntropy_maxDisorderingPolicy`, `fullTrajEntropy_le_maxDisorderingPolicy`: softmax
-  maximally disordering policy (Equations 17–19) and global optimality.
+  maximally disordering policy (Equations 17–18) and global optimality.
 - `Papers.arxiv_2408_04385.not_exists_unprimed_klDiv_fixedPoint`, `stateKLDiv`,
   `actionKLDivEst`, `stateKLDiv_nonneg`, `stateKLDiv_eq_discreteKLDiv`: counterexample to the
-  unprimed-state typo in Equation (20) and repaired Equations (20)–(21).
+  unprimed-state typo in Equation (19) and repaired Equations (19)–(20).
 
 ## Source correspondence
 
@@ -51,11 +51,11 @@ Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
   `actionSecondMoment`, `actionTotalVariance`, `actionSecondMoment_eq_bellman`,
   `actionTotalVariance_eq_sub_norm_sq`, `actionTotalVariance_nonneg`.
 - Softmin selection (line 872): `softminActionPMF`, `toReal_softminActionPMF_apply`.
-- Disordering potential (lines 873–888, Equations 14–19): `TrajectoryFrom.stateSeq`,
+- Disordering potential (lines 873–888, Equations 14–18): `TrajectoryFrom.stateSeq`,
   `stateTrajEntropy`, `fullTrajEntropy`, `actionTrajEntropy`, `fullTrajEntropy_eq_bellman`,
   `maxDisorderingPolicy`, `toReal_maxDisorderingPolicy_apply`,
   `fullTrajEntropy_maxDisorderingPolicy`, `fullTrajEntropy_le_maxDisorderingPolicy`.
-- Default-policy KL divergence (lines 890–899, Equations 20–21): `stateKLDiv`, `actionKLDivEst`,
+- Default-policy KL divergence (lines 890–899, Equations 19–20): `stateKLDiv`, `actionKLDivEst`,
   `actionKLDivEst_eq`, `stateKLDiv_eq_notMem`, `stateKLDiv_nonneg`, `stateKLDiv_eq_discreteKLDiv`.
 
 ## Formalization Notes
@@ -64,7 +64,7 @@ Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
    Equations (15)–(16) compute the full action-state trajectory entropy
    (`exists_stateTrajEntropy_ne_fullTrajEntropy`); they agree iff `TrajectoryFrom.stateSeq` is
    injective on the trajectory support (`stateTrajEntropy_eq_fullTrajEntropy_iff_injOn`).
-2. Equation (20) (line 895) writes unprimed $s$ in $\mathrm{KL}(s, g(s, a, \mathcal{E}_a, s'))$,
+2. Equation (19) (line 895) writes unprimed $s$ in $\mathrm{KL}(s, g(s, a, \mathcal{E}_a, s'))$,
    admitting no fixed point when single-step KL is positive
    (`not_exists_unprimed_klDiv_fixedPoint`); successor state $s'$ yields `stateKLDiv`.
 -/
@@ -708,7 +708,7 @@ theorem exists_stateTrajEntropy_ne_fullTrajEntropy :
 
 end DisorderingPotential
 
-/-! ### Softmax Maximally Disordering Policy (Equations 17–19) -/
+/-! ### Softmax Maximally Disordering Policy (Equations 17–18) -/
 
 section MaxDisorderingPolicy
 
@@ -785,18 +785,18 @@ theorem maxDisorderingPolicy_eq_gibbsPMF [Nonempty A] (E : Environment S A)
   exact pmfExpect_congr_support fun s' _ ↦
     (fullTrajEntropy_maxDisorderingPolicy_eq_val E s'.1).symm
 
-/-- Equations (17)–(18) (`MAIN.tex` lines 885–886): Boltzmann action probabilities of
+/-- Equation (17) (`MAIN.tex` lines 885–886): Boltzmann action probabilities of
 `maxDisorderingPolicy`, $\pi^*(s)(a) = \exp(H^{\pi^*}(s, a)) / \sum_b \exp(H^{\pi^*}(s, b))$. -/
 theorem toReal_maxDisorderingPolicy_apply [Nonempty A] (E : Environment S A)
     (s : E.NonTerminal) (a : A) :
     (maxDisorderingPolicy E s a).toReal =
       Real.exp (actionTrajEntropy (maxDisorderingPolicy E) s a) /
         ∑ b : A, Real.exp (actionTrajEntropy (maxDisorderingPolicy E) s b) := by
-  rw [maxDisorderingPolicy_eq_gibbsPMF, ProbabilityTheory.toReal_gibbsPMF_apply,
+  rw [maxDisorderingPolicy_eq_gibbsPMF E s, ProbabilityTheory.toReal_gibbsPMF_apply,
     ProbabilityTheory.gibbsWeight_def]
   simp only [div_one]
 
-/-- Equation (19) (`MAIN.tex` line 887): optimal state trajectory entropy equals the log-partition
+/-- Equation (18) (`MAIN.tex` line 887): optimal state trajectory entropy equals the log-partition
 function $H^{\pi^*}(s) = \log \sum_a \exp(H^{\pi^*}(s, a))$. -/
 theorem fullTrajEntropy_maxDisorderingPolicy [Nonempty A] (E : Environment S A)
     (s : E.NonTerminal) :
@@ -855,7 +855,7 @@ end MaxDisorderingPolicy
 
 section DefaultPolicyKL
 
-/-- Counterexample showing that Equation (20) as printed on `MAIN.tex` line 895 (with unprimed `s`
+/-- Counterexample showing that Equation (19) as printed on `MAIN.tex` line 895 (with unprimed `s`
 in `\KLdiv(s, g(s, a, \Easp_a, s'))`) admits no fixed point on `twoActionOneStepEnv` when
 $\pi(0) = \delta_0$ and $\pi^0(0)$ is uniform. -/
 theorem not_exists_unprimed_klDiv_fixedPoint :
@@ -879,7 +879,7 @@ theorem not_exists_unprimed_klDiv_fixedPoint :
 
 variable {S A M : Type*} {E : Environment S A}
 
-/-- Repaired state Kullback–Leibler divergence $\mathrm{KL}(s, \mathcal{E})$ (Equation 21,
+/-- Repaired state Kullback–Leibler divergence $\mathrm{KL}(s, \mathcal{E})$ (Equation 20,
 `MAIN.tex` line 896) from default Markovian policy `π₀` to local policy `π_loc` under
 deterministic aspiration propagation `g`, evaluating continuation terms at successor state
 `s'.1`. -/
@@ -898,7 +898,7 @@ noncomputable def stateKLDiv [Finite S] (π₀ : MarkovPolicy E)
             (fun s' ↦ rec s'.1.1 (E.step_of_trans_ne_zero u a s'.1 s'.2) (g u a m s'.1))
 
 /-- Repaired action Kullback–Leibler divergence estimate $\mathrm{KL}(s, \hat{p}_a, a,
-\mathcal{E}_a)$ (Equation 20 with successor state `s'.1`, `MAIN.tex` lines 894–895). -/
+\mathcal{E}_a)$ (Equation 19 with successor state `s'.1`, `MAIN.tex` lines 894–895). -/
 noncomputable def actionKLDivEst [Finite S] (π₀ : MarkovPolicy E)
     (g : (s : E.NonTerminal) → A → M → E.NonInitial → M)
     (π_loc : E.NonTerminal → M → PMF A)
@@ -906,7 +906,7 @@ noncomputable def actionKLDivEst [Finite S] (π₀ : MarkovPolicy E)
   Real.log (p_hat / (π₀ s a).toReal) +
     pmfExpect (E.trans s a) (fun s' ↦ stateKLDiv π₀ g π_loc s'.1 (g s a m s'))
 
-/-- Equation (20) (`MAIN.tex` lines 894–895, repaired with successor state `s'.1`). -/
+/-- Equation (19) (`MAIN.tex` lines 894–895, repaired with successor state `s'.1`). -/
 theorem actionKLDivEst_eq [Finite S] (π₀ : MarkovPolicy E)
     (g : (s : E.NonTerminal) → A → M → E.NonInitial → M)
     (π_loc : E.NonTerminal → M → PMF A)
@@ -922,7 +922,7 @@ theorem stateKLDiv_of_mem_termStates [Finite S] (π₀ : MarkovPolicy E)
     stateKLDiv π₀ g π_loc s m = 0 := by
   rw [stateKLDiv, WellFounded.fix_eq]; simp [hs]
 
-/-- Expectation form of Equation (21) (`MAIN.tex` line 896) without decidability binders. -/
+/-- Expectation form of Equation (20) (`MAIN.tex` line 896) without decidability binders. -/
 theorem stateKLDiv_eq_pmfExpect [Finite S] (π₀ : MarkovPolicy E)
     (g : (s : E.NonTerminal) → A → M → E.NonInitial → M)
     (π_loc : E.NonTerminal → M → PMF A) (s : E.NonTerminal) (m : M) :
@@ -935,7 +935,7 @@ theorem stateKLDiv_eq_pmfExpect [Finite S] (π₀ : MarkovPolicy E)
   exact pmfExpect_pmfSupport (E.trans s a) _
     (fun s' ↦ stateKLDiv π₀ g π_loc s'.1 (g s a m s')) (fun _ _ ↦ rfl)
 
-/-- Equation (21) (`MAIN.tex` line 896): on any non-terminal state $s \notin \mathcal{S}_\top$,
+/-- Equation (20) (`MAIN.tex` line 896): on any non-terminal state $s \notin \mathcal{S}_\top$,
 $\mathrm{KL}(s, \mathcal{E}) = \sum_a \pi(s, \mathcal{E})(a)\,
 \mathrm{KL}(s, \pi(s, \mathcal{E})(a), a, \mathcal{E})$. -/
 theorem stateKLDiv_eq_notMem [Finite S] [Fintype A] (π₀ : MarkovPolicy E)

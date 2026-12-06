@@ -34,13 +34,13 @@ $q(k)$ lower bound in Section 4.2 of `arXiv:2401.02315`. All declarations live i
 
 ## Source correspondence
 
-Section 4.2 (`sections/section4.tex`) of `arXiv:2401.02315`:
+Section 4.2 (`sections/section4.tex`) of `arXiv:2401.02315v3`:
 - Greedy triangular decomposition underlying the flipping-interval construction cited in
-  `Theorem \ref{flippingIntervalCorr}`: `nextTriStep`, `greedyTriangular`,
-  `sum_choose_greedyTriangular`, `sq_greedyTriangular_sum_sub_one_le`,
+  Theorem 4.2 (`flippingIntervalCorr`, `sections/section4.tex:38`): `nextTriStep`,
+  `greedyTriangular`, `sum_choose_greedyTriangular`, `sq_greedyTriangular_sum_sub_one_le`,
   `greedyTriangular_sum_lt_of_bound`.
-- Arithmetic existence of $b \ge 101$ in `Theorem \ref{qKLowerBound}`:
-  `exists_large_b_flippingInterval`.
+- Arithmetic existence of $b \ge 101$ in Theorem 4.4 (`qKLowerBound`,
+  `sections/section4.tex:99`): `exists_large_b_flippingInterval`.
 
 -/
 
@@ -88,6 +88,7 @@ private lemma two_mem_triCandSet {u : ℕ} (hu : 0 < u) : 2 ∈ triCandSet u := 
   omega
 
 /-- Largest integer `c ≥ 2` satisfying `c.choose 2 ≤ u`, or `0` when `u = 0`. -/
+@[nolint defsWithUnderscore]
 def nextTriStep (u : ℕ) : ℕ :=
   if hu : u = 0 then 0
   else (triCandSet u).max' ⟨2, two_mem_triCandSet (Nat.pos_of_ne_zero hu)⟩
@@ -192,6 +193,7 @@ section GreedyList
 
 /-- Greedy decomposition of `u : ℕ` into integers `c ≥ 2` whose triangular numbers `c.choose 2`
 sum to `u`. -/
+@[nolint defsWithUnderscore]
 def greedyTriangular : ℕ → List ℕ
   | 0 => []
   | u + 1 => nextTriStep (u + 1) :: greedyTriangular (u + 1 - (nextTriStep (u + 1)).choose 2)
@@ -462,7 +464,8 @@ theorem greedyTriangular_sum_lt_of_bound {b u : ℕ} (hb : 101 ≤ b)
     exact_mod_cast htotalR
 
 /-- Existence of a sufficiently large `b ≥ 101` satisfying the triangular-interval and gap-degree
-conditions needed for `Theorem \ref{qKLowerBound}` (`1 < q`, `4 * q < k`). -/
+conditions needed for Theorem 4.4 (`qKLowerBound`, `sections/section4.tex:99`, with
+`1 < q` and `4 * q < k`). -/
 theorem exists_large_b_flippingInterval (q k : ℕ) (hq : 1 < q) (hk : 4 * q < k) :
     ∃ b : ℕ, 101 ≤ b ∧
       q - 1 ≤ Nat.floor (((b : ℝ) ^ 2 - 10 * (b : ℝ) ^ ((3 : ℝ) / 2)) / 4) ∧

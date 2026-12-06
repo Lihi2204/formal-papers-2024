@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 /-!
 # Leveraged Deflation Operators and Spectrum Compression
 
-Formalization of the leveraged operator analysis in Section 4.2 (`\label{eq:LeverageBack}`,
+Formalization of the leveraged operator analysis in Section 4.2 (Eq. (4.45),
 `ex_article.tex:1286–1314`) of Miniguano-Trujillo, Pearson, and Goddard (`arXiv:2407.06834v2`),
 under standard Lean axioms.
 

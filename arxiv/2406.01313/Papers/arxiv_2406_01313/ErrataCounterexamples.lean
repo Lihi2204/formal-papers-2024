@@ -11,10 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2406_01313.LogRateConvexity
 public import Papers.arxiv_2406_01313.SystemModel
 
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Papers.arxiv_2406_01313.LogRateConvexity
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -297,7 +297,7 @@ theorem table1DescentState_verPropPower_descent :
   dsimp [table1DescentState]
   norm_num
 
-/-- `table1DescentState` violates literal `(10k)` (`\label{eq9j}`,
+/-- `table1DescentState` violates literal `(10k)` (`double.tex:475`,
 `IsFeasibleP0Literal table1Params`), proving literal `(10k)` rejects physically valid periodic
 descending trajectories. -/
 theorem table1DescentState_not_literal :
@@ -674,7 +674,7 @@ private lemma hasDerivAt_literalF7_sub_arctan {r z0 : ℝ} (hr : 0 < r) (t : ℝ
   ring
 
 /-- For `0 < r`, `0 < z₀`, `0 ≤ z`, and `z ≠ z₀`, `arctan (z / r)` lies strictly below `literalF7`,
-refuting `(24b)` (`\label{F08}`, `arctan (z / r) ≥ F_7^{(κ)}`). -/
+refuting `(24b)` (`double.tex:722`, `arctan (z / r) ≥ F_7^{(κ)}`). -/
 theorem arctan_div_lt_literalF7 {r z0 z : ℝ} (hr : 0 < r) (hz0 : 0 < z0) (hz : 0 ≤ z)
     (hne : z ≠ z0) :
     Real.arctan (z / r) < literalF7 r z0 z := by
@@ -1300,5 +1300,8 @@ theorem table1_shared_xL_surrogate_diverges :
   shared_xL_surrogate_diverges_on_table1_values
     (by rw [table1Params_def]) (by rw [table1Params_def]) (by rw [table1Params_def])
     (by rw [table1Params_def]) table1Params_gamma
+
+attribute [nolint defsWithUnderscore] table1DescentState table1ReversalState literalF2 literalF3
+  literalF7 constraint15cSet
 
 end Papers.arxiv_2406_01313

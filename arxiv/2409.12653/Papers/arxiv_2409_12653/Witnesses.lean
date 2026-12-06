@@ -11,8 +11,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2409_12653.Operators
-public import Papers.arxiv_2409_12653.ConfluentBridge
 public import Papers.arxiv_2409_12653.PolarCoords
 public import Papers.arxiv_2409_12653.Angular
 public import Papers.arxiv_2409_12653.RadialHarmonic
@@ -20,14 +18,8 @@ public import Papers.arxiv_2409_12653.RadialCoulomb
 public import Papers.arxiv_2409_12653.PolarChart
 public import Papers.arxiv_2409_12653.BoundStates
 
-import all Papers.arxiv_2409_12653.Operators
-import all Papers.arxiv_2409_12653.ConfluentBridge
-import all Papers.arxiv_2409_12653.PolarCoords
-import all Papers.arxiv_2409_12653.Angular
-import all Papers.arxiv_2409_12653.RadialHarmonic
-import all Papers.arxiv_2409_12653.RadialCoulomb
-import all Papers.arxiv_2409_12653.PolarChart
-import all Papers.arxiv_2409_12653.BoundStates
+import Papers.arxiv_2409_12653.Operators
+import Papers.arxiv_2409_12653.ConfluentBridge
 import Mathlib.Tactic.Positivity
 
 /-!

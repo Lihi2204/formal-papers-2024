@@ -25,7 +25,7 @@ import TauCeti.Computability.Hierarchy.Totality
 
 This module establishes the Turing completeness of the imperative target language `IMP`,
 constructs infinitely many `IMP` quines (Section 5, `5completeness.tex`), and classifies the
-canonical `IMP` index sets (`COF_IMP`, `FIN_IMP`, `TOT_IMP`, `HALT_IMP`) in the arithmetical
+canonical `IMP` index sets (`cofImp`, `finImp`, `totImp`, `haltImp`) in the arithmetical
 hierarchy (`2prelim.tex`, `5completeness.tex`, `6variants.tex`).
 
 ## Main definitions
@@ -33,7 +33,7 @@ hierarchy (`2prelim.tex`, `5completeness.tex`, `6variants.tex`).
 * `Papers.arxiv_2405_16997.compile`: primitive-recursive compiler `Nat.Partrec.Code → Stmt`.
 * `Papers.arxiv_2405_16997.IsQuine`: self-reproducing `IMP` programs outputting their own
   encoding on every input state.
-* `Papers.arxiv_2405_16997.ImpHalts`, `COF_IMP`, `FIN_IMP`, `TOT_IMP`, `HALT_IMP`: halting
+* `Papers.arxiv_2405_16997.ImpHalts`, `cofImp`, `finImp`, `totImp`, `haltImp`: halting
   and index-set problems for `IMP`.
 
 ## Main results
@@ -920,51 +920,51 @@ def ImpHalts (s : Stmt) (x : ℕ) : Prop :=
 
 /-- The halting problem `HALT` for `IMP` (`2prelim.tex`). -/
 @[expose]
-def HALT_IMP : Problem (Stmt × ℕ) :=
+def haltImp : Problem (Stmt × ℕ) :=
   fun p ↦ ImpHalts p.1 p.2
 
 /-- The totality problem `TOT` for `IMP` (`2prelim.tex`). -/
 @[expose]
-def TOT_IMP : Problem Stmt :=
+def totImp : Problem Stmt :=
   fun s ↦ ∀ x : ℕ, ImpHalts s x
 
 /-- The finite-domain problem `FIN` for `IMP` (`6variants.tex`). -/
 @[expose]
-def FIN_IMP : Problem Stmt :=
+def finImp : Problem Stmt :=
   fun s ↦ {x : ℕ | ImpHalts s x}.Finite
 
 /-- The cofinite-domain problem `COF` for `IMP` (`def:COF`, `5completeness.tex`). -/
 @[expose]
-def COF_IMP : Problem Stmt :=
+def cofImp : Problem Stmt :=
   fun s ↦ {x : ℕ | ImpHalts s x}ᶜ.Finite
 
 /-- Characterization of `ImpHalts`. -/
 theorem impHalts_iff (s : Stmt) (x : ℕ) :
     ImpHalts s x ↔ ∃ π : State, EvalStmt s (State.initNat x) π := Iff.rfl
 
-/-- Characterization of `TOT_IMP`. -/
-theorem tot_imp_iff (s : Stmt) : TOT_IMP s ↔ ∀ x : ℕ, ImpHalts s x := Iff.rfl
+/-- Characterization of `totImp`. -/
+theorem tot_imp_iff (s : Stmt) : totImp s ↔ ∀ x : ℕ, ImpHalts s x := Iff.rfl
 
-/-- Characterization of `FIN_IMP`. -/
-theorem fin_imp_iff (s : Stmt) : FIN_IMP s ↔ {x : ℕ | ImpHalts s x}.Finite := Iff.rfl
+/-- Characterization of `finImp`. -/
+theorem fin_imp_iff (s : Stmt) : finImp s ↔ {x : ℕ | ImpHalts s x}.Finite := Iff.rfl
 
-/-- Bounded-above characterization of `FIN_IMP`. -/
+/-- Bounded-above characterization of `finImp`. -/
 theorem fin_imp_iff_bddAbove (s : Stmt) :
-    FIN_IMP s ↔ ∃ m : ℕ, ∀ x : ℕ, ImpHalts s x → x ≤ m := by
-  rw [FIN_IMP, Set.finite_iff_bddAbove, bddAbove_def]
+    finImp s ↔ ∃ m : ℕ, ∀ x : ℕ, ImpHalts s x → x ≤ m := by
+  rw [finImp, Set.finite_iff_bddAbove, bddAbove_def]
   rfl
 
-/-- Characterization of `COF_IMP`. -/
-theorem cof_imp_iff (s : Stmt) : COF_IMP s ↔ {x : ℕ | ImpHalts s x}ᶜ.Finite := Iff.rfl
+/-- Characterization of `cofImp`. -/
+theorem cof_imp_iff (s : Stmt) : cofImp s ↔ {x : ℕ | ImpHalts s x}ᶜ.Finite := Iff.rfl
 
-/-- Bounded-above characterization of `COF_IMP`. -/
+/-- Bounded-above characterization of `cofImp`. -/
 theorem cof_imp_iff_bddAbove (s : Stmt) :
-    COF_IMP s ↔ ∃ m : ℕ, ∀ y : ℕ, ¬ImpHalts s y → y ≤ m := by
-  rw [COF_IMP, Set.finite_iff_bddAbove, bddAbove_def]
+    cofImp s ↔ ∃ m : ℕ, ∀ y : ℕ, ¬ImpHalts s y → y ≤ m := by
+  rw [cofImp, Set.finite_iff_bddAbove, bddAbove_def]
   rfl
 
 /-- `ImpHalts` lies in $\Sigma_1^0$ (is recursively enumerable). -/
-theorem inSigma_one_halt_imp : InSigma 1 HALT_IMP := by
+theorem inSigma_one_halt_imp : InSigma 1 haltImp := by
   refine isSigma_one_iff.2 ⟨fun p : (Stmt × ℕ) × ℕ ↦
       (execStmt p.2 p.1.1 (State.initNat p.1.2)).isSome, ?_, ?_⟩
   · have hprim : Primrec (fun p : (Stmt × ℕ) × ℕ ↦
@@ -975,17 +975,17 @@ theorem inSigma_one_halt_imp : InSigma 1 HALT_IMP := by
             (primrec_state_initNat.comp (Primrec.snd.comp Primrec.fst))))
     exact hprim.computableIn
   · intro ⟨s, x⟩
-    simp only [HALT_IMP, ImpHalts, evalStmt_iff_exists_execStmt, Option.isSome_iff_exists]
+    simp only [haltImp, ImpHalts, evalStmt_iff_exists_execStmt, Option.isSome_iff_exists]
     exact ⟨fun ⟨π, k, hk⟩ ↦ ⟨k, π, hk⟩, fun ⟨k, π, hk⟩ ↦ ⟨π, k, hk⟩⟩
 
-/-- `HALT_IMP` is $\Sigma_1^0$-complete (`2prelim.tex`). -/
-theorem sigmaComplete_one_halt_imp : SigmaComplete 1 HALT_IMP := by
+/-- `haltImp` is $\Sigma_1^0$-complete (`2prelim.tex`). -/
+theorem sigmaComplete_one_halt_imp : SigmaComplete 1 haltImp := by
   refine ⟨inSigma_one_halt_imp, fun Q hQ ↦ ?_⟩
   have hre : REPred Q := isSigma_one_empty_iff_rePred.1 hQ
   obtain ⟨cf, hcf⟩ := _root_.rePred_iff_exists_code.1 hre
   refine ⟨fun x ↦ (compile cf, x),
     (primrec_compile.comp (Primrec.const cf)).to_comp.pair Computable.id, fun x ↦ ?_⟩
-  simp only [HALT_IMP, ImpHalts, compile_halts_iff, hcf, encode_nat]
+  simp only [haltImp, ImpHalts, compile_halts_iff, hcf, encode_nat]
 
 /-- Helper: universal halting of single-oracle codes at `∅` admits an ordinary
 `Nat.Partrec.Code`. -/
@@ -1001,10 +1001,10 @@ private theorem exists_code_single_eval_empty :
   obtain ⟨cu, hcu⟩ := _root_.rePred_iff_exists_code.1 (isSigma_one_empty_iff_rePred.1 hsig)
   exact ⟨cu, fun a b ↦ by simpa [encode_prod_val] using hcu (a, b)⟩
 
-/-- `TOT_IMP` is $\Pi_2^0$-complete (`2prelim.tex`). -/
-theorem piComplete_two_tot_imp : PiComplete 2 TOT_IMP := by
+/-- `totImp` is $\Pi_2^0$-complete (`2prelim.tex`). -/
+theorem piComplete_two_tot_imp : PiComplete 2 totImp := by
   constructor
-  · exact isPi_succ_iff.2 ⟨HALT_IMP, inSigma_one_halt_imp, fun _ ↦ Iff.rfl⟩
+  · exact isPi_succ_iff.2 ⟨haltImp, inSigma_one_halt_imp, fun _ ↦ Iff.rfl⟩
   · intro Q hQ
     obtain ⟨f, hf, hiff⟩ := isPi_two_iff_manyOneReducible_totality.1 hQ
     obtain ⟨cu, hcu⟩ := exists_code_single_eval_empty
@@ -1016,11 +1016,11 @@ theorem piComplete_two_tot_imp : PiComplete 2 TOT_IMP := by
     rw [hiff x]
     dsimp only
     rw [mem_totality]
-    simp only [TOT_IMP, ImpHalts, g, compile_halts_iff, Nat.Partrec.Code.eval_curry]
+    simp only [totImp, ImpHalts, g, compile_halts_iff, Nat.Partrec.Code.eval_curry]
     exact forall_congr' fun y ↦ hcu (f x) y
 
-/-- `FIN_IMP` is $\Sigma_2^0$-complete (`6variants.tex`). -/
-theorem sigmaComplete_two_fin_imp : SigmaComplete 2 FIN_IMP := by
+/-- `finImp` is $\Sigma_2^0$-complete (`6variants.tex`). -/
+theorem sigmaComplete_two_fin_imp : SigmaComplete 2 finImp := by
   constructor
   · have hpi1 : InPi 1 (fun p : Stmt × ℕ ↦ ∀ x ≥ p.2, ¬ImpHalts p.1 x) := by
       have hneg : InSigma 1 (fun p : Stmt × ℕ ↦ ∃ x, p.2 ≤ x ∧ ImpHalts p.1 x) := by
@@ -1035,7 +1035,7 @@ theorem sigmaComplete_two_fin_imp : SigmaComplete 2 FIN_IMP := by
         exact hinner.exists_nat
       exact (isPi_not_iff.2 hneg).of_eq fun p ↦ by simp
     refine isSigma_succ_iff.2 ⟨_, hpi1, fun s ↦ ?_⟩
-    rw [FIN_IMP, Set.finite_iff_bddAbove, bddAbove_def]
+    rw [finImp, Set.finite_iff_bddAbove, bddAbove_def]
     constructor
     · rintro ⟨b, hb⟩
       refine ⟨b + 1, fun x hx hhalt ↦ ?_⟩
@@ -1060,10 +1060,10 @@ theorem sigmaComplete_two_fin_imp : SigmaComplete 2 FIN_IMP := by
       ext y
       simp only [Set.mem_ofPred_eq, ImpHalts, g, compile_halts_iff, Nat.Partrec.Code.eval_curry]
       exact hcu (f x) y
-    rw [FIN_IMP, ← hset]
+    rw [finImp, ← hset]
 
 /-- **`COF` for `IMP` is $\Sigma_3^0$-complete** (`def:COF`, Lemma in `5completeness.tex`). -/
-theorem sigmaComplete_three_cof_imp : SigmaComplete 3 COF_IMP := by
+theorem sigmaComplete_three_cof_imp : SigmaComplete 3 cofImp := by
   constructor
   · have hpi2 : InPi 2 (fun p : Stmt × ℕ ↦ ∀ x, x < p.2 ∨ ImpHalts p.1 x) := by
       have hlt0 : InSigma 0 (fun p : (Stmt × ℕ) × ℕ ↦ p.2 < p.1.2) :=
@@ -1076,7 +1076,7 @@ theorem sigmaComplete_three_cof_imp : SigmaComplete 3 COF_IMP := by
             ((Primrec.fst.comp Primrec.fst).pair Primrec.snd).computableIn)
       exact isPi_succ_iff.2 ⟨_, hsig1, fun _ ↦ Iff.rfl⟩
     refine isSigma_succ_iff.2 ⟨_, hpi2, fun s ↦ ?_⟩
-    rw [COF_IMP, Set.finite_iff_bddAbove, bddAbove_def]
+    rw [cofImp, Set.finite_iff_bddAbove, bddAbove_def]
     constructor
     · rintro ⟨b, hb⟩
       refine ⟨b + 1, fun x ↦ ?_⟩
@@ -1093,7 +1093,7 @@ theorem sigmaComplete_three_cof_imp : SigmaComplete 3 COF_IMP := by
   · intro Q hQ
     obtain ⟨f, hf, hiff⟩ := isSigma_three_empty_iff_manyOneReducible_cofinite_dom_eval.1 hQ
     refine ⟨fun x ↦ compile (f x), primrec_compile.to_comp.comp hf, fun x ↦ ?_⟩
-    rw [hiff x, COF_IMP]
+    rw [hiff x, cofImp]
     dsimp only
     have hset : {y : ℕ | ((f x).eval y).Dom} = {y : ℕ | ImpHalts (compile (f x)) y} := by
       ext y

@@ -1,0 +1,61 @@
+✔ [8634/8642] Built Papers.arxiv_2402_07503.MomentBounds (8.2s)
+✔ [8636/8642] Built Papers.arxiv_2402_07503.FirstMoment (5.1s)
+✔ [8638/8642] Built Papers.arxiv_2402_07503.MomentTruncatedGronwall (5.0s)
+✖ [8640/8642] Building Papers.arxiv_2402_07503.MomentsAndLimits (7.1s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2402_07503/MomentsAndLimits.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2402_07503/MomentsAndLimits.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2402_07503/MomentsAndLimits.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2402_07503/MomentsAndLimits.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2402_07503/MomentsAndLimits.setup.json --json
+error: Papers/arxiv_2402_07503/MomentsAndLimits.lean:479:13: don't know how to synthesize implicit argument `r₀`
+  @AgParams.momentMajorant_le_const_of_pos P ha ?m.421 p hp t ht
+context:
+P : AgParams
+ha : 0 < P.a
+Ω : Type u_1
+mΩ : MeasurableSpace Ω
+ℱ : Filtration ℝ≥0 mΩ
+Prob : ℝ → Measure Ω
+R : ℝ≥0 → Ω → ℝ
+hAg : IsAgProcess P ℱ Prob R
+r₀ p : ℝ
+hr₀ : 0 ≤ r₀
+hp : p ∈ Ioo 1 (P.α P.lastIdx)
+hp0 : 0 < p
+hαg : 1 < P.α P.lastIdx
+θ_gap : ℝ := ⋯
+hθ_gap_pos : 0 < θ_gap
+M : ℝ := ⋯
+hM_nn : 0 ≤ M
+β : ℝ := ⋯
+hβ_neg : β < 0
+hbase_pos : 0 < max (r₀ ^ p) 1 ^ θ_gap - θ_gap * (M / β)
+t : ℝ
+ht : t ≥ 0
+h1 : ∫ (ω : Ω), R t.toNNReal ω ^ p ∂Prob r₀ ≤ Real.exp (P.a * p * t) * P.momentMajorant r₀ p t
+⊢ ℝ
+error: Papers/arxiv_2402_07503/MomentsAndLimits.lean:479:7: failed to infer `have` declaration type
+error: Papers/arxiv_2402_07503/MomentsAndLimits.lean:459:73: unsolved goals
+P : AgParams
+ha : 0 < P.a
+Ω : Type u_1
+mΩ : MeasurableSpace Ω
+ℱ : Filtration ℝ≥0 mΩ
+Prob : ℝ → Measure Ω
+R : ℝ≥0 → Ω → ℝ
+hAg : IsAgProcess P ℱ Prob R
+r₀ p : ℝ
+hr₀ : 0 ≤ r₀
+hp : p ∈ Ioo 1 (P.α P.lastIdx)
+hp0 : 0 < p
+hαg : 1 < P.α P.lastIdx
+θ_gap : ℝ := (P.α P.lastIdx - 1) / p
+hθ_gap_pos : 0 < θ_gap
+M : ℝ := (P.diffCoeff * (p - 1) + P.b) * p + ∑ k with P.α k < 2, P.momentCoeff p k
+hM_nn : 0 ≤ M
+β : ℝ := P.a * (1 - P.α P.lastIdx)
+hβ_neg : β < 0
+hbase_pos : 0 < max (r₀ ^ p) 1 ^ θ_gap - θ_gap * (M / β)
+t : ℝ
+ht : t ≥ 0
+h1 : ∫ (ω : Ω), R t.toNNReal ω ^ p ∂Prob r₀ ≤ Real.exp (P.a * p * t) * P.momentMajorant r₀ p t
+⊢ ∫ (ω : Ω), R t.toNNReal ω ^ p ∂Prob r₀ ≤ (max (r₀ ^ p) 1 ^ θ_gap - θ_gap * (M / β)) ^ θ_gap⁻¹ * Real.exp (P.a * p * t)
+Some required targets logged failures:
+- Papers.arxiv_2402_07503.MomentsAndLimits
+error: build failed

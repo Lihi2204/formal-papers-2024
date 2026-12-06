@@ -63,7 +63,7 @@ underlying the study of signed weighted composition counts:
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2401.17386`),
-Sections `\label{sec1}` (lines 71–113) and `\label{sec2}` (lines 156–163):
+Section 1 (lines 71–113) and Section 2 (lines 156–163):
 
 - Lines 71–80: `Combinatorics.restrictedPartitions`, `Combinatorics.restrictedCompositions`,
   `Combinatorics.partCount`, `Combinatorics.compCount`, `Combinatorics.partCount_le_compCount`,
@@ -78,7 +78,7 @@ Sections `\label{sec1}` (lines 71–113) and `\label{sec2}` (lines 156–163):
 - Lines 156–163: `Combinatorics.altMomentSum_zero_eq_eval_neg_one`, `Combinatorics.cutSet`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset Polynomial PowerSeries PowerSeries.WithPiTopology
 
@@ -92,7 +92,7 @@ section RestrictedEnumerations
 
 /-- The finite set of all `A`-compositions of `n`, i.e., lists of positive integers in `A` whose
 sum is `n`. -/
-noncomputable def restrictedCompositions (A : Set ℕ) (n : ℕ) : Finset (List ℕ) :=
+@[expose] noncomputable def restrictedCompositions (A : Set ℕ) (n : ℕ) : Finset (List ℕ) :=
   by classical exact (posCompositions n).filter fun K ↦ ∀ a ∈ K, a ∈ A
 
 /-- Definitional unfolding of `Combinatorics.restrictedCompositions`. -/
@@ -126,7 +126,8 @@ theorem length_le_of_mem_restrictedCompositions {A : Set ℕ} {n : ℕ} {K : Lis
   exact length_le_of_mem_posCompositions ((Finset.mem_filter.mp hK).1)
 
 /-- The finite set of all `A`-compositions of `n` having exact length `i`. -/
-noncomputable def restrictedCompositionsOfLength (A : Set ℕ) (i n : ℕ) : Finset (List ℕ) :=
+@[expose] noncomputable def restrictedCompositionsOfLength (A : Set ℕ) (i n : ℕ) :
+    Finset (List ℕ) :=
   by classical exact (posCompositionsOfLength i n).filter fun K ↦ ∀ a ∈ K, a ∈ A
 
 /-- Definitional unfolding of `Combinatorics.restrictedCompositionsOfLength`. -/
@@ -181,7 +182,7 @@ theorem restrictedCompositionsOfLength_eq_empty_of_lt {A : Set ℕ} {i n : ℕ} 
   omega
 
 /-- The cut set `V(n) = V ∩ {1, ..., n}` of elements of `V` in `1, ..., n`. -/
-noncomputable def cutSet (V : Set ℕ) (n : ℕ) : Finset ℕ :=
+@[expose] noncomputable def cutSet (V : Set ℕ) (n : ℕ) : Finset ℕ :=
   by classical exact (Finset.Icc 1 n).filter (· ∈ V)
 
 /-- Definitional unfolding of `Combinatorics.cutSet`. -/
@@ -204,7 +205,7 @@ theorem cutSet_zero (V : Set ℕ) : cutSet V 0 = ∅ := by
 
 /-- The finite set of all `A`-partitions of `n`, i.e., partitions of `n` whose parts all lie in
 `A`. -/
-noncomputable def restrictedPartitions (A : Set ℕ) (n : ℕ) : Finset (Nat.Partition n) :=
+@[expose] noncomputable def restrictedPartitions (A : Set ℕ) (n : ℕ) : Finset (Nat.Partition n) :=
   by classical exact Nat.Partition.restricted n (· ∈ A)
 
 /-- Definitional unfolding of `Combinatorics.restrictedPartitions`. -/
@@ -221,7 +222,7 @@ theorem mem_restrictedPartitions_iff {A : Set ℕ} {n : ℕ} {p : Nat.Partition 
   exact ⟨fun h ↦ h.2, fun h ↦ ⟨Finset.mem_univ p, h⟩⟩
 
 /-- The finite set of all `A`-partitions of `n` having exact length `i` (number of parts). -/
-noncomputable def restrictedPartitionsOfLength (A : Set ℕ) (i n : ℕ) :
+@[expose] noncomputable def restrictedPartitionsOfLength (A : Set ℕ) (i n : ℕ) :
     Finset (Nat.Partition n) :=
   (restrictedPartitions A n).filter fun p ↦ Multiset.card p.parts = i
 
@@ -240,7 +241,7 @@ theorem mem_restrictedPartitionsOfLength_iff {A : Set ℕ} {i n : ℕ} {p : Nat.
   rw [restrictedPartitionsOfLength_def, Finset.mem_filter, mem_restrictedPartitions_iff]
 
 /-- The number `c_A(n)` of `A`-compositions of `n`. -/
-noncomputable def compCount (A : Set ℕ) (n : ℕ) : ℕ :=
+@[expose] noncomputable def compCount (A : Set ℕ) (n : ℕ) : ℕ :=
   (restrictedCompositions A n).card
 
 /-- Definitional unfolding of `Combinatorics.compCount`. -/
@@ -253,7 +254,7 @@ theorem compCount_zero (A : Set ℕ) : compCount A 0 = 1 := by
   rw [compCount_def, restrictedCompositions_zero, Finset.card_singleton]
 
 /-- The number `c_A(i, n)` of `A`-compositions of `n` having exact length `i`. -/
-noncomputable def compLengthCount (A : Set ℕ) (i n : ℕ) : ℕ :=
+@[expose] noncomputable def compLengthCount (A : Set ℕ) (i n : ℕ) : ℕ :=
   (restrictedCompositionsOfLength A i n).card
 
 /-- Definitional unfolding of `Combinatorics.compLengthCount`. -/
@@ -335,7 +336,7 @@ theorem compLengthCount_succ_eq_sum (A : Set ℕ) (i : ℕ) {n : ℕ} (hn : 1 �
     exact hne (List.cons.inj h).1.symm
 
 /-- The number `p_A(n)` of `A`-partitions of `n`. -/
-noncomputable def partCount (A : Set ℕ) (n : ℕ) : ℕ :=
+@[expose] noncomputable def partCount (A : Set ℕ) (n : ℕ) : ℕ :=
   (restrictedPartitions A n).card
 
 /-- Definitional unfolding of `Combinatorics.partCount`. -/
@@ -354,7 +355,7 @@ theorem partCount_zero (A : Set ℕ) : partCount A 0 = 1 := by
   simp at hi
 
 /-- The number `p_A(i, n)` of `A`-partitions of `n` having exact length `i`. -/
-noncomputable def partLengthCount (A : Set ℕ) (i n : ℕ) : ℕ :=
+@[expose] noncomputable def partLengthCount (A : Set ℕ) (i n : ℕ) : ℕ :=
   (restrictedPartitionsOfLength A i n).card
 
 /-- Definitional unfolding of `Combinatorics.partLengthCount`. -/
@@ -402,7 +403,7 @@ section GeneratingSeries
 section Semiring
 
 /-- The characteristic ordinary generating series `f_A(x) = ∑_{a ∈ A ∩ ℕ₊} x^a` in `R⟦X⟧`. -/
-noncomputable def charSeries (R : Type*) [Semiring R] (A : Set ℕ) : R⟦X⟧ :=
+@[expose] noncomputable def charSeries (R : Type*) [Semiring R] (A : Set ℕ) : R⟦X⟧ :=
   by classical exact PowerSeries.mk fun n ↦ if 1 ≤ n ∧ n ∈ A then 1 else 0
 
 /-- Definitional unfolding of `Combinatorics.charSeries`. -/
@@ -448,7 +449,7 @@ theorem map_charSeries {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) (
 
 /-- The ordinary generating series `C_A(x) = ∑_{n=0}^∞ c_A(n) x^n` of `A`-compositions in
 `R⟦X⟧`. -/
-noncomputable def compSeries (R : Type*) [Semiring R] (A : Set ℕ) : R⟦X⟧ :=
+@[expose] noncomputable def compSeries (R : Type*) [Semiring R] (A : Set ℕ) : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (compCount A n : R)
 
 /-- Definitional unfolding of `Combinatorics.compSeries`. -/
@@ -475,7 +476,7 @@ theorem map_compSeries {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) (
   simp
 
 /-- The ordinary generating series `P_A(x) = ∑_{n=0}^∞ p_A(n) x^n` of `A`-partitions in `R⟦X⟧`. -/
-noncomputable def partSeries (R : Type*) [Semiring R] (A : Set ℕ) : R⟦X⟧ :=
+@[expose] noncomputable def partSeries (R : Type*) [Semiring R] (A : Set ℕ) : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (partCount A n : R)
 
 /-- Definitional unfolding of `Combinatorics.partSeries`. -/
@@ -502,7 +503,7 @@ theorem map_partSeries {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) (
   simp
 
 /-- The `n`-th `A`-composition polynomial `f_{A,n}(t) = ∑_{i=0}^n c_A(i, n) t^i` in `R[X]`. -/
-noncomputable def compPoly (R : Type*) [Semiring R] (A : Set ℕ) (n : ℕ) : R[X] :=
+@[expose] noncomputable def compPoly (R : Type*) [Semiring R] (A : Set ℕ) (n : ℕ) : R[X] :=
   ∑ i ∈ Finset.range (n + 1), Polynomial.monomial i (compLengthCount A i n : R)
 
 /-- Definitional unfolding of `Combinatorics.compPoly`. -/
@@ -553,7 +554,7 @@ theorem compPoly_eval_one (R : Type*) [Semiring R] (A : Set ℕ) (n : ℕ) :
   rw [← Nat.cast_sum, sum_compLengthCount_eq_compCount]
 
 /-- The `n`-th `A`-partition polynomial `p_{A,n}(t) = ∑_{i=0}^n p_A(i, n) t^i` in `R[X]`. -/
-noncomputable def partPoly (R : Type*) [Semiring R] (A : Set ℕ) (n : ℕ) : R[X] :=
+@[expose] noncomputable def partPoly (R : Type*) [Semiring R] (A : Set ℕ) (n : ℕ) : R[X] :=
   ∑ i ∈ Finset.range (n + 1), Polynomial.monomial i (partLengthCount A i n : R)
 
 /-- Definitional unfolding of `Combinatorics.partPoly`. -/
@@ -612,7 +613,7 @@ theorem partPoly_eval_one (R : Type*) [Semiring R] (A : Set ℕ) (n : ℕ) :
   rw [← Nat.cast_sum, sum_partLengthCount_eq_partCount]
 
 /-- The bivariate generating series `C_A(t, x) = ∑_{n=0}^∞ f_{A,n}(t) x^n` in `R[X]⟦X⟧`. -/
-noncomputable def compBivarSeries (R : Type*) [Semiring R] (A : Set ℕ) : R[X]⟦X⟧ :=
+@[expose] noncomputable def compBivarSeries (R : Type*) [Semiring R] (A : Set ℕ) : R[X]⟦X⟧ :=
   PowerSeries.mk fun n ↦ compPoly R A n
 
 /-- Definitional unfolding of `Combinatorics.compBivarSeries`. -/
@@ -777,7 +778,7 @@ private theorem compBivarSeries_mul_C_X_mul_charSeries_add_one (R : Type*) [Semi
   rw [hcomm, C_X_mul_charSeries_mul_compBivarSeries_add_one]
 
 /-- The weighted alternating moment sum `S_{A,k}(n) = ∑_{i=0}^n (-1)^i i^k c_A(i, n)`. -/
-noncomputable def altMomentSum (A : Set ℕ) (k n : ℕ) : ℤ :=
+@[expose] noncomputable def altMomentSum (A : Set ℕ) (k n : ℕ) : ℤ :=
   ∑ i ∈ Finset.range (n + 1), (-1 : ℤ) ^ i * (i : ℤ) ^ k * (compLengthCount A i n : ℤ)
 
 /-- Definitional unfolding of `Combinatorics.altMomentSum`. -/

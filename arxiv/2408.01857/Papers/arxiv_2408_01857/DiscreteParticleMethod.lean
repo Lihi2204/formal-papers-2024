@@ -11,9 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.MeasureTheory.OptimalTransport.BirkhoffMatching
 public import PaperLib.MeasureTheory.OptimalTransport.DisplacementDifferentiability
+public import TauCeti.Probability.Process.EmpiricalMeasure
 public import Mathlib.Data.Int.Interval
-public import Papers.arxiv_2408_01857.OptimalTransportBackground
+import Papers.arxiv_2408_01857.OptimalTransportBackground
 
 /-!
 # Discrete Particle Linearized Optimal Transport Euler Method
@@ -90,6 +92,7 @@ section EmpiricalParticleEuler
 
 /-- Empirical probability measure `μ^N := N⁻¹ ∑ᵢ δ_{xᵢ}` of an `N`-particle configuration in the
 quadratic Wasserstein space `P₂(E)`. -/
+@[nolint defsWithUnderscore]
 def empiricalParticlesMeasure {N : ℕ} [NeZero N] {E : Type*}
     [MeasurableSpace E] [PseudoMetricSpace E] [OpensMeasurableSpace E]
     (x : Fin N → E) : TauCeti.WassersteinSpace 2 E :=
@@ -122,6 +125,7 @@ theorem toMeasure_empiricalParticlesMeasure {N : ℕ} [NeZero N] {E : Type*}
 /-- Canonical discrete optimal transport map `T_{μ_x}^{μ_y}` induced by
 `MeasureTheory.optimalEmpiricalPerm x y`, mapping `x i ↦ y (optimalEmpiricalPerm x y i)` when `x`
 is injective and acting as the identity outside `Set.range x`. -/
+@[nolint defsWithUnderscore]
 def discreteOptimalPermMap {N : ℕ} {E : Type*} [EDist E]
     (x y : Fin N → E) (z : E) : E :=
   have := Classical.propDecidable (∃ i : Fin N, x i = z)
@@ -304,6 +308,7 @@ theorem dist_empiricalParticlesMeasure_eq {N : ℕ} [NeZero N] {E : Type*}
 
 /-- Discrete optimal-transport finite-difference velocity field
 `v^{h,N}(z) := h⁻¹ • (T_{μ_x}^{μ_y}(z) - z)` (`eqn:discrete-findif-vf`). -/
+@[nolint defsWithUnderscore]
 def discreteFinDiffVF {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (h : ℝ) (x y : Fin N → E) (z : E) : E :=
   h⁻¹ • (discreteOptimalPermMap x y z - z)
@@ -363,6 +368,7 @@ theorem discreteFinDiffVF_memLp {N : ℕ} [NeZero N] {E : Type*}
 
 /-- One-step discrete optimal-transport Euler update `(id + H v^{h,N})_# μ_x` in `P₂(E)`
 (`eqn:wp-findif-euler-onestep`). -/
+@[nolint defsWithUnderscore]
 def discreteEulerOneStep {N : ℕ} [NeZero N] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
     [SecondCountableTopology E] (h H : ℝ) (x y : Fin N → E) :
@@ -576,6 +582,7 @@ section DiffusionOracle
 
 /-- Particle-wise Euler–Maruyama diffusion oracle step `yᵢ ↦ yᵢ + √h Zᵢ`
 (`eqn:discrete-diffusion-simulator-oracle`). -/
+@[nolint defsWithUnderscore]
 def discreteDiffusionOracleStep {N : ℕ} {E : Type*} [Add E] [SMul ℝ E]
     (h : ℝ) (y Z : Fin N → E) (i : Fin N) : E :=
   y i + Real.sqrt h • Z i
@@ -595,6 +602,7 @@ theorem discreteDiffusionOracleStep_apply {N : ℕ} {E : Type*} [Add E] [SMul �
 
 /-- Measure-valued Euler–Maruyama diffusion oracle `E_h(ν) = N⁻¹ ∑ᵢ δ_{yᵢ + √h Zᵢ}`
 (`eqn:discrete-diffusion-simulator-oracle`). -/
+@[nolint defsWithUnderscore]
 def discreteDiffusionOracleMeasure {N : ℕ} [NeZero N] {E : Type*}
     [MeasurableSpace E] [PseudoMetricSpace E] [OpensMeasurableSpace E] [Add E] [SMul ℝ E]
     (h : ℝ) (y Z : Fin N → E) : TauCeti.WassersteinSpace 2 E :=
@@ -626,8 +634,20 @@ theorem toMeasure_discreteDiffusionOracleMeasure {N : ℕ} [NeZero N] {E : Type*
   rw [coe_discreteDiffusionOracleMeasure,
     TauCeti.Probability.empiricalMeasureOfFintype_toMeasure, Fintype.card_fin]
 
-/-- Guard for nonpositive step sizes: since `Real.sqrt h = 0` for `h ≤ 0`, the diffusion oracle
-reduces to the initial empirical measure `empiricalParticlesMeasure y`. -/
+/-- At step size `h = 0`, the diffusion oracle reduces to the initial empirical measure
+`empiricalParticlesMeasure y`. -/
+@[simp]
+theorem discreteDiffusionOracleMeasure_zero {N : ℕ} [NeZero N] {E : Type*}
+    [MeasurableSpace E] [PseudoMetricSpace E] [OpensMeasurableSpace E]
+    [AddCommGroup E] [Module ℝ E] (y Z : Fin N → E) :
+    discreteDiffusionOracleMeasure 0 y Z = empiricalParticlesMeasure y := by
+  rw [discreteDiffusionOracleMeasure_def]
+  congr 1
+  ext i
+  simp
+
+/-- Lean-totalization guard for nonpositive step sizes: since `Real.sqrt h = 0` for `h ≤ 0`,
+`discreteDiffusionOracleMeasure h y Z` reduces to `empiricalParticlesMeasure y`. -/
 theorem discreteDiffusionOracleMeasure_of_nonpos {N : ℕ} [NeZero N] {E : Type*}
     [MeasurableSpace E] [PseudoMetricSpace E] [OpensMeasurableSpace E]
     [AddCommGroup E] [Module ℝ E] {h : ℝ} (hh : h ≤ 0) (y Z : Fin N → E) :
@@ -643,6 +663,7 @@ section CenteredDifferences
 
 /-- Bidirectional forward-and-backward finite-difference average
 `(2k)⁻¹ ∑_{j = -k, j ≠ 0}^k (jh)⁻¹ • (T j z - z)`. -/
+@[nolint defsWithUnderscore]
 def centeredAvgForwardBackwardVF {E : Type*} [AddCommGroup E] [Module ℝ E]
     (k : ℕ) (h : ℝ) (T : ℤ → E → E) (z : E) : E :=
   (1 / (2 * (k : ℝ))) •
@@ -667,6 +688,7 @@ theorem centeredAvgForwardBackwardVF_apply {E : Type*} [AddCommGroup E] [Module 
 
 /-- Centered finite-difference average
 `k⁻¹ ∑_{j=1}^k (2jh)⁻¹ • (T j z - T (-j) z)`. -/
+@[nolint defsWithUnderscore]
 def centeredDiffVF {E : Type*} [AddCommGroup E] [Module ℝ E]
     (k : ℕ) (h : ℝ) (T : ℤ → E → E) (z : E) : E :=
   (1 / (k : ℝ)) • ∑ j ∈ Finset.Icc (1 : ℤ) k, (2 * (j : ℝ) * h)⁻¹ • (T j z - T (-j) z)
@@ -729,6 +751,7 @@ theorem centeredDiffVF_eq_avg {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- Centered-difference discrete OT velocity field `v_{t₀}^{h,N,k}` over a time-indexed family of
 particle configurations `x : ℤ → Fin N → E`. -/
+@[nolint defsWithUnderscore]
 def centeredParticleVF {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (k : ℕ) (h : ℝ) (x : ℤ → Fin N → E) (z : E) : E :=
   centeredDiffVF k h (fun j ↦ discreteOptimalPermMap (x 0) (x j)) z
@@ -800,6 +823,7 @@ section DetailedAlgorithm
 
 /-- Iterates a micro-scale simulator `E_step` for `m` steps starting from configuration `x` and
 global step index `m₀`. -/
+@[nolint defsWithUnderscore]
 def runMicroSteps {N : ℕ} {E : Type*} (E_step : ℕ → (Fin N → E) → (Fin N → E))
     (m₀ : ℕ) (x : Fin N → E) : ℕ → Fin N → E
   | 0 => x
@@ -831,6 +855,7 @@ theorem runMicroSteps_add {N : ℕ} {E : Type*} (E_step : ℕ → (Fin N → E) 
 
 /-- Centered derivative window snapshots `μ_{(n)+jh}^N` (`j ∈ [-k, k]`) generated by `2k`
 micro-steps starting at `(x_start, m_start)` in Step 2(a). -/
+@[nolint defsWithUnderscore]
 def discreteLOTWindowParticles {N : ℕ} {E : Type*}
     (E_step : ℕ → (Fin N → E) → (Fin N → E)) (k m_start : ℕ) (x_start : Fin N → E)
     (j : ℤ) : Fin N → E :=
@@ -846,6 +871,7 @@ theorem discreteLOTWindowParticles_zero {N : ℕ} {E : Type*}
   simp [discreteLOTWindowParticles]
 
 /-- Centered velocity field `v_{(n)}^{h,N,k}` in Step 2(b) of the discrete LOT algorithm. -/
+@[nolint defsWithUnderscore]
 def discreteLOTCenteredVF {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (E_step : ℕ → (Fin N → E) → (Fin N → E)) (k : ℕ) (h : ℝ)
     (m_start : ℕ) (x_start : Fin N → E) : E → E :=
@@ -853,6 +879,7 @@ def discreteLOTCenteredVF {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSp
 
 /-- Particle configuration `x_{(n)+H}` immediately after the repaired Euler macro-step of length
 `H` in Step 2(c). -/
+@[nolint defsWithUnderscore]
 def discreteLOTEulerParticles {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (E_step : ℕ → (Fin N → E) → (Fin N → E)) (k : ℕ) (h H : ℝ)
     (m_start : ℕ) (x_start : Fin N → E) (i : Fin N) : E :=
@@ -861,6 +888,7 @@ def discreteLOTEulerParticles {N : ℕ} {E : Type*} [NormedAddCommGroup E] [Norm
 
 /-- One macro-iteration (Steps 2(a)–2(d)): `2k` window micro-steps, centered-difference Euler step
 of size `H`, and `nR` burn-in micro-steps, tracking `(particles, microStepCount)`. -/
+@[nolint defsWithUnderscore]
 def discreteLOTMacroStep {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (E_step : ℕ → (Fin N → E) → (Fin N → E)) (k nR : ℕ) (h H : ℝ)
     (state : (Fin N → E) × ℕ) : (Fin N → E) × ℕ :=
@@ -868,6 +896,7 @@ def discreteLOTMacroStep {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpa
   (runMicroSteps E_step (state.2 + 2 * k) xEuler nR, state.2 + 2 * k + nR)
 
 /-- `n`-step discrete LOT loop state after start-up (`nS` micro-steps) and `n` macro-iterations. -/
+@[nolint defsWithUnderscore]
 def discreteLOTLoop {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (E_step : ℕ → (Fin N → E) → (Fin N → E)) (k nR : ℕ) (h H : ℝ)
     (x₀ : Fin N → E) (nS : ℕ) : ℕ → (Fin N → E) × ℕ
@@ -876,6 +905,7 @@ def discreteLOTLoop {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 
 /-- Complete discrete LOT algorithm output `(x_final, totalMicroSteps)` after start-up (`nS`),
 `N_T` Euler macro-steps with burn-in (`nR`), and final recovery (`nRFinal`, Step 3). -/
+@[nolint defsWithUnderscore]
 def discreteLOTFinal {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (E_step : ℕ → (Fin N → E) → (Fin N → E)) (k nS nR nRFinal N_T : ℕ) (h H : ℝ)
     (x₀ : Fin N → E) : (Fin N → E) × ℕ :=
@@ -884,6 +914,7 @@ def discreteLOTFinal {N : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 
 /-- Time index `t_n := S + n Δ + H_S` (`L983`) with `S = nS * h`, `H_S = k * h`, `H_R = nR * h`,
 and `Δ = H_S + H + H_R`. -/
+@[nolint defsWithUnderscore]
 def discreteLOTTime (nS nR k n : ℕ) (h H : ℝ) : ℝ :=
   let hS : ℝ := (k : ℝ) * h
   let sTime : ℝ := (nS : ℝ) * h

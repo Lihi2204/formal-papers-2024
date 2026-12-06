@@ -96,24 +96,47 @@ formalizations in `Papers/arxiv_2410_03014/`.
 - **Amended formalization**: `Papers.arxiv_2410_03014.lasso_box_sparse` (`LassoModels.lean`)
   uses the sharp orthant lower bound `if 0 ≤ β₀ j then max (ℓ j) 0 else max (-u j) 0`.
 
-### 6. Piecewise BVLS KKT Branch for Fixed Coordinates (Eq. (15))
+### 6. Piecewise BVLS KKT Branch for Fixed Coordinates (Eq. (33))
 
 - **Compiled statement**: With standing bounds $\ell \le u$ (Section 4), the
-  piecewise KKT optimality condition in Eq. (15) states that for all $i \in [p]$,
+  piecewise KKT optimality condition in Eq. (33) states that for all $i \in [p]$,
   $\partial_i f(\beta) \in [0, \infty)$ when $\beta_i = \ell_i$,
   $\partial_i f(\beta) = 0$ when $\beta_i \in (\ell_i, u_i)$, and
   $\partial_i f(\beta) \in (-\infty, 0]$ when $\beta_i = u_i$.
 - **Note**: When $\ell_i = u_i$, any feasible vector satisfies $\beta_i = \ell_i = u_i$, so
   the first branch requires $\partial_i f(\beta) \ge 0$ even though no feasible perturbation exists
   and the unique feasible point is globally optimal regardless of the sign of $\partial_i f(\beta)$
-  (whereas the violation formula Eq. (16) gives $\delta_i = 0$).
+  (whereas the violation formula Eq. (34) gives $\delta_i = 0$).
 - **Counterexample**:
   `Papers.arxiv_2410_03014.erratum_bvls_kkt_fixed_bound_counterexample` (`Errata.lean`).
-- **Amended formalization**: `Papers.arxiv_2410_03014.isBVLSSol_iff_kkt` and
+- **Amended formalization**: `Papers.arxiv_2410_03014.isExtBVLSSol_iff_kkt` /
+  `Papers.arxiv_2410_03014.isBVLSSol_iff_kkt` and
+  `Papers.arxiv_2410_03014.isExtBVLSSol_iff_violations_eq_zero` /
   `Papers.arxiv_2410_03014.isBVLSSol_iff_violations_eq_zero` (`Algorithm.lean`) state the exact
   directional KKT conditions valid for all $\ell \le u$, while
-  `Papers.arxiv_2410_03014.isBVLSSol_iff_piecewise_kkt` establishes the three-branch piecewise
+  `Papers.arxiv_2410_03014.isExtBVLSSol_iff_piecewise_kkt` /
+  `Papers.arxiv_2410_03014.isBVLSSol_iff_piecewise_kkt` establish the three-branch piecewise
   form under strict bounds `∀ i, ℓ i < u i`.
+
+### 7. Extended-Real BVLS Bounds, Feasibility Guards, and Unconstrained Initialization (Section 4)
+
+- **Compiled statement**: Section 4 (`algorithm.tex:5–9`, Algorithm 1, lines 198–205) takes
+  extended-real bounds $\ell \le u \in \overline{\mathbb{R}}^p$ and initializes
+  $\beta_i = \ell_i$ if $|\ell_i| < |u_i|$ and $u_i$ otherwise, claiming $\beta$ is always
+  initialized at a vertex of the box closest to zero entry-wise.
+- **Note**: For the feasible box $\{\beta \in \mathbb{R}^p : \ell \le \beta \le u\}$ to be
+  nonempty in $\mathbb{R}^p$, each coordinate must avoid degenerate infinite singletons
+  ($\ell_i < +\infty$ and $-\infty < u_i$). Moreover, on a completely unconstrained coordinate
+  $(\ell_i, u_i) = (-\infty, +\infty)$, $|\ell_i| = |u_i| = +\infty$, so the literal formula
+  selects $u_i = +\infty \notin \mathbb{R}$ and no vertex exists (the closest real point to $0$ is
+  $0$). Likewise, the sparsity bound `(extBvlsInteriorSupport ℓ u βhat).card ≤ X.rank` in
+  `extBvls_sparse` requires at least one finite endpoint (`ℓ i ≠ ⊥ ∨ u i ≠ ⊤`) on each
+  coordinate, since unconstrained coordinates have no boundary constraints.
+- **Formalization**: `IsExtBVLSSol`, `extBvlsInteriorSupport`, `extBvlsViolation`, `extBvlsInit`,
+  and `extBvlsCoordUpdate` (`Defs.lean`) formalize Section 4 directly on `ℓ, u : p → EReal`, with
+  `extBvlsInit` defaulting to `0` on unconstrained coordinates `(ℓ i = ⊥ ∧ u i = ⊤)`, and
+  `Algorithm.lean` derives both the finite-bound `IsBVLSSol` results and the NNLS KKT equivalence
+  `isNNLSSol_iff_kkt` (`ℓ = 0, u = ⊤`) from the extended-real Section 4 theorems.
 
 ## Source & Attribution
 
@@ -141,14 +164,14 @@ discrepancies in `arXiv:2410.03014v1` are documented with compiling counterexamp
 
 ## Module Map
 
-- `Papers/arxiv_2410_03014.lean`: root umbrella module exporting all paper modules.
 - `Papers/arxiv_2410_03014/Defs.lean`: definitions and `@[simp]`/`_def` APIs for half-space
   polyhedra (`polyhedronSet`), binding constraints (`BindsConstraint`, `BindsKConstraints`),
   maximal affine constraint sets (`maxAffineSet`), polyhedral dimension (`polyhedronDim`),
   polyhedral hulls (`polyhedronHull`, `IsPolyhedronCombination`), least-squares objectives, sparse
-  regression solution predicates (`IsPolyhedralRegSol`, `IsNNLSSol`, `IsBVLSSol`, `IsISLSSol`,
-  `IsSLSSol`, `IsLassoSol`, `IsBoxLassoSol`), and BVLS/NNLS coordinate descent quantities
-  (`bvlsGrad`, `bvlsViolation`, `bvlsInit`, `bvlsCoordUpdate`).
+  regression solution predicates (`IsPolyhedralRegSol`, `IsNNLSSol`, `IsBVLSSol`, `IsExtBVLSSol`,
+  `IsISLSSol`, `IsSLSSol`, `IsLassoSol`, `IsBoxLassoSol`), and BVLS/NNLS coordinate descent
+  quantities (`bvlsGrad`, `erealAbs`, `bvlsViolation`, `extBvlsViolation`, `bvlsInit`,
+  `extBvlsInit`, `bvlsCoordUpdate`, `extBvlsCoordUpdate`).
 - `Papers/arxiv_2410_03014/MainTheorems.lean`: polyhedral background (`interior_polyhedron_eq`,
   `polyhedron_decomposition`, `polyhedronHull_isPolyhedron`, `polyhedronHull_isConvexPolyhedron`,
   `polyhedron_intersect_iff`, `exists_fullColRank_ker_submatrix`, `polyhedron_low_rank_reduction`),
@@ -161,35 +184,41 @@ discrepancies in `arXiv:2410.03014v1` are documented with compiling counterexamp
   box-constrained inequality-simplex (`box_isls_sparse`) reduction theorems.
 - `Papers/arxiv_2410_03014/SparseModels.lean`: existence of sparse solutions for NNLS
   (`nnls_sparse`, plus canonical bridges `isNNLSSol_iff_nnls_isPrimalOptimal` and
-  `nnls_isPrimalOptimal_sparse`), BVLS (`bvls_sparse`), ISLS (`isls_sparse`), and SLS
-  (`sls_sparse`).
+  `nnls_isPrimalOptimal_sparse`), finite and extended-real BVLS (`bvls_sparse`, `extBvls_sparse`),
+  ISLS (`isls_sparse`), and SLS (`sls_sparse`).
 - `Papers/arxiv_2410_03014/LassoModels.lean`: existence of sparse solutions for $\ell_1$-penalized
   lasso (`lasso_sparse`, plus canonical bridges `lasso_isWeightedLassoMin_sparse` and
   `matrix_isLassoMinimizer_sparse`) and box-constrained lasso (`lasso_box_sparse`).
 - `Papers/arxiv_2410_03014/Algorithm.lean`: quadratic loss identities (`leastSquaresLoss_add`,
-  `leastSquaresLoss_sub_eq`, `leastSquaresLoss_update`), KKT optimality characterizations
-  (`isBVLSSol_iff_kkt`, `isBVLSSol_iff_violations_eq_zero`, `isBVLSSol_iff_piecewise_kkt`,
-  `isNNLSSol_iff_kkt`), closed-form 1D coordinate update optimality and strict descent
-  (`bvlsCoordUpdate_mem_Icc`, `bvlsCoordUpdate_minimizes`, `bvlsCoordUpdate_eq_self_iff`,
-  `leastSquaresLoss_bvlsCoordUpdate_lt`), vertex initialization (`bvlsInit_mem_Icc`,
-  `bvlsInit_isVertex`, `bvlsInit_min_abs`), and working-set outer loop termination bounds
-  (`exists_compl_violation_of_subproblem_optimal`, `isBVLSSol_of_workingSet_eq_univ`,
+  `leastSquaresLoss_sub_eq`, `leastSquaresLoss_update`), extended-real and specialized KKT
+  optimality characterizations (`isExtBVLSSol_iff_kkt`, `isExtBVLSSol_iff_violations_eq_zero`,
+  `isExtBVLSSol_iff_piecewise_kkt`, `isBVLSSol_iff_kkt`, `isBVLSSol_iff_violations_eq_zero`,
+  `isBVLSSol_iff_piecewise_kkt`, `isNNLSSol_iff_kkt`), closed-form 1D coordinate update optimality
+  and strict descent (`extBvlsCoordUpdate_mem_Icc`, `extBvlsCoordUpdate_minimizes`,
+  `extBvlsCoordUpdate_eq_self_iff`, `leastSquaresLoss_extBvlsCoordUpdate_lt`,
+  `bvlsCoordUpdate_mem_Icc`, `bvlsCoordUpdate_minimizes`, `bvlsCoordUpdate_eq_self_iff`,
+  `leastSquaresLoss_bvlsCoordUpdate_lt`), vertex initialization (`extBvlsInit_mem_Icc`,
+  `extBvlsInit_isVertex`, `extBvlsInit_min_abs`, `bvlsInit_mem_Icc`, `bvlsInit_isVertex`,
+  `bvlsInit_min_abs`), and working-set outer loop termination bounds
+  (`exists_compl_violation_of_ext_subproblem_optimal`, `isExtBVLSSol_of_workingSet_eq_univ`,
+  `exists_compl_violation_of_subproblem_optimal`, `isBVLSSol_of_workingSet_eq_univ`,
   `workingSet_strictly_increasing_chain_bound`).
 - `Papers/arxiv_2410_03014/Errata.lean`: six verified Lean counterexamples to the unguarded
   statements in `arXiv:2410.03014v1`.
 - `Papers/arxiv_2410_03014/Witnesses.lean`: concrete non-degenerate high-dimensional domain
   witnesses for polyhedral Carathéodory sparsity, local uniqueness, sparse regression models, and
-  coordinate descent updates.
+  finite/mixed-box extended-real coordinate descent updates
+  (`witness_extBvls_mixed_box_coord_descent`).
 
 ## Reusable Library Extensions
 
 General polyhedral geometry and active-constraint Carathéodory theory are factored into
-paper-independent modules under `PaperLib/Optimization/PolyhedralRegression/`:
+paper-independent modules under `PaperLib/Optimization/Convex/PolyhedralRegression/`:
 
-- `PaperLib/Optimization/PolyhedralRegression/Basic.lean`: binding and maximal affine
+- `PaperLib/Optimization/Convex/PolyhedralRegression/Basic.lean`: binding and maximal affine
   constraint sets, polyhedral dimension `Matrix.polyhedronDim`, polyhedral hulls
   `Matrix.polyhedronHull`, topological interior, maximal affine decomposition, subspace coordinate
   reduction, and polyhedrality of linear images via Minkowski–Weyl duality.
-- `PaperLib/Optimization/PolyhedralRegression/Sparsity.lean`: ray-hitting boundary
+- `PaperLib/Optimization/Convex/PolyhedralRegression/Sparsity.lean`: ray-hitting boundary
   characterizations, full-row-rank active-constraint Carathéodory sparsity for polyhedral hulls,
   transversal local uniqueness on active faces, and sparse polyhedral least-squares attainment.

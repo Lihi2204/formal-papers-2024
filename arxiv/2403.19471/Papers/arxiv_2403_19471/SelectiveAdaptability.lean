@@ -23,19 +23,19 @@ import Mathlib.Tactic.Ring
 /-!
 # Minimax Reformulations and Monolithic MILP under Selective Adaptability
 
-This module formalizes Section 3.3 (`\label{subsec:prelim_insights}`) and Appendix A
-(`\label{appendix:proofs}`, lines 20–33) of Merve Bodur, Timothy C. Y. Chan, and Ian Yihang Zhu,
+This module formalizes Section 3.3 (Section 3.3) and Appendix A
+(Appendix A, lines 20–33) of Merve Bodur, Timothy C. Y. Chan, and Ian Yihang Zhu,
 *Network Flow Models for Robust Binary Optimization with Selective Adaptability*,
 `arXiv:2403.19471v1`, under standard Lean axioms:
 
-1. **Infinite-dimensional MILP (`\label{model:mono1}`) and static continuous-recourse reformulation
-   (`\label{thm1}`, `\label{model:mono_simp}`)**: `Mono1Feasible`, `mono1ObjSet`, `mono1OptVal`,
+1. **Infinite-dimensional MILP (Model (3)) and static continuous-recourse reformulation
+   (Proposition 1, Model (4))**: `Mono1Feasible`, `mono1ObjSet`, `mono1OptVal`,
    `MonoSimpFeasible`, `monoSimpObjSet`, `monoSimpOptVal`, equivalence between `arboOptVal` and
    `mono1OptVal`, exact epigraph and optimal-value equivalence between Model (3) and Model (4) over
    arbitrary nonempty convex uncertainty sets `Ξ` and mixed-integer first-stage sets with binary
    linked coordinates (Remarks 1 & 2) via Sion's minimax theorem, and primal/dual optimal-value
    bounds from inner/outer approximations of `convexHull ℝ Y`.
-2. **Monolithic MILP under integral relaxation (`\label{model:compact_MIP}`)**:
+2. **Monolithic MILP under integral relaxation (Proposition 2 / Model (5))**:
    `CompactMIPFeasible`, `compactMIPObjSet`, `compactMIPOptVal`, robust LP duality equivalence when
    `continuousRelaxation G h = convexHull ℝ (binaryConstraintSet G h)`, and a concrete
    non-degenerate `Fin 2` witness satisfying all hypotheses simultaneously.
@@ -74,13 +74,12 @@ This module formalizes Section 3.3 (`\label{subsec:prelim_insights}`) and Append
 
 Corresponds to `main.tex` (Section 3.3, lines 235–315) and
 `Appendicies/App_Proofs.tex` (lines 20–33) of `arXiv:2403.19471v1`:
-- Problem (1), Model (3), Proposition 1 & Remarks 1–2 (`\label{model:1}`, `\label{model:mono1}`,
-  `\label{thm1}`, `\label{model:mono_simp}`, `main.tex` lines 235–281, 307–313, `App_Proofs.tex`
-  lines 20–33): `arboOptVal_eq_mono1OptVal`,
+- Problem (1), Model (3), Proposition 1 & Remarks 1–2 (`main.tex` lines 235–281, 307–313,
+  `App_Proofs.tex` lines 20–33): `arboOptVal_eq_mono1OptVal`,
   `exists_mono1Feasible_iff_exists_monoSimpFeasible_of_linked_binary`,
   `mono1ObjSet_eq_monoSimpObjSet`, `mono1OptVal_eq_monoSimpOptVal`,
   `continuousRecourseOptVal_anti`.
-- Proposition 2 (`\label{model:compact_MIP}`, `main.tex` lines 286–301): `CompactMIPFeasible`,
+- Proposition 2 (Model (5), `main.tex` lines 286–301): `CompactMIPFeasible`,
   `exists_monoSimpFeasible_iff_exists_compactMIPFeasible`, `mono1OptVal_eq_compactMIPOptVal`,
   `selectiveAdaptability_fin_two_witness`.
 -/
@@ -97,7 +96,7 @@ open Optimization
 
 section MinimaxReformulation
 
-/-- Epigraph feasibility for the infinite-dimensional MILP (`\label{model:mono1}`): `x ∈ X` and
+/-- Epigraph feasibility for the infinite-dimensional MILP (Model (3)): `x ∈ X` and
 for every uncertainty realization `ξ ∈ Ξ`, `yFam ξ ∈ Y ∩ S x` with `ξᵀ yFam ξ ≤ v`. -/
 def Mono1Feasible {m n : Type*} [Fintype n] (X : Set (m → ℝ)) (Ξ : Set (n → ℝ))
     (Y : Set (n → ℝ)) (S : (m → ℝ) → Set (n → ℝ)) (v : ℝ) (x : m → ℝ)
@@ -135,7 +134,7 @@ lemma mono1ObjSet_def {m n : Type*} [Fintype m] [Fintype n] (c : m → ℝ) (X :
     z ∈ mono1ObjSet c X Ξ Y S ↔ ∃ (v : ℝ) (x : m → ℝ) (yFam : (n → ℝ) → (n → ℝ)),
       Mono1Feasible X Ξ Y S v x yFam ∧ c ⬝ᵥ x + v = z := Iff.rfl
 
-/-- Optimal value `sInf (mono1ObjSet c X Ξ Y S)` (`\label{model:mono1}`). -/
+/-- Optimal value `sInf (mono1ObjSet c X Ξ Y S)` (Model (3)). -/
 noncomputable def mono1OptVal {m n : Type*} [Fintype m] [Fintype n] (c : m → ℝ) (X : Set (m → ℝ))
     (Ξ : Set (n → ℝ)) (Y : Set (n → ℝ)) (S : (m → ℝ) → Set (n → ℝ)) : ℝ :=
   sInf (mono1ObjSet c X Ξ Y S)
@@ -199,7 +198,7 @@ lemma continuousRecourseOptVal_def {m n : Type*} [Fintype m] [Fintype n] (c : m 
       sInf (continuousRecourseObjSet c X Ξ C U₁ U₂ U₃) := (rfl)
 
 /-- Epigraph feasibility for the static continuous-recourse reformulation
-(`\label{model:mono_simp}`): `x ∈ X`, `∀ ξ ∈ Ξ, ξᵀ y ≤ v`, `y ∈ convexHull ℝ Y`, and
+(Model (4)): `x ∈ X`, `∀ ξ ∈ Ξ, ξᵀ y ≤ v`, `y ∈ convexHull ℝ Y`, and
 `y ∈ selectiveLinkingSet U₁ U₂ U₃ x`. -/
 def MonoSimpFeasible {m n : Type*} [Fintype n] (X : Set (m → ℝ)) (Ξ : Set (n → ℝ))
     (Y : Set (n → ℝ)) (U₁ U₂ U₃ : Set (n × m)) (v : ℝ) (x : m → ℝ) (y : n → ℝ) : Prop :=
@@ -234,7 +233,7 @@ lemma monoSimpObjSet_def {m n : Type*} [Fintype m] [Fintype n] (c : m → ℝ) (
     z ∈ monoSimpObjSet c X Ξ Y U₁ U₂ U₃ ↔ ∃ (v : ℝ) (x : m → ℝ) (y : n → ℝ),
       MonoSimpFeasible X Ξ Y U₁ U₂ U₃ v x y ∧ c ⬝ᵥ x + v = z := Iff.rfl
 
-/-- Optimal value `sInf (monoSimpObjSet c X Ξ Y U₁ U₂ U₃)` (`\label{model:mono_simp}`). -/
+/-- Optimal value `sInf (monoSimpObjSet c X Ξ Y U₁ U₂ U₃)` (Model (4)). -/
 noncomputable def monoSimpOptVal {m n : Type*} [Fintype m] [Fintype n] (c : m → ℝ)
     (X : Set (m → ℝ)) (Ξ : Set (n → ℝ)) (Y : Set (n → ℝ)) (U₁ U₂ U₃ : Set (n × m)) : ℝ :=
   sInf (monoSimpObjSet c X Ξ Y U₁ U₂ U₃)
@@ -302,8 +301,8 @@ theorem arboRecourseVal_convexHull_eq {n : Type*} [Fintype n] (ξ : n → ℝ) {
         exact csInf_le hbdd_F ⟨z r, hzF r hr, rfl⟩
       exact mul_le_mul_of_nonneg_left hle (hw₀ r hr)
 
-/-- Equivalence between the three-stage min-max-min ARBO objective (`\label{model:1}`) and the
-infinite-dimensional MILP formulation (`\label{model:mono1}`): when `X ⊆ {0, 1}^m`, `Y ⊆ {0, 1}^n`,
+/-- Equivalence between the three-stage min-max-min ARBO objective (Problem (1)) and the
+infinite-dimensional MILP formulation (Model (3)): when `X ⊆ {0, 1}^m`, `Y ⊆ {0, 1}^n`,
 `Ξ` is nonempty and compact, and at least one `x ∈ X` has nonempty recourse `Y ∩ S x`, the optimal
 values `arboOptVal` and `mono1OptVal` coincide. -/
 theorem arboOptVal_eq_mono1OptVal {m n : Type*} [Fintype m] [Fintype n] (c : m → ℝ)
@@ -396,7 +395,7 @@ theorem arboOptVal_eq_mono1OptVal {m n : Type*} [Fintype m] [Fintype n] (c : m �
     exact csInf_le hmono1_bdd ⟨v, x, yFam, hfeas_m, by dsimp [v]; ring⟩
 
 /-- Epigraph equivalence between the infinite-dimensional MILP and static continuous-recourse
-formulations (`\label{thm1}`, `\label{model:mono_simp}`): for any nonempty convex uncertainty set
+formulations (Proposition 1, Model (4)): for any nonempty convex uncertainty set
 `Ξ ⊆ ℝ^n`, any binary recourse set `Y ⊆ {0, 1}^n`, and any `x` whose coordinates linked by
 `U₁ ∪ U₂ ∪ U₃` are binary when `x ∈ X`, `Mono1Feasible` holds at `(v, x)` if and only if
 `MonoSimpFeasible` holds at `(v, x)`. -/
@@ -474,7 +473,7 @@ theorem exists_mono1Feasible_iff_exists_monoSimpFeasible_of_linked_binary {m n :
       fun ξ hξ ↦ hyFam_eq ξ hξ ▸ (hex_y ξ hξ).choose_spec.1.2⟩
 
 /-- Pure-binary specialization of
-`exists_mono1Feasible_iff_exists_monoSimpFeasible_of_linked_binary` (`\label{thm1}`). -/
+`exists_mono1Feasible_iff_exists_monoSimpFeasible_of_linked_binary` (Proposition 1). -/
 theorem exists_mono1Feasible_iff_exists_monoSimpFeasible {m n : Type*} [Fintype n]
     {X : Set (m → ℝ)} {Ξ : Set (n → ℝ)} {Y : Set (n → ℝ)} {U₁ U₂ U₃ : Set (n × m)}
     (hΞ_ne : Ξ.Nonempty) (hΞ_conv : Convex ℝ Ξ) (hX : ∀ x ∈ X, IsBinaryVec x)
@@ -486,7 +485,7 @@ theorem exists_mono1Feasible_iff_exists_monoSimpFeasible {m n : Type*} [Fintype 
     (fun x hx p _ ↦ hX x hx p.2) v x
 
 /-- Equality of objective sets `mono1ObjSet` and `monoSimpObjSet` under mixed-integer first-stage
-decisions with binary linked coordinates (`\label{thm1}`). -/
+decisions with binary linked coordinates (Proposition 1). -/
 theorem mono1ObjSet_eq_monoSimpObjSet_of_linked_binary {m n : Type*} [Fintype m] [Fintype n]
     (c : m → ℝ) {X : Set (m → ℝ)} {Ξ : Set (n → ℝ)} {Y : Set (n → ℝ)}
     {U₁ U₂ U₃ : Set (n × m)} (hΞ_ne : Ξ.Nonempty) (hΞ_conv : Convex ℝ Ξ)
@@ -503,7 +502,7 @@ theorem mono1ObjSet_eq_monoSimpObjSet_of_linked_binary {m n : Type*} [Fintype m]
       let ⟨yFam, hfeas⟩ := (hiff v x).mpr ⟨y, hy⟩; ⟨v, x, yFam, hfeas, hobj⟩⟩
 
 /-- Equality of objective sets `mono1ObjSet` and `monoSimpObjSet` under binary first-stage
-decisions (`\label{thm1}`). -/
+decisions (Proposition 1). -/
 theorem mono1ObjSet_eq_monoSimpObjSet {m n : Type*} [Fintype m] [Fintype n] (c : m → ℝ)
     {X : Set (m → ℝ)} {Ξ : Set (n → ℝ)} {Y : Set (n → ℝ)} {U₁ U₂ U₃ : Set (n × m)}
     (hΞ_ne : Ξ.Nonempty) (hΞ_conv : Convex ℝ Ξ) (hX : ∀ x ∈ X, IsBinaryVec x)
@@ -514,7 +513,7 @@ theorem mono1ObjSet_eq_monoSimpObjSet {m n : Type*} [Fintype m] [Fintype n] (c :
 
 /-- Equality of optimal values `mono1OptVal` and `monoSimpOptVal` under mixed-integer first-stage
 decisions with binary linked coordinates and any nonempty convex uncertainty set `Ξ`
-(`\label{thm1}`). -/
+(Proposition 1). -/
 theorem mono1OptVal_eq_monoSimpOptVal_of_linked_binary {m n : Type*} [Fintype m] [Fintype n]
     (c : m → ℝ) {X : Set (m → ℝ)} {Ξ : Set (n → ℝ)} {Y : Set (n → ℝ)}
     {U₁ U₂ U₃ : Set (n × m)} (hΞ_ne : Ξ.Nonempty) (hΞ_conv : Convex ℝ Ξ)
@@ -527,7 +526,7 @@ theorem mono1OptVal_eq_monoSimpOptVal_of_linked_binary {m n : Type*} [Fintype m]
 
 /-- Optimal-value equality between `mono1OptVal` and `monoSimpOptVal` for any nonempty convex
 uncertainty set `Ξ ⊆ ℝ^n`, binary first-stage set `X ⊆ {0, 1}^m`, and binary recourse set
-`Y ⊆ {0, 1}^n` (`\label{thm1}`, `\label{model:mono_simp}`). -/
+`Y ⊆ {0, 1}^n` (Proposition 1, Model (4)). -/
 theorem mono1OptVal_eq_monoSimpOptVal {m n : Type*} [Fintype m] [Fintype n] (c : m → ℝ)
     {X : Set (m → ℝ)} {Ξ : Set (n → ℝ)} {Y : Set (n → ℝ)} {U₁ U₂ U₃ : Set (n × m)}
     (hΞ_ne : Ξ.Nonempty) (hΞ_conv : Convex ℝ Ξ) (hX : ∀ x ∈ X, IsBinaryVec x)
@@ -538,11 +537,11 @@ theorem mono1OptVal_eq_monoSimpOptVal {m n : Type*} [Fintype m] [Fintype n] (c :
 
 end MinimaxReformulation
 
-/-! ### 2. Monolithic MILP under integral relaxation (`\label{model:compact_MIP}`) -/
+/-! ### 2. Monolithic MILP under integral relaxation (Proposition 2 / Model (5)) -/
 
 section CompactMIP
 
-/-- Feasibility predicate for the monolithic MILP formulation (`\label{model:compact_MIP}`):
+/-- Feasibility predicate for the monolithic MILP formulation (Proposition 2 / Model (5)):
 `x ∈ X`, `y ∈ [0, 1]^n`, `lam ≥ 0`, `Tᵀ *ᵥ lam = y`, `G *ᵥ y ≥ h`, and
 `y ∈ selectiveLinkingSet U₁ U₂ U₃ x`. -/
 def CompactMIPFeasible {m n s J : Type*} [Fintype n] [Fintype s] (X : Set (m → ℝ))
@@ -566,7 +565,7 @@ lemma compactMIPFeasible_def {m n s J : Type*} [Fintype n] [Fintype s] (X : Set 
         y ∈ selectiveLinkingSet U₁ U₂ U₃ x := Iff.rfl
 
 /-- Set of objective values `cᵀ x + dᵀ lam` attained by feasible triples `(x, y, lam)` of
-`CompactMIPFeasible` (`\label{model:compact_MIP}`). -/
+`CompactMIPFeasible` (Proposition 2 / Model (5)). -/
 def compactMIPObjSet {m n s J : Type*} [Fintype m] [Fintype n] [Fintype s] (c : m → ℝ)
     (d : s → ℝ) (X : Set (m → ℝ)) (T : Matrix s n ℝ) (G : Matrix J n ℝ) (h : J → ℝ)
     (U₁ U₂ U₃ : Set (n × m)) : Set ℝ :=
@@ -585,7 +584,7 @@ lemma compactMIPObjSet_def {m n s J : Type*} [Fintype m] [Fintype n] [Fintype s]
     z ∈ compactMIPObjSet c d X T G h U₁ U₂ U₃ ↔ ∃ (x : m → ℝ) (y : n → ℝ) (lam : s → ℝ),
       CompactMIPFeasible X T G h U₁ U₂ U₃ x y lam ∧ c ⬝ᵥ x + d ⬝ᵥ lam = z := Iff.rfl
 
-/-- Optimal value `sInf (compactMIPObjSet c d X T G h U₁ U₂ U₃)` (`\label{model:compact_MIP}`). -/
+/-- Optimal value `sInf (compactMIPObjSet c d X T G h U₁ U₂ U₃)` (Proposition 2 / Model (5)). -/
 noncomputable def compactMIPOptVal {m n s J : Type*} [Fintype m] [Fintype n] [Fintype s]
     (c : m → ℝ) (d : s → ℝ) (X : Set (m → ℝ)) (T : Matrix s n ℝ) (G : Matrix J n ℝ)
     (h : J → ℝ) (U₁ U₂ U₃ : Set (n × m)) : ℝ :=
@@ -601,7 +600,7 @@ lemma compactMIPOptVal_def {m n s J : Type*} [Fintype m] [Fintype n] [Fintype s]
     (h : J → ℝ) (U₁ U₂ U₃ : Set (n × m)) :
     compactMIPOptVal c d X T G h U₁ U₂ U₃ = sInf (compactMIPObjSet c d X T G h U₁ U₂ U₃) := (rfl)
 
-/-- Epigraph equivalence under integral relaxation (`\label{model:compact_MIP}`): when the
+/-- Epigraph equivalence under integral relaxation (Proposition 2 / Model (5)): when the
 polyhedral uncertainty set `Matrix.matrixPolyhedron T d` is nonempty and
 `continuousRelaxation G h = convexHull ℝ (binaryConstraintSet G h)`, `MonoSimpFeasible` holds at
 `(v, x)` if and only if `CompactMIPFeasible` admits `(y, lam)` with `d ⬝ᵥ lam ≤ v`. -/
@@ -657,7 +656,7 @@ theorem monoSimpObjSet_eq_ici_compactMIPObjSet {m n s J : Type*} [Fintype m] [Fi
       ⟨y, lam, hfeas_c, by dsimp [v]; linarith⟩ with ⟨y', hy'⟩
     exact ⟨v, x, y', hy', by dsimp [v]; ring⟩
 
-/-- Optimal-value equality under integral relaxation (`\label{model:compact_MIP}`): when
+/-- Optimal-value equality under integral relaxation (Proposition 2 / Model (5)): when
 `X ⊆ {0, 1}^m`, `Matrix.matrixPolyhedron T d` is nonempty, and
 `continuousRelaxation G h = convexHull ℝ (binaryConstraintSet G h)`, `mono1OptVal` equals
 `compactMIPOptVal`. -/
@@ -682,15 +681,40 @@ theorem mono1OptVal_eq_compactMIPOptVal {m n s J : Type*} [Fintype m] [Fintype n
     intro w hw; rw [hrel]; exact ⟨w, hw, le_rfl⟩
   have hdom : ∀ z ∈ S_simp, ∃ w ∈ S_comp, w ≤ z := by
     intro z hz; rwa [hrel] at hz
+  rcases hΞ_ne with ⟨ξ₀, hξ₀⟩
+  have hbound_comp : ∀ w ∈ S_comp, (-∑ i : m, |c i| - ∑ j : n, |ξ₀ j|) ≤ w := by
+    rintro _ ⟨x, y, lam, ⟨hx, hy, hlam_nn, hlam_eq, _, _⟩, rfl⟩
+    have hx_sum : -∑ i : m, |c i| ≤ c ⬝ᵥ x := by
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_le_sum fun i _ ↦ ?_
+      have hx_unit := (hX x hx).isUnitIntervalVec i
+      have habs : -(c i * x i) ≤ |c i * x i| := neg_le_abs _
+      rw [abs_mul, abs_of_nonneg hx_unit.1] at habs
+      have hmul : |c i| * x i ≤ |c i| := mul_le_of_le_one_right (abs_nonneg _) hx_unit.2
+      linarith
+    have hy_sum : -∑ j : n, |ξ₀ j| ≤ ξ₀ ⬝ᵥ y := by
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_le_sum fun j _ ↦ ?_
+      have habs : -(ξ₀ j * y j) ≤ |ξ₀ j * y j| := neg_le_abs _
+      rw [abs_mul, abs_of_nonneg (hy j).1] at habs
+      have hmul : |ξ₀ j| * y j ≤ |ξ₀ j| := mul_le_of_le_one_right (abs_nonneg _) (hy j).2
+      linarith
+    have hweak : ξ₀ ⬝ᵥ y ≤ d ⬝ᵥ lam := by
+      have hpair : ξ₀ ⬝ᵥ y = lam ⬝ᵥ (T *ᵥ ξ₀) := by
+        rw [dotProduct_comm ξ₀ y, ← hlam_eq, ← Matrix.vecMul_transpose,
+          Matrix.transpose_transpose, Matrix.dotProduct_mulVec]
+      rw [hpair, dotProduct_comm d lam]
+      exact Finset.sum_le_sum fun r _ ↦ mul_le_mul_of_nonneg_left (hξ₀ r) (hlam_nn r)
+    linarith
+  have hbdd_s : BddBelow S_simp :=
+    ⟨-∑ i : m, |c i| - ∑ j : n, |ξ₀ j|, fun z hz ↦
+      let ⟨w, hw, hwz⟩ := hdom z hz
+      (hbound_comp w hw).trans hwz⟩
   by_cases hne_c : S_comp.Nonempty
-  · by_cases hbdd_s : BddBelow S_simp
-    · refine le_antisymm (csInf_le_csInf hbdd_s hne_c hsub)
-        (le_csInf (hne_c.mono hsub) fun z hz ↦ ?_)
-      rcases hdom z hz with ⟨w, hw, hwz⟩
-      exact (csInf_le (hbdd_s.mono hsub) hw).trans hwz
-    · have hnot_bdd_c : ¬ BddBelow S_comp := fun ⟨B, hB⟩ ↦ hbdd_s ⟨B, fun z hz ↦
-        let ⟨w, hw, hwz⟩ := hdom z hz; (hB hw).trans hwz⟩
-      rw [Real.sInf_of_not_bddBelow hbdd_s, Real.sInf_of_not_bddBelow hnot_bdd_c]
+  · refine le_antisymm (csInf_le_csInf hbdd_s hne_c hsub)
+      (le_csInf (hne_c.mono hsub) fun z hz ↦ ?_)
+    rcases hdom z hz with ⟨w, hw, hwz⟩
+    exact (csInf_le (hbdd_s.mono hsub) hw).trans hwz
   · have hne_s : ¬ S_simp.Nonempty := fun ⟨z, hz⟩ ↦ let ⟨w, hw, _⟩ := hdom z hz; hne_c ⟨w, hw⟩
     rw [Set.not_nonempty_iff_eq_empty.mp hne_s, Set.not_nonempty_iff_eq_empty.mp hne_c]
 

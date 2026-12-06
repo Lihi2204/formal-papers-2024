@@ -110,7 +110,7 @@ approximation spaces (`Papers.arxiv_2403_00654.RelApproxSpace`) in
 
 | Source Section (`my_paper.tex`) | Content | Lean Module(s) |
 |:--- |:--- |:--- |
-| §2 (`lines 90–138`) | Preopen, $\delta$-open, $\delta\mathbb{P}$-open sets, operators, Lemma 5(1)–(4) (per-env Lemma 1) | [`PaperLib.Topology.GeneralizedOpen`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Topology/GeneralizedOpen.lean) |
+| §2 (`lines 90–138`) | Preopen, $\delta$-open, $\delta\mathbb{P}$-open sets, operators, Lemma 5(1)–(4) (per-env Lemma 1) | `PaperLib.Topology.GeneralizedOpen` ([`Preopen.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Topology/GeneralizedOpen/Preopen.lean), [`DeltaOpen.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Topology/GeneralizedOpen/DeltaOpen.lean), [`DeltaPreopen.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Topology/GeneralizedOpen/DeltaPreopen.lean), [`EStarOpen.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Topology/GeneralizedOpen/EStarOpen.lean)) |
 | §2 (`lines 102–103`) | Topological exactness (`IsTopoExact`) and roughness (`IsTopoRough`) | [`Defs.lean`](Papers/arxiv_2403_00654/Defs.lean) |
 | §3 (`lines 141–276`) | Pawlak equivalence approximations, relational space `RelApproxSpace`, Definitions 7, 9, 11–12 (per-env Definitions 4–7) | [`Defs.lean`](Papers/arxiv_2403_00654/Defs.lean) |
 | §3 (`lines 197–276`) | Proposition 8 (Prop 1), Remark 10 (Remark 3, repaired upper form), Remark 13 (Remark 4) | [`ApproximationProperties.lean`](Papers/arxiv_2403_00654/ApproximationProperties.lean) |

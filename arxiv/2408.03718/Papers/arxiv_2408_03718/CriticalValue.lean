@@ -15,14 +15,15 @@ public import Papers.arxiv_2408_03718.QuantilePreservation
 /-!
 # Critical Value of the Synchronous Hegselmann-Krause Model (`ε ≥ 1/2`)
 
-Formalizes the main theorem (`Theorem \ref{thm:critical value}`) of `arXiv:2408.03718`:
+Formalizes the main theorem (Theorem 1, `main.tex:94`) of `arXiv:2408.03718v1`:
 
-- `tendsto_prob_achievesConsensus_of_gt_three_quarters`: direct derivation of asymptotic consensus
-  for `ε > 3/4` from the three-checkpoint witness `SingleMidpointConnWitness`
-  (`Lemma \ref{condition to preserve connectedness}`) and `achievesConsensus_iff_forall_connected`
-  (`Lemma \ref{equvalence relation for consensus}`).
+- `tendsto_prob_achievesConsensus_of_gt_two_thirds`: direct derivation of asymptotic consensus
+  for `ε > 2/3` from the three-checkpoint witness `SingleMidpointConnWitness`
+  (Lemma 10, `main.tex:185`) and `achievesConsensus_iff_forall_connected`
+  (Lemma 6, `main.tex:147`).
+- `tendsto_prob_achievesConsensus_of_gt_three_quarters`: specialization to `ε > 3/4`.
 - `tendsto_prob_achievesConsensus_of_ge_half` & `critical_value_up_to_half`
-  (`Theorem \ref{thm:critical value}`): for every confidence threshold `ε ≥ 1/2`, the probability
+  (Theorem 1, `main.tex:94`): for every confidence threshold `ε ≥ 1/2`, the probability
   that the synchronous Hegselmann-Krause dynamics achieves consensus under `n` i.i.d.
   `Uniform([0, 1])` initial opinions tends to `1` as `n → ∞`.
 - Non-vacuity witness (`n = 3`, `ε = 1/2`, `x₀ = ![0, 1/2, 1]`): explicit realization of
@@ -31,6 +32,7 @@ Formalizes the main theorem (`Theorem \ref{thm:critical value}`) of `arXiv:2408.
 
 ## Main declarations
 
+- `Papers.arxiv_2408_03718.tendsto_prob_achievesConsensus_of_gt_two_thirds`
 - `Papers.arxiv_2408_03718.tendsto_prob_achievesConsensus_of_gt_three_quarters`
 - `Papers.arxiv_2408_03718.tendsto_prob_achievesConsensus_of_ge_half`
 - `Papers.arxiv_2408_03718.critical_value_up_to_half`
@@ -38,8 +40,7 @@ Formalizes the main theorem (`Theorem \ref{thm:critical value}`) of `arXiv:2408.
 
 ## Source correspondence
 
-- `main.tex`: Theorem `\ref{thm:critical value}`
-  (`arXiv:2408.03718`).
+- `main.tex`: Theorem 1 (`main.tex:94`, `arXiv:2408.03718v1`).
 -/
 
 public section
@@ -50,17 +51,17 @@ open Filter MeasureTheory ProbabilityTheory Topology
 
 section CriticalValue
 
-/-- Three-checkpoint route (`ε > 3/4`): combining `SingleMidpointConnWitness`
-(`Lemma \ref{condition to preserve connectedness}`) with `achievesConsensus_iff_forall_connected`
-(`Lemma \ref{equvalence relation for consensus}`) yields asymptotic almost sure consensus. -/
-theorem tendsto_prob_achievesConsensus_of_gt_three_quarters {ε : ℝ} (hε : 3 / 4 < ε) :
+/-- Three-checkpoint route (`ε > 2/3`): combining `SingleMidpointConnWitness`
+(Lemma 10, `main.tex:185`) with `achievesConsensus_iff_forall_connected`
+(Lemma 6, `main.tex:147`) yields asymptotic almost sure consensus. -/
+theorem tendsto_prob_achievesConsensus_of_gt_two_thirds {ε : ℝ} (hε : 2 / 3 < ε) :
     Filter.Tendsto
       (fun n : ℕ ↦
         (uniformOpinionMeasure n).real {x₀ : Fin n → ℝ | AchievesConsensus ε x₀})
       Filter.atTop (nhds 1) := by
   have hε0 : 0 ≤ ε := by linarith
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    (tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters hε) tendsto_const_nhds ?_ ?_
+    (tendsto_prob_singleMidpointConnWitness_of_gt_two_thirds hε) tendsto_const_nhds ?_ ?_
   · filter_upwards [Filter.eventually_ge_atTop 3] with n hn
     refine MeasureTheory.measureReal_mono
       (h₂ := measure_ne_top (uniformOpinionMeasure n) _) fun x₀ hx₀ ↦ ?_
@@ -73,7 +74,16 @@ theorem tendsto_prob_achievesConsensus_of_gt_three_quarters {ε : ℝ} (hε : 3 
     simp at hle
     simp
 
-/-- **Theorem (`\ref{thm:critical value}`)**: For every confidence threshold `ε ≥ 1/2`, the
+/-- Three-checkpoint route (`ε > 3/4`): specialization of
+`tendsto_prob_achievesConsensus_of_gt_two_thirds` to `ε > 3/4`. -/
+theorem tendsto_prob_achievesConsensus_of_gt_three_quarters {ε : ℝ} (hε : 3 / 4 < ε) :
+    Filter.Tendsto
+      (fun n : ℕ ↦
+        (uniformOpinionMeasure n).real {x₀ : Fin n → ℝ | AchievesConsensus ε x₀})
+      Filter.atTop (nhds 1) :=
+  tendsto_prob_achievesConsensus_of_gt_two_thirds (by linarith)
+
+/-- **Theorem 1 (`main.tex:94`)**: For every confidence threshold `ε ≥ 1/2`, the
 probability that `n` i.i.d. `Uniform([0, 1])` initial opinions achieve consensus under the
 synchronous Hegselmann-Krause dynamics tends to `1` as `n → ∞`. -/
 theorem tendsto_prob_achievesConsensus_of_ge_half {ε : ℝ} (hε : 1 / 2 ≤ ε) :
@@ -95,7 +105,7 @@ theorem tendsto_prob_achievesConsensus_of_ge_half {ε : ℝ} (hε : 1 / 2 ≤ ε
     simp at hle
     simp
 
-/-- **Theorem (`\ref{thm:critical value}` — universal form over `ε ≥ 1/2`)**: The critical
+/-- **Theorem 1 (`main.tex:94` — universal form over `ε ≥ 1/2`)**: The critical
 confidence threshold of the synchronous Hegselmann-Krause model on `[0, 1]` is at most `1/2`:
 for all `ε ≥ 1/2`, consensus occurs asymptotically almost surely as `n → ∞`. -/
 theorem critical_value_up_to_half :

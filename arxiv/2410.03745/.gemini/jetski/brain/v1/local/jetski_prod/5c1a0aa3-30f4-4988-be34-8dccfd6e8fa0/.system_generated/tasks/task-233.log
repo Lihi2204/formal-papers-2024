@@ -1,0 +1,30 @@
+✔ [9124/9149] Built PaperLib.FieldTheory.Transcendence.DerivationExtension.Polynomial (4.8s)
+✔ [9126/9149] Built PaperLib.FieldTheory.Transcendence.RationalFunctionField (3.6s)
+✔ [9128/9149] Built PaperLib.FieldTheory.Transcendence.DerivationExtension.Transcendence (6.4s)
+✔ [9130/9149] Built Papers.arxiv_2410_03745.ResultantCurve (8.4s)
+✔ [9132/9149] Built Papers.arxiv_2410_03745.NewtonPolygon (14s)
+✔ [9134/9149] Built Papers.arxiv_2410_03745.LogarithmicPuiseux (15s)
+✔ [9136/9149] Built Papers.arxiv_2410_03745.DifferentialFormula (6.0s)
+✔ [9138/9149] Built Papers.arxiv_2410_03745.AppendixDifferential (7.0s)
+✖ [9140/9149] Building Papers.arxiv_2410_03745.RationalIntegral (16s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2410_03745/RationalIntegral.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2410_03745/RationalIntegral.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2410_03745/RationalIntegral.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2410_03745/RationalIntegral.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2410_03745/RationalIntegral.setup.json --json
+error: Papers/arxiv_2410_03745/RationalIntegral.lean:20:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✖ [9144/9149] Building Papers.arxiv_2410_03745.DifferentialExamples (15s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2410_03745/DifferentialExamples.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2410_03745/DifferentialExamples.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2410_03745/DifferentialExamples.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2410_03745/DifferentialExamples.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2410_03745/DifferentialExamples.setup.json --json
+error: Papers/arxiv_2410_03745/DifferentialExamples.lean:25:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2410_03745/DifferentialExamples.lean:35:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2410_03745/DifferentialExamples.lean:37:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✔ [9146/9149] Built Papers.arxiv_2410_03745.PolygonArea (21s)
+✔ [9148/9149] Built Papers.arxiv_2410_03745.AbelGamma (53s)
+Some required targets logged failures:
+- Papers.arxiv_2410_03745.RationalIntegral
+- Papers.arxiv_2410_03745.DifferentialExamples
+error: build failed

@@ -40,16 +40,16 @@ and recursive weighted mean estimators:
 ## Source correspondence
 
 - `mean_track_sub.tex` (`arXiv:2404.02266v1`):
-  - Section 3, Step 1: equation `\label{a_bounds}`.
-  - Section 3, Step 2: equation `\label{temp_pf}`.
-  - Section 3, Step 3: equation `\label{theta_est}`.
+  - Section 3, Step 1: Eq. (3.1).
+  - Section 3, Step 2: Eq. (3.10).
+  - Section 3, Step 3: Eq. (3.13).
 
 ## Formalization Notes
 
 None in this module (purely deterministic analytic bounds).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_02266
 
@@ -57,7 +57,7 @@ namespace Papers.arxiv_2404_02266
 
 section PowerSums
 
-/-- Lower bound in (`\ref{a_bounds}`): for `1 ≤ r₁ ≤ r₂` and `0 < β`,
+/-- Lower bound in Eq. (3.1): for `1 ≤ r₁ ≤ r₂` and `0 < β`,
 `(r₂ - r₁) / r₂ ^ β ≤ ∑ j ∈ Icc r₁ r₂, j ^ (-β)`. -/
 theorem sum_rpow_neg_ge {r₁ r₂ : ℕ} (hr1 : 1 ≤ r₁) (hr12 : r₁ ≤ r₂) {β : ℝ} (hβ : 0 < β) :
     ((r₂ : ℝ) - (r₁ : ℝ)) / (r₂ : ℝ) ^ β ≤ ∑ j ∈ Finset.Icc r₁ r₂, (j : ℝ) ^ (-β) := by
@@ -149,7 +149,7 @@ private lemma sum_Icc_sub_prev (f : ℕ → ℝ) {a b : ℕ} (hab : a ≤ b) :
       simp only [Nat.add_sub_cancel]
       ring
 
-/-- Upper bound in (`\ref{a_bounds}`): for `1 ≤ r₁ ≤ r₂` and `0 < β < 1`,
+/-- Upper bound in Eq. (3.1): for `1 ≤ r₁ ≤ r₂` and `0 < β < 1`,
 `∑ j ∈ Icc r₁ r₂, j ^ (-β) ≤ 1 + (r₂ ^ (1 - β) - r₁ ^ (1 - β)) / (1 - β)`. -/
 theorem sum_rpow_neg_le {r₁ r₂ : ℕ} (hr1 : 1 ≤ r₁) (hr12 : r₁ ≤ r₂)
     {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1) :
@@ -213,7 +213,7 @@ private lemma prod_Icc_le_prod_Icc {f g : ℕ → ℝ} (a b : ℕ)
       exact (hf _ (Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩)).trans
         (hfg _ (Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩))
 
-/-- Product-to-exponential bound (`\ref{temp_pf}`): for `0 ≤ δ`, `N ≤ l`, `A ≤ l - N`, and
+/-- Product-to-exponential bound (Eq. (3.10)): for `0 ≤ δ`, `N ≤ l`, `A ≤ l - N`, and
 `0 < B` with `l ≤ B`, `\prod_{i=N+1}^l (1 - i ^ (-\delta)) \le \exp(-A / B ^ \delta)`. -/
 theorem prod_one_sub_rpow_neg_le_exp {δ A B : ℝ} (hδ : 0 ≤ δ) (hB : 0 < B)
     {N l : ℕ} (hNl : N ≤ l) (hA : A ≤ ((l - N : ℕ) : ℝ)) (hlB : (l : ℝ) ≤ B) :
@@ -343,7 +343,7 @@ private lemma nat_mul_exp_neg_two_sq_log_le {l : ℕ} (hl : 9 ≤ l) :
         have h23 : (l : ℝ) ^ 2 ≤ (l : ℝ) ^ 3 := by nlinarith
         exact one_div_le_one_div_of_le (sq_pos_of_pos hl_pos) h23
 
-/-- Squared-weight sum bound (`\ref{theta_est}`): for `0 < δ < 1`, there exists `L₀ ≥ 2` such
+/-- Squared-weight sum bound (Eq. (3.13)): for `0 < δ < 1`, there exists `L₀ ≥ 2` such
 that for all `l ≥ L₀`, `\sum_{j=1}^l \theta_{j,l}^2 \le 5 (\log l)^2 / l^\delta`. -/
 theorem sum_weightTheta_sq_le {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
     ∃ L₀ : ℕ, 2 ≤ L₀ ∧ ∀ l : ℕ, L₀ ≤ l →

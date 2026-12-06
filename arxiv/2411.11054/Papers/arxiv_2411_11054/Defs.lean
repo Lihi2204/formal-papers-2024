@@ -59,23 +59,30 @@ structure MixedFault (V : Type u) where
   /-- The edge part `F^E ⊆ Sym2 V` of the fault set. -/
   edges : Set (Sym2 V)
 
+attribute [nolint defsWithUnderscore] MixedFault.verts MixedFault.edges
+
 namespace MixedFault
 
 /-- The empty mixed fault set. -/
+@[nolint defsWithUnderscore]
 def empty : MixedFault V := ⟨∅, ∅⟩
 
 /-- A pure edge fault set `F ⊆ Sym2 V` viewed as a mixed fault set. -/
+@[nolint defsWithUnderscore]
 def ofEdges (F : Set (Sym2 V)) : MixedFault V := ⟨∅, F⟩
 
 /-- A pure vertex fault set `S ⊆ V` viewed as a mixed fault set. -/
+@[nolint defsWithUnderscore]
 def ofVerts (S : Set V) : MixedFault V := ⟨S, ∅⟩
 
 /-- Insert a single edge into the edge part of a mixed fault set. -/
+@[nolint defsWithUnderscore]
 def insertEdge (F : MixedFault V) (e : Sym2 V) : MixedFault V :=
   ⟨F.verts, insert e F.edges⟩
 
 /-- Restrict a mixed fault set to an induced vertex subset `S ⊆ V`, corresponding to
 `(F^V ∩ S) ∪ (F^E ∩ (S choose 2))` (`main.tex:358`). -/
+@[nolint defsWithUnderscore]
 def restrict (F : MixedFault V) (S : Set V) : MixedFault S :=
   ⟨Subtype.val ⁻¹' F.verts, Sym2.map Subtype.val ⁻¹' F.edges⟩
 
@@ -98,8 +105,8 @@ theorem ofVerts_verts (S : Set V) : (ofVerts S).verts = S := by rfl
 theorem ofVerts_edges (S : Set V) : (ofVerts S).edges = ∅ := by rfl
 
 @[simp]
-theorem insertEdge_verts (F : MixedFault V) (e : Sym2 V) : (F.insertEdge e).verts = F.verts := by
-  rfl
+theorem insertEdge_verts (F : MixedFault V) (e : Sym2 V) :
+    (F.insertEdge e).verts = F.verts := by rfl
 
 @[simp]
 theorem insertEdge_edges (F : MixedFault V) (e : Sym2 V) :
@@ -117,6 +124,7 @@ end MixedFault
 
 /-- The set of neighbors of `v` in `G` affected by a mixed fault set `F`:
 `{u ∈ N_G(v) | u ∈ F^V or {u, v} ∈ F^E}` (`main.tex:204`). -/
+@[nolint defsWithUnderscore]
 def damagedNeighbors (G : SimpleGraph V) (v : V) (F : MixedFault V) : Set V :=
   {u : V | G.Adj v u ∧ (u ∈ F.verts ∨ s(u, v) ∈ F.edges)}
 
@@ -130,11 +138,13 @@ theorem damagedNeighbors_mono_graph {G H : SimpleGraph V} (hHG : H ≤ G)
 
 /-- The mixed faulty degree `deg_G(F) = sup_{v ∈ V \ F^V} |deg_G(v, F)|` in `ℕ∞`
 (`main.tex:204`). -/
+@[nolint defsWithUnderscore]
 noncomputable def faultDegree (G : SimpleGraph V) (F : MixedFault V) : ℕ∞ :=
   ⨆ (v : V) (_ : v ∉ F.verts), (damagedNeighbors G v F).encard
 
 /-- A mixed fault set `F` is an `f`-MFD set in `G` (`deg_G(F) ≤ f`, `main.tex:204-205`):
 every non-failing vertex `v ∉ F^V` has at most `f` damaged neighbors. -/
+@[nolint defsWithUnderscore]
 def hasBoundedFaultDegree (G : SimpleGraph V) (F : MixedFault V) (f : ℕ) : Prop :=
   ∀ v : V, v ∉ F.verts → (damagedNeighbors G v F).encard ≤ f
 
@@ -217,6 +227,7 @@ theorem hasBoundedFaultDegree.insertEdge {G : SimpleGraph V} {F : MixedFault V} 
 
 /-- The graph `G - F` obtained from a simple graph `G` by deleting the failing vertices `F.verts`
 and the failing edges `F.edges`. -/
+@[nolint defsWithUnderscore]
 def deleteFault (G : SimpleGraph V) (F : MixedFault V) :
     SimpleGraph {v : V // v ∉ F.verts} :=
   (G.deleteEdges F.edges).induce {v : V | v ∉ F.verts}
@@ -234,10 +245,12 @@ theorem deleteFault_mono {G H : SimpleGraph V} (hHG : H ≤ G) (F : MixedFault V
 
 /-- The set of edges of `G` surviving in `G - F` (i.e. belonging to `G` with neither endpoint in
 `F.verts` and not in `F.edges`). -/
+@[nolint defsWithUnderscore]
 def survivingEdgeSet (G : SimpleGraph V) (F : MixedFault V) : Set (Sym2 V) :=
   {e ∈ G.edgeSet | e ∉ F.edges ∧ ∀ u ∈ e, u ∉ F.verts}
 
 /-- Definition 2.1 (`main.tex:304-306`): a fault set `F` damages an edge `e` if `e ∉ G - F`. -/
+@[nolint defsWithUnderscore]
 def damagesEdge (G : SimpleGraph V) (F : MixedFault V) (e : Sym2 V) : Prop :=
   e ∉ survivingEdgeSet G F
 
@@ -263,6 +276,7 @@ theorem not_damagesEdge_of_subset {G H : SimpleGraph V} {F F' : MixedFault V} {e
 an `f`-Edge-Faulty-Degree (`f`-EFD) connectivity certificate if for every edge fault set
 `F ⊆ E(G)` with `deg_F(x) ≤ f` for all vertices `x`, any two vertices are connected in `H - F` iff
 they are connected in `G - F`. -/
+@[nolint defsWithUnderscore]
 def IsEFDCertificate (G H : SimpleGraph V) (f : ℕ) : Prop :=
   H ≤ G ∧
     ∀ F : Set (Sym2 V), F ⊆ G.edgeSet →
@@ -280,6 +294,7 @@ theorem isEFDCertificate_iff {G H : SimpleGraph V} {f : ℕ} :
 `f`-Mixed-Faulty-Degree (`f`-MFD) connectivity certificate if for every `f`-MFD fault set `F` in
 `G` (i.e. `deg_G(F) ≤ f`), `G - F` and `H - F` have the same connected components (equivalently,
 the same reachability relation on surviving vertices). -/
+@[nolint defsWithUnderscore]
 def IsMFDCertificate (G H : SimpleGraph V) (f : ℕ) : Prop :=
   H ≤ G ∧
     ∀ F : MixedFault V, hasBoundedFaultDegree G F f →
@@ -297,6 +312,7 @@ theorem isMFDCertificate_iff {G H : SimpleGraph V} {f : ℕ} :
 is an `f`-Vertex-Faulty-Degree (`f`-VFD) connectivity certificate if for every vertex fault set
 `S ⊆ V` where each non-failing vertex has at most `f` neighbors in `S`, `G - S` and `H - S` have
 the same connected components. -/
+@[nolint defsWithUnderscore]
 def IsVFDCertificate (G H : SimpleGraph V) (f : ℕ) : Prop :=
   H ≤ G ∧
     ∀ S : Set V,
@@ -413,6 +429,7 @@ theorem IsMFDCertificate.isVFDCertificate {G H : SimpleGraph V} {f : ℕ}
 
 /-- The prefix graph `G_{<i} = (V, {e_1, ..., e_{i-1}})` induced by the first `i` edges in an edge
 ordering `edges` (`main.tex:292`). -/
+@[nolint defsWithUnderscore]
 def prefixGraph (edges : List (Sym2 V)) (i : ℕ) : SimpleGraph V :=
   SimpleGraph.fromEdgeSet {e : Sym2 V | e ∈ edges.take i}
 
@@ -452,8 +469,11 @@ structure ConnectivityBlockingSet (G : SimpleGraph V) where
     ∀ (hu : u ∉ (fault i).verts) (hv : v ∉ (fault i).verts),
       ¬ (deleteFault (prefixGraph edges i.1) (fault i)).Reachable ⟨u, hu⟩ ⟨v, hv⟩
 
+attribute [nolint defsWithUnderscore] ConnectivityBlockingSet.edges ConnectivityBlockingSet.fault
+
 /-- Definition 2.4 (`def:mfd_blocking_set`, `main.tex:344-346`): a connectivity blocking set is an
 `f`-MFD connectivity blocking set if `deg_G(F_i) ≤ f` for all `i`. -/
+@[nolint defsWithUnderscore]
 def ConnectivityBlockingSet.IsMFD {G : SimpleGraph V}
     (B : ConnectivityBlockingSet G) (f : ℕ) : Prop :=
   ∀ i : Fin B.edges.length, hasBoundedFaultDegree G (B.fault i) f
@@ -465,6 +485,7 @@ theorem ConnectivityBlockingSet.isMFD_iff {G : SimpleGraph V}
 /-- Line 3 of Algorithm 1 (`alg:mfd-greedy-certificate`, `main.tex:316`): whether there exists an
 `f`-MFD fault set `F` in `G` not damaging `e = {u, v}` such that `u` and `v` are disconnected in
 `H - F`. -/
+@[nolint defsWithUnderscore]
 def GreedyAddCondition (G H : SimpleGraph V) (f : ℕ) (e : Sym2 V) : Prop :=
   ∃ (u v : V) (F : MixedFault V),
     e = s(u, v) ∧ G.Adj u v ∧ hasBoundedFaultDegree G F f ∧
@@ -482,6 +503,7 @@ theorem greedyAddCondition_iff {G H : SimpleGraph V} {f : ℕ} {e : Sym2 V} :
 
 /-- Single iteration of the loop in Algorithm 1 (`alg:mfd-greedy-certificate`, `main.tex:315-319`).
 -/
+@[nolint defsWithUnderscore]
 noncomputable def greedyStep (G H : SimpleGraph V) (f : ℕ) (e : Sym2 V) : SimpleGraph V := by
   classical
   exact if GreedyAddCondition G H f e then H ⊔ SimpleGraph.fromEdgeSet {e} else H
@@ -503,6 +525,7 @@ theorem greedyStep_of_not_cond {G H : SimpleGraph V} {f : ℕ} {e : Sym2 V}
 /-- Algorithm 1 (`alg:mfd-greedy-certificate`, `main.tex:310-322`): `FTGreedyMFDCertificate(G, f)`
 starts from `(V, ∅)` and processes `edges` in order, inserting `e_i` whenever
 `GreedyAddCondition G H f e_i` holds. -/
+@[nolint defsWithUnderscore]
 noncomputable def ftGreedyMFDCertificate (G : SimpleGraph V) (f : ℕ)
     (edges : List (Sym2 V)) : SimpleGraph V :=
   edges.foldl (fun H e ↦ greedyStep G H f e) ⊥

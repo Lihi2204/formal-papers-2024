@@ -32,7 +32,6 @@ zero-share refresh repair restoring uniform-share privacy.
 
 ## Module Overview
 
-- `Papers/arxiv_2403_00239.lean`: top-level entry point exporting all five submodules.
 - `Papers/arxiv_2403_00239/FixedPoint.lean`: §3.1 fixed-point representation (`fix`, `msb`,
   `sfp`, `rev`), §3.2 ULP distance/integer error metrics, §3.3 2-out-of-2 additive and Boolean
   secret sharing (`wrap`, `reconstAdd`, `reconstBool`, instantiated via
@@ -45,18 +44,21 @@ zero-share refresh repair restoring uniform-share privacy.
   (`exp_ulp_le_six`, `expn_ulp_le_one`), §4.3 sigmoid symmetry, fine-tuning error bound
   (`≤ 2^(-s)/4`), zero-overflow `negx`, `F_Rec` domain range `[1, 2)`, and §4.4 `tanh`
   identities.
-- `Papers/arxiv_2403_00239/ExpProtocols.lean`: reusable 2-party additive-sharing privacy lemmas
-  and full `CslibFrontier.Crypto.Protocols.MPC` formalizations of Algorithm 1 (`F_exp`) and
-  Algorithm 2 (`F_expn`) with exact correctness and `PerfectSemiHonestPrivateProper` proofs.
+- `Papers/arxiv_2403_00239/ExpProtocols.lean`: reusable 2-party additive-sharing privacy lemmas,
+  full `CslibFrontier.Crypto.Protocols.MPC` formalizations of Algorithm 1 (`F_exp`) and
+  Algorithm 2 (`F_expn`) with exact correctness and `PerfectSemiHonestPrivateProper` proofs, and
+  explicit no-overflow ring-to-ULP bridge theorems (`expProtocol_ulp_le_six`,
+  `expnProtocol_ulp_le_one`).
 - `Papers/arxiv_2403_00239/SigmoidTanhProtocols.lean`: full `CslibFrontier.Crypto.Protocols.MPC`
   formalizations of Algorithm 3 (`F_sigmoid`, correctness and exact hybrid-model privacy),
   Algorithm 4 (`F_Tanh`, correctness, marginal view independence, exact doubled-share privacy,
   parity non-uniformity & `1 / 2`-advantage disproof against uniform-share ideal functionality),
   and the zero-share refresh repair (`tanhProtocolRefreshed`).
 - `Papers/arxiv_2403_00239/Complexity.lean`: exact Table 6 building-block counts directly on the
-  formal schedules, §3.5/§6.2 communication bit formulas and SIRNN comparisons, §6.1 signed input
-  range and 64-bit ring overflow bounds, and unconditional non-degenerate intended-domain
-  joint-hypothesis witnesses (`s = 16, l = 20`).
+  formal schedules, §3.5/§6.2 communication bit formulas (including Algorithm 2 `F_CrossTerm`
+  operand bitwidth bounds `expLocalB_val_lt_pow`, `expLocalC_val_lt_pow`) and SIRNN comparisons,
+  §6.1 signed input range and 64-bit ring overflow bounds, and unconditional non-degenerate
+  intended-domain joint-hypothesis witnesses (`s = 16, l = 20`).
 
 ## Formalized Results
 
@@ -67,16 +69,16 @@ zero-share refresh repair restoring uniform-share privacy.
 | §3.3 Eqs. 5–7 (`wrap`, `equ:Reconst`, `equ:Reconstb`, lines 291–317) | `wrap`, `reconstAdd`, `reconstBool`, `reconstAdd_val_eq`, `additiveSharingScheme`, `additiveSharingScheme_correct`, `additiveSharingScheme_private`, `booleanSharingScheme`, `booleanSharingScheme_correct`, `booleanSharingScheme_private` |
 | §4.1 Eq. 9 (`equ:rev1`, lines 377–384) | `rev_reconstAdd_eq` |
 | §4.1 Table 2 & Eqs. 10–12 (`tab:sfpcase`, `equ:revsegment0`, `equ:Exponent`, `equ:ExponentOpt`, lines 389–449) | `rev_piecewise`, `exp_rev_eq_indicator`, `exp_rev_eq_opt`, `exp_factorization_two_L`, `exp_factorization_L`, `exp_factorization_zero` |
-| §4.1 Algorithm 1 (`alg:Exponential`, lines 455–484) | `expLocalA`, `expLocalB`, `expLocalC`, `expRstRing_eq_selected`, `expSpec`, `expWorld`, `expSchedule`, `expProtocolTarget`, `expFunctionality`, `expProtocol`, `expProtocol_correct`, `expSim`, `perfectSemiHonestPrivateProper_expProtocol`, `expProtocol_semiHonestAdvantage_eq_zero` |
-| §4.2 Table 3 & Eqs. 13–15 (`tab:sfpcaseN`, `equ:revsegmentN0`, `equ:ExponentN`, `equ:ExponentNOpt`, lines 492–534) | `rev_neg_eq`, `exp_rev_neg_eq_indicator`, `exp_rev_neg_eq_opt` |
-| §4.2 Algorithm 2 (`alg:ExponentialN`, lines 539–562) | `expnRstRing_eq_selected`, `expnSpec`, `expnWorld`, `expnSchedule`, `expnProtocolTarget`, `expnProtocolTarget_eq_expProtocolTarget`, `expnFunctionality`, `expnProtocol`, `expnProtocol_correct`, `expnSim`, `perfectSemiHonestPrivateProper_expnProtocol`, `expnProtocol_semiHonestAdvantage_eq_zero` |
-| §4.3 Eqs. 16–20 (`equ:Sigmoid`, `equ:Sigmoid1`, `equ:SigmoidOpt1`, `equ:SigmoidOpt1-1`, `equ:SigmoidOpt2`, `negx`, lines 578–655) | `one_add_exp_neg_mem_Ico`, `one_add_exp_mem_Ico`, `sigmoid_piecewise_sirnn`, `sigmoid_piecewise_symmetry`, `sigmoid_piecewise_two_branch`, `sigmoidApprox`, `sigmoidApprox_error_bounds`, `negx`, `negx_eq_mux_formula`, `sfp_negx_eq`, `rev_negx_eq`, `rev_negx_neg`, `msb_negx_eq_one`, `sigmoidApprox_rev_eq_negx`, `rec_input_in_range`, `sigmoid_output_mux_formula` |
+| §4.1 Algorithm 1 (`alg:Exponential`, lines 455–484) | `expLocalA`, `expLocalB`, `expLocalC`, `expRstRing_eq_selected`, `expSpec`, `expWorld`, `expSchedule`, `expProtocolTarget`, `expFunctionality`, `expProtocol`, `expProtocol_correct`, `expProtocolTarget_val_eq_expTruncApprox`, `sfp_expProtocolTarget_eq_expTruncApprox`, `expProtocol_ulp_le_six`, `expSim`, `perfectSemiHonestPrivateProper_expProtocol`, `expProtocol_semiHonestAdvantage_eq_zero` |
+| §4.2 Table 3 & Eqs. 13–15 (`tab:sfpcase2`, `equ:rev2`, `equ:Exponentn`, `equ:ExponentnOpt`, lines 492–534) | `rev_neg_eq`, `exp_rev_neg_eq_indicator`, `exp_rev_neg_eq_opt` |
+| §4.2 Algorithm 2 (`alg:ExponentialN`, lines 539–562) | `expnRstRing_eq_selected`, `expnSpec`, `expnWorld`, `expnSchedule`, `expnProtocolTarget`, `expnProtocolTarget_eq_expProtocolTarget`, `expnFunctionality`, `expnProtocol`, `expnProtocol_correct`, `expnProtocolTarget_val_eq_expnTruncApprox`, `sfp_expnProtocolTarget_eq_expnTruncApprox`, `expnProtocol_ulp_le_one`, `expnSim`, `perfectSemiHonestPrivateProper_expnProtocol`, `expnProtocol_semiHonestAdvantage_eq_zero` |
+| §4.3 Eqs. 16–21 (`equ:sigmoid`, `equ:SigmoidPiece`, `equ:SigmoidOpt1`, `equ:SigmoidOpt1-1`, `equ:SigmoidOpt2`, `equ:negx`, lines 568–655) | `one_add_exp_neg_mem_Ico`, `one_add_exp_mem_Ico`, `sigmoid_piecewise_sirnn`, `sigmoid_piecewise_symmetry`, `sigmoid_piecewise_two_branch`, `sigmoidApprox`, `sigmoidApprox_error_bounds`, `negx`, `negx_eq_mux_formula`, `sfp_negx_eq`, `rev_negx_eq`, `rev_negx_neg`, `msb_negx_eq_one`, `sigmoidApprox_rev_eq_negx`, `rec_input_in_range`, `sigmoid_output_mux_formula` |
 | §4.3 Algorithm 3 (`alg:Sigmoid`, lines 668–698) | `sigmoidSpec`, `sigmoidWorld`, `sigmoidSchedule`, `sigmoidProtocolTarget`, `sigmoidFunctionality`, `sigmoidProtocol`, `sigmoidProtocol_correct`, `sigmoidSim`, `perfectSemiHonestPrivateProper_sigmoidProtocol`, `sigmoidProtocol_semiHonestAdvantage_eq_zero` |
-| §4.4 Eqs. 21–22 (`tanh`, lines 704–707) | `tanh_eq_one_sub_exp_div`, `tanh_eq_two_mul_sigmoid_sub_one`, `liftDouble`, `sfp_liftDouble`, `rev_liftDouble`, `sfp_two_mul_same_ring`, `rev_two_mul_same_ring`, `rev_two_mul_sub_fix_one` |
+| §4.4 Tanh identities (lines 704–707) | `tanh_eq_one_sub_exp_div`, `tanh_eq_two_mul_sigmoid_sub_one`, `liftDouble`, `sfp_liftDouble`, `rev_liftDouble`, `sfp_two_mul_same_ring`, `rev_two_mul_same_ring`, `rev_two_mul_sub_fix_one` |
 | §4.4 Algorithm 4 (`alg:Tanh`, lines 710–729) | `tanhSpec`, `tanhWorld`, `tanhSchedule`, `tanhLocalPost`, `tanhProtocolTarget`, `tanhUniformFunctionality`, `tanhDoubledFunctionality`, `tanhProtocol`, `tanhProtocol_correct`, `tanhProtocol_view_indep`, `perfectSemiHonestPrivateProper_tanhDoubled`, `tanhProtocol_party1_output_even`, `tanhProtocol_output_not_uniform`, `tanhProtocol_parity_advantage`, `tanhProtocol_not_private_uniform`, `tanhProtocolRefreshed`, `tanhProtocolRefreshed_correct`, `perfectSemiHonestPrivateProper_tanhProtocolRefreshed` |
 | §5 & §6.1 Tables 4–5 analytical ULP bounds & 64-bit ring constraints (lines 768–802, 854–858, 903–904) | `expTruncApprox`, `exp_trunc_le_floor`, `exp_trunc_gt_lower`, `exp_ulp_le_six`, `expnTruncApprox`, `expn_ulp_le_one`, `rev_mem_Ico_neg_eight_eight`, `ring64_bound_exp_iff`, `ring64_bound_expn_iff` |
-| §3.5 & §6.2 Table 6 building-block counts & communication formulas (lines 334–351, 912–955) | `countOracleRounds`, `expSchedule_counts`, `expnSchedule_counts`, `sigmoidSchedule_counts`, `tanhSchedule_counts`, `expn_blocks_opaf_lt_sirnn`, `sigmoid_blocks_opaf_lt_sirnn`, `commMsb`, `commMsbToWrap`, `commMux`, `commMuxCryptflow`, `commAnd`, `commCrossTerm`, `commCrossTerm_eq_rat`, `commMult`, `commB2A`, `commTR`, `commDigDec`, `commLUT`, `commMux_lt_cryptflow`, `commSigmoidWrapper_opaf_lt_sirnn`, `commExpn_opaf_lt_sirnn_s16` |
-| Intended-domain joint-hypothesis witnesses (`s = 16, l = 20`) | `nonvacuity_exp_ulp`, `nonvacuity_expn_ulp`, `nonvacuity_sigmoid_and_rec`, `nonvacuity_tanh_disproof_and_repair` |
+| §3.5 & §6.2 Table 6 building-block counts & communication formulas (lines 334–351, 912–955) | `countOracleRounds`, `expSchedule_counts`, `expnSchedule_counts`, `sigmoidSchedule_counts`, `tanhSchedule_counts`, `expn_blocks_opaf_lt_sirnn`, `sigmoid_blocks_opaf_lt_sirnn`, `expLocalB_val_lt_pow`, `expLocalC_val_lt_pow`, `commMsb`, `commMsbToWrap`, `commMux`, `commMuxCryptflow`, `commAnd`, `commCrossTerm`, `commCrossTerm_eq_rat`, `commMult`, `commB2A`, `commTR`, `commDigDec`, `commLUT`, `commMux_lt_cryptflow`, `commSigmoidWrapper_opaf_lt_sirnn`, `commExpnOpaf`, `commExpn_opaf_lt_sirnn_s16`, `commExpn_opaf_worstCase_lt_sirnn_s16` |
+| Intended-domain joint-hypothesis witnesses (`s = 16, l = 20`) | `nonvacuity_exp_ulp`, `nonvacuity_expn_ulp`, `nonvacuity_exp_protocol_ulp`, `nonvacuity_expn_protocol_ulp`, `nonvacuity_sigmoid_and_rec`, `nonvacuity_tanh_disproof_and_repair` |
 
 ## Formalization Notes
 
@@ -109,16 +111,24 @@ zero-share refresh repair restoring uniform-share privacy.
      disproof and repair theorems are jointly witnessed on concrete benchmark parameters
      ($s = 16, l = 20, \mathrm{bw} = 18$) by `nonvacuity_tanh_disproof_and_repair`.
 
-2. **Overflow conventions and minor source notation notes (`arXiv:2403.00239`):**
+2. **Overflow conventions, operand bitwidths, and minor source notation notes (`arXiv:2403.00239`):**
    - In Algorithm 4 Step 1 (`main.tex:721`), local doubling $2 \cdot [x]_i$ in the same ring
      $\mathbb{Z}_{2^l}$ agrees with $2 \cdot \mathsf{sfp}(x)$ whenever
      $-2^{l-2} \le \mathsf{sfp}(x) < 2^{l-2}$ (`sfp_two_mul_same_ring`, `rev_two_mul_same_ring`),
      while lifting to $\mathbb{Z}_{2^{l+1}}$ via `liftDouble` avoids overflow across the entire
      input domain (`sfp_liftDouble`, `rev_liftDouble`).
+   - In Algorithm 2 (`main.tex:548-551`), Table 6 omits a closed-form communication formula.
+     Because $[x]_i \in [0, 2^{s+4})$ for $l = s + 4$, the first operand
+     $a_i = \mathsf{Fix}(e^{([x]_i - L/2)/2^s}, s')$ satisfies $a_i < e^8 \cdot 2^{s'} < 2^{s'+12}$
+     (`expLocalB_val_lt_pow`), requiring bitwidth $(s' + 12, s' + 12)$ in its $\mathcal{F}_{\mathsf{CrossTerm}}$
+     call, while $b_i = \mathsf{Fix}(e^{([x]_i - L)/2^s}, s') < 2^{s'}$ (`expLocalC_val_lt_pow`)
+     uses $(s', s')$; `commExpnOpaf` models these exact widths and still achieves strict savings
+     over SIRNN at $s = 16$ (`commExpn_opaf_lt_sirnn_s16`, and even with both calls at
+     $(s' + 12, s' + 12)$ in `commExpn_opaf_worstCase_lt_sirnn_s16`).
    - In `main.tex:476-477` (Algorithm 1 Steps 4–5), the Boolean-shared expressions
      $\langle \mathsf{wrap} \oplus \mathsf{msb} \rangle_i$ and
      $\langle \mathsf{wrap} \& \mathsf{msb} \rangle_i$ are typeset with arithmetic brackets
      $[\cdot]_i$; in `main.tex:616` (Eq. `equ:SigmoidOpt1-1`), the condition $x_f \le 0$ is a
      typographical slip corrected to $x_f \ge 0$ in the prose at line 629; in `main.tex:721`
      (Algorithm 4 Step 1), the second assignment writes $P_1$ where $P_2$ is intended; and
-     `\label{equ:msb}` appears on both lines 256 and 292.
+     the equation label `equ:msb` appears on both lines 256 and 292.

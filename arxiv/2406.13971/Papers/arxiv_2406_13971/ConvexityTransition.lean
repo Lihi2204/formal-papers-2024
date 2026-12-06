@@ -13,6 +13,7 @@ module
 public import Mathlib.Analysis.Convex.Deriv
 public import Papers.arxiv_2406_13971.Dynamics
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Second-Order Calculus and Convexity Transition
@@ -32,7 +33,11 @@ cosine-perturbed quadratic loss functions in Yizhou Liu,
   `critical_additiveRoughness_iff`: sharp convexity threshold `θ₊ = 1 / (2 * π²)` for
   `additiveLoss`.
 - `Papers.arxiv_2406_13971.not_convexOn_multiplicativeLoss`,
-  `strictConvexOn_multiplicativeLoss_on_Icc`, `deriv2_multiplicativeLoss_neg_of_threshold`:
+  `strictConvexOn_multiplicativeLoss_on_Icc`, `deriv2_multiplicativeLoss_neg_at_nat_mul`,
+  `exists_deriv2_multiplicativeLoss_neg_on_Icc`, `deriv2_multiplicativeLoss_neg_of_threshold`,
+  `not_convexOn_multiplicativeLoss_on_Icc_of_exists_deriv2_neg`,
+  `not_convexOn_multiplicativeLoss_on_Icc_of_threshold`,
+  `strictConvexOn_multiplicativeLoss_on_Icc_unit_above_asymptotic`:
   global non-convexity versus bounded-region convexity on `[-√f_max, √f_max]` for
   `multiplicativeLoss`.
 
@@ -44,11 +49,21 @@ cosine-perturbed quadratic loss functions in Yizhou Liu,
 - Global non-convexity and bounded-horizon convexity of `f_×` (`main.tex:125, 326-339`,
   Eqs. S1–S3, Fig. SIartifact): `deriv2_multiplicativeLoss`, `not_convexOn_multiplicativeLoss`,
   `deriv2_multiplicativeLoss_pos_on_Icc`, `strictConvexOn_multiplicativeLoss_on_Icc`,
-  `deriv2_multiplicativeLoss_neg_of_threshold`.
+  `deriv2_multiplicativeLoss_neg_at_nat_mul`, `exists_deriv2_multiplicativeLoss_neg_on_Icc`,
+  `deriv2_multiplicativeLoss_neg_of_threshold`,
+  `not_convexOn_multiplicativeLoss_on_Icc_of_threshold`.
 
 ## Formalization Notes
 
-None in this module.
+- `main.tex:333-338` (Eqs. S2–S3): the threshold `ε = λ² / (2π² f_max)` for non-convexity of
+  `f_×` on `|x| < √f_max` is derived in the large-`√f_max / λ` asymptotic regime. For finite
+  `f_max`, the exact integer-wavelength condition on `[-√f_max, √f_max]` is given by
+  `exists_deriv2_multiplicativeLoss_neg_on_Icc`, the asymptotic Eq. (S3) threshold with slack
+  `c > 1` is proved in `deriv2_multiplicativeLoss_neg_of_threshold` and
+  `not_convexOn_multiplicativeLoss_on_Icc_of_threshold`, and
+  `strictConvexOn_multiplicativeLoss_on_Icc_unit_above_asymptotic` shows that without the
+  large-`√f_max / λ` regime condition the bare inequality `λ² / (2π² f_max) < ε` does not alone
+  force non-convexity.
 -/
 
 namespace Papers.arxiv_2406_13971
@@ -464,37 +479,342 @@ theorem strictConvexOn_multiplicativeLoss_on_Icc {ε lam fMax : ℝ}
     (differentiable_multiplicativeLoss ε lam).continuous.continuousOn
     fun _ hx ↦ deriv2_multiplicativeLoss_pos_on_Icc hlam hfMax hSmall hx
 
-/-- Once `k * lam ≤ √fMax` satisfies the threshold `1 / (2 * π²) < ε * k² - ε / (2 * π²)`
-(Equation S3), the second derivative of `multiplicativeLoss` becomes strictly negative at
-`x = k * lam`. -/
-theorem deriv2_multiplicativeLoss_neg_of_threshold {ε lam fMax : ℝ}
-    (hε : 0 < ε) (hlam : 0 < lam) (hfMax : 0 < fMax) {k : ℕ}
-    (hkRange : (k : ℝ) * lam ≤ Real.sqrt fMax)
-    (hkThresh : 1 / (2 * Real.pi ^ 2) < ε * (k : ℝ) ^ 2 - ε / (2 * Real.pi ^ 2)) :
+/-- At an integer wavelength multiple `x = k * lam` (`lam ≠ 0`), the second derivative of
+`multiplicativeLoss ε lam` is strictly negative whenever `1 < ε * (2 * π² * k² - 1)`. -/
+theorem deriv2_multiplicativeLoss_neg_at_nat_mul {ε lam : ℝ} (hlam : lam ≠ 0) (k : ℕ)
+    (hk : 1 < ε * (2 * Real.pi ^ 2 * (k : ℝ) ^ 2 - 1)) :
     deriv (deriv (multiplicativeLoss ε lam)) ((k : ℝ) * lam) < 0 := by
-  have hk_sq : ((k : ℝ) * lam) ^ 2 ≤ fMax :=
-    (pow_le_pow_left₀ (mul_nonneg (Nat.cast_nonneg k) hlam.le) hkRange 2).trans_eq
-      (Real.sq_sqrt hfMax.le)
-  have hS3 : ε * (k : ℝ) ^ 2 ≤ ε * fMax / lam ^ 2 := by
-    rw [le_div_iff₀ (sq_pos_of_ne_zero hlam.ne')]
-    have hmul : ε * ((k : ℝ) * lam) ^ 2 ≤ ε * fMax :=
-      mul_le_mul_of_nonneg_left hk_sq hε.le
-    linarith [show ε * ((k : ℝ) * lam) ^ 2 = ε * (k : ℝ) ^ 2 * lam ^ 2 by ring]
   rw [deriv2_multiplicativeLoss]
   have harg : 2 * Real.pi * ((k : ℝ) * lam) / lam = (k : ℝ) * (2 * Real.pi) := by
-    field_simp [hlam.ne']
+    field_simp [hlam]
   have hsin : Real.sin ((k : ℝ) * (2 * Real.pi)) = 0 := by
     simpa [Nat.cast_mul, Nat.cast_ofNat, mul_assoc, mul_left_comm, mul_comm] using
       Real.sin_nat_mul_pi (2 * k)
   rw [harg, Real.cos_nat_mul_two_pi, hsin]
-  have hpi : 0 < 2 * Real.pi ^ 2 := by positivity
-  have hmul : 1 < 2 * Real.pi ^ 2 * (ε * (k : ℝ) ^ 2 - ε / (2 * Real.pi ^ 2)) :=
-    (div_lt_iff₀' hpi).mp hkThresh
-  have hid : 2 * Real.pi ^ 2 * (ε * (k : ℝ) ^ 2 - ε / (2 * Real.pi ^ 2)) =
-      2 * Real.pi ^ 2 * ε * (k : ℝ) ^ 2 - ε := by
-    field_simp [Real.pi_ne_zero]
-  rw [hid] at hmul
-  linarith [show (0 : ℝ) ≤ ε * fMax / lam ^ 2 - ε * (k : ℝ) ^ 2 by linarith]
+  have hid : 2 + 2 * ε * 1 - 4 * ε * ((k : ℝ) * (2 * Real.pi)) * 0 -
+      ε * ((k : ℝ) * (2 * Real.pi)) ^ 2 * 1 =
+      2 * (1 - ε * (2 * Real.pi ^ 2 * (k : ℝ) ^ 2 - 1)) := by
+    ring
+  rw [hid]
+  linarith
+
+/-- Exact finite-box negative-curvature threshold on `[-√fMax, √fMax]`: for `0 < lam ≤ √fMax`
+with `lam ^ 2 < 2 * π² * (√fMax - lam) ^ 2`, once
+`lam ^ 2 / (2 * π² * (√fMax - lam) ^ 2 - lam ^ 2) ≤ ε`, there exists a witness
+`x ∈ [-√fMax, √fMax]` at which the second derivative of `multiplicativeLoss ε lam` is
+strictly negative. -/
+theorem exists_deriv2_multiplicativeLoss_neg_on_Icc {ε lam fMax : ℝ}
+    (hlam : 0 < lam) (hlam_le : lam ≤ Real.sqrt fMax)
+    (hDenom : lam ^ 2 < 2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2)
+    (hThresh : lam ^ 2 / (2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 - lam ^ 2) ≤ ε) :
+    ∃ x ∈ Set.Icc (-Real.sqrt fMax) (Real.sqrt fMax),
+      deriv (deriv (multiplicativeLoss ε lam)) x < 0 := by
+  set k : ℕ := Nat.floor (Real.sqrt fMax / lam)
+  have hsqrt_nonneg : 0 ≤ Real.sqrt fMax := Real.sqrt_nonneg fMax
+  have hk_le : (k : ℝ) * lam ≤ Real.sqrt fMax := by
+    have hk_div : (k : ℝ) ≤ Real.sqrt fMax / lam :=
+      Nat.floor_le (div_nonneg hsqrt_nonneg hlam.le)
+    exact (le_div_iff₀ hlam).mp hk_div
+  have hx_nonneg : 0 ≤ (k : ℝ) * lam := mul_nonneg (Nat.cast_nonneg k) hlam.le
+  have hx_mem : (k : ℝ) * lam ∈ Set.Icc (-Real.sqrt fMax) (Real.sqrt fMax) :=
+    ⟨(neg_nonpos.mpr hsqrt_nonneg).trans hx_nonneg, hk_le⟩
+  have hk_gt : Real.sqrt fMax / lam - 1 < (k : ℝ) := by
+    have := Nat.lt_floor_add_one (Real.sqrt fMax / lam)
+    linarith
+  have hdiff_nonneg : 0 ≤ Real.sqrt fMax / lam - 1 := by
+    have h1 : 1 ≤ Real.sqrt fMax / lam := (one_le_div hlam).mpr hlam_le
+    linarith
+  have hk_sq_gt : (Real.sqrt fMax / lam - 1) ^ 2 < (k : ℝ) ^ 2 := by
+    have hlt_abs : |Real.sqrt fMax / lam - 1| < |(k : ℝ)| := by
+      rw [abs_of_nonneg hdiff_nonneg, abs_of_nonneg (Nat.cast_nonneg k)]
+      exact hk_gt
+    exact sq_lt_sq.mpr hlt_abs
+  have hk_sq_gt' : (Real.sqrt fMax - lam) ^ 2 / lam ^ 2 < (k : ℝ) ^ 2 := by
+    have hid : Real.sqrt fMax / lam - 1 = (Real.sqrt fMax - lam) / lam := by
+      field_simp [hlam.ne']
+    rwa [hid, div_pow] at hk_sq_gt
+  have hDenom_pos : 0 < 2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 - lam ^ 2 :=
+    sub_pos.mpr hDenom
+  have hlam2_pos : 0 < lam ^ 2 := sq_pos_of_ne_zero hlam.ne'
+  have hε_pos : 0 < ε :=
+    lt_of_lt_of_le (div_pos hlam2_pos hDenom_pos) hThresh
+  have hfrac_lt : (2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 - lam ^ 2) / lam ^ 2 <
+      2 * Real.pi ^ 2 * (k : ℝ) ^ 2 - 1 := by
+    have hpi2 : 0 < 2 * Real.pi ^ 2 := by positivity
+    have hmul := mul_lt_mul_of_pos_left hk_sq_gt' hpi2
+    have hid : (2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 - lam ^ 2) / lam ^ 2 =
+        2 * Real.pi ^ 2 * ((Real.sqrt fMax - lam) ^ 2 / lam ^ 2) - 1 := by
+      field_simp [hlam.ne']
+    linarith
+  have h1_le : 1 ≤ ε * ((2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 - lam ^ 2) / lam ^ 2) := by
+    have hmul : lam ^ 2 ≤ ε * (2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 - lam ^ 2) :=
+      (div_le_iff₀ hDenom_pos).mp hThresh
+    have hid : ε * ((2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 - lam ^ 2) / lam ^ 2) =
+        ε * (2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 - lam ^ 2) / lam ^ 2 := by
+      ring
+    rw [hid]
+    exact (one_le_div hlam2_pos).mpr hmul
+  have hk_cond : 1 < ε * (2 * Real.pi ^ 2 * (k : ℝ) ^ 2 - 1) :=
+    lt_of_le_of_lt h1_le (mul_lt_mul_of_pos_left hfrac_lt hε_pos)
+  exact ⟨(k : ℝ) * lam, hx_mem, deriv2_multiplicativeLoss_neg_at_nat_mul hlam.ne' k hk_cond⟩
+
+/-- Rigorization of the asymptotic finite-box non-convexity threshold (Equation S3): for any
+slack factor `1 < c`, once `√fMax / lam` is large enough that `lam ≤ √fMax` and
+`fMax ≤ c * ((√fMax - lam) ^ 2 - lam ^ 2 / (2 * π²))`, every perturbation amplitude satisfying
+`c * (lam ^ 2 / (2 * π² * fMax)) ≤ ε` yields a point `x ∈ [-√fMax, √fMax]` where the second
+derivative of `multiplicativeLoss ε lam` is strictly negative. -/
+theorem deriv2_multiplicativeLoss_neg_of_threshold {ε lam fMax c : ℝ}
+    (hlam : 0 < lam) (hfMax : 0 < fMax) (hc : 1 < c)
+    (hlam_le : lam ≤ Real.sqrt fMax)
+    (hAsymp : fMax ≤ c * ((Real.sqrt fMax - lam) ^ 2 - lam ^ 2 / (2 * Real.pi ^ 2)))
+    (hThresh : c * (lam ^ 2 / (2 * Real.pi ^ 2 * fMax)) ≤ ε) :
+    ∃ x ∈ Set.Icc (-Real.sqrt fMax) (Real.sqrt fMax),
+      deriv (deriv (multiplicativeLoss ε lam)) x < 0 := by
+  have hc_pos : 0 < c := zero_lt_one.trans hc
+  have hpi2_pos : 0 < 2 * Real.pi ^ 2 := by positivity
+  have hdiff_pos : 0 < (Real.sqrt fMax - lam) ^ 2 - lam ^ 2 / (2 * Real.pi ^ 2) := by
+    nlinarith
+  have hDenom_pos : 0 < 2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 - lam ^ 2 := by
+    have hmul := mul_pos hpi2_pos hdiff_pos
+    have hid : 2 * Real.pi ^ 2 * ((Real.sqrt fMax - lam) ^ 2 - lam ^ 2 / (2 * Real.pi ^ 2)) =
+        2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 - lam ^ 2 := by
+      field_simp [Real.pi_ne_zero]
+    linarith
+  have hDenom : lam ^ 2 < 2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 := by linarith
+  have hcmp : lam ^ 2 / (2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 - lam ^ 2) ≤
+      c * (lam ^ 2 / (2 * Real.pi ^ 2 * fMax)) := by
+    have hid1 : c * (lam ^ 2 / (2 * Real.pi ^ 2 * fMax)) =
+        lam ^ 2 / (2 * Real.pi ^ 2 * fMax / c) := by
+      field_simp [hc_pos.ne', hpi2_pos.ne', hfMax.ne']
+    rw [hid1]
+    have hdiv_pos : 0 < 2 * Real.pi ^ 2 * fMax / c := by positivity
+    refine div_le_div_of_nonneg_left (sq_nonneg lam) hdiv_pos ?_
+    rw [div_le_iff₀ hc_pos]
+    have hmul : 2 * Real.pi ^ 2 * fMax ≤
+        2 * Real.pi ^ 2 * (c * ((Real.sqrt fMax - lam) ^ 2 - lam ^ 2 / (2 * Real.pi ^ 2))) :=
+      mul_le_mul_of_nonneg_left hAsymp hpi2_pos.le
+    have hid2 : 2 * Real.pi ^ 2 *
+        (c * ((Real.sqrt fMax - lam) ^ 2 - lam ^ 2 / (2 * Real.pi ^ 2))) =
+        (2 * Real.pi ^ 2 * (Real.sqrt fMax - lam) ^ 2 - lam ^ 2) * c := by
+      field_simp [Real.pi_ne_zero]
+    linarith
+  exact exists_deriv2_multiplicativeLoss_neg_on_Icc hlam hlam_le hDenom (hcmp.trans hThresh)
+
+/-- Any point `x ∈ [-√fMax, √fMax]` (`0 < fMax`) with strictly negative second derivative
+witnesses non-convexity of `multiplicativeLoss ε lam` on `[-√fMax, √fMax]`. -/
+theorem not_convexOn_multiplicativeLoss_on_Icc_of_exists_deriv2_neg {ε lam fMax : ℝ}
+    (hfMax : 0 < fMax)
+    (hneg : ∃ x ∈ Set.Icc (-Real.sqrt fMax) (Real.sqrt fMax),
+      deriv (deriv (multiplicativeLoss ε lam)) x < 0) :
+    ¬ConvexOn ℝ (Set.Icc (-Real.sqrt fMax) (Real.sqrt fMax))
+      (multiplicativeLoss ε lam) := by
+  intro hconv
+  rcases hneg with ⟨x₀, hx₀, hderiv2⟩
+  have hmono : MonotoneOn (deriv (multiplicativeLoss ε lam))
+      (Set.Icc (-Real.sqrt fMax) (Real.sqrt fMax)) :=
+    hconv.monotoneOn_deriv fun y _ ↦ differentiable_multiplicativeLoss ε lam y
+  have hhas : HasDerivAt (deriv (multiplicativeLoss ε lam))
+      (deriv (deriv (multiplicativeLoss ε lam)) x₀) x₀ := by
+    rw [deriv2_multiplicativeLoss]
+    exact hasDerivAt_deriv_multiplicativeLoss ε lam x₀
+  have htend := hhas.tendsto_slope_zero
+  have hev : ∀ᶠ t in nhds (0 : ℝ), t ≠ 0 →
+      t⁻¹ • (deriv (multiplicativeLoss ε lam) (x₀ + t) -
+        deriv (multiplicativeLoss ε lam) x₀) < 0 := by
+    have h1 := htend.eventually (Iio_mem_nhds hderiv2)
+    simpa [eventually_nhdsWithin_iff] using h1
+  rcases Metric.eventually_nhds_iff.mp hev with ⟨δ, hδ, hball⟩
+  have hsqrt : 0 < Real.sqrt fMax := Real.sqrt_pos.mpr hfMax
+  rcases lt_or_eq_of_le hx₀.2 with hx₀_lt | hx₀_eq
+  · set t : ℝ := min (δ / 2) ((Real.sqrt fMax - x₀) / 2)
+    have ht_pos : 0 < t := lt_min (half_pos hδ) (half_pos (sub_pos.mpr hx₀_lt))
+    have ht_ball : dist t 0 < δ := by
+      rw [Real.dist_eq, sub_zero, abs_of_pos ht_pos]
+      exact (min_le_left _ _).trans_lt (half_lt_self hδ)
+    have hslope := hball ht_ball ht_pos.ne'
+    rw [smul_eq_mul] at hslope
+    have hy_mem : x₀ + t ∈ Set.Icc (-Real.sqrt fMax) (Real.sqrt fMax) := by
+      refine ⟨hx₀.1.trans (le_add_of_nonneg_right ht_pos.le), ?_⟩
+      have ht_le : t ≤ (Real.sqrt fMax - x₀) / 2 := min_le_right _ _
+      linarith
+    have hdiff_neg : deriv (multiplicativeLoss ε lam) (x₀ + t) -
+        deriv (multiplicativeLoss ε lam) x₀ < 0 := by
+      nlinarith [inv_pos.mpr ht_pos]
+    have hle := hmono hx₀ hy_mem (le_add_of_nonneg_right ht_pos.le)
+    linarith
+  · set t : ℝ := -(min (δ / 2) (Real.sqrt fMax / 2))
+    have ht_neg : t < 0 := neg_neg_of_pos (lt_min (half_pos hδ) (half_pos hsqrt))
+    have ht_ball : dist t 0 < δ := by
+      rw [Real.dist_eq, sub_zero, abs_of_neg ht_neg, neg_neg]
+      exact (min_le_left _ _).trans_lt (half_lt_self hδ)
+    have hslope := hball ht_ball ht_neg.ne
+    rw [smul_eq_mul] at hslope
+    have hy_mem : x₀ + t ∈ Set.Icc (-Real.sqrt fMax) (Real.sqrt fMax) := by
+      have h1 : -(Real.sqrt fMax / 2) ≤ t := neg_le_neg (min_le_right _ _)
+      rw [hx₀_eq]
+      exact ⟨by linarith, by linarith⟩
+    have hdiff_pos : 0 < deriv (multiplicativeLoss ε lam) (x₀ + t) -
+        deriv (multiplicativeLoss ε lam) x₀ := by
+      have hinv_neg : t⁻¹ < 0 := inv_lt_zero.mpr ht_neg
+      nlinarith
+    have hle := hmono hy_mem hx₀ (by linarith)
+    linarith
+
+/-- Above the asymptotic finite-box threshold (Equation S3), `multiplicativeLoss ε lam` is not
+convex on `[-√fMax, √fMax]`. -/
+theorem not_convexOn_multiplicativeLoss_on_Icc_of_threshold {ε lam fMax c : ℝ}
+    (hlam : 0 < lam) (hfMax : 0 < fMax) (hc : 1 < c)
+    (hlam_le : lam ≤ Real.sqrt fMax)
+    (hAsymp : fMax ≤ c * ((Real.sqrt fMax - lam) ^ 2 - lam ^ 2 / (2 * Real.pi ^ 2)))
+    (hThresh : c * (lam ^ 2 / (2 * Real.pi ^ 2 * fMax)) ≤ ε) :
+    ¬ConvexOn ℝ (Set.Icc (-Real.sqrt fMax) (Real.sqrt fMax))
+      (multiplicativeLoss ε lam) :=
+  not_convexOn_multiplicativeLoss_on_Icc_of_exists_deriv2_neg hfMax
+    (deriv2_multiplicativeLoss_neg_of_threshold hlam hfMax hc hlam_le hAsymp hThresh)
+
+private theorem lower_bound_trig_on_zero_two_pi {u : ℝ} (hu0 : 0 ≤ u) (hu2 : u ≤ 2 * Real.pi) :
+    2 - 4 * Real.pi ^ 2 ≤ (2 - u ^ 2) * Real.cos u - 4 * u * Real.sin u := by
+  have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+  have hpi4 : Real.pi < 4 := Real.pi_lt_four
+  by_cases h1 : u ≤ Real.pi / 2
+  · have hcos0 : 0 ≤ Real.cos u :=
+      Real.cos_nonneg_of_mem_Icc ⟨by linarith, h1⟩
+    have hcos1 : Real.cos u ≤ 1 := Real.cos_le_one u
+    have hsin0 : 0 ≤ Real.sin u :=
+      Real.sin_nonneg_of_nonneg_of_le_pi hu0 (by linarith)
+    have hsin1 : Real.sin u ≤ 1 := Real.sin_le_one u
+    have hterm1 : -(u ^ 2) ≤ (2 - u ^ 2) * Real.cos u := by
+      have hA : 0 ≤ 2 * Real.cos u := mul_nonneg zero_le_two hcos0
+      have hB : u ^ 2 * Real.cos u ≤ u ^ 2 := mul_le_of_le_one_right (sq_nonneg u) hcos1
+      linarith [show (2 - u ^ 2) * Real.cos u = 2 * Real.cos u - u ^ 2 * Real.cos u by ring]
+    have hterm2 : -4 * u ≤ -(4 * u * Real.sin u) := by
+      have hA : 4 * u * Real.sin u ≤ 4 * u :=
+        mul_le_of_le_one_right (by linarith) hsin1
+      linarith
+    have hu_sq : u ^ 2 ≤ (Real.pi / 2) ^ 2 := pow_le_pow_left₀ hu0 h1 2
+    nlinarith
+  · push Not at h1
+    by_cases h2 : u ≤ 3 * Real.pi / 2
+    · have hcos_nonpos : Real.cos u ≤ 0 := by
+        have hsub : u - Real.pi ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2) :=
+          ⟨by linarith, by linarith⟩
+        have hcos_sub := Real.cos_nonneg_of_mem_Icc hsub
+        have hid : Real.cos u = -Real.cos (u - Real.pi) := by
+          rw [Real.cos_sub_pi]
+          ring
+        linarith
+      have h2_sub_nonpos : 2 - u ^ 2 ≤ 0 := by
+        have hu_gt : 3 / 2 < u := by linarith
+        nlinarith
+      have hterm1 : 0 ≤ (2 - u ^ 2) * Real.cos u :=
+        mul_nonneg_of_nonpos_of_nonpos h2_sub_nonpos hcos_nonpos
+      have hsin1 : Real.sin u ≤ 1 := Real.sin_le_one u
+      have hterm2 : -(6 * Real.pi) ≤ -(4 * u * Real.sin u) := by
+        have hA : 4 * u * Real.sin u ≤ 4 * u :=
+          mul_le_of_le_one_right (by linarith) hsin1
+        nlinarith
+      nlinarith
+    · push Not at h2
+      have hmem : 2 * Real.pi - u ∈ Set.Icc (-(Real.pi / 2)) (Real.pi / 2) :=
+        ⟨by linarith, by linarith⟩
+      have hcos0 : 0 ≤ Real.cos u := by
+        simpa [Real.cos_two_pi_sub] using Real.cos_nonneg_of_mem_Icc hmem
+      have hcos1 : Real.cos u ≤ 1 := Real.cos_le_one u
+      have hsin0 : Real.sin u ≤ 0 := by
+        have hsin_sub : 0 ≤ Real.sin (2 * Real.pi - u) :=
+          Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)
+        rw [Real.sin_two_pi_sub] at hsin_sub
+        linarith
+      have hterm2 : 0 ≤ -(4 * u * Real.sin u) := by
+        have : 4 * u * Real.sin u ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) hsin0
+        linarith
+      have h2_sub_nonpos : 2 - u ^ 2 ≤ 0 := by
+        have hu_gt : 9 / 2 < u := by linarith
+        nlinarith
+      have h2_sub_ge : 2 - 4 * Real.pi ^ 2 ≤ 2 - u ^ 2 := by
+        have hu_sq : u ^ 2 ≤ (2 * Real.pi) ^ 2 := pow_le_pow_left₀ hu0 hu2 2
+        linarith
+      have hterm1 : 2 - 4 * Real.pi ^ 2 ≤ (2 - u ^ 2) * Real.cos u := by
+        have hA : 2 - u ^ 2 ≤ (2 - u ^ 2) * Real.cos u := by
+          have : 0 ≤ (u ^ 2 - 2) * (1 - Real.cos u) :=
+            mul_nonneg (by linarith) (by linarith)
+          linarith
+        linarith
+      linarith
+
+/-- For finite `fMax = lam = 1`, the bare asymptotic inequality `lam ^ 2 / (2 * π² * fMax) < ε`
+does not alone force non-convexity on `[-√fMax, √fMax]`: at `ε = 1 / (2 * π² - 1 / 2)`,
+`1 / (2 * π²) < ε`, yet `multiplicativeLoss ε 1` remains strictly convex on `[-1, 1]`. -/
+theorem strictConvexOn_multiplicativeLoss_on_Icc_unit_above_asymptotic :
+    let ε : ℝ := 1 / (2 * Real.pi ^ 2 - 1 / 2)
+    1 ^ 2 / (2 * Real.pi ^ 2 * 1) < ε ∧
+      StrictConvexOn ℝ (Set.Icc (-Real.sqrt 1) (Real.sqrt 1))
+        (multiplicativeLoss ε 1) := by
+  intro ε
+  have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+  have hden_pos : 0 < 2 * Real.pi ^ 2 - 1 / 2 := by nlinarith
+  have hpi2_pos : 0 < 2 * Real.pi ^ 2 := by positivity
+  refine ⟨?_, ?_⟩
+  · have hlt : 2 * Real.pi ^ 2 - 1 / 2 < 2 * Real.pi ^ 2 := by linarith
+    simpa [ε] using (one_div_lt_one_div hpi2_pos hden_pos).mpr hlt
+  · refine strictConvexOn_of_deriv2_pos' (convex_Icc _ _)
+      (differentiable_multiplicativeLoss ε 1).continuous.continuousOn ?_
+    intro x hx
+    change 0 < deriv (deriv (multiplicativeLoss ε 1)) x
+    rw [deriv2_multiplicativeLoss]
+    have hx_abs : |x| ≤ 1 := by
+      simpa [Real.sqrt_one] using abs_le.mpr hx
+    set u : ℝ := 2 * Real.pi * x / 1
+    have hu_abs : |u| ≤ 2 * Real.pi := by
+      have : u = 2 * Real.pi * x := by simp [u]
+      rw [this, abs_mul, abs_of_pos (by positivity : 0 < 2 * Real.pi)]
+      nlinarith
+    have htrig : 2 - 4 * Real.pi ^ 2 ≤ (2 - u ^ 2) * Real.cos u - 4 * u * Real.sin u := by
+      have h := lower_bound_trig_on_zero_two_pi (abs_nonneg u) hu_abs
+      rcases le_total 0 u with hu0 | hu0
+      · rwa [abs_of_nonneg hu0] at h
+      · have heven : (2 - |u| ^ 2) * Real.cos |u| - 4 * |u| * Real.sin |u| =
+            (2 - u ^ 2) * Real.cos u - 4 * u * Real.sin u := by
+          rw [abs_of_nonpos hu0, neg_sq, Real.cos_neg, Real.sin_neg]
+          ring
+        linarith
+    have hε_pos : 0 < ε := div_pos zero_lt_one hden_pos
+    have hmul : ε * (2 - 4 * Real.pi ^ 2) ≤
+        ε * ((2 - u ^ 2) * Real.cos u - 4 * u * Real.sin u) :=
+      mul_le_mul_of_nonneg_left htrig hε_pos.le
+    have hval : 0 < 2 + ε * (2 - 4 * Real.pi ^ 2) := by
+      have hprod : (2 + ε * (2 - 4 * Real.pi ^ 2)) * (2 * Real.pi ^ 2 - 1 / 2) = 1 := by
+        dsimp only [ε]
+        rw [add_mul, mul_right_comm, one_div_mul_cancel hden_pos.ne']
+        ring
+      nlinarith
+    have hid2 : 2 + 2 * ε * Real.cos u - 4 * ε * u * Real.sin u - ε * u ^ 2 * Real.cos u =
+        2 + ε * ((2 - u ^ 2) * Real.cos u - 4 * u * Real.sin u) := by
+      ring
+    rw [hid2]
+    linarith
+
+private example :
+    let ε : ℝ := 2 * (1 ^ 2 / (2 * Real.pi ^ 2 * 100))
+    (∃ x ∈ Set.Icc (-Real.sqrt 100) (Real.sqrt 100),
+      deriv (deriv (multiplicativeLoss ε 1)) x < 0) ∧
+      ¬ConvexOn ℝ (Set.Icc (-Real.sqrt 100) (Real.sqrt 100))
+        (multiplicativeLoss ε 1) := by
+  intro ε
+  have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+  have hsqrt100 : Real.sqrt 100 = 10 := by
+    rw [show (100 : ℝ) = 10 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hlam_le : (1 : ℝ) ≤ Real.sqrt 100 := by rw [hsqrt100]; norm_num
+  have hAsymp : (100 : ℝ) ≤ 2 * ((Real.sqrt 100 - 1) ^ 2 - 1 ^ 2 / (2 * Real.pi ^ 2)) := by
+    rw [hsqrt100]
+    have hdiv : 1 ^ 2 / (2 * Real.pi ^ 2) ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      nlinarith
+    linarith
+  exact ⟨deriv2_multiplicativeLoss_neg_of_threshold
+      zero_lt_one (by norm_num) one_lt_two hlam_le hAsymp le_rfl,
+    not_convexOn_multiplicativeLoss_on_Icc_of_threshold
+      zero_lt_one (by norm_num) one_lt_two hlam_le hAsymp le_rfl⟩
 
 end MultiplicativeConvexityAnalysis
 

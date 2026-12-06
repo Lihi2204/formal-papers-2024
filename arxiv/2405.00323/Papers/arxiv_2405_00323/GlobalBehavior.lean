@@ -41,17 +41,19 @@ convergence witnesses from the numerical examples.
 - `tendsto_iterate_of_eq_case₁`, `tendsto_iterate_of_eq_case₂`, `tendsto_iterate_of_eq_case₃`:
   global trajectory convergence in the two-equilibrium regime $r_1^2 = 4 r_2 d_0$.
 - `fig1_init₁_mem_invariantBox`, `fig1_init₂_mem_invariantBox`, `fig1_traj₁_tendsto`,
-  `fig1_traj₂_tendsto`, `fig2_subbox₂_mem`, `fig2_traj_subbox₂_tendsto`: concrete trajectory
-  convergence results for the numerical parameter configurations.
+  `fig1_traj₂_tendsto`, `fig2_subbox₂_mem`, `fig2_traj_subbox₂_tendsto`,
+  `fig2_init₁_mem_invariantSubbox₁`, `fig2_init₂_mem_invariantSubbox₁`, `fig2_traj₁_tendsto`,
+  `fig2_traj₂_tendsto`: concrete trajectory convergence results for the numerical parameter
+  configurations.
 
 ## Source correspondence
 
 - Source file: `RB-GIB.tex`.
-- Trajectory recurrence equations: Section 4, equation .
-- Componentwise convergence lemma: Section 4, Lemma .
-- Global convergence in the unique-fixed-point regime: Section 4, Theorem .
-- Forward invariance of $\Omega_1$ and $\Omega_2$: Section 4, Proposition .
-- Global convergence in the two-fixed-point regime: Section 4, Theorem .
+- Trajectory recurrence equations: Section 4, Eq. (4.1).
+- Componentwise convergence lemma: Section 4, Lemma 3.
+- Global convergence in the unique-fixed-point regime: Section 4, Theorem 3.
+- Forward invariance of $\Omega_1$ and $\Omega_2$: Section 4, Proposition 2.
+- Global convergence in the two-fixed-point regime: Section 4, Theorem 4.
 - Numerical trajectory examples: Section 4, Figure 1 and Figure 2.
 
 ## Formalization Notes
@@ -59,23 +61,23 @@ convergence witnesses from the numerical examples.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_00323
 
 /-! ### Trajectory coordinates and recurrence relations -/
 
 /-- Glucose coordinate $x^{(n)} = (W^n(u_0))_0$ along the trajectory starting at $u_0$. -/
-noncomputable def trajX (p : ToppParams) (u₀ : Fin 3 → ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def trajX (p : ToppParams) (u₀ : Fin 3 → ℝ) (n : ℕ) : ℝ :=
   ((toppOp p)^[n] u₀) 0
 
 /-- Insulin coordinate $y^{(n)} = (W^n(u_0))_1$ along the trajectory starting at $u_0$. -/
-noncomputable def trajY (p : ToppParams) (u₀ : Fin 3 → ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def trajY (p : ToppParams) (u₀ : Fin 3 → ℝ) (n : ℕ) : ℝ :=
   ((toppOp p)^[n] u₀) 1
 
 /-- Pancreatic $\beta$-cell mass coordinate $z^{(n)} = (W^n(u_0))_2$ along the trajectory
 starting at $u_0$. -/
-noncomputable def trajZ (p : ToppParams) (u₀ : Fin 3 → ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def trajZ (p : ToppParams) (u₀ : Fin 3 → ℝ) (n : ℕ) : ℝ :=
   ((toppOp p)^[n] u₀) 2
 
 /-- Initial glucose coordinate $x^{(0)} = (u_0)_0$. -/
@@ -817,6 +819,552 @@ theorem fig2_traj_subbox₂_tendsto :
     tendsto_iterate_of_eq_case₂ fig2Params fig2Params_isAdmissible
       fig2Params_hasTwoFixedPoints fig2_subbox₂_mem
   rwa [fig2Params_ratio] at h
+
+private structure IBox where
+  xLo : ℕ
+  xHi : ℕ
+  yLo : ℕ
+  yHi : ℕ
+  zLo : ℕ
+  zHi : ℕ
+
+private def memIBox (u : Fin 3 → ℝ) (b : IBox) : Prop :=
+  (b.xLo : ℝ) / 1000000 ≤ u 0 ∧ u 0 ≤ (b.xHi : ℝ) / 1000000 ∧
+  (b.yLo : ℝ) / 1000000 ≤ u 1 ∧ u 1 ≤ (b.yHi : ℝ) / 1000000 ∧
+  (b.zLo : ℝ) / 1000000 ≤ u 2 ∧ u 2 ≤ (b.zHi : ℝ) / 1000000
+
+private def validIBox (b : IBox) : Bool :=
+  decide (b.xLo ≤ b.xHi ∧ b.xHi ≤ 500000 ∧
+    b.yLo ≤ b.yHi ∧ b.yHi ≤ 1000000 ∧
+    b.zLo ≤ b.zHi)
+
+private def stepIBoxOk (b b' : IBox) : Bool :=
+  validIBox b && validIBox b' &&
+  decide (
+    20000000 * b'.xLo ≤ 2000000000000 + b.xLo * (17000000 - 12 * b.yHi) ∧
+    2000000000000 + b.xHi * (17000000 - 12 * b.yLo) ≤ 20000000 * b'.xHi ∧
+    10 * b'.yLo * (1000000000000 + 5 * b.xLo * b.xLo) ≤
+      50 * b.xLo * b.xLo * b.zLo + 9 * b.yLo * (1000000000000 + 5 * b.xLo * b.xLo) ∧
+    50 * b.xHi * b.xHi * b.zHi + 9 * b.yHi * (1000000000000 + 5 * b.xHi * b.xHi) ≤
+      10 * b'.yHi * (1000000000000 + 5 * b.xHi * b.xHi) ∧
+    4000000000000 * b'.zLo ≤
+      b.zLo * (4000000000000 - (1000000 - 2 * b.xLo) * (1000000 - 2 * b.xLo)) ∧
+    b.zHi * (4000000000000 - (1000000 - 2 * b.xHi) * (1000000 - 2 * b.xHi)) ≤
+      4000000000000 * b'.zHi)
+
+private def checkIBoxChain : List IBox → Bool
+  | [] => true
+  | [_] => true
+  | b₀ :: b₁ :: rest => stepIBoxOk b₀ b₁ && checkIBoxChain (b₁ :: rest)
+
+private theorem toppOp_fig2Params_zero (u : Fin 3 → ℝ) :
+    (toppOp fig2Params u) 0 = 1 / 10 + u 0 * (17 / 20 - 3 / 5 * u 1) := by
+  rw [toppOp_zero]
+  change (1 / 10 : ℝ) - 3 / 20 * u 0 - 3 / 5 * u 0 * u 1 + u 0 = _
+  ring
+
+private theorem toppOp_fig2Params_one (u : Fin 3 → ℝ) :
+    (toppOp fig2Params u) 1 = (u 0) ^ 2 / (1 / 5 + (u 0) ^ 2) * u 2 + 9 / 10 * u 1 := by
+  rw [toppOp_one]
+  change (1 : ℝ) * (u 0) ^ 2 / (1 / 5 + (u 0) ^ 2) * u 2 - 1 / 10 * u 1 + u 1 = _
+  ring
+
+private theorem toppOp_fig2Params_two (u : Fin 3 → ℝ) :
+    (toppOp fig2Params u) 2 = u 2 * (1 - (u 0 - 1 / 2) ^ 2) := by
+  rw [toppOp_two]
+  change (-(1 / 4 : ℝ) + 1 * u 0 - 1 * (u 0) ^ 2) * u 2 + u 2 = _
+  ring
+
+private theorem yLo_step_of_real (x y z y' : ℝ)
+    (h : 10 * y' * (1000000000000 + 5 * x * x) ≤
+      50 * x * x * z + 9 * y * (1000000000000 + 5 * x * x)) :
+    y' / 1000000 ≤ (x / 1000000) ^ 2 / (1 / 5 + (x / 1000000) ^ 2) * (z / 1000000) +
+      9 / 10 * (y / 1000000) := by
+  have hx2 : 0 ≤ x * x := mul_self_nonneg x
+  have hD : (0 : ℝ) < 1000000000000 + 5 * x * x := by linarith
+  have hden : (0 : ℝ) < 1 / 5 + (x / 1000000) ^ 2 := by positivity
+  rw [← sub_nonneg]
+  have hid : (x / 1000000) ^ 2 / (1 / 5 + (x / 1000000) ^ 2) * (z / 1000000) +
+      9 / 10 * (y / 1000000) - y' / 1000000 =
+      (50 * x * x * z + 9 * y * (1000000000000 + 5 * x * x) -
+        10 * y' * (1000000000000 + 5 * x * x)) / (10000000 * (1000000000000 + 5 * x * x)) := by
+    field_simp
+    ring
+  rw [hid]
+  exact div_nonneg (sub_nonneg.mpr h) (by positivity)
+
+private theorem yHi_step_of_real (x y z y' : ℝ)
+    (h : 50 * x * x * z + 9 * y * (1000000000000 + 5 * x * x) ≤
+      10 * y' * (1000000000000 + 5 * x * x)) :
+    (x / 1000000) ^ 2 / (1 / 5 + (x / 1000000) ^ 2) * (z / 1000000) +
+      9 / 10 * (y / 1000000) ≤ y' / 1000000 := by
+  have hx2 : 0 ≤ x * x := mul_self_nonneg x
+  have hD : (0 : ℝ) < 1000000000000 + 5 * x * x := by linarith
+  have hden : (0 : ℝ) < 1 / 5 + (x / 1000000) ^ 2 := by positivity
+  rw [← sub_nonneg]
+  have hid : y' / 1000000 - ((x / 1000000) ^ 2 / (1 / 5 + (x / 1000000) ^ 2) * (z / 1000000) +
+      9 / 10 * (y / 1000000)) =
+      (10 * y' * (1000000000000 + 5 * x * x) -
+        (50 * x * x * z + 9 * y * (1000000000000 + 5 * x * x))) /
+        (10000000 * (1000000000000 + 5 * x * x)) := by
+    field_simp
+    ring
+  rw [hid]
+  exact div_nonneg (sub_nonneg.mpr h) (by positivity)
+
+private theorem z_fac_mono {a b : ℝ} (ha0 : 0 ≤ a) (hab : a ≤ b) (hb1 : b ≤ 1 / 2) :
+    0 ≤ 1 - (a - 1 / 2) ^ 2 ∧ 1 - (a - 1 / 2) ^ 2 ≤ 1 - (b - 1 / 2) ^ 2 := by
+  have h1 : 0 ≤ 1 - (a - 1 / 2) ^ 2 := by nlinarith
+  have h2 : 1 - (a - 1 / 2) ^ 2 ≤ 1 - (b - 1 / 2) ^ 2 := by nlinarith
+  exact ⟨h1, h2⟩
+
+private theorem memIBox_toppOp_of_stepIBoxOk {b b' : IBox} (hok : stepIBoxOk b b' = true)
+    {u : Fin 3 → ℝ} (hu : memIBox u b) : memIBox (toppOp fig2Params u) b' := by
+  simp only [stepIBoxOk, Bool.and_eq_true, decide_eq_true_eq, validIBox] at hok
+  rcases hok with ⟨⟨⟨hx_ord, hxHi_le, hy_ord, hyHi_le, hz_ord⟩, _⟩, hstep⟩
+  rcases hstep with ⟨hxLo_step, hxHi_step, hyLo_step, hyHi_step, hzLo_step, hzHi_step⟩
+  rcases hu with ⟨hx0, hx1, hy0, hy1, hz0, hz1⟩
+  have hxL_nn : (0 : ℝ) ≤ (b.xLo : ℝ) / 1000000 := by positivity
+  have hxH_le : (b.xHi : ℝ) / 1000000 ≤ 1 / 2 := by
+    have : (b.xHi : ℝ) ≤ 500000 := by exact_mod_cast hxHi_le
+    linarith
+  have hyL_nn : (0 : ℝ) ≤ (b.yLo : ℝ) / 1000000 := by positivity
+  have hyH_le : (b.yHi : ℝ) / 1000000 ≤ 1 := by
+    have : (b.yHi : ℝ) ≤ 1000000 := by exact_mod_cast hyHi_le
+    linarith
+  have hzL_nn : (0 : ℝ) ≤ (b.zLo : ℝ) / 1000000 := by positivity
+  have hx_nn : 0 ≤ u 0 := le_trans hxL_nn hx0
+  have hx_le : u 0 ≤ 1 / 2 := le_trans hx1 hxH_le
+  have hy_nn : 0 ≤ u 1 := le_trans hyL_nn hy0
+  have hy_le : u 1 ≤ 1 := le_trans hy1 hyH_le
+  have hz_nn : 0 ≤ u 2 := le_trans hzL_nn hz0
+  have hx' := toppOp_fig2Params_zero u
+  have hy' := toppOp_fig2Params_one u
+  have hz' := toppOp_fig2Params_two u
+  have h12yHi : 12 * b.yHi ≤ 17000000 := by omega
+  have h12yLo : 12 * b.yLo ≤ 17000000 := by omega
+  have h2xLo : 2 * b.xLo ≤ 1000000 := by omega
+  have h2xHi : 2 * b.xHi ≤ 1000000 := by omega
+  have hsqLo_le : (1000000 - 2 * b.xLo) * (1000000 - 2 * b.xLo) ≤ 4000000000000 := by
+    have hle : 1000000 - 2 * b.xLo ≤ 1000000 := Nat.sub_le _ _
+    exact le_trans (Nat.mul_le_mul hle hle) (by decide)
+  have hsqHi_le : (1000000 - 2 * b.xHi) * (1000000 - 2 * b.xHi) ≤ 4000000000000 := by
+    have hle : 1000000 - 2 * b.xHi ≤ 1000000 := Nat.sub_le _ _
+    exact le_trans (Nat.mul_le_mul hle hle) (by decide)
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hx']
+    have hstep_r : (b'.xLo : ℝ) / 1000000 ≤
+        1 / 10 + ((b.xLo : ℝ) / 1000000) * (17 / 20 - 3 / 5 * ((b.yHi : ℝ) / 1000000)) := by
+      have hcast : (20000000 : ℝ) * b'.xLo ≤
+          2000000000000 + (b.xLo : ℝ) * ((17000000 - 12 * b.yHi : ℕ) : ℝ) := by
+        exact_mod_cast hxLo_step
+      rw [Nat.cast_sub h12yHi] at hcast
+      push_cast at hcast
+      linarith [hcast]
+    have h1 : 0 ≤ 17 / 20 - 3 / 5 * ((b.yHi : ℝ) / 1000000) := by linarith [hyH_le]
+    have h2 : 17 / 20 - 3 / 5 * ((b.yHi : ℝ) / 1000000) ≤ 17 / 20 - 3 / 5 * u 1 := by
+      linarith [hy1]
+    have h3 : ((b.xLo : ℝ) / 1000000) * (17 / 20 - 3 / 5 * ((b.yHi : ℝ) / 1000000)) ≤
+        u 0 * (17 / 20 - 3 / 5 * u 1) :=
+      mul_le_mul hx0 h2 h1 hx_nn
+    linarith [hstep_r, h3]
+  · rw [hx']
+    have hstep_r : 1 / 10 + ((b.xHi : ℝ) / 1000000) * (17 / 20 - 3 / 5 * ((b.yLo : ℝ) / 1000000)) ≤
+        (b'.xHi : ℝ) / 1000000 := by
+      have hcast : (2000000000000 : ℝ) + (b.xHi : ℝ) * ((17000000 - 12 * b.yLo : ℕ) : ℝ) ≤
+          20000000 * b'.xHi := by exact_mod_cast hxHi_step
+      rw [Nat.cast_sub h12yLo] at hcast
+      push_cast at hcast
+      linarith [hcast]
+    have h1 : 0 ≤ 17 / 20 - 3 / 5 * u 1 := by linarith [hy_le]
+    have h2 : 17 / 20 - 3 / 5 * u 1 ≤ 17 / 20 - 3 / 5 * ((b.yLo : ℝ) / 1000000) := by
+      linarith [hy0]
+    have h3 : u 0 * (17 / 20 - 3 / 5 * u 1) ≤
+        ((b.xHi : ℝ) / 1000000) * (17 / 20 - 3 / 5 * ((b.yLo : ℝ) / 1000000)) :=
+      mul_le_mul hx1 h2 h1 (le_trans hx_nn hx1)
+    linarith [hstep_r, h3]
+  · rw [hy']
+    have hdenL : 0 < (1 / 5 : ℝ) + ((b.xLo : ℝ) / 1000000) ^ 2 := by positivity
+    have hdenu : 0 < (1 / 5 : ℝ) + (u 0) ^ 2 := by positivity
+    have hhillL : ((b.xLo : ℝ) / 1000000) ^ 2 / (1 / 5 + ((b.xLo : ℝ) / 1000000) ^ 2) ≤
+        (u 0) ^ 2 / (1 / 5 + (u 0) ^ 2) := by
+      rw [div_le_div_iff₀ hdenL hdenu]
+      have hsq : ((b.xLo : ℝ) / 1000000) ^ 2 ≤ (u 0) ^ 2 := by
+        simpa [sq] using mul_self_le_mul_self hxL_nn hx0
+      nlinarith [hsq]
+    have hhillL_nn : 0 ≤ ((b.xLo : ℝ) / 1000000) ^ 2 / (1 / 5 + ((b.xLo : ℝ) / 1000000) ^ 2) := by
+      positivity
+    have hmul : ((b.xLo : ℝ) / 1000000) ^ 2 / (1 / 5 + ((b.xLo : ℝ) / 1000000) ^ 2) *
+          ((b.zLo : ℝ) / 1000000) ≤
+        (u 0) ^ 2 / (1 / 5 + (u 0) ^ 2) * u 2 :=
+      mul_le_mul hhillL hz0 hzL_nn (by positivity)
+    have hcast : (10 : ℝ) * b'.yLo * (1000000000000 + 5 * b.xLo * b.xLo) ≤
+        50 * b.xLo * b.xLo * b.zLo + 9 * b.yLo * (1000000000000 + 5 * b.xLo * b.xLo) := by
+      exact_mod_cast hyLo_step
+    have hstep_r := yLo_step_of_real (b.xLo : ℝ) (b.yLo : ℝ) (b.zLo : ℝ) (b'.yLo : ℝ) hcast
+    linarith [hstep_r, hmul, hy0]
+  · rw [hy']
+    have hdenu : 0 < (1 / 5 : ℝ) + (u 0) ^ 2 := by positivity
+    have hdenH : 0 < (1 / 5 : ℝ) + ((b.xHi : ℝ) / 1000000) ^ 2 := by positivity
+    have hhillH : (u 0) ^ 2 / (1 / 5 + (u 0) ^ 2) ≤
+        ((b.xHi : ℝ) / 1000000) ^ 2 / (1 / 5 + ((b.xHi : ℝ) / 1000000) ^ 2) := by
+      rw [div_le_div_iff₀ hdenu hdenH]
+      have hsq : (u 0) ^ 2 ≤ ((b.xHi : ℝ) / 1000000) ^ 2 := by
+        simpa [sq] using mul_self_le_mul_self hx_nn hx1
+      nlinarith [hsq]
+    have hmul : (u 0) ^ 2 / (1 / 5 + (u 0) ^ 2) * u 2 ≤
+        ((b.xHi : ℝ) / 1000000) ^ 2 / (1 / 5 + ((b.xHi : ℝ) / 1000000) ^ 2) *
+          ((b.zHi : ℝ) / 1000000) :=
+      mul_le_mul hhillH hz1 hz_nn (by positivity)
+    have hcast : (50 : ℝ) * b.xHi * b.xHi * b.zHi +
+        9 * b.yHi * (1000000000000 + 5 * b.xHi * b.xHi) ≤
+        10 * b'.yHi * (1000000000000 + 5 * b.xHi * b.xHi) := by
+      exact_mod_cast hyHi_step
+    have hstep_r := yHi_step_of_real (b.xHi : ℝ) (b.yHi : ℝ) (b.zHi : ℝ) (b'.yHi : ℝ) hcast
+    linarith [hstep_r, hmul, hy1]
+  · rw [hz']
+    obtain ⟨hfacL_nn, hfac_le⟩ := z_fac_mono hxL_nn hx0 hx_le
+    have hmul : ((b.zLo : ℝ) / 1000000) * (1 - ((b.xLo : ℝ) / 1000000 - 1 / 2) ^ 2) ≤
+        u 2 * (1 - (u 0 - 1 / 2) ^ 2) :=
+      mul_le_mul hz0 hfac_le hfacL_nn hz_nn
+    have hstep_r : (b'.zLo : ℝ) / 1000000 ≤
+        ((b.zLo : ℝ) / 1000000) * (1 - ((b.xLo : ℝ) / 1000000 - 1 / 2) ^ 2) := by
+      have hcast : (4000000000000 : ℝ) * b'.zLo ≤
+          (b.zLo : ℝ) *
+            (4000000000000 - (1000000 - 2 * (b.xLo : ℝ)) * (1000000 - 2 * (b.xLo : ℝ))) := by
+        zify [hsqLo_le, h2xLo] at hzLo_step
+        exact_mod_cast hzLo_step
+      have h1 : ((b.zLo : ℝ) / 1000000) * (1 - ((b.xLo : ℝ) / 1000000 - 1 / 2) ^ 2) =
+          (b.zLo : ℝ) *
+            (4000000000000 - (1000000 - 2 * (b.xLo : ℝ)) * (1000000 - 2 * (b.xLo : ℝ))) /
+            4000000000000000000 := by
+        ring
+      rw [h1, le_div_iff₀ (by positivity),
+        show (b'.zLo : ℝ) / 1000000 * 4000000000000000000 = 4000000000000 * (b'.zLo : ℝ) by ring]
+      exact hcast
+    exact le_trans hstep_r hmul
+  · rw [hz']
+    obtain ⟨hfacu_nn, hfac_le⟩ := z_fac_mono hx_nn hx1 hxH_le
+    have hmul : u 2 * (1 - (u 0 - 1 / 2) ^ 2) ≤
+        ((b.zHi : ℝ) / 1000000) * (1 - ((b.xHi : ℝ) / 1000000 - 1 / 2) ^ 2) :=
+      mul_le_mul hz1 hfac_le hfacu_nn (le_trans hz_nn hz1)
+    have hstep_r : ((b.zHi : ℝ) / 1000000) * (1 - ((b.xHi : ℝ) / 1000000 - 1 / 2) ^ 2) ≤
+        (b'.zHi : ℝ) / 1000000 := by
+      have hcast :
+          (b.zHi : ℝ) *
+            (4000000000000 - (1000000 - 2 * (b.xHi : ℝ)) * (1000000 - 2 * (b.xHi : ℝ))) ≤
+            4000000000000 * b'.zHi := by
+        zify [hsqHi_le, h2xHi] at hzHi_step
+        exact_mod_cast hzHi_step
+      have h1 : ((b.zHi : ℝ) / 1000000) * (1 - ((b.xHi : ℝ) / 1000000 - 1 / 2) ^ 2) =
+          (b.zHi : ℝ) *
+            (4000000000000 - (1000000 - 2 * (b.xHi : ℝ)) * (1000000 - 2 * (b.xHi : ℝ))) /
+            4000000000000000000 := by
+        ring
+      rw [h1, div_le_iff₀ (by positivity),
+        show (b'.zHi : ℝ) / 1000000 * 4000000000000000000 = 4000000000000 * (b'.zHi : ℝ) by ring]
+      exact hcast
+    exact le_trans hmul hstep_r
+
+private theorem memIBox_iterate_of_chain :
+    ∀ (b₀ : IBox) (rest : List IBox) (u : Fin 3 → ℝ),
+      checkIBoxChain (b₀ :: rest) = true → memIBox u b₀ →
+      ∀ n (hn : n < (b₀ :: rest).length),
+        memIBox ((toppOp fig2Params)^[n] u) ((b₀ :: rest)[n]'hn)
+  | b₀, [], u, _, hu, n, hn => by
+    have hn0 : n = 0 := Nat.lt_one_iff.mp hn
+    subst hn0
+    exact hu
+  | b₀, b₁ :: rest, u, hchain, hu, n, hn => by
+    simp only [checkIBoxChain, Bool.and_eq_true] at hchain
+    cases n with
+    | zero => exact hu
+    | succ m =>
+      rw [Function.iterate_succ_apply]
+      have hmem₁ : memIBox (toppOp fig2Params u) b₁ :=
+        memIBox_toppOp_of_stepIBoxOk hchain.1 hu
+      exact memIBox_iterate_of_chain b₁ rest (toppOp fig2Params u) hchain.2 hmem₁ m
+        (Nat.succ_lt_succ_iff.mp hn)
+
+private def fig2Pt1Boxes : List IBox :=
+  [ ⟨500000, 500000, 300000, 300000, 16000, 16000⟩
+  , ⟨435000, 435000, 278888, 278889, 16000, 16000⟩
+  , ⟨396959, 396961, 258777, 258779, 15932, 15933⟩
+  , ⟨375780, 375783, 239920, 239923, 15762, 15764⟩
+  , ⟨365318, 365321, 222451, 222455, 15518, 15521⟩
+  , ⟨361760, 361764, 206416, 206422, 15236, 15240⟩
+  , ⟨362690, 362696, 191800, 191808, 14944, 14949⟩ ]
+
+private def fig2Pt2Boxes : List IBox :=
+  [ ⟨500000, 500000, 180000, 180000, 16000, 16000⟩
+  , ⟨471000, 471000, 170888, 170889, 16000, 16000⟩
+  , ⟨452056, 452058, 162213, 162215, 15986, 15987⟩
+  , ⟨440249, 440252, 154070, 154074, 15949, 15951⟩
+  , ⟨433513, 433517, 146512, 146517, 15892, 15895⟩
+  , ⟨430375, 430381, 139559, 139566, 15821, 15825⟩
+  , ⟨429779, 429786, 133210, 133219, 15744, 15749⟩
+  , ⟨430959, 430968, 127448, 127459, 15666, 15672⟩
+  , ⟨433357, 433368, 122246, 122260, 15591, 15598⟩
+  , ⟨436564, 436577, 117571, 117588, 15521, 15529⟩
+  , ⟨440278, 440294, 113387, 113407, 15458, 15467⟩
+  , ⟨444277, 444296, 109656, 109680, 15402, 15412⟩
+  , ⟨448398, 448420, 106340, 106368, 15354, 15365⟩
+  , ⟨452521, 452547, 103403, 103435, 15313, 15325⟩
+  , ⟨456558, 456589, 100809, 100845, 15278, 15291⟩
+  , ⟨460449, 460484, 98525, 98565, 15249, 15263⟩
+  , ⟨464151, 464190, 96519, 96564, 15225, 15240⟩
+  , ⟨467636, 467680, 94762, 94812, 15205, 15221⟩
+  , ⟨470888, 470938, 93227, 93282, 15189, 15206⟩
+  , ⟨473899, 473955, 91890, 91950, 15176, 15194⟩
+  , ⟨476669, 476731, 90728, 90793, 15165, 15184⟩
+  , ⟨479201, 479270, 89720, 89791, 15156, 15176⟩
+  , ⟨481504, 481580, 88848, 88925, 15149, 15170⟩
+  , ⟨483587, 483671, 88096, 88179, 15143, 15165⟩
+  , ⟨485463, 485555, 87448, 87537, 15138, 15161⟩
+  , ⟨487145, 487246, 86891, 86986, 15134, 15158⟩
+  , ⟨488648, 488757, 86414, 86515, 15131, 15156⟩
+  , ⟨489985, 490103, 86006, 86113, 15129, 15155⟩
+  , ⟨491170, 491297, 85658, 85772, 15127, 15154⟩
+  , ⟨492217, 492353, 85362, 85483, 15125, 15153⟩
+  , ⟨493138, 493284, 85111, 85238, 15124, 15153⟩
+  , ⟨493946, 494102, 84898, 85032, 15123, 15153⟩
+  , ⟨494653, 494818, 84718, 84859, 15122, 15153⟩
+  , ⟨495269, 495444, 84566, 84714, 15121, 15153⟩
+  , ⟨495804, 495989, 84438, 84593, 15120, 15153⟩
+  , ⟨496268, 496463, 84331, 84492, 15119, 15153⟩
+  , ⟨496669, 496874, 84241, 84408, 15118, 15153⟩
+  , ⟨497014, 497229, 84165, 84339, 15117, 15153⟩
+  , ⟨497311, 497536, 84102, 84282, 15116, 15153⟩
+  , ⟨497565, 497800, 84049, 84236, 15115, 15153⟩
+  , ⟨497782, 498027, 84004, 84198, 15114, 15153⟩ ]
+
+private theorem fig2Pt1Boxes_ok : checkIBoxChain fig2Pt1Boxes = true := by decide
+
+private theorem fig2Pt2Boxes_ok : checkIBoxChain fig2Pt2Boxes = true := by decide
+
+private theorem fig2Pt2Boxes_zLo_gt :
+    fig2Pt2Boxes.all (fun b ↦ decide (15000 < b.zLo)) = true := by decide
+
+private def InFig2Cone (u : Fin 3 → ℝ) : Prop :=
+  0 < u 2 - 3 / 200 ∧
+  u 2 - 3 / 200 ≤ 1 / 5000 ∧
+  -20 * (u 2 - 3 / 200) ≤ u 0 - 1 / 2 ∧
+  u 0 - 1 / 2 ≤ 0 ∧
+  0 ≤ u 1 - 1 / 12 ∧
+  u 1 - 1 / 12 ≤ 10 * (u 2 - 3 / 200)
+
+private theorem toppOp_fig2Params_mapsTo_inFig2Cone :
+    Set.MapsTo (toppOp fig2Params) { u | InFig2Cone u } { u | InFig2Cone u } := by
+  intro u hu
+  rcases hu with ⟨hdz_pos, hdz_le, hdx_lo, hdx_hi, hdy_lo, hdy_hi⟩
+  set dx : ℝ := u 0 - 1 / 2
+  set dy : ℝ := u 1 - 1 / 12
+  set dz : ℝ := u 2 - 3 / 200
+  have hz_le : u 2 ≤ 1 / 60 := by dsimp [dz] at hdz_le; linarith
+  have hz_pos : 0 < u 2 := by dsimp [dz] at hdz_pos; linarith
+  have hx_ge : 2 / 5 ≤ u 0 := by dsimp [dx, dz] at hdx_lo hdz_le; linarith
+  have hx_le : u 0 ≤ 1 / 2 := by dsimp [dx] at hdx_hi; linarith
+  have hy_le : u 1 ≤ 1 / 10 := by dsimp [dy, dz] at hdy_hi hdz_le; linarith
+  have hdz' : (toppOp fig2Params u) 2 - 3 / 200 = dz - u 2 * dx ^ 2 := by
+    rw [toppOp_fig2Params_two]; dsimp [dx, dz]; ring
+  have hdx' : (toppOp fig2Params u) 0 - 1 / 2 =
+      (4 / 5 - 3 / 5 * dy) * dx - 3 / 10 * dy := by
+    rw [toppOp_fig2Params_zero]; dsimp [dx, dy]; ring
+  have hdy' : (toppOp fig2Params u) 1 - 1 / 12 =
+      9 / 10 * dy + 5 / 9 * dz + (4 * dx * (u 0 + 1 / 2) / (9 * (1 / 5 + (u 0) ^ 2))) * u 2 := by
+    rw [toppOp_fig2Params_one]
+    have hden : (1 / 5 : ℝ) + (u 0) ^ 2 ≠ 0 := by positivity
+    dsimp [dx, dy, dz]
+    field_simp
+    ring
+  have hquad_bound : u 2 * dx ^ 2 ≤ 1 / 100 * dz := by
+    have hdx_abs : dx ^ 2 ≤ (20 * dz) ^ 2 := by nlinarith
+    have hmul : u 2 * dx ^ 2 ≤ (19 / 1250) * (400 * dz ^ 2) := by
+      have hz19 : u 2 ≤ 19 / 1250 := by dsimp [dz] at hdz_le; linarith
+      nlinarith [sq_nonneg dx]
+    nlinarith
+  have hdz'_lo : 99 / 100 * dz ≤ (toppOp fig2Params u) 2 - 3 / 200 := by
+    rw [hdz']; linarith
+  have hdz'_hi : (toppOp fig2Params u) 2 - 3 / 200 ≤ dz := by
+    rw [hdz']; nlinarith [sq_nonneg dx]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · linarith
+  · linarith
+  · rw [hdx']
+    have hdxdy : 0 ≤ -3 / 5 * dx * dy := by nlinarith
+    have h1 : 4 / 5 * dx - 3 / 10 * dy ≤ (4 / 5 - 3 / 5 * dy) * dx - 3 / 10 * dy := by linarith
+    have h2 : -19 * dz ≤ 4 / 5 * dx - 3 / 10 * dy := by linarith
+    linarith
+  · rw [hdx']
+    have hdy_le' : dy ≤ 10 * dz := hdy_hi
+    have hcoeff : 0 ≤ 4 / 5 - 3 / 5 * dy := by linarith
+    have hdx_nonpos : dx ≤ 0 := hdx_hi
+    have hdy_nonneg : 0 ≤ dy := hdy_lo
+    nlinarith
+  · rw [hdy']
+    have hnegdx : 0 ≤ -dx := by dsimp [dx]; linarith [hdx_hi]
+    have hden_ge : (9 / 25 : ℝ) ≤ 1 / 5 + (u 0) ^ 2 := by
+      have hsq : (2 / 5 : ℝ) ^ 2 ≤ (u 0) ^ 2 := by
+        simpa [sq] using mul_self_le_mul_self (by norm_num) hx_ge
+      linarith
+    have hden_pos : (0 : ℝ) < 9 * (1 / 5 + (u 0) ^ 2) := by positivity
+    have hnum_le : 4 * (-dx) * (u 0 + 1 / 2) ≤ 4 * (20 * dz) := by
+      have ha : 4 * (-dx) ≤ 4 * (20 * dz) := by linarith [hdx_lo]
+      have hb : u 0 + 1 / 2 ≤ 1 := by linarith [hx_le]
+      simpa using mul_le_mul ha hb (by linarith [hx_ge]) (by positivity)
+    have hfrac_le : 4 * (-dx) * (u 0 + 1 / 2) / (9 * (1 / 5 + (u 0) ^ 2)) ≤
+        4 * (20 * dz) / (9 * (9 / 25)) := by
+      rw [div_le_div_iff₀ hden_pos (by norm_num)]
+      have hden_mul : 9 * (9 / 25 : ℝ) ≤ 9 * (1 / 5 + (u 0) ^ 2) := by linarith [hden_ge]
+      exact mul_le_mul hnum_le hden_mul (by norm_num) (by positivity)
+    have hfrac_le' : 4 * (-dx) * (u 0 + 1 / 2) / (9 * (1 / 5 + (u 0) ^ 2)) ≤ 25 * dz := by
+      have hnum_eq : 4 * (20 * dz) / (9 * (9 / 25)) = 2000 / 81 * dz := by ring
+      linarith [hfrac_le, hnum_eq, hdz_pos]
+    have hfrac_nn : 0 ≤ 4 * (-dx) * (u 0 + 1 / 2) / (9 * (1 / 5 + (u 0) ^ 2)) :=
+      div_nonneg (mul_nonneg (mul_nonneg (by norm_num) hnegdx) (by linarith [hx_ge]))
+        (le_of_lt hden_pos)
+    have hterm_le : 4 * (-dx) * (u 0 + 1 / 2) / (9 * (1 / 5 + (u 0) ^ 2)) * u 2 ≤
+        25 * dz * (1 / 60) :=
+      mul_le_mul hfrac_le' hz_le (le_of_lt hz_pos) (by linarith [hdz_pos])
+    have hterm_eq : -(4 * dx * (u 0 + 1 / 2) / (9 * (1 / 5 + (u 0) ^ 2)) * u 2) =
+        4 * (-dx) * (u 0 + 1 / 2) / (9 * (1 / 5 + (u 0) ^ 2)) * u 2 := by ring
+    have hcomb : 0 ≤ 5 / 9 * dz +
+        4 * dx * (u 0 + 1 / 2) / (9 * (1 / 5 + (u 0) ^ 2)) * u 2 := by
+      linarith [hterm_le, hterm_eq, hdz_pos]
+    have hdy_nonneg : 0 ≤ dy := hdy_lo
+    linarith [hdy_nonneg, hcomb]
+  · rw [hdy']
+    have hden_pos : (0 : ℝ) < 9 * (1 / 5 + (u 0) ^ 2) := by positivity
+    have hterm_nonpos : 4 * dx * (u 0 + 1 / 2) / (9 * (1 / 5 + (u 0) ^ 2)) * u 2 ≤ 0 := by
+      have hnum : 4 * dx * (u 0 + 1 / 2) ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg (by linarith [hdx_hi]) (by linarith [hx_ge])
+      exact mul_nonpos_of_nonpos_of_nonneg (div_nonpos_of_nonpos_of_nonneg hnum (le_of_lt hden_pos))
+        (le_of_lt hz_pos)
+    have hdy_le' : dy ≤ 10 * dz := hdy_hi
+    linarith [hterm_nonpos, hdy_le', hdz'_lo]
+
+private theorem iterate_inFig2Cone {u₀ : Fin 3 → ℝ} (hu₀ : InFig2Cone u₀) (m : ℕ) :
+    InFig2Cone ((toppOp fig2Params)^[m] u₀) := by
+  induction m with
+  | zero => exact hu₀
+  | succ m ih =>
+    rw [Function.iterate_succ_apply']
+    exact toppOp_fig2Params_mapsTo_inFig2Cone ih
+
+/-- The first Figure 2 initial state $(0.5, 0.3, 0.016)$ lies in $\Omega_1$ for `fig2Params`. -/
+theorem fig2_init₁_mem_invariantSubbox₁ :
+    state (1 / 2) (3 / 10) (2 / 125) ∈ invariantSubbox₁ fig2Params := by
+  simp only [mem_invariantSubbox₁_iff, mem_invariantBox_iff, state_zero, state_one, state_two]
+  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+  · change (1 / 10 : ℝ) ≤ 1 / 2; norm_num
+  · linarith [fig2Params_one_le_A]
+  · norm_num
+  · rw [fig2Params_B]; norm_num
+  · norm_num
+  · rw [fig2Params_C]; norm_num
+  · rw [fig2Params_ratio]; norm_num
+
+/-- The second Figure 2 initial state $(0.5, 0.18, 0.016)$ lies in $\Omega_1$ for `fig2Params`
+(and outside $\Omega_2$, since $0.016 > 0.015 = z^*$). -/
+theorem fig2_init₂_mem_invariantSubbox₁ :
+    state (1 / 2) (9 / 50) (2 / 125) ∈ invariantSubbox₁ fig2Params := by
+  simp only [mem_invariantSubbox₁_iff, mem_invariantBox_iff, state_zero, state_one, state_two]
+  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+  · change (1 / 10 : ℝ) ≤ 1 / 2; norm_num
+  · linarith [fig2Params_one_le_A]
+  · norm_num
+  · rw [fig2Params_B]; norm_num
+  · norm_num
+  · rw [fig2Params_C]; norm_num
+  · rw [fig2Params_ratio]; norm_num
+
+/-- Trajectory convergence to $(2 / 3, 0, 0)$ from $(0.5, 0.3, 0.016)$ under `fig2Params`
+(Figure 2). -/
+theorem fig2_traj₁_tendsto :
+    Filter.Tendsto (fun n ↦ (toppOp fig2Params)^[n] (state (1 / 2) (3 / 10) (2 / 125)))
+      Filter.atTop (nhds (state (2 / 3) 0 0)) := by
+  set u₀ : Fin 3 → ℝ := state (1 / 2) (3 / 10) (2 / 125)
+  have hu₀_mem : memIBox u₀ ⟨500000, 500000, 300000, 300000, 16000, 16000⟩ := by
+    simp only [memIBox, u₀, state_zero, state_one, state_two]
+    norm_num
+  have hu₆_box := memIBox_iterate_of_chain
+    ⟨500000, 500000, 300000, 300000, 16000, 16000⟩ fig2Pt1Boxes.tail u₀
+    fig2Pt1Boxes_ok hu₀_mem 6 (by decide)
+  have hu₆_sub₁ : (toppOp fig2Params)^[6] u₀ ∈ invariantSubbox₁ fig2Params := by
+    have hmaps : Set.MapsTo (toppOp fig2Params)^[6]
+        (invariantSubbox₁ fig2Params) (invariantSubbox₁ fig2Params) :=
+      (toppOp_mapsTo_invariantSubbox₁ fig2Params fig2Params_isAdmissible).iterate 6
+    exact hmaps fig2_init₁_mem_invariantSubbox₁
+  have hu₆_z : ((toppOp fig2Params)^[6] u₀) 2 < fig2Params.zStar := by
+    have hz_hi : ((toppOp fig2Params)^[6] u₀) 2 ≤ (14949 : ℝ) / 1000000 := hu₆_box.2.2.2.2.2
+    rw [fig2Params_zStar]
+    linarith
+  have hu₆_sub₂ : (toppOp fig2Params)^[6] u₀ ∈ invariantSubbox₂ fig2Params :=
+    ⟨hu₆_sub₁, hu₆_z⟩
+  have hconv := tendsto_iterate_of_eq_case₂ fig2Params fig2Params_isAdmissible
+    fig2Params_hasTwoFixedPoints hu₆_sub₂
+  rw [fig2Params_ratio] at hconv
+  have hshift :
+      Filter.Tendsto (fun m ↦ (toppOp fig2Params)^[m + 6] u₀) Filter.atTop
+        (nhds (state (2 / 3) 0 0)) := by
+    simpa [Function.iterate_add_apply] using hconv
+  exact (Filter.tendsto_add_atTop_iff_nat 6).mp hshift
+
+/-- Trajectory convergence to $(1 / 2, 1 / 12, 3 / 200)$ from $(0.5, 0.18, 0.016)$ under
+`fig2Params` (Figure 2). -/
+theorem fig2_traj₂_tendsto :
+    Filter.Tendsto (fun n ↦ (toppOp fig2Params)^[n] (state (1 / 2) (9 / 50) (2 / 125)))
+      Filter.atTop (nhds (state (1 / 2) (1 / 12) (3 / 200))) := by
+  set u₀ : Fin 3 → ℝ := state (1 / 2) (9 / 50) (2 / 125)
+  have hu₀_mem : memIBox u₀ ⟨500000, 500000, 180000, 180000, 16000, 16000⟩ := by
+    simp only [memIBox, u₀, state_zero, state_one, state_two]
+    norm_num
+  have hu_chain := memIBox_iterate_of_chain
+    ⟨500000, 500000, 180000, 180000, 16000, 16000⟩ fig2Pt2Boxes.tail u₀
+    fig2Pt2Boxes_ok hu₀_mem
+  have hu₄₀_box := hu_chain 40 (by decide)
+  have hu₄₀_cone : InFig2Cone ((toppOp fig2Params)^[40] u₀) := by
+    have hbox : (497782 : ℝ) / 1000000 ≤ ((toppOp fig2Params)^[40] u₀) 0 ∧
+        ((toppOp fig2Params)^[40] u₀) 0 ≤ 498027 / 1000000 ∧
+        (84004 : ℝ) / 1000000 ≤ ((toppOp fig2Params)^[40] u₀) 1 ∧
+        ((toppOp fig2Params)^[40] u₀) 1 ≤ 84198 / 1000000 ∧
+        (15114 : ℝ) / 1000000 ≤ ((toppOp fig2Params)^[40] u₀) 2 ∧
+        ((toppOp fig2Params)^[40] u₀) 2 ≤ 15153 / 1000000 := hu₄₀_box
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> linarith
+  have hz_gt : ∀ n : ℕ, fig2Params.zStar < trajZ fig2Params u₀ n := by
+    intro n
+    rw [fig2Params_zStar]
+    by_cases hn : n ≤ 40
+    · have hn_lt : n < fig2Pt2Boxes.length := by
+        have hlen : fig2Pt2Boxes.length = 41 := by decide
+        omega
+      have hmem := hu_chain n hn_lt
+      have hall := List.all_eq_true.mp fig2Pt2Boxes_zLo_gt
+      have hzLo_gt : 15000 < (fig2Pt2Boxes[n]'hn_lt).zLo := by
+        have := hall (fig2Pt2Boxes[n]'hn_lt) (List.getElem_mem hn_lt)
+        exact decide_eq_true_eq.mp this
+      have hzLo_r : (3 / 200 : ℝ) < ((fig2Pt2Boxes[n]'hn_lt).zLo : ℝ) / 1000000 := by
+        have : (15001 : ℝ) ≤ ((fig2Pt2Boxes[n]'hn_lt).zLo : ℝ) := by exact_mod_cast hzLo_gt
+        linarith
+      exact lt_of_lt_of_le hzLo_r hmem.2.2.2.2.1
+    · have hm : 40 ≤ n := Nat.le_of_not_ge hn
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hm
+      have hcone := iterate_inFig2Cone hu₄₀_cone m
+      have heq : trajZ fig2Params u₀ (m + 40) =
+          ((toppOp fig2Params)^[m] ((toppOp fig2Params)^[40] u₀)) 2 := by
+        simp [trajZ, Function.iterate_add_apply]
+      rw [heq]
+      linarith [hcone.1]
+  have hu₀_diff : u₀ ∈ invariantSubbox₁ fig2Params \ invariantSubbox₂ fig2Params := by
+    refine ⟨fig2_init₂_mem_invariantSubbox₁, ?_⟩
+    intro h2
+    have hz_lt := h2.2
+    rw [fig2Params_zStar] at hz_lt
+    have hz_val : u₀ 2 = 2 / 125 := by simp [u₀]
+    linarith
+  have hconv := tendsto_iterate_of_eq_case₃ fig2Params fig2Params_isAdmissible
+    fig2Params_hasTwoFixedPoints hu₀_diff hz_gt
+  rwa [fig2Params_xStar, fig2Params_yStar, fig2Params_zStar] at hconv
 
 end Papers.arxiv_2405_00323
 

@@ -167,9 +167,9 @@ The empirical evolutionary-algorithm evaluation logs and non-mathematical figure
 
 | Module | Scope |
 |:--- |:--- |
-| [`PaperLib/Optimization/Separability/Basic.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/Separability/Basic.lean) | Coordinate splicing (`coordSplice`), `DependsOnlyOn`, `IsArgminSeparableOn`, `IsCoordSeparableOn`, `HasCoordMinShiftInvarianceOn`, additive/strict-sign multiplicative/strict-monotone composite separability bridges, and counterexamples |
+| [`PaperLib/Optimization/GlobalOptimization/Separability/Basic.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/GlobalOptimization/Separability/Basic.lean) | Coordinate splicing (`coordSplice`), `DependsOnlyOn`, `IsArgminSeparableOn`, `IsCoordSeparableOn`, `HasCoordMinShiftInvarianceOn`, additive/strict-sign multiplicative/strict-monotone composite separability bridges, and counterexamples |
 | [`PaperLib/Optimization/Separability/DifferentialGrouping.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/GlobalOptimization/Separability/DifferentialGrouping.lean) | Coordinate shift/forward-difference operators, `dgCrossResidual`, `rdgMixedDiff`, `ddgCrossResidual`, and group interaction theorems |
-| [`PaperLib/Optimization/GoldenSectionSearch/Basic.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/GoldenSectionSearch/Basic.lean) | Golden-section search `Bracket`, probe rules, and geometric contraction rate `width_iterMax` |
+| [`PaperLib/Optimization/Nonconvex/GoldenSectionSearch.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/Nonconvex/GoldenSectionSearch.lean) | Golden-section search `Bracket`, probe rules, and geometric contraction rate `width_iterMax` |
 
 ### Paper Modules (`Papers/arxiv_2403_01192/`, `namespace Papers.arxiv_2403_01192`)
 

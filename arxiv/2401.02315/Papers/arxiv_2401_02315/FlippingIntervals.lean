@@ -16,11 +16,11 @@ public import Papers.arxiv_2401_02315.TriangularDecomposition
 # Prescribed Monochromatic Graphs and Flipping Intervals
 
 Formalizes the constructive realization of flipping intervals $[b, b + q - 1]$ with consecutive
-closed-neighbourhood differences equal to $1$ (`Theorem \ref{flippingIntervalCorr}` of
-`arXiv:2401.02315`), building monochromatic $(d, d + u)$-graphs from Cartesian products of
-cliques (indexed by `greedyTriangular u`) and a balanced complete bipartite graph $K_{r, r}$, and
-taking their indexed Cartesian product over `Fin q`. All declarations live inside
-`namespace Papers.«arxiv-2401.02315»`.
+closed-neighbourhood differences equal to $1$ (Theorem 4.2 `flippingIntervalCorr`,
+`sections/section4.tex:38` of `arXiv:2401.02315v3`), building monochromatic $(d, d + u)$-graphs
+from Cartesian products of cliques (indexed by `greedyTriangular u`) and a balanced complete
+bipartite graph $K_{r, r}$, and taking their indexed Cartesian product over `Fin q`. All
+declarations live inside `namespace Papers.arxiv_2401_02315`.
 
 ## Main declarations
 
@@ -43,12 +43,12 @@ taking their indexed Cartesian product over `Fin q`. All declarations live insid
 
 ## Source correspondence
 
-Section 4.2 (`sections/section4.tex`) of `arXiv:2401.02315`:
+Section 4.2 (`sections/section4.tex`) of `arXiv:2401.02315v3`:
 - Monochromatic $(d, d + u)$-graphs via greedy triangular decomposition and $K_{r,r}$:
   `cliqueChainGraph`, `cliqueChainLabeling`, `prescribedDegNbhdGraph`,
   `prescribedDegNbhdLabeling`.
-- `Theorem \ref{flippingIntervalCorr}`: `exists_flippingInterval_const_closedNbhd`,
-  `flippingIntervalCorr`, `isFlipSeq_interval`.
+- Theorem 4.2 (`flippingIntervalCorr`, `sections/section4.tex:38`):
+  `exists_flippingInterval_const_closedNbhd`, `flippingIntervalCorr`, `isFlipSeq_interval`.
 
 -/
 
@@ -84,6 +84,7 @@ section CliqueChain
 
 /-- The Cartesian product of complete graphs $K_{L_0 + 1} \square \dots \square K_{L_{m-1} + 1}$
 indexed by a list `L : List ℕ`. -/
+@[nolint defsWithUnderscore]
 def cliqueChainGraph (L : List ℕ) :
     SimpleGraph (∀ i : Fin L.length, Fin (L[i] + 1)) :=
   piBoxProd (fun i ↦ (⊤ : SimpleGraph (Fin (L[i] + 1))))
@@ -111,6 +112,7 @@ theorem cliqueChainGraph_adj (L : List ℕ)
   simp only [top_adj, ne_eq]
 
 /-- The monochromatic `Fin 1`-edge coloring of `cliqueChainGraph L` using color `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cliqueChainLabeling (L : List ℕ) :
     (cliqueChainGraph L).EdgeLabeling (Fin 1) :=
   piBoxProdLabeling
@@ -190,6 +192,7 @@ section PrescribedDegNbhd
 /-- The Cartesian product of `cliqueChainGraph (greedyTriangular u)` and the balanced complete
 bipartite graph $K_{r, r}$ with $r = d - \sum c_i$, realizing monochromatic degree `d` and
 closed-neighborhood count `d + u` whenever `(greedyTriangular u).sum < d`. -/
+@[nolint defsWithUnderscore]
 def prescribedDegNbhdGraph (d u : ℕ) :
     SimpleGraph
       ((∀ i : Fin (greedyTriangular u).length, Fin ((greedyTriangular u)[i] + 1)) ×
@@ -208,6 +211,7 @@ lemma prescribedDegNbhdGraph_def (d u : ℕ) :
   rfl
 
 /-- The monochromatic `Fin 1`-edge coloring of `prescribedDegNbhdGraph d u` using color `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prescribedDegNbhdLabeling (d u : ℕ) :
     (prescribedDegNbhdGraph d u).EdgeLabeling (Fin 1) :=
   boxProdLabeling
@@ -358,6 +362,7 @@ private lemma greedyTriangular_sum_lt_intervalDeg {q b : ℕ} (hb : 101 ≤ b)
 
 /-- The indexed Cartesian product of the monochromatic `(b + j, b + 2q - 2 - j)`-graphs over
 `j : Fin q`, realizing the flipping interval `[b, b + q - 1]`. -/
+@[nolint defsWithUnderscore]
 def flippingIntervalGraph (q b : ℕ) :
     SimpleGraph
       (∀ j : Fin q,
@@ -374,6 +379,7 @@ lemma flippingIntervalGraph_def (q b : ℕ) :
 
 /-- The `Fin q`-edge coloring of `flippingIntervalGraph q b` obtained by lifting the
 monochromatic coloring of each coordinate factor `j : Fin q` to color `j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def flippingIntervalLabeling (q b : ℕ) :
     (flippingIntervalGraph q b).EdgeLabeling (Fin q) :=
   piBoxProdLabeling fun j : Fin q ↦

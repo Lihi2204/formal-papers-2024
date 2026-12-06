@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 /-!
 # Contraction Semigroup Generation for the Linear DFTR Operator
 
-This file formalizes Section 2 (`Theorem \ref{th0}`) and Section 4.1 (`Lemma \ref{th1}`) of
+This file formalizes Section 2 (`Theorem 2.1`) and Section 4.1 (`Lemma 4.1`) of
 `preprint.tex` (`arXiv:2411.11550`), proving via the Lumer--Phillips
 theorem (`TauCeti.Semigroups.IsMDissipative.exists_contractionSemigroup_generator_eq`) that the
 linear DFTR advection-diffusion operator `dftrOperator hl Dax v α` generates a strongly continuous
@@ -37,15 +37,15 @@ contraction semigroup on `X = L²(0, l)` whenever `l > 0`, `D_ax > 0`, `v > 0`, 
   `⟪𝒜 ξ, ξ⟫ = -v (1/2 - α) ξ(0)² - D_ax ∫₀ˡ (ξ')² - (v/2) ξ(l)² ≤ 0`.
 * `dense_dftrZeroDomain`, `dense_dftrDomain`: density of the zero-boundary subspace `D₀` and
   hence of `D_α(𝒜)` in `L²(0, l)` via embedded smooth compactly supported test functions.
-* `dftrOperator_subScalar_surjective`: explicit variation-of-parameters solution of `\eqref{eq1.6}`
-  given by `\eqref{eq1.7}`, proving `R(λI - 𝒜) = L²(0, l)` for all `λ > 0` (`α ≤ 1 / 2`).
+* `dftrOperator_subScalar_surjective`: explicit variation-of-parameters solution of `Eq. (4.1)`
+  given by `Eq. (4.2)`, proving `R(λI - 𝒜) = L²(0, l)` for all `λ > 0` (`α ≤ 1 / 2`).
 * `dftrOperator_isMDissipative`, `dftrContractionSemigroup`, `dftrSemigroup`,
   `dftrSemigroup_generator`: `m`-dissipativity and contraction semigroup generation (`Lemma th1`).
 
 ## Source correspondence
 
-* `preprint.tex` (`arXiv:2411.11550`, Section 2 `Theorem \ref{th0}`,
-  Section 4.1 `Lemma \ref{th1}`, `\eqref{eq1.6}`, `\eqref{eq1.7}`).
+* `preprint.tex` (`arXiv:2411.11550`, Section 2 `Theorem 2.1`,
+  Section 4.1 `Lemma 4.1`, `Eq. (4.1)`, `Eq. (4.2)`).
 -/
 
 public section
@@ -59,7 +59,7 @@ namespace Papers.arxiv_2411_11550
 
 /-! ### Integration by parts and dissipativity -/
 
-/-- Integration by parts identity from the proof of `Lemma \ref{th1}` (`preprint.tex`, Section 4.1):
+/-- Integration by parts identity from the proof of `Lemma 4.1` (`preprint.tex`, Section 4.1):
 for any `ξ ∈ dftrH2Submodule hl Dax v α` with `l > 0` and `v ≠ 0`,
 `⟪𝒜 ξ, ξ⟫_{L²} = -v (1 / 2 - α) ξ(0)² - D_ax ∫₀ˡ (ξ')² dx - (v / 2) ξ(l)²`. -/
 theorem dftrOperator_inner_eq {l Dax v α : ℝ} (hl : 0 < l) (hv : v ≠ 0) {ξ : dftrH2 l}
@@ -223,7 +223,7 @@ theorem dftrOperator_inner_eq {l Dax v α : ℝ} (hl : 0 < l) (hv : v ≠ 0) {ξ
           (v / 2) * (dftrValL hl ξ) ^ 2 := by ring
 
 /-- Dissipativity of `dftrOperator hl Dax v α` on `L²(0, l)` (condition `(ii)` of
-`Theorem \ref{th0}`) when `l > 0`, `D_ax ≥ 0`, `v > 0`, and `α ≤ 1 / 2`. -/
+`Theorem 2.1`) when `l > 0`, `D_ax ≥ 0`, `v > 0`, and `α ≤ 1 / 2`. -/
 theorem dftrOperator_isDissipative {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 ≤ Dax) (hv : 0 < v)
     (hα : α ≤ 1 / 2) : IsDissipative (dftrOperator hl Dax v α) := by
   rw [isDissipative_iff_real_inner_nonpos]
@@ -302,7 +302,7 @@ private lemma testFunction_mem_dftrZeroH2Submodule {l : ℝ} (hl : 0 < l)
     simp
 
 /-- The zero-boundary subspace `D₀ = {ξ ∈ H²(0, l) : ξ(0) = ξ'(0) = ξ'(l) = 0}` is dense in
-`X = L²(0, l)` (proof of `Lemma \ref{th1}`, condition `(i)`). -/
+`X = L²(0, l)` (proof of `Lemma 4.1`, condition `(i)`). -/
 theorem dense_dftrZeroDomain {l : ℝ} (hl : 0 < l) :
     Dense (dftrZeroDomain hl : Set (dftrL2 l)) := by
   rw [Submodule.dense_iff_topologicalClosure_eq_top, Submodule.topologicalClosure_eq_top_iff,
@@ -340,8 +340,8 @@ theorem dense_dftrZeroDomain {l : ℝ} (hl : 0 < l) :
   change (f : ℝ → ℝ) =ᵐ[volume.restrict (dftrOpen l : Set ℝ)] 0 at hzero
   exact hzero.trans (Lp.coeFn_zero ℝ 2 (volume.restrict (dftrOpen l : Set ℝ))).symm
 
-/-- Density of `D_α(𝒜)` in `X = L²(0, l)` (condition `(i)` of `Theorem \ref{th0}` in
-`Lemma \ref{th1}`). -/
+/-- Density of `D_α(𝒜)` in `X = L²(0, l)` (condition `(i)` of `Theorem 2.1` in
+`Lemma 4.1`). -/
 theorem dense_dftrDomain {l : ℝ} (hl : 0 < l) (Dax v α : ℝ) :
     Dense ((dftrOperator hl Dax v α).domain : Set (dftrL2 l)) := by
   rw [dftrOperator_domain]
@@ -350,8 +350,8 @@ theorem dense_dftrDomain {l : ℝ} (hl : 0 < l) (Dax v α : ℝ) :
 /-! ### Explicit resolvent formula `(𝒜 - λI)ξ = η` and Lumer--Phillips generation -/
 
 /-- Surjectivity of `λI - 𝒜` (`R(𝒜 - λI) = L²(0, l)`) for every `λ > 0` and `α ≤ 1 / 2`
-(condition `(iii)` of `Theorem \ref{th0}` in `Lemma \ref{th1}`, proved explicitly by variation of
-parameters `\eqref{eq1.6}`–`\eqref{eq1.7}`). -/
+(condition `(iii)` of `Theorem 2.1` in `Lemma 4.1`, proved explicitly by variation of
+parameters `Eq. (4.1)`–`Eq. (4.2)`). -/
 theorem dftrOperator_subScalar_surjective {l Dax v α lam : ℝ} (hl : 0 < l) (hDax : 0 < Dax)
     (hv : 0 < v) (hα : α ≤ 1 / 2) (hlam : 0 < lam) :
     Function.Surjective fun x : (dftrOperator hl Dax v α).domain ↦
@@ -681,12 +681,14 @@ theorem dftrOperator_isMDissipative {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < 
     (dftrOperator_subScalar_surjective hl hDax hv hα zero_lt_one)
 
 /-- Canonical strongly continuous contraction semigroup `{e^{t\mathcal{A}}}_{t \ge 0}` on
-`X = L²(0, l)` generated by `dftrOperator hl Dax v α` via Lumer--Phillips (`Lemma \ref{th1}`). -/
+`X = L²(0, l)` generated by `dftrOperator hl Dax v α` via Lumer--Phillips (`Lemma 4.1`). -/
+@[nolint defsWithUnderscore]
 def dftrContractionSemigroup {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax)
     (hv : 0 < v) (hα : α ≤ 1 / 2) : ContractionSemigroup (dftrL2 l) :=
   (dftrOperator_isMDissipative hl hDax hv hα).yosidaLimitSemigroup (dense_dftrDomain hl Dax v α)
 
-/-- The strongly continuous semigroup generated by `dftrOperator hl Dax v α` (`Lemma \ref{th1}`). -/
+/-- The strongly continuous semigroup generated by `dftrOperator hl Dax v α` (`Lemma 4.1`). -/
+@[nolint defsWithUnderscore]
 def dftrSemigroup {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax)
     (hv : 0 < v) (hα : α ≤ 1 / 2) : StronglyContinuousSemigroup (dftrL2 l) :=
   (dftrContractionSemigroup hl hDax hv hα).toStronglyContinuousSemigroup
@@ -699,7 +701,7 @@ theorem dftrSemigroup_def {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax)
       (dftrContractionSemigroup hl hDax hv hα).toStronglyContinuousSemigroup :=
   (rfl)
 
-/-- **`Lemma \ref{th1}` (`preprint.tex`, Section 4.1)**: `dftrOperator hl Dax v α` is the
+/-- **`Lemma 4.1` (`preprint.tex`, Section 4.1)**: `dftrOperator hl Dax v α` is the
 infinitesimal generator of the strongly continuous contraction semigroup `dftrSemigroup`. -/
 @[simp]
 theorem dftrSemigroup_generator {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax)
@@ -708,7 +710,7 @@ theorem dftrSemigroup_generator {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax)
   (dftrOperator_isMDissipative hl hDax hv hα).yosidaLimitSemigroup_generator
     (dense_dftrDomain hl Dax v α)
 
-/-- Explicit existence statement of `Lemma \ref{th1}` via `Theorem \ref{th0}` (Lumer--Phillips):
+/-- Explicit existence statement of `Lemma 4.1` via `Theorem 2.1` (Lumer--Phillips):
 for `l > 0`, `D_ax > 0`, `v > 0`, `α ≤ 1 / 2`, `dftrOperator` generates a strongly continuous
 contraction semigroup on `L²(0, l)`. -/
 theorem exists_contractionSemigroup_dftrOperator {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax)

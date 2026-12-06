@@ -56,22 +56,22 @@ relating their categories of morphisms under standard Lean axioms:
   `isDirectedClique_iff_of_isLoopless`, `dFl`.
 - Digraph maps & categories (lines 331–339): `IsTriangleCollapsingDigraphMap`, `WkDgr`, `TcDgr`,
   `StDgr`, `stDgrToTcDgr`, `tcDgrToWkDgr`, `stDgrToWkDgr`.
-- Lemma 2.16 (`\label{lem:dfl_functoriality}`, lines 341–367):
+- Lemma 2.16 (lines 341–367):
   `isWeakDigraphMap_iff_isWeakSimplicialMorphism_of_skeleton_le`,
   `isWeakDigraphMap_iff_exists_isWeakSimplicialMorphism`,
   `isStrongDigraphMap_iff_isStrongSimplicialMorphism_of_skeleton_le`,
   `isStrongDigraphMap_iff_exists_isStrongSimplicialMorphism`,
   `isTriangleCollapsingDigraphMap_iff_isTriangleCollapsingSimplicialMorphism_dFl`,
   `dFlWkFunctor`, `dFlTcFunctor`, `dFlStFunctor`.
-- Allowed path complex & Example 2.18 (`\label{ex:dfl_neq_a}`, Figure 1, lines 373–417):
+- Allowed path complex & Example 2.18 (Figure 1, lines 373–417):
   `allowedPathComplex`, `isRegular_allowedPathComplex`, `CompassVertex`, `compassDigraph`,
   `allowedPathComplex_compassDigraph_ne_dFl`, `triple_NEW_and_NWE_mem_dFl_compassDigraph`.
-- Lemma 2.19 (`\label{lem:dig_map_iff_path_morph}`, lines 420–427):
+- Lemma 2.19 (lines 420–427):
   `isWeakDigraphMap_iff_isWeakPathMorphism_of_skeleton_le`,
   `isWeakDigraphMap_iff_exists_isWeakPathMorphism`,
   `isStrongDigraphMap_iff_isStrongPathMorphism_of_skeleton_le`,
   `isStrongDigraphMap_iff_exists_isStrongPathMorphism`, `allowedWkFunctor`, `allowedStFunctor`.
-- Lemma 2.20 & Figure 2 (`\label{fig:functor_diagram}`, lines 432–475):
+- Lemma 2.20 & Figure 2 (lines 432–475):
   `dFl_toPathComplex_le_allowedPathComplex`, `dFlSubfunctorAllowed`, `dFlStSubfunctorAllowed`,
   and functor square commutativity theorems.
 
@@ -80,7 +80,7 @@ relating their categories of morphisms under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -95,7 +95,7 @@ variable {V : Type u}
 
 /-- An elementary `k`-path `p` is a directed clique in `G` if its vertices are pairwise distinct
 and `G.Adj (p i) (p j)` holds whenever `i < j`. -/
-def IsDirectedClique (G : Digraph V) {k : ℕ} (p : ElementaryPath V k) : Prop :=
+@[expose] def IsDirectedClique (G : Digraph V) {k : ℕ} (p : ElementaryPath V k) : Prop :=
   p.IsSimplicial ∧ ∀ ⦃i j : Fin (k + 1)⦄, i < j → G.Adj (p i) (p j)
 lemma isDirectedClique_def (G : Digraph V) {k : ℕ} (p : ElementaryPath V k) :
     IsDirectedClique G p = (p.IsSimplicial ∧ ∀ ⦃i j : Fin (k + 1)⦄, i < j → G.Adj (p i) (p j)) :=
@@ -142,7 +142,7 @@ theorem IsDirectedClique.deleteVertex {G : Digraph V} {k : ℕ} {p : ElementaryP
 
 /-- An elementary `2`-path `(u, v, w)` is a directed clique iff `u, v, w` are pairwise distinct
 and `G.Adj u v`, `G.Adj u w`, and `G.Adj v w` hold. -/
-@[simp, grind =] theorem isDirectedClique_triple_iff {G : Digraph V} {u v w : V} :
+@[grind =] theorem isDirectedClique_triple_iff {G : Digraph V} {u v w : V} :
     IsDirectedClique G (ElementaryPath.triple u v w) ↔
       u ≠ v ∧ u ≠ w ∧ v ≠ w ∧ G.Adj u v ∧ G.Adj u w ∧ G.Adj v w := by
   constructor
@@ -166,7 +166,7 @@ and `G.Adj u v`, `G.Adj u w`, and `G.Adj v w` hold. -/
 
 /-- The directed flag complex `dFl G` of a digraph `G`, whose `k`-simplices are all directed
 cliques of length `k` in `G`. -/
-def dFl (G : Digraph V) : OrderedSimplicialComplex V where
+@[expose] def dFl (G : Digraph V) : OrderedSimplicialComplex V where
   simplices _ := {p | IsDirectedClique G p}
   isSimplicial hp := hp.1
   singleton_mem := isDirectedClique_singleton G
@@ -212,8 +212,8 @@ section DigraphCategories
 /-- A vertex map `f : V₁ → V₂` is a triangle-collapsing digraph map from `G₁` to `G₂` if it is a
 weak digraph map and collapses every directed `3`-clique `(v₀, v₁, v₂)` in `G₁` satisfying
 `f v₀ = f v₂` to a single vertex `f v₀ = f v₁ = f v₂`. -/
-def IsTriangleCollapsingDigraphMap {V₁ : Type u} {V₂ : Type v} (G₁ : Digraph V₁) (G₂ : Digraph V₂)
-    (f : V₁ → V₂) : Prop :=
+@[expose] def IsTriangleCollapsingDigraphMap {V₁ : Type u} {V₂ : Type v} (G₁ : Digraph V₁)
+    (G₂ : Digraph V₂) (f : V₁ → V₂) : Prop :=
   IsWeakDigraphMap G₁ G₂ f ∧
     ∀ v₀ v₁ v₂ : V₁, ElementaryPath.triple v₀ v₁ v₂ ∈ (dFl G₁).simplices 2 →
       f v₀ = f v₂ → f v₀ = f v₁ ∧ f v₁ = f v₂
@@ -361,7 +361,7 @@ instance instLargeCategory : LargeCategory StDgr.{u} where
 end StDgr
 
 /-- Wide subcategory inclusion `StDgr ⥤ TcDgr`. -/
-def stDgrToTcDgr : StDgr.{u} ⥤ TcDgr.{u} where
+@[expose] def stDgrToTcDgr : StDgr.{u} ⥤ TcDgr.{u} where
   obj X := ⟨X.V, X.digraph, X.isLoopless⟩
   map {X Y} f := ⟨f.toFun, f.isStrongDigraphMap.isTriangleCollapsingDigraphMap Y.isLoopless⟩
 /-- Faithfulness of `stDgrToTcDgr`. -/
@@ -369,7 +369,7 @@ instance instFaithfulStDgrToTcDgr : stDgrToTcDgr.{u}.Faithful :=
   ⟨fun h ↦ StDgr.Hom.ext (congrArg TcDgr.Hom.toFun h)⟩
 
 /-- Wide subcategory inclusion `TcDgr ⥤ WkDgr`. -/
-def tcDgrToWkDgr : TcDgr.{u} ⥤ WkDgr.{u} where
+@[expose] def tcDgrToWkDgr : TcDgr.{u} ⥤ WkDgr.{u} where
   obj X := ⟨X.V, X.digraph, X.isLoopless⟩
   map f := ⟨f.toFun, f.isTriangleCollapsingDigraphMap.isWeakDigraphMap⟩
 /-- Faithfulness of `tcDgrToWkDgr`. -/
@@ -377,7 +377,7 @@ instance instFaithfulTcDgrToWkDgr : tcDgrToWkDgr.{u}.Faithful :=
   ⟨fun h ↦ TcDgr.Hom.ext (congrArg WkDgr.Hom.toFun h)⟩
 
 /-- Wide subcategory inclusion `StDgr ⥤ WkDgr`. -/
-def stDgrToWkDgr : StDgr.{u} ⥤ WkDgr.{u} where
+@[expose] def stDgrToWkDgr : StDgr.{u} ⥤ WkDgr.{u} where
   obj X := ⟨X.V, X.digraph, X.isLoopless⟩
   map f := ⟨f.toFun, f.isStrongDigraphMap.isWeakDigraphMap⟩
 /-- Faithfulness of `stDgrToWkDgr`. -/
@@ -479,7 +479,7 @@ theorem isTriangleCollapsingDigraphMap_iff_isTriangleCollapsingSimplicialMorphis
   and_congr_left' isWeakDigraphMap_iff_isWeakSimplicialMorphism_dFl
 
 /-- Directed flag complex functor `dFl : WkDgr ⥤ WkOSC`. -/
-def dFlWkFunctor : WkDgr.{u} ⥤ WkOSC.{u} where
+@[expose] def dFlWkFunctor : WkDgr.{u} ⥤ WkOSC.{u} where
   obj X := ⟨X.V, dFl X.digraph⟩
   map f := ⟨f.toFun, f.isWeakDigraphMap.isWeakSimplicialMorphism_dFl⟩
 /-- Faithfulness of `dFlWkFunctor`. -/
@@ -491,7 +491,7 @@ instance instFullDFlWkFunctor : dFlWkFunctor.{u}.Full :=
     f.isWeakSimplicialMorphism⟩, rfl⟩⟩
 
 /-- Directed flag complex functor `dFl : TcDgr ⥤ TcOSC`. -/
-def dFlTcFunctor : TcDgr.{u} ⥤ TcOSC.{u} where
+@[expose] def dFlTcFunctor : TcDgr.{u} ⥤ TcOSC.{u} where
   obj X := ⟨X.V, dFl X.digraph⟩
   map f := ⟨f.toFun,
     isTriangleCollapsingDigraphMap_iff_isTriangleCollapsingSimplicialMorphism_dFl.mp
@@ -506,7 +506,7 @@ instance instFullDFlTcFunctor : dFlTcFunctor.{u}.Full :=
       f.isTriangleCollapsingSimplicialMorphism⟩, rfl⟩⟩
 
 /-- Directed flag complex functor `dFl : StDgr ⥤ StOSC`. -/
-def dFlStFunctor : StDgr.{u} ⥤ StOSC.{u} where
+@[expose] def dFlStFunctor : StDgr.{u} ⥤ StOSC.{u} where
   obj X := ⟨X.V, dFl X.digraph⟩
   map {X Y} f := ⟨f.toFun, f.isStrongDigraphMap.isStrongSimplicialMorphism_dFl Y.isLoopless⟩
 /-- Faithfulness of `dFlStFunctor`. -/
@@ -526,7 +526,7 @@ section AllowedPathComplex
 
 /-- The allowed path complex `𝒜(G)` of a digraph `G`, whose `k`-paths are all elementary paths
 `v₀ … vₖ` satisfying `G.Adj vᵢ vᵢ₊₁` for every `0 ≤ i < k`. -/
-def allowedPathComplex {V : Type u} (G : Digraph V) : PathComplex V where
+@[expose] def allowedPathComplex {V : Type u} (G : Digraph V) : PathComplex V where
   paths k := {p | ∀ i : Fin k, G.Adj (p i.castSucc) (p i.succ)}
   singleton_mem _ i := Fin.elim0 i
   dropFirst_mem hp i := by
@@ -579,13 +579,13 @@ instance instFintypeCompassVertex : Fintype CompassVertex where
   complete x := by cases x <;> decide
 /-- Boolean adjacency predicate of `compassDigraph` (`E ↔ W`, `N → W`, `N → E`, `S → W`,
 `S → E`). -/
-def compassAdjBool : CompassVertex → CompassVertex → Bool
+@[expose] def compassAdjBool : CompassVertex → CompassVertex → Bool
   | .E, .W | .W, .E | .N, .W | .N, .E | .S, .W | .S, .E => true
   | _, _ => false
 
 /-- The four-vertex simple digraph on `CompassVertex` with reciprocal edge `E ↔ W` coned from both
 `N` and `S`. -/
-def compassDigraph : Digraph CompassVertex where
+@[expose] def compassDigraph : Digraph CompassVertex where
   Adj u v := compassAdjBool u v = true
 /-- Decidability of adjacency in `compassDigraph`. -/
 instance instDecidableRelCompassDigraphAdj : DecidableRel compassDigraph.Adj :=
@@ -603,7 +603,8 @@ theorem triple_EWE_mem_allowedPathComplex_compassDigraph :
     ElementaryPath.triple .E .W .E ∈ (allowedPathComplex compassDigraph).paths 2 := by simp
 /-- The path `(E, W, E)` does not belong to `(dFl compassDigraph).toPathComplex`. -/
 theorem triple_EWE_notMem_dFl_compassDigraph :
-    ElementaryPath.triple .E .W .E ∉ (dFl compassDigraph).toPathComplex.paths 2 := by simp
+    ElementaryPath.triple .E .W .E ∉ (dFl compassDigraph).toPathComplex.paths 2 := by
+  simp [isDirectedClique_triple_iff]
 /-- On `compassDigraph`, the allowed path complex strictly differs from `(dFl compassDigraph)`. -/
 theorem allowedPathComplex_compassDigraph_ne_dFl :
     allowedPathComplex compassDigraph ≠ (dFl compassDigraph).toPathComplex :=
@@ -613,7 +614,8 @@ theorem allowedPathComplex_compassDigraph_ne_dFl :
 `(dFl compassDigraph).simplices 2`. -/
 theorem triple_NEW_and_NWE_mem_dFl_compassDigraph :
     ElementaryPath.triple .N .E .W ∈ (dFl compassDigraph).simplices 2 ∧
-      ElementaryPath.triple .N .W .E ∈ (dFl compassDigraph).simplices 2 := by simp
+      ElementaryPath.triple .N .W .E ∈ (dFl compassDigraph).simplices 2 := by
+  simp [isDirectedClique_triple_iff]
 
 end AllowedPathComplex
 
@@ -704,7 +706,7 @@ theorem isStrongDigraphMap_iff_isStrongPathMorphism_allowedPathComplex {G : Digr
   isStrongDigraphMap_iff_isStrongPathMorphism_of_skeleton_le (PathComplex.skeleton_le 1 _) le_rfl
 
 /-- Allowed path complex functor `𝒜 : WkDgr ⥤ WkRPC`. -/
-def allowedWkFunctor : WkDgr.{u} ⥤ WkRPC.{u} where
+@[expose] def allowedWkFunctor : WkDgr.{u} ⥤ WkRPC.{u} where
   obj X := ⟨X.V, allowedPathComplex X.digraph, isRegular_allowedPathComplex X.isLoopless⟩
   map f := ⟨f.toFun, f.isWeakDigraphMap.isWeakPathMorphism_allowedPathComplex⟩
 /-- Faithfulness of `allowedWkFunctor`. -/
@@ -716,7 +718,7 @@ instance instFullAllowedWkFunctor : allowedWkFunctor.{u}.Full :=
     f.isWeakPathMorphism⟩, rfl⟩⟩
 
 /-- Allowed path complex functor `𝒜 : StDgr ⥤ StRPC`. -/
-def allowedStFunctor : StDgr.{u} ⥤ StRPC.{u} where
+@[expose] def allowedStFunctor : StDgr.{u} ⥤ StRPC.{u} where
   obj X := ⟨X.V, allowedPathComplex X.digraph, isRegular_allowedPathComplex X.isLoopless⟩
   map f := ⟨f.toFun, f.isStrongDigraphMap.isStrongPathMorphism_allowedPathComplex⟩
 /-- Faithfulness of `allowedStFunctor`. -/
@@ -738,7 +740,7 @@ theorem isStrongPathMorphism_id_dFl_to_allowedPathComplex {V : Type u} (G : Digr
   fun k p hp ↦ by simpa using dFl_toPathComplex_le_allowedPathComplex G k p hp
 
 /-- Subfunctor inclusion `dFl ↪ 𝒜` viewed as functors `TcDgr ⥤ WkRPC`. -/
-def dFlSubfunctorAllowed :
+@[expose] def dFlSubfunctorAllowed :
     dFlTcFunctor.{u} ⋙ tcOSCToWkRPC.{u} ⟶ tcDgrToWkDgr.{u} ⋙ allowedWkFunctor.{u} where
   app X := ⟨id, (isStrongPathMorphism_id_dFl_to_allowedPathComplex X.digraph).isWeakPathMorphism⟩
   naturality _ _ _ := WkRPC.Hom.ext rfl
@@ -754,7 +756,7 @@ instance instMonoDFlSubfunctorAllowed : Mono dFlSubfunctorAllowed.{u} where
     (cancel_mono (dFlSubfunctorAllowed.app X)).mp (congrArg (fun α ↦ α.app X) h))
 
 /-- Subfunctor inclusion `dFl ↪ 𝒜` viewed as functors `StDgr ⥤ StRPC`. -/
-def dFlStSubfunctorAllowed :
+@[expose] def dFlStSubfunctorAllowed :
     dFlStFunctor.{u} ⋙ stOSCToStRPC.{u} ⟶ allowedStFunctor.{u} where
   app X := ⟨id, isStrongPathMorphism_id_dFl_to_allowedPathComplex X.digraph⟩
   naturality _ _ _ := StRPC.Hom.ext rfl

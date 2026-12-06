@@ -62,7 +62,7 @@ Chermak-Delgado measure of a finite group" (`arXiv:2408.16781`, Section 1):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_16781
 

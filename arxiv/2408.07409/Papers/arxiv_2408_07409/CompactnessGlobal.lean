@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serhii Bardyla, Branislav Novotný, Jaroslav
-   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409,
+   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409v1,
    https://arxiv.org/abs/2408.07409, DOI: https://doi.org/10.1016/j.jmaa.2025.129472. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -74,7 +74,7 @@ Section 3 of Bardyla, Novotný, and Šupina:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.07409`), Section 3:
+- `main.tex` (`arXiv:2408.07409v1`), Section 3:
   - Lines 346--352:
     `compactSpace_of_isLocallySigmaCompact_minimalUscoSpace_of_not_compactSpace`.
   - Lines 360--375: `sigmaCompactSpace_minimalUscoSpace_iff`,
@@ -384,7 +384,7 @@ end DomainCompactness
 
 section SigmaCompactness
 
-/-- In case (i) of Theorem `\ref{thm:sigma}` (`Y` compact, `X` discrete), `MU(X, Y)` is compact.
+/-- In case (i) of Theorem 3.10 (`Y` compact, `X` discrete), `MU(X, Y)` is compact.
 -/
 theorem compactSpace_minimalUscoSpace_of_compactSpace_discreteTopology
     (X Y : Type*) [TopologicalSpace X] [DiscreteTopology X]
@@ -422,7 +422,7 @@ theorem sigmaCompactSpace_minimalUscoSpace_iff
     · have _ : DiscreteTopology X := inferInstance
       exact (discreteUniformEquiv X Y).toHomeomorph.isClosedEmbedding.sigmaCompactSpace
 
-/-- Companion "Moreover" assertion to Theorem `\ref{thm:sigma}`: in both cases of
+/-- Companion "Moreover" assertion to Theorem 3.10: in both cases of
 `sigmaCompactSpace_minimalUscoSpace_iff`, `X` is discrete (so `MU(X, Y) ≃ᵤ (X → Y)` and every
 `F : MinimalUscoSpace X Y` is single-valued), and in case (i) `MU(X, Y)` is compact. -/
 theorem sigmaCompactSpace_minimalUscoSpace_moreover
@@ -622,7 +622,7 @@ theorem locallyCompactSpace_minimalUscoSpace_iff
       have hKclopen : IsClopen K := ⟨hKc.isClosed, hKo⟩
       exact (clopenHomeomorph (Y := Y) hKclopen).isClosedEmbedding.locallyCompactSpace
 
-/-- Companion "Moreover" assertion to Theorem `\ref{locallycomp}`: `MU(X, Y)` is compact in case
+/-- Companion "Moreover" assertion to Theorem 3.12: `MU(X, Y)` is compact in case
 (i) and discrete in case (ii). -/
 theorem locallyCompactSpace_minimalUscoSpace_moreover
     (X Y : Type*) [TopologicalSpace X] [MetricSpace Y] :
@@ -633,7 +633,7 @@ theorem locallyCompactSpace_minimalUscoSpace_moreover
 
 end LocalCompactness
 
-/-! ### Local `σ`-compactness (`\label{newlocal}` and Corollary 3.14) -/
+/-! ### Local `σ`-compactness (Theorem 3.13 and Corollary 3.14) -/
 
 section LocalSigmaCompactness
 

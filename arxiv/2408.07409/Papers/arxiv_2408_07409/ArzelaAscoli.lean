@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serhii Bardyla, Branislav Novotný, Jaroslav
-   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409,
+   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409v1,
    https://arxiv.org/abs/2408.07409, DOI: https://doi.org/10.1016/j.jmaa.2025.129472. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -47,12 +47,12 @@ metric `Y`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.07409`):
-  - Section 2, Definition (lines 165--172): `IsDenselyEquicontinuousAt`,
+- `main.tex` (`arXiv:2408.07409v1`):
+  - Section 2, Definition 2.4 (lines 165--172): `IsDenselyEquicontinuousAt`,
     `IsDenselyEquicontinuous`, `IsPointwiseBounded`.
-  - Section 2, Theorem (`\label{thm:arzel}`, Holá--Holý 2016 Theorem 3.1):
+  - Section 2, Theorem 2.5 (Holá--Holý 2016 Theorem 3.1):
     `MinimalUscoSpace.isCompact_iff_isClosed_and_isDenselyEquicontinuous_and_isPointwiseBounded`.
-  - Section 3, Lemma (`\label{lem:densely}`, lines 215--230):
+  - Section 3, Lemma 3.2 (lines 215--230):
     `isDenselyEquicontinuousAt_iff_forall_isOpen_nhds`,
     `MinimalUscoSpace.isDenselyEquicontinuousAt_iff_forall_isOpen_nhds`.
 
@@ -654,7 +654,7 @@ private lemma totallyBounded_of_isDenselyEquicontinuous_of_isPointwiseBounded {X
     Metric.hausdorffDist_comm]
   exact lt_of_le_of_lt hle (max_lt ha₁_lt hb₂_lt)
 
-/-- **Holá--Holý Arzelà--Ascoli Theorem (`\label{thm:arzel}`, Holá--Holý 2016, Theorem 3.1)**:
+/-- **Holá--Holý Arzelà--Ascoli Theorem (Theorem 2.5, Holá--Holý 2016, Theorem 3.1)**:
 for a locally compact topological space `X` and a metric space `Y`, a subset `𝓕 ⊆ MU(X, Y)` is
 compact if and only if `𝓕` is closed, densely equicontinuous, and pointwise bounded. -/
 theorem MinimalUscoSpace.isCompact_iff_isClosed_and_isDenselyEquicontinuous_and_isPointwiseBounded
@@ -758,5 +758,9 @@ theorem MinimalUscoSpace.isCompact_iff_isClosed_and_isDenselyEquicontinuous_and_
     exact MinimalUscoSpace.isEmbedding_toCompactMap.isCompact_iff.mpr hS_comp
 
 end MinimalUscoArzela
+
+attribute [nolint defsWithUnderscore] HasBoundedDiamLt compactSetImage IsDenselyEquicontinuousAt
+  IsDenselyEquicontinuous IsPointwiseBounded MinimalUscoSpace.IsDenselyEquicontinuousAt
+  MinimalUscoSpace.IsDenselyEquicontinuous MinimalUscoSpace.IsPointwiseBounded
 
 end Papers.arxiv_2408_07409

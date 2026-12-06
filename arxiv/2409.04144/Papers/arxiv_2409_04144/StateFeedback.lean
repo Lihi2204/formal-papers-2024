@@ -92,7 +92,7 @@ Compiled source `arXivdecentralized08.tex` (`arXiv:2409.04144v1`):
    `exists_posSemidef_untransposed_trace_ne`). Repaired in `decentralizedCost_eq_block_trace`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -159,7 +159,7 @@ variable {n₁ n₂ m₁ m₂ : Type*}
 /-- Block-diagonal **decentralized state-feedback gain matrix**
 $\mathrm{diag}(K_1, K_2) = \begin{bmatrix} K_1 & 0 \\ 0 & K_2 \end{bmatrix}$ acting separately on
 the two subsystem state components. -/
-def decentralizedGain (K₁ : Matrix m₁ n₁ ℝ) (K₂ : Matrix m₂ n₂ ℝ) :
+@[expose] def decentralizedGain (K₁ : Matrix m₁ n₁ ℝ) (K₂ : Matrix m₂ n₂ ℝ) :
     Matrix (m₁ ⊕ m₂) (n₁ ⊕ n₂) ℝ :=
   Matrix.fromBlocks K₁ 0 0 K₂
 
@@ -218,7 +218,7 @@ theorem decentralizedGain_mulVec [Fintype n₁] [Fintype n₂]
 
 /-- **Decentralized feedback control sequence** $u(k) = \mathrm{diag}(K_1(k), K_2(k))\,x(k)$
 associated with gain schedules $(K_1, K_2)$ along a state sequence $x$. -/
-def decentralizedControl [Fintype n₁] [Fintype n₂]
+@[expose] def decentralizedControl [Fintype n₁] [Fintype n₂]
     (K₁ : ℕ → Matrix m₁ n₁ ℝ) (K₂ : ℕ → Matrix m₂ n₂ ℝ)
     (x : ℕ → n₁ ⊕ n₂ → ℝ) : ℕ → m₁ ⊕ m₂ → ℝ :=
   fun k ↦ decentralizedGain (K₁ k) (K₂ k) *ᵥ x k
@@ -250,7 +250,7 @@ variable [Fintype n₁] [Fintype n₂] [Fintype m₁] [Fintype m₂]
 
 /-- Closed-loop **decentralized state trajectory** $x(k)$ starting from $x(0) = x_0$ and evolving
 via $x(k+1) = (A + B\,\mathrm{diag}(K_1(k), K_2(k)))\,x(k)$. -/
-def decentralizedTrajectory (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
+@[expose] def decentralizedTrajectory (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ) (K₁ : ℕ → Matrix m₁ n₁ ℝ)
     (K₂ : ℕ → Matrix m₂ n₂ ℝ) (x₀ : n₁ ⊕ n₂ → ℝ) : ℕ → n₁ ⊕ n₂ → ℝ
   | 0 => x₀
@@ -308,6 +308,7 @@ theorem decentralizedTrajectory_eq_controlTrajectory (A : Matrix (n₁ ⊕ n₂)
 /-- Finite-horizon **decentralized quadratic cost functional**
 $J_N(K_1, K_2; x_0) = \sum_{k=0}^N (x(k)^\top Q x(k) + u(k)^\top R u(k)) +
 x(N+1)^\top P_f x(N+1)$, defined via `Matrix.lqrFiniteCost` at horizon `N + 1`. -/
+@[expose]
 def decentralizedCost (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ)
     (Pf : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (N : ℕ)
@@ -380,7 +381,7 @@ theorem decentralizedCost_congr (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
 /-- **Global optimality** of a decentralized feedback gain schedule `(K₁, K₂)` for initial state
 `x₀` over horizon `N`: no alternative decentralized gain schedule `(K₁', K₂')` achieves strictly
 smaller `decentralizedCost`. -/
-def IsOptimalDecentralizedGain (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
+@[expose] def IsOptimalDecentralizedGain (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ) (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ) (Pf : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (N : ℕ) (x₀ : n₁ ⊕ n₂ → ℝ) (K₁ : ℕ → Matrix m₁ n₁ ℝ) (K₂ : ℕ → Matrix m₂ n₂ ℝ) : Prop :=
@@ -407,7 +408,7 @@ theorem isOptimalDecentralizedGain_def (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n�
 /-- **Single-step optimality** of a decentralized feedback gain schedule `(K₁, K₂)`: at every stage
 `k ≤ N`, `(K₁ k, K₂ k)` minimizes `decentralizedCost` over all stage-`k` gain variations
 `(G₁, G₂)` when all gains at stages `j ≠ k` are held fixed. -/
-def IsStepOptimalDecentralizedGain (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
+@[expose] def IsStepOptimalDecentralizedGain (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ) (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ) (Pf : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (N : ℕ) (x₀ : n₁ ⊕ n₂ → ℝ) (K₁ : ℕ → Matrix m₁ n₁ ℝ) (K₂ : ℕ → Matrix m₂ n₂ ℝ) : Prop :=
@@ -476,7 +477,7 @@ section BlockDynamicsAndOuterProducts
 variable {n₁ n₂ m₁ m₂ : Type*}
 
 /-- First subsystem state trajectory $x_1(k) = x(k) \circ \mathrm{inl} \in \mathbb{R}^{n_1}$. -/
-def decentralizedTrajectory₁ [Fintype n₁] [Fintype n₂] [Fintype m₁] [Fintype m₂]
+@[expose] def decentralizedTrajectory₁ [Fintype n₁] [Fintype n₂] [Fintype m₁] [Fintype m₂]
     (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (K₁ : ℕ → Matrix m₁ n₁ ℝ) (K₂ : ℕ → Matrix m₂ n₂ ℝ) (x₀ : n₁ ⊕ n₂ → ℝ) (k : ℕ) : n₁ → ℝ :=
   decentralizedTrajectory A B K₁ K₂ x₀ k ∘ Sum.inl
@@ -502,7 +503,7 @@ theorem decentralizedTrajectory₁_def [Fintype n₁] [Fintype n₂] [Fintype m�
     decentralizedTrajectory₁ A B K₁ K₂ x₀ 0 = x₀ ∘ Sum.inl := rfl
 
 /-- Second subsystem state trajectory $x_2(k) = x(k) \circ \mathrm{inr} \in \mathbb{R}^{n_2}$. -/
-def decentralizedTrajectory₂ [Fintype n₁] [Fintype n₂] [Fintype m₁] [Fintype m₂]
+@[expose] def decentralizedTrajectory₂ [Fintype n₁] [Fintype n₂] [Fintype m₁] [Fintype m₂]
     (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (K₁ : ℕ → Matrix m₁ n₁ ℝ) (K₂ : ℕ → Matrix m₂ n₂ ℝ) (x₀ : n₁ ⊕ n₂ → ℝ) (k : ℕ) : n₂ → ℝ :=
   decentralizedTrajectory A B K₁ K₂ x₀ k ∘ Sum.inr
@@ -588,7 +589,7 @@ theorem decentralizedTrajectory_blocks_succ [Fintype n₁] [Fintype n₂] [Finty
 
 /-- **State outer-product matrix** $X = x x^\top \in M_n(\mathbb{R})$ with $(i, j)$-entry
 $x_i x_j$. -/
-def stateOuterProd {n : Type*} (x : n → ℝ) : Matrix n n ℝ := Matrix.vecMulVec x x
+@[expose] def stateOuterProd {n : Type*} (x : n → ℝ) : Matrix n n ℝ := Matrix.vecMulVec x x
 
 /-- Definitional formula for `stateOuterProd`. -/
 theorem stateOuterProd_def {n : Type*} (x : n → ℝ) :
@@ -614,7 +615,7 @@ theorem posSemidef_stateOuterProd {n : Type*} [Finite n] (x : n → ℝ) :
   simpa only [star_trivial, hsq] using sq_nonneg (x ⬝ᵥ v)
 
 /-- Upper-left subsystem outer product $X_{11} = x_1 x_1^\top \in M_{n_1}(\mathbb{R})$. -/
-def stateOuterProd₁₁ (x : n₁ ⊕ n₂ → ℝ) : Matrix n₁ n₁ ℝ :=
+@[expose] def stateOuterProd₁₁ (x : n₁ ⊕ n₂ → ℝ) : Matrix n₁ n₁ ℝ :=
   Matrix.vecMulVec (x ∘ Sum.inl) (x ∘ Sum.inl)
 
 /-- Definitional formula for `stateOuterProd₁₁`. -/
@@ -625,7 +626,7 @@ theorem stateOuterProd₁₁_def (x : n₁ ⊕ n₂ → ℝ) :
     stateOuterProd₁₁ x i j = x (Sum.inl i) * x (Sum.inl j) := rfl
 
 /-- Cross-subsystem outer product $X_{12} = x_1 x_2^\top \in M_{n_1 \times n_2}(\mathbb{R})$. -/
-def stateOuterProd₁₂ (x : n₁ ⊕ n₂ → ℝ) : Matrix n₁ n₂ ℝ :=
+@[expose] def stateOuterProd₁₂ (x : n₁ ⊕ n₂ → ℝ) : Matrix n₁ n₂ ℝ :=
   Matrix.vecMulVec (x ∘ Sum.inl) (x ∘ Sum.inr)
 
 /-- Definitional formula for `stateOuterProd₁₂`. -/
@@ -636,7 +637,7 @@ theorem stateOuterProd₁₂_def (x : n₁ ⊕ n₂ → ℝ) :
     stateOuterProd₁₂ x i j = x (Sum.inl i) * x (Sum.inr j) := rfl
 
 /-- Lower-right subsystem outer product $X_{22} = x_2 x_2^\top \in M_{n_2}(\mathbb{R})$. -/
-def stateOuterProd₂₂ (x : n₁ ⊕ n₂ → ℝ) : Matrix n₂ n₂ ℝ :=
+@[expose] def stateOuterProd₂₂ (x : n₁ ⊕ n₂ → ℝ) : Matrix n₂ n₂ ℝ :=
   Matrix.vecMulVec (x ∘ Sum.inr) (x ∘ Sum.inr)
 
 /-- Definitional formula for `stateOuterProd₂₂`. -/

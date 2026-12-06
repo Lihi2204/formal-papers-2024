@@ -11,9 +11,12 @@ module
 -/
 
 public import Papers.arxiv_2406_10668.SobolevBoundedness
+public import PaperLib.Analysis.MvPolynomial.SchurOrthogonality
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Matrix.MeasurableSpace
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Applications, Necessity Criteria, and Gradient Display Counterexample
@@ -27,11 +30,18 @@ of Theorem 5(ii):
   when `volume.restrict Ω` is finite.
 - `Papers.arxiv_2406_10668.remark_2_5_bounded_domain_necessity`: Remark 2 (necessity of
   `Φ ∈ L¹(μ)` when `Ω` is bounded).
-- `Papers.arxiv_2406_10668.example_2_6_orthogonal_averaging_Lp`,
+- `Papers.arxiv_2406_10668.euclidBall`,
+  `Papers.arxiv_2406_10668.example_1_orthogonalGroup_ball_W1p`,
+  `Papers.arxiv_2406_10668.example_1_orthogonalGroup_top_W1p`,
+  `Papers.arxiv_2406_10668.example_1_orthogonalGroup_ball_partialDeriv_ae`,
+  `Papers.arxiv_2406_10668.example_1_orthogonalGroup_top_partialDeriv_ae`,
+  `Papers.arxiv_2406_10668.example_1_orthogonalGroup_subset_ball_W11`,
+  `Papers.arxiv_2406_10668.example_1_orthogonalGroup_subset_top_W11`,
+  `Papers.arxiv_2406_10668.example_2_6_orthogonal_averaging_Lp`,
   `Papers.arxiv_2406_10668.example_2_6_orthogonal_averaging_W11`,
   `Papers.arxiv_2406_10668.example_2_6_orthogonal_averaging_partialDeriv_ae`,
-  `Papers.arxiv_2406_10668.example_2_6_subset_averaging_W11`: Example 1 (`O(n)` and subset
-  averaging operators).
+  `Papers.arxiv_2406_10668.example_2_6_subset_averaging_W11`: Example 1 (concrete `O(n)` Haar
+  averaging on Euclidean balls and `ℝⁿ`, plus parametric forms).
 - `Papers.arxiv_2406_10668.corollary_2_7_i_Lp`, `Papers.arxiv_2406_10668.corollary_2_7_i_W11`:
   Corollary 6(i) (boundedness on `W^{1,p}(ℝⁿ)` and `W^{1,1}(ℝⁿ)`).
 - `Papers.arxiv_2406_10668.gaussianComplexW1p`, `Papers.arxiv_2406_10668.corollary_2_7_ii`:
@@ -43,6 +53,13 @@ of Theorem 5(ii):
 ## Main declarations
 
 - `Papers.arxiv_2406_10668.remark_2_5_bounded_domain_necessity`
+- `Papers.arxiv_2406_10668.euclidBall`
+- `Papers.arxiv_2406_10668.example_1_orthogonalGroup_ball_W1p`
+- `Papers.arxiv_2406_10668.example_1_orthogonalGroup_top_W1p`
+- `Papers.arxiv_2406_10668.example_1_orthogonalGroup_ball_partialDeriv_ae`
+- `Papers.arxiv_2406_10668.example_1_orthogonalGroup_top_partialDeriv_ae`
+- `Papers.arxiv_2406_10668.example_1_orthogonalGroup_subset_ball_W11`
+- `Papers.arxiv_2406_10668.example_1_orthogonalGroup_subset_top_W11`
 - `Papers.arxiv_2406_10668.example_2_6_orthogonal_averaging_Lp`
 - `Papers.arxiv_2406_10668.example_2_6_orthogonal_averaging_W11`
 - `Papers.arxiv_2406_10668.example_2_6_orthogonal_averaging_partialDeriv_ae`
@@ -190,12 +207,12 @@ theorem example_2_6_orthogonal_averaging_Lp {n : ℕ} {T : Type*} [MeasurableSpa
     {A : T → (Ω ≃ᵢ Ω)} (hA : IsMeasurableIsoFamily A) :
     ∃ c > 0,
       ‖hausdorffW1pOp hΩ p hp_top (integrable_const (μ := μ) (1 : ℂ)) hA‖ ≤ c := by
-  obtain ⟨c, hc_pos, hbound⟩ :=
-    theorem_2_4_i hΩ p hp_one hp_top hExt (integrable_const (μ := μ) (1 : ℂ)) hA
+  obtain ⟨c, hc_pos, hbound⟩ := theorem_2_4_i hΩ p hp_one hp_top hExt
+  have hbound' := hbound (integrable_const (μ := μ) (1 : ℂ)) hA
   refine ⟨c, hc_pos, ?_⟩
   have hint1 : ∫ u, ‖(1 : ℂ)‖ ∂μ = 1 := by simp
-  rw [hint1, mul_one] at hbound
-  exact hbound
+  rw [hint1, mul_one] at hbound'
+  exact hbound'
 
 /-- **Example 1 (`W^{1,1}` norm bound `‖𝒜‖ ≤ n + 1`)**: under the hypotheses of Example 1,
 the averaging operator `𝒜` is bounded on `ComplexW1p Ω 1` with operator norm at most `n + 1`. -/
@@ -332,6 +349,283 @@ theorem example_2_6_subset_averaging_W11 {n : ℕ} {T : Type*} [MeasurableSpace 
   rw [hint_norm] at hbound
   linarith
 
+section ConcreteExample1
+
+open scoped Matrix
+
+/-- Open Euclidean ball `B(0, R) ⊆ ℝⁿ` of radius `R`. -/
+@[expose]
+def euclidBall (n : ℕ) (R : ℝ) : Opens (Euclid n) :=
+  ⟨Metric.ball (0 : Euclid n) R, Metric.isOpen_ball⟩
+
+theorem euclidBall_coe (n : ℕ) (R : ℝ) :
+    ((euclidBall n R : Opens (Euclid n)) : Set (Euclid n)) = Metric.ball (0 : Euclid n) R :=
+  rfl
+
+/-- Every nonempty open ball `B(0, R)` (`0 < R`) is a Euclidean domain. -/
+theorem isEuclideanDomain_euclidBall {n : ℕ} {R : ℝ} (hR : 0 < R) :
+    IsEuclideanDomain (euclidBall n R) := by
+  rw [isEuclideanDomain_iff, euclidBall_coe]
+  exact (convex_ball (0 : Euclid n) R).isConnected ⟨0, Metric.mem_ball_self hR⟩
+
+private theorem orthogonalGroupToLinearIsometryEquiv_coord {n : ℕ}
+    (U : Matrix.orthogonalGroup (Fin n) ℝ) (x : Euclid n) (k : Fin n) :
+    (MvPolynomial.orthogonalGroupToLinearIsometryEquiv U x) k = ∑ m : Fin n, U.1 k m * x m := by
+  rw [MvPolynomial.orthogonalGroupToLinearIsometryEquiv_def]
+  simp [Matrix.UnitaryGroup.toLinearIsometryEquiv_apply, Matrix.mulVec, dotProduct]
+
+theorem orthogonalGroupToLinearIsometryEquiv_single {n : ℕ}
+    (U : Matrix.orthogonalGroup (Fin n) ℝ) (k j : Fin n) :
+    (MvPolynomial.orthogonalGroupToLinearIsometryEquiv U
+      (EuclideanSpace.single j (1 : ℝ))) k = U.1 k j := by
+  rw [orthogonalGroupToLinearIsometryEquiv_coord]
+  rw [Finset.sum_eq_single j]
+  · simp
+  · intro m _ hm
+    simp [hm]
+  · intro hj
+    exact (hj (Finset.mem_univ j)).elim
+
+/-- Restriction of `U ∈ O(n)` to a surjective isometry of the ball `B(0, R)`. -/
+@[expose]
+def orthogonalGroupBallIso {n : ℕ} {R : ℝ} (U : Matrix.orthogonalGroup (Fin n) ℝ) :
+    euclidBall n R ≃ᵢ euclidBall n R where
+  toEquiv :=
+    { toFun := fun x ↦ ⟨MvPolynomial.orthogonalGroupToLinearIsometryEquiv U x.1, by
+        simpa [euclidBall, Metric.mem_ball, dist_zero_right] using x.2⟩
+      invFun := fun y ↦ ⟨(MvPolynomial.orthogonalGroupToLinearIsometryEquiv U).symm y.1, by
+        simpa [euclidBall, Metric.mem_ball, dist_zero_right] using y.2⟩
+      left_inv := fun x ↦ Subtype.ext
+        ((MvPolynomial.orthogonalGroupToLinearIsometryEquiv U).symm_apply_apply x.1)
+      right_inv := fun y ↦ Subtype.ext
+        ((MvPolynomial.orthogonalGroupToLinearIsometryEquiv U).apply_symm_apply y.1) }
+  isometry_toFun :=
+    fun x y ↦ (MvPolynomial.orthogonalGroupToLinearIsometryEquiv U).isometry x.1 y.1
+
+@[simp]
+theorem orthogonalGroupBallIso_apply {n : ℕ} {R : ℝ}
+    (U : Matrix.orthogonalGroup (Fin n) ℝ) (x : euclidBall n R) :
+    ((orthogonalGroupBallIso U x : euclidBall n R) : Euclid n) =
+      MvPolynomial.orthogonalGroupToLinearIsometryEquiv U x.1 :=
+  rfl
+
+/-- Action of `U ∈ O(n)` as a surjective isometry of `ℝⁿ` (`⊤ : Opens (Euclid n)`). -/
+@[expose]
+def orthogonalGroupTopIso {n : ℕ} (U : Matrix.orthogonalGroup (Fin n) ℝ) :
+    (⊤ : Opens (Euclid n)) ≃ᵢ (⊤ : Opens (Euclid n)) where
+  toEquiv :=
+    { toFun := fun x ↦ ⟨MvPolynomial.orthogonalGroupToLinearIsometryEquiv U x.1, trivial⟩
+      invFun := fun y ↦
+        ⟨(MvPolynomial.orthogonalGroupToLinearIsometryEquiv U).symm y.1, trivial⟩
+      left_inv := fun x ↦ Subtype.ext
+        ((MvPolynomial.orthogonalGroupToLinearIsometryEquiv U).symm_apply_apply x.1)
+      right_inv := fun y ↦ Subtype.ext
+        ((MvPolynomial.orthogonalGroupToLinearIsometryEquiv U).apply_symm_apply y.1) }
+  isometry_toFun :=
+    fun x y ↦ (MvPolynomial.orthogonalGroupToLinearIsometryEquiv U).isometry x.1 y.1
+
+@[simp]
+theorem orthogonalGroupTopIso_apply {n : ℕ}
+    (U : Matrix.orthogonalGroup (Fin n) ℝ) (x : (⊤ : Opens (Euclid n))) :
+    ((orthogonalGroupTopIso U x : (⊤ : Opens (Euclid n))) : Euclid n) =
+      MvPolynomial.orthogonalGroupToLinearIsometryEquiv U x.1 :=
+  rfl
+
+private theorem continuous_finset_sum_euclid {X Y ι : Type*} [TopologicalSpace X]
+    [AddCommMonoid Y] [TopologicalSpace Y] [ContinuousAdd Y]
+    (s : Finset ι) (f : ι → X → Y) (hf : ∀ i ∈ s, Continuous (f i)) :
+    Continuous (fun x ↦ ∑ i ∈ s, f i x) := by
+  classical
+  induction s using Finset.induction with
+  | empty => simpa using continuous_const
+  | insert a s ha hs =>
+    have hf' : Continuous (fun x ↦ f a x + ∑ i ∈ s, f i x) :=
+      (hf a (Finset.mem_insert_self a s)).add
+        (hs fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+    simpa [Finset.sum_insert ha] using hf'
+
+private theorem continuous_orthogonalGroup_action {n : ℕ} {Ω : Opens (Euclid n)} :
+    Continuous (fun p : Matrix.orthogonalGroup (Fin n) ℝ × Ω ↦
+      MvPolynomial.orthogonalGroupToLinearIsometryEquiv p.1 p.2.1) := by
+  have heq : (fun p : Matrix.orthogonalGroup (Fin n) ℝ × Ω ↦
+      MvPolynomial.orthogonalGroupToLinearIsometryEquiv p.1 p.2.1) =
+      fun p ↦ ∑ k : Fin n,
+        (∑ m : Fin n, p.1.1 k m * p.2.1 m) • EuclideanSpace.single k (1 : ℝ) := by
+    ext p i
+    simp [orthogonalGroupToLinearIsometryEquiv_coord, Pi.single_apply]
+  rw [heq]
+  refine continuous_finset_sum_euclid Finset.univ _ fun k _ ↦ ?_
+  have hscal : Continuous (fun p : Matrix.orthogonalGroup (Fin n) ℝ × Ω ↦
+      ∑ m : Fin n, p.1.1 k m * p.2.1 m) := by
+    refine continuous_finset_sum_euclid Finset.univ _ fun m _ ↦ ?_
+    have h0 : Continuous (fun p : Matrix.orthogonalGroup (Fin n) ℝ × Ω ↦
+        (p.1 : Matrix (Fin n) (Fin n) ℝ)) :=
+      continuous_subtype_val.comp continuous_fst
+    have h1 : Continuous (fun p : Matrix.orthogonalGroup (Fin n) ℝ × Ω ↦ p.1.1 k m) :=
+      (continuous_apply m).comp ((continuous_apply k).comp h0)
+    have h2 : Continuous (fun p : Matrix.orthogonalGroup (Fin n) ℝ × Ω ↦ p.2.1 m) :=
+      (EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin n) m).continuous.comp
+        (continuous_subtype_val.comp continuous_snd)
+    exact h1.mul h2
+  exact hscal.smul continuous_const
+
+theorem isMeasurableIsoFamily_orthogonalGroupBallIso (n : ℕ) (R : ℝ) :
+    IsMeasurableIsoFamily (fun U : Matrix.orthogonalGroup (Fin n) ℝ ↦
+      orthogonalGroupBallIso (R := R) U) := by
+  let _ : MeasurableSpace C(euclidBall n R, euclidBall n R) :=
+    borel C(euclidBall n R, euclidBall n R)
+  have _ : BorelSpace C(euclidBall n R, euclidBall n R) := ⟨rfl⟩
+  have _ : LocallyCompactSpace (euclidBall n R) := (euclidBall n R).2.locallyCompactSpace
+  have hcont_uncurry :
+      Continuous (fun p : Matrix.orthogonalGroup (Fin n) ℝ × euclidBall n R ↦
+        orthogonalGroupBallIso (R := R) p.1 p.2) := by
+    rw [IsInducing.subtypeVal.continuous_iff]
+    exact continuous_orthogonalGroup_action
+  have hcont :
+      Continuous (fun U : Matrix.orthogonalGroup (Fin n) ℝ ↦
+        toCompactOpenMap (orthogonalGroupBallIso (R := R) U)) :=
+    ContinuousMap.continuous_of_continuous_uncurry _ hcont_uncurry
+  exact hcont.measurable
+
+theorem isMeasurableIsoFamily_orthogonalGroupTopIso (n : ℕ) :
+    IsMeasurableIsoFamily (fun U : Matrix.orthogonalGroup (Fin n) ℝ ↦
+      orthogonalGroupTopIso U) := by
+  let _ : MeasurableSpace C((⊤ : Opens (Euclid n)), (⊤ : Opens (Euclid n))) :=
+    borel C((⊤ : Opens (Euclid n)), (⊤ : Opens (Euclid n)))
+  have _ : BorelSpace C((⊤ : Opens (Euclid n)), (⊤ : Opens (Euclid n))) := ⟨rfl⟩
+  have _ : LocallyCompactSpace (⊤ : Opens (Euclid n)) :=
+    (⊤ : Opens (Euclid n)).2.locallyCompactSpace
+  have hcont_uncurry :
+      Continuous (fun p : Matrix.orthogonalGroup (Fin n) ℝ × (⊤ : Opens (Euclid n)) ↦
+        orthogonalGroupTopIso p.1 p.2) := by
+    rw [IsInducing.subtypeVal.continuous_iff]
+    exact continuous_orthogonalGroup_action
+  have hcont :
+      Continuous (fun U : Matrix.orthogonalGroup (Fin n) ℝ ↦
+        toCompactOpenMap (orthogonalGroupTopIso U)) :=
+    ContinuousMap.continuous_of_continuous_uncurry _ hcont_uncurry
+  exact hcont.measurable
+
+/-- **Example 1 (`O(n)` Haar averaging on finite Euclidean balls `B(0, R)`)**: for `R > 0` and
+`1 ≤ p < ∞`, the averaging operator `𝒜 f(x) = ∫_{O(n)} f(u x) dμ(u)` with normalized Haar
+measure `μ = MvPolynomial.orthogonalGroupProbMeasure n` on `O(n)` is bounded on
+`W^{1,p}(B(0, R))` with `‖𝒜‖ ≤ n + 1`. -/
+theorem example_1_orthogonalGroup_ball_W1p (n : ℕ) {R : ℝ} (hR : 0 < R)
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp_top : p ≠ ∞) :
+    ‖hausdorffW1pOp (isEuclideanDomain_euclidBall hR) p hp_top
+      (integrable_const (μ := MvPolynomial.orthogonalGroupProbMeasure n) (1 : ℂ))
+      (isMeasurableIsoFamily_orthogonalGroupBallIso n R)‖ ≤ (n + 1 : ℝ) := by
+  have hbound := norm_hausdorffW1pOp_le (isEuclideanDomain_euclidBall hR) p hp_top
+    (integrable_const (μ := MvPolynomial.orthogonalGroupProbMeasure n) (1 : ℂ))
+    (isMeasurableIsoFamily_orthogonalGroupBallIso n R)
+  have hint1 : ∫ _u : Matrix.orthogonalGroup (Fin n) ℝ, ‖(1 : ℂ)‖
+      ∂(MvPolynomial.orthogonalGroupProbMeasure n) = 1 := by
+    simp
+  rw [hint1, mul_one] at hbound
+  exact hbound
+
+/-- **Example 1 (`O(n)` Haar averaging on `ℝⁿ`)**: for `1 ≤ p < ∞`, the averaging operator
+`𝒜 f(x) = ∫_{O(n)} f(u x) dμ(u)` with normalized Haar measure
+`μ = MvPolynomial.orthogonalGroupProbMeasure n` on `O(n)` is bounded on `W^{1,p}(ℝⁿ)` with
+`‖𝒜‖ ≤ n + 1`. -/
+theorem example_1_orthogonalGroup_top_W1p (n : ℕ)
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp_top : p ≠ ∞) :
+    ‖hausdorffW1pOp (isEuclideanDomain_top n) p hp_top
+      (integrable_const (μ := MvPolynomial.orthogonalGroupProbMeasure n) (1 : ℂ))
+      (isMeasurableIsoFamily_orthogonalGroupTopIso n)‖ ≤ (n + 1 : ℝ) := by
+  have hbound := norm_hausdorffW1pOp_le (isEuclideanDomain_top n) p hp_top
+    (integrable_const (μ := MvPolynomial.orthogonalGroupProbMeasure n) (1 : ℂ))
+    (isMeasurableIsoFamily_orthogonalGroupTopIso n)
+  have hint1 : ∫ _u : Matrix.orthogonalGroup (Fin n) ℝ, ‖(1 : ℂ)‖
+      ∂(MvPolynomial.orthogonalGroupProbMeasure n) = 1 := by
+    simp
+  rw [hint1, mul_one] at hbound
+  exact hbound
+
+/-- **Example 1 (explicit `O(n)` partial derivative formula on `B(0, R)`)**:
+`∂(𝒜 f)/∂x_j(x) = ∫_{O(n)} ∑_{k=1}^n (∂f/∂y_k)(u x) u_{kj} dμ(u)` a.e. on `B(0, R)`. -/
+theorem example_1_orthogonalGroup_ball_partialDeriv_ae (n : ℕ) {R : ℝ} (hR : 0 < R)
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp_top : p ≠ ∞)
+    (f : ComplexW1p (euclidBall n R) p)
+    {f_partial_rep : Fin n → Euclid n → ℂ}
+    (hf_meas : ∀ k : Fin n, Measurable (f_partial_rep k))
+    (hf_ae : ∀ k : Fin n,
+      f_partial_rep k =ᵐ[volume.restrict ((euclidBall n R : Opens (Euclid n)) : Set (Euclid n))]
+        f.partialDeriv k)
+    (j : Fin n) :
+    (hausdorffW1pOp (isEuclideanDomain_euclidBall hR) p hp_top
+      (integrable_const (μ := MvPolynomial.orthogonalGroupProbMeasure n) (1 : ℂ))
+      (isMeasurableIsoFamily_orthogonalGroupBallIso n R) f).partialDeriv j =ᵐ[
+      volume.restrict ((euclidBall n R : Opens (Euclid n)) : Set (Euclid n))]
+      fun x ↦ ∫ u : Matrix.orthogonalGroup (Fin n) ℝ, ∑ k : Fin n,
+        f_partial_rep k (MvPolynomial.orthogonalGroupToLinearIsometryEquiv u x) * (u.1 k j : ℂ)
+        ∂(MvPolynomial.orthogonalGroupProbMeasure n) := by
+  have h := example_2_6_orthogonal_averaging_partialDeriv_ae
+    (μ := MvPolynomial.orthogonalGroupProbMeasure n) (isEuclideanDomain_euclidBall hR)
+    p hp_top MvPolynomial.orthogonalGroupToLinearIsometryEquiv
+    (isMeasurableIsoFamily_orthogonalGroupBallIso n R)
+    (fun u x ↦ rfl) f hf_meas hf_ae j
+  refine h.mono fun x hx ↦ ?_
+  rw [hx]
+  refine integral_congr_ae (Eventually.of_forall fun u ↦ ?_)
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [orthogonalGroupToLinearIsometryEquiv_single]
+
+/-- **Example 1 (explicit `O(n)` partial derivative formula on `ℝⁿ`)**:
+`∂(𝒜 f)/∂x_j(x) = ∫_{O(n)} ∑_{k=1}^n (∂f/∂y_k)(u x) u_{kj} dμ(u)` a.e. on `ℝⁿ`. -/
+theorem example_1_orthogonalGroup_top_partialDeriv_ae (n : ℕ)
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp_top : p ≠ ∞)
+    (f : ComplexW1p (⊤ : Opens (Euclid n)) p)
+    {f_partial_rep : Fin n → Euclid n → ℂ}
+    (hf_meas : ∀ k : Fin n, Measurable (f_partial_rep k))
+    (hf_ae : ∀ k : Fin n,
+      f_partial_rep k =ᵐ[volume.restrict ((⊤ : Opens (Euclid n)) : Set (Euclid n))]
+        f.partialDeriv k)
+    (j : Fin n) :
+    (hausdorffW1pOp (isEuclideanDomain_top n) p hp_top
+      (integrable_const (μ := MvPolynomial.orthogonalGroupProbMeasure n) (1 : ℂ))
+      (isMeasurableIsoFamily_orthogonalGroupTopIso n) f).partialDeriv j =ᵐ[
+      volume.restrict ((⊤ : Opens (Euclid n)) : Set (Euclid n))]
+      fun x ↦ ∫ u : Matrix.orthogonalGroup (Fin n) ℝ, ∑ k : Fin n,
+        f_partial_rep k (MvPolynomial.orthogonalGroupToLinearIsometryEquiv u x) * (u.1 k j : ℂ)
+        ∂(MvPolynomial.orthogonalGroupProbMeasure n) := by
+  have h := example_2_6_orthogonal_averaging_partialDeriv_ae
+    (μ := MvPolynomial.orthogonalGroupProbMeasure n) (isEuclideanDomain_top n)
+    p hp_top MvPolynomial.orthogonalGroupToLinearIsometryEquiv
+    (isMeasurableIsoFamily_orthogonalGroupTopIso n)
+    (fun u x ↦ rfl) f hf_meas hf_ae j
+  refine h.mono fun x hx ↦ ?_
+  rw [hx]
+  refine integral_congr_ae (Eventually.of_forall fun u ↦ ?_)
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [orthogonalGroupToLinearIsometryEquiv_single]
+
+/-- **Example 1 (averaging over a measurable subset `S ⊆ O(n)` with `μ(S) > 0` on `B(0, R)`)**:
+`𝒜_S f(x) = μ(S)⁻¹ ∫_S f(u x) dμ(u)` satisfies `‖𝒜_S‖ ≤ n + 1` in `W^{1,1}(B(0, R))`. -/
+theorem example_1_orthogonalGroup_subset_ball_W11 (n : ℕ) {R : ℝ} (hR : 0 < R)
+    {S : Set (Matrix.orthogonalGroup (Fin n) ℝ)} (hS_meas : MeasurableSet S)
+    (hS_pos : 0 < MvPolynomial.orthogonalGroupProbMeasure n S) :
+    let μ := MvPolynomial.orthogonalGroupProbMeasure n
+    ∃ hΦ_S : Integrable (S.indicator (fun _ ↦ (((μ S).toReal)⁻¹ : ℂ))) μ,
+      ‖hausdorffW1pOp (isEuclideanDomain_euclidBall hR) 1 ENNReal.one_ne_top hΦ_S
+        (isMeasurableIsoFamily_orthogonalGroupBallIso n R)‖ ≤ (n + 1 : ℝ) :=
+  example_2_6_subset_averaging_W11 (isEuclideanDomain_euclidBall hR)
+    hS_meas hS_pos (measure_lt_top _ _) (isMeasurableIsoFamily_orthogonalGroupBallIso n R)
+
+/-- **Example 1 (averaging over a measurable subset `S ⊆ O(n)` with `μ(S) > 0` on `ℝⁿ`)**:
+`𝒜_S f(x) = μ(S)⁻¹ ∫_S f(u x) dμ(u)` satisfies `‖𝒜_S‖ ≤ n + 1` in `W^{1,1}(ℝⁿ)`. -/
+theorem example_1_orthogonalGroup_subset_top_W11 (n : ℕ)
+    {S : Set (Matrix.orthogonalGroup (Fin n) ℝ)} (hS_meas : MeasurableSet S)
+    (hS_pos : 0 < MvPolynomial.orthogonalGroupProbMeasure n S) :
+    let μ := MvPolynomial.orthogonalGroupProbMeasure n
+    ∃ hΦ_S : Integrable (S.indicator (fun _ ↦ (((μ S).toReal)⁻¹ : ℂ))) μ,
+      ‖hausdorffW1pOp (isEuclideanDomain_top n) 1 ENNReal.one_ne_top hΦ_S
+        (isMeasurableIsoFamily_orthogonalGroupTopIso n)‖ ≤ (n + 1 : ℝ) :=
+  example_2_6_subset_averaging_W11 (isEuclideanDomain_top n)
+    hS_meas hS_pos (measure_lt_top _ _) (isMeasurableIsoFamily_orthogonalGroupTopIso n)
+
+end ConcreteExample1
+
 end Example26
 
 /-! ### Corollary 6: Hausdorff Operators on `W^{1,p}(ℝⁿ)` -/
@@ -377,15 +671,19 @@ theorem linearIsometryEquiv_extendAffineIsometry_euclidMotionIso {n : ℕ}
 
 /-- **Corollary 6(i) (`W^{1,p}(ℝⁿ)` boundedness for `1 < p < ∞`)**: for a measurable family
 `A(u)(x) = V_u x + b_u` of Euclidean motions of `ℝⁿ` and `Φ ∈ L¹(μ)`, `ℋ_{μ, Φ, A}` is bounded on
-`ComplexW1p (⊤ : Opens (Euclid n)) p` with `‖ℋ_{μ, Φ, A}‖ ≤ c ‖Φ‖_{L¹(μ)}` for some `c > 0`. -/
-theorem corollary_2_7_i_Lp {n : ℕ} {T : Type*} [MeasurableSpace T] {μ : Measure T}
-    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp_one : 1 < p) (hp_top : p ≠ ∞)
-    {Φ : T → ℂ} (hΦ : Integrable Φ μ)
-    (V : T → (Euclid n ≃ₗᵢ[ℝ] Euclid n)) (b : T → Euclid n)
-    (hA : IsMeasurableIsoFamily (fun u ↦ euclidMotionIso (V u) (b u))) :
+`ComplexW1p (⊤ : Opens (Euclid n)) p` with `‖ℋ_{μ, Φ, A}‖ ≤ c ‖Φ‖_{L¹(μ)}` for some
+`c = c(n, p) > 0` uniform in `T, μ, Φ, V, b`. -/
+theorem corollary_2_7_i_Lp {n : ℕ}
+    (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp_one : 1 < p) (hp_top : p ≠ ∞) :
     ∃ c > 0,
-      ‖hausdorffW1pOp (isEuclideanDomain_top n) p hp_top hΦ hA‖ ≤ c * ∫ u, ‖Φ u‖ ∂μ :=
-  theorem_2_4_i (isEuclideanDomain_top n) p hp_one hp_top (isW1pExtensionDomain_top n p) hΦ hA
+      ∀ {T : Type*} [MeasurableSpace T] {μ : Measure T}
+        {Φ : T → ℂ} (hΦ : Integrable Φ μ)
+        (V : T → (Euclid n ≃ₗᵢ[ℝ] Euclid n)) (b : T → Euclid n)
+        (hA : IsMeasurableIsoFamily (fun u ↦ euclidMotionIso (V u) (b u))),
+        ‖hausdorffW1pOp (isEuclideanDomain_top n) p hp_top hΦ hA‖ ≤ c * ∫ u, ‖Φ u‖ ∂μ := by
+  obtain ⟨c, hc, hbound⟩ :=
+    theorem_2_4_i (isEuclideanDomain_top n) p hp_one hp_top (isW1pExtensionDomain_top n p)
+  exact ⟨c, hc, fun {_} _ {_} {_} hΦ _ _ hA ↦ hbound hΦ hA⟩
 
 /-- **Corollary 6(i) (`W^{1,1}(ℝⁿ)` norm bound `≤ (n + 1) ‖Φ‖_{L¹(μ)}`)**: under the hypotheses
 of Corollary 6(i), `ℋ_{μ, Φ, A}` is bounded on `ComplexW1p (⊤ : Opens (Euclid n)) 1` with norm at

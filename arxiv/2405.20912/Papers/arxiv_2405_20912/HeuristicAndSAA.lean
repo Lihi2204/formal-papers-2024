@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Andreas Hagn, Rainer Kolisch, Giacomo Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch
 Approach for Optimizing Team Formation and Routing for Airport Baggage Handling Tasks with
-Stochastic Travel Times", arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper
+Stochastic Travel Times", arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -28,8 +28,8 @@ import Mathlib.Tactic.Ring
 Formalization under standard Lean axioms of the early termination heuristic from Section 5.7,
 the uncountable backward label-extension non-uniqueness
 example from Appendix G, and the Sample Average Approximation
-(SAA) scenario-count stopping criterion from Appendix J (`\label{appendix:computation_scen_count}`,
-`\eqref{saa_criterion}`) of Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v1`).
+(SAA) scenario-count stopping criterion from Appendix K (Eq. (52)) of Hagn, Kolisch,
+Dall'Olio, and Weltge (`arXiv:2405.20912v6`).
 
 ## Main declarations
 
@@ -58,8 +58,8 @@ example from Appendix G, and the Sample Average Approximation
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:heuristic_procedure}`,
-  `\eqref{saa_criterion}`, `arXiv:2405.20912v1`).
+- `sections/solution_approach.tex`, `sections/appendix.tex` (Section 5.7, Appendix K, Eq. (52),
+  `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
@@ -95,12 +95,14 @@ theorem heuristicColumnSet_def (rAmp : Finset (TeamRoute P M))
         (fun dtr ↦ dtr.teamRoute ∈ rAmp ∨ ∃ dtr' ∈ rDmp, dtr'.teamRoute = dtr.teamRoute)
         (Classical.decPred _) Finset.univ := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_heuristicColumnSet_iff (rAmp : Finset (TeamRoute P M))
     (rDmp : Finset (DisaggTeamRoute P M)) (dtr : DisaggTeamRoute P M) :
     dtr ∈ heuristicColumnSet P M rAmp rDmp ↔
       dtr.teamRoute ∈ rAmp ∨ ∃ dtr' ∈ rDmp, dtr'.teamRoute = dtr.teamRoute := by
-  rw [heuristicColumnSet_def, @Finset.mem_filter]; simp
+  let _ := dtr.teamRoute
+  rw [heuristicColumnSet_def P M rAmp rDmp, @Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and]
 
 /-- Every already-generated DRMP column in `rDmp` belongs to `heuristicColumnSet`. -/
 theorem subset_heuristicColumnSet (rAmp : Finset (TeamRoute P M))
@@ -356,6 +358,7 @@ theorem backward_extension_uncountable :
   refine ⟨?_, ?_, ?_⟩
   · rw [satisfiesChanceConstraint_def]
     have hcdf : (backwardCandDist a.1 a.2).cdf (ex4Problem.latestFinish i₀) = 1 := by
+      rw [FinDist.cdf_def]
       apply FinDist.sum_prob_subset_eq_one
       intro t ht; have ht' := backwardCandDist_support_subset a.1 a.2 ht
       rw [Finset.mem_range]; simp only [Finset.mem_insert, Finset.mem_singleton] at ht'

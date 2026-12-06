@@ -46,12 +46,12 @@ with a concrete feasible domain witness built from the simulation parameters of 
 ## Source correspondence
 
 - `arXiv:2406.01313v1`, `double.tex`: Sections II–III,
-  eqs. `(1a)`–`(10m)` (`\label{eq1athetaBU}`–`\label{eq9m}`), Figure 1, and
+  eqs. `(1a)`–`(10m)`, Figure 1, and
   Table II (*List of Simulation Parameters*).
 
 ## Formalization Notes
 
-- Compiled equations `(10g)` and `(10k)` (`\label{eq9f}`, `double.tex:471, 475`)
+- Compiled equations `(10g)` and `(10k)` (`double.tex:471, 475`)
   place norms/absolute values on the LHS against velocity; `IsFeasibleP0` uses the repaired
   signed kinematic updates while `IsFeasibleP0Literal` preserves the literal norm/abs forms
   refuted in `ErrataCounterexamples.lean` and `README.md#formalization-notes`.
@@ -316,7 +316,7 @@ theorem nlosRate_nonneg {R : ℕ} (sys : SystemParams R) {pB d : ℝ}
 @[simp]
 theorem slotRateLB_zero {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R)
     {r : Fin R} {n : Fin sys.N} (hp : s.pB n = 0) : slotRateLB sys s r n = 0 := by
-  simp [slotRateLB_def, hp]
+  simp [slotRateLB_def, show s.pB n = 0 from hp]
 
 /-- Nonnegativity of `slotRateLB`. -/
 theorem slotRateLB_nonneg {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R)
@@ -324,7 +324,7 @@ theorem slotRateLB_nonneg {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R
     (hp : 0 ≤ s.pB n) : 0 ≤ slotRateLB sys s r n := by
   rw [slotRateLB_def]
   exact mul_nonneg (losProb_pos ha).le
-    (losRate_nonneg sys hp hg (dist3D_nonneg _ _ _))
+    (losRate_nonneg sys hp hg (dist3D_nonneg (s.zB n) (s.qB n) (sys.wU r)))
 
 /-- `slotRateLB` is bounded above by `expectedSlotRate`. -/
 theorem slotRateLB_le_expectedSlotRate {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R)
@@ -431,7 +431,7 @@ theorem verPropPower_eq_mul_max {R : ℕ} (sys : SystemParams R) (vz : ℝ) :
 @[simp]
 theorem interferenceAtPU_zero {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R)
     {n : Fin sys.N} (hp : s.pB n = 0) : interferenceAtPU sys s n = 0 := by
-  simp [interferenceAtPU_def, hp]
+  simp [interferenceAtPU_def, show s.pB n = 0 from hp]
 
 /-- Nonnegativity of `interferenceAtPU`. -/
 theorem interferenceAtPU_nonneg {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R)
@@ -564,7 +564,7 @@ theorem TrajAvoidsUsers.ne_wD {R : ℕ} {sys : SystemParams R}
 
 /-! ### 5. Table-II Domain Witness -/
 
-/-- Simulation parameters from Table II (`\label{table3}`, `R = 4`, `N = 70`, `T = 70`,
+/-- Simulation parameters from Table II (`double.tex:908-964`, `R = 4`, `N = 70`, `T = 70`,
 `-121 dB` threshold), completed with standard rotary-wing constants (`P₀ = 80`, `P₁ = 89`). -/
 noncomputable def table1Params : SystemParams 4 where
   N := 70
@@ -890,5 +890,7 @@ theorem exists_table1_feasible_p0 :
   ⟨table1Params_physical, table1HoverState, table1HoverState_feasible,
     table1HoverState_feasible_literal, table1HoverState_avoids_users,
     table1HoverState_avgRateLB_pos⟩
+
+attribute [nolint defsWithUnderscore] table1Params table1HoverState
 
 end Papers.arxiv_2406_01313

@@ -64,7 +64,7 @@ Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v1`):
   (`eq_worldBase_iff_isMaxCon_superset_worldSeedBase`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_19431
 
@@ -81,7 +81,7 @@ section PermBase
 variable {P : Type u}
 
 /-- Action of an atom permutation `π : Equiv.Perm P` on atomic production rules. -/
-def permRule (π : Equiv.Perm P) (r : BaseRule P) : BaseRule P :=
+@[expose] def permRule (π : Equiv.Perm P) (r : BaseRule P) : BaseRule P :=
   ⟨r.premises.map π.toEmbedding, π r.conclusion⟩
 
 lemma permRule_def (π : Equiv.Perm P) (r : BaseRule P) :
@@ -109,7 +109,7 @@ private lemma permRule_cancel_inv (π : Equiv.Perm P) (r : BaseRule P) :
   rw [← permRule_mul, mul_inv_cancel, permRule_one]
 
 /-- Action of an atom permutation `π : Equiv.Perm P` on bases `Base P`. -/
-def permBase (π : Equiv.Perm P) (B : Base P) : Base P := permRule π '' B
+@[expose] def permBase (π : Equiv.Perm P) (B : Base P) : Base P := permRule π '' B
 
 lemma permBase_def (π : Equiv.Perm P) (B : Base P) : permBase π B = permRule π '' B := rfl
 
@@ -235,7 +235,7 @@ theorem exists_cellEmbedding [Infinite P] (n : ℕ) (φ : EpistemicFormula A P) 
 
 /-- Cell-balanced tweaked Kripke model `cellModel M φ f`: identical to `M` on `φ.varSet`, assigns
 truth set `{w | b w = true}` to `f (b, k)`, and assigns `∅` to all remaining atoms. -/
-def cellModel {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicFormula A P)
+@[expose] def cellModel {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicFormula A P)
     (f : (Fin n → Bool) × ℕ ↪ (φ.varSetᶜ : Set P)) : MultiModel A P (Fin n) where
   frame := M.frame
   val p := {w : Fin n | (p ∈ φ.varSet ∧ w ∈ M.val p) ∨
@@ -277,7 +277,7 @@ theorem satisfies_cellModel_iff {n : ℕ} (M : MultiModel A P (Fin n))
 
 /-- Distinguishing fresh atom `q v := (f (fun w ↦ decide (w ≠ v), 0)).1` for world `v : Fin n`.
 -/
-def freshAtom {n : ℕ} {φ : EpistemicFormula A P}
+@[expose] def freshAtom {n : ℕ} {φ : EpistemicFormula A P}
     (f : (Fin n → Bool) × ℕ ↪ (φ.varSetᶜ : Set P)) (v : Fin n) : P :=
   (f (fun w ↦ decide (w ≠ v), 0)).1
 
@@ -293,7 +293,7 @@ theorem mem_cellModel_val_freshAtom {n : ℕ} (M : MultiModel A P (Fin n))
   rw [freshAtom, mem_cellModel_val_cell, decide_eq_true_iff]
 
 /-- Set of atoms `{p | w ∈ (cellModel M φ f).val p}` true at world `w : Fin n`. -/
-def worldVal {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicFormula A P)
+@[expose] def worldVal {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicFormula A P)
     (f : (Fin n → Bool) × ℕ ↪ (φ.varSetᶜ : Set P)) (w : Fin n) : Set P :=
   {p : P | w ∈ (cellModel M φ f).val p}
 
@@ -317,7 +317,7 @@ theorem worldVal_ne_univ {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicF
 /-- Seed base $\mathscr{A}_w$ associated to world `w : Fin n` of `cellModel M φ f`, consisting of
 `⇒ p` for atoms true at `w`, `⇒ q_v` for `v ≠ w`, and `p ⇒ q_w`, `q_w ⇒ p` for atoms false at
 `w`. -/
-def worldSeedBase {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicFormula A P)
+@[expose] def worldSeedBase {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicFormula A P)
     (f : (Fin n → Bool) × ℕ ↪ (φ.varSetᶜ : Set P)) (w : Fin n) : Base P :=
   {r : BaseRule P |
     (∃ p ∈ worldVal M φ f w, r = ⟨∅, p⟩) ∨
@@ -345,7 +345,7 @@ theorem isClosedUnder_worldSeedBase_worldVal {n : ℕ} (M : MultiModel A P (Fin 
 
 /-- Maximally consistent world-base
 $\mathscr{B}_w := \mathrm{maxConOfVal}(\mathrm{worldVal}(M, \varphi, f, w))$. -/
-def worldBase {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicFormula A P)
+@[expose] def worldBase {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicFormula A P)
     (f : (Fin n → Bool) × ℕ ↪ (φ.varSetᶜ : Set P)) (w : Fin n) : Base P :=
   maxConOfVal (worldVal M φ f w)
 
@@ -575,7 +575,7 @@ private lemma exists_atomPerm_of_worldPerm {n : ℕ} (M : MultiModel A P (Fin n)
       fun hw ↦ False.elim (truthVec_eq_false_of_not_mem_active M φ f hp (σ⁻¹ w) hw)⟩
 
 /-- Atom permutations inducing equivalence-class-preserving world permutations for agent `a`. -/
-def ClassPerm {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicFormula A P)
+@[expose] def ClassPerm {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicFormula A P)
     (f : (Fin n → Bool) × ℕ ↪ (φ.varSetᶜ : Set P)) (a : A) : Set (Equiv.Perm P) :=
   {π : Equiv.Perm P | ∃ σ : Equiv.Perm (Fin n),
     (∀ w : Fin n, (w, σ w) ∈ M.frame.rel a) ∧
@@ -609,7 +609,7 @@ private lemma mul_mem_classPerm {n : ℕ} {M : MultiModel A P (Fin n)} (hM : M.f
 /-- Canonical $S5$-modal relation family `countermodelRel M φ f` induced on `Base P` by the orbit
 action of `ClassPerm M φ f a` on consistent bases, together with the universal relation on
 inconsistent bases. -/
-def countermodelRel {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicFormula A P)
+@[expose] def countermodelRel {n : ℕ} (M : MultiModel A P (Fin n)) (φ : EpistemicFormula A P)
     (f : (Fin n → Bool) × ℕ ↪ (φ.varSetᶜ : Set P)) (a : A) : SetRel (Base P) (Base P) :=
   {p : Base P × Base P | (IsInconsistent p.1 ∧ IsInconsistent p.2) ∨
     (IsConsistent p.1 ∧ IsConsistent p.2 ∧

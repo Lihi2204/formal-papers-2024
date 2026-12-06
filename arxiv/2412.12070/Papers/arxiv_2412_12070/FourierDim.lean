@@ -54,8 +54,7 @@ of Chow–Yu, *Simultaneous and multiplicative Diophantine approximation on miss
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 985–1025 (§2.2
-`\label{sec: dimension}`).
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 985–1025 (§2.2).
 -/
 
 public section

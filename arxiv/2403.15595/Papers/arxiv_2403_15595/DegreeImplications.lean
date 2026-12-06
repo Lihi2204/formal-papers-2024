@@ -29,7 +29,7 @@ invariance.
 
 ## Source correspondence
 
-- `arXiv:2403.15595v1`: `\label{relaciones}`, and foundational
+- `arXiv:2403.15595v1`: Note 2.2, and foundational
   implications between connectivity degrees.
 
 ## Formalization Notes

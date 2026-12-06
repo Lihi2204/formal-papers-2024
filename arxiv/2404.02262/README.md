@@ -26,9 +26,10 @@ Applications to Wireless Networks* (`arXiv:2404.02262v1`, `main.tex`).
   infinity while $f$ has heavy tails so that $\int_{\mathbb{R}^d} h(x)^2 f(x)\,dx = \infty$.
 - **Machine-checked counterexample (`RegressionCounterexamples.lean`)**:
   `Papers.arxiv_2404_02262.exists_unbounded_regression_infinite_mse`, its Cesàro-averaged variant
-  `Papers.arxiv_2404_02262.exists_unbounded_regression_infinite_avg_mse`, and its specialization
-  `Papers.arxiv_2404_02262.knnUniversalRegressor_unbounded_infinite_mse` construct on
-  $\mathbb{R}^1$ (`EuclideanSpace ℝ (Fin 1)`) the uniformly continuous probability density
+  `Papers.arxiv_2404_02262.exists_unbounded_regression_infinite_avg_mse`,
+  `Papers.arxiv_2404_02262.exists_unbounded_regression_not_isConsistentRegressor`, and its
+  specialization `Papers.arxiv_2404_02262.knnUniversalRegressor_unbounded_infinite_mse` construct
+  on $\mathbb{R}^1$ (`EuclideanSpace ℝ (Fin 1)`) the uniformly continuous probability density
   $f(x) = \frac{1}{2}(1 + \lVert x \rVert)^{-2}$ (`cauchyLikeDensity`), stationary covariates
   $f_i = f$, noiseless observations $N_i = 0$ ($\sigma_N^2 = 0$), and the two $1$-Lipschitz
   (hence uniformly continuous) functions $h_\pm(x) = \pm \max(0, \lVert x \rVert - 1)$, which both
@@ -36,7 +37,9 @@ Applications to Wireless Networks* (`arXiv:2404.02262v1`, `main.tex`).
   $\overline{B}_1(0)^n$ with strictly positive probability under both $h_+$ and $h_-$ with
   identical joint law there, for **every** measurable universal regressor $g$ and **every** sample
   size $n$, at least one of $h_+$ or $h_-$ has infinite $\mathbb{R}_{\ge 0}^\infty$ expected
-  squared prediction error (both stepwise and Cesàro-averaged over steps $1, \dots, n$):
+  squared prediction error (both stepwise and Cesàro-averaged over steps $1, \dots, n$), and
+  consequently no `g : UniversalRegressor 1` satisfies `IsConsistentRegressor` across all uniformly
+  continuous $h$:
   $$\int_{\mathbb{R}^1} \int_{(\mathbb{R}^1 \times \mathbb{R})^n}
     (h(x) - g_n(\mathrm{smp}, x))^2 \, d\mathbb{P}_n(\mathrm{smp}) \, f(x)\,dx = \infty.$$
 - **Formalized statement (`RegressionTheorem.lean`)**: In
@@ -78,6 +81,13 @@ Applications to Wireless Networks* (`arXiv:2404.02262v1`, `main.tex`).
   `eventually_regPointwiseMSE_knnUniversalRegressor_le_exp` corresponding to Eqs. (2.7),
   (2.8), (2.10), and (2.11)), and also provide the direct finite-sample $L^2$ consistency bound
   (`regPointwiseMSE_knnUniversalRegressor_le`).
+- **Universal classifier infimum $U^*$ in Eq. (3.5) (`main.tex:219–222`)**:
+  `universalClassErrorInf μ h` (`ClassificationModel.lean`) takes the infimum over all
+  `ClassifierRule d` at fixed $(\mu, h)$, while distribution-independence of universal rules is
+  captured via quantifier order in `exists_universal_classifier_limsup_le` and
+  `exists_universallyConsistentClassifier` and over arbitrary universal classifier families $U$
+  containing the margin classifiers in `universalClassErrorInf_eq_bayesClassError_of_subset`
+  (`ClassificationTheorem.lean`).
 - **Deterministic tie-breaking in Eq. (3.10) (`main.tex:258–266`)**:
   Section 3 defines classifiers as deterministic measurable maps (`main.tex:198`), whereas the
   proof of Lemma 3.1 (`main.tex:258–267`) introduces auxiliary coin flips $Z_n$ on the intermediate
@@ -103,7 +113,7 @@ Applications to Wireless Networks* (`arXiv:2404.02262v1`, `main.tex`).
 - **Source**: https://arxiv.org/abs/2404.02262 (`arXiv:2404.02262v1`, submitted 2024-04-02; arXiv `cs.IT` / `math.IT` / `math.PR`, 2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2404_02262/` and `Papers/arxiv_2404_02262.lean`, together with this `README.md`, are an AI-generated mathematical formalization adapted from `arXiv:2404.02262v1`. No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2404_02262/`, together with this `README.md`, are an AI-generated mathematical formalization adapted from `arXiv:2404.02262v1`. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Scope
 
@@ -124,7 +134,7 @@ All compiled sections (Sections 1–4) of `arXiv:2404.02262v1` (`main.tex`) are 
 | Section 2 Chernoff bounds, Eqs. (2.5)–(2.11) & uniform $L^2$ error bounds | `Papers/arxiv_2404_02262/RegressionConcentration.lean` | `measureReal_abs_knnBallCount_sub_ge_le_two_mul_exp`, `tendstoUniformlyOn_knnExpectedBallObsSum_div_sub`, `eventually_measureReal_abs_knnBallObsSum_sub_ge_le_exp`, `knnTotalGoodEvent`, `eventually_measureReal_knnTotalGoodEvent_ge`, `eventually_measureReal_abs_knnUniversalRegressor_sub_ge_le_exp`, `eventually_regPointwiseMSE_knnUniversalRegressor_le_exp`, `regPointwiseMSE_knnUniversalRegressor_le`, `tendstoUniformlyOn_regPointwiseMSE_knnUniversalRegressor_regGoodSet` |
 | Section 2 Theorem 2.1 | `Papers/arxiv_2404_02262/RegressionTheorem.lean` | `canonicalKnnCount`, `tendsto_regAvgMSE_knnUniversalRegressor_of_tendsto`, `tendsto_regAvgMSE_knnUniversalRegressor`, `isConsistentRegressor_knnUniversalRegressor`, `exists_universalRegressor_tendsto_regAvgMSE` |
 | Section 4 wireless path-loss regression & inhomogeneous witnesses | `Papers/arxiv_2404_02262/RegressionApplication.lean` | `wirelessPathLossProfile`, `tendsto_regAvgMSE_wirelessPathLossProfile`, `inhomTentDensitySeq`, `rademacherNoise`, `exists_inhomogeneous_wireless_regression_witness`, `exists_inhomogeneous_noisy_regression_witness` |
-| Section 2 statement discrepancy counterexamples (`## Formalization Notes`) | `Papers/arxiv_2404_02262/RegressionCounterexamples.lean` | `cauchyLikeDensity`, `unboundedRegressionFn`, `exists_unbounded_regression_infinite_mse`, `exists_unbounded_regression_infinite_avg_mse`, `knnUniversalRegressor_unbounded_infinite_mse`, `eq_kat_tits_unnormalized_counterexample` |
+| Section 2 statement discrepancy counterexamples (`## Formalization Notes`) | `Papers/arxiv_2404_02262/RegressionCounterexamples.lean` | `cauchyLikeDensity`, `unboundedRegressionFn`, `exists_unbounded_regression_infinite_mse`, `exists_unbounded_regression_infinite_avg_mse`, `exists_unbounded_regression_not_isConsistentRegressor`, `knnUniversalRegressor_unbounded_infinite_mse`, `eq_kat_tits_unnormalized_counterexample` |
 | Section 3 classification stream model, $k$-NN & Bayes rules, Bayes error & Step 2 error integrals (Eqs. (3.1)–(3.5), Eqs. (3.20)–(3.23)) | `Papers/arxiv_2404_02262/ClassificationModel.lean` | `inhomLabelJointMeasure`, `inhomDataStreamMeasure`, `ClassifierRule`, `knnDecision`, `knnClassifierRule`, `bayesClassifierRule`, `classStepError_bayesClassifierRule_eq_bayesClassError`, `classStepError`, `classAvgError`, `optimalClassErrorInf`, `universalClassErrorInf`, `bayesClassError`, `classAvgError_eq_integral_inhomCesaroMean` |
 | Section 3 Step 1 local ball ratio convergence (Eqs. (3.12)–(3.15), Eqs. (3.17)–(3.19)) | `Papers/arxiv_2404_02262/ClassificationRatios.lean` | `ballTotalCount`, `ballLabelCount`, `IsBesicovitchRegularPoint`, `ae_tendsto_ballTotalCount_div`, `ae_ae_tendsto_ballLabelCount_one_div_ballTotalCount` |
 | Section 3 Lemma 3.1 & Theorem 3.1 (Eq. (3.10), Eq. (3.29)) | `Papers/arxiv_2404_02262/ClassificationTheorem.lean` | `marginBallClassifier`, `limsup_classAvgError_marginBallClassifier_le`, `exists_universal_classifier_limsup_le`, `optimalClassErrorInf_eq_bayesClassError`, `universalClassErrorInf_eq_bayesClassError`, `universalInhomClassifier`, `isUniversallyConsistentClassifier_universalInhomClassifier`, `exists_universallyConsistentClassifier` |

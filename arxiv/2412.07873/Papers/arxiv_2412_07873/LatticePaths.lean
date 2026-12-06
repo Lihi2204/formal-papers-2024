@@ -157,7 +157,7 @@ theorem card_latticePath_origin (k ℓ : ℕ) :
 
 /-- Predicate asserting that an East--North lattice path `P` stays on or above `y = x`
 at every visited vertex. -/
-@[expose] def IsAboveDiag {A E : ℤ × ℤ} (P : LatticePath A E) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsAboveDiag {A E : ℤ × ℤ} (P : LatticePath A E) : Prop :=
   ∀ m ≤ P.steps.length, (P.vertex m).1 ≤ (P.vertex m).2
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.IsAboveDiag`. -/
@@ -169,6 +169,7 @@ theorem isAboveDiag_iff {A E : ℤ × ℤ} {P : LatticePath A E} :
     IsAboveDiag P ↔ ∀ m ≤ P.steps.length, (P.vertex m).1 ≤ (P.vertex m).2 := Iff.rfl
 
 /-- Decidability instance for `Papers.arxiv_2412_07873.IsAboveDiag`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsAboveDiag {A E : ℤ × ℤ} (P : LatticePath A E) :
     Decidable (IsAboveDiag P) :=
   decidable_of_iff
@@ -183,6 +184,7 @@ theorem isAboveDiag_origin_iff {E : ℤ × ℤ} (P : LatticePath (0, 0) E) :
   exact ⟨fun h m hm ↦ Int.ofNat_le.mp (h m hm), fun h m hm ↦ Int.ofNat_le.mpr (h m hm)⟩
 
 /-- East--North lattice paths from `(0, 0)` to `(k, ℓ)` staying on or above `y = x`. -/
+@[nolint defsWithUnderscore]
 abbrev AboveDiagPath (k ℓ : ℕ) : Type :=
   {P : LatticePath (0, 0) (k, ℓ) // IsAboveDiag P}
 
@@ -295,6 +297,7 @@ private theorem find_reflectSteps_eq {s : List Bool}
 /-- Reflection bijection across `y = x - 1` between East--North paths from `(0, 0)` to `(k, ℓ)`
 that go strictly below `y = x` and all East--North paths from `(0, 0)` to `(ℓ + 1, k - 1)`, for
 `1 ≤ k` and `k ≤ ℓ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reflectBelowDiagEquiv {k ℓ : ℕ} (hk : 1 ≤ k) (hkℓ : k ≤ ℓ) :
     {P : LatticePath (0, 0) (k, ℓ) // ¬ IsAboveDiag P} ≃ LatticePath (0, 0) (ℓ + 1, k - 1) where
   toFun P :=
@@ -388,6 +391,7 @@ theorem card_aboveDiagPath_rat {k ℓ : ℕ} (hkℓ : k ≤ ℓ) :
 
 /-- A Dyck path of size `n`: an East--North lattice path from `(0, 0)` to `(n, n)` staying on or
 above `y = x`. -/
+@[nolint defsWithUnderscore]
 abbrev NorthEastDyckPath (n : ℕ) : Type := AboveDiagPath n n
 
 private theorem count_U_map_bool (s : List Bool) :
@@ -416,6 +420,7 @@ private theorem count_false_map_dyckStep (l : List DyckStep) :
 
 /-- Equivalence between lattice Dyck paths `NorthEastDyckPath n` (`true` = North, `false` = East)
 and Mathlib's `DyckWord` of semilength `n` (`U` = North, `D` = East). -/
+@[nolint defsWithUnderscore]
 def northEastDyckPathEquivDyckWord (n : ℕ) :
     NorthEastDyckPath n ≃ {w : DyckWord // w.semilength = n} where
   toFun P :=

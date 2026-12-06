@@ -55,22 +55,22 @@ $\mathbb{TS}^+$, and the De Morgan duality between relative product and relative
 
 All anchors refer to `STTS.tex`:
 
-- Section 2 (`\label{sec:definitions}`), l. 156 and l. 168: `k3_paracomplete`,
+- Section 2, ll. 156 and 168: `k3_paracomplete`,
   `lp_paraconsistent`, `stValid_top_lambda`, `stValid_lambda_bot`, `not_stValid_top_bot`,
   `st_not_transitive`, `ts_not_reflexive`.
-- Section 2, Figure `\ref{fig:incl}` (p. 199): `tsValidSet_subset_k3ValidSet`,
+- Section 2, Figure 1 (l. 199): `tsValidSet_subset_k3ValidSet`,
   `tsValidSet_subset_lpValidSet`, `k3ValidSet_subset_stValidSet`, `lpValidSet_subset_stValidSet`,
   `tsValidSet_ssubset_k3ValidSet`, `tsValidSet_ssubset_lpValidSet`,
   `k3ValidSet_ssubset_stValidSet`, `lpValidSet_ssubset_stValidSet`,
   `k3ValidSet_not_subset_lpValidSet`, `lpValidSet_not_subset_k3ValidSet`.
-- Section 3 (`\label{sec:relations}`), ll. 205–248: `tsValidSet_ne_inter`, `tsValidSet_ne_union`,
+- Section 3, ll. 205–248: `tsValidSet_ne_inter`, `tsValidSet_ne_union`,
   `stValidSet_ne_inter`, `stValidSet_ne_union`, `ripley_counterexample`, `k3_lp_subset_relComp`,
   `k3_lp_ssubset_relComp`, `cobreros_counterexample`, `stValidSet_ne_relComp`.
-- Section 3, Fact (`\label{duality}`, ll. 270–303):
+- Section 3, Fact 3.4 (ll. 270–303):
   `relProd_eq_compl_relSum_compl`, `relSum_eq_compl_relProd_compl`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_03436
 

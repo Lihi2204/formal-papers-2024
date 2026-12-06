@@ -73,13 +73,17 @@ structure MultigraphFault (α : Type u) (β : Type v) where
   /-- Failing edges `F^E ⊆ β`. -/
   edges : Set β
 
+attribute [nolint defsWithUnderscore] MultigraphFault.verts MultigraphFault.edges
+
 namespace MultigraphFault
 
 /-- Insert a single edge into a multigraph fault set. -/
+@[nolint defsWithUnderscore]
 def insertEdge (F : MultigraphFault α β) (e : β) : MultigraphFault α β :=
   ⟨F.verts, insert e F.edges⟩
 
 /-- Restrict a multigraph fault set to a vertex subset `S` and edge set `E₀`. -/
+@[nolint defsWithUnderscore]
 def restrict (F : MultigraphFault α β) (S : Set α) (E₀ : Set β) : MultigraphFault α β :=
   ⟨F.verts ∩ S, F.edges ∩ E₀⟩
 
@@ -102,12 +106,15 @@ theorem restrict_edges (F : MultigraphFault α β) (S : Set α) (E₀ : Set β) 
 end MultigraphFault
 
 /-- The fault-deleted multigraph `G - F = (G.deleteVerts F.verts).deleteEdges F.edges`. -/
+@[nolint defsWithUnderscore]
 def deleteMultigraphFault (G : Graph α β) (F : MultigraphFault α β) : Graph α β :=
   (G.deleteVerts F.verts).deleteEdges F.edges
 
 theorem vertexSet_deleteMultigraphFault (G : Graph α β) (F : MultigraphFault α β) :
     V(deleteMultigraphFault G F) = V(G) \ F.verts := by
-  simp [deleteMultigraphFault]
+  calc
+    V(deleteMultigraphFault G F) = V(G.deleteVerts F.verts) := Graph.vertexSet_deleteEdges _ _
+    _ = V(G) \ F.verts := Graph.vertexSet_deleteVerts G F.verts
 
 theorem deleteMultigraphFault_isLink {G : Graph α β} {F : MultigraphFault α β}
     {e : β} {x y : α} :
@@ -121,7 +128,7 @@ theorem deleteMultigraphFault_empty_verts (G : Graph α β) (F : Set β) :
 
 theorem deleteMultigraphFault_le (G : Graph α β) (F : MultigraphFault α β) :
     deleteMultigraphFault G F ≤ G :=
-  (Graph.deleteEdges_le).trans Graph.deleteVerts_le
+  ((G.deleteVerts F.verts).deleteEdges_le).trans (G.deleteVerts_le (X := F.verts))
 
 theorem deleteMultigraphFault_mono_graph {G H : Graph α β} (hHG : H ≤ G)
     (F : MultigraphFault α β) :
@@ -134,6 +141,7 @@ theorem deleteMultigraphFault_mono_graph {G H : Graph α β} (hHG : H ≤ G)
     exact ⟨hHG.isLink_mono hxy.1, hxy.2⟩
 
 /-- A fault set `F` damages an edge `e` in `G` if `e ∉ E(G - F)` (`main.tex:304-306`). -/
+@[nolint defsWithUnderscore]
 def multigraphDamagesEdge (G : Graph α β) (F : MultigraphFault α β) (e : β) : Prop :=
   e ∉ E(deleteMultigraphFault G F)
 
@@ -158,6 +166,7 @@ theorem not_multigraphDamagesEdge_of_isLink {G : Graph α β} {F : MultigraphFau
 /-- The set of edges incident to `v` in `G` that are damaged by `F`. For simple graphs this is in
 bijection with `{u ∈ N_G(v) | u ∈ F^V ∨ {u, v} ∈ F^E}`; for general multigraphs it counts each
 incident damaged edge with multiplicity. -/
+@[nolint defsWithUnderscore]
 def multigraphDamagedEdges (G : Graph α β) (v : α) (F : MultigraphFault α β) : Set β :=
   {e : β | G.Inc e v ∧ multigraphDamagesEdge G F e}
 
@@ -166,6 +175,7 @@ theorem mem_multigraphDamagedEdges_iff {G : Graph α β} {v : α} {F : Multigrap
 
 /-- A multigraph fault set `F` has faulty degree at most `f` in `G` if every surviving vertex
 `v ∈ V(G) \ F^V` is incident to at most `f` damaged edges. -/
+@[nolint defsWithUnderscore]
 def hasBoundedMultigraphFaultDegree (G : Graph α β) (F : MultigraphFault α β) (f : ℕ) : Prop :=
   ∀ v : α, v ∈ V(G) → v ∉ F.verts → (multigraphDamagedEdges G v F).encard ≤ f
 
@@ -247,6 +257,7 @@ theorem graph_reachable_mono {G H : Graph α β} (hHG : H ≤ G) {x y : α} (h :
 /-! ### Multigraph connectivity blocking sets and hereditary property -/
 
 /-- The prefix subgraph `G_{<i}` of a multigraph `G` retaining the first `i` edges of `edges`. -/
+@[nolint defsWithUnderscore]
 def multigraphPrefix (G : Graph α β) (edges : List β) (i : ℕ) : Graph α β :=
   G.restrict {e : β | e ∈ edges.take i}
 
@@ -280,7 +291,10 @@ structure MultigraphBlockingSet (G : Graph α β) where
     G.IsLink edges[i] x y →
     ¬ (deleteMultigraphFault (multigraphPrefix G edges i.1) (fault i)).Reachable x y
 
+attribute [nolint defsWithUnderscore] MultigraphBlockingSet.edges MultigraphBlockingSet.fault
+
 /-- An `f`-MFD connectivity blocking set on a multigraph `G : Graph α β`. -/
+@[nolint defsWithUnderscore]
 def MultigraphBlockingSet.IsMFD {G : Graph α β}
     (B : MultigraphBlockingSet G) (f : ℕ) : Prop :=
   ∀ i : Fin B.edges.length, hasBoundedMultigraphFaultDegree G (B.fault i) f
@@ -318,6 +332,7 @@ private theorem list_filter_take_index {γ : Type*} (p : γ → Bool) (l : List 
 
 /-- Hereditary property of multigraph blocking sets under induced subgraphs `G.induce S`
 (`S ⊆ V(G)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def MultigraphBlockingSet.induce {G : Graph α β}
     (B : MultigraphBlockingSet G) {S : Set α} (hS : S ⊆ V(G)) :
     MultigraphBlockingSet (G.induce S) := by

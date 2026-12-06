@@ -46,21 +46,20 @@ All declarations in this module hold under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.04102v1`, Appendix C (`\label{app:lemma-generator-drift}`,
-  `appendix_lemmas.tex:224-255`):
-  - `\label{lem:drift-lemma-mams}` (uniform transition-rate bound):
+* `arXiv:2405.04102v1`, Appendix C (`appendix_lemmas.tex:224-255`):
+  - Lemma 4.1 (`appendix_lemmas.tex:224-230`, uniform transition-rate bound):
     `MamsQueue.uniformRateBound`, `MamsQueue.isBoundedJumpKernel_jumpKernel`.
   - 3D irreducibility and local finiteness on $\mathbb{N} \times A \times C$:
     `MamsQueue.jumpKernel_irreducible`, `MamsQueue.finite_jumpKernel_out`,
     `MamsQueue.finite_jumpKernel_in`.
-  - `\label{lem:lyapunov-moment-bound}`: `lyapunov_moment_bound`,
+  - Lemma C.1 (`appendix_lemmas.tex:243-254`): `lyapunov_moment_bound`,
     `MamsQueue.lyapunov_moment_bound`, `not_lyapunov_moment_bound_of_oneSidedJump`.
 
 ## Formalization Notes
 
-* In `arXiv:2405.04102v1`, Lemma C.1 (`\label{lem:lyapunov-moment-bound}`,
-  `appendix_lemmas.tex:243-254`, restating Theorem 2.3 of B. Hajek, *Adv. in Appl. Probab.* 14
-  (1982), 502–525), display (`\label{eq:check-bounded-jump}`, `appendix_lemmas.tex:251`) states
+* In `arXiv:2405.04102v1`, Lemma C.1 (`appendix_lemmas.tex:243-254`, restating Theorem 2.3 of
+  B. Hajek, *Adv. in Appl. Probab.* 14 (1982), 502–525), the bounded-jump display
+  (`appendix_lemmas.tex:251`) states
   the one-sided upward jump bound $V(q', j_A, j_C) - V(q, i_A, i_C) \le d$ rather than the
   two-sided bounded-jump condition $|V(q', j_A, j_C) - V(q, i_A, i_C)| \le d$ (or downward tail
   majorization as in Hajek 1982, Condition C1). Without downward jump control, unbounded resets

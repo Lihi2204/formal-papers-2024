@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Projection of Disaggregated Master Solutions into Aggregated Master Solutions (Appendix F)
 
 Formalization of Appendix F of Hagn, Kolisch, Dall'Olio, and
-Weltge (`arXiv:2405.20912v1`): projection of feasible DMP and DMP-LP solutions into AMP and AMP-LP
+Weltge (`arXiv:2405.20912v6`): projection of feasible DMP and DMP-LP solutions into AMP and AMP-LP
 solutions preserving objective values, the counterexample to the $[0, 1]$ bound in Remark 1 when
 multiple skill compositions share a team route, and the sharp repair under
 $\sum_{s \in \mathcal{S}_q} \bar{\lambda}^r_{q,s} \le 1$.
@@ -42,8 +42,7 @@ $\sum_{s \in \mathcal{S}_q} \bar{\lambda}^r_{q,s} \le 1$.
 
 ## Source correspondence
 
-- `main.tex` (`\label{appendix_dominance_dmp}`,
-  `arXiv:2405.20912v1`).
+- `sections/appendix.tex` (Appendix F, `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
@@ -54,7 +53,7 @@ $\sum_{s \in \mathcal{S}_q} \bar{\lambda}^r_{q,s} \le 1$.
   `remark1_counterexample` and `Papers/arxiv_2405_20912/README.md`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -81,20 +80,22 @@ theorem projectToAMP_apply [DecidableEq (TeamRoute P M)]
     (lam : DisaggTeamRoute P M →₀ ℕ) (tr : TeamRoute P M) :
     projectToAMP P M lam tr =
       lam.sum fun dtr v ↦ if dtr.teamRoute = tr then v else 0 := by
-  rw [projectToAMP, Finsupp.sum_apply]
+  change (lam.sum fun dtr v ↦ Finsupp.single dtr.teamRoute v) tr = _
+  rw [Finsupp.sum_apply]
   refine Finset.sum_congr rfl fun dtr _ ↦ ?_
   dsimp only
-  rw [Finsupp.single_apply]
+  rw [Finsupp.single_apply (a' := tr)]
 
 /-- Pointwise evaluation of `projectToAMPLP`. -/
 theorem projectToAMPLP_apply [DecidableEq (TeamRoute P M)]
     (lam : DisaggTeamRoute P M →₀ ℝ) (tr : TeamRoute P M) :
     projectToAMPLP P M lam tr =
       lam.sum fun dtr v ↦ if dtr.teamRoute = tr then v else 0 := by
-  rw [projectToAMPLP, Finsupp.sum_apply]
+  change (lam.sum fun dtr v ↦ Finsupp.single dtr.teamRoute v) tr = _
+  rw [Finsupp.sum_apply]
   refine Finset.sum_congr rfl fun dtr _ ↦ ?_
   dsimp only
-  rw [Finsupp.single_apply]
+  rw [Finsupp.single_apply (a' := tr)]
 
 private lemma sum_projectToAMP_eq {β : Type*} [AddCommMonoid β]
     (lam : DisaggTeamRoute P M →₀ ℕ)
@@ -182,6 +183,8 @@ theorem isFeasibleAMP_projectToAMP {lam : DisaggTeamRoute P M →₀ ℕ}
     IsFeasibleAMP P M (projectToAMP P M lam) := by
   classical
   let _ : Fintype (DisaggTeamRoute P M) := Fintype.ofFinite (DisaggTeamRoute P M)
+  rw [isFeasibleDMP_def] at hfeas
+  rw [isFeasibleAMP_def]
   rcases hfeas with ⟨hcov, hwork⟩
   refine ⟨fun i ↦ ?_, fun k τ hτ ↦ ?_⟩
   · have hcov_eq :
@@ -230,6 +233,8 @@ theorem isFeasibleAMPLP_projectToAMPLP {lam : DisaggTeamRoute P M →₀ ℝ}
   classical
   let _ : DecidableEq (TeamRoute P M) := Classical.typeDecidableEq _
   let _ : Fintype (DisaggTeamRoute P M) := Fintype.ofFinite (DisaggTeamRoute P M)
+  rw [isFeasibleDMPLP_def] at hfeas
+  rw [isFeasibleAMPLP_def]
   rcases hfeas with ⟨hnonneg, hcov, hwork⟩
   refine ⟨fun tr ↦ ?_, fun i ↦ ?_, fun k τ hτ ↦ ?_⟩
   · rw [projectToAMPLP_apply]
@@ -287,7 +292,7 @@ theorem isFeasibleUnitAMPLP_projectToAMPLP_of_le_one {lam : DisaggTeamRoute P M 
     (hfeas : IsFeasibleDMPLP P M lam)
     (hle : ∀ tr : TeamRoute P M, projectToAMPLP P M lam tr ≤ 1) :
     IsFeasibleUnitAMPLP P M (projectToAMPLP P M lam) :=
-  ⟨isFeasibleAMPLP_projectToAMPLP P M hfeas, hle⟩
+  (isFeasibleUnitAMPLP_def ..).mpr ⟨isFeasibleAMPLP_projectToAMPLP P M hfeas, hle⟩
 
 end DMPDominance
 
@@ -585,6 +590,7 @@ theorem remark1_counterexample :
     exact hdtr (hlamLP_other dtr hnot.1 hnot.2)
   have hsup_eq : ∀ k : Fin remark1Problem.numSkills, remark1Problem.supply k = 1 := fun _ ↦ rfl
   have hfeasDMP : IsFeasibleDMP remark1Problem remark1Travel lam := by
+    rw [isFeasibleDMP_def]
     refine ⟨fun i ↦ ?_, fun k τ _ ↦ ?_⟩
     · have hi : i = r1Task0 := Fin.ext (by have := i.2; omega)
       subst hi
@@ -604,6 +610,7 @@ theorem remark1_counterexample :
         simp only [show k.1 = 1 by omega, ↓reduceIte] at h2
         omega
   have hfeasUnitLP : IsFeasibleUnitDMPLP remark1Problem remark1Travel lamLP := by
+    rw [isFeasibleUnitDMPLP_def, isFeasibleDMPLP_def]
     refine ⟨⟨fun dtr ↦ ?_, fun i ↦ ?_, fun k τ _ ↦ ?_⟩, fun dtr ↦ ?_⟩
     · by_cases h1 : dtr = remark1Disagg1
       · rw [h1, hlamLP1]; exact zero_le_one
@@ -687,7 +694,7 @@ theorem remark1_counterexample :
       rw [ampLPObj_def,
         Finsupp.sum_of_support_subset _ (Finset.subset_univ _) _ (by intro _ _; simp),
         huniv, Finset.sum_singleton, hcost_eq, one_mul]
-      exact hunit.2 remark1TeamRoute
+      exact ((isFeasibleUnitAMPLP_def ..).mp hunit).2 remark1TeamRoute
     linarith
 
 end Remark1Counterexample

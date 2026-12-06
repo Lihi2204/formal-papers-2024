@@ -294,14 +294,18 @@ section DACAnalysis
 variable {n : ℕ} (pEnd : ℕ) (B : Finset (Fin n)) (C : CrashPattern n B)
   (G : DynamicGraph n) (P : PortNumbering n) (x : Fin n → ℝ)
 
-/-- State of node `u` after processing the first `k` local ports in round `t` of DAC. -/
-noncomputable def dacSubstate (t k : ℕ) (u : Fin n) : DACState n :=
-  ((List.finRange n).take k).foldl
-    (fun st port =>
-      dacStepPort pEnd st port
-        ((dacSync n pEnd P).crashInbox B C G P t
-          ((dacSync n pEnd P).crashState B C G P x t) u port))
-    ((dacSync n pEnd P).crashState B C G P x t u)
+/-- State of node `u` after processing the first `k` local ports in round `t` of DAC
+(frozen once `¬ C.aliveAt t u`). -/
+noncomputable def dacSubstate (t k : ℕ) (u : Fin n) : DACState n := by
+  classical
+  exact if C.aliveAt t u then
+    ((List.finRange n).take k).foldl
+      (fun st port =>
+        dacStepPort pEnd st port
+          ((dacSync n pEnd P).crashInbox B C G P t
+            ((dacSync n pEnd P).crashState B C G P x t) u port))
+      ((dacSync n pEnd P).crashState B C G P x t u)
+  else (dacSync n pEnd P).crashState B C G P x t u
 
 /-- Linearized sub-step state at single index `m = t * n + k` (for `n ≥ 1`). -/
 noncomputable def dacAt (_hn : 1 ≤ n) (m : ℕ) (u : Fin n) : DACState n :=
@@ -309,31 +313,44 @@ noncomputable def dacAt (_hn : 1 ≤ n) (m : ℕ) (u : Fin n) : DACState n :=
 
 private lemma dacSubstate_zero (t : ℕ) (u : Fin n) :
     dacSubstate pEnd B C G P x t 0 u = (dacSync n pEnd P).crashState B C G P x t u := by
+  classical
   simp [dacSubstate]
 
 private lemma dacSubstate_n (t : ℕ) (u : Fin n) :
     dacSubstate pEnd B C G P x t n u = (dacSync n pEnd P).crashState B C G P x (t + 1) u := by
+  classical
   have htake : (List.finRange n).take n = List.finRange n :=
     List.take_of_length_le (by simp)
-  simp [dacSubstate, htake, SyncProtocol.crashState_succ, dacSync,
-    AnonProtocol.toSyncProtocol_update, dacProtocol, dacUpdate]
+  by_cases ha : C.aliveAt t u
+  · simp [dacSubstate, ha, htake, SyncProtocol.crashState_succ_of_alive _ B C G P x t ha,
+      dacSync, AnonProtocol.toSyncProtocol_update, dacProtocol, dacUpdate]
+  · simp [dacSubstate, ha, SyncProtocol.crashState_succ_of_not_alive _ B C G P x t ha]
 
-private lemma dacSubstate_succ (t : ℕ) {k : ℕ} (hk : k < n) (u : Fin n) :
+private lemma dacSubstate_succ_of_alive (t : ℕ) {k : ℕ} (hk : k < n) (u : Fin n)
+    (ha : C.aliveAt t u) :
     dacSubstate pEnd B C G P x t (k + 1) u =
       dacStepPort pEnd (dacSubstate pEnd B C G P x t k u) ⟨k, hk⟩
         ((dacSync n pEnd P).crashInbox B C G P t
           ((dacSync n pEnd P).crashState B C G P x t) u ⟨k, hk⟩) := by
+  classical
   have htake : (List.finRange n).take (k + 1) = (List.finRange n).take k ++ [⟨k, hk⟩] := by
     rw [List.take_succ_eq_append_getElem (by simp [hk])]
     simp
-  simp only [dacSubstate, htake, List.foldl_append, List.foldl_cons, List.foldl_nil]
+  simp only [dacSubstate, ha, ↓reduceIte, htake, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
+private lemma dacSubstate_succ_of_not_alive (t : ℕ) (k : ℕ) (u : Fin n)
+    (ha : ¬ C.aliveAt t u) :
+    dacSubstate pEnd B C G P x t (k + 1) u = dacSubstate pEnd B C G P x t k u := by
+  classical
+  simp [dacSubstate, ha]
 
 private lemma dacAt_mul (hn : 1 ≤ n) (t : ℕ) (u : Fin n) :
     dacAt pEnd B C G P x hn (t * n) u = (dacSync n pEnd P).crashState B C G P x t u := by
   have hpos : 0 < n := by omega
   simp [dacAt, Nat.mul_div_cancel t hpos, Nat.mul_mod_left, dacSubstate_zero]
 
-private lemma dacAt_succ (hn : 1 ≤ n) (m : ℕ) (u : Fin n) :
+private lemma dacAt_succ_of_alive (hn : 1 ≤ n) (m : ℕ) (u : Fin n)
+    (ha : C.aliveAt (m / n) u) :
     dacAt pEnd B C G P x hn (m + 1) u =
       dacStepPort pEnd (dacAt pEnd B C G P x hn m u) ⟨m % n, Nat.mod_lt m (by omega)⟩
         ((dacSync n pEnd P).crashInbox B C G P (m / n)
@@ -353,7 +370,7 @@ private lemma dacAt_succ (hn : 1 ≤ n) (m : ℕ) (u : Fin n) :
       rw [hm1, Nat.mul_mod_right]
     simp only [dacAt, hdiv, hmod, dacSubstate_zero]
     rw [← dacSubstate_n pEnd B C G P x (m / n) u]
-    have hsub := dacSubstate_succ pEnd B C G P x (m / n) hlt u
+    have hsub := dacSubstate_succ_of_alive pEnd B C G P x (m / n) hlt u ha
     simpa only [hlast] using hsub
   · have hlt1 : m % n + 1 < n := by omega
     have hm1 : m + 1 = n * (m / n) + (m % n + 1) := by omega
@@ -362,7 +379,35 @@ private lemma dacAt_succ (hn : 1 ≤ n) (m : ℕ) (u : Fin n) :
     have hmod : (m + 1) % n = m % n + 1 := by
       rw [hm1, Nat.mul_add_mod, Nat.mod_eq_of_lt hlt1]
     simp only [dacAt, hdiv, hmod]
-    exact dacSubstate_succ pEnd B C G P x (m / n) hlt u
+    exact dacSubstate_succ_of_alive pEnd B C G P x (m / n) hlt u ha
+
+private lemma dacAt_succ_of_not_alive (hn : 1 ≤ n) (m : ℕ) (u : Fin n)
+    (ha : ¬ C.aliveAt (m / n) u) :
+    dacAt pEnd B C G P x hn (m + 1) u = dacAt pEnd B C G P x hn m u := by
+  have hpos : 0 < n := by omega
+  have hlt : m % n < n := Nat.mod_lt m hpos
+  have hm_eq : m = n * (m / n) + m % n := (Nat.div_add_mod m n).symm
+  by_cases hlast : m % n + 1 = n
+  · have hm1 : m + 1 = n * (m / n + 1) := by
+      calc m + 1 = n * (m / n) + (m % n + 1) := by omega
+        _ = n * (m / n) + n := by rw [hlast]
+        _ = n * (m / n + 1) := by ring
+    have hdiv : (m + 1) / n = m / n + 1 := by
+      rw [hm1, Nat.mul_div_cancel_left _ hpos]
+    have hmod : (m + 1) % n = 0 := by
+      rw [hm1, Nat.mul_mod_right]
+    simp only [dacAt, hdiv, hmod, dacSubstate_zero]
+    rw [← dacSubstate_n pEnd B C G P x (m / n) u]
+    classical
+    simp [dacSubstate, ha]
+  · have hlt1 : m % n + 1 < n := by omega
+    have hm1 : m + 1 = n * (m / n) + (m % n + 1) := by omega
+    have hdiv : (m + 1) / n = m / n := by
+      rw [hm1, Nat.mul_add_div hpos, Nat.div_eq_of_lt hlt1, add_zero]
+    have hmod : (m + 1) % n = m % n + 1 := by
+      rw [hm1, Nat.mul_add_mod, Nat.mod_eq_of_lt hlt1]
+    simp only [dacAt, hdiv, hmod]
+    exact dacSubstate_succ_of_not_alive pEnd B C G P x (m / n) (m % n) u ha
 
 private lemma dacAt_zero (hn : 1 ≤ n) (u : Fin n) :
     dacAt pEnd B C G P x hn 0 u = dacReset pEnd (P u u) (x u) 0 none := by
@@ -373,13 +418,21 @@ private lemma dacAt_selfPort (hn : 1 ≤ n) (m : ℕ) (u : Fin n) :
     (dacAt pEnd B C G P x hn m u).selfPort = P u u := by
   induction m with
   | zero => rw [dacAt_zero]; rfl
-  | succ m ih => rw [dacAt_succ, dacStepPort_selfPort, ih]
+  | succ m ih =>
+    by_cases ha : C.aliveAt (m / n) u
+    · rw [dacAt_succ_of_alive _ _ _ _ _ _ _ _ _ ha, dacStepPort_selfPort, ih]
+    · rw [dacAt_succ_of_not_alive _ _ _ _ _ _ _ _ _ ha, ih]
 
 private lemma dacAt_phase_mono (hn : 1 ≤ n) {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) (u : Fin n) :
     (dacAt pEnd B C G P x hn m₁ u).phase ≤ (dacAt pEnd B C G P x hn m₂ u).phase := by
   induction hm with
   | refl => exact le_rfl
-  | step _ ih => exact ih.trans (by rw [dacAt_succ]; exact dacStepPort_phase_mono ..)
+  | @step k _ ih =>
+    by_cases ha : C.aliveAt (k / n) u
+    · exact ih.trans (by
+        rw [dacAt_succ_of_alive _ _ _ _ _ _ _ _ _ ha]
+        exact dacStepPort_phase_mono ..)
+    · rwa [dacAt_succ_of_not_alive _ _ _ _ _ _ _ _ _ ha]
 
 private lemma dacAt_val_eq_of_phase_eq (hn : 1 ≤ n) {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) (u : Fin n)
     (hp : (dacAt pEnd B C G P x hn m₁ u).phase = (dacAt pEnd B C G P x hn m₂ u).phase) :
@@ -395,8 +448,10 @@ private lemma dacAt_val_eq_of_phase_eq (hn : 1 ≤ n) {m₁ m₂ : ℕ} (hm : m�
         (dacAt pEnd B C G P x hn k u).phase :=
       le_antisymm (hp ▸ h1) h2
     rw [ih hk]
-    rw [dacAt_succ] at hk1 ⊢
-    exact (dacStepPort_val_eq_of_phase_eq _ _ _ _ hk1).symm
+    by_cases ha : C.aliveAt (k / n) u
+    · rw [dacAt_succ_of_alive _ _ _ _ _ _ _ _ _ ha] at hk1 ⊢
+      exact (dacStepPort_val_eq_of_phase_eq _ _ _ _ hk1).symm
+    · rw [dacAt_succ_of_not_alive _ _ _ _ _ _ _ _ _ ha]
 
 private lemma dacAt_received_card_lt (hn2 : 2 ≤ n) (m : ℕ) (u : Fin n) :
     (dacAt pEnd B C G P x (by omega) m u).received.card < n / 2 + 1 := by
@@ -406,8 +461,10 @@ private lemma dacAt_received_card_lt (hn2 : 2 ≤ n) (m : ℕ) (u : Fin n) :
     simp only [dacReset, Finset.card_singleton]
     omega
   | succ m ih =>
-    rw [dacAt_succ]
-    exact dacStepPort_received_card_lt hn2 _ _ _ _ ih
+    by_cases ha : C.aliveAt (m / n) u
+    · rw [dacAt_succ_of_alive _ _ _ _ _ _ _ _ _ ha]
+      exact dacStepPort_received_card_lt hn2 _ _ _ _ ih
+    · rwa [dacAt_succ_of_not_alive _ _ _ _ _ _ _ _ _ ha]
 
 private lemma dacAt_received_subset_of_phase_eq (hn : 1 ≤ n) {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂)
     (u : Fin n)
@@ -424,8 +481,10 @@ private lemma dacAt_received_subset_of_phase_eq (hn : 1 ≤ n) {m₁ m₂ : ℕ}
         (dacAt pEnd B C G P x hn k u).phase :=
       le_antisymm (hp ▸ h1) h2
     refine (ih hk).trans ?_
-    rw [dacAt_succ] at hk1 ⊢
-    exact dacStepPort_received_subset_of_phase_eq _ _ _ _ hk1
+    by_cases ha : C.aliveAt (k / n) u
+    · rw [dacAt_succ_of_alive _ _ _ _ _ _ _ _ _ ha] at hk1 ⊢
+      exact dacStepPort_received_subset_of_phase_eq _ _ _ _ hk1
+    · rw [dacAt_succ_of_not_alive _ _ _ _ _ _ _ _ _ ha]
 
 private lemma dacAt_decided_of_phase_ge (hn : 1 ≤ n) (m : ℕ) (u : Fin n) :
     pEnd ≤ (dacAt pEnd B C G P x hn m u).phase →
@@ -437,15 +496,20 @@ private lemma dacAt_decided_of_phase_ge (hn : 1 ≤ n) (m : ℕ) (u : Fin n) :
     simp only [dacReset] at hp ⊢
     simp [hp]
   | succ m ih =>
-    rw [dacAt_succ]
-    exact dacStepPort_decided_of_phase_ge _ _ _ _ ih
+    by_cases ha : C.aliveAt (m / n) u
+    · rw [dacAt_succ_of_alive _ _ _ _ _ _ _ _ _ ha]
+      exact dacStepPort_decided_of_phase_ge _ _ _ _ ih
+    · rwa [dacAt_succ_of_not_alive _ _ _ _ _ _ _ _ _ ha]
 
 private lemma dacAt_decided_mono (hn : 1 ≤ n) {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) (u : Fin n) {d : ℝ}
     (hd : (dacAt pEnd B C G P x hn m₁ u).decided = some d) :
     (dacAt pEnd B C G P x hn m₂ u).decided = some d := by
   induction hm with
   | refl => exact hd
-  | step _ ih => rw [dacAt_succ]; exact dacStepPort_decided_of_some _ _ _ _ ih
+  | @step k _ ih =>
+    by_cases ha : C.aliveAt (k / n) u
+    · rw [dacAt_succ_of_alive _ _ _ _ _ _ _ _ _ ha]; exact dacStepPort_decided_of_some _ _ _ _ ih
+    · rwa [dacAt_succ_of_not_alive _ _ _ _ _ _ _ _ _ ha]
 
 /-! ### Phase-`p` State Multiset `V^(p)` (`def:ACR-Vp`, `def:ACR-vp-skip`) -/
 
@@ -537,9 +601,14 @@ private lemma dacAt_decided_eq_dacPhaseVal (hn : 1 ≤ n) {m : ℕ} {u : Fin n} 
       by_contra hge
       push Not at hge
       exact hprev_not (dacAt_decided_of_phase_ge pEnd B C G P x hn k u hge)
-    rw [hk₀, dacAt_succ] at hd₀
+    have ha : C.aliveAt (k / n) u := by
+      by_contra hna
+      have heq := dacAt_succ_of_not_alive pEnd B C G P x hn k u hna
+      rw [hk₀, heq, hprev_none] at hd₀
+      simp at hd₀
+    rw [hk₀, dacAt_succ_of_alive _ _ _ _ _ _ _ _ _ ha] at hd₀
     obtain ⟨hd_val, hp_ge⟩ := dacStepPort_decided_eq_val_first pEnd _ _ _ hprev_none hd₀
-    rw [← dacAt_succ] at hd_val hp_ge
+    rw [← dacAt_succ_of_alive _ _ _ _ _ _ _ _ _ ha] at hd_val hp_ge
     have hreach : dacReachesPhase pEnd B C G P x hn u pEnd := ⟨k + 1, hp_ge⟩
     have hentry_eq : dacEntryStep pEnd B C G P x hn u pEnd = k + 1 := by
       apply le_antisymm
@@ -571,6 +640,40 @@ theorem dacPhaseMultiset_zero (hn : 1 ≤ n) :
   simp only [dacPhaseMultiset, hnodes]
   exact Multiset.map_congr rfl fun u _ => dacPhaseVal_zero pEnd B C G P x hn u
 
+/-- If node `u` crashes at round `tc` (`C.crashRound u = some tc`) while still at phase `< p`,
+then `u` never reaches phase `p` and is excluded from `dacPhaseNodes p` (`def:ACR-Vp`,
+`main.tex:446-448`). -/
+theorem not_mem_dacPhaseNodes_of_crash_before (hn : 1 ≤ n) {u : Fin n} {tc p : ℕ}
+    (hcrash : C.crashRound u = some tc)
+    (hlt : ((dacSync n pEnd P).crashState B C G P x tc u).phase < p) :
+    u ∉ dacPhaseNodes pEnd B C G P x hn p := by
+  have hfrozen : ∀ m : ℕ, tc * n ≤ m →
+      (dacAt pEnd B C G P x hn m u).phase =
+        ((dacSync n pEnd P).crashState B C G P x tc u).phase := by
+    intro m hm
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hm
+    induction d with
+    | zero =>
+      rw [Nat.add_zero, dacAt_mul]
+    | succ d ih =>
+      have hna : ¬ C.aliveAt ((tc * n + d) / n) u := by
+        have hpos : 0 < n := by omega
+        have hle : tc ≤ (tc * n + d) / n := by
+          rw [Nat.add_comm, Nat.mul_comm, Nat.add_mul_div_left _ _ hpos]
+          exact Nat.le_add_left tc (d / n)
+        exact C.not_aliveAt_of_crashRound hcrash hle
+      rw [← Nat.add_assoc, dacAt_succ_of_not_alive _ _ _ _ _ _ _ _ _ hna]
+      exact ih (by omega)
+  intro hu
+  simp only [dacPhaseNodes, Finset.mem_filter, Finset.mem_univ, true_and] at hu
+  rcases hu with ⟨m, hm⟩
+  rcases le_total m (tc * n) with hmle | hmge
+  · have hmono := dacAt_phase_mono pEnd B C G P x hn hmle u
+    rw [dacAt_mul] at hmono
+    omega
+  · rw [hfrozen m hmge] at hm
+    omega
+
 /-- **Buffer invariant**: at every step `m`, every port `j ∈ received` of node `u` came from a
 node `w = (P u).symm j` that was in phase `st.phase` at some step `m' ≤ m`, and `vMin`/`vMax` are
 the exact minimum and maximum of `{v_w^{st.phase} | j ∈ received}`. -/
@@ -598,12 +701,18 @@ private lemma dacAt_buffer_inv (hn : 1 ≤ n) (m : ℕ) (u : Fin n) :
     · exact ⟨P u u, rfl, by rw [Equiv.symm_apply_apply, dacPhaseVal_zero]⟩
     · exact ⟨P u u, rfl, by rw [Equiv.symm_apply_apply, dacPhaseVal_zero]⟩
   | succ m ih =>
+    by_cases ha : C.aliveAt (m / n) u
+    swap
+    · rw [dacAt_succ_of_not_alive _ _ _ _ _ _ _ _ _ ha]
+      obtain ⟨h1, h2, h3, h4, h5⟩ := ih
+      exact ⟨h1, fun j hj => by obtain ⟨m', hm', hp⟩ := h2 j hj; exact ⟨m', by omega, hp⟩,
+        h3, h4, h5⟩
     set st := dacAt pEnd B C G P x hn m u
     set port : Fin n := ⟨m % n, Nat.mod_lt m (by omega)⟩
     set inbox := (dacSync n pEnd P).crashInbox B C G P (m / n)
       ((dacSync n pEnd P).crashState B C G P x (m / n)) u
     have hsucc : dacAt pEnd B C G P x hn (m + 1) u = dacStepPort pEnd st port (inbox port) :=
-      dacAt_succ pEnd B C G P x hn m u
+      dacAt_succ_of_alive pEnd B C G P x hn m u ha
     rw [hsucc]
     have hsp : st.selfPort = P u u := dacAt_selfPort pEnd B C G P x hn m u
     cases hmsg : inbox port with
@@ -736,9 +845,13 @@ private lemma dacAt_val_mem_targetIcc (hn : 1 ≤ n)
       have h0 : (dacAt pEnd B C G P x hn 0 u).phase = 0 := by rw [dacAt_zero]; rfl
       omega
     | succ k =>
+      by_cases ha : C.aliveAt (k / n) u
+      swap
+      · rw [dacAt_succ_of_not_alive _ _ _ _ _ _ _ _ _ ha] at hp ⊢
+        exact ih k (Nat.lt_succ_self k) u p hp
       set st := dacAt pEnd B C G P x hn k u
       set port : Fin n := ⟨k % n, Nat.mod_lt k (by omega)⟩
-      have hsucc := dacAt_succ pEnd B C G P x hn k u
+      have hsucc := dacAt_succ_of_alive pEnd B C G P x hn k u ha
       change dacAt pEnd B C G P x hn (k + 1) u =
         dacStepPort pEnd st port ((dacSync n pEnd P).crashInbox B C G P (k / n)
           ((dacSync n pEnd P).crashState B C G P x (k / n)) u port) at hsucc
@@ -911,9 +1024,13 @@ private lemma dacAt_mem_Icc_init (hn : 1 ≤ n) {lo hi : ℝ} (hx : ∀ k, x k �
       rw [dacAt_zero]
       exact ⟨hx u, hx u, hx u⟩
     | succ k =>
+      by_cases ha : C.aliveAt (k / n) u
+      swap
+      · rw [dacAt_succ_of_not_alive _ _ _ _ _ _ _ _ _ ha]
+        exact ih k (Nat.lt_succ_self k) u
       set st := dacAt pEnd B C G P x hn k u
       set port : Fin n := ⟨k % n, Nat.mod_lt k (by omega)⟩
-      rw [dacAt_succ]
+      rw [dacAt_succ_of_alive _ _ _ _ _ _ _ _ _ ha]
       obtain ⟨hval, hmin, hmax⟩ := ih k (Nat.lt_succ_self k) u
       cases hmsg : (dacSync n pEnd P).crashInbox B C G P (k / n)
           ((dacSync n pEnd P).crashState B C G P x (k / n)) u port with
@@ -1028,7 +1145,8 @@ theorem dac_phase_progress (hn2 : 2 ≤ n) {T : ℕ}
             ((dacSync n pEnd P).crashState B C G P x r) hadj (C.honest_transmits r hwB u)
           simpa [dacSync, AnonProtocol.toSyncProtocol_send, dacProtocol] using h
         have hin_m1 : P u w ∈ (dacAt pEnd B C G P x hn (m + 1) u).received := by
-          have hstep := dacAt_succ pEnd B C G P x hn m u
+          have hstep := dacAt_succ_of_alive pEnd B C G P x hn m u
+            (by rw [hdiv]; exact C.honest_aliveAt r hu)
           rw [hdiv, hmod, hinbox] at hstep
           rw [hstep] at hm1_ph ⊢
           simp only [dacStepPort] at hm1_ph ⊢
@@ -1152,9 +1270,8 @@ theorem dac_solvesCrashApproxConsensusFF {n f T : ℕ} {ε : ℝ} (hn2 : 2 ≤ n
 
 /-- The 3-node static graph `{(2, 0), (2, 1)}` where only crashed node `2` has outgoing links to
 the fault-free nodes `0` and `1`. -/
-def dacCounterexampleGraph : DynamicGraph 3 where
-  adj _ u v := u = 2 ∧ v ≠ 2
-  irrefl _ _ h := h.2 h.1
+def dacCounterexampleGraph : DynamicGraph 3 :=
+  DynamicGraph.ofAdj (fun _ u v => u = 2 ∧ v ≠ 2) (fun _ _ h => h.2 h.1)
 
 /-- **Discrepancy counterexample (`main.tex:245, 434`)**: under literal Definition 1 (where
 incoming neighbors need not be fault-free), for `n = 3, f = 1, T = 1, D = ⌊3/2⌋ = 1`, node `2`
@@ -1179,7 +1296,7 @@ theorem dac_termination_counterexample_literal_dynaDegree {pEnd : ℕ} (hp : 1 �
     have hv2 : v ≠ 2 := by simpa [B] using hv
     have hmem : (2 : Fin 3) ∈ dacCounterexampleGraph.aggInNeighbors 1 t v := by
       rw [DynamicGraph.mem_aggInNeighbors]
-      exact ⟨t, le_rfl, by omega, rfl, hv2⟩
+      exact ⟨t, le_rfl, by omega, by simp [dacCounterexampleGraph, hv2]⟩
     exact Finset.one_le_card.mpr ⟨2, hmem⟩
   · have hstate : ∀ t : ℕ, ∀ u : Fin 3, u ∉ B →
         (dacSync 3 pEnd P).crashState B C dacCounterexampleGraph P x t u =
@@ -1209,7 +1326,8 @@ theorem dac_termination_counterexample_literal_dynaDegree {pEnd : ℕ} (hp : 1 �
             simp [dacStepPort, dacReset]
           · have hnot : ¬ (dacCounterexampleGraph.adj t ((P u).symm port) u ∧
                 C.transmits t ((P u).symm port) u) := by
-              simp only [P, PortNumbering.id_apply, Equiv.refl_symm, Equiv.refl_apply]
+              simp only [P, PortNumbering.id_apply, Equiv.refl_symm, Equiv.refl_apply,
+                dacCounterexampleGraph, DynamicGraph.adj_ofAdj]
               rintro ⟨⟨rfl, _⟩, htr⟩
               exact CrashPattern.immediate_not_transmits t (by simp [B]) u htr
             have hne : (P u).symm port ≠ u := by
@@ -1218,7 +1336,8 @@ theorem dac_termination_counterexample_literal_dynaDegree {pEnd : ℕ} (hp : 1 �
               P t ((dacSync 3 pEnd P).crashState B C dacCounterexampleGraph P x t) hne hnot
             rw [hnone]
             rfl
-        rw [SyncProtocol.crashState_succ, dacSync_update, hu_init]
+        rw [SyncProtocol.crashState_succ_of_alive _ B C dacCounterexampleGraph P x t
+          (C.honest_aliveAt t hu), dacSync_update, hu_init]
         unfold dacUpdate
         have hfin : List.finRange 3 = [0, 1, 2] := by decide
         rw [hfin]

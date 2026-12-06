@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Catalin Dima, Mariem Hammami, Youssouf
    Oualhadj, Régine Laleau, "Deciding the synthesis problem for hybrid games through
-   bisimulation", arXiv:2409.05498, https://arxiv.org/abs/2409.05498. Original paper copyright
-   (c) 2024 the author(s), licensed under CC BY 4.0
+   bisimulation", arXiv:2409.05498v1, https://arxiv.org/abs/2409.05498v1. Original paper
+   copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,36 +21,35 @@ import Mathlib.Tactic.Linarith
 # Section 4: From Initialized Stopwatch Games to Updatable Timed Games
 
 Formalizes Section 4 (`main.tex:703-845`) of Dima, Hammami, Oualhadj, and Laleau
-(`arXiv:2409.05498`), covering:
+(`arXiv:2409.05498v1`), covering:
 
 1. **Step 1 (verbatim from `main.tex:724-810`)**:
    - The memory-augmented stopwatch game `toAugmentedStopwatch` (`\overline{\mathcal{G}_W}`) and
      the relation `beta1Rel` (`β₁`, `main.tex:771-777`).
-   - **Lemma (`\label{first}`, `main.tex:782-784`)**: `beta1_witnessesSim` (`β₁` witnesses
+   - **Lemma 5 (`main.tex:782-784`)**: `beta1_witnessesSim` (`β₁` witnesses
      `T(𝒢_W) ⪯_s T(\overline{𝒢_W})`).
-   - **Lemma (`main.tex:807-809`)**: `beta1Inv_witnessesSim` (`β₁⁻¹` witnesses
+   - **Lemma 6 (`main.tex:807-809`)**: `beta1Inv_witnessesSim` (`β₁⁻¹` witnesses
      `T(\overline{𝒢_W}) ⪯_s T(𝒢_W)`).
-2. **Step 2 (literal construction & counterexamples to literal Lemma `\label{bijec}` and
-   Corollary `\label{cor1}`, `main.tex:752-766`, `829-844`)**:
+2. **Step 2 (literal construction & counterexamples to literal Lemma 7 and Corollary 1,
+   `main.tex:752-766`, `829-844`)**:
    - In `main.tex:755-765`, `𝒢_U` keeps the guards `φ` of `\overline{𝒢_W}` unchanged while setting
-     all flows to `1`, and Lemma `\label{bijec}` (`main.tex:833-835`) claims that the identity
-     `β₂` is a bisimulation between `T(\overline{𝒢_W})` and `T(𝒢_U)`.
+     all flows to `1`, and Lemma 7 (`main.tex:833-835`) claims that the identity `β₂` is a
+     bisimulation between `T(\overline{𝒢_W})` and `T(𝒢_U)`.
    - `literal_counterexample_reverse` (1 variable, flow `0`, guard `[1, 1]`) proves that
      `¬ Simulates (toUpdatableTimedLiteral G) (toAugmentedStopwatch G)` (refuting literal
-     Lemma `\label{bijec}` and Corollary `\label{cor1}` in the reverse direction for *every*
-     relation).
+     Lemma 7 and Corollary 1 in the reverse direction for *every* relation).
    - `literal_counterexample_forward` (2 variables, flows `0` and `1`, guard
      `x ∈ [0, 0] ∧ y ∈ [1, 1]`) proves
      `¬ Simulates (toAugmentedStopwatch G) (toUpdatableTimedLiteral G)` and
-     `¬ Simulates G (toUpdatableTimedLiteral G)` (refuting literal Lemma `\label{bijec}` and
-     Corollary `\label{cor1}` in the forward direction for *every* relation).
+     `¬ Simulates G (toUpdatableTimedLiteral G)` (refuting literal Lemma 7 and
+     Corollary 1 in the forward direction for *every* relation).
 3. **Sharp compact-interval repair (`toAugmentedStopwatchRep`, `toUpdatableTimedRep`)**:
    - Initializes `f_{l₀}(x) = ⊥` when `flow(l₀, x) = 1` and `some 0` when `flow(l₀, x) = 0`.
    - Statically checks `c_x ∈ φ(x)` for stopped variables (`flow(l₁, x) = 0`), pruning edges
      violating the stopped guard, and replaces stopped-variable guards by `[c_x, c_x + B]` where
      `B = maxConst G - minConst G ≥ 0`.
-   - Proves `beta1Rep_witnessesBisim`, `beta2Rep_witnessesBisim` (repaired Lemma `\label{bijec}`),
-     and `betaRep_witnessesBisim` (repaired Corollary `\label{cor1}`), preserving finiteness and
+   - Proves `beta1Rep_witnessesBisim`, `beta2Rep_witnessesBisim` (repaired Lemma 7),
+     and `betaRep_witnessesBisim` (repaired Corollary 1), preserving finiteness and
      syntactic edge determinism (`toUpdatableTimedRep_edgeDeterministic`).
 -/
 
@@ -127,7 +126,7 @@ public def initMemFun (G : InitializedSingularGame L₁ L₂ X Act Obs) : MemFun
   fun _ ↦ some ⟨0, G.zero_mem_usedConstants⟩
 
 /-- Target memory update `f_{l₂}` along an edge `e ∈ G.edges` from memory `f₁`
-(`main.tex:738-746`, `\eqref{transformation-2}`). -/
+(`main.tex:738-746`, Eq. (14)). -/
 @[expose]
 public def nextMemFun (G : InitializedSingularGame L₁ L₂ X Act Obs)
     (e : HybridEdge (L₁ ⊕ L₂) X Act) (he : e ∈ G.edges) (f₁ : MemFun G) : MemFun G :=
@@ -284,7 +283,7 @@ private lemma toAugmentedStopwatch_step_backward [Finite X]
   · rw [delayVal_toAugmentedStopwatch, ← hl, ← hv] at hv'
     exact hv'
 
-/-- **Lemma (`\label{first}`, `main.tex:782-784`)**: `β₁` witnesses
+/-- **Lemma 5 (`main.tex:782-784`)**: `β₁` witnesses
 `T(𝒢_W) ⪯_s T(\overline{𝒢_W})`. -/
 public theorem beta1_witnessesSim [Finite X] (G : InitializedSingularGame L₁ L₂ X Act Obs) :
     WitnessesSim G (toAugmentedStopwatch G) (beta1Rel G) where
@@ -323,7 +322,7 @@ public theorem beta1_witnessesBisim [Finite X] (G : InitializedSingularGame L₁
   ⟨beta1_witnessesSim G, beta1Inv_witnessesSim G⟩
 
 /-- Literal Step 2 edge transformation (`main.tex:755-765`): keeps guards `φ` unchanged and updates
-resets via `\eqref{overline.post}` using the target location's memory `f_{l₂}`. -/
+resets via Eq. (15) using the target location's memory `f_{l₂}`. -/
 public def updatableLiteralEdge (G : InitializedSingularGame L₁ L₂ X Act Obs)
     (e : HybridEdge (L₁ ⊕ L₂) X Act) (he : e ∈ G.edges) (f₁ : MemFun G) :
     HybridEdge ((L₁ × MemFun G) ⊕ (L₂ × MemFun G)) X Act where
@@ -373,8 +372,8 @@ public def betaRel (G : InitializedSingularGame L₁ L₂ X Act Obs) :
     Config L₁ L₂ X → Config (L₁ × MemFun G) (L₂ × MemFun G) X → Prop :=
   Relation.Comp (beta1Rel G) (beta2Rel G)
 
-/-- 1-variable stopwatch game counterexample to literal Lemma `\label{bijec}` (`main.tex:833-835`)
-and Corollary `\label{cor1}` (`main.tex:842-844`) in the reverse direction: one stopped variable
+/-- 1-variable stopwatch game counterexample to literal Lemma 7 (`main.tex:833-835`)
+and Corollary 1 (`main.tex:842-844`) in the reverse direction: one stopped variable
 `x` (`flow = 0`) with guard `x ∈ [1, 1]`. -/
 public def counterexampleGameReverse :
     InitializedSingularGame Unit Empty Unit Unit Unit where
@@ -400,8 +399,8 @@ public theorem counterexampleGameReverse_valid :
     subst h₁; subst h₂
     exact ⟨rfl, rfl⟩
 
-/-- **Counterexample to literal Lemma `\label{bijec}` (`main.tex:833-835`) and Corollary
-`\label{cor1}` (`main.tex:842-844`) (reverse direction)**:
+/-- **Counterexample to literal Lemma 7 (`main.tex:833-835`) and Corollary 1
+(`main.tex:842-844`) (reverse direction)**:
 in `counterexampleGameReverse`, `T(\overline{𝒢_W})` has no transition out of the initial
 configuration (since `0 + t · 0 = 0 ∉ [1, 1]`), whereas `T(𝒢_U)` has the transition at delay
 `t = 1` (since `flow_U = 1` gives `0 + 1 · 1 = 1 ∈ [1, 1]`). Hence no alternating simulation
@@ -457,8 +456,8 @@ public theorem literal_counterexample_reverse :
     simulates_iff.mpr ⟨beta1Rel G, beta1_witnessesSim G⟩
   exact hnotSim (hsim1.trans hsim2)
 
-/-- 2-variable stopwatch game counterexample to literal Lemma `\label{bijec}` (`main.tex:833-835`)
-and Corollary `\label{cor1}` (`main.tex:842-844`) in the forward direction: variable `0` is stopped
+/-- 2-variable stopwatch game counterexample to literal Lemma 7 (`main.tex:833-835`)
+and Corollary 1 (`main.tex:842-844`) in the forward direction: variable `0` is stopped
 (`flow = 0`, guard `[0, 0]`) while variable `1` is running (`flow = 1`, guard `[1, 1]`). -/
 public def counterexampleGameForward :
     InitializedSingularGame Unit Empty (Fin 2) Unit Unit where
@@ -493,8 +492,8 @@ public theorem counterexampleGameForward_valid :
     subst h₁; subst h₂
     exact ⟨rfl, rfl⟩
 
-/-- **Counterexample to literal Lemma `\label{bijec}` (`main.tex:833-835`) and Corollary
-`\label{cor1}` (`main.tex:842-844`) (forward direction)**:
+/-- **Counterexample to literal Lemma 7 (`main.tex:833-835`) and Corollary 1
+(`main.tex:842-844`) (forward direction)**:
 in `counterexampleGameForward`, `T(𝒢_W)` and `T(\overline{𝒢_W})` take `((), 1)` from the initial
 configuration (`0 + 1 · 0 = 0 ∈ [0, 0]` and `0 + 1 · 1 = 1 ∈ [1, 1]`), whereas `T(𝒢_U)` has no
 transition from its initial configuration because `flow_U = 1` forces `t = 0` and `t = 1`
@@ -651,7 +650,7 @@ public def StoppedGuardSat (G : InitializedSingularGame L₁ L₂ X Act Obs)
   ∀ x, G.flow e.src x = 0 → ∃ c : G.UsedConst, f₁ x = some c ∧ (c.1 : ℝ) ∈ (e.guard x).toSet
 
 /-- Repaired Step 2 edge transformation: replaces stopped-variable guards by `[c, c + delayBound G]`
-and updates resets via `\eqref{overline.post}`. -/
+and updates resets via Eq. (15). -/
 public noncomputable def updatableRepEdge [Finite X]
     (G : InitializedSingularGame L₁ L₂ X Act Obs)
     (e : HybridEdge (L₁ ⊕ L₂) X Act) (he : e ∈ G.edges) (f₁ : MemFun G) :
@@ -702,9 +701,8 @@ public noncomputable def toUpdatableTimedRep [Finite X]
 /-- `toUpdatableTimedRep G` is an updatable timed game (`main.tex:705-709`). -/
 public theorem toUpdatableTimedRep_isUpdatableTimedGame [Finite X]
     (G : InitializedSingularGame L₁ L₂ X Act Obs) :
-    (toUpdatableTimedRep G).IsUpdatableTimedGame := by
-  rw [InitializedSingularGame.isUpdatableTimedGame_iff]
-  intro _ _; rfl
+    (toUpdatableTimedRep G).IsUpdatableTimedGame :=
+  (InitializedSingularGame.isUpdatableTimedGame_iff (toUpdatableTimedRep G)).mpr fun _ _ ↦ rfl
 
 /-- Repaired `β₁` relation carrying the reachability invariant `RepInvariant`. -/
 public def beta1RepRel [Finite X] (G : InitializedSingularGame L₁ L₂ X Act Obs)
@@ -1116,7 +1114,7 @@ private lemma toUpdatableTimedRep_step_backward [Finite X]
     simpa [toUpdatableTimedRep, toAugmentedStopwatchRep,
       updatableRepEdge, ebar, augEdge, hne0, hx_src] using hx
 
-/-- **Repaired Lemma `\label{bijec}` (`main.tex:833-835`)**: `beta2RepRel G` witnesses alternating
+/-- **Repaired Lemma 7 (`main.tex:833-835`)**: `beta2RepRel G` witnesses alternating
 bisimilarity between `T(\overline{𝒢_W}^{\mathrm{rep}})` and `T(𝒢_U^{\mathrm{rep}})`. -/
 public theorem beta2Rep_witnessesBisim [Finite X]
     {G : InitializedSingularGame L₁ L₂ X Act Obs} (hW : G.IsStopwatchGame) :
@@ -1154,7 +1152,7 @@ public theorem beta2Rep_witnessesBisim [Finite X]
     init_rel := ⟨rfl, repInvariant_init hW⟩
   }
 
-/-- **Repaired Corollary `\label{cor1}` (`main.tex:842-844`)**: `betaRepRel G` witnesses
+/-- **Repaired Corollary 1 (`main.tex:842-844`)**: `betaRepRel G` witnesses
 alternating bisimilarity between `T(𝒢_W)` and `T(𝒢_U^{\mathrm{rep}})`. -/
 public theorem betaRep_witnessesBisim [Finite X]
     {G : InitializedSingularGame L₁ L₂ X Act Obs} (hW : G.IsStopwatchGame) :

@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Semi-Discrete Metriplectic Equations, Conservation Laws, and H-Theorem
 
-Formalization of Subsections 3.4–3.6 (`\label{sec:particle-discretisation}`) of S. Jeyakumar,
+Formalization of Section 3, Subsections 3.4–3.6 of S. Jeyakumar,
 M. Kraus, M. J. Hole, and D. Pfefferlé, *Structure-preserving particle methods for the Landau
 collision operator using the metriplectic framework*, `arXiv:2404.18432v1`.
 
@@ -48,10 +48,10 @@ collision operator using the metriplectic framework*, `arXiv:2404.18432v1`.
 ## Source correspondence
 
 - `body.tex`:
-  - Subsection 3.4 (`\eqref{eq:discrete-collisional-dynamics}`–`\eqref{eq:semi-def_G_expansion_3}`,
-    lines 253–307): `semiDiscreteRhsBracket`, `semiDiscreteRhsSplit`, `semiDiscreteRhs`,
-    `semiDiscreteBlockG`, `semiDiscreteMatrixG`, `semiDiscreteRhs_eq_blockG_mulVec`,
-    `semiDiscreteG_quadForm_eq`, `neg_semiDiscreteMatrixG_posSemidef`.
+  - Subsection 3.4 (Eqs. 38–48, lines 253–307): `semiDiscreteRhsBracket`,
+    `semiDiscreteRhsSplit`, `semiDiscreteRhs`, `semiDiscreteBlockG`, `semiDiscreteMatrixG`,
+    `semiDiscreteRhs_eq_blockG_mulVec`, `semiDiscreteG_quadForm_eq`,
+    `neg_semiDiscreteMatrixG_posSemidef`.
   - Subsection 3.5 (lines 308–335): `discreteMass`, `discreteMomentum`, `discreteKineticEnergy`,
     `semiDiscrete_momentum_rate_eq_zero`, `semiDiscrete_energy_rate_eq_zero`.
   - Subsection 3.6 (lines 336–366): `semiDiscrete_entropy_rate_eq_neg_bracket`,
@@ -69,8 +69,7 @@ open scoped Matrix Topology ContDiff
 
 section SemiDiscreteDynamics
 
-/-- Discrete entropy gradient vector `\partial S_h / \partial v_\alpha`
-(`\eqref{eq:entropy_derivative}`). -/
+/-- Discrete entropy gradient vector `\partial S_h / \partial v_\alpha` (Eq. 37). -/
 noncomputable def discreteEntropyGrad {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
     (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ) (α : Fin N) : Fin d → ℝ :=
   -∑ k : Fin M, (w α * entropyDualCoeff φ w V k) • grad (φ k) (V α)
@@ -87,8 +86,7 @@ theorem discreteEntropyGrad_apply {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) 
     discreteEntropyGrad φ w V α =
       -∑ k : Fin M, (w α * entropyDualCoeff φ w V k) • grad (φ k) (V α) := by rfl
 
-/-- Metriplectic bracket form `-(v_\gamma, S_h)_h`
-(`\eqref{eq:discrete-collisional-dynamics}`–`\eqref{eq:eom_line1}`). -/
+/-- Metriplectic bracket form `-(v_\gamma, S_h)_h` (Eqs. 38–39). -/
 noncomputable def semiDiscreteRhsBracket {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
     (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ) (γ : Fin N) : Fin d → ℝ :=
   fun m ↦ -discreteLandauBracket w V
@@ -106,7 +104,7 @@ theorem semiDiscreteRhsBracket_apply {d M N : ℕ} (φ : Fin M → (Fin d → �
       (fun α ↦ if α = γ then Pi.single m (1 : ℝ) else 0)
       (discreteEntropyGrad φ w V) := by rfl
 
-/-- Split double-sum form of the semi-discrete RHS (`\eqref{eq:eom_line2}`). -/
+/-- Split double-sum form of the semi-discrete RHS (Eq. 40). -/
 noncomputable def semiDiscreteRhsSplit {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
     (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ) (γ : Fin N) : Fin d → ℝ :=
   (2⁻¹ : ℝ) •
@@ -139,7 +137,7 @@ theorem semiDiscreteRhsSplit_apply {d M N : ℕ} (φ : Fin M → (Fin d → ℝ)
         (∑ k : Fin M, entropyDualCoeff φ w V k •
           (grad (φ k) (V α) - grad (φ k) (V γ))))) := by rfl
 
-/-- Final semi-discrete Landau RHS `\dot{v}_\gamma` (`\eqref{eq:eom_line3}`). -/
+/-- Final semi-discrete Landau RHS `\dot{v}_\gamma` (Eq. 41). -/
 noncomputable def semiDiscreteRhs {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
     (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ) (γ : Fin N) : Fin d → ℝ :=
   ∑ α : Fin N, w α • (landauTensor (V γ - V α)).mulVec
@@ -192,7 +190,7 @@ private lemma landauTensor_mulVec_dualGrad_antisymm {d M N : ℕ}
     exact Finset.sum_congr rfl fun k _ ↦ by rw [← smul_neg, neg_sub]
   rw [hU, hg, Matrix.mulVec_neg]
 
-/-- Explicit Kronecker-delta form `\eqref{eq:eom_line1}` of `semiDiscreteRhsBracket`. -/
+/-- Explicit Kronecker-delta form (Eq. 39) of `semiDiscreteRhsBracket`. -/
 theorem semiDiscreteRhsBracket_eq_line1 {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
     {w : Fin N → ℝ} (hw : ∀ α, w α ≠ 0) (V : Fin N → Fin d → ℝ) (γ : Fin N) :
     semiDiscreteRhsBracket φ w V γ =
@@ -219,7 +217,7 @@ theorem semiDiscreteRhsBracket_eq_line1 {d M N : ℕ} (φ : Fin M → (Fin d →
   rw [hd, Matrix.mulVec_neg, dotProduct_neg, mul_neg, neg_neg, hsingle, smul_dotProduct,
     smul_eq_mul, single_dotProduct, one_mul, mul_assoc]
 
-/-- Equivalence between `\eqref{eq:eom_line1}` and `\eqref{eq:eom_line2}`. -/
+/-- Equivalence between Eq. (39) and Eq. (40). -/
 theorem semiDiscreteRhsBracket_eq_split {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
     {w : Fin N → ℝ} (hw : ∀ α, w α ≠ 0) (V : Fin N → Fin d → ℝ) (γ : Fin N) :
     semiDiscreteRhsBracket φ w V γ = semiDiscreteRhsSplit φ w V γ := by
@@ -259,7 +257,7 @@ theorem semiDiscreteRhsBracket_eq_split {d M N : ℕ} (φ : Fin M → (Fin d →
     · exact Finset.sum_congr rfl fun β _ ↦ by split_ifs <;> simp
     · simp
 
-/-- Equivalence between `\eqref{eq:eom_line2}` and `\eqref{eq:eom_line3}` by symmetry of `U`. -/
+/-- Equivalence between Eq. (40) and Eq. (41) by symmetry of `U`. -/
 theorem semiDiscreteRhsSplit_eq_semiDiscreteRhs {d M N : ℕ}
     (φ : Fin M → (Fin d → ℝ) → ℝ) (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ) (γ : Fin N) :
     semiDiscreteRhsSplit φ w V γ = semiDiscreteRhs φ w V γ := by
@@ -275,7 +273,7 @@ theorem semiDiscreteRhsSplit_eq_semiDiscreteRhs {d M N : ℕ}
       rw [landauTensor_mulVec_dualGrad_antisymm, smul_neg]
   rw [hflip, sub_neg_eq_add, ← two_smul ℝ, smul_smul]; norm_num
 
-/-- `(γ, σ)` block `d × d` matrix `\mathbb{G}_{\gamma\sigma}` (`\eqref{eq:G_semi-disc}`). -/
+/-- `(γ, σ)` block `d × d` matrix `\mathbb{G}_{\gamma\sigma}` (Eq. 43). -/
 noncomputable def semiDiscreteBlockG {d N : ℕ} (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ)
     (γ σ : Fin N) : Matrix (Fin d) (Fin d) ℝ :=
   if γ = σ then
@@ -348,7 +346,7 @@ theorem semiDiscreteMatrixG_isHermitian {d N : ℕ} (w : Fin N → ℝ) (V : Fin
   have ht := congrFun (congrFun (semiDiscreteBlockG_transpose w V q.1 p.1) p.2) q.2
   simpa only [Matrix.transpose_apply] using ht
 
-/-- Gradient system equivalence (`\eqref{eq:landau_sd_gradient_form}`):
+/-- Gradient system equivalence (Eq. 42):
 `\dot{v}_\gamma = \sum_\sigma \mathbb{G}_{\gamma\sigma} (\partial S_h / \partial v_\sigma)`. -/
 theorem semiDiscreteRhs_eq_blockG_mulVec {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
     {w : Fin N → ℝ} (V : Fin N → Fin d → ℝ) (γ : Fin N) (hwγ : w γ ≠ 0) :
@@ -410,8 +408,7 @@ theorem dotProduct_semiDiscreteMatrixG_mulVec {d N : ℕ} (w : Fin N → ℝ)
     simpa only [Finset.sum_apply] using semiDiscreteMatrixG_mulVec w V p γ i
   simp_rw [hrow, Finset.mul_sum]; exact Finset.sum_comm
 
-/-- Quadratic form identity
-(`\eqref{eq:semi-def_G_expansion}`–`\eqref{eq:semi-def_G_expansion_3}`). -/
+/-- Quadratic form identity (Eqs. 46–48). -/
 theorem semiDiscreteG_quadForm_eq {d N : ℕ} {w : Fin N → ℝ} (hw : ∀ γ, w γ ≠ 0)
     (V p : Fin N → Fin d → ℝ) :
     (∑ γ : Fin N, ∑ σ : Fin N, dotProduct (p γ) ((semiDiscreteBlockG w V γ σ).mulVec (p σ))) =
@@ -1083,5 +1080,16 @@ theorem exists_semiDiscrete_witness :
     hG_ne, hG_psd, hquad_neg⟩
 
 end Witness
+
+attribute [nolint defsWithUnderscore]
+  discreteEntropyGrad
+  semiDiscreteRhsBracket
+  semiDiscreteRhsSplit
+  semiDiscreteRhs
+  semiDiscreteBlockG
+  semiDiscreteMatrixG
+  discreteMass
+  discreteMomentum
+  discreteKineticEnergy
 
 end Papers.arxiv_2404_18432

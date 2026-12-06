@@ -11,31 +11,37 @@ module
 -/
 
 public import Papers.arxiv_2410_20460.Necessary
-public import Papers.arxiv_2410_20460.ShortWords
-public import Papers.arxiv_2410_20460.LongWords
-public import PaperLib.Combinatorics.Plactic.PPartition
+import Papers.arxiv_2410_20460.ShortWords
+import Papers.arxiv_2410_20460.LongWords
+import Papers.arxiv_2410_20460.DiagramSplit
+import PaperLib.Combinatorics.Plactic.PPartition
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Algebra.Polynomial.Degree.Operations
-public import Mathlib.Algebra.Polynomial.Roots
-public import TauCeti.Combinatorics.Young.HookLength.Formula
-public import TauCeti.Combinatorics.Young.StandardTableau.Reading
+import Mathlib.Algebra.Polynomial.Roots
+import TauCeti.Combinatorics.Young.HookLength.Formula
+import TauCeti.Combinatorics.Young.StandardTableau.Reading
 
 /-!
 # Polynomiality and Explicit Enumerations for Plactic Centralizers
 
-Formalization of Section 5 (`\label{e}`: *Enumeration*) of Bruce E. Sagan and Alexander N. Wilson,
+Formalization of Section 5 (*Enumeration*) of Bruce E. Sagan and Alexander N. Wilson,
 *"Centralizers in the plactic monoid"*, `arXiv:2410.20460` (`arXiv:2410.20460v1`, lines 1103--1218):
-eventual polynomiality of $c_{n, m}(u)$ in $m$ for $n > r$ (Theorem `\label{poly}`), the boundary
-behavior at $n = r$, corollaries for $u \in \{1, 12, k(k-1)\cdots 1\}$, and the eight explicit
-binomial expansions of $c_{n, m}(1)$ for $1 \le n \le 8$ (Theorem `\label{c_nm(1)}`).
+eventual polynomiality of $c_{n, m}(u)$ in $m$ for $n > r$ (Theorem 5.5), the boundary
+behavior at $n = r$ (including $n = r = 1$ and $n = r \ge 2$), corollaries for
+$u \in \{1, 12, k(k-1)\cdots 1\}$ (Corollary 5.6), and the eight explicit binomial expansions of
+$c_{n, m}(1)$ for $1 \le n \le 8$ (Theorem 5.7).
 
 ## Main declarations
-* `dropRows`, `TopRowsSSYT`, `ssytSplitEquiv`, `card_topRowsSSYT_ofPartition_ones`
 * `exists_poly_centralizerCount_of_topRows_pred`, `exists_poly_centralizerCount_of_gt`,
+  `exists_poly_centralizerCount_of_topRows_pred_eq_rank`,
+  `exists_poly_centralizerCount_of_topRows_pred_eq_rank_poly`,
+  `exists_poly_centralizerCount_of_topRows_pred_one_one`,
   `exists_poly_centralizerCount_eq_rank`, `exists_poly_centralizerCount_eq_rank_poly`,
   `centralizerCount_two_descSeq_two_eq_four`
 * `exists_poly_centralizerCount_one`, `exists_poly_centralizerCount_one_two`,
-  `exists_poly_centralizerCount_descSeq`, `centralizerCount_one_eq_one`--`centralizerCount_eight_eq`
+  `centralizerCount_two_one_two_eq_two`, `exists_poly_centralizerCount_one_two_eq_two`,
+  `exists_poly_centralizerCount_descSeq`, `exists_poly_centralizerCount_descSeq_eq_rank`,
+  `centralizerCount_one_eq_one`--`centralizerCount_eight_eq`
 
 ## References
 * B. E. Sagan and A. N. Wilson, *Centralizers in the plactic monoid*, arXiv:2410.20460 (2024).
@@ -43,355 +49,19 @@ binomial expansions of $c_{n, m}(1)$ for $1 \le n \le 8$ (Theorem `\label{c_nm(1
   *Enumerative Combinatorics, Volume 1*, 2nd ed., Cambridge Univ. Press (2012), Section 3.15.
 
 Source: `main.tex` (`arXiv:2410.20460v1`, lines 1103--1218).
-Source discrepancies: Theorem `\label{poly}` and Corollary parts `(b)` and `(c)` claim leading
+Source discrepancies: Theorem 5.5 and Corollary 5.6(b) and (c) claim leading
 coefficient `1 / (n - r)!` for all `n ≥ r`; this holds for `n ≥ r + 1` (and `n = r = 1`),
 while at `n = r ≥ 2` the count is a constant polynomial of degree `0` that can exceed `1`
-(e.g. `c_{2, m}([2, 1]) = 4` for all `m ≥ 2`). See `README.md#formalization-notes`.
+(e.g. `c_{2, m}([2, 1]) = 4` and `c_{2, m}([1, 2]) = 2` for all `m ≥ 2`). See
+`README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_20460
 
 open TauCeti Plactic
 open scoped Polynomial
-
-/-! ### 1. Young diagram row truncation and shifted SSYT decomposition -/
-section DiagramRowSplit
-
-/-- Removing the top `r` rows of a Young diagram `μ`, shifting row indices down by `r`. -/
-def dropRows (μ : YoungDiagram) (r : ℕ) : YoungDiagram :=
-  YoungDiagram.ofRowLens (μ.rowLens.drop r) (List.sortedGE_iff_pairwise.mpr
-    ((List.sortedGE_iff_pairwise.mp μ.rowLens_sorted).sublist (List.drop_sublist r μ.rowLens)))
-
-@[simp, grind =] theorem rowLen_dropRows (μ : YoungDiagram) (r i : ℕ) :
-    (dropRows μ r).rowLen i = μ.rowLen (i + r) := by
-  by_cases hi : i < (μ.rowLens.drop r).length
-  · simpa [dropRows, List.getElem_drop, Nat.add_comm] using
-      YoungDiagram.rowLen_ofRowLens (w := μ.rowLens.drop r) (hw := _) ⟨i, hi⟩
-  · have hnot : (i, 0) ∉ dropRows μ r := by
-      rw [dropRows, YoungDiagram.mem_ofRowLens]; exact fun h ↦ hi h.1
-    have hz : (dropRows μ r).rowLen i = 0 :=
-      Nat.eq_zero_of_not_pos fun h ↦ hnot (YoungDiagram.mem_iff_lt_rowLen.mpr h)
-    have hlen : μ.colLen 0 ≤ i + r := by
-      rw [← YoungDiagram.length_rowLens]; simp only [List.length_drop, not_lt] at hi; omega
-    rw [hz, YoungDiagram.rowLen_eq_zero_of_colLen_le hlen]
-
-@[simp, grind =] theorem mem_dropRows {μ : YoungDiagram} {r i j : ℕ} :
-    (i, j) ∈ dropRows μ r ↔ (i + r, j) ∈ μ := by
-  rw [YoungDiagram.mem_iff_lt_rowLen, YoungDiagram.mem_iff_lt_rowLen, rowLen_dropRows]
-
-private lemma colLen_dropRows_le (μ : YoungDiagram) (r : ℕ) :
-    (dropRows μ r).colLen 0 ≤ μ.colLen 0 - r := by
-  rcases Nat.eq_zero_or_pos ((dropRows μ r).colLen 0) with h0 | hpos
-  · omega
-  · have := YoungDiagram.mem_iff_lt_colLen.mp (mem_dropRows.mp
-      (YoungDiagram.mem_iff_lt_colLen.mpr (Nat.sub_lt hpos Nat.zero_lt_one))); omega
-
-/-- The cells of `μ` partition into the top `r` rows and `dropRows μ r`. -/
-theorem card_add_sum_rowLen_dropRows (μ : YoungDiagram) (r : ℕ) :
-    (∑ i ∈ Finset.range r, μ.rowLen i) + (dropRows μ r).card = μ.card := by
-  let k := max (μ.colLen 0) r
-  have hk_bot : (dropRows μ r).colLen 0 ≤ k - r :=
-    (colLen_dropRows_le μ r).trans (Nat.sub_le_sub_right (le_max_left _ _) r)
-  have hcard_top : μ.card = ∑ i ∈ Finset.range k, μ.rowLen i := by
-    rw [YoungDiagram.card_eq_sum_range_rowLen μ le_rfl]
-    exact Finset.sum_subset (Finset.range_mono (le_max_left _ _)) fun i _ hnot ↦
-      YoungDiagram.rowLen_eq_zero_of_colLen_le (Nat.not_lt.mp (Finset.mem_range.not.mp hnot))
-  have hcard_bot : (dropRows μ r).card = ∑ i ∈ Finset.range (k - r), μ.rowLen (r + i) := by
-    rw [YoungDiagram.card_eq_sum_range_rowLen (dropRows μ r) le_rfl,
-      Finset.sum_subset (Finset.range_mono hk_bot) fun i _ hnot ↦
-        YoungDiagram.rowLen_eq_zero_of_colLen_le (Nat.not_lt.mp (Finset.mem_range.not.mp hnot))]
-    exact Finset.sum_congr rfl fun i _ ↦ by rw [rowLen_dropRows, Nat.add_comm]
-  rw [hcard_top, hcard_bot, ← Finset.sum_range_add, Nat.add_sub_of_le (le_max_right _ _)]
-
-/-- For any partition `μ ≠ (1^n)` of `n` and any `1 ≤ r < n`, dropping `r` rows leaves strictly
-fewer than `n - r` cells. -/
-theorem card_dropRows_lt_of_ne_ones {n r : ℕ} (hr1 : 1 ≤ r) (hrn : r < n)
-    {μ : n.Partition} (hne : μ ≠ TauCeti.Nat.Partition.ones n) :
-    (dropRows (YoungDiagram.ofPartition μ) r).card < n - r := by
-  set D := YoungDiagram.ofPartition μ
-  have htot := card_add_sum_rowLen_dropRows D r; rw [YoungDiagram.card_ofPartition] at htot
-  rcases Nat.eq_zero_or_pos (D.rowLen (r - 1)) with hr0 | hrpos
-  · have hbot0 : (dropRows D r).card = 0 := by
-      rw [YoungDiagram.card_eq_sum_range_rowLen (dropRows D r) le_rfl]
-      exact Finset.sum_eq_zero fun i _ ↦ by
-        rw [rowLen_dropRows]; have hle := D.rowLen_anti (r - 1) (i + r) (by omega); omega
-    omega
-  · have hge1 : ∀ i ∈ Finset.range r, 1 ≤ D.rowLen i := fun i hi ↦ by
-      have hle := D.rowLen_anti i (r - 1) (by have := Finset.mem_range.mp hi; omega); omega
-    by_contra hnot_lt
-    have hsum_eq : ∑ i ∈ Finset.range r, D.rowLen i = r :=
-      le_antisymm (by omega) (by simpa using Finset.sum_le_sum hge1)
-    have hrow0 : D.rowLen 0 = 1 := by
-      have h0_mem : 0 ∈ Finset.range r := Finset.mem_range.mpr (by omega)
-      have h0_ge := hge1 0 h0_mem; by_contra hne1
-      have h1 := Finset.sum_le_sum (s := (Finset.range r).erase 0) fun i hi ↦
-        hge1 i (Finset.mem_of_mem_erase hi)
-      rw [Finset.sum_const, Finset.card_erase_of_mem h0_mem, Finset.card_range, smul_eq_mul,
-        mul_one] at h1
-      rw [← Finset.add_sum_erase _ _ h0_mem] at hsum_eq; omega
-    have hall_le1 : ∀ p ∈ μ.parts, p ≤ 1 := fun p hp ↦ by
-      obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem ((Multiset.mem_sort (· ≥ ·)).mpr hp)
-      have hget0 : D.rowLen 0 = (μ.parts.sort (· ≥ ·)).getD 0 0 :=
-        YoungDiagram.rowLen_ofPartition μ 0
-      rw [hget0, List.getD_eq_getElem _ _ (by omega)] at hrow0
-      rcases Nat.eq_zero_or_pos k with rfl | hkpos
-      · omega
-      · have hle := (List.pairwise_iff_getElem.mp (Multiset.pairwise_sort μ.parts (· ≥ ·)))
-          0 k (by omega) hk hkpos; omega
-    have hparts_rep : μ.parts = Multiset.replicate μ.parts.card 1 :=
-      Multiset.eq_replicate.mpr ⟨rfl, fun p hp ↦ le_antisymm (hall_le1 p hp) (μ.parts_pos hp)⟩
-    have hcard_n : μ.parts.card = n := by
-      have hs := congrArg Multiset.sum hparts_rep
-      rw [μ.parts_sum, Multiset.sum_replicate, smul_eq_mul, mul_one] at hs; exact hs.symm
-    exact hne (Nat.Partition.ext (by rw [TauCeti.Nat.Partition.ones_parts, hparts_rep, hcard_n]))
-
-private lemma add_one_le_ssyt {μ : YoungDiagram} {P : SemistandardYoungTableau μ}
-    (hpos : ∀ c ∈ μ.cells, 1 ≤ P c.1 c.2) {i j : ℕ} (hij : (i, j) ∈ μ) : i + 1 ≤ P i j := by
-  induction i with
-  | zero => exact hpos (0, j) ((YoungDiagram.mem_cells _).mpr hij)
-  | succ i ih => exact Nat.succ_le_of_lt ((ih (μ.up_left_mem (Nat.le_succ i) le_rfl hij)).trans_lt
-      (P.col_strict (Nat.lt_succ_self i) hij))
-
-/-- Canonical representation of a valid top-`r` filling of `μ` with entries in `{1, …, r}`,
-extended deterministically below row `r` by `i + 1`. -/
-def TopRowsSSYT (μ : YoungDiagram) (r : ℕ) : Type :=
-  {T : SemistandardYoungTableau μ //
-    (∀ c ∈ μ.cells, 1 ≤ T c.1 c.2 ∧ (c.1 < r → T c.1 c.2 ≤ r)) ∧
-      ∀ c ∈ μ.cells, r ≤ c.1 → T c.1 c.2 = c.1 + 1}
-
-instance instFiniteTopRowsSSYT (μ : YoungDiagram) (r : ℕ) : Finite (TopRowsSSYT μ r) := by
-  let B := max r (μ.colLen 0) + 1; have := TauCeti.finite_boundedSSYT B μ
-  refine Finite.of_injective (fun T ↦ (⟨T.1, fun i j hij ↦ ?_⟩ : TauCeti.BoundedSSYT B μ))
-    fun _ _ h ↦ Subtype.ext (Subtype.mk.inj h)
-  have hc : (i, j) ∈ μ.cells := (YoungDiagram.mem_cells _).mpr hij
-  by_cases hir : i < r
-  · have hle : T.1 i j ≤ r := (T.2.1 (i, j) hc).2 hir; dsimp [B]; omega
-  · have heq : T.1 i j = i + 1 := T.2.2 (i, j) hc (Nat.not_lt.mp hir)
-    have hcol := YoungDiagram.mem_iff_lt_colLen.mp (μ.up_left_mem le_rfl (Nat.zero_le j) hij)
-    dsimp [B]; omega
-
-/-- Top-`r` restriction of a semistandard Young tableau `P`, extended by `i + 1` below row `r`. -/
-def splitTopSSYT (μ : YoungDiagram) (r : ℕ) (P : SemistandardYoungTableau μ)
-    (hTop : ∀ c ∈ μ.cells, c.1 < r → P c.1 c.2 ≤ r) : SemistandardYoungTableau μ where
-  entry i j := if (i, j) ∈ μ then if i < r then P i j else i + 1 else 0
-  row_weak' {i j₁ j₂} hj h₂ := by
-    rw [ite_eq_left (μ.up_left_mem le_rfl hj.le h₂), ite_eq_left h₂]
-    by_cases hir : i < r
-    · simp [hir, P.row_weak hj h₂]
-    · simp [hir]
-  col_strict' {i₁ i₂ j} hi h₂ := by
-    have h₁ := μ.up_left_mem hi.le le_rfl h₂; rw [ite_eq_left h₁, ite_eq_left h₂]
-    by_cases hi₂ : i₂ < r
-    · simp [hi.trans hi₂, hi₂, P.col_strict hi h₂]
-    · by_cases hi₁ : i₁ < r
-      · have hle : P i₁ j ≤ r := hTop (i₁, j) ((YoungDiagram.mem_cells _).mpr h₁) hi₁
-        simp [hi₁, hi₂]; omega
-      · simp [hi₁, hi₂]; omega
-  zeros' hnot := ite_eq_right hnot
-
-/-- Bottom rows `≥ r` of a semistandard Young tableau `P` on `dropRows μ r`. -/
-def splitBotSSYT (μ : YoungDiagram) (r : ℕ) (P : SemistandardYoungTableau μ) :
-    SemistandardYoungTableau (dropRows μ r) where
-  entry i j := if (i + r, j) ∈ μ then P (i + r) j else 0
-  row_weak' {i j₁ j₂} hj h₂ := by
-    have h₂' : (i + r, j₂) ∈ μ := mem_dropRows.mp h₂
-    rw [ite_eq_left (μ.up_left_mem le_rfl hj.le h₂'), ite_eq_left h₂']; exact P.row_weak hj h₂'
-  col_strict' {i₁ i₂ j} hi h₂ := by
-    have h₂' : (i₂ + r, j) ∈ μ := mem_dropRows.mp h₂
-    rw [ite_eq_left (μ.up_left_mem (Nat.add_le_add_right hi.le r) le_rfl h₂'), ite_eq_left h₂']
-    exact P.col_strict (Nat.add_lt_add_right hi r) h₂'
-  zeros' hnot := ite_eq_right fun h ↦ hnot (mem_dropRows.mpr h)
-
-/-- Glue a top-`r` filling and a shifted tableau on `dropRows μ r` back into shape `μ`. -/
-def mergeSplitSSYT (μ : YoungDiagram) (r : ℕ) (P' : TopRowsSSYT μ r)
-    (P'' : SemistandardYoungTableau (dropRows μ r))
-    (hBot : ∀ c ∈ (dropRows μ r).cells, r < P'' c.1 c.2) : SemistandardYoungTableau μ where
-  entry i j := if (i, j) ∈ μ then if i < r then P'.1 i j else P'' (i - r) j else 0
-  row_weak' {i j₁ j₂} hj h₂ := by
-    rw [ite_eq_left (μ.up_left_mem le_rfl hj.le h₂), ite_eq_left h₂]; by_cases hir : i < r
-    · simp [hir, P'.1.row_weak hj h₂]
-    · have h₂' : (i - r, j₂) ∈ dropRows μ r := by
-        rw [mem_dropRows, Nat.sub_add_cancel (Nat.not_lt.mp hir)]; exact h₂
-      simp [hir, P''.row_weak hj h₂']
-  col_strict' {i₁ i₂ j} hi h₂ := by
-    have h₁ := μ.up_left_mem hi.le le_rfl h₂; rw [ite_eq_left h₁, ite_eq_left h₂]
-    by_cases hi₂ : i₂ < r
-    · simp [hi.trans hi₂, hi₂, P'.1.col_strict hi h₂]
-    · have h₂' : (i₂ - r, j) ∈ dropRows μ r := by
-        rw [mem_dropRows, Nat.sub_add_cancel (Nat.not_lt.mp hi₂)]; exact h₂
-      by_cases hi₁ : i₁ < r
-      · have hle : P'.1 i₁ j ≤ r := (P'.2.1 (i₁, j) ((YoungDiagram.mem_cells _).mpr h₁)).2 hi₁
-        have hgt : r < P'' (i₂ - r) j := hBot (i₂ - r, j) ((YoungDiagram.mem_cells _).mpr h₂')
-        simp [hi₁, hi₂]; omega
-      · simp [hi₁, hi₂, P''.col_strict (by omega : i₁ - r < i₂ - r) h₂']
-  zeros' hnot := ite_eq_right hnot
-
-/-- The top `r` rows of `splitTopSSYT μ r P hTop` agree with those of `P`. -/
-theorem toRows_take_splitTopSSYT (μ : YoungDiagram) (r : ℕ) (P : SemistandardYoungTableau μ)
-    (hTop : ∀ c ∈ μ.cells, c.1 < r → P c.1 c.2 ≤ r) :
-    (splitTopSSYT μ r P hTop).toRows.take r = P.toRows.take r := by
-  refine List.ext_getElem (by simp) fun i hi₁ _ ↦ ?_
-  simp only [List.getElem_take, SemistandardYoungTableau.getElem_toRows, List.ofFn_inj]; funext j
-  change (if (i, j.1) ∈ μ then if i < r then P i j.1 else i + 1 else 0) = P i j.1
-  rw [ite_eq_left (YoungDiagram.mem_iff_lt_rowLen.mpr j.isLt),
-    ite_eq_left (lt_min_iff.mp (by simpa using hi₁)).1]
-
-/-- The top `r` rows of `mergeSplitSSYT μ r P' P'' hBot` agree with those of `P'`. -/
-theorem toRows_take_mergeSplitSSYT (μ : YoungDiagram) (r : ℕ) (P' : TopRowsSSYT μ r)
-    (P'' : SemistandardYoungTableau (dropRows μ r))
-    (hBot : ∀ c ∈ (dropRows μ r).cells, r < P'' c.1 c.2) :
-    (mergeSplitSSYT μ r P' P'' hBot).toRows.take r = P'.1.toRows.take r := by
-  refine List.ext_getElem (by simp) fun i hi₁ _ ↦ ?_
-  simp only [List.getElem_take, SemistandardYoungTableau.getElem_toRows, List.ofFn_inj]; funext j
-  change (if (i, j.1) ∈ μ then if i < r then P'.1 i j.1 else P'' (i - r) j.1 else 0) = P'.1 i j.1
-  rw [ite_eq_left (YoungDiagram.mem_iff_lt_rowLen.mpr j.isLt),
-    ite_eq_left (lt_min_iff.mp (by simpa using hi₁)).1]
-
-/-- Splitting a semistandard Young tableau of shape `μ` with entries in `{1, …, m}` whose top `r`
-rows have entries `≤ r` (and satisfy a top-`r`-row predicate `Ψ`) into a top-`r` filling and a
-shifted semistandard Young tableau on `dropRows μ r` with entries in `{r + 1, …, m}`. -/
-def ssytSplitEquiv (μ : YoungDiagram) {r m : ℕ} (hrm : r ≤ m) (Ψ : List (List ℕ) → Prop) :
-    {P : SemistandardYoungTableau μ //
-      (∀ c ∈ μ.cells, 1 ≤ P c.1 c.2 ∧ P c.1 c.2 ≤ m) ∧
-      (∀ c ∈ μ.cells, c.1 < r → P c.1 c.2 ≤ r) ∧ Ψ (P.toRows.take r)} ≃
-      {P' : TopRowsSSYT μ r // Ψ (P'.1.toRows.take r)} ×
-        {P'' : SemistandardYoungTableau (dropRows μ r) //
-          ∀ c ∈ (dropRows μ r).cells, r < P'' c.1 c.2 ∧ P'' c.1 c.2 ≤ m} where
-  toFun P :=
-    ⟨⟨⟨splitTopSSYT μ r P.1 P.2.2.1, ⟨fun c hc ↦ by
-          change 1 ≤ (if (c.1, c.2) ∈ μ then if c.1 < r then P.1 c.1 c.2 else c.1 + 1 else 0) ∧
-            (c.1 < r → (if (c.1, c.2) ∈ μ then if c.1 < r then P.1 c.1 c.2 else c.1 + 1 else 0) ≤ r)
-          rw [ite_eq_left ((YoungDiagram.mem_cells _).mp hc)]
-          by_cases hcr : c.1 < r <;> simp [hcr, (P.2.1 c hc).1, P.2.2.1 c hc],
-        fun c hc hcr ↦ by
-          change (if (c.1, c.2) ∈ μ then if c.1 < r then P.1 c.1 c.2 else c.1 + 1 else 0) = c.1 + 1
-          rw [ite_eq_left ((YoungDiagram.mem_cells _).mp hc), ite_eq_right (Nat.not_lt.mpr hcr)]⟩⟩,
-      (toRows_take_splitTopSSYT μ r P.1 P.2.2.1) ▸ P.2.2.2⟩,
-      ⟨splitBotSSYT μ r P.1, fun c hc ↦ by
-        have hc' : (c.1 + r, c.2) ∈ μ := mem_dropRows.mp ((YoungDiagram.mem_cells _).mp hc)
-        change r < (if (c.1 + r, c.2) ∈ μ then P.1 (c.1 + r) c.2 else 0) ∧
-          (if (c.1 + r, c.2) ∈ μ then P.1 (c.1 + r) c.2 else 0) ≤ m
-        rw [ite_eq_left hc']; have hlo := add_one_le_ssyt (fun d hd ↦ (P.2.1 d hd).1) hc'
-        have hhi : P.1 (c.1 + r) c.2 ≤ m :=
-          (P.2.1 (c.1 + r, c.2) ((YoungDiagram.mem_cells _).mpr hc')).2; omega⟩⟩
-  invFun pair :=
-    ⟨mergeSplitSSYT μ r pair.1.1 pair.2.1 (fun c hc ↦ (pair.2.2 c hc).1), ⟨fun c hc ↦ by
-        have hc' : c ∈ μ := (YoungDiagram.mem_cells _).mp hc
-        change 1 ≤ (if (c.1, c.2) ∈ μ then if c.1 < r then pair.1.1.1 c.1 c.2
-            else pair.2.1 (c.1 - r) c.2 else 0) ∧
-          (if (c.1, c.2) ∈ μ then if c.1 < r then pair.1.1.1 c.1 c.2
-            else pair.2.1 (c.1 - r) c.2 else 0) ≤ m
-        rw [ite_eq_left hc']; by_cases hcr : c.1 < r
-        · have h1 : 1 ≤ pair.1.1.1 c.1 c.2 := (pair.1.1.2.1 c hc).1
-          have h2 : pair.1.1.1 c.1 c.2 ≤ r := (pair.1.1.2.1 c hc).2 hcr
-          rw [ite_eq_left hcr]; omega
-        · have hc'' : (c.1 - r, c.2) ∈ dropRows μ r := by
-            rw [mem_dropRows, Nat.sub_add_cancel (Nat.not_lt.mp hcr)]; exact hc'
-          have hb := pair.2.2 (c.1 - r, c.2) ((YoungDiagram.mem_cells _).mpr hc'')
-          dsimp only at hb; rw [ite_eq_right hcr]; omega,
-      fun c hc hcr ↦ by
-        change (if (c.1, c.2) ∈ μ then if c.1 < r then pair.1.1.1 c.1 c.2
-          else pair.2.1 (c.1 - r) c.2 else 0) ≤ r
-        rw [ite_eq_left ((YoungDiagram.mem_cells _).mp hc), ite_eq_left hcr]
-        exact (pair.1.1.2.1 c hc).2 hcr,
-      (toRows_take_mergeSplitSSYT μ r pair.1.1 pair.2.1 (fun c hc ↦ (pair.2.2 c hc).1)) ▸
-        pair.1.2⟩⟩
-  left_inv P := Subtype.ext (SemistandardYoungTableau.ext fun i j ↦ by
-    change (if (i, j) ∈ μ then
-      if i < r then (if (i, j) ∈ μ then if i < r then P.1 i j else i + 1 else 0)
-      else (if (i - r + r, j) ∈ μ then P.1 (i - r + r) j else 0) else 0) = P.1 i j
-    by_cases hij : (i, j) ∈ μ
-    · by_cases hir : i < r
-      · simp [hij, hir]
-      · simp [hij, hir, Nat.sub_add_cancel (Nat.not_lt.mp hir)]
-    · rw [ite_eq_right hij]; exact (P.1.zeros hij).symm)
-  right_inv pair := Prod.ext
-    (Subtype.ext (Subtype.ext (SemistandardYoungTableau.ext fun i j ↦ by
-      change (if (i, j) ∈ μ then
-        if i < r then
-          (if (i, j) ∈ μ then if i < r then pair.1.1.1 i j else pair.2.1 (i - r) j else 0)
-        else i + 1 else 0) = pair.1.1.1 i j
-      by_cases hij : (i, j) ∈ μ
-      · by_cases hir : i < r
-        · simp [hij, hir]
-        · rw [ite_eq_left hij, ite_eq_right hir]
-          exact (pair.1.1.2.2 (i, j) ((YoungDiagram.mem_cells _).mpr hij) (Nat.not_lt.mp hir)).symm
-      · rw [ite_eq_right hij]; exact (pair.1.1.1.zeros hij).symm)))
-    (Subtype.ext (SemistandardYoungTableau.ext fun i j ↦ by
-      change (if (i + r, j) ∈ μ then
-        (if (i + r, j) ∈ μ then if i + r < r then pair.1.1.1 (i + r) j
-          else pair.2.1 (i + r - r) j else 0) else 0) = pair.2.1 i j
-      by_cases hij : (i + r, j) ∈ μ
-      · rw [ite_eq_left hij, ite_eq_left hij, ite_eq_right (by omega : ¬i + r < r),
-          Nat.add_sub_cancel]
-      · rw [ite_eq_right hij]; exact (pair.2.1.zeros (mem_dropRows.not.mpr hij)).symm))
-
-/-- For the single-column partition `(1^n)` (`r ≤ n`), there is a unique valid top-`r` filling
-(namely `1, 2, …, r` down the first `r` rows), so `Nat.card` equals `1` whenever `Ψ` holds on
-that filling. -/
-theorem card_topRowsSSYT_ofPartition_ones {n r : ℕ} (hrn : r ≤ n)
-    {Ψ : List (List ℕ) → Prop} (hΨ : Ψ (List.ofFn fun i : Fin r ↦ [i.1 + 1])) :
-    Nat.card {P' : TopRowsSSYT (YoungDiagram.ofPartition (TauCeti.Nat.Partition.ones n)) r //
-      Ψ (P'.1.toRows.take r)} = 1 := by
-  let μ := YoungDiagram.ofPartition (TauCeti.Nat.Partition.ones n)
-  have hcol : μ.colLen 0 = n := by
-    rw [YoungDiagram.colLen_zero_ofPartition, TauCeti.Nat.Partition.ones_parts,
-      Multiset.card_replicate]
-  have hmem_iff : ∀ i j : ℕ, (i, j) ∈ μ ↔ i < n ∧ j = 0 := fun i j ↦ by
-    rw [YoungDiagram.mem_iff_of_rowLen_le_one (YoungDiagram.rowLen_ofPartition_ones_le_one n 0),
-      hcol]
-  have hrowLen : ∀ i < n, μ.rowLen i = 1 := fun i hi ↦ by
-    have hpos : 0 < μ.rowLen i := YoungDiagram.mem_iff_lt_rowLen.mp ((hmem_iff i 0).mpr ⟨hi, rfl⟩)
-    have hle : μ.rowLen i ≤ 1 := YoungDiagram.rowLen_ofPartition_ones_le_one n i; omega
-  let T₀ : SemistandardYoungTableau μ :=
-    { entry := fun i j ↦ if i < n ∧ j = 0 then i + 1 else 0
-      row_weak' := fun {i j₁ j₂} hj h₂ ↦ by have := (hmem_iff i j₂).mp h₂; omega
-      col_strict' := fun {i₁ i₂ j} hi h₂ ↦ by
-        have h2 := (hmem_iff i₂ j).mp h₂
-        rw [ite_eq_left (show i₁ < n ∧ j = 0 from ⟨hi.trans h2.1, h2.2⟩), ite_eq_left h2]
-        exact Nat.add_lt_add_right hi 1
-      zeros' := fun hnot ↦ ite_eq_right fun h ↦ hnot ((hmem_iff _ _).mpr h) }
-  have hT₀_app (i j : ℕ) : T₀ i j = if i < n ∧ j = 0 then i + 1 else 0 := rfl
-  have hT₀_take : T₀.toRows.take r = List.ofFn fun i : Fin r ↦ [i.1 + 1] := by
-    refine List.ext_getElem (by simp [hcol, Nat.min_eq_left hrn]) fun i hi₁ _ ↦ ?_
-    have hir : i < r := by simpa [hcol, Nat.min_eq_left hrn] using hi₁
-    simp only [List.getElem_take, SemistandardYoungTableau.getElem_toRows, List.getElem_ofFn,
-      hrowLen i (hir.trans_le hrn)]
-    refine List.ext_getElem (by simp) fun j hj₁ _ ↦ ?_
-    obtain rfl : j = 0 := by simp at hj₁; omega
-    simp [hT₀_app, hir.trans_le hrn]
-  let P₀ : {P' : TopRowsSSYT μ r // Ψ (P'.1.toRows.take r)} :=
-    ⟨⟨T₀, ⟨fun c hc ↦ by
-        rw [hT₀_app, ite_eq_left ((hmem_iff c.1 c.2).mp ((YoungDiagram.mem_cells _).mp hc))]; omega,
-      fun c hc _ ↦ by
-        rw [hT₀_app, ite_eq_left ((hmem_iff c.1 c.2).mp ((YoungDiagram.mem_cells _).mp hc))]⟩⟩,
-      hT₀_take ▸ hΨ⟩
-  refine @Nat.card_unique _ ⟨P₀⟩ ⟨fun P Q ↦ ?_⟩
-  suffices huniq : ∀ R : TopRowsSSYT μ r, R.1 = T₀ from
-    Subtype.ext (Subtype.ext ((huniq P.1).trans (huniq Q.1).symm))
-  intro R; refine SemistandardYoungTableau.ext fun i j ↦ ?_
-  by_cases hij : (i, j) ∈ μ
-  · obtain ⟨hin, rfl⟩ := (hmem_iff i j).mp hij; rw [hT₀_app, ite_eq_left ⟨hin, rfl⟩]
-    by_cases hir : i < r
-    · have hle_step : ∀ d (hid : i + d < r), R.1 i 0 + d ≤ R.1 (i + d) 0 := fun d ↦ by
-        induction d with
-        | zero => intro _; simp
-        | succ d ih =>
-          intro hid; have := ih (by omega)
-          have := R.1.col_strict (by omega : i + d < i + d + 1)
-            ((hmem_iff (i + d + 1) 0).mpr ⟨hid.trans_le hrn, rfl⟩)
-          change R.1 i 0 + (d + 1) ≤ R.1 (i + d + 1) 0; omega
-      have htop := hle_step (r - 1 - i) (by omega)
-      rw [show i + (r - 1 - i) = r - 1 by omega] at htop
-      have hr_le : R.1 (r - 1) 0 ≤ r := (R.2.1 (r - 1, 0) ((YoungDiagram.mem_cells _).mpr
-        ((hmem_iff (r - 1) 0).mpr ⟨by omega, rfl⟩))).2 (by omega)
-      have hge := add_one_le_ssyt (fun c hc ↦ (R.2.1 c hc).1) hij; omega
-    · exact R.2.2 (i, 0) ((YoungDiagram.mem_cells _).mpr hij) (Nat.not_lt.mp hir)
-  · rw [R.1.zeros hij, T₀.zeros hij]
-
-end DiagramRowSplit
 
 /-! ### 2. General polynomiality theorem and boundary at `n = r` -/
 
@@ -403,8 +73,8 @@ private lemma getD_map_val (T : List (List ℕ+)) (i : ℕ) :
 private noncomputable def topRowsCount (μ : YoungDiagram) (r : ℕ) (Ψ : List (List ℕ) → Prop) : ℕ :=
   Nat.card {P' : TopRowsSSYT μ r // Ψ (P'.1.toRows.take r)}
 private noncomputable def shiftedSSYTCount (μ : YoungDiagram) (r m : ℕ) : ℕ :=
-  Nat.card {P'' : SemistandardYoungTableau (dropRows μ r) //
-    ∀ c ∈ (dropRows μ r).cells, r < P'' c.1 c.2 ∧ P'' c.1 c.2 ≤ m}
+  Nat.card {P'' : SemistandardYoungTableau (YoungDiagram.dropRows r μ) //
+    ∀ c ∈ (YoungDiagram.dropRows r μ).cells, r < P'' c.1 c.2 ∧ P'' c.1 c.2 ≤ m}
 private lemma natDegree_X_sub_C (a : ℚ) : (Polynomial.X - Polynomial.C a).natDegree = 1 := by
   rw [sub_eq_add_neg, ← Polynomial.C_neg, Polynomial.natDegree_X_add_C]
 private lemma leadingCoeff_X_sub_C (a : ℚ) : (Polynomial.X - Polynomial.C a).leadingCoeff = 1 := by
@@ -425,9 +95,9 @@ private lemma exists_poly_choose_sub (r k : ℕ) :
       Nat.cast_choose_eq_descPochhammer_div ℚ (m - r) k, div_eq_inv_mul]
 
 private lemma exists_poly_shifted_ssyt_top (μ : YoungDiagram) (r cTop : ℕ) (hcTop : 0 < cTop) :
-    ∃ q : Polynomial ℚ, q.natDegree = (dropRows μ r).card ∧ 0 < q.leadingCoeff ∧
+    ∃ q : Polynomial ℚ, q.natDegree = (YoungDiagram.dropRows r μ).card ∧ 0 < q.leadingCoeff ∧
       ∀ m : ℕ, r + 1 ≤ m → ((cTop * shiftedSSYTCount μ r m : ℕ) : ℚ) = q.eval (m : ℚ) := by
-  let μ'' := dropRows μ r
+  let μ'' := YoungDiagram.dropRows r μ
   let P₀ : Polynomial ℚ := Order.pPartitionPoly (OrderDual ↥μ''.cells)
     (YoungDiagram.rowRightToLeftLabeling μ'')
   let q : Polynomial ℚ :=
@@ -494,7 +164,8 @@ private lemma exists_poly_ones_term {n r : ℕ} (hrn : r < n) {Ψ : List (List �
           q₁.eval (m : ℚ) := by
   obtain ⟨q₁, hdeg₁, hlc₁, heval₁⟩ := exists_poly_choose_sub r (n - r); refine ⟨q₁, hdeg₁, hlc₁, ?_⟩
   intro m hm
-  have hdiag_eq : dropRows (YoungDiagram.ofPartition (TauCeti.Nat.Partition.ones n)) r =
+  have hdiag_eq :
+      YoungDiagram.dropRows r (YoungDiagram.ofPartition (TauCeti.Nat.Partition.ones n)) =
       YoungDiagram.ofPartition (TauCeti.Nat.Partition.ones (n - r)) := by
     have hsort_rep (k : ℕ) :
         ((TauCeti.Nat.Partition.ones k).parts.sort (· ≥ ·)) = List.replicate k 1 := by
@@ -502,10 +173,10 @@ private lemma exists_poly_ones_term {n r : ℕ} (hrn : r < n) {Ψ : List (List �
       exact List.Perm.eq_of_pairwise (fun _ _ _ _ h1 h2 ↦ le_antisymm h2 h1)
         (Multiset.pairwise_sort _ _) (List.pairwise_replicate.mpr (Or.inr le_rfl))
         (Multiset.coe_eq_coe.mp (Multiset.sort_eq _ _))
-    ext ⟨i, j⟩; simp only [YoungDiagram.mem_cells, YoungDiagram.mem_iff_lt_rowLen, rowLen_dropRows,
-      YoungDiagram.rowLen_ofPartition, hsort_rep, List.getD_eq_getElem?_getD,
-      List.getElem?_replicate]
-    by_cases hi : i + r < n
+    ext ⟨i, j⟩; simp only [YoungDiagram.mem_cells, YoungDiagram.mem_iff_lt_rowLen,
+      YoungDiagram.rowLen_dropRows, YoungDiagram.rowLen_ofPartition, hsort_rep,
+      List.getD_eq_getElem?_getD, List.getElem?_replicate]
+    by_cases hi : r + i < n
     · rw [ite_eq_left hi, ite_eq_left (by omega : i < n - r)]
     · rw [ite_eq_right hi, ite_eq_right (by omega : ¬i < n - r)]
   have hbot : shiftedSSYTCount (YoungDiagram.ofPartition (TauCeti.Nat.Partition.ones n)) r m =
@@ -564,7 +235,7 @@ theorem exists_poly_centralizerCount_of_topRows_pred (u : List ℕ+) (r : ℕ+) 
     congr 1; dsimp only [qRest]; rw [Polynomial.eval_finsetSum, ← Finset.sum_attach]
     exact Finset.sum_congr rfl fun μ _ ↦ hqOther_eval μ.1 μ.2 m hm
 
-/-- **Theorem**: if for a word `u : List ℕ+` and positive integer `r : ℕ+` with
+/-- **Theorem 5.5**: if for a word `u : List ℕ+` and positive integer `r : ℕ+` with
 `(r : ℕ) < n`, a word `w` commutes with `u` if and only if every entry in the first `r` rows of
 `insertionTableau w` is at most `r`, then for all `m ≥ n`, `centralizerCount n m u` agrees with a
 rational polynomial of degree `n - r` and leading coefficient `1 / (n - r)!`. -/
@@ -577,22 +248,52 @@ theorem exists_poly_centralizerCount_of_gt (u : List ℕ+) (r : ℕ+) {n : ℕ} 
   exists_poly_centralizerCount_of_topRows_pred u r hrn (fun _ ↦ True)
     (fun w ↦ (hiff w).trans ⟨fun h ↦ ⟨h, trivial⟩, fun h ↦ h.1⟩) trivial
 
-/-- **Boundary behavior of Theorem at `n = r`**: when `n = (r : ℕ)`,
-`centralizerCount (r : ℕ) m u` is constant for all `m ≥ (r : ℕ)` and at least `1`. -/
-theorem exists_poly_centralizerCount_eq_rank (u : List ℕ+) (r : ℕ+)
+private lemma shiftedSSYTCount_ones_self (r m : ℕ) :
+    shiftedSSYTCount (YoungDiagram.ofPartition (TauCeti.Nat.Partition.ones r)) r m = 1 := by
+  let μ := YoungDiagram.ofPartition (TauCeti.Nat.Partition.ones r)
+  have hcol : μ.colLen 0 = r := by
+    rw [YoungDiagram.colLen_zero_ofPartition, TauCeti.Nat.Partition.ones_parts,
+      Multiset.card_replicate]
+  have hnone : ∀ i j, (i, j) ∉ YoungDiagram.dropRows r μ := fun i j h ↦ by
+    have := YoungDiagram.mem_iff_lt_colLen.mp
+      (μ.up_left_mem le_rfl (Nat.zero_le j) (mem_dropRows.mp h))
+    omega
+  let P₀ : SemistandardYoungTableau (YoungDiagram.dropRows r μ) :=
+    { entry := fun _ _ ↦ 0, row_weak' := fun _ h₂ ↦ absurd h₂ (hnone _ _)
+      col_strict' := fun _ h₂ ↦ absurd h₂ (hnone _ _), zeros' := fun _ ↦ rfl }
+  refine @Nat.card_unique _
+    ⟨⟨P₀, fun c hc ↦ absurd ((YoungDiagram.mem_cells _).mp hc) (hnone c.1 c.2)⟩⟩
+    ⟨fun a b ↦ Subtype.ext (SemistandardYoungTableau.ext fun i j ↦
+      (a.1.zeros (hnone i j)).trans (b.1.zeros (hnone i j)).symm)⟩
+
+/-- **Generalized boundary behavior of Theorem 5.5 at `n = r`**: when `n = (r : ℕ)` and
+`w ∈ centralizer u` is characterized by the top `r` rows having entries `≤ r` and satisfying `Ψ`,
+with `Ψ` holding on `[1, 2, …, r]`, `centralizerCount (r : ℕ) m u` is constant for `m ≥ (r : ℕ)`
+and at least `1`. -/
+theorem exists_poly_centralizerCount_of_topRows_pred_eq_rank (u : List ℕ+) (r : ℕ+)
+    (Ψ : List (List ℕ) → Prop)
     (hiff : ∀ w : List ℕ+, w ∈ centralizer u ↔
-      ∀ i < (r : ℕ), ∀ x ∈ (insertionTableau w).getD i [], x ≤ r) :
+      (∀ i < (r : ℕ), ∀ x ∈ (insertionTableau w).getD i [], x ≤ r) ∧
+        Ψ (((insertionTableau w).map (List.map PNat.val)).take (r : ℕ)))
+    (hones : Ψ (List.ofFn fun i : Fin (r : ℕ) ↦ [i.1 + 1])) :
     1 ≤ centralizerCount (r : ℕ) (r : ℕ) u ∧
       ∀ m : ℕ, (r : ℕ) ≤ m → centralizerCount (r : ℕ) m u = centralizerCount (r : ℕ) (r : ℕ) u := by
-  have hw₀ : descSeq r (r : ℕ) ∈ centralizer u :=
-    (hiff (descSeq r (r : ℕ))).mpr
-      ((mem_centralizer_descSeq_iff r (descSeq r (r : ℕ))).mp (self_mem_centralizer _))
-  have hw₀_le : ∀ x ∈ descSeq r (r : ℕ), (x : ℕ) ≤ (r : ℕ) := by
-    intro x hx; obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hx
-    have hj' := List.mem_range.mp hj; rw [PNat.toPNat'_coe (by omega)]; omega
-  have hpos : 1 ≤ centralizerCount (r : ℕ) (r : ℕ) u :=
-    have := finite_centralizer_length_le (r : ℕ) (r : ℕ) u
-    Nat.card_pos_iff.mpr ⟨⟨descSeq r (r : ℕ), hw₀, length_descSeq r (r : ℕ), hw₀_le⟩, inferInstance⟩
+  have hpos : 1 ≤ centralizerCount (r : ℕ) (r : ℕ) u := by
+    rw [centralizerCount_eq_sum_top_bot u r le_rfl Ψ hiff]
+    let μ₁ := TauCeti.Nat.Partition.ones (r : ℕ)
+    have hterm : (topRowsCount (YoungDiagram.ofPartition μ₁) (r : ℕ) Ψ *
+        standardCount (YoungDiagram.ofPartition μ₁)) *
+        shiftedSSYTCount (YoungDiagram.ofPartition μ₁) (r : ℕ) (r : ℕ) = 1 := by
+      dsimp only [topRowsCount]
+      rw [card_topRowsSSYT_ofPartition_ones le_rfl hones,
+        TauCeti.standardCount_eq_one_of_rowLen_le_one
+          (YoungDiagram.rowLen_ofPartition_ones_le_one _ 0),
+        shiftedSSYTCount_ones_self, one_mul, one_mul]
+    exact hterm ▸ Finset.single_le_sum (f := fun μ : (r : ℕ).Partition ↦
+      (topRowsCount (YoungDiagram.ofPartition μ) (r : ℕ) Ψ *
+        standardCount (YoungDiagram.ofPartition μ)) *
+      shiftedSSYTCount (YoungDiagram.ofPartition μ) (r : ℕ) (r : ℕ))
+      (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ μ₁)
   refine ⟨hpos, fun m hm ↦ ?_⟩; rw [centralizerCount_def, centralizerCount_def]
   refine Nat.card_congr
     { toFun := fun w ↦ ⟨w.1, w.2.1, w.2.2.1, fun x hx ↦ ?_⟩
@@ -615,7 +316,67 @@ theorem exists_poly_centralizerCount_eq_rank (u : List ℕ+) (r : ℕ+)
     have := List.length_take_of_le (i := i + 1) (l := insertionTableau w.1) (by omega)
     have := (flatten_insertionTableau_perm w.1).length_eq.trans w.2.2.1; omega
   rw [PNat.coe_le_coe]
-  exact (hiff w.1).mp w.2.1 i hir x (by rw [List.getD_eq_getElem _ _ hi]; exact hxr)
+  exact ((hiff w.1).mp w.2.1).1 i hir x (by rw [List.getD_eq_getElem _ _ hi]; exact hxr)
+
+/-- Polynomial form of `exists_poly_centralizerCount_of_topRows_pred_eq_rank` at `n = r`:
+for `m ≥ r`, `centralizerCount r m u` agrees with a constant polynomial of degree `0 = r - r`. -/
+theorem exists_poly_centralizerCount_of_topRows_pred_eq_rank_poly (u : List ℕ+) (r : ℕ+)
+    (Ψ : List (List ℕ) → Prop)
+    (hiff : ∀ w : List ℕ+, w ∈ centralizer u ↔
+      (∀ i < (r : ℕ), ∀ x ∈ (insertionTableau w).getD i [], x ≤ r) ∧
+        Ψ (((insertionTableau w).map (List.map PNat.val)).take (r : ℕ)))
+    (hones : Ψ (List.ofFn fun i : Fin (r : ℕ) ↦ [i.1 + 1])) :
+    ∃ p : Polynomial ℚ, p.natDegree = (r : ℕ) - (r : ℕ) ∧ 1 ≤ p.leadingCoeff ∧
+      ∀ m : ℕ, (r : ℕ) ≤ m → (centralizerCount (r : ℕ) m u : ℚ) = p.eval (m : ℚ) := by
+  obtain ⟨hpos, hconst⟩ := exists_poly_centralizerCount_of_topRows_pred_eq_rank u r Ψ hiff hones
+  refine ⟨Polynomial.C (centralizerCount (r : ℕ) (r : ℕ) u : ℚ), by simp, ?_, fun m hm ↦ ?_⟩
+  · rw [Polynomial.leadingCoeff_C]; exact_mod_cast hpos
+  · rw [Polynomial.eval_C, hconst m hm]
+
+/-- **Boundary case `n = r = 1` of Theorem 5.5**: when `r = 1` and `n = 1`, the leading
+coefficient formula `1 / (1 - 1)! = 1` still holds (`centralizerCount 1 m u = 1` for `m ≥ 1`). -/
+theorem exists_poly_centralizerCount_of_topRows_pred_one_one (u : List ℕ+)
+    (Ψ : List (List ℕ) → Prop)
+    (hiff : ∀ w : List ℕ+, w ∈ centralizer u ↔
+      (∀ i < ((1 : ℕ+) : ℕ), ∀ x ∈ (insertionTableau w).getD i [], x ≤ (1 : ℕ+)) ∧
+        Ψ (((insertionTableau w).map (List.map PNat.val)).take 1))
+    (hones : Ψ (List.ofFn fun i : Fin 1 ↦ [i.1 + 1])) :
+    ∃ p : Polynomial ℚ, p.natDegree = 1 - 1 ∧ p.leadingCoeff = ((Nat.factorial (1 - 1) : ℚ))⁻¹ ∧
+      ∀ m : ℕ, 1 ≤ m → (centralizerCount 1 m u : ℚ) = p.eval (m : ℚ) := by
+  have hconst := (exists_poly_centralizerCount_of_topRows_pred_eq_rank u 1 Ψ hiff hones).2
+  rw [show ((1 : ℕ+) : ℕ) = 1 from rfl] at hconst
+  have h1 : centralizerCount 1 1 u = 1 := by
+    rw [centralizerCount_eq_sum_top_bot u 1 (n := 1) (m := 1) le_rfl Ψ hiff]
+    have huniq : ∀ μ : Nat.Partition 1, μ = TauCeti.Nat.Partition.ones 1 := fun μ ↦ by
+      have hcard : μ.parts.card = 1 := by
+        have := Multiset.card_nsmul_le_sum (s := μ.parts) (a := 1) fun _ hx ↦ μ.parts_pos hx
+        have hpos : 0 < μ.parts.card := Multiset.card_pos.mpr fun h ↦ by
+          have hs := μ.parts_sum; rw [h, Multiset.sum_zero] at hs; exact absurd hs (by decide)
+        rw [μ.parts_sum, smul_eq_mul, mul_one] at this; omega
+      obtain ⟨a, ha⟩ := Multiset.card_eq_one.mp hcard
+      have ha1 : a = 1 := by have hs := μ.parts_sum; rwa [ha, Multiset.sum_singleton] at hs
+      exact Nat.Partition.ext
+        (by rw [ha, ha1, TauCeti.Nat.Partition.ones_parts, Multiset.replicate_one])
+    rw [Finset.sum_eq_single (TauCeti.Nat.Partition.ones 1)
+      (fun μ _ hne ↦ absurd (huniq μ) hne) (fun h ↦ absurd (Finset.mem_univ _) h)]
+    dsimp only [topRowsCount]
+    rw [show ((1 : ℕ+) : ℕ) = 1 from rfl,
+      card_topRowsSSYT_ofPartition_ones le_rfl hones,
+      TauCeti.standardCount_eq_one_of_rowLen_le_one
+        (YoungDiagram.rowLen_ofPartition_ones_le_one 1 0),
+      shiftedSSYTCount_ones_self, one_mul, one_mul]
+  refine ⟨Polynomial.C 1, by simp, by simp, fun m hm ↦ ?_⟩
+  rw [Polynomial.eval_C, hconst m hm, h1]; norm_num
+
+/-- **Boundary behavior of Theorem 5.5 at `n = r`**: when `n = (r : ℕ)`,
+`centralizerCount (r : ℕ) m u` is constant for all `m ≥ (r : ℕ)` and at least `1`. -/
+theorem exists_poly_centralizerCount_eq_rank (u : List ℕ+) (r : ℕ+)
+    (hiff : ∀ w : List ℕ+, w ∈ centralizer u ↔
+      ∀ i < (r : ℕ), ∀ x ∈ (insertionTableau w).getD i [], x ≤ r) :
+    1 ≤ centralizerCount (r : ℕ) (r : ℕ) u ∧
+      ∀ m : ℕ, (r : ℕ) ≤ m → centralizerCount (r : ℕ) m u = centralizerCount (r : ℕ) (r : ℕ) u :=
+  exists_poly_centralizerCount_of_topRows_pred_eq_rank u r (fun _ ↦ True)
+    (fun w ↦ (hiff w).trans ⟨fun h ↦ ⟨h, trivial⟩, fun h ↦ h.1⟩) trivial
 
 /-- Polynomial-statement form of `exists_poly_centralizerCount_eq_rank` at `n = r`: for `m ≥ r`,
 `centralizerCount r m u` agrees with a constant polynomial of degree `0 = r - r`. -/
@@ -623,51 +384,63 @@ theorem exists_poly_centralizerCount_eq_rank_poly (u : List ℕ+) (r : ℕ+)
     (hiff : ∀ w : List ℕ+, w ∈ centralizer u ↔
       ∀ i < (r : ℕ), ∀ x ∈ (insertionTableau w).getD i [], x ≤ r) :
     ∃ p : Polynomial ℚ, p.natDegree = (r : ℕ) - (r : ℕ) ∧ 1 ≤ p.leadingCoeff ∧
-      ∀ m : ℕ, (r : ℕ) ≤ m → (centralizerCount (r : ℕ) m u : ℚ) = p.eval (m : ℚ) := by
-  obtain ⟨hpos, hconst⟩ := exists_poly_centralizerCount_eq_rank u r hiff
-  refine ⟨Polynomial.C (centralizerCount (r : ℕ) (r : ℕ) u : ℚ), by simp, ?_, fun m hm ↦ ?_⟩
-  · rw [Polynomial.leadingCoeff_C]; exact_mod_cast hpos
-  · rw [Polynomial.eval_C, hconst m hm]
+      ∀ m : ℕ, (r : ℕ) ≤ m → (centralizerCount (r : ℕ) m u : ℚ) = p.eval (m : ℚ) :=
+  exists_poly_centralizerCount_of_topRows_pred_eq_rank_poly u r (fun _ ↦ True)
+    (fun w ↦ (hiff w).trans ⟨fun h ↦ ⟨h, trivial⟩, fun h ↦ h.1⟩) trivial
+
+private def twoLetterLenTwoEquiv (u : List ℕ+) :
+    {w : List ℕ+ // w ∈ centralizer u ∧ w.length = 2 ∧ ∀ x ∈ w, (x : ℕ) ≤ 2} ≃
+      {f : Fin 2 → Fin 2 //
+        [Nat.toPNat ((f 0 : ℕ) + 1) (Nat.succ_pos _),
+          Nat.toPNat ((f 1 : ℕ) + 1) (Nat.succ_pos _)] ∈ centralizer u} where
+  toFun w := ⟨fun i ↦ ⟨(w.1[i.1]'(w.2.2.1.symm ▸ i.2) : ℕ) - 1, by
+      have hi : i.1 < w.1.length := w.2.2.1.symm ▸ i.2
+      have := w.2.2.2 _ (List.getElem_mem hi); have := (w.1[i.1]'hi).pos; omega⟩, by
+    rcases w with ⟨_ | ⟨a, _ | ⟨b, _ | c⟩⟩, hw, hlen, hle⟩ <;> simp at hlen
+    have := a.pos; have := hle a List.mem_cons_self
+    have := b.pos; have := hle b (List.mem_cons_of_mem _ List.mem_cons_self)
+    convert hw using 1
+    exact List.cons_eq_cons.mpr ⟨PNat.eq (by simp [Nat.toPNat]; omega),
+      List.cons_eq_cons.mpr ⟨PNat.eq (by simp [Nat.toPNat]; omega), rfl⟩⟩⟩
+  invFun f :=
+    ⟨[Nat.toPNat ((f.1 0 : ℕ) + 1) (Nat.succ_pos _),
+      Nat.toPNat ((f.1 1 : ℕ) + 1) (Nat.succ_pos _)], f.2, rfl, fun x hx ↦ by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+      rcases hx with rfl | rfl <;> simp [Nat.toPNat] <;> omega⟩
+  left_inv w := Subtype.ext <| by
+    rcases w with ⟨_ | ⟨a, _ | ⟨b, _ | c⟩⟩, _, hlen, hle⟩ <;> simp at hlen
+    have := a.pos; have := hle a List.mem_cons_self
+    have := b.pos; have := hle b (List.mem_cons_of_mem _ List.mem_cons_self)
+    exact List.cons_eq_cons.mpr ⟨PNat.eq (by simp [Nat.toPNat]; omega),
+      List.cons_eq_cons.mpr ⟨PNat.eq (by simp [Nat.toPNat]; omega), rfl⟩⟩
+  right_inv f := Subtype.ext <| by ext i; fin_cases i <;> dsimp <;> simp [Nat.toPNat]
 
 /-- **Boundary counterexample at `n = r = 2`**: for `u = descSeq (2 : ℕ+) 2 = [2, 1]` and `n = 2`,
 `centralizerCount 2 m [2, 1] = 4` for all `m ≥ 2` (since all `4` two-letter words over `{1, 2}`
-commute with `[2, 1]`), demonstrating why Theorem `\label{poly}` requires `n > r` rather than
-`n ≥ r` for the leading coefficient `1 / (n - r)!` (`4 ≠ 1 / 0! = 1`). -/
+commute with `[2, 1]`), demonstrating why Theorem 5.5 requires `n > r` rather than `n ≥ r` for the
+leading coefficient `1 / (n - r)!` (`4 ≠ 1 / 0! = 1`). -/
 theorem centralizerCount_two_descSeq_two_eq_four (m : ℕ) (hm : 2 ≤ m) :
     centralizerCount 2 m (descSeq (2 : ℕ+) 2) = 4 := by
   have hconst := (exists_poly_centralizerCount_eq_rank (descSeq (2 : ℕ+) 2) (2 : ℕ+)
     (mem_centralizer_descSeq_iff (2 : ℕ+))).2 m hm
   rw [show ((2 : ℕ+) : ℕ) = 2 from rfl] at hconst; rw [hconst, centralizerCount_def]
-  have hequiv : {w : List ℕ+ // w ∈ centralizer (descSeq (2 : ℕ+) 2) ∧ w.length = 2 ∧
-      ∀ x ∈ w, (x : ℕ) ≤ 2} ≃ (Fin 2 → Fin 2) :=
-    { toFun := fun w i ↦ ⟨(w.1[i.1]'(w.2.2.1.symm ▸ i.2) : ℕ) - 1, by
-        have hi : i.1 < w.1.length := w.2.2.1.symm ▸ i.2
-        have := w.2.2.2 _ (List.getElem_mem hi); have := (w.1[i.1]'hi).pos; omega⟩
-      invFun := fun f ↦
-        let w : List ℕ+ := [Nat.toPNat ((f 0 : ℕ) + 1) (Nat.succ_pos _),
-          Nat.toPNat ((f 1 : ℕ) + 1) (Nat.succ_pos _)]
-        have hw_le : ∀ x ∈ w, (x : ℕ) ≤ 2 := fun x hx ↦ by
-          simp only [w, List.mem_cons, List.not_mem_nil, or_false] at hx
-          rcases hx with rfl | rfl <;> simp [Nat.toPNat] <;> omega
-        have hw_mem : w ∈ centralizer (descSeq (2 : ℕ+) 2) := by
-          rw [show (2 : ℕ) = ((2 : ℕ+) : ℕ) from rfl, mem_centralizer_descSeq_iff]; intro i _ x hx
-          have hx_flat : x ∈ (insertionTableau w).flatten :=
-            List.mem_flatten.mpr ⟨(insertionTableau w).getD i [], by
-              by_cases hlen : i < (insertionTableau w).length
-              · rw [List.getD_eq_getElem _ _ hlen]; exact List.getElem_mem hlen
-              · rw [List.getD_eq_default _ _ (Nat.not_lt.mp hlen)] at hx; simp at hx, hx⟩
-          rw [← PNat.coe_le_coe]
-          exact hw_le x ((flatten_insertionTableau_perm w).mem_iff.mp hx_flat)
-        ⟨w, hw_mem, rfl, hw_le⟩
-      left_inv := fun w ↦ Subtype.ext <| by
-        rcases w with ⟨_ | ⟨a, _ | ⟨b, _ | c⟩⟩, _, hlen, hle⟩ <;> simp at hlen
-        have := a.pos; have := hle a List.mem_cons_self
-        have := b.pos; have := hle b (List.mem_cons_of_mem _ List.mem_cons_self)
-        simp only [Nat.toPNat]
-        exact List.cons_eq_cons.mpr ⟨PNat.eq (by simp; omega),
-          List.cons_eq_cons.mpr ⟨PNat.eq (by simp; omega), rfl⟩⟩
-      right_inv := fun f ↦ by ext i; fin_cases i <;> dsimp <;> simp [Nat.toPNat] }
-  rw [Nat.card_congr hequiv, Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin]; decide
+  have hall : ∀ f : Fin 2 → Fin 2, [Nat.toPNat ((f 0 : ℕ) + 1) (Nat.succ_pos _),
+      Nat.toPNat ((f 1 : ℕ) + 1) (Nat.succ_pos _)] ∈ centralizer (descSeq (2 : ℕ+) 2) := by
+    intro f
+    let w : List ℕ+ := [Nat.toPNat ((f 0 : ℕ) + 1) (Nat.succ_pos _),
+      Nat.toPNat ((f 1 : ℕ) + 1) (Nat.succ_pos _)]
+    change w ∈ centralizer (descSeq (2 : ℕ+) ((2 : ℕ+) : ℕ))
+    rw [mem_centralizer_descSeq_iff (2 : ℕ+)]
+    intro i _ x hx
+    have hx_flat : x ∈ (insertionTableau w).flatten := List.mem_flatten.mpr ⟨_, by
+      by_cases hlen : i < (insertionTableau w).length
+      · rw [List.getD_eq_getElem _ _ hlen]; exact List.getElem_mem hlen
+      · rw [List.getD_eq_default _ _ (Nat.not_lt.mp hlen)] at hx; simp at hx, hx⟩
+    have hmem := (flatten_insertionTableau_perm w).mem_iff.mp hx_flat
+    simp only [w, List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with rfl | rfl <;> (rw [← PNat.coe_le_coe]; simp [Nat.toPNat]; omega)
+  rw [Nat.card_congr ((twoLetterLenTwoEquiv _).trans (Equiv.subtypeUnivEquiv hall)),
+    Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin]; decide
 
 end GeneralPolynomiality
 
@@ -682,7 +455,7 @@ private lemma mem_centralizer_one_iff_row_lt_one (w : List ℕ+) :
     ⟨fun h i hi x hx ↦ by obtain rfl : i = 0 := (by simp at hi; omega); exact (h x hx).le,
      fun h x hx ↦ le_antisymm (h 0 (by simp) x hx) x.pos⟩
 
-/-- **Corollary (`(a)`)**: for every `n ≥ 1`, `centralizerCount n m [(1 : ℕ+)]` agrees for all
+/-- **Corollary 5.6(a)**: for every `n ≥ 1`, `centralizerCount n m [(1 : ℕ+)]` agrees for all
 `m ≥ n` with a rational polynomial of degree `n - 1` and leading coefficient `1 / (n - 1)!`. -/
 theorem exists_poly_centralizerCount_one {n : ℕ} (hn : 1 ≤ n) :
     ∃ p : Polynomial ℚ,
@@ -837,7 +610,7 @@ private lemma mem_centralizer_one_two_iff_top_two (w : List ℕ+) :
         PNat.eq (show ((transposeTableau T)[j][0] : ℕ) = (1 : ℕ) by omega)
       exact ⟨hc0_eq1 ▸ List.getElem_mem (by omega), hc1_eq2 ▸ List.getElem_mem (by omega)⟩
 
-/-- **Corollary (`(b)`)**: for every `n ≥ 3`, `centralizerCount n m [(1 : ℕ+), 2]` agrees for all
+/-- **Corollary 5.6(b)**: for every `n ≥ 3`, `centralizerCount n m [(1 : ℕ+), 2]` agrees for all
 `m ≥ n` with a rational polynomial of degree `n - 2` and leading coefficient `1 / (n - 2)!`. -/
 theorem exists_poly_centralizerCount_one_two {n : ℕ} (hn : 3 ≤ n) :
     ∃ p : Polynomial ℚ,
@@ -849,7 +622,86 @@ theorem exists_poly_centralizerCount_one_two {n : ℕ} (hn : 3 ≤ n) :
         2 ∈ (rows.getD 0 []).drop (rows.getD 1 []).length)
     mem_centralizer_one_two_iff_top_two (by decide)
 
-/-- **Corollary (`(c)`)**: for every `k : ℕ+` and `n > (k : ℕ)`,
+/-- **Boundary evaluation of Corollary 5.6(b) at `n = 2`**: for all `m ≥ 2`,
+`centralizerCount 2 m [(1 : ℕ+), 2] = 2` (the two commuting words over `{1, 2}` are `[1, 2]` and
+`[2, 1]`), refuting the `1 / (2 - 2)! = 1` leading-coefficient claim at `n = 2`. -/
+theorem centralizerCount_two_one_two_eq_two (m : ℕ) (hm : 2 ≤ m) :
+    centralizerCount 2 m [(1 : ℕ+), 2] = 2 := by
+  have hconst := (exists_poly_centralizerCount_of_topRows_pred_eq_rank [(1 : ℕ+), 2] (2 : ℕ+)
+    (fun rows ↦ (rows.getD 1 []).length < (rows.getD 0 []).length →
+      1 ∈ (rows.getD 0 []).drop (rows.getD 1 []).length ∧
+        2 ∈ (rows.getD 0 []).drop (rows.getD 1 []).length)
+    mem_centralizer_one_two_iff_top_two (by decide)).2 m hm
+  rw [show ((2 : ℕ+) : ℕ) = 2 from rfl] at hconst; rw [hconst, centralizerCount_def]
+  have hT11 : insertionTableau ([(1 : ℕ+), 1] : List ℕ+) = [[(1 : ℕ+), 1]] := by
+    rw [show ([(1 : ℕ+), 1] : List ℕ+) = [1] ++ [1] from rfl, insertionTableau_append_singleton,
+      insertionTableau_singleton, rowInsert_cons_of_eq_none [] (by simp)]; simp
+  have hT22 : insertionTableau ([(2 : ℕ+), 2] : List ℕ+) = [[(2 : ℕ+), 2]] := by
+    rw [show ([(2 : ℕ+), 2] : List ℕ+) = [2] ++ [2] from rfl, insertionTableau_append_singleton,
+      insertionTableau_singleton, rowInsert_cons_of_eq_none [] (by simp)]; simp
+  have h11 : ([(1 : ℕ+), 1] : List ℕ+) ∉ centralizer [(1 : ℕ+), 2] := fun h ↦ by
+    have := ((mem_centralizer_one_two_iff_top_two _).mp h).2
+    simp [hT11, List.getD_eq_getElem?_getD] at this
+  have h22 : ([(2 : ℕ+), 2] : List ℕ+) ∉ centralizer [(1 : ℕ+), 2] := fun h ↦ by
+    have := ((mem_centralizer_one_two_iff_top_two _).mp h).2
+    simp [hT22, List.getD_eq_getElem?_getD] at this
+  let f₁ : Fin 2 → Fin 2 := fun i ↦ if i = 0 then 1 else 0
+  let f₀ : Fin 2 → Fin 2 := fun i ↦ if i = 0 then 0 else 1
+  have hf₁ : [Nat.toPNat ((f₁ 0 : ℕ) + 1) (Nat.succ_pos _),
+      Nat.toPNat ((f₁ 1 : ℕ) + 1) (Nat.succ_pos _)] ∈ centralizer [(1 : ℕ+), 2] := by
+    have heq : [Nat.toPNat ((f₁ 0 : ℕ) + 1) (Nat.succ_pos _),
+        Nat.toPNat ((f₁ 1 : ℕ) + 1) (Nat.succ_pos _)] = [(2 : ℕ+), 1] :=
+      List.cons_eq_cons.mpr ⟨PNat.eq (by simp [f₁, Nat.toPNat]),
+        List.cons_eq_cons.mpr ⟨PNat.eq (by simp [f₁, Nat.toPNat]), rfl⟩⟩
+    rw [heq]; exact centralizer_one_two_witnesses.2.1
+  have hf₀ : [Nat.toPNat ((f₀ 0 : ℕ) + 1) (Nat.succ_pos _),
+      Nat.toPNat ((f₀ 1 : ℕ) + 1) (Nat.succ_pos _)] ∈ centralizer [(1 : ℕ+), 2] := by
+    have heq : [Nat.toPNat ((f₀ 0 : ℕ) + 1) (Nat.succ_pos _),
+        Nat.toPNat ((f₀ 1 : ℕ) + 1) (Nat.succ_pos _)] = [(1 : ℕ+), 2] :=
+      List.cons_eq_cons.mpr ⟨PNat.eq (by simp [f₀, Nat.toPNat]),
+        List.cons_eq_cons.mpr ⟨PNat.eq (by simp [f₀, Nat.toPNat]), rfl⟩⟩
+    rw [heq]; exact centralizer_one_two_witnesses.1
+  let e : {f : Fin 2 → Fin 2 //
+      [Nat.toPNat ((f 0 : ℕ) + 1) (Nat.succ_pos _),
+        Nat.toPNat ((f 1 : ℕ) + 1) (Nat.succ_pos _)] ∈ centralizer [(1 : ℕ+), 2]} ≃ Bool :=
+    { toFun := fun f ↦ decide (f.1 0 = 1)
+      invFun := fun b ↦ if b then ⟨f₁, hf₁⟩ else ⟨f₀, hf₀⟩
+      left_inv := fun ⟨f, hf⟩ ↦ Subtype.ext <| by
+        have h0 : (f 0 : ℕ) = 0 ∨ (f 0 : ℕ) = 1 := by have := (f 0).isLt; omega
+        have h1 : (f 1 : ℕ) = 0 ∨ (f 1 : ℕ) = 1 := by have := (f 1).isLt; omega
+        rcases h0 with h00 | h01 <;> rcases h1 with h10 | h11'
+        · exfalso
+          have h0eq : Nat.toPNat ((f 0 : ℕ) + 1) (Nat.succ_pos _) = 1 :=
+            PNat.eq (by simp [Nat.toPNat, h00])
+          have h1eq : Nat.toPNat ((f 1 : ℕ) + 1) (Nat.succ_pos _) = 1 :=
+            PNat.eq (by simp [Nat.toPNat, h10])
+          rw [h0eq, h1eq] at hf; exact h11 hf
+        · have hf0 : f 0 = 0 := Fin.ext h00
+          have hf1 : f 1 = 1 := Fin.ext h11'
+          ext i; fin_cases i <;> simp [f₀, hf0, hf1]
+        · have hf0 : f 0 = 1 := Fin.ext h01
+          have hf1 : f 1 = 0 := Fin.ext h10
+          ext i; fin_cases i <;> simp [f₁, hf0, hf1]
+        · exfalso
+          have h0eq : Nat.toPNat ((f 0 : ℕ) + 1) (Nat.succ_pos _) = 2 :=
+            PNat.eq (by simp [Nat.toPNat, h01])
+          have h1eq : Nat.toPNat ((f 1 : ℕ) + 1) (Nat.succ_pos _) = 2 :=
+            PNat.eq (by simp [Nat.toPNat, h11'])
+          rw [h0eq, h1eq] at hf; exact h22 hf
+      right_inv := fun b ↦ by cases b <;> simp [f₁, f₀] }
+  rw [Nat.card_congr ((twoLetterLenTwoEquiv [(1 : ℕ+), 2]).trans e), Nat.card_eq_fintype_card,
+    Fintype.card_bool]
+
+/-- **Boundary polynomiality of Corollary 5.6(b) at `n = 2`**: for all `m ≥ 2`,
+`centralizerCount 2 m [(1 : ℕ+), 2]` agrees with the constant polynomial `2` of degree `0 = 2 - 2`
+(with leading coefficient `2 ≠ 1 / 0!`). -/
+theorem exists_poly_centralizerCount_one_two_eq_two :
+    ∃ p : Polynomial ℚ, p.natDegree = 2 - 2 ∧ p.leadingCoeff = 2 ∧
+      ∀ m : ℕ, 2 ≤ m → (centralizerCount 2 m [(1 : ℕ+), 2] : ℚ) = p.eval (m : ℚ) :=
+  ⟨Polynomial.C 2, by simp, by simp, fun m hm ↦ by
+    simp [centralizerCount_two_one_two_eq_two m hm]⟩
+
+/-- **Corollary 5.6(c)**: for every `k : ℕ+` and `n > (k : ℕ)`,
 `centralizerCount n m (descSeq k k)` agrees for all `m ≥ n` with a rational polynomial of degree
 `n - k` and leading coefficient `1 / (n - k)!`. -/
 theorem exists_poly_centralizerCount_descSeq (k : ℕ+) {n : ℕ} (hkn : (k : ℕ) < n) :
@@ -858,18 +710,25 @@ theorem exists_poly_centralizerCount_descSeq (k : ℕ+) {n : ℕ} (hkn : (k : �
         ∀ m : ℕ, n ≤ m → (centralizerCount n m (descSeq k k) : ℚ) = p.eval (m : ℚ) :=
   exists_poly_centralizerCount_of_gt (descSeq k k) k hkn (mem_centralizer_descSeq_iff k)
 
+/-- **Boundary polynomiality of Corollary 5.6(c) at `n = k`**: for every `k : ℕ+` and `m ≥ k`,
+`centralizerCount k m (descSeq k k)` agrees with a constant polynomial of degree `0 = k - k`. -/
+theorem exists_poly_centralizerCount_descSeq_eq_rank (k : ℕ+) :
+    ∃ p : Polynomial ℚ, p.natDegree = (k : ℕ) - (k : ℕ) ∧ 1 ≤ p.leadingCoeff ∧
+      ∀ m : ℕ, (k : ℕ) ≤ m → (centralizerCount (k : ℕ) m (descSeq k k) : ℚ) = p.eval (m : ℚ) :=
+  exists_poly_centralizerCount_eq_rank_poly (descSeq k k) k (mem_centralizer_descSeq_iff k)
+
 end PolynomialityCorollaries
 
 /-! ### 4. Explicit binomial expansions of $c_{n, m}(1)$ for $1 \le n \le 8$ -/
 section ExplicitCentralizerOne
 
 /-- Structural sum of a list of natural numbers (exposed for kernel reduction). -/
-def natSum : List ℕ → ℕ | [] => 0 | x :: xs => x + natSum xs
+@[expose] def natSum : List ℕ → ℕ | [] => 0 | x :: xs => x + natSum xs
 private lemma natSum_eq_sum : ∀ l : List ℕ, natSum l = l.sum
   | [] => rfl | x :: xs => by simp [natSum, natSum_eq_sum xs]
 
 /-- Structural product of a list of natural numbers (exposed for kernel reduction). -/
-def natProd : List ℕ → ℕ | [] => 1 | x :: xs => x * natProd xs
+@[expose] def natProd : List ℕ → ℕ | [] => 1 | x :: xs => x * natProd xs
 private lemma natProd_eq_prod : ∀ l : List ℕ, natProd l = l.prod
   | [] => rfl | x :: xs => by simp [natProd, natProd_eq_prod xs]
 
@@ -898,7 +757,8 @@ private theorem card_topRowsSSYT_one (μ : YoungDiagram) : Nat.card (TopRowsSSYT
 
 private theorem centralizerCount_one_eq_sum_boundedSSYT {n m : ℕ} (hm : 2 ≤ m) :
     centralizerCount n m [(1 : ℕ+)] = ∑ μ : n.Partition,
-      Nat.card (TauCeti.BoundedSSYT ((m - 2) + 1) (dropRows (YoungDiagram.ofPartition μ) 1)) *
+      Nat.card (TauCeti.BoundedSSYT ((m - 2) + 1)
+        (YoungDiagram.dropRows 1 (YoungDiagram.ofPartition μ))) *
         standardCount (YoungDiagram.ofPartition μ) := by
   have h1m : ((1 : ℕ+) : ℕ) ≤ m := by change 1 ≤ m; omega
   rw [centralizerCount_eq_sum_top_bot [(1 : ℕ+)] (1 : ℕ+) h1m (fun _ ↦ True)
@@ -908,13 +768,14 @@ private theorem centralizerCount_one_eq_sum_boundedSSYT {n m : ℕ} (hm : 2 ≤ 
     dsimp only [topRowsCount]
     rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun _ ↦ trivial), card_topRowsSSYT_one]
   have hbot : shiftedSSYTCount (YoungDiagram.ofPartition μ) 1 m =
-      Nat.card (TauCeti.BoundedSSYT ((m - 2) + 1) (dropRows (YoungDiagram.ofPartition μ) 1)) := by
+      Nat.card (TauCeti.BoundedSSYT ((m - 2) + 1)
+        (YoungDiagram.dropRows 1 (YoungDiagram.ofPartition μ))) := by
     dsimp only [shiftedSSYTCount]; rw [show (m - 2) + 1 = m - 1 by omega]
     exact Nat.card_congr (YoungDiagram.shiftedSSYTEquivBoundedSSYT _ 1 m)
   rw [show ((1 : ℕ+) : ℕ) = 1 from rfl, htop1, one_mul, hbot, mul_comm]
 
 /-- Fuel-indexed structural generator of partitions of `rem` with parts `≤ maxPart`. -/
-def partitionsBoundedAux (fuel rem maxPart : ℕ) : List (List ℕ) :=
+@[expose] def partitionsBoundedAux (fuel rem maxPart : ℕ) : List (List ℕ) :=
   match fuel, rem, maxPart with
   | 0, _, _ | _ + 1, _ + 1, 0 => [] | _ + 1, 0, _ => [[]]
   | fuel + 1, rem + 1, maxPart + 1 =>
@@ -983,7 +844,7 @@ private lemma nodup_partitionsBoundedAux :
     · rw [ite_eq_right hle, List.append_nil]; exact nodup_partitionsBoundedAux fuel _ k (by omega)
 
 /-- All integer partitions of `n` as sorted lists of positive parts. -/
-def shapesOf (n : ℕ) : List (List ℕ) := partitionsBoundedAux (2 * n + 1) n n
+@[expose] def shapesOf (n : ℕ) : List (List ℕ) := partitionsBoundedAux (2 * n + 1) n n
 
 private lemma sum_partition_eq_sum_shapes (n : ℕ) (f : List ℕ → ℕ) :
     ∑ μ : n.Partition, f (μ.parts.sort (· ≥ ·)) = natSum ((shapesOf n).map f) := by
@@ -1013,7 +874,7 @@ private lemma sum_partition_eq_sum_shapes (n : ℕ) (f : List ℕ → ℕ) :
   exact Fintype.sum_equiv (Equiv.subtypeEquivRight fun _ ↦ List.mem_toFinset.symm) _ _ fun _ ↦ rfl
 
 /-- Product of all hook lengths of a partition shape `s`. -/
-def hookProd (s : List ℕ) : ℕ :=
+@[expose] def hookProd (s : List ℕ) : ℕ :=
   natProd ((List.range s.length).map fun i ↦ natProd ((List.range (s.getD i 0)).map fun j ↦
     (s.getD i 0 - j) + (s.countP (fun r ↦ decide (j < r)) - i) - 1))
 private lemma list_prod_range (m : ℕ) (g : ℕ → ℕ) :
@@ -1053,7 +914,7 @@ private lemma nodup_flatMap_cons {α : Type} (L : List α) (f : α → List (Lis
       obtain ⟨_, _, rfl⟩ := List.mem_map.mp h₁; obtain ⟨_, _, hcons⟩ := List.mem_map.mp h₂
       exact hne (List.cons.inj hcons).1.symm⟩
 /-- Weakly increasing rows of length `len` bounded below by `lo` and `lb`, and above by `maxVal`. -/
-def nextRowsFrom (lb : List ℕ) (lo len maxVal : ℕ) : List (List ℕ) :=
+@[expose] def nextRowsFrom (lb : List ℕ) (lo len maxVal : ℕ) : List (List ℕ) :=
   match len with
   | 0 => [[]]
   | len + 1 =>
@@ -1108,7 +969,7 @@ private def ssytRowsAux (lb : List ℕ) : List ℕ → ℕ → List (List (List 
   | l :: ls, maxVal => (nextRowsFrom lb 0 l maxVal).flatMap fun r ↦
       (ssytRowsAux (r.map (· + 1)) ls maxVal).map (r :: ·)
 /-- Zero-allocation structural sum over `start, …, start + count - 1`. -/
-def sumRange (start count : ℕ) (f : ℕ → ℕ) : ℕ :=
+@[expose] def sumRange (start count : ℕ) (f : ℕ → ℕ) : ℕ :=
   match count with | 0 => 0 | count + 1 => f start + sumRange (start + 1) count f
 private lemma sumRange_eq_natSum (f : ℕ → ℕ) :
     ∀ (start count : ℕ), sumRange start count f = natSum ((List.range' start count).map f)
@@ -1122,7 +983,7 @@ private lemma natSum_flatMap {α : Type} (f : α → List ℕ) :
     ∀ L : List α, natSum (L.flatMap f) = natSum (L.map fun x ↦ natSum (f x))
   | [] => rfl | x :: xs => by simp [natSum, natSum_append, natSum_flatMap f xs]
 /-- Zero-allocation structural sum over weakly increasing rows of length `len`. -/
-def nextRowsSum (lb : List ℕ) (lo len maxVal : ℕ) (k : List ℕ → ℕ) : ℕ :=
+@[expose] def nextRowsSum (lb : List ℕ) (lo len maxVal : ℕ) (k : List ℕ → ℕ) : ℕ :=
   match len with
   | 0 => k []
   | len + 1 =>
@@ -1136,7 +997,7 @@ private lemma nextRowsSum_eq_natSum : ∀ (lb : List ℕ) (lo len maxVal : ℕ) 
     simp only [nextRowsSum, nextRowsFrom, List.map_flatMap, natSum_flatMap, sumRange_eq_natSum]
     congr 1; refine List.map_congr_left fun x _ ↦ ?_; rw [List.map_map, nextRowsSum_eq_natSum]; rfl
 /-- Zero-allocation count of weakly increasing rows of length `len` in `[lo, maxVal]` above `lb`. -/
-def countRow (lb : List ℕ) (lo len maxVal : ℕ) : ℕ :=
+@[expose] def countRow (lb : List ℕ) (lo len maxVal : ℕ) : ℕ :=
   match len with
   | 0 => 1 | 1 => let start := max lo (lb.headD 0); if start ≤ maxVal then maxVal + 1 - start else 0
   | len + 1 => let start := max lo (lb.headD 0)
@@ -1150,7 +1011,7 @@ private lemma countRow_eq_nextRowsSum : ∀ (lb : List ℕ) (lo len maxVal : ℕ
     simp only [countRow, nextRowsSum]; congr 1; funext x
     exact countRow_eq_nextRowsSum lb.tail x (len + 1) maxVal
 /-- Fast structural count of SSYTs on `shape` bounded below by `lb` and above by `maxVal`. -/
-def ssytCountAux (lb shape : List ℕ) (maxVal : ℕ) : ℕ :=
+@[expose] def ssytCountAux (lb shape : List ℕ) (maxVal : ℕ) : ℕ :=
   match shape with
   | [] => 1 | [l] => countRow lb 0 l maxVal
   | 1 :: l' :: ls => let start := lb.headD 0
@@ -1310,12 +1171,14 @@ private lemma card_boundedSSYT_eq_ssytCountAux (ν : YoungDiagram) (maxVal : ℕ
     List.toFinset_card_of_nodup (nodup_ssytRowsAux [] ν.rowLens maxVal), length_ssytRowsAux]
 
 private lemma rowLens_dropRows_ofPartition {n : ℕ} (μ : n.Partition) :
-    (dropRows (YoungDiagram.ofPartition μ) 1).rowLens = (μ.parts.sort (· ≥ ·)).tail := by
-  let D := dropRows (YoungDiagram.ofPartition μ) 1
+    (YoungDiagram.dropRows 1 (YoungDiagram.ofPartition μ)).rowLens =
+      (μ.parts.sort (· ≥ ·)).tail := by
+  let D := YoungDiagram.dropRows 1 (YoungDiagram.ofPartition μ)
   have hpos_tail : ∀ x ∈ (μ.parts.sort (· ≥ ·)).tail, 0 < x := fun x hx ↦
     μ.parts_pos ((Multiset.mem_sort (· ≥ ·)).mp (List.mem_of_mem_tail hx))
   have hget (i : ℕ) : D.rowLens.getD i 0 = (μ.parts.sort (· ≥ ·)).tail.getD i 0 := by
-    rw [YoungDiagram.getD_rowLens, rowLen_dropRows, YoungDiagram.rowLen_ofPartition]
+    rw [YoungDiagram.getD_rowLens, YoungDiagram.rowLen_dropRows, Nat.add_comm 1 i,
+      YoungDiagram.rowLen_ofPartition]
     cases μ.parts.sort (· ≥ ·) <;> simp
   have hlen : D.rowLens.length = (μ.parts.sort (· ≥ ·)).tail.length := by
     by_contra hne
@@ -1384,45 +1247,45 @@ private theorem centralizerCount_one_eq_evalBinomList {n factN : ℕ} (hn2 : 2 �
     rw [hfact, evalBinomList_eq_sum] at hi; simp only [Nat.zero_add] at hi; exact_mod_cast hi
   intro m hm; rw [evalBinomList_eq_sum]; simp only [Nat.zero_add]
   apply Nat.cast_injective (R := ℚ); rw [hP_eval m hm, hPQ, eval_binomPoly_nat]
-/-- **Theorem (`\label{c_nm(1)}`, $n = 1$)**: $c_{1, m}(1) = 1$ for all $m \ge 1$. -/
+/-- **Theorem 5.7 ($n = 1$)**: $c_{1, m}(1) = 1$ for all $m \ge 1$. -/
 theorem centralizerCount_one_eq_one {m : ℕ} (hm : 1 ≤ m) : centralizerCount 1 m [(1 : ℕ+)] = 1 := by
   have hconst :=
     (exists_poly_centralizerCount_eq_rank [(1 : ℕ+)] (1 : ℕ+) mem_centralizer_one_iff_row_lt_one).2
   rw [show ((1 : ℕ+) : ℕ) = 1 from rfl] at hconst
   rw [hconst m hm, ← hconst 2 (by decide), centralizerCount_one_two_singleton_one]
-/-- **Theorem (`\label{c_nm(1)}`, $n = 2$)**: $c_{2, m}(1) = \binom{m}{1}$ for all $m \ge 2$. -/
+/-- **Theorem 5.7 ($n = 2$)**: $c_{2, m}(1) = \binom{m}{1}$ for all $m \ge 2$. -/
 theorem centralizerCount_two_eq {m : ℕ} (hm : 2 ≤ m) :
     centralizerCount 2 m [(1 : ℕ+)] = m.choose 1 := by
   rw [centralizerCount_one_eq_evalBinomList (n := 2) (by decide) rfl [0, 1] rfl (fun i hi ↦
     of_decide_eq_true (by match i with | 0 | 1 => decide)) m hm]; simp [evalBinomList]
-/-- **Theorem (`\label{c_nm(1)}`, $n = 3$)**:
+/-- **Theorem 5.7 ($n = 3$)**:
 $c_{3, m}(1) = \binom{m}{1} + \binom{m}{2}$ for all $m \ge 3$. -/
 theorem centralizerCount_three_eq {m : ℕ} (hm : 3 ≤ m) :
     centralizerCount 3 m [(1 : ℕ+)] = m.choose 1 + m.choose 2 := by
   rw [centralizerCount_one_eq_evalBinomList (n := 3) (by decide) rfl [0, 1, 1] rfl (fun i hi ↦
     of_decide_eq_true (by match i with | 0 | 1 | 2 => decide)) m hm]; simp [evalBinomList]
-/-- **Theorem (`\label{c_nm(1)}`, $n = 4$)**:
+/-- **Theorem 5.7 ($n = 4$)**:
 $c_{4, m}(1) = \binom{m}{1} + 4\binom{m}{2} + \binom{m}{3}$ for all $m \ge 4$. -/
 theorem centralizerCount_four_eq {m : ℕ} (hm : 4 ≤ m) :
     centralizerCount 4 m [(1 : ℕ+)] = m.choose 1 + 4 * m.choose 2 + m.choose 3 := by
   rw [centralizerCount_one_eq_evalBinomList (n := 4) (by decide) rfl [0, 1, 4, 1] rfl
     (fun i hi ↦ of_decide_eq_true (by match i with | 0 | 1 | 2 | 3 => decide)) m hm]
   simp [evalBinomList, add_assoc]
-/-- **Theorem (`\label{c_nm(1)}`, $n = 5$)**:
+/-- **Theorem 5.7 ($n = 5$)**:
 $c_{5, m}(1) = \binom{m}{1} + 8\binom{m}{2} + 13\binom{m}{3} + \binom{m}{4}$ ($m \ge 5$). -/
 theorem centralizerCount_five_eq {m : ℕ} (hm : 5 ≤ m) : centralizerCount 5 m [(1 : ℕ+)] =
     m.choose 1 + 8 * m.choose 2 + 13 * m.choose 3 + m.choose 4 := by
   rw [centralizerCount_one_eq_evalBinomList (n := 5) (by decide) rfl [0, 1, 8, 13, 1] rfl
     (fun i hi ↦ of_decide_eq_true (by match i with | 0 | 1 | 2 | 3 | 4 => decide)) m hm]
   simp [evalBinomList, add_assoc]
-/-- **Theorem (`\label{c_nm(1)}`, $n = 6$)**: $c_{6, m}(1) = \binom{m}{1} + 18\binom{m}{2} +
+/-- **Theorem 5.7 ($n = 6$)**: $c_{6, m}(1) = \binom{m}{1} + 18\binom{m}{2} +
 48\binom{m}{3} + 41\binom{m}{4} + \binom{m}{5}$ ($m \ge 6$). -/
 theorem centralizerCount_six_eq {m : ℕ} (hm : 6 ≤ m) : centralizerCount 6 m [(1 : ℕ+)] =
     m.choose 1 + 18 * m.choose 2 + 48 * m.choose 3 + 41 * m.choose 4 + m.choose 5 := by
   rw [centralizerCount_one_eq_evalBinomList (n := 6) (by decide) rfl [0, 1, 18, 48, 41, 1] rfl
     (fun i hi ↦ of_decide_eq_true (by match i with | 0 | 1 | 2 | 3 | 4 | 5 => decide)) m hm]
   simp [evalBinomList, add_assoc]
-/-- **Theorem (`\label{c_nm(1)}`, $n = 7$)**: $c_{7, m}(1) = \binom{m}{1} + 33\binom{m}{2} +
+/-- **Theorem 5.7 ($n = 7$)**: $c_{7, m}(1) = \binom{m}{1} + 33\binom{m}{2} +
 178\binom{m}{3} + 262\binom{m}{4} + 131\binom{m}{5} + \binom{m}{6}$ ($m \ge 7$). -/
 theorem centralizerCount_seven_eq {m : ℕ} (hm : 7 ≤ m) :
     centralizerCount 7 m [(1 : ℕ+)] = m.choose 1 + 33 * m.choose 2 + 178 * m.choose 3 +
@@ -1458,7 +1321,7 @@ private lemma evalShapes8_7c : eval8P ((shapes8Data.drop 7).take 5) 7 = 4279093 
 private lemma evalShapes8_7d : eval8P (shapes8Data.drop 12) 7 = 684650 := by decide
 private lemma evalShapes8_7 : evalShapes8 7 = rhsShapes8 7 := by
   rw [evalShapes8_split, evalShapes8_7a, evalShapes8_7b, evalShapes8_7c, evalShapes8_7d]; decide
-/-- **Theorem (`\label{c_nm(1)}`, $n = 8$)**:
+/-- **Theorem 5.7 ($n = 8$)**:
 $c_{8, m}(1) = \binom{m}{1} + 68\binom{m}{2} + 549\binom{m}{3} + 1480\binom{m}{4} +
 1405\binom{m}{5} + 428\binom{m}{6} + \binom{m}{7}$ ($m \ge 8$). -/
 theorem centralizerCount_eight_eq {m : ℕ} (hm : 8 ≤ m) :
@@ -1474,12 +1337,12 @@ theorem centralizerCount_eight_eq {m : ℕ} (hm : 8 ≤ m) :
 end ExplicitCentralizerOne
 /-! ### 5. Concrete non-vacuity witnesses -/
 section Witnesses
-/-- Concrete witness for Theorem `\label{c_nm(1)}`: $c_{5, 5}(1) = 220$ and
+/-- Concrete witness for Theorem 5.7: $c_{5, 5}(1) = 220$ and
 $c_{8, 8}(1) = 226928$. -/
 theorem centralizerCount_five_five_and_eight_eight_witness :
     centralizerCount 5 5 [(1 : ℕ+)] = 220 ∧ centralizerCount 8 8 [(1 : ℕ+)] = 226928 := by
   rw [centralizerCount_five_eq le_rfl, centralizerCount_eight_eq le_rfl]; decide
-/-- Non-vacuity witness for Corollary `(b)`: for $n = 3$, `centralizerCount 3 m [1, 2]` is
+/-- Non-vacuity witness for Corollary 5.6(b): for $n = 3$, `centralizerCount 3 m [1, 2]` is
 eventually a degree-$1$ polynomial with leading coefficient $1 / 1! = 1$. -/
 theorem exists_poly_centralizerCount_one_two_three_witness :
     ∃ p : Polynomial ℚ, p.natDegree = 1 ∧ p.leadingCoeff = 1 ∧

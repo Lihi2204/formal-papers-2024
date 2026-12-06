@@ -45,7 +45,7 @@ conservation from Section 2.2 of Lyu and Lei (`arXiv:2409.11519v1`).
   (`eq:CG_linear`, `eq:W_constraint`), and center-of-mass identity (line 171).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_11519
 
@@ -59,11 +59,12 @@ variable {N_m m d : ℕ}
 /-- The $m \times m$ coarse-grained mass matrix $M = W^T W$ with entries
 $M_{ji} = \sum_{n=1}^{N_m} w_{nj} w_{ni}$ associated to a weight matrix
 $W \in \mathbb{R}^{N_m \times m}$. -/
+@[nolint defsWithUnderscore]
 def cgMassMatrix (W : Matrix (Fin N_m) (Fin m) ℝ) : Matrix (Fin m) (Fin m) ℝ :=
   Wᵀ * W
 
 theorem cgMassMatrix_def (W : Matrix (Fin N_m) (Fin m) ℝ) :
-    cgMassMatrix W = Wᵀ * W :=
+    cgMassMatrix W = Wᵀ * W := by
   rfl
 
 @[simp]
@@ -74,15 +75,17 @@ theorem cgMassMatrix_apply (W : Matrix (Fin N_m) (Fin m) ℝ) (j i : Fin m) :
 /-- Predicate asserting that every column sum $\sum_{n=1}^{N_m} w_{nj}$ of a weight matrix
 $W \in \mathbb{R}^{N_m \times m}$ is nonzero, ensuring the normalized linear coarse-graining
 operators are well-defined without division by zero. -/
+@[nolint defsWithUnderscore]
 def HasNonzeroColSums (W : Matrix (Fin N_m) (Fin m) ℝ) : Prop :=
   ∀ j : Fin m, (∑ n : Fin N_m, W n j) ≠ 0
 
 theorem hasNonzeroColSums_iff (W : Matrix (Fin N_m) (Fin m) ℝ) :
-    HasNonzeroColSums W ↔ ∀ j : Fin m, (∑ n : Fin N_m, W n j) ≠ 0 :=
-  Iff.rfl
+    HasNonzeroColSums W ↔ ∀ j : Fin m, (∑ n : Fin N_m, W n j) ≠ 0 := by
+  exact Iff.rfl
 
 /-- Strict row-stochastic weight constraints $0 < w_{ni} < 1$ and $\sum_{i=1}^m w_{ni} = 1$ for
 all atoms $n \in \{1, \dots, N_m\}$ and coarse-grained coordinates $i \in \{1, \dots, m\}$. -/
+@[nolint defsWithUnderscore]
 def IsStrictStochasticWeight (W : Matrix (Fin N_m) (Fin m) ℝ) : Prop :=
   (∀ (n : Fin N_m) (i : Fin m), 0 < W n i ∧ W n i < 1) ∧
     (∀ n : Fin N_m, (∑ i : Fin m, W n i) = 1)
@@ -90,8 +93,8 @@ def IsStrictStochasticWeight (W : Matrix (Fin N_m) (Fin m) ℝ) : Prop :=
 theorem isStrictStochasticWeight_iff (W : Matrix (Fin N_m) (Fin m) ℝ) :
     IsStrictStochasticWeight W ↔
       (∀ (n : Fin N_m) (i : Fin m), 0 < W n i ∧ W n i < 1) ∧
-        (∀ n : Fin N_m, (∑ i : Fin m, W n i) = 1) :=
-  Iff.rfl
+        (∀ n : Fin N_m, (∑ i : Fin m, W n i) = 1) := by
+  exact Iff.rfl
 
 /-- Any strict stochastic weight matrix on a nonempty atom set ($N_m > 0$) has strictly positive
 (hence nonzero) column sums. -/
@@ -107,19 +110,20 @@ theorem HasNonzeroColSums.of_isStrictStochasticWeight [NeZero N_m]
 $\phi^Q_W : \mathbb{R}^{N_m \times d} \to \mathbb{R}^{m \times d}$ defined by
 $\phi^Q_W(\mathbf{q})_{j,\alpha} =
 \frac{\sum_{n=1}^{N_m} w_{nj} \mathbf{q}_{n,\alpha}}{\sum_{n=1}^{N_m} w_{nj}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cgPosMap (W : Matrix (Fin N_m) (Fin m) ℝ)
     (q : Matrix (Fin N_m) (Fin d) ℝ) : Matrix (Fin m) (Fin d) ℝ :=
   Matrix.of fun j α ↦ (∑ n : Fin N_m, W n j * q n α) / (∑ n : Fin N_m, W n j)
 
 theorem cgPosMap_def (W : Matrix (Fin N_m) (Fin m) ℝ)
     (q : Matrix (Fin N_m) (Fin d) ℝ) :
-    cgPosMap W q = Matrix.of fun j α ↦ (∑ n : Fin N_m, W n j * q n α) / (∑ n : Fin N_m, W n j) :=
+    cgPosMap W q = Matrix.of fun j α ↦ (∑ n : Fin N_m, W n j * q n α) / (∑ n : Fin N_m, W n j) := by
   rfl
 
 @[simp]
 theorem cgPosMap_apply (W : Matrix (Fin N_m) (Fin m) ℝ)
     (q : Matrix (Fin N_m) (Fin d) ℝ) (j : Fin m) (α : Fin d) :
-    cgPosMap W q j α = (∑ n : Fin N_m, W n j * q n α) / (∑ n : Fin N_m, W n j) :=
+    cgPosMap W q j α = (∑ n : Fin N_m, W n j * q n α) / (∑ n : Fin N_m, W n j) := by
   rfl
 
 /-- Linear coarse-grained momentum map
@@ -127,13 +131,14 @@ $\phi^P_W : \mathbb{R}^{N_m \times d} \to \mathbb{R}^{m \times d}$ defined by
 $\phi^P_W(\mathbf{p})_{j,\alpha} =
 \sum_{i=1}^m M_{ji}
 \frac{\sum_{n=1}^{N_m} w_{ni} \mathbf{p}_{n,\alpha}}{\sum_{n=1}^{N_m} w_{ni}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cgMomMap (W : Matrix (Fin N_m) (Fin m) ℝ)
     (p : Matrix (Fin N_m) (Fin d) ℝ) : Matrix (Fin m) (Fin d) ℝ :=
   cgMassMatrix W * cgPosMap W p
 
 theorem cgMomMap_def (W : Matrix (Fin N_m) (Fin m) ℝ)
     (p : Matrix (Fin N_m) (Fin d) ℝ) :
-    cgMomMap W p = cgMassMatrix W * cgPosMap W p :=
+    cgMomMap W p = cgMassMatrix W * cgPosMap W p := by
   rfl
 
 @[simp]
@@ -146,6 +151,7 @@ theorem cgMomMap_apply (W : Matrix (Fin N_m) (Fin m) ℝ)
 
 /-- Combined linear coarse-grained phase-space map $\phi_W(\mathbf{q}, \mathbf{p}) =
 (\phi^Q_W(\mathbf{q}), \phi^P_W(\mathbf{p}))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cgMap (W : Matrix (Fin N_m) (Fin m) ℝ)
     (q p : Matrix (Fin N_m) (Fin d) ℝ) :
     Matrix (Fin m) (Fin d) ℝ × Matrix (Fin m) (Fin d) ℝ :=
@@ -153,7 +159,7 @@ noncomputable def cgMap (W : Matrix (Fin N_m) (Fin m) ℝ)
 
 theorem cgMap_def (W : Matrix (Fin N_m) (Fin m) ℝ)
     (q p : Matrix (Fin N_m) (Fin d) ℝ) :
-    cgMap W q p = (cgPosMap W q, cgMomMap W p) :=
+    cgMap W q p = (cgPosMap W q, cgMomMap W p) := by
   rfl
 
 end Definitions
@@ -164,6 +170,7 @@ variable {N_m m d : ℕ}
 
 /-- Uniform spatial shift of a $k \times d$ configuration matrix by a vector $c \in \mathbb{R}^d$,
 adding $c_\alpha$ to every particle's $\alpha$-th coordinate. -/
+@[nolint defsWithUnderscore]
 def translateConfig {k : ℕ} (x : Matrix (Fin k) (Fin d) ℝ) (c : Fin d → ℝ) :
     Matrix (Fin k) (Fin d) ℝ :=
   Matrix.of fun n α ↦ x n α + c α
@@ -171,7 +178,7 @@ def translateConfig {k : ℕ} (x : Matrix (Fin k) (Fin d) ℝ) (c : Fin d → �
 @[simp]
 theorem translateConfig_apply {k : ℕ} (x : Matrix (Fin k) (Fin d) ℝ)
     (c : Fin d → ℝ) (n : Fin k) (α : Fin d) :
-    translateConfig x c n α = x n α + c α :=
+    translateConfig x c n α = x n α + c α := by
   rfl
 
 /-- Translational equivariance of the linear CG position map:
@@ -266,6 +273,7 @@ section NonVacuity
 /-- Concrete non-degenerate example ($N_m = 4$ atoms, $m = 3$ CG coordinates) showing that
 `IsStrictStochasticWeight` and `HasNonzeroColSums` are jointly inhabited by a non-uniform
 weight matrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleNonuniformWeight : Matrix (Fin 4) (Fin 3) ℝ :=
   Matrix.of fun n i ↦
     match n.val, i.val with

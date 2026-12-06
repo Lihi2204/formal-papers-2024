@@ -12,11 +12,11 @@ module
 -/
 
 public import Papers.arxiv_2410_03014.Defs
-public import Papers.arxiv_2410_03014.MainTheorems
-public import Papers.arxiv_2410_03014.SparseModels
-public import Papers.arxiv_2410_03014.LassoModels
-public import Papers.arxiv_2410_03014.Algorithm
 
+import Papers.arxiv_2410_03014.MainTheorems
+import Papers.arxiv_2410_03014.SparseModels
+import Papers.arxiv_2410_03014.LassoModels
+import Papers.arxiv_2410_03014.Algorithm
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -40,20 +40,25 @@ Unified Sparse Regression Framework* (`arXiv:2410.03014v1`):
 - `witness_bvls_coord_descent_step`: concrete vertex initialization, KKT violation detection,
   strict coordinate-descent objective decrease (`leastSquaresLoss_bvlsCoordUpdate_lt`), and
   subsequent global BVLS optimality (`isBVLSSol_iff_violations_eq_zero`).
+- `witness_extBvls_mixed_box_coord_descent`: mixed half-infinite / unconstrained extended-real
+  BVLS witness (`[1, ⊤)`, `(⊥, 1]`, `(⊥, ⊤)` in `ℝ̄^3`) exercising `extBvlsInit`,
+  `extBvlsViolation`, `extBvlsCoordUpdate`, `leastSquaresLoss_extBvlsCoordUpdate_lt`,
+  `isExtBVLSSol_iff_violations_eq_zero`, and `extBvls_sparse`.
 
 ## Main declarations
 
 - `Papers.arxiv_2410_03014.witness_caratheodory_hull_and_local_uniqueness`
 - `Papers.arxiv_2410_03014.witness_high_dim_sparse_regression`
 - `Papers.arxiv_2410_03014.witness_bvls_coord_descent_step`
+- `Papers.arxiv_2410_03014.witness_extBvls_mixed_box_coord_descent`
 
 ## Source correspondence
 
-- `theoretical.tex`, `\label{thm:caratheodory-hull}` and
-  `\label{thm:caratheodory-hull-local-uniqueness}`:
+- `theoretical.tex`, Theorem 3.5 and Theorem 3.8:
   `witness_caratheodory_hull_and_local_uniqueness`.
-- `theoretical.tex`, `\label{sec:theoretical:applications}`: `witness_high_dim_sparse_regression`.
-- `algorithm.tex`, `\label{alg:bvls}`: `witness_bvls_coord_descent_step`.
+- `theoretical.tex`, Section 3.3: `witness_high_dim_sparse_regression`.
+- `algorithm.tex`, Algorithm 1: `witness_bvls_coord_descent_step`,
+  `witness_extBvls_mixed_box_coord_descent`.
 
 ## Formalization Notes
 
@@ -71,7 +76,7 @@ namespace Papers.arxiv_2410_03014
 jointly satisfying all hypotheses of `caratheodory_hull`, `localUniqueness_rank_cond_iff`, and
 `exists_locally_unique_caratheodory_hull` and yielding a locally unique 1-face representation. -/
 theorem witness_caratheodory_hull_and_local_uniqueness :
-    let Q : Matrix (Fin 1) (Fin 3) ℝ := Matrix.of fun _ j ↦ (j.1 : ℝ) + 1
+    (let Q : Matrix (Fin 1) (Fin 3) ℝ := Matrix.of fun _ j ↦ (j.1 : ℝ) + 1
     let A : Matrix (Fin 5) (Fin 3) ℝ :=
       Matrix.of fun i j ↦
         if i.1 = 0 then 1
@@ -92,7 +97,7 @@ theorem witness_caratheodory_hull_and_local_uniqueness :
         (∀ i ∈ T, BindsConstraint A b w i.1) ∧
         T.card = 1 ∧
         ∀ w' : Fin 3 → ℝ, IsPolyhedronCombination Q A b x w' →
-          (∀ i ∈ T, BindsConstraint A b w' i.1) → w' = w := by
+          (∀ i ∈ T, BindsConstraint A b w' i.1) → w' = w) := by
   intro Q A b V x
   have hrow0 : ∀ w : Fin 3 → ℝ, (A *ᵥ w) ⟨0, by omega⟩ = w 0 + w 1 + w 2 := fun w ↦ by
     simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
@@ -355,7 +360,7 @@ theorem witness_caratheodory_hull_and_local_uniqueness :
 `nnls_sparse`, `bvls_sparse`, `isls_sparse`, `sls_sparse`, `lasso_sparse`, and `lasso_box_sparse`.
 -/
 theorem witness_high_dim_sparse_regression :
-    let X : Matrix (Fin 2) (Fin 3) ℝ :=
+    (let X : Matrix (Fin 2) (Fin 3) ℝ :=
       Matrix.of fun i j ↦ if i.1 = 0 then (j.1 : ℝ) + 1 else if j.1 = 1 then 1 else 0
     let y : Fin 2 → ℝ := fun i ↦ if i.1 = 0 then 3 else 1
     let ℓ : Fin 3 → ℝ := fun _ ↦ -1
@@ -370,7 +375,7 @@ theorem witness_high_dim_sparse_regression :
       (∃ β : Fin 3 → ℝ, IsSLSSol X y C β ∧ (posSupport β).card ≤ 3) ∧
       (∃ β : Fin 3 → ℝ, IsLassoSol X y lam β ∧ (nonzeroSupport β).card ≤ 2) ∧
       (∃ β : Fin 3 → ℝ, IsBoxLassoSol X y ℓ u lam β ∧
-        (boxLassoInteriorSupport ℓ u β).card ≤ 2) := by
+        (boxLassoInteriorSupport ℓ u β).card ≤ 2)) := by
   intro X y ℓ u C lam
   have hrank : X.rank = 2 := by
     have hle : X.rank ≤ 2 := by
@@ -405,7 +410,7 @@ initialization `bvlsInit ℓ u = 0`, coordinate `1` has positive KKT violation, 
 `bvlsCoordUpdate` strictly decreases `leastSquaresLoss`, and the updated iterate satisfies all
 coordinatewise KKT conditions (`IsBVLSSol`). -/
 theorem witness_bvls_coord_descent_step :
-    let X : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun _ j ↦ (j.1 : ℝ) + 1
+    (let X : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of fun _ j ↦ (j.1 : ℝ) + 1
     let y : Fin 1 → ℝ := fun _ ↦ 2
     let ℓ : Fin 2 → ℝ := fun _ ↦ 0
     let u : Fin 2 → ℝ := fun _ ↦ 2
@@ -416,7 +421,7 @@ theorem witness_bvls_coord_descent_step :
       (∀ i : Fin 2, β₀ i = ℓ i ∨ β₀ i = u i) ∧
       0 < bvlsViolation X y ℓ u β₀ k₁ ∧
       leastSquaresLoss X y β₁ < leastSquaresLoss X y β₀ ∧
-      IsBVLSSol X y ℓ u β₁ := by
+      IsBVLSSol X y ℓ u β₁) := by
   intro X y ℓ u β₀ k₁ β₁
   have hℓu : ℓ ≤ u := fun _ ↦ by norm_num
   have hβ₀_feas : ℓ ≤ β₀ ∧ β₀ ≤ u := bvlsInit_mem_Icc hℓu
@@ -478,5 +483,106 @@ theorem witness_bvls_coord_descent_step :
       rw [hg1]
       simp
   exact ⟨hβ₀_feas, fun i ↦ bvlsInit_isVertex ℓ u i, hviol₀, hlt, hsol₁⟩
+
+/-- Concrete mixed half-infinite / unconstrained extended-real BVLS witness (`n = 1, p = 3`)
+with box bounds `[1, ⊤) × (⊥, 1] × (⊥, ⊤)`, exercising `extBvlsInit`, `extBvlsViolation`,
+`extBvlsCoordUpdate`, `leastSquaresLoss_extBvlsCoordUpdate_lt`,
+`isExtBVLSSol_iff_violations_eq_zero`, and `extBvls_sparse` (on `[1, ⊤) × (⊥, 1] × [0, ⊤)`). -/
+theorem witness_extBvls_mixed_box_coord_descent :
+    (let X : Matrix (Fin 1) (Fin 3) ℝ := Matrix.of fun _ j ↦ (j.1 : ℝ) + 1
+    let y : Fin 1 → ℝ := fun _ ↦ 6
+    let ℓ : Fin 3 → EReal := fun j ↦ if j.1 = 0 then (1 : ℝ) else ⊥
+    let u : Fin 3 → EReal := fun j ↦ if j.1 = 1 then (1 : ℝ) else ⊤
+    let β₀ : Fin 3 → ℝ := extBvlsInit ℓ u
+    let k₂ : Fin 3 := ⟨2, by omega⟩
+    let β₁ : Fin 3 → ℝ := Function.update β₀ k₂ (extBvlsCoordUpdate X y ℓ u β₀ k₂)
+    let ℓ' : Fin 3 → EReal := fun j ↦ if j.1 = 0 then (1 : ℝ) else if j.1 = 2 then 0 else ⊥
+    (∀ i : Fin 3, ℓ i ≤ (β₀ i : EReal) ∧ (β₀ i : EReal) ≤ u i) ∧
+      ((β₀ 0 : EReal) = ℓ 0 ∧ (β₀ 1 : EReal) = u 1 ∧ β₀ 2 = 0) ∧
+      0 < extBvlsViolation X y ℓ u β₀ k₂ ∧
+      leastSquaresLoss X y β₁ < leastSquaresLoss X y β₀ ∧
+      IsExtBVLSSol X y ℓ u β₁ ∧
+      (∃ βhat : Fin 3 → ℝ, IsExtBVLSSol X y ℓ' u βhat ∧
+        (extBvlsInteriorSupport ℓ' u βhat).card ≤ X.rank)) := by
+  intro X y ℓ u β₀ k₂ β₁ ℓ'
+  have h1_bot : (1 : EReal) ≠ ⊥ := by simpa using EReal.coe_ne_bot 1
+  have h1_top : (1 : EReal) ≠ ⊤ := by simpa using EReal.coe_ne_top 1
+  have hℓ_top : ∀ i : Fin 3, ℓ i < ⊤ := fun i ↦ by
+    fin_cases i <;> simp [ℓ]
+    simpa using EReal.coe_lt_top 1
+  have hu_bot : ∀ i : Fin 3, ⊥ < u i := fun i ↦ by
+    fin_cases i <;> simp [u]
+    simpa using EReal.bot_lt_coe 1
+  have hℓu : ℓ ≤ u := fun i ↦ by
+    fin_cases i <;> simp [ℓ, u]
+  have hβ₀_feas := extBvlsInit_mem_Icc hℓ_top hu_bot hℓu
+  have hβ₀_vals : β₀ 0 = 1 ∧ β₀ 1 = 1 ∧ β₀ 2 = 0 := by
+    refine ⟨?_, ?_, ?_⟩
+    · simp [β₀, extBvlsInit_apply, ℓ, u, h1_bot, h1_top]
+    · simp [β₀, extBvlsInit_apply, ℓ, u, h1_top]
+    · simp [β₀, extBvlsInit_apply, ℓ, u]
+  have hβ₀_bd : (β₀ 0 : EReal) = ℓ 0 ∧ (β₀ 1 : EReal) = u 1 ∧ β₀ 2 = 0 := by
+    refine ⟨?_, ?_, hβ₀_vals.2.2⟩
+    · simp [hβ₀_vals.1, ℓ]
+    · simp [hβ₀_vals.2.1, u]
+  have hd_pos : 0 < ∑ i : Fin 1, X i k₂ ^ 2 := by
+    simp [X, k₂]
+    norm_num
+  have hgrad₀_k₂ : bvlsGrad X y β₀ k₂ = -9 := by
+    rw [bvlsGrad_apply, Fin.sum_univ_one]
+    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, hβ₀_vals.1, hβ₀_vals.2.1,
+      hβ₀_vals.2.2, X, y, k₂, Matrix.of_apply, Fin.val_zero, Fin.val_one, Fin.val_two]
+    norm_num
+  have hviol₀ : 0 < extBvlsViolation X y ℓ u β₀ k₂ := by
+    have hlt_u : (β₀ k₂ : EReal) < u k₂ := by simp [u, k₂, EReal.coe_lt_top]
+    have hgt_l : ℓ k₂ < (β₀ k₂ : EReal) := by simp [ℓ, k₂, EReal.bot_lt_coe]
+    simp only [extBvlsViolation_def, hgrad₀_k₂, hlt_u, hgt_l, ↓reduceIte]
+    norm_num
+  have hlt : leastSquaresLoss X y β₁ < leastSquaresLoss X y β₀ :=
+    leastSquaresLoss_extBvlsCoordUpdate_lt X y k₂ (hβ₀_feas k₂) hd_pos hviol₀
+  have hupd_val : extBvlsCoordUpdate X y ℓ u β₀ k₂ = 1 := by
+    rw [extBvlsCoordUpdate_apply]
+    have hd_eq : (∑ i : Fin 1, X i k₂ ^ 2) = 9 := by
+      simp [X, k₂]
+      norm_num
+    have hβ₀_k₂ : β₀ k₂ = 0 := hβ₀_vals.2.2
+    rw [hd_eq, hβ₀_k₂, hgrad₀_k₂]
+    simp [ℓ, u, k₂]
+  have hβ₁_vals : β₁ 0 = 1 ∧ β₁ 1 = 1 ∧ β₁ 2 = 1 := by
+    refine ⟨?_, ?_, ?_⟩
+    · dsimp only [β₁]
+      rw [Function.update_of_ne (by decide), hβ₀_vals.1]
+    · dsimp only [β₁]
+      rw [Function.update_of_ne (by decide), hβ₀_vals.2.1]
+    · dsimp only [β₁]
+      change Function.update β₀ k₂ (extBvlsCoordUpdate X y ℓ u β₀ k₂) k₂ = 1
+      rw [Function.update_self, hupd_val]
+  have hβ₁_feas : ∀ i : Fin 3, ℓ i ≤ (β₁ i : EReal) ∧ (β₁ i : EReal) ≤ u i := fun i ↦ by
+    fin_cases i <;> dsimp only
+    · simp [ℓ, u, hβ₁_vals.1]
+    · simp [ℓ, u, hβ₁_vals.2.1]
+    · simp [ℓ, u]
+  have hsol₁ : IsExtBVLSSol X y ℓ u β₁ := by
+    rw [isExtBVLSSol_iff_violations_eq_zero X y hβ₁_feas]
+    intro i
+    rw [extBvlsViolation_eq_zero_iff]
+    have hgrad₁ : bvlsGrad X y β₁ i = 0 := by
+      rw [bvlsGrad_apply, Fin.sum_univ_one]
+      have hmul : (X *ᵥ β₁) 0 = 6 := by
+        simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, hβ₁_vals.1, hβ₁_vals.2.1,
+          hβ₁_vals.2.2, X, Matrix.of_apply, Fin.val_zero, Fin.val_one, Fin.val_two]
+        norm_num
+      simp [hmul, y]
+    rw [hgrad₁]
+    simp
+  have hℓ'_top : ∀ i : Fin 3, ℓ' i < ⊤ := fun i ↦ by
+    fin_cases i <;> simp [ℓ']
+    simpa using EReal.coe_lt_top 1
+  have hℓ'u : ℓ' ≤ u := fun i ↦ by
+    fin_cases i <;> simp [ℓ', u]
+  have hbd' : ∀ i : Fin 3, ℓ' i ≠ ⊥ ∨ u i ≠ ⊤ := fun i ↦ by
+    fin_cases i <;> simp [ℓ', u, h1_bot, h1_top]
+  obtain ⟨βhat, hsol_sp, hcard_sp⟩ := extBvls_sparse X y hℓ'_top hu_bot hℓ'u hbd'
+  exact ⟨hβ₀_feas, hβ₀_bd, hviol₀, hlt, hsol₁, βhat, hsol_sp, hcard_sp⟩
 
 end Papers.arxiv_2410_03014

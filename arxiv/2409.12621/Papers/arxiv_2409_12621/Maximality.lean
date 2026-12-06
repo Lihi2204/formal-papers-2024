@@ -12,13 +12,13 @@ module
 -/
 
 public import PaperLib.GroupTheory.Thompson.Swaps
-public import Papers.arxiv_2409_12621.InterleavedSwaps
-public import Papers.arxiv_2409_12621.ThreeCycleGeneration
+import Papers.arxiv_2409_12621.InterleavedSwaps
+import Papers.arxiv_2409_12621.ThreeCycleGeneration
 
 /-!
 # Maximality of Thompson's Group $T$ in Thompson's Group $V$
 
-This module formalizes Theorem 3.7 (`\label{thm:max}`, lines 194–216) of J. Belk, C. Bleak,
+This module formalizes Theorem 3.7 (lines 194–216) of J. Belk, C. Bleak,
 M. Quick, and R. Skipper, *The maximality of $T$ in Thompson's group $V$* (`arXiv:2409.12621`,
 *Archiv der Mathematik*, 2025, `TMaxInV.tex`):
 
@@ -34,10 +34,10 @@ M. Quick, and R. Skipper, *The maximality of $T$ in Thompson's group $V$* (`arXi
    taking the rightmost moved leaf $\alpha$ of $D$ together with its circular right neighbor
    $\gamma$ (necessarily fixed by $c'$) and conjugating $c'$ by $d \in T$ sending
    $\alpha \mapsto 10$ and $\gamma \mapsto 11$ yields $e = d c' d^{-1}$ fixing $11\mathfrak{C}$
-   $10\mathfrak{C}$ into $0\mathfrak{C}$. Their commutator $[c', e]$ equals the cone $3$-cycle
-   $(10\;\beta_3\;\beta_2)$ (equivalently $(\beta_2\;10\;\beta_3)$), which either has small
-   support (generating $V$ with $T$ by `eq_top_of_thompsonT_le_of_coneThreeCycle_mem`) or forces
-   $c' = (10\;11)$ (generating $V$ with $T$ by `eq_top_of_thompsonT_le_of_coneSwap_mem`).
+   and mapping $10\mathfrak{C}$ into $0\mathfrak{C}$. Their commutator $[c', e]$ equals the cone
+   $3$-cycle $(10\;\beta_3\;\beta_2)$ (equivalently $(\beta_2\;10\;\beta_3)$), which either has
+   small support (generating $V$ with $T$ by `eq_top_of_thompsonT_le_of_coneThreeCycle_mem`) or
+   forces $c' = (10\;11)$ (generating $V$ with $T$ by `eq_top_of_thompsonT_le_of_coneSwap_mem`).
 4. **Maximality of $T$ in $V$**:
    `closure_insert_thompsonT_eq_top`, `eq_top_of_thompsonT_lt`, and `isCoatom_thompsonT`.
 

@@ -11,17 +11,6 @@ module
    authors is implied. See README.md.
 -/
 
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: José Joaquín Bernal, Diana H. Bueno-Carreño,
-and Juan Jacobo Simón, "Cyclic and BCH Codes whose Minimum Distance Equals their Maximum BCH
-bound", arXiv:2402.03965 (v1), https://arxiv.org/abs/2402.03965. Original paper copyright (c) 2024
-the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
-without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
-original authors is implied. See README.md.
--/
-
 public import Papers.arxiv_2402_03965.CyclicConstructions
 
 import PaperLib.InformationTheory.Coding.ReedSolomon
@@ -32,82 +21,83 @@ import PaperLib.InformationTheory.Coding.ReedSolomon
 This module formalizes Section 4 of José Joaquín Bernal, Diana H. Bueno-Carreño, and
 Juan Jacobo Simón, *"Cyclic and BCH Codes whose Minimum Distance Equals their Maximum BCH bound"*
 (`arXiv:2402.03965`):
-1. **BCH codes (`Papers.«arxiv-2402.03965».bchCode`) and their defining sets**:
+1. **BCH codes (`Papers.arxiv_2402_03965.bchCode`), Bose distance (`codeBoseDistance`), and
+   their defining sets**:
    Construction of $B_q(\alpha, \delta, b)$ via the inverse discrete Fourier transform of the
    indicator polynomial of $(\mathrm{bchDefiningSet}\,q\,\delta\,b)ᶜ$, defining set identity
    $D_\alpha(B_q(\alpha, \delta, b)) = \bigcup_{j=0}^{\delta-2} C_q(b + j)$, coset intersection
-   characterization, dimension formula, and permutation equivalence across primitive $n$-th roots
-   of unity.
-2. **Theorem 24 (`\label{base true distance}`) and Corollary 28
-   (`\label{bch cond suficiente true}`)**:
+   characterization, dimension formula, permutation equivalence across primitive $n$-th roots of
+   unity, and code-level Bose distance `codeBoseDistance ≤ maxBCHBound` (with Example 2
+   `example_two_n21_code_bose_lt_bch` showing strict inequality `4 < 5`).
+2. **Theorem 24 and Corollary 28**:
    Given a divisor $g \in K[X]$ of $X^n - 1$ ($\deg(g) < n$) and $k < n$ such that
    $\varphi^{-1}_{\beta, \overline{X^k g}} \in F[X]$, the BCH code family
    $C_\alpha = B_q(\alpha, \delta, b)$ with $\delta = n - \deg(g)$ and $b = \deg(g) + k + 1$
    satisfies $d^*(g) = d^*(\varepsilon) = \delta$, $\delta = \Delta(C_\alpha) = d(C_\alpha)$,
    $(\varphi^{-1}_{\alpha, \overline{X^k g}}) \le C_\alpha$, and
    `IsPermutationEquivalent C_α C_α'`.
-3. **Theorem 26 (`\label{teorema clasico}`) — repaired narrow-sense statement and broad-sense
+3. **Theorem 26 — repaired narrow-sense statement and broad-sense
    counterexample**:
-   * `Papers.«arxiv-2402.03965».hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_pow_sub_one`:
+   * `Papers.arxiv_2402_03965.hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_pow_sub_one` and
+     `Papers.arxiv_2402_03965.hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_field_pow_sub_one`:
      for a narrow-sense BCH code $C = B_q(\alpha, \delta, 1)$ of length $n = |L| - 1 = q^m - 1$
-     and designed distance $\delta = |V| - 1 = q^h - 1 \ge 2$ associated to an additive subgroup /
-     $F$-subspace $V \subseteq L$, $d(C) = \Delta(C) = \delta$.
-   * `Papers.«arxiv-2402.03965».bchCode_fifteen_three_five_maxBCHBound_ne_hammingMinDist`:
+     and designed distance $\delta = q^h - 1$ ($h \le m$, $1 \le \delta \le n$ associated to an
+     additive subgroup / $F$-subspace $V \subseteq L$), $d(C) = \Delta(C)$ (and $\Delta(C) = \delta$
+     when $1 \le h$).
+   * `Papers.arxiv_2402_03965.bchCode_fifteen_three_five_maxBCHBound_ne_hammingMinDist`:
      for $q = 2$, $m = 4$ ($n = 2^4 - 1 = 15$), $h = 2$ ($\delta = 2^2 - 1 = 3$), and
      $b = 5 \in \mathbb{Z}_{15}$, the broad-sense BCH code $C = B_2(\alpha, 3, 5)$ satisfies
      $\Delta(C) = 3$ and $d(C) = 4$, so $d(C) \neq \Delta(C)$.
-4. **Concrete examples (Examples 25, 27, 29, 30, and 31)**:
-   Dimensional extensions for $n = 45$, $n = 15$, $n = 21$, and the binary BCH code
-   $B_2(\alpha, 3, 31)$ of length $33$ and dimension $23$ with $d = \Delta = \delta = 3$.
+
+Concrete worked examples (Examples 25, 27, 29, 30, and 31) are formalized in
+`Papers.arxiv_2402_03965.BCHExamples`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2402.03965».bchCode`, `Papers.«arxiv-2402.03965».codeDefiningSet_bchCode`,
-  `Papers.«arxiv-2402.03965».finrank_bchCode`,
-  `Papers.«arxiv-2402.03965».bchCode_isPermutationEquivalent`,
-  `Papers.«arxiv-2402.03965».exists_inter_nonempty_of_subset_bchDefiningSet`.
-* `Papers.«arxiv-2402.03965».bchCode_hammingMinDist_eq_maxBCHBound_of_idftPoly_mem_range`
+* `Papers.arxiv_2402_03965.bchCode`, `Papers.arxiv_2402_03965.codeBoseDistance`,
+  `Papers.arxiv_2402_03965.codeBoseDistance_eq_boseDistance`,
+  `Papers.arxiv_2402_03965.codeBoseDistance_le_maxBCHBound`,
+  `Papers.arxiv_2402_03965.example_two_n21_code_bose_lt_bch`,
+  `Papers.arxiv_2402_03965.codeDefiningSet_bchCode`,
+  `Papers.arxiv_2402_03965.finrank_bchCode`,
+  `Papers.arxiv_2402_03965.bchCode_isPermutationEquivalent`,
+  `Papers.arxiv_2402_03965.exists_inter_nonempty_of_subset_bchDefiningSet`.
+* `Papers.arxiv_2402_03965.bchCode_hammingMinDist_eq_maxBCHBound_of_idftPoly_mem_range`
   (Theorem 24),
-  `Papers.«arxiv-2402.03965».exists_bchCode_hammingMinDist_eq_maxBCHBound_of_gcd_dvd`
+  `Papers.arxiv_2402_03965.exists_bchCode_hammingMinDist_eq_maxBCHBound_of_gcd_dvd`
   (Corollary 28).
-* `Papers.«arxiv-2402.03965».sum_pow_erase_zero_eq_zero_of_sub_closed`,
-  `Papers.«arxiv-2402.03965».hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_pow_sub_one`
+* `Papers.arxiv_2402_03965.sum_pow_erase_zero_eq_zero_of_sub_closed`,
+  `Papers.arxiv_2402_03965.hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_pow_sub_one`,
+  `Papers.arxiv_2402_03965.hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_field_pow_sub_one`
   (Theorem 26, repaired),
-  `Papers.«arxiv-2402.03965».bchCode_fifteen_three_five_maxBCHBound_ne_hammingMinDist`
+  `Papers.arxiv_2402_03965.bchCode_fifteen_three_five_maxBCHBound_ne_hammingMinDist`
   (Theorem 26 counterexample for $b \neq 1$).
-* `Papers.«arxiv-2402.03965».example_twenty_five_n45`,
-  `Papers.«arxiv-2402.03965».example_twenty_seven_n15`,
-  `Papers.«arxiv-2402.03965».example_twenty_nine_n15`,
-  `Papers.«arxiv-2402.03965».example_thirty_n21`,
-  `Papers.«arxiv-2402.03965».example_thirty_one_n33`.
 
 ## Source correspondence
 
-* `main.tex`, Section 4 (lines 583–665):
-  Theorem 24 (`\label{base true distance}`), Example 25 (`\label{ejemplo extendido n=45}`),
-  Theorem 26 (`\label{teorema clasico}`), Example 27 (lines 624–632), Corollary 28
-  (`\label{bch cond suficiente true}`), Example 29 (lines 645–651), Example 30 (lines 653–657),
-  and Example 31 (lines 662–664).
+* `main.tex`, Section 4 (lines 583–644):
+  Theorem 24, Theorem 26, and Corollary 28.
 
 ## Formalization notes
 
-* **Theorem 26 (`\label{teorema clasico}`, lines 618–620)**: The compiled statement *"Let
+* **Theorem 26 (lines 618–620)**: The compiled statement *"Let
   $h, m \in \mathbb{N}$. A BCH code $C$ of length $n = q^m - 1$ and designed distance
   $\delta = q^h - 1$ over $\mathbb{F}_q$ satisfies that $d(C) = \Delta(C)$"* omits the narrow-sense
-  hypothesis $b = 1$ (and $1 \le h \le m$) from the cited theorem [6, Chapter 9, §2, Theorem 5] of
+  hypothesis $b = 1$ (and $h \le m$) from the cited theorem [6, Chapter 9, §2, Theorem 5] of
   MacWilliams and Sloane. For general starting exponents $b \in \mathbb{Z}_n$ (broad-sense BCH
   codes $B_q(\alpha, \delta, b)$, which are the paper's standing definition of BCH codes in
   Section 2, line 161), the claim fails: for $q = 2, m = 4, n = 15, h = 2, \delta = 3, b = 5$,
   $C = B_2(\alpha, 3, 5)$ has defining set
   $D_\alpha(C) = C_2(5) \cup C_2(6) = \{3, 5, 6, 9, 10, 12\}$, maximum BCH bound $\Delta(C) = 3$,
   and minimum distance $d(C) = 4 \neq 3$
-  (`Papers.«arxiv-2402.03965».bchCode_fifteen_three_five_maxBCHBound_ne_hammingMinDist`). The
+  (`Papers.arxiv_2402_03965.bchCode_fifteen_three_five_maxBCHBound_ne_hammingMinDist`). The
   narrow-sense theorem ($b = 1$) is formalized and proved in
-  `Papers.«arxiv-2402.03965».hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_pow_sub_one`. See
-  `README.md#formalization-notes`.
+  `Papers.arxiv_2402_03965.hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_pow_sub_one` and
+  `Papers.arxiv_2402_03965.hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_field_pow_sub_one`.
+  See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open TauCeti Finset Polynomial
 
@@ -185,24 +175,6 @@ theorem le_definingSetBCHBound_bchDefiningSet {q n : ℕ} [NeZero n] {δ : ℕ}
   simp only [hex, ↓reduceIte] at hsup
   omega
 
-/-- The indicator polynomial `indicatorPoly n S` over a commutative semiring is an idempotent for
-`hadamardMul n`. -/
-theorem hadamardMul_indicatorPoly_self {R : Type*} [CommSemiring R] {n : ℕ} [NeZero n]
-    (S : Finset (ZMod n)) :
-    hadamardMul n (indicatorPoly (R := R) n S) (indicatorPoly (R := R) n S) =
-      indicatorPoly (R := R) n S := by
-  ext k
-  rw [coeff_hadamardMul]
-  by_cases hkn : k < n
-  · simp only [hkn, ↓reduceIte]
-    let z : ZMod n := (k : ZMod n)
-    have hz : z.val = k := ZMod.val_natCast_of_lt hkn
-    rw [← hz, coeff_indicatorPoly_val]
-    split_ifs <;> simp
-  · simp only [hkn, ↓reduceIte]
-    exact (coeff_eq_zero_of_natDegree_lt
-      ((natDegree_indicatorPoly_lt S).trans_le (Nat.not_lt.mp hkn))).symm
-
 /-- For `(n : F) ≠ 0` and `IsPrimitiveRoot α n`, the inverse discrete Fourier transform of
 `indicatorPoly n (bchDefiningSet (Fintype.card F) δ b)ᶜ` has coefficients in `F`. -/
 theorem idftPoly_indicatorPoly_bchDefiningSet_compl_mem_range {F L : Type*} [Field F] [Fintype F]
@@ -219,6 +191,7 @@ theorem idftPoly_indicatorPoly_bchDefiningSet_compl_mem_range {F L : Type*} [Fie
 /-- The BCH code $B_q(\alpha, \delta, b)$ of length `n` over a finite field `F` with respect to
 `α : L`, designed distance `δ`, and starting exponent `b : ZMod n`, defined as
 `fourierCyclicCode F n α (indicatorPoly n (bchDefiningSet (Fintype.card F) δ b)ᶜ)`. -/
+@[expose, nolint defsWithUnderscore]
 def bchCode (F : Type*) [Field F] [Fintype F] {L : Type*} [Field L] [Algebra F L] (n : ℕ)
     [NeZero n] (α : L) (δ : ℕ) (b : ZMod n) : LinearCode F (Fin n) :=
   fourierCyclicCode F n α (indicatorPoly (R := L) n (bchDefiningSet (Fintype.card F) δ b)ᶜ)
@@ -278,13 +251,247 @@ theorem bchCode_isPermutationEquivalent {F L : Type*} [Field F] [Fintype F] [Fie
   exact fourierCyclicCode_isPermutationEquivalent hnL hα hα hα' (natDegree_indicatorPoly_lt _)
     (idftPoly_indicatorPoly_bchDefiningSet_compl_mem_range hn hα δ b)
 
+/-- For `IsPrimitiveRoot α n`, `codeDefiningSet α C = Finset.univ` if and only if `C = ⊥`. -/
+theorem codeDefiningSet_eq_univ_iff {F L : Type*} [Field F] [Field L] [Algebra F L] {n : ℕ}
+    [NeZero n] {α : L} (hα : IsPrimitiveRoot α n) (C : LinearCode F (Fin n)) :
+    codeDefiningSet α C = Finset.univ ↔ C = ⊥ := by
+  classical
+  constructor
+  · intro huniv
+    ext c
+    simp only [Submodule.mem_bot]
+    refine ⟨fun hc ↦ ?_, fun h0 ↦ h0 ▸ C.zero_mem⟩
+    by_contra hc0
+    have hp0 : (codewordToPoly c).map (algebraMap F L) ≠ 0 := by
+      intro hmap
+      apply hc0
+      have h0 : codewordToPoly c = 0 :=
+        (Polynomial.map_injective (algebraMap F L) (algebraMap F L).injective)
+          (by simpa using hmap)
+      ext i
+      have hci := congrArg (fun p : F[X] ↦ p.coeff (i : ℕ)) h0
+      simpa [coeff_codewordToPoly] using hci
+    have hdeg : ((codewordToPoly c).map (algebraMap F L)).natDegree < n := by
+      rw [Polynomial.natDegree_map_eq_of_injective (algebraMap F L).injective]
+      exact natDegree_codewordToPoly_lt c
+    let S : Finset L := Finset.univ.image fun z : ZMod n ↦ α ^ z.val
+    have hS_sub : S ⊆ ((codewordToPoly c).map (algebraMap F L)).roots.toFinset := by
+      intro x hx
+      obtain ⟨z, _, rfl⟩ := Finset.mem_image.mp hx
+      rw [Multiset.mem_toFinset, Polynomial.mem_roots hp0, Polynomial.IsRoot.def]
+      have hz : z ∈ codeDefiningSet α C := huniv ▸ Finset.mem_univ z
+      exact (mem_codeDefiningSet.mp hz) c hc
+    have hcard_S : S.card = n := by
+      rw [Finset.card_image_of_injective _ fun a b hab ↦
+        ZMod.val_injective n (hα.pow_inj a.val_lt b.val_lt hab),
+        Finset.card_univ, ZMod.card]
+    have hle := (Finset.card_le_card hS_sub).trans
+      ((Multiset.toFinset_card_le _).trans (Polynomial.card_roots' _))
+    omega
+  · rintro rfl
+    ext z
+    simp [mem_codeDefiningSet]
+
+/-- The Bose distance of a cyclic code `C : LinearCode F (Fin n)` over `L` (Section 2, line 161):
+the largest `δ ≤ n` such that `C = bchCode F n α' δ b'` for some primitive `n`-th root of unity
+`α' : L` and `b' : ZMod n`, or `0` if `C = ⊥` or `C` is not a BCH code. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def codeBoseDistance (L : Type*) [Field L] {F : Type*} [Field F] [Fintype F]
+    [Algebra F L] {n : ℕ} [NeZero n] (C : LinearCode F (Fin n)) : ℕ :=
+  if C = ⊥ then 0
+  else sSup {δ : ℕ | δ ≤ n ∧ ∃ α' : L, IsPrimitiveRoot α' n ∧
+    ∃ b' : ZMod n, C = bchCode F n α' δ b'}
+
+/-- Defining equation for `codeBoseDistance`. -/
+theorem codeBoseDistance_def (L : Type*) [Field L] {F : Type*} [Field F] [Fintype F]
+    [Algebra F L] {n : ℕ} [NeZero n] (C : LinearCode F (Fin n)) :
+    codeBoseDistance L C = if C = ⊥ then 0
+      else sSup {δ : ℕ | δ ≤ n ∧ ∃ α' : L, IsPrimitiveRoot α' n ∧
+        ∃ b' : ZMod n, C = bchCode F n α' δ b'} := rfl
+
+/-- For a cyclic code `C = cyclicCodeOfGenPoly n g` (`g ∣ X ^ n - 1`),
+`codeBoseDistance L C = boseDistance (Fintype.card F) (codeDefiningSet α C)`. -/
+theorem codeBoseDistance_eq_boseDistance {F L : Type*} [Field F] [Fintype F] [Field L]
+    [Algebra F L] {n : ℕ} [NeZero n] (hn : (n : F) ≠ 0) {α : L} (hα : IsPrimitiveRoot α n)
+    {g : F[X]} (hg : g ∣ X ^ n - 1) :
+    codeBoseDistance L (cyclicCodeOfGenPoly n g) =
+      boseDistance (Fintype.card F) (codeDefiningSet α (cyclicCodeOfGenPoly n g)) := by
+  set C := cyclicCodeOfGenPoly n g
+  by_cases hbot : C = ⊥
+  · have hDu : codeDefiningSet α C = Finset.univ :=
+      (codeDefiningSet_eq_univ_iff hα C).mpr hbot
+    rw [codeBoseDistance_def, boseDistance_def, hDu, hbot]
+    simp
+  · have hDu : codeDefiningSet α C ≠ Finset.univ := by
+      rwa [ne_eq, codeDefiningSet_eq_univ_iff hα C]
+    rw [codeBoseDistance_def, boseDistance_def]
+    simp only [hbot, hDu, ↓reduceIte]
+    set S : Set ℕ := {δ : ℕ | δ ≤ n ∧ ∃ α' : L, IsPrimitiveRoot α' n ∧
+      ∃ b' : ZMod n, C = bchCode F n α' δ b'}
+    have hiff : ∀ δ : ℕ, δ ∈ S ↔ δ ≤ n ∧ ∃ u : ZMod n, Nat.Coprime u.val n ∧ ∃ b : ZMod n,
+        (codeDefiningSet α C).image (u * ·) = bchDefiningSet (Fintype.card F) δ b := by
+      intro δ
+      constructor
+      · rintro ⟨hδn, α', hα', b', hCeq⟩
+        obtain ⟨k, hk, hα'k⟩ := hα'.eq_pow_of_pow_eq_one hα.pow_eq_one
+        have hk_cop : Nat.Coprime k n := (hα'.pow_iff_coprime (NeZero.pos n) k).mp (hα'k ▸ hα)
+        let u : ZMod n := (k : ZMod n)
+        have hu_val : u.val = k := ZMod.val_natCast_of_lt hk
+        refine ⟨hδn, u, hu_val ▸ hk_cop, b', ?_⟩
+        rw [← codeDefiningSet_of_pow_eq hα'.pow_eq_one (hu_val ▸ hk_cop) (hu_val ▸ hα'k) C,
+          hCeq, codeDefiningSet_bchCode hn hα' δ b']
+      · rintro ⟨hδn, u, hu, b, hEq⟩
+        let ua : (ZMod n)ˣ := ZMod.unitOfCoprime u.val hu
+        let m := (ua⁻¹ : (ZMod n)ˣ).val.val
+        have hm_cop : Nat.Coprime m n :=
+          (ZMod.isUnit_iff_coprime m n).mp (by
+            have : (m : ZMod n) = (ua⁻¹ : (ZMod n)ˣ) := by simp [m]
+            rw [this]; exact Units.isUnit _)
+        let α' : L := α ^ m
+        have hα' : IsPrimitiveRoot α' n := (hα.pow_iff_coprime (NeZero.pos n) m).mpr hm_cop
+        have hα'u : α' ^ u.val = α := by
+          dsimp [α']
+          rw [← pow_mul]
+          have hmod1 : (m * u.val) % n = 1 % n := by
+            have hm' : (m : ZMod n) = ((ua⁻¹ : (ZMod n)ˣ) : ZMod n) := by simp [m]
+            have hu' : (u.val : ZMod n) = (ua : ZMod n) := by simp [ua]
+            have hmul1 : ((m * u.val : ℕ) : ZMod n) = ((1 : ℕ) : ZMod n) := by
+              push_cast; rw [hm', hu', ← Units.val_mul, inv_mul_cancel, Units.val_one]
+            have hval := congrArg ZMod.val hmul1
+            rwa [ZMod.val_natCast, ZMod.val_natCast] at hval
+          conv_lhs => rw [← Nat.mod_add_div (m * u.val) n, pow_add, pow_mul, hα.pow_eq_one,
+            one_pow, mul_one, hmod1]
+          conv_rhs => rw [← pow_one α, ← Nat.mod_add_div 1 n, pow_add, pow_mul, hα.pow_eq_one,
+            one_pow, mul_one]
+        have hdef_eq : codeDefiningSet α' C = bchDefiningSet (Fintype.card F) δ b := by
+          rw [codeDefiningSet_of_pow_eq hα'.pow_eq_one hu hα'u C, hEq]
+        refine ⟨hδn, α', hα', b, ?_⟩
+        ext c
+        rw [show C = cyclicCodeOfGenPoly n g from rfl,
+          mem_cyclicCodeOfGenPoly_iff_codeDefiningSet_subset hα' hg, hdef_eq,
+          ← mem_bchCode_iff hn hα']
+    refine le_antisymm ?_ ?_
+    · refine csSup_le' fun δ hδ ↦ ?_
+      obtain ⟨hδn, hex⟩ := (hiff δ).mp hδ
+      have hle := Finset.le_sup (f := fun δ ↦
+        if ∃ u : ZMod n, Nat.Coprime u.val n ∧ ∃ b : ZMod n,
+            (codeDefiningSet α C).image (u * ·) = bchDefiningSet (Fintype.card F) δ b
+        then δ else 0) (Finset.mem_range.mpr (Nat.lt_succ_of_le hδn))
+      simpa [hex] using hle
+    · refine Finset.sup_le fun δ hδ ↦ ?_
+      split_ifs with hex
+      · have hδS : δ ∈ S := (hiff δ).mpr ⟨Nat.lt_succ_iff.mp (Finset.mem_range.mp hδ), hex⟩
+        exact le_csSup ⟨n, fun d hd ↦ hd.1⟩ hδS
+      · exact Nat.zero_le _
+
+/-- `codeBoseDistance L C ≤ maxBCHBound L C` for any cyclic code `C = cyclicCodeOfGenPoly n g`. -/
+theorem codeBoseDistance_le_maxBCHBound {F L : Type*} [Field F] [Fintype F] [Field L]
+    [Algebra F L] {n : ℕ} [NeZero n] (hn : (n : F) ≠ 0) {α : L} (hα : IsPrimitiveRoot α n)
+    {g : F[X]} (hg : g ∣ X ^ n - 1) :
+    codeBoseDistance L (cyclicCodeOfGenPoly n g) ≤ maxBCHBound L (cyclicCodeOfGenPoly n g) := by
+  set C := cyclicCodeOfGenPoly n g
+  by_cases hbot : C = ⊥
+  · rw [codeBoseDistance_def]; simp only [hbot, ↓reduceIte]; exact Nat.zero_le _
+  · have hDu : codeDefiningSet α C ≠ Finset.univ := by
+      rwa [ne_eq, codeDefiningSet_eq_univ_iff hα C]
+    rw [codeBoseDistance_eq_boseDistance hn hα hg, maxBCHBound_eq_sup_coprimeCosetReps hn hα]
+    exact boseDistance_le_definingSetBCHBound_of_coprime (coprime_card_of_natCast_ne_zero hn)
+      (isUnionOfCyclotomicCosets_codeDefiningSet hα.pow_eq_one C) hDu
+
+/-- Concrete code-level verification of **Example 2** (`n = 21`, `C = bchCode (ZMod 2) 21 α 4 6`):
+`codeBoseDistance L C = 4`, `maxBCHBound L C = 5`, and `codeBoseDistance L C < maxBCHBound L C`. -/
+theorem example_two_n21_code_bose_lt_bch {L : Type*} [Field L] [Algebra (ZMod 2) L] {α : L}
+    (hα : IsPrimitiveRoot α 21) :
+    let C := bchCode (ZMod 2) 21 α 4 6
+    codeBoseDistance L C = 4 ∧
+    maxBCHBound L C = 5 ∧
+    codeBoseDistance L C < maxBCHBound L C := by
+  intro C
+  have hn : ((21 : ℕ) : ZMod 2) ≠ 0 := by decide
+  have hbose_set : boseDistance 2 (bchDefiningSet 2 4 (6 : ZMod 21)) = 4 :=
+    example_two_n21_bose_lt_bch.2.2.2.1
+  have hbch1 : definingSetBCHBound (bchDefiningSet 2 4 (6 : ZMod 21)) = 5 :=
+    example_two_n21_bose_lt_bch.2.2.2.2.1
+  have hbch5 : definingSetBCHBound ((bchDefiningSet 2 4 (6 : ZMod 21)).image ((5 : ZMod 21) * ·)) =
+      5 := example_two_n21_bose_lt_bch.2.2.2.2.2
+  have hcode_bose : codeBoseDistance L C = 4 := by
+    dsimp [C]
+    rw [bchCode_def, fourierCyclicCode_def, cyclicCodeOfPoly_def,
+      codeBoseDistance_eq_boseDistance hn hα (mPoly_dvd_X_pow_sub_one 21 _),
+      ← cyclicCodeOfPoly_def, ← fourierCyclicCode_def, ← bchCode_def,
+      codeDefiningSet_bchCode hn hα 4 6, ZMod.card 2, hbose_set]
+  have hcode_max : maxBCHBound L C = 5 := by
+    dsimp [C]
+    rw [maxBCHBound_eq_sup_coprimeCosetReps hn hα, codeDefiningSet_bchCode hn hα 4 6, ZMod.card 2,
+      example_two_n21_bose_lt_bch.1]
+    simp [hbch1, hbch5]
+  exact ⟨hcode_bose, hcode_max, by omega⟩
+
+/-- Subcode inclusion `fourierCyclicCode F n α f ≤ bchCode F n α δ b` from defining-set
+containment `bchDefiningSet (Fintype.card F) δ b ⊆ (polySupportZMod n f)ᶜ`. -/
+theorem fourierCyclicCode_le_bchCode {F L : Type*} [Field F] [Fintype F] [Field L] [Algebra F L]
+    {n : ℕ} [NeZero n] (hn : (n : F) ≠ 0) {α : L} (hα : IsPrimitiveRoot α n) {f : L[X]}
+    (hf_deg : f.natDegree < n)
+    (hmem : idftPoly n α f ∈ Set.range (Polynomial.map (algebraMap F L)))
+    {δ : ℕ} {b : ZMod n}
+    (hsub : bchDefiningSet (Fintype.card F) δ b ⊆ (polySupportZMod n f)ᶜ) :
+    fourierCyclicCode F n α f ≤ bchCode F n α δ b := by
+  have hnL : (n : L) ≠ 0 := by
+    rw [← map_natCast (algebraMap F L) n]; exact (map_ne_zero (algebraMap F L)).mpr hn
+  intro c hc
+  rw [mem_bchCode_iff hn hα]
+  rw [fourierCyclicCode_def, cyclicCodeOfPoly_def,
+    mem_cyclicCodeOfGenPoly_iff_codeDefiningSet_subset hα (mPoly_dvd_X_pow_sub_one n _),
+    ← cyclicCodeOfPoly_def, ← fourierCyclicCode_def,
+    codeDefiningSet_fourierCyclicCode hnL hα hf_deg hmem] at hc
+  exact hsub.trans hc
+
+/-- Squeeze criterion for BCH codes: if a nontrivial subcode `C₀ ≤ bchCode F n α δ b` has
+minimum distance `δ` (`1 ≤ δ` and `bchDefiningSet |F| δ b ≠ Finset.univ`), then
+`d(bchCode F n α δ b) = Δ(bchCode F n α δ b) = δ`. -/
+theorem bchCode_hammingMinDist_eq_maxBCHBound_of_subcode {F L : Type*} [Field F] [Fintype F]
+    [DecidableEq F] [Field L] [Algebra F L] {n : ℕ} [NeZero n] (hn : (n : F) ≠ 0) {α : L}
+    (hα : IsPrimitiveRoot α n) {δ : ℕ} {b : ZMod n} {C₀ : LinearCode F (Fin n)}
+    (hbot : C₀ ≠ ⊥) (hle : C₀ ≤ bchCode F n α δ b)
+    (hmin₀ : (C₀ : Set (Fin n → F)).hammingMinDist = δ) (hδ : 1 ≤ δ)
+    (hne : bchDefiningSet (Fintype.card F) δ b ≠ Finset.univ) :
+    let C := bchCode F n α δ b
+    (C : Set (Fin n → F)).hammingMinDist = maxBCHBound L C ∧ maxBCHBound L C = δ := by
+  intro C
+  have hnL : (n : L) ≠ 0 := by
+    rw [← map_natCast (algebraMap F L) n]; exact (map_ne_zero (algebraMap F L)).mpr hn
+  have hδ_le_bch : δ ≤ definingSetBCHBound (bchDefiningSet (Fintype.card F) δ b) :=
+    le_definingSetBCHBound_bchDefiningSet hδ hne
+  have hbdd : BddAbove {d : ℕ | ∃ γ : L, IsPrimitiveRoot γ n ∧
+      d = definingSetBCHBound (codeDefiningSet γ C)} :=
+    ⟨n, by
+      rintro d ⟨γ, _, rfl⟩
+      rw [definingSetBCHBound_def]
+      split_ifs
+      · exact Nat.zero_le _
+      · exact Finset.sup_le fun m hm ↦ by
+          split_ifs <;> [exact Finset.mem_range.mp hm; exact Nat.zero_le _]⟩
+  have hδ_le_max : δ ≤ maxBCHBound L C := by
+    rw [maxBCHBound_def]
+    refine hδ_le_bch.trans (le_csSup hbdd ⟨α, hα, ?_⟩)
+    dsimp [C]; rw [codeDefiningSet_bchCode hn hα δ b]
+  have hmax_le_min : maxBCHBound L C ≤ (C : Set (Fin n → F)).hammingMinDist := by
+    have hmax_eq : maxBCHBound L C = codeApparentDist L C := by
+      dsimp [C]; rw [bchCode_def, fourierCyclicCode_def, cyclicCodeOfPoly_def]
+      exact maxBCHBound_eq_codeApparentDist L (mPoly_dvd_X_pow_sub_one n _)
+    rw [hmax_eq]
+    exact codeApparentDist_le_hammingMinDist L hnL C
+  have hmin_le_δ : (C : Set (Fin n → F)).hammingMinDist ≤ δ :=
+    (hammingMinDist_le_of_le hbot hle).trans_eq hmin₀
+  exact ⟨by omega, by omega⟩
+
 end BCHCode
 
 /-! ### Theorem 24 and Corollary 28 -/
 
 noncomputable section Theorem24AndCorollary28
 
-/-- **Theorem 24** (`\label{base true distance}`): for finite field `F` and intermediate field
+/-- **Theorem 24**: for finite field `F` and intermediate field
 `K` inside `L` (`(n : F) ≠ 0`), let `g ∈ K[X]` be a divisor of `X ^ n - 1` with `g.natDegree < n`.
 If `idftPoly n β (polyModXn n (X ^ k * g.map (algebraMap K L)))` has coefficients in `F` for some
 `k : ℕ` and `IsPrimitiveRoot β n`, then setting `δ := n - g.natDegree` and
@@ -437,7 +644,7 @@ theorem bchCode_hammingMinDist_eq_maxBCHBound_of_idftPoly_mem_range {F K L : Typ
   rw [mem_optimalRoots]
   exact ⟨hα, by omega⟩
 
-/-- **Corollary 28** (`\label{bch cond suficiente true}`): for finite fields `F`, `K` inside `L`
+/-- **Corollary 28**: for finite fields `F`, `K` inside `L`
 (`(n : F) ≠ 0`, `IsPrimitiveRoot α n`), if `h ∈ K[X]` is a monic divisor of `X ^ n - 1` with
 `0 < h.natDegree`,
 `polyDefiningSet n α (h.map (algebraMap K L)) = cyclotomicCoset (Fintype.card K) j`,
@@ -601,7 +808,7 @@ theorem exists_bchCode_hammingMinDist_eq_maxBCHBound_of_gcd_dvd {F K L : Type*} 
 
 end Theorem24AndCorollary28
 
-/-! ### Theorem 26 (`\label{teorema clasico}`): repaired narrow-sense theorem and counterexample -/
+/-! ### Theorem 26: repaired narrow-sense theorem and counterexample -/
 
 noncomputable section ClassicalTheorem26
 
@@ -655,18 +862,18 @@ theorem sum_pow_erase_zero_eq_zero_of_sub_closed {L : Type*} [Field L] [Decidabl
     zero_pow (by omega), zero_add] at hsum_S
   exact hsum_S
 
-/-- **Theorem 26** (`\label{teorema clasico}`), repaired narrow-sense classical theorem:
+/-- **Theorem 26**, repaired narrow-sense classical theorem:
 let `F` and `L` be finite fields with `[Algebra F L]`, `(n : F) ≠ 0`, `IsPrimitiveRoot α n`, and
 `n = Fintype.card L - 1` (i.e. $n = q^m - 1$ where $|L| = q^m$). For any $F$-subspace (or additive
-subgroup) $V : \mathrm{AddSubgroup}\,L$ with $\delta := \mathrm{Fintype.card}\,V - 1 \ge 2$ (e.g.
-$|V| = q^h$ with $1 \le h < m$, $\delta = q^h - 1$), the narrow-sense BCH code
+subgroup) $V : \mathrm{AddSubgroup}\,L$ with $1 \le \delta := \mathrm{Fintype.card}\,V - 1 \le n$
+(e.g. $|V| = q^h$ with $1 \le h \le m$, $\delta = q^h - 1$), the narrow-sense BCH code
 $C = B_q(\alpha, \delta, 1) = \mathrm{bchCode}\,F\,n\,\alpha\,\delta\,1$ satisfies
 `(C : Set (Fin n → F)).hammingMinDist = maxBCHBound L C` and `maxBCHBound L C = δ`. -/
 theorem hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_pow_sub_one {F L : Type*} [Field F]
     [Fintype F] [DecidableEq F] [Field L] [Fintype L] [Algebra F L] {n : ℕ}
     [NeZero n] (hn : (n : F) ≠ 0) {α : L} (hα : IsPrimitiveRoot α n)
     (hcard_L : Fintype.card L = n + 1) (V : AddSubgroup L) [Fintype V]
-    (hδ_ge : 2 ≤ Fintype.card V - 1) (hδ_lt : Fintype.card V - 1 < n) :
+    (hδ_ge : 1 ≤ Fintype.card V - 1) (hδ_le : Fintype.card V - 1 ≤ n) :
     let δ := Fintype.card V - 1
     let C := bchCode F n α δ 1
     (C : Set (Fin n → F)).hammingMinDist = maxBCHBound L C ∧
@@ -790,7 +997,122 @@ theorem hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_pow_sub_one {F L : Typ
     exact maxBCHBound_eq_codeApparentDist L (mPoly_dvd_X_pow_sub_one n _)
   exact ⟨by omega, by omega⟩
 
-/-- **Counterexample to broad-sense Theorem 26 (`\label{teorema clasico}`)** for $b \neq 1$:
+/-- Companion **Theorem 26**: for finite fields `F` and `L` with
+`|L| = |F| ^ m`, length `n = |F| ^ m - 1` (`(n : F) ≠ 0`, `IsPrimitiveRoot α n`), and `h ≤ m`,
+the narrow-sense BCH code `C = bchCode F n α (|F| ^ h - 1) 1` satisfies
+`(C : Set (Fin n → F)).hammingMinDist = maxBCHBound L C` (and `maxBCHBound L C = |F| ^ h - 1`
+when `1 ≤ h`). -/
+theorem hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_field_pow_sub_one {F L : Type*} [Field F]
+    [Fintype F] [DecidableEq F] [Field L] [Fintype L] [Algebra F L] {h m n : ℕ} [NeZero n]
+    (hm : h ≤ m) (hcard_L : Fintype.card L = (Fintype.card F) ^ m)
+    (hn_eq : n = (Fintype.card F) ^ m - 1) (hn : (n : F) ≠ 0) {α : L}
+    (hα : IsPrimitiveRoot α n) :
+    let δ := (Fintype.card F) ^ h - 1
+    let C := bchCode F n α δ 1
+    (C : Set (Fin n → F)).hammingMinDist = maxBCHBound L C ∧
+    (1 ≤ h → maxBCHBound L C = δ) := by
+  classical
+  intro δ C
+  have hq_gt1 : 1 < Fintype.card F := Fintype.one_lt_card
+  have hn_pos : 0 < n := NeZero.pos n
+  have hm_pos : 1 ≤ m := by
+    by_contra hm0
+    have hm_zero : m = 0 := by omega
+    subst hm_zero
+    simp at hn_eq
+    omega
+  have hpow_m_ge1 : 1 ≤ (Fintype.card F) ^ m := Nat.one_le_pow m _ (by omega)
+  have hcard_L' : Fintype.card L = n + 1 := by omega
+  rcases Nat.eq_zero_or_pos h with rfl | hh1
+  · have hδ0 : δ = 0 := by simp [δ]
+    have hnL : (n : L) ≠ 0 := by
+      rw [← map_natCast (algebraMap F L) n]; exact (map_ne_zero (algebraMap F L)).mpr hn
+    have hdef_empty : codeDefiningSet α C = ∅ := by
+      dsimp [C]; rw [codeDefiningSet_bchCode hn hα, hδ0, bchDefiningSet_def]; simp
+    have hmem_all : ∀ c : Fin n → F, c ∈ C := fun c ↦ by
+      dsimp [C]; rw [mem_bchCode_iff hn hα, hδ0, bchDefiningSet_def]; simp
+    have hdef_all : ∀ β : L, IsPrimitiveRoot β n → codeDefiningSet β C = ∅ := fun β hβ ↦ by
+      ext z
+      simp only [Finset.notMem_empty, iff_false, mem_codeDefiningSet, not_forall]
+      let e₀ : Fin n → F := fun j ↦ if (j : ℕ) = 0 then 1 else 0
+      refine ⟨e₀, hmem_all e₀, ?_⟩
+      have he₀_poly : codewordToPoly e₀ = 1 := by
+        ext k
+        by_cases hk0 : k = 0
+        · subst hk0
+          rw [coeff_codewordToPoly e₀ ⟨0, hn_pos⟩, Polynomial.coeff_one]
+        · by_cases hkn : k < n
+          · rw [coeff_codewordToPoly e₀ ⟨k, hkn⟩, Polynomial.coeff_one]
+          · rw [coeff_eq_zero_of_natDegree_lt
+              ((natDegree_codewordToPoly_lt e₀).trans_le (Nat.not_lt.mp hkn)),
+              Polynomial.coeff_one]
+            simp [hk0]
+      simp [he₀_poly]
+    have hbch_empty : definingSetBCHBound (∅ : Finset (ZMod n)) = 1 :=
+      definingSetBCHBound_eq_of_run hn_pos 0 0
+        ⟨Finset.notMem_empty 0, fun _ hj ↦ by simp at hj,
+          fun _ hb ↦ absurd hb (Finset.notMem_empty _)⟩
+    have hmax1 : maxBCHBound L C = 1 := by
+      rw [maxBCHBound_def]
+      have hset : {d : ℕ | ∃ β : L, IsPrimitiveRoot β n ∧
+          d = definingSetBCHBound (codeDefiningSet β C)} = {1} := by
+        ext d
+        refine ⟨?_, fun hd ↦ ⟨α, hα, by rw [hd, hdef_all α hα, hbch_empty]⟩⟩
+        rintro ⟨β, hβ, rfl⟩
+        rw [hdef_all β hβ, hbch_empty]
+        rfl
+      rw [hset, csSup_singleton]
+    have h1_le_min : 1 ≤ (C : Set (Fin n → F)).hammingMinDist := by
+      have hmax_eq : maxBCHBound L C = codeApparentDist L C := by
+        dsimp [C]; rw [bchCode_def, fourierCyclicCode_def, cyclicCodeOfPoly_def]
+        exact maxBCHBound_eq_codeApparentDist L (mPoly_dvd_X_pow_sub_one n _)
+      rw [← hmax1, hmax_eq]
+      exact codeApparentDist_le_hammingMinDist L hnL C
+    have hmin_le_1 : (C : Set (Fin n → F)).hammingMinDist ≤ 1 := by
+      let e₀ : Fin n → F := fun j ↦ if (j : ℕ) = 0 then 1 else 0
+      have he₀_ne : e₀ ≠ 0 := fun h0 ↦ by
+        have := congrFun h0 ⟨0, hn_pos⟩
+        simp [e₀] at this
+      have he₀_norm : hammingNorm e₀ = 1 := by
+        rw [hammingNorm]
+        have hf : Finset.univ.filter (fun j : Fin n ↦ e₀ j ≠ 0) = {⟨0, hn_pos⟩} := by
+          ext j
+          rw [Finset.mem_filter, Finset.mem_singleton]
+          refine ⟨fun h ↦ Fin.ext ?_, fun h ↦ ⟨Finset.mem_univ _, by simp [h, e₀]⟩⟩
+          by_contra hne
+          have hne0 : (j : ℕ) ≠ 0 := hne
+          exact h.2 (ite_eq_right_iff.mpr fun hj ↦ absurd hj hne0)
+        rw [hf, Finset.card_singleton]
+      rw [← he₀_norm]
+      exact Set.hammingMinDist_le_hammingNorm C.zero_mem (hmem_all e₀) he₀_ne
+    exact ⟨by omega, fun h1 ↦ by omega⟩
+  · have hpow_card : Fintype.card L = (Fintype.card F) ^ Module.finrank F L :=
+      Module.card_eq_pow_finrank
+    have hm_eq : Module.finrank F L = m :=
+      Nat.pow_right_injective hq_gt1 (hpow_card.symm.trans hcard_L)
+    have hh_le : h ≤ Module.finrank F L := hm_eq ▸ hm
+    let B := Module.finBasis F L
+    let emb : Fin h → Fin (Module.finrank F L) := fun i ↦ ⟨i.1, lt_of_lt_of_le i.2 hh_le⟩
+    have hemb : Function.Injective emb := fun a b hab ↦ Fin.ext (Fin.mk.inj hab)
+    let f : Fin h → L := B ∘ emb
+    have hf_lin : LinearIndependent F f := B.linearIndependent.comp emb hemb
+    let V : Submodule F L := Submodule.span F (Set.range f)
+    have hV_dim : Module.finrank F V = h := by
+      rw [finrank_span_eq_card hf_lin, Fintype.card_fin]
+    have hV_card : Fintype.card V = (Fintype.card F) ^ h := by
+      rw [Module.card_eq_pow_finrank (K := F) (V := V), hV_dim]
+    have hV_add_card : Fintype.card V.toAddSubgroup = (Fintype.card F) ^ h := hV_card
+    have hpow_ge2 : 2 ≤ (Fintype.card F) ^ h :=
+      (show 2 ≤ Fintype.card F from hq_gt1).trans (Nat.le_self_pow hh1.ne' _)
+    have hpow_le : (Fintype.card F) ^ h ≤ (Fintype.card F) ^ m :=
+      Nat.pow_le_pow_right (by omega) hm
+    have hres := hammingMinDist_eq_maxBCHBound_narrowSense_bchCode_pow_sub_one hn hα hcard_L'
+      V.toAddSubgroup (by rw [hV_add_card]; omega) (by rw [hV_add_card]; omega)
+    dsimp only at hres
+    rw [hV_add_card] at hres
+    exact ⟨hres.1, fun _ ↦ hres.2⟩
+
+/-- **Counterexample to broad-sense Theorem 26** for $b \neq 1$:
 for $q = 2$, $m = 4$ ($n = 2^4 - 1 = 15$), $h = 2$ ($\delta = 2^2 - 1 = 3$), and
 $b = 5 \in \mathrm{ZMod}\,15$, for any extension field `L` of `ZMod 2` containing a primitive 15-th
 root of unity `α`, the broad-sense BCH code `C = bchCode (ZMod 2) 15 α 3 5` ($B_2(\alpha, 3, 5)$)
@@ -1102,147 +1424,4 @@ theorem bchCode_fifteen_three_five_maxBCHBound_ne_hammingMinDist {L : Type*} [Fi
 
 end ClassicalTheorem26
 
-/-! ### Concrete Examples 25, 27, 29, 30, and 31 -/
-
-section ConcreteBCHExamples
-
-/-- **Example 25** (`\label{ejemplo extendido n=45}`): for $q = 2, n = 45$,
-$T = C_2(1) \cup C_2(3) = \mathrm{bchDefiningSet}\,2\,5\,1$ gives $B_2(\beta, 5, 1)$ of dimension
-$29$ with $\mathrm{BCH}(T) = \mathrm{BCH}(7 \cdot T) = 5$, and
-$T' = C_2(1) \cup C_2(9) = \mathrm{bchDefiningSet}\,2\,5\,16$ gives $B_2(\beta, 5, 16)$ of
-dimension $29$ with $\mathrm{BCH}(T') = \mathrm{BCH}(7 \cdot T') = 5$. -/
-theorem example_twenty_five_n45 :
-    let T := bchDefiningSet 2 5 (1 : ZMod 45)
-    let T' := bchDefiningSet 2 5 (16 : ZMod 45)
-    T = cyclotomicCoset 2 1 ∪ cyclotomicCoset 2 3 ∧
-    45 - T.card = 29 ∧
-    definingSetBCHBound T = 5 ∧
-    definingSetBCHBound (T.image ((7 : ZMod 45) * ·)) = 5 ∧
-    T' = cyclotomicCoset 2 1 ∪ cyclotomicCoset 2 9 ∧
-    45 - T'.card = 29 ∧
-    definingSetBCHBound T' = 5 ∧
-    definingSetBCHBound (T'.image ((7 : ZMod 45) * ·)) = 5 := by
-  dsimp only
-  have hc12 : ∀ a : ZMod 45,
-      cyclotomicCoset 2 a = (Finset.range 12).image fun k ↦ (2 : ZMod 45) ^ k * a :=
-    cyclotomicCoset_eq_image_range (by decide) (by decide)
-  simp only [bchDefiningSet_def, hc12]
-  exact ⟨by decide, by decide,
-    definingSetBCHBound_eq_of_run (by decide) 0 1 (by decide),
-    definingSetBCHBound_eq_of_run (by decide) 0 41 (by decide),
-    by decide, by decide,
-    definingSetBCHBound_eq_of_run (by decide) 0 16 (by decide),
-    definingSetBCHBound_eq_of_run (by decide) 0 26 (by decide)⟩
-
-/-- **Example 27** (lines 624–632): for $q = 2, n = 15$ and
-$g = g_3 = X^{11} + X^8 + X^7 + X^5 + X^3 + X^2 + X + 1$:
-* $\mathrm{supp}(g) = \{0, 1, 2, 3, 5, 7, 8, 11\}$ has $d^*(g) = 4$ and is not a union of
-  $2$-cyclotomic cosets ($C_2(7) \not\subseteq \mathrm{supp}(g)$);
-* $\mathrm{supp}(\overline{X g}) = \{1, 2, 3, 4, 6, 8, 9, 12\}$ has cardinality $8$, is a union of
-  $2$-cyclotomic cosets, and its complement $D = C_2(0) \cup C_2(5) \cup C_2(7)$ is not a BCH
-  defining set;
-* replacing $0$'s by $1$'s on $C_2(5) = \{5, 10\}$ yields
-  $\mathrm{supp}(\varepsilon) = \{1, 2, 3, 4, 5, 6, 8, 9, 10, 12\} =
-  (\mathrm{bchDefiningSet}\,2\,4\,13)ᶜ$, giving the BCH code $B_2(\alpha, 4, 13)$ of dimension $10$
-  with $d = \Delta = \delta = 4$. -/
-theorem example_twenty_seven_n15 :
-    let Sg : Finset (ZMod 15) := {0, 1, 2, 3, 5, 7, 8, 11}
-    let Sxg : Finset (ZMod 15) := {1, 2, 3, 4, 6, 8, 9, 12}
-    let Sε : Finset (ZMod 15) := {1, 2, 3, 4, 5, 6, 8, 9, 10, 12}
-    supportApparentDist Sg = 4 ∧
-    ¬ (cyclotomicCoset 2 (7 : ZMod 15) ⊆ Sg) ∧
-    Sg.image (· + (1 : ZMod 15)) = Sxg ∧
-    IsUnionOfCyclotomicCosets 2 Sxg ∧
-    Sxg.card = 8 ∧
-    supportApparentDist Sxg = 4 ∧
-    boseDistance 2 Sxgᶜ = 0 ∧
-    Sεᶜ = bchDefiningSet 2 4 (13 : ZMod 15) ∧
-    Sε.card = 10 ∧
-    supportApparentDist Sε = 4 := by
-  dsimp only
-  rw [isUnionOfCyclotomicCosets_def]
-  decide
-
-/-- **Example 29** (lines 645–651): for $q = 2, n = 15$, the dimensional-extended BCH codes
-$B_2(\alpha, 2, 0)$ (dimension $14$), $B_2(\alpha, 2, 3t)$ for $t = 1, 2, 3$ (dimension $11$),
-$B_2(\alpha, 4, 13)$ (dimension $10$), $B_2(\alpha, 4, 0)$ (dimension $10$), and
-$B_2(\alpha, 5, 11)$ have maximum BCH bound equal to $\delta \in \{2, 4, 5\}$. -/
-theorem example_twenty_nine_n15 :
-    let B2_0 := bchDefiningSet 2 2 (0 : ZMod 15)
-    let B2_3 := bchDefiningSet 2 2 (3 : ZMod 15)
-    let B2_6 := bchDefiningSet 2 2 (6 : ZMod 15)
-    let B2_9 := bchDefiningSet 2 2 (9 : ZMod 15)
-    let B4_13 := bchDefiningSet 2 4 (13 : ZMod 15)
-    let B4_0 := bchDefiningSet 2 4 (0 : ZMod 15)
-    let B5_11 := bchDefiningSet 2 5 (11 : ZMod 15)
-    15 - B2_0.card = 14 ∧ definingSetBCHBound B2_0 = 2 ∧
-    15 - B2_3.card = 11 ∧ definingSetBCHBound B2_3 = 2 ∧
-    15 - B2_6.card = 11 ∧ definingSetBCHBound B2_6 = 2 ∧
-    15 - B2_9.card = 11 ∧ definingSetBCHBound B2_9 = 2 ∧
-    15 - B4_13.card = 10 ∧ definingSetBCHBound B4_13 = 4 ∧
-    15 - B4_0.card = 10 ∧ definingSetBCHBound B4_0 = 4 ∧
-    definingSetBCHBound B5_11 = 5 := by
-  dsimp only
-  rw [definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl,
-    definingSetBCHBound_eq_supportApparentDist_compl]
-  decide
-
-/-- **Example 30** (lines 653–657): for $q = 2, n = 21$, the dimensional-extended BCH codes
-$B_2(\alpha, 2, 0)$ (dimension $20$, $\Delta = 2$), $B_2(\alpha, 3, 19)$ and $B_2(\alpha, 3, 1)$
-(dimension $15$, $\Delta = 3$), $B_2(\alpha, 3, 12)$ and $B_2(\alpha, 3, 15)$ (dimension $12$,
-$\Delta = 3$), $B_2(\alpha, 6, 17)$ and $B_2(\alpha, 6, 0)$ (dimension $11$, $\Delta = 6$), and
-$B_2(\alpha, 5, 17)$ from $h_1 h_3 h_5 h_6$ (dimension $10$, $\Delta = 5$) all satisfy
-$\mathrm{BCH} = \delta$. -/
-theorem example_thirty_n21 :
-    let B2_0 := bchDefiningSet 2 2 (0 : ZMod 21)
-    let B3_19 := bchDefiningSet 2 3 (19 : ZMod 21)
-    let B3_12 := bchDefiningSet 2 3 (12 : ZMod 21)
-    let B3_15 := bchDefiningSet 2 3 (15 : ZMod 21)
-    let B3_1 := bchDefiningSet 2 3 (1 : ZMod 21)
-    let B6_17 := bchDefiningSet 2 6 (17 : ZMod 21)
-    let B6_0 := bchDefiningSet 2 6 (0 : ZMod 21)
-    let B5_17 := bchDefiningSet 2 5 (17 : ZMod 21)
-    21 - B2_0.card = 20 ∧ definingSetBCHBound B2_0 = 2 ∧
-    21 - B3_19.card = 15 ∧ definingSetBCHBound B3_19 = 3 ∧
-    21 - B3_12.card = 12 ∧ definingSetBCHBound B3_12 = 3 ∧
-    21 - B3_15.card = 12 ∧ definingSetBCHBound B3_15 = 3 ∧
-    21 - B3_1.card = 15 ∧ definingSetBCHBound B3_1 = 3 ∧
-    21 - B6_17.card = 11 ∧ definingSetBCHBound B6_17 = 6 ∧
-    21 - B6_0.card = 11 ∧ definingSetBCHBound B6_0 = 6 ∧
-    B5_17 = cyclotomicCoset 2 5 ∪ cyclotomicCoset 2 9 ∧
-    definingSetBCHBound B5_17 = 5 := by
-  dsimp only
-  have hc6 : ∀ a : ZMod 21,
-      cyclotomicCoset 2 a = (Finset.range 6).image fun k ↦ (2 : ZMod 21) ^ k * a :=
-    cyclotomicCoset_eq_image_range (by decide) (by decide)
-  simp only [bchDefiningSet_def, hc6, definingSetBCHBound_eq_supportApparentDist_compl]
-  decide
-
-/-- **Example 31** (lines 662–664): for $q = 2, n = 33$, $T = C_2(1) =
-\mathrm{bchDefiningSet}\,2\,3\,31$ determines the binary BCH code $B_2(\alpha, 3, 31)$ of length
-$33$, dimension $23$, and $\mathrm{BCH}(T) = \mathrm{BCH}(5 \cdot T) = 3$. -/
-theorem example_thirty_one_n33 :
-    let T := bchDefiningSet 2 3 (31 : ZMod 33)
-    coprimeCosetReps 2 33 = {1, 5} ∧
-    T = cyclotomicCoset 2 (1 : ZMod 33) ∧
-    33 - T.card = 23 ∧
-    definingSetBCHBound T = 3 ∧
-    definingSetBCHBound (T.image ((5 : ZMod 33) * ·)) = 3 := by
-  dsimp only
-  have hc10 : ∀ a : ZMod 33,
-      cyclotomicCoset 2 a = (Finset.range 10).image fun k ↦ (2 : ZMod 33) ^ k * a :=
-    cyclotomicCoset_eq_image_range (by decide) (by decide)
-  simp only [bchDefiningSet_def, hc10]
-  exact ⟨by decide, by decide, by decide,
-    definingSetBCHBound_eq_of_run (by decide) 0 31 (by decide),
-    definingSetBCHBound_eq_of_run (by decide) 0 13 (by decide)⟩
-
-end ConcreteBCHExamples
-
 end Papers.arxiv_2402_03965
-

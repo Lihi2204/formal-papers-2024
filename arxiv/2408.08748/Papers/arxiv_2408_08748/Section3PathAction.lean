@@ -31,11 +31,11 @@ import Mathlib.Topology.Order.Compact
 This module formalizes the first half of Section 3 (`main.tex`, lines 467–633) of
 K. D. Joseph and P. A. Dinesh (`arXiv:2408.08748`):
 
-1. **Parabolic regularization and level-set reduction (`\label{e3.1}`–`\label{e3.4}`,
+1. **Parabolic regularization and level-set reduction (Eqs. (3.1)–(3.4),
    lines 490–550, 691–733, 776–783)**: Parabolic system (3.1), level set
    `σ + (-1)^j k u = c` (`σ = (-1)^{j+1} k u + c`), and exact reduction to shifted and unshifted
    inviscid/viscous Burgers equations via `v = u - (-1)^{j+1} k`.
-2. **Quarter-plane path action (`\label{e3.5}`–`\label{e3.10}`, lines 551–633)**: Explicit path
+2. **Quarter-plane path action (Eqs. (3.5)–(3.10), lines 551–633)**: Explicit path
    functional `J(β)`, interior action `A(x, y, t) = (x - y)^2 / (2 t)`, three-piece boundary path
    action `J(x, y, t, τ_1, τ_2)`, guarded infima `B(x, y, t)`, `Q(x, y, t)`, initial potential
    `U_0(y)`, and value function `U(x, t)` with explicit `Set.Nonempty`, `BddBelow`, and
@@ -50,7 +50,7 @@ K. D. Joseph and P. A. Dinesh (`arXiv:2408.08748`):
      and the exit optimality relation `x / (t - τ_2) = (u_b(τ_2) + (-1)^j k)^+`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -58,11 +58,12 @@ namespace Papers.arxiv_2408_08748
 
 open Set Filter Topology MeasureTheory
 
-/-! ### 3.1 Parabolic regularization and level-set reduction (`\label{e3.1}`–`\label{e3.4}`) -/
+/-! ### 3.1 Parabolic regularization and level-set reduction (Eqs. (3.1)–(3.4)) -/
 
-/-- Classical solution of the parabolic regularization (3.1) (`\label{e3.1}`, `main.tex`,
+/-- Classical solution of the parabolic regularization (3.1) (`main.tex`,
 lines 490–496):
 `u_t + u u_x - σ_x = ε u_{xx}` and `σ_t + u σ_x - k^2 u_x = ε σ_{xx}` on `Ω`. -/
+@[expose]
 def IsParabolicElastodynamicsSolution (ε k : ℝ) (Ω : Set (ℝ × ℝ)) (u σ : ℝ → ℝ → ℝ) : Prop :=
   ∀ x t, (x, t) ∈ Ω →
     DifferentiableAt ℝ (fun s ↦ u x s) t ∧
@@ -77,7 +78,7 @@ def IsParabolicElastodynamicsSolution (ε k : ℝ) (Ω : Set (ℝ × ℝ)) (u σ
       k ^ 2 * deriv (fun z ↦ u z t) x = ε * deriv (fun z ↦ deriv (fun w ↦ σ w t) z) x
 
 /-- Classical solution of viscous Burgers `v_t + v v_x = ε v_{xx}` (`main.tex`, line 729). -/
-def IsViscousBurgersSolution (ε : ℝ) (Ω : Set (ℝ × ℝ)) (v : ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsViscousBurgersSolution (ε : ℝ) (Ω : Set (ℝ × ℝ)) (v : ℝ → ℝ → ℝ) : Prop :=
   ∀ x t, (x, t) ∈ Ω →
     DifferentiableAt ℝ (fun s ↦ v x s) t ∧
     DifferentiableAt ℝ (fun z ↦ v z t) x ∧
@@ -85,17 +86,17 @@ def IsViscousBurgersSolution (ε : ℝ) (Ω : Set (ℝ × ℝ)) (v : ℝ → ℝ
     deriv (fun s ↦ v x s) t + v x t * deriv (fun z ↦ v z t) x =
       ε * deriv (fun z ↦ deriv (fun w ↦ v w t) z) x
 
-/-- Classical solution of the inviscid Burgers PDE `v_t + v v_x = 0` (`\label{e3.4}`, `main.tex`,
-line 536). -/
-def IsInviscidBurgersSolution (Ω : Set (ℝ × ℝ)) (v : ℝ → ℝ → ℝ) : Prop :=
+/-- Classical solution of the inviscid Burgers PDE `v_t + v v_x = 0` (Eq. (3.4),
+`main.tex`, line 536). -/
+@[expose] def IsInviscidBurgersSolution (Ω : Set (ℝ × ℝ)) (v : ℝ → ℝ → ℝ) : Prop :=
   ∀ x t, (x, t) ∈ Ω →
     DifferentiableAt ℝ (fun s ↦ v x s) t ∧
     DifferentiableAt ℝ (fun z ↦ v z t) x ∧
     deriv (fun s ↦ v x s) t + v x t * deriv (fun z ↦ v z t) x = 0
 
-/-- The `j`-th Riemann invariant expression `σ + (-1)^j k u` (`\label{e3.3}`, `main.tex`,
+/-- The `j`-th Riemann invariant expression `σ + (-1)^j k u` (Eq. (3.3), `main.tex`,
 lines 517–521); equals `w_1(u, σ) = σ - k u` for `j = 1` and `w_2(u, σ) = σ + k u` for `j = 2`. -/
-def riemannInvariantJ (k : ℝ) (j : ℕ) (u σ : ℝ) : ℝ :=
+@[expose] def riemannInvariantJ (k : ℝ) (j : ℕ) (u σ : ℝ) : ℝ :=
   σ + (-1 : ℝ) ^ j * k * u
 
 theorem riemannInvariantJ_def (k : ℝ) (j : ℕ) (u σ : ℝ) :
@@ -104,7 +105,7 @@ theorem riemannInvariantJ_def (k : ℝ) (j : ℕ) (u σ : ℝ) :
 
 /-- Stress `σ = (-1)^{j+1} k u + c = -(-1)^j k u + c` on the `c`-level set of the `j`-th Riemann
 invariant (`main.tex`, lines 523, 681, 691). -/
-def levelSetStress (k c : ℝ) (j : ℕ) (u : ℝ) : ℝ :=
+@[expose] def levelSetStress (k c : ℝ) (j : ℕ) (u : ℝ) : ℝ :=
   (-1 : ℝ) ^ (j + 1) * k * u + c
 
 theorem levelSetStress_def (k c : ℝ) (j : ℕ) (u : ℝ) :
@@ -115,9 +116,9 @@ theorem continuous_levelSetStress (k c : ℝ) (j : ℕ) :
     Continuous (levelSetStress k c j) :=
   (continuous_const.mul continuous_id).add continuous_const
 
-/-- Shifted Burgers velocity `v = u - (-1)^{j+1} k = u + (-1)^j k` (`\label{e3.4}`, `main.tex`,
-lines 533, 727). -/
-def shiftedBurgersVel (k : ℝ) (j : ℕ) (u : ℝ) : ℝ :=
+/-- Shifted Burgers velocity `v = u - (-1)^{j+1} k = u + (-1)^j k` (Eq. (3.4),
+`main.tex`, lines 533, 727). -/
+@[expose] def shiftedBurgersVel (k : ℝ) (j : ℕ) (u : ℝ) : ℝ :=
   u - (-1 : ℝ) ^ (j + 1) * k
 
 theorem shiftedBurgersVel_def (k : ℝ) (j : ℕ) (u : ℝ) :
@@ -148,7 +149,7 @@ theorem riemannInvariantJ_two (k u σ : ℝ) :
   ring
 
 /-- A pair `(u, σ)` lies on the level set `riemannInvariantJ k j u σ = c` if and only if
-`σ = levelSetStress k c j u` (`\label{e3.3}`, `main.tex`, lines 518–523). -/
+`σ = levelSetStress k c j u` (Eq. (3.3), `main.tex`, lines 518–523). -/
 theorem riemannInvariantJ_eq_iff_levelSetStress (k c : ℝ) (j : ℕ) (u σ : ℝ) :
     riemannInvariantJ k j u σ = c ↔ σ = levelSetStress k c j u := by
   rw [riemannInvariantJ, levelSetStress, sign_pow_succ_eq_neg]
@@ -177,7 +178,7 @@ theorem levelSet_algebraic_reduction (k : ℝ) (j : ℕ) (u ut ux : ℝ) :
           ((-1 : ℝ) ^ (j + 1)) ^ 2 * k ^ 2 * ux := by rw [hsq]; ring
     _ = (-1 : ℝ) ^ (j + 1) * k * (ut + (u - (-1 : ℝ) ^ (j + 1) * k) * ux) := by ring
 
-/-- **Inviscid Burgers reduction on a Riemann-invariant level set (`\label{e3.4}`, `main.tex`,
+/-- **Inviscid Burgers reduction on a Riemann-invariant level set (Eq. (3.4), `main.tex`,
 lines 523–540, 773–783)**: for `σ(x, t) = (-1)^{j+1} k u(x, t) + c`, `(u, σ)` is a classical
 solution of system (1.1) on `Ω` if and only if `v(x, t) = u(x, t) - (-1)^{j+1} k` is a classical
 solution of `v_t + v v_x = 0` on `Ω`. -/
@@ -388,10 +389,10 @@ theorem isParabolicElastodynamicsSolution_rationalWave (ε k c : ℝ) (j : ℕ) 
   field_simp [hxne]
   ring
 
-/-! ### 3.2 Path functional `J` and actions `A`, `B` (`\label{e3.5}`–`\label{e3.10}`) -/
+/-! ### 3.2 Path functional `J` and actions `A`, `B` (Eqs. (3.5)–(3.10)) -/
 
 /-- Positive part `r^+ = max(r, 0)` (`main.tex`, line 834). -/
-def posPart (r : ℝ) : ℝ :=
+@[expose] def posPart (r : ℝ) : ℝ :=
   max r 0
 
 theorem posPart_def (r : ℝ) : posPart r = max r 0 :=
@@ -413,9 +414,9 @@ theorem posPart_lipschitz : LipschitzWith 1 posPart := by
   unfold posPart
   simpa using LipschitzWith.id.max (LipschitzWith.const 0)
 
-/-- Boundary energy density `((u_b(s) + (-1)^j k)^+)^2 / 2` appearing in `J(β)` (`\label{e3.5}`,
+/-- Boundary energy density `((u_b(s) + (-1)^j k)^+)^2 / 2` appearing in `J(β)` (Eq. (3.5),
 `main.tex`, lines 566–567, 596). -/
-def boundaryEnergyDensity (k : ℝ) (j : ℕ) (u_b : ℝ → ℝ) (s : ℝ) : ℝ :=
+@[expose] def boundaryEnergyDensity (k : ℝ) (j : ℕ) (u_b : ℝ → ℝ) (s : ℝ) : ℝ :=
   (posPart (u_b s + (-1 : ℝ) ^ j * k)) ^ 2 / 2
 
 theorem boundaryEnergyDensity_def (k : ℝ) (j : ℕ) (u_b : ℝ → ℝ) (s : ℝ) :
@@ -439,19 +440,19 @@ theorem intervalIntegrable_boundaryEnergyDensity {k : ℝ} {j : ℕ} {u_b : ℝ 
 
 /-- Straight-line path `β_0(s) = y + (x - y) (s / t)` connecting `(y, 0)` to `(x, t)`
 (`main.tex`, lines 575–582). -/
-def straightPath (x y t s : ℝ) : ℝ :=
+@[expose] def straightPath (x y t s : ℝ) : ℝ :=
   y + (x - y) * (s / t)
 
-/-- Interior quadratic action `A(x, y, t) = (x - y)^2 / (2 t)` (`\label{e3.6}`, `main.tex`,
+/-- Interior quadratic action `A(x, y, t) = (x - y)^2 / (2 t)` (Eq. (3.6), `main.tex`,
 line 581). -/
-def interiorAction (x y t : ℝ) : ℝ :=
+@[expose] def interiorAction (x y t : ℝ) : ℝ :=
   (x - y) ^ 2 / (2 * t)
 
 theorem interiorAction_def (x y t : ℝ) :
     interiorAction x y t = (x - y) ^ 2 / (2 * t) :=
   rfl
 
-/-- Evaluation of the path functional `J(β_0)` (`\label{e3.5}`–`\label{e3.6}`, `main.tex`,
+/-- Evaluation of the path functional `J(β_0)` (Eqs. (3.5)–(3.6), `main.tex`,
 lines 565–583): for `x > 0, y > 0, t > 0`, `straightPath x y t` stays strictly in `{z > 0}` on
 `[0, t]` and its kinetic integral `(1/2) ∫_0^t (β_0'(s))^2 ds` equals `interiorAction x y t`. -/
 theorem straightPath_kinetic_integral_eq_interiorAction {x y t : ℝ}
@@ -488,15 +489,15 @@ theorem straightPath_kinetic_integral_eq_interiorAction {x y t : ℝ}
 
 /-- Three-segment piecewise linear boundary-visiting path `β ∈ C^*(x, y, t)` connecting
 `(y, 0) → (0, τ_1) → (0, τ_2) → (x, t)` (`main.tex`, lines 584–599). -/
-def threePieceBoundaryPath (x y t τ₁ τ₂ s : ℝ) : ℝ :=
+@[expose] def threePieceBoundaryPath (x y t τ₁ τ₂ s : ℝ) : ℝ :=
   if s ≤ τ₁ then y * (1 - s / τ₁)
   else if s ≤ τ₂ then 0
   else x * ((s - τ₂) / (t - τ₂))
 
-/-- Three-piece boundary path action `J(x, y, t, τ_1, τ_2)` (`\label{e3.7}` and lines 601–604 of
+/-- Three-piece boundary path action `J(x, y, t, τ_1, τ_2)` (Eq. (3.7) and lines 601–604 of
 `main.tex`). When `y = 0` and `τ_1 = 0`, `0^2 / (2 * 0) = 0`, matching lines 601–604, while
 `admissibleBoundaryTimes` requires `0 < τ_1` whenever `0 < y`. -/
-def boundaryPathAction (k : ℝ) (j : ℕ) (u_b : ℝ → ℝ) (x y t τ₁ τ₂ : ℝ) : ℝ :=
+@[expose] def boundaryPathAction (k : ℝ) (j : ℕ) (u_b : ℝ → ℝ) (x y t τ₁ τ₂ : ℝ) : ℝ :=
   -(∫ s in τ₁..τ₂, boundaryEnergyDensity k j u_b s) +
     y ^ 2 / (2 * τ₁) + x ^ 2 / (2 * (t - τ₂))
 
@@ -506,7 +507,7 @@ theorem boundaryPathAction_def (k : ℝ) (j : ℕ) (u_b : ℝ → ℝ) (x y t τ
         y ^ 2 / (2 * τ₁) + x ^ 2 / (2 * (t - τ₂)) :=
   rfl
 
-/-- Verification of equation (3.7) (`\label{e3.7}`, `main.tex`, lines 584–599) from equation
+/-- Verification of equation (3.7) (`main.tex`, lines 584–599) from equation
 (3.5): for `0 < τ_1 ≤ τ_2 < t`, the sum of the boundary integral on `[τ_1, τ_2]` and the
 two interior kinetic integrals on `[0, τ_1]` and `[τ_2, t]` of `threePieceBoundaryPath` equals
 `boundaryPathAction k j u_b x y t τ_1 τ_2`. -/
@@ -539,7 +540,7 @@ theorem threePieceBoundaryPath_action_eq {k : ℝ} {j : ℕ} {u_b : ℝ → ℝ}
 
 /-- Closed-at-diagonal admissible boundary-time set `C^*(x, y, t)` (`main.tex`, lines 584–605, 915):
 `0 ≤ τ_1 ≤ τ_2 < t`, with `0 < τ_1` required whenever `y > 0`. -/
-def admissibleBoundaryTimes (y t : ℝ) : Set (ℝ × ℝ) :=
+@[expose] def admissibleBoundaryTimes (y t : ℝ) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | 0 ≤ p.1 ∧ p.1 ≤ p.2 ∧ p.2 < t ∧ (0 < y → 0 < p.1)}
 
 theorem admissibleBoundaryTimes_def (y t : ℝ) :
@@ -548,8 +549,8 @@ theorem admissibleBoundaryTimes_def (y t : ℝ) :
   rfl
 
 /-- Strict open simplex of boundary times `{0 ≤ τ_1 < τ_2 < t}` printed literally in equation (3.8)
-(`\label{e3.8}`, `main.tex`, line 611) together with `0 < y → 0 < τ_1`. -/
-def strictBoundaryTimes (y t : ℝ) : Set (ℝ × ℝ) :=
+(Eq. (3.8), `main.tex`, line 611) together with `0 < y → 0 < τ_1`. -/
+@[expose] def strictBoundaryTimes (y t : ℝ) : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | 0 ≤ p.1 ∧ p.1 < p.2 ∧ p.2 < t ∧ (0 < y → 0 < p.1)}
 
 theorem strictBoundaryTimes_subset_admissible (y t : ℝ) :
@@ -614,32 +615,33 @@ theorem bddBelow_boundaryPathAction_strict {k : ℝ} {j : ℕ} {u_b : ℝ → �
   (bddBelow_boundaryPathAction_admissible hub x hy ht).mono
     (image_mono (strictBoundaryTimes_subset_admissible y t))
 
-/-- Minimum boundary action `B(x, y, t)` (`\label{e3.8}`, `main.tex`, lines 609–614). -/
-def boundaryMinAction (k : ℝ) (j : ℕ) (u_b : ℝ → ℝ) (x y t : ℝ) : ℝ :=
+/-- Minimum boundary action `B(x, y, t)` (Eq. (3.8), `main.tex`, lines 609–614). -/
+@[expose] def boundaryMinAction (k : ℝ) (j : ℕ) (u_b : ℝ → ℝ) (x y t : ℝ) : ℝ :=
   sInf ((fun p : ℝ × ℝ ↦ boundaryPathAction k j u_b x y t p.1 p.2) ''
     admissibleBoundaryTimes y t)
 
-/-- Combined minimum path action `Q(x, y, t) = min(A(x, y, t), B(x, y, t))` (`\label{e3.9}`,
+/-- Combined minimum path action `Q(x, y, t) = min(A(x, y, t), B(x, y, t))` (Eq. (3.9),
 `main.tex`, lines 618–622). -/
-def combinedAction (k : ℝ) (j : ℕ) (u_b : ℝ → ℝ) (x y t : ℝ) : ℝ :=
+@[expose] def combinedAction (k : ℝ) (j : ℕ) (u_b : ℝ → ℝ) (x y t : ℝ) : ℝ :=
   min (interiorAction x y t) (boundaryMinAction k j u_b x y t)
 
 theorem combinedAction_def (k : ℝ) (j : ℕ) (u_b : ℝ → ℝ) (x y t : ℝ) :
-    combinedAction k j u_b x y t = min (interiorAction x y t) (boundaryMinAction k j u_b x y t) :=
+    combinedAction k j u_b x y t =
+      min (interiorAction x y t) (boundaryMinAction k j u_b x y t) :=
   rfl
 
 /-- Initial antiderivative potential `U_0(y) = ∫_0^y u_0(z) dz + (-1)^j k y` (`main.tex`,
 line 632). -/
-def initialPotential (k : ℝ) (j : ℕ) (u₀ : ℝ → ℝ) (y : ℝ) : ℝ :=
+@[expose] def initialPotential (k : ℝ) (j : ℕ) (u₀ : ℝ → ℝ) (y : ℝ) : ℝ :=
   (∫ z in (0 : ℝ)..y, u₀ z) + (-1 : ℝ) ^ j * k * y
 
 theorem initialPotential_def (k : ℝ) (j : ℕ) (u₀ : ℝ → ℝ) (y : ℝ) :
     initialPotential k j u₀ y = (∫ z in (0 : ℝ)..y, u₀ z) + (-1 : ℝ) ^ j * k * y :=
   rfl
 
-/-- Value function `U(x, t) = inf_{y ≥ 0} (Q(x, y, t) + U_0(y))` (`\label{e3.10}`, `main.tex`,
+/-- Value function `U(x, t) = inf_{y ≥ 0} (Q(x, y, t) + U_0(y))` (Eq. (3.10), `main.tex`,
 lines 626–628). -/
-def variationalPotential (k : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def variationalPotential (k : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) : ℝ :=
   sInf ((fun y : ℝ ↦ combinedAction k j u_b x y t + initialPotential k j u₀ y) '' Ici 0)
 
 /-! ### 3.3 Strict vs. closed boundary times and attainment of `B(x, y, t)` -/
@@ -715,7 +717,7 @@ theorem not_exists_isMinOn_strictBoundaryTimes :
     linarith
   linarith
 
-/-- **Attainment of `B(x, y, t)` on `admissibleBoundaryTimes y t` (`\label{e3.8}`, `main.tex`,
+/-- **Attainment of `B(x, y, t)` on `admissibleBoundaryTimes y t` (Eq. (3.8), `main.tex`,
 lines 606–615)**: for every `x > 0`, `y ≥ 0`, `t > 0`, and continuous `u_b`, there exists
 `(τ_1, τ_2) ∈ admissibleBoundaryTimes y t` achieving `boundaryMinAction k j u_b x y t`. Moreover,
 when `y = 0`, one may take `τ_1 = 0`. -/

@@ -89,20 +89,18 @@ operational duality and negation duality in arbitrary bounded involution lattice
 
 All anchors refer to `STTS.tex` (arXiv:2401.03436):
 
-- Section 7.1 (`\label{NegDua}` and negation non-extensionality, ll. 781–793):
+- Section 7.1, Definition 7.1 and negation non-extensionality (ll. 781–793):
   `IsNegationDual`, `isNegationDual_k3_lp`, `isNegationDual_lp_k3`, `isNegationDual_st_st`,
   `isNegationDual_ts_ts`, `k3ValidSet_ne_negInferenceSet_lpValidSet`.
-- Section 7.1, Lemma (`\label{lem:inv}`): `Papers.arxiv_2401_03436.SKFormula.dual_dual` in
-  `Defs.lean`.
-- Section 7.1, Lemma (`\label{lem:asso}`): `relInv_dualInferenceSet`.
-- Section 7.1, Dual-valuation lemma (ll. 865–867): `eval_dualValuation_dual`,
+- Section 7.1, Lemma 7.1: `Papers.arxiv_2401_03436.SKFormula.dual_dual` in `Defs.lean`.
+- Section 7.1, Lemma 7.2: `relInv_dualInferenceSet`.
+- Section 7.1, Lemma 7.3 (ll. 865–867): `eval_dualValuation_dual`,
   `eval_eq_bot_iff_eval_dualValuation_dual_eq_top`,
   `eval_eq_top_iff_eval_dualValuation_dual_eq_bot`.
-- Section 7.1, Propositions (`\label{thm:oduaK3LP}`, `\label{thm:oduaSTTS}`):
+- Section 7.1, Propositions 7.4 and 7.5:
   `k3Valid_iff_lpValid_dual`, `lpValid_iff_k3Valid_dual`, `stValid_iff_stValid_dual`,
   `tsValid_iff_tsValid_dual`.
-- Section 7.1, Operational duality for logics (l. 912), Lemma (`\label{lem:ext}`), and
-  Theorem (`\label{thm:ext}`): `IsOperationallyDual`,
+- Section 7.1, Definition 7.4 (l. 912), Lemma 7.6, and Theorem 7.7: `IsOperationallyDual`,
   `isOperationallyDual_iff_eq_dualInferenceSet_relInv`,
   `isOperationallyDual_valid_iff_validSet_eq`, `k3ValidSet_eq_dual_relInv_lpValidSet`,
   `lpValidSet_eq_dual_relInv_k3ValidSet`, `stValidSet_eq_dual_relInv_stValidSet`,
@@ -110,8 +108,7 @@ All anchors refer to `STTS.tex` (arXiv:2401.03436):
 - Section 7.2, antivalidity example (l. 967) and structural duality (l. 973):
   `lpAntivalid_var_and`, `not_stAntivalid_var_and`, `IsStructurallyDual`, `eq_relInv_iff`,
   `isStructurallyDual_iff_eq_relInv`.
-- Section 7.2, Proposition (`\label{prop:dua}`), Corollary (`\label{cor:inv}`),
-  Theorems (`\label{thm:extbis}`, `\label{cor:ext-}`): `valid_iff_antivalid_swap`,
+- Section 7.2, Proposition 7.8, Corollary 7.1, and Theorems 7.9–7.10: `valid_iff_antivalid_swap`,
   `lpValid_iff_lpAntivalid_swap`, `k3Valid_iff_k3Antivalid_swap`,
   `stValid_iff_tsAntivalid_swap`, `tsValid_iff_stAntivalid_swap`, `antivalidSet_eq_relInv_validSet`,
   `lpAntivalidSet_eq_relInv_lpValidSet`, `k3AntivalidSet_eq_relInv_k3ValidSet`,
@@ -120,8 +117,8 @@ All anchors refer to `STTS.tex` (arXiv:2401.03436):
   `stValidSet_eq_dual_tsAntivalidSet`, `tsValidSet_eq_dual_stAntivalidSet`,
   `k3AntivalidSet_eq_dual_lpValidSet`, `lpAntivalidSet_eq_dual_k3ValidSet`,
   `stAntivalidSet_eq_dual_tsValidSet`, `tsAntivalidSet_eq_dual_stValidSet`.
-- Section 7.3, Fact (`\label{fct:inv}`): `relInv_relProd`, `relInv_relSum`.
-- Section 7.3, Theorems (`\label{thm:st-}`, `\label{thm:ts-}`, `\label{cor:int}`):
+- Section 7.3, Fact 7.1: `relInv_relProd`, `relInv_relSum`.
+- Section 7.3, Theorems 7.11–7.13:
   `stAntivalidSet_subset_relSum`, `stAntivalidSet_eq_relSum`,
   `stAntivalidSet_eq_relSum_iff_infinite`, `tsAntivalidSet_eq_relProd`,
   `stValidSet_eq_relProd_k3_dual_k3Antivalid`, `stValidSet_eq_relProd_dual_lpAntivalid_lp`,
@@ -130,13 +127,13 @@ All anchors refer to `STTS.tex` (arXiv:2401.03436):
   `stAntivalidSet_eq_relSum_dual_lp_lpAntivalid`,
   `tsAntivalidSet_eq_relProd_dual_k3_k3Antivalid`,
   `tsAntivalidSet_eq_relProd_lpAntivalid_dual_lp`.
-- Section 8.2, Fact (ll. 1145–1157): `evalAlg_bind_neg_dual`, `evalAlg_bind_neg_neg`,
+- Section 8.2, Fact 8.1 (ll. 1145–1157): `evalAlg_bind_neg_dual`, `evalAlg_bind_neg_neg`,
   `valid_dualFinset_iff_valid_negFinset`, `valid_dualFinset_iff_valid_negFinset_of_isLambdaFree`,
   `valid_eval_dualFinset_iff_valid_eval_negFinset`,
   `isOperationallyDual_iff_isNegationDual_of_evalAlg`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_03436
 
@@ -151,7 +148,7 @@ def IsNegationDual (valid₁ valid₂ : Finset (SKFormula α) → Finset (SKForm
 
 lemma isNegationDual_def (valid₁ valid₂ : Finset (SKFormula α) → Finset (SKFormula α) → Prop) :
     IsNegationDual valid₁ valid₂ =
-      (∀ Γ Δ, valid₁ Γ Δ ↔ valid₂ (negFinset Δ) (negFinset Γ)) := rfl
+      (∀ Γ Δ, valid₁ Γ Δ ↔ valid₂ (negFinset Δ) (negFinset Γ)) := by rfl
 
 @[simp, grind =]
 lemma isNegationDual_iff (valid₁ valid₂ : Finset (SKFormula α) → Finset (SKFormula α) → Prop) :
@@ -203,7 +200,7 @@ theorem lpValid_iff_k3Valid_neg (Γ Δ : Finset (SKFormula α)) :
 `negFinset Δ ⇒ negFinset Γ`. -/
 theorem stValid_iff_stValid_neg (Γ Δ : Finset (SKFormula α)) :
     stValid Γ Δ ↔ stValid (negFinset Δ) (negFinset Γ) := by
-  rw [stValid_def]
+  simp only [stValid_def]
   exact valid_iff_valid_negFinset
     (fun x ↦ by simp) (fun x ↦ by simp [ne_eq]) Γ Δ
 
@@ -211,7 +208,7 @@ theorem stValid_iff_stValid_neg (Γ Δ : Finset (SKFormula α)) :
 `negFinset Δ ⇒ negFinset Γ`. -/
 theorem tsValid_iff_tsValid_neg (Γ Δ : Finset (SKFormula α)) :
     tsValid Γ Δ ↔ tsValid (negFinset Δ) (negFinset Γ) := by
-  rw [tsValid_def]
+  simp only [tsValid_def]
   exact valid_iff_valid_negFinset
     (fun x ↦ by simp [ne_eq]) (fun x ↦ by simp) Γ Δ
 
@@ -277,7 +274,7 @@ returns the Kleene involution of evaluating `φ` under `v`. -/
 theorem eval_dualValuation_dual (v : α → KleeneThreeChain) (φ : SKFormula α) :
     φ.dual.eval (dualValuation v) = KleeneThreeChain.inv (φ.eval v) := by
   induction φ with
-  | var _ | top | bot | lambda => rfl
+  | var _ | top | bot | lambda => simp
   | neg _ ih => simp [ih]
   | or _ _ ih₁ ih₂ => simp [ih₁, ih₂]
   | and _ _ ih₁ ih₂ => simp [ih₁, ih₂]
@@ -376,7 +373,7 @@ theorem lpValid_iff_k3Valid_dual (Γ Δ : Finset (SKFormula α)) :
 `dualFinset Δ ⇒ dualFinset Γ`. -/
 theorem stValid_iff_stValid_dual (Γ Δ : Finset (SKFormula α)) :
     stValid Γ Δ ↔ stValid (dualFinset Δ) (dualFinset Γ) := by
-  rw [stValid_def]
+  simp only [stValid_def]
   exact valid_iff_valid_dualFinset
     (fun x ↦ by simp) (fun x ↦ by simp [ne_eq]) Γ Δ
 
@@ -384,7 +381,7 @@ theorem stValid_iff_stValid_dual (Γ Δ : Finset (SKFormula α)) :
 `dualFinset Δ ⇒ dualFinset Γ`. -/
 theorem tsValid_iff_tsValid_dual (Γ Δ : Finset (SKFormula α)) :
     tsValid Γ Δ ↔ tsValid (dualFinset Δ) (dualFinset Γ) := by
-  rw [tsValid_def]
+  simp only [tsValid_def]
   exact valid_iff_valid_dualFinset
     (fun x ↦ by simp [ne_eq]) (fun x ↦ by simp) Γ Δ
 
@@ -397,7 +394,7 @@ def IsOperationallyDual
 lemma isOperationallyDual_def
     (valid₁ valid₂ : Finset (SKFormula α) → Finset (SKFormula α) → Prop) :
     IsOperationallyDual valid₁ valid₂ =
-      (∀ Γ Δ, valid₁ Γ Δ ↔ valid₂ (dualFinset Δ) (dualFinset Γ)) := rfl
+      (∀ Γ Δ, valid₁ Γ Δ ↔ valid₂ (dualFinset Δ) (dualFinset Γ)) := by rfl
 
 @[simp, grind =]
 lemma isOperationallyDual_iff
@@ -454,25 +451,29 @@ theorem isOperationallyDual_valid_iff_validSet_eq {Val₁ Val₂ β₁ β₂ : T
 theorem k3ValidSet_eq_dual_relInv_lpValidSet :
     k3ValidSet α = dualInferenceSet (relInv (lpValidSet α)) := by
   rw [k3ValidSet_def, lpValidSet_def, ← isOperationallyDual_valid_iff_validSet_eq]
-  exact isOperationallyDual_k3_lp
+  simpa only [isOperationallyDual_iff, ← k3Valid_def, ← lpValid_def] using
+    (isOperationallyDual_k3_lp (α := α))
 
 /-- Extensional operational-duality identity $\mathbb{LP}^+ = \sim(\mathbb{K}_3^+)^{-1}$. -/
 theorem lpValidSet_eq_dual_relInv_k3ValidSet :
     lpValidSet α = dualInferenceSet (relInv (k3ValidSet α)) := by
   rw [lpValidSet_def, k3ValidSet_def, ← isOperationallyDual_valid_iff_validSet_eq]
-  exact isOperationallyDual_lp_k3
+  simpa only [isOperationallyDual_iff, ← lpValid_def, ← k3Valid_def] using
+    (isOperationallyDual_lp_k3 (α := α))
 
 /-- Extensional operational-duality identity $\mathbb{ST}^+ = \sim(\mathbb{ST}^+)^{-1}$. -/
 theorem stValidSet_eq_dual_relInv_stValidSet :
     stValidSet α = dualInferenceSet (relInv (stValidSet α)) := by
   rw [stValidSet_def, ← isOperationallyDual_valid_iff_validSet_eq]
-  exact isOperationallyDual_st_st
+  simpa only [isOperationallyDual_iff, ← stValid_def] using
+    (isOperationallyDual_st_st (α := α))
 
 /-- Extensional operational-duality identity $\mathbb{TS}^+ = \sim(\mathbb{TS}^+)^{-1}$. -/
 theorem tsValidSet_eq_dual_relInv_tsValidSet :
     tsValidSet α = dualInferenceSet (relInv (tsValidSet α)) := by
   rw [tsValidSet_def, ← isOperationallyDual_valid_iff_validSet_eq]
-  exact isOperationallyDual_ts_ts
+  simpa only [isOperationallyDual_iff, ← tsValid_def] using
+    (isOperationallyDual_ts_ts (α := α))
 
 end OperationalDuality
 
@@ -506,7 +507,7 @@ def IsStructurallyDual (valid₁ antivalid₂ : Finset F → Finset F → Prop) 
   ∀ Γ Δ, valid₁ Γ Δ ↔ antivalid₂ Δ Γ
 
 lemma isStructurallyDual_def (valid₁ antivalid₂ : Finset F → Finset F → Prop) :
-    IsStructurallyDual valid₁ antivalid₂ = (∀ Γ Δ, valid₁ Γ Δ ↔ antivalid₂ Δ Γ) := rfl
+    IsStructurallyDual valid₁ antivalid₂ = (∀ Γ Δ, valid₁ Γ Δ ↔ antivalid₂ Δ Γ) := by rfl
 
 @[simp, grind =]
 lemma isStructurallyDual_iff (valid₁ antivalid₂ : Finset F → Finset F → Prop) :
@@ -561,23 +562,27 @@ variable {α : Type*}
 
 /-- $\mathsf{LP}$-validity of `Γ ⇒ Δ` is equivalent to $\mathsf{LP}$-antivalidity of `Δ ⇒ Γ`. -/
 theorem lpValid_iff_lpAntivalid_swap (Γ Δ : Finset (SKFormula α)) :
-    lpValid Γ Δ ↔ lpAntivalid Δ Γ :=
-  valid_iff_antivalid_swap SKFormula.eval tolerantSet tolerantSet Γ Δ
+    lpValid Γ Δ ↔ lpAntivalid Δ Γ := by
+  rw [lpValid_def, lpAntivalid_def]
+  exact valid_iff_antivalid_swap SKFormula.eval tolerantSet tolerantSet Γ Δ
 
 /-- $\mathsf{K}_3$-validity of `Γ ⇒ Δ` is equivalent to $\mathsf{K}_3$-antivalidity of `Δ ⇒ Γ`. -/
 theorem k3Valid_iff_k3Antivalid_swap (Γ Δ : Finset (SKFormula α)) :
-    k3Valid Γ Δ ↔ k3Antivalid Δ Γ :=
-  valid_iff_antivalid_swap SKFormula.eval strictSet strictSet Γ Δ
+    k3Valid Γ Δ ↔ k3Antivalid Δ Γ := by
+  rw [k3Valid_def, k3Antivalid_def]
+  exact valid_iff_antivalid_swap SKFormula.eval strictSet strictSet Γ Δ
 
 /-- $\mathsf{ST}$-validity of `Γ ⇒ Δ` is equivalent to $\mathsf{TS}$-antivalidity of `Δ ⇒ Γ`. -/
 theorem stValid_iff_tsAntivalid_swap (Γ Δ : Finset (SKFormula α)) :
-    stValid Γ Δ ↔ tsAntivalid Δ Γ :=
-  valid_iff_antivalid_swap SKFormula.eval strictSet tolerantSet Γ Δ
+    stValid Γ Δ ↔ tsAntivalid Δ Γ := by
+  rw [stValid_def, tsAntivalid_def]
+  exact valid_iff_antivalid_swap SKFormula.eval strictSet tolerantSet Γ Δ
 
 /-- $\mathsf{TS}$-validity of `Γ ⇒ Δ` is equivalent to $\mathsf{ST}$-antivalidity of `Δ ⇒ Γ`. -/
 theorem tsValid_iff_stAntivalid_swap (Γ Δ : Finset (SKFormula α)) :
-    tsValid Γ Δ ↔ stAntivalid Δ Γ :=
-  valid_iff_antivalid_swap SKFormula.eval tolerantSet strictSet Γ Δ
+    tsValid Γ Δ ↔ stAntivalid Δ Γ := by
+  rw [tsValid_def, stAntivalid_def]
+  exact valid_iff_antivalid_swap SKFormula.eval tolerantSet strictSet Γ Δ
 
 /-- $\mathsf{LP}$ is structurally self-dual. -/
 theorem isStructurallyDual_lp_lp : IsStructurallyDual (@lpValid α) (@lpAntivalid α) :=
@@ -597,23 +602,27 @@ theorem isStructurallyDual_ts_st : IsStructurallyDual (@tsValid α) (@stAntivali
 
 /-- Structural-duality inverse identity $\mathbb{LP}^- = (\mathbb{LP}^+)^{-1}$. -/
 theorem lpAntivalidSet_eq_relInv_lpValidSet :
-    lpAntivalidSet α = relInv (lpValidSet α) :=
-  antivalidSet_eq_relInv_validSet SKFormula.eval tolerantSet tolerantSet
+    lpAntivalidSet α = relInv (lpValidSet α) := by
+  rw [lpAntivalidSet_def, lpValidSet_def]
+  exact antivalidSet_eq_relInv_validSet SKFormula.eval tolerantSet tolerantSet
 
 /-- Structural-duality inverse identity $\mathbb{K}_3^- = (\mathbb{K}_3^+)^{-1}$. -/
 theorem k3AntivalidSet_eq_relInv_k3ValidSet :
-    k3AntivalidSet α = relInv (k3ValidSet α) :=
-  antivalidSet_eq_relInv_validSet SKFormula.eval strictSet strictSet
+    k3AntivalidSet α = relInv (k3ValidSet α) := by
+  rw [k3AntivalidSet_def, k3ValidSet_def]
+  exact antivalidSet_eq_relInv_validSet SKFormula.eval strictSet strictSet
 
 /-- Structural-duality inverse identity $\mathbb{TS}^- = (\mathbb{ST}^+)^{-1}$. -/
 theorem tsAntivalidSet_eq_relInv_stValidSet :
-    tsAntivalidSet α = relInv (stValidSet α) :=
-  antivalidSet_eq_relInv_validSet SKFormula.eval strictSet tolerantSet
+    tsAntivalidSet α = relInv (stValidSet α) := by
+  rw [tsAntivalidSet_def, stValidSet_def]
+  exact antivalidSet_eq_relInv_validSet SKFormula.eval strictSet tolerantSet
 
 /-- Structural-duality inverse identity $\mathbb{ST}^- = (\mathbb{TS}^+)^{-1}$. -/
 theorem stAntivalidSet_eq_relInv_tsValidSet :
-    stAntivalidSet α = relInv (tsValidSet α) :=
-  antivalidSet_eq_relInv_validSet SKFormula.eval tolerantSet strictSet
+    stAntivalidSet α = relInv (tsValidSet α) := by
+  rw [stAntivalidSet_def, tsValidSet_def]
+  exact antivalidSet_eq_relInv_validSet SKFormula.eval tolerantSet strictSet
 
 section CombinedExtensional
 
@@ -708,8 +717,8 @@ theorem stAntivalidSet_subset_relSum :
   rw [stAntivalidSet_eq_relInv_tsValidSet, mem_relInv_iff] at hmem
   have hrel := tsValidSet_subset_relSum hmem
   have hinv : (Γ, Δ) ∈ relInv
-      (relSum (singletonInferences (SKFormula α)) (lpValidSet α) (k3ValidSet α)) :=
-    hrel
+      (relSum (singletonInferences (SKFormula α)) (lpValidSet α) (k3ValidSet α)) := by
+    rwa [mem_relInv_iff]
   rwa [relInv_relSum, ← k3AntivalidSet_eq_relInv_k3ValidSet,
     ← lpAntivalidSet_eq_relInv_lpValidSet] at hinv
 
@@ -1044,7 +1053,7 @@ theorem exists_valid_dualFinset_not_valid_negFinset_of_inv_ne (lamVal : L)
       implies_true, dualFinset_singleton, SKFormula.dual_lambda, Finset.mem_singleton,
       exists_eq_left, SKFormula.evalAlg_lambda, Set.mem_singleton_iff]
   · intro h
-    have hsat := h (fun _ ↦ lamVal)
+    have hsat := (valid_iff _ _ _ _ _).mp h (fun _ ↦ lamVal)
     simp only [satisfies_iff, negFinset_empty, Finset.notMem_empty, false_implies, implies_true,
       negFinset_singleton, Finset.mem_singleton, exists_eq_left, SKFormula.evalAlg_neg,
       SKFormula.evalAlg_lambda, Set.mem_singleton_iff, forall_const] at hsat

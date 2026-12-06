@@ -209,6 +209,10 @@ noncomputable def dbacReset {n : ℕ} (pEnd : ℕ) (selfPort : Fin n) (val : ℝ
 @[simp] theorem dbacReset_decided_none {n : ℕ} (pEnd : ℕ) (sp : Fin n) (v : ℝ) (p : ℕ) :
     (dbacReset pEnd sp v p none).decided = if pEnd ≤ p then some v else none := by rfl
 
+/-- `decided` field of `dbacReset` when already decided. -/
+@[simp] theorem dbacReset_decided_some {n : ℕ} (pEnd : ℕ) (sp : Fin n) (v : ℝ) (p : ℕ) (d : ℝ) :
+    (dbacReset pEnd sp v p (some d)).decided = some d := by rfl
+
 /-- Inner-loop accumulator for DBAC (`main.tex:515-527`): processes ports in order until either
 all ports are scanned or the quorum `⌊(n + 3f) / 2⌋ + 1` is reached, triggering at most one
 phase advance per round (matching the atomic round semantics of Lemma 5 at `main.tex:713` and
@@ -294,18 +298,21 @@ theorem dbacSync_init (n f pEnd : ℕ) (P : PortNumbering n) (i : Fin n) (v : �
 /-- Broadcast message projection for `dbacSync`. -/
 theorem dbacSync_send (n f pEnd : ℕ) (P : PortNumbering n) (t : ℕ) (i : Fin n)
     (s : DBACState n) : (dbacSync n f pEnd P).send t i s = ⟨s.val, s.phase⟩ := by
-  simp [dbacSync, dbacProtocol]
+  rw [dbacSync, AnonProtocol.toSyncProtocol_send (dbacProtocol n f pEnd) P t i s]
+  rfl
 
 /-- Round update projection for `dbacSync`. -/
 theorem dbacSync_update (n f pEnd : ℕ) (P : PortNumbering n) (t : ℕ) (i : Fin n)
     (s : DBACState n) (inbox : Fin n → Option DBACMsg) :
     (dbacSync n f pEnd P).update t i s inbox = dbacUpdate f pEnd s inbox := by
-  simp [dbacSync, dbacProtocol]
+  rw [dbacSync, AnonProtocol.toSyncProtocol_update (dbacProtocol n f pEnd) P t i s inbox]
+  rfl
 
 /-- Output projection for `dbacSync`. -/
 theorem dbacSync_output (n f pEnd : ℕ) (P : PortNumbering n) (s : DBACState n) :
     (dbacSync n f pEnd P).output s = s.decided := by
-  simp [dbacSync, dbacProtocol]
+  rw [dbacSync, AnonProtocol.toSyncProtocol_output (dbacProtocol n f pEnd) P s]
+  rfl
 
 /-! ### Exact Specification of One Round Transition (`dbacUpdate_spec`) -/
 
@@ -1255,8 +1262,8 @@ private lemma dbac_entryRound_quorum (hn2 : 2 ≤ n) {T : ℕ}
 
 /-- **Repaired Lemma 6 (`lem:BACR-agreement`, `eq:BAC-thm-agreement`, `main.tex:765-858`)**:
 with `n ≥ 5f + 1` and the median-aligned initial pivot `wp = (mSort V^(p))[⌊(n - f) / 2⌋]`
-(which equals `w_{2f+1}^p` when `n ∈ {5f + 1, 5f + 2}` and repairs the `n ≥ 5f + 3` discrepancy
-demonstrated in `dbac_lemma4_counterexample_literal_pivot`), every fault-free node `u ∉ B` with
+(which equals `w_{2f+1}^p` when `n = 5f + 1` and repairs the `n ≥ 5f + 3` discrepancy
+demonstrated in `dbac_lemma6_counterexample_literal_pivot`), every fault-free node `u ∉ B` with
 strict chronological rank `≤ k` satisfies `v_u^{p+1} ∈ [a_{k+1}^p, A_{k+1}^p]`. -/
 theorem dbac_agreement_bounds (hn2 : 2 ≤ n) {T : ℕ} (hB : B.card ≤ f) (hnf : 5 * f + 1 ≤ n)
     (hG : SatisfiesFaultFreeDynaDegree G B T ((n + 3 * f) / 2)) (p : ℕ) :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serhii Bardyla, Branislav Novotný, Jaroslav
-   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409,
+   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409v1,
    https://arxiv.org/abs/2408.07409, DOI: https://doi.org/10.1016/j.jmaa.2025.129472. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -55,12 +55,12 @@ the topology `τ_uc` and uniformity `U_uc` of uniform convergence on compact sub
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.07409`), Section 4:
-  - Corollary (lines 610--618): `locallyCompactSpace_minimalCuscoSpace_tfae`.
-  - Theorem (`\label{thm:cccc}`, lines 625--646): `hasSuslinProperty_minimalCuscoSpace_tfae`.
-  - Proposition (lines 650--653): `tightness_eq_character_eq_uniformWeight_minimalCuscoSpace`.
-  - Corollary (`\label{MCcor}`, lines 657--667): `metrizableSpace_minimalCuscoSpace_tfae`.
-  - Theorem (lines 671--678): `secondCountableTopology_minimalCuscoSpace_tfae`.
+- `main.tex` (`arXiv:2408.07409v1`), Section 4:
+  - Corollary 4.1 (lines 610--618): `locallyCompactSpace_minimalCuscoSpace_tfae`.
+  - Theorem 4.3 (lines 625--646): `hasSuslinProperty_minimalCuscoSpace_tfae`.
+  - Proposition 4.4 (lines 650--653): `tightness_eq_character_eq_uniformWeight_minimalCuscoSpace`.
+  - Corollary 4.5 (lines 657--667): `metrizableSpace_minimalCuscoSpace_tfae`.
+  - Theorem 4.6 (lines 671--678): `secondCountableTopology_minimalCuscoSpace_tfae`.
 
 ## Formalization Notes
 
@@ -104,7 +104,7 @@ private lemma isLocallySigmaCompact_of_homeomorph {W Z : Type*} [TopologicalSpac
   exact hU_sigma
 
 private lemma finiteDimensional_of_isLocallySigmaCompact_complete (𝕜 Y : Type*) [RCLike 𝕜]
-    [AddCommGroup Y] [Module 𝕜 Y] [MetricSpace Y] [CompleteSpace Y] [IsUniformAddGroup Y]
+    [AddCommGroup Y] [Module 𝕜 Y] [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul 𝕜 Y] (hloc : IsLocallySigmaCompact Y) :
     FiniteDimensional 𝕜 Y := by
   obtain ⟨C, hC_nhds, -, -, ⟨K, hKc, hKC⟩⟩ :=
@@ -124,7 +124,11 @@ private lemma finiteDimensional_of_isLocallySigmaCompact_complete (𝕜 Y : Type
   have hKn_nhds : K n ∈ 𝓝 u₀.1 := Filter.mem_of_superset
     (hWo.mem_nhds ⟨u₀, hu₀, rfl⟩)
     (by rintro _ ⟨u, hu, rfl⟩; exact interior_subset (s := f n) hu)
-  exact FiniteDimensional.of_totallyBounded_nhds 𝕜 hKn_nhds (hKc n).totallyBounded
+  have _ : WeaklyLocallyCompactSpace Y := ⟨fun x ↦ by
+    let τ : Y ≃ₜ Y := Homeomorph.addRight (x - u₀.1)
+    exact ⟨τ '' K n, (hKc n).image τ.continuous,
+      by simpa [τ] using τ.isOpenMap.image_mem_nhds hKn_nhds⟩⟩
+  exact FiniteDimensional.of_locallyCompactSpace 𝕜
 
 private lemma finite_of_isLocallySigmaCompact_pi_tvs (X Y : Type*)
     [AddCommGroup Y] [Module ℝ Y] [TopologicalSpace Y] [T2Space Y] [IsTopologicalAddGroup Y]
@@ -184,7 +188,7 @@ metric `d`. The following are equivalent:
 theorem locallyCompactSpace_minimalCuscoSpace_tfae
     (𝕜 X Y : Type*) [RCLike 𝕜] [Nonempty X] [TopologicalSpace X] [LocallyCompactSpace X]
     [T2Space X] [AddCommGroup Y] [Module 𝕜 Y] [Module ℝ Y] [IsScalarTower ℝ 𝕜 Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul 𝕜 Y] [LocallyConvexSpace ℝ Y] [Nontrivial Y] :
     List.TFAE [
       LocallyCompactSpace (MinimalCuscoSpace X Y),
@@ -236,7 +240,7 @@ theorem locallyCompactSpace_minimalCuscoSpace_tfae
 theorem locallyCompactSpace_minimalCuscoSpace_real_tfae
     (X Y : Type*) [Nonempty X] [TopologicalSpace X] [LocallyCompactSpace X] [T2Space X]
     [AddCommGroup Y] [Module ℝ Y] [MetricSpace Y] [CompleteSpace Y]
-    [IsTopologicalAddGroup Y] [IsUniformAddGroup Y] [ContinuousSMul ℝ Y]
+    [IsTopologicalAddGroup Y] [ContinuousSMul ℝ Y]
     [LocallyConvexSpace ℝ Y] [Nontrivial Y] :
     List.TFAE [
       LocallyCompactSpace (MinimalCuscoSpace X Y),

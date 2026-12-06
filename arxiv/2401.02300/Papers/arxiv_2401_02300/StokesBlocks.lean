@@ -437,7 +437,7 @@ theorem stokesCoords_eq_stokesTildeToFunEquiv (N : ℕ) :
 @[simp]
 theorem stokesCoords_apply (N : ℕ) (u : StokesTilde N) (i : StokesTildeIdx N) :
     stokesCoords N u i = stokesTildeToFunEquiv N u i := by
-  rw [stokesCoords_eq_stokesTildeToFunEquiv]
+  exact congrFun (congrArg (fun e ↦ e u) (stokesCoords_eq_stokesTildeToFunEquiv N)) i
 
 theorem stokesCoords_s11 (N : ℕ) (u : StokesTilde N) (q : Sigma1Idx N) :
     stokesCoords N u (Sum.inl (Sum.inl (Sum.inl (Sum.inl q)))) =
@@ -497,8 +497,7 @@ theorem stokesSigmaCoords_def (N : ℕ) (u : StokesTilde N) :
 
 @[simp]
 theorem stokesSigmaCoords_apply (N : ℕ) (u : StokesTilde N) (i : StokesSigmaIdx N) :
-    stokesSigmaCoords N u i = stokesCoords N u (Sum.inl (Sum.inl i)) := by
-  rw [stokesSigmaCoords_def]
+    stokesSigmaCoords N u i = stokesCoords N u (Sum.inl (Sum.inl i)) := by rfl
 
 /-- Velocity block of the coordinate vector of `u : StokesTilde N`. -/
 noncomputable def stokesVelCoords (N : ℕ) (u : StokesTilde N) : StokesVelIdx N → ℝ :=
@@ -509,8 +508,7 @@ theorem stokesVelCoords_def (N : ℕ) (u : StokesTilde N) :
 
 @[simp]
 theorem stokesVelCoords_apply (N : ℕ) (u : StokesTilde N) (i : StokesVelIdx N) :
-    stokesVelCoords N u i = stokesCoords N u (Sum.inl (Sum.inr i)) := by
-  rw [stokesVelCoords_def]
+    stokesVelCoords N u i = stokesCoords N u (Sum.inl (Sum.inr i)) := by rfl
 
 /-- Pressure block of the coordinate vector of `u : StokesTilde N`. -/
 noncomputable def stokesPressCoords (N : ℕ) (u : StokesTilde N) : DpTildeIdx N → ℝ :=
@@ -521,8 +519,7 @@ theorem stokesPressCoords_def (N : ℕ) (u : StokesTilde N) :
 
 @[simp]
 theorem stokesPressCoords_apply (N : ℕ) (u : StokesTilde N) (i : DpTildeIdx N) :
-    stokesPressCoords N u i = stokesCoords N u (Sum.inr i) := by
-  rw [stokesPressCoords_def]
+    stokesPressCoords N u i = stokesCoords N u (Sum.inr i) := by rfl
 
 theorem stokesCoords_eq_vec3 (N : ℕ) (u : StokesTilde N) :
     stokesCoords N u =

@@ -1,0 +1,109 @@
+✔ [4360/4386] Built Papers.arxiv_2405_17819.Defs (7.6s)
+✔ [4362/4386] Built Papers.arxiv_2405_17819.SpecialGraphs (8.2s)
+✔ [4364/4386] Built Papers.arxiv_2405_17819.DiamondBound (8.3s)
+✔ [4366/4386] Built Papers.arxiv_2405_17819.ClassC (8.8s)
+✔ [4368/4386] Built Papers.arxiv_2405_17819.CycleFiveParts (6.2s)
+✔ [4370/4386] Built Papers.arxiv_2405_17819.CoSchlafli (5.9s)
+✔ [4372/4386] Built Papers.arxiv_2405_17819.CycleFiveBounds (5.0s)
+✔ [4374/4386] Built Papers.arxiv_2405_17819.CliqueThreeBound (3.9s)
+✖ [4376/4386] Building Papers.arxiv_2405_17819.ExtremalGraphs (8.7s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2405_17819/ExtremalGraphs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2405_17819/ExtremalGraphs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2405_17819/ExtremalGraphs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2405_17819/ExtremalGraphs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2405_17819/ExtremalGraphs.setup.json --json
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:165:11: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+V : Type u_1
+G : SimpleGraph V
+⊢ Std.Symm (mycielskiAdj G)
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:162:4: (kernel) declaration has metavariables 'Papers.arxiv_2405_17819.mycielski'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:174:37: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:174:37: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:174:37: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:174:37: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:174:37: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:174:37: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:174:37: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:174:37: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:174:37: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:176:14: (kernel) declaration type mismatch, '_private.Papers.arxiv_2405_17819.ExtremalGraphs.0.Papers.arxiv_2405_17819.mycielski_adj_apex_shadow' has type
+  ∀ {V : Type u_1} {G : SimpleGraph V} {v : V}, True
+but it is expected to have type
+  ∀ {V : Type u_1} {G : SimpleGraph V} {v : V}, (mycielski G).Adj MycielskiVert.apex (MycielskiVert.shadow v)
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:179:14: (kernel) declaration type mismatch, '_private.Papers.arxiv_2405_17819.ExtremalGraphs.0.Papers.arxiv_2405_17819.mycielski_adj_shadow_apex' has type
+  ∀ {V : Type u_1} {G : SimpleGraph V} {v : V}, True
+but it is expected to have type
+  ∀ {V : Type u_1} {G : SimpleGraph V} {v : V}, (mycielski G).Adj (MycielskiVert.shadow v) MycielskiVert.apex
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:182:14: (kernel) declaration type mismatch, '_private.Papers.arxiv_2405_17819.ExtremalGraphs.0.Papers.arxiv_2405_17819.not_mycielski_adj_orig_apex' has type
+  ∀ {V : Type u_1} {G : SimpleGraph V} {v : V},
+    (mycielski G).Adj (MycielskiVert.orig v) MycielskiVert.apex →
+      (mycielski G).Adj (MycielskiVert.orig v) MycielskiVert.apex
+but it is expected to have type
+  ∀ {V : Type u_1} {G : SimpleGraph V} {v : V}, ¬(mycielski G).Adj (MycielskiVert.orig v) MycielskiVert.apex
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:185:14: (kernel) declaration type mismatch, '_private.Papers.arxiv_2405_17819.ExtremalGraphs.0.Papers.arxiv_2405_17819.not_mycielski_adj_apex_orig' has type
+  ∀ {V : Type u_1} {G : SimpleGraph V} {v : V},
+    (mycielski G).Adj MycielskiVert.apex (MycielskiVert.orig v) →
+      (mycielski G).Adj MycielskiVert.apex (MycielskiVert.orig v)
+but it is expected to have type
+  ∀ {V : Type u_1} {G : SimpleGraph V} {v : V}, ¬(mycielski G).Adj MycielskiVert.apex (MycielskiVert.orig v)
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:188:14: (kernel) declaration type mismatch, '_private.Papers.arxiv_2405_17819.ExtremalGraphs.0.Papers.arxiv_2405_17819.not_mycielski_adj_apex_apex' has type
+  ∀ {V : Type u_1} {G : SimpleGraph V},
+    (mycielski G).Adj MycielskiVert.apex MycielskiVert.apex → (mycielski G).Adj MycielskiVert.apex MycielskiVert.apex
+but it is expected to have type
+  ∀ {V : Type u_1} {G : SimpleGraph V}, ¬(mycielski G).Adj MycielskiVert.apex MycielskiVert.apex
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:191:14: (kernel) declaration type mismatch, '_private.Papers.arxiv_2405_17819.ExtremalGraphs.0.Papers.arxiv_2405_17819.not_mycielski_adj_shadow_shadow' has type
+  ∀ {V : Type u_1} {G : SimpleGraph V} {u v : V},
+    (mycielski G).Adj (MycielskiVert.shadow u) (MycielskiVert.shadow v) →
+      (mycielski G).Adj (MycielskiVert.shadow u) (MycielskiVert.shadow v)
+but it is expected to have type
+  ∀ {V : Type u_1} {G : SimpleGraph V} {u v : V}, ¬(mycielski G).Adj (MycielskiVert.shadow u) (MycielskiVert.shadow v)
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:208:39: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:208:39: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:208:39: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:208:39: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:208:39: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:208:39: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:208:39: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:208:39: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:208:39: unknown metavariable '?_uniq.3458'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:213:4: Failed to find LCNF signature for Papers.arxiv_2405_17819.mycielski
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:241:14: (kernel) application type mismatch
+  mk_tri a b c hadj_xy
+argument has type
+  (mycielski G).Adj (MycielskiVert.orig a) (MycielskiVert.orig b)
+but function has type
+  G.Adj a b → G.Adj a c → G.Adj b c → False
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:284:39: Tactic `decide` failed to reduce
+  @decide (grotzschGraph.Adj (MycielskiVert.orig 0) (MycielskiVert.orig 1))
+    (instDecidableRelGrotzschGraph (MycielskiVert.orig 0) (MycielskiVert.orig 1))
+to `true` or `false`.
+
+After unfolding the instances `instDecidableRelGrotzschGraph`, `instDecidableRelMycielski`, and `instDecidableRelGrotzschGraph._aux_1`, reduction got stuck at
+  sorry
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:284:39: Tactic `decide` failed to reduce
+  @decide (grotzschGraph.Adj (MycielskiVert.orig 1) (MycielskiVert.orig 0))
+    (instDecidableRelGrotzschGraph (MycielskiVert.orig 1) (MycielskiVert.orig 0))
+to `true` or `false`.
+
+After unfolding the instances `instDecidableRelGrotzschGraph`, `instDecidableRelMycielski`, and `instDecidableRelGrotzschGraph._aux_1`, reduction got stuck at
+  sorry
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:287:16: (kernel) let-declaration type mismatch 'this'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:399:14: (kernel) let-declaration type mismatch 'hna'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:443:14: (kernel) application type mismatch
+  onlyThree h0
+argument has type
+  ¬grotzschGraph.Adj (MycielskiVert.orig 0) (MycielskiVert.orig v)
+but function has type
+  ¬(cycleGraph 5).Adj 0 v → ¬(cycleGraph 5).Adj 1 v → v = 0 ∨ v = 1 ∨ v = 3
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:482:14: (kernel) let-declaration type mismatch 'hv0'
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:523:8: (kernel) application type mismatch
+  exists_cycleFive_aut_edge
+    (Eq.mp (congrArg (fun _a ↦ grotzschGraph.Adj (MycielskiVert.orig i) _a) hu₂)
+      (Eq.mp (congrArg (fun _a ↦ grotzschGraph.Adj _a u₂) hu₁) hu))
+argument has type
+  grotzschGraph.Adj (MycielskiVert.orig i) (MycielskiVert.orig j)
+but function has type
+  (cycleGraph 5).Adj i j → ∃ φ, φ i = 0 ∧ φ j = 1
+✔ [4378/4386] Built Papers.arxiv_2405_17819.ContainsF1Prime (4.2s)
+✔ [4380/4386] Built Papers.arxiv_2405_17819.ContainsF2F3 (7.4s)
+✔ [4382/4386] Built Papers.arxiv_2405_17819.ContainsF1 (9.0s)
+Some required targets logged failures:
+- Papers.arxiv_2405_17819.ExtremalGraphs
+error: build failed

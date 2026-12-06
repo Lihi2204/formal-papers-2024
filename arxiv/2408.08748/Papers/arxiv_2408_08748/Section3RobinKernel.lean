@@ -42,7 +42,7 @@ import TauCeti.Analysis.SpecialFunctions.Exp.Bounds
 # Section 3 (Part III-B): Half-Line Heat Kernels & Constant-Robin Green's Function
 
 This module develops the analytic kernel theory supporting the parabolic Hopf–Cole solution
-and vanishing-viscosity convergence in Section 3 (`\label{e3.18}`, Theorem 3.1, `main.tex`,
+and vanishing-viscosity convergence in Section 3 (Eq. (3.18), Theorem 3.1, `main.tex`,
 lines 662–688, 734–798) of K. D. Joseph and P. A. Dinesh (`arXiv:2408.08748`):
 
 1. **Gaussian kernels, `halfLineHeatMode`, and shared helpers**: normalization of

@@ -25,11 +25,11 @@ Formalizes the separation and counterexample constructions from Sections 2 and 3
 invoke the Bing–Jones pillar `TopologicalSpace.exists_circleOfPseudoArcs`, while the
 `OneSidedSine` companion and all other results hold strictly under standard Lean axioms):
 
-- **Independence and proper inclusions (`\label{diagramarelacion}`, Note L384–386)**:
+- **Independence and proper inclusions (Figure 1, Note 3.4 `L384–386`)**:
   `exists_isDegQo_not_isDegQ3_one`, `singleton_mem_nbHyperspace_one_dyadicSolenoid`,
   `exists_isDegQ3_not_isDegQo_one`, and all four proper inclusions (`CC₁ ⊂ NBO₁`, `NB₁ ⊂ NB₁*`,
   `NBO₁ ⊂ NB₁*`, `⋃_{n ≥ 1} NWC_n ⊂ NB₁`).
-- **Two-sided topologist's sine curve (`\label{dosenos}`, L509)**:
+- **Two-sided topologist's sine curve (Example 3.9, L509)**:
   `Dosenos`, `dosenosBotLimit`, `dosenos_limitBar_subset_of_isContinuum`,
   `dosenosBotLimit_remark_counterexample`, separation of `CC_n(Dosenos)` from `NWC_n`, `NB_n`
   (`n ≥ 3`) and `NB_n*`, `S_n`, `NSC_n` (`n ≥ 2`), and `dosenos_degree_one_equalities`.
@@ -40,8 +40,8 @@ invoke the Bing–Jones pillar `TopologicalSpace.exists_circleOfPseudoArcs`, whi
 
 ## Source correspondence & errata
 
-- `arXiv:2403.15595v1`: Figure `\label{diagramarelacion}` (L276), Note L384–386, Example
-  `\label{dosenos}` (L445–448), Remark L509, and Example `\label{ultimoejemplo}` (L568–570).
+- `arXiv:2403.15595v1`: Figure 1 (`L276`), Note 3.4 (`L384–386`), Example 3.9 (`L445–448`),
+  Remark `L509`, and Example 3.17 (`L568–570`).
 - Source discrepancies: Remark L509 writes `(-1, 0)` instead of `(0, -1)` (documented in
   `Errata.lean`); this module uses the repaired endpoint `dosenosBotLimit = (0, -1)`.
 -/
@@ -597,7 +597,7 @@ theorem notMem_nbHyperspace_one_of_ssubset_fiber_circleOfPseudoArcs {z : Circle}
   obtain ⟨c, hcC⟩ := C.nonempty
   exact hDC (isTerminalDecompositionMap_circleOfPseudoArcsProj.fiber_subset_of_nontrivial_image
     hD ⟨p, hpD, hp_fib⟩ ⟨_, ⟨u, huD, rfl⟩, huU⟩ (hC.1 hcC)) hcC
-/-- Concrete instance of `\label{ultimoejemplo}` on `CircleOfPseudoArcs`: for any `z : Circle`,
+/-- Concrete instance of Example 3.17 on `CircleOfPseudoArcs`: for any `z : Circle`,
 `circleOfPseudoArcsFiber z` has empty interior and lies in `CC₁`, yet its singleton subcompact
 `{x} ⊂ circleOfPseudoArcsFiber z` fails `NB₁`, `NWC₁`, and `CC₁`. -/
 theorem exists_ssubset_fiber_notMem_hyperspaces_circleOfPseudoArcs (z : Circle) :
@@ -677,7 +677,7 @@ theorem oneSidedSineLimitBar_mem_ccHyperspace_one :
       show a < q.1.1 by dsimp [a]; linarith [hq'.1.1]⟩,
     ⟨oneSidedSineRightEnd, rfl, 1, ⟨ha1, le_rfl⟩, Subtype.ext <| by
       dsimp [g]; rw [min_self, max_eq_right ha1, oneSidedSineRightEnd_coe, div_one]⟩⟩
-/-- Unconditional companion to `\label{ultimoejemplo}` on `OneSidedSine` under standard Lean
+/-- Unconditional companion to Example 3.17 on `OneSidedSine` under standard Lean
 axioms: `oneSidedSineLimitBar` has empty interior and belongs to `CC₁(OneSidedSine)`, yet
 `{oneSidedSineBotLimit} ⊂ oneSidedSineLimitBar` fails `NB₁`, `NWC₁`, and `CC₁`. -/
 theorem oneSidedSine_intaba_counterexample_cc_nwc_nb :

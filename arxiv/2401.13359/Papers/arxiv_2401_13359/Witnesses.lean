@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2401_13359.Defs
+public import Papers.arxiv_2401_13359.TheoremSevenNonUniformDefs
 import CslibFrontier.Foundations.Data.List.EraseDupsBy
 import Mathlib.Data.List.GetD
 
@@ -19,18 +20,21 @@ import Mathlib.Data.List.GetD
 
 This module constructs explicit non-degenerate (`numNodes ≥ 2`, nonempty `staticLinks`,
 nonempty `demands`, positive `μ` and `κ`, nonempty configuration `N`) yes-instances witnessing
-joint non-vacuity of every restricted RRP problem class defined in `Defs.lean`:
-`RRPSigmaZeroDeltaOne`, `RRPSigmaZeroOneSwitch`, `RRPClique`, `RRP2Switched`, `RRP3Switched`,
-and `RRPHypercube`.
+joint non-vacuity of every restricted RRP problem class defined in `Defs.lean` and
+`TheoremSevenNonUniformDefs.lean`:
+`RRPSigmaZeroDeltaOne`, `RRPSigmaZeroDeltaOneNonUniform`, `RRPSigmaZeroOneSwitch`, `RRPClique`,
+`RRP2Switched`, `RRP3Switched`, and `RRPHypercube`.
 
 ## Main results
 
 * `Papers.arxiv_2401_13359.witness_RRPSigmaZeroDeltaOne`: non-degenerate witness in
   `RRPSigmaZeroDeltaOne`.
+* `Papers.arxiv_2401_13359.witness_RRPSigmaZeroDeltaOneNonUniform`: non-degenerate witness in
+  `RRPSigmaZeroDeltaOneNonUniform`.
 * `Papers.arxiv_2401_13359.witness_RRPSigmaZeroOneSwitch`: non-degenerate witness in
   `RRPSigmaZeroOneSwitch`.
 * `Papers.arxiv_2401_13359.witness_RRPClique`: non-degenerate 3-node clique witness in
-  `RRPClique`.
+  `RRPClique σ`.
 * `Papers.arxiv_2401_13359.witness_RRP2Switched`: non-degenerate witness in
   `RRP2Switched completeGraphFamily 0 1 10`.
 * `Papers.arxiv_2401_13359.witness_RRP3Switched`: non-degenerate witness in
@@ -189,16 +193,17 @@ theorem witness_RRPSigmaZeroOneSwitch :
       exact ⟨h1.1, h1.2.1, le_top, le_top⟩,
     h.2.choose_spec.2.choose_spec.2⟩, rfl⟩
 
-/-- Non-degenerate 3-node complete-graph witness in `RRPClique` (`K_3`, equal static weights `1`,
-1 switch, `μ = 1/2`, `κ = 1`). -/
-theorem witness_RRPClique :
+/-- Non-degenerate 3-node complete-graph witness in `RRPClique σ` (`K_3`, equal static weights `1`,
+1 switch, `μ = 1/2`, `κ = 1`) for every segregation parameter `σ : WithTop ℕ`. -/
+theorem witness_RRPClique (σ : WithTop ℕ) :
     (⟨singleSwitchHybrid (completeGraphFamily.graphs 2) 1, 1 / 2, [⟨0, 1, 1⟩], 1⟩ : RRPInstance) ∈
-      RRPClique := by
+      RRPClique σ := by
   have h := witness_singleSwitch_aux (completeGraphFamily.graphs 2) 1 (by omega)
     (by simp [completeGraphFamily_graphs]) (completeGraphFamily.edges_valid 2) (1 / 2)
       (by norm_num) 1 (by norm_num)
   refine ⟨⟨h.1, h.2.choose, h.2.choose_spec.1, h.2.choose_spec.2.choose,
-    fun d hd => ⟨(h.2.choose_spec.2.choose_spec.1 d hd).1, le_top, le_top, le_top⟩,
+    fun d hd => ⟨(h.2.choose_spec.2.choose_spec.1 d hd).1,
+      le_trans (h.2.choose_spec.2.choose_spec.1 d hd).2.1 bot_le, le_top, le_top⟩,
     h.2.choose_spec.2.choose_spec.2⟩, rfl, fun v hv => ?_, 1, zero_le_one, fun a ha b hb hab => ?_⟩
   · -- `extPortDegree v = 1`
     simp only [singleSwitchHybrid_eq, completeGraphFamily_graphs,
@@ -329,5 +334,39 @@ theorem witness_RRPHypercube :
   · intro d hd; simp only [List.mem_singleton] at hd; subst hd
     simp [singleSwitchHybrid_eq, hypercubeGraph_eq]; norm_num
   · simp [singleSwitchHybrid_eq, hypercubeGraph_eq]; norm_num
+
+/-- Non-degenerate non-uniform dynamic-link weight witness in `RRPSigmaZeroDeltaOneNonUniform`
+(`K_3`, 1 switch, explicit weights `μ(0, 1) = 1/3`, `μ(1, 2) = 2/3`, default `1/2`, `κ = 1`). -/
+theorem witness_RRPSigmaZeroDeltaOneNonUniform :
+    (⟨singleSwitchHybrid (completeGraphFamily.graphs 2) 1,
+      [⟨0, 1, 1 / 3⟩, ⟨1, 2, 2 / 3⟩], 1 / 2, [⟨0, 1, 1⟩], 1⟩ : RRPNonUniformInstance) ∈
+      RRPSigmaZeroDeltaOneNonUniform := by
+  have h := witness_singleSwitch_aux (completeGraphFamily.graphs 2) 1 (by omega)
+    (by simp [completeGraphFamily_graphs]) (completeGraphFamily.edges_valid 2) (1 / 2)
+      (by norm_num) 1 (by norm_num)
+  have hsw : (singleSwitchHybrid (completeGraphFamily.graphs 2) 1).switchLinks =
+      [(0, 0), (1, 0), (2, 0)] := by
+    simp only [singleSwitchHybrid_eq, completeGraphFamily_graphs]; decide
+  have hwf : (⟨singleSwitchHybrid (completeGraphFamily.graphs 2) 1,
+      [⟨0, 1, 1 / 3⟩, ⟨1, 2, 2 / 3⟩], 1 / 2, [⟨0, 1, 1⟩], 1⟩ :
+      RRPNonUniformInstance).IsWellFormed ⊤ := by
+    refine ⟨h.1.1, ?_, by decide, by norm_num, by norm_num, fun _ _ => le_top,
+      h.1.2.2.2.2.1, h.1.2.2.2.2.2⟩
+    intro e he
+    simp only [singleSwitchHybrid_eq, completeGraphFamily_graphs, List.length_range]
+    rcases List.mem_cons.mp he with rfl | he1
+    · norm_num
+    · rcases List.mem_singleton.mp he1 with rfl; norm_num
+  refine ⟨⟨hwf, {(0, 1)}, ⟨fun p hp => ?_, fun p1 h1 p2 h2 hne => ?_⟩,
+    fun _ _ => [⟨1, true⟩], fun d hd => ?_, ?_⟩, rfl⟩
+  · rw [Finset.mem_singleton] at hp; subst hp
+    dsimp only; rw [hsw]; decide
+  · rw [Finset.mem_singleton] at h1 h2; exact absurd (h1.trans h2.symm) hne
+  · simp only [List.mem_singleton] at hd; subst hd
+    refine ⟨⟨⟨(0, 1), Finset.mem_singleton_self _, Or.inl ?_⟩, rfl⟩,
+      ⟨by simp, by simp [FlowPath.dynamicCount_eq], le_top⟩⟩
+    dsimp only; rw [hsw]; decide
+  · simp [totalWorkloadCostNonUniform_eq, RRPNonUniformInstance.dynWeight_eq]
+    norm_num
 
 end Papers.arxiv_2401_13359

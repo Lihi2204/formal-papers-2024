@@ -8,7 +8,7 @@ All citations below refer to compiled text in `S5-igpl_1_.tex` (`arXiv:2403.1943
 
 ### 1. Consistency Guard in Definition 3.7(d) (`OldmodalRelation`)
 
-- **Source location:** Section 3.2, Definition 3.7(d) (`\label{OldmodalRelation}`, line 321), and Section 4 collapse remark (line 468).
+- **Source location:** Section 3.2, Definition 3.7(d) (line 321), and Section 4 collapse remark (line 468).
 - **Discrepancy:** Definition 3.7(d) states downward left-subset closure for all bases $\mathscr{B}$ without guarding by consistency of $\mathscr{B}$:
   > "(d) for all $\mathscr{C}$, if $\mathfrak{R}\mathscr{B}\mathscr{C}$, then, for all $\mathscr{D}\subseteq\mathscr{B}$, $\mathfrak{R}\mathscr{D}\mathscr{C}$."
   (Compare Definition 3.7(c) at line 320 and Definition 4.3(d) at line 495, both of which restrict to consistent bases.) Taking $\mathscr{B}$ to be inconsistent (e.g. `Set.univ`), condition 3.7(a) yields an inconsistent $\mathscr{C}$ with $\mathfrak{R}\mathscr{B}\mathscr{C}$, unguarded 3.7(d) with $\emptyset \subseteq \mathscr{B}$ yields $\mathfrak{R}\emptyset\mathscr{C}$, and condition 3.7(b) applied to the consistent base $\emptyset$ yields a contradiction whenever the atom type $P$ is nonempty. In addition, line 468 cites "condition (c)" where downward subset closure (condition (d)) is applied to deduce $\mathfrak{R}_a\emptyset\mathscr{D}$ from $\mathfrak{R}_a\mathscr{D}\mathscr{D}$ and $\emptyset \subseteq \mathscr{D}$.
@@ -33,6 +33,19 @@ All citations below refer to compiled text in `S5-igpl_1_.tex` (`arXiv:2403.1943
   - `Papers.arxiv_2403_19431.BaseExtension.eq_worldBase_iff_isMaxCon_superset_worldSeedBase` identifies `worldBase` ($\mathscr{B}_w$) as the unique maximally consistent superset of `worldSeedBase` ($\mathscr{A}_w$) omitting `freshAtom` ($q_w$).
   - `Papers.arxiv_2403_19431.BaseExtension.countermodelRel` constructs the $S5$-modal relation family on `Base P` directly from the orbit action of frame-preserving atom permutations (`ClassPerm`) on the cell-balanced finite Kripke countermodel (`cellModel`). `isS5ModalRelFamily_countermodelRel` verifies all conditions of Definition 4.3 and $S5$, `mem_countermodelRel_worldBase_iff` establishes exact accessibility correspondence on world-bases $\mathscr{B}_w$, and `s5Proof_of_s5BValid` proves Theorem 5.4 in full.
 
+### 3. Infinite-Atoms Hypothesis in Theorem 5.4 (Soundness)
+
+- **Source location:** Section 4, Definition 4.1 (line 399), Section 5, Theorem 5.4 (line 917), and Appendix proof Step (i) (line 1344).
+- **Clarification:** Theorem 5.4 (line 917) states soundness without an explicit cardinality assumption on the atom set, whereas Appendix Step (i) (line 1344) invokes infinitely many atoms (*"This is possible as we have infinitely many atomic formulae"*). Over any finite atom type `P`, soundness fails: the negation of the conjunction of all atoms in `P` is base-extension valid at every consistent base yet unprovable in `S5`.
+- **Formalization & sharpness (`Soundness.lean`):**
+  - `Papers.arxiv_2403_19431.BaseExtension.s5Proof_of_s5BValid` and `Papers.arxiv_2403_19431.BaseExtension.s5BValid_iff_s5Proof` explicitly carry `[Infinite P]`.
+  - `Papers.arxiv_2403_19431.BaseExtension.not_soundness_of_unit` and `Papers.arxiv_2403_19431.BaseExtension.not_soundness_of_finite` prove sharpness across all `[Finite P]`.
+
+### 4. Equivalent Syntax and Base Representations
+
+- **Derived negation (`Kripke.lean`):** In Section 2 (Definition 2.1, line 113), negation is written in the grammar alongside $\bot$, while Section 4 (Definition 4.1, line 399) omits primitive $\neg$. `EpistemicFormula` defines `neg φ := φ.imp .bot` once for both Kripke and base-extension semantics, preserving Kripke satisfaction (`EpistemicFormula.satisfies_neg`) and enabling Hilbert axioms `(1)–(3)` to derive falsum theorems (`S5Proof.efq`, `S5Proof.dne`).
+- **Base countability (`ClassicalBase.lean`):** Definition 3.2 (line 243) defines a base as a countable collection of base rules. `Base P` is formalized as `Set (BaseRule P)` so that all results hold uniformly for arbitrary `P : Type u` (including uncountable infinite atom types); over any `[Countable P]`, every `B : Base P` is automatically countable (`Base.countable`).
+
 ## Source & Attribution
 
 - **Title:** Base-extension Semantics for S5 Modal Logic
@@ -41,7 +54,7 @@ All citations below refer to compiled text in `S5-igpl_1_.tex` (`arXiv:2403.1943
 - **Source:** [`arXiv:2403.19431v1`](https://arxiv.org/abs/2403.19431) (staged TeX source: `S5-igpl_1_.tex`, publication date 2024-03-28)
 - **Source Paper License:** Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties:** As provided under Section 5 of CC BY 4.0, the source work and this adaptation are provided on an "as-is" and "as-available" basis without warranties of any kind (see [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice:** This Lean 4 formalization (`Papers/arxiv_2403_19431.lean`, `Papers/arxiv_2403_19431/*.lean`), together with `README.md`, is an AI-generated adaptation translating and formalizing the mathematical definitions, lemmas, and theorems of the preprint into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice:** This Lean 4 formalization (`Papers/arxiv_2403_19431/*.lean`), together with `README.md`, is an AI-generated adaptation translating and formalizing the mathematical definitions, lemmas, and theorems of the preprint into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -58,7 +71,6 @@ Section 1 (Introduction) and Section 6 (Discussion of future work on Dynamic Epi
 
 | Module | Paper Coverage | Key Declarations |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2403_19431.lean` | Umbrella re-export | Re-exports all seven modules under `namespace Papers.arxiv_2403_19431` |
 | [`Papers/arxiv_2403_19431/Kripke.lean`](Papers/arxiv_2403_19431/Kripke.lean) | Section 2 (Defs. 2.1–2.5, Table 1) | `EpistemicFormula`, `ModalSystem`, `MultiFrame.IsS5Frame`, `ModalSystemProof`, `S5Proof`, `exists_mcs_superset` |
 | [`Papers/arxiv_2403_19431/KripkeCompleteness.lean`](Papers/arxiv_2403_19431/KripkeCompleteness.lean) | Section 2 (Thm. 2.6) | `S5Proof.sound`, `canonicalModel`, `s5Proof_iff_validS5_univ`, `exists_finite_s5_countermodel`, `twoAgentModel` |
 | [`Papers/arxiv_2403_19431/ClassicalBase.lean`](Papers/arxiv_2403_19431/ClassicalBase.lean) | Section 3.1 (Defs. 3.1–3.4, Lem. 3.5) | `BaseRule`, `Base`, `closure`, `ClassicalSupports`, `IsMaxCon`, `maxConOfVal`, `exists_isMaxCon_superset_not_classicalSupports` |

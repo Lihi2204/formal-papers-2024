@@ -105,6 +105,7 @@ open scoped Topology
 continuous outside finitely many jump points, has finite right-hand limits on `[0, ∞)` and
 left-hand limits on `(0, ∞)`, is right-continuous at `0`, and is left- or right-continuous at every
 `t > 0`. -/
+@[nolint defsWithUnderscore]
 def IsPiecewiseContinuousOnIci (f : ℝ → ℝ) : Prop :=
   (∀ T : ℝ, 0 < T → ∃ B : Finset ℝ, (↑B : Set ℝ) ⊆ Ioo 0 T ∧
     ∀ t ∈ Ioo 0 T, t ∉ B → ContinuousAt f t) ∧
@@ -131,6 +132,7 @@ lemma isPiecewiseContinuousOnIci_def (f : ℝ → ℝ) : IsPiecewiseContinuousOn
 /-- A function `f : ℝ → ℝ` is piecewise right-continuous on `[0, ∞)` if on every `(0, T)` it is
 continuous outside finitely many jump points, is right-continuous at every `t ≥ 0`, and admits a
 finite left-hand limit at every `t > 0`. -/
+@[nolint defsWithUnderscore]
 def IsPiecewiseRightContinuousOnIci (f : ℝ → ℝ) : Prop :=
   (∀ T : ℝ, 0 < T → ∃ B : Finset ℝ, (↑B : Set ℝ) ⊆ Ioo 0 T ∧
     ∀ t ∈ Ioo 0 T, t ∉ B → ContinuousAt f t) ∧
@@ -331,6 +333,7 @@ theorem existsUnique_hasMinimalPeriodOnIci_of_rightContinuous {g : ℝ → ℝ}
   exact ⟨T, hmin, fun _ hT' ↦ hT'.unique hmin⟩
 
 /-- Right-hand limit regularization `t ↦ lim_{s → t⁺} f(s)` of a real function `f : ℝ → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rightLimitOnIci (f : ℝ → ℝ) (t : ℝ) : ℝ := limUnder (𝓝[>] t) f
 
 lemma rightLimitOnIci_def (f : ℝ → ℝ) (t : ℝ) : rightLimitOnIci f t = limUnder (𝓝[>] t) f := by
@@ -493,6 +496,7 @@ theorem sturmLiouville_harmonic_bvp {T : ℝ} (hT : 0 < T) (n : ℕ) (a b : ℝ)
     rw [hd 0, hd T, mul_zero, hωT, Real.sin_add_nat_mul_two_pi, Real.cos_add_nat_mul_two_pi]
 
 /-- Variation-of-parameters particular solution with zero initial data for `x'' + ω₀^2 x = f(t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def duhamelParticular (ω₀ : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   (Real.sin (ω₀ * t) / ω₀) * (∫ τ in (0 : ℝ)..t, Real.cos (ω₀ * τ) * f τ) -
     (Real.cos (ω₀ * t) / ω₀) * (∫ τ in (0 : ℝ)..t, Real.sin (ω₀ * τ) * f τ)
@@ -529,6 +533,7 @@ theorem duhamelParticular_congr_ae (ω₀ : ℝ) {f g : ℝ → ℝ}
     hcongr (fun τ ↦ Real.sin (ω₀ * τ))]
 
 /-- Full Duhamel solution to `x'' + ω₀^2 x = f(t)` with initial data `x(0) = x₀`, `x'(0) = x₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def duhamelOscillator (ω₀ x₀ x₁ : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   homogeneousOscillator ω₀ x₀ x₁ t + duhamelParticular ω₀ f t
 
@@ -549,6 +554,7 @@ theorem duhamelOscillator_congr_ae (ω₀ x₀ x₁ : ℝ) {f g : ℝ → ℝ}
   rw [duhamelOscillator_def, duhamelOscillator_def, duhamelParticular_congr_ae ω₀ hfg ht]
 
 /-- Velocity expression associated to `duhamelParticular ω₀ f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def duhamelParticularVelocity (ω₀ : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   Real.cos (ω₀ * t) * (∫ τ in (0 : ℝ)..t, Real.cos (ω₀ * τ) * f τ) +
     Real.sin (ω₀ * t) * (∫ τ in (0 : ℝ)..t, Real.sin (ω₀ * τ) * f τ)
@@ -574,6 +580,7 @@ theorem duhamelParticularVelocity_eq_convolution (ω₀ : ℝ) {f : ℝ → ℝ}
   exact intervalIntegral.integral_congr fun _ _ ↦ by rw [mul_sub, Real.cos_sub]; ring
 
 /-- Velocity expression associated to `duhamelOscillator ω₀ x₀ x₁ f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def duhamelVelocity (ω₀ x₀ x₁ : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   -x₀ * ω₀ * Real.sin (ω₀ * t) + x₁ * Real.cos (ω₀ * t) + duhamelParticularVelocity ω₀ f t
 
@@ -1101,6 +1108,7 @@ theorem duhamelOscillator_energy_sub_le {ω₀ : ℝ} (hω₀ : ω₀ ≠ 0) (x�
 /-! ### Section 5: Resonance on `[0, ∞)` and cycle-growth identities -/
 
 /-- A trajectory `x : ℝ → ℝ` is resonant on `[0, ∞)` if it is unbounded on `[0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def IsResonantOnIci (x : ℝ → ℝ) : Prop := ∀ L : ℝ, ∃ t : ℝ, 0 ≤ t ∧ L < |x t|
 
 lemma isResonantOnIci_def (x : ℝ → ℝ) : IsResonantOnIci x = ∀ L : ℝ, ∃ t : ℝ, 0 ≤ t ∧ L < |x t| :=

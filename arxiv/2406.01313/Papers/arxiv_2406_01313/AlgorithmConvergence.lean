@@ -11,9 +11,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.Convex.TangentMinorant
-public import Papers.arxiv_2406_01313.LogRateConvexity
-public import Papers.arxiv_2406_01313.SCAInequalities
 public import Papers.arxiv_2406_01313.SubproblemSchedulingPower
 public import Papers.arxiv_2406_01313.SubproblemTrajectory
 public import Papers.arxiv_2406_01313.SystemModel
@@ -24,6 +21,9 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.Monoid
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.Order.Real
+import PaperLib.Optimization.Convex.TangentMinorant
+import Papers.arxiv_2406_01313.LogRateConvexity
+import Papers.arxiv_2406_01313.SCAInequalities
 
 /-!
 # Convergence Analysis of Algorithm 1 (`Section IV-E`, eqs. `(27)`–`(31)`)
@@ -57,7 +57,7 @@ standard Lean axioms.
 ## Source correspondence
 
 - `arXiv:2406.01313v1`, `double.tex`: Section IV-E, Algorithm 1 (`double.tex:765-783`), and
-  convergence analysis (`(27)`–`(31)`, `\label{z1.1}`–`\label{z4.3}`, `double.tex:786-820`).
+  convergence analysis (`(27)`–`(31)`, `double.tex:786-820`).
 
 ## Formalization Notes
 
@@ -776,5 +776,8 @@ theorem table1_alg1_strict_improvement_witness :
     rw [h0_eq] at hiter
     exact hiter.strict_improvement_of_table1HoverState
   exact ⟨seq, h0_eq, hseq, hstrict, hseq.converges table1Params_physical⟩
+
+attribute [nolint defsWithUnderscore] IsAlg1Step1 IsAlg1Step2 IsAlg1Step3 IsAlg1Step4
+  IsAlg1FullIteration IsAlg1Sequence
 
 end Papers.arxiv_2406_01313

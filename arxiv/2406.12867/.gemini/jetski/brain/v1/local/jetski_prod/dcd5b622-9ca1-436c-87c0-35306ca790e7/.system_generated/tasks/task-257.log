@@ -1,0 +1,3 @@
+duplicate-declarations: checked 9 local modules and 6139 dependency modules; no duplicate declarations.
+axioms: audited 772 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 2 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.NicholsAlgebra.GeneralizedDynkinDiagram.heckenberger_rankThree_isArithmetic_iff","PaperLib.NicholsAlgebra.kharchenko_heckenberger_pbw_basis"]

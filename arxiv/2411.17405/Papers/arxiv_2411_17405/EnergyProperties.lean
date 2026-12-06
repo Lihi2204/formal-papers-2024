@@ -32,7 +32,7 @@ Formalizes the reflexivity of the admissible displacement space $\mathbb{X}_0 =
 (W^{1,2}_0(\Omega))^2 \times W^{2,2}_0(\Omega)$ and the sequential weak lower semicontinuity of the
 nonlinear Budiansky--Sanders shell energy functional $J_{BS}$ from Section 2 (p. 5) of
 Trung Hieu Giang, *Existence and uniqueness results for a nonlinear Budiansky-Sanders shell model*
-(`arXiv:2411.17405v1`):
+(`arXiv:2411.17405v2`):
 
 ## Main declarations
 

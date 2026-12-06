@@ -27,11 +27,11 @@ $(a_1, a_2, a_3)$ from Section 1 of `arXiv:2401.02315`. All declarations live in
 
 ## Source correspondence
 
-Section 1 (`sections/section1.tex`) of `arXiv:2401.02315`:
-- `Theorem \ref{RBClassification}`: `bounds_of_isTwoFlipSeq`, `exists_twoFlipGraph_of_bounds`,
-  `isTwoFlipSeq_iff`.
-- `Theorem \ref{oldBound}`: `minFlipOrder_twoFlip_le_oldBound`.
-- `Theorem \ref{3colour_bound}`: `threeFlipSeq_last_lt_two_mul_sq`.
+Section 1 (`sections/section1.tex`) of `arXiv:2401.02315v3`:
+- Theorem 1.1 (`RBClassification`, `sections/section1.tex:45`): `bounds_of_isTwoFlipSeq`,
+  `exists_twoFlipGraph_of_bounds`, `isTwoFlipSeq_iff`.
+- Theorem 1.2 (`oldBound`, `sections/section1.tex:51`): `minFlipOrder_twoFlip_le_oldBound`.
+- Theorem 1.3 (`3colour_bound`, `sections/section1.tex:61`): `threeFlipSeq_last_lt_two_mul_sq`.
 
 -/
 

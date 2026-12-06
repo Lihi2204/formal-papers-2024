@@ -73,7 +73,8 @@ public section
 /-! ### Large-`r` WKB Approximation -/
 
 /-- WKB boundary coefficient `C_A(y, r, L) = (A - 1) D'(L) sinh(√r y) + 4 √(r D(L)) cosh(√r y)`. -/
-@[expose] noncomputable def wkbCoeff (D : ℝ → ℝ) (A y r L : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def wkbCoeff (D : ℝ → ℝ) (A y r L : ℝ) : ℝ :=
   (A - 1) * deriv D L * Real.sinh (Real.sqrt r * y) +
     4 * Real.sqrt (r * D L) * Real.cosh (Real.sqrt r * y)
 
@@ -82,7 +83,8 @@ theorem wkbCoeff_def (D : ℝ → ℝ) (A y r L : ℝ) :
       4 * Real.sqrt (r * D L) * Real.cosh (Real.sqrt r * y) := rfl
 
 /-- First-order large-`r` WKB approximation `T^l(x₀)` for the MFPT on `[0, L]`. -/
-@[expose] noncomputable def wkbLargeRApprox (D : ℝ → ℝ) (A r L x_r x₀ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def wkbLargeRApprox (D : ℝ → ℝ) (A r L x_r x₀ : ℝ) : ℝ :=
   ((D 0 / D x_r) ^ ((A - 1) / 4) * wkbCoeff D A (travelTime D L - travelTime D 0) r L -
       (D x₀ / D x_r) ^ ((A - 1) / 4) * wkbCoeff D A (travelTime D L - travelTime D x₀) r L) /
     (r * wkbCoeff D A (travelTime D L - travelTime D x_r) r L)
@@ -269,7 +271,8 @@ theorem wkbAnsatz_operator_residual_one {D : ℝ → ℝ} {r s x : ℝ}
 /-! ### Small-`r` Perturbation Series -/
 
 /-- Zeroth-order (`r = 0`) unperturbed MFPT solution `T₀(x₀)` on `[0, L]`. -/
-@[expose] noncomputable def unperturbedMFPT (D : ℝ → ℝ) (A L x₀ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def unperturbedMFPT (D : ℝ → ℝ) (A L x₀ : ℝ) : ℝ :=
   (∫ x'' in (0 : ℝ)..L, D x'' ^ (-(A / 2))) * (∫ x' in (0 : ℝ)..x₀, D x' ^ (-1 + A / 2)) -
     ∫ x'' in (0 : ℝ)..x₀, D x'' ^ (-1 + A / 2) * (∫ x' in (0 : ℝ)..x'', D x' ^ (-(A / 2)))
 
@@ -280,14 +283,16 @@ theorem unperturbedMFPT_def (D : ℝ → ℝ) (A L x₀ : ℝ) :
   rfl
 
 /-- Green's function `G(x₀ | ξ) = -∫₀^{min(x₀, ξ)} D(x')^(A/2 - 1) dx'` on `[0, L]`. -/
-@[expose] noncomputable def perturbationGreen (D : ℝ → ℝ) (A x₀ ξ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def perturbationGreen (D : ℝ → ℝ) (A x₀ ξ : ℝ) : ℝ :=
   -∫ x' in (0 : ℝ)..min x₀ ξ, D x' ^ (A / 2 - 1)
 
 theorem perturbationGreen_def (D : ℝ → ℝ) (A x₀ ξ : ℝ) :
     perturbationGreen D A x₀ ξ = -∫ x' in (0 : ℝ)..min x₀ ξ, D x' ^ (A / 2 - 1) := rfl
 
 /-- Recursive small-`r` perturbation coefficients `T_n(x₀)` in `T(x₀) = ∑_{n=0}^∞ r^n T_n(x₀)`. -/
-@[expose] noncomputable def perturbationCoeff (D : ℝ → ℝ) (A L x_r : ℝ) : ℕ → ℝ → ℝ
+@[expose, nolint defsWithUnderscore]
+noncomputable def perturbationCoeff (D : ℝ → ℝ) (A L x_r : ℝ) : ℕ → ℝ → ℝ
   | 0, x₀ => unperturbedMFPT D A L x₀
   | n + 1, x₀ =>
     ∫ ξ in (0 : ℝ)..L, perturbationGreen D A x₀ ξ * D ξ ^ (-(A / 2)) *
@@ -701,7 +706,8 @@ theorem homo_first_order_threshold_eq {D₀ A L x₀ : ℝ}
 /-! ### Semi-Infinite Limit `L → ∞` and Renewal Theory -/
 
 /-- Semi-infinite (`L → ∞`) WKB MFPT expression `T^l(x₀)` (`eq:Tlarge`). -/
-@[expose] noncomputable def semiInfiniteWkbMFPT (D : ℝ → ℝ) (A r x_r x₀ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def semiInfiniteWkbMFPT (D : ℝ → ℝ) (A r x_r x₀ : ℝ) : ℝ :=
   ((D 0) ^ ((A - 1) / 4) * Real.exp (Real.sqrt r * travelTime D x_r) -
       (D x₀) ^ ((A - 1) / 4) * Real.exp (Real.sqrt r * (travelTime D x_r - travelTime D x₀))) /
     (r * (D x_r) ^ ((A - 1) / 4))
@@ -795,7 +801,8 @@ theorem semiInfiniteWkbMFPT_const {D₀ A r x_r x₀ : ℝ} (hD₀ : 0 < D₀) (
 
 /-- Laplace-transformed survival probability without resetting
 `Q̃₀(x₀, s) = (1 - exp(-√s y(x₀))) / s`. -/
-@[expose] noncomputable def noResetLaplaceSurvival (D : ℝ → ℝ) (x₀ s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def noResetLaplaceSurvival (D : ℝ → ℝ) (x₀ s : ℝ) : ℝ :=
   (1 - Real.exp (-Real.sqrt s * travelTime D x₀)) / s
 
 theorem noResetLaplaceSurvival_def (D : ℝ → ℝ) (x₀ s : ℝ) :
@@ -803,7 +810,8 @@ theorem noResetLaplaceSurvival_def (D : ℝ → ℝ) (x₀ s : ℝ) :
 
 /-- Laplace-transformed survival probability under stochastic resetting at rate `r` to `x_r`:
 `Q̃(x₀, s) = Q̃₀(x₀, r + s) / (1 - r Q̃₀(x_r, r + s))`. -/
-@[expose] noncomputable def resetLaplaceSurvival (D : ℝ → ℝ) (r x_r x₀ s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def resetLaplaceSurvival (D : ℝ → ℝ) (r x_r x₀ s : ℝ) : ℝ :=
   noResetLaplaceSurvival D x₀ (r + s) / (1 - r * noResetLaplaceSurvival D x_r (r + s))
 
 theorem resetLaplaceSurvival_def (D : ℝ → ℝ) (r x_r x₀ s : ℝ) :
@@ -838,7 +846,8 @@ theorem tendsto_resetLaplaceSurvival_nhdsGT_zero {D : ℝ → ℝ} {r x_r x₀ :
 
 /-- Verbatim printed Laplace-transformed survival probability without resetting in `MAIN.tex`,
 line 611, which contains a `+√s` sign typo in the exponential. -/
-@[expose] noncomputable def paperNoResetLaplaceSurvival (D : ℝ → ℝ) (x₀ s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def paperNoResetLaplaceSurvival (D : ℝ → ℝ) (x₀ s : ℝ) : ℝ :=
   (1 - Real.exp (Real.sqrt s * travelTime D x₀)) / s
 
 theorem paperNoResetLaplaceSurvival_def (D : ℝ → ℝ) (x₀ s : ℝ) :

@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Proves the equivalence-closure cardinality classification (`{3, 6, 12}` for `N ≥ 1`), the exact
 Burnside formula for `prunedSpaceCard N` (even and odd cases `main.tex:1221, 1272`), the
-asymptotic reduction factor `1/12` (`main.tex:1278`), and the Case-1 counterexamples at odd
+asymptotic reduction factor `1/12` (`main.tex:1278`), and explicit counterexamples at odd
 `N = 1, 3` refuting the literal merged formula in `main.tex:162`.
 
 ## Main results
@@ -34,7 +34,7 @@ asymptotic reduction factor `1/12` (`main.tex:1278`), and the Case-1 counterexam
 - `theorem_3_pruning_space_size_even`, `theorem_3_pruning_space_size_odd`,
   `theorem_3_pruning_space_size`, `theorem_3_pruning_asymptotic`: exact pruned space size and
   asymptotic reduction factor `1/12`.
-- `theorem_3_literal_fails_at_one`, `theorem_3_literal_fails_at_three`: Case-1 counterexamples
+- `theorem_3_literal_fails_at_one`, `theorem_3_literal_fails_at_three`: counterexamples
   refuting the literal merged formula `main.tex:162` at odd `N = 1, 3`.
 -/
 
@@ -504,7 +504,7 @@ theorem theorem_3_pruning_asymptotic :
       exact h
     linarith
 
-/-! ### Case-1 counterexamples refuting the literal merged formula of `main.tex:162` at odd `N` -/
+/-! ### Counterexamples refuting the literal merged formula of `main.tex:162` at odd `N` -/
 
 /-- **Counterexample to the literal merged Theorem 3 formula (`main.tex:162`) at `N = 1`**:
 The exact pruned space size for `N = 1` is `1`, whereas the merged formula

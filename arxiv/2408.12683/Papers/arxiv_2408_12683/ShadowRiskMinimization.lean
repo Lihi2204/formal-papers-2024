@@ -33,11 +33,11 @@ Walsh–Hadamard `Ω(log |C*|)` lower bound) in `arXiv:2408.12683v1` under stand
 
 ## Source correspondence
 
-- Section III.C (`\label{alg:Shadow QERM}`, `main.tex:383–406`): Algorithm 1 (`qsrmSingleLearner`,
-  `qsrmLearner`, `qsrmLearner_select_mem`, `shadowEmpiricalLoss_qsrmLearner_select_le`).
-- Section III.C & Section IV.B (`\label{thm:QERM}`, `main.tex:408–416, 545–586`): Theorem 1
-  (`extremeClassShadowNormSq`, `agnoQPACLearnsAt_qsrmLearner_bernstein`,
-  `agnoQPACLearnsAt_qsrmLearner_small_deviation`, `quantumSampleComplexity_le_qsrm_*`).
+- Section III.C (Algorithm 1, `main.tex:383–406`): `qsrmSingleLearner`, `qsrmLearner`,
+  `qsrmLearner_select_mem`, `shadowEmpiricalLoss_qsrmLearner_select_le`.
+- Section III.C & Section IV.B (Theorem 1, `main.tex:408–416, 545–586`):
+  `extremeClassShadowNormSq`, `agnoQPACLearnsAt_qsrmLearner_bernstein`,
+  `agnoQPACLearnsAt_qsrmLearner_small_deviation`, `quantumSampleComplexity_le_qsrm_*`.
 - Section III.C (Corollary 1, `main.tex:421–426`): 3-design Hilbert–Schmidt upper bound,
   classical-to-quantum PAC embedding, Fano minimax lower bound, and Walsh–Hadamard lower bound.
 
@@ -47,6 +47,11 @@ Walsh–Hadamard `Ω(log |C*|)` lower bound) in `arXiv:2408.12683v1` under stand
    the formalization retains the `B_l ^ 2 / 4` label-variation term in `qsrmTotalVarianceBound`
    and the Bernstein range term `2 * B_tot * (ε / 3) / 3` for arbitrary `ε > 0`, recovering the
    `36 * V_tot / ε ^ 2` small-deviation regime when `ε / 3 ≤ 2 * V_tot / B_tot`.
+2. Corollary 1 (`main.tex:421–426`) claims a universal `Ω(log |C*|)` lower bound, which is refuted
+   in `Corollary1Counterexample.lean` (`counterexample_cor1_no_universal_log_lower_bound`); we
+   prove the 3-design upper bounds (noting `qsrmRangeBound`'s dimension dependence in `hε_le`),
+   the classical-to-quantum reduction, Fano's lower bound, and the tight `walshConceptClass`
+   `Ω(log |C*|)` bound.
 -/
 
 public section
@@ -662,8 +667,9 @@ theorem quantumSampleComplexity_le_hs_bernstein_of_isUnitaryDesign_three [Nonemp
       (isTomographicallyComplete_of_isUnitaryDesign_three h3) hC hExtFin hB_l hl hK_nonneg
       (extremeClassShadowNormSq_le_three_mul_of_isUnitaryDesign_three h3 hC hExtFin l hK) hε hδ)
 
-/-- Bounded Hilbert–Schmidt small-deviation sample-complexity bound via any unitary 3-design `S`,
-scaling as `O(log |C*|)` independent of Hilbert-space dimension. -/
+/-- Bounded Hilbert–Schmidt small-deviation sample-complexity bound via any unitary 3-design `S`:
+under `hε_le` (whose denominator `qsrmRangeBound` depends on `S` and Hilbert-space dimension), the
+sample-complexity bound scales as `O(log |C*|)` in terms of `K_hs`, `B_l`, `ε`, and `δ`. -/
 theorem quantumSampleComplexity_le_hs_small_deviation_of_isUnitaryDesign_three [Nonempty Y]
     [MeasurableSpace Y] [MeasurableSingletonClass Y] {S : Finset (Matrix d d ℂ)}
     (h3 : Matrix.IsUnitaryDesign 3 S) {C : Set (QuantumObservable d Y)} (hC : C.Nonempty)

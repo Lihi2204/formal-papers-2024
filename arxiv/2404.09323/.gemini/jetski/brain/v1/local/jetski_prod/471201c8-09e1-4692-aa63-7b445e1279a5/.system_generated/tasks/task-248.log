@@ -1,0 +1,248 @@
+✔ [7940/7956] Built Papers.arxiv_2404_09323.WeightedSVD (15s)
+✔ [7942/7956] Built Papers.arxiv_2404_09323.IncrementalPODQR (8.8s)
+✔ [7944/7956] Built Papers.arxiv_2404_09323.LinearPDESchemes (16s)
+✖ [7946/7956] Building Papers.arxiv_2404_09323.IncrementalPOD (8.9s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2404_09323/IncrementalPOD.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2404_09323/IncrementalPOD.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2404_09323/IncrementalPOD.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2404_09323/IncrementalPOD.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2404_09323/IncrementalPOD.setup.json --json
+error: Papers/arxiv_2404_09323/IncrementalPOD.lean:96:8: Function expected at
+  ContinuousLinearMap.hilbertSchmidtNorm_add_le ?m.117 ?m.95 b
+    (ContinuousLinearMap.IsHilbertSchmidt.hilbertSchmidtEnergy_ne_top
+      (ContinuousLinearMap.isHilbertSchmidt_of_finiteDimensional ?m.117) b)
+but this term has type
+  (?m.117 + ?m.95).hilbertSchmidtNorm ≤
+    ContinuousLinearMap.hilbertSchmidtNorm ?m.117 + ContinuousLinearMap.hilbertSchmidtNorm ?m.95
+
+Note: Expected a function because this term is being applied to the argument
+  ((ContinuousLinearMap.isHilbertSchmidt_of_finiteDimensional _).hilbertSchmidtEnergy_ne_top b)
+error: Papers/arxiv_2404_09323/IncrementalPOD.lean:399:56: unsolved goals
+U : Matrix (Fin 2) (Fin 3) ℝ :=
+  Matrix.of fun i j ↦
+    match i, j with
+    | 0, 0 => 2
+    | 0, 1 => 3 / 2
+    | 0, 2 => 0
+    | 1, 0 => 0
+    | 1, 1 => 1 / 3
+    | 1, 2 => 2 / 3
+V1 : Matrix (Fin 2) (Fin 1) ℝ :=
+  Matrix.of fun i x ↦
+    match i with
+    | 0 => 1 / 2
+    | 1 => 0
+U1 : Matrix (Fin 2) (Fin 1) ℝ := appendCol 0 fun i ↦ U i 0
+U2 : Matrix (Fin 2) (Fin (1 + 1)) ℝ := appendCol U1 ((V1 * (V1ᵀ * witnessWeightMatrix)) *ᵥ fun i ↦ U i 1)
+V' : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 2, 1 / 3]
+σ' : Fin 2 → ℝ := ![5, 2]
+W' : Matrix (Fin 3) (Fin 2) ℝ :=
+  Matrix.of fun i j ↦
+    match i, j with
+    | 0, 0 => 4 / 5
+    | 0, 1 => 0
+    | 1, 0 => 3 / 5
+    | 1, 1 => 0
+    | 2, 0 => 0
+    | 2, 1 => 1
+U3 : Matrix (Fin 2) (Fin 3) ℝ := svTruncateMatrix V' σ' W'
+U_tilde : (k : ℕ) → Matrix (Fin 2) (Fin k) ℝ :=
+  fun k ↦
+    match k with
+    | 0 => 0
+    | 1 => U1
+    | 2 => U2
+    | 3 => U3
+    | x => 0
+ep : Fin 3 → ℝ := ![0, 1, 0]
+esv : Fin 3 → ℝ := ![0, 0, 2]
+i k : Fin 1
+⊢ Function.swap
+          (fun i x ↦
+            match i with
+            | 0 => 1 / 2
+            | 1 => 0)
+          0 0 *
+        4 *
+      (1 / 2) =
+    1
+error: Papers/arxiv_2404_09323/IncrementalPOD.lean:404:85: unsolved goals
+case «0»
+U : Matrix (Fin 2) (Fin 3) ℝ :=
+  Matrix.of fun i j ↦
+    match i, j with
+    | 0, 0 => 2
+    | 0, 1 => 3 / 2
+    | 0, 2 => 0
+    | 1, 0 => 0
+    | 1, 1 => 1 / 3
+    | 1, 2 => 2 / 3
+V1 : Matrix (Fin 2) (Fin 1) ℝ :=
+  Matrix.of fun i x ↦
+    match i with
+    | 0 => 1 / 2
+    | 1 => 0
+U1 : Matrix (Fin 2) (Fin 1) ℝ := appendCol 0 fun i ↦ U i 0
+U2 : Matrix (Fin 2) (Fin (1 + 1)) ℝ := appendCol U1 ((V1 * (V1ᵀ * witnessWeightMatrix)) *ᵥ fun i ↦ U i 1)
+V' : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 2, 1 / 3]
+σ' : Fin 2 → ℝ := ![5, 2]
+W' : Matrix (Fin 3) (Fin 2) ℝ :=
+  Matrix.of fun i j ↦
+    match i, j with
+    | 0, 0 => 4 / 5
+    | 0, 1 => 0
+    | 1, 0 => 3 / 5
+    | 1, 1 => 0
+    | 2, 0 => 0
+    | 2, 1 => 1
+U3 : Matrix (Fin 2) (Fin 3) ℝ := svTruncateMatrix V' σ' W'
+U_tilde : (k : ℕ) → Matrix (Fin 2) (Fin k) ℝ :=
+  fun k ↦
+    match k with
+    | 0 => 0
+    | 1 => U1
+    | 2 => U2
+    | 3 => U3
+    | x => 0
+ep : Fin 3 → ℝ := ![0, 1, 0]
+esv : Fin 3 → ℝ := ![0, 0, 2]
+hV1_orth : V1ᵀ * witnessWeightMatrix * V1 = 1
+⊢ 3 / 2 -
+      1 / 2 *
+          (Function.swap
+              (fun i x ↦
+                match i with
+                | 0 => 1 / 2
+                | 1 => 0)
+              0 0 *
+            4) *
+        (3 / 2) =
+    0
+error: Papers/arxiv_2404_09323/IncrementalPOD.lean:416:8: unsolved goals
+case refine_1.refine_2.refine_1.«0»
+U : Matrix (Fin 2) (Fin 3) ℝ :=
+  Matrix.of fun i j ↦
+    match i, j with
+    | 0, 0 => 2
+    | 0, 1 => 3 / 2
+    | 0, 2 => 0
+    | 1, 0 => 0
+    | 1, 1 => 1 / 3
+    | 1, 2 => 2 / 3
+V1 : Matrix (Fin 2) (Fin 1) ℝ :=
+  Matrix.of fun i x ↦
+    match i with
+    | 0 => 1 / 2
+    | 1 => 0
+U1 : Matrix (Fin 2) (Fin 1) ℝ := appendCol 0 fun i ↦ U i 0
+U2 : Matrix (Fin 2) (Fin (1 + 1)) ℝ := appendCol U1 ((V1 * (V1ᵀ * witnessWeightMatrix)) *ᵥ fun i ↦ U i 1)
+V' : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 2, 1 / 3]
+σ' : Fin 2 → ℝ := ![5, 2]
+W' : Matrix (Fin 3) (Fin 2) ℝ :=
+  Matrix.of fun i j ↦
+    match i, j with
+    | 0, 0 => 4 / 5
+    | 0, 1 => 0
+    | 1, 0 => 3 / 5
+    | 1, 1 => 0
+    | 2, 0 => 0
+    | 2, 1 => 1
+U3 : Matrix (Fin 2) (Fin 3) ℝ := svTruncateMatrix V' σ' W'
+U_tilde : (k : ℕ) → Matrix (Fin 2) (Fin k) ℝ :=
+  fun k ↦
+    match k with
+    | 0 => 0
+    | 1 => U1
+    | 2 => U2
+    | 3 => U3
+    | x => 0
+ep : Fin 3 → ℝ := ![0, 1, 0]
+esv : Fin 3 → ℝ := ![0, 0, 2]
+hV1_orth : V1ᵀ * witnessWeightMatrix * V1 = 1
+hp1 : (ipodResidualNorm posDef_witnessWeightMatrix V1 fun i ↦ U i 1) = 1
+k : Fin (1 + 1 + 1)
+c : Fin (1 + 1)
+⊢ 1 / 2 *
+      (Function.swap
+          (fun i x ↦
+            match i with
+            | 0 => 1 / 2
+            | 1 => 0)
+          0 0 *
+        4) =
+    1
+error: Papers/arxiv_2404_09323/IncrementalPOD.lean:425:4: unsolved goals
+case refine_3.«0».«0»
+U : Matrix (Fin 2) (Fin 3) ℝ :=
+  Matrix.of fun i j ↦
+    match i, j with
+    | 0, 0 => 2
+    | 0, 1 => 3 / 2
+    | 0, 2 => 0
+    | 1, 0 => 0
+    | 1, 1 => 1 / 3
+    | 1, 2 => 2 / 3
+V1 : Matrix (Fin 2) (Fin 1) ℝ :=
+  Matrix.of fun i x ↦
+    match i with
+    | 0 => 1 / 2
+    | 1 => 0
+U1 : Matrix (Fin 2) (Fin 1) ℝ := appendCol 0 fun i ↦ U i 0
+U2 : Matrix (Fin 2) (Fin (1 + 1)) ℝ := appendCol U1 ((V1 * (V1ᵀ * witnessWeightMatrix)) *ᵥ fun i ↦ U i 1)
+V' : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 2, 1 / 3]
+σ' : Fin 2 → ℝ := ![5, 2]
+W' : Matrix (Fin 3) (Fin 2) ℝ :=
+  Matrix.of fun i j ↦
+    match i, j with
+    | 0, 0 => 4 / 5
+    | 0, 1 => 0
+    | 1, 0 => 3 / 5
+    | 1, 1 => 0
+    | 2, 0 => 0
+    | 2, 1 => 1
+U3 : Matrix (Fin 2) (Fin 3) ℝ := svTruncateMatrix V' σ' W'
+U_tilde : (k : ℕ) → Matrix (Fin 2) (Fin k) ℝ :=
+  fun k ↦
+    match k with
+    | 0 => 0
+    | 1 => U1
+    | 2 => U2
+    | 3 => U3
+    | x => 0
+ep : Fin 3 → ℝ := ![0, 1, 0]
+esv : Fin 3 → ℝ := ![0, 0, 2]
+hV1_orth : V1ᵀ * witnessWeightMatrix * V1 = 1
+hp1 : (ipodResidualNorm posDef_witnessWeightMatrix V1 fun i ↦ U i 1) = 1
+⊢ Function.swap
+          (fun i j ↦
+            match i, j with
+            | 0, 0 => 4 / 5
+            | 0, 1 => 0
+            | 1, 0 => 3 / 5
+            | 1, 1 => 0
+            | 2, 0 => 0
+            | 2, 1 => 1)
+          0 0 *
+        (4 / 5) +
+      Function.swap
+          (fun i j ↦
+            match i, j with
+            | 0, 0 => 4 / 5
+            | 0, 1 => 0
+            | 1, 0 => 3 / 5
+            | 1, 1 => 0
+            | 2, 0 => 0
+            | 2, 1 => 1)
+          0 1 *
+        (3 / 5) =
+    1
+✔ [7948/7956] Built Papers.arxiv_2404_09323.GradientErrorLinear (27s)
+✔ [7950/7956] Built Papers.arxiv_2404_09323.NavierStokesSchemes (64s)
+✔ [7952/7956] Built Papers.arxiv_2404_09323.GradientErrorNavierStokes (42s)
+✖ [7954/7956] Building Papers.arxiv_2404_09323.NavierStokesWitness (81s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2404_09323/NavierStokesWitness.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2404_09323/NavierStokesWitness.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2404_09323/NavierStokesWitness.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2404_09323/NavierStokesWitness.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2404_09323/NavierStokesWitness.setup.json --json
+error: Papers/arxiv_2404_09323/NavierStokesWitness.lean:475:2: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+Some required targets logged failures:
+- Papers.arxiv_2404_09323.IncrementalPOD
+- Papers.arxiv_2404_09323.NavierStokesWitness
+error: build failed

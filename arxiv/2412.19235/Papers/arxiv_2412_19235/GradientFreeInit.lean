@@ -47,8 +47,10 @@ Enough for the Physics-Informed Neural Networks?* (`arXiv:2412.19235v1`,
    proving `alg5LiteralEulerStep` (`+` sign) has nonzero residual limit `2 • N_op g x₀` whenever
    `N_op g x₀ ≠ 0` (instantiated on the harmonic oscillator) while `repairedEulerStep` (`-` sign)
    is first-order consistent and satisfies Ladyzhenskaya–Grönwall multi-step convergence, together
-   with `nbnStep` / `nbnIter` 1-epoch stationarity for state-independent operators and a
-   uniform-in-`N` Banach contraction theorem on short time windows `[x₀, X]`.
+   with the sequential in-place Gauss–Seidel Algorithm 5 sweep (`nbnNeuronStep`, `nbnSweep`,
+   `nbnSweepIter`), its synchronous Jacobi counterpart (`nbnStep`, `nbnIter`), exact fixed-point
+   equivalence (`nbnSweep_isFixedPt_iff`), 1-epoch stationarity for state-independent operators,
+   and uniform-in-`N` Banach contraction theorems on short time windows `[x₀, X]`.
 4. **Appendices A & B — Relative $\ell^2$ error $\epsilon$ and generalization ratio $\mu$**:
    `paperRelL2Error` bridged to `NumericalAnalysis.relativeL2Error`, `paramGridError1`,
    `midpointParam`, `paramGridErrorHalf`, and `generalizationMu` with nonnegativity, scale
@@ -86,7 +88,14 @@ Enough for the Physics-Informed Neural Networks?* (`arXiv:2412.19235v1`,
   `Papers.arxiv_2412_19235.nbnStep`, `Papers.arxiv_2412_19235.nbnIter`,
   `Papers.arxiv_2412_19235.nbnIter_succ_eq_of_state_indep`,
   `Papers.arxiv_2412_19235.norm_nbnStep_sub_le`, `Papers.arxiv_2412_19235.contractingWith_nbnStep`,
-  `Papers.arxiv_2412_19235.existsUnique_fixedPt_and_tendsto_nbnIter`.
+  `Papers.arxiv_2412_19235.existsUnique_fixedPt_and_tendsto_nbnIter`,
+  `Papers.arxiv_2412_19235.nbnNeuronStep`, `Papers.arxiv_2412_19235.nbnSweep`,
+  `Papers.arxiv_2412_19235.nbnSweepIter`,
+  `Papers.arxiv_2412_19235.nbnSweep_isFixedPt_iff`,
+  `Papers.arxiv_2412_19235.nbnSweepIter_succ_eq_of_state_indep`,
+  `Papers.arxiv_2412_19235.norm_nbnSweep_sub_le`,
+  `Papers.arxiv_2412_19235.contractingWith_nbnSweep`,
+  `Papers.arxiv_2412_19235.existsUnique_fixedPt_and_tendsto_nbnSweepIter`.
 - `Papers.arxiv_2412_19235.paperRelL2Error`,
   `Papers.arxiv_2412_19235.paperRelL2Error_eq_relativeL2Error`,
   `Papers.arxiv_2412_19235.paramGridError1`, `Papers.arxiv_2412_19235.midpointParam`,
@@ -106,8 +115,11 @@ Enough for the Physics-Informed Neural Networks?* (`arXiv:2412.19235v1`,
   `alg4ActivationMatrix`, `windowLSResidualSq`, `isMinOn_windowLSResidualSq_of_normalEq`,
   `parametricSPINN_eval_at_grid_eq`, `isUnit_alg4UniformMatrix_of_log_three_lt`.
 - Section 4.4.4 (Algorithm 5, lines 1800–1833): `alg5LiteralEulerStep`, `repairedEulerStep`,
-  `tendsto_alg5LiteralEulerStep_defect`, `tendsto_repairedEulerStep_defect_zero`, `nbnStep`,
-  `nbnIter`, `nbnIter_succ_eq_of_state_indep`, `contractingWith_nbnStep`,
+  `tendsto_alg5LiteralEulerStep_defect`, `tendsto_repairedEulerStep_defect_zero`,
+  `nbnNeuronStep`, `nbnSweep`, `nbnSweepIter`, `nbnSweep_isFixedPt_iff`,
+  `nbnSweepIter_succ_eq_of_state_indep`, `contractingWith_nbnSweep`,
+  `existsUnique_fixedPt_and_tendsto_nbnSweepIter`, `nbnStep`, `nbnIter`,
+  `nbnIter_succ_eq_of_state_indep`, `contractingWith_nbnStep`,
   `existsUnique_fixedPt_and_tendsto_nbnIter`.
 - Appendices A & B (lines 2085–2110): `paperRelL2Error`,
   `paperRelL2Error_eq_relativeL2Error`, `paramGridError1`, `midpointParam`, `paramGridErrorHalf`,
@@ -129,7 +141,7 @@ Enough for the Physics-Informed Neural Networks?* (`arXiv:2412.19235v1`,
   (`tendsto_repairedEulerStep_defect_zero`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -141,7 +153,7 @@ section PIDDInit
 
 /-- Symmetric neighbor-kernel sum `κ(Δζ, L) = ∑ j ∈ [-L, L], σ'(2 Δζ j)` normalizing the output
 weights in Algorithm 3. -/
-noncomputable def piddKappa (Δζ : ℝ) (L : ℕ) : ℝ :=
+@[expose] noncomputable def piddKappa (Δζ : ℝ) (L : ℕ) : ℝ :=
   ∑ j ∈ Finset.Icc (-(L : ℤ)) (L : ℤ), deriv Real.sigmoid (2 * Δζ * (j : ℝ))
 
 lemma piddKappa_def (Δζ : ℝ) (L : ℕ) : piddKappa Δζ L =
@@ -181,7 +193,7 @@ theorem piddKappa_zero_radius (Δζ : ℝ) : piddKappa Δζ 0 = 1 / 4 := by
 /-- **Algorithm 3 PIDD Component Initialization**: centers hidden neurons at
 `x_k = gridPoint x₀ Δx k`, normalizes output weights by `piddKappa Δζ L`, and subtracts the exact
 initial hidden-layer sum from `b2` so `(piddInitComponent ...).eval x₀ = uData₀ l`. -/
-noncomputable def piddInitComponent {n N : ℕ} (x₀ X Δζ : ℝ) (L : ℕ)
+@[expose] noncomputable def piddInitComponent {n N : ℕ} (x₀ X Δζ : ℝ) (L : ℕ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (uData₀ : EuclideanSpace ℝ (Fin n)) (uData : Fin N → EuclideanSpace ℝ (Fin n))
     (l : Fin n) : SingleHiddenPINN N :=
@@ -196,7 +208,7 @@ noncomputable def piddInitComponent {n N : ℕ} (x₀ X Δζ : ℝ) (L : ℕ)
     b2 := uData₀ l - ∑ k : Fin N, w2 k * Real.sigmoid (w1 k * x₀ + b1 k) }
 
 /-- **Algorithm 3 PIDD System Initialization** across all `n` state components. -/
-noncomputable def piddInitSystem {n N : ℕ} (x₀ X Δζ : ℝ) (L : ℕ)
+@[expose] noncomputable def piddInitSystem {n N : ℕ} (x₀ X Δζ : ℝ) (L : ℕ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (uData₀ : EuclideanSpace ℝ (Fin n)) (uData : Fin N → EuclideanSpace ℝ (Fin n)) :
     SystemPINN n N :=
@@ -263,7 +275,7 @@ theorem iteratedDeriv_three_sum_eq_iff {Δζ : ℝ} (hΔζ : 0 < Δζ) :
 
 /-- Integer Lucas-type sequence `a_0 = 2, a_1 = 4, a_{j+2} = 4 a_{j+1} - a_j` satisfying
 `a_j = (2 + √3)^j + (2 - √3)^j`. -/
-def piddLucas : ℕ → ℤ
+@[expose] def piddLucas : ℕ → ℤ
   | 0 => 2
   | 1 => 4
   | n + 2 => 4 * piddLucas (n + 1) - piddLucas n
@@ -418,7 +430,7 @@ theorem alg4WindowPreact_at_grid_eq_deltaZeta {Δq : ℝ} (hΔq : Δq ≠ 0) (Δ
 
 /-- Hidden activation matrix `A_{k, j} = sigmoidWindow Δζ (w1_k q_j + b1_k)` of `Q` in
 Algorithm 4. -/
-noncomputable def alg4ActivationMatrix {N_q : ℕ} (Δζ : ℝ) (w1 b1 q : Fin N_q → ℝ) :
+@[expose] noncomputable def alg4ActivationMatrix {N_q : ℕ} (Δζ : ℝ) (w1 b1 q : Fin N_q → ℝ) :
     Matrix (Fin N_q) (Fin N_q) ℝ :=
   Matrix.of fun k j ↦ Real.sigmoidWindow Δζ (w1 k * q j + b1 k)
 
@@ -429,7 +441,7 @@ lemma alg4ActivationMatrix_apply {N_q : ℕ} (Δζ : ℝ) (w1 b1 q : Fin N_q →
 
 /-- Squared Frobenius residual `∑ i, ∑ j, ((W2 * A - 1) i j) ^ 2` for the Algorithm 4 least-squares
 system `W2 * A ≈ I`. -/
-def windowLSResidualSq {N_q : ℕ} (W2 A : Matrix (Fin N_q) (Fin N_q) ℝ) : ℝ :=
+@[expose] def windowLSResidualSq {N_q : ℕ} (W2 A : Matrix (Fin N_q) (Fin N_q) ℝ) : ℝ :=
   ∑ i : Fin N_q, ∑ j : Fin N_q, ((W2 * A - 1) i j) ^ 2
 
 lemma windowLSResidualSq_def {N_q : ℕ} (W2 A : Matrix (Fin N_q) (Fin N_q) ℝ) :
@@ -510,7 +522,7 @@ theorem parametricSPINN_eval_at_grid_eq {N_q N_x : ℕ} (Δζ : ℝ) (w1 b1 q : 
 
 /-- Canonical Toeplitz bump matrix `A_{k, j} = sigmoidWindow Δζ ((2 * (j - k) + 1) * Δζ)` arising
 from Algorithm 4 on any uniform parameter grid with nonzero step `Δq ≠ 0`. -/
-noncomputable def alg4UniformMatrix (N_q : ℕ) (Δζ : ℝ) : Matrix (Fin N_q) (Fin N_q) ℝ :=
+@[expose] noncomputable def alg4UniformMatrix (N_q : ℕ) (Δζ : ℝ) : Matrix (Fin N_q) (Fin N_q) ℝ :=
   Matrix.of fun k j ↦ Real.sigmoidWindow Δζ ((2 * ((j.val : ℝ) - (k.val : ℝ)) + 1) * Δζ)
 lemma alg4UniformMatrix_def (N_q : ℕ) (Δζ : ℝ) :
     alg4UniformMatrix N_q Δζ =
@@ -615,7 +627,7 @@ end ParametricGeneralization
 section NeuronByNeuron
 
 /-- Literal warm-start step `u + Δx • N_op u x` written in Suggestion 10 item 2 and Algorithm 5. -/
-def alg5LiteralEulerStep {n : ℕ}
+@[expose] def alg5LiteralEulerStep {n : ℕ}
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (Δx x : ℝ) (u : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   u + Δx • N_op u x
@@ -625,7 +637,7 @@ lemma alg5LiteralEulerStep_def {n : ℕ}
     alg5LiteralEulerStep N_op Δx x u = u + Δx • N_op u x := rfl
 
 /-- Sign-consistent forward-Euler warm-start step `u - Δx • N_op u x` matching `du/dx = -N_op`. -/
-def repairedEulerStep {n : ℕ}
+@[expose] def repairedEulerStep {n : ℕ}
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (Δx x : ℝ) (u : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   u - Δx • N_op u x
@@ -745,7 +757,7 @@ theorem norm_iterate_repairedEulerStep_sub_le {n : ℕ}
 
 /-- Component network in Algorithm 5 with frozen hidden weights `2 * Δζ / Δx`, hidden biases
 `-(2 * Δζ / Δx) * x_k`, output weights `w2`, and initial-value bias `g_l`. -/
-noncomputable def nbnComponent {N : ℕ} (x₀ X Δζ : ℝ) (w2 : Fin N → ℝ) (g_l : ℝ) :
+@[expose] noncomputable def nbnComponent {N : ℕ} (x₀ X Δζ : ℝ) (w2 : Fin N → ℝ) (g_l : ℝ) :
     SingleHiddenPINN N :=
   let Δx := gridStep x₀ X N
   { w1 := fun _ ↦ 2 * Δζ / Δx
@@ -762,16 +774,17 @@ lemma nbnComponent_def {N : ℕ} (x₀ X Δζ : ℝ) (w2 : Fin N → ℝ) (g_l :
 
 /-- Multi-component `SystemPINN n N` parameterized by output-weight array `W : Fin n → Fin N → ℝ` in
 Algorithm 5. -/
-noncomputable def nbnSystem {n N : ℕ} (x₀ X Δζ : ℝ) (g : EuclideanSpace ℝ (Fin n))
+@[expose] noncomputable def nbnSystem {n N : ℕ} (x₀ X Δζ : ℝ) (g : EuclideanSpace ℝ (Fin n))
     (W : Fin n → Fin N → ℝ) : SystemPINN n N :=
   fun l ↦ nbnComponent x₀ X Δζ (W l) (g l)
 lemma nbnSystem_def {n N : ℕ} (x₀ X Δζ : ℝ) (g : EuclideanSpace ℝ (Fin n))
     (W : Fin n → Fin N → ℝ) (l : Fin n) :
     nbnSystem x₀ X Δζ g W l = nbnComponent x₀ X Δζ (W l) (g l) := rfl
 
-/-- Single self-improving epoch of Algorithm 5 updating output weights via
+/-- Synchronous (Jacobi) epoch map of Algorithm 5 updating all output weights `k : Fin N`
+simultaneously from the previous epoch's weights via
 `W'_{l, k} = -2 * Δx * N_op (u_θ(x_k)) x_k l / Δζ`. -/
-noncomputable def nbnStep {n N : ℕ} (x₀ X Δζ : ℝ)
+@[expose] noncomputable def nbnStep {n N : ℕ} (x₀ X Δζ : ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n)) (W : Fin n → Fin N → ℝ) : Fin n → Fin N → ℝ :=
   let Δx := gridStep x₀ X N
@@ -786,8 +799,9 @@ lemma nbnStep_def {n N : ℕ} (x₀ X Δζ : ℝ)
         N_op (evalSystem (nbnSystem x₀ X Δζ g W) (gridPoint x₀ (gridStep x₀ X N) k.val))
           (gridPoint x₀ (gridStep x₀ X N) k.val) l / Δζ := rfl
 
-/-- `E`-epoch iterate `(nbnStep x₀ X Δζ N_op g)^[E]` of Neuron-by-Neuron training. -/
-noncomputable def nbnIter {n N : ℕ} (E : ℕ) (x₀ X Δζ : ℝ)
+/-- `E`-epoch iterate `(nbnStep x₀ X Δζ N_op g)^[E]` of synchronous (Jacobi) Neuron-by-Neuron
+training. -/
+@[expose] noncomputable def nbnIter {n N : ℕ} (E : ℕ) (x₀ X Δζ : ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n)) (W₀ : Fin n → Fin N → ℝ) : Fin n → Fin N → ℝ :=
   (nbnStep x₀ X Δζ N_op g)^[E] W₀
@@ -930,6 +944,307 @@ theorem existsUnique_fixedPt_and_tendsto_nbnIter {n N : ℕ} {x₀ X Δζ : ℝ}
   rintro W' ⟨hfix', _⟩
   exact hcon.fixedPoint_unique hfix'
 
+/-- Single inner-loop neuron update of Algorithm 5 at index `k : Fin N`: updates the `k`-th
+output-weight column `W · k` in place using the current network prediction `u_θ(x_k)` while
+leaving all other columns `j ≠ k` unchanged. -/
+@[expose] noncomputable def nbnNeuronStep {n N : ℕ} (x₀ X Δζ : ℝ)
+    (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
+    (g : EuclideanSpace ℝ (Fin n)) (k : Fin N) (W : Fin n → Fin N → ℝ) :
+    Fin n → Fin N → ℝ :=
+  fun l j ↦ if j = k then nbnStep x₀ X Δζ N_op g W l k else W l j
+lemma nbnNeuronStep_def {n N : ℕ} (x₀ X Δζ : ℝ)
+    (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
+    (g : EuclideanSpace ℝ (Fin n)) (k : Fin N) (W : Fin n → Fin N → ℝ)
+    (l : Fin n) (j : Fin N) :
+    nbnNeuronStep x₀ X Δζ N_op g k W l j =
+      if j = k then nbnStep x₀ X Δζ N_op g W l k else W l j := rfl
+
+/-- One sequential (in-place Gauss–Seidel) epoch of Algorithm 5's inner loop
+(`for k = 0, ..., N - 1`), updating each neuron column `k : Fin N` in place from the immediately
+preceding weights. -/
+@[expose] noncomputable def nbnSweep {n N : ℕ} (x₀ X Δζ : ℝ)
+    (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
+    (g : EuclideanSpace ℝ (Fin n)) (W : Fin n → Fin N → ℝ) : Fin n → Fin N → ℝ :=
+  Fin.foldl N (fun W' k ↦ nbnNeuronStep x₀ X Δζ N_op g k W') W
+lemma nbnSweep_def {n N : ℕ} (x₀ X Δζ : ℝ)
+    (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
+    (g : EuclideanSpace ℝ (Fin n)) (W : Fin n → Fin N → ℝ) :
+    nbnSweep x₀ X Δζ N_op g W =
+      Fin.foldl N (fun W' k ↦ nbnNeuronStep x₀ X Δζ N_op g k W') W := rfl
+
+/-- `E`-epoch iterate `(nbnSweep x₀ X Δζ N_op g)^[E]` of Algorithm 5's sequential
+(in-place Gauss–Seidel) Neuron-by-Neuron training. -/
+@[expose] noncomputable def nbnSweepIter {n N : ℕ} (E : ℕ) (x₀ X Δζ : ℝ)
+    (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
+    (g : EuclideanSpace ℝ (Fin n)) (W₀ : Fin n → Fin N → ℝ) : Fin n → Fin N → ℝ :=
+  (nbnSweep x₀ X Δζ N_op g)^[E] W₀
+lemma nbnSweepIter_def {n N : ℕ} (E : ℕ) (x₀ X Δζ : ℝ)
+    (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
+    (g : EuclideanSpace ℝ (Fin n)) (W₀ : Fin n → Fin N → ℝ) :
+    nbnSweepIter E x₀ X Δζ N_op g W₀ = (nbnSweep x₀ X Δζ N_op g)^[E] W₀ := rfl
+
+private noncomputable def nbnSweepPrefix {n N : ℕ} (x₀ X Δζ : ℝ)
+    (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
+    (g : EuclideanSpace ℝ (Fin n)) (W : Fin n → Fin N → ℝ) :
+    (m : ℕ) → m ≤ N → Fin n → Fin N → ℝ
+  | 0, _ => W
+  | m + 1, hm =>
+    nbnNeuronStep x₀ X Δζ N_op g ⟨m, hm⟩
+      (nbnSweepPrefix x₀ X Δζ N_op g W m (Nat.le_of_succ_le hm))
+
+private lemma foldl_nbnNeuronStep_eq_nbnSweepPrefix {n N : ℕ} (x₀ X Δζ : ℝ)
+    (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
+    (g : EuclideanSpace ℝ (Fin n)) (W : Fin n → Fin N → ℝ) :
+    ∀ (m : ℕ) (hm : m ≤ N),
+      Fin.foldl m (fun W' (k : Fin m) ↦
+        nbnNeuronStep x₀ X Δζ N_op g ⟨k.val, lt_of_lt_of_le k.isLt hm⟩ W') W =
+      nbnSweepPrefix x₀ X Δζ N_op g W m hm
+  | 0, _ => by simp [Fin.foldl_zero, nbnSweepPrefix]
+  | m + 1, hm => by
+    rw [Fin.foldl_succ_last, nbnSweepPrefix]
+    congr 1
+    exact foldl_nbnNeuronStep_eq_nbnSweepPrefix x₀ X Δζ N_op g W m (Nat.le_of_succ_le hm)
+
+private lemma nbnSweep_eq_nbnSweepPrefix {n N : ℕ} (x₀ X Δζ : ℝ)
+    (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
+    (g : EuclideanSpace ℝ (Fin n)) (W : Fin n → Fin N → ℝ) :
+    nbnSweep x₀ X Δζ N_op g W = nbnSweepPrefix x₀ X Δζ N_op g W N le_rfl :=
+  foldl_nbnNeuronStep_eq_nbnSweepPrefix x₀ X Δζ N_op g W N le_rfl
+
+private lemma nbnSweepPrefix_stable_of_le {n N : ℕ} (x₀ X Δζ : ℝ)
+    (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
+    (g : EuclideanSpace ℝ (Fin n)) (W : Fin n → Fin N → ℝ)
+    (m₁ : ℕ) (hm₁ : m₁ ≤ N) (l : Fin n) (j : Fin N) (hj : j.val < m₁) :
+    ∀ (m₂ : ℕ) (hm₂ : m₂ ≤ N), m₁ ≤ m₂ →
+      nbnSweepPrefix x₀ X Δζ N_op g W m₂ hm₂ l j =
+        nbnSweepPrefix x₀ X Δζ N_op g W m₁ hm₁ l j
+  | 0, _, hle => by omega
+  | m₂ + 1, hm₂, hle => by
+    rcases Nat.eq_or_lt_of_le hle with rfl | hlt
+    · rfl
+    · have hle' : m₁ ≤ m₂ := Nat.lt_succ_iff.mp hlt
+      have hne : j ≠ ⟨m₂, hm₂⟩ := fun heq ↦ by
+        have : j.val = m₂ := congrArg Fin.val heq
+        omega
+      simp only [nbnSweepPrefix, nbnNeuronStep_def, hne, ↓reduceIte]
+      exact nbnSweepPrefix_stable_of_le x₀ X Δζ N_op g W m₁ hm₁ l j hj m₂
+        (Nat.le_of_succ_le hm₂) hle'
+
+/-- **Exact Fixed-Point Equivalence between Sequential (Gauss–Seidel) and Synchronous (Jacobi)
+Algorithm 5 Epochs**: `W` is a fixed point of the in-place sequential sweep `nbnSweep` if and only
+if it is a fixed point of the synchronous epoch map `nbnStep`. -/
+theorem nbnSweep_isFixedPt_iff {n N : ℕ} (x₀ X Δζ : ℝ)
+    (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
+    (g : EuclideanSpace ℝ (Fin n)) (W : Fin n → Fin N → ℝ) :
+    Function.IsFixedPt (nbnSweep x₀ X Δζ N_op g) W ↔
+      Function.IsFixedPt (nbnStep x₀ X Δζ N_op g) W := by
+  constructor
+  · intro hfix
+    have hpref_fix : ∀ (m : ℕ) (hm : m ≤ N), nbnSweepPrefix x₀ X Δζ N_op g W m hm = W := by
+      intro m
+      induction m with
+      | zero => intro _; rfl
+      | succ m ih =>
+        intro hm
+        have hm' := Nat.le_of_succ_le hm
+        have him : nbnSweepPrefix x₀ X Δζ N_op g W m hm' = W := ih hm'
+        ext l j
+        rw [nbnSweepPrefix, him, nbnNeuronStep_def]
+        split_ifs with hj
+        · subst hj
+          have hstab := nbnSweepPrefix_stable_of_le x₀ X Δζ N_op g W (m + 1) hm l ⟨m, hm⟩
+            (Nat.lt_succ_self m) N le_rfl hm
+          simp only [nbnSweepPrefix, him, nbnNeuronStep_def, ↓reduceIte] at hstab
+          rw [← hstab, ← nbnSweep_eq_nbnSweepPrefix]
+          exact congrFun (congrFun hfix l) ⟨m, hm⟩
+        · rfl
+    ext l k
+    have hm1 := hpref_fix (k.val + 1) k.isLt
+    have hm0 := hpref_fix k.val (Nat.le_of_succ_le k.isLt)
+    rw [nbnSweepPrefix, hm0] at hm1
+    have hm1l := congrFun (congrFun hm1 l) k
+    simpa [nbnNeuronStep_def] using hm1l
+  · intro hfix
+    have hstep_fix : ∀ k : Fin N, nbnNeuronStep x₀ X Δζ N_op g k W = W := fun k ↦ by
+      ext l j
+      rw [nbnNeuronStep_def]
+      split_ifs with hj
+      · subst hj; exact congrFun (congrFun hfix l) j
+      · rfl
+    have hpref_fix : ∀ (m : ℕ) (hm : m ≤ N), nbnSweepPrefix x₀ X Δζ N_op g W m hm = W := by
+      intro m
+      induction m with
+      | zero => intro _; rfl
+      | succ m ih =>
+        intro hm
+        rw [nbnSweepPrefix, ih (Nat.le_of_succ_le hm), hstep_fix ⟨m, hm⟩]
+    rw [Function.IsFixedPt, nbnSweep_eq_nbnSweepPrefix]
+    exact hpref_fix N le_rfl
+
+/-- **1-Epoch Exact Stationarity of Sequential `nbnSweepIter` for State-Independent Operators**:
+when `N_op u x` depends only on `x`, `nbnSweepIter (E + 1)` stabilizes in a single epoch to
+`nbnStep x₀ X Δζ N_op g W₀` for every `E : ℕ` and initial weight array `W₀`. -/
+theorem nbnSweepIter_succ_eq_of_state_indep {n N : ℕ} (E : ℕ) (x₀ X Δζ : ℝ)
+    {N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n)}
+    (hind : ∀ u₁ u₂ x, N_op u₁ x = N_op u₂ x)
+    (g : EuclideanSpace ℝ (Fin n)) (W₀ : Fin n → Fin N → ℝ) :
+    nbnSweepIter (E + 1) x₀ X Δζ N_op g W₀ = nbnStep x₀ X Δζ N_op g W₀ := by
+  have hconst : ∀ W₁ W₂ : Fin n → Fin N → ℝ,
+      nbnStep x₀ X Δζ N_op g W₁ = nbnStep x₀ X Δζ N_op g W₂ := fun W₁ W₂ ↦ by
+    ext l k; rw [nbnStep_def, nbnStep_def]
+    rw [hind _ (evalSystem (nbnSystem x₀ X Δζ g W₂) (gridPoint x₀ (gridStep x₀ X N) k.val)) _]
+  have hpref : ∀ (W : Fin n → Fin N → ℝ) (m : ℕ) (hm : m ≤ N) (l : Fin n) (j : Fin N),
+      nbnSweepPrefix x₀ X Δζ N_op g W m hm l j =
+        if j.val < m then nbnStep x₀ X Δζ N_op g W₀ l j else W l j := by
+    intro W m
+    induction m with
+    | zero => intro _ l j; simp [nbnSweepPrefix]
+    | succ m ih =>
+      intro hm l j
+      rw [nbnSweepPrefix, nbnNeuronStep_def]
+      by_cases hj : j = ⟨m, hm⟩
+      · subst hj
+        simp only [Nat.lt_succ_self, ↓reduceIte]
+        rw [hconst _ W₀]
+      · have hne : j.val ≠ m := fun h ↦ hj (Fin.ext h)
+        by_cases hlt : j.val < m
+        · have hlt1 : j.val < m + 1 := Nat.lt_succ_of_lt hlt
+          simp only [hj, hlt1, ↓reduceIte]
+          rw [ih (Nat.le_of_succ_le hm) l j]
+          simp only [hlt, ↓reduceIte]
+        · have hnot1 : ¬ j.val < m + 1 := by omega
+          simp only [hj, hnot1, ↓reduceIte]
+          rw [ih (Nat.le_of_succ_le hm) l j]
+          simp only [hlt, ↓reduceIte]
+  have hsweep : ∀ W : Fin n → Fin N → ℝ,
+      nbnSweep x₀ X Δζ N_op g W = nbnStep x₀ X Δζ N_op g W₀ := fun W ↦ by
+    ext l j
+    rw [nbnSweep_eq_nbnSweepPrefix, hpref W N le_rfl l j]
+    simp only [j.isLt, ↓reduceIte]
+  induction E with
+  | zero => exact hsweep W₀
+  | succ m _ =>
+    rw [nbnSweepIter_def, Function.iterate_succ_apply']
+    exact hsweep _
+
+/-- **Uniform-in-`N` Lipschitz Bound for Sequential `nbnSweep`**: whenever the window length
+`X - x₀ > 0` satisfies `2 * (X - x₀) * L * √n ≤ Δζ`, one full Gauss–Seidel sweep `nbnSweep`
+satisfies the exact same `N`-independent Lipschitz bound `2 * (X - x₀) * L * √n / Δζ` in the
+`Pi` sup norm on `Fin n → Fin N → ℝ`. -/
+theorem norm_nbnSweep_sub_le {n N : ℕ} {x₀ X Δζ : ℝ} {L : NNReal}
+    (hx : x₀ < X) (hN : 0 < N) (hΔζ : 0 < Δζ)
+    {N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n)}
+    (hLip : ∀ x, LipschitzWith L (fun u ↦ N_op u x))
+    (hle : 2 * (X - x₀) * (L : ℝ) * Real.sqrt (n : ℝ) ≤ Δζ)
+    (g : EuclideanSpace ℝ (Fin n)) (W₁ W₂ : Fin n → Fin N → ℝ) :
+    ‖nbnSweep x₀ X Δζ N_op g W₁ - nbnSweep x₀ X Δζ N_op g W₂‖ ≤
+      (2 * (X - x₀) * (L : ℝ) * Real.sqrt (n : ℝ) / Δζ) * ‖W₁ - W₂‖ := by
+  let κ : ℝ := 2 * (X - x₀) * (L : ℝ) * Real.sqrt (n : ℝ) / Δζ
+  have hκ_nonneg : 0 ≤ κ := by
+    have : 0 ≤ X - x₀ := sub_nonneg.mpr hx.le
+    positivity
+  have hκ_le_one : κ ≤ 1 := (div_le_one hΔζ).mpr hle
+  have hpref : ∀ (m : ℕ) (hm : m ≤ N) (l : Fin n) (j : Fin N),
+      |nbnSweepPrefix x₀ X Δζ N_op g W₁ m hm l j -
+          nbnSweepPrefix x₀ X Δζ N_op g W₂ m hm l j| ≤
+        if j.val < m then κ * ‖W₁ - W₂‖ else ‖W₁ - W₂‖ := by
+    intro m
+    induction m with
+    | zero =>
+      intro _ l j
+      simp only [nbnSweepPrefix, Nat.not_lt_zero, ↓reduceIte]
+      have h1 : ‖(W₁ - W₂) l j‖ ≤ ‖(W₁ - W₂) l‖ := norm_le_pi_norm ((W₁ - W₂) l) j
+      have h2 : ‖(W₁ - W₂) l‖ ≤ ‖W₁ - W₂‖ := norm_le_pi_norm (W₁ - W₂) l
+      simpa [Real.norm_eq_abs] using h1.trans h2
+    | succ m ih =>
+      intro hm l j
+      have hm' := Nat.le_of_succ_le hm
+      let U₁ := nbnSweepPrefix x₀ X Δζ N_op g W₁ m hm'
+      let U₂ := nbnSweepPrefix x₀ X Δζ N_op g W₂ m hm'
+      have hU_le : ‖U₁ - U₂‖ ≤ ‖W₁ - W₂‖ := by
+        refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun l' ↦
+          (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr fun j' ↦ ?_
+        rw [Pi.sub_apply, Pi.sub_apply, Real.norm_eq_abs]
+        have hih := ih hm' l' j'
+        split_ifs at hih
+        · exact hih.trans (mul_le_of_le_one_left (norm_nonneg _) hκ_le_one)
+        · exact hih
+      simp only [nbnSweepPrefix, nbnNeuronStep_def]
+      by_cases hj : j = ⟨m, hm⟩
+      · subst hj
+        simp only [Nat.lt_succ_self, ↓reduceIte]
+        have hstep := norm_nbnStep_sub_le (N := N) hx hN hΔζ hLip g U₁ U₂
+        have hcoord : |nbnStep x₀ X Δζ N_op g U₁ l ⟨m, hm⟩ -
+            nbnStep x₀ X Δζ N_op g U₂ l ⟨m, hm⟩| ≤
+            ‖nbnStep x₀ X Δζ N_op g U₁ - nbnStep x₀ X Δζ N_op g U₂‖ := by
+          have h1 : ‖(nbnStep x₀ X Δζ N_op g U₁ - nbnStep x₀ X Δζ N_op g U₂) l ⟨m, hm⟩‖ ≤
+              ‖(nbnStep x₀ X Δζ N_op g U₁ - nbnStep x₀ X Δζ N_op g U₂) l‖ :=
+            norm_le_pi_norm _ _
+          have h2 : ‖(nbnStep x₀ X Δζ N_op g U₁ - nbnStep x₀ X Δζ N_op g U₂) l‖ ≤
+              ‖nbnStep x₀ X Δζ N_op g U₁ - nbnStep x₀ X Δζ N_op g U₂‖ :=
+            norm_le_pi_norm _ _
+          simpa [Real.norm_eq_abs] using h1.trans h2
+        exact (hcoord.trans hstep).trans (mul_le_mul_of_nonneg_left hU_le hκ_nonneg)
+      · have hne : j.val ≠ m := fun h ↦ hj (Fin.ext h)
+        by_cases hlt : j.val < m
+        · have hlt1 : j.val < m + 1 := Nat.lt_succ_of_lt hlt
+          simp only [hj, hlt1, ↓reduceIte]
+          have hih := ih hm' l j
+          simpa [hlt] using hih
+        · have hnot1 : ¬ j.val < m + 1 := by omega
+          simp only [hj, hnot1, ↓reduceIte]
+          have hih := ih hm' l j
+          simpa [hlt] using hih
+  refine (pi_norm_le_iff_of_nonneg (mul_nonneg hκ_nonneg (norm_nonneg _))).mpr fun l ↦
+    (pi_norm_le_iff_of_nonneg (mul_nonneg hκ_nonneg (norm_nonneg _))).mpr fun j ↦ ?_
+  rw [Pi.sub_apply, Pi.sub_apply, Real.norm_eq_abs, nbnSweep_eq_nbnSweepPrefix,
+    nbnSweep_eq_nbnSweepPrefix]
+  have hN := hpref N le_rfl l j
+  simpa [j.isLt] using hN
+
+/-- **Short-Window Contraction of Sequential Algorithm 5 Training**: whenever the window length
+`X - x₀ > 0` satisfies `2 * (X - x₀) * L * √n < Δζ`, the sequential Gauss–Seidel epoch sweep
+`nbnSweep` is a strict contraction (`ContractingWith`) with the `N`-independent contraction factor
+`κ = 2 * (X - x₀) * L * √n / Δζ < 1`. -/
+theorem contractingWith_nbnSweep {n N : ℕ} {x₀ X Δζ : ℝ} {L : NNReal}
+    (hx : x₀ < X) (hN : 0 < N) (hΔζ : 0 < Δζ)
+    {N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n)}
+    (hLip : ∀ x, LipschitzWith L (fun u ↦ N_op u x))
+    (hsmall : 2 * (X - x₀) * (L : ℝ) * Real.sqrt (n : ℝ) < Δζ)
+    (g : EuclideanSpace ℝ (Fin n)) :
+    ContractingWith
+      (NNReal.mk (2 * (X - x₀) * (L : ℝ) * Real.sqrt (n : ℝ) / Δζ) (by
+        have : 0 ≤ X - x₀ := sub_nonneg.mpr hx.le
+        positivity))
+      (nbnSweep (N := N) x₀ X Δζ N_op g) := by
+  refine ⟨(div_lt_one hΔζ).mpr hsmall, ?_⟩
+  refine LipschitzWith.of_dist_le_mul fun W₁ W₂ ↦ ?_
+  rw [NNReal.coe_mk, dist_eq_norm, dist_eq_norm]
+  exact norm_nbnSweep_sub_le hx hN hΔζ hLip hsmall.le g W₁ W₂
+
+/-- **Existence, Uniqueness, and Geometric Convergence of Sequential Algorithm 5 Training**: on any
+time window satisfying `2 * (X - x₀) * L * √n < Δζ`, `nbnSweep` possesses a unique output-weight
+fixed point `W_star : Fin n → Fin N → ℝ` (coinciding with the unique fixed point of `nbnStep`),
+and `nbnSweepIter E ... W₀` converges to `W_star` from every initialization `W₀` as `E → ∞`. -/
+theorem existsUnique_fixedPt_and_tendsto_nbnSweepIter {n N : ℕ} {x₀ X Δζ : ℝ} {L : NNReal}
+    (hx : x₀ < X) (hN : 0 < N) (hΔζ : 0 < Δζ)
+    {N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n)}
+    (hLip : ∀ x, LipschitzWith L (fun u ↦ N_op u x))
+    (hsmall : 2 * (X - x₀) * (L : ℝ) * Real.sqrt (n : ℝ) < Δζ)
+    (g : EuclideanSpace ℝ (Fin n)) :
+    ∃! W_star : Fin n → Fin N → ℝ,
+      Function.IsFixedPt (nbnSweep x₀ X Δζ N_op g) W_star ∧
+      Function.IsFixedPt (nbnStep x₀ X Δζ N_op g) W_star ∧
+      ∀ W₀ : Fin n → Fin N → ℝ,
+        Filter.Tendsto (fun E ↦ nbnSweepIter E x₀ X Δζ N_op g W₀) Filter.atTop (nhds W_star) := by
+  have hcon := contractingWith_nbnSweep (N := N) hx hN hΔζ hLip hsmall g
+  let W_star := ContractingWith.fixedPoint (nbnSweep x₀ X Δζ N_op g) hcon
+  refine ⟨W_star, ⟨hcon.fixedPoint_isFixedPt,
+    (nbnSweep_isFixedPt_iff x₀ X Δζ N_op g W_star).mp hcon.fixedPoint_isFixedPt,
+    fun W₀ ↦ hcon.tendsto_iterate_fixedPoint W₀⟩, ?_⟩
+  rintro W' ⟨hfix', _, _⟩
+  exact hcon.fixedPoint_unique hfix'
+
 end NeuronByNeuron
 
 /-! ### 4. Appendices A & B: Relative $\ell^2$ Error $\epsilon$ and Generalization Ratio $\mu$ -/
@@ -938,7 +1253,7 @@ section AccuracyAndGeneralization
 
 /-- Appendix A relative total discrete $\ell^2$ accuracy functional
 `√((∑ i, (u_pred (pts i) - u_ref (pts i))²) / |ι|) * (√((∑ i, u_ref (pts i)²) / |ι|))⁻¹`. -/
-noncomputable def paperRelL2Error {ι α : Type*} [Fintype ι] (pts : ι → α)
+@[expose] noncomputable def paperRelL2Error {ι α : Type*} [Fintype ι] (pts : ι → α)
     (u_pred u_ref : α → ℝ) : ℝ :=
   Real.sqrt ((∑ i : ι, (u_pred (pts i) - u_ref (pts i)) ^ 2) / (Fintype.card ι : ℝ)) *
     (Real.sqrt ((∑ i : ι, (u_ref (pts i)) ^ 2) / (Fintype.card ι : ℝ)))⁻¹
@@ -967,7 +1282,7 @@ theorem paperRelL2Error_eq_relativeL2Error {ι α : Type*} [Fintype ι] [Nonempt
 
 /-- Appendix B training-parameter-grid relative $\ell^2$ error `ε_1[u_pred, u_ref]` over
 `Fin N_e × Fin N_q`. -/
-noncomputable def paramGridError1 {N_e N_q : ℕ} (xPts : Fin N_e → ℝ) (qPts : Fin N_q → ℝ)
+@[expose] noncomputable def paramGridError1 {N_e N_q : ℕ} (xPts : Fin N_e → ℝ) (qPts : Fin N_q → ℝ)
     (u_pred u_ref : ℝ → ℝ → ℝ) : ℝ :=
   NumericalAnalysis.relativeL2Error
     (fun p : Fin N_e × Fin N_q ↦ u_ref (xPts p.1) (qPts p.2))
@@ -981,7 +1296,7 @@ lemma paramGridError1_def {N_e N_q : ℕ} (xPts : Fin N_e → ℝ) (qPts : Fin N
 
 /-- Midpoint test parameter `q_{j + 1/2} = q₀ + (j + 1 / 2) * Δq` maximally separated from adjacent
 training nodes `q_j` and `q_{j+1}`. -/
-noncomputable def midpointParam (q₀ Δq : ℝ) (j : ℕ) : ℝ :=
+@[expose] noncomputable def midpointParam (q₀ Δq : ℝ) (j : ℕ) : ℝ :=
   q₀ + ((j : ℝ) + 1 / 2) * Δq
 lemma midpointParam_def (q₀ Δq : ℝ) (j : ℕ) :
     midpointParam q₀ Δq j = q₀ + ((j : ℝ) + 1 / 2) * Δq := rfl
@@ -994,7 +1309,7 @@ theorem midpointParam_eq_avg (q₀ Δq : ℝ) (j : ℕ) :
 
 /-- Appendix B offset-parameter-grid relative $\ell^2$ error `ε_{1/2}[u_pred, u_ref]` over
 `Fin N_e × Fin (N_q - 1)`. -/
-noncomputable def paramGridErrorHalf {N_e N_q : ℕ} (xPts : Fin N_e → ℝ) (q₀ Δq : ℝ)
+@[expose] noncomputable def paramGridErrorHalf {N_e N_q : ℕ} (xPts : Fin N_e → ℝ) (q₀ Δq : ℝ)
     (u_pred u_ref : ℝ → ℝ → ℝ) : ℝ :=
   NumericalAnalysis.relativeL2Error
     (fun p : Fin N_e × Fin (N_q - 1) ↦ u_ref (xPts p.1) (midpointParam q₀ Δq p.2.val))
@@ -1007,7 +1322,7 @@ lemma paramGridErrorHalf_def {N_e N_q : ℕ} (xPts : Fin N_e → ℝ) (q₀ Δq 
         (fun p : Fin N_e × Fin (N_q - 1) ↦ u_pred (xPts p.1) (midpointParam q₀ Δq p.2.val)) := rfl
 
 /-- Appendix B generalization ratio `μ[u_pred, u_ref] = ε_1 / ε_{1/2}`. -/
-noncomputable def generalizationMu {N_e N_q : ℕ} (xPts : Fin N_e → ℝ) (qPts : Fin N_q → ℝ)
+@[expose] noncomputable def generalizationMu {N_e N_q : ℕ} (xPts : Fin N_e → ℝ) (qPts : Fin N_q → ℝ)
     (q₀ Δq : ℝ) (u_pred u_ref : ℝ → ℝ → ℝ) : ℝ :=
   paramGridError1 xPts qPts u_pred u_ref /
     paramGridErrorHalf (N_q := N_q) xPts q₀ Δq u_pred u_ref

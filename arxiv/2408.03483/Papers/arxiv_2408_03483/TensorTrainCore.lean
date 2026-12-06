@@ -10,12 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.NumericalAnalysis.LinearAlgebra.Householder
 public import PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
 public import PaperLib.NumericalAnalysis.LinearAlgebra.TensorTrain
+public import TauCeti.Analysis.Matrix.EuclideanLin
 public import TauCeti.Analysis.Matrix.Frobenius
 
-import TauCeti.Analysis.Matrix.EuclideanLin
+import PaperLib.NumericalAnalysis.LinearAlgebra.Householder
 import TauCeti.Analysis.Matrix.SingularValues
 
 /-!
@@ -42,11 +42,10 @@ shallow-water TT finite volume solver under standard Lean axioms:
    `exists_nonconstant_shallowWater_tt_benchmark`.
 ## Source correspondence
 Corresponds to `arXiv:2408.03483v1` (`text.tex`):
-* `\label{sec:TT-decomposition}`,
-  `\label{eq:TT_def_2D}` (lines 366–430): Section 1 declarations.
-* `\label{rounding}` (lines 437–442): Section 2 declarations.
+* Section 3, Section 3.1, Eq. (29) (lines 366–430): Section 1 declarations.
+* Section 3.2 (lines 437–442): Section 2 declarations.
 * Section 3.3 (lines 443–447): Section 3 declarations.
-* `\label{alg:taylor-inverse}` (lines 485–505): Sections 4–5 declarations.
+* Section 4.2, Algorithm 1 (lines 485–505): Sections 4–5 declarations.
 ## Formalization Notes
 None.
 -/

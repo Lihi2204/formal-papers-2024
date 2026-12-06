@@ -8,7 +8,7 @@ All line numbers and labels below refer to the compiled LaTeX source of `arXiv:2
 
 ---
 
-### 1. Theorem 3.1, Item (1) (`\label{th:main}`, lines 396 & 748–752): Non-Periodicity for Irrational Period Ratios
+### 1. Theorem 3.1, Item (1) (lines 396 & 748–752): Non-Periodicity for Irrational Period Ratios
 
 - **Source statement (`arXiv:2407.17144v1`, Section 3.2, line 396; Section 5.2, lines 748–752)**:
   For $\alpha = T_2 / T_1 \notin \mathbb{Q}_+$, Item (1) states that the unique zero-initial-data solution $x$ of $\ddot{x} + \omega_0^2 x = f(t)$ is bounded ($x \in L^\infty(\mathbb{R}_+)$) and is not periodic for any period $T \in \mathbb{R}_+$.
@@ -38,13 +38,13 @@ All line numbers and labels below refer to the compiled LaTeX source of `arXiv:2
 
 ---
 
-### 3. Section 2.3, Eqs. (2.12) & (2.14) (`\label{thisperiodic}`, lines 306–308): Damped Steady-State Formula and Initial-Data Compatibility
+### 3. Section 2.3, Eqs. (2.12) & (2.14) (lines 306–308): Damped Steady-State Formula and Initial-Data Compatibility
 
 - **Source statements (`arXiv:2407.17144v1`, Section 2.3, lines 306–308)**:
   For the damped oscillator $\ddot{x} + d\dot{x} + \omega_0^2 x = A_0 \cos(\omega t)$ ($d, \omega_0, \omega > 0$):
-  1. Eq. (2.12) (`\label{thisperiodic}`, line 306) writes
+  1. Eq. (2.12) (line 306) writes
      $$x_p(t) = \frac{A_0(\omega_0^2 - \omega^2)^2}{\omega_0^2 - \omega^2 + (\omega d)^2}\cos(\omega t) - \frac{A_0(\omega_0^2 - \omega^2)}{\omega_0^2 - \omega^2 + (\omega d)^2}\sin(\omega t).$$
-  2. Eq. (2.14) (`\label{specialIC}`, line 308) states that to obtain a periodic solution $x = x_h + x_p$ (with $c_1 = c_2 = 0$), one chooses $x_h(0) = -x_p(0)$ and $\dot{x}_h(0) = -\dot{x}_p(0)$.
+  2. Eq. (2.14) (line 308) states that to obtain a periodic solution $x = x_h + x_p$ (with $c_1 = c_2 = 0$), one chooses $x_h(0) = -x_p(0)$ and $\dot{x}_h(0) = -\dot{x}_p(0)$.
 - **Note**:
   1. In Eq. (2.12), the denominator is missing the square on $(\omega_0^2 - \omega^2)$, the cosine numerator has an extra factor $(\omega_0^2 - \omega^2)$, and the sine coefficient has $-(\omega_0^2 - \omega^2)$ instead of $+\omega d$. The printed formula does not satisfy the damped ODE (and vanishes identically at $\omega = \omega_0$).
   2. In Eq. (2.14), setting $x_h(0) = -x_p(0)$ and $\dot{x}_h(0) = -\dot{x}_p(0)$ makes the total Cauchy data $x(0) = \dot{x}(0) = 0$ and leaves a nonzero decaying transient $x_h \not\equiv 0$ whenever $A_0 \neq 0$, yielding a non-periodic solution. Zeroing the transient requires $x_h(0) = \dot{x}_h(0) = 0$, i.e., Cauchy data $x(0) = x_p(0)$ and $\dot{x}(0) = \dot{x}_p(0)$.
@@ -74,11 +74,20 @@ All line numbers and labels below refer to the compiled LaTeX source of `arXiv:2
 ### 5. Section 4.2.1 (line 484): Period of the Rational Non-Integer Sawtooth Example
 
 - **Source statement (`arXiv:2407.17144v1`, Section 4.2.1, line 484)**:
-  For the sawtooth forcing $f_{st}$ with $T_2 = 2\pi$ and natural period $T_1 = 4\pi$ ($\omega_0 = 1/2$, $\alpha = T_2/T_1 = 1/2$), the text states: *"We expect boundedness of the solution, with period $T_3 = 2\pi$ from case (2.) of Theorem \ref{th:main}."*
+  For the sawtooth forcing $f_{st}$ with $T_2 = 2\pi$ and natural period $T_1 = 4\pi$ ($\omega_0 = 1/2$, $\alpha = T_2/T_1 = 1/2$), the text states: *"We expect boundedness of the solution, with period $T_3 = 2\pi$ from case (2.) of Theorem 3.1."*
 - **Note**:
   With $\alpha = m/n = 1/2$ in lowest terms ($m = 1, n = 2$), the formula $T_3 = n T_2 = m T_1$ gives $T_3 = 4\pi$, not $2\pi$. Moreover, $\int_0^{2\pi} f_{st}(t)\cos(t/2)\,dt = \frac{16(\sqrt{2} - 1)}{\pi} > 0$, so the solution is genuinely not $2\pi$-periodic and has minimal period $4\pi$.
 - **Counterexample and amended statement (`ForcingFunctions.lean`, `Examples.lean`)**:
   `integral_sawtoothForcing_two_pi_cos_half_pos` evaluates the nonzero cosine projection; `example_sawtooth_rational_noninteger_periodic` proves boundedness and minimal period $4\pi$; and `example_sawtooth_rational_noninteger_not_two_pi_periodic` proves $\neg\,\mathrm{IsPeriodicOnIci}\,(\mathrm{duhamelParticular}\,(1/2)\,(\mathrm{sawtoothForcing}\,(2\pi)))\,(2\pi)$.
+
+---
+
+### 6. Regularity and Domain Clarifications (Sections 3.1–3.2 and Section 6, line 1068)
+
+- **Piecewise-continuous minimal period vs. right-continuity (`VariationOfParameters.lean`, `MainTheorem.lean`)**:
+  If a piecewise-continuous forcing $f$ is allowed to be either left-continuous or right-continuous at each jump discontinuity, changing $f$ at isolated jump points can increase its pointwise minimal period without changing the Duhamel integral. Accordingly, the general versions of Theorem 3.1 (`MainTheorem.lean`) use `HasAeMinimalPeriodOnIci f T₂`, while `mainTheorem_case1_of_rightContinuous`, `mainTheorem_case2_hasMinimalPeriodOnIci_of_rightContinuous`, `mainTheorem_case3_of_rightContinuous`, and `mainTheorem_case4_of_rightContinuous` recover the pointwise `HasMinimalPeriodOnIci f T₂` hypothesis under `IsPiecewiseRightContinuousOnIci f`.
+- **Laplace transform abscissa of convergence (`LaplaceTransform.lean`, Section 6, line 1068)**:
+  Under $|f(t)| \le C e^{at}$, the text writes $F(s) \equiv \int_0^\infty e^{-st} f(t)\,dt$ for $s \in [a, \infty)$ (and prints $ds$ in place of $dt$). At the boundary $s = a$, $f(t) = e^{at}$ gives $e^{-at} f(t) = 1 \notin L^1(0, \infty)$, so `integrableOn_exp_neg_mul_of_exp_bound` requires strict $a < s$.
 
 ## Source & Attribution
 
@@ -93,7 +102,7 @@ All line numbers and labels below refer to the compiled LaTeX source of `arXiv:2
 ## Scope
 
 - **Formalized version**: `arXiv:2407.17144v1` (`BensonWebsterArXivVersion1.tex`).
-- **Coverage**: Every mathematical definition, lemma, theorem, example, and appendix result of `arXiv:2407.17144v1` (Sections 1–6) is formalized inside `namespace Papers.arxiv_2407_17144`, including sharp amended statements and compiling counterexamples for the five statement/proof discrepancies documented in `## Formalization Notes`. Sections 1.1–1.2 provide informal physical and PDE motivation, and the paper's figures are illustrative plots of the analyzed forcing functions and oscillator responses.
+- **Coverage**: Every mathematical definition, lemma, theorem, example, and appendix result of `arXiv:2407.17144v1` (Sections 1–6) is formalized inside `namespace Papers.arxiv_2407_17144`, including sharp amended statements and compiling counterexamples for the five statement/proof discrepancies and two minor regularity/domain clarifications documented in `## Formalization Notes`. Sections 1.1–1.2 provide informal physical and PDE motivation, and the paper's figures are illustrative plots of the analyzed forcing functions and oscillator responses.
 
 ## Module Structure
 
@@ -110,4 +119,4 @@ All line numbers and labels below refer to the compiled LaTeX source of `arXiv:2
 
 ## Entrypoint
 
-Import `Papers.arxiv_2407_17144` to access all declarations under `namespace Papers.arxiv_2407_17144`.
+Import the modules under `Papers.arxiv_2407_17144.*` (for example, `Papers.arxiv_2407_17144.MainTheorem` and `Papers.arxiv_2407_17144.Examples`) to access declarations under `namespace Papers.arxiv_2407_17144`.

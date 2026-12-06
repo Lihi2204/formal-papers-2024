@@ -129,7 +129,7 @@ theorem choose_sub_choose_cast_pos {K t w : ℕ} (hw1 : 1 ≤ w) (hwK : w ≤ K)
 
 /-- Maddah-Ali–Niesen normalized delivery time `T_MAN = K(1 - γ) / (1 + Kγ)` parameterized by
 `K` users and integer cache replication `t = Kγ` (Section I, Equation (1)). -/
-@[expose] noncomputable def tMAN (K t : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def tMAN (K t : ℕ) : ℝ :=
   ((K : ℝ) - (t : ℝ)) / ((t : ℝ) + 1)
 
 theorem tMAN_def (K t : ℕ) :
@@ -172,6 +172,8 @@ structure ChannelParams (K : ℕ) where
   /-- Ascending order `α_k ≤ α_{k+1}`. -/
   α_mono : Monotone α
 
+attribute [nolint defsWithUnderscore] ChannelParams.α
+
 @[ext]
 theorem ChannelParams.ext {K : ℕ} {c₁ c₂ : ChannelParams K} (h : c₁.α = c₂.α) : c₁ = c₂ := by
   cases c₁
@@ -191,6 +193,8 @@ structure QualityProfile (K : ℕ) where
   /-- Ascending quality hierarchy `Q_k ≤ Q_{k+1}`. -/
   Q_mono : Monotone Q
 
+attribute [nolint defsWithUnderscore] QualityProfile.Q
+
 @[ext]
 theorem QualityProfile.ext {K : ℕ} {q₁ q₂ : QualityProfile K} (h : q₁.Q = q₂.Q) : q₁ = q₂ := by
   cases q₁
@@ -200,30 +204,29 @@ theorem QualityProfile.ext {K : ℕ} {q₁ q₂ : QualityProfile K} (h : q₁.Q 
 
 /-- Predicate asserting strictly positive delivered quality `Q_k ∈ (0, 1]` for all users
 (Section III). -/
-@[expose] def IsPositiveQuality {K : ℕ} (Q : QualityProfile K) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsPositiveQuality {K : ℕ} (Q : QualityProfile K) : Prop :=
   ∀ k : Fin K, 0 < Q.Q k
 
 /-- Helper reading `Q_j` at natural index `j` (totalized to `0` for `j ≥ K`). -/
-@[expose] def qualityAt {K : ℕ} (Q : QualityProfile K) (j : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def qualityAt {K : ℕ} (Q : QualityProfile K) (j : ℕ) : ℝ :=
   if hj : j < K then Q.Q ⟨j, hj⟩ else 0
 
 @[simp]
 theorem qualityAt_of_lt {K : ℕ} (Q : QualityProfile K) {j : ℕ} (hj : j < K) :
     qualityAt Q j = Q.Q ⟨j, hj⟩ :=
-  dite_eq_left hj
+  show (if h : j < K then Q.Q ⟨j, h⟩ else 0) = Q.Q ⟨j, hj⟩ from dite_eq_left hj
 
 /-- Quality layer increment `q_n = Q_n - Q_{n-1}` with `Q_0 = 0` (Section II, lines 295–298). -/
-@[expose] def qualityLayer {K : ℕ} (Q : QualityProfile K) (n : Fin K) : ℝ :=
+@[expose, nolint defsWithUnderscore] def qualityLayer {K : ℕ} (Q : QualityProfile K)
+    (n : Fin K) : ℝ :=
   if h : 0 < n.1 then Q.Q n - Q.Q ⟨n.1 - 1, by omega⟩ else Q.Q n
 
 @[simp]
 theorem qualityLayer_zero {K : ℕ} (Q : QualityProfile K) (hK : 0 < K) :
-    qualityLayer Q ⟨0, hK⟩ = Q.Q ⟨0, hK⟩ := by
-  simp [qualityLayer]
+    qualityLayer Q ⟨0, hK⟩ = Q.Q ⟨0, hK⟩ := rfl
 
 theorem qualityLayer_succ {K : ℕ} (Q : QualityProfile K) (i : ℕ) (hi : i + 1 < K) :
-    qualityLayer Q ⟨i + 1, hi⟩ = Q.Q ⟨i + 1, hi⟩ - Q.Q ⟨i, by omega⟩ := by
-  simp [qualityLayer]
+    qualityLayer Q ⟨i + 1, hi⟩ = Q.Q ⟨i + 1, hi⟩ - Q.Q ⟨i, by omega⟩ := rfl
 
 theorem qualityLayer_nonneg {K : ℕ} (Q : QualityProfile K) (n : Fin K) :
     0 ≤ qualityLayer Q n := by
@@ -239,21 +242,24 @@ theorem sum_qualityLayer_eq {K : ℕ} (Q : QualityProfile K) (k : ℕ) (hk : k <
       Q.Q ⟨k, hk⟩ := by
   induction k with
   | zero =>
-    rw [Finset.sum_range_one, dite_eq_left hk, qualityLayer_zero]
+    rw [Finset.sum_range_one, dite_eq_left hk, qualityLayer_zero Q hk]
   | succ k ih =>
-    rw [Finset.sum_range_succ, ih (by omega), dite_eq_left hk, qualityLayer_succ]
+    rw [Finset.sum_range_succ, ih (by omega), dite_eq_left hk, qualityLayer_succ Q k hk]
     ring
 
 /-- Normalized information load `ℓ_n(Q)` transmitted in sub-signal `x_n` (Section IV-A,
 Equation (17), and Appendix C, Equation (28)). Here `n : Fin K` corresponds to 1-based user
 `n.1 + 1`. -/
-@[expose] def subsignalLoad (K t : ℕ) (Q : QualityProfile K) (n : Fin K) : ℝ :=
+@[expose, nolint defsWithUnderscore] def subsignalLoad (K t : ℕ) (Q : QualityProfile K)
+    (n : Fin K) : ℝ :=
   qualityLayer Q n * (Nat.choose (K - 1) t : ℝ) +
     if h : 0 < n.1 then
       Q.Q ⟨n.1 - 1, by omega⟩ * (Nat.choose (K - (n.1 + 1)) t : ℝ) +
-        ∑ i ∈ Finset.Ico 1 n.1,
-          (Q.Q ⟨n.1 - 1, by omega⟩ - qualityAt Q (i - 1)) *
-            (Nat.choose (K - (n.1 + 1) + i - 1) (t - 1) : ℝ)
+        if 1 ≤ t then
+          ∑ i ∈ Finset.Ico 1 n.1,
+            (Q.Q ⟨n.1 - 1, by omega⟩ - qualityAt Q (i - 1)) *
+              (Nat.choose (K - (n.1 + 1) + i - 1) (t - 1) : ℝ)
+        else 0
     else 0
 
 theorem subsignalLoad_def (K t : ℕ) (Q : QualityProfile K) (n : Fin K) :
@@ -261,22 +267,37 @@ theorem subsignalLoad_def (K t : ℕ) (Q : QualityProfile K) (n : Fin K) :
       qualityLayer Q n * (Nat.choose (K - 1) t : ℝ) +
         if h : 0 < n.1 then
           Q.Q ⟨n.1 - 1, by omega⟩ * (Nat.choose (K - (n.1 + 1)) t : ℝ) +
-            ∑ i ∈ Finset.Ico 1 n.1,
-              (Q.Q ⟨n.1 - 1, by omega⟩ - qualityAt Q (i - 1)) *
-                (Nat.choose (K - (n.1 + 1) + i - 1) (t - 1) : ℝ)
+            if 1 ≤ t then
+              ∑ i ∈ Finset.Ico 1 n.1,
+                (Q.Q ⟨n.1 - 1, by omega⟩ - qualityAt Q (i - 1)) *
+                  (Nat.choose (K - (n.1 + 1) + i - 1) (t - 1) : ℝ)
+            else 0
         else 0 := rfl
 
 @[simp]
 theorem subsignalLoad_zero (K t : ℕ) (Q : QualityProfile K) (hK : 0 < K) :
     subsignalLoad K t Q ⟨0, hK⟩ = Q.Q ⟨0, hK⟩ * (Nat.choose (K - 1) t : ℝ) := by
-  simp [subsignalLoad]
+  rw [subsignalLoad_def, dite_eq_right (Nat.not_lt_zero 0), add_zero, qualityLayer_zero Q hK]
+
+@[simp]
+theorem subsignalLoad_t_zero (K : ℕ) (Q : QualityProfile K) (n : Fin K) :
+    subsignalLoad K 0 Q n = Q.Q n := by
+  rw [subsignalLoad_def]
+  split_ifs with h ht
+  · omega
+  · rw [qualityLayer, dite_eq_left h]
+    change (Q.Q n - Q.Q ⟨n.1 - 1, by omega⟩) * (Nat.choose (K - 1) 0 : ℝ) +
+        (Q.Q ⟨n.1 - 1, by omega⟩ * (Nat.choose (K - (n.1 + 1)) 0 : ℝ) + 0) = Q.Q n
+    simp
+  · rw [qualityLayer, dite_eq_right h]
+    simp
 
 theorem subsignalLoad_nonneg (K t : ℕ) (Q : QualityProfile K) (n : Fin K) :
     0 ≤ subsignalLoad K t Q n := by
   rw [subsignalLoad_def]
   have h1 : 0 ≤ qualityLayer Q n * (Nat.choose (K - 1) t : ℝ) :=
     mul_nonneg (qualityLayer_nonneg Q n) (Nat.cast_nonneg _)
-  split_ifs with h
+  split_ifs with h ht
   · have h2 : 0 ≤ Q.Q ⟨n.1 - 1, by omega⟩ * (Nat.choose (K - (n.1 + 1)) t : ℝ) :=
       mul_nonneg (Q.Q_nonneg _) (Nat.cast_nonneg _)
     have h3 : 0 ≤ ∑ i ∈ Finset.Ico 1 n.1,
@@ -289,12 +310,16 @@ theorem subsignalLoad_nonneg (K t : ℕ) (Q : QualityProfile K) (n : Fin K) :
         Fin.mk_le_mk.mpr (by omega)
       exact mul_nonneg (sub_nonneg.mpr (Q.Q_mono hle)) (Nat.cast_nonneg _)
     linarith
+  · have h2 : 0 ≤ Q.Q ⟨n.1 - 1, by omega⟩ * (Nat.choose (K - (n.1 + 1)) t : ℝ) :=
+      mul_nonneg (Q.Q_nonneg _) (Nat.cast_nonneg _)
+    linarith
   · linarith
 
 /-- Cumulative normalized information load `L_w(Q) = ∑_{j=1}^w Q_j * choose (K - w + j - 1) t`
 for users `[w]` (Section III, Equation (10) numerator, and Section IV-A, Equation (19)).
 Here `w : Fin K` represents 1-based prefix `[w.1 + 1]`. -/
-@[expose] def cumulLoad (K t : ℕ) (Q : QualityProfile K) (w : Fin K) : ℝ :=
+@[expose, nolint defsWithUnderscore] def cumulLoad (K t : ℕ) (Q : QualityProfile K)
+    (w : Fin K) : ℝ :=
   ∑ j ∈ Finset.range (w.1 + 1),
     qualityAt Q j * (Nat.choose (K - (w.1 + 1) + j) t : ℝ)
 
@@ -332,8 +357,8 @@ theorem cumulLoad_pos {K t : ℕ} (ht : t < K) {Q : QualityProfile K} (hQ : IsPo
     exact mul_pos (hQ ⟨w.1, w.2⟩) (Nat.cast_pos.mpr (Nat.choose_pos (by omega)))
 
 /-- Achievable delivery time `T(K, γ, Q, α)` from Theorem 1 (Equation (10)). -/
-@[expose] noncomputable def deliveryTime (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfile K)
-    [NeZero K] : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def deliveryTime (K t : ℕ)
+    (ch : ChannelParams K) (Q : QualityProfile K) [NeZero K] : ℝ :=
   Finset.sup' Finset.univ Finset.univ_nonempty fun w : Fin K =>
     cumulLoad K t Q w / (ch.α w * (Nat.choose K t : ℝ))
 
@@ -356,7 +381,8 @@ theorem term_le_deliveryTime (K t : ℕ) (ch : ChannelParams K) (Q : QualityProf
     (Finset.mem_univ w)
 
 /-- Closed-form two-type delivery time formula from Theorem 2 (Equation (11)). -/
-@[expose] noncomputable def twoTypeDeliveryTime (K t w : ℕ) (α Q : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def twoTypeDeliveryTime (K t w : ℕ)
+    (α Q : ℝ) : ℝ :=
   max ((Q / α) * (((Nat.choose K (t + 1) : ℝ) - (Nat.choose (K - w) (t + 1) : ℝ)) /
     (Nat.choose K t : ℝ))) (tMAN K t)
 
@@ -367,7 +393,8 @@ theorem twoTypeDeliveryTime_def (K t w : ℕ) (α Q : ℝ) :
 
 /-- Optimal degraded-user quality `Q*` achieving `T_MAN` in the two-type channel from Corollary 1
 (Equation (12)). -/
-@[expose] noncomputable def twoTypeOptQuality (K t w : ℕ) (α : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def twoTypeOptQuality (K t w : ℕ)
+    (α : ℝ) : ℝ :=
   min ((α * (Nat.choose K (t + 1) : ℝ)) /
     ((Nat.choose K (t + 1) : ℝ) - (Nat.choose (K - w) (t + 1) : ℝ))) 1
 
@@ -378,7 +405,8 @@ theorem twoTypeOptQuality_def (K t w : ℕ) (α : ℝ) :
 
 /-- Generalized Degrees of Freedom (GDoF) channel strength `α_k = log(max {1, |h_k|^2}) / log P`
 from Section II (Equation (7)). -/
-@[expose] noncomputable def gdofChannelStrength (h : ℂ) (P : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def gdofChannelStrength (h : ℂ)
+    (P : ℝ) : ℝ :=
   Real.log (max 1 (Complex.normSq h)) / Real.log P
 
 theorem gdofChannelStrength_def (h : ℂ) (P : ℝ) :
@@ -386,7 +414,8 @@ theorem gdofChannelStrength_def (h : ℂ) (P : ℝ) :
 
 /-- Generalized Normalized Delivery Time (GNDT) `T = lim_{P → ∞} T(P, Q) * log(1 + P)` from
 Section II-A (Equation (9)). -/
-@[expose] noncomputable def gndtLimit (delay : ℝ → ℝ) (T : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] noncomputable def gndtLimit (delay : ℝ → ℝ)
+    (T : ℝ) : Prop :=
   Filter.Tendsto (fun P : ℝ => delay P * Real.log (1 + P)) Filter.atTop (nhds T)
 
 end Papers.arxiv_2403_01558

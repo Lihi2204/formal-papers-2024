@@ -5,10 +5,10 @@ convex relaxation to quadratic programming with ball constraints"*, `arXiv:2407.
 
 ## Formalization Notes
 
-The notes below record two statement discrepancies encountered while formalizing `arXiv:2407.14992v1`
-(*"On the strength of Burer's lifted convex relaxation to quadratic programming with ball
-constraints"*, Fatma Kılınç-Karzan and Shengding Sun). Neither affects the mathematical validity of
-the paper's main conclusions on Burer's lifted relaxation
+The notes below record four statement discrepancies and implicit-domain clarifications encountered
+while formalizing `arXiv:2407.14992v1` (*"On the strength of Burer's lifted convex relaxation to
+quadratic programming with ball constraints"*, Fatma Kılınç-Karzan and Shengding Sun). None affects
+the mathematical validity of the paper's main conclusions on Burer's lifted relaxation
 $\mathcal{C}_m \cap \{Z \in \mathbb{S}^{n+2} : Z_{n+2, n+2} = 1\}$.
 
 ---
@@ -44,10 +44,10 @@ $\mathcal{C}_m \cap \{Z \in \mathbb{S}^{n+2} : Z_{n+2, n+2} = 1\}$.
 
 - **Compiled source location (`arXiv:2407.14992v1`)**: `main2.4.tex`, lines 168–170 (`Theorem 1`), lines 179–184 (`Theorem 2`), lines 340–345
   (`Lemma 2`), and lines 348–350 (`Theorem 5`).
-- **Note**: Section 2 (`\label{eqn:burer}`, lines 111–116) defines $\mathcal{C}_m$
+- **Note**: Section 2 (Equation (3), lines 111–116) defines $\mathcal{C}_m$
   as a homogeneous cone in $\mathbb{S}_+^{n+2}$ and defines Burer's lifted convex relaxation as the
   intersection $\mathcal{C}_m \cap \{Z \in \mathbb{S}^{n+2} : Z_{n+2, n+2} = 1\}$. In Section 3.4,
-  Theorem 6 (`\label{thm:Zhen}`, line 490) explicitly includes the slice condition
+  Theorem 6 (lines 487–492) explicitly includes the slice condition
   $Z_{n+2, n+2} = 1$. By contrast, Anstreicher's Kronecker RLT map $\mathcal{K}_{i, j}(X, x)$
   (lines 323–335) is inhomogeneous affine in $(X, x)$, with constant term
   $\mathcal{K}_{i, j}(0, 0) = \mathcal{A}(-c^j, r_j) \otimes \mathcal{A}(-c^i, r_i)$:
@@ -92,6 +92,33 @@ $\mathcal{C}_m \cap \{Z \in \mathbb{S}^{n+2} : Z_{n+2, n+2} = 1\}$.
     `Papers.arxiv_2407_14992.posSemidef_homogKroneckerRLT_of_mem_burerPairCone`, and
     `Papers.arxiv_2407_14992.posSemidef_homogKroneckerRLT_of_mem_burerCone`.
 
+---
+
+### 3. Positive Radii $r_1, r_2 > 0$ in Lemma 3
+
+- **Compiled source location (`arXiv:2407.14992v1`)**: `main2.4.tex`, lines 353–364 (`Lemma 3`,
+  Section 3.3) and Appendix A, lines 660–707.
+- **Note**: Both the statement of Lemma 3 (line 362) and its completed-square proof in Appendix A
+  (lines 670, 685, 703) divide by $r_1$ and $r_2$, so `dotProduct_ballArrow_mulVec_slice`,
+  `dotProduct_kronecker_ballArrow_eq`, and `dotProduct_kronecker_ballArrow_ge` in
+  `Papers/arxiv_2407_14992/KroneckerLemmas.lean` explicitly assume `0 < r₁` and `0 < r₂` (in
+  Theorem 5, `0 < r₁` and `0 < r₂` follow automatically from $\|x^1 - c^1\|_2 < r_1$ and
+  $\|x^1 - c^2\|_2 < r_2$).
+
+---
+
+### 4. Coordinate Index $j \in [n]$ and Dimension $n = 0$ vs. $n \ge 1$ in Section 4
+
+- **Compiled source location (`arXiv:2407.14992v1`)**: `main2.4.tex`, Section 4, item 4, lines
+  625–636.
+- **Note**: Lines 625 and 628 write $j \in [m]$ in $a x_j + b$ and in the $2 \times 2$
+  localizing matrices instead of $j \in [n]$ (matching the spatial coordinates $x_1, \dots, x_n$
+  in the displayed vector on lines 631–633). In `Papers/arxiv_2407_14992/MomentSOS.lean`, the
+  coordinate index ranges over `j : Fin n`; for general `n` (including `n = 0`),
+  `burerPseudoMomentMatrix_mem_burerCone` includes `0 ≤ M (ballPoly c r i)`, whereas
+  `burerPseudoMomentMatrix_mem_burerCone_of_one_le` omits it when `1 ≤ n` (as it follows from
+  `(coordLocalizingMatrix M (ballPoly c r i) ⟨0, hn⟩).PosSemidef`).
+
 ## Source & Attribution
 
 - **Title**: *On the strength of Burer's lifted convex relaxation to quadratic programming with ball constraints*
@@ -100,7 +127,7 @@ $\mathcal{C}_m \cap \{Z \in \mathbb{S}^{n+2} : Z_{n+2, n+2} = 1\}$.
 - **Copyright**: Copyright © 2024 Fatma Kılınç-Karzan, Shengding Sun, retained under the Creative Commons Attribution 4.0 International license.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, full legal code at https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided without warranties of any kind, as set forth in Section 5 of CC BY 4.0.
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2407_14992.lean` and `Papers/arxiv_2407_14992/*.lean`) together with `README.md` constitute an AI-generated formalization adapted from the `arXiv:2407.14992v1` preprint.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2407_14992/*.lean`) together with `README.md` constitute an AI-generated formalization adapted from the `arXiv:2407.14992v1` preprint.
 - **Non-Endorsement**: No endorsement by the original authors or journal is implied.
 
 ## Mathematical Scope
@@ -140,9 +167,10 @@ formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.soun
   four conic constraints from polynomial nonnegativity conditions, and implication from the
   second-level Lasserre–Parrilo moment–sum-of-squares hierarchy.
 
-Two minor statement discrepancies in `arXiv:2407.14992v1` (homogeneity $\beta = 0$ in Lemma 1 and
-the slice normalization $Z_{n+2, n+2} = 1$ / $\sum_i \alpha_i = 1$ for the inhomogeneous operator
-$\mathcal{K}_{i, j}$ in Lemma 2 and Theorems 1, 2, and 5) are documented with compiling rational
+Minor statement discrepancies in `arXiv:2407.14992v1` (homogeneity $\beta = 0$ in Lemma 1, the
+slice normalization $Z_{n+2, n+2} = 1$ / $\sum_i \alpha_i = 1$ for the inhomogeneous operator
+$\mathcal{K}_{i, j}$ in Lemma 2 and Theorems 1, 2, and 5, positive radii $r_1, r_2 > 0$ in Lemma 3,
+and the Section 4 coordinate index $j \in [n]$) are documented with compiling rational
 counterexamples and amended theorems in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
@@ -153,6 +181,5 @@ counterexamples and amended theorems in `## Formalization Notes`.
 | Section 3.2 (Thm. 3, Prop. 2, Lemma 1, Thm. 4) | `Papers/arxiv_2407_14992/ExtremeRays.lean` | `isRankOneGenerated_burerSingleCone`, `isRankOneGenerated_burerExactConeTwo`, `isRankOneGenerated_hyperplaneFace_of_le_zero`, `non_rank_one_extreme_ray_burerConeTwo`, `rankThreeWitnessZ` |
 | Section 3.3 & Appendix A (Lemmas 2 & 3, PSD engine) | `Papers/arxiv_2407_14992/KroneckerLemmas.lean` | `kroneckerRLTTwo_sum_outerSelf_fin_of_sum_eq_one`, `homogKroneckerRLTTwo_sum_outerSelf_liftVec_one`, `dotProduct_kronecker_ballArrow_ge`, `kronMomentMatrix`, `posSemidef_sum_kronecker_of_burerAct_mem` |
 | Sections 3 & 3.3 (Theorems 1, 2, and 5) | `Papers/arxiv_2407_14992/KroneckerMain.lean` | `posSemidef_kroneckerRLTTwo_of_isExtremeRay_rank_gt_one`, `posSemidef_kroneckerRLT_of_mem_burerPairCone`, `posSemidef_kroneckerRLT_of_mem_burerCone`, `posSemidef_homogKroneckerRLT_of_mem_burerCone`, `joint_normalized_nonvacuity_rankThreeWitnessNormalizedZ` |
-| Section 3.4 (eqs. 9–12, Theorem 6) | `Papers/arxiv_2407_14992/ZhenRLT.lean` | `posSemidef_zhenMatrix_iff_l2_opNorm_le`, `trace_zhenBlock_self_le_sq`, `posSemidef_sq_smul_one_sub_zhenBlock_self`, `posSemidef_fromBlocks_zhenBlock`, `posSemidef_zhenMatrix_of_mem_burerPairCone`, `posSemidef_zhenMatrix_of_mem_burerCone` |
+| Section 3.4 (eqs. 11–14, Theorem 6) | `Papers/arxiv_2407_14992/ZhenRLT.lean` | `posSemidef_zhenMatrix_iff_l2_opNorm_le`, `trace_zhenBlock_self_le_sq`, `posSemidef_sq_smul_one_sub_zhenBlock_self`, `posSemidef_fromBlocks_zhenBlock`, `posSemidef_zhenMatrix_of_mem_burerPairCone`, `posSemidef_zhenMatrix_of_mem_burerCone` |
 | Section 4 (Moment–SOS viewpoint) | `Papers/arxiv_2407_14992/MomentSOS.lean` | `burerBasisPoly`, `ballPoly`, `burerPseudoMomentMatrix`, `coordLocalizingMatrix`, `burerPseudoMomentMatrix_mem_burerCone`, `burerPseudoMomentMatrix_mem_burerCone_of_levelTwo` |
-| Umbrella re-export | `Papers/arxiv_2407_14992.lean` | Exports all six modules above |

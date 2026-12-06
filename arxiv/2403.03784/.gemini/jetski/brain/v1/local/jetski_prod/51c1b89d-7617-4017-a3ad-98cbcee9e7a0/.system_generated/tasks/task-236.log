@@ -1,0 +1,17 @@
+✔ [7858/7868] Built Papers.arxiv_2403_03784.Caccioppoli (6.3s)
+✔ [7860/7868] Built Papers.arxiv_2403_03784.WeakGluing (7.5s)
+✖ [7862/7868] Building Papers.arxiv_2403_03784.HigherIntegrability (19s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2403_03784/HigherIntegrability.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_03784/HigherIntegrability.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_03784/HigherIntegrability.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2403_03784/HigherIntegrability.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2403_03784/HigherIntegrability.setup.json --json
+error: Papers/arxiv_2403_03784/HigherIntegrability.lean:265:16: `Real.enorm_eq_ofReal` has been deprecated: Use `Real.eNorm_eq_ofReal` instead
+
+Hint: Replace the deprecated name:
+  Real.en̵N̲orm_eq_ofReal
+error: Papers/arxiv_2403_03784/HigherIntegrability.lean:269:31: Unknown constant `TauCeti.W1p.integrable_norm_gradient_sq`
+error: Papers/arxiv_2403_03784/HigherIntegrability.lean:324:14: `Real.enorm_eq_ofReal` has been deprecated: Use `Real.eNorm_eq_ofReal` instead
+
+Hint: Replace the deprecated name:
+  Real.en̵N̲orm_eq_ofReal
+✔ [7864/7868] Built Papers.arxiv_2403_03784.WeakCompactness (25s)
+Some required targets logged failures:
+- Papers.arxiv_2403_03784.HigherIntegrability
+error: build failed

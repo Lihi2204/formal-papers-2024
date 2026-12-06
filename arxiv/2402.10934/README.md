@@ -11,7 +11,7 @@ The notes below record mathematical discrepancies between the compiled source pr
 - **Source statement**: Section 9.1 (`subsec_RPFT`) factors $e^{i\omega t}$ out of $H_p((x_0(\omega) e^{i\omega t}, a_0), (x_1(\omega) e^{i\omega t}, a_1))$ for complex coefficients $x_0(\omega), x_1(\omega)$, arbitrary real $p$, and arbitrary $\omega t \in \mathbb{R}$.
 - **Note**: Under principal `Complex.cpow`, $(z e^{i\omega t})^p$ and $w^{1/p}$ jump across the principal branch cut $(-\infty, 0]$ when $\omega t$ or $p \omega t$ crosses $(-\pi, \pi]$.
 - **Counterexample**: `erratum_rpft_exp_factor` (`Errata.lean`) proves that at $p = 2$, $x_0 = x_1 = 1$, $\omega = \pi$, $t = 1$ ($e^{i\omega t} = -1$), `hpComplex 2` gives $(\sqrt{2}, \sqrt{2})$ rather than $(-\sqrt{2}, \sqrt{2})$.
-- **Amended statements**: `hpComplex_exp_factor_one` (unconditional on $\mathbb{C}$ for $p = 1$) and `hpComplex_exp_factor_pos` ($p \neq 0$, positive real amplitudes $x_0, x_1 > 0$, and $|\omega t| < \min(\pi, \pi / |p|)$) in `HolderMinkowskiOps.lean`.
+- **Amended statements**: `hpComplex_exp_factor_one` / `proj_hpComplex_exp_factor_one` (unconditional on $\mathbb{C}$ for $p = 1$), `hpComplex_exp_factor_of_arg` / `proj_hpComplex_exp_factor_of_arg` (complex amplitudes $x_0, x_1 \in \mathbb{C}$, $p \neq 0$, on the exact branch-safe argument domain), `hpComplex_exp_factor_sector` / `proj_hpComplex_exp_factor_sector` (complex amplitudes in the branch-safe sector $|p \arg x_i| < \pi / 2$ with $|p \arg x_i| + |p \omega t| < \pi$), and `hpComplex_exp_factor_pos` / `proj_hpComplex_exp_factor_pos` ($p \neq 0$, positive real amplitudes $x_0, x_1 > 0$, and $|\omega t| < \min(\pi, \pi / |p|)$) in `HolderMinkowskiOps.lean`.
 
 ---
 
@@ -19,7 +19,7 @@ The notes below record mathematical discrepancies between the compiled source pr
 
 - **Source statements**:
   1. Section 9.3 (`article.tex:609`) displays $\lim_{p \to 0} C(H_p(v_0, v_1)) = \frac{a_0 x_0 a_1 x_1}{a_0 a_1} = x_0 x_1$ (missing the $1/2$ exponents later written in `article.tex:672`).
-  2. Theorem `\label{themMink0}` claims $\lim_{p \to 0} (a_0 x_0^p + a_1 x_1^p)^{1/p} = x_0^{a_0 / (a_0 + a_1)} x_1^{a_1 / (a_0 + a_1)}$ for all positive $x_0, x_1, a_0, a_1 > 0$, and **Remark 1** asserts that this holds even when $a_0 + a_1 \neq 1$.
+  2. Theorem 9.1 (`themMink0`) claims $\lim_{p \to 0} (a_0 x_0^p + a_1 x_1^p)^{1/p} = x_0^{a_0 / (a_0 + a_1)} x_1^{a_1 / (a_0 + a_1)}$ for all positive $x_0, x_1, a_0, a_1 > 0$, and **Remark 1** asserts that this holds even when $a_0 + a_1 \neq 1$.
 - **Discrepancies**:
   1. For $a_0 = a_1 = 1$ and $x_0 = x_1 = 2$, $\lim_{p \to 0} C(H_p) = \sqrt{x_0 x_1} = 2 \neq 4 = x_0 x_1$.
   2. In `themMink0`'s proof (`article.tex:634-649`), L'Hôpital's rule is applied to $\ln(a_0 x_0^p + a_1 x_1^p) / p$ assuming $\ln(a_0 + a_1) = 0$. When $a_0 + a_1 \neq 1$, $(a_0 x_0^p + a_1 x_1^p)^{1/p}$ has distinct one-sided limits: as $p \to 0^+$, it converges to $0$ if $a_0 + a_1 < 1$ and diverges to $+\infty$ if $a_0 + a_1 > 1$ (and vice versa as $p \to 0^-$).
@@ -32,16 +32,16 @@ The notes below record mathematical discrepancies between the compiled source pr
 
 ### 3. Sign Restriction on Power Qualitative Similarity (`lemma1`, `article.tex:796-805`)
 
-- **Source statement**: Section 9.7, Lemma `\label{lemma1}` states that $F_y(z) = z^\gamma$ is qualitatively proportional to $F_x(z) = z$ (`F_y ∝_+ F_x`) for all nonzero real exponents $\gamma \neq 0$ (written $a$ in the proof).
+- **Source statement**: Section 9.7, Lemma 9.5 (`lemma1`) states that $F_y(z) = z^\gamma$ is qualitatively proportional to $F_x(z) = z$ (`F_y ∝_+ F_x`) for all nonzero real exponents $\gamma \neq 0$ (written $a$ in the proof).
 - **Note**: On $(0, \infty)$, $z \mapsto z^\gamma$ is strictly decreasing when $\gamma < 0$, so there is no monotone increasing function $f$ with $z^\gamma = f(z)$.
 - **Counterexample**: `erratum_lemma1_neg_gamma` (`Errata.lean`) proves that $z \mapsto z^{-1}$ fails `QualitativelyProportionalOn (Set.Ioi 0)` relative to $z \mapsto z$ (at $z_0 = 1 < z_1 = 2$, $1^{-1} = 1 > 1/2 = 2^{-1}$).
-- **Formalized statement**: `rpow_qualitativelyProportionalOn_id` (`QualitativeAndInverse.lean`) assumes $0 < \gamma$ on $[0, \infty)$. Theorem `\label{them4}` (`hpProjFun_qualitativelyProportionalOn_arith`) nevertheless holds for every $p \neq 0$, because when $p < 0$ both $z \mapsto z^p$ and the outer power $(\cdot)^{1/p}$ reverse monotonicity, so their composition $F_p(z)$ remains strictly increasing in $z$.
+- **Formalized statement**: `rpow_qualitativelyProportionalOn_id` (`QualitativeAndInverse.lean`) assumes $0 < \gamma$ on $[0, \infty)$. Theorem 9.6 (`them4`, `hpProjFun_qualitativelyProportionalOn_arith`) nevertheless holds for every $p \neq 0$, because when $p < 0$ both $z \mapsto z^p$ and the outer power $(\cdot)^{1/p}$ reverse monotonicity, so their composition $F_p(z)$ remains strictly increasing in $z$.
 
 ---
 
 ### 4. Domain, Branch-Cut, and Scale-Sign Restrictions (`them1`, `them2`, `them3`, `article.tex:592-783`)
 
-- **Source statements**: Theorems `\label{them1}`, and `\label{them3}` (Sections 9.4–9.6) are stated using the multivalued convention $(z^p)^{1/p} = z$ from `subsec_remark` (`article.tex:596-597`) across real and complex operands and real exponents $p \in \mathbb{R}$.
+- **Source statements**: Theorems 9.2 (`them1`), 9.3 (`them2`), and 9.4 (`them3`) (Sections 9.4–9.6) are stated using the multivalued convention $(z^p)^{1/p} = z$ from `subsec_remark` (`article.tex:596-597`) across real and complex operands and real exponents $p \in \mathbb{R}$.
 - **Discrepancies under standard single-valued powers (`Real.rpow` and principal `Complex.cpow`)**:
   1. **Weak averaging (`them1`)**: Stated over complex numbers $S$ with $x_1 / x_0 > 0$, $a_1 / a_0 > 0$ and all $p \in \mathbb{R}$ (`article.tex:702` omits $p \neq 0$, where $(\cdot)^{1/p}$ is undefined, though the $p \to 0$ geometric-mean limit $\sqrt{x_0 x_1}$ satisfies $x_0 \le \sqrt{x_0 x_1} \le x_1$ by `proj_hpReal_geom_between`). Under principal `Complex.cpow`, for $p = 2$ on negative same-ray numbers ($x_0 = -1, x_1 = -2, a_0 = a_1 = 1$), $x_1 / x_0 = 2 > 0$ and $a_1 / a_0 = 1 > 0$, yet `C(H₂)` evaluates to $+\sqrt{5/2}$, giving ratio $-\sqrt{5/2} < 1$.
   2. **Associativity (`them2`) on `HMColor ℂ` for $0 < |p| < 1$**: For $1 \le |p|$ ($1 \le p$ or $p \le -1$), $\arg(w^{1/p}) = \arg(w)/p \in (-\pi/|p|, \pi/|p|] \subseteq (-\pi, \pi]$, so $(w^{1/p})^p = w$ holds unconditionally on $\mathbb{C}$ (`hpComplex_assoc_of_one_le_abs`). For $0 < |p| < 1$, multiplying the argument by $1/p$ can wrap across the principal branch cut $(-\infty, 0]$, breaking associativity.
@@ -60,11 +60,11 @@ The notes below record mathematical discrepancies between the compiled source pr
 ### 5. Branch-Cut and Integrality Conditions for Identity and Inverses (`them5`, `them6`, `article.tex:853-887`)
 
 - **Source statements**: In Section 10 (`sec_minkinverse`):
-  - Theorem `\label{them5}` states that $(0, 0)$ is an identity element for `H_p` on all elements $(x, a)$.
-  - Theorem `\label{them6}` states that $(x e^{i(2n+1)\pi/p}, a e^{i(2n+1)\pi/p})$ is an inverse of $(x, a)$ under `H_p` for any $n \in \mathbb{N}$ without restricting $p$ to integers.
+  - Theorem 10.1 (`them5`) states that $(0, 0)$ is an identity element for `H_p` on all elements $(x, a)$.
+  - Theorem 10.2 (`them6`) states that $(x e^{i(2n+1)\pi/p}, a e^{i(2n+1)\pi/p})$ is an inverse of $(x, a)$ under `H_p` for any $n \in \mathbb{N}$ without restricting $p$ to integers.
 - **Discrepancies under principal `Complex.cpow` and non-singular evaluation**:
   1. When combining $(x, a)$ with $(0, 0)$ for $p \neq 1$, $(x^p + 0^p)^{1/p} = (x^p)^{1/p}$ returns the principal $p$-th root of $x^p$, which differs from $x$ whenever $p \cdot \arg(x) \notin (-\pi, \pi]$, and for $p < 0$, $0^p$ is singular ($1/0$).
-  2. In `\label{them6}`, $v^p + (v^{-1_p})^p = 0$ identically; hence when $p < 0$, the outer exponent $1/p < 0$ evaluates $0^{1/p}$ at a division-by-zero singularity (so $(0, 0)$ is not a continuous limit near `hmInv` for $p < 0$), and when $p \notin \mathbb{Z}$, $(e^{i(2n+1)\pi/p} \cdot x)^p$ need not equal $-x^p$ because the principal power $(u v)^p$ can jump by $e^{2\pi i k p} \neq 1$. Under standard non-singular evaluation, both `\label{them5}` and `\label{them6}` require $p > 0$ (with integer $p \in \mathbb{N}$ for `\label{them6}`).
+  2. In Theorem 10.2 (`them6`), $v^p + (v^{-1_p})^p = 0$ identically; hence when $p < 0$, the outer exponent $1/p < 0$ evaluates $0^{1/p}$ at a division-by-zero singularity (so $(0, 0)$ is not a continuous limit near `hmInv` for $p < 0$), and when $p \notin \mathbb{Z}$, $(e^{i(2n+1)\pi/p} \cdot x)^p$ need not equal $-x^p$ because the principal power $(u v)^p$ can jump by $e^{2\pi i k p} \neq 1$. Under standard non-singular evaluation, both Theorem 10.1 (`them5`) and Theorem 10.2 (`them6`) require $p > 0$ (with integer $p \in \mathbb{N}$ for Theorem 10.2 (`them6`)).
 - **Counterexamples**:
   - `erratum_them5_complex_id` (`Errata.lean`) proves `hpComplex 2 (-1, 1) (0, 0) = (1, 1) ≠ (-1, 1)`.
   - `erratum_them6_non_int_inv` (`Errata.lean`) proves that for $p = 1/2$, $n = 0$, $v = (1, 1)$, `hmInv (1/2) 0 (1, 1) = (1, 1)` and `hpComplex (1/2) (1, 1) (hmInv (1/2) 0 (1, 1)) = (4, 4) ≠ (0, 0)`.
@@ -83,7 +83,7 @@ The notes below record mathematical discrepancies between the compiled source pr
 
 ### 7. Excluded Endpoint in Two-Point Affine Line Parametrization (`them01`, `article.tex:1369-1392`)
 
-- **Source statement**: Appendix A, Theorem `\label{them01}` states that for two points $(a_0 x_0, a_0)$ and $(a_1 x_1, a_1)$ with $s_1 = a_1 / a_0 \in \mathbb{R}$ (and the following remark for $s_1 \in \mathbb{C}$), the projection $C((a_0 x_0, a_0) + (a_1 x_1, a_1))$ can attain any point on the affine line through $(x_0, 1)$ and $(x_1, 1)$ (resp. any point in $\mathbb{C}$).
+- **Source statement**: Appendix A, Theorem A.2 (`them01`) states that for two points $(a_0 x_0, a_0)$ and $(a_1 x_1, a_1)$ with $s_1 = a_1 / a_0 \in \mathbb{R}$ (and the following remark for $s_1 \in \mathbb{C}$), the projection $C((a_0 x_0, a_0) + (a_1 x_1, a_1))$ can attain any point on the affine line through $(x_0, 1)$ and $(x_1, 1)$ (resp. any point in $\mathbb{C}$).
 - **Discrepancies**:
   1. When $a_0 \neq 0$ and $x_0 \neq x_1$, the second endpoint $x_1$ (corresponding to $t = 1$, i.e. the limit $|s_1| \to \infty$ or $a_0 = 0$) is unattainable by any finite $a_1$ with $a_0 + a_1 \neq 0$ (and $s_1 = -1$, i.e. $a_0 + a_1 = 0$, yields a vector $(a_0(x_0 - x_1), 0)$ at infinity).
   2. On $\mathbb{C}$, spanning all of $\mathbb{C} \setminus \{x_1\}$ also requires $x_0 \neq x_1$ (if $x_0 = x_1$, every sum with $a_0 + a_1 \neq 0$ projects to $x_0$).
@@ -94,12 +94,12 @@ The notes below record mathematical discrepancies between the compiled source pr
 ## Source & Attribution
 
 - **Title**: *Projective Holder-Minkowski Colors: A Generalized Set of Commutative & Associative Operations with Inverse Elements for Representing and Manipulating Colors*
-- **Author(s)**: Ergun Akleman, Somyung, Oh, Youyou Wang, Bekir Tevfik Akgun, Jianer Chen
-- **Copyright**: Copyright © 2024 Ergun Akleman, Somyung, Oh, Youyou Wang, Bekir Tevfik Akgun, Jianer Chen (retained under CC BY 4.0).
+- **Author(s)**: Ergun Akleman, Somyung (David) Oh, Youyou Wang, Bekir Tevfik Akgun, Jianer Chen
+- **Copyright**: Copyright © 2024 Ergun Akleman, Somyung (David) Oh, Youyou Wang, Bekir Tevfik Akgun, Jianer Chen (retained under CC BY 4.0).
 - **Source**: https://arxiv.org/abs/2402.10934 (`arXiv:2402.10934`); arXiv math.NA (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
@@ -117,8 +117,8 @@ This formalization covers the mathematical definitions, theorems, lemmas, and al
 | Section 6.1 (`subsec_Lp`) | `ProjectiveSpace.lean` | `IsDistanceFunction`, `IsDistanceFunction.toAddGroupNorm`, `addGroupNorm_isDistanceFunction`, `piLp_isDistanceFunction`, `piLp_norm_eq_rpow_sum`, `rpow_sum_isDistanceFunction` |
 | Section 7 (`sec_AoCPS`) | `ProjectiveSpace.lean` | `HMColor`, `HMColor.proj`, `HMColor.projPair`, `HMColor.proj_smul`, `HMColor.smul_unit_ne_self` |
 | Appendix A (`section_APAPS`) | `ProjectiveSpace.lean` | `hmColor_add_assoc`, `proj_sum_eq_weighted_avg`, `projPair_sum_eq_weighted_avg`, `proj_sum_partitionOfUnity_iff_nonneg`, `proj_sum_strict_partitionOfUnity_iff_pos`, `proj_add_two_points_eq_line`, `proj_add_two_points_mem_segment_iff`, `exists_ratio_proj_add_eq`, `exists_complex_ratio_proj_add_eq`, `linear_barycentric_eq_poly`, `bilinear_barycentric_eq_poly` |
-| Sections 8–9.1 (`subsec_RPFT`) | `HolderMinkowskiOps.lean` | `hpReal`, `hpComplex`, `ColorWaveSignal`, `hpComplex_exp_factor_one`, `hpComplex_exp_factor_pos`, `proj_hpComplex_exp_factor_pos` |
-| Section 9.3 (`\label{themMink0}` & classical means) | `HolderMinkowskiOps.lean` | `proj_hpReal_one`, `proj_hpReal_neg_one`, `tendsto_rpow_weighted_sum_zero`, `tendsto_proj_hpReal_zero`, `tendsto_proj_hpReal_atTop`, `tendsto_proj_hpReal_atBot` |
+| Sections 8–9.1 (`subsec_RPFT`) | `HolderMinkowskiOps.lean` | `hpReal`, `hpComplex`, `ColorWaveSignal`, `hpComplex_exp_factor_one`, `proj_hpComplex_exp_factor_one`, `hpComplex_exp_factor_of_arg`, `proj_hpComplex_exp_factor_of_arg`, `hpComplex_exp_factor_sector`, `proj_hpComplex_exp_factor_sector`, `hpComplex_exp_factor_pos`, `proj_hpComplex_exp_factor_pos` |
+| Section 9.3 (Theorem 9.1 `themMink0` & classical means) | `HolderMinkowskiOps.lean` | `proj_hpReal_one`, `proj_hpReal_neg_one`, `tendsto_rpow_weighted_sum_zero`, `tendsto_proj_hpReal_zero`, `tendsto_proj_hpReal_atTop`, `tendsto_proj_hpReal_atBot` |
 | Sections 9.4–9.6 | `HolderMinkowskiOps.lean` | `IsStrongAveraging`, `IsWeakAveraging`, `proj_hpReal_one_isStrongAveraging`, `proj_hpComplex_one_strongAveraging`, `proj_hpReal_isWeakAveraging`, `proj_hpReal_geom_between`, `proj_hpComplex_one_weakAveraging`, `proj_hpComplex_weakAveraging_of_arg`, `hpReal_comm`, `hpComplex_comm`, `hpReal_assoc_pos`, `hpReal_assoc_nonneg`, `hpComplex_assoc_of_one_le_abs`, `proj_hpReal_scale_invariant`, `hpComplex_posReal_smul`, `proj_hpComplex_posReal_scale_invariant` |
 | Section 9.7 | `QualitativeAndInverse.lean` | `QualitativelyProportionalOn`, `qualitativelyProportionalOn_iff_mono`, `qualitativelyProportionalOn_iff_ratio_nonneg`, `rpow_qualitativelyProportionalOn_id`, `hpProjFun_qualitativelyProportionalOn_arith` |
 | Section 10 (`sec_minkinverse`) | `QualitativeAndInverse.lean` | `hpReal_zero_right`, `hpComplex_one_zero_right`, `hpComplex_zero_right_of_arg`, `hpComplex_zero_left_of_arg`, `hmInv`, `hpComplex_hmInv_eq_zero_of_nat`, `hmInv_injOn_range`, `hpReal_odd_inv`, `hpReal_even_no_inv` |
@@ -130,4 +130,4 @@ This formalization covers the mathematical definitions, theorems, lemmas, and al
 ## Dependencies
 
 - **Upstream**: Mathlib (`AddGroupNorm`, `PiLp`, `Real.rpow`, `Complex.cpow`, `ConvexHull`, `Matrix`, `Subalgebra`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
-- **Entrypoint module**: [`Papers/arxiv_2402_10934.lean`](Papers/arxiv_2402_10934/)
+- **Modules**: [`Papers/arxiv_2402_10934/`](Papers/arxiv_2402_10934/) (`ProjectiveSpace.lean`, `HolderMinkowskiOps.lean`, `QualitativeAndInverse.lean`, `AlgebrasApplications.lean`, `Errata.lean`)

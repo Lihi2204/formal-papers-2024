@@ -940,7 +940,10 @@ theorem nonvacuity_univariate_and_gate_count :
         (ae_restrict_of_forall_mem measurableSet_Icc fun x hx ↦ by
           have h := hf_bd x hx
           nlinarith [norm_nonneg (f x)])
-    exact (isUniversalL2_iff.mp universal_univariateFixed_pi).2 f ⟨hf_mem, hf_bd⟩ _ (by norm_num)
+    obtain ⟨L, g, hg, _, hle⟩ :=
+      (isUniversalL2_iff.mp universal_univariateFixed_pi).2 f ⟨hf_mem, hf_bd⟩ (1 / 10)
+        (by norm_num)
+    exact ⟨L, g, hg, hle⟩
   · obtain ⟨C, hC, hgate⟩ := cor_errors_gate_count
     exact ⟨C, hC, hgate (3 / 2) (by norm_num) (by norm_num)⟩
 

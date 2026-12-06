@@ -30,13 +30,15 @@ Detection of Treatment's Side Effect: A Sequential Approach* (`arXiv:2401.13760v
   `Papers.arxiv_2401_13760.stdNormalCdf_normalCriticalValue`,
   `Papers.arxiv_2401_13760.one_sub_stdNormalCdf_normalCriticalValue`,
   `Papers.arxiv_2401_13760.normalCriticalValue_eq_neg_normalQuantile`,
-  `Papers.arxiv_2401_13760.normalCriticalValue_add_pos_of_add_lt_one`: standard normal quantile
-  and upper critical-value inversion, reflection symmetry, and positivity of
-  $z^{(u)}_\alpha + z^{(u)}_\beta$ when $\alpha + \beta < 1$.
+  `Papers.arxiv_2401_13760.normalCriticalValue_add_pos_of_add_lt_one`,
+  `Papers.arxiv_2401_13760.normalQuantile_add_ne_zero_of_add_ne_one`: standard normal quantile
+  and upper critical-value inversion, reflection symmetry, and nonvanishing of
+  $z_\alpha + z_\beta$ when $\alpha + \beta \ne 1$.
 * `Papers.arxiv_2401_13760.abs_nearestNat_sub_le_half`,
+  `Papers.arxiv_2401_13760.localSampleSize_eq_literalLocalSampleSize`,
   `Papers.arxiv_2401_13760.optimalSampleSizeApprox_local_eq`: nearest-integer rounding error
-  bound and exact algebraic coincidence of the general normal-approximation sample size at
-  $\theta_1 = \theta_0(1 + \delta)$ with `localSampleSize`.
+  bound, coincidence of `(33)` with `localSampleSize`, and algebraic equality of the
+  normal-approximation sample size at $\theta_1 = \theta_0(1 + \delta)$ with `localSampleSize`.
 * `Papers.arxiv_2401_13760.tendsto_localSampleSize_atTop`,
   `Papers.arxiv_2401_13760.tendsto_localCriticalValue_atTop`,
   `Papers.arxiv_2401_13760.tendsto_localCriticalValue_div_localSampleSize`,
@@ -68,7 +70,7 @@ Detection of Treatment's Side Effect: A Sequential Approach* (`arXiv:2401.13760v
 * `1-d_c.tex:910-950` (Lemma 2, Equation `(42)`): Lemma 2 limiting power regimes for
   $\theta < \theta_0$, $\theta = \theta_0$, and $\theta > \theta_0$.
 * `1-d_c.tex:355, 361, 634, 638` (`README.md#formalization-notes`): lower-quantile versus
-  upper-critical-value notation and the $\alpha + \beta < 1$ design condition.
+  upper-critical-value notation and the sharp $\alpha + \beta \ne 1$ design condition.
 -/
 
 public section
@@ -202,6 +204,21 @@ theorem normalCriticalValue_add_pos_of_add_lt_one {α β : ℝ}
     strictMonoOn_normalQuantile hβ ⟨by linarith [hα.2], by linarith [hα.1]⟩ (by linarith)
   linarith
 
+/-- Nonvanishing $z_\alpha + z_\beta \ne 0$ whenever $\alpha, \beta \in (0, 1)$ satisfy
+$\alpha + \beta \ne 1$. -/
+theorem normalQuantile_add_ne_zero_of_add_ne_one {α β : ℝ}
+    (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1) (hsum : α + β ≠ 1) :
+    normalQuantile α + normalQuantile β ≠ 0 := by
+  intro heq
+  have h1 : normalQuantile α = normalQuantile (1 - β) := by
+    rw [← normalCriticalValue_def β, normalCriticalValue_eq_neg_normalQuantile hβ]
+    linarith
+  have hmem : 1 - β ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hβ.2], by linarith [hβ.1]⟩
+  rcases lt_trichotomy α (1 - β) with hlt | heq' | hgt
+  · exact (strictMonoOn_normalQuantile hα hmem hlt).ne h1
+  · exact hsum (by linarith)
+  · exact (strictMonoOn_normalQuantile hmem hα hgt).ne' h1
+
 /-- Nonnegative-integer rounding at $0$ evaluates to $0$. -/
 @[simp]
 theorem nearestNat_zero : nearestNat 0 = 0 := by
@@ -246,13 +263,21 @@ private lemma tendsto_nearestNat_atTop {ι : Type*} {l : Filter ι} {f : ι → 
 
 /-! ### 2. Local-Alternative Formula Equivalence and Sample-Size / Critical-Value Asymptotics -/
 
-/-- For $\theta_0 \in (0, 1)$, $\delta > 0$, and $\theta_0(1 + \delta) < 1$, the general
-normal-approximation sample size `optimalSampleSizeApprox α β θ₀ (θ₀ * (1 + δ))` coincides
-identically with `localSampleSize α β θ₀ δ`. -/
-theorem optimalSampleSizeApprox_local_eq (α β : ℝ) {θ₀ δ : ℝ}
+/-- The local-alternative sample size `localSampleSize` coincides identically with the literal
+Eq. `(33)` formula `literalLocalSampleSize`. -/
+theorem localSampleSize_eq_literalLocalSampleSize (α β θ₀ δ : ℝ) :
+    localSampleSize α β θ₀ δ = literalLocalSampleSize α β θ₀ δ := by
+  rw [localSampleSize_def, localSampleSizeReal_def, literalLocalSampleSize_def]
+
+/-- For $\alpha, \beta, \theta_0 \in (0, 1)$, $\delta > 0$, and $\theta_0(1 + \delta) < 1$, the
+general normal-approximation sample size `optimalSampleSizeApprox α β θ₀ (θ₀ * (1 + δ))`
+coincides identically with `localSampleSize α β θ₀ δ`. -/
+theorem optimalSampleSizeApprox_local_eq {α β : ℝ}
+    (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1) {θ₀ δ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hδ : 0 < δ) (hθ₁ : θ₀ * (1 + δ) < 1) :
     optimalSampleSizeApprox α β θ₀ (θ₀ * (1 + δ)) = localSampleSize α β θ₀ δ := by
-  rw [optimalSampleSizeApprox_def, localSampleSize_def, localSampleSizeReal_def]
+  rw [optimalSampleSizeApprox_def, localSampleSize_def, localSampleSizeReal_def,
+    normalCriticalValue_eq_neg_normalQuantile hα, normalCriticalValue_eq_neg_normalQuantile hβ]
   congr 1
   have hθ₀_pos : 0 < θ₀ := hθ₀.1
   have hθ₀_ne : θ₀ ≠ 0 := hθ₀_pos.ne'
@@ -283,38 +308,39 @@ theorem optimalSampleSizeApprox_local_eq (α β : ℝ) {θ₀ δ : ℝ}
   ring
 
 /-- Divergence $\lim_{\delta \to 0^+} N^*_\delta = +\infty$ of the optimal local-alternative sample
-size when $\theta_0 \in (0, 1)$, $\alpha, \beta \in (0, 1)$, and $\alpha + \beta < 1$. -/
+size when $\theta_0 \in (0, 1)$, $\alpha, \beta \in (0, 1)$, and $\alpha + \beta \ne 1$. -/
 theorem tendsto_localSampleSize_atTop {α β θ₀ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) :
+    (hsum : α + β ≠ 1) :
     Tendsto (localSampleSize α β θ₀) (𝓝[>] 0) atTop := by
   have heq : localSampleSize α β θ₀ = fun δ ↦ nearestNat (localSampleSizeReal α β θ₀ δ) :=
     funext (localSampleSize_def α β θ₀)
   rw [heq]
   apply tendsto_nearestNat_atTop
   let g : ℝ → ℝ := fun δ ↦
-    normalCriticalValue α * √((1 - θ₀) / θ₀) +
-      normalCriticalValue β * √((1 + δ) * (1 / θ₀ - 1 - δ))
+    normalQuantile α * √((1 - θ₀) / θ₀) +
+      normalQuantile β * √((1 + δ) * (1 / θ₀ - 1 - δ))
   have hr_pos : 0 < (1 - θ₀) / θ₀ := div_pos (by linarith [hθ₀.2]) hθ₀.1
-  have hg0_eq : g 0 = (normalCriticalValue α + normalCriticalValue β) * √((1 - θ₀) / θ₀) := by
+  have hg0_eq : g 0 = (normalQuantile α + normalQuantile β) * √((1 - θ₀) / θ₀) := by
     dsimp [g]
     have h1 : (1 + (0 : ℝ)) * (1 / θ₀ - 1 - 0) = (1 - θ₀) / θ₀ := by
       have : θ₀ ≠ 0 := hθ₀.1.ne'
       field_simp; ring
     rw [h1]
     ring
-  have hg0_pos : 0 < g 0 := by
+  have hg0_ne : g 0 ≠ 0 := by
     rw [hg0_eq]
-    exact mul_pos (normalCriticalValue_add_pos_of_add_lt_one hα hβ hsum) (Real.sqrt_pos.mpr hr_pos)
+    exact mul_ne_zero (normalQuantile_add_ne_zero_of_add_ne_one hα hβ hsum)
+      (Real.sqrt_pos.mpr hr_pos).ne'
   have hg_cont : ContinuousAt g 0 := by
     dsimp [g]
     fun_prop
-  have hg_nhds : Tendsto g (𝓝[>] 0) (𝓝 (g 0)) :=
-    hg_cont.tendsto.mono_left nhdsWithin_le_nhds
-  have hdiv_atTop : Tendsto (fun δ : ℝ ↦ g δ * δ⁻¹) (𝓝[>] 0) atTop :=
-    Filter.Tendsto.pos_mul_atTop hg0_pos hg_nhds tendsto_inv_nhdsGT_zero
-  have hsq_atTop : Tendsto (fun δ : ℝ ↦ (g δ * δ⁻¹) ^ 2) (𝓝[>] 0) atTop :=
-    ( Filter.tendsto_pow_atTop (by norm_num : 2 ≠ 0) ).comp hdiv_atTop
+  have hg_sq_nhds : Tendsto (fun δ ↦ (g δ) ^ 2) (𝓝[>] 0) (𝓝 ((g 0) ^ 2)) :=
+    (hg_cont.pow 2).tendsto.mono_left nhdsWithin_le_nhds
+  have hinv_sq_atTop : Tendsto (fun δ : ℝ ↦ (δ⁻¹) ^ 2) (𝓝[>] 0) atTop :=
+    (Filter.tendsto_pow_atTop (by norm_num : 2 ≠ 0)).comp tendsto_inv_nhdsGT_zero
+  have hsq_atTop : Tendsto (fun δ : ℝ ↦ (g δ) ^ 2 * (δ⁻¹) ^ 2) (𝓝[>] 0) atTop :=
+    Filter.Tendsto.pos_mul_atTop (sq_pos_of_ne_zero hg0_ne) hg_sq_nhds hinv_sq_atTop
   refine hsq_atTop.congr' ?_
   have hev : ∀ᶠ δ in 𝓝[>] (0 : ℝ), δ ∈ Ioo 0 ((1 - θ₀) / θ₀) :=
     Ioo_mem_nhdsGT hr_pos
@@ -415,17 +441,17 @@ private lemma tendsto_centered_criticalValue_of_tendsto_atTop {ι : Type*} {l : 
   exact hfin.congr fun i ↦ sub_add_cancel _ z
 
 /-- Divergence $\lim_{\delta \to 0^+} k^*_\delta = +\infty$ of the optimal local-alternative
-critical value when $\theta_0 \in (0, 1)$, $\alpha, \beta \in (0, 1)$, and $\alpha + \beta < 1$. -/
+critical value when $\theta_0, \alpha, \beta \in (0, 1)$ and $\alpha + \beta \ne 1$. -/
 theorem tendsto_localCriticalValue_atTop {α β θ₀ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) :
+    (hsum : α + β ≠ 1) :
     Tendsto (localCriticalValue α β θ₀) (𝓝[>] 0) atTop := by
   have heq : localCriticalValue α β θ₀ = fun δ ↦ nearestNat
       ((localSampleSize α β θ₀ δ : ℝ) *
         (normalCriticalValue α * √(θ₀ * (1 - θ₀) / (localSampleSize α β θ₀ δ : ℝ)) + θ₀) -
           1 / 2) := by
     ext δ
-    rw [localCriticalValue_def, optimalCriticalValueApprox_def]
+    rw [localCriticalValue_def, optimalCriticalValueApprox_def, ← normalCriticalValue_def α]
   rw [heq]
   exact tendsto_nearestNat_atTop (tendsto_unrounded_criticalValue_atTop
     (tendsto_localSampleSize_atTop hθ₀ hα hβ hsum) (normalCriticalValue α) hθ₀)
@@ -433,10 +459,10 @@ theorem tendsto_localCriticalValue_atTop {α β θ₀ : ℝ}
 /-- Second-order standardized convergence
 $\lim_{\delta \to 0^+} (k^*_\delta - N^*_\delta \theta_0) /
 \sqrt{N^*_\delta \theta_0(1 - \theta_0)} = z^{(u)}_\alpha$ under $\theta_0 \in (0, 1)$,
-$\alpha, \beta \in (0, 1)$, and $\alpha + \beta < 1$. -/
+$\alpha, \beta \in (0, 1)$, and $\alpha + \beta \ne 1$. -/
 theorem tendsto_centered_localCriticalValue {α β θ₀ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) :
+    (hsum : α + β ≠ 1) :
     Tendsto (fun δ ↦
       ((localCriticalValue α β θ₀ δ : ℝ) - (localSampleSize α β θ₀ δ : ℝ) * θ₀) /
         √((localSampleSize α β θ₀ δ : ℝ) * θ₀ * (1 - θ₀)))
@@ -445,7 +471,7 @@ theorem tendsto_centered_localCriticalValue {α β θ₀ : ℝ}
       ((localSampleSize α β θ₀ δ : ℝ) *
         (normalCriticalValue α * √(θ₀ * (1 - θ₀) / (localSampleSize α β θ₀ δ : ℝ)) + θ₀) -
           1 / 2) := fun δ ↦ by
-    rw [localCriticalValue_def, optimalCriticalValueApprox_def]
+    rw [localCriticalValue_def, optimalCriticalValueApprox_def, ← normalCriticalValue_def α]
   simp_rw [heq]
   exact tendsto_centered_criticalValue_of_tendsto_atTop
     (tendsto_localSampleSize_atTop hθ₀ hα hβ hsum) (normalCriticalValue α) hθ₀
@@ -455,7 +481,7 @@ $\lim_{\delta \to 0^+} (k^*_\delta + 1 / 2 - N^*_\delta \theta_0) /
 \sqrt{N^*_\delta \theta_0(1 - \theta_0)} = z^{(u)}_\alpha$. -/
 theorem tendsto_centered_localCriticalValue_add_half {α β θ₀ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) :
+    (hsum : α + β ≠ 1) :
     Tendsto (fun δ ↦
       ((localCriticalValue α β θ₀ δ : ℝ) + 1 / 2 - (localSampleSize α β θ₀ δ : ℝ) * θ₀) /
         √((localSampleSize α β θ₀ δ : ℝ) * θ₀ * (1 - θ₀)))
@@ -476,10 +502,10 @@ theorem tendsto_centered_localCriticalValue_add_half {α β θ₀ : ℝ}
   exact hfin.congr fun δ ↦ by ring
 
 /-- First-order ratio limit $\lim_{\delta \to 0^+} k^*_\delta / N^*_\delta = \theta_0$ when
-$\theta_0 \in (0, 1)$, $\alpha, \beta \in (0, 1)$, and $\alpha + \beta < 1$. -/
+$\theta_0 \in (0, 1)$, $\alpha, \beta \in (0, 1)$, and $\alpha + \beta \ne 1$. -/
 theorem tendsto_localCriticalValue_div_localSampleSize {α β θ₀ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) :
+    (hsum : α + β ≠ 1) :
     Tendsto (fun δ ↦ (localCriticalValue α β θ₀ δ : ℝ) / (localSampleSize α β θ₀ δ : ℝ))
       (𝓝[>] 0) (𝓝 θ₀) := by
   have hcent := tendsto_centered_localCriticalValue hθ₀ hα hβ hsum
@@ -512,10 +538,10 @@ theorem tendsto_localCriticalValue_div_localSampleSize {α β θ₀ : ℝ}
   ring
 
 /-- Divergence $\lim_{\delta \to 0^+} (N^*_\delta - k^*_\delta) = +\infty$ of the complementary
-count margin when $\theta_0 \in (0, 1)$, $\alpha, \beta \in (0, 1)$, and $\alpha + \beta < 1$. -/
+count margin when $\theta_0 \in (0, 1)$, $\alpha, \beta \in (0, 1)$, and $\alpha + \beta \ne 1$. -/
 theorem tendsto_localSampleSize_sub_localCriticalValue_atTop {α β θ₀ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) :
+    (hsum : α + β ≠ 1) :
     Tendsto (fun δ ↦ localSampleSize α β θ₀ δ - localCriticalValue α β θ₀ δ)
       (𝓝[>] 0) atTop := by
   have hN := tendsto_localSampleSize_atTop hθ₀ hα hβ hsum
@@ -554,10 +580,10 @@ theorem tendsto_localSampleSize_sub_localCriticalValue_atTop {α β θ₀ : ℝ}
   exact_mod_cast hm_le
 
 /-- Eventual interior bounds $2 \le k^*_\delta$ and $k^*_\delta + 2 \le N^*_\delta$ as
-$\delta \to 0^+$ when $\theta_0, \alpha, \beta \in (0, 1)$ satisfy $\alpha + \beta < 1$. -/
+$\delta \to 0^+$ when $\theta_0, \alpha, \beta \in (0, 1)$ satisfy $\alpha + \beta \ne 1$. -/
 theorem eventually_localCriticalValue_bounds {α β θ₀ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) :
+    (hsum : α + β ≠ 1) :
     ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       2 ≤ localCriticalValue α β θ₀ δ ∧
         localCriticalValue α β θ₀ δ + 2 ≤ localSampleSize α β θ₀ δ := by
@@ -707,7 +733,7 @@ private lemma tendsto_fixedSamplePower_of_tendsto_threshold {ι : Type*} {l : Fi
 design $(N^*_\delta, k^*_\delta)$ converges to $0$ as $\delta \to 0^+$. -/
 theorem tendsto_fixedSamplePower_local_of_lt {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ0 : 0 < θ) (hθlt : θ < θ₀) :
+    (hsum : α + β ≠ 1) (hθ0 : 0 < θ) (hθlt : θ < θ₀) :
     Tendsto (fun δ ↦
       fixedSamplePower (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) θ)
       (𝓝[>] 0) (𝓝 0) := by
@@ -756,7 +782,7 @@ design $(N^*_\delta, k^*_\delta)$ converges to the nominal Type-I level $\alpha$
 $\delta \to 0^+$. -/
 theorem tendsto_fixedSamplePower_local_eq {α β θ₀ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) :
+    (hsum : α + β ≠ 1) :
     Tendsto (fun δ ↦
       fixedSamplePower (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) θ₀)
       (𝓝[>] 0) (𝓝 α) := by
@@ -771,7 +797,7 @@ theorem tendsto_fixedSamplePower_local_eq {α β θ₀ : ℝ}
 design $(N^*_\delta, k^*_\delta)$ converges to $1$ as $\delta \to 0^+$. -/
 theorem tendsto_fixedSamplePower_local_of_gt {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθgt : θ₀ < θ) (hθ1 : θ < 1) :
+    (hsum : α + β ≠ 1) (hθgt : θ₀ < θ) (hθ1 : θ < 1) :
     Tendsto (fun δ ↦
       fixedSamplePower (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) θ)
       (𝓝[>] 0) (𝓝 1) := by
@@ -820,7 +846,7 @@ theorem tendsto_fixedSamplePower_local_of_gt {α β θ₀ θ : ℝ}
 for every $\theta \in (0, 1)$ as $\delta \to 0^+$. -/
 theorem tendsto_fixedSamplePower_local {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦
       fixedSamplePower (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) θ)
       (𝓝[>] 0) (𝓝 (if θ < θ₀ then 0 else if θ = θ₀ then α else 1)) := by
@@ -1070,7 +1096,7 @@ theorem errata_literalLocalSampleSize_half_eq_zero (θ₀ δ : ℝ) :
     literalLocalSampleSize (1 / 2) (1 / 2) θ₀ δ = 0 ∧
       localSampleSize (1 / 2) (1 / 2) θ₀ δ = 0 := by
   rw [literalLocalSampleSize_def, localSampleSize_def, localSampleSizeReal_def,
-    show (1 / 2 : ℝ) = 2⁻¹ by norm_num, normalQuantile_half, normalCriticalValue_half]
+    show (1 / 2 : ℝ) = 2⁻¹ by norm_num, normalQuantile_half]
   simp [nearestNat_zero]
 
 /-- Whenever $\alpha, \beta \in (0, 1)$ satisfy $\alpha + \beta = 1$ and $\theta_0 \in (0, 1)$,
@@ -1078,7 +1104,7 @@ neither `localSampleSize α β θ₀` nor `literalLocalSampleSize α β θ₀` d
 $\delta \to 0^+$: the $O(1 / \delta)$ singular terms cancel because $z_\beta = -z_\alpha$, leaving
 a bounded limit. -/
 theorem errata_not_tendsto_localSampleSize_of_add_eq_one {α β θ₀ : ℝ}
-    (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
+    (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (_hβ : β ∈ Ioo (0 : ℝ) 1)
     (hsum : α + β = 1) :
     ¬ Tendsto (localSampleSize α β θ₀) (𝓝[>] 0) atTop ∧
       ¬ Tendsto (literalLocalSampleSize α β θ₀) (𝓝[>] 0) atTop := by
@@ -1140,22 +1166,23 @@ theorem errata_not_tendsto_localSampleSize_of_add_eq_one {α β θ₀ : ℝ}
   refine ⟨?_, ?_⟩
   · intro h_atTop
     have hev_ge := h_atTop.eventually (eventually_ge_atTop (M + 1))
-    have hcrit_symm : normalCriticalValue β = -normalCriticalValue α := by
-      rw [normalCriticalValue_eq_neg_normalQuantile hβ, hβ_eq, ← normalCriticalValue_def α]
+    have hz : |normalQuantile α| = |normalCriticalValue α| := by
+      rw [normalCriticalValue_eq_neg_normalQuantile hα, abs_neg]
     have hev_le : ∀ᶠ δ in 𝓝[>] (0 : ℝ), localSampleSize α β θ₀ δ ≤ M := by
       filter_upwards [hev_Ioo] with δ hδ
-      rw [localSampleSize_def, localSampleSizeReal_def, hcrit_symm]
-      exact nearestNat_le_of_le (hbound_sq (normalCriticalValue α) rfl δ hδ)
+      rw [localSampleSize_def, localSampleSizeReal_def, hβ_eq, ← normalCriticalValue_def α,
+        normalCriticalValue_eq_neg_normalQuantile hα]
+      exact nearestNat_le_of_le (hbound_sq (normalQuantile α) hz δ hδ)
     rcases (hev_ge.and hev_le).exists with ⟨δ, h1, h2⟩
     omega
   · intro h_atTop
     have hev_ge := h_atTop.eventually (eventually_ge_atTop (M + 1))
+    have hz : |normalQuantile α| = |normalCriticalValue α| := by
+      rw [normalCriticalValue_eq_neg_normalQuantile hα, abs_neg]
     have hev_le : ∀ᶠ δ in 𝓝[>] (0 : ℝ), literalLocalSampleSize α β θ₀ δ ≤ M := by
       filter_upwards [hev_Ioo] with δ hδ
       rw [literalLocalSampleSize_def, hβ_eq, ← normalCriticalValue_def α,
         normalCriticalValue_eq_neg_normalQuantile hα]
-      have hz : |normalQuantile α| = |normalCriticalValue α| := by
-        rw [normalCriticalValue_eq_neg_normalQuantile hα, abs_neg]
       exact nearestNat_le_of_le (hbound_sq (normalQuantile α) hz δ hδ)
     rcases (hev_ge.and hev_le).exists with ⟨δ, h1, h2⟩
     omega
@@ -1175,12 +1202,8 @@ theorem errata_tendsto_literalLocalCriticalValue_power_eq_one_sub {α β θ₀ :
   have hα01 : α ∈ Ioo (0 : ℝ) 1 := ⟨hα.1, by linarith [hα.2]⟩
   have hβ01 : β ∈ Ioo (0 : ℝ) 1 := ⟨hβ.1, by linarith [hβ.2]⟩
   have hN_atTop : Tendsto (literalLocalSampleSize α β θ₀) (𝓝[>] 0) atTop := by
-    have h_symm : literalLocalSampleSize α β θ₀ = localSampleSize α β θ₀ := by
-      ext δ
-      rw [literalLocalSampleSize_def, localSampleSize_def, localSampleSizeReal_def,
-        normalCriticalValue_eq_neg_normalQuantile hα01,
-        normalCriticalValue_eq_neg_normalQuantile hβ01]
-      congr 1; ring
+    have h_symm : literalLocalSampleSize α β θ₀ = localSampleSize α β θ₀ :=
+      funext fun δ ↦ (localSampleSize_eq_literalLocalSampleSize α β θ₀ δ).symm
     rw [h_symm]
     exact tendsto_localSampleSize_atTop hθ₀ hα01 hβ01 (by linarith [hα.2, hβ.2])
   refine ⟨hN_atTop, ?_, by linarith [hα.2]⟩
@@ -1323,7 +1346,7 @@ theorem errata_not_tendsto_literalSampleSizeApprox_local {α θ₀ : ℝ}
     have hθ₁ : θ₀ * (1 + δ) < 1 := by
       have h1 : δ * θ₀ < 1 - θ₀ := (lt_div_iff₀ hθ₀.1).mp hδ.2
       linarith
-    rw [← optimalSampleSizeApprox_local_eq α (1 - α) hθ₀ hδ.1 hθ₁,
+    rw [← optimalSampleSizeApprox_local_eq hα01 hβ01 hθ₀ hδ.1 hθ₁,
       literalSampleSizeApprox_def, optimalSampleSizeApprox_def,
       ← normalCriticalValue_def α,
       show normalCriticalValue (1 - α) = normalQuantile α by

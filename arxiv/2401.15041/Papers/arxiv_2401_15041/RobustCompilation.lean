@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Künnemann, Marco Patrignani, Ethan
    Cecchetti, "Computationally Bounded Robust Compilation and Universally Composable Security",
-   arXiv:2401.15041, https://arxiv.org/abs/2401.15041, DOI:
+   arXiv:2401.15041v1, https://arxiv.org/abs/2401.15041, DOI:
    https://doi.org/10.1109/CSF61375.2024.00024. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Mathlib.Data.Set.Basic
 
 Formalizes the abstract robust-compilation framework of Sections 2.2, 4, and 5 of Künnemann,
 Patrignani, and Cecchetti, *Computationally Bounded Robust Compilation and Universally Composable
-Security* (`arXiv:2401.15041`), including `RHC`, `PRHC`, `PRHP`, `Hyp_{≡,Q}`, `HypCls_{≡,Q}`,
+Security* (`arXiv:2401.15041v1`), including `RHC`, `PRHC`, `PRHP`, `Hyp_{≡,Q}`, `HypCls_{≡,Q}`,
 `Emul_{≡,Q,Q'}`, Proposition 1, Lemmas 1, 3, and 4, and Theorem 3 (`thm:predrhc-is-predrhpx`),
 valid for any reflexive and transitive relation (preorder) `R` without requiring symmetry.
 
@@ -59,27 +59,27 @@ public section
 namespace Papers.arxiv_2401_15041
 
 /-- A language equipped with linking `link : Ctx → Prog → Whole` (`A ⋈ P`) and a robust trace
-semantics `sem : Whole → Trace → Prop` (`W ⇝ t`), as in Section 2.2 (`main.tex:468-472`). -/
+semantics `sem : Set (Whole × Trace)` (`(W, t) ∈ sem`, i.e., `W ⇝ t`), as in Section 2.2
+(`main.tex:468-472`). -/
 @[ext]
 structure TraceSemantics (Prog Ctx Whole Trace : Type*) where
   /-- Linking a context `A` with a partial program `P` yields a whole program `A ⋈ P`. -/
   link : Ctx → Prog → Whole
-  /-- Trace semantics relation `W ⇝ t`: whole program `W` can produce trace `t`. -/
-  sem : Whole → Trace → Prop
+  /-- Trace semantics relation `W ⇝ t`: `(W, t) ∈ sem` means whole program `W` can produce `t`. -/
+  sem : Set (Whole × Trace)
 
 namespace TraceSemantics
 
 /-- The behavior `Behav(W) = { t | W ⇝ t }` of a whole program `W` (`main.tex:509`). -/
 def behav {Prog Ctx Whole Trace : Type*} (L : TraceSemantics Prog Ctx Whole Trace) (W : Whole) :
     Set Trace :=
-  { t | L.sem W t }
+  { t | (W, t) ∈ L.sem }
 
-/-- Membership in `L.behav W` is equivalent to `L.sem W t`. -/
+/-- Membership in `L.behav W` is equivalent to `(W, t) ∈ L.sem`. -/
 @[simp]
 theorem mem_behav {Prog Ctx Whole Trace : Type*} (L : TraceSemantics Prog Ctx Whole Trace)
     {W : Whole} {t : Trace} :
-    t ∈ L.behav W ↔ L.sem W t :=
-  Iff.rfl
+    t ∈ L.behav W ↔ (W, t) ∈ L.sem := by rfl
 
 end TraceSemantics
 
@@ -93,7 +93,8 @@ the traces of `P` in some source context `A_S`. -/
 def RHC (L_S : TraceSemantics SrcProg SrcCtx SrcWhole Trace)
     (L_T : TraceSemantics TrgProg TrgCtx TrgWhole Trace)
     (comp : SrcProg → TrgProg) : Prop :=
-  ∀ P A_T, ∃ A_S, ∀ t, L_T.sem (L_T.link A_T (comp P)) t ↔ L_S.sem (L_S.link A_S P) t
+  ∀ P A_T, ∃ A_S, ∀ t,
+    (L_T.link A_T (comp P), t) ∈ L_T.sem ↔ (L_S.link A_S P, t) ∈ L_S.sem
 
 /-- `RHC` rephrased via equality of program behaviors (`main.tex:804`). -/
 theorem rhc_iff_behav_eq (L_S : TraceSemantics SrcProg SrcCtx SrcWhole Trace)
@@ -101,7 +102,7 @@ theorem rhc_iff_behav_eq (L_S : TraceSemantics SrcProg SrcCtx SrcWhole Trace)
     (comp : SrcProg → TrgProg) :
     RHC L_S L_T comp ↔
       ∀ P A_T, ∃ A_S, L_T.behav (L_T.link A_T (comp P)) = L_S.behav (L_S.link A_S P) := by
-  simp only [RHC, Set.ext_iff, TraceSemantics.mem_behav]
+  simp only [RHC, Set.ext_iff, L_T.mem_behav, L_S.mem_behav]
 
 /-- **Definition 7** (`def:pred-rhc`, `main.tex:781-790`): Predicate-Robust
 Hyperproperty-Preserving Compiler (`⊢ ⟦·⟧ : PRHC(≡, Q_T, Q_S)`). -/
@@ -123,8 +124,7 @@ theorem prhc_iff (L_S : TraceSemantics SrcProg SrcCtx SrcWhole Trace)
     PRHC L_S L_T R Q_T Q_S comp ↔
       ∀ P A_T, Q_T (L_T.link A_T (comp P)) →
         ∃ A_S, Q_S (L_S.link A_S P) ∧
-          R (L_T.behav (L_T.link A_T (comp P))) (L_S.behav (L_S.link A_S P)) :=
-  Iff.rfl
+          R (L_T.behav (L_T.link A_T (comp P))) (L_S.behav (L_S.link A_S P)) := by rfl
 
 /-- **Definition 8** (`def:pred-rhpx`, `main.tex:825-833`): Predicate-Robust Hyperproperty
 Preservation (`⊢ ⟦·⟧ : PRHP(X, Q_T, Q_S)`). -/
@@ -146,8 +146,7 @@ theorem prhp_iff (L_S : TraceSemantics SrcProg SrcCtx SrcWhole Trace)
     PRHP L_S L_T X Q_T Q_S comp ↔
       ∀ H ∈ X, ∀ P,
         (∀ A_S, Q_S (L_S.link A_S P) → L_S.behav (L_S.link A_S P) ∈ H) →
-        (∀ A_T, Q_T (L_T.link A_T (comp P)) → L_T.behav (L_T.link A_T (comp P)) ∈ H) :=
-  Iff.rfl
+        (∀ A_T, Q_T (L_T.link A_T (comp P)) → L_T.behav (L_T.link A_T (comp P)) ∈ H) := by rfl
 
 /-- The hyperproperty `Hyp_{≡,Q}(F)` (`main.tex:854-858`): sets of traces related by `R` to the
 behavior of `S ⋈ F` for some source context `S` satisfying `Q_S (S ⋈ F)`. -/
@@ -160,8 +159,7 @@ def hypEq (L_S : TraceSemantics SrcProg SrcCtx SrcWhole Trace)
 theorem mem_hypEq_iff (L_S : TraceSemantics SrcProg SrcCtx SrcWhole Trace)
     (R : Set Trace → Set Trace → Prop) (Q_S : SrcWhole → Prop)
     {F : SrcProg} {T : Set Trace} :
-    T ∈ hypEq L_S R Q_S F ↔ ∃ S, Q_S (L_S.link S F) ∧ R T (L_S.behav (L_S.link S F)) :=
-  Iff.rfl
+    T ∈ hypEq L_S R Q_S F ↔ ∃ S, Q_S (L_S.link S F) ∧ R T (L_S.behav (L_S.link S F)) := by rfl
 
 /-- The class of hyperproperties `HypCls_{≡,Q}` (`main.tex:860`): all hyperproperties of the form
 `Hyp_{≡,Q}(F)` for some source program `F`. -/
@@ -174,8 +172,7 @@ def hypEqCls (L_S : TraceSemantics SrcProg SrcCtx SrcWhole Trace)
 theorem mem_hypEqCls_iff (L_S : TraceSemantics SrcProg SrcCtx SrcWhole Trace)
     (R : Set Trace → Set Trace → Prop) (Q_S : SrcWhole → Prop)
     {H : Set (Set Trace)} :
-    H ∈ hypEqCls L_S R Q_S ↔ ∃ F, H = hypEq L_S R Q_S F :=
-  Iff.rfl
+    H ∈ hypEqCls L_S R Q_S ↔ ∃ F, H = hypEq L_S R Q_S F := by rfl
 
 /-- The emulation set `Emul_{≡,Q₁,Q₂}(P)` (`main.tex:1011-1016`): the set of functionalities `F`
 in language `L₂` securely emulated by program `P` in language `L₁` up to relation `R` with
@@ -206,7 +203,7 @@ theorem prhc_eq_true_iff_rhc (L_S : TraceSemantics SrcProg SrcCtx SrcWhole Trace
     (L_T : TraceSemantics TrgProg TrgCtx TrgWhole Trace)
     (comp : SrcProg → TrgProg) :
     PRHC L_S L_T Eq (fun _ ↦ True) (fun _ ↦ True) comp ↔ RHC L_S L_T comp := by
-  rw [rhc_iff_behav_eq]
+  rw [rhc_iff_behav_eq L_S L_T comp]
   simp only [PRHC, true_implies, true_and]
 
 /-- **Lemma 1** (`lem:emul-is-rhc`, `main.tex:1023-1025`): A compiler satisfies
@@ -217,8 +214,7 @@ theorem prhc_iff_forall_mem_emulSet (L_S : TraceSemantics SrcProg SrcCtx SrcWhol
     (R : Set Trace → Set Trace → Prop)
     (Q_T : TrgWhole → Prop) (Q_S : SrcWhole → Prop)
     (comp : SrcProg → TrgProg) :
-    PRHC L_S L_T R Q_T Q_S comp ↔ ∀ P, P ∈ emulSet L_T L_S R Q_T Q_S (comp P) :=
-  Iff.rfl
+    PRHC L_S L_T R Q_T Q_S comp ↔ ∀ P, P ∈ emulSet L_T L_S R Q_T Q_S (comp P) := by rfl
 
 /-- Key equivalence (`main.tex:1044-1049`): every `Q₁`-admissible context around `P` yields a
 behavior in `Hyp_{≡,Q₂}(F)` if and only if `F ∈ Emul_{≡,Q₁,Q₂}(P)`. -/

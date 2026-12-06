@@ -35,7 +35,7 @@ non-degenerate joint-hypothesis witnesses for the main definitions and theorems.
 * `evalRightDistRow_eq`, `evalLeftDistRow_eq`, `evalRTableRow_eq`, `evalRVector_eq`,
   `evalLVector_eq`, `evalRho_eq`, `evalH_eq`: exact correctness of the computable evaluators.
 * Concrete verifications of all examples from the Introduction (`ABBA`, Eq. `eq-ABBA-constraints`,
-  `ABRACADABRA`), Remark 3.17 (shuffle counterexample), Examples 4.1 (`ex-w1`) and 4.2
+  `ABRACADABRA`), Remark 3.17 (shuffle counterexample), Examples 4.1 (`ex-w1`) and 4.4
   (`ABBACCBCCABAABC`), Remark 5.2 (`rem-h-rho-gap`), and Section 5 binary examples.
 * Unconditional non-degenerate witnesses for `SimonEquiv`, `IsReduced`, `IsPiecewiseTestable`,
   `IsShuffle`, and the main theorems.
@@ -455,7 +455,7 @@ theorem remark_shuffle_counterexample :
   exact ⟨hshuf, hu, hv, hw, by omega⟩
 
 /-- The word `u = ABBACCBCCABAABC` over `Fin 3` (`A = 0, B = 1, C = 2`) used in Examples 4.1
-(`ex-w1`) and 4.2 (`main.tex:1189–1288`). -/
+(`ex-w1`) and 4.4 (`main.tex:1189–1288`). -/
 @[expose] def exampleW1 : List (Fin 3) :=
   [0, 1, 1, 0, 2, 2, 1, 2, 2, 0, 1, 0, 0, 1, 2]
 
@@ -476,7 +476,7 @@ theorem example_w1_rTable :
   · change (List.range (exampleW1.length + 1)).map (fun i ↦ rTable exampleW1 i 2) = _
     rw [← evalRTableRow_eq]; rfl
 
-/-- Example 4.2 (`main.tex:1271–1288`): the `r`-vector, `ℓ`-vector, and minimality index
+/-- Example 4.4 (`main.tex:1271–1288`): the `r`-vector, `ℓ`-vector, and minimality index
 `ρ(ABBACCBCCABAABC) = 5`. -/
 theorem example_w1_vectors_and_rho :
     rVector exampleW1 = [0, 0, 1, 1, 0, 1, 1, 2, 3, 1, 2, 2, 3, 3, 2] ∧
@@ -602,7 +602,7 @@ theorem witness_binaryBitFast :
     let runs : ExpBinaryWord := [(false, 34), (true, 23), (false, 18), (true, 1)]
     bitsToNat (rhoBitFast (encodeExpBits runs)).ret = 36 ∧
       bitsToNat (hBitFast (encodeExpBits runs)).ret = 37 ∧
-      (rhoBitFast (encodeExpBits runs)).time ≤ 172 * expBinaryBitSize runs + 18 := by
+      (rhoBitFast (encodeExpBits runs)).time ≤ 176 * expBinaryBitSize runs + 18 := by
   dsimp only
   refine ⟨?_, ?_, time_rhoBitFast_le _⟩
   · rw [bitsToNat_rhoBitFast]; exact example_binary_A34_B23_A18_B.1

@@ -25,10 +25,9 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Convergent Khinchin–Gallagher Theory
 
-This module formalizes Section 5.1 (`\label{ConvergentProofs}` — Theorem 1.12
-`\label{thm: convergence}`) of Chow–Yu, *Simultaneous and multiplicative Diophantine approximation
-on missing-digit fractals* (`arXiv:2412.12070`), proved under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`):
+This module formalizes Section 5.1 (Theorem 1.12) of Chow–Yu, *Simultaneous and multiplicative
+Diophantine approximation on missing-digit fractals* (`arXiv:2412.12070`), proved under standard
+Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Cauchy condensation and flooring helpers**: `summable_dyadic_khinchin`,
    `summable_dyadic_gallagher`, `summable_lower_khinchin`, and `summable_lower_gallagher`.
@@ -52,8 +51,7 @@ on missing-digit fractals* (`arXiv:2412.12070`), proved under standard Lean axio
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1644–1755 (§5.1
-`\label{ConvergentProofs}`, Theorem 1.12 `\label{thm: convergence}`).
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1644–1755 (§5.1, Theorem 1.12).
 
 ## Formalization Notes
 
@@ -407,7 +405,7 @@ theorem summable_lower_gallagher {k : ℕ} (hk : 2 ≤ k) :
 
 /-! ### Theorem 1.12: Part 1 — Inhomogeneous convergent Khinchin -/
 
-/-- **Theorem 1.12 (`\label{thm: convergence}`, Khinchin part)**: every Borel probability measure
+/-- **Theorem 1.12 (Khinchin part)**: every Borel probability measure
 $\mu$ supported on $[0, 1]^k$ ($k \ge 1$) with $\dim_{\ell^1}(\mu) > k - \frac{k}{k + 1}$ is
 inhomogeneous convergent Khinchin. -/
 theorem isInhomConvergentKhinchin_of_weakAssumption {k : ℕ} (hk : 1 ≤ k)
@@ -765,7 +763,7 @@ private lemma prod_fin_split_last {k : ℕ} (hk : 2 ≤ k) (g : Fin k → ℝ) :
     congrArg g (Fin.ext (by simp [e]))
   rw [h1, h2]
 
-/-- **Theorem 1.12 (`\label{thm: convergence}`, Gallagher part)**: every split Borel probability
+/-- **Theorem 1.12 (Gallagher part)**: every split Borel probability
 measure $\mu = \bigotimes_{j=1}^k \nu_j$ supported on $[0, 1]^k$ ($k \ge 1$) satisfying
 $\dim_{\ell^1}(\nu_j) > 1 - \frac{1}{k + 1}$ for all $j$ is inhomogeneous convergent Gallagher. -/
 theorem isInhomConvergentGallagher_of_splitAssumption {k : ℕ} (hk : 1 ≤ k)

@@ -11,8 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.Convex.PolyhedralRegression.Basic
 public import Papers.arxiv_2410_03014.Defs
+
+import PaperLib.Optimization.Convex.PolyhedralRegression.Basic
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -66,7 +67,7 @@ Least Squares using a Unified Sparse Regression Framework* (`arXiv:2410.03014v1`
   `erratum_simplex_representation_counterexample`.
 - Proof of sparse box-constrained lasso via zero-lower-bound orthant reparametrization:
   counterexample `erratum_box_lasso_reparametrization_counterexample`.
-- Section 3 piecewise KKT optimality characterization for BVLS when `ℓ i = u i`:
+- Section 4 piecewise KKT optimality characterization for BVLS when `ℓ i = u i`:
   counterexample `erratum_bvls_kkt_fixed_bound_counterexample`.
 
 ## Formalization Notes
@@ -86,10 +87,10 @@ namespace Papers.arxiv_2410_03014
 `1 × 1` zero matrix and zero right-hand side, the polyhedron is all of `Fin 1 → ℝ`, whose interior
 is all of `Fin 1 → ℝ`, whereas the strict-inequality locus is empty. -/
 theorem erratum_polyhedron_interior_counterexample :
-    let A : Matrix (Fin 1) (Fin 1) ℝ := 0
+    (let A : Matrix (Fin 1) (Fin 1) ℝ := 0
     let b : Fin 1 → ℝ := 0
     interior (A.halfspacePolyhedron b) ≠
-      {x ∈ A.halfspacePolyhedron b | ∀ i, (A *ᵥ x) i < b i} := by
+      {x ∈ A.halfspacePolyhedron b | ∀ i, (A *ᵥ x) i < b i}) := by
   intro A b h
   have hmem : (0 : Fin 1 → ℝ) ∈ interior (A.halfspacePolyhedron b) := by
     rw [PaperLib.Matrix.interior_halfspacePolyhedron_eq A b]
@@ -103,7 +104,7 @@ theorem erratum_polyhedron_interior_counterexample :
 `v ∈ LinearMap.ker A.mulVecLin` can still lie in `A.halfspacePolyhedron b` and bind a constraint
 at `t ≠ 0` when `A` has a zero row `A i = 0` with `b i = 0`. -/
 theorem erratum_polyhedron_intersect_counterexample :
-    let A : Matrix (Fin 2) (Fin 2) ℝ :=
+    (let A : Matrix (Fin 2) (Fin 2) ℝ :=
       Matrix.of fun i j ↦ if i.1 = 1 ∧ j.1 = 0 then 1 else 0
     let b : Fin 2 → ℝ := fun i ↦ if i.1 = 0 then 0 else 1
     let y : Fin 2 → ℝ := 0
@@ -111,7 +112,7 @@ theorem erratum_polyhedron_intersect_counterexample :
     y ∈ interior (A.halfspacePolyhedron b) ∧
       v ∈ LinearMap.ker A.mulVecLin ∧
       ∃ t : ℝ, t ≠ 0 ∧ y + t • v ∈ A.halfspacePolyhedron b ∧
-        ∃ i, i ∈ A.polyhedronBindingSet b (y + t • v) := by
+        ∃ i, i ∈ A.polyhedronBindingSet b (y + t • v)) := by
   intro A b y v
   refine ⟨?_, ?_, 1, one_ne_zero, ?_, 0, ?_⟩
   · rw [PaperLib.Matrix.interior_halfspacePolyhedron_eq A b]
@@ -133,7 +134,7 @@ theorem erratum_polyhedron_intersect_counterexample :
 does not imply uniqueness of `w` subject to `Q *ᵥ w = Q *ᵥ w₀` when the row space of `A_T`
 intersects the row space of `Q * V` nontrivially. -/
 theorem erratum_local_uniqueness_counterexample :
-    let Q : Matrix (Fin 1) (Fin 3) ℝ := Matrix.of fun _ j ↦ if j.1 = 0 then 1 else 0
+    (let Q : Matrix (Fin 1) (Fin 3) ℝ := Matrix.of fun _ j ↦ if j.1 = 0 then 1 else 0
     let A : Matrix (Fin 6) (Fin 3) ℝ :=
       Matrix.of fun i j ↦
         if i.1 < 3 then (if i.1 = j.1 then -1 else 0)
@@ -156,7 +157,7 @@ theorem erratum_local_uniqueness_counterexample :
       (A.submatrix (Subtype.val : T → Fin 6) id).rank = T.card ∧
       (∀ i ∈ T, i ∈ A.polyhedronBindingSet b w) ∧
       ∃ w' : Fin 3 → ℝ, w' ∈ A.halfspacePolyhedron b ∧
-        (∀ i ∈ T, (A *ᵥ w') i = b i) ∧ Q *ᵥ w' = Q *ᵥ w ∧ w' ≠ w := by
+        (∀ i ∈ T, (A *ᵥ w') i = b i) ∧ Q *ᵥ w' = Q *ᵥ w ∧ w' ≠ w) := by
   intro Q A b V w T
   let x₀ : Fin 3 → ℝ := fun j ↦ if j.1 = 2 then 0 else -(1 / 2 : ℝ)
   have hx₀_strict : ∀ i : Fin 6, (A *ᵥ x₀) i < b i := by
@@ -271,12 +272,12 @@ theorem erratum_local_uniqueness_counterexample :
 defines the solid simplex rather than the probability simplex: it is nonempty, its maximal affine
 constraint set is empty, and its polyhedral dimension is `2` rather than `2 - 1`. -/
 theorem erratum_simplex_representation_counterexample :
-    let A : Matrix (Fin 3) (Fin 2) ℝ :=
+    (let A : Matrix (Fin 3) (Fin 2) ℝ :=
       Matrix.of fun i j ↦ if i.1 = 0 then 1 else (if i.1 - 1 = j.1 then -1 else 0)
     let b : Fin 3 → ℝ := fun i ↦ if i.1 = 0 then 1 else 0
     (A.halfspacePolyhedron b).Nonempty ∧
       A.polyhedronMaxAffineSet b = ∅ ∧
-      A.polyhedronDim b ≠ 2 - 1 := by
+      A.polyhedronDim b ≠ 2 - 1) := by
   intro A b
   have h0_mem : (0 : Fin 2 → ℝ) ∈ A.halfspacePolyhedron b := by
     intro i
@@ -314,7 +315,7 @@ theorem erratum_simplex_representation_counterexample :
 lower bound `0` instead of `max (ℓ k) 0` (when `D k k = 1`) yields an infeasible minimizer
 violating `ℓ ≤ D *ᵥ β` whenever `ℓ k > 0`. -/
 theorem erratum_box_lasso_reparametrization_counterexample :
-    let X : Matrix (Fin 1) (Fin 1) ℝ := 1
+    (let X : Matrix (Fin 1) (Fin 1) ℝ := 1
     let y : Fin 1 → ℝ := 0
     let ℓ : Fin 1 → ℝ := fun _ ↦ 1
     let u : Fin 1 → ℝ := fun _ ↦ 2
@@ -329,7 +330,7 @@ theorem erratum_box_lasso_reparametrization_counterexample :
       (0 ≤ βhat ∧ βhat ≤ utilde ∧ ∑ k : Fin 1, βhat k ≤ C) ∧
       (∀ β : Fin 1 → ℝ, 0 ≤ β → β ≤ utilde → ∑ k : Fin 1, β k ≤ C →
         leastSquaresLoss (X * D) y βhat ≤ leastSquaresLoss (X * D) y β) ∧
-      ¬ (ℓ ≤ D *ᵥ βhat) := by
+      ¬ (ℓ ≤ D *ᵥ βhat)) := by
   intro X y ℓ u lam β₀ C D utilde βhat
   refine ⟨fun _ ↦ by norm_num, le_rfl, ⟨⟨fun _ ↦ le_rfl, fun _ ↦ by norm_num⟩, ?_⟩,
     ⟨fun _ ↦ le_rfl, fun _ ↦ by norm_num, by simp [βhat, C, β₀]⟩, ?_, ?_⟩
@@ -352,7 +353,7 @@ theorem erratum_box_lasso_reparametrization_counterexample :
 requires `0 ≤ bvlsGrad X y β i`, whereas the unique feasible vector `β = ℓ` is optimal for BVLS
 even when `bvlsGrad X y β i < 0` (while `bvlsViolation X y ℓ u β i = 0`). -/
 theorem erratum_bvls_kkt_fixed_bound_counterexample :
-    let X : Matrix (Fin 1) (Fin 1) ℝ := 1
+    (let X : Matrix (Fin 1) (Fin 1) ℝ := 1
     let y : Fin 1 → ℝ := fun _ ↦ 1
     let ℓ : Fin 1 → ℝ := 0
     let u : Fin 1 → ℝ := 0
@@ -361,7 +362,7 @@ theorem erratum_bvls_kkt_fixed_bound_counterexample :
       IsBVLSSol X y ℓ u β ∧
       β 0 = ℓ 0 ∧
       bvlsGrad X y β 0 < 0 ∧
-      bvlsViolation X y ℓ u β 0 = 0 := by
+      bvlsViolation X y ℓ u β 0 = 0) := by
   intro X y ℓ u β
   refine ⟨le_rfl, ⟨⟨le_rfl, le_rfl⟩, fun β' hℓ hu ↦ ?_⟩, rfl, ?_, ?_⟩
   · have hβ' : β' = β := funext fun i ↦ le_antisymm (hu i) (hℓ i)

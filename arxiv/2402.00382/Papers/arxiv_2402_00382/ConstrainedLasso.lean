@@ -16,20 +16,20 @@ equivalence between the $\ell_1$-norm-constrained Lasso and the $\ell_1$-penaliz
 ## Main declarations
 
 - **Minimax rates and polynomial Lasso separation at $d = n, B = \sqrt{n}$**:
-  `Papers.«arxiv-2402.00382».sparseRegMinimaxRiskReal_example_weak_sparse_le`,
-  `Papers.«arxiv-2402.00382».sparseRegMinimaxRiskReal_example_hard_sparse_le`,
-  `Papers.«arxiv-2402.00382».polynomial_gap_lasso_suboptimal_example_weak_sparse`,
-  `Papers.«arxiv-2402.00382».polynomial_gap_lasso_suboptimal_example_hard_sparse`.
+  `Papers.arxiv_2402_00382.sparseRegMinimaxRiskReal_example_weak_sparse_le`,
+  `Papers.arxiv_2402_00382.sparseRegMinimaxRiskReal_example_hard_sparse_le`,
+  `Papers.arxiv_2402_00382.polynomial_gap_lasso_suboptimal_example_weak_sparse`,
+  `Papers.arxiv_2402_00382.polynomial_gap_lasso_suboptimal_example_hard_sparse`.
 - **Randomized data-dependent regularization rules**:
-  `Papers.«arxiv-2402.00382».integrable_lassoEstimate_randomizedDataDependent_sub_sq`,
-  `Papers.«arxiv-2402.00382».integral_oracleLassoSqErr_le_randomizedDataDependent`.
+  `Papers.arxiv_2402_00382.integrable_lassoEstimate_randomizedDataDependent_sub_sq`,
+  `Papers.arxiv_2402_00382.integral_oracleLassoSqErr_le_randomizedDataDependent`.
 - **Norm-constrained Lasso estimator and exact oracle risk duality**:
-  `Papers.«arxiv-2402.00382».existsUnique_constrainedLasso_minimizer`,
-  `Papers.«arxiv-2402.00382».constrainedLassoEstimate`,
-  `Papers.«arxiv-2402.00382».oracleLassoSqErr_le_constrainedLassoEstimate`,
-  `Papers.«arxiv-2402.00382».oracleConstrainedLassoSqErr`,
-  `Papers.«arxiv-2402.00382».oracleConstrainedLassoSqErr_eq_oracleLassoSqErr`,
-  `Papers.«arxiv-2402.00382».sSup_oracleConstrainedLassoSqErr_eq`.
+  `Papers.arxiv_2402_00382.existsUnique_constrainedLasso_minimizer`,
+  `Papers.arxiv_2402_00382.constrainedLassoEstimate`,
+  `Papers.arxiv_2402_00382.oracleLassoSqErr_le_constrainedLassoEstimate`,
+  `Papers.arxiv_2402_00382.oracleConstrainedLassoSqErr`,
+  `Papers.arxiv_2402_00382.oracleConstrainedLassoSqErr_eq_oracleLassoSqErr`,
+  `Papers.arxiv_2402_00382.sSup_oracleConstrainedLassoSqErr_eq`.
 
 ## Source correspondence
 
@@ -409,7 +409,7 @@ noncomputable def constrainedLassoEstimate {n d : ℕ} (r : ℝ) (X : Matrix (Fi
   @dite _ ((Xᵀ * X).PosDef ∧ 0 ≤ r) (Classical.propDecidable _)
     (fun h ↦ (existsUnique_constrainedLasso_minimizer h.1 h.2 y).choose) (fun _ ↦ 0)
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».constrainedLassoEstimate`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.constrainedLassoEstimate`. -/
 lemma constrainedLassoEstimate_def {n d : ℕ} (r : ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
     (y : EuclideanSpace ℝ (Fin n)) :
     constrainedLassoEstimate r X y =
@@ -512,7 +512,7 @@ noncomputable def oracleConstrainedLassoSqErr {n d : ℕ} (X : Matrix (Fin n) (F
     (θstar : EuclideanSpace ℝ (Fin d)) (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ⨅ r : Set.Ioi (0 : ℝ), ‖constrainedLassoEstimate r.1 X y - θstar‖ ^ 2
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».oracleConstrainedLassoSqErr`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.oracleConstrainedLassoSqErr`. -/
 lemma oracleConstrainedLassoSqErr_def {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ)
     (θstar : EuclideanSpace ℝ (Fin d)) (y : EuclideanSpace ℝ (Fin n)) :
     oracleConstrainedLassoSqErr X θstar y =

@@ -30,23 +30,23 @@ Numerical Algorithms*, `arXiv:2406.12856`).
 
 ## Main declarations
 
-- **General nonlinear integral operator** (Section 3, `\eqref{eq47}`):
+- **General nonlinear integral operator** (Section 3, Eq. (16)):
   - `Papers.arxiv_2406_12856.generalFfmlRaw`, `Papers.arxiv_2406_12856.continuousOn_generalFfmlRaw`,
     `Papers.arxiv_2406_12856.generalFfmlMap`, `Papers.arxiv_2406_12856.generalFfmlMap_apply`,
     `norm_generalFfmlMap_le`, `continuous_generalFfmlMap`,
     `Papers.arxiv_2406_12856.generalFfmlMap_rhs_eq_ffmlMap`.
-- **Leray–Schauder nonlinear alternative on path space** (`\label{Schauder}`):
+- **Leray–Schauder nonlinear alternative on path space** (Theorem 3):
   - `leraySchauder_lakePath`, `leraySchauder_open_lakePath`.
-- **Counterexample for literal `\label{th33}` at $0 < \theta < 1$, $\sigma = 1$**:
+- **Counterexample for literal Theorem 4 at $0 < \theta < 1$, $\sigma = 1$**:
   - `Papers.arxiv_2406_12856.exists_counterexample_thm33_literal`.
-- **Repaired `\label{th33}` — Regime A ($\theta = 1$, $\sigma > 0$, general continuous
+- **Repaired Theorem 4 — Regime A ($\theta = 1$, $\sigma > 0$, general continuous
   kernel)**:
   - `Papers.arxiv_2406_12856.isCompact_closure_generalFfmlMap_image_one_left`,
     `Papers.arxiv_2406_12856.exists_fixedPoint_generalFfmlMap_one_left`,
     `Papers.arxiv_2406_12856.exists_fixedPoint_ffmlMap_one_left_of_small`,
     `Papers.arxiv_2406_12856.exists_fixedPoint_ffmlMap_one_left`,
     `Papers.arxiv_2406_12856.exists_fixedPoint_biazar_one_left`.
-- **Repaired `\label{th33}` — Regime B ($\sigma = 1$, $\theta \in (0, 1]$, compartmental affine
+- **Repaired Theorem 4 — Regime B ($\sigma = 1$, $\theta \in (0, 1]$, compartmental affine
   system)**:
   - `Papers.arxiv_2406_12856.rhsLinear`, `Papers.arxiv_2406_12856.rhsLinear_apply`,
     `Papers.arxiv_2406_12856.rhs_eq_rhsLinear_add`, `Papers.arxiv_2406_12856.norm_rhsLinear_le`,
@@ -62,10 +62,10 @@ Numerical Algorithms*, `arXiv:2406.12856`).
 ## Source correspondence
 
 * `Kanwal_Hussain_Avci_Etemad_Rezapour_Torres-rv.tex`,
-  Section 3 (`\label{sec:3}`):
-  - `\label{Schauder}` (lines 448–458): `Papers.arxiv_2406_12856.leraySchauder_lakePath`,
+  Section 3:
+  - Theorem 3 (lines 448–458): `Papers.arxiv_2406_12856.leraySchauder_lakePath`,
     `Papers.arxiv_2406_12856.leraySchauder_open_lakePath`.
-  - `\label{th33}` (`\eqref{eq47}`, `\eqref{eqK}`, lines 469–603):
+  - Theorem 4 (Eqs. (16) and (17), lines 469–603):
     `exists_counterexample_thm33_literal` (refuting the literal statement for
     arbitrary continuous $\mathbb{Q}$ when $0 < \theta < 1$, $\sigma = 1$),
     `exists_fixedPoint_generalFfmlMap_one_left` (Regime A, general continuous
@@ -73,7 +73,7 @@ Numerical Algorithms*, `arXiv:2406.12856`).
     (Regime B, compartmental affine $\mathbb{Q}$ at $\sigma = 1$).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -181,8 +181,9 @@ private lemma isCompact_closure_lakePath_of_uniform {S : ℝ} {A : Set (LakePath
 section GeneralOperator
 
 /-- Unbundled pointwise formula for the general nonlinear fractal-fractional integral operator
-`\eqref{eq47}` with kernel `Q : ℝ → LakeState → LakeState`, extending `K : LakePath S` outside
+Eq. (16) with kernel `Q : ℝ → LakeState → LakeState`, extending `K : LakePath S` outside
 $[0, S]$ via `Set.projIcc`. -/
+@[expose]
 noncomputable def generalFfmlRaw (Q : ℝ → LakeState → LakeState) (θ σ S : ℝ) (hS : 0 ≤ S)
     (K₀ : LakeState) (K : LakePath S) (s : ℝ) : LakeState :=
   K₀ + ffmlIntegral θ σ 0 (fun w ↦ Q w (K (Set.projIcc 0 S hS w))) s
@@ -214,6 +215,7 @@ theorem continuousOn_generalFfmlRaw (Q : ℝ → LakeState → LakeState) {θ σ
 /-- Bundled fixed-point operator $F : \mathrm{LakePath}\ S \to \mathrm{LakePath}\ S$ for an
 arbitrary continuous kernel `Q` under the non-singular boundary condition
 $\theta = 1 \lor \sigma = 1$. -/
+@[expose]
 noncomputable def generalFfmlMap (Q : ℝ → LakeState → LakeState) (θ σ S : ℝ) (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hQ : ContinuousOn (fun p : ℝ × LakeState ↦ Q p.1 p.2) (Set.Icc 0 S ×ˢ Set.univ))
@@ -363,7 +365,7 @@ end GeneralOperator
 section LeraySchauder
 
 /-- Leray–Schauder fixed-point alternative on bounded closed convex subsets of `LakePath S`
-(`\label{Schauder}`), specializing `TauCeti.granasDugundji_nonlinearAlternative_bounded`. -/
+(Theorem 3), specializing `TauCeti.granasDugundji_nonlinearAlternative_bounded`. -/
 theorem leraySchauder_lakePath {S : ℝ} {E : Set (LakePath S)}
     (hE_closed : IsClosed E) (hE_conv : Convex ℝ E) (hE_bdd : Bornology.IsBounded E)
     (h0E : (0 : LakePath S) ∈ E) {O : Set E} (hO : IsOpen O) (h0O : (⟨0, h0E⟩ : E) ∈ O)
@@ -391,7 +393,7 @@ theorem leraySchauder_open_lakePath {S : ℝ} {E : Set (LakePath S)}
 
 end LeraySchauder
 
-/-! ### Counterexample to Literal Theorem 2 (`\label{th33}`) for `0 < θ < 1`, `σ = 1` -/
+/-! ### Counterexample to Literal Theorem 4 for `0 < θ < 1`, `σ = 1` -/
 
 section Counterexample
 
@@ -430,11 +432,11 @@ private lemma abConst_one_half_bounds :
     rw [one_div_lt_one_div (by positivity) (by positivity)]; linarith
   exact ⟨by linarith, by linarith⟩
 
-/-- Counterexample showing that the literal statement of `\label{th33}` fails for arbitrary
+/-- Counterexample showing that the literal statement of Theorem 4 fails for arbitrary
 continuous $\mathbb{Q}$ when $0 < \theta < 1$ and $\sigma = 1$: with $S = 10^{-4}$,
 $\theta = 1/2$, $\sigma = 1$, $K_0 = 0$, $\varphi \equiv 1$, $A \equiv 1$, and $\omega = 10$,
 there exists a jointly continuous kernel $\mathbb{Q} : \mathbb{R} \times \mathbb{R}^3 \to
-\mathbb{R}^3$ satisfying (P1) and (P2) (`\eqref{eqK}`) for which `generalFfmlMap` has no fixed
+\mathbb{R}^3$ satisfying (P1) and (P2) (Eq. (17)) for which `generalFfmlMap` has no fixed
 point in `LakePath S`. -/
 theorem exists_counterexample_thm33_literal :
     ∃ (S θ : ℝ) (hS : 0 < S) (hθ0 : 0 < θ) (K₀ : LakeState)
@@ -694,8 +696,8 @@ theorem isCompact_closure_generalFfmlMap_image_one_left (Q : ℝ → LakeState �
         rw [abs_sub_comm]
         exact mul_le_mul_of_nonneg_right (le_abs_self _) hM0
 
-/-- Repaired `\label{th33}` in Regime A ($\theta = 1$, $\sigma > 0$, arbitrary continuous kernel
-`Q`): under (P1) and (P2) (`\eqref{eqK}`), `generalFfmlMap` has a fixed point in the closed ball
+/-- Repaired Theorem 4 in Regime A ($\theta = 1$, $\sigma > 0$, arbitrary continuous kernel
+`Q`): under (P1) and (P2) (Eq. (17)), `generalFfmlMap` has a fixed point in the closed ball
 $\overline{B}(0, \omega) \subset \mathrm{LakePath}\ S$. -/
 theorem exists_fixedPoint_generalFfmlMap_one_left (Q : ℝ → LakeState → LakeState)
     {σ S : ℝ} (hS : 0 ≤ S) (hσ0 : 0 < σ)
@@ -925,6 +927,7 @@ section RegimeB
 
 /-- Linear compartmental operator $L_{\mathrm{net}} : \mathrm{LakeState} \to_L \mathrm{LakeState}$
 such that $\mathbb{Q}(s, x) = L_{\mathrm{net}}(x) + (c(s), 0, 0)^T$. -/
+@[expose]
 noncomputable def rhsLinear (N : LakeNetwork) : LakeState →L[ℝ] LakeState :=
   LinearMap.mkContinuous
     { toFun := fun x ↦ N.rhs 0 0 x
@@ -1057,6 +1060,7 @@ private lemma norm_sub_integral_rpow_smul_le {θ S M s v : ℝ} {g : ℝ → Lak
 /-- Unbundled pointwise formula for the compact Volterra resolvent operator on `LakePath S`
 associated to `ffmlMap N c θ 1 S` when $\sigma = 1$ and
 $I - \frac{1 - \theta}{\mathcal{AB}(\theta)} L_{\mathrm{net}}$ is invertible. -/
+@[expose]
 noncomputable def ffmlResolventRaw (N : LakeNetwork) (c : ℝ → ℝ) (θ S : ℝ) (hS : 0 ≤ S)
     (K₀ : LakeState) (K : LakePath S) (s : ℝ) : LakeState :=
   let R := Ring.inverse
@@ -1107,6 +1111,7 @@ theorem continuousOn_ffmlResolventRaw (N : LakeNetwork) {c : ℝ → ℝ} {θ S 
 
 /-- Bundled compact Volterra resolvent operator `ffmlResolventMap : LakePath S → LakePath S`
 at $\sigma = 1$, $\theta > 0$. -/
+@[expose]
 noncomputable def ffmlResolventMap (N : LakeNetwork) (c : ℝ → ℝ) (θ S : ℝ) (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hc : ContinuousOn c (Set.Icc 0 S))
     (K₀ : LakeState) (K : LakePath S) : LakePath S :=
@@ -1338,8 +1343,8 @@ theorem ffmlResolventMap_eq_self_iff_ffmlMap_eq_self (N : LakeNetwork) (c : ℝ 
       rw [← hpt s, hs]
     rw [ffmlResolventMap_apply, ffmlResolventRaw_def, ← hAs, hRA]
 
-/-- Repaired `\label{th33}` in Regime B ($\sigma = 1$, $\theta \in (0, 1]$, compartmental affine
-system `\eqref{eq41}`): global existence for ALL $S \ge 0$, continuous $c$, and $K_0$ whenever
+/-- Repaired Theorem 4 in Regime B ($\sigma = 1$, $\theta \in (0, 1]$, compartmental affine
+system Eq. (8)): global existence for ALL $S \ge 0$, continuous $c$, and $K_0$ whenever
 $\frac{1 - \theta}{\mathcal{AB}(\theta)} \cdot 2\max(\alpha_1, \alpha_2, \alpha_3) < 1$, via
 the compact resolvent operator, fractional Gronwall (`fractional_gronwall_rpow_mittagLeffler`),
 and Leray–Schauder (`leraySchauder_open_lakePath`). -/

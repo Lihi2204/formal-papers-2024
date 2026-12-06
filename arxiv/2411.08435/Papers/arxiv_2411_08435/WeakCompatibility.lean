@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Grand-Clément, Nian Si, Shengbo
    Wang, "Dynamic Programming-Compatible Uncertainty Sets in Robust Markov Decision Processes",
-   arXiv:2411.08435v1, https://arxiv.org/abs/2411.08435v1, DOI:
+   arXiv:2411.08435, https://arxiv.org/abs/2411.08435, DOI:
    https://doi.org/10.1287/moor.2024.0760. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,13 +16,13 @@ public import PaperLib.Probability.Decision.RobustMDP.Duality
 /-!
 # Weak DP-Compatibility, Minimax Strong Duality, and History-Dependent Equivalence
 
-Formalization of Section 4.1 (`\label{sec:weak sDPcomp}`, `\label{sec:implications of ddp - srec}`),
-Section 4.2 (`\label{sec:weak ssp - sarec}`), Section 5 (`\label{sec:discussion}`), and
-Appendices C, D, and F (`\label{app:fixed point iteration}`,
-`\label{app:proof duality implies opt stationary policies}`,
-`\label{app:proof th:adv DPP, feasible upi, adv SSP equivalent - rsa - sarec}`) of
+Formalization of Section 4.1 (`sec:weak sDPcomp`, `sec:implications of ddp - srec`),
+Section 4.2 (`sec:weak ssp - sarec`), Section 5 (`sec:discussion`), and
+Appendices C, D, and F (`app:fixed point iteration`,
+`app:proof duality implies opt stationary policies`,
+`app:proof th:adv DPP, feasible upi, adv SSP equivalent - rsa - sarec`) of
 Julien Grand-Clément, Nian Si, and Shengbo Wang, *Dynamic Programming–Compatible Uncertainty Sets
-in Robust Markov Decision Processes* (`arXiv:2411.08435v1`,
+in Robust Markov Decision Processes* (`arXiv:2411.08435`,
 `moor_arxiv.tex`), proved under standard Lean axioms over
 `PaperLib.Probability.Decision.RobustMDP.{Basic,Bellman,Compatibility,History,Duality}`.
 
@@ -729,6 +729,29 @@ noncomputable def augMarkovKernel (H : ℕ) (P : Fin (H + 1) → S → A → S �
         | none => 0
       else by classical exact if y' = none then 1 else 0
 
+/-- Evaluation of `augMarkovKernel` from `none` to `none`. -/
+@[simp, grind =] lemma augMarkovKernel_none_none (H : ℕ) (P : Fin (H + 1) → S → A → S → ℝ)
+    (a : A) : augMarkovKernel H P none a none = 1 := by
+  simp [augMarkovKernel]
+
+/-- Evaluation of `augMarkovKernel` from `none` to `some ts'`. -/
+@[simp, grind =] lemma augMarkovKernel_none_some (H : ℕ) (P : Fin (H + 1) → S → A → S → ℝ)
+    (a : A) (ts' : Fin (H + 1) × S) : augMarkovKernel H P none a (some ts') = 0 := by
+  simp [augMarkovKernel]
+
+/-- Evaluation of `augMarkovKernel` from `some (t, s)` to `none`. -/
+@[simp, grind =] lemma augMarkovKernel_some_none (H : ℕ) (P : Fin (H + 1) → S → A → S → ℝ)
+    (t : Fin (H + 1)) (s : S) (a : A) :
+    augMarkovKernel H P (some (t, s)) a none = if t.1 < H then 0 else 1 := by
+  simp [augMarkovKernel]
+
+/-- Evaluation of `augMarkovKernel` from `some (t, s)` to `some (t', s')`. -/
+@[simp, grind =] lemma augMarkovKernel_some_some (H : ℕ) (P : Fin (H + 1) → S → A → S → ℝ)
+    (t t' : Fin (H + 1)) (s s' : S) (a : A) :
+    augMarkovKernel H P (some (t, s)) a (some (t', s')) =
+      if t.1 < H then (if t'.1 = t.1 + 1 then P t s a s' else 0) else 0 := by
+  simp [augMarkovKernel]
+
 /-- Every Markovian sequence of MDP transition kernels induces an MDP transition kernel on the
 time-augmented state space `Option (Fin (H + 1) × S)`. -/
 theorem isMDPTransitionKernel_augMarkovKernel [Fintype S] (H : ℕ)
@@ -775,6 +798,13 @@ theorem isMDPTransitionKernel_augMarkovKernel [Fintype S] (H : ℕ)
 noncomputable def augMarkovKernelSet (H : ℕ) (Ps : Set (S → A → S → ℝ)) :
     Set (Option (Fin (H + 1) × S) → A → Option (Fin (H + 1) × S) → ℝ) :=
   augMarkovKernel H '' Set.univ.pi (fun _ : Fin (H + 1) ↦ Ps)
+
+/-- Membership characterization for `augMarkovKernelSet`. -/
+@[simp, grind =] lemma mem_augMarkovKernelSet_iff {H : ℕ} {Ps : Set (S → A → S → ℝ)}
+    {K : Option (Fin (H + 1) × S) → A → Option (Fin (H + 1) × S) → ℝ} :
+    K ∈ augMarkovKernelSet H Ps ↔
+      ∃ P ∈ Set.univ.pi (fun _ : Fin (H + 1) ↦ Ps), augMarkovKernel H P = K := by
+  rfl
 
 /-- Every element of `augMarkovKernelSet H Ps` is an MDP transition kernel when `IsMDPKernelSet Ps`.
 -/

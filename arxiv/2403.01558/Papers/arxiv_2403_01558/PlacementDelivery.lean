@@ -34,7 +34,7 @@ combinatorial sub-signal and cumulative information load identities from:
 
 /-- Set of all `t`-element user subsets `τ ⊆ [K]` indexing subfiles `W^n_τ` of each file
 (Section IV-A, line 472). -/
-@[expose] def subfileIndices (K t : ℕ) : Finset (Finset (Fin K)) :=
+@[expose, nolint defsWithUnderscore] def subfileIndices (K t : ℕ) : Finset (Finset (Fin K)) :=
   Finset.powersetCard t (Finset.univ : Finset (Fin K))
 
 theorem subfileIndices_def (K t : ℕ) :
@@ -51,7 +51,8 @@ theorem card_subfileIndices (K t : ℕ) :
   rw [subfileIndices_def, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
 
 /-- Subfile index tuples `τ` cached at user `k : Fin K`, corresponding to `Z_k` in Equation (15). -/
-@[expose] def userCache (K t : ℕ) (k : Fin K) : Finset (Finset (Fin K)) :=
+@[expose, nolint defsWithUnderscore] def userCache (K t : ℕ) (k : Fin K) :
+    Finset (Finset (Fin K)) :=
   (subfileIndices K t).filter (fun τ => k ∈ τ)
 
 theorem userCache_def (K t : ℕ) (k : Fin K) :
@@ -94,17 +95,28 @@ theorem card_userCache {K t : ℕ} (ht1 : 1 ≤ t) (htK : t ≤ K) (k : Fin K) :
     exact Nat.sub_add_cancel hK1
   rw [← hbij, Finset.card_powersetCard, Nat.eq_sub_of_add_eq her_card]
 
+/-- When `t = 0` (uncached setting), every user caches `0` subfiles (`userCache K 0 k = ∅`). -/
+theorem card_userCache_zero {K : ℕ} (k : Fin K) :
+    (userCache K 0 k).card = 0 := by
+  have hemp : userCache K 0 k = ∅ := by
+    ext τ
+    simp only [mem_userCache, Finset.notMem_empty, iff_false, not_and]
+    intro hcard hk
+    rw [Finset.card_eq_zero.mp hcard] at hk
+    exact Finset.notMem_empty k hk
+  rw [hemp, Finset.card_empty]
+
 /-! ## Scalable Bitstrings and Lossless Multicast XOR Decoding (Section IV-A, Equation (16)) -/
 
 /-- Bitstring of length `F` representing a scalable subfile layer `W^{n, q_m}_τ`
 (Section II, line 295, and Section IV-A, line 500). -/
-@[expose] def SubfileBits (F : ℕ) : Type :=
+@[expose, nolint defsWithUnderscore] def SubfileBits (F : ℕ) : Type :=
   Fin F → Bool
 
 theorem SubfileBits_def (F : ℕ) : SubfileBits F = (Fin F → Bool) := rfl
 
 /-- Bitwise XOR `⊕` on `F`-bit subfile segments (Section IV-A, line 479). -/
-@[expose] def xorBits {F : ℕ} (a b : SubfileBits F) : SubfileBits F :=
+@[expose, nolint defsWithUnderscore] def xorBits {F : ℕ} (a b : SubfileBits F) : SubfileBits F :=
   fun i => Bool.xor (a i) (b i)
 
 theorem xorBits_def {F : ℕ} (a b : SubfileBits F) :
@@ -150,8 +162,8 @@ theorem xorBits_cancel_right {F : ℕ} (a b : SubfileBits F) :
   rw [xorBits_assoc, xorBits_self, xorBits_zero]
 
 /-- Finite-set bitwise XOR fold `⨁_{x ∈ s} f x` over a `Finset`. -/
-@[expose] def xorFinset {α : Type*} {F : ℕ} (s : Finset α) (f : α → SubfileBits F) :
-    SubfileBits F :=
+@[expose, nolint defsWithUnderscore] def xorFinset {α : Type*} {F : ℕ} (s : Finset α)
+    (f : α → SubfileBits F) : SubfileBits F :=
   Finset.fold (op := @xorBits F) (hc := ⟨xorBits_comm⟩) (ha := ⟨xorBits_assoc⟩)
     (fun _ => false) f s
 
@@ -180,7 +192,7 @@ theorem xorFinset_erase {α : Type*} [DecidableEq α] {F : ℕ} {a : α} {s : Fi
 
 /-- Multicast XOR message `X_σ^{q_m} = ⨁_{k ∈ σ} W^{d_k, q_m}_{σ \ {k}}` formed for user
 subset `σ` at quality layer `m` (Section IV-A, Equation (16) and line 503). -/
-@[expose] def multicastMsg {K N F : ℕ}
+@[expose, nolint defsWithUnderscore] def multicastMsg {K N F : ℕ}
     (W : Fin N → Fin K → Finset (Fin K) → SubfileBits F)
     (d : Fin K → Fin N) (m : Fin K) (σ : Finset (Fin K)) : SubfileBits F :=
   xorFinset σ (fun k => W (d k) m (σ.erase k))
@@ -218,7 +230,8 @@ theorem multicastMsg_decode {K N F : ℕ}
 /-- Superposition sub-signal `x_n` (`n : Fin K`) carrying multicast message `X_σ^{q_m}`:
 selects the earliest user `n ∈ σ` needing quality layer `m` (`m ≤ n`), or `none` if no user
 in `σ` requires layer `m` (Section IV-A, lines 509–525). -/
-@[expose] def assignedSubsignal {K : ℕ} (σ : Finset (Fin K)) (m : Fin K) : Option (Fin K) :=
+@[expose, nolint defsWithUnderscore] def assignedSubsignal {K : ℕ} (σ : Finset (Fin K))
+    (m : Fin K) : Option (Fin K) :=
   let S := σ.filter (fun k => m ≤ k)
   if h : S.Nonempty then some (S.min' h) else none
 
@@ -429,8 +442,7 @@ private theorem sum_qualityLayer_mul_choose {K t : ℕ} (ht1 : 1 ≤ t) (Q : Qua
 /-- Exact combinatorial sub-signal load identity: summing `qualityLayer Q m` over all
 `(t + 1)`-subsets `σ` and quality layers `m` assigned to sub-signal `n` equals
 `subsignalLoad K t Q n` (Section IV-A, Equation (17) and Appendix C, Equation (28)). -/
-theorem sum_assigned_eq_subsignalLoad {K t : ℕ} (ht1 : 1 ≤ t) (Q : QualityProfile K)
-    (n : Fin K) :
+theorem sum_assigned_eq_subsignalLoad {K t : ℕ} (Q : QualityProfile K) (n : Fin K) :
     ∑ σ ∈ Finset.powersetCard (t + 1) (Finset.univ : Finset (Fin K)),
       ∑ m : Fin K, (if assignedSubsignal σ m = some n then qualityLayer Q m else 0) =
         subsignalLoad K t Q n := by
@@ -471,37 +483,41 @@ theorem sum_assigned_eq_subsignalLoad {K t : ℕ} (ht1 : 1 ≤ t) (Q : QualityPr
       exact Fin.mk_le_mk.mpr (by omega)
     · intro m _
       rw [dite_eq_left m.2]
-  rw [hfin, subsignalLoad_def]
-  by_cases hn0 : n.1 = 0
-  · have hK0 : 0 < K := by omega
-    have hn_eq : n = ⟨0, hK0⟩ := Fin.ext hn0
-    subst hn_eq
-    simp [hK0]
-  · have hn_pos : 0 < n.1 := Nat.pos_of_ne_zero hn0
-    rw [dite_eq_left hn_pos]
-    obtain ⟨p, hp⟩ := Nat.exists_eq_succ_of_ne_zero hn0
-    have hsplit : n.1 + 1 = (p + 1) + 1 := by omega
-    rw [hsplit, Finset.sum_range_succ, dite_eq_left (by omega : p + 1 < K)]
-    have hlast_idx : (⟨p + 1, by omega⟩ : Fin K) = n := Fin.ext hp.symm
-    have hlast_bin : K - ((p + 1) + 1) + (p + 1) = K - 1 := by omega
-    rw [hlast_idx, hlast_bin]
-    have habel := sum_qualityLayer_mul_choose ht1 Q (K - ((p + 1) + 1)) p (by omega)
-    have hpm : n.1 - 1 = p := by omega
-    have hidx_eq : ∀ i ∈ Finset.Ico 1 n.1,
-        (Q.Q ⟨n.1 - 1, by omega⟩ - qualityAt Q (i - 1)) *
-          (Nat.choose (K - ((p + 1) + 1) + i - 1) (t - 1) : ℝ) =
-        (Q.Q ⟨p, by omega⟩ - qualityAt Q (i - 1)) *
-          (Nat.choose (K - ((p + 1) + 1) + i - 1) (t - 1) : ℝ) := by
-      intro i _
-      congr 2
-      exact congrArg Q.Q (Fin.ext hpm)
-    rw [Finset.sum_congr rfl hidx_eq]
-    have hico_eq : Finset.Ico 1 n.1 = Finset.Ico 1 (p + 1) := by rw [hp]
-    rw [hico_eq]
-    have hq_eq : Q.Q ⟨n.1 - 1, by omega⟩ = Q.Q ⟨p, by omega⟩ :=
-      congrArg Q.Q (Fin.ext hpm)
-    rw [hq_eq]
-    linarith
+  rw [hfin]
+  rcases Nat.eq_zero_or_pos t with rfl | ht1
+  · simp only [Nat.choose_zero_right, Nat.cast_one, mul_one, subsignalLoad_t_zero]
+    exact sum_qualityLayer_eq Q n.1 n.2
+  · rw [subsignalLoad_def]
+    by_cases hn0 : n.1 = 0
+    · have hK0 : 0 < K := by omega
+      have hn_eq : n = ⟨0, hK0⟩ := Fin.ext hn0
+      subst hn_eq
+      simp [hK0]
+    · have hn_pos : 0 < n.1 := Nat.pos_of_ne_zero hn0
+      rw [dite_eq_left hn_pos, ite_eq_left (by omega : 1 ≤ t)]
+      obtain ⟨p, hp⟩ := Nat.exists_eq_succ_of_ne_zero hn0
+      have hsplit : n.1 + 1 = (p + 1) + 1 := by omega
+      rw [hsplit, Finset.sum_range_succ, dite_eq_left (by omega : p + 1 < K)]
+      have hlast_idx : (⟨p + 1, by omega⟩ : Fin K) = n := Fin.ext hp.symm
+      have hlast_bin : K - ((p + 1) + 1) + (p + 1) = K - 1 := by omega
+      rw [hlast_idx, hlast_bin]
+      have habel := sum_qualityLayer_mul_choose ht1 Q (K - ((p + 1) + 1)) p (by omega)
+      have hpm : n.1 - 1 = p := by omega
+      have hidx_eq : ∀ i ∈ Finset.Ico 1 n.1,
+          (Q.Q ⟨n.1 - 1, by omega⟩ - qualityAt Q (i - 1)) *
+            (Nat.choose (K - ((p + 1) + 1) + i - 1) (t - 1) : ℝ) =
+          (Q.Q ⟨p, by omega⟩ - qualityAt Q (i - 1)) *
+            (Nat.choose (K - ((p + 1) + 1) + i - 1) (t - 1) : ℝ) := by
+        intro i _
+        congr 2
+        exact congrArg Q.Q (Fin.ext hpm)
+      rw [Finset.sum_congr rfl hidx_eq]
+      have hico_eq : Finset.Ico 1 n.1 = Finset.Ico 1 (p + 1) := by rw [hp]
+      rw [hico_eq]
+      have hq_eq : Q.Q ⟨n.1 - 1, by omega⟩ = Q.Q ⟨p, by omega⟩ :=
+        congrArg Q.Q (Fin.ext hpm)
+      rw [hq_eq]
+      linarith
 
 /-! ## Cumulative Load Identity & Two-Type Simplification
 (Appendix C, Eqs. (18)–(20) & (29)–(33)) -/
@@ -527,7 +543,8 @@ private theorem sum_subsignalLoad_eq_cumulLoad_aux {K t : ℕ} (ht1 : 1 ≤ t)
       rw [cumulLoad_def, Finset.sum_range_succ, qualityAt_of_lt Q hkK, hw_top]
     conv_lhs =>
       rw [cumulLoad_def, Finset.sum_range_succ, qualityAt_of_lt Q (by omega : w < K), hw_prev]
-    rw [subsignalLoad_def, dite_eq_left (by omega : 0 < w + 1), qualityLayer_succ Q w hkK]
+    rw [subsignalLoad_def, dite_eq_left (by omega : 0 < w + 1), ite_eq_left ht1,
+      qualityLayer_succ Q w hkK]
     have hsub1 : (w + 1) - 1 = w := by omega
     have hq_w : Q.Q ⟨(w + 1) - 1, by omega⟩ = Q.Q ⟨w, by omega⟩ :=
       congrArg Q.Q (Fin.ext hsub1)
@@ -631,12 +648,18 @@ private theorem sum_subsignalLoad_eq_cumulLoad_aux {K t : ℕ} (ht1 : 1 ≤ t)
 /-- Exact cumulative information load identity: summing sub-signal loads `ℓ_0 + ... + ℓ_k`
 recovers `cumulLoad K t Q k` (Section IV-A, Equations (18)–(19) and Appendix C,
 Equations (29)–(33)). -/
-theorem sum_subsignalLoad_eq_cumulLoad {K t : ℕ} (ht1 : 1 ≤ t) (Q : QualityProfile K)
-    (k : Fin K) :
+theorem sum_subsignalLoad_eq_cumulLoad {K t : ℕ} (Q : QualityProfile K) (k : Fin K) :
     ∑ n ∈ Finset.range (k.1 + 1),
       (if hn : n < K then subsignalLoad K t Q ⟨n, hn⟩ else 0) =
-        cumulLoad K t Q k :=
-  sum_subsignalLoad_eq_cumulLoad_aux ht1 Q k.1 k.2
+        cumulLoad K t Q k := by
+  rcases Nat.eq_zero_or_pos t with rfl | ht1
+  · rw [cumulLoad_def]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    rw [Finset.mem_range] at hj
+    have hjK : j < K := by omega
+    rw [dite_eq_left hjK, subsignalLoad_t_zero, qualityAt_of_lt Q hjK]
+    simp
+  · exact sum_subsignalLoad_eq_cumulLoad_aux ht1 Q k.1 k.2
 
 /-- Two-type cumulative load simplification: when the first `w + 1` users all receive equal
 quality `q`, `cumulLoad K t Q w` simplifies via the Hockey-stick identity to

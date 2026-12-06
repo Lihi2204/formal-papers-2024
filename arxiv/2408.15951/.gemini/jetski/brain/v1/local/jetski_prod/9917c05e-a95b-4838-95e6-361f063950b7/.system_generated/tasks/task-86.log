@@ -1,0 +1,11 @@
+✖ [6896/6912] Building Papers.arxiv_2408_15951.Defs (3.3s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2408_15951/Defs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2408_15951/Defs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2408_15951/Defs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2408_15951/Defs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2408_15951/Defs.setup.json --json
+error: Papers/arxiv_2408_15951/Defs.lean:420:52: Invalid field `IsBlockGraph`: The environment does not contain `SimpleGraph.IsBlockGraph`, so it is not possible to project the field `IsBlockGraph` from an expression
+  G
+of type `SimpleGraph V`
+error: Papers/arxiv_2408_15951/Defs.lean:433:52: Invalid field `IsBlockGraph`: The environment does not contain `SimpleGraph.IsBlockGraph`, so it is not possible to project the field `IsBlockGraph` from an expression
+  G
+of type `SimpleGraph V`
+Some required targets logged failures:
+- Papers.arxiv_2408_15951.Defs
+error: build failed

@@ -1,0 +1,69 @@
+✔ [7114/7128] Built Papers.arxiv_2412_19792.Defs (3.2s)
+✔ [7118/7128] Built Papers.arxiv_2412_19792.RewardCalibration (3.5s)
+✔ [7120/7128] Built Papers.arxiv_2412_19792.CoupledFixedPoint (4.1s)
+✔ [7122/7128] Built Papers.arxiv_2412_19792.KLRegularizedRL (5.1s)
+✔ [7124/7128] Built Papers.arxiv_2412_19792.CalibratedProcedures (3.4s)
+✖ [7126/7128] Building Papers.arxiv_2412_19792.BestWorstOfN (4.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2412_19792/BestWorstOfN.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2412_19792/BestWorstOfN.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2412_19792/BestWorstOfN.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2412_19792/BestWorstOfN.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2412_19792/BestWorstOfN.setup.json --json
+error: Papers/arxiv_2412_19792/BestWorstOfN.lean:948:4: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+  hg
+has type `IsContPosDensity g` which is not a one-constructor inductive type.
+error: Papers/arxiv_2412_19792/BestWorstOfN.lean:950:47: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+  hg
+has type `IsContPosDensity g` which is not a one-constructor inductive type.
+error: Papers/arxiv_2412_19792/BestWorstOfN.lean:953:69: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+  hg
+has type `IsContPosDensity g` which is not a one-constructor inductive type.
+error: Papers/arxiv_2412_19792/BestWorstOfN.lean:951:81: unsolved goals
+β : ℝ
+hβ : 0 < β
+g : ℝ → ℝ
+hg : IsContPosDensity g
+clamp : ℝ → ℝ := fun u ↦ max 0 (min 1 u)
+hclamp_cont : Continuous clamp
+hclamp_mem : ∀ (u : ℝ), clamp u ∈ Set.Icc 0 1
+hclamp_eq : ∀ u ∈ Set.Icc 0 1, clamp u = u
+Ψ : ℝ → ℝ := fun u ↦ β * Real.log (g (clamp u))
+hg_comp : Continuous fun u ↦ g (clamp u)
+hΨ_cont : Continuous Ψ
+u : ℝ
+hu : u ∈ Set.Icc 0 1
+⊢ Real.exp (Real.log (g u)) = g u
+error: Papers/arxiv_2412_19792/BestWorstOfN.lean:960:15: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+  hg
+has type `IsContPosDensity g` which is not a one-constructor inductive type.
+error: Papers/arxiv_2412_19792/BestWorstOfN.lean:995:63: Type mismatch
+  ctrlPartition_pos hexpOpt_int
+has type
+  0 < ctrlPartition optT β
+but is expected to have type
+  0 < ∫ (s : ℝ) in 0..1, Real.exp (optT s / β)
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instLT ↦ 2
+  ctrlPartition ↦ 16
+error: Papers/arxiv_2412_19792/BestWorstOfN.lean:1054:36: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+  hf
+has type
+  IsContPosDensity (ctrlDensity Φ β)
+which is not a one-constructor inductive type.
+error: Papers/arxiv_2412_19792/BestWorstOfN.lean:1104:36: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression
+  hf
+has type
+  IsContPosDensity (ctrlDensity Φ β)
+which is not a one-constructor inductive type.
+error: Papers/arxiv_2412_19792/BestWorstOfN.lean:1179:6: No goals to be solved
+error: Papers/arxiv_2412_19792/BestWorstOfN.lean:1187:6: No goals to be solved
+error: Papers/arxiv_2412_19792/BestWorstOfN.lean:1193:75: Type mismatch
+  rfl
+has type
+  ?m.267 = ?m.267
+but is expected to have type
+  ctrlPolicy μ_ref Φ r β () = gibbsPolicy μ_ref (fun x' y ↦ calibratedReward r μ_ref x' y) 1 ()
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  gibbsPolicy ↦ 3
+  ctrlPolicy ↦ 3
+Some required targets logged failures:
+- Papers.arxiv_2412_19792.BestWorstOfN
+error: build failed

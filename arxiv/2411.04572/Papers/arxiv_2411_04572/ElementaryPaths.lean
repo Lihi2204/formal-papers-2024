@@ -53,7 +53,7 @@ regularity, simpliciality, faces, and contiguous sub-paths under standard Lean a
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -85,7 +85,7 @@ lemma mk_apply {k : ℕ} (f : Fin (k + 1) → V) (i : Fin (k + 1)) :
     (⟨f⟩ : ElementaryPath V k) i = f i := rfl
 
 /-- Canonical equivalence between `ElementaryPath V k` and `(Fin (k + 1) → V)`. -/
-def equivFun (V : Type u) (k : ℕ) : ElementaryPath V k ≃ (Fin (k + 1) → V) where
+@[expose] def equivFun (V : Type u) (k : ℕ) : ElementaryPath V k ≃ (Fin (k + 1) → V) where
   toFun := vertex
   invFun := mk
   left_inv _ := rfl
@@ -100,7 +100,7 @@ instance instFintype [Fintype V] {k : ℕ} : Fintype (ElementaryPath V k) :=
   Fintype.ofEquiv (Fin (k + 1) → V) (equivFun V k).symm
 
 /-- The singleton `0`-path `(v)` on `V`. -/
-def singleton (v : V) : ElementaryPath V 0 := ⟨fun _ ↦ v⟩
+@[expose] def singleton (v : V) : ElementaryPath V 0 := ⟨fun _ ↦ v⟩
 
 lemma singleton_def (v : V) : singleton v = ⟨fun _ ↦ v⟩ := rfl
 
@@ -115,7 +115,7 @@ lemma eq_singleton (p : ElementaryPath V 0) : p = singleton (p 0) := by
   ext i; exact congrArg p (Fin.eq_zero i)
 
 /-- The elementary `1`-path `(u, v)` on `V`. -/
-def pair (u v : V) : ElementaryPath V 1 := ⟨Fin.cases u (fun _ ↦ v)⟩
+@[expose] def pair (u v : V) : ElementaryPath V 1 := ⟨Fin.cases u (fun _ ↦ v)⟩
 
 lemma pair_def (u v : V) : pair u v = ⟨Fin.cases u (fun _ ↦ v)⟩ := rfl
 
@@ -134,7 +134,7 @@ lemma eq_pair (p : ElementaryPath V 1) : p = pair (p 0) (p 1) := by
   ext ⟨i, hi⟩; match i, hi with | 0, _ => rfl | 1, _ => rfl
 
 /-- The elementary `2`-path `(u, v, w)` on `V`. -/
-def triple (u v w : V) : ElementaryPath V 2 := ⟨Fin.cases u (Fin.cases v (fun _ ↦ w))⟩
+@[expose] def triple (u v w : V) : ElementaryPath V 2 := ⟨Fin.cases u (Fin.cases v (fun _ ↦ w))⟩
 
 lemma triple_def (u v w : V) : triple u v w = ⟨Fin.cases u (Fin.cases v (fun _ ↦ w))⟩ := rfl
 
@@ -151,7 +151,7 @@ lemma eq_triple (p : ElementaryPath V 2) : p = triple (p 0) (p 1) (p 2) := by
   ext ⟨i, hi⟩; match i, hi with | 0, _ => rfl | 1, _ => rfl | 2, _ => rfl
 
 /-- The `k`-path `v₀ … v̂ᵢ … vₖ₊₁` obtained by deleting the `i`-th vertex. -/
-def deleteVertex {k : ℕ} (p : ElementaryPath V (k + 1)) (i : Fin (k + 2)) :
+@[expose] def deleteVertex {k : ℕ} (p : ElementaryPath V (k + 1)) (i : Fin (k + 2)) :
     ElementaryPath V k :=
   ⟨p ∘ i.succAbove⟩
 
@@ -163,7 +163,7 @@ lemma deleteVertex_apply {k : ℕ} (p : ElementaryPath V (k + 1)) (i : Fin (k + 
     (j : Fin (k + 1)) : p.deleteVertex i j = p (i.succAbove j) := rfl
 
 /-- Truncating the initial vertex `v₀` from an elementary `(k + 1)`-path. -/
-def dropFirst {k : ℕ} (p : ElementaryPath V (k + 1)) : ElementaryPath V k :=
+@[expose] def dropFirst {k : ℕ} (p : ElementaryPath V (k + 1)) : ElementaryPath V k :=
   p.deleteVertex 0
 
 lemma dropFirst_def {k : ℕ} (p : ElementaryPath V (k + 1)) : p.dropFirst = p.deleteVertex 0 := rfl
@@ -173,7 +173,7 @@ lemma dropFirst_apply {k : ℕ} (p : ElementaryPath V (k + 1)) (j : Fin (k + 1))
     p.dropFirst j = p j.succ := rfl
 
 /-- Truncating the terminal vertex `vₖ₊₁` from an elementary `(k + 1)`-path. -/
-def dropLast {k : ℕ} (p : ElementaryPath V (k + 1)) : ElementaryPath V k :=
+@[expose] def dropLast {k : ℕ} (p : ElementaryPath V (k + 1)) : ElementaryPath V k :=
   p.deleteVertex (Fin.last (k + 1))
 
 lemma dropLast_def {k : ℕ} (p : ElementaryPath V (k + 1)) :
@@ -185,7 +185,7 @@ lemma dropLast_apply {k : ℕ} (p : ElementaryPath V (k + 1)) (j : Fin (k + 1)) 
   simp [dropLast_def]
 
 /-- Pushforward `f(p) = f(v₀) … f(vₖ)` of an elementary `k`-path along `f : V → W`. -/
-def map (f : V → W) {k : ℕ} (p : ElementaryPath V k) : ElementaryPath W k := ⟨f ∘ p⟩
+@[expose] def map (f : V → W) {k : ℕ} (p : ElementaryPath V k) : ElementaryPath W k := ⟨f ∘ p⟩
 
 lemma map_def (f : V → W) {k : ℕ} (p : ElementaryPath V k) : p.map f = ⟨f ∘ p⟩ := rfl
 
@@ -226,7 +226,7 @@ lemma map_dropLast (f : V → W) {k : ℕ} (p : ElementaryPath V (k + 1)) :
 
 /-- Precomposition of an elementary `k`-path with an order homomorphism
 `Fin (l + 1) →o Fin (k + 1)` (used for simplicial-set operators). -/
-def compOrderHom {l k : ℕ} (p : ElementaryPath V k) (α : Fin (l + 1) →o Fin (k + 1)) :
+@[expose] def compOrderHom {l k : ℕ} (p : ElementaryPath V k) (α : Fin (l + 1) →o Fin (k + 1)) :
     ElementaryPath V l :=
   ⟨p ∘ α⟩
 
@@ -245,7 +245,7 @@ lemma map_compOrderHom (f : V → W) {l k : ℕ} (p : ElementaryPath V k)
 /-! ### Regularity, simpliciality, faces, and sub-paths -/
 
 /-- An elementary `k`-path is irregular if two consecutive vertices coincide: `vᵢ = vᵢ₊₁`. -/
-def IsIrregular {k : ℕ} (p : ElementaryPath V k) : Prop :=
+@[expose] def IsIrregular {k : ℕ} (p : ElementaryPath V k) : Prop :=
   ∃ (i : ℕ) (_ : i + 1 ≤ k), p ⟨i, by omega⟩ = p ⟨i + 1, by omega⟩
 
 lemma isIrregular_iff {k : ℕ} {p : ElementaryPath V k} :
@@ -256,7 +256,7 @@ lemma isIrregular_iff_exists_fin {k : ℕ} {p : ElementaryPath V k} :
   ⟨fun ⟨i, hi, h⟩ ↦ ⟨⟨i, hi⟩, h⟩, fun ⟨⟨i, hi⟩, h⟩ ↦ ⟨i, hi, h⟩⟩
 
 /-- An elementary `k`-path is regular if all consecutive vertices are distinct: `vᵢ ≠ vᵢ₊₁`. -/
-def IsRegular {k : ℕ} (p : ElementaryPath V k) : Prop :=
+@[expose] def IsRegular {k : ℕ} (p : ElementaryPath V k) : Prop :=
   ∀ (i : ℕ) (_ : i + 1 ≤ k), p ⟨i, by omega⟩ ≠ p ⟨i + 1, by omega⟩
 
 lemma isRegular_iff {k : ℕ} {p : ElementaryPath V k} :
@@ -318,7 +318,7 @@ lemma IsRegular.dropLast {k : ℕ} {p : ElementaryPath V (k + 1)} (hp : p.IsRegu
   fun i hi ↦ by simpa [dropLast_apply] using hp i (by omega)
 
 /-- An elementary `k`-path is simplicial if all of its vertices are pairwise distinct. -/
-def IsSimplicial {k : ℕ} (p : ElementaryPath V k) : Prop :=
+@[expose] def IsSimplicial {k : ℕ} (p : ElementaryPath V k) : Prop :=
   Function.Injective p
 
 lemma isSimplicial_iff {k : ℕ} {p : ElementaryPath V k} :
@@ -352,7 +352,7 @@ lemma IsSimplicial.compOrderEmbedding {l k : ℕ} {p : ElementaryPath V k} (hp :
 
 /-- An elementary `l`-path `p'` is a face of a `k`-path `p` if `p'` is obtained by restricting `p`
 along a strictly increasing index map `Fin (l + 1) ↪o Fin (k + 1)`. -/
-def IsFace {l k : ℕ} (p' : ElementaryPath V l) (p : ElementaryPath V k) : Prop :=
+@[expose] def IsFace {l k : ℕ} (p' : ElementaryPath V l) (p : ElementaryPath V k) : Prop :=
   ∃ α : Fin (l + 1) ↪o Fin (k + 1), p' = ⟨p ∘ α⟩
 
 lemma isFace_iff {l k : ℕ} {p' : ElementaryPath V l} {p : ElementaryPath V k} :
@@ -456,7 +456,7 @@ theorem isFace_iff_isIteratedDelete {l k : ℕ} {p' : ElementaryPath V l}
 
 /-- An elementary `l`-path `p'` is a sub-path of a `k`-path `p` if `p'` occurs as a contiguous
 slice `v_d … v_{d+l}` of `p`. -/
-def IsSubpath {l k : ℕ} (p' : ElementaryPath V l) (p : ElementaryPath V k) : Prop :=
+@[expose] def IsSubpath {l k : ℕ} (p' : ElementaryPath V l) (p : ElementaryPath V k) : Prop :=
   ∃ (d : ℕ) (hd : d + l ≤ k), ∀ i : Fin (l + 1), p' i = p ⟨d + i.1, by omega⟩
 
 lemma isSubpath_iff {l k : ℕ} {p' : ElementaryPath V l} {p : ElementaryPath V k} :

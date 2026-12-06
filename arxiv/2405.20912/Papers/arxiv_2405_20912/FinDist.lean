@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 Formalization of discrete finite-support probability distributions on `ℕ` wrapping `PMF ℕ`,
 providing supports, extrema, point probabilities, cumulative distribution functions, expectations,
 point-mass distributions, pushforwards, and independent sums for the stochastic travel-time and
-schedule calculus of Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v1`).
+schedule calculus of Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v6`).
 
 ## Main declarations
 
@@ -41,15 +41,14 @@ schedule calculus of Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v1`)
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:problem_description}`,
-  `arXiv:2405.20912v1`).
+- `sections/problem_description.tex` (Section 2, `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal
 
@@ -72,13 +71,12 @@ noncomputable def support (d : FinDist) : Finset ℕ :=
   d.finite_support.toFinset
 
 /-- Definitional unfolding for `FinDist.support`. -/
-theorem support_def (d : FinDist) : d.support = d.finite_support.toFinset :=
-  rfl
+theorem support_def (d : FinDist) : d.support = d.finite_support.toFinset := by rfl
 
 /-- Membership in `d.support` characterizes nonzero probability mass. -/
 @[simp, grind =]
 theorem mem_support_iff (d : FinDist) (n : ℕ) : n ∈ d.support ↔ d.pmf n ≠ 0 := by
-  simp [support]
+  dsimp [support]; rw [Set.Finite.mem_toFinset]; exact PMF.mem_support_iff d.pmf n
 
 /-- Every `FinDist` has nonempty finite support. -/
 theorem support_nonempty (d : FinDist) : d.support.Nonempty := by
@@ -90,16 +88,14 @@ noncomputable def minSupport (d : FinDist) : ℕ :=
   d.support.min' d.support_nonempty
 
 /-- Definitional unfolding for `FinDist.minSupport`. -/
-theorem minSupport_def (d : FinDist) : d.minSupport = d.support.min' d.support_nonempty :=
-  rfl
+theorem minSupport_def (d : FinDist) : d.minSupport = d.support.min' d.support_nonempty := by rfl
 
 /-- Maximum element in the support of `d`. -/
 noncomputable def maxSupport (d : FinDist) : ℕ :=
   d.support.max' d.support_nonempty
 
 /-- Definitional unfolding for `FinDist.maxSupport`. -/
-theorem maxSupport_def (d : FinDist) : d.maxSupport = d.support.max' d.support_nonempty :=
-  rfl
+theorem maxSupport_def (d : FinDist) : d.maxSupport = d.support.max' d.support_nonempty := by rfl
 
 /-- The minimum support point lies in `d.support`. -/
 theorem minSupport_mem_support (d : FinDist) : d.minSupport ∈ d.support :=
@@ -126,12 +122,11 @@ noncomputable def prob (d : FinDist) (n : ℕ) : ℝ :=
   (d.pmf n).toReal
 
 /-- Definitional unfolding for `FinDist.prob`. -/
-theorem prob_def (d : FinDist) (n : ℕ) : d.prob n = (d.pmf n).toReal :=
-  rfl
+theorem prob_def (d : FinDist) (n : ℕ) : d.prob n = (d.pmf n).toReal := by rfl
 
 /-- Probability masses are nonnegative. -/
 theorem prob_nonneg (d : FinDist) (n : ℕ) : 0 ≤ d.prob n :=
-  ENNReal.toReal_nonneg
+  ENNReal.toReal_nonneg (a := d.pmf n)
 
 /-- Probability masses are at most `1`. -/
 theorem prob_le_one (d : FinDist) (n : ℕ) : d.prob n ≤ 1 := by
@@ -184,8 +179,7 @@ noncomputable def cdf (d : FinDist) (τ : ℕ) : ℝ :=
   ∑ n ∈ Finset.range (τ + 1), d.prob n
 
 /-- Definitional unfolding for `FinDist.cdf`. -/
-theorem cdf_def (d : FinDist) (τ : ℕ) : d.cdf τ = ∑ n ∈ Finset.range (τ + 1), d.prob n :=
-  rfl
+theorem cdf_def (d : FinDist) (τ : ℕ) : d.cdf τ = ∑ n ∈ Finset.range (τ + 1), d.prob n := by rfl
 
 /-- The CDF is nonnegative everywhere. -/
 theorem cdf_nonneg (d : FinDist) (τ : ℕ) : 0 ≤ d.cdf τ :=
@@ -207,11 +201,11 @@ theorem cdf_monotone (d : FinDist) : Monotone d.cdf := by
 
 @[simp]
 theorem cdf_zero (d : FinDist) : d.cdf 0 = d.prob 0 := by
-  simp [cdf_def]
+  simp [cdf_def (d := d)]
 
 /-- Recurrence relation `d.cdf (τ + 1) = d.cdf τ + d.prob (τ + 1)`. -/
 theorem cdf_succ (d : FinDist) (τ : ℕ) : d.cdf (τ + 1) = d.cdf τ + d.prob (τ + 1) := by
-  simp [cdf_def, Finset.sum_range_succ]
+  simp [cdf_def (d := d), Finset.sum_range_succ]
 
 /-- The CDF vanishes strictly below `d.minSupport`. -/
 theorem cdf_eq_zero_of_lt_minSupport (d : FinDist) {τ : ℕ} (hτ : τ < d.minSupport) :
@@ -259,8 +253,7 @@ noncomputable def expect (d : FinDist) (f : ℕ → ℝ) : ℝ :=
 
 /-- Definitional unfolding for `FinDist.expect`. -/
 theorem expect_def (d : FinDist) (f : ℕ → ℝ) :
-    d.expect f = ∑ n ∈ d.support, d.prob n * f n :=
-  rfl
+    d.expect f = ∑ n ∈ d.support, d.prob n * f n := by rfl
 
 /-- Expected value over any finite superset of `d.support`. -/
 theorem expect_eq_sum_of_subset (d : FinDist) {S : Finset ℕ} (hsub : d.support ⊆ S) (f : ℕ → ℝ) :
@@ -286,17 +279,17 @@ theorem expect_const (d : FinDist) (c : ℝ) : d.expect (fun _ ↦ c) = c := by
 /-- Additivity of `FinDist.expect`. -/
 theorem expect_add (d : FinDist) (f g : ℕ → ℝ) :
     d.expect (fun n ↦ f n + g n) = d.expect f + d.expect g := by
-  simp only [expect_def, mul_add, Finset.sum_add_distrib]
+  simp only [expect_def (d := d), mul_add, Finset.sum_add_distrib]
 
 /-- Subtraction linearity of `FinDist.expect`. -/
 theorem expect_sub (d : FinDist) (f g : ℕ → ℝ) :
     d.expect (fun n ↦ f n - g n) = d.expect f - d.expect g := by
-  simp only [expect_def, mul_sub, Finset.sum_sub_distrib]
+  simp only [expect_def (d := d), mul_sub, Finset.sum_sub_distrib]
 
 /-- Scalar homogeneity of `FinDist.expect`. -/
 theorem expect_const_mul (d : FinDist) (c : ℝ) (f : ℕ → ℝ) :
     d.expect (fun n ↦ c * f n) = c * d.expect f := by
-  simp only [expect_def, Finset.mul_sum]
+  simp only [expect_def (d := d), Finset.mul_sum]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   ring
 
@@ -316,7 +309,7 @@ theorem cdf_eq_expect_le (d : FinDist) (τ : ℕ) :
 /-- Construct a `FinDist` from a real-valued probability mass function `w : ℕ → ℝ` supported on a
 finite set `S : Finset ℕ` with `0 ≤ w n` for `n ∈ S`, `∑ n ∈ S, w n = 1`, and `w n = 0` outside
 `S`. -/
-noncomputable def ofFinset (S : Finset ℕ) (w : ℕ → ℝ)
+@[expose] noncomputable def ofFinset (S : Finset ℕ) (w : ℕ → ℝ)
     (hw_nonneg : ∀ n ∈ S, 0 ≤ w n) (hw_sum : ∑ n ∈ S, w n = 1)
     (hw_zero : ∀ n ∉ S, w n = 0) : FinDist where
   pmf := PMF.ofFinset (fun n ↦ ENNReal.ofReal (w n)) S
@@ -335,8 +328,7 @@ theorem ofFinset_def (S : Finset ℕ) (w : ℕ → ℝ)
       ⟨PMF.ofFinset (fun n ↦ ENNReal.ofReal (w n)) S
         (by rw [← ENNReal.ofReal_sum_of_nonneg hw_nonneg, hw_sum, ENNReal.ofReal_one])
         (fun n hn ↦ by rw [hw_zero n hn, ENNReal.ofReal_zero]),
-       (ofFinset S w hw_nonneg hw_sum hw_zero).finite_support⟩ :=
-  rfl
+       (ofFinset S w hw_nonneg hw_sum hw_zero).finite_support⟩ := by rfl
 
 @[simp]
 theorem prob_ofFinset (S : Finset ℕ) (w : ℕ → ℝ)
@@ -367,8 +359,7 @@ noncomputable def dirac (n : ℕ) : FinDist where
   finite_support := by simp
 
 /-- Definitional unfolding for `FinDist.dirac`. -/
-theorem dirac_def (n : ℕ) : dirac n = ⟨PMF.pure n, by simp⟩ :=
-  rfl
+theorem dirac_def (n : ℕ) : dirac n = ⟨PMF.pure n, by simp⟩ := by rfl
 
 @[simp]
 theorem support_dirac (n : ℕ) : (dirac n).support = {n} := by
@@ -417,13 +408,12 @@ noncomputable def map (f : ℕ → ℕ) (d : FinDist) : FinDist where
 
 /-- Definitional unfolding for `FinDist.map`. -/
 theorem map_def (f : ℕ → ℕ) (d : FinDist) :
-    d.map f = ⟨d.pmf.map f, by rw [PMF.support_map]; exact d.finite_support.image f⟩ :=
-  rfl
+    d.map f = ⟨d.pmf.map f, by rw [PMF.support_map]; exact d.finite_support.image f⟩ := by rfl
 
 @[simp]
 theorem support_map (f : ℕ → ℕ) (d : FinDist) : (d.map f).support = d.support.image f := by
   ext m
-  simp [support, map, PMF.support_map]
+  simp [support, map, PMF.support_map f d.pmf]
 
 private lemma ite_true_eq {α : Sort*} {P : Prop} [Decidable P] (h : P) (a b : α) :
     (if P then a else b) = a := by
@@ -475,7 +465,7 @@ theorem cdf_map (f : ℕ → ℕ) (d : FinDist) (τ : ℕ) :
   rw [(d.map f).cdf_eq_expect_le τ, expect_map]
 
 /-- Distribution of the sum $X_1 + X_2$ of two independent `FinDist` variables. -/
-noncomputable def add (d₁ d₂ : FinDist) : FinDist where
+@[expose] noncomputable def add (d₁ d₂ : FinDist) : FinDist where
   pmf := d₁.pmf.bind fun x ↦ d₂.pmf.map (fun y ↦ x + y)
   finite_support := by
     have hsupp :
@@ -489,8 +479,7 @@ noncomputable def add (d₁ d₂ : FinDist) : FinDist where
 /-- Definitional unfolding for `FinDist.add`. -/
 theorem add_def (d₁ d₂ : FinDist) :
     d₁.add d₂ =
-      ⟨d₁.pmf.bind fun x ↦ d₂.pmf.map (fun y ↦ x + y), (d₁.add d₂).finite_support⟩ :=
-  rfl
+      ⟨d₁.pmf.bind fun x ↦ d₂.pmf.map (fun y ↦ x + y), (d₁.add d₂).finite_support⟩ := by rfl
 
 @[simp]
 theorem support_add (d₁ d₂ : FinDist) :

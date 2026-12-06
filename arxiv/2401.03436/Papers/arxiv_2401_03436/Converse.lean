@@ -15,34 +15,36 @@ import Mathlib.Tactic.TFAE
 /-!
 # Converse Orderings: $\mathbb{K}_3^+ \dag \mathbb{LP}^+$ and $\mathbb{LP}^+ \mid \mathbb{K}_3^+$
 
-This module formalizes Section 6 (`\label{sec:converse}`) of `STTS.tex` (arXiv:2401.03436), showing
+This module formalizes Section 6 of `STTS.tex` (arXiv:2401.03436), showing
 that $\mathbb{K}_3^+$ and $\mathbb{LP}^+$ cannot be swapped in either the relational-sum
 characterization of $\mathbb{TS}^+$ or (over the full language with $\lambda$) the
 relational-product characterization of $\mathbb{ST}^+$:
 
-1. **General antitheorem and theorem equivalences (`fct:ath`, `fct:th`, `fct:sumat`)**:
+1. **General antitheorem and theorem equivalences (Facts 6.1–6.3)**:
    - Unconditional equivalences `(i) ↔ (ii)` between antitheorems (respectively theorems) and
      universal validity against arbitrary conclusions (respectively premises), plus universal
      validity against single formulas whenever a constant witness exists.
-   - Four-way TFAE characterizations (`tfae_isAntitheoremAlg`, `tfae_isTheoremAlg`, and
-     specializations `tfae_isAntitheorem`, `tfae_isTheorem`) including the fresh-variable criterion
-     under `[Infinite α]` and non-triviality of designated sets (`∃ x, x ∉ D₂`, `D₁.Nonempty`),
-     together with exact refutations showing those hypotheses are sharp when `D₂ = Set.univ` or
-     `D₁ = ∅`.
-   - Extraction of antitheorems and theorems by relative sum
-     (`relSum_validSetAlg_eq_antitheoremSet_union_theoremSet`,
+   - Four-way TFAE characterizations for arbitrary finitary valuation semantics
+     (`tfae_isAntitheorem_of_eval`, `tfae_isTheorem_of_eval`, with algebraic and Strong Kleene
+     specializations `tfae_isAntitheoremAlg`, `tfae_isTheoremAlg`, `tfae_isAntitheorem`,
+     `tfae_isTheorem`) including the fresh-variable criterion under `[Infinite α]` and
+     non-triviality of designated sets (`∃ x, x ∉ D₂`, `D₁.Nonempty`), together with exact
+     refutations showing those hypotheses are sharp when `D₂ = Set.univ` or `D₁ = ∅`.
+   - Extraction of antitheorems and theorems by relative sum for arbitrary pairs of finitary logics
+     over possibly distinct truth-value types
+     (`relSum_validSet_eq_antitheoremSet_union_theoremSet_of_eval`, with specializations
+     `relSum_validSetAlg_eq_antitheoremSet_union_theoremSet`,
      `relSum_validSet_eq_antitheoremSet_union_theoremSet`) plus the unconditional reverse
      inclusion `antitheoremSet_union_theoremSet_subset_relSum` and sharpness witness
      `not_relSum_subset_antitheorem_union_theorem_of_univ`.
-2. **Converse relative sum $\mathbb{K}_3^+ \dag \mathbb{LP}^+$ (`fct:STat`, Theorem at l. 682)**:
+2. **Converse relative sum $\mathbb{K}_3^+ \dag \mathbb{LP}^+$ (Fact 6.4, Theorem 6.1)**:
    - Equality of $\mathsf{K}_3$ and $\mathsf{ST}$ antitheorems
      (`k3AntitheoremSet_eq_stAntitheoremSet`) and of $\mathsf{LP}$ and $\mathsf{ST}$ theorems
      (`lpTheoremSet_eq_stTheoremSet`).
    - Identity $\mathbb{K}_3^+ \dag \mathbb{LP}^+ = \mathbb{K}_3^a \cup \mathbb{LP}^t =
      \mathbb{ST}^a \cup \mathbb{ST}^t$ (`relSum_k3ValidSet_lpValidSet_eq`) and separation from
      $\mathbb{TS}^+$ (`relSum_k3ValidSet_lpValidSet_ne_tsValidSet`).
-3. **Converse relative product $\mathbb{LP}^+ \mid \mathbb{K}_3^+$ (Fact at l. 708, Theorem at
-   l. 717)**:
+3. **Converse relative product $\mathbb{LP}^+ \mid \mathbb{K}_3^+$ (Fact 6.5, Theorem 6.2)**:
    - Over the full language $\mathcal{L}$ containing $\lambda$, $\mathbb{LP}^+ \mid \mathbb{K}_3^+
      = \mathcal{P}(\mathcal{L}) \times \mathcal{P}(\mathcal{L}) \neq \mathbb{ST}^+$
      (`relProd_lpValidSet_k3ValidSet_eq_univ`, `stValidSet_ne_relProd_lp_k3`).
@@ -53,14 +55,17 @@ relational-product characterization of $\mathbb{ST}^+$:
 
 - `Papers.arxiv_2401_03436.isAntitheorem_iff_forall_valid`,
   `Papers.arxiv_2401_03436.isAntitheorem_iff_forall_valid_singleton`,
+  `Papers.arxiv_2401_03436.tfae_isAntitheorem_of_eval`,
   `Papers.arxiv_2401_03436.tfae_isAntitheoremAlg`,
-  `Papers.arxiv_2401_03436.tfae_isAntitheorem`: general and Strong Kleene antitheorem
+  `Papers.arxiv_2401_03436.tfae_isAntitheorem`: general, algebraic, and Strong Kleene antitheorem
   equivalences.
 - `Papers.arxiv_2401_03436.isTheorem_iff_forall_valid`,
   `Papers.arxiv_2401_03436.isTheorem_iff_forall_valid_singleton`,
-  `Papers.arxiv_2401_03436.tfae_isTheoremAlg`, `Papers.arxiv_2401_03436.tfae_isTheorem`: general
-  and Strong Kleene theorem equivalences.
+  `Papers.arxiv_2401_03436.tfae_isTheorem_of_eval`,
+  `Papers.arxiv_2401_03436.tfae_isTheoremAlg`, `Papers.arxiv_2401_03436.tfae_isTheorem`: general,
+  algebraic, and Strong Kleene theorem equivalences.
 - `Papers.arxiv_2401_03436.antitheoremSet_union_theoremSet_subset_relSum`,
+  `Papers.arxiv_2401_03436.relSum_validSet_eq_antitheoremSet_union_theoremSet_of_eval`,
   `Papers.arxiv_2401_03436.relSum_validSetAlg_eq_antitheoremSet_union_theoremSet`,
   `Papers.arxiv_2401_03436.relSum_validSet_eq_antitheoremSet_union_theoremSet`: extraction of
   antitheorems and theorems by relative sum, plus sharpness counterexamples
@@ -80,25 +85,27 @@ relational-product characterization of $\mathbb{ST}^+$:
 
 ## Source correspondence
 
-All anchors refer to `STTS.tex` (Section 6, `\label{sec:converse}`,
-ll. 583–755):
+All anchors refer to `STTS.tex` (Section 6, ll. 583–755):
 
-- Fact (`\label{fct:ath}`, ll. 607–616): `isAntitheorem_iff_forall_valid`,
-  `isAntitheorem_iff_forall_valid_singleton`, `tfae_isAntitheoremAlg`, `tfae_isAntitheorem`.
-- Fact (`\label{fct:th}`, ll. 630–639): `isTheorem_iff_forall_valid`,
-  `isTheorem_iff_forall_valid_singleton`, `tfae_isTheoremAlg`, `tfae_isTheorem`.
-- Fact (`\label{fct:sumat}`, ll. 657–662): `antitheoremSet_union_theoremSet_subset_relSum`,
+- Fact 6.1 (ll. 607–616): `isAntitheorem_iff_forall_valid`,
+  `isAntitheorem_iff_forall_valid_singleton`, `tfae_isAntitheorem_of_eval`,
+  `tfae_isAntitheoremAlg`, `tfae_isAntitheorem`.
+- Fact 6.2 (ll. 630–639): `isTheorem_iff_forall_valid`,
+  `isTheorem_iff_forall_valid_singleton`, `tfae_isTheorem_of_eval`,
+  `tfae_isTheoremAlg`, `tfae_isTheorem`.
+- Fact 6.3 (ll. 657–662): `antitheoremSet_union_theoremSet_subset_relSum`,
+  `relSum_validSet_eq_antitheoremSet_union_theoremSet_of_eval`,
   `relSum_validSetAlg_eq_antitheoremSet_union_theoremSet`,
   `relSum_validSet_eq_antitheoremSet_union_theoremSet`.
-- Fact (`\label{fct:STat}`, ll. 672–674): `k3AntitheoremSet_eq_stAntitheoremSet`,
+- Fact 6.4 (ll. 672–674): `k3AntitheoremSet_eq_stAntitheoremSet`,
   `lpTheoremSet_eq_stTheoremSet`.
-- Theorem (ll. 682–684) and separation witness (l. 700): `relSum_k3ValidSet_lpValidSet_eq`,
+- Theorem 6.1 (ll. 682–684) and separation witness (l. 700): `relSum_k3ValidSet_lpValidSet_eq`,
   `relSum_k3ValidSet_lpValidSet_ne_tsValidSet`.
-- Fact (ll. 708–710): `relProd_lpValidSet_k3ValidSet_eq_univ`, `stValidSet_ne_relProd_lp_k3`.
-- Theorem (ll. 717–722): `stMinusValidSet_eq_relProd_lp_k3`.
+- Fact 6.5 (ll. 708–710): `relProd_lpValidSet_k3ValidSet_eq_univ`, `stValidSet_ne_relProd_lp_k3`.
+- Theorem 6.2 (ll. 717–722): `stMinusValidSet_eq_relProd_lp_k3`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_03436
 
@@ -185,10 +192,13 @@ theorem isTheorem_iff_forall_valid_singleton
     have hsat := (valid_iff eval D₁ D₂ {φ₀} Δ).mp (h φ₀) v
     exact (satisfies_iff eval D₁ D₂ v {φ₀} Δ).mp hsat (by simpa using hφ₀ v)
 
+end Unconditional
+
 /-- Unconditional reverse inclusion for relative sum: `L₁ᵃ ∪ L₂ᵗ ⊆ L₁⁺ † L₂⁺`. -/
 theorem antitheoremSet_union_theoremSet_subset_relSum
-    (eval₁ : (α → Val) → F → Val) (D1₁ D1₂ : Set Val)
-    (eval₂ : (α → Val) → F → Val) (D2₁ D2₂ : Set Val) :
+    {F Val₁ Val₂ α₁ α₂ : Type*}
+    (eval₁ : (α₁ → Val₁) → F → Val₁) (D1₁ D1₂ : Set Val₁)
+    (eval₂ : (α₂ → Val₂) → F → Val₂) (D2₁ D2₂ : Set Val₂) :
     antitheoremSet eval₁ D1₁ D1₂ ∪ theoremSet eval₂ D2₁ D2₂ ⊆
       relSum (singletonInferences F) (validSet eval₁ D1₁ D1₂) (validSet eval₂ D2₁ D2₂) := by
   rintro ⟨Γ, Δ⟩ (h | h) <;> rw [mem_relSum_iff] <;> intro Θ hΘ
@@ -203,7 +213,149 @@ theorem antitheoremSet_union_theoremSet_subset_relSum
     exact valid_singleton_of_isTheorem eval₂ D2₁ D2₂
       ((mem_theoremSet_iff_isTheorem eval₂ D2₁ D2₂ Γ Δ).mp h) φ
 
-end Unconditional
+section FinitaryConsequence
+
+/-- Under an infinite supply of propositional variables and `∃ x : Val, x ∉ D₂`, the four
+characterizations of antitheorems (`IsAntitheorem`, universal validity against all sets, universal
+validity against single formulas, and validity against a fresh propositional variable) are
+equivalent for any finitary valuation semantics `(var, vars, eval)`. -/
+theorem tfae_isAntitheorem_of_eval {F Val α : Type*} [Infinite α]
+    (var : α → F) (vars : F → Finset α)
+    (eval : (α → Val) → F → Val)
+    (heval_var : ∀ (v : α → Val) (p : α), eval v (var p) = v p)
+    (heval_eq : ∀ (φ : F) (v₁ v₂ : α → Val),
+      (∀ q ∈ vars φ, v₁ q = v₂ q) → eval v₁ φ = eval v₂ φ)
+    (D₁ D₂ : Set Val) (hD₂ : ∃ x : Val, x ∉ D₂) (Γ : Finset F) :
+    List.TFAE [
+      IsAntitheorem eval D₁ D₂ Γ,
+      ∀ Δ : Finset F, valid eval D₁ D₂ Γ Δ,
+      ∀ φ : F, valid eval D₁ D₂ Γ {φ},
+      ∃ p : α, (∀ γ ∈ Γ, p ∉ vars γ) ∧ valid eval D₁ D₂ Γ {var p}
+    ] := by
+  classical
+  tfae_have 1 → 2 := fun h ↦ (isAntitheorem_iff_forall_valid _ _ _ _).mp h
+  tfae_have 2 → 3 := fun h φ ↦ h {φ}
+  tfae_have 3 → 4 := by
+    intro h
+    obtain ⟨p, hp⟩ := Infinite.exists_notMem_finset (Γ.biUnion vars)
+    refine ⟨p, fun γ hγ hmem ↦ hp (Finset.mem_biUnion.mpr ⟨γ, hγ, hmem⟩), h (var p)⟩
+  tfae_have 4 → 1 := by
+    rintro ⟨p, hp, hval⟩
+    obtain ⟨x₀, hx₀⟩ := hD₂
+    by_contra hnot
+    rw [isAntitheorem_iff, valid_iff] at hnot
+    push Not at hnot
+    obtain ⟨v, hv⟩ := hnot
+    rw [satisfies_iff] at hv
+    push Not at hv
+    obtain ⟨hvΓ, _⟩ := hv
+    let v' : α → Val := fun q ↦ if q = p then x₀ else v q
+    have hv'Γ : ∀ γ ∈ Γ, eval v' γ ∈ D₁ := by
+      intro γ hγ
+      have heq : eval v' γ = eval v γ := by
+        apply heval_eq
+        intro q hq
+        have hqp : q ≠ p := fun hqp ↦ hp γ hγ (hqp ▸ hq)
+        simp [v', hqp]
+      rw [heq]
+      exact hvΓ γ hγ
+    have hsat := (valid_iff eval D₁ D₂ Γ {var p}).mp hval v'
+    obtain ⟨δ, hδ, hδD⟩ := (satisfies_iff eval D₁ D₂ v' Γ {var p}).mp hsat hv'Γ
+    rw [Finset.mem_singleton] at hδ
+    subst hδ
+    rw [heval_var] at hδD
+    simp [v', hx₀] at hδD
+  tfae_finish
+
+/-- Under an infinite supply of propositional variables and `D₁.Nonempty`, the four
+characterizations of theorems (`IsTheorem`, universal validity from all sets, universal validity
+from single formulas, and validity from a fresh propositional variable) are equivalent for any
+finitary valuation semantics `(var, vars, eval)`. -/
+theorem tfae_isTheorem_of_eval {F Val α : Type*} [Infinite α]
+    (var : α → F) (vars : F → Finset α)
+    (eval : (α → Val) → F → Val)
+    (heval_var : ∀ (v : α → Val) (p : α), eval v (var p) = v p)
+    (heval_eq : ∀ (φ : F) (v₁ v₂ : α → Val),
+      (∀ q ∈ vars φ, v₁ q = v₂ q) → eval v₁ φ = eval v₂ φ)
+    (D₁ D₂ : Set Val) (hD₁ : D₁.Nonempty) (Δ : Finset F) :
+    List.TFAE [
+      IsTheorem eval D₁ D₂ Δ,
+      ∀ Γ : Finset F, valid eval D₁ D₂ Γ Δ,
+      ∀ φ : F, valid eval D₁ D₂ {φ} Δ,
+      ∃ p : α, (∀ δ ∈ Δ, p ∉ vars δ) ∧ valid eval D₁ D₂ {var p} Δ
+    ] := by
+  classical
+  tfae_have 1 → 2 := fun h ↦ (isTheorem_iff_forall_valid _ _ _ _).mp h
+  tfae_have 2 → 3 := fun h φ ↦ h {φ}
+  tfae_have 3 → 4 := by
+    intro h
+    obtain ⟨p, hp⟩ := Infinite.exists_notMem_finset (Δ.biUnion vars)
+    refine ⟨p, fun δ hδ hmem ↦ hp (Finset.mem_biUnion.mpr ⟨δ, hδ, hmem⟩), h (var p)⟩
+  tfae_have 4 → 1 := by
+    rintro ⟨p, hp, hval⟩
+    obtain ⟨x₀, hx₀⟩ := hD₁
+    by_contra hnot
+    rw [isTheorem_iff, valid_iff] at hnot
+    push Not at hnot
+    obtain ⟨v, hv⟩ := hnot
+    rw [satisfies_iff] at hv
+    push Not at hv
+    obtain ⟨_, hvΔ⟩ := hv
+    let v' : α → Val := fun q ↦ if q = p then x₀ else v q
+    have hv'p : ∀ φ ∈ ({var p} : Finset F), eval v' φ ∈ D₁ := by
+      intro φ hφ
+      rw [Finset.mem_singleton.mp hφ, heval_var]
+      simpa [v'] using hx₀
+    have hsat := (valid_iff eval D₁ D₂ {var p} Δ).mp hval v'
+    obtain ⟨δ, hδ, hδD⟩ := (satisfies_iff eval D₁ D₂ v' {var p} Δ).mp hsat hv'p
+    have heq : eval v' δ = eval v δ := by
+      apply heval_eq
+      intro q hq
+      have hqp : q ≠ p := fun hqp ↦ hp δ hδ (hqp ▸ hq)
+      simp [v', hqp]
+    rw [heq] at hδD
+    exact hvΔ δ hδ hδD
+  tfae_finish
+
+/-- Over an infinite supply of propositional variables, when `D1₂ ≠ Set.univ` and
+`D2₁.Nonempty`, the relative sum of any two finitary logics `(eval₁, D1₁, D1₂)` and
+`(eval₂, D2₁, D2₂)` (over possibly distinct truth-value types `Val₁` and `Val₂`) extracts the
+antitheorems of the first and the theorems of the second: `L₁⁺ † L₂⁺ = L₁ᵃ ∪ L₂ᵗ`. -/
+theorem relSum_validSet_eq_antitheoremSet_union_theoremSet_of_eval
+    {F Val₁ Val₂ α : Type*} [Infinite α]
+    (var : α → F) (vars : F → Finset α)
+    (eval₁ : (α → Val₁) → F → Val₁)
+    (heval₁_var : ∀ (v : α → Val₁) (p : α), eval₁ v (var p) = v p)
+    (heval₁_eq : ∀ (φ : F) (v₁ v₂ : α → Val₁),
+      (∀ q ∈ vars φ, v₁ q = v₂ q) → eval₁ v₁ φ = eval₁ v₂ φ)
+    (D1₁ D1₂ : Set Val₁) (hD1₂ : ∃ x : Val₁, x ∉ D1₂)
+    (eval₂ : (α → Val₂) → F → Val₂)
+    (heval₂_var : ∀ (v : α → Val₂) (p : α), eval₂ v (var p) = v p)
+    (heval₂_eq : ∀ (φ : F) (v₁ v₂ : α → Val₂),
+      (∀ q ∈ vars φ, v₁ q = v₂ q) → eval₂ v₁ φ = eval₂ v₂ φ)
+    (D2₁ D2₂ : Set Val₂) (hD2₁ : D2₁.Nonempty) :
+    relSum (singletonInferences F) (validSet eval₁ D1₁ D1₂) (validSet eval₂ D2₁ D2₂) =
+      antitheoremSet eval₁ D1₁ D1₂ ∪ theoremSet eval₂ D2₁ D2₂ := by
+  classical
+  apply Set.Subset.antisymm
+  · rintro ⟨Γ, Δ⟩ hrel
+    rw [mem_relSum_iff] at hrel
+    obtain ⟨p, hp⟩ := Infinite.exists_notMem_finset ((Γ ∪ Δ).biUnion vars)
+    simp only [Finset.mem_biUnion, Finset.mem_union, not_exists, not_and] at hp
+    rcases hrel {var p} (singleton_mem_singletonInferences (var p)) with h₁ | h₂
+    · left
+      rw [mem_antitheoremSet_iff_isAntitheorem]
+      have htfae :=
+        (tfae_isAntitheorem_of_eval var vars eval₁ heval₁_var heval₁_eq D1₁ D1₂ hD1₂ Γ).out 4 1
+      exact htfae.mp ⟨p, fun γ hγ hmem ↦ hp γ (Or.inl hγ) hmem, (mem_validSet_iff _ _ _ _ _).mp h₁⟩
+    · right
+      rw [mem_theoremSet_iff_isTheorem]
+      have htfae :=
+        (tfae_isTheorem_of_eval var vars eval₂ heval₂_var heval₂_eq D2₁ D2₂ hD2₁ Δ).out 4 1
+      exact htfae.mp ⟨p, fun δ hδ hmem ↦ hp δ (Or.inr hδ) hmem, (mem_validSet_iff _ _ _ _ _).mp h₂⟩
+  · exact antitheoremSet_union_theoremSet_subset_relSum _ _ _ _ _ _
+
+end FinitaryConsequence
 
 section AlgebraicLanguage
 variable {L α : Type*} [BoundedInvolutionLattice L] (lamVal : L) (D₁ D₂ : Set L)
@@ -220,40 +372,10 @@ theorem tfae_isAntitheoremAlg [Infinite α] [DecidableEq α] (hD₂ : ∃ x : L,
       ∀ φ : SKFormula α, valid (SKFormula.evalAlg lamVal) D₁ D₂ Γ {φ},
       ∃ p : α, (∀ γ ∈ Γ, p ∉ γ.vars) ∧
         valid (SKFormula.evalAlg lamVal) D₁ D₂ Γ {.var p}
-    ] := by
-  tfae_have 1 → 2 := fun h ↦ (isAntitheorem_iff_forall_valid _ _ _ _).mp h
-  tfae_have 2 → 3 := fun h φ ↦ h {φ}
-  tfae_have 3 → 4 := by
-    intro h
-    obtain ⟨p, hp⟩ := exists_var_notMem_skVars Γ
-    refine ⟨p, fun γ hγ hmem ↦ hp ((Finset.mem_skVars_iff Γ p).mpr ⟨γ, hγ, hmem⟩), h (.var p)⟩
-  tfae_have 4 → 1 := by
-    rintro ⟨p, hp, hval⟩
-    obtain ⟨x₀, hx₀⟩ := hD₂
-    by_contra hnot
-    rw [isAntitheorem_iff, valid_iff] at hnot
-    push Not at hnot
-    obtain ⟨v, hv⟩ := hnot
-    rw [satisfies_iff] at hv
-    push Not at hv
-    obtain ⟨hvΓ, _⟩ := hv
-    let v' : α → L := fun q ↦ if q = p then x₀ else v q
-    have hv'Γ : ∀ γ ∈ Γ, γ.evalAlg lamVal v' ∈ D₁ := by
-      intro γ hγ
-      have heq : γ.evalAlg lamVal v' = γ.evalAlg lamVal v := by
-        apply SKFormula.evalAlg_eq_of_eqOn_vars
-        intro q hq
-        have hqp : q ≠ p := fun hqp ↦ hp γ hγ (hqp ▸ hq)
-        simp [v', hqp]
-      rw [heq]
-      exact hvΓ γ hγ
-    have hsat := (valid_iff (SKFormula.evalAlg lamVal) D₁ D₂ Γ {.var p}).mp hval v'
-    obtain ⟨δ, hδ, hδD⟩ :=
-      (satisfies_iff (SKFormula.evalAlg lamVal) D₁ D₂ v' Γ {.var p}).mp hsat hv'Γ
-    rw [Finset.mem_singleton] at hδ
-    subst hδ
-    simp [v', hx₀] at hδD
-  tfae_finish
+    ] :=
+  tfae_isAntitheorem_of_eval SKFormula.var SKFormula.vars (SKFormula.evalAlg lamVal)
+    (fun _ _ ↦ SKFormula.evalAlg_var _ _ _)
+    (fun _ _ _ h ↦ SKFormula.evalAlg_eq_of_eqOn_vars lamVal h) D₁ D₂ hD₂ Γ
 
 /-- Under an infinite supply of propositional variables and `D₁.Nonempty`, the four
 characterizations of theorems (`IsTheorem`, universal validity from all sets, universal validity
@@ -267,39 +389,10 @@ theorem tfae_isTheoremAlg [Infinite α] [DecidableEq α] (hD₁ : D₁.Nonempty)
       ∀ φ : SKFormula α, valid (SKFormula.evalAlg lamVal) D₁ D₂ {φ} Δ,
       ∃ p : α, (∀ δ ∈ Δ, p ∉ δ.vars) ∧
         valid (SKFormula.evalAlg lamVal) D₁ D₂ {.var p} Δ
-    ] := by
-  tfae_have 1 → 2 := fun h ↦ (isTheorem_iff_forall_valid _ _ _ _).mp h
-  tfae_have 2 → 3 := fun h φ ↦ h {φ}
-  tfae_have 3 → 4 := by
-    intro h
-    obtain ⟨p, hp⟩ := exists_var_notMem_skVars Δ
-    refine ⟨p, fun δ hδ hmem ↦ hp ((Finset.mem_skVars_iff Δ p).mpr ⟨δ, hδ, hmem⟩), h (.var p)⟩
-  tfae_have 4 → 1 := by
-    rintro ⟨p, hp, hval⟩
-    obtain ⟨x₀, hx₀⟩ := hD₁
-    by_contra hnot
-    rw [isTheorem_iff, valid_iff] at hnot
-    push Not at hnot
-    obtain ⟨v, hv⟩ := hnot
-    rw [satisfies_iff] at hv
-    push Not at hv
-    obtain ⟨_, hvΔ⟩ := hv
-    let v' : α → L := fun q ↦ if q = p then x₀ else v q
-    have hv'p : ∀ φ ∈ ({.var p} : Finset (SKFormula α)), φ.evalAlg lamVal v' ∈ D₁ := by
-      intro φ hφ
-      rw [Finset.mem_singleton.mp hφ]
-      simpa [v'] using hx₀
-    have hsat := (valid_iff (SKFormula.evalAlg lamVal) D₁ D₂ {.var p} Δ).mp hval v'
-    obtain ⟨δ, hδ, hδD⟩ :=
-      (satisfies_iff (SKFormula.evalAlg lamVal) D₁ D₂ v' {.var p} Δ).mp hsat hv'p
-    have heq : δ.evalAlg lamVal v' = δ.evalAlg lamVal v := by
-      apply SKFormula.evalAlg_eq_of_eqOn_vars
-      intro q hq
-      have hqp : q ≠ p := fun hqp ↦ hp δ hδ (hqp ▸ hq)
-      simp [v', hqp]
-    rw [heq] at hδD
-    exact hvΔ δ hδ hδD
-  tfae_finish
+    ] :=
+  tfae_isTheorem_of_eval SKFormula.var SKFormula.vars (SKFormula.evalAlg lamVal)
+    (fun _ _ ↦ SKFormula.evalAlg_var _ _ _)
+    (fun _ _ _ h ↦ SKFormula.evalAlg_eq_of_eqOn_vars lamVal h) D₁ D₂ hD₁ Δ
 
 /-- Over an infinite supply of propositional variables, when `D1₂ ≠ Set.univ` and
 `D2₁.Nonempty`, the relative sum of two algebraic logics extracts the antitheorems of the first
@@ -313,23 +406,12 @@ theorem relSum_validSetAlg_eq_antitheoremSet_union_theoremSet [Infinite α]
       antitheoremSet (SKFormula.evalAlg lamVal₁) D1₁ D1₂ ∪
         theoremSet (SKFormula.evalAlg lamVal₂) D2₁ D2₂ := by
   classical
-  apply Set.Subset.antisymm
-  · rintro ⟨Γ, Δ⟩ hrel
-    rw [mem_relSum_iff] at hrel
-    obtain ⟨p, hp⟩ := exists_var_notMem_skVars (Γ ∪ Δ)
-    rw [Finset.skVars_union, Finset.mem_union, not_or] at hp
-    rcases hrel {.var p} (singleton_mem_singletonInferences (SKFormula.var p)) with h₁ | h₂
-    · left
-      rw [mem_antitheoremSet_iff_isAntitheorem]
-      have htfae := (tfae_isAntitheoremAlg lamVal₁ D1₁ D1₂ hD1₂ Γ).out 4 1
-      refine htfae.mp ⟨p, fun γ hγ hmem ↦ ?_, (mem_validSet_iff _ _ _ _ _).mp h₁⟩
-      exact hp.1 ((Finset.mem_skVars_iff Γ p).mpr ⟨γ, hγ, hmem⟩)
-    · right
-      rw [mem_theoremSet_iff_isTheorem]
-      have htfae := (tfae_isTheoremAlg lamVal₂ D2₁ D2₂ hD2₁ Δ).out 4 1
-      refine htfae.mp ⟨p, fun δ hδ hmem ↦ ?_, (mem_validSet_iff _ _ _ _ _).mp h₂⟩
-      exact hp.2 ((Finset.mem_skVars_iff Δ p).mpr ⟨δ, hδ, hmem⟩)
-  · exact antitheoremSet_union_theoremSet_subset_relSum _ _ _ _ _ _
+  exact relSum_validSet_eq_antitheoremSet_union_theoremSet_of_eval
+    SKFormula.var SKFormula.vars
+    (SKFormula.evalAlg lamVal₁) (fun _ _ ↦ SKFormula.evalAlg_var _ _ _)
+    (fun _ _ _ h ↦ SKFormula.evalAlg_eq_of_eqOn_vars lamVal₁ h) D1₁ D1₂ hD1₂
+    (SKFormula.evalAlg lamVal₂) (fun _ _ ↦ SKFormula.evalAlg_var _ _ _)
+    (fun _ _ _ h ↦ SKFormula.evalAlg_eq_of_eqOn_vars lamVal₂ h) D2₁ D2₂ hD2₁
 
 end AlgebraicLanguage
 
@@ -633,21 +715,21 @@ theorem stValidSet_ne_relProd_lp_k3 (α : Type*) :
 private lemma eval_ne_mid_of_vars_ne_mid {α : Type*} [DecidableEq α] {v : α → KleeneThreeChain}
     (φ : SKMinusFormula α) (hv : ∀ p ∈ φ.vars, v p ≠ .mid) : φ.eval v ≠ .mid := by
   induction φ with
-  | var p => exact hv p (by simp)
+  | var p => simpa using hv p (by simp)
   | top => simp
   | bot => simp
   | neg φ ih =>
     simpa [SKMinusFormula.eval_neg, kleeneThreeChain_inv_eq_mid_iff] using
       ih (fun p hp ↦ hv p (by simpa using hp))
   | or φ ψ ihφ ihψ =>
-    have hφ := ihφ (fun p hp ↦ hv p (Finset.mem_union_left _ hp))
-    have hψ := ihψ (fun p hp ↦ hv p (Finset.mem_union_right _ hp))
+    have hφ := ihφ (fun p hp ↦ hv p (by simp [hp]))
+    have hψ := ihψ (fun p hp ↦ hv p (by simp [hp]))
     simp only [SKMinusFormula.eval_or]
     cases h1 : φ.eval v <;> cases h2 : ψ.eval v <;>
       first | exact absurd h1 hφ | exact absurd h2 hψ | decide
   | and φ ψ ihφ ihψ =>
-    have hφ := ihφ (fun p hp ↦ hv p (Finset.mem_union_left _ hp))
-    have hψ := ihψ (fun p hp ↦ hv p (Finset.mem_union_right _ hp))
+    have hφ := ihφ (fun p hp ↦ hv p (by simp [hp]))
+    have hψ := ihψ (fun p hp ↦ hv p (by simp [hp]))
     simp only [SKMinusFormula.eval_and]
     cases h1 : φ.eval v <;> cases h2 : ψ.eval v <;>
       first | exact absurd h1 hφ | exact absurd h2 hψ | decide
@@ -656,9 +738,11 @@ private lemma eval_eq_of_sharpening {α : Type*} {v₁ v₂ : α → KleeneThree
     (φ : SKMinusFormula α) (hsharp : ∀ p : α, v₁ p ≠ .mid → v₂ p = v₁ p)
     (hφ : φ.eval v₁ ≠ .mid) : φ.eval v₂ = φ.eval v₁ := by
   induction φ with
-  | var p => exact hsharp p hφ
-  | top => rfl
-  | bot => rfl
+  | var p =>
+    simp only [SKMinusFormula.eval_var] at hφ ⊢
+    exact hsharp p hφ
+  | top => simp
+  | bot => simp
   | neg φ ih =>
     have hφ' : φ.eval v₁ ≠ .mid := by
       simpa [SKMinusFormula.eval_neg, kleeneThreeChain_inv_eq_mid_iff] using hφ

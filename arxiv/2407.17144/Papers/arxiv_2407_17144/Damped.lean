@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Classical $C^2$ theory of damped harmonic oscillators with sinusoidal forcing: damped homogeneous
 energy identity, Cauchy uniqueness, uniform exponential decay across all damping regimes, explicit
 homogeneous solutions, the exact steady-state periodic solution, asymptotic convergence,
-initial-data periodicity characterizations, and source erratum counterexamples.
+initial-data periodicity characterizations, and source discrepancy counterexamples.
 
 ## Main declarations
 
@@ -47,13 +47,13 @@ All declarations live in `namespace Papers.arxiv_2407_17144`:
 * Isaac Benson and Justin T. Webster, *Resonance and Periodic Solutions for Harmonic Oscillators
   with General Forcing*, arXiv:2407.17144 (v1), Section 2.3:
   * Damped Cauchy problem, general solution, energy identity, and uniform exponential decay across
-    all damping regimes: `\label{oscillator***}`, `\label{damped}`
+    all damping regimes: Eqs. (2.10), (2.11)
   * Steady-state periodic solution, asymptotic convergence, and initial-data compatibility:
-    `\label{thisperiodic}`, `\label{specialIC}`
+    Eqs. (2.12), (2.14)
 
 ## Formalization Notes
 
-* In `arXiv:2407.17144` (v1), Section 2.3 (`\eqref{thisperiodic}`), the printed steady-state
+* In `arXiv:2407.17144` (v1), Section 2.3 (Eq. (2.12)), the printed steady-state
   formula for `\ddot{x} + d\dot{x} + \omega_0^2 x = A_0 \cos(\omega t)` is
   `(A_0 (\omega_0^2 - \omega^2)^2 / (\omega_0^2 - \omega^2 + (\omega d)^2)) \cos(\omega t) -
   (A_0 (\omega_0^2 - \omega^2) / (\omega_0^2 - \omega^2 + (\omega d)^2)) \sin(\omega t)` instead
@@ -62,7 +62,7 @@ All declarations live in `namespace Papers.arxiv_2407_17144`:
   does not solve the damped ODE on valid positive parameters, both non-resonant
   (`\omega_0 = 2, d = 1, \omega = 1, A_0 = 1`) and resonant (`\omega_0 = 1, d = 1, \omega = 1,
   A_0 = 1`).
-* In `arXiv:2407.17144` (v1), Section 2.3 (`\eqref{specialIC}`), the compatibility condition for
+* In `arXiv:2407.17144` (v1), Section 2.3 (Eq. (2.14)), the compatibility condition for
   selecting the purely periodic solution from `x = x_h + x_p` is written as `x_h(0) = -x_p(0)`
   and `\dot{x}_h(0) = -\dot{x}_p(0)` rather than `x_h(0) = 0` and `\dot{x}_h(0) = 0` (i.e.,
   `x(0) = x_p(0)` and `\dot{x}(0) = \dot{x}_p(0)`). Choosing `x_h(0) = -x_p(0)` and
@@ -128,7 +128,7 @@ private lemma eq_zero_of_energy_sum_zero {ω₀ a b : ℝ} (hω₀ : ω₀ ≠ 0
     linarith [mul_nonneg (sq_nonneg ω₀) (sq_nonneg a), sq_nonneg b]
   exact sq_eq_zero_iff.mp ((mul_eq_zero.mp hz).resolve_left (pow_ne_zero 2 hω₀))
 
-/-! ### Damped harmonic oscillators, decay, steady state, and errata -/
+/-! ### Damped harmonic oscillators, decay, steady state, and counterexamples -/
 
 /-- **Damped homogeneous energy identity**: any `C^2` solution `x_h` to
 `x_h'' + d x_h' + ω₀^2 x_h = 0` satisfies
@@ -365,7 +365,8 @@ theorem exists_damped_homogeneous_solution (d ω₀ x₀ x₁ : ℝ) :
       field_simp [hδ_pos.ne']; ring
 
 /-- Exact transcription of the printed steady-state formula in the source preprint for the damped
-oscillator `x'' + d x' + ω₀^2 x = A₀ cos(ω t)` (see Module Errata). -/
+oscillator `x'' + d x' + ω₀^2 x = A₀ cos(ω t)` (see Formalization Notes). -/
+@[nolint defsWithUnderscore]
 noncomputable def dampedSteadyStatePaperFormula (ω₀ d ω A₀ t : ℝ) : ℝ :=
   (A₀ * (ω₀ ^ 2 - ω ^ 2) ^ 2 / (ω₀ ^ 2 - ω ^ 2 + (ω * d) ^ 2)) * Real.cos (ω * t) -
     (A₀ * (ω₀ ^ 2 - ω ^ 2) / (ω₀ ^ 2 - ω ^ 2 + (ω * d) ^ 2)) * Real.sin (ω * t)
@@ -418,6 +419,7 @@ theorem not_damped_ode_dampedSteadyStatePaperFormula_resonant :
 
 /-- Exact repaired steady-state periodic solution for the damped sinusoidally forced oscillator
 `x'' + d x' + ω₀^2 x = A₀ cos(ω t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dampedSteadyState (ω₀ d ω A₀ t : ℝ) : ℝ :=
   (A₀ * (ω₀ ^ 2 - ω ^ 2) / ((ω₀ ^ 2 - ω ^ 2) ^ 2 + (ω * d) ^ 2)) * Real.cos (ω * t) +
     (A₀ * ω * d / ((ω₀ ^ 2 - ω ^ 2) ^ 2 + (ω * d) ^ 2)) * Real.sin (ω * t)
@@ -618,7 +620,7 @@ theorem periodic_on_nonneg_damped_solution_iff {x : ℝ → ℝ} {d ω₀ ω A�
 `ω = 1`, `A₀ = 1`, setting the transient `x_h` in `x = x_h + x_p` to `x_h 0 = -x_p 0` and
 `deriv x_h 0 = -deriv x_p 0` gives `x 0 = 0` and `deriv x 0 = 0`; any `C^2` solution `x` to
 `x'' + x' + x = cos t` with those initial conditions fails to be positively periodic because
-`deriv (dampedSteadyState 1 1 1 1) 0 = 1 ≠ 0` (see Module Errata). -/
+`deriv (dampedSteadyState 1 1 1 1) 0 = 1 ≠ 0` (see Formalization Notes). -/
 theorem not_isPosPeriodic_damped_solution_of_neg_steadyState_transient {x : ℝ → ℝ}
     (hx : ContDiff ℝ 2 x) (hode : ∀ t, deriv (deriv x) t + deriv x t + x t = Real.cos t)
     (h0 : x 0 = 0) (h1 : deriv x 0 = 0) : ¬ Function.IsPosPeriodic x := fun hper ↦ by

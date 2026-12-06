@@ -899,7 +899,7 @@ Figure `variancedx.png`) that unweighted gradient error is minimized at the DAS 
 `L_fp = diag(0.2, 0.1)` (anti-ordered with `A`) is strictly beaten by `π/2`-rotated `L_rot` in
 `leadingTaylorGradError` (`0.0285 < 0.042`), `exactTaylorGradError` at both `-A` (`0.03265875 <
 0.04248`) and the true Gaussian Hessian `∇² f(0)`, and unweighted `gaussianObjective` step
-variance, while strictly minimizing the curvature-weighted step variance. -/
+variance, while achieving strictly smaller curvature-weighted step variance than `L_rot`. -/
 theorem erratum_fixed_point_unweighted_error_reversal :
     let M : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 2]
     let A : Matrix (Fin 2) (Fin 2) ℝ := Mᵀ * M

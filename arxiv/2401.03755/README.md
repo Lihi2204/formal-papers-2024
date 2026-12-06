@@ -10,9 +10,12 @@ Every mathematical derivation in Sections 1, 3, and 4 of `main_arxiv_new.tex` is
 proved in `namespace Papers.arxiv_2401_03755` strictly under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiom pillars.
 Section 2 recalls prior non-weighted GMRES-LSIR bounds from Carson–Higham–Pranesh (2020), which
-are recovered here as the `D = I` specialization in `LeftQRPrecond.lean`. Section 5 consists of
-MATLAB numerical experiments and plots, and Section 6 is a prose conclusion; neither contains
-additional formal theorem statements.
+are recovered here as the `D = I` specialization in `LeftQRPrecond.lean`. In Section 3, the
+preprint's first-order asymptotics (dropping $\mathcal{O}(u_f^2)$ terms and writing $\lesssim$)
+are formalized rigorously via exact Neumann-series bounds with explicit $(1 - \|A^\dagger\|_2\|E\|_2)^{-2}$
+and $(1 + \beta)/(1 - \beta)$ factors and an abstract QR backward-error parameter $\gamma \ge 0$
+($\|E\|_F \le \gamma \|A\|_F$). Section 5 consists of MATLAB numerical experiments and plots, and
+Section 6 is a prose conclusion; neither contains additional formal theorem statements.
 
 Minor discrepancies identified in Section 4 (an omitted `1` eigenvalue in the spectrum formula of
 `M_b^{-1/2} Ã M_b^{-1/2}`, the resulting restriction needed for eq. (15) when `m > n` and
@@ -22,8 +25,6 @@ formally proved counterexamples and sharp amended theorems under standard Lean a
 
 ## Module Map
 
-- [`Papers/arxiv_2401_03755.lean`](Papers/arxiv_2401_03755/): top-level module re-exporting all
-  four components.
 - [`Papers/arxiv_2401_03755/Defs.lean`](Papers/arxiv_2401_03755/Defs.lean): Frobenius norm `frobeniusNorm`, `∞`-norm and
   2-norm condition numbers `condInfty` / `condTwo`, core paper matrices (`augmentedMatrix`,
   `leftQRPrecond`, `leftQRPrecondInv`, `errorBlockMatrix`, `weightedPinv`, `weightScaleBound`,

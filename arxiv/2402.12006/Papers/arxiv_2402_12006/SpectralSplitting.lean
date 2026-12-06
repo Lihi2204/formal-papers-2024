@@ -44,11 +44,11 @@ negative and positive spectral subspaces `Y` and `Z`, the equivalent spectral in
   orthogonal spectral projections `P` and `Q` onto `Y` and `Z`.
 * `Papers.arxiv_2402_12006.specInner`, `Papers.arxiv_2402_12006.specNorm`: spectral inner
   product `(u, v)_X` and equivalent Hilbert norm `‖u‖_X` on `Hs s`.
-* `Papers.arxiv_2402_12006.formBilin_self_eq_specNorm_sq_sub`: equation `\eqref{decomposition}`,
+* `Papers.arxiv_2402_12006.formBilin_self_eq_specNorm_sq_sub`: Eq. (7),
   `B_{s,V}(u, u) = ‖Qu‖_X² - ‖Pu‖_X²`.
-* `Papers.arxiv_2402_12006.exists_eLpNorm_le_mul_specNorm`: Sobolev embedding `\eqref{Sobolev1}`
+* `Papers.arxiv_2402_12006.exists_eLpNorm_le_mul_specNorm`: Sobolev embedding Eq. (8)
   for `p ∈ [2, 2^*_s]`.
-* `Papers.arxiv_2402_12006.eLpNorm_two_le_besselNorm`: Bessel embedding `\eqref{Sobolev2}`
+* `Papers.arxiv_2402_12006.eLpNorm_two_le_besselNorm`: Bessel embedding Eq. (9)
   `‖u‖_{L²(ℝ³)} ≤ ‖u‖_{L^{t,2}(ℝ³)}`.
 
 ## Source correspondence
@@ -57,9 +57,9 @@ negative and positive spectral subspaces `Y` and `Z`, the equivalent spectral in
   * Assumption `(H₁)` (lines 366–367): `HasSpectralGapPotential`.
   * Projections `P`, `Q` and subspaces `Y`, `Z` (lines 486–494): `negProj`, `posProj`.
   * Spectral inner product and norm (lines 500–504): `specInner`, `specNorm`.
-  * Quadratic form identity `\eqref{decomposition}` (lines 506–508):
+  * Quadratic form identity Eq. (7) (lines 506–508):
     `formBilin_self_eq_specNorm_sq_sub`.
-  * Norm equivalence and Sobolev embeddings `\eqref{Sobolev1}`–`\eqref{Sobolev2}`
+  * Norm equivalence and Sobolev embeddings Eqs. (8)–(9)
     (lines 518–527): `exists_specNorm_equiv`, `exists_eLpNorm_le_mul_specNorm`,
     `eLpNorm_two_le_besselNorm`.
 
@@ -83,7 +83,8 @@ section FormOperator
 
 /-- The symmetric quadratic form `B_{s,V}(u, v) = ∫ [(-Δ)^{s/2} u (-Δ)^{s/2} v + V u v] dx`
 on `Hs s`. -/
-@[expose] def formBilin (s : ℝ) (V : R3 → ℝ) (u v : Hs s) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def formBilin (s : ℝ) (V : R3 → ℝ) (u v : Hs s) : ℝ :=
   u.fracDirichletForm v + ∫ x : R3, V x * (u.toLp x * v.toLp x)
 
 /-- Definitional formula for `formBilin`. -/
@@ -208,6 +209,7 @@ private def formBilinMap {s : ℝ} {V : R3 → ℝ} (hV : MemLp V ⊤ volume) :
 
 /-- The bounded self-adjoint Riesz operator `formOperator s V : Hs s →L[ℝ] Hs s` representing
 `formBilin s V` when `V ∈ L^∞(ℝ³)` (defaulting to `0` otherwise). -/
+@[nolint defsWithUnderscore]
 def formOperator (s : ℝ) (V : R3 → ℝ) : Hs s →L[ℝ] Hs s := by
   classical
   exact if hV : MemLp V ⊤ volume then
@@ -239,7 +241,8 @@ theorem isSelfAdjoint_formOperator (s : ℝ) (V : R3 → ℝ) :
 
 /-- Assumption `(H₁)`: `V ∈ C⁰(ℝ³) ∩ L^∞(ℝ³)` and `0` lies in a spectral gap of `(-Δ)^s + V`,
 formulated equivalently as `0 ∉ spectrum ℝ (formOperator s V)`. -/
-@[expose] def HasSpectralGapPotential (s : ℝ) (V : R3 → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def HasSpectralGapPotential (s : ℝ) (V : R3 → ℝ) : Prop :=
   HasPotentialBounds V ∧ (0 : ℝ) ∉ spectrum ℝ (formOperator s V)
 
 /-- Definitional unfolding of `HasSpectralGapPotential`. -/
@@ -290,27 +293,33 @@ private lemma continuousOn_posIndFn {S : Set ℝ} (h0 : (0 : ℝ) ∉ S) :
   exact (continuousOn_const.sub (continuousOn_negIndFn h0)).congr heq
 
 /-- Negative spectral projection `P : Hs s →L[ℝ] Hs s` onto `Y = ℰ(0^-) X`. -/
-@[expose] def negProj (s : ℝ) (V : R3 → ℝ) : Hs s →L[ℝ] Hs s :=
+@[expose, nolint defsWithUnderscore]
+def negProj (s : ℝ) (V : R3 → ℝ) : Hs s →L[ℝ] Hs s :=
   cfc (Set.indicator (Iio (0 : ℝ)) (fun _ ↦ (1 : ℝ))) (formOperator s V)
 
 /-- Positive spectral projection `Q : Hs s →L[ℝ] Hs s` onto `Z = [id - ℰ(0)] X`. -/
-@[expose] def posProj (s : ℝ) (V : R3 → ℝ) : Hs s →L[ℝ] Hs s :=
+@[expose, nolint defsWithUnderscore]
+def posProj (s : ℝ) (V : R3 → ℝ) : Hs s →L[ℝ] Hs s :=
   cfc (Set.indicator (Ioi (0 : ℝ)) (fun _ ↦ (1 : ℝ))) (formOperator s V)
 
 /-- Modulus operator `|L| : Hs s →L[ℝ] Hs s` via the continuous functional calculus. -/
-@[expose] def absFormOperator (s : ℝ) (V : R3 → ℝ) : Hs s →L[ℝ] Hs s :=
+@[expose, nolint defsWithUnderscore]
+def absFormOperator (s : ℝ) (V : R3 → ℝ) : Hs s →L[ℝ] Hs s :=
   cfc (fun t : ℝ ↦ |t|) (formOperator s V)
 
 /-- Square-root operator `|L|^{1/2} : Hs s →L[ℝ] Hs s` via the continuous functional calculus. -/
-@[expose] def sqrtAbsFormOperator (s : ℝ) (V : R3 → ℝ) : Hs s →L[ℝ] Hs s :=
+@[expose, nolint defsWithUnderscore]
+def sqrtAbsFormOperator (s : ℝ) (V : R3 → ℝ) : Hs s →L[ℝ] Hs s :=
   cfc (fun t : ℝ ↦ Real.sqrt |t|) (formOperator s V)
 
 /-- The spectral inner product `(u, v)_X = (|L|^{1/2} u, |L|^{1/2} v)` on `Hs s`. -/
-@[expose] def specInner (s : ℝ) (V : R3 → ℝ) (u v : Hs s) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def specInner (s : ℝ) (V : R3 → ℝ) (u v : Hs s) : ℝ :=
   ⟪sqrtAbsFormOperator s V u, sqrtAbsFormOperator s V v⟫_ℝ
 
 /-- The spectral norm `‖u‖_X = ‖|L|^{1/2} u‖` on `Hs s`. -/
-@[expose] def specNorm (s : ℝ) (V : R3 → ℝ) (u : Hs s) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def specNorm (s : ℝ) (V : R3 → ℝ) (u : Hs s) : ℝ :=
   ‖sqrtAbsFormOperator s V u‖
 
 theorem specNorm_def (s : ℝ) (V : R3 → ℝ) (u : Hs s) :
@@ -527,7 +536,7 @@ private theorem absFormOperator_eq_sub {s : ℝ} {V : R3 → ℝ} (hV : HasSpect
   · simp [Set.indicator, hlt, not_lt.mpr hlt.le, abs_of_neg hlt]
   · simp [Set.indicator, hgt, not_lt.mpr hgt.le, abs_of_pos hgt]
 
-/-- Equation `\eqref{decomposition}`: for every `u ∈ H^s(ℝ³)`,
+/-- Eq. (7): for every `u ∈ H^s(ℝ³)`,
 `∫ [|(-Δ)^{s/2} u|² + V(x)|u|²] dx = ‖Qu‖_X² - ‖Pu‖_X²`. -/
 theorem formBilin_self_eq_specNorm_sq_sub {s : ℝ} {V : R3 → ℝ}
     (hV : HasSpectralGapPotential s V) (u : Hs s) :
@@ -605,7 +614,7 @@ theorem exists_specNorm_equiv {s : ℝ} {V : R3 → ℝ} (hV : HasSpectralGapPot
       _ ≤ (‖sqrtAbsFormOperator s V‖ + 1) * ‖u‖ :=
           mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg u)
 
-/-- Sobolev embedding `\eqref{Sobolev1}`: for `3/4 < s < 1` and `p ∈ [2, 2^*_s]`, there exists
+/-- Sobolev embedding Eq. (8): for `3/4 < s < 1` and `p ∈ [2, 2^*_s]`, there exists
 `S_p > 0` such that `‖u‖_{L^p(ℝ³)} ≤ S_p ‖u‖_X`. -/
 theorem exists_eLpNorm_le_mul_specNorm {s : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1)
     {V : R3 → ℝ} (hV : HasSpectralGapPotential s V) {p : ℝ} (hp₂ : 2 ≤ p)
@@ -630,27 +639,29 @@ theorem exists_eLpNorm_le_mul_specNorm {s : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s 
     _ ≤ C * (specNorm s V u / c₁) := mul_le_mul_of_nonneg_left h2 hC_pos.le
     _ = (C / c₁) * specNorm s V u := by ring
 
-/-- Bessel space embedding `\eqref{Sobolev2}`: for `0 ≤ t`,
+/-- Bessel space embedding Eq. (9): for `0 ≤ t`,
 `‖u‖_{L²(ℝ³)} ≤ ‖u‖_{L^{t,2}(ℝ³)}`. -/
 theorem eLpNorm_two_le_besselNorm {t : ℝ} (ht : 0 ≤ t) (u : Lt2 t) :
     (eLpNorm u.toLp 2 volume).toReal ≤ besselNorm u := by
-  have hinc := BesselPotentialSpace.norm_inclusion_apply_le ht u.toBessel
-  have h0_toLp : (BesselPotentialSpace.inclusion ht u.toBessel).toLp =
-      Complex.ofRealCLM.compLp u.toLp := by
-    have hd := (BesselPotentialSpace.inclusion ht u.toBessel).bessel_toDistr_eq_toLp
+  have hinc := BesselPotentialSpace.norm_inclusion_apply_le ht (besselRescale u).toBessel
+  have h0_toLp : (BesselPotentialSpace.inclusion ht (besselRescale u).toBessel).toLp =
+      Complex.ofRealCLM.compLp (besselRescale u).toLp := by
+    have hd := (BesselPotentialSpace.inclusion ht (besselRescale u).toBessel).bessel_toDistr_eq_toLp
     rw [TemperedDistribution.besselPotential_zero, ContinuousLinearMap.id_apply,
       BesselPotentialSpace.toDistr_inclusion,
       PaperLib.RealFracSobolev.toDistr_toBessel] at hd
     exact LinearMap.ker_eq_bot.mp
       (Lp.ker_toTemperedDistributionCLM_eq_bot (E := R3) (F := ℂ) (μ := volume) (p := 2)) hd.symm
-  have hnorm0 : ‖BesselPotentialSpace.inclusion ht u.toBessel‖ =
+  have hnorm0 : ‖BesselPotentialSpace.inclusion ht (besselRescale u).toBessel‖ =
       (eLpNorm u.toLp 2 volume).toReal := by
     rw [← BesselPotentialSpace.norm_toLp_eq, h0_toLp, ← Lp.norm_def]
-    rw [Lp.norm_def, Lp.norm_def]
-    congr 1
-    refine eLpNorm_congr_norm_ae (Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _) ?_
-    filter_upwards [Complex.ofRealCLM.coeFn_compLp u.toLp] with x hx
-    simp [hx]
+    have hnorm_eq : ‖Complex.ofRealCLM.compLp (besselRescale u).toLp‖ = ‖u.toLp‖ := by
+      rw [← norm_besselRescaleLp u.toLp, ← besselRescale_toLp u, Lp.norm_def, Lp.norm_def]
+      congr 1
+      refine eLpNorm_congr_norm_ae (Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _) ?_
+      filter_upwards [Complex.ofRealCLM.coeFn_compLp (besselRescale u).toLp] with x hx
+      rw [hx, Complex.ofRealCLM_apply, Complex.norm_real, Real.norm_eq_abs]
+    rw [hnorm_eq, Lp.norm_def]
   rwa [hnorm0, ← besselNorm_def] at hinc
 
 end SpectralCalculus

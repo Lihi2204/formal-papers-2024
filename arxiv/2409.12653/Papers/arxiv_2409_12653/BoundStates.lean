@@ -18,12 +18,7 @@ public import Papers.arxiv_2409_12653.RadialHarmonic
 public import Papers.arxiv_2409_12653.RadialCoulomb
 public import Papers.arxiv_2409_12653.PolarChart
 
-import all Papers.arxiv_2409_12653.Operators
-import all Papers.arxiv_2409_12653.PolarCoords
-import all Papers.arxiv_2409_12653.Angular
-import all Papers.arxiv_2409_12653.RadialHarmonic
-import all Papers.arxiv_2409_12653.RadialCoulomb
-import all Papers.arxiv_2409_12653.PolarChart
+import Papers.arxiv_2409_12653.ConfluentBridge
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -60,7 +55,9 @@ pseudoharmonic oscillator (PHO), and Coulomb potential:
   `Papers.arxiv_2409_12653.dunklSchrodingerOp_phoPotential_polarEigenfun`,
   `Papers.arxiv_2409_12653.dunklSchrodingerOp_coulombPotential_polarEigenfun`.
 * `Papers.arxiv_2409_12653.harmonicEnergy_uniform_mu`,
-  `Papers.arxiv_2409_12653.coulombEnergy_uniform_mu`.
+  `Papers.arxiv_2409_12653.coulombEnergy_uniform_mu`,
+  `Papers.arxiv_2409_12653.harmonicEnergy_uniform_mu_tendsto_high_dim`,
+  `Papers.arxiv_2409_12653.tendsto_sq_mul_coulombEnergy_uniform_mu`.
 
 ## Source correspondence
 
@@ -576,7 +573,8 @@ theorem dunklSchrodingerOp_phoPotential_polarEigenfun {d : ℕ} (hd : 2 ≤ d)
     have hge := phoEffectiveL_b_ge_one d ħ mass D_e r_e ϖsq Mtotal
     have hk0 : (0 : ℝ) ≤ (kn : ℝ) := Nat.cast_nonneg kn
     linarith
-  have hU_eq : U = harmonicRadialEigenfun ħ mass Ω L_eff Mtotal E_eff d := rfl
+  have hU_eq : U = harmonicRadialEigenfun ħ mass Ω L_eff Mtotal E_eff d := by
+    ext r; exact phoRadialEigenfun_def d n ħ mass D_e r_e ϖsq Mtotal r
   have hU_cd : ContDiffAt ℝ 2 U r₀ := by
     rw [hU_eq]
     exact contDiffAt_harmonicRadialEigenfun hħ hm hΩ hr₀ hb_eff
@@ -634,6 +632,80 @@ theorem coulombEnergy_uniform_mu (d n : ℕ) (ħ mass e_charge L μ₀ : ℝ) :
         ((n : ℝ) + 2 * L + (d : ℝ) * (μ₀ + 1 / 2) - 1 / 2) ^ 2 := by
   rw [coulombEnergy_def, coulombEffN_def, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul]
+  ring
+
+/-- Uniform-Wigner-parameter high-dimensional asymptotic limit (`μ_j = μ₀` fixed as `d → ∞`,
+`main.tex:110, 526`): `harmonicEnergy d n ħ ω L (∑ _ : Fin d, μ₀) / (d ħ ω / 2) → 1 + 2 μ₀`. -/
+theorem harmonicEnergy_uniform_mu_tendsto_high_dim (n : ℕ) {ħ ω : ℝ}
+    (hħ : 0 < ħ) (hω : 0 < ω) (L μ₀ : ℝ) :
+    Filter.Tendsto
+      (fun d : ℕ ↦ harmonicEnergy d n ħ ω L (∑ _ : Fin d, μ₀) / ((d : ℝ) * ħ * ω / 2))
+      Filter.atTop (nhds (1 + 2 * μ₀)) := by
+  let c : ℝ := 4 * ((n : ℝ) + L)
+  have hev :
+      (fun d : ℕ ↦ harmonicEnergy d n ħ ω L (∑ _ : Fin d, μ₀) / ((d : ℝ) * ħ * ω / 2)) =ᶠ[atTop]
+        fun d : ℕ ↦ (1 + 2 * μ₀) + c / (d : ℝ) := by
+    filter_upwards [eventually_gt_atTop 0] with d hd
+    have hd_ne : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hd.ne'
+    rw [harmonicEnergy_uniform_mu]
+    dsimp only [c]
+    field_simp [hħ.ne', hω.ne', hd_ne]
+    ring
+  have hlim : Tendsto (fun d : ℕ ↦ (1 + 2 * μ₀) + c / (d : ℝ)) atTop
+      (nhds ((1 + 2 * μ₀) + 0)) :=
+    tendsto_const_nhds.add (tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop)
+  rw [add_zero] at hlim
+  exact hlim.congr' hev.symm
+
+/-- Uniform-Wigner-parameter high-dimensional Coulomb asymptotic limit (`μ_j = μ₀` fixed as
+`d → ∞` with `μ₀ ≠ -1 / 2`, `main.tex:110, 639-642`):
+`d² E_d → -(2 m e⁴ / ħ²) / (1 + 2 μ₀)²`. -/
+theorem tendsto_sq_mul_coulombEnergy_uniform_mu (n : ℕ) (ħ mass e_charge L : ℝ)
+    {μ₀ : ℝ} (hμ : μ₀ ≠ -1 / 2) :
+    Filter.Tendsto
+      (fun d : ℕ ↦ (d : ℝ) ^ 2 * coulombEnergy d n ħ mass e_charge L (∑ _ : Fin d, μ₀))
+      Filter.atTop (nhds (-(2 * mass * e_charge ^ 4 / ħ ^ 2) / (1 + 2 * μ₀) ^ 2)) := by
+  let c : ℝ := (n : ℝ) + 2 * L - 1 / 2
+  let α : ℝ := 1 + 2 * μ₀
+  let K : ℝ := -(2 * mass * e_charge ^ 4 / ħ ^ 2)
+  have hα : α ≠ 0 := by dsimp only [α]; intro h; apply hμ; linarith
+  have hdiv : Tendsto (fun d : ℕ ↦ 2 * c / (d : ℝ)) atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+  have hden : Tendsto (fun d : ℕ ↦ (α + 2 * c / (d : ℝ)) ^ 2) atTop (nhds ((α + 0) ^ 2)) :=
+    (tendsto_const_nhds.add hdiv).pow 2
+  have hlim : Tendsto (fun d : ℕ ↦ K / (α + 2 * c / (d : ℝ)) ^ 2) atTop
+      (nhds (K / α ^ 2)) := by
+    have hinv := (hden.inv₀ (by simpa [add_zero] using pow_ne_zero 2 hα)).const_mul K
+    simpa [add_zero, div_eq_mul_inv] using hinv.congr fun d ↦ (div_eq_mul_inv K _).symm
+  refine hlim.congr' ?_
+  obtain ⟨N, hN⟩ := exists_nat_gt (max (0 : ℝ) (-(2 * c) / α) + 1)
+  have hpos : ∀ d : ℕ, N ≤ d → 0 < (d : ℝ) ∧ α * (d : ℝ) + 2 * c ≠ 0 := by
+    intro d hd
+    have hd_gt : max (0 : ℝ) (-(2 * c) / α) + 1 < (d : ℝ) :=
+      lt_of_lt_of_le hN (Nat.cast_le.mpr hd)
+    have hd_pos : 0 < (d : ℝ) := by linarith [le_max_left (0 : ℝ) (-(2 * c) / α)]
+    refine ⟨hd_pos, ?_⟩
+    intro hzero
+    have hdeq : (d : ℝ) = -(2 * c) / α :=
+      eq_div_of_mul_eq hα (by linarith)
+    linarith [le_max_right (0 : ℝ) (-(2 * c) / α)]
+  filter_upwards [eventually_ge_atTop N] with d hd
+  obtain ⟨hd_pos, hden1⟩ := hpos d hd
+  have hd_ne : (d : ℝ) ≠ 0 := hd_pos.ne'
+  have hden2 : α + 2 * c / (d : ℝ) ≠ 0 := by
+    rw [show α + 2 * c / (d : ℝ) = (α * (d : ℝ) + 2 * c) / (d : ℝ) by field_simp [hd_ne]]
+    exact div_ne_zero hden1 hd_ne
+  have hden3 : (n : ℝ) + 2 * L + (d : ℝ) * (μ₀ + 1 / 2) - 1 / 2 ≠ 0 := by
+    rw [show (n : ℝ) + 2 * L + (d : ℝ) * (μ₀ + 1 / 2) - 1 / 2 =
+      (α * (d : ℝ) + 2 * c) / 2 by dsimp only [α, c]; ring]
+    exact div_ne_zero hden1 (by norm_num)
+  rw [coulombEnergy_uniform_mu]
+  have hnum : -(mass * e_charge ^ 4 / (2 * ħ ^ 2)) = K / 4 := by dsimp only [K]; ring
+  rw [hnum]
+  have hlin : (n : ℝ) + 2 * L + (d : ℝ) * (μ₀ + 1 / 2) - 1 / 2 =
+      (α * (d : ℝ) + 2 * c) / 2 := by dsimp only [α, c]; ring
+  rw [hlin]
+  field_simp [hd_ne, hden1, hden2]
   ring
 
 end FullDimensionEigenfunctions

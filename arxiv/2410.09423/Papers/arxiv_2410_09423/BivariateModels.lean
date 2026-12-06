@@ -34,12 +34,12 @@ discrete biharmonic variational smoothing algorithm from David Levin,
 
 ## Main declarations
 
-- **Square meshes and 2-D constant-coefficient models (`\label{eq:model2D}`)**: `gridPoint2D`,
+- **Square meshes and 2-D constant-coefficient models (Eq. (18))**: `gridPoint2D`,
   `gridDomain2D`, `stencilBox`, `stencilReduced`, `lastStencilIdx`, `IsNormalizedModel2D`,
   `normalizeModel2D`, `predResidual2D`, `predResidual2D_normalized`,
   `predResidual2D_normalized_succ`, `SatisfiesStrideModel2D`, `SatisfiesStrideModel2DOn`,
   `solSpace2D`, `SatisfiesContinuousModel2D`, `continuousSolSpace2D`.
-- **Least-squares model extraction (`\label{eq:ls2}`)**: `lsIndexSet2D`, `leastSquaresResidual2D`,
+- **Least-squares model extraction (Eq. (19))**: `lsIndexSet2D`, `leastSquaresResidual2D`,
   `leastSquaresObj2D`, `stencil_mem_gridDomain2D_of_mem_lsIndexSet2D`,
   `exists_minimizer_leastSquaresObj2D`.
 - **Infinite-dimensionality, non-exponential richness, and direct-extension non-uniqueness**:
@@ -52,7 +52,7 @@ discrete biharmonic variational smoothing algorithm from David Levin,
   `not_isSolution_neg_sq_exp`, `not_exists_expSum2D_diagGaussian2D`,
   `not_exists_expSumSeq2D_diagGaussianSeq`, `diagKernelSeq`, `directExtension_nonunique`.
 - **2-D discrete biharmonic smoothing and constrained variational algorithm
-  (`\label{eq:lsg2}`, `\label{eq:spg2}`, `\label{eq:Q}`, `\label{eq:F}`)**: `deltaXX`, `deltaYY`,
+  (Eq. (20), Eq. (21), Eq. (22), Eq. (23))**: `deltaXX`, `deltaYY`,
   `deltaXY`, `quadStencilQ`, `quadStencilBilinear`, `dataError2D`, `smoothness2D`,
   `variationalObj2D`, `smoothness2D_eq_zero_iff_affine`,
   `eqOn_zero_of_smoothness2D_eq_zero_of_dataError2D_eq_zero`, `extendZero`, `restrictGrid`,
@@ -67,16 +67,16 @@ discrete biharmonic variational smoothing algorithm from David Levin,
   `diagGaussian2D`, `diagGaussianSeq`, `contDiff_diagGaussian2D`,
   `satisfiesContinuousModel2D_diagGaussian2D`, `satisfiesStrideModel2D_diagGaussianSeq`,
   `not_exists_expSum2D_diagGaussian2D`, `not_exists_expSumSeq2D_diagGaussianSeq`.
-- **Section 4, `\label{eq:model2D}` (lines 503--517)**: `gridPoint2D`, `stencilBox`,
+- **Section 4, Eq. (18) (lines 503--517)**: `gridPoint2D`, `stencilBox`,
   `stencilReduced`, `IsNormalizedModel2D`, `predResidual2D`, `predResidual2D_normalized`,
   `SatisfiesStrideModel2D`, `solSpace2D`, `continuousSolSpace2D`.
-- **Section 4, `\label{eq:ls2}` (lines 519--527)**: `lsIndexSet2D`, `leastSquaresResidual2D`,
+- **Section 4, Eq. (19) (lines 519--527)**: `lsIndexSet2D`, `leastSquaresResidual2D`,
   `leastSquaresObj2D`, `exists_minimizer_leastSquaresObj2D`.
 - **Section 4, infinite-dimensionality (lines 529--535)**:
   `not_moduleFinite_solSpace2D_of_nontrivial`, `not_moduleFinite_solSpace2D_iff`,
   `not_moduleFinite_continuousSolSpace2D_of_nontrivial`,
   `not_moduleFinite_continuousSolSpace2D_iff`.
-- **Section 4, `\label{eq:lsg2}`, `\label{eq:spg2}`, `\label{eq:Q}`, `\label{eq:F}`
+- **Section 4, Eq. (20), Eq. (21), Eq. (22), Eq. (23)
   (lines 537--580)**: `dataError2D`, `deltaXX`, `deltaYY`, `deltaXY`, `quadStencilQ`,
   `smoothness2D`, `variationalObj2D`, `smoothness2D_eq_zero_iff_affine`,
   `exists_minimizer_variationalObj2D`, `variationalObj2D_optimality_iff`,
@@ -85,7 +85,7 @@ discrete biharmonic variational smoothing algorithm from David Levin,
   `diagKernelSeq`, `directExtension_nonunique`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_09423
 
@@ -96,7 +96,7 @@ open scoped InnerProductSpace
 section Models2D
 
 /-- Uniform square-mesh node `(a + i * h, a + j * h)` in `ℝ × ℝ`. -/
-def gridPoint2D (a h : ℝ) (i j : ℤ) : ℝ × ℝ := (a + (i : ℝ) * h, a + (j : ℝ) * h)
+@[expose] def gridPoint2D (a h : ℝ) (i j : ℤ) : ℝ × ℝ := (a + (i : ℝ) * h, a + (j : ℝ) * h)
 /-- Definitional formula for `gridPoint2D`. -/
 theorem gridPoint2D_def (a h : ℝ) (i j : ℤ) :
     gridPoint2D a h i j = (a + (i : ℝ) * h, a + (j : ℝ) * h) := rfl
@@ -124,7 +124,7 @@ theorem gridPoint2D_mem_square {a b : ℝ} {N : ℕ} {i j : ℤ} (hab : a ≤ b)
       _ = b := by rw [mul_div_cancel₀ _ hNr.ne']; ring
 
 /-- Finite square integer grid `[a, b] × [a, b] ⊆ ℤ × ℤ`. -/
-def gridDomain2D (a b : ℤ) : Finset (ℤ × ℤ) := Finset.Icc a b ×ˢ Finset.Icc a b
+@[expose] def gridDomain2D (a b : ℤ) : Finset (ℤ × ℤ) := Finset.Icc a b ×ˢ Finset.Icc a b
 /-- Definitional formula for `gridDomain2D`. -/
 theorem gridDomain2D_def (a b : ℤ) : gridDomain2D a b = Finset.Icc a b ×ˢ Finset.Icc a b := rfl
 @[simp, grind =] theorem mem_gridDomain2D_iff {a b : ℤ} {ij : ℤ × ℤ} :
@@ -135,7 +135,7 @@ theorem gridDomain2D_subset_of_le {a₁ b₁ a₂ b₂ : ℤ} (ha : a₂ ≤ a�
     gridDomain2D a₁ b₁ ⊆ gridDomain2D a₂ b₂ := fun _ hij ↦ by
   rw [mem_gridDomain2D_iff] at hij ⊢; lia
 /-- Full `m × m` index stencil `Fin m × Fin m`. -/
-def stencilBox (m : ℕ) : Finset (Fin m × Fin m) := Finset.univ
+@[expose] def stencilBox (m : ℕ) : Finset (Fin m × Fin m) := Finset.univ
 /-- Definitional formula for `stencilBox`. -/
 theorem stencilBox_def (m : ℕ) : stencilBox m = Finset.univ := rfl
 @[simp] theorem mem_stencilBox (m : ℕ) (kl : Fin m × Fin m) : kl ∈ stencilBox m :=
@@ -143,7 +143,7 @@ theorem stencilBox_def (m : ℕ) : stencilBox m = Finset.univ := rfl
 @[simp, grind =] theorem card_stencilBox (m : ℕ) : (stencilBox m).card = m * m := by
   simp [stencilBox]
 /-- Reduced `(m + 1) × (m + 1)` index stencil `K⁻ = K \ {(m, m)}`. -/
-def stencilReduced (m : ℕ) : Finset (Fin (m + 1) × Fin (m + 1)) :=
+@[expose] def stencilReduced (m : ℕ) : Finset (Fin (m + 1) × Fin (m + 1)) :=
   Finset.univ.erase (Fin.last m, Fin.last m)
 /-- Definitional formula for `stencilReduced`. -/
 theorem stencilReduced_def (m : ℕ) :
@@ -153,7 +153,7 @@ theorem stencilReduced_def (m : ℕ) :
 @[simp, grind =] theorem card_stencilReduced (m : ℕ) :
     (stencilReduced m).card = (m + 1) * (m + 1) - 1 := by simp [stencilReduced]
 /-- Leading corner index `(m - 1, m - 1)` of an `m × m` stencil (`0 < m`). -/
-def lastStencilIdx {m : ℕ} (hm : 0 < m) : Fin m × Fin m :=
+@[expose] def lastStencilIdx {m : ℕ} (hm : 0 < m) : Fin m × Fin m :=
   (⟨m - 1, Nat.sub_lt hm zero_lt_one⟩, ⟨m - 1, Nat.sub_lt hm zero_lt_one⟩)
 /-- Definitional formula for `lastStencilIdx`. -/
 theorem lastStencilIdx_def {m : ℕ} (hm : 0 < m) :
@@ -164,12 +164,12 @@ theorem lastStencilIdx_def {m : ℕ} (hm : 0 < m) :
 @[simp, grind =] theorem lastStencilIdx_snd_val {m : ℕ} (hm : 0 < m) :
     (lastStencilIdx hm).2.val = m - 1 := rfl
 /-- Normalization predicate `p_{m-1,m-1} = 1` for a 2-D `m × m` linear prediction model. -/
-def IsNormalizedModel2D {m : ℕ} (hm : 0 < m) (p : Fin m × Fin m → ℝ) : Prop :=
+@[expose] def IsNormalizedModel2D {m : ℕ} (hm : 0 < m) (p : Fin m × Fin m → ℝ) : Prop :=
   p (lastStencilIdx hm) = 1
 @[simp, grind =] theorem isNormalizedModel2D_iff {m : ℕ} (hm : 0 < m) (p : Fin m × Fin m → ℝ) :
     IsNormalizedModel2D hm p ↔ p (lastStencilIdx hm) = 1 := Iff.rfl
 /-- Sets the leading corner `(m - 1, m - 1)` of `p` to `1` while keeping all other entries. -/
-def normalizeModel2D {m : ℕ} (hm : 0 < m) (p : Fin m × Fin m → ℝ) : Fin m × Fin m → ℝ :=
+@[expose] def normalizeModel2D {m : ℕ} (hm : 0 < m) (p : Fin m × Fin m → ℝ) : Fin m × Fin m → ℝ :=
   fun kl ↦ if kl = lastStencilIdx hm then 1 else p kl
 /-- Definitional formula for `normalizeModel2D`. -/
 theorem normalizeModel2D_def {m : ℕ} (hm : 0 < m) (p : Fin m × Fin m → ℝ) :
@@ -183,7 +183,7 @@ theorem normalizeModel2D_apply_ne {m : ℕ} (hm : 0 < m) (p : Fin m × Fin m →
     {kl : Fin m × Fin m} (hkl : kl ≠ lastStencilIdx hm) : normalizeModel2D hm p kl = p kl := by
   simp [normalizeModel2D, hkl]
 /-- 2-D constant-coefficient linear prediction residual at base index `ij` with stride `n`. -/
-def predResidual2D (m n : ℕ) (p : Fin m × Fin m → ℝ) (f : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) : ℝ :=
+@[expose] def predResidual2D (m n : ℕ) (p : Fin m × Fin m → ℝ) (f : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) : ℝ :=
   ∑ kl : Fin m × Fin m,
     p kl * f (ij.1 + (kl.1.val : ℤ) * (n : ℤ), ij.2 + (kl.2.val : ℤ) * (n : ℤ))
 /-- Definitional formula for `predResidual2D`. -/
@@ -228,20 +228,20 @@ theorem predResidual2D_normalized_succ (m n : ℕ) {p : Fin (m + 1) × Fin (m + 
     predResidual2D_normalized (Nat.succ_pos m) hp' f i j
 
 /-- Predicate that `g : ℤ × ℤ → ℝ` satisfies the `m × m` stride-`n` model `p` on `ℤ × ℤ`. -/
-def SatisfiesStrideModel2D (m n : ℕ) (p : Fin m × Fin m → ℝ) (g : ℤ × ℤ → ℝ) : Prop :=
+@[expose] def SatisfiesStrideModel2D (m n : ℕ) (p : Fin m × Fin m → ℝ) (g : ℤ × ℤ → ℝ) : Prop :=
   ∀ ij : ℤ × ℤ, predResidual2D m n p g ij = 0
 @[simp, grind =] theorem satisfiesStrideModel2D_iff (m n : ℕ) (p : Fin m × Fin m → ℝ)
     (g : ℤ × ℤ → ℝ) :
     SatisfiesStrideModel2D m n p g ↔ ∀ ij : ℤ × ℤ, predResidual2D m n p g ij = 0 := Iff.rfl
 /-- Predicate that `g : ℤ × ℤ → ℝ` satisfies the `m × m` stride-`n` model `p` on `S`. -/
-def SatisfiesStrideModel2DOn (m n : ℕ) (p : Fin m × Fin m → ℝ)
+@[expose] def SatisfiesStrideModel2DOn (m n : ℕ) (p : Fin m × Fin m → ℝ)
     (S : Finset (ℤ × ℤ)) (g : ℤ × ℤ → ℝ) : Prop :=
   ∀ ij ∈ S, predResidual2D m n p g ij = 0
 @[simp, grind =] theorem satisfiesStrideModel2DOn_iff (m n : ℕ) (p : Fin m × Fin m → ℝ)
     (S : Finset (ℤ × ℤ)) (g : ℤ × ℤ → ℝ) :
     SatisfiesStrideModel2DOn m n p S g ↔ ∀ ij ∈ S, predResidual2D m n p g ij = 0 := Iff.rfl
 /-- Submodule of bi-infinite sequences satisfying the `m × m` stride-`n` model `p`. -/
-def solSpace2D (m n : ℕ) (p : Fin m × Fin m → ℝ) : Submodule ℝ (ℤ × ℤ → ℝ) where
+@[expose] def solSpace2D (m n : ℕ) (p : Fin m × Fin m → ℝ) : Submodule ℝ (ℤ × ℤ → ℝ) where
   carrier := { g | SatisfiesStrideModel2D m n p g }
   zero_mem' ij := predResidual2D_zero_right m n p ij
   add_mem' hg hh ij := by rw [predResidual2D_add_right, hg ij, hh ij, add_zero]
@@ -249,6 +249,7 @@ def solSpace2D (m n : ℕ) (p : Fin m × Fin m → ℝ) : Submodule ℝ (ℤ × 
 @[simp, grind =] theorem mem_solSpace2D_iff {m n : ℕ} {p : Fin m × Fin m → ℝ} {g : ℤ × ℤ → ℝ} :
     g ∈ solSpace2D m n p ↔ SatisfiesStrideModel2D m n p g := Iff.rfl
 /-- Predicate that `g : ℝ × ℝ → ℝ` satisfies the continuous `m × m` model `p` at step `d`. -/
+@[expose]
 def SatisfiesContinuousModel2D (m : ℕ) (d : ℝ) (p : Fin m × Fin m → ℝ) (g : ℝ × ℝ → ℝ) : Prop :=
   ∀ x y : ℝ,
     (∑ kl : Fin m × Fin m, p kl * g (x + (kl.1.val : ℝ) * d, y + (kl.2.val : ℝ) * d)) = 0
@@ -257,6 +258,7 @@ def SatisfiesContinuousModel2D (m : ℕ) (d : ℝ) (p : Fin m × Fin m → ℝ) 
       (∑ kl : Fin m × Fin m, p kl * g (x + (kl.1.val : ℝ) * d, y + (kl.2.val : ℝ) * d)) = 0 :=
   Iff.rfl
 /-- Subspace of functions `ℝ × ℝ → ℝ` satisfying `SatisfiesContinuousModel2D m d p`. -/
+@[expose]
 def continuousSolSpace2D (m : ℕ) (d : ℝ) (p : Fin m × Fin m → ℝ) : Submodule ℝ (ℝ × ℝ → ℝ) where
   carrier := { g | SatisfiesContinuousModel2D m d p g }
   zero_mem' x y := by simp
@@ -273,12 +275,12 @@ def continuousSolSpace2D (m : ℕ) (d : ℝ) (p : Fin m × Fin m → ℝ) : Subm
     g ∈ continuousSolSpace2D m d p ↔ SatisfiesContinuousModel2D m d p g := Iff.rfl
 end Models2D
 
-/-! ### 2. Least-Squares Model Extraction (`\label{eq:ls2}`) -/
+/-! ### 2. Least-Squares Model Extraction (Eq. (19)) -/
 
 section LeastSquares2D
 
 /-- Anchor index set `[0, N - (m - 1) * n]^2 ⊆ ℤ × ℤ` for `m × m` stride-`n` model fitting. -/
-def lsIndexSet2D (m n N : ℕ) : Finset (ℤ × ℤ) :=
+@[expose] def lsIndexSet2D (m n N : ℕ) : Finset (ℤ × ℤ) :=
   gridDomain2D 0 ((N : ℤ) - ((m - 1 : ℕ) : ℤ) * (n : ℤ))
 /-- Definitional formula for `lsIndexSet2D`. -/
 theorem lsIndexSet2D_def (m n N : ℕ) :
@@ -301,7 +303,7 @@ theorem stencil_mem_gridDomain2D_of_mem_lsIndexSet2D {m n N : ℕ} (hm : 0 < m)
   have hln := Int.mul_nonneg (show (0 : ℤ) ≤ kl.2.val by lia) hn0
   exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 /-- Prediction residual at `ij` with the leading corner weight fixed to `1`. -/
-def leastSquaresResidual2D (m n : ℕ) (hm : 0 < m) (p : Fin m × Fin m → ℝ)
+@[expose] def leastSquaresResidual2D (m n : ℕ) (hm : 0 < m) (p : Fin m × Fin m → ℝ)
     (f : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) : ℝ :=
   (∑ kl ∈ (stencilBox m).erase (lastStencilIdx hm),
       p kl * f (ij.1 + (kl.1.val : ℤ) * (n : ℤ), ij.2 + (kl.2.val : ℤ) * (n : ℤ))) +
@@ -325,7 +327,8 @@ theorem leastSquaresResidual2D_eq_predResidual2D_of_normalized {m n : ℕ} (hm :
     {p : Fin m × Fin m → ℝ} (hp : IsNormalizedModel2D hm p) (f : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) :
     leastSquaresResidual2D m n hm p f ij = predResidual2D m n p f ij := by
   simpa [leastSquaresResidual2D] using (predResidual2D_normalized hm hp f ij.1 ij.2).symm
-/-- Least-squares model-extraction objective `I_2(P)` (`\label{eq:ls2}`). -/
+/-- Least-squares model-extraction objective `I_2(P)` (Eq. (19)). -/
+@[expose]
 def leastSquaresObj2D (m n N : ℕ) (hm : 0 < m) (p : Fin m × Fin m → ℝ) (f : ℤ × ℤ → ℝ) : ℝ :=
   ∑ ij ∈ lsIndexSet2D m n N, (leastSquaresResidual2D m n hm p f ij) ^ 2
 /-- Definitional formula for `leastSquaresObj2D`. -/
@@ -356,7 +359,7 @@ theorem leastSquaresObj2D_eq_zero_iff (m n N : ℕ) (hm : 0 < m) (p : Fin m × F
       leastSquaresResidual2D_normalizeModel2D] at hres
     simp [hres]
 
-/-- **Unconditional existence of a least-squares model minimizer (`\label{eq:ls2}`).** -/
+/-- **Unconditional existence of a least-squares model minimizer (Eq. (19)).** -/
 theorem exists_minimizer_leastSquaresObj2D (m n N : ℕ) (hm : 0 < m) (f : ℤ × ℤ → ℝ) :
     ∃ pStar : Fin m × Fin m → ℝ, IsNormalizedModel2D hm pStar ∧
       ∀ p : Fin m × Fin m → ℝ,
@@ -687,7 +690,7 @@ end InfiniteDimensionality
 section NonExponentialAndNonUniqueness
 
 /-- Normalized `2 × 2` constant-coefficient diagonal-transport model `g_{i+1,j+1} - g_{i,j} = 0`. -/
-def diagShiftModel2D : Fin 2 × Fin 2 → ℝ | (0, 0) => -1 | (1, 1) => 1 | _ => 0
+@[expose] def diagShiftModel2D : Fin 2 × Fin 2 → ℝ | (0, 0) => -1 | (1, 1) => 1 | _ => 0
 /-- Definitional values of `diagShiftModel2D`. -/
 theorem diagShiftModel2D_def : diagShiftModel2D = fun kl : Fin 2 × Fin 2 ↦
     match kl with | (0, 0) => -1 | (1, 1) => 1 | _ => 0 := by
@@ -700,11 +703,11 @@ theorem isNormalizedModel2D_diagShiftModel2D :
   simp [predResidual2D, Fintype.sum_prod_type, Fin.sum_univ_two, diagShiftModel2D]; ring
 
 /-- Smooth `C^∞` bivariate Gaussian ridge `g(x, y) = exp (-(x - y)^2)`. -/
-noncomputable def diagGaussian2D (xy : ℝ × ℝ) : ℝ := Real.exp (-(xy.1 - xy.2) ^ 2)
+@[expose] noncomputable def diagGaussian2D (xy : ℝ × ℝ) : ℝ := Real.exp (-(xy.1 - xy.2) ^ 2)
 /-- Definitional formula for `diagGaussian2D`. -/
 theorem diagGaussian2D_def (xy : ℝ × ℝ) : diagGaussian2D xy = Real.exp (-(xy.1 - xy.2) ^ 2) := rfl
 /-- Grid evaluation sequence `g_{i,j} = exp (-(i - j)^2)` of `diagGaussian2D`. -/
-noncomputable def diagGaussianSeq (ij : ℤ × ℤ) : ℝ :=
+@[expose] noncomputable def diagGaussianSeq (ij : ℤ × ℤ) : ℝ :=
   Real.exp (-((ij.1 : ℝ) - (ij.2 : ℝ)) ^ 2)
 /-- Definitional formula for `diagGaussianSeq`. -/
 theorem diagGaussianSeq_def (ij : ℤ × ℤ) :
@@ -864,7 +867,7 @@ theorem not_exists_expSumSeq2D_diagGaussianSeq :
   simpa only [hfun] using hE n
 
 /-- Diagonal indicator sequence supported on `i - j = n₀ - n₁` with amplitude `c`. -/
-def diagKernelSeq (c : ℝ) (n₀ n₁ : ℤ) (ij : ℤ × ℤ) : ℝ :=
+@[expose] def diagKernelSeq (c : ℝ) (n₀ n₁ : ℤ) (ij : ℤ × ℤ) : ℝ :=
   if ij.1 - ij.2 = n₀ - n₁ then c else 0
 /-- Definitional formula for `diagKernelSeq`. -/
 theorem diagKernelSeq_def (c : ℝ) (n₀ n₁ : ℤ) (ij : ℤ × ℤ) :
@@ -912,22 +915,22 @@ theorem directExtension_nonunique {N m : ℕ} (n : ℕ) (hm : 2 ≤ m)
 end NonExponentialAndNonUniqueness
 
 /-! ### 5. 2-D Biharmonic Smoothing Functional & Variational Algorithm
-(`\label{eq:lsg2}`, `\label{eq:spg2}`, `\label{eq:Q}`, `\label{eq:F}`) -/
+(Eq. (20), Eq. (21), Eq. (22), Eq. (23)) -/
 
 section VariationalSmoothing2D
 
 /-- Centered second difference in the first coordinate: `g_{i-1,j} - 2 g_{i,j} + g_{i+1,j}`. -/
-def deltaXX (g : ℤ × ℤ → ℝ) (i j : ℤ) : ℝ := g (i - 1, j) - 2 * g (i, j) + g (i + 1, j)
+@[expose] def deltaXX (g : ℤ × ℤ → ℝ) (i j : ℤ) : ℝ := g (i - 1, j) - 2 * g (i, j) + g (i + 1, j)
 /-- Definitional formula for `deltaXX`. -/
 theorem deltaXX_def (g : ℤ × ℤ → ℝ) (i j : ℤ) :
     deltaXX g i j = g (i - 1, j) - 2 * g (i, j) + g (i + 1, j) := rfl
 /-- Centered second difference in the second coordinate: `g_{i,j-1} - 2 g_{i,j} + g_{i,j+1}`. -/
-def deltaYY (g : ℤ × ℤ → ℝ) (i j : ℤ) : ℝ := g (i, j - 1) - 2 * g (i, j) + g (i, j + 1)
+@[expose] def deltaYY (g : ℤ × ℤ → ℝ) (i j : ℤ) : ℝ := g (i, j - 1) - 2 * g (i, j) + g (i, j + 1)
 /-- Definitional formula for `deltaYY`. -/
 theorem deltaYY_def (g : ℤ × ℤ → ℝ) (i j : ℤ) :
     deltaYY g i j = g (i, j - 1) - 2 * g (i, j) + g (i, j + 1) := rfl
 /-- Backward mixed second difference: `g_{i,j} - g_{i-1,j} - g_{i,j-1} + g_{i-1,j-1}`. -/
-def deltaXY (g : ℤ × ℤ → ℝ) (i j : ℤ) : ℝ :=
+@[expose] def deltaXY (g : ℤ × ℤ → ℝ) (i j : ℤ) : ℝ :=
   g (i, j) - g (i - 1, j) - g (i, j - 1) + g (i - 1, j - 1)
 /-- Definitional formula for `deltaXY`. -/
 theorem deltaXY_def (g : ℤ × ℤ → ℝ) (i j : ℤ) :
@@ -949,8 +952,8 @@ theorem deltaXY_def (g : ℤ × ℤ → ℝ) (i j : ℤ) :
 @[simp, grind =] theorem deltaXY_smul (c : ℝ) (g : ℤ × ℤ → ℝ) (i j : ℤ) :
     deltaXY (c • g) i j = c * deltaXY g i j := by simp [deltaXY]; ring
 
-/-- Local quadratic discrete-biharmonic smoothing operator `Q g_{i,j}` (`\label{eq:Q}`). -/
-noncomputable def quadStencilQ (g : ℤ × ℤ → ℝ) (i j : ℤ) : ℝ :=
+/-- Local quadratic discrete-biharmonic smoothing operator `Q g_{i,j}` (Eq. (22)). -/
+@[expose] noncomputable def quadStencilQ (g : ℤ × ℤ → ℝ) (i j : ℤ) : ℝ :=
   (deltaXX g i j) ^ 2 + (deltaYY g i j) ^ 2 +
     (1 / 4 : ℝ) * ((deltaXY g i j) ^ 2 + (deltaXY g (i + 1) j) ^ 2 +
       (deltaXY g i (j + 1)) ^ 2 + (deltaXY g (i + 1) (j + 1)) ^ 2)
@@ -962,7 +965,7 @@ theorem quadStencilQ_def (g : ℤ × ℤ → ℝ) (i j : ℤ) :
 @[simp, grind =] theorem quadStencilQ_zero (i j : ℤ) : quadStencilQ 0 i j = 0 := by
   simp [quadStencilQ]
 /-- Associated bilinear form for `quadStencilQ` at node `(i, j)`. -/
-noncomputable def quadStencilBilinear (g h : ℤ × ℤ → ℝ) (i j : ℤ) : ℝ :=
+@[expose] noncomputable def quadStencilBilinear (g h : ℤ × ℤ → ℝ) (i j : ℤ) : ℝ :=
   deltaXX g i j * deltaXX h i j + deltaYY g i j * deltaYY h i j +
     (1 / 4 : ℝ) * (deltaXY g i j * deltaXY h i j + deltaXY g (i + 1) j * deltaXY h (i + 1) j +
       deltaXY g i (j + 1) * deltaXY h i (j + 1) +
@@ -996,7 +999,8 @@ theorem quadStencilQ_eq_zero_iff (g : ℤ × ℤ → ℝ) (i j : ℤ) :
   ⟨fun h ↦ sum_sq_six_eq_zero h, fun ⟨h1, h2, h3, h4, h5, h6⟩ ↦ by
     simp [quadStencilQ, h1, h2, h3, h4, h5, h6]⟩
 
-/-- Data-fidelity squared error functional `E(g)` (`\label{eq:lsg2}`). -/
+/-- Data-fidelity squared error functional `E(g)` (Eq. (20)). -/
+@[expose]
 def dataError2D (N : ℕ) (f g : ℤ × ℤ → ℝ) : ℝ := ∑ ij ∈ gridDomain2D 0 N, (f ij - g ij) ^ 2
 /-- Definitional formula for `dataError2D`. -/
 theorem dataError2D_def (N : ℕ) (f g : ℤ × ℤ → ℝ) :
@@ -1004,8 +1008,8 @@ theorem dataError2D_def (N : ℕ) (f g : ℤ × ℤ → ℝ) :
 /-- Nonnegativity of `dataError2D`. -/
 theorem dataError2D_nonneg (N : ℕ) (f g : ℤ × ℤ → ℝ) : 0 ≤ dataError2D N f g :=
   Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-/-- 2-D discrete biharmonic smoothing functional `S(g)` (`\label{eq:spg2}`). -/
-noncomputable def smoothness2D (n₀ n₁ : ℤ) (g : ℤ × ℤ → ℝ) : ℝ :=
+/-- 2-D discrete biharmonic smoothing functional `S(g)` (Eq. (21)). -/
+@[expose] noncomputable def smoothness2D (n₀ n₁ : ℤ) (g : ℤ × ℤ → ℝ) : ℝ :=
   ∑ ij ∈ gridDomain2D (n₀ + 1) (n₁ - 1), quadStencilQ g ij.1 ij.2
 /-- Definitional formula for `smoothness2D`. -/
 theorem smoothness2D_def (n₀ n₁ : ℤ) (g : ℤ × ℤ → ℝ) :
@@ -1013,8 +1017,8 @@ theorem smoothness2D_def (n₀ n₁ : ℤ) (g : ℤ × ℤ → ℝ) :
 /-- Nonnegativity of `smoothness2D`. -/
 theorem smoothness2D_nonneg (n₀ n₁ : ℤ) (g : ℤ × ℤ → ℝ) : 0 ≤ smoothness2D n₀ n₁ g :=
   Finset.sum_nonneg fun ij _ ↦ quadStencilQ_nonneg g ij.1 ij.2
-/-- Smooth approximation variational objective `F(g) = S(g) + μ E(g)` (`\label{eq:F}`). -/
-noncomputable def variationalObj2D (N : ℕ) (n₀ n₁ : ℤ) (μ : ℝ) (f g : ℤ × ℤ → ℝ) : ℝ :=
+/-- Smooth approximation variational objective `F(g) = S(g) + μ E(g)` (Eq. (23)). -/
+@[expose] noncomputable def variationalObj2D (N : ℕ) (n₀ n₁ : ℤ) (μ : ℝ) (f g : ℤ × ℤ → ℝ) : ℝ :=
   smoothness2D n₀ n₁ g + μ * dataError2D N f g
 /-- Definitional formula for `variationalObj2D`. -/
 theorem variationalObj2D_def (N : ℕ) (n₀ n₁ : ℤ) (μ : ℝ) (f g : ℤ × ℤ → ℝ) :
@@ -1198,6 +1202,7 @@ theorem eqOn_zero_of_smoothness2D_eq_zero_of_dataError2D_eq_zero {N : ℕ} {n₀
   intro ij hij; rw [haff ij hij, hc₀, hcx, hcy]; ring
 
 /-- Linear extension by zero from `gridDomain2D n₀ n₁` to `ℤ × ℤ → ℝ`. -/
+@[expose]
 noncomputable def extendZero (n₀ n₁ : ℤ) : (gridDomain2D n₀ n₁ → ℝ) →ₗ[ℝ] (ℤ × ℤ → ℝ) where
   toFun g ij := if h : ij ∈ gridDomain2D n₀ n₁ then g ⟨ij, h⟩ else 0
   map_add' g h := by
@@ -1213,14 +1218,14 @@ noncomputable def extendZero (n₀ n₁ : ℤ) : (gridDomain2D n₀ n₁ → ℝ
     {ij : ℤ × ℤ} (hij : ij ∉ gridDomain2D n₀ n₁) : extendZero n₀ n₁ g ij = 0 := by
   simp only [extendZero, LinearMap.coe_mk, AddHom.coe_mk, hij, ↓reduceDIte]
 /-- Linear restriction of `g : ℤ × ℤ → ℝ` to `gridDomain2D n₀ n₁`. -/
-def restrictGrid (n₀ n₁ : ℤ) : (ℤ × ℤ → ℝ) →ₗ[ℝ] (gridDomain2D n₀ n₁ → ℝ) where
+@[expose] def restrictGrid (n₀ n₁ : ℤ) : (ℤ × ℤ → ℝ) →ₗ[ℝ] (gridDomain2D n₀ n₁ → ℝ) where
   toFun g ij := g ij.1; map_add' _ _ := rfl; map_smul' _ _ := rfl
 @[simp, grind =] theorem restrictGrid_apply {n₀ n₁ : ℤ} (g : ℤ × ℤ → ℝ) (ij : gridDomain2D n₀ n₁) :
     restrictGrid n₀ n₁ g ij = g ij.1 := rfl
 @[simp, grind =] theorem restrictGrid_extendZero {n₀ n₁ : ℤ} (g : gridDomain2D n₀ n₁ → ℝ) :
     restrictGrid n₀ n₁ (extendZero n₀ n₁ g) = g := by ext ⟨ij, hij⟩; simp [hij]
 /-- Subspace of grid functions on `[n₀, n₁]^2` satisfying the `m × m` stride-`n` model `p`. -/
-noncomputable def modelSubspaceOnGrid (m n : ℕ) (n₀ n₁ : ℤ) (p : Fin m × Fin m → ℝ) :
+@[expose] noncomputable def modelSubspaceOnGrid (m n : ℕ) (n₀ n₁ : ℤ) (p : Fin m × Fin m → ℝ) :
     Submodule ℝ (gridDomain2D n₀ n₁ → ℝ) where
   carrier := { g | SatisfiesStrideModel2DOn m n p
     (gridDomain2D n₀ (n₁ - ((m - 1 : ℕ) : ℤ) * (n : ℤ))) (extendZero n₀ n₁ g) }
@@ -1301,7 +1306,7 @@ private lemma norm_sub_le_iff_inner_eq_zero {E : Type*} [NormedAddCommGroup E]
       fun h w hw ↦ h ▸ ciInf_le ⟨0, Set.forall_mem_range.mpr fun _ ↦ norm_nonneg _⟩ (⟨w, hw⟩ : U)⟩
   exact hiff.trans (U.norm_eq_iInf_iff_inner_eq_zero hu)
 
-/-- **Unconditional existence of a constrained variational minimizer (`\label{eq:F}`).** -/
+/-- **Unconditional existence of a constrained variational minimizer (Eq. (23)).** -/
 theorem exists_minimizer_variationalObj2D (N : ℕ) (n₀ n₁ : ℤ) {μ : ℝ} (hμ : 0 ≤ μ)
     (f : ℤ × ℤ → ℝ) (M : Submodule ℝ (gridDomain2D n₀ n₁ → ℝ)) :
     ∃ gStar ∈ M, ∀ g ∈ M,
@@ -1408,7 +1413,7 @@ theorem variationalObj2D_optimality_iff (N : ℕ) (n₀ n₁ : ℤ) {μ : ℝ} (
   · obtain ⟨v, hv, rfl⟩ := Submodule.mem_map.mp hw
     have := h v hv; rwa [← neg_eq_zero, ← inner_neg_left, neg_sub]
 
-/-- **Unconditional existence and uniqueness of the variational minimizer (`\label{eq:F}`).** -/
+/-- **Unconditional existence and uniqueness of the variational minimizer (Eq. (23)).** -/
 theorem existsUnique_minimizer_variationalObj2D {N : ℕ} {n₀ n₁ : ℤ} {μ : ℝ}
     (hμ : 0 < μ) (hN : 1 ≤ N) (hn₀ : n₀ ≤ 0) (hNn₁ : (N : ℤ) ≤ n₁) (hspan : n₀ + 2 ≤ n₁)
     (f : ℤ × ℤ → ℝ) (M : Submodule ℝ (gridDomain2D n₀ n₁ → ℝ)) :
@@ -1432,7 +1437,7 @@ theorem existsUnique_minimizer_variationalObj2D {N : ℕ} {n₀ n₁ : ℤ} {μ 
   ext ⟨ij, hij⟩
   have hpt := heq0 ij hij; rwa [extendZero_apply_mem _ hij, Pi.sub_apply, sub_eq_zero] at hpt
 
-/-- **Algorithm specialization (`\label{eq:F}` on a constant-coefficient 2-D linear model).** -/
+/-- **Algorithm specialization (Eq. (23) on a constant-coefficient 2-D linear model).** -/
 theorem existsUnique_minimizer_variationalObj2D_model (m n : ℕ) {N : ℕ} {n₀ n₁ : ℤ} {μ : ℝ}
     (hμ : 0 < μ) (hN : 1 ≤ N) (hn₀ : n₀ ≤ 0) (hNn₁ : (N : ℤ) ≤ n₁) (hspan : n₀ + 2 ≤ n₁)
     (p : Fin m × Fin m → ℝ) (f : ℤ × ℤ → ℝ) :

@@ -71,6 +71,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- **Finite-difference oracle tangent vector field** (`cor:ptwise`, L701):
 given an evolution oracle `oracle h t σ ≈ μ_{t+h}`, sets
 `v_t^h(x) = h⁻¹ • (brenierMap σ (oracle h t σ) x - x)`. -/
+@[nolint defsWithUnderscore]
 def eulerApproxFDVF
     (oracle : ℝ → ℝ → TauCeti.WassersteinSpace 2 E → TauCeti.WassersteinSpace 2 E)
     (h t : ℝ) (σ : TauCeti.WassersteinSpace 2 E) : E → E :=
@@ -103,6 +104,7 @@ theorem eulerApproxFDVF_memLp_of_ac {ρ : Measure E} [ρ.IsAddHaarMeasure]
 
 /-- **Oracle finite-difference Wasserstein Euler scheme (`eqn:wp-euler-approx-fd`, L723–725)**:
 `μ_{(0)} = μ₀` and `μ_{(n+1)} = (id + H • v_{nH}^h)_# μ_{(n)}`. -/
+@[nolint defsWithUnderscore]
 def eulerApproxFDSeq
     (oracle : ℝ → ℝ → TauCeti.WassersteinSpace 2 E → TauCeti.WassersteinSpace 2 E)
     (h H : ℝ) (μ₀ : TauCeti.WassersteinSpace 2 E) : ℕ → TauCeti.WassersteinSpace 2 E :=

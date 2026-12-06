@@ -19,8 +19,8 @@ Defines the deterministic high-probability balanced configuration `BalancedSixth
 `n ≥ 240` and proves:
 
 - `connected_zero_and_one_of_balanced`: `opinionGraph ε x` and `opinionGraph ε (hkStep ε x)` are
-  both connected for `ε ≥ 1/2` via six quantile checkpoints and Lemma
-  `\ref{condition to keep edge}` (`adj_hkStep_of_overlap_bound`).
+  both connected for `ε ≥ 1/2` via six quantile checkpoints and Lemma 8
+  (`main.tex:155`, `adj_hkStep_of_overlap_bound`).
 - `hkStep_one_bounds_of_balanced`: for `1/2 ≤ ε ≤ 3/4`, one synchronous step `y = hkStep ε x`
   contracts all opinions into `[1/5, 4/5]` and places at least `(2/3) n` opinions in `[1/5, 7/10]`
   and `[3/10, 4/5]` respectively.
@@ -331,7 +331,7 @@ private lemma intervalCount_le_five_div_twentyone_of_balanced
       linarith
 
 /-- Under `BalancedSixthConfig n x` (`n ≥ 240`) and `ε ≥ 1/2`, `opinionGraph ε x` is connected
-and `opinionGraph ε (hkStep ε x)` is also connected via Lemma `\ref{condition to keep edge}`. -/
+and `opinionGraph ε (hkStep ε x)` is also connected via Lemma 8 (`main.tex:155`). -/
 theorem connected_zero_and_one_of_balanced {n : ℕ} (hn : 240 ≤ n) {ε : ℝ} (hε : 1 / 2 ≤ ε)
     {x : Fin n → ℝ} (hb : BalancedSixthConfig n x) :
     (opinionGraph ε x).Connected ∧ (opinionGraph ε (hkStep ε x)).Connected := by

@@ -13,10 +13,14 @@ Modifications: mathematical statements and proofs translated and formalized in L
 no endorsement by the original author is implied. See README.md.
 -/
 
-public import Papers.arxiv_2410_09423.SplineModels1D
+public import PaperLib.NumericalAnalysis.Approximation.CardinalSpline
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Data.Int.Interval
+public import Mathlib.LinearAlgebra.Dimension.Finrank
 
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.LinearAlgebra.Dimension.Finite
+import Papers.arxiv_2410_09423.SplineModels1D
 
 /-!
 # Bivariate Model-Spline Basis Functions (`arXiv:2410.09423`, Section 5.1)
@@ -28,7 +32,7 @@ from David Levin, *"Behaviour Preserving Extensions of Univariate and Bivariate 
 
 ## Main declarations (`namespace Papers.arxiv_2410_09423`)
 
-- **Bivariate model-splines (`\label{eq:S2}`, `\label{eq:modelcij}`, `\label{eq:cijpred}`,
+- **Bivariate model-splines (Eq. (33), Eq. (34), Eq. (35),
   lines 816–856)**: `gridBox2D`, `boundaryLayer2D`, `card_boundaryLayer2D`,
   `card_boundaryLayer2D_factored`, `card_boundaryLayer2D_six_eight`, `lastModelIdx2D`,
   `fillModelCoeff2D`, `fillModelCoeff2D_of_boundary`, `fillModelCoeff2D_of_interior`,
@@ -59,7 +63,7 @@ under the literal unparenthesized disjunction `-1 ≤ i ∨ j ≤ m - 1`, at `m 
 `card_unboundedLiteralBoundaryLayer2D_six_eight`, `exists_literal_range_violates_model`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_09423
 
@@ -68,6 +72,7 @@ namespace Papers.arxiv_2410_09423
 section BivariateSplines
 
 /-- Active 2D B-spline coefficient grid `[-1, N + 1] × [-1, N + 1]` for `[0, N]^2`. -/
+@[expose]
 def gridBox2D (N : ℕ) : Finset (ℤ × ℤ) :=
   Finset.Icc (-1 : ℤ) ((N : ℤ) + 1) ×ˢ Finset.Icc (-1 : ℤ) ((N : ℤ) + 1)
 theorem gridBox2D_def (N : ℕ) :
@@ -80,6 +85,7 @@ theorem gridBox2D_def (N : ℕ) :
   have h : ((N : ℤ) + 1 + 1 - (-1)).toNat = N + 3 := by omega
   rw [h, sq]
 /-- Repaired `m - 1`-layer bottom/left boundary index set `L` inside `gridBox2D N`. -/
+@[expose]
 def boundaryLayer2D (m N : ℕ) : Finset (ℤ × ℤ) :=
   (gridBox2D N).filter fun ij ↦ ij.1 ≤ (m : ℤ) - 3 ∨ ij.2 ≤ (m : ℤ) - 3
 theorem boundaryLayer2D_def (m N : ℕ) : boundaryLayer2D m N =
@@ -122,6 +128,7 @@ theorem card_boundaryLayer2D_six_eight : (boundaryLayer2D 6 8).card = 85 := by
   rw [card_boundaryLayer2D (by omega) (by omega)]; norm_num
 
 /-- Leading corner index `(m - 1, m - 1)` of an `m × m` model (`1 ≤ m`). -/
+@[expose]
 def lastModelIdx2D {m : ℕ} (hm : 1 ≤ m) : Fin m × Fin m := (⟨m - 1, by omega⟩, ⟨m - 1, by omega⟩)
 theorem lastModelIdx2D_def {m : ℕ} (hm : 1 ≤ m) :
     lastModelIdx2D hm = (⟨m - 1, by omega⟩, ⟨m - 1, by omega⟩) := rfl
@@ -136,7 +143,8 @@ private lemma fill_idx_lt {m : ℕ} (hm : 1 ≤ m) {ij : ℤ × ℤ} (h1 : (m : 
     by_contra hcon; push Not at hcon; exact hne (Prod.ext (Fin.ext hcon.1) (Fin.ext hcon.2))
   omega
 
-/-- Recursive 2D forward coefficient generator (`\label{eq:cijpred}`). -/
+/-- Recursive 2D forward coefficient generator (Eq. (35)). -/
+@[expose]
 def fillModelCoeff2D (m : ℕ) (p : Fin m × Fin m → ℝ) (b : ℤ × ℤ → ℝ) (ij : ℤ × ℤ) : ℝ :=
   if hm : 1 ≤ m then
     if ij.1 ≤ (m : ℤ) - 3 ∨ ij.2 ≤ (m : ℤ) - 3 then b ij
@@ -163,7 +171,7 @@ theorem fillModelCoeff2D_of_interior {m : ℕ} (hm : 1 ≤ m) (p : Fin m × Fin 
     p kl * fillModelCoeff2D m p b
       (ij.1 - ((m : ℤ) - 1 - (kl.1.val : ℤ)), ij.2 - ((m : ℤ) - 1 - (kl.2.val : ℤ)))
 
-/-- **2D discrete model satisfaction** (`\label{eq:modelcij}`, `\label{eq:cijpred}`) for all
+/-- **2D discrete model satisfaction** (Eq. (34), Eq. (35)) for all
 `i, j ≥ -2` when `p (lastModelIdx2D hm) = 1`. -/
 theorem fillModelCoeff2D_model_ge {m : ℕ} (hm : 1 ≤ m) {p : Fin m × Fin m → ℝ}
     (hp : p (lastModelIdx2D hm) = 1) (b : ℤ × ℤ → ℝ) {i j : ℤ} (hi : -2 ≤ i) (hj : -2 ≤ j) :
@@ -282,6 +290,7 @@ theorem eq_fillModelCoeff2D_on_gridBox2D {m : ℕ} (hm : 1 ≤ m) (N : ℕ) {p :
   intro ij hij; exact hnat _ ij hij rfl
 
 /-- Zero-extension of a coefficient array on `gridBox2D N` to `ℤ × ℤ`. -/
+@[expose]
 def extendZero2D (N : ℕ) (c : gridBox2D N → ℝ) (ij : ℤ × ℤ) : ℝ :=
   if h : ij ∈ gridBox2D N then c ⟨ij, h⟩ else 0
 @[simp, grind =] theorem extendZero2D_of_mem {N : ℕ} (c : gridBox2D N → ℝ) {ij : ℤ × ℤ}
@@ -295,6 +304,7 @@ private lemma extendZero2D_smul (N : ℕ) (r : ℝ) (c : gridBox2D N → ℝ) (i
 
 /-- Subspace of coefficient arrays on `gridBox2D N` satisfying the 2D model equation at every
 `i, j ∈ Finset.Icc (-2) (N - m + 1)`. -/
+@[expose]
 def splineSeqSpace2D (m N : ℕ) (p : Fin m × Fin m → ℝ) : Submodule ℝ (gridBox2D N → ℝ) where
   carrier := {c | ∀ i ∈ Finset.Icc (-2 : ℤ) ((N : ℤ) - (m : ℤ) + 1),
     ∀ j ∈ Finset.Icc (-2 : ℤ) ((N : ℤ) - (m : ℤ) + 1), ∑ kl : Fin m × Fin m,
@@ -319,6 +329,7 @@ def splineSeqSpace2D (m N : ℕ) (p : Fin m × Fin m → ℝ) : Submodule ℝ (g
 
 /-- Explicit `LinearEquiv` between `splineSeqSpace2D m N p` and boundary values
 `boundaryLayer2D m N → ℝ`. -/
+@[expose]
 def splineSeqSpace2DEquiv {m : ℕ} (hm : 1 ≤ m) (N : ℕ) {p : Fin m × Fin m → ℝ}
     (hp : p (lastModelIdx2D hm) = 1) :
     splineSeqSpace2D m N p ≃ₗ[ℝ] (boundaryLayer2D m N → ℝ) where
@@ -345,7 +356,8 @@ def splineSeqSpace2DEquiv {m : ℕ} (hm : 1 ≤ m) (N : ℕ) {p : Fin m × Fin m
     rw [fillModelCoeff2D_of_boundary m p _ ((mem_boundaryLayer2D_iff m N e).mp he).2,
       dite_eq_left he]
 
-/-- `e`-th bivariate model-spline basis function (`\label{eq:S2}`). -/
+/-- `e`-th bivariate model-spline basis function (Eq. (33)). -/
+@[expose]
 noncomputable def modelSplineBasis2D (m N : ℕ) (p : Fin m × Fin m → ℝ) (e : ℤ × ℤ)
     (xy : ℝ × ℝ) : ℝ := ∑ ij ∈ gridBox2D N,
   fillModelCoeff2D m p (fun z ↦ if z = e then 1 else 0) ij *
@@ -355,6 +367,7 @@ theorem modelSplineBasis2D_def (m N : ℕ) (p : Fin m × Fin m → ℝ) (e : ℤ
       fillModelCoeff2D m p (fun z ↦ if z = e then 1 else 0) ij *
         CardinalSpline.cardinalBicubic (xy.1 - (ij.1 : ℝ), xy.2 - (ij.2 : ℝ)) := rfl
 /-- Span of `{modelSplineBasis2D m N p e}_{e ∈ boundaryLayer2D m N}` in `ℝ × ℝ → ℝ`. -/
+@[expose]
 noncomputable def modelSplineSpan2D (m N : ℕ) (p : Fin m × Fin m → ℝ) :
     Submodule ℝ (ℝ × ℝ → ℝ) :=
   Submodule.span ℝ (Set.range fun e : boundaryLayer2D m N ↦ modelSplineBasis2D m N p e.1)
@@ -493,6 +506,7 @@ theorem eq_zero_of_sum_gridBox2D_cardinalBicubic_eq_zero {N : ℕ} (hN : 1 ≤ N
 
 /-- Linear evaluation map sending 2D B-spline coefficients on `gridBox2D N` to bicubic splines
 restricted to `[0, N]^2`. -/
+@[expose]
 noncomputable def bicubicSplineEvalOnSquare (N : ℕ) :
     (gridBox2D N → ℝ) →ₗ[ℝ] (Set.Icc (0 : ℝ) (N : ℝ) ×ˢ Set.Icc (0 : ℝ) (N : ℝ) → ℝ) where
   toFun c xy := ∑ ij : gridBox2D N,
@@ -558,6 +572,7 @@ theorem bicubicSpline_satisfies_on_square_iff {m N : ℕ} (hmN : m ≤ N)
 
 /-- Space of all tensor-product bicubic splines on `[0, N]^2` whose coefficients satisfy the
 2D model equations. -/
+@[expose]
 noncomputable def modelSplineSpace2D (m N : ℕ) (p : Fin m × Fin m → ℝ) :
     Submodule ℝ (Set.Icc (0 : ℝ) (N : ℝ) ×ˢ Set.Icc (0 : ℝ) (N : ℝ) → ℝ) :=
   Submodule.map (bicubicSplineEvalOnSquare N) (splineSeqSpace2D m N p)
@@ -695,6 +710,7 @@ section FormalizationNoteWitnesses
 
 /-- Literal boundary set `L = {(i, j) ∈ gridBox2D N | i ≤ m - 1 ∨ j ≤ m - 1}` from
 `extension8.tex` line 833. -/
+@[expose]
 def literalBoundaryLayer2D (m N : ℕ) : Finset (ℤ × ℤ) :=
   (gridBox2D N).filter fun ij ↦ ij.1 ≤ (m : ℤ) - 1 ∨ ij.2 ≤ (m : ℤ) - 1
 theorem literalBoundaryLayer2D_def (m N : ℕ) : literalBoundaryLayer2D m N =
@@ -722,6 +738,7 @@ theorem card_literalBoundaryLayer2D_six_eight :
   refine ⟨?_, ?_⟩ <;> · rw [card_literalBoundaryLayer2D (by omega)]; norm_num
 /-- Literal unparenthesized boundary set `{(i, j) ∈ gridBox2D N | -1 ≤ i ∨ j ≤ m - 1}` from
 `extension8.tex` line 833. -/
+@[expose]
 def unboundedLiteralBoundaryLayer2D (m N : ℕ) : Finset (ℤ × ℤ) :=
   (gridBox2D N).filter fun ij ↦ -1 ≤ ij.1 ∨ ij.2 ≤ (m : ℤ) - 1
 theorem unboundedLiteralBoundaryLayer2D_def (m N : ℕ) : unboundedLiteralBoundaryLayer2D m N =

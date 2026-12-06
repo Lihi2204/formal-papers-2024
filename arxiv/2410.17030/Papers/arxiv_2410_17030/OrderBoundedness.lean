@@ -84,7 +84,7 @@ results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Q
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 
@@ -223,6 +223,7 @@ theorem not_isArchimedeanOrderedSpace_lex : ¬ IsArchimedeanOrderedSpace (Lex (�
 
 /-- The identity map from the lexicographically ordered plane `ℝ ×ₗ ℝ` to the coordinatewise
 ordered plane `ℝ × ℝ`, as an `ℝ`-linear operator. -/
+@[expose, nolint defsWithUnderscore]
 def lexIdToProd : Lex (ℝ × ℝ) →ₗ[ℝ] ℝ × ℝ where
   toFun := ofLex
   map_add' _ _ := rfl
@@ -492,12 +493,15 @@ section C1Example
 /-- The ordered Banach space `C¹[0, 1]` of continuously differentiable real-valued functions on
 `[0, 1]`, represented as pairs `(f, f') ∈ C([0, 1], ℝ) × C([0, 1], ℝ)` satisfying the Fundamental
 Theorem of Calculus identity `f(t) - f(0) = ∫_0^t f'(s) ds`. -/
+@[nolint defsWithUnderscore]
 structure C1UnitInterval where
   /-- The underlying pair `(f, f')` of a continuous function on `[0, 1]` and its derivative. -/
   val : C(unitInterval, ℝ) × C(unitInterval, ℝ)
   /-- Fundamental Theorem of Calculus identity linking `val.1` and `val.2`. -/
   ftc : ∀ t : unitInterval,
     val.1 t - val.1 0 = ∫ s in (0 : ℝ)..(t : ℝ), val.2 (Set.projIcc 0 1 zero_le_one s)
+
+attribute [nolint defsWithUnderscore] C1UnitInterval.val
 
 namespace C1UnitInterval
 
@@ -546,12 +550,14 @@ theorem ext_toFun {p q : C1UnitInterval} (h : p.val.1 = q.val.1) : p = q := by
     uniqueDiffOn_Icc_zero_one t.1 t.2
   exact (hp.derivWithin huniq).symm.trans (hq.derivWithin huniq)
 
+@[nolint defsWithUnderscore]
 instance instZero : Zero C1UnitInterval where
   zero := ⟨0, fun t ↦ by simp⟩
 
 @[simp]
 theorem val_zero : (0 : C1UnitInterval).val = 0 := rfl
 
+@[nolint defsWithUnderscore]
 instance instAdd : Add C1UnitInterval where
   add p q := ⟨p.val + q.val, fun t ↦ by
     have hp := p.ftc t
@@ -565,6 +571,7 @@ instance instAdd : Add C1UnitInterval where
 @[simp]
 theorem val_add (p q : C1UnitInterval) : (p + q).val = p.val + q.val := rfl
 
+@[nolint defsWithUnderscore]
 instance instNeg : Neg C1UnitInterval where
   neg p := ⟨-p.val, fun t ↦ by
     have hp := p.ftc t
@@ -576,6 +583,7 @@ instance instNeg : Neg C1UnitInterval where
 @[simp]
 theorem val_neg (p : C1UnitInterval) : (-p).val = -p.val := rfl
 
+@[nolint defsWithUnderscore]
 instance instSub : Sub C1UnitInterval where
   sub p q := ⟨p.val - q.val, fun t ↦ by
     have hp := p.ftc t
@@ -589,6 +597,7 @@ instance instSub : Sub C1UnitInterval where
 @[simp]
 theorem val_sub (p q : C1UnitInterval) : (p - q).val = p.val - q.val := rfl
 
+@[nolint defsWithUnderscore]
 instance instSMulReal : SMul ℝ C1UnitInterval where
   smul c p := ⟨c • p.val, fun t ↦ by
     have hp := p.ftc t
@@ -599,12 +608,15 @@ instance instSMulReal : SMul ℝ C1UnitInterval where
 @[simp]
 theorem val_smul (c : ℝ) (p : C1UnitInterval) : (c • p).val = c • p.val := rfl
 
+@[nolint defsWithUnderscore]
 instance instSMulNat : SMul ℕ C1UnitInterval where
   smul n p := (n : ℝ) • p
 
+@[nolint defsWithUnderscore]
 instance instSMulInt : SMul ℤ C1UnitInterval where
   smul z p := (z : ℝ) • p
 
+@[nolint defsWithUnderscore]
 instance instAddCommGroup : AddCommGroup C1UnitInterval :=
   val_injective.addCommGroup C1UnitInterval.val val_zero val_add val_neg val_sub
     (fun p n ↦ by
@@ -615,14 +627,17 @@ instance instAddCommGroup : AddCommGroup C1UnitInterval :=
       rw [val_smul, ← Int.cast_smul_eq_zsmul ℝ z p.val])
 
 /-- The additive group embedding `C1UnitInterval →+ C(unitInterval, ℝ) × C(unitInterval, ℝ)`. -/
+@[expose, nolint defsWithUnderscore]
 def valAddMonoidHom : C1UnitInterval →+ C(unitInterval, ℝ) × C(unitInterval, ℝ) where
   toFun := C1UnitInterval.val
   map_zero' := val_zero
   map_add' := val_add
 
+@[nolint defsWithUnderscore]
 instance instModuleReal : Module ℝ C1UnitInterval :=
   val_injective.module ℝ valAddMonoidHom fun _ _ ↦ rfl
 
+@[nolint defsWithUnderscore]
 noncomputable instance instNormedAddCommGroup : NormedAddCommGroup C1UnitInterval :=
   NormedAddCommGroup.induced C1UnitInterval
     (C(unitInterval, ℝ) × C(unitInterval, ℝ)) valAddMonoidHom val_injective
@@ -630,6 +645,7 @@ noncomputable instance instNormedAddCommGroup : NormedAddCommGroup C1UnitInterva
 @[simp]
 theorem norm_def (p : C1UnitInterval) : ‖p‖ = ‖p.val‖ := rfl
 
+@[nolint defsWithUnderscore]
 instance instNormedSpaceReal : NormedSpace ℝ C1UnitInterval where
   norm_smul_le c p := by
     rw [norm_def, val_smul, norm_def]
@@ -671,6 +687,7 @@ theorem isClosed_range_val : IsClosed (Set.range C1UnitInterval.val) := by
 instance instCompleteSpace : CompleteSpace C1UnitInterval :=
   isometry_val.isUniformInducing.completeSpace isClosed_range_val.isComplete
 
+@[nolint defsWithUnderscore]
 instance instPartialOrder : PartialOrder C1UnitInterval where
   le p q := ∀ t : unitInterval, p.val.1 t ≤ q.val.1 t
   le_refl _ _ := le_rfl
@@ -690,6 +707,7 @@ instance instPosSMulMonoReal : PosSMulMono ℝ C1UnitInterval where
 end C1UnitInterval
 
 /-- Constant functions in `C¹[0, 1]`. -/
+@[expose, nolint defsWithUnderscore]
 def c1Const (c : ℝ) : C1UnitInterval where
   val := (ContinuousMap.const unitInterval c, 0)
   ftc t := by simp
@@ -701,9 +719,11 @@ theorem c1Const_val_fst (c : ℝ) (t : unitInterval) : (c1Const c).val.1 t = c :
 theorem c1Const_val_snd (c : ℝ) (t : unitInterval) : (c1Const c).val.2 t = 0 := rfl
 
 /-- The constant function `1` in `C¹[0, 1]`. -/
+@[expose, nolint defsWithUnderscore]
 def c1One : C1UnitInterval := c1Const 1
 
 /-- The monomial `t ↦ t ^ n` in `C¹[0, 1]`, with derivative `t ↦ n * t ^ (n - 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def c1Monomial (n : ℕ) : C1UnitInterval where
   val :=
     (⟨fun t : unitInterval ↦ (t : ℝ) ^ n, continuous_subtype_val.pow n⟩,
@@ -763,8 +783,9 @@ theorem isGeneratingCone_c1UnitInterval : IsGeneratingCone C1UnitInterval := by
   linarith [(abs_le.mp hle).1]
 
 /-- Every monomial `t ↦ t ^ n` is nonnegative in `C¹[0, 1]`. -/
-theorem c1Monomial_nonneg (n : ℕ) : (0 : C1UnitInterval) ≤ c1Monomial n := fun t ↦
-  pow_nonneg t.2.1 n
+theorem c1Monomial_nonneg (n : ℕ) : (0 : C1UnitInterval) ≤ c1Monomial n := fun t ↦ by
+  show (0 : C1UnitInterval).val.1 t ≤ (c1Monomial n).val.1 t
+  simpa using pow_nonneg t.2.1 n
 
 /-- Every monomial `t ↦ t ^ n` is bounded above by `1` in `C¹[0, 1]`. -/
 theorem c1Monomial_le_c1One (n : ℕ) : c1Monomial n ≤ c1One := fun t ↦

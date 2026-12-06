@@ -58,6 +58,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The orthogonal `L²` projection of `f` onto functions depending only on `J`
 (`main.tex:455-456`). -/
+@[nolint defsWithUnderscore]
 noncomputable def juntaProjection (J : Finset ι) (f : (ι → Bool) → ℝ) : (ι → Bool) → ℝ :=
   fun x ↦ ∑ S ∈ J.powerset, fourierCoeff f S * chi ℝ S x
 
@@ -486,6 +487,7 @@ section Theorem62
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Truncation of `f` to Fourier levels `≤ k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lowDegreePart (k : ℕ) (f : (ι → Bool) → ℝ) : (ι → Bool) → ℝ :=
   fun x ↦ ∑ S with #S ≤ k, fourierCoeff f S * chi ℝ S x
 

@@ -54,6 +54,7 @@ open Filter intervalIntegral MeasureTheory Real Set Topology
 namespace Papers.arxiv_2411_05765
 
 /-- A time domain `J ⊆ ℝ` of the form `J = ℝ` or `J = (a₀, +∞)` (`arXiv:2411.05765`, `(1.1)`). -/
+@[nolint defsWithUnderscore]
 def IsTimeDomain (J : Set ℝ) : Prop :=
   J = Set.univ ∨ ∃ a₀ : ℝ, J = Set.Ioi a₀
 
@@ -208,16 +209,19 @@ variable [CompleteSpace E]
 
 /-- Canonical fundamental matrix `Φ(t)` of `x'(t) = A(t) x(t)` on `J`, constructed via the
 left Dyson series after reparametrizing `J` onto `ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fundamentalMatrix (J : Set ℝ) (A : ℝ → (E →L[ℝ] E)) (t : ℝ) :
     E →L[ℝ] E :=
   TauCeti.dysonSeriesLeft (reparamCoeff J A) (reparamInv J t)
 
 /-- Inverse `Φ(t)⁻¹` of the canonical fundamental matrix `Φ(t)` on `J`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fundamentalMatrixInv (J : Set ℝ) (A : ℝ → (E →L[ℝ] E)) (t : ℝ) :
     E →L[ℝ] E :=
   TauCeti.dysonSeries (-reparamCoeff J A) (reparamInv J t)
 
 /-- Transition operator `Φ(t, s) := Φ(t) Φ(s)⁻¹` of `x'(t) = A(t) x(t)` on `J`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transitionMatrix (J : Set ℝ) (A : ℝ → (E →L[ℝ] E)) (t s : ℝ) :
     E →L[ℝ] E :=
   fundamentalMatrix J A t * fundamentalMatrixInv J A s
@@ -290,7 +294,8 @@ theorem hasDerivAt_transitionMatrix_apply {J : Set ℝ} (hJ : IsTimeDomain J)
 end Complete
 
 /-- Predicate stating that `x : ℝ → E` solves `x'(t) = A(t) x(t)` on `J`. -/
-@[expose] def IsLinearSolution (A : ℝ → (E →L[ℝ] E)) (J : Set ℝ) (x : ℝ → E) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsLinearSolution (A : ℝ → (E →L[ℝ] E)) (J : Set ℝ)
+    (x : ℝ → E) : Prop :=
   ∀ t ∈ J, HasDerivAt x (A t (x t)) t
 
 theorem isLinearSolution_transitionMatrix_apply [CompleteSpace E] {J : Set ℝ}

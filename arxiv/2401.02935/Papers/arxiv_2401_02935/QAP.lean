@@ -41,8 +41,10 @@ Armando Cruz, *Towards a zk-SNARK compiler for Wolfram language* (`arXiv:2401.02
 
 * `Papers.arxiv_2401_02935.CircuitSymbol`: wire symbol type `Option (Wire n N)` pairing the
   constant symbol `one` (`none`, `main.tex:208`) with input and internal gate wires.
-* `Papers.arxiv_2401_02935.IsCircuitSolution`: valid assignment to all wires of a canonical
-  `Cslib.Circuits.Circuit (arithSignature F) n m` (`main.tex:204`).
+* `Papers.arxiv_2401_02935.IsCircuitSolution` and
+  `Papers.arxiv_2401_02935.IsProgramSolution`: gate-only and output-constrained valid
+  assignments to all wires of a canonical `Cslib.Circuits.Circuit (arithSignature F) n m`
+  (`main.tex:204`).
 * `Papers.arxiv_2401_02935.QAP`: Quadratic Arithmetic Program `Q = ({vᵢ}, {wᵢ}, {kᵢ}, T)` over
   a commutative ring (`main.tex:222-223`), with `evalV`, `evalW`, `evalK`, `polyF`, `IsSolution`,
   and `HasDegreeBound`.
@@ -54,15 +56,19 @@ Armando Cruz, *Towards a zk-SNARK compiler for Wolfram language* (`arXiv:2401.02
 
 ## Main results
 
-* `Papers.arxiv_2401_02935.isCircuitSolution_iff_eq_trace`: a wire assignment is a valid
-  circuit solution iff it equals `Program.trace` on its input projection.
+* `Papers.arxiv_2401_02935.isCircuitSolution_iff_eq_trace` and
+  `Papers.arxiv_2401_02935.isProgramSolution_iff_eq_trace`: wire assignments are valid
+  circuit/program solutions iff they equal `Program.trace` on their input projection (and satisfy
+  `outCond`).
 * `Papers.arxiv_2401_02935.compileCircuitToQAP_hasDegreeBound`,
   `Papers.arxiv_2401_02935.compileCircuitToQAP_output_wire_iff`, and
   `Papers.arxiv_2401_02935.compileCircuitToQAP_input_wire_mul_iff`: degree, output-wire, and
   input-wire properties (`main.tex:210-215`).
-* `Papers.arxiv_2401_02935.compileCircuitToQAP_isSolution_iff`: Equation `(eqT)`
-  (`main.tex:216-221`), proving `Q.IsSolution t ↔ IsCircuitSolution c t` for every assignment
-  with `t none = 1`.
+* `Papers.arxiv_2401_02935.compileCircuitToQAP_isSolution_iff`,
+  `Papers.arxiv_2401_02935.compileCircuitToQAP_isProgramSolution_iff`, and
+  `Papers.arxiv_2401_02935.compileCircuitToQAP_zero_isSolution`: Equation `(eqT)`
+  (`main.tex:216-221`), proving `Q.IsSolution t ↔ IsCircuitSolution c t` for `t none = 1` (plus
+  the output-predicate extension and necessity of `t none = 1`).
 * `Papers.arxiv_2401_02935.compileCircuitToQAP_exists_quotient_degree_le`: existence and
   degree bound `≤ c.size` for the QAP quotient polynomial `H`.
 * `Papers.arxiv_2401_02935.non_distinct_roots_dvd_counterexample`: formalization-note
@@ -147,6 +153,41 @@ theorem isCircuitSolution_iff_eq_trace {F : Type*} [CommRing F] {n m : ℕ}
     rw [ht]
     exact isCircuitSolution_circuitTraceSolution c (fun i ↦ t (some (.input i)))
 
+/-- An assignment `t : CircuitSymbol n c.size → F` is a solution to the arithmetic program
+`(c, outCond)` (`main.tex:204`) when it satisfies all gate equations (`IsCircuitSolution c t`)
+and its output wires satisfy the program condition `outCond`. -/
+def IsProgramSolution {F : Type*} [CommRing F] {n m : ℕ}
+    (c : Circuit (arithSignature F) n m) (outCond : (Fin m → F) → Prop)
+    (t : CircuitSymbol n c.size → F) : Prop :=
+  IsCircuitSolution c t ∧ outCond (fun j ↦ t (some (c.outputs j)))
+
+/-- Characterization of `IsProgramSolution` (`main.tex:204`): `t` is a valid program solution iff
+it agrees with `circuitTraceSolution c` on its inputs and `c.eval` satisfies `outCond`. -/
+theorem isProgramSolution_iff_eq_trace {F : Type*} [CommRing F] {n m : ℕ}
+    (c : Circuit (arithSignature F) n m) (outCond : (Fin m → F) → Prop)
+    (t : CircuitSymbol n c.size → F) :
+    IsProgramSolution c outCond t ↔
+      t = circuitTraceSolution c (fun i ↦ t (some (.input i))) ∧
+        outCond (c.eval (arithInterpretation F) (fun i ↦ t (some (.input i)))) := by
+  constructor
+  · rintro ⟨hsol, hout⟩
+    have ht := (isCircuitSolution_iff_eq_trace c t).mp hsol
+    refine ⟨ht, ?_⟩
+    have hOutEq :
+        (fun j : Fin m ↦ t (some (c.outputs j))) =
+          c.eval (arithInterpretation F) (fun i ↦ t (some (.input i))) := by
+      funext j
+      rw [congrFun ht (some (c.outputs j)), circuitTraceSolution_output]
+    rwa [← hOutEq]
+  · rintro ⟨ht, hout⟩
+    refine ⟨(isCircuitSolution_iff_eq_trace c t).mpr ht, ?_⟩
+    have hOutEq :
+        (fun j : Fin m ↦ t (some (c.outputs j))) =
+          c.eval (arithInterpretation F) (fun i ↦ t (some (.input i))) := by
+      funext j
+      rw [congrFun ht (some (c.outputs j)), circuitTraceSolution_output]
+    rwa [hOutEq]
+
 /-! ### Section 3.3: Quadratic Arithmetic Programs (`main.tex:207-225`) -/
 
 /-- A Quadratic Arithmetic Program `Q = ({vᵢ}, {wᵢ}, {kᵢ}, T)` over a commutative ring `F`,
@@ -220,14 +261,15 @@ def HasDegreeBound (Q : QAP F I N) : Prop :=
 /-- Evaluation of `polyF` in terms of `evalV`, `evalW`, and `evalK` (`eqT`, `main.tex:218`). -/
 theorem eval_polyF_eq (Q : QAP F I N) (t : I → F) (x : F) :
     (Q.polyF t).eval x = (Q.evalV t).eval x * (Q.evalW t).eval x - (Q.evalK t).eval x := by
-  simp [polyF]
+  change (Q.evalV t * Q.evalW t - Q.evalK t).eval x = _
+  simp
 
 /-- Evaluation of `polyF` at `x : F` (`eqT`, `main.tex:218`). -/
 @[simp] theorem eval_polyF (Q : QAP F I N) (t : I → F) (x : F) :
     (Q.polyF t).eval x =
       (∑ i : I, t i * (Q.v i).eval x) * (∑ i : I, t i * (Q.w i).eval x) -
         ∑ i : I, t i * (Q.k i).eval x := by
-  simp [polyF]
+  rw [Q.eval_polyF_eq, Q.eval_evalV, Q.eval_evalW, Q.eval_evalK]
 
 /-- Degree bound for `evalV` under `HasDegreeBound`. -/
 theorem natDegree_evalV_le (Q : QAP F I N) (hdeg : Q.HasDegreeBound) (t : I → F) :
@@ -576,6 +618,44 @@ theorem compileCircuitToQAP_isSolution_iff {n m : ℕ} (c : Circuit (arithSignat
     IsCircuitSolution c t
   simp only [compileCircuitToQAP_eval_polyF_at_root c r t h1, sub_eq_zero, IsCircuitSolution, h1,
     true_and]
+
+/-- Full Section 3.2/3.3 program characterization (`main.tex:204,216-221`): when `t none = 1`, `t`
+satisfies the compiled QAP and the output condition `outCond` iff `IsProgramSolution c outCond t`.
+-/
+theorem compileCircuitToQAP_isProgramSolution_iff {n m : ℕ} (c : Circuit (arithSignature F) n m)
+    (r : Fin c.size ↪ F) (outCond : (Fin m → F) → Prop) (t : CircuitSymbol n c.size → F)
+    (h1 : t none = 1) :
+    ((compileCircuitToQAP c r).IsSolution t ∧ outCond (fun j ↦ t (some (c.outputs j)))) ↔
+      IsProgramSolution c outCond t := by
+  rw [compileCircuitToQAP_isSolution_iff c r t h1, IsProgramSolution]
+
+/-- Necessity of `t none = 1` in `compileCircuitToQAP_isSolution_iff` (`main.tex:208`):
+the all-zero assignment `0` trivially solves every compiled QAP (`F = 0`), even for circuits with
+nonzero constant gates where `IsCircuitSolution` fails. -/
+theorem compileCircuitToQAP_zero_isSolution {n m : ℕ} (c : Circuit (arithSignature F) n m)
+    (r : Fin c.size ↪ F) :
+    (compileCircuitToQAP c r).IsSolution (0 : CircuitSymbol n c.size → F) := by
+  rw [QAP.IsSolution, compileCircuitToQAP, targetPoly_dvd_iff]
+  intro d
+  simp
+
+/-- Concrete 1-gate witness showing that without `t none = 1`, `Q.IsSolution t` does not imply
+`IsCircuitSolution c t`: for the single-gate circuit `c` outputting constant `1`, `t = 0` solves
+the compiled QAP yet fails `IsCircuitSolution c 0`. -/
+theorem constOneCircuit_zero_qap_not_circuitSolution :
+    let c : Circuit (arithSignature F) 0 1 :=
+      ⟨Program.empty.gate ⟨.const 1, Fin.elim0⟩, fun _ ↦ .gate 0⟩
+    let r : Fin c.size ↪ F := ⟨fun _ ↦ 1, fun a b _ ↦ by
+      have ha : a.1 < 1 := a.2
+      have hb : b.1 < 1 := b.2
+      ext
+      omega⟩
+    (compileCircuitToQAP c r).IsSolution 0 ∧ ¬ IsCircuitSolution c 0 := by
+  intro c r
+  refine ⟨compileCircuitToQAP_zero_isSolution c r, ?_⟩
+  intro hsol
+  have h1 : (0 : F) = 1 := hsol.1
+  exact zero_ne_one h1
 
 /-- Existence and degree bound `≤ c.size` of the quotient polynomial `H` for any valid solution
 of `compileCircuitToQAP c r` (`main.tex:221,237`). -/

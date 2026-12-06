@@ -1479,4 +1479,13 @@ theorem bitHeadEquiv_apply {m : ℕ} (x : Fin (m + 1) → Bool) :
 theorem bitHeadEquiv_symm_apply {m : ℕ} (p : Bool × (Fin m → Bool)) :
     (bitHeadEquiv m).symm p = Fin.cons p.1 p.2 := by rfl
 
+attribute [nolint defsWithUnderscore] bit1EquivFin2 bit2EquivFin4 bit3EquivFin8 bitSplitEquiv
+  bitHeadEquiv bit2SplitEquiv fin4EquivFin2Prod gate1EquivUnitaryFin2 gate2EquivUnitaryFin4
+  gate1OfFin2 gate2OfFin4 wire1 wire2 kroneckerGate kronFin2 matX matY matZ matRx matRy matRz
+  matPz matPhase gateX gateY gateZ gateRx gateRy gateRz gatePz gatePhase sqiswMatrix iswapMatrix
+  swapMatrix czMatrix rzzMatrix sqisw iswap swap cz rzz cnotFin4 hadamardFin2 IsSingleOrSQiSW
+  sqiswCount IsSingleOrCNOT cnotCount IsSingleOrCZ czCount SynthesizableBySQiSW
+  SynthesizableByExactSQiSW multiplexor multiplexorRy multiplexorRz IsDiagonalGate pauliXX pauliYY
+  pauliZZ canonicalMatrix WeylChamber WeylChamberTwoSQiSW LocallyEquiv WeylEquiv
+
 end Papers.arxiv_2412_14828

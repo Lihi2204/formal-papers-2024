@@ -98,7 +98,7 @@ tails `∑ k, w2 k * σ(-2 (k + 1) Δζ)` at `x₀` (quantified exactly in `alg1
 `alg2InitComponent_eval_init_sub`, and later compensated in Section 4's Algorithm 3).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -202,7 +202,7 @@ end UniversalApproximation
 section Algorithm1
 
 /-- Activation profile `x ↦ σ(w1_k x + b1_k)` of the `k`-th hidden neuron under `alg1Init`. -/
-noncomputable def alg1HiddenNeuron (x₀ X : ℝ) (N : ℕ) (k : Fin N) (x : ℝ) : ℝ :=
+@[expose] noncomputable def alg1HiddenNeuron (x₀ X : ℝ) (N : ℕ) (k : Fin N) (x : ℝ) : ℝ :=
   Real.sigmoid ((alg1Init x₀ X N 0 0).w1 k * x + (alg1Init x₀ X N 0 0).b1 k)
 
 lemma alg1HiddenNeuron_def (x₀ X : ℝ) (N : ℕ) (k : Fin N) (x : ℝ) :
@@ -274,13 +274,13 @@ theorem isMaxOn_deriv_alg1HiddenNeuron_zero_left_iff (X : ℝ) (N : ℕ) (k : Fi
 
 /-- Glorot uniform half-width `√(6 / (N + 1))` for a scalar readout layer of fan-in `N` and
 fan-out `1`. -/
-noncomputable def glorotHalfWidth (N : ℕ) : ℝ :=
+@[expose] noncomputable def glorotHalfWidth (N : ℕ) : ℝ :=
   Real.sqrt (6 / ((N : ℝ) + 1))
 
 lemma glorotHalfWidth_def (N : ℕ) : glorotHalfWidth N = Real.sqrt (6 / ((N : ℝ) + 1)) := rfl
 
 /-- Glorot target variance `2 / (N + 1)` for fan-in `N` and fan-out `1`. -/
-noncomputable def glorotVariance (N : ℕ) : ℝ :=
+@[expose] noncomputable def glorotVariance (N : ℕ) : ℝ :=
   2 / ((N : ℝ) + 1)
 
 lemma glorotVariance_def (N : ℕ) : glorotVariance N = 2 / ((N : ℝ) + 1) := rfl
@@ -352,7 +352,7 @@ section Algorithm2
 
 /-- Resonant single-neuron derivative approximation `(Δζ / (2 * Δx)) * w2_m` keeping only the peak
 `k = m` term (`σ'(0) = 1 / 4`) in the cell-boundary derivative sum. -/
-noncomputable def resonantDerivTerm (Δx Δζ w2_m : ℝ) : ℝ :=
+@[expose] noncomputable def resonantDerivTerm (Δx Δζ w2_m : ℝ) : ℝ :=
   (Δζ / (2 * Δx)) * w2_m
 
 lemma resonantDerivTerm_def (Δx Δζ w2_m : ℝ) :
@@ -600,7 +600,7 @@ section BenchmarkInstantiations
 
 /-- Algorithm 2 deterministic initialization for the unit-parameter **Harmonic Oscillator**
 (`k = 1, m = 1`, `x₀ = 0, T = 100, Δζ = 7 / 10, N = 128`, initial state `(1, 0)`). -/
-noncomputable def harmonicAlg2Init : SystemPINN 2 128 :=
+@[expose] noncomputable def harmonicAlg2Init : SystemPINN 2 128 :=
   alg2InitSystem 0 100 (7 / 10) 128 (harmonicOp 1 1) (vec2 1 0)
 
 lemma harmonicAlg2Init_def :
@@ -644,7 +644,7 @@ theorem harmonicAlg2Init_second_strictAnti :
 
 /-- One-component Euclidean wrapper of `chargedSphereOp` (`du/dr + 1/r² = 0`) for
 `alg2InitSystem`. -/
-noncomputable def chargedSphereVecOp :
+@[expose] noncomputable def chargedSphereVecOp :
     EuclideanSpace ℝ (Fin 1) → ℝ → EuclideanSpace ℝ (Fin 1) :=
   fun u r ↦ WithLp.toLp 2 ![chargedSphereOp (u 0) r]
 
@@ -654,7 +654,7 @@ lemma chargedSphereVecOp_zero (u : EuclideanSpace ℝ (Fin 1)) (r : ℝ) :
 
 /-- Algorithm 2 deterministic initialization for the **Charged Sphere** potential benchmark
 (`a = 1 / 100, R = 10, Δζ = 1, N = 128`, initial potential `u(a) = 100`). -/
-noncomputable def chargedSphereAlg2Init : SystemPINN 1 128 :=
+@[expose] noncomputable def chargedSphereAlg2Init : SystemPINN 1 128 :=
   alg2InitSystem (1 / 100) 10 1 128 chargedSphereVecOp (WithLp.toLp 2 ![100])
 
 lemma chargedSphereAlg2Init_def :

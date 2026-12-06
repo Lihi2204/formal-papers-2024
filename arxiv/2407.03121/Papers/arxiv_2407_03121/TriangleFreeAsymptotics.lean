@@ -50,7 +50,7 @@ Jacques Verstraëte, *Erdős-Rogers functions for arbitrary pairs of graphs* (`a
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.03121v1`, Section 1 and Section 2):
-  - `\label{triangles}` (Theorem 1, lines 92–95, proved in Section 2, lines 195–224):
+  - Theorem 1 (lines 92–95, proved in Section 2, lines 195–224):
     `erdosRogers_lt_of_linear_triangleFree_uniformHypergraph`,
     `erdosRogers_completeGraph_three_rpow_bounds`,
     `isBigO_abs_log_erdosRogers_completeGraph_three_div_log_sub_half`,

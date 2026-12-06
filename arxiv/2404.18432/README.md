@@ -64,33 +64,45 @@ operator by discretising its metriplectic bracket formulation rather than its st
 
 ## Module Structure
 
-- `Papers/arxiv_2404_18432.lean`: Root export module importing all four paper modules.
 - `Papers/arxiv_2404_18432/MetriplecticLandau.lean`: Abstract metriplectic framework, First and
-  Second Laws, Energy-Casimir principle, Landau tensor $U(w)$, continuous entropy and Landau
-  bracket, Casimirs, and Maxwellian equilibrium characterization (Section 2).
+  Second Laws, Energy-Casimir principle, Landau tensor $U(w)$, continuous entropy, mass/momentum/energy
+  invariants, continuous Landau bracket, Casimirs, Maxwellian equilibrium characterization, and
+  smooth-observable `MetriplecticBracketSystem` witnesses (Section 2).
 - `Papers/arxiv_2404_18432/SemiDiscreteProjection.lean`: Basis mass matrix $\mathbb{M}$, weak
-  $L^2$ projection, discrete Landau metric bracket $(A, B)_h$, discrete entropy $S_h$, and exact
-  particle velocity gradients (Subsections 3.1–3.3).
+  $L^2$ projection, discrete Landau metric bracket $(A, B)_h$ with smooth collisionless observable
+  algebra `CollisionlessSmoothObservable` and `MetriplecticBracketSystem` witness, discrete entropy
+  $S_h$, and exact particle velocity gradients (Subsections 3.1–3.3).
 - `Papers/arxiv_2404_18432/SemiDiscreteLandau.lean`: Semi-discrete equations of motion, block
   operator $\mathbb{G}(V)$, negative semi-definiteness, semi-discrete mass/momentum/energy
   conservation, H-theorem, discrete equilibrium, and smooth bump-function witness (Subsections 3.4–3.6).
 - `Papers/arxiv_2404_18432/TimeDiscreteLandau.lean`: Discrete-gradient time-stepping scheme,
-  midpoint operator $\tilde{\mathbb{G}}$, exact momentum and energy conservation, local-domain
-  and global discrete H-theorems, Gonzalez midpoint specialization, and two-particle collision
-  witness (Section 4).
+  midpoint operator $\tilde{\mathbb{G}}$ with diagonal consistency and collisionless continuity limit,
+  exact momentum and energy conservation, local-domain and global discrete H-theorems, Gonzalez
+  midpoint specialization, and two-particle collision witness (Section 4).
 
 ## Formalization Notes
 
-- **Abstract metriplectic brackets (`MetriplecticBracketSystem`)**: Section 2.1 of the paper states
-  that the Poisson bracket satisfies the Jacobi identity and Leibniz rule and that the metric
-  bracket satisfies the Leibniz rule. In `MetriplecticLandau.lean`, `MetriplecticBracketSystem`
-  omits the Jacobi identity and Leibniz rule from its structure fields because the abstract laws
-  formalized from Sections 2.1–2.2 (`metriplecticEvolution_eq_sub`, the First Law
-  `metriplecticEvolution_hamiltonian_eq_zero`, the Second Law / H-theorem
-  `metriplecticEvolution_entropy_nonpos`, and Casimir conservation
-  `metriplecticEvolution_casimir_eq_zero`) depend only on bilinearity, antisymmetry of the Poisson
-  bracket, symmetry and positive semi-definiteness of the metric bracket, and the Casimir
-  compatibility conditions.
+- **Abstract metriplectic brackets (`MetriplecticBracketSystem`)**: Following Section 2.1,
+  `MetriplecticBracketSystem R P` models a partially ordered commutative observable algebra `P` over
+  a commutative ring `R` equipped with an antisymmetric bilinear Poisson bracket satisfying the
+  Jacobi identity (`poisson_jacobi`) and Leibniz' rule (`poisson_leibniz`,
+  `poisson_leibniz_right`) and a symmetric positive semi-definite bilinear metric bracket satisfying
+  Leibniz' rule (`metric_leibniz`, `metric_leibniz_right`). Concrete `C^∞` observable-algebra
+  instances are provided by `constMetriplecticBracketSystem` / `landauTwoParticleBracketSystem` /
+  `landauJointMetriplecticWitness` on `SmoothObservable` and by `discreteLandauBracketSystem` on
+  `CollisionlessSmoothObservable d N` (smooth on the open collisionless domain
+  `collisionlessVelDomain d N = {V | ∀ α β, α ≠ β → V α ≠ V β}`, zero-extended outside so the
+  algebraic axioms hold globally without evaluating the singular collision tensor at `V α = V β`).
+- **Continuous Landau bracket and invariants (`continuousLandauBracket`)**: `continuousLandauBracket`
+  takes velocity-gradient vector fields `dA, dB : (Fin d → ℝ) → (Fin d → ℝ)` directly rather than
+  infinite-dimensional functional derivatives, avoiding ambient topological-vector-space machinery
+  while faithfully proving symmetry, positive semi-definiteness, and Casimir vanishing against the
+  explicit velocity gradients of the functional derivatives of `continuousMass`, `continuousMomentum`,
+  and `continuousEnergy` (`continuousLandauBracket_grad_{mass,momentum,energy}_eq_zero`).
+- **Midpoint collision operator consistency (`midpointBlockG`)**: Beyond algebraic diagonal
+  consistency `midpointBlockG_diag` ($\tilde{\mathbb{G}}(v, v) = \mathbb{G}(v)$),
+  `midpointBlockG_tendsto` proves $\tilde{\mathbb{G}}(v, v') \to \mathbb{G}(v)$ as $v' \to v$ at
+  every collisionless velocity configuration $v \in \mathrm{collisionlessVelDomain}$.
 - **Regularity domain of `discreteEntropy` and Gonzalez's midpoint discrete gradient**: For
   nontrivial compactly supported nonnegative basis functions $\varphi_i$, global $C^1$ regularity
   `ContDiff ℝ 1 (discreteEntropy φ w)` does not hold on all of $(\mathbb{R}^d)^N$, because

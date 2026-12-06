@@ -89,8 +89,7 @@ Text Classification* (`arXiv:2406.00499v1`).
 
 ## Source correspondence
 
-* Section 2.2 (`\label{eq:RiemMetricInducedByK}`, Eqs. (8)–(9), (11)–(12),
-  lines 173–204):
+* Section 2.2 (Eqs. (8)–(9), (11)–(12), `main.tex`, lines 173–204):
   - Eq. (8) ↔ `kernelPartialLeft`, `kernelPartialRight`,
     `kernelMixedPartial`, `inducedMetricMatrix`
   - Eq. (9) ↔ `magnificationFactor`, `magnificationFactor_nonneg`
@@ -101,7 +100,7 @@ Text Classification* (`arXiv:2406.00499v1`).
     `kernelPartialRight_self_eq_kernelDiagPartial`
   - Induced metrics of Eqs. (13)–(14) ↔
     `inducedMetricMatrix_linearKernel`, `inducedMetricMatrix_gaussianKernel`
-* Section 3.3 (`\label{DiffusionKernel}`, Eqs. (36)–(39), lines 435–481):
+* Section 3.3 (Eqs. (36)–(39), `main.tex`, lines 435–481):
   - Eq. (36) and lines 444–445 ↔ `diffusionKernel`,
     `diffusionKernel_self_of_mem_probSimplex`, `arccos_deriv_denom_eq_zero_of_mem_probSimplex`,
     `one_lt_sqrtInner_coord_add_of_mem_probSimplex`
@@ -114,18 +113,18 @@ Text Classification* (`arXiv:2406.00499v1`).
     `dotProduct_mulVec_inducedMetricMatrix_gaussianCosineKernel`,
     `posSemidef_inducedMetricMatrix_gaussianCosineKernel`,
     `dotProduct_mulVec_inducedMetricMatrix_gaussianCosineKernel_pos_of_inner_eq_zero`
-* Section 3.4 (`\label{first_der_k_0}`, Eqs. (40)–(41), lines 482–490):
-  - Eqs. (40)–(41) (`\label{first_der_k_0}`, line 489) ↔ `kernelDiagPartial_gaussianCosineKernel`,
+* Section 3.4 (Eqs. (40)–(41), `main.tex`, lines 482–490):
+  - Eqs. (40)–(41) (`main.tex`, line 489) ↔ `kernelDiagPartial_gaussianCosineKernel`,
     `inducedMetricMatrix_conformalKernel_of_diag_eq_one_zero`
 
 ## Formalization Notes
 
-* In Section 3.3, Eq. (37) (`\label{First_der_GaussCosKernel}`, line 451), the intermediate display
+* In Section 3.3, Eq. (37) (`main.tex`, line 451), the intermediate display
   line contains a typographical numerator $x_i \|x\|^2 \|y\| - x_i \|y\| \langle x, y \rangle$
   (writing $x_i$ instead of $y_i$ in the first term); the final expression on line 452 correctly
   restores $y_i \|x\|^2 - x_i \langle x, y \rangle$, which is proved in
   `kernelPartialLeft_gaussianCosineKernel`.
-* In Section 3.3 (lines 460–461, 471, and Eq. (39) `\label{InducedRiemMetric}` on line 480, as well
+* In Section 3.3 (lines 460–461, 471, and Eq. (39) on line 480, as well
   as the macro `\metric` on line 38 used in Section 3.4), a factor of $\|y\|$ in the denominator is
   dropped when passing from line 460 ($\ldots / \sum_i y_i^2 = \ldots / \|y\|^2$) to line 461
   ($\ldots / \|y\|$). Consequently, the partial derivative $\partial_{y_j}(y_i / (\|x\| \|y\|))$ has
@@ -140,7 +139,7 @@ Text Classification* (`arXiv:2406.00499v1`).
   $L^1$-normalized text embeddings (`simplex_counterexample_paperPrintedGCMetric`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_00499
 
@@ -151,7 +150,7 @@ open scoped BigOperators InnerProductSpace Matrix RealInnerProductSpace
 section KernelInducedMetric
 
 /-- First coordinate partial derivative of a kernel $k$ with respect to its first argument $x_i$. -/
-noncomputable def kernelPartialLeft {d : ℕ}
+@[expose] noncomputable def kernelPartialLeft {d : ℕ}
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) (i : Fin d)
     (x y : EuclideanSpace ℝ (Fin d)) : ℝ := coordPartial (fun x' ↦ k x' y) i x
 theorem kernelPartialLeft_def {d : ℕ}
@@ -161,7 +160,7 @@ theorem kernelPartialLeft_def {d : ℕ}
 
 /-- First coordinate partial derivative of a kernel $k$ with respect to its second argument $y_j$.
 -/
-noncomputable def kernelPartialRight {d : ℕ}
+@[expose] noncomputable def kernelPartialRight {d : ℕ}
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) (j : Fin d)
     (x y : EuclideanSpace ℝ (Fin d)) : ℝ := coordPartial (fun y' ↦ k x y') j y
 theorem kernelPartialRight_def {d : ℕ}
@@ -171,7 +170,7 @@ theorem kernelPartialRight_def {d : ℕ}
 
 /-- Diagonal first partial derivative of a kernel $k$:
 $k_i(x, x) = \left.\frac{\partial k(x, y)}{\partial x_i}\right|_{y = x}$. -/
-noncomputable def kernelDiagPartial {d : ℕ}
+@[expose] noncomputable def kernelDiagPartial {d : ℕ}
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) (i : Fin d)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := kernelPartialLeft k i x x
 theorem kernelDiagPartial_def {d : ℕ}
@@ -200,7 +199,7 @@ theorem kernelPartialRight_self_eq_kernelDiagPartial {d : ℕ}
 
 /-- Second mixed coordinate partial derivative $\frac{\partial^2 k(x, y)}{\partial x_i \partial
 y_j}$ of a kernel $k$. -/
-noncomputable def kernelMixedPartial {d : ℕ}
+@[expose] noncomputable def kernelMixedPartial {d : ℕ}
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) (i j : Fin d)
     (x y : EuclideanSpace ℝ (Fin d)) : ℝ := coordPartial (fun y' ↦ kernelPartialLeft k i x y') j y
 theorem kernelMixedPartial_def {d : ℕ}
@@ -211,7 +210,7 @@ theorem kernelMixedPartial_def {d : ℕ}
 /-- The Riemannian metric matrix $G(x) = (g_{ij}(x))$ induced by a kernel $k$ on
 `EuclideanSpace ℝ (Fin d)`, defined by
 $g_{ij}(x) = \left.\frac{\partial^2 k(x, y)}{\partial x_i \partial y_j}\right|_{y = x}$. -/
-noncomputable def inducedMetricMatrix {d : ℕ}
+@[expose] noncomputable def inducedMetricMatrix {d : ℕ}
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ kernelMixedPartial k i j x x
@@ -225,7 +224,7 @@ theorem inducedMetricMatrix_def {d : ℕ}
 
 /-- The volume magnification factor $\sqrt{|\det(g_{ij}(x))|}$ of the Riemannian metric induced by a
 kernel $k$ at a point $x$. -/
-noncomputable def magnificationFactor {d : ℕ}
+@[expose] noncomputable def magnificationFactor {d : ℕ}
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := Real.sqrt |(inducedMetricMatrix k x).det|
 theorem magnificationFactor_def {d : ℕ}
@@ -546,7 +545,7 @@ section DiffusionKernel
 /-- The multinomial Diffusion kernel
 $K_t(x, y) = (4 \pi t)^{-n/2} \exp\left(-\frac{1}{t}
 \arccos^2\left(\sum_{i=1}^d \sqrt{x_i y_i}\right)\right)$. -/
-noncomputable def diffusionKernel {d : ℕ} (n : ℕ) (t : ℝ)
+@[expose] noncomputable def diffusionKernel {d : ℕ} (n : ℕ) (t : ℝ)
     (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (4 * Real.pi * t) ^ (-(n : ℝ) / 2) *
     Real.exp (-(1 / t) * (Real.arccos (sqrtInner x y)) ^ 2)
@@ -563,9 +562,9 @@ theorem diffusionKernel_symm {d : ℕ} (n : ℕ) (t : ℝ) (x y : EuclideanSpace
     diffusionKernel n t x y = diffusionKernel n t y x := by
   simp only [diffusionKernel_apply, sqrtInner_comm x y]
 
-/-- On the diagonal $y = x$ for $x$ in the open probability simplex `Convex.probSimplexInt (Fin d)`,
-the Diffusion kernel evaluates to $(4 \pi t)^{-n/2}$. -/
-theorem diffusionKernel_self_of_mem_probSimplex {d : ℕ} (n : ℕ) (t : ℝ)
+/-- On the diagonal $y = x$ for $x$ in the open probability simplex `Convex.probSimplexInt (Fin d)`
+and $t > 0$, the Diffusion kernel evaluates to $(4 \pi t)^{-n/2}$. -/
+theorem diffusionKernel_self_of_mem_probSimplex {d : ℕ} (n : ℕ) {t : ℝ} (_ht : 0 < t)
     {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ Convex.probSimplexInt (Fin d)) :
     diffusionKernel n t x x = (4 * Real.pi * t) ^ (-(n : ℝ) / 2) := by
   simp [diffusionKernel_apply, sqrtInner_self_of_mem_probSimplex hx]
@@ -692,15 +691,13 @@ theorem kernelPartialRight_gaussianCosineKernel {d : ℕ} (γ : ℝ) (j : Fin d)
         ((x j * ‖y‖ ^ 2 - y j * ⟪x, y⟫_ℝ) / (‖y‖ ^ 3 * ‖x‖)) :=
   HasDerivAt.coordPartial_eq (hasDerivAt_gaussianCosineKernel_coord_line_right γ j x hy)
 
-/-- The diagonal first partial derivative of the Gaussian Cosine kernel vanishes everywhere:
+/-- The diagonal first partial derivative of the Gaussian Cosine kernel vanishes for $x \ne 0$:
 $k_i(x, x) = 0$. -/
-@[simp] theorem kernelDiagPartial_gaussianCosineKernel {d : ℕ} (γ : ℝ) (i : Fin d)
-    (x : EuclideanSpace ℝ (Fin d)) :
+theorem kernelDiagPartial_gaussianCosineKernel {d : ℕ} (γ : ℝ) (i : Fin d)
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) :
     kernelDiagPartial (gaussianCosineKernel γ) i x = 0 := by
-  by_cases hx : x = 0
-  · subst hx; simp [kernelDiagPartial, kernelPartialLeft, coordPartial_def]
-  · rw [kernelDiagPartial, kernelPartialLeft_gaussianCosineKernel γ i hx x,
-      real_inner_self_eq_norm_sq, sub_self, zero_div, mul_zero]
+  rw [kernelDiagPartial, kernelPartialLeft_gaussianCosineKernel γ i hx x,
+    real_inner_self_eq_norm_sq, sub_self, zero_div, mul_zero]
 
 /-- Derivative of $y' \mapsto \frac{y'_i}{\|x\| \|y'\|}$ along the $j$-th coordinate line at
 $t = 0$ for $y \ne 0$. -/
@@ -933,7 +930,7 @@ section PaperPrintedGCMetric
 /-- The matrix expression $\frac{\gamma}{\|x\|}\left(\delta_{ij} - \frac{x_i x_j}{\|x\|^2}\right)$
 as literally printed in the source paper for the Riemannian metric induced by the Gaussian Cosine
 kernel (with prefactor $\gamma / \|x\|$ rather than $\gamma / \|x\|^2$). -/
-noncomputable def paperPrintedGCMetric {d : ℕ} (γ : ℝ)
+@[expose] noncomputable def paperPrintedGCMetric {d : ℕ} (γ : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ (γ / ‖x‖) * ((if i = j then 1 else 0) - x i * x j / ‖x‖ ^ 2)
 theorem paperPrintedGCMetric_def {d : ℕ} (γ : ℝ) (x : EuclideanSpace ℝ (Fin d)) :

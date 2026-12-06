@@ -3,30 +3,34 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md. -/
 
-public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.ODE.Gronwall
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Papers.arxiv_2412_12457.FractionalLeibniz
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Papers.arxiv_2412_12457.SobolevCalculus
+
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2412_12457.FractionalLeibniz
 
 /-!
 # Regularized and Full Quasiperiodic Benjamin-Ono Evolution Equations
 
 This module defines the vector fields, solution predicates, spatial-reflection and time-reversal
 symmetries, operator commutation identities, and Hilbert-space Grönwall comparison lemmas for both
-the frequency-truncated regularized Benjamin-Ono equation (`\eqref{LWPeq1}`) and the full
-quasiperiodic Benjamin-Ono equation (`\eqref{LimitEq}`).
+the frequency-truncated regularized Benjamin-Ono equation ((2)) and the full
+quasiperiodic Benjamin-Ono equation ((19)).
 
 ## Source correspondence
 
-Formalizes the evolution equations `\eqref{LWPeq1}` (Introduction & Section 3) and
-`\eqref{LimitEq}` (Section 4), together with the time-shift and `(t, x) ↦ (-t, -x)` symmetry
-reductions of Section 4 (`L1761–1770`) in Aitzhan–Ambrose, `arXiv:2412.12457` (2024-12-16).
+Formalizes the evolution equations (2) (Introduction & Section 3) and
+(19) (Section 4), together with the time-shift and `(t, x) ↦ (-t, -x)` symmetry
+reductions of Section 4 (`L1761–1770`) in Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16).
 
 ## Formalization Notes
 
@@ -253,10 +257,11 @@ def spatialReflect (N : ℕ) (s : ℝ) : QPSobolev N s →ₗᵢ[ℝ] QPSobolev 
     (spatialReflect N s u).coeff k = u.coeff (-k) := by rfl
 
 @[simp] lemma spatialReflect_involutive (u : QPSobolev N s) :
-    spatialReflect N s (spatialReflect N s u) = u := by ext k; simp
+    spatialReflect N s (spatialReflect N s u) = u := by ext k; simp [spatialReflect_coeff]
 
 lemma spatialReflect_castLE {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (u : QPSobolev N s₂) :
-    spatialReflect N s₁ (castLE h u) = castLE h (spatialReflect N s₂ u) := by ext k; simp
+    spatialReflect N s₁ (castLE h u) = castLE h (spatialReflect N s₂ u) := by
+  ext k; simp [spatialReflect_coeff, castLE_coeff]
 
 lemma evalComplex_spatialReflect (α : Fin N → ℝ) (u : QPSobolev N s) (x : ℝ) :
     (spatialReflect N s u).evalComplex α x = u.evalComplex α (-x) := by
@@ -268,7 +273,7 @@ lemma evalComplex_spatialReflect (α : Fin N → ℝ) (u : QPSobolev N s) (x : �
 /-- Pointwise evaluation of `spatialReflect N s u` at `x` equals `u.eval α (-x)`. -/
 theorem eval_spatialReflect (α : Fin N → ℝ) (u : QPSobolev N s) (x : ℝ) :
     (spatialReflect N s u).eval α x = u.eval α (-x) := by
-  rw [eval_def, eval_def, evalComplex_spatialReflect]
+  rw [eval_def, eval_def, evalComplex_spatialReflect α u x]
 
 lemma derivOp_spatialReflect (α : Fin N → ℝ) (u : QPSobolev N s) :
     derivOp α (spatialReflect N s u) = -spatialReflect N (s - 1) (derivOp α u) := by
@@ -296,24 +301,24 @@ lemma algebraMul_spatialReflect {s : ℝ} (hs : (N : ℝ) / 2 < s) (u v : QPSobo
 
 lemma derivOp_castLE {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (α : Fin N → ℝ) (u : QPSobolev N s₂) :
     derivOp α (castLE h u) = castLE (by linarith : s₁ - 1 ≤ s₂ - 1) (derivOp α u) := by
-  ext k; simp
+  ext k; simp [derivOp_coeff, castLE_coeff]
 
 lemma deriv2Op_castLE {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (α : Fin N → ℝ) (u : QPSobolev N s₂) :
     deriv2Op α (castLE h u) = castLE (by linarith : s₁ - 2 ≤ s₂ - 2) (deriv2Op α u) := by
-  ext k; simp
+  ext k; simp [deriv2Op_coeff, castLE_coeff]
 
 lemma hilbertTransform_castLE {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (α : Fin N → ℝ) (u : QPSobolev N s₂) :
     hilbertTransform α (castLE h u) = castLE h (hilbertTransform α u) := by
-  ext k; simp
+  ext k; simp [hilbertTransform_coeff, castLE_coeff]
 
 lemma chiDerivOp_castLE {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (α : Fin N → ℝ) (n : ℝ) (u : QPSobolev N s₂) :
     chiDerivOp α n (castLE h u) = castLE h (chiDerivOp α n u) := by
-  ext k; simp
+  ext k; simp [chiDerivOp_coeff, castLE_coeff]
 
 lemma chiHilbertDeriv2Op_castLE {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (α : Fin N → ℝ) (n : ℝ)
     (u : QPSobolev N s₂) :
     chiHilbertDeriv2Op α n (castLE h u) = castLE h (chiHilbertDeriv2Op α n u) := by
-  ext k; simp
+  ext k; simp [chiHilbertDeriv2Op_coeff, castLE_coeff]
 
 @[simp] lemma chiDerivOp_chiTrunc (α : Fin N → ℝ) (n : ℝ) (u : QPSobolev N s) :
     chiDerivOp α n (chiTrunc α n u) = chiDerivOp α n u := by
@@ -362,13 +367,16 @@ lemma fracDerivL2_chiHilbertDeriv2Op {s : ℝ} (hs : 0 ≤ s) (α : Fin N → �
   ext k; simp only [fracDerivL2_coeff, chiHilbertDeriv2Op_coeff]; split_ifs <;> ring
 
 lemma toL2_chiTrunc {s : ℝ} (hs : 0 ≤ s) (α : Fin N → ℝ) (n : ℝ) (u : QPSobolev N s) :
-    toL2 hs (chiTrunc α n u) = chiTrunc α n (toL2 hs u) := by ext k; simp
+    toL2 hs (chiTrunc α n u) = chiTrunc α n (toL2 hs u) := by
+  ext k; simp [toL2_coeff, chiTrunc_coeff]
 
 lemma toL2_chiDerivOp {s : ℝ} (hs : 0 ≤ s) (α : Fin N → ℝ) (n : ℝ) (u : QPSobolev N s) :
-    toL2 hs (chiDerivOp α n u) = chiDerivOp α n (toL2 hs u) := by ext k; simp
+    toL2 hs (chiDerivOp α n u) = chiDerivOp α n (toL2 hs u) := by
+  ext k; simp [toL2_coeff, chiDerivOp_coeff]
 
 lemma toL2_chiHilbertDeriv2Op {s : ℝ} (hs : 0 ≤ s) (α : Fin N → ℝ) (n : ℝ) (u : QPSobolev N s) :
-    toL2 hs (chiHilbertDeriv2Op α n u) = chiHilbertDeriv2Op α n (toL2 hs u) := by ext k; simp
+    toL2 hs (chiHilbertDeriv2Op α n u) = chiHilbertDeriv2Op α n (toL2 hs u) := by
+  ext k; simp [toL2_coeff, chiHilbertDeriv2Op_coeff]
 
 lemma hilbertTransform_derivOp_comm (α : Fin N → ℝ) (u : QPSobolev N s) :
     hilbertTransform α (derivOp α u) = derivOp α (hilbertTransform α u) := by
@@ -383,14 +391,14 @@ lemma derivOp_derivOp_coeff (α : Fin N → ℝ) (u : QPSobolev N s) (k : Fin N 
 
 end QPSobolev
 
-/-! ### Regularized Benjamin-Ono Vector Field and Solutions (`\eqref{LWPeq1}`) -/
+/-! ### Regularized Benjamin-Ono Vector Field and Solutions ((2)) -/
 
 section RegularizedBO
 
 variable {N : ℕ}
 
 /-- Nonlinear term $\chi_n [(\chi_n u)(\chi_n u_x)]$ of the regularized Benjamin-Ono equation
-`\eqref{LWPeq1}` on `QPSobolev N s` ($s > N / 2$). -/
+(2) on `QPSobolev N s` ($s > N / 2$). -/
 def regBONonlinear {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin N → ℝ) (n : ℝ)
     (u : QPSobolev N s) : QPSobolev N s :=
   QPSobolev.chiTrunc α n
@@ -401,10 +409,11 @@ lemma regBONonlinear_def {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin N → ℝ)
     regBONonlinear hs α n u =
       QPSobolev.chiTrunc α n
         (QPSobolev.algebraMul hs (QPSobolev.chiTrunc α n u) (QPSobolev.chiDerivOp α n u)) := by
+  show regBONonlinear hs α n u = _
   rfl
 
 /-- Full vector field $F_n(u) = \chi_n [(\chi_n u)(\chi_n u_x)] + \chi_n [H u_{xx}]$ of the
-regularized Benjamin-Ono equation `\eqref{LWPeq1}` on `QPSobolev N s` ($s > N / 2$). -/
+regularized Benjamin-Ono equation (2) on `QPSobolev N s` ($s > N / 2$). -/
 def regBOVectorField {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin N → ℝ) (n : ℝ)
     (u : QPSobolev N s) : QPSobolev N s :=
   regBONonlinear hs α n u + QPSobolev.chiHilbertDeriv2Op α n u
@@ -413,22 +422,23 @@ lemma regBOVectorField_def {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin N → �
     (u : QPSobolev N s) :
     regBOVectorField hs α n u =
       regBONonlinear hs α n u + QPSobolev.chiHilbertDeriv2Op α n u := by
+  show regBOVectorField hs α n u = _
   rfl
 
 @[simp] lemma regBONonlinear_zero {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin N → ℝ) (n : ℝ) :
     regBONonlinear hs α n (0 : QPSobolev N s) = 0 := by
-  simp [regBONonlinear_def]
+  ext k; simp [regBONonlinear_def, QPSobolev.zero_coeff]
 
 @[simp] lemma regBOVectorField_zero {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin N → ℝ) (n : ℝ) :
     regBOVectorField hs α n (0 : QPSobolev N s) = 0 := by
-  simp [regBOVectorField_def]
+  ext k; simp [regBOVectorField_def, regBONonlinear_zero, QPSobolev.zero_coeff]
 
 lemma castLE_regBONonlinear {s₁ s₂ : ℝ} (hs₁ : (N : ℝ) / 2 < s₁) (hs₂ : (N : ℝ) / 2 < s₂)
     (h : s₁ ≤ s₂) (α : Fin N → ℝ) (n : ℝ) (u : QPSobolev N s₂) :
     QPSobolev.castLE h (regBONonlinear hs₂ α n u) =
       regBONonlinear hs₁ α n (QPSobolev.castLE h u) := by
   rw [regBONonlinear_def, regBONonlinear_def, ← QPSobolev.chiTrunc_comm_castLE,
-    QPSobolev.castLE_algebraMul hs₁ hs₂ h, QPSobolev.chiTrunc_comm_castLE,
+    QPSobolev.castLE_algebraMul hs₁ hs₂ h, QPSobolev.chiTrunc_comm_castLE h α n u,
     QPSobolev.chiDerivOp_castLE]
 
 lemma castLE_regBOVectorField {s₁ s₂ : ℝ} (hs₁ : (N : ℝ) / 2 < s₁) (hs₂ : (N : ℝ) / 2 < s₂)
@@ -436,7 +446,7 @@ lemma castLE_regBOVectorField {s₁ s₂ : ℝ} (hs₁ : (N : ℝ) / 2 < s₁) (
     QPSobolev.castLE h (regBOVectorField hs₂ α n u) =
       regBOVectorField hs₁ α n (QPSobolev.castLE h u) := by
   rw [regBOVectorField_def, regBOVectorField_def, map_add,
-    castLE_regBONonlinear hs₁ hs₂ h, QPSobolev.chiHilbertDeriv2Op_castLE]
+    castLE_regBONonlinear hs₁ hs₂ h α n u, QPSobolev.chiHilbertDeriv2Op_castLE]
 
 lemma toL2_regBONonlinear {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin N → ℝ) (n : ℝ)
     (u : QPSobolev N s) :
@@ -444,7 +454,7 @@ lemma toL2_regBONonlinear {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin N → ℝ
       QPSobolev.chiTrunc α n (QPSobolev.l1L2Mul hs (QPSobolev.chiTrunc α n u)
         (QPSobolev.chiDerivOp α n (QPSobolev.toL2 (QPSobolev.nonneg_of_div_two_lt hs) u))) := by
   rw [regBONonlinear_def, QPSobolev.toL2_chiTrunc, QPSobolev.toL2_algebraMul,
-    QPSobolev.toL2_chiDerivOp]
+    QPSobolev.toL2_chiDerivOp _ α n u]
 
 /-- Norm bound for `regBONonlinear`:
 `‖regBONonlinear hs α n u‖ ≤ algebraConst N s * max n 0 * ‖u‖ ^ 2`. -/
@@ -589,7 +599,7 @@ theorem continuous_regBOVectorField {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin
     ).continuousAt (Metric.closedBall_mem_nhds u₀ zero_lt_one)
 
 /-- Classical $C^1([0, T]; H^s_{qp})$ solution predicate for the regularized Benjamin-Ono equation
-`\eqref{LWPeq1}` with parameter `n` and initial data `u₀` on `[0, T]`. -/
+(2) with parameter `n` and initial data `u₀` on `[0, T]`. -/
 def IsRegBOSolution {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin N → ℝ) (n : ℝ)
     (u₀ : QPSobolev N s) (T : ℝ) (u : ℝ → QPSobolev N s) : Prop :=
   u 0 = u₀ ∧ ∀ t ∈ Set.Icc 0 T, HasDerivWithinAt u (regBOVectorField hs α n (u t)) (Set.Icc 0 T) t
@@ -645,7 +655,7 @@ lemma IsRegBOSolution.castLE {s₁ s₂ : ℝ} (hs₁ : (N : ℝ) / 2 < s₁) {h
   rw [← castLE_regBOVectorField hs₁ hs₂ h]
   exact (QPSobolev.castLE (N := N) h).hasFDerivAt.comp_hasDerivWithinAt t (hu.2 t ht)
 
-/-- Mild (Bochner integral) equation `\eqref{ModelEq}` satisfied by any solution of the regularized
+/-- Mild (Bochner integral) equation (18) satisfied by any solution of the regularized
 Benjamin-Ono equation on `[0, T]`:
 $u(t) = u_0 + \int_0^t F_n(u(\tau))\, d\tau$. -/
 theorem IsRegBOSolution.integral_eq {s : ℝ} {hs : (N : ℝ) / 2 < s} {α : Fin N → ℝ} {n : ℝ}
@@ -664,7 +674,7 @@ theorem IsRegBOSolution.integral_eq {s : ℝ} {hs : (N : ℝ) / 2 < s} {α : Fin
 
 end RegularizedBO
 
-/-! ### Full Quasiperiodic Benjamin-Ono Equation and Symmetries (`\eqref{LimitEq}`) -/
+/-! ### Full Quasiperiodic Benjamin-Ono Equation and Symmetries ((19)) -/
 
 section FullBO
 
@@ -704,18 +714,18 @@ lemma castLE_boNonlinear {s₁ s₂ : ℝ} (hs₁ : (N : ℝ) / 2 + 1 < s₁) (h
     (h : s₁ ≤ s₂) (α : Fin N → ℝ) (u : QPSobolev N s₂) :
     QPSobolev.castLE (by linarith : s₁ - 1 ≤ s₂ - 1) (boNonlinear hs₂ α u) =
       boNonlinear hs₁ α (QPSobolev.castLE h u) := by
-  ext k; simp [boNonlinear_def]
+  ext k; simp [boNonlinear_def, QPSobolev.castLE_coeff]
 
 lemma castLE_boLinear {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (α : Fin N → ℝ) (u : QPSobolev N s₂) :
     QPSobolev.castLE (by linarith : s₁ - 2 ≤ s₂ - 2) (boLinear α u) =
       boLinear α (QPSobolev.castLE h u) := by
-  ext k; simp [boLinear_def]
+  ext k; simp [boLinear_def, QPSobolev.castLE_coeff]
 
 lemma castLE_boVectorField {s₁ s₂ : ℝ} (hs₁ : (N : ℝ) / 2 + 1 < s₁) (hs₂ : (N : ℝ) / 2 + 1 < s₂)
     (h : s₁ ≤ s₂) (α : Fin N → ℝ) (u : QPSobolev N s₂) :
     QPSobolev.castLE (by linarith : s₁ - 2 ≤ s₂ - 2) (boVectorField hs₂ α u) =
       boVectorField hs₁ α (QPSobolev.castLE h u) := by
-  ext k; simp [boVectorField_def, boNonlinear_def, boLinear_def]
+  ext k; simp [boVectorField_def, boNonlinear_def, boLinear_def, QPSobolev.castLE_coeff]
 
 /-- Oddness of `boVectorField` under spatial reflection `x ↦ -x`:
 $F(u(-\cdot)) = -(F(u))(-\cdot)$. -/
@@ -834,7 +844,7 @@ $L^\infty([0, T]; H^s_{qp})$ ($s > N / 2 + 1$): `u(0) = u₀`, `‖u(t)‖_{H^s_
 `[0, T]`, and `t ↦ u(t)` (viewed in $H^{s - 2}_{qp}$) has time derivative
 `boVectorField hs α (u t) = u u_x + H u_{xx}` within `[0, T]` at every `t ∈ [0, T]`.
 Note that strong continuity in $H^s_{qp}$ is *not* assumed in `IsBOSolution`; it is proved as a
-theorem in Section 4 (`LocalWellPosedness.lean`). -/
+theorem in Section 4 (`WellPosedness.lean`). -/
 def IsBOSolution {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α : Fin N → ℝ)
     (u₀ : QPSobolev N s) (T : ℝ) (u : ℝ → QPSobolev N s) : Prop :=
   u 0 = u₀ ∧

@@ -18,28 +18,28 @@ hard-sparsity $\ell_p$ parameter balls ($p \in [0, 1]$).
 ## Main declarations
 
 - **Soft-thresholding representation of Lasso on $X_\alpha$**:
-  `Papers.«arxiv-2402.00382».lassoEstimate_lassoLowerDesign_apply`,
-  `Papers.«arxiv-2402.00382».norm_lassoEstimate_lassoLowerDesign_sub_sq`.
+  `Papers.arxiv_2402_00382.lassoEstimate_lassoLowerDesign_apply`,
+  `Papers.arxiv_2402_00382.norm_lassoEstimate_lassoLowerDesign_sub_sq`.
 - **Pointwise auxiliary term bounds**:
-  `Papers.«arxiv-2402.00382».min_lassoTermOne_lassoTermTwo_le_oracleLassoSqErr`,
-  `Papers.«arxiv-2402.00382».lassoAuxZ_mul_le_lassoTermOne`,
-  `Papers.«arxiv-2402.00382».sum_lassoAuxW_le_lassoTermTwo`.
+  `Papers.arxiv_2402_00382.min_lassoTermOne_lassoTermTwo_le_oracleLassoSqErr`,
+  `Papers.arxiv_2402_00382.lassoAuxZ_mul_le_lassoTermOne`,
+  `Papers.arxiv_2402_00382.sum_lassoAuxW_le_lassoTermTwo`.
 - **Instance-optimal & data-dependent Lasso suboptimality**:
-  `Papers.«arxiv-2402.00382».exists_mem_lpQuasiBall_lasso_suboptimal_weak_sparse`,
-  `Papers.«arxiv-2402.00382».exists_mem_lpQuasiBall_zero_lasso_suboptimal_hard_sparse`,
-  `Papers.«arxiv-2402.00382».integrable_lassoEstimate_dataDependent_sub_sq`,
-  `Papers.«arxiv-2402.00382».integral_oracleLassoSqErr_le_dataDependent`,
-  `Papers.«arxiv-2402.00382».exists_mem_lpQuasiBall_dataDependent_lasso_suboptimal_weak_sparse`,
-  `exists_mem_lpQuasiBall_zero_dataDependent_lasso_suboptimal_hard_sparse`.
+  `Papers.arxiv_2402_00382.exists_mem_lpQuasiBall_lasso_suboptimal_weak_sparse`,
+  `Papers.arxiv_2402_00382.exists_mem_lpQuasiBall_zero_lasso_suboptimal_hard_sparse`,
+  `Papers.arxiv_2402_00382.integrable_lassoEstimate_dataDependent_sub_sq`,
+  `Papers.arxiv_2402_00382.integral_oracleLassoSqErr_le_dataDependent`,
+  `Papers.arxiv_2402_00382.exists_mem_lpQuasiBall_dataDependent_lasso_suboptimal_weak_sparse`,
+  `Papers.arxiv_2402_00382.exists_mem_lpQuasiBall_zero_dataDependent_lasso_suboptimal_hard_sparse`.
 - **Design-class suprema, `BddAbove` guards, and polynomial separation at $d = n, B = \sqrt{n}$**:
-  `Papers.«arxiv-2402.00382».integral_oracleLassoSqErr_le`,
-  `Papers.«arxiv-2402.00382».bddAbove_integral_oracleLassoSqErr_image`,
-  `Papers.«arxiv-2402.00382».bddAbove_sSup_oracleLassoSqErr_designClass`,
-  `Papers.«arxiv-2402.00382».sSup_oracleLassoSqErr_hard_sparse_ge`,
-  `Papers.«arxiv-2402.00382».sSup_oracleLassoSqErr_weak_sparse_ge`,
-  `Papers.«arxiv-2402.00382».lasso_suboptimal_example_weak_sparse`,
-  `Papers.«arxiv-2402.00382».lasso_suboptimal_example_hard_sparse`,
-  `Papers.«arxiv-2402.00382».exists_pos_const_lasso_suboptimal_example`.
+  `Papers.arxiv_2402_00382.integral_oracleLassoSqErr_le`,
+  `Papers.arxiv_2402_00382.bddAbove_integral_oracleLassoSqErr_image`,
+  `Papers.arxiv_2402_00382.bddAbove_sSup_oracleLassoSqErr_designClass`,
+  `Papers.arxiv_2402_00382.sSup_oracleLassoSqErr_hard_sparse_ge`,
+  `Papers.arxiv_2402_00382.sSup_oracleLassoSqErr_weak_sparse_ge`,
+  `Papers.arxiv_2402_00382.lasso_suboptimal_example_weak_sparse`,
+  `Papers.arxiv_2402_00382.lasso_suboptimal_example_hard_sparse`,
+  `Papers.arxiv_2402_00382.exists_pos_const_lasso_suboptimal_example`.
 
 ## Source correspondence
 
@@ -69,8 +69,7 @@ dedication `https://creativecommons.org/publicdomain/zero/1.0/`), file
   condition-maximized weak-sparse display**: Choosing
   $\alpha^\star(p) = (\tau_n^2 d^{2 / p})^{p / (4 - p)} \ge 1$ in
   `sSup_oracleLassoSqErr_weak_sparse_ge` requires $d^{-2 / p} \le \tau_n^2 = \sigma^2 B / (R^2 n)$
-  (`hsnr`); Theorem 3(a) and Corollary 1(a) hold unconditionally. See
-  `Papers/arxiv-2402.00382/README.md`.
+  (`hsnr`); Theorem 3(a) and Corollary 1(a) hold unconditionally. See `README.md`.
 -/
 
 public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santak Panda, Kartikeya Rai, Amitabha
    Tripathi, "On the Frobenius Problem for Some Generalized Fibonacci Subsequences -- I",
-   arXiv:2411.04465, https://arxiv.org/abs/2411.04465. Original paper copyright (c) 2024 the
+   arXiv:2411.04465v1, https://arxiv.org/abs/2411.04465. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,54 +18,54 @@ import Mathlib.Tactic.Ring
 /-!
 # Even-Indexed Fibonacci Greedy Algorithm and Generalized Fibonacci Weights
 
-This module formalizes the first half of Section 4 (`\label{d=2}`, lines 303--528) of Santak
+This module formalizes the first half of Section 4 (`main.tex:303-528`) of Santak
 Panda, Kartikeya Rai, and Amitabha Tripathi, *On the Frobenius Problem for Some Generalized
-Fibonacci Subsequences -- I* (`arXiv:2411.04465`), developing the greedy representation of
+Fibonacci Subsequences -- I* (`arXiv:2411.04465v1`), developing the greedy representation of
 nonnegative integers in the base `{F_2, F_4, F_6, …}` and the induced generalized Fibonacci
 weight function `s(x)`:
 - the even-Fibonacci index `evenFibIdx`, descending greedy remainders `greedyRem`, greedy digits
   `greedyDigit` in `{0, 1, 2}`, and the greedy generalized Fibonacci weight `greedyWeight`;
-- Proposition `2-representation` (`exists_greedy_representation`): upper and lower bounds and
+- Proposition 4.1 (`exists_greedy_representation`): upper and lower bounds and
   congruence modulo `V_n` for `s(x)`;
-- Lemma `s_special` (`greedyWeight_one`, `greedyWeight_two`, `greedyWeight_fib_odd`,
+- Lemma 4.3 (`greedyWeight_one`, `greedyWeight_two`, `greedyWeight_fib_odd`,
   `greedyWeight_fib_even`, `greedyWeight_lucasSeq_odd`, `greedyWeight_lucasSeq_even`,
   `greedyWeight_fib_sub_one`, `greedyWeight_lucasSeq_sub_one`) together with a counterexample at
   `m = 3` (`greedyWeight_lucasSeq_three_sub_one_counterexample`);
-- Theorem `Greedy_is_optimum` (`greedyWeight_sum_mul_fib_le`): optimality of the greedy
+- Theorem 4.4 (`greedyWeight_sum_mul_fib_le`): optimality of the greedy
   representation among all representations `∑ α_i F_{2i}`;
-- Lemma `s_increasing` (`greedyWeight_strictMono`): strict monotonicity of `s(x)`.
+- Lemma 4.5 (`greedyWeight_strictMono`): strict monotonicity of `s(x)`.
 
 ## Main declarations
 
 - `Papers.arxiv_2411_04465.evenFibIdx`, `Papers.arxiv_2411_04465.greedyRem`,
   `Papers.arxiv_2411_04465.greedyDigit`, `Papers.arxiv_2411_04465.greedyWeight`:
   even-indexed Fibonacci greedy decomposition and induced weight `s(x)`.
-- `Papers.arxiv_2411_04465.exists_greedy_representation`: Proposition `2-representation`.
+- `Papers.arxiv_2411_04465.exists_greedy_representation`: Proposition 4.1.
 - `Papers.arxiv_2411_04465.greedyWeight_fib_odd`,
   `Papers.arxiv_2411_04465.greedyWeight_fib_even`,
   `Papers.arxiv_2411_04465.greedyWeight_lucasSeq_odd`,
   `Papers.arxiv_2411_04465.greedyWeight_lucasSeq_even`,
   `Papers.arxiv_2411_04465.greedyWeight_fib_sub_one`,
-  `Papers.arxiv_2411_04465.greedyWeight_lucasSeq_sub_one`: Lemma `s_special`.
-- `Papers.arxiv_2411_04465.greedyWeight_sum_mul_fib_le`: Theorem `Greedy_is_optimum`.
-- `Papers.arxiv_2411_04465.greedyWeight_strictMono`: Lemma `s_increasing`.
+  `Papers.arxiv_2411_04465.greedyWeight_lucasSeq_sub_one`: Lemma 4.3.
+- `Papers.arxiv_2411_04465.greedyWeight_sum_mul_fib_le`: Theorem 4.4.
+- `Papers.arxiv_2411_04465.greedyWeight_strictMono`: Lemma 4.5.
 
 ## Formalization Notes
 
-In Lemma `\label{s_special}` (iv), the source states
+In Lemma 4.3(iv) (`main.tex:382`), the source states
 `s(L_m - 1) = V_{n+m+1} + V_{n+m-1} - V_{n+1}` for `m > 2`. For `m = 3` (`L_3 - 1 = 3 = F_4`),
 `s(3) = V_{n+4}`, whereas `V_{n+4} + V_{n+2} - V_{n+1} = V_{n+4} + V_n ≠ V_{n+4}` (proved in
 `greedyWeight_lucasSeq_three_sub_one_counterexample`). The formula holds for all `m > 3`
 (`greedyWeight_lucasSeq_sub_one`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04465
 
 open Finset
 
-/-! ### Even-Fibonacci Index and Greedy Algorithm (`\eqref{greedy}`, Notation `\label{s(x)}`) -/
+/-! ### Even-Fibonacci Index and Greedy Algorithm (Eq. (4), Notation 4.2) -/
 
 private lemma fib_two_mul_lt_add_two (k : ℕ) :
     Nat.fib (2 * k) < Nat.fib (2 * k + 2) := by
@@ -157,7 +157,7 @@ theorem exists_evenFibIdx {x : ℕ} (hx : 1 ≤ x) :
 
 /-- The unique positive index `k ≥ 1` with `F_{2k} ≤ x < F_{2k+2}` when `1 ≤ x`, and `0` when
 `x = 0`. -/
-def evenFibIdx (x : ℕ) : ℕ :=
+@[expose] def evenFibIdx (x : ℕ) : ℕ :=
   if hx : 1 ≤ x then Nat.find (exists_evenFibIdx hx) else 0
 
 /-- At `x = 0`, `evenFibIdx 0 = 0`. -/
@@ -237,7 +237,7 @@ theorem evenFibIdx_fib_two_mul_add_one {k : ℕ} (hk : 1 ≤ k) :
   omega
 
 /-- Descending remainder after subtracting greedy multiples of `F_{2k}, …, F_{2(j+1)}`. -/
-def greedyRem (x j : ℕ) : ℕ :=
+@[expose] def greedyRem (x j : ℕ) : ℕ :=
   if j ≥ evenFibIdx x then x else greedyRem x (j + 1) % Nat.fib (2 * (j + 1))
 termination_by evenFibIdx x - j
 
@@ -252,8 +252,8 @@ theorem greedyRem_of_lt {x j : ℕ} (hj : j < evenFibIdx x) :
   rw [greedyRem, ite_eq_right_iff.mpr (fun h => absurd h (by omega))]
 
 /-- The `j`-th digit `λ_j = ⌊greedyRem x j / F_{2j}⌋` in the even-Fibonacci greedy expansion
-`\eqref{greedy}`. -/
-def greedyDigit (x j : ℕ) : ℕ :=
+(Eq. (4), `main.tex:310`). -/
+@[expose] def greedyDigit (x j : ℕ) : ℕ :=
   greedyRem x j / Nat.fib (2 * j)
 
 /-- Definitional unfolding of `greedyDigit`. -/
@@ -270,7 +270,7 @@ private lemma greedyRem_lt_fib_two_mul_add_two (x j : ℕ) :
     rw [hidx]
     exact Nat.mod_lt _ (Nat.fib_pos.mpr (by omega))
 
-/-- Every greedy digit satisfies `λ_j ≤ 2` (`\eqref{greedy}`). -/
+/-- Every greedy digit satisfies `λ_j ≤ 2` (Eq. (4), `main.tex:310`). -/
 theorem greedyDigit_le_two (x j : ℕ) : greedyDigit x j ≤ 2 := by
   rw [greedyDigit_def]
   rcases Nat.eq_zero_or_pos j with rfl | hj1
@@ -326,8 +326,8 @@ theorem sum_greedyDigit_mul_fib (x : ℕ) :
     exact h
 
 /-- The greedy generalized Fibonacci weight `s(x) = ∑ i ∈ Icc 1 (evenFibIdx x), λ_i V_{n + 2i}`
-(Notation `\label{s(x)}`). -/
-def greedyWeight (a b n x : ℕ) : ℕ :=
+(Notation 4.2, `main.tex:359`). -/
+@[expose] def greedyWeight (a b n x : ℕ) : ℕ :=
   ∑ i ∈ Icc 1 (evenFibIdx x), greedyDigit x i * genFib a b (n + 2 * i)
 
 /-- Definitional unfolding of `greedyWeight`. -/
@@ -504,7 +504,7 @@ theorem greedyWeight_eq_add_fib_two_mul {k x : ℕ} (hk : 1 ≤ k)
     rw [hy_idx, hy_div, one_mul, hy_mod] at hy_w
     rw [hx_w, hy_w, two_mul, add_assoc]
 
-/-! ### Proposition `\label{2-representation}` -/
+/-! ### Proposition 4.1 (`main.tex:303`) -/
 
 /-- Bounds `V_{n + 2k} ≤ s(x) < V_{n + 2k + 2}` for `k = evenFibIdx x` (`1 ≤ x`). -/
 theorem greedyWeight_bounds {a b n x : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hn : 1 ≤ n) (hx : 1 ≤ x) :
@@ -695,7 +695,7 @@ theorem exists_greedy_representation {a b n x k : ℕ} (ha : 1 ≤ a) (hb : 1 �
   · simpa [hidx, greedyWeight_def] using (greedyWeight_bounds ha hb hn hx1).2
   · simpa [hidx, greedyWeight_def] using greedyWeight_modEq a b hn x
 
-/-! ### Lemma `\label{s_special}` and Erratum Counterexample at `m = 3` -/
+/-! ### Lemma 4.3 (`main.tex:364`) and Counterexample at `m = 3` -/
 
 /-- **Lemma `s_special` (base case `x = 1`)**: `s(1) = V_{n + 2}`. -/
 @[simp]
@@ -975,7 +975,7 @@ theorem greedyWeight_lucasSeq_sub_one {a b n m : ℕ} (hn : 1 ≤ n) (hm : 3 < m
       (by omega : 2 ≤ n + (2 * k + 1) - 1) (by omega)
     omega
 
-/-- **Erratum counterexample for Lemma `s_special` (iv) at `m = 3`**: for `(a, b, n) = (1, 1, 1)`,
+/-- **Counterexample for Lemma 4.3 (iv) at `m = 3`**: for `(a, b, n) = (1, 1, 1)`,
 `s(L_3 - 1) = s(3) = 5 ≠ 6 = V_5 + V_3 - V_2`. -/
 theorem greedyWeight_lucasSeq_three_sub_one_counterexample :
     greedyWeight 1 1 1 (lucasSeq 3 - 1) ≠
@@ -984,7 +984,7 @@ theorem greedyWeight_lucasSeq_three_sub_one_counterexample :
   rw [hL3, greedyWeight_fib_even (k := 2) (by omega)]
   decide
 
-/-! ### Theorem `\label{Greedy_is_optimum}` and Lemma `\label{s_increasing}` -/
+/-! ### Theorem 4.4 (`main.tex:431`) and Lemma 4.5 (`main.tex:521`) -/
 
 private lemma sum_Icc_update_top_sub_one {k : ℕ} (hk1 : 1 ≤ k) (β : ℕ → ℕ) (hβk : 1 ≤ β k)
     (f : ℕ → ℕ) :

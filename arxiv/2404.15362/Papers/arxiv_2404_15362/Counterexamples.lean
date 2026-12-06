@@ -25,31 +25,42 @@ three mathematical discrepancies in compiled `main.tex`
 
 ## Main declarations
 
-- `Papers.«arxiv-2404.15362».erratum1_counterexample_prop2`: counterexample to the forward
+- `Papers.arxiv_2404_15362.erratum1_counterexample_prop2`: counterexample to the forward
   direction of Proposition 2 (`P2`, `main.tex:168`), showing `u n = (1 / 2) ^ n` is strictly
   positive, strictly decreasing, and convex (`IsConvexSeq`), yet `v n = 1 / u n = 2 ^ n` is not
   concave (`¬ IsConcaveSeq`).
-- `Papers.«arxiv-2404.15362».erratum2_counterexample_unnumbered_prop`: counterexample to the
+- `Papers.arxiv_2404_15362.erratum2_counterexample_unnumbered_prop`: counterexample to the
   unnumbered Proposition after Proposition 8 (`main.tex:541`), showing `f x = x - 1 / 2` on `[0, 1]`
   satisfies `f x + twistOp 0 1 f x = 0`, yet `g θ = f (1 / 2 + θ)` is not even on `[-1 / 2, 1 / 2]`.
-- `Papers.«arxiv-2404.15362».erratum3_counterexample_thm11`: counterexample to condition `(iii)` of
+- `Papers.arxiv_2404_15362.erratum3_counterexample_thm11`: counterexample to condition `(iii)` of
   Theorem 11 (`T11`, `main.tex:547`) over the closed interval `[0, 1]`, showing `f x = -√x` is
   convex on `[0, 1]`, yet no finite slope function `φ : ℝ → ℝ` satisfies
   `twistOp 0 1 f u + (x - u) * φ u ≤ twistOp 0 1 f x` for all `x, u ∈ [0, 1]` (specifically at
   `u = 1`).
-- `Papers.«arxiv-2404.15362».witness_epsConvexSeq_nondegenerate`: intended-domain witness for
+- `Papers.arxiv_2404_15362.erratum4_unsat_shiftPeriodicOnIcc`: unsatisfiability of the shift
+  periodicity predicate `IsShiftPeriodicOnIcc a b L f` (`main.tex:519-524`) whenever
+  `(b - a) / 2 < L`.
+- `Papers.arxiv_2404_15362.witness_prop2_finite_concaveSeq_nondegenerate`: non-degenerate strictly
+  decreasing, strictly concave finite-prefix witness for `prop2_inv_convexSeq_of_concaveSeq`.
+- `Papers.arxiv_2404_15362.witness_periodicOnIcc_nondegenerate`: non-constant witness for
+  `IsPeriodicOnIcc` (for all `0 < L < b - a`) and `IsShiftPeriodicOnIcc`
+  (for `0 < L ≤ (b - a) / 2`).
+- `Papers.arxiv_2404_15362.witness_epsConvexSeq_nondegenerate`: intended-domain witness for
   `IsEpsConvexSeq` on a non-convex perturbed quadratic sequence.
-- `Papers.«arxiv-2404.15362».witness_twistOp_convex_nondegenerate`: intended-domain witness for
+- `Papers.arxiv_2404_15362.witness_twistOp_convex_nondegenerate`: intended-domain witness for
   `thm11_convexOn_twistOp_tfae` on `f x = x ^ 2` over `[1, 3]`.
 
 ## Source correspondence
 
-- `P2` (`main.tex:168`): `erratum1_counterexample_prop2`.
+- `P2` (`main.tex:168`): `erratum1_counterexample_prop2`,
+  `witness_prop2_finite_concaveSeq_nondegenerate`.
+- `P55` (`main.tex:519-524`): `erratum4_unsat_shiftPeriodicOnIcc`,
+  `witness_periodicOnIcc_nondegenerate`.
 - Unnumbered Proposition (`main.tex:541`): `erratum2_counterexample_unnumbered_prop`.
 - `T11` (`main.tex:547`): `erratum3_counterexample_thm11`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_15362
 
@@ -162,7 +173,116 @@ theorem erratum3_counterexample_thm11 :
     have hlt : φ 1 < M := by linarith [le_max_left (φ 1) 0]
     nlinarith
 
+/-- **Erratum 4 (`P55` shift-periodicity domain restriction, `main.tex:519-524`)**: When
+`(b - a) / 2 < L`, no function `f : ℝ → ℝ` satisfies `IsShiftPeriodicOnIcc a b L f`, because
+the midpoint `(a + b) / 2 ∈ [a, b]` admits no non-zero integer shift remaining in `[a, b]`. -/
+theorem erratum4_unsat_shiftPeriodicOnIcc {a b L : ℝ} (hab : a ≤ b) (hL : (b - a) / 2 < L)
+    (f : ℝ → ℝ) : ¬ IsShiftPeriodicOnIcc a b L f := by
+  intro hf
+  have hmid : (a + b) / 2 ∈ Icc a b := ⟨by linarith, by linarith⟩
+  obtain ⟨n, hn0, hnIcc, _⟩ := hf ((a + b) / 2) hmid
+  have hL0 : 0 < L := by linarith
+  rcases Int.lt_or_gt_of_ne hn0 with hneg | hpos
+  · have hn_le : (n : ℝ) ≤ -1 := by exact_mod_cast Int.le_sub_one_of_lt hneg
+    have hmul : (n : ℝ) * L ≤ -1 * L := mul_le_mul_of_nonneg_right hn_le hL0.le
+    linarith [hnIcc.1]
+  · have hn_ge : (1 : ℝ) ≤ n := by exact_mod_cast Int.add_one_le_of_lt hpos
+    have hmul : 1 * L ≤ (n : ℝ) * L := mul_le_mul_of_nonneg_right hn_ge hL0.le
+    linarith [hnIcc.2]
+
 /-! ### Non-degenerate intended-domain witnesses -/
+
+/-- Non-degenerate finite-prefix witness for `prop2_inv_convexSeq_of_concaveSeq`: for any `N : ℕ`,
+`u n = ((N + 1 : ℝ) ^ 2 - (n : ℝ) ^ 2)` is strictly positive, strictly decreasing, and strictly
+concave on `{0, ..., N}`, and its reciprocal satisfies `prop2_inv_convexSeq_of_concaveSeq`. -/
+theorem witness_prop2_finite_concaveSeq_nondegenerate (N : ℕ) :
+    let u : ℕ → ℝ := fun n ↦ ((N + 1 : ℝ) ^ 2 - (n : ℝ) ^ 2)
+    (∀ n : ℕ, n ≤ N → 0 < u n) ∧
+    (∀ m n : ℕ, m < n → n ≤ N → u n < u m) ∧
+    (∀ n : ℕ, 1 ≤ n → n + 1 ≤ N → u (n - 1) + u (n + 1) < 2 * u n) ∧
+    (∀ n : ℕ, n ≤ N → 0 < 1 / u n) ∧
+    (∀ m n : ℕ, m ≤ n → n ≤ N → 1 / u m ≤ 1 / u n) ∧
+    (∀ n : ℕ, 1 ≤ n → n + 1 ≤ N →
+      2 * (1 / u n) ≤ 1 / u (n - 1) + 1 / u (n + 1)) := by
+  intro u
+  have hpos : ∀ n : ℕ, n ≤ N → 0 < u n := by
+    intro n hn
+    have hle : (n : ℝ) ≤ N := Nat.cast_le.mpr hn
+    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    dsimp [u]
+    nlinarith
+  have hstrict_ant : ∀ m n : ℕ, m < n → n ≤ N → u n < u m := by
+    intro m n hmn _
+    have hlt : (m : ℝ) < n := Nat.cast_lt.mpr hmn
+    have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+    dsimp [u]
+    nlinarith
+  have hstrict_conc : ∀ n : ℕ, 1 ≤ n → n + 1 ≤ N → u (n - 1) + u (n + 1) < 2 * u n := by
+    intro n hn1 _
+    have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - (1 : ℕ) := Nat.cast_sub hn1
+    dsimp [u]
+    rw [hcast]
+    push_cast
+    linarith
+  have hrec := prop2_inv_convexSeq_of_concaveSeq (N := N) hpos
+    (fun m n hmn hn ↦ by
+      rcases eq_or_lt_of_le hmn with rfl | hlt
+      · exact le_rfl
+      · exact (hstrict_ant m n hlt hn).le)
+    (fun n hn1 hnN ↦ (hstrict_conc n hn1 hnN).le)
+  exact ⟨hpos, hstrict_ant, hstrict_conc, hrec⟩
+
+/-- Non-degenerate intended-domain witness for `P55`: for every `0 < L < b - a`, there exists a
+non-constant function `f : ℝ → ℝ` on `[a, b]` satisfying `IsPeriodicOnIcc a b L f` and
+`IsPeriodicOnIcc a b L (twistOp a b f)` (and also `IsShiftPeriodicOnIcc` whenever
+`L ≤ (b - a) / 2`). -/
+theorem witness_periodicOnIcc_nondegenerate {a b L : ℝ} (hL0 : 0 < L) (hL : L < b - a) :
+    ∃ f : ℝ → ℝ,
+      a ∈ Icc a b ∧ a + L / 2 ∈ Icc a b ∧ f a ≠ f (a + L / 2) ∧
+      IsPeriodicOnIcc a b L f ∧
+      IsPeriodicOnIcc a b L (twistOp a b f) ∧
+      (L ≤ (b - a) / 2 →
+        IsShiftPeriodicOnIcc a b L f ∧ IsShiftPeriodicOnIcc a b L (twistOp a b f)) := by
+  classical
+  let f : ℝ → ℝ := fun x ↦ if ∃ k : ℤ, x = a + (k : ℝ) * L then 1 else 0
+  have hfa : f a = 1 := by
+    have hex : ∃ k : ℤ, a = a + (k : ℝ) * L := ⟨0, by simp⟩
+    dsimp only [f]
+    split_ifs
+    rfl
+  have hfmid : f (a + L / 2) = 0 := by
+    have hnex : ¬ ∃ k : ℤ, a + L / 2 = a + (k : ℝ) * L := by
+      rintro ⟨k, hk⟩
+      have hk' : (k : ℝ) * L = L / 2 := by linarith
+      have hk2 : ((2 * k - 1 : ℤ) : ℝ) * L = 0 := by
+        push_cast
+        linarith
+      have hz : ((2 * k - 1 : ℤ) : ℝ) = 0 := (mul_eq_zero.mp hk2).resolve_right hL0.ne'
+      have hz' : 2 * k - 1 = 0 := Int.cast_eq_zero.mp hz
+      omega
+    dsimp only [f]
+    split_ifs
+    rfl
+  have hper : IsPeriodicOnIcc a b L f := by
+    intro x _ _
+    dsimp [f]
+    have hiff : (∃ k : ℤ, x + L = a + (k : ℝ) * L) ↔ ∃ k : ℤ, x = a + (k : ℝ) * L := by
+      constructor
+      · rintro ⟨k, hk⟩
+        refine ⟨k - 1, ?_⟩
+        push_cast
+        linarith
+      · rintro ⟨k, hk⟩
+        refine ⟨k + 1, ?_⟩
+        push_cast
+        linarith
+    simp [hiff]
+  refine ⟨f, ⟨le_rfl, by linarith⟩, ⟨by linarith, by linarith⟩, ?_, hper,
+    prop55_periodicOnIcc_twistOp hper, fun hL2 ↦ ?_⟩
+  · rw [hfa, hfmid]
+    norm_num
+  · have hshift := isShiftPeriodicOnIcc_of_isPeriodicOnIcc hL0 hL2 hper
+    exact ⟨hshift, prop55_shiftPeriodicOnIcc_twistOp hL0 hL2 hshift⟩
 
 /-- Non-degenerate intended-domain witness: `u n = (n : ℝ) ^ 2 + (-1 : ℝ) ^ n` is `8`-convex
 but not convex. -/

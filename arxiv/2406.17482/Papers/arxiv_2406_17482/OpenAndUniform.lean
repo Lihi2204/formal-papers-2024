@@ -770,6 +770,7 @@ theorem liftHistoryStep_projHistoryStep {V E C : Type*} (A : Arena V E C) {v₀ 
 theorem projHistoryStep_liftHistoryStep {V E C : Type*} (A : Arena V E C) {v₀ : V} (s₀ : ℕ)
     (h : History A v₀) : projHistoryStep A (liftHistoryStep A s₀ h) = h := by
   refine History.ext ?_
+  show (projHistoryStep A (liftHistoryStep A s₀ h)).edges = h.edges
   apply List.ext_getElem
   · simp [liftHistoryStep, projHistoryStep]
   · intro i _ _
@@ -811,6 +812,7 @@ theorem projPlayStep_take {V E C : Type*} (A : Arena V E C) {v₀ : V} {s₀ : �
     (ρ : Play A.prodStepCounter (v₀, s₀)) (n : ℕ) :
     (projPlayStep A ρ).take n = projHistoryStep A (ρ.take n) := by
   refine History.ext ?_
+  show ((projPlayStep A ρ).take n).edges = (projHistoryStep A (ρ.take n)).edges
   rw [Play.edges_take]
   change (ρ.edges.map Prod.fst).take n = List.map Prod.fst (ρ.take n).edges
   rw [Play.edges_take, ωSequence.map_take]

@@ -20,8 +20,8 @@ import PaperLib.Topology.Connected.ArcCharacterization
 # Solenoid Flap Counterexamples
 
 Formalizes the shared topological flap construction (`FlapSpace`) and the two dyadic-solenoid
-flap counterexamples from Sections 3 and 5 of `arXiv:2403.15595` under standard Lean axioms (see
-`SpiralAndKnasterLiftExamples` for `\label{igualpenultimoejemplo}` and the Knaster buckethandle
+flap counterexamples from Sections 3 and 4 of `arXiv:2403.15595v1` under standard Lean axioms (see
+`SpiralAndKnasterLiftExamples` for Example 3.22 and the Knaster buckethandle
 inverse-limit lift):
 
 - **Shared flap construction (`FlapSpace`)**: attaches a closed topological flap `S × [0, 1]`
@@ -35,7 +35,7 @@ inverse-limit lift):
 
 ## Source correspondence
 
-- `arXiv:2403.15595`: Examples `\label{penultimoejemplo}` and `\label{compactificcioonNBO}`.
+- `arXiv:2403.15595v1`: Examples 4.6 and 3.21.
 
 ## Formalization Notes
 
@@ -218,8 +218,7 @@ lemma exists_continuum_of_nb_one_singleton {X : Type*} [TopologicalSpace X] [T2S
 
 end SharedFlapSpace
 
-/-! ### Part 2: Solenoid Flap Examples (`\label{penultimoejemplo}` & `\label{compactificcioonNBO}`)
--/
+/-! ### Part 2: Solenoid Flap Examples (Examples 4.6 & 3.21) -/
 
 section SolenoidFlapExamples
 
@@ -470,7 +469,7 @@ private lemma notMem_flap_of_base_open_cut {D : Set SolenoidFlap} (hD : IsContin
   exact disjoint_left.mp hU_disj hy₀ hy₁
 
 /-- In `SolenoidFlap`, the monotone preimage of `{solenoidRealHom (1 / 2)}` fails `NSC₁` (and
-hence `S₁`, `NB₁*`, and `NB₁`), witnessing `\label{penultimoejemplo}`. -/
+hence `S₁`, `NB₁*`, and `NB₁`), witnessing Example 4.6. -/
 theorem solenoidFlap_monotone_preimage_notMem_nsc :
     let mid : dyadicSolenoid := solenoidRealHom (1 / 2)
     ({mid} : NonemptyCompacts dyadicSolenoid) ∈ nbHyperspace dyadicSolenoid 1 ∧
@@ -608,7 +607,7 @@ private lemma isDegQ3_compl_singleton_union_solenoidArcSet {p : dyadicSolenoid}
     (fun h ↦ hstep dense_solenoidRealHom_Iic h fun _ ht _ hs ↦ hs.2.trans (max_le le_rfl ht))
 
 /-- The closed subset `{(p, 0)} ∪ (solenoidArcSet × [0, 1])` inside `SolenoidFlap` for
-`\label{compactificcioonNBO}`. -/
+Example 3.21. -/
 def solenoidFlapCompactWithBase (p : dyadicSolenoid) : NonemptyCompacts SolenoidFlap where
   carrier := {⟨(p, 0), mem_flapSpaceSet_iff.mpr (Or.inl rfl)⟩} ∪
     {q : SolenoidFlap | q.1.1 ∈ solenoidArcSet}
@@ -714,7 +713,7 @@ theorem solenoidFlapCompactWithBase_component_notMem_nb {p : dyadicSolenoid}
   have hp_comp : p ∈ composant dyadicSolenoid 0 := hcomp_eq₂ ▸ hcomp_eq₁ ▸ hcomp_self p
   exact hp hp_comp
 
-/-- Existential witness for `\label{compactificcioonNBO}` in `SolenoidFlap`. -/
+/-- Existential witness for Example 3.21 in `SolenoidFlap`. -/
 theorem exists_solenoidFlap_component_notMem_nb :
     ∃ (A C : NonemptyCompacts SolenoidFlap), (∃ x, (C : Set SolenoidFlap) =
       connectedComponentIn (A : Set SolenoidFlap) x) ∧

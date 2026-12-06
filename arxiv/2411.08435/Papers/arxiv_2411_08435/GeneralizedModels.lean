@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Grand-Clément, Nian Si, Shengbo
    Wang, "Dynamic Programming-Compatible Uncertainty Sets in Robust Markov Decision Processes",
-   arXiv:2411.08435v1, https://arxiv.org/abs/2411.08435v1, DOI:
+   arXiv:2411.08435, https://arxiv.org/abs/2411.08435, DOI:
    https://doi.org/10.1287/moor.2024.0760. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,10 +16,10 @@ public import PaperLib.Probability.Decision.RobustMDP.Duality
 /-!
 # Generalized Rectangularity, `(s + r)`-Rectangularity, and Example 2
 
-Formalization of Section 4.1.2 (`\label{sec:uncertainty sets for adv ssp}`), Section 4.2
-Definition 5 (`\label{def:generalized r-rectangularity}`), and Example 2
-(`\label{ex:(s+r)-rectangular}`) of Julien Grand-Clément, Nian Si, and Shengbo Wang, *Dynamic
-Programming–Compatible Uncertainty Sets in Robust Markov Decision Processes* (`arXiv:2411.08435v1`,
+Formalization of Section 4.1.2 (`sec:uncertainty sets for adv ssp`), Section 4.2
+Definition 5 (`def:generalized r-rectangularity`), and Example 2
+(`ex:(s+r)-rectangular`) of Julien Grand-Clément, Nian Si, and Shengbo Wang, *Dynamic
+Programming–Compatible Uncertainty Sets in Robust Markov Decision Processes* (`arXiv:2411.08435`,
 `moor_arxiv.tex`), proved under standard Lean axioms over
 `PaperLib.Probability.Decision.RobustMDP.{Basic,Bellman,Compatibility,Duality}`.
 
@@ -39,7 +39,7 @@ Remark 4 (`(ξ, η)`-rectangularity).
   `Papers.arxiv_2411_08435.rRectangular_weakly_sa_dp_compatible`,
   `Papers.arxiv_2411_08435.convex_sPlusRRectSet_of_convex`,
   `Papers.arxiv_2411_08435.exists_not_convex_isGeneralizedRectangular_convex_components`.
-- Example 2 (`\label{ex:(s+r)-rectangular}`):
+- Example 2 (`ex:(s+r)-rectangular`):
   `Papers.arxiv_2411_08435.exSPlusRKernel`, `Papers.arxiv_2411_08435.exSPlusRReward`,
   `Papers.arxiv_2411_08435.exSPlusRSet`,
   `Papers.arxiv_2411_08435.isSPlusRRectangular_exSPlusRSet`,
@@ -52,12 +52,12 @@ Remark 4 (`(ξ, η)`-rectangularity).
 
 Corresponds to `moor_arxiv.tex` Section 4.1.2, Section 4.2
 (Proposition 3 / Definition 5), and Example 2:
-- `\label{def:generalized rectangularity}`, `\label{prop:part 2 weak ssp}`:
+- `def:generalized rectangularity`, `prop:part 2 weak ssp`:
   `ProbabilityTheory.IsGeneralizedRectangular.hasWeakSSSP`,
   `ProbabilityTheory.IsGeneralizedRectangular.isWeaklySDPCompatible`,
   `Papers.arxiv_2411_08435.generalizedRectangular_weakly_s_dp_compatible`.
-- `\label{lem:generalized rec implies s-rec and r-rec}`, `\label{eq:(s+r)-rec}`,
-  `\label{lem:generalized rec implies (s+r)-rec}`, and convexity remark:
+- `lem:generalized rec implies s-rec and r-rec`, `eq:(s+r)-rec`,
+  `lem:generalized rec implies (s+r)-rec`, and convexity remark:
   `Papers.arxiv_2411_08435.isGeneralizedRectangular_of_isSRectangular`,
   `Papers.arxiv_2411_08435.isGeneralizedRectangular_of_isRRectangular`,
   `Papers.arxiv_2411_08435.isSPlusRRectangular_of_isRRectangular`,
@@ -65,8 +65,8 @@ Corresponds to `moor_arxiv.tex` Section 4.1.2, Section 4.2
   `Papers.arxiv_2411_08435.isGeneralizedRectangular_of_isSPlusRRectangular`,
   `Papers.arxiv_2411_08435.convex_sPlusRRectSet_of_convex`,
   `Papers.arxiv_2411_08435.exists_not_convex_isGeneralizedRectangular_convex_components`.
-- `\label{ex:(s+r)-rectangular}`: `Papers.arxiv_2411_08435.exSPlusRSet` and theorems below.
-- `\label{def:generalized r-rectangularity}`:
+- `ex:(s+r)-rectangular`: `Papers.arxiv_2411_08435.exSPlusRSet` and theorems below.
+- `def:generalized r-rectangularity`:
   `Papers.arxiv_2411_08435.isGeneralizedRectangular_of_isGeneralizedRRectangular`,
   `Papers.arxiv_2411_08435.generalizedRRectangular_weakly_sa_dp_compatible`,
   `Papers.arxiv_2411_08435.rRectangular_weakly_sa_dp_compatible`.
@@ -397,11 +397,11 @@ theorem exists_not_convex_isGeneralizedRectangular_convex_components :
 
 end RectangularInclusions
 
-/-! ### 2. Example 2: `(s + r)`-Rectangular Model (`\label{ex:(s+r)-rectangular}`) -/
+/-! ### 2. Example 2: `(s + r)`-Rectangular Model (`ex:(s+r)-rectangular`) -/
 
 section ExampleTwo
 
-/-- Transition kernel for Example 2 (`\label{ex:(s+r)-rectangular}`): 5 states (`0=a`, `1=b`,
+/-- Transition kernel for Example 2 (`ex:(s+r)-rectangular`): 5 states (`0=a`, `1=b`,
 `2=c`, `3=d`, `4=e`) and 2 actions (`0=a₁`, `1=a₂`), parametrized by `ξ, p ∈ [0, 1]`. -/
 def exSPlusRKernel (ξ p : ℝ) (s : Fin 5) (a : Fin 2) (s' : Fin 5) : ℝ :=
   if s = 0 then

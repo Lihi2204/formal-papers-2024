@@ -40,7 +40,7 @@ asymptotic tail estimate $1 / ((N + 1)\binom{N + z}{N}) \to 0$ on $\mathrm{Re}(z
   `hasSum_harmonic_div_mul_add_one`, `tsum_harmonic_div_mul_add_one`,
   `hasSum_harmonic_div_mul_add_one_sq`, `tsum_harmonic_div_mul_add_one_sq`,
   `tsum_harmonic_div_sq_mul_add_one_sq`: Theorem 7, Chu's identity
-  (`\label{eq.tgvrkzb}`, Remark 9), and Remark 10.
+  (`Eq. (36)`, Remark 9), and Remark 10.
 - `hasSum_two_pow_mul_oddHarmonic_div_mul_add_one_centralBinom`,
   `tsum_two_pow_mul_oddHarmonic_div_mul_add_one_centralBinom`,
   `tsum_two_pow_mul_oddHarmonic_div_mul_add_one_centralBinom_zero`,
@@ -56,11 +56,11 @@ asymptotic tail estimate $1 / ((N + 1)\binom{N + z}{N}) \to 0$ on $\mathrm{Re}(z
 ## Source correspondence
 
 - `arXiv:2411.11849v1`, Section 4:
-  - Lemma 3 (`\label{eq.bhasxe8}`, lines 334–339): `hasSum_one_div_mul_add_one_gammaChoose`,
+  - Lemma 3 (`Eq. (30)`, lines 334–339): `hasSum_one_div_mul_add_one_gammaChoose`,
     `tsum_one_div_mul_add_one_gammaChoose`.
   - Theorem 6 (lines 366–379): `hasSum_two_pow_div_mul_add_one_centralBinom`,
     `tsum_two_pow_div_mul_add_one_centralBinom`, and `_zero` / `_one` / `_two` specializations.
-  - Theorem 7 (`\label{eq.pwogiuk}`, lines 381–391) & Remarks 9–10 (lines 407–416):
+  - Theorem 7 (`Eqs. (35)–(37)`, lines 381–391) & Remarks 9–10 (lines 407–416):
     `hasSum_harmonicDiff_div_mul_add_one_gammaChoose`,
     `hasSum_harmonic_add_div_mul_add_one_gammaChoose`, `tsum_harmonic_div_mul_add_one`,
     `tsum_harmonic_div_mul_add_one_sq`, `tsum_harmonic_div_sq_mul_add_one_sq`.
@@ -79,7 +79,7 @@ asymptotic tail estimate $1 / ((N + 1)\binom{N + z}{N}) \to 0$ on $\mathrm{Re}(z
   $\mathrm{Re}(z) > -1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_11849
 
@@ -309,7 +309,7 @@ private lemma one_div_mul_eq_one_div_mul_one_div (a b : ℂ) :
     1 / (a * b) = (1 / a) * (1 / b) := by
   rw [one_div, one_div, one_div, mul_inv]
 
-/-- **Lemma 3 (`\label{eq.bhasxe8}` of `arXiv:2411.11849v1`)** in `HasSum` form: for every complex
+/-- **Lemma 3 (`Eq. (30)` of `arXiv:2411.11849v1`)** in `HasSum` form: for every complex
 number $z$ with $\mathrm{Re}(z) > -1$,
 $$\sum_{n=1}^\infty \frac{1}{n(n + 1)\binom{n + z}{n}} =
 z\left(H_z^{(2)} - \zeta(2)\right) + 1.$$ -/
@@ -388,7 +388,7 @@ theorem hasSum_one_div_mul_add_one_gammaChoose {z : ℂ} (hz : -1 < z.re) :
       1 - z * (riemannZeta 2 - genHarmonic 2 z) by ring]
   exact hsub.congr_fun hterm
 
-/-- **Lemma 3 (`\label{eq.bhasxe8}` of `arXiv:2411.11849v1`)** in `tsum` form: for every complex
+/-- **Lemma 3 (`Eq. (30)` of `arXiv:2411.11849v1`)** in `tsum` form: for every complex
 number $z$ with $\mathrm{Re}(z) > -1$,
 $$\sum_{n=1}^\infty \frac{1}{n(n + 1)\binom{n + z}{n}} =
 z\left(H_z^{(2)} - \zeta(2)\right) + 1.$$ -/
@@ -572,7 +572,7 @@ private lemma norm_inv_twoFactor_le (m : ℕ) :
   rw [hcast_re, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
   exact one_div_le_one_div_of_le (by positivity) (by nlinarith)
 
-/-- Intermediate derivative identity (`\label{eq.ta7cqa4}`, line 395 of `arXiv:2411.11849v1`) in
+/-- Intermediate derivative identity (`Eq. (38)`, line 395 of `arXiv:2411.11849v1`) in
 `HasSum` form: for every complex number $z$ with $\mathrm{Re}(z) > -1$,
 $$\sum_{n=1}^\infty \frac{H_{n + z} - H_z}{n(n + 1)\binom{n + z}{n}} =
 \zeta(2) - H_z^{(2)} - 2z\left(\zeta(3) - H_z^{(3)}\right).$$ -/
@@ -613,7 +613,7 @@ theorem hasSum_harmonicDiff_div_mul_add_one_gammaChoose {z : ℂ} (hz : -1 < z.r
   rw [hcast]
   ring
 
-/-- Intermediate derivative identity (`\label{eq.ta7cqa4}`, line 395 of `arXiv:2411.11849v1`) in
+/-- Intermediate derivative identity (`Eq. (38)`, line 395 of `arXiv:2411.11849v1`) in
 `tsum` form. -/
 theorem tsum_harmonicDiff_div_mul_add_one_gammaChoose {z : ℂ} (hz : -1 < z.re) :
     (∑' m : ℕ,
@@ -623,7 +623,7 @@ theorem tsum_harmonicDiff_div_mul_add_one_gammaChoose {z : ℂ} (hz : -1 < z.re)
       riemannZeta 2 - genHarmonic 2 z - 2 * z * (riemannZeta 3 - genHarmonic 3 z) :=
   (hasSum_harmonicDiff_div_mul_add_one_gammaChoose hz).tsum_eq
 
-/-- **Theorem 7 (`\label{eq.pwogiuk}` of `arXiv:2411.11849v1`)** in `HasSum` form: for every
+/-- **Theorem 7 (`Eq. (35)` of `arXiv:2411.11849v1`)** in `HasSum` form: for every
 complex number $z$ with $\mathrm{Re}(z) > -1$,
 $$\sum_{n=1}^\infty \frac{H_{n + z}}{n(n + 1)\binom{n + z}{n}} =
 \left(\zeta(2) - H_z^{(2)}\right)\left(1 - z H_z\right) + H_z -
@@ -645,7 +645,7 @@ theorem hasSum_harmonic_add_div_mul_add_one_gammaChoose {z : ℂ} (hz : -1 < z.r
   refine hadd.congr_fun fun m ↦ ?_
   ring
 
-/-- **Theorem 7 (`\label{eq.pwogiuk}` of `arXiv:2411.11849v1`)** in `tsum` form. -/
+/-- **Theorem 7 (`Eq. (35)` of `arXiv:2411.11849v1`)** in `tsum` form. -/
 theorem tsum_harmonic_add_div_mul_add_one_gammaChoose {z : ℂ} (hz : -1 < z.re) :
     (∑' m : ℕ,
         genHarmonic 1 (((m + 1 : ℕ) : ℂ) + z) /
@@ -924,7 +924,8 @@ theorem hasSum_two_pow_mul_oddHarmonic_div_mul_add_one_centralBinom (m' : ℕ) :
     have hh3 : genHarmonic 3 ((m' : ℂ) - 1 / 2) =
         -6 * riemannZeta 3 + 8 * oddGenHarmonic 3 (m' : ℂ) := by
       have h3 := genHarmonic_succ_intCast_sub_half 2 (m' : ℤ)
-      rw [genHarmonic_three_neg_one_half, show (2 : ℂ) ^ (2 + 1) = 8 by norm_num] at h3
+      rw [Nat.cast_ofNat, show (2 : ℂ) + 1 = 3 by norm_num,
+        show (2 : ℂ) ^ (2 + 1) = 8 by norm_num, genHarmonic_three_neg_one_half] at h3
       linear_combination h3
     have hrhs1 :
         (1 / (2 * (Nat.centralBinom m' : ℂ))) *
@@ -1173,7 +1174,7 @@ theorem tsum_two_pow_mul_oddHarmonic_sq_add_two_div_mul_add_one :
   ring
 
 /-- **Remark 11 of `arXiv:2411.11849v1`** (line 459) in `HasSum` form, obtained by subtracting
-Xu's identity (`hasSum_genHarmonic_two_div_mul_add_one`) from `\label{eq.v82402j}`:
+Xu's identity (`hasSum_genHarmonic_two_div_mul_add_one`) from Theorem 9 (`Eq. (44)`):
 $$\sum_{n=1}^\infty \frac{H_n^2}{n(n + 1)} = 3\,\zeta(3).$$ -/
 theorem hasSum_harmonic_sq_div_mul_add_one :
     HasSum
@@ -1190,7 +1191,7 @@ theorem hasSum_harmonic_sq_div_mul_add_one :
           fun m : ℕ ↦
             ((Harmonic.genHarmonic (m + 1) 2 / (((m : ℝ) + 1) * ((m : ℝ) + 2)) : ℝ) : ℂ) := by
       ext m
-      rw [genHarmonic_natCast_eq_real]
+      rw [show (2 : ℂ) = ((2 : ℕ) : ℂ) by norm_num, genHarmonic_natCast_eq_real]
       push_cast; rfl
     rw [hcast, show (3 : ℂ) = ((3 : ℕ) : ℂ) by norm_num,
       ← Harmonic.coe_re_riemannZeta_nat (by decide : 2 ≤ 3)]

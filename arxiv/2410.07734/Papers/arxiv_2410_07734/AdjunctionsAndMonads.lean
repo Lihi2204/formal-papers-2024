@@ -9,8 +9,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.CategoryTheory.Functor.KanExtension.AdjunctionPreserves
+public import Mathlib.CategoryTheory.Functor.KanExtension.Basic
 public import Mathlib.CategoryTheory.Monad.Basic
+import Mathlib.CategoryTheory.Functor.KanExtension.AdjunctionPreserves
 
 /-!
 # Adjunctions and Codensity Monads via Kan Extensions
@@ -37,7 +38,7 @@ Formalization of Section 2 (Examples 3 and 4) of Fethi Kadhi, *Optimisation Abst
 * `main.tex` (`arXiv:2410.07734v1`, Section 2, lines 613--725).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_07734
 

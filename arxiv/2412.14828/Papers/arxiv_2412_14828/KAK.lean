@@ -1208,4 +1208,6 @@ theorem interactionCoeffs_rzz_mem_W' (θ : ℝ) :
   rw [heq]
   exact (mem_weylChamberTwoSQiSW_iff _).mpr ⟨hkW, by simp [abs_nonneg]⟩
 
+attribute [nolint defsWithUnderscore] makhlinMatrix interactionCoeffs
+
 end Papers.arxiv_2412_14828

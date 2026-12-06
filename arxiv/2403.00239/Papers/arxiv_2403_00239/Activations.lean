@@ -202,6 +202,20 @@ noncomputable def expLocalB (l n : ℕ) (s s' : ℤ) (xi : ZMod (2 ^ l)) : ZMod 
 noncomputable def expLocalC (l n : ℕ) (s s' : ℤ) (xi : ZMod (2 ^ l)) : ZMod (2 ^ n) :=
   fix n (Real.exp (((xi.val : ℝ) - (2 ^ l : ℝ)) / (2 : ℝ) ^ s)) s'
 
+/-- Semantic characterization of `expLocalA`. -/
+theorem expLocalA_eq (l n : ℕ) (s s' : ℤ) (xi : ZMod (2 ^ l)) :
+    expLocalA l n s s' xi = fix n (Real.exp ((xi.val : ℝ) / (2 : ℝ) ^ s)) s' := by rfl
+
+/-- Semantic characterization of `expLocalB`. -/
+theorem expLocalB_eq (l n : ℕ) (s s' : ℤ) (xi : ZMod (2 ^ l)) :
+    expLocalB l n s s' xi =
+      fix n (Real.exp (((xi.val : ℝ) - (2 ^ l : ℝ) / 2) / (2 : ℝ) ^ s)) s' := by rfl
+
+/-- Semantic characterization of `expLocalC`. -/
+theorem expLocalC_eq (l n : ℕ) (s s' : ℤ) (xi : ZMod (2 ^ l)) :
+    expLocalC l n s s' xi =
+      fix n (Real.exp (((xi.val : ℝ) - (2 ^ l : ℝ)) / (2 : ℝ) ^ s)) s' := by rfl
+
 /-- Exact modular cancellation in Algorithm 1 Steps 6–9 (`main.tex:472-478`): in any ring `R`,
 computing `t1 = (w ⊕ m) ? (b' - a') : 0`, `t2 = (w & m) ? (c' - a') : 0`, and
 `rst = t1 + t2 + a'` exactly cancels `a'` in the first two branches and selects `c'`, `b'`, or
@@ -228,6 +242,19 @@ noncomputable def expSelectedExponents {l : ℕ} (x₁ x₂ : ZMod (2 ^ l)) (s :
   else
     ((x₁.val : ℝ) / (2 : ℝ) ^ s, (x₂.val : ℝ) / (2 : ℝ) ^ s)
 
+/-- Semantic characterization of `expSelectedExponents`. -/
+theorem expSelectedExponents_eq {l : ℕ} (x₁ x₂ : ZMod (2 ^ l)) (s : ℤ) :
+    expSelectedExponents x₁ x₂ s =
+      let w := wrap x₁ x₂
+      let m := msb (reconstAdd x₁ x₂)
+      if w * m = 1 then
+        (((x₁.val : ℝ) - (2 ^ l : ℝ)) / (2 : ℝ) ^ s, ((x₂.val : ℝ) - (2 ^ l : ℝ)) / (2 : ℝ) ^ s)
+      else if w + m = 1 then
+        (((x₁.val : ℝ) - (2 ^ l : ℝ) / 2) / (2 : ℝ) ^ s,
+          ((x₂.val : ℝ) - (2 ^ l : ℝ) / 2) / (2 : ℝ) ^ s)
+      else
+        ((x₁.val : ℝ) / (2 : ℝ) ^ s, (x₂.val : ℝ) / (2 : ℝ) ^ s) := by rfl
+
 /-- The selected-branch exponents in Algorithm 1 sum exactly to `rev(x)`. -/
 theorem expSelectedExponents_sum {l : ℕ} (x₁ x₂ : ZMod (2 ^ l)) (s : ℤ) :
     (expSelectedExponents x₁ x₂ s).1 + (expSelectedExponents x₁ x₂ s).2 =
@@ -244,6 +271,13 @@ noncomputable def expTruncApprox {l : ℕ} (s s' : ℕ) (x₁ x₂ : ZMod (2 ^ l
   let k₁ := ⌊Real.exp u.1 * (2 : ℝ) ^ s'⌋.toNat
   let k₂ := ⌊Real.exp u.2 * (2 : ℝ) ^ s'⌋.toNat
   (k₁ * k₂) / 2 ^ (2 * s' - s)
+
+/-- Semantic characterization of `expTruncApprox`. -/
+theorem expTruncApprox_eq {l : ℕ} (s s' : ℕ) (x₁ x₂ : ZMod (2 ^ l)) :
+    expTruncApprox s s' x₁ x₂ =
+      let u := expSelectedExponents x₁ x₂ (s : ℤ)
+      (⌊Real.exp u.1 * (2 : ℝ) ^ s'⌋.toNat * ⌊Real.exp u.2 * (2 : ℝ) ^ s'⌋.toNat) /
+        2 ^ (2 * s' - s) := by rfl
 
 /-- Core truncation upper bound: for any two real exponents `u₁, u₂` and `s ≤ s'`, the truncated
 fixed-point product never exceeds `⌊e^{u₁ + u₂} * 2^s⌋`. -/
@@ -618,6 +652,15 @@ noncomputable def expnSelectedExponents {l : ℕ} (x₁ x₂ : ZMod (2 ^ l)) (s 
     (((x₁.val : ℝ) - (2 ^ l : ℝ) / 2) / (2 : ℝ) ^ s,
       ((x₂.val : ℝ) - (2 ^ l : ℝ) / 2) / (2 : ℝ) ^ s)
 
+/-- Semantic characterization of `expnSelectedExponents`. -/
+theorem expnSelectedExponents_eq {l : ℕ} (x₁ x₂ : ZMod (2 ^ l)) (s : ℤ) :
+    expnSelectedExponents x₁ x₂ s =
+      if wrap x₁ x₂ = 1 then
+        (((x₁.val : ℝ) - (2 ^ l : ℝ)) / (2 : ℝ) ^ s, ((x₂.val : ℝ) - (2 ^ l : ℝ)) / (2 : ℝ) ^ s)
+      else
+        (((x₁.val : ℝ) - (2 ^ l : ℝ) / 2) / (2 : ℝ) ^ s,
+          ((x₂.val : ℝ) - (2 ^ l : ℝ) / 2) / (2 : ℝ) ^ s) := by rfl
+
 /-- When `msb(x) = 1`, Algorithm 2's selected exponents coincide with Algorithm 1's and sum to
 `rev(x)`. -/
 theorem expnSelectedExponents_eq_exp {l : ℕ} (x₁ x₂ : ZMod (2 ^ l)) (s : ℤ)
@@ -633,6 +676,13 @@ noncomputable def expnTruncApprox {l : ℕ} (s s' : ℕ) (x₁ x₂ : ZMod (2 ^ 
   let k₁ := ⌊Real.exp u.1 * (2 : ℝ) ^ s'⌋.toNat
   let k₂ := ⌊Real.exp u.2 * (2 : ℝ) ^ s'⌋.toNat
   (k₁ * k₂) / 2 ^ (2 * s' - s)
+
+/-- Semantic characterization of `expnTruncApprox`. -/
+theorem expnTruncApprox_eq {l : ℕ} (s s' : ℕ) (x₁ x₂ : ZMod (2 ^ l)) :
+    expnTruncApprox s s' x₁ x₂ =
+      let u := expnSelectedExponents x₁ x₂ (s : ℤ)
+      (⌊Real.exp u.1 * (2 : ℝ) ^ s'⌋.toNat * ⌊Real.exp u.2 * (2 : ℝ) ^ s'⌋.toNat) /
+        2 ^ (2 * s' - s) := by rfl
 
 /-- Analytical verification of the Table 4 & Table 5 max ULP error bound for `F_expn`
 (`main.tex:786-802, 856-858, 904`): with 4-bit integer width (`l = s + 4`), negative input

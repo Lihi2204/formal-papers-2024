@@ -18,21 +18,21 @@ public import PaperLib.Combinatorics.Plactic.Greene
 /-!
 # Short-Word Centralizers in the Plactic Monoid
 
-This module formalizes Section 3 (`\label{csu}`, *Commuting with short $u$*) of Sagan and Wilson,
+This module formalizes Section 3 (*Commuting with short $u$*) of Sagan and Wilson,
 characterizing centralizers `centralizer u` in the plactic monoid over `ℕ+` for words `u` of
 length `1`, `2`, and `3`:
 
 - **Single-letter centralizers (`u = [a]`)**: column characterization
-  (`mem_centralizer_singleton_iff_col`, Theorem `\label{|u|=1:col}`) and row-count
-  characterization (`mem_centralizer_singleton_iff_row`, Theorem `\label{|u|=1:row}`).
+  (`mem_centralizer_singleton_iff_col`, Theorem 3.2) and row-count
+  characterization (`mem_centralizer_singleton_iff_row`, Theorem 3.1).
 - **Centralizer of `u = [1]` and Yamanouchi words**: equivalence with an all-`1` top row,
   equality `\mathrm{lwi}(w) = \mathrm{lwi}(w, 1)` of longest weakly increasing subsequence
   lengths, and characterization of `{1, 2}`-words commuting with `[1]` as Yamanouchi words
   (`mem_centralizer_one_iff_row_zero`, `row_zero_all_one_iff_lwi`, `mem_centralizer_one_iff_lwi`,
-  `mem_centralizer_one_iff_isYamanouchi`, Corollary `\label{C(1)}`).
+  `mem_centralizer_one_iff_isYamanouchi`, Corollary 3.3).
 - **Centralizers of `[1, 2]` and `[2, 1, 2]`**: column characterizations via singleton columns
-  and two-element columns (`mem_centralizer_one_two_iff_col`, Theorem `\label{C(12):col}`, and
-  `mem_centralizer_two_one_two_iff_col`, Theorem `\label{C(212):col}`).
+  and two-element columns (`mem_centralizer_one_two_iff_col`, Theorem 3.4, and
+  `mem_centralizer_two_one_two_iff_col`, Theorem 3.5).
 
 ## Main declarations
 
@@ -55,22 +55,22 @@ length `1`, `2`, and `3`:
 ## Source correspondence
 
 Source file: `main.tex`
-(`arXiv:2410.20460v1`, Section 3 `\label{csu}`)
+(`arXiv:2410.20460v1`, Section 3)
 
-- `\label{|u|=1:row}`: `mem_centralizer_singleton_iff_row`.
-- `\label{|u|=1:col}`: `mem_centralizer_singleton_iff_col`.
-- `\label{C(1)}`: `longestWeaklyIncreasing`, `longestWeaklyIncreasingEndingWith`,
+- Theorem 3.1: `mem_centralizer_singleton_iff_row`.
+- Theorem 3.2: `mem_centralizer_singleton_iff_col`.
+- Corollary 3.3: `longestWeaklyIncreasing`, `longestWeaklyIncreasingEndingWith`,
   `mem_centralizer_one_iff_row_zero`, `row_zero_all_one_iff_lwi`, `mem_centralizer_one_iff_lwi`,
   `IsYamanouchi`, `mem_centralizer_one_iff_isYamanouchi`.
-- `\label{C(12):col}`: `mem_centralizer_one_two_iff_col`.
-- `\label{C(212):col}`: `mem_centralizer_two_one_two_iff_col`.
+- Theorem 3.4: `mem_centralizer_one_two_iff_col`.
+- Theorem 3.5: `mem_centralizer_two_one_two_iff_col`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_20460
 
@@ -389,7 +389,7 @@ end SingletonCentralizer
 section CentralizerOneAndYamanouchi
 
 /-- The length `\mathrm{lwi}(w)` of a longest weakly increasing subsequence of `w : List ℕ+`. -/
-noncomputable def longestWeaklyIncreasing (w : List ℕ+) : ℕ := greeneInc w 1
+@[expose] noncomputable def longestWeaklyIncreasing (w : List ℕ+) : ℕ := greeneInc w 1
 
 /-- Unfolds `longestWeaklyIncreasing`. -/
 theorem longestWeaklyIncreasing_def (w : List ℕ+) :
@@ -408,12 +408,13 @@ theorem longestWeaklyIncreasing_eq_length_row_zero (w : List ℕ+) :
 
 /-- Predicate on a position subset `S : Finset (Fin w.length)` expressing that the selected
 letters form a weakly increasing subsequence of `w` whose rightmost selected letter equals `a`. -/
-def IsWeaklyIncEndingWithPos (w : List ℕ+) (a : ℕ+) (S : Finset (Fin w.length)) : Prop :=
+@[expose] def IsWeaklyIncEndingWithPos (w : List ℕ+) (a : ℕ+) (S : Finset (Fin w.length)) :
+    Prop :=
   IsKIncreasingSubword w 1 S ∧ ∃ p ∈ S, w[p.1] = a ∧ ∀ q ∈ S, q ≤ p
 
 /-- The length `\mathrm{lwi}(w, a)` of a longest weakly increasing subsequence of `w : List ℕ+`
 ending with `a` (and `0` if no such subsequence exists). -/
-noncomputable def longestWeaklyIncreasingEndingWith (w : List ℕ+) (a : ℕ+) : ℕ :=
+@[expose] noncomputable def longestWeaklyIncreasingEndingWith (w : List ℕ+) (a : ℕ+) : ℕ :=
   (@Finset.filter (Finset (Fin w.length)) (IsWeaklyIncEndingWithPos w a)
     (Classical.decPred _) Finset.univ).sup Finset.card
 
@@ -456,7 +457,7 @@ theorem pos_le_longestWeaklyIncreasingEndingWith_iff {w : List ℕ+} {a : ℕ+} 
     exact hcard.trans
       (Finset.le_sup (f := Finset.card) (Finset.mem_filter.mpr ⟨Finset.mem_univ S, h1, h2⟩))
 
-/-- **Corollary (`\label{C(1)}`, `(a) ↔ (b)`)**: `w ∈ centralizer [1]` iff every entry in row `0`
+/-- **Corollary 3.3 (`(a) ↔ (b)`)**: `w ∈ centralizer [1]` iff every entry in row `0`
 of `insertionTableau w` equals `1`. -/
 theorem mem_centralizer_one_iff_row_zero (w : List ℕ+) :
     w ∈ centralizer [(1 : ℕ+)] ↔ ∀ x ∈ (insertionTableau w).getD 0 [], x = 1 := by
@@ -486,7 +487,7 @@ private theorem card_filter_eq_one_eq_count (w : List ℕ+) :
     rw [← Finset.card_filter, ih]
     split_ifs <;> simp_all [Nat.add_comm]
 
-/-- **Corollary (`\label{C(1)}`, `(b) ↔ (c)`)**: every entry in row `0` of `insertionTableau w`
+/-- **Corollary 3.3 (`(b) ↔ (c)`)**: every entry in row `0` of `insertionTableau w`
 equals `1` if and only if `longestWeaklyIncreasing w = longestWeaklyIncreasingEndingWith w 1`. -/
 theorem row_zero_all_one_iff_lwi (w : List ℕ+) :
     (∀ x ∈ (insertionTableau w).getD 0 [], x = 1) ↔
@@ -545,7 +546,7 @@ theorem row_zero_all_one_iff_lwi (w : List ℕ+) :
         have := (flatten_insertionTableau_perm w).count_eq (1 : ℕ+); omega
       exact fun x hx ↦ (List.count_eq_length.mp hR₀_count x hx).symm
 
-/-- **Corollary (`\label{C(1)}`, `(a) ↔ (c)`)**: `w ∈ centralizer [1]` iff
+/-- **Corollary 3.3 (`(a) ↔ (c)`)**: `w ∈ centralizer [1]` iff
 `longestWeaklyIncreasing w = longestWeaklyIncreasingEndingWith w 1`. -/
 theorem mem_centralizer_one_iff_lwi (w : List ℕ+) :
     w ∈ centralizer [(1 : ℕ+)] ↔
@@ -554,7 +555,7 @@ theorem mem_centralizer_one_iff_lwi (w : List ℕ+) :
 
 /-- A word `w : List ℕ+` is **Yamanouchi** if every suffix `s` of `w` contains at least as many
 occurrences of `i` as of `i + 1` for every `i : ℕ+`. -/
-def IsYamanouchi (w : List ℕ+) : Prop :=
+@[expose] def IsYamanouchi (w : List ℕ+) : Prop :=
   ∀ s : List ℕ+, s <:+ w → ∀ i : ℕ+, s.count (i + 1) ≤ s.count i
 
 /-- Unfolds `IsYamanouchi`. -/
@@ -674,7 +675,7 @@ private theorem one_in_replicate_blocks_iff (r s q : ℕ) :
       List.mem_replicate] at hcol
     rcases hcol with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> simp
 
-/-- **Corollary (`\label{C(1)}`, `(d) ↔ (e)`)**: a word `w : List ℕ+` with letters in `{1, 2}`
+/-- **Corollary 3.3 (`(d) ↔ (e)`)**: a word `w : List ℕ+` with letters in `{1, 2}`
 lies in `centralizer [1]` if and only if `w` is a Yamanouchi word. -/
 theorem mem_centralizer_one_iff_isYamanouchi (w : List ℕ+) (hw2 : ∀ x ∈ w, (x : ℕ) ≤ 2) :
     w ∈ centralizer [(1 : ℕ+)] ↔ IsYamanouchi w := by
@@ -1440,7 +1441,7 @@ theorem two_one_two_mem_centralizer_two :
   have hmem := (mem_centralizer_singleton_iff_col (2 : ℕ+) [2, 1, 2]).mpr hcol
   exact ⟨hmem, hcol, ((mem_centralizer_singleton_iff_row (2 : ℕ+) [2, 1, 2]).mp hmem).2⟩
 
-/-- Non-vacuity witness for Corollary `\label{C(1)}`: `[1, 2, 1]` commutes with `[1]`, is a
+/-- Non-vacuity witness for Corollary 3.3: `[1, 2, 1]` commutes with `[1]`, is a
 Yamanouchi word, and satisfies `longestWeaklyIncreasing [1, 2, 1] = 2 =
 longestWeaklyIncreasingEndingWith [1, 2, 1] 1`. -/
 theorem one_two_one_mem_centralizer_one_and_yamanouchi :
@@ -1456,7 +1457,7 @@ theorem one_two_one_mem_centralizer_one_and_yamanouchi :
   exact ⟨hmem, (mem_centralizer_one_iff_isYamanouchi [1, 2, 1] (by decide)).mp hmem,
     hlwi1, ((row_zero_all_one_iff_lwi [1, 2, 1]).mp hrow0).symm.trans hlwi1⟩
 
-/-- Negative witness for Corollary `\label{C(1)}`: `[1, 2, 2]` is not Yamanouchi and does not
+/-- Negative witness for Corollary 3.3: `[1, 2, 2]` is not Yamanouchi and does not
 belong to `centralizer [1]`. -/
 theorem one_two_two_not_yamanouchi :
     ¬ IsYamanouchi ([1, 2, 2] : List ℕ+) ∧ ([1, 2, 2] : List ℕ+) ∉ centralizer [(1 : ℕ+)] := by
@@ -1464,7 +1465,7 @@ theorem one_two_two_not_yamanouchi :
     have h2 := hy [(2 : ℕ+)] ⟨[1, 2], rfl⟩ 1; simp [show (1 : ℕ+) + 1 = 2 from rfl] at h2
   exact ⟨hny, fun hmem ↦ hny ((mem_centralizer_one_iff_isYamanouchi [1, 2, 2] (by decide)).mp hmem)⟩
 
-/-- Non-vacuity witness for Theorem `\label{C(12):col}` covering both cases (`[1, 2]` and `[2, 1]`)
+/-- Non-vacuity witness for Theorem 3.4 covering both cases (`[1, 2]` and `[2, 1]`)
 and a negative witness (`[1]`). -/
 theorem centralizer_one_two_witnesses :
     ([1, 2] : List ℕ+) ∈ centralizer [1, 2] ∧
@@ -1476,7 +1477,7 @@ theorem centralizer_one_two_witnesses :
     by rw [mem_centralizer_one_two_iff_col, insertionTableau_singleton, transposeTableau_def]
        simp [List.range_succ, List.range_zero]⟩
 
-/-- Non-vacuity witness for Theorem `\label{C(212):col}`: `[2, 1, 2]` lies in
+/-- Non-vacuity witness for Theorem 3.5: `[2, 1, 2]` lies in
 `centralizer [2, 1, 2]`, whereas `[1, 2]` does not. -/
 theorem centralizer_two_one_two_witnesses :
     ([2, 1, 2] : List ℕ+) ∈ centralizer [2, 1, 2] ∧

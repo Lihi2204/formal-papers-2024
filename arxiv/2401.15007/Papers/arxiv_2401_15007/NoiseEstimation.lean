@@ -66,7 +66,7 @@ Anchored to `siam_arxiv.tex` (`arXiv:2401.15007v2`):
   noise bound estimators.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Set
 open scoped Topology BigOperators Gradient RealInnerProductSpace NNReal ENNReal ProbabilityTheory
@@ -84,11 +84,11 @@ noncomputable def noiseLevel {Ω X : Type*} [MeasurableSpace Ω] (μ : Measure �
   Real.sqrt (ProbabilityTheory.variance (fTilde x) μ)
 
 theorem noiseLevel_def {Ω X : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (fTilde : X → Ω → ℝ) :
-    noiseLevel μ fTilde = fun x ↦ Real.sqrt (ProbabilityTheory.variance (fTilde x) μ) := rfl
+    noiseLevel μ fTilde = fun x ↦ Real.sqrt (ProbabilityTheory.variance (fTilde x) μ) := by rfl
 
 @[simp, grind =] theorem noiseLevel_apply {Ω X : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (fTilde : X → Ω → ℝ) (x : X) :
-    noiseLevel μ fTilde x = Real.sqrt (ProbabilityTheory.variance (fTilde x) μ) := rfl
+    noiseLevel μ fTilde x = Real.sqrt (ProbabilityTheory.variance (fTilde x) μ) := by rfl
 
 /-- The stochastic noise level `noiseLevel μ fTilde x` is everywhere nonnegative. -/
 theorem noiseLevel_nonneg {Ω X : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
@@ -107,7 +107,7 @@ def IsUniformErrorBound {X : Type*} (R : Set X) (f fTilde : X → ℝ) (εb : �
   ∀ x ∈ R, |fTilde x - f x| ≤ εb
 
 theorem isUniformErrorBound_def {X : Type*} (R : Set X) (f fTilde : X → ℝ) (εb : ℝ) :
-    IsUniformErrorBound R f fTilde εb = (∀ x ∈ R, |fTilde x - f x| ≤ εb) := rfl
+    IsUniformErrorBound R f fTilde εb = (∀ x ∈ R, |fTilde x - f x| ≤ εb) := by rfl
 
 @[simp, grind =] theorem isUniformErrorBound_iff {X : Type*} (R : Set X) (f fTilde : X → ℝ)
     (εb : ℝ) : IsUniformErrorBound R f fTilde εb ↔ ∀ x ∈ R, |fTilde x - f x| ≤ εb := Iff.rfl
@@ -428,10 +428,10 @@ noncomputable def globalNoiseMeasure {X : Type*} [MeasurableSpace X] (μR : Meas
     (σf : X → ℝ) : ℝ := (μR.real Set.univ)⁻¹ * ∫ x, σf x ∂μR
 
 theorem globalNoiseMeasure_def {X : Type*} [MeasurableSpace X] (μR : Measure X) :
-    globalNoiseMeasure μR = fun σf ↦ (μR.real Set.univ)⁻¹ * ∫ x, σf x ∂μR := rfl
+    globalNoiseMeasure μR = fun σf ↦ (μR.real Set.univ)⁻¹ * ∫ x, σf x ∂μR := by rfl
 
 @[simp, grind =] theorem globalNoiseMeasure_apply {X : Type*} [MeasurableSpace X] (μR : Measure X)
-    (σf : X → ℝ) : globalNoiseMeasure μR σf = (μR.real Set.univ)⁻¹ * ∫ x, σf x ∂μR := rfl
+    (σf : X → ℝ) : globalNoiseMeasure μR σf = (μR.real Set.univ)⁻¹ * ∫ x, σf x ∂μR := by rfl
 
 /-- Monte Carlo sample-average global noise estimate $\frac{1}{M}\sum_{i=0}^{M-1} \epsilon_f(x_i)$
 over `M` sampled points, defined via `ProbabilityTheory.sampleMean`. -/
@@ -439,10 +439,10 @@ noncomputable def avgNoiseEst {X : Type*} {M : ℕ} (εf : X → ℝ) (pts : Fin
   ProbabilityTheory.sampleMean (fun i ↦ εf (pts i))
 
 theorem avgNoiseEst_def {X : Type*} {M : ℕ} (εf : X → ℝ) :
-    avgNoiseEst (M := M) εf = fun pts ↦ ProbabilityTheory.sampleMean (fun i ↦ εf (pts i)) := rfl
+    avgNoiseEst (M := M) εf = fun pts ↦ ProbabilityTheory.sampleMean (fun i ↦ εf (pts i)) := by rfl
 
 @[simp, grind =] theorem avgNoiseEst_apply {X : Type*} {M : ℕ} (εf : X → ℝ) (pts : Fin M → X) :
-    avgNoiseEst εf pts = ProbabilityTheory.sampleMean (fun i ↦ εf (pts i)) := rfl
+    avgNoiseEst εf pts = ProbabilityTheory.sampleMean (fun i ↦ εf (pts i)) := by rfl
 
 /-- On any finite-measure space of positive total measure, `globalNoiseMeasure` recovers a
 constant noise level `c` exactly. -/
@@ -467,9 +467,10 @@ theorem avgNoiseEst_const_eq_globalNoiseMeasure {X : Type*} [MeasurableSpace X] 
 estimated noise level `εf` by a safety factor `lam`. -/
 def relaxedMargin (lam εf : ℝ) : ℝ := lam * εf
 
-theorem relaxedMargin_def : relaxedMargin = fun lam εf ↦ lam * εf := rfl
+theorem relaxedMargin_def : relaxedMargin = fun lam εf ↦ lam * εf := by rfl
 
-@[simp, grind =] theorem relaxedMargin_apply (lam εf : ℝ) : relaxedMargin lam εf = lam * εf := rfl
+@[simp, grind =] theorem relaxedMargin_apply (lam εf : ℝ) :
+    relaxedMargin lam εf = lam * εf := by rfl
 
 /-- Nonnegativity of `relaxedMargin lam εf` for `0 ≤ lam` and `0 ≤ εf`. -/
 theorem relaxedMargin_nonneg {lam εf : ℝ} (hlam : 0 ≤ lam) (hεf : 0 ≤ εf) :
@@ -481,10 +482,10 @@ def noiseResidual {m : ℕ} (fTildeSample : Fin m → ℝ) (fHat : ℝ) (j : Fin
   fTildeSample j - fHat
 
 theorem noiseResidual_def {m : ℕ} (fTildeSample : Fin m → ℝ) (fHat : ℝ) :
-    noiseResidual fTildeSample fHat = fun j ↦ fTildeSample j - fHat := rfl
+    noiseResidual fTildeSample fHat = fun j ↦ fTildeSample j - fHat := by rfl
 
 @[simp, grind =] theorem noiseResidual_apply {m : ℕ} (fTildeSample : Fin m → ℝ) (fHat : ℝ)
-    (j : Fin m) : noiseResidual fTildeSample fHat j = fTildeSample j - fHat := rfl
+    (j : Fin m) : noiseResidual fTildeSample fHat j = fTildeSample j - fHat := by rfl
 
 /-- Empirical Chebyshev noise-bound estimator $\hat\epsilon_b^1 = \bar\delta + \lambda
 \epsilon_f(\delta)$ defined via `ProbabilityTheory.sampleMean` and
@@ -493,11 +494,12 @@ noncomputable def chebyshevNoiseEst (lam : ℝ) {m : ℕ} (δ : Fin m → ℝ) :
   ProbabilityTheory.sampleMean δ + lam * ProbabilityTheory.unbiasedSampleStdDev δ
 
 theorem chebyshevNoiseEst_def (lam : ℝ) {m : ℕ} : chebyshevNoiseEst lam (m := m) =
-    fun δ ↦ ProbabilityTheory.sampleMean δ + lam * ProbabilityTheory.unbiasedSampleStdDev δ := rfl
+    fun δ ↦ ProbabilityTheory.sampleMean δ + lam * ProbabilityTheory.unbiasedSampleStdDev δ := by
+  rfl
 
 @[simp, grind =] theorem chebyshevNoiseEst_apply (lam : ℝ) {m : ℕ} (δ : Fin m → ℝ) :
     chebyshevNoiseEst lam δ =
-      ProbabilityTheory.sampleMean δ + lam * ProbabilityTheory.unbiasedSampleStdDev δ := rfl
+      ProbabilityTheory.sampleMean δ + lam * ProbabilityTheory.unbiasedSampleStdDev δ := by rfl
 
 /-- Maximum-magnitude noise-bound estimator $\hat\epsilon_b^2 = \max_j |\delta_j|$ over a
 nonempty finite sample. -/
@@ -505,10 +507,10 @@ def maxAbsNoiseEst {m : ℕ} [NeZero m] (δ : Fin m → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun j ↦ |δ j|)
 
 theorem maxAbsNoiseEst_def {m : ℕ} [NeZero m] : maxAbsNoiseEst (m := m) =
-    fun δ ↦ Finset.univ.sup' Finset.univ_nonempty (fun j ↦ |δ j|) := rfl
+    fun δ ↦ Finset.univ.sup' Finset.univ_nonempty (fun j ↦ |δ j|) := by rfl
 
 @[simp, grind =] theorem maxAbsNoiseEst_apply {m : ℕ} [NeZero m] (δ : Fin m → ℝ) :
-    maxAbsNoiseEst δ = Finset.univ.sup' Finset.univ_nonempty (fun j ↦ |δ j|) := rfl
+    maxAbsNoiseEst δ = Finset.univ.sup' Finset.univ_nonempty (fun j ↦ |δ j|) := by rfl
 
 /-- Sample-range noise-bound estimator $\hat\epsilon_b^3 = \max_j v_j - \min_j v_j$ over a
 nonempty finite sample. -/
@@ -516,11 +518,12 @@ def rangeNoiseEst {m : ℕ} [NeZero m] (vals : Fin m → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty vals - Finset.univ.inf' Finset.univ_nonempty vals
 
 theorem rangeNoiseEst_def {m : ℕ} [NeZero m] : rangeNoiseEst (m := m) = fun vals ↦
-    Finset.univ.sup' Finset.univ_nonempty vals - Finset.univ.inf' Finset.univ_nonempty vals := rfl
+    Finset.univ.sup' Finset.univ_nonempty vals - Finset.univ.inf' Finset.univ_nonempty vals := by
+  rfl
 
 @[simp, grind =] theorem rangeNoiseEst_apply {m : ℕ} [NeZero m] (vals : Fin m → ℝ) :
     rangeNoiseEst vals =
-      Finset.univ.sup' Finset.univ_nonempty vals - Finset.univ.inf' Finset.univ_nonempty vals :=
+      Finset.univ.sup' Finset.univ_nonempty vals - Finset.univ.inf' Finset.univ_nonempty vals := by
   rfl
 
 /-- Nonnegativity of `maxAbsNoiseEst`. -/
@@ -603,12 +606,12 @@ noncomputable def forwardFDGrad {n : ℕ} (fTilde : EuclideanSpace ℝ (Fin n) �
 theorem forwardFDGrad_def {n : ℕ} (fTilde : EuclideanSpace ℝ (Fin n) → ℝ) (h : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : forwardFDGrad fTilde h x =
       WithLp.toLp 2 (fun i : Fin n ↦
-        (fTilde (x + h • EuclideanSpace.single i 1) - fTilde x) / h) := rfl
+        (fTilde (x + h • EuclideanSpace.single i 1) - fTilde x) / h) := by rfl
 
 @[simp, grind =]
 theorem forwardFDGrad_apply {n : ℕ} (fTilde : EuclideanSpace ℝ (Fin n) → ℝ) (h : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) : forwardFDGrad fTilde h x i =
-      (fTilde (x + h • EuclideanSpace.single i 1) - fTilde x) / h := rfl
+      (fTilde (x + h • EuclideanSpace.single i 1) - fTilde x) / h := by rfl
 
 /-- Two-batch forward finite-difference gradient estimator $[\tilde g]_i = (\tilde f(x + h e_i,
 \Xi_2) - \tilde f(x, \Xi_1)) / h$, allowing sample inconsistency ($\Xi_1 \ne \Xi_2$) as well as
@@ -623,14 +626,14 @@ theorem twoBatchFDGrad_def {n : ℕ} {Batch : Type*}
     (fBatch : EuclideanSpace ℝ (Fin n) → Batch → ℝ) (h : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (b₁ b₂ : Batch) : twoBatchFDGrad fBatch h x b₁ b₂ =
       WithLp.toLp 2 (fun i : Fin n ↦
-        (fBatch (x + h • EuclideanSpace.single i 1) b₂ - fBatch x b₁) / h) := rfl
+        (fBatch (x + h • EuclideanSpace.single i 1) b₂ - fBatch x b₁) / h) := by rfl
 
 @[simp, grind =]
 theorem twoBatchFDGrad_apply {n : ℕ} {Batch : Type*}
     (fBatch : EuclideanSpace ℝ (Fin n) → Batch → ℝ) (h : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (b₁ b₂ : Batch) (i : Fin n) :
     twoBatchFDGrad fBatch h x b₁ b₂ i =
-      (fBatch (x + h • EuclideanSpace.single i 1) b₂ - fBatch x b₁) / h := rfl
+      (fBatch (x + h • EuclideanSpace.single i 1) b₂ - fBatch x b₁) / h := by rfl
 
 /-- Sample-consistency reduction: when the same batch `b` is reused for both evaluations,
 `twoBatchFDGrad` reduces to `forwardFDGrad` on the fixed-sample objective `z ↦ fBatch z b`. -/
@@ -638,7 +641,7 @@ theorem twoBatchFDGrad_apply {n : ℕ} {Batch : Type*}
 theorem twoBatchFDGrad_same {n : ℕ} {Batch : Type*}
     (fBatch : EuclideanSpace ℝ (Fin n) → Batch → ℝ) (h : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (b : Batch) :
-    twoBatchFDGrad fBatch h x b b = forwardFDGrad (fun z ↦ fBatch z b) h x := rfl
+    twoBatchFDGrad fBatch h x b b = forwardFDGrad (fun z ↦ fBatch z b) h x := by rfl
 
 private lemma abs_coord_truncation_le {n : ℕ} {S : Set (EuclideanSpace ℝ (Fin n))}
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {x : EuclideanSpace ℝ (Fin n)} {h L : ℝ} {i : Fin n}
@@ -731,11 +734,11 @@ h^2$ balancing truncation bias and stochastic evaluation variance in forward fin
 noncomputable def fdMSEBound (L εf h : ℝ) : ℝ := (1 / 4) * L ^ 2 * h ^ 2 + 2 * εf ^ 2 / h ^ 2
 
 theorem fdMSEBound_def (L εf : ℝ) :
-    fdMSEBound L εf = fun h ↦ (1 / 4) * L ^ 2 * h ^ 2 + 2 * εf ^ 2 / h ^ 2 := rfl
+    fdMSEBound L εf = fun h ↦ (1 / 4) * L ^ 2 * h ^ 2 + 2 * εf ^ 2 / h ^ 2 := by rfl
 
 @[simp, grind =]
 theorem fdMSEBound_apply (L εf h : ℝ) :
-    fdMSEBound L εf h = (1 / 4) * L ^ 2 * h ^ 2 + 2 * εf ^ 2 / h ^ 2 := rfl
+    fdMSEBound L εf h = (1 / 4) * L ^ 2 * h ^ 2 + 2 * εf ^ 2 / h ^ 2 := by rfl
 
 /-- Moré–Wild MSE-optimal forward finite-difference step size $h^* = 8^{1/4}\sqrt{\epsilon_f /
 L}$. -/
@@ -743,11 +746,11 @@ noncomputable def optimalFDMSEInterval (L εf : ℝ) : ℝ :=
   (8 : ℝ) ^ ((1 : ℝ) / 4) * Real.sqrt (εf / L)
 
 theorem optimalFDMSEInterval_def (L : ℝ) :
-    optimalFDMSEInterval L = fun εf ↦ (8 : ℝ) ^ ((1 : ℝ) / 4) * Real.sqrt (εf / L) := rfl
+    optimalFDMSEInterval L = fun εf ↦ (8 : ℝ) ^ ((1 : ℝ) / 4) * Real.sqrt (εf / L) := by rfl
 
 @[simp, grind =]
 theorem optimalFDMSEInterval_apply (L εf : ℝ) :
-    optimalFDMSEInterval L εf = (8 : ℝ) ^ ((1 : ℝ) / 4) * Real.sqrt (εf / L) := rfl
+    optimalFDMSEInterval L εf = (8 : ℝ) ^ ((1 : ℝ) / 4) * Real.sqrt (εf / L) := by rfl
 
 /-- Strict positivity of `optimalFDMSEInterval L εf` for `0 < L` and `0 < εf`. -/
 theorem optimalFDMSEInterval_pos {L εf : ℝ} (hL : 0 < L) (hεf : 0 < εf) :

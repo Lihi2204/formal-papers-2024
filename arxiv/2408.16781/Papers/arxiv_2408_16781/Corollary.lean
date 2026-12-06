@@ -34,9 +34,11 @@ finite group" (`arXiv:2408.16781`, Section 1 statement and Section 2 proof):
      $p^{n+k} = m_G(\top) \le m^*(G) = p^{n+1}$, hence $k = 1$.
    - **(b)** If $m_G(H_1) = m_G(H_2)$ for all nontrivial abelian subgroups $H_1, H_2 \le G$, then
      $m_G$ is constant on $C(G)^*$ and $m_G(Z(G)) = p^{n+k} = p^{n+1}$, hence $k = 1$.
-3. **Full Corollary 1.2 and converse sanity checks**: any nontrivial finite group satisfying either
-   condition (a) or condition (b) is isomorphic either to $C_p$ for some prime $p$ or to $Q_8$;
-   conversely, both $C_p$ and $Q_8$ satisfy both conditions (a) and (b).
+3. **Full Corollary 1.2, trivial-group counterexample, and converse sanity checks**: any nontrivial
+   finite group satisfying either condition (a) or condition (b) is isomorphic either to $C_p$ for
+   some prime $p$ or to $Q_8$ (with the unrestricted trichotomy allowing `Subsingleton G`); the
+   literal statement without `[Nontrivial G]` fails for the trivial group (`Unit`), which satisfies
+   both (a) and (b) vacuously; conversely, both $C_p$ and $Q_8$ satisfy both (a) and (b).
 
 ## Main declarations
 
@@ -50,8 +52,12 @@ finite group" (`arXiv:2408.16781`, Section 1 statement and Section 2 proof):
   condition (b) implies $\lvert Z(G) \rvert = p$.
 - `Papers.arxiv_2408_16781.isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_eq_max`,
   `Papers.arxiv_2408_16781.isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_const`,
-  and `isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_const_abelian`:
-  parts (a), (b), and combined statement of Corollary 1.2.
+  `isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_const_abelian`, and
+  `subsingleton_or_isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_const`:
+  parts (a), (b), combined statement under `[Nontrivial G]`, and unrestricted trichotomy.
+- `Papers.arxiv_2408_16781.trivial_satisfies_corollary_hypotheses_and_fails_conclusion` and
+  `Papers.arxiv_2408_16781.not_forall_finite_group_corollary_one_two`:
+  trivial-group (`Unit`) counterexample refuting the unguarded statement of Corollary 1.2.
 - `Papers.arxiv_2408_16781.chermakDelgadoMeasure_eq_max_and_const_abelian_zmod_prime`,
   `Papers.arxiv_2408_16781.chermakDelgadoMeasure_eq_max_and_const_abelian_quaternion_two`:
   converse verification that $C_p$ and $Q_8$ satisfy both (a) and (b).
@@ -68,14 +74,22 @@ finite group" (`arXiv:2408.16781`, Section 1 statement and Section 2 proof):
   - Corollary 1.2 (lines 81–87):
     `Papers.arxiv_2408_16781.isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_eq_max`,
     `Papers.arxiv_2408_16781.isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_const`
-    (and `..._const_abelian`).
+    (and `..._const_abelian`), with trivial-group counterexample
+    `Papers.arxiv_2408_16781.not_forall_finite_group_corollary_one_two`.
 
 ## Formalization Notes
 
-None.
+- In Corollary 1.2 (`main.tex`, lines 81–87), the source statement omits the nontriviality
+  assumption $G \neq 1$ used tacitly in the proof (`main.tex`, line 122, where conditions (a)
+  and (b) are said to force $k = 1$). When $G$ is trivial (`Unit`), both $C(G)^*$ and the
+  set of nontrivial abelian subgroups are empty, so conditions (a) and (b) hold vacuously while
+  $G \not\simeq C_p$ and $G \not\cong Q_8$ (`not_forall_finite_group_corollary_one_two`).
+  Accordingly, the Corollary 1.2 theorems carry an explicit `[Nontrivial G]` hypothesis, and
+  `subsingleton_or_isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_const` states the
+  corresponding unrestricted trichotomy.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_16781
 
@@ -256,6 +270,67 @@ theorem isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_const
       Nonempty (G ≃* QuaternionGroup 2) :=
   h.elim isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_eq_max
     isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_const_abelian
+
+/-- Unrestricted form of Corollary 1.2 without `[Nontrivial G]`: every finite group satisfying
+either condition (a) or condition (b) is trivial (`Subsingleton G`), isomorphic to $C_p$ for some
+prime $p$, or isomorphic to $Q_8$. -/
+theorem subsingleton_or_isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_const
+    {G : Type*} [Group G] [Finite G]
+    (h : (∀ H₁ ∈ nontrivialCyclicSubgroups G, ∀ H₂ ∈ nontrivialCyclicSubgroups G,
+        H₁.chermakDelgadoMeasure = H₂.chermakDelgadoMeasure ∧
+          H₂.chermakDelgadoMeasure = Group.maxChermakDelgadoMeasure G) ∨
+      (∀ H₁ ∈ nontrivialAbelianSubgroups G, ∀ H₂ ∈ nontrivialAbelianSubgroups G,
+        H₁.chermakDelgadoMeasure = H₂.chermakDelgadoMeasure)) :
+    Subsingleton G ∨
+      (∃ p : ℕ, p.Prime ∧ Nonempty (G ≃* Multiplicative (ZMod p))) ∨
+      Nonempty (G ≃* QuaternionGroup 2) := by
+  rcases subsingleton_or_nontrivial G with hsub | _
+  · exact Or.inl hsub
+  · exact Or.inr (isCyclic_prime_or_quaternion_eight_of_chermakDelgadoMeasure_const h)
+
+/-- Counterexample showing that `[Nontrivial G]` is essential in Corollary 1.2 (`main.tex`,
+lines 81–87): the trivial finite group `Unit` vacuously satisfies both conditions (a) and (b),
+yet is neither isomorphic to $C_p$ for any prime $p$ nor isomorphic to $Q_8$ (nor does there exist
+a prime $p$ with $\lvert Z(\mathrm{Unit}) \rvert = p$). -/
+theorem trivial_satisfies_corollary_hypotheses_and_fails_conclusion :
+    (∀ H₁ ∈ nontrivialCyclicSubgroups Unit, ∀ H₂ ∈ nontrivialCyclicSubgroups Unit,
+      H₁.chermakDelgadoMeasure = H₂.chermakDelgadoMeasure ∧
+        H₂.chermakDelgadoMeasure = Group.maxChermakDelgadoMeasure Unit) ∧
+    (∀ H₁ ∈ nontrivialAbelianSubgroups Unit, ∀ H₂ ∈ nontrivialAbelianSubgroups Unit,
+      H₁.chermakDelgadoMeasure = H₂.chermakDelgadoMeasure) ∧
+    ¬ ((∃ p : ℕ, p.Prime ∧ Nonempty (Unit ≃* Multiplicative (ZMod p))) ∨
+      Nonempty (Unit ≃* QuaternionGroup 2)) ∧
+    ¬ (∃ p : ℕ, p.Prime ∧ IsPGroup p Unit ∧ Nat.card ↥(Subgroup.center Unit) = p) := by
+  refine ⟨fun H₁ h₁ ↦ ?_, fun H₁ h₁ ↦ ?_, ?_, ?_⟩
+  · exact absurd (Subsingleton.elim H₁ ⊥) h₁.1
+  · exact absurd (Subsingleton.elim H₁ ⊥) h₁.1
+  · rintro (⟨p, hp, ⟨e⟩⟩ | hq)
+    · have : NeZero p := ⟨hp.ne_zero⟩
+      have hcard := Nat.card_congr e.toEquiv
+      rw [Nat.card_unique, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod] at hcard
+      exact hp.ne_one hcard.symm
+    · obtain ⟨e⟩ := hq
+      have hcard := Nat.card_congr e.toEquiv
+      rw [Nat.card_unique, QuaternionGroup.nat_card 2] at hcard
+      omega
+  · rintro ⟨p, hp, _, hZ⟩
+    rw [Nat.card_unique] at hZ
+    exact hp.ne_one hZ.symm
+
+/-- The literal statement of Corollary 1.2 (`main.tex`, lines 81–87) without `[Nontrivial G]`
+is false, witnessed by `Unit`. -/
+theorem not_forall_finite_group_corollary_one_two :
+    ¬ (∀ (G : Type) [Group G] [Finite G],
+      ((∀ H₁ ∈ nontrivialCyclicSubgroups G, ∀ H₂ ∈ nontrivialCyclicSubgroups G,
+          H₁.chermakDelgadoMeasure = H₂.chermakDelgadoMeasure ∧
+            H₂.chermakDelgadoMeasure = Group.maxChermakDelgadoMeasure G) ∨
+        (∀ H₁ ∈ nontrivialAbelianSubgroups G, ∀ H₂ ∈ nontrivialAbelianSubgroups G,
+          H₁.chermakDelgadoMeasure = H₂.chermakDelgadoMeasure)) →
+      (∃ p : ℕ, p.Prime ∧ Nonempty (G ≃* Multiplicative (ZMod p))) ∨
+        Nonempty (G ≃* QuaternionGroup 2)) := by
+  intro h
+  obtain ⟨ha, _, hfail, _⟩ := trivial_satisfies_corollary_hypotheses_and_fails_conclusion
+  exact hfail (h Unit (Or.inl ha))
 
 end Corollary
 

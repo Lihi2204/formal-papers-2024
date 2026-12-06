@@ -4,15 +4,15 @@ Lean 4 formalization of *3D Trajectory Design for Energy-constrained Aerial CRNs
 
 ## Formalization Notes
 
-The notes below record six statement and formulation discrepancies observed in the compiled LaTeX source `double.tex` of Hongjiang Lei, Xiaqiu Wu, Ki-Hong Park, and Gaofeng Pan, *3D Trajectory Design for Energy-constrained Aerial CRNs Under Probabilistic LoS Channel* (`arXiv:2406.01313v1`). Note that in `double.tex`, an additional displayed equation (`\label{underlayCon}`, compiled eq. `(9)`) shifts subsequent compiled equation numbers relative to the author `\label` strings, and `\label{table3}` (*List of Simulation Parameters*, encoded in `table1Params`) compiles as Table II (with `\label{table1}` as Table I and `\label{table02}` commented out). Each item below cites both the compiled number and raw `\label` and includes a verified Lean 4 counterexample on canonical and Table II carriers in [`ErrataCounterexamples.lean`](Papers/arxiv_2406_01313/ErrataCounterexamples.lean) together with a minimal repair under which the paper's optimization subproblems and Algorithm 1 convergence analysis hold under standard Lean axioms.
+The notes below record six statement and formulation discrepancies observed in the compiled LaTeX source `double.tex` of Hongjiang Lei, Xiaqiu Wu, Ki-Hong Park, and Gaofeng Pan, *3D Trajectory Design for Energy-constrained Aerial CRNs Under Probabilistic LoS Channel* (`arXiv:2406.01313v1`). Note that in `double.tex`, the interference-threshold displayed equation (compiled eq. `(9)`, `double.tex:453`) shifts subsequent compiled equation numbers relative to the author label names, and Table II (*List of Simulation Parameters*, encoded in `table1Params`, `double.tex:908-964`) follows Table I (`double.tex:166-244`, with an earlier commented-out notation table at `double.tex:281-331`). Each item below cites the compiled number and `double.tex` line and includes a verified Lean 4 counterexample on canonical and Table II carriers in [`ErrataCounterexamples.lean`](Papers/arxiv_2406_01313/ErrataCounterexamples.lean) together with a minimal repair under which the paper's optimization subproblems and Algorithm 1 convergence analysis hold under standard Lean axioms.
 
 ---
 
-### 1. Norm/Absolute-Value Kinematic Equations `(10g)` and `(10k)` (`\label{eq9f}`, `double.tex:471, 475`)
+### 1. Norm/Absolute-Value Kinematic Equations `(10g)` and `(10k)` (`double.tex:471, 475`)
 
 - **Compiled source statements**:
-  - Compiled equation `(10g)` (`\label{eq9f}`, `double.tex:471`) writes `\|\mathbf{q}_B[n+1] - \mathbf{q}_B[n]\| = \delta_t v_{xy}[n]`, comparing a scalar Euclidean norm on the left to a speed scalar on the right rather than matching vector increments. Interpreting the right-hand side with the Euclidean speed norm gives `\|\mathbf{q}_B[n+1] - \mathbf{q}_B[n]\| = \delta_t \|\mathbf{v}_{xy}[n]\|`.
-  - Compiled equation `(10k)` (`\label{eq9j}`, `double.tex:475`) writes `\|z_B[n+1] - z_B[n]\| = \delta_t v_z[n]` (absolute vertical displacement equal to signed vertical velocity times `\delta_t`).
+  - Compiled equation `(10g)` (`double.tex:471`) writes `\|\mathbf{q}_B[n+1] - \mathbf{q}_B[n]\| = \delta_t v_{xy}[n]`, comparing a scalar Euclidean norm on the left to a speed scalar on the right rather than matching vector increments. Interpreting the right-hand side with the Euclidean speed norm gives `\|\mathbf{q}_B[n+1] - \mathbf{q}_B[n]\| = \delta_t \|\mathbf{v}_{xy}[n]\|`.
+  - Compiled equation `(10k)` (`double.tex:475`) writes `\|z_B[n+1] - z_B[n]\| = \delta_t v_z[n]` (absolute vertical displacement equal to signed vertical velocity times `\delta_t`).
 - **Note**:
   - Under `(10k)` literally, any descending slot `z_B[n+1] < z_B[n]` with `\delta_t > 0` forces `v_z[n] > 0` and therefore charges positive vertical climb power `W v_z[n] > 0`, contradicting both the paper's zero-power descent law (`P_{ver}[n] = 0` for `v_z[n] < 0`, `double.tex:432`) and periodic trajectories (`z_B[N] = z_B[1]`) unless the UAV hovers at constant altitude.
   - Under the norm form of `(10g)`, the UAV can reverse horizontal direction (`!₂[336, 187] → !₂[337, 187] → !₂[336, 187]`) while holding constant velocity `!₂[1, 0]` with zero acceleration, violating signed kinematics.
@@ -23,9 +23,9 @@ The notes below record six statement and formulation discrepancies observed in t
 
 ---
 
-### 2. Sign Typo in `F_2^{(κ)}[n]` for Constraint `(17b)` (`\label{f02}`, `double.tex:610, 617`)
+### 2. Sign Typo in `F_2^{(κ)}[n]` for Constraint `(17b)` (`double.tex:610, 617`)
 
-- **Compiled source statement**: In `(17b)` (`\label{f02}`, `double.tex:610, 617`), the paper asserts `e^{b \phi_{BD}[n]} \ge F_2^{(\kappa)}[n]` with
+- **Compiled source statement**: In `(17b)` (`double.tex:610, 617`), the paper asserts `e^{b \phi_{BD}[n]} \ge F_2^{(\kappa)}[n]` with
   $$F_2^{(\kappa)}[n] = e^{b \phi_{BD}^{(\kappa)}[n]} + b e^{-b \phi_{BD}^{(\kappa)}[n]} \left(\phi_{BD}[n] - \phi_{BD}^{(\kappa)}[n]\right).$$
 - **Note**: The derivative of `\phi \mapsto e^{b\phi}` at `\phi^{(\kappa)}` is `b e^{+b \phi^{(\kappa)}}`, not `b e^{-b \phi^{(\kappa)}}`. Whenever `b > 0` and `\phi_{BD}^{(\kappa)} \neq 0`, the affine minorant claim fails at `\phi_{BD} = 0`.
 - **Lean counterexamples** ([`ErrataCounterexamples.lean`](Papers/arxiv_2406_01313/ErrataCounterexamples.lean)):
@@ -34,9 +34,9 @@ The notes below record six statement and formulation discrepancies observed in t
 
 ---
 
-### 3. Stray `+` Sign in `F_{3,h}^{(κ)}[n]` for Constraint `(17c)` (`\label{f03}`, `double.tex:611, 618`)
+### 3. Stray `+` Sign in `F_{3,h}^{(κ)}[n]` for Constraint `(17c)` (`double.tex:611, 618`)
 
-- **Compiled source statement**: In `(17c)` (`\label{f03}`, `double.tex:611, 618`), the paper defines
+- **Compiled source statement**: In `(17c)` (`double.tex:611, 618`), the paper defines
   $$F_{3,h}^{(\kappa)}[n] = (d_{BD}^{(\kappa)}[n])^{\alpha_h} + \alpha_h (d_{BD}^{(\kappa)}[n])^{\alpha_h - 2} + (\mathbf{q}_B^{(\kappa)}[n] - \mathbf{w}_D)^T (\mathbf{q}_B[n] - \mathbf{q}_B^{(\kappa)}[n]).$$
 - **Note**: A stray `+` separates the scalar factor `\alpha_h (d_{BD}^{(\kappa)})^{\alpha_h - 2}` from the inner product, adding a strictly positive constant `\alpha_h (d_{BD}^{(\kappa)})^{\alpha_h - 2} > 0` even at the expansion point `\mathbf{q}_B = \mathbf{q}_B^{(\kappa)}`, where `(17c)` is violated whenever `\alpha_h > 0` and `z_B > 0`.
 - **Lean counterexamples** ([`ErrataCounterexamples.lean`](Papers/arxiv_2406_01313/ErrataCounterexamples.lean)):
@@ -45,10 +45,10 @@ The notes below record six statement and formulation discrepancies observed in t
 
 ---
 
-### 4. Reversed Inequality Sign in `(24b)` for `F_7^{(κ)}[n]` (`\label{F08}`, `double.tex:722, 727`)
+### 4. Reversed Inequality Sign in `(24b)` for `F_7^{(κ)}[n]` (`double.tex:722, 727`)
 
-- **Compiled source statement**: Compiled equation `(24b)` (`\label{F08}`, `double.tex:722`) writes `\arctan(z_B[n] / \|\mathbf{q}_B[n] - \mathbf{w}_D\|) \ge F_7^{(\kappa)}[n]`, where `F_7^{(\kappa)}[n]` (`double.tex:727`) is the first-order Taylor expansion of `z \mapsto \arctan(z / r)` at `z_B^{(\kappa)}[n]`.
-- **Note**: For fixed `r = \|\mathbf{q}_B[n] - \mathbf{w}_D\| > 0`, `z \mapsto \arctan(z / r)` is strictly concave on `[0, \infty)`, so its first-order tangent `F_7^{(\kappa)}[n]` is a global **upper** bound rather than a lower bound (`\arctan(z / r) < F_7^{(\kappa)}[n]` for all `z \ge 0` with `z \neq z_B^{(\kappa)}`). Constraint `(25b)` (`\label{F7}`, `\theta_{BD}[n] \ge \frac{180}{\pi} F_7^{(\kappa)}[n]`, `double.tex:735`) remains a valid inner tightening of `(16c)`.
+- **Compiled source statement**: Compiled equation `(24b)` (`double.tex:722`) writes `\arctan(z_B[n] / \|\mathbf{q}_B[n] - \mathbf{w}_D\|) \ge F_7^{(\kappa)}[n]`, where `F_7^{(\kappa)}[n]` (`double.tex:727`) is the first-order Taylor expansion of `z \mapsto \arctan(z / r)` at `z_B^{(\kappa)}[n]`.
+- **Note**: For fixed `r = \|\mathbf{q}_B[n] - \mathbf{w}_D\| > 0`, `z \mapsto \arctan(z / r)` is strictly concave on `[0, \infty)`, so its first-order tangent `F_7^{(\kappa)}[n]` is a global **upper** bound rather than a lower bound (`\arctan(z / r) < F_7^{(\kappa)}[n]` for all `z \ge 0` with `z \neq z_B^{(\kappa)}`). Constraint `(25b)` (`\theta_{BD}[n] \ge \frac{180}{\pi} F_7^{(\kappa)}[n]`, `double.tex:735`) remains a valid inner tightening of `(16c)`.
 - **Lean counterexamples** ([`ErrataCounterexamples.lean`](Papers/arxiv_2406_01313/ErrataCounterexamples.lean)):
   - `literalF7`, `arctan_div_lt_literalF7`, and Table II witness `table1_literalF7_witness`.
 - **Formalization**: Reverse the direction in `(24b)` to `\arctan(z_B / r) \le F_7^{(\kappa)}` (`arctan_div_le_scaF7` in [`SCAInequalities.lean`](Papers/arxiv_2406_01313/SCAInequalities.lean)), while retaining `(25b)` unchanged (`elevationAngle_le_of_scaF7_le`).
@@ -57,7 +57,7 @@ The notes below record six statement and formulation discrepancies observed in t
 
 ### 5. Non-Convexity of `(16c)` in Subproblem `\mathcal{P}_{3.2}` (`double.tex:586, 686, 692`)
 
-- **Compiled source statement**: Subproblem `\mathcal{P}_{3.2}` (`double.tex:682-692`) includes constraint `(16c)` (`\label{eq15cthetabd1}`, `double.tex:586`),
+- **Compiled source statement**: Subproblem `\mathcal{P}_{3.2}` (`double.tex:682-692`) includes constraint `(16c)` (`double.tex:586`),
   $$\theta_{BD}[n] \ge \frac{180}{\pi} \arctan\!\left(\frac{z_B[n]}{\|\mathbf{q}_B[n] - \mathbf{w}_D\|}\right),$$
   and `double.tex:692` states that `\mathcal{P}_{3.2}` is a convex optimization problem.
 - **Note**: For any fixed altitude `z > 0`, `r \mapsto \arctan(z / r)` is convex on `(0, \infty)` and strictly decreasing, while `\mathbf{q}_B \mapsto \|\mathbf{q}_B - \mathbf{w}_D\|` is convex rather than concave. Their composition `\mathbf{q}_B \mapsto \arctan(z / \|\mathbf{q}_B - \mathbf{w}_D\|)` is therefore **not** convex: for `q_1 = w_D + (z, z)` and `q_2 = w_D + (z, -z)`, both `(q_1, \theta(q_1))` and `(q_2, \theta(q_1))` lie in the epigraph, yet their midpoint `(w_D + (z, 0), \theta(q_1))` violates the inequality because `\|q_{mid} - w_D\| = z < \sqrt{2}\,z = \|q_1 - w_D\|`.
@@ -69,13 +69,21 @@ The notes below record six statement and formulation discrepancies observed in t
 
 ---
 
-### 6. Unindexed Slack `x_L[n]` in `(19b)` and `(29)`–`(30)` (`\label{z3.2}`, `double.tex:641, 646, 798, 806`)
+### 6. Unindexed Slack `x_L[n]` in `(19b)` and `(29)`–`(30)` (`double.tex:641, 646, 798, 806`)
 
-- **Compiled source statement**: Constraint `(19b)` (`\label{p32b}`, `double.tex:641, 646`) introduces a single per-slot slack `x_L[n]` (unindexed by user `r`) satisfying `x_L[n] \ge 1 + a e^{ab} e^{-b \theta_{BU_r}[n]}` for all cognitive users `r = 1, \dots, R`, while `(29)`–`(30)` (`\label{z3.2}`, `double.tex:798, 806`) claim equality `R(\dots) = R^{\mathrm{lb}}(\dots)` at the current iterate `\mathbf{Q}^{(\kappa)}` (step `(a)`).
+- **Compiled source statement**: Constraint `(19b)` (`double.tex:641, 646`) introduces a single per-slot slack `x_L[n]` (unindexed by user `r`) satisfying `x_L[n] \ge 1 + a e^{ab} e^{-b \theta_{BU_r}[n]}` for all cognitive users `r = 1, \dots, R`, while `(29)`–`(30)` (`double.tex:798, 806`) claim equality `R(\dots) = R^{\mathrm{lb}}(\dots)` at the current iterate `\mathbf{Q}^{(\kappa)}` (step `(a)`).
 - **Note**: For `R \ge 2`, whenever an unscheduled user `r_2` lies strictly farther horizontally from the UAV than the scheduled user `r_1`, `(19b)` forces `x_L[n] \ge (P_{BU_{r_2}}^L[n])^{-1} > (P_{BU_{r_1}}^L[n])^{-1}`. Consequently, step `(a)` in `(29)`–`(30)` holds only with strict inequality `R^{\mathrm{lb}} < R`, which permits the unindexed surrogate objective to strictly increase on a trajectory move that strictly decreases the true lower-bound rate `\bar{\Phi}`.
 - **Lean counterexamples** ([`ErrataCounterexamples.lean`](Papers/arxiv_2406_01313/ErrataCounterexamples.lean)):
   - `shared_xL_strict_gap_of_farther_user`, `table1_hover_shared_xL_strict_gap`, `shared_xL_surrogate_diverges_on_table1_values`, and `table1_shared_xL_surrogate_diverges` (concrete Table II move from `(336, 187)` to `(241, 153)` at `z = 30` with user `r = 2` scheduled, where the unindexed surrogate increases while the true LoS rate decreases).
 - **Formalization**: Index the LoS inverse-probability slack by both user and slot (`x_{r,L}[n]`), matching `t_{r,L}[n]` in `(19d)`. At `(q_B^{(\kappa)}, z_B^{(\kappa)})`, setting `x_{r,L}^{(\kappa)}[n] = (P_{BU_r}^L[n])^{-1}` restores exact equality in `p32ObjLB_canonical_self` (`IsFeasibleP0.to_P32Convex`, `IsFeasibleP0.to_P42`) and proves `(27)`–`(31)`.
+
+---
+
+### Additional Regularity, Subproblem, and Appendix Notes
+
+- **Ground-node avoidance regularity (`TrajAvoidsUsers`, `Defs.lean:395-397`)**: Makes explicit the implicit condition `\mathbf{q}_B[n] \neq \mathbf{w}_{U_r}, \mathbf{w}_D` for all `n, r` so that `(1a)`–`(1b)` elevation angles `\arctan(z_B[n] / \|\mathbf{q}_B[n] - \mathbf{w}_X\|)` avoid `0`-denominator singularities and the horizontal SCA gradients (`F_4`, `F_5`, `r_D`) and vertical bound `F_7` remain differentiable (`IsFeasibleP32Convex.qB_ne_wD`, `IsAlg1Sequence.avoidsUsers`).
+- **Algorithm 1 Step 3/4 formulation (`IsAlg1Step3`, `IsAlg1Step4`, `AlgorithmConvergence.lean:243-257, 334-346`)**: Explicitly updates the elevation-angle block `\mathbf{\Theta}` via `(1a)`–`(1b)` in Step 3 (`(29)`) as well as Step 4 (`(30)`) so every intermediate iterate remains `\mathcal{P}_0`-feasible, and models Step 3 and Step 4 via any non-decreasing feasible iterate of `\mathcal{P}_{3.2}` (`IsFeasibleP32Convex`) and `\mathcal{P}_{4.2}` (`IsFeasibleP42`), generalizing exact maximization (which is proved to satisfy both predicates via `IsAlg1Step3.of_optimal_P32Convex` and `IsAlg1Step4.of_optimal_P42`).
+- **Appendix A intermediate bound (`(34)`, `double.tex:1067`)**: The intermediate lower-bound substitution omits a factor of `2` from `2 \log_2(1 + A/y) \ge 2 A \log_2(e) / (y + A)` before subtracting the cross term; [`LogRateConvexity.lean`](Papers/arxiv_2406_01313/LogRateConvexity.lean) proves the sharper `(3y + A)` numerator and deduces the final `(34)` inequality (`logRateHessian_det_ge`).
 
 ## Source & Attribution
 
@@ -94,16 +102,15 @@ The notes below record six statement and formulation discrepancies observed in t
   - Lemma 1 and Appendix A Hessian positive-semidefiniteness proof of joint convexity for $f(x, y) = \frac{1}{x} \log_2(1 + A/y)$ on $(0, \infty)^2$ and the inverse-product interference kernel $1/(p t)$ ([`LogRateConvexity.lean`](Papers/arxiv_2406_01313/LogRateConvexity.lean)).
   - All SCA first-order supporting-hyperplane inequalities (`F_1`, repaired `F_2`, repaired `F_{3,h}`, `F_4`, `F_5`, `F_6`, `F_7`, horizontal induced-power slack $\lambda_B$, and `rateSlackTaylor`), joint convexity/concavity certificates, and slack conservativeness proofs ([`SCAInequalities.lean`](Papers/arxiv_2406_01313/SCAInequalities.lean)).
   - Subproblems $\mathcal{P}_{1.1}$ (LP relaxation and global optimality of binary scheduling `bestBinarySchedule`) and $\mathcal{P}_{2.1}$ (convex transmit-power optimization and existence of an optimal power vector by compactness) ([`SubproblemSchedulingPower.lean`](Papers/arxiv_2406_01313/SubproblemSchedulingPower.lean)).
-  - Subproblems $\mathcal{P}_{3.1} \to \mathcal{P}_{3.2}$ (both literal `IsFeasibleP32` and convexified `IsFeasibleP32Convex` with radial slack $r_D$ repairing `(16c)` / `\label{eq15cthetabd1}`) and $\mathcal{P}_{4.1} \to \mathcal{P}_{4.2}$ (`IsFeasibleP42`), including step `(a)` canonical slack feasibility and step `(c)` $\mathcal{P}_0$-feasibility preservation ([`SubproblemTrajectory.lean`](Papers/arxiv_2406_01313/SubproblemTrajectory.lean)).
+  - Subproblems $\mathcal{P}_{3.1} \to \mathcal{P}_{3.2}$ (both literal `IsFeasibleP32` and convexified `IsFeasibleP32Convex` with radial slack $r_D$ repairing `(16c)` at `double.tex:586`) and $\mathcal{P}_{4.1} \to \mathcal{P}_{4.2}$ (`IsFeasibleP42`), including step `(a)` canonical slack feasibility and step `(c)` $\mathcal{P}_0$-feasibility preservation ([`SubproblemTrajectory.lean`](Papers/arxiv_2406_01313/SubproblemTrajectory.lean)).
   - Algorithm 1 iterative monotonicity `(27)`–`(31)`, feasibility invariance, convergence to a finite limit bounded by $\log_2(1 + P_B^{\max}\gamma / H_{\min}^{\alpha_L})$, finite-step $\varepsilon$-termination, general sequence existence, and a concrete strictly improving trajectory on the Table II parameters ([`AlgorithmConvergence.lean`](Papers/arxiv_2406_01313/AlgorithmConvergence.lean)).
 - **Source discrepancies & repairs**: Six typographical/formulation discrepancies found in `double.tex` (`arXiv:2406.01313v1`) have compiling counterexamples on general and Table II parameters in [`ErrataCounterexamples.lean`](Papers/arxiv_2406_01313/ErrataCounterexamples.lean) and are documented with their amended formulations in `## Formalization Notes`.
-- **Non-theorem content**: Section V numerical benchmark plots (Figs. 2–6, generated via CVX in simulation) and the textbook interior-point complexity remark $O(N^{3.5}\log(1/\varepsilon))$ (`double.tex:820`) are empirical/complexity remarks rather than proved mathematical theorems; the Table II simulation parameters themselves (`\label{table3}`, completed with standard rotary-wing propulsion constants from `[14]`) are encoded in `table1Params` and verified in feasibility, counterexample, and strict-improvement witnesses.
+- **Non-theorem content**: Section V numerical benchmark plots (Figs. 2–6, generated via CVX in simulation) and the textbook interior-point complexity remark $O(N^{3.5}\log(1/\varepsilon))$ (`double.tex:820`) are empirical/complexity remarks rather than proved mathematical theorems; the Table II simulation parameters themselves (`double.tex:908-964`, completed with standard rotary-wing propulsion constants from `[14]`) are encoded in `table1Params` and verified in feasibility, counterexample, and strict-improvement witnesses.
 
 ## Module Map
 
 | Module | Paper Section | Key Declarations |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2406_01313.lean`](Papers/arxiv_2406_01313/) | Root export | Exports all eight submodules |
 | [`Defs.lean`](Papers/arxiv_2406_01313/Defs.lean) | Secs. II–III (`(1a)`–`(10m)`) | `SystemParams`, `SystemParams.Physical`, `CRNState`, `elevationAngle`, `losProb`, `losChannelGain`, `nlosChannelGain`, `avgRateLB`, `IsFeasibleP0`, `IsFeasibleP0Literal`, `TrajAvoidsUsers` |
 | [`SystemModel.lean`](Papers/arxiv_2406_01313/SystemModel.lean) | Secs. II–III, Fig. 1, Table II | `losProb_strictMono`, `avgRateLB_le_avgExpectedRate`, `IsFeasibleP0.avgRateLB_le_upperBound`, `table1Params`, `table1HoverState`, `exists_table1_feasible_p0` |
 | [`LogRateConvexity.lean`](Papers/arxiv_2406_01313/LogRateConvexity.lean) | Lemma 1, App. A (`(32)`–`(34)`) | `logRateKernel2D`, `logRateGrad`, `logRateHessian`, `logRateHessian_det_ge`, `convexOn_logRateKernel2D`, `rateSlackTaylor_le`, `convexOn_invMulKernel2D` |

@@ -42,7 +42,7 @@ from Sections 3, 4, and Appendix A of Ashwin, Newman, and Römer (`arXiv:2405.11
   trajectory inequalities.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric Set Topology
 open scoped Topology
@@ -59,7 +59,7 @@ noncomputable def fiberMap (α β σ : ℝ) (θ : Circle2Pi) (x : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `fiberMap`. -/
 lemma fiberMap_def (α β σ : ℝ) (θ : Circle2Pi) (x : ℝ) :
-    fiberMap α β σ θ x = unforcedMap α (β + σ * circleCos θ) x := rfl
+    fiberMap α β σ θ x = unforcedMap α (β + σ * circleCos θ) x := by rfl
 
 /-- Explicit trigonometric formula for `fiberMap`. -/
 lemma fiberMap_eq_arctan (α β σ : ℝ) (θ : Circle2Pi) (x : ℝ) :
@@ -75,7 +75,7 @@ noncomputable def fiberRange (α β σ : ℝ) : Set ℝ :=
 
 /-- Definitional unfolding of `fiberRange`. -/
 lemma fiberRange_def (α β σ : ℝ) :
-    fiberRange α β σ = Set.Ioo (β - α * (Real.pi / 2) - σ) (β + α * (Real.pi / 2) + σ) := rfl
+    fiberRange α β σ = Set.Ioo (β - α * (Real.pi / 2) - σ) (β + α * (Real.pi / 2) + σ) := by rfl
 
 @[simp, grind =]
 lemma mem_fiberRange_iff {α β σ x : ℝ} :
@@ -193,19 +193,22 @@ noncomputable def extFiberMapθ (α β σ : ℝ) (θ : Circle2Pi) (x : EReal) : 
   extFiberMap α (β + σ * circleCos θ) x
 
 lemma extFiberMapθ_def (α β σ : ℝ) (θ : Circle2Pi) (x : EReal) :
-    extFiberMapθ α β σ θ x = extFiberMap α (β + σ * circleCos θ) x := rfl
+    extFiberMapθ α β σ θ x = extFiberMap α (β + σ * circleCos θ) x := by rfl
 
 @[simp]
 lemma extFiberMapθ_coe (α β σ : ℝ) (θ : Circle2Pi) (x : ℝ) :
-    extFiberMapθ α β σ θ x = fiberMap α β σ θ x := rfl
+    extFiberMapθ α β σ θ x = fiberMap α β σ θ x := by
+  rw [extFiberMapθ_def, extFiberMap_coe, fiberMap_def]
 
 @[simp]
 lemma extFiberMapθ_top (α β σ : ℝ) (θ : Circle2Pi) :
-    extFiberMapθ α β σ θ ⊤ = α * (Real.pi / 2) + (β + σ * circleCos θ) := rfl
+    extFiberMapθ α β σ θ ⊤ = α * (Real.pi / 2) + (β + σ * circleCos θ) := by
+  rw [extFiberMapθ_def, extFiberMap_top]
 
 @[simp]
 lemma extFiberMapθ_bot (α β σ : ℝ) (θ : Circle2Pi) :
-    extFiberMapθ α β σ θ ⊥ = -α * (Real.pi / 2) + (β + σ * circleCos θ) := rfl
+    extFiberMapθ α β σ θ ⊥ = -α * (Real.pi / 2) + (β + σ * circleCos θ) := by
+  rw [extFiberMapθ_def, extFiberMap_bot]
 
 @[simp]
 lemma extFiberMapθ_zero (α β σ : ℝ) (x : EReal) :
@@ -226,7 +229,7 @@ lemma continuous_extFiberMapθ_joint (α : ℝ) :
       (fun p : (ℝ × ℝ) × (EReal × Circle2Pi) ↦ extFiberMapθ α p.1.1 p.1.2 p.2.2 p.2.1) =
         (fun q : ℝ × EReal ↦ extFiberMap α q.1 q.2) ∘
           fun p : (ℝ × ℝ) × (EReal × Circle2Pi) ↦
-            (p.1.1 + p.1.2 * circleCos p.2.2, p.2.1) := rfl
+            (p.1.1 + p.1.2 * circleCos p.2.2, p.2.1) := by rfl
   rw [hcomp]
   have h1 : Continuous (fun p : (ℝ × ℝ) × (EReal × Circle2Pi) ↦ p.1.1) :=
     continuous_fst.comp continuous_fst
@@ -265,12 +268,12 @@ noncomputable def fiberIter (α β σ : ℝ) (θ : Circle2Pi) : ℕ → ℝ → 
 
 @[simp]
 lemma fiberIter_zero (α β σ : ℝ) (θ : Circle2Pi) (x : ℝ) :
-    fiberIter α β σ θ 0 x = x := rfl
+    fiberIter α β σ θ 0 x = x := by rfl
 
 @[simp]
 lemma fiberIter_succ (α β σ : ℝ) (θ : Circle2Pi) (n : ℕ) (x : ℝ) :
     fiberIter α β σ θ (n + 1) x =
-      fiberMap α β σ (triplingMap^[n] θ) (fiberIter α β σ θ n x) := rfl
+      fiberMap α β σ (triplingMap^[n] θ) (fiberIter α β σ θ n x) := by rfl
 
 /-- Shifting the starting step:
 $f_{\beta,\sigma,\theta,n+1}(x) = f_{\beta,\sigma,g(\theta),n}(f_{\beta,\sigma,\theta}(x))$. -/
@@ -398,7 +401,7 @@ noncomputable def extFiberIterPos (α β σ : ℝ) (θ : Circle2Pi) (n : ℕ) (x
 
 @[simp]
 lemma extFiberIterPos_zero (α β σ : ℝ) (θ : Circle2Pi) (x : EReal) :
-    extFiberIterPos α β σ θ 0 x = extFiberMapθ α β σ θ x := rfl
+    extFiberIterPos α β σ θ 0 x = extFiberMapθ α β σ θ x := by rfl
 
 @[simp]
 lemma extFiberIterPos_coe (α β σ : ℝ) (θ : Circle2Pi) (n : ℕ) (x : ℝ) :
@@ -467,7 +470,7 @@ noncomputable def fiberWidth (α β σ : ℝ) (n : ℕ) (θ : Circle2Pi) : ℝ :
   extFiberIterPos α β σ θ n ⊤ - extFiberIterPos α β σ θ n ⊥
 
 lemma fiberWidth_def (α β σ : ℝ) (n : ℕ) (θ : Circle2Pi) :
-    fiberWidth α β σ n θ = extFiberIterPos α β σ θ n ⊤ - extFiberIterPos α β σ θ n ⊥ := rfl
+    fiberWidth α β σ n θ = extFiberIterPos α β σ θ n ⊤ - extFiberIterPos α β σ θ n ⊥ := by rfl
 
 lemma fiberWidth_nonneg {α : ℝ} (hα : 0 < α) (β σ : ℝ) (n : ℕ) (θ : Circle2Pi) :
     0 ≤ fiberWidth α β σ n θ :=
@@ -522,7 +525,7 @@ noncomputable def fiberInvθ (α β σ : ℝ) (θ : Circle2Pi) (y : ℝ) : ℝ :
   fiberInv α (β + σ * circleCos θ) y
 
 lemma fiberInvθ_def (α β σ : ℝ) (θ : Circle2Pi) (y : ℝ) :
-    fiberInvθ α β σ θ y = fiberInv α (β + σ * circleCos θ) y := rfl
+    fiberInvθ α β σ θ y = fiberInv α (β + σ * circleCos θ) y := by rfl
 
 @[simp]
 lemma fiberInvθ_fiberMap {α : ℝ} (hα : 0 < α) (β σ : ℝ) (θ : Circle2Pi) (x : ℝ) :
@@ -545,16 +548,16 @@ noncomputable def fiberInvIter (α β σ : ℝ) (θ : Circle2Pi) : ℕ → ℝ �
 
 @[simp]
 lemma fiberInvIter_zero (α β σ : ℝ) (θ : Circle2Pi) (y : ℝ) :
-    fiberInvIter α β σ θ 0 y = y := rfl
+    fiberInvIter α β σ θ 0 y = y := by rfl
 
 @[simp]
 lemma fiberInvIter_succ (α β σ : ℝ) (θ : Circle2Pi) (n : ℕ) (y : ℝ) :
     fiberInvIter α β σ θ (n + 1) y =
-      fiberInvθ α β σ θ (fiberInvIter α β σ (triplingMap θ) n y) := rfl
+      fiberInvθ α β σ θ (fiberInvIter α β σ (triplingMap θ) n y) := by rfl
 
 /-- Right-composition identity
 $f_{\beta,\sigma,\theta,n+1}^{-1}(y) = f_{\beta,\sigma,\theta,n}^{-1}(x')$ with
-$x' = f_{\beta,\sigma,g^n(\theta)}^{-1}(y)$ from Appendix A.7. -/
+$x' = f_{\beta,\sigma,g^n(\theta)}^{-1}(y)$ from Appendix A.10 (`rethinkingnoise.tex:846`). -/
 lemma fiberInvIter_succ_right (α β σ : ℝ) (θ : Circle2Pi) (n : ℕ) (y : ℝ) :
     fiberInvIter α β σ θ (n + 1) y =
       fiberInvIter α β σ θ n (fiberInvθ α β σ (triplingMap^[n] θ) y) := by
@@ -598,11 +601,11 @@ noncomputable def skewMap (α β σ : ℝ) (p : ℝ × Circle2Pi) : ℝ × Circl
   (fiberMap α β σ p.2 p.1, triplingMap p.2)
 
 lemma skewMap_def (α β σ : ℝ) (p : ℝ × Circle2Pi) :
-    skewMap α β σ p = (fiberMap α β σ p.2 p.1, triplingMap p.2) := rfl
+    skewMap α β σ p = (fiberMap α β σ p.2 p.1, triplingMap p.2) := by rfl
 
 @[simp]
 lemma skewMap_apply (α β σ : ℝ) (x : ℝ) (θ : Circle2Pi) :
-    skewMap α β σ (x, θ) = (fiberMap α β σ θ x, triplingMap θ) := rfl
+    skewMap α β σ (x, θ) = (fiberMap α β σ θ x, triplingMap θ) := by rfl
 
 lemma skewMap_iterate (α β σ : ℝ) (n : ℕ) (x : ℝ) (θ : Circle2Pi) :
     (skewMap α β σ)^[n] (x, θ) = (fiberIter α β σ θ n x, triplingMap^[n] θ) := by
@@ -639,10 +642,10 @@ noncomputable def conjInvolution : (ℝ × Circle2Pi) ≃ₜ (ℝ × Circle2Pi) 
 
 @[simp]
 lemma conjInvolution_apply (x : ℝ) (θ : Circle2Pi) :
-    conjInvolution (x, θ) = (-x, θ + circlePi) := rfl
+    conjInvolution (x, θ) = (-x, θ + circlePi) := by rfl
 
 @[simp]
-lemma conjInvolution_symm_eq : conjInvolution.symm = conjInvolution := rfl
+lemma conjInvolution_symm_eq : conjInvolution.symm = conjInvolution := by rfl
 
 /-- Conjugacy identity $G_{\beta,\sigma} \circ \iota = \iota \circ G_{-\beta,\sigma}$. -/
 lemma conjInvolution_semiconj_skewMap (α β σ : ℝ) :

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,30 +13,30 @@ public import Papers.arxiv_2412_12457.WellPosedness
 public import Papers.arxiv_2412_12457.ConservationProofs
 
 /-!
-# Low-Regularity Conservation Laws and Full-Range `\eqref{CQ4}` Counterexample
+# Low-Regularity Conservation Laws and Full-Range (28) Counterexample
 
 This module extends the smooth ($s > N/2 + 3$) conservation laws of `ConservationProofs` to all
 `IsBOSolution`s at the full local well-posedness threshold $N \ge 2$, $s > N/2 + 1$ (`L1980–2006`),
-and closes the `\eqref{CQ4}` counterexample for every $s > 2$:
+and closes the (28) counterexample for every $s > 2$:
 
 1. Smooth `H^{s+3}_{qp}` lifting of `QPSobolev.dataReg δ u₀` solutions on the fixed time horizon
    `uniformExistTime N s α ‖u₀‖` (`exists_smooth_approx_boSol`) and stepping conservation
    `eq_of_local_eq`.
-2. Unconditional energy conservation `\eqref{CQ3}` for all `s > N/2 + 1`, `2 ≤ N`:
+2. Unconditional energy conservation (27) for all `s > N/2 + 1`, `2 ≤ N`:
    `cqEnergy_conserved`, `hasAveragedIntegral_cqEnergy_of_isBOSolution_gt`, and
    `averagedIntegral_cqEnergy_conserved`.
 3. Repaired $H^1$ conservation (`L2006`) for all `s > N/2 + 1`, `2 ≤ N`, `IsNonresonant α`:
    `cqH1Repaired_conserved`, `hasAveragedIntegral_cqH1Repaired_of_isBOSolution_gt`, and
    `averagedIntegral_cqH1Repaired_conserved`.
 4. Full-range counterexample `exists_isBOSolution_cqH1Stated_not_conserved` refuting the stated
-   `-3/2 u_x^2` coefficient in `\eqref{CQ4}` for every $s > 2$ ($N = 2$, `sqrtTwoFreq`,
+   `-3/2 u_x^2` coefficient in (28) for every $s > 2$ ($N = 2$, `sqrtTwoFreq`,
    `sinThreeModeWitness s`).
 
 ## Source correspondence
 
-Formalizes Section 5 (`L1980–2006`) energy (`\eqref{CQ3}`) and repaired $H^1$ conservation at the
+Formalizes Section 5 (`L1980–2006`) energy ((27)) and repaired $H^1$ conservation at the
 full local well-posedness regularity $s > N/2 + 1$, together with the full-range counterexample to
-`\eqref{CQ4}` (`L1997–2005`), of Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16).
+(28) (`L1997–2005`), of Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16).
 -/
 
 public section
@@ -232,7 +232,7 @@ private lemma exists_smooth_approx_boSol {N : ℕ} (hN : 2 ≤ N) {s : ℝ}
 
 end SteppingHelpers
 
-/-! ### Section 5 (`L1980–2006`): Energy Conservation `\eqref{CQ3}` for All $s > N/2 + 1$ -/
+/-! ### Section 5 (`L1980–2006`): Energy Conservation (27) for All $s > N/2 + 1$ -/
 
 section EnergyConservation
 
@@ -305,7 +305,7 @@ private lemma cqEnergy_boSol_conserved_of_lt {N : ℕ} (hN : 2 ≤ N) {s : ℝ}
     (continuous_cqEnergy hs α).continuousAt.tendsto.comp htend_sol
   exact tendsto_nhds_unique_of_eventuallyEq htend_lhs htend_rhs hpoint
 
-/-- Conservation of energy `\eqref{CQ3}` for every `IsBOSolution` at the full local well-posedness
+/-- Conservation of energy (27) for every `IsBOSolution` at the full local well-posedness
 threshold $N \ge 2$, $s > N/2 + 1$ (`L1980–2006`). -/
 theorem cqEnergy_conserved {N : ℕ} (hN : 2 ≤ N) {s : ℝ} {hs : (N : ℝ) / 2 + 1 < s}
     {α : Fin N → ℝ} {u₀ : QPSobolev N s} {T : ℝ} {u : ℝ → QPSobolev N s}
@@ -326,7 +326,7 @@ theorem cqEnergy_conserved {N : ℕ} (hN : 2 ≤ N) {s : ℝ} {hs : (N : ℝ) / 
       ⟨hτ.1, hτ.2.trans (min_le_right _ _)⟩
   simpa [hu.init] using eq_of_local_eq (cqEnergy hs α) u hτ₀ hloc t ht
 
-/-- Existence of the spatial averaged integral for the energy density `\eqref{CQ3}` along any
+/-- Existence of the spatial averaged integral for the energy density (27) along any
 `IsBOSolution` with $N \ge 2$, $s > N/2 + 1$, and non-resonant `α`. -/
 theorem hasAveragedIntegral_cqEnergy_of_isBOSolution_gt {N : ℕ} (hN : 2 ≤ N) {s : ℝ}
     {hs : (N : ℝ) / 2 + 1 < s} {α : Fin N → ℝ} (hα : IsNonresonant α)
@@ -340,7 +340,7 @@ theorem hasAveragedIntegral_cqEnergy_of_isBOSolution_gt {N : ℕ} (hN : 2 ≤ N)
   rw [← cqEnergy_conserved hN hu ht]
   exact hasAveragedIntegral_cqEnergy hs hα (u t)
 
-/-- Averaged-integral form of energy conservation `\eqref{CQ3}` for all $N \ge 2$, $s > N/2 + 1$,
+/-- Averaged-integral form of energy conservation (27) for all $N \ge 2$, $s > N/2 + 1$,
 and non-resonant `α`. -/
 theorem averagedIntegral_cqEnergy_conserved {N : ℕ} (hN : 2 ≤ N) {s : ℝ}
     {hs : (N : ℝ) / 2 + 1 < s} {α : Fin N → ℝ} (hα : IsNonresonant α)
@@ -359,7 +359,7 @@ theorem averagedIntegral_cqEnergy_conserved {N : ℕ} (hN : 2 ≤ N) {s : ℝ}
 
 end EnergyConservation
 
-/-! ### Section 5 (`L1997–2006`): Repaired $H^1$ Law and Full-Range `\eqref{CQ4}` Refutation -/
+/-! ### Section 5 (`L1997–2006`): Repaired $H^1$ Law and Full-Range (28) Refutation -/
 
 section H1ConservationAndCounterexample
 
@@ -435,7 +435,7 @@ private lemma cqH1Repaired_boSol_conserved_of_lt {N : ℕ} (hN : 2 ≤ N) {s : �
   exact tendsto_nhds_unique_of_eventuallyEq htend_lhs htend_rhs hpoint
 
 /-- Conservation of the repaired $H^1$ invariant (`+2 u_x^2` repairing `-3/2 u_x^2` in
-`\eqref{CQ4}`) for every `IsBOSolution` at the full local well-posedness threshold $N \ge 2$,
+(28)) for every `IsBOSolution` at the full local well-posedness threshold $N \ge 2$,
 $s > N/2 + 1$ with non-resonant `α` (`L2006`). -/
 theorem cqH1Repaired_conserved {N : ℕ} (hN : 2 ≤ N) {s : ℝ} {hs : (N : ℝ) / 2 + 1 < s}
     {α : Fin N → ℝ} (hα : IsNonresonant α) {u₀ : QPSobolev N s} {T : ℝ}
@@ -491,7 +491,7 @@ theorem averagedIntegral_cqH1Repaired_conserved {N : ℕ} (hN : 2 ≤ N) {s : �
     ← cqH1Repaired_eq_averagedIntegral hs hα u₀]
   exact cqH1Repaired_conserved hN hα hu ht
 
-/-- Full-range refutation of the stated `\eqref{CQ4}` conserved quantity (`-3/2 u_x^2`) for every
+/-- Full-range refutation of the stated (28) conserved quantity (`-3/2 u_x^2`) for every
 `s > 2` ($N = 2$, `sqrtTwoFreq`, `sinThreeModeWitness s`): there exists `T > 0` and an explicit
 `IsBOSolution` `u` from `sinThreeModeWitness s` on `[0, T]` with `cqH1Stated hs sqrtTwoFreq (u t) <
 cqH1Stated hs sqrtTwoFreq (sinThreeModeWitness s)` at some `t ∈ (0, T)`. -/

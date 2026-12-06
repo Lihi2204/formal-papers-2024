@@ -57,7 +57,7 @@ Two-Sphere* (`20250309Rigid-motion-revisionEPCTF.tex`):
 - **Boundary cases & modulus monotonicity**: `const_bodyAngularVel_of_asymmetric_low`,
   `const_bodyAngularVel_of_asymmetric_high`, `const_bodyAngularVel_of_asymmetric_mid_stationary`,
   `const_bodyAngularVel_of_asymmetric_boundary`, `strictAntiOn_ellipticModulusSq`
-  (in `Papers.«arxiv-2409.16545»`).
+  (in `Papers.arxiv_2409_16545`).
 - **Body-frame & spherical impossibility & combined rigidity**:
   `not_nonseparatrix_of_asymmetric_body`, `not_separatrix_of_asymmetric_body`,
   `const_of_isPrincipalEulerSolution_asymmetric_body`,
@@ -94,7 +94,7 @@ From `20250309Rigid-motion-revisionEPCTF.tex` (lines 706–977):
   $\sigma^2 = 1$, so the proposition holds across both sign branches.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_16545
 
@@ -547,7 +547,7 @@ theorem exists_asymmetric_stationary_relativeEquilibrium :
     fun t ↦ rotMatZ t * TauCeti.crossProductMatrix ℝ ![0, 0, 1]
   have hm : ∀ i, 0 < m i := fun i ↦ by fin_cases i <;> norm_num [m]
   have hinv : IsSO3InvariantOn (Set.univ : Set (Fin 2 → Fin 3 → ℝ)) (fun _ ↦ (0 : ℝ)) :=
-    fun _ _ _ _ _ ↦ rfl
+    isSO3InvariantOn_iff.mpr fun _ _ _ _ _ ↦ rfl
   have hΩ_eq : ∀ t, Ω t = bodyAngularVel (R t) (R' t) := fun t ↦
     (bodyAngularVel_of_eq_mul_crossProductMatrix (rotMatZ_mem_specialOrthogonalGroup t).1 rfl).symm
   have hdiag : inertiaTensor m Q = Matrix.diagonal I := by
@@ -559,7 +559,8 @@ theorem exists_asymmetric_stationary_relativeEquilibrium :
   have h12 : I 1 < I 2 := by norm_num [I]
   have hq_sol :
       IsSphericalNBodySolution m r Set.univ (fun _ ↦ 0) (fun t i ↦ R t *ᵥ Q i) := by
-    refine ⟨fun _ i ↦ -(m i / 2), fun t ↦ ⟨trivial, differentiableAt_const (0 : ℝ), fun i ↦ ?_⟩⟩
+    refine isSphericalNBodySolution_iff.mpr
+      ⟨fun _ i ↦ -(m i / 2), fun t ↦ ⟨trivial, differentiableAt_const (0 : ℝ), fun i ↦ ?_⟩⟩
     have hvel : ∀ s : ℝ, HasDerivAt (fun u ↦ R u *ᵥ Q i)
         (R s *ᵥ (![0, 0, 1] ⨯₃ Q i)) s := fun s ↦ by
       have hv := (hasDerivAt_rigidBody_vel (Q₀ := Q i)

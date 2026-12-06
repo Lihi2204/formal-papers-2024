@@ -42,18 +42,20 @@ involving Fibonacci $m$-step numbers* by Robert Frontczak and Karol Gryszka):
 ## Source correspondence
 
 From `main.tex` (`arXiv:2403.19701v1`):
-* Section 2.2 (lines 386--547): `main_thm3`, `cor1_thm3`, `cor2_thm3_left`, `cor2_thm3_right`
-  (`\eqref{eq:TQ-TP=TP-QP}`), `main_thm4`, `cor1_thm4` (`\eqref{eq:conv_2^j_F_n-j}`),
-  `cor2_thm4`, `cor3_thm4` (`\eqref{eq:conv_2^j_T_n-j}`), `cor4_thm4`, and `power2_conv`.
-* Section 2.3 (lines 554--684): `alternating_thm` (`\eqref{alternating_conv}`), `cor1_alt_thm`,
-  `alternating_thm2` (`\eqref{alternating_conv2}`), `cor1_alt_thm2`, `cor2_alt_thm2`,
-  `jacobsthal_thm` (`\eqref{Jacob1}`), and `conv_jacobsthal_trib` (`J+T-Conv`).
+* Section 2.2 (lines 386--547): `main_thm3` (Theorem 2.10), `cor1_thm3` (Corollary 2.11),
+  `cor2_thm3_left` and `cor2_thm3_right` (Corollary 2.12, Eq. (2.16)), `main_thm4` (Theorem 2.13),
+  `cor1_thm4` (Corollary 2.14, Eq. (2.17)), `cor2_thm4` (Corollary 2.15), `cor3_thm4`
+  (Corollary 2.16, Eq. (2.18)), `cor4_thm4` (Corollary 2.17), and `power2_conv` (Theorem 2.18).
+* Section 2.3 (lines 554--684): `alternating_thm` (Theorem 2.19, Eq. (2.19)), `cor1_alt_thm`
+  (Corollary 2.20), `alternating_thm2` (Theorem 2.21, Eq. (2.21)), `cor1_alt_thm2`
+  (Corollary 2.22), `cor2_alt_thm2` (Corollary 2.23), `jacobsthal_thm` (Theorem 2.24, Eq. (2.22)),
+  and `conv_jacobsthal_trib` (Corollary 2.25).
 
 ## Formalization Notes
 
-* In Corollary `\label{cor4_thm4}` (line 506), the printed left-hand side writes
+* In Corollary 2.17 (line 506), the printed left-hand side writes
   `\sum_{j=0}^{n+2} T_j Q_{n-j}` instead of `\sum_{j=0}^{n+2} T_j Q_{n+2-j}` when substituting
-  $n \mapsto n + 2$ into Theorem `\label{main_thm4}` at $m = 4$ (at $n = 0$, the printed LHS is
+  $n \mapsto n + 2$ into Theorem 2.13 at $m = 4$ (at $n = 0$, the printed LHS is
   $0$ while the RHS is $1$; see `cor4_thm4_literal_counterexample_zero`). `cor4_thm4` formalizes
   the corrected identity with `tetra (n + 2 - j)`.
 -/
@@ -267,7 +269,7 @@ theorem cor2_thm3_left {n : ℕ} (hn : 1 ≤ n) :
     _ = ∑ j ∈ Finset.Iic (n - 1), ((fib j : ℤ) - (trib j : ℤ)) * (tetra (n - 1 - j) : ℤ) := by
           rw [← Finset.sum_neg_distrib]; refine Finset.sum_congr rfl fun j _ ↦ by ring
 
-/-- Second switch identity of Corollary `cor2_thm3` (`\eqref{eq:TQ-TP=TP-QP}`, line 439): for
+/-- Second switch identity of Corollary 2.12 (Eq. (2.16), line 439): for
 `1 ≤ n`, `∑_{j=0}^n T_j (Q_{n-j} - P_{n-j}) = ∑_{j=0}^{n-1} (T_j - Q_j) P_{n-1-j}`. -/
 theorem cor2_thm3_right {n : ℕ} (hn : 1 ≤ n) :
     ∑ j ∈ Finset.Iic n, (trib j : ℤ) * ((tetra (n - j) : ℤ) - (penta (n - j) : ℤ)) =
@@ -327,8 +329,8 @@ theorem main_thm4 {m n : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n) :
     simp_rw [mul_sub]; rw [Finset.sum_sub_distrib]
   linarith
 
-/-- Powers-of-two convolution with Fibonacci numbers (Corollary `cor1_thm4`,
-`\eqref{eq:conv_2^j_F_n-j}`, lines 473--478): for all `n : ℕ`,
+/-- Powers-of-two convolution with Fibonacci numbers (Corollary 2.14,
+Eq. (2.17), lines 473--478): for all `n : ℕ`,
 `∑_{j=0}^n 2^j F_{n-j} = 2^{n+1} - F_{n+3}`. -/
 theorem cor1_thm4 (n : ℕ) :
     ∑ j ∈ Finset.Iic n, (2 : ℤ) ^ j * (fib (n - j) : ℤ) =
@@ -377,8 +379,8 @@ theorem cor2_thm4 (n : ℕ) :
   simp only [show n + 3 + 1 = n + 4 by omega, show n + 3 - 1 = n + 2 by omega] at hc
   linarith
 
-/-- Powers-of-two convolution with Tribonacci numbers (Corollary `cor3_thm4`,
-`\eqref{eq:conv_2^j_T_n-j}`, lines 493--498): for all `n : ℕ`,
+/-- Powers-of-two convolution with Tribonacci numbers (Corollary 2.16,
+Eq. (2.18), lines 493--498): for all `n : ℕ`,
 `∑_{j=0}^n 2^j T_{n-j} = 2^{n+2} - T_{n+4}`. -/
 theorem cor3_thm4 (n : ℕ) :
     ∑ j ∈ Finset.Iic n, (2 : ℤ) ^ j * (trib (n - j) : ℤ) =
@@ -460,8 +462,8 @@ theorem power2_conv :
 
 /-! ### Section 2.3: Alternating and Jacobsthal Convolutions -/
 
-/-- Even-step alternating convolution identity (Theorem `alternating_thm`,
-`\eqref{alternating_conv}`, lines 554--560): for `2 ≤ m` and `2 * m - 1 ≤ n`,
+/-- Even-step alternating convolution identity (Theorem 2.19,
+Eq. (2.19), lines 554--560): for `2 ≤ m` and `2 * m - 1 ≤ n`,
 `∑_{j=0}^{n-1} (-1)^j (F_j^{(2m)} - F_j^{(2m-2)}) =
   (-1)^{n+1} ∑_{j=0}^{n+1-2m} F_j^{(2m)} F_{n+1-2m-j}^{(2m-2)}`. -/
 theorem alternating_thm {m n : ℕ} (hm : 2 ≤ m) (hn : 2 * m - 1 ≤ n) :
@@ -608,8 +610,8 @@ theorem cor1_alt_thm (n : ℕ) :
     _ = (tetra (n + 1) : ℤ) + (tetra (n - 1) : ℤ) - (fib (n + 1) : ℤ) := by
         rw [hsq]; linarith
 
-/-- Odd-step alternating convolution identity (Theorem `alternating_thm2`,
-`\eqref{alternating_conv2}`, lines 607--613): for `1 ≤ m` and `2 * m ≤ n`,
+/-- Odd-step alternating convolution identity (Theorem 2.21,
+Eq. (2.21), lines 607--613): for `1 ≤ m` and `2 * m ≤ n`,
 `∑_{j=0}^{n-1} (-1)^{j+1} (F_j^{(2m+1)} - F_j^{(2m-1)}) =
   (-1)^n ∑_{j=0}^{n-2m} F_j^{(2m+1)} F_{n-2m-j}^{(2m-1)}`. -/
 theorem alternating_thm2 {m n : ℕ} (hm : 1 ≤ m) (hn : 2 * m ≤ n) :
@@ -809,8 +811,8 @@ theorem cor2_alt_thm2_rat (n : ℕ) :
     exact_mod_cast cor2_alt_thm2 n
   linarith
 
-/-- Jacobsthal--Fibonacci $m$-step convolution identity (Theorem `Jacobsthal_thm`,
-`\eqref{Jacob1}`, lines 654--660): for `3 ≤ m` and `2 ≤ n`,
+/-- Jacobsthal--Fibonacci $m$-step convolution identity (Theorem 2.24,
+Eq. (2.22), lines 654--660): for `3 ≤ m` and `2 ≤ n`,
 `∑_{j=0}^n F_j^{(m)} F_{n-j}^{(m-2)} =
   J_{n-1} + ∑_{j=0}^{n-2} J_j (F_{n-j}^{(m-2)} - F_{n-2-j}^{(m)})`. -/
 theorem jacobsthal_thm {m n : ℕ} (hm : 3 ≤ m) (hn : 2 ≤ n) :

@@ -23,8 +23,8 @@ None.
 
 ## Module Map
 
-- [`Papers/arxiv_2405_00323.lean`](Papers/arxiv_2405_00323/): Top-level entry module importing all five
-  formalization files.
+- [`Papers/arxiv_2405_00323/`](Papers/arxiv_2405_00323/): Directory containing the five
+  formalization modules.
 - [`Papers/arxiv_2405_00323/Model.lean`](Papers/arxiv_2405_00323/Model.lean): Positive parameter structure `ToppParams`,
   derived bounds $A, B, C$, admissible and two-fixed-point parameter regimes, compact box
   $\Omega$, subboxes $\Omega_1, \Omega_2$, discrete-time evolution operator $W$, forward
@@ -44,7 +44,9 @@ None.
   on $\Omega$ when $r_1^2 < 4 r_2 d_0$ (Theorem 3), forward invariance of $\Omega_1$ and $\Omega_2$
   (Proposition 2), regime-by-regime asymptotic behavior on $\Omega \setminus \Omega_1$, $\Omega_2$,
   and $\Omega_1 \setminus \Omega_2$ when $r_1^2 = 4 r_2 d_0$ (Theorem 4), and trajectory
-  convergence for the numerical parameter configurations in Figures 1 and 2.
+  convergence for the numerical parameter configurations in Figures 1 and 2 (both initial points
+  $(0.5, 0.3, 0.016)$ and $(0.5, 0.18, 0.016)$ in each figure, plus the supplementary $\Omega_2$
+  witness $(0.5, 0.1, 0.01)$).
 
 ## Mathematical Scope
 

@@ -36,19 +36,26 @@ equivalence theorems on concrete non-autonomous systems:
   `h`-expansiveness and uniform `h`-noncriticality via `uniform_h_dichotomy_tfae`.
 - `Papers.arxiv_2411_05765.examplePowerGrowthRate`,
   `Papers.arxiv_2411_05765.examplePowerCoeff`,
-  `Papers.arxiv_2411_05765.examplePower_hasUniformHDichotomy`: the linear growth rate
+  `Papers.arxiv_2411_05765.examplePower_hasUniformHDichotomy`,
+  `Papers.arxiv_2411_05765.examplePower_counterexample_universal_T1`: the linear growth rate
   `h(t) = t` on `(0, +∞)` and the diagonal system `x' = diag(-α / t, α / t) x` (`α > 0`),
-  having a uniform `h`-dichotomy on `(0, +∞)` with `K = 1`, exponent `α`, and `P(s) = diag(1, 0)`.
+  having a uniform `h`-dichotomy on `(0, +∞)` with `K = 1`, exponent `α`, and `P(s) = diag(1, 0)`,
+  together with the `α = 1` counterexample to the literal universal-`T₁` quantifier order of
+  Lemma `5.3`.
 
 ## Source correspondence
 
 - Section 1.1 (`arXiv:2411.05765`, pp. 3–4, illustrative examples): `exampleLogGrowthRate`,
   `exampleLogCoeff`, `exampleLog_hasUniformHDichotomy`, `examplePowerGrowthRate`,
   `examplePowerCoeff`, `examplePower_hasUniformHDichotomy`.
+- Section 5.1 (Lemma `5.3`, quantifier-order counterexample on Section `1.1` system):
+  `examplePower_counterexample_universal_T1`.
 
 ## Formalization Notes
 
-None.
+- `examplePower_counterexample_universal_T1` formalizes the counterexample showing that
+  the literal universal-`T₁` quantifier order of Lemma `5.3` (`∃ K ≥ 1, α > 0, T₁ > e_*` outside
+  `∀ x` unbounded) fails on `examplePowerCoeff 1` (`A(t) = diag(-1/t, 1/t)` with `h(t) = t`).
 -/
 
 public section
@@ -62,7 +69,8 @@ namespace Papers.arxiv_2411_05765
 section Diag2Helpers
 
 /-- Diagonal linear operator `diag(a, b)` on `Fin 2 → ℝ`. -/
-@[expose] noncomputable def diag2 (a b : ℝ) : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
+@[expose, nolint defsWithUnderscore] noncomputable def diag2 (a b : ℝ) :
+    (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
   LinearMap.toContinuousLinearMap
     { toFun := fun v ↦ ![a * v 0, b * v 1]
       map_add' := fun u v ↦ by ext i; fin_cases i <;> simp [mul_add]
@@ -154,6 +162,7 @@ end Diag2Helpers
 section ExampleLog
 
 /-- Logarithmic growth rate `h(t) = ln(1 + t)` on `J = (0, +∞)` (`Section 1.1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleLogGrowthRate : GrowthRate (Set.Ioi (0 : ℝ)) where
   toHomeomorph :=
     { toFun := fun t ↦ ⟨Real.log (1 + t), Real.log_pos (lt_add_of_pos_right 1 t.2)⟩
@@ -178,6 +187,7 @@ noncomputable def exampleLogGrowthRate : GrowthRate (Set.Ioi (0 : ℝ)) where
 
 /-- Coefficient matrix `A(t) = diag(-((1 + t) ln(1 + t))⁻¹, ((1 + t) ln(1 + t))⁻¹)` on
 `J = (0, +∞)` (`Section 1.1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleLogCoeff (t : ℝ) : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
   diag2 (-((1 + t) * Real.log (1 + t))⁻¹) (((1 + t) * Real.log (1 + t))⁻¹)
 
@@ -344,11 +354,13 @@ end ExampleLog
 section ExamplePower
 
 /-- Identity growth rate `h(t) = t` on `J = (0, +∞)` (`Section 1.1`). -/
+@[nolint defsWithUnderscore]
 def examplePowerGrowthRate : GrowthRate (Set.Ioi (0 : ℝ)) where
   toHomeomorph := Homeomorph.refl (Set.Ioi (0 : ℝ))
   strictMono' _ _ hst := hst
 
 /-- Coefficient matrix `A(t) = diag(-α / t, α / t)` on `J = (0, +∞)` (`Section 1.1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def examplePowerCoeff (α : ℝ) (t : ℝ) : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
   diag2 (-α / t) (α / t)
 
@@ -436,6 +448,226 @@ theorem examplePower_hasUniformHDichotomy {α : ℝ} (hα : 0 < α) :
       _ = 1 * (examplePowerGrowthRate.val s / examplePowerGrowthRate.val t) ^ (-α) := by
             rw [abs_zero, abs_of_nonneg hrpow_nn, max_eq_right hrpow_nn, hinv, one_mul]
             rfl
+
+/-- Counterexample to the literal universal-`T₁` quantifier order of Lemma `5.3`: on
+`J = (0, +∞)` with `h(t) = t` (`examplePowerGrowthRate`) and `A(t) = diag(-1/t, 1/t)`
+(`examplePowerCoeff 1`), the hypotheses `(5.9a)`–`(5.9b)` hold with `T = 2 > 1 = e_*`,
+`C_T = 2 > 1`, and `θ = 1 / 2`, yet there do not exist `K ≥ 1`, `α > 0`, and a single
+solution-independent `T₁ > e_*` satisfying `(5.13)` for every unbounded solution `x` on
+`[e_*, +∞)`. -/
+theorem examplePower_counterexample_universal_T1 :
+    let J : Set ℝ := Set.Ioi (0 : ℝ)
+    let h : GrowthRate J := examplePowerGrowthRate
+    let A : ℝ → (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) := examplePowerCoeff 1
+    let T : J := ⟨2, show (0 : ℝ) < 2 by norm_num⟩
+    (h.one < T) ∧
+    (∀ x : ℝ → (Fin 2 → ℝ), IsLinearSolution A J x →
+      ∀ s t : J, h.one ≤ s → s ≤ t → t ≤ h.mul s T → ‖x t‖ ≤ 2 * ‖x s‖) ∧
+    (∀ x : ℝ → (Fin 2 → ℝ), IsLinearSolution A J x →
+      ∀ t : J, T ≤ t →
+        ‖x t‖ ≤ (1 / 2 : ℝ) * sSup { r : ℝ | ∃ u : J, h.dist u t ≤ T ∧ r = ‖x u‖ }) ∧
+    ¬ ∃ (K α : ℝ) (T₁ : J), 1 ≤ K ∧ 0 < α ∧ h.one < T₁ ∧
+      ∀ x : ℝ → (Fin 2 → ℝ), IsLinearSolution A J x →
+        (¬ ∃ M : ℝ, ∀ u : J, h.one ≤ u → ‖x u‖ ≤ M) →
+        ∀ t s : J, T₁ ≤ t → t ≤ s →
+          ‖x t‖ ≤ K * (h.val s / h.val t) ^ (-α) * ‖x s‖ := by
+  intro J h A T
+  have hJ : IsTimeDomain J := IsTimeDomain.ioi 0
+  have hA : ContinuousOn A J := continuousOn_examplePowerCoeff 1
+  have hT_gt : h.one < T := by
+    change (1 : ℝ) < (2 : ℝ)
+    norm_num
+  have hsol_form : ∀ x : ℝ → (Fin 2 → ℝ), IsLinearSolution A J x →
+      ∀ s t : J, x t = diag2 ((s : ℝ) / (t : ℝ)) ((t : ℝ) / (s : ℝ)) (x s) := by
+    intro x hx s t
+    have heq := eq_transitionMatrix_apply_of_isLinearSolution hJ hA hx s.2 t.2
+    rw [transitionMatrix_examplePowerCoeff 1 s.2 t.2] at heq
+    have h1 : ((t : ℝ) / (s : ℝ)) ^ (-1 : ℝ) = (s : ℝ) / (t : ℝ) := by
+      rw [Real.rpow_neg_one, inv_div]
+    have h2 : ((t : ℝ) / (s : ℝ)) ^ (1 : ℝ) = (t : ℝ) / (s : ℝ) := Real.rpow_one _
+    rwa [h1, h2] at heq
+  refine ⟨hT_gt, ?_, ?_, ?_⟩
+  · intro x hx s t _ hst htsT
+    rw [hsol_form x hx s t]
+    have hs0 : (0 : ℝ) < s := s.2
+    have ht0 : (0 : ℝ) < t := t.2
+    have hst' : (s : ℝ) ≤ (t : ℝ) := hst
+    have htsT' : (t : ℝ) ≤ (s : ℝ) * 2 := by
+      have hval := h.val_le_iff.mpr htsT
+      rw [h.val_mul] at hval
+      exact hval
+    have h1 : |(s : ℝ) / (t : ℝ)| ≤ 2 := by
+      rw [abs_of_pos (div_pos hs0 ht0), div_le_iff₀ ht0]
+      linarith
+    have h2 : |(t : ℝ) / (s : ℝ)| ≤ 2 := by
+      rw [abs_of_pos (div_pos ht0 hs0), div_le_iff₀ hs0]
+      linarith
+    have hnorm : ‖diag2 ((s : ℝ) / (t : ℝ)) ((t : ℝ) / (s : ℝ))‖ ≤ 2 :=
+      (norm_diag2_le _ _).trans (max_le h1 h2)
+    calc ‖diag2 ((s : ℝ) / (t : ℝ)) ((t : ℝ) / (s : ℝ)) (x s)‖
+        ≤ ‖diag2 ((s : ℝ) / (t : ℝ)) ((t : ℝ) / (s : ℝ))‖ * ‖x s‖ :=
+            ContinuousLinearMap.le_opNorm _ _
+      _ ≤ 2 * ‖x s‖ := mul_le_mul_of_nonneg_right hnorm (norm_nonneg _)
+  · intro x hx t ht
+    have ht0 : (0 : ℝ) < t := t.2
+    have ht_ge2 : (2 : ℝ) ≤ (t : ℝ) := ht
+    have hbdd : BddAbove { r : ℝ | ∃ u : J, h.dist u t ≤ T ∧ r = ‖x u‖ } := by
+      refine ⟨2 * ‖x t‖, ?_⟩
+      rintro r ⟨u, hdist, rfl⟩
+      have hu0 : (0 : ℝ) < u := u.2
+      obtain ⟨hlo, hhi⟩ := h.dist_le_iff_between.mp hdist
+      have hlo' : (t : ℝ) / 2 ≤ (u : ℝ) := by
+        have hval := h.val_le_iff.mpr hlo
+        rw [h.val_mul, h.val_inv] at hval
+        change (t : ℝ) * (2 : ℝ)⁻¹ ≤ (u : ℝ) at hval
+        linarith
+      have hhi' : (u : ℝ) ≤ (t : ℝ) * 2 := by
+        have hval := h.val_le_iff.mpr hhi
+        rw [h.val_mul] at hval
+        exact hval
+      have h1 : |(t : ℝ) / (u : ℝ)| ≤ 2 := by
+        rw [abs_of_pos (div_pos ht0 hu0), div_le_iff₀ hu0]
+        linarith
+      have h2 : |(u : ℝ) / (t : ℝ)| ≤ 2 := by
+        rw [abs_of_pos (div_pos hu0 ht0), div_le_iff₀ ht0]
+        linarith
+      rw [hsol_form x hx t u]
+      calc ‖diag2 ((t : ℝ) / (u : ℝ)) ((u : ℝ) / (t : ℝ)) (x t)‖
+          ≤ ‖diag2 ((t : ℝ) / (u : ℝ)) ((u : ℝ) / (t : ℝ))‖ * ‖x t‖ :=
+              ContinuousLinearMap.le_opNorm _ _
+        _ ≤ 2 * ‖x t‖ :=
+              mul_le_mul_of_nonneg_right ((norm_diag2_le _ _).trans (max_le h1 h2))
+                (norm_nonneg _)
+    let u₀ : J := ⟨(t : ℝ) / 2, show (0 : ℝ) < (t : ℝ) / 2 from half_pos ht0⟩
+    let u₁ : J := ⟨2 * (t : ℝ), show (0 : ℝ) < 2 * (t : ℝ) from mul_pos zero_lt_two ht0⟩
+    have hu₀_dist : h.dist u₀ t ≤ T := by
+      refine h.dist_le_iff_between.mpr ⟨?_, ?_⟩
+      · rw [← h.val_le_iff, h.val_mul, h.val_inv]
+        change (t : ℝ) * (2 : ℝ)⁻¹ ≤ (t : ℝ) / 2
+        linarith
+      · rw [← h.val_le_iff, h.val_mul]
+        change (t : ℝ) / 2 ≤ (t : ℝ) * 2
+        linarith
+    have hu₁_dist : h.dist u₁ t ≤ T := by
+      refine h.dist_le_iff_between.mpr ⟨?_, ?_⟩
+      · rw [← h.val_le_iff, h.val_mul, h.val_inv]
+        change (t : ℝ) * (2 : ℝ)⁻¹ ≤ 2 * (t : ℝ)
+        linarith
+      · rw [← h.val_le_iff, h.val_mul]
+        change 2 * (t : ℝ) ≤ (t : ℝ) * 2
+        linarith
+    have hcoord0 : 2 * |(x t) 0| ≤ sSup { r : ℝ | ∃ u : J, h.dist u t ≤ T ∧ r = ‖x u‖ } := by
+      have hle : ‖x u₀‖ ≤ sSup { r : ℝ | ∃ u : J, h.dist u t ≤ T ∧ r = ‖x u‖ } :=
+        le_csSup hbdd ⟨u₀, hu₀_dist, rfl⟩
+      have hx0 : |(x u₀) 0| = 2 * |(x t) 0| := by
+        rw [hsol_form x hx t u₀]
+        have hratio : (t : ℝ) / (u₀ : ℝ) = 2 := by
+          change (t : ℝ) / ((t : ℝ) / 2) = 2
+          field_simp [ht0.ne']
+        simp [hratio, abs_mul]
+      calc 2 * |(x t) 0| = |(x u₀) 0| := hx0.symm
+        _ ≤ ‖x u₀‖ := norm_le_pi_norm (x u₀) 0
+        _ ≤ sSup { r : ℝ | ∃ u : J, h.dist u t ≤ T ∧ r = ‖x u‖ } := hle
+    have hcoord1 : 2 * |(x t) 1| ≤ sSup { r : ℝ | ∃ u : J, h.dist u t ≤ T ∧ r = ‖x u‖ } := by
+      have hle : ‖x u₁‖ ≤ sSup { r : ℝ | ∃ u : J, h.dist u t ≤ T ∧ r = ‖x u‖ } :=
+        le_csSup hbdd ⟨u₁, hu₁_dist, rfl⟩
+      have hx1 : |(x u₁) 1| = 2 * |(x t) 1| := by
+        rw [hsol_form x hx t u₁]
+        have hratio : (u₁ : ℝ) / (t : ℝ) = 2 := by
+          change (2 * (t : ℝ)) / (t : ℝ) = 2
+          field_simp [ht0.ne']
+        simp [hratio, abs_mul]
+      calc 2 * |(x t) 1| = |(x u₁) 1| := hx1.symm
+        _ ≤ ‖x u₁‖ := norm_le_pi_norm (x u₁) 1
+        _ ≤ sSup { r : ℝ | ∃ u : J, h.dist u t ≤ T ∧ r = ‖x u‖ } := hle
+    have hsSup_nonneg : 0 ≤ sSup { r : ℝ | ∃ u : J, h.dist u t ≤ T ∧ r = ‖x u‖ } :=
+      le_trans (mul_nonneg (by norm_num) (abs_nonneg _)) hcoord0
+    have h2norm : 2 * ‖x t‖ ≤ sSup { r : ℝ | ∃ u : J, h.dist u t ≤ T ∧ r = ‖x u‖ } := by
+      have hsmul : ‖(2 : ℝ) • x t‖ = 2 * ‖x t‖ := by
+        rw [norm_smul, Real.norm_of_nonneg (by norm_num)]
+      rw [← hsmul]
+      refine (pi_norm_le_iff_of_nonneg hsSup_nonneg).mpr fun i ↦ ?_
+      fin_cases i
+      · simpa [Real.norm_eq_abs, abs_mul] using hcoord0
+      · simpa [Real.norm_eq_abs, abs_mul] using hcoord1
+    linarith
+  · rintro ⟨K, α, T₁, hK, hα, hT₁, hbound⟩
+    have hT₁_gt1 : (1 : ℝ) < (T₁ : ℝ) := hT₁
+    have hT₁_pos : (0 : ℝ) < (T₁ : ℝ) := T₁.2
+    let r : ℝ := 2 * K
+    have hr_ge2 : 2 ≤ r := by dsimp only [r]; linarith
+    have hr_pos : 0 < r := by linarith
+    let s : J := ⟨r * (T₁ : ℝ), show (0 : ℝ) < r * (T₁ : ℝ) from mul_pos hr_pos hT₁_pos⟩
+    have hT₁_le_s : T₁ ≤ s := by
+      change (T₁ : ℝ) ≤ r * (T₁ : ℝ)
+      nlinarith
+    let ε : ℝ := ((s : ℝ) ^ 2)⁻¹
+    have hε_pos : 0 < ε := inv_pos.mpr (sq_pos_of_pos s.2)
+    let x : ℝ → (Fin 2 → ℝ) := fun t ↦ transitionMatrix J A t 1 ![1, ε]
+    have hx : IsLinearSolution A J x :=
+      isLinearSolution_transitionMatrix_apply hJ hA 1 ![1, ε]
+    have hx_eval : ∀ u : J, x u = ![1 / (u : ℝ), ε * (u : ℝ)] := by
+      intro u
+      have heq := hsol_form x hx ⟨1, show (0 : ℝ) < 1 by norm_num⟩ u
+      have hx1 : x 1 = ![1, ε] := by
+        dsimp only [x]
+        rw [transitionMatrix_self hJ hA 1]
+        rfl
+      rw [hx1] at heq
+      rw [heq]
+      ext i
+      fin_cases i <;> simp [div_one, mul_one, mul_comm]
+    have hx_unb : ¬ ∃ M : ℝ, ∀ u : J, h.one ≤ u → ‖x u‖ ≤ M := by
+      rintro ⟨M, hM⟩
+      let u_val : ℝ := max 1 ((max M 0 + 1) / ε)
+      have hu_ge1 : (1 : ℝ) ≤ u_val := le_max_left _ _
+      let u : J := ⟨u_val, show (0 : ℝ) < u_val by linarith⟩
+      have hle := hM u hu_ge1
+      have hcoord : u_val * ε ≤ ‖x u‖ := by
+        rw [hx_eval u]
+        have hpos : 0 ≤ ε * u_val := mul_nonneg hε_pos.le (by linarith)
+        calc u_val * ε = |ε * u_val| := by rw [mul_comm, abs_of_nonneg hpos]
+          _ ≤ ‖![1 / (u : ℝ), ε * (u : ℝ)]‖ := norm_le_pi_norm ![1 / (u : ℝ), ε * (u : ℝ)] 1
+      have hbig : max M 0 + 1 ≤ u_val * ε := by
+        have h1 : (max M 0 + 1) / ε ≤ u_val := le_max_right _ _
+        exact (div_le_iff₀ hε_pos).mp h1
+      linarith [le_max_left M 0]
+    have h_ineq := hbound x hx hx_unb T₁ s le_rfl hT₁_le_s
+    have hT₁_norm : 1 / (T₁ : ℝ) ≤ ‖x T₁‖ := by
+      rw [hx_eval T₁]
+      have hpos : 0 ≤ 1 / (T₁ : ℝ) := div_nonneg zero_le_one hT₁_pos.le
+      calc 1 / (T₁ : ℝ) = |1 / (T₁ : ℝ)| := (abs_of_nonneg hpos).symm
+        _ ≤ ‖![1 / (T₁ : ℝ), ε * (T₁ : ℝ)]‖ := norm_le_pi_norm ![1 / (T₁ : ℝ), ε * (T₁ : ℝ)] 0
+    have hs_norm : ‖x s‖ = 1 / (s : ℝ) := by
+      rw [hx_eval s]
+      have hεs : ε * (s : ℝ) = 1 / (s : ℝ) := by
+        dsimp only [ε]
+        field_simp [s.2.ne']
+      rw [hεs]
+      have hpos : 0 ≤ 1 / (s : ℝ) := div_nonneg zero_le_one s.2.le
+      apply le_antisymm
+      · refine (pi_norm_le_iff_of_nonneg hpos).mpr fun i ↦ ?_
+        fin_cases i <;> simp [Real.norm_eq_abs, one_div, abs_of_pos s.2]
+      · calc 1 / (s : ℝ) = |1 / (s : ℝ)| := (abs_of_nonneg hpos).symm
+          _ ≤ ‖![1 / (s : ℝ), 1 / (s : ℝ)]‖ := norm_le_pi_norm ![1 / (s : ℝ), 1 / (s : ℝ)] 0
+    have hratio : h.val s / h.val T₁ = r := by
+      change (r * (T₁ : ℝ)) / (T₁ : ℝ) = r
+      field_simp [hT₁_pos.ne']
+    have hrpow_le1 : r ^ (-α) ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos (by linarith) (by linarith)
+    have h_rhs : K * (h.val s / h.val T₁) ^ (-α) * ‖x s‖ ≤ (1 / 2 : ℝ) * (1 / (T₁ : ℝ)) := by
+      rw [hratio, hs_norm]
+      have h1 : K * r ^ (-α) * (1 / (s : ℝ)) ≤ K * 1 * (1 / (s : ℝ)) :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hrpow_le1 (by linarith))
+          (div_nonneg zero_le_one s.2.le)
+      have h2 : K * 1 * (1 / (s : ℝ)) = (1 / 2 : ℝ) * (1 / (T₁ : ℝ)) := by
+        change K * 1 * (1 / (r * (T₁ : ℝ))) = (1 / 2 : ℝ) * (1 / (T₁ : ℝ))
+        dsimp only [r]
+        field_simp [hK, hT₁_pos.ne']
+      exact h1.trans_eq h2
+    have h_pos_inv : 0 < 1 / (T₁ : ℝ) := div_pos zero_lt_one hT₁_pos
+    linarith
 
 end ExamplePower
 

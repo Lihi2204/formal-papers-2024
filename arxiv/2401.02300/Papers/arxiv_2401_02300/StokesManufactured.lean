@@ -25,7 +25,7 @@ This module formalizes the manufactured Stokes PDE solution from Section 3.6
 
 - `uStokes1Typo`, its divergence-free repair `uStokes1Sharp` (replacing `x₂² + x₂` by `x₂² - x₂`),
   `uStokes2`, `pStokes`, `fStokes1`, `fStokes2`, `gStokes1`, and `gStokes2`;
-- Case-1 counterexample `div_uStokesTypo_ne_zero` at `(1 / 2, 1 / 4) ∈ (0, 1)^2`;
+- counterexample `div_uStokesTypo_ne_zero` at `(1 / 2, 1 / 4) ∈ (0, 1)^2`;
 - exact divergence-freeness `div_uStokesSharp_eq_zero`, homogeneous Dirichlet boundary vanishing,
   closed-form Laplacians/pressure partials, and strong PDE identity `strongStokes_eq_rhs`.
 -/
@@ -164,7 +164,7 @@ private lemma partialY_uStokes2_eq (x : ℝ × ℝ) :
   refine Eq.trans (hasDerivAt_poly4 c (-2 * c) c 0 0 x.2).deriv ?_
   dsimp [c]; ring
 
-/-- Case-1 errata witness for `main.tex:953`: the printed `uStokes1Typo` (with `x₂² + x₂`) does not
+/-- Counterexample witness for `main.tex:953`: the printed `uStokes1Typo` (with `x₂² + x₂`) does not
 satisfy `∇ · u = 0` at the interior point `(1 / 2, 1 / 4) ∈ (0, 1)^2`. -/
 theorem div_uStokesTypo_ne_zero :
     partialX uStokes1Typo (1 / 2, 1 / 4) + partialY uStokes2 (1 / 2, 1 / 4) ≠ 0 := by

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ba Khiet Le, Michel Théra, "Explicit
-   Convergence Rate of The Proximal Point Algorithm under R-Continuity", arXiv:2408.09139,
-   https://arxiv.org/abs/2408.09139. Original paper copyright (c) 2024 the author(s), licensed
+   Convergence Rate of The Proximal Point Algorithm under R-Continuity", arXiv:2408.09139v1,
+   https://arxiv.org/abs/2408.09139v1. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,20 +20,20 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 # Properties of $R$-Continuity and Global $R$-Lipschitz Continuity
 
 Formalization of Section 3 of Ba Khiet Le and Michel Théra, *Explicit Convergence Rate of The
-Proximal Point Algorithm under R-Continuity* (`arXiv:2408.09139`), proved under standard Lean
+Proximal Point Algorithm under R-Continuity* (`arXiv:2408.09139v1`), proved under standard Lean
 axioms:
 
-1. **Sum and difference preservation (`Theorem 11`)**: $R$-continuity at a point is preserved
+1. **Sum and difference preservation (`Theorem 4`)**: $R$-continuity at a point is preserved
    under operator addition and subtraction (`IsRContinuousAt.opAdd`, `IsRContinuousAt.opSub`).
-2. **Local compactness and closed graph at zero (`Theorem 12` and `Theorem 13`)**: an operator
+2. **Local compactness and closed graph at zero (`Theorem 5` and `Theorem 6`)**: an operator
    with closed graph at zero that is locally compact at zero is $R$-continuous at zero
    (`isRContinuousAt_zero_of_hasClosedGraphAtZero_of_locallyCompact`), and conversely an
    $R$-continuous operator at zero with closed value at zero has closed graph at zero
    (`IsRContinuousAt.hasClosedGraphAtZero`).
-3. **Hoffman consistency (`Theorem 14`)**: $R$-continuity of $A^{-1}$ at $0$ implies quantitative
+3. **Hoffman consistency (`Theorem 7`)**: $R$-continuity of $A^{-1}$ at $0$ implies quantitative
    error-bound consistency of $0 \in A(x)$ (`hoffman_consistency_of_isRContinuousAt_opInv`).
-4. **Global $R$-Lipschitz continuity of inverses (`Theorem 15`, `Proposition 16`,
-   `Proposition 17`)**: global $R$-Lipschitz continuity of the inverse of any finite-dimensional
+4. **Global $R$-Lipschitz continuity of inverses (`Theorem 8`, `Proposition 9`,
+   `Proposition 10`)**: global $R$-Lipschitz continuity of the inverse of any finite-dimensional
    linear operator or matrix (`isGloballyRLipschitz_opInv_ofFun_linearMap`,
    `isGloballyRLipschitz_opInv_toEuclideanLin`), of $B + F \circ B$ for a matrix $B$ and monotone
    operator $F$ (`isGloballyRLipschitz_opInv_add_comp_matrix`), and of $B + C$ when $B$ is
@@ -55,20 +55,20 @@ axioms:
 ## Source correspondence
 
 - `LT.tex`, Section 3:
-  - Theorem 11 (sum and difference of $R$-continuous operators): `IsRContinuousAt.opAdd`,
+  - Theorem 4 (sum and difference of $R$-continuous operators): `IsRContinuousAt.opAdd`,
     `IsRContinuousAt.opSub`.
-  - Theorem 12:
+  - Theorem 5:
     `isRContinuousAt_zero_of_hasClosedGraphAtZero_of_locallyCompact`.
-  - Theorem 13: `IsRContinuousAt.hasClosedGraphAtZero`.
-  - Theorem 14: `hoffman_consistency_of_isRContinuousAt_opInv`.
-  - Theorem 15: `isGloballyRLipschitz_opInv_ofFun_linearMap`,
+  - Theorem 6: `IsRContinuousAt.hasClosedGraphAtZero`.
+  - Theorem 7: `hoffman_consistency_of_isRContinuousAt_opInv`.
+  - Theorem 8: `isGloballyRLipschitz_opInv_ofFun_linearMap`,
     `isGloballyRLipschitz_opInv_toEuclideanLin`.
-  - Proposition 16: `isGloballyRLipschitz_opInv_add_comp_matrix`.
-  - Proposition 17: `isGloballyRLipschitz_opInv_opAdd_of_isSetCoercive`.
+  - Proposition 9: `isGloballyRLipschitz_opInv_add_comp_matrix`.
+  - Proposition 10: `isGloballyRLipschitz_opInv_opAdd_of_isSetCoercive`.
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes`.
+None in this module; see `README.md#formalization-notes` for Proposition 3(a) and Example 1.
 -/
 
 public section

@@ -44,13 +44,14 @@ lifts supporting the Cayley flip-graph constructions of `arXiv:2401.02315`
 
 ## Source correspondence
 
-Section 3 (`sections/section3.tex`):
+Section 3 (`sections/section3.tex`) of `arXiv:2401.02315v3`:
 - Integer intervals $[m, l]$ and $|2B_1| = 2|B_1| - 1$: `natInterval`, `ncard_natInterval`,
   `natInterval_add_natInterval`, `ncard_natInterval_add_self`.
-- Lemma `\ref{sumsetLemma}`: `sumsetLemma_disjoint`, `sumsetLemma_add_half_disjoint`,
-  `sumsetLemma_half_add_disjoint`, and helper structural predicates.
+- Lemma 3.2 (`sumsetLemma`, `sections/section3.tex:12`): `sumsetLemma_disjoint`,
+  `sumsetLemma_add_half_disjoint`, `sumsetLemma_half_add_disjoint`, and helper structural
+  predicates.
 - Direct-product lift in $\mathbb{Z}_2 \times \mathbb{Z}_n$ for the odd/odd construction of
-  Theorem `\ref{newBound}`: `sumsetLemma_prodLift`.
+  Theorem 3.1 (`newBound`, `sections/section3.tex:5`): `sumsetLemma_prodLift`.
 
 -/
 
@@ -68,6 +69,7 @@ section NatInterval
 
 /-- The modular integer interval `[m, l]` in `ZMod n`, defined as the image of `Set.Icc m l`
 under `Nat.cast : ℕ → ZMod n`. -/
+@[nolint defsWithUnderscore]
 def natInterval (n m l : ℕ) : Set (ZMod n) :=
   (Nat.cast : ℕ → ZMod n) '' Set.Icc m l
 
@@ -161,7 +163,7 @@ theorem disjoint_natInterval {n a b c d : ℕ} (hbc : b < c) (hd : d < n) :
 
 end NatInterval
 
-/-! ### 2. Residue Bounds, Sum-Freeness, and Disjointness (`Lemma \ref{sumsetLemma}`) -/
+/-! ### 2. Residue Bounds, Sum-Freeness, and Disjointness (Lemma 3.2 `sumsetLemma`) -/
 
 section SumsetHelpers
 

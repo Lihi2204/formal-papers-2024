@@ -29,27 +29,27 @@ Formalizes Section 3 and Corollary 4 of Section 4 of Basser, Ovenhouse, and Saka
 
 - `Papers.arxiv_2401_12859.tendsto_cfDigit_of_irrational`,
   `Papers.arxiv_2401_12859.tendsto_cfDigit_of_rational`: convergence of partial quotients
-  (Lemma `\ref{lemma5}`).
+  (Lemma 5).
 - `Papers.arxiv_2401_12859.continuousAt_higherCF`,
   `Papers.arxiv_2401_12859.continuousAt_higherCF_int`,
   `Papers.arxiv_2401_12859.continuousAt_higherCF_nat`: continuity of $r_{i,m}$ at every real
-  number, at integers, and at natural numbers (Lemma `\ref{lemma6}`).
+  number, at integers, and at natural numbers (Lemma 6).
 - `Papers.arxiv_2401_12859.continuousOn_higherCF_Ici_one`,
   `Papers.arxiv_2401_12859.continuous_higherCF`: continuity of $r_{i,m}$ on $[1, \infty)$
-  (Theorem `\ref{thm2}`) and globally on $\mathbb{R}$ (Corollary `\ref{cor4}`).
+  (Theorem 3) and globally on $\mathbb{R}$ (Corollary 4).
 
 ## Source correspondence
 
 From `paper.tex`:
-- Section 3 (`\label{lemma5}`, lines 346–406).
-- Section 4 (`\label{cor4}`, lines 483–492).
+- Section 3 (Lemma 5, Lemma 6, Theorem 3, lines 346–406).
+- Section 4 (Corollary 4, lines 483–492).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter GenContFract Set Topology
 
@@ -1290,7 +1290,7 @@ theorem continuousAt_higherCF (i m : ℕ) (z : ℝ) (hi : i ≤ m) :
     intro k
     induction k with
     | zero => intro w; rw [backwardShift_zero]; exact higherCF_zero m w
-    | succ k ih => intro w; rw [backwardShift_succ_zero]; exact ih (w - 1)
+    | succ k ih => intro w; rw [backwardShift_succ_zero]; exact ih w
   have hshift : ∀ (n : ℕ) (j : ℕ) (y : ℝ), j ≤ m → 1 < y + (n : ℝ) →
       ContinuousAt (fun x ↦ backwardShift (fun r w ↦ higherCF r m w) n j (x + (n : ℝ))) y := by
     intro n

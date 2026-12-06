@@ -1,0 +1,9 @@
+[«arxiv-2403-05270»/Papers_arxiv_2403_05270:default] Axiom audit: 14902 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Combinatorics.StructuralDecomposition.FourColor.0.PaperLib.FourColor.IsWagnerPlanar.colorable_four.megatheoremAx, propext]
+-- Found 1 error in 5778 declarations (plus 9124 automatically generated ones) in «arxiv-2403-05270»/Papers_arxiv_2403_05270:default with 15 linters
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- PaperLib.Combinatorics.StructuralDecomposition.PlanarCircuit
+/paperlib/PaperLib/Combinatorics/StructuralDecomposition/PlanarCircuit.lean:776:1: error: @ChenYuPlanar.deleteOuter_uniqueBlock 1 unused argument:
+  argument 2: [Finite V]

@@ -52,7 +52,7 @@ concrete benchmarks over `ℕ`.
 
 Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v1`):
 
-- Section 3.2, Definitions 3.6–3.8 (`\label{subsec:modal}`, lines 291–377): `UnimodalFormula P`,
+- Section 3.2, Definitions 3.6–3.8 (`lines 291–377`): `UnimodalFormula P`,
   `IsOldModalRel`,
   `IsOldSystemModalRel`, `IsGuardedOldModalRel`, `IsGuardedOldSystemModalRel`, `OldModalSupports`,
   `OldModalEntails`, `OldModalValid`, `OldSystemValid`, `GuardedOldSystemValid`,
@@ -63,7 +63,7 @@ Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v1`):
 
 ## Formalization Notes
 
-1. Definition 3.7(d) (`\label{OldmodalRelation}`, line 321): states downward left-subset closure
+1. Definition 3.7(d) (`line 321`): states downward left-subset closure
    without restricting to consistent bases (unlike condition (c) on line 320 and Definition 4.3(d)
    on line 495). When `[Nonempty P]`, combining (a) at an inconsistent base `B`, unguarded (d)
    along `∅ ⊆ B`, and (b) at `∅` yields a contradiction (`not_isOldModalRel`). Guarding (d) by
@@ -74,7 +74,7 @@ Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v1`):
    used to pass from `(D, D) ∈ R` and `∅ ⊆ D` to `(∅, D) ∈ R`.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -91,7 +91,7 @@ variable {P : Type u}
 
 /-- Syntactic embedding of propositional formulas `PropForm P` into modal formulas
 `UnimodalFormula P`. -/
-def toUnimodal : PropForm P → UnimodalFormula P
+@[expose] def toUnimodal : PropForm P → UnimodalFormula P
   | .var p => .var p
   | .bot => .bot
   | .imp φ ψ => .imp (toUnimodal φ) (toUnimodal ψ)
@@ -139,7 +139,7 @@ structure IsOldModalRel (R : SetRel (Base P) (Base P)) : Prop where
 
 /-- Literal `γ`-modal relation on `Base P` combining `IsOldModalRel R` with the relational frame
 condition `γ.SatisfiesFrameCond R`. -/
-def IsOldSystemModalRel (γ : ModalSystem) (R : SetRel (Base P) (Base P)) : Prop :=
+@[expose] def IsOldSystemModalRel (γ : ModalSystem) (R : SetRel (Base P) (Base P)) : Prop :=
   IsOldModalRel R ∧ γ.SatisfiesFrameCond R
 
 lemma isOldSystemModalRel_def (γ : ModalSystem) (R : SetRel (Base P) (Base P)) :
@@ -152,6 +152,7 @@ lemma isOldSystemModalRel_def (γ : ModalSystem) (R : SetRel (Base P) (Base P)) 
 /-- Single-agent non-Euclidean modal base-extension support
 $\Vdash^\gamma_{\mathscr{B}, \mathfrak{R}} \varphi$, where necessity quantifies over all supersets
 `C ⊇ B` and `R`-successors `C'`. -/
+@[expose]
 def OldModalSupports (R : SetRel (Base P) (Base P)) (B : Base P) : UnimodalFormula P → Prop
   | .var p => p ∈ closure B
   | .bot => ∀ p : P, p ∈ closure B
@@ -217,6 +218,7 @@ theorem OldModalSupports.mp {R : SetRel (Base P) (Base P)} {B : Base P}
 
 /-- Single-agent non-Euclidean modal consequence $\Gamma \Vdash^\gamma_{\mathscr{B}, \mathfrak{R}}
 \varphi$. -/
+@[expose]
 def OldModalEntails (R : SetRel (Base P) (Base P)) (B : Base P) (Γ : Set (UnimodalFormula P))
     (φ : UnimodalFormula P) : Prop :=
   ∀ C : Base P, B ⊆ C → (∀ ψ ∈ Γ, OldModalSupports R C ψ) → OldModalSupports R C φ
@@ -239,7 +241,7 @@ lemma oldModalEntails_def (R : SetRel (Base P) (Base P)) (B : Base P)
   simp only [oldModalEntails_iff, Set.mem_singleton_iff, forall_eq, oldModalSupports_imp]
 
 /-- Minimal (`K`) modal validity with respect to `IsOldModalRel`. -/
-def OldModalValid (φ : UnimodalFormula P) : Prop :=
+@[expose] def OldModalValid (φ : UnimodalFormula P) : Prop :=
   ∀ R : SetRel (Base P) (Base P), IsOldModalRel R → ∀ B : Base P, OldModalSupports R B φ
 
 lemma oldModalValid_def (φ : UnimodalFormula P) :
@@ -252,7 +254,7 @@ lemma oldModalValid_def (φ : UnimodalFormula P) :
 
 /-- Parameterized `γ`-validity ($\Vdash^\gamma \varphi$) across all literal `IsOldSystemModalRel γ`
 relations. -/
-def OldSystemValid (γ : ModalSystem) (φ : UnimodalFormula P) : Prop :=
+@[expose] def OldSystemValid (γ : ModalSystem) (φ : UnimodalFormula P) : Prop :=
   ∀ R : SetRel (Base P) (Base P), IsOldSystemModalRel γ R → ∀ B : Base P, OldModalSupports R B φ
 
 lemma oldSystemValid_def (γ : ModalSystem) (φ : UnimodalFormula P) :
@@ -346,7 +348,7 @@ structure IsGuardedOldModalRel (R : SetRel (Base P) (Base P)) : Prop where
   ⟨fun ⟨ha, hb, hc, hd⟩ ↦ ⟨ha, hb, hc, hd⟩, fun ⟨ha, hb, hc, hd⟩ ↦ ⟨ha, hb, hc, hd⟩⟩
 
 /-- Consistency-guarded `γ`-modal relation on `Base P` for `γ : ModalSystem`. -/
-def IsGuardedOldSystemModalRel (γ : ModalSystem) (R : SetRel (Base P) (Base P)) : Prop :=
+@[expose] def IsGuardedOldSystemModalRel (γ : ModalSystem) (R : SetRel (Base P) (Base P)) : Prop :=
   IsGuardedOldModalRel R ∧ γ.SatisfiesFrameCond R
 
 lemma isGuardedOldSystemModalRel_def (γ : ModalSystem) (R : SetRel (Base P) (Base P)) :
@@ -357,7 +359,7 @@ lemma isGuardedOldSystemModalRel_def (γ : ModalSystem) (R : SetRel (Base P) (Ba
     IsGuardedOldSystemModalRel γ R ↔ IsGuardedOldModalRel R ∧ γ.SatisfiesFrameCond R := Iff.rfl
 
 /-- Consistency-guarded `γ`-validity across all `IsGuardedOldSystemModalRel γ` relations. -/
-def GuardedOldSystemValid (γ : ModalSystem) (φ : UnimodalFormula P) : Prop :=
+@[expose] def GuardedOldSystemValid (γ : ModalSystem) (φ : UnimodalFormula P) : Prop :=
   ∀ R : SetRel (Base P) (Base P), IsGuardedOldSystemModalRel γ R →
     ∀ B : Base P, OldModalSupports R B φ
 
@@ -367,7 +369,7 @@ lemma guardedOldSystemValid_def (γ : ModalSystem) (φ : UnimodalFormula P) :
 
 /-- Canonical reflexive and transitive (`S4`) relation on `Base P` relating inconsistent bases to
 inconsistent bases and consistent bases `B, C` whenever `closure B ⊆ closure C`. -/
-def closureSubsetOldModalRel : SetRel (Base P) (Base P) :=
+@[expose] def closureSubsetOldModalRel : SetRel (Base P) (Base P) :=
   {x : Base P × Base P | (IsInconsistent x.1 ∧ IsInconsistent x.2) ∨
     (IsConsistent x.1 ∧ IsConsistent x.2 ∧ closure x.1 ⊆ closure x.2)}
 
@@ -454,7 +456,7 @@ end NonEuclideanModal
 section NatWitnesses
 
 /-- Concrete two-rule base `{⟨∅, 0⟩, ⟨{0}, 1⟩}` over `ℕ` deriving `0` and `1` via chaining. -/
-def natChainBase : Base ℕ := {⟨∅, 0⟩, ⟨{0}, 1⟩}
+@[expose] def natChainBase : Base ℕ := {⟨∅, 0⟩, ⟨{0}, 1⟩}
 
 lemma natChainBase_def : natChainBase = ({⟨∅, 0⟩, ⟨{0}, 1⟩} : Base ℕ) := rfl
 

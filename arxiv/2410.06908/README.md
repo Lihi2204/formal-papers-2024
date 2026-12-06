@@ -27,15 +27,19 @@ $b_n(x)$; we formalize explicit counterexamples (`erratum_eq_4_5_counterexample`
 recover the paper's exact constant $\widetilde{C} = 6.5 + \sqrt{6}$ (`lemma_4_2`) via sign
 cancellation at $k = 2$ on $(0, 1/n)$ (`auxiliaryD_le`). See [Formalization Notes](#formalization-notes).
 
-In Lemma 4.1 (`main.tex` line 568), applying Eq. (2.6) (`norm_goodmanSharmaOp_sub_le`) to
-$\widetilde{D}^2 f$ uses $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$ (`hf₂ :
-InWeightedSobolevW2Fun (iteratedWeightedSecondDeriv 2 (evalUnit f))`), which we state
-explicitly on `lemma_4_1` and verify automatically for polynomial iterates $\widetilde{U}_n^3 f$
-in the proof of Theorem 1.2.
+In the Lean formalization, `InWeightedSobolevW2Fun` explicitly includes `ContinuousOn · [0, 1]`
+(left implicit in `main.tex` line 157's definition of $W^2(\varphi)[0, 1]$), `InWeightedSobolevW2Zero`
+matches the boundary condition $\lim_{x\to 0^+} \widetilde{D} g = 0 = \lim_{x\to 1^-} \widetilde{D} g$
+of $W^2_0(\varphi)[0, 1]$ (`main.tex` lines 159–163), `proposition_2_2_a`–`e` and `g` make
+$n \ge 2$ explicit (matching Eq. (1.1)), and `lemma_4_1` (`main.tex` line 568) makes explicit
+the regularity $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$ (`hf₂ :
+InWeightedSobolevW2Fun (iteratedWeightedSecondDeriv 2 (evalUnit f))`) implicitly used in
+`main.tex` line 586 when applying Eq. (2.6) (`norm_goodmanSharmaOp_sub_le`) to $\widetilde{D}^2 f$.
+See [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
-- [Papers/arxiv_2410_06908.lean](Papers/arxiv_2410_06908/): top-level paper import bundle.
+- [Papers/arxiv_2410_06908/](Papers/arxiv_2410_06908/): Lean 4 formalization modules (`lakefile.toml` glob `Papers.arxiv_2410_06908.+`).
 - [Defs.lean](Papers/arxiv_2410_06908/Defs.lean): `evalUnit`, `bernsteinBasis`, `bernsteinCentralMoment`, `jacobiWeight`,
   `weightedSecondDerivFun`, `weightedSecondDeriv`, `iteratedWeightedSecondDeriv`,
   `linftyUnitNorm`, `InWeightedSobolevW2Fun`, `InWeightedSobolevW2`, `InWeightedSobolevW2Zero`,
@@ -142,14 +146,43 @@ Modified Goodman-Sharma Operators* (`arXiv:2410.06908v1`, `main.tex`).
     equivalence Remark (`Papers.arxiv_2410_06908.kFunctional_equiv_modifiedGoodmanSharmaOp`)
     all hold without modification.
 
-### 2. Explicit $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$ regularity hypothesis in Lemma 4.1 (`main.tex` line 568)
+### 2. Weighted Sobolev spaces $W^2(\varphi)[0, 1]$ and $W^2_0(\varphi)[0, 1]$, Proposition 2.2, and Lemma 3.2
 
-- In `main.tex` line 568, Lemma 4.1 states $f, \widetilde{D} f \in W^2_0(\varphi)[0, 1]$ and
-  $\widetilde{D}^3 f \in L_\infty[0, 1]$, and its proof (line 586) applies Eq. (2.6)
-  (`norm_goodmanSharmaOp_sub_le`) to $\widetilde{D}^2 f$, which requires
-  $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$.
-- We make this implicit regularity explicit on `Papers.arxiv_2410_06908.lemma_4_1` (and
+- **Endpoint continuity in $W^2(\varphi)[0, 1]$ (`Defs.lean` lines 610–628 vs. `main.tex` line 157)**:
+  `main.tex` line 157 writes $W^2(\varphi)[0, 1] := \{g : g, g' \in AC_{\mathrm{loc}}(0, 1),\ \widetilde{D} g \in L_\infty[0, 1]\}$,
+  leaving continuity at the endpoints $0, 1$ implicit (though $U_n g$ in Eq. (1.1) evaluates $g(0), g(1)$,
+  Proposition 2.2`(f)` asserts uniform convergence $\lim_{n\to\infty}\widetilde{U}_n g = g$ on $[0, 1]$, and Eq. (2.6)
+  bounds $\|U_n g - g\|$). Accordingly, `InWeightedSobolevW2Fun h` explicitly includes
+  `ContinuousOn h unitInterval` alongside local absolute continuity of `h` and `deriv h` on all
+  $[a, b] \subset (0, 1)$ and `MemLp (weightedSecondDerivFun h) ⊤ (volume.restrict (Set.Ioo 0 1))`, and
+  `InWeightedSobolevW2` is defined on `g : C(unitInterval, ℝ)`.
+- **Boundary-vanishing condition in $W^2_0(\varphi)[0, 1]$ and $K$-functional (`Defs.lean` lines 636–639, 917–920 vs. `main.tex` lines 159–163, 169)**:
+  `main.tex` lines 159–163 explicitly define $W^2_0(\varphi)[0, 1]$ as the subspace of $W^2(\varphi)[0, 1]$
+  satisfying $\lim_{x\to 0^+} \widetilde{D} g = 0 = \lim_{x\to 1^-} \widetilde{D} g$ (mathematically needed to exclude
+  functions such as $x \log x$ with $\widetilde{D}(x\log x) = 1 - x \not\to 0$ as $x \to 0^+$ and
+  $\widetilde{D}^2(x\log x) = 0$). `InWeightedSobolevW2Zero` and `InWeightedSobolevW2ZeroFun`
+  (`VoronovskayaLemma.lean` lines 68–71) formalize these exact boundary limits, and
+  `goodmanSharmaKFunctional` matches Eq. (1.6) (`main.tex` line 169) 1-to-1 over
+  $g \in W^2_0(\varphi)[0, 1]$ with $\widetilde{D} g \in W^2(\varphi)[0, 1]$.
+- **Explicit degree bounds on Proposition 2.2 and Lemma 3.2 (`GoodmanSharmaProps.lean` lines 523, 976, 1042, 1112, 1125, 1165, 1265; `DirectTheorem.lean` lines 254–257)**:
+  `proposition_2_2_a`–`e` require `hf : InWeightedSobolevW2Zero f` (`main.tex` lines 252–264) and
+  `proposition_2_2_f`, `g` require `hf : InWeightedSobolevW2 f` (`main.tex` lines 267–270); parts
+  `(a)`–`(e)` and `(g)` explicitly state `2 ≤ n` (and `2 ≤ m` in `(e)`), matching $U_n$ in Eq. (1.1) via
+  $P_{n-2, k-1}$. `lemma_3_2` states `1 ≤ n`, `hf₀ : InWeightedSobolevW2Zero f`, and
+  `hf₁ : InWeightedSobolevW2Fun (weightedSecondDeriv f)`, matching `main.tex` line 482.
+
+### 3. Explicit $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$ regularity hypothesis in Lemma 4.1 (`main.tex` line 568)
+
+- In `main.tex` line 568, Lemma 4.1 literally states $f, \widetilde{D} f \in W^2_0(\varphi)[0, 1]$ and
+  $\widetilde{D}^3 f \in L_\infty[0, 1]$, and its proof (`main.tex` line 586) applies Eq. (2.6)
+  (`norm_goodmanSharmaOp_sub_le`) to $\widetilde{D}^2 f$, which implicitly requires
+  $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$ (including continuity on $[0, 1]$ for the $C([0, 1])$ norm on the
+  left-hand side of Eq. (4.1) and local absolute continuity of $\widetilde{D}^2 f$ and $(\widetilde{D}^2 f)'$ on
+  $(0, 1)$).
+- We make this regularity explicit on `Papers.arxiv_2410_06908.lemma_4_1` (and
   `abs_modifiedGoodmanSharmaOp_sub_add_tailLambda_le`) via the hypothesis
-  `hf₂ : InWeightedSobolevW2Fun (iteratedWeightedSecondDeriv 2 (evalUnit f))`, and verify it
+  `hf₂ : InWeightedSobolevW2Fun (iteratedWeightedSecondDeriv 2 (evalUnit f))` (whose `MemLp ... ⊤`
+  component captures $\widetilde{D}^3 f \in L_\infty(0, 1)$), alongside `hf₀ : InWeightedSobolevW2Zero f` and
+  `hf₁ : InWeightedSobolevW2ZeroFun (weightedSecondDeriv f)`, and verify all three hypotheses
   automatically for the polynomial iterates $\widetilde{U}_n^3 f$ in the proof of Theorem 1.2
   (`theorem_1_2_uniform`).

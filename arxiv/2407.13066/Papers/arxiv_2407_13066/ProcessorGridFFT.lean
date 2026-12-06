@@ -49,7 +49,7 @@ All declarations live in `namespace Papers.arxiv_2407_13066`:
 ## Source correspondence
 
 - `methods.tex` (Sections 3.2–3.5):
-  - `\label{sec:ReadingBlockToeplitz}`, `\label{alg:matvec2}`:
+  - Section 3.2 (`sec:ReadingBlockToeplitz`), Algorithm 3 (`alg:matvec2`):
     `fiberProcMat`, `fiberwise_soti_mulVec`, `fiberwise_soti_conjTranspose_mulVec`,
     `fiberProcMat_broadcast_reduce_forward`, `fiberProcMat_broadcast_reduce_adjoint`,
     `procLocalMat`, `procLocalParam`, `procLocalData`, `procLocalKernel`,
@@ -60,11 +60,11 @@ All declarations live in `namespace Papers.arxiv_2407_13066`:
 ## Formalization Notes
 
 See `README.md#formalization-notes` for non-breaking index and wording slips in
-`eq:BlockMatvec`, `eq:BlockTransMatvec`, Section 3.2 (`lines 108, 111`), and `alg:matvec2`
-(`methods.tex`, lines 162 and 169).
+`eq:BlockMatvec`, `eq:BlockTransMatvec`, Section 3.2 (`lines 108, 111`), and Algorithm 3
+(`alg:matvec2`, `methods.tex`, lines 162 and 169).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_13066
 
@@ -77,6 +77,7 @@ section ProcessorGrid
 
 /-- Local matrix block owned by processor `(i, j)` under general row/column fiber groupings
 `rGroup : α → ι` and `cGroup : β → κ`. -/
+@[expose]
 def fiberProcMat {α β γ δ ι κ R : Type*} (A : Matrix (α × γ) (β × δ) R)
     (rGroup : α → ι) (cGroup : β → κ) (i : ι) (j : κ) :
     Matrix ({a : α // rGroup a = i} × γ) ({b : β // cGroup b = j} × δ) R :=
@@ -194,6 +195,7 @@ private lemma sum_fin_prod_ceil_div {N p : ℕ} {M : Type*} [AddCommMonoid M] (h
 
 /-- Local matrix block on processor `(i, j) : Fin r × Fin c` with ceiling block sizes
 `(N_d + r - 1) / r` and `(N_m + c - 1) / c` and zero-padding at out-of-range edge indices. -/
+@[expose]
 def procLocalMat {N_d N_m N_t : ℕ} {R : Type*} [Zero R] (r c : ℕ)
     (A : Matrix (Fin N_d × Fin N_t) (Fin N_m × Fin N_t) R) (i : Fin r) (j : Fin c) :
     Matrix (Fin ((N_d + r - 1) / r) × Fin N_t) (Fin ((N_m + c - 1) / c) × Fin N_t) R :=
@@ -230,6 +232,7 @@ theorem procLocalMat_apply {N_d N_m N_t : ℕ} {R : Type*} [Zero R] (r c : ℕ)
 
 /-- Local parameter vector slice on processor column `j : Fin c`, zero-padded at out-of-range
 edge indices. -/
+@[expose]
 def procLocalParam {N_m N_t : ℕ} {R : Type*} [Zero R] (c : ℕ) (m : Fin N_m × Fin N_t → R)
     (j : Fin c) : Fin ((N_m + c - 1) / c) × Fin N_t → R :=
   fun q ↦
@@ -255,6 +258,7 @@ theorem procLocalParam_apply {N_m N_t : ℕ} {R : Type*} [Zero R] (c : ℕ) (m :
 
 /-- Local data vector slice on processor row `i : Fin r`, zero-padded at out-of-range edge
 indices. -/
+@[expose]
 def procLocalData {N_d N_t : ℕ} {R : Type*} [Zero R] (r : ℕ) (d : Fin N_d × Fin N_t → R)
     (i : Fin r) : Fin ((N_d + r - 1) / r) × Fin N_t → R :=
   fun p ↦
@@ -280,6 +284,7 @@ theorem procLocalData_apply {N_d N_t : ℕ} {R : Type*} [Zero R] (r : ℕ) (d : 
 
 /-- Local slice of the kernel family `K : Fin N_t → Matrix (Fin N_d) (Fin N_m) R` on processor
 `(i, j) : Fin r × Fin c` (zero-padded at out-of-range edge indices). -/
+@[expose]
 def procLocalKernel {N_t : ℕ} (N_d N_m r c : ℕ) {R : Type*} [Zero R]
     (K : Fin N_t → Matrix (Fin N_d) (Fin N_m) R) (i : Fin r) (j : Fin c) (k : Fin N_t) :
     Matrix (Fin ((N_d + r - 1) / r)) (Fin ((N_m + c - 1) / c)) R :=

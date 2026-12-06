@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,29 +21,29 @@ This module formalizes Section 5 of Aitzhan–Ambrose, `arXiv:2412.12457v1` (202
 
 1. Equivalence between averaged spatial integrals and zeroth Fourier modes / $L^2_{qp}$ inner
    products for quasiperiodic Sobolev functions with non-resonant frequencies.
-2. Remark 5.1: the mean-value $\mathcal{L}^p$ functional `meanLpNorm`, the physical homogeneous
+2. Remark 31: the mean-value $\mathcal{L}^p$ functional `meanLpNorm`, the physical homogeneous
    fractional derivative `QPSobolev.physFracDeriv`, rescaling invariance, and the failure of the
    quasiperiodic Gagliardo–Nirenberg inequality (`not_quasiperiodic_gagliardo_nirenberg`).
 3. Definitions, continuity, Fourier-series representations, and averaged-integral representations
-   of the first four Benjamin–Ono conservation laws: mass (`cqMass`, `\eqref{CQ1}`), momentum
-   (`cqMomentum`, `\eqref{CQ2}`), energy (`cqEnergy`, `\eqref{CQ3}`), and the fourth conservation
+   of the first four Benjamin–Ono conservation laws: mass (`cqMass`, (25)), momentum
+   (`cqMomentum`, (26)), energy (`cqEnergy`, (27)), and the fourth conservation
    law in both its repaired `+2 u_x^2` form (`cqH1Repaired`, `L2006`) and its printed
-   `-3/2 u_x^2` form (`cqH1Stated`, `\eqref{CQ4}`).
+   `-3/2 u_x^2` form (`cqH1Stated`, (28)).
 4. Conservation proofs (`cqMass`, `cqMomentum`, `cqEnergy`, `cqH1Repaired`) and the explicit
    three-mode counterexample refuting the printed `-3/2 u_x^2` form (`cqH1Stated`) are carried
    out in `ConservationProofs.lean` (and extended to all `s > N/2 + 1` in
-   `LocalWellPosedness.lean`).
+   `ConservationExtensions.lean`).
 
 ## Source correspondence
 
-Formalizes definitions, Remark 5.1 (`L1887–1901`), Lemma `\label{Appendix1Id1}` (`L1909–1914`),
-and averaged-integral identities for `\eqref{CQenergy}` and `\eqref{CQ1}`–`\eqref{CQ4}` from
+Formalizes definitions, Remark 31 (`L1887–1901`), Lemma 32 (`L1909–1914`),
+and averaged-integral identities for (23) and (25)–(28) from
 Section 5 (`L1809–2060`) of `arxiv-copy-BO-QP.tex`
 (`arXiv:2412.12457v1`). Conservation proofs are in `ConservationProofs.lean`.
 
 ## Formalization Notes
 
-In equations `(24)` (`L1831`) and `\eqref{CQ4}` (`L1877–1880`) of `arXiv:2412.12457v1`, the fourth
+In equations `(24)` (`L1831`) and (28) (`L1877–1880`) of `arXiv:2412.12457v1`, the fourth
 conservation law is printed with coefficient $-\frac{3}{2} u_x^2$, whereas the authors' own proof
 in `L2006–2058` differentiates the functional with $+\,2 u_x^2$ (`cqH1Repaired`). Both functionals
 are defined in this module; in `ConservationProofs.lean`, along any smooth solution from
@@ -71,19 +71,19 @@ variable {N : ℕ}
 
 @[simp] lemma evalComplex_castLE {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (α : Fin N → ℝ) (u : QPSobolev N s₂)
     (x : ℝ) : (castLE h u).evalComplex α x = u.evalComplex α x := by
-  simp [evalComplex_def]
+  simp [evalComplex_def, castLE_coeff]
 
 @[simp] lemma eval_castLE {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (α : Fin N → ℝ) (u : QPSobolev N s₂)
     (x : ℝ) : (castLE h u).eval α x = u.eval α x := by
-  simp [eval_def]
+  rw [eval_def, evalComplex_castLE h α u x, ← eval_def]
 
 @[simp] lemma toL2_castLE {s₁ s₂ : ℝ} (hs₁ : 0 ≤ s₁) (h : s₁ ≤ s₂) (u : QPSobolev N s₂) :
     toL2 hs₁ (castLE h u) = toL2 (hs₁.trans h) u := by
-  ext k; simp
+  ext k; simp [toL2_coeff, castLE_coeff]
 
 @[simp] lemma eval_zero {s : ℝ} (α : Fin N → ℝ) (x : ℝ) :
     (0 : QPSobolev N s).eval α x = 0 := by
-  simp [eval_def, evalComplex_def]
+  simp [eval_def, evalComplex_def, QPSobolev.zero_coeff]
 
 @[simp] lemma eval_smul {s : ℝ} (α : Fin N → ℝ) (c : ℝ) (u : QPSobolev N s) (x : ℝ) :
     (c • u).eval α x = c * u.eval α x := by
@@ -301,7 +301,7 @@ private lemma hasNonnegRealCoeff_algebraPow {N : ℕ} {s : ℝ} (hs : (N : ℝ) 
       rw [QPSobolev.algebraPow_succ]
       exact hasNonnegRealCoeff_algebraMul hs (hasNonnegRealCoeff_algebraPow hs hu n) hu
 
-/-! ### Section 2: Remark 5.1 — Failure of Quasiperiodic Gagliardo–Nirenberg (`L1887–1901`) -/
+/-! ### Section 2: Remark 31 — Failure of Quasiperiodic Gagliardo–Nirenberg (`L1887–1901`) -/
 
 /-- Mean-value $\mathcal{L}^p$ functional (`L1889–1890`):
 $\|f\|_{\mathcal{L}^p} = \left(\lim_{R \to \infty} \frac{1}{2R}
@@ -379,7 +379,7 @@ def physFracDeriv {s : ℝ} (α : Fin N → ℝ) (r : ℝ) (hr : 0 ≤ r) :
 @[simp] lemma physFracDeriv_coeff {s : ℝ} (α : Fin N → ℝ) (r : ℝ) (hr : 0 ≤ r)
     (u : QPSobolev N s) (k : Fin N → ℤ) :
     (physFracDeriv α r hr u).coeff k = ((|freqDot α k| ^ r : ℝ) : ℂ) * u.coeff k := by
-  simp [physFracDeriv]
+  simp only [physFracDeriv, ofMultiplier_coeff]
 
 lemma opNorm_physFracDeriv_le {s : ℝ} (α : Fin N → ℝ) (r : ℝ) (hr : 0 ≤ r) :
     ‖physFracDeriv (N := N) (s := s) α r hr‖ ≤ freqNorm α ^ r :=
@@ -396,7 +396,7 @@ evaluation as $u_\lambda(x) = u(x / \lambda)$ (`L1892`). -/
 theorem eval_inv_smul {s : ℝ} (α : Fin N → ℝ) {lam : ℝ} (hlam : lam ≠ 0)
     (u : QPSobolev N s) (x : ℝ) :
     u.eval (lam⁻¹ • α) x = u.eval α (x / lam) := by
-  rw [eval_def, evalComplex_def, eval_def, evalComplex_def]
+  rw [eval_def (lam⁻¹ • α) u x, evalComplex_def, eval_def α u (x / lam), evalComplex_def]
   congr 1; refine tsum_congr fun k ↦ ?_
   have hdot : freqDot (lam⁻¹ • α) k = lam⁻¹ * freqDot α k := by
     simp only [freqDot_def, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc]
@@ -583,7 +583,7 @@ private lemma meanLpNorm_cosOnePlusCosSqrtTwo_pos {s q : ℝ} (hs : (2 : ℝ) / 
   rw [meanLpNorm_def, hLq.averagedIntegral_eq]
   exact Real.rpow_pos_of_pos hLq_pos (1 / q)
 
-/-- Unconditional failure of the quasiperiodic Gagliardo–Nirenberg inequality (Remark 5.1,
+/-- Unconditional failure of the quasiperiodic Gagliardo–Nirenberg inequality (Remark 31,
 `L1895–1900`): for $N = 2$, any fractional derivative order $s_{\mathrm{d}} > 0$, any Sobolev
 index $s > 1 + s_{\mathrm{d}}$, and any exponents $p > 0$, $q > 0$, $r \ge 0$, $\theta > 0$,
 there exists no constant $C$ such that
@@ -605,7 +605,7 @@ theorem not_quasiperiodic_gagliardo_nirenberg {s s_deriv p q r_exp θ : ℝ}
     (exists_hasAveragedIntegral_abs_rpow hp.le hs_sub isNonresonant_sqrtTwoFreq _)
     (meanLpNorm_cosOnePlusCosSqrtTwo_pos hs₀ hq)
 
-/-- Concrete instance of Remark 5.1 (`L1896–1900`) at exponents $(p, q, r, \theta) =
+/-- Concrete instance of Remark 31 (`L1896–1900`) at exponents $(p, q, r, \theta) =
 (2, 4, 2, 1/2)$, satisfying the exact Gagliardo–Nirenberg scaling relation
 $\frac{1}{q} = \theta(\frac{1}{p} - \frac{1}{2}) + (1 - \theta)\frac{1}{r}$ displayed in `L1896`
 and refuting the inequality for every $s_{\mathrm{d}} > 0$ and $s > 1 + s_{\mathrm{d}}$. -/
@@ -632,16 +632,17 @@ private lemma summable_coeff_mul_neg_zero {N : ℕ} (a b : QPSobolev N 0) :
   rw [norm_mul, b.hermitian, norm_star]
   nlinarith [sq_nonneg (‖a.coeff k‖ - ‖b.coeff k‖)]
 
-/-- First Benjamin–Ono conserved quantity (`\eqref{CQ1}`, `L1863–1865`): the mass
+/-- First Benjamin–Ono conserved quantity ((25), `L1863–1865`): the mass
 $\mathrm{Re}\,\hat{u}(0)$. -/
 def cqMass {N : ℕ} {s : ℝ} (u : QPSobolev N s) : ℝ := (u.coeff 0).re
 
 lemma cqMass_def {N : ℕ} {s : ℝ} (u : QPSobolev N s) : cqMass u = (u.coeff 0).re := by rfl
 
 @[simp] lemma cqMass_castLE {N : ℕ} {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (u : QPSobolev N s₂) :
-    cqMass (QPSobolev.castLE h u) = cqMass u := by simp [cqMass_def]
+    cqMass (QPSobolev.castLE h u) = cqMass u := by
+  simp [cqMass_def, QPSobolev.castLE_coeff]
 
-/-- Because $u$ is Hermitian-symmetric, the zeroth Fourier coefficient $\hat{u}(0)$ in `\eqref{CQ1}`
+/-- Because $u$ is Hermitian-symmetric, the zeroth Fourier coefficient $\hat{u}(0)$ in (25)
 is purely real and equals `(cqMass u : ℂ)`. -/
 theorem coeff_zero_eq_ofReal_cqMass {N : ℕ} {s : ℝ} (u : QPSobolev N s) :
     u.coeff 0 = (cqMass u : ℂ) := QPSobolev.coeff_zero_eq_re u
@@ -652,17 +653,17 @@ theorem continuous_cqMass {N : ℕ} {s : ℝ} : Continuous (cqMass (N := N) (s :
     funext fun _ ↦ by simp [cqMass_def]
   rw [h]; exact Complex.reCLM.continuous.comp (QPSobolev.coeffCLM 0).continuous
 
-/-- `HasAveragedIntegral` form of `\eqref{CQ1}` (`L1864`). -/
+/-- `HasAveragedIntegral` form of (25) (`L1864`). -/
 theorem hasAveragedIntegral_cqMass {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 < s) {α : Fin N → ℝ}
     (hα : IsNonresonant α) (u : QPSobolev N s) :
     HasAveragedIntegral (u.eval α) (cqMass u) := hasAveragedIntegral_eval hs hα u
 
-/-- Averaged-integral equivalence for `\eqref{CQ1}` (`L1864`). -/
+/-- Averaged-integral equivalence for (25) (`L1864`). -/
 theorem cqMass_eq_averagedIntegral {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 < s) {α : Fin N → ℝ}
     (hα : IsNonresonant α) (u : QPSobolev N s) :
     cqMass u = averagedIntegral (u.eval α) := (averagedIntegral_eval hs hα u).symm
 
-/-- Second Benjamin–Ono conserved quantity (`\eqref{CQ2}`, `L1867–1869`): the momentum
+/-- Second Benjamin–Ono conserved quantity ((26), `L1867–1869`): the momentum
 $\|u\|_{L^2_{qp}}^2$. -/
 def cqMomentum {N : ℕ} {s : ℝ} (hs : 0 ≤ s) (u : QPSobolev N s) : ℝ :=
   ‖QPSobolev.toL2 hs u‖ ^ 2
@@ -671,13 +672,14 @@ lemma cqMomentum_def {N : ℕ} {s : ℝ} (hs : 0 ≤ s) (u : QPSobolev N s) :
     cqMomentum hs u = ‖QPSobolev.toL2 hs u‖ ^ 2 := by rfl
 
 lemma cqMomentum_castLE {N : ℕ} {s₁ s₂ : ℝ} (hs₁ : 0 ≤ s₁) (h : s₁ ≤ s₂) (u : QPSobolev N s₂) :
-    cqMomentum hs₁ (QPSobolev.castLE h u) = cqMomentum (hs₁.trans h) u := by simp [cqMomentum_def]
+    cqMomentum hs₁ (QPSobolev.castLE h u) = cqMomentum (hs₁.trans h) u := by
+  simp [cqMomentum_def, QPSobolev.toL2_castLE hs₁ h u]
 
 /-- Continuity of `cqMomentum` on `QPSobolev N s`. -/
 theorem continuous_cqMomentum {N : ℕ} {s : ℝ} (hs : 0 ≤ s) :
     Continuous (cqMomentum (N := N) hs) := ((QPSobolev.toL2 hs).continuous.norm).pow 2
 
-/-- Fourier-series representation of `\eqref{CQ2}` (`L1868`). -/
+/-- Fourier-series representation of (26) (`L1868`). -/
 theorem cqMomentum_eq_tsum {N : ℕ} {s : ℝ} (hs : 0 ≤ s) (u : QPSobolev N s) :
     cqMomentum hs u = (∑' k : Fin N → ℤ, u.coeff k * u.coeff (-k)).re := by
   have hc : ∑' k : Fin N → ℤ, u.coeff k * u.coeff (-k) =
@@ -685,7 +687,7 @@ theorem cqMomentum_eq_tsum {N : ℕ} {s : ℝ} (hs : 0 ≤ s) (u : QPSobolev N s
     simpa using QPSobolev.tsum_coeff_mul_neg_zero (QPSobolev.toL2 hs u) (QPSobolev.toL2 hs u)
   rw [hc, Complex.ofReal_re, real_inner_self_eq_norm_sq, cqMomentum_def]
 
-/-- `HasAveragedIntegral` form of `\eqref{CQ2}` (`L1868`). -/
+/-- `HasAveragedIntegral` form of (26) (`L1868`). -/
 theorem hasAveragedIntegral_cqMomentum {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 < s) {α : Fin N → ℝ}
     (hα : IsNonresonant α) (u : QPSobolev N s) :
     HasAveragedIntegral (fun x ↦ (u.eval α x) ^ 2)
@@ -693,14 +695,14 @@ theorem hasAveragedIntegral_cqMomentum {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 <
   rw [cqMomentum_def, ← real_inner_self_eq_norm_sq]
   exact (hasAveragedIntegral_eval_mul hs hα u u).congr fun x ↦ (sq (u.eval α x)).symm
 
-/-- Averaged-integral equivalence for `\eqref{CQ2}` (`L1868`). -/
+/-- Averaged-integral equivalence for (26) (`L1868`). -/
 theorem cqMomentum_eq_averagedIntegral {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 < s) {α : Fin N → ℝ}
     (hα : IsNonresonant α) (u : QPSobolev N s) :
     cqMomentum (QPSobolev.nonneg_of_div_two_lt hs) u =
       averagedIntegral (fun x ↦ (u.eval α x) ^ 2) :=
   (hasAveragedIntegral_cqMomentum hs hα u).averagedIntegral_eq.symm
 
-/-- Third Benjamin–Ono conserved quantity (`\eqref{CQ3}`, `L1871–1874`): the energy
+/-- Third Benjamin–Ono conserved quantity ((27), `L1871–1874`): the energy
 $\frac{1}{3} \langle u^2, u \rangle_{L^2_{qp}} + \langle H u_x, u \rangle_{L^2_{qp}}$ for
 $s > N/2 + 1$. -/
 def cqEnergy {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α : Fin N → ℝ) (u : QPSobolev N s) : ℝ :=
@@ -720,6 +722,7 @@ lemma cqEnergy_def {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α : Fin N 
       ⟪QPSobolev.toL2 (QPSobolev.nonneg_of_div_two_lt (lt_sub_iff_add_lt.mpr hs))
           (QPSobolev.hilbertTransform α (QPSobolev.derivOp α u)),
         QPSobolev.toL2 (QPSobolev.nonneg_of_div_two_lt (lt_trans (lt_add_one _) hs)) u⟫_ℝ := by
+  show cqEnergy hs α u = _
   rfl
 
 lemma cqEnergy_castLE {N : ℕ} {s₁ s₂ : ℝ} (hs₁ : (N : ℝ) / 2 + 1 < s₁)
@@ -766,7 +769,7 @@ theorem continuous_cqEnergy {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α
       ((QPSobolev.hilbertTransform α).continuous.comp (QPSobolev.derivOp α).continuous))
     (QPSobolev.toL2 hs_nn).continuous)
 
-/-- Fourier-series representation of `\eqref{CQ3}` (`L1873`). -/
+/-- Fourier-series representation of (27) (`L1873`). -/
 theorem cqEnergy_eq_tsum {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α : Fin N → ℝ)
     (u : QPSobolev N s) :
     cqEnergy hs α u =
@@ -792,7 +795,7 @@ theorem cqEnergy_eq_tsum {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α : 
     QPSobolev.tsum_coeff_mul_neg_zero]
   simp [cqEnergy_def, u2, u0, hu_x]
 
-/-- `HasAveragedIntegral` form of `\eqref{CQ3}` (`L1872`). -/
+/-- `HasAveragedIntegral` form of (27) (`L1872`). -/
 theorem hasAveragedIntegral_cqEnergy {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
     {α : Fin N → ℝ} (hα : IsNonresonant α) (u : QPSobolev N s) :
     HasAveragedIntegral
@@ -823,7 +826,7 @@ theorem hasAveragedIntegral_cqEnergy {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1
     (fun R ↦ ((QPSobolev.continuous_eval hs₀ α u).mul
       (QPSobolev.continuous_eval hs₁ α _)).intervalIntegrable (-R) R)
 
-/-- Averaged-integral equivalence for `\eqref{CQ3}` (`L1872`). -/
+/-- Averaged-integral equivalence for (27) (`L1872`). -/
 theorem cqEnergy_eq_averagedIntegral {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
     {α : Fin N → ℝ} (hα : IsNonresonant α) (u : QPSobolev N s) :
     cqEnergy hs α u =
@@ -857,9 +860,10 @@ lemma cqH1Repaired_def {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α : Fi
           (QPSobolev.hilbertTransform α (QPSobolev.derivOp α u))⟫_ℝ +
       2 * ‖QPSobolev.toL2 (QPSobolev.nonneg_of_div_two_lt (lt_sub_iff_add_lt.mpr hs))
           (QPSobolev.derivOp α u)‖ ^ 2 := by
+  show cqH1Repaired hs α u = _
   rfl
 
-/-- Printed fourth functional (`\eqref{CQ4}`, `L1831` & `L1877–1880`), carrying the erroneous
+/-- Printed fourth functional ((28), `L1831` & `L1877–1880`), carrying the erroneous
 $-\frac{3}{2} u_x^2$ coefficient. -/
 def cqH1Stated {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α : Fin N → ℝ)
     (u : QPSobolev N s) : ℝ :=
@@ -883,9 +887,10 @@ lemma cqH1Stated_def {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α : Fin 
           (QPSobolev.hilbertTransform α (QPSobolev.derivOp α u))⟫_ℝ -
       (3 / 2 : ℝ) * ‖QPSobolev.toL2 (QPSobolev.nonneg_of_div_two_lt (lt_sub_iff_add_lt.mpr hs))
           (QPSobolev.derivOp α u)‖ ^ 2 := by
+  show cqH1Stated hs α u = _
   rfl
 
-/-- Exact discrepancy between `cqH1Stated` (`\eqref{CQ4}`) and `cqH1Repaired` (`L2006`):
+/-- Exact discrepancy between `cqH1Stated` ((28)) and `cqH1Repaired` (`L2006`):
 $\mathrm{cqH1Stated}(u) = \mathrm{cqH1Repaired}(u) - \frac{7}{2} \|u_x\|_{L^2_{qp}}^2$. -/
 theorem cqH1Stated_eq_sub {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α : Fin N → ℝ)
     (u : QPSobolev N s) :
@@ -893,7 +898,7 @@ theorem cqH1Stated_eq_sub {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α :
       cqH1Repaired hs α u -
         (7 / 2 : ℝ) * ‖QPSobolev.toL2 (QPSobolev.nonneg_of_div_two_lt (lt_sub_iff_add_lt.mpr hs))
           (QPSobolev.derivOp α u)‖ ^ 2 := by
-  rw [cqH1Stated_def, cqH1Repaired_def]; ring
+  rw [cqH1Stated_def hs α u, cqH1Repaired_def hs α u]; ring
 
 lemma cqH1Repaired_castLE {N : ℕ} {s₁ s₂ : ℝ} (hs₁ : (N : ℝ) / 2 + 1 < s₁)
     (hs₂ : (N : ℝ) / 2 + 1 < s₂) (h : s₁ ≤ s₂) (α : Fin N → ℝ) (u : QPSobolev N s₂) :
@@ -953,7 +958,7 @@ theorem continuous_cqH1Stated {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (
   exact (continuous_cqH1Repaired hs α).sub (continuous_const.mul
     ((((QPSobolev.toL2 _).continuous.comp (QPSobolev.derivOp α).continuous).norm).pow 2))
 
-/-- Fourier-series representation of `cqH1Repaired` (`\eqref{CQ4}` with $+\,2 u_x^2`). -/
+/-- Fourier-series representation of `cqH1Repaired` ((28) with $+\,2 u_x^2`). -/
 theorem cqH1Repaired_eq_tsum {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α : Fin N → ℝ)
     (u : QPSobolev N s) :
     cqH1Repaired hs α u =
@@ -989,7 +994,7 @@ theorem cqH1Repaired_eq_tsum {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (�
     QPSobolev.tsum_coeff_mul_neg_zero, real_inner_self_eq_norm_sq, cqH1Repaired_def]
   simp [u3, u2, u0, hux, ux, -Complex.ofReal_pow]
 
-/-- Fourier-series representation of `cqH1Stated` (`\eqref{CQ4}`, `L1879`). -/
+/-- Fourier-series representation of `cqH1Stated` ((28), `L1879`). -/
 theorem cqH1Stated_eq_tsum {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α : Fin N → ℝ)
     (u : QPSobolev N s) :
     cqH1Stated hs α u =
@@ -1103,7 +1108,7 @@ theorem cqH1Repaired_eq_averagedIntegral {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2
         2 * ((QPSobolev.derivOp α u).eval α x) ^ 2) :=
   (hasAveragedIntegral_cqH1Repaired hs hα u).averagedIntegral_eq.symm
 
-/-- `HasAveragedIntegral` form of `cqH1Stated` (`\eqref{CQ4}`, `L1877`). -/
+/-- `HasAveragedIntegral` form of `cqH1Stated` ((28), `L1877`). -/
 theorem hasAveragedIntegral_cqH1Stated {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
     {α : Fin N → ℝ} (hα : IsNonresonant α) (u : QPSobolev N s) :
     HasAveragedIntegral
@@ -1136,7 +1141,7 @@ theorem hasAveragedIntegral_cqH1Stated {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 +
   exact (hrep.sub hsub (fun R ↦ hcrep.intervalIntegrable (-R) R)
     (fun R ↦ hcsub.intervalIntegrable (-R) R)).congr fun x ↦ by ring
 
-/-- Averaged-integral equivalence for `cqH1Stated` (`\eqref{CQ4}`, `L1877`). -/
+/-- Averaged-integral equivalence for `cqH1Stated` ((28), `L1877`). -/
 theorem cqH1Stated_eq_averagedIntegral {N : ℕ} {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
     {α : Fin N → ℝ} (hα : IsNonresonant α) (u : QPSobolev N s) :
     cqH1Stated hs α u =

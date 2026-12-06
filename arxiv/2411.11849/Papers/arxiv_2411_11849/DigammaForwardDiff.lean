@@ -9,8 +9,10 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 and proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
-public import Papers.arxiv_2411_11849.BinomialIdentities
-public import Papers.arxiv_2411_11849.ComplexHarmonic
+public import PaperLib.Analysis.SpecialFunctions.Polygamma
+
+import Papers.arxiv_2411_11849.BinomialIdentities
+import Papers.arxiv_2411_11849.ComplexHarmonic
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -22,7 +24,7 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 # Guillera–Sondow–Boyadzhiev Forward-Difference Series for Digamma and Trigamma
 
 This module establishes the forward-difference logarithmic series representation of the complex
-digamma function due to Guillera–Sondow and Boyadzhiev (`Eq. (4)` / `\label{eq.v94kn2f}` of
+digamma function due to Guillera–Sondow and Boyadzhiev (`Eq. (2)` of
 `arXiv:2411.11849v1`) on the open right half-plane `Re(z) > 0`, and differentiates it
 term-by-term to obtain the trigamma forward-difference series (`line 177`).
 
@@ -39,7 +41,7 @@ term-by-term to obtain the trigamma forward-difference series (`line 177`).
 ## Source correspondence
 
 - `arXiv:2411.11849v1`:
-  - Section 1 (`\label{eq.v94kn2f}`, line 120): `guilleraSondowTerm`,
+  - Section 1 (`Eq. (2)`, line 120): `guilleraSondowTerm`,
     `hasSum_digamma_forwardDiff`, `digamma_eq_tsum_forwardDiff`.
   - Section 2 (`line 177`): `hasSum_polygamma_one_forwardDiff`,
     `polygamma_one_eq_tsum_forwardDiff`.
@@ -49,7 +51,7 @@ term-by-term to obtain the trigamma forward-difference series (`line 177`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_11849
 
@@ -68,8 +70,9 @@ noncomputable def guilleraSondowTerm (n : ℕ) (z : ℂ) : ℂ :=
 theorem guilleraSondowTerm_def (n : ℕ) (z : ℂ) :
     guilleraSondowTerm n z =
       (1 / ((n : ℂ) + 1)) *
-        ∑ k ∈ Finset.range (n + 1), (n.choose k : ℂ) * (-1 : ℂ) ^ k * Complex.log (z + (k : ℂ)) :=
-  rfl
+        ∑ k ∈ Finset.range (n + 1),
+          (n.choose k : ℂ) * (-1 : ℂ) ^ k * Complex.log (z + (k : ℂ)) := by
+  rw [guilleraSondowTerm]
 
 private lemma re_add_natCast_pos {z : ℂ} (hz : 0 < z.re) (k : ℕ) : 0 < (z + (k : ℂ)).re := by
   simp only [add_re, natCast_re]
@@ -945,8 +948,8 @@ private lemma exists_ball_guilleraSondow_bound {w : ℂ} (hw : 0 < w.re) :
     dsimp [u]
     linarith
 
-/-- **Guillera–Sondow–Boyadzhiev representation of the digamma function** (`Eq. (4)` /
-`\label{eq.v94kn2f}` of `arXiv:2411.11849v1`): for all $z \in \mathbb{C}$ with
+/-- **Guillera–Sondow–Boyadzhiev representation of the digamma function** (`Eq. (2)` of
+`arXiv:2411.11849v1`): for all $z \in \mathbb{C}$ with
 $\mathrm{Re}(z) > 0$,
 $\psi(z) = \sum_{n=0}^\infty \frac{1}{n + 1} \sum_{k=0}^n \binom{n}{k} (-1)^k \ln(z + k)$. -/
 theorem hasSum_digamma_forwardDiff {z : ℂ} (hz : 0 < z.re) :

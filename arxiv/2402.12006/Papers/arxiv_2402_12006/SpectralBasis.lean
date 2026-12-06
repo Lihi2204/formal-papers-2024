@@ -47,7 +47,7 @@ in `ImprovedFountain.lean`:
    isometrically transporting `specNorm s V` to the standard `Hs s` norm while commuting with
    `negProj s V` (`P`) and `posProj s V` (`Q`).
 2. `secondCountableTopology_Hs`: second-countability (and hence separability) of `Hs s`, proved
-   without exporting an orphan typeclass instance on `TauCeti.RealFracSobolev`.
+   without exporting an orphan typeclass instance on `PaperLib.RealFracSobolev`.
 3. `infiniteDimensional_posProj_range`: for `0 < s` and `HasSpectralGapPotential s V`, the
    positive spectral subspace `Z = range (posProj s V)` is infinite-dimensional, proved via
    compactly supported frequency-band bump functions whose inverse Fourier transforms are real
@@ -132,6 +132,7 @@ private lemma sqrtAbs_mul_invSqrt {s : ℝ} {V : R3 → ℝ} (hV : HasSpectralGa
 /-- Continuous linear equivalence `|L|^{1/2} : Hs s ≃L[ℝ] Hs s` mapping the spectral norm
 `specNorm s V u` to the Hilbert norm `‖|L|^{1/2} u‖` while commuting with `negProj` and
 `posProj`. -/
+@[nolint defsWithUnderscore]
 def sqrtAbsFormOperatorCLE {s : ℝ} {V : R3 → ℝ} (hV : HasSpectralGapPotential s V) :
     Hs s ≃L[ℝ] Hs s where
   toLinearEquiv :=

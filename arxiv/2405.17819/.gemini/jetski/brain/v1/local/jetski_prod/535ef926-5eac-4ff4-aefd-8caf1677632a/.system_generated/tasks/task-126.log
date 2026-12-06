@@ -1,0 +1,32 @@
+✖ [4382/4386] Building Papers.arxiv_2405_17819.ExtremalGraphs (7.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2405_17819/ExtremalGraphs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2405_17819/ExtremalGraphs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2405_17819/ExtremalGraphs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2405_17819/ExtremalGraphs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2405_17819/ExtremalGraphs.setup.json --json
+error: Papers/arxiv_2405_17819/ExtremalGraphs.lean:207:18: unsolved goals
+case orig.orig
+V : Type u_1
+W : Type u_2
+G : SimpleGraph V
+H : SimpleGraph W
+φ : G ≃g H
+u v : V
+⊢ H.Adj (φ u) (φ v) ↔ G.Adj u v
+
+case orig.shadow
+V : Type u_1
+W : Type u_2
+G : SimpleGraph V
+H : SimpleGraph W
+φ : G ≃g H
+u v : V
+⊢ H.Adj (φ u) (φ v) ↔ G.Adj u v
+
+case shadow.orig
+V : Type u_1
+W : Type u_2
+G : SimpleGraph V
+H : SimpleGraph W
+φ : G ≃g H
+u v : V
+⊢ H.Adj (φ u) (φ v) ↔ G.Adj u v
+Some required targets logged failures:
+- Papers.arxiv_2405_17819.ExtremalGraphs
+error: build failed

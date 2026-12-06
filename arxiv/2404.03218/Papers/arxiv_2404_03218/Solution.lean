@@ -283,6 +283,7 @@ theorem InverseProblemAssumptions.existsUnique_rMinimizer
 
 /-- The unique $\mathcal{R}$-minimizing solution $x^\dagger$ of $F(x) = y$ in $\mathrm{dom}(F)$
 minimizing $D_{\mathcal{R}}^{\xi_0}(x, x_0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rMinimizer (R : X → EReal) (σ : ℝ) (F : X → Y) (D : Set X) (y : Y)
     (x₀ ξ₀ : X) (ρ : ℝ) (L : X → (X →L[ℝ] Y)) (η Lmax : ℝ) : X := by
   classical
@@ -365,17 +366,27 @@ theorem rMinimizer_mem_closedBall_two_rho
   linarith [hA.rho_pos]
 
 /-- Orthogonal-kernel characterization of the $x_0$-minimum norm solution when
-$\mathcal{R}(x) = \frac{1}{2} \|x\|^2$ and $\xi_0 = x_0$:
+$\mathcal{R}(x) = \frac{1}{2} \|x\|^2$:
 $x^\dagger - x_0 \in \ker(L(x^\dagger))^\perp$. -/
 theorem rMinimizer_sub_mem_orthogonal_ker_quadratic
     (hA : InverseProblemAssumptions (fun z : X ↦ (((1 / 2 : ℝ) * ‖z‖ ^ 2 : ℝ) : EReal))
-      (1 / 2) F D y x₀ x₀ ρ L η Lmax) :
+      σ F D y x₀ ξ₀ ρ L η Lmax) :
     rMinimizer (fun z : X ↦ (((1 / 2 : ℝ) * ‖z‖ ^ 2 : ℝ) : EReal))
-      (1 / 2) F D y x₀ x₀ ρ L η Lmax - x₀ ∈
+      σ F D y x₀ ξ₀ ρ L η Lmax - x₀ ∈
       (LinearMap.ker (L (rMinimizer (fun z : X ↦ (((1 / 2 : ℝ) * ‖z‖ ^ 2 : ℝ) : EReal))
-        (1 / 2) F D y x₀ x₀ ρ L η Lmax) : X →ₗ[ℝ] Y))ᗮ := by
+        σ F D y x₀ ξ₀ ρ L η Lmax) : X →ₗ[ℝ] Y))ᗮ := by
   set xDag := rMinimizer (fun z : X ↦ (((1 / 2 : ℝ) * ‖z‖ ^ 2 : ℝ) : EReal))
-    (1 / 2) F D y x₀ x₀ ρ L η Lmax
+    σ F D y x₀ ξ₀ ρ L η Lmax
+  have hξ₀_eq : ξ₀ = x₀ := by
+    have hsub := toReal_add_inner_le_of_mem_subdiff hA.mem_subdiff_x₀
+      (z := ξ₀) (EReal.coe_ne_top _)
+    simp only [EReal.toReal_coe] at hsub
+    have hsq : ‖ξ₀ - x₀‖ ^ 2 = ‖ξ₀‖ ^ 2 - 2 * ⟪ξ₀, x₀⟫_ℝ + ‖x₀‖ ^ 2 := norm_sub_sq_real _ _
+    have hinner : ⟪ξ₀, ξ₀ - x₀⟫_ℝ = ‖ξ₀‖ ^ 2 - ⟪ξ₀, x₀⟫_ℝ := by
+      rw [inner_sub_right, real_inner_self_eq_norm_sq]
+    have hnorm0 : ‖ξ₀ - x₀‖ ^ 2 ≤ 0 := by linarith
+    exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp
+      (le_antisymm hnorm0 (sq_nonneg _))))
   rw [Submodule.mem_orthogonal']
   intro w hw
   rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe] at hw
@@ -388,9 +399,10 @@ theorem rMinimizer_sub_mem_orthogonal_ker_quadratic
     exact hb
   have hrho : 0 < ρ := hA.rho_pos
   have hquad_breg : ∀ z : X,
-      bregmanDistReal (fun u : X ↦ (((1 / 2 : ℝ) * ‖u‖ ^ 2 : ℝ) : EReal)) x₀ z x₀ =
+      bregmanDistReal (fun u : X ↦ (((1 / 2 : ℝ) * ‖u‖ ^ 2 : ℝ) : EReal)) ξ₀ z x₀ =
         (1 / 2) * ‖z - x₀‖ ^ 2 := by
     intro z
+    rw [hξ₀_eq]
     rw [bregmanDistReal_eq_sub (R := fun u : X ↦ (((1 / 2 : ℝ) * ‖u‖ ^ 2 : ℝ) : EReal))
       (EReal.coe_ne_top _) (EReal.coe_ne_bot _) (EReal.coe_ne_top _) (EReal.coe_ne_bot _)]
     simp only [EReal.toReal_coe]

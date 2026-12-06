@@ -97,7 +97,7 @@ finite group" (`arXiv:2408.16781`, Section 1; `main.tex`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_16781
 
@@ -108,6 +108,7 @@ section IsTHPGroup
 /-- A group $G$ is a **TH-$p$-group** (`IsTHPGroup p G`) if $p$ is prime, $G$ is a
 $p$-group, and the first ohm subgroup $\Omega_1(G) = (\top : \mathrm{Subgroup}\; G).\mathrm{ohm}\;
 p\; 1$ is contained in the center $Z(G)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsTHPGroup (p : ℕ) (G : Type*) [Group G] : Prop :=
   p.Prime ∧ IsPGroup p G ∧ (⊤ : Subgroup G).ohm p 1 ≤ Subgroup.center G
 
@@ -175,6 +176,7 @@ end IsTHPGroup
 section NontrivialSubgroups
 
 /-- The set $C(G)^*$ of nontrivial cyclic subgroups of a group $G$. -/
+@[expose, nolint defsWithUnderscore]
 def nontrivialCyclicSubgroups (G : Type*) [Group G] : Set (Subgroup G) :=
   {H : Subgroup G | H ≠ ⊥ ∧ IsCyclic H}
 
@@ -202,6 +204,7 @@ theorem nontrivialCyclicSubgroups_nonempty (G : Type*) [Group G] [Nontrivial G] 
   exact ⟨Subgroup.zpowers x, zpowers_mem_nontrivialCyclicSubgroups_iff.mpr hx⟩
 
 /-- The set of nontrivial abelian subgroups of a group $G$. -/
+@[expose, nolint defsWithUnderscore]
 def nontrivialAbelianSubgroups (G : Type*) [Group G] : Set (Subgroup G) :=
   {H : Subgroup G | H ≠ ⊥ ∧ IsMulCommutative H}
 

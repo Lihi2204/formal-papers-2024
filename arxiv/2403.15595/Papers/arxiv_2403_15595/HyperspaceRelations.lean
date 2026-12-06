@@ -21,13 +21,13 @@ import TauCeti.Topology.ConnectedComponents
 # Hyperspace Relations, Semi-Local Connectivity, and Indecomposable Continua
 
 Formalizes the hyperspace coincidence, aposyndesis, semi-local connectivity, and indecomposability
-results of Section `\label{xhn(x)}` (`main.tex` L836–970) of `arXiv:2403.15595v1` under standard
+results of Section 5 (`main.tex` L836–970) of `arXiv:2403.15595v1` under standard
 Lean axioms:
 
 - **Semi-local connectivity and aposyndesis**: `isSemiLocallyConnectedAt_of_mem_ccHyperspace`,
-  `equivalencia` (`\label{0dim}` / `\label{equivalencia}`), `apossemi`,
+  `equivalencia` (Proposition 5.7), `apossemi`,
   `semiloc`, `ncccc`, `semilocallyn`, `ccnncnaposyndetic`, and
-  `nbStar_one_of_nsc_one_of_isAposyndeticAtWith` (Proposition `main.tex` L963).
+  `nbStar_one_of_nsc_one_of_isAposyndeticAtWith` (Proposition 5.15, `main.tex` L963).
 - **Locally connected continua**: `isAposyndeticWith_of_isClosed_of_locallyConnectedSpace`,
   `isAposyndeticWith_of_locallyConnectedSpace`, `localyconnect`, and
   `localyconnectn`.
@@ -40,8 +40,8 @@ Lean axioms:
 
 ## Source correspondence & errata
 
-- `arXiv:2403.15595v1`: `\label{localyconnect}`,
-  `\label{0dim}`/`\label{equivalencia}`, and Proposition `main.tex` L963–969.
+- `arXiv:2403.15595v1`: Theorem 5.1, Corollary 5.2, Note 5.5, Proposition 5.7,
+  Theorems 5.9–5.10, Corollaries 5.11–5.13, and Proposition 5.15 (`main.tex` L963–969).
 - Source discrepancies: None.
 -/
 

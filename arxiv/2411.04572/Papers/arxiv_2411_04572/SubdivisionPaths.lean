@@ -39,7 +39,7 @@ Lean axioms:
   Requiring `-3 * δ / 2 ≤ t` (in particular `0 ≤ t`) ensures both Claims 1 and 3 hold universally.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -216,12 +216,12 @@ theorem length_interiorSuffixWalk_le_half {e : F} {i : Fin (S.dim e)}
 noncomputable def liftEdgeWalk {u v : V} (h : G.digraph.Adj u v) :
     WeightedWalk (G.subdivide S) (.inl u) (.inl v) := by
   classical
-  exact if he : (⟨(u, v), h⟩ : DirEdge G.digraph) ∈ F then fullSubdivWalk G S ⟨⟨(u, v), h⟩, he⟩
+  exact if he : (⟨u, v, h⟩ : DirEdge G.digraph) ∈ F then fullSubdivWalk G S ⟨⟨u, v, h⟩, he⟩
   else .single (subdivide_adj_unsubdiv G S h he)
 @[simp] theorem length_liftEdgeWalk {u v : V} (h : G.digraph.Adj u v) :
     (liftEdgeWalk G S h).length = G.weight h := by
-  by_cases he : (⟨(u, v), h⟩ : DirEdge G.digraph) ∈ F
-  · simp only [liftEdgeWalk, he, ↓reduceDIte]; exact length_fullSubdivWalk G S ⟨⟨(u, v), h⟩, he⟩
+  by_cases he : (⟨u, v, h⟩ : DirEdge G.digraph) ∈ F
+  · simp only [liftEdgeWalk, he, ↓reduceDIte]; exact length_fullSubdivWalk G S ⟨⟨u, v, h⟩, he⟩
   · simp [liftEdgeWalk, he, subdivide_weight_unsubdiv G S h he]
 /-- Lift any `WeightedWalk` in `G` to a `WeightedWalk` in `G.subdivide S` of identical length. -/
 noncomputable def liftWalk : ∀ {u v : V}, WeightedWalk G u v →

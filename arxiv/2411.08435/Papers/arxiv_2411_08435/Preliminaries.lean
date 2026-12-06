@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Grand-Clément, Nian Si, Shengbo
    Wang, "Dynamic Programming-Compatible Uncertainty Sets in Robust Markov Decision Processes",
-   arXiv:2411.08435v1, https://arxiv.org/abs/2411.08435v1, DOI:
+   arXiv:2411.08435, https://arxiv.org/abs/2411.08435, DOI:
    https://doi.org/10.1287/moor.2024.0760. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,10 +17,10 @@ public import PaperLib.Probability.Decision.RobustMDP.History
 /-!
 # Preliminaries on Robust MDPs, Rectangular Extensions, Optimistic Evaluation, and Value Ordering
 
-Formalization of Section 2 (`\label{sec:preliminaries}`) and Appendix B
-(`\label{app:proof value functions}`) of Julien Grand-Clément, Nian Si, and Shengbo Wang,
+Formalization of Section 2 (`sec:preliminaries`) and Appendix B
+(`app:proof value functions`) of Julien Grand-Clément, Nian Si, and Shengbo Wang,
 *Dynamic Programming–Compatible Uncertainty Sets in Robust Markov Decision Processes*
-(`arXiv:2411.08435v1`, `moor_arxiv.tex`), proved under standard Lean
+(`arXiv:2411.08435`, `moor_arxiv.tex`), proved under standard Lean
 axioms over `PaperLib.Probability.Decision.RobustMDP.{Basic,Bellman,Compatibility,History}`.
 
 ## Main declarations
@@ -72,30 +72,30 @@ axioms over `PaperLib.Probability.Decision.RobustMDP.{Basic,Bellman,Compatibilit
 ## Source correspondence
 
 Corresponds to `moor_arxiv.tex` Section 2
-(`\label{sec:preliminaries}`) and Appendix B (`\label{app:proof value functions}`):
-- `\eqref{eq:robust mdp}`, `\eqref{eq:value function}`, `\eqref{eq:operator T pi P}`,
-  `\eqref{eq:policy evaluation}`: `ProbabilityTheory.rmdpHistValue`,
+(`sec:preliminaries`) and Appendix B (`app:proof value functions`):
+- `eq:robust mdp`, `eq:value function`, `eq:operator T pi P`,
+  `eq:policy evaluation`: `ProbabilityTheory.rmdpHistValue`,
   `ProbabilityTheory.rmdpNominalBellmanOp`, `ProbabilityTheory.rmdpNominalValue`,
   `Papers.arxiv_2411_08435.rmdpExpectedReturn`,
   `Papers.arxiv_2411_08435.rmdpHistExpectedReturn`,
   `Papers.arxiv_2411_08435.exists_isMinOn_rmdpExpectedReturn`.
-- `\eqref{eq:marginal sa}`, `\eqref{eq:r-rectangular uncertainty}`, `\eqref{eq:marginal s}`,
-  `\eqref{eq:operator hat T pi}`, `\eqref{eq:operator T pi}`, `\eqref{eq:s-rectangular extension}`:
+- `eq:marginal sa`, `eq:r-rectangular uncertainty`, `eq:marginal s`,
+  `eq:operator hat T pi`, `eq:operator T pi`, `eq:s-rectangular extension`:
   `ProbabilityTheory.saMarginal`, `ProbabilityTheory.sMarginal`, `ProbabilityTheory.saRectExt`,
   `ProbabilityTheory.sRectExt`, `ProbabilityTheory.IsSARectangular`,
   `ProbabilityTheory.IsSRectangular`, `ProbabilityTheory.IsRRectangular`,
   `Papers.arxiv_2411_08435.rectangular_extension_chain`,
   `Papers.arxiv_2411_08435.exists_rRectangularSet_of_isSARectangular`,
   `Papers.arxiv_2411_08435.isRRectangular_of_isSARectangular`.
-- `\label{lem:u pi solves PE on s-rec extension}`:
+- `lem:u pi solves PE on s-rec extension`:
   `ProbabilityTheory.sum_mul_rmdpSValue_eq_sInf_sRectExt`,
   `ProbabilityTheory.sum_mul_rmdpSAValue_eq_sInf_saRectExt`,
   `Papers.arxiv_2411_08435.sum_mul_rmdpSValue_eq_sInf_rmdpExpectedReturn_sRectExt`,
   `Papers.arxiv_2411_08435.sum_mul_rmdpSAValue_eq_sInf_rmdpExpectedReturn_saRectExt`,
   `Papers.arxiv_2411_08435.exists_rmdpExpectedReturn_eq_rmdpSValue_sRectExt_of_isCompact`,
   `Papers.arxiv_2411_08435.exists_rmdpExpectedReturn_eq_rmdpSAValue_saRectExt_of_isCompact`.
-- `\label{def:compatibility}`, `\eqref{eq:adv dpp intro srec}`, `\eqref{eq:adv dpp intro sarec}`,
-  `\eqref{eq:bellman s rec}`: `ProbabilityTheory.IsStronglySDPCompatible`,
+- `def:compatibility`, `eq:adv dpp intro srec`, `eq:adv dpp intro sarec`,
+  `eq:bellman s rec`: `ProbabilityTheory.IsStronglySDPCompatible`,
   `ProbabilityTheory.IsStronglySADPCompatible`,
   `Papers.arxiv_2411_08435.isStronglySDPCompatible_iff_rmdpExpectedReturn`,
   `Papers.arxiv_2411_08435.isStronglySADPCompatible_iff_rmdpExpectedReturn`,
@@ -107,17 +107,17 @@ Corresponds to `moor_arxiv.tex` Section 2
   `Papers.arxiv_2411_08435.isStronglySADPCompatible_of_isSARectangular`,
   `Papers.arxiv_2411_08435.sInf_rmdpExpectedReturn_zero_reward`,
   `Papers.arxiv_2411_08435.sInf_rmdpExpectedReturn_discount_zero_of_isStateActionReward`.
-- `\label{prop:sa tractable are s tractable}`:
+- `prop:sa tractable are s tractable`:
   `Papers.arxiv_2411_08435.eq_of_forall_isProbDist_sum_mul_eq`,
   `Papers.arxiv_2411_08435.isStronglySDPCompatible_of_isStronglySADPCompatible`,
   `Papers.arxiv_2411_08435.exists_isMinOn_rmdpSValue_of_isStronglySADPCompatible`.
-- `\eqref{eq:optimistic MDP}`, `\eqref{eq:policy evaluation - optimistic}`:
+- `eq:optimistic MDP`, `eq:policy evaluation - optimistic`:
   `Papers.arxiv_2411_08435.rmdpExpectedReturn_neg`,
   `Papers.arxiv_2411_08435.optimistic_policy_evaluation_eq_neg_sInf`,
   `Papers.arxiv_2411_08435.optimistic_hist_mdp_eq_sup_neg_sInf`,
   `Papers.arxiv_2411_08435.sSup_rmdpExpectedReturn_of_isStronglySDPCompatible`,
   `Papers.arxiv_2411_08435.sSup_rmdpExpectedReturn_of_isStronglySADPCompatible`.
-- `\eqref{eq:ordering u's}`, `\label{app:proof value functions}`, `\label{lem:ordering u's}`:
+- `eq:ordering u's`, `app:proof value functions`, `lem:ordering u's`:
   `Papers.arxiv_2411_08435.tendsto_iterate_rmdpSBellmanOp`,
   `Papers.arxiv_2411_08435.tendsto_iterate_rmdpSABellmanOp`,
   `Papers.arxiv_2411_08435.iterate_rmdpSBellmanOp_rmdpNominalValue_le`,

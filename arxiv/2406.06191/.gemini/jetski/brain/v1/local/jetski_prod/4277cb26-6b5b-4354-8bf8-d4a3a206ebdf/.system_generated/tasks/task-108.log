@@ -1,0 +1,69 @@
+✔ [8144/8164] Built Papers.arxiv_2406_06191.Auxiliary (5.4s)
+✖ [8146/8164] Building Papers.arxiv_2406_06191.MainTheorem (10s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2406_06191/MainTheorem.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2406_06191/MainTheorem.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2406_06191/MainTheorem.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2406_06191/MainTheorem.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2406_06191/MainTheorem.setup.json --json
+error: Papers/arxiv_2406_06191/MainTheorem.lean:586:15: Unknown constant `Real.mulLinearFormSubOne`
+error: Papers/arxiv_2406_06191/MainTheorem.lean:588:8: Unknown constant `Real.mulLinearFormSubOne_def`
+error: Papers/arxiv_2406_06191/MainTheorem.lean:592:20: Unknown constant `Real.mulLinearFormSubOne`
+error: Papers/arxiv_2406_06191/MainTheorem.lean:595:15: Unknown constant `Real.mulLinearFormSubOne`
+error: Papers/arxiv_2406_06191/MainTheorem.lean:637:7: Unknown constant `Real.mulLinearFormSubOne`
+error: Papers/arxiv_2406_06191/MainTheorem.lean:645:15: Unknown constant `Real.mul_log_sub_log_lt_of_matveev`
+error: Papers/arxiv_2406_06191/MainTheorem.lean:531:67: unsolved goals
+a b m n : ℕ
+hb : 2 ≤ b
+hba : b < a
+hsq_a : ¬IsSquare ↑a
+hsq_b : ¬IsSquare ↑b
+hm : 1 ≤ m
+hdiff : pellOneUnit ↑a ^ m < pellOneUnit ↑b ^ n / √↑b
+hξ_ub : pellOneUnit ↑b ^ n / √↑b * (pellOneUnit ↑a ^ m)⁻¹ - 1 < (1 + 1 / ↑b) * pellOneUnit ↑a ^ (-2 * ↑m)
+B : ℝ
+hmB : ↑m ≤ B
+hnB : ↑n ≤ B
+ha2 : 2 ≤ ↑a
+hb2 : 2 ≤ ↑b
+left✝³ : Irrational (pellOneUnit ↑a)
+hfin_a : Module.finrank ℚ ↥ℚ⟮pellOneUnit ↑a⟯ = 2
+left✝² : IsUnit ⟨pellOneUnit ↑a, ⋯⟩
+hht_a : NumberField.absLogHeight₁ (pellOneUnit ↑a) = log (pellOneUnit ↑a) / 2
+left✝¹ : Irrational (pellOneUnit ↑b)
+hfin_b : Module.finrank ℚ ↥ℚ⟮pellOneUnit ↑b⟯ = 2
+left✝ : IsUnit ⟨pellOneUnit ↑b, ⋯⟩
+hht_b : NumberField.absLogHeight₁ (pellOneUnit ↑b) = log (pellOneUnit ↑b) / 2
+Ea : IntermediateField ℚ ℝ := ℚ⟮pellOneUnit ↑a⟯
+Eb : IntermediateField ℚ ℝ := ℚ⟮pellOneUnit ↑b⟯
+E : IntermediateField ℚ ℝ := Ea ⊔ Eb
+hfin_a_fin : FiniteDimensional ℚ ↥Ea
+hfin_b_fin : FiniteDimensional ℚ ↥Eb
+hfin_E : FiniteDimensional ℚ ↥E
+hD_pos : 1 ≤ Module.finrank ℚ ↥E
+hD_le4 : Module.finrank ℚ ↥E ≤ 4
+hD_le4R : ↑(Module.finrank ℚ ↥E) ≤ 4
+hD_posR : 1 ≤ ↑(Module.finrank ℚ ↥E)
+hmem_a : pellOneUnit ↑a ∈ E
+hmem_b : pellOneUnit ↑b ∈ E
+hmem_sb : √↑b ∈ E
+γ : Fin 3 → ↥E := ![⟨pellOneUnit ↑a, hmem_a⟩, ⟨pellOneUnit ↑b, hmem_b⟩, ⟨√↑b, hmem_sb⟩]
+bexp : Fin 3 → ℤ := ![-↑m, ↑n, -1]
+A : Fin 3 → ℝ := ![2 * log (pellOneUnit ↑a), 2 * log (pellOneUnit ↑b), 4 * log √↑b]
+hδ_gt : 2 * √↑b < pellOneUnit ↑a
+hδ1 : 1 < pellOneUnit ↑a
+hε1 : 1 < pellOneUnit ↑b
+hδ_pos : 0 < pellOneUnit ↑a
+hε_pos : 0 < pellOneUnit ↑b
+hb_pos : 0 < ↑b
+hs_pos : 0 < √↑b
+h2log2 : 1 < 2 * log 2
+hlogδ_pos : 0 < log (pellOneUnit ↑a)
+hlogε_pos : 0 < log (pellOneUnit ↑b)
+hlog_sb_pos : 0 < log √↑b
+hγ_pos : ∀ (i : Fin 3), 0 < ↑(γ i)
+hΛ_eq : sorry = pellOneUnit ↑b ^ n / √↑b * (pellOneUnit ↑a ^ m)⁻¹ - 1
+hΛ_pos : 0 < sorry
+hΛ_ne : sorry ≠ 0
+hB_bound : ∀ (i : Fin 3), |↑(bexp i)| ≤ B
+hA_bound : ∀ (i : Fin 3), max (↑(Module.finrank ℚ ↥E) * NumberField.absLogHeight₁ ↑(γ i)) (max |log ↑(γ i)| 0.16) ≤ A i
+hub_mat : |sorry| ≤ (1 + 1 / ↑b) * pellOneUnit ↑a ^ (-(2 * ↑m))
+⊢ 2 * ↑m < matveevCoeffConst b * (1 + log B) + 0.39
+Some required targets logged failures:
+- Papers.arxiv_2406_06191.MainTheorem
+error: build failed

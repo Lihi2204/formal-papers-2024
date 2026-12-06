@@ -26,9 +26,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 Formalizes the strain increment decompositions, Gâteaux first variation
 $dJ_{BS}(\boldsymbol{\eta})[\boldsymbol{\zeta}]$, Euler--Lagrange criticality at global minimizers,
 and exact quartic/quadratic finite-increment expansion of
-$J_{BS}(\boldsymbol{\eta}_0 + \boldsymbol{\zeta})$ from Section 4 (Proof of Theorem `\ref{s4-t2}`,
-Step 2, `\eqref{s4-t2-e6}`--`\eqref{s4-t2-e7}`) of Trung Hieu Giang, *Existence and uniqueness
-results for a nonlinear Budiansky-Sanders shell model* (`arXiv:2411.17405v1`):
+$J_{BS}(\boldsymbol{\eta}_0 + \boldsymbol{\zeta})$ from Section 3 (Proof of Theorem 3.6,
+Step 2, eqs. (3.15)--(3.16)) of Trung Hieu Giang, *Existence and uniqueness
+results for a nonlinear Budiansky-Sanders shell model* (`arXiv:2411.17405v2`):
 
 ## Main declarations
 
@@ -48,12 +48,12 @@ results for a nonlinear Budiansky-Sanders shell model* (`arXiv:2411.17405v1`):
   $dJ_{BS}(\boldsymbol{\eta})[\boldsymbol{\zeta}]$ and Euler--Lagrange optimality condition.
 * `Papers.arxiv_2411_17405.totalEnergy_add_eq` and
   `Papers.arxiv_2411_17405.totalEnergy_taylor_at_critical`: exact finite-increment expansion
-  (`\eqref{s4-t2-e6}` and `\eqref{s4-t2-e7}`).
+  (eqs. (3.15) and (3.16)).
 
 ## Source correspondence
 
-* Section 4, Proof of Theorem 4.2, Step 2
-  (`\eqref{s4-t2-e6}`--`\eqref{s4-t2-e7}`):
+* Section 3, Proof of Theorem 3.6, Step 2
+  (eqs. (3.15)--(3.16)):
   `Papers.arxiv_2411_17405.linearMembraneVariation`,
   `Papers.arxiv_2411_17405.incrementMembraneStrain`,
   `Papers.arxiv_2411_17405.modifiedMembraneStrain_add`,
@@ -65,20 +65,14 @@ results for a nonlinear Budiansky-Sanders shell model* (`arXiv:2411.17405v1`):
 
 ## Formalization Notes
 
-* In `arXiv:2411.17405v1`, Section 4, Proof of Theorem 4.2, Step 2 (`\eqref{s4-t2-e6}` and
-  `\eqref{s4-t2-e7}`, lines 474--476 and 490--492 of `main.tex`), the quadratic coupling terms
-  between $G^{BS}_{\alpha\beta}(\boldsymbol{\eta}_{\boldsymbol{f}})$ and
-  $\varphi_\sigma(\boldsymbol{\zeta})\varphi_\tau(\boldsymbol{\zeta})$ carry prefactors
-  $\varepsilon \frac{4\lambda\mu}{\lambda+2\mu}$ and $4\varepsilon\mu$; expanding
-  $\frac{\varepsilon}{2}a^{\alpha\beta\sigma\tau}G^{BS}_{\alpha\beta}(\boldsymbol{\eta}_0 +
-  \boldsymbol{\zeta})G^{BS}_{\sigma\tau}(\boldsymbol{\eta}_0 + \boldsymbol{\zeta})$ with
-  $G^{BS}_{\alpha\beta}(\boldsymbol{\eta}_0 + \boldsymbol{\zeta}) =
-  G^{BS}_{\alpha\beta}(\boldsymbol{\eta}_0) + A_{\alpha\beta}(\boldsymbol{\eta}_0,
-  \boldsymbol{\zeta})$ and $A_{\sigma\tau}(\boldsymbol{\eta}_0, \boldsymbol{\zeta}) =
-  DG^{BS}_{\sigma\tau}(\boldsymbol{\eta}_0)[\boldsymbol{\zeta}] +
-  \frac{1}{2}\varphi_\sigma(\boldsymbol{\zeta})\varphi_\tau(\boldsymbol{\zeta})$ yields exact
-  prefactors $\frac{\varepsilon}{2}\frac{4\lambda\mu}{\lambda+2\mu}$ and $2\varepsilon\mu$ (a
-  factor of $1/2$, absorbed into the unspecified constant $C_1$ in `\eqref{s4-t2-e9}`).
+* In `arXiv:2411.17405v2`, Section 3, Proof of Theorem 3.6, Step 2 (eqs. (3.15) and
+  (3.16), lines 474--496 of `main.tex`), the quadratic coupling term
+  $\frac{\varepsilon}{2} a^{\alpha\beta\sigma\tau}
+  G^{BS}_{\alpha\beta}(\boldsymbol{\eta}_{\boldsymbol{f}})
+  \varphi_\sigma(\boldsymbol{\zeta})\varphi_\tau(\boldsymbol{\zeta})$ expands with exact prefactors
+  $\frac{\varepsilon}{2}\frac{4\lambda\mu}{\lambda+2\mu}$ and $2\varepsilon\mu$ (correcting the
+  factor-of-2 prefactor typo present in the earlier preprint revision), matching
+  `totalEnergy_add_eq` and `totalEnergy_taylor_at_critical`.
 -/
 
 public section
@@ -151,7 +145,7 @@ lemma linearMembraneVariation_def (G : ShellGeometry) (η ζ : AdmissibleSpace G
 
 /-- Nonlinear membrane strain increment
 `A_{αβ}(η, ζ) = γ_{αβ}(ζ) + (1/2)(φ_α(η)φ_β(ζ) + φ_α(ζ)φ_β(η)) + (1/2)φ_α(ζ)φ_β(ζ)`
-(Section 4, Proof of Theorem 4.2, Step 2, `main.tex`). -/
+(Section 3, Proof of Theorem 3.6, Step 2, `main.tex`). -/
 def incrementMembraneStrain (G : ShellGeometry) (η ζ : AdmissibleSpace G) (α β : Fin 2) :
     Lp ℝ 2 (volume.restrict (G.Ω : Set ℝ²)) :=
   linearMembraneVariation G η ζ α β +
@@ -161,6 +155,7 @@ lemma incrementMembraneStrain_def (G : ShellGeometry) (η ζ : AdmissibleSpace G
     incrementMembraneStrain G η ζ α β =
       linearMembraneVariation G η ζ α β +
         (1 / 2 : ℝ) • w1p0MulL2 G (normalRot G ζ α) (normalRot G ζ β) := by
+  show incrementMembraneStrain G η ζ α β = _
   unfold incrementMembraneStrain; rfl
 
 /-- Exact finite-increment decomposition `G^{BS}_{αβ}(η + ζ) = G^{BS}_{αβ}(η) + A_{αβ}(η, ζ)`. -/
@@ -611,7 +606,7 @@ theorem firstVariation_eq_zero_of_isMinOn (G : ShellGeometry) (ε lam mu : ℝ) 
   exact hp_min.hasDerivAt_eq_zero (hasDerivAt_quartic_zero L₁ _ _ _)
 
 /-- Exact finite-increment expansion of `J_{BS}(η₀ + ζ)` around any displacement `η₀ ∈ 𝕏₀`
-(Section 4, Proof of Theorem 4.2, Step 2, `\eqref{s4-t2-e6}` of `main.tex`). -/
+(Section 3, Proof of Theorem 3.6, Step 2, eq. (3.15) of `main.tex`). -/
 theorem totalEnergy_add_eq (G : ShellGeometry) (ε lam mu : ℝ) (f : ForceField G)
     (η₀ ζ : AdmissibleSpace G) :
     totalEnergy G ε lam mu f (η₀ + ζ) =
@@ -936,7 +931,7 @@ theorem totalEnergy_add_eq (G : ShellGeometry) (ε lam mu : ℝ) (f : ForceField
   exact h_alg.trans h_step2
 
 /-- Taylor expansion of `J_{BS}(η)` around a critical point `η₀ ∈ 𝕏₀` with increment
-`ζ := η - η₀` (Section 4, Proof of Theorem 4.2, Step 2, `\eqref{s4-t2-e7}` of `main.tex`). -/
+`ζ := η - η₀` (Section 3, Proof of Theorem 3.6, Step 2, eq. (3.16) of `main.tex`). -/
 theorem totalEnergy_taylor_at_critical (G : ShellGeometry) (ε lam mu : ℝ) (f : ForceField G)
     {η₀ : AdmissibleSpace G} (hcrit : ∀ ζ : AdmissibleSpace G, firstVariation G ε lam mu f η₀ ζ = 0)
     (η : AdmissibleSpace G) :

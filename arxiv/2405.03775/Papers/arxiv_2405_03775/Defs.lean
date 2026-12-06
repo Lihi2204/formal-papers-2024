@@ -384,6 +384,7 @@ theorem toModuleLWE_encrypt (pk : PublicKey n q) (r e1 e2 : CiphertextRing n q)
     (m : Fin n → Bool) :
     (encrypt pk r e1 e2 (encodeBits m)).toModuleLWE =
       moduleLWEEncrypt pk.toModuleLWE (fun _ => r.coeffs) (fun _ => e1.coeffs) e2.coeffs m := by
+  rcases pk with ⟨a, b⟩
   refine Prod.ext ?_ ?_
   · funext i
     fin_cases i
@@ -395,6 +396,7 @@ theorem toModuleLWE_encrypt (pk : PublicKey n q) (r e1 e2 : CiphertextRing n q)
 /-- `decryptBits` agrees identically with `Cslib.Crypto.moduleLWEDecrypt` at module rank `k = 1`. -/
 theorem decryptBits_eq_moduleLWEDecrypt (sk : CiphertextRing n q) (ct : Ciphertext n q) :
     decryptBits sk ct = moduleLWEDecrypt (fun _ => sk.coeffs) ct.toModuleLWE := by
+  rcases ct with ⟨c1, c0⟩
   simp [decryptBits, decodeBits, decPhase, moduleLWEDecrypt, Ciphertext.toModuleLWE, innerPoly]
 
 /-! ### Semantic Projection and Algebraic API Lemmas -/
@@ -431,6 +433,7 @@ theorem mul_collectiveSecretKey {N : ℕ} (x : CiphertextRing n q)
 theorem decPhase_encrypt_gen (pk : PublicKey n q) (sk r e1 e2 m : CiphertextRing n q) :
     decPhase sk (encrypt pk r e1 e2 m) =
       m + ((pk.pub - pk.crs * sk) * r - e1 * sk + e2) := by
+  rcases pk with ⟨a, b⟩
   simp only [decPhase, encrypt_c0, encrypt_c1]
   ring
 
@@ -504,6 +507,7 @@ theorem sum_reconstructShare {N : ℕ} (ct : Ciphertext n q)
     (sks eDec : Fin N → CiphertextRing n q) :
     ∑ i : Fin N, reconstructShare ct (sks i) (eDec i) =
       ct.c1 * collectiveSecretKey sks + ∑ i : Fin N, eDec i := by
+  rcases ct with ⟨c1, c0⟩
   simp only [reconstructShare, collectiveSecretKey, Finset.sum_add_distrib, Finset.mul_sum]
 
 /-- Computing `distributedDecPhase` from an explicit sum identity for the partial decryptions. -/
@@ -511,6 +515,7 @@ theorem distributedDecPhase_of_sum_eq {N : ℕ} (ct : Ciphertext n q)
     {pds : Fin N → CiphertextRing n q} {s : CiphertextRing n q}
     (h : ∑ i : Fin N, pds i = s) :
     distributedDecPhase ct pds = ct.c0 - s := by
+  rcases ct with ⟨c1, c0⟩
   rw [distributedDecPhase, h]
 
 end CoreOps

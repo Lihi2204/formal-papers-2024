@@ -23,40 +23,44 @@ $r_{i,m}/r_{i-1,m}$ and $r_{m,m}/r_{i,m}$ are strictly increasing on $[1, \infty
 
 - `Papers.arxiv_2401_12859.multichoose_cross_le`,
   `Papers.arxiv_2401_12859.multichoose_cross_lt`: multichoose $2 \times 2$ minor inequality
-  (Lemma `\ref{lem:first_lemma}`).
+  (Lemma 1).
 - `Papers.arxiv_2401_12859.lambdaMatrix_mulVec_ratio_le`,
   `Papers.arxiv_2401_12859.lambdaMatrix_mulVec_ratio_lt`: ratio-reversing action of
-  $\Lambda_m(a)$ on positive vectors (Lemma `\ref{lemma1}`).
-- `Papers.arxiv_2401_12859.prodLambdaMatrix_mulVec_ratio`: parity-alternating ratio comparison
-  under finite $\Lambda_m$-products (Corollary `\ref{cor1}`).
+  $\Lambda_m(a)$ on positive vectors (Lemma 2).
+- `Papers.arxiv_2401_12859.prodLambdaMatrix_mulVec_ratio`,
+  `Papers.arxiv_2401_12859.prodLambdaMatrix_mulVec_ratio_of_m_one`,
+  `Papers.arxiv_2401_12859.prodLambdaMatrix_nil_strict_counterexample`: parity-alternating ratio
+  comparison under finite $\Lambda_m$-products (Corollary 1), together with the `m = 1` strict
+  form and `n = 0` (`m ≥ 2`) counterexample.
 - `Papers.arxiv_2401_12859.higherCF_ratio_eq_of_nat`,
   `Papers.arxiv_2401_12859.higherCF_ratio_lt_of_not_int`,
   `Papers.arxiv_2401_12859.higherCF_ratio_bounds`: consecutive ratio bounds in terms of
-  $\lfloor x \rfloor$ (Lemma `\ref{lemma2}`).
+  $\lfloor x \rfloor$ (Lemma 3).
 - `Papers.arxiv_2401_12859.higherCF_div_bounds`,
   `Papers.arxiv_2401_12859.higherCF_bounds`: multichoose bracketing of $r_{k,m}(x)/r_{j,m}(x)$
-  and $r_{k,m}(x)$ (Corollary `\ref{cor:bounds}`).
+  and $r_{k,m}(x)$ (Corollary 2).
 - `Papers.arxiv_2401_12859.higherCF_ratio_lt_of_floor_lt`: comparison of consecutive ratios when
-  $\lfloor x \rfloor < \lfloor y \rfloor$ (Corollary `\ref{cor2}`).
+  $\lfloor x \rfloor < \lfloor y \rfloor$ (Corollary 3).
 - `Papers.arxiv_2401_12859.higherCF_ratio_strictMonoOn`: strict monotonicity of
-  $r_{i,m}(x)/r_{i-1,m}(x)$ on $[1, \infty)$ (Lemma `\ref{lem4}`).
+  $r_{i,m}(x)/r_{i-1,m}(x)$ on $[1, \infty)$ (Lemma 4).
 - `Papers.arxiv_2401_12859.higherCF_strictMonoOn_Ici_one`,
   `Papers.arxiv_2401_12859.higherCF_top_div_strictMonoOn_Ici_one`: strict monotonicity of
-  $r_{i,m}(x)$ and $r_{m,m}(x)/r_{i,m}(x)$ on $[1, \infty)$ (Theorem `\ref{thm1}`).
+  $r_{i,m}(x)$ and $r_{m,m}(x)/r_{i,m}(x)$ on $[1, \infty)$ (Theorem 2).
 
 ## Source correspondence
 
 From `paper.tex`, Section 2 (lines 165–344):
-- Lemma `\ref{lem:first_lemma}`, Lemma `\ref{lemma1}`, Corollary `\ref{cor1}`,
-  Lemma `\ref{lemma2}`, Corollary `\ref{cor:bounds}`, Corollary `\ref{cor2}`, Lemma `\ref{lem4}`,
-  and Theorem `\ref{thm1}`.
+- Lemma 1, Lemma 2, Corollary 1, Lemma 3, Corollary 2, Corollary 3, Lemma 4, and Theorem 2.
 
 ## Formalization Notes
 
-None.
+- In Corollary 1 (`prodLambdaMatrix_mulVec_ratio`), the strict-inequality conclusion for all
+  `0 ≤ i < m` requires `l ≠ []` (`n ≥ 1`) when `m ≥ 2` (or `m = 1`, covered by
+  `prodLambdaMatrix_mulVec_ratio_of_m_one`); `prodLambdaMatrix_nil_strict_counterexample` exhibits a
+  counterexample at `l = []` (`n = 0`) for every `m ≥ 2`.
 -/
 
-@[expose] public section
+public section
 
 open Filter GenContFract Set Topology
 
@@ -556,6 +560,72 @@ theorem prodLambdaMatrix_mulVec_ratio {m : ℕ} {l : List ℕ} (hl : ∀ b ∈ l
             exact Nat.not_odd_iff_even.mp hodd
           exact lambdaMatrix_mulVec_ratio_lt hm ha hXr hYr (heven_r heven)
             ((hst_r hne_r hm hst0).1 heven 0 hm) i hi
+
+/-- **Section 2, Corollary 1 (`m = 1` strict form)**: when `m = 1`, `i = 0` is the only index, so
+strictness `Y₀ / Y₁ < X₀ / X₁` propagates for all `l : List ℕ` (including `l = []`). -/
+theorem prodLambdaMatrix_mulVec_ratio_of_m_one {l : List ℕ} (hl : ∀ b ∈ l, 1 ≤ b)
+    {X Y : Fin 2 → ℝ} (hX : ∀ k, 0 < X k) (hY : ∀ k, 0 < Y k)
+    (hstrict0 : Y 0 / Y 1 < X 0 / X 1) :
+    let X' := ((prodLambdaMatrix 1 l).map (Int.castRingHom ℝ)).mulVec X
+    let Y' := ((prodLambdaMatrix 1 l).map (Int.castRingHom ℝ)).mulVec Y
+    (∀ k, 0 < X' k) ∧ (∀ k, 0 < Y' k) ∧
+      (Even l.length → Y' 0 / Y' 1 < X' 0 / X' 1) ∧
+      (Odd l.length → X' 0 / X' 1 < Y' 0 / Y' 1) := by
+  have hratio : ∀ (i : ℕ) (hi : i < 1),
+      Y ⟨i, by omega⟩ / Y ⟨i + 1, by omega⟩ ≤ X ⟨i, by omega⟩ / X ⟨i + 1, by omega⟩ := by
+    intro i hi
+    have : i = 0 := by omega
+    subst this
+    exact hstrict0.le
+  obtain ⟨hXp, hYp, _, _, hst⟩ := prodLambdaMatrix_mulVec_ratio hl hX hY hratio
+  dsimp only
+  refine ⟨hXp, hYp, ?_, ?_⟩
+  · intro heven
+    cases l with
+    | nil =>
+      have h1 : Matrix.map (1 : Matrix (Fin 2) (Fin 2) ℤ) (Int.castRingHom ℝ) = 1 := by
+        ext a b; simp [Matrix.one_apply]
+      simpa [prodLambdaMatrix_nil, h1] using hstrict0
+    | cons a rest =>
+      exact (hst (List.cons_ne_nil a rest) (by omega) hstrict0).1 heven 0 (by omega)
+  · intro hodd
+    cases l with
+    | nil => simp at hodd
+    | cons a rest =>
+      exact (hst (List.cons_ne_nil a rest) (by omega) hstrict0).2 hodd 0 (by omega)
+
+/-- **Section 2, Corollary 1 (`n = 0` counterexample for `m ≥ 2`)**: when `l = []` (`M = I`) and
+`m ≥ 2`, assuming only `Y₀ / Y₁ < X₀ / X₁` together with weak inequalities `Yᵢ / Yᵢ₊₁ ≤ Xᵢ / Xᵢ₊₁`
+does not imply strict inequality `Y'ᵢ / Y'ᵢ₊₁ < X'ᵢ / X'ᵢ₊₁` for all `0 ≤ i < m`. -/
+theorem prodLambdaMatrix_nil_strict_counterexample {m : ℕ} (hm : 2 ≤ m) :
+    ∃ X Y : Fin (m + 1) → ℝ,
+      (∀ k, 0 < X k) ∧ (∀ k, 0 < Y k) ∧
+      (∀ (i : ℕ) (hi : i < m),
+        Y ⟨i, by omega⟩ / Y ⟨i + 1, by omega⟩ ≤ X ⟨i, by omega⟩ / X ⟨i + 1, by omega⟩) ∧
+      Y ⟨0, by omega⟩ / Y ⟨1, by omega⟩ < X ⟨0, by omega⟩ / X ⟨1, by omega⟩ ∧
+      let X' := ((prodLambdaMatrix m []).map (Int.castRingHom ℝ)).mulVec X
+      let Y' := ((prodLambdaMatrix m []).map (Int.castRingHom ℝ)).mulVec Y
+      Even ([] : List ℕ).length ∧
+      ¬ ∀ (i : ℕ) (hi : i < m),
+        Y' ⟨i, by omega⟩ / Y' ⟨i + 1, by omega⟩ < X' ⟨i, by omega⟩ / X' ⟨i + 1, by omega⟩ := by
+  let X : Fin (m + 1) → ℝ := fun k ↦ if k.val = 0 then 2 else 1
+  let Y : Fin (m + 1) → ℝ := fun _ ↦ 1
+  refine ⟨X, Y, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro k; dsimp [X]; split_ifs <;> norm_num
+  · intro k; dsimp [Y]; norm_num
+  · intro i hi
+    dsimp [X, Y]
+    cases i with
+    | zero => norm_num
+    | succ j => norm_num
+  · dsimp [X, Y]; norm_num
+  · simp
+  · intro hforall
+    have h1 : Matrix.map (1 : Matrix (Fin (m + 1)) (Fin (m + 1)) ℤ) (Int.castRingHom ℝ) = 1 := by
+      ext a b; simp [Matrix.one_apply]
+    have hlt := hforall 1 (by omega)
+    simp only [prodLambdaMatrix_nil, h1, Matrix.one_mulVec, X, Y] at hlt
+    norm_num at hlt
 
 end RatioReversal
 

@@ -39,6 +39,9 @@ Sections 2–4 of `arXiv:2406.12648v1` on non-degenerate quadratic and exponenti
 - `Papers.arxiv_2406_12648.quadraticAdjustedTruthfulContract`: non-constant increasing
   second-stage schedule `u₂(a₁) = a₁ ^ 2` paired with curve penalty `f(a₁) = (2 / 5) * a₁ ^ 5`
   inducing truthful play across all types `θ ∈ (0, ∞)`.
+- `Papers.arxiv_2406_12648.nonmonotoneAdjustedTruthfulContract`: non-monotone consistency curve
+  `c(a₁) = a₁ / (a₁ + 1) ^ 2` (decreasing on `(1, ∞)`) still inducing truthful play across all
+  `θ ∈ (0, ∞)` because `0 ≤ u₁ + u₂(a₁) c'(a₁)` holds everywhere on `(0, ∞)`.
 - `Papers.arxiv_2406_12648.expExtremePenalty_penalizes`,
   `Papers.arxiv_2406_12648.expExtremePenalty_secondStageMax`: inconsistency penalization and
   second-stage optimality for the extreme adjustment penalty under exponential effort cost.
@@ -46,8 +49,8 @@ Sections 2–4 of `arXiv:2406.12648v1` on non-degenerate quadratic and exponenti
 ## Source correspondence
 
 - `main.tex` (`arXiv:2406.12648v1`, Sections 2–4): concrete
-  instantiations of Lemma `\label{lem:stack}`, Remark 1, Proposition `\label{prop:truth-d}`,
-  Proposition `\label{prop:truth-gen}`, Definition `\label{def:penalize-inconsistency}`, and
+  instantiations of Lemma 2, Remark 1, Proposition 2,
+  Proposition 3, Definition 2, and
   Proposition 4.
 
 ## Formalization Notes
@@ -55,7 +58,7 @@ Sections 2–4 of `arXiv:2406.12648v1` on non-degenerate quadratic and exponenti
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -240,6 +243,119 @@ theorem quadraticAdjustedTruthfulContract :
   dsimp [u₁]
   field_simp
   ring
+
+private lemma hasDerivAt_inv_add_one_pow (k : ℕ) {a : ℝ} (ha : a + 1 ≠ 0) :
+    HasDerivAt (fun x : ℝ ↦ (x + 1)⁻¹ ^ k) (-(k : ℝ) * (a + 1)⁻¹ ^ (k + 1)) a := by
+  have hinv : HasDerivAt (fun x : ℝ ↦ (x + 1)⁻¹) (-(a + 1)⁻¹ ^ 2) a := by
+    refine ((hasDerivAt_id a).add_const 1).inv ha |>.congr_deriv ?_
+    rw [id_eq, neg_div, one_div, inv_pow]
+  refine ((hasDerivAt_pow k (a + 1)⁻¹).comp a hinv).congr_deriv ?_
+  cases k with
+  | zero => simp
+  | succ k => simp [pow_succ]; ring
+
+/-- Non-monotone adjusted two-stage contract on `A = U = Θ = (0, ∞)` with quadratic effort cost
+`φ(a) = a ^ 2 / 2`, `u₁ = 1`, `u₂(a₁) = (a₁ + 1)⁻¹ ^ 2`, consistency curve
+`c(a₁) = a₁ * (a₁ + 1)⁻¹ ^ 2` (which decreases on `(1, ∞)`), and
+`f(a₁) = (2 / 3) * (a₁ + 1)⁻¹ ^ 3 - (1 / 2) * (a₁ + 1)⁻¹ ^ 4`: `c` is not monotone on `A`,
+yet the contract induces truthful play across all `θ ∈ (0, ∞)` via
+`inducesTruthfulAdjustedPlay_curve_iff_deriv`. -/
+theorem nonmonotoneAdjustedTruthfulContract :
+    let A : Set ℝ := Ioi 0
+    let φ : ℝ → ℝ := fun a ↦ a ^ 2 / 2
+    let u₁ : ℝ := 1
+    let u₂ : ℝ → ℝ := fun a ↦ (a + 1)⁻¹ ^ 2
+    let f : ℝ → ℝ := fun a ↦ (2 / 3) * (a + 1)⁻¹ ^ 3 - (1 / 2) * (a + 1)⁻¹ ^ 4
+    ¬ MonotoneOn (consistencyCurve A φ u₁ u₂) A ∧
+      InducesTruthfulAdjustedPlay A φ (Ioi 0) ⟨u₁, u₂, curvePenalty A φ u₁ u₂ f⟩ := by
+  dsimp only
+  set A : Set ℝ := Ioi 0
+  set φ : ℝ → ℝ := fun a ↦ a ^ 2 / 2
+  set u₁ : ℝ := 1
+  set u₂ : ℝ → ℝ := fun a ↦ (a + 1)⁻¹ ^ 2
+  set f : ℝ → ℝ := fun a ↦ (2 / 3) * (a + 1)⁻¹ ^ 3 - (1 / 2) * (a + 1)⁻¹ ^ 4
+  have hsetting := isContractSetting_halfSq_pos
+  have hu₁ : u₁ ∈ Ioi (0 : ℝ) := zero_lt_one
+  have hu₂ : ∀ a ∈ A, u₂ a ∈ Ioi (0 : ℝ) := fun a ha ↦ by
+    have ha_pos : 0 < a := ha
+    change 0 < (a + 1)⁻¹ ^ 2; positivity
+  have hdInv : ∀ u ∈ Ioi (0 : ℝ), derivInv A φ u = u := fun u hu ↦ by
+    simpa [deriv_halfSq_ex u] using hsetting.derivInv_deriv hu
+  have hc_eq : ∀ a ∈ A, consistencyCurve A φ u₁ u₂ a = a * (a + 1)⁻¹ ^ 2 := fun a ha ↦ by
+    rw [consistencyCurve_def, deriv_halfSq_ex a]
+    have ha_pos : 0 < a := ha
+    have hmem : u₂ a / u₁ * a ∈ Ioi (0 : ℝ) := by
+      change 0 < u₂ a / u₁ * a
+      dsimp [u₂, u₁]; rw [div_one]; positivity
+    rw [hdInv _ hmem]
+    dsimp [u₂, u₁]; ring
+  refine ⟨fun hmono ↦ ?_, ?_⟩
+  · have h1A : (1 : ℝ) ∈ A := by norm_num [A]
+    have h2A : (2 : ℝ) ∈ A := by norm_num [A]
+    have h12 := hmono h1A h2A (by norm_num)
+    rw [hc_eq 1 h1A, hc_eq 2 h2A] at h12
+    norm_num at h12
+  · have hu₂diff : DifferentiableOn ℝ u₂ A := fun a ha ↦ by
+      have ha_pos : 0 < a := ha
+      have ha1 : a + 1 ≠ 0 := by positivity
+      exact (hasDerivAt_inv_add_one_pow 2 ha1).differentiableAt.differentiableWithinAt
+    have hcdiff : DifferentiableOn ℝ (consistencyCurve A φ u₁ u₂) A := fun a ha ↦ by
+      have ha_pos : 0 < a := ha
+      have ha1 : a + 1 ≠ 0 := by positivity
+      have hev : consistencyCurve A φ u₁ u₂ =ᶠ[𝓝 a] fun x : ℝ ↦ x * (x + 1)⁻¹ ^ 2 := by
+        filter_upwards [isOpen_Ioi.mem_nhds ha] with x hx; exact hc_eq x hx
+      exact (hev.differentiableAt_iff.2
+        ((hasDerivAt_id a).mul (hasDerivAt_inv_add_one_pow 2 ha1)).differentiableAt)
+        |>.differentiableWithinAt
+    rw [inducesTruthfulAdjustedPlay_curve_iff_deriv hsetting u₁ hu₁ u₂ f hu₂ hu₂diff hcdiff]
+    refine ⟨fun a ha ↦ ?_, fun a₁ ha₁ ↦ ?_, fun a₁ ha₁ ↦ ?_⟩
+    · have ha_pos : 0 < a := ha
+      have ha1 : a + 1 ≠ 0 := by positivity
+      exact (((hasDerivAt_inv_add_one_pow 3 ha1).const_mul (2 / 3 : ℝ)).sub
+        ((hasDerivAt_inv_add_one_pow 4 ha1).const_mul (1 / 2 : ℝ))).differentiableAt
+        |>.differentiableWithinAt
+    · have ha₁_pos : 0 < a₁ := ha₁
+      have ha1 : a₁ + 1 ≠ 0 := by positivity
+      have hevA : ∀ᶠ x in 𝓝 a₁, x ∈ A := isOpen_Ioi.mem_nhds ha₁
+      have hf_at : HasDerivAt f (-2 * (a₁ + 1)⁻¹ ^ 4 + 2 * (a₁ + 1)⁻¹ ^ 5) a₁ := by
+        refine (((hasDerivAt_inv_add_one_pow 3 ha1).const_mul (2 / 3 : ℝ)).sub
+          ((hasDerivAt_inv_add_one_pow 4 ha1).const_mul (1 / 2 : ℝ))).congr_deriv ?_
+        norm_num; ring
+      have hg_eq : (fun x ↦ u₂ x * consistencyCurve A φ u₁ u₂ x) =ᶠ[𝓝 a₁]
+          fun x : ℝ ↦ x * (x + 1)⁻¹ ^ 4 := by
+        filter_upwards [hevA] with x hx; rw [hc_eq x hx]; dsimp [u₂]; ring
+      have hg_at : HasDerivAt (fun x : ℝ ↦ x * (x + 1)⁻¹ ^ 4)
+          ((a₁ + 1)⁻¹ ^ 4 - 4 * a₁ * (a₁ + 1)⁻¹ ^ 5) a₁ := by
+        refine ((hasDerivAt_id a₁).fun_mul (hasDerivAt_inv_add_one_pow 4 ha1)).congr_deriv ?_
+        norm_num; ring
+      have hφc_eq : (φ ∘ consistencyCurve A φ u₁ u₂) =ᶠ[𝓝 a₁]
+          fun x : ℝ ↦ ((1 / 2 : ℝ) * x ^ 2) * (x + 1)⁻¹ ^ 4 := by
+        filter_upwards [hevA] with x hx
+        simp only [Function.comp_apply, hc_eq x hx, φ]; ring
+      have hφc_at : HasDerivAt (fun x : ℝ ↦ ((1 / 2 : ℝ) * x ^ 2) * (x + 1)⁻¹ ^ 4)
+          (a₁ * (a₁ + 1)⁻¹ ^ 4 - 2 * a₁ ^ 2 * (a₁ + 1)⁻¹ ^ 5) a₁ := by
+        refine (((hasDerivAt_pow 2 a₁).const_mul (1 / 2 : ℝ)).fun_mul
+          (hasDerivAt_inv_add_one_pow 4 ha1)).congr_deriv ?_
+        norm_num; ring
+      have ha₁_ne : a₁ ≠ 0 := ha₁_pos.ne'
+      rw [hf_at.deriv, hg_eq.deriv_eq, hg_at.deriv, hφc_eq.deriv_eq, hφc_at.deriv,
+        deriv_halfSq_ex a₁]
+      dsimp [u₁]; field_simp; ring
+    · have ha₁_pos : 0 < a₁ := ha₁
+      have ha1 : a₁ + 1 ≠ 0 := by positivity
+      have hev : consistencyCurve A φ u₁ u₂ =ᶠ[𝓝 a₁] fun x : ℝ ↦ x * (x + 1)⁻¹ ^ 2 := by
+        filter_upwards [isOpen_Ioi.mem_nhds ha₁] with x hx; exact hc_eq x hx
+      have hc_at : HasDerivAt (fun x : ℝ ↦ x * (x + 1)⁻¹ ^ 2)
+          ((a₁ + 1)⁻¹ ^ 2 - 2 * a₁ * (a₁ + 1)⁻¹ ^ 3) a₁ := by
+        refine ((hasDerivAt_id a₁).fun_mul (hasDerivAt_inv_add_one_pow 2 ha1)).congr_deriv ?_
+        norm_num; ring
+      rw [hev.deriv_eq, hc_at.deriv]
+      dsimp [u₁, u₂]
+      have hden : 0 < (a₁ + 1) ^ 5 := by positivity
+      have hnum : 0 ≤ (a₁ + 1) ^ 5 + 1 - a₁ := by nlinarith [sq_nonneg a₁, sq_nonneg (a₁ ^ 2)]
+      have hid : 1 + (a₁ + 1)⁻¹ ^ 2 * ((a₁ + 1)⁻¹ ^ 2 - 2 * a₁ * (a₁ + 1)⁻¹ ^ 3) =
+          ((a₁ + 1) ^ 5 + 1 - a₁) / (a₁ + 1) ^ 5 := by field_simp; ring
+      rw [hid]; exact div_nonneg hnum hden.le
 
 /-- Extreme adjustment penalty under exponential effort cost `φ(a) = Real.exp a` on `A = ℝ`,
 `U = Θ = (0, ∞)` with `u₁ = 1` and `u₂(a) = Real.exp a` penalizes inconsistency. -/

@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Najiya V K, Chithra A, "$A_\alpha$-energy
+   Adapted (AI-generated Lean 4 formalization) from: Najiya V K, Chithra A V, "$A_\alpha$-energy
    of graphs formed by some unary operations", arXiv:2404.03905,
    https://arxiv.org/abs/2404.03905. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -78,7 +78,7 @@ and root-multiset formulas, and characteristic-polynomial-to-energy bridges.
   `Papers.arxiv_2404_03905.abs_sub_add_abs_sub_eq_of_mul_nonpos`.
 -/
 
-@[expose] public section
+public section
 
 open SimpleGraph
 open scoped Matrix Polynomial

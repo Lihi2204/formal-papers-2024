@@ -14,15 +14,18 @@ public import PaperLib.Probability.Moments.StieltjesSpectralGap
 public import Papers.arxiv_2404_12131.MainTheorem
 public import TauCeti.Probability.Distributions.LogNormal.MomentIndeterminacy
 
+import TauCeti.Probability.Distributions.Gaussian.Transforms
+
 /-!
 # Admissible Initial Parameters and Spectral Gaps (Remarks 2 and 3)
 
 Formalization of Remarks 2 and 3 of Sokal–Walrad (`arXiv:2404.12131`) under standard Lean
 axioms: `I(a) = [0, g₀^max]` (`ξ > 0`), the two-point example `(1 + 2^n) / 2` (`g₀^max = 0`) and
-Case-1 errata witnesses, and the maximal spectral gap via `stieltjesWigertBaseSeq`.
+statement-discrepancy witnesses, and the maximal spectral gap for `a_n = q^{-n(n-1)/2}`
+(`0 < q < 1`, specialized at `q = e^{-1}`).
 
 ## Main declarations
-- Remark 2 (`main.tex:1054-1098`): `zero_mem_admissibleG0Set`,
+- Remark 2 (`main.tex:1054-1098`): `zero_mem_admissibleG0Set`, `admissibleG0Set_zero_eq_empty`,
   `alpha0_pos_of_isXiStieltjesMomentSeq`, `admissibleG0Set_le_bound`, `bddAbove_admissibleG0Set`,
   `sSup_admissibleG0Set_le`, `admissibleG0Set_eq_Icc`, `exists_sSup_admissibleG0Set_ge_arbitrary`,
   `twoPointSeq`, `twoPointScaledSeq`, `twoPointAlpha`, `twoPointScaledAlpha`,
@@ -30,14 +33,17 @@ Case-1 errata witnesses, and the maximal spectral gap via `stieltjesWigertBaseSe
   `admissibleG0Set_twoPointScaledAlpha_eq_singleton_zero`,
   `literalAdmissibleG0Set_twoPointAlpha_eq_empty`, `twoPointSeq_g3_paper_formula_ne`.
 - Remark 3 (`main.tex:1182-1226`): `exists_xiStieltjes_of_sIndeterminate`,
-  `maximal_spectral_gap_of_sIndeterminate`, `stieltjesWigertBaseSeq`,
-  `stieltjesWigertBaseSeq_sIndeterminate`, `exists_maximal_spectral_gap_stieltjesWigertBase`.
+  `maximal_spectral_gap_of_sIndeterminate`, `stieltjesWigertSeq`,
+  `stieltjesWigertSeq_sIndeterminate`, `exists_maximal_spectral_gap_stieltjesWigert`,
+  `stieltjesWigertBaseSeq`, `stieltjesWigertBaseSeq_sIndeterminate`,
+  `exists_maximal_spectral_gap_stieltjesWigertBase`.
 
 ## Formalization Notes
 - `main.tex:1057-1060`: `literalAdmissibleG0Set 1 twoPointAlpha = ∅` (`0 ∉ I_lit(a)`); S-fraction
-  equivalence (`admissibleG0Set`) repairs `I(a) = [0, g₀^max]`.
-- `main.tex:1094`: `g₃ = -g₀ / (3(1 - 2 g₀))` fails `1 + g₂ + g₃ = 4/3` (`5/3 ≠ 4/3`); the sharp
-  identity is `g₃ = -g₀ / (1 - 2 g₀)`.
+  equivalence (`admissibleG0Set`) repairs `I(a) = [0, g₀^max]`, and `a 0 ≠ 0` is required for
+  uniqueness (`admissibleG0Set ξ 0 = ∅` for `ξ > 0`).
+- `main.tex:1094` (eq. `(22c)`): `g₃ = -g₀ / (3(1 - 2 g₀))` fails `1 + g₂ + g₃ = 4/3`
+  (`5/3 ≠ 4/3`); the sharp identity is `g₃ = -g₀ / (1 - 2 g₀)`.
 -/
 
 public section
@@ -100,6 +106,19 @@ theorem zero_mem_admissibleG0Set {ξ : ℝ} (hξ : 0 < ξ) {a α : ℕ → ℝ} 
   have heq := (eq_of_sFraction_repr_eq ha0 (isStandardSFrac_toStandardSFrac _) hα ha_std).2
   exact mem_admissibleG0Set_iff.mpr ⟨le_rfl, g, hg0, hg,
     (sFraction_toStandardSFrac _).symm.trans (congrArg sFraction heq)⟩
+
+/-- Necessity of `a 0 ≠ 0` in Remark 2: for `a = 0` and `α = 0`, `mk a = C (a 0) * sFraction α`
+holds trivially, yet `admissibleG0Set ξ 0 = ∅` whenever `0 < ξ`. -/
+theorem admissibleG0Set_zero_eq_empty {ξ : ℝ} (hξ : 0 < ξ) : admissibleG0Set ξ 0 = ∅ := by
+  ext g0
+  simp only [mem_admissibleG0Set_iff, Set.mem_empty_iff_false, iff_false]
+  rintro ⟨_, g, _, hg, hs⟩
+  have h1 := congrArg (coeff 1) hs
+  rw [coeff_one_sFraction, coeff_one_sFraction, show (0 : ℕ) = 2 * 0 by rfl,
+    sokalWalradAlphaCoeff_two_mul, Pi.zero_apply] at h1
+  have := hg 0
+  have := hg 1
+  nlinarith
 
 /-- Under the hypotheses of Remark 2 (`ξ > 0`, `a 0 ≠ 0`), `0 < α 0`. -/
 theorem alpha0_pos_of_isXiStieltjesMomentSeq {ξ : ℝ} (hξ : 0 < ξ) {a α : ℕ → ℝ}
@@ -349,9 +368,10 @@ theorem exists_sSup_admissibleG0Set_ge_arbitrary {ξ : ℝ} (hξ : 0 < ξ) (g : 
   exact ⟨ha, isStandardSFrac_toStandardSFrac _, hmk, hg0_mem,
     le_csSup (bddAbove_admissibleG0Set hξ α) hg0_mem⟩
 
-/-! ### 2. Explicit two-point example with `g₀^max = 0` and Case-1 errata witnesses -/
+/-! ### 2. Explicit two-point example with `g₀^max = 0` and statement-discrepancy witnesses -/
 
 /-- Explicit two-point `1`-Stieltjes moment sequence `a_n = (1 + 2^n) / 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoPointSeq (n : ℕ) : ℝ := (1 + (2 : ℝ) ^ n) / 2
 
 /-- Definitional unfolding of `twoPointSeq`. -/
@@ -362,6 +382,7 @@ theorem twoPointSeq_def : twoPointSeq = fun n ↦ (1 + (2 : ℝ) ^ n) / 2 := by 
     twoPointSeq n = (1 + (2 : ℝ) ^ n) / 2 := by rfl
 
 /-- Rescaled two-point sequence `ξ^n * (1 + 2^n) / 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoPointScaledSeq (ξ : ℝ) (n : ℕ) : ℝ := ξ ^ n * twoPointSeq n
 
 /-- Definitional unfolding of `twoPointScaledSeq`. -/
@@ -373,6 +394,7 @@ theorem twoPointScaledSeq_def (ξ : ℝ) :
     twoPointScaledSeq ξ n = ξ ^ n * twoPointSeq n := by rfl
 
 /-- Standard S-fraction coefficients `[3/2, 1/6, 4/3, 0, 0, ...]` of `twoPointSeq`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoPointAlpha : ℕ → ℝ
   | 0 => 3 / 2 | 1 => 1 / 6 | 2 => 4 / 3 | _ => 0
 
@@ -394,6 +416,7 @@ theorem twoPointAlpha_def : twoPointAlpha = fun k ↦ match k with
 @[simp, grind =] theorem twoPointAlpha_add_three (k : ℕ) : twoPointAlpha (k + 3) = 0 := by rfl
 
 /-- Rescaled standard S-fraction coefficients `ξ * twoPointAlpha k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoPointScaledAlpha (ξ : ℝ) (k : ℕ) : ℝ := ξ * twoPointAlpha k
 
 /-- Definitional unfolding of `twoPointScaledAlpha`. -/
@@ -596,8 +619,8 @@ theorem sSup_admissibleG0Set_twoPointScaledAlpha {ξ : ℝ} (hξ : 0 < ξ) :
     sSup (admissibleG0Set ξ (twoPointScaledAlpha ξ)) = 0 := by
   rw [admissibleG0Set_twoPointScaledAlpha_eq_singleton_zero hξ, csSup_singleton]
 
-/-- **Case-1 erratum witness (`main.tex:1057-1060`)**: pointwise coefficient matching
-`literalAdmissibleG0Set 1 twoPointAlpha` is empty. -/
+/-- **Terminating S-fraction discrepancy witness (`main.tex:1057-1060`)**: pointwise coefficient
+matching `literalAdmissibleG0Set 1 twoPointAlpha` is empty. -/
 theorem literalAdmissibleG0Set_twoPointAlpha_eq_empty :
     literalAdmissibleG0Set 1 twoPointAlpha = ∅ := by
   ext g0; simp only [mem_literalAdmissibleG0Set_iff, Set.mem_empty_iff_false, iff_false]
@@ -610,9 +633,9 @@ theorem zero_not_mem_literalAdmissibleG0Set_twoPointAlpha :
     0 ∉ literalAdmissibleG0Set 1 twoPointAlpha := by
   rw [literalAdmissibleG0Set_twoPointAlpha_eq_empty]; simp
 
-/-- **Case-1 erratum witness (`main.tex:1094`)**: at `g0 = 1/4`, the paper's uncancelled formula
-`g3_paper = -g0 / (3(1 - 2 g0))` fails `1 * (1 + g2) + g3 = 4/3` (`5/3 ≠ 4/3`), whereas the
-sharp formula `g3_sharp = -g0 / (1 - 2 g0)` holds. -/
+/-- **Uncancelled denominator factor witness (`main.tex:1094`, eq. `(22c)`)**: at `g0 = 1/4`,
+the source formula `g3_paper = -g0 / (3(1 - 2 g0))` fails `1 * (1 + g2) + g3 = 4/3`
+(`5/3 ≠ 4/3`), whereas the sharp formula `g3_sharp = -g0 / (1 - 2 g0)` holds. -/
 theorem twoPointSeq_g3_paper_formula_ne :
     let g0 : ℝ := 1 / 4
     let g2 : ℝ := (1 + g0) / (3 * (1 - 2 * g0))
@@ -664,6 +687,7 @@ theorem maximal_spectral_gap_of_sIndeterminate {a : ℕ → ℝ} {ρ₁ ρ₂ : 
 
 /-- Stieltjes–Wigert base sequence `a_n = exp(-n/2) * exp(n^2/2) = (e^{-1})^{-n(n-1)/2}`
 (`q = e^{-1}` in `main.tex:1222-1225`). -/
+@[nolint defsWithUnderscore]
 noncomputable def stieltjesWigertBaseSeq (n : ℕ) : ℝ :=
   Real.exp (-((n : ℝ) / 2)) * Real.exp ((n : ℝ) ^ 2 / 2)
 
@@ -742,6 +766,257 @@ theorem exists_maximal_spectral_gap_stieltjesWigertBase :
         (∀ μ : Measure ℝ, RepresentsStieltjesMoment μ stieltjesWigertBaseSeq →
           sInf μ.support = ξstar → μ = μstar) := by
   obtain ⟨ρ₁, ρ₂, hρ₁, hρ₂, hne⟩ := stieltjesWigertBaseSeq_sIndeterminate
+  exact maximal_spectral_gap_of_sIndeterminate hρ₁ hρ₂ hne
+
+/-- Stieltjes–Wigert sequence `a_n = q ^ (-n(n-1)/2)` for arbitrary `q ∈ (0, 1)`
+(`main.tex:1222-1225`). -/
+@[nolint defsWithUnderscore]
+noncomputable def stieltjesWigertSeq (q : ℝ) (n : ℕ) : ℝ :=
+  q ^ (-(((n * (n - 1) / 2 : ℕ) : ℤ)))
+
+/-- Definitional unfolding of `stieltjesWigertSeq`. -/
+theorem stieltjesWigertSeq_def (q : ℝ) :
+    stieltjesWigertSeq q = fun n : ℕ ↦ q ^ (-(((n * (n - 1) / 2 : ℕ) : ℤ))) := by rfl
+
+/-- Pointwise evaluation of `stieltjesWigertSeq`. -/
+@[simp, grind =] theorem stieltjesWigertSeq_apply (q : ℝ) (n : ℕ) :
+    stieltjesWigertSeq q n = q ^ (-(((n * (n - 1) / 2 : ℕ) : ℤ))) := by rfl
+
+/-- Identification of `stieltjesWigertSeq (exp (-1))` with `stieltjesWigertBaseSeq`. -/
+theorem stieltjesWigertSeq_exp_neg_one :
+    stieltjesWigertSeq (Real.exp (-1 : ℝ)) = stieltjesWigertBaseSeq := by
+  funext n
+  exact (stieltjesWigertBaseSeq_eq_pow n).symm
+
+private lemma integral_exp_mul_sin_div_gaussianReal (σ : ℝ) (hσ : σ ≠ 0) (n : ℕ) :
+    ∫ y : ℝ, Real.exp ((n : ℝ) * σ * y) * Real.sin (2 * Real.pi * y / σ)
+      ∂ProbabilityTheory.gaussianReal 0 1 = 0 := by
+  let z : ℂ := ((n : ℝ) * σ : ℝ) + ((2 * Real.pi / σ : ℝ) : ℂ) * Complex.I
+  have hzint : Integrable (fun y : ℝ ↦ Complex.exp (z * y))
+      (ProbabilityTheory.gaussianReal 0 1) := by
+    apply ProbabilityTheory.integrable_cexp_mul_of_re_mem_integrableExpSet
+      measurable_id.aemeasurable
+    simp [z]
+  calc
+    _ = ∫ y : ℝ, (Complex.exp (z * y)).im ∂ProbabilityTheory.gaussianReal 0 1 := by
+      congr with y
+      rw [Complex.exp_im]
+      simp only [z, Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re,
+        Complex.I_im, mul_zero, sub_zero, Complex.add_im, Complex.ofReal_im, zero_add,
+        Complex.mul_im, zero_mul, add_zero]
+      congr 2
+      ring
+    _ = (∫ y : ℝ, Complex.exp (z * y) ∂ProbabilityTheory.gaussianReal 0 1).im :=
+      integral_im hzint
+    _ = (ProbabilityTheory.complexMGF id (ProbabilityTheory.gaussianReal 0 1) z).im := rfl
+    _ = (Complex.exp (z * 0 + (1 : ℂ) * z ^ 2 / 2)).im := by
+      convert congrArg Complex.im
+        (ProbabilityTheory.complexMGF_id_gaussianReal (μ := 0) (v := 1) z) using 1
+      norm_num
+    _ = 0 := by
+      rw [Complex.exp_im]
+      have him : ((n : ℝ) * σ) * (2 * Real.pi / σ) = (2 * Real.pi : ℝ) * (n : ℝ) := by
+        field_simp [hσ]
+      have harg : z * 0 + (1 : ℂ) * z ^ 2 / 2 =
+          ((((n : ℝ) * σ) ^ 2 - (2 * Real.pi / σ) ^ 2) / 2 : ℝ) +
+            ((2 * Real.pi * (n : ℝ) : ℝ) : ℂ) * Complex.I := by
+        apply Complex.ext
+        · simp [z, pow_two]
+        · have hzre : z.re = (n : ℝ) * σ := by simp [z]
+          have hzim : z.im = 2 * Real.pi / σ := by simp [z]
+          have hlhs : (z * 0 + (1 : ℂ) * z ^ 2 / 2).im = (n : ℝ) * σ * (2 * Real.pi / σ) := by
+            rw [show z * 0 + (1 : ℂ) * z ^ 2 / 2 = z ^ 2 / 2 by ring,
+              Complex.div_ofNat_im, pow_two, Complex.mul_im, hzre, hzim]
+            ring
+          rw [hlhs, him]
+          simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+            Complex.I_im, Complex.I_re, mul_one, mul_zero, zero_add, add_zero]
+      rw [harg]
+      simp only [Complex.add_im, Complex.ofReal_im, Complex.mul_im, Complex.ofReal_re,
+        Complex.I_im, Complex.I_re, mul_one, mul_zero, zero_add, add_zero]
+      have hsin : Real.sin (2 * Real.pi * (n : ℝ)) = 0 := by
+        convert Real.sin_nat_mul_pi (2 * n) using 2
+        push_cast; ring
+      rw [hsin, mul_zero]
+
+/-- For every `q ∈ (0, 1)`, Stieltjes's moment sequence `a_n = q ^ (-n(n-1)/2)`
+(`main.tex:1222-1225`) is S-indeterminate. -/
+theorem stieltjesWigertSeq_sIndeterminate {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
+    ∃ ρ₁ ρ₂ : Measure ℝ,
+      RepresentsStieltjesMoment ρ₁ (stieltjesWigertSeq q) ∧
+      RepresentsStieltjesMoment ρ₂ (stieltjesWigertSeq q) ∧ ρ₁ ≠ ρ₂ := by
+  let v : ℝ := -Real.log q
+  have hv : 0 < v := neg_pos.mpr (Real.log_neg hq0 hq1)
+  let σ : ℝ := Real.sqrt v
+  have hσ : 0 < σ := Real.sqrt_pos.mpr hv
+  have hσ_sq : σ ^ 2 = v := Real.sq_sqrt hv.le
+  let osc : ℝ → ℝ := fun y ↦ Real.sin (2 * Real.pi * y / σ)
+  let φ : ℝ → ℝ := fun y ↦ Real.exp (σ * y - v / 2)
+  have hosc_meas : Measurable osc := by fun_prop
+  have hφ_meas : Measurable φ := by fun_prop
+  have hosc_abs : ∀ y, |osc y| ≤ 1 := fun y ↦ Real.abs_sin_le_one _
+  let μ : ℝ → Measure ℝ := fun ε ↦
+    (ProbabilityTheory.gaussianReal 0 1).withDensity fun y ↦ ENNReal.ofReal (1 + ε * osc y)
+  have hrep : ∀ ε : ℝ, |ε| ≤ 1 →
+      RepresentsStieltjesMoment ((μ ε).map φ) (stieltjesWigertSeq q) := fun ε hε ↦ by
+    have hw_abs : ∀ y, |ε * osc y| ≤ 1 := fun y ↦ by
+      rw [abs_mul]
+      exact (mul_le_mul hε (hosc_abs y) (abs_nonneg _) zero_le_one).trans (by norm_num)
+    have hw_nn : ∀ y, 0 ≤ 1 + ε * osc y := fun y ↦ by linarith [(abs_le.mp (hw_abs y)).1]
+    have hw_le : ∀ y, 1 + ε * osc y ≤ 2 := fun y ↦ by linarith [(abs_le.mp (hw_abs y)).2]
+    have hw_meas : Measurable (fun y : ℝ ↦ 1 + ε * osc y) := by fun_prop
+    have hμ_fin : IsFiniteMeasure (μ ε) := ⟨by
+      rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+      calc
+        ∫⁻ y, ENNReal.ofReal (1 + ε * osc y) ∂ProbabilityTheory.gaussianReal 0 1
+          ≤ ∫⁻ _, (2 : ENNReal) ∂ProbabilityTheory.gaussianReal 0 1 :=
+            lintegral_mono fun y ↦ by simpa using ENNReal.ofReal_le_ofReal (hw_le y)
+        _ = 2 := by simp
+        _ < ⊤ := by simp⟩
+    have hmap_fin : IsFiniteMeasure ((μ ε).map φ) := ⟨by
+      rw [Measure.map_apply hφ_meas MeasurableSet.univ, Set.preimage_univ]
+      exact measure_lt_top (μ ε) Set.univ⟩
+    refine ⟨hmap_fin, ?_, fun m ↦ ?_⟩
+    · rw [Measure.map_apply hφ_meas measurableSet_Iio]
+      have hpre : φ ⁻¹' Set.Iio 0 = ∅ := by
+        ext y; simp [φ, not_lt.mpr (Real.exp_pos _).le]
+      rw [hpre, measure_empty]
+    · have hexp_int : ∀ a : ℝ,
+          Integrable (fun y : ℝ ↦ Real.exp (a * y)) (ProbabilityTheory.gaussianReal 0 1) :=
+        fun a ↦ by
+          have ha : a ∈ ProbabilityTheory.integrableExpSet (fun y : ℝ ↦ y)
+              (ProbabilityTheory.gaussianReal 0 1) := by simp
+          exact ha
+      have hφ_eq : ∀ y : ℝ, φ y ^ m =
+          Real.exp (-((m : ℝ) * v / 2)) * Real.exp ((m : ℝ) * σ * y) := fun y ↦ by
+        simp only [φ, ← Real.exp_nat_mul, ← Real.exp_add]; congr 1; ring
+      have hφ_g_int : Integrable (fun y : ℝ ↦ φ y ^ m)
+          (ProbabilityTheory.gaussianReal 0 1) := by
+        simp_rw [hφ_eq]; exact (hexp_int ((m : ℝ) * σ)).const_mul _
+      have hφ_μ_int : Integrable (fun y : ℝ ↦ φ y ^ m) (μ ε) := by
+        dsimp only [μ]
+        rw [integrable_withDensity_ofReal_iff hw_meas.aemeasurable (ae_of_all _ hw_nn)]
+        refine hφ_g_int.bdd_smul 2 hw_meas.aestronglyMeasurable (ae_of_all _ fun y ↦ ?_)
+        rw [Real.norm_eq_abs, abs_of_nonneg (hw_nn y)]
+        exact hw_le y
+      refine ⟨(integrable_map_measure (by fun_prop) hφ_meas.aemeasurable).mpr hφ_μ_int, ?_⟩
+      rw [integral_map hφ_meas.aemeasurable (by fun_prop)]
+      dsimp only [μ]
+      rw [integral_withDensity_ofReal hw_meas.aemeasurable (ae_of_all _ hw_nn) (fun y ↦ φ y ^ m)]
+      have hosc_int : Integrable (fun y : ℝ ↦ Real.exp ((m : ℝ) * σ * y) * osc y)
+          (ProbabilityTheory.gaussianReal 0 1) :=
+        (hexp_int ((m : ℝ) * σ)).mul_bdd hosc_meas.aestronglyMeasurable (ae_of_all _ hosc_abs)
+      have hprod_eq :
+          (fun y : ℝ ↦ (1 + ε * osc y) • φ y ^ m) =
+            fun y : ℝ ↦ Real.exp (-((m : ℝ) * v / 2)) *
+              (Real.exp ((m : ℝ) * σ * y) + ε * (Real.exp ((m : ℝ) * σ * y) * osc y)) := by
+        funext y; simp only [smul_eq_mul, hφ_eq y]; ring
+      rw [hprod_eq, integral_const_mul,
+        integral_add (hexp_int ((m : ℝ) * σ)) (hosc_int.const_mul ε),
+        integral_const_mul, integral_exp_mul_sin_div_gaussianReal σ hσ.ne' m, mul_zero, add_zero,
+        gaussian_exp_integral ((m : ℝ) * σ)]
+      have hreal : ((m * (m - 1) / 2 : ℕ) : ℝ) = ((m : ℝ) ^ 2 - (m : ℝ)) / 2 := by
+        cases m with
+        | zero => norm_num
+        | succ k =>
+          have hdvd : 2 ∣ (k + 1) * k := by
+            rcases Nat.even_or_odd k with ⟨j, rfl⟩ | ⟨j, rfl⟩ <;>
+              [exact ⟨(2 * j + 1) * j, by ring⟩; exact ⟨(j + 1) * (2 * j + 1), by ring⟩]
+          have hcast : 2 * (((k + 1) * k / 2 : ℕ) : ℝ) = (((k + 1) * k : ℕ) : ℝ) := by
+            exact_mod_cast Nat.mul_div_cancel' hdvd
+          simp only [Nat.succ_sub_one, Nat.cast_mul, Nat.cast_add, Nat.cast_one] at hcast ⊢
+          linarith [show (((k : ℝ) + 1) ^ 2 - ((k : ℝ) + 1)) = ((k : ℝ) + 1) * (k : ℝ) by ring]
+      rw [← Real.exp_add, stieltjesWigertSeq_apply, zpow_neg, zpow_natCast,
+        ← Real.exp_log hq0, ← Real.exp_nat_mul, ← Real.exp_neg, hreal]
+      congr 1
+      have hσ2 : ((m : ℝ) * σ) ^ 2 / 2 = (m : ℝ) ^ 2 * v / 2 := by
+        rw [mul_pow, hσ_sq]
+      rw [hσ2]
+      dsimp only [v]
+      ring
+  refine ⟨(μ 0).map φ, (μ 1).map φ, hrep 0 (by norm_num), hrep 1 (by norm_num), fun heq ↦ ?_⟩
+  let ψ : ℝ → ℝ := fun x ↦ Real.sin (2 * Real.pi * (Real.log x + v / 2) / v)
+  have hψ_meas : Measurable ψ := by fun_prop
+  have hψφ : ∀ y : ℝ, ψ (φ y) = osc y := fun y ↦ by
+    simp only [ψ, φ, osc, Real.log_exp, sub_add_cancel]
+    congr 1
+    rw [← hσ_sq]
+    field_simp [hσ.ne']
+  have hint_eq := congrArg (fun M : Measure ℝ ↦ ∫ x : ℝ, ψ x ∂M) heq
+  rw [integral_map hφ_meas.aemeasurable hψ_meas.aestronglyMeasurable,
+    integral_map hφ_meas.aemeasurable hψ_meas.aestronglyMeasurable] at hint_eq
+  simp_rw [hψφ] at hint_eq
+  have hw0 : ∀ y, 0 ≤ 1 + (0 : ℝ) * osc y := fun _ ↦ by norm_num
+  have hw1 : ∀ y, 0 ≤ 1 + (1 : ℝ) * osc y := fun y ↦ by
+    linarith [(abs_le.mp (hosc_abs y)).1]
+  have hw0_meas : Measurable (fun y : ℝ ↦ 1 + (0 : ℝ) * osc y) := by fun_prop
+  have hw1_meas : Measurable (fun y : ℝ ↦ 1 + (1 : ℝ) * osc y) := by fun_prop
+  have h0_val : ∫ y : ℝ, osc y ∂μ 0 = 0 := by
+    dsimp only [μ]
+    rw [integral_withDensity_ofReal hw0_meas.aemeasurable (ae_of_all _ hw0)]
+    have hsimp : (fun y : ℝ ↦ (1 + (0 : ℝ) * osc y) • osc y) = osc := by
+      funext y; simp
+    rw [hsimp]
+    simpa [osc] using integral_exp_mul_sin_div_gaussianReal σ hσ.ne' 0
+  have h1_val : ∫ y : ℝ, osc y ∂μ 1 =
+      ∫ y : ℝ, osc y ^ 2 ∂ProbabilityTheory.gaussianReal 0 1 := by
+    dsimp only [μ]
+    rw [integral_withDensity_ofReal hw1_meas.aemeasurable (ae_of_all _ hw1)]
+    have hadd : (fun y : ℝ ↦ (1 + (1 : ℝ) * osc y) • osc y) =
+        fun y : ℝ ↦ osc y + osc y ^ 2 := by
+      funext y; simp only [smul_eq_mul]; ring
+    have hosc_g : Integrable osc (ProbabilityTheory.gaussianReal 0 1) :=
+      (integrable_const (1 : ℝ)).mono' hosc_meas.aestronglyMeasurable
+        (ae_of_all _ fun y ↦ by simpa using hosc_abs y)
+    have hsq_g : Integrable (fun y : ℝ ↦ osc y ^ 2) (ProbabilityTheory.gaussianReal 0 1) :=
+      (integrable_const (1 : ℝ)).mono' (by fun_prop) (ae_of_all _ fun y ↦ by
+        rw [Real.norm_eq_abs, abs_sq]
+        simpa only [sq_abs, one_pow] using (sq_le_sq₀ (abs_nonneg _) zero_le_one).2 (hosc_abs y))
+    rw [hadd, integral_add hosc_g hsq_g]
+    have hmean : ∫ y : ℝ, osc y ∂ProbabilityTheory.gaussianReal 0 1 = 0 := by
+      simpa [osc] using integral_exp_mul_sin_div_gaussianReal σ hσ.ne' 0
+    rw [hmean, zero_add]
+  have hsq_pos : 0 < ∫ y : ℝ, osc y ^ 2 ∂ProbabilityTheory.gaussianReal 0 1 := by
+    have hconst : Integrable (fun _ : ℝ ↦ (1 : ℝ)) (ProbabilityTheory.gaussianReal 0 1) :=
+      integrable_const 1
+    have hcos : Integrable (fun y : ℝ ↦ Real.cos ((4 * Real.pi / σ) * y))
+        (ProbabilityTheory.gaussianReal 0 1) :=
+      hconst.mono' (by fun_prop) (ae_of_all _ fun y ↦ by
+        simpa only [Real.norm_eq_abs, mul_one] using
+          Real.abs_cos_le_one ((4 * Real.pi / σ) * y))
+    have hsq_eq : (fun y : ℝ ↦ osc y ^ 2) =
+        fun y : ℝ ↦ (1 - Real.cos ((4 * Real.pi / σ) * y)) / 2 := by
+      funext y
+      have hangle : (4 * Real.pi / σ) * y = 2 * (2 * Real.pi * y / σ) := by ring
+      rw [hangle, Real.cos_two_mul_eq_one_sub]
+      dsimp only [osc]
+      ring
+    rw [hsq_eq, integral_div, integral_sub hconst hcos, integral_const,
+      integral_cos_gaussianReal (4 * Real.pi / σ)]
+    have hsq4 : 0 < (4 * Real.pi / σ) ^ 2 := sq_pos_of_pos (by positivity)
+    have hexp : Real.exp (-((4 * Real.pi / σ) ^ 2) / 2) < 1 :=
+      Real.exp_lt_one_iff.mpr (by linarith)
+    simp only [Measure.real, measure_univ, ENNReal.toReal_one, one_smul]
+    linarith
+  linarith
+
+/-- Maximal positive spectral gap `ξ^* > 0` and unique extremal representing measure for
+Stieltjes's moment sequence `a_n = q ^ (-n(n-1)/2)` for any `q ∈ (0, 1)` (`main.tex:1222-1225`).
+-/
+theorem exists_maximal_spectral_gap_stieltjesWigert {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) :
+    let Ξ : Set ℝ := {ξ : ℝ | ∃ μ : Measure ℝ,
+      RepresentsStieltjesMoment μ (stieltjesWigertSeq q) ∧ μ (Set.Iio ξ) = 0}
+    let ξstar : ℝ := sSup Ξ
+    0 < ξstar ∧ IsXiStieltjesMomentSeq ξstar (stieltjesWigertSeq q) ∧
+      ∃ μstar : Measure ℝ, RepresentsXiStieltjesMoment ξstar μstar (stieltjesWigertSeq q) ∧
+        μstar.support ⊆ Set.Ici ξstar ∧ sInf μstar.support = ξstar ∧
+        (∀ μ : Measure ℝ, RepresentsXiStieltjesMoment ξstar μ (stieltjesWigertSeq q) →
+          μ = μstar) ∧
+        (∀ μ : Measure ℝ, RepresentsStieltjesMoment μ (stieltjesWigertSeq q) →
+          sInf μ.support ≤ ξstar) ∧
+        (∀ μ : Measure ℝ, RepresentsStieltjesMoment μ (stieltjesWigertSeq q) →
+          sInf μ.support = ξstar → μ = μstar) := by
+  obtain ⟨ρ₁, ρ₂, hρ₁, hρ₂, hne⟩ := stieltjesWigertSeq_sIndeterminate hq0 hq1
   exact maximal_spectral_gap_of_sIndeterminate hρ₁ hρ₂ hne
 
 end Papers.arxiv_2404_12131

@@ -18,9 +18,9 @@ import TauCeti.Topology.ConnectedComponents
 /-!
 # General Properties of Hyperspaces of Non-$n$-Cut Sets
 
-Formalizes `\label{contentions}`, and `\label{ccnncn}` of `arXiv:2403.15595v1` under
-standard Lean axioms. Note: `\label{colocalclosed}` (and item 5 of `\label{ccnncn}`) assumes
-`[T2Space X]` so compact $A \in 2^X$ is closed and ambient/subspace interiors agree on $A^c$.
+Formalizes Theorem 3.1 and Corollary 3.15 of `arXiv:2403.15595v1` under standard Lean
+axioms. Note: Theorem 3.6 (and item 5 of Corollary 3.15) assumes `[T2Space X]` so compact
+$A \in 2^X$ is closed and ambient/subspace interiors agree on $A^c$.
 -/
 
 public section
@@ -55,7 +55,7 @@ lemma restrictNonemptyCompacts_coe_eq_univ_iff {A : NonemptyCompacts X} {K : Set
 
 /-- When `K ⊆ (A : Set X)ᶜ`, `(restrictNonemptyCompacts A K)ᶜ` in `↥((A : Set X) ∪ K)` is
 homeomorphic to `K`. -/
-def compl_coe_restrictNonemptyCompacts_homeomorph {A : NonemptyCompacts X} {K : Set X}
+def complCoeRestrictNonemptyCompactsHomeomorph {A : NonemptyCompacts X} {K : Set X}
     (hK : K ⊆ (A : Set X)ᶜ) :
     ↥((restrictNonemptyCompacts A K : Set ↥((A : Set X) ∪ K))ᶜ) ≃ₜ K where
   toFun x := ⟨x.1.1, x.1.2.resolve_left fun hxA ↦ x.2 (mem_restrictNonemptyCompacts_iff.mpr hxA)⟩
@@ -65,13 +65,13 @@ def compl_coe_restrictNonemptyCompacts_homeomorph {A : NonemptyCompacts X} {K : 
   continuous_toFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
   continuous_invFun := (continuous_subtype_val.subtype_mk _).subtype_mk _
 
-@[simp, grind =] lemma compl_coe_restrictNonemptyCompacts_homeomorph_apply
+@[simp, grind =] lemma complCoeRestrictNonemptyCompactsHomeomorph_apply
     {A : NonemptyCompacts X} {K : Set X} (hK : K ⊆ (A : Set X)ᶜ)
     (x : ↥((restrictNonemptyCompacts A K : Set ↥((A : Set X) ∪ K))ᶜ)) :
-    (compl_coe_restrictNonemptyCompacts_homeomorph hK x : X) = (x : X) := by rfl
-@[simp, grind =] lemma compl_coe_restrictNonemptyCompacts_homeomorph_symm_apply
+    (complCoeRestrictNonemptyCompactsHomeomorph hK x : X) = (x : X) := by rfl
+@[simp, grind =] lemma complCoeRestrictNonemptyCompactsHomeomorph_symm_apply
     {A : NonemptyCompacts X} {K : Set X} (hK : K ⊆ (A : Set X)ᶜ) (k : K) :
-    (((compl_coe_restrictNonemptyCompacts_homeomorph hK).symm k :
+    (((complCoeRestrictNonemptyCompactsHomeomorph hK).symm k :
       ↥((restrictNonemptyCompacts A K : Set ↥((A : Set X) ∪ K))ᶜ)) : X) = (k : X) := by rfl
 
 /-- Connectivity degree predicate associated to a `NonCutFamily`. -/
@@ -114,13 +114,13 @@ theorem restrictNonemptyCompacts_mem_nonCutHyperspace_iff (H : NonCutFamily)
     restrictNonemptyCompacts A K ∈ nonCutHyperspace ↥((A : Set X) ∪ K) H m ↔ H.IsDeg K m := by
   rw [mem_nonCutHyperspace_iff, restrictNonemptyCompacts_coe_eq_univ_iff,
     or_iff_right (fun hKA ↦ let ⟨k, hk⟩ := hKne; hK hk (hKA hk))]
-  exact H.isDeg_congr (compl_coe_restrictNonemptyCompacts_homeomorph hK)
+  exact H.isDeg_congr (complCoeRestrictNonemptyCompactsHomeomorph hK)
 theorem restrictNonemptyCompacts_mem_nonCutHyperspace_one_iff (H : NonCutFamily)
     {A : NonemptyCompacts X} {K : Set X} (hK : K ⊆ (A : Set X)ᶜ) (hKne : K.Nonempty) :
     restrictNonemptyCompacts A K ∈ nonCutHyperspace ↥((A : Set X) ∪ K) H 1 ↔ H.IsDeg K 1 :=
   restrictNonemptyCompacts_mem_nonCutHyperspace_iff H hK hKne
 
-/-- Monotonicity of `nonCutHyperspace X H n` in `n` (`\label{contentions}` part 1). -/
+/-- Monotonicity of `nonCutHyperspace X H n` in `n` (Theorem 3.1 part 1). -/
 theorem nonCutHyperspace_mono (H : NonCutFamily) (hmn : m ≤ n) :
     nonCutHyperspace X H m ⊆ nonCutHyperspace X H n := by
   intro A hA; rw [mem_nonCutHyperspace_iff] at hA ⊢; refine hA.imp id ?_
@@ -152,7 +152,7 @@ theorem nbStarHyperspace_subset_nbHyperspace_succ :
   fun _ hA ↦ mem_nbHyperspace_iff.mpr
     ((mem_nbStarHyperspace_iff.mp hA).imp id IsDegQ4.isDegQ3_succ)
 
-/-- Main linear chain of hyperspace inclusions (`\label{contentions}` part 2). -/
+/-- Main linear chain of hyperspace inclusions (Theorem 3.1 part 2). -/
 theorem contentions_chain (n : ℕ) :
     ccHyperspace X n ⊆ nwcHyperspace X n ∧ nwcHyperspace X n ⊆ nbHyperspace X n ∧
     nbHyperspace X n ⊆ nbStarHyperspace X n ∧ nbStarHyperspace X n ⊆ shoreHyperspace X n ∧
@@ -161,7 +161,7 @@ theorem contentions_chain (n : ℕ) :
     nbHyperspace_subset_nbStarHyperspace, nbStarHyperspace_subset_shoreHyperspace,
     shoreHyperspace_subset_nscHyperspace, nscHyperspace_subset_ncHyperspace⟩
 
-/-- Combined statement of all four hyperspace containment relations in `\label{contentions}`. -/
+/-- Combined statement of all four hyperspace containment relations in Theorem 3.1. -/
 theorem contentions (n : ℕ) :
     (∀ H : NonCutFamily, nonCutHyperspace X H n ⊆ nonCutHyperspace X H (n + 1)) ∧
     (ccHyperspace X n ⊆ nwcHyperspace X n ∧ nwcHyperspace X n ⊆ nbHyperspace X n ∧
@@ -284,7 +284,7 @@ theorem isDegQ1_one_of_connectedSpace [ConnectedSpace Y] {n : ℕ} (h : IsDegQ1 
   exact isDegQ1_iff.mpr ⟨{b₀}, singleton_nonempty b₀, finite_singleton b₀, (ncard_singleton b₀).le,
     fun y ↦ let ⟨D, hD, hb, hy⟩ := hXb₀.symm ▸ mem_univ y; ⟨D, hD, hy, ⟨b₀, rfl, hb⟩⟩⟩
 
-/-- Lemma `\label{lemaCCn}`: if $A \in CC_n(X)$ and $X \setminus A$ is connected, then
+/-- Lemma 3.7: if $A \in CC_n(X)$ and $X \setminus A$ is connected, then
 $A \in CC_1(X)$. -/
 theorem lemaCCn {A : NonemptyCompacts X} {n : ℕ} (hA : A ∈ ccHyperspace X n)
     (hconn : IsConnected (A : Set X)ᶜ) : A ∈ ccHyperspace X 1 := by
@@ -312,14 +312,14 @@ theorem isDegQ1_connectedComponent {n : ℕ} (h : IsDegQ1 Y n) (y : Y) :
     mem_interior.mpr ⟨Subtype.val ⁻¹' interior D, preimage_mono interior_subset,
       isOpen_interior.preimage continuous_subtype_val, hzD⟩, ⟨⟨b, hDC hbD⟩, hbB, hbD⟩⟩
 
-/-- Component-wise $1$-$Q1$ conclusion of `\label{foreachcomp}`. -/
+/-- Component-wise $1$-$Q1$ conclusion of Theorem 3.11. -/
 theorem foreachcomp_isDegQ1 {A : NonemptyCompacts X} {n : ℕ} (hA : A ∈ ccHyperspace X n)
     {x : X} (hx : x ∈ (A : Set X)ᶜ) : IsDegQ1 (connectedComponentIn (A : Set X)ᶜ x) 1 :=
   (isDegQ1_congr (connectedComponentHomeomorphConnectedComponentIn hx)).mp <|
     isDegQ1_connectedComponent
       ((mem_ccHyperspace_iff.mp hA).resolve_left fun h ↦ by simp [h] at hx) ⟨x, hx⟩
 
-/-- Theorem `\label{foreachcomp}`: if $A \in CC_n(X)$ and $K$ is a component of $X \setminus A$,
+/-- Theorem 3.11: if $A \in CC_n(X)$ and $K$ is a component of $X \setminus A$,
 then $A \in CC_1(A \cup K)$. -/
 theorem foreachcomp {A : NonemptyCompacts X} {n : ℕ} (hA : A ∈ ccHyperspace X n)
     {x : X} (hx : x ∈ (A : Set X)ᶜ) :
@@ -631,7 +631,7 @@ private lemma isDeg_iff_forall_connectedComponent (H : NonCutFamily) {n : ℕ} (
       Subtype.connectedSpace isConnected_connectedComponent
     rw [Nat.cast_one, ENat.card_le_one_iff_subsingleton]; infer_instance
 
-/-- Theorem `\label{equivcomp}`: if $X \setminus A$ has exactly $n$ connected components, then
+/-- Theorem 3.13: if $X \setminus A$ has exactly $n$ connected components, then
 $A \in H_n(X)$ iff $A \in H_1(A \cup K)$ for every connected component $K$ of $X \setminus A$. -/
 theorem equivcomp (H : NonCutFamily) {A : NonemptyCompacts X} {n : ℕ}
     (hcard : ENat.card (ConnectedComponents ↥(A : Set X)ᶜ) = n) :
@@ -663,7 +663,7 @@ private lemma reduce_via_equivcomp {H : NonCutFamily} {A : NonemptyCompacts X} {
   nonCutHyperspace_mono H (ENat.toNat_le_of_le_natCast hcard) <| (equivcomp H
     (ENat.natCast_toNat (hcard.trans_lt (WithTop.coe_lt_top n)).ne_top).symm).mpr hcomp
 
-/-- Theorem `\label{nmenorquem}`: equality $CC_n(X) = H_n(X)$ for $n > 1$ propagates downward to
+/-- Theorem 3.8: equality $CC_n(X) = H_n(X)$ for $n > 1$ propagates downward to
 $CC_m(X) = H_m(X)$ for every $m < n$. -/
 theorem nmenorquem {H : NonCutFamily} {n : ℕ} (_hn : 1 < n)
     (hEq : ccHyperspace X n = nonCutHyperspace X H n) {m : ℕ} (hm : m < n) :
@@ -674,7 +674,7 @@ theorem nmenorquem {H : NonCutFamily} {n : ℕ} (_hn : 1 < n)
   exact reduce_via_equivcomp (mem_ncHyperspace_iff.mp (nonCutHyperspace_subset_ncHyperspace H m
     hAm)) fun x hx ↦ by intro K; rw [nonCutHyperspace_cc]; exact foreachcomp hAn hx
 
-/-- Theorem `\label{laultimaref}`: if $\bigcup_{n \ge 1} CC_n(X) = \bigcup_{n \ge 1} H_n(X)$,
+/-- Theorem 3.12: if $\bigcup_{n \ge 1} CC_n(X) = \bigcup_{n \ge 1} H_n(X)$,
 then $CC_1(X) = H_1(X)$. -/
 theorem laultimaref {H : NonCutFamily}
     (hEq : (⋃ (n : ℕ) (_ : 1 ≤ n), ccHyperspace X n) =
@@ -687,7 +687,7 @@ theorem laultimaref {H : NonCutFamily}
   exact reduce_via_equivcomp hNC fun x hx ↦ by
     intro K; rw [nonCutHyperspace_cc]; exact foreachcomp hAm hx
 
-/-- Theorem `\label{h1=cn1}`: in a compact space, $H_1(X) = NC_1(X)$ implies $H_n(X) = NC_n(X)$
+/-- Theorem 3.14: in a compact space, $H_1(X) = NC_1(X)$ implies $H_n(X) = NC_n(X)$
 for every $n \in \mathbb{N}$. -/
 theorem h1_eq_nc1 [CompactSpace X] {H : NonCutFamily}
     (h1 : nonCutHyperspace X H 1 = ncHyperspace X 1) :
@@ -733,7 +733,8 @@ theorem ccnncn_tfae_four [CompactSpace X] : List.TFAE
     (by simpa only [nonCutHyperspace_nc (X := X)] using h)
   tfae_finish
 
-/-- Fivefold equivalence `\label{ccnncn}` for $CC_n(X) = NC_n(X)$ in a compact Hausdorff space. -/
+/-- Fivefold equivalence (Corollary 3.15) for $CC_n(X) = NC_n(X)$ in a compact Hausdorff
+space. -/
 theorem ccnncn_tfae [CompactSpace X] [T2Space X] : List.TFAE
     [ ccHyperspace X 1 = ncHyperspace X 1, ∃ n : ℕ, 1 ≤ n ∧ ccHyperspace X n = ncHyperspace X n
     , ∀ n : ℕ, 1 ≤ n → ccHyperspace X n = ncHyperspace X n

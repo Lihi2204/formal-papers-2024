@@ -28,23 +28,23 @@ lemma under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2404.15362».pales_epsMonotoneOn_decomp`: Páles's `ε`-monotone function
+- `Papers.arxiv_2404_15362.pales_epsMonotoneOn_decomp`: Páles's `ε`-monotone function
   approximation on arbitrary `s : Set ℝ` (`main.tex:249`).
-- `Papers.«arxiv-2404.15362».thm3_epsMonotoneSeq_interp_and_approx`: Theorem 3 (`T3`), piecewise
+- `Papers.arxiv_2404_15362.thm3_epsMonotoneSeq_interp_and_approx`: Theorem 3 (`T3`), piecewise
   linear `ε`-monotone interpolation and monotone sequence approximation within `ε / 2`.
-- `Papers.«arxiv-2404.15362».prop6_cauchySeq_isEpsMonotoneSeq`: Proposition 6 (`P6`), every Cauchy
+- `Papers.arxiv_2404_15362.prop6_cauchySeq_isEpsMonotoneSeq`: Proposition 6 (`P6`), every Cauchy
   sequence is `ε`-monotone for some `ε ≥ 0`.
-- `Papers.«arxiv-2404.15362».cor33_cauchySeq_monotone_tendsto`: Corollary 33 (`C33`), monotone
+- `Papers.arxiv_2404_15362.cor33_cauchySeq_monotone_tendsto`: Corollary 33 (`C33`), monotone
   sequence sharing the limit of a real Cauchy sequence.
-- `Papers.«arxiv-2404.15362».thm15_convexSeq_iff_convexOn_interp`: Theorem 15 (`T15`),
+- `Papers.arxiv_2404_15362.thm15_convexSeq_iff_convexOn_interp`: Theorem 15 (`T15`),
   equivalence between convex sequences and convex functions on `[0, ∞)` via piecewise-linear
   interpolation.
-- `Papers.«arxiv-2404.15362».prop20000_add_isEpsConvexSeq`: Proposition 20000 (`P20000`), sum of
+- `Papers.arxiv_2404_15362.prop20000_add_isEpsConvexSeq`: Proposition 20000 (`P20000`), sum of
   a convex sequence and an `(ε / 2)`-Hölder sequence is `ε`-convex.
-- `Papers.«arxiv-2404.15362».thm9_epsConvexSeq_interp_and_decomp`: Theorem 9 (`T9`), `ε`-convex
+- `Papers.arxiv_2404_15362.thm9_epsConvexSeq_interp_and_decomp`: Theorem 9 (`T9`), `ε`-convex
   interpolation and decomposition of an `ε`-convex sequence into a convex sequence plus a
   Lipschitz sequence of modulus at most `ε`.
-- `Papers.«arxiv-2404.15362».thm9999_comp_convexSeq`: Theorem 9999 (`T9999`), composition of a
+- `Papers.arxiv_2404_15362.thm9999_comp_convexSeq`: Theorem 9999 (`T9999`), composition of a
   non-decreasing convex function on `[0, ∞)` with a non-decreasing non-negative convex sequence.
 
 ## Source correspondence
@@ -58,7 +58,7 @@ lemma under standard Lean axioms.
 - `T9999` (`main.tex:464`): `thm9999_comp_convexSeq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_15362
 

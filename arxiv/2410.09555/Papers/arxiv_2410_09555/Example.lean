@@ -12,7 +12,7 @@ module
 
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Data.List.Sort
-public import Mathlib.Data.Rat.Lemmas
+import Mathlib.Data.Rat.Lemmas
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -25,7 +25,7 @@ value-weighted ordering (`a_i / E[v_a]`, `b_i / E[v_b]`) over exact rational ari
 Verified under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_09555
 
@@ -48,7 +48,7 @@ structure TxBid where
 
 /-- Normalized bid `tx.value / expectedQueueValue tx.queue` under market value-weighted
 ordering. -/
-def marketValueWeightedBid (expectedQueueValue : QueueId → ℚ) (tx : TxBid) : ℚ :=
+@[expose] def marketValueWeightedBid (expectedQueueValue : QueueId → ℚ) (tx : TxBid) : ℚ :=
   tx.value / expectedQueueValue tx.queue
 
 theorem marketValueWeightedBid_def :
@@ -60,7 +60,7 @@ theorem marketValueWeightedBid_apply (expectedQueueValue : QueueId → ℚ) (tx 
     marketValueWeightedBid expectedQueueValue tx = tx.value / expectedQueueValue tx.queue := rfl
 
 /-- Transaction record with its value replaced by its market value-weighted bid. -/
-def normalizedTx (expectedQueueValue : QueueId → ℚ) (tx : TxBid) : TxBid :=
+@[expose] def normalizedTx (expectedQueueValue : QueueId → ℚ) (tx : TxBid) : TxBid :=
   { tx with value := marketValueWeightedBid expectedQueueValue tx }
 
 @[simp] theorem normalizedTx_queue (expectedQueueValue : QueueId → ℚ) (tx : TxBid) :
@@ -73,7 +73,7 @@ def normalizedTx (expectedQueueValue : QueueId → ℚ) (tx : TxBid) : TxBid :=
 
 /-- Ordering relation placing `x` before `y` when `score y < score x`, breaking ties by smaller
 arrival/priority index `x.priority ≤ y.priority`. -/
-def txOrder (score : TxBid → ℚ) (x y : TxBid) : Prop :=
+@[expose] def txOrder (score : TxBid → ℚ) (x y : TxBid) : Prop :=
   score y < score x ∨ (score x = score y ∧ x.priority ≤ y.priority)
 
 theorem txOrder_def :
@@ -82,9 +82,11 @@ theorem txOrder_def :
 
 theorem txOrder_iff (score : TxBid → ℚ) (x y : TxBid) :
     txOrder score x y ↔
-      score y < score x ∨ (score x = score y ∧ x.priority ≤ y.priority) := Iff.rfl
+      score y < score x ∨ (score x = score y ∧ x.priority ≤ y.priority) := by rfl
 
-instance instDecidableRelTxOrder (score : TxBid → ℚ) : DecidableRel (txOrder score) :=
+/-- Decidable instance for the queue transaction ordering `txOrder score`. -/
+scoped instance instDecidableRelTxOrder (score : TxBid → ℚ) :
+    DecidableRel (txOrder score) :=
   fun x y ↦
     if hlt : score y < score x then isTrue (Or.inl hlt)
     else if heq : score x = score y then
@@ -92,7 +94,7 @@ instance instDecidableRelTxOrder (score : TxBid → ℚ) : DecidableRel (txOrder
       else isFalse (by rintro (h | ⟨_, h⟩) <;> contradiction)
     else isFalse (by rintro (h | ⟨h, _⟩) <;> contradiction)
 
-instance instIsTransTxOrder (score : TxBid → ℚ) : IsTrans TxBid (txOrder score) where
+scoped instance instIsTransTxOrder (score : TxBid → ℚ) : IsTrans TxBid (txOrder score) where
   trans x y z := by
     rw [txOrder_iff, txOrder_iff, txOrder_iff]
     rintro (hxy | ⟨hxy, hpxy⟩) (hyz | ⟨hyz, hpyz⟩)
@@ -101,7 +103,7 @@ instance instIsTransTxOrder (score : TxBid → ℚ) : IsTrans TxBid (txOrder sco
     · exact Or.inl (hxy.symm ▸ hyz)
     · exact Or.inr ⟨hxy.trans hyz, le_trans hpxy hpyz⟩
 
-instance instTotalTxOrder (score : TxBid → ℚ) : Std.Total (txOrder score) where
+scoped instance instTotalTxOrder (score : TxBid → ℚ) : Std.Total (txOrder score) where
   total x y := by
     rw [txOrder_iff, txOrder_iff]
     rcases lt_trichotomy (score x) (score y) with hlt | heq | hgt
@@ -112,7 +114,7 @@ instance instTotalTxOrder (score : TxBid → ℚ) : Std.Total (txOrder score) wh
     · exact Or.inl (Or.inl hgt)
 
 /-- Globally ordered transaction list sorted by descending `score` and ascending `priority`. -/
-def orderTransactions (score : TxBid → ℚ) (txs : List TxBid) : List TxBid :=
+@[expose] def orderTransactions (score : TxBid → ℚ) (txs : List TxBid) : List TxBid :=
   txs.insertionSort (txOrder score)
 
 theorem orderTransactions_def :
@@ -128,7 +130,7 @@ theorem orderTransactions_perm (score : TxBid → ℚ) (txs : List TxBid) :
 
 /-- Top-`k` transactions selected for execution under global capacity `k` and scoring rule
 `score`. -/
-def selectTopK (k : ℕ) (score : TxBid → ℚ) (txs : List TxBid) : List TxBid :=
+@[expose] def selectTopK (k : ℕ) (score : TxBid → ℚ) (txs : List TxBid) : List TxBid :=
   (orderTransactions score txs).take k
 
 theorem selectTopK_def :
@@ -139,10 +141,10 @@ theorem selectTopK_zero (score : TxBid → ℚ) (txs : List TxBid) : selectTopK 
 
 theorem selectTopK_length_le (k : ℕ) (score : TxBid → ℚ) (txs : List TxBid) :
     (selectTopK k score txs).length ≤ k :=
-  List.length_take_le k _
+  List.length_take_le k (orderTransactions score txs)
 
 /-- Unexecuted transactions remaining in the backlog after selecting the top `k` transactions. -/
-def remainingBacklog (k : ℕ) (score : TxBid → ℚ) (txs : List TxBid) : List TxBid :=
+@[expose] def remainingBacklog (k : ℕ) (score : TxBid → ℚ) (txs : List TxBid) : List TxBid :=
   (orderTransactions score txs).drop k
 
 theorem remainingBacklog_def :
@@ -154,17 +156,17 @@ theorem remainingBacklog_zero (score : TxBid → ℚ) (txs : List TxBid) :
 
 theorem selectTopK_append_remainingBacklog (k : ℕ) (score : TxBid → ℚ) (txs : List TxBid) :
     selectTopK k score txs ++ remainingBacklog k score txs = orderTransactions score txs :=
-  List.take_append_drop k _
+  List.take_append_drop k (orderTransactions score txs)
 
 /-- Sublist of transactions belonging to queue `q`. -/
-def queueSubset (q : QueueId) (txs : List TxBid) : List TxBid :=
+@[expose] def queueSubset (q : QueueId) (txs : List TxBid) : List TxBid :=
   txs.filter (fun tx ↦ decide (tx.queue = q))
 
 @[simp]
 theorem queueSubset_nil (q : QueueId) : queueSubset q [] = [] := rfl
 
 /-- Number of transactions in `txs` belonging to queue `q`. -/
-def queueCount (q : QueueId) (txs : List TxBid) : ℕ :=
+@[expose] def queueCount (q : QueueId) (txs : List TxBid) : ℕ :=
   (queueSubset q txs).length
 
 @[simp]
@@ -176,7 +178,7 @@ theorem queueCount_append (q : QueueId) (xs ys : List TxBid) :
   simp [queueCount, queueSubset, List.filter_append]
 
 /-- Arithmetic mean of transaction values in a list over `ℚ`. -/
-def meanValue (txs : List TxBid) : ℚ :=
+@[expose] def meanValue (txs : List TxBid) : ℚ :=
   (txs.map TxBid.value).sum / (txs.length : ℚ)
 
 theorem meanValue_def :
@@ -185,44 +187,44 @@ theorem meanValue_def :
 /-! ### Section 2 Numerical Instance (`FCW_25.tex:72-208`) -/
 
 /-- Global per-period execution capacity (`5` transactions across both queues). -/
-def exampleCapacity : ℕ := 5
+@[expose] def exampleCapacity : ℕ := 5
 
 /-- Initial transaction `a₁` in Queue A with value `15`. -/
-def txA1 : TxBid := ⟨.A, 1, 15⟩
+@[expose] def txA1 : TxBid := ⟨.A, 1, 15⟩
 /-- Initial transaction `a₂` in Queue A with value `10`. -/
-def txA2 : TxBid := ⟨.A, 3, 10⟩
+@[expose] def txA2 : TxBid := ⟨.A, 3, 10⟩
 /-- Initial transaction `a₃` in Queue A with value `5`. -/
-def txA3 : TxBid := ⟨.A, 5, 5⟩
+@[expose] def txA3 : TxBid := ⟨.A, 5, 5⟩
 /-- Initial transaction `b₁` in Queue B with value `8`. -/
-def txB1 : TxBid := ⟨.B, 2, 8⟩
+@[expose] def txB1 : TxBid := ⟨.B, 2, 8⟩
 /-- Initial transaction `b₂` in Queue B with value `6`. -/
-def txB2 : TxBid := ⟨.B, 4, 6⟩
+@[expose] def txB2 : TxBid := ⟨.B, 4, 6⟩
 /-- Initial transaction `b₃` in Queue B with value `4`. -/
-def txB3 : TxBid := ⟨.B, 6, 4⟩
+@[expose] def txB3 : TxBid := ⟨.B, 6, 4⟩
 /-- Newly arrived transaction `a₄*` in Queue A with value `12`. -/
-def txA4Star : TxBid := ⟨.A, 7, 12⟩
+@[expose] def txA4Star : TxBid := ⟨.A, 7, 12⟩
 /-- Newly arrived transaction `a₅*` in Queue A with value `7`. -/
-def txA5Star : TxBid := ⟨.A, 9, 7⟩
+@[expose] def txA5Star : TxBid := ⟨.A, 9, 7⟩
 /-- Newly arrived transaction `b₄*` in Queue B with value `5`. -/
-def txB4Star : TxBid := ⟨.B, 8, 5⟩
+@[expose] def txB4Star : TxBid := ⟨.B, 8, 5⟩
 /-- Newly arrived transaction `b₅*` in Queue B with value `7`. -/
-def txB5Star : TxBid := ⟨.B, 10, 7⟩
+@[expose] def txB5Star : TxBid := ⟨.B, 10, 7⟩
 
 /-- Initial transactions `[a₁, a₂, a₃]` in Queue A (`[15, 10, 5]`). -/
-def queueAInitial : List TxBid := [txA1, txA2, txA3]
+@[expose] def queueAInitial : List TxBid := [txA1, txA2, txA3]
 /-- Initial transactions `[b₁, b₂, b₃]` in Queue B (`[8, 6, 4]`). -/
-def queueBInitial : List TxBid := [txB1, txB2, txB3]
+@[expose] def queueBInitial : List TxBid := [txB1, txB2, txB3]
 /-- Newly arrived transactions `[a₄*, a₅*]` in Queue A (`[12, 7]`). -/
-def queueAArrivals : List TxBid := [txA4Star, txA5Star]
+@[expose] def queueAArrivals : List TxBid := [txA4Star, txA5Star]
 /-- Newly arrived transactions `[b₄*, b₅*]` in Queue B (`[5, 7]`). -/
-def queueBArrivals : List TxBid := [txB4Star, txB5Star]
+@[expose] def queueBArrivals : List TxBid := [txB4Star, txB5Star]
 
 /-- Combined pool of initial and newly arrived transactions across Queues A and B. -/
-def allExampleTxs : List TxBid :=
+@[expose] def allExampleTxs : List TxBid :=
   queueAInitial ++ queueBInitial ++ queueAArrivals ++ queueBArrivals
 
 /-- Expected transaction value by queue: `E[v_a] = 10` and `E[v_b] = 6`. -/
-def exampleExpectedValue : QueueId → ℚ
+@[expose] def exampleExpectedValue : QueueId → ℚ
   | .A => 10
   | .B => 6
 
@@ -233,11 +235,11 @@ theorem exampleExpectedValue_A : exampleExpectedValue .A = 10 := rfl
 theorem exampleExpectedValue_B : exampleExpectedValue .B = 6 := rfl
 
 /-- Initial Queue A' normalized bids `[a'₁, a'₂, a'₃]`. -/
-def queueANormalizedInitial : List TxBid :=
+@[expose] def queueANormalizedInitial : List TxBid :=
   queueAInitial.map (normalizedTx exampleExpectedValue)
 
 /-- Initial Queue B' normalized bids `[b'₁, b'₂, b'₃]`. -/
-def queueBNormalizedInitial : List TxBid :=
+@[expose] def queueBNormalizedInitial : List TxBid :=
   queueBInitial.map (normalizedTx exampleExpectedValue)
 
 /-- Verification of initial queue expected values (`E[v_a] = 10`, `E[v_b] = 6`). -/

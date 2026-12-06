@@ -18,11 +18,11 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
-# Clustering to Frozen Tokens (`Theorem \ref{thm:fixed_centers}` and `Remark \ref{rem:interaction}`)
+# Clustering to Frozen Tokens (`Theorem 5.1` and `Remark 2`)
 
-Formalizes `Theorem \ref{thm:fixed_centers}` (`main_arxiv.tex:721-746`; proved in Section
-`\ref{sec:proof_thm_fixed_centers}`, `main_arxiv.tex:1681-1751`) and `Remark \ref{rem:interaction}`
-(`main_arxiv.tex:781-794`) of Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`):
+Formalizes `Theorem 5.1` (`main_arxiv.tex:721-746`; proved in `Appendix C.3`,
+`main_arxiv.tex:1681-1751`) and `Remark 2` (`main_arxiv.tex:781-794`) of Karagodin, Polyanskiy,
+and Rigollet (`arXiv:2411.04990v1`):
 
 1. `Papers.«arxiv-2411.04990».thm_fixed_centers_ae_real`: Lebesgue almost-everywhere exponential
    convergence on $\mathbb{R}^n$ of the fixed-centers causal attention ODE to a strongly stable
@@ -35,8 +35,8 @@ Formalizes `Theorem \ref{thm:fixed_centers}` (`main_arxiv.tex:721-746`; proved i
    exponential convergence of angular lifts and spherical convergence to an $\varepsilon
    \beta^{-1/2}$-clustered strongly stable equilibrium.
 4. `Papers.«arxiv-2411.04990».remark_interaction_sufficient`: explicit sufficient regime bounds of
-   `Remark \ref{rem:interaction}` (`main_arxiv.tex:783-791`), showing they imply all hypotheses
-   and conclusions of `Theorem \ref{thm:fixed_centers}`.
+   `Remark 2` (`main_arxiv.tex:783-791`), showing they imply all hypotheses
+   and conclusions of `Theorem 5.1`.
 -/
 
 public section
@@ -160,7 +160,7 @@ private lemma apply_fixedCenters_convergence {m n : ℕ} (hm : 0 < m) {β ε c :
     (fixedCentersE_isolated_critPts_of_one_le hm hβ θ a ha)
     (fixedCenters_prefix_dichotomy hm hβ hε θ a ha hsep hc h_ineq_h h_ineq_g)
 
-/-- **Clustering to frozen tokens (`Theorem \ref{thm:fixed_centers}`, real/periodic formulation)**:
+/-- **Clustering to frozen tokens (`Theorem 5.1`, real/periodic formulation)**:
 for Lebesgue almost every initial angle vector $\phi_0 \in \mathbb{R}^n$, every forward solution
 $\phi(t)$ of the fixed-centers causal attention ODE converges exponentially fast to a strongly
 stable equilibrium $\phi^* \in \mathbb{R}^n$ clustered within $\varepsilon \beta^{-1/2}$ of
@@ -192,7 +192,7 @@ theorem thm_fixed_centers_ae_real {m n : ℕ} (hm : 0 < m) {β ε c : ℝ}
   refine ⟨φ_star, hstab, hclust, C, hC, α, hα, fun φ h0 hsol ↦ ?_⟩
   exact hexp φ h0 ((isSeqGradForwardSolution_fixedCenters_iff hβ.ne' θ a φ).mpr hsol)
 
-/-- **Clustering to frozen tokens (`Theorem \ref{thm:fixed_centers}`, additive torus formulation)**:
+/-- **Clustering to frozen tokens (`Theorem 5.1`, additive torus formulation)**:
 for any probability measure $\mu_0 \ll \mathrm{addCircleTorusMeasure}\ n$ on
 $(\mathrm{AddCircle}(2\pi))^n$, for $\mu_0$-almost every initial configuration $x_0$, every lift
 $\phi_0$ converges exponentially fast to a strongly stable equilibrium $\phi^*$ clustered within
@@ -233,7 +233,7 @@ theorem thm_fixed_centers_ae_addCircle {m n : ℕ} (hm : 0 < m) {β ε c : ℝ}
   refine ⟨φ_star, hstab, hclust, C, hC, α, hα, fun φ h0 hsol ↦ ?_⟩
   exact hexp φ h0 ((isSeqGradForwardSolution_fixedCenters_iff hβ.ne' θ a φ).mpr hsol)
 
-/-- **Clustering to frozen tokens for $K = Q = V = I_2$ (`Theorem \ref{thm:fixed_centers}`,
+/-- **Clustering to frozen tokens for $K = Q = V = I_2$ (`Theorem 5.1`,
 `main_arxiv.tex:721-746`)**: let $\theta_1, \ldots, \theta_m$ ($m \ge 1$) be fixed tokens on
 $\mathbb{S}^1$ separated by circular geodesic distance $|\theta_i - \theta_j| > c\beta^{-1/2}$
 for $i \ne j$, with weights $a_j \ge 1$, $N = n + \sum_{j=1}^m a_j$, $\beta, \varepsilon > 0$,
@@ -305,10 +305,10 @@ theorem thm_fixed_centers {m n : ℕ} (hm : 0 < m) {β ε c : ℝ}
       simp [polarSphere2D_def]
     rwa [funext fun t ↦ hcoe_eq (φ t), hcoe_eq φ_star]
 
-/-- **Sufficient parameter regime (`Remark \ref{rem:interaction}`, `main_arxiv.tex:781-794`)**:
+/-- **Sufficient parameter regime (`Remark 2`, `main_arxiv.tex:781-794`)**:
 for any `0 < ε ≤ 1 / 10`, `5.5 + 2 * ε ≤ c`, `(c - 1 - 2 * ε) ^ 2 / 2 ≤ β`, and
 `N ≤ (ε / (c - 1)) * exp (3 * (c - 1 - 2 * ε) ^ 2 / 8)` (where `N = n + ∑ j, a j`), all
-parameter hypotheses of `Theorem \ref{thm:fixed_centers}` hold, and hence for every
+parameter hypotheses of `Theorem 5.1` hold, and hence for every
 $c \beta^{-1/2}$-separated configuration of fixed tokens $\theta_1, \ldots, \theta_m$ ($m \ge 1$)
 with weights $a_j \ge 1$ and $\mu_0 \ll \mathrm{sphereCircleTorusMeasure}\ n$, trajectories converge
 almost surely to an $\varepsilon \beta^{-1/2}$-clustered strongly stable equilibrium. -/

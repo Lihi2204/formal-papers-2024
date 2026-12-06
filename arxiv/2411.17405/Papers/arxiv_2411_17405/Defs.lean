@@ -26,7 +26,7 @@ import TauCeti.Analysis.Sobolev.Trudinger
 
 Formalizes Section 2 of Trung Hieu Giang,
 *Existence and uniqueness results for a nonlinear Budiansky-Sanders shell model*
-(`arXiv:2411.17405v1`):
+(`arXiv:2411.17405v2`):
 
 * `Papers.arxiv_2411_17405.ShellGeometry`: bounded open parameter domain
   $\Omega \subset \mathbb{R}^2$ and $C^3$ immersion $\theta : V \to \mathbb{R}^3$ on an open
@@ -171,8 +171,9 @@ lemma admissibleNorm_def (G : ShellGeometry) (η : AdmissibleSpace G) :
       (∑ α : Fin 2, ‖(η.1 α : W1p volume G.Ω 2)‖) + ‖(η.2 : Wkp volume G.Ω 2 2)‖ := rfl
 
 lemma admissibleNorm_nonneg (G : ShellGeometry) (η : AdmissibleSpace G) :
-    0 ≤ admissibleNorm G η :=
-  add_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) (norm_nonneg _)
+    0 ≤ admissibleNorm G η := by
+  rw [admissibleNorm_def G η]
+  exact add_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) (norm_nonneg _)
 
 section NormEquiv
 
@@ -252,12 +253,14 @@ def dispCompL (G : ShellGeometry) (i : Fin 3) :
 lemma dispCompL_apply (G : ShellGeometry) (i : Fin 3) (η : AdmissibleSpace G) :
     dispCompL G i η = dispComp G η i := by
   fin_cases i
-  · dsimp only [dispCompL, dispComp0L, dispComp, Matrix.cons_val_zero, Matrix.head_cons]
+  · change dispComp0L G η = dispComp G η 0
+    dsimp only [dispComp0L, dispComp]
     exact W1p0.valueL_apply _
-  · dsimp only [dispCompL, dispComp1L, dispComp, Matrix.cons_val_one, Matrix.head_cons]
+  · change dispComp1L G η = dispComp G η 1
+    dsimp only [dispComp1L, dispComp]
     exact W1p0.valueL_apply _
-  · dsimp only [dispCompL, dispComp2L, dispComp,
-      Matrix.cons_val_two, Matrix.cons_val_one, Matrix.head_cons]
+  · change dispComp2L G η = dispComp G η 2
+    dsimp only [dispComp2L, dispComp]
     exact Wkp.valueL_apply 2 _
 
 /-! ### `W^{1,2}_0(Ω) ↪ L^4(Ω)` Sobolev embedding and pointwise `L²` products -/
@@ -551,6 +554,7 @@ lemma linearMembraneStrain_def (G : ShellGeometry) (η : AdmissibleSpace G) (α 
     linearMembraneStrain G η α β =
       covariantDeriv2D G.hb G.θ G.hΓ η.1 α β -
         continuousOnClosureMulL G.hb (G.hb_cov α β) (Wkp.value 2 (η.2 : Wkp volume G.Ω 2 2)) := by
+  show linearMembraneStrain G η α β = _
   unfold linearMembraneStrain; rfl
 
 /-- Continuous linear linearized membrane strain operator `γ_{αβ} : 𝕏₀ →L[ℝ] L²(Ω)`. -/
@@ -574,6 +578,7 @@ lemma modifiedMembraneStrain_def (G : ShellGeometry) (η : AdmissibleSpace G) (�
     modifiedMembraneStrain G η α β =
       linearMembraneStrain G η α β +
         (1 / 2 : ℝ) • w1p0MulL2 G (normalRot G η α) (normalRot G η β) := by
+  show modifiedMembraneStrain G η α β = _
   unfold modifiedMembraneStrain; rfl
 
 /-- Modified linearized change-of-curvature tensor
@@ -587,6 +592,7 @@ lemma modifiedBendingStrain_def (G : ShellGeometry) (η : AdmissibleSpace G) (α
       (1 / 2 : ℝ) •
         (covariantDeriv2D G.hb G.θ G.hΓ (normalRot G η) α β +
           covariantDeriv2D G.hb G.θ G.hΓ (normalRot G η) β α) := by
+  show modifiedBendingStrain G η α β = _
   unfold modifiedBendingStrain; rfl
 
 /-- Continuous linear modified bending strain operator `ρ^{BS}_{αβ} : 𝕏₀ →L[ℝ] L²(Ω)`. -/
@@ -607,6 +613,7 @@ def elasticityTensor (G : ShellGeometry) (lam mu : ℝ) (y : ℝ²)
 lemma elasticityTensor_def (G : ShellGeometry) (lam mu : ℝ) (y : ℝ²)
     (α β σ τ : Fin 2) :
     elasticityTensor G lam mu y α β σ τ = shellElasticTensor G.θ lam mu y α β σ τ := by
+  show elasticityTensor G lam mu y α β σ τ = _
   unfold elasticityTensor; rfl
 
 /-- Stored energy density `W_{BS}(η)(y)` (eq. `(1.1)` / `(2.2)` of `main.tex`). -/
@@ -628,10 +635,11 @@ lemma storedEnergy_def (G : ShellGeometry) (ε lam mu : ℝ) (η : AdmissibleSpa
       (ε ^ 3 / 6) * ∑ α : Fin 2, ∑ β : Fin 2, ∑ σ : Fin 2, ∑ τ : Fin 2,
         elasticityTensor G lam mu y α β σ τ *
           modifiedBendingStrain G η α β y * modifiedBendingStrain G η σ τ y := by
+  show storedEnergy G ε lam mu η y = _
   unfold storedEnergy; rfl
 
-/-- Total Budiansky--Sanders shell energy functional `J_{BS}(η)` (eq. `\eqref{s1-e1}` /
-`\eqref{s2-e1}` of `main.tex`). -/
+/-- Total Budiansky--Sanders shell energy functional `J_{BS}(η)` (eq. (P) /
+eq. (2.1) of `main.tex`). -/
 def totalEnergy (G : ShellGeometry) (ε lam mu : ℝ) (f : ForceField G)
     (η : AdmissibleSpace G) : ℝ :=
   (∫ y in (G.Ω : Set ℝ²), storedEnergy G ε lam mu η y * areaElement G.θ y) -
@@ -643,6 +651,7 @@ lemma totalEnergy_def (G : ShellGeometry) (ε lam mu : ℝ) (f : ForceField G)
       (∫ y in (G.Ω : Set ℝ²), storedEnergy G ε lam mu η y * areaElement G.θ y) -
         (∫ y in (G.Ω : Set ℝ²),
           (∑ i : Fin 3, f i y * dispComp G η i y) * areaElement G.θ y) := by
+  show totalEnergy G ε lam mu f η = _
   unfold totalEnergy; rfl
 
 @[simp]
@@ -697,7 +706,7 @@ lemma totalEnergy_zero (G : ShellGeometry) (ε lam mu : ℝ) (f : ForceField G) 
 /-! ### Uniform ellipticity of `a^{αβστ}` and lower bound on stored energy -/
 
 /-- Uniform ellipticity of the 2D shell elasticity tensor `a^{αβστ}` on `G.Ω`
-(eq. `\eqref{s2-e2}` of `main.tex`). -/
+(eq. (2.2) of `main.tex`). -/
 theorem elasticityTensor_coercive (G : ShellGeometry) {lam mu : ℝ}
     (hlam : 0 ≤ lam) (hmu : 0 < mu) :
     ∃ c_e : ℝ, 0 < c_e ∧
@@ -918,9 +927,9 @@ lemma integrable_storedEnergy_mul_area (G : ShellGeometry) (ε lam mu : ℝ)
   exact hmem_int.add hbend_int
 
 /-- Coercivity lower bound on the integrated stored energy `∫_Ω W_{BS}(η) √a dy`
-(used in Step 1 (`\eqref{s5-e1}`) and Step 2 (`\eqref{s5-e7}`) of `main.tex`). -/
+(used in Step 1 (eq. (3.3)) and Step 2 (eq. (3.9)) of `main.tex`). -/
 theorem storedEnergy_lower_bound (G : ShellGeometry) {ε lam mu : ℝ}
-    (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
+    (hε0 : 0 < ε) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
     ∃ c_W : ℝ, 0 < c_W ∧
       ∀ η : AdmissibleSpace G,
         c_W * (∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedMembraneStrain G η α β‖ ^ 2 +
@@ -928,13 +937,13 @@ theorem storedEnergy_lower_bound (G : ShellGeometry) {ε lam mu : ℝ}
           ∫ y in (G.Ω : Set ℝ²), storedEnergy G ε lam mu η y * areaElement G.θ y := by
   obtain ⟨c_e, hc_e, hcoerc⟩ := elasticityTensor_coercive G hlam hmu
   obtain ⟨aMin, _, haMin_pos, _, haMin⟩ := G.areaBounds
-  refine ⟨c_e * aMin * ε ^ 3 / 6, by positivity, fun η ↦ ?_⟩
-  have hε_pow : ε ^ 3 / 6 ≤ ε / 2 := by
-    have h1 : ε ^ 3 ≤ ε ^ 1 := pow_le_pow_of_le_one hε0.le hε1 (by norm_num)
-    rw [pow_one] at h1
-    linarith
+  let c_m : ℝ := min (ε / 2) (ε ^ 3 / 6)
+  have hcm_pos : 0 < c_m := lt_min (by positivity) (by positivity)
+  have hcm_le_M : c_m ≤ ε / 2 := min_le_left _ _
+  have hcm_le_F : c_m ≤ ε ^ 3 / 6 := min_le_right _ _
+  refine ⟨c_e * aMin * c_m, by positivity, fun η ↦ ?_⟩
   have hae : ∀ᵐ y ∂volume.restrict (G.Ω : Set ℝ²),
-      (c_e * aMin * ε ^ 3 / 6) *
+      (c_e * aMin * c_m) *
         ((∑ α : Fin 2, ∑ β : Fin 2,
             modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) +
           (∑ α : Fin 2, ∑ β : Fin 2,
@@ -987,24 +996,29 @@ theorem storedEnergy_lower_bound (G : ShellGeometry) {ε lam mu : ℝ}
               Finset.sum_congr rfl fun σ _ ↦ Finset.sum_congr rfl fun τ _ ↦ by ring
     have ha_le : aMin ≤ areaElement G.θ y := (haMin y hyΩ).1
     dsimp only [storedEnergy]
-    have hm_le : (ε ^ 3 / 6) * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
+    have hm_le : c_m * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
           modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) ≤
         (ε / 2) * ∑ α : Fin 2, ∑ β : Fin 2, ∑ σ : Fin 2, ∑ τ : Fin 2,
           elasticityTensor G lam mu y α β σ τ *
             modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η σ τ y := by
-      have h1 : (ε ^ 3 / 6) * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
+      have h1 : c_m * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
             modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) ≤
           (ε / 2) * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
             modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) :=
-        mul_le_mul_of_nonneg_right hε_pow (mul_nonneg hc_e.le hm_nonneg)
+        mul_le_mul_of_nonneg_right hcm_le_M (mul_nonneg hc_e.le hm_nonneg)
       exact h1.trans (mul_le_mul_of_nonneg_left hm_quad (by positivity))
-    have hb_le : (ε ^ 3 / 6) * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
+    have hb_le : c_m * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
           modifiedBendingStrain G η α β y * modifiedBendingStrain G η α β y) ≤
         (ε ^ 3 / 6) * ∑ α : Fin 2, ∑ β : Fin 2, ∑ σ : Fin 2, ∑ τ : Fin 2,
           elasticityTensor G lam mu y α β σ τ *
-            modifiedBendingStrain G η α β y * modifiedBendingStrain G η σ τ y :=
-      mul_le_mul_of_nonneg_left hb_quad (by positivity)
-    have hstep1 : (ε ^ 3 / 6) * (c_e *
+            modifiedBendingStrain G η α β y * modifiedBendingStrain G η σ τ y := by
+      have h1 : c_m * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
+            modifiedBendingStrain G η α β y * modifiedBendingStrain G η α β y) ≤
+          (ε ^ 3 / 6) * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
+            modifiedBendingStrain G η α β y * modifiedBendingStrain G η α β y) :=
+        mul_le_mul_of_nonneg_right hcm_le_F (mul_nonneg hc_e.le hb_nonneg)
+      exact h1.trans (mul_le_mul_of_nonneg_left hb_quad (by positivity))
+    have hstep1 : c_m * (c_e *
           ((∑ α : Fin 2, ∑ β : Fin 2,
               modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) +
             (∑ α : Fin 2, ∑ β : Fin 2,
@@ -1015,16 +1029,16 @@ theorem storedEnergy_lower_bound (G : ShellGeometry) {ε lam mu : ℝ}
           (ε ^ 3 / 6) * (∑ α : Fin 2, ∑ β : Fin 2, ∑ σ : Fin 2, ∑ τ : Fin 2,
             elasticityTensor G lam mu y α β σ τ *
               modifiedBendingStrain G η α β y * modifiedBendingStrain G η σ τ y) := by
-      linarith [show (ε ^ 3 / 6) * (c_e *
+      linarith [show c_m * (c_e *
             ((∑ α : Fin 2, ∑ β : Fin 2,
                 modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) +
               (∑ α : Fin 2, ∑ β : Fin 2,
                 modifiedBendingStrain G η α β y * modifiedBendingStrain G η α β y))) =
-          (ε ^ 3 / 6) * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
+          c_m * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
               modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) +
-            (ε ^ 3 / 6) * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
+            c_m * (c_e * ∑ α : Fin 2, ∑ β : Fin 2,
               modifiedBendingStrain G η α β y * modifiedBendingStrain G η α β y) by ring]
-    have hstep2 : aMin * ((ε ^ 3 / 6) * (c_e *
+    have hstep2 : aMin * (c_m * (c_e *
           ((∑ α : Fin 2, ∑ β : Fin 2,
               modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) +
             (∑ α : Fin 2, ∑ β : Fin 2,
@@ -1036,24 +1050,24 @@ theorem storedEnergy_lower_bound (G : ShellGeometry) {ε lam mu : ℝ}
             elasticityTensor G lam mu y α β σ τ *
               modifiedBendingStrain G η α β y * modifiedBendingStrain G η σ τ y)) *
           areaElement G.θ y := by
-      have hpos_lhs : 0 ≤ (ε ^ 3 / 6) * (c_e *
+      have hpos_lhs : 0 ≤ c_m * (c_e *
           ((∑ α : Fin 2, ∑ β : Fin 2,
               modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) +
             (∑ α : Fin 2, ∑ β : Fin 2,
               modifiedBendingStrain G η α β y * modifiedBendingStrain G η α β y))) := by
         positivity
       nlinarith
-    linarith [show (c_e * aMin * ε ^ 3 / 6) *
+    linarith [show (c_e * aMin * c_m) *
           ((∑ α : Fin 2, ∑ β : Fin 2,
               modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) +
             (∑ α : Fin 2, ∑ β : Fin 2,
               modifiedBendingStrain G η α β y * modifiedBendingStrain G η α β y)) =
-        aMin * ((ε ^ 3 / 6) * (c_e *
+        aMin * (c_m * (c_e *
           ((∑ α : Fin 2, ∑ β : Fin 2,
               modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) +
             (∑ α : Fin 2, ∑ β : Fin 2,
               modifiedBendingStrain G η α β y * modifiedBendingStrain G η α β y)))) by ring]
-  have hint_l : Integrable (fun y ↦ (c_e * aMin * ε ^ 3 / 6) *
+  have hint_l : Integrable (fun y ↦ (c_e * aMin * c_m) *
       ((∑ α : Fin 2, ∑ β : Fin 2,
           modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) +
         (∑ α : Fin 2, ∑ β : Fin 2,
@@ -1078,12 +1092,12 @@ theorem storedEnergy_lower_bound (G : ShellGeometry) {ε lam mu : ℝ}
         (lp2_integrable_mul c c) (lp2_integrable_mul d d),
       ← lp2_norm_sq_eq_integral, ← lp2_norm_sq_eq_integral,
       ← lp2_norm_sq_eq_integral, ← lp2_norm_sq_eq_integral]
-  have hint_eq : (∫ y in (G.Ω : Set ℝ²), (c_e * aMin * ε ^ 3 / 6) *
+  have hint_eq : (∫ y in (G.Ω : Set ℝ²), (c_e * aMin * c_m) *
       ((∑ α : Fin 2, ∑ β : Fin 2,
           modifiedMembraneStrain G η α β y * modifiedMembraneStrain G η α β y) +
         (∑ α : Fin 2, ∑ β : Fin 2,
           modifiedBendingStrain G η α β y * modifiedBendingStrain G η α β y))) =
-      (c_e * aMin * ε ^ 3 / 6) *
+      (c_e * aMin * c_m) *
         (∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedMembraneStrain G η α β‖ ^ 2 +
           ∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedBendingStrain G η α β‖ ^ 2) := by
     rw [integral_const_mul, integral_add

@@ -44,7 +44,7 @@ reusing `PaperLib.Optimization.Convex.IsContractSetting.Basic`.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2406.12648v1`, Section 2.1–2.2):
-  `\label{eq:conjugate}`, Bregman divergence `D_\phi`, and Assumption `\label{assume:main}`.
+  eq. (1), Bregman divergence `D_\phi`, and Assumption 1.
 
 ## Formalization Notes
 
@@ -54,7 +54,7 @@ reusing `PaperLib.Optimization.Convex.IsContractSetting.Basic`.
   3 use the standard definition `\phi(x) - \phi(y) - \phi'(y) \cdot (x - y)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

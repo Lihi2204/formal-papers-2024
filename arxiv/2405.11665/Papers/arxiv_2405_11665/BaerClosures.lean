@@ -26,7 +26,7 @@ Baer elements.
 ## Main declarations
 
 - `Papers.arxiv_2405_11665.baerClosure`: the Baer closure
-  $\mathfrak{c}(a) := \bigwedge \{x \in \mathfrak{B}(L) \mid a \le x\}$ (`\label{dbl}`).
+  $\mathfrak{c}(a) := \bigwedge \{x \in \mathfrak{B}(L) \mid a \le x\}$ (Definition 4.1).
 - `Papers.arxiv_2405_11665.baerClosure_isLeast_isBaer`,
   `Papers.arxiv_2405_11665.baerClosure_eq_self_iff`,
   `Papers.arxiv_2405_11665.baerClosure_top`,
@@ -41,8 +41,8 @@ Baer elements.
   `Papers.arxiv_2405_11665.baerClosure_sup_baerClosure`,
   `Papers.arxiv_2405_11665.baerClosure_mul_eq_inf`,
   `Papers.arxiv_2405_11665.baerClosure_mul_of_isBMultiplicative`:
-  Proposition `\label{lclk}` (1)--(12).
-- `Papers.arxiv_2405_11665.baer_sup_tfae`: Proposition `\label{cujo}` (equivalent
+  Proposition 4.2 (1)--(12).
+- `Papers.arxiv_2405_11665.baer_sup_tfae`: Proposition 4.4 (equivalent
   criteria for join-closedness of Baer elements).
 - `Papers.arxiv_2405_11665.IsQuanticNucleus`,
   `Papers.arxiv_2405_11665.IsLaxQuanticNucleus`,
@@ -74,17 +74,16 @@ Baer elements.
 
 ## Source correspondence
 
-All references are to `main.tex` (`arXiv:2405.11665`, Section 4,
-`\label{bcl}`, lines 452--656):
-- `\label{dbl}` (lines 456--459): `baerClosure`.
-- `\label{lclk}` (lines 463--493): `baerClosure_isLeast_isBaer` (1),
+All references are to `main.tex` (`arXiv:2405.11665v1`, Section 4, lines 452--656):
+- Definition 4.1 (lines 456--459): `baerClosure`.
+- Proposition 4.2 (lines 463--493): `baerClosure_isLeast_isBaer` (1),
   `baerClosure_eq_self_iff` (2), `baerClosure_top` and
   `forall_baerClosure_eq_top_iff_all_isMaximal_isBaer` (3), `baerClosure_bot` (4),
   `baerClosure_mono` (5), `baerClosure_baerClosure` (6), `radical_le_baerClosure` (7),
   `baerClosure_radical` (8), `baerClosure_pow` (9), `sup_baerClosure_le_baerClosure_sup` and
   `baerClosure_sup_baerClosure` (10), `baerClosure_mul_eq_inf` (11),
   `baerClosure_mul_of_isBMultiplicative` (12).
-- `\label{cujo}` (lines 535--550): `baer_sup_tfae`.
+- Proposition 4.4 (lines 535--550): `baer_sup_tfae`.
 - Quantic nucleus proposition (lines 556--567): `IsQuanticNucleus`,
   `isQuanticNucleus_baerClosure_of_isBMultiplicative`.
 - Nucleus and multiplicative nucleus proposition (lines 569--580): `IsSimmonsNucleus`,
@@ -98,12 +97,12 @@ All references are to `main.tex` (`arXiv:2405.11665`, Section 4,
   `BaerElem.isCompactElement_top`.
 - Maximal Baer proposition & prime corollary (lines 607--623): `maximal_isBaer_of_isMaximal`,
   `isMaximal_iff_maximal_isBaer_of_baerClosure_eq_top`, `isPrime_of_maximal_isBaer_proper`.
-- `\label{pebe}` (lines 627--643): `isPrime_iff_baer_of_isBaer`,
+- Proposition 4.13 (lines 627--643): `isPrime_iff_baer_of_isBaer`,
   `isPrime_iff_isProper_and_baer_of_isBaer`, `isSemiprime_iff_baer_of_isBaer`.
 - Meet-irreducible proposition (lines 647--655): `isMeetIrreducible_iff_baer_of_isBaer`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_11665
 
@@ -115,9 +114,9 @@ section BaerClosureBasic
 
 variable {L : Type*} [CommMonoid L] [CompleteLattice L]
 
-/-- Definition `\label{dbl}`: the *Baer closure* of an element `a ∈ L` is the meet of all
+/-- Definition 4.1: the *Baer closure* of an element `a ∈ L` is the meet of all
 Baer elements above `a`. -/
-def baerClosure (a : L) : L :=
+@[expose] def baerClosure (a : L) : L :=
   sInf {x : L | IsBaer x ∧ a ≤ x}
 
 /-- Unfolding equation for `baerClosure`. -/
@@ -141,24 +140,24 @@ lemma baerClosure_le_of_isBaer {a x : L} (hx : IsBaer x) (hax : a ≤ x) :
 lemma baerClosure_le_iff {a x : L} (hx : IsBaer x) : baerClosure a ≤ x ↔ a ≤ x :=
   ⟨fun h ↦ (le_baerClosure a).trans h, fun h ↦ baerClosure_le_of_isBaer hx h⟩
 
-/-- Proposition `\label{lclk}`(1): `baerClosure a` is the least Baer element above `a`. -/
+/-- Proposition 4.2(1): `baerClosure a` is the least Baer element above `a`. -/
 theorem baerClosure_isLeast_isBaer (a : L) :
     IsLeast {x : L | IsBaer x ∧ a ≤ x} (baerClosure a) :=
   ⟨⟨isBaer_baerClosure a, le_baerClosure a⟩, fun _ hx ↦ baerClosure_le_of_isBaer hx.1 hx.2⟩
 
-/-- Proposition `\label{lclk}`(2): `baerClosure a = a` if and only if `a` is a Baer element. -/
+/-- Proposition 4.2(2): `baerClosure a = a` if and only if `a` is a Baer element. -/
 @[simp]
 theorem baerClosure_eq_self_iff {a : L} : baerClosure a = a ↔ IsBaer a :=
   ⟨fun h ↦ h ▸ isBaer_baerClosure a,
    fun ha ↦ le_antisymm (baerClosure_le_of_isBaer ha le_rfl) (le_baerClosure a)⟩
 
-/-- Forward direction of Proposition `\label{lclk}`(3): `baerClosure ⊤ = ⊤`. -/
+/-- Forward direction of Proposition 4.2(3): `baerClosure ⊤ = ⊤`. -/
 @[simp, grind =]
 theorem baerClosure_top : baerClosure (⊤ : L) = ⊤ :=
   baerClosure_eq_self_iff.mpr isBaer_top
 
 /-- Sharp characterization of when `baerClosure a = ⊤ → a = ⊤` holds (Proposition
-`\label{lclk}`(3)): it holds if and only if every proper element lies below a proper Baer
+4.2(3)): it holds if and only if every proper element lies below a proper Baer
 element. -/
 theorem forall_baerClosure_eq_top_iff :
     (∀ a : L, baerClosure a = ⊤ → a = ⊤) ↔
@@ -176,7 +175,7 @@ theorem forall_baerClosure_eq_top_iff :
     rw [htop] at hle
     exact hbprop.not_ge hle
 
-/-- Sharp characterization of Proposition `\label{lclk}`(3) when `⊤` is compact:
+/-- Sharp characterization of Proposition 4.2(3) when `⊤` is compact:
 `baerClosure a = ⊤ → a = ⊤` for all `a` if and only if every maximal element is a Baer
 element. -/
 theorem forall_baerClosure_eq_top_iff_all_isMaximal_isBaer (htop : IsCompactElement (⊤ : L)) :
@@ -191,22 +190,22 @@ theorem forall_baerClosure_eq_top_iff_all_isMaximal_isBaer (htop : IsCompactElem
     obtain ⟨m, hm, ham⟩ := exists_isMaximal_le htop ha
     exact ⟨m, hm.1, h m hm, ham⟩
 
-/-- Proposition `\label{lclk}`(5): `baerClosure` is monotone. -/
+/-- Proposition 4.2(5): `baerClosure` is monotone. -/
 theorem baerClosure_mono {a b : L} (h : a ≤ b) : baerClosure a ≤ baerClosure b :=
   baerClosure_le_of_isBaer (isBaer_baerClosure b) (h.trans (le_baerClosure b))
 
-/-- Proposition `\label{lclk}`(6): `baerClosure` is idempotent. -/
+/-- Proposition 4.2(6): `baerClosure` is idempotent. -/
 @[simp, grind =]
 theorem baerClosure_baerClosure (a : L) : baerClosure (baerClosure a) = baerClosure a :=
   baerClosure_eq_self_iff.mpr (isBaer_baerClosure a)
 
-/-- Proposition `\label{lclk}`(10): `baerClosure a ⊔ baerClosure b ≤ baerClosure (a ⊔ b)` and
+/-- Proposition 4.2(10): `baerClosure a ⊔ baerClosure b ≤ baerClosure (a ⊔ b)` and
 `baerClosure (baerClosure a ⊔ baerClosure b) = baerClosure (a ⊔ b)`. -/
 theorem sup_baerClosure_le_baerClosure_sup (a b : L) :
     baerClosure a ⊔ baerClosure b ≤ baerClosure (a ⊔ b) :=
   sup_le (baerClosure_mono le_sup_left) (baerClosure_mono le_sup_right)
 
-/-- Second equality of Proposition `\label{lclk}`(10):
+/-- Second equality of Proposition 4.2(10):
 `baerClosure (baerClosure a ⊔ baerClosure b) = baerClosure (a ⊔ b)`. -/
 @[simp, grind =]
 theorem baerClosure_sup_baerClosure (a b : L) :
@@ -222,7 +221,7 @@ section BaerClosureQuantale
 
 variable {L : Type*} [CommMonoid L] [CompleteLattice L] [IsQuantale L] [IsIntegral L]
 
-/-- Proposition `\label{lclk}`(4): `baerClosure ⊥ = ⊥`. -/
+/-- Proposition 4.2(4): `baerClosure ⊥ = ⊥`. -/
 @[simp, grind =]
 theorem baerClosure_bot : baerClosure (⊥ : L) = ⊥ :=
   baerClosure_eq_self_iff.mpr isBaer_bot
@@ -231,20 +230,20 @@ section ReducedCompact
 
 variable [IsReduced L] [IsCompactlyGeneratedMul L]
 
-/-- Proposition `\label{lclk}`(7): `radical a ≤ baerClosure a`. -/
+/-- Proposition 4.2(7): `radical a ≤ baerClosure a`. -/
 theorem radical_le_baerClosure (a : L) : radical a ≤ baerClosure a := by
   have hbaer : IsBaer (baerClosure a) := isBaer_baerClosure a
   calc radical a ≤ radical (baerClosure a) := radical_mono (le_baerClosure a)
     _ = baerClosure a := hbaer.isRadical.symm
 
-/-- Proposition `\label{lclk}`(8): `baerClosure (radical a) = baerClosure a`. -/
+/-- Proposition 4.2(8): `baerClosure (radical a) = baerClosure a`. -/
 @[simp, grind =]
 theorem baerClosure_radical (a : L) : baerClosure (radical a) = baerClosure a :=
   le_antisymm
     ((baerClosure_mono (radical_le_baerClosure a)).trans (baerClosure_baerClosure a).le)
     (baerClosure_mono (le_radical a))
 
-/-- Proposition `\label{lclk}`(9): for every positive `n`, `baerClosure (a ^ n) = baerClosure a`. -/
+/-- Proposition 4.2(9): for every positive `n`, `baerClosure (a ^ n) = baerClosure a`. -/
 theorem baerClosure_pow (a : L) {n : ℕ} (hn : 0 < n) :
     baerClosure (a ^ n) = baerClosure a := by
   apply le_antisymm
@@ -257,7 +256,7 @@ theorem baerClosure_pow (a : L) {n : ℕ} (hn : 0 < n) :
     have hrad : c ≤ radical (baerClosure (a ^ n)) := le_sSup ⟨hc, n, hn, hpow⟩
     rwa [← (isBaer_baerClosure (a ^ n)).isRadical] at hrad
 
-/-- Proposition `\label{lclk}`(11): `baerClosure (a * b) = baerClosure a ⊓ baerClosure b`. -/
+/-- Proposition 4.2(11): `baerClosure (a * b) = baerClosure a ⊓ baerClosure b`. -/
 theorem baerClosure_mul_eq_inf (a b : L) :
     baerClosure (a * b) = baerClosure a ⊓ baerClosure b := by
   apply le_antisymm
@@ -270,7 +269,7 @@ theorem baerClosure_mul_eq_inf (a b : L) :
     · exact inf_le_left.trans (baerClosure_le_of_isBaer hpbaer hap)
     · exact inf_le_right.trans (baerClosure_le_of_isBaer hpbaer hbp)
 
-/-- Proposition `\label{lclk}`(11): `baerClosure (a * b) = baerClosure (a ⊓ b)`. -/
+/-- Proposition 4.2(11): `baerClosure (a * b) = baerClosure (a ⊓ b)`. -/
 theorem baerClosure_mul_eq_baerClosure_inf (a b : L) :
     baerClosure (a * b) = baerClosure (a ⊓ b) := by
   apply le_antisymm
@@ -280,12 +279,12 @@ theorem baerClosure_mul_eq_baerClosure_inf (a b : L) :
       (isBaer_inf (isBaer_baerClosure a) (isBaer_baerClosure b))
       (inf_le_inf (le_baerClosure a) (le_baerClosure b))
 
-/-- Proposition `\label{lclk}`(11): `baerClosure (a ⊓ b) = baerClosure a ⊓ baerClosure b`. -/
+/-- Proposition 4.2(11): `baerClosure (a ⊓ b) = baerClosure a ⊓ baerClosure b`. -/
 theorem baerClosure_inf (a b : L) :
     baerClosure (a ⊓ b) = baerClosure a ⊓ baerClosure b := by
   rw [← baerClosure_mul_eq_baerClosure_inf, baerClosure_mul_eq_inf]
 
-/-- Proposition `\label{lclk}`(12): if `L` is $B$-multiplicative, then
+/-- Proposition 4.2(12): if `L` is $B$-multiplicative, then
 `baerClosure (a * b) = baerClosure a * baerClosure b`. -/
 theorem baerClosure_mul_of_isBMultiplicative (hB : IsBMultiplicative L) (a b : L) :
     baerClosure (a * b) = baerClosure a * baerClosure b := by
@@ -307,7 +306,7 @@ section JoinClosedness
 
 variable {L : Type*} [CommMonoid L] [CompleteLattice L] [IsQuantale L] [IsIntegral L]
 
-/-- Proposition `\label{cujo}`: TFAE equivalence of four criteria for Baer elements being closed
+/-- Proposition 4.4: TFAE equivalence of four criteria for Baer elements being closed
 under joins. -/
 theorem baer_sup_tfae :
     List.TFAE
@@ -358,7 +357,7 @@ theorem baer_sup_tfae :
     rw [h a b, ha, hb]
   tfae_finish
 
-/-- Indexed-join form of Proposition `\label{cujo}`(3): if binary joins of Baer elements are
+/-- Indexed-join form of Proposition 4.4(3): if binary joins of Baer elements are
 Baer, then arbitrary indexed joins of Baer elements are Baer. -/
 theorem isBaer_iSup_of_sup_closed (hsup : ∀ a b : L, IsBaer a → IsBaer b → IsBaer (a ⊔ b))
     {ι : Sort*} {f : ι → L} (hf : ∀ i, IsBaer (f i)) : IsBaer (⨆ i, f i) := by
@@ -369,7 +368,7 @@ theorem isBaer_iSup_of_sup_closed (hsup : ∀ a b : L, IsBaer a → IsBaer b →
   have hsSup := hiff.mp hsup (Set.range f) (by rintro _ ⟨i, rfl⟩; exact hf i)
   simpa [iSup] using hsSup
 
-/-- Indexed-join form of Proposition `\label{cujo}`(4): if binary joins of Baer elements are
+/-- Indexed-join form of Proposition 4.4(4): if binary joins of Baer elements are
 Baer, then `baerClosure` commutes with arbitrary indexed joins. -/
 theorem baerClosure_iSup_of_sup_closed (hsup : ∀ a b : L, IsBaer a → IsBaer b → IsBaer (a ⊔ b))
     {ι : Sort*} (f : ι → L) : baerClosure (⨆ i, f i) = ⨆ i, baerClosure (f i) := by
@@ -393,7 +392,7 @@ variable {L : Type*} [CompleteLattice L]
 
 /-- A map `φ : L → L` is a *nucleus* in the sense of Simmons (`1978`, Definition 1) if it is
 inflationary, idempotent, and preserves binary meets. -/
-def IsSimmonsNucleus (φ : L → L) : Prop :=
+@[expose] def IsSimmonsNucleus (φ : L → L) : Prop :=
   (∀ a : L, a ≤ φ a) ∧ (∀ a : L, φ (φ a) = φ a) ∧ (∀ a b : L, φ (a ⊓ b) = φ a ⊓ φ b)
 
 lemma isSimmonsNucleus_def (φ : L → L) :
@@ -415,7 +414,7 @@ variable {L : Type*} [CommMonoid L] [CompleteLattice L]
 
 /-- A map `φ : L → L` is a *(strict) quantic nucleus* in the sense of Section 4 (lines
 556--559) if it is inflationary, idempotent, and satisfies `φ (a * b) = φ a * φ b`. -/
-def IsQuanticNucleus (φ : L → L) : Prop :=
+@[expose] def IsQuanticNucleus (φ : L → L) : Prop :=
   (∀ a : L, a ≤ φ a) ∧ (∀ a : L, φ (φ a) = φ a) ∧ (∀ a b : L, φ (a * b) = φ a * φ b)
 
 lemma isQuanticNucleus_def (φ : L → L) :
@@ -432,7 +431,7 @@ lemma isQuanticNucleus_iff {φ : L → L} :
 /-- A map `φ : L → L` is a *(lax) quantic nucleus* in the sense of Niefield--Rosenthal
 (`1988`, p. 218) if it is monotone, inflationary, idempotent, and satisfies
 `φ a * φ b ≤ φ (a * b)`. -/
-def IsLaxQuanticNucleus (φ : L → L) : Prop :=
+@[expose] def IsLaxQuanticNucleus (φ : L → L) : Prop :=
   Monotone φ ∧ (∀ a : L, a ≤ φ a) ∧ (∀ a : L, φ (φ a) = φ a) ∧
     (∀ a b : L, φ a * φ b ≤ φ (a * b))
 
@@ -456,7 +455,7 @@ lemma IsQuanticNucleus.toIsLaxQuanticNucleus {φ : L → L} (hφ : IsQuanticNucl
 
 /-- A map `φ : L → L` is a *multiplicative nucleus* in the sense of Section 4 (lines 569--573)
 if it is a nucleus satisfying `φ a = ⊤ ↔ a = ⊤` and `φ (a * b) = φ (a ⊓ b) = φ a ⊓ φ b`. -/
-def IsMultiplicativeNucleus (φ : L → L) : Prop :=
+@[expose] def IsMultiplicativeNucleus (φ : L → L) : Prop :=
   IsSimmonsNucleus φ ∧ (∀ a : L, φ a = ⊤ ↔ a = ⊤) ∧
     (∀ a b : L, φ (a * b) = φ (a ⊓ b) ∧ φ (a ⊓ b) = φ a ⊓ φ b)
 
@@ -496,6 +495,7 @@ theorem isQuanticNucleus_baerClosure_of_isBMultiplicative (hB : IsBMultiplicativ
   ⟨le_baerClosure, baerClosure_baerClosure, baerClosure_mul_of_isBMultiplicative hB⟩
 
 /-- `baerClosure` bundled as a Mathlib `Nucleus L`. -/
+@[expose]
 def baerNucleus (M : Type*) [CommMonoid M] [CompleteLattice M] [IsQuantale M] [IsIntegral M]
     [IsReduced M] [IsCompactlyGeneratedMul M] : Nucleus M where
   toFun := baerClosure
@@ -697,7 +697,7 @@ lemma pow_eq_self (a : BaerElem L) {n : ℕ} (hn : 0 < n) : a ^ n = a := by
   | zero => exact absurd hn (Nat.lt_irrefl 0)
   | succ k =>
     induction k with
-    | zero => simp
+    | zero => exact pow_one a
     | succ m ih => rw [pow_succ, ih (Nat.succ_pos m), mul_eq_inf, inf_idem]
 
 instance instIsIntegral : IsIntegral (BaerElem L) := ⟨rfl⟩
@@ -801,6 +801,7 @@ variable [IsReduced L] [IsCompactlyGeneratedMul L]
 
 /-- Theorem (lines 591--593): `baerClosure` as a surjective multiplicative lattice homomorphism
 `L → BaerElem L`. -/
+@[expose]
 def baerClosureHom (M : Type*) [CommMonoid M] [CompleteLattice M] [IsQuantale M] [IsIntegral M]
     [IsReduced M] [IsCompactlyGeneratedMul M] : MulLatticeHom M (BaerElem M) where
   toFun a := ⟨baerClosure a, isBaer_baerClosure a⟩
@@ -1161,7 +1162,7 @@ theorem isPrime_of_maximal_isBaer_proper {m : L}
   have hpm : p ≤ m := hm.2 ⟨hpbaer, hp.1⟩ hmp
   rwa [le_antisymm hmp hpm]
 
-/-- Generalized Proposition `\label{pebe}`(1) (lines 627--630): for a proper Baer element `p`,
+/-- Generalized Proposition 4.13(1) (lines 627--630): for a proper Baer element `p`,
 primeness can be tested on Baer elements `x, y` (without needing `L` to be
 $B$-multiplicative). -/
 theorem isPrime_iff_baer_of_isBaer {p : L} (hp_baer : IsBaer p) (hp_proper : IsProper p) :
@@ -1179,7 +1180,7 @@ theorem isPrime_iff_baer_of_isBaer {p : L} (hp_baer : IsBaer p) (hp_proper : IsP
     · exact Or.inl ((le_baerClosure x).trans hx)
     · exact Or.inr ((le_baerClosure y).trans hy)
 
-/-- Unconditional proper-included form of Proposition `\label{pebe}`(1): a Baer element `p` is
+/-- Unconditional proper-included form of Proposition 4.13(1): a Baer element `p` is
 prime iff `p` is proper and satisfies the prime condition on Baer elements. -/
 theorem isPrime_iff_isProper_and_baer_of_isBaer {p : L} (hp_baer : IsBaer p) :
     IsPrime p ↔
@@ -1187,7 +1188,7 @@ theorem isPrime_iff_isProper_and_baer_of_isBaer {p : L} (hp_baer : IsBaer p) :
   ⟨fun hp ↦ ⟨hp.1, (isPrime_iff_baer_of_isBaer hp_baer hp.1).mp hp⟩,
    fun ⟨hprop, h⟩ ↦ (isPrime_iff_baer_of_isBaer hp_baer hprop).mpr h⟩
 
-/-- Generalized Proposition `\label{pebe}`(2) (lines 627--634): a Baer element `q` is semiprime
+/-- Generalized Proposition 4.13(2) (lines 627--634): a Baer element `q` is semiprime
 if and only if `x ^ 2 ≤ q` implies `x ≤ q` for all Baer elements `x` (without needing `L` to be
 $B$-multiplicative). -/
 theorem isSemiprime_iff_baer_of_isBaer {q : L} (hq_baer : IsBaer q) :

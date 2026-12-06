@@ -1005,14 +1005,17 @@ theorem gradient_hausdorffW1pOp_ae {n : ℕ} {T : Type*} [MeasurableSpace T] {μ
 a measurable family `(A(u))_{u ∈ T} ⊆ Iso(Ω)`, and `Φ ∈ L¹(μ)`, the Hausdorff-type operator
 `ℋ_{μ, Φ, A}` is bounded on `ComplexW1p Ω p` and there exists `c > 0` such that
 `‖ℋ_{μ, Φ, A}‖ ≤ c * ‖Φ‖_{L¹(μ)}`. -/
-theorem theorem_2_4_i {n : ℕ} {T : Type*} [MeasurableSpace T] {μ : Measure T}
+theorem theorem_2_4_i {n : ℕ}
     {Ω : Opens (Euclid n)} (hΩ : IsEuclideanDomain Ω)
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (_hp1 : 1 < p) (hp_top : p ≠ ∞)
-    (_hExt : IsW1pExtensionDomain Ω p)
-    {Φ : T → ℂ} (hΦ : Integrable Φ μ)
-    {A : T → (Ω ≃ᵢ Ω)} (hA : IsMeasurableIsoFamily A) :
-    ∃ c : ℝ, 0 < c ∧ ‖hausdorffW1pOp hΩ p hp_top hΦ hA‖ ≤ c * ∫ u, ‖Φ u‖ ∂μ :=
-  ⟨(n + 1 : ℝ), by positivity, norm_hausdorffW1pOp_le hΩ p hp_top hΦ hA⟩
+    (_hExt : IsW1pExtensionDomain Ω p) :
+    ∃ c : ℝ, 0 < c ∧
+      ∀ {T : Type*} [MeasurableSpace T] {μ : Measure T}
+        {Φ : T → ℂ} (hΦ : Integrable Φ μ)
+        {A : T → (Ω ≃ᵢ Ω)} (hA : IsMeasurableIsoFamily A),
+        ‖hausdorffW1pOp hΩ p hp_top hΦ hA‖ ≤ c * ∫ u, ‖Φ u‖ ∂μ :=
+  ⟨(n + 1 : ℝ), by positivity,
+    fun {_} _ {_} {_} hΦ {_} hA ↦ norm_hausdorffW1pOp_le hΩ p hp_top hΦ hA⟩
 
 /-- **Theorem 5(ii)**: if in addition `|∂a_k(u)/∂x_j| ≤ C` uniformly in
 `u ∈ T` and `k, j : Fin n` (`C > 0`), then `ℋ_{μ, Φ, A}` is bounded on `W^{1,1}(Ω)` with

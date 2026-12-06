@@ -21,8 +21,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Inductive Convergence of Causal Sequential Gradient-Like Prefix Flows
 
-Proves the core inductive step `inductive_prefix_convergence` for `Lemma \ref{lemma:convergence}`
-(Section 5.2, proved in Section `\ref{sec:proof_lemma_convergence}`) of Karagodin, Polyanskiy,
+Proves the core inductive step `inductive_prefix_convergence` for Lemma 3
+(Section 5.2, proved in Appendix C.2) of Karagodin, Polyanskiy,
 and Rigollet (`arXiv:2411.04990v1`), establishing almost-everywhere exponential convergence of all
 $m$-particle prefix flows (`m ≤ n`) to strongly stable equilibria.
 
@@ -38,7 +38,7 @@ $m$-particle prefix flows (`m ≤ n`) to strongly stable equilibria.
 ## Source correspondence
 
 Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`),
-Section `\ref{sec:proof_lemma_convergence}` (lines 1618–1679).
+Appendix C.2 (lines 1618–1679).
 -/
 
 public section
@@ -50,7 +50,7 @@ namespace Papers.arxiv_2411_04990
 open Filter MeasureTheory Metric Polynomial Real Set Topology
 open scoped BigOperators ContDiff ENNReal Matrix NNReal
 
-/-! ### Inductive Convergence Proof of `Lemma \ref{lemma:convergence}` -/
+/-! ### Inductive Convergence Proof of Lemma 3 -/
 
 section ConvergenceInduction
 

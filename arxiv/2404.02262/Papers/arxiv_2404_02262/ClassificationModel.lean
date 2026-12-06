@@ -21,21 +21,21 @@ public import Papers.arxiv_2404_02262.RegressionModel
 Formalizes the inhomogeneous binary classification data stream model, $k$-NN decision rule,
 Bayes classifier rule, step and average classification error probabilities, Bayes error $L^*$,
 optimal infimum $E^*$, universal infimum $U^*$, and integral error decompositions from Section 3
-(*Classification of Inhomogenous Data*, `\label{sec_class}`, lines 183–223 & 332–350) of
+(*Classification of Inhomogenous Data*, Section 3, lines 183–223 & 332–350) of
 Ghurumuruhan Ganesan (`arXiv:2404.02262v1`).
 
 ## Main declarations
 
 - `inhomLabelJointMeasure`, `inhomLabelJointMeasure_real_prod_singleton_one`,
   `inhomLabelJointMeasure_real_prod_singleton_zero`: single-sample joint law of `(X_i, Y_i)`
-  satisfying Equation (3.1) (`\label{cond_prob_def}`).
+  satisfying Equation (3.1).
 - `inhomDataStreamMeasure`, `streamPrefix`,
   `inhomDataStreamMeasure_real_prefix_eval_eq_integral`:
   infinite independent data stream law and prefix-evaluation conditioning identity.
 - `ClassifierRule`, `knnDecision`, `knnDecision_eq_zero_iff`, `knnDecision_eq_one_iff`,
   `knnClassifierRule`, `knnClassifierRule_predict`, `knnClassifierRule_predict_eq_zero_iff`,
   `knnClassifierRule_predict_eq_one_iff`: measurable classification rules and the $k$-NN
-  majority classification rule (Equation (3.2), `\label{knn_rule}`).
+  majority classification rule (Equation (3.2)).
 - `classStepError`, `classPredProb`, `classPointwiseError`, `classAvgError`,
   `optimalClassErrorInf`, `universalClassErrorInf`, `IsUniversallyConsistentClassifier`,
   `bayesClassError`, `bayesClassifierRule`, `classStepError_bayesClassifierRule_eq_bayesClassError`:
@@ -47,18 +47,16 @@ Ghurumuruhan Ganesan (`arXiv:2404.02262v1`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2404.02262v1`), Section 3:
-  - Equation (3.1) (`\label{cond_prob_def}`, lines 184–190):
+  - Equation (3.1) (lines 184–190):
     `inhomLabelJointMeasure_real_prod_singleton_one`,
     `inhomLabelJointMeasure_real_prod_singleton_zero`.
-  - Equation (3.2) (`\label{knn_rule}`, lines 198–206): `ClassifierRule`, `knnDecision`,
+  - Equation (3.2) (lines 198–206): `ClassifierRule`, `knnDecision`,
     `knnDecision_eq_zero_iff`, `knnDecision_eq_one_iff`, `knnClassifierRule`,
     `knnClassifierRule_predict_eq_zero_iff`, `knnClassifierRule_predict_eq_one_iff`.
-  - Equations (3.3)–(3.5) (`\label{err_prob_ax}`, `\label{ave_err_prob}`, `\label{err_prob}`,
-    lines 208–222): `classStepError`, `bayesClassError`, `bayesClassifierRule`,
-    `classStepError_bayesClassifierRule_eq_bayesClassError`, `classAvgError`,
+  - Equations (3.3)–(3.5) (lines 208–222): `classStepError`, `bayesClassError`,
+    `bayesClassifierRule`, `classStepError_bayesClassifierRule_eq_bayesClassError`, `classAvgError`,
     `optimalClassErrorInf`, `universalClassErrorInf`, `IsUniversallyConsistentClassifier`.
-  - Equations (3.20)–(3.23) (`\label{var_exp2}`, `\label{var_ep_exp}`, `\label{theta_n_def}`,
-    `\label{tn_expo}`, lines 332–350): `classStepError_eq_add_misclass_probs`,
+  - Equations (3.20)–(3.23) (lines 332–350): `classStepError_eq_add_misclass_probs`,
     `classStepError_eq_integral_classPointwiseError`, `classPointwiseError`,
     `classAvgError_eq_integral_inhomCesaroMean`.
 
@@ -84,6 +82,7 @@ variable {d : ℕ} (μ : Measure (ℝ^d))
 
 /-- Single-sample joint distribution of `(X_i, Y_i)` on `EuclideanSpace ℝ (Fin d) × Fin 2` with
 marginal `X_i ~ μ` and conditional label probability `ℙ(Y_i = 1 | X_i = x) = h x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inhomLabelJointMeasure (h : ℝ^d → ℝ) : Measure (ℝ^d × Fin 2) :=
   (μ.withDensity (fun x ↦ ENNReal.ofReal (1 - h x))).map (fun x ↦ (x, (0 : Fin 2))) +
     (μ.withDensity (fun x ↦ ENNReal.ofReal (h x))).map (fun x ↦ (x, (1 : Fin 2)))
@@ -209,6 +208,7 @@ theorem inhomLabelJointMeasure_real_prod_singleton_zero [IsProbabilityMeasure μ
 
 /-- Infinite independent product measure on `ℕ → EuclideanSpace ℝ (Fin d) × Fin 2` for an
 inhomogeneous data stream `{(X_i, Y_i)}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inhomDataStreamMeasure (h : ℕ → ℝ^d → ℝ) : Measure (ℕ → ℝ^d × Fin 2) :=
   Measure.infinitePi (fun i : ℕ ↦ inhomLabelJointMeasure μ (h i))
 
@@ -273,6 +273,7 @@ local notation "ℙstream" => inhomDataStreamMeasure
 section ClassificationRulesAndErrorBounds
 
 /-- Extraction of the first `n` samples `(ω 0, …, ω (n - 1))` from an infinite data stream. -/
+@[nolint defsWithUnderscore]
 def streamPrefix {α : Type*} (n : ℕ) (ω : ℕ → α) : Fin n → α := fun i ↦ ω i.val
 
 /-- Function-level definitional expansion of `streamPrefix`. -/
@@ -349,8 +350,11 @@ structure ClassifierRule (d : ℕ) where
   /-- Joint measurability of the prediction map in the training sample and query point. -/
   measurable_predict : ∀ n : ℕ, Measurable (Function.uncurry (predict n))
 
+attribute [nolint defsWithUnderscore] ClassifierRule.predict
+
 /-- Constant-zero default inhabitant for `ClassifierRule d`. -/
-instance instInhabitedClassifierRule {d : ℕ} : Inhabited (ClassifierRule d) :=
+@[nolint defsWithUnderscore]
+scoped instance instInhabitedClassifierRule {d : ℕ} : Inhabited (ClassifierRule d) :=
   ⟨⟨fun _ _ _ ↦ 0, fun _ ↦ measurable_const⟩⟩
 
 /-- Measurability of `u ↦ g.predict n u x` for a fixed query point `x : ℝ^d`. -/
@@ -361,6 +365,7 @@ theorem ClassifierRule.measurable_predict_left {d : ℕ} (g : ClassifierRule d) 
 
 /-- **The $k$-nearest neighbours majority decision rule**: output `0` if `N₁ ≤ k / 2`
 (equivalently `2 * N₁ ≤ k`) and `1` otherwise. -/
+@[nolint defsWithUnderscore]
 def knnDecision (k N₁ : ℕ) : Fin 2 := if 2 * N₁ ≤ k then 0 else 1
 
 /-- Function-level definitional expansion of `knnDecision`. -/
@@ -390,6 +395,7 @@ theorem knnDecision_eq_one_iff (k N₁ : ℕ) :
 /-- **The $k$-nearest neighbours classification rule**: counts the number `N₁` of label-`1`
 training points among the `k n` tie-broken Euclidean nearest neighbours of `x` and applies
 `knnDecision (k n) N₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnClassifierRule (d : ℕ) (k : ℕ → ℕ) : ClassifierRule d where
   predict n u x :=
     knnDecision (k n)
@@ -440,6 +446,7 @@ theorem knnClassifierRule_predict_eq_one_iff (d : ℕ) (k : ℕ → ℕ) (n : �
 variable {d : ℕ} (μ : Measure (ℝ^d)) (h : ℕ → ℝ^d → ℝ)
 
 /-- **Step classification error probability** `ε_n := ℙ(Y_{n+1} ≠ g_n(X_{n+1}))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def classStepError (g : ClassifierRule d) (n : ℕ) : ℝ :=
   (ℙstream μ h).real {ω | (ω n).2 ≠ g.predict n (streamPrefix n ω) (ω n).1}
 
@@ -455,6 +462,7 @@ theorem classStepError_apply (g : ClassifierRule d) (n : ℕ) :
       {ω | (ω n).2 ≠ g.predict n (streamPrefix n ω) (ω n).1} := by rfl
 
 /-- Pointwise prediction probability `ℙ(g_n(x) = k)` at query point `x ∈ ℝ^d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def classPredProb (g : ClassifierRule d) (n : ℕ) (k : Fin 2) (x : ℝ^d) : ℝ :=
   (ℙstream μ h).real {ω | g.predict n (streamPrefix n ω) x = k}
 
@@ -470,6 +478,7 @@ theorem classPredProb_apply (g : ClassifierRule d) (n : ℕ) (k : Fin 2) (x : �
       (ℙstream μ h).real {ω | g.predict n (streamPrefix n ω) x = k} := by rfl
 
 /-- **Pointwise conditional classification error** `θ_n(x)` at query point `x ∈ ℝ^d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def classPointwiseError (g : ClassifierRule d) (n : ℕ) (x : ℝ^d) : ℝ :=
   h n x * classPredProb μ h g n 0 x + (1 - h n x) * classPredProb μ h g n 1 x
 
@@ -484,6 +493,7 @@ theorem classPointwiseError_apply (g : ClassifierRule d) (n : ℕ) (x : ℝ^d) :
       h n x * classPredProb μ h g n 0 x + (1 - h n x) * classPredProb μ h g n 1 x := by rfl
 
 /-- **Average classification error probability** `T_n := n⁻¹ ∑_{i < n} ε_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def classAvgError (g : ClassifierRule d) (n : ℕ) : ℝ :=
   inhomCesaroMean (classStepError μ h g) n
 
@@ -497,6 +507,7 @@ theorem classAvgError_apply (g : ClassifierRule d) (n : ℕ) :
     classAvgError μ h g n = inhomCesaroMean (classStepError μ h g) n := by rfl
 
 /-- **Optimal asymptotic classification error infimum** `E^* := inf_{g_n} liminf_{n → ∞} T_n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalClassErrorInf : ℝ :=
   ⨅ g : ClassifierRule d, liminf (classAvgError μ h g) atTop
 
@@ -506,6 +517,7 @@ theorem optimalClassErrorInf_def :
 
 /-- **Universal asymptotic classification error infimum** `U^* := inf_{u_n} limsup_{n → ∞} T_n`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def universalClassErrorInf : ℝ :=
   ⨅ u : ClassifierRule d, limsup (classAvgError μ h u) atTop
 
@@ -516,6 +528,7 @@ theorem universalClassErrorInf_def :
 
 /-- **Universally consistent classification rule**: a classification rule
 `u` is universally consistent if `limsup_{n → ∞} T_n = U^*`. -/
+@[nolint defsWithUnderscore]
 def IsUniversallyConsistentClassifier (u : ClassifierRule d) : Prop :=
   limsup (classAvgError μ h u) atTop = universalClassErrorInf μ h
 
@@ -532,6 +545,7 @@ theorem isUniversallyConsistentClassifier_iff {u : ClassifierRule d} :
   Iff.rfl
 
 /-- **Bayes classification error** `L^* := ∫ x, min(h(x), 1 - h(x)) ∂μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bayesClassError (hLim : ℝ^d → ℝ) : ℝ :=
   ∫ x, min (hLim x) (1 - hLim x) ∂μ
 
@@ -569,6 +583,7 @@ theorem bayesClassError_mem_Icc [IsProbabilityMeasure μ]
     linarith
 
 /-- **The Bayes classification rule**: outputs `1` if `1 / 2 < h x` and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def bayesClassifierRule {h : ℝ^d → ℝ} (hh : Measurable h) : ClassifierRule d where
   predict _ _ x := if 1 / 2 < h x then 1 else 0
   measurable_predict _ := Measurable.ite

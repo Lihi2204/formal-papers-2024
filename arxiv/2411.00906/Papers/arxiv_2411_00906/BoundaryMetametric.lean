@@ -81,16 +81,17 @@ Gromov boundary topology.
 
 ## Source correspondence
 
-- `\label{allu_jose_02_0011}` (Section 2.5, Gromov boundary $\delta_\infty X$):
+- §2.5, eq. (2.5) (`main.tex` lines 252–255, Gromov boundary $\delta_\infty X$):
   reuses `Metric.IsGromovSeq`, `Metric.GromovSeqEquiv`, `Metric.GromovBoundary`, and
   `Metric.GromovCompactification`, and adds `extGromovProductInf`,
   `GromovBoundaryTheta`, `isRoughlyGeodesicFromWith_zero_of_isGeodesicSpace`, and
-  `nonempty_gromovBoundary_of_proper_geodesic_unbounded` (supporting `\label{bhk_result}` and
-  `\label{thm2}`).
-- `\label{tau}` (Section 2.5, premetric $\tau_{\epsilon, o}(x, y) = e^{-\epsilon (x \mid y)_o}$):
+  `nonempty_gromovBoundary_of_proper_geodesic_unbounded` (supporting Theorem 1.1 and Theorem 1.3).
+- §2.5, eq. (2.6) (`main.tex` lines 256–259, premetric
+  $\tau_{\epsilon, o}(x, y) = e^{-\epsilon (x \mid y)_o}$):
   `tauPremetric`, `tauPremetric_def`, `tauPremetric_inl_inl`, `tauPremetric_inr_self`,
   `tauPremetric_eq_zero_iff`, `tauPremetric_quasi_ultrametric`.
-- `\label{metametric}` (Section 2.5, Väisälä Proposition 5.16 metametric $\theta_{\epsilon, o}$):
+- §2.5, eq. (2.7) (`main.tex` lines 260–264, Väisälä Proposition 5.16 metametric
+  $\theta_{\epsilon, o}$):
   `IsMetametric`, `posChainSet`, `posChainInf`, `le_two_mul_chainLength_of_sq_le_two`,
   `half_le_posChainInf_of_sq_le_two`, `thetaMetametric`,
   `half_tauPremetric_le_thetaMetametric`, `thetaMetametric_le_tauPremetric`,
@@ -103,7 +104,7 @@ Gromov boundary topology.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped ENNReal NNReal
@@ -164,7 +165,7 @@ theorem of_metricSpace (α : Type*) [MetricSpace α] : IsMetametric (dist : α �
 
 /-- Restricting a metametric $d$ along an injection $f : \beta \to \alpha$ on which
 $d(f(b), f(b)) = 0$ produces a genuine `MetricSpace β`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def toMetricSpaceOfSelfZero (hd : IsMetametric d) {f : β → α}
     (hf : Function.Injective f) (hzero : ∀ b : β, d (f b) (f b) = 0) : MetricSpace β where
   dist b₁ b₂ := d (f b₁) (f b₂)
@@ -179,7 +180,7 @@ theorem dist_toMetricSpaceOfSelfZero (hd : IsMetametric d) {f : β → α}
     @dist β (hd.toMetricSpaceOfSelfZero hf hzero).toDist b₁ b₂ = d (f b₁) (f b₂) := rfl
 
 /-- A metametric with vanishing diagonal is a genuine `MetricSpace`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def toMetricSpace (hd : IsMetametric d) (hzero : ∀ x : α, d x x = 0) :
     MetricSpace α :=
   hd.toMetricSpaceOfSelfZero Function.injective_id hzero
@@ -226,6 +227,7 @@ private lemma seqPairLiminf_le_of_isRep_left {δ : ℝ} (hδ : Metric.IsGromovHy
 /-- Väisälä's infimum extended Gromov product $(z \mid w)_o \in [0, \infty]$ on
 `Metric.GromovCompactification o`, defined as the infimum of `Metric.seqPairLiminf o u v` over all
 representing sequences $u$ of $z$ and $v$ of $w$. -/
+@[expose]
 noncomputable def extGromovProductInf (o : X) (z w : Metric.GromovCompactification o) : ℝ≥0∞ :=
   ⨅ (u : ℕ → X) (_ : Metric.GromovCompactification.IsRep o z u)
     (v : ℕ → X) (_ : Metric.GromovCompactification.IsRep o w v),
@@ -462,7 +464,7 @@ theorem gromovBoundaryChangeBasepoint_apply_apply (p o : X) (ξ : Metric.GromovB
 
 /-- Basepoint-change equivalence on `Metric.GromovCompactification`, acting as the identity on
 interior points `X` and as `Metric.gromovBoundaryChangeBasepoint` on boundary points. -/
-def compactificationChangeBasepoint (p o : X) :
+@[expose] def compactificationChangeBasepoint (p o : X) :
     Metric.GromovCompactification p ≃ Metric.GromovCompactification o where
   toFun z := Sum.elim (.inl o) (fun ξ ↦ .inr o (Metric.gromovBoundaryChangeBasepoint p o ξ)) z
   invFun z := Sum.elim (.inl p) (fun ξ ↦ .inr p (Metric.gromovBoundaryChangeBasepoint o p ξ)) z
@@ -546,6 +548,7 @@ variable {X : Type*} [PseudoMetricSpace X] [Metric.IsGromovHyperbolic X]
 
 /-- Väisälä's exponential premetric $\tau_{\epsilon, o}(z, w) := e^{-\epsilon (z \mid w)_o}$ on
 `Metric.GromovCompactification o`, vanishing when $(z \mid w)_o = \infty$. -/
+@[expose]
 noncomputable def tauPremetric (o : X) (ε : ℝ) (z w : Metric.GromovCompactification o) : ℝ :=
   Metric.expNegMulENNReal ε (extGromovProductInf o z w)
 
@@ -681,7 +684,7 @@ variable {α : Type*}
 
 /-- Set of `Metric.chainLength` values over all nonempty finite chains ($k \ge 1$) from $x$ to $y$.
 Requiring $k \ge 1$ preserves positive self-distances $d(x, x) > 0$ for metametrics. -/
-def posChainSet (ρ : α → α → ℝ) (x y : α) : Set ℝ :=
+@[expose] def posChainSet (ρ : α → α → ℝ) (x y : α) : Set ℝ :=
   {r : ℝ | ∃ (k : ℕ) (c : ℕ → α), 1 ≤ k ∧ c 0 = x ∧ c k = y ∧ r = Metric.chainLength ρ k c}
 
 /-- Equational unfolding of `posChainSet`. -/
@@ -702,7 +705,7 @@ theorem bddBelow_posChainSet {ρ : α → α → ℝ} (hρ : ∀ u v, 0 ≤ ρ u
   ⟨0, fun _ ⟨k, c, _, _, _, hr⟩ ↦ hr ▸ Metric.chainLength_nonneg hρ k c⟩
 
 /-- Infimum of `Metric.chainLength` over all nonempty finite chains ($k \ge 1$) from $x$ to $y$. -/
-noncomputable def posChainInf (ρ : α → α → ℝ) (x y : α) : ℝ := sInf (posChainSet ρ x y)
+@[expose] noncomputable def posChainInf (ρ : α → α → ℝ) (x y : α) : ℝ := sInf (posChainSet ρ x y)
 
 /-- Equational unfolding of `posChainInf`. -/
 theorem posChainInf_def (ρ : α → α → ℝ) (x y : α) :
@@ -910,6 +913,7 @@ variable {X : Type*} [PseudoMetricSpace X] [Metric.IsGromovHyperbolic X]
 
 /-- Väisälä's function $\theta_{\epsilon, o}$ on `Metric.GromovCompactification o`, defined as the
 nonempty chain infimum `posChainInf (tauPremetric o ε)`. -/
+@[expose]
 noncomputable def thetaMetametric (o : X) (ε : ℝ) (z w : Metric.GromovCompactification o) : ℝ :=
   posChainInf (tauPremetric o ε) z w
 
@@ -1019,7 +1023,7 @@ theorem thetaMetametric_compactificationChangeBasepoint_le (p o : X) {ε : ℝ} 
 
 /-- Restriction of the metametric $\theta_{\epsilon, o}$ to the Gromov boundary
 `Metric.GromovBoundary o`. -/
-noncomputable def thetaBoundaryDist (o : X) (ε : ℝ) (ξ η : Metric.GromovBoundary o) : ℝ :=
+@[expose] noncomputable def thetaBoundaryDist (o : X) (ε : ℝ) (ξ η : Metric.GromovBoundary o) : ℝ :=
   thetaMetametric o ε (.inr o ξ) (.inr o η)
 
 /-- Equational unfolding of `thetaBoundaryDist`. -/
@@ -1139,7 +1143,7 @@ theorem thetaBoundaryDist_changeBasepoint_le (p o : X) {ε : ℝ} (hε : 0 ≤ �
 
 /-- Canonical `MetricSpace` structure on `Metric.GromovBoundary o` with distance
 `thetaBoundaryDist o ε`, sharing `Metric.instTopologicalSpaceGromovBoundary o` definitionally. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def metricSpaceOfThetaBoundaryDist {δ : ℝ} (hδ : Metric.IsGromovHyperbolicWith δ X)
     (o : X) {ε : ℝ} (hε : 0 < ε) (hεδ : ε * δ < 1 / 5) :
     MetricSpace (Metric.GromovBoundary o) :=
@@ -1185,6 +1189,7 @@ theorem ofBoundary_injective (o : X) (ε : ℝ) :
   fun _ _ h ↦ congrArg toBoundary h
 
 /-- Underlying bijection between `GromovBoundaryTheta o ε` and `Metric.GromovBoundary o`. -/
+@[expose]
 def equivBoundary (o : X) (ε : ℝ) : GromovBoundaryTheta o ε ≃ Metric.GromovBoundary o where
   toFun := toBoundary
   invFun := ofBoundary
@@ -1206,6 +1211,7 @@ instance instTopologicalSpace (o : X) (ε : ℝ) : TopologicalSpace (GromovBound
   TopologicalSpace.induced toBoundary inferInstance
 
 /-- Canonical homeomorphism between `GromovBoundaryTheta o ε` and `Metric.GromovBoundary o`. -/
+@[expose]
 def homeomorphBoundary (o : X) (ε : ℝ) : GromovBoundaryTheta o ε ≃ₜ Metric.GromovBoundary o where
   toEquiv := equivBoundary o ε
   continuous_toFun := by exact continuous_induced_dom
@@ -1236,7 +1242,7 @@ end GromovBoundaryTheta
 
 /-- Canonical `MetricSpace` structure on `GromovBoundaryTheta o ε` with distance
 `thetaBoundaryDist o ε`, sharing `GromovBoundaryTheta.instTopologicalSpace o ε` definitionally. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def metricSpaceGromovBoundaryTheta {δ : ℝ} (hδ : Metric.IsGromovHyperbolicWith δ X)
     (o : X) {ε : ℝ} (hε : 0 < ε) (hεδ : ε * δ < 1 / 5) :
     MetricSpace (GromovBoundaryTheta o ε) :=

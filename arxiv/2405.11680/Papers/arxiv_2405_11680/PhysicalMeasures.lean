@@ -24,11 +24,11 @@ measures with $\theta$-marginal $\mathbb{P}$ in $S^\pm$ from Section 3.1 and App
 ## Main declarations
 
 * `tendsto_fiberIter_sub_upperGraph`, `tendsto_fiberIter_sub_lowerGraph`:
-  **Lemma A.6 (`lemma:App_contr`)** on asymptotic fiber contraction onto $a^\pm_{\beta,\sigma}$
+  **Lemma 6 (`lemma:App_contr`)** on asymptotic fiber contraction onto $a^\pm_{\beta,\sigma}$
   for initial conditions in the basin of $\mathcal{A}^\pm_{\beta,\sigma}$.
 * `exists_fullMeasure_subset_measureBasin_upperMeasure`,
   `exists_fullMeasure_subset_measureBasin_lowerMeasure`:
-  **Proposition A.7 (`prop:App_phys`)** producing a $\mathbb{P}$-full-measure set
+  **Proposition 7 (`prop:App_phys`)** producing a $\mathbb{P}$-full-measure set
   $R \subseteq \mathbb{S}^1$ along which every basin trajectory of $\mathcal{A}^\pm_{\beta,\sigma}$
   lies in `measureBasin (skewMap α β σ) (upperMeasure/lowerMeasure α β σ)`.
 * `ae_mem_measureBasin_upperMeasure_of_mem_basinOfAttraction`,
@@ -119,7 +119,7 @@ private lemma tendsto_compact_of_unique_mapClusterPt {X : Type*} [TopologicalSpa
   have hy_map : MapClusterPt y atTop u := hy_cl.mono inf_le_left
   exact hyVc (huniq y hy_map ▸ hxV)
 
-/-- **Lemma A.6 (`lemma:App_contr`)**, upper branch: for $(\beta, \sigma) \in S^+$ and
+/-- **Lemma 6 (`lemma:App_contr`)**, upper branch: for $(\beta, \sigma) \in S^+$ and
 $(x, \boldsymbol{\theta}) \in \mathbb{R} \times \Theta$, if $(x, \theta_0)$ lies in the basin of
 attraction of $\mathcal{A}^+_{\beta,\sigma}$, then
 $|f_{\beta,\sigma,\theta_0,n}(x) - a^+_{\beta,\sigma}(\tilde{g}^n(\boldsymbol{\theta}))| \to 0$
@@ -216,15 +216,18 @@ theorem tendsto_fiberIter_sub_upperGraph {α β σ : ℝ} (hα : 1 < α)
           ⟨hmem_attr, ha_eq.symm, mem_univ ψ⟩
         rw [upperAttr_inter_unforcedAttrPlus_sub hα hp hσ_pos, mem_singleton_iff] at hmem_inter
         exact congrArg Prod.snd hmem_inter
-      have hshift_lim : Tendsto (fun n : ℕ ↦ (thetaShift)^[n] θ) atTop (𝓝 constCirclePiTheta) :=
-        tendsto_thetaShift_of_tendsto_nat triplingMap_circlePi hθ_lim
+      have hshift_lim : Tendsto (fun n : ℕ ↦ (thetaShift)^[n] θ) atTop (𝓝 constCirclePiTheta) := by
+        have hc : (⟨fun _ ↦ circlePi, fun _ ↦ triplingMap_circlePi⟩ : Theta) =
+            constCirclePiTheta := by ext k; exact (constCirclePiTheta_apply k).symm
+        rw [← hc]
+        exact tendsto_thetaShift_of_tendsto_nat triplingMap_circlePi hθ_lim
       have hug_lim : Tendsto (fun n : ℕ ↦ upperGraph α β σ ((thetaShift)^[n] θ)) atTop
           (𝓝 (critPt α)) := by
         rw [← ha_eq, ← upperGraph_constCirclePiTheta hα hp]
         exact (continuous_upperGraph hα hp).continuousAt.tendsto.comp hshift_lim
       simpa using (hx_lim.sub hug_lim).abs
 
-/-- **Lemma A.6 (`lemma:App_contr`)**, lower branch: for $(\beta, \sigma) \in S^-$ and
+/-- **Lemma 6 (`lemma:App_contr`)**, lower branch: for $(\beta, \sigma) \in S^-$ and
 $(x, \boldsymbol{\theta}) \in \mathbb{R} \times \Theta$, if $(x, \theta_0)$ lies in the basin of
 attraction of $\mathcal{A}^-_{\beta,\sigma}$, then
 $|f_{\beta,\sigma,\theta_0,n}(x) - a^-_{\beta,\sigma}(\tilde{g}^n(\boldsymbol{\theta}))| \to 0$
@@ -270,7 +273,7 @@ private lemma ae_upperMap_mem_measureBasin {α β σ : ℝ} (hα : 1 < α)
   exact hθ.1.congr fun T ↦ congrArg (fun y ↦ occupationProbMeasure y T)
     (funext fun t ↦ (semiconj_upperMap (by linarith) β σ).iterate_right t θ)
 
-/-- **Proposition A.7 (`prop:App_phys`)**, upper branch: for $(\beta, \sigma) \in S^+$, there
+/-- **Proposition 7 (`prop:App_phys`)**, upper branch: for $(\beta, \sigma) \in S^+$, there
 exists a Borel set $R \subseteq \mathbb{S}^1$ with $\mathbb{P}(R^c) = 0$ such that every initial
 condition $(x, \theta_0)$ in the basin of attraction of $\mathcal{A}^+_{\beta,\sigma}$ with
 $\theta_0 \in R$ belongs to the measure basin of $\mu^+_{\beta,\sigma}$. -/
@@ -341,7 +344,7 @@ theorem measureBasin_conjInvolution (α β σ : ℝ) (μ : ProbabilityMeasure (�
   · rintro ⟨p, hp, rfl⟩
     exact haux β μ p hp
 
-/-- **Proposition A.7 (`prop:App_phys`)**, lower branch: for $(\beta, \sigma) \in S^-$, there
+/-- **Proposition 7 (`prop:App_phys`)**, lower branch: for $(\beta, \sigma) \in S^-$, there
 exists a Borel set $R \subseteq \mathbb{S}^1$ with $\mathbb{P}(R^c) = 0$ such that every initial
 condition $(x, \theta_0)$ in the basin of attraction of $\mathcal{A}^-_{\beta,\sigma}$ with
 $\theta_0 \in R$ belongs to the measure basin of $\mu^-_{\beta,\sigma}$. -/
@@ -368,7 +371,7 @@ theorem exists_fullMeasure_subset_measureBasin_lowerMeasure {α β σ : ℝ} (h�
   have hmem := hR₀_sub (-x) (θ₀ + circlePi) hθ₀ hq_bas
   rw [lowerMeasure_def, measureBasin_conjInvolution]
   exact ⟨(-x, θ₀ + circlePi), hmem,
-    Prod.ext (neg_neg x) (by simp [conjInvolution_apply, add_assoc])⟩
+    by rw [conjInvolution_apply]; exact Prod.ext (neg_neg x) (by simp [add_assoc])⟩
 
 private lemma prod_sdiff_eq_zero_of_proj_compl_zero {B M : Set (ℝ × Circle2Pi)}
     {R : Set Circle2Pi} (hR_compl : circleProbMeasure Rᶜ = 0)
@@ -389,7 +392,7 @@ private lemma prod_sdiff_eq_zero_of_proj_compl_zero {B M : Set (ℝ × Circle2Pi
 
 /-- For $(\beta, \sigma) \in S^+$, Lebesgue-almost every point in the basin of attraction of
 $\mathcal{A}^+_{\beta,\sigma}$ belongs to the measure basin of $\mu^+_{\beta,\sigma}$
-(Section 3.1 bullet 3 / Proposition A.7). -/
+(Section 3.1 bullet 3 / Proposition 7). -/
 theorem ae_mem_measureBasin_upperMeasure_of_mem_basinOfAttraction {α β σ : ℝ} (hα : 1 < α)
     (hp : (β, σ) ∈ regionSPlus α) :
     ((volume : Measure ℝ).prod circleProbMeasure)
@@ -403,7 +406,7 @@ theorem ae_mem_measureBasin_upperMeasure_of_mem_basinOfAttraction {α β σ : �
 
 /-- For $(\beta, \sigma) \in S^-$, Lebesgue-almost every point in the basin of attraction of
 $\mathcal{A}^-_{\beta,\sigma}$ belongs to the measure basin of $\mu^-_{\beta,\sigma}$
-(Section 3.1 bullet 3 / Proposition A.7). -/
+(Section 3.1 bullet 3 / Proposition 7). -/
 theorem ae_mem_measureBasin_lowerMeasure_of_mem_basinOfAttraction {α β σ : ℝ} (hα : 1 < α)
     (hp : (β, σ) ∈ regionSMinus α) :
     ((volume : Measure ℝ).prod circleProbMeasure)

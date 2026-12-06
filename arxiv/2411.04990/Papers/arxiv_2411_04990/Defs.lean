@@ -40,16 +40,16 @@ conjectures of Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`).
   `EuclideanSpace ℝ (Fin d)` associated to a real square matrix.
 - `Papers.«arxiv-2411.04990».selfAttentionZ`,
   `Papers.«arxiv-2411.04990».selfAttentionField`: full self-attention normalizing factor and
-  vector field (`\eqref{eqn:sa}`).
+  vector field (`Eq. (SA)`).
 - `Papers.«arxiv-2411.04990».causalAttentionZ`,
   `Papers.«arxiv-2411.04990».causalAttentionField`,
   `Papers.«arxiv-2411.04990».IsCausalAttentionSolution`: causally masked normalizing factor,
-  vector field, and spherical ODE solution predicate (`\eqref{eqn:csa}`).
+  vector field, and spherical ODE solution predicate (`Eq. (CSA)`).
 - `Papers.«arxiv-2411.04990».interactionH`, `Papers.«arxiv-2411.04990».interactionG`,
   `Papers.«arxiv-2411.04990».causalAttention2DZ`,
   `Papers.«arxiv-2411.04990».causalAttention2DField`: 2D interaction potential $h(x)$
-  (`\eqref{eq:def_h}`), derivative $g(x) = h'(x)$, and polar causal attention
-  (`\eqref{eqn:csa-2d}`).
+  (`Eq. (IntPot)`), derivative $g(x) = h'(x)$, and polar causal attention
+  (`Eq. (CSA-2d)`).
 - `Papers.«arxiv-2411.04990».IsRenyiCenterSubseq`,
   `Papers.«arxiv-2411.04990».IsStrongRenyiCenterSubseq`: Rényi and strong Rényi center
   subsequences on $\mathbb{S}^{d-1}$.
@@ -65,24 +65,27 @@ conjectures of Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`).
 ## Source correspondence
 
 Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`):
-- `\eqref{eqn:sa}` (Section 2, line 285): `selfAttentionZ`, `selfAttentionField`.
-- `\eqref{eqn:csa}` (Section 2, line 300): `causalAttentionZ`, `causalAttentionField`.
+- `Eq. (SA)` (Section 2, line 285): `selfAttentionZ`, `selfAttentionField`.
+- `Eq. (CSA)` (Section 2, line 300): `causalAttentionZ`, `causalAttentionField`.
 - Section 3 (line 393): `topEigenRealPart`, `topRealPartSubspace`,
   `maxTopJordanBlockSize`, `topJordanBlockSubspace`.
-- `Conjecture \ref{thm1.5}` (Section 4, line 454): `ConjectureSingleTopEigenvalueClustering`.
-- `Conjecture \ref{thm2}` (Section 4, line 463): `ConjectureMultiTopEigenvalueClustering`.
-- `\eqref{eqn:csa-2d}` & `\eqref{eq:def_h}` (Section 5, lines 575–583): `interactionH`,
+- `Conjecture 1` (Section 4, line 454): `ConjectureSingleTopEigenvalueClustering`.
+- `Conjecture 2` (Section 4, line 463): `ConjectureMultiTopEigenvalueClustering`.
+- `Eq. (CSA-2d)` & `Eq. (IntPot)` (Section 5, lines 575–583): `interactionH`,
   `interactionG`, `causalAttention2DZ`, `causalAttention2DField`.
 - Section 5.1 (lines 596–603): `IsRenyiCenterSubseq`, `IsStrongRenyiCenterSubseq`,
   `IsStrongRenyiCenterSubseq.isRenyiCenterSubseq`.
 
 ## Formalization notes
 
-None for the definitions; source discrepancies in statements are tracked in
-`Papers/arxiv-2411.04990/README.md` (`## Formalization Notes`).
+- In `Conjecture 2` (`main_arxiv.tex:463`), the formula
+  `y_1 := \mathbf{P}_{L^\perp}(x_1(0))` is aligned with the prose
+  ("the normalized $L$-component of $x_1(0)$") via `L.starProjection`.
+- Further source discrepancies in theorem statements are tracked in `README.md`
+  (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04990
 
@@ -101,14 +104,12 @@ noncomputable def tangentProj {E : Type*} [NormedAddCommGroup E] [InnerProductSp
 
 /-- Definitional unfolding of `tangentProj`. -/
 theorem tangentProj_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (x y : E) : tangentProj x y = y - (⟪x, y⟫_ℝ / ‖x‖ ^ 2) • x :=
-  rfl
+    (x y : E) : tangentProj x y = y - (⟪x, y⟫_ℝ / ‖x‖ ^ 2) • x := by rfl
 
 /-- Evaluation formula for `tangentProj`. -/
 @[grind =]
 theorem tangentProj_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (x y : E) : tangentProj x y = y - (⟪x, y⟫_ℝ / ‖x‖ ^ 2) • x :=
-  rfl
+    (x y : E) : tangentProj x y = y - (⟪x, y⟫_ℝ / ‖x‖ ^ 2) • x := by rfl
 
 /-- On unit vectors (`‖x‖ = 1`), `tangentProj x y` reduces to `y - ⟪x, y⟫_ℝ • x`. -/
 @[simp]
@@ -157,15 +158,13 @@ noncomputable def matrixToCLM {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
 
 /-- Definitional unfolding of `matrixToCLM`. -/
 theorem matrixToCLM_def {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
-    matrixToCLM A = (Matrix.toEuclideanLin A).toContinuousLinearMap :=
-  rfl
+    matrixToCLM A = (Matrix.toEuclideanLin A).toContinuousLinearMap := by rfl
 
 /-- Applying `matrixToCLM A` agrees with `Matrix.toEuclideanLin A`. -/
 @[simp, grind =]
 theorem matrixToCLM_apply {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (v : EuclideanSpace ℝ (Fin d)) :
-    matrixToCLM A v = Matrix.toEuclideanLin A v :=
-  rfl
+    matrixToCLM A v = Matrix.toEuclideanLin A v := by rfl
 
 /-- The identity matrix induces the identity continuous linear map. -/
 @[simp]
@@ -192,7 +191,7 @@ end GeometryAndMatrices
 section AttentionSystems
 
 /-- Normalizing denominator $Z_k(x) = \sum_{j=1}^n e^{\beta \langle Q x_k, K x_j \rangle}$ for
-full self-attention (`\eqref{eqn:sa}`). -/
+full self-attention (`Eq. (SA)`). -/
 noncomputable def selfAttentionZ {d n : ℕ} (β : ℝ)
     (Q K : Matrix (Fin d) (Fin d) ℝ) (x : Fin n → EuclideanSpace ℝ (Fin d)) (k : Fin n) : ℝ :=
   ∑ j : Fin n, Real.exp (β * ⟪matrixToCLM Q (x k), matrixToCLM K (x j)⟫_ℝ)
@@ -201,8 +200,7 @@ noncomputable def selfAttentionZ {d n : ℕ} (β : ℝ)
 theorem selfAttentionZ_def {d n : ℕ} (β : ℝ) (Q K : Matrix (Fin d) (Fin d) ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (k : Fin n) :
     selfAttentionZ β Q K x k =
-      ∑ j : Fin n, Real.exp (β * ⟪matrixToCLM Q (x k), matrixToCLM K (x j)⟫_ℝ) :=
-  rfl
+      ∑ j : Fin n, Real.exp (β * ⟪matrixToCLM Q (x k), matrixToCLM K (x j)⟫_ℝ) := by rfl
 
 /-- The normalizing denominator `selfAttentionZ` is strictly positive. -/
 theorem selfAttentionZ_pos {d n : ℕ} (β : ℝ) (Q K : Matrix (Fin d) (Fin d) ℝ)
@@ -210,7 +208,7 @@ theorem selfAttentionZ_pos {d n : ℕ} (β : ℝ) (Q K : Matrix (Fin d) (Fin d) 
     0 < selfAttentionZ β Q K x k :=
   Finset.sum_pos (fun _ _ ↦ Real.exp_pos _) ⟨k, Finset.mem_univ k⟩
 
-/-- Full self-attention vector field (`\eqref{eqn:sa}`). -/
+/-- Full self-attention vector field (`Eq. (SA)`). -/
 noncomputable def selfAttentionField {d n : ℕ} (β : ℝ)
     (Q K V : Matrix (Fin d) (Fin d) ℝ) (x : Fin n → EuclideanSpace ℝ (Fin d)) (k : Fin n) :
     EuclideanSpace ℝ (Fin d) :=
@@ -226,11 +224,10 @@ theorem selfAttentionField_def {d n : ℕ} (β : ℝ) (Q K V : Matrix (Fin d) (F
       tangentProj (x k)
         ((selfAttentionZ β Q K x k)⁻¹ •
           ∑ j : Fin n, Real.exp (β * ⟪matrixToCLM Q (x k), matrixToCLM K (x j)⟫_ℝ) •
-            matrixToCLM V (x j)) :=
-  rfl
+            matrixToCLM V (x j)) := by rfl
 
 /-- Causal normalizing denominator $Z_k(x) = \sum_{j \le k} e^{\beta \langle Q x_k, K x_j \rangle}$
-for causal self-attention (`\eqref{eqn:csa}`). -/
+for causal self-attention (`Eq. (CSA)`). -/
 noncomputable def causalAttentionZ {d n : ℕ} (β : ℝ)
     (Q K : Matrix (Fin d) (Fin d) ℝ) (x : Fin n → EuclideanSpace ℝ (Fin d)) (k : Fin n) : ℝ :=
   ∑ j ∈ Finset.Iic k, Real.exp (β * ⟪matrixToCLM Q (x k), matrixToCLM K (x j)⟫_ℝ)
@@ -239,8 +236,7 @@ noncomputable def causalAttentionZ {d n : ℕ} (β : ℝ)
 theorem causalAttentionZ_def {d n : ℕ} (β : ℝ) (Q K : Matrix (Fin d) (Fin d) ℝ)
     (x : Fin n → EuclideanSpace ℝ (Fin d)) (k : Fin n) :
     causalAttentionZ β Q K x k =
-      ∑ j ∈ Finset.Iic k, Real.exp (β * ⟪matrixToCLM Q (x k), matrixToCLM K (x j)⟫_ℝ) :=
-  rfl
+      ∑ j ∈ Finset.Iic k, Real.exp (β * ⟪matrixToCLM Q (x k), matrixToCLM K (x j)⟫_ℝ) := by rfl
 
 /-- The causal normalizing denominator `causalAttentionZ` is strictly positive. -/
 theorem causalAttentionZ_pos {d n : ℕ} (β : ℝ) (Q K : Matrix (Fin d) (Fin d) ℝ)
@@ -248,7 +244,7 @@ theorem causalAttentionZ_pos {d n : ℕ} (β : ℝ) (Q K : Matrix (Fin d) (Fin d
     0 < causalAttentionZ β Q K x k :=
   Finset.sum_pos (fun _ _ ↦ Real.exp_pos _) ⟨k, Finset.mem_Iic.mpr le_rfl⟩
 
-/-- Causal self-attention vector field (`\eqref{eqn:csa}`). -/
+/-- Causal self-attention vector field (`Eq. (CSA)`). -/
 noncomputable def causalAttentionField {d n : ℕ} (β : ℝ)
     (Q K V : Matrix (Fin d) (Fin d) ℝ) (x : Fin n → EuclideanSpace ℝ (Fin d)) (k : Fin n) :
     EuclideanSpace ℝ (Fin d) :=
@@ -264,11 +260,10 @@ theorem causalAttentionField_def {d n : ℕ} (β : ℝ) (Q K V : Matrix (Fin d) 
       tangentProj (x k)
         ((causalAttentionZ β Q K x k)⁻¹ •
           ∑ j ∈ Finset.Iic k, Real.exp (β * ⟪matrixToCLM Q (x k), matrixToCLM K (x j)⟫_ℝ) •
-            matrixToCLM V (x j)) :=
-  rfl
+            matrixToCLM V (x j)) := by rfl
 
 /-- A trajectory `x : ℝ → Fin n → Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1` is a global
-solution of the causal attention ODE (`\eqref{eqn:csa}`) if for every time `t` and every particle
+solution of the causal attention ODE (`Eq. (CSA)`) if for every time `t` and every particle
 `k`, `s ↦ (x s k : EuclideanSpace ℝ (Fin d))` has derivative `causalAttentionField β Q K V` at
 `t`. -/
 def IsCausalAttentionSolution {d n : ℕ} (β : ℝ) (Q K V : Matrix (Fin d) (Fin d) ℝ)
@@ -283,8 +278,7 @@ theorem isCausalAttentionSolution_def {d n : ℕ} (β : ℝ) (Q K V : Matrix (Fi
     IsCausalAttentionSolution β Q K V x =
       ∀ (t : ℝ) (k : Fin n),
         HasDerivAt (fun s : ℝ ↦ (x s k : EuclideanSpace ℝ (Fin d)))
-          (causalAttentionField β Q K V (fun i ↦ (x t i : EuclideanSpace ℝ (Fin d))) k) t :=
-  rfl
+          (causalAttentionField β Q K V (fun i ↦ (x t i : EuclideanSpace ℝ (Fin d))) k) t := by rfl
 
 /-- Characterization of `IsCausalAttentionSolution`. -/
 @[simp, grind =]
@@ -302,29 +296,26 @@ end AttentionSystems
 
 section PolarAndRenyi
 
-/-- The interaction potential $h(x) = e^{\beta (\cos x - 1)} \sin x$ (`\eqref{eq:def_h}`). -/
+/-- The interaction potential $h(x) = e^{\beta (\cos x - 1)} \sin x$ (`Eq. (IntPot)`). -/
 noncomputable def interactionH (β x : ℝ) : ℝ :=
   Real.exp (β * (Real.cos x - 1)) * Real.sin x
 
 /-- Definitional unfolding of `interactionH`. -/
 theorem interactionH_def (β x : ℝ) :
-    interactionH β x = Real.exp (β * (Real.cos x - 1)) * Real.sin x :=
-  rfl
+    interactionH β x = Real.exp (β * (Real.cos x - 1)) * Real.sin x := by rfl
 
 /-- Evaluation formula for `interactionH`. -/
 @[simp, grind =]
 theorem interactionH_apply (β x : ℝ) :
-    interactionH β x = Real.exp (β * (Real.cos x - 1)) * Real.sin x :=
-  rfl
+    interactionH β x = Real.exp (β * (Real.cos x - 1)) * Real.sin x := by rfl
 
-/-- The derivative $g(x) = h'(x)$ of the interaction potential (`\eqref{eq:def_h}`). -/
+/-- The derivative $g(x) = h'(x)$ of the interaction potential (`Eq. (IntPot)`). -/
 noncomputable def interactionG (β x : ℝ) : ℝ :=
   deriv (interactionH β) x
 
 /-- Definitional unfolding of `interactionG`. -/
 theorem interactionG_def (β x : ℝ) :
-    interactionG β x = deriv (interactionH β) x :=
-  rfl
+    interactionG β x = deriv (interactionH β) x := by rfl
 
 /-- `interactionH β` is differentiable everywhere with explicit derivative formula. -/
 theorem hasDerivAt_interactionH (β x : ℝ) :
@@ -354,15 +345,14 @@ theorem interactionG_eq_cos (β x : ℝ) :
   ring
 
 /-- Normalizing denominator $Z_k(\phi) = \sum_{j \le k} e^{\beta(\cos(\phi_k - \phi_j) - 1)}$ in
-the 2D polar representation (`\eqref{eqn:csa-2d}`). -/
+the 2D polar representation (`Eq. (CSA-2d)`). -/
 noncomputable def causalAttention2DZ (β : ℝ) {n : ℕ} (φ : Fin n → ℝ) (k : Fin n) : ℝ :=
   ∑ j ∈ Finset.Iic k, Real.exp (β * (Real.cos (φ k - φ j) - 1))
 
 /-- Definitional unfolding of `causalAttention2DZ`. -/
 theorem causalAttention2DZ_def (β : ℝ) {n : ℕ} (φ : Fin n → ℝ) (k : Fin n) :
     causalAttention2DZ β φ k =
-      ∑ j ∈ Finset.Iic k, Real.exp (β * (Real.cos (φ k - φ j) - 1)) :=
-  rfl
+      ∑ j ∈ Finset.Iic k, Real.exp (β * (Real.cos (φ k - φ j) - 1)) := by rfl
 
 /-- The 2D causal normalizing factor satisfies $1 \le Z_k(\phi)$ from the $j = k$ term. -/
 theorem one_le_causalAttention2DZ (β : ℝ) {n : ℕ} (φ : Fin n → ℝ) (k : Fin n) :
@@ -374,15 +364,14 @@ theorem one_le_causalAttention2DZ (β : ℝ) {n : ℕ} (φ : Fin n → ℝ) (k :
       exact Finset.single_le_sum (f := fun j ↦ Real.exp (β * (Real.cos (φ k - φ j) - 1)))
         (fun j _ ↦ (Real.exp_pos _).le) (Finset.mem_Iic.mpr (le_refl k))
 
-/-- Two-dimensional polar causal self-attention vector field (`\eqref{eqn:csa-2d}`). -/
+/-- Two-dimensional polar causal self-attention vector field (`Eq. (CSA-2d)`). -/
 noncomputable def causalAttention2DField (β : ℝ) {n : ℕ} (φ : Fin n → ℝ) (k : Fin n) : ℝ :=
   (causalAttention2DZ β φ k)⁻¹ * ∑ j ∈ Finset.Iic k, interactionH β (φ j - φ k)
 
 /-- Definitional unfolding of `causalAttention2DField`. -/
 theorem causalAttention2DField_def (β : ℝ) {n : ℕ} (φ : Fin n → ℝ) (k : Fin n) :
     causalAttention2DField β φ k =
-      (causalAttention2DZ β φ k)⁻¹ * ∑ j ∈ Finset.Iic k, interactionH β (φ j - φ k) :=
-  rfl
+      (causalAttention2DZ β φ k)⁻¹ * ∑ j ∈ Finset.Iic k, interactionH β (φ j - φ k) := by rfl
 
 /-- A strictly increasing subsequence $s : \mathbb{N} \to \mathbb{N}$ selects **Rényi centers**
 for $(x_j)_{j \in \mathbb{N}}$ with separation $\delta > 0$ if
@@ -395,8 +384,7 @@ def IsRenyiCenterSubseq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
 theorem isRenyiCenterSubseq_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (x : ℕ → Metric.sphere (0 : E) 1) (δ : ℝ) (s : ℕ → ℕ) :
     IsRenyiCenterSubseq x δ s =
-      (StrictMono s ∧ ∀ i j : ℕ, i < j → δ < Metric.sphericalDist 1 (x (s j)) (x (s i))) :=
-  rfl
+      (StrictMono s ∧ ∀ i j : ℕ, i < j → δ < Metric.sphericalDist 1 (x (s j)) (x (s i))) := by rfl
 
 /-- Characterization of `IsRenyiCenterSubseq`. -/
 @[simp, grind =]
@@ -417,8 +405,7 @@ def IsStrongRenyiCenterSubseq {E : Type*} [NormedAddCommGroup E] [InnerProductSp
 theorem isStrongRenyiCenterSubseq_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (x : ℕ → Metric.sphere (0 : E) 1) (δ : ℝ) (s : ℕ → ℕ) :
     IsStrongRenyiCenterSubseq x δ s =
-      (StrictMono s ∧ ∀ j i : ℕ, i < s j → δ < Metric.sphericalDist 1 (x (s j)) (x i)) :=
-  rfl
+      (StrictMono s ∧ ∀ j i : ℕ, i < s j → δ < Metric.sphericalDist 1 (x (s j)) (x i)) := by rfl
 
 /-- Characterization of `IsStrongRenyiCenterSubseq`. -/
 @[simp, grind =]
@@ -451,8 +438,7 @@ noncomputable def complexEndo {d : ℕ} (V : Matrix (Fin d) (Fin d) ℝ) :
 
 /-- Definitional unfolding of `complexEndo`. -/
 theorem complexEndo_def {d : ℕ} (V : Matrix (Fin d) (Fin d) ℝ) :
-    complexEndo V = (Matrix.toEuclideanLin V).baseChange ℂ :=
-  rfl
+    complexEndo V = (Matrix.toEuclideanLin V).baseChange ℂ := by rfl
 
 /-- Action of `complexEndo V` on a pure tensor `z ⊗ₜ v`. -/
 @[simp, grind =]
@@ -473,8 +459,7 @@ noncomputable def realEmbed {d : ℕ} :
 /-- Evaluation formula for `realEmbed`. -/
 @[simp, grind =]
 theorem realEmbed_apply {d : ℕ} (v : EuclideanSpace ℝ (Fin d)) :
-    realEmbed v = (1 : ℂ) ⊗ₜ[ℝ] v :=
-  rfl
+    realEmbed v = (1 : ℂ) ⊗ₜ[ℝ] v := by rfl
 
 /-- Complex roots of the characteristic polynomial of a real $d \times d$ matrix `V`. -/
 noncomputable def complexEigenvalues {d : ℕ} (V : Matrix (Fin d) (Fin d) ℝ) : Finset ℂ :=
@@ -482,8 +467,7 @@ noncomputable def complexEigenvalues {d : ℕ} (V : Matrix (Fin d) (Fin d) ℝ) 
 
 /-- Definitional unfolding of `complexEigenvalues`. -/
 theorem complexEigenvalues_def {d : ℕ} (V : Matrix (Fin d) (Fin d) ℝ) :
-    complexEigenvalues V = (V.charpoly.map (algebraMap ℝ ℂ)).roots.toFinset :=
-  rfl
+    complexEigenvalues V = (V.charpoly.map (algebraMap ℝ ℂ)).roots.toFinset := by rfl
 
 /-- Membership characterization for `complexEigenvalues`. -/
 @[simp, grind =]
@@ -517,8 +501,7 @@ noncomputable def topEigenRealPart {d : ℕ} (hd : 0 < d) (V : Matrix (Fin d) (F
 /-- Definitional unfolding of `topEigenRealPart`. -/
 theorem topEigenRealPart_def {d : ℕ} (hd : 0 < d) (V : Matrix (Fin d) (Fin d) ℝ) :
     topEigenRealPart hd V =
-      (complexEigenvalues V).sup' (complexEigenvalues_nonempty hd V) Complex.re :=
-  rfl
+      (complexEigenvalues V).sup' (complexEigenvalues_nonempty hd V) Complex.re := by rfl
 
 /-- Every complex eigenvalue `z` of `V` has `z.re ≤ topEigenRealPart hd V`. -/
 theorem re_le_topEigenRealPart {d : ℕ} (hd : 0 < d) {V : Matrix (Fin d) (Fin d) ℝ}
@@ -556,8 +539,7 @@ theorem jordanHeight_def {d : ℕ} (V : Matrix (Fin d) (Fin d) ℝ) (μ : ℂ) :
       Nat.find (p := fun k : ℕ ↦
         (complexEndo V).genEigenspace μ k = (complexEndo V).genEigenspace μ ⊤)
         ⟨Module.finrank ℂ (ℂ ⊗[ℝ] EuclideanSpace ℝ (Fin d)),
-          (Module.End.maxGenEigenspace_eq_genEigenspace_finrank (complexEndo V) μ).symm⟩ :=
-  rfl
+          (Module.End.maxGenEigenspace_eq_genEigenspace_finrank (complexEndo V) μ).symm⟩ := by rfl
 
 /-- At `k = jordanHeight V μ`, the generalized eigenspace stabilizes at `⊤`. -/
 theorem genEigenspace_jordanHeight_eq_top {d : ℕ} (V : Matrix (Fin d) (Fin d) ℝ) (μ : ℂ) :
@@ -587,8 +569,7 @@ theorem maxTopJordanBlockSize_def {d : ℕ} (hd : 0 < d) (V : Matrix (Fin d) (Fi
       ((complexEigenvalues V).filter (fun μ ↦ μ.re = topEigenRealPart hd V)).sup' (by
         obtain ⟨z, hz, hzmax⟩ :=
           (complexEigenvalues V).exists_mem_eq_sup' (complexEigenvalues_nonempty hd V) Complex.re
-        exact ⟨z, Finset.mem_filter.mpr ⟨hz, hzmax.symm⟩⟩) (jordanHeight V) :=
-  rfl
+        exact ⟨z, Finset.mem_filter.mpr ⟨hz, hzmax.symm⟩⟩) (jordanHeight V) := by rfl
 
 /-- The subspace $L \subseteq L'$ generated by only the eigenvectors in $L'$ lying at the base of
 Jordan blocks of maximum size $m_{\max}$. -/
@@ -639,7 +620,7 @@ theorem topJordanBlockSubspace_le_topRealPartSubspace {d : ℕ} (hd : 0 < d)
     exact ⟨1, by simpa using hw⟩
   exact hle hv
 
-/-- **Conjecture 1** (`Conjecture \ref{thm1.5}` of Section 4, `arXiv:2411.04990v1`):
+/-- **Conjecture 1** (`Conjecture 1` of Section 4, `arXiv:2411.04990v1`):
 for $2 \le d$, $1 \le n$, arbitrary $Q, K$, $\beta \in \mathbb{R}$, and diagonalizable $V$ with
 $d$ distinct positive real eigenvalues and top unit eigenvector $\xi$, for almost every initial
 configuration on $(\mathbb{S}^{d-1})^n$ under the product uniform spherical measure, the causal
@@ -678,8 +659,7 @@ theorem conjectureSingleTopEigenvalueClustering_def (d n : ℕ) :
             x 0 = x₀ → IsCausalAttentionSolution β Q K V x →
             ∀ k : Fin n,
               Filter.Tendsto (fun t : ℝ ↦ x t k) Filter.atTop (𝓝 ξ) ∨
-                Filter.Tendsto (fun t : ℝ ↦ x t k) Filter.atTop (𝓝 (-ξ))) :=
-  rfl
+                Filter.Tendsto (fun t : ℝ ↦ x t k) Filter.atTop (𝓝 (-ξ))) := by rfl
 
 /-- Characterization of `ConjectureSingleTopEigenvalueClustering`. -/
 @[simp, grind =]
@@ -702,7 +682,7 @@ theorem conjectureSingleTopEigenvalueClustering_iff (d n : ℕ) :
                 Filter.Tendsto (fun t : ℝ ↦ x t k) Filter.atTop (𝓝 (-ξ))) :=
   Iff.rfl
 
-/-- **Conjecture 2** (`Conjecture \ref{thm2}` of Section 4, `arXiv:2411.04990v1`):
+/-- **Conjecture 2** (Section 4, `arXiv:2411.04990v1`):
 for $2 \le d$, $1 \le n$, arbitrary $Q, K$, $\beta \in \mathbb{R}$, and $V$ whose largest real
 eigenvalue $\lambda_{\max} > 0$ has eigenspace $L$ with $\dim L \ge 2$ and $V(L^\perp) \subseteq
 L^\perp$ satisfying $\langle V z, z \rangle < \lambda_{\max} \|z\|^2$ for nonzero $z \in L^\perp$,
@@ -753,7 +733,8 @@ theorem conjectureMultiTopEigenvalueClustering_def (d n : ℕ) :
           ∀ x : ℝ → Fin n → Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1,
             x 0 = x₀ → IsCausalAttentionSolution β Q K V x →
             ∀ k : Fin n,
-              Filter.Tendsto (fun t : ℝ ↦ (x t k : EuclideanSpace ℝ (Fin d))) Filter.atTop (𝓝 ξ)) :=
+              Filter.Tendsto (fun t : ℝ ↦ (x t k : EuclideanSpace ℝ (Fin d)))
+                Filter.atTop (𝓝 ξ)) := by
   rfl
 
 /-- Characterization of `ConjectureMultiTopEigenvalueClustering`. -/

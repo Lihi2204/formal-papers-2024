@@ -313,9 +313,8 @@ structure SingleCopyQuantumLearner (d Y : Type*) [Fintype d] [Fintype Y]
 theorem SingleCopyQuantumLearner.toQuantumLearner_def {d Y : Type*} [Fintype d] [Fintype Y]
     [DecidableEq d] {Ω : (n : ℕ) → Fin n → Type*} [∀ n i, Fintype (Ω n i)]
     (L : SingleCopyQuantumLearner d Y Ω) :
-    L.toQuantumLearner =
-      QuantumLearner.ofFintype (fun n ys ↦ piProductObservable (L.singleMeas n ys)) L.select := by
-  rfl
+    L.toQuantumLearner = QuantumLearner.ofFintype
+      (fun n ys ↦ piProductObservable (L.singleMeas n ys)) L.select := by rfl
 
 /-- Born outcome probability of `L.toQuantumLearner` on `n` density-matrix samples factors into
 single-copy Born outcome probabilities. -/

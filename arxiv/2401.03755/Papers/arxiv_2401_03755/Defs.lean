@@ -60,6 +60,7 @@ variable {l m n p : Type*}
 /-! ### Frobenius Norm Wrapper and Condition Numbers -/
 
 /-- The Frobenius norm `‖A‖_F = (∑_{i,j} (A i j)^2)^{1/2}` of a real matrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def frobeniusNorm [Fintype m] [Fintype n] (A : Matrix m n ℝ) : ℝ :=
   let _ := Matrix.frobeniusSeminormedAddCommGroup (m := m) (n := n) (α := ℝ)
   ‖A‖
@@ -129,6 +130,7 @@ theorem spectralNorm_le_frobeniusNorm [Fintype m] [Fintype n] [DecidableEq n]
   Matrix.spectralNorm_le_frobenius_norm A
 
 /-- The `∞`-norm condition number `κ_∞(A) = ‖A‖_∞ ‖A†‖_∞` of a real matrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def condInfty [Fintype m] [Fintype n] (A : Matrix m n ℝ) : ℝ :=
   Matrix.linftyOpNorm A * Matrix.linftyOpNorm A.pinv
 
@@ -145,6 +147,7 @@ theorem condInfty_of_isUnit [Fintype n] [DecidableEq n] {A : Matrix n n ℝ} (hA
   rw [condInfty_def, hA.pinv_eq_inv]
 
 /-- The 2-norm condition number `κ_2(A) = ‖A‖_2 ‖A†‖_2` of a real matrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def condTwo [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
     (A : Matrix m n ℝ) : ℝ :=
   Matrix.spectralNorm A * Matrix.spectralNorm A.pinv
@@ -167,6 +170,7 @@ theorem condTwo_of_isUnit [Fintype n] [DecidableEq n] {A : Matrix n n ℝ} (hA :
 
 /-- The `(m + n) × (m + n)` augmented weighted least squares matrix
 `Ã = [[α D⁻¹, A], [Aᵀ, 0]]` (Section 1, eq. (2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def augmentedMatrix [Fintype m] [DecidableEq m]
     (α : ℝ) (D : Matrix m m ℝ) (A : Matrix m n ℝ) : Matrix (m ⊕ n) (m ⊕ n) ℝ :=
   Matrix.fromBlocks (α • D⁻¹) A Aᵀ 0
@@ -176,6 +180,7 @@ theorem augmentedMatrix_def [Fintype m] [DecidableEq m]
     augmentedMatrix α D A = Matrix.fromBlocks (α • D⁻¹) A Aᵀ 0 := by rfl
 
 /-- The left QR preconditioner `M_l = [[α D⁻¹, Q R̂], [R̂ᵀ Qᵀ, 0]]` (Section 3, eq. (6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def leftQRPrecond [Fintype m] [Fintype n] [DecidableEq m]
     (α : ℝ) (D : Matrix m m ℝ) (Q : Matrix m n ℝ) (Rhat : Matrix n n ℝ) :
     Matrix (m ⊕ n) (m ⊕ n) ℝ :=
@@ -186,6 +191,7 @@ theorem leftQRPrecond_def [Fintype m] [Fintype n] [DecidableEq m]
     leftQRPrecond α D Q Rhat = Matrix.fromBlocks (α • D⁻¹) (Q * Rhat) (Rhatᵀ * Qᵀ) 0 := by rfl
 
 /-- The weighted (scaled) pseudoinverse `(Qᵀ D Q)⁻¹ Qᵀ D` (Section 3, lines 233–243). -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedPinv [Fintype m] [Fintype n] [DecidableEq n]
     (D : Matrix m m ℝ) (Q : Matrix m n ℝ) : Matrix n m ℝ :=
   (Qᵀ * D * Q)⁻¹ * Qᵀ * D
@@ -195,6 +201,7 @@ theorem weightedPinv_def [Fintype m] [Fintype n] [DecidableEq n]
     weightedPinv D Q = (Qᵀ * D * Q)⁻¹ * Qᵀ * D := by rfl
 
 /-- Explicit formula for `M_l⁻¹` (Section 3, lines 195–198). -/
+@[nolint defsWithUnderscore]
 noncomputable def leftQRPrecondInv [Fintype m] [Fintype n] [DecidableEq n]
     (α : ℝ) (D : Matrix m m ℝ) (Q : Matrix m n ℝ) (Rhat : Matrix n n ℝ) :
     Matrix (m ⊕ n) (m ⊕ n) ℝ :=
@@ -214,6 +221,7 @@ theorem leftQRPrecondInv_def [Fintype m] [Fintype n] [DecidableEq n]
         ((-α) • (Rhat⁻¹ * (Qᵀ * D * Q)⁻¹ * Rhatᵀ⁻¹)) := by rfl
 
 /-- The perturbation block matrix `Ẽ = [[0, -E], [-Eᵀ, 0]]` (Section 3, lines 201–205). -/
+@[nolint defsWithUnderscore]
 def errorBlockMatrix (E : Matrix m n ℝ) : Matrix (m ⊕ n) (m ⊕ n) ℝ :=
   Matrix.fromBlocks 0 (-E) (-Eᵀ) 0
 
@@ -221,6 +229,7 @@ theorem errorBlockMatrix_def (E : Matrix m n ℝ) :
     errorBlockMatrix E = Matrix.fromBlocks 0 (-E) (-Eᵀ) 0 := by rfl
 
 /-- The weight scale factor `θ = max(1, ‖D‖₂, ‖D⁻¹‖₂)` (Section 3, line 269). -/
+@[nolint defsWithUnderscore]
 noncomputable def weightScaleBound [Fintype m] [DecidableEq m] (D : Matrix m m ℝ) : ℝ :=
   max 1 (max (Matrix.spectralNorm D) (Matrix.spectralNorm D⁻¹))
 
@@ -239,6 +248,7 @@ theorem spectralNorm_inv_le_weightScaleBound [Fintype m] [DecidableEq m] (D : Ma
   le_trans (le_max_right _ _) (le_max_right _ _)
 
 /-- The block-diagonal preconditioner `M_b = [[α D⁻¹, 0], [0, Ĉ]]` (Section 4, eq. (14)). -/
+@[nolint defsWithUnderscore]
 noncomputable def blockDiagPrecond [Fintype m] [DecidableEq m]
     (α : ℝ) (D : Matrix m m ℝ) (Chat : Matrix n n ℝ) : Matrix (m ⊕ n) (m ⊕ n) ℝ :=
   Matrix.fromBlocks (α • D⁻¹) 0 0 Chat
@@ -249,6 +259,7 @@ theorem blockDiagPrecond_def [Fintype m] [DecidableEq m]
 
 /-- The split-preconditioned symmetric saddle-point matrix `[[I, Â], [Âᵀ, 0]]`
 (Section 4, lines 312–315). -/
+@[nolint defsWithUnderscore]
 def splitPrecondSystem [DecidableEq m] (Ahat : Matrix m n ℝ) : Matrix (m ⊕ n) (m ⊕ n) ℝ :=
   Matrix.fromBlocks 1 Ahat Ahatᵀ 0
 

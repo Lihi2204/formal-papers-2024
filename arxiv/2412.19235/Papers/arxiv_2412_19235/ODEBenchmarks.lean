@@ -123,14 +123,14 @@ Still Enough for the Physics-Informed Neural Networks?* (`arXiv:2412.19235v1`,
   initial residual `ω² - ω ≠ 0` for every `ω ∈ [1, 10]` with `ω ≠ 1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_19235
 
 section EuclideanVectors
 
 /-- Two-component vector in `EuclideanSpace ℝ (Fin 2)`. -/
-def vec2 (a b : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![a, b]
+@[expose] def vec2 (a b : ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![a, b]
 lemma vec2_def (a b : ℝ) : vec2 a b = WithLp.toLp 2 ![a, b] := rfl
 @[simp, grind =] lemma vec2_zero (a b : ℝ) : vec2 a b 0 = a := rfl
 @[simp, grind =] lemma vec2_one (a b : ℝ) : vec2 a b 1 = b := rfl
@@ -138,7 +138,7 @@ private lemma ext_fin2 {u v : EuclideanSpace ℝ (Fin 2)} (h0 : u 0 = v 0) (h1 :
     u = v := by ext i; fin_cases i <;> assumption
 
 /-- Three-component vector in `EuclideanSpace ℝ (Fin 3)`. -/
-def vec3 (a b c : ℝ) : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![a, b, c]
+@[expose] def vec3 (a b c : ℝ) : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![a, b, c]
 lemma vec3_def (a b c : ℝ) : vec3 a b c = WithLp.toLp 2 ![a, b, c] := rfl
 @[simp, grind =] lemma vec3_zero (a b c : ℝ) : vec3 a b c 0 = a := rfl
 @[simp, grind =] lemma vec3_one (a b c : ℝ) : vec3 a b c 1 = b := rfl
@@ -147,7 +147,7 @@ private lemma ext_fin3 {u v : EuclideanSpace ℝ (Fin 3)} (h0 : u 0 = v 0) (h1 :
     (h2 : u 2 = v 2) : u = v := by ext i; fin_cases i <;> assumption
 
 /-- Four-component vector in `EuclideanSpace ℝ (Fin 4)`. -/
-def vec4 (a b c d : ℝ) : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![a, b, c, d]
+@[expose] def vec4 (a b c d : ℝ) : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![a, b, c, d]
 lemma vec4_def (a b c d : ℝ) : vec4 a b c d = WithLp.toLp 2 ![a, b, c, d] := rfl
 @[simp, grind =] lemma vec4_zero (a b c d : ℝ) : vec4 a b c d 0 = a := rfl
 @[simp, grind =] lemma vec4_one (a b c d : ℝ) : vec4 a b c d 1 = b := rfl
@@ -179,7 +179,7 @@ end EuclideanVectors
 section GeneralODE
 
 /-- Pointwise residual `deriv u x + N_op (u x) x` of a first-order ODE system. -/
-noncomputable def odeResidual {n : ℕ}
+@[expose] noncomputable def odeResidual {n : ℕ}
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (u : ℝ → EuclideanSpace ℝ (Fin n)) (x : ℝ) : EuclideanSpace ℝ (Fin n) :=
   deriv u x + N_op (u x) x
@@ -198,7 +198,7 @@ theorem odeResidual_eq_physicsResidual {n : ℕ}
     odeResidual N_op u x = NeuralNetwork.physicsResidual (odeResidual N_op) 0 u x := by simp
 
 /-- Pointwise residual `deriv u x + N_op (u x) x` of a scalar first-order ODE. -/
-noncomputable def scalarODEResidual (N_op : ℝ → ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def scalarODEResidual (N_op : ℝ → ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ) : ℝ :=
   deriv u x + N_op (u x) x
 lemma scalarODEResidual_def (N_op : ℝ → ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ) :
     scalarODEResidual N_op u x = deriv u x + N_op (u x) x := rfl
@@ -211,7 +211,8 @@ theorem scalarODEResidual_eq_physicsResidual (N_op : ℝ → ℝ → ℝ) (u : �
   simp
 
 /-- Classical solution predicate on `[x₀, X]` for `u(x₀) = g` and `du/dx + N_op(u(x), x) = 0`. -/
-def IsODESolutionOn {n : ℕ} (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
+@[expose] def IsODESolutionOn {n : ℕ}
+    (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (x₀ X : ℝ) (g : EuclideanSpace ℝ (Fin n)) (u : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
   u x₀ = g ∧ ∀ x ∈ Set.Icc x₀ X, HasDerivAt u (-N_op (u x) x) x
 @[grind =] lemma isODESolutionOn_iff {n : ℕ}
@@ -221,7 +222,7 @@ def IsODESolutionOn {n : ℕ} (N_op : EuclideanSpace ℝ (Fin n) → ℝ → Euc
       u x₀ = g ∧ ∀ x ∈ Set.Icc x₀ X, HasDerivAt u (-N_op (u x) x) x := Iff.rfl
 
 /-- Classical scalar solution predicate on `[x₀, X]` for `u(x₀) = g` and `du/dx + N_op = 0`. -/
-def IsScalarODESolutionOn (N_op : ℝ → ℝ → ℝ) (x₀ X g : ℝ) (u : ℝ → ℝ) : Prop :=
+@[expose] def IsScalarODESolutionOn (N_op : ℝ → ℝ → ℝ) (x₀ X g : ℝ) (u : ℝ → ℝ) : Prop :=
   u x₀ = g ∧ ∀ x ∈ Set.Icc x₀ X, HasDerivAt u (-N_op (u x) x) x
 @[grind =] lemma isScalarODESolutionOn_iff (N_op : ℝ → ℝ → ℝ) (x₀ X g : ℝ) (u : ℝ → ℝ) :
     IsScalarODESolutionOn N_op x₀ X g u ↔
@@ -297,7 +298,7 @@ end GeneralODE
 section HarmonicOscillator
 
 /-- Differential operator `N_op(u, t) = (-u₁, (k / m) u₀)` for the spring-mass oscillator. -/
-noncomputable def harmonicOp (k m : ℝ) :
+@[expose] noncomputable def harmonicOp (k m : ℝ) :
     EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2) := fun u _ ↦ vec2 (-u 1) ((k / m) * u 0)
 lemma harmonicOp_def (k m : ℝ) (u : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     harmonicOp k m u t = vec2 (-u 1) ((k / m) * u 0) := rfl
@@ -305,7 +306,7 @@ lemma harmonicOp_def (k m : ℝ) (u : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     harmonicOp k m u t = vec2 (-u 1) ((k / m) * u 0) := rfl
 
 /-- Differential operator `N_op(u, t) = (-u₁, ω² u₀)` for the frequency-parameterized oscillator. -/
-noncomputable def harmonicFreqOp (ω : ℝ) :
+@[expose] noncomputable def harmonicFreqOp (ω : ℝ) :
     EuclideanSpace ℝ (Fin 2) → ℝ → EuclideanSpace ℝ (Fin 2) := fun u _ ↦ vec2 (-u 1) (ω ^ 2 * u 0)
 lemma harmonicFreqOp_def (ω : ℝ) (u : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
     harmonicFreqOp ω u t = vec2 (-u 1) (ω ^ 2 * u 0) := rfl
@@ -318,7 +319,7 @@ theorem harmonicOp_eq_harmonicFreqOp {k m ω : ℝ} (hk : 0 ≤ k) (hm : 0 < m)
   ext u t i; rw [hω, harmonicOp_apply, harmonicFreqOp_apply, Real.sq_sqrt (div_nonneg hk hm.le)]
 
 /-- Exact analytical trajectory `(cos(ω t), -ω sin(ω t))` of the harmonic oscillator. -/
-noncomputable def harmonicExact (ω t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def harmonicExact (ω t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   vec2 (Real.cos (ω * t)) (-ω * Real.sin (ω * t))
 lemma harmonicExact_def (ω t : ℝ) :
     harmonicExact ω t = vec2 (Real.cos (ω * t)) (-ω * Real.sin (ω * t)) := rfl
@@ -413,7 +414,7 @@ theorem isMinOn_pinnLoss_harmonic_unit {ι_p : Type*} [Fintype ι_p] {w_p w_b : 
    isMinOn_pinnLoss_of_isODESolutionOn hwp hwb isODESolutionOn_harmonic_unit hpts⟩
 
 /-- Unscaled velocity candidate `(cos(ω t), -sin(ω t))` omitting the `ω` prefactor. -/
-noncomputable def harmonicUnscaledCandidate (ω t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] noncomputable def harmonicUnscaledCandidate (ω t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   vec2 (Real.cos (ω * t)) (-Real.sin (ω * t))
 lemma harmonicUnscaledCandidate_def (ω t : ℝ) :
     harmonicUnscaledCandidate ω t = vec2 (Real.cos (ω * t)) (-Real.sin (ω * t)) := rfl
@@ -485,12 +486,12 @@ end HarmonicOscillator
 section ScalarBenchmarks
 
 /-- Scalar ODE operator `N_op(u, r) = 1 / r²` for the charged-sphere radial potential equation. -/
-noncomputable def chargedSphereOp : ℝ → ℝ → ℝ := fun _ r ↦ 1 / r ^ 2
+@[expose] noncomputable def chargedSphereOp : ℝ → ℝ → ℝ := fun _ r ↦ 1 / r ^ 2
 lemma chargedSphereOp_def (u r : ℝ) : chargedSphereOp u r = 1 / r ^ 2 := rfl
 @[simp, grind =] lemma chargedSphereOp_apply (u r : ℝ) : chargedSphereOp u r = 1 / r ^ 2 := rfl
 
 /-- Exact radial Coulomb potential `1 / r` outside a charged sphere. -/
-noncomputable def chargedSphereExact (r : ℝ) : ℝ := 1 / r
+@[expose] noncomputable def chargedSphereExact (r : ℝ) : ℝ := 1 / r
 lemma chargedSphereExact_def (r : ℝ) : chargedSphereExact r = 1 / r := rfl
 @[simp, grind =] lemma chargedSphereExact_apply (r : ℝ) : chargedSphereExact r = 1 / r := rfl
 
@@ -534,12 +535,12 @@ theorem isMinOn_pinnLoss_chargedSphereExact {ι_p : Type*} [Fintype ι_p] {a R w
     hpts
 
 /-- Scalar ODE operator `N_op(u, x) = -Ω` for the charged-plane potential equation `du/dx = Ω`. -/
-def chargedPlaneOp (Ω : ℝ) : ℝ → ℝ → ℝ := fun _ _ ↦ -Ω
+@[expose] def chargedPlaneOp (Ω : ℝ) : ℝ → ℝ → ℝ := fun _ _ ↦ -Ω
 lemma chargedPlaneOp_def (Ω u x : ℝ) : chargedPlaneOp Ω u x = -Ω := rfl
 @[simp, grind =] lemma chargedPlaneOp_apply (Ω u x : ℝ) : chargedPlaneOp Ω u x = -Ω := rfl
 
 /-- Exact linear potential `Ω * x` of a uniformly charged plane. -/
-def chargedPlaneExact (Ω x : ℝ) : ℝ := Ω * x
+@[expose] def chargedPlaneExact (Ω x : ℝ) : ℝ := Ω * x
 lemma chargedPlaneExact_def (Ω x : ℝ) : chargedPlaneExact Ω x = Ω * x := rfl
 @[simp, grind =] lemma chargedPlaneExact_apply (Ω x : ℝ) : chargedPlaneExact Ω x = Ω * x := rfl
 
@@ -578,7 +579,7 @@ theorem isMinOn_pinnLoss_chargedPlaneExact {ι_p : Type*} [Fintype ι_p] (Ω X :
     hpts
 
 /-- Scalar ODE operator `N_op(u, t) = -u` for the exponential growth equation `du/dt = u`. -/
-def expGrowthOp : ℝ → ℝ → ℝ := fun u _ ↦ -u
+@[expose] def expGrowthOp : ℝ → ℝ → ℝ := fun u _ ↦ -u
 lemma expGrowthOp_def (u t : ℝ) : expGrowthOp u t = -u := rfl
 @[simp, grind =] lemma expGrowthOp_apply (u t : ℝ) : expGrowthOp u t = -u := rfl
 
@@ -621,6 +622,7 @@ end ScalarBenchmarks
 section RelativisticSlingshot
 
 /-- Relativistic Lorentz factor `γ = √(1 + (u_y² + u_z²) + u_x²)`. -/
+@[expose]
 noncomputable def relGamma (ux uy uz : ℝ) : ℝ := Real.sqrt (1 + (uy ^ 2 + uz ^ 2) + ux ^ 2)
 lemma relGamma_def (ux uy uz : ℝ) :
     relGamma ux uy uz = Real.sqrt (1 + (uy ^ 2 + uz ^ 2) + ux ^ 2) := rfl
@@ -628,7 +630,7 @@ private lemma relGamma_sq (ux uy uz : ℝ) :
     relGamma ux uy uz ^ 2 = 1 + (uy ^ 2 + uz ^ 2) + ux ^ 2 := Real.sq_sqrt (by positivity)
 
 /-- Light-cone momentum invariant `h = γ - u_x`. -/
-noncomputable def lightConeH (ux uy uz : ℝ) : ℝ := relGamma ux uy uz - ux
+@[expose] noncomputable def lightConeH (ux uy uz : ℝ) : ℝ := relGamma ux uy uz - ux
 lemma lightConeH_def (ux uy uz : ℝ) : lightConeH ux uy uz = relGamma ux uy uz - ux := rfl
 
 /-- Strict positivity `0 < lightConeH ux uy uz` for all `ux uy uz : ℝ`. -/
@@ -651,7 +653,7 @@ theorem relGamma_eq_of_lightConeH (ux uy uz : ℝ) :
   linear_combination relGamma_sq ux uy uz
 
 /-- Auxiliary longitudinal phase-velocity ratio `b = (1 + uPerpSq - h²) / (2 h²)`. -/
-noncomputable def slingshotB (uPerpSq h : ℝ) : ℝ := (1 + uPerpSq - h ^ 2) / (2 * h ^ 2)
+@[expose] noncomputable def slingshotB (uPerpSq h : ℝ) : ℝ := (1 + uPerpSq - h ^ 2) / (2 * h ^ 2)
 lemma slingshotB_def (uPerpSq h : ℝ) :
     slingshotB uPerpSq h = (1 + uPerpSq - h ^ 2) / (2 * h ^ 2) := rfl
 @[simp, grind =] lemma slingshotB_apply (uPerpSq h : ℝ) :
@@ -687,31 +689,31 @@ theorem eq_mul_one_sub_iff_eq_div {v b : ℝ} (hb : 1 + b ≠ 0) :
     v = b * (1 - v) ↔ v = b / (1 + b) := by rw [eq_div_iff hb]; constructor <;> intro h <;> linarith
 
 /-- `y`-component `a₀ sin(2π t / T_L) sin²(π t / T)` of the circularly polarized laser pulse. -/
-noncomputable def laserAy (a₀ T_L T t : ℝ) : ℝ :=
+@[expose] noncomputable def laserAy (a₀ T_L T t : ℝ) : ℝ :=
   a₀ * Real.sin (2 * Real.pi * t / T_L) * Real.sin (Real.pi * t / T) ^ 2
 lemma laserAy_def (a₀ T_L T t : ℝ) :
     laserAy a₀ T_L T t = a₀ * Real.sin (2 * Real.pi * t / T_L) * Real.sin (Real.pi * t / T) ^ 2 :=
   rfl
 
 /-- `z`-component `a₀ cos(2π t / T_L) sin²(π t / T)` of the circularly polarized laser pulse. -/
-noncomputable def laserAz (a₀ T_L T t : ℝ) : ℝ :=
+@[expose] noncomputable def laserAz (a₀ T_L T t : ℝ) : ℝ :=
   a₀ * Real.cos (2 * Real.pi * t / T_L) * Real.sin (Real.pi * t / T) ^ 2
 lemma laserAz_def (a₀ T_L T t : ℝ) :
     laserAz a₀ T_L T t = a₀ * Real.cos (2 * Real.pi * t / T_L) * Real.sin (Real.pi * t / T) ^ 2 :=
   rfl
 
 /-- Longitudinal electrostatic restoring field `E_x(x) = ε tanh(x / (4 l'))` of the plasma foil. -/
-noncomputable def foilEx (ε l' x : ℝ) : ℝ := ε * Real.tanh (x / (4 * l'))
+@[expose] noncomputable def foilEx (ε l' x : ℝ) : ℝ := ε * Real.tanh (x / (4 * l'))
 lemma foilEx_def (ε l' x : ℝ) : foilEx ε l' x = ε * Real.tanh (x / (4 * l')) := rfl
 
 /-- Normalized longitudinal electrostatic field `Ẽ_x(x) = tanh(x / (4 l'))`. -/
-noncomputable def normFoilEx (l' x : ℝ) : ℝ := Real.tanh (x / (4 * l'))
+@[expose] noncomputable def normFoilEx (l' x : ℝ) : ℝ := Real.tanh (x / (4 * l'))
 lemma normFoilEx_def (l' x : ℝ) : normFoilEx l' x = Real.tanh (x / (4 * l')) := rfl
 @[simp, grind =] lemma foilEx_eq_mul_normFoilEx (ε l' x : ℝ) :
     foilEx ε l' x = ε * normFoilEx l' x := rfl
 
 /-- Right-hand side vector field of the relativistic slingshot system in light-cone phase `ξ`. -/
-noncomputable def slingshotXiField (ε l' : ℝ) (ay az : ℝ → ℝ)
+@[expose] noncomputable def slingshotXiField (ε l' : ℝ) (ay az : ℝ → ℝ)
     (v : EuclideanSpace ℝ (Fin 4)) (ξ : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   let uPerpSq := (ay ξ - ε * v 2) ^ 2 + (az ξ - ε * v 3) ^ 2
   vec4 (foilEx ε l' (v 1) - ε * (uPerpSq / (1 + uPerpSq))) (slingshotB uPerpSq (v 0))
@@ -724,7 +726,7 @@ lemma slingshotXiField_def (ε l' : ℝ) (ay az : ℝ → ℝ)
         ((ay ξ - ε * v 2) / v 0) ((az ξ - ε * v 3) / v 0) := rfl
 
 /-- Right-hand side vector field of the unnormalized laboratory-time (`t`) slingshot system. -/
-noncomputable def slingshotField (ε l' : ℝ) (ay az : ℝ → ℝ)
+@[expose] noncomputable def slingshotField (ε l' : ℝ) (ay az : ℝ → ℝ)
     (v : EuclideanSpace ℝ (Fin 4)) (t : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   let uPerpSq := (ay t - ε * v 2) ^ 2 + (az t - ε * v 3) ^ 2
   let b := slingshotB uPerpSq (v 0)
@@ -739,14 +741,14 @@ lemma slingshotField_def (ε l' : ℝ) (ay az : ℝ → ℝ)
         ((ay t - ε * v 2) / (v 0 * (1 + b))) ((az t - ε * v 3) / (v 0 * (1 + b))) := rfl
 
 /-- ODE operator `N_op(v, t) = -slingshotField ε l' ay az v t` for the unnormalized slingshot. -/
-noncomputable def slingshotOp (ε l' : ℝ) (ay az : ℝ → ℝ) :
+@[expose] noncomputable def slingshotOp (ε l' : ℝ) (ay az : ℝ → ℝ) :
     EuclideanSpace ℝ (Fin 4) → ℝ → EuclideanSpace ℝ (Fin 4) :=
   fun v t ↦ -slingshotField ε l' ay az v t
 lemma slingshotOp_def (ε l' : ℝ) (ay az : ℝ → ℝ) (v : EuclideanSpace ℝ (Fin 4)) (t : ℝ) :
     slingshotOp ε l' ay az v t = -slingshotField ε l' ay az v t := rfl
 
 /-- Right-hand side vector field of the `ε`-normalized laboratory-time slingshot system. -/
-noncomputable def slingshotNormField (ε l' : ℝ) (ay az : ℝ → ℝ)
+@[expose] noncomputable def slingshotNormField (ε l' : ℝ) (ay az : ℝ → ℝ)
     (v : EuclideanSpace ℝ (Fin 4)) (t : ℝ) : EuclideanSpace ℝ (Fin 4) :=
   let uPerpSq := (ay t - v 2) ^ 2 + (az t - v 3) ^ 2
   let b := slingshotB uPerpSq (ε * v 0)
@@ -762,7 +764,7 @@ lemma slingshotNormField_def (ε l' : ℝ) (ay az : ℝ → ℝ)
 
 /-- ODE operator `N_op(ṽ, t) = -slingshotNormField ε l' ay az ṽ t` for the normalized
 slingshot. -/
-noncomputable def slingshotNormOp (ε l' : ℝ) (ay az : ℝ → ℝ) :
+@[expose] noncomputable def slingshotNormOp (ε l' : ℝ) (ay az : ℝ → ℝ) :
     EuclideanSpace ℝ (Fin 4) → ℝ → EuclideanSpace ℝ (Fin 4) :=
   fun v t ↦ -slingshotNormField ε l' ay az v t
 lemma slingshotNormOp_def (ε l' : ℝ) (ay az : ℝ → ℝ) (v : EuclideanSpace ℝ (Fin 4)) (t : ℝ) :
@@ -804,7 +806,7 @@ theorem hasDerivAt_slingshot_of_xi {ε l' t : ℝ} {ay az : ℝ → ℝ}
       vec4_two, vec4_three, ξ, uPerpSq, b]; rw [div_mul_div_comm, one_mul, mul_comm (1 + b)]
 
 /-- Diagonal normalization `(h, x, y, z) ↦ (h / ε, x, ε y, ε z)` on `EuclideanSpace ℝ (Fin 4)`. -/
-noncomputable def slingshotScale (ε : ℝ) (v : EuclideanSpace ℝ (Fin 4)) :
+@[expose] noncomputable def slingshotScale (ε : ℝ) (v : EuclideanSpace ℝ (Fin 4)) :
     EuclideanSpace ℝ (Fin 4) := vec4 (v 0 / ε) (v 1) (ε * v 2) (ε * v 3)
 lemma slingshotScale_def (ε : ℝ) (v : EuclideanSpace ℝ (Fin 4)) :
     slingshotScale ε v = vec4 (v 0 / ε) (v 1) (ε * v 2) (ε * v 3) := rfl
@@ -893,7 +895,7 @@ end RelativisticSlingshot
 section LorenzSystem
 
 /-- Vector field `(σ_p (y - x), x (ρ - z) - y, x y - β z)` of the Lorenz convection system. -/
-def lorenzField (σ_p ρ β : ℝ) (u : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
+@[expose] def lorenzField (σ_p ρ β : ℝ) (u : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   vec3 (σ_p * (u 1 - u 0)) (u 0 * (ρ - u 2) - u 1) (u 0 * u 1 - β * u 2)
 lemma lorenzField_def (σ_p ρ β : ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
     lorenzField σ_p ρ β u =
@@ -906,7 +908,7 @@ lemma lorenzField_def (σ_p ρ β : ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
     lorenzField σ_p ρ β u 2 = u 0 * u 1 - β * u 2 := rfl
 
 /-- ODE operator `N_op(u, t) = -lorenzField σ_p ρ β u` for the Lorenz system. -/
-def lorenzOp (σ_p ρ β : ℝ) : EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3) :=
+@[expose] def lorenzOp (σ_p ρ β : ℝ) : EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3) :=
   fun u _ ↦ -lorenzField σ_p ρ β u
 lemma lorenzOp_def (σ_p ρ β : ℝ) (u : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
     lorenzOp σ_p ρ β u t = -lorenzField σ_p ρ β u := rfl
@@ -939,6 +941,7 @@ theorem lorenzField_coord_divergence_benchmark (u : EuclideanSpace ℝ (Fin 3)) 
 
 /-- Half-turn rotation `(x, y, z) ↦ (-x, -y, z)` around the `z`-axis on
 `EuclideanSpace ℝ (Fin 3)`. -/
+@[expose]
 def lorenzFlip (u : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) := vec3 (-u 0) (-u 1) (u 2)
 lemma lorenzFlip_def (u : EuclideanSpace ℝ (Fin 3)) : lorenzFlip u = vec3 (-u 0) (-u 1) (u 2) := rfl
 @[simp, grind =] lemma lorenzFlip_apply_zero (u : EuclideanSpace ℝ (Fin 3)) :
@@ -989,7 +992,7 @@ theorem lorenzField_eq_zero_iff {σ_p ρ β : ℝ} (hσ : 0 < σ_p) (hβ : 0 < �
 
 /-- Quadratic Lyapunov function `V(x, y, z) = ρ x² + σ_p y² + σ_p (z - 2 ρ)²` for Lorenz
 trapping. -/
-def lorenzLyapunov (σ_p ρ : ℝ) (u : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+@[expose] def lorenzLyapunov (σ_p ρ : ℝ) (u : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ρ * u 0 ^ 2 + σ_p * u 1 ^ 2 + σ_p * (u 2 - 2 * ρ) ^ 2
 lemma lorenzLyapunov_def (σ_p ρ : ℝ) (u : EuclideanSpace ℝ (Fin 3)) :
     lorenzLyapunov σ_p ρ u = ρ * u 0 ^ 2 + σ_p * u 1 ^ 2 + σ_p * (u 2 - 2 * ρ) ^ 2 := rfl

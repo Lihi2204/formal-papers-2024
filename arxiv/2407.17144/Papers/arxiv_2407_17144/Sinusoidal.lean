@@ -59,10 +59,9 @@ under standard Lean axioms.
 
 * Isaac Benson and Justin T. Webster, *Resonance and Periodic Solutions for Harmonic Oscillators
   with General Forcing*, arXiv:2407.17144 (v1), Sections 2.1–2.2:
-  * Homogeneous oscillator, energy identity, and well-posedness: `\label{cause}`
-  * Non-resonant sinusoidal forcing, beats, and limit to resonance: `\label{oscillator**}`,
-    `\label{thisone}`
-  * Resonant sinusoidal forcing and concrete sine examples: `\label{resonantsol}`
+  * Homogeneous oscillator, energy identity, and well-posedness: Eq. (2.4)
+  * Non-resonant sinusoidal forcing, beats, and limit to resonance: Eqs. (2.1), (2.8)
+  * Resonant sinusoidal forcing and concrete sine examples: Eq. (2.9)
 
 ## Formalization Notes
 
@@ -155,6 +154,7 @@ private lemma unique_of_ode_sol {x x_sol : ℝ → ℝ} {ω₀ : ℝ} {f : ℝ �
 
 /-- Classical displacement of the undamped homogeneous harmonic oscillator with natural angular
 frequency `ω₀` and initial data `(x₀, x₁)` at `t = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def homogeneousOscillator (ω₀ x₀ x₁ t : ℝ) : ℝ :=
   x₀ * Real.cos (ω₀ * t) + (x₁ / ω₀) * Real.sin (ω₀ * t)
 
@@ -245,6 +245,7 @@ theorem lipschitz_homogeneousOscillator {ω₀ : ℝ} (hω₀ : 0 < ω₀) (x₀
 
 /-- Particular solution with zero initial position and velocity for the non-resonant sinusoidal
 oscillator `x'' + ω₀^2 x = A₀ cos(ω t)` when `ω ≠ ω₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sinusoidalParticular (ω₀ ω A₀ t : ℝ) : ℝ :=
   (A₀ / (ω₀ ^ 2 - ω ^ 2)) * (Real.cos (ω * t) - Real.cos (ω₀ * t))
 
@@ -259,6 +260,7 @@ lemma sinusoidalParticular_def (ω₀ ω A₀ t : ℝ) :
 
 /-- Full Cauchy solution to `x'' + ω₀^2 x = A₀ cos(ω t)` with initial data `(x₀, x₁)` in the
 non-resonant regime `ω ≠ ω₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sinusoidalOscillator (ω₀ ω A₀ x₀ x₁ t : ℝ) : ℝ :=
   homogeneousOscillator ω₀ x₀ x₁ t + sinusoidalParticular ω₀ ω A₀ t
 
@@ -761,6 +763,7 @@ theorem isPosPeriodic_sinusoidalOscillator_iff {ω₀ ω A₀ x₀ x₁ : ℝ} (
 
 /-- Particular solution with zero initial position and velocity for the resonant cosine
 oscillator `x'' + ω₀^2 x = A₀ cos(ω₀ t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def resonantCosParticular (ω₀ A₀ t : ℝ) : ℝ :=
   (A₀ / (2 * ω₀)) * t * Real.sin (ω₀ * t)
 
@@ -774,6 +777,7 @@ lemma resonantCosParticular_def (ω₀ A₀ t : ℝ) :
 
 /-- Full Cauchy solution to the resonant oscillator `x'' + ω₀^2 x = A₀ cos(ω₀ t)` with initial
 data `(x₀, x₁)` at `t = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def resonantCosOscillator (ω₀ A₀ x₀ x₁ t : ℝ) : ℝ :=
   homogeneousOscillator ω₀ x₀ x₁ t + resonantCosParticular ω₀ A₀ t
 

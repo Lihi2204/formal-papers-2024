@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,9 +20,9 @@ import Mathlib.Tactic.Ring
 # First-Order Stochastic Dominance, Start/Finish Convolutions, and Quantiles
 
 Formalization of discrete Abel summation, first-order stochastic dominance (`FsdLe`, `FsdLeOn`),
-start and finish time distribution recurrences (`\eqref{calcul_start_time_distr}`), and discrete
+start and finish time distribution recurrences (Eq. (5)), and discrete
 quantiles / medians for finite-support distributions on `ℕ` in Hagn, Kolisch, Dall'Olio, and
-Weltge (`arXiv:2405.20912v1`).
+Weltge (`arXiv:2405.20912v6`).
 
 ## Main declarations
 
@@ -32,22 +32,21 @@ Weltge (`arXiv:2405.20912v1`).
   expectation monotonicity for monotone functions.
 - `Papers.arxiv_2405_20912.FinDist.startDist`, `Papers.arxiv_2405_20912.FinDist.stepDist`,
   `Papers.arxiv_2405_20912.FinDist.FsdLe.stepDist`: exact start and finish time distributions
-  (`\eqref{calcul_start_time_distr}`) and FSD preservation under convolution and left-truncation.
+  (Eq. (5)) and FSD preservation under convolution and left-truncation.
 - `Papers.arxiv_2405_20912.FinDist.quantile`, `Papers.arxiv_2405_20912.FinDist.median`,
   `Papers.arxiv_2405_20912.FinDist.quantile_le_of_fsdLe`: lower $q$-quantiles and FSD quantile
   monotonicity.
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:problem_description}`,
-  `\eqref{calcul_start_time_distr}`, `\eqref{dominance:stochastic_dom}`, `arXiv:2405.20912v1`).
+- `sections/problem_description.tex` (Section 2, Eq. (5), Eq. (18), `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -101,12 +100,11 @@ def FsdLe (d₁ d₂ : FinDist) : Prop :=
   ∀ τ : ℕ, d₂.cdf τ ≤ d₁.cdf τ
 
 /-- Definitional unfolding for `FinDist.FsdLe`. -/
-theorem fsdLe_def (d₁ d₂ : FinDist) : FsdLe d₁ d₂ = ∀ τ : ℕ, d₂.cdf τ ≤ d₁.cdf τ :=
-  rfl
+theorem fsdLe_def (d₁ d₂ : FinDist) : FsdLe d₁ d₂ = ∀ τ : ℕ, d₂.cdf τ ≤ d₁.cdf τ := by rfl
 
 /-- Reflexivity of `FsdLe`. -/
 theorem FsdLe.refl (d : FinDist) : FsdLe d d :=
-  fun _ ↦ le_rfl
+  fun τ ↦ le_refl (d.cdf τ)
 
 /-- Transitivity of `FsdLe`. -/
 theorem FsdLe.trans {d₁ d₂ d₃ : FinDist} (h₁₂ : FsdLe d₁ d₂) (h₂₃ : FsdLe d₂ d₃) :
@@ -127,15 +125,13 @@ theorem FsdLe.antisymm {d₁ d₂ : FinDist} (h₁₂ : FsdLe d₁ d₂) (h₂�
     have hn1 : d₁.cdf (n + 1) = d₂.cdf (n + 1) := le_antisymm (h₂₁ (n + 1)) (h₁₂ (n + 1))
     linarith [d₁.cdf_succ n, d₂.cdf_succ n]
 
-/-- Interval-restricted first-order stochastic dominance on `[a, b]` as in
-`\eqref{dominance:stochastic_dom}`. -/
+/-- Interval-restricted first-order stochastic dominance on `[a, b]` as in Eq. (18). -/
 def FsdLeOn (a b : ℕ) (d₁ d₂ : FinDist) : Prop :=
   ∀ τ ∈ Finset.Icc a b, d₂.cdf τ ≤ d₁.cdf τ
 
 /-- Definitional unfolding for `FinDist.FsdLeOn`. -/
 theorem fsdLeOn_def (a b : ℕ) (d₁ d₂ : FinDist) :
-    FsdLeOn a b d₁ d₂ = ∀ τ ∈ Finset.Icc a b, d₂.cdf τ ≤ d₁.cdf τ :=
-  rfl
+    FsdLeOn a b d₁ d₂ = ∀ τ ∈ Finset.Icc a b, d₂.cdf τ ≤ d₁.cdf τ := by rfl
 
 /-- When both distributions have support inside `[a, b]`, interval FSD on `[a, b]` is equivalent
 to global FSD on `ℕ`. -/
@@ -242,8 +238,7 @@ noncomputable def startDist (prev travel : FinDist) (es : ℕ) : FinDist :=
 
 /-- Definitional unfolding for `FinDist.startDist`. -/
 theorem startDist_def (prev travel : FinDist) (es : ℕ) :
-    startDist prev travel es = (prev.add travel).map (fun arr ↦ max arr es) :=
-  rfl
+    startDist prev travel es = (prev.add travel).map (fun arr ↦ max arr es) := by rfl
 
 /-- Every start time lies at or above `es`. -/
 theorem es_le_minSupport_startDist (prev travel : FinDist) (es : ℕ) :
@@ -254,7 +249,7 @@ theorem es_le_minSupport_startDist (prev travel : FinDist) (es : ℕ) :
   rw [startDist_def, ← harr]
   exact le_max_right arr es
 
-/-- Zero-mass branch (`τ < es`) of `\eqref{calcul_start_time_distr}`. -/
+/-- Zero-mass branch (`τ < es`) of Eq. (5). -/
 theorem prob_startDist_lt (prev travel : FinDist) (es τ : ℕ) (hτ : τ < es) :
     (startDist prev travel es).prob τ = 0 := by
   rw [startDist_def, prob_map]
@@ -263,7 +258,7 @@ theorem prob_startDist_lt (prev travel : FinDist) (es τ : ℕ) (hτ : τ < es) 
   have hne : τ ≠ max arr es := by omega
   simp [hne]
 
-/-- Accumulated mass branch (`τ = es`) of `\eqref{calcul_start_time_distr}`. -/
+/-- Accumulated mass branch (`τ = es`) of Eq. (5). -/
 theorem prob_startDist_eq_es (prev travel : FinDist) (es : ℕ) :
     (startDist prev travel es).prob es = (prev.add travel).cdf es := by
   rw [startDist_def, prob_map, (prev.add travel).cdf_eq_expect_le es, expect_def]
@@ -274,7 +269,7 @@ theorem prob_startDist_eq_es (prev travel : FinDist) (es : ℕ) :
   · have hne : es ≠ max arr es := by omega
     rw [ite_false_eq hle, ite_false_eq hne, mul_zero]
 
-/-- Shifted-tail branch (`es < τ`) of `\eqref{calcul_start_time_distr}`. -/
+/-- Shifted-tail branch (`es < τ`) of Eq. (5). -/
 theorem prob_startDist_gt (prev travel : FinDist) (es τ : ℕ) (hτ : es < τ) :
     (startDist prev travel es).prob τ = (prev.add travel).prob τ := by
   rw [startDist_def, prob_map]
@@ -303,13 +298,13 @@ noncomputable def stepDist (prev travel : FinDist) (es proc : ℕ) : FinDist :=
 
 /-- Definitional unfolding for `FinDist.stepDist`. -/
 theorem stepDist_def (prev travel : FinDist) (es proc : ℕ) :
-    stepDist prev travel es proc = (startDist prev travel es).map (fun s ↦ s + proc) :=
-  rfl
+    stepDist prev travel es proc = (startDist prev travel es).map (fun s ↦ s + proc) := by rfl
 
 /-- Combined map representation of `stepDist` directly from `prev.add travel`. -/
 theorem stepDist_eq_map_add (prev travel : FinDist) (es proc : ℕ) :
     stepDist prev travel es proc = (prev.add travel).map (fun arr ↦ max arr es + proc) := by
   apply FinDist.ext
+  simp only [stepDist_def, startDist_def, FinDist.map_def]
   exact PMF.map_comp _ _ _
 
 /-- Zero-mass branch (`τ < es + proc`) of finish-time distribution `stepDist`. -/
@@ -399,16 +394,14 @@ theorem quantile_def (d : FinDist) (q : ℝ) :
       if h : (d.support.filter (fun t ↦ q ≤ d.cdf t)).Nonempty then
         (d.support.filter (fun t ↦ q ≤ d.cdf t)).min' h
       else
-        d.maxSupport :=
-  rfl
+        d.maxSupport := by rfl
 
 /-- Median $\bar{F} = \mathrm{quantile}_{1/2}(F)$ of a finite-support distribution. -/
 noncomputable def median (d : FinDist) : ℕ :=
   d.quantile (1 / 2)
 
 /-- Definitional unfolding for `FinDist.median`. -/
-theorem median_def (d : FinDist) : d.median = d.quantile (1 / 2) :=
-  rfl
+theorem median_def (d : FinDist) : d.median = d.quantile (1 / 2) := by rfl
 
 /-- For `q ≤ 1`, the quantile candidate filter set is nonempty. -/
 theorem quantile_set_nonempty (d : FinDist) {q : ℝ} (hq : q ≤ 1) :

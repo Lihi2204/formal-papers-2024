@@ -38,7 +38,7 @@ Ashwin, Newman, and Römer (`arXiv:2405.11680v1`).
   $\beta \in [-\beta^*, \beta^*]$ and $y \in [-x^*, x^*]$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set Topology
 open scoped Topology
@@ -55,7 +55,7 @@ noncomputable def fiberInv (α β y : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `fiberInv`. -/
 lemma fiberInv_def (α β y : ℝ) :
-    fiberInv α β y = Real.tan ((y - β) / α) := rfl
+    fiberInv α β y = Real.tan ((y - β) / α) := by rfl
 
 lemma unforcedMap_mem_rangeIoo {α : ℝ} (hα : 0 < α) (β x : ℝ) :
     unforcedMap α β x ∈ Set.Ioo (β - α * (Real.pi / 2)) (β + α * (Real.pi / 2)) := by
@@ -308,7 +308,7 @@ noncomputable def auxPsi (α y : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `auxPsi`. -/
 lemma auxPsi_def (α y : ℝ) :
-    auxPsi α y = critPt α - Real.tan (Real.arctan (critPt α) - y / α) := rfl
+    auxPsi α y = critPt α - Real.tan (Real.arctan (critPt α) - y / α) := by rfl
 
 lemma auxPsi_eq_critPt_sub_fiberInv {α : ℝ} (hα : 0 < α) (β y : ℝ) :
     auxPsi α y = critPt α - fiberInv α β (unforcedMap α β (critPt α) - y) := by

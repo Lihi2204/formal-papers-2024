@@ -32,7 +32,7 @@ Operators with Two Different Numerical Algorithms*, `arXiv:2406.12856`).
   - `Papers.arxiv_2406_12856.ffmlStarKernel`, `Papers.arxiv_2406_12856.ffmlStarKernel_one_right`,
     `Papers.arxiv_2406_12856.ffmlIntegral_eq_ffmlStarKernel`, `Papers.arxiv_2406_12856.starRhs`,
     `starRhs_zero`, `starRhs_one`, `starRhs_two`.
-- **Two-step Lagrange Adams–Bashforth method** (Section 6, eqs. `\eqref{eqq61}`–`\eqref{eqq63}`):
+- **Two-step Lagrange Adams–Bashforth method** (Section 6, Eqs. (33)–(35)):
   - `abmWeight₁`, `abmWeight₂`, `abmWeight₁_def`,
     `Papers.arxiv_2406_12856.abmWeight₂_def`, `Papers.arxiv_2406_12856.abmLagrange`,
     `Papers.arxiv_2406_12856.abmLagrange_eq_left`, `Papers.arxiv_2406_12856.abmLagrange_eq_prev`.
@@ -41,7 +41,7 @@ Operators with Two Different Numerical Algorithms*, `arXiv:2406.12856`).
     `Papers.arxiv_2406_12856.abmStepNetwork`, `Papers.arxiv_2406_12856.abmStepNetwork_comp`,
     `Papers.arxiv_2406_12856.abmTrajectory`, `Papers.arxiv_2406_12856.abmTrajectory_zero`,
     `Papers.arxiv_2406_12856.abmTrajectory_succ`.
-- **Newton polynomials method** (Section 7, eqs. `\eqref{eq72}`–`\eqref{eq712}`):
+- **Newton polynomials method** (Section 7, Eqs. (37)–(47)):
   - `Papers.arxiv_2406_12856.newtonPoly`, `Papers.arxiv_2406_12856.newtonPoly_at_sub_two`,
     `Papers.arxiv_2406_12856.newtonPoly_at_sub_one`, `Papers.arxiv_2406_12856.newtonPoly_at_self`.
   - `npmWeight₁`, `npmWeight₂`, `npmWeight₃`,
@@ -61,10 +61,10 @@ Operators with Two Different Numerical Algorithms*, `arXiv:2406.12856`).
 ## Source correspondence
 
 * `Kanwal_Hussain_Avci_Etemad_Rezapour_Torres-rv.tex`,
-  Sections 6–7 (`\label{sec:6}`, `\label{sec:7}`).
+  Sections 6–7.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -74,7 +74,7 @@ namespace Papers.arxiv_2406_12856
 /-! ### Uniform Temporal Grid and Weighted Star Kernel -/
 
 /-- Uniform temporal grid point $s_k = k \mathbf{h}$ of step size $\mathbf{h}$. -/
-def gridPoint (h : ℝ) (k : ℕ) : ℝ := (k : ℝ) * h
+@[expose] def gridPoint (h : ℝ) (k : ℕ) : ℝ := (k : ℝ) * h
 
 /-- Definitional unfolding of `PollutedLake.gridPoint`. -/
 lemma gridPoint_def (h : ℝ) (k : ℕ) : gridPoint h k = (k : ℝ) * h := rfl
@@ -101,6 +101,7 @@ theorem gridPoint_strictMono {h : ℝ} (hh : 0 < h) : StrictMono (gridPoint h) :
 
 /-- Weighted star kernel $\mathbb{Q}^*(s, x) = \sigma s^{\sigma - 1} \mathbb{Q}(s, x)$
 introduced in Section 7. -/
+@[expose]
 noncomputable def ffmlStarKernel {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (σ : ℝ) (Q : ℝ → E → E) (s : ℝ) (x : E) : E :=
   (σ * s ^ (σ - 1)) • Q s x
@@ -135,6 +136,7 @@ theorem ffmlIntegral_eq_ffmlStarKernel {E : Type*} [NormedAddCommGroup E] [Norme
   congr 1 <;> congr 1 <;> ring
 
 /-- Weighted star right-hand side $\mathbb{Q}^*(s, x)$ for a compartmental `LakeNetwork`. -/
+@[expose]
 noncomputable def starRhs (N : LakeNetwork) (c : ℝ → ℝ) (σ s : ℝ) (x : LakeState) : LakeState :=
   ffmlStarKernel σ (N.rhs c) s x
 
@@ -234,12 +236,14 @@ private lemma natRecPrefix_eq {α : Type*} (K₀ : α) (step : (ℕ → α) → 
 
 /-- First Adams–Bashforth weight $\hat{Y}_1(k, \ell) =
 (k + 1 - \ell)^\theta (k - \ell + 2 + \theta) - (k - \ell)^\theta (k - \ell + 2 + 2\theta)$. -/
+@[expose]
 noncomputable def abmWeight₁ (θ : ℝ) (k l : ℕ) : ℝ :=
   ((k : ℝ) + 1 - l) ^ θ * ((k : ℝ) - l + 2 + θ) -
     ((k : ℝ) - l) ^ θ * ((k : ℝ) - l + 2 + 2 * θ)
 
 /-- Second Adams–Bashforth weight $\hat{Y}_2(k, \ell) =
 (k + 1 - \ell)^{\theta + 1} - (k - \ell)^\theta (k - \ell + 1 + \theta)$. -/
+@[expose]
 noncomputable def abmWeight₂ (θ : ℝ) (k l : ℕ) : ℝ :=
   ((k : ℝ) + 1 - l) ^ (θ + 1) - ((k : ℝ) - l) ^ θ * ((k : ℝ) - l + 1 + θ)
 
@@ -265,6 +269,7 @@ lemma abmWeight₂_def (θ : ℝ) (k l : ℕ) :
 /-- Two-step Lagrange linear interpolant through $(s_{\ell-1}, g_p)$ and $(s_\ell, g_\ell)$:
 $$\frac{\mathfrak{w} - s_{\ell-1}}{\mathbf{h}} g_\ell -
 \frac{\mathfrak{w} - s_\ell}{\mathbf{h}} g_p.$$ -/
+@[expose]
 noncomputable def abmLagrange {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (h : ℝ) (l : ℕ) (gₗ gₚ : E) (w : ℝ) : E :=
   ((w - gridPoint h (l - 1)) / h) • gₗ - ((w - gridPoint h l) / h) • gₚ
@@ -443,7 +448,7 @@ theorem abmPrefactor_eq {θ : ℝ} (hθ : 0 < θ) (σ h : ℝ) :
   · simp [hab]
   · field_simp [hab, hGθ, hθ.ne', hθ1]
 
-/-- Counterexample refuting the literal prefactor printed in `\eqref{eqq61}`–`\eqref{eqq63}`
+/-- Counterexample refuting the literal prefactor printed in Eqs. (33)–(35)
 (missing the numerator factor $\theta$) at $\theta = 1/2$, $\sigma = \mathbf{h} = 1$. -/
 theorem not_abmPrefactor_literal :
     ((1 / 2 : ℝ) * 1 / (abConst (1 / 2) * Real.Gamma (1 / 2))) *
@@ -464,6 +469,7 @@ theorem not_abmPrefactor_literal :
 /-- General two-step Lagrange Adams–Bashforth update step $k \mapsto k + 1$ for a vector field
 $Q : \mathbb{R} \to E \to E$, using the corrected quadrature prefactor
 $\frac{\theta\sigma\mathbf{h}^\theta}{\mathcal{AB}(\theta)\Gamma(\theta+2)}$. -/
+@[expose]
 noncomputable def abmStep {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (Q : ℝ → E → E) (θ σ h : ℝ) (K₀ : E) (L : ℕ → E) (k : ℕ) : E :=
   K₀ + ((1 - θ) * σ * (gridPoint h k) ^ (σ - 1) / abConst θ) • Q (gridPoint h k) (L k) +
@@ -513,6 +519,7 @@ theorem abmStep_eq_discretized_integral {E : Type*} [NormedAddCommGroup E] [Norm
   rw [abmStep_def, hsum, smul_smul, abmPrefactor_eq hθ σ h]
 
 /-- Adams–Bashforth update step specialized to a compartmental `LakeNetwork` with source $c$. -/
+@[expose]
 noncomputable def abmStepNetwork (N : LakeNetwork) (c : ℝ → ℝ) (θ σ h : ℝ)
     (K₀ : LakeState) (L : ℕ → LakeState) (k : ℕ) : LakeState :=
   abmStep (N.rhs c) θ σ h K₀ L k
@@ -528,8 +535,8 @@ private lemma lakeState_sum_apply {ι : Type*} (s : Finset ι) (f : ι → LakeS
   | empty => simp
   | cons a s ha ih => simp [Finset.sum_cons, ih]
 
-/-- Componentwise expansion of `PollutedLake.abmStepNetwork`, matching the corrected
-`\eqref{eqq61}`, `\eqref{eqq62}`, and `\eqref{eqq63}` (with restored numerator factor $\theta$)
+/-- Componentwise expansion of `abmStepNetwork`, matching the corrected
+Eqs. (33), (34), and (35) (with restored numerator factor $\theta$)
 in coordinates `0`, `1`, and `2`. -/
 theorem abmStepNetwork_comp (N : LakeNetwork) (c : ℝ → ℝ) (θ σ h : ℝ)
     (K₀ : LakeState) (L : ℕ → LakeState) (k : ℕ) :
@@ -573,6 +580,7 @@ private lemma abmStep_congr_of_le {E : Type*} [NormedAddCommGroup E] [NormedSpac
 
 /-- Discrete Adams–Bashforth numerical trajectory $n \mapsto \mathbb{K}_n$ for a compartmental
 `LakeNetwork` starting from initial state $K_0$. -/
+@[expose]
 noncomputable def abmTrajectory (N : LakeNetwork) (c : ℝ → ℝ) (θ σ h : ℝ)
     (K₀ : LakeState) (n : ℕ) : LakeState :=
   (Nat.rec (motive := fun _ ↦ ℕ → LakeState) (fun _ ↦ K₀)
@@ -593,10 +601,10 @@ theorem abmTrajectory_succ (N : LakeNetwork) (c : ℝ → ℝ) (θ σ h : ℝ)
   exact abmStep_congr_of_le (N.rhs c) θ σ h K₀
     (fun j hj ↦ natRecPrefix_eq K₀ (abmStepNetwork N c θ σ h K₀) k j hj)
 
-/-- Counterexample refuting the literal printed prefactor in `\eqref{eqq61}` on `biazarLakeNetwork`
+/-- Counterexample refuting the literal printed prefactor in Eq. (33) on `biazarLakeNetwork`
 with constant pollutant input $c(s) = 1$, $\theta = 1/2$, $\sigma = \mathbf{h} = 1$, $K_0 = 0$,
 $L = 0$, and $k = 1$: the `0`-th coordinate of `abmStepNetwork` differs from the literal
-`\eqref{eqq61}` right-hand side. -/
+Eq. (33) right-hand side. -/
 theorem not_eqq61_literal :
     let K₀ : LakeState := 0
     let L : ℕ → LakeState := fun _ ↦ 0
@@ -652,6 +660,7 @@ $(s_{\ell-2}, g_2)$, $(s_{\ell-1}, g_1)$, and $(s_\ell, g_0)$:
 $$g_2 + \frac{\mathfrak{w} - s_{\ell-2}}{\mathbf{h}}(g_1 - g_2) +
 \frac{(\mathfrak{w} - s_{\ell-2})(\mathfrak{w} - s_{\ell-1})}{2\mathbf{h}^2}
 (g_0 - 2 g_1 + g_2).$$ -/
+@[expose]
 noncomputable def newtonPoly {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (h : ℝ) (l : ℕ) (g₂ g₁ g₀ : E) (w : ℝ) : E :=
   g₂ + ((w - gridPoint h (l - 2)) / h) • (g₁ - g₂) +
@@ -704,6 +713,7 @@ theorem newtonPoly_at_self {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
 
 /-- First Newton polynomial quadrature weight
 $\hat{\Psi}_1(k, \ell, \theta) = (k - \ell + 1)^\theta - (k - \ell)^\theta$. -/
+@[expose]
 noncomputable def npmWeight₁ (θ : ℝ) (k l : ℕ) : ℝ :=
   ((k : ℝ) - l + 1) ^ θ - ((k : ℝ) - l) ^ θ
 
@@ -711,6 +721,7 @@ noncomputable def npmWeight₁ (θ : ℝ) (k l : ℕ) : ℝ :=
 $\hat{\Psi}_2(k, \ell, \theta) =
 (k - \ell + 1)^\theta (k - \ell + 3 + 2\theta) -
 (k - \ell)^\theta (k - \ell + 3 + 3\theta)$. -/
+@[expose]
 noncomputable def npmWeight₂ (θ : ℝ) (k l : ℕ) : ℝ :=
   ((k : ℝ) - l + 1) ^ θ * ((k : ℝ) - l + 3 + 2 * θ) -
     ((k : ℝ) - l) ^ θ * ((k : ℝ) - l + 3 + 3 * θ)
@@ -719,6 +730,7 @@ noncomputable def npmWeight₂ (θ : ℝ) (k l : ℕ) : ℝ :=
 $\hat{\Psi}_3(k, \ell, \theta) =
 (k - \ell + 1)^\theta [2(k - \ell)^2 + (3\theta + 10)(k - \ell) + 2\theta^2 + 9\theta + 12] -
 (k - \ell)^\theta [2(k - \ell)^2 + (5\theta + 10)(k - \ell) + 6\theta^2 + 18\theta + 12]$. -/
+@[expose]
 noncomputable def npmWeight₃ (θ : ℝ) (k l : ℕ) : ℝ :=
   ((k : ℝ) - l + 1) ^ θ *
       (2 * ((k : ℝ) - l) ^ 2 + (3 * θ + 10) * ((k : ℝ) - l) + 2 * θ ^ 2 + 9 * θ + 12) -
@@ -767,7 +779,7 @@ private lemma integral_gridPoint_sub_rpow {α h : ℝ} (hα : -1 < α) (hh : 0 <
   rw [ha, hb]
   exact integral_sub_gridPoint_rpow hα hh hlk
 
-/-- Exact integral evaluation `\eqref{eq74}`:
+/-- Exact integral evaluation Eq. (39):
 $$\int_{s_\ell}^{s_{\ell+1}} (s_{k+1} - \mathfrak{w})^{\theta - 1}\,\mathrm{d}\mathfrak{w} =
 \frac{\mathbf{h}^\theta}{\theta} \hat{\Psi}_1(k, \ell, \theta)$$
 for $\theta > 0$, $\mathbf{h} > 0$, and $\ell \le k$. -/
@@ -778,7 +790,7 @@ theorem integral_sub_rpow_eq_npmWeight₁ {θ h : ℝ} (hθ : 0 < θ) (hh : 0 < 
   rw [integral_gridPoint_sub_rpow (by linarith) hh hlk,
     show (θ - 1) + 1 = θ by ring, npmWeight₁_def]
 
-/-- Exact integral evaluation (repaired `\eqref{eq75}`):
+/-- Exact integral evaluation (repaired Eq. (40)):
 $$\int_{s_\ell}^{s_{\ell+1}} (\mathfrak{w} - s_{\ell-2})
 (s_{k+1} - \mathfrak{w})^{\theta - 1}\,\mathrm{d}\mathfrak{w} =
 \frac{\mathbf{h}^{\theta+1}}{\theta(\theta + 1)} \hat{\Psi}_2(k, \ell, \theta)$$
@@ -860,7 +872,7 @@ theorem integral_sub_mul_sub_rpow_eq_npmWeight₂ {θ h : ℝ} (hθ : 0 < θ) (h
     field_simp [hθ.ne', hθ1]
   rw [halg, npmWeight₂_alg hu hθ, npmWeight₂_def]
 
-/-- Exact integral evaluation `\eqref{eq76}`:
+/-- Exact integral evaluation Eq. (41):
 $$\int_{s_\ell}^{s_{\ell+1}} (\mathfrak{w} - s_{\ell-2})(\mathfrak{w} - s_{\ell-1})
 (s_{k+1} - \mathfrak{w})^{\theta - 1}\,\mathrm{d}\mathfrak{w} =
 \frac{\mathbf{h}^{\theta+2}}{\theta(\theta + 1)(\theta + 2)} \hat{\Psi}_3(k, \ell, \theta)$$
@@ -1089,7 +1101,7 @@ theorem integral_newtonPoly_mul_rpow_eq {E : Type*} [NormedAddCommGroup E] [Norm
   rw [hsplit, integral_sub_rpow_eq_npmWeight₁ hθ hh hlk, hi1, hi2, smul_smul, smul_smul,
     smul_smul]
 
-/-- Counterexample refuting the literal misprint in `\eqref{eq75}` at $\theta = \mathbf{h} = 1$,
+/-- Counterexample refuting the literal misprint in Eq. (40) at $\theta = \mathbf{h} = 1$,
 $k = \ell = 2$: the integral evaluates to $5/2$ whereas the printed expression evaluates to
 $-1/2$. -/
 theorem not_eq75_literal :
@@ -1110,8 +1122,9 @@ theorem not_eq75_literal :
   rw [hLHS]
   norm_num
 
-/-- General Newton polynomial update step $k \mapsto k + 1$ (`\eqref{eq78}`) for a vector field
+/-- General Newton polynomial update step $k \mapsto k + 1$ (Eq. (43)) for a vector field
 $Q : \mathbb{R} \to E \to E$. -/
+@[expose]
 noncomputable def npmStep {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (Q : ℝ → E → E) (θ σ h : ℝ) (K₀ : E) (L : ℕ → E) (k : ℕ) : E :=
   K₀ + ((1 - θ) * σ * (gridPoint h k) ^ (σ - 1) / abConst θ) • Q (gridPoint h k) (L k) +
@@ -1152,7 +1165,7 @@ lemma npmStep_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
                (2 : ℝ) • ((gridPoint h (l - 1)) ^ (σ - 1) • Q (gridPoint h (l - 1)) (L (l - 1))) +
                (gridPoint h (l - 2)) ^ (σ - 1) • Q (gridPoint h (l - 2)) (L (l - 2))) := rfl
 
-/-- Derivation of `PollutedLake.npmStep` (`\eqref{eq78}`) from the piecewise Newton polynomial
+/-- Derivation of `npmStep` (Eq. (43)) from the piecewise Newton polynomial
 quadrature of the weighted star kernel $\mathbb{Q}^*$ on $[s_\ell, s_{\ell+1}]$ for
 $2 \le \ell \le k$. -/
 theorem npmStep_eq_discretized_integral {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -1255,6 +1268,7 @@ theorem npmStep_eq_discretized_integral {E : Type*} [NormedAddCommGroup E] [Norm
   simp only [add_assoc]
 
 /-- Newton polynomial update step specialized to a compartmental `LakeNetwork` with source $c$. -/
+@[expose]
 noncomputable def npmStepNetwork (N : LakeNetwork) (c : ℝ → ℝ) (θ σ h : ℝ)
     (K₀ : LakeState) (L : ℕ → LakeState) (k : ℕ) : LakeState :=
   npmStep (N.rhs c) θ σ h K₀ L k
@@ -1264,8 +1278,8 @@ lemma npmStepNetwork_def (N : LakeNetwork) (c : ℝ → ℝ) (θ σ h : ℝ)
     (K₀ : LakeState) (L : ℕ → LakeState) (k : ℕ) :
     npmStepNetwork N c θ σ h K₀ L k = npmStep (N.rhs c) θ σ h K₀ L k := rfl
 
-/-- Componentwise expansion of `PollutedLake.npmStepNetwork`, matching `\eqref{eq710}`,
-`\eqref{eq711}`, and `\eqref{eq712}` verbatim in coordinates `0`, `1`, and `2`. -/
+/-- Componentwise expansion of `npmStepNetwork`, matching Eqs. (45),
+(46), and (47) verbatim in coordinates `0`, `1`, and `2`. -/
 theorem npmStepNetwork_comp (N : LakeNetwork) (c : ℝ → ℝ) (θ σ h : ℝ)
     (K₀ : LakeState) (L : ℕ → LakeState) (k : ℕ) :
     ((npmStepNetwork N c θ σ h K₀ L k) 0 =
@@ -1344,6 +1358,7 @@ private lemma npmStep_congr_of_le {E : Type*} [NormedAddCommGroup E] [NormedSpac
 
 /-- Discrete Newton polynomials numerical trajectory $n \mapsto \mathbb{K}_n$ for a
 compartmental `LakeNetwork` starting from initial state $K_0$. -/
+@[expose]
 noncomputable def npmTrajectory (N : LakeNetwork) (c : ℝ → ℝ) (θ σ h : ℝ)
     (K₀ : LakeState) (n : ℕ) : LakeState :=
   (Nat.rec (motive := fun _ ↦ ℕ → LakeState) (fun _ ↦ K₀)
@@ -1364,7 +1379,7 @@ theorem npmTrajectory_succ (N : LakeNetwork) (c : ℝ → ℝ) (θ σ h : ℝ)
   exact npmStep_congr_of_le (N.rhs c) θ σ h K₀
     (fun j hj ↦ natRecPrefix_eq K₀ (npmStepNetwork N c θ σ h K₀) k j hj)
 
-/-- Counterexample refuting the literal misprint in `\eqref{eq77}` on `biazarLakeNetwork` with
+/-- Counterexample refuting the literal misprint in Eq. (42) on `biazarLakeNetwork` with
 linear pollutant input $c(s) = s$, $\theta = \sigma = \mathbf{h} = 1$, $K_0 = 0$, $L = 0$, and
 $k = 2$: the misprinted $\hat{\Psi}_2$ coefficient disagrees with the `0`-th coordinate of
 `npmStepNetwork` (which yields $19/3$ instead of $10/3$). -/

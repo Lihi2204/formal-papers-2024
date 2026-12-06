@@ -21,8 +21,8 @@ import Papers.arxiv_2403_15595.DegreeImplications
 Constructs the concrete planar and complex metric continua used across the examples in
 `arXiv:2403.15595v1` under standard Lean axioms: the harmonic fan, the shrinking
 harmonic fan $F_\omega$, the one-sided and two-sided topologist's sine
-curves (`\label{dosenos}`, `main.tex` L1034), and the spiral compactification of `[1, ∞)` with
-remainder $\mathcal{S}^1$ (`\label{igualpenultimoejemplo}`, `main.tex` L638).
+curves (Example 3.9 and Example 5.21, `main.tex` L1034), and the spiral compactification of
+`[1, ∞)` with remainder $\mathcal{S}^1$ (Example 3.22, `main.tex` L638).
 -/
 
 public section
@@ -419,7 +419,7 @@ theorem shrinkingFanVertex_notMem_iUnion_ccHyperspace :
   exact fun n _ ↦ shrinkingFanVertex_notMem_ccHyperspace n
 end ShrinkingFan
 
-/-! ### Section 3: One-Sided and Two-Sided Topologist's Sine Curves (`\label{dosenos}`, L1034) -/
+/-! ### Section 3: One-Sided & Two-Sided Topologist's Sine Curves (Examples 3.9, 5.21, L1034) -/
 section SineCurves
 /-- The one-sided topologist's sine curve subset of `ℝ × ℝ`. -/
 def oneSidedSineSet : Set (ℝ × ℝ) :=

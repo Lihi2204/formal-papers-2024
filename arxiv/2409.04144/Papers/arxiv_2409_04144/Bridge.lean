@@ -69,7 +69,7 @@ Compiled source `arXivdecentralized08.tex` (`arXiv:2409.04144v1`):
   `decentralized_steadyState_riccati_convergence`,
   `decentralized_kroneckerSysMat_mulVec_eq_rhs_iff`,
   `lsResidual_decentralized_eq_zero_iff`, `tendsto_decentralized_alg1OuterSeq`.
-- Section 3.3 (`\label{o1}`–`\label{o3.5}`):
+- Section 3.3 (Eqs. (14)–(18)):
   `outputFeedbackGain_eq_decentralizedGain`, `outputTrajectory_eq_decentralizedTrajectory`,
   `outputCost_eq_decentralizedCost`, `outputBackwardRiccati_eq_backwardRiccati`,
   `outputOptExpr₁_eq_decentralizedStationarity₁_mul`,
@@ -84,7 +84,7 @@ Compiled source `arXivdecentralized08.tex` (`arXiv:2409.04144v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix
 open scoped Topology

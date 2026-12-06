@@ -74,7 +74,7 @@ theorem WeightedDigraph.isLoopless_digraph_sup_shortestPathDigraph {V : Type u}
 theorem WeightedDigraph.isStrongDigraphMap_shortestPath_le_sup {V : Type u}
     (G : WeightedDigraph V) (t : ℝ) :
     IsStrongDigraphMap (G.shortestPathDigraph t) (G.digraph ⊔ G.shortestPathDigraph t) id :=
-  fun _ _ h ↦ Or.inr h
+  fun _ _ (h : (G.shortestPathDigraph t).Adj _ _) ↦ Or.inr h
 
 variable (𝔽 : Type v) [Field 𝔽] {V V₁ V₂ V₃ : Type u}
 
@@ -144,6 +144,7 @@ noncomputable def groundedDFlBoundary (G : WeightedDigraph V) (t : ℝ) :
 @[simp] private lemma coe_groundedDFlBoundary_apply (G : WeightedDigraph V) (t : ℝ) (k : ℕ)
     (c : groundedDFlChainModule 𝔽 G t (k + 1)) :
     (groundedDFlBoundary 𝔽 G t k c : ElementaryPath V k →₀ 𝔽) = regBoundary 𝔽 V k c.1 := by
+  have _ := G.digraph
   match k with
   | 0 | _ + 2 => rfl
   | 1 => exact regPushforward_id_apply_of_mem 𝔽 (regBoundary_mem_regPathSubmodule 𝔽 c.1)
@@ -151,7 +152,8 @@ noncomputable def groundedDFlBoundary (G : WeightedDigraph V) (t : ℝ) :
 @[simp] theorem groundedDFlBoundary_comp_groundedDFlBoundary (G : WeightedDigraph V) (t : ℝ)
     (k : ℕ) : (groundedDFlBoundary 𝔽 G t k).comp (groundedDFlBoundary 𝔽 G t (k + 1)) = 0 :=
   LinearMap.ext fun c ↦ Subtype.ext <| by
-    rw [LinearMap.comp_apply, coe_groundedDFlBoundary_apply, coe_groundedDFlBoundary_apply]
+    rw [LinearMap.comp_apply, coe_groundedDFlBoundary_apply 𝔽 G,
+      coe_groundedDFlBoundary_apply 𝔽 G]
     exact LinearMap.congr_fun (regBoundary_comp_regBoundary 𝔽 V k) c.1
 /-- Grounded directed flag chain complex `\check{C}_{SP}(G)(t)`. -/
 @[expose] noncomputable def groundedDFlChainComplex (G : WeightedDigraph V) (t : ℝ) :
@@ -505,13 +507,13 @@ noncomputable def sysDFlRel (G : TcDgr.{u}) (A : Set G.V) : OneStepSystem TcDgr.
 variable {G H : TcDgr.{u}} {A : Set G.V} {f g : G ⟶ H}
 
 /-- Characterization of directional one-step homotopies in `sysDFlRel G A`. -/
-@[simp] theorem sysDFlRel_oneStep_iff :
+theorem sysDFlRel_oneStep_iff :
     (sysDFlRel G A).OneStep f g ↔ sysDFl.OneStep f g ∧ ∀ v ∈ A, f.toFun v = g.toFun v := by
   change (sysDFl.OneStep f g ∧
     ∀ v ∈ (by classical exact if h : G = G then h ▸ A else (∅ : Set G.V)),
       f.toFun v = g.toFun v) ↔ _; simp
 /-- Characterization of symmetric one-step homotopies in `sysDFlRel G A`. -/
-@[simp] theorem sysDFlRel_oneStepHomotopic_iff : (sysDFlRel G A).OneStepHomotopic f g ↔
+theorem sysDFlRel_oneStepHomotopic_iff : (sysDFlRel G A).OneStepHomotopic f g ↔
     sysDFl.OneStepHomotopic f g ∧ ∀ v ∈ A, f.toFun v = g.toFun v := by
   rw [OneStepSystem.oneStepHomotopic_iff, OneStepSystem.oneStepHomotopic_iff,
     sysDFlRel_oneStep_iff, sysDFlRel_oneStep_iff]

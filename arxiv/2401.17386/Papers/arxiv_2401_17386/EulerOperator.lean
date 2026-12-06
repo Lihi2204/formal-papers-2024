@@ -48,14 +48,14 @@ on `R[X]` by `f ↦ X * f.derivative`, together with a concrete witness on `ℝ[
 ## Source correspondence
 
 - Specification file: `main.tex` (`arXiv:2401.17386`).
-- `\label{delta}` (1): `Polynomial.eulerDerivation_smul_add_smul`.
-- `\label{delta}` (2): `Polynomial.natDegree_eulerDerivation_le`,
+- Lemma 2.1 (1): `Polynomial.eulerDerivation_smul_add_smul`.
+- Lemma 2.1 (2): `Polynomial.natDegree_eulerDerivation_le`,
   `Polynomial.natDegree_eulerDerivation_of_natDegree_pos`,
   `Polynomial.natDegree_eulerDerivation_of_not_mem_range_C`,
   `Polynomial.degree_eulerDerivation_of_not_mem_range_C`,
   `Polynomial.natDegree_iterate_eulerDerivation_le`.
-- `\label{delta}` (3): `Polynomial.iterate_eulerDerivation_mul`.
-- `\label{delta}` (4): `eulerDerivation_C_mul_X_pow`,
+- Lemma 2.1 (3): `Polynomial.iterate_eulerDerivation_mul`.
+- Lemma 2.1 (4): `eulerDerivation_C_mul_X_pow`,
   `iterate_eulerDerivation_C_mul_X_pow`,
   `iterate_eulerDerivation_sum_range`,
   `coeff_iterate_eulerDerivation`, `coeff_eulerDerivation`.

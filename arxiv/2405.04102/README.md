@@ -1,6 +1,6 @@
 # Analysis of Markovian Arrivals and Service with Applications to Intermittent Overload (`arXiv:2405.04102v1`)
 
-Lean 4 formalization of *Analysis of Markovian Arrivals and Service with Applications to Intermittent Overload* by Isaac Grosof, Yige Hong, and Mor Harchol-Balter (`arXiv:2405.04102v1`, 2024-05-07), isolated inside `namespace Papers.arxiv_2405_04102` and exported via `Papers/arxiv_2405_04102.lean`.
+Lean 4 formalization of *Analysis of Markovian Arrivals and Service with Applications to Intermittent Overload* by Isaac Grosof, Yige Hong, and Mor Harchol-Balter (`arXiv:2405.04102v1`, 2024-05-07), isolated inside `namespace Papers.arxiv_2405_04102` across the six modules under `Papers/arxiv_2405_04102/`.
 
 ## Formalization Notes
 

@@ -94,7 +94,7 @@ symplectic neural network architectures of He and Cai (arXiv:2407.00294, Section
     `isSymplecticAt_iff_mem_symplecticGroup`,
     `mpullback_stdSymplecticForm_eq_iff_isSymplecticMap`,
     `IsSymplecticAt.det_phaseJacobian_eq_one`.
-  - Section 2.1, `\label{HamiltSys}` (lines 83–95): `hamiltonianField`,
+  - Section 2.1, Eq. (7) (lines 83–95): `hamiltonianField`,
     `hamiltonianField_fst_apply`, `hamiltonianField_snd_apply`,
     `hamiltonianField_eq_stdSymplecticForm_hamiltonianVectorField`,
     `isSymplecticMap_timeDependentHamiltonianFlow`,
@@ -107,7 +107,7 @@ symplectic neural network architectures of He and Cai (arXiv:2407.00294, Section
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff Gradient InnerProductSpace Manifold Matrix NNReal
 
@@ -117,6 +117,7 @@ namespace Papers.arxiv_2407_00294
 
 /-- Entrywise (Hadamard) product $x \odot y = (x_1 y_1, \dots, x_n y_n)$ on
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n)$. -/
+@[expose]
 def hadamardProd {n : ℕ} (x y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ x i * y i)
 
@@ -205,6 +206,7 @@ lemma hadamardProd_smul_right {n : ℕ} (c : ℝ) (x y : EuclideanSpace ℝ (Fin
 
 /-- Coordinatewise exponential $\mathrm{e}^x = (\mathrm{e}^{x_1}, \dots, \mathrm{e}^{x_n})$ on
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n)$. -/
+@[expose]
 noncomputable def hadamardExp {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i ↦ Real.exp (x i))
 
@@ -277,6 +279,7 @@ lemma hadamardProd_scale_inv_scale {n : ℕ} (s q p : EuclideanSpace ℝ (Fin n)
     _ = q.ofLp i * p.ofLp i := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
 
 /-- Continuous bilinear map packaging of `hadamardProd`. -/
+@[expose]
 noncomputable def hadamardProdCLM (n : ℕ) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   LinearMap.toContinuousBilinearMap
@@ -357,6 +360,7 @@ theorem hasFDerivAt_hadamardExp {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) :
 /-- Canonical $2n \times 2n$ standard symplectic matrix
 $\Omega = \begin{pmatrix} 0 & I_n \\ -I_n & 0 \end{pmatrix}$ indexed by $\mathrm{Fin}\,n \oplus
 \mathrm{Fin}\,n$. -/
+@[expose]
 def stdSymplecticMatrix (n : ℕ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   Matrix.fromBlocks 0 1 (-1) 0
 
@@ -381,6 +385,7 @@ lemma stdSymplecticMatrix_transpose (n : ℕ) :
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n) \times
 \mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n)$ with Cartesian coordinates
 $(q_1, \dots, q_n, p_1, \dots, p_n) \in (\mathrm{Fin}\,n \oplus \mathrm{Fin}\,n \to \mathbb{R})$. -/
+@[expose]
 noncomputable def phaseCoordEquiv (n : ℕ) :
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) ≃L[ℝ] (Fin n ⊕ Fin n → ℝ) :=
   ((EuclideanSpace.equiv (Fin n) ℝ).prodCongr (EuclideanSpace.equiv (Fin n) ℝ)).trans
@@ -427,6 +432,7 @@ theorem stdSymplecticForm_eq_dotProduct_stdSymplecticMatrix {n : ℕ}
 
 /-- Canonical $2n \times 2n$ Jacobian matrix $J_\varphi(z)$ of a phase-space map $\varphi$ at $z$,
 representing `fderiv ℝ φ z` in the standard $(q_1, \dots, q_n, p_1, \dots, p_n)$ coordinates. -/
+@[expose]
 noncomputable def phaseJacobian {n : ℕ}
     (φ : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
@@ -579,6 +585,7 @@ theorem phaseJacobian_inr_inr {n : ℕ}
 /-- Canonical position coordinate smooth $1$-form $\mathrm{d}q_i$ on phase space
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n) \times
 \mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n)$. -/
+@[expose]
 noncomputable def dqForm {n : ℕ} (i : Fin n) :
     TauCeti.SmoothForm
       𝓘(ℝ, EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
@@ -610,6 +617,7 @@ lemma dqForm_apply {n : ℕ} (i : Fin n)
 /-- Canonical momentum coordinate smooth $1$-form $\mathrm{d}p_i$ on phase space
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n) \times
 \mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n)$. -/
+@[expose]
 noncomputable def dpForm {n : ℕ} (i : Fin n) :
     TauCeti.SmoothForm
       𝓘(ℝ, EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
@@ -666,6 +674,7 @@ theorem constSmooth_stdSymplecticForm_eq_sum_wedge (n : ℕ) :
 
 /-- Pointwise symplecticity of a phase-space map $\varphi$ at $z$: $\varphi$ is differentiable at
 $z$ and its Fréchet derivative preserves the standard symplectic form $\omega_0$. -/
+@[expose]
 def IsSymplecticAt {n : ℕ}
     (φ : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
@@ -698,6 +707,7 @@ lemma isSymplecticAt_iff {n : ℕ}
 
 /-- Global symplecticity of a phase-space map $\varphi : \mathbb{R}^{2n} \to \mathbb{R}^{2n}$:
 $\varphi$ is differentiable everywhere and preserves $\omega_0$ on all tangent pairs. -/
+@[expose]
 def IsSymplecticMap {n : ℕ}
     (φ : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) →
       EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -865,6 +875,7 @@ $X_H(z, t) = (\nabla_p H(q, p, t), -\nabla_q H(q, p, t))$ on phase space
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n) \times
 \mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n)$ for a Hamiltonian
 $H : (\mathbb{R}^n \times \mathbb{R}^n) \times \mathbb{R} \to \mathbb{R}$. -/
+@[expose]
 noncomputable def hamiltonianField {n : ℕ}
     (H : (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) × ℝ → ℝ)
     (t : ℝ) (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :

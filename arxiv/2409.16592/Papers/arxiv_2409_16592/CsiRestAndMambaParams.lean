@@ -11,16 +11,16 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.Matrix.DissipativeExponential
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import Mathlib.Data.Fin.VecNotation
-public import Papers.arxiv_2409_16592.ChannelsAndMetrics
 public import Papers.arxiv_2409_16592.ContinuousAndDiscreteSSM
 public import Papers.arxiv_2409_16592.GssmAndGlobalCapture
 
 import PaperLib.Analysis.Matrix.RealExponential
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -78,6 +78,10 @@ standard axioms:
   `Papers.arxiv_2409_16592.csiRestBiGssmIdRev`,
   `Papers.arxiv_2409_16592.mambaSsmParamCount`,
   `Papers.arxiv_2409_16592.biGssmParamCount`, `Papers.arxiv_2409_16592.biGssmMacCount`,
+  `Papers.arxiv_2409_16592.csiRestPeriodicRefreshCount`,
+  `Papers.arxiv_2409_16592.csiRestRefreshCount_zero`,
+  `Papers.arxiv_2409_16592.csiRestPeriodicRefreshCount_zero`,
+  `Papers.arxiv_2409_16592.csiRestRefreshCount_eq_one_add_periodic`,
   `Papers.arxiv_2409_16592.csiRestBiGssm_eq_sum_scanRecover`,
   `Papers.arxiv_2409_16592.erratum2_duplicate_y_kappa1_ne`,
   `Papers.arxiv_2409_16592.exists_nontrivial_csiRest_mamba_witness`.
@@ -85,13 +89,13 @@ standard axioms:
 ## Source correspondence
 
 From `MambaJSCC-v7.tex` (`arXiv:2409.16592v1`):
-- Section III.B (`\label{CSISSM}`, Remark 2,
+- Section III.B (initial-state expansion, Remark 2,
   Remark 3): `ssmInitResponse`, `linfty_opNorm_ssmTransitionProd_le`, `abs_ssmInitResponse_le`,
   `tendsto_ssmInitResponse_zero`, `forgetting_095_097_pow_500_lt`,
   `forgetting_mid_pow_500_bounds`, `injectCsiCoord`, `csiRestStep`, `csiRestState`,
   `csiRestSsmOp`, `csiRestState_zero_idx_eq_snr`, `csiRestSsmOp_eq_ssmOp_of_no_refresh`,
   `csiRestSsmOp_affine_decomp`, `csiRestState_zero_idx_ge`, `csiRestSsmOp_ge`.
-- Section III.C (`\label{V-S6algorithm}` and Mamba discretization equations): `MambaSsmParams`,
+- Section III.C (Algorithm 1 and Mamba discretization equations): `MambaSsmParams`,
   `mambaDelta`, `mambaDiscretize`, `csiRestGssm`, `csiRestBiGssm`, `csiRestBiGssmIdRev`,
   `mambaSsmParamCount`, `biGssmParamCount`, `biGssmMacCount`,
   `csiRestBiGssm_eq_sum_scanRecover`, `erratum2_duplicate_y_kappa1_ne`.
@@ -112,7 +116,7 @@ formalizes the intended sum.
 
 namespace Papers.arxiv_2409_16592
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -147,7 +151,7 @@ noncomputable def mambaDelta {O N : ℕ} (θ : MambaSsmParams O N) (x : ℝ) : �
 
 /-- Definitional unfolding of `mambaDelta`. -/
 theorem mambaDelta_def {O N : ℕ} (θ : MambaSsmParams O N) (x : ℝ) :
-    mambaDelta θ x = Real.softplus (x * (θ.G ⬝ᵥ θ.Hd) + θ.delta) := rfl
+    mambaDelta θ x = Real.softplus (x * (θ.G ⬝ᵥ θ.Hd) + θ.delta) := by rfl
 
 /-- The selective step size `mambaDelta θ x` is strictly positive everywhere. -/
 theorem mambaDelta_pos {O N : ℕ} (θ : MambaSsmParams O N) (x : ℝ) : 0 < mambaDelta θ x :=
@@ -172,22 +176,22 @@ theorem mambaDiscretize_def {T O N : ℕ} (θ : MambaSsmParams O N) (x : Fin T �
     mambaDiscretize θ x =
       { A := fun t ↦ NormedSpace.exp (mambaDelta θ (x t) • θ.Atilde)
         B := fun t ↦ (mambaDelta θ (x t) * x t) • θ.Hb
-        C := fun t ↦ x t • θ.Hc } := rfl
+        C := fun t ↦ x t • θ.Hc } := by rfl
 
 /-- Step-`t` state matrix of `mambaDiscretize θ x`. -/
 @[simp, grind =]
 lemma mambaDiscretize_A {T O N : ℕ} (θ : MambaSsmParams O N) (x : Fin T → ℝ) (t : Fin T) :
-    (mambaDiscretize θ x).A t = NormedSpace.exp (mambaDelta θ (x t) • θ.Atilde) := rfl
+    (mambaDiscretize θ x).A t = NormedSpace.exp (mambaDelta θ (x t) • θ.Atilde) := by rfl
 
 /-- Step-`t` input vector of `mambaDiscretize θ x`. -/
 @[simp, grind =]
 lemma mambaDiscretize_B {T O N : ℕ} (θ : MambaSsmParams O N) (x : Fin T → ℝ) (t : Fin T) :
-    (mambaDiscretize θ x).B t = (mambaDelta θ (x t) * x t) • θ.Hb := rfl
+    (mambaDiscretize θ x).B t = (mambaDelta θ (x t) * x t) • θ.Hb := by rfl
 
 /-- Step-`t` output vector of `mambaDiscretize θ x`. -/
 @[simp, grind =]
 lemma mambaDiscretize_C {T O N : ℕ} (θ : MambaSsmParams O N) (x : Fin T → ℝ) (t : Fin T) :
-    (mambaDiscretize θ x).C t = x t • θ.Hc := rfl
+    (mambaDiscretize θ x).C t = x t • θ.Hc := by rfl
 
 /-- Every ZOH-discretized state matrix `(mambaDiscretize θ x).A t` is invertible (`IsUnit`). -/
 theorem isUnit_mambaDiscretize_A {T O N : ℕ} (θ : MambaSsmParams O N) (x : Fin T → ℝ)
@@ -288,14 +292,15 @@ def ssmInitResponse {R : Type*} [CommRing R] {T N : ℕ} (P : DiscreteSsmCoeffs 
 /-- Definitional formula for `ssmInitResponse`. -/
 theorem ssmInitResponse_def {R : Type*} [CommRing R] {T N : ℕ} (P : DiscreteSsmCoeffs R T N)
     (h₀ : Fin N → R) (t : Fin T) :
-    ssmInitResponse P h₀ t = P.C t ⬝ᵥ (ssmTransitionProd P (t.1 + 1) 0 *ᵥ h₀) := rfl
+    ssmInitResponse P h₀ t = P.C t ⬝ᵥ (ssmTransitionProd P (t.1 + 1) 0 *ᵥ h₀) := by rfl
 
 /-- `ssmInitResponse` equals the difference between the full SSM output `ssmOp P h₀ x` and the
 zero-initial-state output `ssmOp P 0 x`. -/
 theorem ssmInitResponse_eq_ssmOp_sub {R : Type*} [CommRing R] {T N : ℕ}
     (P : DiscreteSsmCoeffs R T N) (h₀ : Fin N → R) (x : Fin T → R) (t : Fin T) :
     ssmInitResponse P h₀ t = ssmOp P h₀ x t - ssmOp P 0 x t := by
-  rw [ssmInitResponse_def, ssmOp_eq_ssmMatrix_mulVec_add_init, ssmOp_zero_eq_ssmMatrix_mulVec]
+  rw [ssmInitResponse_def P, ssmOp_eq_ssmMatrix_mulVec_add_init P,
+    ssmOp_zero_eq_ssmMatrix_mulVec P]
   ring
 
 /-- Submultiplicative $L^\infty$ operator-norm decay bound on the cumulative transition product:
@@ -367,7 +372,7 @@ theorem abs_ssmInitResponse_le_norm {T N : ℕ} (hN : 0 < N) (P : DiscreteSsmCoe
     _ = (N : ℝ) * ‖P.C t‖ * ‖h₀‖ * ρ ^ (t.1 + 1) := by ring
 
 /-- Truncation of infinite discrete-time SSM coefficient sequences `(A, B, C)` to horizon `T`. -/
-def prefixSsmCoeffs {R : Type*} {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) R)
+@[expose] def prefixSsmCoeffs {R : Type*} {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) R)
     (B C : ℕ → Fin N → R) (T : ℕ) : DiscreteSsmCoeffs R T N where
   A t := A t.1
   B t := B t.1
@@ -376,17 +381,17 @@ def prefixSsmCoeffs {R : Type*} {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) R)
 /-- Step-`t` state matrix of `prefixSsmCoeffs`. -/
 @[simp, grind =]
 lemma prefixSsmCoeffs_A {R : Type*} {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) R)
-    (B C : ℕ → Fin N → R) (T : ℕ) (t : Fin T) : (prefixSsmCoeffs A B C T).A t = A t.1 := rfl
+    (B C : ℕ → Fin N → R) (T : ℕ) (t : Fin T) : (prefixSsmCoeffs A B C T).A t = A t.1 := by rfl
 
 /-- Step-`t` input vector of `prefixSsmCoeffs`. -/
 @[simp, grind =]
 lemma prefixSsmCoeffs_B {R : Type*} {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) R)
-    (B C : ℕ → Fin N → R) (T : ℕ) (t : Fin T) : (prefixSsmCoeffs A B C T).B t = B t.1 := rfl
+    (B C : ℕ → Fin N → R) (T : ℕ) (t : Fin T) : (prefixSsmCoeffs A B C T).B t = B t.1 := by rfl
 
 /-- Step-`t` output vector of `prefixSsmCoeffs`. -/
 @[simp, grind =]
 lemma prefixSsmCoeffs_C {R : Type*} {N : ℕ} (A : ℕ → Matrix (Fin N) (Fin N) R)
-    (B C : ℕ → Fin N → R) (T : ℕ) (t : Fin T) : (prefixSsmCoeffs A B C T).C t = C t.1 := rfl
+    (B C : ℕ → Fin N → R) (T : ℕ) (t : Fin T) : (prefixSsmCoeffs A B C T).C t = C t.1 := by rfl
 
 /-- Asymptotic CSI forgetting: when `0 < N`, `0 ≤ ρ < 1`, `∀ k, ‖A k‖ ≤ ρ`, and
 `∀ t, ‖C t‖ ≤ cBound`, the initial-state output response tends to `0` as `t → ∞`. -/
@@ -502,12 +507,12 @@ def injectCsiCoord {N : ℕ} (h : Fin N → R) (snr : R) : Fin N → R :=
 
 /-- Definitional formula for `injectCsiCoord`. -/
 theorem injectCsiCoord_def {N : ℕ} (h : Fin N → R) (snr : R) :
-    injectCsiCoord h snr = fun i ↦ if i.1 = 0 then snr else h i := rfl
+    injectCsiCoord h snr = fun i ↦ if i.1 = 0 then snr else h i := by rfl
 
 /-- Coordinatewise evaluation of `injectCsiCoord`. -/
 @[simp, grind =]
 lemma injectCsiCoord_apply {N : ℕ} (h : Fin N → R) (snr : R) (i : Fin N) :
-    injectCsiCoord h snr i = if i.1 = 0 then snr else h i := rfl
+    injectCsiCoord h snr i = if i.1 = 0 then snr else h i := by rfl
 
 /-- When `0 < N`, coordinate `0` of `injectCsiCoord h snr` equals `snr`. -/
 lemma injectCsiCoord_zero_idx {N : ℕ} (hN : 0 < N) (h : Fin N → R) (snr : R) :
@@ -548,7 +553,7 @@ theorem csiRestStep_def {N : ℕ} (A : Matrix (Fin N) (Fin N) R) (B : Fin N → 
     (snr x : R) (step : ℕ) (h : Fin N → R) :
     csiRestStep A B l_s snr x step h =
       let hNext := A *ᵥ h + x • B
-      if step % l_s = 0 then injectCsiCoord hNext snr else hNext := rfl
+      if step % l_s = 0 then injectCsiCoord hNext snr else hNext := by rfl
 
 /-- Evaluation of `csiRestStep` at a refresh step `step % l_s = 0`. -/
 @[simp, grind =]
@@ -576,7 +581,7 @@ theorem csiRestState_def {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (l_s : ℕ) (
     (x : Fin T → R) :
     csiRestState P l_s snr x =
       Fin.induction (injectCsiCoord 0 snr)
-        (fun t prev ↦ csiRestStep (P.A t) (P.B t) l_s snr (x t) (t.1 + 1) prev) := rfl
+        (fun t prev ↦ csiRestStep (P.A t) (P.B t) l_s snr (x t) (t.1 + 1) prev) := by rfl
 
 /-- Initial hidden state of `csiRestState` equals `injectCsiCoord 0 snr`. -/
 @[simp, grind =]
@@ -604,13 +609,13 @@ def csiRestSsmOp {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (l_s : ℕ) (snr : R)
 /-- Definitional expression for `csiRestSsmOp`. -/
 theorem csiRestSsmOp_def {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (l_s : ℕ) (snr : R)
     (x : Fin T → R) :
-    csiRestSsmOp P l_s snr x = fun t ↦ P.C t ⬝ᵥ csiRestState P l_s snr x t.succ := rfl
+    csiRestSsmOp P l_s snr x = fun t ↦ P.C t ⬝ᵥ csiRestState P l_s snr x t.succ := by rfl
 
 /-- Pointwise evaluation of `csiRestSsmOp`. -/
 @[simp, grind =]
 lemma csiRestSsmOp_apply {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (l_s : ℕ) (snr : R)
     (x : Fin T → R) (t : Fin T) :
-    csiRestSsmOp P l_s snr x t = P.C t ⬝ᵥ csiRestState P l_s snr x t.succ := rfl
+    csiRestSsmOp P l_s snr x t = P.C t ⬝ᵥ csiRestState P l_s snr x t.succ := by rfl
 
 /-- At every refresh index `k : Fin (T + 1)` satisfying `k.1 % l_s = 0`, coordinate `0` of
 `csiRestState` equals `snr`. -/
@@ -630,7 +635,7 @@ theorem csiRestState_eq_ssmState_of_no_refresh {T N : ℕ} (P : DiscreteSsmCoeff
     csiRestState P l_s snr x = ssmState P (injectCsiCoord 0 snr) x := by
   funext k
   induction k using Fin.induction with
-  | zero => simp
+  | zero => simp only [csiRestState_zero P, ssmState_zero P]
   | succ t ih =>
     have hmod : (t.1 + 1) % l_s ≠ 0 := by
       rcases hl with rfl | hTl
@@ -703,14 +708,14 @@ theorem csiRestSsmOp_add {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (l_s : ℕ) (
     csiRestSsmOp P l_s (snr₁ + snr₂) (x + y) =
       csiRestSsmOp P l_s snr₁ x + csiRestSsmOp P l_s snr₂ y := by
   ext t
-  simp only [csiRestSsmOp_apply, Pi.add_apply, csiRestState_add, dotProduct_add]
+  simp only [csiRestSsmOp_apply P, Pi.add_apply, csiRestState_add P, dotProduct_add]
 
 /-- Joint scalar homogeneity of `csiRestSsmOp` in `(snr, x)`. -/
 theorem csiRestSsmOp_smul {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (l_s : ℕ) (c snr : R)
     (x : Fin T → R) :
     csiRestSsmOp P l_s (c • snr) (c • x) = c • csiRestSsmOp P l_s snr x := by
   ext t
-  simp only [csiRestSsmOp_apply, Pi.smul_apply, csiRestState_smul, dotProduct_smul]
+  simp only [csiRestSsmOp_apply P, Pi.smul_apply, csiRestState_smul P, dotProduct_smul]
 
 /-- Affine decomposition of `csiRestSsmOp` into zero-CSI input response and unit-CSI response
 scaled by `snr`:
@@ -722,7 +727,7 @@ theorem csiRestSsmOp_affine_decomp {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (l_
   have h1 : snr = 0 + snr • (1 : R) := by simp
   have h2 : x = x + snr • (0 : Fin T → R) := by simp
   conv_lhs => rw [h1, h2]
-  rw [csiRestSsmOp_add, csiRestSsmOp_smul]
+  rw [csiRestSsmOp_add P, csiRestSsmOp_smul P]
 
 end CsiRest
 
@@ -883,7 +888,7 @@ theorem csiRestGssm_def {T O N : ℕ} (θ : MambaSsmParams O N)
     (Rκ : Matrix (Fin T) (Fin T) ℝ) (l_s : ℕ) (snr : ℝ) (z : Fin T → ℝ) :
     csiRestGssm θ Rκ l_s snr z =
       let x := scanExchange Rκ z
-      scanRecover Rκ (csiRestSsmOp (mambaDiscretize θ x) l_s snr x) := rfl
+      scanRecover Rκ (csiRestSsmOp (mambaDiscretize θ x) l_s snr x) := by rfl
 
 /-- Full two-GSSM module with CSI-ReST combining two selective Mamba branches with scan matrices
 `Rκ₁` and `Rκ₂`. -/
@@ -895,7 +900,7 @@ noncomputable def csiRestBiGssm {T O N : ℕ} (θ₁ θ₂ : MambaSsmParams O N)
 theorem csiRestBiGssm_def {T O N : ℕ} (θ₁ θ₂ : MambaSsmParams O N)
     (Rκ₁ Rκ₂ : Matrix (Fin T) (Fin T) ℝ) (l_s : ℕ) (snr : ℝ) (z : Fin T → ℝ) :
     csiRestBiGssm θ₁ θ₂ Rκ₁ Rκ₂ l_s snr z =
-      csiRestGssm θ₁ Rκ₁ l_s snr z + csiRestGssm θ₂ Rκ₂ l_s snr z := rfl
+      csiRestGssm θ₁ Rκ₁ l_s snr z + csiRestGssm θ₂ Rκ₂ l_s snr z := by rfl
 
 /-- Exact sum-of-recovered-branches representation of `csiRestBiGssm`:
 $\mathbf{u} = \mathbf{R}_{\kappa_1}^{-1}\mathbf{y}^1 + \mathbf{R}_{\kappa_2}^{-1}\mathbf{y}^2$. -/
@@ -907,7 +912,7 @@ theorem csiRestBiGssm_eq_sum_scanRecover {T O N : ℕ} (θ₁ θ₂ : MambaSsmPa
             (scanExchange Rκ₁ z)) +
         scanRecover Rκ₂
           (csiRestSsmOp (mambaDiscretize θ₂ (scanExchange Rκ₂ z)) l_s snr
-            (scanExchange Rκ₂ z)) := rfl
+            (scanExchange Rκ₂ z)) := by rfl
 
 /-- Bidirectional two-GSSM module with CSI-ReST instantiated at the canonical forward
 `idScanMatrix` and reverse `revScanMatrix` scan matrices. -/
@@ -919,7 +924,7 @@ noncomputable def csiRestBiGssmIdRev {T O N : ℕ} (θ₁ θ₂ : MambaSsmParams
 theorem csiRestBiGssmIdRev_def {T O N : ℕ} (θ₁ θ₂ : MambaSsmParams O N)
     (l_s : ℕ) (snr : ℝ) (z : Fin T → ℝ) :
     csiRestBiGssmIdRev θ₁ θ₂ l_s snr z =
-      csiRestBiGssm θ₁ θ₂ idScanMatrix revScanMatrix l_s snr z := rfl
+      csiRestBiGssm θ₁ θ₂ idScanMatrix revScanMatrix l_s snr z := by rfl
 
 /-- At `l_s = 0` and `snr = 0`, `csiRestBiGssmIdRev` reduces exactly to the zero-initial-state
 bidirectional operator `biGssmOp`. -/
@@ -941,7 +946,7 @@ def mambaSsmParamCount (O N : ℕ) : ℕ :=
 
 /-- Definitional formula for `mambaSsmParamCount`. -/
 theorem mambaSsmParamCount_def (O N : ℕ) :
-    mambaSsmParamCount O N = O + O + 1 + N + N + N * N := rfl
+    mambaSsmParamCount O N = O + O + 1 + N + N + N * N := by rfl
 
 /-- `mambaSsmParamCount O N` matches the sum of index cardinalities of the six fields of
 `MambaSsmParams O N`. -/
@@ -951,15 +956,18 @@ theorem mambaSsmParamCount_eq_fin_card (O N : ℕ) :
         Fintype.card (Fin N) + Fintype.card (Fin N × Fin N) := by
   simp [mambaSsmParamCount_def]
 
-/-- Total parameter count for the two-GSSM module parameterized by CSI-ReST interval `l_s` and
-auxiliary CSI parameter cost `csiParamCost` (which is `0` for `csiRestBiGssm`). -/
+/-- Total parameter count for the two-GSSM module parameterized by periodic CSI-ReST interval
+`l_s` and auxiliary CSI parameter cost `csiParamCost` (which is `0` for `csiRestBiGssm`).
+The `if 0 < l_s then 1 else 0` gate reflects whether periodic (`1 ≤ k ≤ T`) CSI-ReST refreshes
+are active (`csiRestPeriodicRefreshCount`); see `BiGssmGraph.paramCount` for the graph-level
+semantics including the initial `k = 0` injection. -/
 def biGssmParamCountWithCsiCost (O N l_s csiParamCost : ℕ) : ℕ :=
   2 * mambaSsmParamCount O N + (if 0 < l_s then 1 else 0) * csiParamCost
 
 /-- Definitional unfolding of `biGssmParamCountWithCsiCost`. -/
 theorem biGssmParamCountWithCsiCost_def (O N l_s csiParamCost : ℕ) :
     biGssmParamCountWithCsiCost O N l_s csiParamCost =
-      2 * mambaSsmParamCount O N + (if 0 < l_s then 1 else 0) * csiParamCost := rfl
+      2 * mambaSsmParamCount O N + (if 0 < l_s then 1 else 0) * csiParamCost := by rfl
 
 /-- Parameter count of `csiRestBiGssm` with zero-parameter CSI-ReST (`csiParamCost = 0`). -/
 def biGssmParamCount (O N l_s : ℕ) : ℕ :=
@@ -967,7 +975,7 @@ def biGssmParamCount (O N l_s : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `biGssmParamCount`. -/
 theorem biGssmParamCount_def (O N l_s : ℕ) :
-    biGssmParamCount O N l_s = biGssmParamCountWithCsiCost O N l_s 0 := rfl
+    biGssmParamCount O N l_s = biGssmParamCountWithCsiCost O N l_s 0 := by rfl
 
 /-- **Zero parameter overhead**: `biGssmParamCount` is independent of `l_s` and equals
 `biGssmParamCount O N 0` (twice `mambaSsmParamCount O N`). -/
@@ -980,10 +988,54 @@ theorem biGssmParamCount_eq_two_mul (O N l_s : ℕ) :
     biGssmParamCount O N l_s = 2 * mambaSsmParamCount O N := by
   simp [biGssmParamCount_def, biGssmParamCountWithCsiCost]
 
-/-- Number of CSI-ReST coordinate refresh steps $k \in \{0, \dots, T\}$ with $k \equiv 0
-\pmod{l_s}$. -/
-def csiRestRefreshCount (T l_s : ℕ) : ℕ :=
+/-- Number of CSI-ReST coordinate injections $k \in \{0, \dots, T\}$ with $k \equiv 0
+\pmod{l_s}$ (including initial `k = 0` injection, so at `l_s = 0` this equals `1`). -/
+@[expose] def csiRestRefreshCount (T l_s : ℕ) : ℕ :=
   ((Finset.univ : Finset (Fin (T + 1))).filter fun k ↦ k.1 % l_s = 0).card
+
+/-- Number of strictly positive periodic CSI-ReST refresh steps $k \in \{1, \dots, T\}$ with
+$k \equiv 0 \pmod{l_s}$ (equals `0` when `l_s = 0`). -/
+@[expose] def csiRestPeriodicRefreshCount (T l_s : ℕ) : ℕ :=
+  ((Finset.univ : Finset (Fin (T + 1))).filter fun k ↦ 0 < k.1 ∧ k.1 % l_s = 0).card
+
+/-- At `l_s = 0`, `csiRestRefreshCount T 0 = 1` counts solely the initial `k = 0` injection. -/
+theorem csiRestRefreshCount_zero (T : ℕ) : csiRestRefreshCount T 0 = 1 := by
+  have h : ((Finset.univ : Finset (Fin (T + 1))).filter fun k ↦ k.1 % 0 = 0) = {0} := by
+    ext k
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Nat.mod_zero, Finset.mem_singleton,
+      Fin.ext_iff, Fin.val_zero]
+  rw [csiRestRefreshCount, h, Finset.card_singleton]
+
+/-- At `l_s = 0`, no strictly positive step triggers periodic refresh. -/
+theorem csiRestPeriodicRefreshCount_zero (T : ℕ) : csiRestPeriodicRefreshCount T 0 = 0 := by
+  have h : ((Finset.univ : Finset (Fin (T + 1))).filter fun k ↦ 0 < k.1 ∧ k.1 % 0 = 0) = ∅ := by
+    ext k
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Nat.mod_zero, Finset.notMem_empty,
+      iff_false, not_and]
+    intro hk; exact hk.ne'
+  rw [csiRestPeriodicRefreshCount, h, Finset.card_empty]
+
+/-- Decomposition of total `csiRestRefreshCount` into the initial `k = 0` injection plus
+`csiRestPeriodicRefreshCount`. -/
+theorem csiRestRefreshCount_eq_one_add_periodic (T l_s : ℕ) :
+    csiRestRefreshCount T l_s = 1 + csiRestPeriodicRefreshCount T l_s := by
+  have huniv : ((Finset.univ : Finset (Fin (T + 1))).filter fun k ↦ k.1 % l_s = 0) =
+      insert (0 : Fin (T + 1))
+        ((Finset.univ : Finset (Fin (T + 1))).filter fun k ↦ 0 < k.1 ∧ k.1 % l_s = 0) := by
+    ext k; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
+    constructor
+    · intro hk
+      rcases Nat.eq_zero_or_pos k.1 with h0 | hpos
+      · exact Or.inl (Fin.ext h0)
+      · exact Or.inr ⟨hpos, hk⟩
+    · rintro (h0 | ⟨_, hk⟩)
+      · rw [h0]; simp
+      · exact hk
+  have hnot : (0 : Fin (T + 1)) ∉
+      ((Finset.univ : Finset (Fin (T + 1))).filter fun k ↦ 0 < k.1 ∧ k.1 % l_s = 0) := by
+    simp
+  rw [csiRestRefreshCount, huniv, Finset.card_insert_of_notMem hnot, csiRestPeriodicRefreshCount,
+    Nat.add_comm]
 
 /-- Multiply-accumulate (MAC) count for the two-GSSM module with CSI-ReST parameterized by a
 per-refresh assignment MAC cost `refreshCost`: per step in each of the two branches, `O + 1` MACs
@@ -996,7 +1048,7 @@ def biGssmMacCountWithRefreshCost (T O N l_s refreshCost : ℕ) : ℕ :=
 /-- Definitional unfolding of `biGssmMacCountWithRefreshCost`. -/
 theorem biGssmMacCountWithRefreshCost_def (T O N l_s refreshCost : ℕ) :
     biGssmMacCountWithRefreshCost T O N l_s refreshCost =
-      2 * (T * (O + 1 + 5 * N + 2 * (N * N)) + csiRestRefreshCount T l_s * refreshCost) + T :=
+      2 * (T * (O + 1 + 5 * N + 2 * (N * N)) + csiRestRefreshCount T l_s * refreshCost) + T := by
   rfl
 
 /-- MAC count of `csiRestBiGssm` where coordinate assignment `injectCsiCoord` incurs
@@ -1006,7 +1058,7 @@ def biGssmMacCount (T O N l_s : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `biGssmMacCount`. -/
 theorem biGssmMacCount_def (T O N l_s : ℕ) :
-    biGssmMacCount T O N l_s = biGssmMacCountWithRefreshCost T O N l_s 0 := rfl
+    biGssmMacCount T O N l_s = biGssmMacCountWithRefreshCost T O N l_s 0 := by rfl
 
 /-- Closed-form MAC count of `csiRestBiGssm`, independent of `l_s`. -/
 theorem biGssmMacCount_eq (T O N l_s : ℕ) :
@@ -1019,7 +1071,6 @@ refresh interval `l_s`, `biGssmMacCount T O N l_s` equals the no-refresh count
 theorem biGssmMacCount_eq_zero_refresh (T O N l_s : ℕ) :
     biGssmMacCount T O N l_s = biGssmMacCount T O N 0 := by
   simp [biGssmMacCount_def, biGssmMacCountWithRefreshCost]
-
 
 /-- Concrete counterexample for the duplicate-subscript typo $\mathbf{y}_i^{\kappa_1} +
 \mathbf{y}_i^{\kappa_1}$ versus the true two-GSSM output $\mathbf{y}_i^{\kappa_1} +
@@ -1329,7 +1380,9 @@ theorem exists_nontrivial_csiRest_mamba_witness :
     have h₁ : 0 < scanRecover idScanMatrix
         (csiRestSsmOp (mambaDiscretize mambaWitness₁ (scanExchange idScanMatrix z)) 2 5
           (scanExchange idScanMatrix z)) 2 := by
-      rw [scanRecover_def, idScanMatrix_inv, idScanMatrix_def, Matrix.one_mulVec]
+      rw [scanRecover_def, idScanMatrix_inv,
+        show ∀ v : Fin 4 → ℝ, idScanMatrix *ᵥ v = v from fun v ↦ by
+          rw [idScanMatrix_def, Matrix.one_mulVec]]
       exact hterm₁
     have hnonneg₂ := mambaDiscretize_A_diagonal_nonneg mambaWitness₂ (scanExchange revScanMatrix z)
       rfl

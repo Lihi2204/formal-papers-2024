@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alfie Davies, Vishal Yadav, "Invertibility
-   in the Misère Multiverse", arXiv:2410.06924, https://arxiv.org/abs/2410.06924, DOI:
+   in the Misère Multiverse", arXiv:2410.06924v1, https://arxiv.org/abs/2410.06924, DOI:
    https://doi.org/10.37236/13504. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -460,18 +460,25 @@ theorem cor_left_end_invert {A : Set AugGame} (hA : IsGameMonoid A) (hmem : left
     (prop_leftWeak_inv_isLeftEnd hA hLW (conjInvSet_subset_invSet A hG))
     (isLeftEnd_conj.mp (prop_leftWeak_inv_isLeftEnd hA hLW
       (conjInvSet_subset_invSet A (conj_mem_conjInvSet hG))))⟩
-/-- When `0 ∈ A` and `leftEndTwo ∈ A`, `conjInvSubgroup hA h0` equals `{1}`. -/
+/-- When `leftEndTwo ∈ A`, `conjInvSet A` is nonempty if and only if `0 ∈ A`. -/
+theorem conjInvSet_nonempty_iff_zero_mem_of_leftEndTwo_mem {A : Set AugGame}
+    (hA : IsGameMonoid A) (hmem : leftEndTwo ∈ A) :
+    (conjInvSet A).Nonempty ↔ (0 : AugGame) ∈ A :=
+  ⟨fun ⟨G, hG⟩ ↦ (cor_left_end_invert hA hmem).2 G hG ▸ (mem_conjInvSet_iff.mp hG).1,
+    conjInvSet_nonempty_of_zero_mem⟩
+/-- When `conjInvSet A` is nonempty (equivalently `0 ∈ A`) and `leftEndTwo ∈ A`,
+`conjInvSubgroup hA hNe` equals `{1}`. -/
 theorem mem_conjInvSubgroup_iff_eq_one_of_leftEndTwo_mem {A : Set AugGame}
-    (hA : IsGameMonoid A) (h0 : (0 : AugGame) ∈ A) (hmem : leftEndTwo ∈ A)
+    (hA : IsGameMonoid A) (hNe : (conjInvSet A).Nonempty) (hmem : leftEndTwo ∈ A)
     (u : @Units (MonoidQuot A) (commMonoidMonoidQuot hA).toMonoid) :
-    u ∈ conjInvSubgroup hA h0 ↔
+    u ∈ conjInvSubgroup hA hNe ↔
       @Eq (@Units (MonoidQuot A) (commMonoidMonoidQuot hA).toMonoid) u 1 := by
   let _ : CommMonoid (MonoidQuot A) := commMonoidMonoidQuot hA
-  have h1m : (1 : (MonoidQuot A)ˣ) ∈ conjInvSubgroup hA h0 := (conjInvSubgroup hA h0).one_mem
-  obtain ⟨G₁, hG₁, h1eq⟩ := ((prop_conj_subgroup hA).2.2.2 h0 1).mp h1m
+  have h1m : (1 : (MonoidQuot A)ˣ) ∈ conjInvSubgroup hA hNe := (conjInvSubgroup hA hNe).one_mem
+  obtain ⟨G₁, hG₁, h1eq⟩ := ((prop_conj_subgroup hA).2.2.2 hNe 1).mp h1m
   obtain rfl : G₁ = 0 := (cor_left_end_invert hA hmem).2 G₁ hG₁
   refine ⟨fun hu ↦ ?_, by rintro rfl; exact h1m⟩
-  obtain ⟨G, hG, rfl⟩ := ((prop_conj_subgroup hA).2.2.2 h0 u).mp hu
+  obtain ⟨G, hG, rfl⟩ := ((prop_conj_subgroup hA).2.2.2 hNe u).mp hu
   obtain rfl : G = 0 := (cor_left_end_invert hA hmem).2 G hG; exact h1eq.symm
 
 /-! ### 4. Universal Closure, $\mathcal{D}(\{\cdot \mid 2\})$, and Uncountable Families -/

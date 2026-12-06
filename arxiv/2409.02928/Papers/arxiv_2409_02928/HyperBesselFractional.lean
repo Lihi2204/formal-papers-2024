@@ -22,13 +22,13 @@ hyper-Bessel operator (Example 2) together with the fractional Laguerre-type mon
 lowering identities (Section 4) of
 "A note on exact results for Burgers-like equations involving Laguerre derivatives"
 (`arXiv:2409.02928v1`):
-- Example 2 (`\label{HBexample}`, `\label{eq2.2}`, eqs. (2.11)--(2.13)): the eigenvalue relation
+- Example 2 (eqs. (2.11)--(2.13)): the eigenvalue relation
   ${}_t\hat{D}_{\alpha,\beta,\nu} \bigl(s \mapsto \mathcal{W}_{\alpha,\beta,\nu}(w s^\beta)\bigr)(t)
   = w \mathcal{W}_{\alpha,\beta,\nu}(w t^\beta)$
-  for $\alpha, \beta \in (0, 1)$, $\nu > \alpha$, $w \in \mathbb{R}$, and $t > 0$, and exact
+  for $\alpha, \beta \in (0, 1)$, $\nu > \alpha - \beta$, $w \in \mathbb{R}$, and $t > 0$, and exact
   solutions $u(x, t) = R e^{k x} \mathcal{W}_{\alpha,\beta,\nu}(-r t^\beta)$ under $r = k^2$
   to ${}_t\hat{D}_{\alpha,\beta,\nu} u + (2 u_x / u) u_x - u_{xx} = 0$;
-- Section 4 (`\label{4.1}`, eqs. (4.2)--(4.5)): the positive-variable fractional Laguerre
+- Section 4 (eqs. (4.1)--(4.5)): the positive-variable fractional Laguerre
   monomials $l^{(\alpha,\nu)}_{+,n}(x) = x^n / \Gamma(n - \alpha + \nu + 1)$ and normalized
   family $\tilde{l}^{(\alpha,\beta,\nu)}_{+,n}(x)$, proving their lowering formulas under
   ${}_t\hat{D}_{\alpha,\beta,\nu}$.
@@ -38,8 +38,8 @@ lowering identities (Section 4) of
 - `Papers.arxiv_2409_02928.hyperBesselDeriv_hyperBesselW_mul_rpow`: eigenvalue equation (2.11)
   for $\mathcal{W}_{\alpha,\beta,\nu}(w t^\beta)$ under ${}_t\hat{D}_{\alpha,\beta,\nu}$.
 - `Papers.arxiv_2409_02928.hyperBesselBurgersResidual`,
-  `Papers.arxiv_2409_02928.hyperBesselBurgers_solution`: Example 2 (`\label{eq2.2}`,
-  eqs. (2.12)--(2.13)) exact hyper-Bessel Burgers solution.
+  `Papers.arxiv_2409_02928.hyperBesselBurgers_solution`: Example 2 (eqs. (2.12)--(2.13)) exact
+  hyper-Bessel Burgers solution.
 - `Papers.arxiv_2409_02928.fracLaguerreMonomial`,
   `Papers.arxiv_2409_02928.fracHyperLaguerreMonomial`,
   `Papers.arxiv_2409_02928.hyperBesselDeriv_rpow`,
@@ -49,16 +49,16 @@ lowering identities (Section 4) of
 
 ## Source correspondence
 
-* `main.tex` (Section 2, lines 206--240; Section 4, lines 286--317):
-  - Example 2 (`\label{HBexample}`, `\label{eq2.2}`, eqs. (2.11)--(2.13)):
+* `main.tex` (Section 2, lines 192--210; Section 4, lines 286--317):
+  - Example 2 (eqs. (2.11)--(2.13)):
     `hyperBesselDeriv_hyperBesselW_mul_rpow`, `hyperBesselBurgersResidual`,
     `hyperBesselBurgers_solution`.
-  - Section 4 (`\label{4.1}`, eqs. (4.2)--(4.5)): `fracLaguerreMonomial`,
+  - Section 4 (eqs. (4.1)--(4.5)): `fracLaguerreMonomial`,
     `fracHyperLaguerreMonomial`, `hyperBesselDeriv_fracLaguerreMonomial`,
     `hyperBesselDeriv_fracHyperLaguerreMonomial`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -175,6 +175,9 @@ private lemma hasDerivAt_hyperBesselW {α β : ℝ}
     gcongr
     · dsimp only [R]
       linarith
+  have hfun : (fun y : ℝ ↦ ∑' k : ℕ, hyperBesselCoeff α β ν k * y ^ k) = hyperBesselW α β ν :=
+    funext fun y ↦ (hyperBesselW_def α β ν y).symm
+  rw [hfun] at hseries
   exact hseries.congr_deriv (by rw [hsum_deriv.tsum_eq_zero_add]; simp)
 
 private lemma hyperBesselCoeff_step1 {α β ν : ℝ}
@@ -197,7 +200,7 @@ private lemma hyperBesselCoeff_step1 {α β ν : ℝ}
   field_simp [hG1, hG2]
 
 private lemma hyperBesselCoeff_step {α β ν : ℝ}
-    (hα1 : α < 1) (hβ : 0 < β) (hν : α < ν) (m : ℕ) :
+    (hα1 : α < 1) (hβ : 0 < β) (hν : α - β < ν) (m : ℕ) :
     hyperBesselCoeff α β ν (m + 1) *
       (Real.Gamma (β * ((m + 1 : ℕ) : ℝ) + 1) /
         Real.Gamma (β * ((m + 1 : ℕ) : ℝ) + 1 - α)) *
@@ -318,11 +321,11 @@ private lemma rpow_mul_caputoDeriv_hyperBesselW {α β ν s : ℝ}
   exact hsum_mul.unique hW_sum
 
 /-- **Eigenvalue equation for the 3-parameter hyper-Bessel operator** (Example 2, eq. (2.11)):
-for $\alpha, \beta \in (0, 1)$, $\nu > \alpha$, $w \in \mathbb{R}$, and $t > 0$,
+for $\alpha, \beta \in (0, 1)$, $\nu > \alpha - \beta$, $w \in \mathbb{R}$, and $t > 0$,
 ${}_t\hat{D}_{\alpha,\beta,\nu} \bigl(s \mapsto \mathcal{W}_{\alpha,\beta,\nu}(w s^\beta)\bigr)(t)
 = w \mathcal{W}_{\alpha,\beta,\nu}(w t^\beta)$. -/
 theorem hyperBesselDeriv_hyperBesselW_mul_rpow {α β ν t : ℝ}
-    (hα0 : 0 < α) (hα1 : α < 1) (hβ0 : 0 < β) (hβ1 : β < 1) (hν : α < ν)
+    (hα0 : 0 < α) (hα1 : α < 1) (hβ0 : 0 < β) (hβ1 : β < 1) (hν : α - β < ν)
     (w : ℝ) (ht : 0 < t) :
     hyperBesselDeriv α β ν (fun s : ℝ ↦ hyperBesselW α β ν (w * s ^ β)) t =
       w * hyperBesselW α β ν (w * t ^ β) := by
@@ -594,7 +597,8 @@ theorem hyperBesselDeriv_hyperBesselW_mul_rpow {α β ν t : ℝ}
     have h2 : β * ((m + 1 : ℕ) : ℝ) - α + ν + (1 - β) =
         β * ((m + 1 : ℕ) : ℝ) - α + ν + 1 - β := by ring
     have hpos_arg : 0 < β * ((m + 1 : ℕ) : ℝ) - α + ν := by
-      have : 0 < β * ((m + 1 : ℕ) : ℝ) := by positivity
+      have : 0 ≤ β * (m : ℝ) := by positivity
+      push_cast
       linarith
     have hG_rec : (β * ((m + 1 : ℕ) : ℝ) - α + ν) *
         Real.Gamma (β * ((m + 1 : ℕ) : ℝ) - α + ν) =
@@ -631,7 +635,8 @@ theorem hyperBesselDeriv_hyperBesselW_mul_rpow {α β ν t : ℝ}
 
 /-- PDE residual of the hyper-Bessel Burgers-like equation
 ${}_t\hat{D}_{\alpha,\beta,\nu} u + \left(\frac{2 u_x}{u}\right) u_x - u_{xx}$
-(Example 2, `\label{eq2.2}`, eq. (2.12)). -/
+(Example 2, eq. (2.12)). -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperBesselBurgersResidual
     (α β ν : ℝ) (u : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   operatorBurgersResidual (hyperBesselDeriv α β ν) u x t
@@ -641,15 +646,16 @@ lemma hyperBesselBurgersResidual_def (α β ν : ℝ) (u : ℝ → ℝ → ℝ) 
     hyperBesselBurgersResidual α β ν u x t =
       hyperBesselDeriv α β ν (fun s ↦ u x s) t +
         (2 * deriv (fun y ↦ u y t) x / u x t) * deriv (fun y ↦ u y t) x -
-        deriv (deriv (fun y ↦ u y t)) x := rfl
+        deriv (deriv (fun y ↦ u y t)) x := by
+  rw [hyperBesselBurgersResidual, operatorBurgersResidual_def]
 
-/-- **Example 2 (`\label{eq2.2}`, eqs. (2.12)--(2.13))**: for $\alpha, \beta \in (0, 1)$, $\nu >
-\alpha$,
-and $t > 0$, $u(x, t) = R e^{k x} \mathcal{W}_{\alpha,\beta,\nu}(-r t^\beta)$ solves
+/-- **Example 2 (eqs. (2.12)--(2.13))**: for $\alpha, \beta \in (0, 1)$,
+$\nu > \alpha - \beta$, and $t > 0$,
+$u(x, t) = R e^{k x} \mathcal{W}_{\alpha,\beta,\nu}(-r t^\beta)$ solves
 ${}_t\hat{D}_{\alpha,\beta,\nu} u + (2 u_x / u) u_x - u_{xx} = 0$ under $r = k^2$
 (whenever $R \ne 0$ and $\mathcal{W}_{\alpha,\beta,\nu}(-r t^\beta) \ne 0$). -/
 theorem hyperBesselBurgers_solution {α β ν R k r t : ℝ}
-    (hα0 : 0 < α) (hα1 : α < 1) (hβ0 : 0 < β) (hβ1 : β < 1) (hν : α < ν) (ht : 0 < t)
+    (hα0 : 0 < α) (hα1 : α < 1) (hβ0 : 0 < β) (hβ1 : β < 1) (hν : α - β < ν) (ht : 0 < t)
     (hR : R ≠ 0) (hW : hyperBesselW α β ν (-r * t ^ β) ≠ 0)
     (hr : r = k ^ 2) (x : ℝ) :
     hyperBesselBurgersResidual α β ν
@@ -715,24 +721,26 @@ theorem hyperBesselBurgers_solution {α β ν R k r t : ℝ}
 /-- Positive-variable fractional Laguerre monomial
 $l^{(\alpha,\nu)}_{+,n}(x) = \frac{x^n}{\Gamma(n - \alpha + \nu + 1)}$
 corresponding to eq. (4.3) on $(0, \infty)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fracLaguerreMonomial (α ν : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   x ^ (n : ℝ) / Real.Gamma ((n : ℝ) - α + ν + 1)
 
 /-- Definitional unfolding of `fracLaguerreMonomial`. -/
 lemma fracLaguerreMonomial_def (α ν : ℝ) (n : ℕ) (x : ℝ) :
-    fracLaguerreMonomial α ν n x = x ^ (n : ℝ) / Real.Gamma ((n : ℝ) - α + ν + 1) := rfl
+    fracLaguerreMonomial α ν n x = x ^ (n : ℝ) / Real.Gamma ((n : ℝ) - α + ν + 1) := by rfl
 
 /-- Normalized positive-variable fractional hyper-Laguerre monomial
 $\tilde{l}^{(\alpha,\beta,\nu)}_{+,n}(x) =
 \left(\prod_{i=1}^n \frac{\Gamma(\beta i + 1 - \alpha)}{\Gamma(\beta i + 1)}\right)
 \frac{x^{\beta n}}{\Gamma(\beta n - \alpha + \nu + 1)}$
 corresponding to eq. (4.5) on $(0, \infty)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fracHyperLaguerreMonomial (α β ν : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   hyperBesselCoeff α β ν n * x ^ (β * (n : ℝ))
 
 /-- Definitional unfolding of `fracHyperLaguerreMonomial`. -/
 lemma fracHyperLaguerreMonomial_def (α β ν : ℝ) (n : ℕ) (x : ℝ) :
-    fracHyperLaguerreMonomial α β ν n x = hyperBesselCoeff α β ν n * x ^ (β * (n : ℝ)) := rfl
+    fracHyperLaguerreMonomial α β ν n x = hyperBesselCoeff α β ν n * x ^ (β * (n : ℝ)) := by rfl
 
 /-- Action of the 3-parameter hyper-Bessel operator on a power function $s \mapsto s^\gamma$ on
 $(0, \infty)$: for $\alpha < 1$, $\beta < 1$, $\gamma > 0$, $\gamma - \alpha + \nu > 0$, and
@@ -776,16 +784,17 @@ theorem hyperBesselDeriv_rpow {α β ν γ t : ℝ}
         rw [hpow]
 
 /-- Lowering identity for `fracLaguerreMonomial` under the positive-variable fractional Laguerre
-operator (Section 4, eq. (4.2)): for $\alpha < 1$, $\beta < 1$, $\nu > \alpha$, $n \ge 1$,
-and $x > 0$,
+operator (Section 4, eq. (4.2)): for $\alpha < 1$, $\beta < 1$, $\nu > \alpha - 1$ (in particular,
+for all $\nu > 0$), $n \ge 1$, and $x > 0$,
 ${}_t\hat{D}_{\alpha,\beta,\nu} l^{(\alpha,\nu)}_{+,n}(x) =
 \frac{n!}{\Gamma(n - \alpha + 1)} \frac{x^{n - \beta}}{\Gamma(n - \beta - \alpha + \nu + 1)}$. -/
 theorem hyperBesselDeriv_fracLaguerreMonomial {α β ν x : ℝ}
-    (hα1 : α < 1) (hβ1 : β < 1) (hν : α < ν) {n : ℕ} (hn : 1 ≤ n) (hx : 0 < x) :
+    (hα1 : α < 1) (hβ1 : β < 1) (hν : α - 1 < ν) {n : ℕ} (hn : 1 ≤ n) (hx : 0 < x) :
     hyperBesselDeriv α β ν (fracLaguerreMonomial α ν n) x =
       ((n.factorial : ℝ) / Real.Gamma ((n : ℝ) - α + 1)) *
         (x ^ ((n : ℝ) - β) / Real.Gamma ((n : ℝ) - β - α + ν + 1)) := by
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hn_ge : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
   have hγν : 0 < (n : ℝ) - α + ν := by linarith
   have hfun : fracLaguerreMonomial α ν n =
       fun u : ℝ ↦ (Real.Gamma ((n : ℝ) - α + ν + 1))⁻¹ * u ^ (n : ℝ) := by
@@ -823,18 +832,22 @@ theorem hyperBesselDeriv_fracLaguerreMonomial {α β ν x : ℝ}
         field_simp [hG_ne]
 
 /-- Lowering identity for `fracHyperLaguerreMonomial` under the 3-parameter fractional Laguerre
-operator (Section 4, eq. (4.4)): for $\alpha < 1$, $\beta > 0$ with $\beta < 1$, $\nu > \alpha$,
-$n \ge 1$, and $x > 0$,
+operator (Section 4, eq. (4.4)): for $\alpha < 1$, $\beta > 0$ with $\beta < 1$,
+$\nu > \alpha - \beta$, $n \ge 1$, and $x > 0$,
 ${}_t\hat{D}_{\alpha,\beta,\nu} \tilde{l}^{(\alpha,\beta,\nu)}_{+,n}(x) =
 \tilde{l}^{(\alpha,\beta,\nu)}_{+,n - 1}(x)$. -/
 theorem hyperBesselDeriv_fracHyperLaguerreMonomial {α β ν x : ℝ}
-    (hα1 : α < 1) (hβ0 : 0 < β) (hβ1 : β < 1) (hν : α < ν) {n : ℕ} (hn : 1 ≤ n) (hx : 0 < x) :
+    (hα1 : α < 1) (hβ0 : 0 < β) (hβ1 : β < 1) (hν : α - β < ν) {n : ℕ} (hn : 1 ≤ n)
+    (hx : 0 < x) :
     hyperBesselDeriv α β ν (fracHyperLaguerreMonomial α β ν n) x =
       fracHyperLaguerreMonomial α β ν (n - 1) x := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
   rw [Nat.add_sub_cancel]
   have hγ : 0 < β * ((m + 1 : ℕ) : ℝ) := by positivity
-  have hγν : 0 < β * ((m + 1 : ℕ) : ℝ) - α + ν := by linarith
+  have hγν : 0 < β * ((m + 1 : ℕ) : ℝ) - α + ν := by
+    have : 0 ≤ β * (m : ℝ) := by positivity
+    push_cast
+    linarith
   have hfun : fracHyperLaguerreMonomial α β ν (m + 1) =
       fun u : ℝ ↦ hyperBesselCoeff α β ν (m + 1) * u ^ (β * ((m + 1 : ℕ) : ℝ)) := by
     ext u

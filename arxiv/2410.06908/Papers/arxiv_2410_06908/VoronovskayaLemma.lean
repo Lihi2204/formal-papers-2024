@@ -45,11 +45,11 @@ $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$, proved under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (arXiv:2410.06908v1):
-  Section 4, Lemma `le:4.1` and `\eqref{eq:4.1}`, using `\eqref{eq:2.6}`
+  Section 4, Lemma 4.1 and Eq. (4.1), using Eq. (2.6)
   (`norm_goodmanSharmaOp_sub_le`). Note that `main.tex` line 568 states only
   $f, \widetilde{D} f \in W^2_0(\varphi)[0, 1]$ and $\widetilde{D}^3 f \in L_\infty[0, 1]$,
   implicitly requiring $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$ when applying
-  `\eqref{eq:2.6}` to $\widetilde{D}^2 f$ on line 586; we state this regularity explicitly as
+  Eq. (2.6) to $\widetilde{D}^2 f$ on line 586; we state this regularity explicitly as
   `hf₂ : InWeightedSobolevW2Fun (iteratedWeightedSecondDeriv 2 (evalUnit f))`.
 -/
 
@@ -369,7 +369,7 @@ theorem abs_modifiedGoodmanSharmaOp_sub_add_tailLambda_le {n : ℕ} (hn : 1 ≤ 
 $\|\widetilde{U}_n f - f + \lambda(n) \widetilde{D}^2 f\| \le
 \theta(n) \|\widetilde{D}^3 f\|_{L^\infty}$ in $C([0, 1])$ for $n \ge 1$,
 $f, \widetilde{D} f \in W^2_0(\varphi)[0, 1]$, and $\widetilde{D}^2 f \in W^2(\varphi)[0, 1]$
-(`main.tex` `le:4.1`, `\eqref{eq:4.1}`). -/
+(`main.tex` Lemma 4.1, Eq. (4.1)). -/
 theorem lemma_4_1 {n : ℕ} (hn : 1 ≤ n) {f : C(unitInterval, ℝ)}
     (hf₀ : InWeightedSobolevW2Zero f)
     (hf₁ : InWeightedSobolevW2ZeroFun (weightedSecondDeriv f))

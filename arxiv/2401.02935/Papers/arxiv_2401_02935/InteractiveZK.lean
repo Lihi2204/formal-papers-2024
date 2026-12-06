@@ -119,7 +119,8 @@ def parallelRepetition (P : InteractiveProtocol W Y T C Z Rnd) (k : ℕ) :
 theorem parallelRepetition_accepts_iff (P : InteractiveProtocol W Y T C Z Rnd) (k : ℕ)
     (y : Y) (t : Fin k → T) (c : Fin k → C) (z : Fin k → Z) :
     (P.parallelRepetition k).Accepts y t c z ↔ ∀ i : Fin k, P.Accepts y (t i) (c i) (z i) := by
-  simp [Accepts, parallelRepetition]
+  change decide (∀ i : Fin k, P.verify y (t i) (c i) (z i) = true) = true ↔ _
+  simp [Accepts]
 
 /-- Parallel repetition preserves completeness. -/
 theorem parallelRepetition_complete {P : InteractiveProtocol W Y T C Z Rnd}

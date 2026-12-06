@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 import TauCeti.LinearAlgebra.IntegralLattice.RootLattice.TypeD.CosetMinimum
 
 /-!
-# General Critical Massless Matter Classification and Case-1 Errata (`arXiv:2406.15144v1`)
+# General Critical Massless Matter Classification and Discrepancy Disproofs (`arXiv:2406.15144v1`)
 
 Formalizes Section 8.1 (`version_14.tex:800–919`) of Alexander Belavin and Sergej Parkhomenko,
 *"Conformal bootstrap and Heterotic string Gepner models"* (`arXiv:2406.15144v1`), under standard
@@ -34,7 +34,7 @@ Lean axioms:
   to `LieSuperalgebra.N2Superconformal.NSUnitaryRepresentation`.
 * Exact `E_6` dual-lattice membership and real weight realization of the `27` highest weight
   `(0, 2/√3)` and `\bar{27}` weight `(e₁, 1/√3)`.
-* Case-1 disproofs `bar27_deltaR_int_eq_one_false` (`version_14.tex:863`, `\bar{27}` claimed
+* Formal disproofs `bar27_deltaR_int_eq_one_false` (`version_14.tex:863`, `\bar{27}` claimed
   `Δ_{R,int} = 1` vs true `1/2`) and `shift_rightInner_self_identity_false` (`version_14.tex:741`,
   `\vec{\mu}_R · \vec{\mu}_R` typo for `\vec{\mu}_R · \tilde{\vec{\mu}}_R`).
 -/
@@ -907,11 +907,11 @@ theorem right_massless_ns_classification_quintic {lamR : Fin 5 → ℚ}
 
 end RightMassless
 
-/-! ### 4. Case-1 Disproofs (`version_14.tex:863` and `version_14.tex:741`) -/
+/-! ### 4. Disproofs of Source Discrepancies (`version_14.tex:863` and `version_14.tex:741`) -/
 
-section Case1Errata
+section SourceDiscrepancies
 
-/-- **Case-1 Disproof (`version_14.tex:863`, `\bar{27}` `Δ_{R,int} = 1` typo)**:
+/-- **Formal disproof (`version_14.tex:863`, `\bar{27}` `Δ_{R,int} = 1` typo)**:
 1. Universally, any massless (`rightWeight 0 lamR Δint = 1`) vector-class (`IsD5Vector lamR`)
    right-moving state with `0 ≤ Δint` satisfies `rightGaugeWeight 0 lamR = 1 / 2` and hence
    `Δint = 1 / 2 ≠ 1`; setting `Δint = 1` makes `rightWeight 0 lamR 1 ≥ 3 / 2`.
@@ -981,7 +981,7 @@ theorem bar27_deltaR_int_eq_one_false :
     · rw [rightWeight_def, rightGaugeWeight_def]
       simp [Pi.single_apply]
 
-/-- **Case-1 Disproof (`version_14.tex:741`, `\vec{\mu}_R · \vec{\mu}_R` typo)**:
+/-- **Formal disproof (`version_14.tex:741`, `\vec{\mu}_R · \vec{\mu}_R` typo)**:
 with zero shifts (`δ = δ' = 0`), replacing `\vec{\mu}_R · \tilde{\vec{\mu}}_R` by
 `\vec{\mu}_R · \vec{\mu}_R` fails both literal equality and integrality on a valid pair of
 `InQuasiDiagonalClass` physical vertices (`[S]/[S]` paired with `[V]/[0]`), whereas the sharp
@@ -1051,6 +1051,6 @@ theorem shift_rightInner_self_identity_false :
     have hZ : (-5 : ℤ) = 2 * z := by exact_mod_cast (by linarith : (-5 : ℚ) = 2 * z)
     omega
 
-end Case1Errata
+end SourceDiscrepancies
 
 end Papers.arxiv_2406_15144

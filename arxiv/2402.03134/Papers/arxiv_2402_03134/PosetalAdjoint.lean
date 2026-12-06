@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2402_03134.SpectralAndStone
+public import PaperLib.Order.Frame.SmallJoinFrame.Adjoint
 public import Mathlib.Order.Heyting.Basic
 
 import Mathlib.Basic.ENNReal.Basic
@@ -23,14 +24,15 @@ import Mathlib.Order.CompleteLattice.Basic
 
 Formalization of Section 5 of Igor Arrieta, Martín Hötzel Escardó, and Ayberk Tosun,
 *The Patch Topology in Univalent Foundations*
-(`patch-locale-full.tex`, `arXiv:2402.03134`).
+(`patch-locale-full.tex`, `arXiv:2402.03134`), building on
+`PaperLib.Order.Frame.SmallJoinFrame.Adjoint`.
 
 Covers the unspecified-small-basis version of the predicative posetal Adjoint Functor Theorem,
 Heyting implication on small-based and spectral `SmallJoinFrame`s, right adjoints of
-`SmallFrameHom`s, perfect frame homomorphisms (`Order.SmallFrameHom.IsPerfect`), preservation of
-`SmallWayBelow`, spectrality of perfect maps, the equivalence `IsPerfect ↔ IsSpectralMap` when the
-domain frame is spectral, and a counterexample showing that the spectrality hypothesis on the
-domain frame cannot be weakened to merely having a small basis.
+`SmallFrameHom`s, perfect frame homomorphisms (`PaperLib.Order.SmallFrameHom.IsPerfect`),
+preservation of `SmallWayBelow`, spectrality of perfect maps, the equivalence
+`IsPerfect ↔ IsSpectralMap` when the domain frame is spectral, and a counterexample showing that
+the spectrality hypothesis on the domain frame cannot be weakened to merely having a small basis.
 
 ## Main declarations
 
@@ -42,8 +44,9 @@ domain frame cannot be weakened to merely having a small basis.
   small basis and on any spectral `SmallJoinFrame`.
 * `Papers.arxiv_2402_03134.rightAdjointOfNonempty`: right adjoint of a `SmallFrameHom` out of a
   frame with an unspecified small basis.
-* `Papers.arxiv_2402_03134.isPerfect_iff_of_nonempty`: basis-independent characterization of
-  `Order.SmallFrameHom.IsPerfect`.
+* `Papers.arxiv_2402_03134.isPerfect_iff_of_nonempty`,
+  `Papers.arxiv_2402_03134.isPerfect_iff_exists_gc_of_nonempty`: basis-independent
+  characterizations of `PaperLib.Order.SmallFrameHom.IsPerfect`.
 * `Papers.arxiv_2402_03134.isSpectralMap_of_isPerfect`: every perfect `SmallFrameHom` is
   spectral.
 * `Papers.arxiv_2402_03134.isPerfect_iff_isSpectralMap`: sharp equivalence between perfect and
@@ -51,6 +54,12 @@ domain frame cannot be weakened to merely having a small basis.
 * `Papers.arxiv_2402_03134.not_isPerfect_iff_isSpectralMap_of_smallBasis`: counterexample on
   `ULift.{1} ℝ≥0∞` showing that `IsPerfect ↔ IsSpectralMap` fails in general when the domain
   frame only has a small basis.
+* Compatibility aliases in `namespace Papers.arxiv_2402_03134` preserving
+  `SmallJoinFrame.posetalAdjointFunctorTheorem`, `SmallJoinFrame.le_himp_iff`,
+  `SmallJoinFrame.himp_eq_himp`, `SmallFrameHom.gc`, `SmallFrameHom.le_rightAdjoint_iff`,
+  `SmallFrameHom.apply_rightAdjoint_le`, `SmallFrameHom.rightAdjoint_eq_rightAdjoint`,
+  `SmallFrameHom.rightAdjoint_inf`, `SmallFrameHom.isPerfect_iff_of_basis`,
+  `SmallFrameHom.IsPerfect.map_smallWayBelow`, and `SmallFrameHom.IsPerfect.map_isSmallCompact`.
 
 ## Source correspondence
 
@@ -58,8 +67,10 @@ domain frame cannot be weakened to merely having a small basis.
   * `thm:aft`: `posetalAdjointFunctorTheorem_nonempty`,
     `posetalAdjointFunctorTheorem_nonempty_basis`.
   * `defn:heyting-implication`: `himpOfNonempty`, `spectralHimp`, `spectralHeytingAlgebra`.
-  * `defn:perfect-map`: `Order.SmallFrameHom.IsPerfect`, `isPerfect_iff_of_nonempty`.
-  * `prop:perfect-resp-way-below`: `Order.SmallFrameHom.IsPerfect.map_smallWayBelow` (imported).
+  * `defn:perfect-map`: `PaperLib.Order.SmallFrameHom.IsPerfect` (imported),
+    `isPerfect_iff_of_nonempty`, `isPerfect_iff_exists_gc_of_nonempty`.
+  * `prop:perfect-resp-way-below`: `PaperLib.Order.SmallFrameHom.IsPerfect.map_smallWayBelow`
+    (imported).
   * `cor:perfect-maps-are-spectral`: `isSpectralMap_of_isPerfect`.
   * `lem:perfect-iff-spectral`: `isPerfect_iff_isSpectralMap` (repaired with `IsSmallSpectral` on
     the domain frame; see `## Formalization Notes` in `Papers/arxiv_2402_03134/README.md`).
@@ -78,164 +89,10 @@ public section
 
 universe u v₁ v₂ w
 
-namespace Order
-
-section Adjoint
-
-variable {K : Type v₁} {L : Type v₂}
-  [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L]
-
-/-- Predicative posetal Adjoint Functor Theorem for `SmallJoinFrame`s with a small intensional
-basis. -/
-theorem SmallJoinFrame.posetalAdjointFunctorTheorem
-    (B : SmallIntensionalBasis.{v₁, w} K) {h : K → L} (hmono : Monotone h) :
-    (∃ g : L → K, GaloisConnection h g) ↔
-      (∀ {I : Type w} (f : I → K), h (famSup f) = famSup (fun i ↦ h (f i))) := by
-  refine ⟨fun ⟨g, hgc⟩ _ f ↦ SmallJoinFrame.map_famSup_of_galoisConnection hgc f, fun hsup ↦ ?_⟩
-  refine ⟨fun y ↦ famSup (fun j : {i : B.index // h (B.elem i) ≤ y} ↦ B.elem j.1), fun x y ↦ ?_⟩
-  refine ⟨fun hxy ↦ ?_, fun hxg ↦ ?_⟩
-  · rw [B.cover_eq x]
-    refine SmallJoinFrame.famSup_le _ fun j ↦ ?_
-    have hj : h (B.elem (B.coverMap x j)) ≤ y :=
-      (hmono ((SmallJoinFrame.le_famSup (fun k ↦ B.elem (B.coverMap x k)) j).trans
-        (B.cover_eq x).ge)).trans hxy
-    exact SmallJoinFrame.le_famSup
-      (fun p : {i : B.index // h (B.elem i) ≤ y} ↦ B.elem p.1) ⟨B.coverMap x j, hj⟩
-  · calc h x ≤ h (famSup (fun p : {i : B.index // h (B.elem i) ≤ y} ↦ B.elem p.1)) := hmono hxg
-      _ = famSup (fun p : {i : B.index // h (B.elem i) ≤ y} ↦ h (B.elem p.1)) := hsup _
-      _ ≤ y := SmallJoinFrame.famSup_le _ fun p ↦ p.2
-
-/-- Heyting implication on a `SmallJoinFrame` with a small intensional basis `B`. -/
-@[expose]
-noncomputable def SmallJoinFrame.himp (B : SmallIntensionalBasis.{v₁, w} K) (a b : K) : K :=
-  famSup (fun j : {i : B.index // B.elem i ⊓ a ≤ b} ↦ B.elem j.1)
-
-/-- Adjunction characterization `x ≤ SmallJoinFrame.himp B a b ↔ x ⊓ a ≤ b`. -/
-theorem SmallJoinFrame.le_himp_iff (B : SmallIntensionalBasis.{v₁, w} K) {x a b : K} :
-    x ≤ SmallJoinFrame.himp B a b ↔ x ⊓ a ≤ b := by
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · calc x ⊓ a ≤ SmallJoinFrame.himp B a b ⊓ a := inf_le_inf_right a h
-      _ = famSup (fun j : {i : B.index // B.elem i ⊓ a ≤ b} ↦ B.elem j.1 ⊓ a) :=
-          SmallJoinFrame.famSup_inf_eq _ a
-      _ ≤ b := SmallJoinFrame.famSup_le _ fun j ↦ j.2
-  · rw [B.cover_eq x]
-    refine SmallJoinFrame.famSup_le _ fun j ↦ ?_
-    have hj : B.elem (B.coverMap x j) ⊓ a ≤ b :=
-      (inf_le_inf_right a
-        ((SmallJoinFrame.le_famSup (fun k ↦ B.elem (B.coverMap x k)) j).trans
-          (B.cover_eq x).ge)).trans h
-    exact SmallJoinFrame.le_famSup
-      (fun p : {i : B.index // B.elem i ⊓ a ≤ b} ↦ B.elem p.1) ⟨B.coverMap x j, hj⟩
-
-/-- Basis-independence of `SmallJoinFrame.himp`. -/
-theorem SmallJoinFrame.himp_eq_himp (B₁ B₂ : SmallIntensionalBasis.{v₁, w} K) (a b : K) :
-    SmallJoinFrame.himp B₁ a b = SmallJoinFrame.himp B₂ a b :=
-  le_antisymm
-    ((SmallJoinFrame.le_himp_iff B₂).mpr ((SmallJoinFrame.le_himp_iff B₁).mp le_rfl))
-    ((SmallJoinFrame.le_himp_iff B₁).mpr ((SmallJoinFrame.le_himp_iff B₂).mp le_rfl))
-
-/-- `HeytingAlgebra` structure induced by a small intensional basis `B`. -/
-@[expose, instance_reducible]
-noncomputable def SmallJoinFrame.toHeytingAlgebra (B : SmallIntensionalBasis.{v₁, w} K) :
-    HeytingAlgebra K where
-  himp := SmallJoinFrame.himp B
-  le_himp_iff _ _ _ := SmallJoinFrame.le_himp_iff B
-  compl a := SmallJoinFrame.himp B a ⊥
-  himp_bot _ := rfl
-
-/-- Right adjoint of a `SmallFrameHom` using a small intensional basis `B` on the domain. -/
-@[expose]
-noncomputable def SmallFrameHom.rightAdjoint (B : SmallIntensionalBasis.{v₁, w} K)
-    (f : SmallFrameHom.{v₁, v₂, w} K L) (y : L) : K :=
-  famSup (fun j : {i : B.index // f (B.elem i) ≤ y} ↦ B.elem j.1)
-
-/-- Galois connection `(f, f.rightAdjoint B)`. -/
-theorem SmallFrameHom.gc (B : SmallIntensionalBasis.{v₁, w} K)
-    (f : SmallFrameHom.{v₁, v₂, w} K L) :
-    GaloisConnection f (f.rightAdjoint B) := by
-  intro x y
-  refine ⟨fun hxy ↦ ?_, fun hxg ↦ ?_⟩
-  · rw [B.cover_eq x]
-    refine SmallJoinFrame.famSup_le _ fun j ↦ ?_
-    have hj : f (B.elem (B.coverMap x j)) ≤ y :=
-      (f.monotone ((SmallJoinFrame.le_famSup (fun k ↦ B.elem (B.coverMap x k)) j).trans
-        (B.cover_eq x).ge)).trans hxy
-    exact SmallJoinFrame.le_famSup
-      (fun p : {i : B.index // f (B.elem i) ≤ y} ↦ B.elem p.1) ⟨B.coverMap x j, hj⟩
-  · calc f x ≤ f (f.rightAdjoint B y) := f.monotone hxg
-      _ = famSup (fun p : {i : B.index // f (B.elem i) ≤ y} ↦ f (B.elem p.1)) := f.map_famSup _
-      _ ≤ y := SmallJoinFrame.famSup_le _ fun p ↦ p.2
-
-/-- Adjunction equivalence `x ≤ f.rightAdjoint B y ↔ f x ≤ y`. -/
-theorem SmallFrameHom.le_rightAdjoint_iff (B : SmallIntensionalBasis.{v₁, w} K)
-    (f : SmallFrameHom.{v₁, v₂, w} K L) {x : K} {y : L} :
-    x ≤ f.rightAdjoint B y ↔ f x ≤ y :=
-  (f.gc B x y).symm
-
-/-- Counit inequality `f (f.rightAdjoint B y) ≤ y`. -/
-theorem SmallFrameHom.apply_rightAdjoint_le (B : SmallIntensionalBasis.{v₁, w} K)
-    (f : SmallFrameHom.{v₁, v₂, w} K L) (y : L) :
-    f (f.rightAdjoint B y) ≤ y :=
-  (f.le_rightAdjoint_iff B).mp le_rfl
-
-/-- Basis-independence of `SmallFrameHom.rightAdjoint`. -/
-theorem SmallFrameHom.rightAdjoint_eq_rightAdjoint
-    (B₁ B₂ : SmallIntensionalBasis.{v₁, w} K) (f : SmallFrameHom.{v₁, v₂, w} K L) (y : L) :
-    f.rightAdjoint B₁ y = f.rightAdjoint B₂ y :=
-  le_antisymm
-    ((f.le_rightAdjoint_iff B₂).mpr (f.apply_rightAdjoint_le B₁ y))
-    ((f.le_rightAdjoint_iff B₁).mpr (f.apply_rightAdjoint_le B₂ y))
-
-/-- Right adjoints preserve binary meets. -/
-theorem SmallFrameHom.rightAdjoint_inf (B : SmallIntensionalBasis.{v₁, w} K)
-    (f : SmallFrameHom.{v₁, v₂, w} K L) (y₁ y₂ : L) :
-    f.rightAdjoint B (y₁ ⊓ y₂) = f.rightAdjoint B y₁ ⊓ f.rightAdjoint B y₂ :=
-  (f.gc B).u_inf
-
-/-- A `SmallFrameHom` is perfect if it has a right adjoint preserving small-directed joins. -/
-@[expose]
-def SmallFrameHom.IsPerfect (f : SmallFrameHom.{v₁, v₂, w} K L) : Prop :=
-  ∃ g : L → K, GaloisConnection f g ∧
-    ∀ ⦃I : Type w⦄ (d : I → L), IsSmallDirected d → g (famSup d) = famSup (fun i ↦ g (d i))
-
-/-- Characterization of `IsPerfect` using a small intensional basis `B`. -/
-theorem SmallFrameHom.isPerfect_iff_of_basis (B : SmallIntensionalBasis.{v₁, w} K)
-    {f : SmallFrameHom.{v₁, v₂, w} K L} :
-    f.IsPerfect ↔
-      ∀ {I : Type w} (d : I → L), IsSmallDirected d →
-        f.rightAdjoint B (famSup d) = famSup (fun i ↦ f.rightAdjoint B (d i)) := by
-  refine ⟨fun ⟨g, hgc, hdir⟩ _ d hd ↦ ?_,
-    fun hdir ↦ ⟨f.rightAdjoint B, f.gc B, fun _ d hd ↦ hdir d hd⟩⟩
-  have hge : g = f.rightAdjoint B := funext fun y ↦
-    le_antisymm ((f.le_rightAdjoint_iff B).mpr (hgc.l_u_le y))
-      ((hgc _ _).mp (f.apply_rightAdjoint_le B y))
-  rw [← hge]
-  exact hdir d hd
-
-/-- Perfect `SmallFrameHom`s preserve `SmallWayBelow`. -/
-theorem SmallFrameHom.IsPerfect.map_smallWayBelow {f : SmallFrameHom.{v₁, v₂, w} K L}
-    (hf : f.IsPerfect) {u v' : K} (h : SmallWayBelow.{v₁, w} u v') :
-    SmallWayBelow.{v₂, w} (f u) (f v') := by
-  obtain ⟨g, hgc, hdir⟩ := hf
-  intro I d hd hle
-  have hv : v' ≤ g (famSup d) := (hgc _ _).mp hle
-  rw [hdir d hd] at hv
-  obtain ⟨i, hi⟩ := h (fun j ↦ g (d j)) (hd.comp_mono hgc.monotone_u) hv
-  exact ⟨i, (hgc _ _).mpr hi⟩
-
-/-- Perfect `SmallFrameHom`s preserve `IsSmallCompact`. -/
-theorem SmallFrameHom.IsPerfect.map_isSmallCompact {f : SmallFrameHom.{v₁, v₂, w} K L}
-    (hf : f.IsPerfect) {k : K} (hk : IsSmallCompact.{v₁, w} k) :
-    IsSmallCompact.{v₂, w} (f k) :=
-  hf.map_smallWayBelow hk
-
-end Adjoint
-
-end Order
-
 namespace Papers.arxiv_2402_03134
 
-open Order
+open PaperLib.Order
+open scoped PaperLib
 
 section PosetalAdjoint
 
@@ -262,6 +119,7 @@ theorem posetalAdjointFunctorTheorem_nonempty_basis
 /-- Heyting implication on a `SmallJoinFrame` admitting an unspecified small basis. Because
 Heyting implication is characterized by an adjunction, its value is independent of the chosen
 basis representative. -/
+@[nolint defsWithUnderscore]
 noncomputable def himpOfNonempty (hB : Nonempty (SmallIntensionalBasis.{v₁, w} K))
     (a b : K) : K :=
   SmallJoinFrame.himp (Classical.choice hB) a b
@@ -284,6 +142,7 @@ theorem le_himpOfNonempty_iff (hB : Nonempty (SmallIntensionalBasis.{v₁, w} K)
 
 /-- Canonical Heyting implication on a spectral `SmallJoinFrame` using its canonical small basis
 of compact opens (`IsSmallSpectral.toSmallBasis`). -/
+@[nolint defsWithUnderscore]
 noncomputable def spectralHimp {A : Type v₁} [SmallJoinFrame.{v₁, w} A] [IsSmallSpectral.{v₁, w} A]
     (a b : A) : A :=
   SmallJoinFrame.himp (IsSmallSpectral.toSmallBasis (L := A)).toSmallIntensionalBasis a b
@@ -309,13 +168,14 @@ theorem spectralHimp_eq_himp {A : Type v₁} [SmallJoinFrame.{v₁, w} A] [IsSma
 
 /-- `HeytingAlgebra` structure on any spectral `SmallJoinFrame` (exposed as a `def` rather than a
 global instance). -/
-@[instance_reducible]
+@[instance_reducible, nolint defsWithUnderscore]
 noncomputable def spectralHeytingAlgebra {A : Type v₁} [SmallJoinFrame.{v₁, w} A]
     [IsSmallSpectral.{v₁, w} A] : HeytingAlgebra A :=
   SmallJoinFrame.toHeytingAlgebra (IsSmallSpectral.toSmallBasis (L := A)).toSmallIntensionalBasis
 
 /-- Right adjoint of a `SmallFrameHom` when the domain frame admits an unspecified small basis.
 Because right adjoints are unique, the map does not depend on the chosen representative basis. -/
+@[nolint defsWithUnderscore]
 noncomputable def rightAdjointOfNonempty (hB : Nonempty (SmallIntensionalBasis.{v₁, w} K))
     (f : SmallFrameHom.{v₁, v₂, w} K L) : L → K :=
   f.rightAdjoint (Classical.choice hB)
@@ -346,6 +206,24 @@ theorem isPerfect_iff_of_nonempty (hB : Nonempty (SmallIntensionalBasis.{v₁, w
         rightAdjointOfNonempty hB f (famSup d) =
           famSup (fun i ↦ rightAdjointOfNonempty hB f (d i)) :=
   SmallFrameHom.isPerfect_iff_of_basis (Classical.choice hB)
+
+/-- Equivalence between `PaperLib.Order.SmallFrameHom.IsPerfect` and the basis-free formulation
+asserting existence of a right adjoint `g : L → K` preserving small-directed joins
+(`defn:perfect-map`), assuming `K` has an unspecified small basis. -/
+theorem isPerfect_iff_exists_gc_of_nonempty (hB : Nonempty (SmallIntensionalBasis.{v₁, w} K))
+    {f : SmallFrameHom.{v₁, v₂, w} K L} :
+    f.IsPerfect ↔
+      ∃ g : L → K, GaloisConnection f g ∧
+        ∀ {I : Type w} (d : I → L), IsSmallDirected d →
+          g (famSup d) = famSup (fun i ↦ g (d i)) := by
+  refine ⟨fun hf ↦ ⟨rightAdjointOfNonempty hB f, gc_of_nonempty hB f, ?_⟩, ?_⟩
+  · exact fun {I} d hd ↦ (isPerfect_iff_of_nonempty hB).mp hf d hd
+  · rintro ⟨g, hgc, hdir⟩
+    refine (isPerfect_iff_of_nonempty hB).mpr fun {I} d hd ↦ ?_
+    have hEq : rightAdjointOfNonempty hB f = g :=
+      funext fun _ ↦ (gc_of_nonempty hB f).u_unique hgc fun _ ↦ rfl
+    rw [hEq]
+    exact hdir d hd
 
 /-- Every perfect `SmallFrameHom` is spectral. -/
 theorem isSpectralMap_of_isPerfect {f : SmallFrameHom.{v₁, v₂, w} K L} (hf : f.IsPerfect) :
@@ -528,7 +406,7 @@ large, locally small frame `ULift.{1} ℝ≥0∞` equipped with a `SmallBasis`, 
 theorem not_isPerfect_iff_isSpectralMap_of_smallBasis :
     ∃ (K : Type 1) (inst : SmallJoinFrame.{1, 0} K),
       @Nonempty (@SmallBasis.{1, 0} K inst) ∧
-      (∀ x y : K, Small.{0} (PLift (@LE.le K inst.toLE x y))) ∧
+      (∀ x y : K, Small.{0} (PLift (@LE.le K inst.toLattice.toLE x y))) ∧
       ∃ f : @SmallFrameHom.{1, 1, 0} K K inst inst,
         @IsSpectralMap K K inst inst f ∧ ¬ @SmallFrameHom.IsPerfect K K inst inst f := by
   let inst0 : SmallJoinFrame.{0, 0} ℝ≥0∞ := SmallJoinFrame.ofFrame.{0, 0} ℝ≥0∞
@@ -539,7 +417,7 @@ theorem not_isPerfect_iff_isSpectralMap_of_smallBasis :
       elem := ULift.up
       coverIndex := fun _ ↦ PUnit
       coverMap := fun a _ ↦ a.down
-      cover_directed := fun a ↦ @isSmallDirected_punit _ inst1.toPreorder a
+      cover_directed := fun a ↦ @isSmallDirected_punit.{1, 0} _ inst1.toLattice.toPreorder a
       cover_eq := fun a ↦ by
         symm
         exact @SmallJoinFrame.famSup_unique _ inst1 PUnit _ (fun _ ↦ ⟨a.down⟩)
@@ -556,13 +434,13 @@ theorem not_isPerfect_iff_isSpectralMap_of_smallBasis :
     exact inferInstance
   · rw [@isSpectralMap_iff _ _ inst1 inst1 f]
     intro k hk
-    have hkbot : k = @Bot.bot _ inst1.toBot := isSmallCompact_ulift_ennreal_iff.mp hk
+    have hkbot : k = @Bot.bot _ inst1.toBoundedOrder.toBot := isSmallCompact_ulift_ennreal_iff.mp hk
     rw [hkbot, @SmallFrameHom.map_bot _ _ inst1 inst1 f]
     exact @isSmallCompact_bot _ inst1
   · intro hperf
     rw [@SmallFrameHom.isPerfect_iff_of_basis _ _ inst1 inst1 B.toSmallIntensionalBasis f] at hperf
     let d : ℕ → ULift.{1, 0} ℝ≥0∞ := fun n ↦ ⟨1 - ((n : ℝ≥0∞) + 2)⁻¹⟩
-    have hdir : @IsSmallDirected _ inst1.toPreorder ℕ d := ⟨⟨0⟩, fun a b ↦ by
+    have hdir : @IsSmallDirected _ inst1.toLattice.toPreorder ℕ d := ⟨⟨0⟩, fun a b ↦ by
       refine ⟨max a b, ?_, ?_⟩
       · exact tsub_le_tsub_left (ENNReal.inv_le_inv.mpr
           (add_le_add_left (Nat.cast_le.mpr (le_max_left a b)) 2)) _
@@ -616,5 +494,93 @@ theorem not_isPerfect_iff_isSpectralMap_of_smallBasis :
     norm_num at h21
 
 end ErrataCounterexample
+
+section Compatibility
+
+/-- Predicative posetal Adjoint Functor Theorem for `SmallJoinFrame`s with a small intensional
+basis. -/
+theorem SmallJoinFrame.posetalAdjointFunctorTheorem {K : Type v₁} {L : Type v₂}
+    [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L]
+    (B : SmallIntensionalBasis.{v₁, w} K) {h : K → L} (hmono : Monotone h) :
+    (∃ g : L → K, GaloisConnection h g) ↔
+      (∀ {I : Type w} (f : I → K), h (famSup f) = famSup (fun i ↦ h (f i))) :=
+  PaperLib.Order.SmallJoinFrame.posetalAdjointFunctorTheorem B hmono
+
+/-- Adjunction characterization `x ≤ SmallJoinFrame.himp B a b ↔ x ⊓ a ≤ b`. -/
+theorem SmallJoinFrame.le_himp_iff {K : Type v₁} [SmallJoinFrame.{v₁, w} K]
+    (B : SmallIntensionalBasis.{v₁, w} K) {x a b : K} :
+    x ≤ SmallJoinFrame.himp B a b ↔ x ⊓ a ≤ b :=
+  PaperLib.Order.SmallJoinFrame.le_himp_iff B
+
+/-- Basis-independence of `SmallJoinFrame.himp`. -/
+theorem SmallJoinFrame.himp_eq_himp {K : Type v₁} [SmallJoinFrame.{v₁, w} K]
+    (B₁ B₂ : SmallIntensionalBasis.{v₁, w} K) (a b : K) :
+    SmallJoinFrame.himp B₁ a b = SmallJoinFrame.himp B₂ a b :=
+  PaperLib.Order.SmallJoinFrame.himp_eq_himp B₁ B₂ a b
+
+/-- Galois connection `(f, f.rightAdjoint B)`. -/
+theorem SmallFrameHom.gc {K : Type v₁} {L : Type v₂}
+    [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L]
+    (B : SmallIntensionalBasis.{v₁, w} K) (f : SmallFrameHom.{v₁, v₂, w} K L) :
+    GaloisConnection f (f.rightAdjoint B) :=
+  PaperLib.Order.SmallFrameHom.gc B f
+
+/-- Adjunction equivalence `x ≤ f.rightAdjoint B y ↔ f x ≤ y`. -/
+theorem SmallFrameHom.le_rightAdjoint_iff {K : Type v₁} {L : Type v₂}
+    [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L]
+    (B : SmallIntensionalBasis.{v₁, w} K)
+    (f : SmallFrameHom.{v₁, v₂, w} K L) {x : K} {y : L} :
+    x ≤ f.rightAdjoint B y ↔ f x ≤ y :=
+  PaperLib.Order.SmallFrameHom.le_rightAdjoint_iff B f
+
+/-- Counit inequality `f (f.rightAdjoint B y) ≤ y`. -/
+theorem SmallFrameHom.apply_rightAdjoint_le {K : Type v₁} {L : Type v₂}
+    [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L]
+    (B : SmallIntensionalBasis.{v₁, w} K)
+    (f : SmallFrameHom.{v₁, v₂, w} K L) (y : L) :
+    f (f.rightAdjoint B y) ≤ y :=
+  PaperLib.Order.SmallFrameHom.apply_rightAdjoint_le B f y
+
+/-- Basis-independence of `SmallFrameHom.rightAdjoint`. -/
+theorem SmallFrameHom.rightAdjoint_eq_rightAdjoint {K : Type v₁} {L : Type v₂}
+    [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L]
+    (B₁ B₂ : SmallIntensionalBasis.{v₁, w} K) (f : SmallFrameHom.{v₁, v₂, w} K L) (y : L) :
+    f.rightAdjoint B₁ y = f.rightAdjoint B₂ y :=
+  PaperLib.Order.SmallFrameHom.rightAdjoint_eq_rightAdjoint B₁ B₂ f y
+
+/-- Right adjoints preserve binary meets. -/
+theorem SmallFrameHom.rightAdjoint_inf {K : Type v₁} {L : Type v₂}
+    [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L]
+    (B : SmallIntensionalBasis.{v₁, w} K)
+    (f : SmallFrameHom.{v₁, v₂, w} K L) (y₁ y₂ : L) :
+    f.rightAdjoint B (y₁ ⊓ y₂) = f.rightAdjoint B y₁ ⊓ f.rightAdjoint B y₂ :=
+  PaperLib.Order.SmallFrameHom.rightAdjoint_inf B f y₁ y₂
+
+/-- Characterization of `IsPerfect` using a small intensional basis `B`. -/
+theorem SmallFrameHom.isPerfect_iff_of_basis {K : Type v₁} {L : Type v₂}
+    [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L]
+    (B : SmallIntensionalBasis.{v₁, w} K) {f : SmallFrameHom.{v₁, v₂, w} K L} :
+    f.IsPerfect ↔
+      ∀ {I : Type w} (d : I → L), IsSmallDirected d →
+        f.rightAdjoint B (famSup d) = famSup (fun i ↦ f.rightAdjoint B (d i)) :=
+  PaperLib.Order.SmallFrameHom.isPerfect_iff_of_basis B
+
+/-- Perfect `SmallFrameHom`s preserve `SmallWayBelow`. -/
+theorem SmallFrameHom.IsPerfect.map_smallWayBelow {K : Type v₁} {L : Type v₂}
+    [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L]
+    {f : SmallFrameHom.{v₁, v₂, w} K L}
+    (hf : f.IsPerfect) {u v' : K} (h : SmallWayBelow.{v₁, w} u v') :
+    SmallWayBelow.{v₂, w} (f u) (f v') :=
+  PaperLib.Order.SmallFrameHom.IsPerfect.map_smallWayBelow hf h
+
+/-- Perfect `SmallFrameHom`s preserve `IsSmallCompact`. -/
+theorem SmallFrameHom.IsPerfect.map_isSmallCompact {K : Type v₁} {L : Type v₂}
+    [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L]
+    {f : SmallFrameHom.{v₁, v₂, w} K L}
+    (hf : f.IsPerfect) {k : K} (hk : IsSmallCompact.{v₁, w} k) :
+    IsSmallCompact.{v₂, w} (f k) :=
+  PaperLib.Order.SmallFrameHom.IsPerfect.map_isSmallCompact hf hk
+
+end Compatibility
 
 end Papers.arxiv_2402_03134

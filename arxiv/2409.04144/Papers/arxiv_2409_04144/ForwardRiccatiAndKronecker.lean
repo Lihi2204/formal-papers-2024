@@ -42,7 +42,7 @@ State/Output Feedback Strategy* (`arXiv:2409.04144v1`, CC BY 4.0).
 ## Source correspondence
 
 Corresponds to `arXivdecentralized08.tex`, Section 3.2 (`(3.05)`,
-Lemma 1 `\label{l1}`, and `\bar{A}(k)\bar{x}(k) = \bar{b}(k)`). Because `K₁` (`m₁ × n₁`) and
+Lemma 1, and `\bar{A}(k)\bar{x}(k) = \bar{b}(k)`). Because `K₁` (`m₁ × n₁`) and
 `K₂` (`m₂ × n₂`) need not share column counts in general, `\bar{x}` is modeled on
 `(n₁ × m₁) ⊕ (n₂ × m₂) → R`, and the `(2,2)` block `X₂₂ ⊗ₖ Υ₂₂` matches `X₂₂ᵀ ⊗ₖ Υ₂₂` under
 `X₂₂ = x₂ x₂'`.
@@ -52,7 +52,7 @@ Lemma 1 `\label{l1}`, and `\bar{A}(k)\bar{x}(k) = \bar{b}(k)`). Because `K₁` (
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix
 open scoped Kronecker Topology
@@ -65,7 +65,7 @@ section ForwardRiccati
 
 /-- Single discrete-time Riccati operator step
 `Q + Kᵀ * R * K + (A + B * K)ᵀ * P * (A + B * K)`. -/
-def riccatiStep {n m 𝕜 : Type*} [Fintype n] [Fintype m] [CommRing 𝕜]
+@[expose] def riccatiStep {n m 𝕜 : Type*} [Fintype n] [Fintype m] [CommRing 𝕜]
     (A : Matrix n n 𝕜) (B : Matrix n m 𝕜) (Q : Matrix n n 𝕜) (R : Matrix m m 𝕜)
     (K : Matrix m n 𝕜) (P : Matrix n n 𝕜) : Matrix n n 𝕜 :=
   Q + Kᵀ * R * K + (A + B * K)ᵀ * P * (A + B * K)
@@ -119,7 +119,7 @@ theorem riccatiStep_sub_riccatiStep {n m 𝕜 : Type*} [Fintype n] [Fintype m] [
   simp only [riccatiStep_def, add_sub_add_left_eq_sub, Matrix.sub_mul, Matrix.mul_sub]
 
 /-- Forward Riccati iteration starting from an initial matrix `P₀`. -/
-def forwardRiccati {n m 𝕜 : Type*} [Fintype n] [Fintype m] [CommRing 𝕜]
+@[expose] def forwardRiccati {n m 𝕜 : Type*} [Fintype n] [Fintype m] [CommRing 𝕜]
     (A : Matrix n n 𝕜) (B : Matrix n m 𝕜) (Q : Matrix n n 𝕜) (R : Matrix m m 𝕜)
     (K : ℕ → Matrix m n 𝕜) (P₀ : Matrix n n 𝕜) : ℕ → Matrix n n 𝕜
   | 0 => P₀
@@ -140,7 +140,7 @@ theorem forwardRiccati_succ {n m 𝕜 : Type*} [Fintype n] [Fintype m] [CommRing
       riccatiStep A B Q R (K k) (forwardRiccati A B Q R K P₀ k) := rfl
 
 /-- Forward Riccati iteration initialized at `P(0) = δ • 1`. -/
-def forwardRiccatiFromScalar {n m 𝕜 : Type*} [Fintype n] [Fintype m] [DecidableEq n]
+@[expose] def forwardRiccatiFromScalar {n m 𝕜 : Type*} [Fintype n] [Fintype m] [DecidableEq n]
     [CommRing 𝕜] (A : Matrix n n 𝕜) (B : Matrix n m 𝕜) (Q : Matrix n n 𝕜) (R : Matrix m m 𝕜)
     (K : ℕ → Matrix m n 𝕜) (δ : 𝕜) : ℕ → Matrix n n 𝕜 :=
   forwardRiccati A B Q R K (δ • (1 : Matrix n n 𝕜))
@@ -195,7 +195,7 @@ theorem forwardRiccatiFromScalar_posDef {n m 𝕜 : Type*} [Fintype n] [Fintype 
       (forwardRiccatiFromScalar_posSemidef K hδ.le hQ.posSemidef hR k)
 
 /-- Auxiliary reverse-indexed helper for `linearBackwardRiccati`. -/
-def linearBackwardRiccatiAux {n m 𝕜 : Type*} [Fintype n] [Fintype m] [CommRing 𝕜]
+@[expose] def linearBackwardRiccatiAux {n m 𝕜 : Type*} [Fintype n] [Fintype m] [CommRing 𝕜]
     (A : Matrix n n 𝕜) (B : Matrix n m 𝕜) (Q : Matrix n n 𝕜) (R : Matrix m m 𝕜)
     (K : ℕ → Matrix m n 𝕜) (P_term : Matrix n n 𝕜) (N : ℕ) : ℕ → Matrix n n 𝕜
   | 0 => P_term
@@ -203,7 +203,7 @@ def linearBackwardRiccatiAux {n m 𝕜 : Type*} [Fintype n] [Fintype m] [CommRin
 
 /-- Backward Riccati sequence on horizon `N + 1` with terminal value `P(N + 1) = P_term` for
 unconstrained linear gains `K : ℕ → Matrix m n 𝕜`. -/
-def linearBackwardRiccati {n m 𝕜 : Type*} [Fintype n] [Fintype m] [CommRing 𝕜]
+@[expose] def linearBackwardRiccati {n m 𝕜 : Type*} [Fintype n] [Fintype m] [CommRing 𝕜]
     (A : Matrix n n 𝕜) (B : Matrix n m 𝕜) (Q : Matrix n n 𝕜) (R : Matrix m m 𝕜)
     (K : ℕ → Matrix m n 𝕜) (P_term : Matrix n n 𝕜) (N k : ℕ) : Matrix n n 𝕜 :=
   linearBackwardRiccatiAux A B Q R K P_term N (N + 1 - k)
@@ -248,7 +248,7 @@ theorem linearBackwardRiccati_def {n m 𝕜 : Type*} [Fintype n] [Fintype m] [Co
   · exact linearBackwardRiccati_of_lt A B Q R K P_term (Nat.lt_of_not_ge hk)
 
 /-- Steady-state algebraic Riccati equation `P = riccatiStep A B Q R K P`. -/
-def IsSteadyStateARE {n m 𝕜 : Type*} [Fintype n] [Fintype m] [CommRing 𝕜]
+@[expose] def IsSteadyStateARE {n m 𝕜 : Type*} [Fintype n] [Fintype m] [CommRing 𝕜]
     (A : Matrix n n 𝕜) (B : Matrix n m 𝕜) (Q : Matrix n n 𝕜) (R : Matrix m m 𝕜)
     (K : Matrix m n 𝕜) (P : Matrix n n 𝕜) : Prop :=
   P = riccatiStep A B Q R K P
@@ -409,7 +409,7 @@ theorem vec_mul_mul_transpose {R l m n p : Type*} [NonUnitalCommSemiring R] [Fin
     (A * B * Cᵀ).vec = (C ⊗ₖ A) *ᵥ B.vec := (kronecker_mulVec_vec A B C).symm
 
 /-- Stacked column vectorization `\bar{x}` of the two decentralized feedback gains `(K₁, K₂)`. -/
-def gainStack {R m₁ m₂ n₁ n₂ : Type*} (K₁ : Matrix m₁ n₁ R) (K₂ : Matrix m₂ n₂ R) :
+@[expose] def gainStack {R m₁ m₂ n₁ n₂ : Type*} (K₁ : Matrix m₁ n₁ R) (K₂ : Matrix m₂ n₂ R) :
     (n₁ × m₁) ⊕ (n₂ × m₂) → R := Sum.elim K₁.vec K₂.vec
 
 /-- Definitional expansion of `gainStack`. -/
@@ -423,7 +423,7 @@ theorem gainStack_inj {R m₁ m₂ n₁ n₂ : Type*} {K₁ K₁' : Matrix m₁ 
 
 /-- `R`-linear equivalence between gain pairs `Matrix m₁ n₁ R × Matrix m₂ n₂ R` and stacked vectors
 `(n₁ × m₁) ⊕ (n₂ × m₂) → R`. -/
-def gainStackEquiv (R m₁ m₂ n₁ n₂ : Type*) [Semiring R] :
+@[expose] def gainStackEquiv (R m₁ m₂ n₁ n₂ : Type*) [Semiring R] :
     (Matrix m₁ n₁ R × Matrix m₂ n₂ R) ≃ₗ[R] ((n₁ × m₁) ⊕ (n₂ × m₂) → R) where
   toFun K := gainStack K.1 K.2
   invFun v := (Matrix.of fun i j ↦ v (Sum.inl (j, i)), Matrix.of fun i j ↦ v (Sum.inr (j, i)))
@@ -444,7 +444,7 @@ lemma gainStackEquiv_symm_apply {R m₁ m₂ n₁ n₂ : Type*} [Semiring R]
       (Matrix.of fun i j ↦ v (Sum.inl (j, i)), Matrix.of fun i j ↦ v (Sum.inr (j, i))) := rfl
 
 /-- Block Kronecker coefficient matrix `\bar{A}(k)` for the decentralized gain equations. -/
-def kroneckerSysMat {R m₁ m₂ n₁ n₂ : Type*} [Mul R]
+@[expose] def kroneckerSysMat {R m₁ m₂ n₁ n₂ : Type*} [Mul R]
     (X₁₁ : Matrix n₁ n₁ R) (X₁₂ : Matrix n₁ n₂ R) (X₂₂ : Matrix n₂ n₂ R)
     (Υ₁₁ : Matrix m₁ m₁ R) (Υ₁₂ : Matrix m₁ m₂ R) (Υ₂₂ : Matrix m₂ m₂ R) :
     Matrix ((n₁ × m₁) ⊕ (n₂ × m₂)) ((n₁ × m₁) ⊕ (n₂ × m₂)) R :=
@@ -459,7 +459,7 @@ theorem kroneckerSysMat_def {R m₁ m₂ n₁ n₂ : Type*} [Mul R]
 
 /-- Right-hand side vector `\bar{b}(k)` for the Kronecker-vectorized system
 `\bar{A}(k) \bar{x}(k) = \bar{b}(k)`. -/
-def kroneckerSysRhs {R m₁ m₂ n₁ n₂ : Type*} [CommRing R] [Fintype n₁] [Fintype n₂]
+@[expose] def kroneckerSysRhs {R m₁ m₂ n₁ n₂ : Type*} [CommRing R] [Fintype n₁] [Fintype n₂]
     (X₁₁ : Matrix n₁ n₁ R) (X₁₂ : Matrix n₁ n₂ R) (X₂₂ : Matrix n₂ n₂ R)
     (M₁₁ : Matrix m₁ n₁ R) (M₁₂ : Matrix m₁ n₂ R)
     (M₂₁ : Matrix m₂ n₁ R) (M₂₂ : Matrix m₂ n₂ R) : (n₁ × m₁) ⊕ (n₂ × m₂) → R :=
@@ -474,7 +474,7 @@ theorem kroneckerSysRhs_def {R m₁ m₂ n₁ n₂ : Type*} [CommRing R] [Fintyp
       -Sum.elim (M₁₁ * X₁₁ + M₁₂ * X₁₂ᵀ).vec (M₂₂ * X₂₂ + M₂₁ * X₁₂).vec := rfl
 
 /-- Block-matrix wrapper for `kroneckerSysMat`. -/
-def kroneckerSysMatOfBlocks {R m₁ m₂ n₁ n₂ : Type*} [Mul R]
+@[expose] def kroneckerSysMatOfBlocks {R m₁ m₂ n₁ n₂ : Type*} [Mul R]
     (X : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) R) (Υ : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) R) :
     Matrix ((n₁ × m₁) ⊕ (n₂ × m₂)) ((n₁ × m₁) ⊕ (n₂ × m₂)) R :=
   kroneckerSysMat X.toBlocks₁₁ X.toBlocks₁₂ X.toBlocks₂₂ Υ.toBlocks₁₁ Υ.toBlocks₁₂ Υ.toBlocks₂₂
@@ -487,7 +487,7 @@ theorem kroneckerSysMatOfBlocks_def {R m₁ m₂ n₁ n₂ : Type*} [Mul R]
         Υ.toBlocks₁₁ Υ.toBlocks₁₂ Υ.toBlocks₂₂ := rfl
 
 /-- Block-matrix wrapper for `kroneckerSysRhs`. -/
-def kroneckerSysRhsOfBlocks {R m₁ m₂ n₁ n₂ : Type*} [CommRing R] [Fintype n₁] [Fintype n₂]
+@[expose] def kroneckerSysRhsOfBlocks {R m₁ m₂ n₁ n₂ : Type*} [CommRing R] [Fintype n₁] [Fintype n₂]
     (X : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) R) (M : Matrix (m₁ ⊕ m₂) (n₁ ⊕ n₂) R) :
     (n₁ × m₁) ⊕ (n₂ × m₂) → R :=
   kroneckerSysRhs X.toBlocks₁₁ X.toBlocks₁₂ X.toBlocks₂₂

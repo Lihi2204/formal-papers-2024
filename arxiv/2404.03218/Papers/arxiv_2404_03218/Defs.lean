@@ -714,4 +714,8 @@ end AssumptionsAPI
 
 end ForwardOperator
 
+attribute [nolint defsWithUnderscore]
+  IsRegPotential subdiff bregmanDist bregmanDistReal conjGrad
+  WeaklyClosedOn TangentialConeOn InverseProblemAssumptions
+
 end Papers.arxiv_2404_03218

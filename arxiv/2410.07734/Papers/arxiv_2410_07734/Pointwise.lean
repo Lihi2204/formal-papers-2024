@@ -9,10 +9,12 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.CategoryTheory.Category.Preorder
-public import Mathlib.CategoryTheory.Functor.KanExtension.AdjunctionPreserves
 public import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
+public import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
+import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import Mathlib.CategoryTheory.Functor.KanExtension.AdjunctionPreserves
 
 /-!
 # Pointwise Kan Extensions, Real Exponentiation, and Adjoint Preservation
@@ -32,8 +34,10 @@ Proposition 1) of Fethi Kadhi, *Optimisation Abstraite* (`arXiv:2410.07734v1`).
   `Papers.arxiv_2410_07734.isLeftKanExtension_twoPowReal`,
   `Papers.arxiv_2410_07734.isRightKanExtension_twoPowReal`,
   `Papers.arxiv_2410_07734.twoPow_eq_sSup_rat_le`,
-  `Papers.arxiv_2410_07734.twoPow_eq_sInf_rat_ge`: Example 5, extending
-  $2^- : \mathbb{Q} \to \mathbb{R}$ along $I : \mathbb{Q} \hookrightarrow \mathbb{R}$ as both
+  `Papers.arxiv_2410_07734.twoPow_eq_sInf_rat_ge`,
+  `Papers.arxiv_2410_07734.isLUB_twoPowRat_le`,
+  `Papers.arxiv_2410_07734.isGLB_twoPowRat_ge`: Example 5, extending
+  $2^- : \mathbb{Q} \to \mathbb{R}_+^*$ along $I : \mathbb{Q} \hookrightarrow \mathbb{R}$ as both
   left and right Kan extension
   $x \mapsto \sup\{2^q : q \le x\} = \inf\{2^q : q \ge x\} = 2^x$.
 * `Papers.arxiv_2410_07734.hasLeftKanExtension_of_small_of_hasColimits`,
@@ -49,7 +53,7 @@ Proposition 1) of Fethi Kadhi, *Optimisation Abstraite* (`arXiv:2410.07734v1`).
 * `main.tex` (`arXiv:2410.07734v1`, Section 3, lines 728--849).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_07734
 
@@ -96,21 +100,23 @@ end PointwiseExistence
 section RationalExponentiationExample
 
 /-- The order-preserving inclusion `I : ℚ ⥤ ℝ` viewing `ℚ` and `ℝ` as preorder categories. -/
-noncomputable def ratToRealFunctor : ℚ ⥤ ℝ where
+@[expose] noncomputable def ratToRealFunctor : ℚ ⥤ ℝ where
   obj q := (q : ℝ)
   map f := homOfLE (Rat.cast_le.mpr (leOfHom f))
 
-/-- The exponential functor `2^- : ℚ ⥤ ℝ` sending `q : ℚ` to `(2 : ℝ) ^ (q : ℝ)`. -/
-noncomputable def twoPowRatFunctor : ℚ ⥤ ℝ where
-  obj q := (2 : ℝ) ^ (q : ℝ)
-  map f := homOfLE
+/-- The exponential functor `2^- : ℚ ⥤ Set.Ioi (0 : ℝ)` sending `q : ℚ` to
+`(2 : ℝ) ^ (q : ℝ) ∈ (0, ∞)`. -/
+@[expose] noncomputable def twoPowRatFunctor : ℚ ⥤ Set.Ioi (0 : ℝ) where
+  obj q := ⟨(2 : ℝ) ^ (q : ℝ), Real.rpow_pos_of_pos (by norm_num) _⟩
+  map f := homOfLE <| Subtype.mk_le_mk.mpr
     (Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2)
       (Rat.cast_le.mpr (leOfHom f)))
 
-/-- The exponential functor `2^- : ℝ ⥤ ℝ` sending `x : ℝ` to `(2 : ℝ) ^ x`. -/
-noncomputable def twoPowRealFunctor : ℝ ⥤ ℝ where
-  obj x := (2 : ℝ) ^ x
-  map f := homOfLE
+/-- The exponential functor `2^- : ℝ ⥤ Set.Ioi (0 : ℝ)` sending `x : ℝ` to
+`(2 : ℝ) ^ x ∈ (0, ∞)`. -/
+@[expose] noncomputable def twoPowRealFunctor : ℝ ⥤ Set.Ioi (0 : ℝ) where
+  obj x := ⟨(2 : ℝ) ^ x, Real.rpow_pos_of_pos (by norm_num) _⟩
+  map f := homOfLE <| Subtype.mk_le_mk.mpr
     (Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) (leOfHom f))
 
 @[simp]
@@ -118,11 +124,13 @@ lemma ratToRealFunctor_obj (q : ℚ) : ratToRealFunctor.obj q = (q : ℝ) :=
   rfl
 
 @[simp]
-lemma twoPowRatFunctor_obj (q : ℚ) : twoPowRatFunctor.obj q = (2 : ℝ) ^ (q : ℝ) :=
+lemma twoPowRatFunctor_obj (q : ℚ) :
+    ((twoPowRatFunctor.obj q : Set.Ioi (0 : ℝ)) : ℝ) = (2 : ℝ) ^ (q : ℝ) :=
   rfl
 
 @[simp]
-lemma twoPowRealFunctor_obj (x : ℝ) : twoPowRealFunctor.obj x = (2 : ℝ) ^ x :=
+lemma twoPowRealFunctor_obj (x : ℝ) :
+    ((twoPowRealFunctor.obj x : Set.Ioi (0 : ℝ)) : ℝ) = (2 : ℝ) ^ x :=
   rfl
 
 /-- Example 5 (supremum formula): `(2 : ℝ) ^ x = sup { (2 : ℝ) ^ (q : ℝ) | q : ℚ, q ≤ x }`. -/
@@ -187,31 +195,64 @@ theorem twoPow_eq_sInf_rat_ge (x : ℝ) :
     linarith
   exact le_antisymm hge hle
 
-/-- The canonical unit `2^- ⟶ I ⋙ 2^-` for extending `2^- : ℚ ⥤ ℝ` along `I : ℚ ⥤ ℝ`. -/
-noncomputable def twoPowExtensionUnit :
+/-- Example 5 (supremum in `ℝ₊*`): `twoPowRealFunctor.obj x` is the least upper bound in
+`Set.Ioi (0 : ℝ)` of `{ twoPowRatFunctor.obj q | q : ℚ, q ≤ x }`. -/
+theorem isLUB_twoPowRat_le (x : ℝ) :
+    IsLUB { y : Set.Ioi (0 : ℝ) | ∃ q : ℚ, (q : ℝ) ≤ x ∧ y = twoPowRatFunctor.obj q }
+      (twoPowRealFunctor.obj x) := by
+  refine ⟨?_, ?_⟩
+  · rintro _ ⟨q, hqx, rfl⟩
+    exact Subtype.mk_le_mk.mpr
+      (Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) hqx)
+  · intro u hu
+    change (2 : ℝ) ^ x ≤ (u : ℝ)
+    rw [twoPow_eq_sSup_rat_le x]
+    refine csSup_le ?_ ?_
+    · obtain ⟨q, hq⟩ := exists_rat_lt x
+      exact ⟨(2 : ℝ) ^ (q : ℝ), q, le_of_lt hq, rfl⟩
+    · rintro _ ⟨q, hqx, rfl⟩
+      exact Subtype.coe_le_coe.mpr (hu ⟨q, hqx, rfl⟩)
+
+/-- Example 5 (infimum in `ℝ₊*`): `twoPowRealFunctor.obj x` is the greatest lower bound in
+`Set.Ioi (0 : ℝ)` of `{ twoPowRatFunctor.obj q | q : ℚ, x ≤ q }`. -/
+theorem isGLB_twoPowRat_ge (x : ℝ) :
+    IsGLB { y : Set.Ioi (0 : ℝ) | ∃ q : ℚ, x ≤ (q : ℝ) ∧ y = twoPowRatFunctor.obj q }
+      (twoPowRealFunctor.obj x) := by
+  refine ⟨?_, ?_⟩
+  · rintro _ ⟨q, hxq, rfl⟩
+    exact Subtype.mk_le_mk.mpr
+      (Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2) hxq)
+  · intro l hl
+    change (l : ℝ) ≤ (2 : ℝ) ^ x
+    rw [twoPow_eq_sInf_rat_ge x]
+    refine le_csInf ?_ ?_
+    · obtain ⟨q, hq⟩ := exists_rat_gt x
+      exact ⟨(2 : ℝ) ^ (q : ℝ), q, le_of_lt hq, rfl⟩
+    · rintro _ ⟨q, hxq, rfl⟩
+      exact Subtype.coe_le_coe.mpr (hl ⟨q, hxq, rfl⟩)
+
+/-- The canonical unit `2^- ⟶ I ⋙ 2^-` for extending `2^- : ℚ ⥤ Set.Ioi (0 : ℝ)` along
+`I : ℚ ⥤ ℝ`. -/
+@[expose] noncomputable def twoPowExtensionUnit :
     twoPowRatFunctor ⟶ ratToRealFunctor ⋙ twoPowRealFunctor :=
   𝟙 twoPowRatFunctor
 
-/-- The canonical counit `I ⋙ 2^- ⟶ 2^-` for extending `2^- : ℚ ⥤ ℝ` along `I : ℚ ⥤ ℝ`. -/
-noncomputable def twoPowExtensionCounit :
+/-- The canonical counit `I ⋙ 2^- ⟶ 2^-` for extending `2^- : ℚ ⥤ Set.Ioi (0 : ℝ)` along
+`I : ℚ ⥤ ℝ`. -/
+@[expose] noncomputable def twoPowExtensionCounit :
     ratToRealFunctor ⋙ twoPowRealFunctor ⟶ twoPowRatFunctor :=
   𝟙 twoPowRatFunctor
 
 /-- Example 5 (left Kan extension): `x ↦ (2 : ℝ) ^ x` is the left Kan extension of
-`2^- : ℚ ⥤ ℝ` along the inclusion `I : ℚ ⥤ ℝ`. -/
+`2^- : ℚ ⥤ Set.Ioi (0 : ℝ)` along the inclusion `I : ℚ ⥤ ℝ`. -/
 instance isLeftKanExtension_twoPowReal :
     twoPowRealFunctor.IsLeftKanExtension twoPowExtensionUnit where
   nonempty_isUniversal :=
     ⟨IsInitial.ofUniqueHom
       (fun E ↦ StructuredArrow.homMk
-        { app := fun x ↦ homOfLE (by
-            dsimp
-            rw [twoPow_eq_sSup_rat_le x]
-            refine csSup_le ?_ ?_
-            · obtain ⟨q, hq⟩ := exists_rat_lt x
-              exact ⟨(2 : ℝ) ^ (q : ℝ), q, le_of_lt hq, rfl⟩
-            · rintro _ ⟨q, hqx, rfl⟩
-              exact (leOfHom (E.hom.app q)).trans (leOfHom (E.right.map (homOfLE hqx))))
+        { app := fun x ↦ homOfLE ((isLUB_twoPowRat_le x).2 (by
+            rintro _ ⟨q, hqx, rfl⟩
+            exact (leOfHom (E.hom.app q)).trans (leOfHom (E.right.map (homOfLE hqx)))))
           naturality := fun _ _ _ ↦ Subsingleton.elim _ _ }
         (by
           ext q
@@ -222,20 +263,15 @@ instance isLeftKanExtension_twoPowReal :
         exact Subsingleton.elim _ _)⟩
 
 /-- Example 5 (right Kan extension): `x ↦ (2 : ℝ) ^ x` is simultaneously the right Kan
-extension of `2^- : ℚ ⥤ ℝ` along the inclusion `I : ℚ ⥤ ℝ`. -/
+extension of `2^- : ℚ ⥤ Set.Ioi (0 : ℝ)` along the inclusion `I : ℚ ⥤ ℝ`. -/
 instance isRightKanExtension_twoPowReal :
     twoPowRealFunctor.IsRightKanExtension twoPowExtensionCounit where
   nonempty_isUniversal :=
     ⟨IsTerminal.ofUniqueHom
       (fun E ↦ CostructuredArrow.homMk
-        { app := fun x ↦ homOfLE (by
-            dsimp
-            rw [twoPow_eq_sInf_rat_ge x]
-            refine le_csInf ?_ ?_
-            · obtain ⟨q, hq⟩ := exists_rat_gt x
-              exact ⟨(2 : ℝ) ^ (q : ℝ), q, le_of_lt hq, rfl⟩
-            · rintro _ ⟨q, hxq, rfl⟩
-              exact (leOfHom (E.left.map (homOfLE hxq))).trans (leOfHom (E.hom.app q)))
+        { app := fun x ↦ homOfLE ((isGLB_twoPowRat_ge x).2 (by
+            rintro _ ⟨q, hxq, rfl⟩
+            exact (leOfHom (E.left.map (homOfLE hxq))).trans (leOfHom (E.hom.app q))))
           naturality := fun _ _ _ ↦ Subsingleton.elim _ _ }
         (by
           ext q
@@ -259,20 +295,30 @@ functor `X : A ⥤ C` admits a pointwise left Kan extension along any `K : A ⥤
 `b : B` as `colimit (CostructuredArrow.proj K b ⋙ X)`. -/
 theorem hasLeftKanExtension_of_small_of_hasColimits (K : A ⥤ B) (X : A ⥤ C)
     [HasColimitsOfSize.{v, v} C] :
-    K.HasLeftKanExtension X := by
-  have : K.HasPointwiseLeftKanExtension X := fun b ↦
+    K.HasLeftKanExtension X ∧ K.HasPointwiseLeftKanExtension X ∧
+      ∀ (L : B ⥤ C) (η : X ⟶ K ⋙ L) [L.IsLeftKanExtension η],
+        Nonempty (Functor.LeftExtension.mk L η).IsPointwiseLeftKanExtension ∧
+          ∀ b : B, Nonempty (L.obj b ≅ colimit (CostructuredArrow.proj K b ⋙ X)) := by
+  have hpw : K.HasPointwiseLeftKanExtension X := fun b ↦
     (inferInstance : HasColimit (CostructuredArrow.proj K b ⋙ X))
-  exact hasLeftKanExtension_of_hasPointwise K X
+  refine ⟨hasLeftKanExtension_of_hasPointwise K X, hpw, fun L η _ ↦ ⟨?_, fun b ↦ ?_⟩⟩
+  · exact ⟨Functor.isPointwiseLeftKanExtensionOfIsLeftKanExtension L η⟩
+  · exact ⟨leftKanExtensionObjIsoColimit K X L η b⟩
 
 /-- Corollary 1(2): when `A` is small, `B` is locally small, and `C` is complete, every
 functor `X : A ⥤ C` admits a pointwise right Kan extension along any `K : A ⥤ B`, computed at
 `b : B` as `limit (StructuredArrow.proj b K ⋙ X)`. -/
 theorem hasRightKanExtension_of_small_of_hasLimits (K : A ⥤ B) (X : A ⥤ C)
     [HasLimitsOfSize.{v, v} C] :
-    K.HasRightKanExtension X := by
-  have : K.HasPointwiseRightKanExtension X := fun b ↦
+    K.HasRightKanExtension X ∧ K.HasPointwiseRightKanExtension X ∧
+      ∀ (R : B ⥤ C) (ε : K ⋙ R ⟶ X) [R.IsRightKanExtension ε],
+        Nonempty (Functor.RightExtension.mk R ε).IsPointwiseRightKanExtension ∧
+          ∀ b : B, Nonempty (R.obj b ≅ limit (StructuredArrow.proj b K ⋙ X)) := by
+  have hpw : K.HasPointwiseRightKanExtension X := fun b ↦
     (inferInstance : HasLimit (StructuredArrow.proj b K ⋙ X))
-  exact hasRightKanExtension_of_hasPointwise K X
+  refine ⟨hasRightKanExtension_of_hasPointwise K X, hpw, fun R ε _ ↦ ⟨?_, fun b ↦ ?_⟩⟩
+  · exact ⟨Functor.isPointwiseRightKanExtensionOfIsRightKanExtension R ε⟩
+  · exact ⟨rightKanExtensionObjIsoLimit K X R ε b⟩
 
 end SmallDomainCorollary
 

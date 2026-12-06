@@ -20,8 +20,8 @@ import Mathlib.Tactic.Linarith
 /-!
 # Battery Charge Dynamics, Glover Linearization, and the BEB Charging MILP
 
-Formalization of Section 3.2 (`\label{sec:batt_dynamics}`, Eqs. `(4)`–`(8)`) and Section 3.3
-(`\label{sec:BEB_MILP}`, Eqs. `(9)`–`(10)`) together with the Section 4.1 cost-weight specialization
+Formalization of Section 3.2 (Eqs. `(4)`–`(8)`) and Section 3.3
+(Eqs. `(9)`–`(10)`) together with the Section 4.1 cost-weight specialization
 of Alexander Brown, Greg Droge, and Jacob Gunther, "A Position Allocation Approach to the Scheduling
 of Battery-Electric Bus Charging" (`arXiv:2405.11365v1`).
 
@@ -40,28 +40,26 @@ of Battery-Electric Bus Charging" (`arXiv:2405.11365v1`).
 - **Linear SOC propagation, day-long SOC invariants, and fleet energy conservation**:
   `IsBEBChargingFeasible.next_charge_eq`, `IsBEBChargingFeasible.idle_next_charge_eq`,
   `IsBEBChargingFeasible.min_soc_all_visits`, `IsBEBChargingFeasible.max_soc_all_visits`,
-  `IsBEBChargingFeasible.bus_energy_balance`, `IsBEBChargingFeasible.total_energy_consumed_eq`,
-  `IsBEBChargingFeasible.total_energy_consumed_ge`.
+  `IsBEBChargingFeasible.bus_energy_balance`.
 - **Objective decomposition and joint non-vacuity witness**:
-  `bebObjective_eq_assign_plus_energy`, `bebObjective_eq_assign_plus_consumed_energy`,
+  `bebObjective_eq_assign_plus_usage`, `bebObjective_eq_assign_plus_consumed_energy`,
   `twoBusFiveVisitBEB`, `twoBusFiveVisitBEB_isWellPosed`, `twoBusFiveVisitBEB_feasible_witness`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2405.11365v1`):
 
-- `\label{sec:batt_dynamics}` (standing assumptions $\alpha_b \kappa_b \ge \beta_b \kappa_b$,
+- Section 3.2 (standing assumptions $\alpha_b \kappa_b \ge \beta_b \kappa_b$,
   idle queues $r_q = 0$ for $q \le n_B$, Eqs. `(4)`–`(8)`): `BEBChargingProblem`,
   `BEBChargingProblem.IsWellPosed`, `IsBEBChargingFeasible.g_eq_s_mul_w`,
   `IsBEBChargingFeasible.v_eq_queueIndex_activeQueue`, `IsBEBChargingFeasible.next_charge_eq`,
   `IsBEBChargingFeasible.idle_next_charge_eq`, `IsBEBChargingFeasible.min_soc_all_visits`,
   `IsBEBChargingFeasible.max_soc_all_visits`.
-- `\label{eq:objective}` and `\label{eq:dynconstrs}`: `bebObjective`,
+- Eq. `(9)` and Eq. `(10)`: `bebObjective`,
   `IsBEBChargingFeasible`, `IsBEBChargingFeasible.toIsDiscreteQueuingFeasible`,
-  `IsBEBChargingFeasible.bus_energy_balance`, `IsBEBChargingFeasible.total_energy_consumed_eq`,
-  `IsBEBChargingFeasible.total_energy_consumed_ge`.
-- `\label{beb-scenario}` (lines 556–561 cost weights $m_q$ and $\epsilon_q = r_q$):
-  `bebObjective_eq_assign_plus_energy`, `bebObjective_eq_assign_plus_consumed_energy`,
+  `IsBEBChargingFeasible.bus_energy_balance`.
+- Section 4.1 (lines 556–561 cost weights $m_q$ and $\epsilon_q = r_q$):
+  `bebObjective_eq_assign_plus_usage`, `bebObjective_eq_assign_plus_consumed_energy`,
   `twoBusFiveVisitBEB`, `twoBusFiveVisitBEB_isWellPosed`, `twoBusFiveVisitBEB_feasible_witness`.
 
 ## Formalization Notes
@@ -80,7 +78,7 @@ Corresponds to `main.tex` (`arXiv:2405.11365v1`):
   Eq. `(10m)` specify the minimum threshold $\eta_{\Gamma^f_b} \ge \beta_b \kappa_b$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_11365
 
@@ -119,7 +117,8 @@ structure BEBChargingProblem (nB nC nV : ℕ) extends FleetVisitStructure nB nC 
 visit chains, positive battery capacities $\kappa_b > 0$, initial SOC bounds
 $\nu_b \le \alpha_b \le 1$ and $\beta_b \le \alpha_b$, zero charge rate $r_q = 0$ on the first
 $n_B$ idle queues, nonnegative charge rates on charger queues, and $T \le M$. -/
-def BEBChargingProblem.IsWellPosed {nB nC nV : ℕ} (P : BEBChargingProblem nB nC nV) : Prop :=
+@[expose] def BEBChargingProblem.IsWellPosed {nB nC nV : ℕ}
+    (P : BEBChargingProblem nB nC nV) : Prop :=
   P.toFleetVisitStructure.IsCoherentChain ∧
   (∀ b : Fin nB, 0 < P.capacity b) ∧
   (∀ b : Fin nB,
@@ -147,11 +146,11 @@ lemma BEBChargingProblem.isWellPosed_iff {nB nC nV : ℕ} (P : BEBChargingProble
         P.minSocPct b ≤ P.initSocPct b ∧ P.initSocPct b ≤ 1 ∧ P.finalSocPct b ≤ P.initSocPct b) ∧
       (∀ q : Fin (nB + nC), IsIdleQueue q → P.chargeRate q = 0) ∧
       (∀ q : Fin (nB + nC), IsChargerQueue q → 0 ≤ P.chargeRate q) ∧
-      P.horizon ≤ P.bigM := Iff.rfl
+      P.horizon ≤ P.bigM := by rfl
 
 /-- Section 3.3 Eq. `(9)` BEB Charging MILP objective:
 `∑ i, ∑ q, (w i q * P.assignCost q + g i q * P.usageCost q)`. -/
-def bebObjective {nB nC nV : ℕ} (P : BEBChargingProblem nB nC nV)
+@[expose] def bebObjective {nB nC nV : ℕ} (P : BEBChargingProblem nB nC nV)
     (w g : Fin nV → Fin (nB + nC) → ℝ) : ℝ :=
   ∑ i : Fin nV, ∑ q : Fin (nB + nC), (w i q * P.assignCost q + g i q * P.usageCost q)
 
@@ -179,7 +178,7 @@ section BEBFeasibility
   $\eta_i + \sum_q g_{iq} r_q - \Delta_i \ge \nu_{\Gamma_i} \kappa_{\Gamma_i}$, battery capacity cap
   $\eta_i + \sum_q g_{iq} r_q \le \kappa_{\Gamma_i}$, and end-of-day minimum SOC
   $\eta_{\Gamma^f_b} \ge \beta_b \kappa_b$. -/
-def IsBEBChargingFeasible {nB nC nV : ℕ} (P : BEBChargingProblem nB nC nV)
+@[expose] def IsBEBChargingFeasible {nB nC nV : ℕ} (P : BEBChargingProblem nB nC nV)
     (u d s v eta : Fin nV → ℝ) (w g : Fin nV → Fin (nB + nC) → ℝ)
     (σ ψ : Fin nV → Fin nV → ℝ) : Prop :=
   IsUnitStripPackingBigM P.horizon P.numQueues s u v σ ψ ∧
@@ -251,7 +250,7 @@ lemma isBEBChargingFeasible_iff {nB nC nV : ℕ} (P : BEBChargingProblem nB nC n
           eta i + (∑ q : Fin (nB + nC), g i q * P.chargeRate q) - P.routeDischarge i) ∧
       (∀ i : Fin nV,
         eta i + (∑ q : Fin (nB + nC), g i q * P.chargeRate q) ≤ P.capacity (P.busOf i)) :=
-  Iff.rfl
+  by rfl
 
 end BEBFeasibility
 
@@ -270,7 +269,7 @@ theorem IsBEBChargingFeasible.existsUnique_activeQueue {nB nC nV : ℕ}
     (fun q ↦ (h.2.1 i q).1) (h.2.2.1 i)
 
 /-- Unique active queue `q*_i : Fin (nB + nC)` selected by visit `i` in a feasible BEB schedule. -/
-noncomputable def IsBEBChargingFeasible.activeQueue {nB nC nV : ℕ}
+@[expose] noncomputable def IsBEBChargingFeasible.activeQueue {nB nC nV : ℕ}
     {P : BEBChargingProblem nB nC nV} {u d s v eta : Fin nV → ℝ}
     {w g : Fin nV → Fin (nB + nC) → ℝ} {σ ψ : Fin nV → Fin nV → ℝ}
     (h : IsBEBChargingFeasible P u d s v eta w g σ ψ) (i : Fin nV) : Fin (nB + nC) :=
@@ -452,7 +451,7 @@ theorem bebObjective_eq_assign_plus_usage {nB nC nV : ℕ}
   rw [hw_sum, hg_sum]
 
 /-- Section 4.1 energy-consumption objective identity: when `P.usageCost = P.chargeRate`
-($\epsilon_q = r_q$, `\label{beb-scenario}` line 558), the usage term of `bebObjective` equals
+($\epsilon_q = r_q$, Section 4.1, line 558), the usage term of `bebObjective` equals
 the exact total electrical energy `∑ i, s i * P.chargeRate (h.activeQueue i)` (kWh) consumed across
 all visits. -/
 theorem bebObjective_eq_assign_plus_consumed_energy {nB nC nV : ℕ}
@@ -475,7 +474,7 @@ problem on `twoBusFiveVisitFleet`, with battery capacities `100` kWh, initial SO
 required SOC `70%`, minimum SOC `20%`, route discharges `30, 30, 0, 30, 0` kWh, Section 4.1
 cost weights (`m_q = 0` on idle queues, `m_q = 1000 * (q + 1)` on charger queues,
 `\epsilon_q = r_q`), and Big-$M$ bound `12`. -/
-def twoBusFiveVisitBEB : BEBChargingProblem 2 2 5 where
+@[expose] def twoBusFiveVisitBEB : BEBChargingProblem 2 2 5 where
   toFleetVisitStructure := twoBusFiveVisitFleet
   capacity := fun _ ↦ 100
   initSocPct := fun _ ↦ 0.9

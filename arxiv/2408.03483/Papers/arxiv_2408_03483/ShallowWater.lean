@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.NumericalAnalysis.FiniteVolume.LaxFriedrichs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
@@ -75,11 +74,10 @@ nonlinear lake-at-rest equilibrium from Section 2.1 of `arXiv:2408.03483v1`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_03483
 
-open NumericalAnalysis.FiniteVolume
 open Polynomial
 
 /-! ### 1. Three-Component State Vectors and 2D Conservative Balance Laws -/
@@ -87,10 +85,10 @@ open Polynomial
 /-- Three-component vector $(a, b, c)^\top \in \mathbb{R}^3$ represented in `Fin 3 → ℝ`. -/
 def sweVec (a b c : ℝ) : Fin 3 → ℝ := ![a, b, c]
 
-theorem sweVec_def (a b c : ℝ) : sweVec a b c = ![a, b, c] := rfl
-@[simp, grind =] theorem sweVec_zero (a b c : ℝ) : sweVec a b c 0 = a := rfl
-@[simp, grind =] theorem sweVec_one (a b c : ℝ) : sweVec a b c 1 = b := rfl
-@[simp, grind =] theorem sweVec_two (a b c : ℝ) : sweVec a b c 2 = c := rfl
+theorem sweVec_def (a b c : ℝ) : sweVec a b c = ![a, b, c] := by rfl
+@[simp, grind =] theorem sweVec_zero (a b c : ℝ) : sweVec a b c 0 = a := by rfl
+@[simp, grind =] theorem sweVec_one (a b c : ℝ) : sweVec a b c 1 = b := by rfl
+@[simp, grind =] theorem sweVec_two (a b c : ℝ) : sweVec a b c 2 = c := by rfl
 
 @[simp, grind =]
 theorem sweVec_zero_zero_zero : sweVec 0 0 0 = 0 := by ext i; fin_cases i <;> rfl
@@ -133,14 +131,14 @@ theorem balanceLawResidual_def (F G S : (Fin 3 → ℝ) → (Fin 3 → ℝ))
     (U : ℝ → ℝ → ℝ → (Fin 3 → ℝ)) (t x y : ℝ) :
     balanceLawResidual F G S U t x y = fun i ↦
       deriv (fun τ ↦ U τ x y i) t + deriv (fun ξ ↦ F (U t ξ y) i) x +
-        deriv (fun ζ ↦ G (U t x ζ) i) y - S (U t x y) i := rfl
+        deriv (fun ζ ↦ G (U t x ζ) i) y - S (U t x y) i := by rfl
 
 @[simp, grind =]
 theorem balanceLawResidual_apply (F G S : (Fin 3 → ℝ) → (Fin 3 → ℝ))
     (U : ℝ → ℝ → ℝ → (Fin 3 → ℝ)) (t x y : ℝ) (i : Fin 3) :
     balanceLawResidual F G S U t x y i =
       deriv (fun τ ↦ U τ x y i) t + deriv (fun ξ ↦ F (U t ξ y) i) x +
-        deriv (fun ζ ↦ G (U t x ζ) i) y - S (U t x y) i := rfl
+        deriv (fun ζ ↦ G (U t x ζ) i) y - S (U t x y) i := by rfl
 
 /-- Classical solution predicate for the 2D conservative balance law
 $\partial_t \mathbf{U} + \partial_x \mathbf{F}(\mathbf{U}) +
@@ -197,30 +195,30 @@ def linearSWEFluxY (H g : ℝ) (U : Fin 3 → ℝ) : Fin 3 → ℝ := sweVec (H 
 def linearSWESource (f : ℝ) (U : Fin 3 → ℝ) : Fin 3 → ℝ := sweVec 0 (f * U 2) (-f * U 1)
 
 theorem linearSWEFluxX_def (H g : ℝ) (U : Fin 3 → ℝ) :
-    linearSWEFluxX H g U = sweVec (H * U 1) (g * U 0) 0 := rfl
+    linearSWEFluxX H g U = sweVec (H * U 1) (g * U 0) 0 := by rfl
 theorem linearSWEFluxY_def (H g : ℝ) (U : Fin 3 → ℝ) :
-    linearSWEFluxY H g U = sweVec (H * U 2) 0 (g * U 0) := rfl
+    linearSWEFluxY H g U = sweVec (H * U 2) 0 (g * U 0) := by rfl
 theorem linearSWESource_def (f : ℝ) (U : Fin 3 → ℝ) :
-    linearSWESource f U = sweVec 0 (f * U 2) (-f * U 1) := rfl
+    linearSWESource f U = sweVec 0 (f * U 2) (-f * U 1) := by rfl
 
 @[simp, grind =] theorem linearSWEFluxX_zero_idx (H g : ℝ) (U : Fin 3 → ℝ) :
-    linearSWEFluxX H g U 0 = H * U 1 := rfl
+    linearSWEFluxX H g U 0 = H * U 1 := by rfl
 @[simp, grind =] theorem linearSWEFluxX_one_idx (H g : ℝ) (U : Fin 3 → ℝ) :
-    linearSWEFluxX H g U 1 = g * U 0 := rfl
+    linearSWEFluxX H g U 1 = g * U 0 := by rfl
 @[simp, grind =] theorem linearSWEFluxX_two_idx (H g : ℝ) (U : Fin 3 → ℝ) :
-    linearSWEFluxX H g U 2 = 0 := rfl
+    linearSWEFluxX H g U 2 = 0 := by rfl
 @[simp, grind =] theorem linearSWEFluxY_zero_idx (H g : ℝ) (U : Fin 3 → ℝ) :
-    linearSWEFluxY H g U 0 = H * U 2 := rfl
+    linearSWEFluxY H g U 0 = H * U 2 := by rfl
 @[simp, grind =] theorem linearSWEFluxY_one_idx (H g : ℝ) (U : Fin 3 → ℝ) :
-    linearSWEFluxY H g U 1 = 0 := rfl
+    linearSWEFluxY H g U 1 = 0 := by rfl
 @[simp, grind =] theorem linearSWEFluxY_two_idx (H g : ℝ) (U : Fin 3 → ℝ) :
-    linearSWEFluxY H g U 2 = g * U 0 := rfl
+    linearSWEFluxY H g U 2 = g * U 0 := by rfl
 @[simp, grind =] theorem linearSWESource_zero_idx (f : ℝ) (U : Fin 3 → ℝ) :
-    linearSWESource f U 0 = 0 := rfl
+    linearSWESource f U 0 = 0 := by rfl
 @[simp, grind =] theorem linearSWESource_one_idx (f : ℝ) (U : Fin 3 → ℝ) :
-    linearSWESource f U 1 = f * U 2 := rfl
+    linearSWESource f U 1 = f * U 2 := by rfl
 @[simp, grind =] theorem linearSWESource_two_idx (f : ℝ) (U : Fin 3 → ℝ) :
-    linearSWESource f U 2 = -f * U 1 := rfl
+    linearSWESource f U 2 = -f * U 1 := by rfl
 
 /-- Exact $3 \times 3$ Jacobian matrix $\partial \mathbf{F} / \partial \mathbf{U}$ of the linear
 SWE $x$-flux. -/
@@ -231,9 +229,9 @@ SWE $y$-flux. -/
 def linearSWEJacobianY (H g : ℝ) : Matrix (Fin 3) (Fin 3) ℝ := !![0, 0, H; 0, 0, 0; g, 0, 0]
 
 theorem linearSWEJacobianX_def (H g : ℝ) :
-    linearSWEJacobianX H g = !![0, H, 0; g, 0, 0; 0, 0, 0] := rfl
+    linearSWEJacobianX H g = !![0, H, 0; g, 0, 0; 0, 0, 0] := by rfl
 theorem linearSWEJacobianY_def (H g : ℝ) :
-    linearSWEJacobianY H g = !![0, 0, H; 0, 0, 0; g, 0, 0] := rfl
+    linearSWEJacobianY H g = !![0, 0, H; 0, 0, 0; g, 0, 0] := by rfl
 
 @[simp, grind =]
 theorem linearSWEJacobianX_mulVec (H g : ℝ) (U : Fin 3 → ℝ) :
@@ -266,7 +264,7 @@ def linearSWESourceLin (f : ℝ) : (Fin 3 → ℝ) →ₗ[ℝ] (Fin 3 → ℝ) w
 @[simp, grind =] theorem linearSWEFluxYLin_apply (H g : ℝ) (U : Fin 3 → ℝ) :
     linearSWEFluxYLin H g U = linearSWEFluxY H g U := linearSWEJacobianY_mulVec H g U
 @[simp, grind =] theorem linearSWESourceLin_apply (f : ℝ) (U : Fin 3 → ℝ) :
-    linearSWESourceLin f U = linearSWESource f U := rfl
+    linearSWESourceLin f U = linearSWESource f U := by rfl
 
 theorem isLinearMap_linearSWEFluxX (H g : ℝ) : IsLinearMap ℝ (linearSWEFluxX H g) :=
   { map_add := fun _ _ ↦ by simp [← linearSWEFluxXLin_apply]
@@ -348,7 +346,7 @@ theorem isRoot_charpoly_linearSWEJacobianY_iff {H g : ℝ} (hgH : 0 ≤ g * H) (
 noncomputable def linearSWEMaxWaveSpeed (g H : ℝ) : ℝ := Real.sqrt (g * H)
 
 theorem linearSWEMaxWaveSpeed_def (g H : ℝ) :
-    linearSWEMaxWaveSpeed g H = Real.sqrt (g * H) := rfl
+    linearSWEMaxWaveSpeed g H = Real.sqrt (g * H) := by rfl
 
 @[simp]
 theorem linearSWEMaxWaveSpeed_nonneg (g H : ℝ) : 0 ≤ linearSWEMaxWaveSpeed g H :=
@@ -444,11 +442,11 @@ def linearSWEEnergyFluxX (H g η u : ℝ) : ℝ := g * H * η * u
 def linearSWEEnergyFluxY (H g η v : ℝ) : ℝ := g * H * η * v
 
 theorem linearSWEEnergyDensity_def (H g η u v : ℝ) :
-    linearSWEEnergyDensity H g η u v = (1 / 2) * (g * η ^ 2 + H * (u ^ 2 + v ^ 2)) := rfl
+    linearSWEEnergyDensity H g η u v = (1 / 2) * (g * η ^ 2 + H * (u ^ 2 + v ^ 2)) := by rfl
 theorem linearSWEEnergyFluxX_def (H g η u : ℝ) :
-    linearSWEEnergyFluxX H g η u = g * H * η * u := rfl
+    linearSWEEnergyFluxX H g η u = g * H * η * u := by rfl
 theorem linearSWEEnergyFluxY_def (H g η v : ℝ) :
-    linearSWEEnergyFluxY H g η v = g * H * η * v := rfl
+    linearSWEEnergyFluxY H g η v = g * H * η * v := by rfl
 
 private theorem hasDerivAt_sq_of_diff {φ : ℝ → ℝ} {s : ℝ} (h : DifferentiableAt ℝ φ s) :
     HasDerivAt (fun z ↦ φ z ^ 2) (2 * φ s * deriv φ s) s := by
@@ -530,48 +528,48 @@ noncomputable def nonlinearSWEFluxY (g : ℝ) (U : Fin 3 → ℝ) : Fin 3 → �
 def nonlinearSWESource (f : ℝ) (U : Fin 3 → ℝ) : Fin 3 → ℝ := sweVec 0 (f * U 2) (-f * U 1)
 
 theorem nonlinearSWEState_def (h u v : ℝ) :
-    nonlinearSWEState h u v = sweVec h (h * u) (h * v) := rfl
+    nonlinearSWEState h u v = sweVec h (h * u) (h * v) := by rfl
 theorem nonlinearSWEPrimFluxX_def (g h u v : ℝ) :
     nonlinearSWEPrimFluxX g h u v =
-      sweVec (h * u) (h * u ^ 2 + (1 / 2) * g * h ^ 2) (h * u * v) := rfl
+      sweVec (h * u) (h * u ^ 2 + (1 / 2) * g * h ^ 2) (h * u * v) := by rfl
 theorem nonlinearSWEPrimFluxY_def (g h u v : ℝ) :
     nonlinearSWEPrimFluxY g h u v =
-      sweVec (h * v) (h * u * v) (h * v ^ 2 + (1 / 2) * g * h ^ 2) := rfl
+      sweVec (h * v) (h * u * v) (h * v ^ 2 + (1 / 2) * g * h ^ 2) := by rfl
 theorem nonlinearSWEPrimSource_def (f h u v : ℝ) :
-    nonlinearSWEPrimSource f h u v = sweVec 0 (f * h * v) (-f * h * u) := rfl
+    nonlinearSWEPrimSource f h u v = sweVec 0 (f * h * v) (-f * h * u) := by rfl
 theorem nonlinearSWEFluxX_def (g : ℝ) (U : Fin 3 → ℝ) :
     nonlinearSWEFluxX g U =
-      sweVec (U 1) (U 1 ^ 2 / U 0 + (1 / 2) * g * U 0 ^ 2) (U 1 * U 2 / U 0) := rfl
+      sweVec (U 1) (U 1 ^ 2 / U 0 + (1 / 2) * g * U 0 ^ 2) (U 1 * U 2 / U 0) := by rfl
 theorem nonlinearSWEFluxY_def (g : ℝ) (U : Fin 3 → ℝ) :
     nonlinearSWEFluxY g U =
-      sweVec (U 2) (U 1 * U 2 / U 0) (U 2 ^ 2 / U 0 + (1 / 2) * g * U 0 ^ 2) := rfl
+      sweVec (U 2) (U 1 * U 2 / U 0) (U 2 ^ 2 / U 0 + (1 / 2) * g * U 0 ^ 2) := by rfl
 theorem nonlinearSWESource_def (f : ℝ) (U : Fin 3 → ℝ) :
-    nonlinearSWESource f U = sweVec 0 (f * U 2) (-f * U 1) := rfl
+    nonlinearSWESource f U = sweVec 0 (f * U 2) (-f * U 1) := by rfl
 
 @[simp, grind =] theorem nonlinearSWEState_zero_idx (h u v : ℝ) :
-    nonlinearSWEState h u v 0 = h := rfl
+    nonlinearSWEState h u v 0 = h := by rfl
 @[simp, grind =] theorem nonlinearSWEState_one_idx (h u v : ℝ) :
-    nonlinearSWEState h u v 1 = h * u := rfl
+    nonlinearSWEState h u v 1 = h * u := by rfl
 @[simp, grind =] theorem nonlinearSWEState_two_idx (h u v : ℝ) :
-    nonlinearSWEState h u v 2 = h * v := rfl
+    nonlinearSWEState h u v 2 = h * v := by rfl
 @[simp, grind =] theorem nonlinearSWEFluxX_zero_idx (g : ℝ) (U : Fin 3 → ℝ) :
-    nonlinearSWEFluxX g U 0 = U 1 := rfl
+    nonlinearSWEFluxX g U 0 = U 1 := by rfl
 @[simp, grind =] theorem nonlinearSWEFluxX_one_idx (g : ℝ) (U : Fin 3 → ℝ) :
-    nonlinearSWEFluxX g U 1 = U 1 ^ 2 / U 0 + (1 / 2) * g * U 0 ^ 2 := rfl
+    nonlinearSWEFluxX g U 1 = U 1 ^ 2 / U 0 + (1 / 2) * g * U 0 ^ 2 := by rfl
 @[simp, grind =] theorem nonlinearSWEFluxX_two_idx (g : ℝ) (U : Fin 3 → ℝ) :
-    nonlinearSWEFluxX g U 2 = U 1 * U 2 / U 0 := rfl
+    nonlinearSWEFluxX g U 2 = U 1 * U 2 / U 0 := by rfl
 @[simp, grind =] theorem nonlinearSWEFluxY_zero_idx (g : ℝ) (U : Fin 3 → ℝ) :
-    nonlinearSWEFluxY g U 0 = U 2 := rfl
+    nonlinearSWEFluxY g U 0 = U 2 := by rfl
 @[simp, grind =] theorem nonlinearSWEFluxY_one_idx (g : ℝ) (U : Fin 3 → ℝ) :
-    nonlinearSWEFluxY g U 1 = U 1 * U 2 / U 0 := rfl
+    nonlinearSWEFluxY g U 1 = U 1 * U 2 / U 0 := by rfl
 @[simp, grind =] theorem nonlinearSWEFluxY_two_idx (g : ℝ) (U : Fin 3 → ℝ) :
-    nonlinearSWEFluxY g U 2 = U 2 ^ 2 / U 0 + (1 / 2) * g * U 0 ^ 2 := rfl
+    nonlinearSWEFluxY g U 2 = U 2 ^ 2 / U 0 + (1 / 2) * g * U 0 ^ 2 := by rfl
 @[simp, grind =] theorem nonlinearSWESource_zero_idx (f : ℝ) (U : Fin 3 → ℝ) :
-    nonlinearSWESource f U 0 = 0 := rfl
+    nonlinearSWESource f U 0 = 0 := by rfl
 @[simp, grind =] theorem nonlinearSWESource_one_idx (f : ℝ) (U : Fin 3 → ℝ) :
-    nonlinearSWESource f U 1 = f * U 2 := rfl
+    nonlinearSWESource f U 1 = f * U 2 := by rfl
 @[simp, grind =] theorem nonlinearSWESource_two_idx (f : ℝ) (U : Fin 3 → ℝ) :
-    nonlinearSWESource f U 2 = -f * U 1 := rfl
+    nonlinearSWESource f U 2 = -f * U 1 := by rfl
 
 /-- When $h \ne 0$, evaluating `nonlinearSWEFluxX` on `nonlinearSWEState h u v` recovers
 `nonlinearSWEPrimFluxX`. -/
@@ -613,9 +611,9 @@ def nonlinearSWEJacobianY (g h u v : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![0, 0, 1; -u * v, v, u; g * h - v ^ 2, 0, 2 * v]
 
 theorem nonlinearSWEJacobianX_def (g h u v : ℝ) :
-    nonlinearSWEJacobianX g h u v = !![0, 1, 0; g * h - u ^ 2, 2 * u, 0; -u * v, v, u] := rfl
+    nonlinearSWEJacobianX g h u v = !![0, 1, 0; g * h - u ^ 2, 2 * u, 0; -u * v, v, u] := by rfl
 theorem nonlinearSWEJacobianY_def (g h u v : ℝ) :
-    nonlinearSWEJacobianY g h u v = !![0, 0, 1; -u * v, v, u; g * h - v ^ 2, 0, 2 * v] := rfl
+    nonlinearSWEJacobianY g h u v = !![0, 0, 1; -u * v, v, u; g * h - v ^ 2, 0, 2 * v] := by rfl
 
 private theorem hasFDerivAt_inv_coord0 {U : Fin 3 → ℝ} (hU0 : U 0 ≠ 0) :
     HasFDerivAt (fun V : Fin 3 → ℝ ↦ (V 0)⁻¹)
@@ -786,7 +784,7 @@ theorem isRoot_charpoly_nonlinearSWEJacobianY_iff {g h : ℝ} (hgh : 0 ≤ g * h
 noncomputable def nonlinearSWEMaxWaveSpeed (g h w : ℝ) : ℝ := |w| + Real.sqrt (g * h)
 
 theorem nonlinearSWEMaxWaveSpeed_def (g h w : ℝ) :
-    nonlinearSWEMaxWaveSpeed g h w = |w| + Real.sqrt (g * h) := rfl
+    nonlinearSWEMaxWaveSpeed g h w = |w| + Real.sqrt (g * h) := by rfl
 
 @[simp]
 theorem nonlinearSWEMaxWaveSpeed_nonneg (g h w : ℝ) : 0 ≤ nonlinearSWEMaxWaveSpeed g h w :=

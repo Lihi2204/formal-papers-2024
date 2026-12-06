@@ -39,8 +39,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 # Fixed-Center Causal Attention Dynamics: Analytic Foundations
 
 Analytic foundations, interaction-potential estimates, circular wrapping, and isolated 1D
-critical points for causal attention dynamics with frozen tokens (`Theorem \ref{thm:fixed_centers}`
-and `Remark \ref{rem:interaction}`) from Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`).
+critical points for causal attention dynamics with frozen tokens (Theorem 5.1 and Remark 2)
+from Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ and `Remark \ref{rem:interaction}`) from Karagodin, Polyanskiy, and Rigollet (`a
   distance identity.
 - `Papers.«arxiv-2411.04990».fixedCentersE_isolated_critPts`: isolatedness of 1D critical points.
 
-## Source correspondence & errata
+## Source correspondence
 
 Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`), lines
 721–746, 781–794, and 1681–1752. Note that `fixedCentersE` includes the $-\beta^{-1}$ scaling
@@ -386,7 +386,7 @@ private lemma cos_lt_taylor4_pos {x : ℝ} (hx : 0 < x) :
 private lemma quad_cos_tauStar_eq {β : ℝ} (hβ : 0 < β) :
     β * Real.cos (tauStar β) ^ 2 + Real.cos (tauStar β) - β = 0 := by
   have hsq : Real.sqrt (β ^ 2 * 4 + 1) ^ 2 = β ^ 2 * 4 + 1 := Real.sq_sqrt (by positivity)
-  rw [cos_tauStar]; field_simp [hβ.ne']; nlinarith [hsq]
+  rw [cos_tauStar hβ.ne']; field_simp [hβ.ne']; nlinarith [hsq]
 
 /-- Generalization of `tauStar_lt_inv_sqrt` to all `β > 4 / π ^ 2`. -/
 theorem tauStar_lt_inv_sqrt_of_four_div_pi_sq {β : ℝ} (hβ : 4 / Real.pi ^ 2 < β) :
@@ -406,7 +406,7 @@ theorem tauStar_lt_inv_sqrt_of_four_div_pi_sq {β : ℝ} (hβ : 4 / Real.pi ^ 2 
   have hz_four : z ^ 4 = (β ^ 2)⁻¹ := by rw [show z ^ 4 = (z ^ 2) ^ 2 by ring, hz_sq, ← inv_pow]
   have hcos_z : Real.cos z < 1 - z ^ 2 / 2 + z ^ 4 / 24 := cos_lt_taylor4_pos hz_pos
   have hcos_lt : Real.cos z < Real.cos (tauStar β) := by
-    rw [cos_tauStar]
+    rw [cos_tauStar hβ_pos.ne']
     have hpoly : 2 * β * (1 - z ^ 2 / 2 + z ^ 4 / 24) = 2 * β - 1 + (12 * β)⁻¹ := by
       rw [hz_sq, hz_four]; field_simp [hβ_pos.ne']; ring
     have hβ_lb : (2 / 5 : ℝ) < β := by
@@ -740,7 +740,7 @@ theorem interactionH_sub_mul_interactionG_ge_tauStar {β b : ℝ} (hβ : 0 < β)
       div_pos (by linarith [Real.lt_sqrt_of_sq_lt (by nlinarith : (3 : ℝ) ^ 2 < 4 * β ^ 2 + 5)])
         (by linarith)
     have hu_inf_lt_u_tau : u_inf < Real.cos (tauStar β) := by
-      rw [cos_tauStar, div_lt_div_iff_of_pos_right (by linarith)]
+      rw [cos_tauStar hβ.ne', div_lt_div_iff_of_pos_right (by linarith)]
       have hsq : Real.sqrt (4 * β ^ 2 + 1) ^ 2 = 4 * β ^ 2 + 1 := Real.sq_sqrt (by positivity)
       have hs1 : 0 < Real.sqrt (4 * β ^ 2 + 1) := Real.sqrt_pos.mpr (by positivity)
       have h4 : 4 * β ^ 2 + 5 < (2 + Real.sqrt (4 * β ^ 2 + 1)) ^ 2 := by nlinarith
@@ -980,7 +980,7 @@ theorem interactionH_cluster_lower_bound {ι : Type*} {β x_eps b a₁ : ℝ} (h
       rw [interactionH_zero, sub_zero, sub_zero, eq_div_iff ha_pos.ne'] at hξ_eq
       have hg_gt := (strictAntiOn_interactionG_Icc_tauStar hβ).antitoneOn
         ⟨hξ.1.le, (hξ.2.trans ha_lt_tau).le⟩ ⟨ha_pos.le, ha_lt_tau.le⟩ hξ.2.le
-      nlinarith [show deriv (interactionH β) ξ = interactionG β ξ from rfl]
+      nlinarith [(interactionG_def β ξ).symm]
     have hsum_h : (S_pos.card : ℝ) * interactionH β a ≤ ∑ j ∈ S_pos, interactionH β (b - δ j) := by
       calc
         (S_pos.card : ℝ) * interactionH β a
@@ -1066,7 +1066,7 @@ theorem polarSphere2D_eq_iff_wrapAngle_zero (α γ : ℝ) :
       le_antisymm ((norm_sub_le_sphericalDist_one _ _).trans_eq hd) (norm_nonneg _)
     exact Subtype.ext (sub_eq_zero.mp (norm_eq_zero.mp hn))
 
-/-- **Isolated 1D critical points (`Lemma \ref{lemma:convergence}` hypothesis 1)**: for `β > 0`,
+/-- **Isolated 1D critical points (Lemma 3 hypothesis 1)**: for `β > 0`,
 nonnegative weights `a j`, and at least one `0 < a j₀`, critical points of
 `s ↦ fixedCentersE β θ a k (Function.update φ k s)` are isolated. -/
 theorem fixedCentersE_isolated_critPts {m n : ℕ} {β : ℝ} (hβ : 0 < β) (θ : Fin m → ℝ)

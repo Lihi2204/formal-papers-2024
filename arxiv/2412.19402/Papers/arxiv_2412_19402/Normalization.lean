@@ -16,9 +16,9 @@ public import PaperLib.Analysis.DiscreteHarmonic.Muckenhoupt
 public import PaperLib.Analysis.DiscreteHarmonic.SymmCube
 public import PaperLib.Analysis.DiscreteHarmonic.TwoWeightMuckenhoupt
 public import Papers.arxiv_2412_19402.ApplicationsContinuous
-public import Papers.arxiv_2412_19402.Preliminaries
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Papers.arxiv_2412_19402.Preliminaries
 
 /-!
 # Exponential Integrability, Normalization, and Non-Vacuity (`arXiv:2412.19402`, Section 4)
@@ -252,13 +252,13 @@ theorem theorem_4_5_literal_false
 
 /-- **Theorem 4.5 (Local Exponential Integrability for $\omega \in \mathcal{A}(p, \infty)$,
 Repaired Form)** (`main.tex:770-811`): for $0 < \alpha < 1$, $p = 1/\alpha$,
-$p' = p / (p - 1)$, $\delta > 0$, $q > \max(p, p')$,
-$\omega \in \mathcal{A}(p, \infty)(\mathbb{Z})$, and $\delta_0 := \delta + 4^{1/p'}$, there exists
+$p' = p / (p - 1)$, $\delta > 0$, $q > \max(p, p')$, and
+$\omega \in \mathcal{A}(p, \infty)(\mathbb{Z})$, there exists
 $C > 0$ (depending on $\alpha, \delta, q, \omega$, independent of $m, N \ge 1$, and $x$) such that
 for every symmetric interval $S_{m, N}$ ($N \ge 1$) and every sequence $x$ supported in $S_{m, N}$
 satisfying $\|x\|_{\ell^p_{\omega^p}} \le \min_{k \in S_{m, N}} \omega(k)$, both the
 baseline-subtracted exponential sum over $S_{m, N}$ and the unsubtracted superlevel sum over
-$\{k \in S_{m, N} : \delta_0 < |I_\alpha x(k)|\}$ are bounded by
+$\{k \in S_{m, N} : \delta < |I_\alpha x(k)|\}$ are bounded by
 $C N \|x\|_{\ell^p_{\omega^p}}^q$. -/
 theorem theorem_4_5_repair
     {α p δ q : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hp : p = 1 / α)
@@ -269,13 +269,13 @@ theorem theorem_4_5_repair
       (∀ j ∈ discreteSymmInterval m N,
         (∑ i ∈ discreteSymmInterval m N, |x i| ^ p * (ω i) ^ p) ^ (1 / p) ≤ ω j) →
       (∑ k ∈ discreteSymmInterval m N,
-        (Real.exp ((1 / 2) * (max (|discreteIntRieszPotential α x k| -
-          (δ + (4 : ℝ) ^ (1 / (p / (p - 1))))) 0) ^ (p / (p - 1))) - 1) * (ω k) ^ q) ≤
+        (Real.exp ((1 / 2) * (max (|discreteIntRieszPotential α x k| - δ) 0) ^ (p / (p - 1))) - 1) *
+          (ω k) ^ q) ≤
         C * (N : ℝ) * (∑ i ∈ discreteSymmInterval m N, |x i| ^ p * (ω i) ^ p) ^ (q / p) ∧
       (∑ k ∈ (discreteSymmInterval m N).filter (fun k ↦
-          δ + (4 : ℝ) ^ (1 / (p / (p - 1))) < |discreteIntRieszPotential α x k|),
-        Real.exp ((1 / 2) * |(|discreteIntRieszPotential α x k| -
-          (δ + (4 : ℝ) ^ (1 / (p / (p - 1)))))| ^ (p / (p - 1))) * (ω k) ^ q) ≤
+          δ < |discreteIntRieszPotential α x k|),
+        Real.exp ((1 / 2) * |(|discreteIntRieszPotential α x k| - δ)| ^ (p / (p - 1))) *
+          (ω k) ^ q) ≤
         C * (N : ℝ) * (∑ i ∈ discreteSymmInterval m N, |x i| ^ p * (ω i) ^ p) ^ (q / p) := by
   have hp_gt1 : 1 < p := by rw [hp]; exact one_lt_one_div hα0 hα1
   have hp0 : 0 < p := zero_lt_one.trans hp_gt1
@@ -301,8 +301,7 @@ theorem theorem_4_5_repair
     have : 0 < 1 - (2 : ℝ) ^ (-ε) :=
       sub_pos.mpr (Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (neg_lt_zero.mpr hε0))
     dsimp [C_α]; positivity
-  let δ₀ : ℝ := δ + (4 : ℝ) ^ (1 / p')
-  let C_tot : ℝ := 2 * δ ^ (-q) * C_α ^ q * CM ^ q + 1
+  let C_tot : ℝ := Real.exp 2 * 2 * δ ^ (-q) * C_α ^ q * CM ^ q + 1
   refine ⟨C_tot, by positivity, fun m {N} hN x hx_supp hx_small ↦ ?_⟩
   let S : Finset ℤ := discreteSymmInterval m N
   have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
@@ -331,12 +330,18 @@ theorem theorem_4_5_repair
     exact (hsumm_M.sum_le_tsum S fun k _ ↦ mul_nonneg
       (Real.rpow_nonneg (discreteIntFractionalMaximal_nonneg (α - ε) x k) _)
       (Real.rpow_nonneg (hω.nonneg k) _)).trans hpow
-  have hpt_exp : ∀ k ∈ S,
-      Real.exp ((1 / 2) * (max (|discreteIntRieszPotential α x k| - δ₀) 0) ^ p') ≤
-        max 1 (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q *
-          (discreteIntFractionalMaximal (α - ε) x k) ^ q) := fun k hkS ↦ by
+  have hpt_bound : ∀ k ∈ S,
+      (Real.exp ((1 / 2) * (max (|discreteIntRieszPotential α x k| - δ) 0) ^ p') - 1 ≤
+        Real.exp 2 * (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q *
+          (discreteIntFractionalMaximal (α - ε) x k) ^ q)) ∧
+      (δ < |discreteIntRieszPotential α x k| →
+        Real.exp ((1 / 2) * |(|discreteIntRieszPotential α x k| - δ)| ^ p') ≤
+          Real.exp 2 * (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q *
+            (discreteIntFractionalMaximal (α - ε) x k) ^ q)) := fun k hkS ↦ by
     set Mk : ℝ := discreteIntFractionalMaximal (α - ε) x k
     have hMk_nn : 0 ≤ Mk := discreteIntFractionalMaximal_nonneg (α - ε) x k
+    let arg : ℝ := 2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * Mk ^ q
+    have harg_nn : 0 ≤ arg := by positivity
     let R : ℝ := if 0 < Mk then min ((δ / (C_α * Mk)) ^ q) (2 * (N : ℝ)) else 2 * (N : ℝ)
     have hR_pos : 0 < R := by
       dsimp [R]; split_ifs with hMk0
@@ -373,177 +378,182 @@ theorem theorem_4_5_repair
       · push Not at hMk0
         rw [le_antisymm hMk0 hMk_nn, mul_zero]
         exact hδ.le
-    have hI_out_le : ∑ i ∈ S_out, |x i| / ((k - i).natAbs : ℝ) ^ (1 - α) ≤
-        (4 + 2 * max 0 (Real.log (2 * (N : ℝ) / R))) ^ (1 / p') := by
-      have hhol := Real.inner_le_Lp_mul_Lq S_out
-        (f := fun i ↦ |x i|) (g := fun i ↦ ((k - i).natAbs : ℝ) ^ (-(1 - α)))
-        (Real.holderConjugate_iff.mpr ⟨hp_gt1, by simpa only [one_div] using hp_conj⟩)
-      simp only [abs_abs, abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)] at hhol
-      have hsum_out_eq : ∑ i ∈ S_out, |x i| / ((k - i).natAbs : ℝ) ^ (1 - α) =
-          ∑ i ∈ S_out, |x i| * ((k - i).natAbs : ℝ) ^ (-(1 - α)) :=
-        Finset.sum_congr rfl fun i _ ↦ by
-          rw [Real.rpow_neg (Nat.cast_nonneg _), div_eq_mul_inv]
-      have h1_le : (∑ i ∈ S_out, |x i| ^ p) ^ (1 / p) ≤ 1 := by
-        obtain ⟨j₀, hj₀S, hj₀_eq⟩ := Finset.exists_mem_eq_inf' (discreteSymmInterval_nonempty m N) ω
-        have hS_le : ∑ i ∈ S, |x i| ^ p ≤ (ω j₀) ^ (-p) * ∑ i ∈ S, |x i| ^ p * (ω i) ^ p := by
-          rw [Finset.mul_sum]; refine Finset.sum_le_sum fun i hiS ↦ ?_
-          have hrp : (ω j₀) ^ p ≤ (ω i) ^ p :=
-            Real.rpow_le_rpow (hω.nonneg j₀) (hj₀_eq.symm.trans_le (Finset.inf'_le ω hiS)) hp0.le
-          have hne : ((ω j₀) ^ p) ≠ 0 := (Real.rpow_pos_of_pos (hω.pos j₀) p).ne'
-          calc |x i| ^ p = (ω j₀) ^ (-p) * (|x i| ^ p * (ω j₀) ^ p) := by
-                rw [Real.rpow_neg (hω.nonneg j₀)]; field_simp [hne]
-            _ ≤ (ω j₀) ^ (-p) * (|x i| ^ p * (ω i) ^ p) :=
-                mul_le_mul_of_nonneg_left
-                  (mul_le_mul_of_nonneg_left hrp (Real.rpow_nonneg (abs_nonneg _) _))
-                  (Real.rpow_nonneg (hω.nonneg j₀) _)
-        have hsum_nn1 : 0 ≤ ∑ i ∈ S_out, |x i| ^ p :=
-          Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (abs_nonneg _) _
-        have hsum_le := (Finset.sum_le_sum_of_subset_of_nonneg
-          ((Finset.filter_subset (fun i ↦ ¬((k - i).natAbs ≤ Nat.floor R))
-            (S.erase k)).trans (Finset.erase_subset _ _))
-          fun _ _ _ ↦ Real.rpow_nonneg (abs_nonneg _) _).trans hS_le
-        have hsum_S_nn : 0 ≤ ∑ i ∈ S, |x i| ^ p * (ω i) ^ p :=
-          Finset.sum_nonneg fun i _ ↦ mul_nonneg
-            (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (hω.nonneg i) _)
-        have hrpow := Real.rpow_le_rpow hsum_nn1 hsum_le (one_div_nonneg.mpr hp0.le)
-        rw [Real.mul_rpow (Real.rpow_nonneg (hω.nonneg j₀) _) hsum_S_nn,
-          ← Real.rpow_mul (hω.nonneg j₀), neg_mul, mul_one_div_cancel hp0.ne',
-          Real.rpow_neg_one] at hrpow
-        exact (hrpow.trans (mul_le_mul_of_nonneg_left (hx_small j₀ hj₀S)
-          (inv_nonneg.mpr (hω.nonneg j₀)))).trans_eq (inv_mul_cancel₀ (hω.pos j₀).ne')
-      have h2_le : ∑ i ∈ S_out, (((k - i).natAbs : ℝ) ^ (-(1 - α))) ^ p' ≤
-          4 + 2 * max 0 (Real.log (2 * (N : ℝ) / R)) := by
-        have hterm_eq : ∀ i ∈ S_out,
-            (((k - i).natAbs : ℝ) ^ (-(1 - α))) ^ p' = ((k - i).natAbs : ℝ)⁻¹ := fun i hi ↦ by
-          have hpos : 0 < ((k - i).natAbs : ℝ) := Nat.cast_pos.mpr
-            (Int.natAbs_pos.mpr (sub_ne_zero.mpr (Ne.symm (Finset.mem_erase.mp
-              (Finset.mem_filter.mp hi).1).1)))
-          have hexp : -(1 - α) * p' = -1 := by
-            rw [show 1 - α = 1 / p' from h1p'_eq.symm]
-            field_simp [hp'_pos.ne']
-          rw [← Real.rpow_mul hpos.le, hexp, Real.rpow_neg_one]
-        rw [Finset.sum_congr rfl hterm_eq]
-        let D : Finset ℕ := Finset.Ioc (Nat.floor R) (2 * N)
-        let box : Finset ℤ := D.biUnion (fun d ↦ ({k - (d : ℤ), k + (d : ℤ)} : Finset ℤ))
-        have hsub_box : S_out ⊆ box := fun i hi ↦ by
-          have hmem := Finset.mem_filter.mp hi
-          have hgt := Nat.lt_of_not_ge hmem.2
-          have := mem_symm_iff_natAbs'.mp hkS
-          have := mem_symm_iff_natAbs'.mp (Finset.mem_erase.mp hmem.1).2
-          refine Finset.mem_biUnion.mpr ⟨(k - i).natAbs, Finset.mem_Ioc.mpr ⟨hgt, by omega⟩, ?_⟩
-          simp only [Finset.mem_insert, Finset.mem_singleton]
-          rcases Int.natAbs_eq (k - i) with h | h <;> [left; right] <;> linarith
-        have hbox_le : ∑ i ∈ box, ((k - i).natAbs : ℝ)⁻¹ ≤ 2 * ∑ d ∈ D, (d : ℝ)⁻¹ :=
-          ((sum_biUnion_le_of_nonneg' D _ fun _ ↦ by positivity).trans
-            (Finset.sum_le_sum fun d _ ↦ by
-              have ha1 : (k - (k - (d : ℤ))).natAbs = d := by
-                rw [show k - (k - (d : ℤ)) = (d : ℤ) by ring, Int.natAbs_natCast]
-              have ha2 : (k - (k + (d : ℤ))).natAbs = d := by
-                rw [show k - (k + (d : ℤ)) = -(d : ℤ) by ring, Int.natAbs_neg, Int.natAbs_natCast]
-              by_cases hpair : k - (d : ℤ) = k + (d : ℤ)
-              · simp only [hpair, Finset.pair_eq_singleton, Finset.sum_singleton, ha2]
-                linarith [show (0 : ℝ) ≤ (d : ℝ)⁻¹ by positivity]
-              · rw [Finset.sum_pair hpair, ha1, ha2]; linarith)).trans_eq
-            (Finset.mul_sum _ _ _).symm
-        have hlog_ioc := sum_Ioc_inv_le_log hR_pos (2 * N)
-        push_cast at hlog_ioc
-        have hbox_log : 2 * ∑ d ∈ D, (d : ℝ)⁻¹ ≤ 4 + 2 * max 0 (Real.log (2 * (N : ℝ) / R)) := by
-          linarith
-        exact ((Finset.sum_le_sum_of_subset_of_nonneg hsub_box fun _ _ _ ↦ by positivity).trans
-          hbox_le).trans hbox_log
-      rw [hsum_out_eq]
-      have hsum_nn2 : 0 ≤ ∑ i ∈ S_out, (((k - i).natAbs : ℝ) ^ (-(1 - α))) ^ p' :=
-        Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) _
-      exact (hhol.trans (mul_le_mul h1_le
-        (Real.rpow_le_rpow hsum_nn2 h2_le (one_div_nonneg.mpr hp'_pos.le))
-        (Real.rpow_nonneg hsum_nn2 _) zero_le_one)).trans_eq (one_mul _)
-    have hlog_R_le : 2 * max 0 (Real.log (2 * (N : ℝ) / R)) ≤
-        2 * max 0 (Real.log (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * Mk ^ q)) := by
-      have hdiv_le : 2 * (N : ℝ) / R ≤ max 1 (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * Mk ^ q) := by
-        dsimp [R]; split_ifs with hMk0
-        · rcases le_total ((δ / (C_α * Mk)) ^ q) (2 * (N : ℝ)) with hmin | hmin
-          · have heq : 2 * (N : ℝ) / (δ / (C_α * Mk)) ^ q =
-                2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * Mk ^ q := by
-              rw [Real.div_rpow hδ.le (by positivity), Real.mul_rpow hC_α_pos.le hMk_nn,
-                Real.rpow_neg hδ.le]
-              field_simp [(Real.rpow_pos_of_pos hδ q).ne',
-                (Real.rpow_pos_of_pos hC_α_pos q).ne', (Real.rpow_pos_of_pos hMk0 q).ne']
-            rw [min_eq_left hmin, heq]
-            exact le_max_right _ _
-          · rw [min_eq_right hmin, div_self (by positivity)]; exact le_max_left _ _
-        · rw [div_self (by positivity)]; exact le_max_left _ _
-      have hlog1 := (Real.log_le_log_iff (div_pos (by positivity) hR_pos)
-        (zero_lt_one.trans_le (le_max_left 1 _))).mpr hdiv_le
-      rw [log_max_one_eq_max_zero' (by positivity)] at hlog1
-      have hmax0 : 0 ≤ max 0 (Real.log (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * Mk ^ q)) :=
-        le_max_left _ _
-      linarith [max_le hmax0 hlog1]
-    have hrpow_subadd : (4 + 2 * max 0 (Real.log (2 * (N : ℝ) / R))) ^ (1 / p') ≤
-        (4 : ℝ) ^ (1 / p') +
-          (2 * max 0 (Real.log (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * Mk ^ q))) ^ (1 / p') :=
-      (Real.rpow_le_rpow (by positivity) (by linarith) (one_div_nonneg.mpr hp'_pos.le)).trans
-        (Real.rpow_add_le_add_rpow zero_le_four (by positivity)
-          (one_div_nonneg.mpr hp'_pos.le) (by linarith))
-    have hdiff_le : max (|discreteIntRieszPotential α x k| - δ₀) 0 ≤
-        (2 * max 0 (Real.log (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * Mk ^ q))) ^ (1 / p') :=
-      max_le (by dsimp [δ₀]; linarith [hI_split, hI_in_le, hI_out_le, hrpow_subadd]) (by positivity)
-    have hp_bound := Real.rpow_le_rpow (le_max_right _ _) hdiff_le hp'_pos.le
-    rw [← Real.rpow_mul (by positivity), one_div_mul_cancel hp'_pos.ne',
-      Real.rpow_one] at hp_bound
-    refine (Real.exp_le_exp.mpr (by
-      linarith : (1 / 2) * (max (|discreteIntRieszPotential α x k| - δ₀) 0) ^ p' ≤
-        max 0 (Real.log (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * Mk ^ q)))).trans ?_
-    set arg : ℝ := 2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * Mk ^ q
-    rcases eq_or_lt_of_le (by positivity : 0 ≤ arg) with harg0 | harg_pos
-    · rw [← harg0, Real.log_zero, max_self, Real.exp_zero]; exact le_max_left _ _
-    · by_cases hlog_pos : 0 ≤ Real.log arg
-      · rw [max_eq_right hlog_pos, Real.exp_log harg_pos]; exact le_max_right _ _
-      · push Not at hlog_pos; rw [max_eq_left hlog_pos.le, Real.exp_zero]; exact le_max_left _ _
+    have h_case_full (hR_eq : R = 2 * (N : ℝ)) :
+        |discreteIntRieszPotential α x k| ≤ δ := by
+      have hfloor_eq : Nat.floor R = 2 * N := by
+        rw [hR_eq, show (2 * (N : ℝ)) = ((2 * N : ℕ) : ℝ) by push_cast; ring, Nat.floor_natCast]
+      have hSout_empty : S_out = ∅ := by
+        rw [Finset.filter_eq_empty_iff]
+        intro i hi
+        rw [not_not, hfloor_eq]
+        have hk_abs := mem_symm_iff_natAbs'.mp hkS
+        have hi_abs := mem_symm_iff_natAbs'.mp (Finset.mem_erase.mp hi).2
+        omega
+      rw [hSout_empty, Finset.sum_empty, add_zero] at hI_split
+      exact hI_split.trans hI_in_le
+    by_cases hR_full : R = 2 * (N : ℝ)
+    · have hI_le_δ := h_case_full hR_full
+      have hmax0 : max (|discreteIntRieszPotential α x k| - δ) 0 = 0 :=
+        max_eq_right (sub_nonpos.mpr hI_le_δ)
+      refine ⟨?_, fun hlt ↦ absurd hI_le_δ (not_le.mpr hlt)⟩
+      rw [hmax0, Real.zero_rpow hp'_pos.ne', mul_zero, Real.exp_zero, sub_self]
+      exact mul_nonneg (Real.exp_pos 2).le harg_nn
+    · have hMk0 : 0 < Mk := by
+        by_contra hMk_le
+        apply hR_full
+        dsimp [R]
+        simp [hMk_le]
+      have hmin_lt : (δ / (C_α * Mk)) ^ q < 2 * (N : ℝ) := by
+        by_contra hge
+        push Not at hge
+        apply hR_full
+        dsimp [R]
+        simp only [hMk0, ↓reduceIte, min_eq_right hge]
+      have hR_eq : R = (δ / (C_α * Mk)) ^ q := by
+        dsimp [R]; simp only [hMk0, ↓reduceIte, min_eq_left hmin_lt.le]
+      have hdiv_eq : 2 * (N : ℝ) / R = arg := by
+        rw [hR_eq, Real.div_rpow hδ.le (by positivity), Real.mul_rpow hC_α_pos.le hMk_nn]
+        dsimp [arg]
+        rw [Real.rpow_neg hδ.le]
+        field_simp [(Real.rpow_pos_of_pos hδ q).ne',
+          (Real.rpow_pos_of_pos hC_α_pos q).ne', (Real.rpow_pos_of_pos hMk0 q).ne']
+      have harg_gt1 : 1 < arg := by
+        rw [← hdiv_eq, one_lt_div hR_pos, hR_eq]
+        exact hmin_lt
+      have hlog_pos : 0 < Real.log arg := Real.log_pos harg_gt1
+      have hI_out_le : ∑ i ∈ S_out, |x i| / ((k - i).natAbs : ℝ) ^ (1 - α) ≤
+          (4 + 2 * Real.log arg) ^ (1 / p') := by
+        have hhol := Real.inner_le_Lp_mul_Lq S_out
+          (f := fun i ↦ |x i|) (g := fun i ↦ ((k - i).natAbs : ℝ) ^ (-(1 - α)))
+          (Real.holderConjugate_iff.mpr ⟨hp_gt1, by simpa only [one_div] using hp_conj⟩)
+        simp only [abs_abs, abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)] at hhol
+        have hsum_out_eq : ∑ i ∈ S_out, |x i| / ((k - i).natAbs : ℝ) ^ (1 - α) =
+            ∑ i ∈ S_out, |x i| * ((k - i).natAbs : ℝ) ^ (-(1 - α)) :=
+          Finset.sum_congr rfl fun i _ ↦ by
+            rw [Real.rpow_neg (Nat.cast_nonneg _), div_eq_mul_inv]
+        have h1_le : (∑ i ∈ S_out, |x i| ^ p) ^ (1 / p) ≤ 1 := by
+          obtain ⟨j₀, hj₀S, hj₀_eq⟩ :=
+            Finset.exists_mem_eq_inf' (discreteSymmInterval_nonempty m N) ω
+          have hS_le : ∑ i ∈ S, |x i| ^ p ≤ (ω j₀) ^ (-p) * ∑ i ∈ S, |x i| ^ p * (ω i) ^ p := by
+            rw [Finset.mul_sum]; refine Finset.sum_le_sum fun i hiS ↦ ?_
+            have hrp : (ω j₀) ^ p ≤ (ω i) ^ p :=
+              Real.rpow_le_rpow (hω.nonneg j₀) (hj₀_eq.symm.trans_le (Finset.inf'_le ω hiS)) hp0.le
+            have hne : ((ω j₀) ^ p) ≠ 0 := (Real.rpow_pos_of_pos (hω.pos j₀) p).ne'
+            calc |x i| ^ p = (ω j₀) ^ (-p) * (|x i| ^ p * (ω j₀) ^ p) := by
+                  rw [Real.rpow_neg (hω.nonneg j₀)]; field_simp [hne]
+              _ ≤ (ω j₀) ^ (-p) * (|x i| ^ p * (ω i) ^ p) :=
+                  mul_le_mul_of_nonneg_left
+                    (mul_le_mul_of_nonneg_left hrp (Real.rpow_nonneg (abs_nonneg _) _))
+                    (Real.rpow_nonneg (hω.nonneg j₀) _)
+          have hsum_nn1 : 0 ≤ ∑ i ∈ S_out, |x i| ^ p :=
+            Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (abs_nonneg _) _
+          have hsum_le := (Finset.sum_le_sum_of_subset_of_nonneg
+            ((Finset.filter_subset (fun i ↦ ¬((k - i).natAbs ≤ Nat.floor R))
+              (S.erase k)).trans (Finset.erase_subset _ _))
+            fun _ _ _ ↦ Real.rpow_nonneg (abs_nonneg _) _).trans hS_le
+          have hsum_S_nn : 0 ≤ ∑ i ∈ S, |x i| ^ p * (ω i) ^ p :=
+            Finset.sum_nonneg fun i _ ↦ mul_nonneg
+              (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (hω.nonneg i) _)
+          have hrpow := Real.rpow_le_rpow hsum_nn1 hsum_le (one_div_nonneg.mpr hp0.le)
+          rw [Real.mul_rpow (Real.rpow_nonneg (hω.nonneg j₀) _) hsum_S_nn,
+            ← Real.rpow_mul (hω.nonneg j₀), neg_mul, mul_one_div_cancel hp0.ne',
+            Real.rpow_neg_one] at hrpow
+          exact (hrpow.trans (mul_le_mul_of_nonneg_left (hx_small j₀ hj₀S)
+            (inv_nonneg.mpr (hω.nonneg j₀)))).trans_eq (inv_mul_cancel₀ (hω.pos j₀).ne')
+        have h2_le : ∑ i ∈ S_out, (((k - i).natAbs : ℝ) ^ (-(1 - α))) ^ p' ≤
+            4 + 2 * Real.log arg := by
+          have hterm_eq : ∀ i ∈ S_out,
+              (((k - i).natAbs : ℝ) ^ (-(1 - α))) ^ p' = ((k - i).natAbs : ℝ)⁻¹ := fun i hi ↦ by
+            have hpos : 0 < ((k - i).natAbs : ℝ) := Nat.cast_pos.mpr
+              (Int.natAbs_pos.mpr (sub_ne_zero.mpr (Ne.symm (Finset.mem_erase.mp
+                (Finset.mem_filter.mp hi).1).1)))
+            have hexp : -(1 - α) * p' = -1 := by
+              rw [show 1 - α = 1 / p' from h1p'_eq.symm]
+              field_simp [hp'_pos.ne']
+            rw [← Real.rpow_mul hpos.le, hexp, Real.rpow_neg_one]
+          rw [Finset.sum_congr rfl hterm_eq]
+          let D : Finset ℕ := Finset.Ioc (Nat.floor R) (2 * N)
+          let box : Finset ℤ := D.biUnion (fun d ↦ ({k - (d : ℤ), k + (d : ℤ)} : Finset ℤ))
+          have hsub_box : S_out ⊆ box := fun i hi ↦ by
+            have hmem := Finset.mem_filter.mp hi
+            have hgt := Nat.lt_of_not_ge hmem.2
+            have := mem_symm_iff_natAbs'.mp hkS
+            have := mem_symm_iff_natAbs'.mp (Finset.mem_erase.mp hmem.1).2
+            refine Finset.mem_biUnion.mpr ⟨(k - i).natAbs, Finset.mem_Ioc.mpr ⟨hgt, by omega⟩, ?_⟩
+            simp only [Finset.mem_insert, Finset.mem_singleton]
+            rcases Int.natAbs_eq (k - i) with h | h <;> [left; right] <;> linarith
+          have hbox_le : ∑ i ∈ box, ((k - i).natAbs : ℝ)⁻¹ ≤ 2 * ∑ d ∈ D, (d : ℝ)⁻¹ :=
+            ((sum_biUnion_le_of_nonneg' D _ fun _ ↦ by positivity).trans
+              (Finset.sum_le_sum fun d _ ↦ by
+                have ha1 : (k - (k - (d : ℤ))).natAbs = d := by
+                  rw [show k - (k - (d : ℤ)) = (d : ℤ) by ring, Int.natAbs_natCast]
+                have ha2 : (k - (k + (d : ℤ))).natAbs = d := by
+                  rw [show k - (k + (d : ℤ)) = -(d : ℤ) by ring, Int.natAbs_neg, Int.natAbs_natCast]
+                by_cases hpair : k - (d : ℤ) = k + (d : ℤ)
+                · simp only [hpair, Finset.pair_eq_singleton, Finset.sum_singleton, ha2]
+                  linarith [show (0 : ℝ) ≤ (d : ℝ)⁻¹ by positivity]
+                · rw [Finset.sum_pair hpair, ha1, ha2]; linarith)).trans_eq
+              (Finset.mul_sum _ _ _).symm
+          have hlog_ioc := sum_Ioc_inv_le_log hR_pos (2 * N)
+          push_cast at hlog_ioc
+          rw [hdiv_eq, max_eq_right hlog_pos.le] at hlog_ioc
+          exact ((Finset.sum_le_sum_of_subset_of_nonneg hsub_box fun _ _ _ ↦ by positivity).trans
+            hbox_le).trans (by linarith)
+        rw [hsum_out_eq]
+        have hsum_nn2 : 0 ≤ ∑ i ∈ S_out, (((k - i).natAbs : ℝ) ^ (-(1 - α))) ^ p' :=
+          Finset.sum_nonneg fun _ _ ↦ Real.rpow_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _) _
+        exact (hhol.trans (mul_le_mul h1_le
+          (Real.rpow_le_rpow hsum_nn2 h2_le (one_div_nonneg.mpr hp'_pos.le))
+          (Real.rpow_nonneg hsum_nn2 _) zero_le_one)).trans_eq (one_mul _)
+      have hdiff_le : max (|discreteIntRieszPotential α x k| - δ) 0 ≤
+          (4 + 2 * Real.log arg) ^ (1 / p') :=
+        max_le (by linarith [hI_split, hI_in_le, hI_out_le]) (by positivity)
+      have hp_bound := Real.rpow_le_rpow (le_max_right _ _) hdiff_le hp'_pos.le
+      rw [← Real.rpow_mul (by positivity), one_div_mul_cancel hp'_pos.ne',
+        Real.rpow_one] at hp_bound
+      have hexp_le : Real.exp ((1 / 2) * (max (|discreteIntRieszPotential α x k| - δ) 0) ^ p') ≤
+          Real.exp 2 * arg := by
+        refine (Real.exp_le_exp.mpr (by
+          linarith : (1 / 2) * (max (|discreteIntRieszPotential α x k| - δ) 0) ^ p' ≤
+            2 + Real.log arg)).trans ?_
+        rw [Real.exp_add, Real.exp_log (zero_lt_one.trans harg_gt1)]
+      refine ⟨by linarith, fun hlt ↦ ?_⟩
+      have hdiff_pos : 0 < |discreteIntRieszPotential α x k| - δ := sub_pos.mpr hlt
+      rwa [abs_of_pos hdiff_pos, ← max_eq_left hdiff_pos.le]
   have hRHS_nn : 0 ≤ (∑ i ∈ S, |x i| ^ p * (ω i) ^ p) ^ (q / p) := Real.rpow_nonneg
     (Finset.sum_nonneg fun i _ ↦
       mul_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (hω.nonneg i) _)) _
   have hsum_base : ∑ k ∈ S,
-      (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q *
-        (discreteIntFractionalMaximal (α - ε) x k) ^ q) * (ω k) ^ q ≤
+      (Real.exp 2 * (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q *
+        (discreteIntFractionalMaximal (α - ε) x k) ^ q)) * (ω k) ^ q ≤
       C_tot * (N : ℝ) * (∑ i ∈ S, |x i| ^ p * (ω i) ^ p) ^ (q / p) := calc
-    ∑ k ∈ S, (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q *
-        (discreteIntFractionalMaximal (α - ε) x k) ^ q) * (ω k) ^ q
-        = (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q) *
+    ∑ k ∈ S, (Real.exp 2 * (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q *
+        (discreteIntFractionalMaximal (α - ε) x k) ^ q)) * (ω k) ^ q
+        = (Real.exp 2 * 2 * (N : ℝ) * δ ^ (-q) * C_α ^ q) *
             ∑ k ∈ S, (discreteIntFractionalMaximal (α - ε) x k) ^ q * (ω k) ^ q := by
           rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ ↦ by ring
-      _ ≤ (2 * δ ^ (-q) * C_α ^ q * CM ^ q) * (N : ℝ) *
+      _ ≤ (Real.exp 2 * 2 * δ ^ (-q) * C_α ^ q * CM ^ q) * (N : ℝ) *
             (∑ i ∈ S, |x i| ^ p * (ω i) ^ p) ^ (q / p) :=
           (mul_le_mul_of_nonneg_left hM_sum_le (by positivity)).trans_eq (by ring)
       _ ≤ C_tot * (N : ℝ) * (∑ i ∈ S, |x i| ^ p * (ω i) ^ p) ^ (q / p) :=
           mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_right (by dsimp [C_tot]; linarith) hN_pos.le) hRHS_nn
   have harg_nn_fn : ∀ k : ℤ, 0 ≤
-      2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * (discreteIntFractionalMaximal (α - ε) x k) ^ q :=
-    fun k ↦ mul_nonneg (mul_nonneg (mul_nonneg (by positivity) (Real.rpow_nonneg hδ.le _))
-      (Real.rpow_nonneg hC_α_pos.le _))
-      (Real.rpow_nonneg (discreteIntFractionalMaximal_nonneg (α - ε) x k) _)
+      Real.exp 2 * (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q *
+        (discreteIntFractionalMaximal (α - ε) x k) ^ q) :=
+    fun k ↦ mul_nonneg (Real.exp_pos 2).le
+      (mul_nonneg (mul_nonneg (mul_nonneg (by positivity) (Real.rpow_nonneg hδ.le _))
+        (Real.rpow_nonneg hC_α_pos.le _))
+        (Real.rpow_nonneg (discreteIntFractionalMaximal_nonneg (α - ε) x k) _))
   refine ⟨(Finset.sum_le_sum fun k hkS ↦
-    mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (hω.nonneg k) _)).trans hsum_base, ?_⟩
-  · have h1 := hpt_exp k hkS
-    have harg_nn := harg_nn_fn k
-    linarith [sub_le_iff_le_add'.mpr (max_le (by linarith) (by linarith) :
-      max 1 (2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * (discreteIntFractionalMaximal (α - ε) x k) ^ q) ≤
-        2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * (discreteIntFractionalMaximal (α - ε) x k) ^ q + 1)]
-  · refine ((Finset.sum_le_sum fun k hk ↦ ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg
-      (fun k hk ↦ (Finset.mem_filter.mp hk).1)
-      fun k _ _ ↦ mul_nonneg (harg_nn_fn k) (Real.rpow_nonneg (hω.nonneg k) _))).trans hsum_base
-    have hmem := Finset.mem_filter.mp hk
-    have hdiff_pos : 0 < |discreteIntRieszPotential α x k| - δ₀ := sub_pos.mpr hmem.2
-    rw [abs_of_pos hdiff_pos, ← max_eq_left hdiff_pos.le]
-    refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (hω.nonneg k) _)
-    have h1 := hpt_exp k hmem.1
-    have hexp_gt1 :
-        1 < Real.exp ((1 / 2) * (max (|discreteIntRieszPotential α x k| - δ₀) 0) ^ p') := by
-      rw [Real.one_lt_exp_iff, max_eq_left hdiff_pos.le]; positivity
-    by_cases hle1 :
-        2 * (N : ℝ) * δ ^ (-q) * C_α ^ q * (discreteIntFractionalMaximal (α - ε) x k) ^ q ≤ 1
-    · rw [max_eq_left hle1] at h1; linarith
-    · push Not at hle1; rw [max_eq_right hle1.le] at h1; exact h1
+    mul_le_mul_of_nonneg_right (hpt_bound k hkS).1 (Real.rpow_nonneg (hω.nonneg k) _)).trans
+      hsum_base, ?_⟩
+  refine ((Finset.sum_le_sum fun k hk ↦ ?_).trans (Finset.sum_le_sum_of_subset_of_nonneg
+    (fun k hk ↦ (Finset.mem_filter.mp hk).1)
+    fun k _ _ ↦ mul_nonneg (harg_nn_fn k) (Real.rpow_nonneg (hω.nonneg k) _))).trans hsum_base
+  have hmem := Finset.mem_filter.mp hk
+  exact mul_le_mul_of_nonneg_right ((hpt_bound k hmem.1).2 hmem.2)
+    (Real.rpow_nonneg (hω.nonneg k) _)
 
 /-! ### Remark 4.6: Norm Normalization -/
 

@@ -70,8 +70,7 @@ for `arXiv:2408.03483v1`:
 ## Source correspondence
 
 - `text.tex` (`arXiv:2408.03483v1`), Section 2.3: Figure 1, Section 2.3.1 (lines
-  197–230), and Section 2.3.2 (`\label{eq:fv-recon-step2}`, lines
-  231–331).
+  197–230), and Section 2.3.2 (Eq. (15), lines 231–331).
 
 ## Formalization Notes
 
@@ -86,7 +85,7 @@ for `arXiv:2408.03483v1`:
   formalized below with `< 2 / 1000000` proximity bounds.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_03483
 
@@ -258,26 +257,26 @@ noncomputable def upwind3Step1Stencil : Fin 3 → ℝ := ![-1 / 6, 5 / 6, 1 / 3]
 noncomputable def upwind3Step1PlusStencil : Fin 3 → ℝ := ![1 / 3, 5 / 6, -1 / 6]
 
 theorem upwind3SubMinus_def (v : ℤ → ℝ) (i : ℤ) :
-    upwind3SubMinus v i = ![(1 / 2) * (v i + v (i + 1)), (1 / 2) * (-v (i - 1) + 3 * v i)] := rfl
+    upwind3SubMinus v i = ![(1 / 2) * (v i + v (i + 1)), (1 / 2) * (-v (i - 1) + 3 * v i)] := by rfl
 theorem upwind3SubPlus_def (v : ℤ → ℝ) (i : ℤ) :
-    upwind3SubPlus v i = ![(1 / 2) * (v i + v (i - 1)), (1 / 2) * (-v (i + 1) + 3 * v i)] := rfl
-theorem upwind3Step1Weights_def : upwind3Step1Weights = ![2 / 3, 1 / 3] := rfl
+    upwind3SubPlus v i = ![(1 / 2) * (v i + v (i - 1)), (1 / 2) * (-v (i + 1) + 3 * v i)] := by rfl
+theorem upwind3Step1Weights_def : upwind3Step1Weights = ![2 / 3, 1 / 3] := by rfl
 theorem upwind3Step1Minus_def (v : ℤ → ℝ) (i : ℤ) :
-    upwind3Step1Minus v i = ∑ r : Fin 2, upwind3Step1Weights r * upwind3SubMinus v i r := rfl
+    upwind3Step1Minus v i = ∑ r : Fin 2, upwind3Step1Weights r * upwind3SubMinus v i r := by rfl
 theorem upwind3Step1Plus_def (v : ℤ → ℝ) (i : ℤ) :
-    upwind3Step1Plus v i = ∑ r : Fin 2, upwind3Step1Weights r * upwind3SubPlus v i r := rfl
-theorem upwind3Step1Stencil_def : upwind3Step1Stencil = ![-1 / 6, 5 / 6, 1 / 3] := rfl
-theorem upwind3Step1PlusStencil_def : upwind3Step1PlusStencil = ![1 / 3, 5 / 6, -1 / 6] := rfl
+    upwind3Step1Plus v i = ∑ r : Fin 2, upwind3Step1Weights r * upwind3SubPlus v i r := by rfl
+theorem upwind3Step1Stencil_def : upwind3Step1Stencil = ![-1 / 6, 5 / 6, 1 / 3] := by rfl
+theorem upwind3Step1PlusStencil_def : upwind3Step1PlusStencil = ![1 / 3, 5 / 6, -1 / 6] := by rfl
 @[simp, grind =] theorem upwind3SubMinus_zero (v : ℤ → ℝ) (i : ℤ) :
-    upwind3SubMinus v i 0 = (1 / 2) * (v i + v (i + 1)) := rfl
+    upwind3SubMinus v i 0 = (1 / 2) * (v i + v (i + 1)) := by rfl
 @[simp, grind =] theorem upwind3SubMinus_one (v : ℤ → ℝ) (i : ℤ) :
-    upwind3SubMinus v i 1 = (1 / 2) * (-v (i - 1) + 3 * v i) := rfl
+    upwind3SubMinus v i 1 = (1 / 2) * (-v (i - 1) + 3 * v i) := by rfl
 @[simp, grind =] theorem upwind3SubPlus_zero (v : ℤ → ℝ) (i : ℤ) :
-    upwind3SubPlus v i 0 = (1 / 2) * (v i + v (i - 1)) := rfl
+    upwind3SubPlus v i 0 = (1 / 2) * (v i + v (i - 1)) := by rfl
 @[simp, grind =] theorem upwind3SubPlus_one (v : ℤ → ℝ) (i : ℤ) :
-    upwind3SubPlus v i 1 = (1 / 2) * (-v (i + 1) + 3 * v i) := rfl
-@[simp, grind =] theorem upwind3Step1Weights_zero : upwind3Step1Weights 0 = 2 / 3 := rfl
-@[simp, grind =] theorem upwind3Step1Weights_one : upwind3Step1Weights 1 = 1 / 3 := rfl
+    upwind3SubPlus v i 1 = (1 / 2) * (-v (i + 1) + 3 * v i) := by rfl
+@[simp, grind =] theorem upwind3Step1Weights_zero : upwind3Step1Weights 0 = 2 / 3 := by rfl
+@[simp, grind =] theorem upwind3Step1Weights_one : upwind3Step1Weights 1 = 1 / 3 := by rfl
 theorem upwind3Step1Weights_pos (r : Fin 2) : 0 < upwind3Step1Weights r := by
   rcases fin2_eq r with rfl | rfl <;> norm_num
 @[grind =] theorem sum_upwind3Step1Weights : ∑ r : Fin 2, upwind3Step1Weights r = 1 := by
@@ -388,35 +387,35 @@ noncomputable def upwind5Step1PlusStencil : Fin 5 → ℝ :=
 theorem upwind5SubMinus_def (v : ℤ → ℝ) (i : ℤ) : upwind5SubMinus v i =
     ![(1 / 6) * (2 * v i + 5 * v (i + 1) - v (i + 2)),
       (1 / 6) * (-v (i - 1) + 5 * v i + 2 * v (i + 1)),
-      (1 / 6) * (2 * v (i - 2) - 7 * v (i - 1) + 11 * v i)] := rfl
+      (1 / 6) * (2 * v (i - 2) - 7 * v (i - 1) + 11 * v i)] := by rfl
 theorem upwind5SubPlus_def (v : ℤ → ℝ) (i : ℤ) : upwind5SubPlus v i =
     ![(1 / 6) * (2 * v i + 5 * v (i - 1) - v (i - 2)),
       (1 / 6) * (-v (i + 1) + 5 * v i + 2 * v (i - 1)),
-      (1 / 6) * (2 * v (i + 2) - 7 * v (i + 1) + 11 * v i)] := rfl
-theorem upwind5Step1Weights_def : upwind5Step1Weights = ![3 / 10, 3 / 5, 1 / 10] := rfl
+      (1 / 6) * (2 * v (i + 2) - 7 * v (i + 1) + 11 * v i)] := by rfl
+theorem upwind5Step1Weights_def : upwind5Step1Weights = ![3 / 10, 3 / 5, 1 / 10] := by rfl
 theorem upwind5Step1Minus_def (v : ℤ → ℝ) (i : ℤ) :
-    upwind5Step1Minus v i = ∑ r : Fin 3, upwind5Step1Weights r * upwind5SubMinus v i r := rfl
+    upwind5Step1Minus v i = ∑ r : Fin 3, upwind5Step1Weights r * upwind5SubMinus v i r := by rfl
 theorem upwind5Step1Plus_def (v : ℤ → ℝ) (i : ℤ) :
-    upwind5Step1Plus v i = ∑ r : Fin 3, upwind5Step1Weights r * upwind5SubPlus v i r := rfl
+    upwind5Step1Plus v i = ∑ r : Fin 3, upwind5Step1Weights r * upwind5SubPlus v i r := by rfl
 theorem upwind5Step1Stencil_def :
-    upwind5Step1Stencil = ![1 / 30, -13 / 60, 47 / 60, 9 / 20, -1 / 20] := rfl
+    upwind5Step1Stencil = ![1 / 30, -13 / 60, 47 / 60, 9 / 20, -1 / 20] := by rfl
 theorem upwind5Step1PlusStencil_def :
-    upwind5Step1PlusStencil = ![-1 / 20, 9 / 20, 47 / 60, -13 / 60, 1 / 30] := rfl
+    upwind5Step1PlusStencil = ![-1 / 20, 9 / 20, 47 / 60, -13 / 60, 1 / 30] := by rfl
 @[simp, grind =] theorem upwind5SubMinus_zero (v : ℤ → ℝ) (i : ℤ) :
-    upwind5SubMinus v i 0 = (1 / 6) * (2 * v i + 5 * v (i + 1) - v (i + 2)) := rfl
+    upwind5SubMinus v i 0 = (1 / 6) * (2 * v i + 5 * v (i + 1) - v (i + 2)) := by rfl
 @[simp, grind =] theorem upwind5SubMinus_one (v : ℤ → ℝ) (i : ℤ) :
-    upwind5SubMinus v i 1 = (1 / 6) * (-v (i - 1) + 5 * v i + 2 * v (i + 1)) := rfl
+    upwind5SubMinus v i 1 = (1 / 6) * (-v (i - 1) + 5 * v i + 2 * v (i + 1)) := by rfl
 @[simp, grind =] theorem upwind5SubMinus_two (v : ℤ → ℝ) (i : ℤ) :
-    upwind5SubMinus v i 2 = (1 / 6) * (2 * v (i - 2) - 7 * v (i - 1) + 11 * v i) := rfl
+    upwind5SubMinus v i 2 = (1 / 6) * (2 * v (i - 2) - 7 * v (i - 1) + 11 * v i) := by rfl
 @[simp, grind =] theorem upwind5SubPlus_zero (v : ℤ → ℝ) (i : ℤ) :
-    upwind5SubPlus v i 0 = (1 / 6) * (2 * v i + 5 * v (i - 1) - v (i - 2)) := rfl
+    upwind5SubPlus v i 0 = (1 / 6) * (2 * v i + 5 * v (i - 1) - v (i - 2)) := by rfl
 @[simp, grind =] theorem upwind5SubPlus_one (v : ℤ → ℝ) (i : ℤ) :
-    upwind5SubPlus v i 1 = (1 / 6) * (-v (i + 1) + 5 * v i + 2 * v (i - 1)) := rfl
+    upwind5SubPlus v i 1 = (1 / 6) * (-v (i + 1) + 5 * v i + 2 * v (i - 1)) := by rfl
 @[simp, grind =] theorem upwind5SubPlus_two (v : ℤ → ℝ) (i : ℤ) :
-    upwind5SubPlus v i 2 = (1 / 6) * (2 * v (i + 2) - 7 * v (i + 1) + 11 * v i) := rfl
-@[simp, grind =] theorem upwind5Step1Weights_zero : upwind5Step1Weights 0 = 3 / 10 := rfl
-@[simp, grind =] theorem upwind5Step1Weights_one : upwind5Step1Weights 1 = 3 / 5 := rfl
-@[simp, grind =] theorem upwind5Step1Weights_two : upwind5Step1Weights 2 = 1 / 10 := rfl
+    upwind5SubPlus v i 2 = (1 / 6) * (2 * v (i + 2) - 7 * v (i + 1) + 11 * v i) := by rfl
+@[simp, grind =] theorem upwind5Step1Weights_zero : upwind5Step1Weights 0 = 3 / 10 := by rfl
+@[simp, grind =] theorem upwind5Step1Weights_one : upwind5Step1Weights 1 = 3 / 5 := by rfl
+@[simp, grind =] theorem upwind5Step1Weights_two : upwind5Step1Weights 2 = 1 / 10 := by rfl
 theorem upwind5Step1Weights_pos (r : Fin 3) : 0 < upwind5Step1Weights r := by
   rcases fin3_eq r with rfl | rfl | rfl <;> norm_num
 theorem upwind5Step1Weights_nonneg (r : Fin 3) : 0 ≤ upwind5Step1Weights r :=
@@ -516,7 +515,7 @@ theorem weno5Smoothness_def (v : ℤ → ℝ) (i : ℤ) :
         (13 / 12) * (v (i - 1) - 2 * v i + v (i + 1)) ^ 2 +
           (1 / 4) * (v (i - 1) - v (i + 1)) ^ 2,
         (13 / 12) * (v (i - 2) - 2 * v (i - 1) + v i) ^ 2 +
-          (1 / 4) * (v (i - 2) - 4 * v (i - 1) + 3 * v i) ^ 2] := rfl
+          (1 / 4) * (v (i - 2) - 4 * v (i - 1) + 3 * v i) ^ 2] := by rfl
 theorem weno5SmoothnessPlus_def (v : ℤ → ℝ) (i : ℤ) :
     weno5SmoothnessPlus v i =
       ![(13 / 12) * (v i - 2 * v (i - 1) + v (i - 2)) ^ 2 +
@@ -524,16 +523,16 @@ theorem weno5SmoothnessPlus_def (v : ℤ → ℝ) (i : ℤ) :
         (13 / 12) * (v (i + 1) - 2 * v i + v (i - 1)) ^ 2 +
           (1 / 4) * (v (i + 1) - v (i - 1)) ^ 2,
         (13 / 12) * (v (i + 2) - 2 * v (i + 1) + v i) ^ 2 +
-          (1 / 4) * (v (i + 2) - 4 * v (i + 1) + 3 * v i) ^ 2] := rfl
+          (1 / 4) * (v (i + 2) - 4 * v (i + 1) + 3 * v i) ^ 2] := by rfl
 @[simp, grind =] theorem weno5Smoothness_zero (v : ℤ → ℝ) (i : ℤ) :
     weno5Smoothness v i 0 = (13 / 12) * (v i - 2 * v (i + 1) + v (i + 2)) ^ 2 +
-      (1 / 4) * (3 * v i - 4 * v (i + 1) + v (i + 2)) ^ 2 := rfl
+      (1 / 4) * (3 * v i - 4 * v (i + 1) + v (i + 2)) ^ 2 := by rfl
 @[simp, grind =] theorem weno5Smoothness_one (v : ℤ → ℝ) (i : ℤ) :
     weno5Smoothness v i 1 = (13 / 12) * (v (i - 1) - 2 * v i + v (i + 1)) ^ 2 +
-      (1 / 4) * (v (i - 1) - v (i + 1)) ^ 2 := rfl
+      (1 / 4) * (v (i - 1) - v (i + 1)) ^ 2 := by rfl
 @[simp, grind =] theorem weno5Smoothness_two (v : ℤ → ℝ) (i : ℤ) :
     weno5Smoothness v i 2 = (13 / 12) * (v (i - 2) - 2 * v (i - 1) + v i) ^ 2 +
-      (1 / 4) * (v (i - 2) - 4 * v (i - 1) + 3 * v i) ^ 2 := rfl
+      (1 / 4) * (v (i - 2) - 4 * v (i - 1) + 3 * v i) ^ 2 := by rfl
 theorem weno5Smoothness_nonneg (v : ℤ → ℝ) (i : ℤ) (r : Fin 3) : 0 ≤ weno5Smoothness v i r := by
   rcases fin3_eq r with rfl | rfl | rfl <;>
     simp only [weno5Smoothness_zero, weno5Smoothness_one, weno5Smoothness_two] <;> positivity
@@ -560,7 +559,7 @@ theorem weno5SubstencilPoly_def (dx : ℝ) (v : ℤ → ℝ) (i : ℤ) (r : Fin 
       let v₀ := v (i - r + 0); let v₁ := v (i - r + 1); let v₂ := v (i - r + 2)
       let z := Polynomial.C dx⁻¹ * (Polynomial.X - Polynomial.C (cellCenter dx (i - r + 1)))
       Polynomial.C ((-1 / 24) * v₀ + (13 / 12) * v₁ - (1 / 24) * v₂) +
-        Polynomial.C ((v₂ - v₀) / 2) * z + Polynomial.C ((v₀ - 2 * v₁ + v₂) / 2) * z ^ 2 := rfl
+        Polynomial.C ((v₂ - v₀) / 2) * z + Polynomial.C ((v₀ - 2 * v₁ + v₂) / 2) * z ^ 2 := by rfl
 
 theorem weno5SubstencilPoly_eval (dx : ℝ) (v : ℤ → ℝ) (i : ℤ) (r : Fin 3) (x : ℝ) :
     (weno5SubstencilPoly dx v i r).eval x =
@@ -765,15 +764,16 @@ noncomputable def weno5Step1PlusLocal (dx : ℝ) (s : Fin 5 → ℝ) : ℝ :=
 
 theorem weno5Step1Weights_def (dx : ℝ) (v : ℤ → ℝ) (i : ℤ) :
     weno5Step1Weights dx v i =
-      wenoJSWeight 2 (dx ^ 2) upwind5Step1Weights (weno5Smoothness v i) := rfl
+      wenoJSWeight 2 (dx ^ 2) upwind5Step1Weights (weno5Smoothness v i) := by rfl
 theorem weno5Step1PlusWeights_def (dx : ℝ) (v : ℤ → ℝ) (i : ℤ) :
     weno5Step1PlusWeights dx v i =
-      wenoJSWeight 2 (dx ^ 2) upwind5Step1Weights (weno5SmoothnessPlus v i) := rfl
+      wenoJSWeight 2 (dx ^ 2) upwind5Step1Weights (weno5SmoothnessPlus v i) := by rfl
 theorem weno5Step1Minus_def (dx : ℝ) (v : ℤ → ℝ) (i : ℤ) :
-    weno5Step1Minus dx v i = ∑ r : Fin 3, weno5Step1Weights dx v i r * upwind5SubMinus v i r := rfl
+    weno5Step1Minus dx v i = ∑ r : Fin 3, weno5Step1Weights dx v i r * upwind5SubMinus v i r := by
+  rfl
 theorem weno5Step1Plus_def (dx : ℝ) (v : ℤ → ℝ) (i : ℤ) :
     weno5Step1Plus dx v i =
-      ∑ r : Fin 3, weno5Step1PlusWeights dx v i r * upwind5SubPlus v i r := rfl
+      ∑ r : Fin 3, weno5Step1PlusWeights dx v i r * upwind5SubPlus v i r := by rfl
 theorem weno5Step1Weights_pos {dx : ℝ} (hdx : dx ≠ 0) (v : ℤ → ℝ) (i : ℤ) (r : Fin 3) :
     0 < weno5Step1Weights dx v i r :=
   wenoJSWeight_pos 2 upwind5Step1Weights_nonneg (upwind5Step1Weights_pos r)
@@ -866,20 +866,20 @@ noncomputable def gl2Weight : Fin 2 → ℝ := ![1 / 2, 1 / 2]
 noncomputable def gl3Node : Fin 3 → ℝ := ![-Real.sqrt 15 / 10, 0, Real.sqrt 15 / 10]
 /-- Shifted 3-point Gauss–Legendre quadrature weights $(5/18, 8/18, 5/18)$ on $[-1/2, 1/2]$. -/
 noncomputable def gl3Weight : Fin 3 → ℝ := ![5 / 18, 8 / 18, 5 / 18]
-theorem gl2Node_def : gl2Node = ![-1 / (2 * Real.sqrt 3), 1 / (2 * Real.sqrt 3)] := rfl
-theorem gl2Weight_def : gl2Weight = ![1 / 2, 1 / 2] := rfl
-theorem gl3Node_def : gl3Node = ![-Real.sqrt 15 / 10, 0, Real.sqrt 15 / 10] := rfl
-theorem gl3Weight_def : gl3Weight = ![5 / 18, 8 / 18, 5 / 18] := rfl
-@[simp, grind =] theorem gl2Node_zero : gl2Node 0 = -1 / (2 * Real.sqrt 3) := rfl
-@[simp, grind =] theorem gl2Node_one : gl2Node 1 = 1 / (2 * Real.sqrt 3) := rfl
-@[simp, grind =] theorem gl2Weight_zero : gl2Weight 0 = 1 / 2 := rfl
-@[simp, grind =] theorem gl2Weight_one : gl2Weight 1 = 1 / 2 := rfl
-@[simp, grind =] theorem gl3Node_zero : gl3Node 0 = -Real.sqrt 15 / 10 := rfl
-@[simp, grind =] theorem gl3Node_one : gl3Node 1 = 0 := rfl
-@[simp, grind =] theorem gl3Node_two : gl3Node 2 = Real.sqrt 15 / 10 := rfl
-@[simp, grind =] theorem gl3Weight_zero : gl3Weight 0 = 5 / 18 := rfl
-@[simp, grind =] theorem gl3Weight_one : gl3Weight 1 = 8 / 18 := rfl
-@[simp, grind =] theorem gl3Weight_two : gl3Weight 2 = 5 / 18 := rfl
+theorem gl2Node_def : gl2Node = ![-1 / (2 * Real.sqrt 3), 1 / (2 * Real.sqrt 3)] := by rfl
+theorem gl2Weight_def : gl2Weight = ![1 / 2, 1 / 2] := by rfl
+theorem gl3Node_def : gl3Node = ![-Real.sqrt 15 / 10, 0, Real.sqrt 15 / 10] := by rfl
+theorem gl3Weight_def : gl3Weight = ![5 / 18, 8 / 18, 5 / 18] := by rfl
+@[simp, grind =] theorem gl2Node_zero : gl2Node 0 = -1 / (2 * Real.sqrt 3) := by rfl
+@[simp, grind =] theorem gl2Node_one : gl2Node 1 = 1 / (2 * Real.sqrt 3) := by rfl
+@[simp, grind =] theorem gl2Weight_zero : gl2Weight 0 = 1 / 2 := by rfl
+@[simp, grind =] theorem gl2Weight_one : gl2Weight 1 = 1 / 2 := by rfl
+@[simp, grind =] theorem gl3Node_zero : gl3Node 0 = -Real.sqrt 15 / 10 := by rfl
+@[simp, grind =] theorem gl3Node_one : gl3Node 1 = 0 := by rfl
+@[simp, grind =] theorem gl3Node_two : gl3Node 2 = Real.sqrt 15 / 10 := by rfl
+@[simp, grind =] theorem gl3Weight_zero : gl3Weight 0 = 5 / 18 := by rfl
+@[simp, grind =] theorem gl3Weight_one : gl3Weight 1 = 8 / 18 := by rfl
+@[simp, grind =] theorem gl3Weight_two : gl3Weight 2 = 5 / 18 := by rfl
 theorem gl2Weight_pos (m : Fin 2) : 0 < gl2Weight m := by
   rcases fin2_eq m with rfl | rfl <;> norm_num
 @[grind =] theorem sum_gl2Weight : ∑ m : Fin 2, gl2Weight m = 1 := by
@@ -938,7 +938,7 @@ theorem gl3_quadrature_exact {dy : ℝ} (hdy : dy ≠ 0) (P : Polynomial ℝ) (h
 noncomputable def step2Substencil {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (v : ℤ → ℝ) (j : ℤ)
     (r : Fin n) : ℝ := ∑ l : Fin n, C r l * v (j - r + l)
 theorem step2Substencil_def {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) (v : ℤ → ℝ) (j : ℤ)
-    (r : Fin n) : step2Substencil C v j r = ∑ l : Fin n, C r l * v (j - r + l) := rfl
+    (r : Fin n) : step2Substencil C v j r = ∑ l : Fin n, C r l * v (j - r + l) := by rfl
 /-- Printed 6-digit rational convergent Step 2 coefficient matrices for `Upwind3`. -/
 noncomputable def upwind3PrintedC : Fin 2 → Matrix (Fin 2) (Fin 2) ℝ
   | 0 => ![![808 / 627, -390 / 1351], ![390 / 1351, 961 / 1351]]
@@ -1013,11 +1013,13 @@ noncomputable def upwind5ExactGammaLeft : Fin 3 → ℝ :=
 noncomputable def upwind5ExactGammaRight : Fin 3 → ℝ :=
   ![126 / 655 + 71 / 5240 * Real.sqrt 15, 403 / 655, 126 / 655 - 71 / 5240 * Real.sqrt 15]
 theorem upwind3ExactC_def (m : Fin 2) :
-    upwind3ExactC m = ![![1 - gl2Node m, gl2Node m], ![-gl2Node m, 1 + gl2Node m]] := rfl
+    upwind3ExactC m = ![![1 - gl2Node m, gl2Node m], ![-gl2Node m, 1 + gl2Node m]] := by rfl
 theorem upwind5ExactGammaLeft_def : upwind5ExactGammaLeft =
-    ![126 / 655 - 71 / 5240 * Real.sqrt 15, 403 / 655, 126 / 655 + 71 / 5240 * Real.sqrt 15] := rfl
+    ![126 / 655 - 71 / 5240 * Real.sqrt 15, 403 / 655, 126 / 655 + 71 / 5240 * Real.sqrt 15] := by
+  rfl
 theorem upwind5ExactGammaRight_def : upwind5ExactGammaRight =
-    ![126 / 655 + 71 / 5240 * Real.sqrt 15, 403 / 655, 126 / 655 - 71 / 5240 * Real.sqrt 15] := rfl
+    ![126 / 655 + 71 / 5240 * Real.sqrt 15, 403 / 655, 126 / 655 - 71 / 5240 * Real.sqrt 15] := by
+  rfl
 
 /-- Explicit $\mathbb{Q}(\sqrt{15})$ form of `upwind5ExactC 0` at $\delta_0 = -\sqrt{15}/10$. -/
 theorem upwind5ExactC_zero_eq : upwind5ExactC 0 =
@@ -1060,8 +1062,8 @@ theorem step2Substencil_upwind5ExactC_eq_eval {dy : ℝ} (hdy : dy ≠ 0) (m : F
   rw [hz]; simp only [upwind5ExactC, Matrix.of_apply, v3_0, v3_1, v3_2, Fin.val_zero, Fin.val_one,
     Fin.val_two, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat]; ring
 
-@[simp, grind =] theorem upwind5ExactGammaLeft_one : upwind5ExactGammaLeft 1 = 403 / 655 := rfl
-@[simp, grind =] theorem upwind5ExactGammaRight_one : upwind5ExactGammaRight 1 = 403 / 655 := rfl
+@[simp, grind =] theorem upwind5ExactGammaLeft_one : upwind5ExactGammaLeft 1 = 403 / 655 := by rfl
+@[simp, grind =] theorem upwind5ExactGammaRight_one : upwind5ExactGammaRight 1 = 403 / 655 := by rfl
 theorem upwind5ExactGammaLeft_pos (r : Fin 3) : 0 < upwind5ExactGammaLeft r := by
   obtain ⟨hlo, hhi⟩ := sqrt15_bounds
   rcases fin3_eq r with rfl | rfl | rfl <;>
@@ -1170,9 +1172,9 @@ noncomputable def upwind5Step2Stencil (m : Fin 3) : Fin 5 → ℝ :=
   ![γ 2 * C 2 0, γ 1 * C 1 0 + γ 2 * C 2 1, γ 0 * C 0 0 + γ 1 * C 1 1 + γ 2 * C 2 2,
     γ 0 * C 0 1 + γ 1 * C 1 2, γ 0 * C 0 2]
 theorem upwind3Step2_def (m : Fin 2) (v : ℤ → ℝ) (j : ℤ) : upwind3Step2 m v j =
-    ∑ r : Fin 2, upwind3Step2Weights r * step2Substencil (upwind3ExactC m) v j r := rfl
+    ∑ r : Fin 2, upwind3Step2Weights r * step2Substencil (upwind3ExactC m) v j r := by rfl
 theorem upwind3Step2Stencil_def (m : Fin 2) :
-    upwind3Step2Stencil m = ![-gl2Node m / 2, 1, gl2Node m / 2] := rfl
+    upwind3Step2Stencil m = ![-gl2Node m / 2, 1, gl2Node m / 2] := by rfl
 
 /-- Centered 3-cell stencil expansion of `upwind3Step2` over $\{j - 1, j, j + 1\}$. -/
 theorem upwind3Step2_eq_stencil (m : Fin 2) (v : ℤ → ℝ) (j : ℤ) :
@@ -1371,7 +1373,7 @@ theorem weno5Step2_eq_local (dy : ℝ) (m : Fin 3) (v : ℤ → ℝ) (j : ℤ) :
 noncomputable def cellAverage2D (dx dy : ℝ) (u : ℝ → ℝ → ℝ) (i j : ℤ) : ℝ :=
   cellAverageInt dx (fun x ↦ cellAverageInt dy (fun y ↦ u x y) j) i
 theorem cellAverage2D_def (dx dy : ℝ) (u : ℝ → ℝ → ℝ) (i j : ℤ) : cellAverage2D dx dy u i j =
-    cellAverageInt dx (fun x ↦ cellAverageInt dy (fun y ↦ u x y) j) i := rfl
+    cellAverageInt dx (fun x ↦ cellAverageInt dy (fun y ↦ u x y) j) i := by rfl
 theorem cellAverage2D_mul (dx dy : ℝ) {f g : ℝ → ℝ} (i j : ℤ) :
     cellAverage2D dx dy (fun x y ↦ f x * g y) i j =
       cellAverageInt dx f i * cellAverageInt dy g j := by
@@ -1399,6 +1401,13 @@ noncomputable def upwind5DimByDimYMinus (uAvg : ℤ → ℤ → ℝ) (i j : ℤ)
 /-- Two-step 2D `WENO5` reconstruction at $(x_{i+1/2}^-, y_j + \delta_m \Delta y)$. -/
 noncomputable def weno5DimByDimXMinus (dx dy : ℝ) (uAvg : ℤ → ℤ → ℝ) (i j : ℤ) (m : Fin 3) : ℝ :=
   weno5Step2 dy m (fun k ↦ weno5Step1Minus dx (fun l ↦ uAvg l k) i) j
+
+theorem upwind3DimByDimXPlus_def (uAvg : ℤ → ℤ → ℝ) (i j : ℤ) (m : Fin 2) :
+    upwind3DimByDimXPlus uAvg i j m =
+      upwind3Step2 m (fun k ↦ upwind3Step1Plus (fun l ↦ uAvg l k) i) j := by rfl
+theorem upwind5DimByDimXPlus_def (uAvg : ℤ → ℤ → ℝ) (i j : ℤ) (m : Fin 3) :
+    upwind5DimByDimXPlus uAvg i j m =
+      upwind5Step2 m (fun k ↦ upwind5Step1Plus (fun l ↦ uAvg l k) i) j := by rfl
 
 /-- Commutativity of Step 1 in $x$ and Step 2 in $y$ for linear `Upwind3` reconstruction. -/
 theorem upwind3DimByDimXMinus_comm (uAvg : ℤ → ℤ → ℝ) (i j : ℤ) (m : Fin 2) :

@@ -11,11 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2401_15007.AcousticHorn
+public import Papers.arxiv_2401_15007.NoiseEstimation
 public import Papers.arxiv_2401_15007.Stationarity
+public import PaperLib.Analysis.PolyhedralBanach.Hyperrectangle
 public import Mathlib.Basic.ENNReal.Basic
 public import Mathlib.Order.LiminfLimsup
 
+import Papers.arxiv_2401_15007.AcousticHorn
 import PaperLib.Optimization.NonlinearProgramming.MeritFunction
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -102,7 +104,7 @@ Anchored to `siam_arxiv.tex` (`arXiv:2401.15007v2`):
   `(6.26)`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Gradient InnerProductSpace Topology NNReal ENNReal
@@ -121,12 +123,12 @@ noncomputable def gammaSq (α₀ c : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `gammaSq`. -/
 theorem gammaSq_def :
-    gammaSq = fun α₀ c ↦ (1 - 2 * c - α₀) * (1 - α₀) / ((1 - 2 * c - α₀) * (3 * α₀ + 1) + 2) :=
+    gammaSq = fun α₀ c ↦ (1 - 2 * c - α₀) * (1 - α₀) / ((1 - 2 * c - α₀) * (3 * α₀ + 1) + 2) := by
   rfl
 
 /-- Pointwise evaluation of `gammaSq`. -/
 @[simp, grind =] theorem gammaSq_apply (α₀ c : ℝ) :
-    gammaSq α₀ c = (1 - 2 * c - α₀) * (1 - α₀) / ((1 - 2 * c - α₀) * (3 * α₀ + 1) + 2) := rfl
+    gammaSq α₀ c = (1 - 2 * c - α₀) * (1 - α₀) / ((1 - 2 * c - α₀) * (3 * α₀ + 1) + 2) := by rfl
 
 /-- Positive scaling factor
 $\frac{1}{2} - \frac{\alpha_0}{2} - \left(\frac{3\alpha_0}{2} + \frac{1}{2}\right)\gamma^2$
@@ -136,11 +138,11 @@ noncomputable def stationaryScale (α₀ c : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `stationaryScale`. -/
 theorem stationaryScale_def :
-    stationaryScale = fun α₀ c ↦ 1 / 2 - α₀ / 2 - (3 * α₀ / 2 + 1 / 2) * gammaSq α₀ c := rfl
+    stationaryScale = fun α₀ c ↦ 1 / 2 - α₀ / 2 - (3 * α₀ / 2 + 1 / 2) * gammaSq α₀ c := by rfl
 
 /-- Pointwise evaluation of `stationaryScale`. -/
 @[simp, grind =] theorem stationaryScale_apply (α₀ c : ℝ) :
-    stationaryScale α₀ c = 1 / 2 - α₀ / 2 - (3 * α₀ / 2 + 1 / 2) * gammaSq α₀ c := rfl
+    stationaryScale α₀ c = 1 / 2 - α₀ / 2 - (3 * α₀ / 2 + 1 / 2) * gammaSq α₀ c := by rfl
 
 /-- Asymptotic stationarity neighborhood radius
 $\bar{\epsilon} = \frac{\epsilon_g^2}{\gamma^2} +
@@ -152,12 +154,12 @@ noncomputable def stationaryRadius (α₀ c ρ L εb εg εA : ℝ) : ℝ :=
 /-- Definitional unfolding of `stationaryRadius`. -/
 theorem stationaryRadius_def :
     stationaryRadius = fun α₀ c ρ L εb εg εA ↦
-      εg ^ 2 / gammaSq α₀ c + 2 * α₀ * L / (c * ρ * stationaryScale α₀ c) * (εA + εb) := rfl
+      εg ^ 2 / gammaSq α₀ c + 2 * α₀ * L / (c * ρ * stationaryScale α₀ c) * (εA + εb) := by rfl
 
 /-- Pointwise evaluation of `stationaryRadius`. -/
 @[simp, grind =] theorem stationaryRadius_apply (α₀ c ρ L εb εg εA : ℝ) :
     stationaryRadius α₀ c ρ L εb εg εA =
-      εg ^ 2 / gammaSq α₀ c + 2 * α₀ * L / (c * ρ * stationaryScale α₀ c) * (εA + εb) := rfl
+      εg ^ 2 / gammaSq α₀ c + 2 * α₀ * L / (c * ρ * stationaryScale α₀ c) * (εA + εb) := by rfl
 
 /-- Expanded formula for `stationaryRadius` with `stationaryScale` written out explicitly. -/
 theorem stationaryRadius_eq_paper_formula (α₀ c ρ L εb εg εA : ℝ) :
@@ -610,9 +612,9 @@ theorem min_one_le_gpLSStepSize_of_noiseSignalRatio_le {Ω : Set Euc} (hclosed :
     (hratio : noiseSignalRatio Ω α₀ f gTilde x ^ 2 ≤ gammaSq α₀ c) :
     min 1 (ρ / (α₀ * L)) ≤ gpLSStepSize Ω fTilde gTilde ρ c α₀ εA x := by
   have hS_pos : 0 < -⟪searchDir Ω α₀ f x, ∇ f x⟫_ℝ :=
-    (neg_inner_searchDir_grad_pos_iff_not_stationary hclosed hconv hα₀ f hx).mpr hstat
+    (neg_inner_searchDir_grad_pos_iff_not_stationary hclosed hconv hα₀ f hx (hdiff x hx)).mpr hstat
   have hcase1 : ‖gradNoise f gTilde x‖ ^ 2 ≤ gammaSq α₀ c * (-⟪searchDir Ω α₀ f x, ∇ f x⟫_ℝ) := by
-    rw [← noiseSignalRatio_sq hclosed hconv hx hα₀ gTilde hstat]
+    rw [← noiseSignalRatio_sq hclosed hconv hx hα₀ gTilde (hdiff x hx) hstat]
     exact mul_le_mul_of_nonneg_right hratio hS_pos.le
   exact min_one_le_gpLSStepSize_of_case1 hclosed hconv hx hL hα₀ hc hstep hρ0 hρ1 hdiff hlip
     herr_f hεbA hcase1
@@ -737,7 +739,7 @@ theorem exists_case1_gpLSStepSize_lt_div :
       norm_smul, Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ 1 / 10)]
   have hnot_stat : ¬ IsFirstOrderStationary Ω f x₀ := by
     rw [isFirstOrderStationary_iff]
-    rintro ⟨_, hvi⟩
+    rintro ⟨_, _, hvi⟩
     have hxStar_mem : xStar ∈ Ω := by
       rw [Convex.mem_euclideanBox_iff]; intro i; simp only [xStar]; norm_num
     have h0 := hvi xStar hxStar_mem
@@ -1137,12 +1139,12 @@ theorem gpLS_euclideanBox_forwardFD_liminf_stationary_le {n : ℕ} (hn : 1 ≤ n
     {ρ c α₀ εA : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ < 1) (hc0 : 0 < c) (hc1 : c < 1)
     (hα₀ : 0 < α₀) (hstep : α₀ + 2 * c < 1) (hεA : εb < εA)
     {x₀ : EuclideanSpace ℝ (Fin n)} (hx₀ : x₀ ∈ Convex.euclideanBox bL bU) :
-    let xSeq := gpLSIter (Convex.euclideanBox bL bU) fTilde (forwardFDGrad fTilde h) ρ c α₀ εA x₀
+    (let xSeq := gpLSIter (Convex.euclideanBox bL bU) fTilde (forwardFDGrad fTilde h) ρ c α₀ εA x₀
     let statSeq : ℕ → ℝ :=
       fun k ↦ |⟪searchDir (Convex.euclideanBox bL bU) α₀ f (xSeq k), ∇ f (xSeq k)⟫_ℝ|
     Filter.IsCoboundedUnder (· ≥ ·) Filter.atTop statSeq ∧
       Filter.liminf statSeq Filter.atTop ≤
-        stationaryRadius α₀ c ρ L εb (Real.sqrt (n : ℝ) * ((L / 2) * h + 2 * εb / h)) εA := by
+        stationaryRadius α₀ c ρ L εb (Real.sqrt (n : ℝ) * ((L / 2) * h + 2 * εb / h)) εA) := by
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   have hεg_pos : 0 < Real.sqrt (n : ℝ) * ((L / 2) * h + 2 * εb / h) :=
     mul_pos (Real.sqrt_pos.mpr hn_pos) (by positivity)
@@ -1351,7 +1353,7 @@ theorem acousticDesignBox_nonvacuity_witness :
     linarith [show (1 / 2 : ℝ) * h = 1 / 200 by norm_num [h]]
   have hnot_stat : ¬ IsFirstOrderStationary Ω f x₀ := by
     rw [isFirstOrderStationary_iff]
-    rintro ⟨_, hvi⟩
+    rintro ⟨_, _, hvi⟩
     have hbStar_mem : bStar ∈ Ω := by
       rw [Convex.mem_euclideanBox_iff]; intro i; simp only [bStar]; norm_num
     have h0 := hvi bStar hbStar_mem

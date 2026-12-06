@@ -55,25 +55,25 @@ Goddard (`arXiv:2407.06834v2`), uniformly over `[RCLike 𝕜]` (covering both `�
 
 ## Source correspondence
 
-* `\label{sec:change_of_basis}` (`ex_article.tex:471–526`): `similarityTransform`,
+* Section 4.1 (`ex_article.tex:471–526`): `similarityTransform`,
   `isUnit_of_col_zero_and_orth_linearIndependent`, `inv_row_zero_eq_inv_norm_sq_smul_star`,
   `inv_row_zero_ne_inv_norm_smul_witness`, `mulVec_mul_eq_iff_decoupled`,
   `decoupled_original_tail_ne_witness`, `isHermitian_similarityTransform_unitary`,
   `spectralCondNumber_deflated_of_min`, `spectralCondNumber_deflated_of_max`.
-* `\label{eq:FirstRowOfTransformedSystem}` (`ex_article.tex:478–488`):
+* Section 4.1, Eq. (4.1) (`ex_article.tex:478–488`):
   `similarityTransform_zero_zero`, `similarityTransform_zero_succ_eq`,
   `similarityTransform_zero_succ_of_isHermitian`.
-* `\label{eq:GeneralChangeOfBasisOfA}` (`ex_article.tex:491–503`):
+* Section 4.1, Eq. (4.2) (`ex_article.tex:491–503`):
   `similarityTransform_succ_zero`, `similarityTransform_eq_blockDiagScalar_of_isHermitian`,
   `charpoly_eq_mul_deflated_charpoly`, `spectrum_deflated_eq_diff_of_rootMultiplicity_eq_one`,
   `splits_and_spectrum_of_isHermitian_charpoly_factor`,
   `spectrum_eq_diff_of_isHermitian_charpoly_factor`.
-* `\label{eq:Hermitian_Q_Construction}`, `\label{eq:Q_blocks_structure}`
-  (`ex_article.tex:534–586`): `hermitianBasisMatrix`, `hermitianBasisMatrix_col_succ`,
-  `isHermitian_hermitianBasisMatrix`, `isUnit_hermitianBasisMatrix`.
-* `\label{eq:detQ}` (`ex_article.tex:578–585`): `det_hermitianBasisMatrix_schur`,
+* Section 4.1, Eqs. (4.3)–(4.4) (`ex_article.tex:534–586`): `hermitianBasisMatrix`,
+  `hermitianBasisMatrix_col_succ`, `isHermitian_hermitianBasisMatrix`,
+  `isUnit_hermitianBasisMatrix`.
+* Section 4.1, Eq. (4.7) (`ex_article.tex:578–585`): `det_hermitianBasisMatrix_schur`,
   `det_hermitianBasisMatrix`.
-* `\label{eq:Q_Inverse}`, `\label{eq:Q_inverse_compact}` (`ex_article.tex:594–739`):
+* Section 4.1, Eqs. (4.14)–(4.23) (`ex_article.tex:594–739`):
   `inv_hermitianBasisMatrix`, `hermitianBasisMatrix_mulVec_zero`,
   `hermitianBasisMatrix_mulVec_succ`, `inv_hermitianBasisMatrix_mulVec`.
 

@@ -20,21 +20,21 @@ public import Papers.arxiv_2411_17405.Existence
 /-!
 # Nonlinear Budiansky--Sanders Shell Model: Uniqueness of Minimizers
 
-Formalizes Section 4, Theorem `\ref{s4-t2}` (Steps 1--3, `\eqref{s4-t2-e1}`--`\eqref{s4-t2-e11}`)
+Formalizes Section 3, Theorem 3.6 (Steps 1--3, eqs. (3.10)--(3.20))
 of Trung Hieu Giang, *Existence and uniqueness results for a nonlinear Budiansky-Sanders shell
-model* (`arXiv:2411.17405v1`):
+model* (`arXiv:2411.17405v2`):
 
-* `Papers.arxiv_2411_17405.minimizer_strain_bound`: Step 1 (`\eqref{s4-t2-e1}`--
-  `\eqref{s4-t2-e5}`) — linear in-force-norm $O(\max_i \|f^i\|_2)$ bounds on
+* `Papers.arxiv_2411_17405.minimizer_strain_bound`: Step 1 (eqs. (3.10)--(3.14)) — linear
+  in-force-norm $O(\max_i \|f^i\|_2)$ bounds on
   $\sum_{\alpha,\beta} \|G^{BS}_{\alpha\beta}(\boldsymbol{\eta}_{\boldsymbol{f}})\|_2$ and
   $\sum_{\alpha,\beta} \|\rho^{BS}_{\alpha\beta}(\boldsymbol{\eta}_{\boldsymbol{f}})\|_2$ for
   any global minimizer $\boldsymbol{\eta}_{\boldsymbol{f}} \in \mathbb{X}_0$ under small forces.
-* `Papers.arxiv_2411_17405.totalEnergy_taylor_lower_bound`: Step 3 (`\eqref{s4-t2-e8}`--
-  `\eqref{s4-t2-e11}`) — quantitative coercive lower bound on
+* `Papers.arxiv_2411_17405.totalEnergy_taylor_lower_bound`: Step 3 (eqs. (3.17)--(3.20)) —
+  quantitative coercive lower bound on
   $J_{BS}(\boldsymbol{\eta}) - J_{BS}(\boldsymbol{\eta}_{\boldsymbol{f}})$ around any critical
   point $\boldsymbol{\eta}_{\boldsymbol{f}} \in \mathbb{X}_0$.
 * `Papers.arxiv_2411_17405.unique_minimizer_of_small_force` and
-  `Papers.arxiv_2411_17405.existsUnique_minimizer_small_force`: Theorem `\ref{s4-t2}` —
+  `Papers.arxiv_2411_17405.existsUnique_minimizer_small_force`: Theorem 3.6 —
   uniqueness (and existence-uniqueness) of the global minimizer in $\mathbb{X}_0$ when the
   applied force $\boldsymbol{f} \in (L^2(\Omega))^3$ is sufficiently small.
 * `Papers.arxiv_2411_17405.existsUnique_minimizer_ellipticParaboloidShell` and
@@ -58,7 +58,7 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
 attribute [local instance] W1p0.instNormedAddCommGroup W1p0.instInnerProductSpace
 
-/-! ### Step 1: Small-force strain bounds `\eqref{s4-t2-e1}`--`\eqref{s4-t2-e5}` -/
+/-! ### Step 1: Small-force strain bounds (eqs. (3.10)--(3.14)) -/
 
 private lemma sq_sum_eight_le (a b : ℝ) :
     (a + b) ^ 2 ≤ 2 * (a ^ 2 + b ^ 2) := by
@@ -72,12 +72,12 @@ private lemma sq_sum_fin2_fin2_le_four (f : Fin 2 → Fin 2 → ℝ) :
     sq_nonneg (f 0 0 - f 1 1), sq_nonneg (f 0 1 - f 1 0),
     sq_nonneg (f 0 1 - f 1 1), sq_nonneg (f 1 0 - f 1 1)]
 
-/-- Step 1 of the proof of Theorem `\ref{s4-t2}` (`\eqref{s4-t2-e1}`--`\eqref{s4-t2-e5}`):
+/-- Step 1 of the proof of Theorem 3.6 (eqs. (3.10)--(3.14)):
 for sufficiently small applied forces `f` with `l := max_i ‖f^i‖_2 < δ₁`, every global minimizer
 `η_f ∈ 𝕏₀` satisfies
 `∑_{α,β} ‖G^{BS}_{αβ}(η_f)‖_2 ≤ M * l` and `∑_{α,β} ‖ρ^{BS}_{αβ}(η_f)‖_2 ≤ M * l`. -/
 theorem minimizer_strain_bound (G : ShellGeometry) {ε lam mu : ℝ}
-    (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
+    (hε0 : 0 < ε) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
     ∃ δ₁ M : ℝ, 0 < δ₁ ∧ 0 < M ∧
       ∀ (f : ForceField G) {η_f : AdmissibleSpace G},
         IsMinOn (totalEnergy G ε lam mu f) Set.univ η_f →
@@ -86,7 +86,7 @@ theorem minimizer_strain_bound (G : ShellGeometry) {ε lam mu : ℝ}
             M * max ‖f 0‖ (max ‖f 1‖ ‖f 2‖) ∧
           (∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedBendingStrain G η_f α β‖) ≤
             M * max ‖f 0‖ (max ‖f 1‖ ‖f 2‖) := by
-  obtain ⟨c_W, _, C₂, hc_W, _, hC₂, hstep1⟩ := totalEnergy_ge_step1 G hε0 hε1 hlam hmu
+  obtain ⟨c_W, _, C₂, hc_W, _, hC₂, hstep1⟩ := totalEnergy_ge_step1 G hε0 hlam hmu
   obtain ⟨C', hC', hadm⟩ := exists_admissibleNorm_le_modifiedStrainBending G
   let K : ℝ := C₂ * C'
   have hK : 0 < K := by positivity
@@ -102,17 +102,16 @@ theorem minimizer_strain_bound (G : ShellGeometry) {ε lam mu : ℝ}
         (continuousOn_partialDerivAreaSum G).norm
       refine ⟨‖partialDerivAreaSum G y₀‖, norm_nonneg _, fun y hy ↦ ?_⟩
       simpa only [Set.mem_ofPred_eq, Real.norm_eq_abs] using hmax (subset_closure hy)
+  have hval0 :
+      (W1p.value (0 : W1p volume G.Ω 2) : Lp ℝ 2 (volume.restrict (G.Ω : Set ℝ²))) = 0 := by
+    rw [← W1p.valueL_apply]; exact map_zero _
   have h0_wit : IsSpecialForceWitness G 0 0 := by
-    have hval0 :
-        (W1p.value (0 : W1p volume G.Ω 2) : Lp ℝ 2 (volume.restrict (G.Ω : Set ℝ²))) = 0 := by
-      rw [← W1p.valueL_apply]; exact map_zero _
     refine ⟨?_, ?_, ?_⟩ <;> simp [hval0]
   have hE_le0 : totalEnergy G ε lam mu f η_f ≤ 0 := by
     have h1 := isMinOn_iff.mp hmin 0 (mem_univ _)
     rwa [totalEnergy_zero] at h1
   have hE_ge := hstep1 0 f f 0 h0_wit (fun i ↦ (zero_add (f i)).symm) hMa0 hMa η_f
-  have h0norm : ‖((0 : W1p volume G.Ω 2) : W1p volume G.Ω 2)‖ = 0 := norm_zero
-  simp only [h0norm, mul_zero, zero_mul, sub_zero, add_zero] at hE_ge
+  simp only [hval0, norm_zero, mul_zero, zero_mul, sub_zero, add_zero] at hE_ge
   let M_sum : ℝ := ∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedMembraneStrain G η_f α β‖
   let B_sum : ℝ := ∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedBendingStrain G η_f α β‖
   let M_sq : ℝ := ∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedMembraneStrain G η_f α β‖ ^ 2
@@ -172,7 +171,7 @@ theorem minimizer_strain_bound (G : ShellGeometry) {ε lam mu : ℝ}
       linarith
   exact ⟨by linarith, by linarith⟩
 
-/-! ### Step 3: Coercive Taylor lower bound and Theorem `\ref{s4-t2}` -/
+/-! ### Step 3: Coercive Taylor lower bound and Theorem 3.6 -/
 
 private lemma continuousOn_invFirstFundForm (G : ShellGeometry) (i j : Fin 2) :
     ContinuousOn (fun p ↦ invFirstFundForm G.θ p i j) (closure (G.Ω : Set ℝ²)) := by
@@ -654,12 +653,12 @@ private lemma taylor_step3_algebra {E₀ E I_A I_1 I_2 I_R c_W C_12 c₁ c₂ K 
     E₀ + (c_W - C_12 * G_sum) * (A_sq + R_sq) ≤ E := by
   linarith
 
-/-- Step 3 quantitative Taylor lower bound (`\eqref{s4-t2-e8}`--`\eqref{s4-t2-e11}` of `main.tex`):
+/-- Step 3 quantitative Taylor lower bound (eqs. (3.17)--(3.20) of `main.tex`):
 around any critical point `η₀ ∈ 𝕏₀` of `J_{BS}`, with `ζ := η - η₀`,
 `J_{BS}(η) ≥ J_{BS}(η₀) + (c_W - C_12 * ∑_{α,β} ‖G^{BS}_{αβ}(η₀)‖_2) *
   (∑_{α,β} ‖A_{αβ}(η₀, ζ)‖_2^2 + ∑_{α,β} ‖ρ^{BS}_{αβ}(ζ)‖_2^2)`. -/
 theorem totalEnergy_taylor_lower_bound (G : ShellGeometry) {ε lam mu : ℝ}
-    (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
+    (hε0 : 0 < ε) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
     ∃ c_W C_12 : ℝ, 0 < c_W ∧ 0 < C_12 ∧
       ∀ (f : ForceField G) (η₀ η : AdmissibleSpace G),
         (∀ ζ : AdmissibleSpace G, firstVariation G ε lam mu f η₀ ζ = 0) →
@@ -674,21 +673,23 @@ theorem totalEnergy_taylor_lower_bound (G : ShellGeometry) {ε lam mu : ℝ}
   have haMax : 0 < aMax := haMin.trans_le haMin_le
   obtain ⟨M_inv, hMinv, hMinv_le⟩ := exists_invFirstFundForm_bound G
   obtain ⟨C_rot, hC_rot, hrot⟩ := exists_normalRot_L4_sq_le_bending G
-  let c_W : ℝ := c_e * aMin * ε ^ 3 / 6
+  let c_m : ℝ := min (ε / 2) (ε ^ 3 / 6)
+  have hcm_pos : 0 < c_m := lt_min (by positivity) (by positivity)
+  let c_W : ℝ := c_e * aMin * c_m
   let C_lam : ℝ := (ε / 2) * (4 * lam * mu / (lam + 2 * mu)) + 2 * ε * mu
   let C_12 : ℝ := 4 * (C_lam + 1) * (M_inv ^ 2 * aMax) * C_rot + 1
   refine ⟨c_W, C_12, by positivity, by positivity, fun f η₀ η hcrit ↦ ?_⟩
   intro ζ
   have htaylor := totalEnergy_taylor_at_critical G ε lam mu f hcrit η
   dsimp only at htaylor
-  have hε_pow : ε ^ 3 / 6 ≤ ε / 2 := by
-    have h1 : ε ^ 3 ≤ ε ^ 1 := pow_le_pow_of_le_one hε0.le hε1 (by norm_num)
-    rw [pow_one] at h1
-    linarith
+  have hcm_le_M : c_m ≤ ε / 2 := min_le_left _ _
+  have hcm_le_F : c_m ≤ ε ^ 3 / 6 := min_le_right _ _
   have hc_le_A : c_W ≤ c_e * aMin * (ε / 2) := by
-    dsimp only [c_W]; nlinarith [mul_pos hc_e haMin]
+    dsimp only [c_W]
+    exact mul_le_mul_of_nonneg_left hcm_le_M (mul_nonneg hc_e.le haMin.le)
   have hc_le_R : c_W ≤ c_e * aMin * (ε ^ 3 / 6) := by
-    dsimp only [c_W]; linarith
+    dsimp only [c_W]
+    exact mul_le_mul_of_nonneg_left hcm_le_F (mul_nonneg hc_e.le haMin.le)
   have hquad_A := quad_elasticity_cW_lower_bound G hc_e haMin (by positivity) hc_le_A
     (fun y hy ↦ (ha y hy).1) hcoerc
     (incrementMembraneStrain G η₀ ζ) (incrementMembraneStrain_symm_ae G η₀ ζ)
@@ -746,20 +747,20 @@ theorem totalEnergy_taylor_lower_bound (G : ShellGeometry) {ε lam mu : ℝ}
     exact h1.trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left hA_sq_nn) (by positivity))
   exact taylor_step3_algebra htaylor hquad_A hquad_R hcoup1_ge hcoup2_ge hC12_ge
 
-/-- **Uniqueness of the global minimizer under small applied forces** (Theorem `\ref{s4-t2}` of
-`main.tex`): for any smooth shell geometry `G : ShellGeometry`, `0 < ε ≤ 1`, `0 ≤ lam`, `0 < mu`,
+/-- **Uniqueness of the global minimizer under small applied forces** (Theorem 3.6 of
+`main.tex`): for any smooth shell geometry `G : ShellGeometry`, `0 < ε`, `0 ≤ lam`, `0 < mu`,
 there exists `δ_u > 0` such that whenever `max_i ‖f^i‖_2 < δ_u`, any two global minimizers
 `η₁, η₂ ∈ 𝕏₀` of `totalEnergy G ε lam mu f` are equal. -/
 theorem unique_minimizer_of_small_force (G : ShellGeometry) {ε lam mu : ℝ}
-    (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
+    (hε0 : 0 < ε) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
     ∃ δ_u : ℝ, 0 < δ_u ∧
       ∀ (f : ForceField G) {η₁ η₂ : AdmissibleSpace G},
         max ‖f 0‖ (max ‖f 1‖ ‖f 2‖) < δ_u →
         IsMinOn (totalEnergy G ε lam mu f) Set.univ η₁ →
         IsMinOn (totalEnergy G ε lam mu f) Set.univ η₂ →
         η₁ = η₂ := by
-  obtain ⟨δ₁, M, hδ₁, hM, hstrain⟩ := minimizer_strain_bound G hε0 hε1 hlam hmu
-  obtain ⟨c_W, C_12, hc_W, hC12, htaylor⟩ := totalEnergy_taylor_lower_bound G hε0 hε1 hlam hmu
+  obtain ⟨δ₁, M, hδ₁, hM, hstrain⟩ := minimizer_strain_bound G hε0 hlam hmu
+  obtain ⟨c_W, C_12, hc_W, hC12, htaylor⟩ := totalEnergy_taylor_lower_bound G hε0 hlam hmu
   obtain ⟨C_rot, hC_rot, hrot⟩ := exists_normalRot_L4_sq_le_bending G
   obtain ⟨C', hC', hcoerc_lin⟩ := exists_admissibleNorm_le_strainBending G
   refine ⟨min δ₁ (c_W / (2 * C_12 * M)), lt_min hδ₁ (by positivity),
@@ -871,16 +872,16 @@ theorem unique_minimizer_of_small_force (G : ShellGeometry) {ε lam mu : ℝ}
 
 /-- Combined existence and uniqueness of the global minimizer of `J_{BS}` on `𝕏₀` for any smooth
 shell geometry `G : ShellGeometry` when the applied force `f ∈ (L²(Ω))³` is sufficiently small
-(Theorems `\ref{s1-t1}` & `\ref{s4-t2}` of `main.tex`). -/
+(Theorems 1.1 & 3.6 of `main.tex`). -/
 theorem existsUnique_minimizer_small_force (G : ShellGeometry) {ε lam mu : ℝ}
-    (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
+    (hε0 : 0 < ε) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
     ∃ δ : ℝ, 0 < δ ∧
       ∀ f : ForceField G,
         max ‖f 0‖ (max ‖f 1‖ ‖f 2‖) < δ →
         ∃! η₀ : AdmissibleSpace G,
           IsMinOn (totalEnergy G ε lam mu f) Set.univ η₀ := by
-  obtain ⟨δ_e, hδ_e, hex⟩ := exists_minimizer_small_force G hε0 hε1 hlam hmu
-  obtain ⟨δ_u, hδ_u, hunique⟩ := unique_minimizer_of_small_force G hε0 hε1 hlam hmu
+  obtain ⟨δ_e, hδ_e, hex⟩ := exists_minimizer_small_force G hε0 hlam hmu
+  obtain ⟨δ_u, hδ_u, hunique⟩ := unique_minimizer_of_small_force G hε0 hlam hmu
   refine ⟨min δ_e δ_u, lt_min hδ_e hδ_u, fun f hf ↦ ?_⟩
   obtain ⟨η₀, hmin⟩ := hex f (hf.trans_le (min_le_left _ _))
   exact ⟨η₀, hmin, fun η hmin' ↦ hunique f (hf.trans_le (min_le_right _ _)) hmin' hmin⟩
@@ -897,7 +898,7 @@ theorem existsUnique_minimizer_ellipticParaboloidShell :
         ∃! η₀ : AdmissibleSpace ellipticParaboloidShell,
           IsMinOn (totalEnergy ellipticParaboloidShell (1 / 10) 1 1 f) Set.univ η₀ :=
   existsUnique_minimizer_small_force ellipticParaboloidShell
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
 
 /-- Non-vacuity instantiation of `existsUnique_minimizer_small_force` on the curved circular
 cylindrical shell `cylinderShell` with positive shell thickness `ε = 1 / 10` and Lamé
@@ -909,7 +910,7 @@ theorem existsUnique_minimizer_cylinderShell :
         ∃! η₀ : AdmissibleSpace cylinderShell,
           IsMinOn (totalEnergy cylinderShell (1 / 10) 1 1 f) Set.univ η₀ :=
   existsUnique_minimizer_small_force cylinderShell
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
 
 end Papers.arxiv_2411_17405
 

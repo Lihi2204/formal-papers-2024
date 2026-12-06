@@ -83,16 +83,15 @@ vaccine-preventable infectious diseases* (`arXiv:2403.18859v1`), under standard 
 
 ## Source correspondence
 
-* `Paper.tex` (`arXiv:2403.18859v1`), Section `Results` (lines 260–300, figures `\label{C}`) and
-  Appendix `\label{appendix:lower R0}` (lines 430–451,
-  figures `\label{R0=6}`).
+* `Paper.tex` (`arXiv:2403.18859v1`), Section 3 (`Results`, lines 260–300, Figure 3) and
+  Appendix C (`Less infectious diseases`, lines 430–451, Figure 10).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_18859
 
@@ -737,6 +736,7 @@ theorem exists_switching_vaccination {n_c : ℕ} (hn : 2 ≤ n_c) {lamG pi v_low
 
 /-- Total vaccination coverage `v = v_i + v_c` combining initial coverage `v_i` and converted
 coverage `v_c ≤ 1 - v_i` (`Paper.tex:288, 296`). -/
+@[expose, nolint defsWithUnderscore]
 def convertedVaccination (v_i v_c : ℝ) : ℝ :=
   v_i + v_c
 
@@ -750,6 +750,7 @@ theorem convertedVaccination_le_one_iff (v_i v_c : ℝ) :
 
 /-- Household reproduction number `R_{*,e}(v_i + v_c, π)` as a function of converted coverage `v_c`
 (`Paper.tex:288, 294`, `Fig. 5` left). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def convertedHouseholdR0 (n_c : ℕ) (lamG pi v_i v_c : ℝ) : ℝ :=
   householdR0 n_c lamG (convertedVaccination v_i v_c) pi
 
@@ -759,6 +760,7 @@ theorem convertedHouseholdR0_def (n_c : ℕ) (lamG pi v_i v_c : ℝ) :
 
 /-- Medically-exempt escape probability `p_{me}(v_i + v_c, π)` with converted parents
 (`Paper.tex:295–297`, `Fig. 5` right). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def convertedPMe (n_c : ℕ) (lamG pi v_i v_c : ℝ) : ℝ :=
   pMe n_c lamG (convertedVaccination v_i v_c) pi
 
@@ -767,6 +769,7 @@ theorem convertedPMe_def (n_c : ℕ) (lamG pi v_i v_c : ℝ) :
 
 /-- No-mandate escape probability `p_{wm}(v_i + v_c)` at combined vaccination level `v_i + v_c`
 (`Paper.tex:295–297`, `Fig. 5` right). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def convertedPWm (n_c : ℕ) (lamG v_i v_c : ℝ) : ℝ :=
   pWm n_c lamG (convertedVaccination v_i v_c)
 
@@ -775,6 +778,7 @@ theorem convertedPWm_def (n_c : ℕ) (lamG v_i v_c : ℝ) :
 
 /-- Critical converted vaccination fraction `v_c^* = v_{cr}(π) - v_i` solving
 `R_{*,e}(v_i + v_c, π) = 1` (`Paper.tex:294`, red asterisk in `Fig. 5` left). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def criticalConversion (n_c : ℕ) (lamG pi v_i : ℝ) : ℝ :=
   criticalVaccination n_c lamG pi - v_i
 

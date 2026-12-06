@@ -3,7 +3,7 @@
 - **Authors**: Filip Gawron and Maciej Ulas
 - **Paper**: *Signs behaviour of sums of weighted numbers of compositions* (`arXiv:2401.17386v1`, submitted `2024-01-30`; published in *The Ramanujan Journal*, 2025, DOI `10.1007/s11139-024-01006-1`)
 - **Compiled TeX source**: `main.tex` (`arXiv:2401.17386v1`)
-- **Lean umbrella**: `Papers.arxiv_2401_17386` (`Papers/arxiv_2401_17386.lean`)
+- **Lean modules**: `Papers.arxiv_2401_17386.*` (`Papers/arxiv_2401_17386/*.lean`)
 
 ## Formalization Notes
 
@@ -84,8 +84,8 @@ numbers of compositions*, by Filip Gawron and Maciej Ulas; `arXiv:2401.17386v1`,
 All formalizable definitions, lemmas, propositions, theorems, and corollaries across Sections 1–4 of `main.tex` are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - Three statement and proof discrepancies in the compiled source are documented in `## Formalization Notes`, each accompanied by a compiling counterexample and a sharp amended theorem.
-- The open even-interval eventual-periodicity conjecture (Section 3, Conjecture 3.5) is stated as a `Prop` predicate `Papers.arxiv_2401_17386.Combinatorics.evenIntervalSignConjecture`. The proved optimality observation (Section 4, `Papers.arxiv_2401_17386.Combinatorics.optimal_extension_Icc_of_even`), the counting lower bound for $F(N)$ (`Papers.arxiv_2401_17386.Combinatorics.two_pow_le_nonnegSignSubsetCount`), and the disjoint-union generating-function identity (`Papers.arxiv_2401_17386.Combinatorics.inv_compBivarSeries_add_sub_union_of_disjoint`) are formalized as theorems.
-- Routine typographical slips in `main.tex`—such as `(-1)^k` in the abstract (`main.tex:64`), `t^n` in the sums for $p_{A,n}(t)$ and $f_{A,n}(t)$ (`main.tex:88, 107`), $\delta^{(n)}$ in Lemma 2.1(4) (`main.tex:146`), $S_{A,k-j}(i)$ in Corollary 2.4's proof (`main.tex:286`), $\mathrm{sing}$ and $\pmod*{m}$ in Proposition 3.3 (`main.tex:327, 344`), and `\forall! n` in the definition of $F(N)$ (`main.tex:512`)—are resolved silently in the corresponding Lean definitions and theorem statements.
+- The open even-interval eventual-periodicity conjecture (Section 3, Conjecture 3.5) is stated as a `Prop` predicate `Papers.arxiv_2401_17386.Combinatorics.evenIntervalSignConjecture` (capturing eventual period `2(m+1)` and, for `k ≥ 2(m+1)`, eventual equality with a cyclic shift of the repeating block `(1_{m+1}, (-1)_{m+1})`). The proved optimality observation (Section 4, `Papers.arxiv_2401_17386.Combinatorics.optimal_extension_Icc_of_even`), the counting lower bound for $F(N)$ (`Papers.arxiv_2401_17386.Combinatorics.two_pow_le_nonnegSignSubsetCount`), and the disjoint-union generating-function identity (`Papers.arxiv_2401_17386.Combinatorics.inv_compBivarSeries_add_sub_union_of_disjoint`) are formalized as theorems.
+- Routine typographical slips in `main.tex`—such as `(-1)^k` in the abstract (`main.tex:64`), `t^n` in the sums for $p_{A,n}(t)$ and $f_{A,n}(t)$ (`main.tex:88, 107`), $\delta^{(n)}$ in Lemma 2.1(4) (`main.tex:146`), $S_{A,k-j}(i)$ in Corollary 2.4's proof (`main.tex:286`), $\mathrm{sing}$ and $\pmod*{m}$ in Proposition 3.3 (`main.tex:327, 344`), omitted $\operatorname{sign}$ in Conjecture 3.5 (`main.tex:367`), and `\forall! n` in the definition of $F(N)$ (`main.tex:512`)—are resolved silently in the corresponding Lean definitions and theorem statements.
 
 ## Module Structure and Section Mapping
 
@@ -101,7 +101,7 @@ All formalizable definitions, lemmas, propositions, theorems, and corollaries ac
 
 ```bash
 lake build
-lake exe runLinter --no-build
-lake exe module-system PaperLib Papers
-lake exe axioms --module Papers.arxiv_2401_17386
+lake exe runLinter --no-build Papers.arxiv_2401_17386.EulerOperator Papers.arxiv_2401_17386.Defs Papers.arxiv_2401_17386.Identities Papers.arxiv_2401_17386.SignPositivity Papers.arxiv_2401_17386.NonperiodicSigns
+lake exe module-system Papers
+lake exe axioms --root Papers
 ```

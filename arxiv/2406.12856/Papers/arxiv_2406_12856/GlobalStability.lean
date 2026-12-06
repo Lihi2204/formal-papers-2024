@@ -21,8 +21,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Global Ulam–Hyers–Rassias Stability via Fractional Gronwall Inequalities
 
 Establishes global Ulam–Hyers, generalized Ulam–Hyers, Ulam–Hyers–Rassias, and generalized
-Ulam–Hyers–Rassias stability (`\label{thm47}` and `\label{thm48}`) on arbitrary finite time
-horizons $S \ge 0$ in Section 5 (`\label{sec:5}`) of Kanwal, Hussain, Avcı, Etemad, Rezapour, and
+Ulam–Hyers–Rassias stability (Theorems 16 and 17) on arbitrary finite time
+horizons $S \ge 0$ in Section 5 of Kanwal, Hussain, Avcı, Etemad, Rezapour, and
 Torres (*Dynamics of a Model of Polluted Lakes via Fractal-Fractional Operators with Two Different
 Numerical Algorithms*, `arXiv:2406.12856`), without smallness assumptions on $S$:
 - **Regime A** ($\theta = 1$, $\sigma > 0$, all $S \ge 0$ and continuous $c$);
@@ -52,13 +52,13 @@ Numerical Algorithms*, `arXiv:2406.12856`), without smallness assumptions on $S$
 ## Source correspondence
 
 * `Kanwal_Hussain_Avci_Etemad_Rezapour_Torres-rv.tex`,
-  Section 5 (`\label{sec:5}`, Theorems `\label{thm47}` and `\label{thm48}`, lines 1223–1467):
-  global coupled extensions of `\label{thm47}` and `\label{thm48}` via
+  Section 5 (Theorems 16 and 17, lines 1223–1467):
+  global coupled extensions of Theorems 16 and 17 via
   `MeasureTheory.fractional_gronwall_Icc_of_intervalIntegrable` for arbitrary $S \ge 0$ in
   Regime A ($\theta = 1$, $\sigma > 0$) and Regime B ($\sigma = 1$, $\theta \in (0, 1]$).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -418,7 +418,7 @@ private lemma coupled_uhr_one_left_bound (N : LakeNetwork) (c : ℝ → ℝ) {σ
           (r 0 * ħ 0 s + r 1 * ħ 1 s + r 2 * ħ 2 s) := by
         simp only [a, Set.projIcc_of_mem hS s.2, Lc, Δmax]; ring
 
-/-- Global coupled UH stability (`\label{thm47}`, Regime A) at $\theta = 1$, $\sigma > 0$, for
+/-- Global coupled UH stability (Theorem 16, Regime A) at $\theta = 1$, $\sigma > 0$, for
 every $S > 0$, continuous $c$, and $K_0$, via fractional Gronwall. -/
 theorem isCoupledUHStable_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ} (hS : 0 < S)
     (hσ0 : 0 < σ) (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState) :
@@ -430,7 +430,7 @@ theorem isCoupledUHStable_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S : �
   exact ⟨_, ha, fun _ hr _ hUH ↦
     ⟨L, hL, coupled_uh_one_left_bound N c hS.le hσ0 hc K₀ hr hUH hL⟩⟩
 
-/-- Global coupled generalized UH stability (`\label{thm47}`, Regime A) at $\theta = 1$,
+/-- Global coupled generalized UH stability (Theorem 16, Regime A) at $\theta = 1$,
 $\sigma > 0$, for every $S \ge 0$, continuous $c$, and $K_0$. -/
 theorem isCoupledGUHStable_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ} (hS : 0 ≤ S)
     (hσ0 : 0 < σ) (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState) :
@@ -444,7 +444,7 @@ theorem isCoupledGUHStable_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S : 
     fun t ht ↦ mul_nonneg ha_nn ht, fun _ hr _ hUH ↦
       ⟨L, hL, coupled_uh_one_left_bound N c hS hσ0 hc K₀ hr hUH hL⟩⟩
 
-/-- Global coupled UHR stability (`\label{thm48}`, Regime A) at $\theta = 1$, $\sigma > 0$, for
+/-- Global coupled UHR stability (Theorem 17, Regime A) at $\theta = 1$, $\sigma > 0$, for
 every $S \ge 0$, continuous $c$, $K_0$, and `(C2)`-weights $\hbar_1, \hbar_2, \hbar_3$. -/
 theorem isCoupledUHRStable_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ} (hS : 0 ≤ S)
     (hσ0 : 0 < σ) (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)
@@ -461,7 +461,7 @@ theorem isCoupledUHRStable_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S : 
   exact ⟨a, ha_pos, fun _ hr _ hUHR ↦
     ⟨L, hL, coupled_uhr_one_left_bound N c hS hσ0 hc K₀ hC2 hr hUHR hL⟩⟩
 
-/-- Global coupled generalized UHR stability (`\label{thm48}`, Regime A) at $\theta = 1$,
+/-- Global coupled generalized UHR stability (Theorem 17, Regime A) at $\theta = 1$,
 $\sigma > 0$, for every $S \ge 0$, continuous $c$, $K_0$, and `(C2)`-weights $\hbar$. -/
 theorem isCoupledGUHRStable_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ} (hS : 0 ≤ S)
     (hσ0 : 0 < σ) (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)
@@ -482,7 +482,7 @@ theorem isCoupledGUHRStable_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S :
   · exact coupled_uhr_one_left_bound N c hS hσ0 hc K₀ hC2 hr hUHR hL s
 
 /-- End-to-end differential UH stability in Regime A ($\theta = 1$, $\sigma > 0$): any trajectory
-`Lfn` solving `\eqref{eq61}` (`IsUHDiff`) with `Lfn 0 = K₀` and continuous interior fractal
+`Lfn` solving Eq. (24) (`IsUHDiff`) with `Lfn 0 = K₀` and continuous interior fractal
 derivative obeys $\|L^*(s) - L(s)\|_1 \le \Lambda(1, \sigma, S) e^{2\max\alpha_j \cdot S^\sigma}
 (r_1 + r_2 + r_3)$. -/
 theorem uh_stable_one_left_of_hasFractalDerivAt (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ}
@@ -502,7 +502,7 @@ theorem uh_stable_one_left_of_hasFractalDerivAt (N : LakeNetwork) (c : ℝ → �
   exact ⟨L, hL, fun s ↦ coupled_uh_one_left_bound N c hS hσ0 hc K₀ hr hUH hL s⟩
 
 /-- End-to-end differential UHR stability in Regime A ($\theta = 1$, $\sigma > 0$): under `(C2)`,
-any trajectory `Lfn` solving `\eqref{eq62}` (`IsUHRDiff`) with `Lfn 0 = K₀` and continuous
+any trajectory `Lfn` solving Eq. (25) (`IsUHRDiff`) with `Lfn 0 = K₀` and continuous
 interior fractal derivative obeys $\|L^*(s) - L(s)\|_1 \le \Delta_{\max}
 e^{2\max\alpha_j \cdot S^\sigma} (r_1\hbar_1(s) + r_2\hbar_2(s) + r_3\hbar_3(s))$. -/
 theorem uhr_stable_one_left_of_hasFractalDerivAt (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ}
@@ -677,7 +677,7 @@ private lemma one_right_ml_ge_one (N : LakeNetwork) {θ S : ℝ} (hS : 0 ≤ S)
     sub_pos.mpr hsmall
   simpa using MeasureTheory.mittagLeffler_mono_of_nonneg hθ0 zero_lt_one le_rfl (by positivity)
 
-/-- Global coupled UH stability (`\label{thm47}`, Regime B) at $\sigma = 1$, $\theta \in (0, 1]$,
+/-- Global coupled UH stability (Theorem 16, Regime B) at $\sigma = 1$, $\theta \in (0, 1]$,
 for every $S > 0$, continuous $c$, and $K_0$, whenever
 $\frac{1 - \theta}{\mathcal{AB}(\theta)} \cdot 2\max(\alpha_1, \alpha_2, \alpha_3) < 1$. -/
 theorem isCoupledUHStable_one_right (N : LakeNetwork) (c : ℝ → ℝ) {θ S : ℝ} (hS : 0 < S)
@@ -697,7 +697,7 @@ theorem isCoupledUHStable_one_right (N : LakeNetwork) (c : ℝ → ℝ) {θ S : 
   exact ⟨_, ha_pos, fun _ hr _ hUH ↦
     ⟨L, hL, coupled_uh_one_right_bound N c hS.le hθ0 hθ1 hc K₀ hsmall hr hUH hL⟩⟩
 
-/-- Global coupled generalized UH stability (`\label{thm47}`, Regime B) at $\sigma = 1$,
+/-- Global coupled generalized UH stability (Theorem 16, Regime B) at $\sigma = 1$,
 $\theta \in (0, 1]$, for every $S \ge 0$, continuous $c$, and $K_0$, whenever
 $\frac{1 - \theta}{\mathcal{AB}(\theta)} \cdot 2\max(\alpha_1, \alpha_2, \alpha_3) < 1$. -/
 theorem isCoupledGUHStable_one_right (N : LakeNetwork) (c : ℝ → ℝ) {θ S : ℝ} (hS : 0 ≤ S)
@@ -719,7 +719,7 @@ theorem isCoupledGUHStable_one_right (N : LakeNetwork) (c : ℝ → ℝ) {θ S :
     fun t ht ↦ mul_nonneg ha_nn ht, fun _ hr _ hUH ↦
       ⟨L, hL, coupled_uh_one_right_bound N c hS hθ0 hθ1 hc K₀ hsmall hr hUH hL⟩⟩
 
-/-- Global coupled UHR stability (`\label{thm48}`, Regime B) at $\sigma = 1$, $\theta \in (0, 1]$,
+/-- Global coupled UHR stability (Theorem 17, Regime B) at $\sigma = 1$, $\theta \in (0, 1]$,
 for every $S \ge 0$, continuous $c$, $K_0$, and `(C2)`-weights $\hbar_1, \hbar_2, \hbar_3$. -/
 theorem isCoupledUHRStable_one_right (N : LakeNetwork) (c : ℝ → ℝ) {θ S : ℝ} (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)
@@ -742,7 +742,7 @@ theorem isCoupledUHRStable_one_right (N : LakeNetwork) (c : ℝ → ℝ) {θ S :
   exact ⟨_, ha_pos, fun _ hr _ hUHR ↦
     ⟨L, hL, coupled_uhr_one_right_bound N c hS hθ0 hθ1 hc K₀ hsmall hC2 hr hUHR hL⟩⟩
 
-/-- Global coupled generalized UHR stability (`\label{thm48}`, Regime B) at $\sigma = 1$,
+/-- Global coupled generalized UHR stability (Theorem 17, Regime B) at $\sigma = 1$,
 $\theta \in (0, 1]$, for every $S \ge 0$, continuous $c$, $K_0$, and `(C2)`-weights $\hbar$. -/
 theorem isCoupledGUHRStable_one_right (N : LakeNetwork) (c : ℝ → ℝ) {θ S : ℝ} (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState)

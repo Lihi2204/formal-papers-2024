@@ -75,13 +75,15 @@ universe v₁ v₂ v₃ w
 
 namespace Papers.arxiv_2402_03134
 
-open Order
+open PaperLib.Order
+open scoped PaperLib
 
 section ClopenComplement
 
 variable {X : Type v₁} [SmallJoinFrame.{v₁, w} X]
 
 /-- The unique Boolean complement of a small clopen open `c` in a `SmallJoinFrame`. -/
+@[nolint defsWithUnderscore]
 noncomputable def clopenCompl {c : X} (hc : IsSmallClopen c) : X :=
   Classical.choose (isSmallClopen_iff_exists_isCompl.mp hc)
 
@@ -103,7 +105,7 @@ theorem clopenCompl_sup {c : X} (hc : IsSmallClopen c) : c ⊔ clopenCompl hc = 
 `c` coincides with `clopenCompl hc`. -/
 theorem clopenCompl_eq_of_isCompl {c w : X} (hc : IsSmallClopen c) (h : IsCompl c w) :
     clopenCompl hc = w :=
-  Order.eq_of_isCompl_of_isCompl (isCompl_clopenCompl hc) h
+  eq_of_isCompl_of_isCompl (isCompl_clopenCompl hc) h
 
 /-- The complement of `⊥` is `⊤`. -/
 @[simp]
@@ -147,6 +149,7 @@ variable {A : Type v₁} {X : Type v₂}
 
 /-- The induced map `f̄* : PatchFrame A → X` associated with a spectral `SmallFrameHom`
 `f : A → X` from a spectral frame `A` to a Stone frame `X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def patchLiftFun
     (f : SmallFrameHom.{v₁, v₂, w} A X) (hf : IsSpectralMap.{v₁, v₂, w} f)
     (j : PatchFrame.{v₁, w} A) : X :=
@@ -182,6 +185,7 @@ theorem patchLiftFun_mono
 omit [IsSmallStone.{v₂, w} X] in
 /-- The candidate right adjoint `f̄_* : X → PatchFrame A` sending `v : X` to the Scott-continuous
 nucleus `u ↦ f_* (v ⊔ f u)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def patchLiftRightAdjoint
     (f : SmallFrameHom.{v₁, v₂, w} A X) (hf : IsSpectralMap.{v₁, v₂, w} f)
     (v : X) : PatchFrame.{v₁, w} A :=
@@ -319,6 +323,7 @@ theorem patchLiftFun_famSup
 
 /-- The unique lifted frame homomorphism `PatchFrame A → X` induced by a spectral map `f : A → X`
 into a Stone frame `X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def patchLiftHom
     (f : SmallFrameHom.{v₁, v₂, w} A X) (hf : IsSpectralMap.{v₁, v₂, w} f) :
     SmallFrameHom.{v₁, v₂, w} (PatchFrame.{v₁, w} A) X where
@@ -438,6 +443,7 @@ variable {A : Type v₁} {B : Type v₂} {C : Type v₃}
   [SmallJoinFrame.{v₃, w} C] [IsSmallSpectral.{v₃, w} C]
 
 /-- Functorial action of `PatchFrame` on a spectral `SmallFrameHom` `f : A → B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def patchMap
     (f : SmallFrameHom.{v₁, v₂, w} A B) (hf : IsSpectralMap.{v₁, v₂, w} f) :
     SmallFrameHom.{v₁, v₂, w} (PatchFrame.{v₁, w} A) (PatchFrame.{v₂, w} B) :=
@@ -646,9 +652,9 @@ private noncomputable def fin3ToBoolHom :
       decide
     exact hinf a.down b.down
   · intro I g
+    rw [SmallJoinFrame.ulift_famSup, SmallJoinFrame.ulift_famSup]
     apply ULift.ext
-    rw [SmallJoinFrame.ulift_famSup, SmallJoinFrame.ulift_famSup,
-      SmallJoinFrame.famSup_of_frame, SmallJoinFrame.famSup_of_frame]
+    rw [SmallJoinFrame.famSup_of_frame, SmallJoinFrame.famSup_of_frame]
     change fin3ToBoolFun (⨆ i : I, (g i).down) = ⨆ i : I, fin3ToBoolFun (g i).down
     by_cases hex : ∃ i : I, (g i).down ≠ (0 : Fin 3)
     · obtain ⟨i, hi⟩ := hex

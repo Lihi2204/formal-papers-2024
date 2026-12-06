@@ -36,11 +36,11 @@ This module completes the main results of Chow–Yu, *Simultaneous and multiplic
 approximation on missing-digit fractals* (`arXiv:2412.12070`), proved completely under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Theorem 1.13 (`\label{thm: divergence}`, Gallagher part and combined)**:
+1. **Theorem 1.13 (Gallagher part and combined)**:
    `isInhomDivergentGallagher_of_mainAssumption` and `isInhomDivergent_of_mainAssumption`.
-2. **Theorem 1.8 (`\label{thm: main}` — Main Theorem, repaired with $[0, 1]^k$ support)**:
+2. **Theorem 1.8 (Main Theorem, repaired with $[0, 1]^k$ support)**:
    `isKhinchinMeasure_of_mainAssumption`, `isGallagherMeasure_of_mainAndSplit`, and `main_theorem`.
-3. **Theorem 1.15 (`\label{HausdorffConvThm}` in literal Jarník–Besicovitch form)**:
+3. **Theorem 1.15 (in literal Jarník–Besicovitch form)**:
    `hausdorffConvThm_exists_eps`, combining `HausdorffBound` with Levesley's inhomogeneous
    Jarník–Besicovitch theorem (`InhomJarnikBesicovitch.dimH_inhomSimulApproxSet_rpow`).
 4. **Joint non-vacuity witnesses on proper missing-digit measures**:
@@ -60,13 +60,12 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 588–606 (Theorem 1.8
-`\label{thm: main}`), lines 689–696 (Theorem 1.13 `\label{thm: divergence}`), lines 717–730
-(Theorem 1.15 `\label{HausdorffConvThm}`), and lines 1756–1790 (§5.2).
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 588–606 (Theorem 1.8), lines
+689–696 (Theorem 1.13), lines 717–730 (Theorem 1.15), and lines 1756–1790 (§5.2).
 
 ## Formalization Notes
 
-- `GallagherOnFractals.tex` Theorem 1.8 (`\label{thm: main}`, `arXiv:2412.12070`, lines 588–606)
+- `GallagherOnFractals.tex` Theorem 1.8 (`arXiv:2412.12070`, lines 588–606)
   omits the hypothesis that $\mu$ is supported on $[0, 1]^k$, although $W_k(\psi)$ and
   $W_k^\times(\psi)$ are subsets of $[0, 1)^k$ and the proof relies on Theorems 1.12–1.13 for
   measures supported on $[0, 1]^k$. Here `isKhinchinMeasure_of_mainAssumption`,
@@ -311,7 +310,7 @@ private lemma not_summable_volume_of_card_ge {k : ℕ} {M : Set ℕ} [DecidableP
 
 /-! ### Theorem 1.13: Part 2 — Inhomogeneous divergent Gallagher -/
 
-/-- **Theorem 1.13 (`\label{thm: divergence}`, Gallagher part)**: every Borel probability measure
+/-- **Theorem 1.13 (Gallagher part)**: every Borel probability measure
 $\mu$ supported on $[0, 1]^k$ ($k \ge 1$) satisfying
 $\dim_{\ell^1}(\mu) > k - \frac{k - 1}{k + 1}$ is inhomogeneous divergent Gallagher (no split
 assumption is required). -/
@@ -653,7 +652,7 @@ theorem isInhomDivergentGallagher_of_mainAssumption {k : ℕ} (hk : 1 ≤ k)
 
 /-! ### Combined Theorem 1.13 and Theorem 1.8 -/
 
-/-- **Theorem 1.13 (`\label{thm: divergence}`, combined)**: every Borel probability measure $\mu$
+/-- **Theorem 1.13 (combined)**: every Borel probability measure $\mu$
 supported on $[0, 1]^k$ ($k \ge 1$) with $\dim_{\ell^1}(\mu) > k - \frac{k - 1}{k + 1}$ is both
 inhomogeneous divergent Khinchin and inhomogeneous divergent Gallagher. -/
 theorem isInhomDivergent_of_mainAssumption {k : ℕ} (hk : 1 ≤ k)
@@ -664,7 +663,7 @@ theorem isInhomDivergent_of_mainAssumption {k : ℕ} (hk : 1 ≤ k)
   ⟨isInhomDivergentKhinchin_of_mainAssumption hk μ hμ_supp hmain,
     isInhomDivergentGallagher_of_mainAssumption hk μ hμ_supp hmain⟩
 
-/-- **Theorem 1.8 (`\label{thm: main}`, Khinchin part, repaired with $[0, 1]^k$ support)**: every
+/-- **Theorem 1.8 (Khinchin part, repaired with $[0, 1]^k$ support)**: every
 Borel probability measure $\mu$ supported on $[0, 1]^k$ ($k \ge 1$) with
 $\dim_{\ell^1}(\mu) > k - \frac{k - 1}{k + 1}$ is a Khinchin measure. -/
 theorem isKhinchinMeasure_of_mainAssumption {k : ℕ} (hk : 1 ≤ k)
@@ -677,7 +676,7 @@ theorem isKhinchinMeasure_of_mainAssumption {k : ℕ} (hk : 1 ≤ k)
       (weakAssumption_of_mainAssumption μ hmain))
     (isInhomDivergentKhinchin_of_mainAssumption hk μ hμ_supp hmain)
 
-/-- **Theorem 1.8 (`\label{thm: main}`, Gallagher part, repaired with $[0, 1]^k$ support)**: every
+/-- **Theorem 1.8 (Gallagher part, repaired with $[0, 1]^k$ support)**: every
 split Borel probability measure $\mu = \bigotimes_{j=1}^k \nu_j$ supported on $[0, 1]^k$ ($k \ge 1$)
 satisfying $\dim_{\ell^1}(\mu) > k - \frac{k - 1}{k + 1}$ and
 $\dim_{\ell^1}(\nu_j) > 1 - \frac{1}{k + 1}$ for all $j$ is a Gallagher measure. -/
@@ -692,7 +691,7 @@ theorem isGallagherMeasure_of_mainAndSplit {k : ℕ} (hk : 1 ≤ k)
     (isInhomDivergentGallagher_of_mainAssumption hk (Measure.pi ν)
       (pi_compl_Icc_eq_zero_of_marginals ν hν_supp) hmain)
 
-/-- **Theorem 1.8 (`\label{thm: main}`, Main Theorem, repaired with $[0, 1]^k$ support)**:
+/-- **Theorem 1.8 (Main Theorem, repaired with $[0, 1]^k$ support)**:
 let $\mu$ be a Borel probability measure supported on $[0, 1]^k$ ($k \ge 1$) with
 $\dim_{\ell^1}(\mu) > k - \frac{k - 1}{k + 1}$. Then $\mu$ is Khinchin; if moreover
 $\mu = \bigotimes_{j=1}^k \nu_j$ is split and $\dim_{\ell^1}(\nu_j) > 1 - \frac{1}{k + 1}$ for all
@@ -714,7 +713,7 @@ theorem main_theorem {k : ℕ} (hk : 1 ≤ k)
 
 /-! ### Theorem 1.15 combined with Levesley's theorem -/
 
-/-- **Theorem 1.15 (`\label{HausdorffConvThm}`, literal form via Levesley's theorem)**: for every
+/-- **Theorem 1.15 (literal form via Levesley's theorem)**: for every
 missing-digit fractal $\mathcal{K}_{b,\mathcal{D}}$ ($k \ge 1$, $b \ge 2$, $\mathcal{D}$ nonempty)
 whose Cantor–Lebesgue measure satisfies $\dim_{\ell^1}(\mu_{b,\mathcal{D}}) > k - \frac{k}{k + 1}$,
 there exists $\varepsilon > 0$ (depending on $\mathcal{K}_{b,\mathcal{D}}$) such that for all

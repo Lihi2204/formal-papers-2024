@@ -1,0 +1,99 @@
+✔ [4135/4297] Built Papers.arxiv_2401_14125.Basic (3.8s)
+✔ [6055/6283] Built TauCeti.Algebra.Group.Hom.Lift (1.8s)
+✔ [6340/6485] Built TauCeti.Algebra.Polynomial.Degree.Operations (3.1s)
+✔ [6513/6689] Built TauCeti.GroupTheory.OrderOfElement.NegOne (2.6s)
+✔ [6616/6843] Built TauCeti.RingTheory.MvPolynomial.Rescale (3.6s)
+✔ [6649/6897] Built TauCeti.Algebra.Polynomial.Taylor (3.8s)
+✔ [6651/6897] Built TauCeti.RingTheory.Radical.NatInt (2.9s)
+✔ [6774/7055] Built TauCeti.Algebra.Group.Hom.Instances (2.4s)
+✔ [6776/7055] Built TauCeti.Data.Nat.Prime.Basic (2.4s)
+✔ [6819/7081] Built TauCeti.NumberTheory.PrimitivePrimeDivisors.SmallExponents (2.5s)
+✔ [8145/8225] Built Papers.arxiv_2401_14125.Divisibility (10s)
+✔ [8147/8225] Built TauCeti.Data.ZMod.OrderOf (4.6s)
+✔ [8173/8245] Built TauCeti.NumberTheory.PrimitivePrimeDivisors.Order (4.1s)
+✔ [8177/8251] Built TauCeti.Algebra.Polynomial.Reverse (4.8s)
+✔ [8179/8251] Built PaperLib.NumberTheory.Prime.Mersenne.Wagstaff (5.5s)
+✔ [8186/8261] Built TauCeti.RingTheory.RootsOfUnity.Basic (5.1s)
+✔ [8189/8263] Built TauCeti.RingTheory.MvPolynomial.WeightedHomogeneous (6.2s)
+✔ [8193/8263] Built TauCeti.NumberTheory.NumberField.RingOfIntegers.Basic (4.2s)
+✔ [8195/8263] Built PaperLib.Meta.Megatheorem (4.8s)
+✔ [8203/8277] Built TauCeti.Algebra.Polynomial.Lifts (3.5s)
+✔ [8207/8291] Built PaperLib.LinearAlgebra.Submodule.FiniteUnion (4.1s)
+✔ [8216/8314] Built TauCeti.LinearAlgebra.Finsupp.LinearCombination (3.9s)
+✔ [8218/8314] Built TauCeti.Algebra.Ring.Subgroup (3.2s)
+✔ [8220/8314] Built TauCeti.NumberTheory.Padics.HeightOneSpectrum (4.9s)
+✔ [8222/8314] Built TauCeti.RingTheory.DedekindDomain.PrimesAbove (5.7s)
+✔ [8224/8314] Built TauCeti.Algebra.BigOperators.Finprod (6.5s)
+✔ [8226/8314] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Basic (6.6s)
+✔ [8228/8314] Built TauCeti.RingTheory.Polynomial.Cyclotomic.Reflect (5.9s)
+✔ [8230/8314] Built TauCeti.RingTheory.MvPolynomial.Initial.Weight (5.1s)
+✔ [8232/8314] Built TauCeti.Algebra.Order.Field.Basic (9.2s)
+✔ [8234/8314] Built Papers.arxiv_2401_14125.TermTypes (4.7s)
+✔ [8236/8314] Built TauCeti.RingTheory.Polynomial.Pochhammer (6.3s)
+✔ [8238/8314] Built TauCeti.Analysis.Calculus.IteratedDeriv.Leibniz (5.6s)
+✔ [8240/8314] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Mult (3.6s)
+✔ [8242/8314] Built TauCeti.Analysis.Analytic.Order (6.4s)
+✔ [8244/8314] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentBivar (10s)
+✔ [8246/8314] Built TauCeti.RingTheory.MvPolynomial.Homogeneous (4.5s)
+✔ [8248/8314] Built TauCeti.RingTheory.Binomial (3.1s)
+✔ [8250/8314] Built TauCeti.NumberTheory.NumberField.FinitePlace.Basic (4.3s)
+✔ [8252/8314] Built TauCeti.Analysis.SpecialFunctions.Sqrt (13s)
+✔ [8254/8314] Built TauCeti.Analysis.Analytic.ExtractZeros (2.0s)
+✔ [8256/8314] Built TauCeti.NumberTheory.Height.NumberField (5.7s)
+✔ [8258/8314] Built TauCeti.NumberTheory.Height.FundamentalInequality (3.4s)
+✔ [8260/8314] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (3.5s)
+✔ [8262/8314] Built TauCeti.NumberTheory.NumberField.Global.Places.Basic (4.0s)
+✔ [8264/8314] Built TauCeti.Analysis.Complex.Schwarz (4.2s)
+✔ [8266/8314] Built TauCeti.Algebra.Polynomial.Homogenize (8.3s)
+✔ [8268/8314] Built TauCeti.NumberTheory.NumberField.Global.Places.Height (3.7s)
+✔ [8270/8314] Built TauCeti.Analysis.Polynomial.L1Norm (3.2s)
+✔ [8272/8314] Built Papers.arxiv_2401_14125.SmallCases (15s)
+✔ [8274/8314] Built TauCeti.NumberTheory.Transcendental.Baker.Delta (4.2s)
+✔ [8276/8314] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentLattice (30s)
+✔ [8278/8314] Built PaperLib.NumberTheory.DiophantineApproximation.Matveev (16s)
+✔ [8280/8314] Built TauCeti.RingTheory.Polynomial.Cyclotomic.Homogeneous (19s)
+✔ [8282/8314] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentAnalyticBound (9.2s)
+✔ [8284/8314] Built PaperLib.NumberTheory.Cyclotomic.Evaluation (5.3s)
+✔ [8286/8314] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentMomentBounds (15s)
+✔ [8288/8314] Built PaperLib.NumberTheory.Cyclotomic.LiftingExponent (4.6s)
+✔ [8290/8314] Built PaperLib.NumberTheory.Cyclotomic.Zsigmondy (6.1s)
+✔ [8292/8314] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentZeroEstimate (23s)
+✔ [8294/8314] Built PaperLib.NumberTheory.Diophantine.ConsecutivePowers (4.0s)
+✔ [8296/8314] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentDetBounds (13s)
+✔ [8298/8314] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentParamPoly (37s)
+✔ [8300/8314] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentParamClosure (50s)
+✔ [8302/8314] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentProof (11s)
+✔ [8304/8314] Built PaperLib.NumberTheory.DiophantineApproximation.MatveevLaurent (8.5s)
+✖ [8306/8314] Building Papers.arxiv_2401_14125.Iannucci (12s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2401_14125/Iannucci.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2401_14125/Iannucci.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2401_14125/Iannucci.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2401_14125/Iannucci.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2401_14125/Iannucci.setup.json --json
+error: Papers/arxiv_2401_14125/Iannucci.lean:315:41: Unknown constant `Real.IsMulIndepPair`
+error: Papers/arxiv_2401_14125/Iannucci.lean:316:6: Unknown constant `Real.isMulIndepPair_iff`
+error: Papers/arxiv_2401_14125/Iannucci.lean:315:68: unsolved goals
+⊢ sorry
+error: Papers/arxiv_2401_14125/Iannucci.lean:380:4: Unknown constant `Real.lmnLogBound`
+error: Papers/arxiv_2401_14125/Iannucci.lean:381:6: Unknown constant `Real.lmnLogBound_def`
+error: Papers/arxiv_2401_14125/Iannucci.lean:380:58: unsolved goals
+⊢ sorry ≤ Real.log (Real.exp 1)
+error: Papers/arxiv_2401_14125/Iannucci.lean:391:4: Unknown constant `Real.lmnLogBound`
+error: Papers/arxiv_2401_14125/Iannucci.lean:392:6: Unknown constant `Real.lmnLogBound_def`
+error: Papers/arxiv_2401_14125/Iannucci.lean:391:47: unsolved goals
+⊢ sorry ≤ Real.log 3
+error: Papers/arxiv_2401_14125/Iannucci.lean:437:15: Unknown constant `Real.mul_log_sub_log_lt_of_lmn`
+error: Papers/arxiv_2401_14125/Iannucci.lean:425:17: unsolved goals
+a b c d : ℕ
+hca : c < a
+h : 3 ^ a + 2 ^ b = 3 ^ c + 2 ^ d
+hd17100 : 17100 ≤ d
+hd25 : 25 ≤ d
+ha1 : 1 ≤ a
+had : a < d
+hlin : |↑(-↑d) * Real.log 2 + ↑a * Real.log 3| ≤ 8 * ↑d / 2 ^ d
+E : IntermediateField ℚ ℝ := ⊥
+hfin : Module.finrank ℚ ↥E = 1
+hcoe2 : ↑2 = 2
+hcoe3 : ↑3 = 3
+hub : |↑(-↑d) * Real.log ↑2 + ↑a * Real.log ↑3| ≤ 8 * ↑d * 2 ^ (-↑d)
+⊢ False
+Some required targets logged failures:
+- Papers.arxiv_2401_14125.Iannucci
+error: build failed

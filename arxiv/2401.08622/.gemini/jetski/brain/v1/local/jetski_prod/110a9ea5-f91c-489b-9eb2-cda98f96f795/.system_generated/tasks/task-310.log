@@ -1,0 +1,14 @@
+✔ [9310/9324] Built Papers.arxiv_2401_08622.GaussMarkov (3.7s)
+✔ [9312/9324] Built Papers.arxiv_2401_08622.DerivedDistributions (6.7s)
+✔ [9314/9324] Built Papers.arxiv_2401_08622.JointContinuousPDFs (7.3s)
+✔ [9316/9324] Built Papers.arxiv_2401_08622.SimpleLinearRegressionInference (10s)
+✔ [9318/9324] Built Papers.arxiv_2401_08622.ContinuousMomentsAndConditioning (9.7s)
+✔ [9320/9324] Built Papers.arxiv_2401_08622.MultivariateLinearRegression (12s)
+✖ [9322/9324] Building Papers.arxiv_2401_08622.KernelAndLogisticModels (8.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2401_08622/KernelAndLogisticModels.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2401_08622/KernelAndLogisticModels.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2401_08622/KernelAndLogisticModels.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2401_08622/KernelAndLogisticModels.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2401_08622/KernelAndLogisticModels.setup.json --json
+error: Papers/arxiv_2401_08622/KernelAndLogisticModels.lean:1439:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Some required targets logged failures:
+- Papers.arxiv_2401_08622.KernelAndLogisticModels
+error: build failed

@@ -7,13 +7,14 @@ Order Generalized Logistic Map* (`arXiv:2409.07174v1`).
 
 ## Formalization Notes
 
-The notes below record three mathematical statement discrepancies identified while formalizing
+The notes below record four mathematical statement discrepancies identified while formalizing
 Sachin Bhalekar, Janardhan Chevala, and Prashant M. Gade, *Dynamical Analysis Of Fractional Order
 Generalized Logistic Map*, `arXiv:2409.07174v1` (`GLM-Arxiv.tex`).
 Every counterexample below is proved in `Papers/arxiv_2409_07174/Counterexamples.lean` under
 standard Lean axioms on genuine, everywhere pole-free fractional Caputo/Volterra trajectories
 satisfying all standing assumptions of the paper, and each sharp amended theorem is proved in
-`Papers/arxiv_2409_07174/MapAndEquilibria.lean` and `Papers/arxiv_2409_07174/Synchronization.lean`.
+`Papers/arxiv_2409_07174/MapAndEquilibria.lean`, `Papers/arxiv_2409_07174/Multistability.lean`, and
+`Papers/arxiv_2409_07174/Synchronization.lean`.
 
 ---
 
@@ -125,6 +126,19 @@ satisfying all standing assumptions of the paper, and each sharp amended theorem
     `glmDerivEq2_eq_split_sqrt_of_pos`, and `glmDerivEq3_eq_split_sqrt_of_pos` establish exact
     agreement with the paper's split-radical expressions whenever $\mu > 0$.
 
+---
+
+### 4. Equilibrium Index Typo in Section 4 (`GLM-Arxiv.tex:252`, `arXiv:2409.07174v1`)
+
+- **Source location**: Section 4 (`GLM-Arxiv.tex:252`) in `arXiv:2409.07174v1`.
+- **Note**: At $\alpha = 0.8$, $r = 0.1$, and $\mu = 2$, the text states that the orbit converges
+  to $x_1^*$. However, $f'(x_1^*) = \mu = 2 > 1$ lies outside the stability strip
+  $(1 - 2^{0.8}, 1)$, whereas the positive equilibrium $x_2^*$ satisfies
+  $1 - 2^{0.8} < f'(x_2^*) < 1$ and is asymptotically stable.
+- **Amended Lean theorem (`Papers/arxiv_2409_07174/Multistability.lean`)**:
+  - `Papers.arxiv_2409_07174.glm_sec4_convergent_eq2` proves local asymptotic stability of
+    `glmEq2 2 (1 / 10)` at $\alpha = 4 / 5$, $\mu = 2$, $r = 1 / 10$.
+
 ## Source & Attribution
 
 - **Title**: *Dynamical Analysis Of Fractional Order Generalized Logistic Map*
@@ -133,7 +147,7 @@ satisfying all standing assumptions of the paper, and each sharp amended theorem
 - **Source**: https://arxiv.org/abs/2409.07174 (`arXiv:2409.07174v1`, submitted 2024-09-11); arXiv math.DS (2024)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -177,7 +191,7 @@ Every definition, theorem, analytical formula, and concrete parameter bound in S
   ($\mu - 1 < k < \mu - 1 + 2^\alpha$) synchronization theorems for $H_3$ and $H_4$, concrete
   verifications of Examples 6.1–6.2 and Notes 1–2 (noting the minor rounding print `4.2311` vs.
   $2.5 + 2^{0.8} \approx 4.2411$ in Note 1, which still contains $k = 4$), and pole-free
-  counterexamples documenting the three statement discrepancies in `## Formalization Notes`.
+  counterexamples documenting the statement discrepancies in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
@@ -188,6 +202,6 @@ Every definition, theorem, analytical formula, and concrete parameter bound in S
 | Section 3: A GLM and its stability (lines 126–185) | `Papers/arxiv_2409_07174/MapAndEquilibria.lean` | `glmDiscriminant`, `glmEq1`, `glmEq2`, `glmEq3`, `isEquilibrium_glmMap_iff`, `glmDerivEq2`, `glmDerivEq3`, `isAsymptoticallyStable_glmEq1`, `isAsymptoticallyStable_glmEq2`, `isAsymptoticallyStable_glmEq3` |
 | Section 4: Global bifurcation and period-doubling (lines 187–305) | `Papers/arxiv_2409_07174/Multistability.lean` | `glm_periodic_orbit_eq_const`, `glm_no_nontrivial_periodic_orbit`, `glmLinearStableSet_mono`, `glmLinearStableSet_eq1_strictMono`, `glm_sec4_convergent_eq1`, `glm_sec4_convergent_eq2` |
 | Section 5: Control of chaos using delayed feedback (lines 306–341) | `PaperLib/Analysis/DiscreteFractional/{DelayedBoundary,DelayedStability}.lean`, `Papers/arxiv_2409_07174/DelayedControl.lean` | `DiscreteFractional.delayedStabilityRegion`, `DiscreteFractional.isDelayedAsymptoticallyStable_zero_of_mem_delayedStabilityRegion`, `glmDelayedOrbit`, `glmDelayedSol`, `isDelayedAsymptoticallyStable_glmEq1`, `isDelayedAsymptoticallyStable_glmEq1_regime1`, `isDelayedAsymptoticallyStable_glmEq1_regime2` |
-| Section 6: Synchronization of chaos (lines 342–436) | `Papers/arxiv_2409_07174/Synchronization.lean` | `glmSlaveOrbit`, `glmSlaveSol`, `IsSynchronized`, `glmControllerH1`, `glmControllerH2`, `glm_sync_H1`, `glm_sync_H2_local`, `wuBaleanu_sync_H3`, `wuBaleanu_sync_H4_local`, `glm_zero_right_sync_H3`, `glm_zero_right_sync_H4_local`, `wuBaleanu_note1_example`, `wuBaleanu_sufficient_not_necessary`, `example_6_1_gain_bounds`, `example_6_2_gain_bounds_and_local_sync` |
+| Section 6: Synchronization of chaos (lines 342–436) | `Papers/arxiv_2409_07174/Synchronization.lean` | `glmSlaveOrbit`, `glmSlaveSol`, `IsSynchronized`, `glmControllerH1`, `glmControllerH2`, `glm_sync_H1`, `glm_sync_H2_local`, `wuBaleanu_sync_H3`, `wuBaleanu_sync_H4_local`, `glm_zero_right_sync_H3`, `glm_zero_right_sync_H4_local`, `wuBaleanu_note1_example`, `wuBaleanu_note2_example`, `wuBaleanu_sufficient_not_necessary`, `example_6_1_gain_bounds`, `example_6_2_gain_bounds_and_local_sync` |
 | Section 7: Multistability (lines 438–475) | `Papers/arxiv_2409_07174/Multistability.lean` | `glm_sol_one_iff_eq9`, `glm_orbit_one_eq_iterate`, `isAsymptoticallyStable_one_glmEq1`, `hasCoexistingStableEquilibria_for_all_alpha`, `hasCoexistingStableEquilibria_one_three_halves`, `glm_multistability_basin_separation` |
 | Statement discrepancies & sharpness counterexamples | `Papers/arxiv_2409_07174/Counterexamples.lean`, `## Formalization Notes` | `wuBaleanu_H3_not_sync_on_unshifted_subinterval`, `wuBaleanu_H4_not_sync_on_unshifted_subinterval`, `glm_H2_not_global_sync_example_6_2_params`, `glm_H2_not_global_sync_zero_right`, `wuBaleanu_H4_not_global_sync`, `glm_split_radical_neg_mu_obstruction` |

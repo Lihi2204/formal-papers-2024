@@ -10,10 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2410_22294.StripLadder
+public import PaperLib.Analysis.PlanarBiLipschitz.DiskToSquare
+public import Mathlib.Analysis.Convex.Hull
 
 import PaperLib.Analysis.Holder.PlanarBiLipschitz.Kovalev
 import PaperLib.Analysis.PlanarBiLipschitz.PiecewiseAffine
+import Papers.arxiv_2410_22294.StripLadder
 
 /-!
 # Bi-Lipschitz Extension from the Boundary of a Planar Strip (`arXiv:2410.22294`)
@@ -44,8 +46,8 @@ published circle-to-disk bi-Lipschitz extension megatheorem
 ## Source correspondence
 
 - `2d_p.tex` (`arXiv:2410.22294`):
-  `\label{thm:ext_to_strip}`,
-  `\label{eq:bilipGk}`.
+  Theorem 1.8 (`2d_p.tex:339-341`),
+  Section 6, Eq. (44) (`2d_p.tex:1260-1262`).
 
 ## Formalization Notes
 

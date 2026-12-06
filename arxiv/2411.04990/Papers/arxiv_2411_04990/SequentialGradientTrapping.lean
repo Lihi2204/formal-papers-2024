@@ -24,8 +24,8 @@ import TauCeti.Dynamics.Flow.Variational
 /-!
 # Exponential Stability, Barbalat's Lemma, and One-Dimensional Trapping
 
-Analytical building blocks for the inductive convergence proof of `Lemma \ref{lemma:convergence}`
-(Section 5.2 and Section `\ref{sec:proof_lemma_convergence}`) in Karagodin, Polyanskiy, and
+Analytical building blocks for the inductive convergence proof of Lemma 3
+(Section 5.2 and Appendix C.2) in Karagodin, Polyanskiy, and
 Rigollet (`arXiv:2411.04990v1`): exponential convergence near strongly stable equilibria,
 Barbalat's lemma for Lipschitz square-integrable velocities, finiteness of isolated zeros on
 compact intervals, and one-dimensional trapping for periodic drift fields.
@@ -46,7 +46,7 @@ compact intervals, and one-dimensional trapping for periodic drift fields.
 ## Source correspondence
 
 Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`),
-Section `\ref{sec:proof_lemma_convergence}` (lines 1618–1679).
+Appendix C.2 (lines 1618–1679).
 -/
 
 public section

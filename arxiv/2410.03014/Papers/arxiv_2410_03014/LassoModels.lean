@@ -22,7 +22,7 @@ import PaperLib.Optimization.VariationalAnalysis.NearestPoint
 /-!
 # Sparsity of Lasso and Box-Constrained Lasso (arXiv:2410.03014v1)
 
-Formalization of the lasso and box-constrained lasso results in Section 2.3 ("Applications on
+Formalization of the lasso and box-constrained lasso results in Section 3.3 ("Applications on
 sparse regression models") of James Yang and Trevor Hastie, *A Fast Coordinate Descent Method for
 High-Dimensional Non-Negative Least Squares using a Unified Sparse Regression Framework*
 (`arXiv:2410.03014v1`), together with canonical bridges to `Optimization.IsWeightedLassoMin` and
@@ -52,9 +52,9 @@ High-Dimensional Non-Negative Least Squares using a Unified Sparse Regression Fr
 
 ## Source correspondence
 
-- `theoretical.tex`, `\label{cor:lasso-sparse}`: `isLassoSol_of_constrained_min`, `lasso_sparse`,
+- `theoretical.tex`, Corollary 3.12: `isLassoSol_of_constrained_min`, `lasso_sparse`,
   `lasso_isWeightedLassoMin_sparse`, `matrix_isLassoMinimizer_sparse`.
-- `theoretical.tex`, `\label{cor:lasso-box-sparse}`: `lasso_box_sparse`.
+- `theoretical.tex`, Corollary 3.13: `lasso_box_sparse`.
 
 ## Formalization Notes
 

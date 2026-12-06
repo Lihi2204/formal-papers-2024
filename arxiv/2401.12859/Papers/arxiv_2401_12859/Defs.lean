@@ -47,9 +47,9 @@ integer-shift identities, and verifies all concrete examples from Sections 1 and
 ## Source correspondence
 
 From `paper.tex`:
-- Section 1 (`\label{def:CF}`, lines 107–156): definition of $r_{i,m}(x)$ and $\mathrm{CF}_m(x)$,
+- Section 1 (Definition 1, lines 107–156): definition of $r_{i,m}(x)$ and $\mathrm{CF}_m(x)$,
   Remark 1, rational/irrational cases, and Examples 1–3 ($m = 1$, $12/7$, Fibonacci/golden ratio).
-- Section 4 (`\label{lemma7}`, lines 412–481): extension to $\mathbb{R}$, Examples 4–6
+- Section 4 (Proposition 1, lines 412–481): extension to $\mathbb{R}$, Examples 4–6
   ($\Lambda_2(0), \Lambda_2(-4), \Lambda_3(-3)$, $r_{i,m}(-n)$, $-4/7$), shift recurrences, and
   Proposition 1.
 
@@ -58,7 +58,7 @@ From `paper.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter GenContFract Set Topology
 
@@ -95,12 +95,14 @@ theorem exists_cfDigit_eq_zero_of_not_irrational {x : ℝ} (hx : ¬ Irrational x
 
 /-- Number of positive partial quotients in the fractional part of a rational `x : ℝ`
 (returns `0` when `x` is irrational). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cfTailLen (x : ℝ) : ℕ := by
   classical
   exact if h : Irrational x then 0 else
     Nat.find (exists_cfDigit_eq_zero_of_not_irrational h)
 
 /-- Finite list of positive partial quotients of `Int.fract x` for a rational `x : ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cfTail (x : ℝ) : List ℕ :=
   (List.range (cfTailLen x)).map fun k ↦ cfDigit (Int.fract x) (k + 1)
 
@@ -163,6 +165,7 @@ theorem cfTail_int (a : ℤ) : cfTail (a : ℝ) = [] := by
 /-- The higher continued fraction coordinate `r_{i,m}(x)` for `i, m : ℕ` and `x : ℝ`.
 Defined via the finite matrix product `Λ_m(a₀) Λ_m(a₁) ⋯ Λ_m(aₙ)` when `x` is rational, and via
 the convergent limit `lim_{n → ∞} r_{i,m}(xₙ)` when `x` is irrational. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def higherCF (i m : ℕ) (x : ℝ) : ℝ := by
   classical
   exact if Irrational x then
@@ -171,6 +174,7 @@ noncomputable def higherCF (i m : ℕ) (x : ℝ) : ℝ := by
   else rList i m ⌊x⌋ (cfTail x)
 
 /-- The higher continued fraction vector `CF_m(x) = (r_{m,m}(x), …, r_{1,m}(x), 1)ᵀ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def higherCFVec (m : ℕ) (x : ℝ) : Fin (m + 1) → ℝ :=
   fun k ↦ higherCF (m - k.val) m x
 
@@ -1159,18 +1163,19 @@ theorem higherCFVec_m_one (x : ℝ) : higherCFVec 1 x = ![x, 1] := by
 
 /-- Iterated backward-difference operator `n ↦ (i ↦ f i (x + n) → ...)` implementing `n` steps of
 `r_{i,m}(y - 1) = r_{i,m}(y) - r_{i-1,m}(y)` from `x + n` back to `x`. -/
+@[expose, nolint defsWithUnderscore]
 def backwardShift (f : ℕ → ℝ → ℝ) : ℕ → ℕ → ℝ → ℝ
   | 0, i, y => f i y
   | n + 1, i, y =>
       let g := backwardShift f n
-      if i = 0 then g 0 (y - 1) else g i y - g (i - 1) y
+      if i = 0 then g 0 y else g i y - g (i - 1) y
 
 @[simp]
 theorem backwardShift_zero (f : ℕ → ℝ → ℝ) (i : ℕ) (y : ℝ) :
     backwardShift f 0 i y = f i y := rfl
 
 theorem backwardShift_succ_zero (f : ℕ → ℝ → ℝ) (n : ℕ) (y : ℝ) :
-    backwardShift f (n + 1) 0 y = backwardShift f n 0 (y - 1) := rfl
+    backwardShift f (n + 1) 0 y = backwardShift f n 0 y := rfl
 
 theorem backwardShift_succ_of_pos (f : ℕ → ℝ → ℝ) (n : ℕ) {i : ℕ} (hi : 0 < i) (y : ℝ) :
     backwardShift f (n + 1) i y =
@@ -1180,7 +1185,7 @@ theorem backwardShift_succ_of_pos (f : ℕ → ℝ → ℝ) (n : ℕ) {i : ℕ} 
 private lemma backwardShift_higherCF_zero (m : ℕ) :
     ∀ (n : ℕ) (y : ℝ), backwardShift (fun j z ↦ higherCF j m z) n 0 y = 1
   | 0, y => higherCF_zero m y
-  | n + 1, y => backwardShift_higherCF_zero m n (y - 1)
+  | n + 1, y => backwardShift_higherCF_zero m n y
 
 /-- **Section 4, Proposition 1**: extending `r_{i,m}(x)` to `x < 1` via
 `Λ_m(⌊x⌋)` agrees with shifting `x + n ≥ 1` and applying the backward recurrence

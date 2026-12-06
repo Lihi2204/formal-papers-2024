@@ -14,9 +14,9 @@ module
 public import Mathlib.Algebra.Polynomial.Basic
 public import Papers.arxiv_2411_19152.Defs
 public import Papers.arxiv_2411_19152.FejerFourier
-public import Papers.arxiv_2411_19152.FejerRiesz
 
 import Mathlib.Algebra.Polynomial.Div
+import Papers.arxiv_2411_19152.FejerRiesz
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -954,9 +954,9 @@ private lemma norm_sub_projUnitDisk_le {w z : ℂ} (hw : ‖w‖ ≤ 1) :
     rw [hproj]
     nlinarith [norm_nonneg (w - u), norm_nonneg (w - z)]
 
-private lemma continuous_memLp_Icc {g : ℝ → ℂ} (hg : Continuous g) :
-    MemLp g 2 (volume.restrict (Set.Icc (0 : ℝ) 1)) := by
-  have : IsFiniteMeasure (volume.restrict (Set.Icc (0 : ℝ) 1)) := ⟨by simp [Real.volume_Icc]⟩
+private lemma continuous_memLp_Icc {a b : ℝ} {g : ℝ → ℂ} (hg : Continuous g) :
+    MemLp g 2 (volume.restrict (Set.Icc a b)) := by
+  have : IsFiniteMeasure (volume.restrict (Set.Icc a b)) := ⟨by simp [Real.volume_Icc]⟩
   obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn hg.continuousOn
   refine MemLp.of_bound hg.aestronglyMeasurable B ?_
   filter_upwards [ae_restrict_mem measurableSet_Icc] with x hx
@@ -1038,7 +1038,7 @@ theorem universal_univariateFixed_pi :
   let f1 : (Fin 1 → ℝ) → ℂ := fun x ↦ f (e1 x)
   have hf1_mem : MemLp f1 2 (unitCubeMeasure 1) := hf_mem.comp_measurePreserving hmp_cube
   have hfour := isUniversalL2_iff.mp (fourier_universal_L2 1)
-  obtain ⟨K, q1, ⟨c, rfl⟩, hfq1⟩ := hfour.2 f1 hf1_mem (ε / 2) (half_pos hε)
+  obtain ⟨K, q1, ⟨c, rfl⟩, _, hfq1⟩ := hfour.2 f1 hf1_mem (ε / 2) (half_pos hε)
   let q : ℝ → ℂ := fun x ↦ fourierSumInt K c (fun _ ↦ x)
   have hq_cont : Continuous q := by
     have hq_eq : q = fun x : ℝ ↦
@@ -1108,7 +1108,6 @@ theorem universal_univariateFixed_pi :
     exact norm_cesaroMean_le N hg_cont hg_bd _
   obtain ⟨θ, φ, θ₀, φ₀, lam, hcirc⟩ := su2_laurent_synthesis Real.pi N d hd_bd
   let h : ℝ → ℂ := fun x ↦ circuitOutput (univariateFixedCircuit Real.pi (2 * N) θ φ θ₀ φ₀ lam x)
-  refine ⟨N, h, ⟨θ, φ, θ₀, φ₀, lam, rfl⟩, ?_⟩
   have hh_eq : ∀ x : ℝ, h x = cesaroMean N g (x : AddCircle (1 : ℝ)) := fun x ↦ by
     dsimp only [h]
     rw [hcirc x, ← hces_eq x]
@@ -1126,6 +1125,8 @@ theorem universal_univariateFixed_pi :
     continuous_memLp_Icc hh_cont
   have hq_mem : MemLp q 2 (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
     continuous_memLp_Icc hq_cont
+  refine ⟨N, h, ⟨θ, φ, θ₀, φ₀, lam, rfl⟩,
+    (hf_mem.sub hh_mem).integrable_norm_pow (by norm_num), ?_⟩
   have hfg_le : Real.sqrt (∫ x, ‖f x - g_real x‖ ^ 2 ∂(volume.restrict (Set.Icc (0 : ℝ) 1))) ≤
       ε / 2 := by
     have hint_le :
@@ -1221,11 +1222,37 @@ theorem universal_univariateFixed_twoPi_halfInterval :
   have hf2_bd : ∀ y ∈ Set.Icc (0 : ℝ) 1, ‖f2 y‖ ^ 2 ≤ 1 := fun y hy ↦
     hf_bd (y / 2) ⟨by linarith [hy.1], by linarith [hy.2]⟩
   have hpi := isUniversalL2_iff.mp universal_univariateFixed_pi
-  obtain ⟨L, h1, ⟨θ, φ, θ₀, φ₀, lam, rfl⟩, hf2h⟩ :=
+  obtain ⟨L, h1, ⟨θ, φ, θ₀, φ₀, lam, rfl⟩, _, hf2h⟩ :=
     hpi.2 f2 ⟨hf2_mem, hf2_bd⟩ ε hε
   let h : ℝ → ℂ :=
     fun x ↦ circuitOutput (univariateFixedCircuit (2 * Real.pi) (2 * L) θ φ θ₀ φ₀ lam x)
-  refine ⟨L, h, ⟨θ, φ, θ₀, φ₀, lam, rfl⟩, ?_⟩
+  have hh_cont : Continuous h := by
+    have hmp : ∀ (n : ℕ) (M : Fin n → ℝ → Matrix (Fin 2) (Fin 2) ℂ),
+        (∀ j, Continuous (M j)) → Continuous (fun x ↦ matProd n (fun j ↦ M j x)) := by
+      intro n M hM
+      induction n with
+      | zero => simp_rw [matProd_zero]; exact continuous_const
+      | succ n ih =>
+        simp_rw [matProd_succ]
+        exact (hM (Fin.last n)).mul (ih (fun j ↦ M j.castSucc) (fun j ↦ hM j.castSucc))
+    have hmat : Continuous (univariateFixedCircuit (2 * Real.pi) (2 * L) θ φ θ₀ φ₀ lam) := by
+      have heq : univariateFixedCircuit (2 * Real.pi) (2 * L) θ φ θ₀ φ₀ lam = fun x ↦
+          matProd (2 * L) (fun j ↦ rotZ (θ j) * rotY (φ j) * rotZ (2 * Real.pi * x)) *
+            (rotZ θ₀ * rotY φ₀ * rotZ lam) := by
+        funext x; rw [univariateFixedCircuit_eq, oneGateBlock_eq_matProd]
+      rw [heq]
+      exact (hmp (2 * L) _ fun j ↦
+        continuous_const.mul (continuous_rotZ.comp (continuous_const.mul continuous_id))).mul
+        continuous_const
+    have heq_out :
+        h = fun x ↦ univariateFixedCircuit (2 * Real.pi) (2 * L) θ φ θ₀ φ₀ lam x 0 0 :=
+      funext fun x ↦ circuitOutput_eq _
+    rw [heq_out]
+    exact (continuous_apply 0).comp ((continuous_apply 0).comp hmat)
+  have hh_mem : MemLp h 2 (volume.restrict (Set.Icc (0 : ℝ) (1 / 2))) :=
+    continuous_memLp_Icc hh_cont
+  refine ⟨L, h, ⟨θ, φ, θ₀, φ₀, lam, rfl⟩,
+    (hf_mem.sub hh_mem).integrable_norm_pow (by norm_num), ?_⟩
   have hh_eq : ∀ x : ℝ,
       h x = circuitOutput (univariateFixedCircuit Real.pi (2 * L) θ φ θ₀ φ₀ lam (2 * x)) := by
     intro x

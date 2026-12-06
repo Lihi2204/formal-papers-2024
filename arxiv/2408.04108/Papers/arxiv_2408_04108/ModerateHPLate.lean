@@ -17,6 +17,7 @@ module
 public import Papers.arxiv_2408_04108.ModelFormulation
 public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -47,21 +48,22 @@ kinetic regimes"* (`arXiv:2408.04108`, `Author_tex.tex`), covering:
 
 - `IsMHPRescaledODE`, `IsMHPIIIRescaledSol`, `mhpOfMHPIII`, `mhp_rescaled_iff_mhpIII`:
   M-HP rescaled ODEs, Region III crossover rescaling, and exact equivalence.
-- `IsMHPIIIOrder0`, `mhpRhoBar`, `mhpIII_P0`, `mhpIII_Qtilde0`, `mhpIII_Cbar0`, `mhpIII_Ibar0`:
+- `IsMHPIIIOrder0`, `mhpRhoBar`, `mhpIIIP0`, `mhpIIIQtilde0`, `mhpIIICbar0`, `mhpIIIIbar0`:
   Region III leading-order system and closed-form corner solutions.
 - `mhpIII_conservation`, `mhpIII_riccati`, `mhpIII_solves_leading_ode`,
   `mhpIII_Cbar0_tendsto_atTop`: conservation, Riccati equation, ODE satisfaction, and decay.
 - `IsMHPIVRescaledSol`, `mhpIV_Cn_eq_zero`, `mhpIV_Cn_eq_zero_all`: Region IV rescaled system
   and inductive vanishing of $C_n(T)$ to all orders.
-- `IsMHPIVOrder0`, `mhpB1`, `mhpIV_conservation`, `mhpIV_logistic_ode`, `mhpIV_P0`,
-  `mhpIV_Qtilde0`, `mhpIV_C0`, `mhpIV_I0`, `mhpIV_solves_leading_ode`: Region IV leading-order
-  conservation, logistic ODE, and closed-form solutions.
+- `IsMHPIVOrder0`, `mhpB1`, `mhpIV_conservation`, `mhpIV_logistic_ode`, `mhpIVP0`,
+  `mhpIVQtilde0`, `mhpIVC0`, `mhpIVI0`, `mhpIV_solves_leading_ode`,
+  `mhpIV_isMHPIVOrder0`: Region IV leading-order conservation, logistic ODE, and closed-form
+  solutions.
 - `mhpIV_excess_peroxide_iff`, `mhpIV_tendsto_excess_peroxide`, `mhpIV_tendsto_limiting_peroxide`:
   dimensional excess-peroxide criterion and $T \to +\infty$ asymptotic limits.
 
 ## Source correspondence
 
-- `Author_tex.tex`, Sections 3, 3.4, and 3.5 (`\label{eq:M-HPrscl}`, `\label{eq:M-HP-IV-a}`--`d`).
+- `Author_tex.tex`, Sections 3, 3.4, and 3.5 (`eq:M-HPrscl`, `eq:M-HP-IV-a`--`d`).
 
 ## Formalization Notes
 
@@ -205,46 +207,46 @@ def IsMHPIIIOrder0 (q : DimensionlessParams) (lead : ReducedTrajectory) : Prop :
 
 /-- Leading-order Region III hydrogen peroxide profile
 $\bar{P}_0(\bar{t}) = \bar{\rho}^2 / (\rho\sigma)$. -/
-@[expose] noncomputable def mhpIII_P0 (q : DimensionlessParams) (_tbar : ℝ) : ℝ :=
+@[expose] noncomputable def mhpIIIP0 (q : DimensionlessParams) (_tbar : ℝ) : ℝ :=
   (mhpRhoBar q) ^ 2 / (q.ρ * q.σ)
 
 lemma mhpIII_P0_def (q : DimensionlessParams) (tbar : ℝ) :
-    mhpIII_P0 q tbar = (mhpRhoBar q) ^ 2 / (q.ρ * q.σ) := rfl
+    mhpIIIP0 q tbar = (mhpRhoBar q) ^ 2 / (q.ρ * q.σ) := rfl
 
 /-- Leading-order Region III rescaled hypoiodous acid profile
 $\bar{Q}_0(\bar{t}) = \bar{\rho}^2 / (\gamma\sigma^2)$. -/
-@[expose] noncomputable def mhpIII_Qtilde0 (q : DimensionlessParams) (_tbar : ℝ) : ℝ :=
+@[expose] noncomputable def mhpIIIQtilde0 (q : DimensionlessParams) (_tbar : ℝ) : ℝ :=
   (mhpRhoBar q) ^ 2 / (q.γ * q.σ ^ 2)
 
 lemma mhpIII_Qtilde0_def (q : DimensionlessParams) (tbar : ℝ) :
-    mhpIII_Qtilde0 q tbar = (mhpRhoBar q) ^ 2 / (q.γ * q.σ ^ 2) := rfl
+    mhpIIIQtilde0 q tbar = (mhpRhoBar q) ^ 2 / (q.γ * q.σ ^ 2) := rfl
 
 /-- Leading-order Region III rescaled vitamin C profile
 $\bar{C}_0(\bar{t}) =
 \frac{\bar{\rho}\sqrt{2}\exp(-\bar{\rho}^2\bar{t}^2/2)}
 {\sqrt{\pi}(\mathrm{erf}(\bar{\rho}\bar{t}/\sqrt{2})+1)}$. -/
-@[expose] noncomputable def mhpIII_Cbar0 (q : DimensionlessParams) (tbar : ℝ) : ℝ :=
+@[expose] noncomputable def mhpIIICbar0 (q : DimensionlessParams) (tbar : ℝ) : ℝ :=
   mhpRhoBar q * Real.sqrt 2 * Real.exp (-(mhpRhoBar q) ^ 2 * tbar ^ 2 / 2) /
     (Real.sqrt Real.pi * (TauCeti.Real.erf (mhpRhoBar q * tbar / Real.sqrt 2) + 1))
 
 lemma mhpIII_Cbar0_def (q : DimensionlessParams) (tbar : ℝ) :
-    mhpIII_Cbar0 q tbar =
+    mhpIIICbar0 q tbar =
       mhpRhoBar q * Real.sqrt 2 * Real.exp (-(mhpRhoBar q) ^ 2 * tbar ^ 2 / 2) /
         (Real.sqrt Real.pi * (TauCeti.Real.erf (mhpRhoBar q * tbar / Real.sqrt 2) + 1)) := rfl
 
 /-- Leading-order Region III rescaled molecular iodine profile
 $\bar{I}_0(\bar{t}) = \bar{C}_0(\bar{t}) / \sigma + (\bar{\rho}^2 / \sigma)\bar{t}$. -/
-@[expose] noncomputable def mhpIII_Ibar0 (q : DimensionlessParams) (tbar : ℝ) : ℝ :=
-  mhpIII_Cbar0 q tbar / q.σ + (mhpRhoBar q) ^ 2 / q.σ * tbar
+@[expose] noncomputable def mhpIIIIbar0 (q : DimensionlessParams) (tbar : ℝ) : ℝ :=
+  mhpIIICbar0 q tbar / q.σ + (mhpRhoBar q) ^ 2 / q.σ * tbar
 
 lemma mhpIII_Ibar0_def (q : DimensionlessParams) (tbar : ℝ) :
-    mhpIII_Ibar0 q tbar = mhpIII_Cbar0 q tbar / q.σ + (mhpRhoBar q) ^ 2 / q.σ * tbar := rfl
+    mhpIIIIbar0 q tbar = mhpIIICbar0 q tbar / q.σ + (mhpRhoBar q) ^ 2 / q.σ * tbar := rfl
 
 /-- Linear conservation identity
 $\bar{C}_0(\bar{t}) - \sigma \bar{I}_0(\bar{t}) = -\bar{\rho}^2 \bar{t}$ (`eq:M-HP-III-cons`
 with $c_2 = 0$) for the closed-form Region III corner profiles. -/
 theorem mhpIII_conservation (q : DimensionlessParams) (tbar : ℝ) :
-    mhpIII_Cbar0 q tbar - q.σ * mhpIII_Ibar0 q tbar = -(mhpRhoBar q) ^ 2 * tbar := by
+    mhpIIICbar0 q tbar - q.σ * mhpIIIIbar0 q tbar = -(mhpRhoBar q) ^ 2 * tbar := by
   have hσ : q.σ ≠ 0 := q.hσ.ne'
   rw [mhpIII_Ibar0_def]
   field_simp
@@ -281,7 +283,7 @@ private lemma mhpIII_denom_pos (tbar r : ℝ) :
 /-- Positivity of the leading-order corner vitamin C profile $\bar{C}_0(\bar{t}) > 0$ when
 $\rho + \sigma\phi > 1$. -/
 theorem mhpIII_Cbar0_pos {q : DimensionlessParams} (h : 1 < q.ρ + q.σ * q.φ) (tbar : ℝ) :
-    0 < mhpIII_Cbar0 q tbar := by
+    0 < mhpIIICbar0 q tbar := by
   rw [mhpIII_Cbar0_def]
   exact div_pos
     (mul_pos (mul_pos (mhpRhoBar_pos h) (Real.sqrt_pos.mpr (by norm_num))) (Real.exp_pos _))
@@ -290,8 +292,8 @@ theorem mhpIII_Cbar0_pos {q : DimensionlessParams} (h : 1 < q.ρ + q.σ * q.φ) 
 /-- Riccati differential equation satisfied by $\bar{C}_0(\bar{t})$ in Region III:
 $\frac{d\bar{C}_0}{d\bar{t}} = -(\bar{\rho}^2 \bar{t} + \bar{C}_0)\bar{C}_0$. -/
 theorem mhpIII_riccati {q : DimensionlessParams} (h : 1 < q.ρ + q.σ * q.φ) (tbar : ℝ) :
-    HasDerivAt (mhpIII_Cbar0 q)
-      (-((mhpRhoBar q) ^ 2 * tbar + mhpIII_Cbar0 q tbar) * mhpIII_Cbar0 q tbar) tbar := by
+    HasDerivAt (mhpIIICbar0 q)
+      (-((mhpRhoBar q) ^ 2 * tbar + mhpIIICbar0 q tbar) * mhpIIICbar0 q tbar) tbar := by
   set r := mhpRhoBar q
   have hpi : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have hsqrt2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
@@ -326,41 +328,41 @@ theorem mhpIII_riccati {q : DimensionlessParams} (h : 1 < q.ρ + q.σ * q.φ) (t
   have hr : r ≠ 0 := (mhpRhoBar_pos h).ne'
   have hden_ne : den tbar ≠ 0 := (mhpIII_denom_pos tbar r).ne'
   have hdiv := hnum.div hden hden_ne
-  have heq : mhpIII_Cbar0 q = fun s ↦ num s / den s := rfl
+  have heq : mhpIIICbar0 q = fun s ↦ num s / den s := rfl
   rw [heq]
   convert hdiv using 1
   simp only [r]; field_simp [hden_ne, hr]; ring
 
-/-- The closed-form profiles `(mhpIII_P0 q, mhpIII_Qtilde0 q, mhpIII_Cbar0 q, mhpIII_Ibar0 q)`
+/-- The closed-form profiles `(mhpIIIP0 q, mhpIIIQtilde0 q, mhpIIICbar0 q, mhpIIIIbar0 q)`
 satisfy the Region III leading-order ODE system (`eq:M-HP-III-leading-a`--`d`). -/
 theorem mhpIII_solves_leading_ode {q : DimensionlessParams} (h : 1 < q.ρ + q.σ * q.φ) :
     IsMHPIIIOrder0 q
-      { P := mhpIII_P0 q
-        Q := mhpIII_Qtilde0 q
-        C := mhpIII_Cbar0 q
-        I := mhpIII_Ibar0 q } := by
+      { P := mhpIIIP0 q
+        Q := mhpIIIQtilde0 q
+        C := mhpIIICbar0 q
+        I := mhpIIIIbar0 q } := by
   have hρ : q.ρ ≠ 0 := q.hρ.ne'
   have hσ : q.σ ≠ 0 := q.hσ.ne'
   have hγ : q.γ ≠ 0 := q.hγ.ne'
   refine ⟨fun tbar ↦ hasDerivAt_const tbar _, fun tbar ↦ ?_, fun tbar ↦ ?_, fun tbar ↦ ?_⟩
-  · have h0 : HasDerivAt (mhpIII_Qtilde0 q) 0 tbar := hasDerivAt_const tbar _
+  · have h0 : HasDerivAt (mhpIIIQtilde0 q) 0 tbar := hasDerivAt_const tbar _
     convert h0 using 1
-    simp only [mhpIII_P0, mhpIII_Qtilde0]; field_simp; ring
+    simp only [mhpIIIP0, mhpIIIQtilde0]; field_simp; ring
   · convert mhpIII_riccati h tbar using 1
-    simp only [mhpIII_Ibar0]; field_simp; ring
+    simp only [mhpIIIIbar0]; field_simp; ring
   · have hlin : HasDerivAt (fun s ↦ (mhpRhoBar q) ^ 2 / q.σ * s)
         ((mhpRhoBar q) ^ 2 / q.σ) tbar := by
       simpa using (hasDerivAt_id tbar).const_mul ((mhpRhoBar q) ^ 2 / q.σ)
-    have heqI : mhpIII_Ibar0 q = fun s ↦
-        mhpIII_Cbar0 q s / q.σ + (mhpRhoBar q) ^ 2 / q.σ * s := rfl
+    have heqI : mhpIIIIbar0 q = fun s ↦
+        mhpIIICbar0 q s / q.σ + (mhpRhoBar q) ^ 2 / q.σ * s := rfl
     rw [heqI]
     convert ((mhpIII_riccati h tbar).div_const q.σ).add hlin using 1
-    simp only [mhpIII_Qtilde0]; field_simp; ring
+    simp only [mhpIIIQtilde0]; field_simp; ring
 
 /-- Decay of the leading-order corner vitamin C profile $\bar{C}_0(\bar{t}) \to 0$ as
 $\bar{t} \to +\infty$ when $\rho + \sigma\phi > 1$. -/
 theorem mhpIII_Cbar0_tendsto_atTop {q : DimensionlessParams} (h : 1 < q.ρ + q.σ * q.φ) :
-    Tendsto (mhpIII_Cbar0 q) atTop (nhds 0) := by
+    Tendsto (mhpIIICbar0 q) atTop (nhds 0) := by
   set r := mhpRhoBar q
   have hr : 0 < r := mhpRhoBar_pos h
   have hpi : 0 < Real.sqrt Real.pi := Real.sqrt_pos.mpr Real.pi_pos
@@ -543,86 +545,93 @@ lemma mhpB1_pos {q : DimensionlessParams} (h : 1 < q.ρ + q.σ * q.φ) :
   rw [mhpB1_def]
   exact div_pos (by linarith) q.hρ
 
-/-- Leading-order Region IV ODE-algebraic system (`eq:M-HP-IV-P0` and accompanying leading-order
-equations with $C_0(T) = 0$). -/
-def IsMHPIVOrder0 (q : DimensionlessParams) (lead : ReducedTrajectory) : Prop :=
-  (∀ T, HasDerivAt lead.P (-q.σ * (1 - 2 * lead.I T) * lead.P T) T) ∧
-  (∀ T, 0 = q.ρ * (1 - 2 * lead.I T) * lead.P T - q.γ * q.σ * (1 - 2 * lead.I T) * lead.Q T) ∧
-  (∀ T, lead.C T = 0) ∧
-  (∀ T, HasDerivAt lead.I (q.γ * q.σ * (1 - 2 * lead.I T) * lead.Q T) T)
+/-- Leading-order Region IV ODE-algebraic system on $[T_0, \infty)$ (`eq:M-HP-IV-P0` and
+accompanying leading-order equations with $C_0(T) = 0$). -/
+def IsMHPIVOrder0 (q : DimensionlessParams) (T₀ : ℝ) (lead : ReducedTrajectory) : Prop :=
+  (∀ T, T₀ ≤ T → HasDerivAt lead.P (-q.σ * (1 - 2 * lead.I T) * lead.P T) T) ∧
+  (∀ T, T₀ ≤ T →
+    0 = q.ρ * (1 - 2 * lead.I T) * lead.P T - q.γ * q.σ * (1 - 2 * lead.I T) * lead.Q T) ∧
+  (∀ T, T₀ ≤ T → lead.C T = 0) ∧
+  (∀ T, T₀ ≤ T → HasDerivAt lead.I (q.γ * q.σ * (1 - 2 * lead.I T) * lead.Q T) T)
 
 /-- Linear conservation law $P_0(T) = -\frac{\sigma}{\rho} I_0(T) + b_1$ (`eq:M-HP-IV-P-I`)
-along any Region IV leading-order solution matching
+for $T \ge T_{sw}$ along any Region IV leading-order solution on $[T_{sw}, \infty)$ matching
 $P_0(T_{sw}) + \frac{\sigma}{\rho} I_0(T_{sw}) = b_1$. -/
-theorem mhpIV_conservation {q : DimensionlessParams} {lead : ReducedTrajectory}
-    (hsol : IsMHPIVOrder0 q lead) {Tsw : ℝ}
-    (hmatch : lead.P Tsw + (q.σ / q.ρ) * lead.I Tsw = mhpB1 q) (T : ℝ) :
+theorem mhpIV_conservation {q : DimensionlessParams} {Tsw : ℝ} {lead : ReducedTrajectory}
+    (hsol : IsMHPIVOrder0 q Tsw lead)
+    (hmatch : lead.P Tsw + (q.σ / q.ρ) * lead.I Tsw = mhpB1 q) {T : ℝ} (hT : Tsw ≤ T) :
     lead.P T = -(q.σ / q.ρ) * lead.I T + mhpB1 q := by
   obtain ⟨hP, hQ, _, hI⟩ := hsol
   have hρ : q.ρ ≠ 0 := q.hρ.ne'
   let inv : ℝ → ℝ := fun s ↦ lead.P s + (q.σ / q.ρ) * lead.I s
-  have hinv : ∀ s, HasDerivAt inv 0 s := fun s ↦ by
-    have hd := (hP s).add ((hI s).const_mul (q.σ / q.ρ))
+  have hinv : ∀ s, Tsw ≤ s → HasDerivAt inv 0 s := fun s hs ↦ by
+    have hd := (hP s hs).add ((hI s hs).const_mul (q.σ / q.ρ))
     convert hd using 1
     have hq_alg : q.γ * q.σ * (1 - 2 * lead.I s) * lead.Q s =
-        q.ρ * (1 - 2 * lead.I s) * lead.P s := by linarith [hQ s]
+        q.ρ * (1 - 2 * lead.I s) * lead.P s := by linarith [hQ s hs]
     rw [hq_alg]; field_simp; ring
-  have hconst : inv T = inv Tsw :=
-    is_const_of_deriv_eq_zero (fun s ↦ (hinv s).differentiableAt) (fun s ↦ (hinv s).deriv) T Tsw
+  have hnorm : ‖inv T - inv Tsw‖ ≤ (0 : ℝ) * ‖T - Tsw‖ :=
+    (convex_Ici Tsw).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun s hs ↦ (hinv s hs).hasDerivWithinAt) (fun _ _ ↦ by norm_num)
+      (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hT)
+  rw [zero_mul] at hnorm
+  have hconst : inv T = inv Tsw := sub_eq_zero.mp (norm_le_zero_iff.mp hnorm)
   dsimp [inv] at hconst
   linarith
 
 /-- Logistic differential equation $\frac{dP_0}{dT} = P_0(-2\rho P_0 + 2\rho b_1 - \sigma)$
-satisfied by $P_0(T)$ along any Region IV leading-order solution obeying `eq:M-HP-IV-P-I`. -/
-theorem mhpIV_logistic_ode {q : DimensionlessParams} {lead : ReducedTrajectory}
-    (hsol : IsMHPIVOrder0 q lead)
-    (hcons : ∀ T, lead.P T = -(q.σ / q.ρ) * lead.I T + mhpB1 q) (T : ℝ) :
+satisfied by $P_0(T)$ on $[T_0, \infty)$ along any Region IV leading-order solution obeying
+`eq:M-HP-IV-P-I`. -/
+theorem mhpIV_logistic_ode {q : DimensionlessParams} {T₀ : ℝ} {lead : ReducedTrajectory}
+    (hsol : IsMHPIVOrder0 q T₀ lead)
+    (hcons : ∀ T, T₀ ≤ T → lead.P T = -(q.σ / q.ρ) * lead.I T + mhpB1 q)
+    {T : ℝ} (hT : T₀ ≤ T) :
     HasDerivAt lead.P
       (lead.P T * (-2 * q.ρ * lead.P T + 2 * q.ρ * mhpB1 q - q.σ)) T := by
   obtain ⟨hP, _, _, _⟩ := hsol
   have hρ : q.ρ ≠ 0 := q.hρ.ne'
   have hI_rel : q.σ * lead.I T = q.ρ * (mhpB1 q - lead.P T) := by
-    have hc := hcons T
+    have hc := hcons T hT
     field_simp at hc
     linarith
-  convert hP T using 1
+  convert hP T hT using 1
   calc lead.P T * (-2 * q.ρ * lead.P T + 2 * q.ρ * mhpB1 q - q.σ)
       = lead.P T * (2 * (q.ρ * (mhpB1 q - lead.P T)) - q.σ) := by ring
     _ = lead.P T * (2 * (q.σ * lead.I T) - q.σ) := by rw [hI_rel]
     _ = -q.σ * (1 - 2 * lead.I T) * lead.P T := by ring
 
 /-- Closed-form Region IV leading-order hydrogen peroxide solution (`eq:M-HP-IV-Psol`). -/
-@[expose] noncomputable def mhpIV_P0 (q : DimensionlessParams) (Tsw T : ℝ) : ℝ :=
+@[expose] noncomputable def mhpIVP0 (q : DimensionlessParams) (Tsw T : ℝ) : ℝ :=
   (2 * q.ρ * mhpB1 q - q.σ) /
     (2 * q.ρ - (q.σ / mhpB1 q) * Real.exp (-(2 * q.ρ * mhpB1 q - q.σ) * (T - Tsw)))
 
 lemma mhpIV_P0_def (q : DimensionlessParams) (Tsw T : ℝ) :
-    mhpIV_P0 q Tsw T =
+    mhpIVP0 q Tsw T =
       (2 * q.ρ * mhpB1 q - q.σ) /
         (2 * q.ρ - (q.σ / mhpB1 q) * Real.exp (-(2 * q.ρ * mhpB1 q - q.σ) * (T - Tsw))) := rfl
 
 /-- Closed-form Region IV leading-order rescaled hypoiodous acid solution. -/
-@[expose] noncomputable def mhpIV_Qtilde0 (q : DimensionlessParams) (Tsw T : ℝ) : ℝ :=
-  (q.ρ / (q.γ * q.σ)) * mhpIV_P0 q Tsw T
+@[expose] noncomputable def mhpIVQtilde0 (q : DimensionlessParams) (Tsw T : ℝ) : ℝ :=
+  (q.ρ / (q.γ * q.σ)) * mhpIVP0 q Tsw T
 
 lemma mhpIV_Qtilde0_def (q : DimensionlessParams) (Tsw T : ℝ) :
-    mhpIV_Qtilde0 q Tsw T = (q.ρ / (q.γ * q.σ)) * mhpIV_P0 q Tsw T := rfl
+    mhpIVQtilde0 q Tsw T = (q.ρ / (q.γ * q.σ)) * mhpIVP0 q Tsw T := rfl
 
 /-- Closed-form Region IV leading-order vitamin C solution $C_0(T) = 0$. -/
-@[expose] def mhpIV_C0 (_q : DimensionlessParams) (_Tsw _T : ℝ) : ℝ := 0
+@[expose] def mhpIVC0 (_q : DimensionlessParams) (_Tsw _T : ℝ) : ℝ := 0
 
 @[simp]
 lemma mhpIV_C0_apply (q : DimensionlessParams) (Tsw T : ℝ) :
-    mhpIV_C0 q Tsw T = 0 := rfl
+    mhpIVC0 q Tsw T = 0 := rfl
 
 /-- Closed-form Region IV leading-order molecular iodine solution. -/
-@[expose] noncomputable def mhpIV_I0 (q : DimensionlessParams) (Tsw T : ℝ) : ℝ :=
+@[expose] noncomputable def mhpIVI0 (q : DimensionlessParams) (Tsw T : ℝ) : ℝ :=
   q.ρ * mhpB1 q *
     ((1 - Real.exp (-(2 * q.ρ * mhpB1 q - q.σ) * (T - Tsw))) /
       (2 * q.ρ * mhpB1 q - q.σ * Real.exp (-(2 * q.ρ * mhpB1 q - q.σ) * (T - Tsw))))
 
 lemma mhpIV_I0_def (q : DimensionlessParams) (Tsw T : ℝ) :
-    mhpIV_I0 q Tsw T =
+    mhpIVI0 q Tsw T =
       q.ρ * mhpB1 q *
         ((1 - Real.exp (-(2 * q.ρ * mhpB1 q - q.σ) * (T - Tsw))) /
           (2 * q.ρ * mhpB1 q - q.σ * Real.exp (-(2 * q.ρ * mhpB1 q - q.σ) * (T - Tsw)))) := rfl
@@ -658,7 +667,7 @@ private lemma mhpIV_P_denom_ne_zero {q : DimensionlessParams} (h1 : 1 < q.ρ + q
 closed-form Region IV solutions. -/
 theorem mhpIV_P0_I0_relation {q : DimensionlessParams} (h1 : 1 < q.ρ + q.σ * q.φ)
     (h2 : 2 * q.ρ * mhpB1 q - q.σ ≠ 0) {Tsw T : ℝ} (hT : Tsw ≤ T) :
-    mhpIV_P0 q Tsw T = -(q.σ / q.ρ) * mhpIV_I0 q Tsw T + mhpB1 q := by
+    mhpIVP0 q Tsw T = -(q.σ / q.ρ) * mhpIVI0 q Tsw T + mhpB1 q := by
   have hρ : q.ρ ≠ 0 := q.hρ.ne'
   have hb1 : mhpB1 q ≠ 0 := (mhpB1_pos h1).ne'
   have hd1 := mhpIV_P_denom_ne_zero h1 h2 hT
@@ -674,7 +683,7 @@ theorem mhpIV_P0_I0_relation {q : DimensionlessParams} (h1 : 1 < q.ρ + q.σ * q
 $P_0(T_{sw}) = b_1$ and $I_0(T_{sw}) = 0$. -/
 theorem mhpIV_at_Tsw {q : DimensionlessParams} (h1 : 1 < q.ρ + q.σ * q.φ)
     (h2 : 2 * q.ρ * mhpB1 q - q.σ ≠ 0) (Tsw : ℝ) :
-    mhpIV_P0 q Tsw Tsw = mhpB1 q ∧ mhpIV_I0 q Tsw Tsw = 0 := by
+    mhpIVP0 q Tsw Tsw = mhpB1 q ∧ mhpIVI0 q Tsw Tsw = 0 := by
   have hb1 : mhpB1 q ≠ 0 := (mhpB1_pos h1).ne'
   have hdP := mhpIV_P_denom_ne_zero h1 h2 (le_refl Tsw)
   rw [mhpIV_P0_def, mhpIV_I0_def]
@@ -682,19 +691,19 @@ theorem mhpIV_at_Tsw {q : DimensionlessParams} (h1 : 1 < q.ρ + q.σ * q.φ)
   refine ⟨?_, trivial⟩
   field_simp
 
-/-- On $T \ge T_{sw}$, the closed-form Region IV profiles `(mhpIV_P0 q Tsw, mhpIV_Qtilde0 q Tsw,
-mhpIV_C0 q Tsw, mhpIV_I0 q Tsw)` satisfy the leading-order ODE-algebraic system (lines 395--397)
+/-- On $T \ge T_{sw}$, the closed-form Region IV profiles `(mhpIVP0 q Tsw, mhpIVQtilde0 q Tsw,
+mhpIVC0 q Tsw, mhpIVI0 q Tsw)` satisfy the leading-order ODE-algebraic system (lines 395--397)
 and match $P_0(T_{sw}) = b_1$, $I_0(T_{sw}) = 0$. -/
 theorem mhpIV_solves_leading_ode {q : DimensionlessParams} (h1 : 1 < q.ρ + q.σ * q.φ)
     (h2 : 2 * q.ρ * mhpB1 q - q.σ ≠ 0) (Tsw : ℝ) :
-    (∀ T, Tsw ≤ T → HasDerivAt (mhpIV_P0 q Tsw)
-      (-q.σ * (1 - 2 * mhpIV_I0 q Tsw T) * mhpIV_P0 q Tsw T) T) ∧
-    (∀ T, 0 = q.ρ * (1 - 2 * mhpIV_I0 q Tsw T) * mhpIV_P0 q Tsw T -
-      q.γ * q.σ * (1 - 2 * mhpIV_I0 q Tsw T) * mhpIV_Qtilde0 q Tsw T) ∧
-    (∀ T, mhpIV_C0 q Tsw T = 0) ∧
-    (∀ T, Tsw ≤ T → HasDerivAt (mhpIV_I0 q Tsw)
-      (q.γ * q.σ * (1 - 2 * mhpIV_I0 q Tsw T) * mhpIV_Qtilde0 q Tsw T) T) ∧
-    mhpIV_P0 q Tsw Tsw = mhpB1 q ∧ mhpIV_I0 q Tsw Tsw = 0 := by
+    (∀ T, Tsw ≤ T → HasDerivAt (mhpIVP0 q Tsw)
+      (-q.σ * (1 - 2 * mhpIVI0 q Tsw T) * mhpIVP0 q Tsw T) T) ∧
+    (∀ T, 0 = q.ρ * (1 - 2 * mhpIVI0 q Tsw T) * mhpIVP0 q Tsw T -
+      q.γ * q.σ * (1 - 2 * mhpIVI0 q Tsw T) * mhpIVQtilde0 q Tsw T) ∧
+    (∀ T, mhpIVC0 q Tsw T = 0) ∧
+    (∀ T, Tsw ≤ T → HasDerivAt (mhpIVI0 q Tsw)
+      (q.γ * q.σ * (1 - 2 * mhpIVI0 q Tsw T) * mhpIVQtilde0 q Tsw T) T) ∧
+    mhpIVP0 q Tsw Tsw = mhpB1 q ∧ mhpIVI0 q Tsw Tsw = 0 := by
   have hρ : q.ρ ≠ 0 := q.hρ.ne'
   have hσ : q.σ ≠ 0 := q.hσ.ne'
   have hγ : q.γ ≠ 0 := q.hγ.ne'
@@ -711,26 +720,26 @@ theorem mhpIV_solves_leading_ode {q : DimensionlessParams} (h1 : 1 < q.ρ + q.σ
         (0 - (q.σ / mhpB1 q) * (Real.exp (-Δ * (T - Tsw)) * (-Δ))) T :=
       (hasDerivAt_const T (2 * q.ρ)).sub ((hexp_d T).const_mul (q.σ / mhpB1 q))
     have hcons := mhpIV_P0_I0_relation h1 h2 hT
-    have hI_rel : q.σ * mhpIV_I0 q Tsw T = q.ρ * (mhpB1 q - mhpIV_P0 q Tsw T) := by
+    have hI_rel : q.σ * mhpIVI0 q Tsw T = q.ρ * (mhpB1 q - mhpIVP0 q Tsw T) := by
       field_simp at hcons; linarith
-    have heqP : mhpIV_P0 q Tsw = fun s ↦
+    have heqP : mhpIVP0 q Tsw = fun s ↦
         Δ / (2 * q.ρ - (q.σ / mhpB1 q) * Real.exp (-Δ * (s - Tsw))) := rfl
     rw [heqP]
     convert (hasDerivAt_const T Δ).div hden hdP using 1
     set E := Real.exp (-Δ * (T - Tsw))
     set D := 2 * q.ρ - q.σ / mhpB1 q * E
     have hdP' : D ≠ 0 := hdP
-    have hP0_eq : mhpIV_P0 q Tsw T = Δ / D := rfl
-    calc -q.σ * (1 - 2 * mhpIV_I0 q Tsw T) * mhpIV_P0 q Tsw T
-        = mhpIV_P0 q Tsw T * (2 * (q.σ * mhpIV_I0 q Tsw T) - q.σ) := by ring
-      _ = mhpIV_P0 q Tsw T * (2 * (q.ρ * (mhpB1 q - mhpIV_P0 q Tsw T)) - q.σ) := by rw [hI_rel]
+    have hP0_eq : mhpIVP0 q Tsw T = Δ / D := rfl
+    calc -q.σ * (1 - 2 * mhpIVI0 q Tsw T) * mhpIVP0 q Tsw T
+        = mhpIVP0 q Tsw T * (2 * (q.σ * mhpIVI0 q Tsw T) - q.σ) := by ring
+      _ = mhpIVP0 q Tsw T * (2 * (q.ρ * (mhpB1 q - mhpIVP0 q Tsw T)) - q.σ) := by rw [hI_rel]
       _ = (Δ / D) * (2 * (q.ρ * (mhpB1 q - Δ / D)) - q.σ) := by rw [hP0_eq]
       _ = (0 * D - Δ * (0 - q.σ / mhpB1 q * (E * -Δ))) / D ^ 2 := by
         field_simp [hdP']
         dsimp [Δ, D]
         field_simp [hb1]
         ring
-  · simp only [mhpIV_Qtilde0]; field_simp; ring
+  · simp only [mhpIVQtilde0]; field_simp; ring
   · have hdI := mhpIV_denom_ne_zero h2 hT
     have hdP := mhpIV_P_denom_ne_zero h1 h2 hT
     have hnum : HasDerivAt (fun s ↦ 1 - Real.exp (-Δ * (s - Tsw)))
@@ -739,18 +748,29 @@ theorem mhpIV_solves_leading_ode {q : DimensionlessParams} (h1 : 1 < q.ρ + q.σ
     have hden : HasDerivAt (fun s ↦ 2 * q.ρ * mhpB1 q - q.σ * Real.exp (-Δ * (s - Tsw)))
         (0 - q.σ * (Real.exp (-Δ * (T - Tsw)) * (-Δ))) T :=
       (hasDerivAt_const T (2 * q.ρ * mhpB1 q)).sub ((hexp_d T).const_mul q.σ)
-    have heqI : mhpIV_I0 q Tsw = fun s ↦
+    have heqI : mhpIVI0 q Tsw = fun s ↦
         q.ρ * mhpB1 q *
           ((1 - Real.exp (-Δ * (s - Tsw))) /
             (2 * q.ρ * mhpB1 q - q.σ * Real.exp (-Δ * (s - Tsw)))) := rfl
     rw [heqI]
     convert (hnum.div hden hdI).const_mul (q.ρ * mhpB1 q) using 1
-    simp only [mhpIV_Qtilde0, mhpIV_P0]
+    simp only [mhpIVQtilde0, mhpIVP0]
     set E := Real.exp (-Δ * (T - Tsw))
     have hdI' : 2 * q.ρ * mhpB1 q - q.σ * E ≠ 0 := hdI
     have hdP' : 2 * q.ρ - q.σ / mhpB1 q * E ≠ 0 := hdP
     field_simp [hdI', hdP']
     ring
+
+/-- The closed-form Region IV profiles satisfy `IsMHPIVOrder0 q Tsw`. -/
+theorem mhpIV_isMHPIVOrder0 {q : DimensionlessParams} (h1 : 1 < q.ρ + q.σ * q.φ)
+    (h2 : 2 * q.ρ * mhpB1 q - q.σ ≠ 0) (Tsw : ℝ) :
+    IsMHPIVOrder0 q Tsw
+      { P := mhpIVP0 q Tsw
+        Q := mhpIVQtilde0 q Tsw
+        C := mhpIVC0 q Tsw
+        I := mhpIVI0 q Tsw } := by
+  obtain ⟨hP, hQ, hC, hI, _, _⟩ := mhpIV_solves_leading_ode h1 h2 Tsw
+  exact ⟨hP, fun T _ ↦ hQ T, fun T _ ↦ hC T, hI⟩
 
 /-- Dimensional equivalence for the Region IV excess-peroxide condition:
 $2\rho b_1 - \sigma > 0 \iff p_0 > n_0 / 2 + c_0 - \iota_0$. -/
@@ -774,9 +794,9 @@ theorem mhpIV_excess_peroxide_iff (p : DimensionalParams) :
 and $I_0(T) \to \frac{1}{2}$. -/
 theorem mhpIV_tendsto_excess_peroxide {q : DimensionlessParams} (h1 : 1 < q.ρ + q.σ * q.φ)
     (h2 : 0 < 2 * q.ρ * mhpB1 q - q.σ) (Tsw : ℝ) :
-    Tendsto (mhpIV_P0 q Tsw) atTop
+    Tendsto (mhpIVP0 q Tsw) atTop
         (nhds ((2 * (q.ρ - 1) + q.σ * (2 * q.φ - 1)) / (2 * q.ρ))) ∧
-      Tendsto (mhpIV_I0 q Tsw) atTop (nhds (1 / 2)) := by
+      Tendsto (mhpIVI0 q Tsw) atTop (nhds (1 / 2)) := by
   have hρ : q.ρ ≠ 0 := q.hρ.ne'
   have hb1 : mhpB1 q ≠ 0 := (mhpB1_pos h1).ne'
   set Δ := 2 * q.ρ * mhpB1 q - q.σ
@@ -791,7 +811,7 @@ theorem mhpIV_tendsto_excess_peroxide {q : DimensionlessParams} (h1 : 1 < q.ρ +
   · have hden : Tendsto (fun T : ℝ ↦ 2 * q.ρ - (q.σ / mhpB1 q) * Real.exp (-Δ * (T - Tsw)))
         atTop (nhds (2 * q.ρ - (q.σ / mhpB1 q) * 0)) :=
       tendsto_const_nhds.sub (hexp.const_mul (q.σ / mhpB1 q))
-    have heqP : mhpIV_P0 q Tsw = fun T ↦
+    have heqP : mhpIVP0 q Tsw = fun T ↦
         Δ / (2 * q.ρ - (q.σ / mhpB1 q) * Real.exp (-Δ * (T - Tsw))) := rfl
     rw [heqP]
     convert (tendsto_const_nhds (x := Δ)).div hden (by simp [hρ]) using 1
@@ -803,7 +823,7 @@ theorem mhpIV_tendsto_excess_peroxide {q : DimensionlessParams} (h1 : 1 < q.ρ +
     have hden : Tendsto (fun T : ℝ ↦ 2 * q.ρ * mhpB1 q - q.σ * Real.exp (-Δ * (T - Tsw)))
         atTop (nhds (2 * q.ρ * mhpB1 q - q.σ * 0)) :=
       tendsto_const_nhds.sub (hexp.const_mul q.σ)
-    have heqI : mhpIV_I0 q Tsw = fun T ↦
+    have heqI : mhpIVI0 q Tsw = fun T ↦
         q.ρ * mhpB1 q *
           ((1 - Real.exp (-Δ * (T - Tsw))) /
             (2 * q.ρ * mhpB1 q - q.σ * Real.exp (-Δ * (T - Tsw)))) := rfl
@@ -816,8 +836,8 @@ theorem mhpIV_tendsto_excess_peroxide {q : DimensionlessParams} (h1 : 1 < q.ρ +
 $I_0(T) \to \frac{\rho + \sigma\phi - 1}{\sigma}$. -/
 theorem mhpIV_tendsto_limiting_peroxide {q : DimensionlessParams} (h1 : 1 < q.ρ + q.σ * q.φ)
     (h2 : 2 * q.ρ * mhpB1 q - q.σ < 0) (Tsw : ℝ) :
-    Tendsto (mhpIV_P0 q Tsw) atTop (nhds 0) ∧
-      Tendsto (mhpIV_I0 q Tsw) atTop (nhds ((q.ρ + q.σ * q.φ - 1) / q.σ)) := by
+    Tendsto (mhpIVP0 q Tsw) atTop (nhds 0) ∧
+      Tendsto (mhpIVI0 q Tsw) atTop (nhds ((q.ρ + q.σ * q.φ - 1) / q.σ)) := by
   have hρ : q.ρ ≠ 0 := q.hρ.ne'
   have hσ : q.σ ≠ 0 := q.hσ.ne'
   have hb1 : 0 < mhpB1 q := mhpB1_pos h1
@@ -826,23 +846,23 @@ theorem mhpIV_tendsto_limiting_peroxide {q : DimensionlessParams} (h1 : 1 < q.ρ
     have hmul : Tendsto (fun T : ℝ ↦ (-Δ) * (T - Tsw)) atTop atTop :=
       (tendsto_atTop_add_const_right atTop (-Tsw) tendsto_id).const_mul_atTop (by linarith)
     exact Real.tendsto_exp_atTop.comp hmul
-  have hP_lim : Tendsto (mhpIV_P0 q Tsw) atTop (nhds 0) := by
+  have hP_lim : Tendsto (mhpIVP0 q Tsw) atTop (nhds 0) := by
     have hneg : Tendsto (fun T : ℝ ↦ -((q.σ / mhpB1 q) * Real.exp (-Δ * (T - Tsw))))
         atTop atBot :=
       tendsto_neg_atTop_atBot.comp (hexp.const_mul_atTop (div_pos q.hσ hb1))
     have hden : Tendsto (fun T : ℝ ↦ 2 * q.ρ - (q.σ / mhpB1 q) * Real.exp (-Δ * (T - Tsw)))
         atTop atBot :=
       tendsto_atBot_add_const_left atTop (2 * q.ρ) hneg
-    have heqP : mhpIV_P0 q Tsw = fun T ↦
+    have heqP : mhpIVP0 q Tsw = fun T ↦
         Δ / (2 * q.ρ - (q.σ / mhpB1 q) * Real.exp (-Δ * (T - Tsw))) := rfl
     rw [heqP]
     simpa [div_eq_mul_inv] using (tendsto_inv_atBot_zero.comp hden).const_mul Δ
   refine ⟨hP_lim, ?_⟩
-  have hI_lim : Tendsto (fun T : ℝ ↦ (q.ρ / q.σ) * (mhpB1 q - mhpIV_P0 q Tsw T))
+  have hI_lim : Tendsto (fun T : ℝ ↦ (q.ρ / q.σ) * (mhpB1 q - mhpIVP0 q Tsw T))
       atTop (nhds ((q.ρ / q.σ) * (mhpB1 q - 0))) :=
     (tendsto_const_nhds.sub hP_lim).const_mul (q.ρ / q.σ)
   have hev : ∀ᶠ T in atTop,
-      (q.ρ / q.σ) * (mhpB1 q - mhpIV_P0 q Tsw T) = mhpIV_I0 q Tsw T := by
+      (q.ρ / q.σ) * (mhpB1 q - mhpIVP0 q Tsw T) = mhpIVI0 q Tsw T := by
     filter_upwards [eventually_ge_atTop Tsw] with T hT
     rw [mhpIV_P0_I0_relation h1 h2.ne hT]
     field_simp; ring

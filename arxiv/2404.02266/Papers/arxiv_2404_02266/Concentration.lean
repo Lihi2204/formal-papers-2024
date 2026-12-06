@@ -43,7 +43,7 @@ finite-partition conditioning lemmas for independent reward and sampling sequenc
     sampling realization.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped ENNReal NNReal ProbabilityTheory
@@ -54,7 +54,7 @@ namespace Papers.arxiv_2404_02266
 
 section Lemma1
 
-/-- Subset-indexed multiplicative Chernoff inequality (`\ref{conc_est_f}`): for mutually
+/-- Subset-indexed multiplicative Chernoff inequality (Eq. (2.3)): for mutually
 independent Bernoulli random variables `{W_j}_{j ∈ I}` and `0 < ε ≤ 1 / 2`,
 `ℙ(|∑_{j ∈ I} W_j - 𝔼[∑_{j ∈ I} W_j]| ≥ ε 𝔼[∑_{j ∈ I} W_j]) ≤
   2 exp(-(ε^2 / 4) 𝔼[∑_{j ∈ I} W_j])`. -/
@@ -118,7 +118,7 @@ theorem lemma1a_finset {Ω : Type*} [MeasureSpace Ω] [IsProbabilityMeasure (ℙ
     _ ≤ Real.exp (-(ε ^ 2 / 4) * m) + Real.exp (-(ε ^ 2 / 4) * m) := add_le_add h_upper h_lower
     _ = 2 * Real.exp (-(ε ^ 2 / 4) * m) := by ring
 
-/-- Lemma 1(a) (`\label{lemmax}(a)`, `\ref{conc_est_f}`): for independent Bernoulli random
+/-- Lemma 1(a) (Eq. (2.3)): for independent Bernoulli random
 variables `{W_j}_{1 ≤ j ≤ r}` with `ℙ(W_j = 1) = 1 - ℙ(W_j = 0) > 0` and `0 < ε ≤ 1 / 2`,
 `ℙ(|S_r - 𝔼S_r| ≥ ε 𝔼S_r) ≤ 2 exp(-(ε^2 / 4) 𝔼S_r)`. -/
 theorem lemma1a {Ω : Type*} [MeasureSpace Ω] [IsProbabilityMeasure (ℙ : Measure Ω)]
@@ -150,7 +150,7 @@ theorem lemma1a {Ω : Type*} [MeasureSpace Ω] [IsProbabilityMeasure (ℙ : Meas
     exact iIndepFun.precomp (g := f) hf_inj hW_indep
   exact lemma1a_finset hW_meas hindep_Icc hW_bern hε0 hε1
 
-/-- Subset-indexed relative Hoeffding deviation bound (`\ref{conc_mom_f}`): for independent
+/-- Subset-indexed relative Hoeffding deviation bound (Eq. (2.4)): for independent
 random variables `{U_j}_{j ∈ I}` with `0 ≤ U_j ≤ 1` and weights `λ_j > 0`, setting
 `V_I = ∑_{j ∈ I} λ_j U_j`, for every `ε > 0` we have
 `ℙ(|V_I - 𝔼V_I| ≥ ε 𝔼V_I) ≤ 2 exp(-(ε^2 (𝔼V_I)^2) / ∑_{j ∈ I} λ_j^2)`. -/
@@ -280,7 +280,7 @@ theorem lemma1b_finset {Ω : Type*} [MeasureSpace Ω] [IsProbabilityMeasure (ℙ
         add_le_add h_pos_tail h_neg_tail
     _ = 2 * Real.exp (-(ε ^ 2 * μV ^ 2) / ∑ j ∈ I, lam j ^ 2) := by ring
 
-/-- Lemma 1(b) (`\label{lemmax}(b)`, `\ref{conc_mom_f}`): for independent random variables
+/-- Lemma 1(b) (Eq. (2.4)): for independent random variables
 `{U_j}_{1 ≤ j ≤ r}` with `0 ≤ U_j ≤ 1` and weights `λ_j > 0`, setting `V_r = ∑_{j=1}^r λ_j U_j`,
 for every `ε > 0` we have
 `ℙ(|V_r - 𝔼V_r| ≥ ε 𝔼V_r) ≤ 2 exp(-(ε^2 (𝔼V_r)^2) / ∑_{j=1}^r λ_j^2)`. -/

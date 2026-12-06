@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bela Bajnok, W. Kyle Beatty, "On the
-   Diameter of Undirected Cayley Graphs of Finite Abelian Groups", arXiv:2406.04045,
+   Diameter of Undirected Cayley Graphs of Finite Abelian Groups", arXiv:2406.04045v1,
    https://arxiv.org/abs/2406.04045, DOI: https://doi.org/10.2140/cnt.2025.14.1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2 together with Theorems 1.5 and 1.7 of Béla Bajnok and
 W. Kyle Beatty, *On the Diameter of Undirected Cayley Graphs of Finite Abelian Groups*
-(`arXiv:2406.04045`):
+(`arXiv:2406.04045v1`):
 
 1. **Two-variable index diamond counts (Lemma 2.1)**: Exact counts for fibers of `indexSet2 s`
    along `λ₁ + λ₂ = h`, parity subsets, and total cardinality `|I(s)| = 2s² + 2s + 1`.
@@ -38,7 +38,8 @@ W. Kyle Beatty, *On the Diameter of Undirected Cayley Graphs of Finite Abelian G
      for `s ≥ 2` (while for `s = 1` no noncyclic finite abelian group admits a `1`-spanning
      2-subset).
    - For `2 ≤ c ≤ s` with `c - 1 ≤ 2 * (s % c)`, `u = s / c`, `v = u + 1`, and `k = 2 * u * v`,
-     `ZMod c × ZMod (c * k)` is $s$-regular via `{(1, u), (1, v)}`.
+     `ZMod c × ZMod (c * k)` is $s$-regular via `{(1, u), (1, v)}` (with formal counterexamples
+     at the excluded boundary cases `c = 1` and `s < c`).
    - When `2s + 1` is composite with prime divisor `p`, `ZMod p × ZMod (p * k)` with
      `k = ((2s + 1) / p) ^ 2 / 2` (explicitly `2 * (s / p) * (s / p + 1)`) is noncyclic of
      order `2s² + 2s - (p² - 1) / 2` and $s$-regular.
@@ -53,7 +54,10 @@ W. Kyle Beatty, *On the Diameter of Undirected Cayley Graphs of Finite Abelian G
 * `Papers.arxiv_2406_04045.cyclic_card_le_of_ediam_addCayley_le`,
   `Papers.arxiv_2406_04045.exists_cyclic_ediam_addCayley_le_max`: Theorem 1.5.
 * `Papers.arxiv_2406_04045.isSpanningSet_zmod_prod_two_mul`: Proposition 2.3.
-* `Papers.arxiv_2406_04045.isSpanningSet_floor_ceil`: Theorem 2.4.
+* `Papers.arxiv_2406_04045.isSpanningSet_floor_ceil`,
+  `Papers.arxiv_2406_04045.not_isSpanningSet_floor_ceil_c_one`,
+  `Papers.arxiv_2406_04045.not_isSpanningSet_floor_ceil_lt`: Theorem 2.4 and its boundary
+  counterexamples.
 * `Papers.arxiv_2406_04045.exists_noncyclic_isSpanningSet_of_dvd_two_mul_add_one`,
   `Papers.arxiv_2406_04045.exists_noncyclic_isSpanningSet_two_mul_sq`,
   `Papers.arxiv_2406_04045.not_exists_noncyclic_isSpanningSet_one`: Corollary 2.5 and
@@ -61,25 +65,29 @@ W. Kyle Beatty, *On the Diameter of Undirected Cayley Graphs of Finite Abelian G
 
 ## Source correspondence
 
-* Lemma 2.1 (`\label{lemma on index set}`, `main.tex:232-241`):
+* Lemma 2.1 (`main.tex:232-241`):
   `card_indexSet2_filter_add_eq`, `card_indexSet2_filter_same_parity`,
   `card_indexSet2_filter_diff_parity`, `card_indexSet2`.
 * Proposition 2.2 (`main.tex:248-252`): `isSpanningSet_pair_succ_zmod`.
-* Theorem 1.5 (`\label{perfect span for m=2}`, `main.tex:145-148`):
+* Theorem 1.5 (`main.tex:145-148`):
   `cyclic_card_le_of_ediam_addCayley_le`, `exists_cyclic_ediam_addCayley_le_max`.
 * Proposition 2.3 (`main.tex:271-275`): `isSpanningSet_zmod_prod_two_mul`.
-* Theorem 2.4 (`\label{thm floor ceiling s-spanning}`, `main.tex:294-298`):
-  `isSpanningSet_floor_ceil`.
-* Corollary 2.5 (`\label{corollary for min noncyclic}`, `main.tex:324-328`) & Theorem 1.7
-  (`main.tex:167-174`): `exists_noncyclic_isSpanningSet_of_dvd_two_mul_add_one`,
+* Theorem 2.4 (`main.tex:294-298`): `isSpanningSet_floor_ceil`,
+  `not_isSpanningSet_floor_ceil_c_one`, `not_isSpanningSet_floor_ceil_lt`.
+* Corollary 2.5 (`main.tex:324-328`) & Theorem 1.7 (`main.tex:167-174`):
+  `exists_noncyclic_isSpanningSet_of_dvd_two_mul_add_one`,
   `exists_noncyclic_isSpanningSet_two_mul_sq`, `not_exists_noncyclic_isSpanningSet_one`.
 
 ## Formalization Notes
 
-None.
+Theorem 1.7(1) (`main.tex:167-170`) requires `2 ≤ s` because no noncyclic finite abelian group
+admits a `1`-spanning 2-subset (`not_exists_noncyclic_isSpanningSet_one`). Theorem 2.4
+(`main.tex:294-298`) requires `2 ≤ c ≤ s` because the `c = 1` case gives `⌈s / 1⌉ = s ≠ s + 1`
+(and fails to span at `c = 1, s = 2`, see `not_isSpanningSet_floor_ceil_c_one`) while `s < c`
+gives `k = 0` (`not_isSpanningSet_floor_ceil_lt`). See `README.md`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_04045
 
@@ -89,7 +97,7 @@ open Finset SimpleGraph
 
 section IndexSetCount
 
-/-- **Lemma 2.1(1)** (`\label{lemma on index set}`, `main.tex:236`):
+/-- **Lemma 2.1(1)** (`main.tex:236`):
 For `1 ≤ s` and an integer `h` with `|h| ≤ s`, the number of ordered pairs `(λ₁, λ₂) ∈ indexSet2 s`
 with `λ₁ + λ₂ = h` equals `s + 1` when `s - h` is even (i.e. `s` and `h` have the same parity)
 and `s` otherwise. -/
@@ -430,7 +438,7 @@ theorem card_le_of_isSpanningSet_two {G : Type*} [AddCommGroup G] [Fintype G] {s
     _ ≤ (indexSet2 s).card := Finset.card_image_le
     _ = 2 * s ^ 2 + 2 * s + 1 := card_indexSet2 s
 
-/-- **Theorem 1.5, upper bound** (`\label{perfect span for m=2}`, `main.tex:145-148`):
+/-- **Theorem 1.5, upper bound** (`main.tex:145-148`):
 For `1 ≤ s`, any finite cyclic group `G` admitting a 2-subset `A` whose undirected Cayley graph
 `SimpleGraph.addCayley (A : Set G)` has extended diameter at most `s` has order at most
 `2 * s ^ 2 + 2 * s + 1`. -/
@@ -440,7 +448,7 @@ theorem cyclic_card_le_of_ediam_addCayley_le {G : Type*} [AddCommGroup G] [Finty
     Fintype.card G ≤ 2 * s ^ 2 + 2 * s + 1 :=
   card_le_of_isSpanningSet_two hA (isSpanningSet_iff_ediam_addCayley_le.mpr hdiam)
 
-/-- **Theorem 1.5, sharpness** (`\label{perfect span for m=2}`, `main.tex:145-148`):
+/-- **Theorem 1.5, sharpness** (`main.tex:145-148`):
 For `1 ≤ s`, `ZMod (2 * s ^ 2 + 2 * s + 1)` is cyclic of order `2 * s ^ 2 + 2 * s + 1` and
 possesses a 2-subset `A` which is $s$-spanning (equivalently,
 `(SimpleGraph.addCayley A).ediam ≤ s`). -/
@@ -550,7 +558,7 @@ theorem isSpanningSet_zmod_prod_two_mul {s : ℕ} (hs : 1 ≤ s) :
         _ = -(((l₁ + l₂ : ℤ) : ZMod (2 * s))) := hcast
         _ = y := hy2
 
-/-- **Theorem 2.4** (`\label{thm floor ceiling s-spanning}`, `main.tex:294-298`):
+/-- **Theorem 2.4** (`main.tex:294-298`):
 Let `2 ≤ c ≤ s` with `c - 1 ≤ 2 * (s % c)`, and set `u = s / c`, `v = u + 1` (`= ⌈s / c⌉`), and
 `k = 2 * u * v`. Then `ZMod c × ZMod (c * k)` is $s$-regular via `{(1, u), (1, v)}`. -/
 theorem isSpanningSet_floor_ceil {c s : ℕ} (hc : 2 ≤ c) (hcs : c ≤ s)
@@ -705,6 +713,44 @@ theorem isSpanningSet_floor_ceil {c s : ℕ} (hc : 2 ≤ c) (hcs : c ≤ s)
           simpa [zsmul_eq_mul] using h2_mod
   exact ⟨⟨u, v, hspan⟩, hspan⟩
 
+/-- Counterexample for Theorem 2.4 (`main.tex:294-298`) at `c = 1, s = 2`: here
+`s % c = 0 ≥ (c - 1) / 2`, `u = ⌊2 / 1⌋ = 2`, `v = ⌈2 / 1⌉ = 2`, and `k = 2 * u * v = 8`, yet
+`{(1, 2), (1, 2)}` only spans elements with even second coordinate in `ZMod 1 × ZMod 8`. -/
+theorem not_isSpanningSet_floor_ceil_c_one :
+    ¬ IsSpanningSet 2
+      ({((1 : ZMod 1), (2 : ZMod 8)),
+        ((1 : ZMod 1), (2 : ZMod 8))} : Finset (ZMod 1 × ZMod 8)) := by
+  rw [isSpanningSet_pair_iff]
+  intro h
+  rcases h ((0 : ZMod 1), (1 : ZMod 8)) with ⟨l₁, l₂, _, hsum⟩
+  have h2 := congrArg Prod.snd hsum
+  have h2_int : ((l₁ * 2 + l₂ * 2 : ℤ) : ZMod 8) = ((1 : ℤ) : ZMod 8) := by
+    simpa [zsmul_eq_mul] using h2
+  rcases (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ 8).mp h2_int with ⟨d, hd⟩
+  omega
+
+/-- Counterexample for Theorem 2.4 (`main.tex:294-298`) when `s < c` (`c = 3, s = 1`): here
+`s % c = 1 ≥ (c - 1) / 2 = 1`, `u = ⌊1 / 3⌋ = 0`, `v = ⌈1 / 3⌉ = 1`, and `k = 2 * u * v = 0`,
+so `ZMod 3 × ZMod (3 * 0)` is infinite and `{(1, 0), (1, 1)}` is not `1`-spanning. -/
+theorem not_isSpanningSet_floor_ceil_lt :
+    Infinite (ZMod 3 × ZMod (3 * 0)) ∧
+      ¬ IsSpanningSet 1
+        ({((1 : ZMod 3), (0 : ZMod (3 * 0))),
+          ((1 : ZMod 3), (1 : ZMod (3 * 0)))} : Finset (ZMod 3 × ZMod (3 * 0))) := by
+  refine ⟨?_, ?_⟩
+  · rw [Nat.mul_zero]
+    exact Infinite.of_injective (fun n : ℤ ↦ ((0 : ZMod 3), (n : ZMod 0)))
+      (fun _ _ h ↦ congrArg Prod.snd h)
+  · rw [isSpanningSet_pair_iff]
+    intro h
+    rcases h ((0 : ZMod 3), (2 : ZMod (3 * 0))) with ⟨l₁, l₂, hl, hsum⟩
+    have h2 := congrArg Prod.snd hsum
+    change l₁ * (0 : ℤ) + l₂ * (1 : ℤ) = (2 : ℤ) at h2
+    simp only [mul_zero, zero_add, mul_one] at h2
+    rw [h2] at hl
+    norm_num at hl
+    linarith [abs_nonneg l₁]
+
 end NoncyclicConstructions
 
 /-! ### Corollary 2.5 & Theorem 1.7: Noncyclic Lower Bounds -/
@@ -732,8 +778,7 @@ private lemma not_isAddCyclic_zmod_prod_mul {c k : ℕ} (hc : 2 ≤ c) (hk : 1 �
   rw [Nat.card_eq_fintype_card, Fintype.card_prod, ZMod.card, ZMod.card] at hcard_eq
   nlinarith
 
-/-- **Corollary 2.5 & Theorem 1.7(2)** (`\label{corollary for min noncyclic}`, `main.tex:324-328`,
-`main.tex:171`):
+/-- **Corollary 2.5 & Theorem 1.7(2)** (`main.tex:324-328`, `main.tex:171`):
 For `1 ≤ s`, if `2 * s + 1` is composite and `p` is a prime divisor of `2 * s + 1`, there exists
 `k ≥ 1` such that `G = ZMod p × ZMod (p * k)` is noncyclic of order
 `2 * s ^ 2 + 2 * s - (p ^ 2 - 1) / 2` and $s$-regular (hence admits an $s$-spanning 2-subset). -/

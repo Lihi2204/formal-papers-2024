@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serhii Bardyla, Branislav Novotný, Jaroslav
-   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409,
+   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409v1,
    https://arxiv.org/abs/2408.07409, DOI: https://doi.org/10.1016/j.jmaa.2025.129472. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -50,7 +50,7 @@ densely defined two-valued functions `f_U^{a,b}` on `(frontier U)ᶜ`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.07409`), Section 2:
+- `main.tex` (`arXiv:2408.07409v1`), Section 2:
   - Lines 129--138 (quasicontinuity, subcontinuity, dense selection):
     `IsQuasicontinuous`, `IsSubcontinuousOn`, `IsDenseSelection`,
     `isMinimalUsco_iff_exists_denseSelection`.
@@ -696,5 +696,8 @@ theorem twoPointMinimalUsco_Ioi_zero_real :
     exact show (0 : ℝ) ∈ Iic 0 from le_rfl
 
 end TwoPointMaps
+
+attribute [nolint defsWithUnderscore] IsQuasicontinuous IsSubcontinuousOn IsDenseSelection
+  twoPointDenseFun twoPointMinimalUsco
 
 end Papers.arxiv_2408_07409

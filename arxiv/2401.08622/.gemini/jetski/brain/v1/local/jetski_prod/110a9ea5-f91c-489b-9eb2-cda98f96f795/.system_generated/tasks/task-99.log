@@ -1,0 +1,30 @@
+hS_cnt : (range fun k ↦ ↑k + 1).Countable
+hS2_cnt : (range fun k ↦ (↑k + 1) ^ 2).Countable
+hsupp_μ : ∀ᵐ (x : ℝ) ∂μ, x ∈ range fun k ↦ ↑k + 1
+hν : Measure.map Nat.cast (geometricMeasure p6) = Measure.map Nat.cast (negativeBinomialMeasure 1 ↑p6)
+⊢ ℝ≥0
+error: Papers/arxiv_2401_08622/DiscreteMomentsAndExpectation.lean:1267:34: Invalid `⟨...⟩` notation: The expected type `(?m.195 ω ?m.199).1 (?m.196 ω)` is not an inductive type
+
+Note: This notation can only be used when the expected type is an inductive type with a single constructor
+error: Papers/arxiv_2401_08622/DiscreteMomentsAndExpectation.lean:1267:35: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+error: Papers/arxiv_2401_08622/DiscreteMomentsAndExpectation.lean:1351:31: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+error: Papers/arxiv_2401_08622/DiscreteMomentsAndExpectation.lean:1351:4: Type mismatch
+  propext { mp := fun hdiv ↦ ?m.401, mpr := ?m.403 }
+has type
+  ?m.398 = ?m.399
+but is expected to have type
+  Y ω / X ω = z ↔ ∃ i, X ω = ↑i ∧ Y ω = ↑i * z
+error: Papers/arxiv_2401_08622/DiscreteMomentsAndExpectation.lean:1427:31: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+error: Papers/arxiv_2401_08622/DiscreteMomentsAndExpectation.lean:1427:4: Type mismatch
+  propext { mp := fun hmul ↦ ?m.401, mpr := ?m.403 }
+has type
+  ?m.398 = ?m.399
+but is expected to have type
+  X ω * Y ω = z ↔ ∃ i, X ω = ↑i ∧ Y ω = z / ↑i
+error: Papers/arxiv_2401_08622/DiscreteMomentsAndExpectation.lean:1482:31: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+error: Papers/arxiv_2401_08622/DiscreteMomentsAndExpectation.lean:1482:4: Type mismatch
+  propext { mp := fun hadd ↦ ?m.144, mpr := ?m.146 }
+has type
+  ?m.141 = ?m.142
+but is expected to have type
+  X ω + Y ω = z ↔ ∃ i, X ω = ↑i ∧ Y ω = z - ↑i

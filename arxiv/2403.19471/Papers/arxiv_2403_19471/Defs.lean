@@ -24,15 +24,15 @@ import Mathlib.Tactic.Ring
 # Problem Setup, Selective Adaptability, and Convex-Hull Separation
 
 This module formalizes the core problem setup, selective adaptability definitions, auxiliary
-variable reformulation, and convex-hull separation lemma from Sections 3.1–3.3
-(`\label{sec:model_intro}`) and Appendix A (`\label{appendix:proofs}`) of Merve Bodur,
+variable reformulation, and convex-hull separation lemma from Section 3 (Sections 3.1–3.3)
+and Appendix A (`Appendicies/App_Proofs.tex`) of Merve Bodur,
 Timothy C. Y. Chan, and Ian Yihang Zhu, *Network Flow Models for Robust Binary Optimization with
 Selective Adaptability*, `arXiv:2403.19471v1`, under standard Lean axioms:
 
 1. **Binary constraint sets and continuous relaxations**: `binaryConstraintSet`,
    `continuousRelaxation`, compactness, finiteness, convexity, and the inclusion
    `convexHull ℝ (binaryConstraintSet G h) ⊆ continuousRelaxation G h`.
-2. **Selective adaptability (`\label{cons:linking}`)**: `AreDisjointLinking` and
+2. **Selective adaptability (Definition 1, Eq. (2))**: `AreDisjointLinking` and
    `selectiveLinkingSet`, convexity and closedness, and the structural coordinate fixing and
    coordinate freedom/redundancy properties under binary decisions.
 3. **Problem (1) objectives, budgeted adaptability, and WLOG auxiliary-variable reduction**:
@@ -41,7 +41,7 @@ Selective Adaptability*, `arXiv:2403.19471v1`, under standard Lean axioms:
    linear linking `F_hat *ᵥ x + G_hat *ᵥ y ≤ h_hat` into equality selective linking (`U₂`), with
    exact second-stage projection equivalence and exact recourse, worst-case, and overall ARBO
    objective preservation.
-4. **Convex hull separation (`\label{propn:conv_seperation}`)**: mixed-integer convex hull
+4. **Convex hull separation (Lemma 1)**: mixed-integer convex hull
    separation `convexHull_inter_selectiveLinkingSet_of_linked_binary`, pure-binary specialization
    `convexHull_inter_selectiveLinkingSet`, and fractional failure at `1 / 2`.
 
@@ -97,15 +97,15 @@ Corresponds to `main.tex` (Section 3.1–3.3, lines 158–260, 281,
 `arXiv:2403.19471v1`:
 - Notation & relaxations (`main.tex` lines 158, 181, 281): `binaryConstraintSet`,
   `continuousRelaxation`, `convexHull_binaryConstraintSet_subset_continuousRelaxation`.
-- Problem (1) & Definition 1 (`\label{model:1}`, `\label{cons:linking}`, `main.tex` lines 175–202):
+- Problem (1) & Definition 1 (Eq. (2), `main.tex` lines 175–202):
   `arboRecourseVal`, `arboWorstCaseVal`, `arboOptVal`, `AreDisjointLinking`, `selectiveLinkingSet`,
   `eq_of_mem_selectiveLinkingSet_of_fixed`, `mem_selectiveLinkingSet_of_coord_change_of_free`,
   `mem_selectiveLinkingSet_of_redundant`.
-- Budgeted adaptability & auxiliary-variable reformulation (`\label{subsec:selective_adapt}`,
+- Budgeted adaptability & auxiliary-variable reformulation (Section 3.2,
   `main.tex` lines 217–229): `budgetedFirstStageSet`, `arboOptVal_budgeted_anti`,
   `generalLinearLinkingSet`, `projOrigRecourse_aug_eq_inter_generalLinearLinking`,
   `arboRecourseVal_aug_eq`, `arboWorstCaseVal_aug_eq`, `arboOptVal_aug_eq`.
-- Lemma 1 & Remark 1 (`\label{propn:conv_seperation}`, `main.tex` lines 255–259 & 308,
+- Lemma 1 & Remark 1 (`main.tex` lines 255–259 & 308,
   `App_Proofs.tex` lines 5–15): `convexHull_inter_selectiveLinkingSet_of_linked_binary`,
   `convexHull_inter_selectiveLinkingSet`,
   `exists_convexHull_inter_selectiveLinkingSet_ne_of_fractional`.
@@ -215,7 +215,7 @@ theorem convexHull_binaryConstraintSet_subset_continuousRelaxation {J n : Type*}
 
 end BinaryConstraintSet
 
-/-! ### 2. Selective adaptability (`\label{cons:linking}`) -/
+/-! ### 2. Selective adaptability (Definition 1, Eq. (2)) -/
 
 section SelectiveAdaptability
 
@@ -695,7 +695,7 @@ theorem arboOptVal_aug_eq {J L m n : Type*} [Fintype m] [Fintype n]
 
 end ModelsAndWLOG
 
-/-! ### 4. Convex hull separation under selective adaptability (`\label{propn:conv_seperation}`) -/
+/-! ### 4. Convex hull separation under selective adaptability (Lemma 1) -/
 
 section ConvexHullSeparation
 
@@ -719,7 +719,7 @@ private lemma sum_smul_eq_one_of_nonneg_of_binary {ι : Type*} {t : Finset ι} {
     rw [hcalc, hw₁, hsum1, sub_self]
   linarith [sum_smul_eq_zero_of_nonneg_of_binary hw₀ hcomp_bin hcomp_sum hr hwr]
 
-/-- Mixed-integer convex hull separation (`\label{propn:conv_seperation}`): for any binary
+/-- Mixed-integer convex hull separation (Lemma 1): for any binary
 second-stage set `Y ⊆ {0, 1}^n` and any first-stage vector `x : m → ℝ` whose coordinates appearing
 in `U₁ ∪ U₂ ∪ U₃` are binary, convexification commutes with intersection against
 `selectiveLinkingSet U₁ U₂ U₃ x`. -/
@@ -783,7 +783,7 @@ theorem convexHull_inter_selectiveLinkingSet_of_linked_binary {n m : Type*}
     rw [← hcm_eq]
     exact tPos.centerMass_mem_convexHull hw_pos_nn (by linarith [hsum_pos]) hz_mem
 
-/-- Convex hull separation under selective adaptability (`\label{propn:conv_seperation}`): for any
+/-- Convex hull separation under selective adaptability (Lemma 1): for any
 binary second-stage set `Y ⊆ {0, 1}^n` and any binary first-stage vector `x ∈ {0, 1}^m`,
 `convexHull ℝ (Y ∩ selectiveLinkingSet U₁ U₂ U₃ x) =
 convexHull ℝ Y ∩ selectiveLinkingSet U₁ U₂ U₃ x`. -/

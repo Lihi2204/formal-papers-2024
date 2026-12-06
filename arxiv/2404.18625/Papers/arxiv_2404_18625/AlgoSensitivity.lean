@@ -47,7 +47,7 @@ and provides concrete depth-1 and depth-2 hierarchical interpolation witnesses:
   repaired sensitivity recursion (`drhoK`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Topology InnerProductSpace
 
@@ -63,6 +63,7 @@ section ErratumAndWitnesses
 $k \sum_{i \in \mathcal{C}(l)} \tilde{\kappa}_l(a, \rho)\, \mathrm{d}\omega_i / \mathrm{d}\rho_l$,
 using the parent interpolation $\tilde{\kappa}_l(a, \rho)$ instead of the child interpolations
 $\tilde{\kappa}_i(a, \rho)$. -/
+@[expose]
 def printedAlgo1NodeStep {A V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {E : List ℕ+ → Type*} [∀ l, NormedAddCommGroup (E l)] [∀ l, NormedSpace ℝ (E l)]
     (T : Finset (List ℕ+)) (κ : List ℕ+ → A → V)
@@ -113,26 +114,27 @@ theorem printedAlgo1NodeStep_eq_zero {A V : Type*} [NormedAddCommGroup V] [Norme
 
 /-- Concrete depth-1 counterexample witnessing the Algorithm 1 line 181 discrepancy: on the
 two-leaf Neveu tree `T = {[], [1], [2]}` with linear barycentric weights `1 - x` and `x` and
-materials `1, 0` at `x = 1 / 2`, the true derivative via `drhoK` maps `1 ↦ -1 ≠ 0`, whereas
-`printedAlgo1NodeStep` returns `0`. -/
+state-dependent materials `a, 0` at `a = 1`, `x = 1 / 2`, the true derivative via `drhoK` maps
+`1 ↦ -1 ≠ 0`, whereas `printedAlgo1NodeStep` returns `0`. -/
 theorem erratum1_printedAlgo1Step_counterexample :
     let T : Finset (List ℕ+) := {[], [1], [2]}
-    let κ : List ℕ+ → Unit → ℝ := fun l _ ↦ if l = [1] then 1 else 0
+    let κ : List ℕ+ → ℝ → ℝ := fun l a ↦ if l = [1] then a else 0
     let ω : List ℕ+ → List ℕ+ → ℝ → ℝ :=
       fun _ i x ↦ if i = [1] then 1 - x else if i = [2] then x else 0
     let Dω : List ℕ+ → List ℕ+ → (ℝ →L[ℝ] ℝ) :=
       fun _ i ↦ if i = [1] then -ContinuousLinearMap.id ℝ ℝ
         else if i = [2] then ContinuousLinearMap.id ℝ ℝ else 0
+    let a : ℝ := 1
     let ρ : List ℕ+ → ℝ := fun _ ↦ (1 / 2 : ℝ)
     IsNeveuTree T ∧
       (∀ x : ℝ, ∑ i ∈ neveuChildren T [], ω [] i x = 1) ∧
       (∀ i ∈ neveuChildren T [], 0 ≤ ω [] i (ρ [])) ∧
-      HasFDerivAt (fun x ↦ recursiveInterp T κ ω () (Function.update ρ [] x) [])
-        (drhoK T κ ω Dω () ρ [] 1 []) (ρ []) ∧
-      (drhoK T κ ω Dω () ρ [] 1 []) 1 = -1 ∧
-      (drhoK T κ ω Dω () ρ [] 1 []) 1 ≠ 0 ∧
-      printedAlgo1NodeStep T κ ω Dω () ρ 1 [] = 0 := by
-  intro T κ ω Dω ρ
+      HasFDerivAt (fun x ↦ recursiveInterp T κ ω a (Function.update ρ [] x) [])
+        (drhoK T κ ω Dω a ρ [] 1 []) (ρ []) ∧
+      (drhoK T κ ω Dω a ρ [] 1 []) 1 = -1 ∧
+      (drhoK T κ ω Dω a ρ [] 1 []) 1 ≠ 0 ∧
+      printedAlgo1NodeStep T κ ω Dω a ρ 1 [] = 0 := by
+  intro T κ ω Dω a ρ
   have hT : IsNeveuTree T := by
     refine ⟨by decide, fun u v huv hv ↦ ?_⟩
     fin_cases hv <;> rcases huv with ⟨w, hw⟩ <;>
@@ -155,14 +157,14 @@ theorem erratum1_printedAlgo1Step_counterexample :
     · have hfn : ω [] [2] = fun x ↦ x := by funext x; simp [ω]
       rw [hfn, show (fun x : ℝ ↦ x) = id from rfl]
       simpa [Dω] using hasFDerivAt_id (ρ [])
-  have hfderiv := hasFDerivAt_recursiveInterp_node T κ ω Dω () ρ hω_deriv []
-  have hval : (drhoK T κ ω Dω () ρ [] 1 []) 1 = -1 := by
+  have hfderiv := hasFDerivAt_recursiveInterp_node T κ ω Dω a ρ hω_deriv []
+  have hval : (drhoK T κ ω Dω a ρ [] 1 []) 1 = -1 := by
     rw [drhoK_self, one_smul, sum_apply, hchildren, Finset.sum_pair (by decide),
       ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.smulRight_apply,
-      recursiveInterp_leaf T κ ω () ρ hleaf1, recursiveInterp_leaf T κ ω () ρ hleaf2]
-    simp [Dω, κ]
-  have hprinted : printedAlgo1NodeStep T κ ω Dω () ρ 1 [] = 0 :=
-    printedAlgo1NodeStep_eq_zero T κ ω Dω () ρ 1 []
+      recursiveInterp_leaf T κ ω a ρ hleaf1, recursiveInterp_leaf T κ ω a ρ hleaf2]
+    simp [Dω, κ, a]
+  have hprinted : printedAlgo1NodeStep T κ ω Dω a ρ 1 [] = 0 :=
+    printedAlgo1NodeStep_eq_zero T κ ω Dω a ρ 1 []
       (Filter.Eventually.of_forall hsum_pou) hω_deriv
   refine ⟨hT, hsum_pou, hnonneg, hfderiv, hval, ?_, hprinted⟩
   linarith
@@ -174,8 +176,8 @@ containment, exact `drhoK` evaluations (`6` at `[]` and `3` at `[1]`), joint `Pi
 differentiability, and vanishing of the printed Algorithm 1 step at both internal nodes. -/
 theorem depthTwoTree_witness :
     let T₂ : Finset (List ℕ+) := {[], [1], [2], [1, 1], [1, 2]}
-    let κ₂ : List ℕ+ → Unit → ℝ := fun l _ ↦
-      if l = [1, 1] then 2 else if l = [1, 2] then 6 else if l = [2] then 10 else 0
+    let κ₂ : List ℕ+ → ℝ → ℝ := fun l a ↦
+      if l = [1, 1] then 2 * a else if l = [1, 2] then 6 * a else if l = [2] then 10 * a else 0
     let ω₂ : List ℕ+ → List ℕ+ → ℝ → ℝ := fun l i x ↦
       if l = [] then (if i = [1] then 1 - x else if i = [2] then x else 0)
       else if l = [1] then (if i = [1, 1] then 1 - x else if i = [1, 2] then x else 0)
@@ -188,6 +190,7 @@ theorem depthTwoTree_witness :
         (if i = [1, 1] then -ContinuousLinearMap.id ℝ ℝ
          else if i = [1, 2] then ContinuousLinearMap.id ℝ ℝ else 0)
       else 0
+    let a₂ : ℝ := 1
     let ρ₂ : ∀ _ : List ℕ+, ℝ := fun l ↦ if l = [] then (1 / 4 : ℝ) else (1 / 2 : ℝ)
     let x₀ : PiLp 2 (fun _ : neveuInternalNodes T₂ ↦ ℝ) :=
       WithLp.toLp 2 (fun l : neveuInternalNodes T₂ ↦ ρ₂ l.1)
@@ -199,19 +202,19 @@ theorem depthTwoTree_witness :
       ProbabilityTheory.IsRootedUlamHarrisSubtree
         (↑(T₂.image toUlamHarrisList) : Set (List ℕ))
         (ProbabilityTheory.ulamHarrisAliveSet (fun _ ↦ 2)) ∧
-      recursiveInterp T₂ κ₂ ω₂ () ρ₂ [] = 11 / 2 ∧
+      recursiveInterp T₂ κ₂ ω₂ a₂ ρ₂ [] = 11 / 2 ∧
       (∑ L ∈ neveuLeaves T₂, neveuPathWeight T₂ ω₂ ρ₂ [] L) = 1 ∧
-      recursiveInterp T₂ κ₂ ω₂ () ρ₂ [] ∈
-        convexHull ℝ ((fun L ↦ κ₂ L ()) '' (neveuLeaves T₂ : Set (List ℕ+))) ∧
-      (drhoK T₂ κ₂ ω₂ Dω₂ () ρ₂ [] 1 []) 1 = 6 ∧
-      (drhoK T₂ κ₂ ω₂ Dω₂ () ρ₂ [] 1 [1]) 1 = 3 ∧
-      HasFDerivAt (fun x ↦ recursiveInterp T₂ κ₂ ω₂ () (expandNeveuVars T₂ x) [])
+      recursiveInterp T₂ κ₂ ω₂ a₂ ρ₂ [] ∈
+        convexHull ℝ ((fun L ↦ κ₂ L a₂) '' (neveuLeaves T₂ : Set (List ℕ+))) ∧
+      (drhoK T₂ κ₂ ω₂ Dω₂ a₂ ρ₂ [] 1 []) 1 = 6 ∧
+      (drhoK T₂ κ₂ ω₂ Dω₂ a₂ ρ₂ [] 1 [1]) 1 = 3 ∧
+      HasFDerivAt (fun x ↦ recursiveInterp T₂ κ₂ ω₂ a₂ (expandNeveuVars T₂ x) [])
         (∑ m : neveuInternalNodes T₂,
-          (drhoK T₂ κ₂ ω₂ Dω₂ () (expandNeveuVars T₂ x₀) [] 1 m.1).comp
+          (drhoK T₂ κ₂ ω₂ Dω₂ a₂ (expandNeveuVars T₂ x₀) [] 1 m.1).comp
             (PiLp.proj 2 (fun _ : neveuInternalNodes T₂ ↦ ℝ) m)) x₀ ∧
-      printedAlgo1NodeStep T₂ κ₂ ω₂ Dω₂ () ρ₂ 1 [] = 0 ∧
-      printedAlgo1NodeStep T₂ κ₂ ω₂ Dω₂ () ρ₂ 1 [1] = 0 := by
-  intro T₂ κ₂ ω₂ Dω₂ ρ₂ x₀
+      printedAlgo1NodeStep T₂ κ₂ ω₂ Dω₂ a₂ ρ₂ 1 [] = 0 ∧
+      printedAlgo1NodeStep T₂ κ₂ ω₂ Dω₂ a₂ ρ₂ 1 [1] = 0 := by
+  intro T₂ κ₂ ω₂ Dω₂ a₂ ρ₂ x₀
   have hT : IsNeveuTree T₂ := by
     refine ⟨by decide, fun u v huv hv ↦ ?_⟩
     fin_cases hv <;> rcases huv with ⟨w, hw⟩ <;>
@@ -269,17 +272,17 @@ theorem depthTwoTree_witness :
       (ProbabilityTheory.ulamHarrisAliveSet (fun _ ↦ 2)) :=
     isRootedUlamHarrisSubtree_image_toUlamHarrisList_aliveSet hT hsib fun l hl ↦ by
       fin_cases hl <;> decide
-  have hinterp1 : recursiveInterp T₂ κ₂ ω₂ () ρ₂ [1] = 4 := by
-    rw [recursiveInterp_internal T₂ κ₂ ω₂ () ρ₂ (by rw [hc1]; exact Finset.insert_nonempty _ _),
+  have hinterp1 : recursiveInterp T₂ κ₂ ω₂ a₂ ρ₂ [1] = 4 := by
+    rw [recursiveInterp_internal T₂ κ₂ ω₂ a₂ ρ₂ (by rw [hc1]; exact Finset.insert_nonempty _ _),
       hc1, Finset.sum_pair (by decide),
-      recursiveInterp_leaf T₂ κ₂ ω₂ () ρ₂ hc11,
-      recursiveInterp_leaf T₂ κ₂ ω₂ () ρ₂ hc12]
-    norm_num [ω₂, ρ₂, κ₂]
-  have hinterp0 : recursiveInterp T₂ κ₂ ω₂ () ρ₂ [] = 11 / 2 := by
-    rw [recursiveInterp_internal T₂ κ₂ ω₂ () ρ₂ (by rw [hc0]; exact Finset.insert_nonempty _ _),
+      recursiveInterp_leaf T₂ κ₂ ω₂ a₂ ρ₂ hc11,
+      recursiveInterp_leaf T₂ κ₂ ω₂ a₂ ρ₂ hc12]
+    norm_num [ω₂, ρ₂, κ₂, a₂]
+  have hinterp0 : recursiveInterp T₂ κ₂ ω₂ a₂ ρ₂ [] = 11 / 2 := by
+    rw [recursiveInterp_internal T₂ κ₂ ω₂ a₂ ρ₂ (by rw [hc0]; exact Finset.insert_nonempty _ _),
       hc0, Finset.sum_pair (by decide), hinterp1,
-      recursiveInterp_leaf T₂ κ₂ ω₂ () ρ₂ hc2]
-    norm_num [ω₂, ρ₂, κ₂]
+      recursiveInterp_leaf T₂ κ₂ ω₂ a₂ ρ₂ hc2]
+    norm_num [ω₂, ρ₂, κ₂, a₂]
   have hnonneg : ∀ m ∈ neveuInternalNodes T₂, ∀ i ∈ neveuChildren T₂ m, 0 ≤ ω₂ m i (ρ₂ m) := by
     intro m hm i hi
     rw [hint, Finset.mem_insert, Finset.mem_singleton] at hm
@@ -295,20 +298,20 @@ theorem depthTwoTree_witness :
     · rw [hc0, Finset.sum_pair (by decide)]; norm_num [ω₂]
     · rw [hc1, Finset.sum_pair (by decide)]; norm_num [ω₂]
   have hsum_pw := sum_neveuPathWeight_root_leaves hT ω₂ ρ₂ hsum_int
-  have hconv := recursiveInterp_mem_convexHull hT κ₂ ω₂ () ρ₂ hnonneg hsum_int
-  have hdrho0 : (drhoK T₂ κ₂ ω₂ Dω₂ () ρ₂ [] 1 []) 1 = 6 := by
+  have hconv := recursiveInterp_mem_convexHull hT κ₂ ω₂ a₂ ρ₂ hnonneg hsum_int
+  have hdrho0 : (drhoK T₂ κ₂ ω₂ Dω₂ a₂ ρ₂ [] 1 []) 1 = 6 := by
     rw [drhoK_self, one_smul, sum_apply, hc0, Finset.sum_pair (by decide),
       ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.smulRight_apply,
-      hinterp1, recursiveInterp_leaf T₂ κ₂ ω₂ () ρ₂ hc2]
-    norm_num [Dω₂, κ₂]
-  have hdrho1 : (drhoK T₂ κ₂ ω₂ Dω₂ () ρ₂ [] 1 [1]) 1 = 3 := by
-    rw [drhoK_ne T₂ κ₂ ω₂ Dω₂ () ρ₂ 1 (by decide), hc0, Finset.sum_pair (by decide),
+      hinterp1, recursiveInterp_leaf T₂ κ₂ ω₂ a₂ ρ₂ hc2]
+    norm_num [Dω₂, κ₂, a₂]
+  have hdrho1 : (drhoK T₂ κ₂ ω₂ Dω₂ a₂ ρ₂ [] 1 [1]) 1 = 3 := by
+    rw [drhoK_ne T₂ κ₂ ω₂ Dω₂ a₂ ρ₂ 1 (by decide), hc0, Finset.sum_pair (by decide),
       add_apply, drhoK_self, drhoK_ne _ _ _ _ _ _ _ (by decide), hc2,
       Finset.sum_empty, zero_apply, add_zero, smul_apply,
       sum_apply, hc1, Finset.sum_pair (by decide),
       ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.smulRight_apply,
-      recursiveInterp_leaf T₂ κ₂ ω₂ () ρ₂ hc11, recursiveInterp_leaf T₂ κ₂ ω₂ () ρ₂ hc12]
-    norm_num [ω₂, ρ₂, Dω₂, κ₂]
+      recursiveInterp_leaf T₂ κ₂ ω₂ a₂ ρ₂ hc11, recursiveInterp_leaf T₂ κ₂ ω₂ a₂ ρ₂ hc12]
+    norm_num [ω₂, ρ₂, Dω₂, κ₂, a₂]
   have hω_deriv_0 : ∀ x, ∀ i ∈ neveuChildren T₂ [], HasFDerivAt (ω₂ [] i) (Dω₂ [] i) x := by
     intro x i hi
     rw [hc0, Finset.mem_insert, Finset.mem_singleton] at hi
@@ -327,23 +330,23 @@ theorem depthTwoTree_witness :
     · have hfn : ω₂ [1] [1, 2] = fun y ↦ y := by funext y; simp [ω₂]
       rw [hfn, show (fun y : ℝ ↦ y) = id from rfl]
       simpa [Dω₂] using hasFDerivAt_id x
-  have hjoint : HasFDerivAt (fun x ↦ recursiveInterp T₂ κ₂ ω₂ () (expandNeveuVars T₂ x) [])
+  have hjoint : HasFDerivAt (fun x ↦ recursiveInterp T₂ κ₂ ω₂ a₂ (expandNeveuVars T₂ x) [])
       (∑ m : neveuInternalNodes T₂,
-        (drhoK T₂ κ₂ ω₂ Dω₂ () (expandNeveuVars T₂ x₀) [] 1 m.1).comp
+        (drhoK T₂ κ₂ ω₂ Dω₂ a₂ (expandNeveuVars T₂ x₀) [] 1 m.1).comp
           (PiLp.proj 2 (fun _ : neveuInternalNodes T₂ ↦ ℝ) m)) x₀ := by
-    refine hasFDerivAt_recursiveInterp_joint hT κ₂ ω₂ Dω₂ () x₀ ?_ []
+    refine hasFDerivAt_recursiveInterp_joint hT κ₂ ω₂ Dω₂ a₂ x₀ ?_ []
     intro m i hi
     have hm : m.1 = [] ∨ m.1 = [1] := by simpa [hint] using m.2
     rcases hm with h0 | h1
     · rw [h0] at hi ⊢; exact hω_deriv_0 (x₀ m) i hi
     · rw [h1] at hi ⊢; exact hω_deriv_1 (x₀ m) i hi
-  have hprinted0 : printedAlgo1NodeStep T₂ κ₂ ω₂ Dω₂ () ρ₂ 1 [] = 0 :=
-    printedAlgo1NodeStep_eq_zero T₂ κ₂ ω₂ Dω₂ () ρ₂ 1 []
+  have hprinted0 : printedAlgo1NodeStep T₂ κ₂ ω₂ Dω₂ a₂ ρ₂ 1 [] = 0 :=
+    printedAlgo1NodeStep_eq_zero T₂ κ₂ ω₂ Dω₂ a₂ ρ₂ 1 []
       (Filter.Eventually.of_forall fun x ↦ by
         rw [hc0, Finset.sum_pair (by decide)]; simp [ω₂])
       (hω_deriv_0 (ρ₂ []))
-  have hprinted1 : printedAlgo1NodeStep T₂ κ₂ ω₂ Dω₂ () ρ₂ 1 [1] = 0 :=
-    printedAlgo1NodeStep_eq_zero T₂ κ₂ ω₂ Dω₂ () ρ₂ 1 [1]
+  have hprinted1 : printedAlgo1NodeStep T₂ κ₂ ω₂ Dω₂ a₂ ρ₂ 1 [1] = 0 :=
+    printedAlgo1NodeStep_eq_zero T₂ κ₂ ω₂ Dω₂ a₂ ρ₂ 1 [1]
       (Filter.Eventually.of_forall fun x ↦ by
         rw [hc1, Finset.sum_pair (by decide)]; simp [ω₂])
       (hω_deriv_1 (ρ₂ [1]))

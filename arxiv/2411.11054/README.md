@@ -95,7 +95,6 @@ and theorem in `main.tex` on canonical `Mathlib` (`SimpleGraph`,
 
 ## Module Layout
 
-- `Papers/arxiv_2411_11054.lean`: root re-export module.
 - `Papers/arxiv_2411_11054/Defs.lean`: simple-graph fault sets, faulty degree, EFD/MFD/VFD
   certificates, connectivity blocking sets, and Algorithm 1.
 - `Papers/arxiv_2411_11054/BlockingSet.lean`: cycle blocking, hereditary induced blocking sets,

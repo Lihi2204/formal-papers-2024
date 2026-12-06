@@ -37,9 +37,9 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
    frequency shells `dualRectShell`, conjugate symmetry `norm_measureFourierCoeff_neg`, and the
    shell-sum error bounds `abs_dyadicETPErrorSubset_le_shell_sum` and
    `abs_dyadicETPError_le_shell_sum`.
-3. **Theorem 3.1 (`\label{thm: ETP}` — Dyadic split ETP)**: `dyadic_split_ETP_subset` and
+3. **Theorem 3.1 (Dyadic split ETP)**: `dyadic_split_ETP_subset` and
    `dyadic_split_ETP` for product measures $\mu = \bigotimes_{j=1}^k \nu_j$ on $[0, 1]^k$.
-4. **Theorem 3.2 (`\label{thm: ETP for general measure}` — Dyadic general ETP)**:
+4. **Theorem 3.2 (Dyadic general ETP)**:
    `dyadic_general_ETP_subset`, `dyadic_general_ETP`, and the equal-side-length specializations
    `dyadic_general_ETP_cube_subset` and `dyadic_general_ETP_cube`.
 5. **Summation bridges to `SatisfiesETP`**: `satisfiesETP_of_bounded_error`,
@@ -70,9 +70,8 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1298–1396 (§3
-`\label{sec: ETP}`, Theorem 3.1 `\label{thm: ETP}`, and Theorem 3.2
-`\label{thm: ETP for general measure}`).
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1298–1396 (§3,
+Theorem 3.1, and Theorem 3.2).
 
 ## Formalization Notes
 
@@ -661,7 +660,7 @@ private lemma prod_rpow_eq_rpow_prod {ι : Type*} (s : Finset ι) (f : ι → �
           (Finset.prod_nonneg fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
         ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
 
-/-- **Theorem 3.1 (`\label{thm: ETP}`, subset form)**: for a product of probability measures
+/-- **Theorem 3.1 (subset form)**: for a product of probability measures
 $\mu = \bigotimes_{j=1}^k \nu_j$ supported on $[0, 1]^k$ and any $\varepsilon > 0$, there exists
 $C = C(k, w, \nu, \varepsilon) > 0$ such that for all $N \ge 1$, $S \subseteq [N, 2N)$,
 $\mathbf{y} \in \mathbb{R}^k$, and $\mathbf{d} \in (0, 1/2]^k$,
@@ -823,7 +822,7 @@ theorem dyadic_split_ETP_subset {k : ℕ} {w : ℝ → ℝ} (hw_smooth : ContDif
           Finset.prod_nonneg fun j _ ↦ Real.rpow_nonneg (hd_pos j).le _
         gcongr
 
-/-- **Theorem 3.1 (`\label{thm: ETP}` — Dyadic split ETP)**: for a product of probability
+/-- **Theorem 3.1 (Dyadic split ETP)**: for a product of probability
 measures $\mu = \bigotimes_{j=1}^k \nu_j$ supported on $[0, 1]^k$ and any $\varepsilon > 0$,
 there exists $C > 0$ such that for all $N \ge 1$ and $\mathbf{d} \in (0, 1/2]^k$,
 $|\tilde{E}_N(\mu)| \le C N^{k + \varepsilon}
@@ -842,7 +841,7 @@ theorem dyadic_split_ETP {k : ℕ} {w : ℝ → ℝ} (hw_smooth : ContDiff ℝ �
 
 /-! ### Theorem 3.2: Dyadic general ETP -/
 
-/-- **Theorem 3.2 (`\label{thm: ETP for general measure}`, subset form)**: for a Borel probability
+/-- **Theorem 3.2 (subset form)**: for a Borel probability
 measure $\mu$ supported on $[0, 1]^k$, $\tau \ge 0$, $c_1, C_2 > 0$, and $\varepsilon > 0$, there
 exists $C = C(k, w, \mu, \tau, c_1, C_2, \varepsilon) > 0$ such that for all $N \ge 1$,
 $S \subseteq [N, 2N)$, $\mathbf{y} \in \mathbb{R}^k$, $0 < d_0 \le 1/2$, and $\mathbf{d}$ with
@@ -995,7 +994,7 @@ theorem dyadic_general_ETP_subset {k : ℕ} {w : ℝ → ℝ} (hw_smooth : ContD
         rw [hd₀_pow]
         gcongr
 
-/-- **Theorem 3.2 (`\label{thm: ETP for general measure}` — Dyadic general ETP)**: for a Borel
+/-- **Theorem 3.2 (Dyadic general ETP)**: for a Borel
 probability measure $\mu$ supported on $[0, 1]^k$, $\tau \ge 0$, $c_1, C_2 > 0$, and
 $\varepsilon > 0$, there exists $C > 0$ such that for all $N \ge 1$, $0 < d_0 \le 1/2$, and
 $\mathbf{d}$ with $c_1 N^{-\tau} d_0 \le d_j \le C_2 N^\tau d_0$,

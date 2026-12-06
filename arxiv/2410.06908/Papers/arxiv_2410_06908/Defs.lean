@@ -69,11 +69,10 @@ $K(f, t)$ on $C([0, 1])$.
 ## Source correspondence
 
 - `main.tex` (arXiv:2410.06908v1):
-  `\eqref{eq:1.1}`, `\eqref{eq:1.2}`, `\eqref{eq:1.3}`, `\eqref{eq:1.4}`, `\eqref{eq:1.5}`,
-  `\eqref{eq:1.6}`, `\eqref{eq:2.7}`, `\eqref{eq:2.11}`, `\eqref{eq:2.12}`, `\eqref{bieq:4.1}`.
+  Eqs. (1.1)--(1.6), Eq. (2.7), Eqs. (2.11)--(2.12), Eq. (4.2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_06908
 
@@ -83,7 +82,7 @@ open scoped ENNReal Topology unitInterval
 /-! ### Evaluation on the Unit Interval -/
 
 /-- Zero-extended evaluation of a continuous function `f : C(unitInterval, ℝ)` on $\mathbb{R}$. -/
-noncomputable def evalUnit (f : C(unitInterval, ℝ)) (x : ℝ) : ℝ :=
+@[expose] noncomputable def evalUnit (f : C(unitInterval, ℝ)) (x : ℝ) : ℝ :=
   if hx : x ∈ unitInterval then f ⟨x, hx⟩ else 0
 
 /-- Definitional unfolding of `evalUnit`. -/
@@ -139,7 +138,7 @@ lemma evalUnit_smul_of_mem (c : ℝ) (f : C(unitInterval, ℝ)) {x : ℝ} (hx : 
 
 /-- Integer-indexed Bernstein basis polynomial $P_{n, k}(x) = \binom{n}{k} x^k (1-x)^{n-k}$ for
 $0 \le k \le n$, extended by $0$ for $k < 0$ or $k > n$. -/
-noncomputable def bernsteinBasis (n : ℕ) (k : ℤ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def bernsteinBasis (n : ℕ) (k : ℤ) (x : ℝ) : ℝ :=
   if 0 ≤ k then (bernsteinPolynomial ℝ n k.toNat).eval x else 0
 
 /-- Definitional unfolding of `bernsteinBasis`. -/
@@ -294,7 +293,7 @@ theorem differentiable_deriv_bernsteinBasis (n : ℕ) (k : ℤ) :
 
 /-- Central moments $\mu_{n, i}(x) = \sum_{k=0}^n \left(\frac{k}{n} - x\right)^i P_{n, k}(x)$
 of the Bernstein operator. -/
-noncomputable def bernsteinCentralMoment (n i : ℕ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def bernsteinCentralMoment (n i : ℕ) (x : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (n + 1), ((k : ℝ) / (n : ℝ) - x) ^ i * bernsteinBasis n (k : ℤ) x
 
 /-- Definitional unfolding of `bernsteinCentralMoment`. -/
@@ -305,7 +304,7 @@ lemma bernsteinCentralMoment_def (n i : ℕ) (x : ℝ) :
 /-! ### Jacobi Weight, Weighted Differential Operator, and Weighted Sobolev Spaces -/
 
 /-- Jacobi weight function $\varphi(x) = x(1-x)$ on $\mathbb{R}$. -/
-def jacobiWeight (x : ℝ) : ℝ := x * (1 - x)
+@[expose] def jacobiWeight (x : ℝ) : ℝ := x * (1 - x)
 
 /-- Definitional unfolding of `jacobiWeight`. -/
 lemma jacobiWeight_def (x : ℝ) : jacobiWeight x = x * (1 - x) := rfl
@@ -344,7 +343,7 @@ lemma jacobiWeight_le_quarter (x : ℝ) : jacobiWeight x ≤ 1 / 4 := by
 
 /-- Weighted second-order differential operator $\widetilde{D} h(x) = \varphi(x) h''(x)$ on
 $(0, 1)$, extended by $0$ outside $(0, 1)$. -/
-noncomputable def weightedSecondDerivFun (h : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def weightedSecondDerivFun (h : ℝ → ℝ) (x : ℝ) : ℝ :=
   if x ∈ Set.Ioo (0 : ℝ) 1 then jacobiWeight x * iteratedDeriv 2 h x else 0
 
 /-- Definitional unfolding of `weightedSecondDerivFun`. -/
@@ -373,7 +372,7 @@ lemma weightedSecondDerivFun_one (h : ℝ → ℝ) : weightedSecondDerivFun h 1 
   weightedSecondDerivFun_of_notMem_Ioo h (by simp)
 
 /-- Weighted second-order differential operator $\widetilde{D} g$ for `g : C(unitInterval, ℝ)`. -/
-noncomputable def weightedSecondDeriv (g : C(unitInterval, ℝ)) (x : ℝ) : ℝ :=
+@[expose] noncomputable def weightedSecondDeriv (g : C(unitInterval, ℝ)) (x : ℝ) : ℝ :=
   weightedSecondDerivFun (evalUnit g) x
 
 /-- Definitional unfolding of `weightedSecondDeriv`. -/
@@ -398,7 +397,7 @@ lemma weightedSecondDeriv_one (g : C(unitInterval, ℝ)) : weightedSecondDeriv g
 
 /-- Iterated weighted differential operator $\widetilde{D}^\ell h$ defined by
 $\widetilde{D}^0 h = h$ and $\widetilde{D}^{\ell+1} h = \widetilde{D}(\widetilde{D}^\ell h)$. -/
-noncomputable def iteratedWeightedSecondDeriv : ℕ → (ℝ → ℝ) → (ℝ → ℝ)
+@[expose] noncomputable def iteratedWeightedSecondDeriv : ℕ → (ℝ → ℝ) → (ℝ → ℝ)
   | 0, h => h
   | m + 1, h => weightedSecondDerivFun (iteratedWeightedSecondDeriv m h)
 
@@ -477,7 +476,7 @@ theorem weightedSecondDerivFun_sub {h₁ h₂ : ℝ → ℝ}
   · simp [weightedSecondDerivFun_of_notMem_Ioo _ hx]
 
 /-- $L^\infty([0, 1])$ essential supremum norm of a real-valued function on $(0, 1)$. -/
-noncomputable def linftyUnitNorm (h : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def linftyUnitNorm (h : ℝ → ℝ) : ℝ :=
   (eLpNorm h ⊤ (volume.restrict (Set.Ioo (0 : ℝ) 1))).toReal
 
 /-- Definitional unfolding of `linftyUnitNorm`. -/
@@ -608,7 +607,7 @@ theorem linftyUnitNorm_evalUnit_eq_norm (F : C(unitInterval, ℝ)) :
 /-- Membership predicate for the weighted Sobolev space $W^2(\varphi)[0, 1]$ on real-valued
 functions: $h \in C([0, 1])$, $h, h' \in AC_{loc}(0, 1)$, and
 $\widetilde{D} h \in L^\infty(0, 1)$. -/
-def InWeightedSobolevW2Fun (h : ℝ → ℝ) : Prop :=
+@[expose] def InWeightedSobolevW2Fun (h : ℝ → ℝ) : Prop :=
   ContinuousOn h unitInterval ∧
     (∀ a b : ℝ, 0 < a → a ≤ b → b < 1 →
       AbsolutelyContinuousOnInterval h a b ∧
@@ -625,7 +624,7 @@ lemma inWeightedSobolevW2Fun_def (h : ℝ → ℝ) :
         MemLp (weightedSecondDerivFun h) ⊤ (volume.restrict (Set.Ioo (0 : ℝ) 1))) := rfl
 
 /-- Membership predicate $g \in W^2(\varphi)[0, 1]$ for `g : C(unitInterval, ℝ)`. -/
-def InWeightedSobolevW2 (g : C(unitInterval, ℝ)) : Prop :=
+@[expose] def InWeightedSobolevW2 (g : C(unitInterval, ℝ)) : Prop :=
   InWeightedSobolevW2Fun (evalUnit g)
 
 /-- Definitional unfolding of `InWeightedSobolevW2`. -/
@@ -634,7 +633,7 @@ lemma inWeightedSobolevW2_def (g : C(unitInterval, ℝ)) :
 
 /-- Membership predicate $g \in W^2_0(\varphi)[0, 1]$: $g \in W^2(\varphi)[0, 1]$ and
 $\lim_{x \to 0^+} \widetilde{D} g(x) = 0 = \lim_{x \to 1^-} \widetilde{D} g(x)$. -/
-def InWeightedSobolevW2Zero (g : C(unitInterval, ℝ)) : Prop :=
+@[expose] def InWeightedSobolevW2Zero (g : C(unitInterval, ℝ)) : Prop :=
   InWeightedSobolevW2 g ∧
     Tendsto (weightedSecondDeriv g) (𝓝[>] 0) (𝓝 0) ∧
     Tendsto (weightedSecondDeriv g) (𝓝[<] 1) (𝓝 0)
@@ -787,7 +786,7 @@ theorem restrictUnit_inWeightedSobolevW2Zero_of_contDiff {p : ℝ → ℝ} (hp :
 
 /-- Coefficients $u_{n, k}(f)$ of the genuine Bernstein--Durrmeyer / Goodman--Sharma operator
 $U_n f$. -/
-noncomputable def goodmanSharmaCoeff (n k : ℕ) (f : C(unitInterval, ℝ)) : ℝ :=
+@[expose] noncomputable def goodmanSharmaCoeff (n k : ℕ) (f : C(unitInterval, ℝ)) : ℝ :=
   if k = 0 then f 0
   else if k = n then f 1
   else ((n : ℝ) - 1) * ∫ t in (0 : ℝ)..1, bernsteinBasis (n - 2) ((k : ℤ) - 1) t * evalUnit f t
@@ -821,7 +820,8 @@ lemma goodmanSharmaCoeff_of_lt {n k : ℕ} (hk0 : k ≠ 0) (hkn : k < n) (f : C(
 
 /-- Genuine Bernstein--Durrmeyer / Goodman--Sharma operator
 $U_n f(x) = \sum_{k=0}^n u_{n, k}(f) P_{n, k}(x)$ on `C(unitInterval, ℝ)`. -/
-noncomputable def goodmanSharmaOp (n : ℕ) (f : C(unitInterval, ℝ)) : C(unitInterval, ℝ) :=
+@[expose] noncomputable def goodmanSharmaOp (n : ℕ) (f : C(unitInterval, ℝ)) :
+    C(unitInterval, ℝ) :=
   ⟨fun x : unitInterval ↦
     ∑ k ∈ Finset.range (n + 1), goodmanSharmaCoeff n k f * bernsteinBasis n (k : ℤ) (x : ℝ),
     by
@@ -848,7 +848,7 @@ lemma goodmanSharmaOp_apply (n : ℕ) (f : C(unitInterval, ℝ)) (x : unitInterv
 
 /-- Modified Bernstein basis polynomial
 $\widetilde{P}_{n, k}(x) = P_{n, k}(x) - \frac{1}{n} \widetilde{D} P_{n, k}(x)$. -/
-noncomputable def modifiedBernsteinBasis (n : ℕ) (k : ℤ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def modifiedBernsteinBasis (n : ℕ) (k : ℤ) (x : ℝ) : ℝ :=
   bernsteinBasis n k x - (1 / (n : ℝ)) * weightedSecondDerivFun (bernsteinBasis n k) x
 
 /-- Definitional unfolding of `modifiedBernsteinBasis`. -/
@@ -883,7 +883,7 @@ private lemma continuous_modifiedBernsteinBasis_unit (n : ℕ) (k : ℤ) :
 /-- Modified Goodman--Sharma operator
 $\widetilde{U}_n f(x) = \sum_{k=0}^n u_{n, k}(f) \widetilde{P}_{n, k}(x)$ on
 `C(unitInterval, ℝ)`. -/
-noncomputable def modifiedGoodmanSharmaOp (n : ℕ) (f : C(unitInterval, ℝ)) :
+@[expose] noncomputable def modifiedGoodmanSharmaOp (n : ℕ) (f : C(unitInterval, ℝ)) :
     C(unitInterval, ℝ) :=
   ⟨fun x : unitInterval ↦
     ∑ k ∈ Finset.range (n + 1),
@@ -914,7 +914,7 @@ lemma modifiedGoodmanSharmaOp_apply (n : ℕ) (f : C(unitInterval, ℝ)) (x : un
 /-- Weighted $K$-functional
 $K(f, t) = \inf \{ \|f - g\| + t \|\widetilde{D}^2 g\| :
 g \in W^2_0(\varphi)[0, 1], \ \widetilde{D} g \in W^2(\varphi)[0, 1] \}$. -/
-noncomputable def goodmanSharmaKFunctional (f : C(unitInterval, ℝ)) (t : ℝ) : ℝ :=
+@[expose] noncomputable def goodmanSharmaKFunctional (f : C(unitInterval, ℝ)) (t : ℝ) : ℝ :=
   sInf {r : ℝ | ∃ g : C(unitInterval, ℝ), InWeightedSobolevW2Zero g ∧
     InWeightedSobolevW2Fun (weightedSecondDeriv g) ∧
     r = ‖f - g‖ + t * linftyUnitNorm (iteratedWeightedSecondDeriv 2 (evalUnit g))}
@@ -970,7 +970,7 @@ theorem goodmanSharmaKFunctional_le (f : C(unitInterval, ℝ)) {t : ℝ} (ht : 0
 
 /-- Auxiliary function $T_{n, k}(x)$ satisfying
 $\widetilde{D} P_{n, k}(x) = T_{n, k}(x) P_{n, k}(x)$. -/
-noncomputable def auxiliaryT (n : ℕ) (k : ℤ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def auxiliaryT (n : ℕ) (k : ℤ) (x : ℝ) : ℝ :=
   (k : ℝ) * ((k : ℝ) - 1) * ((1 - x) / x) - 2 * (k : ℝ) * ((n : ℝ) - (k : ℝ)) +
     ((n : ℝ) - (k : ℝ)) * ((n : ℝ) - (k : ℝ) - 1) * (x / (1 - x))
 
@@ -982,7 +982,7 @@ lemma auxiliaryT_def (n : ℕ) (k : ℤ) (x : ℝ) :
 
 /-- Auxiliary quadratic sum
 $\Phi(\alpha) = \sum_{k=0}^n (\alpha - \frac{1}{n} T_{n, k}(x))^2 P_{n, k}(x)$. -/
-noncomputable def auxiliaryPhi (n : ℕ) (x α : ℝ) : ℝ :=
+@[expose] noncomputable def auxiliaryPhi (n : ℕ) (x α : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (n + 1),
     (α - (1 / (n : ℝ)) * auxiliaryT n (k : ℤ) x) ^ 2 * bernsteinBasis n (k : ℤ) x
 
@@ -993,7 +993,7 @@ lemma auxiliaryPhi_def (n : ℕ) (x α : ℝ) :
         (α - (1 / (n : ℝ)) * auxiliaryT n (k : ℤ) x) ^ 2 * bernsteinBasis n (k : ℤ) x := rfl
 
 /-- Tail series $\lambda(n) = \sum_{k=n}^\infty \frac{1}{k^2(k+1)}$. -/
-noncomputable def tailLambda (n : ℕ) : ℝ :=
+@[expose] noncomputable def tailLambda (n : ℕ) : ℝ :=
   ∑' k : ℕ, if n ≤ k then 1 / ((k : ℝ) ^ 2 * ((k : ℝ) + 1)) else 0
 
 /-- Definitional unfolding of `tailLambda`. -/
@@ -1001,7 +1001,7 @@ lemma tailLambda_def (n : ℕ) :
     tailLambda n = ∑' k : ℕ, if n ≤ k then 1 / ((k : ℝ) ^ 2 * ((k : ℝ) + 1)) else 0 := rfl
 
 /-- Tail series $\theta(n) = \sum_{k=n}^\infty \frac{1}{k^2(k+1)^2}$. -/
-noncomputable def tailTheta (n : ℕ) : ℝ :=
+@[expose] noncomputable def tailTheta (n : ℕ) : ℝ :=
   ∑' k : ℕ, if n ≤ k then 1 / ((k : ℝ) ^ 2 * ((k : ℝ) + 1) ^ 2) else 0
 
 /-- Definitional unfolding of `tailTheta`. -/
@@ -1009,7 +1009,7 @@ lemma tailTheta_def (n : ℕ) :
     tailTheta n = ∑' k : ℕ, if n ≤ k then 1 / ((k : ℝ) ^ 2 * ((k : ℝ) + 1) ^ 2) else 0 := rfl
 
 /-- Constant $\widetilde{C} = 6.5 + \sqrt{6}$ in the Bernstein-type inequality. -/
-noncomputable def bernsteinTypeConst : ℝ := (13 / 2 : ℝ) + Real.sqrt 6
+@[expose] noncomputable def bernsteinTypeConst : ℝ := (13 / 2 : ℝ) + Real.sqrt 6
 
 /-- Definitional unfolding of `bernsteinTypeConst`. -/
 lemma bernsteinTypeConst_def : bernsteinTypeConst = (13 / 2 : ℝ) + Real.sqrt 6 := rfl

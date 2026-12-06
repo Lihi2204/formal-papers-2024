@@ -54,8 +54,10 @@ Side Effect: A Sequential Approach* (`arXiv:2401.13760v1`).
   `Papers.arxiv_2401_13760.optimalCriticalValueApprox`,
   `Papers.arxiv_2401_13760.localSampleSize`,
   `Papers.arxiv_2401_13760.localCriticalValue`: rounded normal-approximation fixed and
-  local-alternative designs together with literal lower-quantile counterparts
-  `Papers.arxiv_2401_13760.literalLocalSampleSize` and
+  local-alternative designs (`optimalCriticalValueApprox` and `localSampleSize` match `(9)` and
+  `(33)` verbatim), together with literal lower-quantile counterparts
+  `Papers.arxiv_2401_13760.literalSampleSizeApprox`,
+  `Papers.arxiv_2401_13760.literalLocalSampleSize`, and
   `Papers.arxiv_2401_13760.literalLocalCriticalValue`.
 * `Papers.arxiv_2401_13760.stoppingTime`, `Papers.arxiv_2401_13760.curtailedSampleSize`:
   sequential stopping time $M_k = \inf\{n > k : S_n \ge k + 1\}$ and curtailed sample size
@@ -90,10 +92,10 @@ Side Effect: A Sequential Approach* (`arXiv:2401.13760v1`).
 ## Formalization notes
 
 See `README.md#formalization-notes` regarding the lower-quantile versus upper-critical-value
-notation $z_p$ in the normal-approximation sample-size and critical-value displays. Both the
-upper-tail critical-value formulation used throughout the paper's numerical tables and proofs and
-the literal lower-quantile formulas are defined explicitly so that the discrepancy is documented
-with machine-checked counterexamples in `LocalAsymptotics.lean`.
+notation $z_p$ in `(8)` and `(34)`. Equations `(9)` and `(33)` use the literal source formulas
+($z_{1-\alpha}$ and $(z_\alpha, z_\beta)$ squared, respectively), while `(8)` and `(34)` repair
+the sign/subscript discrepancy in $z_\beta$ and $z_\alpha$ alongside explicit literal counterparts
+and machine-checked counterexamples in `LocalAsymptotics.lean`.
 -/
 
 public section
@@ -107,6 +109,7 @@ open scoped ENNReal NNReal Topology unitInterval
 
 /-- Clamps a real parameter $\theta$ into the unit interval $[0, 1]$ so measures parameterized by
 `unitInterval` can be written directly as functions of $\theta \in (0, 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def clampUnitInterval (θ : ℝ) : unitInterval :=
   ⟨min 1 (max θ 0), le_min zero_le_one (le_max_right θ 0), min_le_left 1 (max θ 0)⟩
 
@@ -125,6 +128,7 @@ lemma coe_clampUnitInterval_of_mem_Ioo {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1)
   coe_clampUnitInterval_of_mem_Icc ⟨hθ.1.le, hθ.2.le⟩
 
 /-- Single-trial `{0, 1}`-valued Bernoulli measure $\mathcal{B}(1, \theta)$ on `ℕ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bernoulliTrialMeasure (θ : ℝ) : Measure ℕ :=
   Ber((1 : ℕ), 0, clampUnitInterval θ)
 
@@ -141,6 +145,7 @@ instance isProbabilityMeasure_bernoulliTrialMeasure (θ : ℝ) :
 /-- Canonical infinite-product measure
 $P_\theta = \bigotimes_{i \in \mathbb{N}} \mathcal{B}(1, \theta)$ on the sample-path space `ℕ → ℕ`
 for sequential binary observations $X_0, X_1, \dots$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bernoulliSeqMeasure (θ : ℝ) : Measure (ℕ → ℕ) :=
   Measure.infinitePi (fun _ : ℕ ↦ bernoulliTrialMeasure θ)
 
@@ -156,6 +161,7 @@ instance isProbabilityMeasure_bernoulliSeqMeasure (θ : ℝ) :
   infer_instance
 
 /-- The $i$-th binary observation $X_i(\omega) = \omega(i)$ (`ℕ`-valued) on `ℕ → ℕ`. -/
+@[nolint defsWithUnderscore]
 def obs (i : ℕ) (ω : ℕ → ℕ) : ℕ := ω i
 
 lemma obs_def (i : ℕ) (ω : ℕ → ℕ) : obs i ω = ω i := by rfl
@@ -203,6 +209,7 @@ theorem identDistrib_obs (θ : ℝ) (i j : ℕ) :
 
 /-- Cumulative side-effect count $S_n(\omega) = \sum_{i < n} X_i(\omega)$ among the first $n$
 inspected individuals. -/
+@[nolint defsWithUnderscore]
 def partialSum (n : ℕ) (ω : ℕ → ℕ) : ℕ :=
   ∑ i ∈ Finset.range n, ω i
 
@@ -276,12 +283,14 @@ theorem ae_partialSum_le (θ : ℝ) (n : ℕ) :
 /-! ### 2. Fixed-Sample Test $\mathrm{T}_{\mathrm{fix}}$, Power Function, Incomplete Beta & UMP -/
 
 /-- Null hypothesis parameter region $H_0 : \theta \in (0, \theta_0]$. -/
+@[nolint defsWithUnderscore]
 def nullRegion (θ₀ : ℝ) : Set ℝ := Ioc 0 θ₀
 
 @[simp]
 lemma mem_nullRegion_iff {θ₀ θ : ℝ} : θ ∈ nullRegion θ₀ ↔ 0 < θ ∧ θ ≤ θ₀ := by rfl
 
 /-- Alternative hypothesis parameter region $H_1 : \theta \in (\theta_0, 1)$. -/
+@[nolint defsWithUnderscore]
 def altRegion (θ₀ : ℝ) : Set ℝ := Ioo θ₀ 1
 
 @[simp]
@@ -289,6 +298,7 @@ lemma mem_altRegion_iff {θ₀ θ : ℝ} : θ ∈ altRegion θ₀ ↔ θ₀ < θ
 
 /-- Non-randomized fixed-sample test $\mathrm{T}_{\mathrm{fix}}$, encoded as its `{0, 1}`-valued
 rejection indicator $\mathbf{1}[S_N(\omega) > k]$. -/
+@[nolint defsWithUnderscore]
 def fixedSampleTest (N k : ℕ) (ω : ℕ → ℕ) : ℝ :=
   if k < partialSum N ω then 1 else 0
 
@@ -314,6 +324,7 @@ theorem isRandomizedTest_fixedSampleTest (N k : ℕ) :
 
 /-- Power function $\Pi_{\mathrm{T}_{\mathrm{fix}}}(\theta) = P_\theta(S_N > k)$ of the fixed-sample
 test. -/
+@[nolint defsWithUnderscore]
 noncomputable def fixedSamplePower (N k : ℕ) (θ : ℝ) : ℝ :=
   (bernoulliSeqMeasure θ).real {ω | k < partialSum N ω}
 
@@ -377,6 +388,7 @@ theorem monotoneOn_fixedSamplePower (N k : ℕ) :
 
 /-- Actual Type-I size
 $\tilde{\alpha} = \sup_{\theta \in (0, \theta_0]} \Pi_{\mathrm{T}_{\mathrm{fix}}}(\theta)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def actualSize (N k : ℕ) (θ₀ : ℝ) : ℝ :=
   sSup (fixedSamplePower N k '' nullRegion θ₀)
 
@@ -385,6 +397,7 @@ lemma actualSize_def (N k : ℕ) (θ₀ : ℝ) :
 
 /-- Actual Type-II error $\tilde{\beta}(\theta_1) = 1 - \Pi_{\mathrm{T}_{\mathrm{fix}}}(\theta_1)
 = P_{\theta_1}(S_N \le k)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def actualTypeIIError (N k : ℕ) (θ₁ : ℝ) : ℝ :=
   1 - fixedSamplePower N k θ₁
 
@@ -537,12 +550,14 @@ theorem isUMPTest_binomialThreshold (N k : ℕ) {θ₀ : ℝ} (hθ₀ : θ₀ �
 
 /-- Standard normal cumulative distribution function
 $\Phi(x) = \mathrm{cdf}(\mathcal{N}(0, 1))(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdNormalCdf (x : ℝ) : ℝ :=
   cdf (gaussianReal 0 1) x
 
 lemma stdNormalCdf_def (x : ℝ) : stdNormalCdf x = cdf (gaussianReal 0 1) x := by rfl
 
 /-- Lower standard normal quantile $z_p = \Phi^{-1}(p)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def normalQuantile (p : ℝ) : ℝ :=
   (gaussianReal 0 1).quantile p
 
@@ -550,6 +565,7 @@ lemma normalQuantile_def (p : ℝ) : normalQuantile p = (gaussianReal 0 1).quant
 
 /-- Upper-tail standard normal critical value $z^{(u)}_p = \Phi^{-1}(1 - p) = -z_p$, satisfying
 $1 - \Phi(z^{(u)}_p) = p$ for $p \in (0, 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def normalCriticalValue (p : ℝ) : ℝ :=
   normalQuantile (1 - p)
 
@@ -558,6 +574,7 @@ lemma normalCriticalValue_def (p : ℝ) :
 
 /-- Nearest nonnegative integer (`ℕ`-clamped `round`) used in the rounded sample-size and
 critical-value formulas `[x]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nearestNat (x : ℝ) : ℕ :=
   (round x).toNat
 
@@ -566,6 +583,7 @@ lemma nearestNat_def (x : ℝ) : nearestNat x = (round x).toNat := by rfl
 /-- Normal-approximation fixed sample size $N^*(\alpha, \beta, \theta_0, \theta_1)$ written with
 upper critical values $z_{1-\alpha} = \Phi^{-1}(1 - \alpha)$ and
 $z_{1-\beta} = \Phi^{-1}(1 - \beta)$ (Schader and Schmid, 1989). -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalSampleSizeApprox (α β θ₀ θ₁ : ℝ) : ℕ :=
   nearestNat
     (((normalCriticalValue α * √(θ₀ * (1 - θ₀)) +
@@ -579,6 +597,7 @@ lemma optimalSampleSizeApprox_def (α β θ₀ θ₁ : ℝ) :
 
 /-- Literal normal-approximation sample-size formula combining
 $z_{1-\alpha} = \Phi^{-1}(1 - \alpha)$ with the lower quantile $z_\beta = \Phi^{-1}(\beta)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalSampleSizeApprox (α β θ₀ θ₁ : ℝ) : ℕ :=
   nearestNat
     (((normalQuantile (1 - α) * √(θ₀ * (1 - θ₀)) +
@@ -590,38 +609,44 @@ lemma literalSampleSizeApprox_def (α β θ₀ θ₁ : ℝ) :
         (((normalQuantile (1 - α) * √(θ₀ * (1 - θ₀)) +
             normalQuantile β * √(θ₁ * (1 - θ₁))) / (θ₁ - θ₀)) ^ 2) := by rfl
 
-/-- Normal-approximation critical value
-$k^* = [N^*(z_{1-\alpha}\sqrt{\theta_0(1 - \theta_0) / N^*} + \theta_0) - 1/2]$. -/
+/-- Normal-approximation critical value Eq. `(9)` (`1-d_c.tex:359`):
+$k^* = [N^*(z_{1-\alpha}\sqrt{\theta_0(1 - \theta_0) / N^*} + \theta_0) - 1/2]$, using the literal
+quantile $z_{1-\alpha} = \Phi^{-1}(1 - \alpha)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalCriticalValueApprox (N : ℕ) (α θ₀ : ℝ) : ℕ :=
-  nearestNat ((N : ℝ) * (normalCriticalValue α * √(θ₀ * (1 - θ₀) / (N : ℝ)) + θ₀) - 1 / 2)
+  nearestNat ((N : ℝ) * (normalQuantile (1 - α) * √(θ₀ * (1 - θ₀) / (N : ℝ)) + θ₀) - 1 / 2)
 
 lemma optimalCriticalValueApprox_def (N : ℕ) (α θ₀ : ℝ) :
     optimalCriticalValueApprox N α θ₀ =
       nearestNat
-        ((N : ℝ) * (normalCriticalValue α * √(θ₀ * (1 - θ₀) / (N : ℝ)) + θ₀) - 1 / 2) := by rfl
+        ((N : ℝ) * (normalQuantile (1 - α) * √(θ₀ * (1 - θ₀) / (N : ℝ)) + θ₀) - 1 / 2) := by rfl
 
-/-- Unrounded local-alternative sample-size expression under upper critical values
-$z^{(u)}_\alpha = \Phi^{-1}(1 - \alpha)$ and $z^{(u)}_\beta = \Phi^{-1}(1 - \beta)$, for
-$\theta_1 = \theta_0(1 + \delta)$. -/
+/-- Unrounded local-alternative sample-size expression Eq. `(33)` (`1-d_c.tex:634`) using the
+literal lower quantiles $z_\alpha = \Phi^{-1}(\alpha)$ and $z_\beta = \Phi^{-1}(\beta)$ for
+$\theta_1 = \theta_0(1 + \delta)$ (which coincides with the upper-critical-value square on
+$\alpha, \beta \in (0, 1)$ since $z_{1-p} = -z_p$). -/
+@[nolint defsWithUnderscore]
 noncomputable def localSampleSizeReal (α β θ₀ δ : ℝ) : ℝ :=
-  (normalCriticalValue α / δ * √((1 - θ₀) / θ₀) +
-    normalCriticalValue β * √((1 + δ) / δ ^ 2 * (1 / θ₀ - 1 - δ))) ^ 2
+  (normalQuantile α / δ * √((1 - θ₀) / θ₀) +
+    normalQuantile β * √((1 + δ) / δ ^ 2 * (1 / θ₀ - 1 - δ))) ^ 2
 
 lemma localSampleSizeReal_def (α β θ₀ δ : ℝ) :
     localSampleSizeReal α β θ₀ δ =
-      (normalCriticalValue α / δ * √((1 - θ₀) / θ₀) +
-        normalCriticalValue β * √((1 + δ) / δ ^ 2 * (1 / θ₀ - 1 - δ))) ^ 2 := by rfl
+      (normalQuantile α / δ * √((1 - θ₀) / θ₀) +
+        normalQuantile β * √((1 + δ) / δ ^ 2 * (1 / θ₀ - 1 - δ))) ^ 2 := by rfl
 
-/-- Optimal local-alternative sample size $N^*_\delta$ with upper critical values
-$z^{(u)}_\alpha = \Phi^{-1}(1 - \alpha)$ and $z^{(u)}_\beta = \Phi^{-1}(1 - \beta)$. -/
+/-- Optimal local-alternative sample size $N^*_\delta$ matching Eq. `(33)` (`1-d_c.tex:634`). -/
+@[nolint defsWithUnderscore]
 noncomputable def localSampleSize (α β θ₀ δ : ℝ) : ℕ :=
   nearestNat (localSampleSizeReal α β θ₀ δ)
 
 lemma localSampleSize_def (α β θ₀ δ : ℝ) :
     localSampleSize α β θ₀ δ = nearestNat (localSampleSizeReal α β θ₀ δ) := by rfl
 
-/-- Optimal local-alternative critical value $k^*_\delta$ with upper critical value
-$z^{(u)}_\alpha = \Phi^{-1}(1 - \alpha)$. -/
+/-- Optimal local-alternative critical value $k^*_\delta$ with
+$z_{1-\alpha} = \Phi^{-1}(1 - \alpha)$ (matching `(9)`, `1-d_c.tex:941`, and Tables 1–4; see
+`literalLocalCriticalValue` for the literal `(34)` formula with $z_\alpha$). -/
+@[nolint defsWithUnderscore]
 noncomputable def localCriticalValue (α β θ₀ δ : ℝ) : ℕ :=
   optimalCriticalValueApprox (localSampleSize α β θ₀ δ) α θ₀
 
@@ -629,7 +654,9 @@ lemma localCriticalValue_def (α β θ₀ δ : ℝ) :
     localCriticalValue α β θ₀ δ =
       optimalCriticalValueApprox (localSampleSize α β θ₀ δ) α θ₀ := by rfl
 
-/-- Literal lower-quantile local-alternative sample-size formula using $z_p = \Phi^{-1}(p)$. -/
+/-- Literal lower-quantile local-alternative sample-size formula Eq. `(33)` using
+$z_p = \Phi^{-1}(p)$ (definitionally equal to `localSampleSize`). -/
+@[nolint defsWithUnderscore]
 noncomputable def literalLocalSampleSize (α β θ₀ δ : ℝ) : ℕ :=
   nearestNat
     ((normalQuantile α / δ * √((1 - θ₀) / θ₀) +
@@ -641,8 +668,9 @@ lemma literalLocalSampleSize_def (α β θ₀ δ : ℝ) :
         ((normalQuantile α / δ * √((1 - θ₀) / θ₀) +
           normalQuantile β * √((1 + δ) / δ ^ 2 * (1 / θ₀ - 1 - δ))) ^ 2) := by rfl
 
-/-- Literal lower-quantile local-alternative critical-value formula using
-$z_\alpha = \Phi^{-1}(\alpha)$. -/
+/-- Literal lower-quantile local-alternative critical-value formula Eq. `(34)`
+(`1-d_c.tex:638`) using $z_\alpha = \Phi^{-1}(\alpha)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalLocalCriticalValue (N : ℕ) (α θ₀ : ℝ) : ℕ :=
   nearestNat ((N : ℝ) * (normalQuantile α * √(θ₀ * (1 - θ₀) / (N : ℝ)) + θ₀) - 1 / 2)
 
@@ -655,6 +683,7 @@ lemma literalLocalCriticalValue_def (N : ℕ) (α θ₀ : ℝ) :
 /-- Sequential stopping time $M_k(\omega) = \inf\{n > k : S_n(\omega) \ge k + 1\}$, totalized via
 `sInf` on `ℕ` (equal to `0` if $\{n > k : S_n(\omega) \ge k + 1\}$ is empty, which has
 $P_\theta$-probability $0$ for every $\theta \in (0, 1]$). -/
+@[nolint defsWithUnderscore]
 noncomputable def stoppingTime (k : ℕ) (ω : ℕ → ℕ) : ℕ :=
   sInf {n : ℕ | k < n ∧ k + 1 ≤ partialSum n ω}
 
@@ -663,6 +692,7 @@ lemma stoppingTime_def (k : ℕ) (ω : ℕ → ℕ) :
 
 /-- Event that the sample path $\omega$ eventually accumulates $k + 1$ side-effect occurrences
 at some index $n > k$. -/
+@[nolint defsWithUnderscore]
 def hitsThreshold (k : ℕ) (ω : ℕ → ℕ) : Prop :=
   ∃ n > k, k + 1 ≤ partialSum n ω
 
@@ -675,6 +705,7 @@ lemma hitsThreshold_iff {k : ℕ} {ω : ℕ → ℕ} :
 
 /-- Unbounded sequential decision rule $\mathrm{T}_{\mathrm{seq}}$ at step $n$: stops and rejects
 $H_0$ at sample size $n$ when $M_k(\omega) = n$ and $S_n(\omega) \ge k + 1$. -/
+@[nolint defsWithUnderscore]
 def unboundedSequentialRejectsAt (k n : ℕ) (ω : ℕ → ℕ) : Prop :=
   stoppingTime k ω = n ∧ k + 1 ≤ partialSum n ω
 
@@ -685,6 +716,7 @@ lemma unboundedSequentialRejectsAt_iff {k n : ℕ} {ω : ℕ → ℕ} :
 /-- Curtailed effective sample size $M^*(\omega) = \min\{M_k(\omega), N\}$ when
 `hitsThreshold k ω` holds, and $N$ when the path never reaches $k + 1$ successes (guarding the
 empty-set `sInf = 0` totalization of `ℕ`). -/
+@[nolint defsWithUnderscore]
 noncomputable def curtailedSampleSize (N k : ℕ) (ω : ℕ → ℕ) : ℕ :=
   by classical exact if hitsThreshold k ω then min (stoppingTime k ω) N else N
 
@@ -701,6 +733,7 @@ lemma curtailedSampleSize_of_not_hits {N k : ℕ} {ω : ℕ → ℕ} (h : ¬ hit
 /-- Event that the unbounded sequential stopping time terminates on or before the maximal horizon
 $N$, guarding `hitsThreshold k ω` so `sInf ∅ = 0` on never-hitting paths is not misclassified as
 at most $N$. -/
+@[nolint defsWithUnderscore]
 def stopsBy (N k : ℕ) (ω : ℕ → ℕ) : Prop :=
   hitsThreshold k ω ∧ stoppingTime k ω ≤ N
 
@@ -713,6 +746,7 @@ lemma stopsBy_iff {N k : ℕ} {ω : ℕ → ℕ} :
 
 /-- Curtailed sequential test $\mathrm{T}^*_{\mathrm{seq}}$, returning `1` (stop and reject $H_0$)
 if `stopsBy N k ω` holds and `0` (do not reject $H_0$) otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def curtailedSequentialTest (N k : ℕ) (ω : ℕ → ℕ) : ℝ :=
   by classical exact if stopsBy N k ω then 1 else 0
 
@@ -728,6 +762,7 @@ lemma curtailedSequentialTest_of_not_stopsBy {N k : ℕ} {ω : ℕ → ℕ} (h :
 
 /-- Power function $\Pi_{\mathrm{T}^*_{\mathrm{seq}}}(\theta) = P_\theta(M_k \le N)$ of the
 curtailed sequential test. -/
+@[nolint defsWithUnderscore]
 noncomputable def curtailedSequentialPower (N k : ℕ) (θ : ℝ) : ℝ :=
   (bernoulliSeqMeasure θ).real {ω | stopsBy N k ω}
 
@@ -736,6 +771,7 @@ lemma curtailedSequentialPower_def (N k : ℕ) (θ : ℝ) :
 
 /-- Average Sample Number $\mathrm{ASN}^*(\theta) = E_\theta(M^*)$ of the curtailed sequential
 test. -/
+@[nolint defsWithUnderscore]
 noncomputable def asn (N k : ℕ) (θ : ℝ) : ℝ :=
   ∫ ω, (curtailedSampleSize N k ω : ℝ) ∂bernoulliSeqMeasure θ
 
@@ -744,6 +780,7 @@ lemma asn_def (N k : ℕ) (θ : ℝ) :
 
 /-- Coefficient of variation $\mathrm{CV}(\theta) = \sqrt{\mathrm{Var}_\theta(M^*)} / E_\theta(M^*)$
 of the curtailed sample size. -/
+@[nolint defsWithUnderscore]
 noncomputable def curtailedCoeffVar (N k : ℕ) (θ : ℝ) : ℝ :=
   √(Var[fun ω ↦ (curtailedSampleSize N k ω : ℝ); bernoulliSeqMeasure θ]) / asn N k θ
 
@@ -752,6 +789,7 @@ lemma curtailedCoeffVar_def (N k : ℕ) (θ : ℝ) :
       √(Var[fun ω ↦ (curtailedSampleSize N k ω : ℝ); bernoulliSeqMeasure θ]) / asn N k θ := by rfl
 
 /-- Relative sample-size savings $(N - M^*(\omega)) / N$. -/
+@[nolint defsWithUnderscore]
 noncomputable def relativeSavings (N k : ℕ) (ω : ℕ → ℕ) : ℝ :=
   ((N : ℝ) - (curtailedSampleSize N k ω : ℝ)) / (N : ℝ)
 
@@ -761,6 +799,7 @@ lemma relativeSavings_def (N k : ℕ) (ω : ℕ → ℕ) :
 /-- Post-test proportion estimator
 $\hat{\theta}_{M^*}(\omega) = \frac{S_N(\omega)}{N}\mathbf{1}[S_N(\omega) \le k]
   + \frac{k + 1}{M_k(\omega)}\mathbf{1}[M_k(\omega) \le N]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def postTestEstimator (N k : ℕ) (ω : ℕ → ℕ) : ℝ :=
   by
     classical
@@ -788,6 +827,7 @@ lemma postTestEstimator_eq_add_ite (N k : ℕ) (ω : ℕ → ℕ) [Decidable (st
 
 /-- Standardized post-test pivot
 $\mathcal{U}_{N, k, \theta}(\omega) = \sqrt{M^*}(\hat{\theta}_{M^*} - \theta)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def standardizedPivot (N k : ℕ) (θ : ℝ) (ω : ℕ → ℕ) : ℝ :=
   √(curtailedSampleSize N k ω : ℝ) * (postTestEstimator N k ω - θ)
 
@@ -798,6 +838,7 @@ lemma standardizedPivot_def (N k : ℕ) (θ : ℝ) (ω : ℕ → ℕ) :
 /-- Local-alternative standardized pivot
 $\mathcal{U}_\delta = \sqrt{M^*_\delta}(\hat{\theta}_{M^*_\delta} - \theta)$ parameterized by
 $(\alpha, \beta, \theta_0, \delta)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def localStandardizedPivot (α β θ₀ δ θ : ℝ) (ω : ℕ → ℕ) : ℝ :=
   standardizedPivot (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) θ ω
 
@@ -808,6 +849,7 @@ lemma localStandardizedPivot_def (α β θ₀ δ θ : ℝ) (ω : ℕ → ℕ) :
 /-- Approximate $(1 - \gamma)$ Wald-type post-test confidence interval using the two-sided standard
 normal upper critical value $z^{(u)}_{\gamma / 2} = \Phi^{-1}(1 - \gamma / 2)$ around
 $\hat{\theta}_{M^*}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def waldConfidenceInterval (N k : ℕ) (γ : ℝ) (ω : ℕ → ℕ) : Set ℝ :=
   let θHat := postTestEstimator N k ω
   let margin := normalCriticalValue (γ / 2) *

@@ -117,7 +117,7 @@ private lemma strictMonoOn_fiberInvIter_Icc_critPt {α β σ : ℝ} (hα : 1 < �
     (hp : (β, σ) ∈ regionA α) (θ : Circle2Pi) (n : ℕ) :
     StrictMonoOn (fiberInvIter α β σ θ n) (Set.Icc (-critPt α) (critPt α)) := by
   induction n generalizing θ with
-  | zero => exact fun _ _ _ _ h ↦ h
+  | zero => intro y₁ _ y₂ _ h; simpa [fiberInvIter_zero] using h
   | succ k ih =>
     intro y₁ hy₁ y₂ hy₂ hlt; rw [fiberInvIter_succ, fiberInvIter_succ, fiberInvθ_def, fiberInvθ_def]
     exact strictMonoOn_fiberInv (by linarith) _ (Icc_critPt_subset_fiberMap_rangeIoo hα hp θ
@@ -234,7 +234,7 @@ theorem tendsto_fiberInvIter_zero_repellerGraph {α β σ : ℝ} (hα : 1 < α) 
 private lemma fiberInvIter_neg_beta_add_circlePi (α β σ : ℝ) (θ : Circle2Pi) (n : ℕ) (y : ℝ) :
     fiberInvIter α (-β) σ (θ + circlePi) n (-y) = -fiberInvIter α β σ θ n y := by
   induction n generalizing θ with
-  | zero => rfl
+  | zero => simp [fiberInvIter_zero]
   | succ k ih =>
     rw [fiberInvIter_succ, triplingMap_add_circlePi, ih (triplingMap θ), fiberInvθ_def,
       circleCos_add_circlePi, show -β + σ * -circleCos θ = -(β + σ * circleCos θ) by ring,
@@ -256,7 +256,7 @@ private lemma measurable_fiberInvIter (α β σ : ℝ) (n : ℕ) (y : ℝ) :
   have htan : Measurable Real.tan := by
     rw [funext Real.tan_eq_sin_div_cos]; exact Real.measurable_sin.div Real.measurable_cos
   induction n with
-  | zero => exact measurable_const
+  | zero => simp [fiberInvIter_zero]
   | succ k ih =>
     simp_rw [fiberInvIter_succ, fiberInvθ_def, fiberInv_def]
     exact htan.comp (((ih.comp measurable_triplingMap).sub

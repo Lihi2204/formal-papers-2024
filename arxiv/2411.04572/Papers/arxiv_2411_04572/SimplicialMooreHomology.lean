@@ -39,13 +39,13 @@ Formalization of the homological results of Section 4.3 of Chaplin, Harrington, 
   `tcOSCOmegaIsoNormalizedMoore`, `tcOSCPathHomologyIsoMooreHomology`,
   `tcOSCGradedPathHomologyIsoMooreGradedHomology`, `finrank_sSetMooreHomology_zero_dFl`.
 
-## Source correspondence & errata
+## Source correspondence
 
 - `ms.tex` (`arXiv:2411.04572v1`), Section 4.3 (`sec:sset`,
-  lines 1205–1208 and Theorem 4.19 on lines 1319–1324). Source discrepancies: None.
+  lines 1205–1208 and Theorem 4.19 on lines 1319–1324).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -61,7 +61,7 @@ section MooreFunctors
 variable (𝔽 : Type v) [Field 𝔽]
 
 /-- Free `𝔽`-vector space functor `Type u ⥤ ModuleCat.{max u v} 𝔽` sending `X` to `X →₀ 𝔽`. -/
-noncomputable def typeToModuleCat : Type u ⥤ ModuleCat.{max u v} 𝔽 where
+@[expose] noncomputable def typeToModuleCat : Type u ⥤ ModuleCat.{max u v} 𝔽 where
   obj X := ModuleCat.of 𝔽 (X →₀ 𝔽)
   map f := ModuleCat.ofHom (Finsupp.lmapDomain 𝔽 𝔽 f)
   map_id _ := ModuleCat.hom_ext (Finsupp.lmapDomain_id 𝔽 𝔽)
@@ -74,7 +74,7 @@ noncomputable def typeToModuleCat : Type u ⥤ ModuleCat.{max u v} 𝔽 where
 
 /-- Simplicial `𝔽`-module linearization functor
 `SSet.{u} ⥤ SimplicialObject (ModuleCat.{max u v} 𝔽)`. -/
-noncomputable def sSetToSimplicialModule :
+@[expose] noncomputable def sSetToSimplicialModule :
     SSet.{u} ⥤ SimplicialObject (ModuleCat.{max u v} 𝔽) :=
   (SimplicialObject.whiskering (Type u) (ModuleCat.{max u v} 𝔽)).obj (typeToModuleCat.{u, v} 𝔽)
 
@@ -93,7 +93,7 @@ lemma sSetToSimplicialModule_def :
 
 /-- Normalized Moore chain complex functor
 `N : SSet.{u} ⥤ ChainComplex (ModuleCat.{max u v} 𝔽) ℕ` over a field `𝔽`. -/
-noncomputable def sSetNormalizedMooreFunctor :
+@[expose] noncomputable def sSetNormalizedMooreFunctor :
     SSet.{u} ⥤ ChainComplex (ModuleCat.{max u v} 𝔽) ℕ :=
   sSetToSimplicialModule.{u, v} 𝔽 ⋙ normalizedMooreComplex (ModuleCat.{max u v} 𝔽)
 lemma sSetNormalizedMooreFunctor_def :
@@ -101,7 +101,8 @@ lemma sSetNormalizedMooreFunctor_def :
       sSetToSimplicialModule.{u, v} 𝔽 ⋙ normalizedMooreComplex (ModuleCat.{max u v} 𝔽) := rfl
 
 /-- Degree-`k` normalized Moore homology functor `H_k ∘ N : SSet.{u} ⥤ ModuleCat.{max u v} 𝔽`. -/
-noncomputable def sSetMooreHomologyFunctor (k : ℕ) : SSet.{u} ⥤ ModuleCat.{max u v} 𝔽 :=
+@[expose] noncomputable def sSetMooreHomologyFunctor (k : ℕ) :
+    SSet.{u} ⥤ ModuleCat.{max u v} 𝔽 :=
   sSetNormalizedMooreFunctor.{u, v} 𝔽 ⋙
     HomologicalComplex.homologyFunctor (ModuleCat.{max u v} 𝔽) (ComplexShape.down ℕ) k
 lemma sSetMooreHomologyFunctor_def (k : ℕ) :
@@ -111,7 +112,7 @@ lemma sSetMooreHomologyFunctor_def (k : ℕ) :
 
 /-- Graded normalized Moore homology functor
 `H ∘ N : SSet.{u} ⥤ GradedObject ℕ (ModuleCat.{max u v} 𝔽)`. -/
-noncomputable def sSetMooreGradedHomologyFunctor :
+@[expose] noncomputable def sSetMooreGradedHomologyFunctor :
     SSet.{u} ⥤ GradedObject ℕ (ModuleCat.{max u v} 𝔽) :=
   sSetNormalizedMooreFunctor.{u, v} 𝔽 ⋙
     HomologicalComplex.gradedHomologyFunctor (ModuleCat.{max u v} 𝔽) (ComplexShape.down ℕ)
@@ -225,7 +226,7 @@ end HomotopyInvariance
 section OmegaIsoNormalizedMoore
 
 /-- Underlying elementary `n`-path `i ↦ g(i)` of an `n`-simplex `g : (tcOSCToSSet.obj K) _⦋n⦌`. -/
-def tcOSCSimplexPath (K : TcOSC.{u}) {n : ℕ} (g : (tcOSCToSSet.{u}.obj K) _⦋n⦌) :
+@[expose] def tcOSCSimplexPath (K : TcOSC.{u}) {n : ℕ} (g : (tcOSCToSSet.{u}.obj K) _⦋n⦌) :
     ElementaryPath K.V n := ⟨fun i ↦ g.toFun (ULift.up i)⟩
 
 @[simp, grind =] lemma tcOSCSimplexPath_apply (K : TcOSC.{u}) {n : ℕ}
@@ -234,14 +235,15 @@ def tcOSCSimplexPath (K : TcOSC.{u}) {n : ℕ} (g : (tcOSCToSSet.{u}.obj K) _⦋
 @[simp] lemma tcOSCSimplexPath_δ (K : TcOSC.{u}) {n : ℕ} (i : Fin (n + 2))
     (g : (tcOSCToSSet.{u}.obj K) _⦋n + 1⦌) :
     tcOSCSimplexPath K ((tcOSCToSSet.{u}.obj K).δ i g) =
-      (tcOSCSimplexPath K g).deleteVertex i := ElementaryPath.ext fun _ ↦ rfl
+      (tcOSCSimplexPath K g).deleteVertex i :=
+  (ElementaryPath.ext fun _ ↦ rfl : tcOSCSimplexPath K ((tcOSCToSSet.{u}.obj K).δ i g) = _)
 lemma tcOSCSimplexPath_map {K₁ K₂ : TcOSC.{u}} (f : K₁ ⟶ K₂) {n : ℕ}
     (g : (tcOSCToSSet.{u}.obj K₁) _⦋n⦌) :
     tcOSCSimplexPath K₂ ((tcOSCToSSet.{u}.map f).app (op ⦋n⦌) g) =
       (tcOSCSimplexPath K₁ g).map f.toFun := ElementaryPath.ext fun _ ↦ rfl
 
 /-- Canonical embedding of `K.complex.simplices n` into `(tcOSCToSSet.obj K) _⦋n⦌`. -/
-def tcOSCSimplexToSSet (K : TcOSC.{u}) {n : ℕ} (p : K.complex.simplices n) :
+@[expose] def tcOSCSimplexToSSet (K : TcOSC.{u}) {n : ℕ} (p : K.complex.simplices n) :
     (tcOSCToSSet.{u}.obj K) _⦋n⦌ :=
   ⟨fun x ↦ p.1 x.down,
     (show IsStrongSimplicialMorphism (ordinalULiftOSC.{u} n) K.complex (fun x ↦ p.1 x.down) from
@@ -253,7 +255,8 @@ def tcOSCSimplexToSSet (K : TcOSC.{u}) {n : ℕ} (p : K.complex.simplices n) :
     (x : ULift.{u} (Fin (n + 1))) : (tcOSCSimplexToSSet K p).toFun x = p.1 x.down := rfl
 @[simp] lemma tcOSCSimplexPath_tcOSCSimplexToSSet (K : TcOSC.{u}) {n : ℕ}
     (p : K.complex.simplices n) :
-    tcOSCSimplexPath K (tcOSCSimplexToSSet K p) = p.1 := ElementaryPath.ext fun _ ↦ rfl
+    tcOSCSimplexPath K (tcOSCSimplexToSSet K p) = p.1 :=
+  (ElementaryPath.ext fun _ ↦ rfl : tcOSCSimplexPath K (tcOSCSimplexToSSet K p) = p.1)
 @[simp] lemma tcOSCSimplexToSSet_tcOSCSimplexPath (K : TcOSC.{u}) {n : ℕ}
     (g : (tcOSCToSSet.{u}.obj K) _⦋n⦌) (hg : tcOSCSimplexPath K g ∈ K.complex.simplices n) :
     tcOSCSimplexToSSet K ⟨tcOSCSimplexPath K g, hg⟩ = g := TcOSC.Hom.ext (funext fun ⟨_⟩ ↦ rfl)
@@ -340,7 +343,7 @@ theorem isDegenerateTcOSCSimplex_iff_isIrregular (K : TcOSC.{u}) :
 theorem not_isDegenerateTcOSCSimplex_iff_injective (K : TcOSC.{u}) {n : ℕ}
     (g : (tcOSCToSSet.{u}.obj K) _⦋n⦌) :
     ¬ IsDegenerateTcOSCSimplex K g ↔ Function.Injective (tcOSCSimplexPath K g) := by
-  rw [isDegenerateTcOSCSimplex_iff_isIrregular, ElementaryPath.not_isIrregular_iff_isRegular,
+  rw [isDegenerateTcOSCSimplex_iff_isIrregular K, ElementaryPath.not_isIrregular_iff_isRegular,
     ← tcOSCSimplexPath_mem_simplices_iff_isRegular, tcOSCSimplexPath_mem_simplices_iff_injective]
 
 /-- Explicit bijection between non-degenerate `n`-simplices of `tcOSCToSSet.obj K` and
@@ -384,7 +387,7 @@ lemma regProj_lmapDomain_tcOSCSimplexPath_mem_omega (K : TcOSC.{u}) (n : ℕ)
 
 /-- Degree-`n` linear projection from the simplicial `n`-chains of `tcOSCToSSet.obj K` onto
 `Ω_n(K)` sending injective simplices to their basis elements and degenerate simplices to `0`. -/
-noncomputable def tcOSCAlternatingToOmegaLinear (K : TcOSC.{u}) (n : ℕ) :
+@[expose] noncomputable def tcOSCAlternatingToOmegaLinear (K : TcOSC.{u}) (n : ℕ) :
     ((tcOSCToSSet.{u}.obj K) _⦋n⦌ →₀ 𝔽) →ₗ[𝔽] omegaSubmodule 𝔽 K.complex.toPathComplex n :=
   ((regProj 𝔽 K.V n).comp (Finsupp.lmapDomain 𝔽 𝔽 (tcOSCSimplexPath K))).codRestrict
     (omegaSubmodule 𝔽 K.complex.toPathComplex n)

@@ -29,24 +29,24 @@ This module formalizes the core Section 6 variants (`6variants.tex`) of Jinwoo K
   generalization, computability of generalization search relative to a $\Sigma_2^0$-complete
   ($\mathbf{0}''$) counterexample oracle, plus formalization-note disproof of the parenthetical
   "($\Sigma_2^0$-complete)" for the general decision problem `GEN` (which is $\Sigma_3^0$-complete)
-  contrasted with loop-free `GEN_lf` (which is $\Sigma_2^0$-complete).
+  contrasted with loop-free `genLf` (which is $\Sigma_2^0$-complete).
 * Example `ex:suboptimal`: a loop-free synthesis problem realizable on every finite example set
   yet unrealizable on the full domain (causing CEGIS with a counterexample oracle to diverge).
 * Synthesis for loop-free languages (`cor:synth-loop-free`): $\Sigma_2^0$-completeness, plus
   formalization-note disproof of `Eq:fin-sem-reduce` (`6variants.tex:284-296`) and the repaired
-  pair-quantified reduction from `FIN_IMP`.
+  pair-quantified reduction from `finImp`.
 * Synthesis modulo partial correctness (`cor:synth-partial`): $\Sigma_2^0$-completeness over
   variable grammars (and vacuity on fixed `gImp`).
 
 ## Main definitions
 
-* `Papers.arxiv_2405_16997.SYNTH_fin`, `SYNTH_fin_imp`: finite-domain synthesis.
-* `Papers.arxiv_2405_16997.IsSolution`, `GEN`, `GEN_lf`: solutions and generalization decision
+* `Papers.arxiv_2405_16997.synthFin`, `synthFinImp`: finite-domain synthesis.
+* `Papers.arxiv_2405_16997.IsSolution`, `GEN`, `genLf`: solutions and generalization decision
   problems.
 * `Papers.arxiv_2405_16997.suboptimalSpec`: specification of Example `ex:suboptimal`.
-* `Papers.arxiv_2405_16997.SYNTH_lf`, `eqFinSemReduce`: loop-free synthesis and the source
+* `Papers.arxiv_2405_16997.synthLf`, `eqFinSemReduce`: loop-free synthesis and the source
   formula `Eq:fin-sem-reduce`.
-* `Papers.arxiv_2405_16997.RealizablePartial`, `SYNTH_part`: partial-correctness synthesis.
+* `Papers.arxiv_2405_16997.RealizablePartial`, `synthPart`: partial-correctness synthesis.
 
 ## Main results
 
@@ -94,12 +94,12 @@ private theorem computable_list_all {α β : Type*} [Primcodable α] [Primcodabl
 
 /-- Synthesis over a finite list of input states (`cor:synth-fin`, `6variants.tex:47-52`). -/
 @[expose]
-def SYNTH_fin : Problem ((RTG × PrimSpec) × List State) :=
+def synthFin : Problem ((RTG × PrimSpec) × List State) :=
   fun p ↦ Realizable p.1.1 {σ | σ ∈ p.2} p.1.2
 
 /-- Finite-example synthesis with grammar fixed to `gImp`. -/
 @[expose]
-def SYNTH_fin_imp : Problem (PrimSpec × List State) :=
+def synthFinImp : Problem (PrimSpec × List State) :=
   fun p ↦ Realizable gImp {σ | σ ∈ p.2} p.1
 
 /-- **Equation `Eq:finite-synth` (`6variants.tex:60-68`)**: Realizability over a finite example
@@ -131,8 +131,8 @@ theorem realizable_finite_iff_exists_witnesses (G : RTG) (d : List State) (φ : 
     have h := hspec i hi hwi
     exact ⟨(ws[i]'hwi).1, (ws[i]'hwi).2.1, (ws[i]'hwi).2.2, h.1, h.2⟩
 
-/-- `SYNTH_fin` lies in $\Sigma_1^0$ (`cor:synth-fin`). -/
-theorem inSigma_one_synth_fin : InSigma 1 SYNTH_fin := by
+/-- `synthFin` lies in $\Sigma_1^0$ (`cor:synth-fin`). -/
+theorem inSigma_one_synth_fin : InSigma 1 synthFin := by
   let check : (((RTG × PrimSpec) × List State) × ℕ) → Bool := fun p ↦
     let G := p.1.1.1
     let φ := p.1.1.2
@@ -188,7 +188,7 @@ theorem inSigma_one_synth_fin : InSigma 1 SYNTH_fin := by
     have hall := computable_list_all hrange hitem
     exact Primrec.and.to_comp.comp (Primrec.and.to_comp.comp hmem hlenEq) hall
   refine isSigma_one_iff.2 ⟨check, computableIn_empty_iff.2 hcheck, fun ⟨⟨G, φ⟩, d⟩ ↦ ?_⟩
-  rw [SYNTH_fin, realizable_finite_iff_exists_witnesses]
+  rw [synthFin, realizable_finite_iff_exists_witnesses]
   constructor
   · rintro ⟨f, ws, hG, hlen, hspec⟩
     refine ⟨Nat.pair (encode f) (encode ws), ?_⟩
@@ -209,7 +209,7 @@ theorem inSigma_one_synth_fin : InSigma 1 SYNTH_fin := by
       Option.getD_some, PrimSpec.evalBool_eq_true_iff] at h
     exact h
 
-/-- Helper primitive-recursive predicate for reducing `HALT_IMP` to finite-example synthesis:
+/-- Helper primitive-recursive predicate for reducing `haltImp` to finite-example synthesis:
 checks whether `g` halts on `State.initNat x` within `(π.get 0).toNat` fuel steps. -/
 private def haltFinSpecPred (gx : Stmt × ℕ) (p : State × (Stmt × State)) : Bool :=
   let π := p.2.2
@@ -226,8 +226,8 @@ private theorem primrec_haltFinSpecPred : Primrec₂ haltFinSpecPred := by
   exact Primrec.option_isSome.comp
     (primrec_execStmt.comp (ht.pair (hg.pair (primrec_state_initNat.comp hx))))
 
-/-- **Reduction `HALT_IMP ≤ₘ SYNTH_fin_imp` (`cor:synth-fin`)**. -/
-theorem manyOneReducible_halt_synth_fin_imp : ManyOneReducible HALT_IMP SYNTH_fin_imp := by
+/-- **Reduction `haltImp ≤ₘ synthFinImp` (`cor:synth-fin`)**. -/
+theorem manyOneReducible_halt_synth_fin_imp : ManyOneReducible haltImp synthFinImp := by
   obtain ⟨F, hF_prim, hF_spec⟩ := PrimCode.exists_primrec_family primrec_haltFinSpecPred
   refine ⟨fun gx ↦ (⟨F gx⟩, [State.initNat gx.2]),
     (primrec_primSpec_mk.comp hF_prim).to_comp.pair
@@ -252,19 +252,19 @@ theorem manyOneReducible_halt_synth_fin_imp : ManyOneReducible HALT_IMP SYNTH_fi
     obtain ⟨πg, hπg⟩ := Option.isSome_iff_exists.1 hφ
     exact ⟨πg, evalStmt_iff_exists_execStmt.2 ⟨_, hπg⟩⟩
 
-/-- **Corollary `cor:synth-fin` (fixed `gImp`, `6variants.tex:47-52`)**: `SYNTH_fin_imp` is
+/-- **Corollary `cor:synth-fin` (fixed `gImp`, `6variants.tex:47-52`)**: `synthFinImp` is
 $\Sigma_1^0$-complete. -/
-theorem sigmaComplete_one_synth_fin_imp : SigmaComplete 1 SYNTH_fin_imp := by
+theorem sigmaComplete_one_synth_fin_imp : SigmaComplete 1 synthFinImp := by
   refine ⟨inSigma_one_synth_fin.preimage
     ((((Computable.const gImp).pair Computable.fst).pair Computable.snd)
       |> computableIn_empty_iff.2), fun Q hQ ↦ ?_⟩
   exact (sigmaComplete_one_halt_imp.2 Q hQ).trans manyOneReducible_halt_synth_fin_imp
 
-/-- **Corollary `cor:synth-fin` (general grammars, `6variants.tex:47-52`)**: `SYNTH_fin` is
+/-- **Corollary `cor:synth-fin` (general grammars, `6variants.tex:47-52`)**: `synthFin` is
 $\Sigma_1^0$-complete. -/
-theorem sigmaComplete_one_synth_fin : SigmaComplete 1 SYNTH_fin := by
+theorem sigmaComplete_one_synth_fin : SigmaComplete 1 synthFin := by
   refine ⟨inSigma_one_synth_fin, fun Q hQ ↦ ?_⟩
-  have hred : ManyOneReducible SYNTH_fin_imp SYNTH_fin :=
+  have hred : ManyOneReducible synthFinImp synthFin :=
     ⟨fun p ↦ ((gImp, p.1), p.2),
       ((Computable.const gImp).pair Computable.fst).pair Computable.snd, fun _ ↦ Iff.rfl⟩
   exact (sigmaComplete_one_synth_fin_imp.2 Q hQ).trans hred
@@ -318,7 +318,7 @@ private theorem primrec_cofPaddedSpecPred : Primrec₂ cofPaddedSpecPred := by
 private theorem exists_cof_padded_family :
     ∃ F : Stmt → PrimSpec, Computable F ∧
       (∀ g, IsSolution gImp {σ | σ ∈ [State.empty]} (F g) Stmt.noop) ∧
-      (∀ g, COF_IMP g ↔ Realizable gImp Set.univ (F g)) := by
+      (∀ g, cofImp g ↔ Realizable gImp Set.univ (F g)) := by
   obtain ⟨F, hF_prim, hF_spec⟩ := PrimCode.exists_primrec_family primrec_cofPaddedSpecPred
   refine ⟨fun g ↦ ⟨F g⟩, (primrec_primSpec_mk.comp hF_prim).to_comp, fun g ↦ ?_, fun g ↦ ?_⟩
   · refine ⟨mem_gImp Stmt.noop, fun σ hσ ↦ ?_⟩
@@ -436,7 +436,7 @@ theorem no_computable_generalizer :
         ∃ f ∈ gen (((G, φ), d), f_d), IsSolution G Set.univ φ f := by
   rintro ⟨gen, hgen_part, hgen_spec⟩
   obtain ⟨F, hF_comp, hF_noop, hF_iff⟩ := exists_cof_padded_family
-  -- Compose `gen` with `g ↦ (((gImp, F g), [State.empty]), Stmt.noop)` for `COF_IMP ∈ Π_2^0`.
+  -- Compose `gen` with `g ↦ (((gImp, F g), [State.empty]), Stmt.noop)` for `cofImp ∈ Π_2^0`.
   let arg : Stmt → ((RTG × PrimSpec) × List State) × Stmt :=
     fun g ↦ (((gImp, F g), [State.empty]), Stmt.noop)
   have harg : Computable arg :=
@@ -451,7 +451,7 @@ theorem no_computable_generalizer :
   obtain ⟨cGen, hcGen⟩ := Nat.Partrec.Code.exists_code.1 hnat
   have hcGen_eq : ∀ g : Stmt, cGen.eval (encode g) = (gen (arg g)).map encode := fun g ↦ by
     simpa [ofNat_encode] using congrFun hcGen (encode g)
-  -- Show `COF_IMP` is in `Π_2^0` via halting of `cGen` and universal verification of its output.
+  -- Show `cofImp` is in `Π_2^0` via halting of `cGen` and universal verification of its output.
   have hdom_sig1 : InSigma 1 (fun g : Stmt ↦ (gen (arg g)).Dom) := by
     refine isSigma_one_iff.2
       ⟨fun p : Stmt × ℕ ↦ (cGen.evaln p.2 (encode p.1)).isSome, ?_, fun g ↦ ?_⟩
@@ -529,7 +529,7 @@ theorem no_computable_generalizer :
     refine forall_congr' fun p ↦ exists_congr fun w ↦ ?_
     simp only [chk]
     cases cGen.evaln p.unpair.1 (encode g) <;> simp [PrimSpec.evalBool_eq_true_iff]
-  have hcof_pi2 : InPi 2 COF_IMP := by
+  have hcof_pi2 : InPi 2 cofImp := by
     refine (hdom_sig1.pi_succ.and hsol_pi2).of_eq fun g ↦ ?_
     rw [hF_iff g]
     constructor
@@ -793,7 +793,7 @@ theorem sigmaComplete_three_gen : SigmaComplete 3 GEN := by
     exact (hfin_sig1.of_le (by decide : 1 ≤ 3)).and hsynth3
   · intro Q hQ
     obtain ⟨F, hF_comp, hF_noop, hF_iff⟩ := exists_cof_padded_family
-    have hred : ManyOneReducible COF_IMP GEN := by
+    have hred : ManyOneReducible cofImp GEN := by
       refine ⟨fun g ↦ (((gImp, F g), [State.empty]), Stmt.noop),
         ((((Computable.const gImp).pair hF_comp).pair (Computable.const [State.empty])).pair
           (Computable.const Stmt.noop)), fun g ↦ ?_⟩
@@ -986,11 +986,11 @@ theorem ex_suboptimal_unrealizable : ¬Realizable gSuboptimal Set.univ suboptima
   rw [hσ1] at hreq
   omega
 
-/-! ### Theorem `cor:synth-loop-free` & Case-1 Disproof of `Eq:fin-sem-reduce` -/
+/-! ### Theorem `cor:synth-loop-free` & Disproof of `Eq:fin-sem-reduce` -/
 
-/-- Loop-free program synthesis `SYNTH_lf` (`cor:synth-loop-free`, `6variants.tex:252-257`). -/
+/-- Loop-free program synthesis `synthLf` (`cor:synth-loop-free`, `6variants.tex:252-257`). -/
 @[expose]
-def SYNTH_lf : Problem (RTG × PrimSpec) :=
+def synthLf : Problem (RTG × PrimSpec) :=
   fun p ↦ p.1.IsLoopFree ∧ Realizable p.1 Set.univ p.2
 
 /-- The exact formula `Eq:fin-sem-reduce` as written in the proof of `cor:synth-loop-free`
@@ -1002,13 +1002,13 @@ def eqFinSemReduce (g : Stmt) : Prop :=
     ∀ x : ℕ, ∃ π : State, EvalStmt f (State.initNat x) π ∧
       (x < (π.get 0).toNat ∨ (execStmt (π.get 0).toNat g (State.initNat x)).isSome = false)
 
-/-- **Formalization Note Case-1 Disproof (`Eq:fin-sem-reduce`, `6variants.tex:284-296`)**:
+/-- **Formalization Note Disproof (`Eq:fin-sem-reduce`, `6variants.tex:284-296`)**:
 Reusing the output `M = ⟦f⟧(x)` as the step bound of `Terminate(g, x, M)` allows `f := (x₀ := 0)`
 (`M = 0`) to satisfy `eqFinSemReduce g` for any program `g` requiring at least `1` step, including
-the total program `g := (x₀ := x₀ + 1) ∉ FIN_IMP`. -/
+the total program `g := (x₀ := x₀ + 1) ∉ finImp`. -/
 theorem counterexample_eq_fin_sem_reduce :
     eqFinSemReduce (.assign 0 (.add (.var 0) .one)) ∧
-      ¬FIN_IMP (.assign 0 (.add (.var 0) .one)) := by
+      ¬finImp (.assign 0 (.add (.var 0) .one)) := by
   constructor
   · refine ⟨.assign 0 .zero, mem_gConst_ofNat 0, fun x ↦ ?_⟩
     refine ⟨(State.initNat x).set 0 0, EvalStmt.assign 0 .zero _, ?_⟩
@@ -1021,8 +1021,8 @@ theorem counterexample_eq_fin_sem_reduce :
     have := hb (b + 1) hhalt
     omega
 
-/-- `SYNTH_lf` lies in $\Sigma_2^0$ (`cor:synth-loop-free`, `6variants.tex:259-268`). -/
-theorem inSigma_two_synth_lf : InSigma 2 SYNTH_lf := by
+/-- `synthLf` lies in $\Sigma_2^0$ (`cor:synth-loop-free`, `6variants.tex:259-268`). -/
+theorem inSigma_two_synth_lf : InSigma 2 synthLf := by
   let chk : ((RTG × PrimSpec) × ℕ) × ℕ → Bool := fun p ↦
     let G := p.1.1.1
     let φ := p.1.1.2
@@ -1082,7 +1082,7 @@ theorem inSigma_two_synth_lf : InSigma 2 SYNTH_lf := by
       PrimSpec.evalBool_eq_true_iff] at hσ
     exact ⟨evalLoopFree (ofNat Stmt fCode) σ, evalStmt_evalLoopFree hflf σ, hσ.2⟩
 
-/-- Repaired primitive-recursive predicate for reducing `FIN_IMP` to `SYNTH_lf` and `SYNTH_part`
+/-- Repaired primitive-recursive predicate for reducing `finImp` to `synthLf` and `synthPart`
 (`6variants.tex:284-305`): quantifies independently over input `x = (σ.get 0).toNat.unpair.1` and
 step bound `t = (σ.get 0).toNat.unpair.2`, requiring `x < M ∨ ¬Terminate(g, x, t)`. -/
 private def finRepairedSpecPred (g : Stmt) (p : State × (Stmt × State)) : Bool :=
@@ -1111,7 +1111,7 @@ private theorem primrec_finRepairedSpecPred : Primrec₂ finRepairedSpecPred := 
 
 private theorem exists_fin_to_gConst :
     ∃ F : Stmt → PrimSpec, Computable F ∧
-      ∀ g, FIN_IMP g ↔ Realizable gConst Set.univ (F g) := by
+      ∀ g, finImp g ↔ Realizable gConst Set.univ (F g) := by
   obtain ⟨F, hF_prim, hF_spec⟩ := PrimCode.exists_primrec_family primrec_finRepairedSpecPred
   refine ⟨fun g ↦ ⟨F g⟩, (primrec_primSpec_mk.comp hF_prim).to_comp, fun g ↦ ?_⟩
   have hholds : ∀ σ f π, (⟨F g⟩ : PrimSpec).holds σ f π ↔
@@ -1150,31 +1150,31 @@ private theorem exists_fin_to_gConst :
       decide_eq_true_eq] at hφ
     omega
 
-/-- **Repaired reduction `FIN_IMP ≤ₘ SYNTH_lf`** (over the loop-free constant grammar `gConst`). -/
-theorem manyOneReducible_fin_synth_lf : ManyOneReducible FIN_IMP SYNTH_lf := by
+/-- **Repaired reduction `finImp ≤ₘ synthLf`** (over the loop-free constant grammar `gConst`). -/
+theorem manyOneReducible_fin_synth_lf : ManyOneReducible finImp synthLf := by
   obtain ⟨F, hF_comp, hF_iff⟩ := exists_fin_to_gConst
   refine ⟨fun g ↦ (gConst, F g), (Computable.const gConst).pair hF_comp, fun g ↦ ?_⟩
-  simp only [SYNTH_lf, isLoopFree_gConst, true_and]
+  simp only [synthLf, isLoopFree_gConst, true_and]
   exact hF_iff g
 
 /-- **Theorem `cor:synth-loop-free` (`6variants.tex:252-257`)**: Program synthesis over
-loop-free grammars (`SYNTH_lf`) is $\Sigma_2^0$-complete. -/
-theorem sigmaComplete_two_synth_lf : SigmaComplete 2 SYNTH_lf :=
+loop-free grammars (`synthLf`) is $\Sigma_2^0$-complete. -/
+theorem sigmaComplete_two_synth_lf : SigmaComplete 2 synthLf :=
   ⟨inSigma_two_synth_lf, fun _ hQ ↦
     (sigmaComplete_two_fin_imp.2 _ hQ).trans manyOneReducible_fin_synth_lf⟩
 
-/-- Loop-free generalization decision problem `GEN_lf` (`cor:generalizability` on loop-free
+/-- Loop-free generalization decision problem `genLf` (`cor:generalizability` on loop-free
 grammars): IS $\Sigma_2^0$-complete. -/
 @[expose]
-def GEN_lf : Problem (((RTG × PrimSpec) × List State) × Stmt) :=
+def genLf : Problem (((RTG × PrimSpec) × List State) × Stmt) :=
   fun p ↦ p.1.1.1.IsLoopFree ∧ IsSolution p.1.1.1 {σ | σ ∈ p.1.2} p.1.1.2 p.2 ∧
     Realizable p.1.1.1 Set.univ p.1.1.2
 
-/-- Loop-free generalization `GEN_lf` is $\Sigma_2^0$-complete. -/
-theorem sigmaComplete_two_gen_lf : SigmaComplete 2 GEN_lf := by
+/-- Loop-free generalization `genLf` is $\Sigma_2^0$-complete. -/
+theorem sigmaComplete_two_gen_lf : SigmaComplete 2 genLf := by
   constructor
   · have h1 : InSigma 2 (fun p : ((RTG × PrimSpec) × List State) × Stmt ↦
-        SYNTH_lf p.1.1) :=
+        synthLf p.1.1) :=
       inSigma_two_synth_lf.preimage
         ((Computable.fst.comp Computable.fst) |> computableIn_empty_iff.2)
     have h2 : InSigma 0 (fun p : ((RTG × PrimSpec) × List State) × Stmt ↦
@@ -1230,16 +1230,16 @@ theorem sigmaComplete_two_gen_lf : SigmaComplete 2 GEN_lf := by
         subst hπ_eq
         simpa [execStmt_depth_of_isLoopFree hflf σ] using hφ
     exact ((h2.of_le (by decide : 0 ≤ 2)).and h1).of_eq fun p ↦ by
-      simp only [GEN_lf, SYNTH_lf]; tauto
+      simp only [genLf, synthLf]; tauto
   · intro Q hQ
     obtain ⟨F, hF_comp, hF_iff⟩ := exists_fin_to_gConst
-    have hred : ManyOneReducible FIN_IMP GEN_lf := by
+    have hred : ManyOneReducible finImp genLf := by
       refine ⟨fun g ↦ (((gConst, F g), []), Stmt.assign 0 .zero),
         ((((Computable.const gConst).pair hF_comp).pair
           (Computable.const [])).pair (Computable.const (Stmt.assign 0 .zero))), fun g ↦ ?_⟩
       have hsol_empty : IsSolution gConst {σ | σ ∈ ([] : List State)} (F g) (.assign 0 .zero) :=
         ⟨mem_gConst_ofNat 0, fun _ h ↦ absurd h List.not_mem_nil⟩
-      simp only [GEN_lf, isLoopFree_gConst, hsol_empty, true_and]
+      simp only [genLf, isLoopFree_gConst, hsol_empty, true_and]
       exact hF_iff g
     exact (sigmaComplete_two_fin_imp.2 Q hQ).trans hred
 
@@ -1251,13 +1251,13 @@ theorem sigmaComplete_two_gen_lf : SigmaComplete 2 GEN_lf := by
 def RealizablePartial (G : RTG) (D : Set State) (φ : PrimSpec) : Prop :=
   ∃ f : Stmt, G.mem f ∧ ∀ σ ∈ D, ∀ π : State, EvalStmt f σ π → φ.holds σ f π
 
-/-- Partial-correctness synthesis `SYNTH_part` (`cor:synth-partial`, `6variants.tex:344-350`). -/
+/-- Partial-correctness synthesis `synthPart` (`cor:synth-partial`, `6variants.tex:344-350`). -/
 @[expose]
-def SYNTH_part : Problem (RTG × PrimSpec) :=
+def synthPart : Problem (RTG × PrimSpec) :=
   fun p ↦ RealizablePartial p.1 Set.univ p.2
 
-/-- `SYNTH_part` lies in $\Sigma_2^0$ (`cor:synth-partial`, `6variants.tex:352-360`). -/
-theorem inSigma_two_synth_part : InSigma 2 SYNTH_part := by
+/-- `synthPart` lies in $\Sigma_2^0$ (`cor:synth-partial`, `6variants.tex:352-360`). -/
+theorem inSigma_two_synth_part : InSigma 2 synthPart := by
   let chk : ((RTG × PrimSpec) × ℕ) × ℕ → Bool := fun p ↦
     let G := p.1.1.1
     let φ := p.1.1.2
@@ -1316,13 +1316,13 @@ theorem inSigma_two_synth_part : InSigma 2 SYNTH_part := by
     exact hw.2
 
 /-- **Corollary `cor:synth-partial` (`6variants.tex:344-369`)**: Partial-correctness synthesis
-`SYNTH_part` over variable grammars is $\Sigma_2^0$-complete. -/
-theorem sigmaComplete_two_synth_part : SigmaComplete 2 SYNTH_part := by
+`synthPart` over variable grammars is $\Sigma_2^0$-complete. -/
+theorem sigmaComplete_two_synth_part : SigmaComplete 2 synthPart := by
   refine ⟨inSigma_two_synth_part, fun Q hQ ↦ ?_⟩
   obtain ⟨F, hF_comp, hF_iff⟩ := exists_fin_to_gConst
-  have hred : ManyOneReducible FIN_IMP SYNTH_part := by
+  have hred : ManyOneReducible finImp synthPart := by
     refine ⟨fun g ↦ (gConst, F g), (Computable.const gConst).pair hF_comp, fun g ↦ ?_⟩
-    rw [hF_iff g, SYNTH_part, realizable_iff, RealizablePartial]
+    rw [hF_iff g, synthPart, realizable_iff, RealizablePartial]
     refine exists_congr fun f ↦ and_congr_right fun hfm ↦ ?_
     obtain ⟨M, hM⟩ := exists_const_of_mem_gConst hfm
     constructor

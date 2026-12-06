@@ -138,6 +138,7 @@ theorem standard_sFraction_even_ge_of_pos {ξ : ℝ} (hξ : 0 ≤ ξ) {a : ℕ �
 /-! ### 2. Remark 1: Catalan numbers and non-sufficiency -/
 
 /-- The sequence of Catalan numbers `C_n = (catalan n : ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def catalanSeq (n : ℕ) : ℝ :=
   (catalan n : ℝ)
 
@@ -179,6 +180,7 @@ theorem mk_catalanSeq_eq_sFraction_one :
 
 /-- Lebesgue density `(2 * π)⁻¹ * x ^ (-1/2) * (4 - x) ^ (1/2)` on `(0, 4)` of the
 representing measure for the Catalan numbers. -/
+@[nolint defsWithUnderscore]
 noncomputable def catalanPDFReal (x : ℝ) : ℝ :=
   if x ∈ Set.Ioo (0 : ℝ) 4 then
     (2 * Real.pi)⁻¹ * x ^ (-(1 / 2 : ℝ)) * (4 - x) ^ (1 / 2 : ℝ)
@@ -232,6 +234,7 @@ private lemma measurable_catalanPDFReal : Measurable catalanPDFReal := by
 
 /-- The Marchenko–Pastur-type Borel measure `(2 * π)⁻¹ * x ^ (-1/2) * (4 - x) ^ (1/2) dx` on
 `(0, 4)` representing the Catalan numbers. -/
+@[nolint defsWithUnderscore]
 noncomputable def catalanMeasure : Measure ℝ :=
   volume.withDensity fun x ↦ ENNReal.ofReal (catalanPDFReal x)
 

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,14 +22,13 @@ import Mathlib.Tactic.NormNum
 /-!
 # Pricing Graph Arc Pruning Soundness and Counterexample (Section 5.1)
 
-Formalization of the arc-pruning graph-reduction rule from Section 5.1
-(`\label{section:pricing_step}`, `\eqref{arc_pruning_condition}`) of Hagn, Kolisch, Dall'Olio, and
-Weltge (`arXiv:2405.20912v1`):
+Formalization of the arc-pruning graph-reduction rule from Section 5.1 (Eq. (14)) of Hagn,
+Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v6`):
 
 - Soundness of arc pruning under both the dynamic median-bin travel time `P.binOf prev.median` and
   the static all-bins condition `∀ b : Fin P.numBins`.
 - Counterexample showing that evaluating the bin index `P.binOf t` pointwise across
-  `t ∈ [ES_i + p_{i,q}, LF_i^e + p_{i,q}]` (literal `\eqref{arc_pruning_condition}`) can prune an
+  `t ∈ [ES_i + p_{i,q}, LF_i^e + p_{i,q}]` (literal Eq. (14)) can prune an
   arc along a feasible team route when `prev.minSupport` and `prev.median` lie in different time
   bins.
 
@@ -40,28 +39,27 @@ Weltge (`arXiv:2405.20912v1`):
   `Papers.arxiv_2405_20912.not_feasible_step_of_arcPruning`,
   `Papers.arxiv_2405_20912.not_feasible_step_of_arcPruning_all_bins`: arc-pruning soundness.
 - `Papers.arxiv_2405_20912.arcPruning_literal_counterexample`: counterexample to literal
-  `\eqref{arc_pruning_condition}` using pointwise `P.binOf t`.
+  Eq. (14) using pointwise `P.binOf t`.
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:pricing_step}`,
-  `\eqref{arc_pruning_condition}`, `arXiv:2405.20912v1`).
+- `sections/solution_approach.tex` (Section 5.1, Eq. (14), `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
-- Section 5.1 (`\eqref{arc_pruning_condition}`): evaluating the bin index `k(t)` at each
+- Section 5.1 (Eq. (14)): evaluating the bin index `k(t)` at each
   `t ∈ [ES_i + p_{i,q}, LF_i^e + p_{i,q}]` can falsely prune an arc along a feasible route when
   `minSupport F_i` lies in a slow bin while `\bar{F}_i` lies in a faster bin (see
   `arcPruning_literal_counterexample` and `Papers/arxiv_2405_20912/README.md`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
 namespace Papers.arxiv_2405_20912
 
-/-! ### Arc-Pruning Soundness (`\eqref{arc_pruning_condition}`) -/
+/-! ### Arc-Pruning Soundness (Eq. (14)) -/
 
 section ArcPruning
 
@@ -69,7 +67,7 @@ variable (P : TaskRoutingProblem)
 
 /-- Worst-case travel time bound: if $t_0 \in \mathrm{supp}(F_i)$ satisfies
 $t_0 + t_{i,j}^{k(\bar{F}_i)}(\omega_{\max}) + p_{j,q} > \mathrm{LF}_j^{\mathrm{e}}$, then the
-extended time-window constraint `\eqref{finish_at_lf_v}` fails at task $j$. -/
+extended time-window constraint Eq. (4) fails at task $j$. -/
 theorem not_satisfiesExtTimeWindow_stepDist_of_worstCase_gt (M : StochasticTravelModel P)
     {i j : Fin P.numTasks} {q : Fin P.numProfiles} {prev : FinDist}
     {t₀ : ℕ} (ht₀ : t₀ ∈ prev.support)
@@ -83,7 +81,10 @@ theorem not_satisfiesExtTimeWindow_stepDist_of_worstCase_gt (M : StochasticTrave
   intro hall
   let travel := M.travelTimeDist (P.binOf prev.median) (some i) (some j)
   let tw := M.worstCaseTravelTime (P.binOf prev.median) (some i) (some j)
-  have htw_mem : tw ∈ travel.support := travel.maxSupport_mem_support
+  have htw_mem : tw ∈ travel.support := by
+    dsimp only [tw]
+    rw [StochasticTravelModel.worstCaseTravelTime_def]
+    exact travel.maxSupport_mem_support
   have hmem :
       max (t₀ + tw) (P.earliestStart j) + P.procTime j q ∈
         (FinDist.stepDist prev travel (P.earliestStart j) (P.procTime j q)).support := by
@@ -95,7 +96,7 @@ theorem not_satisfiesExtTimeWindow_stepDist_of_worstCase_gt (M : StochasticTrave
 
 /-- Service-level quantile travel time bound: if $0 < \alpha$ and $t_0 = \min(\mathrm{supp}(F_i))$
 satisfies $t_0 + t_{i,j}^{k(\bar{F}_i)}(\omega_\alpha) + p_{j,q} > \mathrm{LF}_j$, then the
-chance constraint `\eqref{chance_constraint}` fails at task $j$. -/
+chance constraint Eq. (3) fails at task $j$. -/
 theorem not_satisfiesChanceConstraint_stepDist_of_serviceQuantile_gt (M : StochasticTravelModel P)
     (hα : 0 < P.minServiceLevel) {i j : Fin P.numTasks} {q : Fin P.numProfiles} {prev : FinDist}
     (hgt : P.latestFinish j <
@@ -112,6 +113,7 @@ theorem not_satisfiesChanceConstraint_stepDist_of_serviceQuantile_gt (M : Stocha
   let dStep := FinDist.stepDist (FinDist.dirac prev.minSupport) travel
     (P.earliestStart j) (P.procTime j q)
   have hdirac_fsd : FinDist.FsdLe (FinDist.dirac prev.minSupport) prev := by
+    rw [FinDist.fsdLe_def]
     intro τ
     rw [FinDist.cdf_dirac]
     split_ifs with hle
@@ -120,7 +122,7 @@ theorem not_satisfiesChanceConstraint_stepDist_of_serviceQuantile_gt (M : Stocha
   have hstep_fsd : FinDist.FsdLe dStep step :=
     hdirac_fsd.stepDist (FinDist.FsdLe.refl travel) _ _
   have hcdf_dstep : P.minServiceLevel ≤ dStep.cdf (P.latestFinish j) :=
-    hchance.trans (hstep_fsd (P.latestFinish j))
+    hchance.trans ((FinDist.fsdLe_def _ _).mp hstep_fsd (P.latestFinish j))
   have hdStep_eq :
       dStep = travel.map (fun tr ↦ max (prev.minSupport + tr) (P.earliestStart j) +
         P.procTime j q) := by
@@ -179,7 +181,7 @@ theorem not_satisfiesChanceConstraint_stepDist_of_serviceQuantile_gt (M : Stocha
     travel.lt_quantile_imp_cdf_lt hα (by omega)
   linarith
 
-/-- Dynamic median-bin soundness of arc pruning `\eqref{arc_pruning_condition}`: when `prev` is
+/-- Dynamic median-bin soundness of arc pruning (Eq. (14)): when `prev` is
 supported on $[\mathrm{ES}_i + p_{i,q}, \mathrm{LF}_i^{\mathrm{e}}]$ and at every
 $t \in [\mathrm{ES}_i + p_{i,q}, \mathrm{LF}_i^{\mathrm{e}}]$ either (1) $\alpha > 0$ and
 $t + t_{i,j}^{k(\bar{F}_i)}(\omega_\alpha) + p_{j,q} > \mathrm{LF}_j$, or (2)
@@ -210,7 +212,7 @@ theorem not_feasible_step_of_arcPruning (M : StochasticTravelModel P)
   · exact not_satisfiesExtTimeWindow_stepDist_of_worstCase_gt
       P M prev.minSupport_mem_support hgt_max hext
 
-/-- Static all-bins repair of `\eqref{arc_pruning_condition}`: if at every
+/-- Static all-bins repair of Eq. (14): if at every
 $t \in [\mathrm{ES}_i + p_{i,q}, \mathrm{LF}_i^{\mathrm{e}}]$ and every time bin $b$, either
 (1) $\alpha > 0$ and $t + t_{i,j}^b(\omega_\alpha) + p_{j,q} > \mathrm{LF}_j$, or
 (2) $t + t_{i,j}^b(\omega_{\max}) + p_{j,q} > \mathrm{LF}_j^{\mathrm{e}}$,
@@ -235,7 +237,7 @@ theorem not_feasible_step_of_arcPruning_all_bins (M : StochasticTravelModel P)
 
 end ArcPruning
 
-/-! ### Counterexample to Literal `\eqref{arc_pruning_condition}` -/
+/-! ### Counterexample to Literal Eq. (14) -/
 
 section ArcPruningCounterexample
 
@@ -401,13 +403,17 @@ private lemma ap_f0_median :
     dsimp only [f0]
     rw [ap_f0_probs 3]
     norm_num
-  have hle : f0.median ≤ 3 :=
-    FinDist.quantile_le_of_le_cdf f0 (by dsimp only [f0]; rw [ap_f0_support]; simp)
+  have hle : f0.median ≤ 3 := by
+    rw [FinDist.median_def]
+    exact FinDist.quantile_le_of_le_cdf f0 (by dsimp only [f0]; rw [ap_f0_support]; simp)
       (by rw [hcdf3]; norm_num)
   have hlt : ¬ (f0.median < 3) := by
     intro hlt
-    have hle_half : (1 : ℝ) / 2 ≤ f0.cdf f0.median := f0.le_cdf_quantile (by norm_num)
+    have hle_half : (1 : ℝ) / 2 ≤ f0.cdf f0.median := by
+      rw [FinDist.median_def]
+      exact f0.le_cdf_quantile (q := 1 / 2) (by norm_num)
     have hmem := f0.quantile_mem_support (1 / 2)
+    rw [← FinDist.median_def] at hmem
     dsimp only [f0] at hmem
     rw [ap_f0_support] at hmem
     simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
@@ -419,10 +425,10 @@ private lemma ap_f0_median :
       omega
   exact le_antisymm hle (Nat.not_lt.mp hlt)
 
-/-- Counterexample to the literal arc-pruning condition `\eqref{arc_pruning_condition}`:
+/-- Counterexample to the literal arc-pruning condition Eq. (14):
 there exists an instance with equal-cardinality time bins, strictly positive travel times on
 distinct arcs, and a feasible two-task route `[i₀, i₁]` whose literal pruning condition
-`\eqref{arc_pruning_condition}` (using `P.binOf t` instead of `P.binOf \bar{F}_{i₀}`) holds for
+Eq. (14) (using `P.binOf t` instead of `P.binOf \bar{F}_{i₀}`) holds for
 every `t` in `[ES_{i₀} + p_{i₀,q}, LF_{i₀}^e + p_{i₀,q}]`. -/
 theorem arcPruning_literal_counterexample :
     ∃ (P : TaskRoutingProblem) (M : StochasticTravelModel P)
@@ -499,6 +505,7 @@ theorem arcPruning_literal_counterexample :
       rw [htr1_probs 0, htr1_probs 1]
       norm_num
     have hcdf3 : d.cdf 3 = 1 := by
+      rw [FinDist.cdf_def]
       apply d.sum_prob_subset_eq_one
       rw [hsupp]
       intro k hk
@@ -561,7 +568,8 @@ theorem arcPruning_literal_counterexample :
       rw [hmed]
       ext
       simp [apProblem]
-    have hloc : st0.loc = some apTask0 := rfl
+    have hloc : st0.loc = some apTask0 := by
+      dsimp only [st0]; rw [StochasticTravelModel.stepTimingState_def]
     rw [hbin, hloc, FinDist.stepDist_eq_map_add, FinDist.prob_map]
     let dadd := st0.dist.add (apTravel.travelTimeDist apBin1 (some apTask0) (some apTask1))
     have htr1_supp :
@@ -643,7 +651,8 @@ theorem arcPruning_literal_counterexample :
     have hmed : st0.dist.median = 3 := ap_f0_median
     have hbin : apProblem.binOf st0.dist.median = apBin1 := by
       rw [hmed]; ext; simp [apProblem]
-    have hloc : st0.loc = some apTask0 := rfl
+    have hloc : st0.loc = some apTask0 := by
+      dsimp only [st0]; rw [StochasticTravelModel.stepTimingState_def]
     rw [hbin, hloc, hst0_q, StochasticTravelModel.quantileTravelTime_def]
     have hq : apProblem.workforceQuantile = 1 := rfl
     rw [hq, FinDist.quantile_one_eq_maxSupport]
@@ -697,7 +706,8 @@ theorem arcPruning_literal_counterexample :
         apply FinDist.ext_prob
         intro m
         rw [StochasticTravelModel.travelTimeDist_def, FinDist.prob_map]
-        have hloc : st1.loc = some apTask1 := rfl
+        have hloc : st1.loc = some apTask1 := by
+          dsimp only [st1]; rw [StochasticTravelModel.stepTimingState_def]
         simp [apTravel, hloc]
       rw [htr_ret, hst1_q]
       have hq : apProblem.workforceQuantile = 1 := rfl
@@ -717,6 +727,7 @@ theorem arcPruning_literal_counterexample :
           have h1 : (apTravel.stepTimingState apProf0
               (StochasticTravelModel.initTimingState apProblem 0) apTask0).dist.cdf
               (apProblem.latestFinish apTask0) = 1 := by
+            rw [FinDist.cdf_def]
             apply FinDist.sum_prob_subset_eq_one
             rw [ap_f0_support]
             intro t ht

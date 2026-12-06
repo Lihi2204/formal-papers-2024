@@ -23,10 +23,10 @@ import Papers.arxiv_2407_03121.HypergraphGirth
 /-!
 # Polynomial Upper Bound on $f_{F, G}(n)$ for `2`-Connected $G$ and $\mathrm{hom}(G)$-Free $F$
 
-This module formalizes the first part of Theorem 3 (`\label{general}`, lines 155–157 and
-373–391) of Dhruv Mubayi and Jacques Verstraëte, *Erdős-Rogers functions for arbitrary pairs of
-graphs* (`arXiv:2407.03121v1`), repaired with the necessary `2`-vertex-connectivity hypothesis on
-$G$ (see `ClebschGraph.lean` and `README.md#formalization-notes`):
+This module formalizes the first part of Theorem 3 (lines 155–157 and 373–391) of Dhruv Mubayi
+and Jacques Verstraëte, *Erdős-Rogers functions for arbitrary pairs of graphs*
+(`arXiv:2407.03121v1`), repaired with the necessary `2`-vertex-connectivity hypothesis on $G$
+(see `ClebschGraph.lean` and `README.md#formalization-notes`):
 
 For every finite `2`-vertex-connected graph $G$ on $k = |V(G)| \ge 3$ vertices, setting
 $\varepsilon_G = 1 / (3 k) > 0$, every finite $\mathrm{hom}(G)$-free graph $F$ containing at least
@@ -50,15 +50,15 @@ eliminates all $F$-free sets of size $\lceil 2 n |V(F)| \log |V(F)| / d \rceil$.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.03121v1`, Section 1 & Section 4):
-  - `\label{general}` (Theorem 3, Part 1, lines 155–157 and 373–391, repaired for `2`-connected
-    $G$): `isBigO_rpow_erdosRogers_of_isVertexConnected_two`,
+  - Theorem 3, Part 1 (lines 155–157 and 373–391, repaired for `2`-connected $G$):
+    `isBigO_rpow_erdosRogers_of_isVertexConnected_two`,
     `exists_eps_isBigO_rpow_erdosRogers_of_isVertexConnected_two`.
 
 ## Formalization Notes
 
-- Theorem 3 (`\label{general}`, Part 1, lines 156–157 & line 378) omits `2`-vertex-connectivity of
-  $G$ (see `ClebschGraph.lean` for the counterexample $G = C_{16} \vee_0 K_3$,
-  $F = C_{16} \sqcup K_3$ and `README.md#formalization-notes` for full details).
+- Theorem 3, Part 1 (lines 156–157 & line 378) omits `2`-vertex-connectivity of $G$ (see
+  `ClebschGraph.lean` for the counterexample $G = C_{16} \vee_0 K_3$, $F = C_{16} \sqcup K_3$ and
+  `README.md#formalization-notes` for full details).
 -/
 
 public section
@@ -1131,7 +1131,7 @@ private lemma erdosRogers_lt_of_egirth_degree_hypergraph {W₁ : Type u} [Fintyp
   by_contra hnc
   exact hnot_bad (mem_filter.mpr ⟨mem_univ χ₀, hnc⟩)
 
-/-- **Theorem 3 (`\label{general}`, Part 1, repaired for `2`-connected $G$)**: for every finite
+/-- **Theorem 3 (Part 1, repaired for `2`-connected $G$)**: for every finite
 `2`-vertex-connected graph $G$ on $W_1$ ($k = \mathrm{Nat.card}\, W_1 \ge 3$) and every finite
 $\mathrm{hom}(G)$-free graph $F$ on $W_2$ containing at least one edge, setting
 $\varepsilon_G = 1 / (3 k) > 0$, we have
@@ -1270,7 +1270,7 @@ theorem isBigO_rpow_erdosRogers_of_isVertexConnected_two
           1 * (n : ℝ) ^ ((1 : ℝ) - 1 / (3 * (k : ℝ))) := by linarith
     _ = (4 * (t : ℝ) * Real.log (t : ℝ) + 1) * (n : ℝ) ^ ((1 : ℝ) - 1 / (3 * (k : ℝ))) := by ring
 
-/-- Existential-exponent form of Theorem 3 (`\label{general}`, Part 1, repaired for
+/-- Existential-exponent form of Theorem 3 (Part 1, repaired for
 `2`-connected $G$): for every finite `2`-vertex-connected graph $G$, there exists
 $\varepsilon_G > 0$ such that for every finite $\mathrm{hom}(G)$-free graph $F$ containing at
 least one edge, $f_{F, G}(n) = O(n^{1 - \varepsilon_G})$ as $n \to \infty$. -/

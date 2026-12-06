@@ -68,7 +68,7 @@ section BackjumpingAndAsserting
 
 /-- Truncate a newest-first CDCL trail `M` back to decision level `k` by popping entries until
 `Trail.level M ≤ k`. -/
-@[expose] def backtrackToLevel : Trail → ℕ → Trail
+@[expose, nolint defsWithUnderscore] def backtrackToLevel : Trail → ℕ → Trail
   | [], _ => []
   | e :: M, k => if Trail.level (e :: M) ≤ k then e :: M else backtrackToLevel M k
 
@@ -148,7 +148,8 @@ theorem exists_backjump_split (M : Trail) (k : ℕ) (hk : k < Trail.level M) :
 
 /-- A clause `c` is **asserting** for literal `l` under trail `M` if `l ∈ c`, `l` is unassigned
 in `M`, and every other literal of `c` is falsified by `M`. -/
-@[expose] def IsAsserting (M : Trail) (c : Clause ℕ) (l : Literal ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsAsserting (M : Trail) (c : Clause ℕ) (l : Literal ℕ) : Prop :=
   l ∈ c ∧ l.1 ∉ Trail.vars M ∧ ∀ l' ∈ c, l' ≠ l → l'.negate ∈ Trail.lits M
 
 /-- **Backjumping to `ℓ_D` makes the post-DIP clause asserting** (`main.tex:1003-1004`):
@@ -437,7 +438,8 @@ theorem replace_neg_equiv {σ : V → Bool} {z : V} {l₁ l₂ : Literal V} {C :
 
 /-- Delete an extended variable `z` from a clause database `F` by removing all clauses containing
 `z` (`main.tex:1067-1068`). -/
-@[expose] def deleteExtVar [DecidableEq V] (F : CNF V) (z : V) : CNF V :=
+@[expose, nolint defsWithUnderscore]
+def deleteExtVar [DecidableEq V] (F : CNF V) (z : V) : CNF V :=
   F.filter fun c => decide (∀ l ∈ c, l.1 ≠ z)
 
 /-- **Soundness of deleting an extended variable** (`main.tex:1059-1081`): if `φ ⊆ F`, `z` does

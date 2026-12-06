@@ -48,14 +48,17 @@ canonical open probability simplex `Convex.probSimplexInt (Fin d)` and squared H
   families, and the statistical-model immersion condition.
 * `Papers.arxiv_2406_00499.logLikelihood`, `Papers.arxiv_2406_00499.fisherInfoMatrix`,
   `Papers.arxiv_2406_00499.fisherInfoMatrixSecondDeriv`,
+  `Papers.arxiv_2406_00499.posDef_fisherInfoMatrix`,
+  `Papers.arxiv_2406_00499.IsStatisticalModelImmersion.posDef_fisherInfoMatrix_of_continuous`,
+  `Papers.arxiv_2406_00499.fisherInfoMatrix_eq_fisherInfoMatrixSecondDeriv`,
   `Papers.arxiv_2406_00499.finiteFisherInfoMatrix`,
   `Papers.arxiv_2406_00499.finiteFisherInfoMatrixSecondDeriv`,
   `Papers.arxiv_2406_00499.IsStatisticalModelImmersion.posDef_finiteFisherInfoMatrix`,
   `Papers.arxiv_2406_00499.finiteFisherInfoMatrix_eq_finiteFisherInfoMatrixSecondDeriv`:
   log-likelihood and the first- and second-derivative formulations of the Fisher information
   matrix, together with symmetry, positive semidefiniteness, positive definiteness for statistical
-  model immersions, and equivalence of the two formulations on open parameter domains over finite
-  sample spaces.
+  model immersions, and equivalence of the two formulations on open parameter domains over general
+  measure spaces and finite sample spaces.
 * `Papers.arxiv_2406_00499.multinomialPMF`,
   `Papers.arxiv_2406_00499.paperPrintedMultinomialExpr`,
   `Papers.arxiv_2406_00499.counterexample_paperPrintedMultinomialExpr`,
@@ -95,17 +98,17 @@ canonical open probability simplex `Convex.probSimplexInt (Fin d)` and squared H
 
 ## Source correspondence
 
-* Section 2.3 (`\label{StatisticalFamily}`, Eqs. (15)–(23), lines 216–269): statistical
+* Section 2.3 (Eqs. (15)–(23), `main.tex`, lines 216–269): statistical
   models, log-likelihood, Fisher information matrix, multinomial simplex
   `Convex.probSimplexInt (Fin d)`, positive sphere $\mathbb{S}^n_{2,+}$, and geodesic distance.
-* Section 3.2 (`\label{ErrDecrease}`, Eq. (31), lines 357–359 and 415–419): percentage test-error
+* Section 3.2 (Eq. (31), `main.tex`, lines 357–359 and 415–419): percentage test-error
   decrease $E_d$ and notations $\sqrt{\bm{x}}$ and $\langle \sqrt{\bm{x}}, \sqrt{\bm{y}} \rangle$.
-* Section 4.1 (`\label{Sec:Experiments}`, Eqs. (43)–(46), lines 536–565): smoothed IDF, TF-IDF,
+* Section 4.1 (Eqs. (43)–(46), `main.tex`, lines 536–565): smoothed IDF, TF-IDF,
   and $L^1$/$L^2$ document embeddings.
-* Section 4.4 (`\label{subsec:Methodology}`, Eqs. (47)–(48), lines 598–610) and Section 5
-  (`\label{Sec:Results}`, lines 613–617): precision, recall, $F_1$ score, statistical significance
+* Section 4.4 (Eqs. (47)–(48), `main.tex`, lines 598–610) and Section 5
+  (`main.tex`, lines 613–617): precision, recall, $F_1$ score, statistical significance
   at $p < 0.05$, and accuracy/efficiency improvement predicates.
-* Section 6 (`\label{eq:arc}`, Eq. (49), lines 830–835): Hellinger distance
+* Section 6 (Eq. (49), `main.tex`, lines 830–835): Hellinger distance
   $d_H(\theta, \theta') = 2\sin(d(\theta,\theta')/4)$ and its small-distance relation
   $d_H(\theta, \theta') \approx \frac{1}{2} d(\theta, \theta')$.
 
@@ -129,7 +132,7 @@ canonical open probability simplex `Convex.probSimplexInt (Fin d)` and squared H
   `posSphereRadiusTwo d`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_00499
 
@@ -140,7 +143,7 @@ open scoped BigOperators Matrix RealInnerProductSpace
 
 /-- Coordinate partial derivative of a scalar function on `EuclideanSpace ℝ (Fin d)` along the
 $i$-th standard basis direction. -/
-noncomputable def coordPartial {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (i : Fin d)
+@[expose] noncomputable def coordPartial {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (i : Fin d)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   deriv (fun t : ℝ ↦ f (x + t • EuclideanSpace.single i 1)) 0
 theorem coordPartial_def {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (i : Fin d)
@@ -215,7 +218,8 @@ theorem coordPartial_mul {d : ℕ} {f g : EuclideanSpace ℝ (Fin d) → ℝ} {i
 
 /-- A function $f : \chi \to \mathbb{R}$ is a probability density with respect to a measure $\mu$
 if it is pointwise nonnegative, $\mu$-integrable, and integrates to $1$. -/
-def IsProbabilityDensityOn {χ : Type*} [MeasurableSpace χ] (μ : Measure χ) (f : χ → ℝ) : Prop :=
+@[expose] def IsProbabilityDensityOn {χ : Type*} [MeasurableSpace χ] (μ : Measure χ) (f : χ → ℝ)
+    : Prop :=
   (∀ x, 0 ≤ f x) ∧ Integrable f μ ∧ ∫ x, f x ∂μ = 1
 theorem isProbabilityDensityOn_iff {χ : Type*} [MeasurableSpace χ] (μ : Measure χ) (f : χ → ℝ) :
     IsProbabilityDensityOn μ f ↔ (∀ x, 0 ≤ f x) ∧ Integrable f μ ∧ ∫ x, f x ∂μ = 1 := Iff.rfl
@@ -229,7 +233,7 @@ theorem IsProbabilityDensityOn.integral_eq_one {χ : Type*} [MeasurableSpace χ]
 /-- A parameterized family $p : \mathbb{R}^d \to \chi \to \mathbb{R}$ over a parameter domain
 $\Theta \subset \mathbb{R}^d$ is a statistical family with respect to $\mu$ if $p_\theta$ is a
 probability density on $(\chi, \mu)$ for every $\theta \in \Theta$. -/
-def StatisticalFamily {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : Measure χ)
+@[expose] def StatisticalFamily {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : Measure χ)
     (Θ : Set (EuclideanSpace ℝ (Fin d))) (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) : Prop :=
   ∀ θ ∈ Θ, IsProbabilityDensityOn μ (p θ)
 theorem statisticalFamily_iff {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : Measure χ)
@@ -239,7 +243,7 @@ theorem statisticalFamily_iff {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : 
 /-- A statistical family $p$ over $\Theta \subset \mathbb{R}^d$ satisfies the statistical-model
 immersion condition if the coordinate partial derivatives $\{\partial_{\theta_i} p_\theta\}_{i=1}^d$
 are linearly independent functions on $\chi$ at every $\theta \in \Theta$. -/
-def IsStatisticalModelImmersion {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : Measure χ)
+@[expose] def IsStatisticalModelImmersion {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : Measure χ)
     (Θ : Set (EuclideanSpace ℝ (Fin d))) (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) : Prop :=
   StatisticalFamily μ Θ p ∧ ∀ θ ∈ Θ, ∀ v : EuclideanSpace ℝ (Fin d),
     (∀ x, (∑ i : Fin d, v i * coordPartial (fun θ' ↦ p θ' x) i θ) = 0) → v = 0
@@ -254,7 +258,7 @@ theorem IsStatisticalModelImmersion.statisticalFamily {d : ℕ} {χ : Type*} [Me
     StatisticalFamily μ Θ p := h.1
 
 /-- The log-likelihood function $\ell(\theta)(x) = \ln p_\theta(x)$ of a parameterized family. -/
-noncomputable def logLikelihood {Θ χ : Type*} (p : Θ → χ → ℝ) (θ : Θ) (x : χ) : ℝ :=
+@[expose] noncomputable def logLikelihood {Θ χ : Type*} (p : Θ → χ → ℝ) (θ : Θ) (x : χ) : ℝ :=
   Real.log (p θ x)
 theorem logLikelihood_def {Θ χ : Type*} (p : Θ → χ → ℝ) (θ : Θ) (x : χ) :
     logLikelihood p θ x = Real.log (p θ x) := rfl
@@ -289,7 +293,7 @@ theorem coordPartial_logLikelihood {d : ℕ} {χ : Type*}
 /-- The Fisher information matrix
 $g_{ij}(\theta) = \mathbf{E}_\theta[\partial_{\theta_i}\ell(\theta)\,
 \partial_{\theta_j}\ell(\theta)]$ with respect to a base measure $\mu$ on $\chi$. -/
-noncomputable def fisherInfoMatrix {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : Measure χ)
+@[expose] noncomputable def fisherInfoMatrix {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : Measure χ)
     (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d)) :
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ ∫ x, p θ x * (coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ *
@@ -305,23 +309,37 @@ theorem fisherInfoMatrix_def {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : M
       (coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ *
         coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ) ∂μ := rfl
 
-/-- The Fisher information matrix is symmetric. -/
+/-- The Fisher information matrix is symmetric under positivity, coordinatewise differentiability,
+and integrability. -/
 theorem isSymm_fisherInfoMatrix {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : Measure χ)
-    (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d)) :
+    (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d))
+    (_hp : ∀ x : χ, 0 < p θ x)
+    (_hdiff : ∀ i : Fin d, ∀ x : χ,
+      DifferentiableAt ℝ (fun t : ℝ ↦ p (θ + t • EuclideanSpace.single i 1) x) 0)
+    (_hint : ∀ i j : Fin d, Integrable (fun x ↦ p θ x *
+      (coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ *
+        coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ)) μ) :
     (fisherInfoMatrix μ p θ).IsSymm := by
   ext i j; simp only [Matrix.transpose_apply, fisherInfoMatrix_apply]
   exact integral_congr_ae (Filter.Eventually.of_forall fun _ ↦ by ring)
 
-/-- Every diagonal entry of the Fisher information matrix is nonnegative when $p_\theta \ge 0$. -/
+/-- Every diagonal entry of the Fisher information matrix is nonnegative when $p_\theta > 0$,
+coordinatewise differentiable, and integrable. -/
 theorem fisherInfoMatrix_diag_nonneg {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : Measure χ)
     (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d))
-    (hp : ∀ x, 0 ≤ p θ x) (i : Fin d) : 0 ≤ fisherInfoMatrix μ p θ i i :=
-  integral_nonneg fun x ↦ mul_nonneg (hp x) (mul_self_nonneg _)
+    (hp : ∀ x : χ, 0 < p θ x)
+    (_hdiff : ∀ i : Fin d, ∀ x : χ,
+      DifferentiableAt ℝ (fun t : ℝ ↦ p (θ + t • EuclideanSpace.single i 1) x) 0)
+    (_hint : ∀ i : Fin d, Integrable (fun x ↦ p θ x *
+      (coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ *
+        coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ)) μ)
+    (i : Fin d) : 0 ≤ fisherInfoMatrix μ p θ i i :=
+  integral_nonneg fun x ↦ mul_nonneg (hp x).le (mul_self_nonneg _)
 
 /-- The second-derivative formulation of the Fisher information matrix,
 $g_{ij}(\theta) = -\mathbf{E}_\theta[\partial_{\theta_i}\partial_{\theta_j}\ell(\theta)]$, with
 respect to a base measure $\mu$. -/
-noncomputable def fisherInfoMatrixSecondDeriv {d : ℕ} {χ : Type*} [MeasurableSpace χ]
+@[expose] noncomputable def fisherInfoMatrixSecondDeriv {d : ℕ} {χ : Type*} [MeasurableSpace χ]
     (μ : Measure χ) (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d)) :
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦
@@ -336,10 +354,159 @@ theorem fisherInfoMatrixSecondDeriv_def {d : ℕ} {χ : Type*} [MeasurableSpace 
     fisherInfoMatrixSecondDeriv μ p θ i j = -∫ x, p θ x *
       coordPartial (fun θ' ↦ coordPartial (fun θ'' ↦ logLikelihood p θ'' x) j θ') i θ ∂μ := rfl
 
+private theorem integrable_sum {ι χ : Type*} [MeasurableSpace χ] {μ : Measure χ}
+    (s : Finset ι) {f : ι → χ → ℝ} (hf : ∀ i ∈ s, Integrable (f i) μ) :
+    Integrable (fun x ↦ ∑ i ∈ s, f i x) μ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact (hf a (Finset.mem_insert_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
+private theorem integral_sum {ι χ : Type*} [MeasurableSpace χ] {μ : Measure χ}
+    (s : Finset ι) {f : ι → χ → ℝ} (hf : ∀ i ∈ s, Integrable (f i) μ) :
+    (∫ x, ∑ i ∈ s, f i x ∂μ) = ∑ i ∈ s, ∫ x, f i x ∂μ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    rw [integral_add (hf a (Finset.mem_insert_self a s))
+      (integrable_sum s fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)),
+      ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
+
+private theorem dotProduct_mulVec_fisherInfoMatrix {d : ℕ} {χ : Type*} [MeasurableSpace χ]
+    (μ : Measure χ) (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d))
+    (v : Fin d → ℝ)
+    (hint : ∀ i j : Fin d, Integrable (fun x ↦ p θ x *
+      (coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ *
+        coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ)) μ) :
+    star v ⬝ᵥ (fisherInfoMatrix μ p θ *ᵥ v) = ∫ x, p θ x *
+      (∑ i : Fin d, v i * coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ) ^ 2 ∂μ := by
+  let s : Fin d → χ → ℝ := fun i x ↦ coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ
+  have hint_ij : ∀ i j : Fin d,
+      Integrable (fun x ↦ p θ x * ((v i * s i x) * (v j * s j x))) μ := fun i j ↦ by
+    simpa [mul_assoc, mul_left_comm, mul_comm] using (hint i j).const_mul (v i * v j)
+  have hint_i : ∀ i : Fin d,
+      Integrable (fun x ↦ ∑ j : Fin d, p θ x * ((v i * s i x) * (v j * s j x))) μ :=
+    fun i ↦ integrable_sum Finset.univ fun j _ ↦ hint_ij i j
+  simp only [dotProduct, Matrix.mulVec, fisherInfoMatrix_apply, Pi.star_apply, star_trivial]
+  calc
+    ∑ i : Fin d, v i * ∑ j : Fin d, (∫ x, p θ x * (s i x * s j x) ∂μ) * v j
+      = ∑ i : Fin d, ∑ j : Fin d, ∫ x, p θ x * ((v i * s i x) * (v j * s j x)) ∂μ := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j _ ↦ ?_
+        rw [show v i * ((∫ x, p θ x * (s i x * s j x) ∂μ) * v j) =
+            (v i * v j) * ∫ x, p θ x * (s i x * s j x) ∂μ by ring, ← integral_const_mul]
+        exact integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by ring)
+    _ = ∑ i : Fin d, ∫ x, ∑ j : Fin d, p θ x * ((v i * s i x) * (v j * s j x)) ∂μ :=
+        Finset.sum_congr rfl fun i _ ↦ (integral_sum Finset.univ fun j _ ↦ hint_ij i j).symm
+    _ = ∫ x, ∑ i : Fin d, ∑ j : Fin d, p θ x * ((v i * s i x) * (v j * s j x)) ∂μ :=
+        (integral_sum Finset.univ fun i _ ↦ hint_i i).symm
+    _ = ∫ x, p θ x * (∑ i : Fin d, v i * s i x) ^ 2 ∂μ := by
+        refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
+        simp only [sq, Finset.sum_mul, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+
+/-- The general measure-space Fisher information matrix is positive semidefinite whenever
+$p_\theta(x) > 0$, $p$ is coordinatewise differentiable at $\theta$, and the score-product
+entries are $\mu$-integrable. -/
+theorem posSemidef_fisherInfoMatrix {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : Measure χ)
+    (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d))
+    (hp : ∀ x : χ, 0 < p θ x)
+    (hdiff : ∀ i : Fin d, ∀ x : χ,
+      DifferentiableAt ℝ (fun t : ℝ ↦ p (θ + t • EuclideanSpace.single i 1) x) 0)
+    (hint : ∀ i j : Fin d, Integrable (fun x ↦ p θ x *
+      (coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ *
+        coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ)) μ) :
+    (fisherInfoMatrix μ p θ).PosSemidef := by
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+  refine ⟨Matrix.isHermitian_iff_isSymm.mpr (isSymm_fisherInfoMatrix μ p θ hp hdiff hint),
+    fun v ↦ ?_⟩
+  rw [dotProduct_mulVec_fisherInfoMatrix μ p θ v hint]
+  exact integral_nonneg fun x ↦ mul_nonneg (hp x).le (sq_nonneg _)
+
+/-- General measure-space positive definiteness of the Fisher information matrix: whenever
+$p_\theta(x) > 0$, $p$ is coordinatewise differentiable at $\theta$, the score products are
+$\mu$-integrable, and the coordinate partials $\{\partial_{\theta_i} p_\theta\}_{i=1}^d$ are
+$\mu$-a.e. linearly independent, `fisherInfoMatrix μ p θ` is positive definite. -/
+theorem posDef_fisherInfoMatrix {d : ℕ} {χ : Type*} [MeasurableSpace χ] (μ : Measure χ)
+    (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d))
+    (hp : ∀ x : χ, 0 < p θ x)
+    (hdiff : ∀ i : Fin d, ∀ x : χ,
+      DifferentiableAt ℝ (fun t : ℝ ↦ p (θ + t • EuclideanSpace.single i 1) x) 0)
+    (hint : ∀ i j : Fin d, Integrable (fun x ↦ p θ x *
+      (coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ *
+        coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ)) μ)
+    (himm : ∀ w : EuclideanSpace ℝ (Fin d),
+      (∀ᵐ x ∂μ, (∑ i : Fin d, w i * coordPartial (fun θ' ↦ p θ' x) i θ) = 0) → w = 0) :
+    (fisherInfoMatrix μ p θ).PosDef := by
+  refine Matrix.PosDef.of_dotProduct_mulVec_pos
+    (Matrix.isHermitian_iff_isSymm.mpr (isSymm_fisherInfoMatrix μ p θ hp hdiff hint)) fun v hv ↦ ?_
+  rw [dotProduct_mulVec_fisherInfoMatrix μ p θ v hint]
+  let g : χ → ℝ := fun x ↦ p θ x *
+    (∑ i : Fin d, v i * coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ) ^ 2
+  have hg_nonneg : 0 ≤ g := fun x ↦ mul_nonneg (hp x).le (sq_nonneg _)
+  have hg_int : Integrable g μ := by
+    have hfun : g = fun x ↦ ∑ i : Fin d, ∑ j : Fin d, p θ x *
+        ((v i * coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ) *
+          (v j * coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ)) := by
+      ext x; simp only [g, sq, Finset.sum_mul, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+    rw [hfun]
+    refine integrable_sum Finset.univ fun i _ ↦ integrable_sum Finset.univ fun j _ ↦ ?_
+    simpa [mul_assoc, mul_left_comm, mul_comm] using (hint i j).const_mul (v i * v j)
+  refine lt_of_le_of_ne (integral_nonneg hg_nonneg) (fun heq ↦ ?_)
+  have hae : g =ᵐ[μ] 0 := (integral_eq_zero_iff_of_nonneg hg_nonneg hg_int).mp heq.symm
+  let w : EuclideanSpace ℝ (Fin d) := (WithLp.equiv 2 (Fin d → ℝ)).symm v
+  have hw : w ≠ 0 := fun hw0 ↦ hv (congrArg (WithLp.equiv 2 (Fin d → ℝ)) hw0)
+  refine hw (himm w (hae.mono fun x hx ↦ ?_))
+  have hscore0 : (∑ i : Fin d, v i * coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ) = 0 :=
+    sq_eq_zero_iff.mp ((mul_eq_zero.mp hx).resolve_left (hp x).ne')
+  have hsum_eq : (∑ i : Fin d, w i * coordPartial (fun θ' ↦ p θ' x) i θ) =
+      p θ x * (∑ i : Fin d, v i * coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ) := by
+    rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [coordPartial_logLikelihood p θ i x (hdiff i x) (hp x).ne']
+    change v i * coordPartial (fun θ' ↦ p θ' x) i θ =
+      p θ x * (v i * (coordPartial (fun θ' ↦ p θ' x) i θ / p θ x))
+    field_simp [(hp x).ne']
+  rw [hsum_eq, hscore0, mul_zero]
+
+/-- For any statistical model immersion `IsStatisticalModelImmersion μ Θ p` on a topological
+sample space with a full-support measure `μ.IsOpenPosMeasure`, continuous coordinate partial
+derivatives $\partial_{\theta_i} p_\theta$, strictly positive densities $p_\theta(x) > 0$, and
+$\mu$-integrable score products, the general measure-space Fisher information matrix
+`fisherInfoMatrix μ p θ` is strictly positive definite. -/
+theorem IsStatisticalModelImmersion.posDef_fisherInfoMatrix_of_continuous {d : ℕ} {χ : Type*}
+    [MeasurableSpace χ] [TopologicalSpace χ] {μ : Measure χ} [μ.IsOpenPosMeasure]
+    {Θ : Set (EuclideanSpace ℝ (Fin d))} {p : EuclideanSpace ℝ (Fin d) → χ → ℝ}
+    (h : IsStatisticalModelImmersion μ Θ p) {θ : EuclideanSpace ℝ (Fin d)} (hθ : θ ∈ Θ)
+    (hp : ∀ x : χ, 0 < p θ x)
+    (hdiff : ∀ i : Fin d, ∀ x : χ,
+      DifferentiableAt ℝ (fun t : ℝ ↦ p (θ + t • EuclideanSpace.single i 1) x) 0)
+    (hcont : ∀ i : Fin d, Continuous (fun x : χ ↦ coordPartial (fun θ' ↦ p θ' x) i θ))
+    (hint : ∀ i j : Fin d, Integrable (fun x ↦ p θ x *
+      (coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ *
+        coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ)) μ) :
+    (fisherInfoMatrix μ p θ).PosDef := by
+  refine posDef_fisherInfoMatrix μ p θ hp hdiff hint fun w hw_ae ↦ h.2 θ hθ w fun x ↦ ?_
+  have hcont_w : Continuous (fun x' : χ ↦
+      ∑ i : Fin d, w i * coordPartial (fun θ' ↦ p θ' x') i θ) := by
+    induction (Finset.univ : Finset (Fin d)) using Finset.induction_on with
+    | empty => simp [continuous_const]
+    | @insert a s ha ih =>
+      simp only [Finset.sum_insert ha]; exact (continuous_const.mul (hcont a)).add ih
+  by_contra hx0
+  have hopen : IsOpen {x' : χ |
+      (∑ i : Fin d, w i * coordPartial (fun θ' ↦ p θ' x') i θ) ≠ 0} :=
+    isOpen_ne_fun hcont_w continuous_const
+  exact (hopen.measure_pos μ ⟨x, hx0⟩).ne' (MeasureTheory.ae_iff.mp hw_ae)
+
 /-- Finite-sample-space Fisher information matrix
 $g_{ij}(\theta) = \sum_{x \in \chi} p_\theta(x)\,\partial_{\theta_i}\ell(\theta)(x)\,
 \partial_{\theta_j}\ell(\theta)(x)$. -/
-noncomputable def finiteFisherInfoMatrix {d : ℕ} {χ : Type*} [Fintype χ]
+@[expose] noncomputable def finiteFisherInfoMatrix {d : ℕ} {χ : Type*} [Fintype χ]
     (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d)) :
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ ∑ x : χ, p θ x * (coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ *
@@ -353,7 +520,7 @@ noncomputable def finiteFisherInfoMatrix {d : ℕ} {χ : Type*} [Fintype χ]
 /-- Finite-sample-space second-derivative Fisher information matrix
 $g_{ij}(\theta) = -\sum_{x \in \chi} p_\theta(x)\,\partial_{\theta_i}\partial_{\theta_j}
 \ell(\theta)(x)$. -/
-noncomputable def finiteFisherInfoMatrixSecondDeriv {d : ℕ} {χ : Type*} [Fintype χ]
+@[expose] noncomputable def finiteFisherInfoMatrixSecondDeriv {d : ℕ} {χ : Type*} [Fintype χ]
     (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d)) :
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ -∑ x : χ, p θ x *
@@ -365,7 +532,10 @@ noncomputable def finiteFisherInfoMatrixSecondDeriv {d : ℕ} {χ : Type*} [Fint
 
 /-- The finite-sample-space Fisher information matrix is symmetric. -/
 theorem isSymm_finiteFisherInfoMatrix {d : ℕ} {χ : Type*} [Fintype χ]
-    (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d)) :
+    (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d))
+    (_hp : ∀ x : χ, 0 < p θ x)
+    (_hdiff : ∀ i : Fin d, ∀ x : χ,
+      DifferentiableAt ℝ (fun t : ℝ ↦ p (θ + t • EuclideanSpace.single i 1) x) 0) :
     (finiteFisherInfoMatrix p θ).IsSymm := by
   ext i j; simp only [Matrix.transpose_apply, finiteFisherInfoMatrix_apply]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
@@ -374,39 +544,34 @@ private theorem dotProduct_mulVec_finiteFisherInfoMatrix {d : ℕ} {χ : Type*} 
     (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d)) (v : Fin d → ℝ) :
     star v ⬝ᵥ (finiteFisherInfoMatrix p θ *ᵥ v) = ∑ x : χ, p θ x *
       (∑ i : Fin d, v i * coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ) ^ 2 := by
+  let s : Fin d → χ → ℝ := fun i x ↦ coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ
   simp only [dotProduct, Matrix.mulVec, finiteFisherInfoMatrix_apply, Pi.star_apply, star_trivial]
   calc
-    ∑ i : Fin d, v i * ∑ j : Fin d, (∑ x : χ, p θ x *
-        (coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ *
-          coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ)) * v j
-      = ∑ i : Fin d, ∑ j : Fin d, ∑ x : χ, p θ x *
-          ((v i * coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ) *
-            (v j * coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ)) := by
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ ↦ ?_
-        rw [Finset.sum_mul, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
-    _ = ∑ x : χ, ∑ i : Fin d, ∑ j : Fin d, p θ x *
-          ((v i * coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ) *
-            (v j * coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ)) := by
-        trans ∑ i : Fin d, ∑ x : χ, ∑ j : Fin d, p θ x *
-          ((v i * coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ) *
-            (v j * coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ))
-        · exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
-        · exact Finset.sum_comm
-    _ = ∑ x : χ, p θ x *
-          (∑ i : Fin d, v i * coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ) ^ 2 := by
+    ∑ i : Fin d, v i * ∑ j : Fin d, (∑ x : χ, p θ x * (s i x * s j x)) * v j
+      = ∑ i : Fin d, ∑ j : Fin d, ∑ x : χ, p θ x * ((v i * s i x) * (v j * s j x)) := by
+        refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j _ ↦ ?_; rw [Finset.sum_mul, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    _ = ∑ i : Fin d, ∑ x : χ, ∑ j : Fin d, p θ x * ((v i * s i x) * (v j * s j x)) :=
+        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+    _ = ∑ x : χ, ∑ i : Fin d, ∑ j : Fin d, p θ x * ((v i * s i x) * (v j * s j x)) :=
+        Finset.sum_comm
+    _ = ∑ x : χ, p θ x * (∑ i : Fin d, v i * s i x) ^ 2 := by
         refine Finset.sum_congr rfl fun _ _ ↦ ?_
         rw [sq, Finset.sum_mul]; simp_rw [Finset.mul_sum]
 
 /-- The finite-sample-space Fisher information matrix is positive semidefinite whenever
-$p_\theta(x) \ge 0$ for all $x \in \chi$. -/
+$p_\theta(x) > 0$ for all $x \in \chi$ and $p$ is coordinatewise differentiable at $\theta$. -/
 theorem posSemidef_finiteFisherInfoMatrix {d : ℕ} {χ : Type*} [Fintype χ]
     (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) (θ : EuclideanSpace ℝ (Fin d))
-    (hp : ∀ x : χ, 0 ≤ p θ x) : (finiteFisherInfoMatrix p θ).PosSemidef := by
+    (hp : ∀ x : χ, 0 < p θ x)
+    (hdiff : ∀ i : Fin d, ∀ x : χ,
+      DifferentiableAt ℝ (fun t : ℝ ↦ p (θ + t • EuclideanSpace.single i 1) x) 0) :
+    (finiteFisherInfoMatrix p θ).PosSemidef := by
   rw [Matrix.posSemidef_iff_dotProduct_mulVec]
-  refine ⟨isSymm_finiteFisherInfoMatrix p θ, fun v ↦ ?_⟩
+  refine ⟨isSymm_finiteFisherInfoMatrix p θ hp hdiff, fun v ↦ ?_⟩
   rw [dotProduct_mulVec_finiteFisherInfoMatrix]
-  exact Finset.sum_nonneg fun x _ ↦ mul_nonneg (hp x) (sq_nonneg _)
+  exact Finset.sum_nonneg fun x _ ↦ mul_nonneg (hp x).le (sq_nonneg _)
 
 /-- For any finite-sample-space statistical model satisfying the immersion condition
 `IsStatisticalModelImmersion` with strictly positive probabilities $p_\theta(x) > 0$ and
@@ -421,25 +586,21 @@ theorem IsStatisticalModelImmersion.posDef_finiteFisherInfoMatrix {d : ℕ} {χ 
       DifferentiableAt ℝ (fun t : ℝ ↦ p (θ + t • EuclideanSpace.single i 1) x) 0) :
     (finiteFisherInfoMatrix p θ).PosDef := by
   refine Matrix.PosDef.of_dotProduct_mulVec_pos
-    (Matrix.isHermitian_iff_isSymm.mpr (isSymm_finiteFisherInfoMatrix p θ)) fun v hv ↦ ?_
+    (Matrix.isHermitian_iff_isSymm.mpr (isSymm_finiteFisherInfoMatrix p θ hp hdiff)) fun v hv ↦ ?_
   rw [dotProduct_mulVec_finiteFisherInfoMatrix]
   let w : EuclideanSpace ℝ (Fin d) := (WithLp.equiv 2 (Fin d → ℝ)).symm v
   have hw : w ≠ 0 := fun hw0 ↦ hv (congrArg (WithLp.equiv 2 (Fin d → ℝ)) hw0)
   have hnotall : ¬ ∀ x : χ, (∑ i : Fin d, w i * coordPartial (fun θ' ↦ p θ' x) i θ) = 0 :=
     fun hall ↦ hw (h.2 θ hθ w hall)
-  push Not at hnotall
-  rcases hnotall with ⟨x₀, hx₀⟩
+  push Not at hnotall; rcases hnotall with ⟨x₀, hx₀⟩
   refine Finset.sum_pos' (fun x _ ↦ mul_nonneg (hp x).le (sq_nonneg _))
     ⟨x₀, Finset.mem_univ x₀, mul_pos (hp x₀) (sq_pos_of_ne_zero ?_)⟩
   have hscore : (∑ i : Fin d, v i * coordPartial (fun θ' ↦ logLikelihood p θ' x₀) i θ) =
       (∑ i : Fin d, w i * coordPartial (fun θ' ↦ p θ' x₀) i θ) / p θ x₀ := by
-    rw [Finset.sum_div]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Finset.sum_div]; refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [coordPartial_logLikelihood p θ i x₀ (hdiff i x₀) (hp x₀).ne']
-    change v i * (_ / p θ x₀) = v i * _ / p θ x₀
-    ring
-  rw [hscore]
-  exact div_ne_zero hx₀ (hp x₀).ne'
+    change v i * (_ / p θ x₀) = v i * _ / p θ x₀; ring
+  rw [hscore]; exact div_ne_zero hx₀ (hp x₀).ne'
 
 /-- Pointwise identity relating the product of first log-likelihood derivatives and the second
 derivative of the log-likelihood:
@@ -489,6 +650,64 @@ private theorem eventually_coord_line_mem_of_isOpen {d : ℕ}
   have hcont : Continuous (fun t : ℝ ↦ θ' + t • EuclideanSpace.single k (1 : ℝ)) :=
     continuous_const.add (continuous_id.smul continuous_const)
   exact hcont.continuousAt.preimage_mem_nhds (by simpa using hΘ.mem_nhds hθ')
+
+/-- Equivalence of the first-derivative and second-derivative Fisher information matrix formulas
+on an open parameter set $\Theta \subseteq \mathbb{R}^d$ over a general measure space $(\chi, \mu)$:
+whenever $\theta \in \Theta$, $p_{\theta'}(x) \ne 0$, $\int_\chi p_{\theta'}(x)\,d\mu = 1$, $p$ is
+coordinatewise twice differentiable, the score-product and second-derivative terms are
+$\mu$-integrable, and differentiation commutes with the $\mu$-integral on first and second
+coordinate partials, we have
+$\mathbf{E}_\theta[\partial_{\theta_i}\ell(\theta)\,\partial_{\theta_j}\ell(\theta)] =
+-\mathbf{E}_\theta[\partial_{\theta_i}\partial_{\theta_j}\ell(\theta)]$. -/
+theorem fisherInfoMatrix_eq_fisherInfoMatrixSecondDeriv {d : ℕ} {χ : Type*} [MeasurableSpace χ]
+    (μ : Measure χ) {Θ : Set (EuclideanSpace ℝ (Fin d))} (hΘ : IsOpen Θ)
+    (p : EuclideanSpace ℝ (Fin d) → χ → ℝ) {θ : EuclideanSpace ℝ (Fin d)} (hθ : θ ∈ Θ)
+    (hp_ne : ∀ θ' ∈ Θ, ∀ x : χ, p θ' x ≠ 0)
+    (hsum : ∀ θ' ∈ Θ, ∫ x, p θ' x ∂μ = 1)
+    (hdiff1 : ∀ θ' ∈ Θ, ∀ k : Fin d, ∀ x : χ,
+      DifferentiableAt ℝ (fun t : ℝ ↦ p (θ' + t • EuclideanSpace.single k 1) x) 0)
+    (hdiff2 : ∀ i j : Fin d, ∀ x : χ, DifferentiableAt ℝ
+      (fun t : ℝ ↦ coordPartial (fun θ'' ↦ p θ'' x) j (θ + t • EuclideanSpace.single i 1)) 0)
+    (hint_score : ∀ i j : Fin d, Integrable (fun x ↦ p θ x *
+      (coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ *
+        coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ)) μ)
+    (hint_d2 : ∀ i j : Fin d, Integrable (fun x ↦
+      coordPartial (fun θ' ↦ coordPartial (fun θ'' ↦ p θ'' x) j θ') i θ) μ)
+    (hderiv_int1 : ∀ θ' ∈ Θ, ∀ k : Fin d, HasDerivAt
+      (fun t : ℝ ↦ ∫ x, p (θ' + t • EuclideanSpace.single k 1) x ∂μ)
+      (∫ x, coordPartial (fun θ'' ↦ p θ'' x) k θ' ∂μ) 0)
+    (hderiv_int2 : ∀ i j : Fin d, HasDerivAt
+      (fun t : ℝ ↦ ∫ x, coordPartial (fun θ'' ↦ p θ'' x) j
+        (θ + t • EuclideanSpace.single i 1) ∂μ)
+      (∫ x, coordPartial (fun θ' ↦ coordPartial (fun θ'' ↦ p θ'' x) j θ') i θ ∂μ) 0) :
+    fisherInfoMatrix μ p θ = fisherInfoMatrixSecondDeriv μ p θ := by
+  have hint_d1 : ∀ θ' ∈ Θ, ∀ k : Fin d,
+      ∫ x, coordPartial (fun θ'' ↦ p θ'' x) k θ' ∂μ = 0 := fun θ' hθ' k ↦ by
+    have hev : (fun t : ℝ ↦ ∫ x, p (θ' + t • EuclideanSpace.single k 1) x ∂μ) =ᶠ[nhds 0]
+        fun _ : ℝ ↦ (1 : ℝ) :=
+      (eventually_coord_line_mem_of_isOpen hΘ hθ' k).mono fun t ht ↦ hsum _ ht
+    exact (hderiv_int1 θ' hθ' k).unique
+      ((hasDerivAt_const (0 : ℝ) (1 : ℝ)).congr_of_eventuallyEq hev)
+  have hint_d2_zero : ∀ i j : Fin d,
+      ∫ x, coordPartial (fun θ' ↦ coordPartial (fun θ'' ↦ p θ'' x) j θ') i θ ∂μ = 0 :=
+    fun i j ↦ by
+      have hev : (fun t : ℝ ↦ ∫ x, coordPartial (fun θ'' ↦ p θ'' x) j
+            (θ + t • EuclideanSpace.single i 1) ∂μ) =ᶠ[nhds 0] fun _ : ℝ ↦ (0 : ℝ) :=
+        (eventually_coord_line_mem_of_isOpen hΘ hθ i).mono fun t ht ↦ hint_d1 _ ht j
+      exact (hderiv_int2 i j).unique
+        ((hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq hev)
+  ext i j; rw [fisherInfoMatrix_apply, fisherInfoMatrixSecondDeriv_apply]
+  have hmem_i := eventually_coord_line_mem_of_isOpen hΘ hθ i
+  have hpt : ∀ x : χ,
+      p θ x * coordPartial (fun θ' ↦ coordPartial (fun θ'' ↦ logLikelihood p θ'' x) j θ') i θ =
+        coordPartial (fun θ' ↦ coordPartial (fun θ'' ↦ p θ'' x) j θ') i θ - p θ x *
+          (coordPartial (fun θ' ↦ logLikelihood p θ' x) i θ *
+            coordPartial (fun θ' ↦ logLikelihood p θ' x) j θ) := fun x ↦
+    mul_coordPartial_coordPartial_logLikelihood p θ i j x
+      (hmem_i.mono fun t ht ↦ hp_ne _ ht x) (hmem_i.mono fun t ht ↦ hdiff1 _ ht j x)
+      (hdiff1 θ hθ i x) (hdiff2 i j x)
+  simp_rw [hpt]
+  rw [integral_sub (hint_d2 i j) (hint_score i j), hint_d2_zero i j, zero_sub, neg_neg]
 
 /-- Equivalence of the first-derivative and second-derivative Fisher information matrix formulas
 on an open parameter set $\Theta \subseteq \mathbb{R}^d$ over a finite sample space $\chi$:
@@ -542,7 +761,7 @@ theorem finiteFisherInfoMatrix_eq_finiteFisherInfoMatrixSecondDeriv {d : ℕ} {�
 
 /-- The multinomial probability mass function
 $p(x;\theta) = \frac{m!}{\prod_{i=1}^d x_i!} \prod_{i=1}^d \theta_i^{x_i}$. -/
-noncomputable def multinomialPMF {d : ℕ} (m : ℕ) (x : Fin d → ℕ)
+@[expose] noncomputable def multinomialPMF {d : ℕ} (m : ℕ) (x : Fin d → ℕ)
     (θ : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ((Nat.factorial m : ℝ) / (∏ i : Fin d, (Nat.factorial (x i) : ℝ))) * ∏ i : Fin d, (θ i) ^ (x i)
 theorem multinomialPMF_def {d : ℕ} (m : ℕ) (x : Fin d → ℕ) (θ : EuclideanSpace ℝ (Fin d)) :
@@ -551,7 +770,7 @@ theorem multinomialPMF_def {d : ℕ} (m : ℕ) (x : Fin d → ℕ) (θ : Euclide
 
 /-- The literal expression $\frac{m!}{\sum_{i=1}^d x_i} \prod_{i=1}^d \theta_i^{x_i}$ as printed
 in the source paper's display equation for the multinomial distribution. -/
-noncomputable def paperPrintedMultinomialExpr {d : ℕ} (m : ℕ) (x : Fin d → ℕ)
+@[expose] noncomputable def paperPrintedMultinomialExpr {d : ℕ} (m : ℕ) (x : Fin d → ℕ)
     (θ : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ((Nat.factorial m : ℝ) / (∑ i : Fin d, (x i : ℝ))) * ∏ i : Fin d, (θ i) ^ (x i)
 theorem paperPrintedMultinomialExpr_def {d : ℕ} (m : ℕ) (x : Fin d → ℕ)
@@ -604,13 +823,13 @@ theorem probSimplexInt_ne_zero {d : ℕ} {θ : EuclideanSpace ℝ (Fin d)}
 
 /-- Coordinatewise `NNReal` probability weights associated with a point in
 `Convex.probSimplexInt (Fin d)`. -/
-noncomputable def simplexNNRealFun {d : ℕ} {θ : EuclideanSpace ℝ (Fin d)}
+@[expose] noncomputable def simplexNNRealFun {d : ℕ} {θ : EuclideanSpace ℝ (Fin d)}
     (hθ : θ ∈ Convex.probSimplexInt (Fin d)) : Fin d → NNReal :=
   fun i ↦ ⟨θ i, probSimplexInt_coord_nonneg hθ i⟩
 
 /-- Convert a point $\theta \in \mathrm{Convex.probSimplexInt}\ (\mathrm{Fin}\ d)$ into an element
 of Mathlib's `Convexity.StdSimplex NNReal (Fin d)`. -/
-noncomputable def simplexToStdSimplexNNReal {d : ℕ} {θ : EuclideanSpace ℝ (Fin d)}
+@[expose] noncomputable def simplexToStdSimplexNNReal {d : ℕ} {θ : EuclideanSpace ℝ (Fin d)}
     (hθ : θ ∈ Convex.probSimplexInt (Fin d)) : Convexity.StdSimplex NNReal (Fin d) where
   weights := Finsupp.equivFunOnFinite.symm (simplexNNRealFun hθ)
   nonneg _ := NNReal.coe_nonneg _
@@ -674,8 +893,7 @@ theorem counterexample_paperPrintedMultinomialExpr :
   intro θ
   have hθ : θ ∈ Convex.probSimplexInt (Fin 2) := by
     rw [mem_probSimplexInt_fin_iff]
-    refine ⟨by simp [θ, Fin.sum_univ_two]; norm_num, fun i ↦ ?_⟩
-    fin_cases i <;> simp [θ]
+    refine ⟨by simp [θ, Fin.sum_univ_two]; norm_num, fun i ↦ by fin_cases i <;> simp [θ]⟩
   have hpmf : multinomialPMF 2 ![1, 1] θ = 1 / 2 := by
     simp [multinomialPMF, θ, Fin.prod_univ_two, Nat.factorial]
   have hprinted : paperPrintedMultinomialExpr 2 ![1, 1] θ = 1 / 4 := by
@@ -689,8 +907,7 @@ theorem counterexample_paperPrintedMultinomialExpr :
       simp only [Finset.mem_piAntidiag, Finset.mem_univ, Fin.sum_univ_two,
         Finset.mem_insert, Finset.mem_singleton]
       constructor
-      · intro hf
-        have hf0 : f 0 ≤ 2 := by omega
+      · intro hf; have hf0 : f 0 ≤ 2 := by omega
         interval_cases h0 : f 0
         · right; right; ext i; fin_cases i <;> simp [h0]; omega
         · right; left; ext i; fin_cases i <;> simp [h0]; omega
@@ -699,20 +916,16 @@ theorem counterexample_paperPrintedMultinomialExpr :
     rw [hanti, Finset.sum_insert, Finset.sum_insert, Finset.sum_singleton]
     · simp [paperPrintedMultinomialExpr, θ, Fin.sum_univ_two, Fin.prod_univ_two, Nat.factorial]
       norm_num
-    · intro h
-      have h1 := congrFun (Finset.mem_singleton.mp h) 0
-      simp at h1
+    · intro h; simpa using congrFun (Finset.mem_singleton.mp h) 0
     · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-      · have h1 := congrFun h 0; simp at h1
-      · have h1 := congrFun h 0; simp at h1
+      exact ⟨fun h ↦ by simpa using congrFun h 0, fun h ↦ by simpa using congrFun h 0⟩
   exact ⟨hθ, hpmf, hprinted, hsum⟩
 
 /-- The positive orthant of the sphere of radius $2$ in $\mathbb{R}^d$,
 $\mathbb{S}^{d-1}_{2,+} = \{z \in \mathbb{R}^d : \sum_{i=1}^d z_i^2 = 4,\ z_i > 0\}$. -/
-def posSphereRadiusTwo (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
+@[expose] def posSphereRadiusTwo (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {z | (∑ i : Fin d, (z i) ^ 2 = 4) ∧ ∀ i : Fin d, 0 < z i}
-@[simp] theorem mem_posSphereRadiusTwo_iff {d : ℕ} (z : EuclideanSpace ℝ (Fin d)) :
+theorem mem_posSphereRadiusTwo_iff {d : ℕ} (z : EuclideanSpace ℝ (Fin d)) :
     z ∈ posSphereRadiusTwo d ↔ (∑ i : Fin d, (z i) ^ 2 = 4) ∧ ∀ i : Fin d, 0 < z i := Iff.rfl
 theorem posSphereRadiusTwo.sum_sq_eq_four {d : ℕ} {z : EuclideanSpace ℝ (Fin d)}
     (hz : z ∈ posSphereRadiusTwo d) : ∑ i : Fin d, (z i) ^ 2 = 4 := hz.1
@@ -730,7 +943,8 @@ theorem posSphereRadiusTwo.norm_eq_two {d : ℕ} {z : EuclideanSpace ℝ (Fin d)
 
 /-- Coordinatewise square-root map $\sqrt{\bm{x}} = (\sqrt{x_1}, \dots, \sqrt{x_d})$ on
 `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def vecSqrt {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def vecSqrt {d : ℕ} (x : EuclideanSpace ℝ (Fin d))
+    : EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm fun i ↦ Real.sqrt (x i)
 @[simp] theorem vecSqrt_apply {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     vecSqrt x i = Real.sqrt (x i) := rfl
@@ -739,7 +953,7 @@ theorem vecSqrt_nonneg {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
 
 /-- The Bhattacharyya square-root inner product
 $\langle \sqrt{\bm{x}}, \sqrt{\bm{y}} \rangle = \sum_{i=1}^d \sqrt{x_i y_i}$. -/
-noncomputable def sqrtInner {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose] noncomputable def sqrtInner {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i : Fin d, Real.sqrt (x i * y i)
 theorem sqrtInner_def {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) :
     sqrtInner x y = ∑ i : Fin d, Real.sqrt (x i * y i) := rfl
@@ -800,14 +1014,14 @@ theorem sqrtInner_eq_one_iff_of_mem_probSimplex {d : ℕ}
 /-- The coordinate transformation $z_i = 2\sqrt{\theta_i}$ mapping the probability simplex
 `Convex.probSimplexInt (Fin d)` to the positive portion $\mathbb{S}^{d-1}_{2,+}$ of the sphere
 of radius $2$. -/
-noncomputable def simplexToSphereMap {d : ℕ} (θ : EuclideanSpace ℝ (Fin d)) :
+@[expose] noncomputable def simplexToSphereMap {d : ℕ} (θ : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) := (2 : ℝ) • vecSqrt θ
 @[simp] theorem simplexToSphereMap_apply {d : ℕ} (θ : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     simplexToSphereMap θ i = 2 * Real.sqrt (θ i) := rfl
 
 /-- The inverse coordinate transformation $\theta_i = z_i^2 / 4$ mapping $\mathbb{S}^{d-1}_{2,+}$
 back to `Convex.probSimplexInt (Fin d)`. -/
-noncomputable def sphereToSimplexMap {d : ℕ} (z : EuclideanSpace ℝ (Fin d)) :
+@[expose] noncomputable def sphereToSimplexMap {d : ℕ} (z : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) := (WithLp.equiv 2 (Fin d → ℝ)).symm fun i ↦ (z i) ^ 2 / 4
 @[simp] theorem sphereToSimplexMap_apply {d : ℕ} (z : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
     sphereToSimplexMap z i = (z i) ^ 2 / 4 := rfl
@@ -844,7 +1058,7 @@ theorem inner_half_simplexToSphereMap {d : ℕ} {θ θ' : EuclideanSpace ℝ (Fi
 
 /-- The multinomial Fisher information metric $g_{ij}(\theta) = \delta_{ij} / \theta_i$ on the
 probability simplex `Convex.probSimplexInt (Fin d)` (normalized to unit sample size). -/
-noncomputable def multinomialFisherMetric {d : ℕ} (θ : EuclideanSpace ℝ (Fin d)) :
+@[expose] noncomputable def multinomialFisherMetric {d : ℕ} (θ : EuclideanSpace ℝ (Fin d)) :
     Matrix (Fin d) (Fin d) ℝ := Matrix.of fun i j ↦ if i = j then 1 / θ i else 0
 @[simp] theorem multinomialFisherMetric_apply {d : ℕ} (θ : EuclideanSpace ℝ (Fin d)) (i j : Fin d) :
     multinomialFisherMetric θ i j = if i = j then 1 / θ i else 0 := rfl
@@ -955,7 +1169,7 @@ theorem sum_coordPartial_simplexToSphereMap_mul {d : ℕ} {θ : EuclideanSpace �
 /-- The geodesic distance $d(\theta, \theta') = 2 \arccos(\sum_{i=1}^d \sqrt{\theta_i \theta'_i})$
 on the multinomial statistical manifold equipped with the Fisher metric (isometric to
 $\mathbb{S}^{d-1}_{2,+}$). -/
-noncomputable def sphereGeodesicDist {d : ℕ} (θ θ' : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose] noncomputable def sphereGeodesicDist {d : ℕ} (θ θ' : EuclideanSpace ℝ (Fin d)) : ℝ :=
   2 * Real.arccos (sqrtInner θ θ')
 theorem sphereGeodesicDist_def {d : ℕ} (θ θ' : EuclideanSpace ℝ (Fin d)) :
     sphereGeodesicDist θ θ' = 2 * Real.arccos (sqrtInner θ θ') := rfl
@@ -980,7 +1194,7 @@ theorem sphereGeodesicDist_eq_zero_iff {d : ℕ} {θ θ' : EuclideanSpace ℝ (F
 
 /-- The Hellinger distance $d_H(\theta, \theta') = 2 \sin(d(\theta, \theta') / 4)$ expressed in
 terms of the spherical geodesic distance $d(\theta, \theta')$. -/
-noncomputable def hellingerGeodesicDist {d : ℕ} (θ θ' : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose] noncomputable def hellingerGeodesicDist {d : ℕ} (θ θ' : EuclideanSpace ℝ (Fin d)) : ℝ :=
   2 * Real.sin (sphereGeodesicDist θ θ' / 4)
 theorem hellingerGeodesicDist_def {d : ℕ} (θ θ' : EuclideanSpace ℝ (Fin d)) :
     hellingerGeodesicDist θ θ' = 2 * Real.sin (sphereGeodesicDist θ θ' / 4) := rfl
@@ -1019,7 +1233,7 @@ theorem hellingerGeodesicDist_eq_norm_vecSqrt_sub {d : ℕ}
 
 /-- Discrete probability measure on `Fin d` associated with a simplex point
 $\theta \in \mathrm{Convex.probSimplexInt}\ (\mathrm{Fin}\ d)$. -/
-noncomputable def simplexDiscreteMeasure {d : ℕ} (θ : EuclideanSpace ℝ (Fin d)) :
+@[expose] noncomputable def simplexDiscreteMeasure {d : ℕ} (θ : EuclideanSpace ℝ (Fin d)) :
     Measure (Fin d) :=
   Measure.count.withDensity fun i ↦ ENNReal.ofReal (θ i)
 
@@ -1110,7 +1324,7 @@ theorem tendsto_two_mul_sin_div_four_div_half :
 /-! ### Text document representations: smoothed IDF, TF-IDF, and $L^1$/$L^2$ embeddings -/
 
 /-- Smoothed inverse document frequency $\mathrm{idf}_w = \ln\frac{N+1}{\mathrm{df}_w+1} + 1$. -/
-noncomputable def smoothedIdf (N df : ℝ) : ℝ := Real.log ((N + 1) / (df + 1)) + 1
+@[expose] noncomputable def smoothedIdf (N df : ℝ) : ℝ := Real.log ((N + 1) / (df + 1)) + 1
 theorem smoothedIdf_def (N df : ℝ) :
     smoothedIdf N df = Real.log ((N + 1) / (df + 1)) + 1 := rfl
 theorem one_le_smoothedIdf {N df : ℝ} (hdf : 0 ≤ df) (hN : df ≤ N) : 1 ≤ smoothedIdf N df := by
@@ -1122,7 +1336,7 @@ theorem smoothedIdf_pos {N df : ℝ} (hdf : 0 ≤ df) (hN : df ≤ N) : 0 < smoo
 
 /-- Term frequency–inverse document frequency weight
 $\mathrm{tfidf}_w = x_w \cdot \mathrm{idf}_w = x_w (\ln\frac{N + 1}{\mathrm{df}_w + 1} + 1)$. -/
-noncomputable def tfidfWeight (N df x : ℝ) : ℝ := x * smoothedIdf N df
+@[expose] noncomputable def tfidfWeight (N df x : ℝ) : ℝ := x * smoothedIdf N df
 theorem tfidfWeight_def (N df x : ℝ) : tfidfWeight N df x = x * smoothedIdf N df := rfl
 theorem tfidfWeight_nonneg {N df x : ℝ} (hdf : 0 ≤ df) (hN : df ≤ N) (hx : 0 ≤ x) :
     0 ≤ tfidfWeight N df x := mul_nonneg hx (le_of_lt (smoothedIdf_pos hdf hN))
@@ -1130,7 +1344,7 @@ theorem tfidfWeight_pos {N df x : ℝ} (hdf : 0 ≤ df) (hN : df ≤ N) (hx : 0 
     0 < tfidfWeight N df x := mul_pos hx (smoothedIdf_pos hdf hN)
 
 /-- Coordinatewise TF-IDF feature vector in `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def tfidfVec {d : ℕ} (N : ℝ) (df x : EuclideanSpace ℝ (Fin d)) :
+@[expose] noncomputable def tfidfVec {d : ℕ} (N : ℝ) (df x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm fun i ↦ tfidfWeight N (df i) (x i)
 @[simp] theorem tfidfVec_apply {d : ℕ} (N : ℝ) (df x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
@@ -1138,7 +1352,7 @@ noncomputable def tfidfVec {d : ℕ} (N : ℝ) (df x : EuclideanSpace ℝ (Fin d
 
 /-- The $L^1$-normalized term-frequency simplex embedding
 $\hat{\Theta}_{\mathrm{tf}}(\bm{x})_i = \frac{x_i}{\sum_k x_k}$. -/
-noncomputable def tfSimplexEmbedding {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
+@[expose] noncomputable def tfSimplexEmbedding {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm fun i ↦ x i / ∑ k : Fin d, x k
 @[simp] theorem tfSimplexEmbedding_apply {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
@@ -1158,7 +1372,7 @@ theorem tfSimplexEmbedding_mem_probSimplex {d : ℕ} [Nonempty (Fin d)]
 
 /-- The $L^1$-normalized TF-IDF simplex embedding
 $\hat{\Theta}_{\mathrm{tfidf}}(\bm{x})_i = \frac{x_i \mathrm{idf}_i}{\sum_k x_k \mathrm{idf}_k}$. -/
-noncomputable def tfidfSimplexEmbedding {d : ℕ} (N : ℝ)
+@[expose] noncomputable def tfidfSimplexEmbedding {d : ℕ} (N : ℝ)
     (df x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm fun i ↦
     (x i * smoothedIdf N (df i)) / ∑ k : Fin d, x k * smoothedIdf N (df k)
@@ -1186,11 +1400,11 @@ theorem tfidfSimplexEmbedding_mem_probSimplex {d : ℕ} [Nonempty (Fin d)]
   exact tfSimplexEmbedding_mem_probSimplex fun k ↦ tfidfWeight_pos (hdf k) (hN k) (hx k)
 
 /-- The $L^2$-normalized term-frequency representation $\bm{x} / \|\bm{x}\|_2$. -/
-noncomputable def tfL2Embedding {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
+@[expose] noncomputable def tfL2Embedding {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) := (‖x‖⁻¹ : ℝ) • x
 /-- The $L^2$-normalized TF-IDF representation
 $\mathrm{tfidf}(\bm{x}) / \|\mathrm{tfidf}(\bm{x})\|_2$. -/
-noncomputable def tfidfL2Embedding {d : ℕ} (N : ℝ) (df x : EuclideanSpace ℝ (Fin d)) :
+@[expose] noncomputable def tfidfL2Embedding {d : ℕ} (N : ℝ) (df x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) := (‖tfidfVec N df x‖⁻¹ : ℝ) • tfidfVec N df x
 theorem norm_tfL2Embedding_eq_one {d : ℕ} {x : EuclideanSpace ℝ (Fin d)} (hx : x ≠ 0) :
     ‖tfL2Embedding x‖ = 1 := by
@@ -1203,7 +1417,7 @@ theorem norm_tfidfL2Embedding_eq_one {d : ℕ} {N : ℝ} {df x : EuclideanSpace 
 
 /-- Percentage test-error decrease $E_d = \frac{E_o - E_m}{E_o} \cdot 100$ comparing the original
 model error $E_o$ and the conformally modified model error $E_m$. -/
-noncomputable def errorDecreasePercent (E_o E_m : ℝ) : ℝ := ((E_o - E_m) / E_o) * 100
+@[expose] noncomputable def errorDecreasePercent (E_o E_m : ℝ) : ℝ := ((E_o - E_m) / E_o) * 100
 theorem errorDecreasePercent_def (E_o E_m : ℝ) :
     errorDecreasePercent E_o E_m = ((E_o - E_m) / E_o) * 100 := rfl
 theorem errorDecreasePercent_pos_iff {E_o E_m : ℝ} (hEo : 0 < E_o) :
@@ -1223,13 +1437,13 @@ theorem errorDecreasePercent_eq_zero_iff {E_o E_m : ℝ} (hEo : E_o ≠ 0) :
     div_eq_zero_iff, or_iff_left hEo, sub_eq_zero, eq_comm]
 
 /-- Precision $P = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}$ in binary classification. -/
-noncomputable def precisionScore (tp fp : ℝ) : ℝ := tp / (tp + fp)
+@[expose] noncomputable def precisionScore (tp fp : ℝ) : ℝ := tp / (tp + fp)
 theorem precisionScore_def (tp fp : ℝ) : precisionScore tp fp = tp / (tp + fp) := rfl
 /-- Recall $R = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}$ in binary classification. -/
-noncomputable def recallScore (tp fn : ℝ) : ℝ := tp / (tp + fn)
+@[expose] noncomputable def recallScore (tp fn : ℝ) : ℝ := tp / (tp + fn)
 theorem recallScore_def (tp fn : ℝ) : recallScore tp fn = tp / (tp + fn) := rfl
 /-- The $F_1$ score $F_1 = \frac{2 P \cdot R}{P + R}$, the harmonic mean of precision and recall. -/
-noncomputable def f1Score (P R : ℝ) : ℝ := (2 * P * R) / (P + R)
+@[expose] noncomputable def f1Score (P R : ℝ) : ℝ := (2 * P * R) / (P + R)
 theorem f1Score_def (P R : ℝ) : f1Score P R = (2 * P * R) / (P + R) := rfl
 theorem f1Score_comm (P R : ℝ) : f1Score P R = f1Score R P := by rw [f1Score, f1Score]; ring
 @[simp] theorem f1Score_self {P : ℝ} (hP : P ≠ 0) : f1Score P P = P := by
@@ -1242,8 +1456,7 @@ theorem f1Score_precision_recall_eq {tp fp fn : ℝ}
   have h1 : 0 < tp + fp := by linarith
   have h2 : 0 < tp + fn := by linarith
   have h3 : 0 < 2 * tp + fp + fn := by linarith
-  rw [f1Score, precisionScore, recallScore]
-  field_simp [ne_of_gt htp, ne_of_gt h1, ne_of_gt h2, ne_of_gt h3]; ring
+  rw [f1Score, precisionScore, recallScore]; field_simp [h1.ne', h2.ne', h3.ne', htp.ne']; ring
 theorem f1Score_mem_Ioc {tp fp fn : ℝ} (htp : 0 < tp) (hfp : 0 ≤ fp) (hfn : 0 ≤ fn) :
     f1Score (precisionScore tp fp) (recallScore tp fn) ∈ Set.Ioc 0 1 := by
   rw [f1Score_precision_recall_eq htp hfp hfn, Set.mem_Ioc]
@@ -1257,18 +1470,18 @@ theorem f1Score_eq_one_iff {tp fp fn : ℝ} (htp : 0 < tp) (hfp : 0 ≤ fp) (hfn
 
 /-- A paired $t$-test $p$-value indicates a statistically significant change in $F_1$ score at the
 $0.05$ significance level when $p < 0.05$. -/
-def IsStatisticallySignificant (pValue : ℝ) : Prop := pValue < 0.05
+@[expose] def IsStatisticallySignificant (pValue : ℝ) : Prop := pValue < 0.05
 @[simp] theorem isStatisticallySignificant_iff (pValue : ℝ) :
     IsStatisticallySignificant pValue ↔ pValue < 0.05 := Iff.rfl
 /-- A conformally modified kernel achieves an accuracy improvement over the original kernel when
 its $F_1$ score is strictly higher ($F_{1,\mathrm{orig}} < F_{1,\mathrm{mod}}$). -/
-def IsAccuracyImprovement (f1Orig f1Mod : ℝ) : Prop := f1Orig < f1Mod
+@[expose] def IsAccuracyImprovement (f1Orig f1Mod : ℝ) : Prop := f1Orig < f1Mod
 @[simp] theorem isAccuracyImprovement_iff (f1Orig f1Mod : ℝ) :
     IsAccuracyImprovement f1Orig f1Mod ↔ f1Orig < f1Mod := Iff.rfl
 /-- A conformally modified kernel achieves an efficiency improvement over the original kernel if
 either $F_{1,\mathrm{orig}} < F_{1,\mathrm{mod}}$, or $F_{1,\mathrm{mod}} \le F_{1,\mathrm{orig}}$
 with $p \ge 0.05$ and $\mathrm{sv}_{\mathrm{mod}} < \mathrm{sv}_{\mathrm{orig}}$. -/
-def IsEfficiencyImprovement (f1Orig f1Mod pValue : ℝ) (svOrig svMod : ℕ) : Prop :=
+@[expose] def IsEfficiencyImprovement (f1Orig f1Mod pValue : ℝ) (svOrig svMod : ℕ) : Prop :=
   f1Orig < f1Mod ∨ (f1Mod ≤ f1Orig ∧ 0.05 ≤ pValue ∧ svMod < svOrig)
 @[simp] theorem isEfficiencyImprovement_iff (f1Orig f1Mod pValue : ℝ) (svOrig svMod : ℕ) :
     IsEfficiencyImprovement f1Orig f1Mod pValue svOrig svMod ↔
@@ -1278,8 +1491,7 @@ theorem IsAccuracyImprovement.isEfficiencyImprovement {f1Orig f1Mod pValue : ℝ
     IsEfficiencyImprovement f1Orig f1Mod pValue svOrig svMod := Or.inl h
 theorem IsEfficiencyImprovement.of_nonSignificant_sv_decrease {f1Orig f1Mod pValue : ℝ}
     {svOrig svMod : ℕ} (hf1 : f1Mod ≤ f1Orig) (hp : ¬ IsStatisticallySignificant pValue)
-    (hsv : svMod < svOrig) :
-    IsEfficiencyImprovement f1Orig f1Mod pValue svOrig svMod :=
+    (hsv : svMod < svOrig) : IsEfficiencyImprovement f1Orig f1Mod pValue svOrig svMod :=
   Or.inr ⟨hf1, not_lt.mp hp, hsv⟩
 
 end Papers.arxiv_2406_00499

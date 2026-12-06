@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Grand-Clément, Nian Si, Shengbo
    Wang, "Dynamic Programming-Compatible Uncertainty Sets in Robust Markov Decision Processes",
-   arXiv:2411.08435v1, https://arxiv.org/abs/2411.08435v1, DOI:
+   arXiv:2411.08435, https://arxiv.org/abs/2411.08435, DOI:
    https://doi.org/10.1287/moor.2024.0760. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -43,7 +43,7 @@ initial-state dependence proofs (`Papers/arxiv_2411_08435/InitialStateDependence
 ## Source correspondence
 
 Supports `moor_arxiv.tex` Appendix G
-(`\label{app:example discussion}`, lines 1127–1234).
+(`app:example discussion`, lines 1127–1234).
 -/
 
 public section

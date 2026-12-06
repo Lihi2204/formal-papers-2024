@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2405_20912.Defs
-public import Papers.arxiv_2405_20912.FinDist
+import Papers.arxiv_2405_20912.FinDist
 public import Papers.arxiv_2405_20912.StochasticOrder
 public import Papers.arxiv_2405_20912.StochasticTiming
 public import Papers.arxiv_2405_20912.MasterProblems
@@ -33,17 +33,17 @@ import Mathlib.Tactic.Ring
 # Worked Paper Examples and Joint Non-Vacuity Witness
 
 Formalization under standard Lean axioms of the worked examples from
-Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v1`) together with a
+Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v6`) together with a
 non-degenerate intended-domain joint non-vacuity witness:
 
-1. **Example 1** (`\label{table:example_skill_comps}`, `main.tex:354-439`):
+1. **Example 1** (Section 3, Table 1, `sections/problem_description.tex`):
    exact five-element enumeration of $\mathcal{S}_q$ for `req = ![3, 2, 1]`.
-2. **Example 2** (`\label{ex:label_extension}`, `ex_labelExtension.PNG`,
-   `main.tex:840-862`): two-bin label extension along `(o, 1, 3)` verifying finish-time
-   distributions, medians, $\omega_\gamma$-finish times, raw and shifted reduced costs, and
-   task-resource reset of task `1` to `1`.
-3. **Example 3** (`\label{graphics:example_dominance_rules}`, `ex_dominance.PNG`,
-   `main.tex:926-951`): comparison between `(o, 1, 3)` and `(o, 2, 3)` showing that
+2. **Example 2** (Section 5.2, Figure 2, `ex_labelExtension.PNG`,
+   `sections/solution_approach.tex`): two-bin label extension along `(o, 1, 3)` verifying
+   finish-time distributions, medians, $\omega_\gamma$-finish times, raw and shifted reduced costs,
+   and task-resource reset of task `1` to `1`.
+3. **Example 3** (Section 5.2, Figure 3, `ex_dominance.PNG`,
+   `sections/solution_approach.tex`): comparison between `(o, 1, 3)` and `(o, 2, 3)` showing that
    `DominatesAMP` holds (`24 ≤ 27.5` raw; `15 ≤ 18.5` shifted) while `DominatesDMP` fails
    (`14.5 < 15` raw; `5.5 < 6` shifted).
 4. **Joint non-vacuity witness**: non-degenerate instance (`numTasks = 3`,
@@ -62,12 +62,12 @@ non-degenerate intended-domain joint non-vacuity witness:
 
 ## Source correspondence
 
-- `main.tex` (`\label{table:example_skill_comps}`,
-  `ex_labelExtension.PNG`, `ex_dominance.PNG`, `arXiv:2405.20912v1`).
+- `sections/problem_description.tex`, `sections/solution_approach.tex`
+  (Examples 1–3, Figures 2–3, `ex_labelExtension.PNG`, `ex_dominance.PNG`, `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
-None (see `PricingReset` and `README.md` for `ex:label_extension` L859 numerical note).
+None (see `PricingReset` and `README.md` for the Example 2 numerical note).
 -/
 
 public section
@@ -80,7 +80,7 @@ namespace Papers.arxiv_2405_20912
 
 section Example1
 
-/-- Problem instance for Example 1 (`main.tex:354-439`) with `3` skill levels and
+/-- Problem instance for Example 1 (`sections/problem_description.tex`) with `3` skill levels and
 `req = ![3, 2, 1]`. -/
 noncomputable def ex1Problem : TaskRoutingProblem where
   numTasks := 1; numSkills := 3; numProfiles := 1; numBins := 1
@@ -98,15 +98,15 @@ noncomputable def ex1Problem : TaskRoutingProblem where
   workforceQuantile := 1; gamma_nonneg := zero_le_one; gamma_le_one := le_rfl
 
 private def ex1Req : Fin ex1Problem.numSkills → ℕ := ![3, 2, 1]
-/-- Skill composition `s₁ = (1, 1, 1)` for Example 1 (`main.tex:354-439`). -/
+/-- Skill composition `s₁ = (1, 1, 1)` for Example 1 (`sections/problem_description.tex`). -/
 def ex1S1 : Fin ex1Problem.numSkills → ℕ := ![1, 1, 1]
-/-- Skill composition `s₂ = (0, 2, 1)` for Example 1 (`main.tex:354-439`). -/
+/-- Skill composition `s₂ = (0, 2, 1)` for Example 1 (`sections/problem_description.tex`). -/
 def ex1S2 : Fin ex1Problem.numSkills → ℕ := ![0, 2, 1]
-/-- Skill composition `s₃ = (0, 1, 2)` for Example 1 (`main.tex:354-439`). -/
+/-- Skill composition `s₃ = (0, 1, 2)` for Example 1 (`sections/problem_description.tex`). -/
 def ex1S3 : Fin ex1Problem.numSkills → ℕ := ![0, 1, 2]
-/-- Skill composition `s₄ = (1, 0, 2)` for Example 1 (`main.tex:354-439`). -/
+/-- Skill composition `s₄ = (1, 0, 2)` for Example 1 (`sections/problem_description.tex`). -/
 def ex1S4 : Fin ex1Problem.numSkills → ℕ := ![1, 0, 2]
-/-- Skill composition `s₅ = (0, 0, 3)` for Example 1 (`main.tex:354-439`). -/
+/-- Skill composition `s₅ = (0, 0, 3)` for Example 1 (`sections/problem_description.tex`). -/
 def ex1S5 : Fin ex1Problem.numSkills → ℕ := ![0, 0, 3]
 
 private lemma ex1_univ_skills :
@@ -154,8 +154,8 @@ private lemma mem_skillCompsOfReq_ex1_iff (s : Fin ex1Problem.numSkills → ℕ)
           fin_cases k' <;>
             simp only [ex1_univ_skills, ex1Req, ex1S1, ex1S2, ex1S3, ex1S4, ex1S5] <;> decide⟩
 
-/-- Example 1 (`\label{table:example_skill_comps}`, `main.tex:354-439`): exact enumeration of
-`ex1Problem.skillComps 0` as `{s₁, s₂, s₃, s₄, s₅}`. -/
+/-- Example 1 (Section 3, Table 1, `sections/problem_description.tex`): exact
+enumeration of `ex1Problem.skillComps 0` as `{s₁, s₂, s₃, s₄, s₅}`. -/
 theorem example1_skillComps_eq :
     ex1Problem.skillComps ⟨0, by decide⟩ = {ex1S1, ex1S2, ex1S3, ex1S4, ex1S5} := by
   ext s
@@ -163,8 +163,8 @@ theorem example1_skillComps_eq :
     mem_skillCompsOfReq_ex1_iff]
   simp only [Finset.mem_insert, Finset.mem_singleton]
 
-/-- Example 1 (`\label{table:example_skill_comps}`, `main.tex:354-439`): profile `(3, 2, 1)` admits
-exactly `5` assignable skill compositions. -/
+/-- Example 1 (Section 3, Table 1, `sections/problem_description.tex`): profile
+`(3, 2, 1)` admits exactly `5` assignable skill compositions. -/
 theorem example1_skillComps_card :
     (ex1Problem.skillComps ⟨0, by decide⟩).card = 5 := by
   rw [example1_skillComps_eq]
@@ -200,7 +200,7 @@ end Example1
 
 section Examples2And3
 
-/-- Problem instance for Examples 2 and 3 (`main.tex:840-862, 926-951`). -/
+/-- Problem instance for Examples 2 and 3 (`sections/solution_approach.tex`). -/
 noncomputable def ex23Problem : TaskRoutingProblem where
   numTasks := 3; numSkills := 1; numProfiles := 1; numBins := 2
   supply _ := 1; supply_pos _ := Nat.zero_lt_one
@@ -249,7 +249,7 @@ noncomputable def ex23Travel : StochasticTravelModel ex23Problem where
     else if b.1 = 0 ∧ u = some exT2 ∧ v = some exT3 then halfDist 0 1 (by decide)
     else FinDist.dirac 0
 
-/-- Dual solution for Examples 2 and 3 (`main.tex:844, 938`). -/
+/-- Dual solution for Examples 2 and 3 (`sections/solution_approach.tex`). -/
 noncomputable def ex23Dual : DualSolution ex23Problem where
   mu i := if i = exT1 then 2 else 0
   delta _ τ := if τ ≤ 1 then -2 else if τ ≤ 10 then -1 else 0
@@ -413,11 +413,11 @@ private lemma ex23_L2'_step :
     show ex23Problem.workforceQuantile = 19 / 20 from rfl, halfDist_quantile_95]
   exact ⟨stepDist_dirac_half (by decide) (by simp [ex23Problem]), by simp [ex23Problem]⟩
 
-/-- Example 2 (`\label{ex:label_extension}`, `ex_labelExtension.PNG`, `main.tex:840-862`):
-for `L¹` starting at `tl¹ = 2`, task `1` yields `F₁¹ = halfDist 6 7`, median `6 ∈ B₂`,
-`qTime = 7`, raw cost `10.5` (shifted `7.5`); extending to task `3` yields `F₃¹ = halfDist 10 11`,
-median `10`, `qTime = 11`, raw cost `24` (shifted `15`), and `perf 1` resets to `1` under both
-`extendLabelAMPRepaired` and `extendLabelAMPResetAllPred`. -/
+/-- Example 2 (Section 5.2, Figure 2, `ex_labelExtension.PNG`,
+`sections/solution_approach.tex`): for `L¹` starting at `tl¹ = 2`, task `1` yields
+`F₁¹ = halfDist 6 7`, median `6 ∈ B₂`, `qTime = 7`, raw cost `10.5` (shifted `7.5`); extending to
+task `3` yields `F₃¹ = halfDist 10 11`, median `10`, `qTime = 11`, raw cost `24` (shifted `15`),
+and `perf 1` resets to `1` under both `extendLabelAMPRepaired` and `extendLabelAMPResetAllPred`. -/
 theorem example2_labelExtension :
     let L₁ := initLabelAMP ex23Problem ex23Travel ex23Dual exProf 2 exT1
     let L₁' := extendLabelAMPRepaired ex23Problem ex23Travel ex23Dual exProf L₁ exT3
@@ -581,10 +581,11 @@ theorem example2_labelExtension :
     by rw [hL1'_c, ex23_epf, ex23_epf]; simp [ex23Problem]; norm_num,
     by simp [L₁', L₁], hL1'_p1, hL1''_p1, hsafe⟩
 
-/-- Example 3 (`\label{graphics:example_dominance_rules}`, `ex_dominance.PNG`,
-`main.tex:926-951`): label `L¹` along `(o, 1, 3)` (`cost = 15`, raw `24`, offset `6`, raw offset
-`15`) dominates `L²` along `(o, 2, 3)` (`cost = 18.5`, raw `27.5`, offset `5.5`, raw offset `14.5`)
-under `DominatesAMP`, yet fails `DominatesDMP` because `14.5 < 15` (`5.5 < 6`). -/
+/-- Example 3 (Section 5.2, Figure 3, `ex_dominance.PNG`,
+`sections/solution_approach.tex`): label `L¹` along `(o, 1, 3)` (`cost = 15`, raw `24`,
+offset `6`, raw offset `15`) dominates `L²` along `(o, 2, 3)` (`cost = 18.5`, raw `27.5`,
+offset `5.5`, raw offset `14.5`) under `DominatesAMP`, yet fails `DominatesDMP` because
+`14.5 < 15` (`5.5 < 6`). -/
 theorem example3_dominanceComparison :
     let L₁ := initLabelAMP ex23Problem ex23Travel ex23Dual exProf 2 exT1
     let L₁' := extendLabelAMPRepaired ex23Problem ex23Travel ex23Dual exProf L₁ exT3
@@ -671,7 +672,8 @@ theorem example3_dominanceComparison :
   have hdomAMP : DominatesAMP ex23Problem exProf L₁' L₂' := by
     rw [dominatesAMP_def]
     refine ⟨by simp only [L₁', L₂', extendLabelAMPRepaired_lastTask],
-      by rw [hL1'_c, hL2'_c]; norm_num, fun i _ ↦ ?_, fun τ _ ↦ by rw [hL1'_d, hL2'_d],
+      by rw [hL1'_c, hL2'_c]; norm_num, fun i _ ↦ ?_,
+      (FinDist.fsdLeOn_def _ _ _ _).mpr fun τ _ ↦ by rw [hL1'_d, hL2'_d],
       by rw [hL1'_d, hL2'_d], by rw [hL1'_q, hL2'_q]⟩
     fin_cases i
     · rw [hL1'_p1]; exact hL2'_f.feasible.perf_le_one exT1
@@ -1170,7 +1172,8 @@ theorem joint_intended_domain_non_vacuity :
     refine (dominatesDMP_def ..).mpr ⟨by simp only [L₁, L₂, initLabelDMP_lastTask], by
         rw [initLabelDMP_leaveTime, initLabelDMP_qTime, hstep1, initLabelDMP_leaveTime,
           initLabelDMP_qTime, hstep2]; dsimp only; linarith,
-      fun i _ ↦ by simp [L₁, L₂], fun τ _ ↦ by simp [L₁, L₂, hstep1, hstep2],
+      fun i _ ↦ by simp [L₁, L₂],
+      (FinDist.fsdLeOn_def _ _ _ _).mpr fun τ _ ↦ by simp [L₁, L₂, hstep1, hstep2],
       by simp [L₁, L₂, hstep1, hstep2], by simp [L₁, L₂, hstep1, hstep2], by simp [L₁, L₂]⟩
   have hdomAMP : DominatesAMP jnvProblem jnvQ1 L₁ L₂ := hdomDMP.to_dominatesAMP
   let G : Finset (Fin 1) := {0}
@@ -1191,7 +1194,8 @@ theorem joint_intended_domain_non_vacuity :
     have := congrArg CGCLabel.cost h; dsimp [C₁, C₂] at this; norm_num at this
   have hdomCGC : DominatesWithCGC G psi C₁ C₂ := by
     rw [dominatesWithCGC_def]
-    refine ⟨rfl, rfl, fun _ ↦ le_rfl, fun _ ↦ le_rfl, rfl, rfl, ?_, fun g hg hn ↦ ?_⟩
+    refine ⟨rfl, rfl, fun _ ↦ le_rfl, (FinDist.fsdLe_def _ _).mpr fun _ ↦ le_rfl,
+      rfl, rfl, ?_, fun g hg hn ↦ ?_⟩
     · have hgt : cgcGtSet G C₁ C₂ ⊆ G := fun g hg ↦ ((mem_cgcGtSet_iff G C₁ C₂ g).mp hg).1
       calc C₁.cost + ∑ g ∈ cgcGtSet G C₁ C₂, psi g
           ≤ C₁.cost + ∑ g ∈ G, psi g := by gcongr

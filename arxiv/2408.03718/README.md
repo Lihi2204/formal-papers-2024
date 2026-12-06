@@ -47,18 +47,24 @@ in full in `Papers/arxiv_2408_03718/CriticalValue.lean`.
      `2(1 - ε) ≥ ε` (strictly exceeding `ε` for `1/2 ≤ ε < 2/3`, so `P(ℋ_0) → 0` there, and
      failing with nonvanishing probability at `ε = 2/3`; moreover at `ε = 1/2`, even the edge
      condition `x_{(⌈n/2⌉)} - x_{(1)} ≤ 1/2` fails with probability tending to `1/2` by the
-     central limit theorem for the sample median). For every `ε > 3/4`, `ℋ_t` does hold for all
-     `t ≥ 0` with probability tending to `1` as `n → ∞`.
-- **Formal counterexample**: In `Papers/arxiv_2408_03718/ErrataCounterexamples.lean`,
-  `not_singleMidpointConnWitness_at_half_prob_pos` proves that for `n = 3` and `ε = 1/2`,
-  `(1 / 64 : ℝ) ≤ (uniformOpinionMeasure 3).real {x | ¬ SingleMidpointConnWitness 3 (1 / 2) x}`.
+     central limit theorem for the sample median). Throughout the sharp range `ε > 2/3`, `ℋ_t`
+     does hold for all `t ≥ 0` with probability tending to `1` as `n → ∞`.
+- **Formal counterexamples**: In `Papers/arxiv_2408_03718/ErrataCounterexamples.lean`:
+  - `not_singleMidpointConnWitness_at_half_prob_pos` proves that for `n = 3` and `ε = 1/2`,
+    `(1 / 64 : ℝ) ≤ (uniformOpinionMeasure 3).real {x | ¬ SingleMidpointConnWitness 3 (1 / 2) x}`.
+  - `tendsto_prob_not_singleMidpointConnWitness_of_lt_two_thirds` and
+    `tendsto_prob_not_forall_singleMidpointConnWitness_of_lt_two_thirds` prove that for every
+    `ε < 2/3` (in particular throughout `1/2 ≤ ε < 2/3`), `P(ℋ_0) → 0` and
+    `P(∀ t ≥ 0, ℋ_t) → 0` as `n → ∞`.
 - **Formalized proof**:
-  - `tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters` in
+  - `tendsto_prob_singleMidpointConnWitness_of_gt_two_thirds` in
     `Papers/arxiv_2408_03718/MidpointPreservation.lean` proves `P(∀ t ≥ 0, ℋ_t) → 1` as `n → ∞`
-    for every `ε > 3/4`.
+    throughout the sharp regime `ε > 2/3` (with
+    `tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters` retained as a corollary).
   - `tendsto_prob_quantileConnWitness_of_ge_half` in
     `Papers/arxiv_2408_03718/QuantilePreservation.lean` replaces the single midpoint `(⌈n/2⌉)` by
-    six quantile checkpoints `(0, ⌊n/6⌋, ⌊2n/6⌋, ⌊3n/6⌋, ⌊4n/6⌋, ⌊5n/6⌋, n - 1)` at `t = 0`,
+    six quantile checkpoints `(0, ⌊n/6⌋, ⌊2n/6⌋, ⌊3n/6⌋, ⌊4n/6⌋, ⌊5n/6⌋, n - 1)` at `t = 0` on
+    `1/2 ≤ ε ≤ 2/3` (using `QuantileSetup.lean`, which covers `1/2 ≤ ε ≤ 3/4`),
     proving connectedness at `t = 0, 1` via Lemma 8 and showing that
     after one synchronous update all opinions contract into `[1/5, 4/5]` with `> (2/3) n` agents
     in `[1/5, 7/10]` and `[3/10, 4/5]`, establishing `ℋ_1` and hence connectedness for all
@@ -84,7 +90,6 @@ in full in `Papers/arxiv_2408_03718/CriticalValue.lean`.
 
 ## Module Structure (`namespace Papers.arxiv_2408_03718`)
 
-- `Papers/arxiv_2408_03718.lean`: top-level re-export module.
 - `Papers/arxiv_2408_03718/Model.lean`:
   - `opinionGraph`, `IsConsensus`, `neighborSet`, `hkStep`, `hkOrbit`, `AchievesConsensus`,
     `uniformUnitMeasure`, `uniformOpinionMeasure`.
@@ -102,9 +107,9 @@ in full in `Papers/arxiv_2408_03718/CriticalValue.lean`.
     `tendsto_prob_initial_connected` (Lemma 9).
 - `Papers/arxiv_2408_03718/MidpointPreservation.lean`:
   - `EdgeOverlapGood`, `SingleMidpointConnWitness`, `connected_of_singleMidpointConnWitness`,
-    `singleMidpointConnWitness_hkStep`, and
-    `tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters`
-    (Lemma 10 three-checkpoint route for `ε > 3/4`).
+    `singleMidpointConnWitness_hkStep`, `tendsto_prob_singleMidpointConnWitness_of_gt_two_thirds`,
+    and `tendsto_prob_singleMidpointConnWitness_of_gt_three_quarters`
+    (Lemma 10 three-checkpoint route for the sharp regime `ε > 2/3`).
 - `Papers/arxiv_2408_03718/QuantileSetup.lean`:
   - `BalancedSixthConfig`, `connected_zero_and_one_of_balanced`, and
     `hkStep_one_bounds_of_balanced` (one-step contraction into `[1/5, 4/5]` for
@@ -113,10 +118,13 @@ in full in `Papers/arxiv_2408_03718/CriticalValue.lean`.
   - `QuantileConnWitness` and `tendsto_prob_quantileConnWitness_of_ge_half`
     (Lemma 10 for all `ε ≥ 1/2`, including `ε = 1/2`).
 - `Papers/arxiv_2408_03718/CriticalValue.lean`:
-  - `tendsto_prob_achievesConsensus_of_gt_three_quarters`,
+  - `tendsto_prob_achievesConsensus_of_gt_two_thirds`,
+    `tendsto_prob_achievesConsensus_of_gt_three_quarters`,
     `tendsto_prob_achievesConsensus_of_ge_half`, and
     `critical_value_up_to_half` (Theorem 1), together with the concrete
     boundary witness `achievesConsensus_boundary_example` (`n = 3, ε = 1/2`).
 - `Papers/arxiv_2408_03718/ErrataCounterexamples.lean`:
-  - `initial_disconnected_prob_gt_pow_sub_two` and
-    `not_singleMidpointConnWitness_at_half_prob_pos`.
+  - `initial_disconnected_prob_gt_pow_sub_two`,
+    `not_singleMidpointConnWitness_at_half_prob_pos`,
+    `tendsto_prob_not_singleMidpointConnWitness_of_lt_two_thirds`, and
+    `tendsto_prob_not_forall_singleMidpointConnWitness_of_lt_two_thirds`.

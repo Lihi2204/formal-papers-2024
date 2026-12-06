@@ -62,6 +62,7 @@ variable {m n : Type*}
 /-! ### Weighted Least Squares Objective and Diagonal Simplification -/
 
 /-- The weighted least squares objective `‖D^{1/2}(Ax - b)‖₂` (Section 1, eq. (1)). -/
+@[nolint defsWithUnderscore]
 noncomputable def wlsObjective [Fintype m] [DecidableEq m] [Fintype n]
     (D : Matrix m m ℝ) (A : Matrix m n ℝ) (b : m → ℝ) (x : n → ℝ) : ℝ :=
   ‖WithLp.toLp 2 (CFC.sqrt D *ᵥ (A *ᵥ x - b))‖
@@ -154,6 +155,7 @@ theorem wlsObjective_diagonal [Fintype m] [DecidableEq m] [Fintype n]
 
 /-- A vector `x` is a solution to the weighted least squares problem (eq. (1)) if it globally
 minimizes `wlsObjective D A b`. -/
+@[nolint defsWithUnderscore]
 def IsWLSSolution [Fintype m] [DecidableEq m] [Fintype n]
     (D : Matrix m m ℝ) (A : Matrix m n ℝ) (b : m → ℝ) (x : n → ℝ) : Prop :=
   ∀ z : n → ℝ, wlsObjective D A b x ≤ wlsObjective D A b z
@@ -415,6 +417,7 @@ theorem existsUnique_isWLSSolution [Fintype m] [DecidableEq m] [Fintype n]
 /-! ### Exact Iterative Refinement Step (Algorithm 1) -/
 
 /-- Exact residual `r = b - A x` in iterative refinement (Algorithm 1, line 3). -/
+@[nolint defsWithUnderscore]
 def irResidual [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (x : n → ℝ) : m → ℝ :=
   b - A *ᵥ x
 

@@ -97,6 +97,7 @@ variable {V V' K K' : Type*} {G : SimpleGraph V} {G' : SimpleGraph V'}
 
 /-- The color-`j` degree $\deg_j(v)$ of vertex `v` under an edge labeling `C`, defined as the
 cardinality of its neighbor set in `C.labelGraph j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def labelDegree (C : G.EdgeLabeling K) (j : K) (v : V) : ℕ :=
   ((C.labelGraph j).neighborSet v).ncard
 
@@ -182,6 +183,7 @@ theorem labelDegree_congr (C : G.EdgeLabeling K) (e : G ≃g G') (j : K) (v : V)
   rw [labelDegree_pullback_iso C e.symm j (e v), e.symm_apply_apply]
 
 /-- The set $E_j^G(S)$ of edges colored `j` whose endpoints both lie in `S`. -/
+@[nolint defsWithUnderscore]
 def colorInducedEdges (C : G.EdgeLabeling K) (S : Set V) (j : K) : Set (Sym2 V) :=
   {e ∈ (C.labelGraph j).edgeSet | ∀ u ∈ e, u ∈ S}
 
@@ -216,6 +218,7 @@ theorem colorInducedEdges_pairwiseDisjoint (C : G.EdgeLabeling K) (S : Set V) :
   exact Set.disjoint_left.mp hd h₁.1 h₂.1
 
 /-- The number $e_j^G(S) = |E_j^G(S)|$ of edges colored `j` induced by vertex set `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def inducedColorCount (C : G.EdgeLabeling K) (S : Set V) (j : K) : ℕ :=
   (colorInducedEdges C S j).ncard
 
@@ -235,6 +238,7 @@ theorem inducedColorCount_mono [Finite V] (C : G.EdgeLabeling K) {S T : Set V}
   exact Set.ncard_le_ncard (colorInducedEdges_mono C hST j) (Set.toFinite _)
 
 /-- The open-neighborhood color count $e_j^G(v) = e_j^G(N^G(v))$ of color `j` at `v`. -/
+@[nolint defsWithUnderscore]
 noncomputable def openNbhdColorCount (C : G.EdgeLabeling K) (v : V) (j : K) : ℕ :=
   inducedColorCount C (G.neighborSet v) j
 
@@ -243,6 +247,7 @@ lemma openNbhdColorCount_def (C : G.EdgeLabeling K) (v : V) (j : K) :
   rfl
 
 /-- The closed-neighborhood color count $e_j^G[v] = e_j^G(N^G[v])$ of color `j` at `v`. -/
+@[nolint defsWithUnderscore]
 noncomputable def closedNbhdColorCount (C : G.EdgeLabeling K) (v : V) (j : K) : ℕ :=
   inducedColorCount C (G.closedNeighborSet v) j
 
@@ -500,6 +505,7 @@ variable {V V' : Type*} {G : SimpleGraph V} {G' : SimpleGraph V'}
 /-- An edge labeling `C : G.EdgeLabeling (Fin k)` is a **flip coloring** for degree sequence `a`
 if each color `j` spans an `a j`-regular subgraph and for every vertex `v`, the closed-neighborhood
 color counts $e_j^G[v]$ are strictly decreasing in `j`. -/
+@[nolint defsWithUnderscore]
 def IsFlipColoring {k : ℕ} (C : G.EdgeLabeling (Fin k)) (a : Fin k → ℕ) : Prop :=
   (∀ j v, labelDegree C j v = a j) ∧ (∀ v, StrictAnti fun j ↦ closedNbhdColorCount C v j)
 
@@ -539,6 +545,7 @@ variable {V V' : Type*} {G : SimpleGraph V} {G' : SimpleGraph V'}
 
 /-- A finite nonempty simple graph `G` is an **`a`-flip graph** (for `a : Fin k → ℕ`) if `k ≥ 2`,
 `a` is strictly increasing and positive, and `G` admits a flip coloring for `a`. -/
+@[nolint defsWithUnderscore]
 def IsFlipGraph (G : SimpleGraph V) {k : ℕ} (a : Fin k → ℕ) : Prop :=
   2 ≤ k ∧ StrictMono a ∧ (∀ j, 0 < a j) ∧ Finite V ∧ Nonempty V ∧
     ∃ C : G.EdgeLabeling (Fin k), IsFlipColoring C a
@@ -594,6 +601,7 @@ theorem IsFlipGraph.lt_card {k : ℕ} {a : Fin k → ℕ} (h : IsFlipGraph G a) 
 
 /-- A sequence `a : Fin k → ℕ` is a **`k`-flip sequence** if there exists a finite nonempty
 `a`-flip graph on some vertex type in `Type`. -/
+@[nolint defsWithUnderscore]
 def IsFlipSeq {k : ℕ} (a : Fin k → ℕ) : Prop :=
   ∃ (V : Type) (_ : Fintype V) (_ : Nonempty V) (G : SimpleGraph V), IsFlipGraph G a
 
@@ -639,6 +647,7 @@ theorem IsFlipSeq.pos {k : ℕ} {a : Fin k → ℕ} (h : IsFlipSeq a) : ∀ j, 0
 
 /-- The **minimum flip order** $h(a_1, \dots, a_k)$: the smallest number of vertices of an
 `a`-flip graph (and `0` if `a` is not a flip sequence). -/
+@[nolint defsWithUnderscore]
 noncomputable def minFlipOrder {k : ℕ} (a : Fin k → ℕ) : ℕ :=
   sInf {n : ℕ | ∃ G : SimpleGraph (Fin n), IsFlipGraph G a}
 
@@ -687,6 +696,7 @@ theorem last_lt_minFlipOrder {k : ℕ} {a : Fin k → ℕ} (ha : IsFlipSeq a) (h
 /-- Predicate expressing that `q` (`1 ≤ q < k`) admits an unbounded flip prefix in length `k`:
 there exists `m : ℕ` such that for every `N : ℕ`, some `k`-flip sequence `a` satisfies
 `a_{q-1} = m` and `a_{k-1} > N`. -/
+@[nolint defsWithUnderscore]
 def IsUnboundedFlipPrefix (k q : ℕ) : Prop :=
   1 ≤ q ∧ q < k ∧ ∃ m : ℕ, ∀ N : ℕ,
     ∃ (a : Fin k → ℕ) (hk : k - 1 < k) (hq : q - 1 < k),
@@ -752,6 +762,7 @@ theorem IsUnboundedFlipPrefix.mono {k q q' : ℕ} (hq : IsUnboundedFlipPrefix k 
 
 /-- The **maximum unbounded flip prefix** $q(k)$: the supremum of all `q` satisfying
 `IsUnboundedFlipPrefix k q` (and `0` when no such `q` exists). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxUnboundedFlipPrefix (k : ℕ) : ℕ :=
   sSup {q : ℕ | IsUnboundedFlipPrefix k q}
 
@@ -773,13 +784,10 @@ theorem le_maxUnboundedFlipPrefix {k q : ℕ} (hq : IsUnboundedFlipPrefix k q) :
 theorem maxUnboundedFlipPrefix_lt_of_forall {k b : ℕ} (hb : 0 < b)
     (h : ∀ q, IsUnboundedFlipPrefix k q → q < b) :
     maxUnboundedFlipPrefix k < b := by
-  by_cases hne : ({q : ℕ | IsUnboundedFlipPrefix k q}).Nonempty
-  · have hle : maxUnboundedFlipPrefix k ≤ b - 1 :=
-      csSup_le hne fun q hq ↦ Nat.le_sub_one_of_lt (h q hq)
-    omega
-  · rw [Set.not_nonempty_iff_eq_empty] at hne
-    rw [maxUnboundedFlipPrefix_def, hne, csSup_empty]
-    exact hb
+  have hle : maxUnboundedFlipPrefix k ≤ b - 1 := by
+    rw [maxUnboundedFlipPrefix_def]
+    exact csSup_le' fun q hq ↦ Nat.le_sub_one_of_lt (h q hq)
+  omega
 
 end FlipGraph
 
@@ -903,7 +911,7 @@ end Cayley
 
 /-- Residue-ordering predicate `A < B` on subsets of `ZMod n` (`n ≠ 0`): every element of `A` has
 canonical representative `x.val` strictly smaller than `y.val` for every `y ∈ B`. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments defsWithUnderscore]
 def SetLt {n : ℕ} [NeZero n] (A B : Set (ZMod n)) : Prop :=
   ∀ x ∈ A, ∀ y ∈ B, x.val < y.val
 

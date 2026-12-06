@@ -24,8 +24,8 @@ import TauCeti.Combinatorics.SimpleGraph.Acyclic
 /-!
 # Lower Bounds on $f_{F, G}(n)$ for Acyclic and Non-`2`-Connected Graphs $G$
 
-This module formalizes the first two cases of the second statement of Theorem 3 (`\label{general}`,
-lines 158–159 and 394–396) of Dhruv Mubayi and Jacques Verstraëte, *Erdős-Rogers functions for
+This module formalizes the first two cases of the second statement of Theorem 3
+(lines 158–159 and 394–396) of Dhruv Mubayi and Jacques Verstraëte, *Erdős-Rogers functions for
 arbitrary pairs of graphs* (`arXiv:2407.03121v1`):
 
 1. **Acyclic non-complete $G$ (`main.tex`, line 394)**: If $G$ is a finite acyclic graph that is
@@ -50,8 +50,8 @@ arbitrary pairs of graphs* (`arXiv:2407.03121v1`):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.03121v1`, Section 1 & Section 4):
-  - `\label{general}` (Theorem 3, Part 2, lines 158–159, acyclic & non-`2`-connected cases at
-    lines 394–396): `exists_rpow_le_erdosRogers_of_isAcyclic_of_ne_top`,
+  - Theorem 3, Part 2 (lines 158–159, acyclic & non-`2`-connected cases at lines 394–396):
+    `exists_rpow_le_erdosRogers_of_isAcyclic_of_ne_top`,
     `exists_rpow_le_erdosRogers_of_not_isAcyclic_of_not_isVertexConnected_two`.
 -/
 
@@ -303,7 +303,7 @@ theorem exists_isIndepSet_card_ge_of_isAcyclic_of_free {W V : Type*} [Fintype W]
     have hsub_le : Fintype.card W - 2 + 1 ≤ Fintype.card W := by omega
     exact ⟨I, hIind, hIcard.trans (Nat.mul_le_mul_right _ hsub_le)⟩
 
-/-- **Theorem 3 (`\label{general}`, Part 2, acyclic case)**: for every finite non-complete acyclic
+/-- **Theorem 3 (Part 2, acyclic case)**: for every finite non-complete acyclic
 graph `G` (`G ≠ ⊤`) and every `ε > 0`, there exists a `G`-free graph `F` (`F = K₁` if
 `|V(G)| = 2` and `F = K₂` if `|V(G)| ≥ 3`) with `f_{F, G}(n) = Ω(n^{1 - ε})` as `n → ∞`. -/
 theorem exists_rpow_le_erdosRogers_of_isAcyclic_of_ne_top {W : Type u} [Finite W]
@@ -756,7 +756,7 @@ theorem disjoint_of_isClique_ne_of_not_isVertexConnected_two {W V : Type*} [Fint
     exact hH (embed_of_cutVertex_pair hvA hvB hdisj hunion hAne hBne hno_edge
       hx₁ hx₂ hC₁_cl hC₂_cl (by omega) (by omega) (by omega))
 
-/-- **Theorem 3 (`\label{general}`, Part 2, non-`2`-connected case)**: if `G` is a finite graph
+/-- **Theorem 3 (Part 2, non-`2`-connected case)**: if `G` is a finite graph
 that is neither acyclic nor `2`-vertex-connected, then `r = Fintype.card W - 1 ≥ 2`, `F = K_r` is
 `G`-free, and `f_{K_r, G}(n) = Ω(n^{1 - ε})` for every `ε > 0`. -/
 theorem exists_rpow_le_erdosRogers_of_not_isAcyclic_of_not_isVertexConnected_two {W : Type u}

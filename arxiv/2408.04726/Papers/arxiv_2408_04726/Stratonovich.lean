@@ -70,7 +70,8 @@ public section
 /-- Exact mean first-passage time in a homogeneous medium with constant diffusivity `D₀`,
 resetting rate `r`, absorbing target at `0`, reflecting boundary at `L`, reset position `x_r`,
 and initial position `x₀`. -/
-@[expose] noncomputable def homoReflectingMFPT (D₀ r L x_r x₀ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def homoReflectingMFPT (D₀ r L x_r x₀ : ℝ) : ℝ :=
   (Real.cosh (Real.sqrt (r / D₀) * L) - Real.cosh (Real.sqrt (r / D₀) * (x₀ - L))) /
     (r * Real.cosh (Real.sqrt (r / D₀) * (L - x_r)))
 
@@ -83,7 +84,8 @@ theorem homoReflectingMFPT_def (D₀ r L x_r x₀ : ℝ) :
 /-- Closed-form Stratonovich (`A = 1`) mean first-passage time on `[0, L]` with absorbing target
 at `0`, reflecting boundary at `L`, resetting rate `r`, reset position `x_r`, and initial
 position `x₀`, expressed via the travel-time coordinate `travelTime D`. -/
-@[expose] noncomputable def stratonovichMFPT (D : ℝ → ℝ) (r L x_r x₀ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def stratonovichMFPT (D : ℝ → ℝ) (r L x_r x₀ : ℝ) : ℝ :=
   (Real.cosh (Real.sqrt r * travelTime D L) -
       Real.cosh (Real.sqrt r * (travelTime D L - travelTime D x₀))) /
     (r * Real.cosh (Real.sqrt r * (travelTime D L - travelTime D x_r)))

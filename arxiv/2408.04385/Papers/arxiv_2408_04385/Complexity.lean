@@ -28,13 +28,13 @@ import Mathlib.Logic.Equiv.Fin.Basic
 
 Dual H/V-polytope representations, exact affine-basis H-representation of $d$-simplices,
 homothety-translation H/V updates, exact linear-system and inequality-form LP reductions for
-Proposition 1 (`\label{Ccomplexity}`, lines 388–407) and Proposition 2 (lines 517–533) of Dima,
+Proposition 1 (`MAIN.tex:388–407`) and Proposition 2 (`MAIN.tex:517–533`) of Dima,
 Fischer, Heitzig, and Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
 
 ## Source correspondence
 
 `MAIN.tex` (`arXiv:2408.04385v1`, Section 4):
-- Proposition 1 (`\label{Ccomplexity}`, lines 388–407): `HVPolytope`, `simplexToHVPolytope`,
+- Proposition 1 (`MAIN.tex:388–407`): `HVPolytope`, `simplexToHVPolytope`,
   `HVPolytope.homothetyTranslate`, `tracingMatrix`, `chebyshevMatrix`, `stateShrinkMatrix`,
   `prop1TotalCost`, `prop1_complexity_isBigO`, `prop1_simplex_isBigO`.
 - Proposition 2 (lines 517–533): `dirActionMatrix`, `actionShrinkDistLPMatrix`,
@@ -43,7 +43,14 @@ Fischer, Heitzig, and Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
 
 ## Formalization Notes
 
-None in this module.
+1. `MAIN.tex` line 384 constrains $r_{s'} \in [0, 1]$, adding one constraint row ($r \le 1$) to the
+   $(d + 1) k_v$ polytope containment constraints in `stateShrinkMatrix` (`(d + 1) * k_v + 1`
+   rows total); this preserves the Proposition 1 Big-O bounds.
+2. `MAIN.tex` line 526 (proof of Proposition 2) writes $O(f(k_v, d) L)$ for computing
+   $x = C(\mathcal{E})$, a minor typo for $O(f(k_c, d) L)$ from Proposition 1 (`MAIN.tex` line 397,
+   matching `chebyshevMatrix`); Algorithm 2 iterates over $i = 0, \dots, d + 1$ ($d + 1$
+   directional-action LP checks for $i > 0$ and $d + 2$ `ShrinkAspiration` steps). Neither alters
+   `prop2_complexity_isBigO` or `prop2_simplex_isBigO`.
 -/
 
 public section
@@ -100,9 +107,9 @@ theorem HVPolytope.mem_hSet_iff_inner {d k_c k_v : ℕ} {P : HVPolytope d k_c k_
 theorem HVPolytope.vSet_nonempty {d k_c k_v : ℕ} (P : HVPolytope d k_c k_v) : P.vSet.Nonempty :=
   ⟨P.verts ⟨0, P.verts_pos⟩, subset_convexHull ℝ _ (mem_range_self _)⟩
 theorem HVPolytope.convex_vSet {d k_c k_v : ℕ} (P : HVPolytope d k_c k_v) : Convex ℝ P.vSet :=
-  convex_convexHull ℝ _
+  convex_convexHull ℝ (Set.range P.verts)
 theorem HVPolytope.isCompact_vSet {d k_c k_v : ℕ} (P : HVPolytope d k_c k_v) :
-    IsCompact P.vSet := (finite_range _).isCompact_convexHull ℝ
+    IsCompact P.vSet := (finite_range P.verts).isCompact_convexHull ℝ
 theorem HVPolytope.isCompactPolyhedron_vSet {d k_c k_v : ℕ} (P : HVPolytope d k_c k_v) :
     Convex.IsCompactPolyhedron P.vSet :=
   Convex.isCompactPolyhedron_iff_nonempty_and_isPolytope.mpr
@@ -527,7 +534,7 @@ theorem exists_isIneqPrimalOptimal_chebyshev {d k_c k_v : ℕ} (hd : 1 ≤ d)
   exact ⟨x, hxopt, P.hSet_eq_vSet ▸ hball (Metric.mem_closedBall_self hr0)⟩
 end ChebyshevLP
 
-/-! ### Action-to-State Shrinking LP Reduction (`Fin ((d + 1) * k_v) × Fin 1`) -/
+/-! ### Action-to-State Shrinking LP Reduction (`Fin ((d + 1) * k_v + 1) × Fin 1`) -/
 
 section StateShrinkLP
 variable {S A : Type*} {E : Environment S A} {d k_c k_v : ℕ} [Finite S]
@@ -537,76 +544,105 @@ private lemma mulVec_add_smul {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
   simp only [WithLp.ofLp_add, WithLp.ofLp_smul, Matrix.mulVec_add, Matrix.mulVec_smul,
     Pi.add_apply, Pi.smul_apply, smul_eq_mul]
 
-/-- $((d + 1) k_v) \times 1$ constraint matrix for the action-to-state shrinking factor LP. -/
+/-- $((d + 1) k_v + 1) \times 1$ constraint matrix for the action-to-state shrinking factor LP,
+encoding $r \cdot (\mathcal{E}_a - \{e\}) + \{w\} \subseteq \mathcal{V}^{\mathcal{R}}(s')$ and
+$r \le 1$. -/
 noncomputable def stateShrinkMatrix (R : Fin (d + 1) → MarkovPolicy E) (f : EvalFn E d)
     {s' : S} (hV : AffineIndependent ℝ (fun i ↦ markovStateVal (R i) f s'))
     (E_a : HVPolytope d k_c k_v) (e : EuclideanSpace ℝ (Fin d)) :
-    Matrix (Fin ((d + 1) * k_v)) (Fin 1) ℝ :=
-  Matrix.of fun idx _ ↦
-    let ik := finProdFinEquiv.symm idx;
-    -(((simplexToHVPolytope (refStateAffineSimplex hV)).A *ᵥ (E_a.verts ik.2 - e).ofLp) ik.1)
+    Matrix (Fin ((d + 1) * k_v + 1)) (Fin 1) ℝ :=
+  Matrix.of fun idx _ ↦ Fin.lastCases (motive := fun _ ↦ ℝ) (-1) (fun idx₀ ↦
+    let ik := finProdFinEquiv.symm idx₀;
+    -(((simplexToHVPolytope (refStateAffineSimplex hV)).A *ᵥ (E_a.verts ik.2 - e).ofLp) ik.1))
+    idx
 theorem stateShrinkMatrix_def (R : Fin (d + 1) → MarkovPolicy E) (f : EvalFn E d)
     {s' : S} (hV : AffineIndependent ℝ (fun i ↦ markovStateVal (R i) f s'))
     (E_a : HVPolytope d k_c k_v) (e : EuclideanSpace ℝ (Fin d)) :
     stateShrinkMatrix R f hV E_a e = Matrix.of fun idx _ ↦
-      let ik := finProdFinEquiv.symm idx;
-      -(((simplexToHVPolytope (refStateAffineSimplex hV)).A *ᵥ
-        (E_a.verts ik.2 - e).ofLp) ik.1) := by rfl
+      Fin.lastCases (motive := fun _ ↦ ℝ) (-1) (fun idx₀ ↦ let ik := finProdFinEquiv.symm idx₀;
+        -(((simplexToHVPolytope (refStateAffineSimplex hV)).A *ᵥ
+          (E_a.verts ik.2 - e).ofLp) ik.1)) idx := by rfl
 
 /-- Right-hand side vector for the action-to-state shrinking factor LP. -/
 noncomputable def stateShrinkRHS (R : Fin (d + 1) → MarkovPolicy E) (f : EvalFn E d)
     {s' : S} (hV : AffineIndependent ℝ (fun i ↦ markovStateVal (R i) f s'))
-    (k_v : ℕ) (w : EuclideanSpace ℝ (Fin d)) : Fin ((d + 1) * k_v) → ℝ :=
-  fun idx ↦
-    let ik := finProdFinEquiv.symm idx
-    let P_V := simplexToHVPolytope (refStateAffineSimplex hV)
-    (P_V.A *ᵥ w.ofLp) ik.1 - P_V.b ik.1
+    (k_v : ℕ) (w : EuclideanSpace ℝ (Fin d)) : Fin ((d + 1) * k_v + 1) → ℝ :=
+  let P_V := simplexToHVPolytope (refStateAffineSimplex hV)
+  Fin.snoc (α := fun _ ↦ ℝ) (fun idx₀ ↦
+    let ik := finProdFinEquiv.symm idx₀; (P_V.A *ᵥ w.ofLp) ik.1 - P_V.b ik.1) (-1)
 theorem stateShrinkRHS_def (R : Fin (d + 1) → MarkovPolicy E) (f : EvalFn E d)
     {s' : S} (hV : AffineIndependent ℝ (fun i ↦ markovStateVal (R i) f s'))
-    (k_v : ℕ) (w : EuclideanSpace ℝ (Fin d)) : stateShrinkRHS R f hV k_v w = fun idx ↦
-      let ik := finProdFinEquiv.symm idx
+    (k_v : ℕ) (w : EuclideanSpace ℝ (Fin d)) : stateShrinkRHS R f hV k_v w =
       let P_V := simplexToHVPolytope (refStateAffineSimplex hV)
-      (P_V.A *ᵥ w.ofLp) ik.1 - P_V.b ik.1 := by rfl
+      Fin.snoc (α := fun _ ↦ ℝ) (fun idx₀ ↦ let ik := finProdFinEquiv.symm idx₀;
+        (P_V.A *ᵥ w.ofLp) ik.1 - P_V.b ik.1) (-1) := by rfl
 
 /-- Objective vector minimizing `-r` in the 1-variable shrinking LP. -/
 def stateShrinkObj : Fin 1 → ℝ := fun _ ↦ -1
 theorem stateShrinkObj_def : stateShrinkObj = fun _ : Fin 1 ↦ (-1 : ℝ) := by rfl
 @[simp] theorem stateShrinkObj_dotProduct (rVec : Fin 1 → ℝ) :
     stateShrinkObj ⬝ᵥ rVec = -rVec 0 := by simp [stateShrinkObj, dotProduct]
-private lemma stateShrinkMatrix_mulVec (R : Fin (d + 1) → MarkovPolicy E) (f : EvalFn E d)
+private lemma stateShrinkMatrix_mulVec_castSucc (R : Fin (d + 1) → MarkovPolicy E) (f : EvalFn E d)
     {s' : S} (hV : AffineIndependent ℝ (fun i ↦ markovStateVal (R i) f s'))
     (E_a : HVPolytope d k_c k_v) (e : EuclideanSpace ℝ (Fin d)) (rVec : Fin 1 → ℝ)
     (i : Fin (d + 1)) (k : Fin k_v) :
-    (stateShrinkMatrix R f hV E_a e *ᵥ rVec) (finProdFinEquiv (i, k)) =
+    (stateShrinkMatrix R f hV E_a e *ᵥ rVec) (Fin.castSucc (finProdFinEquiv (i, k))) =
       -((simplexToHVPolytope (refStateAffineSimplex hV)).A *ᵥ (E_a.verts k - e).ofLp) i *
         rVec 0 := by
   simp only [stateShrinkMatrix_def, Matrix.mulVec, dotProduct, Fin.sum_univ_one, Matrix.of_apply,
-    Equiv.symm_apply_apply]
+    Fin.lastCases_castSucc, Equiv.symm_apply_apply]
+private lemma stateShrinkMatrix_mulVec_last (R : Fin (d + 1) → MarkovPolicy E) (f : EvalFn E d)
+    {s' : S} (hV : AffineIndependent ℝ (fun i ↦ markovStateVal (R i) f s'))
+    (E_a : HVPolytope d k_c k_v) (e : EuclideanSpace ℝ (Fin d)) (rVec : Fin 1 → ℝ) :
+    (stateShrinkMatrix R f hV E_a e *ᵥ rVec) (Fin.last ((d + 1) * k_v)) = -rVec 0 := by
+  simp [stateShrinkMatrix_def, Matrix.mulVec, dotProduct]
 theorem isIneqPrimalFeasible_stateShrink_iff (R : Fin (d + 1) → MarkovPolicy E) (f : EvalFn E d)
     {s' : S} (hV : AffineIndependent ℝ (fun i ↦ markovStateVal (R i) f s'))
     (E_a : HVPolytope d k_c k_v) (e w : EuclideanSpace ℝ (Fin d)) (rVec : Fin 1 → ℝ) :
     IsIneqPrimalFeasible (stateShrinkMatrix R f hV E_a e) (stateShrinkRHS R f hV k_v w) rVec ↔
-      0 ≤ rVec 0 ∧ rVec 0 • (E_a.vSet - {e}) + {w} ⊆ refStateSimplex R f s' := by
+      rVec 0 ∈ Set.Icc (0 : ℝ) 1 ∧ rVec 0 • (E_a.vSet - {e}) + {w} ⊆ refStateSimplex R f s' := by
   let P_V := simplexToHVPolytope (refStateAffineSimplex hV)
-  rw [isIneqPrimalFeasible_iff, and_comm, ← refStateAffineSimplex_closedSimplex hV,
-    ← simplexToHVPolytope_vSet _, homothety_vSet_subset_vSet_iff E_a P_V,
-    forall_finProd_eq_iff (m := d + 1) (n := k_v), forall_fin1_iff]
-  refine and_congr Iff.rfl (forall₂_congr fun i k ↦ ?_)
-  rw [stateShrinkMatrix_mulVec, stateShrinkRHS_def]
-  simp only [Equiv.symm_apply_apply, Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply,
-    Pi.smul_apply, smul_eq_mul]
-  dsimp only [P_V]; constructor <;> intro h <;> linarith
+  rw [isIneqPrimalFeasible_iff, ← refStateAffineSimplex_closedSimplex hV,
+    ← simplexToHVPolytope_vSet _, homothety_vSet_subset_vSet_iff E_a P_V]
+  refine ⟨fun ⟨hineq, hnn⟩ ↦ ?_, fun ⟨⟨hr0, hr1⟩, hsub⟩ ↦ ⟨Fin.lastCases ?_ fun idx ↦ ?_,
+    forall_fin1_iff.mpr hr0⟩⟩
+  · have hl := hineq (Fin.last ((d + 1) * k_v))
+    rw [stateShrinkMatrix_mulVec_last, stateShrinkRHS_def, Fin.snoc_last] at hl
+    refine ⟨⟨hnn 0, by linarith⟩, fun i k ↦ ?_⟩
+    have hi := hineq (Fin.castSucc (finProdFinEquiv (i, k)))
+    rw [stateShrinkMatrix_mulVec_castSucc, stateShrinkRHS_def, Fin.snoc_castSucc,
+      Equiv.symm_apply_apply] at hi
+    rw [Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    dsimp only [P_V] at hi ⊢; linarith
+  · rw [stateShrinkMatrix_mulVec_last, stateShrinkRHS_def, Fin.snoc_last]; linarith
+  · obtain ⟨⟨i, k⟩, rfl⟩ := finProdFinEquiv.surjective idx; have hik := hsub i k
+    rw [Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hik
+    rw [stateShrinkMatrix_mulVec_castSucc, stateShrinkRHS_def, Fin.snoc_castSucc,
+      Equiv.symm_apply_apply]; dsimp only [P_V] at hik ⊢; linarith
 theorem isIneqPrimalOptimal_stateShrink_iff (R : Fin (d + 1) → MarkovPolicy E) (f : EvalFn E d)
     {s' : S} (hV : AffineIndependent ℝ (fun i ↦ markovStateVal (R i) f s'))
     (E_a : HVPolytope d k_c k_v) (e w : EuclideanSpace ℝ (Fin d)) (rVec : Fin 1 → ℝ) :
     IsIneqPrimalOptimal (stateShrinkMatrix R f hV E_a e)
         (stateShrinkRHS R f hV k_v w) stateShrinkObj rVec ↔
-      0 ≤ rVec 0 ∧ rVec 0 • (E_a.vSet - {e}) + {w} ⊆ refStateSimplex R f s' ∧
-        ∀ r ≥ (0 : ℝ), r • (E_a.vSet - {e}) + {w} ⊆ refStateSimplex R f s' → r ≤ rVec 0 := by
+      rVec 0 ∈ Set.Icc (0 : ℝ) 1 ∧ rVec 0 • (E_a.vSet - {e}) + {w} ⊆ refStateSimplex R f s' ∧
+        ∀ r ∈ Set.Icc (0 : ℝ) 1,
+          r • (E_a.vSet - {e}) + {w} ⊆ refStateSimplex R f s' → r ≤ rVec 0 := by
   rw [isIneqPrimalOptimal_neg_iff stateShrinkObj_dotProduct
     (isIneqPrimalFeasible_stateShrink_iff R f hV E_a e w)]
-  exact ⟨fun ⟨⟨hr0, hs⟩, hmax⟩ ↦ ⟨hr0, hs, fun r hr hs' ↦ hmax (fun _ ↦ r) ⟨hr, hs'⟩⟩,
-    fun ⟨hr0, hs, hmax⟩ ↦ ⟨⟨hr0, hs⟩, fun r' ⟨hr', hs'⟩ ↦ hmax _ hr' hs'⟩⟩
+  exact ⟨fun ⟨⟨hr01, hs⟩, hmax⟩ ↦ ⟨hr01, hs, fun r hr01' hs' ↦ hmax (fun _ ↦ r) ⟨hr01', hs'⟩⟩,
+    fun ⟨hr01, hs, hmax⟩ ↦ ⟨⟨hr01, hs⟩, fun r' ⟨hr01', hs'⟩ ↦ hmax _ hr01' hs'⟩⟩
+theorem eq_stateShrinkFactor_of_isIneqPrimalOptimal
+    {R : Fin (d + 1) → MarkovPolicy E} {f : EvalFn E d} {s : E.NonTerminal} {a : A}
+    (hQ : AffineIndependent ℝ (fun i ↦ markovActionVal (R i) f s a))
+    {s' : S} (hV : AffineIndependent ℝ (fun i ↦ markovStateVal (R i) f s'))
+    {E_a : HVPolytope d k_c k_v} {e : EuclideanSpace ℝ (Fin d)}
+    (he : e ∈ E_a.vSet) (hsub : E_a.vSet ⊆ refActionSimplex R f s a) {rVec : Fin 1 → ℝ}
+    (hopt : IsIneqPrimalOptimal (stateShrinkMatrix R f hV E_a e)
+      (stateShrinkRHS R f hV k_v (tracingMap hQ s' e)) stateShrinkObj rVec) :
+    rVec 0 = stateShrinkFactor hQ E_a.vSet e s' := by
+  obtain ⟨hr01, hsub_r, hmax⟩ := (isIneqPrimalOptimal_stateShrink_iff R f hV E_a e _ rVec).mp hopt
+  exact ((isGreatest_stateShrinkFactor hQ he hsub s').unique ⟨⟨hr01, hsub_r⟩,
+    fun r hr ↦ hmax r hr.1 hr.2⟩).symm
 theorem min_one_eq_stateShrinkFactor_of_isIneqPrimalOptimal
     {R : Fin (d + 1) → MarkovPolicy E} {f : EvalFn E d} {s : E.NonTerminal} {a : A}
     (hQ : AffineIndependent ℝ (fun i ↦ markovActionVal (R i) f s a))
@@ -616,46 +652,23 @@ theorem min_one_eq_stateShrinkFactor_of_isIneqPrimalOptimal
     (hopt : IsIneqPrimalOptimal (stateShrinkMatrix R f hV E_a e)
       (stateShrinkRHS R f hV k_v (tracingMap hQ s' e)) stateShrinkObj rVec) :
     min 1 (rVec 0) = stateShrinkFactor hQ E_a.vSet e s' := by
-  obtain ⟨hr0, hsub_r, hmax⟩ := (isIneqPrimalOptimal_stateShrink_iff R f hV E_a e _ rVec).mp hopt
-  have hw_mem := tracingMap_mem_refStateSimplex hQ s' (hsub he)
-  refine ((isGreatest_stateShrinkFactor hQ he hsub s').unique ⟨⟨⟨le_min zero_le_one hr0,
-    min_le_left 1 (rVec 0)⟩, fun y hy ↦ ?_⟩, fun r hr ↦ le_min hr.1.2 (hmax r hr.1.1 hr.2)⟩).symm
-  obtain ⟨u, hu, rfl⟩ := mem_smul_sub_add_iff'.mp hy
-  rcases hr0.eq_or_lt with h0 | hpos
-  · simp [← h0, hw_mem]
-  · let t : ℝ := min 1 (rVec 0) / rVec 0
-    rw [show min 1 (rVec 0) • (u - e) + tracingMap hQ s' e =
-        t • (rVec 0 • (u - e) + tracingMap hQ s' e) + (1 - t) • tracingMap hQ s' e by
-      rw [smul_add, smul_smul, div_mul_cancel₀ _ hpos.ne', add_assoc, ← add_smul,
-        add_sub_cancel, one_smul]]
-    exact convex_refStateSimplex R f s' (hsub_r (mem_smul_sub_add_iff'.mpr ⟨u, hu, rfl⟩)) hw_mem
-      (div_nonneg (le_min zero_le_one hr0) hpos.le)
-      (sub_nonneg.mpr ((div_le_one hpos).mpr (min_le_right 1 (rVec 0)))) (add_sub_cancel t 1)
+  have ⟨⟨_, hr1⟩, _, _⟩ := (isIneqPrimalOptimal_stateShrink_iff R f hV E_a e _ rVec).mp hopt
+  rw [min_eq_right hr1, eq_stateShrinkFactor_of_isIneqPrimalOptimal hQ hV he hsub hopt]
 theorem exists_isIneqPrimalOptimal_stateShrink
     {R : Fin (d + 1) → MarkovPolicy E} {f : EvalFn E d} {s : E.NonTerminal} {a : A}
     (hQ : AffineIndependent ℝ (fun i ↦ markovActionVal (R i) f s a))
     {s' : S} (hV : AffineIndependent ℝ (fun i ↦ markovStateVal (R i) f s'))
     {E_a : HVPolytope d k_c k_v} {e : EuclideanSpace ℝ (Fin d)} (he : e ∈ E_a.vSet)
-    (hsub : E_a.vSet ⊆ refActionSimplex R f s a) (hne : ∃ k : Fin k_v, E_a.verts k ≠ e) :
+    (hsub : E_a.vSet ⊆ refActionSimplex R f s a) :
     ∃ rVec : Fin 1 → ℝ, IsIneqPrimalOptimal (stateShrinkMatrix R f hV E_a e)
       (stateShrinkRHS R f hV k_v (tracingMap hQ s' e)) stateShrinkObj rVec := by
   let w := tracingMap hQ s' e; have hw_mem := tracingMap_mem_refStateSimplex hQ s' (hsub he)
-  obtain ⟨k, hk⟩ := hne
-  obtain ⟨B, hB⟩ := (isCompact_refStateSimplex R f s').isBounded.exists_norm_le
   obtain ⟨rVec, -, hopt, -⟩ := exists_isIneqPrimalOptimal_and_isIneqDualOptimal_of_bddBelow
-    ⟨0, (isIneqPrimalFeasible_stateShrink_iff R f hV E_a e w 0).mpr ⟨le_rfl, fun y hy ↦ by
-      obtain ⟨u, _, rfl⟩ := mem_smul_sub_add_iff'.mp hy; simpa using hw_mem⟩⟩
-    (⟨-((B + ‖w‖) / ‖E_a.verts k - e‖), fun _ ⟨rVec, hrVec, hq⟩ ↦ by
-      subst hq
-      obtain ⟨hr0, hsub_r⟩ := (isIneqPrimalFeasible_stateShrink_iff R f hV E_a e w rVec).mp hrVec
-      have hnorm := hB _ (hsub_r (mem_smul_sub_add_iff'.mpr
-        ⟨E_a.verts k, E_a.verts_mem_vSet k, rfl⟩))
-      have htri : rVec 0 * ‖E_a.verts k - e‖ ≤ ‖rVec 0 • (E_a.verts k - e) + w‖ + ‖w‖ := by
-        simpa [add_sub_cancel_right, norm_smul, Real.norm_of_nonneg hr0] using
-          norm_sub_le (rVec 0 • (E_a.verts k - e) + w) w
-      have hr_le : rVec 0 ≤ (B + ‖w‖) / ‖E_a.verts k - e‖ :=
-        (le_div_iff₀ (norm_pos_iff.mpr (sub_ne_zero.mpr hk))).mpr (by linarith)
-      dsimp only; rw [stateShrinkObj_dotProduct]; linarith⟩ :
+    ⟨0, (isIneqPrimalFeasible_stateShrink_iff R f hV E_a e w 0).mpr ⟨⟨le_rfl, zero_le_one⟩,
+      fun _ hy ↦ by obtain ⟨_, _, rfl⟩ := mem_smul_sub_add_iff'.mp hy; simpa using hw_mem⟩⟩
+    (⟨-1, fun _ ⟨rVec, hrVec, hq⟩ ↦ by
+      subst hq; dsimp only; rw [stateShrinkObj_dotProduct]
+      linarith [((isIneqPrimalFeasible_stateShrink_iff R f hV E_a e w rVec).mp hrVec).1.2]⟩ :
       BddBelow ((stateShrinkObj ⬝ᵥ ·) '' _))
   exact ⟨rVec, hopt⟩
 end StateShrinkLP
@@ -1212,63 +1225,65 @@ theorem vaidyaF_nonneg (m n : ℕ) : 0 ≤ vaidyaF m n :=
 dimensions. -/
 noncomputable def prop1TotalCost (d k_c k_v : ℕ) (L ω : ℝ) : ℝ :=
   vaidyaF (k_c + 1) (d + 1) * L + (d + 1 : ℝ) ^ ω +
-    vaidyaF ((d + 1) * k_v) 1 * L + (d : ℝ) * (k_c + k_v)
+    vaidyaF ((d + 1) * k_v + 1) 1 * L + (d : ℝ) * (k_c + k_v)
 theorem prop1TotalCost_def (d k_c k_v : ℕ) (L ω : ℝ) :
     prop1TotalCost d k_c k_v L ω = vaidyaF (k_c + 1) (d + 1) * L + (d + 1 : ℝ) ^ ω +
-      vaidyaF ((d + 1) * k_v) 1 * L + (d : ℝ) * (k_c + k_v) := by rfl
+      vaidyaF ((d + 1) * k_v + 1) 1 * L + (d : ℝ) * (k_c + k_v) := by rfl
 theorem prop1TotalCost_nonneg {d k_c k_v : ℕ} {L : ℝ} (hL : 0 ≤ L) (ω : ℝ) :
     0 ≤ prop1TotalCost d k_c k_v L ω := by
   rw [prop1TotalCost_def]; have := vaidyaF_nonneg (k_c + 1) (d + 1)
-  have := vaidyaF_nonneg ((d + 1) * k_v) 1; positivity
+  have := vaidyaF_nonneg ((d + 1) * k_v + 1) 1; positivity
 /-- Total time cost for shrinking action selection from verified LP dimensions. -/
 noncomputable def prop2TotalCost (d k_c k_v cardA : ℕ) (L : ℝ) : ℝ :=
-  vaidyaF (k_v + 1) (d + 1) * L + ((d + 1) * cardA : ℝ) *
-    (vaidyaF (d + 2) 1 + vaidyaF ((d + 1) * k_v + 1) 2 + vaidyaF ((d + 1) * k_v) 1) * L +
+  vaidyaF (k_c + 1) (d + 1) * L + ((d + 1) * cardA : ℝ) * vaidyaF (d + 2) 1 * L +
+    ((d + 2) * cardA : ℝ) * (vaidyaF ((d + 1) * k_v + 1) 2 + vaidyaF ((d + 1) * k_v) 1) * L +
     vaidyaF (d + 4 + k_v * k_c) (d + 2) * L + (d : ℝ) * (k_c + k_v) * (d + 2)
 theorem prop2TotalCost_def (d k_c k_v cardA : ℕ) (L : ℝ) :
-    prop2TotalCost d k_c k_v cardA L = vaidyaF (k_v + 1) (d + 1) * L + ((d + 1) * cardA : ℝ) *
-      (vaidyaF (d + 2) 1 + vaidyaF ((d + 1) * k_v + 1) 2 + vaidyaF ((d + 1) * k_v) 1) * L +
-      vaidyaF (d + 4 + k_v * k_c) (d + 2) * L + (d : ℝ) * (k_c + k_v) * (d + 2) := by rfl
+    prop2TotalCost d k_c k_v cardA L =
+      vaidyaF (k_c + 1) (d + 1) * L + ((d + 1) * cardA : ℝ) * vaidyaF (d + 2) 1 * L +
+        ((d + 2) * cardA : ℝ) * (vaidyaF ((d + 1) * k_v + 1) 2 + vaidyaF ((d + 1) * k_v) 1) * L +
+        vaidyaF (d + 4 + k_v * k_c) (d + 2) * L + (d : ℝ) * (k_c + k_v) * (d + 2) := by rfl
 theorem prop2TotalCost_nonneg {d k_c k_v cardA : ℕ} {L : ℝ} (hL : 0 ≤ L) :
     0 ≤ prop2TotalCost d k_c k_v cardA L := by
-  rw [prop2TotalCost_def]; exact add_nonneg (add_nonneg (add_nonneg
-    (mul_nonneg (vaidyaF_nonneg _ _) hL) (mul_nonneg (mul_nonneg (by positivity) (add_nonneg
-      (add_nonneg (vaidyaF_nonneg _ _) (vaidyaF_nonneg _ _)) (vaidyaF_nonneg _ _))) hL))
-    (mul_nonneg (vaidyaF_nonneg _ _) hL)) (by positivity)
+  rw [prop2TotalCost_def]
+  have := vaidyaF_nonneg (k_c + 1) (d + 1); have := vaidyaF_nonneg (d + 2) 1
+  have := vaidyaF_nonneg ((d + 1) * k_v + 1) 2; have := vaidyaF_nonneg ((d + 1) * k_v) 1
+  have := vaidyaF_nonneg (d + 4 + k_v * k_c) (d + 2); positivity
 /-- Parameter domain for the general action-to-state complexity bound. -/
 def prop1Domain : Set (ℕ × ℕ × ℕ × ℝ × ℝ) :=
   {p | 1 ≤ p.1 ∧ p.1 + 1 ≤ p.2.1 ∧ p.1 + 1 ≤ p.2.2.1 ∧
     1 ≤ p.2.2.2.1 ∧ 2 ≤ p.2.2.2.2 ∧ p.2.2.2.2 ≤ 5 / 2}
 theorem prop1Domain_def : prop1Domain = {p : ℕ × ℕ × ℕ × ℝ × ℝ | 1 ≤ p.1 ∧ p.1 + 1 ≤ p.2.1 ∧
     p.1 + 1 ≤ p.2.2.1 ∧ 1 ≤ p.2.2.2.1 ∧ 2 ≤ p.2.2.2.2 ∧ p.2.2.2.2 ≤ 5 / 2} := by rfl
-@[simp] theorem mem_prop1Domain_iff {p : ℕ × ℕ × ℕ × ℝ × ℝ} : p ∈ prop1Domain ↔ 1 ≤ p.1 ∧
-    p.1 + 1 ≤ p.2.1 ∧ p.1 + 1 ≤ p.2.2.1 ∧ 1 ≤ p.2.2.2.1 ∧ 2 ≤ p.2.2.2.2 ∧ p.2.2.2.2 ≤ 5 / 2 :=
-  prop1Domain_def ▸ Iff.rfl
-theorem prop1Domain_nonempty : prop1Domain.Nonempty := ⟨(2, 3, 3, 1, 5 / 2), by norm_num⟩
+theorem mem_prop1Domain_iff {p : ℕ × ℕ × ℕ × ℝ × ℝ} : p ∈ prop1Domain ↔ 1 ≤ p.1 ∧ p.1 + 1 ≤
+    p.2.1 ∧ p.1 + 1 ≤ p.2.2.1 ∧ 1 ≤ p.2.2.2.1 ∧ 2 ≤ p.2.2.2.2 ∧ p.2.2.2.2 ≤ 5 / 2 := by rfl
+theorem prop1Domain_nonempty : prop1Domain.Nonempty :=
+  ⟨(2, 3, 3, 1, 5 / 2), by rw [mem_prop1Domain_iff]; norm_num⟩
 /-- Parameter domain for the simplex specialization of action-to-state propagation. -/
-def prop1SimplexDomain : Set (ℕ × ℝ × ℝ) :=
-  {p | 1 ≤ p.1 ∧ 1 ≤ p.2.1 ∧ 2 ≤ p.2.2 ∧ p.2.2 ≤ 5 / 2}
+def prop1SimplexDomain : Set (ℕ × ℝ × ℝ) := {p | 1 ≤ p.1 ∧ 1 ≤ p.2.1 ∧ 2 ≤ p.2.2 ∧ p.2.2 ≤ 5 / 2}
 theorem prop1SimplexDomain_def : prop1SimplexDomain =
     {p : ℕ × ℝ × ℝ | 1 ≤ p.1 ∧ 1 ≤ p.2.1 ∧ 2 ≤ p.2.2 ∧ p.2.2 ≤ 5 / 2} := by rfl
-@[simp] theorem mem_prop1SimplexDomain_iff {p : ℕ × ℝ × ℝ} : p ∈ prop1SimplexDomain ↔
+theorem mem_prop1SimplexDomain_iff {p : ℕ × ℝ × ℝ} : p ∈ prop1SimplexDomain ↔
     1 ≤ p.1 ∧ 1 ≤ p.2.1 ∧ 2 ≤ p.2.2 ∧ p.2.2 ≤ 5 / 2 := prop1SimplexDomain_def ▸ Iff.rfl
-theorem prop1SimplexDomain_nonempty : prop1SimplexDomain.Nonempty := ⟨(2, 1, 5 / 2), by norm_num⟩
+theorem prop1SimplexDomain_nonempty : prop1SimplexDomain.Nonempty :=
+  ⟨(2, 1, 5 / 2), by rw [mem_prop1SimplexDomain_iff]; norm_num⟩
 /-- Parameter domain for the general action-selection complexity bound. -/
 def prop2Domain : Set (ℕ × ℕ × ℕ × ℕ × ℝ) :=
   {p | 1 ≤ p.1 ∧ p.1 + 1 ≤ p.2.1 ∧ p.1 + 1 ≤ p.2.2.1 ∧ 1 ≤ p.2.2.2.1 ∧ 1 ≤ p.2.2.2.2}
 theorem prop2Domain_def : prop2Domain = {p : ℕ × ℕ × ℕ × ℕ × ℝ |
     1 ≤ p.1 ∧ p.1 + 1 ≤ p.2.1 ∧ p.1 + 1 ≤ p.2.2.1 ∧ 1 ≤ p.2.2.2.1 ∧ 1 ≤ p.2.2.2.2} := by rfl
-@[simp] theorem mem_prop2Domain_iff {p : ℕ × ℕ × ℕ × ℕ × ℝ} : p ∈ prop2Domain ↔
-    1 ≤ p.1 ∧ p.1 + 1 ≤ p.2.1 ∧ p.1 + 1 ≤ p.2.2.1 ∧ 1 ≤ p.2.2.2.1 ∧ 1 ≤ p.2.2.2.2 :=
-  prop2Domain_def ▸ Iff.rfl
-theorem prop2Domain_nonempty : prop2Domain.Nonempty := ⟨(2, 3, 3, 2, 1), by norm_num⟩
+theorem mem_prop2Domain_iff {p : ℕ × ℕ × ℕ × ℕ × ℝ} : p ∈ prop2Domain ↔ 1 ≤ p.1 ∧
+    p.1 + 1 ≤ p.2.1 ∧ p.1 + 1 ≤ p.2.2.1 ∧ 1 ≤ p.2.2.2.1 ∧ 1 ≤ p.2.2.2.2 := by rfl
+theorem prop2Domain_nonempty : prop2Domain.Nonempty :=
+  ⟨(2, 3, 3, 2, 1), by rw [mem_prop2Domain_iff]; norm_num⟩
 /-- Parameter domain for the simplex specialization of action selection. -/
 def prop2SimplexDomain : Set (ℕ × ℕ × ℝ) := {p | 1 ≤ p.1 ∧ 1 ≤ p.2.1 ∧ 1 ≤ p.2.2}
 theorem prop2SimplexDomain_def :
     prop2SimplexDomain = {p : ℕ × ℕ × ℝ | 1 ≤ p.1 ∧ 1 ≤ p.2.1 ∧ 1 ≤ p.2.2} := by rfl
-@[simp] theorem mem_prop2SimplexDomain_iff {p : ℕ × ℕ × ℝ} :
+theorem mem_prop2SimplexDomain_iff {p : ℕ × ℕ × ℝ} :
     p ∈ prop2SimplexDomain ↔ 1 ≤ p.1 ∧ 1 ≤ p.2.1 ∧ 1 ≤ p.2.2 := prop2SimplexDomain_def ▸ Iff.rfl
-theorem prop2SimplexDomain_nonempty : prop2SimplexDomain.Nonempty := ⟨(2, 2, 1), by norm_num⟩
+theorem prop2SimplexDomain_nonempty : prop2SimplexDomain.Nonempty :=
+  ⟨(2, 2, 1), by rw [mem_prop2SimplexDomain_iff]; norm_num⟩
 private lemma rpow_three_halves_mul_le {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ 4 * y) (hy : 0 ≤ y) :
     x ^ (3 / 2 : ℝ) ≤ 8 * y ^ (3 / 2 : ℝ) :=
   (Real.rpow_le_rpow hx hxy (by norm_num)).trans_eq (by
@@ -1324,8 +1339,8 @@ theorem prop1TotalCost_le {p : ℕ × ℕ × ℕ × ℝ × ℝ} (hp : p ∈ prop
       (Real.rpow_le_rpow (by positivity) hkc (by norm_num : (0 : ℝ) ≤ 3 / 2))
       (by linarith : (d : ℝ) + 1 ≤ 2 * d) (by positivity) (by positivity)
     exact (hω.trans (hmul.trans_eq (by ring))).trans (le_mul_of_one_le_right (by positivity) hL)
-  have ht3 : vaidyaF ((d + 1) * k_v) 1 * L ≤ 8 * ((d : ℝ) * k_v) ^ (3 / 2 : ℝ) * L :=
-    (vaidyaF_mul_L_le ((d + 1) * k_v) 1 ((d : ℝ) * k_v) 1 (by positivity) hL0
+  have ht3 : vaidyaF ((d + 1) * k_v + 1) 1 * L ≤ 8 * ((d : ℝ) * k_v) ^ (3 / 2 : ℝ) * L :=
+    (vaidyaF_mul_L_le ((d + 1) * k_v + 1) 1 ((d : ℝ) * k_v) 1 (by positivity) hL0
       (by push_cast; nlinarith) (by norm_num)).trans_eq (by ring)
   have h1 := mul_le_mul_of_nonneg_left (x_le_rpow_three_halves (by linarith : (1 : ℝ) ≤ k_c))
     (Nat.cast_nonneg d)
@@ -1341,12 +1356,10 @@ theorem prop1TotalCost_simplex_le {p : ℕ × ℝ × ℝ} (hp : p ∈ prop1Simpl
   set d := p.1; set L := p.2.1; set ω := p.2.2
   have hd : (1 : ℝ) ≤ d := Nat.one_le_cast.mpr hd_nat; have hL0 : 0 ≤ L := by linarith
   have hrp1 : ((d + 1 : ℕ) : ℝ) ^ (3 / 2 : ℝ) * (d : ℝ) ≤ 4 * (d : ℝ) ^ (3 : ℕ) := by
-    push_cast
-    have h1 := rpow_three_halves_two_mul_le (by positivity) (by linarith : (d : ℝ) + 1 ≤ 2 * d)
-      (by positivity)
+    push_cast; have h1 := rpow_three_halves_two_mul_le (by positivity)
+      (by linarith : (d : ℝ) + 1 ≤ 2 * d) (by positivity)
     have h2 := (Real.rpow_le_rpow_of_exponent_le hd (by norm_num : (3 / 2 : ℝ) ≤ 2)).trans_eq
-      (Real.rpow_two (d : ℝ))
-    nlinarith [(Nat.cast_nonneg d : 0 ≤ (d : ℝ))]
+      (Real.rpow_two (d : ℝ)); nlinarith [(Nat.cast_nonneg d : 0 ≤ (d : ℝ))]
   have hrp2 : ((d : ℝ) * ((d + 1 : ℕ) : ℝ)) ^ (3 / 2 : ℝ) ≤ 4 * (d : ℝ) ^ (3 : ℕ) := by
     push_cast; exact (rpow_three_halves_two_mul_le (by positivity)
       (by nlinarith : (d : ℝ) * (d + 1) ≤ 2 * (d : ℝ) ^ (2 : ℕ)) (by positivity)).trans_eq
@@ -1363,42 +1376,43 @@ theorem prop2TotalCost_le {p : ℕ × ℕ × ℕ × ℕ × ℝ} (hp : p ∈ prop
   have hd : (1 : ℝ) ≤ d := Nat.one_le_cast.mpr hd_nat; have hL0 : 0 ≤ L := by linarith
   have hkc : (d : ℝ) + 1 ≤ k_c := by exact_mod_cast hkc_nat
   have hkv : (d : ℝ) + 1 ≤ k_v := by exact_mod_cast hkv_nat
-  have hA : (1 : ℝ) ≤ cardA := Nat.one_le_cast.mpr hA_nat
   have hd52 : (d : ℝ) * (d : ℝ) ^ (3 / 2 : ℝ) = (d : ℝ) ^ (5 / 2 : ℝ) := by
     rw [show (5 / 2 : ℝ) = 1 + 3 / 2 by norm_num, Real.rpow_add (by linarith), Real.rpow_one]
-  have hpos1 : 0 ≤ (k_v : ℝ) ^ (3 / 2 : ℝ) * (d : ℝ) ^ (5 / 2 : ℝ) * (cardA : ℝ) * L := by
-    positivity
+  have hpos1 : 0 ≤ (k_v : ℝ) ^ (3 / 2 : ℝ) * (d : ℝ) ^ (5 / 2 : ℝ) * cardA * L := by positivity
   have hpos2 : 0 ≤ ((k_v : ℝ) * k_c) ^ (3 / 2 : ℝ) * (d : ℝ) * L := by positivity
-  have hd_le_52 : (d : ℝ) ≤ (d : ℝ) ^ (5 / 2 : ℝ) :=
-    (Real.rpow_one _).symm.trans_le (Real.rpow_le_rpow_of_exponent_le hd (by norm_num))
-  have ht1 : vaidyaF (k_v + 1) (d + 1) * L ≤
-      16 * ((k_v : ℝ) ^ (3 / 2 : ℝ) * (d : ℝ) ^ (5 / 2 : ℝ) * (cardA : ℝ)) * L :=
-    (vaidyaF_mul_L_le (k_v + 1) (d + 1) (k_v : ℝ) (2 * (d : ℝ) ^ (5 / 2 : ℝ) * (cardA : ℝ))
-      (by positivity) hL0 (by push_cast; linarith) (by
-        push_cast; exact (by linarith : (d : ℝ) + 1 ≤ 2 * (d : ℝ) ^ (5 / 2 : ℝ)).trans
-          (le_mul_of_one_le_right (by positivity) hA))).trans_eq (by ring)
-  have ht2 : ((d + 1) * cardA : ℝ) *
-      (vaidyaF (d + 2) 1 + vaidyaF ((d + 1) * k_v + 1) 2 + vaidyaF ((d + 1) * k_v) 1) * L ≤
-      64 * ((k_v : ℝ) ^ (3 / 2 : ℝ) * (d : ℝ) ^ (5 / 2 : ℝ) * (cardA : ℝ)) * L := by
-    have hsum : vaidyaF (d + 2) 1 + vaidyaF ((d + 1) * k_v + 1) 2 + vaidyaF ((d + 1) * k_v) 1 ≤
-        32 * ((d : ℝ) ^ (3 / 2 : ℝ) * (k_v : ℝ) ^ (3 / 2 : ℝ)) := by
-      linarith [vaidyaF_dkv_le (d + 2) 1 d k_v 1 (by push_cast; nlinarith) (by norm_num),
-        vaidyaF_dkv_le ((d + 1) * k_v + 1) 2 d k_v 2 (by push_cast; nlinarith) (by norm_num),
-        vaidyaF_dkv_le ((d + 1) * k_v) 1 d k_v 1 (by push_cast; nlinarith) (by norm_num)]
+  have ht1 : vaidyaF (k_c + 1) (d + 1) * L ≤ 16 * (((k_v : ℝ) * k_c) ^ (3 / 2 : ℝ) * d) * L :=
+    (vaidyaF_mul_L_le (k_c + 1) (d + 1) ((k_v : ℝ) * k_c) (2 * (d : ℝ)) (by positivity) hL0
+      (by push_cast; nlinarith) (by push_cast; linarith)).trans_eq (by ring)
+  have ht2a : ((d + 1) * cardA : ℝ) * vaidyaF (d + 2) 1 * L ≤
+      8 * ((k_v : ℝ) ^ (3 / 2 : ℝ) * (d : ℝ) ^ (5 / 2 : ℝ) * (cardA : ℝ)) * L := by
+    have hvd : vaidyaF (d + 2) 1 ≤ 4 * ((d : ℝ) ^ (3 / 2 : ℝ) * (k_v : ℝ) ^ (3 / 2 : ℝ)) := by
+      rw [vaidyaF_def, Nat.cast_one, mul_one]
+      exact (rpow_three_halves_two_mul_le (by positivity)
+        (by push_cast; nlinarith : ((d + 2 : ℕ) : ℝ) + 1 ≤ 2 * ((d : ℝ) * k_v))
+        (by positivity)).trans_eq (by rw [Real.mul_rpow (by positivity) (by positivity)])
     exact (mul_le_mul_of_nonneg_right (mul_le_mul
-      (mul_le_mul_of_nonneg_right (by linarith : (d : ℝ) + 1 ≤ 2 * d) (by positivity)) hsum
-      (add_nonneg (add_nonneg (vaidyaF_nonneg _ _) (vaidyaF_nonneg _ _)) (vaidyaF_nonneg _ _))
-      (by positivity)) hL0).trans_eq (by rw [← hd52]; ring)
+      (mul_le_mul_of_nonneg_right (by linarith : (d : ℝ) + 1 ≤ 2 * d) (by positivity)) hvd
+      (vaidyaF_nonneg _ _) (by positivity)) hL0).trans_eq (by rw [← hd52]; ring)
+  have ht2b : ((d + 2) * cardA : ℝ) *
+      (vaidyaF ((d + 1) * k_v + 1) 2 + vaidyaF ((d + 1) * k_v) 1) * L ≤
+      72 * ((k_v : ℝ) ^ (3 / 2 : ℝ) * (d : ℝ) ^ (5 / 2 : ℝ) * (cardA : ℝ)) * L := by
+    have hsum : vaidyaF ((d + 1) * k_v + 1) 2 + vaidyaF ((d + 1) * k_v) 1 ≤
+        24 * ((d : ℝ) ^ (3 / 2 : ℝ) * (k_v : ℝ) ^ (3 / 2 : ℝ)) := by
+      linarith [vaidyaF_dkv_le ((d + 1) * k_v + 1) 2 d k_v 2
+          (by push_cast; nlinarith) (by norm_num),
+        vaidyaF_dkv_le ((d + 1) * k_v) 1 d k_v 1 (by push_cast; nlinarith) (by norm_num)]
+    exact (mul_le_mul_of_nonneg_right (mul_le_mul (mul_le_mul_of_nonneg_right
+      (by linarith : (d : ℝ) + 2 ≤ 3 * d) (by positivity)) hsum (add_nonneg (vaidyaF_nonneg _ _)
+      (vaidyaF_nonneg _ _)) (by positivity)) hL0).trans_eq (by rw [← hd52]; ring)
   have ht3 : vaidyaF (d + 4 + k_v * k_c) (d + 2) * L ≤
       24 * (((k_v : ℝ) * k_c) ^ (3 / 2 : ℝ) * d) * L :=
     (vaidyaF_mul_L_le (d + 4 + k_v * k_c) (d + 2) ((k_v : ℝ) * k_c) (3 * (d : ℝ)) (by positivity)
       hL0 (by push_cast; nlinarith) (by push_cast; linarith)).trans_eq (by ring)
   have ht4 : (d : ℝ) * (k_c + k_v) * (d + 2) ≤ 2 * (((k_v : ℝ) * k_c) ^ (3 / 2 : ℝ) * d) * L := by
-    have hd1_half : (d : ℝ) + 1 ≤ ((k_v : ℝ) * k_c) ^ (1 / 2 : ℝ) := by
-      have hsq : ((d : ℝ) + 1) ^ (2 : ℝ) ≤ (k_v : ℝ) * k_c := by rw [Real.rpow_two]; nlinarith
-      have hpow2 : (d : ℝ) + 1 = (((d : ℝ) + 1) ^ (2 : ℝ)) ^ (1 / 2 : ℝ) := by
-        rw [← Real.rpow_mul (by positivity)]; norm_num
-      exact hpow2.trans_le (Real.rpow_le_rpow (by positivity) hsq (by norm_num))
+    have hd1_half : (d : ℝ) + 1 ≤ ((k_v : ℝ) * k_c) ^ (1 / 2 : ℝ) :=
+      (by rw [← Real.rpow_mul (by positivity)]; norm_num :
+        (d : ℝ) + 1 = (((d : ℝ) + 1) ^ (2 : ℝ)) ^ (1 / 2 : ℝ)).trans_le
+        (Real.rpow_le_rpow (by positivity) (by rw [Real.rpow_two]; nlinarith) (by norm_num))
     have h32 : ((k_v : ℝ) * k_c) * ((k_v : ℝ) * k_c) ^ (1 / 2 : ℝ) =
         ((k_v : ℝ) * k_c) ^ (3 / 2 : ℝ) := by
       rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by norm_num, Real.rpow_add (by nlinarith), Real.rpow_one]

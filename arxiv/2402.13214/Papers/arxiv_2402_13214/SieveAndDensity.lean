@@ -59,15 +59,12 @@ This module formalizes Section 2, Section 4, and the Lemma of Section 5 of Micha
 ## Source correspondence
 
 - `EJPAM_4979.tex` (`arXiv:2402.13214v1`):
-  - Section 2 (`lines 201–299`): Eqs. (`\label{eq:6}`), (`\label{eq:7}`), and average gaps
-    $g' = 1/d'$, $g'' = 1/d''$.
-  - Section 4 (`lines 318–393`): Eq. (`\label{eq:8}`), Eq. (`\label{eq:9}`),
-    Theorem 1 (`\label{1}`), and Eq. (`\label{eq:10}`).
-  - Section 5 (`lines 396–464`): Eq. (`\label{eq:11}`), Eq. (`\label{eq:12}`),
-    Eq. (`\label{eq:13}`), and the Lemma ($j + k = 1$).
+  - Section 2 (`lines 201–299`): Eqs. (6), (7), and average gaps $g' = 1/d'$, $g'' = 1/d''$.
+  - Section 4 (`lines 318–393`): Eq. (8), Eq. (9), Theorem 1, and Eq. (10).
+  - Section 5 (`lines 396–464`): Eq. (11), Eq. (12), Eq. (13), and the Lemma ($j + k = 1$).
 -/
 
-@[expose] public section
+public section
 
 open Finset Set
 
@@ -77,21 +74,23 @@ namespace Papers.arxiv_2402_13214
 
 /-- Heuristic asymptotic density $d'(y) = \frac{1}{\ln y + 1}$ of the prime subsequence
 $\mathbb{P}'$ (Section 2, Eq. 6). -/
+@[nolint defsWithUnderscore]
 noncomputable def heuristicDensity1 (y : ℝ) : ℝ :=
   1 / (Real.log y + 1)
 
 /-- Definitional unfolding of `heuristicDensity1`. -/
-lemma heuristicDensity1_def (y : ℝ) : heuristicDensity1 y = 1 / (Real.log y + 1) :=
+lemma heuristicDensity1_def (y : ℝ) : heuristicDensity1 y = 1 / (Real.log y + 1) := by
   rfl
 
 /-- Heuristic asymptotic density $d''(y) = \frac{1}{\ln y (\ln y + 1)}$ of the prime subsequence
 $\mathbb{P}''$ (Section 2, Eq. 7). -/
+@[nolint defsWithUnderscore]
 noncomputable def heuristicDensity2 (y : ℝ) : ℝ :=
   1 / (Real.log y * (Real.log y + 1))
 
 /-- Definitional unfolding of `heuristicDensity2`. -/
 lemma heuristicDensity2_def (y : ℝ) :
-    heuristicDensity2 y = 1 / (Real.log y * (Real.log y + 1)) :=
+    heuristicDensity2 y = 1 / (Real.log y * (Real.log y + 1)) := by
   rfl
 
 /-- Alternating geometric series $S(x) = \sum_{k=0}^\infty (-1)^k x^k = \frac{1}{1+x}$
@@ -186,6 +185,7 @@ theorem inv_heuristicDensity2 (y : ℝ) :
 
 /-- The Legendre sieve count $A(x, r)$ of integers $1 < n \le x$ not divisible by any of the
 first $r$ primes $p_1, \dots, p_r$ (Section 4). -/
+@[nolint defsWithUnderscore]
 noncomputable def unsiftedCount (x : ℝ) (r : ℕ) : ℕ := by
   classical
   exact ((Finset.Ioc 1 ⌊x⌋₊).filter (fun n ↦ ∀ i ∈ Finset.Icc 1 r, ¬ nthPrimeOne i ∣ n)).card
@@ -194,7 +194,8 @@ noncomputable def unsiftedCount (x : ℝ) (r : ℕ) : ℕ := by
 lemma unsiftedCount_def (x : ℝ) (r : ℕ) :
     unsiftedCount x r = by
       classical
-      exact ((Finset.Ioc 1 ⌊x⌋₊).filter (fun n ↦ ∀ i ∈ Finset.Icc 1 r, ¬ nthPrimeOne i ∣ n)).card :=
+      exact ((Finset.Ioc 1 ⌊x⌋₊).filter
+        (fun n ↦ ∀ i ∈ Finset.Icc 1 r, ¬ nthPrimeOne i ∣ n)).card := by
   rfl
 
 /-- Section 4 sieve inequality $\pi(x) \le r + A(x, r)$ (which holds unconditionally for all
@@ -479,7 +480,7 @@ private lemma prod_lt_prod_of_pos {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
           (fun i hi ↦ hlt i (Finset.mem_insert_of_mem hi))
       exact mul_lt_mul'' hlta hltt hfa.le hft.le
 
-/-- Theorem 1 (`\label{1}`, Section 4): if $x \ge 2$, then
+/-- Theorem 1 (`EJPAM_4979.tex:364–368`, Section 4): if $x \ge 2$, then
 $\prod_{p \le x} \left(1 - \frac{1}{p}\right) < \frac{1}{\ln x}$. -/
 theorem prod_one_sub_inv_prime_lt_inv_log {x : ℝ} (hx : 2 ≤ x) :
     ∏ p ∈ Nat.primesLE ⌊x⌋₊, (1 - 1 / (p : ℝ)) < 1 / Real.log x := by
@@ -717,22 +718,24 @@ theorem prod_one_sub_inv_prime_split (r : ℕ) (hr : 1 ≤ r)
 
 /-- Density ratio $j(x) = \frac{\ln x}{\ln x (\ln x + 1)}$ comparing the heuristic density of
 $\mathbb{P}''$ to that of $\mathbb{P}$ (Section 5). -/
+@[nolint defsWithUnderscore]
 noncomputable def densityRatio2 (x : ℝ) : ℝ :=
   Real.log x / (Real.log x * (Real.log x + 1))
 
 /-- Definitional unfolding of `densityRatio2`. -/
 lemma densityRatio2_def (x : ℝ) :
-    densityRatio2 x = Real.log x / (Real.log x * (Real.log x + 1)) :=
+    densityRatio2 x = Real.log x / (Real.log x * (Real.log x + 1)) := by
   rfl
 
 /-- Density ratio $k(x) = \frac{\ln x}{\ln x + 1}$ comparing the heuristic density of
 $\mathbb{P}'$ to that of $\mathbb{P}$ (Section 5). -/
+@[nolint defsWithUnderscore]
 noncomputable def densityRatio1 (x : ℝ) : ℝ :=
   Real.log x / (Real.log x + 1)
 
 /-- Definitional unfolding of `densityRatio1`. -/
 lemma densityRatio1_def (x : ℝ) :
-    densityRatio1 x = Real.log x / (Real.log x + 1) :=
+    densityRatio1 x = Real.log x / (Real.log x + 1) := by
   rfl
 
 /-- Section 5 Lemma: for $x > 1$, $j(x) + k(x) = 1$. -/

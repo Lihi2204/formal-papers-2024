@@ -9,14 +9,17 @@ mathematical statements and proofs translated and formalized in Lean 4; no endor
 original authors is implied. See README.md. -/
 
 public import PaperLib.Combinatorics.HypergraphRegularity.ContainerTransference
-public import Mathlib.Analysis.Asymptotics.Defs
-public import Papers.arxiv_2407_03121.CycleBucketing
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import Mathlib.Combinatorics.SimpleGraph.Density
+public import Papers.arxiv_2407_03121.Defs
 
+import Mathlib.Analysis.Asymptotics.Defs
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Fintype.Pi
+import Papers.arxiv_2407_03121.CycleBucketing
 import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
@@ -26,23 +29,22 @@ This module formalizes Section 3 (together with Theorem 2 from Section 1) of Dhr
 Jacques Verstraëte, *Erdős-Rogers functions for arbitrary pairs of graphs* (`arXiv:2407.03121v1`,
 lines 120–124 and 226–362):
 
-1. **Dependent random choice (`\label{drc}`, Lemma 2, lines 305–310)**:
+1. **Dependent random choice (Lemma 2, lines 305–310)**:
    `exists_subset_commonNeighbors_ge_of_interedges_ge` and its disjoint-part specialization
    `exists_subset_commonNeighbors_ge_of_disjoint_interedges_ge`.
-2. **Hypergraph strong independent sets and average-degree threshold (`\label{spencer}`, Lemma 3,
-   lines 312–314)**:
+2. **Hypergraph strong independent sets and average-degree threshold (Lemma 3, lines 312–314)**:
    counterexamples (`not_forall_exists_isStrongIndep_of_pos_avgDegree`, both at $k = 2, n = 4$ and
    on the $3$-cycle hypergraph of a connected $K_4$-free $10$-vertex graph) showing that
    Spencer's lower bound $(1 - 1/k) n / d^{1/(k-1)}$ requires clamping average degree at $1$ when
    $0 < d < 1$, together with the sharp repaired bounds
    `exists_isStrongIndep_card_ge_max_avgDegree` and
    `exists_isStrongIndep_card_ge_of_one_le_avgDegree`.
-3. **Polynomial savings for $f_{F, K_4}(n)$ when $F$ contains a cycle (`\label{c4}`, Theorem 5,
+3. **Polynomial savings for $f_{F, K_4}(n)$ when $F$ contains a cycle (Theorem 5,
    lines 230–233 and 319–361)**:
    `exists_rpow_le_erdosRogers_completeGraph_four_of_cycleGraph_isContained` and
    `exists_eps_gt_div_hundred_erdosRogers_completeGraph_four`.
-4. **Polynomial savings for $f_{F, K_s}(n)$ (`s ≥ 4`) when $F$ contains a cycle (`\label{c4k4}`,
-   Theorem 2, lines 120–124 and 235–254)**:
+4. **Polynomial savings for $f_{F, K_s}(n)$ (`s ≥ 4`) when $F$ contains a cycle (Theorem 2,
+   lines 120–124 and 235–254)**:
    `exists_rpow_le_erdosRogers_completeGraph_of_cycleGraph_isContained`.
 
 ## Main declarations
@@ -60,22 +62,22 @@ lines 120–124 and 226–362):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.03121v1`, Sections 1 and 3):
-  - `\label{drc}` (Lemma 2, lines 305–310):
+  - Lemma 2 (lines 305–310):
     `exists_subset_commonNeighbors_ge_of_interedges_ge`,
     `exists_subset_commonNeighbors_ge_of_disjoint_interedges_ge`.
-  - `\label{spencer}` (Lemma 3, lines 312–314):
+  - Lemma 3 (lines 312–314):
     `not_forall_exists_isStrongIndep_of_pos_avgDegree`,
     `exists_isStrongIndep_card_ge_max_avgDegree`,
     `exists_isStrongIndep_card_ge_of_one_le_avgDegree`.
-  - `\label{c4}` (Theorem 5, lines 230–233 and 319–361):
+  - Theorem 5 (lines 230–233 and 319–361):
     `exists_rpow_le_erdosRogers_completeGraph_four_of_cycleGraph_isContained`,
     `exists_eps_gt_div_hundred_erdosRogers_completeGraph_four`.
-  - `\label{c4k4}` (Theorem 2, lines 120–124 and 235–254):
+  - Theorem 2 (lines 120–124 and 235–254):
     `exists_rpow_le_erdosRogers_completeGraph_of_cycleGraph_isContained`.
 
 ## Formalization Notes
 
-- `\label{spencer}` (`arXiv:2407.03121v1`, Lemma 3, lines 312–314): states the independent-set
+- Lemma 3 (`arXiv:2407.03121v1`, lines 312–314): states the independent-set
   lower bound $(1 - 1/k) n / d^{1/(k-1)}$ under $d > 0$ rather than $d \ge 1$ (or
   $\max(d, 1)$). When $0 < d < (1 - 1/k)^{k - 1}$, the expression $(1 - 1/k) n / d^{1/(k-1)}$
   strictly exceeds $n = |V|$; see `not_forall_exists_isStrongIndep_of_pos_avgDegree` and the
@@ -757,7 +759,7 @@ private lemma rpow_logb_two_eventually_le (k : ℕ) {η : ℝ} (hη : 0 < η) :
         rw [mul_div_assoc', div_le_iff₀ (by positivity)]
         nlinarith
 
-/-- **Polynomial savings for $f_{F, K_4}(n)$ when $F$ contains a cycle** (`\label{c4}`, Theorem 5,
+/-- **Polynomial savings for $f_{F, K_4}(n)$ when $F$ contains a cycle** (Theorem 5,
 lines 230–233 and 319–361): if $F$ contains a cycle of length $k \ge 3$, then setting
 $\epsilon_k = 1 / (100 (k - 1)) > 1 / (100 k)$, we have
 `f_{F, K_4}(n) ≥ (1 / 4) * n ^ (1 / 3 + ε_k)` for all sufficiently large `n`. -/
@@ -1096,7 +1098,7 @@ theorem exists_rpow_le_erdosRogers_completeGraph_four_of_cycleGraph_isContained
               (Real.rpow_nonneg hb_nonneg _) (Real.rpow_nonneg hγ_pos.le _)
     linarith [show 0 ≤ (n : ℝ) ^ ((1 : ℝ) / 3 + ε) by positivity]
 
-/-- Existential-exponent form of Theorem 5 (`\label{c4}`, lines 230–233): for any finite graph `F`
+/-- Existential-exponent form of Theorem 5 (lines 230–233): for any finite graph `F`
 containing `cycleGraph k` (`3 ≤ k`), there exists `ε_k > 1 / (100 * k)` such that
 `f_{F, K_4}(n) = Ω(n ^ (1 / 3 + ε_k))`. -/
 theorem exists_eps_gt_div_hundred_erdosRogers_completeGraph_four
@@ -1116,7 +1118,7 @@ theorem exists_eps_gt_div_hundred_erdosRogers_completeGraph_four
   rw [div_lt_div_iff₀ (by positivity) (by positivity)]
   linarith
 
-/-- Recursive exponent sequence `α_k(s)` for Theorem 2 (`\label{c4k4}`, lines 237–254):
+/-- Recursive exponent sequence `α_k(s)` for Theorem 2 (lines 237–254):
 `α_k(4) = 1 / 3 + 1 / (100 * (k - 1))` and `α_k(s + 1) = 1 - 1 / (1 + α_k(s))`. -/
 noncomputable def cycleCliqueExponent (k : ℕ) : ℕ → ℝ
   | 0 => 0
@@ -1185,8 +1187,8 @@ private lemma cycleCliqueExponent_bounds {k : ℕ} (hk : 3 ≤ k) :
       have : 0 < 1 / (1 + cycleCliqueExponent k (m + 4)) := one_div_pos.mpr hden_pos
       linarith
 
-/-- **Polynomial savings for $f_{F, K_s}(n)$ (`s ≥ 4`) when $F$ contains a cycle** (`\label{c4k4}`,
-Theorem 2, lines 120–124 and 235–254): for every $s \ge 4$ and every graph $F$ containing a
+/-- **Polynomial savings for $f_{F, K_s}(n)$ (`s ≥ 4`) when $F$ contains a cycle** (Theorem 2,
+lines 120–124 and 235–254): for every $s \ge 4$ and every graph $F$ containing a
 cycle $C_k$ ($k \ge 3$),
 `f_{F, K_s}(n) = Ω(n ^ (1 / (s - 1) + 1 / (100 * (k - 1) * 4 ^ (s - 4))))`. -/
 theorem exists_rpow_le_erdosRogers_completeGraph_of_cycleGraph_isContained

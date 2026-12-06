@@ -24,10 +24,10 @@ witnesses on `unitInterval`.
 
 - **Open-subspace transfer**: `isContinuum_image_val_iff`, `isContinuum_preimage_val_iff`,
   `enatCard_connectedComponents_image_val`, `enatCard_connectedComponents_preimage_val`,
-  `image_val_interior_eq`, `isDegQ1_subtype_iff_of_isOpen`, `isDegQ2_subtype_iff`,
-  `isDegQ3_subtype_iff_of_isOpen`, `isDegQo_subtype_iff_of_isOpen`,
-  `isDegQ4_subtype_iff_of_isOpen`, `isDegQ5_subtype_iff_of_isOpen`,
-  `isDegQ6_subtype_iff_of_isOpen`, `isDegQ7_subtype_iff`.
+  `image_val_interior_eq`, `mem_interior_iff_val_mem_interior_image`,
+  `isDegQ1_subtype_iff_of_isOpen`, `isDegQ2_subtype_iff`, `isDegQ3_subtype_iff_of_isOpen`,
+  `isDegQo_subtype_iff_of_isOpen`, `isDegQ4_subtype_iff_of_isOpen`,
+  `isDegQ5_subtype_iff_of_isOpen`, `isDegQ6_subtype_iff_of_isOpen`, `isDegQ7_subtype_iff`.
 - **Indecomposability & witnesses**: `isIndecomposableSpace_iff_not_isDecomposableSpace`,
   `IsDecomposableSpace.nontrivial`, `singleton_mem_meagerCompacts`,
   `zero_mem_ccHyperspace_one_unitInterval`, `half_notMem_ncHyperspace_one_unitInterval`,
@@ -37,7 +37,7 @@ witnesses on `unitInterval`.
 ## Source correspondence
 
 - `arXiv:2403.15595v1`: foundational equivalences and open-complement bridges used across
-  Sections `\label{generalproperties}`–`\label{xhn(x)}`.
+  Sections 3–5 (`main.tex` L345–1072).
 
 ## Formalization Notes
 

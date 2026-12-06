@@ -12,8 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2410_03014.Defs
-public import PaperLib.Optimization.Convex.PolyhedralRegression.Basic
 
+import PaperLib.Optimization.Convex.PolyhedralRegression.Basic
 import PaperLib.Optimization.Convex.PolyhedralRegression.Sparsity
 
 /-!

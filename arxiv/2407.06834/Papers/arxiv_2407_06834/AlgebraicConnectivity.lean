@@ -48,9 +48,9 @@ and Goddard (`arXiv:2407.06834v2`):
 
 ## Source correspondence
 
-* `\label{lemma:UpperConnectivity}` (`ex_article.tex:1316–1335`):
+* Section 4.2, Lemma 4.4 (`ex_article.tex:1316–1335`):
   `algebraicConnectivity_le`, `completeGraphKernel`, `algebraicConnectivity_completeGraph_eq`.
-* `\label{lem:lower_bound_algebraic_connectivity}`, `\label{eq:AlgCon_LB_on_A}`
+* Section 4.2, Lemma 4.5 and Eq. (4.46)
   (`ex_article.tex:1337–1361`): `min_eigenvalue_deflatedBlock_ge`,
   `isLeast_eigenvalue_deflatedLaplacianBlock`, `algebraicConnectivity_nonlocalSystem_ge`.
 -/

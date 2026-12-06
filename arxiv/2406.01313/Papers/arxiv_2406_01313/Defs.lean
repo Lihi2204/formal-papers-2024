@@ -250,8 +250,7 @@ theorem expectedSlotRate_def {R : ℕ} (sys : SystemParams R) (s : CRNState sys.
       losProb sys.a sys.b (s.thetaBU r n) *
           losRate sys (s.pB n) (dist3D (s.zB n) (s.qB n) (sys.wU r)) +
         nlosProb sys.a sys.b (s.thetaBU r n) *
-          nlosRate sys (s.pB n) (dist3D (s.zB n) (s.qB n) (sys.wU r)) := by
-  rfl
+          nlosRate sys (s.pB n) (dist3D (s.zB n) (s.qB n) (sys.wU r)) := by rfl
 
 /-- Lower-bound achievable rate `R̄_r^{lb}[n]` of user `r` in slot `n`, eq. `(4)`.
 -/
@@ -265,8 +264,7 @@ theorem slotRateLB_def {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R)
     (r : Fin R) (n : Fin sys.N) :
     slotRateLB sys s r n =
       losProb sys.a sys.b (s.thetaBU r n) *
-        losRate sys (s.pB n) (dist3D (s.zB n) (s.qB n) (sys.wU r)) := by
-  rfl
+        losRate sys (s.pB n) (dist3D (s.zB n) (s.qB n) (sys.wU r)) := by rfl
 
 /-- Scheduled sum rate lower bound `Φ[n] = ∑_r α_r[n] R̄_r^{lb}[n]` in slot `n`. -/
 noncomputable def sumSlotRateLB {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R)
@@ -276,8 +274,7 @@ noncomputable def sumSlotRateLB {R : ℕ} (sys : SystemParams R) (s : CRNState s
 /-- Definitional characterization of `sumSlotRateLB`. -/
 theorem sumSlotRateLB_def {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R)
     (n : Fin sys.N) :
-    sumSlotRateLB sys s n = ∑ r : Fin R, s.alpha r n * slotRateLB sys s r n := by
-  rfl
+    sumSlotRateLB sys s n = ∑ r : Fin R, s.alpha r n * slotRateLB sys s r n := by rfl
 
 /-- Average achievable rate lower bound `Φ̄ = (1 / N) ∑_n Φ[n]`, eq. `(8)`. -/
 noncomputable def avgRateLB {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R) : ℝ :=
@@ -285,8 +282,7 @@ noncomputable def avgRateLB {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N
 
 /-- Definitional characterization of `avgRateLB`. -/
 theorem avgRateLB_def {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R) :
-    avgRateLB sys s = (∑ n : Fin sys.N, sumSlotRateLB sys s n) / sys.N := by
-  rfl
+    avgRateLB sys s = (∑ n : Fin sys.N, sumSlotRateLB sys s n) / sys.N := by rfl
 
 /-- Exact average expected achievable rate `(1 / N) ∑_n ∑_r α_r[n] R̄_r[n]`. -/
 noncomputable def avgExpectedRate {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R) : ℝ :=
@@ -295,8 +291,7 @@ noncomputable def avgExpectedRate {R : ℕ} (sys : SystemParams R) (s : CRNState
 /-- Definitional characterization of `avgExpectedRate`. -/
 theorem avgExpectedRate_def {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R) :
     avgExpectedRate sys s =
-      (∑ n : Fin sys.N, ∑ r : Fin R, s.alpha r n * expectedSlotRate sys s r n) / sys.N := by
-  rfl
+      (∑ n : Fin sys.N, ∑ r : Fin R, s.alpha r n * expectedSlotRate sys s r n) / sys.N := by rfl
 
 /-- Rotary-wing horizontal propulsion power `P_{hor}(v)`, eq. `(5)`. -/
 noncomputable def horPropPower {R : ℕ} (sys : SystemParams R)
@@ -338,8 +333,7 @@ theorem interferenceAtPU_def {R : ℕ} (sys : SystemParams R) (s : CRNState sys.
       losProb sys.a sys.b (s.thetaBD n) *
           (s.pB n * sys.gamma / dist3D (s.zB n) (s.qB n) sys.wD ^ sys.alphaL) +
         nlosProb sys.a sys.b (s.thetaBD n) *
-          (s.pB n * sys.gamma * sys.mu / dist3D (s.zB n) (s.qB n) sys.wD ^ sys.alphaN) := by
-  rfl
+          (s.pB n * sys.gamma * sys.mu / dist3D (s.zB n) (s.qB n) sys.wD ^ sys.alphaN) := by rfl
 
 /-- Repaired feasibility predicate for problem `P₀` (Section III), with signed kinematic
 difference equations `(10g)` and `(10k)`. -/
@@ -407,5 +401,17 @@ theorem TrajAvoidsUsers_iff {R : ℕ} (sys : SystemParams R)
     (qB : Fin sys.N → EuclideanSpace ℝ (Fin 2)) :
     TrajAvoidsUsers sys qB ↔ (∀ n r, qB n ≠ sys.wU r) ∧ (∀ n, qB n ≠ sys.wD) := by
   rfl
+
+attribute [nolint defsWithUnderscore] SystemParams.N SystemParams.T SystemParams.wU
+  SystemParams.wD SystemParams.a SystemParams.b SystemParams.rho0 SystemParams.sigmaSq
+  SystemParams.mu SystemParams.alphaL SystemParams.alphaN SystemParams.pBMax SystemParams.pBAve
+  SystemParams.gammaThresh SystemParams.p0 SystemParams.p1 SystemParams.uTip SystemParams.d0
+  SystemParams.rhoAir SystemParams.sRotor SystemParams.aDisc SystemParams.v0 SystemParams.weight
+  SystemParams.hMin SystemParams.hMax SystemParams.vMax SystemParams.vZMax SystemParams.aMax
+  SystemParams.pHorAve SystemParams.pVerAve SystemParams.deltaT SystemParams.gamma
+  CRNState.alpha CRNState.pB CRNState.thetaBU CRNState.thetaBD CRNState.qB CRNState.vXY
+  CRNState.zB CRNState.vZ elevationAngle losProb nlosProb dist3D losChannelGain nlosChannelGain
+  losRate nlosRate expectedSlotRate slotRateLB sumSlotRateLB avgRateLB avgExpectedRate
+  horPropPower verPropPower interferenceAtPU TrajAvoidsUsers
 
 end Papers.arxiv_2406_01313

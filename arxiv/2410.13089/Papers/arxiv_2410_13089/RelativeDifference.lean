@@ -59,13 +59,13 @@ axioms.
 
 ## Source correspondence
 
-* `main.tex`, Section IV-A, Eqs. (25)–(26) `\label{eq:EG}` (lines 376–383):
+* `main.tex`, Section IV-A, Eqs. (25)–(26) (lines 376–383):
   `integral_norm_circularComplexGaussian_nat`, `integral_norm_sq_circularComplexGaussian_nat`,
   `integral_shifted_norm_sq_circularComplexGaussian_nat`, `expected_physicsGain_eq_pow_single`,
   `expected_physicsGain_circularComplexGaussian`,
   `expected_physicsGain_properComplexGaussianMeasure`.
 * `main.tex`, Abstract (line 45), Section I (line 87), and Section V, Eqs. (32)–(33)
-  `\label{eq:delta1}`, `\label{eq:delta2}` and Observations 1–2 (lines 419–434):
+  and Observations 1–2 (lines 419–434):
   `relativeGainDiff_avgChannelGain`, `theoreticalRelativeDiff_eq_pow_sub_one`,
   `theoreticalRelativeDiff_strictAnti_elements`, `theoreticalRelativeDiff_strictMono_ris`,
   `tendsto_theoreticalRelativeDiff_elements`, `tendsto_sqrt_mul_theoreticalRelativeDiff`,

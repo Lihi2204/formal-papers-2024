@@ -24,9 +24,9 @@ import TauCeti.Probability.Distributions.Uniform.Sphere.Circle
 /-!
 # Convergence Theorems for Sequential Gradient-Like Flows on the Torus
 
-Main convergence theorems (`Lemma \ref{lemma:convergence}`) of Karagodin, Polyanskiy, and Rigollet
-(`arXiv:2411.04990v1`, Section 5.2, lines 765–777; proved in Section
-`\ref{sec:proof_lemma_convergence}`, lines 1618–1679), establishing almost-everywhere exponential
+Main convergence theorems (`Lemma 3`) of Karagodin, Polyanskiy, and Rigollet
+(`arXiv:2411.04990v1`, Section 5.2, lines 765–777; proved in
+`Appendix C.2`, lines 1618–1679), establishing almost-everywhere exponential
 convergence to a strongly stable critical point in $\mathbb{R}^n$,
 $(\mathrm{AddCircle}(2\pi))^n$, and $(\mathbb{S}^1)^n$.
 
@@ -44,14 +44,13 @@ $(\mathrm{AddCircle}(2\pi))^n$, and $(\mathbb{S}^1)^n$.
 ## Source correspondence
 
 Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`),
-Section 5.2 (`Lemma \ref{lemma:convergence}`, lines 765–777) and Section
-`\ref{sec:proof_lemma_convergence}` (lines 1618–1679).
+Section 5.2 (`Lemma 3`, lines 765–777) and `Appendix C.2` (lines 1618–1679).
 
 ## Formalization notes
 
-- In `Lemma \ref{lemma:convergence}` (line 771), the energies $E_k$ are assumed $C^1$, whereas the
+- In `Lemma 3` (line 771), the energies $E_k$ are assumed $C^1$, whereas the
   proof requires $C^1$ regularity of the vector field `seqGradPrefixField` ($E_k \in C^2$).
-  See `Papers/arxiv-2411.04990/SequentialGradientCounterexample.lean` for an explicit $C^1$
+  See `Papers/arxiv_2411_04990/SequentialGradientCounterexample.lean` for an explicit $C^1$
   counterexample.
 -/
 
@@ -64,11 +63,11 @@ namespace Papers.arxiv_2411_04990
 open Filter MeasureTheory Metric Polynomial Real Set Topology
 open scoped BigOperators ContDiff ENNReal Matrix NNReal
 
-/-! ### Main Theorems (`Lemma \ref{lemma:convergence}`) -/
+/-! ### Main Theorems (`Lemma 3`) -/
 
 section MainConvergenceTheorems
 
-/-- **Convergence of sequential gradient-like flows (`Lemma \ref{lemma:convergence}`, real/periodic
+/-- **Convergence of sequential gradient-like flows (`Lemma 3`, real/periodic
 formulation)**: for any `n`-particle $2\pi$-periodic causal sequential system with $E_k \in C^2$,
 $Z_k \in C^1$ uniformly bounded in $(c_{\mathrm{low}}, C_{\mathrm{high}})$, isolated 1D critical
 points, and hyperbolic dichotomy at all prefix equilibria, for almost every initial angle

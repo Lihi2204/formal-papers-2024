@@ -51,21 +51,21 @@ maximally consistent bases, corresponding to Section 3.1 of Timo Eckhardt and Da
 
 Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v1`):
 
-- Section 3.1, Definition 3.1 (`\label{def:classicalLanguage}`, lines 228–237): `PropForm P`.
-- Section 3.1, Definition 3.2 (`\label{ClassicalRule}`, lines 242–248): `BaseRule`, `Base`,
+- Section 3.1, Definition 3.1 (lines 228–237): `PropForm P`.
+- Section 3.1, Definition 3.2 (lines 242–248): `BaseRule`, `Base`,
   `Base.countable`, `IsClosedUnder`, `closure`, `BaseDerives`, `mem_closure_iff_baseDerives`.
-- Section 3.1, Definition 3.3 (`\label{satisfaction}`, lines 253–271): `ClassicalSupports`,
+- Section 3.1, Definition 3.3 (lines 253–271): `ClassicalSupports`,
   `ClassicalEntails`, `classicalEntails_empty_iff`, `classicalEntails_singleton_iff`,
   `ClassicalValid`, `IsInconsistent`, `isInconsistent_iff_classicalSupports_bot`, `IsConsistent`.
-- Section 3.1, Definition 3.4 (`\label{MaxConDef}`, lines 275–279) and Lemma 3.5 (`\label{MaxCon}`,
-  lines 283–289): `IsMaxCon`, `maxConOfVal`, `exists_isMaxCon_superset_not_classicalSupports`.
+- Section 3.1, Definition 3.4 (lines 275–279) and Lemma 3.5 (lines 283–289): `IsMaxCon`,
+  `maxConOfVal`, `exists_isMaxCon_superset_not_classicalSupports`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -86,7 +86,7 @@ structure BaseRule (P : Type u) where
   deriving DecidableEq
 
 /-- Canonical equivalence between `BaseRule P` and `Finset P × P`. -/
-def BaseRule.equivProd (P : Type u) : BaseRule P ≃ Finset P × P where
+@[expose] def BaseRule.equivProd (P : Type u) : BaseRule P ≃ Finset P × P where
   toFun r := (r.premises, r.conclusion)
   invFun x := ⟨x.1, x.2⟩
   left_inv r := by cases r; rfl
@@ -116,7 +116,7 @@ variable {P : Type u}
 
 /-- A set `S` of atoms is closed under a base `B` if every rule `r ∈ B` whose premises all belong
 to `S` has its conclusion in `S`. -/
-def IsClosedUnder (B : Base P) (S : Set P) : Prop :=
+@[expose] def IsClosedUnder (B : Base P) (S : Set P) : Prop :=
   ∀ r ∈ B, (↑r.premises : Set P) ⊆ S → r.conclusion ∈ S
 
 lemma isClosedUnder_def (B : Base P) (S : Set P) :
@@ -153,7 +153,7 @@ theorem isClosedUnder_sInter {B : Base P} {𝒞 : Set (Set P)}
 
 /-- Atomic closure $\overline{\mathscr{B}}$ of the empty set under the rules of `B`, defined as the
 intersection of all `B`-closed sets of atoms. -/
-def closure (B : Base P) : Set P := ⋂₀ {S : Set P | IsClosedUnder B S}
+@[expose] def closure (B : Base P) : Set P := ⋂₀ {S : Set P | IsClosedUnder B S}
 
 lemma closure_def (B : Base P) : closure B = ⋂₀ {S : Set P | IsClosedUnder B S} := rfl
 @[grind =] theorem mem_closure_iff {B : Base P} {p : P} :
@@ -280,7 +280,7 @@ variable {P : Type u}
 
 /-- Classical base-extension support $\Vdash_{\mathscr{B}} \varphi$ of a propositional formula
 `φ : PropForm P` at a base `B : Base P`. -/
-def ClassicalSupports (B : Base P) : PropForm P → Prop
+@[expose] def ClassicalSupports (B : Base P) : PropForm P → Prop
   | .var p => p ∈ closure B
   | .bot => ∀ p : P, p ∈ closure B
   | .imp φ ψ => ∀ C : Base P, B ⊆ C → ClassicalSupports C φ → ClassicalSupports C ψ
@@ -323,7 +323,7 @@ theorem ClassicalSupports.mp {B : Base P} {φ ψ : PropForm P}
 /-- Classical base-extension entailment $\Gamma \Vdash_{\mathscr{B}} \varphi$: every superset base
 `C ⊇ B` supporting all `ψ ∈ Γ` also supports `φ` (agreeing on `Γ = ∅` with `ClassicalSupports B φ`
 by monotonicity; see `classicalEntails_empty_iff`). -/
-def ClassicalEntails (B : Base P) (Γ : Set (PropForm P)) (φ : PropForm P) : Prop :=
+@[expose] def ClassicalEntails (B : Base P) (Γ : Set (PropForm P)) (φ : PropForm P) : Prop :=
   ∀ C : Base P, B ⊆ C → (∀ ψ ∈ Γ, ClassicalSupports C ψ) → ClassicalSupports C φ
 
 lemma classicalEntails_def (B : Base P) (Γ : Set (PropForm P)) (φ : PropForm P) :
@@ -350,7 +350,7 @@ theorem ClassicalEntails.mono {B₁ B₂ : Base P} {Γ : Set (PropForm P)} {φ :
 
 /-- A propositional formula `φ` is classically valid ($\Vdash \varphi$) if it is supported at
 every base `B : Base P`. -/
-def ClassicalValid (φ : PropForm P) : Prop := ∀ B : Base P, ClassicalSupports B φ
+@[expose] def ClassicalValid (φ : PropForm P) : Prop := ∀ B : Base P, ClassicalSupports B φ
 
 lemma classicalValid_def (φ : PropForm P) :
     ClassicalValid φ = ∀ B : Base P, ClassicalSupports B φ := rfl
@@ -362,7 +362,7 @@ theorem ClassicalValid.mp {φ ψ : PropForm P} (himp : ClassicalValid (φ.imp ψ
     (hφ : ClassicalValid φ) : ClassicalValid ψ := fun B ↦ (himp B).mp (hφ B)
 
 /-- A base `B` is inconsistent if every atom `p : P` belongs to `closure B`. -/
-def IsInconsistent (B : Base P) : Prop := ∀ p : P, p ∈ closure B
+@[expose] def IsInconsistent (B : Base P) : Prop := ∀ p : P, p ∈ closure B
 
 lemma isInconsistent_def (B : Base P) : IsInconsistent B = ∀ p : P, p ∈ closure B := rfl
 @[grind =] theorem isInconsistent_iff {B : Base P} :
@@ -377,7 +377,7 @@ theorem isInconsistent_iff_closure_eq_univ {B : Base P} :
     IsInconsistent B ↔ closure B = Set.univ := Set.eq_univ_iff_forall.symm
 
 /-- A base `B` is consistent if it is not inconsistent. -/
-def IsConsistent (B : Base P) : Prop := ¬ IsInconsistent B
+@[expose] def IsConsistent (B : Base P) : Prop := ¬ IsInconsistent B
 
 lemma isConsistent_def (B : Base P) : IsConsistent B = ¬ IsInconsistent B := rfl
 @[grind =] theorem isConsistent_iff {B : Base P} : IsConsistent B ↔ ¬ IsInconsistent B := Iff.rfl
@@ -432,7 +432,7 @@ variable {P : Type u}
 
 /-- A base `B` is maximally consistent if it is consistent and every rule `r : BaseRule P` either
 already lies in `B` or makes `insert r B` inconsistent. -/
-def IsMaxCon (B : Base P) : Prop :=
+@[expose] def IsMaxCon (B : Base P) : Prop :=
   IsConsistent B ∧ ∀ r : BaseRule P, r ∈ B ∨ IsInconsistent (insert r B)
 
 lemma isMaxCon_def (B : Base P) :
@@ -471,7 +471,7 @@ theorem IsMaxCon.eq_of_closure_eq {B₁ B₂ : Base P} (h₁ : IsMaxCon B₁) (h
 
 /-- The canonical rule-saturated base `{r | ↑r.premises ⊆ S → r.conclusion ∈ S}` determined by an
 atomic valuation `S : Set P`. -/
-def maxConOfVal (S : Set P) : Base P :=
+@[expose] def maxConOfVal (S : Set P) : Base P :=
   {r : BaseRule P | (↑r.premises : Set P) ⊆ S → r.conclusion ∈ S}
 
 lemma maxConOfVal_def (S : Set P) :

@@ -167,7 +167,7 @@ compact.
   warranties of any kind (see Section 5 of CC BY 4.0 at
   [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules
-  ([`Papers/arxiv_2405_11665.lean`](Papers/arxiv_2405_11665/) and `Papers/arxiv_2405_11665/*.lean`)
+  (`Papers/arxiv_2405_11665/*.lean`)
   and companion documentation (`README.md`) are an AI-generated Lean 4 formalization
   adapted from the source preprint: mathematical definitions, statements, and proofs have been
   translated and mechanized in Lean 4, with sharp hypotheses and counterexamples documented where
@@ -176,8 +176,9 @@ compact.
 
 ## Scope & Module Structure
 
-- **Umbrella module**: [`Papers/arxiv_2405_11665.lean`](Papers/arxiv_2405_11665/)
-  (`Papers.arxiv_2405_11665`, declarations in `namespace Papers.arxiv_2405_11665`).
+- **Modules and namespace**: Four leaf modules under
+  [`Papers/arxiv_2405_11665/`](Papers/arxiv_2405_11665/) (all public declarations in
+  `namespace Papers.arxiv_2405_11665`).
 - **Axioms and completeness**: Every declaration is proved under standard Lean axioms
   (`propext`, `Classical.choice`, `Quot.sound`), with **zero** `sorry`s, **zero** custom axioms,
   and **zero** unproved conjecture assumptions.
@@ -209,5 +210,5 @@ compact.
 lake build
 lake exe runLinter --no-build
 lake exe module-system PaperLib
-lake exe axioms --module Papers.arxiv_2405_11665
+lake exe axioms --module Papers.arxiv_2405_11665.Counterexamples
 ```

@@ -19,7 +19,7 @@ public import PaperLib.Analysis.IntegralEquation.Volterra.SingularGronwall
 # Section 3 (Part III-A): Core Definitions for Half-Line Robin Heat Kernels & Variational Iteration
 
 Paper-local core definitions supporting the existence and vanishing-viscosity convergence of
-parabolic/Hopf–Cole solutions `(u^ε, σ^ε)` (`\label{e3.1}`, Theorem 3.1,
+parabolic/Hopf–Cole solutions `(u^ε, σ^ε)` (Eq. (3.1), Theorem 3.1,
 `main.tex`, lines 662–688, 734–798):
 
 1. `halfLineHeatKernel`, `halfLineHeatMode`, and `constRobinHeatKernel`: explicit half-line heat

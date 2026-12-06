@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Grand-Clément, Nian Si, Shengbo
    Wang, "Dynamic Programming-Compatible Uncertainty Sets in Robust Markov Decision Processes",
-   arXiv:2411.08435v1, https://arxiv.org/abs/2411.08435v1, DOI:
+   arXiv:2411.08435, https://arxiv.org/abs/2411.08435, DOI:
    https://doi.org/10.1287/moor.2024.0760. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,9 +16,9 @@ public import PaperLib.Probability.Decision.RobustMDP.Compatibility
 /-!
 # Strong DP-Compatibility, SSP, and Rectangularity Characterization
 
-Formalization of Section 3 (`\label{sec:ssp}`) and Appendix A (`\label{app:proof rsas' sarec}`) of
+Formalization of Section 3 (`sec:ssp`) and Appendix A (`app:proof rsas' sarec`) of
 Julien Grand-Clément, Nian Si, and Shengbo Wang, *Dynamic Programming–Compatible Uncertainty Sets
-in Robust Markov Decision Processes* (`arXiv:2411.08435v1`,
+in Robust Markov Decision Processes* (`arXiv:2411.08435`,
 `moor_arxiv.tex`), proved under standard Lean axioms over
 `PaperLib.Probability.Decision.RobustMDP.{Basic,Bellman,Compatibility}`.
 
@@ -58,32 +58,32 @@ in Robust Markov Decision Processes* (`arXiv:2411.08435v1`,
 
 ## Source correspondence
 
-Corresponds to `moor_arxiv.tex` Section 3 (`\label{sec:ssp}`) and
-Appendix A (`\label{app:proof rsas' sarec}`):
-- `\label{th:adv DPP, feasible upi, adv SSP equivalent - rsas' - srec}`,
-  `\eqref{eq:adv dpp rsas' - srec}`, `\eqref{eq:feas upi rsas' - srec}`,
-  `\eqref{eq:adv ssp rsas' - srec}`: `Papers.arxiv_2411_08435.s_dp_compatibility_tfae`,
+Corresponds to `moor_arxiv.tex` Section 3 (`sec:ssp`) and
+Appendix A (`app:proof rsas' sarec`):
+- `th:adv DPP, feasible upi, adv SSP equivalent - rsas' - srec`,
+  `eq:adv dpp rsas' - srec`, `eq:feas upi rsas' - srec`,
+  `eq:adv ssp rsas' - srec`: `Papers.arxiv_2411_08435.s_dp_compatibility_tfae`,
   `Papers.arxiv_2411_08435.isStronglySDPCompatible_iff_feasible_rmdpSValue`,
   `Papers.arxiv_2411_08435.feasible_rmdpSValue_iff_hasStrongSSSP`,
   `Papers.arxiv_2411_08435.isStronglySDPCompatible_iff_hasStrongSSSP`,
   `Papers.arxiv_2411_08435.exists_isMinOn_sum_mul_rmdpNominalValue`.
-- `\label{ex:non s-rec satisfy ssp rsas'}`: `Papers.arxiv_2411_08435.binaryTwoStateKernel`,
+- `ex:non s-rec satisfy ssp rsas'`: `Papers.arxiv_2411_08435.binaryTwoStateKernel`,
   `Papers.arxiv_2411_08435.nonConvexSSPWitnessSet` and its kernel, compactness, nonconvexity,
   non-rectangularity, non-unique midpoint minimizer, SSP, and compatibility properties above.
-- `\label{th:reformulation adv ssp rsas' - srec}`:
+- `th:reformulation adv ssp rsas' - srec`:
   `Papers.arxiv_2411_08435.strong_s_ssp_iff_s_rectangular_of_convex_compact`,
   `Papers.arxiv_2411_08435.strongly_s_dp_compatible_iff_s_rectangular_of_convex_compact`.
-- `\label{th:adv DPP, feasible upi, adv SSP equivalent - rsas' - sarec}`,
-  `\eqref{eq:adv dpp rsas' - sarec}`, `\eqref{eq:feas upi rsas' - sarec}`,
-  `\eqref{eq:adv ssp rsas' - sarec}`, and `\label{app:proof rsas' sarec}`:
+- `th:adv DPP, feasible upi, adv SSP equivalent - rsas' - sarec`,
+  `eq:adv dpp rsas' - sarec`, `eq:feas upi rsas' - sarec`,
+  `eq:adv ssp rsas' - sarec`, and `app:proof rsas' sarec`:
   `Papers.arxiv_2411_08435.sa_dp_compatibility_tfae`,
   `Papers.arxiv_2411_08435.isStronglySADPCompatible_iff_feasible_rmdpSAValue`,
   `Papers.arxiv_2411_08435.feasible_rmdpSAValue_iff_hasStrongSASSP`,
   `Papers.arxiv_2411_08435.isStronglySADPCompatible_iff_hasStrongSASSP`.
-- `\label{th:reformulation adv ssp rsas' - sarec}` and `\label{app:proof rsas' sarec}`:
+- `th:reformulation adv ssp rsas' - sarec` and `app:proof rsas' sarec`:
   `Papers.arxiv_2411_08435.strong_sa_ssp_iff_sa_rectangular_of_convex_compact`,
   `Papers.arxiv_2411_08435.strongly_sa_dp_compatible_iff_sa_rectangular_of_convex_compact`.
-- Downward implications (`moor_arxiv.tex` lines 473–476) and `\label{fig:contributions_first_part}`:
+- Downward implications (`moor_arxiv.tex` lines 473–476) and `fig:contributions_first_part`:
   reuses `ProbabilityTheory.HasStrongSASSP.hasStrongSSSP`,
   `ProbabilityTheory.IsStronglySADPCompatible.isStronglySDPCompatible`,
   `ProbabilityTheory.rmdpSAValue_eq_rmdpSValue_of_isStronglySADPCompatible`, and

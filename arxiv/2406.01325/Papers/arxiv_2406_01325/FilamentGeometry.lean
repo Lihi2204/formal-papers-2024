@@ -494,12 +494,18 @@ theorem reconstructFilament_average {q : EuclideanSpace ℝ (Fin 3)} {R : ℝ}
 /-- Local induction equation (LIE) `∂_{t*} r = A (∂_s r × ∂_s² r)`. -/
 def SolvesLIE (A : ℝ) (r : ℝ → ℝ → EuclideanSpace ℝ (Fin 3)) : Prop :=
   ∀ t s : ℝ,
+    DifferentiableAt ℝ (fun t' ↦ r t' s) t ∧
+    DifferentiableAt ℝ (fun s' ↦ r t s') s ∧
+    DifferentiableAt ℝ (deriv (fun s' ↦ r t s')) s ∧
     deriv (fun t' ↦ r t' s) t =
       A • crossVec3 (deriv (fun s' ↦ r t s') s) (iteratedDeriv 2 (fun s' ↦ r t s') s)
 
 theorem solvesLIE_def (A : ℝ) (r : ℝ → ℝ → EuclideanSpace ℝ (Fin 3)) :
     SolvesLIE A r =
       (∀ t s : ℝ,
+        DifferentiableAt ℝ (fun t' ↦ r t' s) t ∧
+        DifferentiableAt ℝ (fun s' ↦ r t s') s ∧
+        DifferentiableAt ℝ (deriv (fun s' ↦ r t s')) s ∧
         deriv (fun t' ↦ r t' s) t =
           A • crossVec3 (deriv (fun s' ↦ r t s') s) (iteratedDeriv 2 (fun s' ↦ r t s') s)) := by
   exact SolvesLIE.eq_def A r
@@ -508,6 +514,10 @@ theorem solvesLIE_def (A : ℝ) (r : ℝ → ℝ → EuclideanSpace ℝ (Fin 3))
 `∂_{t*} r = A (∂_s r × ∂_s² r) + B (∂_s³ r + (3/2) ‖∂_s² r‖² ∂_s r)`. -/
 def SolvesExtendedLIE (A B : ℝ) (r : ℝ → ℝ → EuclideanSpace ℝ (Fin 3)) : Prop :=
   ∀ t s : ℝ,
+    DifferentiableAt ℝ (fun t' ↦ r t' s) t ∧
+    DifferentiableAt ℝ (fun s' ↦ r t s') s ∧
+    DifferentiableAt ℝ (deriv (fun s' ↦ r t s')) s ∧
+    DifferentiableAt ℝ (iteratedDeriv 2 (fun s' ↦ r t s')) s ∧
     deriv (fun t' ↦ r t' s) t =
       A • crossVec3 (deriv (fun s' ↦ r t s') s) (iteratedDeriv 2 (fun s' ↦ r t s') s) +
         B • (iteratedDeriv 3 (fun s' ↦ r t s') s +
@@ -517,6 +527,10 @@ def SolvesExtendedLIE (A B : ℝ) (r : ℝ → ℝ → EuclideanSpace ℝ (Fin 3
 theorem solvesExtendedLIE_def (A B : ℝ) (r : ℝ → ℝ → EuclideanSpace ℝ (Fin 3)) :
     SolvesExtendedLIE A B r =
       (∀ t s : ℝ,
+        DifferentiableAt ℝ (fun t' ↦ r t' s) t ∧
+        DifferentiableAt ℝ (fun s' ↦ r t s') s ∧
+        DifferentiableAt ℝ (deriv (fun s' ↦ r t s')) s ∧
+        DifferentiableAt ℝ (iteratedDeriv 2 (fun s' ↦ r t s')) s ∧
         deriv (fun t' ↦ r t' s) t =
           A • crossVec3 (deriv (fun s' ↦ r t s') s) (iteratedDeriv 2 (fun s' ↦ r t s') s) +
             B • (iteratedDeriv 3 (fun s' ↦ r t s') s +
@@ -527,12 +541,18 @@ theorem solvesExtendedLIE_def (A B : ℝ) (r : ℝ → ℝ → EuclideanSpace �
 /-- Continuous Heisenberg spin chain (CHSC) equation `∂_τ j = α (j × ∂_ξ² j)`. -/
 def SolvesCHSC (α : ℝ) (j : ℝ → ℝ → EuclideanSpace ℝ (Fin 3)) : Prop :=
   ∀ τ ξ : ℝ,
+    DifferentiableAt ℝ (fun τ' ↦ j τ' ξ) τ ∧
+    DifferentiableAt ℝ (fun ξ' ↦ j τ ξ') ξ ∧
+    DifferentiableAt ℝ (deriv (fun ξ' ↦ j τ ξ')) ξ ∧
     deriv (fun τ' ↦ j τ' ξ) τ =
       α • crossVec3 (j τ ξ) (iteratedDeriv 2 (fun ξ' ↦ j τ ξ') ξ)
 
 theorem solvesCHSC_def (α : ℝ) (j : ℝ → ℝ → EuclideanSpace ℝ (Fin 3)) :
     SolvesCHSC α j =
       (∀ τ ξ : ℝ,
+        DifferentiableAt ℝ (fun τ' ↦ j τ' ξ) τ ∧
+        DifferentiableAt ℝ (fun ξ' ↦ j τ ξ') ξ ∧
+        DifferentiableAt ℝ (deriv (fun ξ' ↦ j τ ξ')) ξ ∧
         deriv (fun τ' ↦ j τ' ξ) τ =
           α • crossVec3 (j τ ξ) (iteratedDeriv 2 (fun ξ' ↦ j τ ξ') ξ)) := by
   exact SolvesCHSC.eq_def α j
@@ -674,7 +694,7 @@ theorem lie_implies_chsc {A R : ℝ} {r : ℝ → ℝ → EuclideanSpace ℝ (Fi
     intro t s
     have hfun : (fun s' ↦ rt t s') = fun s' ↦ A • crossVec3 (rs t s') (rss t s') := by
       funext s'
-      exact hlie t s'
+      exact (hlie t s').2.2.2
     have hd_rs : HasDerivAt (fun s' ↦ rs t s') (rss t s) s := by
       have h := hasDerivAt_snd_uncurry hrs_diff t s
       rwa [← h.deriv, ← hrss_eq] at h
@@ -686,37 +706,55 @@ theorem lie_implies_chsc {A R : ℝ} {r : ℝ → ℝ → EuclideanSpace ℝ (Fi
       (hasDerivAt_crossVec3 hd_rs hd_rss).const_smul A
     rw [hfun, hd_rhs.deriv, crossVec3_self, zero_add]
   intro τ ξ
+  have hj_fun_t : (fun τ' ↦ R⁻¹ • deriv (fun ξ' ↦ r (R ^ 2 * τ') (R * ξ')) ξ) =
+      fun τ' ↦ rs (R ^ 2 * τ') (R * ξ) := by
+    funext τ'
+    exact hj_eq τ' ξ
+  have hj_fun_s : (fun ξ' ↦ R⁻¹ • deriv (fun ξ'' ↦ r (R ^ 2 * τ) (R * ξ'')) ξ') =
+      fun ξ' ↦ rs (R ^ 2 * τ) (R * ξ') := by
+    funext ξ'
+    exact hj_eq τ ξ'
+  have hj_diff_t : DifferentiableAt ℝ
+      (fun τ' ↦ R⁻¹ • deriv (fun ξ' ↦ r (R ^ 2 * τ') (R * ξ')) ξ) τ := by
+    rw [hj_fun_t]
+    have hd := hasDerivAt_fst_uncurry hrs_diff (R ^ 2 * τ) (R * ξ)
+    rw [← hd.deriv] at hd
+    exact (hasDerivAt_scale_arg hd).differentiableAt
+  have hd1 : deriv (fun ξ' ↦ rs (R ^ 2 * τ) (R * ξ')) =
+      fun ξ' ↦ R • rss (R ^ 2 * τ) (R * ξ') := by
+    funext ξ'
+    have h := hasDerivAt_snd_uncurry hrs_diff (R ^ 2 * τ) (R * ξ')
+    rw [← h.deriv, ← hrss_eq] at h
+    exact (hasDerivAt_scale_arg h).deriv
+  have hj_diff_s : DifferentiableAt ℝ
+      (fun ξ' ↦ R⁻¹ • deriv (fun ξ'' ↦ r (R ^ 2 * τ) (R * ξ'')) ξ') ξ := by
+    rw [hj_fun_s]
+    have h := hasDerivAt_snd_uncurry hrs_diff (R ^ 2 * τ) (R * ξ)
+    rw [← h.deriv, ← hrss_eq] at h
+    exact (hasDerivAt_scale_arg h).differentiableAt
+  have hj_diff_ss : DifferentiableAt ℝ
+      (deriv (fun ξ' ↦ R⁻¹ • deriv (fun ξ'' ↦ r (R ^ 2 * τ) (R * ξ'')) ξ')) ξ := by
+    rw [hj_fun_s, hd1]
+    have h := hasDerivAt_snd_uncurry hrss_diff (R ^ 2 * τ) (R * ξ)
+    rw [← h.deriv, ← hrsss_eq] at h
+    exact ((hasDerivAt_scale_arg h).const_smul R).differentiableAt
   have hj_lhs : deriv (fun τ' ↦ R⁻¹ • deriv (fun ξ' ↦ r (R ^ 2 * τ') (R * ξ')) ξ) τ =
       R ^ 2 • deriv (fun t' ↦ rs t' (R * ξ)) (R ^ 2 * τ) := by
-    have hfun : (fun τ' ↦ R⁻¹ • deriv (fun ξ' ↦ r (R ^ 2 * τ') (R * ξ')) ξ) =
-        fun τ' ↦ rs (R ^ 2 * τ') (R * ξ) := by
-      funext τ'
-      exact hj_eq τ' ξ
-    rw [hfun]
+    rw [hj_fun_t]
     have hd := hasDerivAt_fst_uncurry hrs_diff (R ^ 2 * τ) (R * ξ)
     rw [← hd.deriv] at hd
     exact (hasDerivAt_scale_arg hd).deriv
   have hj_rhs : iteratedDeriv 2
       (fun ξ' ↦ R⁻¹ • deriv (fun ξ'' ↦ r (R ^ 2 * τ) (R * ξ'')) ξ') ξ =
       R ^ 2 • rsss (R ^ 2 * τ) (R * ξ) := by
-    have hfun : (fun ξ' ↦ R⁻¹ • deriv (fun ξ'' ↦ r (R ^ 2 * τ) (R * ξ'')) ξ') =
-        fun ξ' ↦ rs (R ^ 2 * τ) (R * ξ') := by
-      funext ξ'
-      exact hj_eq τ ξ'
-    rw [hfun, iteratedDeriv_succ, iteratedDeriv_one]
-    have hd1 : deriv (fun ξ' ↦ rs (R ^ 2 * τ) (R * ξ')) =
-        fun ξ' ↦ R • rss (R ^ 2 * τ) (R * ξ') := by
-      funext ξ'
-      have h := hasDerivAt_snd_uncurry hrs_diff (R ^ 2 * τ) (R * ξ')
-      rw [← h.deriv, ← hrss_eq] at h
-      exact (hasDerivAt_scale_arg h).deriv
-    rw [hd1]
+    rw [hj_fun_s, iteratedDeriv_succ, iteratedDeriv_one, hd1]
     have hd2 : HasDerivAt (fun ξ' ↦ R • rss (R ^ 2 * τ) (R * ξ'))
         (R • (R • rsss (R ^ 2 * τ) (R * ξ))) ξ := by
       have h := hasDerivAt_snd_uncurry hrss_diff (R ^ 2 * τ) (R * ξ)
       rw [← h.deriv, ← hrsss_eq] at h
       exact (hasDerivAt_scale_arg h).const_smul R
     rw [hd2.deriv, smul_smul, ← sq]
+  refine ⟨hj_diff_t, hj_diff_s, hj_diff_ss, ?_⟩
   dsimp only
   rw [hj_lhs, hj_eq, hj_rhs, hclairaut, hlie_diff, crossVec3_smul_right, smul_smul, smul_smul,
     mul_comm (R ^ 2) A]

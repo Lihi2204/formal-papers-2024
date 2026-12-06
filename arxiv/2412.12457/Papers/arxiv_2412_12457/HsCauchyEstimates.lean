@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,22 +12,24 @@ module
 public import Papers.arxiv_2412_12457.CauchyEstimates
 public import Papers.arxiv_2412_12457.RefinedBounds
 
+import Papers.arxiv_2412_12457.FractionalLeibniz
+
 /-!
 # High-Order $H^s_{qp}$ Cauchy Estimates
 
 This module formalizes the $H^s_{qp}$ Cauchy estimate from Section
 3.4 of Aitzhan–Ambrose (`arXiv:2412.12457v1`). Cauchy-like bounds,
-the `\eqref{linearCauchyBound}` refutation, and continuity in initial data
+the (15) refutation, and continuity in initial data
 are proved in `CauchyLikeBounds.lean`.
 
 ## Source correspondence
 
-Formalizes Section 3.4 (Proposition `\label{HsCauchyEstimate}`, `\eqref{cond1}`, `\eqref{cond2}`,
+Formalizes Section 3.4 (Proposition 22, (12), (13),
 lines 1182–1422) of Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16).
 
 ## Formalization Notes
 
-In Proposition `\label{HsCauchyEstimate}` (Term IV, `L1355`), the bound is written with
+In Proposition 22 (Term IV, `L1355`), the bound is written with
 $\delta_2$; the actual estimate depends only on $\delta_1$ via $u = u_{n, \delta_1}$.
 -/
 
@@ -40,7 +42,7 @@ noncomputable section
 
 namespace Papers.arxiv_2412_12457
 
-/-! ### Regularization-Cutoff Scaling Parameters (`\eqref{cond1}`–`\eqref{cond2}`) -/
+/-! ### Regularization-Cutoff Scaling Parameters ((12)–(13)) -/
 
 section ScalingParameters
 
@@ -215,7 +217,7 @@ private lemma norm_fracDerivL2_chiDerivOp_le {s : ℝ} (hs : (N : ℝ) / 2 + 1 <
 
 private lemma norm_comm_sub_one_mul_le {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s) (α : Fin N → ℝ)
     (n : ℝ) (f g : QPSobolev N s) {Bf Bg : ℝ} (hf : ‖f‖ ≤ Bf) (hg : ‖g‖ ≤ Bg) :
-    ‖QPSobolev.fracLeibnizComm_sub_one hs (QPSobolev.chiTrunc α n f)
+    ‖QPSobolev.fracLeibnizCommSubOne hs (QPSobolev.chiTrunc α n f)
         (QPSobolev.derivOp α (QPSobolev.chiTrunc α n g))‖ ≤
       2 * fracLeibnizConst N s (s - 1) * freqNorm α * Bf * Bg := by
   have hle := QPSobolev.norm_fracLeibnizComm_sub_one_le hs (QPSobolev.chiTrunc α n f)
@@ -339,7 +341,7 @@ theorem inner_fracDerivL2_sub_regBOVectorField_le {s : ℝ} (hN : 2 ≤ N)
   -- Common fractional Leibniz splitting helper for inner product with D(chi_m(...))
   have hsplit_inner : ∀ (f : QPSobolev N s) (g : QPSobolev N s),
       ⟪Dw, D (QPSobolev.chiTrunc α m (QPSobolev.algebraMul hs_alg f g))⟫_ℝ =
-        ⟪Dw_m, QPSobolev.fracLeibnizComm_sub_one hs f
+        ⟪Dw_m, QPSobolev.fracLeibnizCommSubOne hs f
           (QPSobolev.castLE (sub_le_self s zero_le_one) g)⟫_ℝ +
         ⟪Dw_m, QPSobolev.l1L2Mul hs1 (QPSobolev.castLE (sub_le_self s zero_le_one) f)
           (D g)⟫_ℝ := by
@@ -355,7 +357,7 @@ theorem inner_fracDerivL2_sub_regBOVectorField_le {s : ℝ} (hN : 2 ≤ N)
     have hLHS : QPSobolev.fracLeibnizComm hs_gt1 hs1
           (QPSobolev.castLE (by rw [sub_add_cancel, max_self]) f)
           (QPSobolev.castLE (by rw [max_self]) (QPSobolev.castLE (sub_le_self s zero_le_one) g)) =
-        QPSobolev.fracLeibnizComm_sub_one hs f
+        QPSobolev.fracLeibnizCommSubOne hs f
           (QPSobolev.castLE (sub_le_self s zero_le_one) g) := by
       ext k; simp [QPSobolev.fracLeibnizComm_sub_one_coeff, QPSobolev.fracLeibnizComm_coeff]
     have hM1 : QPSobolev.algebraMul hs_alg
@@ -370,7 +372,7 @@ theorem inner_fracDerivL2_sub_regBOVectorField_le {s : ℝ} (hN : 2 ≤ N)
       ext k; simp
     rw [hLHS, hM1, hM2] at hcomm
     have hdec : D (QPSobolev.algebraMul hs_alg f g) =
-        QPSobolev.fracLeibnizComm_sub_one hs f (QPSobolev.castLE (sub_le_self s zero_le_one) g) +
+        QPSobolev.fracLeibnizCommSubOne hs f (QPSobolev.castLE (sub_le_self s zero_le_one) g) +
           QPSobolev.l1L2Mul hs1 (QPSobolev.castLE (sub_le_self s zero_le_one) f) (D g) :=
       eq_add_of_sub_eq hcomm.symm
     change ⟪Dw_m, D (QPSobolev.algebraMul hs_alg f g)⟫_ℝ = _
@@ -387,7 +389,7 @@ theorem inner_fracDerivL2_sub_regBOVectorField_le {s : ℝ} (hN : 2 ≤ N)
         QPSobolev.derivOp α (QPSobolev.chiTrunc α m w) := by
       ext k; simp only [QPSobolev.castLE_coeff, QPSobolev.chiDerivOp_coeff, QPSobolev.derivOp_coeff,
         QPSobolev.chiTrunc_coeff]; split_ifs <;> ring
-    have hcomm_bd : ⟪Dw_m, QPSobolev.fracLeibnizComm_sub_one hs (QPSobolev.chiTrunc α m v)
+    have hcomm_bd : ⟪Dw_m, QPSobolev.fracLeibnizCommSubOne hs (QPSobolev.chiTrunc α m v)
           (QPSobolev.castLE (sub_le_self s zero_le_one) (QPSobolev.chiDerivOp α m w))⟫_ℝ ≤
         2 * fracLeibnizConst N s (s - 1) * freqNorm α * B * (2 : ℝ) ^ (s / 2) *
           (‖Lw‖ + ‖Dw‖) * ‖Dw‖ := by
@@ -463,7 +465,7 @@ theorem inner_fracDerivL2_sub_regBOVectorField_le {s : ℝ} (hN : 2 ≤ N)
         QPSobolev.derivOp α (QPSobolev.chiTrunc α m u) := by
       ext k; simp only [QPSobolev.castLE_coeff, QPSobolev.chiDerivOp_coeff, QPSobolev.derivOp_coeff,
         QPSobolev.chiTrunc_coeff]; split_ifs <;> ring
-    have hcomm_bd : ⟪Dw_m, QPSobolev.fracLeibnizComm_sub_one hs (QPSobolev.chiTrunc α m w)
+    have hcomm_bd : ⟪Dw_m, QPSobolev.fracLeibnizCommSubOne hs (QPSobolev.chiTrunc α m w)
           (QPSobolev.castLE (sub_le_self s zero_le_one) (QPSobolev.chiDerivOp α m u))⟫_ℝ ≤
         2 * fracLeibnizConst N s (s - 1) * freqNorm α * B * (2 : ℝ) ^ (s / 2) *
           (‖Lw‖ + ‖Dw‖) * ‖Dw‖ := by
@@ -520,7 +522,7 @@ theorem inner_fracDerivL2_sub_regBOVectorField_le {s : ℝ} (hN : 2 ≤ N)
         freqNorm α ^ 2 * (1 / n) * ‖Dw‖ := by
     have hsp := hsplit_inner (QPSobolev.chiTrunc α m u)
       (QPSobolev.chiDerivOp α n u - QPSobolev.chiDerivOp α m u)
-    have hcomm_bd : ⟪Dw_m, QPSobolev.fracLeibnizComm_sub_one hs (QPSobolev.chiTrunc α m u)
+    have hcomm_bd : ⟪Dw_m, QPSobolev.fracLeibnizCommSubOne hs (QPSobolev.chiTrunc α m u)
           (QPSobolev.castLE (sub_le_self s zero_le_one)
             (QPSobolev.chiDerivOp α n u - QPSobolev.chiDerivOp α m u))⟫_ℝ ≤
         2 * fracLeibnizConst N s (s - 1) * B * B₁ * freqNorm α ^ 2 * (1 / n) * ‖Dw‖ := by
@@ -532,7 +534,7 @@ theorem inner_fracDerivL2_sub_regBOVectorField_le {s : ℝ} (hN : 2 ≤ N)
           ((mul_le_mul_of_nonneg_left hdiff_u ha).trans_eq (by ring))
       have hfc := QPSobolev.norm_fracLeibnizComm_sub_one_le hs (QPSobolev.chiTrunc α m u)
         (QPSobolev.derivOp α (QPSobolev.chiTrunc α n u - QPSobolev.chiTrunc α m u))
-      have hfc2 : ‖QPSobolev.fracLeibnizComm_sub_one hs (QPSobolev.chiTrunc α m u)
+      have hfc2 : ‖QPSobolev.fracLeibnizCommSubOne hs (QPSobolev.chiTrunc α m u)
             (QPSobolev.derivOp α (QPSobolev.chiTrunc α n u - QPSobolev.chiTrunc α m u))‖ ≤
           2 * fracLeibnizConst N s (s - 1) * B * (freqNorm α ^ 2 * (1 / n) * B₁) :=
         hfc.trans (mul_le_mul
@@ -592,7 +594,7 @@ theorem inner_fracDerivL2_sub_regBOVectorField_le {s : ℝ} (hN : 2 ≤ N)
         QPSobolev.derivOp α (QPSobolev.chiTrunc α n u) := by
       ext k; simp only [QPSobolev.castLE_coeff, QPSobolev.chiDerivOp_coeff, QPSobolev.derivOp_coeff,
         QPSobolev.chiTrunc_coeff]; split_ifs <;> ring
-    have hcomm_bd : ⟪Dw_m, QPSobolev.fracLeibnizComm_sub_one hs
+    have hcomm_bd : ⟪Dw_m, QPSobolev.fracLeibnizCommSubOne hs
           (QPSobolev.chiTrunc α n u - QPSobolev.chiTrunc α m u)
           (QPSobolev.castLE (sub_le_self s zero_le_one) (QPSobolev.chiDerivOp α n u))⟫_ℝ ≤
         2 * fracLeibnizConst N s (s - 1) * B * B₁ * freqNorm α ^ 2 * (1 / n) * ‖Dw‖ := by
@@ -603,7 +605,7 @@ theorem inner_fracDerivL2_sub_regBOVectorField_le {s : ℝ} (hN : 2 ≤ N)
       have hdu_n : ‖QPSobolev.derivOp α (QPSobolev.chiTrunc α n u)‖ ≤ freqNorm α * B :=
         (QPSobolev.norm_derivOp_le α _).trans
           (mul_le_mul_of_nonneg_left ((QPSobolev.norm_chiTrunc_le α n u).trans hu) ha)
-      have hfc2 : ‖QPSobolev.fracLeibnizComm_sub_one hs
+      have hfc2 : ‖QPSobolev.fracLeibnizCommSubOne hs
             (QPSobolev.chiTrunc α n u - QPSobolev.chiTrunc α m u)
             (QPSobolev.derivOp α (QPSobolev.chiTrunc α n u))‖ ≤
           2 * fracLeibnizConst N s (s - 1) * (freqNorm α * (1 / n) * B₁) * (freqNorm α * B) :=
@@ -704,9 +706,9 @@ theorem inner_fracDerivL2_sub_regBOVectorField_le {s : ℝ} (hN : 2 ≤ N)
   rw [hsCauchyRate_def, hsCauchyCommRate_def, hsCauchyErrPrefactor_def]
   linarith [hlin_bound, hI_bound, hII_bound, hIII_bound, hIV_bound, hV_bound]
 
-/-- Combined Grönwall prefactor in Proposition `\label{HsCauchyEstimate}` and Proposition
-`\label{HsContData}`, depending only on $N$, $s$, $\alpha$, the uniform $H^s_{qp}$ bound $B$,
-the time horizon $T$, and the initial-data radius $R_0$. -/
+/-- Combined Grönwall prefactor in Proposition 22 and Proposition 24, depending only on $N$,
+$s$, $\alpha$, the uniform $H^s_{qp}$ bound $B$, the time horizon $T$, and the initial-data
+radius $R_0$. -/
 def hsCauchyConst (N : ℕ) (s : ℝ) (α : Fin N → ℝ) (B T R₀ : ℝ) : ℝ :=
   let M₁ := refinedBoundConst N s 1 α B T * R₀
   let M₂ := refinedBoundConst N s 2 α B T * R₀

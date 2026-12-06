@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Measure.Regular
 This module formalizes the pullback endpoint graphs $\dot{a}^\pm_{\beta,\sigma}$, the singleton
 pullback locus $\Theta_{\beta,\sigma}$, the global contraction parameter set $\tilde{\mathrm{D}}$
 and negative-exponent subset $\tilde{\mathrm{D}}_{\lambda < 0}$, the global invariant measure
-$\mu_{\beta,\sigma}$ and compact support $\mathcal{A}_{\beta,\sigma}$, **Proposition A.11
+$\mu_{\beta,\sigma}$ and compact support $\mathcal{A}_{\beta,\sigma}$, **Proposition 12
 (`prop:App_tildeD`)**, and the Section 3.1 finite-width interval criterion from Ashwin, Newman, and
 Römer (`arXiv:2405.11680v1`).
 
@@ -33,19 +33,19 @@ Römer (`arXiv:2405.11680v1`).
 * `mem_regionTildeD_iff_tendstoInMeasure_fiberWidth`,
   `eq_of_invariant_of_tendstoInMeasure_fiberWidth`, `mem_regionTildeD_of_subsingleton_invariant`,
   `mem_regionTildeD_iff_existsUnique_invariant`, `eq_globalMeasure_of_mem_regionTildeD`,
-  `mem_regionTildeD_tfae`: **Proposition A.11 (`prop:App_tildeD`)**.
+  `mem_regionTildeD_tfae`: **Proposition 12 (`prop:App_tildeD`)**.
 * `mem_regionTildeD_iff_tendstoInMeasure_intervalWidth`: finite-width interval characterization of
   $\tilde{\mathrm{D}}$ (Section 3.1, lines 384–389).
 
 ## Source correspondence
 
-* Section 3.1 (pp. 10–11, lines 356–389) and Appendix A.14 (`sec:App_GC`, Proposition A.11
+* Section 3.1 (pp. 10–11, lines 356–389) and Appendix A.17 (`sec:App_GC`, Proposition 12
   `prop:App_tildeD`, pp. 25–26, lines 1114–1162).
 
 ## Formalization Notes
 
 None (note minor label typo `(i) => (ii)` for `(ii) => (iii)` on line 1148 of `rethinkingnoise.tex`
-inside the proof of Proposition A.11).
+inside the proof of Proposition 12).
 -/
 
 public section
@@ -113,7 +113,7 @@ lemma dotLowerSeq_le_upperSeq {α : ℝ} (hα : 0 < α) (β σ : ℝ) (θ : Thet
 
 /-- Pullback lower endpoint
 $\dot{a}^-_{\beta,\sigma}(\boldsymbol{\theta}) =
-\sup_{k \ge 0} f_{\beta,\sigma,\theta_{-(k+1)}, k+1}(-\infty)$ on $\Theta$ (Appendix A.14). -/
+\sup_{k \ge 0} f_{\beta,\sigma,\theta_{-(k+1)}, k+1}(-\infty)$ on $\Theta$ (Appendix A.17). -/
 noncomputable def dotLowerGraph (α β σ : ℝ) (θ : Theta) : ℝ :=
   ⨆ k : ℕ, dotLowerSeq α β σ θ k
 
@@ -165,7 +165,7 @@ lemma measurable_dotLowerGraph (α β σ : ℝ) : Measurable (dotLowerGraph α �
   exact (isOpen_Ioi.preimage ((continuous_extFiberIterPos_theta_const α ⊥ k).comp
     ((continuous_const (y := (β, σ))).prodMk continuous_id))).measurableSet
 
-/-- **Invariant-graph identity for $\dot{a}^-_{\beta,\sigma}$** (Appendix A.14, line 1146):
+/-- **Invariant-graph identity for $\dot{a}^-_{\beta,\sigma}$** (Appendix A.17, line 1146):
 $\dot{a}^-_{\beta,\sigma}(\tilde{g}(\boldsymbol{\theta})) =
 f_{\beta,\sigma,\theta_0}(\dot{a}^-_{\beta,\sigma}(\boldsymbol{\theta}))$ for all $\alpha > 0$. -/
 theorem dotLowerGraph_thetaShift {α : ℝ} (hα : 0 < α) (β σ : ℝ) (θ : Theta) :
@@ -173,7 +173,7 @@ theorem dotLowerGraph_thetaShift {α : ℝ} (hα : 0 < α) (β σ : ℝ) (θ : T
   rw [dotLowerGraph_eq_lowerGraph hα, dotLowerGraph_eq_lowerGraph hα]
   exact lowerGraph_thetaShift hα β σ θ
 
-/-- Nested-interval intersection identity (Appendix A.14, line 1141):
+/-- Nested-interval intersection identity (Appendix A.17, line 1141):
 $\bigcap_{k=0}^\infty [f_{\beta,\sigma,\theta_{-(k+1)},k+1}(-\infty),
 f_{\beta,\sigma,\theta_{-(k+1)},k+1}(\infty)] =
 [\dot{a}^-_{\beta,\sigma}(\boldsymbol{\theta}), \dot{a}^+_{\beta,\sigma}(\boldsymbol{\theta})]$. -/
@@ -187,7 +187,7 @@ theorem iInter_Icc_dotLowerSeq_upperSeq (α β σ : ℝ) (θ : Theta) :
 /-- The singleton pullback locus
 $\Theta_{\beta,\sigma} = \{\boldsymbol{\theta} \in \Theta :
 \dot{a}^-_{\beta,\sigma}(\boldsymbol{\theta}) = \dot{a}^+_{\beta,\sigma}(\boldsymbol{\theta})\}$
-(Appendix A.14, lines 1117 & 1221). -/
+(Appendix A.17, lines 1117 & 1221). -/
 def thetaSingletonSet (α β σ : ℝ) : Set Theta :=
   {θ | dotLowerGraph α β σ θ = upperGraph α β σ θ}
 
@@ -229,7 +229,7 @@ lemma globalGraph_eq_of_mem_thetaSingletonSet {α β σ : ℝ} {θ : Theta}
   rw [funext (globalGraph_def α β σ)]; exact measurable_upperGraph α β σ
 
 /-- Exact singleton-intersection characterization of $a_{\beta,\sigma}(\boldsymbol{\theta})$
-(Appendix A.14, line 1119). -/
+(Appendix A.17, line 1119). -/
 theorem iInter_Icc_eq_singleton_globalGraph_iff {α : ℝ} (hα : 0 < α) (β σ : ℝ) (θ : Theta) :
     (⋂ k : ℕ, Set.Icc (dotLowerSeq α β σ θ k) (upperSeq α β σ θ k)) =
         {globalGraph α β σ θ} ↔ θ ∈ thetaSingletonSet α β σ := by
@@ -239,7 +239,7 @@ theorem iInter_Icc_eq_singleton_globalGraph_iff {α : ℝ} (hα : 0 < α) (β σ
 
 /-- Global contraction parameter set
 $\tilde{\mathrm{D}} = \{(\beta, \sigma) \in \mathbb{R} \times [0, \infty) :
-\tilde{\mathbb{P}}(\Theta_{\beta,\sigma}) = 1\}$ (Section 3.1 / Appendix A.14, line 1120). -/
+\tilde{\mathbb{P}}(\Theta_{\beta,\sigma}) = 1\}$ (Section 3.1 / Appendix A.17, line 1120). -/
 noncomputable def regionTildeD (α : ℝ) : Set (ℝ × ℝ) :=
   {p ∈ paramSpace | thetaProbMeasure (thetaSingletonSet α p.1 p.2) = 1}
 
@@ -259,7 +259,7 @@ lemma compl_thetaSingletonSet_measure_zero {α β σ : ℝ} (hp : (β, σ) ∈ r
     (mem_regionTildeD_iff.mp hp).2, measure_univ, tsub_self]
 
 /-- The global factor map $\Pi_{\beta,\sigma}(\boldsymbol{\theta}) =
-(a_{\beta,\sigma}(\boldsymbol{\theta}), \theta_0)$ (Appendix A.14, line 1120). -/
+(a_{\beta,\sigma}(\boldsymbol{\theta}), \theta_0)$ (Appendix A.17, line 1120). -/
 noncomputable def globalMap (α β σ : ℝ) : Theta → ℝ × Circle2Pi := upperMap α β σ
 
 lemma globalMap_def (α β σ : ℝ) : globalMap α β σ = upperMap α β σ := by rfl
@@ -354,7 +354,7 @@ theorem globalAttr_eq_lowerAttr {α β σ : ℝ} (hα : 1 < α) (hpS : (β, σ) 
 
 /-- Negative-exponent global contraction subset
 $\tilde{\mathrm{D}}_{\lambda < 0} = \{(\beta, \sigma) \in \tilde{\mathrm{D}} :
-\lambda_{\beta,\sigma}(\mu_{\beta,\sigma}) < 0\}$ (Section 3.1, line 363 / Appendix A.14,
+\lambda_{\beta,\sigma}(\mu_{\beta,\sigma}) < 0\}$ (Section 3.1, line 363 / Appendix A.17,
 line 1161). -/
 noncomputable def regionTildeDNeg (α : ℝ) : Set (ℝ × ℝ) :=
   {p ∈ regionTildeD α | fiberLE α (globalMeasure α p.1 p.2) < 0}
@@ -370,7 +370,7 @@ lemma regionTildeDNeg_def (α : ℝ) : regionTildeDNeg α =
 lemma regionTildeDNeg_subset_regionTildeD (α : ℝ) : regionTildeDNeg α ⊆ regionTildeD α :=
   fun _ hp ↦ (mem_regionTildeDNeg_iff.mp hp).1
 
-/-! ### Section 2: Proposition A.11 (`prop:App_tildeD`) and finite-width interval criterion -/
+/-! ### Section 2: Proposition 12 (`prop:App_tildeD`) and finite-width interval criterion -/
 
 lemma abs_dotLowerGraph_le {α : ℝ} (hα : 0 < α) (β σ : ℝ) (θ : Theta) :
     |dotLowerGraph α β σ θ| ≤ |α| * (Real.pi / 2) + |β| + |σ| :=
@@ -450,7 +450,7 @@ lemma frequently_lt_of_liminf_eq_zero {u : ℕ → ℝ} {M : ℝ}
   have hnot' : ∀ᶠ N : ℕ in atTop, η ≤ u N := hnot.mono fun _ h ↦ not_lt.mp h
   linarith [le_liminf_of_le (Filter.isCoboundedUnder_ge_of_le atTop hu_bd) hnot']
 
-/-- **Proposition A.11 (`prop:App_tildeD`), `(i) ↔ (ii)`**: $(\beta, \sigma) \in \tilde{\mathrm{D}}$
+/-- **Proposition 12 (`prop:App_tildeD`), `(i) ↔ (ii)`**: $(\beta, \sigma) \in \tilde{\mathrm{D}}$
 if and only if $X_{\beta,\sigma,n}$ converges in probability to $0$ over
 $(\mathbb{S}^1, \mathbb{P})$. -/
 theorem mem_regionTildeD_iff_tendstoInMeasure_fiberWidth {α β σ : ℝ} (hα : 0 < α)
@@ -501,7 +501,7 @@ theorem mem_regionTildeD_iff_tendstoInMeasure_fiberWidth {α β σ : ℝ} (hα :
       measure_compl (measurableSet_thetaSingletonSet α β σ).compl (measure_ne_top _ _), hcompl,
       measure_univ, tsub_zero]
 
-/-- **Proposition A.11 (`prop:App_tildeD`), `(ii) ⇒ (iii)`**: if $X_{\beta,\sigma,n} \to 0$ in
+/-- **Proposition 12 (`prop:App_tildeD`), `(ii) ⇒ (iii)`**: if $X_{\beta,\sigma,n} \to 0$ in
 probability over $(\mathbb{S}^1, \mathbb{P})$, then any two $G_{\beta,\sigma}$-invariant probability
 measures with $\theta$-marginal $\mathbb{P}$ coincide. -/
 theorem eq_of_invariant_of_tendstoInMeasure_fiberWidth {α β σ : ℝ} (hα : 0 < α)
@@ -599,7 +599,7 @@ theorem eq_of_invariant_of_tendstoInMeasure_fiberWidth {α β σ : ℝ} (hα : 0
     (mul_lt_mul_of_pos_left hwN hL).trans_eq (by field_simp [hL.ne'])
   linarith
 
-/-- **Proposition A.11 (`prop:App_tildeD`), `(iii) ⇒ (i)`**: if there is at most one
+/-- **Proposition 12 (`prop:App_tildeD`), `(iii) ⇒ (i)`**: if there is at most one
 $G_{\beta,\sigma}$-invariant probability measure with $\theta$-marginal $\mathbb{P}$, then
 $(\beta, \sigma) \in \tilde{\mathrm{D}}$. -/
 theorem mem_regionTildeD_of_subsingleton_invariant {α β σ : ℝ} (hα : 0 < α)
@@ -661,7 +661,7 @@ theorem mem_regionTildeD_of_subsingleton_invariant {α β σ : ℝ} (hα : 0 < �
     measure_compl (measurableSet_thetaSingletonSet α β σ).compl (measure_ne_top _ _), hcompl,
     measure_univ, tsub_zero]
 
-/-- **Proposition A.11 (`prop:App_tildeD`)**: $(\beta, \sigma) \in \tilde{\mathrm{D}}$ iff there
+/-- **Proposition 12 (`prop:App_tildeD`)**: $(\beta, \sigma) \in \tilde{\mathrm{D}}$ iff there
 exists a unique $G_{\beta,\sigma}$-invariant probability measure with $\theta$-marginal
 $\mathbb{P}$. -/
 theorem mem_regionTildeD_iff_existsUnique_invariant {α β σ : ℝ} (hα : 0 < α)
@@ -679,7 +679,7 @@ theorem mem_regionTildeD_iff_existsUnique_invariant {α β σ : ℝ} (hα : 0 < 
     fun ⟨_, _, huniq⟩ ↦ mem_regionTildeD_of_subsingleton_invariant hα hp
       fun μ₁ μ₂ hmp₁ hmp₂ hm₁ hm₂ ↦ (huniq μ₁ ⟨hmp₁, hm₁⟩).trans (huniq μ₂ ⟨hmp₂, hm₂⟩).symm⟩
 
-/-- **Proposition A.11 (`prop:App_tildeD`), uniqueness conclusion**: when
+/-- **Proposition 12 (`prop:App_tildeD`), uniqueness conclusion**: when
 $(\beta, \sigma) \in \tilde{\mathrm{D}}$, `globalMeasure α β σ` is the unique
 $G_{\beta,\sigma}$-invariant probability measure with $\theta$-marginal $\mathbb{P}$. -/
 theorem eq_globalMeasure_of_mem_regionTildeD {α β σ : ℝ} (hα : 0 < α)
@@ -693,7 +693,7 @@ theorem eq_globalMeasure_of_mem_regionTildeD {α β σ : ℝ} (hα : 0 < α)
       (regionTildeD_subset_paramSpace α hp)).mp hp)
     hmp (measurePreserving_globalMeasure hα β σ) hmarg (globalMeasure_map_snd α β σ)
 
-/-- **Proposition A.11 (`prop:App_tildeD`), full 3-way equivalence (`List.TFAE`)**. -/
+/-- **Proposition 12 (`prop:App_tildeD`), full 3-way equivalence (`List.TFAE`)**. -/
 theorem mem_regionTildeD_tfae {α β σ : ℝ} (hα : 0 < α) (hp : (β, σ) ∈ paramSpace) :
     List.TFAE [
       (β, σ) ∈ regionTildeD α,

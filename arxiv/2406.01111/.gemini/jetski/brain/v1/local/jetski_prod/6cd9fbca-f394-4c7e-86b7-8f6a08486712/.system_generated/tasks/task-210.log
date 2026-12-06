@@ -1,0 +1,69 @@
+✔ [12446/12478] Built Papers.arxiv_2406_01111.Defs (5.6s)
+✔ [12448/12478] Built Papers.arxiv_2406_01111.OrderRegulatorBound (21s)
+✔ [12450/12478] Built Papers.arxiv_2406_01111.RootAsymptotics (20s)
+✔ [12452/12478] Built Papers.arxiv_2406_01111.RegulatorBounds (33s)
+✔ [12454/12478] Built Papers.arxiv_2406_01111.OrderUnits (12s)
+✖ [12456/12478] Building Papers.arxiv_2406_01111.DoubleExpLowerBound (13s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2406_01111/DoubleExpLowerBound.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2406_01111/DoubleExpLowerBound.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2406_01111/DoubleExpLowerBound.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2406_01111/DoubleExpLowerBound.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2406_01111/DoubleExpLowerBound.setup.json --json
+error: Papers/arxiv_2406_01111/DoubleExpLowerBound.lean:286:20: `RingOfIntegers.norm` has been deprecated: Use `NumberField.RingOfIntegers.norm` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.norm` to `NumberField.RingOfIntegers.norm x`).
+
+Hint: Replace the deprecated name:
+  N̲u̲m̲b̲e̲r̲F̲i̲e̲l̲d̲.̲RingOfIntegers.norm
+error: Papers/arxiv_2406_01111/DoubleExpLowerBound.lean:288:8: `RingOfIntegers.coe_norm` has been deprecated: Use `NumberField.RingOfIntegers.coe_norm` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.coe_norm` to `NumberField.RingOfIntegers.coe_norm x`).
+
+Hint: Replace the deprecated name:
+  N̲u̲m̲b̲e̲r̲F̲i̲e̲l̲d̲.̲RingOfIntegers.coe_norm
+error: Papers/arxiv_2406_01111/DoubleExpLowerBound.lean:288:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑((NumberField.RingOfIntegers.norm ?K) ?x)
+in the target expression
+  ↑((RingOfIntegers.norm ℚ) βO) = ↑↑(thueSplitEval d F.G n x y)
+
+d : ℕ
+F : SplitRecurrenceFamily d
+n : ℕ
+hn : F.rootThreshold ≤ n
+x y : ℤ
+hsol : |thueSplitEval d F.G n x y| = 1
+this : Fact (Irreducible (F.polyQ n))
+hfinK : finrank ℚ (F.FieldK n) = d
+htotK : IsTotallyReal (F.FieldK n)
+βVal : F.FieldK n := ⋯
+hβ_int : IsIntegral ℤ βVal
+hemb : ∀ (i : Fin d), (F.realEmbeddingK hn i) βVal = F.betaConj n x y i
+hnorm_prod : (Algebra.norm ℚ) βVal = ↑(thueSplitEval d F.G n x y)
+βO : 𝓞 (F.FieldK n) := ⋯
+⊢ ↑((RingOfIntegers.norm ℚ) βO) = ↑↑(thueSplitEval d F.G n x y)
+error: Papers/arxiv_2406_01111/DoubleExpLowerBound.lean:293:10: `RingOfIntegers.isUnit_norm` has been deprecated: Use `NumberField.RingOfIntegers.isUnit_norm` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.isUnit_norm` to `NumberField.RingOfIntegers.isUnit_norm x`).
+
+Hint: Replace the deprecated name:
+  N̲u̲m̲b̲e̲r̲F̲i̲e̲l̲d̲.̲RingOfIntegers.isUnit_norm
+error: Papers/arxiv_2406_01111/DoubleExpLowerBound.lean:293:58: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (RingOfIntegers.norm ℚ) βO
+in the target expression
+  IsUnit ((NumberField.RingOfIntegers.norm ℚ) βO)
+
+d : ℕ
+F : SplitRecurrenceFamily d
+n : ℕ
+hn : F.rootThreshold ≤ n
+x y : ℤ
+hsol : |thueSplitEval d F.G n x y| = 1
+this : Fact (Irreducible (F.polyQ n))
+hfinK : finrank ℚ (F.FieldK n) = d
+htotK : IsTotallyReal (F.FieldK n)
+βVal : F.FieldK n := ↑x - F.alphaGen n * ↑y
+hβ_int : IsIntegral ℤ βVal
+hemb : ∀ (i : Fin d), (F.realEmbeddingK hn i) βVal = F.betaConj n x y i
+hnorm_prod : (Algebra.norm ℚ) βVal = ↑(thueSplitEval d F.G n x y)
+βO : 𝓞 (F.FieldK n) := ⟨βVal, hβ_int⟩
+hnorm_ring : (RingOfIntegers.norm ℚ) βO = ↑(thueSplitEval d F.G n x y)
+⊢ IsUnit ((NumberField.RingOfIntegers.norm ℚ) βO)
+Some required targets logged failures:
+- Papers.arxiv_2406_01111.DoubleExpLowerBound
+error: build failed

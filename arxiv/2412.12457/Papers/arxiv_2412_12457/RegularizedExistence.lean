@@ -3,14 +3,15 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md. -/
 
-public import Mathlib.Analysis.ODE.ExistUnique
 public import Papers.arxiv_2412_12457.Equations
+
+import Mathlib.Analysis.ODE.ExistUnique
 
 /-!
 # Banach-Space Picard Theorem and Regularized Local Existence
@@ -22,7 +23,7 @@ infinite-mode Remark on $\chi_n$.
 
 ## Source correspondence
 
-Formalizes Section 3.2 (Theorem `\label{PicardTheorem}`, Theorem `\label{LocalExistenceBad}`,
+Formalizes Section 3.2 (Theorem 13, Theorem 14,
 and the infinite-mode Remark, lines 676–703) of `arXiv:2412.12457v1` (2024-12-16).
 
 ## Formalization Notes
@@ -323,7 +324,7 @@ private lemma regBOVectorField_locally_lipschitz {s : ℝ} (hs : (N : ℝ) / 2 <
   dsimp [lam]; linarith
 
 /-- Global uniqueness on `[0, T]` for solutions of the regularized Benjamin–Ono equation
-`\eqref{LWPeq1}` with the same initial datum (`s > N / 2`). -/
+(2) with the same initial datum (`s > N / 2`). -/
 theorem isRegBOSolution_unique {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin N → ℝ) (n : ℝ)
     {u₀ : QPSobolev N s} {T : ℝ} {u v : ℝ → QPSobolev N s}
     (hu : IsRegBOSolution hs α n u₀ T u) (hv : IsRegBOSolution hs α n u₀ T v) :
@@ -337,8 +338,8 @@ theorem isRegBOSolution_unique {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin N �
     exfalso
     exact hT (ht.1.trans ht.2)
 
-/-- Symmetric local existence and uniqueness (`\label{PicardTheorem}` + `\label{LocalExistenceBad}`)
-for the regularized Benjamin–Ono equation `\eqref{LWPeq1}` on `[-Tₙ, Tₙ]`. -/
+/-- Symmetric local existence and uniqueness (Theorem 13 + Theorem 14)
+for the regularized Benjamin–Ono equation (2) on `[-Tₙ, Tₙ]`. -/
 theorem exists_unique_isRegBOSolution_symm {s : ℝ} (hs : (N : ℝ) / 2 < s)
     (α : Fin N → ℝ) (n : ℝ) (u₀ : QPSobolev N s) :
     ∃ Tₙ > (0 : ℝ), ∃ u : ℝ → QPSobolev N s,
@@ -356,7 +357,7 @@ theorem exists_unique_isRegBOSolution_symm {s : ℝ} (hs : (N : ℝ) / 2 < s)
 
 /-- Local existence and uniqueness of approximate solutions: for any
 $s > N / 2 + 1$, parameter $n \in \mathbb{R}$, and initial datum $u_0 \in H^s_{qp}$, there exist
-$T_n > 0$ and a unique solution $u_n \in C^1([0, T_n]; H^s_{qp})$ to `\eqref{LWPeq1}`. -/
+$T_n > 0$ and a unique solution $u_n \in C^1([0, T_n]; H^s_{qp})$ to (2). -/
 theorem exists_unique_isRegBOSolution {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
     (α : Fin N → ℝ) (n : ℝ) (u₀ : QPSobolev N s) :
     ∃ Tₙ > (0 : ℝ), ∃ u : ℝ → QPSobolev N s,

@@ -470,7 +470,7 @@ lemma maxSubdivEdgeWeight_def {V : Type u} (G : WeightedDigraph V) (F : Set (Dir
     maxSubdivEdgeWeight G F = ⨆ e : F, ENNReal.ofReal (G.weight e.1.adj) := by rfl
 /-- When no edges are subdivided (`F = ∅`), `maxSubdivEdgeWeight G ∅ = 0`. -/
 @[simp] theorem maxSubdivEdgeWeight_empty {V : Type u} (G : WeightedDigraph V) :
-    maxSubdivEdgeWeight G ∅ = 0 := by rw [maxSubdivEdgeWeight_def]; simp
+    maxSubdivEdgeWeight G ∅ = 0 := by rw [maxSubdivEdgeWeight_def G]; simp
 private lemma weight_le_of_maxSubdivEdgeWeight_le {V : Type u} {G : WeightedDigraph V}
     {F : Set (DirEdge G.digraph)} {δ : ℝ≥0} (hδ : maxSubdivEdgeWeight G F ≤ (δ : ℝ≥0∞)) (e : F) :
     G.weight e.1.adj ≤ (δ : ℝ) :=
@@ -739,7 +739,7 @@ section SingleEdgeSanity
 @[simp] theorem maxSubdivEdgeWeight_singleEdgeWDgr :
     maxSubdivEdgeWeight singleEdgeWDgr Set.univ = 1 := by
   have : Nonempty (Set.univ : Set (DirEdge singleEdgeWDgr.digraph)) :=
-    ⟨⟨⟨(0, 1), ⟨rfl, rfl⟩⟩, trivial⟩⟩
+    ⟨⟨⟨0, 1, ⟨rfl, rfl⟩⟩, trivial⟩⟩
   rw [maxSubdivEdgeWeight_def]; simp
 /-- Over `ℝ≥0`, midpoint subdivision of `singleEdgeWDgr` has graded persistent directed flag
 homology interleaving distance at most `1` (contrasting with `= ⊤` over `ℝ`). -/

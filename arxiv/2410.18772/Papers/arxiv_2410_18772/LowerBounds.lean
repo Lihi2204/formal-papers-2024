@@ -466,9 +466,59 @@ section ExponentialAllPathsAndNonVacuity
 both `3i + 1` and `3i + 2`, and connects both to `3i + 3`. -/
 def diamondChain (k : ℕ) : Digraph (Fin (3 * k + 1)) where
   Adj (a b : Fin (3 * k + 1)) :=
-    (a.val % 3 = 0 ∧ (b.val = a.val + 1 ∨ b.val = a.val + 2)) ∨
+    (a.val % 3 = 0 ∧ (b.val = a.val + 1 ∨ b.val = a.val + 2 ∨
+      b.val + 1 = a.val ∨ b.val + 2 = a.val)) ∨
     (a.val % 3 = 1 ∧ (b.val = a.val + 2 ∨ b.val + 1 = a.val)) ∨
     (a.val % 3 = 2 ∧ (b.val = a.val + 1 ∨ b.val + 2 = a.val))
+
+/-- `diamondChain k` is symmetric (undirected). -/
+theorem diamondChain_symm (k : ℕ) (a b : Fin (3 * k + 1)) :
+    (diamondChain k).Adj a b ↔ (diamondChain k).Adj b a := by
+  suffices ∀ x y : Fin (3 * k + 1), (diamondChain k).Adj x y → (diamondChain k).Adj y x from
+    ⟨this a b, this b a⟩
+  intro x y h
+  dsimp only [diamondChain] at h ⊢
+  rcases h with ⟨h0, h1 | h2 | h3 | h4⟩ | ⟨h0, h1 | h2⟩ | ⟨h0, h1 | h2⟩
+  · right; left; exact ⟨by omega, Or.inr (by omega)⟩
+  · right; right; exact ⟨by omega, Or.inr (by omega)⟩
+  · right; right; exact ⟨by omega, Or.inl (by omega)⟩
+  · right; left; exact ⟨by omega, Or.inl (by omega)⟩
+  · left; exact ⟨by omega, Or.inr (Or.inr (Or.inr (by omega)))⟩
+  · left; exact ⟨by omega, Or.inl (by omega)⟩
+  · left; exact ⟨by omega, Or.inr (Or.inr (Or.inl (by omega)))⟩
+  · left; exact ⟨by omega, Or.inr (Or.inl (by omega))⟩
+
+/-- `diamondChain k` is strongly connected for all `k : ℕ`. -/
+theorem diamondChain_stronglyConnected (k : ℕ) :
+    IsStronglyConnected (diamondChain k) := by
+  have hreach0 : ∀ (m : ℕ) (hm : m < 3 * k + 1),
+      Nonempty (TauCeti.ArrowWalk (diamondChain k).AdjHom ⟨0, by omega⟩ ⟨m, hm⟩) := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | ind m ih =>
+      intro hm
+      by_cases hm0 : m = 0
+      · subst hm0; exact ⟨TauCeti.ArrowWalk.nil _⟩
+      · by_cases hm2 : m % 3 = 2
+        · obtain ⟨p⟩ := ih (m - 2) (by omega) (by omega)
+          have hadj : (diamondChain k).Adj ⟨m - 2, by omega⟩ ⟨m, hm⟩ := by
+            dsimp only [diamondChain]
+            left
+            exact ⟨by omega, Or.inr (Or.inl (by omega))⟩
+          exact ⟨p.cons ⟨hadj⟩⟩
+        · obtain ⟨p⟩ := ih (m - 1) (by omega) (by omega)
+          have hadj : (diamondChain k).Adj ⟨m - 1, by omega⟩ ⟨m, hm⟩ := by
+            dsimp only [diamondChain]
+            by_cases hm1 : m % 3 = 1
+            · left
+              exact ⟨by omega, Or.inl (by omega)⟩
+            · right; right
+              exact ⟨by omega, Or.inl (by omega)⟩
+          exact ⟨p.cons ⟨hadj⟩⟩
+  refine isStronglyConnected_iff.mpr fun u v ↦ ?_
+  obtain ⟨pu⟩ := hreach0 u.val u.isLt
+  obtain ⟨pv⟩ := hreach0 v.val v.isLt
+  exact ⟨(walkReverseSymm (fun a b h ↦ (diamondChain_symm k a b).mp h) pu).comp pv⟩
 
 private def diamondChainPath : (k : ℕ) → (Fin k → Bool) → List (Fin (3 * k + 1))
   | 0, _ => [⟨0, by omega⟩]
@@ -601,15 +651,19 @@ private theorem diamondChainPath_injective (k : ℕ) :
 
 /-- **Exponential all-shortest-paths lower bound (clarifying §3.2 vs §4 $T_2$)**:
 while sampling ONE shortest path from `B(u)` takes `d(u, v) ≤ D(G)` steps, enumerating ALL
-shortest paths between a single pair `(0, 3k)` in the `(3k + 1)`-vertex `k`-diamond chain yields
-at least `2^k` distinct shortest paths (injection from `Fin k → Bool`). -/
+shortest paths between a single pair `(0, 3k)` in the `(3k + 1)`-vertex undirected, strongly
+connected `k`-diamond chain yields at least `2^k` distinct shortest paths
+(injection from `Fin k → Bool`). -/
 theorem diamondChain_shortestPaths_exponential (k : ℕ) :
     IsSimpleMixedGraph (diamondChain k) ∧
+    (∀ a b : Fin (3 * k + 1), (diamondChain k).Adj a b ↔ (diamondChain k).Adj b a) ∧
+    IsStronglyConnected (diamondChain k) ∧
     ∃ f : (Fin k → Bool) → List (Fin (3 * k + 1)),
       Function.Injective f ∧
       ∀ b : Fin k → Bool,
         IsShortestPath (diamondChain k) ⟨0, by omega⟩ ⟨3 * k, by omega⟩ (f b) := by
-  refine ⟨?_, diamondChainPath k, diamondChainPath_injective k, ?_⟩
+  refine ⟨?_, diamondChain_symm k, diamondChain_stronglyConnected k,
+    diamondChainPath k, diamondChainPath_injective k, ?_⟩
   · refine isSimpleMixedGraph_iff.mpr fun v hv ↦ ?_
     simp only [diamondChain] at hv
     omega
@@ -625,7 +679,8 @@ theorem diamondChain_shortestPaths_exponential (k : ℕ) :
       intro a c hac
       dsimp only [diamondChain] at hac
       dsimp only [L]
-      rcases hac with ⟨h0, h1 | h2⟩ | ⟨h0, h1 | h2⟩ | ⟨h0, h1 | h2⟩ <;> split_ifs <;> omega
+      rcases hac with ⟨h0, h1 | h2 | h3 | h4⟩ | ⟨h0, h1 | h2⟩ | ⟨h0, h1 | h2⟩ <;>
+        split_ifs <;> omega
     have hge : (2 * k : ℕ∞) ≤ edist (diamondChain k) ⟨0, by omega⟩ ⟨3 * k, by omega⟩ := by
       rw [edist_eq_iInf]
       refine le_iInf fun p ↦ ?_

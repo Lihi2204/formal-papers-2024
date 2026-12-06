@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Najiya V K, Chithra A, "$A_\alpha$-energy
+   Adapted (AI-generated Lean 4 formalization) from: Najiya V K, Chithra A V, "$A_\alpha$-energy
    of graphs formed by some unary operations", arXiv:2404.03905,
    https://arxiv.org/abs/2404.03905. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module defines the $A_\alpha$-equienergetic, $A_\alpha$-borderenergetic, and
 $A_\alpha$-hyperenergetic comparison predicates (Section 1) and proves the
 $A_\alpha$-characteristic polynomials, $A_\alpha$-spectra, adjacency spectra, $A_\alpha$-energies,
-and adjacency energies for the first three unary graph operations in Najiya V K and Chithra A
+and adjacency energies for the first three unary graph operations in Najiya V K and Chithra A V
 (`arXiv:2404.03905v1`):
 
 - **Section 1 (Comparison predicates)**: `AreConvexAdjEquienergeticAt`,
@@ -401,31 +401,75 @@ theorem convexAdjEnergy_middleGraph {V : Type*} [Fintype V] [DecidableEq V]
       Multiset.sum_replicate, nsmul_eq_mul, hmean]
     rfl
 
-/-- Adjacency energy of `middleGraph G` for an `r`-regular graph `G` (`2 ≤ r`):
+/-- Adjacency energy of `middleGraph G` for an `r`-regular graph `G`:
 $$\varepsilon(M(G)) = p(r - 2) + \sum_{i=1}^p \sqrt{(r + \lambda_i)^2 + 4}.$$ -/
 theorem energy_middleGraph {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] {r : ℕ} (hreg : G.IsRegularOfDegree r)
-    (hr : 2 ≤ r) :
+    (G : SimpleGraph V) [DecidableRel G.Adj] {r : ℕ} (hreg : G.IsRegularOfDegree r) :
     (middleGraph G).energy =
       (Fintype.card V : ℝ) * ((r : ℝ) - 2) +
         ∑ i : Fin (Fintype.card V), Real.sqrt ((r + G.adjEigenvalues i) ^ 2 + 4) := by
-  have h := convexAdjEnergy_middleGraph G hreg hr 0
-  rw [convexAdjEnergy_zero] at h
-  have hterm1 : ((G.edgeFinset.card - Fintype.card V : ℕ) : ℝ) *
-      |2 * (0 : ℝ) * (r : ℝ) - 2 * (1 - (0 : ℝ)) -
-        2 * (0 : ℝ) * (r : ℝ) * ((r : ℝ) + 1) / ((r : ℝ) + 2)| =
-      (Fintype.card V : ℝ) * ((r : ℝ) - 2) := by
-    rw [Nat.cast_sub (card_edgeFinset_sub_eq_of_regular G hreg hr).1,
-      card_edgeFinset_real_of_regular G hreg]; norm_num; ring
-  rw [h, hterm1, add_assoc]; congr 1
-  rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun i _ ↦ ?_
-  have habs : |(r - 2 + G.adjEigenvalues i) / 2| ≤
-      Real.sqrt ((r + G.adjEigenvalues i) ^ 2 + 4) / 2 := by
-    rw [abs_div, abs_two]; refine div_le_div_of_nonneg_right ?_ zero_le_two
-    rw [← Real.sqrt_sq_eq_abs]; refine Real.sqrt_le_sqrt ?_
-    have hr2 : (2 : ℝ) ≤ r := by exact_mod_cast hr
-    nlinarith [abs_le.mp (abs_eigenvalue_le_of_isRegular G hreg i)]
-  convert abs_add_abs_of_le habs using 2 <;> ring_nf
+  have hmul := convexAdjCharpoly_middleGraph_mul G hreg 0
+  rw [convexAdjCharpoly_def, convexAdjMatrix_zero] at hmul
+  let b : Fin (Fintype.card V) → ℝ := fun i ↦ -(r - 2 + G.adjEigenvalues i)
+  let c : Fin (Fintype.card V) → ℝ := fun i ↦ -(r + G.adjEigenvalues i)
+  have hprod : (∏ i : Fin (Fintype.card V),
+      (Polynomial.X ^ 2 -
+        Polynomial.C ((1 - (0 : ℝ)) * (G.adjEigenvalues i - 2) + r * (1 + 2 * 0)) *
+          Polynomial.X +
+        Polynomial.C (r * (0 ^ 2 * (r - G.adjEigenvalues i + 1) +
+          0 * (r + G.adjEigenvalues i) - 1) - (1 - 0) ^ 2 * G.adjEigenvalues i))) =
+      ∏ i : Fin (Fintype.card V),
+        (Polynomial.X ^ 2 + Polynomial.C (b i) * Polynomial.X + Polynomial.C (c i)) := by
+    refine Finset.prod_congr rfl fun i _ ↦ ?_
+    have hb : -((1 - (0 : ℝ)) * (G.adjEigenvalues i - 2) + r * (1 + 2 * 0)) = b i := by
+      simp only [b]; ring
+    have hc : (r : ℝ) * ((0 : ℝ) ^ 2 * (r - G.adjEigenvalues i + 1) +
+        0 * (r + G.adjEigenvalues i) - 1) - (1 - 0) ^ 2 * G.adjEigenvalues i = c i := by
+      simp only [c]; ring
+    rw [← hb, ← hc, map_neg]; ring
+  rw [hprod, show 2 * (0 : ℝ) * r - 2 * (1 - 0) = -2 by ring] at hmul
+  have hcp0 : ((middleGraph G).adjMatrix ℝ).charpoly ≠ 0 :=
+    ((middleGraph G).adjMatrix ℝ).charpoly_monic.ne_zero
+  have hX0 : Polynomial.X - Polynomial.C (-2 : ℝ) ≠ 0 := Polynomial.X_sub_C_ne_zero _
+  have hlhs0 : (Polynomial.X - Polynomial.C (-2 : ℝ)) ^ Fintype.card V *
+      ((middleGraph G).adjMatrix ℝ).charpoly ≠ 0 := mul_ne_zero (pow_ne_zero _ hX0) hcp0
+  have hdisc : ∀ i ∈ (Finset.univ : Finset (Fin (Fintype.card V))),
+      0 ≤ b i ^ 2 - 4 * c i := fun i _ ↦ by
+    rw [show b i ^ 2 - 4 * c i = (r + G.adjEigenvalues i) ^ 2 + 4 by simp only [b, c]; ring]
+    positivity
+  have hroots := congrArg Polynomial.roots hmul
+  rw [Polynomial.roots_mul hlhs0, Polynomial.roots_mul (hmul ▸ hlhs0),
+    Polynomial.roots_pow, Polynomial.roots_pow, Polynomial.roots_X_sub_C,
+    roots_prod_quadratic Finset.univ b c hdisc] at hroots
+  have hsum := congrArg (fun m : Multiset ℝ ↦ (m.map abs).sum) hroots
+  simp only [Multiset.map_add, Multiset.map_nsmul, Multiset.sum_add, Multiset.sum_nsmul,
+    nsmul_eq_mul, Multiset.map_bind, Multiset.sum_bind, Multiset.insert_eq_cons,
+    Multiset.map_cons, Multiset.sum_cons, Multiset.map_singleton, Multiset.sum_singleton,
+    abs_neg, abs_two] at hsum
+  have henergy : (((middleGraph G).adjMatrix ℝ).charpoly.roots.map abs).sum =
+      (middleGraph G).energy := by
+    rw [energy_def, (middleGraph G).roots_charpoly_adjMatrix_real, Multiset.map_map]; rfl
+  have hrhs : (Finset.univ.val.map fun i : Fin (Fintype.card V) ↦
+      |(-b i + Real.sqrt (b i ^ 2 - 4 * c i)) / 2| +
+        |(-b i - Real.sqrt (b i ^ 2 - 4 * c i)) / 2|).sum =
+      ∑ i : Fin (Fintype.card V), Real.sqrt ((r + G.adjEigenvalues i) ^ 2 + 4) := by
+    rw [Finset.sum_eq_multiset_sum]; congr 1
+    refine Multiset.map_congr rfl fun i _ ↦ ?_
+    have hb2 : b i ^ 2 - 4 * c i = (r + G.adjEigenvalues i) ^ 2 + 4 := by
+      simp only [b, c]; ring
+    have hnb : -b i = r - 2 + G.adjEigenvalues i := by simp only [b]; ring
+    have habs : |(r - 2 + G.adjEigenvalues i) / 2| ≤
+        Real.sqrt ((r + G.adjEigenvalues i) ^ 2 + 4) / 2 := by
+      rw [abs_div, abs_two]; refine div_le_div_of_nonneg_right ?_ zero_le_two
+      rw [← Real.sqrt_sq_eq_abs]; refine Real.sqrt_le_sqrt ?_
+      have hge := neg_le_adjEigenvalues_of_isRegularOfDegree hreg i
+      nlinarith
+    rw [hb2, hnb]
+    convert abs_add_abs_of_le habs using 2 <;> ring_nf
+  rw [henergy, hrhs] at hsum
+  have h2q : (G.edgeFinset.card : ℝ) * 2 = (Fintype.card V : ℝ) * (r : ℝ) := by
+    rw [card_edgeFinset_real_of_regular G hreg]; ring
+  linarith
 
 end MiddleGraphSpectrum
 
@@ -433,27 +477,25 @@ end MiddleGraphSpectrum
 
 section CentralGraphSpectrum
 
-/-- $A_\alpha$-characteristic polynomial of `centralGraph G` for a nonempty `r`-regular graph `G`
-(`2 ≤ r`), where `i₀` is an eigenvalue index with `G.adjEigenvalues i₀ = r`. -/
-theorem convexAdjCharpoly_centralGraph {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] {r : ℕ} (hreg : G.IsRegularOfDegree r)
-    (hr : 2 ≤ r) (α : ℝ) :
-    ∃ i₀ : Fin (Fintype.card V), G.adjEigenvalues i₀ = (r : ℝ) ∧
-      (centralGraph G).convexAdjCharpoly α =
-        (Polynomial.X - Polynomial.C (2 * α)) ^ (Fintype.card V * (r - 2) / 2) *
+private lemma convexAdjCharpoly_centralGraph_mul {V : Type*} [Fintype V] [DecidableEq V]
+    [Nonempty V] (G : SimpleGraph V) [DecidableRel G.Adj] {r : ℕ}
+    (hreg : G.IsRegularOfDegree r) (α : ℝ) :
+    let i₀ : Fin (Fintype.card V) := ⟨0, Fintype.card_pos⟩
+    (Polynomial.X - Polynomial.C (2 * α)) ^ Fintype.card V *
+        (centralGraph G).convexAdjCharpoly α =
+      (Polynomial.X - Polynomial.C (2 * α)) ^ G.edgeFinset.card *
+        (Polynomial.X ^ 2 +
+          Polynomial.C ((1 - α) * ((r : ℝ) - Fintype.card V) -
+            (2 + Fintype.card V) * α + 1) * Polynomial.X -
+          Polynomial.C (2 * (r * (1 - α) - α * ((Fintype.card V : ℝ) - 1)))) *
+        ∏ i ∈ Finset.univ.erase i₀,
           (Polynomial.X ^ 2 +
-            Polynomial.C ((1 - α) * ((r : ℝ) - Fintype.card V) -
-              (2 + Fintype.card V) * α + 1) * Polynomial.X -
-            Polynomial.C (2 * (r * (1 - α) - α * ((Fintype.card V : ℝ) - 1)))) *
-          ∏ i ∈ Finset.univ.erase i₀,
-            (Polynomial.X ^ 2 +
-              Polynomial.C ((1 - α) * G.adjEigenvalues i -
-                α * (2 + Fintype.card V) + 1) * Polynomial.X -
-              Polynomial.C ((1 - α ^ 2) * G.adjEigenvalues i -
-                (2 * (Fintype.card V : ℝ) - r) * α ^ 2 + 2 * α * (1 - r) + r)) := by
+            Polynomial.C ((1 - α) * G.adjEigenvalues i -
+              α * (2 + Fintype.card V) + 1) * Polynomial.X -
+            Polynomial.C ((1 - α ^ 2) * G.adjEigenvalues i -
+              (2 * (Fintype.card V : ℝ) - r) * α ^ 2 + 2 * α * (1 - r) + r)) := by
   let i₀ : Fin (Fintype.card V) := ⟨0, Fintype.card_pos⟩
   have hi₀ : G.adjEigenvalues i₀ = (r : ℝ) := adjEigenvalues_zero_of_isRegularOfDegree hreg
-  refine ⟨i₀, hi₀, ?_⟩
   let R : Matrix V G.edgeSet ℝ := (G.incMatrix ℝ).submatrix id Subtype.val
   let R_X : Matrix V G.edgeSet ℝ[X] := R.map Polynomial.C
   let J_X : Matrix V V ℝ[X] := (Matrix.of fun _ _ : V ↦ (1 : ℝ)).map Polynomial.C
@@ -508,17 +550,40 @@ theorem convexAdjCharpoly_centralGraph {V : Type*} [Fintype V] [DecidableEq V] [
     rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i₀), hi₀]
     exact mul_div_cancel_left₀ _ hs_ne
   rw [htop, det_poly_J_of_regular G hreg p₀ p₁ q₀ hs_ne, hs_full, hprod_split] at hschur
-  obtain ⟨_, hsub⟩ := card_edgeFinset_sub_eq_of_regular G hreg hr
-  rw [show G.edgeFinset.card = Fintype.card V + (G.edgeFinset.card - Fintype.card V) by omega,
-    pow_add] at hschur
-  conv_rhs at hschur => rw [mul_assoc]
-  rw [mul_left_cancel₀ (pow_ne_zero _ (Polynomial.monic_X_sub_C _).ne_zero) hschur, hsub]
   have hterm : ∀ i : Fin (Fintype.card V), p₀ + p₁ * Polynomial.C (G.adjEigenvalues i) =
       Polynomial.X ^ 2 + Polynomial.C ((1 - α) * G.adjEigenvalues i - α * (2 + p) + 1) *
         Polynomial.X - Polynomial.C ((1 - α ^ 2) * G.adjEigenvalues i -
           (2 * p - r) * α ^ 2 + 2 * α * (1 - r) + r) := fun i ↦ by
     simp only [p₀, p₁, d, map_add, map_sub, map_mul, map_pow, map_one, map_ofNat]; ring
-  rw [Finset.prod_congr rfl fun i _ ↦ hterm i]; ring
+  rw [Finset.prod_congr rfl fun i _ ↦ hterm i] at hschur
+  exact hschur.trans (by ring)
+
+/-- $A_\alpha$-characteristic polynomial of `centralGraph G` for a nonempty `r`-regular graph `G`
+(`2 ≤ r`), where `i₀` is an eigenvalue index with `G.adjEigenvalues i₀ = r`. -/
+theorem convexAdjCharpoly_centralGraph {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] {r : ℕ} (hreg : G.IsRegularOfDegree r)
+    (hr : 2 ≤ r) (α : ℝ) :
+    ∃ i₀ : Fin (Fintype.card V), G.adjEigenvalues i₀ = (r : ℝ) ∧
+      (centralGraph G).convexAdjCharpoly α =
+        (Polynomial.X - Polynomial.C (2 * α)) ^ (Fintype.card V * (r - 2) / 2) *
+          (Polynomial.X ^ 2 +
+            Polynomial.C ((1 - α) * ((r : ℝ) - Fintype.card V) -
+              (2 + Fintype.card V) * α + 1) * Polynomial.X -
+            Polynomial.C (2 * (r * (1 - α) - α * ((Fintype.card V : ℝ) - 1)))) *
+          ∏ i ∈ Finset.univ.erase i₀,
+            (Polynomial.X ^ 2 +
+              Polynomial.C ((1 - α) * G.adjEigenvalues i -
+                α * (2 + Fintype.card V) + 1) * Polynomial.X -
+              Polynomial.C ((1 - α ^ 2) * G.adjEigenvalues i -
+                (2 * (Fintype.card V : ℝ) - r) * α ^ 2 + 2 * α * (1 - r) + r)) := by
+  refine ⟨⟨0, Fintype.card_pos⟩, adjEigenvalues_zero_of_isRegularOfDegree hreg, ?_⟩
+  have hmul := convexAdjCharpoly_centralGraph_mul G hreg α
+  dsimp only at hmul
+  obtain ⟨_, hsub⟩ := card_edgeFinset_sub_eq_of_regular G hreg hr
+  rw [show G.edgeFinset.card = Fintype.card V + (G.edgeFinset.card - Fintype.card V) by omega,
+    pow_add] at hmul
+  conv_rhs at hmul => rw [mul_assoc, mul_assoc]
+  rw [mul_left_cancel₀ (pow_ne_zero _ (Polynomial.monic_X_sub_C _).ne_zero) hmul, hsub]; ring
 
 /-- Complete $A_\alpha$-spectrum multiset of `centralGraph G` for a nonempty `r`-regular graph `G`
 (`2 ≤ r`, `α : ℝ`), where `i₀` is an eigenvalue index with `G.adjEigenvalues i₀ = r`. -/
@@ -653,31 +718,106 @@ theorem convexAdjEnergy_centralGraph {V : Type*} [Fintype V] [DecidableEq V] [No
     Multiset.sum_cons, Multiset.map_singleton, Multiset.sum_singleton, hterm1,
     Finset.sum_eq_multiset_sum, Function.comp_apply, add_assoc]
 
-/-- Adjacency energy of `centralGraph G` for a nonempty `r`-regular graph `G` (`2 ≤ r`):
+/-- Adjacency energy of `centralGraph G` for a nonempty `r`-regular graph `G`:
 $$\varepsilon(C(G)) = \sqrt{(p - 1 - r)^2 + 8r} +
   \sum_{i \neq i_0} \sqrt{(1 + \lambda_i)^2 + 4(r + \lambda_i)}.$$ -/
 theorem energy_centralGraph {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] {r : ℕ} (hreg : G.IsRegularOfDegree r)
-    (hr : 2 ≤ r) :
+    (G : SimpleGraph V) [DecidableRel G.Adj] {r : ℕ} (hreg : G.IsRegularOfDegree r) :
     ∃ i₀ : Fin (Fintype.card V), G.adjEigenvalues i₀ = (r : ℝ) ∧
       (centralGraph G).energy =
         Real.sqrt (((Fintype.card V : ℝ) - 1 - r) ^ 2 + 8 * r) +
           ∑ i ∈ Finset.univ.erase i₀,
             Real.sqrt ((1 + G.adjEigenvalues i) ^ 2 + 4 * (r + G.adjEigenvalues i)) := by
-  obtain ⟨i₀, hi₀, h⟩ := convexAdjEnergy_centralGraph G hreg hr ⟨le_rfl, zero_lt_one⟩
+  let i₀ : Fin (Fintype.card V) := ⟨0, Fintype.card_pos⟩
+  have hi₀ : G.adjEigenvalues i₀ = (r : ℝ) := adjEigenvalues_zero_of_isRegularOfDegree hreg
   refine ⟨i₀, hi₀, ?_⟩
-  rw [convexAdjEnergy_zero] at h; dsimp only at h
+  have hmul := convexAdjCharpoly_centralGraph_mul G hreg 0
+  dsimp only at hmul
+  rw [convexAdjCharpoly_def, convexAdjMatrix_zero] at hmul
+  let p : ℝ := Fintype.card V
+  let b₀ : ℝ := (r : ℝ) - p + 1
+  let c₀ : ℝ := -(2 * (r : ℝ))
+  let b₁ : Fin (Fintype.card V) → ℝ := fun i ↦ G.adjEigenvalues i + 1
+  let c₁ : Fin (Fintype.card V) → ℝ := fun i ↦ -(G.adjEigenvalues i + r)
+  let q₀ : ℝ[X] := Polynomial.X ^ 2 + Polynomial.C b₀ * Polynomial.X + Polynomial.C c₀
+  let q₁ : Fin (Fintype.card V) → ℝ[X] :=
+    fun i ↦ Polynomial.X ^ 2 + Polynomial.C (b₁ i) * Polynomial.X + Polynomial.C (c₁ i)
+  have hq0 : Polynomial.X ^ 2 +
+      Polynomial.C ((1 - (0 : ℝ)) * ((r : ℝ) - p) - (2 + p) * 0 + 1) * Polynomial.X -
+      Polynomial.C (2 * ((r : ℝ) * (1 - 0) - 0 * (p - 1))) = q₀ := by
+    have hb : (1 - (0 : ℝ)) * ((r : ℝ) - p) - (2 + p) * 0 + 1 = b₀ := by simp only [b₀]; ring
+    have hc : 2 * ((r : ℝ) * (1 - 0) - 0 * (p - 1)) = -c₀ := by simp only [c₀]; ring
+    rw [hb, hc, map_neg]; simp only [q₀]; ring
+  have hq1 : (∏ i ∈ Finset.univ.erase i₀,
+      (Polynomial.X ^ 2 +
+        Polynomial.C ((1 - (0 : ℝ)) * G.adjEigenvalues i - 0 * (2 + p) + 1) * Polynomial.X -
+        Polynomial.C ((1 - (0 : ℝ) ^ 2) * G.adjEigenvalues i -
+          (2 * p - r) * (0 : ℝ) ^ 2 + 2 * 0 * (1 - r) + r))) =
+      ∏ i ∈ Finset.univ.erase i₀, q₁ i := by
+    refine Finset.prod_congr rfl fun i _ ↦ ?_
+    have hb : (1 - (0 : ℝ)) * G.adjEigenvalues i - 0 * (2 + p) + 1 = b₁ i := by
+      simp only [b₁]; ring
+    have hc : (1 - (0 : ℝ) ^ 2) * G.adjEigenvalues i -
+        (2 * p - r) * (0 : ℝ) ^ 2 + 2 * 0 * (1 - r) + r = -c₁ i := by
+      simp only [c₁]; ring
+    rw [hb, hc, map_neg]; simp only [q₁]; ring
+  rw [hq0, hq1] at hmul
+  have hcp0 : ((centralGraph G).adjMatrix ℝ).charpoly ≠ 0 :=
+    ((centralGraph G).adjMatrix ℝ).charpoly_monic.ne_zero
+  have hX0 : Polynomial.X - Polynomial.C (2 * (0 : ℝ)) ≠ 0 := Polynomial.X_sub_C_ne_zero _
+  have hlhs0 : (Polynomial.X - Polynomial.C (2 * (0 : ℝ))) ^ Fintype.card V *
+      ((centralGraph G).adjMatrix ℝ).charpoly ≠ 0 := mul_ne_zero (pow_ne_zero _ hX0) hcp0
+  have hrhs0 : (Polynomial.X - Polynomial.C (2 * (0 : ℝ))) ^ G.edgeFinset.card * q₀ *
+      ∏ i ∈ Finset.univ.erase i₀, q₁ i ≠ 0 := hmul ▸ hlhs0
+  have hrhs10 : (Polynomial.X - Polynomial.C (2 * (0 : ℝ))) ^ G.edgeFinset.card * q₀ ≠ 0 :=
+    left_ne_zero_of_mul hrhs0
+  have hdisc0 : 0 ≤ b₀ ^ 2 - 4 * c₀ := by
+    rw [show b₀ ^ 2 - 4 * c₀ = (p - 1 - r) ^ 2 + 8 * r by simp only [b₀, c₀]; ring]
+    positivity
+  have hdisc1 : ∀ i ∈ Finset.univ.erase i₀, 0 ≤ b₁ i ^ 2 - 4 * c₁ i := fun i _ ↦ by
+    have hge := neg_le_adjEigenvalues_of_isRegularOfDegree hreg i
+    rw [show b₁ i ^ 2 - 4 * c₁ i = (1 + G.adjEigenvalues i) ^ 2 + 4 * (r + G.adjEigenvalues i)
+      by simp only [b₁, c₁]; ring]
+    nlinarith [sq_nonneg (1 + G.adjEigenvalues i)]
+  have hroots := congrArg Polynomial.roots hmul
+  rw [Polynomial.roots_mul hlhs0, Polynomial.roots_mul hrhs0, Polynomial.roots_mul hrhs10,
+    Polynomial.roots_pow, Polynomial.roots_pow, Polynomial.roots_X_sub_C,
+    roots_quadratic_of_disc_nonneg hdisc0,
+    roots_prod_quadratic (Finset.univ.erase i₀) b₁ c₁ hdisc1] at hroots
+  have hsum := congrArg (fun m : Multiset ℝ ↦ (m.map abs).sum) hroots
+  simp only [mul_zero, Multiset.map_add, Multiset.map_nsmul, Multiset.sum_add,
+    Multiset.sum_nsmul, nsmul_eq_mul, abs_zero, zero_add, Multiset.insert_eq_cons,
+    Multiset.map_cons, Multiset.sum_cons, Multiset.map_singleton, Multiset.sum_singleton,
+    Multiset.map_bind, Multiset.sum_bind] at hsum
+  have henergy : (((centralGraph G).adjMatrix ℝ).charpoly.roots.map abs).sum =
+      (centralGraph G).energy := by
+    rw [energy_def, (centralGraph G).roots_charpoly_adjMatrix_real, Multiset.map_map]; rfl
   have h1 := abs_half_add_sqrt_add_abs_half_sub_sqrt
     (a := (Fintype.card V : ℝ) - 1 - r) (t := 2 * (r : ℝ)) (by positivity)
-  rw [h, show ((Fintype.card V : ℝ) * ((r : ℝ) - 2) * 0 / ((r : ℝ) + 2)) *
-      |(Fintype.card V : ℝ) - 3| = 0 by ring, zero_add,
-    show ∀ a b c d : ℝ, a + b + c + d = (a + b) + (c + d) by intros; ring]
-  refine congrArg₂ (· + ·) (by convert h1 using 2 <;> ring_nf) ?_
-  rw [← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun i _ ↦ ?_
-  have hge := neg_le_adjEigenvalues_of_isRegularOfDegree hreg i
-  have h2 := abs_half_add_sqrt_add_abs_half_sub_sqrt
-    (a := -(1 + G.adjEigenvalues i)) (t := r + G.adjEigenvalues i) (by linarith)
-  convert h2 using 2 <;> ring_nf
+  have hq0_abs : |(-b₀ + Real.sqrt (b₀ ^ 2 - 4 * c₀)) / 2| +
+      |(-b₀ - Real.sqrt (b₀ ^ 2 - 4 * c₀)) / 2| =
+      Real.sqrt (((Fintype.card V : ℝ) - 1 - r) ^ 2 + 8 * r) := by
+    have hnb : -b₀ = (Fintype.card V : ℝ) - 1 - r := by simp only [b₀, p]; ring
+    have hd : b₀ ^ 2 - 4 * c₀ = ((Fintype.card V : ℝ) - 1 - r) ^ 2 + 8 * r := by
+      simp only [b₀, c₀, p]; ring
+    rw [hnb, hd]; convert h1 using 2 <;> ring_nf
+  have hq1_abs : ((Finset.univ.erase i₀).val.map fun i : Fin (Fintype.card V) ↦
+      |(-b₁ i + Real.sqrt (b₁ i ^ 2 - 4 * c₁ i)) / 2| +
+        |(-b₁ i - Real.sqrt (b₁ i ^ 2 - 4 * c₁ i)) / 2|).sum =
+      ∑ i ∈ Finset.univ.erase i₀,
+        Real.sqrt ((1 + G.adjEigenvalues i) ^ 2 + 4 * (r + G.adjEigenvalues i)) := by
+    rw [Finset.sum_eq_multiset_sum]; congr 1
+    refine Multiset.map_congr rfl fun i _ ↦ ?_
+    have hge := neg_le_adjEigenvalues_of_isRegularOfDegree hreg i
+    have h2 := abs_half_add_sqrt_add_abs_half_sub_sqrt
+      (a := -(1 + G.adjEigenvalues i)) (t := r + G.adjEigenvalues i) (by linarith)
+    have hnb : -b₁ i = -(1 + G.adjEigenvalues i) := by simp only [b₁]; ring
+    have hd : b₁ i ^ 2 - 4 * c₁ i =
+        (1 + G.adjEigenvalues i) ^ 2 + 4 * (r + G.adjEigenvalues i) := by
+      simp only [b₁, c₁]; ring
+    rw [hnb, hd]; convert h2 using 2 <;> ring_nf
+  rw [henergy, hq0_abs, hq1_abs] at hsum
+  exact hsum
 
 /-- Example 3.10 (repaired): the $A_\alpha$-spectrum of `centralGraph (⊤ : SimpleGraph (Fin p))`
 for `3 ≤ p` and `α : ℝ`. -/

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 Formalization under standard Lean axioms of Rules 1 and 2 from Section 5.5 of Hagn, Kolisch,
 Dall'Olio, and Weltge
-(`arXiv:2405.20912v1`).
+(`arXiv:2405.20912v6`).
 
 ## Main declarations
 
@@ -48,14 +48,13 @@ Dall'Olio, and Weltge
 - `Papers.arxiv_2405_20912.tourActiveAt`, `Papers.arxiv_2405_20912.tourCountAt`,
   `Papers.arxiv_2405_20912.isFeasibleAMP_satisfies_tourCount_branch`,
   `Papers.arxiv_2405_20912.tourActiveAt_eq_sum_arcIndicators`: Rule 2 branching on active tour
-  counts (`\eqref{branching:vehicle_cnt}`) and telescoping dynamic arc-cost indicator
+  counts (Eq. (27)) and telescoping dynamic arc-cost indicator
   decomposition (repairing the display subscript typo $F_{v'}^L < \tau^* \le F_{v'}^L$ into
   $[\mathrm{tl}, F_0]$, $(F_m, F_{m+1}]$, and $(F_n, \mathrm{tr}]$).
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:branching_strategies}`,
-  `\eqref{branching:vehicle_cnt}`, `arXiv:2405.20912v1`).
+- `sections/solution_approach.tex` (Section 5.5, Eq. (27), `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
@@ -97,7 +96,7 @@ theorem fracRoutes_def (lam : TeamRoute P M →₀ ℝ) :
       @Finset.filter _ (fun tr ↦ ¬ ∃ z : ℤ, (z : ℝ) = lam tr) (Classical.decPred _) lam.support :=
   by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_fracRoutes_iff (lam : TeamRoute P M →₀ ℝ) (tr : TeamRoute P M) :
     tr ∈ fracRoutes P M lam ↔ ¬ ∃ z : ℤ, (z : ℝ) = lam tr := by
   rw [fracRoutes_def, @Finset.mem_filter, Finsupp.mem_support_iff, and_iff_right_iff_imp]
@@ -115,7 +114,7 @@ theorem branchFinishTimes_def (lam : TeamRoute P M →₀ ℝ) (i : Fin P.numTas
       ((fracRoutes P M lam).filter fun tr ↦ i ∈ tr.route.taskSet).image
         (routeTaskFinishTime P M · i) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_branchFinishTimes_iff (lam : TeamRoute P M →₀ ℝ) (i : Fin P.numTasks) (t : ℕ) :
     t ∈ branchFinishTimes P M lam i ↔
       ∃ tr ∈ fracRoutes P M lam, i ∈ tr.route.taskSet ∧ routeTaskFinishTime P M tr i = t := by
@@ -147,7 +146,7 @@ theorem branchSelectedTasks_def (lam : TeamRoute P M →₀ ℝ) :
 theorem mem_branchSelectedTasks_iff (lam : TeamRoute P M →₀ ℝ) (i : Fin P.numTasks) :
     i ∈ branchSelectedTasks P M lam ↔
       (branchFinishTimes P M lam i).card = maxBranchFinishCard P M lam := by
-  rw [branchSelectedTasks_def, Finset.mem_filter]; simp
+  rw [branchSelectedTasks_def P M lam, Finset.mem_filter]; simp
 
 /-- Whenever `fracRoutes P M lam` is nonempty, `branchSelectedTasks P M lam` is nonempty and every
 selected task `i ∈ branchSelectedTasks P M lam` has nonempty `branchFinishTimes`. -/
@@ -322,7 +321,7 @@ theorem branchFinishTimes_card_eq_one_of_stdDev_eq_zero (lam : TeamRoute P M →
     (hσ : sampleStdDevFinset ((branchFinishTimes P M lam i).image (Nat.cast : ℕ → ℝ)) = 0) :
     (branchFinishTimes P M lam i).card = 1 := by
   have h1 := card_eq_one_of_stdDev_eq_zero (hne.image _) hσ
-  rwa [Finset.card_image_of_injective _ Nat.cast_injective] at h1
+  rwa [Finset.card_image_of_injective (branchFinishTimes P M lam i) Nat.cast_injective] at h1
 
 /-- If `fracRoutes P M lam` is nonempty and every `i ∈ branchSelectedTasks P M lam` has zero
 standard deviation of fractional finish times, then `card = 1` holds on `branchSelectedTasks`
@@ -458,10 +457,9 @@ noncomputable def tourActiveAt (τ : ℕ) (tr : TeamRoute P M) : ℝ :=
 theorem tourActiveAt_def (τ : ℕ) (tr : TeamRoute P M) :
     tourActiveAt P M τ tr = if tr.leaveTime ≤ τ ∧ τ ≤ tr.returnTime then 1 else 0 := by rfl
 
-@[simp]
 theorem tourActiveAt_eq_one_iff (τ : ℕ) (tr : TeamRoute P M) :
     tourActiveAt P M τ tr = 1 ↔ tr.leaveTime ≤ τ ∧ τ ≤ tr.returnTime := by
-  rw [tourActiveAt_def]; split_ifs with h <;> simp [h]
+  rw [tourActiveAt_def P M τ tr]; split_ifs with h <;> simp [h]
 
 /-- Total active tour count $l_\tau = \sum_{(r,q) \in \mathcal{R}} g_\tau^r \lambda^r_q$. -/
 noncomputable def tourCountAt (τ : ℕ) (lam : TeamRoute P M →₀ ℝ) : ℝ :=

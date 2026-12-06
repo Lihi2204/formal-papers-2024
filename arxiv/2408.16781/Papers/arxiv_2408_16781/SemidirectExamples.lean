@@ -46,9 +46,11 @@ Chermak-Delgado measure of a finite group" (`arXiv:2408.16781`, Section 1):
   `Papers.arxiv_2408_16781.chermakDelgadoMeasure_const_splitCyclicSq`,
   `Papers.arxiv_2408_16781.nonempty_mulEquiv_splitCyclicSq_of_not_isMulCommutative`,
   `Papers.arxiv_2408_16781.chermakDelgadoMeasure_const_of_semidirect_zmod_sq`,
+  `Papers.arxiv_2408_16781.not_chermakDelgadoMeasure_const_semidirect_trivial`,
   `Papers.arxiv_2408_16781.chermakDelgadoMeasure_const_splitCyclicSq_two`,
   `Papers.arxiv_2408_16781.chermakDelgadoMeasure_const_splitCyclicSq_three`:
-  the non-abelian family $C_{p^2} \rtimes C_{p^2}$ for prime $p$ and specializations $p = 2, 3$.
+  the non-abelian family $C_{p^2} \rtimes C_{p^2}$ for prime $p$, counterexample showing the
+  abelian direct product fails constant measure, and specializations $p = 2, 3$.
 - `eight_le_natCard_of_not_isMulCommutative_of_chermakDelgadoMeasure_const` and
   `prime_pow_four_le_natCard_of_odd_of_not_isMulCommutative_of_chermakDelgadoMeasure_const`
   (in `Papers.arxiv_2408_16781`):
@@ -68,10 +70,15 @@ Chermak-Delgado measure of a finite group" (`arXiv:2408.16781`, Section 1):
 
 ## Formalization Notes
 
-None.
+- In `main.tex`, line 77, "$C_{p^2} \rtimes C_{p^2}$" appears in the list of non-abelian examples
+  and refers to the non-abelian semidirect product (`SplitCyclicSq p`), excluding the trivial
+  (abelian) semidirect product $C_{p^2} \times C_{p^2}$ (which fails Theorem 1.1's hypothesis;
+  see `not_chermakDelgadoMeasure_const_semidirect_trivial`). Accordingly,
+  `nonempty_mulEquiv_splitCyclicSq_of_not_isMulCommutative` and
+  `chermakDelgadoMeasure_const_of_semidirect_zmod_sq` make `¬ IsMulCommutative` explicit.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_16781
 
@@ -95,6 +102,7 @@ theorem splitCyclicSqUnit_pow (p : ℕ) :
 
 /-- The non-abelian split metacyclic group $C_{p^2} \rtimes C_{p^2}$ realized as
 `SplitMetacyclicGroup (p ^ 2) (p ^ 2)` with conjugation scaling $1 + p \pmod{p^2}$. -/
+@[nolint defsWithUnderscore]
 abbrev SplitCyclicSq (p : ℕ) : Type :=
   SplitMetacyclicGroup (p ^ 2) (p ^ 2) (ModularMaximalCyclicGroup.scaleUnit p 0)
     (splitCyclicSqUnit_pow p)
@@ -613,6 +621,64 @@ theorem chermakDelgadoMeasure_const_of_semidirect_zmod_sq {p : ℕ} (hp : p.Prim
   obtain ⟨e⟩ := nonempty_mulEquiv_splitCyclicSq_of_not_isMulCommutative hp φ hnonab
   exact chermakDelgadoMeasure_const_of_mulEquiv e.symm
     (chermakDelgadoMeasure_const_splitCyclicSq hp)
+
+/-- Counterexample showing that `¬ IsMulCommutative` is essential when quantifying over arbitrary
+semidirect product actions `φ : Multiplicative (ZMod (p ^ 2)) →* MulAut ...` (`main.tex`,
+line 77): for the trivial homomorphism `φ = 1`, the resulting abelian direct product
+$C_{p^2} \times C_{p^2}$ does not have constant Chermak–Delgado measure on $C(G)^*$. -/
+theorem not_chermakDelgadoMeasure_const_semidirect_trivial {p : ℕ} (hp : p.Prime) :
+    IsMulCommutative (Multiplicative (ZMod (p ^ 2)) ⋊[(1 : Multiplicative (ZMod (p ^ 2)) →*
+        MulAut (Multiplicative (ZMod (p ^ 2))))] Multiplicative (ZMod (p ^ 2))) ∧
+      ¬ (∀ H₁ ∈ nontrivialCyclicSubgroups
+          (Multiplicative (ZMod (p ^ 2)) ⋊[(1 : Multiplicative (ZMod (p ^ 2)) →*
+            MulAut (Multiplicative (ZMod (p ^ 2))))] Multiplicative (ZMod (p ^ 2))),
+        ∀ H₂ ∈ nontrivialCyclicSubgroups
+          (Multiplicative (ZMod (p ^ 2)) ⋊[(1 : Multiplicative (ZMod (p ^ 2)) →*
+            MulAut (Multiplicative (ZMod (p ^ 2))))] Multiplicative (ZMod (p ^ 2))),
+          H₁.chermakDelgadoMeasure = H₂.chermakDelgadoMeasure) := by
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have : NeZero (p ^ 2) := ⟨pow_ne_zero 2 hp.ne_zero⟩
+  let G := Multiplicative (ZMod (p ^ 2)) ⋊[(1 : Multiplicative (ZMod (p ^ 2)) →*
+    MulAut (Multiplicative (ZMod (p ^ 2))))] Multiplicative (ZMod (p ^ 2))
+  have hcomm : IsMulCommutative G := splitCyclicSq_isMulCommutative_of_eq_one hp 1 rfl
+  refine ⟨hcomm, fun hconst ↦ ?_⟩
+  have hfin : Finite G :=
+    Finite.of_equiv (Multiplicative (ZMod (p ^ 2)) × Multiplicative (ZMod (p ^ 2)))
+      { toFun := fun ⟨l, r⟩ ↦ ⟨l, r⟩
+        invFun := fun ⟨l, r⟩ ↦ ⟨l, r⟩
+        left_inv := fun _ ↦ rfl
+        right_inv := fun _ ↦ rfl }
+  obtain ⟨q, hq, hEA⟩ :=
+    exists_prime_isElementaryAbelianPGroup_of_chermakDelgadoMeasure_const hconst
+  let x : G := SemidirectProduct.inl (Multiplicative.ofAdd (1 : ZMod (p ^ 2)))
+  have hxp_ne : x ^ p ≠ 1 := by
+    intro h1
+    have hleft : (Multiplicative.ofAdd (1 : ZMod (p ^ 2))) ^ p = 1 := by
+      have hl := congrArg SemidirectProduct.left h1
+      rw [show x ^ p = SemidirectProduct.inl ((Multiplicative.ofAdd (1 : ZMod (p ^ 2))) ^ p) from
+        (map_pow SemidirectProduct.inl _ p).symm] at hl
+      exact hl
+    have hadd := congrArg Multiplicative.toAdd hleft
+    rw [toAdd_pow, nsmul_eq_mul, toAdd_ofAdd, mul_one, toAdd_one] at hadd
+    have hdvd : p ^ 2 ∣ p := (ZMod.natCast_eq_zero_iff p (p ^ 2)).mp hadd
+    have hle : p ^ 2 ≤ p := Nat.le_of_dvd hp.pos hdvd
+    nlinarith [hp.two_le]
+  have hxsq : x ^ (p ^ 2) = 1 := by
+    change (SemidirectProduct.inl (Multiplicative.ofAdd (1 : ZMod (p ^ 2))) : G) ^ (p ^ 2) = 1
+    rw [← map_pow]
+    have hpow1 : (Multiplicative.ofAdd (1 : ZMod (p ^ 2))) ^ (p ^ 2) = 1 := by
+      apply Multiplicative.toAdd.injective
+      rw [toAdd_pow, nsmul_eq_mul, toAdd_ofAdd, mul_one, ZMod.natCast_self, toAdd_one]
+    rw [hpow1, map_one]
+  have hord : orderOf x = p ^ 2 := by
+    have : Fact p.Prime := ⟨hp⟩
+    exact orderOf_eq_prime_pow (by simpa [pow_one] using hxp_ne) hxsq
+  have hdvd_q : p ^ 2 ∣ q := hord ▸ orderOf_dvd_of_pow_eq_one (hEA.2 x)
+  have hp_dvd_q : p ∣ q := dvd_trans (dvd_pow_self p (by decide : 2 ≠ 0)) hdvd_q
+  rcases hq.eq_one_or_self_of_dvd p hp_dvd_q with h1 | rfl
+  · exact hp.ne_one h1
+  · have hle : p ^ 2 ≤ p := Nat.le_of_dvd hp.pos hdvd_q
+    nlinarith [hp.two_le]
 
 /-- Concrete specialization at $p = 2$: $C_4 \rtimes C_4$ (`SplitCyclicSq 2`) is non-abelian
 of order $16$ and has constant Chermak–Delgado measure $32$ on $C(G)^*$. -/

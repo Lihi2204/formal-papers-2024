@@ -61,7 +61,7 @@ value function $\Phi(\mathbf{z})$) of `IOG.tex`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_02959
 
@@ -72,7 +72,7 @@ section TourIndicators
 variable {V : Type*} {G : SimpleGraph V}
 
 /-- The finite set of vertices visited by an unoriented simple cycle `γ`. -/
-noncomputable def tourVertSet (γ : SimpleGraph.SimpleCycle G) : Finset V := by
+@[expose] noncomputable def tourVertSet (γ : SimpleGraph.SimpleCycle G) : Finset V := by
   classical exact γ.edges.biUnion Sym2.toFinset
 
 /-- Definitional expansion of `tourVertSet`. -/
@@ -86,7 +86,7 @@ lemma tourVertSet_eq_biUnion [DecidableEq V] (γ : SimpleGraph.SimpleCycle G) :
   congr!
 
 /-- A vertex belongs to `tourVertSet γ` iff it is incident to some edge of `γ`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_tourVertSet_iff (γ : SimpleGraph.SimpleCycle G) (v : V) :
     v ∈ tourVertSet γ ↔ ∃ e ∈ γ.edges, v ∈ e := by
   classical
@@ -145,7 +145,7 @@ theorem three_le_card_tourVertSet (γ : SimpleGraph.SimpleCycle G) :
   exact γ.three_le_length
 
 /-- Real `0`/`1` edge-incidence indicator of an unoriented simple cycle `γ`. -/
-noncomputable def tourEdgeInd (γ : SimpleGraph.SimpleCycle G) (e : Sym2 V) : ℝ := by
+@[expose] noncomputable def tourEdgeInd (γ : SimpleGraph.SimpleCycle G) (e : Sym2 V) : ℝ := by
   classical exact if e ∈ γ.edges then 1 else 0
 
 lemma tourEdgeInd_def (γ : SimpleGraph.SimpleCycle G) (e : Sym2 V) :
@@ -188,7 +188,7 @@ theorem isBinaryVec_tourEdgeInd (γ : SimpleGraph.SimpleCycle G) :
   classical rw [tourEdgeInd_apply]; exact Optimization.isBinary_ite (e ∈ γ.edges)
 
 /-- Real `0`/`1` vertex-incidence indicator of an unoriented simple cycle `γ`. -/
-noncomputable def tourVertInd (γ : SimpleGraph.SimpleCycle G) (v : V) : ℝ := by
+@[expose] noncomputable def tourVertInd (γ : SimpleGraph.SimpleCycle G) (v : V) : ℝ := by
   classical exact if v ∈ tourVertSet γ then 1 else 0
 
 lemma tourVertInd_def (γ : SimpleGraph.SimpleCycle G) (v : V) :
@@ -231,20 +231,20 @@ variable {V : Type*} [Fintype V]
 
 /-- Degree-balance constraint for a pair of edge and vertex vectors `(x, y)`: every vertex `j` has
 incident cut capacity `2 * y j`. -/
-def SatisfiesSEC1 (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
+@[expose] def SatisfiesSEC1 (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
   ∀ j : V, TauCeti.pairCutCapacity x {j} = 2 * y j
 
 lemma satisfiesSEC1_def (x : Sym2 V → ℝ) (y : V → ℝ) :
     SatisfiesSEC1 x y = ∀ j : V, TauCeti.pairCutCapacity x {j} = 2 * y j := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma satisfiesSEC1_iff (x : Sym2 V → ℝ) (y : V → ℝ) :
     SatisfiesSEC1 x y ↔ ∀ j : V, TauCeti.pairCutCapacity x {j} = 2 * y j := Iff.rfl
 
 /-- Generalized subtour elimination constraint (GSEC) relative to `depot`: for every vertex subset
 `S` containing `depot` and every vertex `j ∉ S`, the cut capacity across `S` is at least
 `2 * y j`. -/
-def SatisfiesSEC2 (depot : V) (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
+@[expose] def SatisfiesSEC2 (depot : V) (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
   ∀ S : Finset V, depot ∈ S → ∀ j : V, j ∉ S → 2 * y j ≤ TauCeti.pairCutCapacity x S
 
 lemma satisfiesSEC2_def (depot : V) (x : Sym2 V → ℝ) (y : V → ℝ) :
@@ -252,14 +252,14 @@ lemma satisfiesSEC2_def (depot : V) (x : Sym2 V → ℝ) (y : V → ℝ) :
       ∀ S : Finset V, depot ∈ S → ∀ j : V, j ∉ S → 2 * y j ≤ TauCeti.pairCutCapacity x S :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma satisfiesSEC2_iff (depot : V) (x : Sym2 V → ℝ) (y : V → ℝ) :
     SatisfiesSEC2 depot x y ↔
       ∀ S : Finset V, depot ∈ S → ∀ j : V, j ∉ S → 2 * y j ≤ TauCeti.pairCutCapacity x S :=
   Iff.rfl
 
 /-- Depot visit constraint: `y depot = 1`. -/
-def SatisfiesSEC3 {V : Type*} (depot : V) (y : V → ℝ) : Prop :=
+@[expose] def SatisfiesSEC3 {V : Type*} (depot : V) (y : V → ℝ) : Prop :=
   y depot = 1
 
 lemma satisfiesSEC3_def {V : Type*} (depot : V) (y : V → ℝ) :
@@ -270,14 +270,14 @@ lemma satisfiesSEC3_iff {V : Type*} (depot : V) (y : V → ℝ) :
     SatisfiesSEC3 depot y ↔ y depot = 1 := Iff.rfl
 
 /-- Combined subtour elimination system for a pair `(x, y)` with base vertex `depot`. -/
-def SatisfiesSEC (depot : V) (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
+@[expose] def SatisfiesSEC (depot : V) (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
   SatisfiesSEC1 x y ∧ SatisfiesSEC2 depot x y ∧ SatisfiesSEC3 depot y
 
 lemma satisfiesSEC_def (depot : V) (x : Sym2 V → ℝ) (y : V → ℝ) :
     SatisfiesSEC depot x y =
       (SatisfiesSEC1 x y ∧ SatisfiesSEC2 depot x y ∧ SatisfiesSEC3 depot y) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma satisfiesSEC_iff (depot : V) (x : Sym2 V → ℝ) (y : V → ℝ) :
     SatisfiesSEC depot x y ↔
       SatisfiesSEC1 x y ∧ SatisfiesSEC2 depot x y ∧ SatisfiesSEC3 depot y := Iff.rfl
@@ -614,16 +614,16 @@ variable {V : Type*} [Fintype V]
 
 /-- Leader feasibility: `z` is a binary interdiction vector whose total cardinality does not
 exceed `inst.leaderBudget`. -/
-def LeaderFeasible (inst : OIGInstance V) (z : V → ℝ) : Prop :=
+@[expose] def LeaderFeasible (inst : OIGInstance V) (z : V → ℝ) : Prop :=
   Optimization.IsBinaryVec z ∧ ∑ v : V, z v ≤ inst.leaderBudget
 
 lemma leaderFeasible_def (inst : OIGInstance V) (z : V → ℝ) :
     inst.LeaderFeasible z = (Optimization.IsBinaryVec z ∧ ∑ v : V, z v ≤ inst.leaderBudget) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma leaderFeasible_iff (inst : OIGInstance V) (z : V → ℝ) :
     inst.LeaderFeasible z ↔ Optimization.IsBinaryVec z ∧ ∑ v : V, z v ≤ inst.leaderBudget :=
-  Iff.rfl
+  Iff.of_eq (inst.leaderFeasible_def z)
 
 /-- The zero interdiction vector is always leader-feasible. -/
 theorem leaderFeasible_zero (inst : OIGInstance V) : inst.LeaderFeasible 0 :=
@@ -641,6 +641,7 @@ theorem leaderFeasible_iff_zero_of_leaderBudget_eq_zero (inst : OIGInstance V)
   exact (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp hsum0 v (Finset.mem_univ v)
 
 /-- Total distance of a simple cycle `γ` under `inst.dist`. -/
+@[expose]
 def tourDist (inst : OIGInstance V) (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) : ℝ :=
   ∑ e ∈ γ.edges, inst.dist e
 
@@ -652,7 +653,7 @@ lemma tourDist_apply (inst : OIGInstance V) (γ : SimpleGraph.SimpleCycle (⊤ :
     inst.tourDist γ = ∑ e ∈ γ.edges, inst.dist e := rfl
 
 /-- Follower distance-budget constraint on an edge vector `x`. -/
-def SatisfiesDBudget (inst : OIGInstance V) (x : Sym2 V → ℝ) : Prop := by
+@[expose] def SatisfiesDBudget (inst : OIGInstance V) (x : Sym2 V → ℝ) : Prop := by
   classical exact ∑ e ∈ (⊤ : SimpleGraph V).edgeFinset, inst.dist e * x e ≤ inst.distBudget
 
 lemma satisfiesDBudget_def (inst : OIGInstance V) (x : Sym2 V → ℝ) :
@@ -664,7 +665,7 @@ lemma satisfiesDBudget_def (inst : OIGInstance V) (x : Sym2 V → ℝ) :
 lemma satisfiesDBudget_iff [DecidableEq V] (inst : OIGInstance V) (x : Sym2 V → ℝ) :
     inst.SatisfiesDBudget x ↔
       ∑ e ∈ (⊤ : SimpleGraph V).edgeFinset, inst.dist e * x e ≤ inst.distBudget := by
-  classical rw [satisfiesDBudget_def]; congr!
+  classical rw [inst.satisfiesDBudget_def]; congr!
 
 /-- On the edge indicator of a simple cycle `γ`, `SatisfiesDBudget` holds iff `tourDist γ` is
 at most `inst.distBudget`. -/
@@ -689,6 +690,7 @@ theorem satisfiesDBudget_tourEdgeInd_iff (inst : OIGInstance V)
 
 /-- A simple cycle `γ` in the complete graph is a feasible follower tour for `inst` if it
 visits `inst.depot` and has total distance at most `inst.distBudget`. -/
+@[expose]
 def FeasibleTour (inst : OIGInstance V) (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :
     Prop :=
   inst.depot ∈ tourVertSet γ ∧ inst.tourDist γ ≤ inst.distBudget
@@ -696,12 +698,13 @@ def FeasibleTour (inst : OIGInstance V) (γ : SimpleGraph.SimpleCycle (⊤ : Sim
 lemma feasibleTour_def (inst : OIGInstance V) (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :
     inst.FeasibleTour γ = (inst.depot ∈ tourVertSet γ ∧ inst.tourDist γ ≤ inst.distBudget) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma feasibleTour_iff (inst : OIGInstance V) (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :
-    inst.FeasibleTour γ ↔ inst.depot ∈ tourVertSet γ ∧ inst.tourDist γ ≤ inst.distBudget := Iff.rfl
+    inst.FeasibleTour γ ↔ inst.depot ∈ tourVertSet γ ∧ inst.tourDist γ ≤ inst.distBudget :=
+  Iff.of_eq (inst.feasibleTour_def γ)
 
 /-- Canonical finite set of all feasible follower tours for `inst`. -/
-noncomputable def feasibleTourFinset (inst : OIGInstance V) :
+@[expose] noncomputable def feasibleTourFinset (inst : OIGInstance V) :
     Finset (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) := by
   classical exact (⊤ : SimpleGraph V).allSimpleCycles.filter fun γ ↦ inst.FeasibleTour γ
 
@@ -714,12 +717,12 @@ lemma feasibleTourFinset_def (inst : OIGInstance V) :
 lemma mem_feasibleTourFinset_iff (inst : OIGInstance V)
     (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :
     γ ∈ inst.feasibleTourFinset ↔ inst.FeasibleTour γ := by
-  classical simp [feasibleTourFinset_def]
+  classical simp [inst.feasibleTourFinset_def]
 
 /-- Binary MIP feasibility for the follower separation subproblem: `(x, y)` are binary vectors,
 `x` vanishes on the diagonal, and `(x, y)` satisfies the distance budget and subtour elimination
 constraints relative to `inst.depot`. -/
-def SatisfiesSEPBinary (inst : OIGInstance V) (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
+@[expose] def SatisfiesSEPBinary (inst : OIGInstance V) (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
   Optimization.IsBinaryVec x ∧ Optimization.IsBinaryVec y ∧ (∀ v : V, x s(v, v) = 0) ∧
     inst.SatisfiesDBudget x ∧ SatisfiesSEC inst.depot x y
 
@@ -728,11 +731,12 @@ lemma satisfiesSEPBinary_def (inst : OIGInstance V) (x : Sym2 V → ℝ) (y : V 
       (Optimization.IsBinaryVec x ∧ Optimization.IsBinaryVec y ∧ (∀ v : V, x s(v, v) = 0) ∧
         inst.SatisfiesDBudget x ∧ SatisfiesSEC inst.depot x y) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma satisfiesSEPBinary_iff (inst : OIGInstance V) (x : Sym2 V → ℝ) (y : V → ℝ) :
     inst.SatisfiesSEPBinary x y ↔
       Optimization.IsBinaryVec x ∧ Optimization.IsBinaryVec y ∧ (∀ v : V, x s(v, v) = 0) ∧
-        inst.SatisfiesDBudget x ∧ SatisfiesSEC inst.depot x y := Iff.rfl
+        inst.SatisfiesDBudget x ∧ SatisfiesSEC inst.depot x y :=
+  Iff.of_eq (inst.satisfiesSEPBinary_def x y)
 
 /-- The edge and vertex indicators of any feasible follower tour satisfy `SatisfiesSEPBinary`. -/
 theorem satisfiesSEPBinary_tourInd (inst : OIGInstance V)
@@ -755,7 +759,7 @@ theorem existsUnique_feasibleTour_of_satisfiesSEPBinary (inst : OIGInstance V)
   exact ⟨γ, ⟨⟨hdep, hdist⟩, hγx, hγy⟩, fun γ' ⟨hγ', hx', hy'⟩ ↦ huniq γ' ⟨hγ'.1, hx', hy'⟩⟩
 
 /-- Total prize collected by the follower along tour `γ` under leader interdiction vector `z`. -/
-noncomputable def tourProfit (inst : OIGInstance V) (z : V → ℝ)
+@[expose] noncomputable def tourProfit (inst : OIGInstance V) (z : V → ℝ)
     (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) : ℝ :=
   ∑ v ∈ tourVertSet γ, inst.prize v * (1 - z v)
 
@@ -783,7 +787,7 @@ theorem tourProfit_eq_sum_mul_tourVertInd (inst : OIGInstance V) (z : V → ℝ)
             rw [tourVertInd_of_notMem hv, mul_zero]
 
 /-- Follower's optimal-tour value function $\Phi(\mathbf{z})$ for interdiction decision `z`. -/
-noncomputable def valueFn (inst : OIGInstance V) (z : V → ℝ) : ℝ :=
+@[expose] noncomputable def valueFn (inst : OIGInstance V) (z : V → ℝ) : ℝ :=
   sSup (inst.tourProfit z '' {γ | inst.FeasibleTour γ})
 
 lemma valueFn_def (inst : OIGInstance V) (z : V → ℝ) :

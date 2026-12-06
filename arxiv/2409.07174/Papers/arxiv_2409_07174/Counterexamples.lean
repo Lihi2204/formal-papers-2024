@@ -54,7 +54,7 @@ Provides the compiling counterexamples referenced in `README.md#formalization-no
 `arXiv:2409.07174v1`, verified on genuine pole-free fractional Volterra and Caputo trajectories.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_07174
 

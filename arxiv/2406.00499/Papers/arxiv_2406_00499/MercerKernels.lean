@@ -77,7 +77,7 @@ Gaussian Cosine (GC) kernel from Sections 2.1, 2.2, and 3.1 of Rădulescu, Băic
 
 ## Source correspondence
 
-* Section 2.1 (`\label{SectionSVM}`, lines 94–125):
+* Section 2.1 (`main.tex`, lines 94–125):
   - Binary class labels $y_i \in \{-1, 1\}$ ↔ `IsBinaryLabel`
   - Eq. (1) ↔ `linearDecisionFun`
   - Eq. (2) ↔ `svLinearDecisionFun`, `svWeightVector`,
@@ -87,12 +87,12 @@ Gaussian Cosine (GC) kernel from Sections 2.1, 2.2, and 3.1 of Rădulescu, Băic
   - Eq. (5) ↔ `kernelDecisionFun`,
     `kernelDecisionFun_featureKernel_eq_featureDecisionFun`
   - Soft-margin multiplier bound $\alpha_i \le C$ (line 124) ↔ `IsSoftMarginMultiplier`
-* Section 2.1, Theorem 2.1 (`\label{Mercer}`, Eq. (6), lines 127–140):
+* Section 2.1, Theorem 2.1 (Eq. (6), `main.tex`, lines 127–140):
   - Eq. (6) ↔ `kernelMatrix`
   - Theorem 2.1 ↔ `IsMercerKernelOn`, `IsMercerKernel`,
     `isMercerKernel_iff_matrix_posSemidef`, `isMercerKernel_iff_exists_featureKernel`,
     `IsMercerKernelOn.exists_featureKernel`
-* Section 2.1, Proposition 2.2 (`\label{propertiesK}`, lines 145–155):
+* Section 2.1, Proposition 2.2 (`main.tex`, lines 145–155):
   - Property (1) ↔ `IsMercerKernelOn.add`, `IsMercerKernel.add`
   - Property (2) ↔ `IsMercerKernelOn.const_mul`,
     `IsMercerKernelOn.const_mul_of_nonneg`, `IsMercerKernel.const_mul`,
@@ -101,10 +101,10 @@ Gaussian Cosine (GC) kernel from Sections 2.1, 2.2, and 3.1 of Rădulescu, Băic
     `IsMercerKernelOn.pow`, `IsMercerKernel.pow`
   - Property (4) ↔ `isMercerKernelOn_mul_self`, `isMercerKernel_mul_self`
   - Property (5) ↔ `IsMercerKernelOn.exp`, `IsMercerKernel.exp`
-* Section 2.1, Proposition 2.3 (`\label{K_posDef}`, Eq. (7), lines 160–170):
+* Section 2.1, Proposition 2.3 (Eq. (7), `main.tex`, lines 160–170):
   - Proposition 2.3 ↔ `posSemidef_kernelMatrix_featureKernel`, `isMercerKernelOn_featureKernel`,
     `isMercerKernel_featureKernel`
-* Section 2.2 (`\label{Conformal}`, Proposition 2.4, Eqs. (10), (13), (14), lines 185–215):
+* Section 2.2 (Proposition 2.4, Eqs. (10), (13), (14), `main.tex`, lines 185–215):
   - Eq. (10) ↔ `conformalKernel`
   - Proposition 2.4 (lines 189–194) ↔ `IsMercerKernelOn.conformalKernel`,
     `IsMercerKernel.conformalKernel`
@@ -137,7 +137,7 @@ Gaussian Cosine (GC) kernel from Sections 2.1, 2.2, and 3.1 of Rădulescu, Băic
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_00499
 
@@ -148,7 +148,7 @@ open scoped InnerProductSpace Matrix
 section BinaryLabels
 
 /-- A real number `y` is a binary classification label if $y \in \{-1, 1\}$. -/
-def IsBinaryLabel (y : ℝ) : Prop := y = -1 ∨ y = 1
+@[expose] def IsBinaryLabel (y : ℝ) : Prop := y = -1 ∨ y = 1
 theorem isBinaryLabel_iff (y : ℝ) : IsBinaryLabel y ↔ y = -1 ∨ y = 1 := Iff.rfl
 @[simp] theorem isBinaryLabel_neg_one : IsBinaryLabel (-1) := Or.inl rfl
 @[simp] theorem isBinaryLabel_one : IsBinaryLabel 1 := Or.inr rfl
@@ -187,7 +187,7 @@ variable [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- The primal linear SVM decision function $f(x) = \langle w, x \rangle + b$. -/
-def linearDecisionFun (w : E) (b : ℝ) (x : E) : ℝ := ⟪w, x⟫_ℝ + b
+@[expose] def linearDecisionFun (w : E) (b : ℝ) (x : E) : ℝ := ⟪w, x⟫_ℝ + b
 
 @[simp, grind =]
 theorem linearDecisionFun_apply (w : E) (b : ℝ) (x : E) :
@@ -200,7 +200,8 @@ theorem linearDecisionFun_zero (w : E) (b : ℝ) : linearDecisionFun w b 0 = b :
 
 /-- The support-vector expansion of the linear SVM decision function
 $f(x) = \sum_{i \in SV} \alpha_i y_i \langle x_i, x \rangle + b$. -/
-def svLinearDecisionFun (sv : Finset ι) (α_coeff y : ι → ℝ) (x_sv : ι → E) (b : ℝ) (x : E) : ℝ :=
+@[expose] def svLinearDecisionFun (sv : Finset ι) (α_coeff y : ι → ℝ) (x_sv : ι → E) (b : ℝ) (x : E)
+    : ℝ :=
   (∑ i ∈ sv, α_coeff i * y i * ⟪x_sv i, x⟫_ℝ) + b
 
 @[simp, grind =]
@@ -214,7 +215,7 @@ theorem svLinearDecisionFun_def (sv : Finset ι) (α_coeff y : ι → ℝ) (x_sv
 
 /-- The primal weight vector $w = \sum_{i \in SV} (\alpha_i y_i) x_i$ reconstructed from the
 support vectors. -/
-def svWeightVector (sv : Finset ι) (α_coeff y : ι → ℝ) (x_sv : ι → E) : E :=
+@[expose] def svWeightVector (sv : Finset ι) (α_coeff y : ι → ℝ) (x_sv : ι → E) : E :=
   ∑ i ∈ sv, (α_coeff i * y i) • x_sv i
 theorem svWeightVector_def (sv : Finset ι) (α_coeff y : ι → ℝ) (x_sv : ι → E) :
     svWeightVector sv α_coeff y x_sv = ∑ i ∈ sv, (α_coeff i * y i) • x_sv i := rfl
@@ -240,7 +241,7 @@ theorem svLinearDecisionFun_eq_sum_of_support {sv allSamples : Finset ι} (hsub 
 
 /-- The feature-space SVM decision function $f(x) = \langle w, \phi(x) \rangle + b$ associated with
 a non-linear feature embedding $\phi : \alpha \to H$. -/
-def featureDecisionFun (φ : α → H) (w : H) (b : ℝ) (x : α) : ℝ := ⟪w, φ x⟫_ℝ + b
+@[expose] def featureDecisionFun (φ : α → H) (w : H) (b : ℝ) (x : α) : ℝ := ⟪w, φ x⟫_ℝ + b
 
 @[simp, grind =]
 theorem featureDecisionFun_apply (φ : α → H) (w : H) (b : ℝ) (x : α) :
@@ -254,7 +255,7 @@ theorem featureDecisionFun_eq_linearDecisionFun_comp (φ : α → H) (w : H) (b 
 
 /-- The inner-product kernel $K(x, x') = \langle \phi(x), \phi(x') \rangle$ induced by a feature
 embedding $\phi : \alpha \to H$ into a real inner product space. -/
-def featureKernel (φ : α → H) (x x' : α) : ℝ := ⟪φ x, φ x'⟫_ℝ
+@[expose] def featureKernel (φ : α → H) (x x' : α) : ℝ := ⟪φ x, φ x'⟫_ℝ
 
 @[simp, grind =]
 theorem featureKernel_apply (φ : α → H) (x x' : α) : featureKernel φ x x' = ⟪φ x, φ x'⟫_ℝ := rfl
@@ -274,7 +275,7 @@ theorem featureKernel_self_nonneg (φ : α → H) (x : α) : 0 ≤ featureKernel
 
 /-- The kernelized SVM decision function
 $f(x) = \sum_{i \in SV} \alpha_i y_i K(x_i, x) + b$. -/
-def kernelDecisionFun (sv : Finset ι) (α_coeff y : ι → ℝ) (x_sv : ι → α)
+@[expose] def kernelDecisionFun (sv : Finset ι) (α_coeff y : ι → ℝ) (x_sv : ι → α)
     (K : α → α → ℝ) (b : ℝ) (x : α) : ℝ :=
   (∑ i ∈ sv, α_coeff i * y i * K (x_sv i) x) + b
 
@@ -311,7 +312,7 @@ theorem kernelDecisionFun_eq_sum_of_support {sv allSamples : Finset ι} (hsub : 
 /-- Soft-margin SVM multiplier constraints with soft-margin parameter $C > 0$:
 each support vector $i \in SV$ satisfies $0 < \alpha_i \le C$, and every non-support sample
 $i \notin SV$ satisfies $\alpha_i = 0$. -/
-def IsSoftMarginMultiplier (sv : Finset ι) (C : ℝ) (α_coeff : ι → ℝ) : Prop :=
+@[expose] def IsSoftMarginMultiplier (sv : Finset ι) (C : ℝ) (α_coeff : ι → ℝ) : Prop :=
   0 < C ∧ (∀ i ∈ sv, 0 < α_coeff i ∧ α_coeff i ≤ C) ∧ ∀ i ∉ sv, α_coeff i = 0
 
 theorem isSoftMarginMultiplier_iff (sv : Finset ι) (C : ℝ) (α_coeff : ι → ℝ) :
@@ -362,7 +363,7 @@ variable {α : Type*}
 /-- The $m \times m$ kernel matrix (Gram matrix) $K(i, j) = k(x_i, x_j)$ associated with a kernel
 function $k : \alpha \to \alpha \to \mathbb{R}$ and a finite sequence
 $x : \mathrm{Fin}\, m \to \alpha$. -/
-def kernelMatrix (k : α → α → ℝ) {m : ℕ} (x : Fin m → α) : Matrix (Fin m) (Fin m) ℝ :=
+@[expose] def kernelMatrix (k : α → α → ℝ) {m : ℕ} (x : Fin m → α) : Matrix (Fin m) (Fin m) ℝ :=
   Matrix.of fun i j ↦ k (x i) (x j)
 
 @[simp, grind =]
@@ -388,7 +389,7 @@ theorem isHermitian_kernelMatrix_of_symm {k : α → α → ℝ} {m : ℕ} {x : 
 /-- A function $k : \alpha \to \alpha \to \mathbb{R}$ is a Mercer kernel on a subset
 $S \subseteq \alpha$ if it is symmetric on $S$ and for every finite sequence
 $x_1, \dots, x_m \in S$ its kernel matrix $K(i, j) = k(x_i, x_j)$ is positive semidefinite. -/
-def IsMercerKernelOn (S : Set α) (k : α → α → ℝ) : Prop :=
+@[expose] def IsMercerKernelOn (S : Set α) (k : α → α → ℝ) : Prop :=
   (∀ x ∈ S, ∀ y ∈ S, k x y = k y x) ∧
     ∀ (m : ℕ) (x : Fin m → α), (∀ i, x i ∈ S) → (kernelMatrix k x).PosSemidef
 
@@ -399,7 +400,7 @@ theorem isMercerKernelOn_iff (S : Set α) (k : α → α → ℝ) :
 
 /-- A function $k : \alpha \to \alpha \to \mathbb{R}$ is a global Mercer kernel on $\alpha$ if it
 is symmetric everywhere and all of its finite kernel matrices are positive semidefinite. -/
-def IsMercerKernel (k : α → α → ℝ) : Prop :=
+@[expose] def IsMercerKernel (k : α → α → ℝ) : Prop :=
   (∀ x y, k x y = k y x) ∧ ∀ (m : ℕ) (x : Fin m → α), (kernelMatrix k x).PosSemidef
 
 theorem isMercerKernel_iff (k : α → α → ℝ) :
@@ -748,7 +749,7 @@ variable {α : Type*}
 
 /-- A conformal transformation of a kernel $k : \alpha \to \alpha \to \mathbb{R}$ by a factor
 $D : \alpha \to \mathbb{R}$ is given by $\tilde{k}(x, y) = D(x) D(y) k(x, y)$. -/
-def conformalKernel (D : α → ℝ) (k : α → α → ℝ) (x y : α) : ℝ := D x * D y * k x y
+@[expose] def conformalKernel (D : α → ℝ) (k : α → α → ℝ) (x y : α) : ℝ := D x * D y * k x y
 
 @[simp, grind =]
 theorem conformalKernel_apply (D : α → ℝ) (k : α → α → ℝ) (x y : α) :
@@ -786,7 +787,7 @@ theorem gaussianKernel_pos {E : Type*} [SeminormedAddCommGroup E] (γ : ℝ) (x 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The Linear kernel $k_L(x, y) = \langle x, y \rangle$ on a real inner product space. -/
-def linearKernel (x y : E) : ℝ := ⟪x, y⟫_ℝ
+@[expose] def linearKernel (x y : E) : ℝ := ⟪x, y⟫_ℝ
 
 @[simp, grind =]
 theorem linearKernel_apply (x y : E) : linearKernel x y = ⟪x, y⟫_ℝ := rfl
@@ -852,7 +853,7 @@ section GaussianCosineKernel
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Radial unit-norm projection $\phi(x) = \|x\|^{-1} x$. -/
-noncomputable def unitNormMap (x : E) : E := ‖x‖⁻¹ • x
+@[expose] noncomputable def unitNormMap (x : E) : E := ‖x‖⁻¹ • x
 
 @[simp, grind =]
 theorem unitNormMap_apply (x : E) : unitNormMap x = ‖x‖⁻¹ • x := rfl
@@ -867,7 +868,7 @@ theorem norm_unitNormMap {x : E} (hx : x ≠ 0) : ‖unitNormMap x‖ = 1 := by
 
 /-- The cosine similarity $k_{\mathrm{sim}}(x, y) = \frac{\langle x, y \rangle}{\|x\| \|y\|}$
 between two vectors in a real inner product space. -/
-noncomputable def cosineSimilarity (x y : E) : ℝ := ⟪x, y⟫_ℝ / (‖x‖ * ‖y‖)
+@[expose] noncomputable def cosineSimilarity (x y : E) : ℝ := ⟪x, y⟫_ℝ / (‖x‖ * ‖y‖)
 
 @[simp, grind =]
 theorem cosineSimilarity_apply (x y : E) : cosineSimilarity x y = ⟪x, y⟫_ℝ / (‖x‖ * ‖y‖) := rfl
@@ -876,7 +877,7 @@ theorem cosineSimilarity_def :
 
 /-- The cosine distance $k_{\mathrm{dist}}(x, y) = 1 - \frac{\langle x, y \rangle}{\|x\| \|y\|}$
 between two vectors in a real inner product space. -/
-noncomputable def cosineDistance (x y : E) : ℝ := 1 - ⟪x, y⟫_ℝ / (‖x‖ * ‖y‖)
+@[expose] noncomputable def cosineDistance (x y : E) : ℝ := 1 - ⟪x, y⟫_ℝ / (‖x‖ * ‖y‖)
 
 @[simp, grind =]
 theorem cosineDistance_apply (x y : E) : cosineDistance x y = 1 - ⟪x, y⟫_ℝ / (‖x‖ * ‖y‖) := rfl
@@ -972,7 +973,7 @@ theorem isMercerKernel_cosineSimilarity : IsMercerKernel (cosineSimilarity : E �
 /-- The Gaussian Cosine (GC) kernel
 $k_{GC}(x, y) = \exp\left(-\gamma \left(1 - \frac{\langle x, y \rangle}{\|x\| \|y\|}\right)\right)$
 with parameter $\gamma \in \mathbb{R}$. -/
-noncomputable def gaussianCosineKernel (γ : ℝ) (x y : E) : ℝ :=
+@[expose] noncomputable def gaussianCosineKernel (γ : ℝ) (x y : E) : ℝ :=
   Real.exp (-γ * (1 - ⟪x, y⟫_ℝ / (‖x‖ * ‖y‖)))
 
 @[simp, grind =]

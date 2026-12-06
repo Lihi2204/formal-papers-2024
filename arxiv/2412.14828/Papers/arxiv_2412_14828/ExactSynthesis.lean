@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 Proves Theorem 1 (`24` `SQiSW` gates for arbitrary 3-qubit gates, plus the strengthened `23`
 `SQiSW` + left-diagonal form of `main.tex:905`), Theorem 2 (the exact recursive upper bound
 `(139 / 192) * 4^n - 3 * 2^n + 5 / 3` `SQiSW` gates for arbitrary `n`-qubit gates with `n ≥ 3`),
-the Case-1 counterexample refuting the literal bound at `n = 2` (`main.tex:152`), and unconditional
+the counterexample refuting the literal bound at `n = 2` (`main.tex:152`), and unconditional
 non-degenerate witnesses for the core synthesis predicates.
 
 ## Main results
@@ -235,6 +235,7 @@ theorem theorem_1_three_qubit_sqisw_bound (U : Gate 3) : SynthesizableBySQiSW 3 
 
 /-- Exact natural-number upper bound with a left diagonal gate for `n = k + 3` qubits:
 `d(3) = 23`, `d(n + 1) = 4 * d(n) + 3 * 2^(n + 1) - 2`. -/
+@[nolint defsWithUnderscore]
 def sqiswDiagBound : ℕ → ℕ
   | 0 => 23
   | k + 1 => 4 * sqiswDiagBound k + 3 * 2 ^ (k + 4) - 2
@@ -245,6 +246,7 @@ theorem sqiswDiagBound_succ (k : ℕ) :
     sqiswDiagBound (k + 1) = 4 * sqiswDiagBound k + 3 * 2 ^ (k + 4) - 2 := by rfl
 
 /-- Exact natural-number `SQiSW` gate upper bound for `n = k + 3` qubits (`e(n) = d(n) + 1`). -/
+@[nolint defsWithUnderscore]
 def sqiswExactBound (k : ℕ) : ℕ := sqiswDiagBound k + 1
 
 theorem sqiswExactBound_eq (k : ℕ) : sqiswExactBound k = sqiswDiagBound k + 1 := by rfl
@@ -445,7 +447,7 @@ theorem theorem_2_n_qubit_sqisw_bound {n : ℕ} (hn : 3 ≤ n) (U : Gate n) :
   rw [sqiswDiagBound_closed_form m]
   ring
 
-/-! ### Case-1 counterexample refuting the literal Theorem 2 formula at `n = 2` (`main.tex:152`) -/
+/-! ### Counterexample refuting the literal Theorem 2 formula at `n = 2` (`main.tex:152`) -/
 
 /-- **Counterexample to the literal unguarded Theorem 2 bound at `n = 2` (`main.tex:152`)**:
 At `n = 2`, `(139 / 192) * 4^2 - 3 * 2^2 + 5 / 3 = 5 / 4 < 3`, whereas `swap : Gate 2` requires

@@ -18,7 +18,7 @@ The source preprint introduces Masked Matrix Multiplication (MMM), an algorithm 
 
 ## Module Structure
 
-All declarations live in `namespace Papers.arxiv_2402_14118` and are re-exported by `Papers/arxiv_2402_14118.lean`:
+All declarations live in `namespace Papers.arxiv_2402_14118` across the following modules:
 
 - **`Papers/arxiv_2402_14118/Defs.lean`** — Runtime masking (`maskMatrix`), entry and vector-slice sparsity counters (`nnzRow`, `nnzCol`, `nnz`, `vecSlice`, `vecNonZero`, `nnzVecRow`, `nnzVec`), pattern extraction into `Cslib.BitString` (`rowPattern`, `patternIndex`, `patternWeight`, `patternTableCard`), cost-instrumented folding (`foldlTimeM`), and the exact MMM vector-FMA count formula (`mmmFmaCount`).
 - **`Papers/arxiv_2402_14118/Background.lean`** — Simple dense triple-loop multiplication (`matrixMultiplySimpleM`, `fig:mat-simple`), cache-oblivious 4-quadrant / 8-call recursive multiplication (`recursiveMM`, `fig:mat-recursive`), `A`-masked row-skipping multiplication (`maskAMulM`, `fig:mask_A`), and vectorized dense / `A`-masked baselines (`denseVecMulM`, `maskAVecMulM`, `fig:vector_base`).

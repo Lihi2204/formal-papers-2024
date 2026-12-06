@@ -17,64 +17,39 @@ public import Papers.arxiv_2410_11470.AlmostCover
 public import Papers.arxiv_2410_11470.Defs
 public import Papers.arxiv_2410_11470.DynKCenter
 public import Papers.arxiv_2410_11470.DynKCenterCore
-public import Papers.arxiv_2410_11470.Sparsification
-public import Papers.arxiv_2410_11470.Sparsifier
-public import Papers.arxiv_2410_11470.SparsifierApprox
 public import Papers.arxiv_2410_11470.SparsifierCore
 public import Papers.arxiv_2410_11470.SparsifierMarkov
 import CslibFrontier.Probability.PMF.Event
 import Mathlib.Algebra.Order.Floor.Semiring
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2410_11470.Sparsification
+import Papers.arxiv_2410_11470.Sparsifier
+import Papers.arxiv_2410_11470.SparsifierApprox
 
 /-!
-# Buffered Sparsifier (`app:better rec`), Lazy-Updates Analysis, and Joint Witnesses
+# Buffered Sparsifier (`app:better rec`)
 
-This module formalizes Appendix C (`app:better rec`, "Improving the Recourse to $8+\epsilon$") of
-`arXiv:2410.11470`, together with non-degenerate joint non-vacuity witnesses for the headline
-theorems across the paper:
+This module formalizes the `BufferedSparsifier` construction and its approximation, recourse,
+and update-time analysis in Appendix C (`app:better rec`, "Improving the Recourse to $8+\epsilon$")
+of `arXiv:2410.11470` (building on `LazyUpdates.lean`):
 
-* **`lem:lazy-updates` (`main.tex` lines 840–843)**:
-  - `lazy_updates_internal_counterexample`: concrete 4-point star `Star4` (`K_{1,3}`) showing that
-    literal `Opt_{k+s}(V) ≤ Opt_k(V')` is false for internal centers (`S ⊆ V`);
-  - `lazy_updates_internal_two_mul`: tight internal-center repair `Opt_{k+s}(V) ≤ 2 * Opt_k(V')`;
-  - `lazy_updates_ambient`: exact ambient-center version `Opt_{k+s}^U(V) ≤ Opt_k^U(V')`;
-  - `lazy_updates_of_subset`: exact deletions-only version (`V' ⊆ V`).
-* **Buffered Sparsifier (`BufferedSparsifier`, Appendix C.1–C.2)**:
-  - `bufferedSparsifier_epoch_four_approx` and `bufferedSparsifier_multi_epoch_approx_whp` (Lemma
-    at `main.tex` line 845): exact `4`-approximation w.h.p. across all epochs using
-    `muCover_lazy_updates` (avoiding the factor-2 loss of internal-center `lem:lazy-updates`);
-  - `bufferedSparsifier_amortized_recourse_le` (Lemma at `main.tex` line 866): amortized recourse
-    `≤ 2 * R_A + 2 / (q - 1) ≤ 2 * R_A + ε` (`8 + ε` for `R_A = 4`, `16 + ε` instantiated with
-    `Dynk`'s proved `R_A = 8` together with `20`-approximation w.h.p. in
-    `bufferedSparsifier_dynKCenter_guarantee`).
-* **Ambient-Center Variant (`Remark`, Appendix C lines 881–892)**:
-  - `ambientLazyStep`, `ambientLazyStep_recourse_le_one`, and
-    `ambientBufferedSparsifier_amortized_recourse_le`: lazy recourse `≤ 1` per update, giving
-    amortized recourse `≤ R_A + 2 / (q - 1) ≤ R_A + ε` (`4 + ε` for `R_A = 4`, `8 + ε` with
-    `Dynk`);
-  - `ambient_dynKCenter_approx_of_witness` and `ambientBufferedSparsifier_dynKCenter_approx_whp`:
-    exact approximation bounds (`44`-approx on standard `Sparsifier` snapshot, `26`-approx on
-    unreplaced ambient snapshot), plus `ambient_blackbox_twenty_counterexample` showing why the
-    black-box constant `20` from `U ⊆ V` can be exceeded when `U ⊈ V`.
-* **Joint Non-Vacuity Witnesses**:
-  - Concrete non-degenerate instantiations on `ℝ` (`W₀ = {0, 2, 5, 9}`, `4` mixed insert/delete
-    updates, `k = 2`, `n = 5`, `dMin = 1`, `dMax = 14`) jointly witnessing all hypotheses of
-    `theorem_result1`, `corollary_guarantee_of_sparsifier`, `theorem_result2`, and
-    `bufferedSparsifier_dynKCenter_guarantee`.
+* `bufferedSparsifier_epoch_four_approx` and `bufferedSparsifier_multi_epoch_approx_whp` (Lemma C.2,
+  `main.tex` line 845): exact `4`-approximation w.h.p. across all epochs using
+  `muCover_lazy_updates` (avoiding the factor-2 loss of internal-center `lem:lazy-updates`);
+* `bufferedSparsifier_amortized_recourse_le` (Lemma C.3, `main.tex` line 866): amortized recourse
+  `≤ 2 * R_A + 2 / (q - 1) ≤ 2 * R_A + ε` (`8 + ε` for `R_A = 4`, `16 + ε` instantiated with
+  `Dynk`'s proved `R_A = 8`);
+* `bufferedSparsifier_dynKCenter_guarantee`: combined `20`-approximation w.h.p., `16 + ε`
+  expected amortized recourse, and `Õ((k / ε) log Δ)` expected amortized update time with `Dynk`.
 
 ## Main results
 
-* `lazy_updates_internal_counterexample`, `lazy_updates_internal_two_mul`,
-  `lazy_updates_ambient`, `lazy_updates_of_subset`
+* `bufferedParam_spec`, `bufferedParam_le`, `epoch_symmDiff_sum_le`
+* `buffered_dynKCenter_work_bound`
 * `bufferedSparsifier_epoch_four_approx`, `bufferedSparsifier_multi_epoch_approx_whp`
 * `bufferedSparsifier_amortized_recourse_le`, `bufferedSparsifier_dynKCenter_guarantee`
-* `ambientLazyStep_recourse_le_one`, `ambientBufferedSparsifier_amortized_recourse_le`,
-  `ambient_dynKCenter_approx_of_witness`, `ambient_blackbox_twenty_counterexample`
-* `headline_theorems_nonvacuous_witness`
 -/
 
 public section
@@ -83,260 +58,7 @@ namespace Papers.arxiv_2410_11470
 
 open scoped BigOperators ENNReal NNReal symmDiff
 
-/-! ### Section 1: `lem:lazy-updates` Disproof (`K_{1,3}`) and Sharp Repairs -/
-
-section LazyUpdatesAnalysis
-
-/-- The 4-point star metric space `K_{1,3}` with center `0` and leaves `1, 2, 3`, where
-`d(0, i) = 1` for `i ≠ 0` and `d(i, j) = 2` for distinct leaves `i, j ≠ 0`. -/
-@[ext]
-structure Star4 where
-  /-- Vertex index in `Fin 4` (`0` is the star center; `1, 2, 3` are leaves). -/
-  val : Fin 4
-  deriving DecidableEq, Fintype
-
-/-- Explicit star metric distance on `Star4`. -/
-def star4Dist (x y : Star4) : ℝ :=
-  if x = y then 0 else if x.val = 0 ∨ y.val = 0 then 1 else 2
-
-/-- Genuine `MetricSpace` structure on `Star4` (`K_{1,3}` shortest-path metric). -/
-instance instMetricSpaceStar4 : MetricSpace Star4 where
-  dist := star4Dist
-  dist_self x := by simp [star4Dist]
-  dist_comm x y := by
-    simp only [star4Dist]
-    by_cases h : x = y
-    · subst h; simp
-    · have h' : y ≠ x := Ne.symm h
-      simp [h, h', Or.comm]
-  dist_triangle x y z := by
-    by_cases h1 : x = y
-    · subst h1; simp [star4Dist]
-    · by_cases h2 : y = z
-      · subst h2; simp [star4Dist]
-      · by_cases h3 : x = z
-        · subst h3; simp only [star4Dist, h1, ↓reduceIte]; split_ifs <;> norm_num
-        · simp only [star4Dist, h1, h2, h3, ↓reduceIte]; split_ifs <;> norm_num
-  eq_of_dist_eq_zero {x y} h := by
-    simp only [star4Dist] at h
-    by_contra hne
-    simp only [hne, ↓reduceIte] at h
-    split_ifs at h <;> norm_num at h
-
-private theorem star4_nndist_eq (x y : Star4) :
-    (nndist x y : ℝ) = star4Dist x y := rfl
-
-/-- **Disproof of literal internal-center `lem:lazy-updates`** (`main.tex` lines 840–843): on the
-4-point star `K_{1,3}` (`Star4`), taking `V = {1, 2, 3}`, `V' = {0, 1, 2, 3}`, `k = 1`, `s = 1`
-gives `|V ∆ V'| = 1 ≤ s`, `Opt_1(V') = 1`, and `Opt_2(V) = 2 > Opt_1(V')`. -/
-theorem lazy_updates_internal_counterexample :
-    ∃ (V V' : Finset Star4),
-      (V ∆ V').card = 1 ∧
-      optKCenter 1 V' = 1 ∧
-      optKCenter 2 V = 2 ∧
-      ¬ (optKCenter (1 + 1) V ≤ optKCenter 1 V') := by
-  let p0 : Star4 := ⟨0⟩
-  let p1 : Star4 := ⟨1⟩
-  let p2 : Star4 := ⟨2⟩
-  let p3 : Star4 := ⟨3⟩
-  let V : Finset Star4 := {p1, p2, p3}
-  let V' : Finset Star4 := {p0, p1, p2, p3}
-  have h01 : p0 ≠ p1 := by decide
-  have h02 : p0 ≠ p2 := by decide
-  have h03 : p0 ≠ p3 := by decide
-  have h12 : p1 ≠ p2 := by decide
-  have h13 : p1 ≠ p3 := by decide
-  have h23 : p2 ≠ p3 := by decide
-  have hdiff : (V ∆ V').card = 1 := by
-    have heq : V ∆ V' = {p0} := by
-      ext z
-      simp only [V, V', Finset.mem_symmDiff, Finset.mem_insert, Finset.mem_singleton]
-      rcases z with ⟨i⟩
-      fin_cases i <;> simp [p0, p1, p2, p3]
-    rw [heq, Finset.card_singleton]
-  have hd_zero_le_one : ∀ x ∈ V', (nndist x p0 : ℝ≥0∞) ≤ 1 := by
-    intro x _
-    have hle : nndist x p0 ≤ 1 := by
-      rw [← NNReal.coe_le_coe, star4_nndist_eq, NNReal.coe_one]
-      by_cases hx : x = p0
-      · subst hx; simp [star4Dist]
-      · simp [star4Dist, hx, p0]
-    exact_mod_cast hle
-  have hopt1_le : optKCenter 1 V' ≤ 1 := by
-    refine (optKCenter_le_clusterCost (S := {p0}) ?_ (by simp)).trans ?_
-    · simp [V']
-    · rw [clusterCost_le_iff]
-      intro x hx
-      exact (pointDist_le_of_mem (Finset.mem_singleton_self p0)).trans (hd_zero_le_one x hx)
-  have hopt1_ge : (1 : ℝ≥0∞) ≤ optKCenter 1 V' := by
-    obtain ⟨S, _, hScard, hSeq⟩ := exists_optKCenter 1 V'
-    rw [← hSeq]
-    by_cases hS : S.Nonempty
-    · have hex : ∃ x ∈ V', x ∉ S := by
-        by_contra hall
-        push Not at hall
-        have hle := Finset.card_le_card hall
-        have hV'card : V'.card = 4 := by decide
-        omega
-      obtain ⟨x, hxV', hxS⟩ := hex
-      refine le_trans ?_ (pointDist_le_clusterCost hxV')
-      obtain ⟨c, hcS, hcd⟩ := exists_mem_eq_pointDist hS x
-      rw [← hcd]
-      have hne : x ≠ c := fun h => hxS (h ▸ hcS)
-      have hge : (1 : ℝ≥0) ≤ nndist x c := by
-        rw [← NNReal.coe_le_coe, star4_nndist_eq]
-        simp only [star4Dist, hne, ↓reduceIte, NNReal.coe_one]
-        split_ifs <;> norm_num
-      exact_mod_cast hge
-    · rw [Finset.not_nonempty_iff_eq_empty.1 hS, clusterCost_empty_left ⟨p0, by simp [V']⟩]
-      exact le_top
-  have hopt1 : optKCenter 1 V' = 1 := le_antisymm hopt1_le hopt1_ge
-  have hopt2_le : optKCenter 2 V ≤ 2 := by
-    refine (optKCenter_le_clusterCost (S := {p1, p2}) ?_ ?_).trans ?_
-    · intro z hz; simp only [V, Finset.mem_insert, Finset.mem_singleton] at hz ⊢; tauto
-    · simp [h12]
-    · rw [clusterCost_le_iff]
-      intro x _
-      have hle : nndist x p1 ≤ 2 := by
-        rw [← NNReal.coe_le_coe, star4_nndist_eq]
-        simp only [star4Dist, NNReal.coe_ofNat]
-        split_ifs <;> norm_num
-      exact (pointDist_le_of_mem (Finset.mem_insert_self p1 {p2})).trans (by exact_mod_cast hle)
-  have hopt2_ge : (2 : ℝ≥0∞) ≤ optKCenter 2 V := by
-    obtain ⟨S, hSV, hScard, hSeq⟩ := exists_optKCenter 2 V
-    rw [← hSeq]
-    by_cases hS : S.Nonempty
-    · have hex : ∃ x ∈ V, x ∉ S := by
-        by_contra hall
-        push Not at hall
-        have hle := Finset.card_le_card hall
-        have hVcard : V.card = 3 := by decide
-        omega
-      obtain ⟨x, hxV, hxS⟩ := hex
-      refine le_trans ?_ (pointDist_le_clusterCost hxV)
-      obtain ⟨c, hcS, hcd⟩ := exists_mem_eq_pointDist hS x
-      rw [← hcd]
-      have hne : x ≠ c := fun h => hxS (h ▸ hcS)
-      have hx0 : x.val ≠ 0 := by
-        simp only [V, Finset.mem_insert, Finset.mem_singleton] at hxV
-        rcases hxV with rfl | rfl | rfl <;> decide
-      have hc0 : c.val ≠ 0 := by
-        have hcV := hSV hcS
-        simp only [V, Finset.mem_insert, Finset.mem_singleton] at hcV
-        rcases hcV with rfl | rfl | rfl <;> decide
-      have hge : (2 : ℝ≥0) ≤ nndist x c := by
-        rw [← NNReal.coe_le_coe, star4_nndist_eq]
-        simp [star4Dist, hne, hx0, hc0]
-      exact_mod_cast hge
-    · rw [Finset.not_nonempty_iff_eq_empty.1 hS, clusterCost_empty_left ⟨p1, by simp [V]⟩]
-      exact le_top
-  have hopt2 : optKCenter 2 V = 2 := le_antisymm hopt2_le hopt2_ge
-  refine ⟨V, V', hdiff, hopt1, hopt2, ?_⟩
-  rw [show (1 + 1 : ℕ) = 2 from rfl, hopt2, hopt1]
-  norm_num
-
-/-- **Sharp internal-center repair of `lem:lazy-updates`**: for any metric space and `|W ∆ W'| ≤ s`,
-`Opt_{k+s}(W) ≤ 2 * Opt_k(W')` (tight on `Star4` above). -/
-theorem lazy_updates_internal_two_mul {V : Type*} [PseudoMetricSpace V] [DecidableEq V]
-    {W W' : Finset V} {k s : ℕ} (hdiff : (W ∆ W').card ≤ s) :
-    optKCenter (k + s) W ≤ 2 * optKCenter k W' := by
-  classical
-  by_cases htop : optKCenter k W' = ⊤
-  · rw [htop, ENNReal.mul_top (by norm_num : (2 : ℝ≥0∞) ≠ 0)]
-    exact le_top
-  · obtain ⟨S', _, hS'card, hS'eq⟩ := exists_optKCenter k W'
-    set r : ℝ≥0 := (optKCenter k W').toNNReal
-    have hr : (r : ℝ≥0∞) = optKCenter k W' := ENNReal.coe_toNNReal htop
-    have hcov' : ∀ x ∈ W', ∃ c ∈ S', nndist x c ≤ r := fun x hx =>
-      clusterCost_le_coe_iff.1 (hS'eq.trans hr.symm).le x hx
-    -- For each `c ∈ S'` whose radius-`r` ball meets `W ∩ W'`, pick one witness in `W ∩ W'`.
-    let ballOf : V → Finset V := fun c => (W ∩ W').filter fun x => nndist x c ≤ r
-    let activeS' : Finset V := S'.filter fun c => (ballOf c).Nonempty
-    let repOf : V → V := fun c =>
-      if h : (ballOf c).Nonempty then h.choose else c
-    let S₁ : Finset V := activeS'.image repOf
-    let S₂ : Finset V := W \ W'
-    let S : Finset V := S₁ ∪ S₂
-    have hS₁W : S₁ ⊆ W := by
-      intro u hu
-      obtain ⟨c, hc, rfl⟩ := Finset.mem_image.1 hu
-      have hne : (ballOf c).Nonempty := (Finset.mem_filter.1 hc).2
-      have hmem : repOf c ∈ ballOf c := by
-        simp only [repOf, hne, ↓reduceDIte]; exact hne.choose_spec
-      exact (Finset.mem_inter.1 (Finset.mem_filter.1 hmem).1).1
-    have hSW : S ⊆ W := Finset.union_subset hS₁W Finset.sdiff_subset
-    have hS₁card : S₁.card ≤ k :=
-      Finset.card_image_le.trans ((Finset.card_le_card (Finset.filter_subset _ _)).trans hS'card)
-    have hS₂card : S₂.card ≤ s := by
-      have hsub : W \ W' ⊆ W ∆ W' := fun x hx =>
-        Finset.mem_symmDiff.2 (Or.inl (Finset.mem_sdiff.1 hx))
-      exact (Finset.card_le_card hsub).trans hdiff
-    have hScard : S.card ≤ k + s :=
-      (Finset.card_union_le S₁ S₂).trans (Nat.add_le_add hS₁card hS₂card)
-    refine (optKCenter_le_clusterCost hSW hScard).trans ?_
-    have h2r : 2 * (r : ℝ≥0∞) = ((2 * r : ℝ≥0) : ℝ≥0∞) := by push_cast; rfl
-    rw [← hr, h2r, clusterCost_le_coe_iff]
-    intro x hxW
-    by_cases hxW' : x ∈ W'
-    · obtain ⟨c, hcS', hxc⟩ := hcov' x hxW'
-      have hxb : x ∈ ballOf c := Finset.mem_filter.2 ⟨Finset.mem_inter.2 ⟨hxW, hxW'⟩, hxc⟩
-      have hne : (ballOf c).Nonempty := ⟨x, hxb⟩
-      have hcAct : c ∈ activeS' := Finset.mem_filter.2 ⟨hcS', hne⟩
-      have hrep_in : repOf c ∈ S := Finset.mem_union_left S₂ (Finset.mem_image_of_mem repOf hcAct)
-      have hrep_ball : repOf c ∈ ballOf c := by
-        simp only [repOf, hne, ↓reduceDIte]; exact hne.choose_spec
-      have hrc : nndist (repOf c) c ≤ r := (Finset.mem_filter.1 hrep_ball).2
-      refine ⟨repOf c, hrep_in, (nndist_triangle x c (repOf c)).trans ?_⟩
-      rw [nndist_comm c (repOf c), two_mul]
-      exact add_le_add hxc hrc
-    · refine ⟨x, Finset.mem_union_right S₁ (Finset.mem_sdiff.2 ⟨hxW, hxW'⟩), ?_⟩
-      simp
-
-/-- **Exact ambient-center version of `lem:lazy-updates`**: when centers may be chosen from a
-ground metric space `U ⊇ W` and `|W ∆ W'| ≤ s`, `Opt_{k+s}^U(W) ≤ Opt_k^U(W')`. -/
-theorem lazy_updates_ambient {V : Type*} [PseudoMetricSpace V] [DecidableEq V]
-    {U W W' : Finset V} {k s : ℕ} (hWU : W ⊆ U) (hdiff : (W ∆ W').card ≤ s) :
-    optKCenterAmbient (k + s) U W ≤ optKCenterAmbient k U W' := by
-  classical
-  obtain ⟨S', hS'U, hS'card, hS'eq⟩ := exists_optKCenterAmbient k U W'
-  let S : Finset V := S' ∪ (W \ W')
-  have hSU : S ⊆ U := Finset.union_subset hS'U (Finset.sdiff_subset.trans hWU)
-  have hS2 : (W \ W').card ≤ s := by
-    have hsub : W \ W' ⊆ W ∆ W' := fun x hx =>
-      Finset.mem_symmDiff.2 (Or.inl (Finset.mem_sdiff.1 hx))
-    exact (Finset.card_le_card hsub).trans hdiff
-  have hScard : S.card ≤ k + s :=
-    (Finset.card_union_le S' (W \ W')).trans (Nat.add_le_add hS'card hS2)
-  refine (optKCenterAmbient_le_clusterCost hSU hScard).trans ?_
-  rw [← hS'eq, clusterCost_le_iff]
-  intro x hxW
-  by_cases hxW' : x ∈ W'
-  · exact (pointDist_anti Finset.subset_union_left x).trans (pointDist_le_clusterCost hxW')
-  · have hxS : x ∈ S := Finset.mem_union_right S' (Finset.mem_sdiff.2 ⟨hxW, hxW'⟩)
-    exact ((pointDist_le_of_mem hxS).trans (by simp)).trans bot_le
-
-/-- **Exact deletions-only version of `lem:lazy-updates`**: whenever `W' ⊆ W` and
-`|W \ W'| ≤ s`, `Opt_{k+s}(W) ≤ Opt_k(W')`. -/
-theorem lazy_updates_of_subset {V : Type*} [PseudoMetricSpace V] [DecidableEq V]
-    {W W' : Finset V} {k s : ℕ} (hsub : W' ⊆ W) (hdiff : (W \ W').card ≤ s) :
-    optKCenter (k + s) W ≤ optKCenter k W' := by
-  classical
-  obtain ⟨S', hS'W', hS'card, hS'eq⟩ := exists_optKCenter k W'
-  let S : Finset V := S' ∪ (W \ W')
-  have hSW : S ⊆ W := Finset.union_subset (hS'W'.trans hsub) Finset.sdiff_subset
-  have hScard : S.card ≤ k + s :=
-    (Finset.card_union_le S' (W \ W')).trans (Nat.add_le_add hS'card hdiff)
-  refine (optKCenter_le_clusterCost hSW hScard).trans ?_
-  rw [← hS'eq, clusterCost_le_iff]
-  intro x hxW
-  by_cases hxW' : x ∈ W'
-  · exact (pointDist_anti Finset.subset_union_left x).trans (pointDist_le_clusterCost hxW')
-  · have hxS : x ∈ S := Finset.mem_union_right S' (Finset.mem_sdiff.2 ⟨hxW, hxW'⟩)
-    exact ((pointDist_le_of_mem hxS).trans (by simp)).trans bot_le
-
-end LazyUpdatesAnalysis
-
-/-! ### Section 2: `BufferedSparsifier` Epoch Dynamics, 4-Approximation, and Amortized Recourse -/
+/-! ### `BufferedSparsifier` Epoch Dynamics, 4-Approximation, Recourse, and Update Time -/
 
 section BufferedSparsifierSection
 
@@ -365,6 +87,24 @@ theorem bufferedParam_spec {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
     have := (div_le_iff₀ hε0).1 (hceil.trans hq_ge_ceil)
     linarith
   linarith
+
+omit [MetricSpace V] [LinearOrder V] in
+/-- Upper bound on the integer scaling parameter `q = bufferedParam ε`: for `0 < ε ≤ 1`,
+`q ≤ 4 / ε + 1 ≤ 5 / ε` (so `q * k = O(k / ε)`). -/
+theorem bufferedParam_le {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    (bufferedParam ε : ℝ) ≤ 4 / ε + 1 ∧ (bufferedParam ε : ℝ) ≤ 5 / ε := by
+  set q := bufferedParam ε
+  have h4div : (4 : ℝ) ≤ 4 / ε := by rw [le_div_iff₀ hε0]; linarith
+  have hceil4 : 4 ≤ Nat.ceil (4 / ε) := by exact_mod_cast h4div.trans (Nat.le_ceil _)
+  have hq_eq : q = Nat.ceil (4 / ε) := max_eq_right (by omega)
+  have hlt : (q : ℝ) < 4 / ε + 1 := by
+    rw [hq_eq]
+    exact Nat.ceil_lt_add_one (by positivity)
+  have h1 : (1 : ℝ) ≤ 1 / ε := by rw [le_div_iff₀ hε0]; linarith
+  have h5 : (4 : ℝ) / ε + 1 ≤ 5 / ε := by
+    rw [show (5 : ℝ) / ε = 4 / ε + 1 / ε by ring]
+    linarith
+  exact ⟨hlt.le, hlt.le.trans h5⟩
 
 /-- Structural invariant preserved during a lazy epoch of `BufferedSparsifier` (without triggers).
 -/
@@ -490,7 +230,7 @@ noncomputable def bufferedApplyLazy (st : SparsifierState V) (ops : List (Dynami
 theorem bufferedLazyStep_layers_length (st : SparsifierState V) (upd : DynamicUpdate V) :
     (bufferedLazyStep st upd).layers.length = st.layers.length := by
   classical
-  cases upd <;> simp [bufferedLazyStep]
+  cases st; cases upd <;> simp [bufferedLazyStep]
 
 theorem bufferedLazyStep_layerU (st : SparsifierState V) (upd : DynamicUpdate V) (i : ℕ) :
     (bufferedLazyStep st upd).layerU i = applyUpdate (st.layerU i) upd := by
@@ -793,27 +533,7 @@ private theorem bufferedApplyLazy_spec (ops : List (DynamicUpdate V)) (st : Spar
         spaceAt (applyUpdate st.currV u) us us.length :=
       spaceAt_cons st.currV u us us.length
     have hstep1 : (st.currV ∆ (bufferedLazyStep st u).currV).card ≤ 1 := by
-      rw [hcv1]
-      cases u with
-      | insert x =>
-        have hsub : st.currV ∆ insert x st.currV ⊆ {x} := by
-          intro z hz
-          rcases Finset.mem_symmDiff.1 hz with ⟨h1, h2⟩ | ⟨h1, h2⟩
-          · exact absurd (Finset.mem_insert_of_mem h1) h2
-          · rcases Finset.mem_insert.1 h1 with rfl | h1'
-            · exact Finset.mem_singleton_self z
-            · exact absurd h1' h2
-        rw [applyUpdate_insert]
-        exact (Finset.card_le_card hsub).trans (by simp)
-      | delete x =>
-        have hsub : st.currV ∆ st.currV.erase x ⊆ {x} := by
-          intro z hz
-          rcases Finset.mem_symmDiff.1 hz with ⟨h1, h2⟩ | ⟨h1, h2⟩
-          · by_contra hzx
-            exact h2 (Finset.mem_erase.2 ⟨fun h => hzx (Finset.mem_singleton.2 h), h1⟩)
-          · exact absurd (Finset.mem_of_mem_erase h1) h2
-        rw [applyUpdate_delete]
-        exact (Finset.card_le_card hsub).trans (by simp)
+      rw [hcv1, card_symmDiff_applyUpdate hvu]
     have htri : (st.currV ∆ (bufferedApplyLazy st (u :: us)).currV).card ≤
         (st.currV ∆ (bufferedLazyStep st u).currV).card +
         ((bufferedLazyStep st u).currV ∆ (bufferedApplyLazy st (u :: us)).currV).card := by
@@ -839,6 +559,29 @@ private theorem bufferedApplyLazy_spec (ops : List (DynamicUpdate V)) (st : Spar
       have hC0 : ((bufferedLazyStep st u).layers[i]'hi1).oldC = (st.layers[i]).oldC := by
         classical cases u <;> simp [bufferedLazyStep]
       exact ⟨hS1.trans hS0, hC1.trans hC0⟩
+
+private theorem bufferedApplyLazy_outputU_card_le (ops : List (DynamicUpdate V))
+    (st : SparsifierState V) (hinv : BufferedEpochInv st) (hvalid : ValidUpdateSeq st.currV ops) :
+    (bufferedApplyLazy st ops).outputU.card ≤ st.outputU.card + 2 * ops.length := by
+  induction ops generalizing st with
+  | nil => simp [bufferedApplyLazy]
+  | cons u us ih =>
+    have hvu : ValidUpdate st.currV u := by
+      have h0 := hvalid.valid_at (t := 0) (by simp)
+      simpa [spaceAt_zero, List.getElem_cons_zero] using h0
+    have hinv1 := bufferedLazyStep_preserves_inv hinv hvu
+    have htail : ValidUpdateSeq (bufferedLazyStep st u).currV us :=
+      (bufferedLazyStep_currV st u) ▸ hvalid.tail
+    have hstep := bufferedLazyStep_recourse_le_two hinv u
+    have hsub : (bufferedLazyStep st u).outputU ⊆ st.outputU ∪
+        (st.outputU ∆ (bufferedLazyStep st u).outputU) := by
+      intro z hz; simp only [Finset.mem_union, Finset.mem_symmDiff]; tauto
+    have hcard1 : (bufferedLazyStep st u).outputU.card ≤ st.outputU.card + 2 :=
+      ((Finset.card_le_card hsub).trans (Finset.card_union_le _ _)).trans (by omega)
+    have hih := ih (bufferedLazyStep st u) hinv1 htail
+    change (bufferedApplyLazy (bufferedLazyStep st u) us).outputU.card ≤
+      st.outputU.card + 2 * (us.length + 1)
+    omega
 
 /-- **Lemma (Appendix C.2, `main.tex` line 845 — single-epoch deterministic core)**: starting from
 any valid, good `Sparsifier(q*k)` snapshot `st⁰` on `V⁰ = st⁰.currV`, after any valid sequence
@@ -1126,6 +869,165 @@ theorem card_reset_steps_le (T E : ℕ) :
     _ ≤ (Finset.range (T / E)).card := Finset.card_le_card (Finset.image_subset_iff.2 hmaps)
     _ = T / E := Finset.card_range _
 
+omit [MetricSpace V] in
+/-- Generic epoch symmetric-difference bound: if non-reset steps `(t + 1) % E ≠ 0` have output
+symmDiff `≤ r` and every state satisfies `outputU.card ≤ m_max`, then the total output symmDiff
+across `T` steps is at most `T * r + (T / E) * (2 * m_max)`. -/
+theorem epoch_symmDiff_sum_le (stateAt : ℕ → SparsifierState V) {T E r m_max : ℕ}
+    (hcard : ∀ t ≤ T, (stateAt t).outputU.card ≤ m_max)
+    (hstep : ∀ t < T, (t + 1) % E ≠ 0 →
+      ((stateAt t).outputU ∆ (stateAt (t + 1)).outputU).card ≤ r) :
+    ∑ t : Fin T, (((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card : ℝ) ≤
+      (T : ℝ) * (r : ℝ) + ((T / E : ℕ) : ℝ) * (2 * (m_max : ℝ)) := by
+  let resets : Finset (Fin T) := Finset.univ.filter fun t => (t.1 + 1) % E = 0
+  let nonresets : Finset (Fin T) := Finset.univ.filter fun t => (t.1 + 1) % E ≠ 0
+  have hpart : ∑ t : Fin T, (((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card : ℝ) =
+      (∑ t ∈ nonresets, (((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card : ℝ)) +
+      (∑ t ∈ resets, (((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card : ℝ)) := by
+    rw [add_comm]
+    exact (Finset.sum_filter_add_sum_filter_not Finset.univ
+      (fun t : Fin T => (t.1 + 1) % E = 0) _).symm
+  have hnr : ∑ t ∈ nonresets,
+        (((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card : ℝ) ≤
+      (T : ℝ) * (r : ℝ) := by
+    calc ∑ t ∈ nonresets, (((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card : ℝ)
+        ≤ ∑ _t ∈ nonresets, (r : ℝ) := Finset.sum_le_sum fun t ht => by
+          exact_mod_cast hstep t.1 t.2 (Finset.mem_filter.1 ht).2
+      _ = (nonresets.card : ℝ) * (r : ℝ) := by simp
+      _ ≤ (T : ℝ) * (r : ℝ) := by
+          refine mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _)
+          exact_mod_cast (Finset.card_le_card (Finset.filter_subset _ _)).trans (by simp)
+  have hres : ∑ t ∈ resets,
+        (((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card : ℝ) ≤
+      ((T / E : ℕ) : ℝ) * (2 * (m_max : ℝ)) := by
+    have hterm : ∀ t ∈ resets,
+        (((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card : ℝ) ≤ 2 * (m_max : ℝ) := by
+      intro t _
+      have hsub : (stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU ⊆
+          (stateAt t.1).outputU ∪ (stateAt (t.1 + 1)).outputU := by
+        intro z hz; simp only [Finset.mem_symmDiff, Finset.mem_union] at hz ⊢; tauto
+      have hc1 := hcard t.1 (le_of_lt t.2)
+      have hc2 := hcard (t.1 + 1) t.2
+      have hle : ((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card ≤ 2 * m_max :=
+        ((Finset.card_le_card hsub).trans (Finset.card_union_le _ _)).trans (by omega)
+      exact_mod_cast hle
+    calc ∑ t ∈ resets, (((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card : ℝ)
+        ≤ ∑ _t ∈ resets, (2 * (m_max : ℝ)) := Finset.sum_le_sum hterm
+      _ = (resets.card : ℝ) * (2 * (m_max : ℝ)) := by simp
+      _ ≤ ((T / E : ℕ) : ℝ) * (2 * (m_max : ℝ)) :=
+          mul_le_mul_of_nonneg_right (by exact_mod_cast card_reset_steps_le T E) (by positivity)
+  linarith
+
+/-- Combined expected amortized update-time bound for a buffered sparsifier (`stateAt`) paired
+with `Dynk`: sums background `Sparsifier(q * k)` work, lazy-epoch work, and `Dynk` expected step
+work across `T = σ.length` updates. -/
+theorem buffered_dynKCenter_work_bound (stateAt : ℕ → SparsifierState V)
+    {W₀ : Finset V} {σ : List (DynamicUpdate V)} (dMin dMax : ℝ≥0)
+    {q k M n E L_buf r c_const m_max : ℕ}
+    (hqk : 1 ≤ q * k)
+    (hn : ∀ t ≤ σ.length, (spaceAt W₀ σ t).card ≤ n)
+    {tr : SparsifierTrace V} (htv : TraceValid (q * k) M W₀ σ tr)
+    (hL_bound : ∀ t < σ.length, (stateAt t).layers.length ≤ L_buf)
+    (hsub : ∀ t ≤ σ.length, (stateAt t).outputU ⊆ updateUniverse W₀ σ)
+    (hcard : ∀ t ≤ σ.length, (stateAt t).outputU.card ≤ m_max)
+    (hstep : ∀ t < σ.length, (t + 1) % E ≠ 0 →
+      ((stateAt t).outputU ∆ (stateAt (t + 1)).outputU).card ≤ r)
+    (h2m : 2 * (m_max : ℝ) ≤ (6 * (L_buf : ℝ) + (c_const : ℝ)) * (E : ℝ)) :
+    let U_univ := updateUniverse W₀ σ
+    let τ := tauOfBounds dMin dMax
+    ∑ t : Fin σ.length,
+      (((tr.steps[t.1]'(by rw [htv.steps_len]; exact t.2)).totalWork : ℝ) +
+       ((stateAt t.1).lazyWork : ℝ) +
+       avgPermTuple U_univ τ (fun π =>
+         ((dynKCenterStepWork dMin π (stateAt t.1).outputU (stateAt (t.1 + 1)).outputU
+           m_max : ℕ) : ℝ))) ≤
+      (σ.length : ℝ) *
+        ((2 + 16 * (M : ℝ) * (2 * ((q * k : ℕ) : ℝ) + 1)) *
+          (16 * Real.log (max 1 ((n : ℝ) / ((q * k : ℕ) : ℝ))) + 1) +
+         2 * ((L_buf : ℝ) + 1) +
+         (6 * (L_buf : ℝ) + ((c_const : ℝ) + (r : ℝ))) * (9 * ((m_max : ℝ) + 1) * (τ : ℝ))) := by
+  set U_univ := updateUniverse W₀ σ
+  set τ := tauOfBounds dMin dMax
+  have hwork_S := sparsifier_amortized_work_le hqk htv hn
+  have hlazy_sum : ∑ t : Fin σ.length, ((stateAt t.1).lazyWork : ℝ) ≤
+      (σ.length : ℝ) * (2 * ((L_buf : ℝ) + 1)) := by
+    calc ∑ t : Fin σ.length, ((stateAt t.1).lazyWork : ℝ)
+        ≤ ∑ _t : Fin σ.length, (2 * ((L_buf : ℝ) + 1)) := by
+          refine Finset.sum_le_sum fun t _ => ?_
+          have hL := hL_bound t.1 t.2
+          rw [SparsifierState.lazyWork_eq]
+          push_cast
+          linarith [show ((stateAt t.1).layers.length : ℝ) ≤ (L_buf : ℝ) from by exact_mod_cast hL]
+      _ = (σ.length : ℝ) * (2 * ((L_buf : ℝ) + 1)) := by simp
+  have hsym_sum : ∑ t : Fin σ.length,
+      (((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card : ℝ) ≤
+      (σ.length : ℝ) * (6 * (L_buf : ℝ) + ((c_const : ℝ) + (r : ℝ))) := by
+    have hes := epoch_symmDiff_sum_le stateAt hcard hstep
+    have hdiv : ((σ.length / E : ℕ) : ℝ) * (E : ℝ) ≤ (σ.length : ℝ) := by
+      exact_mod_cast Nat.div_mul_le_self σ.length E
+    have hdiv_nn : (0 : ℝ) ≤ ((σ.length / E : ℕ) : ℝ) := Nat.cast_nonneg _
+    have hL6_nn : (0 : ℝ) ≤ 6 * (L_buf : ℝ) + (c_const : ℝ) := by positivity
+    nlinarith
+  have hdyn_sum : ∑ t : Fin σ.length,
+      avgPermTuple U_univ τ (fun π =>
+        ((dynKCenterStepWork dMin π
+            (stateAt t.1).outputU (stateAt (t.1 + 1)).outputU m_max : ℕ) : ℝ)) ≤
+      (σ.length : ℝ) *
+        ((6 * (L_buf : ℝ) + ((c_const : ℝ) + (r : ℝ))) * (9 * ((m_max : ℝ) + 1) * (τ : ℝ))) := by
+    calc ∑ t : Fin σ.length,
+          avgPermTuple U_univ τ (fun π =>
+            ((dynKCenterStepWork dMin π
+                (stateAt t.1).outputU (stateAt (t.1 + 1)).outputU m_max : ℕ) : ℝ))
+        ≤ ∑ t : Fin σ.length,
+            9 * ((m_max : ℝ) + 1) * (τ : ℝ) *
+              (((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card : ℝ) := by
+          refine Finset.sum_le_sum fun t _ => ?_
+          exact dynKCenterStepWork_expected_le dMin
+            (hsub t.1 (le_of_lt t.2)) (hsub (t.1 + 1) t.2)
+            (hcard t.1 (le_of_lt t.2)) (hcard (t.1 + 1) t.2)
+      _ = (9 * ((m_max : ℝ) + 1) * (τ : ℝ)) *
+            ∑ t : Fin σ.length,
+              (((stateAt t.1).outputU ∆ (stateAt (t.1 + 1)).outputU).card : ℝ) := by
+          rw [Finset.mul_sum]
+      _ ≤ (9 * ((m_max : ℝ) + 1) * (τ : ℝ)) *
+            ((σ.length : ℝ) * (6 * (L_buf : ℝ) + ((c_const : ℝ) + (r : ℝ)))) :=
+          mul_le_mul_of_nonneg_left hsym_sum (by positivity)
+      _ = (σ.length : ℝ) *
+            ((6 * (L_buf : ℝ) + ((c_const : ℝ) + (r : ℝ))) *
+             (9 * ((m_max : ℝ) + 1) * (τ : ℝ))) := by ring
+  have hsplit : ∑ t : Fin σ.length,
+      (((tr.steps[t.1]'(by rw [htv.steps_len]; exact t.2)).totalWork : ℝ) +
+       ((stateAt t.1).lazyWork : ℝ) +
+       avgPermTuple U_univ τ (fun π =>
+         ((dynKCenterStepWork dMin π
+             (stateAt t.1).outputU (stateAt (t.1 + 1)).outputU m_max : ℕ) : ℝ))) =
+      (∑ t : Fin σ.length,
+        ((tr.steps[t.1]'(by rw [htv.steps_len]; exact t.2)).totalWork : ℝ)) +
+      (∑ t : Fin σ.length, ((stateAt t.1).lazyWork : ℝ)) +
+      (∑ t : Fin σ.length, avgPermTuple U_univ τ (fun π =>
+        ((dynKCenterStepWork dMin π
+            (stateAt t.1).outputU (stateAt (t.1 + 1)).outputU m_max : ℕ) : ℝ))) := by
+    simp only [Finset.sum_add_distrib]
+  dsimp only
+  rw [hsplit]
+  calc (∑ t : Fin σ.length,
+          ((tr.steps[t.1]'(by rw [htv.steps_len]; exact t.2)).totalWork : ℝ)) +
+        (∑ t : Fin σ.length, ((stateAt t.1).lazyWork : ℝ)) +
+        (∑ t : Fin σ.length, avgPermTuple U_univ τ (fun π =>
+          ((dynKCenterStepWork dMin π
+              (stateAt t.1).outputU (stateAt (t.1 + 1)).outputU m_max : ℕ) : ℝ)))
+      ≤ (σ.length : ℝ) * ((2 + 16 * (M : ℝ) * (2 * ((q * k : ℕ) : ℝ) + 1)) *
+            (16 * Real.log (max 1 ((n : ℝ) / ((q * k : ℕ) : ℝ))) + 1)) +
+          (σ.length : ℝ) * (2 * ((L_buf : ℝ) + 1)) +
+          (σ.length : ℝ) * ((6 * (L_buf : ℝ) + ((c_const : ℝ) + (r : ℝ))) *
+            (9 * ((m_max : ℝ) + 1) * (τ : ℝ))) := by linarith
+    _ = (σ.length : ℝ) *
+          ((2 + 16 * (M : ℝ) * (2 * ((q * k : ℕ) : ℝ) + 1)) *
+            (16 * Real.log (max 1 ((n : ℝ) / ((q * k : ℕ) : ℝ))) + 1) +
+           2 * ((L_buf : ℝ) + 1) +
+           (6 * (L_buf : ℝ) + ((c_const : ℝ) + (r : ℝ))) *
+             (9 * ((m_max : ℝ) + 1) * (τ : ℝ))) := by ring
+
 /-- **Lemma (Appendix C.2, `main.tex` line 866 — general amortized recourse bound)**: composing
 `BufferedSparsifier` (`E = (q - 1) * k`) with any dynamic `k`-center algorithm whose expected
 recourse between active subsets `A, B` satisfies `expRec A B ≤ R_A * |A ∆ B|` and `expRec A B ≤ 2k`
@@ -1233,12 +1135,15 @@ theorem bufferedSparsifier_amortized_recourse_le {q k M : ℕ} (hq : 2 ≤ q) (h
   linarith
 
 /-- **Appendix C combined guarantee with `Dynk`**: for any `0 < ε ≤ 1`, letting
-`q = bufferedParam ε` (`q ≥ 4`, `2 / (q - 1) ≤ ε`) and epoch length `E = (q - 1) * k`, composing
-`BufferedSparsifier` (backed by `runSparsifierPMF (q * k) M hM W₀ σ`) with `Dynk` achieves:
+`q = bufferedParam ε` (`4 ≤ q ≤ 5 / ε`, `2 / (q - 1) ≤ ε`) and epoch length `E = (q - 1) * k`,
+composing `BufferedSparsifier` (backed by `runSparsifierPMF (q * k) M hM W₀ σ`) with `Dynk`
+achieves:
 1. **`20`-approximation w.h.p.** across all `T + 1` steps and all permutation tuples
    simultaneously (failure probability `≤ (T + 1) * natLog43 (q * k) n * (1 - p₀)^M`);
 2. **Expected amortized recourse at most `16 + ε`** on every sparsifier trace in the support
-   (and `8 + ε` under the general `bufferedSparsifier_amortized_recourse_le` with `R_A = 4`). -/
+   (and `8 + ε` under the general `bufferedSparsifier_amortized_recourse_le` with `R_A = 4`);
+3. **Expected amortized update time `Õ((k / ε) log Δ)`** (explicitly `O((k / ε) * (M * log(n/k) +
+   log²(n/k) * log Δ))`, hence `O((k / ε) log² n log Δ)` when `M = Θ(log n)`) on every trace. -/
 theorem bufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V} {σ : List (DynamicUpdate V)}
     (hvalid : ValidUpdateSeq W₀ σ) {dMin dMax : ℝ≥0}
     (hb : HasBoundedDistances (updateUniverse W₀ σ) dMin dMax)
@@ -1249,6 +1154,8 @@ theorem bufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V} {σ : List (Dy
     let E := (q - 1) * k
     let U_univ := updateUniverse W₀ σ
     let τ := tauOfBounds dMin dMax
+    let L_buf := Nat.floor (16 * Real.log (max 1 ((n : ℝ) / ((q * k : ℕ) : ℝ))))
+    let m_buf := 2 * (q * k) * L_buf + 39 * (q * k) + 2 * E
     -- (1) 20-approximation simultaneously across all steps w.h.p.
     ((runSparsifierPMF (q * k) M hM W₀ σ).toOuterMeasure
       {tr | ¬ (∀ t ≤ σ.length, ∀ π : Fin τ → List V, IsPermTuple U_univ π →
@@ -1256,26 +1163,47 @@ theorem bufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V} {σ : List (Dy
         S ⊆ spaceAt W₀ σ t ∧ S.card ≤ k ∧
         clusterCost S (spaceAt W₀ σ t) ≤ 20 * optKCenter k (spaceAt W₀ σ t))}).toReal ≤
       (((σ.length + 1) * natLog43 (q * k) n : ℕ) : ℝ) * (1 - almostCoverSuccessProb) ^ M ∧
-    -- (2) Expected amortized recourse ≤ 16 + ε on every sparsifier trace in the support.
-    (∀ tr ∈ (runSparsifierPMF (q * k) M hM W₀ σ).support,
-      ∑ t : Fin σ.length,
+    -- (2) Expected amortized recourse ≤ 16 + ε and (3) expected amortized update time
+    -- Õ((k/ε) log Δ) on every sparsifier trace in the support.
+    (∀ tr (htr : tr ∈ (runSparsifierPMF (q * k) M hM W₀ σ).support),
+      (∑ t : Fin σ.length,
         avgPermTuple U_univ τ (fun π =>
           ((dynKCenterOutput dMin k π (bufferedSparsifierState E tr σ t.1).outputU ∆
             dynKCenterOutput dMin k π (bufferedSparsifierState E tr σ (t.1 + 1)).outputU).card :
-              ℝ)) ≤
-        (16 + ε) * (σ.length : ℝ)) := by
+              ℝ))) ≤
+        (16 + ε) * (σ.length : ℝ) ∧
+      (∑ t : Fin σ.length,
+        (((tr.steps[t.1]'(by
+          have hq1 : 1 ≤ q * k := Nat.mul_pos (lt_of_lt_of_le (by decide) (le_max_left 2 _)) hk
+          have htv := runSparsifierPMF_traceValid hq1 hM hvalid htr
+          rw [htv.steps_len]; exact t.2)).totalWork : ℝ) +
+         ((bufferedSparsifierState E tr σ t.1).lazyWork : ℝ) +
+         avgPermTuple U_univ τ (fun π =>
+          ((dynKCenterStepWork dMin π
+              (bufferedSparsifierState E tr σ t.1).outputU
+              (bufferedSparsifierState E tr σ (t.1 + 1)).outputU m_buf : ℕ) : ℝ)))) ≤
+        (σ.length : ℝ) *
+          ((2 + 16 * (M : ℝ) * (2 * ((q * k : ℕ) : ℝ) + 1)) *
+            (16 * Real.log (max 1 ((n : ℝ) / ((q * k : ℕ) : ℝ))) + 1) +
+           2 * ((L_buf : ℝ) + 1) +
+           (6 * (L_buf : ℝ) + 110) * (9 * ((m_buf : ℝ) + 1) * (τ : ℝ)))) := by
   set q := bufferedParam ε
   set E := (q - 1) * k
   set U_univ := updateUniverse W₀ σ
   set τ := tauOfBounds dMin dMax
+  set L_buf := Nat.floor (16 * Real.log (max 1 ((n : ℝ) / ((q * k : ℕ) : ℝ))))
+  set m_buf := 2 * (q * k) * L_buf + 39 * (q * k) + 2 * E
   obtain ⟨hq4, hqε⟩ := bufferedParam_spec hε0 hε1
   have hq2 : 2 ≤ q := by omega
   have hqk : 1 ≤ q * k := Nat.mul_pos (by omega) hk
+  have hE : 0 < E := Nat.mul_pos (by omega) hk
   have hτ : 1 ≤ τ := le_trans (by norm_num : 1 ≤ 2) (two_le_tauOfBounds dMin dMax)
   have htop : dMax ≤ levelLambda dMin τ := dMax_le_levelLambda_tauOfBounds hb.dMin_pos
-  have hbuf_sub_U : ∀ {tr : SparsifierTrace V},
+  have hbuf_inv : ∀ {tr : SparsifierTrace V},
       TraceValid (q * k) M W₀ σ tr → ∀ t ≤ σ.length,
-        (bufferedSparsifierState E tr σ t).outputU ⊆ spaceAt W₀ σ t := by
+        (bufferedSparsifierState E tr σ t).outputU ⊆ spaceAt W₀ σ t ∧
+        (bufferedSparsifierState E tr σ t).layers.length ≤ L_buf ∧
+        (bufferedSparsifierState E tr σ t).outputU.card ≤ m_buf := by
     intro tr htv t ht
     set b := (t / E) * E
     have hb_le : b ≤ t := Nat.div_mul_le_self t E
@@ -1283,7 +1211,7 @@ theorem bufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V} {σ : List (Dy
     obtain ⟨hv_b, hcv_b⟩ := htv.stateAt_valid_and_currV b hb_len
     have hvalid_sub : ValidUpdateSeq (tr.stateAt b).currV ((σ.drop b).take (t - b)) := by
       rw [hcv_b]; exact validUpdateSeq_drop_take hvalid (by omega)
-    obtain ⟨hcv_t, hinv_t, _, _, _⟩ :=
+    obtain ⟨hcv_t, hinv_t, _, hlen_t, _⟩ :=
       bufferedApplyLazy_spec ((σ.drop b).take (t - b)) (tr.stateAt b)
         (bufferedEpochInv_of_valid hv_b) hvalid_sub
     have htake_len : ((σ.drop b).take (t - b)).length = t - b := by simp; omega
@@ -1291,7 +1219,35 @@ theorem bufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V} {σ : List (Dy
         ((σ.drop b).take (t - b)).length = spaceAt W₀ σ t := by
       rw [hcv_b, htake_len, spaceAt_drop_take W₀ σ (by omega)]
       congr 1; omega
-    exact (hV'_eq ▸ hcv_t) ▸ hinv_t.outputU_subset
+    have hsub : (bufferedSparsifierState E tr σ t).outputU ⊆ spaceAt W₀ σ t :=
+      (hV'_eq ▸ hcv_t) ▸ hinv_t.outputU_subset
+    have hsz := sparsifier_size_guarantee hqk hv_b
+    have hqk_pos : (0 : ℝ) < ((q * k : ℕ) : ℝ) := Nat.cast_pos.2 hqk
+    have hcard_b : (((tr.stateAt b).currV.card : ℝ) / ((q * k : ℕ) : ℝ)) ≤
+        ((n : ℝ) / ((q * k : ℕ) : ℝ)) := by
+      apply div_le_div_of_nonneg_right _ hqk_pos.le
+      rw [hcv_b]; exact_mod_cast hn b hb_len
+    have hlog_le : ((tr.stateAt b).layers.length : ℝ) ≤
+        16 * Real.log (max 1 ((n : ℝ) / ((q * k : ℕ) : ℝ))) :=
+      hsz.2.1.trans (mul_le_mul_of_nonneg_left
+        (Real.log_le_log (by positivity) (max_le_max_left 1 hcard_b)) (by norm_num))
+    have hL_le : (tr.stateAt b).layers.length ≤ L_buf := Nat.le_floor hlog_le
+    have hcard_lazy := bufferedApplyLazy_outputU_card_le ((σ.drop b).take (t - b)) (tr.stateAt b)
+      (bufferedEpochInv_of_valid hv_b) hvalid_sub
+    have hrem_lt : t - b < E := by
+      have h1 := Nat.div_add_mod t E
+      have h2 := Nat.mod_lt t hE
+      have hb_eq : b = E * (t / E) := mul_comm _ _
+      omega
+    have htake_le : ((σ.drop b).take (t - b)).length ≤ t - b := List.length_take_le _ _
+    have hcard_m : (bufferedSparsifierState E tr σ t).outputU.card ≤ m_buf := by
+      dsimp only [bufferedSparsifierState, m_buf]
+      have h1 : (tr.stateAt b).outputU.card ≤ 2 * (q * k) * L_buf + 39 * (q * k) :=
+        hsz.2.2.trans (Nat.add_le_add_right (Nat.mul_le_mul_left _ hL_le) _)
+      change (bufferedApplyLazy (tr.stateAt b) ((σ.drop b).take (t - b))).outputU.card ≤
+        2 * (q * k) * L_buf + 39 * (q * k) + 2 * E
+      omega
+    exact ⟨hsub, hlen_t ▸ hL_le, hcard_m⟩
   refine ⟨?_, fun tr htr => ?_⟩
   · -- Part 1: 20-approximation w.h.p. via `black_box_sparsification_approx` (`4 + 2 * 8 = 20`).
     let E20 : Set (SparsifierTrace V) :=
@@ -1339,7 +1295,7 @@ theorem bufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V} {σ : List (Dy
         · rw [Set.indicator_of_notMem htrE, mul_zero]; exact bot_le
     exact (ENNReal.toReal_mono (Cslib.Probability.PMF.toOuterMeasure_ne_top _ _) hle).trans
       (bufferedSparsifier_multi_epoch_approx_whp hq2 hk hM hvalid hn)
-  · -- Part 2: Amortized expected recourse ≤ (16 + 2 / (q - 1)) * T ≤ (16 + ε) * T.
+  · -- Parts 2 & 3: amortized expected recourse and expected amortized update time on `tr`.
     have htv := runSparsifierPMF_traceValid hqk hM hvalid htr
     let expRec : Finset V → Finset V → ℝ := fun A B =>
       avgPermTuple U_univ τ (fun π =>
@@ -1350,42 +1306,35 @@ theorem bufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V} {σ : List (Dy
       have h1 := dynKCenterOutput_batch_recourse_le (A := A ∩ U_univ) (B := B ∩ U_univ)
         Finset.inter_subset_right Finset.inter_subset_right hb hτ hk htop
       have hsub : (A ∩ U_univ) ∆ (B ∩ U_univ) ⊆ A ∆ B := by
-        intro z hz
-        simp only [Finset.mem_symmDiff, Finset.mem_inter] at hz ⊢
-        tauto
-      have hcard : (((A ∩ U_univ) ∆ (B ∩ U_univ)).card : ℝ) ≤ ((A ∆ B).card : ℝ) := by
-        exact_mod_cast Finset.card_le_card hsub
-      exact h1.trans (by linarith)
+        intro z hz; simp only [Finset.mem_symmDiff, Finset.mem_inter] at hz ⊢; tauto
+      exact h1.trans (by
+        have : (((A ∩ U_univ) ∆ (B ∩ U_univ)).card : ℝ) ≤ ((A ∆ B).card : ℝ) :=
+          by exact_mod_cast Finset.card_le_card hsub
+        linarith)
     have hreset_rec : ∀ A B : Finset V, expRec A B ≤ 2 * (k : ℝ) := by
       intro A B
+      have hbd : ∀ S : Finset V, HasBoundedDistances (S ∩ U_univ) dMin dMax := fun S =>
+        ⟨hb.dMin_pos, hb.dMin_le_dMax,
+         fun x hx y hy =>
+           hb.dMin_le x (Finset.inter_subset_right hx) y (Finset.inter_subset_right hy),
+         fun x hx y hy =>
+           hb.le_dMax x (Finset.inter_subset_right hx) y (Finset.inter_subset_right hy)⟩
       have hpoint : ∀ π : Fin τ → List V, IsPermTuple U_univ π →
           ((dynKCenterOutput dMin k π (A ∩ U_univ) ∆
             dynKCenterOutput dMin k π (B ∩ U_univ)).card : ℝ) ≤ 2 * (k : ℝ) := by
         intro π _
-        have hbA : HasBoundedDistances (A ∩ U_univ) dMin dMax :=
-          ⟨hb.dMin_pos, hb.dMin_le_dMax,
-           fun x hx y hy hne =>
-             hb.dMin_le x (Finset.inter_subset_right hx) y (Finset.inter_subset_right hy) hne,
-           fun x hx y hy =>
-             hb.le_dMax x (Finset.inter_subset_right hx) y (Finset.inter_subset_right hy)⟩
-        have hbB : HasBoundedDistances (B ∩ U_univ) dMin dMax :=
-          ⟨hb.dMin_pos, hb.dMin_le_dMax,
-           fun x hx y hy hne =>
-             hb.dMin_le x (Finset.inter_subset_right hx) y (Finset.inter_subset_right hy) hne,
-           fun x hx y hy =>
-             hb.le_dMax x (Finset.inter_subset_right hx) y (Finset.inter_subset_right hy)⟩
         have hcA := dynKCenterOutput_card_le dMin k π (A ∩ U_univ)
-          ((card_dynMISLevel_top_le_one hbA hτ htop π).trans hk)
+          ((card_dynMISLevel_top_le_one (hbd A) hτ htop π).trans hk)
         have hcB := dynKCenterOutput_card_le dMin k π (B ∩ U_univ)
-          ((card_dynMISLevel_top_le_one hbB hτ htop π).trans hk)
+          ((card_dynMISLevel_top_le_one (hbd B) hτ htop π).trans hk)
         have hsub : dynKCenterOutput dMin k π (A ∩ U_univ) ∆
             dynKCenterOutput dMin k π (B ∩ U_univ) ⊆
             dynKCenterOutput dMin k π (A ∩ U_univ) ∪
             dynKCenterOutput dMin k π (B ∩ U_univ) := by
           intro z hz; simp only [Finset.mem_symmDiff, Finset.mem_union] at hz ⊢; tauto
-        have hle := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
         have hle2 : (dynKCenterOutput dMin k π (A ∩ U_univ) ∆
-            dynKCenterOutput dMin k π (B ∩ U_univ)).card ≤ 2 * k := by omega
+            dynKCenterOutput dMin k π (B ∩ U_univ)).card ≤ 2 * k :=
+          ((Finset.card_le_card hsub).trans (Finset.card_union_le _ _)).trans (by omega)
         exact_mod_cast hle2
       exact (avgPermTuple_mono hpoint).trans (by rw [avgPermTuple_const])
     have hmain := bufferedSparsifier_amortized_recourse_le hq2 hk hvalid htv expRec 8 (by norm_num)
@@ -1402,19 +1351,49 @@ theorem bufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V} {σ : List (Dy
       have hA : (bufferedSparsifierState E tr σ t.1).outputU ∩ U_univ =
           (bufferedSparsifierState E tr σ t.1).outputU :=
         Finset.inter_eq_left.2
-          ((hbuf_sub_U htv t.1 (le_of_lt t.2)).trans (subset_updateUniverse_of_step W₀ σ t.1))
+          ((hbuf_inv htv t.1 (le_of_lt t.2)).1.trans (subset_updateUniverse_of_step W₀ σ t.1))
       have hB : (bufferedSparsifierState E tr σ (t.1 + 1)).outputU ∩ U_univ =
           (bufferedSparsifierState E tr σ (t.1 + 1)).outputU :=
         Finset.inter_eq_left.2
-          ((hbuf_sub_U htv (t.1 + 1) t.2).trans (subset_updateUniverse_of_step W₀ σ (t.1 + 1)))
+          ((hbuf_inv htv (t.1 + 1) t.2).1.trans (subset_updateUniverse_of_step W₀ σ (t.1 + 1)))
       dsimp only [expRec]
       rw [hA, hB]
-    rw [hcongr]
-    have hlen_nn : (0 : ℝ) ≤ (σ.length : ℝ) := Nat.cast_nonneg _
-    have hbound : (2 * (8 : ℝ) + 2 / ((q : ℝ) - 1)) * (σ.length : ℝ) ≤
-        (16 + ε) * (σ.length : ℝ) := by
-      nlinarith
-    exact hmain.trans hbound
+    refine ⟨?_, ?_⟩
+    · rw [hcongr]
+      have hlen_nn : (0 : ℝ) ≤ (σ.length : ℝ) := Nat.cast_nonneg _
+      exact hmain.trans (by nlinarith)
+    · have hE_eq : (E : ℝ) = ((q : ℝ) - 1) * (k : ℝ) := by
+        dsimp only [E]; rw [Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ q), Nat.cast_one]
+      have hqk_le_E : 3 * ((q : ℝ) * (k : ℝ)) ≤ 4 * (E : ℝ) := by
+        have hq_r : (4 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq4
+        have hk_r : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg _
+        rw [hE_eq]; nlinarith
+      have h2m : 2 * (m_buf : ℝ) ≤ (6 * (L_buf : ℝ) + ((108 : ℕ) : ℝ)) * (E : ℝ) := by
+        have hL_nn : (0 : ℝ) ≤ (L_buf : ℝ) := Nat.cast_nonneg _
+        have hE_nn : (0 : ℝ) ≤ (E : ℝ) := Nat.cast_nonneg _
+        have hm_eq : (m_buf : ℝ) =
+            2 * ((q : ℝ) * (k : ℝ)) * (L_buf : ℝ) + 39 * ((q : ℝ) * (k : ℝ)) + 2 * (E : ℝ) := by
+          dsimp only [m_buf]; push_cast; ring
+        rw [hm_eq, show ((108 : ℕ) : ℝ) = 108 by norm_num]
+        nlinarith
+      have hwb := buffered_dynKCenter_work_bound (bufferedSparsifierState E tr σ) dMin dMax
+        hqk hn htv (fun t ht => (hbuf_inv htv t (le_of_lt ht)).2.1)
+        (fun t ht => (hbuf_inv htv t ht).1.trans (subset_updateUniverse_of_step W₀ σ t))
+        (fun t ht => (hbuf_inv htv t ht).2.2)
+        (fun t ht hnot => by
+          rw [bufferedSparsifierState_step_nonreset hE tr σ ht hnot]
+          set b := (t / E) * E
+          have hb_le : b ≤ t := Nat.div_mul_le_self t E
+          obtain ⟨hv_b, hcv_b⟩ := htv.stateAt_valid_and_currV b (hb_le.trans (le_of_lt ht))
+          have hvalid_sub : ValidUpdateSeq (tr.stateAt b).currV ((σ.drop b).take (t - b)) := by
+            rw [hcv_b]; exact validUpdateSeq_drop_take hvalid (by omega)
+          have hinv_t := (bufferedApplyLazy_spec ((σ.drop b).take (t - b)) (tr.stateAt b)
+            (bufferedEpochInv_of_valid hv_b) hvalid_sub).2.1
+          exact bufferedLazyStep_recourse_le_two hinv_t (σ[t]'ht))
+        h2m
+      dsimp only at hwb ⊢
+      rwa [show (6 * (L_buf : ℝ) + (((108 : ℕ) : ℝ) + ((2 : ℕ) : ℝ))) = 6 * (L_buf : ℝ) + 110 by
+        norm_num] at hwb
 
 end BufferedSparsifierSection
 

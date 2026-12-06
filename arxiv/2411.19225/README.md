@@ -30,13 +30,18 @@ All citations below refer to the compiled LaTeX source (`template.tex` prior to 
 
 ### 3. Algorithm 1 Initialization and Loop Guard vs. Standard FISTA Convergence
 
-- **Source location**: Section 3, Subsection 3.2, Algorithm 1 and Theorem 3.1, `arXiv:2411.19225v1` (`template.tex`, lines 391–438).
+- **Source location**: Section 3, Subsection 3.2, Algorithm 1 and Theorem 3.1, `arXiv:2411.19225v1` (`template.tex`, lines 391–471).
 - **Note**: Algorithm 1 initializes $t_0 = 0$ (yielding first-step extrapolation weight $(t_0 - 1)/t_1 = -1$) and prints the `while` loop guard as $k \le K \land e \le \varepsilon$ (rather than $e > \varepsilon$). In [`TwoStepAndFista.lean`](Papers/arxiv_2411_19225/TwoStepAndFista.lean), `Papers.arxiv_2411_19225.alg1Seq` and `Papers.arxiv_2411_19225.alg1Run` transcribe the printed Algorithm 1 verbatim, and Theorem 3.1's symmetry/antisymmetry invariance (`Papers.arxiv_2411_19225.alg1Seq_isSymm_antisymm`, `Papers.arxiv_2411_19225.alg1Run_isSymm_antisymm`) holds verbatim because the inductive preservation holds for any real extrapolation scalar. Separately, the Beck–Teboulle $O(1/k^2)$ objective convergence theorem (`Papers.arxiv_2411_19225.fista_oneStepLasso_convergence`) is proved for standard FISTA initialized at $t_0 = 1$ using `TauCeti.nesterovWeight`.
 
 ### 4. Complexity Specialization in Remark 4.1
 
-- **Source location**: Section 4, Remark 4.1, `arXiv:2411.19225v1` (`template.tex`, lines 660–663).
+- **Source location**: Section 4, Remark 4.1, `arXiv:2411.19225v1` (`template.tex`, lines 656–659).
 - **Note**: Remark 4.1 observes that Algorithm 2 applies equally to $(\mathbf{G}^\top \otimes \mathbf{G}^\top)\mathbf{x}$ (formalized in [`Papers.arxiv_2411_19225.smartKronMulVec_transpose_eq_transpose_mulVec`](Papers/arxiv_2411_19225/SmartKronecker.lean)). It then notes that in M/EEG connectivity studies $m \propto 10^2$ (sensors) and $n \propto 10^3$ (cortical locations), but prints the reversed inequality $n \ll m$ and the corresponding specialization $O(m^2 n)$ from Theorem 4.1's $O(\max(m, n)\, m n)$ bound. Under $m \le n$ (matching $m \propto 10^2, n \propto 10^3$), the bound specializes to $O(m n^2)$, whereas under $n \le m$ it specializes to $O(m^2 n)$. [`SmartKronecker.lean`](Papers/arxiv_2411_19225/SmartKronecker.lean) establishes the general `2 * max m n * (m * n)` and `4 * max m n * (m * n)` operation bounds (`Papers.arxiv_2411_19225.smartKronMulOps_le_two_mul_max`, `Papers.arxiv_2411_19225.smartKronTotalOps_le_four_mul_max`) along with both the $m \le n$ and $n \le m$ specializations.
+
+### 5. Null-Interaction Guard for Supra-Threshold Edges and Localization Error
+
+- **Source location**: Section 5, Subsection 5.2, Eq. (24) and Subsection 5.3, Table 1, `arXiv:2411.19225v1` (`template.tex`, lines 846–860).
+- **Note**: Eq. (24) defines $\mathcal{E}^{rec} = \{(\mathbf{w}_i, \mathbf{w}_j) \mid i < j,\ |\widehat{S}_{ij}| \ge \tau\}$ with $\tau = 0.5 \max_{i < j} |\widehat{S}_{ij}|$ and normalizes each edge weight by $\max_{i < j} |\widehat{S}_{ij}|$, implicitly assuming at least one non-null strict upper-triangular entry (as explicitly filtered in Table 1). In [`ValidationAndLassoThreshold.lean`](Papers/arxiv_2411_19225/ValidationAndLassoThreshold.lean), `Papers.arxiv_2411_19225.supraThresholdEdges` additionally enforces $0 < |M_{ij}|$ (so `supraThresholdEdges M = ∅` when $\max_{i < j} |M_{ij}| = 0$) and `Papers.arxiv_2411_19225.localizationErrMatrix` is guarded by `0 < maxStrictUpperAbs M` (evaluating to $0$ when no non-null edge exists, avoiding $0 / 0$ totalization), while agreeing identically with Eq. (24) whenever $\max_{i < j} |M_{ij}| > 0$.
 
 ## Source & Attribution
 
@@ -65,5 +70,4 @@ This formalization covers the mathematical definitions, algorithms, spectral bou
 | Section 3 | [`TwoStepAndFista.lean`](Papers/arxiv_2411_19225/TwoStepAndFista.lean) | `tikhonovEstimate`, `isUniqueMin_tikhonovObj`, `twoStepWelchEstimator`, `oneStepLassoObj`, `shrinkageOp`, `oneStepLipschitz`, `hasLipschitzGrad_oneStepSmoothObj`, `oneStepLipschitz_sharp`, `alg1Seq_isSymm_antisymm`, `fista_oneStepLasso_convergence` |
 | Section 4 | [`SmartKronecker.lean`](Papers/arxiv_2411_19225/SmartKronecker.lean) | `kronecker_self_eq_mul`, `paperPRow`, `paperPCol`, `prop_permutation_explicit`, `prop_permutation`, `smartKronMulVec_eq_mulVec`, `smartKronMulOps_le_two_mul_max`, `smartKronMulOps_lt_sq` |
 | Section 5 | [`ValidationAndLassoThreshold.lean`](Papers/arxiv_2411_19225/ValidationAndLassoThreshold.lean) | `IsStableMVAR`, `IsConfig1Coeff`, `IsConfig2Coeff`, `lassoNullThreshold`, `oneStepLassoObj_zero_le_iff`, `alg1Seq_eq_zero_of_ge_threshold`, `pairWasserstein2Dist_triangle`, `localizationErrRe`, `localizationErrIm` |
-| Umbrella export | [`../arxiv_2411_19225.lean`](Papers/arxiv_2411_19225/) | Re-exports all four modules |
-| Source notes | `## Formalization Notes` | Formal verification of source formula discrepancies and clarifications (`prop_permutation_proof_counterexample`, `paperPrintedLambdaStar_counterexample_nonnull_minimizer`, Algorithm 1 vs. standard FISTA, Remark 4.1) |
+| Source notes | `## Formalization Notes` | Formal verification of source formula discrepancies and clarifications (`prop_permutation_proof_counterexample`, `paperPrintedLambdaStar_counterexample_nonnull_minimizer`, Algorithm 1 vs. standard FISTA, Remark 4.1, null-interaction guard) |

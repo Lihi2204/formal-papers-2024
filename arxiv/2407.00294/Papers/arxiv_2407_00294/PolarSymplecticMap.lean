@@ -31,8 +31,7 @@ five-layer SymplectoNet architecture studied in Section 5.1 of He and Cai
      `isSymplecticAt_polarSymplecticMap` for every $q > 0$.
 2. **Coordinate singularity at $q = 0$**:
    - Non-differentiability of `polarMap` at $(0, 0)$ (`not_differentiableAt_polarMap_zero`),
-     explaining the boundary singularity along $q = 0$ noted in Figure
-     `\ref{fig:spnn_for_polar_map}`.
+     explaining the boundary singularity along $q = 0$ noted in Figure 4.
 3. **Domain injectivity dichotomy**:
    - Periodicity in $p$ with period $2\pi$ (`polarMap_periodic_p`), failure of injectivity on
      $[0, 1] \times [0, 2\pi]$ and $[1/2, 3/2] \times [0, 2\pi]$, and resulting obstruction that
@@ -60,10 +59,10 @@ five-layer SymplectoNet architecture studied in Section 5.1 of He and Cai
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.00294v1`):
-  - Section 5.1, Eq. `\label{rvSHvBdfv8WquGXG0ixV}` (lines 382–385): `polarMap`,
+  - Section 5.1, Eq. (30) (lines 382–385): `polarMap`,
     `polarSymplecticMap`, `isSymplecticAt_polarSymplecticMap`,
     `det_phaseJacobian_polarSymplecticMap_eq_one`.
-  - Section 5.1, Figure `\ref{fig:spnn_for_polar_map}` caption & lines 427–432:
+  - Section 5.1, Figure 4 caption & lines 427–432:
     `not_differentiableAt_polarMap_zero`, `not_injOn_polarMap_Icc_two_pi`,
     `no_spNN_eq_polarSymplecticMap_two_pi`, `injOn_polarMap_halfPlane`,
     `injOn_polarMap_annularSector`.
@@ -76,7 +75,7 @@ five-layer SymplectoNet architecture studied in Section 5.1 of He and Cai
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff Gradient InnerProductSpace Manifold
 
@@ -88,6 +87,7 @@ section PolarMap
 
 /-- Polar nonlinear coordinate map $(q, p) \mapsto (\sqrt{2q}\cos p, \sqrt{2q}\sin p)$ on
 $\mathbb{R} \times \mathbb{R}$. -/
+@[expose]
 noncomputable def polarMap (z : ℝ × ℝ) : ℝ × ℝ :=
   (Real.sqrt (2 * z.1) * Real.cos z.2, Real.sqrt (2 * z.1) * Real.sin z.2)
 
@@ -108,6 +108,7 @@ lemma polarMap_snd (z : ℝ × ℝ) :
 /-- Phase-space lift of `polarMap` on
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,1) \times
 \mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,1)$. -/
+@[expose]
 noncomputable def polarSymplecticMap
     (z : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) :
     EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) :=
@@ -280,7 +281,7 @@ end PolarMap
 
 section SingularityAndInjectivity
 
-/-- **Singularity at `q = 0`** (He & Cai, Figure `\ref{fig:spnn_for_polar_map}`):
+/-- **Singularity at `q = 0`** (He & Cai, Figure 4):
 `polarMap` is not differentiable at `(0, 0)` because $\frac{\sqrt{2t}}{t} = \sqrt{2/t} \to \infty$
 as $t \to 0^+$. -/
 theorem not_differentiableAt_polarMap_zero :
@@ -365,14 +366,14 @@ theorem not_injOn_polarMap_Icc_two_pi {a b : ℝ} (hab : a ≤ b) :
 `net : SpNN 1` is globally injective, no `SpNN 1` can match `polarSymplecticMap` on any domain
 containing both $(q, 0)$ and $(q, 2\pi)$. -/
 theorem no_spNN_eq_polarSymplecticMap_two_pi (net : SpNN 1) (q : ℝ) :
-    ∃ z₀ z₁ : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1),
-      z₀ ≠ z₁ ∧
-      polarSymplecticMap z₀ = polarSymplecticMap z₁ ∧
-      (net.eval z₀ ≠ polarSymplecticMap z₀ ∨ net.eval z₁ ≠ polarSymplecticMap z₁) := by
-  let z₀ : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) :=
-    (WithLp.toLp 2 (fun _ : Fin 1 ↦ q), WithLp.toLp 2 (fun _ : Fin 1 ↦ 0))
-  let z₁ : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) :=
-    (WithLp.toLp 2 (fun _ : Fin 1 ↦ q), WithLp.toLp 2 (fun _ : Fin 1 ↦ 2 * Real.pi))
+    let z₀ : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) :=
+      (WithLp.toLp 2 (fun _ : Fin 1 ↦ q), WithLp.toLp 2 (fun _ : Fin 1 ↦ 0))
+    let z₁ : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) :=
+      (WithLp.toLp 2 (fun _ : Fin 1 ↦ q), WithLp.toLp 2 (fun _ : Fin 1 ↦ 2 * Real.pi))
+    z₀ ≠ z₁ ∧
+    polarSymplecticMap z₀ = polarSymplecticMap z₁ ∧
+    (net.eval z₀ ≠ polarSymplecticMap z₀ ∨ net.eval z₁ ≠ polarSymplecticMap z₁) := by
+  intro z₀ z₁
   have hne : z₀ ≠ z₁ := by
     intro h
     have hp := congrArg (fun w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
@@ -382,7 +383,7 @@ theorem no_spNN_eq_polarSymplecticMap_two_pi (net : SpNN 1) (q : ℝ) :
   have hpolar : polarSymplecticMap z₀ = polarSymplecticMap z₁ := by
     ext i <;> fin_cases i <;>
       simp [z₀, z₁, polarSymplecticMap, Real.cos_two_pi, Real.sin_two_pi]
-  refine ⟨z₀, z₁, hne, hpolar, ?_⟩
+  refine ⟨hne, hpolar, ?_⟩
   by_cases h0 : net.eval z₀ = polarSymplecticMap z₀
   · right
     intro h1
@@ -474,6 +475,7 @@ section FiveBlockArchitecture
 /-- Five-block SymplectoNet architecture
 $\mathrm{qSh}_{F_1} \circ \mathrm{pSh}_{G_1} \circ \mathrm{St}_\Phi \circ
 \mathrm{qSh}_{F_2} \circ \mathrm{pSh}_{G_2}$ used in He & Cai, Section 5.1 (line 387). -/
+@[expose]
 def fiveBlockSpNN {n : ℕ}
     (F₁ G₁ Φ F₂ G₂ : EuclideanSpace ℝ (Fin n) → ℝ) : SpNN n :=
   ⟨[.qSh F₁, .pSh G₁, .st Φ, .qSh F₂, .pSh G₂]⟩
@@ -516,9 +518,30 @@ $F_1, G_1, F_2, G_2$ and one `(n, 10, 1)` dense network $\Phi$ with `Real.tanh` 
 form a `HasPosDims`, $C^\infty$, globally invertible symplectomorphism. -/
 theorem exists_fiveBlockANNSpNN_tanh {n : ℕ} (hn : 0 < n) :
     ∃ net : ANNSpNN n,
-      net.HasPosDims ∧
-      net.layers.length = 5 ∧
-      IsSymplecticMap (net.eval Real.tanh) := by
+      ∃ (F₁ G₁ Φ F₂ G₂ : NeuralNetwork.ANN)
+        (hF₁_in : F₁.inDim = n) (hF₁_out : F₁.outDim = 1)
+        (hG₁_in : G₁.inDim = n) (hG₁_out : G₁.outDim = 1)
+        (hΦ_in : Φ.inDim = n) (hΦ_out : Φ.outDim = 1)
+        (hF₂_in : F₂.inDim = n) (hF₂_out : F₂.outDim = 1)
+        (hG₂_in : G₂.inDim = n) (hG₂_out : G₂.outDim = 1),
+        net.layers =
+          [.qSh F₁ hF₁_in hF₁_out, .pSh G₁ hG₁_in hG₁_out, .st Φ hΦ_in hΦ_out,
+            .qSh F₂ hF₂_in hF₂_out, .pSh G₂ hG₂_in hG₂_out] ∧
+        F₁.dims = [n, 20, 10, 1] ∧ G₁.dims = [n, 20, 10, 1] ∧
+        Φ.dims = [n, 10, 1] ∧
+        F₂.dims = [n, 20, 10, 1] ∧ G₂.dims = [n, 20, 10, 1] ∧
+        net.HasPosDims ∧
+        IsSymplecticMap (net.eval Real.tanh) ∧
+        ∃ z, net.eval Real.tanh z ≠ z := by
+  let i₀ : Fin n := ⟨0, hn⟩
+  let W₁ : Matrix (Fin 20) (Fin n) ℝ := Matrix.of fun r c ↦ if r = 0 ∧ c = i₀ then 1 else 0
+  let W₂ : Matrix (Fin 10) (Fin 20) ℝ := Matrix.of fun r c ↦ if r = 0 ∧ c = 0 then 1 else 0
+  let W₃ : Matrix (Fin 1) (Fin 10) ℝ := Matrix.of fun _ c ↦ if c = 0 then 1 else 0
+  let annF₁ : NeuralNetwork.ANN :=
+    ⟨n, 1,
+      NeuralNetwork.ANNChain.cons ⟨W₁, 0⟩
+        (NeuralNetwork.ANNChain.cons ⟨W₂, 0⟩
+          (NeuralNetwork.ANNChain.single ⟨W₃, 0⟩))⟩
   let annShearing : NeuralNetwork.ANN :=
     ⟨n, 1,
       NeuralNetwork.ANNChain.cons (⟨0, 0⟩ : NeuralNetwork.AffineLayer n 20)
@@ -528,6 +551,10 @@ theorem exists_fiveBlockANNSpNN_tanh {n : ℕ} (hn : 0 < n) :
     ⟨n, 1,
       NeuralNetwork.ANNChain.cons (⟨0, 0⟩ : NeuralNetwork.AffineLayer n 10)
         (NeuralNetwork.ANNChain.single (⟨0, 0⟩ : NeuralNetwork.AffineLayer 10 1))⟩
+  have hposF₁ : annF₁.HasPosDims := by
+    rw [NeuralNetwork.ANN.hasPosDims_mk, NeuralNetwork.ANNChain.hasPosDims_cons,
+      NeuralNetwork.ANNChain.hasPosDims_cons, NeuralNetwork.ANNChain.hasPosDims_single]
+    exact ⟨hn, by norm_num, by norm_num, Nat.zero_lt_one⟩
   have hposSh : annShearing.HasPosDims := by
     rw [NeuralNetwork.ANN.hasPosDims_mk, NeuralNetwork.ANNChain.hasPosDims_cons,
       NeuralNetwork.ANNChain.hasPosDims_cons, NeuralNetwork.ANNChain.hasPosDims_single]
@@ -537,17 +564,109 @@ theorem exists_fiveBlockANNSpNN_tanh {n : ℕ} (hn : 0 < n) :
       NeuralNetwork.ANNChain.hasPosDims_single]
     exact ⟨hn, by norm_num, Nat.zero_lt_one⟩
   let net : ANNSpNN n :=
-    ⟨[.qSh annShearing rfl rfl, .pSh annShearing rfl rfl, .st annStretch rfl rfl,
+    ⟨[.qSh annF₁ rfl rfl, .pSh annShearing rfl rfl, .st annStretch rfl rfl,
       .qSh annShearing rfl rfl, .pSh annShearing rfl rfl]⟩
-  refine ⟨net, ?_, rfl, net.isSymplecticMap_eval_tanh⟩
-  intro L hL
-  simp only [net, List.mem_cons, List.not_mem_nil, or_false] at hL
-  rcases hL with rfl | rfl | rfl | rfl | rfl
-  · exact hposSh
-  · exact hposSh
-  · exact hposSt
-  · exact hposSh
-  · exact hposSh
+  refine ⟨net, annF₁, annShearing, annStretch, annShearing, annShearing,
+    rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+    rfl, rfl, rfl, rfl, rfl, rfl, ?_, net.isSymplecticMap_eval_tanh, ?_⟩
+  · intro L hL
+    simp only [net, List.mem_cons, List.not_mem_nil, or_false] at hL
+    rcases hL with rfl | rfl | rfl | rfl | rfl
+    · exact hposF₁
+    · exact hposSh
+    · exact hposSt
+    · exact hposSh
+    · exact hposSh
+  · refine ⟨(0, 0), fun heq ↦ ?_⟩
+    have hsnd := congrArg (fun w : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) ↦
+      w.2.ofLp i₀) heq
+    have hzeroSh : annShearing.realizeEuclidScalar Real.tanh rfl rfl = 0 := by
+      ext q
+      rw [NeuralNetwork.ANN.realizeEuclidScalar_apply, NeuralNetwork.ANN.realizeAt_rfl]
+      simp [annShearing, NeuralNetwork.AffineLayer.eval_apply]
+    have hzeroSt : annStretch.realizeEuclidScalar Real.tanh rfl rfl = 0 := by
+      ext q
+      rw [NeuralNetwork.ANN.realizeEuclidScalar_apply, NeuralNetwork.ANN.realizeAt_rfl]
+      simp [annStretch, NeuralNetwork.AffineLayer.eval_apply]
+    have heval : net.eval Real.tanh (0, 0) =
+        qShear (annF₁.realizeEuclidScalar Real.tanh rfl rfl)
+          (pShear (annShearing.realizeEuclidScalar Real.tanh rfl rfl)
+            (symplecticStretch (annStretch.realizeEuclidScalar Real.tanh rfl rfl)
+              (qShear (annShearing.realizeEuclidScalar Real.tanh rfl rfl)
+                (pShear (annShearing.realizeEuclidScalar Real.tanh rfl rfl) (0, 0))))) := rfl
+    rw [heval, hzeroSh, hzeroSt] at hsnd
+    simp only [pShear_zero, qShear_zero, symplecticStretch_zero, qShear_snd, PiLp.zero_apply,
+      zero_add] at hsnd
+    let e₀ : EuclideanSpace ℝ (Fin n) := EuclideanSpace.single i₀ 1
+    have hdiffF₁ : DifferentiableAt ℝ (annF₁.realizeEuclidScalar Real.tanh rfl rfl) 0 :=
+      (annF₁.contDiff_realizeEuclidScalar
+        (NeuralNetwork.contDiff_tanh.of_le le_top) rfl rfl).differentiable
+        (n := ∞) (by simp) 0
+    have hgrad : (∇ (annF₁.realizeEuclidScalar Real.tanh rfl rfl) 0).ofLp i₀ =
+        fderiv ℝ (annF₁.realizeEuclidScalar Real.tanh rfl rfl) 0 e₀ := by
+      have hf := hdiffF₁.hasGradientAt.hasFDerivAt.fderiv
+      have hi := congrArg (fun L : EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ ↦ L e₀) hf
+      rw [InnerProductSpace.toDual_apply_apply, real_inner_comm,
+        EuclideanSpace.inner_single_left] at hi
+      simpa [e₀] using hi.symm
+    rw [hgrad] at hsnd
+    have h1d : HasDerivAt (fun t : ℝ ↦ annF₁.realizeEuclidScalar Real.tanh rfl rfl (t • e₀))
+        (fderiv ℝ (annF₁.realizeEuclidScalar Real.tanh rfl rfl) 0 e₀) 0 := by
+      have hdiffF0 : DifferentiableAt ℝ (annF₁.realizeEuclidScalar Real.tanh rfl rfl)
+          ((0 : ℝ) • e₀) := by simpa using hdiffF₁
+      have hray : HasDerivAt (fun t : ℝ ↦ t • e₀) e₀ 0 := by
+        simpa using (hasDerivAt_id (0 : ℝ)).smul_const e₀
+      simpa [Function.comp_def] using
+        (HasFDerivAt.comp (0 : ℝ) hdiffF0.hasFDerivAt hray.hasFDerivAt).hasDerivAt
+    have hformula : (fun t : ℝ ↦ annF₁.realizeEuclidScalar Real.tanh rfl rfl (t • e₀)) =
+        fun t : ℝ ↦ Real.tanh (Real.tanh t) := by
+      ext t
+      rw [NeuralNetwork.ANN.realizeEuclidScalar_apply, NeuralNetwork.ANN.realizeAt_rfl]
+      simp only [annF₁, NeuralNetwork.ANN.realize_mk, NeuralNetwork.ANNChain.realize_cons,
+        NeuralNetwork.ANNChain.realize_single, NeuralNetwork.AffineLayer.eval_def, add_zero]
+      have hsum1 : ∀ r : Fin 20, W₁.mulVec (t • e₀.ofLp) r = if r = 0 then t else 0 := by
+        intro r
+        simp only [Matrix.mulVec, dotProduct]
+        rw [Finset.sum_eq_single i₀]
+        · by_cases hr : r = 0 <;> simp [W₁, e₀, hr, Pi.smul_apply, smul_eq_mul]
+        · intro c _ hc
+          simp [W₁, hc]
+        · intro hmem
+          exact absurd (Finset.mem_univ i₀) hmem
+      have hsum2 : ∀ r : Fin 10,
+          W₂.mulVec (NeuralNetwork.multidimAct Real.tanh (W₁.mulVec (t • e₀.ofLp))) r =
+            if r = 0 then Real.tanh t else 0 := by
+        intro r
+        simp only [Matrix.mulVec, dotProduct]
+        rw [Finset.sum_eq_single (0 : Fin 20)]
+        · by_cases hr : r = 0 <;> simp [W₂, hsum1, hr]
+        · intro c _ hc
+          simp [W₂, hc]
+        · intro hmem
+          exact absurd (Finset.mem_univ (0 : Fin 20)) hmem
+      simp only [Matrix.mulVec, dotProduct]
+      rw [Finset.sum_eq_single (0 : Fin 10)]
+      · simp [W₃, hsum2]
+      · intro c _ hc
+        simp [W₃, hc]
+      · intro hmem
+        exact absurd (Finset.mem_univ (0 : Fin 10)) hmem
+    rw [hformula] at h1d
+    have hasDeriv_tanh (x : ℝ) : HasDerivAt Real.tanh (1 - Real.tanh x ^ 2) x := by
+      have hfun : Real.tanh = fun y : ℝ ↦ Real.sinh y / Real.cosh y :=
+        funext Real.tanh_eq_sinh_div_cosh
+      rw [hfun]
+      refine ((Real.hasDerivAt_sinh x).div (Real.hasDerivAt_cosh x)
+        (Real.cosh_pos x).ne').congr_deriv ?_
+      have hch : Real.cosh x ≠ 0 := (Real.cosh_pos x).ne'
+      have hid : Real.cosh x ^ 2 - Real.sinh x ^ 2 = 1 := Real.cosh_sq_sub_sinh_sq x
+      field_simp [hch]
+    have hcomp : HasDerivAt (fun t : ℝ ↦ Real.tanh (Real.tanh t)) 1 0 := by
+      have h0 : HasDerivAt Real.tanh 1 0 := by simpa using hasDeriv_tanh 0
+      have h0' : HasDerivAt Real.tanh 1 (Real.tanh 0) := by simpa using h0
+      simpa [Function.comp_def] using h0'.comp (0 : ℝ) h0
+    have hval := h1d.unique hcomp
+    linarith
 
 end FiveBlockArchitecture
 

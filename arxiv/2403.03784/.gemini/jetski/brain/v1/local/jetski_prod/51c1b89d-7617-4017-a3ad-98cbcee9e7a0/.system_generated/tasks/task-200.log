@@ -1,0 +1,38 @@
+✔ [7850/7868] Built Papers.arxiv_2403_03784.Defs (5.1s)
+✔ [7852/7868] Built Papers.arxiv_2403_03784.Regularization (12s)
+✔ [7854/7868] Built Papers.arxiv_2403_03784.Approximation (7.7s)
+✔ [7856/7868] Built Papers.arxiv_2403_03784.CaccioppoliPointwise (24s)
+✖ [7858/7868] Building Papers.arxiv_2403_03784.WeakGluing (7.6s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2403_03784/WeakGluing.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_03784/WeakGluing.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_03784/WeakGluing.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2403_03784/WeakGluing.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2403_03784/WeakGluing.setup.json --json
+error: Papers/arxiv_2403_03784/WeakGluing.lean:164:12: `MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal` has been deprecated: Use `MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal` instead
+
+Hint: Replace the deprecated name:
+  eLpNorm_eq_lintegral_rpow_en̵N̲orm_toReal
+error: Papers/arxiv_2403_03784/WeakGluing.lean:179:12: `MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal` has been deprecated: Use `MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal` instead
+
+Hint: Replace the deprecated name:
+  eLpNorm_eq_lintegral_rpow_en̵N̲orm_toReal
+✖ [7860/7868] Building Papers.arxiv_2403_03784.Caccioppoli (5.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2403_03784/Caccioppoli.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_03784/Caccioppoli.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_03784/Caccioppoli.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2403_03784/Caccioppoli.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2403_03784/Caccioppoli.setup.json --json
+error: Papers/arxiv_2403_03784/Caccioppoli.lean:425:6: Application type mismatch: The argument
+  LE.le.eventuallyLE ?m.1781
+has type
+  ?m.1779 ≤ᶠ[?m.1778] ?m.1780
+but is expected to have type
+  B₁₂ ≤ᵐ[volume] B₃₄
+in the application
+  setIntegral_mono_set hint_frob_B₃₄
+    (Eventually.of_forall fun x ↦ mul_nonneg (sq_nonneg (frobeniusNorm (jacobianMatrix F x))) (sq_nonneg (φ x)))
+    (LE.le.eventuallyLE ?m.1781)
+error: Papers/arxiv_2403_03784/Caccioppoli.lean:425:6: Application type mismatch: The argument
+  hB₁₂_sub
+has type
+  B₁₂ ⊆ B₃₄
+but is expected to have type
+  ?m.1779 ≤ ?m.1780
+in the application
+  LE.le.eventuallyLE hB₁₂_sub
+Some required targets logged failures:
+- Papers.arxiv_2403_03784.WeakGluing
+- Papers.arxiv_2403_03784.Caccioppoli
+error: build failed

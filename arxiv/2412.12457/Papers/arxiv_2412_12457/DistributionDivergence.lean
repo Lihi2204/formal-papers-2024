@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Sultan Aitzhan, David M. Ambrose, "Local well-posedness of the Benjamin-Ono equation with
-spatially quasiperiodic data", arXiv:2412.12457 (2024-12-16), https://arxiv.org/abs/2412.12457.
+spatially quasiperiodic data", arXiv:2412.12457v1 (2024-12-16), https://arxiv.org/abs/2412.12457.
 Copyright © 2024 Sultan Aitzhan, David M. Ambrose. Licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ (legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), without warranties (CC BY 4.0
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Divergence of Quasiperiodic Fourier Series in Tempered Distributions
 
-Formalizes Section 2 Proposition 2 (lines 212–357) of Aitzhan–Ambrose (`arXiv:2412.12457`):
+Formalizes Section 2 Proposition 4 (lines 212–357) of Aitzhan–Ambrose (`arXiv:2412.12457v1`):
 for $N \ge 2$, $s \le (N - 1)/2$, and non-resonant $\alpha \in \mathbb{R}^N$, there exist a
 norm-bounded sequence $\{f_n\} \subset H^s_{qp}$ and $\phi \in \mathcal{D}(\mathbb{R},
 \mathbb{C})$ such that $\langle f_n, \mathcal{F}_x^{-1}\phi \rangle =
@@ -101,7 +101,7 @@ def stripFinset {N : ℕ} (hN : 2 ≤ N) (α : Fin N → ℝ) (n : ℕ) : Finset
   exact (Fintype.piFinset (fun _ : Fin N ↦ Finset.Icc (-(n : ℤ)) (n : ℤ))).filter fun k ↦
     k ≠ 0 ∧ 2 * |a| ≤ |freqDot α k| ∧ |freqDot α k| ≤ 4 * |a|
 
-@[simp] lemma mem_stripFinset_iff {N : ℕ} (hN : 2 ≤ N) (α : Fin N → ℝ) (n : ℕ)
+lemma mem_stripFinset_iff {N : ℕ} (hN : 2 ≤ N) (α : Fin N → ℝ) (n : ℕ)
     (k : Fin N → ℤ) :
     k ∈ stripFinset hN α n ↔ (∀ i : Fin N, |k i| ≤ (n : ℤ)) ∧ k ≠ 0 ∧
       2 * |α ⟨0, by omega⟩| ≤ |freqDot α k| ∧ |freqDot α k| ≤ 4 * |α ⟨0, by omega⟩| := by
@@ -117,7 +117,7 @@ def stripPosFinset {N : ℕ} (hN : 2 ≤ N) (α : Fin N → ℝ) (n : ℕ) : Fin
   classical
   exact (stripFinset hN α n).filter fun k ↦ 2 * |α ⟨0, by omega⟩| ≤ freqDot α k
 
-@[simp] lemma mem_stripPosFinset_iff {N : ℕ} (hN : 2 ≤ N) (α : Fin N → ℝ) (n : ℕ)
+lemma mem_stripPosFinset_iff {N : ℕ} (hN : 2 ≤ N) (α : Fin N → ℝ) (n : ℕ)
     (k : Fin N → ℤ) :
     k ∈ stripPosFinset hN α n ↔ k ∈ stripFinset hN α n ∧ 2 * |α ⟨0, by omega⟩| ≤ freqDot α k := by
   classical
@@ -394,7 +394,7 @@ theorem bddAbove_norm_divergentSeq {N : ℕ} {s : ℝ} (hN : 2 ≤ N)
             dsimp only [sb]; positivity).trans hsum_T
     linarith
 
-/-! ### Divergence of the Distributional Pairing (Proposition 2) -/
+/-! ### Divergence of the Distributional Pairing (Proposition 4) -/
 
 /-- Exact formula for both $\langle f_n, \mathcal{F}_x^{-1}\phi \rangle$ and
 $\langle \mathcal{F}_x f_n, \phi \rangle$ against the strip bump test function $\phi$. -/
@@ -663,7 +663,7 @@ theorem tendsto_tsum_divergentSeq {N : ℕ} (s : ℝ) (hN : 2 ≤ N) {α : Fin N
       (divergentSeq_pairing_eq s hN hα n).2.symm)).mp
     (tendsto_integral_divergentSeq s hN hα)
 
-/-- Section 2 Proposition 2 of Aitzhan–Ambrose (`arXiv:2412.12457`): when $N \ge 2$,
+/-- Section 2 Proposition 4 of Aitzhan–Ambrose (`arXiv:2412.12457v1`): when $N \ge 2$,
 $s \le (N - 1)/2$, and $\alpha \in \mathbb{R}^N$ is non-resonant, there exist a norm-bounded
 sequence $\{f_n\} \subset H^s_{qp}$ and a test function $\phi \in \mathcal{D}(\mathbb{R},
 \mathbb{C})$ such that $\langle f_n, \mathcal{F}_x^{-1} \phi \rangle =

@@ -1,0 +1,29 @@
+✖ [11646/11647] Building Papers.arxiv_2403_16360.WalledAndRoller (7.9s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2403_16360/WalledAndRoller.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_16360/WalledAndRoller.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_16360/WalledAndRoller.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2403_16360/WalledAndRoller.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2403_16360/WalledAndRoller.setup.json --json
+error: Papers/arxiv_2403_16360/WalledAndRoller.lean:239:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  MedianAlgebra.median ↑?x ↑?y ↑?z
+in the target expression
+  ↑(MedianAlgebra.median x y z) ↑p.1 = ↑z ↑p.1
+
+H : Type u_1
+V : Set (H → Bool)
+inst✝ : CubicalComplex.IsMedianCubeSet V
+s : Finset (HalfspaceIdx V)
+hs : s.Nonempty
+hpw : ∀ p ∈ s, ∀ q ∈ s, (cubeHalfspace V p ∩ cubeHalfspace V q).Nonempty
+x✝ : IsMedianSubalgebra V :=
+  { median_mem := fun x x_1 x_2 hx hy hz ↦ CubicalComplex.IsMedianCubeSet.isMedianClosed hx hy hz }
+C : HalfspaceIdx V → Set ↑V := fun p ↦ {v | ↑v ∈ cubeHalfspace V p}
+p : HalfspaceIdx V
+a✝ : p ∈ s
+x : ↑V
+hx : x ∈ C p
+y : ↑V
+hy : y ∈ C p
+z : ↑V
+hz : z ∈ MedianAlgebra.interval x y
+hmed : ↑(MedianAlgebra.median x y z) ↑p.1 = ↑z ↑p.1
+⊢ z ∈ C p
+Some required targets logged failures:
+- Papers.arxiv_2403_16360.WalledAndRoller
+error: build failed

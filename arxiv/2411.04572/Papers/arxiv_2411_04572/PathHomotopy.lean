@@ -33,13 +33,13 @@ axioms.
 - `wkRegularizeFunctor_homotopic`, `pullback_sysWkPathC_homology_map_eq`,
   `pullback_sysWkRPC_homology_map_eq`: regularization compatibility and pull-back invariance.
 
-## Source correspondence & errata
+## Source correspondence
 
-- `arXiv:2411.04572v1`, Section 4.1 (`sec:homotopy_theory_pathc`, lines 826–952) and relative
-  chain-homotopy vanishing supporting Appendix B.2. Source discrepancies: None.
+- `arXiv:2411.04572v1`, Section 4.1 (lines 826–952) and relative chain-homotopy vanishing
+  supporting Appendix B.2.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -68,7 +68,7 @@ private lemma sum_fin_sub {M : Type*} [AddCommGroup M] :
 
 /-- Cylinder lifting map `𝔏 : Λ_k(V) →ₗ[𝔽] Λ_{k+1}(V × Fin 2)` sending each elementary `k`-path
 `p = v₀ … vₖ` to `∑_{i=0}^k (-1)^i • (v₀, 0) … (vᵢ, 0)(vᵢ, 1) … (vₖ, 1)`. -/
-noncomputable def pathLift (𝔽 : Type v) [Field 𝔽] (V : Type u) (k : ℕ) :
+@[expose] noncomputable def pathLift (𝔽 : Type v) [Field 𝔽] (V : Type u) (k : ℕ) :
     (ElementaryPath V k →₀ 𝔽) →ₗ[𝔽] (ElementaryPath (V × Fin 2) (k + 1) →₀ 𝔽) :=
   Finsupp.lsum 𝔽 fun p : ElementaryPath V k ↦
     ∑ i : Fin (k + 1), (-1 : 𝔽) ^ (i : ℕ) • Finsupp.lsingle (p.cylStep i)
@@ -299,7 +299,7 @@ theorem pathLift_mem_omegaSubmodule (P : PathComplex V) {k : ℕ}
         (regPushforward_mem_allowedSubmodule 𝔽 h0w hc.1))
       (pathLift_mem_allowedSubmodule 𝔽 hc.2)
 /-- Restriction of the cylinder lifting map `𝔏` to `Ω_k(P) →ₗ[𝔽] Ω_{k+1}(Cyl(P))`. -/
-noncomputable def omegaLift (P : PathComplex V) (k : ℕ) :
+@[expose] noncomputable def omegaLift (P : PathComplex V) (k : ℕ) :
     omegaSubmodule 𝔽 P k →ₗ[𝔽] omegaSubmodule 𝔽 P.cylinder (k + 1) :=
   LinearMap.restrict (pathLift 𝔽 V k) fun _ hc ↦ pathLift_mem_omegaSubmodule 𝔽 P hc
 @[simp, grind =] lemma coe_omegaLift_apply (P : PathComplex V) (k : ℕ)
@@ -309,8 +309,8 @@ noncomputable def omegaLift (P : PathComplex V) (k : ℕ) :
 theorem omegaBoundary_omegaLift_zero (P : PathComplex V) (c : omegaSubmodule 𝔽 P 0) :
     omegaBoundary 𝔽 P.cylinder 0 (omegaLift 𝔽 P 0 c) =
       omegaComponentMap 𝔽 (isStrongPathMorphism_cylIn₁ P).isWeakPathMorphism 0 c -
-        omegaComponentMap 𝔽 (isStrongPathMorphism_cylIn₀ P).isWeakPathMorphism 0 c :=
-  Subtype.ext (regBoundary_pathLift_zero 𝔽 V c.1)
+        omegaComponentMap 𝔽 (isStrongPathMorphism_cylIn₀ P).isWeakPathMorphism 0 c := by
+  let _ := P.paths; exact Subtype.ext (regBoundary_pathLift_zero 𝔽 V c.1)
 /-- Positive-degree boundary product rule on `Ω_{k+1}(P)`:
 `∂_{k+2}(𝔏 c) + 𝔏(∂_{k+1} c) = (ι₁)_* c - (ι₀)_* c`. -/
 theorem omegaBoundary_omegaLift_succ (P : PathComplex V) (k : ℕ)
@@ -318,15 +318,16 @@ theorem omegaBoundary_omegaLift_succ (P : PathComplex V) (k : ℕ)
     omegaBoundary 𝔽 P.cylinder (k + 1) (omegaLift 𝔽 P (k + 1) c) +
         omegaLift 𝔽 P k (omegaBoundary 𝔽 P k c) =
       omegaComponentMap 𝔽 (isStrongPathMorphism_cylIn₁ P).isWeakPathMorphism (k + 1) c -
-        omegaComponentMap 𝔽 (isStrongPathMorphism_cylIn₀ P).isWeakPathMorphism (k + 1) c :=
-  Subtype.ext (regBoundary_pathLift_succ 𝔽 V k c.1)
+        omegaComponentMap 𝔽 (isStrongPathMorphism_cylIn₀ P).isWeakPathMorphism (k + 1) c := by
+  let _ := P.paths; exact Subtype.ext (regBoundary_pathLift_succ 𝔽 V k c.1)
 end PathLift
 
 /-! ### Explicit one-step chain homotopy and relative vanishing -/
 
 /-- Degree-`k` component `L_k = F_* ∘ 𝔏 : Ω_k(P₁) →ₗ[𝔽] Ω_{k+1}(P₂)` of the chain homotopy
 associated to a weak path morphism `F : Cyl(P₁) → P₂`. -/
-noncomputable def oneStepChainHomotopyOp (𝔽 : Type v) [Field 𝔽] {V₁ : Type u} {V₂ : Type w}
+@[expose] noncomputable def oneStepChainHomotopyOp (𝔽 : Type v) [Field 𝔽]
+    {V₁ : Type u} {V₂ : Type w}
     {P₁ : PathComplex V₁} {P₂ : PathComplex V₂} {F : V₁ × Fin 2 → V₂}
     (hF : IsWeakPathMorphism P₁.cylinder P₂ F) (k : ℕ) :
     omegaSubmodule 𝔽 P₁ k →ₗ[𝔽] omegaSubmodule 𝔽 P₂ (k + 1) :=

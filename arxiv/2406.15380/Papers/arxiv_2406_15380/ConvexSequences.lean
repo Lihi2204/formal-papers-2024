@@ -63,12 +63,12 @@ from Angshuman R. Goswami, *On approximately Convex and Affine Sequences* (`arXi
 
 Read against `main.tex` (`arXiv:2406.15380v1`):
 
-* Introduction (`\label{E99}`, lines 120–130): `IsConvexSeq`, `IsConcaveSeq`, `IsArithmeticSeq`,
+* Introduction (Equation `(1)`, lines 120–130): `IsConvexSeq`, `IsConcaveSeq`, `IsArithmeticSeq`,
   `isConvexSeq_iff_sub_le_sub`, `isConvexSeq_iff_monotone_diff`,
   `isArithmeticSeq_iff_isConvexSeq_and_isConcaveSeq`.
 * Introduction (lines 163–173): `IsWrightConvexOn`, `isWrightConvexOn_iff_four_point`,
   `isWrightConvexOn_iff_four_point_Icc`, `isWrightConvexOn_of_convexOn`.
-* Introduction (lines 174–178) and Section 1, Theorem 1.5 (`\label{T09}`, lines 303–352):
+* Introduction (lines 174–178) and Section 1, Theorem 1.5 (Equation `(12)`, lines 303–352):
   `IsWrightConvexSeq`,
   `IsConvexSeqPos`, `IsWrightConvexSeqPos`, `IsConvexSeq.add_step_le_add`,
   `IsConvexSeq.add_one_sub_one_le`, `IsConvexSeq.add_two_sub_two_le`,

@@ -93,10 +93,12 @@ def FlatLP.size (L : FlatLP) : ℕ :=
 
 theorem length_encodeFlatRule {n : ℕ} (r : FlatRule n) :
     (encodeFlatRule r).length = 3 + r.posBody.length + r.negBody.length := by
+  cases r
   simp only [encodeFlatRule, List.length_cons, List.length_append, List.length_map]
   omega
 
 theorem two_le_length_encodeFlatLP (L : FlatLP) : 2 ≤ (encodeFlatLP L).length := by
+  cases L
   simp [encodeFlatLP]
 
 theorem two_le_size (L : FlatLP) : 2 ≤ L.size := by

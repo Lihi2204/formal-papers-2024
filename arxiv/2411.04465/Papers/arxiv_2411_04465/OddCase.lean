@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santak Panda, Kartikeya Rai, Amitabha
    Tripathi, "On the Frobenius Problem for Some Generalized Fibonacci Subsequences -- I",
-   arXiv:2411.04465, https://arxiv.org/abs/2411.04465. Original paper copyright (c) 2024 the
+   arXiv:2411.04465v1, https://arxiv.org/abs/2411.04465. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,16 +22,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Two-Generator Numerical Semigroup Invariants and the Odd-Step Subsequence Case
 
-This module formalizes Equation `\eqref{e(S)=2}` and Section 3 of Santak Panda,
+This module formalizes Eq. (1) (`main.tex:125-129`) and Section 3 of Santak Panda,
 Kartikeya Rai, and Amitabha Tripathi, *On the Frobenius Problem for Some Generalized Fibonacci
-Subsequences -- I* (`arXiv:2411.04465`), establishing:
+Subsequences -- I* (`arXiv:2411.04465v1`), establishing:
 - the Apéry set, Frobenius number, Sylvester genus, minimal generators, embedding dimension, and
-  pseudo-Frobenius set of two-generator numerical semigroups `⟨a, b⟩` (Equation `\eqref{e(S)=2}`);
+  pseudo-Frobenius set of two-generator numerical semigroups `⟨a, b⟩` (Eq. (1));
 - the collapse of `⟨V_n, V_{n + d}, V_{n + 2 d}, …⟩` to the two-generator submonoid
-  `⟨V_n, V_{n + d}⟩` when `d` is odd (Theorem `\label{e(S)_odd}`);
+  `⟨V_n, V_{n + d}⟩` when `d` is odd (Theorem 3.1, `main.tex:269`);
 - the resulting embedding dimension `e(S) = 2`, Frobenius number `(V_n - 1)(V_{n + d} - 1) - 1`,
   genus `(V_n - 1)(V_{n + d} - 1) / 2`, and pseudo-Frobenius set
-  `{(V_n - 1)(V_{n + d} - 1) - 1}` in the odd-step case (Theorem `\label{odd_case}`).
+  `{(V_n - 1)(V_{n + d} - 1) - 1}` in the odd-step case (Theorem 3.2, `main.tex:278`).
 
 ## Main declarations
 
@@ -41,25 +41,24 @@ Subsequences -- I* (`arXiv:2411.04465`), establishing:
   `Papers.arxiv_2411_04465.numericalGenus_closure_pair_rat`,
   `Papers.arxiv_2411_04465.minimalGenerators_closure_pair`,
   `Papers.arxiv_2411_04465.embeddingDimension_closure_pair`,
-  `Papers.arxiv_2411_04465.pseudoFrobeniusSet_closure_pair`: Equation `\eqref{e(S)=2}`.
-- `Papers.arxiv_2411_04465.genFibSubseqSubmonoid_eq_closure_pair_of_odd`:
-  Theorem `\label{e(S)_odd}`.
+  `Papers.arxiv_2411_04465.pseudoFrobeniusSet_closure_pair`: Eq. (1).
+- `Papers.arxiv_2411_04465.genFibSubseqSubmonoid_eq_closure_pair_of_odd`: Theorem 3.1.
 - `Papers.arxiv_2411_04465.embeddingDimension_genFibSubseqSubmonoid_of_odd`,
   `Papers.arxiv_2411_04465.numericalFrobenius_genFibSubseqSubmonoid_of_odd`,
   `Papers.arxiv_2411_04465.two_mul_numericalGenus_genFibSubseqSubmonoid_of_odd`,
   `Papers.arxiv_2411_04465.numericalGenus_genFibSubseqSubmonoid_of_odd_rat`,
   `Papers.arxiv_2411_04465.pseudoFrobeniusSet_genFibSubseqSubmonoid_of_odd`,
-  `Papers.arxiv_2411_04465.odd_case_summary`: Theorem `\label{odd_case}`.
+  `Papers.arxiv_2411_04465.odd_case_summary`: Theorem 3.2.
 
 ## Source correspondence
 
-Source: `main.tex` (`arXiv:2411.04465`):
-- Equation `\eqref{e(S)=2}` (lines 125--129): `aperySet_closure_pair_eq`,
+Source: `main.tex` (`arXiv:2411.04465v1`):
+- Eq. (1) (`main.tex:125-129`): `aperySet_closure_pair_eq`,
   `numericalFrobenius_closure_pair`, `two_mul_numericalGenus_closure_pair`,
   `numericalGenus_closure_pair_rat`, `minimalGenerators_closure_pair`,
   `embeddingDimension_closure_pair`, `pseudoFrobeniusSet_closure_pair`.
-- Theorem `\label{e(S)_odd}` (lines 269--272): `genFibSubseqSubmonoid_eq_closure_pair_of_odd`.
-- Theorem `\label{odd_case}` (lines 278--290):
+- Theorem 3.1 (`main.tex:269-272`): `genFibSubseqSubmonoid_eq_closure_pair_of_odd`.
+- Theorem 3.2 (`main.tex:278-290`):
   - part (i): `embeddingDimension_genFibSubseqSubmonoid_of_odd`;
   - part (ii): `numericalFrobenius_genFibSubseqSubmonoid_of_odd`;
   - part (iii): `two_mul_numericalGenus_genFibSubseqSubmonoid_of_odd`,
@@ -69,16 +68,18 @@ Source: `main.tex` (`arXiv:2411.04465`):
 
 ## Formalization Notes
 
-None in Equation `\eqref{e(S)=2}` or Section 3.
+`embeddingDimension_genFibSubseqSubmonoid_of_odd` and `odd_case_summary` make explicit the
+standing non-unit hypotheses `1 < V_n` and `1 < V_{n + d}` (when `V_n = 1` or `V_{n + d} = 1`,
+`S = ℕ` has embedding dimension `1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04465
 
 open AddSubmonoid
 
-/-! ### Two-Generator Numerical Semigroup Invariants (`\eqref{e(S)=2}`) -/
+/-! ### Two-Generator Numerical Semigroup Invariants (Eq. (1)) -/
 
 private lemma closure_pair_eq_top_of_one_mem {a b : ℕ} (h1 : 1 ∈ ({a, b} : Set ℕ)) :
     AddSubmonoid.closure ({a, b} : Set ℕ) = ⊤ :=
@@ -93,13 +94,13 @@ private lemma closure_pair_ne_top {a b : ℕ} (ha : 1 < a) (hb : 1 < b) :
   simp only [smul_eq_mul] at hxy
   rcases x with _ | x <;> rcases y with _ | y <;> nlinarith
 
-/-- **Equation `\eqref{e(S)=2}`, Apéry set**: for coprime `a, b : ℕ`, the Apéry set of `⟨a, b⟩`
+/-- **Eq. (1), Apéry set**: for coprime `a, b : ℕ`, the Apéry set of `⟨a, b⟩`
 with respect to `a` is `{x * b | x < a}`. -/
 theorem aperySet_closure_pair_eq {a b : ℕ} (hab : Nat.Coprime a b) :
     (AddSubmonoid.closure ({a, b} : Set ℕ)).aperySet a = (fun x ↦ x * b) '' Set.Iio a :=
   aperySet_closure_pair hab
 
-/-- **Equation `\eqref{e(S)=2}`, Frobenius number**: for coprime `a, b : ℕ` (including `a = 1` or
+/-- **Eq. (1), Frobenius number**: for coprime `a, b : ℕ` (including `a = 1` or
 `b = 1`), `F(⟨a, b⟩) = a * b - a - b` in `ℤ`. -/
 theorem numericalFrobenius_closure_pair {a b : ℕ} (hab : Nat.Coprime a b) :
     (AddSubmonoid.closure ({a, b} : Set ℕ)).numericalFrobenius =
@@ -132,7 +133,7 @@ theorem numericalFrobenius_closure_pair {a b : ℕ} (hab : Nat.Coprime a b) :
   rw [hF]
   zify [hle1, hle2]
 
-/-- **Equation `\eqref{e(S)=2}`, genus (natural-number form)**: for coprime positive integers
+/-- **Eq. (1), genus (natural-number form)**: for coprime positive integers
 `a, b`, `2 * g(⟨a, b⟩) = (a - 1) * (b - 1)`. -/
 theorem two_mul_numericalGenus_closure_pair {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     (hab : Nat.Coprime a b) :
@@ -149,7 +150,7 @@ theorem two_mul_numericalGenus_closure_pair {a b : ℕ} (ha : 1 ≤ a) (hb : 1 �
     · exact dvd_mul_of_dvd_left ⟨a / 2, by omega⟩ _
   exact Nat.mul_div_cancel' heven
 
-/-- **Equation `\eqref{e(S)=2}`, genus (rational form)**: for coprime positive integers `a, b`,
+/-- **Eq. (1), genus (rational form)**: for coprime positive integers `a, b`,
 `(g(⟨a, b⟩) : ℚ) = ((a - 1) * (b - 1)) / 2`. -/
 theorem numericalGenus_closure_pair_rat {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     (hab : Nat.Coprime a b) :
@@ -161,7 +162,7 @@ theorem numericalGenus_closure_pair_rat {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b
   push_cast [ha, hb] at h2g
   linarith
 
-/-- **Equation `\eqref{e(S)=2}`, embedding dimension**: when `1 < a`, `1 < b`, and
+/-- **Eq. (1), embedding dimension**: when `1 < a`, `1 < b`, and
 `Nat.Coprime a b`, the numerical semigroup `⟨a, b⟩` has embedding dimension `2`. -/
 theorem embeddingDimension_closure_pair {a b : ℕ} (ha : 1 < a) (hb : 1 < b)
     (hab : Nat.Coprime a b) :
@@ -182,7 +183,7 @@ theorem embeddingDimension_closure_pair {a b : ℕ} (ha : 1 < a) (hb : 1 < b)
     exact h1
   omega
 
-/-- **Equation `\eqref{e(S)=2}`, minimal generating set**: when `1 < a`, `1 < b`, and
+/-- **Eq. (1), minimal generating set**: when `1 < a`, `1 < b`, and
 `Nat.Coprime a b`, `⟨a, b⟩.minimalGenerators = {a, b}`. -/
 theorem minimalGenerators_closure_pair {a b : ℕ} (ha : 1 < a) (hb : 1 < b)
     (hab : Nat.Coprime a b) :
@@ -199,7 +200,7 @@ theorem minimalGenerators_closure_pair {a b : ℕ} (ha : 1 < a) (hb : 1 < b)
       embeddingDimension_closure_pair ha hb hab]
   exact Set.eq_of_subset_of_ncard_le hsub hcard (Set.toFinite _)
 
-/-- **Equation `\eqref{e(S)=2}`, pseudo-Frobenius set**: for coprime positive integers `a, b`,
+/-- **Eq. (1), pseudo-Frobenius set**: for coprime positive integers `a, b`,
 `PF(⟨a, b⟩) = {a * b - a - b}`. -/
 theorem pseudoFrobeniusSet_closure_pair {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     (hab : Nat.Coprime a b) :
@@ -228,7 +229,7 @@ private lemma coprime_genFib_self_add_of_coprime_fib {a b n d : ℕ} (hab : Nat.
   rw [Nat.coprime_iff_gcd_eq_one, gcd_genFib_self_add_eq_gcd_fib hab hn d]
   exact hfd.gcd_eq_one
 
-/-- **Theorem `\label{e(S)_odd}`**: when `d` is odd and `1 ≤ n`, the submonoid
+/-- **Theorem 3.1 (`main.tex:269`)**: when `d` is odd and `1 ≤ n`, the submonoid
 `⟨V_n, V_{n + d}, V_{n + 2 d}, …⟩` coincides with the two-generator submonoid
 `⟨V_n, V_{n + d}⟩`. -/
 theorem genFibSubseqSubmonoid_eq_closure_pair_of_odd {a b n d : ℕ} (hn : 1 ≤ n) (hd : Odd d) :
@@ -267,7 +268,7 @@ theorem genFibSubseqSubmonoid_eq_closure_pair_of_odd {a b n d : ℕ} (hn : 1 ≤
     · simpa using genFib_add_mul_mem_genFibSubseqSubmonoid a b n d 0
     · simpa using genFib_add_mul_mem_genFibSubseqSubmonoid a b n d 1
 
-/-- **Theorem `\label{odd_case}` (i)**: when `d` is odd, `gcd(a, b) = 1`, `gcd(V_n, F_d) = 1`,
+/-- **Theorem 3.2 (i)**: when `d` is odd, `gcd(a, b) = 1`, `gcd(V_n, F_d) = 1`,
 `1 ≤ n`, and `1 < V_n`, `1 < V_{n + d}`, the embedding dimension of
 `S = ⟨V_n, V_{n + d}, V_{n + 2 d}, …⟩` is `2`. -/
 theorem embeddingDimension_genFibSubseqSubmonoid_of_odd {a b n d : ℕ} (hab : Nat.Coprime a b)
@@ -278,7 +279,7 @@ theorem embeddingDimension_genFibSubseqSubmonoid_of_odd {a b n d : ℕ} (hab : N
   exact embeddingDimension_closure_pair hn1 hnd1
     (coprime_genFib_self_add_of_coprime_fib hab hn hfd)
 
-/-- **Theorem `\label{odd_case}` (ii)**: when `d` is odd, `gcd(a, b) = 1`, `gcd(V_n, F_d) = 1`,
+/-- **Theorem 3.2 (ii)**: when `d` is odd, `gcd(a, b) = 1`, `gcd(V_n, F_d) = 1`,
 and `1 ≤ n`, the Frobenius number of `S = ⟨V_n, V_{n + d}, V_{n + 2 d}, …⟩` is
 `(V_n - 1)(V_{n + d} - 1) - 1`. -/
 theorem numericalFrobenius_genFibSubseqSubmonoid_of_odd {a b n d : ℕ} (hab : Nat.Coprime a b)
@@ -289,7 +290,7 @@ theorem numericalFrobenius_genFibSubseqSubmonoid_of_odd {a b n d : ℕ} (hab : N
     numericalFrobenius_closure_pair (coprime_genFib_self_add_of_coprime_fib hab hn hfd)]
   ring
 
-/-- **Theorem `\label{odd_case}` (iii), natural-number form**: when `d` is odd, `1 ≤ a`, `1 ≤ b`,
+/-- **Theorem 3.2 (iii), natural-number form**: when `d` is odd, `1 ≤ a`, `1 ≤ b`,
 `1 ≤ n`, `gcd(a, b) = 1`, and `gcd(V_n, F_d) = 1`, twice the genus of
 `S = ⟨V_n, V_{n + d}, V_{n + 2 d}, …⟩` equals `(V_n - 1)(V_{n + d} - 1)`. -/
 theorem two_mul_numericalGenus_genFibSubseqSubmonoid_of_odd {a b n d : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
@@ -301,7 +302,7 @@ theorem two_mul_numericalGenus_genFibSubseqSubmonoid_of_odd {a b n d : ℕ} (ha 
   exact two_mul_numericalGenus_closure_pair (genFib_pos ha hb hn)
     (genFib_pos ha hb (by omega)) (coprime_genFib_self_add_of_coprime_fib hab hn hfd)
 
-/-- **Theorem `\label{odd_case}` (iii), rational form**: when `d` is odd, `1 ≤ a`, `1 ≤ b`,
+/-- **Theorem 3.2 (iii), rational form**: when `d` is odd, `1 ≤ a`, `1 ≤ b`,
 `1 ≤ n`, `gcd(a, b) = 1`, and `gcd(V_n, F_d) = 1`, the genus of
 `S = ⟨V_n, V_{n + d}, V_{n + 2 d}, …⟩` equals `(V_n - 1)(V_{n + d} - 1) / 2` in `ℚ`. -/
 theorem numericalGenus_genFibSubseqSubmonoid_of_odd_rat {a b n d : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
@@ -313,7 +314,7 @@ theorem numericalGenus_genFibSubseqSubmonoid_of_odd_rat {a b n d : ℕ} (ha : 1 
   exact numericalGenus_closure_pair_rat (genFib_pos ha hb hn)
     (genFib_pos ha hb (by omega)) (coprime_genFib_self_add_of_coprime_fib hab hn hfd)
 
-/-- **Theorem `\label{odd_case}` (iv)**: when `d` is odd, `1 ≤ a`, `1 ≤ b`, `1 ≤ n`,
+/-- **Theorem 3.2 (iv)**: when `d` is odd, `1 ≤ a`, `1 ≤ b`, `1 ≤ n`,
 `gcd(a, b) = 1`, and `gcd(V_n, F_d) = 1`, the pseudo-Frobenius set of
 `S = ⟨V_n, V_{n + d}, V_{n + 2 d}, …⟩` is `{(V_n - 1)(V_{n + d} - 1) - 1}`. -/
 theorem pseudoFrobeniusSet_genFibSubseqSubmonoid_of_odd {a b n d : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
@@ -326,7 +327,7 @@ theorem pseudoFrobeniusSet_genFibSubseqSubmonoid_of_odd {a b n d : ℕ} (ha : 1 
       (coprime_genFib_self_add_of_coprime_fib hab hn hfd)]
   ring_nf
 
-/-- **Theorem `\label{odd_case}` (combined summary)**: for `d` odd, `1 ≤ a`, `1 ≤ b`, `1 ≤ n`,
+/-- **Theorem 3.2 (combined summary)**: for `d` odd, `1 ≤ a`, `1 ≤ b`, `1 ≤ n`,
 `gcd(a, b) = 1`, `gcd(V_n, F_d) = 1`, and `1 < V_n`, `1 < V_{n + d}`, the numerical semigroup
 `S = ⟨V_n, V_{n + d}, V_{n + 2 d}, …⟩` satisfies:
 (i) `e(S) = 2`;

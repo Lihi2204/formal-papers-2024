@@ -1,0 +1,25 @@
+✔ [7698/7730] Built Papers.arxiv_2404_03761.Defs (5.0s)
+✖ [7700/7730] Building Papers.arxiv_2404_03761.TanhBasics (7.9s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2404_03761/TanhBasics.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2404_03761/TanhBasics.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2404_03761/TanhBasics.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2404_03761/TanhBasics.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2404_03761/TanhBasics.setup.json --json
+error: Papers/arxiv_2404_03761/TanhBasics.lean:338:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2404_03761/TanhBasics.lean:373:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2404_03761/TanhBasics.lean:413:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✖ [7704/7730] Building Papers.arxiv_2404_03761.WeightedCSCore (9.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2404_03761/WeightedCSCore.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2404_03761/WeightedCSCore.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2404_03761/WeightedCSCore.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2404_03761/WeightedCSCore.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2404_03761/WeightedCSCore.setup.json --json
+error: Papers/arxiv_2404_03761/WeightedCSCore.lean:441:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2404_03761/WeightedCSCore.lean:443:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✔ [7728/7730] Built Papers.arxiv_2404_03761.LowerBounds (5.8s)
+Some required targets logged failures:
+- Papers.arxiv_2404_03761.TanhBasics
+- Papers.arxiv_2404_03761.WeightedCSCore
+error: build failed

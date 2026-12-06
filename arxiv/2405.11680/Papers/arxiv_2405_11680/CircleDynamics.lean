@@ -51,7 +51,7 @@ crises"* (`arXiv:2405.11680v1`):
   `exists_upoCoding_of_isPeriodicPt`: symbolic coding of unstable periodic orbits.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set Topology
 open scoped ENNReal
@@ -71,19 +71,19 @@ scoped instance instFactPosTwoMulPi : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_p
 noncomputable def circlePi : Circle2Pi := ((Real.pi : ℝ) : Circle2Pi)
 
 /-- Definitional unfolding of `circlePi`. -/
-lemma circlePi_def : circlePi = ((Real.pi : ℝ) : Circle2Pi) := rfl
+lemma circlePi_def : circlePi = ((Real.pi : ℝ) : Circle2Pi) := by rfl
 
 /-- The distinguished point $\pi / 2 \in \mathbb{R} / 2\pi\mathbb{Z}$. -/
 noncomputable def circlePiHalf : Circle2Pi := ((Real.pi / 2 : ℝ) : Circle2Pi)
 
 /-- Definitional unfolding of `circlePiHalf`. -/
-lemma circlePiHalf_def : circlePiHalf = ((Real.pi / 2 : ℝ) : Circle2Pi) := rfl
+lemma circlePiHalf_def : circlePiHalf = ((Real.pi / 2 : ℝ) : Circle2Pi) := by rfl
 
 /-- The distinguished point $3\pi / 2 \in \mathbb{R} / 2\pi\mathbb{Z}$. -/
 noncomputable def circleThreePiHalf : Circle2Pi := ((3 * Real.pi / 2 : ℝ) : Circle2Pi)
 
 /-- Definitional unfolding of `circleThreePiHalf`. -/
-lemma circleThreePiHalf_def : circleThreePiHalf = ((3 * Real.pi / 2 : ℝ) : Circle2Pi) := rfl
+lemma circleThreePiHalf_def : circleThreePiHalf = ((3 * Real.pi / 2 : ℝ) : Circle2Pi) := by rfl
 
 /-- In `Circle2Pi`, $\pi + \pi = 0$. -/
 @[simp]
@@ -109,7 +109,7 @@ lemma circleZero_ne_circlePi : (0 : Circle2Pi) ≠ circlePi := by
 noncomputable def triplingMap (θ : Circle2Pi) : Circle2Pi := (3 : ℕ) • θ
 
 /-- Definitional unfolding of `triplingMap`. -/
-lemma triplingMap_def (θ : Circle2Pi) : triplingMap θ = (3 : ℕ) • θ := rfl
+lemma triplingMap_def (θ : Circle2Pi) : triplingMap θ = (3 : ℕ) • θ := by rfl
 
 /-- Evaluation of `triplingMap` on a real representative. -/
 @[simp]
@@ -179,7 +179,7 @@ noncomputable def circleProbMeasure : Measure Circle2Pi :=
 
 /-- Definitional unfolding of `circleProbMeasure`. -/
 lemma circleProbMeasure_def :
-    circleProbMeasure = (ENNReal.ofReal (2 * Real.pi))⁻¹ • (volume : Measure Circle2Pi) := rfl
+    circleProbMeasure = (ENNReal.ofReal (2 * Real.pi))⁻¹ • (volume : Measure Circle2Pi) := by rfl
 
 /-- `circleProbMeasure` is a probability measure on `Circle2Pi`. -/
 instance instIsProbabilityMeasureCircleProbMeasure :
@@ -194,11 +194,11 @@ noncomputable def circleProb : ProbabilityMeasure Circle2Pi :=
 
 /-- Definitional unfolding of `circleProb`. -/
 lemma circleProb_def :
-    circleProb = ⟨circleProbMeasure, instIsProbabilityMeasureCircleProbMeasure⟩ := rfl
+    circleProb = ⟨circleProbMeasure, instIsProbabilityMeasureCircleProbMeasure⟩ := by rfl
 
 /-- Coercing `circleProb` to `Measure Circle2Pi` yields `circleProbMeasure`. -/
 @[simp, grind =]
-lemma coe_circleProb : (circleProb : Measure Circle2Pi) = circleProbMeasure := rfl
+lemma coe_circleProb : (circleProb : Measure Circle2Pi) = circleProbMeasure := by rfl
 
 /-- Canonical homeomorphism conjugating `UnitAddCircle` with `Circle2Pi`. -/
 private noncomputable def unitToCircleHomeomorph : UnitAddCircle ≃ₜ Circle2Pi :=
@@ -322,11 +322,11 @@ noncomputable def circleCos : Circle2Pi → ℝ :=
   Real.cos_periodic.lift
 
 /-- Definitional unfolding of `circleCos`. -/
-lemma circleCos_def : circleCos = Real.cos_periodic.lift := rfl
+lemma circleCos_def : circleCos = Real.cos_periodic.lift := by rfl
 
 /-- Evaluating `circleCos` on a real angle $\theta \in \mathbb{R}$ gives $\cos\theta$. -/
 @[simp]
-lemma circleCos_coe (θ : ℝ) : circleCos (θ : Circle2Pi) = Real.cos θ := rfl
+lemma circleCos_coe (θ : ℝ) : circleCos (θ : Circle2Pi) = Real.cos θ := by rfl
 
 /-- `circleCos` is continuous on `Circle2Pi`. -/
 @[fun_prop]
@@ -417,7 +417,7 @@ noncomputable def upoAngle (N : ℕ) (a : ℕ → ℕ) : Circle2Pi :=
 /-- Definitional unfolding of `upoAngle`. -/
 lemma upoAngle_def (N : ℕ) (a : ℕ → ℕ) :
     upoAngle N a = ↑(2 * Real.pi *
-      ∑ i ∈ Finset.range N, (a i : ℝ) * (3 : ℝ) ^ (N - 1 - i) / ((3 : ℝ) ^ N - 1)) := rfl
+      ∑ i ∈ Finset.range N, (a i : ℝ) * (3 : ℝ) ^ (N - 1 - i) / ((3 : ℝ) ^ N - 1)) := by rfl
 
 private lemma three_pow_sub_one_pos {N : ℕ} (hN : 1 ≤ N) : (0 : ℝ) < (3 : ℝ) ^ N - 1 := by
   have h3 : (1 : ℝ) < 3 := by norm_num

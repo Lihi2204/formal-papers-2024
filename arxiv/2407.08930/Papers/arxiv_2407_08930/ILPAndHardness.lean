@@ -333,7 +333,7 @@ theorem ilpObjective_le_zero [Fintype C] [Fintype L]
 /-- Scheduling no circuit attains objective `0` (`main.tex:287`). -/
 theorem ilpObjective_zero [Fintype C] [Fintype L] (inst : SchedulingInstance V C L) :
     ilpObjective inst (fun _ _ ↦ 0) = 0 := by
-  rw [ilpObjective_eq_sum_sub_one]
+  rw [ilpObjective_eq_sum_sub_one inst]
   simp
 
 /-- Scheduling at least one circuit `(i₀, j₀)` with `q_{i₀, j₀} A_{i₀} < 1` makes the ILP

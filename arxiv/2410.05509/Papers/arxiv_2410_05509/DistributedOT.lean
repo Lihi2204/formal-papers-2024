@@ -11,11 +11,13 @@ module
    endorsement by the original authors or copyright holders is implied.
    See README.md. -/
 
+public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Combinatorics.Digraph.Orientation
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
-public import Papers.arxiv_2410_05509.TwoBlockADMM
+public import Mathlib.Topology.Instances.Real.Lemmas
 public import TauCeti.Combinatorics.Digraph.ArrowWalk
 
+import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -60,37 +62,47 @@ Section III-B (Step 3 Laplacian consensus).
   `Papers.arxiv_2410_05509.exists_isRegDecentralizedOTOptimalUncap`,
   `Papers.arxiv_2410_05509.subsingleton_isRegDecentralizedOTOptimal`,
   `Papers.arxiv_2410_05509.subsingleton_isRegDecentralizedOTOptimalUncap`,
-  `Papers.arxiv_2410_05509.tendsto_regWasserstein1_nhdsGT_zero`.
+  `Papers.arxiv_2410_05509.tendsto_regWasserstein1_nhdsGT_zero`,
+  `Papers.arxiv_2410_05509.regConsensusObj`,
+  `Papers.arxiv_2410_05509.regConsensusVal`,
+  `Papers.arxiv_2410_05509.IsRegConsensusOptimal`,
+  `Papers.arxiv_2410_05509.exists_isRegConsensusOptimal`,
+  `Papers.arxiv_2410_05509.subsingleton_isRegConsensusOptimal`.
 - **Symmetrized digraph Laplacian**:
   `Papers.arxiv_2410_05509.lapMatrix_toSimpleGraphInclusive_mulVec_apply`,
   `Papers.arxiv_2410_05509.lapMatrix_toSimpleGraphInclusive_mulVec_eq_zero_iff`.
 
 ## Source correspondence
 
-- `IEEE.tex` Section II (, lines 241–278): `GraphArc`, `outNeighbors`,
+- `IEEE.tex` Section II (lines 241–278): `GraphArc`, `outNeighbors`,
   `inNeighbors`, `undirNeighbors`, `IsProbDist`, `netDemand`, and `negDiv`.
-- `IEEE.tex` Eq. `\eqref{min-cost-flow}`, Assumption 1, and
-  Remark II.1 (lines 257–301): `minCostFlowFeasible`, `totalTransportCost`, `wasserstein1`,
+- `IEEE.tex` Eq. `(2)` (`min-cost-flow`), `Assumption 1`, and
+  `Remark 2.1` (lines 257–301): `minCostFlowFeasible`, `totalTransportCost`, `wasserstein1`,
   `IsMinCostFlowOptimal`, and `exists_isMinCostFlowOptimal`.
-- `IEEE.tex` Section II-A, Eqs. `\eqref{decentralized}` and `\eqref{R.D.OT}`, Remark II.2, and
-  Remark II.3 Eq. (5) (lines 305–390):
+- `IEEE.tex` Section II-A, `(decentralized)`, Eq. `(3)` (`R.D.OT`), `Remark 2.2`, and
+  `Remark 2.3` Eq. `(4)` (lines 305–390):
   `localArcCost`, `sum_localArcCost_eq_totalTransportCost`, `decentralizedOTFeasible`,
   `sInf_decentralized_eq_wasserstein1`, `regDecentralizedObj`, `regDecentralizedObjScaled`,
   `regWasserstein1`, `exists_isRegDecentralizedOTOptimal`,
   `subsingleton_isRegDecentralizedOTOptimal`, and `tendsto_regWasserstein1_nhdsGT_zero`.
-- `IEEE.tex` Remark III.2 (lines 888–895): `minCostFlowFeasibleUncap`,
+- `IEEE.tex` `Remark 3.4` (lines 888–895): `minCostFlowFeasibleUncap`,
   `decentralizedOTFeasibleUncap`, `IsRegDecentralizedOTOptimalUncap`,
   `exists_isRegDecentralizedOTOptimalUncap`, and `subsingleton_isRegDecentralizedOTOptimalUncap`.
+- `IEEE.tex` `Remark 3.5` (lines 897–899) and Eq. `(1)` (lines 159–162):
+  `regConsensusObj`, `regConsensusVal`, `IsRegConsensusOptimal`,
+  `exists_isRegConsensusOptimal`, and `subsingleton_isRegConsensusOptimal`.
 - `IEEE.tex` Section III-B Step 3 Laplacian consensus (lines 868–877):
   `lapMatrix_toSimpleGraphInclusive_mulVec_apply` and
   `lapMatrix_toSimpleGraphInclusive_mulVec_eq_zero_iff`.
 
 ## Formalization Notes
 
-None.
+- Following Section II-A (`IEEE.tex` line 367), `regDecentralizedObj` uses the unrescaled
+  parameter $\gamma$, while `regDecentralizedObjScaled` records the initial $\gamma / |V|$
+  scaling (`regDecentralizedObjScaled_eq_regDecentralizedObj`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Matrix Relation Set Topology
 
@@ -102,9 +114,34 @@ section DigraphOperators
 
 variable {V : Type*}
 
-/-- Directed arcs $(i, j) \in \mathcal{A}$ of a digraph $D$, canonically identified with
-`Σ v w, D.AdjHom v w` via `Digraph.sigmaAdjHomEquiv`. -/
-abbrev GraphArc (D : Digraph V) := {e : V × V // D.Adj e.1 e.2}
+/-- Directed arcs $(i, j) \in \mathcal{A}$ of a digraph $D$. -/
+@[ext]
+structure GraphArc (D : Digraph V) where
+  /-- Source vertex $i$ of the directed arc $(i, j)$. -/
+  src : V
+  /-- Target vertex $j$ of the directed arc $(i, j)$. -/
+  dst : V
+  /-- Directed adjacency proof `D.Adj src dst`. -/
+  adj : D.Adj src dst
+
+/-- Decidable equality on directed arcs `GraphArc D`. -/
+instance instDecidableEqGraphArc [DecidableEq V] (D : Digraph V) :
+    DecidableEq (GraphArc D) :=
+  fun a b ↦
+    if h1 : a.src = b.src then
+      if h2 : a.dst = b.dst then
+        isTrue (GraphArc.ext h1 h2)
+      else isFalse (fun h ↦ h2 (congrArg GraphArc.dst h))
+    else isFalse (fun h ↦ h1 (congrArg GraphArc.src h))
+
+/-- `Fintype` instance on directed arcs `GraphArc D`. -/
+instance instFintypeGraphArc [Fintype V] (D : Digraph V) [DecidableRel D.Adj] :
+    Fintype (GraphArc D) :=
+  Fintype.ofEquiv {e : V × V // D.Adj e.1 e.2}
+    { toFun := fun e ↦ ⟨e.1.1, e.1.2, e.2⟩
+      invFun := fun e ↦ ⟨(e.src, e.dst), e.adj⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
 
 section FiniteGraph
 
@@ -144,15 +181,16 @@ $\mathrm{div}(\boldsymbol{\pi})_i = \sum_{j \in N^+(i)} \pi_{ij} -
 \sum_{j \in N^-(i)} \pi_{ji}$ on a finite directed graph. -/
 def negDiv [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
     (π : GraphArc D → ℝ) (i : V) : ℝ :=
-  (∑ e : GraphArc D, if e.1.1 = i then π e else 0) -
-    (∑ e : GraphArc D, if e.1.2 = i then π e else 0)
+  (∑ e : GraphArc D, if e.src = i then π e else 0) -
+    (∑ e : GraphArc D, if e.dst = i then π e else 0)
 
 /-- Definitional formula for `Papers.arxiv_2410_05509.negDiv`. -/
 theorem negDiv_def [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
     (π : GraphArc D → ℝ) (i : V) :
     negDiv D π i =
-      (∑ e : GraphArc D, if e.1.1 = i then π e else 0) -
-        (∑ e : GraphArc D, if e.1.2 = i then π e else 0) := rfl
+      (∑ e : GraphArc D, if e.src = i then π e else 0) -
+        (∑ e : GraphArc D, if e.dst = i then π e else 0) := by
+  delta negDiv; rfl
 
 @[simp]
 theorem negDiv_zero [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj] (i : V) :
@@ -170,15 +208,15 @@ theorem negDiv_add [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.A
 theorem negDiv_sub [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
     (π₁ π₂ : GraphArc D → ℝ) (i : V) :
     negDiv D (π₁ - π₂) i = negDiv D π₁ i - negDiv D π₂ i := by
-  have h1 : (∑ e : GraphArc D, if e.1.1 = i then (π₁ - π₂) e else 0) =
-      (∑ e : GraphArc D, if e.1.1 = i then π₁ e else 0) -
-        (∑ e : GraphArc D, if e.1.1 = i then π₂ e else 0) := by
+  have h1 : (∑ e : GraphArc D, if e.src = i then (π₁ - π₂) e else 0) =
+      (∑ e : GraphArc D, if e.src = i then π₁ e else 0) -
+        (∑ e : GraphArc D, if e.src = i then π₂ e else 0) := by
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun e _ ↦ ?_
     split_ifs <;> simp
-  have h2 : (∑ e : GraphArc D, if e.1.2 = i then (π₁ - π₂) e else 0) =
-      (∑ e : GraphArc D, if e.1.2 = i then π₁ e else 0) -
-        (∑ e : GraphArc D, if e.1.2 = i then π₂ e else 0) := by
+  have h2 : (∑ e : GraphArc D, if e.dst = i then (π₁ - π₂) e else 0) =
+      (∑ e : GraphArc D, if e.dst = i then π₁ e else 0) -
+        (∑ e : GraphArc D, if e.dst = i then π₂ e else 0) := by
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun e _ ↦ ?_
     split_ifs <;> simp
@@ -189,13 +227,13 @@ theorem negDiv_sub [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.A
 theorem negDiv_smul [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
     (r : ℝ) (π : GraphArc D → ℝ) (i : V) :
     negDiv D (r • π) i = r * negDiv D π i := by
-  have h1 : (∑ e : GraphArc D, if e.1.1 = i then (r • π) e else 0) =
-      r * ∑ e : GraphArc D, if e.1.1 = i then π e else 0 := by
+  have h1 : (∑ e : GraphArc D, if e.src = i then (r • π) e else 0) =
+      r * ∑ e : GraphArc D, if e.src = i then π e else 0 := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun e _ ↦ ?_
     split_ifs <;> simp
-  have h2 : (∑ e : GraphArc D, if e.1.2 = i then (r • π) e else 0) =
-      r * ∑ e : GraphArc D, if e.1.2 = i then π e else 0 := by
+  have h2 : (∑ e : GraphArc D, if e.dst = i then (r • π) e else 0) =
+      r * ∑ e : GraphArc D, if e.dst = i then π e else 0 := by
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun e _ ↦ ?_
     split_ifs <;> simp
@@ -206,46 +244,46 @@ theorem negDiv_smul [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.
 theorem negDiv_eq_sum_neighbors [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
     (π : GraphArc D → ℝ) (i : V) :
     negDiv D π i =
-      (∑ j ∈ outNeighbors D i, if h : D.Adj i j then π ⟨(i, j), h⟩ else 0) -
-        (∑ j ∈ inNeighbors D i, if h : D.Adj j i then π ⟨(j, i), h⟩ else 0) := by
-  have hout : (∑ e : GraphArc D, if e.1.1 = i then π e else 0) =
-      ∑ j ∈ outNeighbors D i, if h : D.Adj i j then π ⟨(i, j), h⟩ else 0 := by
+      (∑ j ∈ outNeighbors D i, if h : D.Adj i j then π ⟨i, j, h⟩ else 0) -
+        (∑ j ∈ inNeighbors D i, if h : D.Adj j i then π ⟨j, i, h⟩ else 0) := by
+  have hout : (∑ e : GraphArc D, if e.src = i then π e else 0) =
+      ∑ j ∈ outNeighbors D i, if h : D.Adj i j then π ⟨i, j, h⟩ else 0 := by
     rw [← Finset.sum_filter]
-    refine Finset.sum_bij (fun e _ ↦ e.1.2) ?_ ?_ ?_ ?_
+    refine Finset.sum_bij (fun e _ ↦ e.dst) ?_ ?_ ?_ ?_
     · intro e he
       rw [Finset.mem_filter] at he
-      exact (mem_outNeighbors_iff D).mpr (he.2 ▸ e.2)
+      exact (mem_outNeighbors_iff D).mpr (he.2 ▸ e.adj)
     · intro e₁ he₁ e₂ he₂ h12
       rw [Finset.mem_filter] at he₁ he₂
-      exact Subtype.ext (Prod.ext (he₁.2.trans he₂.2.symm) h12)
+      exact GraphArc.ext (he₁.2.trans he₂.2.symm) h12
     · intro j hj
       have hadj : D.Adj i j := (mem_outNeighbors_iff D).mp hj
-      exact ⟨⟨(i, j), hadj⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
+      exact ⟨⟨i, j, hadj⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
     · intro e he
       rw [Finset.mem_filter] at he
-      have hadj : D.Adj i e.1.2 := he.2 ▸ e.2
+      have hadj : D.Adj i e.dst := he.2 ▸ e.adj
       split_ifs
       congr 1
-      exact Subtype.ext (Prod.ext he.2 rfl)
-  have hin : (∑ e : GraphArc D, if e.1.2 = i then π e else 0) =
-      ∑ j ∈ inNeighbors D i, if h : D.Adj j i then π ⟨(j, i), h⟩ else 0 := by
+      exact GraphArc.ext he.2 rfl
+  have hin : (∑ e : GraphArc D, if e.dst = i then π e else 0) =
+      ∑ j ∈ inNeighbors D i, if h : D.Adj j i then π ⟨j, i, h⟩ else 0 := by
     rw [← Finset.sum_filter]
-    refine Finset.sum_bij (fun e _ ↦ e.1.1) ?_ ?_ ?_ ?_
+    refine Finset.sum_bij (fun e _ ↦ e.src) ?_ ?_ ?_ ?_
     · intro e he
       rw [Finset.mem_filter] at he
-      exact (mem_inNeighbors_iff D).mpr (he.2 ▸ e.2)
+      exact (mem_inNeighbors_iff D).mpr (he.2 ▸ e.adj)
     · intro e₁ he₁ e₂ he₂ h12
       rw [Finset.mem_filter] at he₁ he₂
-      exact Subtype.ext (Prod.ext h12 (he₁.2.trans he₂.2.symm))
+      exact GraphArc.ext h12 (he₁.2.trans he₂.2.symm)
     · intro j hj
       have hadj : D.Adj j i := (mem_inNeighbors_iff D).mp hj
-      exact ⟨⟨(j, i), hadj⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
+      exact ⟨⟨j, i, hadj⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
     · intro e he
       rw [Finset.mem_filter] at he
-      have hadj : D.Adj e.1.1 i := he.2 ▸ e.2
+      have hadj : D.Adj e.src i := he.2 ▸ e.adj
       split_ifs
       congr 1
-      exact Subtype.ext (Prod.ext rfl he.2)
+      exact GraphArc.ext rfl he.2
   rw [negDiv_def, hout, hin]
 
 /-- Flow conservation across all vertices: $\sum_{i \in V} \mathrm{div}(\boldsymbol{\pi})_i
@@ -286,11 +324,13 @@ def IsProbDist [Fintype V] (ρ : V → ℝ) : Prop :=
 
 /-- Definitional formula for `Papers.arxiv_2410_05509.IsProbDist`. -/
 theorem isProbDist_def [Fintype V] (ρ : V → ℝ) :
-    IsProbDist ρ = ((∀ i : V, 0 ≤ ρ i) ∧ ∑ i : V, ρ i = 1) := rfl
+    IsProbDist ρ = ((∀ i : V, 0 ≤ ρ i) ∧ ∑ i : V, ρ i = 1) := by
+  delta IsProbDist; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isProbDist_iff [Fintype V] {ρ : V → ℝ} :
-    IsProbDist ρ ↔ (∀ i : V, 0 ≤ ρ i) ∧ ∑ i : V, ρ i = 1 := Iff.rfl
+    IsProbDist ρ ↔ (∀ i : V, 0 ≤ ρ i) ∧ ∑ i : V, ρ i = 1 := by
+  delta IsProbDist; rfl
 
 /-- Net supply-demand imbalance $\boldsymbol{\rho} = \boldsymbol{\rho}^0 - \boldsymbol{\rho}^\infty$
 at each vertex. -/
@@ -299,11 +339,13 @@ def netDemand (ρ0 ρInf : V → ℝ) (i : V) : ℝ :=
 
 /-- Definitional formula for `Papers.arxiv_2410_05509.netDemand`. -/
 theorem netDemand_def (ρ0 ρInf : V → ℝ) (i : V) :
-    netDemand ρ0 ρInf i = ρ0 i - ρInf i := rfl
+    netDemand ρ0 ρInf i = ρ0 i - ρInf i := by
+  delta netDemand; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem netDemand_apply (ρ0 ρInf : V → ℝ) (i : V) :
-    netDemand ρ0 ρInf i = ρ0 i - ρInf i := rfl
+    netDemand ρ0 ρInf i = ρ0 i - ρInf i := by
+  delta netDemand; rfl
 
 /-- Total net imbalance vanishes for any two probability distributions $\boldsymbol{\rho}^0,
 \boldsymbol{\rho}^\infty$. -/
@@ -329,11 +371,13 @@ def InCapBox {D : Digraph V} (πCap : GraphArc D → ℝ) (π : GraphArc D → �
 
 /-- Definitional formula for `Papers.arxiv_2410_05509.InCapBox`. -/
 theorem inCapBox_def {D : Digraph V} (πCap : GraphArc D → ℝ) (π : GraphArc D → ℝ) :
-    InCapBox πCap π = ∀ e : GraphArc D, 0 ≤ π e ∧ π e ≤ πCap e := rfl
+    InCapBox πCap π = ∀ e : GraphArc D, 0 ≤ π e ∧ π e ≤ πCap e := by
+  delta InCapBox; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem inCapBox_iff {D : Digraph V} {πCap : GraphArc D → ℝ} {π : GraphArc D → ℝ} :
-    InCapBox πCap π ↔ ∀ e : GraphArc D, 0 ≤ π e ∧ π e ≤ πCap e := Iff.rfl
+    InCapBox πCap π ↔ ∀ e : GraphArc D, 0 ≤ π e ∧ π e ≤ πCap e := by
+  delta InCapBox; rfl
 
 /-- Uncapacitated nonnegativity constraint $\boldsymbol{\pi} \ge \boldsymbol{0}$ (corresponding
 to $\boldsymbol{\pi}^c = +\infty$). -/
@@ -342,11 +386,13 @@ def InNonnegBox {D : Digraph V} (π : GraphArc D → ℝ) : Prop :=
 
 /-- Definitional formula for `Papers.arxiv_2410_05509.InNonnegBox`. -/
 theorem inNonnegBox_def {D : Digraph V} (π : GraphArc D → ℝ) :
-    InNonnegBox π = ∀ e : GraphArc D, 0 ≤ π e := rfl
+    InNonnegBox π = ∀ e : GraphArc D, 0 ≤ π e := by
+  delta InNonnegBox; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem inNonnegBox_iff {D : Digraph V} {π : GraphArc D → ℝ} :
-    InNonnegBox π ↔ ∀ e : GraphArc D, 0 ≤ π e := Iff.rfl
+    InNonnegBox π ↔ ∀ e : GraphArc D, 0 ≤ π e := by
+  delta InNonnegBox; rfl
 
 theorem InCapBox.inNonnegBox {D : Digraph V} {πCap π : GraphArc D → ℝ} (h : InCapBox πCap π) :
     InNonnegBox π := fun e ↦ (h e).1
@@ -381,7 +427,9 @@ def totalTransportCost (D : Digraph V) [DecidableRel D.Adj] (c : GraphArc D → 
 /-- Definitional formula for `Papers.arxiv_2410_05509.totalTransportCost`. -/
 theorem totalTransportCost_def (D : Digraph V) [DecidableRel D.Adj] (c : GraphArc D → ℝ)
     (π : GraphArc D → ℝ) :
-    totalTransportCost D c π = ∑ e : GraphArc D, c e * π e := rfl
+    totalTransportCost D c π = ∑ e : GraphArc D, c e * π e := by
+  delta totalTransportCost
+  exact (rfl : (∑ e : GraphArc D, c e * π e) = _)
 
 end TransportCost
 
@@ -400,13 +448,15 @@ def minCostFlowFeasible (D : Digraph V) [DecidableRel D.Adj] (ρ0 ρInf : V → 
 theorem minCostFlowFeasible_def (D : Digraph V) [DecidableRel D.Adj] (ρ0 ρInf : V → ℝ)
     (πCap : GraphArc D → ℝ) :
     minCostFlowFeasible D ρ0 ρInf πCap =
-      {π | InCapBox πCap π ∧ ∀ i : V, negDiv D π i = netDemand ρ0 ρInf i} := rfl
+      {π | InCapBox πCap π ∧ ∀ i : V, negDiv D π i = netDemand ρ0 ρInf i} := by
+  delta minCostFlowFeasible; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_minCostFlowFeasible_iff {D : Digraph V} [DecidableRel D.Adj] {ρ0 ρInf : V → ℝ}
     {πCap : GraphArc D → ℝ} {π : GraphArc D → ℝ} :
     π ∈ minCostFlowFeasible D ρ0 ρInf πCap ↔
-      InCapBox πCap π ∧ ∀ i : V, negDiv D π i = netDemand ρ0 ρInf i := Iff.rfl
+      InCapBox πCap π ∧ ∀ i : V, negDiv D π i = netDemand ρ0 ρInf i := by
+  delta minCostFlowFeasible; rfl
 
 /-- Feasible set of the uncapacitated minimum-cost flow problem
 ($\boldsymbol{\pi}^c = +\infty$). -/
@@ -417,24 +467,28 @@ def minCostFlowFeasibleUncap (D : Digraph V) [DecidableRel D.Adj] (ρ0 ρInf : V
 /-- Definitional formula for `Papers.arxiv_2410_05509.minCostFlowFeasibleUncap`. -/
 theorem minCostFlowFeasibleUncap_def (D : Digraph V) [DecidableRel D.Adj] (ρ0 ρInf : V → ℝ) :
     minCostFlowFeasibleUncap D ρ0 ρInf =
-      {π | InNonnegBox π ∧ ∀ i : V, negDiv D π i = netDemand ρ0 ρInf i} := rfl
+      {π | InNonnegBox π ∧ ∀ i : V, negDiv D π i = netDemand ρ0 ρInf i} := by
+  delta minCostFlowFeasibleUncap; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_minCostFlowFeasibleUncap_iff {D : Digraph V} [DecidableRel D.Adj] {ρ0 ρInf : V → ℝ}
     {π : GraphArc D → ℝ} :
     π ∈ minCostFlowFeasibleUncap D ρ0 ρInf ↔
-      InNonnegBox π ∧ ∀ i : V, negDiv D π i = netDemand ρ0 ρInf i := Iff.rfl
+      InNonnegBox π ∧ ∀ i : V, negDiv D π i = netDemand ρ0 ρInf i := by
+  delta minCostFlowFeasibleUncap; rfl
 
 /-- Local node objective $f_i(\boldsymbol{\pi}) = \sum_{j \in N^+(i)} c_{ij} \pi_{ij}$
 assigning outgoing arc costs to agent $i \in V$. -/
 def localArcCost (D : Digraph V) [DecidableRel D.Adj] (c : GraphArc D → ℝ) (i : V)
     (π : GraphArc D → ℝ) : ℝ :=
-  ∑ e : GraphArc D, if e.1.1 = i then c e * π e else 0
+  ∑ e : GraphArc D, if e.src = i then c e * π e else 0
 
 /-- Definitional formula for `Papers.arxiv_2410_05509.localArcCost`. -/
 theorem localArcCost_def (D : Digraph V) [DecidableRel D.Adj] (c : GraphArc D → ℝ) (i : V)
     (π : GraphArc D → ℝ) :
-    localArcCost D c i π = ∑ e : GraphArc D, if e.1.1 = i then c e * π e else 0 := rfl
+    localArcCost D c i π = ∑ e : GraphArc D, if e.src = i then c e * π e else 0 := by
+  delta localArcCost
+  exact (rfl : (∑ e : GraphArc D, if e.src = i then c e * π e else 0) = _)
 
 /-- Decomposition of total transportation cost across agents:
 $\sum_{i \in V} f_i(\boldsymbol{\pi}) = \sum_{(i, j) \in \mathcal{A}} c_{ij} \pi_{ij}$. -/
@@ -442,7 +496,7 @@ theorem sum_localArcCost_eq_totalTransportCost (D : Digraph V) [DecidableRel D.A
     (c : GraphArc D → ℝ) (π : GraphArc D → ℝ) :
     ∑ i : V, localArcCost D c i π = totalTransportCost D c π := by
   simp only [localArcCost, totalTransportCost]
-  rw [Finset.sum_comm]
+  rw [Finset.sum_comm (f := fun i e ↦ if e.src = i then c e * π e else 0)]
   simp
 
 /-- Graph $1$-Wasserstein distance $\mathcal{W}_1(\boldsymbol{\rho}^0, \boldsymbol{\rho}^\infty)$
@@ -455,7 +509,9 @@ noncomputable def wasserstein1 (D : Digraph V) [DecidableRel D.Adj] (c : GraphAr
 theorem wasserstein1_def (D : Digraph V) [DecidableRel D.Adj] (c : GraphArc D → ℝ)
     (ρ0 ρInf : V → ℝ) (πCap : GraphArc D → ℝ) :
     wasserstein1 D c ρ0 ρInf πCap =
-      sInf (totalTransportCost D c '' minCostFlowFeasible D ρ0 ρInf πCap) := rfl
+      sInf (totalTransportCost D c '' minCostFlowFeasible D ρ0 ρInf πCap) := by
+  delta wasserstein1
+  exact (rfl : sInf (totalTransportCost D c '' minCostFlowFeasible D ρ0 ρInf πCap) = _)
 
 /-- Optimality predicate for the capacitated minimum-cost flow / $1$-Wasserstein problem. -/
 def IsMinCostFlowOptimal (D : Digraph V) [DecidableRel D.Adj] (c : GraphArc D → ℝ)
@@ -470,15 +526,19 @@ theorem isMinCostFlowOptimal_def (D : Digraph V) [DecidableRel D.Adj] (c : Graph
     IsMinCostFlowOptimal D c ρ0 ρInf πCap πStar =
       (πStar ∈ minCostFlowFeasible D ρ0 ρInf πCap ∧
         ∀ π ∈ minCostFlowFeasible D ρ0 ρInf πCap,
-          totalTransportCost D c πStar ≤ totalTransportCost D c π) := rfl
+          totalTransportCost D c πStar ≤ totalTransportCost D c π) := by
+  delta IsMinCostFlowOptimal
+  exact (rfl : (_ ∧ ∀ π ∈ minCostFlowFeasible D ρ0 ρInf πCap,
+    totalTransportCost D c πStar ≤ totalTransportCost D c π) = _)
 
-@[simp, grind =]
+@[grind =]
 theorem isMinCostFlowOptimal_iff {D : Digraph V} [DecidableRel D.Adj] {c : GraphArc D → ℝ}
     {ρ0 ρInf : V → ℝ} {πCap : GraphArc D → ℝ} {πStar : GraphArc D → ℝ} :
     IsMinCostFlowOptimal D c ρ0 ρInf πCap πStar ↔
       πStar ∈ minCostFlowFeasible D ρ0 ρInf πCap ∧
         ∀ π ∈ minCostFlowFeasible D ρ0 ρInf πCap,
-          totalTransportCost D c πStar ≤ totalTransportCost D c π := Iff.rfl
+          totalTransportCost D c πStar ≤ totalTransportCost D c π := by
+  delta IsMinCostFlowOptimal; rfl
 
 theorem isCompact_minCostFlowFeasible (D : Digraph V) [DecidableRel D.Adj] (ρ0 ρInf : V → ℝ)
     (πCap : GraphArc D → ℝ) :
@@ -556,15 +616,17 @@ theorem decentralizedOTFeasible_def (D : Digraph V) [DecidableRel D.Adj] (ρ0 ρ
     decentralizedOTFeasible D ρ0 ρInf πCap =
       {π | (∀ i : V, InCapBox πCap (π i)) ∧
         (∀ i : V, negDiv D (π i) i = netDemand ρ0 ρInf i) ∧
-        (∀ i j : V, D.Adj i j → π i = π j)} := rfl
+        (∀ i j : V, D.Adj i j → π i = π j)} := by
+  delta decentralizedOTFeasible; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_decentralizedOTFeasible_iff {D : Digraph V} [DecidableRel D.Adj] {ρ0 ρInf : V → ℝ}
     {πCap : GraphArc D → ℝ} {π : V → GraphArc D → ℝ} :
     π ∈ decentralizedOTFeasible D ρ0 ρInf πCap ↔
       (∀ i : V, InCapBox πCap (π i)) ∧
         (∀ i : V, negDiv D (π i) i = netDemand ρ0 ρInf i) ∧
-        (∀ i j : V, D.Adj i j → π i = π j) := Iff.rfl
+        (∀ i j : V, D.Adj i j → π i = π j) := by
+  delta decentralizedOTFeasible; rfl
 
 /-- Uncapacitated decentralized optimal transport feasible set ($\boldsymbol{\pi}^c = +\infty$). -/
 def decentralizedOTFeasibleUncap (D : Digraph V) [DecidableRel D.Adj] (ρ0 ρInf : V → ℝ) :
@@ -578,15 +640,17 @@ theorem decentralizedOTFeasibleUncap_def (D : Digraph V) [DecidableRel D.Adj] (�
     decentralizedOTFeasibleUncap D ρ0 ρInf =
       {π | (∀ i : V, InNonnegBox (π i)) ∧
         (∀ i : V, negDiv D (π i) i = netDemand ρ0 ρInf i) ∧
-        (∀ i j : V, D.Adj i j → π i = π j)} := rfl
+        (∀ i j : V, D.Adj i j → π i = π j)} := by
+  delta decentralizedOTFeasibleUncap; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_decentralizedOTFeasibleUncap_iff {D : Digraph V} [DecidableRel D.Adj] {ρ0 ρInf : V → ℝ}
     {π : V → GraphArc D → ℝ} :
     π ∈ decentralizedOTFeasibleUncap D ρ0 ρInf ↔
       (∀ i : V, InNonnegBox (π i)) ∧
         (∀ i : V, negDiv D (π i) i = netDemand ρ0 ρInf i) ∧
-        (∀ i j : V, D.Adj i j → π i = π j) := Iff.rfl
+        (∀ i j : V, D.Adj i j → π i = π j) := by
+  delta decentralizedOTFeasibleUncap; rfl
 
 /-- Equivalence between `decentralizedOTFeasible` and uniform copies of `minCostFlowFeasible`
 on a strongly connected digraph. -/
@@ -603,7 +667,7 @@ theorem mem_decentralizedOTFeasible_iff_of_isStronglyConnected {D : Digraph V}
       refine ⟨π i₀, ⟨hbox i₀, fun i ↦ ?_⟩, hconst⟩
       rw [← hconst i]
       exact hdiv i
-    · exact ⟨fun _ ↦ 0, ⟨fun e ↦ False.elim (hV ⟨e.1.1⟩), fun i ↦ False.elim (hV ⟨i⟩)⟩,
+    · exact ⟨fun _ ↦ 0, ⟨fun e ↦ False.elim (hV ⟨e.src⟩), fun i ↦ False.elim (hV ⟨i⟩)⟩,
         fun i ↦ False.elim (hV ⟨i⟩)⟩
   · rintro ⟨π₀, ⟨hbox, hdiv⟩, hconst⟩
     exact ⟨fun i ↦ hconst i ▸ hbox, fun i ↦ hconst i ▸ hdiv i,
@@ -624,7 +688,7 @@ theorem mem_decentralizedOTFeasibleUncap_iff_of_isStronglyConnected {D : Digraph
       refine ⟨π i₀, ⟨hbox i₀, fun i ↦ ?_⟩, hconst⟩
       rw [← hconst i]
       exact hdiv i
-    · exact ⟨fun _ ↦ 0, ⟨fun e ↦ False.elim (hV ⟨e.1.1⟩), fun i ↦ False.elim (hV ⟨i⟩)⟩,
+    · exact ⟨fun _ ↦ 0, ⟨fun e ↦ False.elim (hV ⟨e.src⟩), fun i ↦ False.elim (hV ⟨i⟩)⟩,
         fun i ↦ False.elim (hV ⟨i⟩)⟩
   · rintro ⟨π₀, ⟨hbox, hdiv⟩, hconst⟩
     exact ⟨fun i ↦ hconst i ▸ hbox, fun i ↦ hconst i ▸ hdiv i,
@@ -661,7 +725,10 @@ noncomputable def regDecentralizedObj (D : Digraph V) [DecidableRel D.Adj] (c : 
 theorem regDecentralizedObj_def (D : Digraph V) [DecidableRel D.Adj] (c : GraphArc D → ℝ)
     (γ : ℝ) (π : V → GraphArc D → ℝ) :
     regDecentralizedObj D c γ π =
-      ∑ i : V, (localArcCost D c i (π i) + (γ / 2) * ∑ e : GraphArc D, (π i e) ^ 2) := rfl
+      ∑ i : V, (localArcCost D c i (π i) + (γ / 2) * ∑ e : GraphArc D, (π i e) ^ 2) := by
+  delta regDecentralizedObj
+  exact (rfl : (∑ i : V, (localArcCost D c i (π i) + (γ / 2) * ∑ e : GraphArc D, (π i e) ^ 2)) =
+    _)
 
 /-- $|V|$-rescaled quadratically regularized decentralized objective
 $\sum_{i \in V} \left(f_i(\boldsymbol{\pi}^i) + \frac{\gamma}{2|V|}\|\boldsymbol{\pi}^i\|^2\right)$
@@ -679,8 +746,7 @@ theorem regDecentralizedObjScaled_eq_regDecentralizedObj (D : Digraph V) [Decida
     (c : GraphArc D → ℝ) (γ : ℝ) (π : V → GraphArc D → ℝ) :
     regDecentralizedObjScaled D c γ π = regDecentralizedObj D c (γ / Fintype.card V) π := by
   simp only [regDecentralizedObjScaled, regDecentralizedObj]
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
-  ring
+  exact Finset.sum_congr rfl fun i _ ↦ congrArg (localArcCost D c i (π i) + ·) (by ring)
 
 /-- Regularized graph $1$-Wasserstein value $\mathcal{W}_1^\gamma(\boldsymbol{\rho}^0,
 \boldsymbol{\rho}^\infty)$. -/
@@ -692,7 +758,9 @@ noncomputable def regWasserstein1 (D : Digraph V) [DecidableRel D.Adj] (c : Grap
 theorem regWasserstein1_def (D : Digraph V) [DecidableRel D.Adj] (c : GraphArc D → ℝ)
     (ρ0 ρInf : V → ℝ) (πCap : GraphArc D → ℝ) (γ : ℝ) :
     regWasserstein1 D c ρ0 ρInf πCap γ =
-      sInf (regDecentralizedObj D c γ '' decentralizedOTFeasible D ρ0 ρInf πCap) := rfl
+      sInf (regDecentralizedObj D c γ '' decentralizedOTFeasible D ρ0 ρInf πCap) := by
+  delta regWasserstein1
+  exact (rfl : sInf (regDecentralizedObj D c γ '' decentralizedOTFeasible D ρ0 ρInf πCap) = _)
 
 /-- Optimality predicate for the capacitated quadratically regularized decentralized OT problem. -/
 def IsRegDecentralizedOTOptimal (D : Digraph V) [DecidableRel D.Adj] (c : GraphArc D → ℝ)
@@ -707,16 +775,20 @@ theorem isRegDecentralizedOTOptimal_def (D : Digraph V) [DecidableRel D.Adj] (c 
     IsRegDecentralizedOTOptimal D c ρ0 ρInf πCap γ πStar =
       (πStar ∈ decentralizedOTFeasible D ρ0 ρInf πCap ∧
         ∀ π ∈ decentralizedOTFeasible D ρ0 ρInf πCap,
-          regDecentralizedObj D c γ πStar ≤ regDecentralizedObj D c γ π) := rfl
+          regDecentralizedObj D c γ πStar ≤ regDecentralizedObj D c γ π) := by
+  delta IsRegDecentralizedOTOptimal
+  exact (rfl : (_ ∧ ∀ π ∈ decentralizedOTFeasible D ρ0 ρInf πCap,
+    regDecentralizedObj D c γ πStar ≤ regDecentralizedObj D c γ π) = _)
 
-@[simp, grind =]
+@[grind =]
 theorem isRegDecentralizedOTOptimal_iff {D : Digraph V} [DecidableRel D.Adj]
     {c : GraphArc D → ℝ} {ρ0 ρInf : V → ℝ} {πCap : GraphArc D → ℝ} {γ : ℝ}
     {πStar : V → GraphArc D → ℝ} :
     IsRegDecentralizedOTOptimal D c ρ0 ρInf πCap γ πStar ↔
       πStar ∈ decentralizedOTFeasible D ρ0 ρInf πCap ∧
         ∀ π ∈ decentralizedOTFeasible D ρ0 ρInf πCap,
-          regDecentralizedObj D c γ πStar ≤ regDecentralizedObj D c γ π := Iff.rfl
+          regDecentralizedObj D c γ πStar ≤ regDecentralizedObj D c γ π := by
+  delta IsRegDecentralizedOTOptimal; rfl
 
 /-- Optimality predicate for the uncapacitated quadratically regularized decentralized OT problem
 ($\boldsymbol{\pi}^c = +\infty$). -/
@@ -732,15 +804,19 @@ theorem isRegDecentralizedOTOptimalUncap_def (D : Digraph V) [DecidableRel D.Adj
     IsRegDecentralizedOTOptimalUncap D c ρ0 ρInf γ πStar =
       (πStar ∈ decentralizedOTFeasibleUncap D ρ0 ρInf ∧
         ∀ π ∈ decentralizedOTFeasibleUncap D ρ0 ρInf,
-          regDecentralizedObj D c γ πStar ≤ regDecentralizedObj D c γ π) := rfl
+          regDecentralizedObj D c γ πStar ≤ regDecentralizedObj D c γ π) := by
+  delta IsRegDecentralizedOTOptimalUncap
+  exact (rfl : (_ ∧ ∀ π ∈ decentralizedOTFeasibleUncap D ρ0 ρInf,
+    regDecentralizedObj D c γ πStar ≤ regDecentralizedObj D c γ π) = _)
 
-@[simp, grind =]
+@[grind =]
 theorem isRegDecentralizedOTOptimalUncap_iff {D : Digraph V} [DecidableRel D.Adj]
     {c : GraphArc D → ℝ} {ρ0 ρInf : V → ℝ} {γ : ℝ} {πStar : V → GraphArc D → ℝ} :
     IsRegDecentralizedOTOptimalUncap D c ρ0 ρInf γ πStar ↔
       πStar ∈ decentralizedOTFeasibleUncap D ρ0 ρInf ∧
         ∀ π ∈ decentralizedOTFeasibleUncap D ρ0 ρInf,
-          regDecentralizedObj D c γ πStar ≤ regDecentralizedObj D c γ π := Iff.rfl
+          regDecentralizedObj D c γ πStar ≤ regDecentralizedObj D c γ π := by
+  delta IsRegDecentralizedOTOptimalUncap; rfl
 
 theorem convex_decentralizedOTFeasible (D : Digraph V) [DecidableRel D.Adj] (ρ0 ρInf : V → ℝ)
     (πCap : GraphArc D → ℝ) :
@@ -830,7 +906,10 @@ theorem continuous_regDecentralizedObj (D : Digraph V) [DecidableRel D.Adj] (c :
   unfold regDecentralizedObj localArcCost
   refine continuous_sum_finset fun i _ ↦ Continuous.add ?_ (by fun_prop)
   refine continuous_sum_finset fun e _ ↦ ?_
-  split_ifs <;> fun_prop
+  have hc : Continuous (fun π : V → GraphArc D → ℝ ↦ c e * π i e) := by fun_prop
+  split_ifs
+  · exact hc
+  · exact continuous_const
 
 /-- Existence of an optimal solution to the capacitated quadratically regularized decentralized OT
 problem under feasibility (`Assumption 1`), achieving `regWasserstein1`. -/
@@ -853,7 +932,7 @@ theorem exists_isRegDecentralizedOTOptimal {D : Digraph V} [DecidableRel D.Adj] 
       ⟨πStar, hmem, rfl⟩)
 
 /-- Existence of an optimal solution to the uncapacitated quadratically regularized decentralized OT
-problem when $\gamma > 0$, $c \ge 0$, and the uncapacitated flow problem is feasible (Remark III.2
+problem when $\gamma > 0$, $c \ge 0$, and the uncapacitated flow problem is feasible (`Remark 3.4`
 for $\boldsymbol{\pi}^c = +\infty$). -/
 theorem exists_isRegDecentralizedOTOptimalUncap {D : Digraph V} [DecidableRel D.Adj]
     {c : GraphArc D → ℝ} {ρ0 ρInf : V → ℝ} {γ : ℝ} (hc : ∀ e : GraphArc D, 0 ≤ c e) (hγ : 0 < γ)
@@ -985,7 +1064,7 @@ theorem subsingleton_isRegDecentralizedOTOptimalUncap {D : Digraph V} [Decidable
 
 /-- Convergence of the regularized $1$-Wasserstein value $\mathcal{W}_1^\gamma(\boldsymbol{\rho}^0,
 \boldsymbol{\rho}^\infty) \to \mathcal{W}_1(\boldsymbol{\rho}^0, \boldsymbol{\rho}^\infty)$ as
-$\gamma \to 0^+$ on a strongly connected digraph (Remark II.3, Eq. (5)). -/
+$\gamma \to 0^+$ on a strongly connected digraph (`Remark 2.3`, Eq. `(4)`). -/
 theorem tendsto_regWasserstein1_nhdsGT_zero {D : Digraph V} [DecidableRel D.Adj]
     (hSC : @Quiver.IsStronglyConnected V ⟨D.AdjHom⟩) (c : GraphArc D → ℝ) {ρ0 ρInf : V → ℝ}
     {πCap : GraphArc D → ℝ} (hFeas : (minCostFlowFeasible D ρ0 ρInf πCap).Nonempty) :
@@ -1032,6 +1111,160 @@ theorem tendsto_regWasserstein1_nhdsGT_zero {D : Digraph V} [DecidableRel D.Adj]
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim_up hlow hhigh
 
 end DecentralizedOT
+
+section GeneralConsensus
+
+variable {V : Type*} [Fintype V]
+
+/-- Regularized decentralized objective for general local objectives $f_i$ (`Remark 3.5`,
+`IEEE.tex` lines 897–899):
+$\sum_{i \in V} \left(f_i(\boldsymbol{\pi}^i) + \frac{\gamma}{2}\|\boldsymbol{\pi}^i\|^2\right)$. -/
+noncomputable def regConsensusObj (D : Digraph V) [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (γ : ℝ) (π : V → GraphArc D → ℝ) : ℝ :=
+  ∑ i : V, (f i (π i) + (γ / 2) * ∑ e : GraphArc D, (π i e) ^ 2)
+
+/-- Definitional formula for `Papers.arxiv_2410_05509.regConsensusObj`. -/
+theorem regConsensusObj_def (D : Digraph V) [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (γ : ℝ) (π : V → GraphArc D → ℝ) :
+    regConsensusObj D f γ π =
+      ∑ i : V, (f i (π i) + (γ / 2) * ∑ e : GraphArc D, (π i e) ^ 2) := by
+  delta regConsensusObj; rfl
+
+variable [DecidableEq V]
+
+/-- Optimal value of the regularized consensus problem for general local objectives $f_i$
+over `decentralizedOTFeasible`. -/
+noncomputable def regConsensusVal (D : Digraph V) [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (ρ0 ρInf : V → ℝ) (πCap : GraphArc D → ℝ) (γ : ℝ) : ℝ :=
+  sInf (regConsensusObj D f γ '' decentralizedOTFeasible D ρ0 ρInf πCap)
+
+/-- Definitional formula for `Papers.arxiv_2410_05509.regConsensusVal`. -/
+theorem regConsensusVal_def (D : Digraph V) [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (ρ0 ρInf : V → ℝ) (πCap : GraphArc D → ℝ) (γ : ℝ) :
+    regConsensusVal D f ρ0 ρInf πCap γ =
+      sInf (regConsensusObj D f γ '' decentralizedOTFeasible D ρ0 ρInf πCap) := by
+  delta regConsensusVal; rfl
+
+/-- Optimality predicate for the regularized consensus problem with general local objectives
+$f_i$ (`Remark 3.5`). -/
+def IsRegConsensusOptimal (D : Digraph V) [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (ρ0 ρInf : V → ℝ) (πCap : GraphArc D → ℝ)
+    (γ : ℝ) (πStar : V → GraphArc D → ℝ) : Prop :=
+  πStar ∈ decentralizedOTFeasible D ρ0 ρInf πCap ∧
+    ∀ π ∈ decentralizedOTFeasible D ρ0 ρInf πCap,
+      regConsensusObj D f γ πStar ≤ regConsensusObj D f γ π
+
+/-- Definitional formula for `Papers.arxiv_2410_05509.IsRegConsensusOptimal`. -/
+theorem isRegConsensusOptimal_def (D : Digraph V) [DecidableRel D.Adj]
+    (f : V → (GraphArc D → ℝ) → ℝ) (ρ0 ρInf : V → ℝ) (πCap : GraphArc D → ℝ)
+    (γ : ℝ) (πStar : V → GraphArc D → ℝ) :
+    IsRegConsensusOptimal D f ρ0 ρInf πCap γ πStar =
+      (πStar ∈ decentralizedOTFeasible D ρ0 ρInf πCap ∧
+        ∀ π ∈ decentralizedOTFeasible D ρ0 ρInf πCap,
+          regConsensusObj D f γ πStar ≤ regConsensusObj D f γ π) := by
+  delta IsRegConsensusOptimal; rfl
+
+@[grind =]
+theorem isRegConsensusOptimal_iff {D : Digraph V} [DecidableRel D.Adj]
+    {f : V → (GraphArc D → ℝ) → ℝ} {ρ0 ρInf : V → ℝ} {πCap : GraphArc D → ℝ}
+    {γ : ℝ} {πStar : V → GraphArc D → ℝ} :
+    IsRegConsensusOptimal D f ρ0 ρInf πCap γ πStar ↔
+      πStar ∈ decentralizedOTFeasible D ρ0 ρInf πCap ∧
+        ∀ π ∈ decentralizedOTFeasible D ρ0 ρInf πCap,
+          regConsensusObj D f γ πStar ≤ regConsensusObj D f γ π := by
+  delta IsRegConsensusOptimal; rfl
+
+/-- Existence of an optimal solution to the capacitated regularized consensus problem for
+arbitrary convex local objectives $f_i$ under feasibility (`Assumption 1`). -/
+theorem exists_isRegConsensusOptimal {D : Digraph V} [DecidableRel D.Adj]
+    {f : V → (GraphArc D → ℝ) → ℝ} (hf : ∀ i : V, ConvexOn ℝ Set.univ (f i))
+    {ρ0 ρInf : V → ℝ} {πCap : GraphArc D → ℝ} (γ : ℝ)
+    (hFeas : (minCostFlowFeasible D ρ0 ρInf πCap).Nonempty) :
+    ∃ πStar : V → GraphArc D → ℝ,
+      IsRegConsensusOptimal D f ρ0 ρInf πCap γ πStar ∧
+        regConsensusObj D f γ πStar = regConsensusVal D f ρ0 ρInf πCap γ := by
+  obtain ⟨π₀, hπ₀⟩ := hFeas
+  have hne : (decentralizedOTFeasible D ρ0 ρInf πCap).Nonempty :=
+    ⟨fun _ ↦ π₀, fun _ ↦ hπ₀.1, fun _ ↦ hπ₀.2 _, fun _ _ _ ↦ rfl⟩
+  have hcont_f : ∀ i : V, Continuous (f i) := fun i ↦ (hf i).locallyLipschitz.continuous
+  have hcont : Continuous (regConsensusObj D f γ) := by
+    unfold regConsensusObj
+    refine continuous_sum_finset fun i _ ↦ ?_
+    exact ((hcont_f i).comp (continuous_apply i)).add
+      ((continuous_sum_finset fun e _ ↦
+        ((continuous_apply e).comp (continuous_apply i)).pow 2).const_mul (γ / 2))
+  obtain ⟨πStar, hmem, hmin⟩ :=
+    (isCompact_decentralizedOTFeasible D ρ0 ρInf πCap).exists_isMinOn hne hcont.continuousOn
+  refine ⟨πStar, ⟨hmem, fun π hπ ↦ hmin hπ⟩, ?_⟩
+  rw [regConsensusVal_def]
+  exact le_antisymm
+    (le_csInf (hne.image _) (by rintro _ ⟨π, hπ, rfl⟩; exact hmin hπ))
+    (csInf_le ⟨regConsensusObj D f γ πStar, by rintro _ ⟨π, hπ, rfl⟩; exact hmin hπ⟩
+      ⟨πStar, hmem, rfl⟩)
+
+/-- Uniqueness of the optimal consensus solution for convex local objectives $f_i$ when
+$\gamma > 0$. -/
+theorem subsingleton_isRegConsensusOptimal {D : Digraph V} [DecidableRel D.Adj]
+    {f : V → (GraphArc D → ℝ) → ℝ} (hf : ∀ i : V, ConvexOn ℝ Set.univ (f i))
+    {ρ0 ρInf : V → ℝ} {πCap : GraphArc D → ℝ} {γ : ℝ} (hγ : 0 < γ) :
+    Set.Subsingleton {πStar | IsRegConsensusOptimal D f ρ0 ρInf πCap γ πStar} := by
+  intro π₁ h₁ π₂ h₂
+  by_contra hne
+  have hmid_mem : (1 / 2 : ℝ) • (π₁ + π₂) ∈ decentralizedOTFeasible D ρ0 ρInf πCap := by
+    simpa [smul_add] using
+      (convex_decentralizedOTFeasible D ρ0 ρInf πCap) h₁.1 h₂.1
+        (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
+  have hlt : regConsensusObj D f γ ((1 / 2 : ℝ) • (π₁ + π₂)) <
+      (1 / 2 : ℝ) * regConsensusObj D f γ π₁ + (1 / 2 : ℝ) * regConsensusObj D f γ π₂ := by
+    have hex : ∃ i e, π₁ i e ≠ π₂ i e := by
+      by_contra hall
+      push Not at hall
+      exact hne (funext fun i ↦ funext fun e ↦ hall i e)
+    obtain ⟨i₀, e₀, hne₀⟩ := hex
+    simp only [regConsensusObj_def, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_lt_sum (fun i _ ↦ ?_) ⟨i₀, Finset.mem_univ i₀, ?_⟩
+    · have hfi : f i (((1 / 2 : ℝ) • (π₁ + π₂)) i) ≤
+          (1 / 2 : ℝ) * f i (π₁ i) + (1 / 2 : ℝ) * f i (π₂ i) := by
+        have harg : ((1 / 2 : ℝ) • (π₁ + π₂)) i = (1 / 2 : ℝ) • π₁ i + (1 / 2 : ℝ) • π₂ i := by
+          ext e; simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]; ring
+        rw [harg]
+        simpa [smul_eq_mul] using (hf i).2 (mem_univ _) (mem_univ _)
+          (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
+      have hq : (γ / 2) * ∑ e : GraphArc D, (((1 / 2 : ℝ) • (π₁ + π₂)) i e) ^ 2 ≤
+          (1 / 2 : ℝ) * ((γ / 2) * ∑ e : GraphArc D, (π₁ i e) ^ 2) +
+            (1 / 2 : ℝ) * ((γ / 2) * ∑ e : GraphArc D, (π₂ i e) ^ 2) := by
+        simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+        refine Finset.sum_le_sum fun e _ ↦ ?_
+        have hsq : 0 ≤ (γ / 8) * (π₁ i e - π₂ i e) ^ 2 := by positivity
+        simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+        linarith
+      simp only [← Finset.mul_sum]
+      linarith
+    · have hfi : f i₀ (((1 / 2 : ℝ) • (π₁ + π₂)) i₀) ≤
+          (1 / 2 : ℝ) * f i₀ (π₁ i₀) + (1 / 2 : ℝ) * f i₀ (π₂ i₀) := by
+        have harg : ((1 / 2 : ℝ) • (π₁ + π₂)) i₀ =
+            (1 / 2 : ℝ) • π₁ i₀ + (1 / 2 : ℝ) • π₂ i₀ := by
+          ext e; simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]; ring
+        rw [harg]
+        simpa [smul_eq_mul] using (hf i₀).2 (mem_univ _) (mem_univ _)
+          (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
+      have hq : (γ / 2) * ∑ e : GraphArc D, (((1 / 2 : ℝ) • (π₁ + π₂)) i₀ e) ^ 2 <
+          (1 / 2 : ℝ) * ((γ / 2) * ∑ e : GraphArc D, (π₁ i₀ e) ^ 2) +
+            (1 / 2 : ℝ) * ((γ / 2) * ∑ e : GraphArc D, (π₂ i₀ e) ^ 2) := by
+        simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+        refine Finset.sum_lt_sum (fun e _ ↦ ?_) ⟨e₀, Finset.mem_univ e₀, ?_⟩
+        · have hsq : 0 ≤ (γ / 8) * (π₁ i₀ e - π₂ i₀ e) ^ 2 := by positivity
+          simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+          linarith
+        · have hsq : 0 < (γ / 8) * (π₁ i₀ e₀ - π₂ i₀ e₀) ^ 2 :=
+            mul_pos (by positivity) (sq_pos_of_ne_zero (sub_ne_zero.mpr hne₀))
+          simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+          linarith
+      simp only [← Finset.mul_sum]
+      linarith
+  linarith [h₁.2 _ hmid_mem, h₂.2 _ hmid_mem]
+
+end GeneralConsensus
 
 /-! ### 4. Symmetrized Digraph Laplacian Kernel Characterization -/
 

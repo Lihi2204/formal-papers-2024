@@ -40,8 +40,7 @@ duplicating their core circuit or bitstring definitions:
 
 ## Module Overview
 
-All declarations live in `namespace Papers.arxiv_2412_14933` and are re-exported by
-`Papers/arxiv_2412_14933.lean`:
+All declarations live in `namespace Papers.arxiv_2412_14933` across the seven modules below:
 
 - **`Papers/arxiv_2412_14933/Defs.lean`** (`main.tex:252-431`): Little-endian binary encoding
   `natOfBits` / `binOfNat`, partially defined Boolean functions (`PartialBooleanFunction`,
@@ -57,7 +56,7 @@ All declarations live in `namespace Papers.arxiv_2412_14933` and are re-exported
   XAIG Full Adder (`fullAdderXAIG`) and size-2 Half Adder (`halfAdderXAIG`), and Figure 2 size-7
   AIG / `B₂ \ {⊕, ≡}` Full Adder (`fullAdderNonXor`, `fullAdderAIGGraph`, `fullAdderAIG`) and
   size-3 Half Adder (`halfAdderAIG`).
-- **`Papers/arxiv_2412_14933/Analysis.lean`** (`main.tex:432-572, 680-734`): Computable `Decidable`
+- **`Papers/arxiv_2412_14933/Analysis.lean`** (`main.tex:447-572, 679-731`): Computable `Decidable`
   instances for `Monotone` and `IsSymmetricMulti`, permutation characterization
   `isSymmetricMulti_iff_perm`, Tseitin CNF equisatisfiability for XAIG and AIG
   (`isCircuitSat_xaig_iff_tseitinSatCNF`, `isCircuitSat_aig_iff_tseitinSatCNF`), miter equivalence
@@ -81,7 +80,7 @@ All declarations live in `namespace Papers.arxiv_2412_14933` and are re-exported
   compression (`compressColumn`), and constructive linear-size `SUM_n` circuits (`sumCircuitXAIG`,
   `xaigComplexity_sumFun_le` proving `≤ 5n`; `sumCircuitAIG`, `aigComplexity_sumFun_le` proving
   `≤ 7n`; and exact Table 3 AIG sizes `aigComplexity_sumFun_table3`: `7, 17, 28, 41, 52, 77`).
-- **`Papers/arxiv_2412_14933/DivisionBlocks.lean`** (`main.tex:856-899`): Bit-level division-step
+- **`Papers/arxiv_2412_14933/DivisionBlocks.lean`** (`main.tex:856-900`): Bit-level division-step
   characterization (`div_step_ge_iff`), overflow DP counterexamples and repaired suffix-OR flag
   (`divOverflowFlag`, `divSuffixOrXAIG`), size-3 ITE blocks (`iteCircuitXAIG`, `iteCircuitAIG`,
   `iteVecXAIG`), and combined compare-and-subtract circuit (`compareSubCircuitXAIG`, size
@@ -102,7 +101,7 @@ All declarations live in `namespace Papers.arxiv_2412_14933` and are re-exported
 | Section 2 (`351–357`) | Exact size equality `size_{B₁ ∪ B₂}(f) = size_XAIG(f)` | `fullBinComplexity_eq_xaigComplexity` |
 | Section 2 (`364–376`) | Exact size equality `size_{B₂ \ {⊕, ≡}}(f) = size_AIG(f)` & signed-edge AIG correspondence | `nonXorBinComplexity_eq_aigComplexity`, `aigComplexity_le_iff_exists_aigGraph` |
 | Figures 1–2 (`305–430`) | Size-5 XAIG & size-7 AIG / `B₂ \ {⊕, ≡}` Full Adders (`SUM₃`) and Half Adders | `fullAdderXAIG_computes`, `fullAdderNonXor_computes`, `fullAdderAIGGraph_computes`, `fullAdderAIG_computes` |
-| Section 3.1 (`443–489`) | Monotonicity/symmetry checks, Tseitin CNF equisatisfiability, miter equivalence | `isSymmetricMulti_iff_perm`, `isCircuitSat_xaig_iff_tseitinSatCNF`, `isCircuitSat_aig_iff_tseitinSatCNF`, `isCircuitSat_miterCircuitXAIG_iff` |
+| Section 3.1 (`447–489`) | Monotonicity/symmetry checks, Tseitin CNF equisatisfiability, miter equivalence | `isSymmetricMulti_iff_perm`, `isCircuitSat_xaig_iff_tseitinSatCNF`, `isCircuitSat_aig_iff_tseitinSatCNF`, `isCircuitSat_miterCircuitXAIG_iff` |
 | Figure 3 (`491–532`) | Size-15 XAIG miter comparing XAIG and AIG Full Adders is unsatisfiable | `fullAdderMiter_unsat`, `binarySize_fullAdderMiter` |
 | Section 3.1 (`555–571`) | Integer factorization reduces to circuit SAT (`n`-bit multiplier + equality check) | `isCircuitSat_factorizationCircuitXAIG_iff_exists_mul`, `isCircuitSat_factorizationCircuitXAIG_iff_not_prime`, `factorizationCircuitXAIG_factors` |
 | Section 3.2 (`582–620`) | Hybrid partial-function synthesis soundness and `MAJ₆` via `SUM₆` | `hybrid_partial_synthesis_sound`, `maj6_formula_eq_nonstrict_majority`, `maj6_strict_eq_msb`, `sumFun_six_ne_all_ones` |

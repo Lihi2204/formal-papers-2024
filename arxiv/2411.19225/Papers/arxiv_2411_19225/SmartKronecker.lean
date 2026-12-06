@@ -62,8 +62,8 @@ Formalizes Section 4 of `arXiv:2411.19225v1`:
 
 ## Formalization Notes
 
-* Proof of Proposition 4.1, Eq. and Eq., `arXiv:2411.19225v1`: the matrix `P_{nm}` is defined
-  with columns
+* Proof of Proposition 4.1, Eqs. (17) and (20), `arXiv:2411.19225v1`: the matrix `P_{nm}` is
+  defined with columns
   `e_{ξ_c(j)}`. Right-multiplying `(I_m ⊗ G)` by `P_{nm}` selects column `ξ_c(j)` at output column
   `j`, whereas transforming `(I_m ⊗ G)` into `(G ⊗ I_m)` requires selecting column `ξ_c⁻¹(j)` at
   output column `j`, i.e., right-multiplying by `P_{nm}ᵀ` rather than `P_{nm}` (`ξ_c` is not an
@@ -72,7 +72,7 @@ Formalizes Section 4 of `arXiv:2411.19225v1`:
   factorization with `(paperPCol m n)ᵀ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_19225
 

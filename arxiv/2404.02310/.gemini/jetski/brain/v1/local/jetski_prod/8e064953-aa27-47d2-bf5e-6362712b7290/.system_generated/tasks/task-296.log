@@ -1,0 +1,24 @@
+✔ [16623/16853] Built Papers.arxiv_2404_02310.Defs (3.1s)
+✔ [19180/19200] Built Papers.arxiv_2404_02310.SemigroupBridge (6.7s)
+✔ [19182/19200] Built Papers.arxiv_2404_02310.MuProps (7.5s)
+✔ [19184/19200] Built Papers.arxiv_2404_02310.R0Props (2.9s)
+✔ [19186/19200] Built Papers.arxiv_2404_02310.Density (18s)
+✖ [19188/19200] Building Papers.arxiv_2404_02310.SparseInterval (17s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2404_02310/SparseInterval.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2404_02310/SparseInterval.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2404_02310/SparseInterval.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2404_02310/SparseInterval.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2404_02310/SparseInterval.setup.json --json
+error: Papers/arxiv_2404_02310/SparseInterval.lean:141:2: linarith failed to find a contradiction
+d ε gap z_lat : ℝ
+hgap_ioo : gap ∈ Ioo (d - ε) (d + ε)
+h4eps : 4 * ε ≤ |d - z_lat|
+hsum_approx : |gap - z_lat| < 2 * ε
+hgap_near : |d - gap| < ε
+⊢ False
+failed
+error: Papers/arxiv_2404_02310/SparseInterval.lean:627:15: Variable name `hε_pos` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hε_pos
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Some required targets logged failures:
+- Papers.arxiv_2404_02310.SparseInterval
+error: build failed

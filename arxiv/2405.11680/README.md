@@ -6,7 +6,7 @@ Formalization reference: `arXiv:2405.11680v1` (*"Contrasting chaotic and stochas
 
 ### 1. Lemma 2 (`lemma:App_attr`, Appendix A.8, `rethinkingnoise.tex:797–799`, proof lines 804–808)
 
-### Statement in the preprint
+#### Statement in the preprint
 
 In `rethinkingnoise.tex:797–799`, Lemma 2 states:
 
@@ -20,7 +20,7 @@ all $(x_0, \theta_0) \in [x^*, \infty) \times [0, 2\pi)$ and all $n \ge 0$. In t
 (`rethinkingnoise.tex:804–808`), the bounding sequence is chosen as $\varphi_n = \varphi^n(\infty)$,
 where $\varphi^0(\infty) = +\infty$ is not a finite real number at $n = 0$.
 
-### Discrepancy and formal counterexample
+#### Discrepancy and formal counterexample
 
 For every $\alpha > 1$ and every $(\beta, \sigma) \in S^+$, the upper attractor
 $\mathcal{A}^+_{\beta,\sigma} \subseteq [a^+_{\beta-\sigma}, a^+_{\beta+\sigma}] \times \mathbb{S}^1$
@@ -43,7 +43,7 @@ This is established formally under all standing assumptions of Lemma 2 in:
   `Papers.arxiv_2405_11680.not_isUniformlyAttracted_Ici_critPt_upperAttr_two_zero`
   (`Papers/arxiv_2405_11680/LowerBranch.lean`)
 
-### Exact mathematical repairs
+#### Exact mathematical repairs
 
 Both natural interpretations of the proof are verified formally in `UpperBranchDynamics.lean` (and
 mirrored in `LowerBranch.lean`):
@@ -58,6 +58,22 @@ mirrored in `LowerBranch.lean`):
    `isUniformlyAttracted_Icc_critPt_upperAttr` proves that $[x^*, M] \times \mathbb{S}^1$ is uniformly
    attracted to $\mathcal{A}^+_{\beta,\sigma}$ under `IsUniformlyAttracted` for all $n \ge 0$, which
    suffices unconditionally for Corollary 3 (`cor:App_localattr`, `isLocalAttractor_upperAttr`).
+
+### 2. Section 3.1 fiber Lyapunov exponent domain (`rethinkingnoise.tex:288`)
+
+In Section 3.1 (`rethinkingnoise.tex:288`), the bullet point writes
+"$(\beta,\sigma) \in S^+ \setminus \{(\mp \beta^*, 0)\}$" rather than
+"$(\beta,\sigma) \in S^\pm \setminus \{(\mp \beta^*, 0)\}$". As established in Appendix A.9, the
+lower-branch statement $\lambda_{\beta,\sigma}(\mu^-_{\beta,\sigma}) < 0$ holds throughout
+$S^- \setminus \{(\beta^*, 0)\}$ (`fiberLE_lowerMeasure_neg` in `LowerBranch.lean`).
+
+### 3. Proof-label typo in Proposition 12 (`rethinkingnoise.tex:1148`)
+
+In the proof of Proposition 12 (`prop:App_tildeD`, `rethinkingnoise.tex:1148`), the text writes
+"To show (i)$\Rightarrow$(ii), suppose for a contradiction that (i) holds and (ii) does not" where
+the argument proves `(ii) => (iii)` (having already proved `(i) <=> (ii)` and `(iii) => (i)` above).
+The Lean formalization proves all three implications faithfully (`mem_regionTildeD_tfae` in
+`GlobalContraction.lean`).
 
 ## Source & Attribution
 
@@ -98,7 +114,7 @@ $n \ge 1$, and uniform attraction over arbitrary bounded strips $[x^*, M] \times
 
 ## Module Map
 
-Root aggregator: [Papers/arxiv_2405_11680.lean](Papers/arxiv_2405_11680/).
+Modules directory: [Papers/arxiv_2405_11680/](Papers/arxiv_2405_11680/).
 
 | Module | Contents |
 |:--- |:--- |

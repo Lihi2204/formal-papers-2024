@@ -42,7 +42,7 @@ forward ODE solutions for sequential gradient-like particle systems on $(\mathbb
 ## Source correspondence
 
 Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`),
-Section `\ref{sec:proof_lemma_convergence}` (lines 1618–1679).
+Appendix C.2 (lines 1618–1679).
 -/
 
 public section

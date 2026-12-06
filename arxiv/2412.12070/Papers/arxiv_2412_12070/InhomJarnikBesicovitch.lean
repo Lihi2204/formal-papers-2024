@@ -42,9 +42,9 @@ on missing-digit fractals* (`arXiv:2412.12070`), completely under standard Lean 
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 704–713 (Theorem 1.14
-`\label{LevesleyThm}`), proved self-containedly from the Beresnevich–Velani (2006) Mass
-Transference Principle and `volume_inhomSimulApproxSet_rpow_eq_one`.
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 704–713 (Theorem 1.14), proved
+self-containedly from the Beresnevich–Velani (2006) Mass Transference Principle and
+`volume_inhomSimulApproxSet_rpow_eq_one`.
 -/
 
 public section
@@ -1474,7 +1474,7 @@ private lemma le_dimH_inhomSimulApproxSet_rpow {k : ℕ} (hk : 1 ≤ k) {t : ℝ
       _ ≤ dimH (inhomSimulApproxSet k (fun n : ℕ ↦ (n : ℝ) ^ (-t)) y) + ε := by
           gcongr; exact hmtp.trans (dimH_mono htarget_sub)
 
-/-- **Theorem 1.14 (`\label{LevesleyThm}`, Inhomogeneous Jarník–Besicovitch Theorem)**: for every
+/-- **Theorem 1.14 (Inhomogeneous Jarník–Besicovitch Theorem)**: for every
 $k \ge 1$, $t \ge 0$, and shift $\mathbf{y} \in \mathbb{R}^k$,
 $\dim_{\mathrm{H}}(W_k(n \mapsto n^{-t}, \mathbf{y})) = \min\{(k + 1)/(t + 1), k\}$. -/
 theorem dimH_inhomSimulApproxSet_rpow {k : ℕ} (hk : 1 ≤ k) {t : ℝ} (ht : 0 ≤ t)

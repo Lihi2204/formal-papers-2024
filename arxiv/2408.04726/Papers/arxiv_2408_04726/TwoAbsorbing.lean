@@ -147,7 +147,8 @@ theorem besselWronskianW_one {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
 
 /-- Exact closed-form MFPT for the linear diffusivity profile `D(x) = D₀ + α * (x - L / 2)` on
 `[0, L]` with absorbing boundaries at both `x = 0` and `x = L`. -/
-@[expose] noncomputable def linearTwoAbsorbingMFPT (D₀ α A r L x_r x₀ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def linearTwoAbsorbingMFPT (D₀ α A r L x_r x₀ : ℝ) : ℝ :=
   (besselWronskianW A (linearBesselArg D₀ α r L x₀) (linearBesselArg D₀ α r L 0) -
       besselWronskianW A (linearBesselArg D₀ α r L x₀) (linearBesselArg D₀ α r L L) +
       besselWronskianW A (linearBesselArg D₀ α r L 0) (linearBesselArg D₀ α r L L)) /
@@ -423,7 +424,8 @@ theorem linearTwoAbsorbingMFPT_one {D₀ α r L x_r x₀ : ℝ}
 
 /-- Exact mean first-passage time in a homogeneous medium with constant diffusivity `D₀` and two
 absorbing boundaries at `x = 0` and `x = L`. -/
-@[expose] noncomputable def homoTwoAbsorbingMFPT (D₀ r L x_r x₀ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def homoTwoAbsorbingMFPT (D₀ r L x_r x₀ : ℝ) : ℝ :=
   (2 * Real.sinh (Real.sqrt (r / (4 * D₀)) * (L - x₀)) *
       Real.sinh (Real.sqrt (r / (4 * D₀)) * x₀)) /
     (r * Real.cosh (Real.sqrt (r / (4 * D₀)) * (L - 2 * x_r)))

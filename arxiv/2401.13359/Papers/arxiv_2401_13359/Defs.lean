@@ -188,25 +188,25 @@ theorem HybridNetwork.isWellFormed_iff (G : HybridNetwork) :
       (∀ e ∈ G.staticLinks, e.u < G.numNodes ∧ e.v < G.numNodes ∧ e.u ≠ e.v ∧ 0 ≤ e.weight) ∧
       (G.staticLinks.map StaticLink.pairKey).Nodup ∧
       (∀ p ∈ G.switchLinks, p.1 < G.numNodes ∧ p.2 < G.numSwitches) ∧
-      (∀ s < G.numSwitches, 2 ≤ G.switchPortDegree s) := Iff.rfl
+      (∀ s < G.numSwitches, 2 ≤ G.switchPortDegree s) := by rfl
 theorem HybridNetwork.staticLinkWeight?_eq (G : HybridNetwork) (a b : ℕ) :
     G.staticLinkWeight? a b =
       (G.staticLinks.find? fun e => (e.u == a && e.v == b) || (e.u == b && e.v == a)).map
         StaticLink.weight := rfl
 theorem HybridNetwork.hasStaticLink_iff (G : HybridNetwork) (a b : ℕ) (w : ℚ) :
     G.HasStaticLink a b w ↔
-      ∃ e ∈ G.staticLinks, ((e.u = a ∧ e.v = b) ∨ (e.u = b ∧ e.v = a)) ∧ e.weight = w := Iff.rfl
+      ∃ e ∈ G.staticLinks, ((e.u = a ∧ e.v = b) ∨ (e.u = b ∧ e.v = a)) ∧ e.weight = w := by rfl
 theorem HybridNetwork.isConfiguration_iff (G : HybridNetwork) (N : Finset (ℕ × ℕ)) :
     G.IsConfiguration N ↔
       (∀ p ∈ N, p.1 < p.2 ∧ p.2 < G.switchLinks.length ∧
         (G.switchLinks.getD p.1 (0, 0)).2 = (G.switchLinks.getD p.2 (0, 0)).2) ∧
       ∀ p₁ ∈ N, ∀ p₂ ∈ N, p₁ ≠ p₂ →
-        p₁.1 ≠ p₂.1 ∧ p₁.1 ≠ p₂.2 ∧ p₁.2 ≠ p₂.1 ∧ p₁.2 ≠ p₂.2 := Iff.rfl
+        p₁.1 ≠ p₂.1 ∧ p₁.1 ≠ p₂.2 ∧ p₁.2 ≠ p₂.1 ∧ p₁.2 ≠ p₂.2 := by rfl
 theorem HybridNetwork.hasDynamicLink_iff (G : HybridNetwork) (N : Finset (ℕ × ℕ)) (a b : ℕ) :
     G.HasDynamicLink N a b ↔
       ∃ p ∈ N,
         ((G.switchLinks.getD p.1 (0, 0)).1 = a ∧ (G.switchLinks.getD p.2 (0, 0)).1 = b) ∨
-        ((G.switchLinks.getD p.1 (0, 0)).1 = b ∧ (G.switchLinks.getD p.2 (0, 0)).1 = a) := Iff.rfl
+        ((G.switchLinks.getD p.1 (0, 0)).1 = b ∧ (G.switchLinks.getD p.2 (0, 0)).1 = a) := by rfl
 
 /-- Under a configuration `N`, every node `v` is incident to at most `extPortDegree v` dynamic
 links (counted by distinct port pairs in `N`). -/
@@ -389,12 +389,12 @@ theorem dynamicCount_eq (steps : List AugmentedStep) :
   unfold dynamicCount; cases hs : s.isDynamic <;> simp [hs, Nat.add_comm]
 
 @[simp] theorem isValid_nil (G : HybridNetwork) (N : Finset (ℕ × ℕ)) (u v : ℕ) :
-    IsValid G N u v [] ↔ u = v := Iff.rfl
+    IsValid G N u v [] ↔ u = v := by rfl
 @[simp] theorem isValid_cons (G : HybridNetwork) (N : Finset (ℕ × ℕ)) (u v : ℕ)
     (s : AugmentedStep) (rest : List AugmentedStep) :
     IsValid G N u v (s :: rest) ↔
       (if s.isDynamic then G.HasDynamicLink N u s.next else ∃ w, G.HasStaticLink u s.next w) ∧
-      IsValid G N s.next v rest := Iff.rfl
+      IsValid G N s.next v rest := by rfl
 
 @[simp] theorem weight_nil (G : HybridNetwork) (μ : ℚ) (cur : ℕ) : weight G μ cur [] = 0 := rfl
 @[simp] theorem weight_cons (G : HybridNetwork) (μ : ℚ) (cur : ℕ) (s : AugmentedStep)
@@ -429,7 +429,7 @@ theorem weight_nonneg {G : HybridNetwork} {μ : ℚ} (hG : G.IsWellFormed) (hμ 
 theorem weight_append (G : HybridNetwork) (μ : ℚ) (cur : ℕ) (p q : List AugmentedStep) :
     weight G μ cur (p ++ q) = weight G μ cur p + weight G μ (endpoint cur p) q := by
   induction p generalizing cur with
-  | nil => simp [weight, endpoint]
+  | nil => rw [List.nil_append, weight_nil G, zero_add]; rfl
   | cons s rest ih =>
     simp only [List.cons_append, weight, endpoint, ih, add_assoc]
 
@@ -959,7 +959,7 @@ theorem RRPInstance.isWellFormed_iff (inst : RRPInstance) (ΔS : WithTop ℕ) :
       (∀ v < inst.network.numNodes, (inst.network.extPortDegree v : WithTop ℕ) ≤ ΔS) ∧
       (∀ d ∈ inst.demands, d.u < inst.network.numNodes ∧ d.v < inst.network.numNodes ∧
         d.u ≠ d.v ∧ 0 < d.amount) ∧
-      (inst.demands.map fun d => (d.u, d.v)).Nodup := Iff.rfl
+      (inst.demands.map fun d => (d.u, d.v)).Nodup := by rfl
 
 theorem totalWorkloadCost_eq (inst : RRPInstance) (φ : ℕ → ℕ → List AugmentedStep) :
     totalWorkloadCost inst φ =
@@ -985,9 +985,10 @@ theorem PolyGraphFamily.firstGraphGe_eq (H : PolyGraphFamily) (N : ℕ) :
 /-! ### NP membership of `RRP` and restricted variants -/
 
 /-- Intersecting a problem in `NP` with a polynomial-time computable predicate stays in `NP`. -/
-theorem PolyGraphFamily.le_size (H : PolyGraphFamily) : ∀ i, i ≤ H.size i
-  | 0 => Nat.zero_le _
-  | i + 1 => Nat.succ_le_of_lt (Nat.lt_of_le_of_lt (H.le_size i) (H.strictMono i))
+theorem PolyGraphFamily.le_size (H : PolyGraphFamily) : ∀ i, i ≤ H.size i := fun i => by
+  induction i with
+  | zero => exact Nat.zero_le _
+  | succ k ih => exact Nat.succ_le_of_lt (Nat.lt_of_le_of_lt ih (H.strictMono k))
 
 /-- `H.firstIndexGe N` is the smallest index `i` with `N ≤ H.size i`. -/
 theorem PolyGraphFamily.firstIndexGe_spec (H : PolyGraphFamily) (N : ℕ) :
@@ -1424,12 +1425,12 @@ def RRP3Switched (H : PolyGraphFamily) (σ : WithTop ℕ) (Cμ : ℕ) : Set RRPI
 def RRPSigmaZeroOneSwitch : Set RRPInstance :=
   {inst | inst ∈ RRP 1 0 ⊤ ⊤ ∧ inst.network.numSwitches = 1}
 
-/-- **Corollary 1 problem** (`cor:cliqueP`): `RRP(Δ_S = 1)` with a single switch to which every
+/-- **Corollary 1 problem** (`cor:cliqueP`): `RRP(Δ_S = 1, σ)` with a single switch to which every
 node is connected exactly once, when the static network is a complete graph with equal edge
 weights. -/
 @[expose]
-def RRPClique : Set RRPInstance :=
-  {inst | inst ∈ RRP 1 ⊤ ⊤ ⊤ ∧
+def RRPClique (σ : WithTop ℕ) : Set RRPInstance :=
+  {inst | inst ∈ RRP 1 σ ⊤ ⊤ ∧
     inst.network.numSwitches = 1 ∧
     (∀ v < inst.network.numNodes, inst.network.extPortDegree v = 1) ∧
     ∃ w : ℚ, 0 ≤ w ∧
@@ -1468,7 +1469,7 @@ theorem mem_RRP2Switched_iff (H : PolyGraphFamily) (σ : WithTop ℕ) (dμ Cμ :
       (∀ d ∈ inst.demands, d.amount ≤ 24 * (inst.network.numNodes : ℚ) ^ 6) ∧
       1 / (6 * (inst.network.numNodes : ℚ) ^ 2) ≤ inst.mu ∧
       inst.mu ^ dμ * (inst.network.numNodes : ℚ) ≤ Cμ ∧
-      inst.kappa ≤ 30 * (inst.network.numNodes : ℚ) ^ 6 := Iff.rfl
+      inst.kappa ≤ 30 * (inst.network.numNodes : ℚ) ^ 6 := by rfl
 
 theorem mem_RRP3Switched_iff (H : PolyGraphFamily) (σ : WithTop ℕ) (Cμ : ℕ)
     (inst : RRPInstance) :
@@ -1479,7 +1480,7 @@ theorem mem_RRP3Switched_iff (H : PolyGraphFamily) (σ : WithTop ℕ) (Cμ : ℕ
       (∀ d ∈ inst.demands, d.amount ≤ 4 * (inst.network.numNodes : ℚ) ^ 2) ∧
       1 / (2 * (Nat.clog 2 inst.network.numNodes : ℚ)) ≤ inst.mu ∧
       inst.mu * (Nat.clog 2 inst.network.numNodes : ℚ) ≤ Cμ ∧
-      inst.kappa ≤ 7 * (inst.network.numNodes : ℚ) ^ 2 := Iff.rfl
+      inst.kappa ≤ 7 * (inst.network.numNodes : ℚ) ^ 2 := by rfl
 
 theorem mem_RRPHypercube_iff (μ : ℚ) (inst : RRPInstance) :
     inst ∈ RRPHypercube μ ↔
@@ -1488,6 +1489,6 @@ theorem mem_RRPHypercube_iff (μ : ℚ) (inst : RRPInstance) :
       inst.mu = μ ∧ inst.demands.length ≤ 2 * inst.network.numNodes ∧
       (∀ d ∈ inst.demands,
         d.amount ≤ 20 * ((μ.den + 1 : ℕ) : ℚ) ^ 2 * (inst.network.numNodes : ℚ) ^ 2) ∧
-      inst.kappa ≤ 40 * ((μ.den + 1 : ℕ) : ℚ) ^ 2 * (inst.network.numNodes : ℚ) ^ 3 := Iff.rfl
+      inst.kappa ≤ 40 * ((μ.den + 1 : ℕ) : ℚ) ^ 2 * (inst.network.numNodes : ℚ) ^ 3 := by rfl
 
 end Papers.arxiv_2401_13359

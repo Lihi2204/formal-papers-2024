@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,19 +11,21 @@ module
 
 public import Papers.arxiv_2412_12457.HsCauchyEstimates
 
+import Mathlib.Analysis.PSeries
+
 /-!
 # Cauchy-Like Bounds and `linearCauchyBound` Refutation
 
 This module completes Section 3.4 of Aitzhan–Ambrose (`arXiv:2412.12457v1`):
 
-1. Corollary `\label{CauchyLikeBound}` (`L1426–1482`): deterministic and compact-uniform bounds for
-   `\eqref{nonlinearCauchyBound}` in $H^{s - 1 - \gamma_1}_{qp}$ ($\gamma_1 > 0$,
-   $s - 1 - \gamma_1 > N / 2$) and the repaired `\eqref{linearCauchyBound}` in
+1. Corollary 23 (`L1426–1482`): deterministic and compact-uniform bounds for
+   (14) in $H^{s - 1 - \gamma_1}_{qp}$ ($\gamma_1 > 0$,
+   $s - 1 - \gamma_1 > N / 2$) and the repaired (15) in
    $H^{s - 2 - \gamma_2}_{qp}$ ($\gamma_2 \ge 0$), together with direct approximation bounds against
-   `boNonlinear` and `boLinear` used in Section 4 (`\eqref{nonlinearSolBound}` and repaired
-   `\eqref{linearSolBound}`).
-2. Explicit refutation of the printed $H^{s - 2\gamma_2}_{qp}$ norm in `\eqref{linearCauchyBound}`
-   (`L1435`, `L1475`) and `\eqref{linearSolBound}` (`L1639`): for $N = 2$, $s = 3$, $\alpha = (1,
+   `boNonlinear` and `boLinear` used in Section 4 ((16) and repaired
+   (17)).
+2. Explicit refutation of the printed $H^{s - 2\gamma_2}_{qp}$ norm in (15)
+   (`L1435`, `L1475`) and (17) (`L1639`): for $N = 2$, $s = 3$, $\alpha = (1,
    \sqrt{2})$, and every $\gamma_2 \in (0, 1 / 2]$, the initial datum
    $\hat{u}_0(\pm(j, 0)) = j^{-4}$ satisfies $u_0 \in H^3_{qp}$, while along
    $\delta = n^{(s-2)/s - \varepsilon}$ the differences
@@ -32,16 +34,16 @@ This module completes Section 3.4 of Aitzhan–Ambrose (`arXiv:2412.12457v1`):
 
 ## Source correspondence
 
-Formalizes Section 3.4 Corollary `\label{CauchyLikeBound}` (`\eqref{nonlinearCauchyBound}`,
-`\eqref{linearCauchyBound}`, `L1426–1482`) and Section 4 limit-comparison bounds
-(`\eqref{nonlinearSolBound}`, repaired `\eqref{linearSolBound}`, `L1634–1641`) of Aitzhan–Ambrose,
-`arXiv:2412.12457v1` (2024-12-16). Proposition `\label{HsContData}` is formalized in
+Formalizes Section 3.4 Corollary 23 ((14),
+(15), `L1426–1482`) and Section 4 limit-comparison bounds
+((16), repaired (17), `L1634–1641`) of Aitzhan–Ambrose,
+`arXiv:2412.12457v1` (2024-12-16). Proposition 24 is formalized in
 `WellPosedness.lean`.
 
 ## Formalization Notes
 
-In Corollary `\label{CauchyLikeBound}` (`\eqref{linearCauchyBound}`, `L1435`), its proof (`L1475`),
-and Section 4 (`\eqref{linearSolBound}`, `L1639`), the linear term difference is written in
+In Corollary 23 ((15), `L1435`), its proof (`L1475`),
+and Section 4 ((17), `L1639`), the linear term difference is written in
 $H^{s - 2\gamma_2}_{qp}$ instead of $H^{s - 2 - \gamma_2}_{qp}$.
 `exists_counterexample_linearCauchyBound`, `exists_counterexample_linearCauchyBound_half`, and
 `exists_counterexample_linearSolBound` refute the printed $H^{s - 2\gamma_2}_{qp}$ statements for
@@ -118,7 +120,7 @@ theorem norm_chiTrunc_castLE_sub_le (α : Fin N → ℝ) {s₁ s₂ n : ℝ} (h 
 
 end TailEstimate
 
-/-! ### Corollary `\label{CauchyLikeBound}` -/
+/-! ### Corollary 23 -/
 
 section CauchyLikeBoundSection
 
@@ -134,7 +136,7 @@ private lemma max_inv_rpow_le_gamma {n m a b : ℝ} (hn : 1 ≤ n) (hm : 1 ≤ m
       ((div_le_one (lt_of_lt_of_le zero_lt_one hm)).mpr hm)
   exact Real.rpow_le_rpow_of_exponent_ge hpos hle1 hba
 
-/-- Deterministic constant for the nonlinear Cauchy-like bound (`\eqref{nonlinearCauchyBound}`) in
+/-- Deterministic constant for the nonlinear Cauchy-like bound ((14)) in
 $H^{s - 1 - \gamma_1}_{qp}$. -/
 def nonlinCauchyLikeConst (N : ℕ) (s γ₁ : ℝ) (α : Fin N → ℝ) (B : ℝ) : ℝ :=
   2 * algebraConst N (s - 1 - γ₁) * freqNorm α * B +
@@ -167,7 +169,7 @@ private lemma castLE_chiDerivOp_eq_chiTrunc {s₁ s₂ : ℝ} (h : s₁ ≤ s₂
   simp only [QPSobolev.castLE_coeff, QPSobolev.chiDerivOp_coeff, QPSobolev.chiTrunc_coeff,
     QPSobolev.derivOp_coeff]
 
-/-- Deterministic nonlinear Cauchy-like difference bound (`\eqref{nonlinearCauchyBound}`): for
+/-- Deterministic nonlinear Cauchy-like difference bound ((14)): for
 $s > N/2 + 1$, $\gamma_1 > 0$ with $s - 1 - \gamma_1 > N/2$, cutoffs $n, m \ge 1$, and
 $\|u\|_{H^s_{qp}}, \|v\|_{H^s_{qp}} \le B$,
 $\|\chi_n[(\chi_n u)(\chi_n u_x)] - \chi_m[(\chi_m v)(\chi_m v_x)]\|_{H^{s - 1 - \gamma_1}_{qp}}
@@ -414,7 +416,7 @@ theorem norm_regBONonlinear_sub_castLE_le {s γ₁ : ℝ} (hs : (N : ℝ) / 2 + 
         rw [← hAD_eq]; ring
 
 /-- Deterministic constant for the repaired linear Cauchy-like bound
-(`\eqref{linearCauchyBound}`) in $H^{s - 2 - \gamma_2}_{qp}$. -/
+((15)) in $H^{s - 2 - \gamma_2}_{qp}$. -/
 def linCauchyLikeConst (N : ℕ) (γ₂ : ℝ) (α : Fin N → ℝ) (B : ℝ) : ℝ :=
   max (freqNorm α ^ 2) (freqNorm α ^ (2 + γ₂) * B)
 
@@ -425,7 +427,7 @@ lemma linCauchyLikeConst_nonneg {N : ℕ} {γ₂ : ℝ} {α : Fin N → ℝ} {B 
     0 ≤ linCauchyLikeConst N γ₂ α B :=
   le_trans (sq_nonneg _) (le_max_left _ _)
 
-/-- Repaired deterministic linear Cauchy-like difference bound (`\eqref{linearCauchyBound}`): for
+/-- Repaired deterministic linear Cauchy-like difference bound ((15)): for
 $\gamma_2 \ge 0$, $n, m > 0$, and $\|u\|_{H^s_{qp}} \le B$,
 $\|\chi_n H u_{xx} - \chi_m H v_{xx}\|_{H^{s - 2 - \gamma_2}_{qp}} \le
 |\alpha|^2 \|u - v\|_{H^s_{qp}} + |\alpha|^{2 + \gamma_2} B \max(1/n, 1/m)^{\gamma_2} \le
@@ -502,9 +504,8 @@ theorem norm_chiHilbertDeriv2Op_sub_castLE_le {s γ₂ : ℝ} (hγ₂ : 0 ≤ γ
     mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hμ_nn _)
   exact (norm_add_le _ _).trans ((add_le_add (h1.trans h1') (h2.trans h2')).trans_eq (by ring))
 
-/-- Compact-uniform nonlinear Cauchy-like bound (Corollary `\label{CauchyLikeBound}`,
-`\eqref{nonlinearCauchyBound}`, `L1426–1439`): under the assumptions of Proposition
-`\label{HsCauchyEstimate}` on a compact set $\mathcal{K} \subseteq H^s_{qp}$ and $\gamma_1 > 0$
+/-- Compact-uniform nonlinear Cauchy-like bound (Corollary 23, (14), `L1426–1439`): under the
+assumptions of Proposition 22 on a compact set $\mathcal{K} \subseteq H^s_{qp}$ and $\gamma_1 > 0$
 with $s - 1 - \gamma_1 > N / 2$,
 $\|\chi_n[(\chi_n u)(\chi_n u_x)] - \chi_m[(\chi_m v)(\chi_m v_x)]\|_{H^{s - 1 - \gamma_1}_{qp}}
 \to 0$ uniformly on $[0, T]$ and over $u_0 \in \mathcal{K}$ as $\delta_1, n \to \infty$. -/
@@ -576,9 +577,9 @@ theorem uniform_regBONonlinear_sub_cauchyLike {s γ₁ : ℝ} (hN : 2 ≤ N)
         mul_lt_mul_of_pos_left (add_lt_add_of_lt_of_le hw_lt hmax_pow) hC
     _ = η := by field_simp [hC.ne']; ring
 
-/-- Compact-uniform repaired linear Cauchy-like bound (Corollary `\label{CauchyLikeBound}`,
-repaired `\eqref{linearCauchyBound}` in $H^{s - 2 - \gamma_2}_{qp}$): under the assumptions of
-Proposition `\label{HsCauchyEstimate}` on a compact set $\mathcal{K} \subseteq H^s_{qp}$ and
+/-- Compact-uniform repaired linear Cauchy-like bound (Corollary 23,
+repaired (15) in $H^{s - 2 - \gamma_2}_{qp}$): under the assumptions of
+Proposition 22 on a compact set $\mathcal{K} \subseteq H^s_{qp}$ and
 $\gamma_2 > 0$,
 $\|\chi_n H u_{xx} - \chi_m H v_{xx}\|_{H^{s - 2 - \gamma_2}_{qp}} \to 0$ uniformly on $[0, T]$
 and over $u_0 \in \mathcal{K}$ as $\delta_1, n \to \infty$. -/
@@ -645,7 +646,7 @@ theorem uniform_chiHilbertDeriv2Op_sub_cauchyLike {s γ₂ : ℝ} (hN : 2 ≤ N)
     _ = η := by field_simp [hC.ne']; ring
 
 /-- Direct approximation constant for comparing `regBONonlinear hs α n v` against
-`boNonlinear hs α u` in $H^{s - 1 - \gamma_1}_{qp}$ (`\eqref{nonlinearSolBound}`). -/
+`boNonlinear hs α u` in $H^{s - 1 - \gamma_1}_{qp}$ ((16)). -/
 def nonlinApproxConst (N : ℕ) (s γ₁ : ℝ) (α : Fin N → ℝ) (B : ℝ) : ℝ :=
   2 * algebraConst N (s - 1 - γ₁) * freqNorm α * B +
     (algebraConst N (s - 1 - γ₁) * freqNorm α ^ (2 + γ₁) +
@@ -669,7 +670,7 @@ lemma nonlinApproxConst_nonneg {N : ℕ} {s γ₁ : ℝ} {α : Fin N → ℝ} {B
   have hr2 : 0 ≤ freqNorm α ^ (2 + γ₁) := Real.rpow_nonneg hf _
   positivity
 
-/-- Direct nonlinear approximation bound (`\eqref{nonlinearSolBound}`): for $s > N/2 + 1$,
+/-- Direct nonlinear approximation bound ((16)): for $s > N/2 + 1$,
 $\gamma_1 > 0$ with $s - 1 - \gamma_1 > N/2$, $n \ge 1$, and
 $\|v\|_{H^s_{qp}}, \|u\|_{H^s_{qp}} \le B$,
 $\|\chi_n[(\chi_n v)(\chi_n v_x)] - u u_x\|_{H^{s - 1 - \gamma_1}_{qp}} \le
@@ -895,7 +896,7 @@ theorem norm_regBONonlinear_sub_boNonlinear_le {s γ₁ : ℝ} (hs : (N : ℝ) /
     _ = nonlinApproxConst N s γ₁ α B * (‖v - u‖ + n ^ (-γ₁)) := by
         rw [← hAD_eq]; ring
 
-/-- Repaired direct linear approximation bound (`\eqref{linearSolBound}`): for $\gamma_2 \ge 0$,
+/-- Repaired direct linear approximation bound ((17)): for $\gamma_2 \ge 0$,
 $n > 0$, and $\|u\|_{H^s_{qp}} \le B$,
 $\|\chi_n H v_{xx} - H u_{xx}\|_{H^{s - 2 - \gamma_2}_{qp}} \le
 C (\|v - u\|_{H^s_{qp}} + n^{-\gamma_2})$. -/
@@ -959,7 +960,7 @@ theorem norm_chiHilbertDeriv2Op_sub_boLinear_le {s γ₂ : ℝ} (hγ₂ : 0 ≤ 
 
 end CauchyLikeBoundSection
 
-/-! ### Explicit Refutation of Printed `\eqref{linearCauchyBound}` and `\eqref{linearSolBound}` -/
+/-! ### Explicit Refutation of Printed (15) and (17) -/
 
 section LinearCauchyBoundCounterexample
 
@@ -1047,7 +1048,7 @@ private lemma summable_axisInvFourth :
 
 /-- Explicit initial datum $u_0 \in H^3_{qp}$ ($N = 2$) with Fourier coefficients
 $\hat{u}_0(\pm(j, 0)) = j^{-4}$ for $j \ge 1$ and $0$ elsewhere, used to refute the printed
-$H^{s - 2\gamma_2}_{qp}$ norm in `\eqref{linearCauchyBound}` and `\eqref{linearSolBound}`. -/
+$H^{s - 2\gamma_2}_{qp}$ norm in (15) and (17). -/
 def axisInvFourthDatum : QPSobolev 2 3 where
   coeff := axisInvFourthCoeff
   hermitian := axisInvFourthCoeff_herm
@@ -1115,12 +1116,12 @@ private lemma mode_sq_ge_one {γ₂ : ℝ} (hγ₂_le : γ₂ ≤ 1 / 2) {j : �
           ((j : ℝ) ^ (-2 : ℝ)) ^ 2 :=
         mul_le_mul_of_nonneg_right hj_pow (sq_nonneg _)
 
-/-- Refutation of the printed $H^{s - 2\gamma_2}_{qp}$ norm in Corollary
-`\label{CauchyLikeBound}` (`\eqref{linearCauchyBound}`, `L1435` & `L1475`): for $N = 2$, $s = 3$,
-$\alpha = (1, \sqrt{2})$, $u_0 = \mathrm{axisInvFourthDatum} \in H^3_{qp}$, and EVERY
+/-- Refutation of the printed $H^{s - 2\gamma_2}_{qp}$ norm in Corollary 23 ((15), `L1435` &
+`L1475`): for $N = 2$, $s = 3$, $\alpha = (1, \sqrt{2})$,
+$u_0 = \mathrm{axisInvFourthDatum} \in H^3_{qp}$, and EVERY
 $\gamma_2 \in (0, 1 / 2]$, given any $M > 1$ and $C > 0$, there exist admissible parameters
 $M < \delta_1 < \delta_2$ and $1 \le n \le m$ satisfying the saturation scaling
-`\eqref{cond1}`--`\eqref{cond2}` (`\delta_i = n_i^{(s-2)/s - \varepsilon}`) and uniform-bound
+(12)--(13) (`\delta_i = n_i^{(s-2)/s - \varepsilon}`) and uniform-bound
 solutions $u = u_{n, \delta_1}$, $v = u_{m, \delta_2}$ on $[0, T]$ ($T > 0$) such that at $t = 0$,
 $\|\chi_n H u_{xx}(0) - \chi_m H v_{xx}(0)\|_{H^{3 - 2\gamma_2}_{qp}} > C$. -/
 theorem exists_counterexample_linearCauchyBound :
@@ -1270,7 +1271,7 @@ theorem exists_counterexample_linearCauchyBound_half :
   refine ⟨δ₁, δ₂, n, m, hM1, h12, hn, hnm, hs1, hs2, u, v, hu, hv, hbdd, ?_⟩
   exact hlt.trans_eq (norm_castLE_congr (by norm_num) _ _ _)
 
-/-- Refutation of the Section 4 norm $H^{s - 2\gamma}_{qp}$ in `\eqref{linearSolBound}`
+/-- Refutation of the Section 4 norm $H^{s - 2\gamma}_{qp}$ in (17)
 (`L1639`): for $N = 2$, $s = 3$, $\alpha = (1, \sqrt{2})$, $u_0 = \mathrm{axisInvFourthDatum} \in
 H^3_{qp}$, and EVERY $\gamma \in (0, 1 / 2]$, the truncated linear dispersive term
 $\chi_{n_\delta} H u^\delta_{xx}(0)$ fails to remain bounded in $H^{3 - 2\gamma}_{qp}$ as

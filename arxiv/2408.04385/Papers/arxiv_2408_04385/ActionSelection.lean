@@ -37,7 +37,7 @@ Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
 - `Papers.arxiv_2408_04385.isGreatest_actionShrinkFactor`, `isLeast_actionShiftDist`,
   `shrinkActionAspiration_subset_refActionSimplex`: attainment and feasibility of
   $\mathcal{E}_{a_i}$.
-- `Papers.arxiv_2408_04385.exists_candidate_mixture_pmf`: **Lemma 2** (`\label{lemmasolution}`,
+- `Papers.arxiv_2408_04385.exists_candidate_mixture_pmf`: **Lemma 2** (`MAIN.tex:505–507`,
   Equation 10), existence of a candidate mixture with $p_0 = 0$.
 - `Papers.arxiv_2408_04385.exists_optimal_candidate_mixture_pmf`: attainment of the
   $p_0$-maximizing mixture linear program.
@@ -45,14 +45,14 @@ Oliver (`arXiv:2408.04385v1`) under standard Lean axioms.
 ## Source correspondence
 
 `MAIN.tex` (`arXiv:2408.04385v1`, Section 4.2, lines 409–515):
-- Directional action sets (`\label{algC}` lines 11–14): `directionalActionSet`,
+- Directional action sets (Algorithm 2, lines 11–14, `MAIN.tex:436–439`): `directionalActionSet`,
   `pureAction_mem_directionalActionSet`, `directionalActionSet_nonempty`.
-- Shifting & shrinking procedure (`\label{algC}` lines 15–21, `\label{line:calcv}`–`calcy`):
+- Shifting & shrinking procedure (Algorithm 2, lines 15–21, `MAIN.tex:440–454`):
   `actionShiftTarget`, `actionShiftDir`, `actionShrinkFactor`, `actionShiftDist`,
   `shrinkActionAspiration`, `isGreatest_actionShrinkFactor`, `isLeast_actionShiftDist`,
   `isCompactPolyhedron_shrinkActionAspiration`, `shrinkActionAspiration_subset_refActionSimplex`.
-- Lemma 2 & LP optimality (`\label{lemmasolution}`, lines
-  497–515): `exists_candidate_mixture_pmf`, `exists_optimal_candidate_mixture_pmf`.
+- Lemma 2 & LP optimality (`MAIN.tex:497–515`): `exists_candidate_mixture_pmf`,
+  `exists_optimal_candidate_mixture_pmf`.
 
 ## Formalization Notes
 

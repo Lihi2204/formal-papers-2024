@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bela Bajnok, W. Kyle Beatty, "On the
-   Diameter of Undirected Cayley Graphs of Finite Abelian Groups", arXiv:2406.04045,
+   Diameter of Undirected Cayley Graphs of Finite Abelian Groups", arXiv:2406.04045v1,
    https://arxiv.org/abs/2406.04045, DOI: https://doi.org/10.2140/cnt.2025.14.1. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2406_04045.Defs
-public import Papers.arxiv_2406_04045.Constructions
-public import Papers.arxiv_2406_04045.SRegularUpper
 
+import Papers.arxiv_2406_04045.Constructions
+import Papers.arxiv_2406_04045.SRegularUpper
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # $s$-Spanning Sets and Exact Maximum Orders for $\mathbb{Z}_2 \times \mathbb{Z}_{2k}$
 
 This module formalizes Section 4 and Theorem 1.9 of Béla Bajnok and W. Kyle Beatty,
-*On the Diameter of Undirected Cayley Graphs of Finite Abelian Groups* (`arXiv:2406.04045`),
+*On the Diameter of Undirected Cayley Graphs of Finite Abelian Groups* (`arXiv:2406.04045v1`),
 analyzing $s$-spanning 2-subsets of the canonical rank-2 abelian group `ZMod 2 × ZMod (2 * k)`:
 
 1. **General order bound for $c = 2$ (Theorem 4.2)**:
@@ -46,7 +46,8 @@ analyzing $s$-spanning 2-subsets of the canonical rank-2 abelian group `ZMod 2 �
    `zmod_two_max_order_of_odd` establish that the maximum order of `ZMod 2 × ZMod (2 * k)`
    (`1 ≤ k`) admitting an $s$-spanning 2-subset is `2 * s ^ 2` when `s ≥ 2` is even (attained
    at `k = s ^ 2 / 2` via `{(0, 1), (1, s + 1)}`) and `2 * s ^ 2 - 2` when `s ≥ 3` is odd
-   (attained at `k = (s ^ 2 - 1) / 2`).
+   (attained at `k = (s ^ 2 - 1) / 2`), while `not_exists_isSpanningSet_zmod_two_one` shows no
+   such group admits a `1`-spanning 2-subset at `s = 1`.
 
 ## Main declarations
 
@@ -55,24 +56,27 @@ analyzing $s$-spanning 2-subsets of the canonical rank-2 abelian group `ZMod 2 �
 * `Papers.arxiv_2406_04045.exists_isSpanningSet_zmod_two_of_even`: Theorem 4.4.
 * `Papers.arxiv_2406_04045.isSpanningSet_zmod_two_sq_of_even`,
   `Papers.arxiv_2406_04045.zmod_two_max_order_of_even`,
-  `Papers.arxiv_2406_04045.zmod_two_max_order_of_odd`: Theorem 1.9.
+  `Papers.arxiv_2406_04045.zmod_two_max_order_of_odd`,
+  `Papers.arxiv_2406_04045.not_exists_isSpanningSet_zmod_two_one`: Theorem 1.9 and `s = 1` note.
 
 ## Source correspondence
 
 * Theorem 1.9 (`main.tex:197-200`): `isSpanningSet_zmod_two_sq_of_even`,
-  `zmod_two_max_order_of_even`, `zmod_two_max_order_of_odd`.
-* Theorem 4.2 (`\label{c=2 upper}`, `main.tex:457-478`): `card_le_two_mul_sq_of_zmod_two`.
-* Theorem 4.3 (`\label{thm s odd span upper}`, `main.tex:484-512`):
-  `exists_isSpanningSet_zmod_two_iff_of_odd`.
-* Theorem 4.4 (`\label{thm s even span upper}`, `main.tex:514-524`):
-  `exists_isSpanningSet_zmod_two_of_even`.
+  `zmod_two_max_order_of_even`, `zmod_two_max_order_of_odd`,
+  `not_exists_isSpanningSet_zmod_two_one`.
+* Theorem 4.2 (`main.tex:457-478`): `card_le_two_mul_sq_of_zmod_two`.
+* Theorem 4.3 (`main.tex:484-512`): `exists_isSpanningSet_zmod_two_iff_of_odd`.
+* Theorem 4.4 (`main.tex:514-524`): `exists_isSpanningSet_zmod_two_of_even`.
 
 ## Formalization Notes
 
-None.
+Theorem 1.9 (`main.tex:197-200`) gives `2 * s ^ 2 - 2` for odd `s`, which degenerates to `0` at
+`s = 1`. Accordingly, `zmod_two_max_order_of_odd` takes `3 ≤ s`, while
+`not_exists_isSpanningSet_zmod_two_one` formalizes the `s = 1` case (no `ZMod 2 × ZMod (2 * k)`
+with `1 ≤ k` has a `1`-spanning 2-subset). See `README.md`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2406_04045
 
@@ -243,7 +247,7 @@ private lemma card_le_of_zero_one_odd_odd {k s : ℕ} (hk : 1 ≤ k) (hs : 1 ≤
   change Fintype.card G ≤ 2 * s ^ 2
   omega
 
-/-- **Theorem 4.2** (`\label{c=2 upper}`, `main.tex:457-460`):
+/-- **Theorem 4.2** (`main.tex:457-460`):
 For positive integers `k` and `s`, if `ZMod 2 × ZMod (2 * k)` possesses an $s$-spanning
 2-subset, then `Nat.card (ZMod 2 × ZMod (2 * k)) ≤ 2 * s ^ 2`. -/
 theorem card_le_two_mul_sq_of_zmod_two {k s : ℕ} (hk : 1 ≤ k) (hs : 1 ≤ s)
@@ -557,7 +561,7 @@ private lemma isSpanningSet_of_int_combo_bound {k s u v : ℕ} (hk : 1 ≤ k) (h
         ring
       simpa [g₁, g₂, zsmul_eq_mul] using hcast.trans hb_mod
 
-/-- **Theorem 4.3** (`\label{thm s odd span upper}`, `main.tex:484-487`):
+/-- **Theorem 4.3** (`main.tex:484-487`):
 For positive integers `k` and `s` with `s` odd, `ZMod 2 × ZMod (2 * k)` has an $s$-spanning
 2-subset if and only if `k ≤ (s ^ 2 - 1) / 2`. -/
 theorem exists_isSpanningSet_zmod_two_iff_of_odd {k s : ℕ} (hk : 1 ≤ k) (hs : 1 ≤ s)
@@ -587,7 +591,7 @@ theorem exists_isSpanningSet_zmod_two_iff_of_odd {k s : ℕ} (hk : 1 ≤ k) (hs 
     intro a b hb0 hb_le
     exact exists_int_combo_of_odd hs3 hs_odd a hb0 (hb_le.trans (by exact_mod_cast hk_le))
 
-/-- **Theorem 4.4** (`\label{thm s even span upper}`, `main.tex:514-517`):
+/-- **Theorem 4.4** (`main.tex:514-517`):
 For positive integers `k` and `s` with `s` even, `ZMod 2 × ZMod (2 * k)` has an $s$-spanning
 2-subset whenever `k ≤ (s ^ 2 - s) / 2`. -/
 theorem exists_isSpanningSet_zmod_two_of_even {k s : ℕ} (hk : 1 ≤ k) (hs : 1 ≤ s)
@@ -856,6 +860,13 @@ theorem zmod_two_max_order_of_odd {s : ℕ} (hs : 3 ≤ s) (hs_odd : Odd s) :
     omega
   · refine ⟨(s ^ 2 - 1) / 2, hk_max_pos, hcard_max, ?_⟩
     exact (exists_isSpanningSet_zmod_two_iff_of_odd hk_max_pos (by omega) hs_odd).mpr (le_refl _)
+
+/-- Boundary case `s = 1` for Theorem 1.9 (`main.tex:197-200`): no group
+`ZMod 2 × ZMod (2 * k)` (`1 ≤ k`) possesses a `1`-spanning 2-subset. -/
+theorem not_exists_isSpanningSet_zmod_two_one {k : ℕ} (hk : 1 ≤ k) :
+    ¬ ∃ A : Finset (ZMod 2 × ZMod (2 * k)), A.card = 2 ∧ IsSpanningSet 1 A := by
+  rw [exists_isSpanningSet_zmod_two_iff_of_odd hk le_rfl (by decide : Odd 1)]
+  omega
 
 end TheoremOneNine
 

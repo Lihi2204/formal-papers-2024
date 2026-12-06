@@ -29,9 +29,9 @@ of `arXiv:2401.02315`. All results hold under standard Lean axioms inside
 
 ## Source correspondence
 
-Section 3 (`sections/section3.tex`) of `arXiv:2401.02315`:
-- `Lemma \ref{sumsetLemma}`: `sumsetLemma`.
-- `Theorem \ref{newBound}`: `exists_cayley_twoFlipGraph_of_newBound`,
+Section 3 (`sections/section3.tex`) of `arXiv:2401.02315v3`:
+- Lemma 3.2 (`sumsetLemma`, `sections/section3.tex:12`): `sumsetLemma`.
+- Theorem 3.1 (`newBound`, `sections/section3.tex:5`): `exists_cayley_twoFlipGraph_of_newBound`,
   `minFlipOrder_twoFlip_le_newBound`.
 
 -/

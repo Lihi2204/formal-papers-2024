@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.Plactic.Knuth
 /-!
 # Centralizers of Arbitrary-Length Words in the Plactic Monoid
 
-This module formalizes Section 4 (`\label{clu}`: *Commuting with longer $u$*) of Bruce E. Sagan
+This module formalizes Section 4 (*Commuting with longer $u$*) of Bruce E. Sagan
 and Alexander N. Wilson, *Centralizers in the plactic monoid*, establishing the inclusion
 `centralizer u ⊆ centralizer (wordPow u k)`, the constancy `centralizer (List.replicate k a) =
 centralizer [a]` for `1 ≤ k`, and the row-maximum characterization of `centralizer (descSeq m m)`.
@@ -41,27 +41,27 @@ centralizer [a]` for `1 ≤ k`, and the row-maximum characterization of `central
 
 Source file: `main.tex` (`arXiv:2410.20460v1`, Section 4)
 
-- Lemma `\label{u^k}`: `wordPow`, `centralizer_subset_centralizer_wordPow`.
-- Theorem `\label{C(a^k)}`: `centralizer_replicate_eq`, `centralizer_wordPow_singleton_eq`.
-- Theorem `\label{C(m...1)}`: `mem_centralizer_descSeq_iff`.
+- Lemma 4.1: `wordPow`, `centralizer_subset_centralizer_wordPow`.
+- Theorem 4.2: `centralizer_replicate_eq`, `centralizer_wordPow_singleton_eq`.
+- Theorem 4.3: `mem_centralizer_descSeq_iff`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_20460
 
 open TauCeti Plactic
 
-/-! ### Word powers $u^k$ and Lemma `\label{u^k}` -/
+/-! ### Word powers $u^k$ and Lemma 4.1 -/
 
 section WordPow
 
 /-- The `k`-fold concatenation `u^k` of a positive-integer word `u : List ℕ+`. -/
-def wordPow (u : List ℕ+) (k : ℕ) : List ℕ+ := (List.replicate k u).flatten
+@[expose] def wordPow (u : List ℕ+) (k : ℕ) : List ℕ+ := (List.replicate k u).flatten
 
 /-- Unfolds `wordPow`. -/
 theorem wordPow_def (u : List ℕ+) (k : ℕ) : wordPow u k = (List.replicate k u).flatten := rfl
@@ -115,7 +115,7 @@ theorem centralizer_subset_centralizer_wordPow (u : List ℕ+) (k : ℕ) :
 
 end WordPow
 
-/-! ### Centralizer of a repeated letter: Theorem `\label{C(a^k)}` -/
+/-! ### Centralizer of a repeated letter: Theorem 4.2 -/
 
 section RepeatedLetterCentralizer
 
@@ -337,7 +337,7 @@ theorem centralizer_replicate_eq {a : ℕ+} {k : ℕ} (hk : 1 ≤ k) :
       rowInsert_of_forall_le hrow0]
   · simpa [wordPow_singleton] using centralizer_subset_centralizer_wordPow [a] k
 
-/-- Word-power form of Theorem `\label{C(a^k)}`: `centralizer (wordPow [a] k) = centralizer [a]`
+/-- Word-power form of Theorem 4.2: `centralizer (wordPow [a] k) = centralizer [a]`
 for all `1 ≤ k`. -/
 theorem centralizer_wordPow_singleton_eq {a : ℕ+} {k : ℕ} (hk : 1 ≤ k) :
     centralizer (wordPow [a] k) = centralizer [a] := by
@@ -345,7 +345,7 @@ theorem centralizer_wordPow_singleton_eq {a : ℕ+} {k : ℕ} (hk : 1 ≤ k) :
 
 end RepeatedLetterCentralizer
 
-/-! ### Centralizer of the decreasing run $m(m-1)\cdots 1$: Theorem `\label{C(m...1)}` -/
+/-! ### Centralizer of the decreasing run $m(m-1)\cdots 1$: Theorem 4.3 -/
 
 section DecreasingRunCentralizer
 
@@ -1000,7 +1000,7 @@ private theorem descSeq_three_three : descSeq (3 : ℕ+) 3 = [3, 2, 1] := by
     descSeq_succ (3 : ℕ+) (k := 1) (by decide), descSeq_one]
   rfl
 
-/-- Concrete equality witness for Theorem `\label{C(a^k)}`:
+/-- Concrete equality witness for Theorem 4.2:
 `centralizer [2, 2, 2] = centralizer [2]`. -/
 theorem centralizer_two_two_two_eq :
     centralizer ([(2 : ℕ+), 2, 2]) = centralizer [(2 : ℕ+)] :=
@@ -1041,7 +1041,7 @@ theorem one_two_notMem_centralizer_two_two_two :
   rw [hL, hR] at heq
   cases heq
 
-/-- Positive witness for Theorem `\label{C(m...1)}`: `[4, 3, 2, 1] ∈ centralizer [3, 2, 1]`, with
+/-- Positive witness for Theorem 4.3: `[4, 3, 2, 1] ∈ centralizer [3, 2, 1]`, with
 insertion tableau `[[1], [2], [3], [4]]` satisfying the first-three-row bound `≤ 3` and showing
 sharpness at row `3`. -/
 theorem four_three_two_one_mem_centralizer_three_two_one :
@@ -1077,7 +1077,7 @@ theorem four_three_two_one_mem_centralizer_three_two_one :
   · simp only [List.getD_cons_succ, List.getD_cons_zero, List.mem_singleton] at hx; subst hx; decide
   · simp at hi; omega
 
-/-- Negative witness for Theorem `\label{C(m...1)}`: `[4, 2, 1] ∉ centralizer [3, 2, 1]`, deduced
+/-- Negative witness for Theorem 4.3: `[4, 2, 1] ∉ centralizer [3, 2, 1]`, deduced
 from `mem_centralizer_descSeq_iff` because row `2` of `insertionTableau [4, 2, 1] = [[1], [2], [4]]`
 contains `4 > 3`. -/
 theorem four_two_one_notMem_centralizer_three_two_one :

@@ -9,11 +9,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.CategoryTheory.Adjunction.Unique
-public import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
-public import Mathlib.CategoryTheory.Functor.KanExtension.Yoneda
-public import Mathlib.CategoryTheory.Limits.Preserves.Limits
+public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
 public import Mathlib.CategoryTheory.Limits.Yoneda
+public import Mathlib.CategoryTheory.RestrictedYoneda
+public import Mathlib.CategoryTheory.Yoneda
+import Mathlib.CategoryTheory.Adjunction.Unique
+import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
+import Mathlib.CategoryTheory.Functor.KanExtension.Yoneda
+import Mathlib.CategoryTheory.Limits.Preserves.Limits
 
 /-!
 # Pointwiseness Criterion, Yoneda/coYoneda, Density, and Nerve--Realization
@@ -28,9 +31,9 @@ Theorem 3, and Exercise 1) of Fethi Kadhi, *Optimisation Abstraite* (`arXiv:2410
   Theorem 2 (pointwiseness criterion: a right Kan extension is pointwise iff it is preserved by
   all covariant representables $H^c = C(c, -)$, and dually for left Kan extensions and
   contravariant representables $H_c = C(-, c)$).
-* `Papers.arxiv_2410_07734.isPointwiseRightKanExtension_id`,
+* `Papers.arxiv_2410_07734.isPointwiseRightKanExtensionId`,
   `Papers.arxiv_2410_07734.yonedaEquivFromPointwiseRightKan`,
-  `Papers.arxiv_2410_07734.isPointwiseLeftKanExtension_id`: Example 6 (recovering the Yoneda
+  `Papers.arxiv_2410_07734.isPointwiseLeftKanExtensionId`: Example 6 (recovering the Yoneda
   and coYoneda lemmas from $\mathrm{Ran}_{1_A}(X) \cong X$ and $\mathrm{Lan}_{1_A}(X) \cong X$).
 * `Papers.arxiv_2410_07734.isIso_counit_of_isPointwiseRightKanExtension_of_fullyFaithful`,
   `Papers.arxiv_2410_07734.isIso_unit_of_isPointwiseLeftKanExtension_of_fullyFaithful`:
@@ -50,7 +53,7 @@ Theorem 3, and Exercise 1) of Fethi Kadhi, *Optimisation Abstraite* (`arXiv:2410
 * `main.tex` (`arXiv:2410.07734v1`, Section 3, lines 851--987).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_07734
 
@@ -253,7 +256,7 @@ universe v
 
 /-- Example 6 (right extension along identity): `Ran_{1_A}(X) ≅ X` is pointwise, so
 `X.obj a ≅ limit (StructuredArrow.proj a (𝟭 A) ⋙ X)` for every `a : A`. -/
-noncomputable def isPointwiseRightKanExtension_id
+noncomputable def isPointwiseRightKanExtensionId
     {A : Type*} [Category* A] {C : Type*} [Category* C] (X : A ⥤ C) :
     (Functor.RightExtension.mk X X.leftUnitor.hom).IsPointwiseRightKanExtension := fun a ↦
   IsLimit.mk
@@ -271,12 +274,12 @@ noncomputable def isPointwiseRightKanExtension_id
 
 /-- Example 6 (Yoneda lemma from `Ran_{1_A}(X) ≅ X`): for `X : A ⥤ Type v` on a locally small
 category `A`, `X.obj a ≃ (coyoneda.obj (op a) ⟶ X)`, derived directly from the pointwise right
-Kan extension limit cone `isPointwiseRightKanExtension_id X a`. -/
+Kan extension limit cone `isPointwiseRightKanExtensionId X a`. -/
 noncomputable def yonedaEquivFromPointwiseRightKan
     {A : Type*} [Category.{v} A] (X : A ⥤ Type v) (a : A) :
     X.obj a ≃ (coyoneda.obj (op a) ⟶ X) :=
   let E : Functor.RightExtension (𝟭 A) X := Functor.RightExtension.mk X X.leftUnitor.hom
-  let hlim : IsLimit (E.coneAt a) := isPointwiseRightKanExtension_id X a
+  let hlim : IsLimit (E.coneAt a) := isPointwiseRightKanExtensionId X a
   let coneOf (α : coyoneda.obj (op a) ⟶ X) : Cone (StructuredArrow.proj a (𝟭 A) ⋙ X) :=
     { pt := PUnit.{v + 1}
       π :=
@@ -316,7 +319,7 @@ noncomputable def yonedaEquivFromPointwiseRightKan
 
 /-- Example 6 (left extension along identity / coYoneda): `Lan_{1_A}(X) ≅ X` is pointwise, so
 `X.obj a ≅ colimit (CostructuredArrow.proj (𝟭 A) a ⋙ X)` for every `a : A`. -/
-noncomputable def isPointwiseLeftKanExtension_id
+noncomputable def isPointwiseLeftKanExtensionId
     {A : Type*} [Category* A] {C : Type*} [Category* C] (X : A ⥤ C) :
     (Functor.LeftExtension.mk X X.leftUnitor.inv).IsPointwiseLeftKanExtension := fun a ↦
   IsColimit.mk

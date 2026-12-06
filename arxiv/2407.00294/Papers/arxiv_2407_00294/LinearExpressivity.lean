@@ -67,7 +67,7 @@ stretching and symplectic shearing transformations on $\mathbb{R}^{2n}$:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.00294v1`):
-  - Section 2.1.2, Eq. `\label{L3SLMeGtQT0E2b5kwMMF}` (lines 125–129): characterization of
+  - Section 2.1.2, Eq. (10) (lines 125–129): characterization of
     diagonal symplectic linear transformations as coordinate stretchings.
   - Section 3.1 (lines 280–291): block Jacobian structure of symplectic shearings, degrees-of-
     freedom bound $3 n (n + 1) / 2 < n (2n + 1)$ for $n > 1$, and impossibility of covering all
@@ -78,7 +78,7 @@ stretching and symplectic shearing transformations on $\mathbb{R}^{2n}$:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_00294
 
@@ -148,6 +148,7 @@ end DiagonalSymplectic
 section DegreesOfFreedom
 
 /-- The $\mathbb{R}$-submodule of symmetric $n \times n$ real matrices. -/
+@[expose]
 def symmMatrixSubmodule (n : ℕ) : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ) where
   carrier := {B | B.IsSymm}
   add_mem' hA hB := hA.add hB
@@ -164,6 +165,7 @@ theorem mem_symmMatrixSubmodule_iff {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ} :
 /-- Linear equivalence between symmetric $n \times n$ real matrices and functions on
 upper-triangular index pairs $\{(i, j) \in \mathrm{Fin}\,n \times \mathrm{Fin}\,n \mid i \le j\}$.
 -/
+@[expose]
 def symmMatrixSubmoduleEquiv (n : ℕ) :
     symmMatrixSubmodule n ≃ₗ[ℝ] ({p : Fin n × Fin n // p.1 ≤ p.2} → ℝ) where
   toFun B p := B.1 p.1.1 p.1.2
@@ -245,6 +247,7 @@ theorem finrank_symmMatrixSubmodule (n : ℕ) :
 $(2n) \times (2n)$ matrices, consisting of all matrices $X$ satisfying
 $X^\top \Omega + \Omega X = 0$ for the standard symplectic form matrix
 $\Omega = \begin{pmatrix} 0 & I \\ -I & 0 \end{pmatrix}$. -/
+@[expose]
 def symplecticLieSubmodule (n : ℕ) :
     Submodule ℝ (Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) where
   carrier := {X | Xᵀ * Matrix.fromBlocks 0 1 (-1) 0 + Matrix.fromBlocks 0 1 (-1) 0 * X = 0}
@@ -302,6 +305,7 @@ theorem fromBlocks_mem_symplecticLieSubmodule_iff {n : ℕ}
 /-- Linear equivalence decomposing each element $\begin{pmatrix} A & C \\ B & -A^\top \end{pmatrix}$
 of $\mathfrak{sp}(2n, \mathbb{R})$ into its unconstrained $(1, 1)$ block $A$ and its symmetric
 off-diagonal blocks $B$ and $C$. -/
+@[expose]
 def symplecticLieSubmoduleEquiv (n : ℕ) :
     symplecticLieSubmodule n ≃ₗ[ℝ]
       Matrix (Fin n) (Fin n) ℝ × symmMatrixSubmodule n × symmMatrixSubmodule n where
@@ -398,12 +402,14 @@ section ShearingExpressivity
 
 /-- Lower block-unitriangular shearing matrix $\begin{pmatrix} I & 0 \\ B & I \end{pmatrix}$
 corresponding to a $q$-shearing Jacobian. -/
+@[expose]
 def lowerShearMatrix {n : ℕ} (B : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   Matrix.fromBlocks 1 0 B 1
 
 /-- Upper block-unitriangular shearing matrix $\begin{pmatrix} I & C \\ 0 & I \end{pmatrix}$
 corresponding to a $p$-shearing Jacobian. -/
+@[expose]
 def upperShearMatrix {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   Matrix.fromBlocks 1 C 0 1
@@ -475,6 +481,7 @@ theorem upperShearMatrix_mem_symplecticGroup_iff {n : ℕ} {C : Matrix (Fin n) (
 /-- Predicate characterizing block-unitriangular shearing matrices of the form
 $\begin{pmatrix} I & 0 \\ B & I \end{pmatrix}$ or $\begin{pmatrix} I & C \\ 0 & I \end{pmatrix}$
 with arbitrary $n \times n$ off-diagonal block. -/
+@[expose]
 def IsUnitriangularShearBlock {n : ℕ}
     (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) : Prop :=
   (∃ B, M = lowerShearMatrix B) ∨ (∃ C, M = upperShearMatrix C)
@@ -482,6 +489,7 @@ def IsUnitriangularShearBlock {n : ℕ}
 /-- Predicate characterizing symplectic linear shearing matrices of the form
 $\begin{pmatrix} I & 0 \\ B & I \end{pmatrix}$ or $\begin{pmatrix} I & C \\ 0 & I \end{pmatrix}$
 with symmetric $n \times n$ off-diagonal block. -/
+@[expose]
 def IsSymplecticShearMatrix {n : ℕ}
     (M : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ) : Prop :=
   (∃ B, B.IsSymm ∧ M = lowerShearMatrix B) ∨ (∃ C, C.IsSymm ∧ M = upperShearMatrix C)

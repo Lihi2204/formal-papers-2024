@@ -4,20 +4,20 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.BigOperators.Finsupp.Basic
+import Mathlib.Algebra.BigOperators.Finsupp.Basic
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sigma
 public import Papers.arxiv_2405_20912.Defs
-public import Papers.arxiv_2405_20912.FinDist
+import Papers.arxiv_2405_20912.FinDist
 public import Papers.arxiv_2405_20912.StochasticOrder
 public import Papers.arxiv_2405_20912.StochasticTiming
 
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 Formalization of the Aggregated Master Problem (AMP / ARMP) and Disaggregated Master Problem
 (DMP / DRMP) from Section 4 and the existence of optimal binary
 solutions from Appendix B of Hagn, Kolisch, Dall'Olio,
-and Weltge (`arXiv:2405.20912v1`).
+and Weltge (`arXiv:2405.20912v6`).
 
 ## Main declarations
 
@@ -46,34 +46,29 @@ and Weltge (`arXiv:2405.20912v1`).
 - `Papers.arxiv_2405_20912.ampObj`, `Papers.arxiv_2405_20912.IsFeasibleAMP`,
   `Papers.arxiv_2405_20912.IsOptimalAMP`, `Papers.arxiv_2405_20912.IsFeasibleAMPLP`,
   `Papers.arxiv_2405_20912.IsFeasibleUnitAMPLP`, `Papers.arxiv_2405_20912.IsFeasibleARMP`:
-  AMP (`\eqref{model:obj_aggregated_mp}`–`\eqref{model:lambda_binary_aggregated_mp}`), its LP
-  relaxation, and the restricted master problem ARMP.
+  AMP (Eqs. (6)–(9)), its LP relaxation, and the restricted master problem ARMP.
 - `Papers.arxiv_2405_20912.dmpObj`, `Papers.arxiv_2405_20912.IsFeasibleDMP`,
   `Papers.arxiv_2405_20912.IsOptimalDMP`, `Papers.arxiv_2405_20912.IsFeasibleDMPLP`,
   `Papers.arxiv_2405_20912.IsFeasibleUnitDMPLP`, `Papers.arxiv_2405_20912.IsFeasibleDRMP`:
-  DMP (`\eqref{model:obj_disaggregated_mp}`–`\eqref{model:lambda_binary_disaggregated_mp}`), its LP
-  relaxation, and the restricted master problem DRMP.
+  DMP (Eqs. (10)–(13)), its LP relaxation, and the restricted master problem DRMP.
 - `Papers.arxiv_2405_20912.DualSolution`, `Papers.arxiv_2405_20912.ampReducedCost`,
   `Papers.arxiv_2405_20912.dmpReducedCost`: dual variables $(\mu, \delta)$ and column reduced
-  costs (`\eqref{reduced_cost_formula_amp}`).
+  costs (Section 5.1 AMP reduced-cost equation).
 - `Papers.arxiv_2405_20912.exists_binary_optimal_amp`,
   `Papers.arxiv_2405_20912.exists_binary_optimal_dmp`: existence of optimal binary solutions for
   any feasible AMP or DMP instance (Appendix B).
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:models}`,
-  `\eqref{model:obj_aggregated_mp}`–`\eqref{model:lambda_binary_aggregated_mp}`,
-  `\eqref{model:obj_disaggregated_mp}`–`\eqref{model:lambda_binary_disaggregated_mp}`,
-  `\eqref{reduced_cost_formula_amp}`,
-  `\eqref{b_beta_inequality}`, `arXiv:2405.20912v1`).
+- `sections/models.tex` (Section 4, Eqs. (6)–(9), Eqs. (10)–(13),
+  Section 5.1 AMP reduced-cost equation, Eq. (46), `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -94,7 +89,7 @@ noncomputable def aggWorkforceUsage (tr : TeamRoute P M) (k : Fin P.numSkills) (
 theorem aggWorkforceUsage_def (tr : TeamRoute P M) (k : Fin P.numSkills) (τ : ℕ) :
     aggWorkforceUsage P M tr k τ =
       if tr.leaveTime ≤ τ ∧ τ ≤ tr.returnTime then P.req tr.profile k else 0 :=
-  rfl
+  by rfl
 
 /-- Evaluation of `aggWorkforceUsage` inside `[tr.leaveTime, tr.returnTime]`. -/
 theorem aggWorkforceUsage_of_mem {tr : TeamRoute P M} {τ : ℕ}
@@ -129,7 +124,7 @@ noncomputable def disaggWorkforceUsage (dtr : DisaggTeamRoute P M)
 theorem disaggWorkforceUsage_def (dtr : DisaggTeamRoute P M) (k : Fin P.numSkills) (τ : ℕ) :
     disaggWorkforceUsage P M dtr k τ =
       if dtr.teamRoute.leaveTime ≤ τ ∧ τ ≤ dtr.teamRoute.returnTime then dtr.skillComp k else 0 :=
-  rfl
+  by rfl
 
 /-- Evaluation of `disaggWorkforceUsage` inside `[leaveTime, returnTime]`. -/
 theorem disaggWorkforceUsage_of_mem {dtr : DisaggTeamRoute P M} {τ : ℕ}
@@ -145,7 +140,7 @@ theorem disaggWorkforceUsage_of_not_mem {dtr : DisaggTeamRoute P M} {τ : ℕ}
     disaggWorkforceUsage P M dtr k τ = 0 := by
   simp [disaggWorkforceUsage, hnot]
 
-/-- Key skill-aggregation inequality `\eqref{b_beta_inequality}`:
+/-- Key skill-aggregation inequality (Appendix F, Eq. (46)):
 $b_{k,\tau}^{r,q}(\omega_\gamma) \le
 \sum_{\kappa \ge k} \beta_{\kappa,\tau}^{r,s}(\omega_\gamma)$. -/
 theorem aggWorkforceUsage_le_sum_disaggWorkforceUsage (dtr : DisaggTeamRoute P M)
@@ -225,7 +220,7 @@ private lemma evalTaskSteps_final_minSupport_le (q : Fin P.numProfiles)
         _ (M.stepTimingState q st i).dist.minSupport_mem_support
       exact hw.trans (extLatestFinish_le_maxExtFinish P i)
     | cons j rest' =>
-      simp only [StochasticTravelModel.evalTaskSteps_cons]
+      rw [StochasticTravelModel.evalTaskSteps_cons]
       refine ih (M.stepTimingState q st i) (by simp) fun rec hrec ↦ ?_
       apply hext
       rw [StochasticTravelModel.evalTaskSteps_cons, List.mem_cons]
@@ -241,6 +236,7 @@ private lemma teamRoute_leaveTime_add_length_le (tr : TeamRoute P M) :
     (by simpa [StochasticTravelModel.routeStepRecords_def] using fun rec hrec ↦
       (tr.stepRecords_feasible rec hrec).2)
   rw [StochasticTravelModel.initTimingState_def, FinDist.minSupport_dirac] at h1
+  rw [StochasticTravelModel.initTimingState_def] at h2
   exact h1.trans h2
 
 noncomputable instance instFiniteTeamRoute : Finite (TeamRoute P M) := by
@@ -301,15 +297,14 @@ section MasterFormulations
 variable (P : TaskRoutingProblem) (M : StochasticTravelModel P)
 
 /-- Objective value $\sum_{(r,q) \in \mathcal{R}} \mathbb{E}(c^r) \lambda^r_q$ of an integer AMP
-solution (`\eqref{model:obj_aggregated_mp}`). -/
+solution (Eq. (6)). -/
 noncomputable def ampObj (lam : TeamRoute P M →₀ ℕ) : ℝ :=
   lam.sum fun tr v ↦ expectedRouteCost P M tr.route tr.profile tr.leaveTime * (v : ℝ)
 
 /-- Definitional unfolding for `ampObj`. -/
 theorem ampObj_def (lam : TeamRoute P M →₀ ℕ) :
     ampObj P M lam =
-      lam.sum fun tr v ↦ expectedRouteCost P M tr.route tr.profile tr.leaveTime * (v : ℝ) :=
-  rfl
+      lam.sum fun tr v ↦ expectedRouteCost P M tr.route tr.profile tr.leaveTime * (v : ℝ) := by rfl
 
 /-- Objective value $\sum_{(r,q) \in \mathcal{R}} \mathbb{E}(c^r) \lambda^r_q$ of a real-valued
 AMP-LP / ARMP solution. -/
@@ -319,12 +314,10 @@ noncomputable def ampLPObj (lam : TeamRoute P M →₀ ℝ) : ℝ :=
 /-- Definitional unfolding for `ampLPObj`. -/
 theorem ampLPObj_def (lam : TeamRoute P M →₀ ℝ) :
     ampLPObj P M lam =
-      lam.sum fun tr v ↦ expectedRouteCost P M tr.route tr.profile tr.leaveTime * v :=
-  rfl
+      lam.sum fun tr v ↦ expectedRouteCost P M tr.route tr.profile tr.leaveTime * v := by rfl
 
 /-- Feasibility of an integer solution $\lambda \in \mathbb{N}^{\mathcal{R}}$ for the
-Aggregated Master Problem
-(`\eqref{model:tasksdone_aggregated_mp}`–`\eqref{model:lambda_binary_aggregated_mp}`). -/
+Aggregated Master Problem (Eqs. (7)–(9)). -/
 def IsFeasibleAMP (lam : TeamRoute P M →₀ ℕ) : Prop :=
   (∀ i : Fin P.numTasks,
     1 ≤ lam.sum fun tr v ↦ if i ∈ tr.route.taskSet then v else 0) ∧
@@ -337,8 +330,7 @@ theorem isFeasibleAMP_def (lam : TeamRoute P M →₀ ℕ) :
       ((∀ i : Fin P.numTasks,
         1 ≤ lam.sum fun tr v ↦ if i ∈ tr.route.taskSet then v else 0) ∧
       (∀ k : Fin P.numSkills, ∀ τ ∈ P.horizon,
-        (lam.sum fun tr v ↦ aggWorkforceUsage P M tr k τ * v) ≤ P.cumSupply k)) :=
-  rfl
+        (lam.sum fun tr v ↦ aggWorkforceUsage P M tr k τ * v) ≤ P.cumSupply k)) := by rfl
 
 /-- Feasibility of a nonnegative continuous solution $\lambda \in \mathbb{R}_{\ge 0}^{\mathcal{R}}$
 for the LP relaxation of AMP. -/
@@ -356,8 +348,8 @@ theorem isFeasibleAMPLP_def (lam : TeamRoute P M →₀ ℝ) :
       (∀ i : Fin P.numTasks,
         1 ≤ lam.sum fun tr v ↦ if i ∈ tr.route.taskSet then v else 0) ∧
       (∀ k : Fin P.numSkills, ∀ τ ∈ P.horizon,
-        (lam.sum fun tr v ↦ (aggWorkforceUsage P M tr k τ : ℝ) * v) ≤ (P.cumSupply k : ℝ))) :=
-  rfl
+        (lam.sum fun tr v ↦
+          (aggWorkforceUsage P M tr k τ : ℝ) * v) ≤ (P.cumSupply k : ℝ))) := by rfl
 
 /-- Feasibility of a $[0, 1]$-bounded AMP-LP solution ($\lambda^r_q \in [0, 1]$ as in Remark 1). -/
 def IsFeasibleUnitAMPLP (lam : TeamRoute P M →₀ ℝ) : Prop :=
@@ -365,8 +357,8 @@ def IsFeasibleUnitAMPLP (lam : TeamRoute P M →₀ ℝ) : Prop :=
 
 /-- Definitional unfolding for `IsFeasibleUnitAMPLP`. -/
 theorem isFeasibleUnitAMPLP_def (lam : TeamRoute P M →₀ ℝ) :
-    IsFeasibleUnitAMPLP P M lam = (IsFeasibleAMPLP P M lam ∧ ∀ tr : TeamRoute P M, lam tr ≤ 1) :=
-  rfl
+    IsFeasibleUnitAMPLP P M lam =
+      (IsFeasibleAMPLP P M lam ∧ ∀ tr : TeamRoute P M, lam tr ≤ 1) := by rfl
 
 /-- Feasibility of a solution to the Aggregated Restricted Master Problem (ARMP) over a finite
 column pool `pool : Finset (TeamRoute P M)`. -/
@@ -376,8 +368,7 @@ def IsFeasibleARMP (pool : Finset (TeamRoute P M)) (lam : TeamRoute P M →₀ �
 /-- Definitional unfolding for `IsFeasibleARMP`. -/
 theorem isFeasibleARMP_def (pool : Finset (TeamRoute P M)) (lam : TeamRoute P M →₀ ℝ) :
     IsFeasibleARMP P M pool lam =
-      ((∀ tr : TeamRoute P M, tr ∉ pool → lam tr = 0) ∧ IsFeasibleAMPLP P M lam) :=
-  rfl
+      ((∀ tr : TeamRoute P M, tr ∉ pool → lam tr = 0) ∧ IsFeasibleAMPLP P M lam) := by rfl
 
 /-- Optimality of an integer AMP solution `lam`. -/
 def IsOptimalAMP (lam : TeamRoute P M →₀ ℕ) : Prop :=
@@ -388,11 +379,10 @@ def IsOptimalAMP (lam : TeamRoute P M →₀ ℕ) : Prop :=
 theorem isOptimalAMP_def (lam : TeamRoute P M →₀ ℕ) :
     IsOptimalAMP P M lam =
       (IsFeasibleAMP P M lam ∧ ∀ lam' : TeamRoute P M →₀ ℕ, IsFeasibleAMP P M lam' →
-        ampObj P M lam ≤ ampObj P M lam') :=
-  rfl
+        ampObj P M lam ≤ ampObj P M lam') := by rfl
 
 /-- Objective value $\sum_{(r,q,s) \in \mathcal{R}^{\mathrm{D}}} \mathbb{E}(c^r) \lambda^r_{q,s}$
-of an integer DMP solution (`\eqref{model:obj_disaggregated_mp}`). -/
+of an integer DMP solution (Eq. (10)). -/
 noncomputable def dmpObj (lam : DisaggTeamRoute P M →₀ ℕ) : ℝ :=
   lam.sum fun dtr v ↦
     expectedRouteCost P M dtr.teamRoute.route dtr.teamRoute.profile dtr.teamRoute.leaveTime *
@@ -403,8 +393,7 @@ theorem dmpObj_def (lam : DisaggTeamRoute P M →₀ ℕ) :
     dmpObj P M lam =
       lam.sum fun dtr v ↦
         expectedRouteCost P M dtr.teamRoute.route dtr.teamRoute.profile dtr.teamRoute.leaveTime *
-          (v : ℝ) :=
-  rfl
+          (v : ℝ) := by rfl
 
 /-- Objective value of a real-valued DMP-LP / DRMP solution. -/
 noncomputable def dmpLPObj (lam : DisaggTeamRoute P M →₀ ℝ) : ℝ :=
@@ -416,12 +405,10 @@ theorem dmpLPObj_def (lam : DisaggTeamRoute P M →₀ ℝ) :
     dmpLPObj P M lam =
       lam.sum fun dtr v ↦
         expectedRouteCost P M dtr.teamRoute.route dtr.teamRoute.profile dtr.teamRoute.leaveTime *
-          v :=
-  rfl
+          v := by rfl
 
 /-- Feasibility of an integer solution $\lambda \in \mathbb{N}^{\mathcal{R}^{\mathrm{D}}}$ for
-the Disaggregated Master Problem
-(`\eqref{model:tasksdone_disaggregated_mp}`–`\eqref{model:lambda_binary_disaggregated_mp}`). -/
+the Disaggregated Master Problem (Eqs. (11)–(13)). -/
 def IsFeasibleDMP (lam : DisaggTeamRoute P M →₀ ℕ) : Prop :=
   (∀ i : Fin P.numTasks,
     1 ≤ lam.sum fun dtr v ↦ if i ∈ dtr.teamRoute.route.taskSet then v else 0) ∧
@@ -434,8 +421,7 @@ theorem isFeasibleDMP_def (lam : DisaggTeamRoute P M →₀ ℕ) :
       ((∀ i : Fin P.numTasks,
         1 ≤ lam.sum fun dtr v ↦ if i ∈ dtr.teamRoute.route.taskSet then v else 0) ∧
       (∀ k : Fin P.numSkills, ∀ τ ∈ P.horizon,
-        (lam.sum fun dtr v ↦ disaggWorkforceUsage P M dtr k τ * v) ≤ P.supply k)) :=
-  rfl
+        (lam.sum fun dtr v ↦ disaggWorkforceUsage P M dtr k τ * v) ≤ P.supply k)) := by rfl
 
 /-- Feasibility of a nonnegative continuous solution for the LP relaxation of DMP. -/
 def IsFeasibleDMPLP (lam : DisaggTeamRoute P M →₀ ℝ) : Prop :=
@@ -452,8 +438,8 @@ theorem isFeasibleDMPLP_def (lam : DisaggTeamRoute P M →₀ ℝ) :
       (∀ i : Fin P.numTasks,
         1 ≤ lam.sum fun dtr v ↦ if i ∈ dtr.teamRoute.route.taskSet then v else 0) ∧
       (∀ k : Fin P.numSkills, ∀ τ ∈ P.horizon,
-        (lam.sum fun dtr v ↦ (disaggWorkforceUsage P M dtr k τ : ℝ) * v) ≤ (P.supply k : ℝ))) :=
-  rfl
+        (lam.sum fun dtr v ↦
+          (disaggWorkforceUsage P M dtr k τ : ℝ) * v) ≤ (P.supply k : ℝ))) := by rfl
 
 /-- Feasibility of a $[0, 1]$-bounded DMP-LP solution
 ($\lambda^r_{q,s} \in [0, 1]$ as in Remark 1). -/
@@ -463,8 +449,7 @@ def IsFeasibleUnitDMPLP (lam : DisaggTeamRoute P M →₀ ℝ) : Prop :=
 /-- Definitional unfolding for `IsFeasibleUnitDMPLP`. -/
 theorem isFeasibleUnitDMPLP_def (lam : DisaggTeamRoute P M →₀ ℝ) :
     IsFeasibleUnitDMPLP P M lam =
-      (IsFeasibleDMPLP P M lam ∧ ∀ dtr : DisaggTeamRoute P M, lam dtr ≤ 1) :=
-  rfl
+      (IsFeasibleDMPLP P M lam ∧ ∀ dtr : DisaggTeamRoute P M, lam dtr ≤ 1) := by rfl
 
 /-- Feasibility of a solution to the Disaggregated Restricted Master Problem (DRMP) over a finite
 column pool `pool : Finset (DisaggTeamRoute P M)`. -/
@@ -476,8 +461,7 @@ def IsFeasibleDRMP (pool : Finset (DisaggTeamRoute P M))
 theorem isFeasibleDRMP_def (pool : Finset (DisaggTeamRoute P M))
     (lam : DisaggTeamRoute P M →₀ ℝ) :
     IsFeasibleDRMP P M pool lam =
-      ((∀ dtr : DisaggTeamRoute P M, dtr ∉ pool → lam dtr = 0) ∧ IsFeasibleDMPLP P M lam) :=
-  rfl
+      ((∀ dtr : DisaggTeamRoute P M, dtr ∉ pool → lam dtr = 0) ∧ IsFeasibleDMPLP P M lam) := by rfl
 
 /-- Optimality of an integer DMP solution `lam`. -/
 def IsOptimalDMP (lam : DisaggTeamRoute P M →₀ ℕ) : Prop :=
@@ -488,8 +472,7 @@ def IsOptimalDMP (lam : DisaggTeamRoute P M →₀ ℕ) : Prop :=
 theorem isOptimalDMP_def (lam : DisaggTeamRoute P M →₀ ℕ) :
     IsOptimalDMP P M lam =
       (IsFeasibleDMP P M lam ∧ ∀ lam' : DisaggTeamRoute P M →₀ ℕ, IsFeasibleDMP P M lam' →
-        dmpObj P M lam ≤ dmpObj P M lam') :=
-  rfl
+        dmpObj P M lam ≤ dmpObj P M lam') := by rfl
 
 /-- Dual variables $(\mu, \delta)$ associated with the task covering constraints ($\mu_i \ge 0$)
 and workforce capacity constraints ($\delta_{k,\tau} \le 0$). -/
@@ -504,7 +487,7 @@ structure DualSolution (P : TaskRoutingProblem) where
   /-- Nonpositivity $\delta_{k,\tau} \le 0$. -/
   delta_nonpos : ∀ (k : Fin P.numSkills) (τ : ℕ), delta k τ ≤ 0
 
-/-- Column reduced cost in the AMP / ARMP (`\eqref{reduced_cost_formula_amp}`):
+/-- Column reduced cost in the AMP / ARMP (Section 5.1 AMP reduced-cost equation):
 $\mathbb{E}(c^r) - \sum_{i \in \mathcal{I}^r} \mu_i - \sum_{k \in \mathcal{K}} \sum_{\tau =
 \mathrm{tl}^{r,q}}^{\mathrm{tr}^{r,q}} \delta_{k,\tau} b_{k,\tau}^{r,q}(\omega_\gamma)$. -/
 noncomputable def ampReducedCost (dual : DualSolution P) (tr : TeamRoute P M) : ℝ :=
@@ -519,8 +502,7 @@ theorem ampReducedCost_def (dual : DualSolution P) (tr : TeamRoute P M) :
       expectedRouteCost P M tr.route tr.profile tr.leaveTime -
         (∑ i ∈ tr.route.taskSet, dual.mu i) -
         ∑ k : Fin P.numSkills, ∑ τ ∈ Finset.Icc tr.leaveTime tr.returnTime,
-          dual.delta k τ * (aggWorkforceUsage P M tr k τ : ℝ) :=
-  rfl
+          dual.delta k τ * (aggWorkforceUsage P M tr k τ : ℝ) := by rfl
 
 /-- Column reduced cost in the DMP / DRMP:
 $\mathbb{E}(c^r) - \sum_{i \in \mathcal{I}^r} \mu_i - \sum_{k \in \mathcal{K}} \sum_{\tau =
@@ -537,8 +519,7 @@ theorem dmpReducedCost_def (dual : DualSolution P) (dtr : DisaggTeamRoute P M) :
       expectedRouteCost P M dtr.teamRoute.route dtr.teamRoute.profile dtr.teamRoute.leaveTime -
         (∑ i ∈ dtr.teamRoute.route.taskSet, dual.mu i) -
         ∑ k : Fin P.numSkills, ∑ τ ∈ Finset.Icc dtr.teamRoute.leaveTime dtr.teamRoute.returnTime,
-          dual.delta k τ * (disaggWorkforceUsage P M dtr k τ : ℝ) :=
-  rfl
+          dual.delta k τ * (disaggWorkforceUsage P M dtr k τ : ℝ) := by rfl
 
 /-- For an elementary route ($r$ visiting each task at most once), summing $\mu_i$ over
 `r.taskSet` agrees with summing $\mu_i$ over the sequence `r.tasks`. -/

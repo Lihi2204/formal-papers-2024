@@ -45,8 +45,8 @@ fractals* (`arXiv:2412.12070`), proved under standard Lean axioms (`propext`, `C
    yielding $\#\mathcal{N}_{\mathcal{K}}(Q, 0) \ll Q^{(1 + 1/k)\dim_{\mathrm{H}}(\mathcal{K}) -
    \eta}$.
 
-For Example 1.19, Theorem 1.20 (`\label{OtherBound}`, §5.5), and
-Theorem 1.22 (`\label{thm: Intrinsic App}`, §5.6), see
+For Example 1.19, Theorem 1.20 (§5.5), and
+Theorem 1.22 (§5.6), see
 `Papers/arxiv_2412_12070/IntrinsicApprox.lean`.
 
 ## Main declarations

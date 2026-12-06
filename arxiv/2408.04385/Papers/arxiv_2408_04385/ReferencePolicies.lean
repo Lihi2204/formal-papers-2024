@@ -49,7 +49,7 @@ maximization analysis, and the Footnote 3 Wendel random-direction expected itera
 ## Source correspondence
 
 `MAIN.tex` (`arXiv:2408.04385v1`, Section 5, lines 536–571):
-- Equation (11) (`\label{refpol}`, lines 541–551): `greedyDirectionalPolicy`,
+- Equation (11) (`MAIN.tex:541–551`): `greedyDirectionalPolicy`,
   `pureStateVal_greedyDirectionalPolicy_eq`, `cosineScore_le_greedyDirectionalPolicy`,
   `greedyRefIter`, `greedyRefPoint`, `greedyRefDir`.
 - Cone criterion (line 551): `mem_convexHull_snoc_of_sub_mem_convexCone`.
@@ -166,7 +166,7 @@ theorem stepOffsetFactor_pos {S A : Type*} (E : Environment S A) [Finite S]
 @[simp]
 theorem stepOffsetFactor_of_mem_termStates {S A : Type*} (E : Environment S A) [Finite S]
     {s : S} (hs : s ∈ E.termStates) : stepOffsetFactor E s = 0 := by
-  simp [stepOffsetFactor_def, hs]
+  simp [stepOffsetFactor_def E, hs]
 
 @[simp]
 theorem stepOffsetFactor_initState {S A : Type*} (E : Environment S A) [Finite S]
@@ -221,11 +221,11 @@ noncomputable def greedyDirectionalVal (E : Environment S A) (f : EvalFn E d)
 theorem greedyDirectionalVal_of_mem_termStates (E : Environment S A) (f : EvalFn E d)
     (x y : EuclideanSpace ℝ (Fin d)) {s : S} (hs : s ∈ E.termStates) :
     greedyDirectionalVal E f x y s = 0 := by
-  rw [greedyDirectionalVal, WellFounded.fix_eq, greedyDirectionalStep]
+  rw [greedyDirectionalVal, E.wellFounded_inv_step.fix_eq, greedyDirectionalStep]
   split_ifs; rfl
 
-/-- Greedy backwards-induction directional policy $\pi$ of Equation (11) (`\label{refpol}`,
-`MAIN.tex` lines 543–548). -/
+/-- Greedy backwards-induction directional policy $\pi$ of Equation (11)
+(`MAIN.tex:543–548`). -/
 noncomputable def greedyDirectionalPolicy (E : Environment S A) (f : EvalFn E d)
     (x y : EuclideanSpace ℝ (Fin d)) : PureMarkovPolicy E :=
   fun s ↦ chooseMaxCosineAction x y (stepOffsetFactor E s.1) fun a ↦
@@ -315,19 +315,17 @@ noncomputable def greedyRefDir (E : Environment S A) (f : EvalFn E d)
 theorem greedyRefPoint_def (E : Environment S A) (f : EvalFn E d)
     (x y₁ : EuclideanSpace ℝ (Fin d)) (k : ℕ) :
     greedyRefPoint E f x y₁ k =
-      pureStateVal (greedyDirectionalPolicy E f x (greedyRefIter E f x y₁ k)) f E.initState := by
-  rfl
+      pureStateVal (greedyDirectionalPolicy E f x (greedyRefIter E f x y₁ k)) f E.initState :=
+  by rfl
 
 theorem greedyRefDir_def (E : Environment S A) (f : EvalFn E d)
     (x y₁ : EuclideanSpace ℝ (Fin d)) (k : ℕ) :
     greedyRefDir E f x y₁ k =
-      ‖x - greedyRefPoint E f x y₁ k‖⁻¹ • (x - greedyRefPoint E f x y₁ k) := by
-  rfl
+      ‖x - greedyRefPoint E f x y₁ k‖⁻¹ • (x - greedyRefPoint E f x y₁ k) := by rfl
 
 @[simp]
 theorem greedyRefIter_zero (E : Environment S A) (f : EvalFn E d)
-    (x y₁ : EuclideanSpace ℝ (Fin d)) : greedyRefIter E f x y₁ 0 = y₁ := by
-  rfl
+    (x y₁ : EuclideanSpace ℝ (Fin d)) : greedyRefIter E f x y₁ 0 = y₁ := by rfl
 
 private lemma greedyRefAccum_snd_eq_sum (E : Environment S A) (f : EvalFn E d)
     (x y₁ : EuclideanSpace ℝ (Fin d)) (k : ℕ) :
@@ -400,7 +398,7 @@ theorem mem_convexHull_snoc_of_sub_mem_convexCone {V : Type*} [AddCommGroup V] [
 
 end ConeCriterion
 
-/-! ### 3. Erratum #1: Equation (11) Loop Counterexample and Sharp Global-Cosine Analysis -/
+/-! ### 3. Discrepancy #1: Equation (11) Loop Counterexample and Sharp Global-Cosine Analysis -/
 
 section LoopCounterexample
 
@@ -620,10 +618,10 @@ private lemma pureStateVal_twoStepLoop_eq_of_eq11 (π : PureMarkovPolicy twoStep
   rw [pureStateVal_twoStepLoop_zero, hπ1]
   ext k; fin_cases k <;> simp [twoStepLoopEval, vec2]; norm_num
 
-/-- **Erratum #1 refutation** (`MAIN.tex` line 551): on `twoStepLoopEnv` with `twoStepLoopEval`,
-`x = (10, 0) ∈ interior (stateFeasibilitySet E f 0)` and `y₁ = (1, 0)` (unit vector), every pure
-policy satisfying Equation (11) at `y₁` yields `(-10, 0)` at `s₀`, and the Section 5 iteration
-loops forever at `v_k = (-10, 0)` and `y_k = (1, 0)` for all `k`. -/
+/-- **Discrepancy #1 counterexample** (`MAIN.tex` line 551): on `twoStepLoopEnv` with
+`twoStepLoopEval`, `x = (10, 0) ∈ interior (stateFeasibilitySet E f 0)` and `y₁ = (1, 0)` (unit
+vector), every pure policy satisfying Equation (11) at `y₁` yields `(-10, 0)` at `s₀`, and the
+Section 5 iteration loops forever at `v_k = (-10, 0)` and `y_k = (1, 0)` for all `k`. -/
 theorem exists_greedyDirectional_loop_twoStep2D :
     let E := twoStepLoopEnv
     let f := twoStepLoopEval
@@ -713,7 +711,6 @@ theorem isGlobalCosineMax_def {d : ℕ} (S : Set (EuclideanSpace ℝ (Fin d)))
     (x y v : EuclideanSpace ℝ (Fin d)) : IsGlobalCosineMax S x y v =
       (v ∈ S ∧ v ≠ x ∧ ∀ w ∈ S, w ≠ x → cosineScore y (w - x) ≤ cosineScore y (v - x)) := by rfl
 
-@[simp]
 theorem isGlobalCosineMax_iff {d : ℕ} {S : Set (EuclideanSpace ℝ (Fin d))}
     {x y v : EuclideanSpace ℝ (Fin d)} : IsGlobalCosineMax S x y v ↔
       v ∈ S ∧ v ≠ x ∧ ∀ w ∈ S, w ≠ x → cosineScore y (w - x) ≤ cosineScore y (v - x) := by rfl
@@ -729,7 +726,6 @@ theorem isStrictGlobalCosineMax_def {d : ℕ} (S : Set (EuclideanSpace ℝ (Fin 
       (v ∈ S ∧ v ≠ x ∧
         ∀ w ∈ S, w ≠ x → w ≠ v → cosineScore y (w - x) < cosineScore y (v - x)) := by rfl
 
-@[simp]
 theorem isStrictGlobalCosineMax_iff {d : ℕ} {S : Set (EuclideanSpace ℝ (Fin d))}
     {x y v : EuclideanSpace ℝ (Fin d)} : IsStrictGlobalCosineMax S x y v ↔
       v ∈ S ∧ v ≠ x ∧

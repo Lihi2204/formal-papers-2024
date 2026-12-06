@@ -32,7 +32,7 @@ the Palais–Smale condition `TauCeti.IsPalaisSmaleAt` at every real level `c`.
   `Papers.arxiv_2402_12006.formBilin_self_posProj`: spectral projection pairings
   `B_{s,V}(u, Pu) = -‖Pu‖_X²` and `B_{s,V}(u, Qu) = ‖Qu‖_X²`.
 * `Papers.arxiv_2402_12006.abs_nonlocalDeriv_le_mul_rpow_specNorm`: nonlocal derivative bound
-  `\eqref{bounded2}`, `|Ψ'(u)[v]| ≤ C Ψ(u)^{3/4} ‖v‖_X`.
+  Eq. (15), `|Ψ'(u)[v]| ≤ C Ψ(u)^{3/4} ‖v‖_X`.
 * `Papers.arxiv_2402_12006.abs_nonlinDeriv_le_mul_rpow_integral_abs_mul`: weighted
   `L^{q/(q-1)}`–`L^q` Hölder bound `|G'(u)[v]| ≤ C (∫ |g| |u|^q)^{(q-1)/q} ‖v‖_X`.
 * `Papers.arxiv_2402_12006.exists_isBounded_of_isPalaisSmaleSeqAt`: uniform boundedness in
@@ -44,10 +44,10 @@ the Palais–Smale condition `TauCeti.IsPalaisSmaleAt` at every real level `c`.
 
 * `LMX24.tex` (`\subsection{Formulation of problem}`,
   lines 704–807):
-  * Estimate `\eqref{bounded2}` (lines 730–742): `abs_nonlocalDeriv_le_mul_rpow_specNorm`.
+  * Estimate Eq. (15) (lines 730–742): `abs_nonlocalDeriv_le_mul_rpow_specNorm`.
   * Uniform boundedness of `(PS)_c` sequences (lines 710–775):
     `exists_isBounded_of_isPalaisSmaleSeqAt`.
-  * Strong subsequential convergence and Lemma 2.3 `\label{PSc}` (lines 704–707, 776–807):
+  * Strong subsequential convergence and Lemma 2.3 (lines 704–707, 776–807):
     `isPalaisSmaleAt_energyFunctional`, `isPalaisSmale_energyFunctional`.
 
 ## Formalization Notes
@@ -64,7 +64,7 @@ open scoped ENNReal InnerProductSpace Real
 
 namespace Papers.arxiv_2402_12006
 
-/-! ### Spectral Projection Pairings and Nonlocal Derivative Bound `\eqref{bounded2}` -/
+/-! ### Spectral Projection Pairings and Nonlocal Derivative Bound Eq. (15) -/
 
 section SpectralAndNonlocalBounds
 
@@ -189,7 +189,7 @@ private lemma norm_couplingSourceLp_le {s : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s 
       _ = (M_inf * C4 / c₁ ^ 4) * (specNorm s V v ^ 2) ^ 2 := by ring
   exact le_of_pow_le_pow_left₀ two_ne_zero (by positivity) hsq_bd
 
-/-- Nonlocal derivative bound `\eqref{bounded2}`: there exists `C > 0` such that
+/-- Nonlocal derivative bound Eq. (15): there exists `C > 0` such that
 `|Ψ'(u)[v]| ≤ C Ψ(u)^{3/4} ‖v‖_X` for all `u, v ∈ H^s(ℝ³)`. -/
 theorem abs_nonlocalDeriv_le_mul_rpow_specNorm {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1)
     (ht₀ : 0 < t) {V K : R3 → ℝ} (hV : HasSpectralGapPotential s V)

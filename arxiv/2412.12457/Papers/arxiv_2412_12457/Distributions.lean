@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Sultan Aitzhan, David M. Ambrose, "Local well-posedness of the Benjamin-Ono equation with
-spatially quasiperiodic data", arXiv:2412.12457 (2024-12-16), https://arxiv.org/abs/2412.12457.
+spatially quasiperiodic data", arXiv:2412.12457v1 (2024-12-16), https://arxiv.org/abs/2412.12457.
 Copyright © 2024 Sultan Aitzhan, David M. Ambrose. Licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ (legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), without warranties (CC BY 4.0
@@ -19,7 +19,7 @@ import Mathlib.Analysis.PSeries
 /-!
 # Convergence of Quasiperiodic Fourier Series in Tempered Distributions
 
-This module formalizes Proposition 1 in Section 2 of Aitzhan–Ambrose (`arXiv:2412.12457`),
+This module formalizes Proposition 3 in Section 2 of Aitzhan–Ambrose (`arXiv:2412.12457v1`),
 showing that elements of the quasiperiodic Sobolev space $H^s_{qp}$ (`QPSobolev N s`) define
 tempered distributions in $\mathcal{S}'(\mathbb{R}, \mathbb{C})$ (`TemperedDistribution ℝ ℂ`)
 when $N \ge 1$, $s > (N - 1)/2$, and $\alpha$ is non-resonant.
@@ -39,7 +39,7 @@ when $N \ge 1$, $s > (N - 1)/2$, and $\alpha$ is non-resonant.
 
 ## Source correspondence
 
-Formalizes Section 2 Proposition 1 (lines 175–209) of Aitzhan–Ambrose, `arXiv:2412.12457`
+Formalizes Section 2 Proposition 3 (lines 175–209) of Aitzhan–Ambrose, `arXiv:2412.12457v1`
 (2024-12-16).
 
 ## Formalization Notes
@@ -62,7 +62,7 @@ section SpatialFourier
 
 /-- Spatial Fourier integral $\hat{\psi}(\xi) = \int_{-\infty}^\infty \psi(x) e^{i \xi x}\,dx$ of
 a Schwartz test function $\psi \in \mathcal{S}(\mathbb{R}, \mathbb{C})$, matching the Fourier
-convention in Section 2 of `arXiv:2412.12457`. -/
+convention in Section 2 of `arXiv:2412.12457v1`. -/
 def spatialFourier (ψ : 𝓢(ℝ, ℂ)) (ξ : ℝ) : ℂ :=
   ∫ x : ℝ, ψ x * Complex.exp (Complex.I * (ξ : ℂ) * (x : ℂ))
 
@@ -204,7 +204,7 @@ theorem exists_seminorm_bound_spatialFourier :
 
 end SpatialFourier
 
-/-! ### Lattice Summability and convergence in $\mathcal{S}'$ (Proposition 1) -/
+/-! ### Lattice Summability and convergence in $\mathcal{S}'$ (Proposition 3) -/
 
 section ConvergenceInTemperedDistributions
 
@@ -484,7 +484,7 @@ theorem summable_jpBracket_mul_spatialFourier_sq {N : ℕ} {s : ℝ} (hN : 1 ≤
 /-- Absolute summability of the quasiperiodic Fourier pairing
 $\sum_{k \in \mathbb{Z}^N} \hat{f}(k) \hat{\psi}(\alpha \cdot k)$ for $f \in H^s_{qp}$ and
 $\psi \in \mathcal{S}(\mathbb{R}, \mathbb{C})$ when $N \ge 1$, $s > (N - 1)/2$, and $\alpha$ is
-non-resonant (Proposition 1 of Section 2). -/
+non-resonant (Proposition 3 of Section 2). -/
 theorem QPSobolev.summable_fourierPairing {N : ℕ} {s : ℝ} (hN : 1 ≤ N)
     (hs : ((N : ℝ) - 1) / 2 < s) {α : Fin N → ℝ} (hα : IsNonresonant α)
     (f : QPSobolev N s) (ψ : 𝓢(ℝ, ℂ)) :
@@ -598,7 +598,7 @@ theorem QPSobolev.norm_tsum_fourierPairing_le {N : ℕ} {s : ℝ} (hN : 1 ≤ N)
 when $N \ge 1$, $s > (N - 1)/2$, and $\alpha \in \mathbb{R}^N$ is non-resonant, acting on
 $\psi \in \mathcal{S}(\mathbb{R}, \mathbb{C})$ by
 $\langle f, \psi \rangle = \sum_{k \in \mathbb{Z}^N} \hat{f}(k) \hat{\psi}(\alpha \cdot k)$
-(Proposition 1 of Section 2). -/
+(Proposition 3 of Section 2). -/
 def QPSobolev.toTemperedDistribution {N : ℕ} {s : ℝ} (hN : 1 ≤ N)
     (hs : ((N : ℝ) - 1) / 2 < s) {α : Fin N → ℝ} (hα : IsNonresonant α)
     (f : QPSobolev N s) : 𝓢'(ℝ, ℂ) :=
@@ -638,7 +638,7 @@ lemma QPSobolev.toTemperedDistribution_apply {N : ℕ} {s : ℝ} (hN : 1 ≤ N)
     (f : QPSobolev N s) (ψ : 𝓢(ℝ, ℂ)) :
     f.toTemperedDistribution hN hs hα ψ =
       ∑' k : Fin N → ℤ, f.coeff k * spatialFourier ψ (freqDot α k) := by
-  rfl
+  show f.toTemperedDistribution hN hs hα ψ = _; rfl
 
 /-- When the Fourier series of $f \in H^s_{qp}$ is absolutely summable, the distributional pairing
 $\sum_{k \in \mathbb{Z}^N} \hat{f}(k) \hat{\psi}(\alpha \cdot k)$ equals the Lebesgue integral

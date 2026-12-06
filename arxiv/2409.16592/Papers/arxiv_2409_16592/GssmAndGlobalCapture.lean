@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2409_16592.ContinuousAndDiscreteSSM
 public import PaperLib.LinearAlgebra.Matrix.ElementaryOps
 public import Mathlib.Data.Fin.Rev
+public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Permutation
@@ -85,29 +86,28 @@ Generalized State Space Model* (`arXiv:2409.16592v1`), under standard Lean axiom
 ## Source correspondence
 
 From `MambaJSCC-v7.tex` (`arXiv:2409.16592v1`):
-- Section III.A (Proposition 1 `\label{expand}`, Remark 1):
+- Section III.A (Proposition 1, Remark 1):
   `rowMajorVec`, `scanExpand`, `swapRowMatrix`, `scanExpand_eq_permMatrix_mulVec`,
   `permMatrix_eq_list_prod_swapRowMatrix`, `permMatrix_mul_transpose`,
   `transpose_mul_permMatrix`, `isUnit_permMatrix`, `permMatrix_inv_eq_transpose`.
-- Section III.A (Definitions 3–5 `\label{gexpand}`,
-  `\label{GSSM-SSM}`–`\label{defi5-3}`, Proposition 2 `\label{VSSM-0}`):
+- Section III.A (Definitions 3–5, Proposition 2):
   `scanExchange`, `scanRecover`, `scanRecover_scanExchange`, `scanExchange_scanRecover`,
   `gssmOp`, `gssmMatrix`, `gssmOp_zero_eq_gssmMatrix_mulVec`, `det_gssmMatrix`,
   `trace_gssmMatrix`.
-- Section III.A (`\label{DGSSM}`, Proposition 3 `\label{pro4}`):
+- Section III.A (two-GSSM design, Proposition 3):
   `idScanMatrix`, `revScanMatrix`, `biGssmOp`, `biGssmMatrix`,
   `gssmMatrix_idScanMatrix_apply`, `gssmMatrix_revScanMatrix_apply`,
   `gssmMatrix_idScanMatrix_eq_zero_of_lt`, `gssmMatrix_revScanMatrix_eq_zero_of_lt`,
   `biGssmOp_zero_apply_eq_sum`, `exists_biGssm_all_entries_pos`,
   `biGssmOp_zero_coord_sensitive`.
-- Section III.B (Proposition 4 `\label{pro5}`):
+- Section III.B (Proposition 4):
   `ssmInitMatrix`, `gssmInitMatrix`, `ssmBlockDiagInitMatrix`,
   `gssmOp_eq_gssmMatrix_add_gssmInitMatrix`, `gssmInitMatrix_mulVec_eq_blockDiag`,
   `prop5_blockDiag_colCard_ne`, `prop5_no_square_diag_represents_init`.
 
 ## Formalization Notes
 
-In Section III.B (`arXiv:2409.16592v1`, Proposition 4 / `\label{pro5}`),
+In Section III.B (`arXiv:2409.16592v1`, Proposition 4),
 $\mathbf{V}^\kappa$ is written as
 $\mathbf{R}_\kappa^{-1}\mathrm{diag}(\mathbf{C}_1\mathbf{A}^\times_{1:0},
 \mathbf{C}_2\mathbf{A}^\times_{2:0},\dots,\mathbf{C}_T\mathbf{A}^\times_{T:0})$.
@@ -123,7 +123,7 @@ $\mathbf{C}_t \mathbf{A}^\times_{t:0}$ into `ssmInitMatrix`
 
 namespace Papers.arxiv_2409_16592
 
-@[expose] public section
+public section
 
 open Matrix Equiv
 
@@ -140,12 +140,12 @@ def rowMajorVec {H W : ℕ} (Z : Matrix (Fin H) (Fin W) R) : Fin (H * W) → R :
 
 /-- Defining formula for `rowMajorVec`. -/
 theorem rowMajorVec_def {H W : ℕ} (Z : Matrix (Fin H) (Fin W) R) :
-    rowMajorVec Z = fun k ↦ Z (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2 := rfl
+    rowMajorVec Z = fun k ↦ Z (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2 := by rfl
 
 /-- Pointwise evaluation of `rowMajorVec`. -/
 @[simp, grind =]
 lemma rowMajorVec_apply {H W : ℕ} (Z : Matrix (Fin H) (Fin W) R) (k : Fin (H * W)) :
-    rowMajorVec Z k = Z (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2 := rfl
+    rowMajorVec Z k = Z (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm k).2 := by rfl
 
 /-- Evaluation of `rowMajorVec` at row-major linear index `finProdFinEquiv (i, j)`. -/
 lemma rowMajorVec_finProdFinEquiv {H W : ℕ} (Z : Matrix (Fin H) (Fin W) R)
@@ -155,10 +155,10 @@ lemma rowMajorVec_finProdFinEquiv {H W : ℕ} (Z : Matrix (Fin H) (Fin W) R)
 /-- Connection with Mathlib's column-major `Matrix.vec`: row-major vectorization of $\mathbf{Z}$
 equals `Matrix.vec Zᵀ ∘ finProdFinEquiv.symm`. -/
 theorem rowMajorVec_eq_vec_transpose {H W : ℕ} (Z : Matrix (Fin H) (Fin W) R) :
-    rowMajorVec Z = Matrix.vec Zᵀ ∘ finProdFinEquiv.symm := rfl
+    rowMajorVec Z = Matrix.vec Zᵀ ∘ finProdFinEquiv.symm := by rfl
 
 /-- Reshaping a 1D sequence in $R^{H W}$ back into an $H \times W$ 2D feature matrix. -/
-def reshapeRowMajor {H W : ℕ} (v : Fin (H * W) → R) : Matrix (Fin H) (Fin W) R :=
+@[expose] def reshapeRowMajor {H W : ℕ} (v : Fin (H * W) → R) : Matrix (Fin H) (Fin W) R :=
   Matrix.of fun i j ↦ v (finProdFinEquiv (i, j))
 
 /-- Reshaping `rowMajorVec Z` recovers `Z`. -/
@@ -181,12 +181,12 @@ def scanExpand {H W : ℕ} (σ : Equiv.Perm (Fin (H * W))) (Z : Matrix (Fin H) (
 
 /-- Defining formula for `scanExpand`. -/
 theorem scanExpand_def {H W : ℕ} (σ : Equiv.Perm (Fin (H * W))) (Z : Matrix (Fin H) (Fin W) R) :
-    scanExpand σ Z = rowMajorVec Z ∘ σ := rfl
+    scanExpand σ Z = rowMajorVec Z ∘ σ := by rfl
 
 /-- Pointwise evaluation of `scanExpand`. -/
 @[simp, grind =]
 lemma scanExpand_apply {H W : ℕ} (σ : Equiv.Perm (Fin (H * W))) (Z : Matrix (Fin H) (Fin W) R)
-    (k : Fin (H * W)) : scanExpand σ Z k = rowMajorVec Z (σ k) := rfl
+    (k : Fin (H * W)) : scanExpand σ Z k = rowMajorVec Z (σ k) := by rfl
 
 variable [CommRing R]
 
@@ -198,7 +198,7 @@ def swapRowMatrix {T : ℕ} (i j : Fin T) : Matrix (Fin T) (Fin T) R :=
 /-- Defining expression for `swapRowMatrix`. -/
 theorem swapRowMatrix_def {T : ℕ} (i j : Fin T) :
     (swapRowMatrix i j : Matrix (Fin T) (Fin T) R) =
-      Matrix.swapRows (1 : Matrix (Fin T) (Fin T) R) i j := rfl
+      Matrix.swapRows (1 : Matrix (Fin T) (Fin T) R) i j := by rfl
 
 /-- Pointwise evaluation of `swapRowMatrix`. -/
 @[simp, grind =]
@@ -259,19 +259,19 @@ end ScanExpanding
 section ConcreteScanPerms
 
 /-- Row-major forward 2D scan permutation on `Fin (H * W)` (the identity permutation). -/
-def rowMajorForwardPerm (H W : ℕ) : Equiv.Perm (Fin (H * W)) := 1
+@[expose] def rowMajorForwardPerm (H W : ℕ) : Equiv.Perm (Fin (H * W)) := 1
 
 /-- Row-major reverse 2D scan permutation on `Fin (H * W)` via `Fin.revPerm`. -/
-def rowMajorReversePerm (H W : ℕ) : Equiv.Perm (Fin (H * W)) := Fin.revPerm
+@[expose] def rowMajorReversePerm (H W : ℕ) : Equiv.Perm (Fin (H * W)) := Fin.revPerm
 
 /-- Column-major forward 2D scan permutation on `Fin (H * W)`, obtained via `Equiv.prodComm`. -/
-def colMajorForwardPerm (H W : ℕ) : Equiv.Perm (Fin (H * W)) :=
+@[expose] def colMajorForwardPerm (H W : ℕ) : Equiv.Perm (Fin (H * W)) :=
   (finCongr (Nat.mul_comm H W)).trans
     ((finProdFinEquiv (m := W) (n := H)).symm.trans
       ((Equiv.prodComm (Fin W) (Fin H)).trans (finProdFinEquiv (m := H) (n := W))))
 
 /-- Column-major reverse 2D scan permutation on `Fin (H * W)`. -/
-def colMajorReversePerm (H W : ℕ) : Equiv.Perm (Fin (H * W)) :=
+@[expose] def colMajorReversePerm (H W : ℕ) : Equiv.Perm (Fin (H * W)) :=
   (Fin.revPerm (n := H * W)).trans (colMajorForwardPerm H W)
 
 /-- Row-major forward `scanExpand` equals `rowMajorVec`. -/
@@ -310,12 +310,12 @@ def scanExchange {T : ℕ} (Rκ : Matrix (Fin T) (Fin T) R) (z : Fin T → R) : 
 
 /-- Defining expression for `scanExchange`. -/
 theorem scanExchange_def {T : ℕ} (Rκ : Matrix (Fin T) (Fin T) R) (z : Fin T → R) :
-    scanExchange Rκ z = Rκ *ᵥ z := rfl
+    scanExchange Rκ z = Rκ *ᵥ z := by rfl
 
 /-- Pointwise evaluation of `scanExchange`. -/
 @[simp, grind =]
 lemma scanExchange_apply {T : ℕ} (Rκ : Matrix (Fin T) (Fin T) R) (z : Fin T → R) (t : Fin T) :
-    scanExchange Rκ z t = (Rκ *ᵥ z) t := rfl
+    scanExchange Rκ z t = (Rκ *ᵥ z) t := by rfl
 
 /-- Generalized scan recovery operator $\mathbf{y}^\kappa = \mathbf{R}_\kappa^{-1} \mathbf{y}$
 on sequences in $R^T$. -/
@@ -324,12 +324,12 @@ noncomputable def scanRecover {T : ℕ} (Rκ : Matrix (Fin T) (Fin T) R) (y : Fi
 
 /-- Defining expression for `scanRecover`. -/
 theorem scanRecover_def {T : ℕ} (Rκ : Matrix (Fin T) (Fin T) R) (y : Fin T → R) :
-    scanRecover Rκ y = Rκ⁻¹ *ᵥ y := rfl
+    scanRecover Rκ y = Rκ⁻¹ *ᵥ y := by rfl
 
 /-- Pointwise evaluation of `scanRecover`. -/
 @[simp, grind =]
 lemma scanRecover_apply {T : ℕ} (Rκ : Matrix (Fin T) (Fin T) R) (y : Fin T → R) (t : Fin T) :
-    scanRecover Rκ y t = (Rκ⁻¹ *ᵥ y) t := rfl
+    scanRecover Rκ y t = (Rκ⁻¹ *ᵥ y) t := by rfl
 
 /-- When $\mathbf{R}_\kappa$ is invertible, `scanRecover` is a left inverse to
 `scanExchange`. -/
@@ -364,28 +364,28 @@ noncomputable def gssmOp {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (Rκ : Matrix
 /-- Defining expression for `gssmOp`. -/
 theorem gssmOp_def {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (Rκ : Matrix (Fin T) (Fin T) R)
     (h₀ : Fin N → R) (z : Fin T → R) :
-    gssmOp P Rκ h₀ z = scanRecover Rκ (ssmOp P h₀ (scanExchange Rκ z)) := rfl
+    gssmOp P Rκ h₀ z = scanRecover Rκ (ssmOp P h₀ (scanExchange Rκ z)) := by rfl
 
 /-- Pointwise evaluation of `gssmOp`. -/
 @[simp, grind =]
 lemma gssmOp_apply {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (Rκ : Matrix (Fin T) (Fin T) R)
     (h₀ : Fin N → R) (z : Fin T → R) (t : Fin T) :
-    gssmOp P Rκ h₀ z t = scanRecover Rκ (ssmOp P h₀ (scanExchange Rκ z)) t := rfl
+    gssmOp P Rκ h₀ z t = scanRecover Rκ (ssmOp P h₀ (scanExchange Rκ z)) t := by rfl
 
 /-- Joint additivity of `gssmOp` in the initial state and input sequence. -/
 theorem gssmOp_add {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (Rκ : Matrix (Fin T) (Fin T) R)
     (h₀ h₁ : Fin N → R) (z w : Fin T → R) :
     gssmOp P Rκ (h₀ + h₁) (z + w) = gssmOp P Rκ h₀ z + gssmOp P Rκ h₁ w := by
-  rw [gssmOp_def, gssmOp_def, gssmOp_def, scanExchange_def, Matrix.mulVec_add,
-    ← scanExchange_def, ← scanExchange_def, ssmOp_add, scanRecover_def, Matrix.mulVec_add]
+  rw [gssmOp_def P, gssmOp_def P, gssmOp_def P, scanExchange_def, Matrix.mulVec_add,
+    ← scanExchange_def, ← scanExchange_def, ssmOp_add P, scanRecover_def, Matrix.mulVec_add]
   rfl
 
 /-- Joint scalar homogeneity of `gssmOp` in the initial state and input sequence. -/
 theorem gssmOp_smul {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (Rκ : Matrix (Fin T) (Fin T) R)
     (c : R) (h₀ : Fin N → R) (z : Fin T → R) :
     gssmOp P Rκ (c • h₀) (c • z) = c • gssmOp P Rκ h₀ z := by
-  rw [gssmOp_def, gssmOp_def, scanExchange_def, Matrix.mulVec_smul, ← scanExchange_def,
-    ssmOp_smul, scanRecover_def, Matrix.mulVec_smul]
+  rw [gssmOp_def P, gssmOp_def P, scanExchange_def, Matrix.mulVec_smul, ← scanExchange_def,
+    ssmOp_smul P, scanRecover_def, Matrix.mulVec_smul]
   rfl
 
 /-- Zero-initial-state GSSM operator bundled as an $R$-linear map. -/
@@ -399,13 +399,13 @@ noncomputable def gssmZeroStateLin {T N : ℕ} (P : DiscreteSsmCoeffs R T N)
 /-- Underlying function characterization of `gssmZeroStateLin`. -/
 theorem gssmZeroStateLin_def {T N : ℕ} (P : DiscreteSsmCoeffs R T N)
     (Rκ : Matrix (Fin T) (Fin T) R) :
-    (gssmZeroStateLin P Rκ : (Fin T → R) → (Fin T → R)) = gssmOp P Rκ 0 := rfl
+    (gssmZeroStateLin P Rκ : (Fin T → R) → (Fin T → R)) = gssmOp P Rκ 0 := by rfl
 
 /-- Pointwise evaluation of `gssmZeroStateLin`. -/
 @[simp, grind =]
 lemma gssmZeroStateLin_apply {T N : ℕ} (P : DiscreteSsmCoeffs R T N)
     (Rκ : Matrix (Fin T) (Fin T) R) (z : Fin T → R) :
-    gssmZeroStateLin P Rκ z = gssmOp P Rκ 0 z := rfl
+    gssmZeroStateLin P Rκ z = gssmOp P Rκ 0 z := by rfl
 
 /-- Conjugated zero-state GSSM kernel matrix $\mathbf{U}^\kappa = \mathbf{R}_\kappa^{-1}
 \mathbf{M} \mathbf{R}_\kappa$. -/
@@ -414,14 +414,14 @@ noncomputable def gssmMatrix {T N : ℕ} (P : DiscreteSsmCoeffs R T N)
 
 /-- Defining formula for `gssmMatrix`. -/
 theorem gssmMatrix_def {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (Rκ : Matrix (Fin T) (Fin T) R) :
-    gssmMatrix P Rκ = Rκ⁻¹ * ssmMatrix P * Rκ := rfl
+    gssmMatrix P Rκ = Rκ⁻¹ * ssmMatrix P * Rκ := by rfl
 
 /-- Zero-initial-state GSSM equals matrix multiplication by `gssmMatrix P Rκ`. -/
 theorem gssmOp_zero_eq_gssmMatrix_mulVec {T N : ℕ} (P : DiscreteSsmCoeffs R T N)
     (Rκ : Matrix (Fin T) (Fin T) R) (z : Fin T → R) :
     gssmOp P Rκ 0 z = gssmMatrix P Rκ *ᵥ z := by
-  rw [gssmOp_def, scanRecover_def, scanExchange_def, ssmOp_zero_eq_ssmMatrix_mulVec,
-    Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, gssmMatrix_def, Matrix.mul_assoc]
+  rw [gssmOp_def P, scanRecover_def, scanExchange_def, ssmOp_zero_eq_ssmMatrix_mulVec P,
+    Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, gssmMatrix_def P, Matrix.mul_assoc]
 
 /-- Zero-initial-state GSSM is a matrix transformation represented by `gssmMatrix P Rκ`. -/
 theorem isMatrixTransform_gssmMatrix {T N : ℕ} (P : DiscreteSsmCoeffs R T N)
@@ -463,7 +463,7 @@ variable {R : Type*} [CommRing R]
 def idScanMatrix {T : ℕ} : Matrix (Fin T) (Fin T) R := 1
 
 /-- Defining expression for `idScanMatrix`. -/
-theorem idScanMatrix_def {T : ℕ} : (idScanMatrix : Matrix (Fin T) (Fin T) R) = 1 := rfl
+theorem idScanMatrix_def {T : ℕ} : (idScanMatrix : Matrix (Fin T) (Fin T) R) = 1 := by rfl
 
 /-- `idScanMatrix` is invertible. -/
 theorem isUnit_idScanMatrix {T : ℕ} : IsUnit (idScanMatrix : Matrix (Fin T) (Fin T) R) := isUnit_one
@@ -481,7 +481,7 @@ def revScanMatrix {T : ℕ} : Matrix (Fin T) (Fin T) R :=
 /-- Defining expression for `revScanMatrix`. -/
 theorem revScanMatrix_def {T : ℕ} :
     (revScanMatrix : Matrix (Fin T) (Fin T) R) =
-      (Fin.revPerm : Equiv.Perm (Fin T)).permMatrix R := rfl
+      (Fin.revPerm : Equiv.Perm (Fin T)).permMatrix R := by rfl
 
 /-- Entrywise formula for `revScanMatrix`: `(i, j)`-entry is `1` iff $i + j + 1 = T$ ($0$-based),
 matching $1$-based $i + j = T + 1$. -/
@@ -531,14 +531,14 @@ noncomputable def biGssmOp {T N : ℕ} (P₁ P₂ : DiscreteSsmCoeffs R T N) (h�
 theorem biGssmOp_def {T N : ℕ} (P₁ P₂ : DiscreteSsmCoeffs R T N) (h₀₁ h₀₂ : Fin N → R)
     (z : Fin T → R) :
     biGssmOp P₁ P₂ h₀₁ h₀₂ z =
-      gssmOp P₁ idScanMatrix h₀₁ z + gssmOp P₂ revScanMatrix h₀₂ z := rfl
+      gssmOp P₁ idScanMatrix h₀₁ z + gssmOp P₂ revScanMatrix h₀₂ z := by rfl
 
 /-- Pointwise evaluation of `biGssmOp`. -/
 @[simp, grind =]
 lemma biGssmOp_apply {T N : ℕ} (P₁ P₂ : DiscreteSsmCoeffs R T N) (h₀₁ h₀₂ : Fin N → R)
     (z : Fin T → R) (t : Fin T) :
     biGssmOp P₁ P₂ h₀₁ h₀₂ z t =
-      gssmOp P₁ idScanMatrix h₀₁ z t + gssmOp P₂ revScanMatrix h₀₂ z t := rfl
+      gssmOp P₁ idScanMatrix h₀₁ z t + gssmOp P₂ revScanMatrix h₀₂ z t := by rfl
 
 /-- Combined zero-state matrix kernel $\mathbf{U}^{\kappa_1} + \mathbf{U}^{\kappa_2}$ of the
 bidirectional two-GSSM module. -/
@@ -548,26 +548,26 @@ noncomputable def biGssmMatrix {T N : ℕ} (P₁ P₂ : DiscreteSsmCoeffs R T N)
 
 /-- Defining expression for `biGssmMatrix`. -/
 theorem biGssmMatrix_def {T N : ℕ} (P₁ P₂ : DiscreteSsmCoeffs R T N) :
-    biGssmMatrix P₁ P₂ = gssmMatrix P₁ idScanMatrix + gssmMatrix P₂ revScanMatrix := rfl
+    biGssmMatrix P₁ P₂ = gssmMatrix P₁ idScanMatrix + gssmMatrix P₂ revScanMatrix := by rfl
 
 /-- Forward GSSM kernel with `idScanMatrix` equals `ssmMatrix`. -/
 @[simp, grind =]
 theorem gssmMatrix_idScanMatrix {T N : ℕ} (P : DiscreteSsmCoeffs R T N) :
     gssmMatrix P idScanMatrix = ssmMatrix P := by
-  rw [gssmMatrix_def, idScanMatrix_inv, idScanMatrix_def, Matrix.one_mul, Matrix.mul_one]
+  rw [gssmMatrix_def P, idScanMatrix_inv, idScanMatrix_def, Matrix.one_mul, Matrix.mul_one]
 
 /-- Entrywise formula for the forward GSSM kernel $\mathbf{U}^{\kappa_1}$. -/
 @[simp, grind =]
 theorem gssmMatrix_idScanMatrix_apply {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (i j : Fin T) :
     gssmMatrix P idScanMatrix i j =
       P.C i ⬝ᵥ (ssmTransitionProd P (i.1 + 1) (j.1 + 1) *ᵥ P.B j) := by
-  rw [gssmMatrix_idScanMatrix, ssmMatrix_apply]
+  rw [gssmMatrix_idScanMatrix P, ssmMatrix_apply P]
 
 /-- Reverse GSSM kernel with `revScanMatrix` reverses both row and column indices of
 `ssmMatrix`. -/
 theorem gssmMatrix_revScanMatrix {T N : ℕ} (P : DiscreteSsmCoeffs R T N) :
     gssmMatrix P revScanMatrix = (ssmMatrix P).submatrix Fin.rev Fin.rev := by
-  rw [gssmMatrix_def, revScanMatrix_inv, revScanMatrix_def, Equiv.Perm.permMatrix,
+  rw [gssmMatrix_def P, revScanMatrix_inv, revScanMatrix_def, Equiv.Perm.permMatrix,
     PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv]
   ext i j; simp
 
@@ -578,7 +578,7 @@ theorem gssmMatrix_revScanMatrix_apply {T N : ℕ} (P : DiscreteSsmCoeffs R T N)
     gssmMatrix P revScanMatrix i j =
       P.C (Fin.rev i) ⬝ᵥ
         (ssmTransitionProd P ((Fin.rev i).1 + 1) ((Fin.rev j).1 + 1) *ᵥ P.B (Fin.rev j)) := by
-  rw [gssmMatrix_revScanMatrix, Matrix.submatrix_apply, ssmMatrix_apply]
+  rw [gssmMatrix_revScanMatrix P, Matrix.submatrix_apply, ssmMatrix_apply P]
 
 /-- Forward GSSM kernel is lower triangular: strictly upper entries $i < j$ vanish. -/
 theorem gssmMatrix_idScanMatrix_eq_zero_of_lt {T N : ℕ} (P₁ : DiscreteSsmCoeffs R T N)
@@ -758,12 +758,12 @@ def ssmInitMatrix {T N : ℕ} (P : DiscreteSsmCoeffs R T N) : Matrix (Fin T) (Fi
 
 /-- Defining expression for `ssmInitMatrix`. -/
 theorem ssmInitMatrix_def {T N : ℕ} (P : DiscreteSsmCoeffs R T N) :
-    ssmInitMatrix P = Matrix.of fun t k ↦ (P.C t ᵥ* ssmTransitionProd P (t.1 + 1) 0) k := rfl
+    ssmInitMatrix P = Matrix.of fun t k ↦ (P.C t ᵥ* ssmTransitionProd P (t.1 + 1) 0) k := by rfl
 
 /-- Entrywise formula for `ssmInitMatrix`. -/
 @[simp, grind =]
 lemma ssmInitMatrix_apply {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (t : Fin T) (k : Fin N) :
-    ssmInitMatrix P t k = (P.C t ᵥ* ssmTransitionProd P (t.1 + 1) 0) k := rfl
+    ssmInitMatrix P t k = (P.C t ᵥ* ssmTransitionProd P (t.1 + 1) 0) k := by rfl
 
 /-- Initial-state response matrix $\mathbf{V}^\kappa_{\mathrm{rep}} = \mathbf{R}_\kappa^{-1}
 \mathbf{S} \in R^{T \times N}$ for the GSSM module. -/
@@ -774,14 +774,14 @@ noncomputable def gssmInitMatrix {T N : ℕ} (P : DiscreteSsmCoeffs R T N)
 /-- Defining expression for `gssmInitMatrix`. -/
 theorem gssmInitMatrix_def {T N : ℕ} (P : DiscreteSsmCoeffs R T N)
     (Rκ : Matrix (Fin T) (Fin T) R) :
-    gssmInitMatrix P Rκ = Rκ⁻¹ * ssmInitMatrix P := rfl
+    gssmInitMatrix P Rκ = Rκ⁻¹ * ssmInitMatrix P := by rfl
 
 /-- Matrix-vector representation of `ssmOp` with general initial state $\mathbf{h}_0$. -/
 theorem ssmOp_eq_ssmMatrix_mulVec_add_ssmInitMatrix {T N : ℕ} (P : DiscreteSsmCoeffs R T N)
     (h₀ : Fin N → R) (x : Fin T → R) :
     ssmOp P h₀ x = ssmMatrix P *ᵥ x + ssmInitMatrix P *ᵥ h₀ := by
   ext t
-  rw [ssmOp_eq_ssmMatrix_mulVec_add_init, Pi.add_apply, Matrix.dotProduct_mulVec]
+  rw [ssmOp_eq_ssmMatrix_mulVec_add_init P, Pi.add_apply, Matrix.dotProduct_mulVec]
   congr 1
 
 /-- Repaired affine matrix representation of the GSSM module with general initial state
@@ -791,9 +791,9 @@ $\mathbf{h}_0$: $\mathrm{GSSM}(\mathbf{A}, \mathbf{B}, \mathbf{C}, \kappa)(\math
 theorem gssmOp_eq_gssmMatrix_add_gssmInitMatrix {T N : ℕ} (P : DiscreteSsmCoeffs R T N)
     (Rκ : Matrix (Fin T) (Fin T) R) (h₀ : Fin N → R) (z : Fin T → R) :
     gssmOp P Rκ h₀ z = gssmMatrix P Rκ *ᵥ z + gssmInitMatrix P Rκ *ᵥ h₀ := by
-  rw [gssmOp_def, scanRecover_def, scanExchange_def,
-    ssmOp_eq_ssmMatrix_mulVec_add_ssmInitMatrix, Matrix.mulVec_add, Matrix.mulVec_mulVec,
-    Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, gssmMatrix_def, gssmInitMatrix_def,
+  rw [gssmOp_def P, scanRecover_def, scanExchange_def,
+    ssmOp_eq_ssmMatrix_mulVec_add_ssmInitMatrix P, Matrix.mulVec_add, Matrix.mulVec_mulVec,
+    Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, gssmMatrix_def P, gssmInitMatrix_def P,
     Matrix.mul_assoc]
 
 /-- The $T \times (T N)$ block-diagonal matrix $\mathrm{diag}(\mathbf{C}_1
@@ -807,14 +807,14 @@ def ssmBlockDiagInitMatrix {T N : ℕ} (P : DiscreteSsmCoeffs R T N) :
 theorem ssmBlockDiagInitMatrix_def {T N : ℕ} (P : DiscreteSsmCoeffs R T N) :
     ssmBlockDiagInitMatrix P =
       Matrix.of fun t p ↦
-        if t = p.1 then (P.C t ᵥ* ssmTransitionProd P (t.1 + 1) 0) p.2 else 0 := rfl
+        if t = p.1 then (P.C t ᵥ* ssmTransitionProd P (t.1 + 1) 0) p.2 else 0 := by rfl
 
 /-- Entrywise formula for `ssmBlockDiagInitMatrix`. -/
 @[simp, grind =]
 lemma ssmBlockDiagInitMatrix_apply {T N : ℕ} (P : DiscreteSsmCoeffs R T N) (t : Fin T)
     (p : Fin T × Fin N) :
     ssmBlockDiagInitMatrix P t p =
-      if t = p.1 then (P.C t ᵥ* ssmTransitionProd P (t.1 + 1) 0) p.2 else 0 := rfl
+      if t = p.1 then (P.C t ᵥ* ssmTransitionProd P (t.1 + 1) 0) p.2 else 0 := by rfl
 
 /-- On the $T$-fold replicated initial-state vector $p \mapsto h_0(p_2)$ in $R^{T \times N}$, the
 block-diagonal matrix product recovers `gssmInitMatrix P Rκ *ᵥ h₀`. -/

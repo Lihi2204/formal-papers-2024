@@ -15,7 +15,8 @@ public import PaperLib.Analysis.DiscreteHarmonic.Muckenhoupt
 public import PaperLib.Analysis.DiscreteHarmonic.SymmCube
 public import PaperLib.Analysis.DiscreteHarmonic.TwoWeightMuckenhoupt
 public import Papers.arxiv_2412_19402.EndpointApInftyNecessity
-public import Papers.arxiv_2412_19402.Preliminaries
+
+import Papers.arxiv_2412_19402.Preliminaries
 
 /-!
 # Endpoint `A(p, ∞)` Weighted BMO Characterization (`arXiv:2412.19402v1`, Section 3.2)

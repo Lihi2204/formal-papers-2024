@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Robust Assignment Problem: Vector-State BDDs, Exact NF, and Multi NF
 
-This module formalizes Section 6.2 (`\label{subsec:assignment}`, `\label{model:2S-assignment}`) and
-Electronic Companion Sections EC.3.1–EC.3.2 (`\label{app:RAP}`, `\label{appsub:RAP_recursion}`) of
+This module formalizes Section 6.2 (Model (16)) and
+Electronic Companion Sections EC.3.1–EC.3.2 of
 Merve Bodur, Timothy C. Y. Chan, and Ian Yihang Zhu, *Network Flow Models for Robust Binary
 Optimization with Selective Adaptability*, `arXiv:2403.19471v1`, under standard Lean axioms
     (Section EC.3.3 is in `Papers.«arxiv-2403.19471».RobustAssignmentKAdapt`):
@@ -103,7 +103,7 @@ lemma rapLinkingSet_def (n : ℕ) (x : Fin n → ℝ) :
     IsEmpty.forall_iff, implies_true, and_true, rapLinkingPairs, Set.mem_ofPred_eq, Pi.le_def]
   exact ⟨fun h k ↦ h (k, k) rfl, fun h p hp ↦ hp ▸ h p.1⟩
 
-/-- Second-stage bipartite assignment constraint set (`\label{model:2S-assignment}`,
+/-- Second-stage bipartite assignment constraint set (Model (16),
 `main.tex` lines 893–899): binary link selections `y ∈ {0, 1}^n` satisfying task capacities and
 agent degree bounds. -/
 def rapAssignmentSet {n L M : ℕ} (links : Fin n → Fin L × Fin M)
@@ -136,7 +136,7 @@ def rapStepDelta {n L M : ℕ} (links : Fin n → Fin L × Fin M) (a : Fin L →
   else 0
 
 /-- Vector-state recursive formulation for RAP
-(`\label{appsub:RAP_recursion}`, `main.tex` line 1247). -/
+(Section EC.3.1, `main.tex` line 1247). -/
 noncomputable def rapRecursiveFormulation {n L M : ℕ} (links : Fin n → Fin L × Fin M)
     (a : Fin L → ℝ) (bCap : Fin M → ℝ) : RecursiveFormulation n (Fin M ⊕ Fin L → ℝ) where
   initState := 0
@@ -205,7 +205,7 @@ theorem stateAt_last_rapRecursiveFormulation {n L M : ℕ} (links : Fin n → Fi
   exact ⟨fun m ↦ (h.1 m).trans (by congr 1; ext k; simp),
     fun ℓ ↦ (h.2 ℓ).trans (by congr 1; ext k; simp)⟩
 
-/-- Exact solution-set equivalence (`\label{appsub:RAP_recursion}`, `main.tex` line 1247). -/
+/-- Exact solution-set equivalence (Section EC.3.1, `main.tex` line 1247). -/
 theorem solutionSet_rapRecursiveFormulation {n L M : ℕ} (links : Fin n → Fin L × Fin M)
     {a : Fin L → ℝ} (ha : 0 ≤ a) {bCap : Fin M → ℝ} (hb : 0 ≤ bCap) :
     (rapRecursiveFormulation links a bCap).solutionSet = rapAssignmentSet links a bCap := by
@@ -534,7 +534,7 @@ theorem rapAssignmentSet_subset_rapFirstStageSet_of_le {n L M : ℕ}
     rapAssignmentSet links a bCap ⊆ rapFirstStageSet β_card := fun x hx ↦
   ⟨hx.1, (Finset.sum_le_sum fun k _ ↦ (hx.1 k).le_one).trans (by simpa using hn)⟩
 
-/-- Max-min-max reward optimal value (`\label{model:2S-assignment}`, `main.tex` line 892). -/
+/-- Max-min-max reward optimal value (Model (16), `main.tex` line 892). -/
 noncomputable def rapMaxMinMaxOptVal {n L M : ℕ} (links : Fin n → Fin L × Fin M)
     (a : Fin L → ℝ) (bCap : Fin M → ℝ) (β_card : ℝ) (ξ₀ : Fin n → ℝ) : ℝ :=
   sSup ((fun x ↦ sInf ((fun ξ ↦ sSup ((fun y ↦ ξ ⬝ᵥ y) ''

@@ -39,7 +39,7 @@ completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.soun
 2. **Normalized Fourier coefficient decay (Lemma 4.2)**: `norm_normalizedCoeff_le` (uniform
    $u = 0$ bound) and `norm_normalizedCoeff_decay` ($|a_{n,i}(\boldsymbol{\xi})| \ll_L
    t^{-L} (\# I_m)^{-1}$ outside $t \mathcal{R}^\vee(\mathbf{d}_{m,i})$).
-3. **Quantitative dyadic variance difference bound (Theorem 4.1 `\label{thm: VTP}` core)**:
+3. **Quantitative dyadic variance difference bound (Theorem 4.1 core)**:
    `abs_momentVN_sub_lebesgue_admissible_le`:
    $|V_{2^M - 1}(\mu) - V_{2^M - 1}(\lambda_k)| \le C \sum_{1 \le m \le m' \le M} u_m u_{m'}
    2^{-\delta m'}$.
@@ -57,8 +57,8 @@ completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.soun
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1397–1638 (§4
-`\label{sec: VTP}`, Lemma 4.2, §4.3 VTP conclusion, Theorem 4.1 `\label{thm: VTP}`).
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1397–1638 (§4, Lemma 4.2,
+§4.3 VTP conclusion, Theorem 4.1).
 -/
 
 public section
@@ -357,7 +357,7 @@ theorem norm_normalizedCoeff_decay {k : ℕ} {w : ℝ → ℝ} (hw_smooth : Cont
   have hw_pow_ne : (∫ u : ℝ, w u) ^ k ≠ 0 := (pow_pos hw_int k).ne'
   field_simp [hcard_pos.ne', hw_pow_ne]
 
-/-! ### Variance Transference Principle (Theorem 4.1 `\label{thm: VTP}`) -/
+/-! ### Variance Transference Principle (Theorem 4.1) -/
 
 private lemma exists_mem_dualRect_two_pow {k : ℕ} {d : Fin k → ℝ} (hd : ∀ j, 0 < d j)
     (ξ : Fin k → ℤ) : ∃ u : ℕ, ξ ∈ dualRect d ((2 : ℝ) ^ u) := by
@@ -819,7 +819,7 @@ private lemma vtp_block_inner_bound {k : ℕ} (hk : 2 ≤ k) {μ : Measure (Fin 
           (2 : ℝ) ^ (m : ℝ) * (2 : ℝ) ^ (m' : ℝ) * (2 : ℝ) ^ (-δ * (m' : ℝ)) := by
         dsimp only [W]; ring
 
-/-- **Quantitative dyadic variance difference bound (§4.3)**: under `\eqref{MainAssumption}`
+/-- **Quantitative dyadic variance difference bound (§4.3)**: under Eq. (1.1)
 with exponent $s \in (k - (k-1)/(k+1), \dim_{\ell^1}(\mu))$ and sufficiently small $\tau > 0$,
 there exist $C_{\mathrm{vtp}} > 0$ and $\delta > 0$ such that for every $M \in \mathbb{N}$,
 $|V_{2^M - 1}(\mu) - V_{2^M - 1}(\lambda_k)| \le C_{\mathrm{vtp}} \sum_{1 \le m \le m' \le M}

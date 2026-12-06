@@ -32,9 +32,9 @@ non-vacuity witnesses on concrete intended-domain objects:
   $\Sigma_3^0$-complete.
 * Section 7 discussion (`7related.tex:33-68`):
   - Fixing the grammar to `gImp` while forbidding specifications from inspecting `f` collapses
-    synthesis to $\Pi_2^0$-completeness (`TOT_IMP`).
+    synthesis to $\Pi_2^0$-completeness (`totImp`).
   - Conversely, fixing the grammar to the constant grammar `gConst` with syntax-independent
-    $\Sigma_1^0$ specifications restores $\Sigma_3^0$-completeness (`COF_IMP`).
+    $\Sigma_1^0$ specifications restores $\Sigma_3^0$-completeness (`cofImp`).
 * Concrete positive and negative non-vacuity witnesses for all headline synthesis and index-set
   decision problems.
 
@@ -42,10 +42,10 @@ non-vacuity witnesses on concrete intended-domain objects:
 
 * `Papers.arxiv_2405_16997.RealizablePred`: synthesis realizability for an arbitrary
   relational specification `Φ : State → Stmt → State → Prop`.
-* `Papers.arxiv_2405_16997.SYNTH_sigma1`: synthesis with $\Sigma_1^0$ specifications.
-* `Papers.arxiv_2405_16997.SYNTH_quant`: synthesis with quantitative syntactic cost bounds.
-* `Papers.arxiv_2405_16997.SYNTH_hyper`: synthesis with $k$-run hyperproperty specifications.
-* `Papers.arxiv_2405_16997.SYNTH_IMP_no_f`, `SYNTH_const_sigma1_no_f`: Section 7 variants.
+* `Papers.arxiv_2405_16997.synthSigma1`: synthesis with $\Sigma_1^0$ specifications.
+* `Papers.arxiv_2405_16997.synthQuant`: synthesis with quantitative syntactic cost bounds.
+* `Papers.arxiv_2405_16997.synthHyper`: synthesis with $k$-run hyperproperty specifications.
+* `Papers.arxiv_2405_16997.synthImpNoF`, `synthConstSigma1NoF`: Section 7 variants.
 
 ## Main results
 
@@ -174,12 +174,12 @@ def sigmaOneHolds (c : PrimCode) (σ : State) (f : Stmt) (π : State) : Prop :=
 
 /-- Program synthesis with $\Sigma_1^0$ specifications (`6variants.tex:386-395`). -/
 @[expose]
-def SYNTH_sigma1 : Problem (RTG × PrimCode) :=
+def synthSigma1 : Problem (RTG × PrimCode) :=
   fun p ↦ RealizablePred p.1 (sigmaOneHolds p.2)
 
 /-- **Synthesis with $\Sigma_1^0$ specifications is $\Sigma_3^0$-complete**
 (`6variants.tex:392-395`). -/
-theorem sigmaComplete_three_synth_sigma1 : SigmaComplete 3 SYNTH_sigma1 := by
+theorem sigmaComplete_three_synth_sigma1 : SigmaComplete 3 synthSigma1 := by
   constructor
   · have hΦ : InSigma 1 (fun p : PrimCode × ((State × Stmt) × State) ↦
         sigmaOneHolds p.1 p.2.1.1 p.2.1.2 p.2.2) := by
@@ -214,11 +214,11 @@ theorem sigmaComplete_three_synth_sigma1 : SigmaComplete 3 SYNTH_sigma1 := by
       primrec_primCode_comp.comp Primrec.id
         (Primrec.const (PrimCode.pair .left
           (.pair (.comp .left .right) (.comp .left (.comp .right .right)))))
-    have hred : ManyOneReducible SYNTH SYNTH_sigma1 := by
+    have hred : ManyOneReducible SYNTH synthSigma1 := by
       refine ⟨fun p ↦ (p.1, dropW p.2.code),
         Computable.fst.pair (hdropW.comp (primrec_primSpec_code.comp Primrec.snd)).to_comp,
         fun ⟨G, φ⟩ ↦ ?_⟩
-      simp only [synth_iff, SYNTH_sigma1, realizable_iff, RealizablePred, Set.mem_univ,
+      simp only [synth_iff, synthSigma1, realizable_iff, RealizablePred, Set.mem_univ,
         forall_true_left, sigmaOneHolds, PrimSpec.holds_iff, dropW, PrimCode.eval_comp,
         PrimCode.eval_pair, PrimCode.eval_left, PrimCode.eval_right, Nat.unpair_pair]
       exact exists_congr fun f ↦ and_congr_right fun _ ↦ forall_congr' fun σ ↦
@@ -230,12 +230,12 @@ theorem sigmaComplete_three_synth_sigma1 : SigmaComplete 3 SYNTH_sigma1 := by
 /-- Program synthesis with a computable quantitative syntactic cost objective `(cost, B)`,
 requiring `cost(f) ≤ B` in addition to functional correctness (`6variants.tex:413-422`). -/
 @[expose]
-def SYNTH_quant : Problem ((RTG × PrimSpec) × (PrimCode × ℕ)) :=
+def synthQuant : Problem ((RTG × PrimSpec) × (PrimCode × ℕ)) :=
   fun p ↦ ∃ f : Stmt, p.1.1.mem f ∧ p.2.1.eval (encode f) ≤ p.2.2 ∧
     ∀ σ : State, ∃ π : State, EvalStmt f σ π ∧ p.1.2.holds σ f π
 
 /-- **Quantitative synthesis is $\Sigma_3^0$-complete** (`6variants.tex:413-422`). -/
-theorem sigmaComplete_three_synth_quant : SigmaComplete 3 SYNTH_quant := by
+theorem sigmaComplete_three_synth_quant : SigmaComplete 3 synthQuant := by
   constructor
   · have hΦ : InSigma 0 (fun p : (PrimSpec × (PrimCode × ℕ)) × ((State × Stmt) × State) ↦
         p.1.2.1.eval (encode p.2.1.2) ≤ p.1.2.2 ∧ p.1.1.holds p.2.1.1 p.2.1.2 p.2.2) := by
@@ -277,7 +277,7 @@ theorem sigmaComplete_three_synth_quant : SigmaComplete 3 SYNTH_quant := by
       (Computable.fst.comp Computable.fst).pair
         ((Computable.snd.comp Computable.fst).pair Computable.snd)
     refine (h3.preimage (computableIn_empty_iff.2 hmap)).of_eq fun ⟨⟨G, φ⟩, ⟨cost, B⟩⟩ ↦ ?_
-    simp only [SYNTH_quant, RealizablePred]
+    simp only [synthQuant, RealizablePred]
     constructor
     · rintro ⟨f, hG, hf⟩
       obtain ⟨_, -, hle, -⟩ := hf State.empty
@@ -285,10 +285,10 @@ theorem sigmaComplete_three_synth_quant : SigmaComplete 3 SYNTH_quant := by
     · rintro ⟨f, hG, hle, hf⟩
       exact ⟨f, hG, fun σ ↦ by obtain ⟨π, hπ, hφ⟩ := hf σ; exact ⟨π, hπ, hle, hφ⟩⟩
   · intro Q hQ
-    have hred : ManyOneReducible SYNTH SYNTH_quant := by
+    have hred : ManyOneReducible SYNTH synthQuant := by
       refine ⟨fun p ↦ (p, (.zero, 0)),
         Computable.id.pair (Computable.const (PrimCode.zero, 0)), fun ⟨G, φ⟩ ↦ ?_⟩
-      simp [synth_iff, SYNTH_quant, realizable_iff]
+      simp [synth_iff, synthQuant, realizable_iff]
     exact (sigmaComplete_three_synth.2 Q hQ).trans hred
 
 /-! ### Finite $k$-run hyperproperties (`6variants.tex:424-437`) -/
@@ -298,7 +298,7 @@ given `(G, k, c)`, asks whether there exists `f ∈ L(G)` such that for every `k
 states `σs` (`σs.length = k`), `f` terminates on each `σs[i]` with output `πs[i]` such that
 `c.eval (pair (encode σs) (pair (encode f) (encode πs))) ≠ 0`. -/
 @[expose]
-def SYNTH_hyper : Problem ((RTG × ℕ) × PrimCode) :=
+def synthHyper : Problem ((RTG × ℕ) × PrimCode) :=
   fun p ↦
     let G := p.1.1
     let k := p.1.2
@@ -330,7 +330,7 @@ private theorem computable_list_all_ext {α β : Type*} [Primcodable α] [Primco
 
 /-- **Synthesis with finite $k$-run hyperproperties is $\Sigma_3^0$-complete**
 (`6variants.tex:424-437`). -/
-theorem sigmaComplete_three_synth_hyper : SigmaComplete 3 SYNTH_hyper := by
+theorem sigmaComplete_three_synth_hyper : SigmaComplete 3 synthHyper := by
   constructor
   · let chk : ((((RTG × ℕ) × PrimCode) × ℕ) × ℕ) × ℕ → Bool := fun q ↦
       let G := q.1.1.1.1.1
@@ -414,7 +414,7 @@ theorem sigmaComplete_three_synth_hyper : SigmaComplete 3 SYNTH_hyper := by
         ∀ σCode : ℕ, ∃ w : ℕ, chk ((s, σCode), w) = true) :=
       isPi_succ_iff.2 ⟨_, hsig1, fun _ ↦ Iff.rfl⟩
     refine isSigma_succ_iff.2 ⟨_, hpi2, fun ⟨⟨G, k⟩, c⟩ ↦ ?_⟩
-    dsimp only [SYNTH_hyper]
+    dsimp only [synthHyper]
     constructor
     · rintro ⟨f, hG, hf⟩
       refine ⟨encode f, fun σCode ↦ ?_⟩
@@ -474,14 +474,14 @@ theorem sigmaComplete_three_synth_hyper : SigmaComplete 3 SYNTH_hyper := by
     let liftArg : PrimCode :=
       .pair (.comp cHead .left)
         (.pair (.comp .left .right) (.comp cHead (.comp .right .right)))
-    have hred : ManyOneReducible SYNTH SYNTH_hyper := by
+    have hred : ManyOneReducible SYNTH synthHyper := by
       refine ⟨fun p ↦ ((p.1, 1), .comp p.2.code liftArg),
         ((Computable.fst.pair (Computable.const 1)).pair
           (primrec_primCode_comp.to_comp.comp
             (primrec_primSpec_code.to_comp.comp Computable.snd)
             (Computable.const liftArg))),
         fun ⟨G, φ⟩ ↦ ?_⟩
-      simp only [synth_iff, SYNTH_hyper, realizable_iff, Set.mem_univ, forall_true_left]
+      simp only [synth_iff, synthHyper, realizable_iff, Set.mem_univ, forall_true_left]
       have harg_eq : ∀ (σ π : State) (f : Stmt),
           liftArg.eval (Nat.pair (encode [σ]) (Nat.pair (encode f) (encode [π]))) =
             Nat.pair (encode σ) (Nat.pair (encode f) (encode π)) := fun σ π f ↦ by
@@ -523,16 +523,16 @@ theorem sigmaComplete_three_synth_hyper : SigmaComplete 3 SYNTH_hyper := by
 $\Sigma_0^0$ specification `φ(x, y)` on natural-number input/output `(x, y)` (disallowing `φ`
 from referencing `f`). -/
 @[expose]
-def SYNTH_IMP_no_f : Problem PrimCode :=
+def synthImpNoF : Problem PrimCode :=
   fun c ↦ ∃ f : Stmt, gImp.mem f ∧
     ∀ x : ℕ, ∃ π : State, EvalStmt f (State.initNat x) π ∧
       c.eval (Nat.pair x (π.get 0).toNat) ≠ 0
 
 /-- **Section 7 variant 1 (`7related.tex:36-54`)**: Fixing `G = gImp` while forbidding
 specifications from inspecting `f` reduces synthesis to $\Pi_2^0$-completeness. -/
-theorem piComplete_two_synth_imp_no_f : PiComplete 2 SYNTH_IMP_no_f := by
-  -- First show `SYNTH_IMP_no_f c ↔ ∀ x : ℕ, ∃ y : ℕ, c.eval (Nat.pair x y) ≠ 0`.
-  have hchar : ∀ c : PrimCode, SYNTH_IMP_no_f c ↔ ∀ x : ℕ, ∃ y : ℕ, c.eval (Nat.pair x y) ≠ 0 := by
+theorem piComplete_two_synth_imp_no_f : PiComplete 2 synthImpNoF := by
+  -- First show `synthImpNoF c ↔ ∀ x : ℕ, ∃ y : ℕ, c.eval (Nat.pair x y) ≠ 0`.
+  have hchar : ∀ c : PrimCode, synthImpNoF c ↔ ∀ x : ℕ, ∃ y : ℕ, c.eval (Nat.pair x y) ≠ 0 := by
     intro c
     constructor
     · rintro ⟨f, -, hf⟩ x
@@ -587,7 +587,7 @@ theorem piComplete_two_synth_imp_no_f : PiComplete 2 SYNTH_IMP_no_f := by
           ((Primrec.snd.comp Primrec.snd).pair
             (Primrec.fst.pair (primrec_state_initNat.comp (Primrec.fst.comp Primrec.snd))))
     obtain ⟨F, hF_prim, hF_spec⟩ := PrimCode.exists_primrec_family htotPred
-    have hred : ManyOneReducible TOT_IMP SYNTH_IMP_no_f := by
+    have hred : ManyOneReducible totImp synthImpNoF := by
       refine ⟨F, hF_prim.to_comp, fun g ↦ ?_⟩
       rw [hchar (F g), tot_imp_iff]
       refine forall_congr' fun x ↦ ?_
@@ -601,7 +601,7 @@ theorem piComplete_two_synth_imp_no_f : PiComplete 2 SYNTH_IMP_no_f := by
 /-- Section 7 variant 2 (`7related.tex:59-67`): fixed constant grammar `gConst` with
 syntax-independent $\Sigma_1^0$ specification `∃ w, c.eval (pair (pair x y) w) ≠ 0`. -/
 @[expose]
-def SYNTH_const_sigma1_no_f : Problem PrimCode :=
+def synthConstSigma1NoF : Problem PrimCode :=
   fun c ↦ ∃ f : Stmt, gConst.mem f ∧
     ∀ x : ℕ, ∃ π : State, EvalStmt f (State.initNat x) π ∧
       ∃ w : ℕ, c.eval (Nat.pair (Nat.pair x (π.get 0).toNat) w) ≠ 0
@@ -609,8 +609,8 @@ def SYNTH_const_sigma1_no_f : Problem PrimCode :=
 /-- **Section 7 variant 2 (`7related.tex:59-67`)**: Even with syntax-independent specifications
 and the constant grammar `gConst`, allowing $\Sigma_1^0$ specifications makes synthesis
 $\Sigma_3^0$-complete again. -/
-theorem sigmaComplete_three_synth_const_sigma1_no_f : SigmaComplete 3 SYNTH_const_sigma1_no_f := by
-  have hchar : ∀ c : PrimCode, SYNTH_const_sigma1_no_f c ↔
+theorem sigmaComplete_three_synth_const_sigma1_no_f : SigmaComplete 3 synthConstSigma1NoF := by
+  have hchar : ∀ c : PrimCode, synthConstSigma1NoF c ↔
       ∃ M : ℕ, ∀ x : ℕ, ∃ w : ℕ, c.eval (Nat.pair (Nat.pair x M) w) ≠ 0 := by
     intro c
     constructor
@@ -663,7 +663,7 @@ theorem sigmaComplete_three_synth_const_sigma1_no_f : SigmaComplete 3 SYNTH_cons
         (Primrec.option_isSome.comp
           (primrec_execStmt.comp (hw.pair (hg.pair (primrec_state_initNat.comp hx)))))
     obtain ⟨F, hF_prim, hF_spec⟩ := PrimCode.exists_primrec_family hcofConstPred
-    have hred : ManyOneReducible COF_IMP SYNTH_const_sigma1_no_f := by
+    have hred : ManyOneReducible cofImp synthConstSigma1NoF := by
       refine ⟨F, hF_prim.to_comp, fun g ↦ ?_⟩
       rw [hchar (F g), cof_imp_iff_bddAbove]
       have heq : ∀ x M w, ((F g).eval (Nat.pair (Nat.pair x M) w) ≠ 0) ↔
@@ -720,15 +720,15 @@ decision problem in this formalization is non-trivially inhabited and has concre
 instances (eliminating any possibility of vacuous definitions). -/
 theorem nonvacuity_witnesses :
     (SYNTH (gImp, trueSpec) ∧ ¬SYNTH (gImp, falseSpec)) ∧
-    (SYNTH_IMP trueSpec ∧ ¬SYNTH_IMP falseSpec) ∧
-    (SYNTH_fin ((gImp, trueSpec), [State.empty]) ∧
-      ¬SYNTH_fin ((gImp, falseSpec), [State.empty])) ∧
-    (SYNTH_lf (gConst, trueSpec) ∧ ¬SYNTH_lf (gConst, falseSpec)) ∧
-    (SYNTH_part (gConst, trueSpec) ∧ ¬SYNTH_part (gConst, falseSpec)) ∧
-    (COF_IMP Stmt.noop ∧ ¬COF_IMP divergeStmt) ∧
-    (FIN_IMP divergeStmt ∧ ¬FIN_IMP Stmt.noop) ∧
-    (TOT_IMP Stmt.noop ∧ ¬TOT_IMP divergeStmt) ∧
-    (HALT_IMP (Stmt.noop, 0) ∧ ¬HALT_IMP (divergeStmt, 0)) := by
+    (synthImp trueSpec ∧ ¬synthImp falseSpec) ∧
+    (synthFin ((gImp, trueSpec), [State.empty]) ∧
+      ¬synthFin ((gImp, falseSpec), [State.empty])) ∧
+    (synthLf (gConst, trueSpec) ∧ ¬synthLf (gConst, falseSpec)) ∧
+    (synthPart (gConst, trueSpec) ∧ ¬synthPart (gConst, falseSpec)) ∧
+    (cofImp Stmt.noop ∧ ¬cofImp divergeStmt) ∧
+    (finImp divergeStmt ∧ ¬finImp Stmt.noop) ∧
+    (totImp Stmt.noop ∧ ¬totImp divergeStmt) ∧
+    (haltImp (Stmt.noop, 0) ∧ ¬haltImp (divergeStmt, 0)) := by
   have htrue : ∀ σ f π, trueSpec.holds σ f π := fun _ _ _ ↦ by
     simp [trueSpec, PrimSpec.holds_iff]
   have hfalse : ∀ σ f π, ¬falseSpec.holds σ f π := fun _ _ _ ↦ by

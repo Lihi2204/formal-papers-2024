@@ -15,7 +15,7 @@ public import Papers.arxiv_2404_02262.RegressionConcentration
 # Universal $k$-NN Regression Consistency (`arXiv:2404.02262v1`)
 
 This module establishes universal $L^2$ consistency of the inhomogeneous $k$-nearest neighbour
-($k$-NN) regressor (Theorem 2.1, `\label{thm_reg}`) from Section 2 of Ghurumuruhan Ganesan,
+($k$-NN) regressor (Theorem 2.1) from Section 2 of Ghurumuruhan Ganesan,
 *Classification and Regression Error Bounds for Inhomogenous Data With Applications to Wireless
 Networks* (`arXiv:2404.02262v1`).
 
@@ -30,20 +30,19 @@ Networks* (`arXiv:2404.02262v1`).
   against `f n`, and vanishing tail density mass outside `regGoodSet`.
 - `tendsto_regAvgMSE_knnUniversalRegressor_of_tendsto`, `tendsto_regAvgMSE_knnUniversalRegressor`,
   `isConsistentRegressor_knnUniversalRegressor`, `exists_universalRegressor_tendsto_regAvgMSE`:
-  Theorem 2.1 (`\label{thm_reg}`) proving Cesàro average MSE convergence to the noise variance
-  `σSq`.
+  Theorem 2.1 proving Cesàro average MSE convergence to the noise variance `σSq`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2404.02262v1`):
-  - Section 2, Theorem 2.1 (`\label{thm_reg}`): `canonicalKnnCount`,
+  - Section 2, Theorem 2.1: `canonicalKnnCount`,
     `tendsto_regAvgMSE_knnUniversalRegressor_of_tendsto`,
     `tendsto_regAvgMSE_knnUniversalRegressor`, `isConsistentRegressor_knnUniversalRegressor`,
     `exists_universalRegressor_tendsto_regAvgMSE`.
 
 ## Formalization notes
 
-- Theorem 2.1 (`\label{thm_reg}`) requires a boundedness or moment hypothesis on `h`; see
+- Theorem 2.1 requires a boundedness or moment hypothesis on `h`; see
   `Papers/arxiv_2404_02262/RegressionCounterexamples.lean` and
   `README.md#formalization-notes`.
 -/
@@ -62,6 +61,7 @@ local notation "Euc " d:max => EuclideanSpace ℝ (Fin d)
 section MainTheorem
 
 /-- Canonical universal nearest-neighbour count schedule `k(n) = max 1 (Nat.sqrt n)`. -/
+@[nolint defsWithUnderscore]
 def canonicalKnnCount (n : ℕ) : ℕ := max 1 (Nat.sqrt n)
 
 /-- Function-level definitional expansion of `canonicalKnnCount`. -/
@@ -321,14 +321,19 @@ theorem isConsistentRegressor_knnUniversalRegressor {d : ℕ} (hd : 0 < d) {f : 
     (hh_uc : UniformContinuous h) (hM : ∀ x, |h x| ≤ M)
     (hν : ∀ i, IsBoundedZeroMeanNoise (ν i) C σSq) :
     IsConsistentRegressor (knnUniversalRegressor d canonicalKnnCount) f h ν σSq :=
-  isConsistentRegressor_iff.mpr
+  isConsistentRegressor_of_integrable hf hh_uc.continuous.measurable hν
+    (measurable_knnUniversalRegressor_uncurry canonicalKnnCount)
+    (integrable_sq_knnUniversalRegressor_sub canonicalKnnCount hf hh_uc.continuous.measurable hM hν)
+    (integrable_regPointwiseMSE_knnUniversalRegressor_mul_density canonicalKnnCount hf
+      hh_uc.continuous.measurable hM hν)
     (tendsto_regAvgMSE_knnUniversalRegressor hd hf hfLim hfLim_uc h_cesaro hh_uc hM hν)
 
 /-- **Existential universal regression consistency**: in every positive dimension `d > 0`, there
 exists a jointly measurable universal regressor `g` (instantiated by
-`knnUniversalRegressor d canonicalKnnCount`) whose Cesàro average MSE converges to `σSq` across
-all admissible inhomogeneous density sequences, bounded uniformly continuous regression functions,
-and bounded zero-mean noise sequences. -/
+`knnUniversalRegressor d canonicalKnnCount`) that is `IsConsistentRegressor` (including `L^2`
+integrability of all step expectations) and whose Cesàro average MSE converges to `σSq` across all
+admissible inhomogeneous density sequences, bounded uniformly continuous regression functions, and
+bounded zero-mean noise sequences. -/
 theorem exists_universalRegressor_tendsto_regAvgMSE {d : ℕ} (hd : 0 < d) :
     ∃ g : UniversalRegressor d, (∀ n, Measurable (Function.uncurry (g n))) ∧
       ∀ (f : ℕ → Euc d → ℝ) (fLim : Euc d → ℝ) (h : Euc d → ℝ)
@@ -336,11 +341,12 @@ theorem exists_universalRegressor_tendsto_regAvgMSE {d : ℕ} (hd : 0 < d) :
         (∀ i, IsProbDensityOn volume (f i)) → IsProbDensityOn volume fLim →
         UniformContinuous fLim → HasUniformCesaroConvergence f fLim → UniformContinuous h →
         (∀ x, |h x| ≤ M) → (∀ i, IsBoundedZeroMeanNoise (ν i) C σSq) →
-        Tendsto (regAvgMSE g f h ν) atTop (𝓝 σSq) :=
+        Tendsto (regAvgMSE g f h ν) atTop (𝓝 σSq) ∧ IsConsistentRegressor g f h ν σSq :=
   ⟨knnUniversalRegressor d canonicalKnnCount,
     measurable_knnUniversalRegressor_uncurry canonicalKnnCount,
     fun _ _ _ _ _ _ _ hf hfLim hfLim_uc h_cesaro hh_uc hM hν ↦
-      tendsto_regAvgMSE_knnUniversalRegressor hd hf hfLim hfLim_uc h_cesaro hh_uc hM hν⟩
+      ⟨tendsto_regAvgMSE_knnUniversalRegressor hd hf hfLim hfLim_uc h_cesaro hh_uc hM hν,
+       isConsistentRegressor_knnUniversalRegressor hd hf hfLim hfLim_uc h_cesaro hh_uc hM hν⟩⟩
 
 end MainTheorem
 

@@ -11,7 +11,8 @@ original authors is implied. See README.md. -/
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 public import Mathlib.Combinatorics.SimpleGraph.Density
-public import Papers.arxiv_2407_03121.Defs
+
+import Papers.arxiv_2407_03121.Defs
 
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Data.Fintype.CardEmbedding
@@ -28,10 +29,12 @@ functions for arbitrary pairs of graphs* (`arXiv:2407.03121v1`):
    $k$-cycle edge sets in a finite simple graph $G$ passing through $v_0$, together with its
    canonical bijection onto $k$-cycle subgraphs of $G$ containing $v_0$
    (`cyclesThroughSubgraphEquiv`, `card_cyclesThrough_eq_natCard_subgraph`).
-2. **Dense bipartite pairs from many $k$-cycles through $v_0$**:
-   `exists_dense_interedges_of_cyclesThrough_ge`, proving that if $v_0$ lies in at least
-   $\delta d^{k - 1}$ unoriented $k$-cycles of a graph of maximum degree at most $d \ge 2$, iterated
-   geometric degree bucketing yields vertex subsets $X, Y$ of size at least
+2. **Dense vertex pairs from many $k$-cycles through $v_0$**:
+   `exists_dense_edgeFinset_of_cyclesThrough_ge` (the literal unordered-edge bound of Lemma 1)
+   and `exists_dense_interedges_of_cyclesThrough_ge` (the ordered-pair `G.interedges X Y`
+   bound used in `CycleCliques.lean`), proving that if $v_0$ lies in at least $\delta d^{k - 1}$
+   unoriented $k$-cycles of a graph of maximum degree at most $d \ge 2$, iterated geometric degree
+   bucketing yields vertex subsets $X, Y$ (not necessarily disjoint) of size at least
    $\delta d / (\log_2 d)^{k - 3}$ with $e(X, Y) \ge \delta |X| |Y| / (2 \log_2 d)^k$.
 
 ## Main declarations
@@ -40,18 +43,29 @@ functions for arbitrary pairs of graphs* (`arXiv:2407.03121v1`):
   `cyclesThrough_eq_empty_of_forall_degree_le_one`, `cyclesThroughSubgraphEquiv`,
   `card_cyclesThrough_eq_natCard_subgraph`
 - `nbIn`, `nbIn_def`, `mem_nbIn`, `card_interedges_eq_sum_left`, `card_interedges_eq_sum_right`,
-  `card_interedges_le_mul_left`, `card_interedges_le_mul_right`
-- `exists_dense_interedges_of_cyclesThrough_ge`
+  `card_interedges_le_mul_left`, `card_interedges_le_mul_right`,
+  `card_interedges_le_two_mul_card_edgeFinset_filter`
+- `exists_dense_edgeFinset_of_cyclesThrough_ge`, `exists_dense_interedges_of_cyclesThrough_ge`
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.03121v1`, Section 3):
-  - `\label{ckprop}` (Lemma 1, lines 263–302):
-    `exists_dense_interedges_of_cyclesThrough_ge`.
+  - Lemma 1 (lines 260–302):
+    `exists_dense_edgeFinset_of_cyclesThrough_ge` (literal unordered edges $e(X, Y)$) and
+    `exists_dense_interedges_of_cyclesThrough_ge` (ordered pairs `G.interedges X Y`).
 
 ## Formalization Notes
 
-None in this module.
+- Lemma 1 (`arXiv:2407.03121v1`, lines 260–267): explicitly requires `2 ≤ d` (so that
+  `Real.logb 2 d ≥ 1` and $(\log_2 d)^{k-3}$ is positive; by
+  `cyclesThrough_eq_empty_of_forall_degree_le_one`, graphs of maximum degree `d ≤ 1` contain no
+  $k$-cycles for `k ≥ 3`, while `d = 0` would make $\log_2 d$ ill-defined) and `3 ≤ k` (the
+  minimum length of a simple cycle, matching the natural-number subtraction `k - 3`). Moreover,
+  the constructed sets `X, Y` are not guaranteed to be disjoint; both the literal unordered-edge
+  bound (`exists_dense_edgeFinset_of_cyclesThrough_ge`) and the ordered-pair `G.interedges X Y`
+  bound (`exists_dense_interedges_of_cyclesThrough_ge`) hold because the geometric bucketing
+  proof yields `(2 * log₂ d) ^ (k - 3)` in the denominator for ordered pairs, leaving a factor
+  of `(2 * log₂ d) ^ 3 / 2 ≥ 4` to spare when passing to unordered edges.
 -/
 
 public section
@@ -245,7 +259,7 @@ theorem card_cyclesThrough_eq_natCard_subgraph (G : SimpleGraph V) [DecidableRel
 
 end CyclesThrough
 
-/-! ### 2. Dense Bipartite Subgraphs from Many $k$-Cycles Through $v_0$ -/
+/-! ### 2. Dense Vertex Pairs from Many $k$-Cycles Through $v_0$ -/
 
 section CycleBucketing
 
@@ -361,18 +375,42 @@ theorem card_interedges_le_mul_right {V : Type*} (G : SimpleGraph V) [DecidableR
   rw [hcomm]
   exact card_interedges_le_mul_left G hdeg Y X
 
-/-- If a vertex `v₀` of a finite graph `G` of maximum degree at most `d ≥ 2` belongs to at least
-`δ * d ^ (k - 1)` unoriented `k`-cycles (`3 ≤ k`, `0 < δ`), then there exist vertex subsets
-`X, Y ⊆ V` of size at least `δ * d / (log₂ d) ^ (k - 3)` spanning at least
-`δ * #X * #Y / (2 * log₂ d) ^ k` edges in `G.interedges X Y`. -/
-theorem exists_dense_interedges_of_cyclesThrough_ge {V : Type*} [Fintype V] [DecidableEq V]
+/-- For any vertex subsets `X` and `Y` of a finite simple graph `G`, the number of ordered pairs
+in `G.interedges X Y` is at most twice the number of unordered edges `{x, y} ∈ G.edgeFinset`
+with `x ∈ X` and `y ∈ Y`. -/
+theorem card_interedges_le_two_mul_card_edgeFinset_filter {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (X Y : Finset V) :
+    #(G.interedges X Y) ≤
+      2 * #(G.edgeFinset.filter fun e ↦ ∃ x ∈ X, ∃ y ∈ Y, e = s(x, y)) := by
+  let E := G.edgeFinset.filter fun e ↦ ∃ x ∈ X, ∃ y ∈ Y, e = s(x, y)
+  have hmem : ∀ p ∈ G.interedges X Y, s(p.1, p.2) ∈ E := by
+    rintro ⟨x, y⟩ hp
+    obtain ⟨hx, hy, hadj⟩ := G.mem_interedges_iff.mp hp
+    exact mem_filter.mpr ⟨mem_edgeFinset.mpr hadj, x, hx, y, hy, rfl⟩
+  rw [card_eq_sum_card_fiberwise hmem]
+  calc ∑ e ∈ E, #{p ∈ G.interedges X Y | s(p.1, p.2) = e}
+      ≤ ∑ _e ∈ E, 2 := by
+        refine sum_le_sum fun e _ ↦ ?_
+        induction e using Sym2.ind with
+        | _ a b =>
+          have hsub : {p ∈ G.interedges X Y | s(p.1, p.2) = s(a, b)} ⊆
+              ({(a, b), (b, a)} : Finset (V × V)) := by
+            rintro ⟨x, y⟩ hp
+            have hEq : s(x, y) = s(a, b) := (mem_filter.mp hp).2
+            rw [Sym2.eq_iff] at hEq
+            rcases hEq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+          exact (card_le_card hsub).trans ((card_insert_le _ _).trans (by simp))
+    _ = 2 * #E := by rw [sum_const, smul_eq_mul, mul_comm]
+
+private lemma exists_dense_interedges_strong {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {d k : ℕ} {δ : ℝ} {v₀ : V}
     (hd : 2 ≤ d) (hdeg : ∀ v : V, G.degree v ≤ d) (hk : 3 ≤ k) (_hδ : 0 < δ)
     (hcyc : δ * (d : ℝ) ^ (k - 1) ≤ (#(cyclesThrough G k v₀) : ℝ)) :
     ∃ X Y : Finset V,
       δ * (d : ℝ) / (Real.logb 2 (d : ℝ)) ^ (k - 3) ≤ (#X : ℝ) ∧
       δ * (d : ℝ) / (Real.logb 2 (d : ℝ)) ^ (k - 3) ≤ (#Y : ℝ) ∧
-      δ * (#X : ℝ) * (#Y : ℝ) / (2 * Real.logb 2 (d : ℝ)) ^ k ≤ (#(G.interedges X Y) : ℝ) := by
+      δ * (#X : ℝ) * (#Y : ℝ) / (2 * Real.logb 2 (d : ℝ)) ^ (k - 3) ≤
+        (#(G.interedges X Y) : ℝ) := by
   have hd_pos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (by omega : 0 < d)
   have hd_ge2 : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
   set L : ℝ := Real.logb 2 (d : ℝ)
@@ -706,17 +744,15 @@ theorem exists_dense_interedges_of_cyclesThrough_ge {V : Type*} [Fintype V] [Dec
         _ = α ^ (k - 3) * (d : ℝ) ^ (k - 1) := by
             rw [← pow_add, show k - 3 + 2 = k - 1 by omega]
     exact (h1.trans h2).trans_eq h3
-  have hinter_dense : δ * (#X : ℝ) * (#Y : ℝ) / (2 * L) ^ k ≤ (#(G.interedges X Y) : ℝ) := by
-    have h2L_ge1 : 1 ≤ 2 * L := by linarith
+  have hinter_dense : δ * (#X : ℝ) * (#Y : ℝ) / (2 * L) ^ (k - 3) ≤ (#(G.interedges X Y) : ℝ) := by
     have h2L_pos : 0 < 2 * L := by linarith
     have hXY_nonneg : 0 ≤ (#X : ℝ) * (#Y : ℝ) :=
       mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
     have hB_pow_nonneg : 0 ≤ (B : ℝ) ^ (k - 3) := pow_nonneg hB_pos.le _
     have hd_pow_nonneg : 0 ≤ (d : ℝ) ^ (k - 1) := pow_nonneg hd_pos.le _
-    have hαB_pow_le : (α * (B : ℝ)) ^ (k - 3) ≤ (2 * L) ^ k :=
-      (pow_le_pow_left₀ (mul_nonneg hα_pos.le hB_pos.le) hαB_le_two_L (k - 3)).trans
-        (pow_le_pow_right₀ h2L_ge1 (by omega))
-    rw [div_le_iff₀ (pow_pos h2L_pos k)]
+    have hαB_pow_le : (α * (B : ℝ)) ^ (k - 3) ≤ (2 * L) ^ (k - 3) :=
+      pow_le_pow_left₀ (mul_nonneg hα_pos.le hB_pos.le) hαB_le_two_L (k - 3)
+    rw [div_le_iff₀ (pow_pos h2L_pos _)]
     have h1 : δ * (#X : ℝ) * (#Y : ℝ) * (d : ℝ) ^ (k - 1) ≤
         (#C₀ : ℝ) * ((#X : ℝ) * (#Y : ℝ)) := by
       have hcomm : δ * (#X : ℝ) * (#Y : ℝ) * (d : ℝ) ^ (k - 1) =
@@ -734,7 +770,7 @@ theorem exists_dense_interedges_of_cyclesThrough_ge {V : Type*} [Fintype V] [Dec
         _ = (B : ℝ) ^ (k - 3) * (#(G.interedges X Y) : ℝ) * (P_t * (#X : ℝ) * (#Y : ℝ)) := by
             ring
     have h3 : (B : ℝ) ^ (k - 3) * (#(G.interedges X Y) : ℝ) * (P_t * (#X : ℝ) * (#Y : ℝ)) ≤
-        (#(G.interedges X Y) : ℝ) * (2 * L) ^ k * (d : ℝ) ^ (k - 1) := by
+        (#(G.interedges X Y) : ℝ) * (2 * L) ^ (k - 3) * (d : ℝ) ^ (k - 1) := by
       have h3a : (B : ℝ) ^ (k - 3) * (#(G.interedges X Y) : ℝ) * (P_t * (#X : ℝ) * (#Y : ℝ)) ≤
           (B : ℝ) ^ (k - 3) * (#(G.interedges X Y) : ℝ) * (α ^ (k - 3) * (d : ℝ) ^ (k - 1)) :=
         mul_le_mul_of_nonneg_left hPXY_le
@@ -744,12 +780,85 @@ theorem exists_dense_interedges_of_cyclesThrough_ge {V : Type*} [Fintype V] [Dec
           (#(G.interedges X Y) : ℝ) * ((α * (B : ℝ)) ^ (k - 3) * (d : ℝ) ^ (k - 1)) := by
         rw [mul_pow]; ring
       have h3c : (#(G.interedges X Y) : ℝ) * ((α * (B : ℝ)) ^ (k - 3) * (d : ℝ) ^ (k - 1)) ≤
-          (#(G.interedges X Y) : ℝ) * ((2 * L) ^ k * (d : ℝ) ^ (k - 1)) :=
+          (#(G.interedges X Y) : ℝ) * ((2 * L) ^ (k - 3) * (d : ℝ) ^ (k - 1)) :=
         mul_le_mul_of_nonneg_left
           (mul_le_mul_of_nonneg_right hαB_pow_le hd_pow_nonneg) (Nat.cast_nonneg _)
       exact (h3a.trans_eq h3b).trans (h3c.trans_eq (by ring))
     exact le_of_mul_le_mul_right ((h1.trans h2).trans h3) (pow_pos hd_pos _)
   exact ⟨X, Y, hX_ge, hY_ge, hinter_dense⟩
+
+/-- If a vertex `v₀` of a finite graph `G` of maximum degree at most `d ≥ 2` belongs to at least
+`δ * d ^ (k - 1)` unoriented `k`-cycles (`3 ≤ k`, `0 < δ`), then there exist vertex subsets
+`X, Y ⊆ V` of size at least `δ * d / (log₂ d) ^ (k - 3)` spanning at least
+`δ * #X * #Y / (2 * log₂ d) ^ k` ordered pairs in `G.interedges X Y`. -/
+theorem exists_dense_interedges_of_cyclesThrough_ge {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] {d k : ℕ} {δ : ℝ} {v₀ : V}
+    (hd : 2 ≤ d) (hdeg : ∀ v : V, G.degree v ≤ d) (hk : 3 ≤ k) (hδ : 0 < δ)
+    (hcyc : δ * (d : ℝ) ^ (k - 1) ≤ (#(cyclesThrough G k v₀) : ℝ)) :
+    ∃ X Y : Finset V,
+      δ * (d : ℝ) / (Real.logb 2 (d : ℝ)) ^ (k - 3) ≤ (#X : ℝ) ∧
+      δ * (d : ℝ) / (Real.logb 2 (d : ℝ)) ^ (k - 3) ≤ (#Y : ℝ) ∧
+      δ * (#X : ℝ) * (#Y : ℝ) / (2 * Real.logb 2 (d : ℝ)) ^ k ≤ (#(G.interedges X Y) : ℝ) := by
+  obtain ⟨X, Y, hX, hY, hinter⟩ :=
+    exists_dense_interedges_strong G hd hdeg hk hδ hcyc
+  have hd_ge2 : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hL_ge1 : 1 ≤ Real.logb 2 (d : ℝ) := by
+    have h1 : (1 : ℝ) = Real.logb 2 2 := (Real.logb_self_eq_one (by norm_num)).symm
+    rw [h1]
+    exact Real.logb_le_logb_of_le (by norm_num) (by norm_num) hd_ge2
+  have h2L_ge1 : 1 ≤ 2 * Real.logb 2 (d : ℝ) := by linarith
+  have hpow : (2 * Real.logb 2 (d : ℝ)) ^ (k - 3) ≤ (2 * Real.logb 2 (d : ℝ)) ^ k :=
+    pow_le_pow_right₀ h2L_ge1 (by omega)
+  have hinter' : δ * (#X : ℝ) * (#Y : ℝ) / (2 * Real.logb 2 (d : ℝ)) ^ k ≤
+      δ * (#X : ℝ) * (#Y : ℝ) / (2 * Real.logb 2 (d : ℝ)) ^ (k - 3) :=
+    div_le_div_of_nonneg_left (by positivity) (pow_pos (by linarith) _) hpow
+  exact ⟨X, Y, hX, hY, hinter'.trans hinter⟩
+
+/-- **Lemma 1** (`arXiv:2407.03121v1`, lines 263–302, literal unordered-edge form): if a vertex
+`v₀` of a finite graph `G` of maximum degree at most `d ≥ 2` belongs to at least
+`δ * d ^ (k - 1)` unoriented `k`-cycles (`3 ≤ k`, `0 < δ`), then there exist vertex subsets
+`X, Y ⊆ V` of size at least `δ * d / (log₂ d) ^ (k - 3)` such that the number of unordered
+edges `{x, y} ∈ G.edgeFinset` with `x ∈ X` and `y ∈ Y` is at least
+`δ * #X * #Y / (2 * log₂ d) ^ k`. -/
+theorem exists_dense_edgeFinset_of_cyclesThrough_ge {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] {d k : ℕ} {δ : ℝ} {v₀ : V}
+    (hd : 2 ≤ d) (hdeg : ∀ v : V, G.degree v ≤ d) (hk : 3 ≤ k) (hδ : 0 < δ)
+    (hcyc : δ * (d : ℝ) ^ (k - 1) ≤ (#(cyclesThrough G k v₀) : ℝ)) :
+    ∃ X Y : Finset V,
+      δ * (d : ℝ) / (Real.logb 2 (d : ℝ)) ^ (k - 3) ≤ (#X : ℝ) ∧
+      δ * (d : ℝ) / (Real.logb 2 (d : ℝ)) ^ (k - 3) ≤ (#Y : ℝ) ∧
+      δ * (#X : ℝ) * (#Y : ℝ) / (2 * Real.logb 2 (d : ℝ)) ^ k ≤
+        (#(G.edgeFinset.filter fun e ↦ ∃ x ∈ X, ∃ y ∈ Y, e = s(x, y)) : ℝ) := by
+  obtain ⟨X, Y, hX, hY, hinter⟩ :=
+    exists_dense_interedges_strong G hd hdeg hk hδ hcyc
+  have hd_ge2 : (2 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hd
+  have hL_ge1 : 1 ≤ Real.logb 2 (d : ℝ) := by
+    have h1 : (1 : ℝ) = Real.logb 2 2 := (Real.logb_self_eq_one (by norm_num)).symm
+    rw [h1]
+    exact Real.logb_le_logb_of_le (by norm_num) (by norm_num) hd_ge2
+  have h2L_ge2 : 2 ≤ 2 * Real.logb 2 (d : ℝ) := by linarith
+  have h2L_pos : 0 < 2 * Real.logb 2 (d : ℝ) := by linarith
+  have hpow3 : (2 : ℝ) ≤ (2 * Real.logb 2 (d : ℝ)) ^ 3 := by
+    have h8 : (2 : ℝ) ≤ (2 : ℝ) ^ 3 := by norm_num
+    exact h8.trans (pow_le_pow_left₀ (by norm_num) h2L_ge2 3)
+  have hpow_le : 2 * (2 * Real.logb 2 (d : ℝ)) ^ (k - 3) ≤ (2 * Real.logb 2 (d : ℝ)) ^ k := by
+    calc 2 * (2 * Real.logb 2 (d : ℝ)) ^ (k - 3)
+        ≤ (2 * Real.logb 2 (d : ℝ)) ^ 3 * (2 * Real.logb 2 (d : ℝ)) ^ (k - 3) :=
+          mul_le_mul_of_nonneg_right hpow3 (pow_nonneg h2L_pos.le _)
+      _ = (2 * Real.logb 2 (d : ℝ)) ^ (3 + (k - 3)) := (pow_add _ _ _).symm
+      _ = (2 * Real.logb 2 (d : ℝ)) ^ k := by rw [show 3 + (k - 3) = k by omega]
+  have hcard : (#(G.interedges X Y) : ℝ) ≤
+      2 * (#(G.edgeFinset.filter fun e ↦ ∃ x ∈ X, ∃ y ∈ Y, e = s(x, y)) : ℝ) := by
+    exact_mod_cast card_interedges_le_two_mul_card_edgeFinset_filter G X Y
+  have hdiv : δ * (#X : ℝ) * (#Y : ℝ) / (2 * Real.logb 2 (d : ℝ)) ^ k ≤
+      (#(G.interedges X Y) : ℝ) / 2 := by
+    have h1 : δ * (#X : ℝ) * (#Y : ℝ) / (2 * Real.logb 2 (d : ℝ)) ^ k ≤
+        δ * (#X : ℝ) * (#Y : ℝ) / (2 * (2 * Real.logb 2 (d : ℝ)) ^ (k - 3)) :=
+      div_le_div_of_nonneg_left (by positivity) (by positivity) hpow_le
+    have h2 : δ * (#X : ℝ) * (#Y : ℝ) / (2 * (2 * Real.logb 2 (d : ℝ)) ^ (k - 3)) =
+        (δ * (#X : ℝ) * (#Y : ℝ) / (2 * Real.logb 2 (d : ℝ)) ^ (k - 3)) / 2 := by ring
+    linarith
+  exact ⟨X, Y, hX, hY, hdiv.trans (by linarith)⟩
 
 end CycleBucketing
 

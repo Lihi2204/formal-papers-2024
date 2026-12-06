@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleksandr Maslyuchenko, Ziemowit Wójcicki,
    "Takagi-van der Waerden functions in metric spaces and its Lipschitz derivatives",
-   arXiv:2406.05684, https://arxiv.org/abs/2406.05684. Original paper copyright (c) 2024 the
+   arXiv:2406.05684v2, https://arxiv.org/abs/2406.05684v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 /-!
 # Takagi–van der Waerden Functions in Metric Spaces
 
-Formalization of Sections 4 and 5 of Maslyuchenko and Wójcicki (`arXiv:2406.05684`), defining
+Formalization of Sections 4 and 5 of Maslyuchenko and Wójcicki (`arXiv:2406.05684v2`), defining
 `ε`-separated, maximal `ε`-separated, and `ε`-dense sets in metric spaces, constructing nested
 sequences of maximal `a⁻ⁿ`-separated sets via Zorn's lemma, defining Takagi–van der Waerden (TW)
 functions and monotonic TW functions of type `(a, b)`, establishing their continuity, boundedness,
@@ -73,15 +73,18 @@ variable {X : Type*} [MetricSpace X]
 
 /-- A subset `S ⊆ X` is `ε`-separated if any two distinct points `x, y ∈ S` satisfy
 `ε ≤ dist x y`. -/
+@[nolint defsWithUnderscore]
 def IsEpsilonSeparated (ε : ℝ) (S : Set X) : Prop :=
   ∀ x ∈ S, ∀ y ∈ S, x ≠ y → ε ≤ dist x y
 
 /-- A subset `S ⊆ X` is maximal `ε`-separated if it is `ε`-separated and equals every
 `ε`-separated superset `T ⊇ S`. -/
+@[nolint defsWithUnderscore]
 def IsMaximalEpsilonSeparated (ε : ℝ) (S : Set X) : Prop :=
   IsEpsilonSeparated ε S ∧ ∀ T : Set X, IsEpsilonSeparated ε T → S ⊆ T → S = T
 
 /-- A subset `S ⊆ X` is `ε`-dense if every point `x ∈ X` has some `s ∈ S` with `dist x s < ε`. -/
+@[nolint defsWithUnderscore]
 def IsEpsilonDense (ε : ℝ) (S : Set X) : Prop :=
   ∀ x : X, ∃ s ∈ S, dist x s < ε
 
@@ -218,6 +221,7 @@ theorem lipschitzWith_one_infDist (S : Set X) :
 /-! ### Takagi–van der Waerden functions and standard examples (Definition 5) -/
 
 /-- The `n`-th summand `b^n · d(x, S_n)` of a Takagi–van der Waerden series. -/
+@[nolint defsWithUnderscore]
 def twTerm (b : ℝ) (S : ℕ → Set X) (n : ℕ) (x : X) : ℝ :=
   b ^ n * Metric.infDist x (S n)
 
@@ -231,6 +235,7 @@ theorem twTerm_apply (b : ℝ) (S : ℕ → Set X) (n : ℕ) (x : X) :
   unfold twTerm; rfl
 
 /-- The `n`-th partial sum `s_n(x) = ∑_{k=0}^{n-1} b^k · d(x, S_k)`. -/
+@[nolint defsWithUnderscore]
 def twPartialSum (b : ℝ) (S : ℕ → Set X) (n : ℕ) (x : X) : ℝ :=
   ∑ k ∈ Finset.range n, twTerm b S k x
 
@@ -248,6 +253,7 @@ theorem twPartialSum_zero (b : ℝ) (S : ℕ → Set X) (x : X) :
   simp
 
 /-- The `n`-th remainder `r_n(x) = ∑_{k=n}^∞ b^k · d(x, S_k)`. -/
+@[nolint defsWithUnderscore]
 def twRemainder (b : ℝ) (S : ℕ → Set X) (n : ℕ) (x : X) : ℝ :=
   ∑' k : ℕ, twTerm b S (n + k) x
 
@@ -267,6 +273,7 @@ theorem twRemainder_zero (b : ℝ) (S : ℕ → Set X) (x : X) :
 /-- Definition 5 (part 1): `f : X → ℝ` is a Takagi–van der Waerden (TW) function of type `(a, b)`
 if there exists a sequence `(S_n)_{n ≥ 0}` of maximal `a⁻ⁿ`-separated sets such that
 `f(x) = ∑_{n=0}^∞ b^n · d(x, S_n)` for all `x ∈ X`. -/
+@[nolint defsWithUnderscore]
 def IsTWFunction (a b : ℝ) (f : X → ℝ) : Prop :=
   ∃ S : ℕ → Set X, (∀ n : ℕ, IsMaximalEpsilonSeparated (1 / a ^ n) (S n)) ∧
     ∀ x : X, f x = ∑' n : ℕ, twTerm b S n x
@@ -285,6 +292,7 @@ theorem isTWFunction_iff {a b : ℝ} {f : X → ℝ} :
 /-- Definition 5 (part 2): `f : X → ℝ` is a TW-function of monotonic type `(a, b)` if the
 witnessing sequence `(S_n)_{n ≥ 0}` of maximal `a⁻ⁿ`-separated sets satisfies `S_n ⊆ S_{n+1}` for
 all `n`. -/
+@[nolint defsWithUnderscore]
 def IsMonotoneTWFunction (a b : ℝ) (f : X → ℝ) : Prop :=
   ∃ S : ℕ → Set X, Monotone S ∧ (∀ n : ℕ, IsMaximalEpsilonSeparated (1 / a ^ n) (S n)) ∧
     ∀ x : X, f x = ∑' n : ℕ, twTerm b S n x
@@ -307,6 +315,7 @@ theorem IsMonotoneTWFunction.isTWFunction {a b : ℝ} {f : X → ℝ} (hf : IsMo
   exact ⟨S, hS, heq⟩
 
 /-- The standard grid `a⁻ⁿℤ` in `ℝ`. -/
+@[nolint defsWithUnderscore]
 def standardTWSeq (a : ℝ) (n : ℕ) : Set ℝ :=
   Set.range (fun k : ℤ ↦ (k : ℝ) / a ^ n)
 
@@ -368,6 +377,7 @@ theorem monotone_standardTWSeq_natCast {a : ℕ} (ha : 1 ≤ a) :
   rw [hpow, mul_div_mul_right _ _ (pow_ne_zero _ ha0)]
 
 /-- The standard Takagi–van der Waerden function on `ℝ` built from the grids `a⁻ⁿℤ`. -/
+@[nolint defsWithUnderscore]
 def standardTWFunction (a b : ℝ) (x : ℝ) : ℝ :=
   ∑' n : ℕ, twTerm b (standardTWSeq a) n x
 

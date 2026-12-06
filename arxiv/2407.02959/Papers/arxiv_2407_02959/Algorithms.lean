@@ -11,17 +11,17 @@ module
 -/
 
 public import Papers.arxiv_2407_02959.Model
-public import PaperLib.Optimization.Combinatorial.Greedy
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Local Search, Heuristic Separation, Preprocessing, Genetic Algorithm, and Benchmark Prizes
+# Local Search, Heuristic Separation, Preprocessing, and Benchmark Prizes
 
-This module formalizes the algorithmic enhancements and heuristic methods for the orienteering
-interdiction game (`OIG`) from Sections 2.3, 3, and 4.1 of Eduardo Álvarez-Miranda, Markus Sinnl,
-and Kübra Tanınmış (`arXiv:2407.02959`):
+This module formalizes the algorithmic enhancements for the orienteering interdiction game (`OIG`)
+from Sections 2.3 and 4.1 of Eduardo Álvarez-Miranda, Markus Sinnl, and Kübra Tanınmış
+(`arXiv:2407.02959`), with the Section 3 genetic algorithm in
+`Papers.arxiv_2407_02959.GeneticAlgorithm`:
 
 - **Simple-cycle local-search primitives**: `exists_two_neighbors_in_cycle`, `shortcutVertex`,
   `insertVertex`, `twoOptSwap`, and `exists_twoOptDecomp`.
@@ -31,31 +31,26 @@ and Kübra Tanınmış (`arXiv:2407.02959`):
 - **Follower preprocessing (Algorithm 2 — original and repaired)**: `alg2WSet`,
   `PreprocOriginalSpec`, `PreprocRepairedSpec`, `preprocRepairedSpec_iff_exists_binarySelectors`,
   `exists_isOptimalSEP_preprocRepaired`, and `exists_isOptimalSEP_zero_of_no_threeCycle`.
-- **Genetic algorithm (Algorithm 3)**: `estimateObjective`, `onePointCrossover`, `mutateFlip`,
-  `repairLeader`, `kTournamentSelect`, `greedyLeader`, `gaStep`, `geneticAlgorithm`, and
-  `geneticAlgorithm_bilevel_feasible_and_upper_bound`.
 - **Section 4.1 instance and prize generators**: `unitPrize`, `fstRandomPrize`, and
   `tsplibOIGInstance`.
 
 ## Source correspondence
 
-Corresponds to Section 2.3 (Algorithms `FindHeuristicFolSoln` and `FollowerPreprocessing`),
-Section 3 (Algorithm `GeneticAlgorithm` and operators `EstimateObjective`, `Greedy`,
-`K-Tournament`, `Crossover`, `Mutation`, `Repair`), and Section 4.1 (unit and FST pseudorandom
-prize models and TSPLIB instance parameters) of `IOG.tex`.
+Corresponds to Section 2.3 (Algorithms `FindHeuristicFolSoln` and `FollowerPreprocessing`) and
+Section 4.1 (unit and FST pseudorandom prize models and TSPLIB instance parameters) of `IOG.tex`.
 
 ## Formalization Notes
 
-Algorithm `FindHeuristicFolSoln` in `IOG.tex` (`arXiv:2407.02959`)
-uses the raw sum of prizes $\sum_{i \in V_{c'}} p_i$ rather than $\sum_{i \in V_{c'}} p_i(1 -
-\bar{z}_i)$ when initializing $\pi'$; `findHeuristicFolSoln` uses `tourProfit` while
-`findHeuristicFolSolnRaw` preserves the literal raw prize check for contrasting witnesses.
-Algorithm `FollowerPreprocessing` omits the depot (`i = \rho_f`) and 3-cycle (`\sum_v y_v \le 3`)
-exceptions and writes $x_i \le 0$ for $y_i \le 0$; `PreprocRepairedSpec` states the repaired
-disjunction and `exists_isOptimalSEP_preprocRepaired` proves its soundness.
+Algorithm `FindHeuristicFolSoln` in `IOG.tex` (`arXiv:2407.02959`) uses the raw sum of prizes
+$\sum_{i \in V_{c'}} p_i$ rather than $\sum_{i \in V_{c'}} p_i(1 - \bar{z}_i)$ when initializing
+$\pi'$; `findHeuristicFolSoln` uses `tourProfit` while `findHeuristicFolSolnRaw` preserves the
+literal raw prize check for contrasting witnesses. Algorithm `FollowerPreprocessing` omits the depot
+(`i = \rho_f`) and 3-cycle (`\sum_v y_v \le 3`) exceptions and writes $x_i \le 0$ for $y_i \le 0$;
+`PreprocRepairedSpec` states the repaired disjunction and `exists_isOptimalSEP_preprocRepaired`
+proves its soundness.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_02959
 
@@ -241,9 +236,9 @@ theorem notMem_edges_chord_of_four_le {V : Type*}
 
 /-- Shortcut vertex `i` out of a simple cycle `γ` of length at least `4` along its two neighbors
 `a ≠ b` (`s(a, i), s(i, b) ∈ γ.edges`), replacing `s(a, i)` and `s(i, b)` by `s(a, b)`. -/
-noncomputable def shortcutVertex {V : Type*} (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V))
-    (h4 : 4 ≤ γ.length) (i a b : V) (hab : a ≠ b)
-    (hai : s(a, i) ∈ γ.edges) (hib : s(i, b) ∈ γ.edges) :
+@[expose] noncomputable def shortcutVertex {V : Type*}
+    (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) (h4 : 4 ≤ γ.length) (i a b : V)
+    (hab : a ≠ b) (hai : s(a, i) ∈ γ.edges) (hib : s(i, b) ∈ γ.edges) :
     SimpleGraph.SimpleCycle (⊤ : SimpleGraph V) :=
   let s' : Finset (Sym2 V) := by
     classical exact insert s(a, b) ((γ.edges.erase s(a, i)).erase s(i, b))
@@ -407,9 +402,9 @@ theorem tourProfit_shortcutVertex_of_eq_one {V : Type*} [Fintype V] (inst : OIGI
 
 /-- Insert a non-visited vertex `w ∉ tourVertSet γ` along edge `s(a, b) ∈ γ.edges`, replacing
 `s(a, b)` with `s(a, w)` and `s(w, b)`. -/
-noncomputable def insertVertex {V : Type*} (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V))
-    {a b : V} (hab : s(a, b) ∈ γ.edges) (w : V) (hw : w ∉ tourVertSet γ) :
-    SimpleGraph.SimpleCycle (⊤ : SimpleGraph V) :=
+@[expose] noncomputable def insertVertex {V : Type*}
+    (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) {a b : V} (hab : s(a, b) ∈ γ.edges)
+    (w : V) (hw : w ∉ tourVertSet γ) : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V) :=
   let s' : Finset (Sym2 V) := by
     classical exact insert s(a, w) (insert s(w, b) (γ.edges.erase s(a, b)))
   ⟨s', by
@@ -520,12 +515,12 @@ theorem tourProfit_insertVertex {V : Type*} [Fintype V] (inst : OIGInstance V) (
     inst.tourProfit z (insertVertex γ hab w hw) =
       inst.tourProfit z γ + inst.prize w * (1 - z w) := by
   classical
-  rw [OIGInstance.tourProfit_def, OIGInstance.tourProfit_def, tourVertSet_insertVertex,
+  rw [inst.tourProfit_def, inst.tourProfit_def, tourVertSet_insertVertex,
     Finset.sum_insert hw, add_comm]
 
 /-- `2-Opt` swap on a closed cycle walk decomposed as `u₁ → v₁ →*(p) u₂ → v₂ →*(q) u₁`:
 replaces edges `s(u₁, v₁)` and `s(u₂, v₂)` by `s(u₁, u₂)` and `s(v₁, v₂)` and reverses `p`. -/
-def twoOptSwap {V : Type*} {u₁ v₁ u₂ v₂ : V}
+@[expose] def twoOptSwap {V : Type*} {u₁ v₁ u₂ v₂ : V}
     (h1 : (⊤ : SimpleGraph V).Adj u₁ v₁) (p : (⊤ : SimpleGraph V).Walk v₁ u₂)
     (h2 : (⊤ : SimpleGraph V).Adj u₂ v₂) (q : (⊤ : SimpleGraph V).Walk v₂ u₁)
     (hc : (SimpleGraph.Walk.cons h1 (p.append (SimpleGraph.Walk.cons h2 q))).IsCycle) :
@@ -649,7 +644,7 @@ theorem tourProfit_twoOptSwap {V : Type*} [Fintype V] (inst : OIGInstance V) (z 
       inst.tourProfit z (SimpleGraph.SimpleCycle.ofWalk
         (SimpleGraph.Walk.cons h1 (p.append (SimpleGraph.Walk.cons h2 q))) hc) := by
   classical
-  rw [OIGInstance.tourProfit_def, OIGInstance.tourProfit_def, tourVertSet_twoOptSwap]
+  rw [inst.tourProfit_def, inst.tourProfit_def, tourVertSet_twoOptSwap]
 
 private lemma exists_append_cons_of_mem_edges {V : Type*} {G : SimpleGraph V} {x y : V}
     (r : G.Walk x y) {e : Sym2 V} (he : e ∈ r.edges) :
@@ -707,7 +702,7 @@ inductive FolImprovementOp (V : Type*)
 `zBar i = 1`, `4 ≤ γ.length`, `i ∈ tourVertSet γ`, and shortcutting `i` along its two cycle
 neighbors `a ≠ b` does not increase tour length, return `shortcutVertex`; else leave `γ` unchanged.
 -/
-noncomputable def heuristicRepairStep {V : Type*} [Fintype V] (inst : OIGInstance V)
+@[expose] noncomputable def heuristicRepairStep {V : Type*} [Fintype V] (inst : OIGInstance V)
     (zBar : V → ℝ) (i : V) (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :
     SimpleGraph.SimpleCycle (⊤ : SimpleGraph V) := by
   classical
@@ -751,7 +746,7 @@ theorem heuristicRepairStep_tourDist_le {V : Type*} [Fintype V] (inst : OIGInsta
   · exact le_rfl
 
 /-- Iterated shortcut repair pass over a candidate vertex sequence `order`. -/
-noncomputable def heuristicRepairTour {V : Type*} [Fintype V] (inst : OIGInstance V)
+@[expose] noncomputable def heuristicRepairTour {V : Type*} [Fintype V] (inst : OIGInstance V)
     (zBar : V → ℝ) (order : List V) (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :
     SimpleGraph.SimpleCycle (⊤ : SimpleGraph V) :=
   order.foldl (fun c i ↦ heuristicRepairStep inst zBar i c) γ
@@ -783,11 +778,10 @@ theorem heuristicRepairTour_tourDist_le {V : Type*} [Fintype V] (inst : OIGInsta
       (heuristicRepairStep_tourDist_le inst zBar i γ)
 
 /-- Apply one concrete `FolImprovementOp` to a tour `γ`, preserving `FeasibleTour`. -/
-noncomputable def applyFolOp {V : Type*} [Fintype V] (inst : OIGInstance V) (zBar : V → ℝ)
-    (op : FolImprovementOp V) (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :
+@[expose] noncomputable def applyFolOp {V : Type*} [Fintype V] (inst : OIGInstance V)
+    (zBar : V → ℝ) (op : FolImprovementOp V) (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :
     SimpleGraph.SimpleCycle (⊤ : SimpleGraph V) := by
-  classical
-  exact match op with
+  classical exact match op with
   | .shortcut i => heuristicRepairStep inst zBar i γ
   | .twoOpt u₁ v₁ u₂ v₂ =>
     if h : ∃ (h1 : (⊤ : SimpleGraph V).Adj u₁ v₁) (p : (⊤ : SimpleGraph V).Walk v₁ u₂)
@@ -825,7 +819,7 @@ theorem applyFolOp_feasibleTour {V : Type*} [Fintype V] (inst : OIGInstance V) (
     · exact hγ
     · exact hγ
 
-private lemma foldl_applyFolOp_feasibleTour {V : Type*} [Fintype V] (inst : OIGInstance V)
+lemma foldl_applyFolOp_feasibleTour {V : Type*} [Fintype V] (inst : OIGInstance V)
     (zBar : V → ℝ) (ops : List (FolImprovementOp V))
     {γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)} (hγ : inst.FeasibleTour γ) :
     inst.FeasibleTour (ops.foldl (fun c op ↦ applyFolOp inst zBar op c) γ) := by
@@ -835,8 +829,8 @@ private lemma foldl_applyFolOp_feasibleTour {V : Type*} [Fintype V] (inst : OIGI
 
 /-- Bounded local-search improvement `while` loop (`π'' < π' ≤ tBar`) of `FindHeuristicFolSoln`.
 -/
-noncomputable def runImproveWhile {V : Type*} [Fintype V] (inst : OIGInstance V) (zBar : V → ℝ)
-    (obj : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V) → ℝ) (tBar : ℝ)
+@[expose] noncomputable def runImproveWhile {V : Type*} [Fintype V] (inst : OIGInstance V)
+    (zBar : V → ℝ) (obj : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V) → ℝ) (tBar : ℝ)
     (c : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) (πPrev : ℝ) :
     List (List (FolImprovementOp V)) → SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)
   | [] => c
@@ -862,7 +856,7 @@ theorem runImproveWhile_feasibleTour {V : Type*} [Fintype V] (inst : OIGInstance
 /-- Repaired `FindHeuristicFolSoln`: searches `pool`, applies shortcut repair
 `heuristicRepairTour` and local-search improvement rounds `rounds` using the true follower
 profit `inst.tourProfit zBar`, and returns a feasible follower tour with profit `> tBar`. -/
-noncomputable def findHeuristicFolSoln {V : Type*} [Fintype V] (inst : OIGInstance V)
+@[expose] noncomputable def findHeuristicFolSoln {V : Type*} [Fintype V] (inst : OIGInstance V)
     (tBar : ℝ) (zBar : V → ℝ) (pool : List (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)))
     (repairOrder : List V) (rounds : List (List (FolImprovementOp V))) :
     Option (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :=
@@ -873,13 +867,13 @@ noncomputable def findHeuristicFolSoln {V : Type*} [Fintype V] (inst : OIGInstan
 
 /-- Raw follower tour prize sum $\sum_{i \in V_\gamma} p_i$ (ignoring interdiction), matching the
 unmasked prize initialization of `FindHeuristicFolSoln`. -/
-noncomputable def rawTourPrize {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) : ℝ := by
+@[expose] noncomputable def rawTourPrize {V : Type*} [Fintype V]
+    (inst : OIGInstance V) (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) : ℝ := by
   classical exact ∑ i ∈ tourVertSet γ, inst.prize i
 
 /-- Literal `FindHeuristicFolSoln` using the unmasked raw prize sum `rawTourPrize inst` in place
 of `inst.tourProfit zBar`. -/
-noncomputable def findHeuristicFolSolnRaw {V : Type*} [Fintype V] (inst : OIGInstance V)
+@[expose] noncomputable def findHeuristicFolSolnRaw {V : Type*} [Fintype V] (inst : OIGInstance V)
     (tBar : ℝ) (zBar : V → ℝ) (pool : List (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)))
     (repairOrder : List V) (rounds : List (List (FolImprovementOp V))) :
     Option (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :=
@@ -946,8 +940,8 @@ section AlgorithmTwo
 
 /-- Candidate shortcut-improving neighbor pairs `W_i = {(a, b) | a ≠ b, a ≠ i, b ≠ i,
 d_{ai} + d_{ib} < d_{ab}}` for an interdicted vertex `i` in `FollowerPreprocessing`. -/
-noncomputable def alg2WSet {V : Type*} [Fintype V] (inst : OIGInstance V) (i : V) :
-    Finset (V × V) := by
+@[expose] noncomputable def alg2WSet {V : Type*} [Fintype V]
+    (inst : OIGInstance V) (i : V) : Finset (V × V) := by
   classical
   exact (Finset.univ : Finset (V × V)).filter fun p ↦
     p.1 ≠ p.2 ∧ p.1 ≠ i ∧ p.2 ≠ i ∧
@@ -960,17 +954,17 @@ lemma alg2WSet_def {V : Type*} [Fintype V] (inst : OIGInstance V) (i : V) :
         p.1 ≠ p.2 ∧ p.1 ≠ i ∧ p.2 ≠ i ∧
           inst.dist s(p.1, i) + inst.dist s(i, p.2) < inst.dist s(p.1, p.2) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma mem_alg2WSet_iff {V : Type*} [Fintype V] (inst : OIGInstance V) (i : V) (p : V × V) :
     p ∈ alg2WSet inst i ↔ p.1 ≠ p.2 ∧ p.1 ≠ i ∧ p.2 ≠ i ∧
       inst.dist s(p.1, i) + inst.dist s(i, p.2) < inst.dist s(p.1, p.2) := by
-  classical simp [alg2WSet_def]
+  classical simp [alg2WSet_def inst i]
 
 /-- Literal `FollowerPreprocessing` disjunction specification (interpreting the fixed-vertex bound
 $x_i \le 0$ as $y_i \le 0$ per the text): omits both the depot exemption (`i ≠ inst.depot`) and
 the 3-cycle exception (`∑ v, y v ≤ 3`). -/
-def PreprocOriginalSpec {V : Type*} [Fintype V] (inst : OIGInstance V) (zBar : V → ℝ)
-    (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
+@[expose] def PreprocOriginalSpec {V : Type*} [Fintype V]
+    (inst : OIGInstance V) (zBar : V → ℝ) (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
   ∀ i : V, zBar i = 1 → (alg2WSet inst i = ∅ → y i ≤ 0) ∧
     (alg2WSet inst i ≠ ∅ → y i = 0 ∨ ∃ p ∈ alg2WSet inst i, 2 ≤ x s(p.1, i) + x s(i, p.2))
 
@@ -980,19 +974,20 @@ lemma preprocOriginalSpec_def {V : Type*} [Fintype V] (inst : OIGInstance V) (zB
         (alg2WSet inst i ≠ ∅ →
           y i = 0 ∨ ∃ p ∈ alg2WSet inst i, 2 ≤ x s(p.1, i) + x s(i, p.2))) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma preprocOriginalSpec_iff {V : Type*} [Fintype V] (inst : OIGInstance V) (zBar : V → ℝ)
     (x : Sym2 V → ℝ) (y : V → ℝ) : PreprocOriginalSpec inst zBar x y ↔
       ∀ i : V, zBar i = 1 → (alg2WSet inst i = ∅ → y i ≤ 0) ∧
         (alg2WSet inst i ≠ ∅ →
-          y i = 0 ∨ ∃ p ∈ alg2WSet inst i, 2 ≤ x s(p.1, i) + x s(i, p.2)) := Iff.rfl
+          y i = 0 ∨ ∃ p ∈ alg2WSet inst i, 2 ≤ x s(p.1, i) + x s(i, p.2)) :=
+  Iff.of_eq (preprocOriginalSpec_def inst zBar x y)
 
 /-- Repaired `FollowerPreprocessing` disjunction specification: for every non-depot vertex
 `i ≠ inst.depot` with `zBar i = 1`, either `y i = 0` (`i` is unvisited), or the tour is a
 3-cycle (`∑ v, y v ≤ 3`, so shortcutting `i` cannot produce a valid simple cycle), or `i` lies
 between a strictly distance-improving pair `p ∈ alg2WSet inst i`. -/
-def PreprocRepairedSpec {V : Type*} [Fintype V] (inst : OIGInstance V) (zBar : V → ℝ)
-    (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
+@[expose] def PreprocRepairedSpec {V : Type*} [Fintype V]
+    (inst : OIGInstance V) (zBar : V → ℝ) (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
   ∀ i : V, i ≠ inst.depot → zBar i = 1 →
     y i = 0 ∨ (∑ v : V, y v ≤ 3) ∨ ∃ p ∈ alg2WSet inst i, x s(p.1, i) = 1 ∧ x s(i, p.2) = 1
 
@@ -1001,11 +996,12 @@ lemma preprocRepairedSpec_def {V : Type*} [Fintype V] (inst : OIGInstance V) (zB
       (∀ i : V, i ≠ inst.depot → zBar i = 1 → y i = 0 ∨ (∑ v : V, y v ≤ 3) ∨
         ∃ p ∈ alg2WSet inst i, x s(p.1, i) = 1 ∧ x s(i, p.2) = 1) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma preprocRepairedSpec_iff {V : Type*} [Fintype V] (inst : OIGInstance V) (zBar : V → ℝ)
     (x : Sym2 V → ℝ) (y : V → ℝ) : PreprocRepairedSpec inst zBar x y ↔
       ∀ i : V, i ≠ inst.depot → zBar i = 1 → y i = 0 ∨ (∑ v : V, y v ≤ 3) ∨
-        ∃ p ∈ alg2WSet inst i, x s(p.1, i) = 1 ∧ x s(i, p.2) = 1 := Iff.rfl
+        ∃ p ∈ alg2WSet inst i, x s(p.1, i) = 1 ∧ x s(i, p.2) = 1 :=
+  Iff.of_eq (preprocRepairedSpec_def inst zBar x y)
 
 /-- MILP binary-selector linearization equivalence for `PreprocRepairedSpec`: for binary `(x, y)`,
 `PreprocRepairedSpec` holds iff for each non-depot vertex `i` with `zBar i = 1`, binary selector
@@ -1123,366 +1119,34 @@ theorem exists_isOptimalSEP_zero_of_no_threeCycle {V : Type*} [Fintype V] (inst 
 
 end AlgorithmTwo
 
-/-! ### Genetic algorithm and objective estimation (Section 3, Algorithm 3) -/
-
-section AlgorithmThree
-
-/-- Local-search improvement pipeline used inside `EstimateObjective`: runs each round of
-`FolImprovementOp` without a target threshold cutoff. -/
-noncomputable def improveTourForEstimate {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (z : V → ℝ) (rounds : List (List (FolImprovementOp V)))
-    (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :
-    SimpleGraph.SimpleCycle (⊤ : SimpleGraph V) :=
-  rounds.foldl (fun c ops ↦ ops.foldl (fun c' op ↦ applyFolOp inst z op c') c) γ
-
-theorem improveTourForEstimate_feasibleTour {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (z : V → ℝ) (rounds : List (List (FolImprovementOp V)))
-    {γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)} (hγ : inst.FeasibleTour γ) :
-    inst.FeasibleTour (improveTourForEstimate inst z rounds γ) := by
-  induction rounds generalizing γ with
-  | nil => exact hγ
-  | cons ops _ ih => exact ih (foldl_applyFolOp_feasibleTour inst z ops hγ)
-
-/-- Heuristic objective estimator `EstimateObjective`: repairs and locally improves each tour in
-`pool` under interdiction vector `z` and returns the maximum collected profit (floored at `0` on an
-empty pool). -/
-noncomputable def estimateObjective {V : Type*} [Fintype V] (inst : OIGInstance V) (z : V → ℝ)
-    (pool : List (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V))) (repairOrder : List V)
-    (rounds : List (List (FolImprovementOp V))) : ℝ :=
-  (pool.map fun c ↦ inst.tourProfit z
-    (improveTourForEstimate inst z rounds (heuristicRepairTour inst z repairOrder c))).foldl
-      max 0
-
-private lemma foldl_max_le {α : Type*} (l : List α) (f : α → ℝ) (acc B : ℝ) (hacc : acc ≤ B)
-    (hf : ∀ a ∈ l, f a ≤ B) : (l.map f).foldl max acc ≤ B := by
-  induction l generalizing acc with
-  | nil => exact hacc
-  | cons a _ ih =>
-    exact ih (max acc (f a)) (max_le hacc (hf a (List.mem_cons_self ..)))
-      fun x hx ↦ hf x (List.mem_cons_of_mem _ hx)
-
-/-- `estimateObjective` over any pool of feasible tours never exceeds the exact follower value
-`inst.valueFn z`. -/
-theorem estimateObjective_le_valueFn {V : Type*} [Fintype V] (inst : OIGInstance V)
-    {z : V → ℝ} (hz : ∀ v, z v ≤ 1)
-    {pool : List (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V))}
-    (hpool : ∀ c ∈ pool, inst.FeasibleTour c) (repairOrder : List V)
-    (rounds : List (List (FolImprovementOp V))) :
-    estimateObjective inst z pool repairOrder rounds ≤ inst.valueFn z := by
-  refine foldl_max_le pool _ 0 (inst.valueFn z) (inst.valueFn_nonneg_of_le_one hz) fun c hc ↦ ?_
-  exact inst.tourProfit_le_valueFn (improveTourForEstimate_feasibleTour inst z rounds
-    (heuristicRepairTour_feasibleTour inst z repairOrder (hpool c hc)))
-
-/-- One-point crossover operator `Crossover(parent₁, parent₂)` along ordering `σ` at cutoff
-`cut`. -/
-def onePointCrossover {V : Type*} [Fintype V] (σ : Fin (Fintype.card V) ≃ V) (cut : ℕ)
-    (z₁ z₂ : V → ℝ) (v : V) : ℝ := if (σ.symm v).val < cut then z₁ v else z₂ v
-
-theorem isBinaryVec_onePointCrossover {V : Type*} [Fintype V] (σ : Fin (Fintype.card V) ≃ V)
-    (cut : ℕ) {z₁ z₂ : V → ℝ} (hz₁ : Optimization.IsBinaryVec z₁)
-    (hz₂ : Optimization.IsBinaryVec z₂) :
-    Optimization.IsBinaryVec (onePointCrossover σ cut z₁ z₂) := fun v ↦ by
-  dsimp only [onePointCrossover]; split_ifs <;> [exact hz₁ v; exact hz₂ v]
-
-/-- Bit-flip mutation operator `Mutation(z)` flipping entries in `flipSet`. -/
-def mutateFlip {V : Type*} [DecidableEq V] (flipSet : Finset V) (z : V → ℝ) (v : V) : ℝ :=
-  if v ∈ flipSet then 1 - z v else z v
-
-theorem isBinaryVec_mutateFlip {V : Type*} [DecidableEq V] (flipSet : Finset V) {z : V → ℝ}
-    (hz : Optimization.IsBinaryVec z) :
-    Optimization.IsBinaryVec (mutateFlip flipSet z) := fun v ↦ by
-  dsimp only [mutateFlip]; split_ifs
-  · rcases hz v with h0 | h1
-    · exact Or.inr (by linarith)
-    · exact Or.inl (by linarith)
-  · exact hz v
-
-/-- Single bit-clearing step of the `Repair` operator when the interdiction budget is exceeded. -/
-noncomputable def repairStep {V : Type*} [Fintype V] (inst : OIGInstance V) (z : V → ℝ) (v : V) :
-    V → ℝ := by
-  classical exact if inst.leaderBudget < ∑ u : V, z u then Function.update z v 0 else z
-
-/-- Leader budget-repair operator `Repair(z)` of `GeneticAlgorithm`: resets `1`-bits along
-`dropOrder` (and remaining vertices along `σ`) until `∑ v, z v ≤ inst.leaderBudget`. -/
-noncomputable def repairLeader {V : Type*} [Fintype V] (inst : OIGInstance V) (dropOrder : List V)
-    (σ : Fin (Fintype.card V) ≃ V) (z : V → ℝ) : V → ℝ :=
-  (dropOrder ++ List.ofFn σ).foldl (repairStep inst) z
-
-private lemma isBinaryVec_repairStep {V : Type*} [Fintype V] (inst : OIGInstance V) {z : V → ℝ}
-    (hz : Optimization.IsBinaryVec z) (v : V) :
-    Optimization.IsBinaryVec (repairStep inst z v) := by
-  classical
-  intro u; dsimp only [repairStep]; split_ifs
-  · by_cases huv : u = v
-    · left; simp [huv]
-    · rw [Function.update_of_ne huv]; exact hz u
-  · exact hz u
-
-private lemma isBinaryVec_foldl_repairStep {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (l : List V) {z : V → ℝ} (hz : Optimization.IsBinaryVec z) :
-    Optimization.IsBinaryVec (l.foldl (repairStep inst) z) := by
-  induction l generalizing z with
-  | nil => exact hz
-  | cons a _ ih => exact ih (isBinaryVec_repairStep inst hz a)
-
-private lemma foldl_repairStep_eq_self {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (l : List V) (z : V → ℝ) (hle : ∑ u : V, z u ≤ inst.leaderBudget) :
-    l.foldl (repairStep inst) z = z := by
-  induction l with
-  | nil => rfl
-  | cons _ _ ih =>
-    classical
-    simpa [repairStep, not_lt.mpr hle] using ih
-
-private lemma foldl_repairStep_eq_zero_of_eq_zero {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (l : List V) (z : V → ℝ) {x : V} (hx : z x = 0) :
-    l.foldl (repairStep inst) z x = 0 := by
-  induction l generalizing z with
-  | nil => exact hx
-  | cons a _ ih =>
-    refine ih _ ?_
-    classical
-    dsimp only [repairStep]; split_ifs
-    · by_cases hxa : x = a <;> simp [Function.update, hxa, hx]
-    · exact hx
-
-private lemma foldl_repairStep_eq_zero_of_mem {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (l : List V) (z : V → ℝ) (hlt : inst.leaderBudget < ∑ u : V, l.foldl (repairStep inst) z u)
-    {v : V} (hv : v ∈ l) : l.foldl (repairStep inst) z v = 0 := by
-  induction l generalizing z with
-  | nil => cases hv
-  | cons a rest ih =>
-    by_cases hle : ∑ u : V, z u ≤ inst.leaderBudget
-    · rw [foldl_repairStep_eq_self inst (a :: rest) z hle] at hlt; linarith
-    · rcases List.mem_cons.mp hv with rfl | hv_rest
-      · refine foldl_repairStep_eq_zero_of_eq_zero inst rest _ ?_
-        classical
-        simp [repairStep, not_le.mp hle]
-      · exact ih _ hlt hv_rest
-
-theorem repairLeader_leaderFeasible {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (dropOrder : List V) (σ : Fin (Fintype.card V) ≃ V) {z : V → ℝ}
-    (hz : Optimization.IsBinaryVec z) :
-    inst.LeaderFeasible (repairLeader inst dropOrder σ z) := by
-  refine ⟨isBinaryVec_foldl_repairStep inst _ hz, ?_⟩
-  by_contra hlt
-  have hlt' : inst.leaderBudget < ∑ u : V, repairLeader inst dropOrder σ z u := not_le.mp hlt
-  have hall0 : ∀ v : V, repairLeader inst dropOrder σ z v = 0 := fun v ↦
-    foldl_repairStep_eq_zero_of_mem inst _ z hlt'
-      (List.mem_append_right _ (List.mem_ofFn.mpr ⟨σ.symm v, σ.apply_symm_apply v⟩))
-  linarith [inst.leaderBudget_nonneg, show ∑ u : V, repairLeader inst dropOrder σ z u = 0 from
-    Finset.sum_eq_zero fun u _ ↦ hall0 u]
-
-/-- `K`-way tournament selection over candidate leader vectors: picks an individual with
-smallest objective estimate `eval` (falling back to `default` if the tournament list is empty). -/
-noncomputable def kTournamentSelect {V : Type*} (eval : (V → ℝ) → ℝ) (default : V → ℝ) :
-    List (V → ℝ) → V → ℝ
-  | [] => default
-  | z₀ :: rest => rest.foldl (fun best z ↦ if eval z < eval best then z else best) z₀
-
-theorem kTournamentSelect_leaderFeasible {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (eval : (V → ℝ) → ℝ) {default : V → ℝ} (hdef : inst.LeaderFeasible default)
-    {cands : List (V → ℝ)} (hcands : ∀ z ∈ cands, inst.LeaderFeasible z) :
-    inst.LeaderFeasible (kTournamentSelect eval default cands) := by
-  cases cands with
-  | nil => exact hdef
-  | cons z₀ rest =>
-    dsimp only [kTournamentSelect]
-    have hfold : ∀ (l : List (V → ℝ)) (acc : V → ℝ),
-        inst.LeaderFeasible acc → (∀ z ∈ l, inst.LeaderFeasible z) →
-        inst.LeaderFeasible
-          (l.foldl (fun best z ↦ if eval z < eval best then z else best) acc) := by
-      intro l; induction l with
-      | nil => intro acc hacc _; exact hacc
-      | cons a l ih =>
-        intro acc hacc hl; refine ih _ ?_ (fun z hz ↦ hl z (List.mem_cons_of_mem _ hz))
-        dsimp only; split_ifs <;> [exact hl a (List.mem_cons_self ..); exact hacc]
-    exact hfold rest z₀ (hcands z₀ (List.mem_cons_self ..))
-      fun z hz ↦ hcands z (List.mem_cons_of_mem _ hz)
-
-/-- Greedy leader initializer `Greedy()` of `GeneticAlgorithm` using `chainPrefix` along vertex
-permutation `σ : Fin (Fintype.card V) ≃ V` (ordered by decreasing marginal gain). -/
-noncomputable def greedyLeader {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (σ : Fin (Fintype.card V) ≃ V) : V → ℝ :=
-  leaderSetInd (chainPrefix σ
-    ⟨min ⌊inst.leaderBudget⌋₊ (Fintype.card V), Nat.lt_succ_of_le (min_le_right _ _)⟩)
-
-theorem greedyLeader_leaderFeasible {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (σ : Fin (Fintype.card V) ≃ V) : inst.LeaderFeasible (greedyLeader inst σ) := by
-  refine (inst.leaderFeasible_leaderSetInd_iff _).mpr
-    ((inst.mem_leaderFeasibleSubsets_iff _).mpr ?_)
-  rw [card_chainPrefix]
-  exact (Nat.cast_le.mpr (min_le_left _ _)).trans (Nat.floor_le inst.leaderBudget_nonneg)
-
-/-- Parameters for one steady-state iteration of `GeneticAlgorithm`: two tournament index lists,
-crossover permutation and cutoff, mutation flip set, and repair order. -/
-structure GAStepSpec (V : Type*) [Fintype V] where
-  /-- Population indices sampled for the first `K`-way tournament. -/
-  tourn1 : List ℕ
-  /-- Population indices sampled for the second `K`-way tournament. -/
-  tourn2 : List ℕ
-  /-- Vertex ordering used by one-point crossover and exhaustive repair fallback. -/
-  perm : Fin (Fintype.card V) ≃ V
-  /-- One-point crossover cutoff index. -/
-  cut : ℕ
-  /-- Vertex subset whose interdiction bits are flipped by mutation. -/
-  flipSet : Finset V
-  /-- Priority order in which `1`-bits are dropped during budget repair. -/
-  dropOrder : List V
-
-/-- Steady-state state of `GeneticAlgorithm`: current population `pop` and best incumbent
-`(bestZ, bestEst)`. -/
-structure GAState (V : Type*) where
-  /-- Current population of leader interdiction vectors. -/
-  pop : List (V → ℝ)
-  /-- Best leader interdiction vector found so far. -/
-  bestZ : V → ℝ
-  /-- Estimated follower profit of `bestZ`. -/
-  bestEst : ℝ
-
-private lemma mem_of_mem_eraseIdx {α : Type*} {l : List α} {n : ℕ} {a : α}
-    (h : a ∈ l.eraseIdx n) : a ∈ l := by
-  induction l generalizing n with
-  | nil => simp at h
-  | cons _ _ ih =>
-    cases n with
-    | zero => exact List.mem_cons_of_mem _ (by simpa using h)
-    | succ n =>
-      rcases List.mem_cons.mp (by simpa using h) with rfl | h'
-      · exact List.mem_cons_self ..
-      · exact List.mem_cons_of_mem _ (ih h')
-
-/-- Single steady-state iteration of `GeneticAlgorithm`. -/
-noncomputable def gaStep {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (pool : List (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V))) (repairOrder : List V)
-    (rounds : List (List (FolImprovementOp V))) (pMax : ℕ) (st : GAState V)
-    (step : GAStepSpec V) : GAState V := by
-  classical
-  let eval : (V → ℝ) → ℝ := fun z ↦ estimateObjective inst z pool repairOrder rounds
-  let p₁ := kTournamentSelect eval st.bestZ (step.tourn1.filterMap (st.pop[·]?))
-  let p₂ := kTournamentSelect eval st.bestZ (step.tourn2.filterMap (st.pop[·]?))
-  let zChild := repairLeader inst step.dropOrder step.perm
-    (mutateFlip step.flipSet (onePointCrossover step.perm step.cut p₁ p₂))
-  let estChild := eval zChild; let estBest := eval st.bestZ
-  let worstIdx : ℕ := match st.pop with
-    | [] => 0
-    | x :: xs => ((xs.zipIdx 1).foldl
-        (fun best (p : (V → ℝ) × ℕ) ↦ if eval best.1 < eval p.1 then p else best) (x, 0)).2
-  let popNext :=
-    if st.pop.length < pMax then zChild :: st.pop else zChild :: st.pop.eraseIdx worstIdx
-  exact if estChild < estBest then ⟨popNext, zChild, estChild⟩ else ⟨popNext, st.bestZ, estBest⟩
-
-private lemma gaStep_leaderFeasible {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (pool : List (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V))) (repairOrder : List V)
-    (rounds : List (List (FolImprovementOp V))) (pMax : ℕ) {st : GAState V}
-    (hst_pop : ∀ z ∈ st.pop, inst.LeaderFeasible z) (hst_best : inst.LeaderFeasible st.bestZ)
-    (step : GAStepSpec V) :
-    (∀ z ∈ (gaStep inst pool repairOrder rounds pMax st step).pop, inst.LeaderFeasible z) ∧
-      inst.LeaderFeasible (gaStep inst pool repairOrder rounds pMax st step).bestZ := by
-  classical
-  let eval : (V → ℝ) → ℝ := fun z ↦ estimateObjective inst z pool repairOrder rounds
-  have hfm : ∀ l : List ℕ, ∀ z ∈ l.filterMap (st.pop[·]?), inst.LeaderFeasible z := by
-    intro l z hz; obtain ⟨i, _, hi⟩ := List.mem_filterMap.mp hz
-    exact hst_pop z (List.mem_of_getElem? hi)
-  have hp₁ := kTournamentSelect_leaderFeasible inst eval hst_best (hfm step.tourn1)
-  have hp₂ := kTournamentSelect_leaderFeasible inst eval hst_best (hfm step.tourn2)
-  have hchild : inst.LeaderFeasible (repairLeader inst step.dropOrder step.perm
-      (mutateFlip step.flipSet (onePointCrossover step.perm step.cut
-        (kTournamentSelect eval st.bestZ (step.tourn1.filterMap (st.pop[·]?)))
-        (kTournamentSelect eval st.bestZ (step.tourn2.filterMap (st.pop[·]?)))))) :=
-    repairLeader_leaderFeasible inst step.dropOrder step.perm
-      (isBinaryVec_mutateFlip step.flipSet
-        (isBinaryVec_onePointCrossover step.perm step.cut hp₁.1 hp₂.1))
-  dsimp only [gaStep]
-  split_ifs <;>
-  · refine ⟨fun z hz ↦ ?_, by assumption⟩
-    rcases List.mem_cons.mp hz with rfl | hmem
-    · exact hchild
-    · first | exact hst_pop z hmem | exact hst_pop z (mem_of_mem_eraseIdx hmem)
-
-/-- Full `GeneticAlgorithm` procedure: runs steady-state iterations `steps` from initial
-population `initPop` and fallback incumbent `initBest`, re-evaluates all individuals, and returns
-the fittest incumbent `zBest` together with its `EstimateObjective` value. -/
-noncomputable def geneticAlgorithm {V : Type*} [Fintype V] (inst : OIGInstance V)
-    (pool : List (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V))) (repairOrder : List V)
-    (rounds : List (List (FolImprovementOp V))) (pMax : ℕ) (initPop : List (V → ℝ))
-    (initBest : V → ℝ) (steps : List (GAStepSpec V)) : (V → ℝ) × ℝ :=
-  let eval : (V → ℝ) → ℝ := fun z ↦ estimateObjective inst z pool repairOrder rounds
-  let finalSt := steps.foldl (gaStep inst pool repairOrder rounds pMax)
-    ⟨initPop, initBest, eval initBest⟩
-  let zBest := kTournamentSelect eval finalSt.bestZ finalSt.pop
-  (zBest, eval zBest)
-
-/-- Bilevel soundness and bounding theorem for `GeneticAlgorithm`: the returned leader vector
-`zBest` is `LeaderFeasible`, provides a valid upper bound `inst.optValOIGB ≤ inst.valueFn zBest`,
-and its estimated value `estVal` satisfies `estVal ≤ inst.valueFn zBest`. -/
-theorem geneticAlgorithm_bilevel_feasible_and_upper_bound {V : Type*} [Fintype V]
-    (inst : OIGInstance V) {pool : List (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V))}
-    (hpool : ∀ c ∈ pool, inst.FeasibleTour c) (repairOrder : List V)
-    (rounds : List (List (FolImprovementOp V))) (pMax : ℕ) {initPop : List (V → ℝ)}
-    (hpop : ∀ z ∈ initPop, inst.LeaderFeasible z) {initBest : V → ℝ}
-    (hinit : inst.LeaderFeasible initBest) (steps : List (GAStepSpec V)) :
-    let res := geneticAlgorithm inst pool repairOrder rounds pMax initPop initBest steps
-    inst.LeaderFeasible res.1 ∧ inst.optValOIGB ≤ inst.valueFn res.1 ∧
-      res.2 ≤ inst.valueFn res.1 := by
-  let eval : (V → ℝ) → ℝ := fun z ↦ estimateObjective inst z pool repairOrder rounds
-  have hinv : ∀ (l : List (GAStepSpec V)) (st : GAState V),
-      (∀ z ∈ st.pop, inst.LeaderFeasible z) → inst.LeaderFeasible st.bestZ →
-      (∀ z ∈ (l.foldl (gaStep inst pool repairOrder rounds pMax) st).pop,
-        inst.LeaderFeasible z) ∧
-      inst.LeaderFeasible (l.foldl (gaStep inst pool repairOrder rounds pMax) st).bestZ := by
-    intro l; induction l with
-    | nil => intro st h1 h2; exact ⟨h1, h2⟩
-    | cons s _ ih =>
-      intro st h1 h2; have hs := gaStep_leaderFeasible inst pool repairOrder rounds pMax h1 h2 s
-      exact ih _ hs.1 hs.2
-  have hfin := hinv steps ⟨initPop, initBest, eval initBest⟩ hpop hinit
-  have hzBest : inst.LeaderFeasible
-      (geneticAlgorithm inst pool repairOrder rounds pMax initPop initBest steps).1 :=
-    kTournamentSelect_leaderFeasible inst eval hfin.2 hfin.1
-  refine ⟨hzBest, inst.optValOIGB_le_valueFn hzBest,
-    estimateObjective_le_valueFn inst (fun v ↦ (hzBest.1 v).le_one) hpool repairOrder rounds⟩
-
-end AlgorithmThree
-
 /-! ### Section 4.1 benchmark prize models and TSPLIB instance constructor -/
-
 section SectionFourOnePrizes
-
 /-- Unit benchmark prize assignment `p_i = 1` (denoted `u`). -/
-def unitPrize {V : Type*} : V → ℝ := fun _ ↦ 1
-
+@[expose] def unitPrize {V : Type*} : V → ℝ := fun _ ↦ 1
 lemma unitPrize_pos {V : Type*} (v : V) : 0 < (unitPrize : V → ℝ) v := one_pos
-
-/-- Fischetti--Salazar-González--Toth pseudorandom prize formula `p_i = 1 + (7141 * i + 73) % 100`
-(denoted `r`). -/
-def fstRandomPrize {n : ℕ} (i : Fin n) : ℝ := 1 + (((7141 * i.val + 73) % 100 : ℕ) : ℝ)
-
+/-- FST pseudorandom prize formula `p_i = 1 + (7141 * i + 73) % 100` (denoted `r`). -/
+@[expose] def fstRandomPrize {n : ℕ} (i : Fin n) : ℝ := 1 + (((7141 * i.val + 73) % 100 : ℕ) : ℝ)
 theorem fstRandomPrize_pos {n : ℕ} (i : Fin n) : 0 < fstRandomPrize i := by
   dsimp only [fstRandomPrize]; positivity
-
 theorem fstRandomPrize_mem_Icc {n : ℕ} (i : Fin n) :
     fstRandomPrize i ∈ Set.Icc (1 : ℝ) 100 := by
-  dsimp only [fstRandomPrize]
-  have hmod : (((7141 * i.val + 73) % 100 : ℕ) : ℝ) ≤ 99 := by
+  dsimp only [fstRandomPrize]; have hmod : (((7141 * i.val + 73) % 100 : ℕ) : ℝ) ≤ 99 := by
     exact_mod_cast Nat.le_pred_of_lt (Nat.mod_lt _ (by decide))
   exact ⟨by linarith [Nat.cast_nonneg (α := ℝ) ((7141 * i.val + 73) % 100)], by linarith⟩
 
 /-- Construct an `OIGInstance (Fin n)` from TSPLIB parameters: depot vertex, prize function,
 edge distances, optimal TSP tour length `tspOptLen` (setting `distBudget := 0.5 * tspOptLen`), and
 leader interdiction budget `leaderBudget` (e.g. `5` or `8`). -/
-noncomputable def tsplibOIGInstance {n : ℕ} (depot : Fin n) (prize : Fin n → ℝ)
-    (hprize : ∀ v, 0 < prize v) (dist : Sym2 (Fin n) → ℝ)
+@[expose] noncomputable def tsplibOIGInstance {n : ℕ} (depot : Fin n)
+    (prize : Fin n → ℝ) (hprize : ∀ v, 0 < prize v) (dist : Sym2 (Fin n) → ℝ)
     (tspOptLen : ℝ) (leaderBudget : ℝ) (hQ : 0 ≤ leaderBudget) : OIGInstance (Fin n) :=
   ⟨depot, prize, dist, leaderBudget, (1 / 2 : ℝ) * tspOptLen, hprize, hQ⟩
 
-@[simp]
-lemma tsplibOIGInstance_distBudget {n : ℕ} (depot : Fin n) (prize : Fin n → ℝ)
+@[simp] lemma tsplibOIGInstance_distBudget {n : ℕ} (depot : Fin n) (prize : Fin n → ℝ)
     (hprize : ∀ v, 0 < prize v) (dist : Sym2 (Fin n) → ℝ)
     (tspOptLen : ℝ) (leaderBudget : ℝ) (hQ : 0 ≤ leaderBudget) :
     (tsplibOIGInstance depot prize hprize dist tspOptLen leaderBudget hQ).distBudget =
       (1 / 2 : ℝ) * tspOptLen := rfl
-
 end SectionFourOnePrizes
 
 end Papers.arxiv_2407_02959

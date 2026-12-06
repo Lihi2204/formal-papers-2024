@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,6 +11,8 @@ module
 
 public import Papers.arxiv_2412_12457.RegularizedData
 public import Papers.arxiv_2412_12457.UniformBounds
+
+import Papers.arxiv_2412_12457.FractionalLeibniz
 
 /-!
 # Higher-Regularity Bona–Smith Estimate
@@ -23,7 +25,7 @@ $\|u_{n, \delta}(t)\|_{H^{s + l}_{qp}} \le C(N, s, l, \alpha, B, T)\, \delta^l \
 
 ## Source correspondence
 
-Formalizes Section 3.3 (Proposition `\label{refinedbound}`, lines 911–968) of `arXiv:2412.12457v1`
+Formalizes Section 3.3 (Proposition 19, lines 911–968) of `arXiv:2412.12457v1`
 (2024-12-16).
 
 ## Formalization Notes
@@ -44,7 +46,7 @@ section RefinedBoundedness
 
 variable {N : ℕ}
 
-/-- Grönwall growth rate in Proposition `\label{refinedbound}` for $H^{s + l}_{qp}$ ($l \ge 0$). -/
+/-- Grönwall growth rate in Proposition 19 for $H^{s + l}_{qp}$ ($l \ge 0$). -/
 def refinedBoundRate (N : ℕ) (s l : ℝ) (α : Fin N → ℝ) (B : ℝ) : ℝ :=
   (2 * fracLeibnizConst N (s + l) (s - 1) + (1 / 2 : ℝ) * sobolevConst N (s - 1)) *
     freqNorm α * B * (2 : ℝ) ^ ((s + l) / 2)
@@ -63,7 +65,7 @@ lemma refinedBoundRate_nonneg {N : ℕ} {s l : ℝ} {α : Fin N → ℝ} {B : �
   have h2 : 0 ≤ (2 : ℝ) ^ ((s + l) / 2) := Real.rpow_nonneg zero_le_two _
   positivity
 
-/-- Uniform prefactor in Proposition `\label{refinedbound}`:
+/-- Uniform prefactor in Proposition 19:
 $\|u_{n,\delta}(t)\|_{H^{s+l}_{qp}} \le C(N, s, l, \alpha, B, T)\, \delta^l \|u_0\|_{H^s_{qp}}$. -/
 def refinedBoundConst (N : ℕ) (s l : ℝ) (α : Fin N → ℝ) (B T : ℝ) : ℝ :=
   (2 : ℝ) ^ ((s + l) / 2) *
@@ -305,7 +307,7 @@ private lemma inner_fracDerivL2_regBOVectorField_lift_le {s l : ℝ} (hs : (N : 
   rw [refinedBoundRate_def]
   ring
 
-/-- Proposition `\label{refinedbound}` (`L911–968`): if $s > N / 2 + 1$, $\delta \ge 1$, $l \ge 0$,
+/-- Proposition 19 (`L911–968`): if $s > N / 2 + 1$, $\delta \ge 1$, $l \ge 0$,
 and $u$ solves the regularized Benjamin–Ono equation on $[0, T]$ with regularized initial datum
 $(u_0)_\delta$ and uniform $H^s_{qp}$ bound $\|u(t)\|_{H^s_{qp}} \le B$, then $u$ lifts uniquely
 to a regularized solution $v \in C^1([0, T]; H^{s + l}_{qp})$ starting from $(u_0)_\delta$ such that

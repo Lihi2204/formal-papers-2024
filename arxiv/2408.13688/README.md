@@ -22,34 +22,35 @@ on random graphs and are outside the scope of mathematical formalization.
 
 | Module | Contents |
 | :--- | :--- |
-| [Defs.lean](Papers/arxiv_2408_13688/Defs.lean) | `WeightedDigraph`, bridges to `Cslib.Algorithms.Dijkstra` and `SimpleGraph`, multi-source center (Eq. 1), Jordan-center specialization, and multi-source centroid (Eq. 2) |
-| [Dijkstra.lean](Papers/arxiv_2408_13688/Dijkstra.lean) | Algorithm 1 (`dijkstra_algorithm_correct`), Floyd–Warshall baseline (`floydWarshall_baseline_correct`), extraction monotonicity, and `O(S (V + E) log V)` cost bound (Section 3) |
-| [ExecPrimitives.lean](Papers/arxiv_2408_13688/ExecPrimitives.lean) | Computable `Option ℕ` / `ℕ∞` arithmetic, single-source Dijkstra state (`SingleState`, `relaxSingle`), minimum-key extraction, and round-robin scheduling |
-| [MultiSourceCenter.lean](Papers/arxiv_2408_13688/MultiSourceCenter.lean) | Main Theorem (`early_termination_sound*`), Algorithm 2 (`centerAlgo_optimal`), Algorithm 3 (`centerStoppingAlgo_optimal`), immediate-stop variant (`centerStoppingFastAlgo_optimal`), and exploration-savings bounds |
-| [MultiSourceCentroid.lean](Papers/arxiv_2408_13688/MultiSourceCentroid.lean) | Exhaustive centroid search (`centroidAlgo_optimal`), Algorithm 4 (`centroidStoppingAlgo_sound`, `centroidStoppingAlgo_extractions_le`), and 6-vertex suboptimality counterexample (`centroidStoppingAlgo_suboptimal`) |
-| [MultiSourceAStar.lean](Papers/arxiv_2408_13688/MultiSourceAStar.lean) | Multi-source A* cost & max-distance heuristic (Eqs. 3–4), admissibility/consistency, exhaustive A* optimality (`astarCenterAlgo_optimal`), and 5-vertex early-stopping suboptimality counterexample (`astar_early_termination_suboptimal`) |
-| [Examples.lean](Papers/arxiv_2408_13688/Examples.lean) | Worked Examples 1–3 on the 8-vertex, 12-edge graph, Section 2.1 center-vs.-centroid cluster separation, and asymmetric directed joint non-vacuity witness |
+| [Defs.lean](Papers/arxiv_2408_13688/Defs.lean) | `WeightedDigraph n W` over general ordered commutative monoids `W`, `WithTop W` shortest-path distances, `DijkstraInv`, bridges to `Cslib.Algorithms.Dijkstra` and `SimpleGraph`, multi-source center (Eq. 1), Jordan-center specialization, and multi-source centroid (Eq. 2) |
+| [Dijkstra.lean](Papers/arxiv_2408_13688/Dijkstra.lean) | Algorithm 1 (`dijkstra_algorithm_correct`), Floyd–Warshall baseline (`floydWarshall_baseline_correct`), general-`W` extraction monotonicity (`inv_step_extract_mono`), and `O(S (V + E) log V)` cost bound (Section 3) |
+| [ExecPrimitives.lean](Papers/arxiv_2408_13688/ExecPrimitives.lean) | `Option W` / `WithTop W` extended-weight arithmetic (`toENat`, `optMin`, `optMax`, `optAdd`, `optLt`, `optFinSup`, `optFinSum`), single-source Dijkstra state (`SingleState`, `relaxSingle`), minimum-key extraction, and round-robin scheduling |
+| [MultiSourceCenter.lean](Papers/arxiv_2408_13688/MultiSourceCenter.lean) | Main Theorem (`early_termination_sound*`), Algorithm 2 (`centerAlgo_optimal`), Algorithm 3 (`centerStoppingAlgo_optimal`), immediate-stop variant (`centerStoppingFastAlgo_optimal`), and exploration-savings bounds over general nonnegative weights `W` |
+| [MultiSourceCentroid.lean](Papers/arxiv_2408_13688/MultiSourceCentroid.lean) | Exhaustive centroid search (`centroidAlgo_optimal`), Algorithm 4 (`centroidStoppingAlgo_sound`, `centroidStoppingAlgo_extractions_le`) over general nonnegative weights `W`, and 6-vertex suboptimality counterexample (`centroidStoppingAlgo_suboptimal`) |
+| [MultiSourceAStar.lean](Papers/arxiv_2408_13688/MultiSourceAStar.lean) | Multi-source A* cost & max-distance heuristic (Eqs. 3–4), admissibility/consistency, exhaustive A* optimality (`astarCenterAlgo_optimal`) over ordered cancellative monoids `W`, and 5-vertex early-stopping suboptimality counterexample (`astar_early_termination_suboptimal`) |
+| [Examples.lean](Papers/arxiv_2408_13688/Examples.lean) | Worked Examples 1–3 on the 8-vertex, 12-edge graph, Section 2.1 center-vs.-centroid cluster separation, asymmetric directed joint non-vacuity witness, and real-weighted (`ℝ`) Euclidean A* witness |
 
 ## Source-to-Lean Mapping
 
-All declarations live inside `namespace Papers.arxiv_2408_13688` and are re-exported by
-[Papers/arxiv_2408_13688.lean](Papers/arxiv_2408_13688/).
+All declarations live inside `namespace Papers.arxiv_2408_13688` across the leaf modules in
+[Papers/arxiv_2408_13688/](Papers/arxiv_2408_13688/).
 
 | Source item (`main.tex`) | Lean declaration(s) | Summary |
 | :--- | :--- | :--- |
 | Section 2.1 & Section 4.1, Eq. (1) (`main.tex:132, 172-174`) | `WeightedDigraph.sourceEccent`, `sourceRadius`, `sourceCenter`, `sourceCenter_ofSimpleGraph_univ` | Multi-source center minimizing $\max_{s \in S} d(s, v)$; equals `SimpleGraph.center` when $S = V$ |
 | Section 2.1 & Section 4.2, Eq. (2) (`main.tex:132, 350-352`) | `WeightedDigraph.sourceDistSum`, `minSourceDistSum`, `sourceCentroid`, `center_ne_centroid_cluster` | Multi-source centroid minimizing $\sum_{s \in S} d(s, v)$; cluster separation witness |
-| Section 2.2, Algorithm 1 (`main.tex:140-152`) | `dijkstra_algorithm_correct`, `inv_step_extract_mono` | Single-source Dijkstra correctness (recalled from `CslibFrontier`) and extraction monotonicity |
+| Section 2.2, Algorithm 1 (`main.tex:140-152`) | `dijkstra_algorithm_correct`, `inv_step_extract_mono` | Single-source Dijkstra correctness (recalled from `CslibFrontier`) and extraction monotonicity for general weights `W` |
 | Section 3 (`main.tex:160-162`) | `floydWarshall_baseline_correct`, `multiSource_dijkstra_correct`, `multiSource_dijkstra_logLinear_cost` | Floyd–Warshall baseline and $O(S(V+E)\log V)$ multi-source binary-heap cost bound |
-| Section 4.1, Algorithm 2 (`main.tex:180-192`) | `centerAlgo`, `centerAlgo_optimal`, `centerAlgo_distEst_eq` | Exhaustive alternating multi-source Dijkstra finds the exact center |
+| Section 4.1, Algorithm 2 (`main.tex:180-192`) | `centerAlgo`, `centerAlgo_optimal`, `centerAlgo_distEst_eq` | Exhaustive alternating multi-source Dijkstra finds the exact center over arbitrary nonnegative `W` |
 | Section 4.1, Example 1 (`main.tex:267-342`) | `exampleGraph`, `exampleGraph_exact_dists`, `exampleGraph_radius_and_center`, `example1_center_exhaustive` | Exact verification of distances, unique center `Node 4` (radius `4`), and `16` extractions |
-| Section 5.1, Theorem (`main.tex:366-372`) | `early_termination_sound`, `early_termination_sound_sourceEccent`, `early_termination_sound_general` | Soundness of early termination for both `ℕ∞`-weighted digraphs and arbitrary ordered codomains |
-| Section 5.1, Algorithm 3 (`main.tex:378-390`) | `centerStoppingAlgo`, `centerStoppingAlgo_optimal`, `centerStoppingFastAlgo_optimal`, `centerStoppingAlgo_totalExtractions_le` | Exact optimality and unconditional exploration-savings bound for early-terminating center search |
+| Section 5.1, Theorem (`main.tex:366-372`) | `early_termination_sound`, `early_termination_sound_sourceEccent`, `early_termination_sound_general` | Soundness of early termination for general nonnegative ordered-monoid weights and arbitrary `[LinearOrder R] [OrderBot R]` codomains |
+| Section 5.1, Algorithm 3 (`main.tex:378-390`) | `centerStoppingAlgo`, `centerStoppingAlgo_optimal`, `centerStoppingFastAlgo_optimal`, `centerStoppingAlgo_totalExtractions_le` | Exact optimality and unconditional exploration-savings bound for early-terminating center search over arbitrary nonnegative `W` |
 | Section 5.1, Example 2 (`main.tex:397-426`) | `example2_center_early_stopping` | Returns `Node 4` (`minimax = 4`) with `9 < 16` extractions (`7 < 16` immediate-stop) |
-| Section 5.2, Algorithm 4 (`main.tex:436-449`) | `centroidAlgo_optimal`, `centroidStoppingAlgo`, `centroidStoppingAlgo_sound`, `centroidStoppingAlgo_extractions_le` | Exhaustive centroid optimality; soundness and savings bound of Algorithm 4 |
+| Section 5.2, Algorithm 4 (`main.tex:436-449`) | `centroidAlgo_optimal`, `centroidStoppingAlgo`, `centroidStoppingAlgo_sound`, `centroidStoppingAlgo_extractions_le` | Exhaustive centroid optimality; soundness and savings bound of Algorithm 4 over arbitrary nonnegative `W` |
 | Section 5.2, Example 3 (`main.tex:452-492`) | `exampleGraph_minDistSum_and_centroid`, `example3_centroid_early_stopping` | Returns optimal centroid `Node 4` (`minsum = 8`) with `11/16` (`5/8` and `6/8`) extractions |
 | Section 5.2, Figure 9 (`main.tex:492`) | `centroidCounterexampleGraph`, `centroidStoppingAlgo_suboptimal` | 6-vertex undirected positive-weight graph where Algorithm 4 returns sum `13` instead of `11` |
-| Section 5.3, Eqs. (3)–(4) (`main.tex:499-505`) | `astarCost`, `maxSourceHeuristic`, `maxSourceHeuristic_admissible`, `maxSourceHeuristic_consistent`, `astarCenterAlgo_optimal`, `astar_early_termination_suboptimal` | Admissibility/consistency of max-distance heuristic, optimality of exhaustive A*, and 5-vertex counterexample proving A* + Algorithm 3 stopping is suboptimal |
+| Section 5.3, Eqs. (3)–(4) (`main.tex:499-508`) | `astarCost`, `maxSourceHeuristic`, `maxSourceHeuristic_admissible`, `maxSourceHeuristic_consistent`, `astarCenterAlgo_optimal`, `astar_early_termination_suboptimal` | Admissibility/consistency of max-distance heuristic, optimality of exhaustive A* over ordered cancellative monoids `W`, and 5-vertex counterexample proving A* + Algorithm 3 stopping is suboptimal |
+| Continuous positive weights & Euclidean A* (`main.tex:157, 167, 504`) | `realEuclideanGraph`, `realEuclideanEst`, `realEuclideanH`, `real_euclidean_multiSource_witness` | Non-integer real-weighted witness (`√2`, `5/2` in `ℝ`) with admissible/consistent Euclidean `maxSourceHeuristic` instantiating all four optimal search theorems on `ℝ` |
 
 ## Upstream Declarations Reused
 
@@ -60,7 +61,7 @@ All declarations live inside `namespace Papers.arxiv_2408_13688` and are re-expo
   - `Cslib.Algorithms.ShortestPaths.isShortestDistances_foldl_fwStep`
 - **`Mathlib`**:
   - `SimpleGraph.edist`, `SimpleGraph.eccent`, `SimpleGraph.radius`, `SimpleGraph.center`
-  - `ENat`, `Finset.sup`, `Finset.inf`, `Finset.sum`
+  - `WithTop`, `ENat`, `Finset.sup'`, `Finset.inf`, `Finset.sum`, `Real.sqrt`, `dist`
 
 ## Mathematical Conventions & Scope
 
@@ -70,11 +71,16 @@ All declarations live inside `namespace Papers.arxiv_2408_13688` and are re-expo
   2–4; on undirected (symmetric) graphs `WeightedDigraph.dist_symm` proves $d(s, v) = d(v, s)$, and
   on general directed graphs `WeightedDigraph.dist_reverse` proves $G^{\mathrm{rev}}.\mathrm{dist}(s, v) = G.\mathrm{dist}(v, s)$,
   giving exact equivalence between inward and outward formulations via edge reversal.
-- **Weight domain**: Algorithmic modules use nonnegative natural edge weights (`Option ℕ`, with
-  distances in `ℕ∞`), directly matching `Cslib.Algorithms.Dijkstra.Instance` and making all
-  algorithms computable. The Main Theorem is additionally proved in
-  `early_termination_sound_general` for any `[LinearOrder R] [OrderBot R]` codomain (covering
-  `ℝ≥0∞` and `WithTop ℚ≥0`).
+- **Weight domain**: `WeightedDigraph n W` and all multi-source center, centroid, and A*
+  algorithms and optimality/soundness theorems (`centerAlgo_optimal`, `centerStoppingAlgo_optimal`,
+  `centerStoppingFastAlgo_optimal`, `centroidAlgo_optimal`, `centroidStoppingAlgo_sound`,
+  `astarCenterAlgo_optimal`, `early_termination_sound*`) are formalized over arbitrary nonnegative
+  ordered commutative monoid weights `W` (and ordered cancellative commutative monoids `W` for A*),
+  covering `ℕ`, `ℚ≥0`, `ℝ≥0`, `ℚ`, and `ℝ` (`WithTop W` distances). They evaluate computably via
+  `decide` on concrete `ℕ` examples while also instantiating directly on `ℝ` with Euclidean
+  heuristics (`real_euclidean_multiSource_witness`). The `CslibFrontier` binary-heap cost bound
+  (`multiSource_dijkstra_logLinear_cost`) uses `ListInstance` over `ℕ` weights matching upstream
+  `Cslib.Algorithms.Lean.Dijkstra`.
 - **Empirical experiments**: Tables 1–4 in Sections 6–7 report measurements from C simulations on
   random graphs whose source code is not included in the arXiv submission and are therefore not
   formalized.
@@ -83,7 +89,7 @@ All declarations live inside `namespace Papers.arxiv_2408_13688` and are re-expo
 
 ```bash
 lake build
-lake exe axioms --module Papers.arxiv_2408_13688
+lake exe axioms --module Papers.arxiv_2408_13688.Examples
 lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2408_13688
+lake exe module-system
 ```

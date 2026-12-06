@@ -1,6 +1,6 @@
 # Local and Global Properties of Spaces of Minimal USCO Maps
 
-Lean 4 formalization of **Serhii Bardyla, Branislav Novotný, and Jaroslav Šupina**, *Local and global properties of spaces of minimal usco maps*, `arXiv:2408.07409` (DOI: `10.1016/j.jmaa.2025.129472`, *Journal of Mathematical Analysis and Applications*, 2025).
+Lean 4 formalization of **Serhii Bardyla, Branislav Novotný, and Jaroslav Šupina**, *Local and global properties of spaces of minimal usco maps*, `arXiv:2408.07409v1` (DOI: `10.1016/j.jmaa.2025.129472`, *Journal of Mathematical Analysis and Applications*, 2025).
 
 ## Formalization Notes
 
@@ -8,21 +8,21 @@ Lean 4 formalization of **Serhii Bardyla, Branislav Novotný, and Jaroslav Šupi
    In Section 2, the definition of a dense selection $f \colon A \to Y$ of a multifunction $F \colon X \to Y$ prints $f(x) \in F(X)$ instead of $f(x) \in F(x)$. In `Papers.arxiv_2408_07409.DenseSelection` (`IsDenseSelection`), we formalize the intended pointwise membership condition `∀ x : A, f x ∈ F x.1`.
 
 2. **Uniform vs. metric structure on $MU(X, Y)$ (`main.tex`, line 192)**:
-   In Section 2, the statement writes that $\phi \colon Y \to MU(X, Y)$ defined by $\phi(a) = c_a$ is an isometry. Under Definition `\label{def:tauuc}` (lines 155–161), $MU(X, Y)$ is equipped with the uniformity $\mathcal{U}_{uc}$ of uniform convergence on compact sets rather than a global metric (indeed, when $X$ is not hemicompact—for example an uncountable discrete space—$MU(X, \mathbb{R})$ is not metrizable, as shown by `metrizableSpace_minimalUscoSpace_tfae` in `Papers.arxiv_2408_07409.Metrizability`). In `Papers.arxiv_2408_07409.UniformSpaceMu`, we formalize `\label{trivial1}` via `isUniformEmbedding_constMinimalUsco`, `isClosedEmbedding_constMinimalUsco`, and exact pointwise/compact-supremum Hausdorff distance preservation `hausdorffDist_constMinimalUsco`.
+   In Section 2, the statement writes that $\phi \colon Y \to MU(X, Y)$ defined by $\phi(a) = c_a$ is an isometry. Under Definition 2.3 (lines 155–161), $MU(X, Y)$ is equipped with the uniformity $\mathcal{U}_{uc}$ of uniform convergence on compact sets rather than a global metric (indeed, when $X$ is not hemicompact—for example an uncountable discrete space—$MU(X, \mathbb{R})$ is not metrizable, as shown by `metrizableSpace_minimalUscoSpace_tfae` in `Papers.arxiv_2408_07409.Metrizability`). In `Papers.arxiv_2408_07409.UniformSpaceMu`, we formalize Lemma 2.7 via `isUniformEmbedding_constMinimalUsco`, `isClosedEmbedding_constMinimalUsco`, and exact pointwise/compact-supremum Hausdorff distance preservation `hausdorffDist_constMinimalUsco`.
 
 ## Source & Attribution
 
 - **Title**: *Local and global properties of spaces of minimal usco maps*
 - **Author(s)**: Serhii Bardyla, Branislav Novotný, Jaroslav Šupina
 - **Copyright**: Copyright © 2025 Serhii Bardyla, Branislav Novotný, Jaroslav Šupina (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2408.07409 (`arXiv:2408.07409`); DOI: https://doi.org/10.1016/j.jmaa.2025.129472; Journal of Mathematical Analysis and Applications (Rank #118)
+- **Source**: https://arxiv.org/abs/2408.07409 (`arXiv:2408.07409v1`); DOI: https://doi.org/10.1016/j.jmaa.2025.129472; *Journal of Mathematical Analysis and Applications*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all definitions, constructions, intermediate lemmas, propositions, theorems, and corollaries across Sections 2–4 of `arXiv:2408.07409` (`main.tex`). All results are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers all definitions, constructions, intermediate lemmas, propositions, theorems, and corollaries across Sections 2–4 of `arXiv:2408.07409v1` (`main.tex`). All results are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The spaces $MU(X, Y)$ (`MinimalUscoSpace X Y`) and $MC(X, Y)$ (`MinimalCuscoSpace X Y`) of minimal USCO and minimal cusco multifunctions from a locally compact Hausdorff space $X$ into a metric space $Y$ (respectively, a locally convex metric topological vector space $Y$ over $\mathbb{R}$ or $\mathbb{C}$) are modeled as subspaces of Mathlib's uniform convergence space `UniformOnFun X (NonemptyCompacts Y) {K : Set X | IsCompact K}` equipped with the Hausdorff uniformity $\mathcal{U}_{uc}$ and topology $\tau_{uc}$ of uniform convergence on compact subsets of $X$.
 
@@ -30,7 +30,6 @@ The spaces $MU(X, Y)$ (`MinimalUscoSpace X Y`) and $MC(X, Y)$ (`MinimalCuscoSpac
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers.arxiv_2408_07409` | Root export module importing all paper modules |
 | `Papers.arxiv_2408_07409.MinimalUsco` | USCO and minimal USCO multifunctions, closed graphs in Hausdorff codomains, Kuratowski–Zorn existence, Christensen's open-set minimality criterion |
 | `Papers.arxiv_2408_07409.DenseSelection` | Neubrunn quasicontinuity, Moore–Smith subcontinuity, dense-selection theorem (`thm:minimalusco`), canonical two-point minimal USCO maps $f_U^{a,b}$ and $F_U^{a,b}$ |
 | `Papers.arxiv_2408_07409.UniformSpaceMu` | Uniform convergence space $(K(Y)^X, \mathcal{U}_{uc}, \tau_{uc})$, closedness of $MU(X, Y)$, constant-map embedding (`trivial1`), discrete domain identification (`trivial`), topological-sum homeomorphism (`lem:homeomorphism`) |

@@ -22,32 +22,32 @@ import TauCeti.MeasureTheory.Function.LocallyIntegrable
 
 This file formalizes Section 3 of `preprint.tex`
 (`arXiv:2411.11550`), setting up the spatial and Sobolev spaces, Danckwerts boundary traces,
-linear advection-diffusion operator `𝒜` on `D_α(𝒜)`, steady-state problem `\eqref{dftr-ss}`,
-saturation and nonlinear reaction operator `r : X → X`, classical PDE predicates `\eqref{dftr}`
-and `\eqref{dftr1}`, and the change-of-variables and abstract-equation equivalences leading to
-`\eqref{eq1.5}`:
+linear advection-diffusion operator `𝒜` on `D_α(𝒜)`, steady-state problem `Eq. (3.2)`,
+saturation and nonlinear reaction operator `r : X → X`, classical PDE predicates `Eq. (3.1)`
+and `Eq. (3.3)`, and the change-of-variables and abstract-equation equivalences leading to
+`Eq. (3.6)`:
 
 * `dftrOpen`, `dftrL2`, `dftrH2`: open reactor domain `(0, l)`, state space `X = L²(0, l)`, and
   Sobolev space `H²(0, l) = W^{2,2}(0, l)`.
 * `dftrVal0`, `dftrValL`, `dftrDeriv0`, `dftrDerivL`: continuous point-evaluation traces of
   `ξ ∈ H²(0, l)` and its weak derivative `ξ'` at the reactor endpoints `0` and `l`.
 * `dftrH2Submodule`, `dftrZeroH2Submodule`, `dftrDomain`, `dftrZeroDomain`, `dftrOperator`:
-  feedback domain `D_α(𝒜)` (`\eqref{opA}`), zero-boundary subspace `D₀`, and unbounded linear
+  feedback domain `D_α(𝒜)` (`Eq. (3.5)`), zero-boundary subspace `D₀`, and unbounded linear
   operator `𝒜 ξ = D_ax ξ'' - v ξ'`.
-* `IsSteadyState`: steady-state boundary value problem `\eqref{dftr-ss}`.
-* `sat`, `posRpow`, `dftrReactionFun`, `dftrReactionRawFun`, `dftrReaction`: saturation cutoff
-  `Sat_M`, nonnegative power clamp, and bounded dissipative reaction operator
-  `r : L²(0, l) → L²(0, l)`.
-* `dftrFeedbackControl`, `IsOriginalDFTRSol`, `IsDFTRClassicalSol`: feedback law `\eqref{control}`,
-  original concentration PDE `\eqref{dftr}`, shifted deviation PDE `\eqref{dftr1}`, change of
+* `IsSteadyState`: steady-state boundary value problem `Eq. (3.2)`.
+* `sat`, `posRpow`, `dftrReactionFun`, `dftrReactionRawFun`, `dftrReaction`, `dftrReactionRaw`:
+  saturation cutoff `Sat_M`, nonnegative power clamp, bounded dissipative reaction operator
+  `r : L²(0, l) → L²(0, l)`, and literal unclamped operator `dftrReactionRaw` for `0 ≤ M ≤ Cbar`.
+* `dftrFeedbackControl`, `IsOriginalDFTRSol`, `IsDFTRClassicalSol`: feedback law `Eq. (3.4)`,
+  original concentration PDE `Eq. (3.1)`, shifted deviation PDE `Eq. (3.3)`, change of
   variables `originalDFTRSol_iff_dftrClassicalSol`, and abstract representation via `dftrOperator`
   and `dftrReaction`.
 
 ## Source correspondence
 
-* `preprint.tex` (`arXiv:2411.11550`, Section 3: `\eqref{dftr}`,
-  `\eqref{dftr-ss}`, `\eqref{dftr1}`, `\eqref{control}`, Remark 3.1, `\eqref{opA}`,
-  `\eqref{eq1.5}`).
+* `preprint.tex` (`arXiv:2411.11550`, Section 3: `Eq. (3.1)`,
+  `Eq. (3.2)`, `Eq. (3.3)`, `Eq. (3.4)`, Remark 3.1, `Eq. (3.5)`,
+  `Eq. (3.6)`).
 
 ## Formalization Notes
 
@@ -67,7 +67,7 @@ namespace Papers.arxiv_2411_11550
 /-! ### Spatial spaces, traces, and linear DFTR operator -/
 
 /-- The open spatial reactor domain `(0, l) ⊆ ℝ`. -/
-@[reducible, expose] def dftrOpen (l : ℝ) : Opens ℝ :=
+@[nolint defsWithUnderscore, reducible, expose] def dftrOpen (l : ℝ) : Opens ℝ :=
   ⟨Set.Ioo 0 l, isOpen_Ioo⟩
 
 /-- Coercion of `dftrOpen l` to a set is `Set.Ioo 0 l`. -/
@@ -76,46 +76,56 @@ theorem coe_dftrOpen (l : ℝ) : (dftrOpen l : Set ℝ) = Set.Ioo 0 l := by
   rfl
 
 /-- State space `X = L²(0, l)` with its canonical Hilbert space structure. -/
+@[nolint defsWithUnderscore]
 abbrev dftrL2 (l : ℝ) : Type :=
   MeasureTheory.Lp ℝ 2 (volume.restrict (dftrOpen l : Set ℝ))
 
 /-- Second-order Sobolev space `H²(0, l) = W^{2,2}(0, l)`. -/
+@[nolint defsWithUnderscore]
 abbrev dftrH2 (l : ℝ) : Type :=
   TauCeti.Wkp volume (dftrOpen l) 2 2
 
 /-- Continuous linear evaluation functional `ξ ↦ ξ(0)` on `H²(0, l)`. -/
+@[nolint defsWithUnderscore]
 def dftrVal0L {l : ℝ} (hl : 0 < l) : dftrH2 l →L[ℝ] ℝ :=
   (ContinuousMap.evalCLM ℝ (⟨0, left_mem_Icc.mpr hl.le⟩ : Set.Icc 0 l)).comp
     ((TauCeti.W1p.intervalRepresentativeL (p := 2) hl).comp (TauCeti.Wkp.firstOrderL 1))
 
 /-- Continuous linear evaluation functional `ξ ↦ ξ(l)` on `H²(0, l)`. -/
+@[nolint defsWithUnderscore]
 def dftrValLL {l : ℝ} (hl : 0 < l) : dftrH2 l →L[ℝ] ℝ :=
   (ContinuousMap.evalCLM ℝ (⟨l, right_mem_Icc.mpr hl.le⟩ : Set.Icc 0 l)).comp
     ((TauCeti.W1p.intervalRepresentativeL (p := 2) hl).comp (TauCeti.Wkp.firstOrderL 1))
 
 /-- Continuous linear evaluation functional `ξ ↦ ξ'(0)` on `H²(0, l)`. -/
+@[nolint defsWithUnderscore]
 def dftrDeriv0L {l : ℝ} (hl : 0 < l) : dftrH2 l →L[ℝ] ℝ :=
   (ContinuousMap.evalCLM ℝ (⟨0, left_mem_Icc.mpr hl.le⟩ : Set.Icc 0 l)).comp
     (TauCeti.Wkp.derivIntervalRepresentativeL (p := 2) hl)
 
 /-- Continuous linear evaluation functional `ξ ↦ ξ'(l)` on `H²(0, l)`. -/
+@[nolint defsWithUnderscore]
 def dftrDerivLL {l : ℝ} (hl : 0 < l) : dftrH2 l →L[ℝ] ℝ :=
   (ContinuousMap.evalCLM ℝ (⟨l, right_mem_Icc.mpr hl.le⟩ : Set.Icc 0 l)).comp
     (TauCeti.Wkp.derivIntervalRepresentativeL (p := 2) hl)
 
 /-- Pointwise trace `ξ(0)` of the continuous representative of `ξ ∈ H²(0, l)`. -/
+@[nolint defsWithUnderscore]
 def dftrVal0 {l : ℝ} (hl : 0 < l) (ξ : dftrH2 l) : ℝ :=
   dftrVal0L hl ξ
 
 /-- Pointwise trace `ξ(l)` of the continuous representative of `ξ ∈ H²(0, l)`. -/
+@[nolint defsWithUnderscore]
 def dftrValL {l : ℝ} (hl : 0 < l) (ξ : dftrH2 l) : ℝ :=
   dftrValLL hl ξ
 
 /-- Pointwise trace `ξ'(0)` of the `C¹` derivative representative of `ξ ∈ H²(0, l)`. -/
+@[nolint defsWithUnderscore]
 def dftrDeriv0 {l : ℝ} (hl : 0 < l) (ξ : dftrH2 l) : ℝ :=
   dftrDeriv0L hl ξ
 
 /-- Pointwise trace `ξ'(l)` of the `C¹` derivative representative of `ξ ∈ H²(0, l)`. -/
+@[nolint defsWithUnderscore]
 def dftrDerivL {l : ℝ} (hl : 0 < l) (ξ : dftrH2 l) : ℝ :=
   dftrDerivLL hl ξ
 
@@ -165,6 +175,7 @@ theorem dftrDerivL_eq {l : ℝ} (hl : 0 < l) (ξ : dftrH2 l) :
 
 /-- Subspace of `H²(0, l)` satisfying the Danckwerts feedback boundary conditions
 `(1 - α) ξ(0) = (D_ax / v) ξ'(0)` and `ξ'(l) = 0`. -/
+@[nolint defsWithUnderscore]
 def dftrH2Submodule {l : ℝ} (hl : 0 < l) (Dax v α : ℝ) : Submodule ℝ (dftrH2 l) :=
   LinearMap.ker (((1 - α) • dftrVal0L hl - (Dax / v) • dftrDeriv0L hl).toLinearMap) ⊓
     LinearMap.ker (dftrDerivLL hl).toLinearMap
@@ -182,6 +193,7 @@ theorem mem_dftrH2Submodule_iff {l : ℝ} (hl : 0 < l) (Dax v α : ℝ) (ξ : df
 
 /-- Zero-boundary auxiliary subspace `D₀ = {ξ ∈ H²(0, l) : ξ(0) = ξ'(0) = ξ'(l) = 0}` used in
 the density argument of Section 4.1. -/
+@[nolint defsWithUnderscore]
 def dftrZeroH2Submodule {l : ℝ} (hl : 0 < l) : Submodule ℝ (dftrH2 l) :=
   LinearMap.ker (dftrVal0L hl).toLinearMap ⊓
     LinearMap.ker (dftrDeriv0L hl).toLinearMap ⊓
@@ -205,11 +217,13 @@ theorem dftrZeroH2Submodule_le {l : ℝ} (hl : 0 < l) (Dax v α : ℝ) :
   rw [mem_dftrH2Submodule_iff]
   simp [hξ.1, hξ.2.1, hξ.2.2]
 
-/-- Domain `D_α(𝒜) ⊆ L²(0, l)` of the linear DFTR operator `\eqref{opA}`. -/
+/-- Domain `D_α(𝒜) ⊆ L²(0, l)` of the linear DFTR operator `Eq. (3.5)`. -/
+@[nolint defsWithUnderscore]
 def dftrDomain {l : ℝ} (hl : 0 < l) (Dax v α : ℝ) : Submodule ℝ (dftrL2 l) :=
   (dftrH2Submodule hl Dax v α).map (TauCeti.Wkp.valueL 2).toLinearMap
 
 /-- Image `D₀ ⊆ L²(0, l)` of `dftrZeroH2Submodule` inside `L²(0, l)`. -/
+@[nolint defsWithUnderscore]
 def dftrZeroDomain {l : ℝ} (hl : 0 < l) : Submodule ℝ (dftrL2 l) :=
   (dftrZeroH2Submodule hl).map (TauCeti.Wkp.valueL 2).toLinearMap
 
@@ -247,6 +261,7 @@ theorem mem_dftrZeroDomain_iff {l : ℝ} (hl : 0 < l) (x : dftrL2 l) :
 
 /-- Continuous linear differential expression `ξ ↦ D_ax ξ'' - v ξ'` as a bounded linear map
 `H²(0, l) →L[ℝ] L²(0, l)`. -/
+@[nolint defsWithUnderscore]
 def dftrDifferentialL (l Dax v : ℝ) : dftrH2 l →L[ℝ] dftrL2 l :=
   Dax • (TauCeti.W1p.gradientL.comp (TauCeti.Wkp.derivW1pL 0 l 2)) -
     v • (TauCeti.W1p.valueL.comp (TauCeti.Wkp.derivW1pL 0 l 2))
@@ -297,7 +312,8 @@ private theorem dftrLift_eq_of_value {l : ℝ} (hl : 0 < l) (Dax v α : ℝ)
   TauCeti.Wkp.ext 2 ((dftrLift_spec hl Dax v α x).2.trans hξ.symm)
 
 /-- The unbounded linear DFTR operator `𝒜 : D_α(𝒜) → L²(0, l)` defined by
-`𝒜 ξ = D_ax ξ'' - v ξ'` on `D_α(𝒜)` (`\eqref{opA}`). -/
+`𝒜 ξ = D_ax ξ'' - v ξ'` on `D_α(𝒜)` (`Eq. (3.5)`). -/
+@[nolint defsWithUnderscore]
 def dftrOperator {l : ℝ} (hl : 0 < l) (Dax v α : ℝ) : dftrL2 l →ₗ.[ℝ] dftrL2 l where
   domain := dftrDomain hl Dax v α
   toFun :=
@@ -350,9 +366,10 @@ theorem dftrOperator_apply_value_ae {l : ℝ} (hl : 0 < l) (Dax v α : ℝ) {ξ 
 
 /-! ### Steady-state problem, saturation, and reaction operator -/
 
-/-- The steady-state boundary value problem `\eqref{dftr-ss}` for `\overline{C}_A ∈ C²[0, l]`:
+/-- The steady-state boundary value problem `Eq. (3.2)` for `\overline{C}_A ∈ C²[0, l]`:
 `D_ax \overline{C}_A'' = v \overline{C}_A' + k \overline{C}_A^n` on `(0, l)`, nonnegativity
 `\overline{C}_A ≥ 0` on `[0, l]`, and Danckwerts boundary conditions at `0` and `l`. -/
+@[nolint defsWithUnderscore]
 def IsSteadyState (l Dax v k n ubar : ℝ) (Cbar : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 Cbar (Set.Icc 0 l) ∧
     (∀ x ∈ Set.Icc 0 l, 0 ≤ Cbar x) ∧
@@ -384,6 +401,7 @@ theorem IsSteadyState.nonneg {l Dax v k n ubar : ℝ} {Cbar : ℝ → ℝ}
   hss.2.1
 
 /-- Saturation cutoff `\mathrm{Sat}_M(w) = max(-M, min(w, M))` from Section 3. -/
+@[nolint defsWithUnderscore]
 def sat (M w : ℝ) : ℝ :=
   max (-M) (min w M)
 
@@ -453,6 +471,7 @@ theorem continuous_sat (M : ℝ) : Continuous (sat M) :=
 
 /-- Nonnegative concentration power `(max y 0) ^ n`, extending `y ↦ y ^ n` by zero on `y < 0`
 so fractional powers (`0 < n < 1`, e.g. `n = 1 / 2`) remain well-defined and monotone on `ℝ`. -/
+@[nolint defsWithUnderscore]
 def posRpow (y n : ℝ) : ℝ :=
   (max y 0) ^ n
 
@@ -480,6 +499,7 @@ theorem posRpow_monotone {n : ℝ} (hn : 0 ≤ n) : Monotone (fun y ↦ posRpow 
 /-- Pointwise nonlinear reaction function
 `x ↦ k * (posRpow (Cbar x) n - posRpow (sat M (ξ x) + Cbar x) n)`
 used to construct `dftrReaction`. -/
+@[nolint defsWithUnderscore]
 def dftrReactionFun (k n M : ℝ) (Cbar ξ : ℝ → ℝ) (x : ℝ) : ℝ :=
   k * (posRpow (Cbar x) n - posRpow (sat M (ξ x) + Cbar x) n)
 
@@ -489,7 +509,8 @@ theorem dftrReactionFun_def (k n M : ℝ) (Cbar ξ : ℝ → ℝ) (x : ℝ) :
       k * (posRpow (Cbar x) n - posRpow (sat M (ξ x) + Cbar x) n) := (rfl)
 
 /-- Raw pointwise nonlinear reaction formula `x ↦ k * ((Cbar x) ^ n - (sat M (ξ x) + Cbar x) ^ n)`
-literally as written in `\eqref{eq1.5}` without clamping negative concentrations. -/
+literally as written in `Eq. (3.6)` without clamping negative concentrations. -/
+@[nolint defsWithUnderscore]
 def dftrReactionRawFun (k n M : ℝ) (Cbar ξ : ℝ → ℝ) (x : ℝ) : ℝ :=
   k * ((Cbar x) ^ n - (sat M (ξ x) + Cbar x) ^ n)
 
@@ -564,6 +585,7 @@ theorem memLp_dftrReactionFun_of_continuousOn {l : ℝ} (k n M : ℝ) (hn : 0 �
 /-- Nonlinear reaction operator `r : L²(0, l) → L²(0, l)` defined by
 `r(ξ) = k (\overline{C}_A^n - (\mathrm{Sat}_M(ξ) + \overline{C}_A)^n)` using `posRpow`
 (coinciding with `dftrReactionRawFun` whenever concentrations remain nonnegative). -/
+@[nolint defsWithUnderscore]
 def dftrReaction (l k n M : ℝ) (hn : 0 ≤ n) (Cbar : ℝ → ℝ)
     (hC : ContinuousOn Cbar (Set.Icc 0 l)) (ξ : dftrL2 l) : dftrL2 l :=
   (memLp_dftrReactionFun_of_continuousOn k n M hn hC ξ).toLp (dftrReactionFun k n M Cbar ξ)
@@ -595,6 +617,67 @@ theorem dftrReaction_ae_eq_raw {l k n M : ℝ} (hn : 0 ≤ n) {Cbar : ℝ → �
       dftrReactionRawFun k n M Cbar ξ := by
   filter_upwards [dftrReaction_ae_eq hn hC ξ, hC_nonneg, hsum_nonneg] with x hx h1 h2
   rw [hx, dftrReactionFun_eq_raw h1 h2]
+
+/-- Square-integrability of the literal unclamped reaction formula `dftrReactionRawFun` on `(0, l)`
+when `0 ≤ M` and `M ≤ Cbar x` on `[0, l]` (so `0 ≤ Cbar x` and `0 ≤ sat M (ξ x) + Cbar x`
+everywhere on `[0, l]`). -/
+theorem memLp_dftrReactionRawFun {l : ℝ} (k n M : ℝ) (hn : 0 ≤ n) (hM : 0 ≤ M)
+    {Cbar : ℝ → ℝ} (hC : ContinuousOn Cbar (Set.Icc 0 l))
+    (hC_lb : ∀ x ∈ Set.Icc 0 l, M ≤ Cbar x) (ξ : dftrL2 l) :
+    MemLp (dftrReactionRawFun k n M Cbar ξ) 2 (volume.restrict (dftrOpen l : Set ℝ)) := by
+  refine (memLp_dftrReactionFun_of_continuousOn k n M hn hC ξ).ae_eq ?_
+  filter_upwards [ae_restrict_mem (measurableSet_Ioo : MeasurableSet (dftrOpen l : Set ℝ))]
+    with x hx
+  have hxI : x ∈ Set.Icc 0 l := Ioo_subset_Icc_self (by simpa only [coe_dftrOpen] using hx)
+  have h1 : 0 ≤ Cbar x := hM.trans (hC_lb x hxI)
+  have h2 : 0 ≤ sat M (ξ x) + Cbar x := by
+    have hs : -M ≤ sat M (ξ x) := le_max_left (-M) (min (ξ x) M)
+    linarith [hC_lb x hxI]
+  exact dftrReactionFun_eq_raw h1 h2
+
+/-- Literal unclamped nonlinear reaction operator `r_raw : L²(0, l) → L²(0, l)` defined directly by
+`dftrReactionRawFun` on the physical sub-saturation regime `0 ≤ M` and `M ≤ Cbar` on `[0, l]`,
+where no negative-concentration clamping is ever triggered. -/
+@[nolint defsWithUnderscore]
+def dftrReactionRaw (l k n M : ℝ) (hn : 0 ≤ n) (hM : 0 ≤ M) (Cbar : ℝ → ℝ)
+    (hC : ContinuousOn Cbar (Set.Icc 0 l)) (hC_lb : ∀ x ∈ Set.Icc 0 l, M ≤ Cbar x)
+    (ξ : dftrL2 l) : dftrL2 l :=
+  (memLp_dftrReactionRawFun k n M hn hM hC hC_lb ξ).toLp (dftrReactionRawFun k n M Cbar ξ)
+
+/-- Almost-everywhere pointwise representation of `dftrReactionRaw`. -/
+theorem dftrReactionRaw_ae_eq {l k n M : ℝ} (hn : 0 ≤ n) (hM : 0 ≤ M) {Cbar : ℝ → ℝ}
+    (hC : ContinuousOn Cbar (Set.Icc 0 l)) (hC_lb : ∀ x ∈ Set.Icc 0 l, M ≤ Cbar x)
+    (ξ : dftrL2 l) :
+    (dftrReactionRaw l k n M hn hM Cbar hC hC_lb ξ : ℝ → ℝ) =ᵐ[volume.restrict (Set.Ioo 0 l)]
+      dftrReactionRawFun k n M Cbar ξ :=
+  (memLp_dftrReactionRawFun k n M hn hM hC hC_lb ξ).coeFn_toLp
+
+/-- On the physical sub-saturation regime `0 ≤ M` and `∀ x ∈ Set.Icc 0 l, M ≤ Cbar x`, the
+unclamped operator `dftrReactionRaw` and `dftrReaction` coincide identically on `L²(0, l)`. -/
+theorem dftrReactionRaw_eq_dftrReaction {l k n M : ℝ} (hn : 0 ≤ n) (hM : 0 ≤ M)
+    {Cbar : ℝ → ℝ} (hC : ContinuousOn Cbar (Set.Icc 0 l))
+    (hC_lb : ∀ x ∈ Set.Icc 0 l, M ≤ Cbar x) (ξ : dftrL2 l) :
+    dftrReactionRaw l k n M hn hM Cbar hC hC_lb ξ = dftrReaction l k n M hn Cbar hC ξ := by
+  apply Lp.ext
+  filter_upwards [dftrReactionRaw_ae_eq hn hM hC hC_lb ξ, dftrReaction_ae_eq hn hC ξ,
+    ae_restrict_mem (measurableSet_Ioo : MeasurableSet (dftrOpen l : Set ℝ))]
+    with x hraw hfun hx
+  have hxI : x ∈ Set.Icc 0 l := Ioo_subset_Icc_self (by simpa only [coe_dftrOpen] using hx)
+  have h1 : 0 ≤ Cbar x := hM.trans (hC_lb x hxI)
+  have h2 : 0 ≤ sat M (ξ x) + Cbar x := by
+    have hs : -M ≤ sat M (ξ x) := le_max_left (-M) (min (ξ x) M)
+    linarith [hC_lb x hxI]
+  rw [hraw, hfun, dftrReactionFun_eq_raw h1 h2]
+
+/-- Whenever `0 ≤ M` and `∀ x ∈ Set.Icc 0 l, M ≤ Cbar x`, `dftrReaction` agrees almost everywhere
+with the literal unclamped formula `dftrReactionRawFun` for every `ξ ∈ L²(0, l)`. -/
+theorem dftrReaction_ae_eq_raw_of_le {l k n M : ℝ} (hn : 0 ≤ n) (hM : 0 ≤ M)
+    {Cbar : ℝ → ℝ} (hC : ContinuousOn Cbar (Set.Icc 0 l))
+    (hC_lb : ∀ x ∈ Set.Icc 0 l, M ≤ Cbar x) (ξ : dftrL2 l) :
+    (dftrReaction l k n M hn Cbar hC ξ : ℝ → ℝ) =ᵐ[volume.restrict (Set.Ioo 0 l)]
+      dftrReactionRawFun k n M Cbar ξ := by
+  rw [← dftrReactionRaw_eq_dftrReaction hn hM hC hC_lb ξ]
+  exact dftrReactionRaw_ae_eq hn hM hC hC_lb ξ
 
 /-- Dissipativity of `dftrReaction` in `L²(0, l)` for `k ≥ 0`, `n ≥ 0`:
 `⟪r(ξ₁) - r(ξ₂), ξ₁ - ξ₂⟫_{L²} ≤ 0`. -/
@@ -637,7 +720,8 @@ theorem dftrReaction_inner_nonpos {l k n M : ℝ} (hk : 0 ≤ k) (hn : 0 ≤ n) 
 
 /-! ### Classical PDE formulations and change-of-variables equivalences -/
 
-/-- Boundary feedback control law `u_w(t) = α w(0, t)` (`\eqref{control}`). -/
+/-- Boundary feedback control law `u_w(t) = α w(0, t)` (`Eq. (3.4)`). -/
+@[nolint defsWithUnderscore]
 def dftrFeedbackControl (α : ℝ) (w : ℝ → ℝ → ℝ) : ℝ → ℝ :=
   fun t ↦ α * w 0 t
 
@@ -655,10 +739,11 @@ theorem dftrFeedbackControl_zero (w : ℝ → ℝ → ℝ) :
   ext t
   simp
 
-/-- Classical solution of the original DFTR concentration system `\eqref{dftr}` on
+/-- Classical solution of the original DFTR concentration system `Eq. (3.1)` on
 `(0, l) × (0, T)`: nonnegative concentration `C_A ≥ 0`, spatial `C²[0, l]` regularity for
 `t ∈ (0, T)`, parabolic PDE `∂_t C_A = D_ax C_A'' - v C_A' - k C_A^n`, and Danckwerts boundary
 conditions with inlet control `C_{A_0}`. -/
+@[nolint defsWithUnderscore]
 def IsOriginalDFTRSol (l Dax v k n T : ℝ) (CA : ℝ → ℝ → ℝ) (CA0 : ℝ → ℝ) : Prop :=
   (∀ t ∈ Set.Icc 0 T, ∀ x ∈ Set.Icc 0 l, 0 ≤ CA x t) ∧
     (∀ t ∈ Set.Ioo 0 T, ContDiffOn ℝ 2 (fun x ↦ CA x t) (Set.Icc 0 l)) ∧
@@ -685,11 +770,12 @@ theorem isOriginalDFTRSol_iff (l Dax v k n T : ℝ) (CA : ℝ → ℝ → ℝ) (
             derivWithin (fun y ↦ CA y t) (Set.Icc 0 l) l = 0) :=
   Iff.rfl
 
-/-- Classical solution of the deviation DFTR system `\eqref{dftr1}` around steady state
+/-- Classical solution of the deviation DFTR system `Eq. (3.3)` around steady state
 `\overline{C}_A` with deviation boundary input `u_w`: spatial `C²[0, l]` regularity for
 `t ∈ (0, T)`, parabolic PDE
 `∂_t w = D_ax w'' - v w' + k \overline{C}_A^n - k (w + \overline{C}_A)^n`, and Danckwerts
 boundary conditions with input `u_w`. -/
+@[nolint defsWithUnderscore]
 def IsDFTRClassicalSol (l Dax v k n T : ℝ) (Cbar : ℝ → ℝ) (w : ℝ → ℝ → ℝ)
     (uw : ℝ → ℝ) : Prop :=
   (∀ t ∈ Set.Ioo 0 T, ContDiffOn ℝ 2 (fun x ↦ w x t) (Set.Icc 0 l)) ∧
@@ -718,11 +804,11 @@ theorem isDFTRClassicalSol_iff (l Dax v k n T : ℝ) (Cbar : ℝ → ℝ) (w : �
             derivWithin (fun y ↦ w y t) (Set.Icc 0 l) l = 0) :=
   Iff.rfl
 
-/-- **Change-of-variables equivalence between `\eqref{dftr}` and `\eqref{dftr1}`**:
-for any steady-state solution `\overline{C}_A` of `\eqref{dftr-ss}` on `[0, l]` (`l > 0`),
+/-- **Change-of-variables equivalence between `Eq. (3.1)` and `Eq. (3.3)`**:
+for any steady-state solution `\overline{C}_A` of `Eq. (3.2)` on `[0, l]` (`l > 0`),
 `C_A(x, t) = w(x, t) + \overline{C}_A(x)` with `C_{A_0}(t) = u_w(t) + \overline{u}` is a
-classical nonnegative solution of `\eqref{dftr}` if and only if `w + \overline{C}_A ≥ 0` on
-`[0, l] × [0, T]` and `w` is a classical solution of `\eqref{dftr1}` with input `u_w`. -/
+classical nonnegative solution of `Eq. (3.1)` if and only if `w + \overline{C}_A ≥ 0` on
+`[0, l] × [0, T]` and `w` is a classical solution of `Eq. (3.3)` with input `u_w`. -/
 theorem originalDFTRSol_iff_dftrClassicalSol {l Dax v k n ubar T : ℝ} (hl : 0 < l)
     {Cbar : ℝ → ℝ} (hss : IsSteadyState l Dax v k n ubar Cbar)
     (w : ℝ → ℝ → ℝ) (uw : ℝ → ℝ) :
@@ -835,7 +921,7 @@ theorem originalDFTRSol_iff_dftrClassicalSol {l Dax v k n ubar T : ℝ} (hl : 0 
       refine ⟨?_, rfl⟩
       linarith [hss.2.2.2.1]
 
-/-- For a classical solution `w` of `\eqref{dftr1}` under the feedback control
+/-- For a classical solution `w` of `Eq. (3.3)` under the feedback control
 `u_w(t) = α w(0, t)`, the boundary condition at `x = 0` takes the Robin form
 `(1 - α) w(0, t) = (D_ax / v) w_x(0, t)`. -/
 theorem IsDFTRClassicalSol.feedback_robin_bc {l Dax v k n T α : ℝ} {Cbar : ℝ → ℝ}
@@ -926,9 +1012,9 @@ theorem exists_mem_dftrH2Submodule_of_contDiffOn {l Dax v α : ℝ} (hl : 0 < l)
   rw [mem_dftrH2Submodule_iff, hv0, hd0, hdl]
   exact ⟨hbc0, hbcl⟩
 
-/-- **Abstract spatial representation of classical closed-loop trajectories (`\eqref{eq1.5}`)**:
-at any time `t ∈ (0, T)` along a classical solution `w` of `\eqref{dftr1}` under feedback
-`\eqref{control}` bounded by `|w(x, t)| ≤ M` with nonnegative `Cbar` and `w + Cbar`, the spatial
+/-- **Abstract spatial representation of classical closed-loop trajectories (`Eq. (3.6)`)**:
+at any time `t ∈ (0, T)` along a classical solution `w` of `Eq. (3.3)` under feedback
+`Eq. (3.4)` bounded by `|w(x, t)| ≤ M` with nonnegative `Cbar` and `w + Cbar`, the spatial
 slice `w(·, t)` lifts to `ξ ∈ dftrH2Submodule hl Dax v α` whose `L²` value `u` lies in `D_α(𝒜)`
 and satisfies `(𝒜 u + r(u))(x) = ∂_t w(x, t)` almost everywhere on `(0, l)`. -/
 theorem dftrClassicalSol_eq_dftrOperator_add_dftrReaction

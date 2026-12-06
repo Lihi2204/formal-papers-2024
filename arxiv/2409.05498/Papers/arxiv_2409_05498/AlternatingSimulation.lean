@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Catalin Dima, Mariem Hammami, Youssouf
    Oualhadj, Régine Laleau, "Deciding the synthesis problem for hybrid games through
-   bisimulation", arXiv:2409.05498, https://arxiv.org/abs/2409.05498. Original paper copyright
-   (c) 2024 the author(s), licensed under CC BY 4.0
+   bisimulation", arXiv:2409.05498v1, https://arxiv.org/abs/2409.05498v1. Original paper
+   copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,13 +18,13 @@ import Cslib.Foundations.Data.OmegaSequence.Init
 /-!
 # Alternating Simulation Composition and Strategy Transfer
 
-Formalizes Section 2.1 of Dima, Hammami, Oualhadj, and Laleau (`arXiv:2409.05498`):
+Formalizes Section 2.1 of Dima, Hammami, Oualhadj, and Laleau (`arXiv:2409.05498v1`):
 
-- **Lemma 1 (`\label{compo}`, `main.tex:321-325`)**: Composition of alternating simulations
+- **Lemma 1 (`main.tex:321-325`)**: Composition of alternating simulations
   (`IsAlternatingSimulation.comp`, `WitnessesSim.comp`, `Simulates.trans`) and the induced
   equivalence properties of alternating bisimilarity (`WitnessesBisim.comp`, `Bisimilar.refl`,
   `Bisimilar.symm`, `Bisimilar.trans`).
-- **Lemma 2 (`\label{lemme-transfert-strategies}`, `main.tex:344-351`)**: Strategy transfer under
+- **Lemma 2 (`main.tex:344-351`)**: Strategy transfer under
   alternating simulation (`strategy_transfer`) and preservation of trace-property satisfaction
   (`satisfiesProperty_of_simulates`).
 -/
@@ -657,7 +657,7 @@ public theorem strategy_transfer
     have hrel_i : R (st i).last₁ (ρ₂.configs i) := hst_last₂ i ▸ (st i).hrel
     exact hR.sim.lbl_eq _ _ hrel_i
 
-/-- Direct consequence of Lemma `\ref{lemme-transfert-strategies}` for controller synthesis
+/-- Direct consequence of Lemma 2 (`main.tex:344-351`) for controller synthesis
 (`main.tex:284`, `main.tex:352-356`): if `T(G₁) ⪯_s T(G₂)` and `T(G₂)` is deterministic, then
 any admissible Player 1 strategy in `T(G₁)` satisfying a trace property `P` can be translated to
 an admissible Player 1 strategy in `T(G₂)` satisfying the same property `P`. -/

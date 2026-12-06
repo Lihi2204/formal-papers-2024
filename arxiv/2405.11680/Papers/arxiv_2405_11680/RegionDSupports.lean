@@ -29,7 +29,7 @@ Ashwin, Newman, and Römer (`arXiv:2405.11680v1`).
 * `isPosInvariantSet_Icc_attrMinus_attrPlus`, `tendsto_infDist_Icc_attrMinus_attrPlus`,
   `isPosInvariantSet_Icc_attrMinus_attrPlus_of_mem_regionD`,
   `tendsto_infDist_Icc_attrMinus_attrPlus_of_mem_regionD`:
-  **Proposition A.8 (`prop:App_big_ga`)** on positive invariance and global attraction of
+  **Proposition 8 (`prop:App_big_ga`)** on positive invariance and global attraction of
   $[a^-_{\beta-\sigma}, a^+_{\beta+\sigma}] \times \mathbb{S}^1$.
 * `support_subset_Icc_attrMinus_attrPlus_of_invariant`,
   `support_subset_Icc_attrMinus_attrPlus_of_invariant_mem_regionD`,
@@ -38,14 +38,14 @@ Ashwin, Newman, and Römer (`arXiv:2405.11680v1`).
 * `exists_image_fiber_subset_nhds_attrMinus_circlePi`,
   `exists_image_fiber_subset_nhds_attrPlus_zero`,
   `mem_support_endpoints_of_mem_regionD`:
-  **Lemma A.9 (`lemma:App_globcontr`)** and **Proposition A.9 (`prop:App_endpoints`)** showing
+  **Lemma 10 (`lemma:App_globcontr`)** and **Proposition 9 (`prop:App_endpoints`)** showing
   $(a^-_{\beta-\sigma}, \pi), (a^+_{\beta+\sigma}, 0) \in \mathrm{supp}\,\mu$ for every
   $G_{\beta,\sigma}$-invariant measure $\mu$ with $\theta$-marginal $\mathbb{P}$ in $\mathrm{D}$.
 * `tendsto_fiberWidth_zero_circlePiHalf`,
   `not_tendstoUniformlyOn_fiberWidth_zero_of_fullMeasure`,
   `exists_regionD_no_ae_deterministic_bound_fiberWidth`,
   `exists_mem_regionD_no_ae_deterministic_bound_fiberWidth`:
-  **Proposition A.13 (`prop:App_pi/2`)** refuting full-measure uniform convergence and
+  **Proposition 14 (`prop:App_pi/2`)** refuting full-measure uniform convergence and
   deterministic almost-sure upper bounds for $X_{0,\sigma,n}$ in $\mathrm{D}$.
 
 ## Source correspondence
@@ -106,7 +106,7 @@ private lemma extFiberIterPos_bot_top_autonomous_bounds {α β σ : ℝ} (hα : 
     exact ⟨((strictMono_unforcedMap hα _).monotone ih.1).trans (unforcedMap_sub_le_fiberMap hσ _ _),
       (fiberMap_le_unforcedMap_add hσ _ _).trans ((strictMono_unforcedMap hα _).monotone ih.2)⟩
 
-/-- **Proposition A.8 (`prop:App_big_ga`)**, Part 1: for $(\beta, \sigma)$ in
+/-- **Proposition 8 (`prop:App_big_ga`)**, Part 1: for $(\beta, \sigma)$ in
 $(\mathbb{R} \times [0, \infty)) \setminus (\mathrm{B}^- \cup \mathrm{B}^+)$, the compact strip
 $[a^-_{\beta-\sigma}, a^+_{\beta+\sigma}] \times \mathbb{S}^1$ is positively invariant under
 $G_{\beta,\sigma}$. -/
@@ -139,7 +139,7 @@ theorem isPosInvariantSet_Icc_attrMinus_attrPlus_of_mem_regionD {α β σ : ℝ}
       (Set.Icc (unforcedAttrMinus α (β - σ)) (unforcedAttrPlus α (β + σ)) ×ˢ Set.univ) :=
   isPosInvariantSet_Icc_attrMinus_attrPlus hα (regionD_subset_paramSpace_sdiff_regionB hα hp)
 
-/-- **Proposition A.8 (`prop:App_big_ga`)**, Part 2: for $(\beta, \sigma)$ in
+/-- **Proposition 8 (`prop:App_big_ga`)**, Part 2: for $(\beta, \sigma)$ in
 $(\mathbb{R} \times [0, \infty)) \setminus (\mathrm{B}^- \cup \mathrm{B}^+)$ and every initial
 condition $p \in \mathbb{R} \times \mathbb{S}^1$,
 $\mathrm{infDist}(G_{\beta,\sigma}^n(p), [a^-_{\beta-\sigma}, a^+_{\beta+\sigma}] \times
@@ -346,7 +346,7 @@ private lemma exists_image_fiber_subset_nhds_of_fixed {α β σ : ℝ} (hα : 0 
     (fiberIter_le_extFiberIterPos_top hα β σ q m _).trans_lt hqW.1.2.2
   exact ⟨by linarith, by linarith⟩
 
-/-- **Lemma A.9 (`lemma:App_globcontr`)(I)**: for $(\beta, \sigma) \in \mathbb{R} \times
+/-- **Lemma 10 (`lemma:App_globcontr`)(I)**: for $(\beta, \sigma) \in \mathbb{R} \times
 [0, \infty)$ outside $S^+$, every $\theta_0 \in \mathbb{S}^1$ with
 $\pi \in \overline{\{g^i(\theta_0) \mid i \ge 0\}}$, and every neighborhood $U$ of
 $(a^-_{\beta-\sigma}, \pi)$, there exists $n \ge 0$ such that
@@ -370,7 +370,7 @@ theorem exists_image_fiber_subset_nhds_attrMinus_circlePi {α β σ : ℝ} (hα 
     ((tendsto_iterate_unforcedMap_of_lt_neg_critParam hα hβ _).congr fun m ↦ (hext ⊤ m).symm)
     hcl hU
 
-/-- **Lemma A.9 (`lemma:App_globcontr`)(II)**: for $(\beta, \sigma) \in \mathbb{R} \times
+/-- **Lemma 10 (`lemma:App_globcontr`)(II)**: for $(\beta, \sigma) \in \mathbb{R} \times
 [0, \infty)$ outside $S^-$, every $\theta_0 \in \mathbb{S}^1$ with
 $0 \in \overline{\{g^i(\theta_0) \mid i \ge 0\}}$, and every neighborhood $U$ of
 $(a^+_{\beta+\sigma}, 0)$, there exists $n \ge 0$ such that
@@ -407,7 +407,7 @@ private lemma iterate_mem_support_of_measurePreserving {α β σ : ℝ}
   rw [(hmp.iterate n).measure_preimage hWo.measurableSet.nullMeasurableSet] at hpos
   exact hpos.trans_le (measure_mono hWV)
 
-/-- **Proposition A.9 (`prop:App_endpoints`)**: for $(\beta, \sigma) \in \mathrm{D}$ and every
+/-- **Proposition 9 (`prop:App_endpoints`)**: for $(\beta, \sigma) \in \mathrm{D}$ and every
 $G_{\beta,\sigma}$-invariant measure $\mu$ whose $\theta$-marginal is $\mathbb{P}$, the support of
 $\mu$ contains both $(a^-_{\beta-\sigma}, \pi)$ and $(a^+_{\beta+\sigma}, 0)$ (Section 3.1,
 bullet 3 under *"Dynamics in and near $\mathrm{D}$"* & Appendix A.16). -/
@@ -478,7 +478,7 @@ theorem tendsto_fiberWidth_zero_circlePiHalf {α : ℝ} (hα : 1 < α) (σ : ℝ
   refine hlim.congr fun n ↦ ?_
   rw [fiberWidth_def, extFiberIterPos_zero_circlePiHalf, extFiberIterPos_zero_circlePiHalf]
 
-/-- **Proposition A.13 (`prop:App_pi/2`)**: for every $\sigma$ (in particular all $\sigma \ge 0$),
+/-- **Proposition 14 (`prop:App_pi/2`)**: for every $\sigma$ (in particular all $\sigma \ge 0$),
 there is no $\mathbb{P}$-full-measure subset $E \subseteq \mathbb{S}^1$ on which $X_{0,\sigma,n}$
 converges uniformly to $0$ as $n \to \infty$. -/
 theorem not_tendstoUniformlyOn_fiberWidth_zero_of_fullMeasure {α : ℝ} (hα : 1 < α) (σ : ℝ)

@@ -366,11 +366,19 @@ theorem mmmFmaCount_fine_le_coarse {m k nCoarse g v : ℕ} {R : Type*} [Zero R] 
         Nat.mul_le_mul_left (nnzCol A row) hRow
     _ = g * (nnzCol A row * nnzVecRow (coarseMatrix B) row) := by ring
 
-/-- Coarsening base vectors by factor `g` divides the number of indirect function-pointer calls by
-factor `g` (`main.tex:691`: doubling base vector size halves calls). -/
-theorem coarse_indirectCalls_eq {m k nCoarse g : ℕ} {R : Type*} [Zero R] [DecidableEq R]
-    (A : Matrix (Fin m) (Fin k) R) :
-    g * (nnz A * nCoarse) = nnz A * (nCoarse * g) := by
+/-- Coarsening base vectors by factor `g` (from width `v` to `g * v` with fixed pattern width
+`p`) divides the number of indirect function-pointer calls in `mmmCallCountM` by factor `g`
+(`main.tex:691`: doubling base vector size halves calls). -/
+theorem coarse_indirectCalls_eq {m k r p g v : ℕ} {R : Type*}
+    [Zero R] [Add R] [Mul R] [DecidableEq R]
+    (C : Matrix (Fin m) (Fin ((r * g) * (p * v))) R)
+    (A : Matrix (Fin m) (Fin k) R)
+    (B : Matrix (Fin k) (Fin ((r * g) * (p * v))) R) :
+    let e : Fin (r * (p * (g * v))) ≃ Fin ((r * g) * (p * v)) := finCongr (by ring)
+    g * (mmmCallCountM (C.submatrix id e) A (B.submatrix id e)).time =
+      (mmmCallCountM C A B).time := by
+  intro e
+  rw [mmmCallCountM_time, mmmCallCountM_time]
   ring
 
 /-- Strict coarsening witness (`main.tex:691`): grouping `g = 2` base vectors of width `v = 2`

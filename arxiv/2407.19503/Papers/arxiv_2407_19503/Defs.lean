@@ -47,8 +47,8 @@ column-partitioned submatrices of `W_M` and `I_M` appearing in the local precodi
 
 ## Source correspondence
 
-* `paper_1c.tex`, Section II (`\label{sec2}`), equations `(\ref{0})`–`(\ref{5})`, `W_K` definition
-  on line 219, and equations `(\ref{7})`–`(\ref{10})` (`arXiv:2407.19503v1`).
+* `paper_1c.tex`, Section II, equations `(0)`–`(5)`, `W_K` definition
+  on line 219, and equations `(7)`–`(10)` (`arXiv:2407.19503v1`).
 -/
 
 public section
@@ -60,6 +60,7 @@ open Matrix Complex
 /-! ### Section 1: Fundamental Exponential `W_K` and Index Arithmetic -/
 
 /-- For a natural number `K`, `dftRoot K` is the complex exponential `W_K = exp(-2πi / K)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dftRoot (K : ℕ) : ℂ :=
   Complex.exp (-2 * Real.pi * Complex.I / (K : ℂ))
 
@@ -107,6 +108,7 @@ theorem posDFTMatrix_eq_inv_sqrt_mul_inv_dftRoot_pow (N : ℕ) (n k : Fin N) :
 
 /-- Time-domain flatten index `n * M + m < M * N` corresponding to time-block concatenation
 `X = (X_0^T, X_1^T, ..., X_{N-1}^T)^T`, where `X_n` has length `M` (`0 ≤ n < N`, `0 ≤ m < M`). -/
+@[nolint defsWithUnderscore]
 def timeFlatIndex {M N : ℕ} (n : Fin N) (m : Fin M) : Fin (M * N) :=
   ⟨n.1 * M + m.1, by
     calc n.1 * M + m.1 < n.1 * M + M := Nat.add_lt_add_left m.2 (n.1 * M)
@@ -120,6 +122,7 @@ theorem val_timeFlatIndex {M N : ℕ} (n : Fin N) (m : Fin M) :
 
 /-- Equivalence `(n, m) ↦ n * M + m` between `Fin N × Fin M` and `Fin (M * N)` for time-domain
 block concatenation. -/
+@[nolint defsWithUnderscore]
 def timeFlatEquiv (M N : ℕ) : Fin N × Fin M ≃ Fin (M * N) :=
   finProdFinEquiv.trans (finCongr (Nat.mul_comm N M))
 
@@ -137,6 +140,7 @@ theorem timeFlatEquiv_symm_timeFlatIndex {M N : ℕ} (n : Fin N) (m : Fin M) :
 
 /-- Frequency-domain index `m * N + k < M * N` locating component `y_k(m)` inside the length-`M * N`
 spectrum vector `y = (y_0(0), ..., y_{N-1}(0), ..., y_0(M-1), ..., y_{N-1}(M-1))^T`. -/
+@[nolint defsWithUnderscore]
 def freqFlatIndex {M N : ℕ} (m : Fin M) (k : Fin N) : Fin (M * N) :=
   finProdFinEquiv (m, k)
 
@@ -150,6 +154,7 @@ theorem val_freqFlatIndex {M N : ℕ} (m : Fin M) (k : Fin N) :
 
 /-- Component-wise `N`-point IFFT along the index `k` direction: for information symbol vectors
 `x : Fin N → Fin M → ℂ` and `0 ≤ n < N`, `X_n(m) = (IFFT_N (x_0(m), ..., x_{N-1}(m)))_n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vofdmTimeBlock {M N : ℕ} (x : Fin N → Fin M → ℂ) (n : Fin N) : Fin M → ℂ :=
   fun m ↦ (posDFTMatrix N *ᵥ fun k ↦ x k m) n
 
@@ -163,6 +168,7 @@ theorem vofdmTimeBlock_apply {M N : ℕ} (x : Fin N → Fin M → ℂ) (n : Fin 
 
 /-- The discrete VOFDM signal `X : Fin (M * N) → ℂ` before cyclic-prefix insertion, formed by
 concatenating `(X_0^T, X_1^T, ..., X_{N-1}^T)^T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vofdmSignal {M N : ℕ} (x : Fin N → Fin M → ℂ) : Fin (M * N) → ℂ :=
   fun idx ↦
     let p := (timeFlatEquiv M N).symm idx
@@ -179,6 +185,7 @@ theorem vofdmSignal_timeFlatIndex {M N : ℕ} (x : Fin N → Fin M → ℂ) (n :
   simp [vofdmSignal]
 
 /-- The `(M * N)`-point discrete spectrum `y = FFT_{MN}(X)` of the discrete VOFDM signal `X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vofdmSpectrum {M N : ℕ} (x : Fin N → Fin M → ℂ) : Fin (M * N) → ℂ :=
   dftMatrix (M * N) *ᵥ vofdmSignal x
 
@@ -193,6 +200,7 @@ theorem vofdmSpectrum_apply {M N : ℕ} (x : Fin N → Fin M → ℂ) (r : Fin (
 /-- The `k`-th discrete spectrum vector `y_k = (y_k(0), y_k(1), ..., y_k(M-1))^T` of length `M`,
 whose components `y_k(m) = y(m * N + k)` are evenly distributed with stride `N` across
 `vofdmSpectrum x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vofdmSpectrumVec {M N : ℕ} (x : Fin N → Fin M → ℂ) (k : Fin N) : Fin M → ℂ :=
   fun m ↦ vofdmSpectrum x (freqFlatIndex m k)
 
@@ -206,6 +214,7 @@ theorem vofdmSpectrumVec_apply {M N : ℕ} (x : Fin N → Fin M → ℂ) (k : Fi
 /-! ### Section 3: Twiddle Modulation and Partitioned Precoding Matrices -/
 
 /-- Twiddle-modulated symbol vector `x̂_k(n) = x_k(n) W_{MN}^{nk}` (`0 ≤ n < M`, `0 ≤ k < N`). -/
+@[nolint defsWithUnderscore]
 noncomputable def modulatedVec {M N : ℕ} (k : Fin N) (xk : Fin M → ℂ) : Fin M → ℂ :=
   fun n ↦ xk n * dftRoot (M * N) ^ (n.1 * k.1)
 
@@ -223,6 +232,7 @@ theorem modulatedVec_zero {M N : ℕ} (k : Fin N) :
   simp
 
 /-- Inverse twiddle demodulation recovering `x_k(n) = x̂_k(n) (W_{MN}^{nk})⁻¹` from `x̂_k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def demodulatedVec {M N : ℕ} (k : Fin N) (xHat : Fin M → ℂ) : Fin M → ℂ :=
   fun n ↦ xHat n * (dftRoot (M * N) ^ (n.1 * k.1))⁻¹
 
@@ -248,6 +258,7 @@ theorem demodulatedVec_modulatedVec {M N : ℕ} (k : Fin N) (xk : Fin M → ℂ)
     mul_inv_cancel₀ (dftRoot_pow_ne_zero (M * N) (n.1 * k.1)), mul_one]
 
 /-- First `M₁` columns `W_{M,1}` of the `(M₁ + M₂)`-point DFT matrix `W_{M₁ + M₂}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dftBlockLeft (M₁ M₂ : ℕ) : Matrix (Fin (M₁ + M₂)) (Fin M₁) ℂ :=
   (dftMatrix (M₁ + M₂)).submatrix id (Fin.castAdd M₂)
 
@@ -259,6 +270,7 @@ theorem dftBlockLeft_apply (M₁ M₂ : ℕ) (i : Fin (M₁ + M₂)) (j : Fin M�
     dftBlockLeft M₁ M₂ i j = dftMatrix (M₁ + M₂) i (Fin.castAdd M₂ j) := by rfl
 
 /-- Last `M₂` columns `W_{M,2}` of the `(M₁ + M₂)`-point DFT matrix `W_{M₁ + M₂}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dftBlockRight (M₁ M₂ : ℕ) : Matrix (Fin (M₁ + M₂)) (Fin M₂) ℂ :=
   (dftMatrix (M₁ + M₂)).submatrix id (Fin.natAdd M₁)
 
@@ -270,6 +282,7 @@ theorem dftBlockRight_apply (M₁ M₂ : ℕ) (i : Fin (M₁ + M₂)) (j : Fin M
     dftBlockRight M₁ M₂ i j = dftMatrix (M₁ + M₂) i (Fin.natAdd M₁ j) := by rfl
 
 /-- First `M₁` columns `I_{M,1}` of the `(M₁ + M₂) × (M₁ + M₂)` identity matrix. -/
+@[nolint defsWithUnderscore]
 def idBlockLeft (M₁ M₂ : ℕ) : Matrix (Fin (M₁ + M₂)) (Fin M₁) ℂ :=
   (1 : Matrix (Fin (M₁ + M₂)) (Fin (M₁ + M₂)) ℂ).submatrix id (Fin.castAdd M₂)
 
@@ -283,6 +296,7 @@ theorem idBlockLeft_apply (M₁ M₂ : ℕ) (i : Fin (M₁ + M₂)) (j : Fin M�
       (1 : Matrix (Fin (M₁ + M₂)) (Fin (M₁ + M₂)) ℂ) i (Fin.castAdd M₂ j) := by rfl
 
 /-- Last `M₂` columns `I_{M,2}` of the `(M₁ + M₂) × (M₁ + M₂)` identity matrix. -/
+@[nolint defsWithUnderscore]
 def idBlockRight (M₁ M₂ : ℕ) : Matrix (Fin (M₁ + M₂)) (Fin M₂) ℂ :=
   (1 : Matrix (Fin (M₁ + M₂)) (Fin (M₁ + M₂)) ℂ).submatrix id (Fin.natAdd M₁)
 
@@ -297,6 +311,7 @@ theorem idBlockRight_apply (M₁ M₂ : ℕ) (i : Fin (M₁ + M₂)) (j : Fin M�
 
 /-- Left-hand side block matrix `(I_{M,1}, -W_{M,2})` of the linear precoding system, indexed on
 columns `Fin M₁ ⊕ Fin M₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def precodingLHS (M₁ M₂ : ℕ) : Matrix (Fin (M₁ + M₂)) (Fin M₁ ⊕ Fin M₂) ℂ :=
   Matrix.fromCols (idBlockLeft M₁ M₂) (-dftBlockRight M₁ M₂)
 
@@ -313,6 +328,7 @@ theorem precodingLHS_apply_inr (M₁ M₂ : ℕ) (i : Fin (M₁ + M₂)) (j : Fi
 
 /-- Right-hand side block matrix `(W_{M,1}, -I_{M,2})` of the linear precoding system, indexed on
 columns `Fin M₁ ⊕ Fin M₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def precodingRHS (M₁ M₂ : ℕ) : Matrix (Fin (M₁ + M₂)) (Fin M₁ ⊕ Fin M₂) ℂ :=
   Matrix.fromCols (dftBlockLeft M₁ M₂) (-idBlockRight M₁ M₂)
 

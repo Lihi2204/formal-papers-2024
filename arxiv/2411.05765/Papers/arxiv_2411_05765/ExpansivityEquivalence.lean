@@ -21,26 +21,26 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 # Equivalence of Uniform `h`-Dichotomy, Uniform `h`-Noncriticality, and `h`-Expansiveness
 
 This module formalizes Sections `5.2` and `5.3` of Elorreaga, Peña, and Robledo
-(`arXiv:2411.05765v1`, Theorems `5.1` and `5.2`):
+(`arXiv:2411.05765v1`, Theorems `1` and `2`):
 
-- `Papers.arxiv_2411_05765.hasUniformHDichotomy_of_noncritical_of_boundedGrowth`: Theorem `5.1`,
+- `Papers.arxiv_2411_05765.hasUniformHDichotomy_of_noncritical_of_boundedGrowth`: Theorem `1`,
   if the linear system `x'(t) = A(t) x(t)` on a finite-dimensional normed space satisfies both
   uniform bounded `h`-growth `(5.9a)` and uniform `h`-noncriticality `(5.9b)` on `[e_*, +∞)` with
   constants `T > e_*`, `C_T ≥ 1`, and `θ ∈ (0, 1)`, then it has a uniform `h`-dichotomy on
   `[e_*, +∞)`.
-- `Papers.arxiv_2411_05765.isHExpansive_of_hasUniformHDichotomy`: Theorem `5.2` `(i) ⇒ (ii)`,
+- `Papers.arxiv_2411_05765.isHExpansive_of_hasUniformHDichotomy`: Theorem `2` `(i) ⇒ (ii)`,
   uniform `h`-dichotomy on `ℐ` implies `h`-expansiveness on `ℐ` without bounded growth.
-- `Papers.arxiv_2411_05765.isUniformlyHNoncritical_of_isHExpansive`: Theorem `5.2` `(ii) ⇒ (iii)`,
+- `Papers.arxiv_2411_05765.isUniformlyHNoncritical_of_isHExpansive`: Theorem `2` `(ii) ⇒ (iii)`,
   `h`-expansiveness on `[e_*, +∞)` implies uniform `h`-noncriticality on `[e_*, +∞)` without
   bounded growth.
-- `Papers.arxiv_2411_05765.uniform_h_dichotomy_tfae`: Theorem `5.2`, under uniform bounded
+- `Papers.arxiv_2411_05765.uniform_h_dichotomy_tfae`: Theorem `2`, under uniform bounded
   `h`-growth on `[e_*, +∞)`, uniform `h`-dichotomy on `[e_*, +∞)`, `h`-expansiveness on
   `[e_*, +∞)`, and uniform `h`-noncriticality on `[e_*, +∞)` are equivalent (`List.TFAE`).
 
 ## Source correspondence
 
-- Section 5.2 (Theorem `5.1`, `(5.20)`): `hasUniformHDichotomy_of_noncritical_of_boundedGrowth`.
-- Section 5.3 (Theorem `5.2`, `(5.21)`–`(5.22)`): `isHExpansive_of_hasUniformHDichotomy`,
+- Section 5.2 (Theorem `1`, `(5.20)`): `hasUniformHDichotomy_of_noncritical_of_boundedGrowth`.
+- Section 5.3 (Theorem `2`, `(5.21)`–`(5.22)`): `isHExpansive_of_hasUniformHDichotomy`,
   `isUniformlyHNoncritical_of_isHExpansive`, `uniform_h_dichotomy_tfae`.
 
 ## Formalization Notes
@@ -369,7 +369,10 @@ theorem hasUniformHDichotomy_of_noncritical_of_boundedGrowth {J : Set ℝ} (hJ :
   have hdich_T₁ : HasUniformHDichotomy J h A (Set.Ici (T₁ : ℝ)) :=
     (hasUniformHDichotomy_iff_vectorBounds hJ h hA hIci_sub hΦ).mpr
       ⟨P₀, K, K, M, α, hP₀_idem, hK_pos, hK_pos, hM_pos, hα_pos, h1_vec, h2_vec, hP_bdd⟩
-  exact hasUniformHDichotomy_Ici_starOne_of_Ici hJ h hA hT₁ hdich_T₁
+  rcases hdich_T₁ with ⟨P_T₁, K_T₁, α_T₁, hK_T₁, hα_T₁, hP_T₁, h1_T₁, h2_T₁⟩
+  obtain ⟨Pext, K', _, hK', hα', hPext, h1', h2'⟩ :=
+    hasUniformHDichotomy_Ici_starOne_of_Ici hJ h hA hT₁ ⟨hK_T₁, hα_T₁, hP_T₁, h1_T₁, h2_T₁⟩
+  exact ⟨Pext, K', α_T₁, hK', hα', hPext, h1', h2'⟩
 
 end Theorem51
 

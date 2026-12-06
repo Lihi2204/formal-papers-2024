@@ -40,7 +40,7 @@ initial conditions on `S²`.
 ## Source correspondence
 
 Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`),
-Section 3 (`Lemma \ref{lemma1}` shared-constant discrepancy).
+Section 3 (Lemma 1 shared-constant discrepancy).
 -/
 
 public section

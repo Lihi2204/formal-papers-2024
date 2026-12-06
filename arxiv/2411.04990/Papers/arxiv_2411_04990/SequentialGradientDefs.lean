@@ -63,12 +63,11 @@ from Section 5.2 of Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`).
 ## Source correspondence
 
 Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`),
-Section 5.2 (`Lemma \ref{lemma:convergence}`, lines 765–777) and Section
-`\ref{sec:proof_lemma_convergence}` (lines 1618–1679).
+Section 5.2 (Lemma 3, lines 765–777) and Appendix C.2 (lines 1618–1679).
 
 ## Formalization notes
 
-- In `Lemma \ref{lemma:convergence}` (line 771), the energies $E_k$ are assumed $C^1$, whereas $C^1$
+- In Lemma 3 (line 771), the energies $E_k$ are assumed $C^1$, whereas $C^1$
   regularity of the vector field `seqGradPrefixField` requires $E_k \in C^2$
   (`contDiff_one_seqGradPrefixField`).
 -/

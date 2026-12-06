@@ -220,7 +220,6 @@ theorem isNondegenerateRefTuple_def (R : Fin (d + 1) → MarkovPolicy E) (f : Ev
             AffineIndependent ℝ (fun i ↦ markovActionVal (R i) f s a)) := by
   rfl
 
-@[simp]
 theorem isNondegenerateRefTuple_iff {R : Fin (d + 1) → MarkovPolicy E} {f : EvalFn E d} :
     IsNondegenerateRefTuple R f ↔
       (∀ s : E.NonTerminal, AffineIndependent ℝ (fun i ↦ markovStateVal (R i) f s.1)) ∧

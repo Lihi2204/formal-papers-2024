@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2408.06369"
+  description: "Lean 4 formalization of \"Calculation of the Relaxation Modulus in the Andrade Model by Using the Laplace Transform\" (arXiv:2408.06369)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Calculation of the Relaxation Modulus in the Andrade Model by Using the Laplace Transform"
+    authors:
+      - "Juan Luis González-Santander"
+      - "Giorgio Spada"
+      - "Francesco Mainardi"
+      - "Alexander Apelblat"
+    id: "https://arxiv.org/abs/2408.06369"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2024
+    url: "https://arxiv.org/abs/2408.06369"
+    source_category: "arxiv"
+    arxiv: "2408.06369"
+    arxiv_version: "v1"
+    submitted_date: "2024-07-29"
+    doi: "10.3390/fractalfract8080439"
+    venue: "Fractal and Fractional 8.8 (2024): 439"
+
+classification:
+  arxiv:
+    - "physics.class-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Five typographical and Tauberian-hypothesis discrepancies in arXiv:2408.06369v1 are documented with machine-checked counterexamples and sharp repaired statements in Papers/arxiv-2408.06369/README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

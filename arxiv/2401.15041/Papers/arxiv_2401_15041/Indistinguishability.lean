@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Künnemann, Marco Patrignani, Ethan
    Cecchetti, "Computationally Bounded Robust Compilation and Universally Composable Security",
-   arXiv:2401.15041, https://arxiv.org/abs/2401.15041, DOI:
+   arXiv:2401.15041v1, https://arxiv.org/abs/2401.15041, DOI:
    https://doi.org/10.1109/CSF61375.2024.00024. Original paper copyright (c) 2024 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Formalizes Definition 2 (`def:indist`) of Künnemann, Patrignani, and Cecchetti,
 *Computationally Bounded Robust Compilation and Universally Composable Security*
-(`arXiv:2401.15041`), together with its exact equivalence to `Cslib.Crypto.Negligible` over
+(`arXiv:2401.15041v1`), together with its exact equivalence to `Cslib.Crypto.Negligible` over
 `Cslib.Crypto.Game` (`PMF Bool`) and its extended-nonnegative-real generalization `WeightIndist`
 used to define computational and statistical indistinguishability on arbitrary sets of traces
 without totalization artifacts.
@@ -61,6 +61,13 @@ distributions `X, Y : ℕ → Cslib.Crypto.Game` are *indistinguishable* (`X ≈
 def EnsembleIndist (X Y : ℕ → Cslib.Crypto.Game) : Prop :=
   ∀ c : ℕ, ∃ N : ℕ, ∀ n > N,
     |(X n true).toReal - (Y n true).toReal| < (n : ℝ) ^ (-(c : ℤ))
+
+/-- Semantic characterization of `EnsembleIndist`. -/
+theorem ensembleIndist_iff {X Y : ℕ → Cslib.Crypto.Game} :
+    EnsembleIndist X Y ↔
+      ∀ c : ℕ, ∃ N : ℕ, ∀ n > N,
+        |(X n true).toReal - (Y n true).toReal| < (n : ℝ) ^ (-(c : ℤ)) :=
+  Iff.rfl
 
 /-- Definition 2 (`EnsembleIndist`) is equivalent to `Cslib.Crypto.Negligible` applied to the
 Boolean game advantage `Cslib.Crypto.Game.advantage`. -/
@@ -118,6 +125,13 @@ on finite values and equaling `⊤` between `⊤` and any finite value. -/
 def ennDiff (x y : ℝ≥0∞) : ℝ≥0∞ :=
   (x - y) ⊔ (y - x)
 
+/-- For finite `x` and any `d`, `ennDiff (x + d) x = d`. -/
+theorem ennDiff_add_right_self {x : ℝ≥0∞} (hx : x ≠ ⊤) (d : ℝ≥0∞) :
+    ennDiff (x + d) x = d := by
+  have hle : x ≤ x + d := le_self_add
+  rw [ennDiff, tsub_eq_zero_of_le hle, max_eq_left zero_le, add_comm,
+    ENNReal.add_sub_cancel_right hx]
+
 private theorem ennDiff_self (x : ℝ≥0∞) : ennDiff x x = 0 := by
   simp [ennDiff]
 
@@ -162,6 +176,12 @@ collisions (`⊤.toReal = 0`) on arbitrary trace sets while matching `EnsembleIn
 on `PMF Bool` ensembles. -/
 def WeightIndist (X Y : ℕ → ℝ≥0∞) : Prop :=
   ∀ c : ℕ, ∃ N : ℕ, ∀ n > N, ennDiff (X n) (Y n) < ((n : ℝ≥0∞) ^ c)⁻¹
+
+/-- Semantic characterization of `WeightIndist`. -/
+theorem weightIndist_iff {X Y : ℕ → ℝ≥0∞} :
+    WeightIndist X Y ↔
+      ∀ c : ℕ, ∃ N : ℕ, ∀ n > N, ennDiff (X n) (Y n) < ((n : ℝ≥0∞) ^ c)⁻¹ :=
+  Iff.rfl
 
 /-- `WeightIndist` is reflexive on all extended-real weight sequences. -/
 theorem weightIndist_refl (X : ℕ → ℝ≥0∞) : WeightIndist X X := by

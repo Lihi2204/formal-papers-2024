@@ -26,7 +26,7 @@ pointwise and distributional convergence of `(u^ε, σ^ε)`, and Theorem 4.1
 (`theorem_4_1_riemann_vanishing_viscosity`, `main.tex`, lines 850–911).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -1054,7 +1054,9 @@ For ANY constant Riemann initial and boundary states `(u_0, σ_0)` and `(u_b, σ
 `c`-level set of the `j`-th Riemann invariant:
 1. For every `ε > 0`, `(riemannViscousVelocity ε, riemannViscousStress ε)` defined via (3.18) is a
    classical solution of the parabolic elastodynamics system (3.1) on `quarterPlane` with exact
-   boundary trace `(u_b, σ_b)` at `x = 0` (`t > 0`).
+   boundary trace `(u_b, σ_b)` at `x = 0` (`t > 0`) and exact initial trace (`w^ε(x, t) →
+   exp(-\bar{u}_0 x₀ / (2 ε))` and `(u^ε(x, t), σ^ε(x, t)) → (u_0, σ_0)` both jointly in
+   `quarterPlane` and along `t → 0^+` for every `x₀ > 0`).
 2. As `ε → 0^+`, `u^ε(x, t) → variationalVelocity(x, t)` and `σ^ε(x, t) → variationalStress(x, t)`
    pointwise almost everywhere on `quarterPlane` AND in the sense of distributions against every
    compactly supported continuous test function `φ`.
@@ -1069,9 +1071,28 @@ theorem theorem_4_1_riemann_vanishing_viscosity (k c u₀_val u_b_val : ℝ) (j 
       IsParabolicElastodynamicsSolution ε k quarterPlane
         (riemannViscousVelocity ε k j u₀_val u_b_val)
         (riemannViscousStress ε k c j u₀_val u_b_val) ∧
-      ∀ t > 0,
+      (∀ t > 0,
         riemannViscousVelocity ε k j u₀_val u_b_val 0 t = u_b_val ∧
         riemannViscousStress ε k c j u₀_val u_b_val 0 t = levelSetStress k c j u_b_val) ∧
+      (∀ x₀ > 0,
+        Tendsto (fun p : ℝ × ℝ ↦
+            riemannRobinHeatSol ε (shiftedBurgersVel k j u₀_val) (shiftedBurgersVel k j u_b_val)
+              p.1 p.2)
+          (𝓝[quarterPlane] (x₀, 0))
+          (𝓝 (Real.exp (-shiftedBurgersVel k j u₀_val * x₀ / (2 * ε)))) ∧
+        Tendsto (fun t ↦
+            riemannRobinHeatSol ε (shiftedBurgersVel k j u₀_val) (shiftedBurgersVel k j u_b_val)
+              x₀ t)
+          (𝓝[>] 0)
+          (𝓝 (Real.exp (-shiftedBurgersVel k j u₀_val * x₀ / (2 * ε)))) ∧
+        Tendsto (fun p : ℝ × ℝ ↦ riemannViscousVelocity ε k j u₀_val u_b_val p.1 p.2)
+          (𝓝[quarterPlane] (x₀, 0)) (𝓝 u₀_val) ∧
+        Tendsto (fun p : ℝ × ℝ ↦ riemannViscousStress ε k c j u₀_val u_b_val p.1 p.2)
+          (𝓝[quarterPlane] (x₀, 0)) (𝓝 (levelSetStress k c j u₀_val)) ∧
+        Tendsto (fun t ↦ riemannViscousVelocity ε k j u₀_val u_b_val x₀ t)
+          (𝓝[>] 0) (𝓝 u₀_val) ∧
+        Tendsto (fun t ↦ riemannViscousStress ε k c j u₀_val u_b_val x₀ t)
+          (𝓝[>] 0) (𝓝 (levelSetStress k c j u₀_val)))) ∧
     (∀ᵐ p : ℝ × ℝ ∂volume, p ∈ quarterPlane →
       Tendsto (fun ε ↦ riemannViscousVelocity ε k j u₀_val u_b_val p.1 p.2)
         (𝓝[>] 0) (𝓝 (u p.1 p.2)) ∧
@@ -1084,7 +1105,13 @@ theorem theorem_4_1_riemann_vanishing_viscosity (k c u₀_val u_b_val : ℝ) (j 
           (Function.uncurry (variationalPotential k j (fun _ ↦ u₀_val) (fun _ ↦ u_b_val))) p}
       Tendsto (fun p : ℝ × ℝ ↦ u p.1 p.2) (𝓝[D] (x₀, 0)) (𝓝 u₀_val) ∧
       Tendsto (fun p : ℝ × ℝ ↦ σ p.1 p.2) (𝓝[D] (x₀, 0)) (𝓝 (levelSetStress k c j u₀_val))) :=
-  ⟨fun _ hε ↦ riemannViscous_parabolic_and_boundary hε j u₀_val u_b_val,
+  ⟨fun _ hε ↦
+      let ⟨hpar, hbc⟩ := riemannViscous_parabolic_and_boundary hε j u₀_val u_b_val
+      ⟨hpar, hbc, fun _ hx₀ ↦
+        let ⟨hwq, hwt⟩ := riemannRobinHeatSol_tendsto_initial hε
+          (shiftedBurgersVel k j u₀_val) (shiftedBurgersVel k j u_b_val) hx₀
+        let ⟨huq, hσq, hut, hσt⟩ := riemannViscous_initial_trace hε j u₀_val u_b_val hx₀
+        ⟨hwq, hwt, huq, hσq, hut, hσt⟩⟩,
     riemannViscous_tendsto_ae k c u₀_val u_b_val j,
     variational_isWeakLevelSetElastodynamicsSolution
       (isBoundedIntegrableInitial_const u₀_val) continuous_const,

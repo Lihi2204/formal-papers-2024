@@ -64,28 +64,31 @@ $u_n(t) = 0$ for $n > N + J$ and $t > 0$.
 
 ## Source correspondence
 
-* Section 3, Eqs.--:
+* Section 3, Eqs. (3.8)--(3.9):
   `truncatedDyadicVecField`, `truncatedFlowMap`, `dyadicTruncatedFlowMap`,
   `isTimeScaleInvariant_truncatedFlowMap`, `isNLevelRegularization_truncatedFlowMap`,
   `truncatedFlowMap_succ_eq_rgOp`, and `isCanonicalRegularization_truncatedFlowMap`.
-* Section 4, Eqs.--:
+* Section 4, Eqs. (4.9)--(4.10):
   `dyadicIC1`, `dyadicIC2`, `dyadicSimBC`, `hasFiniteShellEnergy_dyadicIC1`,
   `hasFiniteShellEnergy_dyadicIC2`, `contDiff_dyadicSimBC`, and `dyadicTruncated_sim_nonvacuity`.
-* Appendix 8.1, Eqs.--:
+* Appendix (Section 9.1), Eqs. (9.1)--(9.4):
   `sum_wavenumber_mul_truncCoupling`, `inner_truncatedDyadicVecField_eq`,
   `inner_truncatedDyadicVecField_le`, `hasDerivWithinAt_norm_truncatedDyadic`,
   `norm_deriv_truncatedDyadic_le`, `norm_le_add_integral_of_truncatedDyadicSol_Icc`, and
   `existsUnique_truncatedDyadicODESol`.
-* Appendix 8.2:
+* Appendix (Section 9.2):
   `isRenormalizable_truncatedFlowMap`, `truncatedFlowMap_succ_eq_rgOp`,
   `isCanonicalRegularization_truncatedFlowMap`, and `rgIter_truncatedFlowMap`.
 
 ## Formalization Notes
 
-None.
+`truncatedFlowMap` and `dyadicTruncatedFlowMap` construct `ShellFlowMap` instances restricted to
+finite-energy initial sequences `HasFiniteShellEnergy a` ($\ell^2$) and $C^1$ boundary functions
+`ContDiffOn ℝ 1 b (Ici 0)`, matching Sections 2--3 and Appendix (Sections 9.1--9.2) of the source
+paper.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function intervalIntegral MeasureTheory Metric Set WithLp
 open scoped NNReal Topology RealInnerProductSpace
@@ -97,7 +100,7 @@ namespace Papers.arxiv_2408_04659
 /-- Predecessor shell value $u_{(i+1)-1}$ for a finite shell vector `x : EuclideanSpace ℝ (Fin M)`
 with boundary value `b₀`: equal to `b₀` at shell `i.1 = 0` ($n = 1$) and `x ⟨i.1 - 1, _⟩` at
 higher shells `i.1 ≥ 1`. -/
-def truncPrev {M : ℕ} (b₀ : ℝ) (x : EuclideanSpace ℝ (Fin M)) (i : Fin M) : ℝ :=
+@[expose] def truncPrev {M : ℕ} (b₀ : ℝ) (x : EuclideanSpace ℝ (Fin M)) (i : Fin M) : ℝ :=
   if i.1 = 0 then b₀ else x ⟨i.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le i.1 1) i.2⟩
 
 theorem truncPrev_def {M : ℕ} (b₀ : ℝ) (x : EuclideanSpace ℝ (Fin M)) (i : Fin M) :
@@ -122,7 +125,7 @@ theorem truncPrev_smul {M : ℕ} (α b₀ : ℝ) (x : EuclideanSpace ℝ (Fin M)
 /-- Successor shell value $u_{(i+1)+1}$ for a finite shell vector `x : EuclideanSpace ℝ (Fin M)`
 under the sharp ultraviolet cutoff $u_n = 0$ for $n > M$: equal to `x ⟨i.1 + 1, _⟩` when
 `i.1 + 1 < M` and `0` at the top shell `i.1 + 1 = M`. -/
-def truncNext {M : ℕ} (x : EuclideanSpace ℝ (Fin M)) (i : Fin M) : ℝ :=
+@[expose] def truncNext {M : ℕ} (x : EuclideanSpace ℝ (Fin M)) (i : Fin M) : ℝ :=
   if h : i.1 + 1 < M then x ⟨i.1 + 1, h⟩ else 0
 
 theorem truncNext_def {M : ℕ} (x : EuclideanSpace ℝ (Fin M)) (i : Fin M) :
@@ -145,7 +148,7 @@ theorem truncNext_smul {M : ℕ} (α : ℝ) (x : EuclideanSpace ℝ (Fin M)) (i 
 ideal Desnyansky--Novikov coupling at shells `0 ≤ i.1 < N` ($n = 1, \ldots, N$), quadratic
 eddy-viscosity damping `- |u_n| u_n` at buffer shells `N ≤ i.1 < N + J`
 ($n = N + 1, \ldots, N + J$), and sharp ultraviolet cutoff $u_n = 0$ for $n > N + J$. -/
-noncomputable def truncatedDyadicVecField (lam : ℝ) (N J : ℕ) (b₀ : ℝ)
+@[expose] noncomputable def truncatedDyadicVecField (lam : ℝ) (N J : ℕ) (b₀ : ℝ)
     (x : EuclideanSpace ℝ (Fin (N + J))) : EuclideanSpace ℝ (Fin (N + J)) :=
   toLp 2 fun i : Fin (N + J) ↦
     let f_i := dyadicCoupling lam (truncPrev b₀ x i) (x i) (truncNext x i)
@@ -191,7 +194,7 @@ theorem truncatedDyadicVecField_smul (lam : ℝ) (N J : ℕ) {α : ℝ} (hα : 0
   split_ifs <;> ring
 
 /-- Extension of a finite shell vector `x : EuclideanSpace ℝ (Fin M)` by zero to `ℕ → ℝ`. -/
-def extendFinZero {M : ℕ} (x : EuclideanSpace ℝ (Fin M)) : ℕ → ℝ :=
+@[expose] def extendFinZero {M : ℕ} (x : EuclideanSpace ℝ (Fin M)) : ℕ → ℝ :=
   fun k ↦ if hk : k < M then x ⟨k, hk⟩ else 0
 
 theorem extendFinZero_def {M : ℕ} (x : EuclideanSpace ℝ (Fin M)) (k : ℕ) :
@@ -209,7 +212,7 @@ theorem extendFinZero_fin {M : ℕ} (x : EuclideanSpace ℝ (Fin M)) (i : Fin M)
     extendFinZero x i.1 = x i := extendFinZero_of_lt x i.2
 
 /-- Projection of an infinite shell sequence `a : ℕ → ℝ` onto `EuclideanSpace ℝ (Fin (N + J))`. -/
-noncomputable def truncProj (N J : ℕ) (a : ℕ → ℝ) : EuclideanSpace ℝ (Fin (N + J)) :=
+@[expose] noncomputable def truncProj (N J : ℕ) (a : ℕ → ℝ) : EuclideanSpace ℝ (Fin (N + J)) :=
   toLp 2 fun i : Fin (N + J) ↦ a i.1
 
 theorem truncProj_def (N J : ℕ) (a : ℕ → ℝ) :
@@ -489,7 +492,7 @@ private lemma abs_dyadicCoupling_sub_le (lam u₁ u₂ v₁ v₂ w₁ w₂ B R :
 
 /-- Explicit local Lipschitz constant for `truncatedDyadicVecField lam N J b₀` on `{x | ‖x‖ ≤ R}`.
 -/
-noncomputable def truncBallLipConst (lam : ℝ) (N J : ℕ) (b₀ R : ℝ) : ℝ :=
+@[expose] noncomputable def truncBallLipConst (lam : ℝ) (N J : ℕ) (b₀ R : ℝ) : ℝ :=
   Real.sqrt (∑ i : Fin (N + J), (wavenumber lam i.1) ^ 2) *
     (2 * max |b₀| R + (2 * |lam| + 2) * R)
 
@@ -853,7 +856,7 @@ theorem existsUnique_truncatedDyadicODESol {lam : ℝ} (hlam : 0 < lam) (N J : �
 
 /-- Selected global ODE trajectory on `EuclideanSpace ℝ (Fin (N + J))` for `0 < lam`, normalized to
 the constant curve `x₀` when `b` is not continuous on `[0, ∞)`. -/
-noncomputable def truncatedODESol (lam : ℝ) (hlam : 0 < lam) (N J : ℕ)
+@[expose] noncomputable def truncatedODESol (lam : ℝ) (hlam : 0 < lam) (N J : ℕ)
     (x₀ : EuclideanSpace ℝ (Fin (N + J))) (b : ℝ → ℝ) : ℝ → EuclideanSpace ℝ (Fin (N + J)) := by
   classical
   exact if hb : ContinuousOn b (Ici 0) then
@@ -894,25 +897,33 @@ theorem truncatedODESol_zero {lam : ℝ} (hlam : 0 < lam) (N J : ℕ)
 /-! ## Construction of `truncatedFlowMap` ($\Phi^{(N, J)}$) and Finite Energy -/
 
 /-- Flow map $\Phi^{(N, J)}$ of the truncated eddy-viscosity IBVP for `0 < lam` and `N, J : ℕ`,
-returning `a` at `t = 0`, and at `t > 0` (for `b` continuous on `[0, ∞)`) returning the active
+returning `a` at `t = 0`, and at `t > 0` (for `a ∈ ℓ^2` and `b ∈ C^1`) returning the active
 finite-dimensional ODE trajectory on shells `0 ≤ k < N + J` and `0` on shells `k ≥ N + J`. -/
-noncomputable def truncatedFlowMap (lam : ℝ) (hlam : 0 < lam) (N J : ℕ) : ShellFlowMap :=
+@[expose] noncomputable def truncatedFlowMap (lam : ℝ) (hlam : 0 < lam) (N J : ℕ) :
+    ShellFlowMap :=
   ShellFlowMap.ofRawFlow
     (fun t a b ↦
       if t = 0 then a else extendFinZero (truncatedODESol lam hlam N J (truncProj N J a) b t))
-    (fun a {_} _ ↦ ite_eq_left rfl)
-    (fun {t} ht a {b₁ b₂} hb₁ hb₂ heq ↦ by
+    (fun {_} _ {_} _ ↦ ite_eq_left rfl)
+    (fun {t} ht {a} ha {b} _ ↦ by
+      rcases ht.eq_or_lt with rfl | hgt
+      · simpa [ite_eq_left rfl] using ha
+      · rw [ite_eq_right hgt.ne', hasFiniteShellEnergy_iff]
+        refine summable_of_ne_finset_zero (s := Finset.range (N + J)) fun k hk ↦ ?_
+        rw [extendFinZero_of_ge _ (not_lt.mp (Finset.mem_range.not.mp hk)), zero_pow two_ne_zero])
+    (fun {t} ht {a} _ {b₁ b₂} hb₁ hb₂ heq ↦ by
       rcases ht.eq_or_lt with rfl | hgt
       · rw [ite_eq_left rfl, ite_eq_left rfl]
       · rw [ite_eq_right hgt.ne', ite_eq_right hgt.ne']
         congr 1
-        have hx₁ := truncatedODESol_spec hlam N J (truncProj N J a) hb₁
-        have hx₂ := truncatedODESol_spec hlam N J (truncProj N J a) hb₂
-        exact eqOn_truncatedDyadicODESol_Icc lam N J (hb₁.mono Icc_subset_Ici_self) heq
+        have hx₁ := truncatedODESol_spec hlam N J (truncProj N J a) hb₁.continuousOn
+        have hx₂ := truncatedODESol_spec hlam N J (truncProj N J a) hb₂.continuousOn
+        exact eqOn_truncatedDyadicODESol_Icc lam N J
+          (hb₁.continuousOn.mono Icc_subset_Ici_self) heq
           (hx₁.apply_zero.trans hx₂.apply_zero.symm)
           (fun r hr ↦ hx₁.hasDerivWithinAt_Icc t hr)
           (fun r hr ↦ hx₂.hasDerivWithinAt_Icc t hr) ⟨ht, le_rfl⟩)
-    (fun {t s} ht hs a {b} hb ↦ by
+    (fun {t s} ht hs {a} _ {b} hb ↦ by
       rcases ht.eq_or_lt with rfl | ht_pos
       · simp [zero_add]
       · rcases hs.eq_or_lt with rfl | hs_pos
@@ -922,7 +933,7 @@ noncomputable def truncatedFlowMap (lam : ℝ) (hlam : 0 < lam) (N J : ℕ) : Sh
             truncProj_extendFinZero]
           congr 1
           set x := truncatedODESol lam hlam N J (truncProj N J a) b
-          have hx := truncatedODESol_spec hlam N J (truncProj N J a) hb
+          have hx := truncatedODESol_spec hlam N J (truncProj N J a) hb.continuousOn
           have hshift_sol : ODE.IsGlobalODESolutionIci
               (fun τ u ↦ truncatedDyadicVecField lam N J (timeShiftBoundary t b τ) u)
               (x t) (fun τ ↦ x (t + τ)) := by
@@ -934,8 +945,8 @@ noncomputable def truncatedFlowMap (lam : ℝ) (hlam : 0 < lam) (N J : ℕ) : Sh
               simpa using (hasDerivWithinAt_id τ (Ici 0)).const_add t
             simpa [Function.comp_def, one_smul] using
               (hx.hasDerivWithinAt (add_nonneg ht hτ)).scomp τ hinner hmaps
-          exact truncatedODESol_unique hlam N J (x t) (continuousOn_timeShiftBoundary ht hb)
-            hshift_sol hs)
+          exact truncatedODESol_unique hlam N J (x t)
+            (contDiffOn_timeShiftBoundary ht hb).continuousOn hshift_sol hs)
 
 /-- Dyadic ($\lambda = 2$) truncated eddy-viscosity flow map $\Phi^{(N, J)}$. -/
 noncomputable abbrev dyadicTruncatedFlowMap (N J : ℕ) : ShellFlowMap :=
@@ -943,39 +954,36 @@ noncomputable abbrev dyadicTruncatedFlowMap (N J : ℕ) : ShellFlowMap :=
 
 /-- On every active shell `k < N + J` and for all `t ≥ 0` (including `t = 0`),
 `(truncatedFlowMap lam hlam N J).flow t a b k` agrees with coordinate `⟨k, hk⟩` of
-`truncatedODESol`. -/
+`truncatedODESol` for `a ∈ ℓ^2` and `b ∈ C^1`. -/
 @[simp, grind =]
 theorem truncatedFlowMap_apply_lt {lam : ℝ} (hlam : 0 < lam) (N J : ℕ) {t : ℝ} (ht : 0 ≤ t)
-    (a : ℕ → ℝ) {b : ℝ → ℝ} (hb : ContinuousOn b (Ici 0)) {k : ℕ} (hk : k < N + J) :
+    {a : ℕ → ℝ} (ha : HasFiniteShellEnergy a) {b : ℝ → ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0))
+    {k : ℕ} (hk : k < N + J) :
     (truncatedFlowMap lam hlam N J).flow t a b k =
       truncatedODESol lam hlam N J (truncProj N J a) b t ⟨k, hk⟩ := by
-  rw [truncatedFlowMap, ShellFlowMap.ofRawFlow_apply_nonneg _ _ _ _ ht a hb]
+  rw [truncatedFlowMap, ShellFlowMap.ofRawFlow_apply_nonneg _ (fun {_} _ {_} _ ↦ ite_eq_left rfl)
+    _ _ _ ht ha hb]
   rcases ht.eq_or_lt with rfl | hgt
   · simp
   · rw [ite_eq_right hgt.ne', extendFinZero_of_lt _ hk]
 
-/-- For `t > 0` and `k ≥ N + J`, `(truncatedFlowMap lam hlam N J).flow t a b k = 0`. -/
+/-- For `t > 0`, `a ∈ ℓ^2`, `b ∈ C^1`, and `k ≥ N + J`,
+`(truncatedFlowMap lam hlam N J).flow t a b k = 0`. -/
 @[simp, grind =]
 theorem truncatedFlowMap_apply_ge_of_pos {lam : ℝ} (hlam : 0 < lam) (N J : ℕ) {t : ℝ}
-    (ht : 0 < t) (a : ℕ → ℝ) {b : ℝ → ℝ} (hb : ContinuousOn b (Ici 0)) {k : ℕ}
-    (hk : N + J ≤ k) :
+    (ht : 0 < t) {a : ℕ → ℝ} (ha : HasFiniteShellEnergy a) {b : ℝ → ℝ}
+    (hb : ContDiffOn ℝ 1 b (Ici 0)) {k : ℕ} (hk : N + J ≤ k) :
     (truncatedFlowMap lam hlam N J).flow t a b k = 0 := by
-  rw [truncatedFlowMap, ShellFlowMap.ofRawFlow_apply_nonneg _ _ _ _ ht.le a hb,
-    ite_eq_right ht.ne', extendFinZero_of_ge _ hk]
+  rw [truncatedFlowMap, ShellFlowMap.ofRawFlow_apply_nonneg _ (fun {_} _ {_} _ ↦ ite_eq_left rfl)
+    _ _ _ ht.le ha hb, ite_eq_right ht.ne', extendFinZero_of_ge _ hk]
 
 /-- Any finite-energy initial state `a` produces a finite-energy trajectory under
-`truncatedFlowMap lam hlam N J` at all times `t ≥ 0` (and at all `t > 0` even without finite initial
-energy, due to the sharp cutoff above shell `N + J`). -/
+`truncatedFlowMap lam hlam N J` at all times `t ≥ 0` and $C^1$ boundary functions `b`. -/
 theorem hasFiniteShellEnergy_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N J : ℕ)
-    {a : ℕ → ℝ} (ha : HasFiniteShellEnergy a) {b : ℝ → ℝ} (hb : ContinuousOn b (Ici 0))
+    {a : ℕ → ℝ} (ha : HasFiniteShellEnergy a) {b : ℝ → ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0))
     {t : ℝ} (ht : 0 ≤ t) :
-    HasFiniteShellEnergy ((truncatedFlowMap lam hlam N J).flow t a b) := by
-  rcases ht.eq_or_lt with rfl | hgt
-  · simpa using ha
-  · rw [hasFiniteShellEnergy_iff]
-    refine summable_of_ne_finset_zero (s := Finset.range (N + J)) fun k hk ↦ ?_
-    have hge : N + J ≤ k := by simpa [Finset.mem_range] using hk
-    simp [truncatedFlowMap_apply_ge_of_pos hlam N J hgt a hb hge]
+    HasFiniteShellEnergy ((truncatedFlowMap lam hlam N J).flow t a b) :=
+  (truncatedFlowMap lam hlam N J).energy ht ha hb
 
 /-! ## Time-Scale Invariance, `$N$-Level` Property, Renormalizability, and RG Recursion -/
 
@@ -1002,16 +1010,16 @@ private lemma continuousOn_euclidean_iff {M : ℕ} {x : ℝ → EuclideanSpace �
 theorem isTimeScaleInvariant_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N J : ℕ) :
     IsTimeScaleInvariant (truncatedFlowMap lam hlam N J) := by
   rw [isTimeScaleInvariant_def]
-  intro α hα t ht a b hb
+  intro α hα t ht a ha b hb
   rcases ht.eq_or_lt with rfl | ht_pos
   · simp [zero_div, smul_smul, inv_mul_cancel₀ hα.ne']
   · have hta_pos : 0 < t / α := div_pos ht_pos hα
-    have hb_α : ContinuousOn (timeScaleBoundary α b) (Ici 0) :=
-      continuousOn_timeScaleBoundary hα.le hb
+    have hb_α : ContDiffOn ℝ 1 (timeScaleBoundary α b) (Ici 0) :=
+      contDiffOn_timeScaleBoundary hα.le hb
     set x := truncatedODESol lam hlam N J (truncProj N J a) b
     have hx : ODE.IsGlobalODESolutionIci
         (fun s u ↦ truncatedDyadicVecField lam N J (b s) u) (truncProj N J a) x :=
-      truncatedODESol_spec hlam N J (truncProj N J a) hb
+      truncatedODESol_spec hlam N J (truncProj N J a) hb.continuousOn
     let x_α : ℝ → EuclideanSpace ℝ (Fin (N + J)) := fun s ↦ α • x (α * s)
     have hx_α_sol : ODE.IsGlobalODESolutionIci
         (fun s u ↦ truncatedDyadicVecField lam N J (timeScaleBoundary α b s) u)
@@ -1028,17 +1036,18 @@ theorem isTimeScaleInvariant_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N J 
       simp only [x_α, timeScaleBoundary_apply, truncatedDyadicVecField_smul lam N J hα.le,
         smul_smul]
       ring_nf
-    have huniq := truncatedODESol_unique hlam N J (truncProj N J (α • a)) hb_α hx_α_sol hta_pos.le
+    have huniq := truncatedODESol_unique hlam N J (truncProj N J (α • a)) hb_α.continuousOn
+      hx_α_sol hta_pos.le
     ext k
     by_cases hk : k < N + J
     · simp only [Pi.smul_apply, smul_eq_mul,
-        truncatedFlowMap_apply_lt hlam N J ht_pos.le a hb hk,
-        truncatedFlowMap_apply_lt hlam N J hta_pos.le (α • a) hb_α hk, ← huniq]
+        truncatedFlowMap_apply_lt hlam N J ht_pos.le ha hb hk,
+        truncatedFlowMap_apply_lt hlam N J hta_pos.le (ha.smul α) hb_α hk, ← huniq]
       dsimp only [x_α, x]
       simp [mul_div_cancel₀ t hα.ne', inv_mul_cancel_left₀ hα.ne']
     · have hge : N + J ≤ k := not_lt.mp hk
-      simp [truncatedFlowMap_apply_ge_of_pos hlam N J ht_pos a hb hge,
-        truncatedFlowMap_apply_ge_of_pos hlam N J hta_pos (α • a) hb_α hge]
+      simp [truncatedFlowMap_apply_ge_of_pos hlam N J ht_pos ha hb hge,
+        truncatedFlowMap_apply_ge_of_pos hlam N J hta_pos (ha.smul α) hb_α hge]
 
 /-- **`$N$-level regularization` property**: for `0 < lam`, `N : ℕ`, and `1 ≤ J`,
 `truncatedFlowMap lam hlam N J` satisfies the ideal dyadic equations at all shells `0 ≤ k < N` on
@@ -1047,7 +1056,7 @@ theorem isNLevelRegularization_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N 
     (hJ : 1 ≤ J) :
     IsNLevelRegularization lam N (truncatedFlowMap lam hlam N J) := by
   rw [isNLevelRegularization_iff]
-  intro a b hb k hk
+  intro a ha b hb k hk
   rw [isIdealDyadicShellAt_iff]
   intro t ht
   have hkNJ : k < N + J := by omega
@@ -1055,7 +1064,7 @@ theorem isNLevelRegularization_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N 
   set x := truncatedODESol lam hlam N J (truncProj N J a) b
   have hx : ODE.IsGlobalODESolutionIci
       (fun s u ↦ truncatedDyadicVecField lam N J (b s) u) (truncProj N J a) x :=
-    truncatedODESol_spec hlam N J (truncProj N J a) hb
+    truncatedODESol_spec hlam N J (truncProj N J a) hb.continuousOn
   have hcoord : HasDerivWithinAt (fun s ↦ x s ⟨k, hkNJ⟩)
       (truncatedDyadicVecField lam N J (b t) (x t) ⟨k, hkNJ⟩) (Ici 0) t :=
     (hasDerivWithinAt_coordinatewise_iff.mp (hx.hasDerivWithinAt ht)) ⟨k, hkNJ⟩
@@ -1065,12 +1074,12 @@ theorem isNLevelRegularization_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N 
     | zero => simp
     | succ m =>
       have hm : m < N + J := Nat.lt_of_succ_lt hkNJ
-      simp [ShellFlowMap.traj_apply, truncatedFlowMap_apply_lt hlam N J ht a hb hm, x]
+      simp [ShellFlowMap.traj_apply, truncatedFlowMap_apply_lt hlam N J ht ha hb hm, x]
   have hcurr : (truncatedFlowMap lam hlam N J).traj a b t k = x t ⟨k, hkNJ⟩ := by
-    simp [ShellFlowMap.traj_apply, truncatedFlowMap_apply_lt hlam N J ht a hb hkNJ, x]
+    simp [ShellFlowMap.traj_apply, truncatedFlowMap_apply_lt hlam N J ht ha hb hkNJ, x]
   have hnext : (truncatedFlowMap lam hlam N J).traj a b t (k + 1) =
       truncNext (x t) ⟨k, hkNJ⟩ := by
-    rw [ShellFlowMap.traj_apply, truncatedFlowMap_apply_lt hlam N J ht a hb hk1NJ,
+    rw [ShellFlowMap.traj_apply, truncatedFlowMap_apply_lt hlam N J ht ha hb hk1NJ,
       truncNext_of_lt (x t) (i := ⟨k, hkNJ⟩) hk1NJ]
   have hrhs : dyadicShellField lam (b t) ((truncatedFlowMap lam hlam N J).traj a b t) k =
       truncatedDyadicVecField lam N J (b t) (x t) ⟨k, hkNJ⟩ := by
@@ -1078,7 +1087,7 @@ theorem isNLevelRegularization_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N 
       truncatedDyadicVecField_apply_of_lt lam N J (b t) (x t) hk]
   rw [hrhs]
   refine hcoord.congr (fun s hs ↦ ?_) hcurr
-  simp [ShellFlowMap.traj_apply, truncatedFlowMap_apply_lt hlam N J hs a hb hkNJ, x]
+  simp [ShellFlowMap.traj_apply, truncatedFlowMap_apply_lt hlam N J hs ha hb hkNJ, x]
 
 private lemma truncatedDyadicVecField_succ_zero {lam : ℝ} (hlam : lam ≠ 0) (N : ℕ) {J : ℕ}
     (hJ : 1 ≤ J) (b₀ : ℝ) (w : EuclideanSpace ℝ (Fin (N + 1 + J))) :
@@ -1121,7 +1130,8 @@ private lemma truncatedDyadicVecField_scaleUp_tail {lam : ℝ} (hlam : 0 ≤ lam
   · rw [ite_eq_right hi, ite_eq_right (fun hlt ↦ hi (Nat.lt_of_succ_lt_succ hlt))]; ring
 
 private theorem isRGShellOneSol_truncated_firstShell {lam : ℝ} (hlam : 0 < lam) (N : ℕ) {J : ℕ}
-    (hJ : 1 ≤ J) (a : ℕ → ℝ) {b : ℝ → ℝ} (hb : ContinuousOn b (Ici 0)) :
+    (hJ : 1 ≤ J) {a : ℕ → ℝ} (ha : HasFiniteShellEnergy a) {b : ℝ → ℝ}
+    (hb : ContDiffOn ℝ 1 b (Ici 0)) :
     let x := truncatedODESol lam hlam (N + 1) J (truncProj (N + 1) J a) b
     let u₁ : ℝ → ℝ := fun t ↦ x t ⟨0, by omega⟩
     let xTilde : ℝ → EuclideanSpace ℝ (Fin (N + J)) :=
@@ -1131,11 +1141,29 @@ private theorem isRGShellOneSol_truncated_firstShell {lam : ℝ} (hlam : 0 < lam
         (truncatedODESol lam hlam N J (truncProj N J (scaleUp lam a)) (fun s ↦ lam * u₁ s))
         (Ici 0) := by
   intro x u₁ xTilde
-  have hx := truncatedODESol_spec hlam (N + 1) J (truncProj (N + 1) J a) hb
-  have hu₁_cont : ContinuousOn u₁ (Ici 0) :=
-    (continuousOn_euclidean_iff.mp hx.continuousOn) ⟨0, by omega⟩
-  have hlam_u₁_cont : ContinuousOn (fun s ↦ lam * u₁ s) (Ici 0) :=
-    continuousOn_const.mul hu₁_cont
+  have hx := truncatedODESol_spec hlam (N + 1) J (truncProj (N + 1) J a) hb.continuousOn
+  have hlam_u₁_cd : ContDiffOn ℝ 1 (fun s ↦ lam * u₁ s) (Ici 0) := by
+    refine contDiffOn_one_const_mul lam (contDiffOn_one_of_hasDerivWithinAt
+      (fun t ht ↦ (hasDerivWithinAt_coordinatewise_iff.mp (hx.hasDerivWithinAt ht)) ⟨0, by omega⟩)
+      ?_)
+    have h1 : (0 : ℕ) < N + 1 := Nat.zero_lt_succ N
+    have h2 : (0 : ℕ) + 1 < N + 1 + J := by omega
+    have hx_cont := continuousOn_euclidean_iff.mp hx.continuousOn
+    have hrew : ∀ t, truncatedDyadicVecField lam (N + 1) J (b t) (x t) ⟨0, by omega⟩ =
+        wavenumber lam 0 * ((b t) ^ 2 - lam * x t ⟨0, by omega⟩ * x t ⟨1, h2⟩) := fun t ↦ by
+      rw [truncatedDyadicVecField_apply_of_lt lam (N + 1) J (b t) (x t) (i := ⟨0, by omega⟩) h1,
+        truncPrev_zero, truncNext_of_lt (x t) (i := ⟨0, by omega⟩) h2, dyadicCoupling_def]
+    have hrhs_cont0 : ContinuousOn (fun t ↦ wavenumber lam 0 *
+        ((b t) ^ 2 - lam * x t ⟨0, by omega⟩ * x t ⟨1, h2⟩)) (Ici 0) :=
+      continuousOn_const.mul ((hb.continuousOn.pow 2).sub
+        ((continuousOn_const.mul (hx_cont ⟨0, by omega⟩)).mul (hx_cont ⟨1, h2⟩)))
+    have hrhs_cont : ContinuousOn
+        (fun t ↦ truncatedDyadicVecField lam (N + 1) J (b t) (x t) ⟨0, by omega⟩) (Ici 0) :=
+      hrhs_cont0.congr fun t _ ↦ hrew t
+    exact hrhs_cont
+  have hu₁_cd : ContDiffOn ℝ 1 u₁ (Ici 0) := by
+    have hdiv := contDiffOn_one_const_mul lam⁻¹ hlam_u₁_cd
+    simpa only [inv_mul_cancel_left₀ hlam.ne'] using hdiv
   have hxTilde_sol : ODE.IsGlobalODESolutionIci
       (fun t u ↦ truncatedDyadicVecField lam N J (lam * u₁ t) u)
       (truncProj N J (scaleUp lam a)) xTilde := by
@@ -1148,17 +1176,17 @@ private theorem isRGShellOneSol_truncated_firstShell {lam : ℝ} (hlam : 0 < lam
       ⟨i.1 + 1, by omega⟩
     have hscale := truncatedDyadicVecField_scaleUp_tail hlam.le N J (b t) (x t) i
     simpa only [xTilde, u₁, hscale] using hd_j.const_mul lam
-  have hxTilde_eq := truncatedODESol_unique hlam N J (truncProj N J (scaleUp lam a)) hlam_u₁_cont
-    hxTilde_sol
+  have hxTilde_eq := truncatedODESol_unique hlam N J (truncProj N J (scaleUp lam a))
+    hlam_u₁_cd.continuousOn hxTilde_sol
   refine ⟨?_, hxTilde_eq⟩
   rw [isRGShellOneSol_iff]
-  refine ⟨by simp [u₁, x], fun t ht ↦ ?_⟩
+  refine ⟨hu₁_cd, by simp [u₁, x], fun t ht ↦ ?_⟩
   have hd_0 := (hasDerivWithinAt_coordinatewise_iff.mp (hx.hasDerivWithinAt ht)) ⟨0, by omega⟩
   have h0NJ : 0 < N + J := by omega
   have hflow0 :
       (truncatedFlowMap lam hlam N J).flow t (scaleUp lam a) (fun s ↦ lam * u₁ s) 0 =
         lam * x t ⟨1, by omega⟩ := by
-    rw [truncatedFlowMap_apply_lt hlam N J ht (scaleUp lam a) hlam_u₁_cont h0NJ, ← hxTilde_eq ht]
+    rw [truncatedFlowMap_apply_lt hlam N J ht (ha.scaleUp lam) hlam_u₁_cd h0NJ, ← hxTilde_eq ht]
   rw [hflow0, ← truncatedDyadicVecField_succ_zero hlam.ne' N hJ (b t) (x t)]
   exact hd_0
 
@@ -1168,18 +1196,18 @@ theorem isRenormalizable_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N : ℕ)
     (hJ : 1 ≤ J) :
     IsRenormalizable lam (truncatedFlowMap lam hlam N J) := by
   rw [isRenormalizable_iff]
-  intro a b hb
+  intro a ha b hb
   let x := truncatedODESol lam hlam (N + 1) J (truncProj (N + 1) J a) b
   let u₁ : ℝ → ℝ := fun t ↦ x t ⟨0, by omega⟩
-  obtain ⟨hu₁_sol, _⟩ := isRGShellOneSol_truncated_firstShell hlam N hJ a hb
+  obtain ⟨hu₁_sol, _⟩ := isRGShellOneSol_truncated_firstShell hlam N hJ ha hb
   refine ⟨u₁, hu₁_sol, fun v₁ hv₁ ↦ ?_⟩
-  have hv₁_cont : ContinuousOn (fun s ↦ lam * v₁ s) (Ici 0) :=
-    continuousOn_const.mul hv₁.continuousOn
+  have hv₁_cd : ContDiffOn ℝ 1 (fun s ↦ lam * v₁ s) (Ici 0) :=
+    contDiffOn_one_const_mul lam hv₁.contDiffOn
   set yTilde := truncatedODESol lam hlam N J (truncProj N J (scaleUp lam a)) (fun s ↦ lam * v₁ s)
   have hyTilde : ODE.IsGlobalODESolutionIci
       (fun t u ↦ truncatedDyadicVecField lam N J (lam * v₁ t) u)
       (truncProj N J (scaleUp lam a)) yTilde :=
-    truncatedODESol_spec hlam N J (truncProj N J (scaleUp lam a)) hv₁_cont
+    truncatedODESol_spec hlam N J (truncProj N J (scaleUp lam a)) hv₁_cd.continuousOn
   let y : ℝ → EuclideanSpace ℝ (Fin (N + 1 + J)) := fun t ↦
     toLp 2 fun j : Fin (N + 1 + J) ↦
       if hj : j.1 = 0 then v₁ t else yTilde t ⟨j.1 - 1, by omega⟩ / lam
@@ -1195,7 +1223,7 @@ theorem isRenormalizable_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N : ℕ)
       · change ContinuousOn (fun τ ↦ yTilde τ ⟨m, by omega⟩ / lam) (Ici 0)
         exact ((continuousOn_euclidean_iff.mp hyTilde.continuousOn) ⟨m, by omega⟩).div_const lam
     · ext ⟨_ | m, hm⟩
-      · simpa [y] using hv₁.1
+      · simpa [y] using hv₁.2.1
       · simp [y, yTilde, scaleUp_apply, mul_div_cancel_left₀ _ hlam.ne']
     · refine hasDerivWithinAt_coordinatewise_iff.mpr fun j ↦ ?_
       rcases j with ⟨_ | m, hm⟩
@@ -1203,7 +1231,7 @@ theorem isRenormalizable_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N : ℕ)
         have hflow0 :
             (truncatedFlowMap lam hlam N J).flow t (scaleUp lam a) (fun s ↦ lam * v₁ s) 0 =
               yTilde t ⟨0, h0NJ⟩ :=
-          truncatedFlowMap_apply_lt hlam N J ht (scaleUp lam a) hv₁_cont h0NJ
+          truncatedFlowMap_apply_lt hlam N J ht (ha.scaleUp lam) hv₁_cd h0NJ
         have hy1 : lam * y t ⟨1, by omega⟩ = yTilde t ⟨0, h0NJ⟩ := by
           simpa [y] using mul_div_cancel₀ (yTilde t ⟨0, h0NJ⟩) hlam.ne'
         have hrhs : truncatedDyadicVecField lam (N + 1) J (b t) (y t) ⟨0, hm⟩ =
@@ -1213,7 +1241,7 @@ theorem isRenormalizable_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N : ℕ)
                   lam) := by
           rw [truncatedDyadicVecField_succ_zero hlam.ne' N hJ (b t) (y t), hy1, hflow0]; rfl
         rw [hrhs]
-        exact (isRGShellOneSol_iff.mp hv₁).2 t ht
+        exact (isRGShellOneSol_iff.mp hv₁).2.2 t ht
       · let i : Fin (N + J) := ⟨m, by omega⟩
         have hd_i := (hasDerivWithinAt_coordinatewise_iff.mp (hyTilde.hasDerivWithinAt ht)) i
         have hscale := truncatedDyadicVecField_scaleUp_tail hlam.le N J (b t) (y t) i
@@ -1222,7 +1250,8 @@ theorem isRenormalizable_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N : ℕ)
         have hdiv := hd_i.const_mul lam⁻¹
         rw [hscale, inv_mul_cancel_left₀ hlam.ne'] at hdiv
         simpa [y, i, div_eq_inv_mul] using hdiv
-  have hy_eq := truncatedODESol_unique hlam (N + 1) J (truncProj (N + 1) J a) hb hy_sol
+  have hy_eq := truncatedODESol_unique hlam (N + 1) J (truncProj (N + 1) J a) hb.continuousOn
+    hy_sol
   intro t ht
   exact congr_arg (fun w : EuclideanSpace ℝ (Fin (N + 1 + J)) ↦ w ⟨0, by omega⟩) (hy_eq ht)
 
@@ -1232,41 +1261,42 @@ theorem truncatedFlowMap_succ_eq_rgOp {lam : ℝ} (hlam : 0 < lam) (N : ℕ) {J 
     truncatedFlowMap lam hlam (N + 1) J =
       rgOp lam hlam.ne' (truncatedFlowMap lam hlam N J)
         (isRenormalizable_truncatedFlowMap hlam N hJ) := by
-  refine ShellFlowMap.ext_of_pos fun {t} ht a {b} hb ↦ ?_
-  let hRen := isRenormalizable_truncatedFlowMap hlam N hJ
+  refine ShellFlowMap.ext_of_pos fun {t} ht {a} ha {b} hb ↦ ?_
+  let hRen : IsRenormalizable lam (truncatedFlowMap lam hlam N J) :=
+    isRenormalizable_truncatedFlowMap hlam N hJ
   set x := truncatedODESol lam hlam (N + 1) J (truncProj (N + 1) J a) b
   let u₁ : ℝ → ℝ := fun s ↦ x s ⟨0, by omega⟩
   let xTilde : ℝ → EuclideanSpace ℝ (Fin (N + J)) :=
     fun s ↦ toLp 2 fun i : Fin (N + J) ↦ lam * x s ⟨i.1 + 1, by omega⟩
-  obtain ⟨hu₁_sol, hxTilde_eq⟩ := isRGShellOneSol_truncated_firstShell hlam N hJ a hb
+  obtain ⟨hu₁_sol, hxTilde_eq⟩ := isRGShellOneSol_truncated_firstShell hlam N hJ ha hb
   have hu₁_eq : EqOn u₁ (rgShellOneSol lam (truncatedFlowMap lam hlam N J) hRen a b) (Ici 0) :=
-    rgShellOneSol_unique hRen a hb hu₁_sol
-  have hlam_u₁ : ContinuousOn (fun s ↦ lam * u₁ s) (Ici 0) :=
-    continuousOn_const.mul hu₁_sol.continuousOn
-  have hlam_rg : ContinuousOn
+    rgShellOneSol_unique hRen ha hb hu₁_sol
+  have hlam_u₁ : ContDiffOn ℝ 1 (fun s ↦ lam * u₁ s) (Ici 0) :=
+    contDiffOn_one_const_mul lam hu₁_sol.contDiffOn
+  have hlam_rg : ContDiffOn ℝ 1
       (fun s ↦ lam * rgShellOneSol lam (truncatedFlowMap lam hlam N J) hRen a b s) (Ici 0) :=
-    continuousOn_const.mul (rgShellOneSol_continuousOn hRen a b)
+    contDiffOn_one_const_mul lam (rgShellOneSol_contDiffOn hRen a b)
   have hflow_congr :
       (truncatedFlowMap lam hlam N J).flow t (scaleUp lam a)
           (fun s ↦ lam * rgShellOneSol lam (truncatedFlowMap lam hlam N J) hRen a b s) =
         (truncatedFlowMap lam hlam N J).flow t (scaleUp lam a) (fun s ↦ lam * u₁ s) :=
-    (truncatedFlowMap lam hlam N J).causal ht.le (scaleUp lam a) hlam_rg hlam_u₁
+    (truncatedFlowMap lam hlam N J).causal ht.le (ha.scaleUp lam) hlam_rg hlam_u₁
       fun s hs ↦ congr_arg (lam * ·) (hu₁_eq hs.1).symm
-  rw [rgOp_apply hlam.ne' (truncatedFlowMap lam hlam N J) hRen ht.le a hb,
+  rw [rgOp_apply hlam.ne' (truncatedFlowMap lam hlam N J) hRen ht.le ha hb,
     ← hu₁_eq ht.le, hflow_congr]
   ext (_ | m)
   · have h0 : 0 < N + 1 + J := by omega
-    rw [prependShell_zero, truncatedFlowMap_apply_lt hlam (N + 1) J ht.le a hb h0]
+    rw [prependShell_zero, truncatedFlowMap_apply_lt hlam (N + 1) J ht.le ha hb h0]
   · by_cases hm : m < N + J
     · have hm1 : m + 1 < N + 1 + J := by omega
-      rw [prependShell_succ, truncatedFlowMap_apply_lt hlam (N + 1) J ht.le a hb hm1,
-        truncatedFlowMap_apply_lt hlam N J ht.le (scaleUp lam a) hlam_u₁ hm, ← hxTilde_eq ht.le]
+      rw [prependShell_succ, truncatedFlowMap_apply_lt hlam (N + 1) J ht.le ha hb hm1,
+        truncatedFlowMap_apply_lt hlam N J ht.le (ha.scaleUp lam) hlam_u₁ hm, ← hxTilde_eq ht.le]
       change x t ⟨m + 1, hm1⟩ = (lam * x t ⟨m + 1, hm1⟩) / lam
       rw [mul_div_cancel_left₀ _ hlam.ne']
     · have hge : N + J ≤ m := not_lt.mp hm
       have hge1 : N + 1 + J ≤ m + 1 := by omega
-      rw [prependShell_succ, truncatedFlowMap_apply_ge_of_pos hlam (N + 1) J ht a hb hge1,
-        truncatedFlowMap_apply_ge_of_pos hlam N J ht (scaleUp lam a) hlam_u₁ hge, zero_div]
+      rw [prependShell_succ, truncatedFlowMap_apply_ge_of_pos hlam (N + 1) J ht ha hb hge1,
+        truncatedFlowMap_apply_ge_of_pos hlam N J ht (ha.scaleUp lam) hlam_u₁ hge, zero_div]
 
 /-- Every `truncatedFlowMap lam hlam N J` with `0 < lam` and `1 ≤ J` is infinitely renormalizable.
 -/
@@ -1304,7 +1334,7 @@ theorem rgIter_truncatedFlowMap {lam : ℝ} (hlam : 0 < lam) (N M : ℕ) {J : �
 
 /-- Regular benchmark initial shell sequence $\mathrm{IC}_1$: $a_n = 2^{-k_n}$ (`0`-indexed by
 `k` for shell $n = k + 1$). -/
-noncomputable def dyadicIC1 (k : ℕ) : ℝ := (2 : ℝ) ^ (-(dyadicWavenumber k))
+@[expose] noncomputable def dyadicIC1 (k : ℕ) : ℝ := (2 : ℝ) ^ (-(dyadicWavenumber k))
 
 theorem dyadicIC1_def (k : ℕ) : dyadicIC1 k = (2 : ℝ) ^ (-(dyadicWavenumber k)) := rfl
 
@@ -1315,7 +1345,7 @@ theorem dyadicIC1_pos (k : ℕ) : 0 < dyadicIC1 k := Real.rpow_pos_of_pos two_po
 
 /-- Rough power-law benchmark initial shell sequence $\mathrm{IC}_2$:
 $a_n = k_n^{-1/4} (2 - \sin n)$ (`0`-indexed by `k` for shell $n = k + 1$). -/
-noncomputable def dyadicIC2 (k : ℕ) : ℝ :=
+@[expose] noncomputable def dyadicIC2 (k : ℕ) : ℝ :=
   (dyadicWavenumber k) ^ (-(1 / 4 : ℝ)) * (2 - Real.sin (k + 1))
 
 theorem dyadicIC2_def (k : ℕ) :
@@ -1330,7 +1360,7 @@ theorem dyadicIC2_pos (k : ℕ) : 0 < dyadicIC2 k :=
     (by linarith [Real.sin_le_one (k + 1 : ℝ)])
 
 /-- Benchmark smooth non-constant boundary forcing $b(t) = 2 - \cos t$. -/
-noncomputable def dyadicSimBC (t : ℝ) : ℝ := 2 - Real.cos t
+@[expose] noncomputable def dyadicSimBC (t : ℝ) : ℝ := 2 - Real.cos t
 
 theorem dyadicSimBC_def (t : ℝ) : dyadicSimBC t = 2 - Real.cos t := rfl
 
@@ -1419,19 +1449,19 @@ theorem dyadicTruncated_sim_nonvacuity {J : ℕ} (hJ : 1 ≤ J) (N : ℕ) :
       ∀ t ∈ Ici 0,
         HasFiniteShellEnergy ((dyadicTruncatedFlowMap N J).flow t dyadicIC1 dyadicSimBC) ∧
         HasFiniteShellEnergy ((dyadicTruncatedFlowMap N J).flow t dyadicIC2 dyadicSimBC) := by
-  have hN := isNLevelRegularization_truncatedFlowMap two_pos N hJ
+  have hN : IsNLevelRegularization 2 N (dyadicTruncatedFlowMap N J) :=
+    isNLevelRegularization_truncatedFlowMap two_pos N hJ
   rw [isNLevelRegularization_iff] at hN
+  have hbc : ContDiffOn ℝ 1 dyadicSimBC (Ici 0) := contDiff_dyadicSimBC.contDiffOn
   exact ⟨isCanonicalRegularization_truncatedFlowMap two_pos N hJ,
     truncatedFlowMap_succ_eq_rgOp two_pos N hJ,
     dyadicIC1_pos 0, dyadicIC2_pos 0, dyadicSimBC_pos 0, contDiff_dyadicSimBC,
     hasFiniteShellEnergy_dyadicIC1, hasFiniteShellEnergy_dyadicIC2,
-    fun k hk ↦ ⟨hN dyadicIC1 continuousOn_dyadicSimBC k hk,
-      hN dyadicIC2 continuousOn_dyadicSimBC k hk⟩,
+    fun k hk ↦ ⟨hN hasFiniteShellEnergy_dyadicIC1 hbc k hk,
+      hN hasFiniteShellEnergy_dyadicIC2 hbc k hk⟩,
     fun t ht ↦
-      ⟨hasFiniteShellEnergy_truncatedFlowMap two_pos N J hasFiniteShellEnergy_dyadicIC1
-          continuousOn_dyadicSimBC ht,
-        hasFiniteShellEnergy_truncatedFlowMap two_pos N J hasFiniteShellEnergy_dyadicIC2
-          continuousOn_dyadicSimBC ht⟩⟩
+      ⟨hasFiniteShellEnergy_truncatedFlowMap two_pos N J hasFiniteShellEnergy_dyadicIC1 hbc ht,
+        hasFiniteShellEnergy_truncatedFlowMap two_pos N J hasFiniteShellEnergy_dyadicIC2 hbc ht⟩⟩
 
 /-- Specialization of `dyadicTruncated_sim_nonvacuity` to the three numerical-simulation models
 `J ∈ {1, 2, 3}` across all cutoff levels `N : ℕ`. -/

@@ -46,7 +46,7 @@ arbitrary pairs of graphs* (`arXiv:2407.03121v1`, lines 366–370, 409, and 485)
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.03121v1`, Section 4 and Appendix):
-  - `\label{ersun}` (Lemma 4, lines 368–370):
+  - Lemma 4 (lines 368–370):
     `exists_sunflower_of_card_lt`, `exists_isSunflowerWithCore_of_card_lt`.
   - Line 409 (`2`-connected cycle-lifting obstruction in high-girth uniform hypergraphs):
     `exists_mem_edgeSet_range_subset_of_isVertexConnected_two`,
@@ -62,14 +62,6 @@ None in this module.
 
 public section
 
-/-- Compatibility alias for `PaperLib.Sunflower.IsSunflower` in the `Set` namespace. -/
-abbrev Set.IsSunflower {L : Type*} [SemilatticeInf L] (s : Set L) : Prop :=
-  PaperLib.Sunflower.IsSunflower s
-
-/-- Compatibility alias for `PaperLib.Sunflower.IsSunflowerWithCore` in the `Set` namespace. -/
-abbrev Set.IsSunflowerWithCore {L : Type*} [SemilatticeInf L] (s : Set L) (c : L) : Prop :=
-  PaperLib.Sunflower.IsSunflowerWithCore c s
-
 namespace Papers.arxiv_2407_03121
 
 open Finset Hypergraph TauCeti TauCeti.UniformHypergraph
@@ -84,7 +76,7 @@ variable {t m : ℕ} {V : Type*} [DecidableEq V]
 with `t! * (m - 1) ^ t < #H.edges` contains a sunflower `𝒮 ⊆ H.edges` of cardinality `m`. -/
 theorem exists_sunflower_of_card_lt (H : UniformHypergraph t V)
     (hcard : t.factorial * (m - 1) ^ t < #H.edges) :
-    ∃ 𝒮 ⊆ H.edges, #𝒮 = m ∧ (𝒮 : Set (Finset V)).IsSunflower := by
+    ∃ 𝒮 ⊆ H.edges, #𝒮 = m ∧ PaperLib.Sunflower.IsSunflower (𝒮 : Set (Finset V)) := by
   rw [Nat.mul_comm] at hcard
   exact PaperLib.Finset.exists_sunflower_of_sized_of_card_lt H.sized_edges hcard
 
@@ -94,7 +86,7 @@ a core `C` satisfying `C ⊆ e` for all `e ∈ 𝒮` and `#C < t`. -/
 theorem exists_isSunflowerWithCore_of_card_lt (ht : 0 < t) (hm : 0 < m)
     (H : UniformHypergraph t V) (hcard : t.factorial * (m - 1) ^ t < #H.edges) :
     ∃ (𝒮 : Finset (Finset V)) (C : Finset V),
-      𝒮 ⊆ H.edges ∧ #𝒮 = m ∧ (𝒮 : Set (Finset V)).IsSunflowerWithCore C ∧
+      𝒮 ⊆ H.edges ∧ #𝒮 = m ∧ PaperLib.Sunflower.IsSunflowerWithCore C (𝒮 : Set (Finset V)) ∧
         (∀ e ∈ 𝒮, C ⊆ e) ∧ #C < t := by
   rcases (by omega : m = 1 ∨ 2 ≤ m) with rfl | hm2
   · obtain ⟨e, he⟩ := card_pos.mp (Nat.zero_lt_of_lt hcard)
@@ -103,7 +95,7 @@ theorem exists_isSunflowerWithCore_of_card_lt (ht : 0 < t) (hm : 0 < m)
     rw [coe_singleton]
     exact PaperLib.Sunflower.isSunflowerWithCore_singleton ∅ e
   · obtain ⟨𝒮, h𝒮H, h𝒮card, hsun⟩ := exists_sunflower_of_card_lt H hcard
-    rw [Set.IsSunflower, PaperLib.Sunflower.isSunflower_def] at hsun
+    rw [PaperLib.Sunflower.isSunflower_def] at hsun
     obtain ⟨C, hC⟩ := hsun
     have h1 : 1 < #𝒮 := by omega
     obtain ⟨e₁, e₂, he₁, he₂, hne⟩ := one_lt_card_iff.mp h1

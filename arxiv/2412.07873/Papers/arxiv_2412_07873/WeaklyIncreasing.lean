@@ -20,9 +20,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Lucky Cars and Lucky Spots in Weakly-Increasing Parking Functions
 
-Formalization of Section 4.1 (`\label{sec:weakly}`, Subsection *Weakly-increasing*) of Steve Butler,
-Kimberly Hadaway, Victoria Lenius, Preston Martens, and Marshall Moats, *Lucky cars and lucky
-spots in parking functions* (`lucky.tex`, `arXiv:2412.07873v1`,
+Formalization of Section 4.1 (Subsection *Weakly-increasing*, `lucky.tex:428-452`) of Steve
+Butler, Kimberly Hadaway, Victoria Lenius, Preston Martens, and Marshall Moats, *Lucky cars and
+lucky spots in parking functions* (`lucky.tex`, `arXiv:2412.07873v1`,
 lines 422–452):
 
 - Exact parking outcome `parkedSpot x i = i` for weakly-increasing parking functions `x`.
@@ -72,7 +72,7 @@ lines 422–452):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_07873
 
@@ -127,13 +127,15 @@ theorem isLuckyCar_iff_isLuckySpot_of_mem_weaklyInc {n : ℕ} {x : Fin n → Fin
 
 /-- The number of weakly-increasing parking functions of length `n` in which car `i` prefers
 spot `j` and is lucky (`q_n^{\mathrm{i}}(i, j)`). -/
+@[nolint defsWithUnderscore]
 def weaklyIncLuckyCarSpotCount (n : ℕ) (i j : Fin n) : ℕ :=
   ((weaklyIncParkingFunctions n).filter fun x ↦ x i = j ∧ IsLuckyCar x i).card
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.weaklyIncLuckyCarSpotCount`. -/
 theorem weaklyIncLuckyCarSpotCount_def (n : ℕ) (i j : Fin n) :
     weaklyIncLuckyCarSpotCount n i j =
-      ((weaklyIncParkingFunctions n).filter fun x ↦ x i = j ∧ IsLuckyCar x i).card := rfl
+      ((weaklyIncParkingFunctions n).filter fun x ↦ x i = j ∧ IsLuckyCar x i).card := by
+  rw [weaklyIncLuckyCarSpotCount]
 
 /-- Characterization of `northAbscissa P i = i` via the diagonal vertex `(i, i)`. -/
 theorem northAbscissa_eq_self_iff_vertex {n : ℕ} (P : NorthEastDyckPath n) (i : Fin n) :
@@ -246,6 +248,7 @@ theorem dyckDiagonalMerge_aboveDiag {n : ℕ} (i : Fin n)
 
 /-- Splitting a size-`n` Dyck path whose `i`-th North step lies on the main diagonal `x = i`
 into a pair of Dyck paths of sizes `i` and `n - i`. -/
+@[nolint defsWithUnderscore]
 def dyckDiagonalSplitEquiv {n : ℕ} (i : Fin n) :
     {P : NorthEastDyckPath n // northAbscissa P i = i} ≃
       NorthEastDyckPath i.1 × NorthEastDyckPath (n - i.1) where
@@ -320,13 +323,15 @@ theorem weaklyIncLuckyCarSpotCount_eq (n : ℕ) (i j : Fin n) :
     exact hij (hxi.symm.trans hcond.1)
 
 /-- The number of weakly-increasing parking functions of length `n` in which car `i` is lucky. -/
+@[nolint defsWithUnderscore]
 def weaklyIncLuckyCarCount (n : ℕ) (i : Fin n) : ℕ :=
   ((weaklyIncParkingFunctions n).filter fun x ↦ IsLuckyCar x i).card
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.weaklyIncLuckyCarCount`. -/
 theorem weaklyIncLuckyCarCount_def (n : ℕ) (i : Fin n) :
     weaklyIncLuckyCarCount n i =
-      ((weaklyIncParkingFunctions n).filter fun x ↦ IsLuckyCar x i).card := rfl
+      ((weaklyIncParkingFunctions n).filter fun x ↦ IsLuckyCar x i).card := by
+  rw [weaklyIncLuckyCarCount]
 
 /-- Closed-form formula for `weaklyIncLuckyCarCount n i`. -/
 theorem weaklyIncLuckyCarCount_eq (n : ℕ) (i : Fin n) :
@@ -346,13 +351,15 @@ theorem weaklyIncLuckyCarCount_eq (n : ℕ) (i : Fin n) :
   simp [weaklyIncLuckyCarSpotCount_eq]
 
 /-- The number of weakly-increasing parking functions of length `n` in which spot `j` is lucky. -/
+@[nolint defsWithUnderscore]
 def weaklyIncLuckySpotCount (n : ℕ) (j : Fin n) : ℕ :=
   ((weaklyIncParkingFunctions n).filter fun x ↦ IsLuckySpot x j).card
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.weaklyIncLuckySpotCount`. -/
 theorem weaklyIncLuckySpotCount_def (n : ℕ) (j : Fin n) :
     weaklyIncLuckySpotCount n j =
-      ((weaklyIncParkingFunctions n).filter fun x ↦ IsLuckySpot x j).card := rfl
+      ((weaklyIncParkingFunctions n).filter fun x ↦ IsLuckySpot x j).card := by
+  rw [weaklyIncLuckySpotCount]
 
 /-- Closed-form formula for `weaklyIncLuckySpotCount n j`. -/
 theorem weaklyIncLuckySpotCount_eq (n : ℕ) (j : Fin n) :

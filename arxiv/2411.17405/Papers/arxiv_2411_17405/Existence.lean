@@ -21,41 +21,41 @@ public import Papers.arxiv_2411_17405.SpecialForces
 /-!
 # Existence of Minimizers for the Nonlinear Budiansky--Sanders Shell Model
 
-Formalizes Section 4 and the main existence theorems (`\ref{s4-t1}` and
-`\ref{s1-t1}`) of Trung Hieu Giang, *Existence and uniqueness results for a nonlinear
-Budiansky-Sanders shell model* (`arXiv:2411.17405v1`):
+Formalizes Section 3 and the main existence theorems (Theorems 3.4 and
+1.1) of Trung Hieu Giang, *Existence and uniqueness results for a nonlinear
+Budiansky-Sanders shell model* (`arXiv:2411.17405v2`):
 
 ## Main declarations
 
 * `Papers.arxiv_2411_17405.covariantKorn_H10`: the Riemannian/covariant Korn inequality on
-  $(W^{1,2}_0(\Omega))^2$ (Lemma `\ref{s4-l1}` of `main.tex`).
+  $(W^{1,2}_0(\Omega))^2$ (Lemma 3.5 of `main.tex`).
 * `Papers.arxiv_2411_17405.exists_admissibleNorm_le_strainBending`: equivalence of the linear
-  membrane--bending seminorm with $\|\cdot\|_{\mathbb{X}_0}$ (`\eqref{s5-e5}`).
+  membrane--bending seminorm with $\|\cdot\|_{\mathbb{X}_0}$ (eq. (3.7)).
 * `Papers.arxiv_2411_17405.exists_normalRot_L4_sq_le_bending` and
   `Papers.arxiv_2411_17405.exists_admissibleNorm_le_modifiedStrainBending`: $L^4(\Omega)$ control
   of the normal rotation $\varphi(\boldsymbol{\eta})$ and nonlinear strain--bending bound
-  (`\eqref{s5-e6}`).
+  (eq. (3.8)).
 * `Papers.arxiv_2411_17405.totalEnergy_ge_step1`: sharp Step 1 coercive lower bound on
   $J_{BS}(\boldsymbol{\eta})$ near a special force $\overline{\boldsymbol{f}} \in \mathcal{A}$
-  (`\eqref{s5-e1}`--`\eqref{s5-e2}`), retaining the area-derivative remainder
+  (eqs. (3.3)--(3.4)), retaining the area-derivative remainder
   $\partial_1\sqrt{a} + \partial_2\sqrt{a}$.
 * `Papers.arxiv_2411_17405.exists_minimizer_near_specialForce`,
   `Papers.arxiv_2411_17405.exists_minimizer_near_specialForce_of_areaDeriv_zero`, and
   `Papers.arxiv_2411_17405.exists_minimizer_small_force`: existence of global minimizers in
-  $\mathbb{X}_0$ via Tonelli's direct method (Theorems `\ref{s4-t1}` and `\ref{s1-t1}`).
+  $\mathbb{X}_0$ via Tonelli's direct method (Theorems 3.4 and 1.1).
 * `Papers.arxiv_2411_17405.cylinderShell` and
   `Papers.arxiv_2411_17405.partialDerivAreaSum_cylinderShell`: concrete cylindrical shell
   witness with constant area element ($\partial_1\sqrt{a} + \partial_2\sqrt{a} = 0$).
 
 ## Source correspondence
 
-* Section 4, Lemma `\ref{s4-l1}`: `Papers.arxiv_2411_17405.covariantKorn_H10`.
-* Section 4, Proof of Theorem `\ref{s4-t1}`, Step 1 (`\eqref{s5-e1}`--`\eqref{s5-e6}`):
+* Section 3, Lemma 3.5: `Papers.arxiv_2411_17405.covariantKorn_H10`.
+* Section 3, Proof of Theorem 3.4, Step 1 (eqs. (3.3)--(3.8)):
   `Papers.arxiv_2411_17405.exists_admissibleNorm_le_strainBending`,
   `Papers.arxiv_2411_17405.exists_normalRot_L4_sq_le_bending`,
   `Papers.arxiv_2411_17405.exists_admissibleNorm_le_modifiedStrainBending`,
   `Papers.arxiv_2411_17405.totalEnergy_ge_step1`.
-* Section 4, Theorem `\ref{s4-t1}` and Section 1, Theorem `\ref{s1-t1}`:
+* Section 3, Theorem 3.4 and Section 1, Theorem 1.1:
   `Papers.arxiv_2411_17405.exists_minimizer_near_specialForce`,
   `Papers.arxiv_2411_17405.exists_minimizer_near_specialForce_of_areaDeriv_zero`,
   `Papers.arxiv_2411_17405.exists_minimizer_small_force`.
@@ -79,7 +79,7 @@ attribute [local instance] W1p0.instNormedAddCommGroup W1p0.instInnerProductSpac
 
 /-! ### Covariant Korn inequality and nonlinear strain--bending coercivity -/
 
-/-- Covariant Korn inequality on `(W^{1,2}_0(Ω))^2` (Lemma `\ref{s4-l1}` of `main.tex`):
+/-- Covariant Korn inequality on `(W^{1,2}_0(Ω))^2` (Lemma 3.5 of `main.tex`):
 there exists `C_S > 0` such that
 `∑_α ‖v_α‖_{1,2} ≤ C_S * ∑_{α,β} ‖v_{α|β} + v_{β|α}‖_2` for all `v ∈ (W^{1,2}_0(Ω))^2`. -/
 theorem covariantKorn_H10 (G : ShellGeometry) :
@@ -91,7 +91,7 @@ theorem covariantKorn_H10 (G : ShellGeometry) :
               covariantDeriv2D G.hb G.θ G.hΓ v β α‖ :=
   ParametricSurface.riemannianKorn_H10 G.hb G.hV G.hclV G.hθ G.hnc G.hΓ
 
-/-- Linear strain--bending coercivity on `AdmissibleSpace G` (first inequality of `\eqref{s5-e5}`
+/-- Linear strain--bending coercivity on `AdmissibleSpace G` (first inequality of eq. (3.7)
 in `main.tex`): `‖η‖_{𝕏₀} ≤ C' * ∑_{α,β} (‖γ_{αβ}(η)‖_2 + ‖ρ^{BS}_{αβ}(η)‖_2)`. -/
 theorem exists_admissibleNorm_le_strainBending (G : ShellGeometry) :
     ∃ C' : ℝ, 0 < C' ∧
@@ -127,7 +127,7 @@ private lemma norm_covariantDeriv2D_symm_eq_two_mul_bending (G : ShellGeometry)
   ring
 
 /-- Quadratic `L^4(Ω)` control of the linearized normal-rotation covector `φ(η)` by the
-modified bending strain `ρ^{BS}(η)` (used in `\eqref{s5-e6}` of `main.tex`). -/
+modified bending strain `ρ^{BS}(η)` (used in eq. (3.8) of `main.tex`). -/
 theorem exists_normalRot_L4_sq_le_bending (G : ShellGeometry) :
     ∃ C_rot : ℝ, 0 < C_rot ∧
       ∀ η : AdmissibleSpace G,
@@ -185,7 +185,7 @@ theorem exists_normalRot_L4_sq_le_bending (G : ShellGeometry) :
     _ ≤ C₄ ^ 2 * (16 * C_S ^ 2 * B_sq) := by nlinarith [sq_nonneg C₄]
     _ = (16 * C₄ ^ 2 * C_S ^ 2) * B_sq := by ring
 
-/-- Nonlinear strain--bending coercivity bound (`\eqref{s5-e6}` of `main.tex`):
+/-- Nonlinear strain--bending coercivity bound (eq. (3.8) of `main.tex`):
 `‖η‖_{𝕏₀} ≤ C' * (∑_{α,β} (‖G^{BS}_{αβ}(η)‖_2 + ‖ρ^{BS}_{αβ}(η)‖_2) + ∑_{α,β} ‖ρ^{BS}_{αβ}(η)‖_2²)`.
 -/
 theorem exists_admissibleNorm_le_modifiedStrainBending (G : ShellGeometry) :
@@ -400,9 +400,9 @@ private lemma abs_specialForce_pairing_le (G : ShellGeometry) {aMax C_S : ℝ}
     {M_a : ℝ} (hMa0 : 0 ≤ M_a) (hMa : ∀ y ∈ (G.Ω : Set ℝ²), |partialDerivAreaSum G y| ≤ M_a)
     (η : AdmissibleSpace G) :
     |∫ y in (G.Ω : Set ℝ²), (∑ i : Fin 3, fbar i y * dispComp G η i y) * areaElement G.θ y| ≤
-      (2 * aMax * C_S) * ‖(g : W1p volume G.Ω 2)‖ *
+      (2 * aMax * C_S) * ‖W1p.value g‖ *
         (∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedBendingStrain G η α β‖) +
-      M_a * ‖(g : W1p volume G.Ω 2)‖ * admissibleNorm G η := by
+      M_a * ‖W1p.value g‖ * admissibleNorm G η := by
   have ha_abs (y : ℝ²) (hy : y ∈ (G.Ω : Set ℝ²)) : |areaElement G.θ y| ≤ aMax := by
     rw [abs_of_nonneg (G.harea_pos (subset_closure hy)).le]
     exact haMax y hy
@@ -449,25 +449,25 @@ private lemma abs_specialForce_pairing_le (G : ShellGeometry) {aMax C_S : ℝ}
     exact htri.trans (hk.trans_eq (by ring))
   have hb1 :
       |⟪W1p.value g, continuousOnClosureMulL G.hb G.harea_cont φ_sum⟫_ℝ| ≤
-        (2 * aMax * C_S) * ‖(g : W1p volume G.Ω 2)‖ *
+        (2 * aMax * C_S) * ‖W1p.value g‖ *
           (∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedBendingStrain G η α β‖) := by
     calc |⟪W1p.value g, continuousOnClosureMulL G.hb G.harea_cont φ_sum⟫_ℝ|
         ≤ ‖W1p.value g‖ * ‖continuousOnClosureMulL G.hb G.harea_cont φ_sum‖ :=
           abs_real_inner_le_norm _ _
-      _ ≤ ‖(g : W1p volume G.Ω 2)‖ * (aMax * ‖φ_sum‖) :=
-          mul_le_mul (W1p.norm_value_le g)
+      _ ≤ ‖W1p.value g‖ * (aMax * ‖φ_sum‖) :=
+          mul_le_mul_of_nonneg_left
             (norm_continuousOnClosureMulL_le_of_bound G G.harea_cont haMax0 ha_abs φ_sum)
-            (norm_nonneg _) (norm_nonneg _)
-      _ ≤ ‖(g : W1p volume G.Ω 2)‖ *
+            (norm_nonneg _)
+      _ ≤ ‖W1p.value g‖ *
             (aMax * (2 * C_S * ∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedBendingStrain G η α β‖)) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hφ_norm haMax0) (norm_nonneg _)
-      _ = (2 * aMax * C_S) * ‖(g : W1p volume G.Ω 2)‖ *
+      _ = (2 * aMax * C_S) * ‖W1p.value g‖ *
             (∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedBendingStrain G η α β‖) := by ring
   have hb2 :
       |⟪W1p.value g,
           continuousOnClosureMulL G.hb (continuousOn_partialDerivAreaSum G)
             (Wkp.value 2 (η.2 : Wkp volume G.Ω 2 2))⟫_ℝ| ≤
-        M_a * ‖(g : W1p volume G.Ω 2)‖ * admissibleNorm G η := by
+        M_a * ‖W1p.value g‖ * admissibleNorm G η := by
     have hη2_le : ‖Wkp.value 2 (η.2 : Wkp volume G.Ω 2 2)‖ ≤ admissibleNorm G η :=
       (Wkp.norm_value_le 2 _).trans
         (le_add_of_nonneg_left (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _))
@@ -478,14 +478,14 @@ private lemma abs_specialForce_pairing_le (G : ShellGeometry) {aMax C_S : ℝ}
             ‖continuousOnClosureMulL G.hb (continuousOn_partialDerivAreaSum G)
               (Wkp.value 2 (η.2 : Wkp volume G.Ω 2 2))‖ :=
           abs_real_inner_le_norm _ _
-      _ ≤ ‖(g : W1p volume G.Ω 2)‖ * (M_a * ‖Wkp.value 2 (η.2 : Wkp volume G.Ω 2 2)‖) :=
-          mul_le_mul (W1p.norm_value_le g)
+      _ ≤ ‖W1p.value g‖ * (M_a * ‖Wkp.value 2 (η.2 : Wkp volume G.Ω 2 2)‖) :=
+          mul_le_mul_of_nonneg_left
             (norm_continuousOnClosureMulL_le_of_bound G
               (continuousOn_partialDerivAreaSum G) hMa0 hMa _)
-            (norm_nonneg _) (norm_nonneg _)
-      _ ≤ ‖(g : W1p volume G.Ω 2)‖ * (M_a * admissibleNorm G η) :=
+            (norm_nonneg _)
+      _ ≤ ‖W1p.value g‖ * (M_a * admissibleNorm G η) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hη2_le hMa0) (norm_nonneg _)
-      _ = M_a * ‖(g : W1p volume G.Ω 2)‖ * admissibleNorm G η := by ring
+      _ = M_a * ‖W1p.value g‖ * admissibleNorm G η := by ring
   rw [specialForce_pairing_eq G hfbar η, hI1, hI2]
   calc |-⟪W1p.value g, continuousOnClosureMulL G.hb G.harea_cont φ_sum⟫_ℝ -
           ⟪W1p.value g,
@@ -499,16 +499,16 @@ private lemma abs_specialForce_pairing_le (G : ShellGeometry) {aMax C_S : ℝ}
           |⟪W1p.value g,
             continuousOnClosureMulL G.hb (continuousOn_partialDerivAreaSum G)
               (Wkp.value 2 (η.2 : Wkp volume G.Ω 2 2))⟫_ℝ| := by rw [abs_neg]
-    _ ≤ (2 * aMax * C_S) * ‖(g : W1p volume G.Ω 2)‖ *
+    _ ≤ (2 * aMax * C_S) * ‖W1p.value g‖ *
           (∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedBendingStrain G η α β‖) +
-        M_a * ‖(g : W1p volume G.Ω 2)‖ * admissibleNorm G η := add_le_add hb1 hb2
+        M_a * ‖W1p.value g‖ * admissibleNorm G η := add_le_add hb1 hb2
 
 /-- Sharp Step 1 coercive lower bound on `J_{BS}(η)` near a special force `fbar ∈ specialForceSet G`
-generated by `g ∈ W^{1,2}(Ω)` (`\eqref{s5-e1}`--`\eqref{s5-e2}` of `main.tex`), explicitly
-retaining the area-derivative remainder `M_a * ‖g‖_{1,2} * ‖η‖_{𝕏₀}` where `M_a` bounds
+generated by `g ∈ W^{1,2}(Ω)` (eqs. (3.3)--(3.4) of `main.tex`), explicitly
+retaining the area-derivative remainder `M_a * ‖g‖_2 * ‖η‖_{𝕏₀}` where `M_a` bounds
 `|∂_0 √a + ∂_1 √a|` on `Ω`. -/
 theorem totalEnergy_ge_step1 (G : ShellGeometry) {ε lam mu : ℝ}
-    (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
+    (hε0 : 0 < ε) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
     ∃ c_W C₁ C₂ : ℝ, 0 < c_W ∧ 0 < C₁ ∧ 0 < C₂ ∧
       ∀ (fbar f h : ForceField G) (g : W1p volume G.Ω 2),
         IsSpecialForceWitness G fbar g →
@@ -519,11 +519,11 @@ theorem totalEnergy_ge_step1 (G : ShellGeometry) {ε lam mu : ℝ}
             let l : ℝ := max ‖h 0‖ (max ‖h 1‖ ‖h 2‖)
             c_W * (∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedMembraneStrain G η α β‖ ^ 2 +
                 ∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedBendingStrain G η α β‖ ^ 2) -
-              C₁ * ‖(g : W1p volume G.Ω 2)‖ *
+              C₁ * ‖W1p.value g‖ *
                 (∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedBendingStrain G η α β‖) -
-              C₂ * (l + M_a * ‖(g : W1p volume G.Ω 2)‖) * admissibleNorm G η ≤
+              C₂ * (l + M_a * ‖W1p.value g‖) * admissibleNorm G η ≤
                 totalEnergy G ε lam mu f η := by
-  obtain ⟨c_W, hc_W, hstored⟩ := storedEnergy_lower_bound G hε0 hε1 hlam hmu
+  obtain ⟨c_W, hc_W, hstored⟩ := storedEnergy_lower_bound G hε0 hlam hmu
   obtain ⟨C_S, hC_S, hkorn⟩ := covariantKorn_H10 G
   obtain ⟨aMin, aMax, haMin_pos, ha_le, haBounds⟩ := G.areaBounds
   have haMax_pos : 0 < aMax := lt_of_lt_of_le haMin_pos ha_le
@@ -543,13 +543,13 @@ theorem totalEnergy_ge_step1 (G : ShellGeometry) {ε lam mu : ℝ}
     hkorn hfbar hMa0 hMa η
   have hh_abs := abs_perturbation_pairing_le G haMax_pos.le (fun y hy ↦ (haBounds y hy).2) h η
   have hC₂_part :
-      aMax * l * admissibleNorm G η + M_a * ‖(g : W1p volume G.Ω 2)‖ * admissibleNorm G η ≤
-        max aMax 1 * (l + M_a * ‖(g : W1p volume G.Ω 2)‖) * admissibleNorm G η := by
+      aMax * l * admissibleNorm G η + M_a * ‖W1p.value g‖ * admissibleNorm G η ≤
+        max aMax 1 * (l + M_a * ‖W1p.value g‖) * admissibleNorm G η := by
     have ha1 : aMax ≤ max aMax 1 := le_max_left aMax 1
     have ha2 : (1 : ℝ) ≤ max aMax 1 := le_max_right aMax 1
     have hnn1 : 0 ≤ l * admissibleNorm G η :=
       mul_nonneg (le_trans (norm_nonneg (h 0)) (le_max_left _ _)) (admissibleNorm_nonneg G η)
-    have hnn2 : 0 ≤ M_a * ‖(g : W1p volume G.Ω 2)‖ * admissibleNorm G η :=
+    have hnn2 : 0 ≤ M_a * ‖W1p.value g‖ * admissibleNorm G η :=
       mul_nonneg (mul_nonneg hMa0 (norm_nonneg _)) (admissibleNorm_nonneg G η)
     nlinarith
   rw [totalEnergy_def, hforce_split]
@@ -558,13 +558,13 @@ theorem totalEnergy_ge_step1 (G : ShellGeometry) {ε lam mu : ℝ}
     le_abs_self
       (∫ y in (G.Ω : Set ℝ²), (∑ i : Fin 3, h i y * dispComp G η i y) * areaElement G.θ y)]
 
-/-! ### Existence of minimizers (Theorems `\ref{s4-t1}` & `\ref{s1-t1}`) -/
+/-! ### Existence of minimizers (Theorems 3.4 & 1.1) -/
 
 private lemma exists_ball_pos_of_step1_bound (G : ShellGeometry) {ε lam mu : ℝ}
     (f : ForceField G) (g : W1p volume G.Ω 2) {c_W C₁ C₂ C' M_a l : ℝ}
     (hc_W : 0 < c_W) (hC₁ : 0 < C₁) (hC₂ : 0 < C₂) (hC' : 0 < C')
     (hMa0 : 0 ≤ M_a) (hl0 : 0 ≤ l)
-    (hsmall : C₂ * (l + M_a * ‖(g : W1p volume G.Ω 2)‖) * C' ≤ c_W / 4)
+    (hsmall : C₂ * (l + M_a * ‖W1p.value g‖) * C' ≤ c_W / 4)
     (hadm : ∀ η : AdmissibleSpace G,
       admissibleNorm G η ≤
         C' * ((∑ α : Fin 2, ∑ β : Fin 2,
@@ -573,13 +573,13 @@ private lemma exists_ball_pos_of_step1_bound (G : ShellGeometry) {ε lam mu : �
     (hstep1 : ∀ η : AdmissibleSpace G,
       c_W * (∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedMembraneStrain G η α β‖ ^ 2 +
           ∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedBendingStrain G η α β‖ ^ 2) -
-        C₁ * ‖(g : W1p volume G.Ω 2)‖ *
+        C₁ * ‖W1p.value g‖ *
           (∑ α : Fin 2, ∑ β : Fin 2, ‖modifiedBendingStrain G η α β‖) -
-        C₂ * (l + M_a * ‖(g : W1p volume G.Ω 2)‖) * admissibleNorm G η ≤
+        C₂ * (l + M_a * ‖W1p.value g‖) * admissibleNorm G η ≤
           totalEnergy G ε lam mu f η) :
     ∃ R : ℝ, 0 < R ∧
       ∀ η : AdmissibleSpace G, R < ‖η‖ → 0 < totalEnergy G ε lam mu f η := by
-  let K_B : ℝ := C₁ * ‖(g : W1p volume G.Ω 2)‖ + c_W / 4
+  let K_B : ℝ := C₁ * ‖W1p.value g‖ + c_W / 4
   have hKB_pos : 0 < K_B := by positivity
   let M₀ : ℝ := (c_W / 8 + 4 * K_B ^ 2 / c_W) / (c_W / 2)
   have hM₀_nn : 0 ≤ M₀ := by positivity
@@ -598,7 +598,7 @@ private lemma exists_ball_pos_of_step1_bound (G : ShellGeometry) {ε lam mu : �
     Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
   have hBsq_nn : 0 ≤ B_sq :=
     Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-  have hcoeff_nn : 0 ≤ C₂ * (l + M_a * ‖(g : W1p volume G.Ω 2)‖) := by positivity
+  have hcoeff_nn : 0 ≤ C₂ * (l + M_a * ‖W1p.value g‖) := by positivity
   have hS_split :
       (∑ α : Fin 2, ∑ β : Fin 2,
           (‖modifiedMembraneStrain G η α β‖ + ‖modifiedBendingStrain G η α β‖)) =
@@ -608,12 +608,12 @@ private lemma exists_ball_pos_of_step1_bound (G : ShellGeometry) {ε lam mu : �
     have h := hadm η
     rwa [hS_split] at h
   have hlin_term :
-      C₂ * (l + M_a * ‖(g : W1p volume G.Ω 2)‖) * admissibleNorm G η ≤
+      C₂ * (l + M_a * ‖W1p.value g‖) * admissibleNorm G η ≤
         (c_W / 4) * (M_sum + B_sum + B_sq) := by
-    calc C₂ * (l + M_a * ‖(g : W1p volume G.Ω 2)‖) * admissibleNorm G η
-        ≤ C₂ * (l + M_a * ‖(g : W1p volume G.Ω 2)‖) * (C' * (M_sum + B_sum + B_sq)) :=
+    calc C₂ * (l + M_a * ‖W1p.value g‖) * admissibleNorm G η
+        ≤ C₂ * (l + M_a * ‖W1p.value g‖) * (C' * (M_sum + B_sum + B_sq)) :=
           mul_le_mul_of_nonneg_left hadm' hcoeff_nn
-      _ = (C₂ * (l + M_a * ‖(g : W1p volume G.Ω 2)‖) * C') * (M_sum + B_sum + B_sq) := by ring
+      _ = (C₂ * (l + M_a * ‖W1p.value g‖) * C') * (M_sum + B_sum + B_sq) := by ring
       _ ≤ (c_W / 4) * (M_sum + B_sum + B_sq) :=
           mul_le_mul_of_nonneg_right hsmall (by linarith)
   have hM_quad : -(c_W / 8) ≤ (c_W / 2) * M_sq - (c_W / 4) * M_sum := by
@@ -630,8 +630,8 @@ private lemma exists_ball_pos_of_step1_bound (G : ShellGeometry) {ε lam mu : �
     nlinarith
   have hcoerc_sum : (c_W / 2) * (M_sq + B_sq) ≤ c_W / 8 + 4 * K_B ^ 2 / c_W := by
     have hs1 :
-        c_W * (M_sq + B_sq) - C₁ * ‖(g : W1p volume G.Ω 2)‖ * B_sum -
-          C₂ * (l + M_a * ‖(g : W1p volume G.Ω 2)‖) * admissibleNorm G η ≤ 0 :=
+        c_W * (M_sq + B_sq) - C₁ * ‖W1p.value g‖ * B_sum -
+          C₂ * (l + M_a * ‖W1p.value g‖) * admissibleNorm G η ≤ 0 :=
       (hstep1 η).trans hle
     dsimp only [K_B] at hB_quad
     linarith
@@ -659,31 +659,31 @@ private lemma exists_ball_pos_of_step1_bound (G : ShellGeometry) {ε lam mu : �
   linarith
 
 /-- Existence of a global minimizer for `J_{BS}` in `𝕏₀` near a special applied force
-`fbar ∈ specialForceSet G` (Theorem `\ref{s4-t1}` of `main.tex`), under the smallness condition
-`M_a * ‖g‖_{1,2} < δ₀` on the area-derivative remainder `M_a ≥ sup_Ω |∂_0 √a + ∂_1 √a|`. -/
+`fbar ∈ specialForceSet G` (Theorem 3.4 of `main.tex`), under the smallness condition
+`M_a * ‖g‖_2 < δ₀` on the area-derivative remainder `M_a ≥ sup_Ω |∂_0 √a + ∂_1 √a|`. -/
 theorem exists_minimizer_near_specialForce (G : ShellGeometry) {ε lam mu : ℝ}
-    (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
+    (hε0 : 0 < ε) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧
       ∀ (fbar : ForceField G) (g : W1p volume G.Ω 2),
         IsSpecialForceWitness G fbar g →
         ∀ {M_a : ℝ}, 0 ≤ M_a →
           (∀ y ∈ (G.Ω : Set ℝ²), |partialDerivAreaSum G y| ≤ M_a) →
-          M_a * ‖(g : W1p volume G.Ω 2)‖ < δ₀ →
+          M_a * ‖W1p.value g‖ < δ₀ →
           ∃ δ : ℝ, 0 < δ ∧
             ∀ h : ForceField G,
               max ‖h 0‖ (max ‖h 1‖ ‖h 2‖) < δ →
               ∃ η₀ : AdmissibleSpace G,
                 IsMinOn (totalEnergy G ε lam mu (fun i ↦ fbar i + h i)) Set.univ η₀ := by
-  obtain ⟨c_W, C₁, C₂, hc_W, hC₁, hC₂, hstep1⟩ := totalEnergy_ge_step1 G hε0 hε1 hlam hmu
+  obtain ⟨c_W, C₁, C₂, hc_W, hC₁, hC₂, hstep1⟩ := totalEnergy_ge_step1 G hε0 hlam hmu
   obtain ⟨C', hC', hadm⟩ := exists_admissibleNorm_le_modifiedStrainBending G
   refine ⟨c_W / (4 * C₂ * C'), by positivity, fun fbar g hfbar M_a hMa0 hMa hg_small ↦ ?_⟩
-  refine ⟨c_W / (4 * C₂ * C') - M_a * ‖(g : W1p volume G.Ω 2)‖, sub_pos.mpr hg_small,
+  refine ⟨c_W / (4 * C₂ * C') - M_a * ‖W1p.value g‖, sub_pos.mpr hg_small,
     fun h hh_small ↦ ?_⟩
   let l : ℝ := max ‖h 0‖ (max ‖h 1‖ ‖h 2‖)
   have hl0 : 0 ≤ l := le_trans (norm_nonneg (h 0)) (le_max_left _ _)
-  have hsmall : C₂ * (l + M_a * ‖(g : W1p volume G.Ω 2)‖) * C' ≤ c_W / 4 := by
-    have hsum : l + M_a * ‖(g : W1p volume G.Ω 2)‖ ≤ c_W / (4 * C₂ * C') := by linarith
-    have hmul : (l + M_a * ‖(g : W1p volume G.Ω 2)‖) * (4 * C₂ * C') ≤ c_W :=
+  have hsmall : C₂ * (l + M_a * ‖W1p.value g‖) * C' ≤ c_W / 4 := by
+    have hsum : l + M_a * ‖W1p.value g‖ ≤ c_W / (4 * C₂ * C') := by linarith
+    have hmul : (l + M_a * ‖W1p.value g‖) * (4 * C₂ * C') ≤ c_W :=
       (le_div_iff₀ (by positivity)).mp hsum
     linarith
   let f : ForceField G := fun i ↦ fbar i + h i
@@ -706,29 +706,29 @@ theorem exists_minimizer_near_specialForce (G : ShellGeometry) {ε lam mu : ℝ}
     rw [totalEnergy_zero] at h0_le
     exact h0_le.trans (houtside η hη).le
 
-/-- Unrestricted-magnitude special force existence corollary of Theorem `\ref{s4-t1}`:
+/-- Unrestricted-magnitude special force existence corollary of Theorem 3.4:
 whenever `∂_0 √a + ∂_1 √a = 0` on `Ω` (e.g. cylindrical shells and flat plates), for every special
 force `fbar ∈ specialForceSet G` of arbitrary magnitude there exists `δ > 0` such that `J_{BS}`
 admits a global minimizer in `𝕏₀` for every perturbation `f = fbar + h` with `max_i ‖h^i‖_2 < δ`. -/
 theorem exists_minimizer_near_specialForce_of_areaDeriv_zero (G : ShellGeometry)
     (harea_zero : ∀ y ∈ (G.Ω : Set ℝ²), partialDerivAreaSum G y = 0)
-    {ε lam mu : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hlam : 0 ≤ lam) (hmu : 0 < mu)
+    {ε lam mu : ℝ} (hε0 : 0 < ε) (hlam : 0 ≤ lam) (hmu : 0 < mu)
     {fbar : ForceField G} (hfbar : fbar ∈ specialForceSet G) :
     ∃ δ : ℝ, 0 < δ ∧
       ∀ h : ForceField G,
         max ‖h 0‖ (max ‖h 1‖ ‖h 2‖) < δ →
         ∃ η₀ : AdmissibleSpace G,
           IsMinOn (totalEnergy G ε lam mu (fun i ↦ fbar i + h i)) Set.univ η₀ := by
-  obtain ⟨δ₀, hδ₀, hmain⟩ := exists_minimizer_near_specialForce G hε0 hε1 hlam hmu
+  obtain ⟨δ₀, hδ₀, hmain⟩ := exists_minimizer_near_specialForce G hε0 hlam hmu
   obtain ⟨g, hg⟩ := hfbar
   exact hmain fbar g hg (M_a := 0) le_rfl
     (fun y hy ↦ by simp [harea_zero y hy]) (by simpa using hδ₀)
 
 /-- Existence of a global minimizer in `𝕏₀` for arbitrary smooth shell geometries under
-sufficiently small applied forces `f ∈ (L²(Ω))³` (Theorem `\ref{s1-t1}` of `main.tex`, obtained at
+sufficiently small applied forces `f ∈ (L²(Ω))³` (Theorem 1.1 of `main.tex`, obtained at
 `fbar = 0` without requiring smallness of the Christoffel symbols). -/
 theorem exists_minimizer_small_force (G : ShellGeometry) {ε lam mu : ℝ}
-    (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
+    (hε0 : 0 < ε) (hlam : 0 ≤ lam) (hmu : 0 < mu) :
     ∃ δ : ℝ, 0 < δ ∧
       ∀ f : ForceField G,
         max ‖f 0‖ (max ‖f 1‖ ‖f 2‖) < δ →
@@ -742,13 +742,13 @@ theorem exists_minimizer_small_force (G : ShellGeometry) {ε lam mu : ℝ}
         (continuousOn_partialDerivAreaSum G).norm
       refine ⟨‖partialDerivAreaSum G y₀‖, norm_nonneg _, fun y hy ↦ ?_⟩
       simpa only [Set.mem_ofPred_eq, Real.norm_eq_abs] using hmax (subset_closure hy)
+  have hval0 :
+      (W1p.value (0 : W1p volume G.Ω 2) : Lp ℝ 2 (volume.restrict (G.Ω : Set ℝ²))) = 0 := by
+    rw [← W1p.valueL_apply]; exact map_zero _
   have h0_wit : IsSpecialForceWitness G 0 0 := by
-    have hval0 :
-        (W1p.value (0 : W1p volume G.Ω 2) : Lp ℝ 2 (volume.restrict (G.Ω : Set ℝ²))) = 0 := by
-      rw [← W1p.valueL_apply]; exact map_zero _
     refine ⟨?_, ?_, ?_⟩ <;> simp [hval0]
-  obtain ⟨δ₀, hδ₀, hmain⟩ := exists_minimizer_near_specialForce G hε0 hε1 hlam hmu
-  obtain ⟨δ, hδ, hex⟩ := hmain 0 0 h0_wit hMa0 hMa (by simpa using hδ₀)
+  obtain ⟨δ₀, hδ₀, hmain⟩ := exists_minimizer_near_specialForce G hε0 hlam hmu
+  obtain ⟨δ, hδ, hex⟩ := hmain 0 0 h0_wit hMa0 hMa (by simpa [hval0] using hδ₀)
   refine ⟨δ, hδ, fun f hf ↦ ?_⟩
   obtain ⟨η₀, hmin⟩ := hex f hf
   have hfeq : (fun i : Fin 3 ↦ (0 : ForceField G) i + f i) = f := by

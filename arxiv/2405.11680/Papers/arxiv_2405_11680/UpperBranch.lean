@@ -25,7 +25,7 @@ full-measure projection from the bilateral extension $\Theta$ to $\mathbb{S}^1$,
 vanishing of the Cesàro $\liminf$ under convergence in probability (`lemma:App_convprob`), and
 the pullback upper branch $a^+_{\beta,\sigma}$, graph map $\Pi^+_{\beta,\sigma}$, ergodic measure
 $\mu^+_{\beta,\sigma}$, and compact invariant attractor $\mathcal{A}^+_{\beta,\sigma}$ together
-with joint, weak, and Hausdorff continuity from Appendices A.2–A.5 and A.14 of Ashwin, Newman,
+with joint, weak, and Hausdorff continuity from Appendices A.2–A.5 and A.17 of Ashwin, Newman,
 and Römer (`arXiv:2405.11680v1`).
 
 ## Main declarations
@@ -33,7 +33,7 @@ and Römer (`arXiv:2405.11680v1`).
 * `measurableSet_measureBasin_skewMap`: Borel measurability of `measureBasin (skewMap α β σ) μ`.
 * `exists_fullMeasure_proj_of_ae_theta`: $\sigma$-compact Borel full-measure projection from
   $(\Theta, \tilde{\mathbb{P}})$ to $(\mathbb{S}^1, \mathbb{P})$.
-* `ae_liminf_cesaro_eq_zero_of_tendstoInMeasure`: **Lemma A.10 (`lemma:App_convprob`)** on
+* `ae_liminf_cesaro_eq_zero_of_tendstoInMeasure`: **Lemma 11 (`lemma:App_convprob`)** on
   almost-sure vanishing of $\liminf_{N \to \infty} \frac{1}{N}\sum_{n=1}^N X_n$.
 * `upperSeq`, `upperLowerSeq`, `upperGraph`, `upperMap`, `upperMeasure`, `upperAttr`: upper-branch
   pullback graph, factor map, invariant measure, and compact support.
@@ -47,7 +47,7 @@ and Römer (`arXiv:2405.11680v1`).
 * Section 3.1 (pp. 9–10) and Appendices A.2–A.5 (`sec:A1`–`sec:App_ergcts`, pp. 19–20):
   construction, invariance, ergodicity, support, and weak/Hausdorff continuity of
   $\mu^+_{\beta,\sigma}$ and $\mathcal{A}^+_{\beta,\sigma}$.
-* Appendix A.14 (`lemma:App_convprob`, p. 25): Cesàro $\liminf$ vanishing under convergence in
+* Appendix A.17 (`lemma:App_convprob`, p. 25): Cesàro $\liminf$ vanishing under convergence in
   probability.
 
 ## Formalization Notes
@@ -55,7 +55,7 @@ and Römer (`arXiv:2405.11680v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric Set Topology
 open scoped BoundedContinuousFunction ENNReal Topology
@@ -262,7 +262,7 @@ theorem exists_fullMeasure_proj_of_ae_theta {P : Theta → Prop}
   · obtain ⟨k, θ, hθF, rfl⟩ := mem_iUnion.mp hθ₀
     exact ⟨θ, rfl, not_not.mp fun hnP ↦ hFN k hθF (hNP hnP)⟩
 
-/-- **Lemma A.10 (`lemma:App_convprob`)**: Let $(X_n)_{n \ge 0}$ be a uniformly bounded sequence of
+/-- **Lemma 11 (`lemma:App_convprob`)**: Let $(X_n)_{n \ge 0}$ be a uniformly bounded sequence of
 nonnegative random variables on a probability space $(\Omega, P)$ that converges in probability to
 $0$. Then $\liminf_{N \to \infty} \frac{1}{N+1}\sum_{n=0}^N X_n = 0$ almost surely. -/
 theorem ae_liminf_cesaro_eq_zero_of_tendstoInMeasure {Ω : Type*} [MeasurableSpace Ω]
@@ -415,7 +415,7 @@ theorem ae_liminf_cesaro_eq_zero_of_tendstoInMeasure {Ω : Type*} [MeasurableSpa
 
 /-! ### Section 1: Pullback upper branch $a^+$, $\Pi^+$, $\mu^+$, $\mathcal{A}^+$ -/
 
-lemma coe_thetaProb : (thetaProb : Measure Theta) = thetaProbMeasure := rfl
+lemma coe_thetaProb : (thetaProb : Measure Theta) = thetaProbMeasure := by rfl
 
 /-- Pullback $(k+1)$-step upper sequence
 $f_{\beta,\sigma,\theta_{-(k+1)}, k+1}(\infty)$ on $\Theta$. -/
@@ -423,7 +423,7 @@ noncomputable def upperSeq (α β σ : ℝ) (θ : Theta) (k : ℕ) : ℝ :=
   extFiberIterPos α β σ (θ.1 (-((k + 1 : ℕ) : ℤ))) k ⊤
 
 lemma upperSeq_def (α β σ : ℝ) (θ : Theta) (k : ℕ) :
-    upperSeq α β σ θ k = extFiberIterPos α β σ (θ.1 (-((k + 1 : ℕ) : ℤ))) k ⊤ := rfl
+    upperSeq α β σ θ k = extFiberIterPos α β σ (θ.1 (-((k + 1 : ℕ) : ℤ))) k ⊤ := by rfl
 
 /-- Pullback $(k+1)$-step critical-point sequence
 $f_{\beta,\sigma,\theta_{-(k+1)}, k+1}(x^*)$ on $\Theta$. -/
@@ -431,7 +431,7 @@ noncomputable def upperLowerSeq (α β σ : ℝ) (θ : Theta) (k : ℕ) : ℝ :=
   extFiberIterPos α β σ (θ.1 (-((k + 1 : ℕ) : ℤ))) k (critPt α : EReal)
 
 lemma upperLowerSeq_def (α β σ : ℝ) (θ : Theta) (k : ℕ) : upperLowerSeq α β σ θ k =
-    extFiberIterPos α β σ (θ.1 (-((k + 1 : ℕ) : ℤ))) k (critPt α : EReal) := rfl
+    extFiberIterPos α β σ (θ.1 (-((k + 1 : ℕ) : ℤ))) k (critPt α : EReal) := by rfl
 
 lemma antitone_upperSeq {α : ℝ} (hα : 0 < α) (β σ : ℝ) (θ : Theta) :
     Antitone (upperSeq α β σ θ) := by
@@ -525,7 +525,7 @@ lemma bddBelow_upperSeq (α β σ : ℝ) (θ : Theta) : BddBelow (Set.range (upp
 noncomputable def upperGraph (α β σ : ℝ) (θ : Theta) : ℝ := ⨅ k : ℕ, upperSeq α β σ θ k
 
 lemma upperGraph_def (α β σ : ℝ) (θ : Theta) :
-    upperGraph α β σ θ = ⨅ k : ℕ, upperSeq α β σ θ k := rfl
+    upperGraph α β σ θ = ⨅ k : ℕ, upperSeq α β σ θ k := by rfl
 
 lemma upperGraph_le_upperSeq (α β σ : ℝ) (θ : Theta) (k : ℕ) :
     upperGraph α β σ θ ≤ upperSeq α β σ θ k := ciInf_le (bddBelow_upperSeq α β σ θ) k
@@ -572,15 +572,16 @@ lemma continuous_extFiberIterPos_theta_const (α : ℝ) (x₀ : EReal) (k : ℕ)
 /-- The graph map $\Pi^+_{\beta,\sigma}(\boldsymbol{\theta}) =
 (a^+_{\beta,\sigma}(\boldsymbol{\theta}), \theta_0)$ from $\Theta$ into
 $\mathbb{R} \times \mathbb{S}^1$ (Appendix A.2). -/
+@[expose]
 noncomputable def upperMap (α β σ : ℝ) (θ : Theta) : ℝ × Circle2Pi := (upperGraph α β σ θ, θ.1 0)
 
 lemma upperMap_def (α β σ : ℝ) (θ : Theta) :
-    upperMap α β σ θ = (upperGraph α β σ θ, θ.1 0) := rfl
+    upperMap α β σ θ = (upperGraph α β σ θ, θ.1 0) := by rfl
 
 @[simp, grind =] lemma upperMap_fst (α β σ : ℝ) (θ : Theta) :
-    (upperMap α β σ θ).1 = upperGraph α β σ θ := rfl
+    (upperMap α β σ θ).1 = upperGraph α β σ θ := by rfl
 
-@[simp, grind =] lemma upperMap_snd (α β σ : ℝ) (θ : Theta) : (upperMap α β σ θ).2 = θ.1 0 := rfl
+@[simp, grind =] lemma upperMap_snd (α β σ : ℝ) (θ : Theta) : (upperMap α β σ θ).2 = θ.1 0 := by rfl
 
 @[fun_prop] lemma measurable_upperMap (α β σ : ℝ) : Measurable (upperMap α β σ) :=
   (measurable_upperGraph α β σ).prodMk (continuous_thetaProj 0).measurable
@@ -591,7 +592,7 @@ $\mathbb{R} \times \mathbb{S}^1$ (Appendix A.2). -/
 noncomputable def upperMeasure (α β σ : ℝ) : ProbabilityMeasure (ℝ × Circle2Pi) :=
   thetaProb.map (upperMap α β σ)
 
-lemma upperMeasure_def (α β σ : ℝ) : upperMeasure α β σ = thetaProb.map (upperMap α β σ) := rfl
+lemma upperMeasure_def (α β σ : ℝ) : upperMeasure α β σ = thetaProb.map (upperMap α β σ) := by rfl
 
 @[simp, grind =] lemma coe_upperMeasure (α β σ : ℝ) :
     (upperMeasure α β σ : Measure (ℝ × Circle2Pi)) = thetaProbMeasure.map (upperMap α β σ) := by
@@ -606,9 +607,10 @@ theorem upperMeasure_map_snd (α β σ : ℝ) :
 /-- The compact invariant upper-branch attractor
 $\mathcal{A}^+_{\beta,\sigma} = \Pi^+_{\beta,\sigma}(\Theta) \subseteq
 \mathbb{R} \times \mathbb{S}^1$. -/
+@[expose]
 noncomputable def upperAttr (α β σ : ℝ) : Set (ℝ × Circle2Pi) := upperMap α β σ '' Set.univ
 
-lemma upperAttr_def (α β σ : ℝ) : upperAttr α β σ = upperMap α β σ '' Set.univ := rfl
+lemma upperAttr_def (α β σ : ℝ) : upperAttr α β σ = upperMap α β σ '' Set.univ := by rfl
 
 @[simp, grind =] lemma mem_upperAttr_iff {α β σ : ℝ} {p : ℝ × Circle2Pi} :
     p ∈ upperAttr α β σ ↔ ∃ θ : Theta, upperMap α β σ θ = p := by simp [upperAttr_def]
@@ -683,8 +685,10 @@ theorem upperGraph_thetaShift {α : ℝ} (hα : 0 < α) (β σ : ℝ) (θ : Thet
 $\Pi^+_{\beta,\sigma} \circ \tilde{g} = G_{\beta,\sigma} \circ \Pi^+_{\beta,\sigma}$
 (Appendix A.5). -/
 theorem semiconj_upperMap {α : ℝ} (hα : 0 < α) (β σ : ℝ) :
-    Semiconj (upperMap α β σ) thetaShift (skewMap α β σ) :=
-  fun θ ↦ Prod.ext (upperGraph_thetaShift hα β σ θ) (θ.2 0).symm
+    Semiconj (upperMap α β σ) thetaShift (skewMap α β σ) := fun θ ↦ by
+  rw [upperMap_def, upperMap_def, skewMap_def]
+  exact Prod.ext (upperGraph_thetaShift hα β σ θ)
+    (by simpa [thetaShift_apply_val] using (θ.2 0).symm)
 
 /-- Ergodicity (and hence invariance) of $\mu^+_{\beta,\sigma}$ under $G_{\beta,\sigma}$
 (Appendix A.5). -/
@@ -699,7 +703,8 @@ $G_{\beta,\sigma}$-invariant set (Appendix A.5). -/
 theorem isInvariantSet_upperAttr {α β σ : ℝ} (hα : 1 < α) (hp : (β, σ) ∈ regionSPlus α) :
     IsInvariantSet (skewMap α β σ) (upperAttr α β σ) := by
   have hrange : Set.range thetaShift = Set.univ := Set.range_eq_univ.mpr fun θ ↦
-    ⟨bilateralShiftInv triplingMap θ, bilateralShift_bilateralShiftInv triplingMap θ⟩
+    ⟨bilateralShiftInv triplingMap θ, by
+      rw [thetaShift_def]; exact bilateralShift_bilateralShiftInv triplingMap θ⟩
   refine ⟨⟨upperMap α β σ constZeroTheta, constZeroTheta, mem_univ _, rfl⟩,
     isCompact_univ.image (continuous_upperMap hα hp), ?_⟩
   rw [upperAttr_def, ← Set.image_comp, ← (semiconj_upperMap (by linarith : 0 < α) β σ).comp_eq,
@@ -751,10 +756,10 @@ noncomputable def upperAttrCompacts {α : ℝ} (hα : 1 < α) (p : regionSPlus �
 
 lemma upperAttrCompacts_def {α : ℝ} (hα : 1 < α) (p : regionSPlus α) :
     upperAttrCompacts hα p = ⟨⟨upperAttr α p.1.1 p.1.2, (isInvariantSet_upperAttr hα p.2).2.1⟩,
-      (isInvariantSet_upperAttr hα p.2).1⟩ := rfl
+      (isInvariantSet_upperAttr hα p.2).1⟩ := by rfl
 
 @[simp, grind =] lemma coe_upperAttrCompacts {α : ℝ} (hα : 1 < α) (p : regionSPlus α) :
-    (upperAttrCompacts hα p : Set (ℝ × Circle2Pi)) = upperAttr α p.1.1 p.1.2 := rfl
+    (upperAttrCompacts hα p : Set (ℝ × Circle2Pi)) = upperAttr α p.1.1 p.1.2 := by rfl
 
 lemma continuous_range_nonemptyCompacts_of_compact {M K Y : Type*}
     [TopologicalSpace M] [TopologicalSpace K] [CompactSpace K] [MetricSpace Y]

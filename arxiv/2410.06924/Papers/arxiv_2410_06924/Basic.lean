@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alfie Davies, Vishal Yadav, "Invertibility
-   in the Misère Multiverse", arXiv:2410.06924, https://arxiv.org/abs/2410.06924, DOI:
+   in the Misère Multiverse", arXiv:2410.06924v1, https://arxiv.org/abs/2410.06924, DOI:
    https://doi.org/10.37236/13504. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -430,34 +430,48 @@ theorem toMonoidQuot_eq_one_iff {A : Set AugGame} (hA : IsGameMonoid A)
 of `conj G`. -/
 noncomputable def toConjUnit {A : Set AugGame} (hA : IsGameMonoid A)
     (G : AugGame) (hG : G ∈ conjInvSet A) :
-    @Units (MonoidQuot A) (commMonoidMonoidQuot hA).toMonoid := by
+    @Units (MonoidQuot A) (commMonoidMonoidQuot hA).toMonoid :=
   let _ : CommMonoid (MonoidQuot A) := commMonoidMonoidQuot hA
-  refine
-    { val := toMonoidQuot G hG.1
-      inv := toMonoidQuot (conj G) hG.2.1
-      val_inv := ?_
-      inv_val := ?_ }
-  · change toMonoidQuot (G + conj G) (hA.additive G hG.1 (conj G) hG.2.1) = 1
-    exact (toMonoidQuot_eq_one_iff hA (hA.additive G hG.1 (conj G) hG.2.1)).mpr hG.2.2
-  · change toMonoidQuot (conj G + G) (hA.additive (conj G) hG.2.1 G hG.1) = 1
-    have hEq : MisereEquiv A (conj G + G) 0 := by
-      rw [add_comm]
-      exact hG.2.2
-    exact (toMonoidQuot_eq_one_iff hA (hA.additive (conj G) hG.2.1 G hG.1)).mpr hEq
+  { val := toMonoidQuot G hG.1
+    inv := toMonoidQuot (conj G) hG.2.1
+    val_inv := by
+      change toMonoidQuot (G + conj G) (hA.additive G hG.1 (conj G) hG.2.1) = 1
+      exact (toMonoidQuot_eq_one_iff hA (hA.additive G hG.1 (conj G) hG.2.1)).mpr hG.2.2
+    inv_val := by
+      change toMonoidQuot (conj G + G) (hA.additive (conj G) hG.2.1 G hG.1) = 1
+      have hEq : MisereEquiv A (conj G + G) 0 := by
+        rw [add_comm]
+        exact hG.2.2
+      exact (toMonoidQuot_eq_one_iff hA (hA.additive (conj G) hG.2.1 G hG.1)).mpr hEq }
+
+@[simp] theorem val_toConjUnit {A : Set AugGame} (hA : IsGameMonoid A)
+    (G : AugGame) (hG : G ∈ conjInvSet A) :
+    let _ : CommMonoid (MonoidQuot A) := commMonoidMonoidQuot hA
+    (toConjUnit hA G hG).val = toMonoidQuot G (mem_conjInvSet_iff.mp hG).1 := by
+  rfl
+
+/-- If `0 ∈ A`, then `conjInvSet A` is nonempty (witnessed by `0`). -/
+theorem conjInvSet_nonempty_of_zero_mem {A : Set AugGame} (h0 : (0 : AugGame) ∈ A) :
+    (conjInvSet A).Nonempty :=
+  ⟨0, h0, prop_zero_conjInvertible h0⟩
 
 /-- **Subgroup of Conjugate-Invertible Elements (`prop:conj-subgroup`)**: for any monoid of games
-`A` containing `0`, the image of `conjInvSet A` in `(MonoidQuot A)ˣ` is a `Subgroup` of the
-invertible group `(MonoidQuot A)ˣ`. -/
+`A` with `(conjInvSet A).Nonempty` (e.g. whenever `0 ∈ A`), the image of `conjInvSet A` in
+`(MonoidQuot A)ˣ` is a `Subgroup` of the invertible group `(MonoidQuot A)ˣ`. -/
 noncomputable def conjInvSubgroup {A : Set AugGame} (hA : IsGameMonoid A)
-    (h0 : (0 : AugGame) ∈ A) :
+    (hNe : (conjInvSet A).Nonempty) :
     @Subgroup (@Units (MonoidQuot A) (commMonoidMonoidQuot hA).toMonoid)
       (@Units.instGroup (MonoidQuot A) (commMonoidMonoidQuot hA).toMonoid) := by
   let _ : CommMonoid (MonoidQuot A) := commMonoidMonoidQuot hA
+  let G₀ := hNe.choose
+  have hG₀ : G₀ ∈ conjInvSet A := hNe.choose_spec
+  have hSum : G₀ + conj G₀ ∈ conjInvSet A :=
+    add_mem_conjInvSet hA.additive hG₀ (conj_mem_conjInvSet hG₀)
   exact
     { carrier := {u : (MonoidQuot A)ˣ |
         ∃ G, ∃ hG : G ∈ conjInvSet A, u = toConjUnit hA G hG}
-      one_mem' := ⟨0, ⟨h0, prop_zero_conjInvertible h0⟩,
-        Units.ext ((toMonoidQuot_eq_one_iff hA h0).mpr (misereEquiv_refl A 0)).symm⟩
+      one_mem' := ⟨G₀ + conj G₀, hSum,
+        Units.ext ((toMonoidQuot_eq_one_iff hA hSum.1).mpr hG₀.2.2).symm⟩
       mul_mem' := by
         rintro _ _ ⟨G, hG, rfl⟩ ⟨H, hH, rfl⟩
         exact ⟨G + H, add_mem_conjInvSet hA.additive hG hH, Units.ext rfl⟩
@@ -465,18 +479,35 @@ noncomputable def conjInvSubgroup {A : Set AugGame} (hA : IsGameMonoid A)
         rintro _ ⟨G, hG, rfl⟩
         exact ⟨conj G, conj_mem_conjInvSet hG, Units.ext rfl⟩ }
 
+/-- When `conjInvSet A = ∅`, its image in `(MonoidQuot A)ˣ` is empty and cannot form a
+subgroup. -/
+theorem not_exists_subgroup_conjInvSet_of_empty {A : Set AugGame} (hA : IsGameMonoid A)
+    (hEmpty : conjInvSet A = ∅) :
+    ¬ ∃ H : @Subgroup (@Units (MonoidQuot A) (commMonoidMonoidQuot hA).toMonoid)
+        (@Units.instGroup (MonoidQuot A) (commMonoidMonoidQuot hA).toMonoid),
+        (H : Set (@Units (MonoidQuot A) (commMonoidMonoidQuot hA).toMonoid)) =
+          {u | ∃ G, ∃ hG : G ∈ conjInvSet A, u = toConjUnit hA G hG} := by
+  let _ : CommMonoid (MonoidQuot A) := commMonoidMonoidQuot hA
+  rintro ⟨H, hH⟩
+  have h1 : (1 : (MonoidQuot A)ˣ) ∈ (H : Set (MonoidQuot A)ˣ) := H.one_mem
+  rw [hH] at h1
+  obtain ⟨G, hG, _⟩ := h1
+  rw [hEmpty] at hG
+  exact hG
+
 /-- **Proposition (`prop:conj-subgroup`)**: if `A` is a monoid of games, then `A^{\overline{×}}` is
 a subset of `A^×` closed under conjugation and addition (`G, H ∈ A^{\overline{×}} →
-conj G ∈ A^{\overline{×}} ∧ G + H ∈ A^{\overline{×}}`), and when `0 ∈ A` it contains `0` and
-defines the subgroup `conjInvSubgroup hA h0 ≤ (MonoidQuot A)ˣ` whose carrier consists precisely of
-the units represented by elements of `conjInvSet A`. -/
+conj G ∈ A^{\overline{×}} ∧ G + H ∈ A^{\overline{×}}`), and whenever `(conjInvSet A).Nonempty`
+(in particular whenever `0 ∈ A`) its image defines the subgroup
+`conjInvSubgroup hA hNe ≤ (MonoidQuot A)ˣ` whose carrier consists precisely of the units
+represented by elements of `conjInvSet A`. -/
 theorem prop_conj_subgroup {A : Set AugGame} (hA : IsGameMonoid A) :
     conjInvSet A ⊆ invSet A ∧
     (∀ ⦃G⦄, G ∈ conjInvSet A → conj G ∈ conjInvSet A) ∧
     (∀ ⦃G H⦄, G ∈ conjInvSet A → H ∈ conjInvSet A → G + H ∈ conjInvSet A) ∧
-    ∀ (h0 : (0 : AugGame) ∈ A)
+    ∀ (hNe : (conjInvSet A).Nonempty)
       (u : @Units (MonoidQuot A) (commMonoidMonoidQuot hA).toMonoid),
-      u ∈ conjInvSubgroup hA h0 ↔ ∃ G, ∃ hG : G ∈ conjInvSet A, u = toConjUnit hA G hG := by
+      u ∈ conjInvSubgroup hA hNe ↔ ∃ G, ∃ hG : G ∈ conjInvSet A, u = toConjUnit hA G hG := by
   refine ⟨conjInvSet_subset_invSet A, fun _ hG ↦ conj_mem_conjInvSet hG,
     fun _ _ hG hH ↦ add_mem_conjInvSet hA.additive hG hH, fun _ _ ↦ Iff.rfl⟩
 

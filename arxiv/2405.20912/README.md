@@ -15,7 +15,7 @@
 This package formalizes the mathematical definitions, models, pricing and dominance theory,
 branching and cutting-plane methods, operational feasibility check, worked examples, and
 appendices of Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v6`) in Lean 4 inside
-`namespace Papers.arxiv_2405_20912` (re-exported by `Papers/arxiv_2405_20912.lean`).
+`namespace Papers.arxiv_2405_20912`.
 
 Every compiled mathematical definition, lemma, theorem, corollary, algorithm, remark, and
 worked example in `main_arxiv.tex` and `sections/*.tex` is formalized with zero `sorry`s
@@ -41,7 +41,7 @@ Upstream `PaperLib` modules imported:
 | `Defs.lean` | §2 (`sections/problem_description.tex`), App. A (`sections/appendix.tex`) | `TaskRoutingProblem`, profiles, skill compositions, routes, time bins, delay penalties |
 | `FinDist.lean` | §2, §5.2 | Finite-support discrete distributions on `ℕ` wrapping `Mathlib`'s `PMF ℕ` |
 | `StochasticOrder.lean` | §2, §5.2 | Abel summation, first-order stochastic dominance (`FsdLe`), `startDist`/`stepDist`, quantiles/medians |
-| `StochasticTiming.lean` | §2 (`sections/problem_description.tex`) | `StochasticTravelModel`, timing propagation, chance & extended time-window constraints, `TeamRoute`, nonnegative expected route costs |
+| `StochasticTiming.lean` | §2 (`sections/problem_description.tex`) | `StochasticTravelModel`, `IsBinFsdMonotone`, timing propagation, chance & extended time-window constraints, `TeamRoute`, expected route costs |
 | `ArcPruning.lean` | §5.1 (`sections/solution_approach.tex`) | Dynamic median-bin & static all-bins arc-pruning soundness + literal counterexample |
 | `ArcRemoval.lean` | §5.1 (`sections/solution_approach.tex`) | Repaired route-splitting soundness + two-part literal counterexample |
 | `MasterProblems.lean` | §4 (`sections/models.tex`), App. B (`sections/appendix.tex`, Thm 1, Cor 1) | AMP, ARMP, DMP, DRMP, dual solutions, reduced costs, route finiteness, existence of binary optimal solutions |
@@ -50,16 +50,16 @@ Upstream `PaperLib` modules imported:
 | `FeasibilityCheckCE.lean` | §4–5, App. C (`sections/models.tex`, `sections/appendix.tex`) | Boundary-overlap counterexample showing necessity of the no-zero-gap transfer guard in the AMP feasibility-check converse |
 | `PricingNetwork.lean` | §5.1, §5.3 (`sections/solution_approach.tex`) | Pricing networks `\mathcal{G}^q` / `\mathcal{G}^{q,s}`, admissible arcs, dynamic arc weights = reduced costs |
 | `PricingLabels.lean` | §5.2–5.3 (`sections/solution_approach.tex`) | `PricingLabel`, `SinkLabel`, label feasibility, `HasSafePerf`, unreset REFs, label–route conversions |
-| `PricingDominance.lean` | §5, §5.2–5.3 (`sections/solution_approach.tex`, Defs 1–2) | BPCS node-switching state machine (`BPCS_flowchart.JPG`), `DominatesAMP`/`DominatesDMP`, one-step & bin-invariant suffix soundness |
+| `PricingDominance.lean` | §5, §5.2–5.3 (`sections/solution_approach.tex`, Defs 1–2) | BPCS node-switching state machine (`BPCS_flowchart.JPG`), v6 `initSingleTaskLeaveTime`, `DominatesAMP`/`DominatesDMP`, one-step & `IsBinFsdMonotone` suffix soundness |
 | `PricingReset.lean` | §5.2 (`sections/solution_approach.tex`) | Literal, repaired direct-arc (triangle soundness), and all-predecessor `perf` reset REFs + counterexamples |
 | `PricingAMPCounterexample.lean` | §5.2 (`sections/solution_approach.tex`) | Shared counterexample calculus + two-step multi-bin counterexample to multi-step `DominatesAMP` |
-| `PricingDMPSoundness.lean` | §5.3 (`sections/solution_approach.tex`), App. E (`sections/appendix.tex`, Lemmas 1–2) | DMP dominance soundness, label transfer between `\mathcal{G}^{q,s}` and `\mathcal{G}^{q,\tilde{s}}`, Lemmas 1–2 |
-| `PricingEquivalence.lean` | §5.3 (`sections/solution_approach.tex`), App. E (`sections/appendix.tex`, Lemma 3, Thm 3) | Repaired Appendix E Lemma 3 & Theorem 3, general universe-polymorphic `PartitionedSPPRC` abstraction & instantiation |
+| `PricingDMPSoundness.lean` | §5.3 (`sections/solution_approach.tex`), App. E (`sections/appendix.tex`, Lemmas 1–2) | DMP dominance soundness under `IsBinFsdMonotone`, label transfer between `\mathcal{G}^{q,s}` and `\mathcal{G}^{q,\tilde{s}}`, Lemmas 1–2 |
+| `PricingEquivalence.lean` | §5.3 (`sections/solution_approach.tex`), App. E (`sections/appendix.tex`, Lemma 3, Thm 3) | Repaired Appendix E Lemma 3 & Theorem 3 under `IsBinFsdMonotone`, general universe-polymorphic `PartitionedSPPRC` abstraction & instantiation |
 | `PricingEquivalenceCE.lean` | App. E (`sections/appendix.tex`) | Counterexamples to literal Appendix E Lemma 3 & Theorem 3 (bin-dependent travel times; optimal-cost ties) |
 | `AccelerationStrategies.lean` | §5.4 (`sections/solution_approach.tex`) | Leave-time containers, `Δ`-largest dual arc fallback, Decremental State Space Relaxation (DSSR) exactness |
 | `BranchingStrategies.lean` | §5.5 (`sections/solution_approach.tex`, Rules 1–2) | Branching on task finish times (max unique cardinality / std dev / median cutoff) & tour count at time `τ*` |
 | `VariableBranching.lean` | §5.5 (`sections/solution_approach.tex`, Rule 3) | Variable branching (`λ = 0` / `λ = 1`), forbidden-tour segment counting, forbidden-prefix dominance guard & necessity counterexample |
-| `CuttingPlanes.lean` | §5.6 (`sections/solution_approach.tex`, Def 3) | Rank-1 CGCs, `elemCGClosure` bridge, literal `+u_i` counterexample & `-u_i`/partitioning repairs, telescoping REF, cut-augmented dominance |
+| `CuttingPlanes.lean` | §5.6 (`sections/solution_approach.tex`, Def 3) | Rank-1 CGCs, `elemCGClosure` bridge, literal `+u_i` counterexample & `-u_i`/partitioning repairs, telescoping REF, cut-augmented dominance under `IsBinFsdMonotone` |
 | `HeuristicAndSAA.lean` | §5.7 (`sections/solution_approach.tex`), App. G (Ex 4) & App. K (`sections/appendix.tex`) | Early termination heuristic `\mathcal{R}^{D,H}`, uncountable backward-extension non-uniqueness, SAA 95% CI hybrid stopping criterion |
 | `Examples.lean` | §2 (Ex 1), §5.2–5.3 (Ex 2–3) | Worked Examples 1, 2 (`ex_labelExtension.PNG`), 3 (`ex_dominance.PNG`), and unconditional non-degenerate joint non-vacuity witness |
 
@@ -69,19 +69,19 @@ All declarations below reside in `namespace Papers.arxiv_2405_20912`.
 
 | Paper Item (`main_arxiv.tex` / `sections/*.tex`) | Lean 4 Declaration(s) |
 | --- | --- |
-| §2 Problem formulation, profiles, skill comps (`sections/problem_description.tex`) | `TaskRoutingProblem`, `IsAssignableSkillComp`, `TaskRoutingProblem.skillComps`, `StochasticTravelModel`, `SatisfiesChanceConstraint`, `SatisfiesExtTimeWindow`, `IsFeasibleTeamRoute`, `TeamRoute`, `expectedRouteCost_nonneg` |
+| §2 Problem formulation, profiles, skill comps (`sections/problem_description.tex`) | `TaskRoutingProblem`, `IsAssignableSkillComp`, `TaskRoutingProblem.skillComps`, `StochasticTravelModel`, `StochasticTravelModel.IsBinFsdMonotone`, `SatisfiesChanceConstraint`, `SatisfiesExtTimeWindow`, `IsFeasibleTeamRoute`, `TeamRoute`, `expectedRouteCost_nonneg` |
 | §2 Example 1 (`sections/problem_description.tex`) | `example1_skillComps_eq`, `example1_skillComps_card` (`Examples.lean`) |
 | §4 AMP / ARMP / DMP / DRMP (`sections/models.tex`) | `IsFeasibleAMP`, `IsFeasibleARMP`, `IsFeasibleDMP`, `IsFeasibleDRMP`, `DualSolution`, `ampReducedCost`, `dmpReducedCost` (`MasterProblems.lean`) |
 | §5 BPCS framework (`sections/solution_approach.tex`, `BPCS_flowchart.JPG`) | `BPCSMasterMode`, `BPCSNodeState`, `bpcs_switch_soundness`, `bpcs_no_lift_of_binary_amp_infeasible` (`PricingDominance.lean`) |
 | §5.1 Arc pruning (`sections/solution_approach.tex`) | `not_feasible_step_of_arcPruning`, `not_feasible_step_of_arcPruning_all_bins`, `arcPruning_literal_counterexample` (`ArcPruning.lean`) |
 | §5.1 Arc removal (`sections/solution_approach.tex`) | `splitTeamRoute_feasible_and_eq_cost_of_arcRemoval`, `arcRemoval_literal_counterexample` (`ArcRemoval.lean`) |
 | §5.1–5.3 Pricing networks & dynamic weights (`sections/solution_approach.tex`) | `PricingNode`, `pricingArcAllowed`, `pathWeight_eq_ampReducedCost`, `dmpPathWeight_eq_dmpReducedCost` (`PricingNetwork.lean`) |
-| §5.2 Label extension & task-resource reset (`sections/solution_approach.tex`) | `PricingLabel`, `SinkLabel`, `extendLabelAMP`, `extendLabelAMPLiteral_counterexample`, `hasSafePerf_extendLabelAMPRepaired_of_triangle`, `hasSafePerf_extendLabelAMPResetAllPred` (`PricingLabels.lean`, `PricingReset.lean`) |
+| §5.2 Initialization, label extension & task-resource reset (`sections/solution_approach.tex`) | `initSingleTaskLeaveTime`, `PricingLabel`, `SinkLabel`, `extendLabelAMP`, `extendLabelAMPLiteral_counterexample`, `hasSafePerf_extendLabelAMPRepaired_of_triangle`, `hasSafePerf_extendLabelAMPResetAllPred` (`PricingDominance.lean`, `PricingLabels.lean`, `PricingReset.lean`) |
 | §5.2 Example 2 (`sections/solution_approach.tex`, `ex_labelExtension.PNG`) | `example2_labelExtension` (`Examples.lean`) |
-| §5.2 Definition 1 — AMP dominance (`sections/solution_approach.tex`) | `DominatesAMP`, `dominatesAMP_step_sound`, `dominatesAMP_close_sound`, `dominatesAMP_suffix_of_binInvariant` (`PricingDominance.lean`), `dominatesAMP_twoStep_counterexample_without_binInvariant` (`PricingAMPCounterexample.lean`) |
-| §5.3 Definition 2 — DMP dominance (`sections/solution_approach.tex`) | `DominatesDMP`, `DominatesDMP.to_dominatesAMP`, `dominatesDMP_step_sound`, `dominatesDMP_suffix_of_binInvariant` (`PricingDominance.lean`, `PricingDMPSoundness.lean`) |
+| §5.2 Definition 1 — AMP dominance (`sections/solution_approach.tex`) | `DominatesAMP`, `dominatesAMP_step_sound`, `dominatesAMP_close_sound`, `dominatesAMP_suffix_of_binMono`, `dominatesAMP_suffix_of_binInvariant` (`PricingDominance.lean`), `dominatesAMP_twoStep_counterexample_without_binInvariant` (`PricingAMPCounterexample.lean`) |
+| §5.3 Definition 2 — DMP dominance (`sections/solution_approach.tex`) | `DominatesDMP`, `DominatesDMP.to_dominatesAMP`, `dominatesDMP_step_sound`, `dominatesDMP_suffix_sink_of_binMono`, `dominatesDMP_suffix_of_binMono`, `dominatesDMP_suffix_of_binInvariant` (`PricingDominance.lean`, `PricingDMPSoundness.lean`) |
 | §5.3 Example 3 (`sections/solution_approach.tex`, `ex_dominance.PNG`) | `example3_dominanceComparison` (`Examples.lean`) |
-| §5.3 General partitioned SPPRC (`sections/solution_approach.tex`) | `PartitionedSPPRC`, `PartitionedSPPRC.adjDom_transfer_iff`, `PartitionedSPPRC.adjDom_transfers_to_all_origDom`, `PartitionedSPPRC.attains_min_cost_on_part`, `disaggPricingPartitionedSPPRC` (`PricingEquivalence.lean`) |
+| §5.3 General partitioned SPPRC (`sections/solution_approach.tex`) | `PartitionedSPPRC`, `PartitionedSPPRC.adjDom_transfer_iff`, `PartitionedSPPRC.adjDom_transfers_to_all_origDom`, `PartitionedSPPRC.attains_min_cost_on_part`, `disaggPricingPartitionedSPPRCOfBinMono`, `disaggPricingPartitionedSPPRC` (`PricingEquivalence.lean`) |
 | §5.4 Acceleration strategies & DSSR (`sections/solution_approach.tex`) | `container_search_exactness`, `container_first_hit_exactness`, `delta_arc_fallback_exactness`, `dssr_exactness_of_elementary`, `dssr_nonneg_of_opt_elementary` (`AccelerationStrategies.lean`) |
 | §5.5 Branching Rules 1–2 (`sections/solution_approach.tex`) | `branchTaskFinish_partition_of_unique_cover`, `trivial_branch_of_branchFinishTimes_card_le_one`, `nontrivial_branch_at_branchCutoffTime_of_two_le_card`, `isFeasibleAMP_satisfies_tourCount_branch`, `tourActiveAt_eq_sum_arcIndicators` (`BranchingStrategies.lean`) |
 | §5.5 Branching Rule 3 (`sections/solution_approach.tex`) | `binary_route_branch_partition`, `forceRouteBranch_residual_amp`, `forceRouteBranch_residual_dmp`, `forbiddenSegmentCount_eq_length_add_one_iff`, `prefix_guard_preserves_nonforbidden`, `unguarded_prefix_dominance_cuts_optimal` (`VariableBranching.lean`) |
@@ -90,7 +90,7 @@ All declarations below reside in `namespace Papers.arxiv_2405_20912`.
 | App. B Theorem 1 & Corollary 1 (`sections/appendix.tex`) | `exists_binary_optimal_amp`, `exists_binary_optimal_dmp` (`MasterProblems.lean`) |
 | App. C–D Feasibility check, Alg. 1, Thm. 2 (`sections/appendix.tex`) | `AMPFeasCheckSol`, `DMPFeasCheckSol`, `constructDMPFeasCheckSol_isFeasible`, `constructDMPFeasCheckSol_obj_eq_zero`, `feasibilityCheck_zero_of_binaryDMP`, `feasibilityCheck_zero_of_dmp`, `exists_binaryDMP_of_ampFeasCheck_zero`, `exists_binaryDMP_of_isFeasibleAMP_feasCheck_zero` (`FeasibilityCheck.lean`), `ampFeasCheck_literal_lift_counterexample` (`FeasibilityCheckCE.lean`) |
 | App. E Lemmas 1–2 (`sections/appendix.tex`) | `isFeasibleDMPLabel_transferLabelDMP`, `isFeasibleDMPSinkLabel_transferSinkLabelDMP`, `dominatesDMP_transferLabelDMP_iff`, `dominatesDMPSink_transferSinkLabelDMP_iff` (`PricingDMPSoundness.lean`) |
-| App. E Lemma 3 & Theorem 3 (`sections/appendix.tex`) | `exists_le_sinkLabel_of_sublabel_dominated`, `sublabel_nondominated_of_unique_opt_binInvariant`, `exists_nondom_sink_cover`, `equivPricingNetworks_attains_min_cost` (`PricingEquivalence.lean`), `appendixE_no_binInvariant_counterexample`, `appendixE_tie_counterexample` (`PricingEquivalenceCE.lean`) |
+| App. E Lemma 3 & Theorem 3 (`sections/appendix.tex`) | `exists_le_sinkLabel_of_sublabel_dominated`, `sublabel_nondominated_of_unique_opt_binMono`, `sublabel_nondominated_of_unique_opt_binInvariant`, `exists_nondom_sink_cover`, `equivPricingNetworks_attains_min_cost` (`PricingEquivalence.lean`), `appendixE_no_binInvariant_counterexample`, `appendixE_tie_counterexample` (`PricingEquivalenceCE.lean`) |
 | App. F Theorem 4, Corollary 2, Remark 1 (`sections/appendix.tex`) | `ampObj_projectToAMP`, `isFeasibleAMP_projectToAMP`, `ampLPObj_projectToAMPLP`, `isFeasibleAMPLP_projectToAMPLP`, `isFeasibleUnitAMPLP_projectToAMPLP_of_le_one`, `remark1_counterexample` (`MasterDominance.lean`) |
 | App. G Example 4 (`sections/appendix.tex`) | `backwardCandDist_injective`, `backward_extension_uncountable` (`HeuristicAndSAA.lean`) |
 | App. K SAA scenario count (`sections/appendix.tex`) | `saaNormalQuantile95_pos`, `SatisfiesSAACriterion95`, `saa_hybrid_criterion_prevents_false_rejection` (`HeuristicAndSAA.lean`) |
@@ -214,17 +214,27 @@ repaired theorem proved in `Papers/arxiv_2405_20912/` under standard Lean axioms
   - Single-step dominance soundness holds unconditionally (`dominatesAMP_step_sound`,
     `dominatesAMP_close_sound` in `PricingDominance.lean`; `dominatesDMP_step_sound`,
     `dominatesDMP_close_sound` in `PricingDMPSoundness.lean`).
-  - Multi-step suffix dominance soundness holds under bin-invariant travel times
-    (`dominatesAMP_suffix_of_binInvariant`, `dominatesDMP_suffix_of_binInvariant`,
-    `dominatesDMP_suffix_sink_of_binInvariant`).
-  - Under bin-invariance, Appendix E Lemma 3 holds in no-worse-completion form even with cost
+  - Multi-step suffix dominance soundness holds under time-bin first-order stochastic dominance
+    monotonicity `StochasticTravelModel.IsBinFsdMonotone`
+    (`∀ t₁ t₂, t₁ ≤ t₂ → ∀ u v, FinDist.FsdLe (M.travelTimeDist (P.binOf t₁) u v) (M.travelTimeDist (P.binOf t₂) u v)`,
+    e.g., whenever `Monotone P.binOf` and `travelTimeDist` is FSD-nondecreasing across bins via
+    `isBinFsdMonotone_of_monotone_binOf`, which implies `evalTaskSteps_fsdLe_of_binMono` and yields
+    `dominatesAMP_suffix_of_binMono`, `dominatesDMP_suffix_sink_of_binMono`, and
+    `dominatesDMP_suffix_of_binMono`), with `*_of_binInvariant` provided as immediate
+    specializations when travel-time distributions are bin-invariant.
+  - Under `IsBinFsdMonotone`, Appendix E Lemma 3 holds in no-worse-completion form even with cost
     ties (`Papers.arxiv_2405_20912.exists_le_sinkLabel_of_sublabel_dominated`) and in literal
     non-domination form when the optimal `(leaveTime, path)` is strictly unique
-    (`Papers.arxiv_2405_20912.sublabel_nondominated_of_unique_opt_binInvariant`); Appendix E
-    Theorem 3 attains the exact global minimum reduced cost over all disaggregated team routes of
-    profile `q` (`Papers.arxiv_2405_20912.exists_nondom_sink_cover`,
+    (`Papers.arxiv_2405_20912.sublabel_nondominated_of_unique_opt_binMono`, with specialization
+    `sublabel_nondominated_of_unique_opt_binInvariant`); Appendix E Theorem 3 instantiates
+    `disaggPricingPartitionedSPPRCOfBinMono` and attains the exact global minimum reduced cost over
+    all disaggregated team routes of profile `q`
+    (`Papers.arxiv_2405_20912.exists_nondom_sink_cover`,
     `Papers.arxiv_2405_20912.equivPricingNetworks_attains_min_cost`, and the general
     `PartitionedSPPRC.attains_min_cost_on_part` in `PricingEquivalence.lean`).
+  - Root single-task initialization `initSingleTaskLeaveTime` (`PricingDominance.lean`) follows
+    the `v6` formula `\min \{t \in \mathcal{T} : t + t_{d,i}^{k(t)}(\omega_{\max}) \ge \mathrm{ES}_i\}`
+    (`sections/solution_approach.tex`).
 
 ### 5. Section 5.6 — Rank-1 Chvátal–Gomory Cut Sign and REF Boundary (`sections/solution_approach.tex`)
 
@@ -253,7 +263,8 @@ repaired theorem proved in `Papers/arxiv_2405_20912/` under standard Lean axioms
   - Using `−u_i` in `cgcExtendTask` and summing over `[tl, F_0]` on the start arc and
     `[F_v^L(ω_γ) + 1, F_{v'}^{L'}(ω_γ)]` on subsequent arcs yields exact floor telescoping
     (`Papers.arxiv_2405_20912.routeCGCIncrements_telescoping`,
-    `Papers.arxiv_2405_20912.cgcExtendSuffixReturn_cost_eq_ampReducedCost`) and preserves
+    `Papers.arxiv_2405_20912.cgcExtendSuffixReturn_cost_eq_ampReducedCost`) and, under
+    `IsBinFsdMonotone` and nonnegative CGC workforce multipliers `uWork ≥ 0`, preserves
     cut-augmented dominance down to a dominating feasible `TeamRoute` (Definition 3,
     `dominatesWithCGC_step`, `dominatesWithCGC_suffix`, `dominatesWithCGC_suffix_teamRoute`).
 

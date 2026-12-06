@@ -49,7 +49,6 @@ All compiled mathematical statements in `mean_track_sub.tex` (`arXiv:2404.02266v
 
 ## Module & Section Mapping
 
-- [../arxiv_2404_02266.lean](Papers/arxiv_2404_02266/): Top-level umbrella module re-exporting all formalized modules for `arXiv:2404.02266v1`.
 - [Defs.lean](Papers/arxiv_2404_02266/Defs.lean) *(Section 2 & Section 3)*:
   - `samplingSet`, `nthElem`, `samplingTime`: random sampling set `ℰ(t) = {1 ≤ j ≤ t : Z_j = 1}` and strictly increasing sampling times `T(1) < ... < T(w)`.
   - `epochSamplingSet`, `knownEpochAvg`: epoch sampling window `ℰ_{k,γ}(t)` and known-transition estimator `R_l` (Eq. (2.6)).

@@ -2,7 +2,7 @@
 
 - **Paper**: Toshiaki Fujiwara, Ernesto Pérez-Chavela, and Shuqiang Zhu, *Equivalence of Rigid Motions and Relative Equilibria in the $N$-Body Problem on the Two-Sphere* ([arXiv:2409.16545v2](https://arxiv.org/abs/2409.16545), *Nonlinearity*, 2025, DOI: [10.1088/1361-6544/add232](https://doi.org/10.1088/1361-6544/add232))
 - **Source**: `20250309Rigid-motion-revisionEPCTF.tex` (`arXiv:2409.16545v2`)
-- **Root umbrella**: `Papers/arxiv-2409.16545.lean` (`Papers.arxiv_2409_16545`)
+- **Modules**: `Papers/arxiv_2409_16545/{Setting,Symmetrical,Asymmetrical,SphericalRigidity,EuclideanRigidity,NewtonianR3}.lean` (namespace `Papers.arxiv_2409_16545`)
 - **Shared `PaperLib` Infrastructure Used**:
   - `PaperLib.Analysis.SpecialFunctions.JacobiElliptic` (`Reciprocal.lean`, `Independence.lean`)
   - `PaperLib.Dynamics.RigidBody` (`InertiaTensor.lean`, `FrameMotion.lean`, `EulerAngles.lean`, `EulerEquations.lean`)
@@ -14,35 +14,35 @@ All differences from the source statements and source-precision clarifications d
 `20250309Rigid-motion-revisionEPCTF.tex` (`arXiv:2409.16545v2`, *Equivalence of Rigid
 Motions and Relative Equilibria in the $N$-Body Problem on the Two-Sphere*, Toshiaki Fujiwara,
 Ernesto Pérez-Chavela, and Shuqiang Zhu) are documented below:
-(1) exact source location, (2) mathematical explanation of the counterexample, (3) compiling Lean 4
-counterexample satisfying all remaining original hypotheses, and (4) sharp amended theorem(s).
+(1) exact source location, (2) mathematical explanation, (3) compiling Lean 4
+witness satisfying all remaining original hypotheses, and (4) sharp amended theorem(s).
 
 ---
 
-### 1. Missing $I_0 \ne 0$ Hypothesis in Proposition 2 (Section 3, lines 414–417)
+### 1. Variable-Radius $I_0 = 0$ Boundary Case in Proposition 2 (Section 3, lines 414–417)
 
 1. **Source location**:
    - `20250309Rigid-motion-revisionEPCTF.tex`, Section 3, Proposition 2, lines 414–420.
-2. **Counterexample explanation**:
-   Proposition 2 states that if all three eigenvalues of the inertia tensor $I$ are equal, then the body angular velocity $\Omega(t)$ is a constant vector, arguing directly from Euler's equations (15): $I_x \dot{\Omega}_x = (I_y - I_z)\Omega_y\Omega_z$, etc.
-   When $I_x = I_y = I_z = 0$ (which occurs in the general variable-radius setting of Eq. (1) with $r_i = 0$ and all bodies placed at the origin $Q_i = 0$), every term in Eq. (15) vanishes identically ($0 = 0$), placing no constraint whatsoever on $\Omega(t)$. Taking $N = 2$ unit masses with $r_i = 0$, $Q_i = (0, 0, 0)^T$, $U \equiv 0$, and the time-dependent rotation $R(t) = R_z(t^2) \in \mathrm{SO}(3)$ produces a valid rigid solution of Eq. (3) and Euler's matrix equation with $I = \mathrm{diag}(0, 0, 0)$ whose body angular velocity $\Omega(t) = (0, 0, 2t)^T$ is non-constant ($\Omega(1) \ne \Omega(0)$).
-3. **Compiling Lean counterexample** (`Papers/arxiv-2409.16545/SphericalRigidity.lean`):
+2. **Mathematical clarification**:
+   On $\mathbb{S}^2$ ($r_i = 1$) with $N \ge 1$ and positive masses $m_i > 0$, equal principal moments are necessarily strictly positive ($I_0 = I_1 = I_2 > 0$, proved unconditionally by `Papers.arxiv_2409_16545.isotropic_principalMoment_pos_of_unitSphere`), so Proposition 2 holds without extra hypotheses on $\mathbb{S}^2$.
+   However, in the extended variable-radius setting of Eq. (1) and lines 171–172 (when $r_i = 0$ and all bodies sit at the origin $Q_i = 0$, or when $N = 0$), one has $I_x = I_y = I_z = 0$, so Euler's equations (15) reduce identically to $0 = 0$ and do not constrain $\Omega(t)$. Taking $N = 2$ unit masses with $r_i = 0$, $Q_i = (0, 0, 0)^T$, $U \equiv 0$, and the time-dependent rotation $R(t) = R_z(t^2) \in \mathrm{SO}(3)$ produces a valid rigid solution of Eq. (3) and Euler's matrix equation with $I = \mathrm{diag}(0, 0, 0)$ whose body angular velocity $\Omega(t) = (0, 0, 2t)^T$ is non-constant ($\Omega(1) \ne \Omega(0)$).
+3. **Compiling Lean boundary witness** (`Papers/arxiv_2409_16545/SphericalRigidity.lean`):
    - `Papers.arxiv_2409_16545.counterexample_isotropic_nonconst_bodyAngularVel` (constructs $m = (1, 1)$, $r = (0, 0)$, $Q = (0, 0)$, $I = (0, 0, 0)$, $R(t) = R_z(t^2)$, $U \equiv 0$, proving `IsSphericalNBodySolution`, `IsRigidMotion`, `IsMatrixEulerSolution (Matrix.diagonal I) Ω`, `I 0 = I 1`, `I 1 = I 2`, and `Ω 1 ≠ Ω 0`).
 4. **Sharp amended theorems**:
-   - Under `I 0 ≠ 0` (guaranteed unconditionally on $\mathbb{S}^2$ with `[Nonempty ι]` and positive masses by `Papers.arxiv_2409_16545.isotropic_principalMoment_pos_of_unitSphere`): `Papers.arxiv_2409_16545.const_bodyAngularVel_of_isotropic_spherical` (`Papers/arxiv-2409.16545/Setting.lean`) proves `∀ t, Ω t = Ω 0` and `IsRelativeEquilibrium q`.
-   - Unconditionally for all positive masses `∀ i, 0 < m i` (covering $I_0 = I_1 = I_2 = 0$, where $Q_i = 0$ forces $q \equiv 0$): `Papers.arxiv_2409_16545.isRelativeEquilibrium_of_isotropic_spherical` (`Papers/arxiv-2409.16545/Setting.lean`) proves `IsRelativeEquilibrium q`.
+   - Under `I 0 ≠ 0` (guaranteed unconditionally on $\mathbb{S}^2$ with `[Nonempty ι]` and positive masses by `Papers.arxiv_2409_16545.isotropic_principalMoment_pos_of_unitSphere`): `Papers.arxiv_2409_16545.const_bodyAngularVel_of_isotropic_spherical` (`Papers/arxiv_2409_16545/Setting.lean`) proves `∀ t, Ω t = Ω 0` and `IsRelativeEquilibrium q`.
+   - Unconditionally across all radii `r` and positive masses `∀ i, 0 < m i` (covering $I_0 = I_1 = I_2 = 0$, where $Q_i = 0$ forces $q \equiv 0$): `Papers.arxiv_2409_16545.isRelativeEquilibrium_of_isotropic_spherical` (`Papers/arxiv_2409_16545/Setting.lean`) proves `IsRelativeEquilibrium q`.
 
 ---
 
-### 2. Missing Non-Degeneracy Hypothesis in Eigenvalue Remark (Section 3, line 384)
+### 2. Variable-Radius $Q \equiv 0$ Boundary Case in the Eigenvalue Remark (Section 3, line 384)
 
 1. **Source location**:
    - `20250309Rigid-motion-revisionEPCTF.tex`, Section 3, line 384 ("Therefore, the eigenvalues are non-negative and at most one of them could be zero.").
-2. **Counterexample explanation**:
-   While the diagonal entries $I_\alpha = \sum_i m_i(Q_{i,\beta}^2 + Q_{i,\gamma}^2)$ are always nonnegative for $m_i \ge 0$, if all bodies lie at the origin ($Q_i = 0$ for all $i$, permissible in the general-$r_i$ model when $r_i = 0$, or when $\iota = \emptyset$), then all three principal moments vanish: $I_x = I_y = I_z = 0$.
-3. **Compiling Lean counterexample** (`Papers/arxiv-2409.16545/SphericalRigidity.lean`):
+2. **Mathematical clarification**:
+   On $\mathbb{S}^2$ ($r_i = 1$) with $N \ge 1$ and positive masses $m_i > 0$, at most one principal moment can vanish (`Papers.arxiv_2409_16545.not_two_principalMoments_eq_zero_of_unitSphere`). In the extended variable-radius setting of lines 171–172 (if $r_i = 0$ and all bodies lie at the origin $Q_i = 0$, or when $\iota = \emptyset$), all three principal moments vanish: $I_x = I_y = I_z = 0$.
+3. **Compiling Lean boundary witness** (`Papers/arxiv_2409_16545/SphericalRigidity.lean`):
    - `Papers.arxiv_2409_16545.counterexample_all_principalMoments_zero` (with `m = ![1, 1]` and `Q ≡ 0`, proves `(∀ i, 0 < m i)`, `inertiaTensor m Q = Matrix.diagonal ![0, 0, 0]`, and `I 0 = 0 ∧ I 1 = 0 ∧ I 2 = 0`).
-4. **Sharp amended theorems** (`Papers/arxiv-2409.16545/SphericalRigidity.lean`):
+4. **Sharp amended theorems** (`Papers/arxiv_2409_16545/SphericalRigidity.lean`):
    - Whenever `∃ i, Q i ≠ 0` (and `∀ i, 0 < m i`): `Papers.arxiv_2409_16545.not_two_principalMoments_eq_zero_of_exists_ne_zero` and `Papers.arxiv_2409_16545.principalMoment_one_two_pos_of_exists_ne_zero`.
    - On $\mathbb{S}^2$ (`Q i ⬝ᵥ Q i = 1`) with `[Nonempty ι]`: `Papers.arxiv_2409_16545.not_two_principalMoments_eq_zero_of_unitSphere`.
 
@@ -54,10 +54,10 @@ counterexample satisfying all remaining original hypotheses, and (4) sharp amend
    - `20250309Rigid-motion-revisionEPCTF.tex`, Section 4.1, Proposition 3 and its proof (lines 434–514, specifically lines 480–490).
 2. **Counterexample explanation**:
    Proposition 3 itself is true for all rigid motions with a zero eigenvalue $I_z = 0$ (which forces collinearity $x_i = y_i = 0$ for positive masses), **but** its proof divides by $|c|$ via $I_z \Omega_z = |c|\cos\theta \implies \cos\theta = 0$ and $\dot{\varphi} = |c|/I_x$, which silently fails when total spatial angular momentum vanishes ($c = 0$, e.g., stationary antipodal configurations or pure rotation around the collinear particle axis). At $c = 0$, Euler angles do not force $\theta = \pi/2$.
-3. **Compiling Lean witness** (`Papers/arxiv-2409.16545/Symmetrical.lean`):
+3. **Compiling Lean witness** (`Papers/arxiv_2409_16545/Symmetrical.lean`):
    - `Papers.arxiv_2409_16545.exists_stationary_collinear_c_zero_witness` (exhibits an active collinear positive-mass spherical $N$-body rigid motion with $I = \mathrm{diag}(2, 2, 0)$ and $c = 0$ that is nevertheless a relative equilibrium).
 4. **Sharp amended theorems**:
-   - `Dynamics.isRelativeEquilibrium_of_collinear_c1_rigidMotion` (`PaperLib/Dynamics/RigidBody/FrameMotion.lean`) and `Papers.arxiv_2409_16545.isRelativeEquilibrium_of_principalMoment_eq_zero` / `isRelativeEquilibrium_of_axisymmetric_zero_moment` (`Papers/arxiv-2409.16545/Symmetrical.lean`) establish relative equilibrium unconditionally across all $c \in \mathbb{R}^3$ (including $c = 0$), while `Papers.arxiv_2409_16545.eulerZXZ_axisymmetric_zero_moment_kinematics` (`Symmetrical.lean`) formalizes the paper's Euler-angle kinematic derivation under its exact nonvanishing hypothesis `nc ≠ 0`.
+   - `Dynamics.isRelativeEquilibrium_of_collinear_c1_rigidMotion` (`PaperLib/Dynamics/RigidBody/FrameMotion.lean`) and `Papers.arxiv_2409_16545.isRelativeEquilibrium_of_principalMoment_eq_zero` / `isRelativeEquilibrium_of_axisymmetric_zero_moment` (`Papers/arxiv_2409_16545/Symmetrical.lean`) establish relative equilibrium unconditionally across all $c \in \mathbb{R}^3$ (including $c = 0$), while `Papers.arxiv_2409_16545.eulerZXZ_axisymmetric_zero_moment_kinematics` (`Symmetrical.lean`) formalizes the paper's Euler-angle kinematic derivation under its exact nonvanishing hypothesis `nc ≠ 0`.
 
 ---
 
@@ -69,9 +69,9 @@ counterexample satisfying all remaining original hypotheses, and (4) sharp amend
    On $\mathbb{S}^2$ ($|q_i| = 1$), constancy of mutual distances $|q_i - q_j|$ is strictly equivalent to constancy of all inner products $q_i \cdot q_j$. In $\mathbb{R}^3$, however, mutual-distance constancy (`IsDistanceRigidMotion`) is strictly weaker than Gram constancy (`IsRigidMotion`) and origin-centered uniform rotation (`IsRelativeEquilibrium`, Definition 2: $q_i(t) = \exp(\xi t) q_i(0)$): any $\mathrm{SE}(3)$-invariant Euclidean $N$-body solution remains a solution under constant linear drift $q_i(t) \mapsto q_i(t) + t v_0$ ($v_0 \ne 0$). Explicitly, taking two equal-mass bodies $m_0 = m_1 = 2$ in the Newtonian potential $U = \sum_{i \ne j} \frac{m_i m_j}{|q_i - q_j|}$ on the circular orbit shifted by $(0, 0, t)$ gives
    $$q_0(t) = (\cos t,\, \sin t,\, t)^T, \qquad q_1(t) = (-\cos t,\, -\sin t,\, t)^T,$$
    which solves $m_i \ddot{q}_i = \frac{\partial U}{\partial q_i}$ globally with constant separation $|q_0(t) - q_1(t)| = 2$, yet $|q_0(t)|^2 = 1 + t^2$ varies in time, so $q$ is neither a Gram rigid motion nor an origin-centered relative equilibrium.
-3. **Compiling Lean counterexample** (`Papers/arxiv-2409.16545/NewtonianR3.lean`):
+3. **Compiling Lean counterexample** (`Papers/arxiv_2409_16545/NewtonianR3.lean`):
    - `Papers.arxiv_2409_16545.exists_drifted_newtonianR3_distanceRigidMotion_not_relativeEquilibrium` (proves `IsEuclideanNBodySolution`, `IsDistanceRigidMotion q`, the Galilean form `q t i = q₀ + t • v₀ + exp(t • ω^) *ᵥ (q 0 i - q₀)`, `¬ IsRigidMotion q`, and `¬ IsRelativeEquilibrium q`).
-4. **Sharp amended theorems** (`Papers/arxiv-2409.16545/EuclideanRigidity.lean`, `NewtonianR3.lean`):
+4. **Sharp amended theorems** (`Papers/arxiv_2409_16545/EuclideanRigidity.lean`, `NewtonianR3.lean`):
    - For Gram rigid motions (`IsRigidMotion q`, matching Definition 1 and Section 7's reduction $q_i(t) = R(t) Q_i$): `Papers.arxiv_2409_16545.isRigidMotion_iff_isRelativeEquilibrium_of_euclideanNBodySolution` and `isRigidMotion_iff_isRelativeEquilibrium_newtonianR3` prove `IsRigidMotion q ↔ IsRelativeEquilibrium q` unconditionally.
    - For mutual-distance rigid motions (`IsDistanceRigidMotion q`): `Papers.arxiv_2409_16545.isRelativeEquilibrium_of_euclideanDistanceRigidMotion_of_centerOfMass_zero` proves `IsRelativeEquilibrium q` once the center of mass and total linear momentum are fixed at zero (matching lines 1035–1038), while `Papers.arxiv_2409_16545.exists_galilean_relativeEquilibrium_of_euclideanDistanceRigidMotion` proves the exact unconstrained Galilean relative-equilibrium decomposition for arbitrary initial center-of-mass position and velocity.
 
@@ -80,11 +80,11 @@ counterexample satisfying all remaining original hypotheses, and (4) sharp amend
 ### 5. Source Precision Clarifications (Non-Counterexample)
 
 1. **Cotangent potential domain** (`20250309Rigid-motion-revisionEPCTF.tex`, Remark 2, lines 175–179):
-   The paper writes $U = \sum_{i \ne j} m_i m_j \frac{q_i \cdot q_j}{\sqrt{1 - (q_i \cdot q_j)^2}}$ without explicitly specifying the non-collision / non-antipodal domain $|q_i \cdot q_j| < 1$ ($i \ne j$). `Papers.arxiv_2409_16545.curvedCotangentDomain` (`Papers/arxiv-2409.16545/Setting.lean`) makes this open $\mathrm{SO}(3)$-invariant differentiability domain explicit.
+   The paper writes $U = \sum_{i \ne j} m_i m_j \frac{q_i \cdot q_j}{\sqrt{1 - (q_i \cdot q_j)^2}}$ without explicitly specifying the non-collision / non-antipodal domain $|q_i \cdot q_j| < 1$ ($i \ne j$). `Papers.arxiv_2409_16545.curvedCotangentDomain` (`Papers/arxiv_2409_16545/Setting.lean`) makes this open $\mathrm{SO}(3)$-invariant differentiability domain explicit.
 2. **Sign factor on the asymmetric separatrix** (`20250309Rigid-motion-revisionEPCTF.tex`, Section 5.2, lines 904–959):
-   In Eqs. (28) and (29) and the $2 \times 2$ separatrix linear system in the proof of Proposition 7, the paper takes positive square roots while omitting the sign $\sigma = \mathrm{sgn}(\Omega_0(0)\Omega_2(0)) \in \{-1, 1\}$. `PaperLib.Dynamics.RigidBody.EulerEquations` (`separatrix_mul_zero_one`, `separatrix_mul_two_zero`, `eulerSeparatrixMatrix`) and `Papers/arxiv-2409.16545/Asymmetrical.lean` retain $\sigma$ explicitly, confirming that $\det M(I, \sigma) = \frac{2 I_1 (I_0 - I_2)^2 (I_0 - I_1 + I_2)}{I_0 I_2} > 0$ depends only on $\sigma^2 = 1$ and the impossibility holds across both sign branches.
+   In Eqs. (28) and (29) and the $2 \times 2$ separatrix linear system in the proof of Proposition 7, the paper takes positive square roots while omitting the sign $\sigma = \mathrm{sgn}(\Omega_0(0)\Omega_2(0)) \in \{-1, 1\}$. `PaperLib.Dynamics.RigidBody.EulerEquations` (`separatrix_mul_zero_one`, `separatrix_mul_two_zero`, `eulerSeparatrixMatrix`) and `Papers/arxiv_2409_16545/Asymmetrical.lean` retain $\sigma$ explicitly, confirming that $\det M(I, \sigma) = \frac{2 I_1 (I_0 - I_2)^2 (I_0 - I_1 + I_2)}{I_0 I_2} > 0$ depends only on $\sigma^2 = 1$ and the impossibility holds across both sign branches.
 3. **Unordered principal-moment axis swaps in Proposition 4** (`20250309Rigid-motion-revisionEPCTF.tex`, Section 4.3, lines 632–703):
-   `Papers.arxiv_2409_16545.const_bodyAngularVel_of_symmetric_ne_zero` (`Papers/arxiv-2409.16545/Symmetrical.lean`) handles all three equal-eigenvalue configurations (`I 0 = I 1`, `I 1 = I 2`, `I 0 = I 2`) directly via $\mathrm{SO}(3)$ coordinate-rotation swaps without assuming `Q ∈ D` or $\mathrm{SO}(3)$-invariance of `D`.
+   `Papers.arxiv_2409_16545.const_bodyAngularVel_of_symmetric_ne_zero` (`Papers/arxiv_2409_16545/Symmetrical.lean`) handles all three equal-eigenvalue configurations (`I 0 = I 1`, `I 1 = I 2`, `I 0 = I 2`) directly via $\mathrm{SO}(3)$ coordinate-rotation swaps without assuming `Q ∈ D` or $\mathrm{SO}(3)$-invariance of `D`.
 
 ## Source & Attribution
 
@@ -128,17 +128,16 @@ counterexample satisfying all remaining original hypotheses, and (4) sharp amend
 
 | Module | Lines |
 |:--- | ---: |
-| `PaperLib/Analysis/SpecialFunctions/JacobiElliptic/Reciprocal.lean` | 566 |
-| `PaperLib/Analysis/SpecialFunctions/JacobiElliptic/Independence.lean` | 359 |
-| `PaperLib/Dynamics/RigidBody/InertiaTensor.lean` | 974 |
-| `PaperLib/Dynamics/RigidBody/FrameMotion.lean` | 1,259 |
-| `PaperLib/Dynamics/RigidBody/EulerAngles.lean` | 852 |
-| `PaperLib/Dynamics/RigidBody/EulerEquations.lean` | 1,477 |
-| `Papers/arxiv-2409.16545.lean` | 112 |
-| `Papers/arxiv-2409.16545/Setting.lean` | 1,484 |
-| `Papers/arxiv-2409.16545/Symmetrical.lean` | 736 |
-| `Papers/arxiv-2409.16545/Asymmetrical.lean` | 658 |
-| `Papers/arxiv-2409.16545/SphericalRigidity.lean` | 461 |
-| `Papers/arxiv-2409.16545/EuclideanRigidity.lean` | 1,006 |
-| `Papers/arxiv-2409.16545/NewtonianR3.lean` | 614 |
-| **Total** | **10,558** |
+| `PaperLib/Analysis/SpecialFunctions/JacobiElliptic/Reciprocal.lean` | 550 |
+| `PaperLib/Analysis/SpecialFunctions/JacobiElliptic/Independence.lean` | 341 |
+| `PaperLib/Dynamics/RigidBody/InertiaTensor.lean` | 961 |
+| `PaperLib/Dynamics/RigidBody/FrameMotion.lean` | 1,239 |
+| `PaperLib/Dynamics/RigidBody/EulerAngles.lean` | 838 |
+| `PaperLib/Dynamics/RigidBody/EulerEquations.lean` | 1,463 |
+| `Papers/arxiv_2409_16545/Setting.lean` | 1,498 |
+| `Papers/arxiv_2409_16545/Symmetrical.lean` | 742 |
+| `Papers/arxiv_2409_16545/Asymmetrical.lean` | 659 |
+| `Papers/arxiv_2409_16545/SphericalRigidity.lean` | 465 |
+| `Papers/arxiv_2409_16545/EuclideanRigidity.lean` | 1,020 |
+| `Papers/arxiv_2409_16545/NewtonianR3.lean` | 622 |
+| **Total** | **10,398** |

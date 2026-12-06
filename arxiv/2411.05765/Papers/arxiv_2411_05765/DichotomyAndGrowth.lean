@@ -26,7 +26,8 @@ continuity with respect to initial conditions, and the exponent comparison `α �
 
 - `Papers.arxiv_2411_05765.IsInvariantProjector`: idempotent family `P(t)` satisfying
   `P(t) Φ(t, s) = Φ(t, s) P(s)`.
-- `Papers.arxiv_2411_05765.HasUniformHDichotomy`: uniform `h`-dichotomy on `ℐ ⊆ J`
+- `Papers.arxiv_2411_05765.HasUniformHDichotomy`,
+  `Papers.arxiv_2411_05765.HasUniformHDichotomyWith`: uniform `h`-dichotomy on `ℐ ⊆ J`
   (Definition `1`, `(1.2)`–`(1.3)`), together with equivalent forms `(2.5)` and `(2.12)`.
 - `Papers.arxiv_2411_05765.HasUniformBoundedHGrowth`,
   `Papers.arxiv_2411_05765.HasUniformBoundedHDecay`,
@@ -34,20 +35,22 @@ continuity with respect to initial conditions, and the exponent comparison `α �
 - `Papers.arxiv_2411_05765.hasUniformBoundedHGrowth_iff`: Lemma `3.1` (`(3.5)`).
 - `Papers.arxiv_2411_05765.hasUniformBoundedHDecay_iff`: Lemma `3.2` (`(3.6)`).
 - `Papers.arxiv_2411_05765.hasUniformBoundedHGrowthDecay_iff`: Lemma `3.3` (`(3.8)`).
-- `Papers.arxiv_2411_05765.uniformContinuous_initialData_of_boundedHGrowthDecay`: Remark `3.1`.
+- `Papers.arxiv_2411_05765.hasUniformBoundedHGrowthDecay_iff_uniformContinuous_initialData`:
+  Remark `1`.
 - `Papers.arxiv_2411_05765.alpha_le_beta_of_dichotomy_of_boundedGrowthDecay`: Lemma `3.4`.
 
 ## Source correspondence
 
 - Section 1 (`arXiv:2411.05765`, Definition `1`, `(1.2)`–`(1.4)`): `IsInvariantProjector`,
-  `HasUniformHDichotomy`, `solution_splitting`.
+  `HasUniformHDichotomyWith`, `HasUniformHDichotomy`, `solution_splitting`.
 - Section 2 (`(2.5)`, `(2.12)`): `hasUniformHDichotomy_iff_mul_inv`,
   `hasUniformHDichotomy_iff_dist`.
-- Section 3 (`(3.1)`–`(3.8)`, Lemmas `3.1`–`3.4`, Remark `3.1`):
+- Section 3 (`(3.1)`–`(3.8)`, Lemmas `3.1`–`3.4`, Remark `1`):
   `HasUniformBoundedHGrowth`, `HasUniformBoundedHDecay`, `HasUniformBoundedHGrowthDecay`,
   `hasUniformBoundedHGrowth_of_stepanovBound`, `hasUniformBoundedHGrowth_iff`,
   `hasUniformBoundedHDecay_iff`, `hasUniformBoundedHGrowthDecay_iff`,
   `uniformContinuous_initialData_of_boundedHGrowthDecay`,
+  `hasUniformBoundedHGrowthDecay_iff_uniformContinuous_initialData`,
   `alpha_le_beta_of_dichotomy_of_boundedGrowthDecay`.
 
 ## Formalization Notes
@@ -93,11 +96,21 @@ lemma IsInvariantProjector.complement_invariant {J : Set ℝ} {A : ℝ → (E �
           rw [hP.invariant t ht s hs]
     _ = transitionMatrix J A t s * (1 - P s) := by noncomm_ring
 
+/-- Explicit-witness form of uniform `h`-dichotomy on `ℐ ⊆ J` with invariant projector
+family `P(t)`, constant `K ≥ 1`, and exponent `α > 0`. -/
+@[expose, nolint defsWithUnderscore] def HasUniformHDichotomyWith (J : Set ℝ) (h : GrowthRate J)
+    (A : ℝ → (E →L[ℝ] E)) (ℐ : Set ℝ) (P : ℝ → (E →L[ℝ] E)) (K α : ℝ) : Prop :=
+  1 ≤ K ∧ 0 < α ∧ IsInvariantProjector J A ℐ P ∧
+    (∀ s t : J, (s : ℝ) ∈ ℐ → (t : ℝ) ∈ ℐ → s ≤ t →
+      ‖transitionMatrix J A t s * P s‖ ≤ K * (h.val t / h.val s) ^ (-α)) ∧
+    (∀ s t : J, (s : ℝ) ∈ ℐ → (t : ℝ) ∈ ℐ → t ≤ s →
+      ‖transitionMatrix J A t s * (1 - P s)‖ ≤ K * (h.val s / h.val t) ^ (-α))
+
 /-- Definition `1`: the system `x'(t) = A(t) x(t)` has a *uniform `h`-dichotomy* on `ℐ ⊆ J`
 if there exist an invariant projector family `P(t)` and constants `K ≥ 1`, `α > 0` satisfying
 `(1.3)` with `Q(t) = I - P(t)`. -/
-@[expose] def HasUniformHDichotomy (J : Set ℝ) (h : GrowthRate J) (A : ℝ → (E →L[ℝ] E))
-    (ℐ : Set ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasUniformHDichotomy (J : Set ℝ) (h : GrowthRate J)
+    (A : ℝ → (E →L[ℝ] E)) (ℐ : Set ℝ) : Prop :=
   ∃ (P : ℝ → (E →L[ℝ] E)) (K α : ℝ), 1 ≤ K ∧ 0 < α ∧ IsInvariantProjector J A ℐ P ∧
     (∀ s t : J, (s : ℝ) ∈ ℐ → (t : ℝ) ∈ ℐ → s ≤ t →
       ‖transitionMatrix J A t s * P s‖ ≤ K * (h.val t / h.val s) ^ (-α)) ∧
@@ -157,20 +170,20 @@ theorem solution_splitting {J : Set ℝ} (hJ : IsTimeDomain J)
   exact eq_transitionMatrix_apply_of_isLinearSolution hJ hA hx t₀.2 t.2
 
 /-- Definition `2` (`(3.1)`): uniform bounded `h`-growth on `ℐ ⊆ J`. -/
-@[expose] def HasUniformBoundedHGrowth (J : Set ℝ) (h : GrowthRate J) (A : ℝ → (E →L[ℝ] E))
-    (ℐ : Set ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasUniformBoundedHGrowth (J : Set ℝ) (h : GrowthRate J)
+    (A : ℝ → (E →L[ℝ] E)) (ℐ : Set ℝ) : Prop :=
   ∃ (T : J) (C : ℝ), h.one < T ∧ 1 ≤ C ∧ ∀ x : ℝ → E, IsLinearSolution A J x →
     ∀ s t : J, (s : ℝ) ∈ ℐ → (t : ℝ) ∈ ℐ → s ≤ t → t ≤ h.mul s T → ‖x t‖ ≤ C * ‖x s‖
 
 /-- Definition `3` (`(3.2)`): uniform bounded `h`-decay on `ℐ ⊆ J`. -/
-@[expose] def HasUniformBoundedHDecay (J : Set ℝ) (h : GrowthRate J) (A : ℝ → (E →L[ℝ] E))
-    (ℐ : Set ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasUniformBoundedHDecay (J : Set ℝ) (h : GrowthRate J)
+    (A : ℝ → (E →L[ℝ] E)) (ℐ : Set ℝ) : Prop :=
   ∃ (T : J) (C : ℝ), h.one < T ∧ 1 ≤ C ∧ ∀ x : ℝ → E, IsLinearSolution A J x →
     ∀ s t : J, (s : ℝ) ∈ ℐ → (t : ℝ) ∈ ℐ → h.mul s (h.inv T) ≤ t → t ≤ s → ‖x t‖ ≤ C * ‖x s‖
 
 /-- Definition `4` (`(3.3)`): uniform bounded `h`-growth and `h`-decay on `ℐ ⊆ J`. -/
-@[expose] def HasUniformBoundedHGrowthDecay (J : Set ℝ) (h : GrowthRate J) (A : ℝ → (E →L[ℝ] E))
-    (ℐ : Set ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasUniformBoundedHGrowthDecay (J : Set ℝ)
+    (h : GrowthRate J) (A : ℝ → (E →L[ℝ] E)) (ℐ : Set ℝ) : Prop :=
   ∃ (T : J) (C : ℝ), h.one < T ∧ 1 ≤ C ∧ ∀ x : ℝ → E, IsLinearSolution A J x →
     ∀ s t : J, (s : ℝ) ∈ ℐ → (t : ℝ) ∈ ℐ → h.mul s (h.inv T) ≤ t → t ≤ h.mul s T →
       ‖x t‖ ≤ C * ‖x s‖
@@ -539,8 +552,9 @@ theorem hasUniformBoundedHGrowthDecay_iff {J : Set ℝ} (hJ : IsTimeDomain J) (h
             gcongr
 
 omit [CompleteSpace E] in
-/-- Remark `3.1`: uniform bounded `h`-growth and `h`-decay implies uniform continuity of
-solutions with respect to initial data on bounded `d_*`-strips `L^{*-1} ≤ t * τ^{*-1} ≤ L`. -/
+/-- Remark `1` (forward direction): uniform bounded `h`-growth and `h`-decay implies uniform
+continuity of solutions with respect to initial data on bounded `d_*`-strips
+`L^{*-1} ≤ t * τ^{*-1} ≤ L`. -/
 theorem uniformContinuous_initialData_of_boundedHGrowthDecay {J : Set ℝ}
     (h : GrowthRate J) {A : ℝ → (E →L[ℝ] E)} {ℐ : Set ℝ} {K₀ β : ℝ}
     (hK₀ : 1 ≤ K₀) (hβ : 0 ≤ β)
@@ -569,6 +583,60 @@ theorem uniformContinuous_initialData_of_boundedHGrowthDecay {J : Set ℝ}
           gcongr
     _ < M * (ε / M) := mul_lt_mul_of_pos_left hξ hM
     _ = ε := mul_div_cancel₀ ε hM.ne'
+
+/-- Remark `1`: on an interval `ℐ ⊆ J`, uniform bounded `h`-growth and `h`-decay is equivalent
+to uniform continuity of solutions with respect to initial data on bounded `d_*`-strips
+`L^{*-1} ≤ t * τ^{*-1} ≤ L` for each `L > e_*` and `ε > 0`. -/
+theorem hasUniformBoundedHGrowthDecay_iff_uniformContinuous_initialData {J : Set ℝ}
+    (hJ : IsTimeDomain J) (h : GrowthRate J) {A : ℝ → (E →L[ℝ] E)}
+    (hA : ContinuousOn A J) {ℐ : Set ℝ} (hℐ : ℐ.OrdConnected) :
+    HasUniformBoundedHGrowthDecay J h A ℐ ↔
+      ∀ (L : J), h.one < L → ∀ {ε : ℝ}, 0 < ε →
+        ∃ δ > 0, ∀ (ξ₁ ξ₂ : E) (t τ : J),
+          (t : ℝ) ∈ ℐ → (τ : ℝ) ∈ ℐ →
+          h.inv L ≤ h.mul t (h.inv τ) → h.mul t (h.inv τ) ≤ L →
+          ‖ξ₁ - ξ₂‖ < δ →
+          ‖transitionMatrix J A t τ ξ₁ - transitionMatrix J A t τ ξ₂‖ < ε := by
+  constructor
+  · intro hbgd L _ ε hε
+    obtain ⟨K₀, β, hK₀, hβ, hmat⟩ :=
+      (hasUniformBoundedHGrowthDecay_iff hJ h hA hℐ).mp hbgd
+    exact uniformContinuous_initialData_of_boundedHGrowthDecay h hK₀ hβ
+      (fun τ t hτ ht ↦ hmat τ t hτ ht) L hε
+  · intro huc
+    let T : J := h.invReal 2 (by norm_num)
+    have hT : h.one < T := by
+      rw [← h.val_lt_iff, h.val_one, h.val_invReal]
+      norm_num
+    obtain ⟨δ, hδ_pos, hδ⟩ := huc T hT zero_lt_one
+    refine ⟨T, max 1 (2 / δ), hT, le_max_left _ _, ?_⟩
+    intro x hx s t hs ht hlo hhi
+    obtain ⟨hlo', hhi'⟩ := h.dist_le_iff.mp (h.dist_le_iff_between.mpr ⟨hlo, hhi⟩)
+    rw [eq_transitionMatrix_apply_of_isLinearSolution hJ hA hx s.2 t.2]
+    by_cases hxs : x s = 0
+    · simp [hxs]
+    · have hnorm_pos : 0 < ‖x s‖ := norm_pos_iff.mpr hxs
+      let r : ℝ := δ / (2 * ‖x s‖)
+      have hr_pos : 0 < r := div_pos hδ_pos (mul_pos two_pos hnorm_pos)
+      have hdiff : ‖r • x s - 0‖ < δ := by
+        rw [sub_zero, norm_smul, Real.norm_of_nonneg hr_pos.le]
+        have heq : r * ‖x s‖ = δ / 2 := by
+          dsimp only [r]
+          field_simp [hnorm_pos.ne']
+        rw [heq]
+        linarith
+      have hbound := hδ (r • x s) 0 t s ht hs hlo' hhi' hdiff
+      rw [map_smul, map_zero, sub_zero, norm_smul, Real.norm_of_nonneg hr_pos.le] at hbound
+      have hlt : ‖transitionMatrix J A t s (x s)‖ < (2 / δ) * ‖x s‖ := by
+        have hr_inv : r⁻¹ = (2 / δ) * ‖x s‖ := by
+          dsimp only [r]
+          field_simp [hδ_pos.ne', hnorm_pos.ne']
+        calc ‖transitionMatrix J A t s (x s)‖
+            = r⁻¹ * (r * ‖transitionMatrix J A t s (x s)‖) := by
+                rw [← mul_assoc, inv_mul_cancel₀ hr_pos.ne', one_mul]
+          _ < r⁻¹ * 1 := mul_lt_mul_of_pos_left hbound (inv_pos.mpr hr_pos)
+          _ = (2 / δ) * ‖x s‖ := by rw [mul_one, hr_inv]
+      exact hlt.le.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hnorm_pos.le)
 
 /-- Lemma `3.4`: if `E` is nontrivial, `ℐ ⊆ J` is unbounded above, and the system has both
 uniform bounded `h`-growth and `h`-decay with exponent `β` and a uniform `h`-dichotomy on `ℐ`

@@ -10,13 +10,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2404_01730.KLAlignment
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
 /-!
 # Shared Domain Definitions for `arXiv:2404.01730v1`
 
-Shared carrier structure `InSimplexInterior` formalizing Assumption 1 (`\label{assump:memoryless}`,
-`main.tex:467-472`) of Yang, Salamatian, Sun, Suresh, and Beirami (arXiv:2404.01730v1).
+Shared carrier structure `InSimplexInterior` formalizing Assumption 1 (`main.tex:467-472`) of Yang,
+Salamatian, Sun, Suresh, and Beirami (arXiv:2404.01730v1).
 
 ## Main declarations
 

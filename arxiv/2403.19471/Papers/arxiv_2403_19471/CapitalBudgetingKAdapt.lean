@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Capital Budgeting $K$-Adaptability Formulation and McCormick Linearization
 
-Formalization of Electronic Companion Section EC.2.2 (`\label{ECsub:KAdaptCapital}`, `main.tex`
+Formalization of Electronic Companion Section EC.2.2 (`main.tex`
 lines 1146–1191) and Section 6.2.1 (`main.tex` line 782) of Merve Bodur, Timothy C. Y. Chan, and
 Ian Yihang Zhu, *Network Flow Models for Robust Binary Optimization with Selective Adaptability*,
 `arXiv:2403.19471v1`, under standard Lean axioms:
@@ -56,7 +56,7 @@ Ian Yihang Zhu, *Network Flow Models for Robust Binary Optimization with Selecti
 ## Formalization notes
 
 - **Errata 4a (`main.tex` lines 1161, 1170, 1181)**: In Section EC.2.2
-  (`\label{ECsub:KAdaptCapital}`), the dualized inner $K$-adaptability subproblem and resulting
+  (Section EC.2.2), the dualized inner $K$-adaptability subproblem and resulting
   MILP print `\min` instead of `\max` with objective `-∑_m (λ^1_m + λ^2_m) + ...` over
   `λ^1, λ^2 ≥ 0`. Adding `(t, ..., t)` (`t ≥ 0`) to both `λ^1` and `λ^2` preserves `λ^1 - λ^2` and
   nonnegativity while driving the objective to `-∞`, so the printed minimization objective is

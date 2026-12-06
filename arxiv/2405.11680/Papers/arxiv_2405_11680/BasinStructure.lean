@@ -17,7 +17,7 @@ public import Papers.arxiv_2405_11680.RepellerBranch
 This module formalizes the topological structure of the basins of attraction of
 $\mathcal{A}^\pm_{\beta,\sigma}$ across the entire regions $S^\pm$:
 
-1. **Proposition A.4 (`prop:App_bb`, Appendix A.13 / Section 3.1)** on the bistability region
+1. **Proposition 4 (`prop:App_bb`, Appendix A.13 / Section 3.1)** on the bistability region
    $\mathrm{A}$: strict epigraph and hypograph inclusions into the basins of
    $\mathcal{A}^+_{\beta,\sigma}$ and $\mathcal{A}^-_{\beta,\sigma}$, disjointness of the two
    basins, exact epigraph/hypograph basin characterizations away from $L^\mp$, shared basin boundary
@@ -25,7 +25,7 @@ $\mathcal{A}^\pm_{\beta,\sigma}$ across the entire regions $S^\pm$:
    \partial\mathcal{B}(\mathcal{A}^-_{\beta,\sigma}) = \mathcal{C}_{\beta,\sigma}$ throughout all of
    $\mathrm{A}$ (including $L^\pm$ and $(\pm\beta^*, 0)$), and edge-state attraction on the
    boundary.
-2. **Proposition A.5 (`prop:App_full`, Appendix A.14 / Section 3.1)** on $S^\pm \setminus
+2. **Proposition 5 (`prop:App_full`, Appendix A.14 / Section 3.1)** on $S^\pm \setminus
    \mathrm{A}$: in $\mathrm{C}^\pm$, inclusion of $(r_{\beta-\sigma}, \infty) \times \mathbb{S}^1$
    (resp. $(-\infty, r_{\beta+\sigma}) \times \mathbb{S}^1$) and of a measurable fiber cylinder
    $\mathbb{R} \times E$ with $\mathbb{P}(E^c) = 0$ (hence full Lebesgue measure of the basin in
@@ -36,24 +36,24 @@ $\mathcal{A}^\pm_{\beta,\sigma}$ across the entire regions $S^\pm$:
 
 * `mem_basinOfAttraction_upperAttr_of_repellerGraph_lt`,
   `mem_basinOfAttraction_lowerAttr_of_lt_repellerGraph`,
-  `disjoint_basinOfAttraction_upperAttr_lowerAttr`: **Proposition A.4(i)–(ii)** and basin
+  `disjoint_basinOfAttraction_upperAttr_lowerAttr`: **Proposition 4(i)–(ii)** and basin
   disjointness on $\mathrm{A}$.
 * `frontier_eq_graph_of_epigraph_subset`, `frontier_basinOfAttraction_upperAttr_eq_repellerSet`,
   `frontier_basinOfAttraction_lowerAttr_eq_repellerSet`, `basinOfAttraction_upperAttr_eq_epigraph`,
   `basinOfAttraction_lowerAttr_eq_hypograph`, `isEdgeStateOn_repellerSet`:
-  **Proposition A.4(iii)** shared basin boundary $\mathcal{C}_{\beta,\sigma}$ and edge-state
+  **Proposition 4(iii)** shared basin boundary $\mathcal{C}_{\beta,\sigma}$ and edge-state
   property across $\mathrm{A}$.
 * `Ioi_unforcedRepeller_sub_subset_basinOfAttraction_upperAttr`,
   `exists_fullMeasure_prod_subset_basinOfAttraction_upperAttr_of_regionCPlus`,
   `prod_circleProbMeasure_compl_basinOfAttraction_upperAttr_eq_zero_of_regionCPlus`,
   `prod_volume_compl_basinOfAttraction_upperAttr_eq_zero_of_regionCPlus`,
-  `isGlobalAttractor_upperAttr_of_regionBPlus`: **Proposition A.5(I)–(II)** for $S^+ \setminus
+  `isGlobalAttractor_upperAttr_of_regionBPlus`: **Proposition 5(I)–(II)** for $S^+ \setminus
   \mathrm{A} = \mathrm{C}^+ \cup \mathrm{B}^+$.
 * `Iio_unforcedRepeller_add_subset_basinOfAttraction_lowerAttr`,
   `exists_fullMeasure_prod_subset_basinOfAttraction_lowerAttr_of_regionCMinus`,
   `prod_circleProbMeasure_compl_basinOfAttraction_lowerAttr_eq_zero_of_regionCMinus`,
   `prod_volume_compl_basinOfAttraction_lowerAttr_eq_zero_of_regionCMinus`,
-  `isGlobalAttractor_lowerAttr_of_regionBMinus`: mirrored **Proposition A.5** for $S^- \setminus
+  `isGlobalAttractor_lowerAttr_of_regionBMinus`: mirrored **Proposition 5** for $S^- \setminus
   \mathrm{A} = \mathrm{C}^- \cup \mathrm{B}^-$.
 
 ## Source correspondence
@@ -76,7 +76,7 @@ namespace Papers.arxiv_2405_11680
 
 /-! ### Section 1: Basins and shared boundary $\mathcal{C}_{\beta,\sigma}$ in $\mathrm{A}$ -/
 
-/-- **Proposition A.4(i) (`prop:App_bb`)**: for $(\beta, \sigma) \in \mathrm{A}$, every
+/-- **Proposition 4(i) (`prop:App_bb`)**: for $(\beta, \sigma) \in \mathrm{A}$, every
 $(x, \theta)$ with $x > r_{\beta,\sigma}(\theta)$ lies in the basin of attraction of
 $\mathcal{A}^+_{\beta,\sigma}$. -/
 theorem mem_basinOfAttraction_upperAttr_of_repellerGraph_lt {α β σ : ℝ} (hα : 1 < α)
@@ -95,7 +95,7 @@ theorem mem_basinOfAttraction_upperAttr_of_repellerGraph_lt {α β σ : ℝ} (h�
   rw [skewMap_iterate]
   exact Ici_critPt_prod_univ_subset_basinOfAttraction_upperAttr hα hpS ⟨hge, mem_univ _⟩
 
-/-- **Proposition A.4(ii) (`prop:App_bb`)**: for $(\beta, \sigma) \in \mathrm{A}$, every
+/-- **Proposition 4(ii) (`prop:App_bb`)**: for $(\beta, \sigma) \in \mathrm{A}$, every
 $(x, \theta)$ with $x < r_{\beta,\sigma}(\theta)$ lies in the basin of attraction of
 $\mathcal{A}^-_{\beta,\sigma}$. -/
 theorem mem_basinOfAttraction_lowerAttr_of_lt_repellerGraph {α β σ : ℝ} (hα : 1 < α)
@@ -255,7 +255,7 @@ private lemma interior_closure_frontier_of_hypograph_subset {X : Type*} [Topolog
     simp only [mem_image, mem_univ, true_and, Prod.mk.injEq]
     exact ⟨fun ⟨φ, hφ, hθ⟩ ↦ ⟨φ, by linarith, hθ⟩, fun ⟨φ, hφ, hθ⟩ ↦ ⟨φ, by linarith, hθ⟩⟩
 
-/-- **Proposition A.4(iii) (`prop:App_bb`)**, upper basin boundary: for ALL
+/-- **Proposition 4(iii) (`prop:App_bb`)**, upper basin boundary: for ALL
 $(\beta, \sigma) \in \mathrm{A}$ (including $L^\pm$ and $(\pm\beta^*, 0)$),
 $\partial\mathcal{B}(\mathcal{A}^+_{\beta,\sigma}) = \mathcal{C}_{\beta,\sigma}$. -/
 theorem frontier_basinOfAttraction_upperAttr_eq_repellerSet {α β σ : ℝ} (hα : 1 < α)
@@ -267,7 +267,7 @@ theorem frontier_basinOfAttraction_upperAttr_eq_repellerSet {α β σ : ℝ} (h�
     (fun ⟨x, θ⟩ hx ↦ mem_basinOfAttraction_upperAttr_of_repellerGraph_lt hα hp hx)
     (basinOfAttraction_upperAttr_subset_epigraph hα hp)
 
-/-- **Proposition A.4(iii) (`prop:App_bb`)**, lower basin boundary: for ALL
+/-- **Proposition 4(iii) (`prop:App_bb`)**, lower basin boundary: for ALL
 $(\beta, \sigma) \in \mathrm{A}$ (including $L^\pm$ and $(\pm\beta^*, 0)$),
 $\partial\mathcal{B}(\mathcal{A}^-_{\beta,\sigma}) = \mathcal{C}_{\beta,\sigma}$. -/
 theorem frontier_basinOfAttraction_lowerAttr_eq_repellerSet {α β σ : ℝ} (hα : 1 < α)
@@ -329,7 +329,7 @@ theorem isEdgeStateOn_repellerSet_lowerAttr {α β σ : ℝ} (hα : 1 < α) (hp 
 
 /-! ### Section 2: Full-measure and global basins in $S^\pm \setminus \mathrm{A}$ -/
 
-/-- **Proposition A.5(I) (`prop:App_full`)**, deterministic half-space inclusion on $\mathrm{C}^+$:
+/-- **Proposition 5(I) (`prop:App_full`)**, deterministic half-space inclusion on $\mathrm{C}^+$:
 $(r_{\beta-\sigma}, \infty) \times \mathbb{S}^1 \subseteq
 \mathcal{B}(\mathcal{A}^+_{\beta,\sigma})$. -/
 theorem Ioi_unforcedRepeller_sub_subset_basinOfAttraction_upperAttr {α β σ : ℝ} (hα : 1 < α)
@@ -352,7 +352,7 @@ theorem Ioi_unforcedRepeller_sub_subset_basinOfAttraction_upperAttr {α β σ : 
     rw [skewMap_iterate]
     exact Ici_critPt_prod_univ_subset_basinOfAttraction_upperAttr hα hpS ⟨hge, mem_univ _⟩
 
-/-- **Proposition A.5(I) (`prop:App_full`)**, full-measure angle cylinder on $\mathrm{C}^+$: there
+/-- **Proposition 5(I) (`prop:App_full`)**, full-measure angle cylinder on $\mathrm{C}^+$: there
 exists a Borel set $E \subseteq \mathbb{S}^1$ with $\mathbb{P}(E^c) = 0$ such that
 $\mathbb{R} \times E \subseteq \mathcal{B}(\mathcal{A}^+_{\beta,\sigma})$. -/
 theorem exists_fullMeasure_prod_subset_basinOfAttraction_upperAttr_of_regionCPlus {α β σ : ℝ}
@@ -397,7 +397,7 @@ theorem exists_fullMeasure_prod_subset_basinOfAttraction_upperAttr_of_regionCPlu
   exact Ici_critPt_prod_univ_subset_basinOfAttraction_upperAttr hα hpS ⟨hge, mem_univ _⟩
 
 /-- On $\mathrm{C}^+$, the complement of $\mathcal{B}(\mathcal{A}^+_{\beta,\sigma})$ has measure $0$
-under $\mathrm{Leb} \otimes \mathbb{P}$ (Section 3.1 / Proposition A.5(I)). -/
+under $\mathrm{Leb} \otimes \mathbb{P}$ (Section 3.1 / Proposition 5(I)). -/
 theorem prod_circleProbMeasure_compl_basinOfAttraction_upperAttr_eq_zero_of_regionCPlus
     {α β σ : ℝ} (hα : 1 < α) (hp : (β, σ) ∈ regionCPlus α) :
     ((volume : Measure ℝ).prod circleProbMeasure)
@@ -409,7 +409,7 @@ theorem prod_circleProbMeasure_compl_basinOfAttraction_upperAttr_eq_zero_of_regi
   rw [Measure.prod_prod, hE0, mul_zero]
 
 /-- On $\mathrm{C}^+$, the complement of $\mathcal{B}(\mathcal{A}^+_{\beta,\sigma})$ has Lebesgue
-measure $0$ on $\mathbb{R} \times \mathbb{S}^1$ (Section 3.1 / Proposition A.5(I)). -/
+measure $0$ on $\mathbb{R} \times \mathbb{S}^1$ (Section 3.1 / Proposition 5(I)). -/
 theorem prod_volume_compl_basinOfAttraction_upperAttr_eq_zero_of_regionCPlus
     {α β σ : ℝ} (hα : 1 < α) (hp : (β, σ) ∈ regionCPlus α) :
     ((volume : Measure ℝ).prod (volume : Measure Circle2Pi))
@@ -449,7 +449,7 @@ theorem basinOfAttraction_upperAttr_eq_univ_of_regionBPlus {α β σ : ℝ} (hα
   rw [skewMap_iterate]
   exact Ici_critPt_prod_univ_subset_basinOfAttraction_upperAttr hα hpS ⟨hge, mem_univ _⟩
 
-/-- **Proposition A.5(II) (`prop:App_full`)**: for every $(\beta, \sigma) \in \mathrm{B}^+$,
+/-- **Proposition 5(II) (`prop:App_full`)**: for every $(\beta, \sigma) \in \mathrm{B}^+$,
 $\mathcal{A}^+_{\beta,\sigma}$ is a global attractor for $G_{\beta,\sigma}$. -/
 theorem isGlobalAttractor_upperAttr_of_regionBPlus {α β σ : ℝ} (hα : 1 < α)
     (hp : (β, σ) ∈ regionBPlus α) :
@@ -458,7 +458,7 @@ theorem isGlobalAttractor_upperAttr_of_regionBPlus {α β σ : ℝ} (hα : 1 < �
   exact ⟨isLocalAttractor_upperAttr hα hσ (by linarith [critParam_pos hα]),
     basinOfAttraction_upperAttr_eq_univ_of_regionBPlus hα hp⟩
 
-/-- **Proposition A.5(I)** (lower branch on $\mathrm{C}^-$):
+/-- **Proposition 5(I)** (lower branch on $\mathrm{C}^-$):
 $(-\infty, r_{\beta+\sigma}) \times \mathbb{S}^1 \subseteq
 \mathcal{B}(\mathcal{A}^-_{\beta,\sigma})$. -/
 theorem Iio_unforcedRepeller_add_subset_basinOfAttraction_lowerAttr {α β σ : ℝ} (hα : 1 < α)
@@ -474,9 +474,10 @@ theorem Iio_unforcedRepeller_add_subset_basinOfAttraction_lowerAttr {α β σ : 
     rw [show -β - σ = -(β + σ) by ring, unforcedRepeller_neg hα ⟨hadd_ge, hadd_le⟩]
     linarith
   exact ⟨(-x, θ + circlePi), Ioi_unforcedRepeller_sub_subset_basinOfAttraction_upperAttr hα hp'
-    ⟨hr_neg, mem_univ _⟩, Prod.ext (neg_neg x) (by simp [conjInvolution_apply, add_assoc])⟩
+    ⟨hr_neg, mem_univ _⟩,
+    by rw [conjInvolution_apply]; exact Prod.ext (neg_neg x) (by simp [add_assoc])⟩
 
-/-- **Proposition A.5(I)** (lower branch on $\mathrm{C}^-$): there exists a Borel set
+/-- **Proposition 5(I)** (lower branch on $\mathrm{C}^-$): there exists a Borel set
 $E \subseteq \mathbb{S}^1$ with $\mathbb{P}(E^c) = 0$ such that
 $\mathbb{R} \times E \subseteq \mathcal{B}(\mathcal{A}^-_{\beta,\sigma})$. -/
 theorem exists_fullMeasure_prod_subset_basinOfAttraction_lowerAttr_of_regionCMinus {α β σ : ℝ}
@@ -496,10 +497,10 @@ theorem exists_fullMeasure_prod_subset_basinOfAttraction_lowerAttr_of_regionCMin
   rw [lowerAttr_def, basinOfAttraction_conjInvolution]
   rintro ⟨x, θ⟩ ⟨_, hθE⟩
   exact ⟨(-x, θ + circlePi), hE'_sub ⟨mem_univ (-x), hθE⟩,
-    Prod.ext (neg_neg x) (by simp [conjInvolution_apply, add_assoc])⟩
+    by rw [conjInvolution_apply]; exact Prod.ext (neg_neg x) (by simp [add_assoc])⟩
 
 /-- On $\mathrm{C}^-$, the complement of $\mathcal{B}(\mathcal{A}^-_{\beta,\sigma})$ has measure $0$
-under $\mathrm{Leb} \otimes \mathbb{P}$ (Section 3.1 / Proposition A.5). -/
+under $\mathrm{Leb} \otimes \mathbb{P}$ (Section 3.1 / Proposition 5). -/
 theorem prod_circleProbMeasure_compl_basinOfAttraction_lowerAttr_eq_zero_of_regionCMinus
     {α β σ : ℝ} (hα : 1 < α) (hp : (β, σ) ∈ regionCMinus α) :
     ((volume : Measure ℝ).prod circleProbMeasure)
@@ -511,7 +512,7 @@ theorem prod_circleProbMeasure_compl_basinOfAttraction_lowerAttr_eq_zero_of_regi
   rw [Measure.prod_prod, hE0, mul_zero]
 
 /-- On $\mathrm{C}^-$, the complement of $\mathcal{B}(\mathcal{A}^-_{\beta,\sigma})$ has Lebesgue
-measure $0$ on $\mathbb{R} \times \mathbb{S}^1$ (Section 3.1 / Proposition A.5). -/
+measure $0$ on $\mathbb{R} \times \mathbb{S}^1$ (Section 3.1 / Proposition 5). -/
 theorem prod_volume_compl_basinOfAttraction_lowerAttr_eq_zero_of_regionCMinus
     {α β σ : ℝ} (hα : 1 < α) (hp : (β, σ) ∈ regionCMinus α) :
     ((volume : Measure ℝ).prod (volume : Measure Circle2Pi))
@@ -532,7 +533,7 @@ theorem basinOfAttraction_lowerAttr_eq_univ_of_regionBMinus {α β σ : ℝ} (h�
     basinOfAttraction_upperAttr_eq_univ_of_regionBPlus hα hp', Set.image_univ,
     conjInvolution.surjective.range_eq]
 
-/-- **Proposition A.5(II)** (lower branch): for every $(\beta, \sigma) \in \mathrm{B}^-$,
+/-- **Proposition 5(II)** (lower branch): for every $(\beta, \sigma) \in \mathrm{B}^-$,
 $\mathcal{A}^-_{\beta,\sigma}$ is a global attractor for $G_{\beta,\sigma}$. -/
 theorem isGlobalAttractor_lowerAttr_of_regionBMinus {α β σ : ℝ} (hα : 1 < α)
     (hp : (β, σ) ∈ regionBMinus α) :

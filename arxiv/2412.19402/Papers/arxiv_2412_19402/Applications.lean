@@ -18,10 +18,10 @@ public import PaperLib.Analysis.DiscreteHarmonic.RieszBoundedness
 public import PaperLib.Analysis.DiscreteHarmonic.RieszGoodLambda
 public import PaperLib.Analysis.DiscreteHarmonic.SymmCube
 public import PaperLib.Analysis.DiscreteHarmonic.TwoWeightMuckenhoupt
-public import Papers.arxiv_2412_19402.ApplicationsContinuous
-public import Papers.arxiv_2412_19402.Preliminaries
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Papers.arxiv_2412_19402.ApplicationsContinuous
+import Papers.arxiv_2412_19402.Preliminaries
 
 /-!
 # Applications of Endpoint Estimates (`arXiv:2412.19402v1`, Section 4)
@@ -1063,25 +1063,223 @@ theorem theorem_4_3_discrete_llogplusl_local
 
 /-! ### Remark 4.4: General Two-Parameter Pointwise Interpolation of $I_\alpha$ -/
 
-/-- **Remark 4.4 (Two-Parameter Pointwise Interpolation of $I_\alpha$)**
-(`main.tex:761-766`): for $0 \le \alpha_1 < \alpha < \alpha_2 < 1$ and
-$x \in \ell^1(\mathbb{Z})$,
+private lemma discreteIntFractionalMaximalENorm_pos_of_ne_zero (α : ℝ) {x : ℤ → ℝ}
+    (hx : x ≠ 0) (k : ℤ) :
+    0 < discreteIntFractionalMaximalENorm α x k := by
+  obtain ⟨i₀, hi₀⟩ : ∃ i₀ : ℤ, x i₀ ≠ 0 := Function.ne_iff.mp hx
+  let N : ℕ := (k - i₀).natAbs
+  have hi₀_mem : i₀ ∈ discreteSymmInterval k N := by
+    rw [mem_discreteSymmInterval]
+    have : ((k - i₀).natAbs : ℤ) = (N : ℤ) := rfl
+    omega
+  have hpos_term : 0 < (∑ i ∈ discreteSymmInterval k N, |x i|) /
+      ((discreteSymmInterval k N).card : ℝ) ^ (1 - α) := by
+    refine div_pos ?_ (Real.rpow_pos_of_pos (Nat.cast_pos.mpr
+      (Finset.card_pos.mpr (discreteSymmInterval_nonempty k N))) _)
+    exact lt_of_lt_of_le (abs_pos.mpr hi₀)
+      (Finset.single_le_sum (f := fun i ↦ |x i|) (fun _ _ ↦ abs_nonneg _) hi₀_mem)
+  exact (ENNReal.ofReal_pos.mpr hpos_term).trans_le
+    (le_iSup (fun n : ℕ ↦ ENNReal.ofReal
+      ((∑ i ∈ discreteSymmInterval k n, |x i|) /
+        ((discreteSymmInterval k n).card : ℝ) ^ (1 - α))) N)
+
+private lemma remark_4_4_partial_sum_le
+    {α₁ α α₂ : ℝ} (hα₁0 : 0 ≤ α₁) (hα₁ : α₁ < α) (hα : α < α₂) (hα₂1 : α₂ < 1)
+    {x : ℤ → ℝ} {k : ℤ}
+    (hM₁ : discreteIntFractionalMaximalENorm α₁ x k < ⊤)
+    (hM₂ : discreteIntFractionalMaximalENorm α₂ x k < ⊤)
+    (s : Finset ℤ) :
+    ∑ i ∈ s, (if i = k then (0 : ℝ) else |x i| / ((k - i).natAbs : ℝ) ^ (1 - α)) ≤
+      (2 * max (2 * (12 : ℝ) ^ (1 - α₁) / ((2 : ℝ) ^ (α - α₁) - 1))
+               (2 * (12 : ℝ) ^ (1 - α₂) / (1 - (2 : ℝ) ^ (-(α₂ - α))))) *
+        (discreteIntFractionalMaximal α₁ x k) ^ ((α₂ - α) / (α₂ - α₁)) *
+        (discreteIntFractionalMaximal α₂ x k) ^ ((α - α₁) / (α₂ - α₁)) := by
+  let C : ℝ := 2 * max (2 * (12 : ℝ) ^ (1 - α₁) / ((2 : ℝ) ^ (α - α₁) - 1))
+                       (2 * (12 : ℝ) ^ (1 - α₂) / (1 - (2 : ℝ) ^ (-(α₂ - α))))
+  have hC₁ : 0 < 2 * (12 : ℝ) ^ (1 - α₁) / ((2 : ℝ) ^ (α - α₁) - 1) :=
+    div_pos (by positivity) (sub_pos.mpr (Real.one_lt_rpow one_lt_two (sub_pos.mpr hα₁)))
+  have hC : 0 < C := mul_pos zero_lt_two (lt_of_lt_of_le hC₁ (le_max_left _ _))
+  have hα₁₂ : 0 < α₂ - α₁ := sub_pos.mpr (hα₁.trans hα)
+  have hθ₁ : 0 ≤ (α₂ - α) / (α₂ - α₁) := div_nonneg (sub_nonneg.mpr hα.le) hα₁₂.le
+  have hθ₂ : 0 ≤ (α - α₁) / (α₂ - α₁) := div_nonneg (sub_nonneg.mpr hα₁.le) hα₁₂.le
+  let M : ℕ := s.sup (fun i ↦ (k - i).natAbs)
+  let xM : ℤ → ℝ := fun i ↦ if i ∈ discreteSymmInterval k M then |x i| else 0
+  have hxM_supp : ∀ i, i ∉ discreteSymmInterval k M → xM i = 0 := fun i hi ↦ by
+    simp only [xM, hi, ↓reduceIte]
+  have hxM_summ : Summable (fun i ↦ |xM i|) :=
+    summable_of_ne_finset_zero (s := discreteSymmInterval k M) fun i hi ↦ by
+      rw [hxM_supp i hi, abs_zero]
+  have hxM_abs_le : ∀ i, |xM i| ≤ |x i| := fun i ↦ by
+    dsimp [xM]; split_ifs <;> simp [abs_nonneg]
+  have hM₁_le : discreteIntFractionalMaximal α₁ xM k ≤ discreteIntFractionalMaximal α₁ x k :=
+    ENNReal.toReal_mono hM₁.ne (discreteIntFractionalMaximalENorm_mono_abs hxM_abs_le k)
+  have hM₂_le : discreteIntFractionalMaximal α₂ xM k ≤ discreteIntFractionalMaximal α₂ x k :=
+    ENNReal.toReal_mono hM₂.ne (discreteIntFractionalMaximalENorm_mono_abs hxM_abs_le k)
+  have hinterp := discreteIntRieszPotential_abs_le_interp hα₁0 hα₁ hα hα₂1 hxM_summ k
+  have hIM_le : discreteIntRieszPotential α xM k ≤
+      C * (discreteIntFractionalMaximal α₁ x k) ^ ((α₂ - α) / (α₂ - α₁)) *
+        (discreteIntFractionalMaximal α₂ x k) ^ ((α - α₁) / (α₂ - α₁)) := by
+    refine (le_abs_self _).trans (hinterp.trans ?_)
+    exact mul_le_mul
+      (mul_le_mul_of_nonneg_left
+        (Real.rpow_le_rpow (discreteIntFractionalMaximal_nonneg _ _ _) hM₁_le hθ₁) hC.le)
+      (Real.rpow_le_rpow (discreteIntFractionalMaximal_nonneg _ _ _) hM₂_le hθ₂)
+      (Real.rpow_nonneg (discreteIntFractionalMaximal_nonneg _ _ _) _)
+      (mul_nonneg hC.le (Real.rpow_nonneg (discreteIntFractionalMaximal_nonneg _ _ _) _))
+  have hs_sub : s ⊆ discreteSymmInterval k M := fun i hi ↦ by
+    rw [mem_discreteSymmInterval]
+    have hle : (k - i).natAbs ≤ M := Finset.le_sup (f := fun j ↦ (k - j).natAbs) hi
+    omega
+  have hk_mem : k ∈ discreteSymmInterval k M := by
+    rw [mem_discreteSymmInterval]; omega
+  have hsum_erase :
+      ∑ i ∈ discreteSymmInterval k M,
+        (if i = k then (0 : ℝ) else |x i| / ((k - i).natAbs : ℝ) ^ (1 - α)) =
+      discreteIntRieszPotential α xM k := by
+    rw [discreteIntRieszPotential_eq_sum_of_support hxM_supp k,
+      ← Finset.add_sum_erase (discreteSymmInterval k M) _ hk_mem]
+    simp only [↓reduceIte, zero_add]
+    refine Finset.sum_congr rfl fun i hi ↦ ?_
+    have hmem := Finset.mem_erase.mp hi
+    simp only [xM, hmem.1, hmem.2, ↓reduceIte]
+  have hf_nn : ∀ i : ℤ,
+      0 ≤ (if i = k then (0 : ℝ) else |x i| / ((k - i).natAbs : ℝ) ^ (1 - α)) := fun i ↦ by
+    split_ifs <;> positivity
+  exact ((Finset.sum_le_sum_of_subset_of_nonneg hs_sub fun _ _ _ ↦ hf_nn _).trans_eq
+    hsum_erase).trans hIM_le
+
+private lemma remark_4_4_abs_tsum_le {α : ℝ} {x : ℤ → ℝ} {k : ℤ} {B : ℝ}
+    (h_part : ∀ s : Finset ℤ,
+      ∑ i ∈ s, (if i = k then (0 : ℝ) else |x i| / ((k - i).natAbs : ℝ) ^ (1 - α)) ≤ B) :
+    Summable (fun i : ℤ ↦
+      if i = k then (0 : ℝ) else |x i| / ((k - i).natAbs : ℝ) ^ (1 - α)) ∧
+    |discreteIntRieszPotential α x k| ≤ B := by
+  let f : ℤ → ℝ := fun i ↦ if i = k then (0 : ℝ) else |x i| / ((k - i).natAbs : ℝ) ^ (1 - α)
+  have hf_nn : ∀ i : ℤ, 0 ≤ f i := fun i ↦ by dsimp [f]; split_ifs <;> positivity
+  have hsumm_f : Summable f := summable_of_sum_le hf_nn h_part
+  constructor
+  · exact hsumm_f
+  · have htsum_f_le : ∑' i : ℤ, f i ≤ B := hsumm_f.tsum_le_of_sum_le h_part
+    let g : ℤ → ℝ := fun i ↦ if i = k then (0 : ℝ) else x i / ((k - i).natAbs : ℝ) ^ (1 - α)
+    have hnorm_pt : ∀ i : ℤ, ‖g i‖ = f i := fun i ↦ by
+      dsimp [g, f]; split_ifs
+      · simp
+      · rw [abs_div, abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)]
+    have hsumm_norm_g : Summable (fun i ↦ ‖g i‖) :=
+      hsumm_f.congr (fun i ↦ (hnorm_pt i).symm)
+    have htsum_eq : ∑' i : ℤ, ‖g i‖ = ∑' i : ℤ, f i := tsum_congr hnorm_pt
+    have hI_le : |discreteIntRieszPotential α x k| ≤ ∑' i : ℤ, f i := by
+      rw [discreteIntRieszPotential_def, ← Real.norm_eq_abs]
+      exact (norm_tsum_le_tsum_norm hsumm_norm_g).trans_eq htsum_eq
+    exact hI_le.trans htsum_f_le
+
+/-- **Remark 4.4 (Two-Parameter Pointwise Interpolation of $I_\alpha$, Real Form)**
+(`main.tex:761-766`): for $0 \le \alpha_1 < \alpha < \alpha_2 < 1$, there exists $C > 0$ such that
+for any sequence $x : \mathbb{Z} \to \mathbb{R}$ and $k \in \mathbb{Z}$ with
+$M_{\alpha_1} x(k) < \infty$ and $M_{\alpha_2} x(k) < \infty$, the discrete Riesz potential
+$I_\alpha x(k)$ converges absolutely and satisfies
 $|I_\alpha x(k)| \le C (M_{\alpha_1} x(k))^{\frac{\alpha_2 - \alpha}{\alpha_2 - \alpha_1}}
-(M_{\alpha_2} x(k))^{\frac{\alpha - \alpha_1}{\alpha_2 - \alpha_1}}$
-for all $k \in \mathbb{Z}$. -/
-theorem remark_4_4_two_parameter_interp
+(M_{\alpha_2} x(k))^{\frac{\alpha - \alpha_1}{\alpha_2 - \alpha_1}}$. -/
+theorem remark_4_4_two_parameter_interp_real
     {α₁ α α₂ : ℝ} (hα₁0 : 0 ≤ α₁) (hα₁ : α₁ < α) (hα : α < α₂) (hα₂1 : α₂ < 1) :
-    ∃ C > 0, ∀ {x : ℤ → ℝ}, Summable (fun i ↦ |x i|) → ∀ k : ℤ,
+    ∃ C > 0, ∀ {x : ℤ → ℝ} {k : ℤ},
+      discreteIntFractionalMaximalENorm α₁ x k < ⊤ →
+      discreteIntFractionalMaximalENorm α₂ x k < ⊤ →
+      Summable (fun i : ℤ ↦
+        if i = k then (0 : ℝ) else |x i| / ((k - i).natAbs : ℝ) ^ (1 - α)) ∧
       |discreteIntRieszPotential α x k| ≤
         C * (discreteIntFractionalMaximal α₁ x k) ^ ((α₂ - α) / (α₂ - α₁)) *
           (discreteIntFractionalMaximal α₂ x k) ^ ((α - α₁) / (α₂ - α₁)) := by
-  let C₁ : ℝ := 2 * (12 : ℝ) ^ (1 - α₁) / ((2 : ℝ) ^ (α - α₁) - 1)
-  let C₂ : ℝ := 2 * (12 : ℝ) ^ (1 - α₂) / (1 - (2 : ℝ) ^ (-(α₂ - α)))
-  have hC₁ : 0 < C₁ := by
-    dsimp [C₁]; exact div_pos (by positivity)
-      (sub_pos.mpr (Real.one_lt_rpow one_lt_two (sub_pos.mpr hα₁)))
-  refine ⟨2 * max C₁ C₂, mul_pos zero_lt_two (lt_of_lt_of_le hC₁ (le_max_left _ _)),
-    fun hx k ↦ discreteIntRieszPotential_abs_le_interp hα₁0 hα₁ hα hα₂1 hx k⟩
+  let C : ℝ := 2 * max (2 * (12 : ℝ) ^ (1 - α₁) / ((2 : ℝ) ^ (α - α₁) - 1))
+                       (2 * (12 : ℝ) ^ (1 - α₂) / (1 - (2 : ℝ) ^ (-(α₂ - α))))
+  have hC₁ : 0 < 2 * (12 : ℝ) ^ (1 - α₁) / ((2 : ℝ) ^ (α - α₁) - 1) :=
+    div_pos (by positivity) (sub_pos.mpr (Real.one_lt_rpow one_lt_two (sub_pos.mpr hα₁)))
+  have hC : 0 < C := mul_pos zero_lt_two (lt_of_lt_of_le hC₁ (le_max_left _ _))
+  exact ⟨C, hC, fun {x} {k} hM₁ hM₂ ↦
+    remark_4_4_abs_tsum_le (remark_4_4_partial_sum_le hα₁0 hα₁ hα hα₂1 hM₁ hM₂)⟩
+
+/-- **Remark 4.4 (Two-Parameter Pointwise Interpolation of $I_\alpha$)**
+(`main.tex:761-766`): for $0 \le \alpha_1 < \alpha < \alpha_2 < 1$, there exists $C > 0$ such that
+for every sequence $x : \mathbb{Z} \to \mathbb{R}$ and every $k \in \mathbb{Z}$ (with no
+$\ell^1(\mathbb{Z})$ restriction on $x$),
+$I_\alpha x(k)$ converges absolutely whenever $M_{\alpha_1} x(k), M_{\alpha_2} x(k) < \infty$, and
+$|I_\alpha x(k)| \le C (M_{\alpha_1} x(k))^{\frac{\alpha_2 - \alpha}{\alpha_2 - \alpha_1}}
+(M_{\alpha_2} x(k))^{\frac{\alpha - \alpha_1}{\alpha_2 - \alpha_1}}$
+in $\mathbb{R}_{\ge 0\infty}$. -/
+theorem remark_4_4_two_parameter_interp
+    {α₁ α α₂ : ℝ} (hα₁0 : 0 ≤ α₁) (hα₁ : α₁ < α) (hα : α < α₂) (hα₂1 : α₂ < 1) :
+    ∃ C > 0, ∀ {x : ℤ → ℝ} {k : ℤ},
+      (discreteIntFractionalMaximalENorm α₁ x k < ⊤ →
+       discreteIntFractionalMaximalENorm α₂ x k < ⊤ →
+       Summable (fun i : ℤ ↦
+         if i = k then (0 : ℝ) else |x i| / ((k - i).natAbs : ℝ) ^ (1 - α))) ∧
+      ENNReal.ofReal |discreteIntRieszPotential α x k| ≤
+        ENNReal.ofReal C *
+          (discreteIntFractionalMaximalENorm α₁ x k) ^ ((α₂ - α) / (α₂ - α₁)) *
+          (discreteIntFractionalMaximalENorm α₂ x k) ^ ((α - α₁) / (α₂ - α₁)) := by
+  obtain ⟨C, hC, hreal⟩ := remark_4_4_two_parameter_interp_real hα₁0 hα₁ hα hα₂1
+  refine ⟨C, hC, fun {x} {k} ↦ ?_⟩
+  let θ₁ : ℝ := (α₂ - α) / (α₂ - α₁)
+  let θ₂ : ℝ := (α - α₁) / (α₂ - α₁)
+  have hα₁₂ : 0 < α₂ - α₁ := sub_pos.mpr (hα₁.trans hα)
+  have hθ₁_pos : 0 < θ₁ := div_pos (sub_pos.mpr hα) hα₁₂
+  have hθ₂_pos : 0 < θ₂ := div_pos (sub_pos.mpr hα₁) hα₁₂
+  refine ⟨fun h₁ h₂ ↦ (hreal h₁ h₂).1, ?_⟩
+  change ENNReal.ofReal |discreteIntRieszPotential α x k| ≤
+    ENNReal.ofReal C *
+      (discreteIntFractionalMaximalENorm α₁ x k) ^ θ₁ *
+      (discreteIntFractionalMaximalENorm α₂ x k) ^ θ₂
+  by_cases hfin :
+      discreteIntFractionalMaximalENorm α₁ x k < ⊤ ∧
+      discreteIntFractionalMaximalENorm α₂ x k < ⊤
+  · obtain ⟨_, hbd⟩ := hreal hfin.1 hfin.2
+    refine (ENNReal.ofReal_le_ofReal hbd).trans_eq ?_
+    change ENNReal.ofReal (C * (discreteIntFractionalMaximal α₁ x k) ^ θ₁ *
+        (discreteIntFractionalMaximal α₂ x k) ^ θ₂) =
+      ENNReal.ofReal C *
+        (discreteIntFractionalMaximalENorm α₁ x k) ^ θ₁ *
+        (discreteIntFractionalMaximalENorm α₂ x k) ^ θ₂
+    rw [ENNReal.ofReal_mul (mul_nonneg hC.le (Real.rpow_nonneg
+        (discreteIntFractionalMaximal_nonneg _ _ _) _)),
+      ENNReal.ofReal_mul hC.le,
+      ← ENNReal.ofReal_rpow_of_nonneg (discreteIntFractionalMaximal_nonneg _ _ _) hθ₁_pos.le,
+      ← ENNReal.ofReal_rpow_of_nonneg (discreteIntFractionalMaximal_nonneg _ _ _) hθ₂_pos.le,
+      discreteIntFractionalMaximal_def, discreteIntFractionalMaximal_def,
+      ENNReal.ofReal_toReal hfin.1.ne, ENNReal.ofReal_toReal hfin.2.ne]
+  · have hx_ne : x ≠ 0 := by
+      rintro rfl
+      apply hfin
+      simp [discreteIntFractionalMaximalENorm_zero]
+    have hpos₁ : 0 < discreteIntFractionalMaximalENorm α₁ x k :=
+      discreteIntFractionalMaximalENorm_pos_of_ne_zero α₁ hx_ne k
+    have hpos₂ : 0 < discreteIntFractionalMaximalENorm α₂ x k :=
+      discreteIntFractionalMaximalENorm_pos_of_ne_zero α₂ hx_ne k
+    have hrpow_ne_zero : ∀ {a : ℝ≥0∞} {θ : ℝ}, 0 < a → 0 < θ → a ^ θ ≠ 0 :=
+      fun {a} {θ} ha hθ ↦ by
+        by_cases htop : a = ⊤
+        · rw [htop, ENNReal.top_rpow_of_pos hθ]; exact ENNReal.top_ne_zero
+        · exact (ENNReal.rpow_pos ha htop).ne'
+    have htop_rhs : ENNReal.ofReal C *
+        (discreteIntFractionalMaximalENorm α₁ x k) ^ θ₁ *
+        (discreteIntFractionalMaximalENorm α₂ x k) ^ θ₂ = ⊤ := by
+      rw [not_and_or] at hfin
+      rcases hfin with h₁ | h₂
+      · have h1_top : discreteIntFractionalMaximalENorm α₁ x k = ⊤ :=
+          top_le_iff.mp (not_lt.mp h₁)
+        have hC_ne : ENNReal.ofReal C ≠ 0 := (ENNReal.ofReal_pos.mpr hC).ne'
+        have h2_ne : (discreteIntFractionalMaximalENorm α₂ x k) ^ θ₂ ≠ 0 :=
+          hrpow_ne_zero hpos₂ hθ₂_pos
+        rw [h1_top, ENNReal.top_rpow_of_pos hθ₁_pos, ENNReal.mul_top hC_ne,
+          ENNReal.top_mul h2_ne]
+      · have h2_top : discreteIntFractionalMaximalENorm α₂ x k = ⊤ :=
+          top_le_iff.mp (not_lt.mp h₂)
+        have h1_ne : (discreteIntFractionalMaximalENorm α₁ x k) ^ θ₁ ≠ 0 :=
+          hrpow_ne_zero hpos₁ hθ₁_pos
+        have hC_ne : ENNReal.ofReal C ≠ 0 := (ENNReal.ofReal_pos.mpr hC).ne'
+        rw [h2_top, ENNReal.top_rpow_of_pos hθ₂_pos,
+          ENNReal.mul_top (mul_ne_zero hC_ne h1_ne)]
+    rw [htop_rhs]
+    exact le_top
 
 end
 

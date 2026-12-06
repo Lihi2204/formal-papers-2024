@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Sultan Aitzhan, David M. Ambrose, "Local well-posedness of the Benjamin-Ono equation with
-spatially quasiperiodic data", arXiv:2412.12457 (2024-12-16), https://arxiv.org/abs/2412.12457.
+spatially quasiperiodic data", arXiv:2412.12457v1 (2024-12-16), https://arxiv.org/abs/2412.12457.
 Copyright © 2024 Sultan Aitzhan, David M. Ambrose. Licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ (legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), without warranties (CC BY 4.0
@@ -57,13 +57,13 @@ interchange, rescaling invariance, and differentiation under the averaged integr
 
 ## Source correspondence
 
-Formalizes Section 2 Propositions `\label{limitofQPintegrals}` and `\label{ExchangeDerivandInt}`
+Formalizes Section 2 Propositions 9 and 10
 (lines 458–542) and the averaged-integral rescaling property used in Section 5 (lines 1887–1901) of
 `arxiv-copy-BO-QP.tex` (`arXiv:2412.12457v1`).
 
 ## Formalization Notes
 
-In Proposition `\label{ExchangeDerivandInt}` (`arXiv:2412.12457v1`, lines 494–541), pointwise
+In Proposition 10 (`arXiv:2412.12457v1`, lines 494–541), pointwise
 continuity of `φ_t(x, t)` in `t` for each fixed `x` does not yield uniform-in-`x` convergence of
 difference quotients (asserted on line 515).
 `Papers.arxiv_2412_12457.exists_counterexample_exchangeDerivandInt` constructs a `C^∞`

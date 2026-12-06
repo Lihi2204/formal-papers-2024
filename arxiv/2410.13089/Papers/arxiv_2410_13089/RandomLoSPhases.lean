@@ -11,8 +11,9 @@ module
 -/
 
 public import PaperLib.Probability.CentralLimitTheorem.PhaseSumMoments
-public import Papers.arxiv_2410_13089.LoSOptimization
+public import Papers.arxiv_2410_13089.Defs
 
+import Papers.arxiv_2410_13089.LoSOptimization
 import Mathlib.MeasureTheory.MeasurableSpace.Embedding
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Tactic.Ring

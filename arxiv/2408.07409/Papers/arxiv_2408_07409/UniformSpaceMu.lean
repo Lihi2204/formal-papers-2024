@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serhii Bardyla, Branislav Novotný, Jaroslav
-   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409,
+   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409v1,
    https://arxiv.org/abs/2408.07409, DOI: https://doi.org/10.1016/j.jmaa.2025.129472. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -61,7 +61,7 @@ the topological-sum homeomorphism `MU(X₁ ⊕ X₂, Y) ≃ₜ MU(X₁, Y) × MU
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.07409`):
+- `main.tex` (`arXiv:2408.07409v1`):
   - Section 2, Definition: `CompactMapSpace`,
     `compactConvergenceEntourage`, `compactConvergenceBall`,
     `hasBasis_uniformity_compactMapSpace`, `hasBasis_nhds_compactMapSpace`.
@@ -311,14 +311,12 @@ instance instFunLikeMinimalUscoSpace {X Y : Type*} [TopologicalSpace X] [Topolog
 
 theorem MinimalUscoSpace.coe_apply {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (F : MinimalUscoSpace X Y) (x : X) :
-    F x = (compactAt F.toCompactMap x : Set Y) := by
-  rfl
+    F x = (compactAt F.toCompactMap x : Set Y) := by rfl
 
 @[simp]
 theorem MinimalUscoSpace.coe_compactAt_toCompactMap {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] (F : MinimalUscoSpace X Y) (x : X) :
-    (Papers.arxiv_2408_07409.compactAt F.toCompactMap x : Set Y) = F x := by
-  rfl
+    (Papers.arxiv_2408_07409.compactAt F.toCompactMap x : Set Y) = F x := by rfl
 
 /-- View the value of `F : MinimalUscoSpace X Y` at `x : X` as a `NonemptyCompacts Y`. -/
 def MinimalUscoSpace.compactAt {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
@@ -328,8 +326,7 @@ def MinimalUscoSpace.compactAt {X Y : Type*} [TopologicalSpace X] [TopologicalSp
 @[simp]
 theorem MinimalUscoSpace.coe_compactAt {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (F : MinimalUscoSpace X Y) (x : X) :
-    (F.compactAt x : Set Y) = F x := by
-  rfl
+    (F.compactAt x : Set Y) = F x := by rfl
 
 theorem MinimalUscoSpace.isMinimalUsco {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (F : MinimalUscoSpace X Y) : IsMinimalUsco (F : X → Set Y) :=
@@ -411,8 +408,7 @@ def MinimalUscoSpace.ball {X Y : Type*} [TopologicalSpace X] [PseudoMetricSpace 
 
 theorem MinimalUscoSpace.ball_def {X Y : Type*} [TopologicalSpace X] [PseudoMetricSpace Y]
     (F : MinimalUscoSpace X Y) (K : Set X) (ε : ℝ) :
-    F.ball K ε = {G | ∀ x ∈ K, Metric.hausdorffDist (F x) (G x) < ε} := by
-  rfl
+    F.ball K ε = {G | ∀ x ∈ K, Metric.hausdorffDist (F x) (G x) < ε} := by rfl
 
 @[simp, grind =]
 theorem MinimalUscoSpace.mem_ball {X Y : Type*} [TopologicalSpace X] [PseudoMetricSpace Y]
@@ -425,7 +421,7 @@ theorem MinimalUscoSpace.preimage_compactConvergenceBall {X Y : Type*}
     [TopologicalSpace X] [PseudoMetricSpace Y] (F : MinimalUscoSpace X Y) (K : Set X) (ε : ℝ) :
     MinimalUscoSpace.toCompactMap ⁻¹' compactConvergenceBall F.toCompactMap K ε = F.ball K ε := by
   ext G
-  rfl
+  simp [F.ball_def]
 
 /-- The uniformity of `MU(X, Y)` has a basis consisting of `{p | ∀ x ∈ K, H_d(p.1 x, p.2 x) < ε}`
 for compact `K ⊆ X` and `ε > 0`. -/
@@ -1017,26 +1013,22 @@ def sumUniformEquiv (X₁ X₂ Y : Type*) [TopologicalSpace X₁] [TopologicalSp
 @[simp]
 theorem sumUniformEquiv_fst_apply {X₁ X₂ Y : Type*} [TopologicalSpace X₁] [TopologicalSpace X₂]
     [UniformSpace Y] (F : MinimalUscoSpace (X₁ ⊕ X₂) Y) (x₁ : X₁) :
-    (sumUniformEquiv X₁ X₂ Y F).1 x₁ = F (.inl x₁) := by
-  rfl
+    (sumUniformEquiv X₁ X₂ Y F).1 x₁ = F (.inl x₁) := by rfl
 
 @[simp]
 theorem sumUniformEquiv_snd_apply {X₁ X₂ Y : Type*} [TopologicalSpace X₁] [TopologicalSpace X₂]
     [UniformSpace Y] (F : MinimalUscoSpace (X₁ ⊕ X₂) Y) (x₂ : X₂) :
-    (sumUniformEquiv X₁ X₂ Y F).2 x₂ = F (.inr x₂) := by
-  rfl
+    (sumUniformEquiv X₁ X₂ Y F).2 x₂ = F (.inr x₂) := by rfl
 
 @[simp]
 theorem sumUniformEquiv_symm_inl {X₁ X₂ Y : Type*} [TopologicalSpace X₁] [TopologicalSpace X₂]
     [UniformSpace Y] (p : MinimalUscoSpace X₁ Y × MinimalUscoSpace X₂ Y) (x₁ : X₁) :
-    ((sumUniformEquiv X₁ X₂ Y).symm p) (.inl x₁) = p.1 x₁ := by
-  rfl
+    ((sumUniformEquiv X₁ X₂ Y).symm p) (.inl x₁) = p.1 x₁ := by rfl
 
 @[simp]
 theorem sumUniformEquiv_symm_inr {X₁ X₂ Y : Type*} [TopologicalSpace X₁] [TopologicalSpace X₂]
     [UniformSpace Y] (p : MinimalUscoSpace X₁ Y × MinimalUscoSpace X₂ Y) (x₂ : X₂) :
-    ((sumUniformEquiv X₁ X₂ Y).symm p) (.inr x₂) = p.2 x₂ := by
-  rfl
+    ((sumUniformEquiv X₁ X₂ Y).symm p) (.inr x₂) = p.2 x₂ := by rfl
 
 private lemma isUsco_comp_homeomorph {X₁ X₂ Y : Type*} [TopologicalSpace X₁] [TopologicalSpace X₂]
     [TopologicalSpace Y] (e : X₁ ≃ₜ X₂) {F : X₂ → Set Y} (hF : IsUsco F) :
@@ -1122,15 +1114,13 @@ def congrDomainUniformEquiv {X₁ X₂ : Type*} (Y : Type*) [TopologicalSpace X�
 theorem congrDomainUniformEquiv_apply {X₁ X₂ : Type*} (Y : Type*) [TopologicalSpace X₁]
     [TopologicalSpace X₂] [UniformSpace Y] (e : X₁ ≃ₜ X₂)
     (F : MinimalUscoSpace X₂ Y) (x₁ : X₁) :
-    congrDomainUniformEquiv Y e F x₁ = F (e x₁) := by
-  rfl
+    congrDomainUniformEquiv Y e F x₁ = F (e x₁) := by rfl
 
 @[simp]
 theorem congrDomainUniformEquiv_symm_apply {X₁ X₂ : Type*} (Y : Type*) [TopologicalSpace X₁]
     [TopologicalSpace X₂] [UniformSpace Y] (e : X₁ ≃ₜ X₂)
     (G : MinimalUscoSpace X₁ Y) (x₂ : X₂) :
-    (congrDomainUniformEquiv Y e).symm G x₂ = G (e.symm x₂) := by
-  rfl
+    (congrDomainUniformEquiv Y e).symm G x₂ = G (e.symm x₂) := by rfl
 
 /-- Uniform isomorphism `MU(X, Y) ≃ᵤ MU(X₁, Y) × MU(X₂, Y)` induced by a homeomorphism
 `X₁ ⊕ X₂ ≃ₜ X`. -/
@@ -1181,5 +1171,12 @@ noncomputable def clopenHomeomorph {X Y : Type*} [TopologicalSpace X] [UniformSp
   exact (sumUniformEquivOfHomeomorph h).toHomeomorph
 
 end Sum
+
+attribute [nolint defsWithUnderscore] CompactMapSpace compactAt ofCompactMap
+  compactConvergenceEntourage compactConvergenceBall minimalUscoSet MinimalUscoSpace.toCompactMap
+  instFunLikeMinimalUscoSpace MinimalUscoSpace.compactAt MinimalUscoSpace.ofMinimalUsco
+  MinimalUscoSpace.instUniformSpace MinimalUscoSpace.ball constMinimalUsco
+  MinimalUscoSpace.ofFunDiscrete discreteUniformEquiv sumUniformEquiv congrDomainUniformEquiv
+  sumUniformEquivOfHomeomorph clopenHomeomorph
 
 end Papers.arxiv_2408_07409

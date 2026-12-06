@@ -11,8 +11,9 @@ module
 -/
 
 public import Mathlib.Order.Bounds.Defs
-public import Papers.arxiv_2410_13089.CascadedChannel
+public import Papers.arxiv_2410_13089.Defs
 
+import Papers.arxiv_2410_13089.CascadedChannel
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.OfFn
 import Mathlib.Tactic.LinearCombination
@@ -48,12 +49,12 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`, Section IV-A, Eq. (19) `\label{eq:Hlos}`, Eq. (20), Eq. (24):
+* `main.tex`, Section IV-A, Eqs. (19)–(20), Eq. (24):
   `physicsCompliantChannel_los_eq_prod`, `physicsCompliantChannel_los_eq_split`,
   `norm_sq_physicsCompliantChannel_los_le`, `norm_sq_physicsCompliantChannel_los_optimal`,
   `isGreatest_physicsCompliantChannel_los_gain`,
   `norm_sq_physicsCompliantChannel_los_optimal_split`.
-* `main.tex`, Section IV-B, Eq. (27), Eqs. (28)–(30), Eq. (31) `\label{eq:Gprime}`:
+* `main.tex`, Section IV-B, Eqs. (27)–(31):
   `widelyUsedChannel_los_eq_prod`, `widelyUsedChannel_los_eq_split`,
   `norm_sq_widelyUsedChannel_los_le`, `norm_sq_widelyUsedChannel_los_optimal`,
   `isGreatest_widelyUsedChannel_los_gain`.

@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 # Acyclic Finite-Memory and Infinitely Branching Lower Bounds
 
 This module formalizes:
-- **Acyclic finite-memory lower bound for total payoff** (`lem:FMnotSufficient` for `TPsupge` over
-  acyclic finitely branching arenas with weights in `{-1, 0, 1}`):
+- **Acyclic finite-memory lower bound for total payoff** (`lem:FMnotSufficient` for `TPsupg` and
+  `TPsupge` over acyclic finitely branching arenas with weights in `{-1, 0, 1}`):
   `finMem_insufficient_tpSupGe_acyclic`.
 - **Lemma `lem:infBranchingLB`** (`main.tex:250-288, 632-643`, `fig:LB-0a` and `fig:LB-0b`):
   - `infBranching_lowerBound_tp` on `infBranchingArena1` ($\mathcal{A}_1$), showing Player 1 wins
@@ -752,11 +752,11 @@ private theorem fmAcyc_dropWalk_play (k : ℕ) {M : Type*} (σ : MemoryStrategy 
     rw [htp_u0, htp_k1]; push_cast; ring
   exact ⟨ρ, hρ_cons, hv_u0, htp_u0'⟩
 
-/-- **Acyclic finite-memory lower bound for total payoff** (`lem:FMnotSufficient` for `TPsupge`
-over acyclic finitely branching arenas): in `fmAcyclicTPArena`, which is acyclic, finitely
+/-- **Acyclic finite-memory lower bound for total payoff** (`lem:FMnotSufficient` for `TPsupg` and
+`TPsupge` over acyclic finitely branching arenas): in `fmAcyclicTPArena`, which is acyclic, finitely
 branching, and uses weights in `{-1, 0, 1}`, Player 1 wins `TPinfg`, `TPinfge`, `TPsupg`, and
-`TPsupge` from `s 0`, yet no finite-memory strategy wins `TPsupge` (nor any stronger total-payoff
-objective). -/
+`TPsupge` from `s 0`, yet no finite-memory strategy wins `TPsupg` or `TPsupge` (nor any stronger
+total-payoff objective). -/
 theorem finMem_insufficient_tpSupGe_acyclic :
     fmAcyclicTPArena.IsFinitelyBranching ∧
     fmAcyclicTPArena.IsAcyclic ∧
@@ -767,6 +767,7 @@ theorem finMem_insufficient_tpSupGe_acyclic :
     FMAcycV.s 0 ∈ fmAcyclicTPArena.WinningRegion objTPsupGt ∧
     FMAcycV.s 0 ∈ fmAcyclicTPArena.WinningRegion objTPsupGe ∧
     ∀ (M : Type*) [Finite M] (σ : MemoryStrategy fmAcyclicTPArena M),
+      ¬ (σ.toStrategy (.s 0)).IsWinning objTPsupGt ∧
       ¬ (σ.toStrategy (.s 0)).IsWinning objTPsupGe := by
   have hwt : ∀ e, fmAcyclicTPArena.col e = -1 ∨ fmAcyclicTPArena.col e = 0 ∨
       fmAcyclicTPArena.col e = 1 := by
@@ -788,100 +789,107 @@ theorem finMem_insufficient_tpSupGe_acyclic :
     exact ⟨σ, (Strategy.isWinning_iff _ _).2 fun ρ hρ =>
       mem_objTPsupGe_of_mem_objTPsupGt ((Strategy.isWinning_iff _ _).1 hσ ρ hρ)⟩
   refine ⟨fmAcyclicTPArena_isFinitelyBranching, fmAcyclicTPArena_isAcyclic, hwt,
-    hwin_infGt, hwin_infGe, hwin_supGt, hwin_supGe, fun M _ σ hwin => ?_⟩
-  classical
-  let exitIdx (init : M) : ℕ :=
-    if h : ∃ m : ℕ, σ.choose (.u m) rfl (fmAcycUMem σ init m) ≠ .uNext m then Nat.find h else 0
-  obtain ⟨B, hB⟩ := exists_nat_bound_of_finite exitIdx
-  let k := B + 1
-  rcases fmAcyc_dropWalk_play k σ with ⟨ρ, hρ_cons, hv_u0, htp_u0⟩
-  have hρ_win : ρ.col ∈ objTPsupGe := (Strategy.isWinning_iff _ _).1 hwin ρ hρ_cons
-  have hρ_cons' := (Strategy.playConsistent_iff (σ.toStrategy (.s 0)) ρ).1 hρ_cons
-  let init : M := σ.mem.eval (ρ.take (3 * k + 2))
-  by_cases hex : ∃ m : ℕ, σ.choose (.u m) rfl (fmAcycUMem σ init m) ≠ .uNext m
-  · let m₀ := Nat.find hex
-    have hm₀_ne : σ.choose (.u m₀) rfl (fmAcycUMem σ init m₀) ≠ .uNext m₀ := Nat.find_spec hex
-    have hm₀_lt : ∀ j < m₀, σ.choose (.u j) rfl (fmAcycUMem σ init j) = .uNext j := fun j hj => by
-      by_contra hne; exact Nat.find_min hex hj hne
-    have hm₀_le : m₀ ≤ B := by
-      have h1 : exitIdx init = m₀ := by dsimp only [exitIdx]; exact dite_eq_left hex
-      rw [← h1]; exact hB init
-    have hu_walk : ∀ j ≤ m₀,
-        ρ.vertex (3 * k + 2 + j) = .u j ∧
-        σ.mem.eval (ρ.take (3 * k + 2 + j)) = fmAcycUMem σ init j ∧
-        tpPrefix ρ.col (3 * k + 2 + j) = -((k + 2 : ℕ) : ℚ) - (j : ℚ) := by
-      intro j hj
-      induction j with
-      | zero => exact ⟨by simpa using hv_u0, by rfl, by simpa using htp_u0⟩
-      | succ j ih =>
-        rcases ih (by omega) with ⟨hvj, hmj, htpj⟩
-        have htgt : (ρ.take (3 * k + 2 + j)).target = .u j := by
-          rw [Play.target_take, hvj]
-        have hej : ρ.edges (3 * k + 2 + j) = .uNext j := by
-          have hc := hρ_cons' (3 * k + 2 + j) (by rw [hvj]; rfl)
-          rw [hc, MemoryStrategy.toStrategy_choose, hmj]
-          rw [memStrategy_choose_congr σ htgt _ rfl _, hm₀_lt j (by omega)]
-        refine ⟨?_, ?_, ?_⟩
-        · rw [← Nat.add_assoc, Play.vertex_succ, hej]; rfl
-        · rw [← Nat.add_assoc, Play.take_succ, MemoryStructure.eval_snoc, hmj, hej]; rfl
-        · rw [← Nat.add_assoc, tpPrefix_succ', Play.col_apply, hej, htpj]
-          change -((k + 2 : ℕ) : ℚ) - (j : ℚ) + (-1 : ℚ) =
-            -((k + 2 : ℕ) : ℚ) - ((j + 1 : ℕ) : ℚ)
-          push_cast; ring
-    rcases hu_walk m₀ le_rfl with ⟨hv_m0, hm_m0, htp_m0⟩
-    have hch_exit : σ.choose (.u m₀) rfl (fmAcycUMem σ init m₀) = .uExit m₀ :=
-      (fmAcyc_out_u (σ.choose_valid (.u m₀) rfl (fmAcycUMem σ init m₀))).resolve_left hm₀_ne
-    have htgt_m0 : (ρ.take (3 * k + 2 + m₀)).target = .u m₀ := by
-      rw [Play.target_take, hv_m0]
-    have he_m0 : ρ.edges (3 * k + 2 + m₀) = .uExit m₀ := by
-      have hc := hρ_cons' (3 * k + 2 + m₀) (by rw [hv_m0]; rfl)
-      rw [hc, MemoryStrategy.toStrategy_choose, hm_m0]
-      rw [memStrategy_choose_congr σ htgt_m0 _ rfl _, hch_exit]
-    have hv_up0 : ρ.vertex (3 * k + 2 + m₀ + 1) = .upV m₀ 0 := by
-      rw [Play.vertex_succ, he_m0]; rfl
-    have htp_up0 : tpPrefix ρ.col (3 * k + 2 + m₀ + 1) =
-        -((k + 2 : ℕ) : ℚ) - (m₀ : ℚ) + 1 := by
-      rw [tpPrefix_succ', Play.col_apply, he_m0, htp_m0]; rfl
-    rcases fmAcyc_upWalk ρ hv_up0 with ⟨hv_q0, htp_q0⟩
-    have htp_q0' : tpPrefix ρ.col (3 * k + 2 + m₀ + 1 + 2 * m₀ + 1) ≤ -1 := by
-      rw [htp_q0, htp_up0]
-      have hmk : (m₀ : ℚ) + 1 ≤ (k : ℚ) := by exact_mod_cast (show m₀ + 1 ≤ k by omega)
-      push_cast; linarith
-    have hq_all := fmAcyc_qWalk ρ hv_q0
-    exact not_mem_objTPsupGe_of_eventually_le'
-      (N := 3 * k + 2 + m₀ + 1 + 2 * m₀ + 1) (c := -1) (by norm_num) (fun j hj => by
-        obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hj
-        rw [(hq_all d).2]; exact htp_q0') hρ_win
-  · push Not at hex
-    have hu_all : ∀ j : ℕ,
-        ρ.vertex (3 * k + 2 + j) = .u j ∧
-        σ.mem.eval (ρ.take (3 * k + 2 + j)) = fmAcycUMem σ init j ∧
-        tpPrefix ρ.col (3 * k + 2 + j) = -((k + 2 : ℕ) : ℚ) - (j : ℚ) := by
-      intro j
-      induction j with
-      | zero => exact ⟨by simpa using hv_u0, by rfl, by simpa using htp_u0⟩
-      | succ j ih =>
-        rcases ih with ⟨hvj, hmj, htpj⟩
-        have htgt : (ρ.take (3 * k + 2 + j)).target = .u j := by
-          rw [Play.target_take, hvj]
-        have hej : ρ.edges (3 * k + 2 + j) = .uNext j := by
-          have hc := hρ_cons' (3 * k + 2 + j) (by rw [hvj]; rfl)
-          rw [hc, MemoryStrategy.toStrategy_choose, hmj]
-          rw [memStrategy_choose_congr σ htgt _ rfl _, hex j]
-        refine ⟨?_, ?_, ?_⟩
-        · rw [← Nat.add_assoc, Play.vertex_succ, hej]; rfl
-        · rw [← Nat.add_assoc, Play.take_succ, MemoryStructure.eval_snoc, hmj, hej]; rfl
-        · rw [← Nat.add_assoc, tpPrefix_succ', Play.col_apply, hej, htpj]
-          change -((k + 2 : ℕ) : ℚ) - (j : ℚ) + (-1 : ℚ) =
-            -((k + 2 : ℕ) : ℚ) - ((j + 1 : ℕ) : ℚ)
-          push_cast; ring
-    exact not_mem_objTPsupGe_of_eventually_le' (N := 3 * k + 2) (c := -1) (by norm_num)
-      (fun j hj => by
-        obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hj
-        rw [(hu_all d).2.2]
-        have hk0 : (0 : ℚ) ≤ (k : ℚ) := Nat.cast_nonneg k
-        have hd0 : (0 : ℚ) ≤ (d : ℚ) := Nat.cast_nonneg d
-        push_cast; linarith) hρ_win
+    hwin_infGt, hwin_infGe, hwin_supGt, hwin_supGe, fun M _ σ => ?_⟩
+  have hnot_supGe : ¬ (σ.toStrategy (.s 0)).IsWinning objTPsupGe := by
+    intro hwin
+    classical
+    let exitIdx (init : M) : ℕ :=
+      if h : ∃ m : ℕ, σ.choose (.u m) rfl (fmAcycUMem σ init m) ≠ .uNext m then Nat.find h else 0
+    obtain ⟨B, hB⟩ := exists_nat_bound_of_finite exitIdx
+    let k := B + 1
+    rcases fmAcyc_dropWalk_play k σ with ⟨ρ, hρ_cons, hv_u0, htp_u0⟩
+    have hρ_win : ρ.col ∈ objTPsupGe := (Strategy.isWinning_iff _ _).1 hwin ρ hρ_cons
+    have hρ_cons' := (Strategy.playConsistent_iff (σ.toStrategy (.s 0)) ρ).1 hρ_cons
+    let init : M := σ.mem.eval (ρ.take (3 * k + 2))
+    by_cases hex : ∃ m : ℕ, σ.choose (.u m) rfl (fmAcycUMem σ init m) ≠ .uNext m
+    · let m₀ := Nat.find hex
+      have hm₀_ne :
+          σ.choose (.u m₀) rfl (fmAcycUMem σ init m₀) ≠ .uNext m₀ := Nat.find_spec hex
+      have hm₀_lt :
+          ∀ j < m₀, σ.choose (.u j) rfl (fmAcycUMem σ init j) = .uNext j := fun j hj => by
+        by_contra hne; exact Nat.find_min hex hj hne
+      have hm₀_le : m₀ ≤ B := by
+        have h1 : exitIdx init = m₀ := by dsimp only [exitIdx]; exact dite_eq_left hex
+        rw [← h1]; exact hB init
+      have hu_walk : ∀ j ≤ m₀,
+          ρ.vertex (3 * k + 2 + j) = .u j ∧
+          σ.mem.eval (ρ.take (3 * k + 2 + j)) = fmAcycUMem σ init j ∧
+          tpPrefix ρ.col (3 * k + 2 + j) = -((k + 2 : ℕ) : ℚ) - (j : ℚ) := by
+        intro j hj
+        induction j with
+        | zero => exact ⟨by simpa using hv_u0, by rfl, by simpa using htp_u0⟩
+        | succ j ih =>
+          rcases ih (by omega) with ⟨hvj, hmj, htpj⟩
+          have htgt : (ρ.take (3 * k + 2 + j)).target = .u j := by
+            rw [Play.target_take, hvj]
+          have hej : ρ.edges (3 * k + 2 + j) = .uNext j := by
+            have hc := hρ_cons' (3 * k + 2 + j) (by rw [hvj]; rfl)
+            rw [hc, MemoryStrategy.toStrategy_choose, hmj]
+            rw [memStrategy_choose_congr σ htgt _ rfl _, hm₀_lt j (by omega)]
+          refine ⟨?_, ?_, ?_⟩
+          · rw [← Nat.add_assoc, Play.vertex_succ, hej]; rfl
+          · rw [← Nat.add_assoc, Play.take_succ, MemoryStructure.eval_snoc, hmj, hej]; rfl
+          · rw [← Nat.add_assoc, tpPrefix_succ', Play.col_apply, hej, htpj]
+            change -((k + 2 : ℕ) : ℚ) - (j : ℚ) + (-1 : ℚ) =
+              -((k + 2 : ℕ) : ℚ) - ((j + 1 : ℕ) : ℚ)
+            push_cast; ring
+      rcases hu_walk m₀ le_rfl with ⟨hv_m0, hm_m0, htp_m0⟩
+      have hch_exit : σ.choose (.u m₀) rfl (fmAcycUMem σ init m₀) = .uExit m₀ :=
+        (fmAcyc_out_u
+          (σ.choose_valid (.u m₀) rfl (fmAcycUMem σ init m₀))).resolve_left hm₀_ne
+      have htgt_m0 : (ρ.take (3 * k + 2 + m₀)).target = .u m₀ := by
+        rw [Play.target_take, hv_m0]
+      have he_m0 : ρ.edges (3 * k + 2 + m₀) = .uExit m₀ := by
+        have hc := hρ_cons' (3 * k + 2 + m₀) (by rw [hv_m0]; rfl)
+        rw [hc, MemoryStrategy.toStrategy_choose, hm_m0]
+        rw [memStrategy_choose_congr σ htgt_m0 _ rfl _, hch_exit]
+      have hv_up0 : ρ.vertex (3 * k + 2 + m₀ + 1) = .upV m₀ 0 := by
+        rw [Play.vertex_succ, he_m0]; rfl
+      have htp_up0 : tpPrefix ρ.col (3 * k + 2 + m₀ + 1) =
+          -((k + 2 : ℕ) : ℚ) - (m₀ : ℚ) + 1 := by
+        rw [tpPrefix_succ', Play.col_apply, he_m0, htp_m0]; rfl
+      rcases fmAcyc_upWalk ρ hv_up0 with ⟨hv_q0, htp_q0⟩
+      have htp_q0' : tpPrefix ρ.col (3 * k + 2 + m₀ + 1 + 2 * m₀ + 1) ≤ -1 := by
+        rw [htp_q0, htp_up0]
+        have hmk : (m₀ : ℚ) + 1 ≤ (k : ℚ) := by exact_mod_cast (show m₀ + 1 ≤ k by omega)
+        push_cast; linarith
+      have hq_all := fmAcyc_qWalk ρ hv_q0
+      exact not_mem_objTPsupGe_of_eventually_le'
+        (N := 3 * k + 2 + m₀ + 1 + 2 * m₀ + 1) (c := -1) (by norm_num) (fun j hj => by
+          obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hj
+          rw [(hq_all d).2]; exact htp_q0') hρ_win
+    · push Not at hex
+      have hu_all : ∀ j : ℕ,
+          ρ.vertex (3 * k + 2 + j) = .u j ∧
+          σ.mem.eval (ρ.take (3 * k + 2 + j)) = fmAcycUMem σ init j ∧
+          tpPrefix ρ.col (3 * k + 2 + j) = -((k + 2 : ℕ) : ℚ) - (j : ℚ) := by
+        intro j
+        induction j with
+        | zero => exact ⟨by simpa using hv_u0, by rfl, by simpa using htp_u0⟩
+        | succ j ih =>
+          rcases ih with ⟨hvj, hmj, htpj⟩
+          have htgt : (ρ.take (3 * k + 2 + j)).target = .u j := by
+            rw [Play.target_take, hvj]
+          have hej : ρ.edges (3 * k + 2 + j) = .uNext j := by
+            have hc := hρ_cons' (3 * k + 2 + j) (by rw [hvj]; rfl)
+            rw [hc, MemoryStrategy.toStrategy_choose, hmj]
+            rw [memStrategy_choose_congr σ htgt _ rfl _, hex j]
+          refine ⟨?_, ?_, ?_⟩
+          · rw [← Nat.add_assoc, Play.vertex_succ, hej]; rfl
+          · rw [← Nat.add_assoc, Play.take_succ, MemoryStructure.eval_snoc, hmj, hej]; rfl
+          · rw [← Nat.add_assoc, tpPrefix_succ', Play.col_apply, hej, htpj]
+            change -((k + 2 : ℕ) : ℚ) - (j : ℚ) + (-1 : ℚ) =
+              -((k + 2 : ℕ) : ℚ) - ((j + 1 : ℕ) : ℚ)
+            push_cast; ring
+      exact not_mem_objTPsupGe_of_eventually_le' (N := 3 * k + 2) (c := -1) (by norm_num)
+        (fun j hj => by
+          obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hj
+          rw [(hu_all d).2.2]
+          have hk0 : (0 : ℚ) ≤ (k : ℚ) := Nat.cast_nonneg k
+          have hd0 : (0 : ℚ) ≤ (d : ℚ) := Nat.cast_nonneg d
+          push_cast; linarith) hρ_win
+  exact ⟨fun hw => hnot_supGe ((Strategy.isWinning_iff _ _).2 fun ρ hρ =>
+    mem_objTPsupGe_of_mem_objTPsupGt ((Strategy.isWinning_iff _ _).1 hw ρ hρ)), hnot_supGe⟩
 
 /-! ### Part 2: Infinitely Branching Arena `𝒜₁` (`fig:LB-0a`) and `lem:infBranchingLB` -/
 

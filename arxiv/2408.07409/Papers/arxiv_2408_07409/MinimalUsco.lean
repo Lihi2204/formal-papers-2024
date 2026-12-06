@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serhii Bardyla, Branislav Novotný, Jaroslav
-   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409,
+   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409v1,
    https://arxiv.org/abs/2408.07409, DOI: https://doi.org/10.1016/j.jmaa.2025.129472. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -47,7 +47,7 @@ Christensen's open-set minimality criterion.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.07409`), Section 2:
+- `main.tex` (`arXiv:2408.07409v1`), Section 2:
   - Lines 114--118 (graphs and graph closures): `multifunGraph`, `graphClosure`, `partialGraph`,
     `graphClosureOn`.
   - Lines 122--128 (upper semicontinuous, USCO, and minimal USCO maps, Kuratowski--Zorn existence):
@@ -413,5 +413,8 @@ theorem IsMinimalUsco.exists_isOpen_subset_of_inter_nonempty {F : X → Set Y}
     fun z hz ↦ iUnion₂_subset_iff.mp hFO z hz.2⟩
 
 end UscoT2
+
+attribute [nolint defsWithUnderscore] multifunGraph partialGraph graphClosure graphClosureOn
+  IsUsco IsMinimalUsco
 
 end Papers.arxiv_2408_07409

@@ -102,16 +102,16 @@ Angshuman R. Goswami, *On approximately Convex and Affine Sequences* (`arXiv:240
 
 Read against `main.tex` (`arXiv:2406.15380v1`):
 
-* Abstract and Introduction (`\label{E1}`, compiled Equation `(2)`, lines 99–110, 147–162; note
-  `\label{E99}` on line 121 is compiled Equation `(1)`): `IsLiteralEpsConvexSeq`,
-  `IsLiteralEpsAffineSeq`, `isLiteralEpsConvexSeq_iff_uniform_diff`,
+* Abstract and Introduction (Equation `(2)`, lines 99–110, 147–162; note Equation `(1)` is on
+  lines 121–123): `IsLiteralEpsConvexSeq`, `IsLiteralEpsAffineSeq`,
+  `isLiteralEpsConvexSeq_iff_uniform_diff`,
   `isLiteralEpsAffineSeq_iff_isLiteralEpsConvexSeq_and_neg`,
   `IsConvexSeq.isLiteralEpsConvexSeq`, `IsLiteralEpsConvexSeq.two_mul_le_add_eps`.
-* Section 1 (`\label{E7878}`, lines 239–276):
+* Section 1 (Equation `(9)` and Equations `(10)`–`(11)`, lines 239–276):
   `linearInterpolate_barycentric`, `secant_sub_le_max_unit_diff`,
   `min_unit_diff_add_le_secant`, `linearInterpolate_secant_bounds`,
   `exists_unit_diff_ge_secant_sub`, `exists_unit_diff_le_secant_add`.
-* Section 1 (`\label{T10}`, lines 235–301):
+* Section 1 (Theorem 1.3 and Theorem 1.4, lines 235–301):
   `rampCounterexampleSeq_not_ext_and_not_approx_convex`,
   `rampCounterexampleSeq_not_approx_arithmetic`, `IsSecantEpsConvexSeq`, `IsSecantEpsAffineSeq`,
   `exists_isSlopeEpsConvexOn_and_isConvexSeq_of_isSecantEpsConvexSeq`,
@@ -122,28 +122,27 @@ Read against `main.tex` (`arXiv:2406.15380v1`):
 
 ## Formalization Notes
 
-1. **Existential vs. universal quantifier in `\label{E1}` (compiled Equation `(2)`) and its use in
-   `\label{T10}` and `\label{T11}` (`arXiv:2406.15380v1`, Abstract lines 99–109, Introduction
-   lines 147–150, and Section 1 lines 235–237, 277–286, 298–301; note `\label{E99}` is compiled
-   Equation `(1)`)**: In `\label{E1}` (compiled Equation `(2)`), `n ∈ [i + 1, j] ∩ ℕ` is
+1. **Existential vs. universal quantifier in Equation `(2)` and its use in Theorem 1.3 and
+   Theorem 1.4 (`arXiv:2406.15380v1`, Abstract lines 99–109, Introduction lines 147–150, and
+   Section 1 lines 235–237, 277–286, 298–301)**: In Equation `(2)`, `n ∈ [i + 1, j] ∩ ℕ` is
    existentially quantified. Because `n = i + 1` always lies in `[i + 1, j]` whenever `i < j` and
-   gives `n - i = 1`, for `ε ≥ 0` the literal condition `\label{E1}` reduces to the uniform bound
+   gives `n - i = 1`, for `ε ≥ 0` the literal condition Equation `(2)` reduces to the uniform bound
    `u_i - u_{i-1} ≤ u_j - u_{j-1} + ε` (`isLiteralEpsConvexSeq_iff_uniform_diff`). In the proof of
-   `\label{T10}` (lines 280–281), however, `\label{E1}` is applied with the externally fixed index
+   Theorem 1.3 (lines 280–281), however, Equation `(2)` is applied with the externally fixed index
    `n = n₂` (and the proof assumes an integer `n₂` lies between the arbitrary real points). For
    every `ε > 0`, the ramp sequence `u_n = ε * min(n, 5)` satisfies both `IsLiteralEpsConvexSeq ε u`
-   and `IsLiteralEpsAffineSeq ε u`, yet fails both conclusions of `\label{T10}`
-   (`rampCounterexampleSeq_not_ext_and_not_approx_convex`) and the conclusion of `\label{T11}`
+   and `IsLiteralEpsAffineSeq ε u`, yet fails both conclusions of Theorem 1.3
+   (`rampCounterexampleSeq_not_ext_and_not_approx_convex`) and the conclusion of Theorem 1.4
    (`rampCounterexampleSeq_not_approx_arithmetic`). Both results hold unconditionally under discrete
    secant `ε`-convexity / `ε`-affinity (`IsSecantEpsConvexSeq`, `IsSecantEpsAffineSeq`), which
    characterizes when `TauCeti.linearInterpolate u` is `ε`-convex (resp. `ε`-affine) on `[0, ∞)`;
-   `\label{T10}` also holds under the universal-`n` reading of `\label{E1}`
+   Theorem 1.3 also holds under the universal-`n` reading of Equation `(2)`
    (`IsUniversalIncEpsConvexSeq`), whereas the two-sided universal-`n` condition
    `IsUniversalIncEpsAffineSeq` forces `IsArithmeticSeq`.
-2. **Typographical slip `f(n) = v_n` in `\label{T10}` (`arXiv:2406.15380v1`, lines 237 and 241)**:
-   The statement and first proof sentence of `\label{T10}` write `f(n) = v_n` before `v_n` is
-   introduced, whereas the definition `\label{E7878}` (line 240) and lines 278, 295, and 300 use
-   `f(n) = u_n`. All repaired theorems state `f n = u n`.
+2. **Typographical slip `f(n) = v_n` in Theorem 1.3 (`arXiv:2406.15380v1`, lines 237 and 241)**:
+   The statement and first proof sentence of Theorem 1.3 write `f(n) = v_n` before `v_n` is
+   introduced, whereas Equation `(9)` (line 240) and lines 278, 295, and 300 use `f(n) = u_n`. All
+   repaired theorems state `f n = u n`.
 -/
 
 public section

@@ -1,0 +1,23 @@
+✖ [2/127] Running PaperLib.NumberTheory.PalindromicDigits.BinomialForm
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/PalindromicDigits/BinomialForm.lean
+✖ [2092/2202] Running Papers.arxiv_2401_07351.Basic
+error: Papers/arxiv_2401_07351/Basic.lean: bad import 'PaperLib.NumberTheory.PalindromicDigits.BinomialForm'
+✖ [2094/2202] Running PaperLib.NumberTheory.PalindromicDigits.NagellLjunggren
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/PalindromicDigits/NagellLjunggren.lean
+✖ [2096/2202] Running Papers.arxiv_2401_07351.Extensions
+error: Papers/arxiv_2401_07351/Extensions.lean: bad import 'PaperLib.NumberTheory.PalindromicDigits.NagellLjunggren'
+error: Papers/arxiv_2401_07351/Extensions.lean: bad import 'Papers.arxiv_2401_07351.Basic'
+✖ [2987/3147] Running Papers.arxiv_2401_07351.PowersOfTwo
+error: Papers/arxiv_2401_07351/PowersOfTwo.lean: bad import 'Papers.arxiv_2401_07351.Basic'
+✖ [2989/3147] Running Papers.arxiv_2401_07351.ThreeDigits
+error: Papers/arxiv_2401_07351/ThreeDigits.lean: bad import 'PaperLib.NumberTheory.PalindromicDigits.BinomialForm'
+Some required targets logged failures:
+- PaperLib.NumberTheory.PalindromicDigits.BinomialForm
+- Papers.arxiv_2401_07351.Basic
+- PaperLib.NumberTheory.PalindromicDigits.NagellLjunggren
+- Papers.arxiv_2401_07351.Extensions
+- Papers.arxiv_2401_07351.PowersOfTwo
+- Papers.arxiv_2401_07351.ThreeDigits
+error: build failed

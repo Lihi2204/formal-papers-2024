@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma, "On new minimal excludants of overpartitions
-related to some $q$-series of Ramanujan", arXiv:2409.06121, https://arxiv.org/abs/2409.06121.
+related to some $q$-series of Ramanujan", arXiv:2409.06121v2, https://arxiv.org/abs/2409.06121.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 
 Fiber decompositions, exact bijection counting formulas, and small-`n` benchmark evaluations for
 the four restricted minimal-excludant overpartition families and arithmetic mex sums in
-`arXiv:2409.06121`:
+`arXiv:2409.06121v2`:
 
 1. Fiber sets and counts `restrictedOmexFiberCount`, `restrictedOmoexFiberCount`,
    `restrictedTildeOmexFiberCount`, `restrictedTildeOmoexFiberCount`, together with range
@@ -54,13 +54,13 @@ the four restricted minimal-excludant overpartition families and arithmetic mex 
 
 ## Source correspondence
 
-- `\label{def:mex1}`, `\label{thm:mexsum1}` (combinatorial decomposition):
+- Definition 1.1, Theorem 2.5 (combinatorial decomposition):
   `restrictedOmexFiberCount_add_eq`, `restrictedOmexCount_three`.
-- `\label{def:mex2}`, `\label{thm:mexsum2}` (combinatorial decomposition):
+- Definition 1.3, Theorem 2.6 (combinatorial decomposition):
   `restrictedOmoexFiberCount_add_eq`, `restrictedOmoexCount_three`.
-- `\label{def:mexord1}`, `\label{thm:mexord1}` (combinatorial decomposition):
+- Definition 1.5, Theorem 2.3 (combinatorial decomposition):
   `restrictedTildeOmexFiberCount_eq`, `restrictedTildeOmexCount_three`.
-- `\label{def:mexord2}`, `\label{thm:mexord2}` (combinatorial decomposition):
+- Definition 1.7, Theorem 2.4 (combinatorial decomposition):
   `restrictedTildeOmoexFiberCount_eq`, `restrictedTildeOmoexCount_three`.
 - Section 1.2 & Sections 3.4--3.5 `q^1`-coefficient mismatch at `n = 1`: `sigmaOmex_one`,
   `sigmaRestrictedOmex_one`, `sigmaOmoex_one`, `sigmaRestrictedOmoex_one`,

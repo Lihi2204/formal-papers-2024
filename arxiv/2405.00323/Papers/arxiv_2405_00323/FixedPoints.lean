@@ -51,16 +51,16 @@ periodic points of period $m \ge 2$ in $\Omega$.
 ## Source correspondence
 
 - Source file: `RB-GIB.tex`.
-- Equilibrium coordinates $(x^*, y^*, z^*)$: equation .
-- Existence and classification of fixed points $u_1^*$ and $u_2^*$: Proposition .
-- Nonexistence of $p$-periodic points for $p \ge 2$ in $\Omega$: Theorem .
+- Equilibrium coordinates $(x^*, y^*, z^*)$: Section 2, Eq. (2.2).
+- Existence and classification of fixed points $u_1^*$ and $u_2^*$: Section 2, Proposition 1.
+- Nonexistence of $p$-periodic points for $p \ge 2$ in $\Omega$: Section 3, Theorem 2.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_00323
 
@@ -68,7 +68,7 @@ namespace Papers.arxiv_2405_00323
 
 /-- Boundary diabetes equilibrium $u_1^* = (g_0 / g_1, 0, 0)$ with zero insulin and zero
 $\beta$-cell mass. -/
-noncomputable def fixedPt₁ (p : ToppParams) : Fin 3 → ℝ :=
+@[expose] noncomputable def fixedPt₁ (p : ToppParams) : Fin 3 → ℝ :=
   state (p.g₀ / p.g₁) 0 0
 
 /-- First coordinate of `fixedPt₁ p`. -/
@@ -85,7 +85,7 @@ theorem fixedPt₁_def (p : ToppParams) : fixedPt₁ p = state (p.g₀ / p.g₁)
 
 /-- Interior physiological equilibrium $u_2^* = (x^*, y^*, z^*)$ with positive glucose, insulin,
 and $\beta$-cell mass. -/
-noncomputable def fixedPt₂ (p : ToppParams) : Fin 3 → ℝ :=
+@[expose] noncomputable def fixedPt₂ (p : ToppParams) : Fin 3 → ℝ :=
   state p.xStar p.yStar p.zStar
 
 /-- First coordinate of `fixedPt₂ p`. -/

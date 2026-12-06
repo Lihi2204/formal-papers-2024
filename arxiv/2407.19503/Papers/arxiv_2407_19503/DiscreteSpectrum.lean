@@ -47,8 +47,8 @@ OFDM Signals* (`arXiv:2407.19503v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `paper_1c.tex`, Section II (`\label{sec2}`), lines 214–265, eq. `(\ref{6})`, Theorem 1
-  (`\begin{TT}`), and Section III (`\label{sec3}`), lines 357–386 (`arXiv:2407.19503v1`).
+* `paper_1c.tex`, Section II, lines 214–265, eq. `(6)`, Theorem 1,
+  and Section III, lines 357–386 (`arXiv:2407.19503v1`).
 
 ## Formalization notes
 

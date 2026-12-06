@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2408.04938"
+  description: "Lean 4 formalization of \"Fundamental Cosmic Anisotropy and its Ramifications I: Killing vector fields and constructing their metric\" (arXiv:2408.04938)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fundamental Cosmic Anisotropy and its Ramifications I: Killing vector fields and constructing their metric"
+    authors:
+      - "Robbert W. Scholtens"
+      - "Marcello Seri"
+      - "Holger Waalkens"
+      - "Rien van de Weygaert"
+    id: "https://arxiv.org/abs/2408.04938"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2408.04938"
+    source_category: "arxiv"
+    arxiv: "2408.04938"
+    arxiv_version: "v4"
+    submitted_date: "2025-10-04"
+    updated_date: "2025-10-07"
+    venue: "arXiv gr-qc (2025)"
+    note: "source_tarball_sha256=672a837b116ef142544109ffc7c0acbeb4308b948ec55a914b09d4338bd4404a"
+
+classification:
+  arxiv:
+    - "gr-qc"
+    - "astro-ph.CO"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

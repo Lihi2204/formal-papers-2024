@@ -64,9 +64,9 @@ This module formalizes Proposition 3.1 of Shen, Squassina, and Zeng
 
 * `LMX24.tex`
   (`\section{Proofs of the main results}`, lines 818–846):
-  * `τ`-norm `\eqref{tau}` (lines 828–831): `tauNorm`.
+  * `τ`-norm Eq. (16) (lines 828–831): `tauNorm`.
   * Subspaces `Y_k` and `Z_k` (lines 842–846): `fountainFinZ`, `fountainY`, `fountainZ`.
-  * Proposition 3.1 `\label{Gu}` (lines 818–835): `improvedFountainTheorem`.
+  * Proposition 3.1 (lines 818–835): `improvedFountainTheorem`.
 
 ## Formalization Notes
 
@@ -1266,7 +1266,7 @@ private lemma norm_globalSolution_sub_le_tauNorm [CompleteSpace X]
 
 end MinimaxTheorem
 
-/-- **Gu–Zhou Improved Fountain Theorem** (`\label{Gu}`, Proposition 3.1 of Shen–Squassina–Zeng,
+/-- **Gu–Zhou Improved Fountain Theorem** (Proposition 3.1 of Shen–Squassina–Zeng,
 Gu–Zhou *Adv. Nonlinear Stud.* **17** (2017), Theorem 2.1): an even $C^1$ functional `Φ` on a
 Hilbert splitting `X = Y ⊕⊥ Z` satisfying `(PS)_c`, weak sequential continuity of `Φ'`,
 `τ`-upper semicontinuity on bounded sets, and linking conditions `(A₁)`–`(A₄)` admits a sequence
@@ -1482,5 +1482,10 @@ theorem improvedFountainTheorem {X : Type*} [NormedAddCommGroup X] [InnerProduct
   filter_upwards [(Filter.tendsto_atTop.mp (tendsto_atTop_mono hu_ge hA3)) (C_σ + 1)] with k hk
   have hnot : ¬ tauNorm P Q e (u k) < max M 1 := fun hlt ↦ by linarith [hC_σ (u k) hlt]
   exact (le_max_left M 1).trans ((not_lt.mp hnot).trans (tauNorm_le_norm hsplit (u k)))
+
+attribute [nolint defsWithUnderscore] fountainFinZ fountainY fountainZ projFinZ tauNorm tauDist
+attribute [nolint defsWithUnderscore] FountainBall FountainBallPt.val instNegFountainBallPt
+attribute [nolint defsWithUnderscore] instInvolutiveNegFountainBallPt FountainShiftMap
+attribute [nolint defsWithUnderscore] instMetricSpaceFountainBallPt
 
 end Papers.arxiv_2402_12006

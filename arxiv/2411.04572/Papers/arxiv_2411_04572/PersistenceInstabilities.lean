@@ -44,7 +44,7 @@ Harrington, and Tillmann (`arXiv:2411.04572v1`) under standard Lean axioms.
   (`exists_isContraction_not_isWeakDigraphMap_shortestPathDigraph`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -57,7 +57,7 @@ universe u v
 
 section InterleavingFoundations
 /-- Canonical additive shift ray `δ ↦ (δ : ℝ)` embedding `ℝ≥0` into `ℝ`. -/
-def realShiftRay : ℝ≥0 →+ ℝ := ⟨⟨fun δ ↦ (δ : ℝ), NNReal.coe_zero⟩, NNReal.coe_add⟩
+@[expose] def realShiftRay : ℝ≥0 →+ ℝ := ⟨⟨fun δ ↦ (δ : ℝ), NNReal.coe_zero⟩, NNReal.coe_add⟩
 lemma realShiftRay_def :
     realShiftRay = ⟨⟨fun δ : ℝ≥0 ↦ (δ : ℝ), NNReal.coe_zero⟩, NNReal.coe_add⟩ := rfl
 @[simp, grind =] theorem realShiftRay_apply (δ : ℝ≥0) : realShiftRay δ = (δ : ℝ) := rfl
@@ -67,7 +67,7 @@ theorem monotone_nnrealIdRay : Monotone (AddMonoidHom.id ℝ≥0) := fun _ _ h �
 section Distances
 variable {C D : Type*} [Category* C] [Category* D]
 /-- Extended interleaving distance `d_I(M, N) ∈ [0, ∞]` on `(ℝ, ≤)`-indexed diagrams. -/
-noncomputable def realInterleavingDist (M N : Diagram ℝ C) : ℝ≥0∞ :=
+@[expose] noncomputable def realInterleavingDist (M N : Diagram ℝ C) : ℝ≥0∞ :=
   interleavingDist realShiftRay monotone_realShiftRay M N
 lemma realInterleavingDist_def (M N : Diagram ℝ C) :
     realInterleavingDist M N = interleavingDist realShiftRay monotone_realShiftRay M N := rfl
@@ -89,7 +89,7 @@ theorem realInterleavingDist_eq_top_iff {M N : Diagram ℝ C} : realInterleaving
     ∀ δ : ℝ≥0, IsEmpty (Interleaving M N (monotone_shift_nonneg monotone_realShiftRay δ)) :=
   interleavingDist_eq_top_iff
 /-- Extended interleaving distance `d_I(M, N) ∈ [0, ∞]` on `(ℝ≥0, ≤)`-indexed diagrams. -/
-noncomputable def nnrealInterleavingDist (M N : Diagram ℝ≥0 C) : ℝ≥0∞ :=
+@[expose] noncomputable def nnrealInterleavingDist (M N : Diagram ℝ≥0 C) : ℝ≥0∞ :=
   interleavingDist (AddMonoidHom.id ℝ≥0) monotone_nnrealIdRay M N
 lemma nnrealInterleavingDist_def (M N : Diagram ℝ≥0 C) : nnrealInterleavingDist M N =
     interleavingDist (AddMonoidHom.id ℝ≥0) monotone_nnrealIdRay M N := rfl
@@ -111,7 +111,8 @@ theorem nnrealInterleavingDist_eq_top_iff {M N : Diagram ℝ≥0 C} : nnrealInte
     ∀ δ : ℝ≥0, IsEmpty (Interleaving M N (monotone_shift_nonneg monotone_nnrealIdRay δ)) :=
   interleavingDist_eq_top_iff
 /-- Monotone poset inclusion functor `(ℝ≥0, ≤) ⥤ (ℝ, ≤)`. -/
-def nnrealToRealFunctor : ℝ≥0 ⥤ ℝ := Monotone.functor fun ⦃_ _ : ℝ≥0⦄ h ↦ Subtype.coe_le_coe.mpr h
+@[expose] def nnrealToRealFunctor : ℝ≥0 ⥤ ℝ :=
+  Monotone.functor fun ⦃_ _ : ℝ≥0⦄ h ↦ Subtype.coe_le_coe.mpr h
 /-- Restricting a `δ`-interleaving over `ℝ` along `nnrealToRealFunctor` yields one over `ℝ≥0`. -/
 def restrictInterleavingNNReal {M N : Diagram ℝ C} {δ : ℝ≥0}
     (I : Interleaving M N (monotone_shift_nonneg monotone_realShiftRay δ)) :
@@ -140,35 +141,35 @@ end Distances
 section PersistentDiagrams
 variable (𝔽 : Type v) [Field 𝔽] {V : Type u}
 /-- Degree-`k` persistent directed flag homology `(H_k ∘ dFl)(F)` over `ℝ`. -/
-noncomputable def persistentDFlHomology (F : DigraphFiltration V) (k : ℕ) :
+@[expose] noncomputable def persistentDFlHomology (F : DigraphFiltration V) (k : ℕ) :
     Diagram ℝ (ModuleCat.{max u v} 𝔽) :=
   F.toTcDgrDiagram ⋙ dFlTcFunctor ⋙ tcOSCToWkRPC ⋙ pathHomologyFunctor 𝔽 k
 /-- Graded persistent directed flag homology `(H ∘ dFl)(F)` over `ℝ`. -/
-noncomputable def persistentDFlGradedHomology (F : DigraphFiltration V) :
+@[expose] noncomputable def persistentDFlGradedHomology (F : DigraphFiltration V) :
     Diagram ℝ (GradedObject ℕ (ModuleCat.{max u v} 𝔽)) :=
   F.toTcDgrDiagram ⋙ dFlTcFunctor ⋙ tcOSCToWkRPC ⋙ gradedPathHomologyFunctor 𝔽
 /-- Degree-`k` persistent directed flag homology `(H_k ∘ dFl)(F)` restricted to `ℝ≥0`. -/
-noncomputable def nnrealPersistentDFlHomology (F : DigraphFiltration V) (k : ℕ) :
+@[expose] noncomputable def nnrealPersistentDFlHomology (F : DigraphFiltration V) (k : ℕ) :
     Diagram ℝ≥0 (ModuleCat.{max u v} 𝔽) :=
   F.toNNRealTcDgrDiagram ⋙ dFlTcFunctor ⋙ tcOSCToWkRPC ⋙ pathHomologyFunctor 𝔽 k
 /-- Graded persistent directed flag homology `(H ∘ dFl)(F)` restricted to `ℝ≥0`. -/
-noncomputable def nnrealPersistentDFlGradedHomology (F : DigraphFiltration V) :
+@[expose] noncomputable def nnrealPersistentDFlGradedHomology (F : DigraphFiltration V) :
     Diagram ℝ≥0 (GradedObject ℕ (ModuleCat.{max u v} 𝔽)) :=
   F.toNNRealTcDgrDiagram ⋙ dFlTcFunctor ⋙ tcOSCToWkRPC ⋙ gradedPathHomologyFunctor 𝔽
 /-- Degree-`k` persistent allowed-path homology `(H_k ∘ 𝒜)(F)` over `ℝ`. -/
-noncomputable def persistentAllowedHomology (F : DigraphFiltration V) (k : ℕ) :
+@[expose] noncomputable def persistentAllowedHomology (F : DigraphFiltration V) (k : ℕ) :
     Diagram ℝ (ModuleCat.{max u v} 𝔽) :=
   F.toStDgrDiagram ⋙ stDgrToWkDgr ⋙ allowedWkFunctor ⋙ pathHomologyFunctor 𝔽 k
 /-- Graded persistent allowed-path homology `(H ∘ 𝒜)(F)` over `ℝ`. -/
-noncomputable def persistentAllowedGradedHomology (F : DigraphFiltration V) :
+@[expose] noncomputable def persistentAllowedGradedHomology (F : DigraphFiltration V) :
     Diagram ℝ (GradedObject ℕ (ModuleCat.{max u v} 𝔽)) :=
   F.toStDgrDiagram ⋙ stDgrToWkDgr ⋙ allowedWkFunctor ⋙ gradedPathHomologyFunctor 𝔽
 /-- Degree-`k` persistent allowed-path homology `(H_k ∘ 𝒜)(F)` restricted to `ℝ≥0`. -/
-noncomputable def nnrealPersistentAllowedHomology (F : DigraphFiltration V) (k : ℕ) :
+@[expose] noncomputable def nnrealPersistentAllowedHomology (F : DigraphFiltration V) (k : ℕ) :
     Diagram ℝ≥0 (ModuleCat.{max u v} 𝔽) :=
   F.toNNRealStDgrDiagram ⋙ stDgrToWkDgr ⋙ allowedWkFunctor ⋙ pathHomologyFunctor 𝔽 k
 /-- Graded persistent allowed-path homology `(H ∘ 𝒜)(F)` restricted to `ℝ≥0`. -/
-noncomputable def nnrealPersistentAllowedGradedHomology (F : DigraphFiltration V) :
+@[expose] noncomputable def nnrealPersistentAllowedGradedHomology (F : DigraphFiltration V) :
     Diagram ℝ≥0 (GradedObject ℕ (ModuleCat.{max u v} 𝔽)) :=
   F.toNNRealStDgrDiagram ⋙ stDgrToWkDgr ⋙ allowedWkFunctor ⋙ gradedPathHomologyFunctor 𝔽
 @[simp] theorem nnrealToReal_comp_persistentDFlHomology (F : DigraphFiltration V) (k : ℕ) :
@@ -278,12 +279,12 @@ private lemma shortestPathDigraph_eq_bot_of_lt_weight {V : Type u} (G : Weighted
 /-! ### Section 6.3: Proposition 6.11 — Subdivision instability (`ms.tex` lines 2796–2814) -/
 section SubdivisionInstability
 /-- Midpoint barycentric coordinates `(1/2, 1/2) ∈ int(Δ¹)`. -/
-noncomputable def midpointSimplexInterior : SimplexInterior 1 :=
+@[expose] noncomputable def midpointSimplexInterior : SimplexInterior 1 :=
   ⟨fun _ ↦ 1 / 2, fun _ ↦ by norm_num, by rw [Fin.sum_univ_two]; norm_num⟩
 @[simp] theorem midpointSimplexInterior_coords (i : Fin 2) :
     midpointSimplexInterior.coords i = 1 / 2 := rfl
 /-- Two-vertex reciprocal weighted digraph `G` (`0 ↔ 1`, both weights `1`). -/
-def instabilityReciprocalWDgr : WeightedDigraph (Fin 2) :=
+@[expose] def instabilityReciprocalWDgr : WeightedDigraph (Fin 2) :=
   ⟨completeDigraph (Fin 2), isLoopless_completeDigraph (Fin 2), fun _ ↦ 1, fun _ ↦ zero_lt_one⟩
 @[simp] theorem instabilityReciprocalWDgr_digraph :
     instabilityReciprocalWDgr.digraph = completeDigraph (Fin 2) := rfl
@@ -336,14 +337,14 @@ def instabilitySubdivVertexEquivFinFour :
     SubdivVertex instabilityReciprocalWDgr instabilityMidpointSubdiv ≃ Fin 4 where
   toFun
     | .inl 0 => 0 | .inl 1 => 1
-    | .inr ⟨⟨⟨(0, 1), _⟩, _⟩, _⟩ => 2 | .inr ⟨⟨⟨(1, 0), _⟩, _⟩, _⟩ => 3
-    | .inr ⟨⟨⟨(0, 0), h⟩, _⟩, _⟩ => (h rfl).elim | .inr ⟨⟨⟨(1, 1), h⟩, _⟩, _⟩ => (h rfl).elim
+    | .inr ⟨⟨⟨0, 1, _⟩, _⟩, _⟩ => 2 | .inr ⟨⟨⟨1, 0, _⟩, _⟩, _⟩ => 3
+    | .inr ⟨⟨⟨0, 0, h⟩, _⟩, _⟩ => (h rfl).elim | .inr ⟨⟨⟨1, 1, h⟩, _⟩, _⟩ => (h rfl).elim
   invFun
     | 0 => .inl 0 | 1 => .inl 1
-    | 2 => .inr ⟨⟨⟨(0, 1), Fin.zero_ne_one⟩, trivial⟩, ⟨0, Nat.zero_lt_one⟩⟩
-    | 3 => .inr ⟨⟨⟨(1, 0), Fin.zero_ne_one.symm⟩, trivial⟩, ⟨0, Nat.zero_lt_one⟩⟩
+    | 2 => .inr ⟨⟨⟨0, 1, Fin.zero_ne_one⟩, trivial⟩, ⟨0, Nat.zero_lt_one⟩⟩
+    | 3 => .inr ⟨⟨⟨1, 0, Fin.zero_ne_one.symm⟩, trivial⟩, ⟨0, Nat.zero_lt_one⟩⟩
   left_inv x := by
-    rcases x with u | ⟨⟨⟨⟨a, b⟩, hab⟩, _⟩, ⟨iv, hi⟩⟩; · fin_cases u <;> rfl
+    rcases x with u | ⟨⟨⟨a, b, hab⟩, _⟩, ⟨iv, hi⟩⟩; · fin_cases u <;> rfl
     obtain rfl : iv = 0 := Nat.lt_one_iff.mp hi
     fin_cases a <;> fin_cases b <;> first | exact (hab rfl).elim | rfl
   right_inv k := by fin_cases k <;> rfl
@@ -430,9 +431,11 @@ end SubdivisionInstability
 /-! ### Section 6.3: Proposition 6.12 — Appendage instability (`ms.tex` lines 2900–2920) -/
 section AppendageInstability
 /-- Boolean adjacency predicate of the 3-node appendage digraph `G'` (`0 → 1`, `1 ↔ 2`). -/
-def appendageAdjBool : Fin 3 → Fin 3 → Bool | 0, 1 | 1, 2 | 2, 1 => true | _, _ => false
+@[expose] def appendageAdjBool : Fin 3 → Fin 3 → Bool
+  | 0, 1 | 1, 2 | 2, 1 => true
+  | _, _ => false
 /-- Three-vertex weighted digraph `G'` (`1 ↔ 2` plus appendage edge `0 → 1`, all weight `1`). -/
-def appendageWeightedDigraph : WeightedDigraph (Fin 3) :=
+@[expose] def appendageWeightedDigraph : WeightedDigraph (Fin 3) :=
   ⟨{ Adj x y := appendageAdjBool x y = true }, fun x ↦ by fin_cases x <;> decide,
     fun _ ↦ 1, fun _ ↦ zero_lt_one⟩
 /-- Decidability of adjacency in `appendageWeightedDigraph.digraph`. -/
@@ -474,7 +477,7 @@ theorem appendageWeightedDigraph_shortestPathDigraph_of_two_le {t : ℝ} (ht : 2
   rw [WeightedWalk.length_cons, WeightedWalk.length_single, appendageWeightedDigraph_weight,
     appendageWeightedDigraph_weight]; linarith
 /-- Retraction `Fin 3 → Fin 2` (`0 ↦ 0`, `1 ↦ 0`, `2 ↦ 1`) collapsing the appendage vertex `0`. -/
-def appendageRetract : Fin 3 → Fin 2 := Fin.cases 0 id
+@[expose] def appendageRetract : Fin 3 → Fin 2 := Fin.cases 0 id
 @[simp] theorem appendageRetract_zero : appendageRetract 0 = 0 := rfl
 @[simp] theorem appendageRetract_succ (i : Fin 2) : appendageRetract i.succ = i := Fin.cases_succ i
 
@@ -851,7 +854,7 @@ end AppendageInstability
 /-! ### Source counterexamples: Section 6.2 (`ms.tex` L2595) & Appendix B.1 (`ms.tex` L3143) -/
 section SourceCounterexamples
 /-- Single-edge weighted DAG `0 → 1` of weight `1` on `Fin 2`. -/
-def singleEdgeWDgr : WeightedDigraph (Fin 2) :=
+@[expose] def singleEdgeWDgr : WeightedDigraph (Fin 2) :=
   ⟨{ Adj x y := x = 0 ∧ y = 1 }, fun _ h ↦ Fin.zero_ne_one (h.1.symm.trans h.2),
     fun _ ↦ 1, fun _ ↦ zero_lt_one⟩
 @[simp] theorem singleEdgeWDgr_weight {x y : Fin 2} (h : singleEdgeWDgr.digraph.Adj x y) :
@@ -871,9 +874,9 @@ def singleEdgeSubdivVertexEquivFinThree :
   toFun | .inl 0 => 0 | .inl 1 => 1 | .inr _ => 2
   invFun
     | 0 => .inl 0 | 1 => .inl 1
-    | 2 => .inr ⟨⟨⟨(0, 1), ⟨rfl, rfl⟩⟩, trivial⟩, ⟨0, Nat.zero_lt_one⟩⟩
+    | 2 => .inr ⟨⟨⟨0, 1, ⟨rfl, rfl⟩⟩, trivial⟩, ⟨0, Nat.zero_lt_one⟩⟩
   left_inv x := by
-    rcases x with u | ⟨⟨⟨⟨a, b⟩, hab⟩, _⟩, ⟨iv, hi⟩⟩; · fin_cases u <;> rfl
+    rcases x with u | ⟨⟨⟨a, b, hab⟩, _⟩, ⟨iv, hi⟩⟩; · fin_cases u <;> rfl
     obtain rfl : iv = 0 := Nat.lt_one_iff.mp hi
     fin_cases a <;> fin_cases b <;>
       first | exact (Fin.zero_ne_one hab.2).elim | exact (Fin.zero_ne_one hab.1.symm).elim | rfl

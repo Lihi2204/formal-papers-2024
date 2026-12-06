@@ -536,7 +536,7 @@ private lemma coeff_eq_false_of_not_mem_toFinset {a : BinarySeq} (ha : a.IsFinit
   simp only [Bool.not_eq_false] at htrue
   exact hk (ha.mem_toFinset.mpr htrue)
 
-/-- Finite-sequence boundary product identity (eq. `\eqref{opposite-sign}`): if `a` is finite
+/-- Finite-sequence boundary product identity (eq. (25)): if `a` is finite
 with $M$ nonzero entries other than $a_0$, then
 $(G_{\mathbf{a}}(0) - 1)(G_{\mathbf{a}}(1) - 1) = -M$. -/
 theorem cardSeries_zero_one_mul_of_isFinite {a : BinarySeq} (ha : a.IsFinite) :
@@ -640,7 +640,7 @@ section Theorem3PartB
 private lemma log_two_gt_693 : (693 / 1000 : ℝ) < Real.log 2 := by
   linarith [Real.log_two_gt_d9]
 
-/-- Elementary step inequality (eqs. (24) and (28)): for all $\xi \in (0, 1)$,
+/-- Elementary step inequality (eqs. (33) and (36)): for all $\xi \in (0, 1)$,
 $2^{2^\xi - 1} + 2^\xi - \xi - 2 > 0$. -/
 theorem expTwoSubOne_iter_two_add_sub_gt_zero {ξ : ℝ} (h0 : 0 < ξ) (_h1 : ξ < 1) :
     0 < (2 : ℝ) ^ ((2 : ℝ) ^ ξ - 1) + (2 : ℝ) ^ ξ - ξ - 2 := by

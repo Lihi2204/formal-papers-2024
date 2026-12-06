@@ -33,7 +33,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Divergent Khinchin Theory and Shared Divergence Bridge (§5.2)
 
 This module formalizes the shared ETP/VTP divergence bridge for admissible systems and the
-inhomogeneous divergent Khinchin half of Theorem 1.13 (`\label{thm: divergence}`, Section 5.2) of
+inhomogeneous divergent Khinchin half of Theorem 1.13 (Section 5.2) of
 Chow–Yu, *Simultaneous and multiplicative Diophantine approximation on missing-digit fractals*
 (`arXiv:2412.12070`), proved completely under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`). The inhomogeneous divergent Gallagher half, combined Theorem 1.8, and joint
@@ -48,8 +48,8 @@ non-vacuity witnesses live in
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 689–696 (Theorem 1.13
-`\label{thm: divergence}`) and lines 1756–1790 (§5.2 proof of Theorem 1.13, Khinchin half).
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 689–696 (Theorem 1.13) and
+lines 1756–1790 (§5.2 proof of Theorem 1.13, Khinchin half).
 -/
 
 public section
@@ -829,7 +829,7 @@ theorem admissibleSet_limsup_measure_eq_one {k : ℕ} (hk : 1 ≤ k)
 
 /-! ### Theorem 1.13: Part 1 — Inhomogeneous divergent Khinchin -/
 
-/-- **Theorem 1.13 (`\label{thm: divergence}`, Khinchin part)**: every Borel probability measure
+/-- **Theorem 1.13 (Khinchin part)**: every Borel probability measure
 $\mu$ supported on $[0, 1]^k$ ($k \ge 1$) satisfying
 $\dim_{\ell^1}(\mu) > k - \frac{k - 1}{k + 1}$ is inhomogeneous divergent Khinchin. -/
 theorem isInhomDivergentKhinchin_of_mainAssumption {k : ℕ} (hk : 1 ≤ k)

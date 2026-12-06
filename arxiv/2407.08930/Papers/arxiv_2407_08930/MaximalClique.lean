@@ -12,7 +12,7 @@ module
 
 public import Cslib.Algorithms.Lean.MergeSort.MergeSort
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Order.Prod.Lex.Basic
+public import Papers.arxiv_2407_08930.BFS
 public import Papers.arxiv_2407_08930.CompatGraph
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
@@ -39,9 +39,13 @@ quantum circuits on a hardware device* (`arXiv:2407.08930`,
     `max_clique_weight = 0`) returns `∅`.
   - `alg4_edgeless_time_counterexample`: `|V| · |E| + |E| log |E| = 0 < |V|` when `|E| = 0`.
 - **Repaired Algorithm 4 and Lemma 5 (`thm:selection_process`, `main.tex:459-462, 665-675`)**:
-  - `WeightedEdge`, `greedyCliqueStepM`, `greedyCliqueScanM`, `greedyCliqueComponentM`, and
-    `selectionProcessM` in `TimeM ℕ`, reusing `Cslib.Algorithms.Lean.TimeM.mergeSort` for
-    descending-weight edge sorting.
+  - `bfsComponentsM` (defined in `Papers.arxiv_2407_08930.BFS`): genuine layer-by-layer BFS
+    connected-component decomposition inside `TimeM ℕ` running in `O(|V| + |E|)` time
+    (`≤ 2 * |V| + 2 * |E|`).
+  - `greedyCliqueStepM`, `greedyCliqueScanWithEdgesM`, `sumEdgeWeightsM`,
+    `greedyCliqueComponentM`, and `selectionProcessM` in `TimeM ℕ`, reusing
+    `Cslib.Algorithms.Lean.TimeM.mergeSort` for descending-weight edge sorting and executing
+    BFS, greedy clique construction, and `selected_edges` weight summation inside `TimeM ℕ`.
   - `greedyCliqueComponentM_isMaximalClique` and `selectionProcessM_isMaximalClique`: every
     component pass and the overall heuristic output a genuine maximal clique (`Maximal G.IsClique`,
     and hence a maximal valid simultaneous hardware schedule on `compatibilityGraph`).
@@ -153,31 +157,6 @@ theorem alg4_edgeless_time_counterexample :
 end Algorithm4Counterexamples
 
 section Algorithm4AndLemma5
-
-/-- A weighted undirected edge `(u, v)` with weight `weight : W` ordered descending by `weight`
-(so `Cslib.Algorithms.Lean.TimeM.mergeSort` sorts edges in descending weight order,
-`main.tex:394`). -/
-@[ext]
-structure WeightedEdge (V W : Type) where
-  /-- First endpoint of the edge. -/
-  u : V
-  /-- Second endpoint of the edge. -/
-  v : V
-  /-- Edge weight (used for descending greedy order). -/
-  weight : W
-
-/-- Descending-weight lexicographic `LinearOrder` on `WeightedEdge V W` so that
-`Cslib.Algorithms.Lean.TimeM.mergeSort` orders edges in descending order of `weight`. -/
-instance instLinearOrderWeightedEdge {V W : Type} [LinearOrder V] [LinearOrder W] :
-    LinearOrder (WeightedEdge V W) :=
-  LinearOrder.lift'
-    (fun e : WeightedEdge V W ↦ toLex (OrderDual.toDual e.weight, toLex (e.u, e.v)))
-    (fun a b h ↦ by
-      have h1 := ofLex_inj.2 h
-      have hw : a.weight = b.weight :=
-        OrderDual.ofDual_inj.1 (congrArg OrderDual.ofDual (Prod.mk.inj h1).1)
-      have h2 := ofLex_inj.2 (Prod.mk.inj h1).2
-      exact WeightedEdge.ext (Prod.mk.inj h2).1 (Prod.mk.inj h2).2 hw)
 
 /-- Linear membership check in `TimeM ℕ Bool` taking `S.length` ticks. -/
 def memListM {V : Type*} [DecidableEq V] (x : V) : List V → TimeM ℕ Bool
@@ -566,25 +545,201 @@ theorem greedyCliqueScanM_time_le {V W : Type} [DecidableEq V] {G : SimpleGraph 
     rw [Nat.mul_succ]
     omega
 
+/-- Single-edge greedy step returning `(nextClique, edgeAccepted)` so `greedyCliqueScanWithEdgesM`
+can record `selected_edges` (`main.tex:393, 401, 416, 429, 442`) alongside the clique. -/
+def greedyCliqueStepWithFlagM {V : Type*} [DecidableEq V] (adj : V → V → Bool)
+    (S : List V) (u v : V) : TimeM ℕ (List V × Bool) :=
+  if S.isEmpty then
+    ⟨([u, v], true), 1⟩
+  else
+    let uIn := memListM u S
+    let vIn := memListM v S
+    if uIn.ret && vIn.ret then
+      ⟨(S, false), 1 + uIn.time + vIn.time⟩
+    else if !uIn.ret && !vIn.ret then
+      let au := adjAllM adj u S
+      let av := adjAllM adj v S
+      ⟨(if au.ret && av.ret then u :: v :: S else S, au.ret && av.ret),
+        1 + uIn.time + vIn.time + au.time + av.time⟩
+    else if !uIn.ret && vIn.ret then
+      let au := adjAllM adj u S
+      ⟨(if au.ret then u :: S else S, au.ret), 1 + uIn.time + vIn.time + au.time⟩
+    else
+      let av := adjAllM adj v S
+      ⟨(if av.ret then v :: S else S, av.ret), 1 + uIn.time + vIn.time + av.time⟩
+
+private theorem greedyCliqueStepWithFlagM_fst {V : Type*} [DecidableEq V] (adj : V → V → Bool)
+    (S : List V) (u v : V) :
+    ⟪greedyCliqueStepWithFlagM adj S u v⟫.1 = ⟪greedyCliqueStepM adj S u v⟫ := by
+  unfold greedyCliqueStepWithFlagM greedyCliqueStepM
+  by_cases h1 : S.isEmpty = true
+  · simp [h1]
+  · cases hmu : ⟪memListM u S⟫ <;> cases hmv : ⟪memListM v S⟫ <;> simp [h1, hmu, hmv]
+
+private theorem greedyCliqueStepWithFlagM_time {V : Type*} [DecidableEq V] (adj : V → V → Bool)
+    (S : List V) (u v : V) :
+    (greedyCliqueStepWithFlagM adj S u v).time = (greedyCliqueStepM adj S u v).time := by
+  unfold greedyCliqueStepWithFlagM greedyCliqueStepM
+  by_cases h1 : S.isEmpty = true
+  · simp [h1]
+  · cases hmu : ⟪memListM u S⟫ <;> cases hmv : ⟪memListM v S⟫ <;> simp [h1, hmu, hmv]
+
+/-- Greedy scan of a sorted edge list `es`, accumulating both the selected clique vertices and
+`selected_edges` (`main.tex:396-446`). -/
+def greedyCliqueScanWithEdgesM {V W : Type} [DecidableEq V] (adj : V → V → Bool) :
+    List V → List (WeightedEdge V W) → List (WeightedEdge V W) →
+    TimeM ℕ (List V × List (WeightedEdge V W))
+  | S, selEdges, [] => ⟨(S, selEdges), 0⟩
+  | S, selEdges, e :: es =>
+      let step := greedyCliqueStepWithFlagM adj S e.u e.v
+      let selEdges' := if step.ret.2 then e :: selEdges else selEdges
+      let rest := greedyCliqueScanWithEdgesM adj step.ret.1 selEdges' es
+      ⟨rest.ret, step.time + rest.time⟩
+
+/-- The vertex list returned by `greedyCliqueScanWithEdgesM` matches `greedyCliqueScanM`. -/
+theorem greedyCliqueScanWithEdgesM_fst {V W : Type} [DecidableEq V] (adj : V → V → Bool)
+    (S : List V) (selEdges es : List (WeightedEdge V W)) :
+    ⟪greedyCliqueScanWithEdgesM adj S selEdges es⟫.1 = ⟪greedyCliqueScanM adj S es⟫ := by
+  induction es generalizing S selEdges with
+  | nil => simp [greedyCliqueScanWithEdgesM, greedyCliqueScanM]
+  | cons e es ih =>
+    simp only [greedyCliqueScanWithEdgesM, greedyCliqueScanM, greedyCliqueStepWithFlagM_fst, ih]
+
+/-- The time cost of `greedyCliqueScanWithEdgesM` matches `greedyCliqueScanM`. -/
+theorem greedyCliqueScanWithEdgesM_time {V W : Type} [DecidableEq V] (adj : V → V → Bool)
+    (S : List V) (selEdges es : List (WeightedEdge V W)) :
+    (greedyCliqueScanWithEdgesM adj S selEdges es).time = (greedyCliqueScanM adj S es).time := by
+  induction es generalizing S selEdges with
+  | nil => simp [greedyCliqueScanWithEdgesM, greedyCliqueScanM]
+  | cons e es ih =>
+    simp only [greedyCliqueScanWithEdgesM, greedyCliqueScanM, greedyCliqueStepWithFlagM_fst,
+      greedyCliqueStepWithFlagM_time, ih]
+
+/-- `greedyCliqueScanWithEdgesM` adds at most `es.length` edges to `selEdges`. -/
+theorem greedyCliqueScanWithEdgesM_snd_length_le {V W : Type} [DecidableEq V] (adj : V → V → Bool)
+    (S : List V) (selEdges es : List (WeightedEdge V W)) :
+    ⟪greedyCliqueScanWithEdgesM adj S selEdges es⟫.2.length ≤ selEdges.length + es.length := by
+  induction es generalizing S selEdges with
+  | nil => simp [greedyCliqueScanWithEdgesM]
+  | cons e es ih =>
+    simp only [greedyCliqueScanWithEdgesM, List.length_cons]
+    have h := ih (greedyCliqueStepWithFlagM adj S e.u e.v).ret.1
+      (if (greedyCliqueStepWithFlagM adj S e.u e.v).ret.2 then e :: selEdges else selEdges)
+    by_cases hf : (greedyCliqueStepWithFlagM adj S e.u e.v).ret.2 = true
+    · simp only [hf, ↓reduceIte, List.length_cons] at h ⊢
+      omega
+    · simp only [hf, Bool.false_eq_true, ↓reduceIte] at h ⊢
+      omega
+
+private theorem greedyCliqueScanWithEdgesM_sel_subset {V W : Type} [DecidableEq V]
+    (adj : V → V → Bool) (S : List V) (selEdges es : List (WeightedEdge V W)) :
+    ∀ x ∈ selEdges, x ∈ ⟪greedyCliqueScanWithEdgesM adj S selEdges es⟫.2 := by
+  induction es generalizing S selEdges with
+  | nil => exact fun _ hx ↦ hx
+  | cons e es ih =>
+    intro x hx
+    simp only [greedyCliqueScanWithEdgesM]
+    by_cases hf : (greedyCliqueStepWithFlagM adj S e.u e.v).ret.2 = true
+    · simp only [hf, ↓reduceIte]
+      exact ih _ _ x (List.mem_cons_of_mem e hx)
+    · simp only [hf, Bool.false_eq_true, ↓reduceIte]
+      exact ih _ _ x hx
+
+private theorem mem_greedyCliqueScanWithEdgesM_snd_of_cons {V W : Type} [DecidableEq V]
+    (adj : V → V → Bool) (e : WeightedEdge V W) (es : List (WeightedEdge V W)) :
+    e ∈ ⟪greedyCliqueScanWithEdgesM adj [] [] (e :: es)⟫.2 := by
+  simp only [greedyCliqueScanWithEdgesM]
+  have hflag : (greedyCliqueStepWithFlagM adj [] e.u e.v).ret.2 = true := by
+    simp [greedyCliqueStepWithFlagM]
+  simp only [hflag, ↓reduceIte]
+  exact greedyCliqueScanWithEdgesM_sel_subset adj _ (e :: []) es e List.mem_cons_self
+
+private theorem greedyCliqueScanWithEdgesM_snd_mem {V W : Type} [DecidableEq V]
+    (adj : V → V → Bool) (S : List V) (selEdges es : List (WeightedEdge V W))
+    {x : WeightedEdge V W} (hx : x ∈ ⟪greedyCliqueScanWithEdgesM adj S selEdges es⟫.2) :
+    x ∈ selEdges ∨ x ∈ es := by
+  induction es generalizing S selEdges with
+  | nil =>
+    simp only [greedyCliqueScanWithEdgesM] at hx
+    exact Or.inl hx
+  | cons e es ih =>
+    simp only [greedyCliqueScanWithEdgesM] at hx
+    have hrec := ih _ _ hx
+    by_cases hf : (greedyCliqueStepWithFlagM adj S e.u e.v).ret.2 = true
+    · simp only [hf, ↓reduceIte, List.mem_cons] at hrec
+      rcases hrec with (rfl | hx_sel) | hx_es
+      · exact Or.inr List.mem_cons_self
+      · exact Or.inl hx_sel
+      · exact Or.inr (List.mem_cons_of_mem e hx_es)
+    · simp only [hf, Bool.false_eq_true, ↓reduceIte] at hrec
+      rcases hrec with hx_sel | hx_es
+      · exact Or.inl hx_sel
+      · exact Or.inr (List.mem_cons_of_mem e hx_es)
+
+/-- Sums the weights of `selected_edges` (`main.tex:448, 670`) inside `TimeM ℕ` in
+`es.length` ticks. -/
+def sumEdgeWeightsM {V W : Type*} [Add W] [Zero W] : List (WeightedEdge V W) → TimeM ℕ W
+  | [] => ⟨0, 0⟩
+  | e :: es =>
+      let rest := sumEdgeWeightsM es
+      ⟨e.weight + rest.ret, 1 + rest.time⟩
+
+/-- Exact time cost of `sumEdgeWeightsM`: `es.length` ticks. -/
+theorem sumEdgeWeightsM_time {V W : Type*} [Add W] [Zero W] (es : List (WeightedEdge V W)) :
+    (sumEdgeWeightsM es).time = es.length := by
+  induction es with
+  | nil => simp [sumEdgeWeightsM]
+  | cons e es ih =>
+    simp only [sumEdgeWeightsM, List.length_cons, ih]
+    omega
+
+private theorem sumEdgeWeightsM_ge_mem {V : Type*} (es : List (WeightedEdge V ℕ))
+    {e : WeightedEdge V ℕ} (he : e ∈ es) :
+    e.weight ≤ ⟪sumEdgeWeightsM es⟫ := by
+  induction es with
+  | nil => simp at he
+  | cons x xs ih =>
+    simp only [List.mem_cons] at he
+    simp only [sumEdgeWeightsM]
+    rcases he with rfl | hxs
+    · omega
+    · have := ih hxs
+      omega
+
+private theorem sumEdgeWeightsM_le_const {V : Type*} (es : List (WeightedEdge V ℕ)) (C : ℕ)
+    (hC : ∀ e ∈ es, e.weight ≤ C) :
+    ⟪sumEdgeWeightsM es⟫ ≤ es.length * C := by
+  induction es with
+  | nil => simp [sumEdgeWeightsM]
+  | cons x xs ih =>
+    have hx := hC x List.mem_cons_self
+    have hxs := ih fun e he ↦ hC e (List.mem_cons_of_mem x he)
+    simp only [sumEdgeWeightsM, List.length_cons]
+    rw [Nat.succ_mul]
+    omega
+
 /-- **Repaired per-component Algorithm 4 (`main.tex:391-452`)** using
-`Cslib.Algorithms.Lean.TimeM.mergeSort`:
-- If `compEdges = []`, returns `compVerts.take 1` (handling isolated vertices in `1` tick).
-- Otherwise sorts `compEdges` in descending weight order via `mergeSort`, runs `greedyCliqueScanM`,
-  and charges `compEdges.length` ticks to sum the clique's edge weights (`main.tex:448, 670`). -/
-def greedyCliqueComponentM {V W : Type} [LinearOrder V] [LinearOrder W]
+`Cslib.Algorithms.Lean.TimeM.mergeSort` and `sumEdgeWeightsM`:
+- If `compEdges = []`, returns `(compVerts.take 1, 0)` (handling isolated vertices in `1` tick).
+- Otherwise sorts `compEdges` in descending weight order via `mergeSort`, runs
+  `greedyCliqueScanWithEdgesM`, and executes `sumEdgeWeightsM` over `selected_edges` inside
+  `TimeM ℕ` (`main.tex:448, 670`). -/
+def greedyCliqueComponentM {V W : Type} [LinearOrder V] [LinearOrder W] [Add W] [Zero W]
     (adj : V → V → Bool) (compVerts : List V) (compEdges : List (WeightedEdge V W)) :
-    TimeM ℕ (List V) :=
+    TimeM ℕ (List V × W) :=
   if compEdges.isEmpty then
-    ⟨compVerts.take 1, 1⟩
+    ⟨(compVerts.take 1, 0), 1⟩
   else
     let sorted := TimeM.mergeSort compEdges
-    let scan := greedyCliqueScanM adj [] sorted.ret
-    ⟨scan.ret, sorted.time + scan.time + compEdges.length⟩
+    let scan := greedyCliqueScanWithEdgesM adj [] [] sorted.ret
+    let wRes := sumEdgeWeightsM scan.ret.2
+    ⟨(scan.ret.1, wRes.ret), sorted.time + scan.time + wRes.time⟩
 
 /-- **Correctness of repaired per-component Algorithm 4**:
 on any connected component `c` of `G`, `greedyCliqueComponentM` returns a genuine **maximal
 clique** of `G` (`Maximal G.IsClique`). -/
 theorem greedyCliqueComponentM_isMaximalClique {V W : Type} [LinearOrder V] [LinearOrder W]
+    [Add W] [Zero W]
     {G : SimpleGraph V} {adj : V → V → Bool} (hadj : ∀ a b, adj a b = true ↔ G.Adj a b)
     (c : G.ConnectedComponent)
     (compVerts : List V) (compEdges : List (WeightedEdge V W))
@@ -592,7 +747,7 @@ theorem greedyCliqueComponentM_isMaximalClique {V W : Type} [LinearOrder V] [Lin
     (hE_valid : ∀ e ∈ compEdges, G.Adj e.u e.v ∧ e.u ∈ c.supp ∧ e.v ∈ c.supp)
     (hE_complete : ∀ u ∈ c.supp, ∀ v ∈ c.supp, G.Adj u v →
       ∃ e ∈ compEdges, (e.u = u ∧ e.v = v) ∨ (e.u = v ∧ e.v = u)) :
-    Maximal G.IsClique (⟪greedyCliqueComponentM adj compVerts compEdges⟫.toFinset : Set V) := by
+    Maximal G.IsClique (⟪greedyCliqueComponentM adj compVerts compEdges⟫.1.toFinset : Set V) := by
   unfold greedyCliqueComponentM
   by_cases hemp : compEdges.isEmpty = true
   · simp only [hemp, ↓reduceIte]
@@ -620,6 +775,7 @@ theorem greedyCliqueComponentM_isMaximalClique {V W : Type} [LinearOrder V] [Lin
       simp at he
   · rw [ite_eq_right (fun hc ↦ absurd hc hemp)]
     dsimp only
+    rw [greedyCliqueScanWithEdgesM_fst]
     have hE_ne : compEdges ≠ [] := fun h ↦ hemp (by simp [h])
     have hperm := TimeM.mergeSort_perm compEdges
     have hsort_ne : ⟪TimeM.mergeSort compEdges⟫ ≠ [] := fun h ↦
@@ -664,6 +820,7 @@ theorem greedyCliqueComponentM_isMaximalClique {V W : Type} [LinearOrder V] [Lin
 /-- Time bound for `greedyCliqueComponentM` on a finite component `c`:
 `≤ 1 + |E_c| * Nat.clog 2 |E_c| + (4 * |V_c| + 2) * |E_c|`. -/
 theorem greedyCliqueComponentM_time_le {V W : Type} [LinearOrder V] [LinearOrder W]
+    [Add W] [Zero W]
     {G : SimpleGraph V} {adj : V → V → Bool} (hadj : ∀ a b, adj a b = true ↔ G.Adj a b)
     (c : G.ConnectedComponent) (hCfin : c.supp.Finite)
     (compVerts : List V) (compEdges : List (WeightedEdge V W))
@@ -685,109 +842,18 @@ theorem greedyCliqueComponentM_time_le {V W : Type} [LinearOrder V] [LinearOrder
       fun e he ↦ hE_valid e (hperm.mem_iff.1 he)
     have hscan_t := greedyCliqueScanM_time_le hadj hCfin (le_rfl : c.supp.ncard ≤ c.supp.ncard) []
       ⟪TimeM.mergeSort compEdges⟫ (by simp) List.nodup_nil (fun _ h ↦ by simp at h) hsort_valid
+    rw [← greedyCliqueScanWithEdgesM_time adj [] [] ⟪TimeM.mergeSort compEdges⟫] at hscan_t
     rw [hsort_len] at hscan_t
+    have hw_t : (sumEdgeWeightsM ⟪greedyCliqueScanWithEdgesM adj [] []
+        ⟪TimeM.mergeSort compEdges⟫⟫.2).time ≤ compEdges.length := by
+      rw [sumEdgeWeightsM_time]
+      have hlen := greedyCliqueScanWithEdgesM_snd_length_le adj [] [] ⟪TimeM.mergeSort compEdges⟫
+      rw [List.length_nil, zero_add, hsort_len] at hlen
+      exact hlen
     have hlin : (4 * c.supp.ncard + 1) * compEdges.length + compEdges.length =
         (4 * c.supp.ncard + 2) * compEdges.length := by ring
     omega
 
-/-- Auxiliary loop over connected components for `selectionProcessM`. -/
-def selectionProcessGo {V W : Type} [LinearOrder V] [LinearOrder W]
-    (G : SimpleGraph V) (adj : V → V → Bool)
-    (compVerts : G.ConnectedComponent → List V)
-    (compEdges : G.ConnectedComponent → List (WeightedEdge V W))
-    (cliqueWeight : List V → W) :
-    List G.ConnectedComponent → Option (List V × W) → TimeM ℕ (Option (List V × W))
-  | [], best => ⟨best, 0⟩
-  | c :: cs, best =>
-      let res := greedyCliqueComponentM adj (compVerts c) (compEdges c)
-      let w := cliqueWeight res.ret
-      let best' := match best with
-        | none => some (res.ret, w)
-        | some (bS, bW) => if bW < w then some (res.ret, w) else some (bS, bW)
-      let rest := selectionProcessGo G adj compVerts compEdges cliqueWeight cs best'
-      ⟨rest.ret, res.time + rest.time⟩
-
-/-- **Full Repaired Algorithm 4 (`alg:selection_process`, `main.tex:378-455`)** across all
-connected components:
-1. Decomposes `G` into connected components via BFS (`|V| + |E|` ticks, `main.tex:668`).
-2. Runs `greedyCliqueComponentM` on every connected component.
-3. Selects the highest-weight maximal clique across components (initializing with `Option` so
-   weight-`0` cliques are never discarded). -/
-def selectionProcessM {V W : Type} [LinearOrder V] [LinearOrder W]
-    (G : SimpleGraph V) (adj : V → V → Bool)
-    (compVerts : G.ConnectedComponent → List V)
-    (compEdges : G.ConnectedComponent → List (WeightedEdge V W))
-    (cliqueWeight : List V → W)
-    (comps : List G.ConnectedComponent) (numVerts numEdges : ℕ) :
-    TimeM ℕ (Option (List V)) :=
-  let ans := selectionProcessGo G adj compVerts compEdges cliqueWeight comps none
-  ⟨ans.ret.map Prod.fst, numVerts + numEdges + ans.time⟩
-
-private theorem selectionProcessGo_ret {V W : Type} [LinearOrder V] [LinearOrder W]
-    (G : SimpleGraph V) (adj : V → V → Bool)
-    (compVerts : G.ConnectedComponent → List V)
-    (compEdges : G.ConnectedComponent → List (WeightedEdge V W))
-    (cliqueWeight : List V → W)
-    (comps : List G.ConnectedComponent) (best : Option (List V × W))
-    {P : List V → Prop}
-    (hbest : ∀ p, best = some p → P p.1)
-    (hcomps : ∀ c ∈ comps, P ⟪greedyCliqueComponentM adj (compVerts c) (compEdges c)⟫) :
-    (∀ p, (selectionProcessGo G adj compVerts compEdges cliqueWeight comps best).ret = some p →
-      P p.1) ∧
-    ((best.isSome ∨ comps ≠ []) →
-      (selectionProcessGo G adj compVerts compEdges cliqueWeight comps best).ret.isSome) := by
-  induction comps generalizing best with
-  | nil =>
-    refine ⟨hbest, fun h ↦ ?_⟩
-    rcases h with hb | hc
-    · exact hb
-    · exact absurd rfl hc
-  | cons c cs ih =>
-    simp only [selectionProcessGo]
-    cases best with
-    | none =>
-      have hih := ih (some (⟪greedyCliqueComponentM adj (compVerts c) (compEdges c)⟫,
-          cliqueWeight ⟪greedyCliqueComponentM adj (compVerts c) (compEdges c)⟫))
-        (fun p hp ↦ by
-          simp only [Option.some.injEq] at hp
-          subst hp
-          exact hcomps c List.mem_cons_self)
-        (fun c' hc' ↦ hcomps c' (List.mem_cons_of_mem c hc'))
-      exact ⟨hih.1, fun _ ↦ hih.2 (Or.inl rfl)⟩
-    | some b =>
-      rcases b with ⟨bS, bW⟩
-      dsimp only
-      split_ifs
-      · have hih := ih (some (⟪greedyCliqueComponentM adj (compVerts c) (compEdges c)⟫,
-            cliqueWeight ⟪greedyCliqueComponentM adj (compVerts c) (compEdges c)⟫))
-          (fun p hp ↦ by
-            simp only [Option.some.injEq] at hp
-            subst hp
-            exact hcomps c List.mem_cons_self)
-          (fun c' hc' ↦ hcomps c' (List.mem_cons_of_mem c hc'))
-        exact ⟨hih.1, fun _ ↦ hih.2 (Or.inl rfl)⟩
-      · have hih := ih (some (bS, bW))
-          (fun p hp ↦ by
-            simp only [Option.some.injEq] at hp
-            subst hp
-            exact hbest (bS, bW) rfl)
-          (fun c' hc' ↦ hcomps c' (List.mem_cons_of_mem c hc'))
-        exact ⟨hih.1, fun _ ↦ hih.2 (Or.inl rfl)⟩
-
-private theorem selectionProcessGo_time {V W : Type} [LinearOrder V] [LinearOrder W]
-    (G : SimpleGraph V) (adj : V → V → Bool)
-    (compVerts : G.ConnectedComponent → List V)
-    (compEdges : G.ConnectedComponent → List (WeightedEdge V W))
-    (cliqueWeight : List V → W)
-    (comps : List G.ConnectedComponent) (best : Option (List V × W)) :
-    (selectionProcessGo G adj compVerts compEdges cliqueWeight comps best).time =
-      (comps.map fun c ↦ (greedyCliqueComponentM adj (compVerts c) (compEdges c)).time).sum := by
-  induction comps generalizing best with
-  | nil => simp [selectionProcessGo]
-  | cons c cs ih =>
-    simp only [selectionProcessGo, List.map_cons, List.sum_cons, ih]
-
-/-- Helper: for a duplicate-free list `l`, `(l.map f).sum = ∑ x ∈ l.toFinset, f x`. -/
 private theorem list_sum_map_eq_finset_sum {α : Type*} [DecidableEq α] (f : α → ℕ)
     {l : List α} (hl : l.Nodup) :
     (l.map f).sum = ∑ x ∈ l.toFinset, f x := by
@@ -798,31 +864,139 @@ private theorem list_sum_map_eq_finset_sum {α : Type*} [DecidableEq α] (f : α
     simp only [List.map_cons, List.sum_cons, List.toFinset_cons,
       Finset.sum_insert (List.mem_toFinset.not.2 hl.1), ih hl.2]
 
+
+/-- Auxiliary loop over BFS-extracted connected components for `selectionProcessM`. -/
+def selectionProcessGo {V W : Type} [LinearOrder V] [LinearOrder W] [Add W] [Zero W]
+    (adj : V → V → Bool) :
+    List (BFSComponent V W) → Option (List V × W) → TimeM ℕ (Option (List V × W))
+  | [], best => ⟨best, 0⟩
+  | cp :: cps, best =>
+      let res := greedyCliqueComponentM adj cp.verts cp.edges
+      let clique := res.ret.1
+      let w := res.ret.2
+      let best' := match best with
+        | none => some (clique, w)
+        | some (bS, bW) => if bW < w then some (clique, w) else some (bS, bW)
+      let rest := selectionProcessGo adj cps best'
+      ⟨rest.ret, 1 + res.time + rest.time⟩
+
+/-- **Full Repaired Algorithm 4 (`alg:selection_process`, `main.tex:378-455`)** executing every
+step inside `TimeM ℕ`:
+1. Decomposes `G` into connected components via genuine BFS (`bfsComponentsM`, `main.tex:388, 668`).
+2. Runs `greedyCliqueComponentM` on every connected component (sorting with `TimeM.mergeSort`,
+   greedy scan, and summing `selected_edges` weights via `sumEdgeWeightsM`,
+   `main.tex:391-448, 670`).
+3. Selects the highest-weight maximal clique across components (initializing with `Option` so
+   weight-`0` cliques are never discarded). -/
+def selectionProcessM {V W : Type} [LinearOrder V] [LinearOrder W] [Add W] [Zero W]
+    (adj : V → V → Bool) (incEdges : V → List (WeightedEdge V W))
+    (idx : V → ℕ) (n : ℕ) (verts : List V) :
+    TimeM ℕ (Option (List V)) :=
+  let bfsRes := bfsComponentsM incEdges idx n verts
+  let ans := selectionProcessGo adj bfsRes.ret none
+  ⟨ans.ret.map Prod.fst, bfsRes.time + ans.time⟩
+
+private theorem selectionProcessGo_ret {V W : Type} [LinearOrder V] [LinearOrder W] [Add W] [Zero W]
+    (adj : V → V → Bool) (cps : List (BFSComponent V W)) (best : Option (List V × W))
+    {P : List V → Prop} (hbest : ∀ p, best = some p → P p.1)
+    (hcomps : ∀ cp ∈ cps, P ⟪greedyCliqueComponentM adj cp.verts cp.edges⟫.1) :
+    (∀ p, (selectionProcessGo adj cps best).ret = some p → P p.1) ∧
+    ((best.isSome ∨ cps ≠ []) → (selectionProcessGo adj cps best).ret.isSome) := by
+  induction cps generalizing best with
+  | nil => exact ⟨hbest, fun h ↦ h.elim (·) (absurd rfl)⟩
+  | cons cp cps ih =>
+    have hct := fun c hc ↦ hcomps c (List.mem_cons_of_mem cp hc)
+    have hc0 := hcomps cp List.mem_cons_self
+    simp only [selectionProcessGo]
+    cases best with
+    | none =>
+      exact ⟨(ih _ (fun p hp ↦ by cases hp; exact hc0) hct).1,
+        fun _ ↦ (ih _ (fun p hp ↦ by cases hp; exact hc0) hct).2 (Or.inl rfl)⟩
+    | some b =>
+      rcases b with ⟨bS, bW⟩; dsimp only; split_ifs
+      · exact ⟨(ih _ (fun p hp ↦ by cases hp; exact hc0) hct).1,
+          fun _ ↦ (ih _ (fun p hp ↦ by cases hp; exact hc0) hct).2 (Or.inl rfl)⟩
+      · exact ⟨(ih _ (fun p hp ↦ by cases hp; exact hbest _ rfl) hct).1,
+          fun _ ↦ (ih _ (fun p hp ↦ by cases hp; exact hbest _ rfl) hct).2 (Or.inl rfl)⟩
+
+private theorem selectionProcessGo_time {V W : Type} [LinearOrder V] [LinearOrder W]
+    [Add W] [Zero W] (adj : V → V → Bool)
+    (cps : List (BFSComponent V W)) (best : Option (List V × W)) :
+    (selectionProcessGo adj cps best).time =
+      cps.length + (cps.map fun cp ↦ (greedyCliqueComponentM adj cp.verts cp.edges).time).sum := by
+  induction cps generalizing best with
+  | nil => simp [selectionProcessGo]
+  | cons cp cps ih =>
+    simp only [selectionProcessGo, List.length_cons, List.map_cons, List.sum_cons, ih]
+    omega
+
+private theorem bfsComponent_edges_valid_complete {V W : Type*} [LinearOrder V]
+    {G : SimpleGraph V} {incEdges : V → List (WeightedEdge V W)}
+    (hinc_valid : ∀ u, ∀ e ∈ incEdges u, e.u = u ∧ G.Adj u e.v)
+    (hinc_complete : ∀ u v, G.Adj u v → ∃ e ∈ incEdges u, e.v = v)
+    (c : G.ConnectedComponent) (edges : List (WeightedEdge V W))
+    (hedges : ∀ e, e ∈ edges ↔ e.u ∈ c.supp ∧ e ∈ incEdges e.u ∧ e.u < e.v) :
+    (∀ e ∈ edges, G.Adj e.u e.v ∧ e.u ∈ c.supp ∧ e.v ∈ c.supp) ∧
+      (∀ u ∈ c.supp, ∀ v ∈ c.supp, G.Adj u v →
+        ∃ e ∈ edges, (e.u = u ∧ e.v = v) ∨ (e.u = v ∧ e.v = u)) := by
+  refine ⟨fun e he ↦ ?_, fun u hu v hv huv ↦ ?_⟩
+  · have hm := (hedges e).1 he
+    have hadj_e := (hinc_valid e.u e hm.2.1).2
+    have hu_c : e.u ∈ c := hm.1
+    have hv_c : e.v ∈ c.supp := by
+      change G.connectedComponentMk e.v = c
+      rw [← hu_c]; exact (SimpleGraph.ConnectedComponent.sound hadj_e.reachable).symm
+    exact ⟨hadj_e, hm.1, hv_c⟩
+  · rcases lt_or_gt_of_ne huv.ne with hlt | hlt
+    · obtain ⟨e, he, hve⟩ := hinc_complete u v huv
+      have heu := (hinc_valid u e he).1
+      exact ⟨e, (hedges e).2 ⟨heu ▸ hu, heu ▸ he, heu ▸ hve ▸ hlt⟩, Or.inl ⟨heu, hve⟩⟩
+    · obtain ⟨e, he, hve⟩ := hinc_complete v u huv.symm
+      have heu := (hinc_valid v e he).1
+      exact ⟨e, (hedges e).2 ⟨heu ▸ hv, heu ▸ he, heu ▸ hve ▸ hlt⟩, Or.inr ⟨heu, hve⟩⟩
+
 /-- **Lemma 5 Correctness (`thm:selection_process`, `main.tex:459-462`)**:
-On any graph `G` with nonempty component list `comps`, repaired Algorithm 4 returns `some S`
-where `S` is a genuine **maximal clique** in `G` (`Maximal G.IsClique`). -/
+On any nonempty graph `G`, repaired Algorithm 4 (executing BFS + per-component greedy cliques +
+edge-weight summation) returns `some S` where `S` is a genuine **maximal clique** in `G`
+(`Maximal G.IsClique`). -/
 theorem selectionProcessM_isMaximalClique {V W : Type} [LinearOrder V] [LinearOrder W]
+    [Add W] [Zero W]
     {G : SimpleGraph V} {adj : V → V → Bool} (hadj : ∀ a b, adj a b = true ↔ G.Adj a b)
-    (compVerts : G.ConnectedComponent → List V)
-    (compEdges : G.ConnectedComponent → List (WeightedEdge V W))
-    (cliqueWeight : List V → W) (comps : List G.ConnectedComponent) (numVerts numEdges : ℕ)
-    (hcomps_ne : comps ≠ [])
-    (hV_ne : ∀ c ∈ comps, compVerts c ≠ [])
-    (hV_mem : ∀ c ∈ comps, ∀ v ∈ compVerts c, v ∈ c.supp)
-    (hE_valid : ∀ c ∈ comps, ∀ e ∈ compEdges c, G.Adj e.u e.v ∧ e.u ∈ c.supp ∧ e.v ∈ c.supp)
-    (hE_complete : ∀ c ∈ comps, ∀ u ∈ c.supp, ∀ v ∈ c.supp, G.Adj u v →
-      ∃ e ∈ compEdges c, (e.u = u ∧ e.v = v) ∨ (e.u = v ∧ e.v = u)) :
-    ∃ S, ⟪selectionProcessM G adj compVerts compEdges cliqueWeight comps numVerts numEdges⟫ =
-      some S ∧ Maximal G.IsClique (S.toFinset : Set V) := by
+    (incEdges : V → List (WeightedEdge V W))
+    (idx : V → ℕ) (n : ℕ) (verts : List V)
+    (hverts_ne : verts ≠ [])
+    (hverts_univ : ∀ v : V, v ∈ verts)
+    (hidx_lt : ∀ v, idx v < n)
+    (hidx_inj : ∀ a b, idx a = idx b → a = b)
+    (hinc_valid : ∀ u, ∀ e ∈ incEdges u, e.u = u ∧ G.Adj u e.v)
+    (hinc_nodup : ∀ u, ((incEdges u).map WeightedEdge.v).Nodup)
+    (hinc_complete : ∀ u v, G.Adj u v → ∃ e ∈ incEdges u, e.v = v) :
+    ∃ S, ⟪selectionProcessM adj incEdges idx n verts⟫ = some S ∧
+      Maximal G.IsClique (S.toFinset : Set V) := by
   unfold selectionProcessM
   dsimp only
-  have hgo := selectionProcessGo_ret G adj compVerts compEdges cliqueWeight comps none
+  have hbfs := bfsComponentsM_spec (W := W) (G := G) (incEdges := incEdges) verts
+    hverts_univ hidx_lt hidx_inj hinc_valid hinc_nodup hinc_complete
+  set bfsList := ⟪bfsComponentsM incEdges idx n verts⟫
+  have hbfs_ne : bfsList ≠ [] := by
+    cases verts with
+    | nil => exact absurd rfl hverts_ne
+    | cons v0 vs =>
+      obtain ⟨cp, hcp, _⟩ := hbfs.2.1 v0
+      intro hnil; rw [hnil] at hcp; simp at hcp
+  have hcomp_max : ∀ cp ∈ bfsList,
+      Maximal G.IsClique (⟪greedyCliqueComponentM adj cp.verts cp.edges⟫.1.toFinset : Set V) := by
+    intro cp hcp
+    have hs := hbfs.2.2 cp hcp
+    let c := G.connectedComponentMk cp.seed
+    have hvc := bfsComponent_edges_valid_complete hinc_valid hinc_complete c cp.edges hs.2.2.2.2
+    exact greedyCliqueComponentM_isMaximalClique hadj c cp.verts cp.edges hs.1
+      (fun v hv ↦ (hs.2.2.1 v).1 hv) hvc.1 hvc.2
+  have hgo := selectionProcessGo_ret adj bfsList none
     (P := fun S ↦ Maximal G.IsClique (S.toFinset : Set V))
-    (fun _ h ↦ by simp at h)
-    (fun c hc ↦ greedyCliqueComponentM_isMaximalClique hadj c (compVerts c) (compEdges c)
-      (hV_ne c hc) (hV_mem c hc) (hE_valid c hc) (hE_complete c hc))
-  have hsome := hgo.2 (Or.inr hcomps_ne)
-  cases hres : (selectionProcessGo G adj compVerts compEdges cliqueWeight comps none).ret with
+    (fun _ h ↦ by simp at h) hcomp_max
+  have hsome := hgo.2 (Or.inr hbfs_ne)
+  cases hres : (selectionProcessGo adj bfsList none).ret with
   | none => simp [hres] at hsome
   | some p => exact ⟨p.1, by simp, hgo.1 p hres⟩
 
@@ -832,66 +1006,77 @@ hardware schedule** (pairwise distinct circuits, pairwise `b`-non-overlapping la
 further compatible `(circuit, layout)` can be added). -/
 theorem compatibilityGraph_selectionProcessM_isMaximalSchedule {V C L W : Type}
     {inst : SchedulingInstance V C L} [LinearOrder C] [LinearOrder L] [LinearOrder W]
+    [Add W] [Zero W]
     {adj : CompatVertex inst → CompatVertex inst → Bool}
     (hadj : ∀ a b, adj a b = true ↔ (compatibilityGraph inst).Adj a b)
-    (compVerts : (compatibilityGraph inst).ConnectedComponent → List (CompatVertex inst))
-    (compEdges : (compatibilityGraph inst).ConnectedComponent →
-      List (WeightedEdge (CompatVertex inst) W))
-    (cliqueWeight : List (CompatVertex inst) → W)
-    (comps : List (compatibilityGraph inst).ConnectedComponent) (numVerts numEdges : ℕ)
-    (hcomps_ne : comps ≠ [])
-    (hV_ne : ∀ c ∈ comps, compVerts c ≠ [])
-    (hV_mem : ∀ c ∈ comps, ∀ v ∈ compVerts c, v ∈ c.supp)
-    (hE_valid : ∀ c ∈ comps, ∀ e ∈ compEdges c,
-      (compatibilityGraph inst).Adj e.u e.v ∧ e.u ∈ c.supp ∧ e.v ∈ c.supp)
-    (hE_complete : ∀ c ∈ comps, ∀ u ∈ c.supp, ∀ v ∈ c.supp, (compatibilityGraph inst).Adj u v →
-      ∃ e ∈ compEdges c, (e.u = u ∧ e.v = v) ∨ (e.u = v ∧ e.v = u)) :
-    ∃ S, ⟪selectionProcessM (compatibilityGraph inst) adj compVerts compEdges cliqueWeight
-        comps numVerts numEdges⟫ = some S ∧
+    (incEdges : CompatVertex inst → List (WeightedEdge (CompatVertex inst) W))
+    (idx : CompatVertex inst → ℕ) (n : ℕ) (verts : List (CompatVertex inst))
+    (hverts_ne : verts ≠ [])
+    (hverts_univ : ∀ v : CompatVertex inst, v ∈ verts)
+    (hidx_lt : ∀ v, idx v < n)
+    (hidx_inj : ∀ a b, idx a = idx b → a = b)
+    (hinc_valid : ∀ u, ∀ e ∈ incEdges u, e.u = u ∧ (compatibilityGraph inst).Adj u e.v)
+    (hinc_nodup : ∀ u, ((incEdges u).map WeightedEdge.v).Nodup)
+    (hinc_complete : ∀ u v, (compatibilityGraph inst).Adj u v → ∃ e ∈ incEdges u, e.v = v) :
+    ∃ S, ⟪selectionProcessM adj incEdges idx n verts⟫ = some S ∧
       Maximal (IsValidParallelSchedule inst) (S.toFinset : Set (CompatVertex inst)) := by
   have heq : IsValidParallelSchedule inst = (compatibilityGraph inst).IsClique :=
     funext fun S ↦ propext (isValidParallelSchedule_iff_isClique inst S)
   rw [heq]
-  exact selectionProcessM_isMaximalClique hadj compVerts compEdges cliqueWeight comps numVerts
-    numEdges hcomps_ne hV_ne hV_mem hE_valid hE_complete
+  exact selectionProcessM_isMaximalClique hadj incEdges idx n verts hverts_ne hverts_univ
+    hidx_lt hidx_inj hinc_valid hinc_nodup hinc_complete
 
 /-- **Lemma 5 Complexity (`thm:selection_process`, `main.tex:459-462, 665-675`)**:
-Using Mathlib's connected-component vertex and edge partitions together with Appendix E Lemma
-`app:lemma_a` (`sum_mul_clog_le_sum_mul_clog_sum`) and Repaired Lemma `app:lemma_b`
-(`sum_mul_le_mul_sum_nat`), repaired Algorithm 4 runs in time at most
-`2 * |V| + 3 * |E| + 4 * |V| * |E| + |E| * Nat.clog 2 |E|`. -/
+Using genuine BFS (`≤ 2 * |V| + 2 * |E|`), Mathlib's connected-component vertex and edge
+partitions, Appendix E Lemma `app:lemma_a` (`sum_mul_clog_le_sum_mul_clog_sum`), and Repaired
+Lemma `app:lemma_b` (`sum_mul_le_mul_sum_nat`), repaired Algorithm 4 runs in time at most
+`4 * |V| + 4 * |E| + 4 * |V| * |E| + |E| * Nat.clog 2 |E|`. -/
 theorem selectionProcessM_time_le {V W : Type} [Finite V] [LinearOrder V] [LinearOrder W]
+    [Add W] [Zero W]
     {G : SimpleGraph V} {adj : V → V → Bool} (hadj : ∀ a b, adj a b = true ↔ G.Adj a b)
-    (compVerts : G.ConnectedComponent → List V)
-    (compEdges : G.ConnectedComponent → List (WeightedEdge V W))
-    (cliqueWeight : List V → W) (comps : List G.ConnectedComponent)
-    (hcomps_nodup : comps.Nodup)
-    (hE_valid : ∀ c ∈ comps, ∀ e ∈ compEdges c, G.Adj e.u e.v ∧ e.u ∈ c.supp ∧ e.v ∈ c.supp)
-    (hE_len : ∀ c ∈ comps, (compEdges c).length = c.toSimpleGraph.edgeSet.ncard) :
-    (selectionProcessM G adj compVerts compEdges cliqueWeight comps
-      (Nat.card V) G.edgeSet.ncard).time ≤
-      2 * Nat.card V + 3 * G.edgeSet.ncard + 4 * Nat.card V * G.edgeSet.ncard +
+    (incEdges : V → List (WeightedEdge V W))
+    (idx : V → ℕ) (n : ℕ) (verts : List V)
+    (hverts_nodup : verts.Nodup)
+    (hverts_univ : ∀ v : V, v ∈ verts)
+    (hidx_lt : ∀ v, idx v < n)
+    (hidx_inj : ∀ a b, idx a = idx b → a = b)
+    (hinc_valid : ∀ u, ∀ e ∈ incEdges u, e.u = u ∧ G.Adj u e.v)
+    (hinc_nodup : ∀ u, ((incEdges u).map WeightedEdge.v).Nodup)
+    (hinc_complete : ∀ u v, G.Adj u v → ∃ e ∈ incEdges u, e.v = v) :
+    (selectionProcessM adj incEdges idx n verts).time ≤
+      4 * Nat.card V + 4 * G.edgeSet.ncard + 4 * Nat.card V * G.edgeSet.ncard +
         G.edgeSet.ncard * Nat.clog 2 G.edgeSet.ncard := by
   classical
   have : Fintype V := Fintype.ofFinite V
   have : Finite G.ConnectedComponent := Finite.of_surjective G.connectedComponentMk Quot.exists_rep
   have : Fintype G.ConnectedComponent := Fintype.ofFinite _
-  unfold selectionProcessM
-  dsimp only
-  rw [selectionProcessGo_time]
-  let S : Finset G.ConnectedComponent := comps.toFinset
-  have hsum_eq :
-      (comps.map fun c ↦ (greedyCliqueComponentM adj (compVerts c) (compEdges c)).time).sum =
-      ∑ c ∈ S, (greedyCliqueComponentM adj (compVerts c) (compEdges c)).time :=
-    list_sum_map_eq_finset_sum _ hcomps_nodup
-  rw [hsum_eq]
-  have hcomp_bound : ∀ c ∈ S, (greedyCliqueComponentM adj (compVerts c) (compEdges c)).time ≤
-      1 + c.toSimpleGraph.edgeSet.ncard * Nat.clog 2 c.toSimpleGraph.edgeSet.ncard +
-        (4 * c.supp.ncard + 2) * c.toSimpleGraph.edgeSet.ncard := fun c hc ↦ by
-    have hc' : c ∈ comps := List.mem_toFinset.1 hc
-    have h := greedyCliqueComponentM_time_le hadj c (Set.toFinite c.supp)
-      (compVerts c) (compEdges c) (hE_valid c hc')
-    rwa [hE_len c hc'] at h
+  have hbfs_t := bfsComponentsM_time_le (G := G) verts hverts_nodup hverts_univ hidx_lt hidx_inj
+    hinc_valid hinc_nodup hinc_complete
+  have hspec := bfsComponentsM_spec (W := W) (G := G) (incEdges := incEdges) verts
+    hverts_univ hidx_lt hidx_inj hinc_valid hinc_nodup hinc_complete
+  set cps := ⟪bfsComponentsM incEdges idx n verts⟫
+  have hcps_nodup : (cps.map fun cp ↦ G.connectedComponentMk cp.seed).Nodup := hspec.1
+  have hcps_spec : ∀ cp ∈ cps,
+      let c := G.connectedComponentMk cp.seed
+      cp.verts ≠ [] ∧ cp.verts.Nodup ∧ (∀ v, v ∈ cp.verts ↔ v ∈ c.supp) ∧
+        cp.edges.Nodup ∧ (∀ e, e ∈ cp.edges ↔ e.u ∈ c.supp ∧ e ∈ incEdges e.u ∧ e.u < e.v) :=
+    hspec.2.2
+  have hcomp_bound : ∀ cp ∈ cps, (greedyCliqueComponentM adj cp.verts cp.edges).time ≤
+      1 + (G.connectedComponentMk cp.seed).toSimpleGraph.edgeSet.ncard *
+        Nat.clog 2 (G.connectedComponentMk cp.seed).toSimpleGraph.edgeSet.ncard +
+        (4 * (G.connectedComponentMk cp.seed).supp.ncard + 2) *
+          (G.connectedComponentMk cp.seed).toSimpleGraph.edgeSet.ncard := by
+    intro cp hcp
+    have hs := hcps_spec cp hcp
+    let c := G.connectedComponentMk cp.seed
+    have hvc := bfsComponent_edges_valid_complete hinc_valid hinc_complete c cp.edges hs.2.2.2.2
+    have hgt := greedyCliqueComponentM_time_le hadj c (Set.toFinite c.supp) cp.verts cp.edges
+      hvc.1
+    have hlen : cp.edges.length = c.toSimpleGraph.edgeSet.ncard :=
+      bfsComponent_edges_length hinc_valid hinc_nodup hinc_complete c cp.edges
+        hs.2.2.2.1 hs.2.2.2.2
+    rwa [hlen] at hgt
+  let S : Finset G.ConnectedComponent := (cps.map fun cp ↦ G.connectedComponentMk cp.seed).toFinset
   have hsumV : ∑ c : G.ConnectedComponent, c.supp.ncard = Nat.card V :=
     SimpleGraph.sum_connectedComponent_ncard_supp G
   have hsumE : ∑ c : G.ConnectedComponent, c.toSimpleGraph.edgeSet.ncard = G.edgeSet.ncard :=
@@ -905,7 +1090,24 @@ theorem selectionProcessM_time_le {V W : Type} [Finite V] [LinearOrder V] [Linea
       _ ≤ ∑ c : G.ConnectedComponent, c.supp.ncard :=
             Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _
       _ = Nat.card V := hsumV
-  -- Apply Appendix E Lemma `app:lemma_a` and repaired Lemma `app:lemma_b`.
+  have hcps_len : cps.length ≤ Nat.card V := by
+    have hlen : cps.length = (cps.map fun cp ↦ G.connectedComponentMk cp.seed).length := by simp
+    rw [hlen, ← List.toFinset_card_of_nodup hcps_nodup]
+    exact h1_le_V
+  have hbound_sum :
+      (cps.map fun cp ↦ (greedyCliqueComponentM adj cp.verts cp.edges).time).sum ≤
+      ((cps.map fun cp ↦ G.connectedComponentMk cp.seed).map fun c ↦
+        1 + c.toSimpleGraph.edgeSet.ncard * Nat.clog 2 c.toSimpleGraph.edgeSet.ncard +
+          (4 * c.supp.ncard + 2) * c.toSimpleGraph.edgeSet.ncard).sum := by
+    rw [List.map_map]
+    exact List.sum_le_sum fun cp hcp ↦ hcomp_bound cp hcp
+  have hfin_sum :
+      ((cps.map fun cp ↦ G.connectedComponentMk cp.seed).map fun c ↦
+        1 + c.toSimpleGraph.edgeSet.ncard * Nat.clog 2 c.toSimpleGraph.edgeSet.ncard +
+          (4 * c.supp.ncard + 2) * c.toSimpleGraph.edgeSet.ncard).sum =
+      ∑ c ∈ S, (1 + c.toSimpleGraph.edgeSet.ncard * Nat.clog 2 c.toSimpleGraph.edgeSet.ncard +
+          (4 * c.supp.ncard + 2) * c.toSimpleGraph.edgeSet.ncard) :=
+    list_sum_map_eq_finset_sum _ hcps_nodup
   have hlemmaA : ∑ c : G.ConnectedComponent,
       c.toSimpleGraph.edgeSet.ncard * Nat.clog 2 c.toSimpleGraph.edgeSet.ncard ≤
       G.edgeSet.ncard * Nat.clog 2 G.edgeSet.ncard := by
@@ -920,61 +1122,55 @@ theorem selectionProcessM_time_le {V W : Type} [Finite V] [LinearOrder V] [Linea
     rwa [hsumV, hsumE] at h
   have hsubA : ∑ c ∈ S,
       c.toSimpleGraph.edgeSet.ncard * Nat.clog 2 c.toSimpleGraph.edgeSet.ncard ≤
-      ∑ c : G.ConnectedComponent,
-      c.toSimpleGraph.edgeSet.ncard * Nat.clog 2 c.toSimpleGraph.edgeSet.ncard :=
-    Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _
+      G.edgeSet.ncard * Nat.clog 2 G.edgeSet.ncard :=
+    (Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _).trans hlemmaA
   have hsubB : ∑ c ∈ S, c.supp.ncard * c.toSimpleGraph.edgeSet.ncard ≤
-      ∑ c : G.ConnectedComponent, c.supp.ncard * c.toSimpleGraph.edgeSet.ncard :=
-    Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _
-  have hsubE : ∑ c ∈ S, c.toSimpleGraph.edgeSet.ncard ≤
-      ∑ c : G.ConnectedComponent, c.toSimpleGraph.edgeSet.ncard :=
-    Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _
-  have hsum_step : ∑ c ∈ S, (greedyCliqueComponentM adj (compVerts c) (compEdges c)).time ≤
+      Nat.card V * G.edgeSet.ncard :=
+    (Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _).trans hlemmaB
+  have hsubE : ∑ c ∈ S, c.toSimpleGraph.edgeSet.ncard ≤ G.edgeSet.ncard :=
+    hsumE ▸ Finset.sum_le_univ_sum_of_nonneg fun _ ↦ Nat.zero_le _
+  have hsplit : ∑ c ∈ S,
+      (1 + c.toSimpleGraph.edgeSet.ncard * Nat.clog 2 c.toSimpleGraph.edgeSet.ncard +
+        (4 * c.supp.ncard + 2) * c.toSimpleGraph.edgeSet.ncard) =
       S.card +
-        G.edgeSet.ncard * Nat.clog 2 G.edgeSet.ncard +
-        4 * (Nat.card V * G.edgeSet.ncard) +
-        2 * G.edgeSet.ncard := by
-    have hsplit : ∑ c ∈ S,
-        (1 + c.toSimpleGraph.edgeSet.ncard * Nat.clog 2 c.toSimpleGraph.edgeSet.ncard +
-          (4 * c.supp.ncard + 2) * c.toSimpleGraph.edgeSet.ncard) =
-        S.card +
-          (∑ c ∈ S, c.toSimpleGraph.edgeSet.ncard * Nat.clog 2 c.toSimpleGraph.edgeSet.ncard) +
-          4 * (∑ c ∈ S, c.supp.ncard * c.toSimpleGraph.edgeSet.ncard) +
-          2 * (∑ c ∈ S, c.toSimpleGraph.edgeSet.ncard) := by
-      simp only [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, mul_one, add_mul,
-        mul_assoc, ← Finset.mul_sum]
-      ring
-    have hle1 := Finset.sum_le_sum hcomp_bound
-    rw [hsplit] at hle1
-    have hA : ∑ c ∈ S, c.toSimpleGraph.edgeSet.ncard * Nat.clog 2 c.toSimpleGraph.edgeSet.ncard ≤
-        G.edgeSet.ncard * Nat.clog 2 G.edgeSet.ncard := hsubA.trans hlemmaA
-    have hB : ∑ c ∈ S, c.supp.ncard * c.toSimpleGraph.edgeSet.ncard ≤
-        Nat.card V * G.edgeSet.ncard := hsubB.trans hlemmaB
-    have hE : ∑ c ∈ S, c.toSimpleGraph.edgeSet.ncard ≤ G.edgeSet.ncard := hsumE ▸ hsubE
-    omega
+        (∑ c ∈ S, c.toSimpleGraph.edgeSet.ncard * Nat.clog 2 c.toSimpleGraph.edgeSet.ncard) +
+        4 * (∑ c ∈ S, c.supp.ncard * c.toSimpleGraph.edgeSet.ncard) +
+        2 * (∑ c ∈ S, c.toSimpleGraph.edgeSet.ncard) := by
+    simp only [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, mul_one, add_mul,
+      mul_assoc, ← Finset.mul_sum]
+    ring
+  unfold selectionProcessM
+  dsimp only
+  rw [selectionProcessGo_time]
+  change (bfsComponentsM incEdges idx n verts).time +
+      (cps.length + (cps.map fun cp ↦ (greedyCliqueComponentM adj cp.verts cp.edges).time).sum) ≤
+    4 * Nat.card V + 4 * G.edgeSet.ncard + 4 * Nat.card V * G.edgeSet.ncard +
+      G.edgeSet.ncard * Nat.clog 2 G.edgeSet.ncard
   have h4assoc : 4 * Nat.card V * G.edgeSet.ncard = 4 * (Nat.card V * G.edgeSet.ncard) :=
     Nat.mul_assoc 4 (Nat.card V) G.edgeSet.ncard
   omega
 
 /-- **Corollary (`thm:selection_process`, `main.tex:461, 674` when `1 ≤ |E|`)**:
 Whenever the compatibility graph has at least one edge (`1 ≤ |E|`, which implies `1 ≤ |V|`),
-Algorithm 4's runtime simplifies to `≤ 9 * |V| * |E| + |E| * Nat.clog 2 |E| =
+Algorithm 4's runtime simplifies to `≤ 12 * |V| * |E| + |E| * Nat.clog 2 |E| =
 O(|V| · |E| + |E| log |E|)`. -/
 theorem selectionProcessM_time_le_of_edges_pos {V W : Type} [Finite V] [LinearOrder V]
-    [LinearOrder W] {G : SimpleGraph V}
+    [LinearOrder W] [Add W] [Zero W] {G : SimpleGraph V}
     {adj : V → V → Bool} (hadj : ∀ a b, adj a b = true ↔ G.Adj a b)
-    (compVerts : G.ConnectedComponent → List V)
-    (compEdges : G.ConnectedComponent → List (WeightedEdge V W))
-    (cliqueWeight : List V → W) (comps : List G.ConnectedComponent)
-    (hcomps_nodup : comps.Nodup)
-    (hE_valid : ∀ c ∈ comps, ∀ e ∈ compEdges c, G.Adj e.u e.v ∧ e.u ∈ c.supp ∧ e.v ∈ c.supp)
-    (hE_len : ∀ c ∈ comps, (compEdges c).length = c.toSimpleGraph.edgeSet.ncard)
+    (incEdges : V → List (WeightedEdge V W))
+    (idx : V → ℕ) (n : ℕ) (verts : List V)
+    (hverts_nodup : verts.Nodup)
+    (hverts_univ : ∀ v : V, v ∈ verts)
+    (hidx_lt : ∀ v, idx v < n)
+    (hidx_inj : ∀ a b, idx a = idx b → a = b)
+    (hinc_valid : ∀ u, ∀ e ∈ incEdges u, e.u = u ∧ G.Adj u e.v)
+    (hinc_nodup : ∀ u, ((incEdges u).map WeightedEdge.v).Nodup)
+    (hinc_complete : ∀ u v, G.Adj u v → ∃ e ∈ incEdges u, e.v = v)
     (hE_pos : 1 ≤ G.edgeSet.ncard) :
-    (selectionProcessM G adj compVerts compEdges cliqueWeight comps
-      (Nat.card V) G.edgeSet.ncard).time ≤
-      9 * Nat.card V * G.edgeSet.ncard + G.edgeSet.ncard * Nat.clog 2 G.edgeSet.ncard := by
-  have hbase := selectionProcessM_time_le hadj compVerts compEdges cliqueWeight comps
-    hcomps_nodup hE_valid hE_len
+    (selectionProcessM adj incEdges idx n verts).time ≤
+      12 * Nat.card V * G.edgeSet.ncard + G.edgeSet.ncard * Nat.clog 2 G.edgeSet.ncard := by
+  have hbase := selectionProcessM_time_le hadj incEdges idx n verts hverts_nodup hverts_univ
+    hidx_lt hidx_inj hinc_valid hinc_nodup hinc_complete
   have hV_pos : 1 ≤ Nat.card V := by
     have hne : G.edgeSet.Nonempty := (Set.ncard_pos (Set.toFinite _)).1 (by omega)
     obtain ⟨e, _⟩ := hne
@@ -986,8 +1182,8 @@ theorem selectionProcessM_time_le_of_edges_pos {V W : Type} [Finite V] [LinearOr
     Nat.le_mul_of_pos_right _ (by omega)
   have hE_le : G.edgeSet.ncard ≤ Nat.card V * G.edgeSet.ncard :=
     Nat.le_mul_of_pos_left _ (by omega)
-  have h9 : 9 * Nat.card V * G.edgeSet.ncard = 9 * (Nat.card V * G.edgeSet.ncard) :=
-    Nat.mul_assoc 9 (Nat.card V) G.edgeSet.ncard
+  have h12 : 12 * Nat.card V * G.edgeSet.ncard = 12 * (Nat.card V * G.edgeSet.ncard) :=
+    Nat.mul_assoc 12 (Nat.card V) G.edgeSet.ncard
   have h4 : 4 * Nat.card V * G.edgeSet.ncard = 4 * (Nat.card V * G.edgeSet.ncard) :=
     Nat.mul_assoc 4 (Nat.card V) G.edgeSet.ncard
   omega
@@ -1018,26 +1214,27 @@ private theorem nat_clog_two_le_real_log {m : ℕ} (hm : 1 ≤ m) :
 
 /-- **Real-logarithm form of Lemma 5 Complexity (`thm:selection_process`, `main.tex:461, 674`)**:
 Whenever `1 ≤ |E|`, Algorithm 4's runtime is bounded by
-`10 * |V| * |E| + |E| * (Real.log |E| / Real.log 2) = O(|V| · |E| + |E| log |E|)`. -/
+`13 * |V| * |E| + |E| * (Real.log |E| / Real.log 2) = O(|V| · |E| + |E| log |E|)`. -/
 theorem selectionProcessM_time_le_real_log {V W : Type} [Finite V] [LinearOrder V]
-    [LinearOrder W] {G : SimpleGraph V}
+    [LinearOrder W] [Add W] [Zero W] {G : SimpleGraph V}
     {adj : V → V → Bool} (hadj : ∀ a b, adj a b = true ↔ G.Adj a b)
-    (compVerts : G.ConnectedComponent → List V)
-    (compEdges : G.ConnectedComponent → List (WeightedEdge V W))
-    (cliqueWeight : List V → W) (comps : List G.ConnectedComponent)
-    (hcomps_nodup : comps.Nodup)
-    (hE_valid : ∀ c ∈ comps, ∀ e ∈ compEdges c, G.Adj e.u e.v ∧ e.u ∈ c.supp ∧ e.v ∈ c.supp)
-    (hE_len : ∀ c ∈ comps, (compEdges c).length = c.toSimpleGraph.edgeSet.ncard)
+    (incEdges : V → List (WeightedEdge V W))
+    (idx : V → ℕ) (n : ℕ) (verts : List V)
+    (hverts_nodup : verts.Nodup)
+    (hverts_univ : ∀ v : V, v ∈ verts)
+    (hidx_lt : ∀ v, idx v < n)
+    (hidx_inj : ∀ a b, idx a = idx b → a = b)
+    (hinc_valid : ∀ u, ∀ e ∈ incEdges u, e.u = u ∧ G.Adj u e.v)
+    (hinc_nodup : ∀ u, ((incEdges u).map WeightedEdge.v).Nodup)
+    (hinc_complete : ∀ u v, G.Adj u v → ∃ e ∈ incEdges u, e.v = v)
     (hE_pos : 1 ≤ G.edgeSet.ncard) :
-    ((selectionProcessM G adj compVerts compEdges cliqueWeight comps
-      (Nat.card V) G.edgeSet.ncard).time : ℝ) ≤
-      10 * (Nat.card V : ℝ) * (G.edgeSet.ncard : ℝ) +
+    ((selectionProcessM adj incEdges idx n verts).time : ℝ) ≤
+      13 * (Nat.card V : ℝ) * (G.edgeSet.ncard : ℝ) +
         (G.edgeSet.ncard : ℝ) * (Real.log (G.edgeSet.ncard : ℝ) / Real.log 2) := by
-  have hnat := selectionProcessM_time_le_of_edges_pos hadj compVerts compEdges cliqueWeight comps
-    hcomps_nodup hE_valid hE_len hE_pos
-  have hnatR : ((selectionProcessM G adj compVerts compEdges cliqueWeight comps
-      (Nat.card V) G.edgeSet.ncard).time : ℝ) ≤
-      9 * (Nat.card V : ℝ) * (G.edgeSet.ncard : ℝ) +
+  have hnat := selectionProcessM_time_le_of_edges_pos hadj incEdges idx n verts
+    hverts_nodup hverts_univ hidx_lt hidx_inj hinc_valid hinc_nodup hinc_complete hE_pos
+  have hnatR : ((selectionProcessM adj incEdges idx n verts).time : ℝ) ≤
+      12 * (Nat.card V : ℝ) * (G.edgeSet.ncard : ℝ) +
         (G.edgeSet.ncard : ℝ) * (Nat.clog 2 G.edgeSet.ncard : ℝ) := by
     exact_mod_cast hnat
   have hclog := nat_clog_two_le_real_log hE_pos
@@ -1052,253 +1249,245 @@ theorem selectionProcessM_time_le_real_log {V W : Type} [Finite V] [LinearOrder 
   have hmul := mul_le_mul_of_nonneg_left hclog hE_nonneg
   nlinarith
 
+private theorem selectionProcessGo_hi {V : Type} [LinearOrder V] (adj : V → V → Bool)
+    (cps : List (BFSComponent V ℕ)) (best : Option (List V × ℕ)) (P : List V → Prop) (lo : ℕ)
+    (hbest : ∀ b, best = some b → b.2 < lo ∨ (lo ≤ b.2 ∧ P b.1))
+    (hcps : ∀ cp ∈ cps,
+      let r := ⟪greedyCliqueComponentM adj cp.verts cp.edges⟫
+      r.2 < lo ∨ (lo ≤ r.2 ∧ P r.1))
+    (hhi : (∃ b, best = some b ∧ lo ≤ b.2 ∧ P b.1) ∨
+      (∃ cp ∈ cps,
+        let r := ⟪greedyCliqueComponentM adj cp.verts cp.edges⟫
+        lo ≤ r.2 ∧ P r.1)) :
+    ∃ p, ⟪selectionProcessGo adj cps best⟫ = some p ∧ lo ≤ p.2 ∧ P p.1 := by
+  induction cps generalizing best with
+  | nil =>
+    rcases hhi with ⟨b, hb, h1, h2⟩ | ⟨_, hm, _⟩
+    · exact ⟨b, by simp_all [selectionProcessGo], h1, h2⟩
+    · simp at hm
+  | cons cp cps ih =>
+    simp only [selectionProcessGo]
+    have hc0 := hcps cp List.mem_cons_self
+    have hct : ∀ c ∈ cps,
+        let r := ⟪greedyCliqueComponentM adj c.verts c.edges⟫
+        r.2 < lo ∨ (lo ≤ r.2 ∧ P r.1) := fun c hc ↦ hcps c (List.mem_cons_of_mem cp hc)
+    cases best with
+    | none =>
+      refine ih _ (fun b hb ↦ by cases hb; exact hc0) hct ?_
+      rcases hhi with ⟨_, hb, _⟩ | ⟨c, hc, h1, h2⟩
+      · simp at hb
+      · rcases List.mem_cons.1 hc with rfl | ht
+        · exact Or.inl ⟨_, rfl, h1, h2⟩
+        · exact Or.inr ⟨c, ht, h1, h2⟩
+    | some b =>
+      rcases b with ⟨bS, bW⟩
+      dsimp only
+      split_ifs with hlt
+      · refine ih _ (fun _ hb ↦ by cases hb; exact hc0) hct ?_
+        rcases hhi with ⟨b, hb, h1, _⟩ | ⟨c, hc, h1, h2⟩
+        · cases hb
+          exact Or.inl ⟨_, rfl, by rcases hc0 with h | h <;> [omega; exact h]⟩
+        · rcases List.mem_cons.1 hc with rfl | ht
+          · exact Or.inl ⟨_, rfl, h1, h2⟩
+          · exact Or.inr ⟨c, ht, h1, h2⟩
+      · refine ih _ (fun _ hb ↦ by cases hb; exact hbest (bS, bW) rfl) hct ?_
+        rcases hhi with ⟨b, hb, h1, h2⟩ | ⟨c, hc, h1, h2⟩
+        · cases hb; exact Or.inl ⟨(bS, bW), rfl, h1, h2⟩
+        · rcases List.mem_cons.1 hc with rfl | ht
+          · exact Or.inl ⟨(bS, bW), rfl,
+              by rcases hbest (bS, bW) rfl with h | h <;> [omega; exact h]⟩
+          · exact Or.inr ⟨c, ht, h1, h2⟩
+
 /-- **Unconditional non-degenerate witness for Algorithm 4 (`selectionProcessM`)**:
-on the 5-vertex 2-component graph `K₃ ⊔ K₂` (`{0, 1, 2}` triangle plus `{3, 4}` edge), the
-hypotheses of `selectionProcessM_isMaximalClique` and `selectionProcessM_time_le_of_edges_pos`
-are jointly inhabited and `selectionProcessM` outputs the 3-vertex maximal clique `{0, 1, 2}`. -/
+on the 5-vertex 2-component graph `K₃ ⊔ K₂` (`{0, 1, 2}` triangle plus `{3, 4}` edge), BFS
+discovers both connected components, `selectionProcessM` executes `mergeSort`,
+`greedyCliqueScanWithEdgesM`, and `sumEdgeWeightsM` inside `TimeM ℕ`, and outputs the 3-vertex
+maximal clique `{0, 1, 2}`. -/
 theorem selectionProcessM_nonvacuity_witness :
     let G : SimpleGraph (Fin 5) :=
       { Adj := fun a b ↦ a ≠ b ∧ ((a.val < 3 ∧ b.val < 3) ∨ (3 ≤ a.val ∧ 3 ≤ b.val))
         symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.imp And.symm And.symm⟩⟩
         loopless := ⟨fun _ h ↦ h.1 rfl⟩ }
     ∃ (adj : Fin 5 → Fin 5 → Bool)
-      (compVerts : G.ConnectedComponent → List (Fin 5))
-      (compEdges : G.ConnectedComponent → List (WeightedEdge (Fin 5) ℕ))
-      (comps : List G.ConnectedComponent) (S : List (Fin 5)),
+      (incEdges : Fin 5 → List (WeightedEdge (Fin 5) ℕ))
+      (S : List (Fin 5)),
       (∀ a b, adj a b = true ↔ G.Adj a b) ∧
-      comps.Nodup ∧ comps ≠ [] ∧
-      ⟪selectionProcessM G adj compVerts compEdges List.length comps
-        (Nat.card (Fin 5)) G.edgeSet.ncard⟫ = some S ∧
+      ⟪selectionProcessM adj incEdges Fin.val 5 [0, 1, 2, 3, 4]⟫ = some S ∧
       Maximal G.IsClique (S.toFinset : Set (Fin 5)) ∧
       S.toFinset.card = 3 := by
-  classical
   let G : SimpleGraph (Fin 5) :=
     { Adj := fun a b ↦ a ≠ b ∧ ((a.val < 3 ∧ b.val < 3) ∨ (3 ≤ a.val ∧ 3 ≤ b.val))
       symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.imp And.symm And.symm⟩⟩
       loopless := ⟨fun _ h ↦ h.1 rfl⟩ }
   let adj : Fin 5 → Fin 5 → Bool :=
     fun a b ↦ decide (a ≠ b ∧ ((a.val < 3 ∧ b.val < 3) ∨ (3 ≤ a.val ∧ 3 ≤ b.val)))
-  have hadj : ∀ a b, adj a b = true ↔ G.Adj a b := fun a b ↦ by
-    simp [adj, G]
-  let c0 : G.ConnectedComponent := G.connectedComponentMk 0
-  let c3 : G.ConnectedComponent := G.connectedComponentMk 3
-  have hc03 : c0 ≠ c3 := by
-    intro heq
-    have hreach : G.Reachable 0 3 := SimpleGraph.ConnectedComponent.exact heq
-    obtain ⟨p⟩ := hreach
-    have hstay : ∀ {u v : Fin 5} (q : G.Walk u v), u.val < 3 → v.val < 3 := by
-      intro u v q
-      induction q with
-      | nil => exact id
-      | @cons u w v h _ ih =>
-        intro hu
-        apply ih
-        rcases h.2 with ⟨_, hw⟩ | ⟨hu3, _⟩
-        · exact hw
-        · omega
-    have := hstay p (by decide)
-    simp at this
-  have hsupp0 : ∀ v : Fin 5, v ∈ c0.supp ↔ v.val < 3 := fun v ↦ by
-    constructor
-    · intro hv
-      have hreach : G.Reachable 0 v := SimpleGraph.ConnectedComponent.exact hv.symm
-      obtain ⟨p⟩ := hreach
-      have hstay : ∀ {u w : Fin 5} (q : G.Walk u w), u.val < 3 → w.val < 3 := by
-        intro u w q
-        induction q with
-        | nil => exact id
-        | @cons u x w h _ ih =>
-          intro hu
-          apply ih
-          rcases h.2 with ⟨_, hx⟩ | ⟨hu3, _⟩
-          · exact hx
-          · omega
-      exact hstay p (by decide)
-    · intro hv
-      by_cases h0 : v = 0
-      · subst h0; rfl
+  have hadj : ∀ a b, adj a b = true ↔ G.Adj a b := fun a b ↦ by simp [adj, G]
+  let incEdges : Fin 5 → List (WeightedEdge (Fin 5) ℕ)
+    | 0 => [⟨0, 1, 10⟩, ⟨0, 2, 8⟩]
+    | 1 => [⟨1, 0, 10⟩, ⟨1, 2, 5⟩]
+    | 2 => [⟨2, 0, 8⟩, ⟨2, 1, 5⟩]
+    | 3 => [⟨3, 4, 2⟩]
+    | 4 => [⟨4, 3, 2⟩]
+  have hinc_valid : ∀ u, ∀ e ∈ incEdges u, e.u = u ∧ G.Adj u e.v := by
+    intro u e he
+    fin_cases u <;> simp only [incEdges, List.mem_cons, List.not_mem_nil, or_false] at he
+    · rcases he with rfl | rfl <;> exact ⟨rfl, by decide, Or.inl (by decide)⟩
+    · rcases he with rfl | rfl <;> exact ⟨rfl, by decide, Or.inl (by decide)⟩
+    · rcases he with rfl | rfl <;> exact ⟨rfl, by decide, Or.inl (by decide)⟩
+    · subst he; exact ⟨rfl, by decide, Or.inr (by decide)⟩
+    · subst he; exact ⟨rfl, by decide, Or.inr (by decide)⟩
+  have hinc_nodup : ∀ u, ((incEdges u).map WeightedEdge.v).Nodup := fun u ↦ by
+    fin_cases u <;> decide
+  have hinc_complete : ∀ u v, G.Adj u v → ∃ e ∈ incEdges u, e.v = v := by
+    intro u v huv
+    change u ≠ v ∧ ((u.val < 3 ∧ v.val < 3) ∨ (3 ≤ u.val ∧ 3 ≤ v.val)) at huv
+    have hex : (incEdges u).any (fun e ↦ decide (e.v = v)) = true := by
+      fin_cases u <;> fin_cases v <;> simp_all [incEdges]
+    obtain ⟨e, he, hv⟩ := List.any_eq_true.1 hex
+    exact ⟨e, he, of_decide_eq_true hv⟩
+  have hreach : ∀ {a b : Fin 5}, G.Reachable a b → (a.val < 3 ↔ b.val < 3) := by
+    intro a b hr
+    obtain ⟨w⟩ := hr
+    induction w with
+    | nil => rfl
+    | @cons x y _ hxy _ ih =>
+      rcases hxy.2 with ⟨hx, hy⟩ | ⟨hx, hy⟩
+      · exact ⟨fun _ ↦ ih.1 hy, fun _ ↦ hx⟩
+      · exact ⟨fun _ ↦ by omega, fun _ ↦ by omega⟩
+  have hbfs := bfsComponentsM_spec (W := ℕ) (G := G) (incEdges := incEdges) [0, 1, 2, 3, 4]
+    (fun v ↦ by fin_cases v <;> decide) (fun v ↦ v.isLt) (fun _ _ h ↦ Fin.ext h)
+    hinc_valid hinc_nodup hinc_complete
+  set cps := ⟪bfsComponentsM incEdges Fin.val 5 [0, 1, 2, 3, 4]⟫
+  have hcomp_k3 : ∀ cp ∈ cps, cp.seed.val < 3 →
+      let r := ⟪greedyCliqueComponentM adj cp.verts cp.edges⟫
+      5 ≤ r.2 ∧ r.1.toFinset.card = 3 := by
+    intro cp hcp hseed
+    have hs := hbfs.2.2 cp hcp
+    let c := G.connectedComponentMk cp.seed
+    have h0_c : (0 : Fin 5) ∈ c.supp := by
+      by_cases h0 : (0 : Fin 5) = cp.seed
+      · change G.connectedComponentMk 0 = c; rw [h0]
       · exact SimpleGraph.ConnectedComponent.sound
-          (SimpleGraph.Adj.reachable ⟨h0, Or.inl ⟨hv, by decide⟩⟩)
-  have hsupp3 : ∀ v : Fin 5, v ∈ c3.supp ↔ 3 ≤ v.val := fun v ↦ by
-    constructor
-    · intro hv
-      have hreach : G.Reachable 3 v := SimpleGraph.ConnectedComponent.exact hv.symm
-      obtain ⟨p⟩ := hreach
-      have hstay : ∀ {u w : Fin 5} (q : G.Walk u w), 3 ≤ u.val → 3 ≤ w.val := by
-        intro u w q
-        induction q with
-        | nil => exact id
-        | @cons u x w h _ ih =>
-          intro hu
-          apply ih
-          rcases h.2 with ⟨hu3, _⟩ | ⟨_, hx⟩
-          · omega
-          · exact hx
-      exact hstay p (by decide)
-    · intro hv
-      by_cases h3 : v = 3
-      · subst h3; rfl
-      · exact SimpleGraph.ConnectedComponent.sound
-          (SimpleGraph.Adj.reachable ⟨h3, Or.inr ⟨hv, by decide⟩⟩)
-  let compVerts : G.ConnectedComponent → List (Fin 5) := fun c ↦
-    if c = c0 then [0, 1, 2] else [3, 4]
-  let compEdges : G.ConnectedComponent → List (WeightedEdge (Fin 5) ℕ) := fun c ↦
-    if c = c0 then [⟨0, 1, 10⟩, ⟨0, 2, 8⟩, ⟨1, 2, 5⟩] else [⟨3, 4, 2⟩]
-  let comps : List G.ConnectedComponent := [c0, c3]
-  have hcomps_nd : comps.Nodup := by simp [comps, hc03]
-  have hV_ne : ∀ c ∈ comps, compVerts c ≠ [] := by
-    intro c hc
-    simp only [comps, List.mem_cons, List.not_mem_nil, or_false] at hc
-    rcases hc with rfl | rfl <;> simp [compVerts, hc03.symm]
-  have hV_mem : ∀ c ∈ comps, ∀ v ∈ compVerts c, v ∈ c.supp := by
-    intro c hc v hv
-    simp only [comps, List.mem_cons, List.not_mem_nil, or_false] at hc
-    rcases hc with rfl | rfl
-    · simp only [compVerts, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false] at hv
-      rw [hsupp0]
-      rcases hv with rfl | rfl | rfl <;> decide
-    · simp only [compVerts, hc03.symm, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false] at hv
-      rw [hsupp3]
-      rcases hv with rfl | rfl <;> decide
-  have hE_valid : ∀ c ∈ comps, ∀ e ∈ compEdges c, G.Adj e.u e.v ∧ e.u ∈ c.supp ∧ e.v ∈ c.supp := by
-    intro c hc e he
-    simp only [comps, List.mem_cons, List.not_mem_nil, or_false] at hc
-    rcases hc with rfl | rfl
-    · simp only [compEdges, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false] at he
-      rcases he with rfl | rfl | rfl <;>
-        exact ⟨⟨by decide, Or.inl ⟨by decide, by decide⟩⟩,
-          (hsupp0 _).2 (by decide), (hsupp0 _).2 (by decide)⟩
-    · simp only [compEdges, hc03.symm, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false] at he
-      rcases he with rfl
-      exact ⟨⟨by decide, Or.inr ⟨by decide, by decide⟩⟩,
-        (hsupp3 _).2 (by decide), (hsupp3 _).2 (by decide)⟩
-  have hE_complete : ∀ c ∈ comps, ∀ u ∈ c.supp, ∀ v ∈ c.supp, G.Adj u v →
-      ∃ e ∈ compEdges c, (e.u = u ∧ e.v = v) ∨ (e.u = v ∧ e.v = u) := by
-    intro c hc u hu v hv huv
-    simp only [comps, List.mem_cons, List.not_mem_nil, or_false] at hc
-    rcases hc with rfl | rfl
-    · rw [hsupp0] at hu hv
-      have hne := huv.1
-      fin_cases u <;> fin_cases v <;> dsimp at hu hv hne ⊢
-      all_goals try exact absurd rfl hne
-      all_goals try omega
-      · exact ⟨⟨0, 1, 10⟩, by simp [compEdges], Or.inl ⟨rfl, rfl⟩⟩
-      · exact ⟨⟨0, 2, 8⟩, by simp [compEdges], Or.inl ⟨rfl, rfl⟩⟩
-      · exact ⟨⟨0, 1, 10⟩, by simp [compEdges], Or.inr ⟨rfl, rfl⟩⟩
-      · exact ⟨⟨1, 2, 5⟩, by simp [compEdges], Or.inl ⟨rfl, rfl⟩⟩
-      · exact ⟨⟨0, 2, 8⟩, by simp [compEdges], Or.inr ⟨rfl, rfl⟩⟩
-      · exact ⟨⟨1, 2, 5⟩, by simp [compEdges], Or.inr ⟨rfl, rfl⟩⟩
-    · rw [hsupp3] at hu hv
-      have hne := huv.1
-      fin_cases u <;> fin_cases v <;> dsimp at hu hv hne ⊢
-      all_goals try exact absurd rfl hne
-      all_goals try omega
-      · exact ⟨⟨3, 4, 2⟩, by simp [compEdges, hc03.symm], Or.inl ⟨rfl, rfl⟩⟩
-      · exact ⟨⟨3, 4, 2⟩, by simp [compEdges, hc03.symm], Or.inr ⟨rfl, rfl⟩⟩
-  obtain ⟨S, hret, hmax⟩ := selectionProcessM_isMaximalClique hadj compVerts compEdges List.length
-    comps (Nat.card (Fin 5)) G.edgeSet.ncard (by simp [comps]) hV_ne hV_mem hE_valid hE_complete
-  have hcard : S.toFinset.card = 3 := by
-    have hc0_max := greedyCliqueComponentM_isMaximalClique hadj c0 (compVerts c0) (compEdges c0)
-      (hV_ne c0 (by simp [comps])) (hV_mem c0 (by simp [comps]))
-      (hE_valid c0 (by simp [comps])) (hE_complete c0 (by simp [comps]))
-    have hc3_max := greedyCliqueComponentM_isMaximalClique hadj c3 (compVerts c3) (compEdges c3)
-      (hV_ne c3 (by simp [comps])) (hV_mem c3 (by simp [comps]))
-      (hE_valid c3 (by simp [comps])) (hE_complete c3 (by simp [comps]))
-    have h0_eq :
-        ⟪greedyCliqueComponentM adj (compVerts c0) (compEdges c0)⟫.toFinset = {0, 1, 2} := by
-      have hsub0 :
-          ∀ w ∈ ⟪greedyCliqueComponentM adj (compVerts c0) (compEdges c0)⟫, w ∈ c0.supp := by
-        unfold greedyCliqueComponentM
-        simp only [compEdges, ↓reduceIte, List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte]
-        have hperm := TimeM.mergeSort_perm ([⟨0, 1, 10⟩, ⟨0, 2, 8⟩, ⟨1, 2, 5⟩] :
-          List (WeightedEdge (Fin 5) ℕ))
-        have hv : ∀ e ∈ ⟪TimeM.mergeSort ([⟨0, 1, 10⟩, ⟨0, 2, 8⟩, ⟨1, 2, 5⟩] :
-            List (WeightedEdge (Fin 5) ℕ))⟫,
-            G.Adj e.u e.v ∧ e.u ∈ c0.supp ∧ e.v ∈ c0.supp :=
-          fun e he ↦ hE_valid c0 (by simp [comps]) e
-            (by simpa [compEdges] using hperm.mem_iff.1 he)
-        exact (greedyCliqueScanM_preserves hadj [] _ (by simp) List.nodup_nil
-          (fun _ h ↦ by simp at h) hv).2.2.1
-      have hsub_tri : (⟪greedyCliqueComponentM adj (compVerts c0) (compEdges c0)⟫.toFinset :
-          Set (Fin 5)) ⊆ {0, 1, 2} := by
-        intro w hw
-        have hwc := (hsupp0 w).1 (hsub0 w (List.mem_toFinset.1 hw))
-        fin_cases w <;> simp_all
-      have htri_clique : G.IsClique ({0, 1, 2} : Set (Fin 5)) := by
-        intro a ha b hb hab
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-        refine ⟨hab, Or.inl ⟨?_, ?_⟩⟩
-        · rcases ha with rfl | rfl | rfl <;> decide
-        · rcases hb with rfl | rfl | rfl <;> decide
-      have hsup := hc0_max.2 htri_clique hsub_tri
-      ext w
-      constructor
-      · intro hw; simpa using hsub_tri (Finset.mem_coe.2 hw)
-      · intro hw; exact Finset.mem_coe.1 (hsup (by simpa using hw))
-    have h3_eq :
-        ⟪greedyCliqueComponentM adj (compVerts c3) (compEdges c3)⟫.toFinset = {3, 4} := by
-      have hsub3 :
-          ∀ w ∈ ⟪greedyCliqueComponentM adj (compVerts c3) (compEdges c3)⟫, w ∈ c3.supp := by
-        unfold greedyCliqueComponentM
-        simp only [compEdges, hc03.symm, ↓reduceIte, List.isEmpty_cons, Bool.false_eq_true,
-          ↓reduceIte]
-        have hperm := TimeM.mergeSort_perm ([⟨3, 4, 2⟩] : List (WeightedEdge (Fin 5) ℕ))
-        have hv : ∀ e ∈ ⟪TimeM.mergeSort ([⟨3, 4, 2⟩] : List (WeightedEdge (Fin 5) ℕ))⟫,
-            G.Adj e.u e.v ∧ e.u ∈ c3.supp ∧ e.v ∈ c3.supp :=
-          fun e he ↦ hE_valid c3 (by simp [comps]) e
-            (by simpa [compEdges, hc03.symm] using hperm.mem_iff.1 he)
-        exact (greedyCliqueScanM_preserves hadj [] _ (by simp) List.nodup_nil
-          (fun _ h ↦ by simp at h) hv).2.2.1
-      have hsub_e : (⟪greedyCliqueComponentM adj (compVerts c3) (compEdges c3)⟫.toFinset :
-          Set (Fin 5)) ⊆ {3, 4} := by
-        intro w hw
-        have hwc := (hsupp3 w).1 (hsub3 w (List.mem_toFinset.1 hw))
-        fin_cases w <;> simp_all
-      have he_clique : G.IsClique ({3, 4} : Set (Fin 5)) := by
-        intro a ha b hb hab
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-        refine ⟨hab, Or.inr ⟨?_, ?_⟩⟩
-        · rcases ha with rfl | rfl <;> decide
-        · rcases hb with rfl | rfl <;> decide
-      have hsup := hc3_max.2 he_clique hsub_e
-      ext w
-      constructor
-      · intro hw; simpa using hsub_e (Finset.mem_coe.2 hw)
-      · intro hw; exact Finset.mem_coe.1 (hsup (by simpa using hw))
-    have hnd0 : ⟪greedyCliqueComponentM adj (compVerts c0) (compEdges c0)⟫.Nodup := by
+          (SimpleGraph.Adj.reachable ⟨h0, Or.inl ⟨by decide, hseed⟩⟩)
+    have he01 : ⟨0, 1, 10⟩ ∈ cp.edges :=
+      (hs.2.2.2.2 ⟨0, 1, 10⟩).2 ⟨h0_c, by simp [incEdges], by decide⟩
+    have hemp : cp.edges.isEmpty = false := by
+      cases hed : cp.edges <;> simp_all
+    have hperm := TimeM.mergeSort_perm cp.edges
+    have he01_s : ⟨0, 1, 10⟩ ∈ ⟪TimeM.mergeSort cp.edges⟫ := hperm.mem_iff.2 he01
+    have hge5 : 5 ≤ ⟪greedyCliqueComponentM adj cp.verts cp.edges⟫.2 := by
       unfold greedyCliqueComponentM
-      simp only [compEdges, ↓reduceIte, List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte]
-      have hperm := TimeM.mergeSort_perm ([⟨0, 1, 10⟩, ⟨0, 2, 8⟩, ⟨1, 2, 5⟩] :
-        List (WeightedEdge (Fin 5) ℕ))
-      have hv : ∀ e ∈ ⟪TimeM.mergeSort ([⟨0, 1, 10⟩, ⟨0, 2, 8⟩, ⟨1, 2, 5⟩] :
-          List (WeightedEdge (Fin 5) ℕ))⟫,
-          G.Adj e.u e.v ∧ e.u ∈ c0.supp ∧ e.v ∈ c0.supp :=
-        fun e he ↦ hE_valid c0 (by simp [comps]) e
-          (by simpa [compEdges] using hperm.mem_iff.1 he)
-      exact (greedyCliqueScanM_preserves hadj [] _ (by simp) List.nodup_nil
-        (fun _ h ↦ by simp at h) hv).2.1
-    have hnd3 : ⟪greedyCliqueComponentM adj (compVerts c3) (compEdges c3)⟫.Nodup := by
+      simp only [hemp, Bool.false_eq_true, ↓reduceIte]
+      cases hsort : ⟪TimeM.mergeSort cp.edges⟫ with
+      | nil =>
+        rw [hsort] at he01_s
+        cases he01_s
+      | cons ehd etl =>
+        have hehd_w : 5 ≤ ehd.weight := by
+          have hehd_m := (hs.2.2.2.2 ehd).1 (hperm.mem_iff.1 (hsort ▸ List.mem_cons_self))
+          have hu_lt : ehd.u.val < 3 :=
+            (hreach (SimpleGraph.ConnectedComponent.exact hehd_m.1)).2 hseed
+          have hin : ehd ∈ incEdges ehd.u := hehd_m.2.1
+          rcases ehd with ⟨eu, ev, ew⟩
+          dsimp only at hu_lt hin ⊢
+          fin_cases eu <;>
+            simp only [incEdges, List.mem_cons, List.not_mem_nil, or_false] at hin
+          all_goals try exact absurd hu_lt (by decide)
+          all_goals rcases hin with h | h <;> cases h <;> decide
+        exact hehd_w.trans
+          (sumEdgeWeightsM_ge_mem _ (mem_greedyCliqueScanWithEdgesM_snd_of_cons adj ehd etl))
+    have hvc := bfsComponent_edges_valid_complete hinc_valid hinc_complete c cp.edges hs.2.2.2.2
+    have hmax := greedyCliqueComponentM_isMaximalClique hadj c cp.verts cp.edges hs.1
+      (fun v hv ↦ (hs.2.2.1 v).1 hv) hvc.1 hvc.2
+    have hsub_lt3 : ∀ w ∈ ⟪greedyCliqueComponentM adj cp.verts cp.edges⟫.1, w.val < 3 := by
+      intro w hw
+      unfold greedyCliqueComponentM at hw
+      simp only [hemp, Bool.false_eq_true, ↓reduceIte, greedyCliqueScanWithEdgesM_fst] at hw
+      have hsv : ∀ e ∈ ⟪TimeM.mergeSort cp.edges⟫, G.Adj e.u e.v ∧ e.u.val < 3 ∧ e.v.val < 3 := by
+        intro e he
+        have hv := hvc.1 e (hperm.mem_iff.1 he)
+        exact ⟨hv.1, (hreach (SimpleGraph.ConnectedComponent.exact hv.2.1)).2 hseed,
+          (hreach (SimpleGraph.ConnectedComponent.exact hv.2.2)).2 hseed⟩
+      exact (greedyCliqueScanM_preserves hadj (Cset := {v : Fin 5 | v.val < 3}) []
+        ⟪TimeM.mergeSort cp.edges⟫ (by simp) List.nodup_nil (fun _ h ↦ by simp at h) hsv).2.2.1
+        w hw
+    have hset_eq : ⟪greedyCliqueComponentM adj cp.verts cp.edges⟫.1.toFinset =
+        Finset.univ.filter (fun v : Fin 5 ↦ v.val < 3) := by
+      ext x
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, List.mem_toFinset]
+      refine ⟨hsub_lt3 x, fun hx ↦ ?_⟩
+      have hcl : G.IsClique
+          (insert x (⟪greedyCliqueComponentM adj cp.verts cp.edges⟫.1.toFinset :
+            Set (Fin 5))) := by
+        intro a ha b hb hab
+        have ha' : a.val < 3 := (Set.mem_insert_iff.1 ha).elim (· ▸ hx)
+          fun h ↦ hsub_lt3 a (List.mem_toFinset.1 (Finset.mem_coe.1 h))
+        have hb' : b.val < 3 := (Set.mem_insert_iff.1 hb).elim (· ▸ hx)
+          fun h ↦ hsub_lt3 b (List.mem_toFinset.1 (Finset.mem_coe.1 h))
+        exact ⟨hab, Or.inl ⟨ha', hb'⟩⟩
+      exact List.mem_toFinset.1
+        (Finset.mem_coe.1 (hmax.2 hcl (Set.subset_insert _ _) (Set.mem_insert _ _)))
+    exact ⟨hge5, by rw [hset_eq]; decide⟩
+  have hcomp_good : ∀ cp ∈ cps,
+      let r := ⟪greedyCliqueComponentM adj cp.verts cp.edges⟫
+      r.2 < 5 ∨ (5 ≤ r.2 ∧ r.1.toFinset.card = 3) := by
+    intro cp hcp
+    by_cases hseed : cp.seed.val < 3
+    · exact Or.inr (hcomp_k3 cp hcp hseed)
+    · left
+      have hs := hbfs.2.2 cp hcp
+      have he_eq : ∀ e ∈ cp.edges, e = ⟨3, 4, 2⟩ := by
+        intro e he
+        have hm := (hs.2.2.2.2 e).1 he
+        have hu_ge : 3 ≤ e.u.val := by
+          have := (hreach (SimpleGraph.ConnectedComponent.exact hm.1)).not; omega
+        have hin := hm.2.1; have hlt := hm.2.2
+        rcases e with ⟨eu, ev, ew⟩
+        dsimp only at hu_ge hin hlt ⊢
+        fin_cases eu <;> simp_all [incEdges]
+      have hlen_le : cp.edges.length ≤ 1 := by
+        cases hed : cp.edges with
+        | nil => simp
+        | cons a tl =>
+          cases tl with
+          | nil => simp
+          | cons b _ =>
+            exfalso
+            have hnd := hs.2.2.2.1
+            rw [hed, List.nodup_cons] at hnd
+            rw [he_eq a (hed ▸ List.mem_cons_self),
+              he_eq b (hed ▸ List.mem_cons_of_mem a List.mem_cons_self)] at hnd
+            exact hnd.1 List.mem_cons_self
       unfold greedyCliqueComponentM
-      simp only [compEdges, hc03.symm, ↓reduceIte, List.isEmpty_cons, Bool.false_eq_true,
-        ↓reduceIte]
-      have hperm := TimeM.mergeSort_perm ([⟨3, 4, 2⟩] : List (WeightedEdge (Fin 5) ℕ))
-      have hv : ∀ e ∈ ⟪TimeM.mergeSort ([⟨3, 4, 2⟩] : List (WeightedEdge (Fin 5) ℕ))⟫,
-          G.Adj e.u e.v ∧ e.u ∈ c3.supp ∧ e.v ∈ c3.supp :=
-        fun e he ↦ hE_valid c3 (by simp [comps]) e
-          (by simpa [compEdges, hc03.symm] using hperm.mem_iff.1 he)
-      exact (greedyCliqueScanM_preserves hadj [] _ (by simp) List.nodup_nil
-        (fun _ h ↦ by simp at h) hv).2.1
-    have hlen0 : ⟪greedyCliqueComponentM adj (compVerts c0) (compEdges c0)⟫.length = 3 := by
-      rw [← List.toFinset_card_of_nodup hnd0, h0_eq]; decide
-    have hlen3 : ⟪greedyCliqueComponentM adj (compVerts c3) (compEdges c3)⟫.length = 2 := by
-      rw [← List.toFinset_card_of_nodup hnd3, h3_eq]; decide
-    unfold selectionProcessM at hret
-    simp only [comps, selectionProcessGo, hlen0, hlen3, show ¬(3 < 2) by omega, ↓reduceIte,
-      Option.map_some, Option.some.injEq] at hret
-    rw [← hret, h0_eq]
-    decide
-  exact ⟨adj, compVerts, compEdges, comps, S, hadj, hcomps_nd,
-    by simp [comps], hret, hmax, hcard⟩
+      by_cases hemp : cp.edges.isEmpty = true
+      · simp [hemp]
+      · simp only [hemp, Bool.false_eq_true, ↓reduceIte]
+        have hperm := TimeM.mergeSort_perm cp.edges
+        have hw2 : ∀ e ∈ ⟪greedyCliqueScanWithEdgesM adj [] []
+            ⟪TimeM.mergeSort cp.edges⟫⟫.2, e.weight ≤ 2 := by
+          intro e he
+          rcases greedyCliqueScanWithEdgesM_snd_mem adj [] [] _ he with hnil | hmem
+          · simp at hnil
+          · rw [he_eq e (hperm.mem_iff.1 hmem)]
+        have hls := greedyCliqueScanWithEdgesM_snd_length_le adj [] []
+          ⟪TimeM.mergeSort cp.edges⟫
+        rw [List.length_nil, zero_add, TimeM.mergeSort_same_length] at hls
+        have := sumEdgeWeightsM_le_const _ 2 hw2
+        omega
+  obtain ⟨cp0, hcp0_mem, hcp0_eq⟩ := hbfs.2.1 0
+  have hcp0_lt : cp0.seed.val < 3 :=
+    (hreach (SimpleGraph.ConnectedComponent.exact hcp0_eq)).1 (by decide)
+  obtain ⟨p, hp_eq, _, hp_card⟩ :=
+    selectionProcessGo_hi adj cps none (fun S ↦ S.toFinset.card = 3) 5
+      (fun _ h ↦ by simp at h) hcomp_good
+      (Or.inr ⟨cp0, hcp0_mem, hcomp_k3 cp0 hcp0_mem hcp0_lt⟩)
+  have hret : ⟪selectionProcessM adj incEdges Fin.val 5 [0, 1, 2, 3, 4]⟫ = some p.1 := by
+    simp [selectionProcessM, cps, hp_eq]
+  obtain ⟨S', hS', hmax'⟩ := selectionProcessM_isMaximalClique hadj incEdges Fin.val 5
+    [0, 1, 2, 3, 4] (by decide) (fun v ↦ by fin_cases v <;> decide)
+    (fun v ↦ v.isLt) (fun _ _ h ↦ Fin.ext h) hinc_valid hinc_nodup hinc_complete
+  rw [hret] at hS'; cases hS'
+  exact ⟨adj, incEdges, p.1, hadj, hret, hmax', hp_card⟩
 
 end Algorithm4AndLemma5
 

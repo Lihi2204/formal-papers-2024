@@ -114,7 +114,8 @@ theorem besselAuxU_self (A : ℝ) {z : ℝ} (hz : 0 < z) : besselAuxU A z z = 1 
   rwa [show (A - 2) / 2 + 1 = A / 2 by ring] at h
 
 /-- Positive Bessel argument `ζ(x) = (2 * √r / |α|) * √D(x)` for the linear diffusivity profile. -/
-@[expose] noncomputable def linearBesselArg (D₀ α r L x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def linearBesselArg (D₀ α r L x : ℝ) : ℝ :=
   (2 * Real.sqrt r / |α|) * Real.sqrt (linearDiffusivity D₀ α L x)
 
 /-- Unfolding lemma for `linearBesselArg`. -/
@@ -148,7 +149,8 @@ theorem hasDerivAt_linearBesselArg {D₀ α r L x : ℝ} (hα_ne : α ≠ 0)
 
 /-- Exact closed-form MFPT for the linear diffusivity profile `D(x) = D₀ + α * (x - L / 2)` on
 `[0, L]` with absorbing target at `0` and reflecting boundary at `L`. -/
-@[expose] noncomputable def linearReflectingMFPT (D₀ α A r L x_r x₀ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def linearReflectingMFPT (D₀ α A r L x_r x₀ : ℝ) : ℝ :=
   ((linearBesselArg D₀ α r L 0 / linearBesselArg D₀ α r L x_r) ^ (A / 2) *
       besselAuxU A (linearBesselArg D₀ α r L 0) (linearBesselArg D₀ α r L L) -
     (linearBesselArg D₀ α r L x₀ / linearBesselArg D₀ α r L x_r) ^ (A / 2) *
@@ -826,10 +828,10 @@ theorem tendsto_linearReflectingMFPT_zero {D₀ A r L x_r x₀ : ℝ}
           _ = _ := by rw [hcancel _ hz₀, hcancel _ hzx₀]; ring
     _ = _ := mul_div_mul_right _ _ (Real.sqrt_pos.mpr (mul_pos hzr hzL)).ne'
 
-/-- Reflection duality `(α, A) ↔ (-α, 2 - A)` at the right boundary `x₀ = x_r = L` for
-`A ∈ {0, 1, 2}` (`MAIN.tex`, line 270). -/
+/-- Reflection duality `(α, A) ↔ (-α, 2 - A)` at the right boundary `x₀ = x_r = L`
+for arbitrary noise prescription `A : ℝ` (`MAIN.tex`, line 270). -/
 theorem linearReflectingMFPT_right_symm {D₀ α A r L : ℝ} (hL : 0 < L) (hr : 0 < r)
-    (hα : |α| < 2 * D₀ / L) (hα_ne : α ≠ 0) (hA : A ∈ ({0, 1, 2} : Set ℝ)) :
+    (hα : |α| < 2 * D₀ / L) (hα_ne : α ≠ 0) :
     linearReflectingMFPT D₀ (-α) (2 - A) r L L L = linearReflectingMFPT D₀ α A r L L L := by
   have hz_swap0 : linearBesselArg D₀ (-α) r L 0 = linearBesselArg D₀ α r L L := by
     rw [linearBesselArg_def, linearBesselArg_def, abs_neg, linearDiffusivity_def,
@@ -841,19 +843,34 @@ theorem linearReflectingMFPT_right_symm {D₀ α A r L : ℝ} (hL : 0 < L) (hr :
   have hz₀ := linearBesselArg_pos hr hα_ne (linearDiffusivity_pos hL hα (left_mem_Icc.mpr hL.le))
   have hzL := linearBesselArg_pos hr hα_ne (linearDiffusivity_pos hL hα (right_mem_Icc.mpr hL.le))
   have hU_symm : besselAuxU (2 - A) zL z₀ = besselAuxU A z₀ zL := by
-    simp only [mem_insert_iff, mem_singleton_iff] at hA
-    rcases hA with rfl | rfl | rfl
-    · rw [besselAuxU_def, besselAuxU_def, show (2 - (0 : ℝ)) / 2 = ((1 : ℤ) : ℝ) by norm_num,
-        show (2 - (0 : ℝ) - 2) / 2 = 0 by norm_num, show (0 : ℝ) / 2 = 0 by norm_num,
-        show ((0 : ℝ) - 2) / 2 = -((1 : ℤ) : ℝ) by norm_num, Real.besselK_neg_left,
-        Real.besselI_neg_int]; norm_num; ring
-    · norm_num [sub_self]
-      rw [besselAuxU_one hzL hz₀, besselAuxU_one hz₀ hzL, mul_comm zL z₀,
-        ← Real.cosh_neg (zL - z₀), neg_sub]
-    · rw [besselAuxU_def, besselAuxU_def, show (2 - (2 : ℝ)) / 2 = 0 by norm_num,
-        show (2 - (2 : ℝ) - 2) / 2 = -((1 : ℤ) : ℝ) by norm_num,
-        show (2 : ℝ) / 2 = ((1 : ℤ) : ℝ) by norm_num, Real.besselK_neg_left,
-        Real.besselI_neg_int]; norm_num; ring
+    have hKμ : Real.besselK (((2 - A) - 2) / 2) z₀ = Real.besselK (A / 2) z₀ := by
+      rw [show ((2 - A) - 2) / 2 = -(A / 2) by ring, Real.besselK_neg_left]
+    have hKν : Real.besselK ((2 - A) / 2) zL = Real.besselK ((A - 2) / 2) zL := by
+      rw [show (2 - A) / 2 = -((A - 2) / 2) by ring, Real.besselK_neg_left]
+    have hconn1 := Real.two_mul_sin_pi_mul_besselK (A / 2) hz₀
+    have hconn2 := Real.two_mul_sin_pi_mul_besselK ((A - 2) / 2) hzL
+    have hsin : Real.sin (Real.pi * ((A - 2) / 2)) = -Real.sin (Real.pi * (A / 2)) := by
+      rw [show Real.pi * ((A - 2) / 2) = Real.pi * (A / 2) - Real.pi by ring, Real.sin_sub_pi]
+    have hpi_diff : Real.pi * (besselAuxU (2 - A) zL z₀ - besselAuxU A z₀ zL) = 0 := by
+      rw [besselAuxU_def, besselAuxU_def, hKμ, hKν,
+        show ((2 - A) - 2) / 2 = -(A / 2) by ring,
+        show (2 - A) / 2 = -((A - 2) / 2) by ring]
+      calc Real.pi * (Real.besselK ((A - 2) / 2) zL * Real.besselI (-(A / 2)) z₀ +
+              Real.besselI (-((A - 2) / 2)) zL * Real.besselK (A / 2) z₀ -
+              (Real.besselK (A / 2) z₀ * Real.besselI ((A - 2) / 2) zL +
+                Real.besselI (A / 2) z₀ * Real.besselK ((A - 2) / 2) zL))
+          = Real.besselK ((A - 2) / 2) zL *
+              (Real.pi * (Real.besselI (-(A / 2)) z₀ - Real.besselI (A / 2) z₀)) +
+            Real.besselK (A / 2) z₀ *
+              (Real.pi * (Real.besselI (-((A - 2) / 2)) zL - Real.besselI ((A - 2) / 2) zL)) := by
+            ring
+        _ = Real.besselK ((A - 2) / 2) zL *
+              (2 * Real.sin (Real.pi * (A / 2)) * Real.besselK (A / 2) z₀) +
+            Real.besselK (A / 2) z₀ *
+              (2 * Real.sin (Real.pi * ((A - 2) / 2)) * Real.besselK ((A - 2) / 2) zL) := by
+            rw [← hconn1, ← hconn2]
+        _ = 0 := by rw [hsin]; ring
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hpi_diff).resolve_left Real.pi_ne_zero)
   have hpow_symm : (zL / z₀) ^ ((2 - A) / 2) * z₀ = (z₀ / zL) ^ (A / 2) * zL := by
     rw [div_rpow hzL.le hz₀.le, div_rpow hz₀.le hzL.le, show (2 - A) / 2 = 1 - A / 2 by ring,
       rpow_sub hzL, rpow_sub hz₀, rpow_one, rpow_one, div_div_div_eq, div_mul_eq_mul_div,

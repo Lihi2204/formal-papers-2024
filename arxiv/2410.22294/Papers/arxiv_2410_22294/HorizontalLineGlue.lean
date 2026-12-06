@@ -55,8 +55,8 @@ domain via straightening.
 ## Source correspondence
 
 - `2d_p.tex` (`arXiv:2410.22294`):
-  `\label{thm:strips}`,
-  `\label{lemma:brute_force_bilipschitz}`.
+  Theorem 1.5 (`2d_p.tex:312-322`),
+  Lemma 5.3 (`2d_p.tex:898-904`).
 
 ## Formalization Notes
 

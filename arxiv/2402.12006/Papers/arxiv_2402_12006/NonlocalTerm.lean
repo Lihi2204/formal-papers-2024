@@ -23,26 +23,25 @@ import TauCeti.Analysis.Distribution.TemperedDistribution.Lp
 /-!
 # Neutral Scalar Field Reduction `φ_u` and Nonlocal Energy `Ψ`
 
-This module formalizes the Riesz/Bessel reduction, quartic estimate `\eqref{nonlocal}`,
+This module formalizes the Riesz/Bessel reduction, quartic estimate Eq. (11),
 differentiability, and Lemma 2.2(i) of Shen, Squassina, and Zeng
 (`arXiv:2402.12006`, Section 2.1, lines 534–639):
 - For fixed `u ∈ H^s(ℝ³)`, the coupling source `K(x) u(x)²` belongs to `L²(ℝ³)`, and
   `φ_u = G_{2t} * (K u²) ∈ L^{t,2}(ℝ³)` uniquely solves `(I - Δ)^t φ_u = K(x) u²` weakly.
 - The nonlocal functional `Ψ(u) = ∫ K(x) φ_u(x) u(x)² dx = ‖φ_u‖_{L^{t,2}(ℝ³)}²` satisfies
   nonnegativity, strict positivity for nonzero `u`, quartic scaling `Ψ(θ u) = θ⁴ Ψ(u)`, the
-  quartic bound `\eqref{nonlocal}`, and continuous Fréchet differentiability `Ψ ∈ C¹(X, ℝ)` with
+  quartic bound Eq. (11), and continuous Fréchet differentiability `Ψ ∈ C¹(X, ℝ)` with
   `Ψ'(u)[ψ] = 4 ∫ K(x) φ_u(x) u(x) ψ(x) dx`.
 
 ## Main declarations
 
 * `Papers.arxiv_2402_12006.phiOf`: unique solution `φ_u = G_{2t} * (K u²) ∈ Lt2 t` to
   `(I - Δ)^t φ_u = K u²`.
-* `Papers.arxiv_2402_12006.besselInner_phiOf`: variational identity `\eqref{Lax}`.
+* `Papers.arxiv_2402_12006.besselInner_phiOf`: variational identity Eq. (10).
 * `Papers.arxiv_2402_12006.nonlocalFunctional`: nonlocal quartic energy `Ψ(u)`.
 * `Papers.arxiv_2402_12006.nonlocalDeriv`, `Papers.arxiv_2402_12006.nonlocalDerivCLM`:
   directional and Fréchet derivatives `Ψ'(u)`.
-* `Papers.arxiv_2402_12006.exists_nonlocalFunctional_le_mul_pow`: quartic bound
-  `\eqref{nonlocal}`.
+* `Papers.arxiv_2402_12006.exists_nonlocalFunctional_le_mul_pow`: quartic bound Eq. (11).
 * `Papers.arxiv_2402_12006.nonlocalFunctional_nonneg`,
   `Papers.arxiv_2402_12006.nonlocalFunctional_smul`,
   `Papers.arxiv_2402_12006.eq_zero_of_nonlocalFunctional_eq_zero`: Lemma 2.2(i) and strict
@@ -53,10 +52,10 @@ differentiability, and Lemma 2.2(i) of Shen, Squassina, and Zeng
 ## Source correspondence
 
 * `LMX24.tex` (`\subsection{Formulation of problem}`, lines 534–639):
-  * Lax–Milgram / Riesz representation `\eqref{Lax}` (lines 549–552): `phiOf`, `besselInner_phiOf`.
-  * Bessel kernel convolution `\eqref{Yukawa}` (lines 293–298, 555): `phiOf_toLp_eq_convolution`.
-  * Quartic estimate `\eqref{nonlocal}` (lines 565–569): `exists_nonlocalFunctional_le_mul_pow`.
-  * Lemma 2.2(i) `\label{Psi}` (lines 611–612): `nonlocalFunctional_nonneg`,
+  * Lax–Milgram / Riesz representation Eq. (10) (lines 549–552): `phiOf`, `besselInner_phiOf`.
+  * Bessel kernel convolution Eq. (4) (lines 293–298, 555): `phiOf_toLp_eq_convolution`.
+  * Quartic estimate Eq. (11) (lines 565–569): `exists_nonlocalFunctional_le_mul_pow`.
+  * Lemma 2.2(i) (lines 611–612): `nonlocalFunctional_nonneg`,
     `nonlocalFunctional_smul`.
 
 ## Formalization Notes
@@ -252,6 +251,7 @@ private lemma couplingBilinSourceLp_ae {s : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s 
   (memLp_two_weight_mul_mul hs₀ hs₁ hK u v).coeFn_toLp
 
 /-- The coupling source term `K(x) u(x)²` as an element of `Lp ℝ 2 volume`. -/
+@[nolint defsWithUnderscore]
 def couplingSourceLp {s : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1)
     {K : R3 → ℝ} (hK : HasCouplingWeight s K) (u : Hs s) :
     Lp ℝ 2 (volume : Measure R3) :=
@@ -268,32 +268,156 @@ theorem couplingSourceLp_ae {s : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1)
 theorem eq_zero_of_besselNorm_eq_zero {t : ℝ} {d : Lt2 t} (hd : besselNorm d = 0) :
     d = 0 := by
   rw [besselNorm_def, norm_eq_zero] at hd
-  have hdist : d.toBessel.toDistr = 0 := by rw [hd, BesselPotentialSpace.toDistr_zero]
+  have hdist : (besselRescale d).toBessel.toDistr = 0 := by
+    rw [hd, BesselPotentialSpace.toDistr_zero]
   rw [PaperLib.RealFracSobolev.toDistr_toBessel] at hdist
   have hdist' :
-      Lp.toTemperedDistributionCLM ℂ (volume : Measure R3) 2 (Complex.ofRealCLM.compLp d.toLp) =
+      Lp.toTemperedDistributionCLM ℂ (volume : Measure R3) 2
+          (Complex.ofRealCLM.compLp (besselRescale d).toLp) =
         Lp.toTemperedDistributionCLM ℂ (volume : Measure R3) 2 0 := by
-    change Lp.toTemperedDistribution (Complex.ofRealCLM.compLp d.toLp) =
+    change Lp.toTemperedDistribution (Complex.ofRealCLM.compLp (besselRescale d).toLp) =
       Lp.toTemperedDistribution (0 : Lp ℂ 2 volume)
     rw [hdist, Lp.toTemperedDistribution_zero]
-  have hlp0 : Complex.ofRealCLM.compLp d.toLp = 0 :=
+  have hlp0 : Complex.ofRealCLM.compLp (besselRescale d).toLp = 0 :=
     LinearMap.ker_eq_bot.mp
       (Lp.ker_toTemperedDistributionCLM_eq_bot (E := R3) (F := ℂ) (μ := volume) (p := 2)) hdist'
-  refine PaperLib.RealFracSobolev.ext (Lp.ext ?_)
-  filter_upwards [Lp.coeFn_zero ℝ 2 (volume : Measure R3),
-    Lp.coeFn_zero ℂ 2 (volume : Measure R3),
-    Complex.ofRealCLM.coeFn_compLp d.toLp] with x hzR hzC hcomp
-  have h0 : (Complex.ofRealCLM.compLp d.toLp : R3 → ℂ) x = 0 := by
-    rw [hlp0, hzC, Pi.zero_apply]
-  rw [hcomp, Complex.ofRealCLM_apply, Complex.ofReal_eq_zero] at h0
-  rw [h0, PaperLib.RealFracSobolev.toLp_zero, hzR, Pi.zero_apply]
+  have hres0 : besselRescale d = 0 := by
+    refine PaperLib.RealFracSobolev.ext (Lp.ext ?_)
+    filter_upwards [Lp.coeFn_zero ℝ 2 (volume : Measure R3),
+      Lp.coeFn_zero ℂ 2 (volume : Measure R3),
+      Complex.ofRealCLM.coeFn_compLp (besselRescale d).toLp] with x hzR hzC hcomp
+    have h0 : (Complex.ofRealCLM.compLp (besselRescale d).toLp : R3 → ℂ) x = 0 := by
+      rw [hlp0, hzC, Pi.zero_apply]
+    rw [hcomp, Complex.ofRealCLM_apply, Complex.ofReal_eq_zero] at h0
+    rw [h0, PaperLib.RealFracSobolev.toLp_zero, hzR, Pi.zero_apply]
+  exact eq_zero_of_besselRescale_eq_zero hres0
+
+private lemma two_pi_pos' : (0 : ℝ) < 2 * π := by positivity
+
+/-- The physical-space Bessel potential kernel `G_s(x) = (2π)^{-3} G_s^{TauCeti}((2π)^{-1} x)`
+on `ℝ³`, matching Eq. (4) of `LMX24.tex` with Mathlib Fourier transform
+`𝓕 (besselKernelPhys s) ξ = (1 + (2π‖ξ‖)²)^{-s/2}`. -/
+@[expose, nolint defsWithUnderscore]
+def besselKernelPhys (s : ℝ) (x : R3) : ℝ :=
+  (2 * π) ^ (-3 : ℝ) * TauCeti.besselKernel s ((2 * π)⁻¹ • x)
+
+theorem besselKernelPhys_def (s : ℝ) (x : R3) :
+    besselKernelPhys s x = (2 * π) ^ (-3 : ℝ) * TauCeti.besselKernel s ((2 * π)⁻¹ • x) := rfl
+
+theorem besselKernelPhys_nonneg {s : ℝ} (hs : 0 < s) (x : R3) :
+    0 ≤ besselKernelPhys s x :=
+  mul_nonneg (Real.rpow_pos_of_pos two_pi_pos' _).le (TauCeti.besselKernel_nonneg hs _)
+
+theorem integrable_besselKernelPhys {s : ℝ} (hs : 0 < s) :
+    Integrable (besselKernelPhys s : R3 → ℝ) volume :=
+  ((TauCeti.integrable_besselKernel hs).comp_smul (inv_pos.mpr two_pi_pos').ne').const_mul _
+
+theorem integral_besselKernelPhys {s : ℝ} (hs : 0 < s) :
+    ∫ x : R3, besselKernelPhys s x = 1 := by
+  simp_rw [besselKernelPhys_def]
+  rw [integral_const_mul]
+  have hcomp := Measure.integral_comp_smul_of_nonneg (μ := (volume : Measure R3))
+    (TauCeti.besselKernel s : R3 → ℝ) (2 * π)⁻¹ (hR := (inv_pos.mpr two_pi_pos').le)
+  rw [hcomp, finrank_euclideanSpace_fin, inv_pow, inv_inv, smul_eq_mul,
+    TauCeti.integral_besselKernel hs, mul_one, ← Real.rpow_natCast (2 * π) 3,
+    ← Real.rpow_add two_pi_pos']
+  norm_num
+
+theorem fourier_besselKernelPhys {s : ℝ} (hs : 0 < s) (ξ : R3) :
+    𝓕 (fun x : R3 ↦ (besselKernelPhys s x : ℂ)) ξ =
+      (((1 + (2 * π * ‖ξ‖) ^ 2) ^ (-s / 2) : ℝ) : ℂ) := by
+  rw [Real.fourier_eq']
+  have hcomp := Measure.integral_comp_smul_of_nonneg (μ := (volume : Measure R3))
+    (fun y : R3 ↦ Complex.exp (↑(-2 * π * ⟪y, (2 * π) • ξ⟫_ℝ) * Complex.I) •
+      (TauCeti.besselKernel s y : ℂ)) (2 * π)⁻¹ (hR := (inv_pos.mpr two_pi_pos').le)
+  have heq : (fun x : R3 ↦ Complex.exp (↑(-2 * π * ⟪x, ξ⟫_ℝ) * Complex.I) •
+      (besselKernelPhys s x : ℂ)) =
+      fun x : R3 ↦ (((2 * π) ^ (-3 : ℝ) : ℝ) : ℂ) •
+        (Complex.exp (↑(-2 * π * ⟪(2 * π)⁻¹ • x, (2 * π) • ξ⟫_ℝ) * Complex.I) •
+          (TauCeti.besselKernel s ((2 * π)⁻¹ • x) : ℂ)) := by
+    ext x
+    have hinner : ⟪(2 * π)⁻¹ • x, (2 * π) • ξ⟫_ℝ = ⟪x, ξ⟫_ℝ := by
+      rw [inner_smul_left, inner_smul_right, conj_trivial, ← mul_assoc,
+        inv_mul_cancel₀ two_pi_pos'.ne', one_mul]
+    simp only [hinner, besselKernelPhys_def, Complex.ofReal_mul, smul_eq_mul]
+    ring
+  have h1 : (2 * π) ^ (-3 : ℝ) * (2 * π) ^ (3 : ℕ) = 1 := by
+    rw [← Real.rpow_natCast (2 * π) 3, ← Real.rpow_add two_pi_pos']
+    norm_num
+  rw [heq, integral_smul, hcomp, finrank_euclideanSpace_fin, inv_pow, inv_inv,
+    Complex.real_smul, smul_eq_mul, ← mul_assoc, ← Complex.ofReal_mul, h1, Complex.ofReal_one,
+    one_mul, ← Real.fourier_eq', TauCeti.fourier_besselKernel hs, norm_smul,
+    Real.norm_of_nonneg two_pi_pos'.le]
+
+private lemma besselRescaleLp_convolutionLp_besselKernelPhys {s : ℝ} (hs : 0 < s)
+    (g : Lp ℝ 2 (volume : Measure R3)) :
+    besselRescaleLp (convolutionLp ENNReal.ofNat_ne_top (besselKernelPhys s) volume g) =
+      convolutionLp ENNReal.ofNat_ne_top (TauCeti.besselKernel s) volume (besselRescaleLp g) := by
+  refine Lp.ext ?_
+  have hint_phys := integrable_besselKernelPhys hs
+  have hint_tc : Integrable (TauCeti.besselKernel s : R3 → ℝ) volume :=
+    TauCeti.integrable_besselKernel hs
+  have hconv_phys := TauCeti.convolutionLp_ae_eq_convolution_coeFn
+    ENNReal.ofNat_ne_top hint_phys g
+  have hconv_tc := TauCeti.convolutionLp_ae_eq_convolution_coeFn
+    ENNReal.ofNat_ne_top hint_tc (besselRescaleLp g)
+  have hqmp : QuasiMeasurePreserving (fun x : R3 ↦ (2 * π) • x) (volume : Measure R3)
+      (volume : Measure R3) := by
+    refine ⟨(continuous_const_smul (2 * π)).measurable.aemeasurable, ?_⟩
+    rw [Measure.map_addHaar_smul (volume : Measure R3) two_pi_pos'.ne']
+    exact Measure.AbsolutelyContinuous.smul_left Measure.AbsolutelyContinuous.rfl _
+  filter_upwards [coeFn_besselRescaleLp
+      (convolutionLp ENNReal.ofNat_ne_top (besselKernelPhys s) volume g),
+    hqmp.ae_eq_comp hconv_phys, hconv_tc] with x hres hphys htc
+  simp only [Function.comp_apply] at hphys
+  rw [hres, hphys, htc]
+  change (2 * π) ^ (3 / 2 : ℝ) *
+      ∫ y : R3, besselKernelPhys s y * g ((2 * π) • x - y) =
+    ∫ z : R3, TauCeti.besselKernel s z * (besselRescaleLp g : R3 → ℝ) (x - z)
+  have hcomp := Measure.integral_comp_smul_of_nonneg (μ := (volume : Measure R3))
+    (fun z : R3 ↦ TauCeti.besselKernel s z * g ((2 * π) • (x - z))) (2 * π)⁻¹
+    (hR := (inv_pos.mpr two_pi_pos').le)
+  have heq_y : (fun y : R3 ↦ besselKernelPhys s y * g ((2 * π) • x - y)) =
+      fun y : R3 ↦ (2 * π) ^ (-3 : ℝ) *
+        (TauCeti.besselKernel s ((2 * π)⁻¹ • y) * g ((2 * π) • (x - (2 * π)⁻¹ • y))) := by
+    ext y
+    rw [besselKernelPhys_def, smul_sub, smul_smul, mul_inv_cancel₀ two_pi_pos'.ne', one_smul]
+    ring
+  rw [heq_y, integral_const_mul, hcomp, finrank_euclideanSpace_fin, inv_pow, inv_inv,
+    smul_eq_mul, ← mul_assoc, ← mul_assoc,
+    show (2 * π) ^ (3 / 2 : ℝ) * (2 * π) ^ (-3 : ℝ) * (2 * π) ^ (3 : ℕ) =
+        (2 * π) ^ (3 / 2 : ℝ) by
+      rw [mul_assoc, ← Real.rpow_natCast (2 * π) 3, ← Real.rpow_add two_pi_pos']
+      norm_num,
+    ← integral_const_mul]
+  refine integral_congr_ae ?_
+  have hmp : MeasurePreserving (fun z : R3 ↦ x - z) (volume : Measure R3) (volume : Measure R3) :=
+    Measure.measurePreserving_sub_left volume x
+  filter_upwards [hmp.quasiMeasurePreserving.ae_eq_comp (coeFn_besselRescaleLp g)] with z hz
+  simp only [Function.comp_apply] at hz
+  rw [hz]; ring
 
 private def convolveBessel {t : ℝ} (ht₀ : 0 < t)
     (g : Lp ℝ 2 (volume : Measure R3)) : Lt2 t :=
-  let convLp := convolutionLp ENNReal.ofNat_ne_top (TauCeti.besselKernel (2 * t)) volume g
-  have hmem2t := TauCeti.memSobolev_convolutionLp_besselKernel (E := R3)
-    (by positivity : 0 < 2 * t) ENNReal.ofNat_ne_top g
+  let convLp := convolutionLp ENNReal.ofNat_ne_top (besselKernelPhys (2 * t)) volume g
+  have h2t : 0 < 2 * t := by positivity
+  have hmem_res : MemSobolev (2 * t) 2 (Lp.toTemperedDistribution
+      (Complex.ofRealCLM.compLp (besselRescaleLp convLp))) := by
+    rw [besselRescaleLp_convolutionLp_besselKernelPhys h2t g]
+    exact TauCeti.memSobolev_convolutionLp_besselKernel h2t ENNReal.ofNat_ne_top
+      (besselRescaleLp g)
+  have hmem2t : MemSobolev (2 * t) 2 (Lp.toTemperedDistribution
+      (Complex.ofRealCLM.compLp convLp)) :=
+    memSobolev_of_besselRescaleLp hmem_res
   ⟨convLp, hmem2t.mono (by linarith : t ≤ 2 * t)⟩
+
+private lemma besselRescale_convolveBessel_toLp {t : ℝ} (ht₀ : 0 < t)
+    (g : Lp ℝ 2 (volume : Measure R3)) :
+    (besselRescale (convolveBessel ht₀ g)).toLp =
+      convolutionLp ENNReal.ofNat_ne_top (TauCeti.besselKernel (2 * t)) volume
+        (besselRescaleLp g) := by
+  rw [besselRescale_toLp]
+  exact besselRescaleLp_convolutionLp_besselKernelPhys (by positivity : 0 < 2 * t) g
 
 private lemma besselInner_convolveBessel {t : ℝ} (ht₀ : 0 < t)
     (g : Lp ℝ 2 (volume : Measure R3)) (v : Lt2 t) :
@@ -301,34 +425,34 @@ private lemma besselInner_convolveBessel {t : ℝ} (ht₀ : 0 < t)
   have h2t : 0 < 2 * t := by positivity
   have hdist2t :
       TemperedDistribution.besselPotential R3 ℂ (2 * t)
-          (convolveBessel ht₀ g).toBessel.toDistr =
-        Lp.toTemperedDistribution (Complex.ofRealCLM.compLp g) := by
-    rw [PaperLib.RealFracSobolev.toDistr_toBessel]
+          (besselRescale (convolveBessel ht₀ g)).toBessel.toDistr =
+        Lp.toTemperedDistribution (Complex.ofRealCLM.compLp (besselRescaleLp g)) := by
+    rw [PaperLib.RealFracSobolev.toDistr_toBessel, besselRescale_convolveBessel_toLp ht₀ g]
     exact TauCeti.besselPotential_toTemperedDistribution_ofReal_convolutionLp h2t
-      ENNReal.ofNat_ne_top g
+      ENNReal.ofNat_ne_top (besselRescaleLp g)
   have hfour_phi :
-      (𝓕 (convolveBessel ht₀ g).toBessel.toLp : Lp ℂ 2 volume) =ᵐ[volume]
+      (𝓕 (besselRescale (convolveBessel ht₀ g)).toBessel.toLp : Lp ℂ 2 volume) =ᵐ[volume]
         fun ξ : R3 ↦ (((1 + ‖ξ‖ ^ 2) ^ (t / 2) : ℝ) : ℂ) •
-          (convolveBessel ht₀ g).fourierLp ξ :=
+          (besselRescale (convolveBessel ht₀ g)).fourierLp ξ :=
     PaperLib.RealFracSobolev.fourier_toBessel_toLp_ae _
   have hfour_v :
-      (𝓕 v.toBessel.toLp : Lp ℂ 2 volume) =ᵐ[volume]
-        fun ξ : R3 ↦ (((1 + ‖ξ‖ ^ 2) ^ (t / 2) : ℝ) : ℂ) • v.fourierLp ξ :=
-    PaperLib.RealFracSobolev.fourier_toBessel_toLp_ae v
+      (𝓕 (besselRescale v).toBessel.toLp : Lp ℂ 2 volume) =ᵐ[volume]
+        fun ξ : R3 ↦ (((1 + ‖ξ‖ ^ 2) ^ (t / 2) : ℝ) : ℂ) • (besselRescale v).fourierLp ξ :=
+    PaperLib.RealFracSobolev.fourier_toBessel_toLp_ae (besselRescale v)
   have hfour_src :
-      (𝓕 (Complex.ofRealCLM.compLp g) : Lp ℂ 2 volume) =ᵐ[volume]
+      (𝓕 (Complex.ofRealCLM.compLp (besselRescaleLp g)) : Lp ℂ 2 volume) =ᵐ[volume]
         fun ξ : R3 ↦ (((1 + ‖ξ‖ ^ 2) ^ t : ℝ) : ℂ) •
-          (convolveBessel ht₀ g).fourierLp ξ := by
+          (besselRescale (convolveBessel ht₀ g)).fourierLp ξ := by
     set w : R3 → ℂ := fun ξ ↦ (((1 + ‖ξ‖ ^ 2) ^ t : ℝ) : ℂ)
     have hw : w.HasTemperateGrowth := by fun_prop
-    have hloc : LocallyIntegrable (fun ξ : R3 ↦ w ξ • (convolveBessel ht₀ g).fourierLp ξ)
-        volume :=
+    have hloc : LocallyIntegrable
+        (fun ξ : R3 ↦ w ξ • (besselRescale (convolveBessel ht₀ g)).fourierLp ξ) volume :=
       ((Lp.memLp _).locallyIntegrable one_le_two).continuous_smul hw.1.continuous
     refine Lp.ae_eq_of_toTemperedDistribution_apply_eq _ hloc fun ψ ↦ ?_
     have hd :
-        ((𝓕 (Complex.ofRealCLM.compLp g) : Lp ℂ 2 volume) : 𝓢'(R3, ℂ)) =
+        ((𝓕 (Complex.ofRealCLM.compLp (besselRescaleLp g)) : Lp ℂ 2 volume) : 𝓢'(R3, ℂ)) =
         TemperedDistribution.smulLeftCLM ℂ w
-          ((convolveBessel ht₀ g).fourierLp : 𝓢'(R3, ℂ)) := by
+          ((besselRescale (convolveBessel ht₀ g)).fourierLp : 𝓢'(R3, ℂ)) := by
       rw [← Lp.fourier_toTemperedDistribution_eq, ← hdist2t,
         TemperedDistribution.fourier_besselPotential_eq_smulLeftCLM_fourier_apply,
         PaperLib.RealFracSobolev.toDistr_toBessel, Lp.fourier_toTemperedDistribution_eq,
@@ -337,18 +461,21 @@ private lemma besselInner_convolveBessel {t : ℝ} (ht₀ : 0 < t)
         ext ξ; simp [w, mul_div_cancel_left₀ _ (two_ne_zero' ℝ)]
       rw [hw_eq]
     rw [hd, Lp.smulLeftCLM_toTemperedDistribution_apply hw _ ψ]
-  change (⟪(convolveBessel ht₀ g).toBessel.toLp, v.toBessel.toLp⟫_ℂ).re = _
+  rw [besselInner_def]
+  change (⟪(besselRescale (convolveBessel ht₀ g)).toBessel.toLp,
+    (besselRescale v).toBessel.toLp⟫_ℂ).re = _
   rw [← Lp.inner_fourier_eq, L2.inner_def]
   change Complex.reCLM (∫ ξ : R3,
-    ⟪(𝓕 (convolveBessel ht₀ g).toBessel.toLp : Lp ℂ 2 volume) ξ,
-      (𝓕 v.toBessel.toLp : Lp ℂ 2 volume) ξ⟫_ℂ) = _
+    ⟪(𝓕 (besselRescale (convolveBessel ht₀ g)).toBessel.toLp : Lp ℂ 2 volume) ξ,
+      (𝓕 (besselRescale v).toBessel.toLp : Lp ℂ 2 volume) ξ⟫_ℂ) = _
   rw [← Complex.reCLM.integral_comp_comm (L2.integrable_inner _ _)]
   have h_lhs_rhs :
       (∫ ξ : R3, Complex.reCLM
-        ⟪(𝓕 (convolveBessel ht₀ g).toBessel.toLp : Lp ℂ 2 volume) ξ,
-          (𝓕 v.toBessel.toLp : Lp ℂ 2 volume) ξ⟫_ℂ) =
+        ⟪(𝓕 (besselRescale (convolveBessel ht₀ g)).toBessel.toLp : Lp ℂ 2 volume) ξ,
+          (𝓕 (besselRescale v).toBessel.toLp : Lp ℂ 2 volume) ξ⟫_ℂ) =
       (∫ ξ : R3, Complex.reCLM
-        ⟪(𝓕 (Complex.ofRealCLM.compLp g) : Lp ℂ 2 volume) ξ, v.fourierLp ξ⟫_ℂ) := by
+        ⟪(𝓕 (Complex.ofRealCLM.compLp (besselRescaleLp g)) : Lp ℂ 2 volume) ξ,
+          (besselRescale v).fourierLp ξ⟫_ℂ) := by
     refine integral_congr_ae ?_
     filter_upwards [hfour_phi, hfour_v, hfour_src] with ξ h1 h2 h3
     rw [h1, h2, h3]
@@ -357,23 +484,35 @@ private lemma besselInner_convolveBessel {t : ℝ} (ht₀ : 0 < t)
     have hpow : (1 + ‖ξ‖ ^ 2) ^ (t / 2) * (1 + ‖ξ‖ ^ 2) ^ (t / 2) = (1 + ‖ξ‖ ^ 2) ^ t := by
       rw [← Real.rpow_add (by positivity), add_halves]
     calc (1 + ‖ξ‖ ^ 2) ^ (t / 2) * ((1 + ‖ξ‖ ^ 2) ^ (t / 2) *
-          (⟪(convolveBessel ht₀ g).fourierLp ξ, v.fourierLp ξ⟫_ℂ).re)
+          (⟪(besselRescale (convolveBessel ht₀ g)).fourierLp ξ,
+            (besselRescale v).fourierLp ξ⟫_ℂ).re)
         = ((1 + ‖ξ‖ ^ 2) ^ (t / 2) * (1 + ‖ξ‖ ^ 2) ^ (t / 2)) *
-            (⟪(convolveBessel ht₀ g).fourierLp ξ, v.fourierLp ξ⟫_ℂ).re := by ring
+            (⟪(besselRescale (convolveBessel ht₀ g)).fourierLp ξ,
+              (besselRescale v).fourierLp ξ⟫_ℂ).re := by ring
       _ = (1 + ‖ξ‖ ^ 2) ^ t *
-            (⟪(convolveBessel ht₀ g).fourierLp ξ, v.fourierLp ξ⟫_ℂ).re := by rw [hpow]
+            (⟪(besselRescale (convolveBessel ht₀ g)).fourierLp ξ,
+              (besselRescale v).fourierLp ξ⟫_ℂ).re := by rw [hpow]
   rw [h_lhs_rhs, Complex.reCLM.integral_comp_comm (L2.integrable_inner _ _)]
-  change (⟪𝓕 (Complex.ofRealCLM.compLp g), v.fourierLp⟫_ℂ).re = _
+  change (⟪𝓕 (Complex.ofRealCLM.compLp (besselRescaleLp g)),
+    (besselRescale v).fourierLp⟫_ℂ).re = _
   rw [PaperLib.RealFracSobolev.fourierLp_def, Lp.inner_fourier_eq, L2.inner_def]
   change Complex.reCLM (∫ x : R3, _) = _
   rw [← Complex.reCLM.integral_comp_comm (L2.integrable_inner _ _)]
-  refine integral_congr_ae ?_
-  filter_upwards [Complex.ofRealCLM.coeFn_compLp g,
-    Complex.ofRealCLM.coeFn_compLp v.toLp] with x h1 h2
-  rw [h1, h2]
-  simp only [Complex.reCLM_apply, Complex.ofRealCLM_apply, RCLike.inner_apply, Complex.conj_ofReal,
-    ← Complex.ofReal_mul, Complex.ofReal_re]
-  ring
+  have hres_int :
+      (∫ x : R3, Complex.reCLM
+        ⟪(Complex.ofRealCLM.compLp (besselRescaleLp g) : R3 → ℂ) x,
+          (Complex.ofRealCLM.compLp (besselRescale v).toLp : R3 → ℂ) x⟫_ℂ) =
+      ⟪besselRescaleLp g, besselRescaleLp v.toLp⟫_ℝ := by
+    rw [L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [Complex.ofRealCLM.coeFn_compLp (besselRescaleLp g),
+      Complex.ofRealCLM.coeFn_compLp (besselRescale v).toLp] with x h1 h2
+    rw [h1, h2, besselRescale_toLp]
+    simp only [Complex.reCLM_apply, Complex.ofRealCLM_apply, RCLike.inner_apply,
+      Complex.conj_ofReal, ← Complex.ofReal_mul, Complex.ofReal_re, conj_trivial]
+  rw [hres_int, inner_besselRescaleLp, L2.inner_def]
+  refine integral_congr_ae (.of_forall fun x ↦ ?_)
+  simp [RCLike.inner_apply, conj_trivial, mul_comm]
 
 private lemma besselNorm_convolveBessel_le {t : ℝ} (ht₀ : 0 < t)
     (g : Lp ℝ 2 (volume : Measure R3)) :
@@ -442,17 +581,17 @@ private def convolveBesselCLM {t : ℝ} (ht₀ : 0 < t) :
         have hd_in : besselInner d d = 0 := hd_eq ▸ hd_lhs
         rw [besselInner_self, sq_eq_zero_iff] at hd_in
         exact sub_eq_zero.mp (eq_zero_of_besselNorm_eq_zero hd_in) }
-    (Real.sqrt (1 + (2 * π) ^ (2 * t)))
+    (Real.sqrt 2)
     (fun g ↦ by
-      have h1 := PaperLib.RealFracSobolev.norm_le_norm_toBessel ht₀.le (convolveBessel ht₀ g)
+      have h1 := norm_le_sqrt_two_mul_besselNorm ht₀.le (convolveBessel ht₀ g)
       have h2 := besselNorm_convolveBessel_le ht₀ g
-      rw [besselNorm_def] at h2
       calc ‖convolveBessel ht₀ g‖
-          ≤ Real.sqrt (1 + (2 * π) ^ (2 * t)) * ‖(convolveBessel ht₀ g).toBessel‖ := h1
-        _ ≤ Real.sqrt (1 + (2 * π) ^ (2 * t)) * ‖g‖ :=
+          ≤ Real.sqrt 2 * besselNorm (convolveBessel ht₀ g) := h1
+        _ ≤ Real.sqrt 2 * ‖g‖ :=
             mul_le_mul_of_nonneg_left h2 (Real.sqrt_nonneg _))
 
 /-- Convolution `φ_u = G_{2t} * (K u²)` in `Lt2 t` solving `(I - Δ)^t φ_u = K u²` weakly. -/
+@[nolint defsWithUnderscore]
 def phiOf {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀ : 0 < t)
     {K : R3 → ℝ} (hK : HasCouplingWeight s K) (u : Hs s) : Lt2 t :=
   convolveBessel ht₀ (couplingSourceLp hs₀ hs₁ hK u)
@@ -461,7 +600,7 @@ theorem phiOf_toLp_eq_convolution {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1
     {K : R3 → ℝ} (hK : HasCouplingWeight s K) (u : Hs s) :
     (phiOf hs₀ hs₁ ht₀ hK u).toLp =
       convolutionLp ENNReal.ofNat_ne_top
-        (TauCeti.besselKernel (2 * t)) (volume : Measure R3) (couplingSourceLp hs₀ hs₁ hK u) := by
+        (besselKernelPhys (2 * t)) (volume : Measure R3) (couplingSourceLp hs₀ hs₁ hK u) := by
   rfl
 
 /-- Pointwise nonnegativity a.e. of `φ_u = G_{2t} * (K u²)`. -/
@@ -473,14 +612,14 @@ theorem phiOf_toLp_nonneg_ae {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht
     filter_upwards [couplingSourceLp_ae hs₀ hs₁ hK u, hK.2.2] with x hcoe hKp
     simp only [Pi.zero_apply, hcoe]
     exact mul_nonneg hKp.le (sq_nonneg _)
-  have hconv := TauCeti.convolutionLp_besselKernel_nonneg (E := R3)
-    (by positivity : 0 < 2 * t) ENNReal.ofNat_ne_top hnonneg
+  have hconv := TauCeti.convolutionLp_nonneg (μ := (volume : Measure R3)) ENNReal.ofNat_ne_top
+    (ae_of_all _ (besselKernelPhys_nonneg (by positivity : 0 < 2 * t))) hnonneg
   rw [← Lp.coeFn_nonneg] at hconv
   rw [phiOf_toLp_eq_convolution]
   filter_upwards [hconv] with x hx
   simpa only [Pi.zero_apply] using hx
 
-/-- Equation `\eqref{Lax}`: `(φ_u, v)_{L^{t,2}(ℝ³)} = ∫ K(x) u(x)² v(x) dx` for all
+/-- Eq. (10): `(φ_u, v)_{L^{t,2}(ℝ³)} = ∫ K(x) u(x)² v(x) dx` for all
 `v ∈ L^{t,2}(ℝ³)`. -/
 theorem besselInner_phiOf {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀ : 0 < t)
     {K : R3 → ℝ} (hK : HasCouplingWeight s K) (u : Hs s) (v : Lt2 t) :
@@ -493,11 +632,12 @@ theorem besselInner_phiOf {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀
 
 end CouplingEstimates
 
-/-! ### Nonlocal Functional `Ψ`, Quartic Bound `\eqref{nonlocal}`, and Lemma 2.2(i) -/
+/-! ### Nonlocal Functional `Ψ`, Quartic Bound Eq. (11), and Lemma 2.2(i) -/
 
 section NonlocalFunctional
 
 /-- The nonlocal quartic energy `Ψ(u) = ∫ K(x) φ_u(x) u(x)² dx`. -/
+@[nolint defsWithUnderscore]
 def nonlocalFunctional {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀ : 0 < t)
     {K : R3 → ℝ} (hK : HasCouplingWeight s K) (u : Hs s) : ℝ :=
   ∫ x : R3, K x * ((phiOf hs₀ hs₁ ht₀ hK u).toLp x * u.toLp x ^ 2)
@@ -510,6 +650,7 @@ theorem nonlocalFunctional_def {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (
   rfl
 
 /-- The directional derivative `Ψ'(u)[ψ] = 4 ∫ K(x) φ_u(x) u(x) ψ(x) dx`. -/
+@[nolint defsWithUnderscore]
 def nonlocalDeriv {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀ : 0 < t)
     {K : R3 → ℝ} (hK : HasCouplingWeight s K) (u ψ : Hs s) : ℝ :=
   4 * ∫ x : R3, K x * ((phiOf hs₀ hs₁ ht₀ hK u).toLp x * (u.toLp x * ψ.toLp x))
@@ -521,7 +662,7 @@ theorem nonlocalDeriv_def {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀
       4 * ∫ x : R3, K x * ((phiOf hs₀ hs₁ ht₀ hK u).toLp x * (u.toLp x * ψ.toLp x)) := by
   rfl
 
-/-- Identity `Ψ(u) = ‖φ_u‖_{L^{t,2}(ℝ³)}²` from `\eqref{Lax}` with `v = φ_u`. -/
+/-- Identity `Ψ(u) = ‖φ_u‖_{L^{t,2}(ℝ³)}²` from Eq. (10) with `v = φ_u`. -/
 theorem nonlocalFunctional_eq_besselNorm_sq {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1)
     (ht₀ : 0 < t) {K : R3 → ℝ} (hK : HasCouplingWeight s K) (u : Hs s) :
     nonlocalFunctional hs₀ hs₁ ht₀ hK u = besselNorm (phiOf hs₀ hs₁ ht₀ hK u) ^ 2 := by
@@ -541,37 +682,55 @@ theorem eq_zero_of_nonlocalFunctional_eq_zero {s t : ℝ} (hs₀ : 3 / 4 < s) (h
     (hu : nonlocalFunctional hs₀ hs₁ ht₀ hK u = 0) : u = 0 := by
   rw [nonlocalFunctional_eq_besselNorm_sq, sq_eq_zero_iff] at hu
   have hphi0 : phiOf hs₀ hs₁ ht₀ hK u = 0 := eq_zero_of_besselNorm_eq_zero hu
+  have hres0 : besselRescale (phiOf hs₀ hs₁ ht₀ hK u) = 0 := by
+    rw [hphi0, besselRescale_zero]
   have hdist2t := TauCeti.besselPotential_toTemperedDistribution_ofReal_convolutionLp
-    (E := R3) (by positivity : 0 < 2 * t) ENNReal.ofNat_ne_top (couplingSourceLp hs₀ hs₁ hK u)
+    (E := R3) (by positivity : 0 < 2 * t) ENNReal.ofNat_ne_top
+    (besselRescaleLp (couplingSourceLp hs₀ hs₁ hK u))
   have hcomp0 : Complex.ofRealCLM.compLp (0 : Lp ℝ 2 (volume : Measure R3)) = 0 := by
     refine Lp.ext ?_
     filter_upwards [Complex.ofRealCLM.coeFn_compLp (0 : Lp ℝ 2 (volume : Measure R3)),
       Lp.coeFn_zero ℝ 2 (volume : Measure R3),
       Lp.coeFn_zero ℂ 2 (volume : Measure R3)] with x h1 h2 h3
     simp only [h1, h2, h3, Pi.zero_apply, Complex.ofRealCLM_apply, Complex.ofReal_zero]
-  rw [← phiOf_toLp_eq_convolution hs₀ hs₁ ht₀ hK u, hphi0,
-    PaperLib.RealFracSobolev.toLp_zero, hcomp0,
+  rw [← besselRescale_convolveBessel_toLp ht₀ (couplingSourceLp hs₀ hs₁ hK u),
+    show convolveBessel ht₀ (couplingSourceLp hs₀ hs₁ hK u) = phiOf hs₀ hs₁ ht₀ hK u from rfl,
+    hres0, PaperLib.RealFracSobolev.toLp_zero, hcomp0,
     Lp.toTemperedDistribution_zero, map_zero] at hdist2t
   have hdist2t' :
       Lp.toTemperedDistributionCLM ℂ (volume : Measure R3) 2
-          (Complex.ofRealCLM.compLp (couplingSourceLp hs₀ hs₁ hK u)) =
+          (Complex.ofRealCLM.compLp (besselRescaleLp (couplingSourceLp hs₀ hs₁ hK u))) =
         Lp.toTemperedDistributionCLM ℂ (volume : Measure R3) 2 0 := by
-    change Lp.toTemperedDistribution (Complex.ofRealCLM.compLp (couplingSourceLp hs₀ hs₁ hK u)) =
+    change Lp.toTemperedDistribution
+        (Complex.ofRealCLM.compLp (besselRescaleLp (couplingSourceLp hs₀ hs₁ hK u))) =
       Lp.toTemperedDistribution (0 : Lp ℂ 2 volume)
     rw [Lp.toTemperedDistribution_zero]
     exact hdist2t.symm
-  have hlp0 : Complex.ofRealCLM.compLp (couplingSourceLp hs₀ hs₁ hK u) = 0 :=
+  have hlp0_res : Complex.ofRealCLM.compLp (besselRescaleLp (couplingSourceLp hs₀ hs₁ hK u)) = 0 :=
     LinearMap.ker_eq_bot.mp
       (Lp.ker_toTemperedDistributionCLM_eq_bot (E := R3) (F := ℂ) (μ := volume) (p := 2))
       hdist2t'
+  have hres_zero : besselRescaleLp (couplingSourceLp hs₀ hs₁ hK u) = 0 := by
+    refine Lp.ext ?_
+    filter_upwards [Lp.coeFn_zero ℝ 2 (volume : Measure R3),
+      Lp.coeFn_zero ℂ 2 (volume : Measure R3),
+      Complex.ofRealCLM.coeFn_compLp (besselRescaleLp (couplingSourceLp hs₀ hs₁ hK u))]
+      with x hzR hzC hcomp
+    have h0 : (Complex.ofRealCLM.compLp (besselRescaleLp (couplingSourceLp hs₀ hs₁ hK u)) :
+        R3 → ℂ) x = 0 := by
+      rw [hlp0_res, hzC, Pi.zero_apply]
+    rw [hcomp, Complex.ofRealCLM_apply, Complex.ofReal_eq_zero] at h0
+    rw [h0, hzR, Pi.zero_apply]
+  have hlp0 : couplingSourceLp hs₀ hs₁ hK u = 0 := by
+    have hnorm0 : ‖couplingSourceLp hs₀ hs₁ hK u‖ = 0 := by
+      rw [← norm_besselRescaleLp, hres_zero, norm_zero]
+    exact norm_eq_zero.mp hnorm0
   refine PaperLib.RealFracSobolev.ext (Lp.ext ?_)
   filter_upwards [Lp.coeFn_zero ℝ 2 (volume : Measure R3),
-    Lp.coeFn_zero ℂ 2 (volume : Measure R3),
-    Complex.ofRealCLM.coeFn_compLp (couplingSourceLp hs₀ hs₁ hK u),
-    couplingSourceLp_ae hs₀ hs₁ hK u, hK.2.2] with x hzR hzC hcomp hsrc hKp
-  have h0 : (Complex.ofRealCLM.compLp (couplingSourceLp hs₀ hs₁ hK u) : R3 → ℂ) x = 0 := by
-    rw [hlp0, hzC, Pi.zero_apply]
-  rw [hcomp, Complex.ofRealCLM_apply, Complex.ofReal_eq_zero, hsrc] at h0
+    couplingSourceLp_ae hs₀ hs₁ hK u, hK.2.2] with x hzR hsrc hKp
+  have h0 : (couplingSourceLp hs₀ hs₁ hK u : R3 → ℝ) x = 0 := by
+    rw [hlp0, hzR, Pi.zero_apply]
+  rw [hsrc] at h0
   have hsq0 : u.toLp x ^ 2 = 0 := (mul_eq_zero.mp h0).resolve_left hKp.ne'
   rw [sq_eq_zero_iff.mp hsq0, PaperLib.RealFracSobolev.toLp_zero, hzR, Pi.zero_apply]
 
@@ -608,7 +767,7 @@ theorem nonlocalFunctional_smul {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) 
 
 end NonlocalFunctional
 
-/-! ### Bilinear Convolution Operator, Quartic Bound `\eqref{nonlocal}`, and Smoothness -/
+/-! ### Bilinear Convolution Operator, Quartic Bound Eq. (11), and Smoothness -/
 
 section BilinearAndSmoothness
 
@@ -731,7 +890,7 @@ theorem exists_nonlocalFunctional_le_mul_norm_pow {s t : ℝ} (hs₀ : 3 / 4 < s
     _ ≤ max (M_inf * C4) 1 * ‖u‖ ^ 4 :=
         mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_nonneg (norm_nonneg u) 4)
 
-/-- Quartic bound `\eqref{nonlocal}` on the spectral norm: there exists `C > 0` such that
+/-- Quartic bound Eq. (11) on the spectral norm: there exists `C > 0` such that
 `Ψ(u) ≤ C ‖u‖_X⁴` for all `u ∈ H^s(ℝ³)`. -/
 theorem exists_nonlocalFunctional_le_mul_pow {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1)
     (ht₀ : 0 < t) {V K : R3 → ℝ} (hV : HasSpectralGapPotential s V) (hK : HasCouplingWeight s K) :
@@ -847,6 +1006,7 @@ private def couplingBilinSourceCLM {s : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1)
     (norm_couplingBilinSourceLp_le_opNorm hs₀ hs₁ hK)
 
 /-- Symmetric continuous bilinear map `(u, v) ↦ G_{2t} * (K u v)` into `Lt2 t`. -/
+@[nolint defsWithUnderscore]
 def phiOfBilin {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀ : 0 < t)
     {K : R3 → ℝ} (hK : HasCouplingWeight s K) :
     Hs s →L[ℝ] Hs s →L[ℝ] Lt2 t :=
@@ -955,20 +1115,8 @@ private def besselInnerCLM {t : ℝ} (ht₀ : 0 ≤ t) : Lt2 t →L[ℝ] Lt2 t �
       map_smul' := fun c φ ↦ by ext ψ; simp [besselInner_smul_left] }
     (2 ^ t)
     (fun φ ψ ↦ by
-      have h1 : besselNorm φ ≤ 2 ^ (t / 2) * ‖φ‖ := by
-        have h := PaperLib.RealFracSobolev.norm_toBessel_le ht₀ φ
-        have hpow : (2 : ℝ) ^ (t / 2) * 2 ^ (-t / 2) = 1 := by
-          rw [← Real.rpow_add two_pos]; ring_nf; exact Real.rpow_zero 2
-        calc besselNorm φ = 2 ^ (t / 2) * (2 ^ (-t / 2) * ‖φ.toBessel‖) := by
-              rw [besselNorm_def, ← mul_assoc, hpow, one_mul]
-          _ ≤ 2 ^ (t / 2) * ‖φ‖ := mul_le_mul_of_nonneg_left h (by positivity)
-      have h2 : besselNorm ψ ≤ 2 ^ (t / 2) * ‖ψ‖ := by
-        have h := PaperLib.RealFracSobolev.norm_toBessel_le ht₀ ψ
-        have hpow : (2 : ℝ) ^ (t / 2) * 2 ^ (-t / 2) = 1 := by
-          rw [← Real.rpow_add two_pos]; ring_nf; exact Real.rpow_zero 2
-        calc besselNorm ψ = 2 ^ (t / 2) * (2 ^ (-t / 2) * ‖ψ.toBessel‖) := by
-              rw [besselNorm_def, ← mul_assoc, hpow, one_mul]
-          _ ≤ 2 ^ (t / 2) * ‖ψ‖ := mul_le_mul_of_nonneg_left h (by positivity)
+      have h1 : besselNorm φ ≤ 2 ^ (t / 2) * ‖φ‖ := besselNorm_le_two_rpow_mul_norm ht₀ φ
+      have h2 : besselNorm ψ ≤ 2 ^ (t / 2) * ‖ψ‖ := besselNorm_le_two_rpow_mul_norm ht₀ ψ
       have hpowt : (2 : ℝ) ^ (t / 2) * 2 ^ (t / 2) = 2 ^ t := by
         rw [← Real.rpow_add two_pos, add_halves]
       calc |besselInner φ ψ| ≤ besselNorm φ * besselNorm ψ := abs_besselInner_le φ ψ
@@ -977,6 +1125,7 @@ private def besselInnerCLM {t : ℝ} (ht₀ : 0 ≤ t) : Lt2 t →L[ℝ] Lt2 t �
         _ = 2 ^ t * ‖φ‖ * ‖ψ‖ := by rw [← hpowt]; ring)
 
 /-- Continuous linear functional representation of `Ψ'(u)` in `(H^s(ℝ³))^*`. -/
+@[nolint defsWithUnderscore]
 def nonlocalDerivCLM {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) (ht₀ : 0 < t)
     {K : R3 → ℝ} (hK : HasCouplingWeight s K) (u : Hs s) : StrongDual ℝ (Hs s) :=
   (4 : ℝ) • ((besselInnerCLM ht₀.le (phiOf hs₀ hs₁ ht₀ hK u)).comp

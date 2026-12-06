@@ -36,22 +36,21 @@ Formalization of Sections 3, 5, and 6 of Mahir Bilen Can, *"MDS Stabilizer Poset
 - **MDS Stabilizer Characterizations**: equivalence with MDS trace-alternating dual codes
   `isMDSStabilizerPosetCode_iff_dual_isMDSPosetCode`, sufficient condition for the primal
   additive code `isMDSPosetCode_of_isMDSStabilizerPosetCode`, base-`q^2` logarithmic and
-  `I`-ideal-perfect characterization  `isMDSStabilizerPosetCode_iff_idealPerfect` (with parity
+  `I`-ideal-perfect characterization `isMDSStabilizerPosetCode_iff_idealPerfect` (with parity
   equivalence `isMDSStabilizerPosetCode_logb_parity_iff`), and the explicit `Fin 2` over `ZMod 2`
   counterexample `intro_T5_log_q_counterexample`.
 
 ## Source correspondence
 
 * `smds.tex` (`arXiv:2410.20993v1`):
-  * Section 3 (lines 813–820, Remark , part 2): stabilizer `P`-purity equivalences
+  * Section 3 (lines 813–820, Remark 3.4, part 2): stabilizer `P`-purity equivalences
     (`isPosetPure_stabilizer_iff_dual`, `isPosetPure_stabilizer_iff_eq_dual`,
     `posetMinDist_dual_le_posetMinDist_add`) and counterexample
     (`remark_pure_and_intro_T1_counterexample`).
-  * Section 5 (lines 158–162 and 919–962, Theorem ): unconditional dual Singleton
+  * Section 5 (lines 158–162 and 919–962, Theorem 1.1): unconditional dual Singleton
     bound (`quantum_poset_singleton_bound_unconditional`) and `P`-pure Quantum Poset Singleton Bound
     (`quantum_poset_singleton_bound`, `quantum_poset_singleton_bound_zpow`).
-  * Section 6 (lines 218–227, 259–263, 983–1072, Theorems  and
-    ): dual MDS characterization
+  * Section 6 (lines 218–227, 259–263, 983–1072, Theorems 1.3 and 1.5): dual MDS characterization
     (`isMDSStabilizerPosetCode_iff_dual_isMDSPosetCode`), primal MDS sufficiency
     (`isMDSPosetCode_of_isMDSStabilizerPosetCode`), and ideal-perfect characterization
     (`isMDSStabilizerPosetCode_iff_idealPerfect`, `isMDSStabilizerPosetCode_logb_parity_iff`,
@@ -59,17 +58,17 @@ Formalization of Sections 3, 5, and 6 of Mahir Bilen Can, *"MDS Stabilizer Poset
 
 ## Formalization Notes
 
-* In Remark  (part 2, lines 817–820) and Theorem  (lines 158–162,
-  956–961), `D ⊆ D^{⊥_a}` forces `d_P(D^{⊥_a}) ≤ d_P(D)` whenever `Q(S) ≠ ⊥`, whereas stabilizer
-  `P`-purity is equivalent to `d_P(Q) ≤ d_P(D)` (i.e. `d_P(Q) = d_P(D^{⊥_a})` for `K > 1`), and
-  Theorem  requires `IsPosetPure` (`remark_pure_and_intro_T1_counterexample`).
-* In Theorem  (lines 259–263, 1054–1071), `D^{⊥_a}` is an additive `P`-code over
+* In Remark 3.4 (part 2, lines 817–820) and Theorem 1.1 (lines 158–162, 956–961), `D ⊆ D^{⊥_a}`
+  forces `d_P(D^{⊥_a}) ≤ d_P(D)` whenever `Q(S) ≠ ⊥`, whereas stabilizer `P`-purity is equivalent to
+  `d_P(Q) ≤ d_P(D)` (i.e. `d_P(Q) = d_P(D^{⊥_a})` for `K > 1`), and Theorem 1.1 requires
+  `IsPosetPure` (`remark_pure_and_intro_T1_counterexample`).
+* In Theorem 1.5 (lines 259–263, 1054–1071), `D^{⊥_a}` is an additive `P`-code over
   `F_{q^2}` (alphabet size `q^2`), so the logarithmic integrality and ideal-size conditions require
   base `q^2` (`Real.logb (q^2) |D^{⊥_a}|`, equivalently `log_q K + n ∈ 2ℤ`) rather than base `q`
   (`intro_T5_log_q_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_20993
 
@@ -361,6 +360,7 @@ end PurityAndSingletonBound
 section BinaryPauliHelpers
 
 /-- Standard `1`-element `ZMod 2`-basis of `ZMod 2` indexed by `Unit`. -/
+@[nolint defsWithUnderscore]
 noncomputable def binaryBasis : Module.Basis Unit (ZMod 2) (ZMod 2) :=
   (Pi.basisFun (ZMod 2) Unit).map (LinearEquiv.funUnique Unit (ZMod 2) (ZMod 2))
 
@@ -372,11 +372,18 @@ theorem isTraceDualBasis_binaryBasis :
 
 /-- Binary multi-qubit Pauli operator `X(a) Z(b)` in
 `Matrix.quditErrorGroup binaryBasis binaryBasis J`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mkBinaryPauli {J : Type*} [Fintype J] [DecidableEq J]
     (a b : J → ZMod 2) : Matrix.quditErrorGroup binaryBasis binaryBasis J :=
   ⟨⟨Matrix.quditPauli binaryBasis binaryBasis a b,
       Matrix.quditPauli_mem_unitaryGroup binaryBasis binaryBasis a b⟩,
     Matrix.quditPauli_unitary_mem_quditErrorGroup binaryBasis binaryBasis a b⟩
+
+/-- Underlying matrix of `mkBinaryPauli a b`. -/
+@[simp]
+theorem coe_mkBinaryPauli {J : Type*} [Fintype J] [DecidableEq J] (a b : J → ZMod 2) :
+    ((mkBinaryPauli a b).1 : Matrix (J → Unit → ZMod 2) (J → Unit → ZMod 2) ℂ) =
+      Matrix.quditPauli binaryBasis binaryBasis a b := by rfl
 
 /-- Symplectic coordinates of `mkBinaryPauli a b` equal `(a, b)`. -/
 theorem toSymplecticFun_mkBinaryPauli {J : Type*} [Fintype J] [DecidableEq J]
@@ -444,6 +451,7 @@ theorem natCard_closure_singleton_involution {G : Type*} [Group G] {g : G}
   rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_bool]
 
 /-- Coordinate equivalence identifying `J → ZMod 2` with `J → Unit → ZMod 2`. -/
+@[expose, nolint defsWithUnderscore]
 def binaryCoordEquiv (J : Type*) : (J → ZMod 2) ≃ (J → Unit → ZMod 2) where
   toFun x j _ := x j
   invFun y j := y j ()
@@ -1109,6 +1117,7 @@ theorem isMDSStabilizerPosetCode_iff_idealPerfect
     exact_mod_cast h
   rw [isMDSStabilizerPosetCode_iff_dual_isMDSPosetCode hEF hγ hαβ hK P hpure,
     PosetCode.isMDSPosetCode_addSubgroup_iff_logb P D_dual, hcard_E]
+  simp only [isIdealPerfectStabilizerPosetCode_def]
   rfl
 
 end IdealPerfectChar

@@ -51,7 +51,7 @@ Two-Sphere* (`20250309Rigid-motion-revisionEPCTF.tex`):
   `isRelativeEquilibrium_of_frame_principalMoment_eq_zero`,
   `isRelativeEquilibrium_of_axisymmetric_zero_moment`,
   `isRelativeEquilibrium_of_frame_axisymmetric_zero_moment`,
-  `eulerZXZ_axisymmetric_zero_moment_kinematics` (all in `Papers.«arxiv-2409.16545»`).
+  `eulerZXZ_axisymmetric_zero_moment_kinematics` (all in `Papers.arxiv_2409_16545`).
 - **Non-degenerate axisymmetric case**:
   `const_of_isPrincipalEulerSolution_axisymmetric_zero_one`,
   `const_bodyAngularVel_of_axisymmetric_zero_one`,
@@ -99,7 +99,7 @@ From `20250309Rigid-motion-revisionEPCTF.tex` (Section 4):
   `const_bodyAngularVel_of_axisymmetric_zero_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_16545
 
@@ -246,15 +246,20 @@ end ZeroMoment
 
 section SymmetricPositive
 
-/-- Core axisymmetric torque-balance rigidity (`I 0 = I 1` and `0 < I 2`): any principal-axis
-Euler solution `Ω` satisfying time-independent single-particle torque equations for a diagonal
-inertia matrix `inertiaTensor m Q = Matrix.diagonal I` must be constant. -/
+/-- Core axisymmetric torque-balance rigidity (`I 0 = I 1` and `0 < I 2`, with `0 ≤ m i`): any
+principal-axis Euler solution `Ω` satisfying time-independent single-particle torque equations for
+a nonnegative-mass diagonal inertia matrix `inertiaTensor m Q = Matrix.diagonal I` must be
+constant. -/
 theorem const_of_isPrincipalEulerSolution_axisymmetric_zero_one {ι : Type*} [Fintype ι]
-    {m : ι → ℝ} {Q : ι → Fin 3 → ℝ} {I : Fin 3 → ℝ} {Ω : ℝ → Fin 3 → ℝ}
+    {m : ι → ℝ} (hm : ∀ i, 0 ≤ m i) {Q : ι → Fin 3 → ℝ} {I : Fin 3 → ℝ} {Ω : ℝ → Fin 3 → ℝ}
     {v : ι → Fin 3 → ℝ} (hdiag : inertiaTensor m Q = Matrix.diagonal I)
     (hPrinc : IsPrincipalEulerSolution I Ω) (h01 : I 0 = I 1) (h2_pos : 0 < I 2)
     (hv : ∀ t i, Q i ⨯₃ (eulerField I (Ω t) ⨯₃ Q i) + Ω t ⨯₃ (Q i ⨯₃ (Ω t ⨯₃ Q i)) = v i)
     (t : ℝ) : Ω t = Ω 0 := by
+  have htri2 : 0 ≤ I 0 + I 1 - I 2 := by
+    rw [principalMoment_triangle_two hdiag]
+    exact mul_nonneg two_pos.le (Finset.sum_nonneg fun i _ ↦ mul_nonneg (hm i) (sq_nonneg _))
+  have _h0_pos : 0 < I 0 := by linarith
   by_contra ht
   have hnc : ¬ ∀ s : ℝ, Ω s = Ω 0 := fun hall ↦ ht (hall t)
   have hΩ2 : ∀ s : ℝ, Ω s 2 = Ω 0 2 := fun s ↦ by
@@ -312,7 +317,8 @@ theorem const_bodyAngularVel_of_axisymmetric_zero_one {ι : Type*} [Fintype ι]
     (isMatrixEulerSolution_diagonal_iff h0_pos.ne' h1_pos.ne' h2_pos.ne' Ω).mp hEuler
   obtain ⟨v, hv⟩ := exists_bodyParticle_const_torque_of_frame hm hD hinv hSO hRd hΩ hPrinc hq_sol
   have hconst : ∀ t, Ω t = Ω 0 :=
-    fun t ↦ const_of_isPrincipalEulerSolution_axisymmetric_zero_one hdiag hPrinc h01 h2_pos hv t
+    fun t ↦ const_of_isPrincipalEulerSolution_axisymmetric_zero_one (fun i ↦ (hm i).le)
+      hdiag hPrinc h01 h2_pos hv t
   exact ⟨hconst, isRelativeEquilibrium_of_const_bodyAngularVel_frame hSO hRd hΩ
     (fun _ _ ↦ rfl) hconst⟩
 
@@ -467,7 +473,7 @@ section Witnesses
 
 private lemma isSO3InvariantOn_dot01 :
     IsSO3InvariantOn Set.univ (fun X : Fin 2 → Fin 3 → ℝ ↦ X 0 ⬝ᵥ X 1) :=
-  fun R hR X _ _ ↦ by
+  isSO3InvariantOn_iff.mpr fun R hR X _ _ ↦ by
     have hRtR : Rᵀ * R = 1 := (Matrix.mem_orthogonalGroup_iff' _ _).mp hR.1
     simp only [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.mulVec_mulVec, hRtR,
       Matrix.one_mulVec]
@@ -548,7 +554,7 @@ theorem exists_rotating_collinear_zero_moment_witness :
     · simpa [hq_eq t 1] using Real.hasDerivAt_cos t
     · simpa [hq_eq t 1] using Real.hasDerivAt_sin t
   have hsol : IsSphericalNBodySolution m r Set.univ U q := by
-    refine ⟨fun _ _ ↦ 0, fun t ↦
+    refine isSphericalNBodySolution_iff.mpr ⟨fun _ _ ↦ 0, fun t ↦
       ⟨trivial, (differentiableAt_and_partialGrad_dot01 (q t)).1, fun i ↦ ?_⟩⟩
     have hsphere : q t i ⬝ᵥ q t i = r i ^ 2 := by
       fin_cases i <;> simp [hq_eq t, r, dotProduct, Fin.sum_univ_three]
@@ -589,7 +595,7 @@ theorem exists_stationary_collinear_c_zero_witness :
   have hinv : IsSO3InvariantOn Set.univ U := isSO3InvariantOn_dot01
   have hrig : IsRigidMotion q := fun _ _ _ _ _ _ ↦ rfl
   have hsol : IsSphericalNBodySolution m r Set.univ U q := by
-    refine ⟨fun _ _ ↦ 1 / 2, fun t ↦
+    refine isSphericalNBodySolution_iff.mpr ⟨fun _ _ ↦ 1 / 2, fun t ↦
       ⟨trivial, (differentiableAt_and_partialGrad_dot01 (q t)).1, fun i ↦ ?_⟩⟩
     have hsphere : q t i ⬝ᵥ q t i = r i ^ 2 := by
       fin_cases i <;> simp [q, Q, r, dotProduct, Fin.sum_univ_three]

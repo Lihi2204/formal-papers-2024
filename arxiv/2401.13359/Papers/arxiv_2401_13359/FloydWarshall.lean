@@ -45,7 +45,7 @@ This module formalizes the polynomial-time tractability results of Kutner and St
 
 * `Papers.arxiv_2401_13359.theorem_seven`: `RRPSigmaZeroDeltaOne ∈ P encRRPInstance`.
 * `Papers.arxiv_2401_13359.theorem_sigma0_poly`: `RRPSigmaZeroOneSwitch ∈ P encRRPInstance`.
-* `Papers.arxiv_2401_13359.corollary_cliqueP`: `RRPClique ∈ P encRRPInstance`.
+* `Papers.arxiv_2401_13359.corollary_cliqueP`: `RRPClique σ ∈ P encRRPInstance`.
 -/
 
 public section

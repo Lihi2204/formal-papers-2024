@@ -24,8 +24,8 @@ verified repair in `Papers.arxiv_2412_16638`.
      the disagreement at $z = 0$, and `Papers.arxiv_2412_16638.appendixA_base_case_repaired`
      proves the amended identity with $2^0$ for all $z \ne 2$.
 
-2. **Omitted vector-field evaluation in Method `4s3pA` step 5 (`Sections/mixedRK.tex:123`, eq. `(7)`)**
-   - **Note**: Equation `(7)` (`mpAstep5`) prints the step readout as
+2. **Omitted vector-field evaluation in Method `4s3pA` step 5 (`Sections/mixedRK.tex:123`, eq. `(8)`)**
+   - **Note**: Equation `(8)` (`mpAstep5`) prints the step readout as
      $u^{n+1} = u^n + \frac{\tau}{2}(y^{(2)} + y^{(4)})$, summing the stage values $y^{(2)}$ and
      $y^{(4)}$ directly rather than their vector-field evaluations $f(y^{(2)})$ and $f(y^{(4)})$.
      For the trivial autonomous ODE $du/dt = 0$ ($f \equiv 0$) with $u^n = 1$ and $\tau = 2$,
@@ -67,13 +67,12 @@ All Lean declarations in `Papers.arxiv_2412_16638` are proved unconditionally **
 - **Formalized mathematical content**:
   - Slope-variable vs. stage-value Runge--Kutta equivalence (`Sections/mixedRK.tex`, eq. `(2)`).
   - Split mixed-precision $n$-stage corrected implicit midpoint tableau (`Figure 1`), quadrature-stage decoupling $b_i a^{(\varepsilon)}_{ij} = 0$ for $n \ge 2$ ($\mathcal{O}(\varepsilon |\tau|^3)$ perturbation bound without smoothness of $f^\varepsilon - f$), equivalence with the 3-step algorithm (`eq. (3)`), classical order 2 without order 3, semi-discrete linear ODE spectral-radius convergence ($\rho((\tau/2)K) < 1$) and divergence ($\rho((\tau/2)K) > 1$), arbitrary-step $A$-stability (`Appendix A`), and the $k = 0$ induction base-case repair.
-  - Grant's smooth-perturbation $\mathcal{O}(\varepsilon |h|^3)$ cancellation theorem under $\sum_{i,j} b_i a^{(\varepsilon)}_{ij} = 0$, together with detailed analyses of Methods `4s3pA`, `4s3pB`, and `4s3pC` (`Subsections 2.2.1–2.2.3`), IEEE 754 binary16/32/64 normal bounds (`Table 1`), half-precision overflow of $1/h^2$ at $h = 0.003$, and FP16 coefficient-truncation stability shrinkage for `4s3pA` (`Figure 2`).
-  - Three-dimensional Kronecker-sum preconditioner $P = I_n \otimes I_n \otimes A + I_n \otimes B \otimes I_n + C \otimes I_n \otimes I_n$, spectral diagonalization inverse $P^{-1}$ (`eq. (10)`), directional tensor-product factorization $T_L T_M T_R$ (`eq. (11)`), lexicographical 3D indexing and strided sweeps ($T_R, T_M, T_L$) including GPU/OpenMP `T_M` kernel index extraction (`Section 4`), exact analytical solutions and discrete preconditioner invertibility for the 3D heat and advection test cases (`Section 5.2`), and the small-$\tau$ preconditioned $\ell_2$ condition-number limit $\lim_{\tau \to 0} \kappa_2 = 1$ (`Section 5.6.1`).
+  - Grant's smooth-perturbation $\mathcal{O}(\varepsilon |h|^3)$ cancellation theorem under $\sum_{i,j} b_i a^{(\varepsilon)}_{ij} = 0$, together with detailed analyses of Methods `4s3pA`, `4s3pB`, and `4s3pC` (`Subsections 2.2.1–2.2.3`), IEEE 754 binary16/32/64 normal bounds (`Table 5`), half-precision overflow of $1/h^2$ at $h = 0.003$, and FP16 coefficient-truncation stability shrinkage for `4s3pA` (`Figure 2`).
+  - Three-dimensional Kronecker-sum preconditioner $P = I_n \otimes I_n \otimes A + I_n \otimes B \otimes I_n + C \otimes I_n \otimes I_n$, spectral diagonalization inverse $P^{-1}$ (`eq. (12)`), directional tensor-product factorization $T_L T_M T_R$ (`eq. (13)`), lexicographical 3D indexing and strided sweeps ($T_R, T_M, T_L$) including GPU/OpenMP `T_M` kernel index extraction (`Section 4`), exact analytical solutions and discrete preconditioner invertibility for the 3D heat and advection test cases (`Section 5.2`), and the small-$\tau$ preconditioned $\ell_2$ condition-number limit $\lim_{\tau \to 0} \kappa_2 = 1$ (`Section 5.6.1`).
 - **Experimental benchmarks**: Hardware timing measurements, Ginkgo C++/CUDA/OpenMP kernel benchmark plots, and iterative solver iteration tables (`Sections 4–5`) are empirical performance measurements in the source preprint rather than mathematical theorems and are outside the scope of the Lean formalization.
 
 ## Module Map
 
-- [`Papers/arxiv_2412_16638.lean`](Papers/arxiv_2412_16638/): top-level umbrella module re-exporting all formalization leaves.
 - [`Papers/arxiv_2412_16638/CorrectedMidpoint.lean`](Papers/arxiv_2412_16638/CorrectedMidpoint.lean): slope/stage RK equivalence, split $n$-stage corrected implicit midpoint method, decoupling, 3-step algorithm equivalence, linear ODE spectral-radius convergence/divergence, and `Appendix A` arbitrary-step $A$-stability.
 - [`Papers/arxiv_2412_16638/PerturbedMethods.lean`](Papers/arxiv_2412_16638/PerturbedMethods.lean): smooth-perturbation $\mathcal{O}(\varepsilon |h|^3)$ cancellation theorem and Method `4s3pA` formalization.
 - [`Papers/arxiv_2412_16638/DIRKMethodsAndStability.lean`](Papers/arxiv_2412_16638/DIRKMethodsAndStability.lean): Methods `4s3pB` and `4s3pC`, IEEE 754 binary16/32/64 normal bounds, FP16 overflow at $h = 0.003$, and FP16 stability-region shrinkage for `4s3pA`.

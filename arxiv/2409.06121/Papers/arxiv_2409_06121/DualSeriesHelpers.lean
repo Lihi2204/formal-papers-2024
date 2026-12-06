@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma, "On new minimal excludants of overpartitions
-related to some $q$-series of Ramanujan", arXiv:2409.06121, https://arxiv.org/abs/2409.06121.
+related to some $q$-series of Ramanujan", arXiv:2409.06121v2, https://arxiv.org/abs/2409.06121.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ derivatives `\partial/\partial z |_{z=1}` algebraically via the nilpotent elemen
 `\varepsilon` (`\varepsilon^2 = 0`). Used in `DualSeriesIdentities` to evaluate the weighted
 series `B(q)`, `C(q)`, and `D(q)` in Sections 3.4--3.5 of Aritram Dhar, Avi Mukhopadhyay, and
 Rishabh Sarma (*"On new minimal excludants of overpartitions related to some $q$-series of
-Ramanujan"*, `arXiv:2409.06121`).
+Ramanujan"*, `arXiv:2409.06121v2`).
 
 ## Main declarations
 
@@ -35,15 +35,14 @@ Ramanujan"*, `arXiv:2409.06121`).
 
 ## Source correspondence
 
-- Sections 3.4--3.5 (`\partial/\partial z |_{z=1}` differentiation steps in `\label{thm:mexsum1}`
-  and `\label{thm:mexsum2}`).
+- Sections 3.4--3.5 (`\partial/\partial z |_{z=1}` differentiation steps in Theorems 2.5 and 2.6).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_06121
 
@@ -106,11 +105,11 @@ lemma coeff_eq_of_X_pow_dvd_sub_ds {A : Type*} [CommRing A] {f g : A⟦X⟧} {n 
   have h0 := PowerSeries.X_pow_dvd_iff.mp h n (Nat.lt_succ_self n); rwa [map_sub, sub_eq_zero] at h0
 
 /-- Canonical ring homomorphism `R⟦X⟧ →+* (DualNumber R)⟦X⟧`. -/
-noncomputable def inlSeries : R⟦X⟧ →+* (DualNumber R)⟦X⟧ :=
+@[expose] noncomputable def inlSeries : R⟦X⟧ →+* (DualNumber R)⟦X⟧ :=
   PowerSeries.map (TrivSqZeroExt.inlHom R R)
 
 /-- Extraction of the `\varepsilon`-component `(DualNumber R)⟦X⟧ → R⟦X⟧`. -/
-noncomputable def sndSeries (F : (DualNumber R)⟦X⟧) : R⟦X⟧ :=
+@[expose] noncomputable def sndSeries (F : (DualNumber R)⟦X⟧) : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (F.coeff n).snd
 
 lemma coeff_inlSeries (f : R⟦X⟧) (n : ℕ) :

@@ -13,9 +13,9 @@ module
 public import Papers.arxiv_2408_03483.ShallowWater
 public import Papers.arxiv_2408_03483.FiniteVolumeNondim
 public import Papers.arxiv_2408_03483.TensorTrainCore
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -27,27 +27,27 @@ import Mathlib.Tactic.Ring
 # Analytical and Manufactured Benchmark Solutions for the 2D Shallow Water Equations
 
 Formalization under standard Lean axioms of the analytical test suite and nonlinear manufactured
-solution from Section 5 (`\label{sec:results}`, Table 1, Sections 5.1–5.4) of `arXiv:2408.03483v1`:
+solution from Section 5 (Table 1, Sections 5.1–5.4) of `arXiv:2408.03483v1`:
 
 1. **Standing physical parameters and scheme tuning table** (`SWEPhysicalParams`,
    `sweStandingParams`, `SchemeTuningParams`, `coastalKelvinTuning`, `inertiaGravityTuning`,
    `barotropicTideTuning`, `manufacturedTuning`).
-2. **Coastal Kelvin wave (Section 5.1, Eq. `(26)`)**: general profile `kelvinWaveField` proved an
+2. **Coastal Kelvin wave (Section 5.1)**: general profile `kelvinWaveField` proved an
    exact classical solution of the linear SWEs for any differentiable waveform `ψ`, specialized to
    both the two-mode profile `coastalKelvinTwoModeField` and the literal printed formula
    `coastalKelvinPrintedField`, with `y`-periodicity and grid-independent rank-`1` tensor-train
    representation (`TensorTrain.AdmitsTTWithRanks ![1, 1, 1]`).
-3. **Inertia-gravity wave (Section 5.2, Eq. `(27)`)**: single-mode `inertiaGravityModeField` with
+3. **Inertia-gravity wave (Section 5.2)**: single-mode `inertiaGravityModeField` with
    dispersion relation $\hat{\omega} = \sqrt{g H (k_x^2 + k_y^2) + f^2}$ proved an exact
    classical solution of the linear SWEs, two-mode superposition `inertiaGravityTwoModeField`
    proved a doubly periodic classical solution, and exact grid-independent TT rank bounds
    `![1, 2, 1]` (single mode) and `![1, 4, 1]` (two-mode superposition).
-4. **Barotropic tide (Section 5.3, Eq. `(28)`)**: single-mode standing wave
+4. **Barotropic tide (Section 5.3)**: single-mode standing wave
    `barotropicTideModeField` proved an exact classical solution of the linear SWEs, resonant
    two-mode superposition `barotropicTideTwoModeField` proved a classical solution satisfying
    coastal/open-boundary resonance $u(t, 0, y) = 0$ and $\eta(t, L, y) = 0$, and exact rank-`1` TT
    representation (`![1, 1, 1]`).
-5. **Nonlinear manufactured solution (Section 5.4, Eq. `(29)`)**: `manufacturedState` and exact
+5. **Nonlinear manufactured solution (Section 5.4)**: `manufacturedState` and exact
    closed-form `manufacturedSource` proved to satisfy the nonlinear SWE balance law identically,
    double periodicity, grid-independent TT rank bound `![1, 3, 1]` for $h$, strict depth positivity
    $999.99 \le h$, and geometric convergence of Algorithm 1 (`shallowWaterDepth_recip_error_le`
@@ -55,15 +55,18 @@ solution from Section 5 (`\label{sec:results}`, Table 1, Sections 5.1–5.4) of 
 
 ## Source correspondence
 
-- `arXiv:2408.03483v1`, Section 5,
-  Table 1, Sections 5.1–5.4, Equations `(26)`–`(29)`.
+- `arXiv:2408.03483v1`, Section 5, Table 1, Sections 5.1–5.4.
 
 ## Formalization Notes
 
-None.
+- In Section 5.1 (`arXiv:2408.03483v1`, `text.tex`, lines 624–629), the displayed formulas for
+  $\eta$ and $v$ print $k_y^{(1)}$ in the second sine term even though $k_y^{(2)} = 2 k_y^{(1)}$
+  is defined on line 629. Both the intended two-mode wave (`coastalKelvinTwoModeWave`,
+  `coastalKelvinTwoModeField`) and the literal printed waveform (`coastalKelvinPrintedWave`,
+  `coastalKelvinPrintedField`) are formalized below.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_03483
 
@@ -92,9 +95,9 @@ noncomputable def celerity (p : SWEPhysicalParams) : ℝ := Real.sqrt (p.g * p.H
 /-- Rossby radius of deformation $R = c / f$. -/
 noncomputable def rossbyRadius (p : SWEPhysicalParams) : ℝ := p.celerity / p.f
 
-theorem celerity_def (p : SWEPhysicalParams) : p.celerity = Real.sqrt (p.g * p.H) := rfl
+theorem celerity_def (p : SWEPhysicalParams) : p.celerity = Real.sqrt (p.g * p.H) := by rfl
 
-theorem rossbyRadius_def (p : SWEPhysicalParams) : p.rossbyRadius = p.celerity / p.f := rfl
+theorem rossbyRadius_def (p : SWEPhysicalParams) : p.rossbyRadius = p.celerity / p.f := by rfl
 
 end SWEPhysicalParams
 
@@ -109,7 +112,7 @@ noncomputable def sweStandingParams (L TFinal : ℝ) : SWEPhysicalParams where
 
 theorem sweStandingParams_def (L TFinal : ℝ) :
     sweStandingParams L TFinal =
-      { g := 10, f := 1 / 10000, H := 1000, L := L, TFinal := TFinal } := rfl
+      { g := 10, f := 1 / 10000, H := 1000, L := L, TFinal := TFinal } := by rfl
 
 @[simp, grind =]
 theorem sweStandingParams_celerity (L TFinal : ℝ) :
@@ -145,14 +148,14 @@ $T = 3$ hr). -/
 noncomputable def manufacturedParams : SWEPhysicalParams := sweStandingParams (10 ^ 7) (3 * 3600)
 
 theorem coastalKelvinParams_def :
-    coastalKelvinParams = sweStandingParams (5 * 10 ^ 6) (3 * 3600) := rfl
+    coastalKelvinParams = sweStandingParams (5 * 10 ^ 6) (3 * 3600) := by rfl
 theorem inertiaGravityParams_def :
-    inertiaGravityParams = sweStandingParams (10 ^ 7) (3 * 3600) := rfl
+    inertiaGravityParams = sweStandingParams (10 ^ 7) (3 * 3600) := by rfl
 theorem barotropicTideParams_def :
     barotropicTideParams =
-      { g := 10, f := 1 / 10000, H := 200, L := 25 * 10 ^ 4, TFinal := 30 * 60 } := rfl
+      { g := 10, f := 1 / 10000, H := 200, L := 25 * 10 ^ 4, TFinal := 30 * 60 } := by rfl
 theorem manufacturedParams_def :
-    manufacturedParams = sweStandingParams (10 ^ 7) (3 * 3600) := rfl
+    manufacturedParams = sweStandingParams (10 ^ 7) (3 * 3600) := by rfl
 
 theorem coastalKelvinParams_celerity_and_rossby :
     coastalKelvinParams.celerity = 100 ∧ coastalKelvinParams.rossbyRadius = 10 ^ 6 :=
@@ -219,19 +222,19 @@ noncomputable def manufacturedTuning : SchemeTuningParams where
 theorem coastalKelvinTuning_def :
     coastalKelvinTuning =
       { cflUpwind3 := 5 / 100000, cfl5th := 25 / 100000, cepsUpwind3 := 1, cepsUpwind5 := 1,
-        cepsWENO5 := 1000 } := rfl
+        cepsWENO5 := 1000 } := by rfl
 theorem inertiaGravityTuning_def :
     inertiaGravityTuning =
       { cflUpwind3 := 1 / 10000, cfl5th := 1 / 1000, cepsUpwind3 := 1, cepsUpwind5 := 1,
-        cepsWENO5 := 500 } := rfl
+        cepsWENO5 := 500 } := by rfl
 theorem barotropicTideTuning_def :
     barotropicTideTuning =
       { cflUpwind3 := 25 / 100000, cfl5th := 5 / 10000, cepsUpwind3 := 1, cepsUpwind5 := 1,
-        cepsWENO5 := 1 } := rfl
+        cepsWENO5 := 1 } := by rfl
 theorem manufacturedTuning_def :
     manufacturedTuning =
       { cflUpwind3 := 5 / 100000, cfl5th := 5 / 1000, cepsUpwind3 := 1 / 10000, cepsUpwind5 := 1,
-        cepsWENO5 := 1 } := rfl
+        cepsWENO5 := 1 } := by rfl
 
 theorem coastalKelvinTuning_pos :
     0 < coastalKelvinTuning.cflUpwind3 ∧ 0 < coastalKelvinTuning.cfl5th ∧
@@ -316,22 +319,25 @@ theorem kelvinWaveField_def (H g f : ℝ) (ψ : ℝ → ℝ) (t x y : ℝ) :
       let c := Real.sqrt (g * H)
       let R := c / f
       sweVec (-H * ψ (y + c * t) * Real.exp (-x / R)) 0
-        (c * ψ (y + c * t) * Real.exp (-x / R)) := rfl
+        (c * ψ (y + c * t) * Real.exp (-x / R)) := by rfl
 
 @[simp, grind =]
 theorem kelvinWaveField_zero_idx (H g f : ℝ) (ψ : ℝ → ℝ) (t x y : ℝ) :
     kelvinWaveField H g f ψ t x y 0 =
-      -H * ψ (y + Real.sqrt (g * H) * t) * Real.exp (-x / (Real.sqrt (g * H) / f)) := rfl
+      -H * ψ (y + Real.sqrt (g * H) * t) * Real.exp (-x / (Real.sqrt (g * H) / f)) := by
+  simp only [kelvinWaveField_def, sweVec_zero]
 
 @[simp, grind =]
 theorem kelvinWaveField_one_idx (H g f : ℝ) (ψ : ℝ → ℝ) (t x y : ℝ) :
-    kelvinWaveField H g f ψ t x y 1 = 0 := rfl
+    kelvinWaveField H g f ψ t x y 1 = 0 := by
+  simp only [kelvinWaveField_def, sweVec_one]
 
 @[simp, grind =]
 theorem kelvinWaveField_two_idx (H g f : ℝ) (ψ : ℝ → ℝ) (t x y : ℝ) :
     kelvinWaveField H g f ψ t x y 2 =
       Real.sqrt (g * H) * ψ (y + Real.sqrt (g * H) * t) *
-        Real.exp (-x / (Real.sqrt (g * H) / f)) := rfl
+        Real.exp (-x / (Real.sqrt (g * H) / f)) := by
+  simp only [kelvinWaveField_def, sweVec_two]
 
 /-- For any differentiable waveform $\psi : \mathbb{R} \to \mathbb{R}$, `kelvinWaveField H g f ψ`
 is an exact classical solution of the linear Shallow Water Equations whenever $g > 0$, $H > 0$,
@@ -362,6 +368,9 @@ theorem isClassicalLinearSWESolution_kelvinWaveField {H g f : ℝ}
       rw [hfn, hval] at hc; exact hc
   have hdη_t : ∀ t x y, HasDerivAt (fun τ ↦ kelvinWaveField H g f ψ τ x y 0)
       (-H * c * deriv ψ (y + c * t) * Real.exp (-x / R)) t := fun t x y ↦ by
+    rw [show (fun τ ↦ kelvinWaveField H g f ψ τ x y 0) =
+        fun τ ↦ -H * ψ (y + c * τ) * Real.exp (-x / R) by
+      ext τ; simp only [kelvinWaveField_zero_idx, c, R]]
     have hcomp := (hψ (y + c * t)).hasDerivAt.comp t (harg_t t y)
     have hfn : (ψ ∘ fun τ ↦ y + c * τ) = fun τ ↦ ψ (y + c * τ) := rfl
     rw [hfn] at hcomp
@@ -370,10 +379,16 @@ theorem isClassicalLinearSWESolution_kelvinWaveField {H g f : ℝ}
         -H * c * deriv ψ (y + c * t) * Real.exp (-x / R) := by ring
     rwa [hval] at hc
   have hdη_x : ∀ t x y, HasDerivAt (fun ξ ↦ kelvinWaveField H g f ψ t ξ y 0)
-      (-H * ψ (y + c * t) * (-(1 / R) * Real.exp (-x / R))) x := fun t x y ↦
-    (hexp_x x).const_mul (-H * ψ (y + c * t))
+      (-H * ψ (y + c * t) * (-(1 / R) * Real.exp (-x / R))) x := fun t x y ↦ by
+    rw [show (fun ξ ↦ kelvinWaveField H g f ψ t ξ y 0) =
+        fun ξ ↦ -H * ψ (y + c * t) * Real.exp (-ξ / R) by
+      ext ξ; simp only [kelvinWaveField_zero_idx, c, R]]
+    exact (hexp_x x).const_mul (-H * ψ (y + c * t))
   have hdη_y : ∀ t x y, HasDerivAt (fun ζ ↦ kelvinWaveField H g f ψ t x ζ 0)
       (-H * deriv ψ (y + c * t) * Real.exp (-x / R)) y := fun t x y ↦ by
+    rw [show (fun ζ ↦ kelvinWaveField H g f ψ t x ζ 0) =
+        fun ζ ↦ -H * ψ (ζ + c * t) * Real.exp (-x / R) by
+      ext ζ; simp only [kelvinWaveField_zero_idx, c, R]]
     have hcomp := (hψ (y + c * t)).hasDerivAt.comp y (harg_y t y)
     have hfn : (ψ ∘ fun ζ ↦ ζ + c * t) = fun ζ ↦ ψ (ζ + c * t) := rfl
     rw [hfn] at hcomp
@@ -383,6 +398,9 @@ theorem isClassicalLinearSWESolution_kelvinWaveField {H g f : ℝ}
     rwa [hval] at hc
   have hdv_t : ∀ t x y, HasDerivAt (fun τ ↦ kelvinWaveField H g f ψ τ x y 2)
       (c ^ 2 * deriv ψ (y + c * t) * Real.exp (-x / R)) t := fun t x y ↦ by
+    rw [show (fun τ ↦ kelvinWaveField H g f ψ τ x y 2) =
+        fun τ ↦ c * ψ (y + c * τ) * Real.exp (-x / R) by
+      ext τ; simp only [kelvinWaveField_two_idx, c, R]]
     have hcomp := (hψ (y + c * t)).hasDerivAt.comp t (harg_t t y)
     have hfn : (ψ ∘ fun τ ↦ y + c * τ) = fun τ ↦ ψ (y + c * τ) := rfl
     rw [hfn] at hcomp
@@ -391,10 +409,16 @@ theorem isClassicalLinearSWESolution_kelvinWaveField {H g f : ℝ}
         c ^ 2 * deriv ψ (y + c * t) * Real.exp (-x / R) := by ring
     rwa [hval] at hc
   have hdv_x : ∀ t x y, HasDerivAt (fun ξ ↦ kelvinWaveField H g f ψ t ξ y 2)
-      (c * ψ (y + c * t) * (-(1 / R) * Real.exp (-x / R))) x := fun t x y ↦
-    (hexp_x x).const_mul (c * ψ (y + c * t))
+      (c * ψ (y + c * t) * (-(1 / R) * Real.exp (-x / R))) x := fun t x y ↦ by
+    rw [show (fun ξ ↦ kelvinWaveField H g f ψ t ξ y 2) =
+        fun ξ ↦ c * ψ (y + c * t) * Real.exp (-ξ / R) by
+      ext ξ; simp only [kelvinWaveField_two_idx, c, R]]
+    exact (hexp_x x).const_mul (c * ψ (y + c * t))
   have hdv_y : ∀ t x y, HasDerivAt (fun ζ ↦ kelvinWaveField H g f ψ t x ζ 2)
       (c * deriv ψ (y + c * t) * Real.exp (-x / R)) y := fun t x y ↦ by
+    rw [show (fun ζ ↦ kelvinWaveField H g f ψ t x ζ 2) =
+        fun ζ ↦ c * ψ (ζ + c * t) * Real.exp (-x / R) by
+      ext ζ; simp only [kelvinWaveField_two_idx, c, R]]
     have hcomp := (hψ (y + c * t)).hasDerivAt.comp y (harg_y t y)
     have hfn : (ψ ∘ fun ζ ↦ ζ + c * t) = fun ζ ↦ ψ (ζ + c * t) := rfl
     rw [hfn] at hcomp
@@ -417,7 +441,8 @@ theorem isClassicalLinearSWESolution_kelvinWaveField {H g f : ℝ}
       (hdv_y t x y).differentiableAt⟩, fun t x y ↦ ?_⟩
   rw [(hdη_t t x y).deriv, (hdη_x t x y).deriv, (hdη_y t x y).deriv, (hdv_t t x y).deriv,
     (hdv_y t x y).deriv]
-  have hkv2 : kelvinWaveField H g f ψ t x y 2 = c * ψ (y + c * t) * Real.exp (-x / R) := rfl
+  have hkv2 : kelvinWaveField H g f ψ t x y 2 = c * ψ (y + c * t) * Real.exp (-x / R) := by
+    simp only [kelvinWaveField_two_idx, c, R]
   simp only [kelvinWaveField_one_idx, hkv2, deriv_const]
   refine ⟨by ring, ?_, ?_⟩
   · have hcor : g * (-H * ψ (y + c * t) * (-(1 / R) * Real.exp (-x / R))) -
@@ -455,18 +480,18 @@ noncomputable def coastalKelvinPrintedField (H g f L : ℝ) : ℝ → ℝ → �
 theorem coastalKelvinTwoModeWave_def (L s : ℝ) :
     coastalKelvinTwoModeWave L s =
       (1 / 10000) * Real.sin ((2 * Real.pi / L) * s) +
-        (2 / 10000) * Real.sin ((4 * Real.pi / L) * s) := rfl
+        (2 / 10000) * Real.sin ((4 * Real.pi / L) * s) := by rfl
 
 theorem coastalKelvinPrintedWave_def (L s : ℝ) :
     coastalKelvinPrintedWave L s =
       (1 / 10000) * Real.sin ((2 * Real.pi / L) * s) +
-        (2 / 10000) * Real.sin ((2 * Real.pi / L) * s) := rfl
+        (2 / 10000) * Real.sin ((2 * Real.pi / L) * s) := by rfl
 
 theorem coastalKelvinTwoModeField_def (H g f L : ℝ) :
-    coastalKelvinTwoModeField H g f L = kelvinWaveField H g f (coastalKelvinTwoModeWave L) := rfl
+    coastalKelvinTwoModeField H g f L = kelvinWaveField H g f (coastalKelvinTwoModeWave L) := by rfl
 
 theorem coastalKelvinPrintedField_def (H g f L : ℝ) :
-    coastalKelvinPrintedField H g f L = kelvinWaveField H g f (coastalKelvinPrintedWave L) := rfl
+    coastalKelvinPrintedField H g f L = kelvinWaveField H g f (coastalKelvinPrintedWave L) := by rfl
 
 private lemma differentiable_coastalKelvinTwoModeWave (L : ℝ) :
     Differentiable ℝ (coastalKelvinTwoModeWave L) :=
@@ -569,7 +594,7 @@ noncomputable def inertiaGravityFreq (H g f kx ky : ℝ) : ℝ :=
   Real.sqrt (g * H * (kx ^ 2 + ky ^ 2) + f ^ 2)
 
 theorem inertiaGravityFreq_def (H g f kx ky : ℝ) :
-    inertiaGravityFreq H g f kx ky = Real.sqrt (g * H * (kx ^ 2 + ky ^ 2) + f ^ 2) := rfl
+    inertiaGravityFreq H g f kx ky = Real.sqrt (g * H * (kx ^ 2 + ky ^ 2) + f ^ 2) := by rfl
 
 /-- Exact dispersion identity $\hat{\omega}^2 - f^2 = g H (k_x^2 + k_y^2)$ and positivity when
 $g > 0$, $H > 0$, and $k_x^2 + k_y^2 \ne 0$. -/
@@ -600,7 +625,7 @@ theorem inertiaGravityModeField_def (H g f ηHat kx ky t x y : ℝ) :
       let amp := g * ηHat / (ωHat ^ 2 - f ^ 2)
       sweVec (ηHat * Real.cos θ)
         (amp * (ωHat * kx * Real.cos θ - f * ky * Real.sin θ))
-        (amp * (ωHat * ky * Real.cos θ + f * kx * Real.sin θ)) := rfl
+        (amp * (ωHat * ky * Real.cos θ + f * kx * Real.sin θ)) := by rfl
 
 private lemma hasDerivAt_cos_linear (a b s : ℝ) :
     HasDerivAt (fun z : ℝ ↦ Real.cos (a * z + b)) (-a * Real.sin (a * s + b)) s := by
@@ -688,35 +713,71 @@ theorem isClassicalLinearSWESolution_inertiaGravityMode {H g f : ℝ}
         rw [harg]
       rw [h1, ← h2]; exact h
   have hd0_t : ∀ t x y, HasDerivAt (fun τ ↦ inertiaGravityModeField H g f ηHat kx ky τ x y 0)
-      (ηHat * (ω * Real.sin (θ t x y))) t := fun t x y ↦ (hcos_t t x y).const_mul ηHat
+      (ηHat * (ω * Real.sin (θ t x y))) t := fun t x y ↦ by
+    rw [show (fun τ ↦ inertiaGravityModeField H g f ηHat kx ky τ x y 0) =
+        fun τ ↦ ηHat * Real.cos (θ τ x y) by
+      ext τ; simp only [inertiaGravityModeField_def, ω, θ, sweVec_zero]]
+    exact (hcos_t t x y).const_mul ηHat
   have hd1_t : ∀ t x y, HasDerivAt (fun τ ↦ inertiaGravityModeField H g f ηHat kx ky τ x y 1)
       (A * (ω * kx * (ω * Real.sin (θ t x y)) - f * ky * (-ω * Real.cos (θ t x y)))) t :=
-    fun t x y ↦ (((hcos_t t x y).const_mul (ω * kx)).sub
-      ((hsin_t t x y).const_mul (f * ky))).const_mul A
+    fun t x y ↦ by
+      rw [show (fun τ ↦ inertiaGravityModeField H g f ηHat kx ky τ x y 1) =
+          fun τ ↦ A * (ω * kx * Real.cos (θ τ x y) - f * ky * Real.sin (θ τ x y)) by
+        ext τ; simp only [inertiaGravityModeField_def, ω, A, θ, sweVec_one]]
+      exact (((hcos_t t x y).const_mul (ω * kx)).sub
+        ((hsin_t t x y).const_mul (f * ky))).const_mul A
   have hd2_t : ∀ t x y, HasDerivAt (fun τ ↦ inertiaGravityModeField H g f ηHat kx ky τ x y 2)
       (A * (ω * ky * (ω * Real.sin (θ t x y)) + f * kx * (-ω * Real.cos (θ t x y)))) t :=
-    fun t x y ↦ (((hcos_t t x y).const_mul (ω * ky)).add
-      ((hsin_t t x y).const_mul (f * kx))).const_mul A
+    fun t x y ↦ by
+      rw [show (fun τ ↦ inertiaGravityModeField H g f ηHat kx ky τ x y 2) =
+          fun τ ↦ A * (ω * ky * Real.cos (θ τ x y) + f * kx * Real.sin (θ τ x y)) by
+        ext τ; simp only [inertiaGravityModeField_def, ω, A, θ, sweVec_two]]
+      exact (((hcos_t t x y).const_mul (ω * ky)).add
+        ((hsin_t t x y).const_mul (f * kx))).const_mul A
   have hd0_x : ∀ t x y, HasDerivAt (fun ξ ↦ inertiaGravityModeField H g f ηHat kx ky t ξ y 0)
-      (ηHat * (-kx * Real.sin (θ t x y))) x := fun t x y ↦ (hcos_x t x y).const_mul ηHat
+      (ηHat * (-kx * Real.sin (θ t x y))) x := fun t x y ↦ by
+    rw [show (fun ξ ↦ inertiaGravityModeField H g f ηHat kx ky t ξ y 0) =
+        fun ξ ↦ ηHat * Real.cos (θ t ξ y) by
+      ext ξ; simp only [inertiaGravityModeField_def, ω, θ, sweVec_zero]]
+    exact (hcos_x t x y).const_mul ηHat
   have hd1_x : ∀ t x y, HasDerivAt (fun ξ ↦ inertiaGravityModeField H g f ηHat kx ky t ξ y 1)
       (A * (ω * kx * (-kx * Real.sin (θ t x y)) - f * ky * (kx * Real.cos (θ t x y)))) x :=
-    fun t x y ↦ (((hcos_x t x y).const_mul (ω * kx)).sub
-      ((hsin_x t x y).const_mul (f * ky))).const_mul A
+    fun t x y ↦ by
+      rw [show (fun ξ ↦ inertiaGravityModeField H g f ηHat kx ky t ξ y 1) =
+          fun ξ ↦ A * (ω * kx * Real.cos (θ t ξ y) - f * ky * Real.sin (θ t ξ y)) by
+        ext ξ; simp only [inertiaGravityModeField_def, ω, A, θ, sweVec_one]]
+      exact (((hcos_x t x y).const_mul (ω * kx)).sub
+        ((hsin_x t x y).const_mul (f * ky))).const_mul A
   have hd2_x : ∀ t x y, HasDerivAt (fun ξ ↦ inertiaGravityModeField H g f ηHat kx ky t ξ y 2)
       (A * (ω * ky * (-kx * Real.sin (θ t x y)) + f * kx * (kx * Real.cos (θ t x y)))) x :=
-    fun t x y ↦ (((hcos_x t x y).const_mul (ω * ky)).add
-      ((hsin_x t x y).const_mul (f * kx))).const_mul A
+    fun t x y ↦ by
+      rw [show (fun ξ ↦ inertiaGravityModeField H g f ηHat kx ky t ξ y 2) =
+          fun ξ ↦ A * (ω * ky * Real.cos (θ t ξ y) + f * kx * Real.sin (θ t ξ y)) by
+        ext ξ; simp only [inertiaGravityModeField_def, ω, A, θ, sweVec_two]]
+      exact (((hcos_x t x y).const_mul (ω * ky)).add
+        ((hsin_x t x y).const_mul (f * kx))).const_mul A
   have hd0_y : ∀ t x y, HasDerivAt (fun ζ ↦ inertiaGravityModeField H g f ηHat kx ky t x ζ 0)
-      (ηHat * (-ky * Real.sin (θ t x y))) y := fun t x y ↦ (hcos_y t x y).const_mul ηHat
+      (ηHat * (-ky * Real.sin (θ t x y))) y := fun t x y ↦ by
+    rw [show (fun ζ ↦ inertiaGravityModeField H g f ηHat kx ky t x ζ 0) =
+        fun ζ ↦ ηHat * Real.cos (θ t x ζ) by
+      ext ζ; simp only [inertiaGravityModeField_def, ω, θ, sweVec_zero]]
+    exact (hcos_y t x y).const_mul ηHat
   have hd1_y : ∀ t x y, HasDerivAt (fun ζ ↦ inertiaGravityModeField H g f ηHat kx ky t x ζ 1)
       (A * (ω * kx * (-ky * Real.sin (θ t x y)) - f * ky * (ky * Real.cos (θ t x y)))) y :=
-    fun t x y ↦ (((hcos_y t x y).const_mul (ω * kx)).sub
-      ((hsin_y t x y).const_mul (f * ky))).const_mul A
+    fun t x y ↦ by
+      rw [show (fun ζ ↦ inertiaGravityModeField H g f ηHat kx ky t x ζ 1) =
+          fun ζ ↦ A * (ω * kx * Real.cos (θ t x ζ) - f * ky * Real.sin (θ t x ζ)) by
+        ext ζ; simp only [inertiaGravityModeField_def, ω, A, θ, sweVec_one]]
+      exact (((hcos_y t x y).const_mul (ω * kx)).sub
+        ((hsin_y t x y).const_mul (f * ky))).const_mul A
   have hd2_y : ∀ t x y, HasDerivAt (fun ζ ↦ inertiaGravityModeField H g f ηHat kx ky t x ζ 2)
       (A * (ω * ky * (-ky * Real.sin (θ t x y)) + f * kx * (ky * Real.cos (θ t x y)))) y :=
-    fun t x y ↦ (((hcos_y t x y).const_mul (ω * ky)).add
-      ((hsin_y t x y).const_mul (f * kx))).const_mul A
+    fun t x y ↦ by
+      rw [show (fun ζ ↦ inertiaGravityModeField H g f ηHat kx ky t x ζ 2) =
+          fun ζ ↦ A * (ω * ky * Real.cos (θ t x ζ) + f * kx * Real.sin (θ t x ζ)) by
+        ext ζ; simp only [inertiaGravityModeField_def, ω, A, θ, sweVec_two]]
+      exact (((hcos_y t x y).const_mul (ω * ky)).add
+        ((hsin_y t x y).const_mul (f * kx))).const_mul A
   rw [← show (fun t x y ↦ sweVec (inertiaGravityModeField H g f ηHat kx ky t x y 0)
       (inertiaGravityModeField H g f ηHat kx ky t x y 1)
       (inertiaGravityModeField H g f ηHat kx ky t x y 2)) =
@@ -749,7 +810,7 @@ noncomputable def inertiaGravityTwoModeField (H g f L : ℝ) (t x y : ℝ) : Fin
 theorem inertiaGravityTwoModeField_def (H g f L t x y : ℝ) :
     inertiaGravityTwoModeField H g f L t x y =
       inertiaGravityModeField H g f (1 / 10) (2 * Real.pi / L) (2 * Real.pi / L) t x y +
-        inertiaGravityModeField H g f (2 / 10) (4 * Real.pi / L) (4 * Real.pi / L) t x y := rfl
+        inertiaGravityModeField H g f (2 / 10) (4 * Real.pi / L) (4 * Real.pi / L) t x y := by rfl
 
 /-- The two-mode Inertia-Gravity Wave is an exact classical solution of the linear SWEs whenever
 $g > 0$, $H > 0$, and $L \ne 0$. -/
@@ -779,17 +840,31 @@ private lemma inertiaGravityModeField_periodic_shift (H g f ηHat kx ky t x y dx
   simp only [inertiaGravityModeField_def, hθ, Real.cos_add_int_mul_two_pi,
     Real.sin_add_int_mul_two_pi]
 
-/-- Double periodicity of `inertiaGravityTwoModeField` on $[0, L]^2$ for $L \ne 0$. -/
+/-- Double periodicity of `inertiaGravityTwoModeField` in $x$ and $y$ independently on $[0, L]^2$
+for $L \ne 0$. -/
 theorem inertiaGravityTwoModeField_periodic {L : ℝ} (hL : L ≠ 0) (H g f t x y : ℝ) :
-    inertiaGravityTwoModeField H g f L t (x + L) (y + L) =
+    inertiaGravityTwoModeField H g f L t (x + L) y =
+      inertiaGravityTwoModeField H g f L t x y ∧
+    inertiaGravityTwoModeField H g f L t x (y + L) =
       inertiaGravityTwoModeField H g f L t x y := by
   have h1 : (2 * Real.pi / L) * L = ((1 : ℤ) : ℝ) * (2 * Real.pi) := by
     push_cast; field_simp [hL]
   have h2 : (4 * Real.pi / L) * L = ((2 : ℤ) : ℝ) * (2 * Real.pi) := by
     push_cast; field_simp [hL]; ring
   simp only [inertiaGravityTwoModeField_def]
-  rw [inertiaGravityModeField_periodic_shift _ _ _ _ _ _ _ _ _ _ _ ⟨1, h1⟩ ⟨1, h1⟩,
-    inertiaGravityModeField_periodic_shift _ _ _ _ _ _ _ _ _ _ _ ⟨2, h2⟩ ⟨2, h2⟩]
+  constructor
+  · have hx1 := inertiaGravityModeField_periodic_shift H g f (1 / 10)
+      (2 * Real.pi / L) (2 * Real.pi / L) t x y L 0 ⟨1, h1⟩ ⟨0, by simp⟩
+    have hx2 := inertiaGravityModeField_periodic_shift H g f (2 / 10)
+      (4 * Real.pi / L) (4 * Real.pi / L) t x y L 0 ⟨2, h2⟩ ⟨0, by simp⟩
+    simp only [add_zero] at hx1 hx2
+    rw [hx1, hx2]
+  · have hy1 := inertiaGravityModeField_periodic_shift H g f (1 / 10)
+      (2 * Real.pi / L) (2 * Real.pi / L) t x y 0 L ⟨0, by simp⟩ ⟨1, h1⟩
+    have hy2 := inertiaGravityModeField_periodic_shift H g f (2 / 10)
+      (4 * Real.pi / L) (4 * Real.pi / L) t x y 0 L ⟨0, by simp⟩ ⟨2, h2⟩
+    simp only [add_zero] at hy1 hy2
+    rw [hy1, hy2]
 
 private theorem admitsTTWithRanks_cos_sin_phase (α β kx ky ω t : ℝ)
     {Nx Ny : ℕ} (xGrid : Fin Nx → ℝ) (yGrid : Fin Ny → ℝ) :
@@ -881,7 +956,7 @@ noncomputable def barotropicTideFreq (H g f k : ℝ) : ℝ :=
   Real.sqrt (g * H * k ^ 2 + f ^ 2)
 
 theorem barotropicTideFreq_def (H g f k : ℝ) :
-    barotropicTideFreq H g f k = Real.sqrt (g * H * k ^ 2 + f ^ 2) := rfl
+    barotropicTideFreq H g f k = Real.sqrt (g * H * k ^ 2 + f ^ 2) := by rfl
 
 /-- Single-mode standing-wave Barotropic Tide state vector $(\eta, u, v)^\top$. -/
 noncomputable def barotropicTideModeField (H g f ηHat k : ℝ) (t x _y : ℝ) : Fin 3 → ℝ :=
@@ -897,7 +972,7 @@ theorem barotropicTideModeField_def (H g f ηHat k t x y : ℝ) :
       let amp := g * ηHat * k / (ω ^ 2 - f ^ 2)
       sweVec (ηHat * Real.cos (k * x) * Real.cos (ω * t))
         (amp * ω * Real.sin (k * x) * Real.sin (ω * t))
-        (amp * f * Real.sin (k * x) * Real.cos (ω * t)) := rfl
+        (amp * f * Real.sin (k * x) * Real.cos (ω * t)) := by rfl
 
 /-- Single-mode `barotropicTideModeField` is an exact classical solution of the linear SWEs
 whenever $g > 0$, $H > 0$, and $k \ne 0$. -/
@@ -920,23 +995,41 @@ theorem isClassicalLinearSWESolution_barotropicTideMode {H g f : ℝ}
   have hsin_x : ∀ x, HasDerivAt (fun ξ ↦ Real.sin (k * ξ)) (k * Real.cos (k * x)) x :=
     fun x ↦ by simpa using hasDerivAt_sin_linear k 0 x
   have hd0_t : ∀ t x y, HasDerivAt (fun τ ↦ barotropicTideModeField H g f ηHat k τ x y 0)
-      (ηHat * Real.cos (k * x) * (-ω * Real.sin (ω * t))) t :=
-    fun t x y ↦ (hcos_t t).const_mul (ηHat * Real.cos (k * x))
+      (ηHat * Real.cos (k * x) * (-ω * Real.sin (ω * t))) t := fun t x y ↦ by
+    rw [show (fun τ ↦ barotropicTideModeField H g f ηHat k τ x y 0) =
+        fun τ ↦ ηHat * Real.cos (k * x) * Real.cos (ω * τ) by
+      ext τ; simp only [barotropicTideModeField_def, ω, sweVec_zero]]
+    exact (hcos_t t).const_mul (ηHat * Real.cos (k * x))
   have hd1_t : ∀ t x y, HasDerivAt (fun τ ↦ barotropicTideModeField H g f ηHat k τ x y 1)
-      (B * ω * Real.sin (k * x) * (ω * Real.cos (ω * t))) t :=
-    fun t x y ↦ (hsin_t t).const_mul (B * ω * Real.sin (k * x))
+      (B * ω * Real.sin (k * x) * (ω * Real.cos (ω * t))) t := fun t x y ↦ by
+    rw [show (fun τ ↦ barotropicTideModeField H g f ηHat k τ x y 1) =
+        fun τ ↦ B * ω * Real.sin (k * x) * Real.sin (ω * τ) by
+      ext τ; simp only [barotropicTideModeField_def, ω, B, sweVec_one]]
+    exact (hsin_t t).const_mul (B * ω * Real.sin (k * x))
   have hd2_t : ∀ t x y, HasDerivAt (fun τ ↦ barotropicTideModeField H g f ηHat k τ x y 2)
-      (B * f * Real.sin (k * x) * (-ω * Real.sin (ω * t))) t :=
-    fun t x y ↦ (hcos_t t).const_mul (B * f * Real.sin (k * x))
+      (B * f * Real.sin (k * x) * (-ω * Real.sin (ω * t))) t := fun t x y ↦ by
+    rw [show (fun τ ↦ barotropicTideModeField H g f ηHat k τ x y 2) =
+        fun τ ↦ B * f * Real.sin (k * x) * Real.cos (ω * τ) by
+      ext τ; simp only [barotropicTideModeField_def, ω, B, sweVec_two]]
+    exact (hcos_t t).const_mul (B * f * Real.sin (k * x))
   have hd0_x : ∀ t x y, HasDerivAt (fun ξ ↦ barotropicTideModeField H g f ηHat k t ξ y 0)
-      (ηHat * (-k * Real.sin (k * x)) * Real.cos (ω * t)) x :=
-    fun t x y ↦ ((hcos_x x).const_mul ηHat).mul_const (Real.cos (ω * t))
+      (ηHat * (-k * Real.sin (k * x)) * Real.cos (ω * t)) x := fun t x y ↦ by
+    rw [show (fun ξ ↦ barotropicTideModeField H g f ηHat k t ξ y 0) =
+        fun ξ ↦ ηHat * Real.cos (k * ξ) * Real.cos (ω * t) by
+      ext ξ; simp only [barotropicTideModeField_def, ω, sweVec_zero]]
+    exact ((hcos_x x).const_mul ηHat).mul_const (Real.cos (ω * t))
   have hd1_x : ∀ t x y, HasDerivAt (fun ξ ↦ barotropicTideModeField H g f ηHat k t ξ y 1)
-      (B * ω * (k * Real.cos (k * x)) * Real.sin (ω * t)) x :=
-    fun t x y ↦ ((hsin_x x).const_mul (B * ω)).mul_const (Real.sin (ω * t))
+      (B * ω * (k * Real.cos (k * x)) * Real.sin (ω * t)) x := fun t x y ↦ by
+    rw [show (fun ξ ↦ barotropicTideModeField H g f ηHat k t ξ y 1) =
+        fun ξ ↦ B * ω * Real.sin (k * ξ) * Real.sin (ω * t) by
+      ext ξ; simp only [barotropicTideModeField_def, ω, B, sweVec_one]]
+    exact ((hsin_x x).const_mul (B * ω)).mul_const (Real.sin (ω * t))
   have hd2_x : ∀ t x y, HasDerivAt (fun ξ ↦ barotropicTideModeField H g f ηHat k t ξ y 2)
-      (B * f * (k * Real.cos (k * x)) * Real.cos (ω * t)) x :=
-    fun t x y ↦ ((hsin_x x).const_mul (B * f)).mul_const (Real.cos (ω * t))
+      (B * f * (k * Real.cos (k * x)) * Real.cos (ω * t)) x := fun t x y ↦ by
+    rw [show (fun ξ ↦ barotropicTideModeField H g f ηHat k t ξ y 2) =
+        fun ξ ↦ B * f * Real.sin (k * ξ) * Real.cos (ω * t) by
+      ext ξ; simp only [barotropicTideModeField_def, ω, B, sweVec_two]]
+    exact ((hsin_x x).const_mul (B * f)).mul_const (Real.cos (ω * t))
   rw [← show (fun t x y ↦ sweVec (barotropicTideModeField H g f ηHat k t x y 0)
       (barotropicTideModeField H g f ηHat k t x y 1)
       (barotropicTideModeField H g f ηHat k t x y 2)) =
@@ -970,7 +1063,7 @@ noncomputable def barotropicTideTwoModeField (H g f L : ℝ) (t x y : ℝ) : Fin
 theorem barotropicTideTwoModeField_def (H g f L t x y : ℝ) :
     barotropicTideTwoModeField H g f L t x y =
       barotropicTideModeField H g f (2 / 10) (5 * Real.pi / (2 * L)) t x y +
-        barotropicTideModeField H g f (4 / 10) (9 * Real.pi / (2 * L)) t x y := rfl
+        barotropicTideModeField H g f (4 / 10) (9 * Real.pi / (2 * L)) t x y := by rfl
 
 /-- The resonant two-mode Barotropic Tide is an exact classical solution of the linear SWEs
 whenever $g > 0$, $H > 0$, and $L \ne 0$. -/
@@ -1059,15 +1152,26 @@ noncomputable def manufacturedSource (H g f ηHat uHat kx ky ωHat t x y : ℝ) 
     (g * h * ηHat * ky * c + f * h * uHat * c)
 
 theorem manufacturedEta_def (ηHat kx ky ωHat t x y : ℝ) :
-    manufacturedEta ηHat kx ky ωHat t x y = ηHat * Real.sin (kx * x + ky * y - ωHat * t) := rfl
+    manufacturedEta ηHat kx ky ωHat t x y = ηHat * Real.sin (kx * x + ky * y - ωHat * t) := by rfl
 theorem manufacturedH_def (H ηHat kx ky ωHat t x y : ℝ) :
-    manufacturedH H ηHat kx ky ωHat t x y = H + manufacturedEta ηHat kx ky ωHat t x y := rfl
+    manufacturedH H ηHat kx ky ωHat t x y = H + manufacturedEta ηHat kx ky ωHat t x y := by rfl
 theorem manufacturedU_def (uHat kx ky ωHat t x y : ℝ) :
-    manufacturedU uHat kx ky ωHat t x y = uHat * Real.cos (kx * x + ky * y - ωHat * t) := rfl
+    manufacturedU uHat kx ky ωHat t x y = uHat * Real.cos (kx * x + ky * y - ωHat * t) := by rfl
 theorem manufacturedState_def (H ηHat uHat kx ky ωHat t x y : ℝ) :
     manufacturedState H ηHat uHat kx ky ωHat t x y =
       nonlinearSWEState (manufacturedH H ηHat kx ky ωHat t x y)
-        (manufacturedU uHat kx ky ωHat t x y) 0 := rfl
+        (manufacturedU uHat kx ky ωHat t x y) 0 := by rfl
+theorem manufacturedSource_def (H g f ηHat uHat kx ky ωHat t x y : ℝ) :
+    manufacturedSource H g f ηHat uHat kx ky ωHat t x y =
+      let θ := kx * x + ky * y - ωHat * t
+      let s := Real.sin θ
+      let c := Real.cos θ
+      let h := H + ηHat * s
+      sweVec
+        (-ηHat * ωHat * c + ηHat * uHat * kx * c ^ 2 - h * uHat * kx * s)
+        (-ηHat * uHat * ωHat * c ^ 2 + h * uHat * ωHat * s + ηHat * uHat ^ 2 * kx * c ^ 3 -
+          2 * h * uHat ^ 2 * kx * s * c + g * h * ηHat * kx * c)
+        (g * h * ηHat * ky * c + f * h * uHat * c) := by rfl
 
 /-- **Exact nonlinear manufactured balance identity**: wherever the manufactured depth $h$ is
 nonvanishing, the nonlinear SWE residual of `manufacturedState` equals `manufacturedSource`
@@ -1135,7 +1239,8 @@ theorem balanceLawResidual_manufacturedState (H g f ηHat uHat kx ky ωHat : ℝ
     rw [hfn, hval] at hc; exact hc
   have hFx0 : (fun ξ ↦ nonlinearSWEFluxX g (manufacturedState H ηHat uHat kx ky ωHat t ξ y) 0) =
       fun ξ ↦ manufacturedH H ηHat kx ky ωHat t ξ y * manufacturedU uHat kx ky ωHat t ξ y := by
-    ext ξ; rw [manufacturedState_def, nonlinearSWEFluxX_state (hh t ξ y)]; rfl
+    ext ξ; rw [manufacturedState_def, nonlinearSWEFluxX_state (hh t ξ y)]
+    simp [nonlinearSWEPrimFluxX_def]
   have hFx1 : (fun ξ ↦ nonlinearSWEFluxX g (manufacturedState H ηHat uHat kx ky ωHat t ξ y) 1) =
       fun ξ ↦ manufacturedH H ηHat kx ky ωHat t ξ y *
           (manufacturedU uHat kx ky ωHat t ξ y * manufacturedU uHat kx ky ωHat t ξ y) +
@@ -1193,17 +1298,40 @@ noncomputable def manufacturedBenchmarkSource (L : ℝ) : ℝ → ℝ → ℝ �
   manufacturedSource 1000 10 (1 / 10000) (1 / 100) (1 / 100) (2 * Real.pi / L) (2 * Real.pi / L)
     (manufacturedBenchmarkFreq L)
 
-/-- Double periodicity of `manufacturedBenchmarkState L` on $[0, L]^2$ for $L \ne 0$. -/
+theorem manufacturedBenchmarkFreq_def (L : ℝ) :
+    manufacturedBenchmarkFreq L =
+      Real.sqrt (10 * 1000 * ((2 * Real.pi / L) ^ 2 + (2 * Real.pi / L) ^ 2)) := by rfl
+theorem manufacturedBenchmarkState_def (L : ℝ) :
+    manufacturedBenchmarkState L =
+      manufacturedState 1000 (1 / 100) (1 / 100) (2 * Real.pi / L) (2 * Real.pi / L)
+        (manufacturedBenchmarkFreq L) := by rfl
+theorem manufacturedBenchmarkSource_def (L : ℝ) :
+    manufacturedBenchmarkSource L =
+      manufacturedSource 1000 10 (1 / 10000) (1 / 100) (1 / 100) (2 * Real.pi / L) (2 * Real.pi / L)
+        (manufacturedBenchmarkFreq L) := by rfl
+
+/-- Double periodicity of `manufacturedBenchmarkState L` in $x$ and $y$ independently on $[0, L]^2$
+for $L \ne 0$. -/
 theorem manufacturedBenchmarkState_periodic {L : ℝ} (hL : L ≠ 0) (t x y : ℝ) :
-    manufacturedBenchmarkState L t (x + L) (y + L) = manufacturedBenchmarkState L t x y := by
-  have hθ : (2 * Real.pi / L) * (x + L) + (2 * Real.pi / L) * (y + L) -
+    manufacturedBenchmarkState L t (x + L) y = manufacturedBenchmarkState L t x y ∧
+    manufacturedBenchmarkState L t x (y + L) = manufacturedBenchmarkState L t x y := by
+  have hθx : (2 * Real.pi / L) * (x + L) + (2 * Real.pi / L) * y -
       manufacturedBenchmarkFreq L * t =
       ((2 * Real.pi / L) * x + (2 * Real.pi / L) * y - manufacturedBenchmarkFreq L * t) +
-        (2 : ℤ) * (2 * Real.pi) := by
+        (1 : ℤ) * (2 * Real.pi) := by
     push_cast; field_simp [hL]; ring
-  simp only [manufacturedBenchmarkState, manufacturedState_def, manufacturedH_def,
-    manufacturedEta_def, manufacturedU_def, hθ, Real.sin_add_int_mul_two_pi,
-    Real.cos_add_int_mul_two_pi]
+  have hθy : (2 * Real.pi / L) * x + (2 * Real.pi / L) * (y + L) -
+      manufacturedBenchmarkFreq L * t =
+      ((2 * Real.pi / L) * x + (2 * Real.pi / L) * y - manufacturedBenchmarkFreq L * t) +
+        (1 : ℤ) * (2 * Real.pi) := by
+    push_cast; field_simp [hL]; ring
+  constructor
+  · simp only [manufacturedBenchmarkState, manufacturedState_def, manufacturedH_def,
+      manufacturedEta_def, manufacturedU_def, hθx, Real.sin_add_int_mul_two_pi,
+      Real.cos_add_int_mul_two_pi]
+  · simp only [manufacturedBenchmarkState, manufacturedState_def, manufacturedH_def,
+      manufacturedEta_def, manufacturedU_def, hθy, Real.sin_add_int_mul_two_pi,
+      Real.cos_add_int_mul_two_pi]
 
 /-- Strict depth positivity $999.99 \le h(t, x, y)$ and relative oscillation bound
 $|\eta(t, x, y)| \le 10^{-5} H$ for the benchmark manufactured layer thickness. -/

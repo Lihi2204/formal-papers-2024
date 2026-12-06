@@ -18,7 +18,7 @@ public import PaperLib.Analysis.HarmonicAnalysis.MuckenhouptWeight.SelfImproveme
 /-!
 # Continuous Endpoint Interpolation (`arXiv:2412.19402`, Corollary 4.2)
 
-This module formalizes Corollary 4.2 (`\label{c4.2}`, `main.tex:602-616`) of Xiong Hu, Xuebing Hao,
+This module formalizes Corollary 4.2 (`main.tex:602-616`) of Xiong Hu, Xuebing Hao,
 and Baode Li, *Endpoint estimates of discrete fractional operators on discrete weighted Lebesgue
 spaces* (`arXiv:2412.19402`), under standard Lean axioms:
 

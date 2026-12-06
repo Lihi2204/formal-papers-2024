@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.NumberTheory.Analytic.FareyArcs.Basic
-public import Papers.arxiv_2411_11890.Defs
+public import PaperLib.NumberTheory.ArithmeticFunction.CohenRamanujan.Sums
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
+import Papers.arxiv_2411_11890.Defs
+import PaperLib.NumberTheory.Analytic.FareyArcs.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
@@ -26,7 +28,7 @@ $$
 $$
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_11890
 

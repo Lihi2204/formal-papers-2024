@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import «Papers».arxiv_2403_19701.GeneratingFunctions
+public import Papers.arxiv_2403_19701.GeneratingFunctions
 
 /-!
 # Higher-Order and Special Two-Sequence Convolutions
@@ -43,19 +43,18 @@ Fibonacci $m$-step numbers* by Robert Frontczak and Karol Gryszka):
 ## Source correspondence
 
 From `main.tex` (`arXiv:2403.19701v1`):
-* Theorem `\label{th:general_conv_lots_of_seq}` (`\label{eq:general_conv_v2_even}`, lines
-  1022--1033): `higher_order_conv_even`,
+* Theorem 4.1 (Eqs. (4.1)--(4.2), lines 1022--1033): `higher_order_conv_even`,
   `higher_order_conv_odd`.
-* Corollary (lines 1049--1054): `conv_fib_trib_tetra_alt`.
-* Equation `\label{eq:conv_p|m}` (line 1087) and Example `\label{eq:conv_sum_sQ}`
-  (lines 1102--1112): `genSeries_div_step`, `conv_hexa_tetra_remainder`, `conv_hexa_tetra`.
-* Equations (lines 1116--1126): `genSeries_div_step_succ`.
-* Lemma `\label{eq:sum_F_n^m=4F_n+2m}` (lines 1140--1145): `sum_block_fibStep_eq_four_mul`.
-* Example `\label{eq:conv_F&Oct}` (lines 1162--1173): `conv_octa_fib`, `conv_octa_fib_rat`.
-* Theorem `\label{eq:conv_sF}` (lines 1179--1184) and Equation `\label{eq:F_j+...+F_j+5=5Fj+4}`
-  (line 1198): `fib_block_five_mul`, `conv_hexa_fib`, `conv_hexa_fib_rat`.
-* Equations `\label{eq:weird_sums_1}`, `\label{eq:weird_sums_3}`
-  (lines 1217--1219): `fib_block_eleven_mul`, `tetra_block_three_mul`, `trib_block_eleven_mul`.
+* Corollary 4.2 (lines 1049--1054): `conv_fib_trib_tetra_alt`.
+* Eq. (4.4) (line 1087) and Example 4.3 (Eq. (4.5), lines 1102--1112): `genSeries_div_step`,
+  `conv_hexa_tetra_remainder`, `conv_hexa_tetra`.
+* Section 4.2 Case 2 (lines 1116--1126): `genSeries_div_step_succ`.
+* Lemma 4.5 (Eq. (4.7), lines 1140--1145): `sum_block_fibStep_eq_four_mul`.
+* Example 4.6 (Eq. (4.8), lines 1162--1173): `conv_octa_fib`, `conv_octa_fib_rat`.
+* Theorem 4.7 (Eq. (4.9), lines 1179--1184) and Eq. (4.10) (line 1198): `fib_block_five_mul`,
+  `conv_hexa_fib`, `conv_hexa_fib_rat`.
+* Eqs. (4.11)--(4.13) (lines 1217--1219): `fib_block_eleven_mul`, `tetra_block_three_mul`,
+  `trib_block_eleven_mul`.
 
 ## Formalization Notes
 
@@ -109,7 +108,7 @@ theorem prod_consec_genSeries_even :
     ring
 
 /-- Even-order higher convolution identity (Theorem `th:general_conv_lots_of_seq`,
-`eq:general_conv_v2_even`) for `1 ≤ l`, `1 ≤ m`, and `l * (m + l - 1) ≤ n`. -/
+`eq:general_conv_v2_even`) for `1 ≤ l` and `1 ≤ m`. -/
 theorem higher_order_conv_even {l m n : ℕ} (hl : 1 ≤ l) (hm : 1 ≤ m) :
     ∑ k ∈ Finset.Nat.antidiagonalTuple (2 * l) (n - l * (m + l - 1)),
         ∏ j : Fin (2 * l), (fibStep (m + j.1) (k j) : ℤ) =
@@ -170,10 +169,10 @@ theorem conv_fib_trib_tetra_alt (n : ℕ) :
     (∑ k ∈ Finset.Nat.antidiagonalTuple 3 (n - 2),
         (fib (k 0) : ℤ) * (trib (k 1) : ℤ) * (tetra (k 2) : ℤ) =
       ∑ j ∈ Finset.Iic (n + 1), (fib (n + 1 - j) : ℤ) * ((tetra j : ℤ) - (trib j : ℤ))) := by
-  have hft : (X : PowerSeries ℤ) ^ 2 * fibGen * tribGen = tribGen - fibGen := by
-    simpa [fibGen, tribGen] using (FSeries_succ_sub_eq (show 1 ≤ 2 by omega)).symm
-  have htq : (X : PowerSeries ℤ) ^ 3 * tribGen * tetraGen = tetraGen - tribGen := by
-    simpa [tribGen, tetraGen] using (FSeries_succ_sub_eq (show 1 ≤ 3 by omega)).symm
+  have hft : (X : PowerSeries ℤ) ^ 2 * fibGen * tribGen = tribGen - fibGen :=
+    (FSeries_succ_sub_eq (show 1 ≤ 2 by omega)).symm
+  have htq : (X : PowerSeries ℤ) ^ 3 * tribGen * tetraGen = tetraGen - tribGen :=
+    (FSeries_succ_sub_eq (show 1 ≤ 3 by omega)).symm
   have hgf1 :
       (X : PowerSeries ℤ) ^ 2 * (fibGen * tribGen * tetraGen) =
         (tribGen - fibGen) * tetraGen := by
@@ -188,12 +187,13 @@ theorem conv_fib_trib_tetra_alt (n : ℕ) :
   · have hc := congrArg (coeff n) hgf1
     rw [coeff_X_pow_mul_of_coeff_zero h0, coeff_mul₃_eq_sum_antidiagonalTuple,
       coeff_mul_eq_sum_Iic] at hc
-    simpa [fibGen, tribGen, tetraGen, coeff_fibStepGenSeries, map_sub,
-      Nat.fibStep_two_left, trib, tetra, trib_def, Nat.tetranacci_def] using hc
+    simp only [coeff_fibStepGenSeries, map_sub, Nat.fibStep_two_left,
+      ← trib_def, ← Nat.tetranacci_def] at hc
+    exact hc
   · have hc := congrArg (coeff (n + 1)) hgf3
     rw [coeff_X_pow_mul_of_coeff_zero h0, show n + 1 - 3 = n - 2 by omega,
       coeff_mul₃_eq_sum_antidiagonalTuple, coeff_mul_eq_sum_Iic] at hc
-    simp only [fibGen, tribGen, tetraGen, coeff_fibStepGenSeries, map_sub,
+    simp only [coeff_fibStepGenSeries, map_sub,
       Nat.fibStep_two_left, ← trib_def, ← Nat.tetranacci_def] at hc
     refine hc.trans ?_
     refine Finset.sum_bij (fun j _ ↦ n + 1 - j) (fun j hj ↦ ?_) (fun j₁ hj₁ j₂ hj₂ h ↦ ?_)
@@ -208,7 +208,7 @@ theorem conv_fib_trib_tetra_alt (n : ℕ) :
       have hsub : n + 1 - (n + 1 - j) = j := by omega
       rw [hsub]
 
-/-- Section 4.2 Case 1 (`p ∣ m`, Equation `\label{eq:conv_p|m}`): for `1 ≤ l` and `1 ≤ p`,
+/-- Section 4.2 Case 1 (`p ∣ m`, Eq. (4.4)): for `1 ≤ l` and `1 ≤ p`,
 `(∑_{j=0}^{l-1} X^{j*p}) (F^{((l+1)p)}(X) - F^{(lp)}(X)) =
   (∑_{k=lp}^{2lp-1} X^k) F^{(lp)}(X) F^{((l+1)p)}(X)`. -/
 theorem genSeries_div_step {l p : ℕ} (hl : 1 ≤ l) (hp : 1 ≤ p) :
@@ -321,7 +321,7 @@ theorem genSeries_div_step_succ {l p : ℕ} (hl : 1 ≤ l) (hp : 1 ≤ p) (hlp :
     congr 1
     ring
 
-/-- Example `\label{eq:conv_sum_sQ}` (lines 1102--1112): for `7 ≤ n`,
+/-- Example 4.3 (Eq. (4.5), lines 1102--1112): for `7 ≤ n`,
 `s_{n-2} - Q_{n-2} + s_n - Q_n = ∑_{j=0}^{n-7} s_j Q_{n-3-j} + 2 s_{n-6} + s_{n-5}`. -/
 theorem conv_hexa_tetra_remainder {n : ℕ} (hn : 7 ≤ n) :
     (hexa (n - 2) : ℤ) - (tetra (n - 2) : ℤ) + (hexa n : ℤ) - (tetra n : ℤ) =
@@ -350,14 +350,12 @@ theorem conv_hexa_tetra_remainder {n : ℕ} (hn : 7 ≤ n) :
     rw [h4, h6] at hgf
     calc
       (hexaGen - tetraGen) + (X : PowerSeries ℤ) ^ 2 * (hexaGen - tetraGen)
-        = (1 + (X : PowerSeries ℤ) ^ 2) * (FSeries 6 - FSeries 4) := by
-          simp only [hexaGen, tetraGen]; ring
+        = (1 + (X : PowerSeries ℤ) ^ 2) * (FSeries 6 - FSeries 4) := by ring
       _ = (X ^ 4 + X ^ 5 + X ^ 6 + X ^ 7) * FSeries 4 * FSeries 6 := hgf
       _ = (X : PowerSeries ℤ) ^ 4 * (tetraGen * hexaGen) +
             (X : PowerSeries ℤ) ^ 5 * (tetraGen * hexaGen) +
             (X : PowerSeries ℤ) ^ 6 * (tetraGen * hexaGen) +
-            (X : PowerSeries ℤ) ^ 7 * (tetraGen * hexaGen) := by
-          simp only [hexaGen, tetraGen]; ring
+            (X : PowerSeries ℤ) ^ 7 * (tetraGen * hexaGen) := by ring
   have hc := congrArg (coeff n) hgf'
   simp only [map_add, map_sub, coeff_X_pow_mul_of_coeff_zero h0diff,
     coeff_X_pow_mul_of_coeff_zero h0, coeff_fibStepGenSeries, coeff_mul_eq_sum_Iic,
@@ -501,7 +499,7 @@ private theorem octa_small_vals :
   exact ⟨h0, h1, h2, h3, h4, h5, h6⟩
 
 /-- Closed-form convolution of Hexanacci and Tetranacci numbers for all `n : ℕ`
-(completing Example `\label{eq:conv_sum_sQ}`):
+(completing Example 4.3, Eq. (4.5)):
 `∑_{j=0}^n s_j Q_{n-j} = s_{n+3} + s_{n+1} + s_{n-1} - Q_{n+3} - Q_{n+1}`. -/
 theorem conv_hexa_tetra (n : ℕ) :
     ∑ j ∈ Finset.Iic n, (hexa j : ℤ) * (tetra (n - j) : ℤ) =
@@ -510,13 +508,13 @@ theorem conv_hexa_tetra (n : ℕ) :
   rcases Nat.lt_or_ge n 4 with hn | hn
   · interval_cases n
     · rw [show Finset.Iic 0 = ({0} : Finset ℕ) by decide]
-      simp [hexa_small_vals, tetra]
+      simp [hexa_small_vals]
     · rw [show Finset.Iic 1 = ({0, 1} : Finset ℕ) by decide]
-      simp [hexa_small_vals, tetra]
+      simp [hexa_small_vals]
     · rw [show Finset.Iic 2 = ({0, 1, 2} : Finset ℕ) by decide]
-      simp [hexa_small_vals, tetra]
+      simp [hexa_small_vals]
     · rw [show Finset.Iic 3 = ({0, 1, 2, 3} : Finset ℕ) by decide]
-      simp [hexa_small_vals, tetra]
+      simp [hexa_small_vals]
   · have hrem := conv_hexa_tetra_remainder (n := n + 3) (by omega)
     rw [show n + 3 - 2 = n + 1 by omega, show n + 3 - 7 = n - 4 by omega,
       show n + 3 - 3 = n by omega, show n + 3 - 6 = n - 3 by omega,
@@ -541,12 +539,12 @@ theorem conv_hexa_tetra (n : ℕ) :
       rw [show n - n = 0 by omega, show n - (n - 1) = 1 by omega,
         show n - (n - 2) = 2 by omega, show n - (n - 3) = 3 by omega]
       ring
-    simp only [tetra, Nat.tetranacci_zero, Nat.tetranacci_one, Nat.tetranacci_two,
+    simp only [Nat.tetranacci_zero, Nat.tetranacci_one, Nat.tetranacci_two,
       Nat.tetranacci_three, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, mul_zero, mul_one,
       add_zero] at htail
     linarith [hrem, htail]
 
-/-- Block-sum lemma `\label{eq:sum_F_n^m=4F_n+2m}` (lines 1140--1145): for `2 ≤ m` and `n : ℕ`,
+/-- Block-sum lemma (Lemma 4.5, Eq. (4.7), lines 1140--1145): for `2 ≤ m` and `n : ℕ`,
 `∑_{k=0}^{2m+1} F_{n+k}^{(m)} = 4 F_{n+2m}^{(m)}`. -/
 theorem sum_block_fibStep_eq_four_mul {m : ℕ} (hm : 2 ≤ m) (n : ℕ) :
     ∑ k ∈ Finset.Iic (2 * m + 1), fibStep m (n + k) = 4 * fibStep m (n + 2 * m) := by
@@ -623,7 +621,7 @@ theorem sum_block_fibStep_eq_four_mul {m : ℕ} (hm : 2 ≤ m) (n : ℕ) :
     Nat.fibStep_of_two_le hm1 (by omega)
   omega
 
-/-- Octanacci--Fibonacci convolution identity (Example `\label{eq:conv_F&Oct}`, lines 1162--1173),
+/-- Octanacci--Fibonacci convolution identity (Example 4.6, Eq. (4.8), lines 1162--1173),
 cleared of division over `ℤ`, valid for all `n : ℕ`:
 `4 ∑_{j=0}^n O_j F_{n-j} = O_{n+3} - O_n + 2 O_{n-1} + O_{n-3} - F_{n+3}`. -/
 theorem conv_octa_fib (n : ℕ) :
@@ -801,7 +799,7 @@ theorem conv_octa_fib (n : ℕ) :
         (∑ j ∈ Finset.Iic (n - 4), (fib j : ℤ) * (octa (n - 4 - j) : ℤ)) at hc
     linarith [hc, hblock]
 
-/-- Octanacci--Fibonacci convolution identity in `ℚ` (Example `\label{eq:conv_F&Oct}`). -/
+/-- Octanacci--Fibonacci convolution identity in `ℚ` (Example 4.6, Eq. (4.8)). -/
 theorem conv_octa_fib_rat (n : ℕ) :
     ∑ j ∈ Finset.Iic n, (octa j : ℚ) * (fib (n - j) : ℚ) =
       ((octa (n + 3) : ℚ) - (octa n : ℚ) + 2 * (octa (n - 1) : ℚ) +
@@ -812,22 +810,18 @@ theorem conv_octa_fib_rat (n : ℕ) :
     exact_mod_cast conv_octa_fib n
   linarith
 
-/-- Fibonacci weighted six-term block identity (`\label{eq:F_j+...+F_j+5=5Fj+4}`, line 1198):
+/-- Fibonacci weighted six-term block identity (Eq. (4.10), line 1198):
 `F_n + F_{n+1} + 2 F_{n+2} + 2 F_{n+3} + F_{n+4} + F_{n+5} = 5 F_{n+4}`. -/
 theorem fib_block_five_mul (n : ℕ) :
     fib n + fib (n + 1) + 2 * fib (n + 2) + 2 * fib (n + 3) + fib (n + 4) + fib (n + 5) =
       5 * fib (n + 4) := by
-  have h2 := Nat.fib_add_two (n := n)
-  have h3 := Nat.fib_add_two (n := n + 1)
-  have h4 := Nat.fib_add_two (n := n + 2)
-  have h5 := Nat.fib_add_two (n := n + 3)
-  rw [show n + 1 + 1 = n + 2 by omega, show n + 1 + 2 = n + 3 by omega] at h3
-  rw [show n + 2 + 1 = n + 3 by omega, show n + 2 + 2 = n + 4 by omega] at h4
-  rw [show n + 3 + 1 = n + 4 by omega, show n + 3 + 2 = n + 5 by omega] at h5
-  simp only [fib] at *
+  have h2 : fib (n + 2) = fib n + fib (n + 1) := Nat.fib_add_two
+  have h3 : fib (n + 3) = fib (n + 1) + fib (n + 2) := Nat.fib_add_two
+  have h4 : fib (n + 4) = fib (n + 2) + fib (n + 3) := Nat.fib_add_two
+  have h5 : fib (n + 5) = fib (n + 3) + fib (n + 4) := Nat.fib_add_two
   omega
 
-/-- Hexanacci--Fibonacci convolution identity (Theorem `\label{eq:conv_sF}`, lines 1179--1184),
+/-- Hexanacci--Fibonacci convolution identity (Theorem 4.7, Eq. (4.9), lines 1179--1184),
 cleared of division over `ℤ`, valid for `3 ≤ n`:
 `5 ∑_{j=0}^n s_j F_{n-j} = s_{n+3} + s_{n+1} - s_n + 3 s_{n-1} + s_{n-3} - F_{n+3} - F_{n+1}`. -/
 theorem conv_hexa_fib {n : ℕ} (hn : 3 ≤ n) :
@@ -981,7 +975,7 @@ theorem conv_hexa_fib {n : ℕ} (hn : 3 ≤ n) :
     simp only [h3, h4, hf0, hf1, hf2, hf3, hf4, mul_zero, mul_one, add_zero] at hc1 hc3 stn
     linarith [hc1, hc3, hcomb, stn]
 
-/-- Hexanacci--Fibonacci convolution identity in `ℚ` (Theorem `\label{eq:conv_sF}`). -/
+/-- Hexanacci--Fibonacci convolution identity in `ℚ` (Theorem 4.7, Eq. (4.9)). -/
 theorem conv_hexa_fib_rat {n : ℕ} (hn : 3 ≤ n) :
     ∑ j ∈ Finset.Iic n, (hexa j : ℚ) * (fib (n - j) : ℚ) =
       ((hexa (n + 3) : ℚ) + (hexa (n + 1) : ℚ) - (hexa n : ℚ) +
@@ -994,47 +988,42 @@ theorem conv_hexa_fib_rat {n : ℕ} (hn : 3 ≤ n) :
     exact_mod_cast conv_hexa_fib hn
   linarith
 
-/-- Fibonacci block identity `\label{eq:weird_sums_1}` (line 1217):
+/-- Fibonacci block identity Eq. (4.11) (line 1217):
 `2 F_n + 2 F_{n+1} + 3 F_{n+2} + 3 F_{n+3} + 3 F_{n+4} + F_{n+5} + F_{n+6} = 11 F_{n+4}`. -/
 theorem fib_block_eleven_mul (n : ℕ) :
     2 * fib n + 2 * fib (n + 1) + 3 * fib (n + 2) + 3 * fib (n + 3) +
       3 * fib (n + 4) + fib (n + 5) + fib (n + 6) = 11 * fib (n + 4) := by
-  have h2 := Nat.fib_add_two (n := n)
-  have h3 := Nat.fib_add_two (n := n + 1)
-  have h4 := Nat.fib_add_two (n := n + 2)
-  have h5 := Nat.fib_add_two (n := n + 3)
-  have h6 := Nat.fib_add_two (n := n + 4)
-  rw [show n + 1 + 1 = n + 2 by omega, show n + 1 + 2 = n + 3 by omega] at h3
-  rw [show n + 2 + 1 = n + 3 by omega, show n + 2 + 2 = n + 4 by omega] at h4
-  rw [show n + 3 + 1 = n + 4 by omega, show n + 3 + 2 = n + 5 by omega] at h5
-  rw [show n + 4 + 1 = n + 5 by omega, show n + 4 + 2 = n + 6 by omega] at h6
-  simp only [fib] at *
+  have h2 : fib (n + 2) = fib n + fib (n + 1) := Nat.fib_add_two
+  have h3 : fib (n + 3) = fib (n + 1) + fib (n + 2) := Nat.fib_add_two
+  have h4 : fib (n + 4) = fib (n + 2) + fib (n + 3) := Nat.fib_add_two
+  have h5 : fib (n + 5) = fib (n + 3) + fib (n + 4) := Nat.fib_add_two
+  have h6 : fib (n + 6) = fib (n + 4) + fib (n + 5) := Nat.fib_add_two
   omega
 
-/-- Tetranacci block identity `\label{eq:weird_sums_2}` (line 1218):
+/-- Tetranacci block identity Eq. (4.12) (line 1218):
 `Q_n + Q_{n+1} + Q_{n+2} + Q_{n+3} + Q_{n+4} + 2 Q_{n+5} + 2 Q_{n+6} + 2 Q_{n+7} + Q_{n+8} =
   3 Q_{n+8}`. -/
 theorem tetra_block_three_mul (n : ℕ) :
     tetra n + tetra (n + 1) + tetra (n + 2) + tetra (n + 3) + tetra (n + 4) +
       2 * tetra (n + 5) + 2 * tetra (n + 6) + 2 * tetra (n + 7) + tetra (n + 8) =
       3 * tetra (n + 8) := by
-  have h4 := Nat.tetranacci_add_four n
-  have h5 := Nat.tetranacci_add_four (n + 1)
-  have h6 := Nat.tetranacci_add_four (n + 2)
-  have h7 := Nat.tetranacci_add_four (n + 3)
-  have h8 := Nat.tetranacci_add_four (n + 4)
-  rw [show n + 1 + 1 = n + 2 by omega, show n + 1 + 2 = n + 3 by omega,
-    show n + 1 + 3 = n + 4 by omega, show n + 1 + 4 = n + 5 by omega] at h5
-  rw [show n + 2 + 1 = n + 3 by omega, show n + 2 + 2 = n + 4 by omega,
-    show n + 2 + 3 = n + 5 by omega, show n + 2 + 4 = n + 6 by omega] at h6
-  rw [show n + 3 + 1 = n + 4 by omega, show n + 3 + 2 = n + 5 by omega,
-    show n + 3 + 3 = n + 6 by omega, show n + 3 + 4 = n + 7 by omega] at h7
-  rw [show n + 4 + 1 = n + 5 by omega, show n + 4 + 2 = n + 6 by omega,
-    show n + 4 + 3 = n + 7 by omega, show n + 4 + 4 = n + 8 by omega] at h8
-  simp only [tetra] at *
+  have h4 : tetra (n + 4) = tetra (n + 3) + tetra (n + 2) + tetra (n + 1) + tetra n :=
+    Nat.tetranacci_add_four n
+  have h5 : tetra (n + 5) =
+      tetra (n + 4) + tetra (n + 3) + tetra (n + 2) + tetra (n + 1) :=
+    Nat.tetranacci_add_four (n + 1)
+  have h6 : tetra (n + 6) =
+      tetra (n + 5) + tetra (n + 4) + tetra (n + 3) + tetra (n + 2) :=
+    Nat.tetranacci_add_four (n + 2)
+  have h7 : tetra (n + 7) =
+      tetra (n + 6) + tetra (n + 5) + tetra (n + 4) + tetra (n + 3) :=
+    Nat.tetranacci_add_four (n + 3)
+  have h8 : tetra (n + 8) =
+      tetra (n + 7) + tetra (n + 6) + tetra (n + 5) + tetra (n + 4) :=
+    Nat.tetranacci_add_four (n + 4)
   omega
 
-/-- Tribonacci block identity `\label{eq:weird_sums_3}` (line 1219):
+/-- Tribonacci block identity Eq. (4.13) (line 1219):
 `2 T_n + 2 T_{n+1} + 3 T_{n+2} + 5 T_{n+3} + 5 T_{n+4} + 3 T_{n+5} + 3 T_{n+6} + 2 T_{n+7} =
   11 T_{n+6}`. -/
 theorem trib_block_eleven_mul (n : ℕ) :
@@ -1054,7 +1043,6 @@ theorem trib_block_eleven_mul (n : ℕ) :
     show n + 3 + 3 = n + 6 by omega] at h6
   rw [show n + 4 + 1 = n + 5 by omega, show n + 4 + 2 = n + 6 by omega,
     show n + 4 + 3 = n + 7 by omega] at h7
-  simp only [trib] at *
   omega
 
 end Papers.arxiv_2403_19701

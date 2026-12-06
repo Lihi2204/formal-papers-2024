@@ -116,7 +116,7 @@ Physics-Informed Neural Networks?* (`arXiv:2412.19235v1`,
   `gn2_harmonic_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -125,7 +125,7 @@ namespace Papers.arxiv_2412_19235
 section Detaching
 
 /-- Anchored detached ODE residual `∂_x u_Θ(x) + N_op(u_{Θ₀}(x), x)` evaluating `N_op` at `Θ₀`. -/
-noncomputable def detachedResidual {n N : ℕ}
+@[expose] noncomputable def detachedResidual {n N : ℕ}
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (Θ₀ Θ : SystemPINN n N) (x : ℝ) : EuclideanSpace ℝ (Fin n) :=
   deriv (evalSystem Θ) x + N_op (evalSystem Θ₀ x) x
@@ -140,7 +140,7 @@ lemma detachedResidual_def {n N : ℕ}
   simp [detachedResidual_def]
 
 /-- Mean-squared collocation residual loss with `N_op` detached at anchor `Θ₀`. -/
-noncomputable def detachedResidualLoss {n N : ℕ} {ι : Type*} [Fintype ι]
+@[expose] noncomputable def detachedResidualLoss {n N : ℕ} {ι : Type*} [Fintype ι]
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (pts : ι → ℝ) (Θ₀ Θ : SystemPINN n N) : ℝ :=
   (∑ i : ι, ‖detachedResidual N_op Θ₀ Θ (pts i)‖ ^ 2) / (Fintype.card ι : ℝ)
@@ -151,7 +151,7 @@ lemma detachedResidualLoss_def {n N : ℕ} {ι : Type*} [Fintype ι]
       (∑ i : ι, ‖detachedResidual N_op Θ₀ Θ (pts i)‖ ^ 2) / (Fintype.card ι : ℝ) := rfl
 
 /-- Componentwise mean-squared collocation residual loss with `N_op` detached at anchor `Θ₀`. -/
-noncomputable def detachedCompResidualLoss {n N : ℕ} {ι : Type*} [Fintype ι]
+@[expose] noncomputable def detachedCompResidualLoss {n N : ℕ} {ι : Type*} [Fintype ι]
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (pts : ι → ℝ) (l : Fin n) (Θ₀ Θ : SystemPINN n N) : ℝ :=
   (∑ i : ι, (detachedResidual N_op Θ₀ Θ (pts i) l) ^ 2) / (Fintype.card ι : ℝ)
@@ -254,7 +254,7 @@ end Detaching
 section CausalTraining
 
 /-- Componentwise weighted composite PINN loss across all `n` state components. -/
-noncomputable def weightedSystemLoss {n N : ℕ} {ι : Type*} [Fintype ι]
+@[expose] noncomputable def weightedSystemLoss {n N : ℕ} {ι : Type*} [Fintype ι]
     (lam_ic lam_r : Fin n → ℝ) (x₀ : ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n)) (pts : ι → ℝ) (Θ : SystemPINN n N) : ℝ :=
@@ -277,20 +277,20 @@ theorem weightedSystemLoss_const_eq_systemCompositeLoss {n N : ℕ} {ι : Type*}
     systemCompositeLoss_def]
 
 /-- Initial-to-residual weight ratio `max(N_r / X, max(1 / σ_half, 1 / σ_two))`. -/
-noncomputable def causalBeta (N_r : ℕ) (X σ_half σ_two : ℝ) : ℝ :=
+@[expose] noncomputable def causalBeta (N_r : ℕ) (X σ_half σ_two : ℝ) : ℝ :=
   max ((N_r : ℝ) / X) (max (1 / σ_half) (1 / σ_two))
 lemma causalBeta_def (N_r : ℕ) (X σ_half σ_two : ℝ) :
     causalBeta N_r X σ_half σ_two = max ((N_r : ℝ) / X) (max (1 / σ_half) (1 / σ_two)) := rfl
 
 /-- Coupled initial-condition penalty weight `λ_{ic}^k = β^k * λ_r^k`. -/
-def causalICWeight {n : ℕ} (β lam_r : Fin n → ℝ) (k : Fin n) : ℝ := β k * lam_r k
+@[expose] def causalICWeight {n : ℕ} (β lam_r : Fin n → ℝ) (k : Fin n) : ℝ := β k * lam_r k
 lemma causalICWeight_def {n : ℕ} (β lam_r : Fin n → ℝ) (k : Fin n) :
     causalICWeight β lam_r k = β k * lam_r k := rfl
 @[simp, grind =] lemma causalICWeight_apply {n : ℕ} (β lam_r : Fin n → ℝ) (k : Fin n) :
     causalICWeight β lam_r k = β k * lam_r k := rfl
 
 /-- Prefix mean residual `s_i^k = (∑_{m < i} compPointLoss N_op k Θ (pts m)) / (i.val + 1)`. -/
-noncomputable def causalPrefixMean {n N N_r : ℕ}
+@[expose] noncomputable def causalPrefixMean {n N N_r : ℕ}
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (pts : Fin N_r → ℝ) (Θ : SystemPINN n N) (i : Fin N_r) (k : Fin n) : ℝ :=
   (∑ m ∈ Finset.univ.filter (· < i), compPointLoss N_op k Θ (pts m)) / ((i.val : ℝ) + 1)
@@ -301,7 +301,7 @@ lemma causalPrefixMean_def {n N N_r : ℕ}
       (∑ m ∈ Finset.univ.filter (· < i), compPointLoss N_op k Θ (pts m)) / ((i.val : ℝ) + 1) := rfl
 
 /-- `δ`-causal collocation point weight `w_i = max_{k : Fin n} exp(-ε * (s_i^k)^2)` for `0 < n`. -/
-noncomputable def causalWeight {n N N_r : ℕ} (hn : 0 < n) (ε : ℝ)
+@[expose] noncomputable def causalWeight {n N N_r : ℕ} (hn : 0 < n) (ε : ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (pts : Fin N_r → ℝ) (Θ : SystemPINN n N) (i : Fin N_r) : ℝ :=
   (Finset.univ : Finset (Fin n)).sup' (Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hn))
@@ -315,7 +315,7 @@ lemma causalWeight_def {n N N_r : ℕ} (hn : 0 < n) (ε : ℝ)
         fun k ↦ Real.exp (-ε * (causalPrefixMean N_op pts Θ i k) ^ 2) := rfl
 
 /-- `δ`-causal componentwise residual collocation loss on an ordered grid `pts : Fin N_r → ℝ`. -/
-noncomputable def causalCompResidualLoss {n N N_r : ℕ} (hn : 0 < n) (ε : ℝ)
+@[expose] noncomputable def causalCompResidualLoss {n N N_r : ℕ} (hn : 0 < n) (ε : ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (pts : Fin N_r → ℝ) (k : Fin n) (Θ : SystemPINN n N) : ℝ :=
   (∑ i : Fin N_r, causalWeight hn ε N_op pts Θ i * compPointLoss N_op k Θ (pts i)) / (N_r : ℝ)
@@ -382,7 +382,7 @@ theorem antitoneOn_causalWeight {n N N_r : ℕ} (hn : 0 < n)
   nlinarith [sq_nonneg (causalPrefixMean N_op pts Θ i k)]
 
 /-- Adaptive causal-parameter doubling rule when the minimum causal weight exceeds `δ_w`. -/
-noncomputable def causalUpdateEps (ε δ_w minW : ℝ) : ℝ := if δ_w < minW then 2 * ε else ε
+@[expose] noncomputable def causalUpdateEps (ε δ_w minW : ℝ) : ℝ := if δ_w < minW then 2 * ε else ε
 lemma causalUpdateEps_def (ε δ_w minW : ℝ) :
     causalUpdateEps ε δ_w minW = if δ_w < minW then 2 * ε else ε := rfl
 
@@ -412,7 +412,7 @@ end CausalTraining
 section GradientNormalization
 
 /-- Operator norm on `SystemParamSpace n N` of the parameter Fréchet derivative of `compICLoss`. -/
-noncomputable def icGradNorm {n N : ℕ} (x₀ : ℝ) (g : EuclideanSpace ℝ (Fin n)) (k : Fin n)
+@[expose] noncomputable def icGradNorm {n N : ℕ} (x₀ : ℝ) (g : EuclideanSpace ℝ (Fin n)) (k : Fin n)
     (Θ : SystemPINN n N) : ℝ :=
   ‖fderiv ℝ (fun P : SystemParamSpace n N ↦ compICLoss x₀ g k (ofSystemParam P)) (toSystemParam Θ)‖
 lemma icGradNorm_def {n N : ℕ} (x₀ : ℝ) (g : EuclideanSpace ℝ (Fin n)) (k : Fin n)
@@ -423,7 +423,7 @@ lemma icGradNorm_def {n N : ℕ} (x₀ : ℝ) (g : EuclideanSpace ℝ (Fin n)) (
 
 /-- Operator norm on `SystemParamSpace n N` of the parameter Fréchet derivative of
 `compResidualLoss`. -/
-noncomputable def resGradNorm {n N : ℕ} {ι : Type*} [Fintype ι]
+@[expose] noncomputable def resGradNorm {n N : ℕ} {ι : Type*} [Fintype ι]
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n)) (pts : ι → ℝ) (k : Fin n)
     (Θ : SystemPINN n N) : ℝ :=
   ‖fderiv ℝ (fun P : SystemParamSpace n N ↦ compResidualLoss N_op pts k (ofSystemParam P))
@@ -488,7 +488,7 @@ theorem icGradNorm_pos_of_eval_ne {n N : ℕ} {x₀ : ℝ} {g : EuclideanSpace �
   rw [hzero, zero_apply] at hval; exact sub_ne_zero.mpr hne (by linarith)
 
 /-- GN1 target initial-condition weight `λ̂_{ic}`. -/
-noncomputable def gn1HatIC {n N : ℕ} {ι : Type*} [Fintype ι] (x₀ : ℝ)
+@[expose] noncomputable def gn1HatIC {n N : ℕ} {ι : Type*} [Fintype ι] (x₀ : ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n)) (pts : ι → ℝ) (Θ : SystemPINN n N) : ℝ :=
   (∑ k : Fin n, (icGradNorm x₀ g k Θ + resGradNorm N_op pts k Θ)) /
@@ -501,7 +501,7 @@ lemma gn1HatIC_def {n N : ℕ} {ι : Type*} [Fintype ι] (x₀ : ℝ)
         (∑ k : Fin n, icGradNorm x₀ g k Θ) := rfl
 
 /-- GN1 target residual weight `λ̂_r`. -/
-noncomputable def gn1HatR {n N : ℕ} {ι : Type*} [Fintype ι] (x₀ : ℝ)
+@[expose] noncomputable def gn1HatR {n N : ℕ} {ι : Type*} [Fintype ι] (x₀ : ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n)) (pts : ι → ℝ) (Θ : SystemPINN n N) : ℝ :=
   (∑ k : Fin n, (icGradNorm x₀ g k Θ + resGradNorm N_op pts k Θ)) /
@@ -514,7 +514,7 @@ lemma gn1HatR_def {n N : ℕ} {ι : Type*} [Fintype ι] (x₀ : ℝ)
         (∑ k : Fin n, resGradNorm N_op pts k Θ) := rfl
 
 /-- Single exponential moving-average update step `α * old + (1 - α) * target`. -/
-def emaStep (α old target : ℝ) : ℝ := α * old + (1 - α) * target
+@[expose] def emaStep (α old target : ℝ) : ℝ := α * old + (1 - α) * target
 lemma emaStep_def (α old target : ℝ) : emaStep α old target = α * old + (1 - α) * target := rfl
 @[simp, grind =] lemma emaStep_apply (α old target : ℝ) :
     emaStep α old target = α * old + (1 - α) * target := rfl
@@ -532,7 +532,7 @@ theorem gn1_balance {n N : ℕ} {ι : Type*} [Fintype ι] {x₀ : ℝ}
    by rw [gn1HatR_def, div_mul_cancel₀ _ hr.ne']⟩
 
 /-- Combined component gradient-norm term `β k * icGradNorm + resGradNorm` in GN2. -/
-noncomputable def gn2TermGrad {n N : ℕ} {ι : Type*} [Fintype ι] (β : Fin n → ℝ) (x₀ : ℝ)
+@[expose] noncomputable def gn2TermGrad {n N : ℕ} {ι : Type*} [Fintype ι] (β : Fin n → ℝ) (x₀ : ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n)) (pts : ι → ℝ) (k : Fin n) (Θ : SystemPINN n N) : ℝ :=
   β k * icGradNorm x₀ g k Θ + resGradNorm N_op pts k Θ
@@ -543,7 +543,7 @@ lemma gn2TermGrad_def {n N : ℕ} {ι : Type*} [Fintype ι] (β : Fin n → ℝ)
       β k * icGradNorm x₀ g k Θ + resGradNorm N_op pts k Θ := rfl
 
 /-- GN2 target residual weight `λ̂_r^p = (∑ k, gn2TermGrad k) / (2 * n * gn2TermGrad p)`. -/
-noncomputable def gn2HatR {n N : ℕ} {ι : Type*} [Fintype ι] (β : Fin n → ℝ) (x₀ : ℝ)
+@[expose] noncomputable def gn2HatR {n N : ℕ} {ι : Type*} [Fintype ι] (β : Fin n → ℝ) (x₀ : ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n)) (pts : ι → ℝ) (p : Fin n) (Θ : SystemPINN n N) : ℝ :=
   (∑ k : Fin n, gn2TermGrad β x₀ N_op g pts k Θ) /
@@ -595,6 +595,7 @@ theorem gn2HatR_mul_ne_sum {n N : ℕ} {ι : Type*} [Fintype ι] {β : Fin n →
 
 /-- Explicit two-component `Real.sigmoid` `SystemPINN 2 1` witnessing strictly positive
 `gn2TermGrad` on the harmonic oscillator (`harmonicOp 1 1`). -/
+@[expose]
 def gn2HarmonicWitnessPINN : SystemPINN 2 1 := fun p ↦ if p = 0 then ⟨0, 0, 0, 2⟩ else ⟨0, 0, 0, 1⟩
 lemma gn2HarmonicWitnessPINN_def (p : Fin 2) :
     gn2HarmonicWitnessPINN p = if p = 0 then ⟨0, 0, 0, 2⟩ else ⟨0, 0, 0, 1⟩ := rfl
@@ -626,7 +627,7 @@ end GradientNormalization
 section SecondDerivativeWeighting
 
 /-- Pointwise second-derivative residual weight `M_r^{(t), k}(x, Θ) = |∂_x R^k[u_Θ](x)|^2`. -/
-noncomputable def d2WeightFactor {n N : ℕ}
+@[expose] noncomputable def d2WeightFactor {n N : ℕ}
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (k : Fin n) (Θ : SystemPINN n N) (x : ℝ) : ℝ :=
   (deriv (compResidual N_op k (evalSystem Θ)) x) ^ 2
@@ -636,7 +637,7 @@ lemma d2WeightFactor_def {n N : ℕ}
     d2WeightFactor N_op k Θ x = (deriv (compResidual N_op k (evalSystem Θ)) x) ^ 2 := rfl
 
 /-- `D²`-weighted `δ`-causal componentwise residual collocation loss. -/
-noncomputable def d2CausalCompResidualLoss {n N N_r : ℕ} (hn : 0 < n) (ε : ℝ)
+@[expose] noncomputable def d2CausalCompResidualLoss {n N N_r : ℕ} (hn : 0 < n) (ε : ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (pts : Fin N_r → ℝ) (k : Fin n) (Θ : SystemPINN n N) : ℝ :=
   (∑ i : Fin N_r,
@@ -651,7 +652,7 @@ lemma d2CausalCompResidualLoss_def {n N N_r : ℕ} (hn : 0 < n) (ε : ℝ)
           compPointLoss N_op k Θ (pts i)) / (N_r : ℝ) := rfl
 
 /-- Vanilla (`w_i = 1`) `D²`-weighted componentwise residual collocation loss. -/
-noncomputable def d2VanillaCompResidualLoss {n N : ℕ} {ι : Type*} [Fintype ι]
+@[expose] noncomputable def d2VanillaCompResidualLoss {n N : ℕ} {ι : Type*} [Fintype ι]
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (pts : ι → ℝ) (k : Fin n) (Θ : SystemPINN n N) : ℝ :=
   (∑ i : ι, (1 + d2WeightFactor N_op k Θ (pts i)) * compPointLoss N_op k Θ (pts i)) /
@@ -730,7 +731,7 @@ section MultiScaleWeighting
 
 /-- Discrete exponential moving-average trajectory `v_0 = v₀`,
 `v_{k + 1} = γ * v_k + (1 - γ) * obs k`. -/
-def emaTrajectory (γ v₀ : ℝ) (obs : ℕ → ℝ) : ℕ → ℝ
+@[expose] def emaTrajectory (γ v₀ : ℝ) (obs : ℕ → ℝ) : ℕ → ℝ
   | 0 => v₀
   | k + 1 => γ * emaTrajectory γ v₀ obs k + (1 - γ) * obs k
 @[simp, grind =] lemma emaTrajectory_zero (γ v₀ : ℝ) (obs : ℕ → ℝ) :
@@ -787,7 +788,7 @@ theorem emaTrajectory_smul (γ c v₀ : ℝ) (obs : ℕ → ℝ) (k : ℕ) :
   | succ k ih => rw [emaTrajectory_succ, emaTrajectory_succ, ih]; ring
 
 /-- PSBW initial-condition scale tracker `(v_l^{(ic)})_k` driven by `|u_seq m x₀ l|`. -/
-def psbwICScale {n : ℕ} (γ v₀ x₀ : ℝ) (l : Fin n)
+@[expose] def psbwICScale {n : ℕ} (γ v₀ x₀ : ℝ) (l : Fin n)
     (u_seq : ℕ → ℝ → EuclideanSpace ℝ (Fin n)) (k : ℕ) : ℝ :=
   emaTrajectory γ v₀ (fun m ↦ |u_seq m x₀ l|) k
 lemma psbwICScale_def {n : ℕ} (γ v₀ x₀ : ℝ) (l : Fin n)
@@ -795,7 +796,7 @@ lemma psbwICScale_def {n : ℕ} (γ v₀ x₀ : ℝ) (l : Fin n)
     psbwICScale γ v₀ x₀ l u_seq k = emaTrajectory γ v₀ (fun m ↦ |u_seq m x₀ l|) k := rfl
 
 /-- PSBW collocation residual scale tracker `(v_{l; i}^{(r)})_k` driven by `|u_seq m (pts i) l|`. -/
-def psbwResScale {n : ℕ} {ι : Type*} (γ : ℝ) (v₀ : ι → ℝ) (pts : ι → ℝ) (l : Fin n)
+@[expose] def psbwResScale {n : ℕ} {ι : Type*} (γ : ℝ) (v₀ : ι → ℝ) (pts : ι → ℝ) (l : Fin n)
     (u_seq : ℕ → ℝ → EuclideanSpace ℝ (Fin n)) (k : ℕ) (i : ι) : ℝ :=
   emaTrajectory γ (v₀ i) (fun m ↦ |u_seq m (pts i) l|) k
 lemma psbwResScale_def {n : ℕ} {ι : Type*} (γ : ℝ) (v₀ : ι → ℝ) (pts : ι → ℝ) (l : Fin n)
@@ -805,7 +806,7 @@ lemma psbwResScale_def {n : ℕ} {ι : Type*} (γ : ℝ) (v₀ : ι → ℝ) (pt
 
 /-- Relative-Residuals (RR) scale tracker `(ν_{l; i}^{(r)})_k` driven by
 `|N_op (u_seq m (pts i)) (pts i) l|`. -/
-def rrScale {n : ℕ} {ι : Type*} (γ : ℝ) (ν₀ : ι → ℝ)
+@[expose] def rrScale {n : ℕ} {ι : Type*} (γ : ℝ) (ν₀ : ι → ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (pts : ι → ℝ) (l : Fin n) (u_seq : ℕ → ℝ → EuclideanSpace ℝ (Fin n)) (k : ℕ) (i : ι) : ℝ :=
   emaTrajectory γ (ν₀ i) (fun m ↦ |N_op (u_seq m (pts i)) (pts i) l|) k
@@ -816,6 +817,7 @@ lemma rrScale_def {n : ℕ} {ι : Type*} (γ : ℝ) (ν₀ : ι → ℝ)
       emaTrajectory γ (ν₀ i) (fun m ↦ |N_op (u_seq m (pts i)) (pts i) l|) k := rfl
 
 /-- PSBW initial-condition loss `(u x₀ l - g l)^2 / (v_ic + ε₀)^2`. -/
+@[expose]
 noncomputable def psbwICLoss {n : ℕ} (v_ic ε₀ x₀ : ℝ) (g : EuclideanSpace ℝ (Fin n)) (l : Fin n)
     (u : ℝ → EuclideanSpace ℝ (Fin n)) : ℝ := (u x₀ l - g l) ^ 2 / (v_ic + ε₀) ^ 2
 lemma psbwICLoss_def {n : ℕ} (v_ic ε₀ x₀ : ℝ) (g : EuclideanSpace ℝ (Fin n)) (l : Fin n)
@@ -823,7 +825,7 @@ lemma psbwICLoss_def {n : ℕ} (v_ic ε₀ x₀ : ℝ) (g : EuclideanSpace ℝ (
     psbwICLoss v_ic ε₀ x₀ g l u = (u x₀ l - g l) ^ 2 / (v_ic + ε₀) ^ 2 := rfl
 
 /-- PSBW collocation residual loss `(∑ i, (compResidual)^2 / (v_r i + ε₀)^2) / |ι|`. -/
-noncomputable def psbwResidualLoss {n : ℕ} {ι : Type*} [Fintype ι] (v_r : ι → ℝ) (ε₀ : ℝ)
+@[expose] noncomputable def psbwResidualLoss {n : ℕ} {ι : Type*} [Fintype ι] (v_r : ι → ℝ) (ε₀ : ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (pts : ι → ℝ) (l : Fin n) (u : ℝ → EuclideanSpace ℝ (Fin n)) : ℝ :=
   (∑ i : ι, (compResidual N_op l u (pts i)) ^ 2 / (v_r i + ε₀) ^ 2) / (Fintype.card ι : ℝ)
@@ -835,6 +837,7 @@ lemma psbwResidualLoss_def {n : ℕ} {ι : Type*} [Fintype ι] (v_r : ι → ℝ
   rfl
 
 /-- Relative-Residuals (RR) collocation loss weighted by `rrScale γ ν₀ N_op pts l u_seq k`. -/
+@[expose]
 noncomputable def rrResidualLoss {n : ℕ} {ι : Type*} [Fintype ι] (γ : ℝ) (ν₀ : ι → ℝ) (ε₀ : ℝ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (pts : ι → ℝ) (l : Fin n) (u_seq : ℕ → ℝ → EuclideanSpace ℝ (Fin n)) (k : ℕ)

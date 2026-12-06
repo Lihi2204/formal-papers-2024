@@ -71,18 +71,17 @@ matrix-free preconditioning"* (`arXiv:2407.06834v2`), under standard Lean axioms
 
 ## Source correspondence
 
-- `\label{eq:ANOVA_baseline}`,
-  `\label{eq:continuous_ANOVA}`: `anovaKernel`, `anovaKernel_top_gaussian`,
-  `extendedAnovaSubkernel`, `extendedAnovaKernel`, `compositeSimilarityKernel` and
-  specializations (`compositeSimilarityKernel_yaroslavskyLee`, `compositeSimilarityKernel_susan`,
-  `compositeSimilarityKernel_nlm`, `compositeSimilarityKernel_extendedAnova`).
-- `\label{eq:nonlocal_derivative}`: `nonlocalDeriv`, `nonlocalGrad`, `nonlocalDiv`,
+- Section 1, Eqs. (1.1)–(1.2), and Section 2.5, Eqs. (2.8)–(2.9): `anovaKernel`,
+  `anovaKernel_top_gaussian`, `extendedAnovaSubkernel`, `extendedAnovaKernel`,
+  `compositeSimilarityKernel` and specializations (`compositeSimilarityKernel_yaroslavskyLee`,
+  `compositeSimilarityKernel_susan`, `compositeSimilarityKernel_nlm`,
+  `compositeSimilarityKernel_extendedAnova`).
+- Section 2.2, Eq. (2.2): `nonlocalDeriv`, `nonlocalGrad`, `nonlocalDiv`,
   `nonlocalLaplacianPt`, and their calculus identities.
-- `\label{prop:All_The_Nice_Properties_of_NL_Energy}`,
-  `\label{eq:Min_Energy}`: `nonlocalLaplacianCLM`, `nonlocalEnergy`,
+- Section 2.3, Proposition 2.1 and Eq. (2.4): `nonlocalLaplacianCLM`, `nonlocalEnergy`,
   `nonlocalEnergy_hasFDerivAt`, `nonlocalEnergy_fderiv_eq_integral`,
   `nonlocalEnergy_differentiable`, `nonlocalEnergy_convexOn`, `denoisingEnergy`.
-- `\label{th:Uniqueness_LLP}`, `\label{eq:Euler-Lagrange}`: `existsUnique_lowerLevelSol`,
+- Section 2.4, Theorem 2.2 and Eq. (2.5b): `existsUnique_lowerLevelSol`,
   `lowerLevelSol_unique_minimizer`, `lowerLevelSol_mem_Icc_ae`, `projInterval`,
   `projInterval_eq_self_iff`, `lowerLevelSol_hasDerivAt`.
 
@@ -91,7 +90,7 @@ matrix-free preconditioning"* (`arXiv:2407.06834v2`), under standard Lean axioms
 None for the sections formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,7 +112,7 @@ def anovaKernel {d : ℕ} (t : ℕ) (γ : Fin d → ℝ → ℝ → ℝ) (x y : 
 lemma anovaKernel_def {d : ℕ} (t : ℕ) (γ : Fin d → ℝ → ℝ → ℝ) (x y : Fin d → ℝ) :
     anovaKernel t γ x y =
       ∑ S ∈ (Finset.univ : Finset (Fin d)).powersetCard t, ∏ i ∈ S, γ i (x i) (y i) :=
-  rfl
+  by rfl
 
 /-- The $0$-th order ANOVA kernel is identically $1$. -/
 @[simp, grind =]
@@ -153,7 +152,7 @@ def extendedAnovaSubkernel {X : Type*} {t : ℕ} (σ : ℝ)
 lemma extendedAnovaSubkernel_def {X : Type*} {t : ℕ} (σ : ℝ)
     (W : X → EuclideanSpace ℝ (Fin t)) (x y : X) :
     extendedAnovaSubkernel σ W x y = Real.exp (-σ⁻¹ ^ 2 * ‖W x - W y‖ ^ 2) :=
-  rfl
+  by rfl
 
 /-- Symmetry of a single extended Gaussian ANOVA subkernel. -/
 theorem extendedAnovaSubkernel_symm {X : Type*} {t : ℕ} (σ : ℝ)
@@ -186,7 +185,7 @@ lemma extendedAnovaKernel_def {X : Type*} {t : ℕ} (L : ℕ) (σ : ℝ)
     (W : Fin L → X → EuclideanSpace ℝ (Fin t)) (x y : X) :
     extendedAnovaKernel L σ W x y =
       (L : ℝ)⁻¹ * ∑ ℓ : Fin L, extendedAnovaSubkernel σ (W ℓ) x y :=
-  rfl
+  by rfl
 
 /-- Symmetry of `extendedAnovaKernel`. -/
 theorem extendedAnovaKernel_symm {X : Type*} {t : ℕ} (L : ℕ) (σ : ℝ)
@@ -238,7 +237,7 @@ lemma compositeSimilarityKernel_def {Ω : Type*} (L : ℕ) (α : Fin L → ℝ) 
       if (x, y) ∈ supp then
         ∑ ℓ : Fin L, α ℓ * Real.exp (-(σ⁻¹ * dℓ ℓ x y) ^ 2)
       else 0 :=
-  rfl
+  by rfl
 
 /-- Yaroslavsky–Lee (Sigma) neighborhood filter kernel as a `L = 1` specialization of
 `compositeSimilarityKernel`. -/
@@ -310,7 +309,7 @@ def nonlocalDeriv {Ω : Type*} (γ : Ω → Ω → ℝ) (u : Ω → ℝ) (x y : 
 /-- Definitional unfolding lemma for `nonlocalDeriv`. -/
 lemma nonlocalDeriv_def {Ω : Type*} (γ : Ω → Ω → ℝ) (u : Ω → ℝ) (x y : Ω) :
     nonlocalDeriv γ u x y = (u y - u x) * Real.sqrt (γ x y) :=
-  rfl
+  by rfl
 
 /-- Pointwise nonlocal gradient $\nabla_\gamma u(x, y) = [u(y) - u(x)] \sqrt{\gamma(x, y)}$. -/
 def nonlocalGrad {Ω : Type*} (γ : Ω → Ω → ℝ) (u : Ω → ℝ) : Ω × Ω → ℝ :=
@@ -319,7 +318,7 @@ def nonlocalGrad {Ω : Type*} (γ : Ω → Ω → ℝ) (u : Ω → ℝ) : Ω × 
 /-- Definitional unfolding lemma for `nonlocalGrad`. -/
 lemma nonlocalGrad_def {Ω : Type*} (γ : Ω → Ω → ℝ) (u : Ω → ℝ) (p : Ω × Ω) :
     nonlocalGrad γ u p = nonlocalDeriv γ u p.1 p.2 :=
-  rfl
+  by rfl
 
 /-- Bridge from distance kernel $\delta$ to weight $\gamma(x, y) = \delta(x, y)^{-2}$ when
 $0 \le \delta(x, y)$: `(u y - u x) / δ x y = nonlocalDeriv (fun a b ↦ (δ a b)⁻²) u x y`. -/
@@ -339,7 +338,7 @@ def nonlocalDiv (γ : Ω → Ω → ℝ) (v : Ω × Ω → ℝ) (x : Ω) : ℝ :
 /-- Definitional unfolding lemma for `nonlocalDiv`. -/
 lemma nonlocalDiv_def (γ : Ω → Ω → ℝ) (v : Ω × Ω → ℝ) (x : Ω) :
     nonlocalDiv ν γ v x = ∫ y, (v (x, y) - v (y, x)) * Real.sqrt (γ x y) ∂ν :=
-  rfl
+  by rfl
 
 /-- Pointwise nonlocal Laplacian
 $\Delta_\gamma u(x) = \int_\Omega [u(y) - u(x)] \gamma(x, y) \, d\nu(y)$. -/
@@ -349,7 +348,7 @@ def nonlocalLaplacianPt (γ : Ω → Ω → ℝ) (u : Ω → ℝ) (x : Ω) : ℝ
 /-- Definitional unfolding lemma for `nonlocalLaplacianPt`. -/
 lemma nonlocalLaplacianPt_def (γ : Ω → Ω → ℝ) (u : Ω → ℝ) (x : Ω) :
     nonlocalLaplacianPt ν γ u x = ∫ y, (u y - u x) * γ x y ∂ν :=
-  rfl
+  by rfl
 
 /-- Identity $\frac{1}{2} \mathrm{div}_\gamma(\nabla_\gamma u)(x) = \Delta_\gamma u(x)$
 for symmetric nonnegative weights $\gamma$. -/
@@ -529,7 +528,7 @@ def nonlocalDegree {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω)
 lemma nonlocalDegree_def {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω)
     (γ : Ω → Ω → ℝ) (x : Ω) :
     nonlocalDegree ν γ x = ∫ y, γ x y ∂ν :=
-  rfl
+  by rfl
 
 variable {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω) [IsFiniteMeasure ν]
 
@@ -640,7 +639,7 @@ lemma nonlocalLaplacianCLM_def {γ : Ω → Ω → ℝ} (hγ : IsBoundedNonlocal
     nonlocalLaplacianCLM ν hγ =
       scalarKernelCLM γ 2 hγ.aestronglyMeasurable (isBoundedNonlocalKernel_schur_row ν hγ)
         (isBoundedNonlocalKernel_schur_col ν hγ) - Lp.mulOp (nonlocalDegreeLp ν hγ) :=
-  rfl
+  by rfl
 
 /-- Almost-everywhere evaluation formula for `nonlocalLaplacianCLM`:
 `nonlocalLaplacianCLM ν hγ u =ᵐ[ν] fun x ↦ ∫ y, (u y - u x) * γ x y ∂ν`. -/
@@ -769,7 +768,7 @@ omit [IsFiniteMeasure ν] in
 lemma nonlocalEnergy_def (γ : Ω → Ω → ℝ) (u : Lp ℝ 2 ν) :
     nonlocalEnergy ν γ u =
       (1 / 4 : ℝ) * ∫ p : Ω × Ω, (u p.2 - u p.1) ^ 2 * γ p.1 p.2 ∂(ν.prod ν) :=
-  rfl
+  by rfl
 
 /-- Energy–Laplacian identity: $R_\gamma(u) = \frac{1}{2} \langle -\Delta_\gamma u, u \rangle$. -/
 theorem nonlocalEnergy_eq_half_inner {γ : Ω → Ω → ℝ}
@@ -957,7 +956,7 @@ omit [IsFiniteMeasure ν] in
 lemma denoisingEnergy_def (γ : Ω → Ω → ℝ) (μParam lam : ℝ) (f u : Lp ℝ 2 ν) :
     denoisingEnergy ν γ μParam lam f u =
       μParam * nonlocalEnergy ν γ u + (lam / 2) * ‖u - f‖ ^ 2 :=
-  rfl
+  by rfl
 
 end NonlocalEnergyLp
 
@@ -978,7 +977,7 @@ lemma nonlocalSystemOp_def {γ : Ω → Ω → ℝ} (hγ : IsBoundedNonlocalKern
     (μParam lam : ℝ) :
     nonlocalSystemOp ν hγ μParam lam =
       (-μParam) • nonlocalLaplacianCLM ν hγ + lam • ContinuousLinearMap.id ℝ (Lp ℝ 2 ν) :=
-  rfl
+  by rfl
 
 /-- Application identity for `nonlocalSystemOp`:
 `nonlocalSystemOp ν hγ μParam lam u = -μParam • nonlocalLaplacianCLM ν hγ u + lam • u`. -/
@@ -987,10 +986,10 @@ theorem nonlocalSystemOp_apply {γ : Ω → Ω → ℝ} (hγ : IsBoundedNonlocal
     (μParam lam : ℝ) (u : Lp ℝ 2 ν) :
     nonlocalSystemOp ν hγ μParam lam u =
       (-μParam) • nonlocalLaplacianCLM ν hγ u + lam • u :=
-  rfl
+  by rfl
 
 /-- Bilinear form associated with $A(\lambda) = -\mu \Delta_\gamma + \lambda I$. -/
-def nonlocalSystemBilin {γ : Ω → Ω → ℝ} (hγ : IsBoundedNonlocalKernel ν γ)
+@[expose] def nonlocalSystemBilin {γ : Ω → Ω → ℝ} (hγ : IsBoundedNonlocalKernel ν γ)
     (μParam lam : ℝ) : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν →L[ℝ] ℝ :=
   (ContinuousLinearMap.bilinearComp (innerSL ℝ) (nonlocalSystemOp ν hγ μParam lam)
     (ContinuousLinearMap.id ℝ (Lp ℝ 2 ν))).flip
@@ -1057,7 +1056,7 @@ theorem mul_norm_le_norm_nonlocalSystemOp {γ : Ω → Ω → ℝ} (hγ : IsBoun
 
 /-- Unique continuous linear inverse of $A(\lambda) = -\mu \Delta_\gamma + \lambda I$ via
 Lax–Milgram. -/
-noncomputable def nonlocalSystemEquiv {γ : Ω → Ω → ℝ} (hγ : IsBoundedNonlocalKernel ν γ)
+@[expose] noncomputable def nonlocalSystemEquiv {γ : Ω → Ω → ℝ} (hγ : IsBoundedNonlocalKernel ν γ)
     {μParam lam : ℝ} (hμ : 0 ≤ μParam) (hlam : 0 < lam) :
     Lp ℝ 2 ν ≃L[ℝ] Lp ℝ 2 ν :=
   IsCoercive.continuousLinearEquivOfBilin (nonlocalSystemBilin_isCoercive ν hγ hμ hlam)
@@ -1321,7 +1320,7 @@ def projInterval (Λmin Λmax x : ℝ) : ℝ :=
 /-- Definitional unfolding lemma for `projInterval`. -/
 lemma projInterval_def (Λmin Λmax x : ℝ) :
     projInterval Λmin Λmax x = max Λmin (min Λmax x) :=
-  rfl
+  by rfl
 
 /-- Nearest-point variational inequality characterization of `projInterval`:
 for $\Lambda_{\min} \le \Lambda_{\max}$ and $\lambda \in [\Lambda_{\min}, \Lambda_{\max}]$,

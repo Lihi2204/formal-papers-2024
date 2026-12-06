@@ -264,7 +264,7 @@ private lemma branchedCycle_isMinimallySelfAmplifying {k b : ℕ} {foodArcs : Fi
   obtain ⟨hr1, _, _⟩ := trinomialPosRoot_spec hb hbk; have hsa : IsSelfAmplifying H H M :=
     isSelfAmplifying_of_isSelfSufficient_and_one_lt_maxAmpFactor le_rfl hM hss
       (by rw [branchedCycle_maxAmpFactor hb hbk]; exact ENNReal.one_lt_ofReal.mpr hr1)
-  rw [isMinimallySelfAmplifying_iff]; refine ⟨hM, hsa, fun H'' M'' hM'' hsa'' ↦ ?_⟩
+  rw [isMinimallySelfAmplifying_iff]; refine ⟨hM, hsa, fun H'' M'' hM'' hM''_sub hsa'' ↦ ?_⟩
   have hle := hsa''.le
   have hent := isEntitySelfSufficient_iff.mp hsa''.selfSufficient.entitySelfSufficient
   have harc := isArcSelfSufficient_iff.mp hsa''.selfSufficient.arcSelfSufficient
@@ -317,12 +317,15 @@ private lemma branchedCycle_isMinimallySelfAmplifying {k b : ℕ} {foodArcs : Fi
       have hu_eq : (⟨j + 1, by omega⟩ : Fin (k + 1)) = u :=
         Fin.ext (by dsimp at hpos ⊢; split_ifs at hpos <;> omega)
       rw [← hu_eq] at hu; exact ⟨hu, hmem_arc _ hu hj⟩
-  refine eq_of_le_of_arcs_univ hle rfl (fun a ↦ (hall a.1 a.2).2) fun v ↦ ?_
-  by_cases hvk : v.1 < k
-  · refine ⟨⟨v.1, hvk⟩, Or.inl ?_⟩
-    dsimp [H, branchedCycleCore, fullHypergraph]; split_ifs <;> simp [Fin.ext_iff]
-  · obtain ⟨a₀, ha₀⟩ := hfood; refine ⟨a₀, Or.inl ?_⟩
-    dsimp [H, branchedCycleCore, fullHypergraph]; simp [ha₀, Fin.ext_iff]; have := v.2; omega
+  have hHeq : H'' = H := eq_of_le_of_arcs_univ hle rfl (fun a ↦ (hall a.1 a.2).2) fun v ↦ by
+    by_cases hvk : v.1 < k
+    · refine ⟨⟨v.1, hvk⟩, Or.inl ?_⟩
+      dsimp [H, branchedCycleCore, fullHypergraph]; split_ifs <;> simp [Fin.ext_iff]
+    · obtain ⟨a₀, ha₀⟩ := hfood; refine ⟨a₀, Or.inl ?_⟩
+      dsimp [H, branchedCycleCore, fullHypergraph]; simp [ha₀, Fin.ext_iff]; have := v.2; omega
+  refine ⟨congrArg MultiDirectedHypergraph.arcs hHeq, Finset.Subset.antisymm hM''_sub fun v hv ↦ ?_⟩
+  have hvk : v.1 < k := (Finset.mem_filter.mp hv).2
+  simpa using (hall v.1 hvk).1
 private lemma branchedCycle_bundle {k b : ℕ} {foodArcs : Finset (Fin k)} (hb : 1 ≤ b)
     (hbk : b < k) (hfood : foodArcs.Nonempty) {lo hi : ℝ} (hlo0 : 0 ≤ lo)
     (hlo : lo ^ k - lo ^ b - 1 < 0) (hhi : 0 < hi ^ k - hi ^ b - 1) (hlh : lo < hi) :
@@ -523,7 +526,7 @@ theorem ecoliGreenCore_analysis : IsSelfSufficient ecoliGreenCore ecoliGreenAuto
   have hsa : IsSelfAmplifying G G M := isSelfAmplifying_of_isSelfSufficient_and_one_lt_maxAmpFactor
     le_rfl hM hss (by rw [hmaf]; exact ENNReal.one_lt_ofReal.mpr (by linarith))
   have hmin : IsMinimallySelfAmplifying G G M := by
-    rw [isMinimallySelfAmplifying_iff]; refine ⟨hM, hsa, fun H'' M'' hM'' hsa'' ↦ ?_⟩
+    rw [isMinimallySelfAmplifying_iff]; refine ⟨hM, hsa, fun H'' M'' hM'' hM''_in hsa'' ↦ ?_⟩
     have hle := hsa''.le
     have hent := isEntitySelfSufficient_iff.mp hsa''.selfSufficient.entitySelfSufficient
     have harc := isArcSelfSufficient_iff.mp hsa''.selfSufficient.arcSelfSufficient
@@ -575,7 +578,28 @@ theorem ecoliGreenCore_analysis : IsSelfSufficient ecoliGreenCore ecoliGreenAuto
       have ha0 : a ≠ 0 := fun h ↦ h0a (h ▸ ha); rw [hle.outMult_eq ha, hco] at hout
       exact hmiss ((show a = 1 by revert hout ha0; fin_cases a <;> decide) ▸ ha) h0a (by decide)
     have h1_mem : (1 : Fin 3) ∈ H''.arcs := by by_contra h1a; exact hmiss h0_mem h1a (by decide)
-    exact eq_of_le_of_arcs_univ hle rfl (fun a ↦ by fin_cases a <;> assumption) (by decide)
+    have hHeq : H'' = G :=
+      eq_of_le_of_arcs_univ hle rfl (fun a ↦ by fin_cases a <;> assumption) (by decide)
+    have h1_node : (1 : Fin 11) ∈ M'' := by
+      obtain ⟨v, hv, hin⟩ := (harc 1 h1_mem).2
+      rw [hle.inMult_eq h1_mem, hci] at hin
+      have hv_eq : v = 1 := by
+        have hvM := hM''_in hv
+        rcases (by simpa [M, ecoliGreenAutocat] using hvM : v = 0 ∨ v = 1 ∨ v = 2) with
+          rfl | rfl | rfl <;> first | rfl | exact absurd hin (by decide)
+      exact hv_eq ▸ hv
+    have h2_node : (2 : Fin 11) ∈ M'' := by
+      obtain ⟨v, hv, hin⟩ := (harc 0 h0_mem).2
+      rw [hle.inMult_eq h0_mem, hci] at hin
+      have hv_eq : v = 2 := by
+        have hvM := hM''_in hv
+        rcases (by simpa [M, ecoliGreenAutocat] using hvM : v = 0 ∨ v = 1 ∨ v = 2) with
+          rfl | rfl | rfl <;> first | rfl | exact absurd hin (by decide)
+      exact hv_eq ▸ hv
+    refine ⟨congrArg MultiDirectedHypergraph.arcs hHeq, Finset.Subset.antisymm hM''_in ?_⟩
+    intro v hv
+    rcases (by simpa [M, ecoliGreenAutocat] using hv : v = 0 ∨ v = 1 ∨ v = 2) with
+      rfl | rfl | rfl <;> assumption
   exact ⟨hss, hmin, hmaf, hr_eq ▸ hreq₀, hlo, hr_eq ▸ hhi₀⟩
 /-- Twenty-seven-species, thirteen-reaction cooperative *E. coli* core metabolism subnetwork. -/
 def ecoliAlg3Subnetwork : MultiDirectedHypergraph (Fin 27) (Fin 13) := fullHypergraph
@@ -686,7 +710,7 @@ theorem ecoliOrangeSubcore_analysis : ecoliOrangeSubcore ≤ ecoliAlg3Subnetwork
     isSelfAmplifying_of_isSelfSufficient_and_one_lt_maxAmpFactor hle hM hss
       (by rw [hmaf]; refine ENNReal.one_lt_ofReal.mpr ?_; by_contra! hle1; nlinarith)
   have hmin : IsMinimallySelfAmplifying A3 C3 {0, 13} := by
-    rw [isMinimallySelfAmplifying_iff]; refine ⟨hM, hsa, fun H'' M'' hM'' hsa'' ↦ ?_⟩
+    rw [isMinimallySelfAmplifying_iff]; refine ⟨hM, hsa, fun H'' M'' hM'' hM''_sub hsa'' ↦ ?_⟩
     have hle'' := hsa''.le; have hle_alg := hle''.trans hle; obtain ⟨v₀, hv₀⟩ := hM''
     obtain ⟨⟨a_out, ha_out, hout_pos⟩, ⟨a_in, ha_in, hin_pos⟩⟩ :=
       (isEntitySelfSufficient_iff.mp hsa''.selfSufficient.entitySelfSufficient) v₀ hv₀
@@ -696,11 +720,33 @@ theorem ecoliOrangeSubcore_analysis : ecoliOrangeSubcore ≤ ecoliAlg3Subnetwork
       subst heq; rw [hle_alg.outMult_eq ha_out, hco] at hout_pos
       rw [hle_alg.inMult_eq ha_in, hci] at hin_pos
       rcases hout34 with rfl | rfl <;> revert hout_pos hin_pos <;> fin_cases v₀ <;> decide
-    rw [show C3 = A3.induceArcs {3, 4} from rfl]
-    refine le_antisymm hle'' ((A3.induceArcs_le_iff hle_alg).mpr fun a _ ha34 ↦ ?_)
-    rcases (by simpa using ha34 : a = 3 ∨ a = 4) with rfl | rfl <;>
-      rcases hout34 with rfl | rfl <;> rcases hin34 with rfl | rfl <;>
-        first | exact ha_out | exact ha_in | exact absurd rfl hne_arc
+    have hHeq : H'' = C3 := by
+      rw [show C3 = A3.induceArcs {3, 4} from rfl]
+      refine le_antisymm hle'' ((A3.induceArcs_le_iff hle_alg).mpr fun a _ ha34 ↦ ?_)
+      rcases (by simpa using ha34 : a = 3 ∨ a = 4) with rfl | rfl <;>
+        rcases hout34 with rfl | rfl <;> rcases hin34 with rfl | rfl <;>
+          first | exact ha_out | exact ha_in | exact absurd rfl hne_arc
+    have h3'' : (3 : Fin 13) ∈ H''.arcs := hHeq ▸ h3
+    have harc'' := isArcSelfSufficient_iff.mp hsa''.selfSufficient.arcSelfSufficient
+    have h0_node : (0 : Fin 27) ∈ M'' := by
+      obtain ⟨v, hv, hout⟩ := (harc'' 3 h3'').1
+      rw [hle_alg.outMult_eq h3'' v, hco] at hout
+      have hv_eq : v = 0 := by
+        rcases (by simpa using hM''_sub hv : v = 0 ∨ v = 13) with rfl | rfl
+        · rfl
+        · exact absurd hout (by decide)
+      exact hv_eq ▸ hv
+    have h13_node : (13 : Fin 27) ∈ M'' := by
+      obtain ⟨v, hv, hin⟩ := (harc'' 3 h3'').2
+      rw [hle_alg.inMult_eq h3'' v, hci] at hin
+      have hv_eq : v = 13 := by
+        rcases (by simpa using hM''_sub hv : v = 0 ∨ v = 13) with rfl | rfl
+        · exact absurd hin (by decide)
+        · rfl
+      exact hv_eq ▸ hv
+    refine ⟨congrArg MultiDirectedHypergraph.arcs hHeq, Finset.Subset.antisymm hM''_sub ?_⟩
+    intro v hv
+    rcases (by simpa using hv : v = 0 ∨ v = 13) with rfl | rfl <;> assumption
   exact ⟨hle, hmin, hmaf⟩
 private lemma ecoliAlg3Witness_flows (v : Fin 27) (hv : v ∈ ecoliAlg3CoreSet) :
     0 < ecoliAlg3Subnetwork.inFlow ecoliAlg3WitnessFlux v ∧

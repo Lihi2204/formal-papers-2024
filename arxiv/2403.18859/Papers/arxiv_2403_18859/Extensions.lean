@@ -32,17 +32,21 @@ impact of local vaccine mandates for vaccine-preventable infectious diseases*
    `𝔼[\bar{N}_c - 1] = 𝔼[N_c (N_c - 1)] / 𝔼[N_c]`, the Poisson(`m`) specialization
    (`λ_G = R_0^2 / (R_0 + m)`), conditional binomial size-biasing
    `l * binomMass k l u = k * u * condSizeBiasedMass k l u`, the repaired mixture formula for
-   `Eq. \eqref{Xbar}` with size-biased class weights `(k * p_k) / 𝔼[N_c]`, and an explicit
-   counterexample (`paper_eq_Xbar_counterexample`) showing that the un-size-biased formula in
-   `Paper.tex:328` fails.
+   `Eq. (Xbar)` with size-biased class weights in finite (`sizeBiased_unvacc_mixture_eq`),
+   countable `tsum` (`sizeBiased_unvacc_mixture_tsum_eq`), general discrete measure
+   (`sizeBiased_unvacc_mixture_measure_eq`), and `Poisson(m)`
+   (`sizeBiased_unvacc_mixture_poisson_eq`) forms, plus an explicit counterexample
+   (`paper_eq_Xbar_counterexample`) showing that the un-size-biased formula in `Paper.tex:328`
+   fails.
 2. **Non-trivial local infection probabilities `p_L < 1` (Appendix B)**: two-step classmate
    avoidance probability `(1 - p_L)(1 - p_L^2)^{n_c - 2}` and Boole's union bound, the `3 × 3`
    two-generation next-generation matrices `A_{1/m}` (`m = 2, 3, 5`), characteristic polynomial,
-   Perron–Frobenius dominant eigenvalue `= R_0`, calibration `lambdaGOfR0TwoGen`, comparison
-   `lambdaGOfR0 n_c R_0 < lambdaGOfR0TwoGen n_c m R_0` for `R_0 > 1` and `m > 1`, the
-   Andersson–Britton lower-triangular linear system for the standard SIR final-size distribution
-   `P^n_j`, the general-`p_L` extinction fixed-point function `gwPGFGeneralLocal`, and strict
-   decrease of `p_{me}` as `λ_G` increases.
+   Perron–Frobenius dominant eigenvalue `= R_0`, calibration `lambdaGOfR0TwoGen`, and comparison
+   `lambdaGOfR0 n_c R_0 < lambdaGOfR0TwoGen n_c m R_0` for `R_0 > 1` and `m > 1`. (The
+   Andersson–Britton SIR final-size system `sirFinalSizeProb`, general-`p_L` PGF
+   `gwPGFGeneralLocal`, least fixed point `barQGeneralLocal`, escape probability `pMeGeneralLocal`,
+   and `R_0 = 15` `p_L`-comparisons live in `SIRFinalSize.lean`, `GeneralLocal.lean`, and
+   `GeneralLocalBenchmarks.lean`.)
 
 ## Main declarations
 
@@ -53,6 +57,9 @@ impact of local vaccine mandates for vaccine-preventable infectious diseases*
   `Papers.arxiv_2403_18859.binomMass`, `Papers.arxiv_2403_18859.condSizeBiasedMass`,
   `Papers.arxiv_2403_18859.natCast_mul_binomMass_eq`,
   `Papers.arxiv_2403_18859.sizeBiased_unvacc_mixture_eq`,
+  `Papers.arxiv_2403_18859.sizeBiased_unvacc_mixture_tsum_eq`,
+  `Papers.arxiv_2403_18859.sizeBiased_unvacc_mixture_measure_eq`,
+  `Papers.arxiv_2403_18859.sizeBiased_unvacc_mixture_poisson_eq`,
   `Papers.arxiv_2403_18859.paper_eq_Xbar_counterexample`.
 * `Papers.arxiv_2403_18859.twoStepAvoidProb`,
   `Papers.arxiv_2403_18859.union_bound_twoStepAvoidProb`,
@@ -61,28 +68,22 @@ impact of local vaccine mandates for vaccine-preventable infectious diseases*
   `Papers.arxiv_2403_18859.charpoly_nextGenMatrixTwoGen`,
   `Papers.arxiv_2403_18859.perronRoot_nextGenMatrixTwoGen_eq`,
   `Papers.arxiv_2403_18859.isDominantEigenvalue_nextGenMatrixTwoGen`,
-  `Papers.arxiv_2403_18859.lambdaGOfR0_lt_lambdaGOfR0TwoGen`,
-  `Papers.arxiv_2403_18859.sirFinalSizeProb`,
-  `Papers.arxiv_2403_18859.sum_sirFinalSizeProb_triangular`,
-  `Papers.arxiv_2403_18859.sum_sirFinalSizeProb_eq_one`,
-  `Papers.arxiv_2403_18859.localProbOfPoissonRate`,
-  `Papers.arxiv_2403_18859.one_sub_localProbOfPoissonRate`,
-  `Papers.arxiv_2403_18859.gwPGFGeneralLocal`,
-  `Papers.arxiv_2403_18859.medicallyExemptEscape_strictAnti_lamG`.
+  `Papers.arxiv_2403_18859.lambdaGOfR0_lt_lambdaGOfR0TwoGen`.
 
 ## Source correspondence
 
-* `Paper.tex` (`arXiv:2403.18859v1`), `\label{appendix:random class sizes}` (lines 311–335,
-  equation `\label{Xbar}`) and `\label{appendix:pL<1}` (lines 336–429, equation
-  `\label{Barq with pL=1/2}`).
+* `Paper.tex` (`arXiv:2403.18859v1`), Appendix A (`Random class sizes`, lines 311–335,
+  Equation (8)) and Appendix B (`Non trivial local infection probabilities`, lines 336–429,
+  Equation (9)).
 
 ## Formalization Notes
 
-* `Paper.tex:328` (`Eq. \eqref{Xbar}`): states
+* `Paper.tex:328` (`Eq. (Xbar)`): states
   `ℙ(\bar{X} = l) = ∑_k ℙ(\bar{X} = l | N_c = k) ℙ(N_c = k)` instead of weighting by the
   size-biased class-size probability `ℙ(\bar{N}_c = k) = k ℙ(N_c = k) / 𝔼[N_c]`; counterexample
-  formalized in `paper_eq_Xbar_counterexample` and repaired identity in
-  `sizeBiased_unvacc_mixture_eq`.
+  formalized in `paper_eq_Xbar_counterexample` and repaired identities in
+  `sizeBiased_unvacc_mixture_eq`, `sizeBiased_unvacc_mixture_tsum_eq`,
+  `sizeBiased_unvacc_mixture_measure_eq`, and `sizeBiased_unvacc_mixture_poisson_eq`.
 * `Paper.tex:342`: prose states "at least `24 × (1/2)(1 - 1/4)^23`" for the union-bound upper
   bound; the true Boole inequality (`≤`) is formalized in `union_bound_twoStepAvoidProb` and
   `twoStepSomeAvoidProb_le_union_bound`, with strict `<` disproofs at `n_c = 25, p_L = 1/2` in
@@ -206,7 +207,8 @@ theorem expected_secondary_natSizeBias_poissonMeasure {m : ℝ≥0} (hm : 0 < m)
 
 /-- Global infection rate `λ_G = R_0^2 / (R_0 + m)` for random class sizes with
 `𝔼[\bar{N}_c - 1] = m` (`Paper.tex:320`). -/
-@[expose] noncomputable def lambdaGOfRandomClass (m R_0 : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lambdaGOfRandomClass (m R_0 : ℝ) : ℝ :=
   R_0 ^ 2 / (R_0 + m)
 
 theorem lambdaGOfRandomClass_def (m R_0 : ℝ) :
@@ -230,7 +232,8 @@ theorem lambdaGOfRandomClass_lt_lambdaGOfR0 {n_c : ℕ} (hn : 1 ≤ n_c) {R_0 : 
 
 /-- Binomial probability mass `ℙ(X = l | N_c = k) = C(k, l) u^l (1 - u)^{k - l}`
 (`Paper.tex:322`). -/
-@[expose] def binomMass (k l : ℕ) (u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def binomMass (k l : ℕ) (u : ℝ) : ℝ :=
   (k.choose l : ℝ) * u ^ l * (1 - u) ^ (k - l)
 
 theorem binomMass_def (k l : ℕ) (u : ℝ) :
@@ -243,7 +246,8 @@ theorem binomMass_eq_zero_of_lt {k l : ℕ} (hlt : k < l) (u : ℝ) :
 
 /-- Conditional size-biased unvaccinated mass `ℙ(\bar{X} = l | N_c = k)` for `1 + Bin(k - 1, u)`
 (`Paper.tex:332–334`). -/
-@[expose] def condSizeBiasedMass (k l : ℕ) (u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def condSizeBiasedMass (k l : ℕ) (u : ℝ) : ℝ :=
   if 1 ≤ l ∧ l ≤ k then
     ((k - 1).choose (l - 1) : ℝ) * u ^ (l - 1) * (1 - u) ^ (k - l)
   else 0
@@ -292,7 +296,7 @@ theorem natCast_mul_binomMass_eq (k l : ℕ) (u : ℝ) :
     · have hlt : k < l := by omega
       rw [binomMass_eq_zero_of_lt hlt, mul_zero]
 
-/-- Repaired mixture identity for `Eq. \eqref{Xbar}` (`Paper.tex:328`): the unconditional
+/-- Repaired mixture identity for `Eq. (Xbar)` (`Paper.tex:328`): the unconditional
 size-biased distribution `ℙ(\bar{X} = l) = l ℙ(X = l) / 𝔼[X]` mixes the conditional size-biased
 distributions `ℙ(\bar{X} = l | N_c = k)` against the **size-biased** class-size weights
 `ℙ(\bar{N}_c = k) = k p_k / 𝔼[N_c]`. -/
@@ -312,8 +316,146 @@ theorem sizeBiased_unvacc_mixture_eq {K : ℕ} (p : Fin (K + 1) → ℝ) (l : �
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   ring
 
+theorem binomMass_nonneg {k l : ℕ} {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
+    0 ≤ binomMass k l u := by
+  rw [binomMass]
+  have h1u : 0 ≤ 1 - u := sub_nonneg.mpr hu1
+  positivity
+
+theorem binomMass_le_one {k l : ℕ} {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
+    binomMass k l u ≤ 1 := by
+  by_cases hl : l ≤ k
+  · have h1u : 0 ≤ 1 - u := sub_nonneg.mpr hu1
+    have hbin := add_pow u (1 - u) k
+    rw [add_sub_cancel, one_pow] at hbin
+    have hmem : l ∈ Finset.range (k + 1) := Finset.mem_range.mpr (Nat.lt_succ_of_le hl)
+    have hle := Finset.single_le_sum (f := fun m ↦ u ^ m * (1 - u) ^ (k - m) * (k.choose m : ℝ))
+      (fun m _ ↦ by positivity) hmem
+    rw [← hbin] at hle
+    simpa [binomMass, mul_comm, mul_left_comm, mul_assoc] using hle
+  · rw [binomMass_eq_zero_of_lt (Nat.lt_of_not_le hl)]
+    norm_num
+
+theorem condSizeBiasedMass_nonneg {k l : ℕ} {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
+    0 ≤ condSizeBiasedMass k l u := by
+  rw [condSizeBiasedMass]
+  split_ifs
+  · have h1u : 0 ≤ 1 - u := sub_nonneg.mpr hu1
+    positivity
+  · rfl
+
+theorem condSizeBiasedMass_le_one {k l : ℕ} {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
+    condSizeBiasedMass k l u ≤ 1 := by
+  by_cases h : 1 ≤ l ∧ l ≤ k
+  · rw [condSizeBiasedMass_of_mem h.1 h.2]
+    have hsub : k - l = (k - 1) - (l - 1) := by omega
+    rw [hsub]
+    exact binomMass_le_one hu0 hu1
+  · rw [condSizeBiasedMass_of_not_mem h]
+    norm_num
+
+/-- Countable-support repaired mixture identity for `Eq. (Xbar)` (`Paper.tex:328`):
+for any nonnegative class-size weights `p : ℕ → ℝ` with finite nonzero mean `∑' k, k * p k`,
+`l * (∑' k, binomMass k l u * p k) / (u * ∑' k, k * p k) =
+  ∑' k, condSizeBiasedMass k l u * (k * p k / ∑' j, j * p j)`. -/
+theorem sizeBiased_unvacc_mixture_tsum_eq (p : ℕ → ℝ) (l : ℕ) {u : ℝ}
+    (hu0 : 0 < u) (hu1 : u ≤ 1) (hp0 : ∀ k : ℕ, 0 ≤ p k)
+    (hsum : Summable (fun k : ℕ ↦ (k : ℝ) * p k))
+    (_hmean : ∑' k : ℕ, (k : ℝ) * p k ≠ 0) :
+    (l : ℝ) * (∑' k : ℕ, binomMass k l u * p k) / (u * ∑' k : ℕ, (k : ℝ) * p k) =
+      ∑' k : ℕ, condSizeBiasedMass k l u * ((k : ℝ) * p k / ∑' j : ℕ, (j : ℝ) * p j) := by
+  rcases Nat.eq_zero_or_pos l with rfl | hlpos
+  · simp
+  · set μN : ℝ := ∑' k : ℕ, (k : ℝ) * p k
+    have hcond_nn : ∀ k : ℕ, 0 ≤ condSizeBiasedMass k l u * ((k : ℝ) * p k) := fun k ↦
+      mul_nonneg (condSizeBiasedMass_nonneg hu0.le hu1) (mul_nonneg (Nat.cast_nonneg k) (hp0 k))
+    have hcond_le : ∀ k : ℕ, condSizeBiasedMass k l u * ((k : ℝ) * p k) ≤ (k : ℝ) * p k :=
+      fun k ↦ mul_le_of_le_one_left (mul_nonneg (Nat.cast_nonneg k) (hp0 k))
+        (condSizeBiasedMass_le_one hu0.le hu1)
+    have hsum_cond : Summable (fun k : ℕ ↦ condSizeBiasedMass k l u * ((k : ℝ) * p k)) :=
+      Summable.of_nonneg_of_le hcond_nn hcond_le hsum
+    have hpt : ∀ k : ℕ, (l : ℝ) * (binomMass k l u * p k) =
+        u * (condSizeBiasedMass k l u * ((k : ℝ) * p k)) := fun k ↦ by
+      have hid := natCast_mul_binomMass_eq k l u
+      linear_combination p k * hid
+    have hnum : (l : ℝ) * (∑' k : ℕ, binomMass k l u * p k) =
+        u * ∑' k : ℕ, condSizeBiasedMass k l u * ((k : ℝ) * p k) := by
+      rw [← tsum_mul_left, ← tsum_mul_left]
+      exact tsum_congr hpt
+    have hrhs : ∑' k : ℕ, condSizeBiasedMass k l u * ((k : ℝ) * p k / μN) =
+        (∑' k : ℕ, condSizeBiasedMass k l u * ((k : ℝ) * p k)) / μN := by
+      rw [← tsum_div_const]
+      refine tsum_congr fun k ↦ ?_
+      ring
+    rw [hrhs]
+    calc
+      (l : ℝ) * (∑' k : ℕ, binomMass k l u * p k) / (u * μN)
+        = (u * ∑' k : ℕ, condSizeBiasedMass k l u * ((k : ℝ) * p k)) / (u * μN) := by rw [hnum]
+      _ = (∑' k : ℕ, condSizeBiasedMass k l u * ((k : ℝ) * p k)) / μN :=
+          mul_div_mul_left _ _ hu0.ne'
+
+/-- Measure-theoretic repaired mixture identity for `Eq. (Xbar)` (`Paper.tex:328`) valid for
+any countable class-size law `μ_Nc : Measure ℕ` with finite nonzero mean (including `Poisson(m)`):
+`l * (∫ k, binomMass k l u ∂μ_Nc) / (u * ∫ k, (k : ℝ) ∂μ_Nc) =
+  ∫ k, condSizeBiasedMass k l u ∂(ProbabilityTheory.natSizeBias μ_Nc)`. -/
+theorem sizeBiased_unvacc_mixture_measure_eq (μ_Nc : Measure ℕ) (l : ℕ) {u : ℝ}
+    (hu0 : 0 < u) (hu1 : u ≤ 1) (h1 : Integrable (fun k : ℕ ↦ (k : ℝ)) μ_Nc)
+    (hmean : ∫ k : ℕ, (k : ℝ) ∂μ_Nc ≠ 0) :
+    (l : ℝ) * (∫ k : ℕ, binomMass k l u ∂μ_Nc) / (u * ∫ k : ℕ, (k : ℝ) ∂μ_Nc) =
+      ∫ k : ℕ, condSizeBiasedMass k l u ∂(ProbabilityTheory.natSizeBias μ_Nc) := by
+  rw [ProbabilityTheory.integral_natSizeBias_of_integrable h1 (fun k ↦ condSizeBiasedMass k l u)]
+  rcases Nat.eq_zero_or_pos l with rfl | hlpos
+  · simp
+  · have hbin_int : Integrable (fun k : ℕ ↦ binomMass k l u) μ_Nc := by
+      refine h1.mono' Measurable.of_discrete.aestronglyMeasurable ?_
+      refine Filter.Eventually.of_forall fun k ↦ ?_
+      rw [Real.norm_of_nonneg (binomMass_nonneg hu0.le hu1)]
+      rcases eq_or_ne k 0 with rfl | hk0
+      · rw [binomMass_eq_zero_of_lt hlpos]
+        simp
+      · exact (binomMass_le_one hu0.le hu1).trans (Nat.one_le_cast.mpr (Nat.pos_of_ne_zero hk0))
+    have hkc_int : Integrable (fun k : ℕ ↦ (k : ℝ) * condSizeBiasedMass k l u) μ_Nc := by
+      refine h1.mono' Measurable.of_discrete.aestronglyMeasurable ?_
+      refine Filter.Eventually.of_forall fun k ↦ ?_
+      rw [Real.norm_of_nonneg (mul_nonneg (Nat.cast_nonneg k)
+          (condSizeBiasedMass_nonneg hu0.le hu1))]
+      exact mul_le_of_le_one_right (Nat.cast_nonneg k) (condSizeBiasedMass_le_one hu0.le hu1)
+    have hnum : (l : ℝ) * ∫ k : ℕ, binomMass k l u ∂μ_Nc =
+        u * ∫ k : ℕ, (k : ℝ) * condSizeBiasedMass k l u ∂μ_Nc := by
+      rw [← integral_const_mul, ← integral_const_mul]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun k ↦ ?_)
+      have hid := natCast_mul_binomMass_eq k l u
+      linear_combination hid
+    rw [hnum]
+    field_simp [hu0.ne', hmean]
+
+/-- `Poisson(m)` specialization of `Eq. (Xbar)` (`Paper.tex:320, 328`): for `N_c ~ Poisson(m)`
+with `m > 0`, the unconditional size-biased unvaccinated distribution mixes
+`condSizeBiasedMass (k + 1) l u` against `Poisson(m)`. -/
+theorem sizeBiased_unvacc_mixture_poisson_eq {m : ℝ≥0} (hm : 0 < m) (l : ℕ) {u : ℝ}
+    (hu0 : 0 < u) (hu1 : u ≤ 1) :
+    (l : ℝ) * (∫ k : ℕ, binomMass k l u ∂(ProbabilityTheory.poissonMeasure m)) /
+        (u * (m : ℝ)) =
+      ∫ k : ℕ, condSizeBiasedMass (k + 1) l u ∂(ProbabilityTheory.poissonMeasure m) := by
+  have hnn : ∫⁻ k : ℕ, ‖(k : ℝ)‖ₑ ∂(ProbabilityTheory.poissonMeasure m) < ∞ := by
+    have hfun : (fun k : ℕ ↦ ‖(k : ℝ)‖ₑ) = fun k : ℕ ↦ (k : ℝ≥0∞) := by
+      funext k; simp
+    rw [hfun, TauCeti.Probability.lintegral_natCast_poissonMeasure m]
+    exact ENNReal.coe_lt_top
+  have h1 : Integrable (fun k : ℕ ↦ (k : ℝ)) (ProbabilityTheory.poissonMeasure m) :=
+    ⟨Measurable.of_discrete.aestronglyMeasurable, hnn⟩
+  have hmean_val : ∫ k : ℕ, (k : ℝ) ∂(ProbabilityTheory.poissonMeasure m) = (m : ℝ) :=
+    integral_natCast_poissonMeasure m
+  have hm_pos : (0 : ℝ) < (m : ℝ) := hm
+  have hmix := sizeBiased_unvacc_mixture_measure_eq (ProbabilityTheory.poissonMeasure m) l
+    hu0 hu1 h1 (by rw [hmean_val]; exact hm_pos.ne')
+  rw [hmean_val] at hmix
+  rw [hmix, natSizeBias_poissonMeasure_eq_map_succ hm,
+    integral_map Measurable.of_discrete.aemeasurable
+      Measurable.of_discrete.aestronglyMeasurable]
+
 /-- Counterexample to the un-size-biased mixture formula written in `Paper.tex:328`
-(`Eq. \eqref{Xbar}`): for `ℙ(N_c = 1) = 1/2`, `ℙ(N_c = 2) = 1/2`, `u = 1/2`, and `l = 2`, the true
+(`Eq. (Xbar)`): for `ℙ(N_c = 1) = 1/2`, `ℙ(N_c = 2) = 1/2`, `u = 1/2`, and `l = 2`, the true
 size-biased probability `ℙ(\bar{X} = 2)` is `1 / 3`, whereas `∑_k ℙ(\bar{X} = 2 | N_c = k) p_k`
 equals `1 / 4 ≠ 1 / 3`. -/
 theorem paper_eq_Xbar_counterexample :
@@ -346,7 +488,8 @@ theorem paper_eq_Xbar_counterexample :
 
 /-- Probability `(1 - p_L) (1 - p_L^2)^{n_c - 2}` that a fixed classmate of an index case avoids
 infection within two generations of local spread (`Paper.tex:342`). -/
-@[expose] def twoStepAvoidProb (n_c : ℕ) (p_L : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def twoStepAvoidProb (n_c : ℕ) (p_L : ℝ) : ℝ :=
   (1 - p_L) * (1 - p_L ^ 2) ^ (n_c - 2)
 
 theorem twoStepAvoidProb_def (n_c : ℕ) (p_L : ℝ) :
@@ -435,7 +578,8 @@ theorem twoStepAvoidProb_union_bound_strict_lt_twentyfive_half :
 infection within two steps under independent directed infection trials with probability `p_L`:
 conditioning on the `k` classmates infected in step 1, each of the remaining `n_c - 1 - k`
 classmates avoids all `k` first-step infectives independently with probability `(1 - p_L)^k`. -/
-@[expose] def twoStepSomeAvoidProb (n_c : ℕ) (p_L : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def twoStepSomeAvoidProb (n_c : ℕ) (p_L : ℝ) : ℝ :=
   ∑ k ∈ Finset.range n_c,
     (((n_c - 1).choose k : ℝ) * p_L ^ k * (1 - p_L) ^ (n_c - 1 - k)) *
       (1 - (1 - (1 - p_L) ^ k) ^ (n_c - 1 - k))
@@ -629,7 +773,8 @@ theorem twoStepSomeAvoidProb_lt_twentyfive_half :
 
 /-- Two-generation `3 × 3` next-generation matrix `A_{1/m}` for local infection probability
 `p_L = 1 / m` (`Paper.tex:345, 398, 405`). -/
-@[expose] noncomputable def nextGenMatrixTwoGen (n_c : ℕ) (m lamG : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def nextGenMatrixTwoGen (n_c : ℕ) (m lamG : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![lamG, ((n_c : ℝ) - 1) / m, 0;
      lamG, 0, m - 1;
      lamG, 0, 0]
@@ -694,7 +839,8 @@ theorem charpoly_nextGenMatrixTwoGen (n_c : ℕ) (m lamG : ℝ) :
 
 /-- Global infection rate calibration `λ_G(R_0)` for the two-generation `3 × 3` model `A_{1/m}`
 (`Paper.tex:357, 410`). -/
-@[expose] noncomputable def lambdaGOfR0TwoGen (n_c : ℕ) (m R_0 : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lambdaGOfR0TwoGen (n_c : ℕ) (m R_0 : ℝ) : ℝ :=
   R_0 ^ 3 / (R_0 ^ 2 + R_0 * (((n_c : ℝ) - 1) / m) + (m - 1) * (((n_c : ℝ) - 1) / m))
 
 theorem lambdaGOfR0TwoGen_def (n_c : ℕ) (m R_0 : ℝ) :
@@ -858,204 +1004,5 @@ theorem lambdaGOfR0TwoGen_measles_cases :
     lambdaGOfR0TwoGen 25 3 15 = 3375 / 361 ∧
     lambdaGOfR0TwoGen 25 5 15 = 5625 / 527 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [lambdaGOfR0TwoGen]
-
-/-- Andersson–Britton standard SIR final-size probabilities `P^n_j(p_L)` (`Paper.tex:364`,
-Andersson–Britton Theorem 2.2 with infectious period `1` and `1 - p_L = e^{-\lambda_L / n}`),
-defined by strong recursion on `j` solving the lower-triangular linear system. -/
-@[expose] noncomputable def sirFinalSizeProb (p_L : ℝ) (n : ℕ) : ℕ → ℝ
-  | j =>
-    if hj : j ≤ n then
-      (1 - p_L) ^ ((n - j) * (j + 1)) *
-        ((n.choose j : ℝ) -
-          ∑ i ∈ (Finset.range j).attach,
-            ((n - i.1).choose (j - i.1) : ℝ) * sirFinalSizeProb p_L n i.1 /
-              (1 - p_L) ^ ((n - j) * (i.1 + 1)))
-    else 0
-termination_by j => j
-decreasing_by
-  exact Finset.mem_range.mp i.2
-
-theorem sirFinalSizeProb_eq_zero_of_gt {p_L : ℝ} {n j : ℕ} (hj : n < j) :
-    sirFinalSizeProb p_L n j = 0 := by
-  rw [sirFinalSizeProb, dite_eq_right_iff.mpr fun h ↦ absurd h (Nat.not_le.mpr hj)]
-
-theorem sirFinalSizeProb_of_le {p_L : ℝ} {n j : ℕ} (hj : j ≤ n) :
-    sirFinalSizeProb p_L n j =
-      (1 - p_L) ^ ((n - j) * (j + 1)) *
-        ((n.choose j : ℝ) -
-          ∑ i ∈ Finset.range j,
-            ((n - i).choose (j - i) : ℝ) * sirFinalSizeProb p_L n i /
-              (1 - p_L) ^ ((n - j) * (i + 1))) := by
-  rw [sirFinalSizeProb, dite_eq_left_iff.mpr fun h ↦ absurd hj h]
-  congr 2
-  exact Finset.sum_attach (Finset.range j) fun i ↦
-    ((n - i).choose (j - i) : ℝ) * sirFinalSizeProb p_L n i / (1 - p_L) ^ ((n - j) * (i + 1))
-
-/-- Andersson–Britton lower-triangular linear system (`Paper.tex:364`, Theorem 2.2): for every
-`0 ≤ k ≤ n` and `p_L ≠ 1`,
-`∑_{j=0}^k C(n - j, k - j) P^n_j / (1 - p_L)^{(n - k)(j + 1)} = C(n, k)`. -/
-theorem sum_sirFinalSizeProb_triangular {p_L : ℝ} (hp : p_L ≠ 1) {n k : ℕ} (hk : k ≤ n) :
-    ∑ j ∈ Finset.range (k + 1),
-      ((n - j).choose (k - j) : ℝ) * sirFinalSizeProb p_L n j /
-        (1 - p_L) ^ ((n - k) * (j + 1)) = (n.choose k : ℝ) := by
-  have h1p : 1 - p_L ≠ 0 := sub_ne_zero.mpr (Ne.symm hp)
-  have hpow : (1 - p_L) ^ ((n - k) * (k + 1)) ≠ 0 := pow_ne_zero _ h1p
-  rw [Finset.sum_range_succ, sirFinalSizeProb_of_le hk]
-  simp only [Nat.sub_self, Nat.choose_zero_right, Nat.cast_one, one_mul]
-  rw [mul_div_cancel_left₀ _ hpow]
-  ring
-
-/-- Total probability identity for the Andersson–Britton final-size distribution (`k = n`):
-`∑_{j=0}^n P^n_j(p_L) = 1` for all `p_L ≠ 1`. -/
-theorem sum_sirFinalSizeProb_eq_one {p_L : ℝ} (hp : p_L ≠ 1) (n : ℕ) :
-    ∑ j ∈ Finset.range (n + 1), sirFinalSizeProb p_L n j = 1 := by
-  have htri := sum_sirFinalSizeProb_triangular hp (le_refl n)
-  simpa using htri
-
-@[simp]
-theorem sirFinalSizeProb_zero_zero (p_L : ℝ) :
-    sirFinalSizeProb p_L 0 0 = 1 := by
-  rw [sirFinalSizeProb_of_le (le_refl 0)]
-  simp
-
-@[simp]
-theorem sirFinalSizeProb_one_zero (p_L : ℝ) :
-    sirFinalSizeProb p_L 1 0 = 1 - p_L := by
-  rw [sirFinalSizeProb_of_le (Nat.zero_le 1)]
-  simp
-
-theorem sirFinalSizeProb_one_one {p_L : ℝ} (hp : p_L ≠ 1) :
-    sirFinalSizeProb p_L 1 1 = p_L := by
-  have hsum := sum_sirFinalSizeProb_eq_one hp 1
-  rw [Finset.sum_range_succ, Finset.sum_range_one, sirFinalSizeProb_one_zero] at hsum
-  linarith
-
-/-- Local infection probability `p_L = 1 - exp(-λ_L / n)` from a `Poisson(λ_L / n)` contact
-process (`Paper.tex:361`). -/
-@[expose] noncomputable def localProbOfPoissonRate (lamL : ℝ) (n : ℕ) : ℝ :=
-  1 - Real.exp (-lamL / (n : ℝ))
-
-theorem localProbOfPoissonRate_def (lamL : ℝ) (n : ℕ) :
-    localProbOfPoissonRate lamL n = 1 - Real.exp (-lamL / (n : ℝ)) := rfl
-
-theorem one_sub_localProbOfPoissonRate (lamL : ℝ) (n : ℕ) :
-    1 - localProbOfPoissonRate lamL n = Real.exp (-lamL / (n : ℝ)) := by
-  simp [localProbOfPoissonRate]
-
-/-- Poisson offspring generating function identity (`Paper.tex:367–368`):
-`∑' l : ℕ, (α^l / l!) exp(-α) q^l = exp(-α (1 - q))`. -/
-theorem tsum_poisson_pgf (α q : ℝ) :
-    ∑' l : ℕ, (α ^ l / (l.factorial : ℝ)) * Real.exp (-α) * q ^ l =
-      Real.exp (-α * (1 - q)) := by
-  have hterm : (fun l : ℕ ↦ (α ^ l / (l.factorial : ℝ)) * Real.exp (-α) * q ^ l) =
-      fun l : ℕ ↦ Real.exp (-α) * ((α * q) ^ l / (l.factorial : ℝ)) := by
-    funext l
-    rw [mul_pow]
-    ring
-  have hsplit : -α * (1 - q) = -α + α * q := by ring
-  rw [hterm, tsum_mul_left, hsplit, Real.exp_add]
-  congr 1
-  rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
-
-/-- General-`p_L` Galton–Watson extinction fixed-point function (`Paper.tex:368`,
-`Eq. \eqref{Barq with pL=1/2}`). -/
-@[expose] noncomputable def gwPGFGeneralLocal (n_c : ℕ) (p_L lamG v pi q : ℝ) : ℝ :=
-  ∑ k ∈ Finset.Icc 1 n_c,
-    ((n_c - 1).choose (k - 1) : ℝ) * unvaccClassProb v pi ^ (k - 1) *
-      (1 - unvaccClassProb v pi) ^ (n_c - k) *
-      ∑ j ∈ Finset.range k,
-        sirFinalSizeProb p_L (k - 1) j * Real.exp (-lamG * (1 - v) * ((j : ℝ) + 1) * (1 - q))
-
-theorem gwPGFGeneralLocal_def (n_c : ℕ) (p_L lamG v pi q : ℝ) :
-    gwPGFGeneralLocal n_c p_L lamG v pi q =
-      ∑ k ∈ Finset.Icc 1 n_c,
-        ((n_c - 1).choose (k - 1) : ℝ) * unvaccClassProb v pi ^ (k - 1) *
-          (1 - unvaccClassProb v pi) ^ (n_c - k) *
-          ∑ j ∈ Finset.range k,
-            sirFinalSizeProb p_L (k - 1) j *
-              Real.exp (-lamG * (1 - v) * ((j : ℝ) + 1) * (1 - q)) := rfl
-
-/-- Normalization at `q = 1`: `gwPGFGeneralLocal n_c p_L lamG v pi 1 = 1` for `n_c ≥ 1` and
-`p_L ≠ 1` (`Paper.tex:368`). -/
-theorem gwPGFGeneralLocal_one {n_c : ℕ} (hn : 1 ≤ n_c) {p_L : ℝ} (hp : p_L ≠ 1)
-    (lamG v pi : ℝ) :
-    gwPGFGeneralLocal n_c p_L lamG v pi 1 = 1 := by
-  rw [gwPGFGeneralLocal]
-  have hinner : ∀ k ∈ Finset.Icc 1 n_c,
-      ∑ j ∈ Finset.range k,
-        sirFinalSizeProb p_L (k - 1) j * Real.exp (-lamG * (1 - v) * ((j : ℝ) + 1) * (1 - 1)) =
-      1 := by
-    intro k hk
-    have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
-    have hkrange : k = (k - 1) + 1 := (Nat.sub_add_cancel hk1).symm
-    simp only [sub_self, mul_zero, Real.exp_zero, mul_one]
-    rw [hkrange]
-    exact sum_sirFinalSizeProb_eq_one hp (k - 1)
-  have houter : ∑ k ∈ Finset.Icc 1 n_c,
-      ((n_c - 1).choose (k - 1) : ℝ) * unvaccClassProb v pi ^ (k - 1) *
-        (1 - unvaccClassProb v pi) ^ (n_c - k) *
-        ∑ j ∈ Finset.range k,
-          sirFinalSizeProb p_L (k - 1) j * Real.exp (-lamG * (1 - v) * ((j : ℝ) + 1) * (1 - 1)) =
-      ∑ k ∈ Finset.Icc 1 n_c,
-        ((n_c - 1).choose (k - 1) : ℝ) * unvaccClassProb v pi ^ (k - 1) *
-          (1 - unvaccClassProb v pi) ^ (n_c - k) := by
-    refine Finset.sum_congr rfl fun k hk ↦ ?_
-    rw [hinner k hk, mul_one]
-  rw [houter]
-  have hshift : ∑ m ∈ Finset.range n_c,
-      ((n_c - 1).choose m : ℝ) * unvaccClassProb v pi ^ m *
-        (1 - unvaccClassProb v pi) ^ (n_c - 1 - m) =
-      ∑ k ∈ Finset.Icc 1 n_c,
-        ((n_c - 1).choose (k - 1) : ℝ) * unvaccClassProb v pi ^ (k - 1) *
-          (1 - unvaccClassProb v pi) ^ (n_c - k) := by
-    refine Finset.sum_nbij' (fun m ↦ m + 1) (fun k ↦ k - 1) ?_ ?_ ?_ ?_ ?_
-    · intro m hm
-      rw [Finset.mem_range] at hm
-      rw [Finset.mem_Icc]
-      omega
-    · intro k hk
-      rw [Finset.mem_Icc] at hk
-      rw [Finset.mem_range]
-      omega
-    · intro m _
-      simp
-    · intro k hk
-      rw [Finset.mem_Icc] at hk
-      omega
-    · intro m _
-      have hsub : n_c - (m + 1) = n_c - 1 - m := by omega
-      simp [hsub]
-  rw [← hshift, ← Nat.sub_add_cancel hn]
-  have hbin := add_pow (unvaccClassProb v pi) (1 - unvaccClassProb v pi) (n_c - 1)
-  have hsum1 : unvaccClassProb v pi + (1 - unvaccClassProb v pi) = 1 := by ring
-  rw [hsum1, one_pow] at hbin
-  calc
-    ∑ m ∈ Finset.range (n_c - 1 + 1),
-        ((n_c - 1 + 1 - 1).choose m : ℝ) * unvaccClassProb v pi ^ m *
-          (1 - unvaccClassProb v pi) ^ (n_c - 1 + 1 - 1 - m)
-      = ∑ m ∈ Finset.range (n_c - 1 + 1),
-          unvaccClassProb v pi ^ m * (1 - unvaccClassProb v pi) ^ (n_c - 1 - m) *
-            ((n_c - 1).choose m : ℝ) := by
-        refine Finset.sum_congr rfl fun m _ ↦ ?_
-        simp only [Nat.add_sub_cancel]
-        ring
-    _ = 1 := hbin.symm
-
-/-- Monotonicity of the medically-exempt escape probability
-`p_{me} = exp(-λ_G (1 - v)(1 - \bar{q}))` as `p_L` decreases (`Paper.tex:374, 412`): when `λ_G`
-increases (`0 ≤ λ_{G,1} < λ_{G,2}`) and `\bar{q}` decreases (`\bar{q}_2 ≤ \bar{q}_1 < 1`) with
-`v < 1`, `p_{me}` strictly decreases. -/
-theorem medicallyExemptEscape_strictAnti_lamG {lamG₁ lamG₂ v q₁ q₂ : ℝ}
-    (hlam₁ : 0 ≤ lamG₁) (hlam : lamG₁ < lamG₂) (hv : v < 1) (hq : q₂ ≤ q₁) (hq₁ : q₁ < 1) :
-    Real.exp (-lamG₂ * (1 - v) * (1 - q₂)) < Real.exp (-lamG₁ * (1 - v) * (1 - q₁)) := by
-  have hvpos : 0 < 1 - v := sub_pos.mpr hv
-  have hq1pos : 0 < 1 - q₁ := sub_pos.mpr hq₁
-  have hq2ge : 1 - q₁ ≤ 1 - q₂ := by linarith
-  have hq2pos : 0 < 1 - q₂ := lt_of_lt_of_le hq1pos hq2ge
-  have hstep1 : lamG₁ * (1 - v) * (1 - q₁) ≤ lamG₁ * (1 - v) * (1 - q₂) :=
-    mul_le_mul_of_nonneg_left hq2ge (mul_nonneg hlam₁ (le_of_lt hvpos))
-  have hstep2 : lamG₁ * (1 - v) * (1 - q₂) < lamG₂ * (1 - v) * (1 - q₂) :=
-    mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_right hlam hvpos) hq2pos
-  exact Real.exp_lt_exp.mpr (by linarith)
 
 end Papers.arxiv_2403_18859

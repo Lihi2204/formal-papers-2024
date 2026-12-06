@@ -13,25 +13,25 @@ module
 public import Papers.arxiv_2403_15595.MappingExamples
 
 /-!
-# Spiral Flap and Knaster Lift Examples (`\label{igualpenultimoejemplo}`, `main.tex` L765–767)
+# Spiral Flap and Knaster Lift Examples (Example 3.22, Example 4.3, `main.tex` L765–767)
 
 Formalizes the remaining two Section 3 and Section 4 mapping counterexamples from
 `arXiv:2403.15595v1` under standard Lean axioms:
 
-- **Spiral compactification flap (`SpiralFlap`, `main.tex`
-  L638–640)**: attaches a closed flap `spiralArc × [0, 1]` along an arc `spiralArc ⊆ Circle` in
-  the remainder of `SpiralCircle`; then `A = {(p, 0)} ∪ (spiralArc × [0, 1])` lies in
-  `NBO₁(SpiralFlap)` with singleton connected component `C = {(p, 0)}`, yet `C ∉ NSC₁(SpiralFlap)`.
-- **Knaster buckethandle inverse-limit lift (`KnasterLift`, `main.tex` L765–767)**: realizes
-  `(KnasterBuckethandle × {0}) ∪ {(α(t), 1 - t) : t ∈ [0, 1)}` where `α` bijects `[0, 1)` onto
-  the endpoint composant `composant KnasterBuckethandle knasterEndpoint`; then `knasterLiftProj` is
-  a continuous surjection whose point preimage `{(z, 0)}` for `z` outside the endpoint composant
-  lies in `NBO₁(KnasterLift)` while `{z} ∉ ⋃ n ≥ 1, NBO_n(KnasterBuckethandle)`.
+- **Spiral compactification flap (`SpiralFlap`, Example 3.22, `main.tex` L638–640)**: attaches a
+  closed flap `spiralArc × [0, 1]` along an arc `spiralArc ⊆ Circle` in the remainder of
+  `SpiralCircle`; then `A = {(p, 0)} ∪ (spiralArc × [0, 1])` lies in `NBO₁(SpiralFlap)` with
+  singleton connected component `C = {(p, 0)}`, yet `C ∉ NSC₁(SpiralFlap)`.
+- **Knaster buckethandle inverse-limit lift (`KnasterLift`, Example 4.3, `main.tex` L765–767)**:
+  realizes `(KnasterBuckethandle × {0}) ∪ {(α(t), 1 - t) : t ∈ [0, 1)}` where `α` bijects `[0, 1)`
+  onto the endpoint composant `composant KnasterBuckethandle knasterEndpoint`; then
+  `knasterLiftProj` is a continuous surjection whose point preimage `{(z, 0)}` for `z` outside the
+  endpoint composant lies in `NBO₁(KnasterLift)` while `{z} ∉ ⋃ n ≥ 1, NBO_n(KnasterBuckethandle)`.
 
 ## Source correspondence
 
-- `arXiv:2403.15595v1`: Example `\label{igualpenultimoejemplo}` (`main.tex` L638–640) and
-  Example `main.tex` L765–767.
+- `arXiv:2403.15595v1`: Example 3.22 (`main.tex` L638–640) and
+  Example 4.3 (`main.tex` L765–767).
 
 ## Formalization Notes
 
@@ -134,7 +134,7 @@ noncomputable def spiralFlapBasePt : SpiralFlap :=
     (spiralFlapBasePt : SpiralCircle × unitInterval) = (spiralBasePt, 0) := by rfl
 
 /-- The compact subset `{spiralFlapBasePt} ∪ (spiralArc × [0, 1])` in `SpiralFlap` for
-`\label{igualpenultimoejemplo}`. -/
+Example 3.22. -/
 noncomputable def spiralFlapCompactWithBase : NonemptyCompacts SpiralFlap where
   carrier := {spiralFlapBasePt} ∪ {q : SpiralFlap | q.1.1 ∈ spiralArc}
   isCompact' := by
@@ -306,7 +306,7 @@ theorem spiralFlapCompactWithBase_component_nbo_notMem_nsc :
       (fun hS ↦ spiralBasePt_notMem_spiralArc (hq_base ▸ hS)))
   exact hDP hqD (hq_eq ▸ rfl)
 
-/-- Existential witness for `\label{igualpenultimoejemplo}` in `SpiralFlap`. -/
+/-- Existential witness for Example 3.22 in `SpiralFlap`. -/
 theorem exists_spiralFlap_component_nbo_notMem_nsc :
     ∃ (A C : NonemptyCompacts SpiralFlap), (∃ x, (C : Set SpiralFlap) =
       connectedComponentIn (A : Set SpiralFlap) x) ∧

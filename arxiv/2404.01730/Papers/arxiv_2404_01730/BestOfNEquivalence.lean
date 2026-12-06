@@ -19,15 +19,16 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Best-of-$N$ Alignment: Asymptotic Reward and KL Equivalence and LDP Conjecture
 
-Formalization of Lemma 8 (`\label{cor:same_reward}`, `main.tex:996-1017`), Theorem 2
-(`\label{thm:kl_divergence}`, `main.tex:1021-1031`), and the open best-of-$N$ Large Deviation
-Principle conjecture (`main.tex:1039`) of Yang, Salamatian, Sun, Suresh, and Beirami
-(arXiv:2404.01730v1).
+Formalization of Lemma 8 (`main.tex:996-1017`), Theorem 2 (`main.tex:1021-1031`), and the open
+best-of-$N$ Large Deviation Principle conjecture (`main.tex:1039`) of Yang, Salamatian, Sun,
+Suresh, and Beirami (arXiv:2404.01730v1).
 
 ## Main declarations
 
 - `Papers.arxiv_2404_01730.tendsto_bestOfNPMF_crossEntropy_of_tilt`,
-  `Papers.arxiv_2404_01730.tendsto_bestOfNPMF_crossEntropy`
+  `Papers.arxiv_2404_01730.tendsto_bestOfNPMF_crossEntropy`,
+  `Papers.arxiv_2404_01730.tendsto_bestOfNPMF_crossEntropy_of_ge`,
+  `Papers.arxiv_2404_01730.tendsto_bestOfNPMF_crossEntropy_all_budgets`
 - `Papers.arxiv_2404_01730.tendsto_bestOfNPMF_klDiv_of_tilt`,
   `Papers.arxiv_2404_01730.tendsto_bestOfNPMF_klDiv`
 - `Papers.arxiv_2404_01730.alignedRewardRateFunction`,
@@ -38,9 +39,10 @@ Principle conjecture (`main.tex:1039`) of Yang, Salamatian, Sun, Suresh, and Bei
 ## Source correspondence
 
 - `main.tex` (arXiv:2404.01730v1):
-  - Lemma 8 `\label{cor:same_reward}` (L996–1017):
-    `tendsto_bestOfNPMF_crossEntropy_of_tilt`, `tendsto_bestOfNPMF_crossEntropy`.
-  - Theorem 2 `\label{thm:kl_divergence}` (L1021–1031):
+  - Lemma 8 (best-of-$N$ expected reward equivalence, L996–1017):
+    `tendsto_bestOfNPMF_crossEntropy_of_tilt`, `tendsto_bestOfNPMF_crossEntropy`,
+    `tendsto_bestOfNPMF_crossEntropy_of_ge`, `tendsto_bestOfNPMF_crossEntropy_all_budgets`.
+  - Theorem 2 (asymptotic KL equivalence, L1021–1031):
     `tendsto_bestOfNPMF_klDiv_of_tilt`, `tendsto_bestOfNPMF_klDiv`.
   - Conjecture (best-of-$N$ LDP, L1039): `alignedRewardRateFunction`,
     `alignedRewardRateFunction_eq_alignedRewardRate`, `BestOfNLDPConjecture`.
@@ -49,8 +51,16 @@ Principle conjecture (`main.tex:1039`) of Yang, Salamatian, Sun, Suresh, and Bei
 
 - As in Lemma 4 (`main.tex:546`), Lemma 8 and Theorem 2 (`main.tex:998, 1024`) write
   $\delta \in [0, \log(1/\zeta)]$, whereas the tilt parameter $\alpha(\delta)$ solving
-  $D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p) = \delta$ exists on $[0, -\log p(k_{\max}))$; the
-  statements below use the sharp hypothesis $0 \le \delta < -\log p(k_{\max})$.
+  $D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p) = \delta$ exists on $[0, -\log p(k_{\max}))$.
+  For Lemma 8, `tendsto_bestOfNPMF_crossEntropy` covers $0 \le \delta < -\log p(k_{\max})$,
+  `tendsto_bestOfNPMF_crossEntropy_of_ge` covers $\delta \ge -\log p(k_{\max})$ (with
+  $\phi_\delta = \delta_{k_{\max}}$), and `tendsto_bestOfNPMF_crossEntropy_all_budgets` unifies
+  all $\delta \ge 0$ (including $[0, \log(1/\zeta)]$). For Theorem 2,
+  `tendsto_bestOfNPMF_klDiv` covers the sharp domain $0 \le \delta < -\log p(k_{\max})$
+  (for $\delta \ge -\log p(k_{\max})$, $\phi_\delta^{\otimes m} = \delta_{k_{\max}}^{\otimes m}$
+  has singleton support while $\pi_{N(m)}^m$ has full support, so
+  $D_{\mathrm{KL}}(\pi_{N(m)}^m \Vert \phi_\delta^{\otimes m}) = +\infty$, recorded in
+  `FormalizationNotes.lean`).
 -/
 
 public section
@@ -137,22 +147,19 @@ private lemma abs_div_crossEntropy_pmfPi_sub_le {K m : ℕ} (hm : 1 ≤ m)
         (mul_le_mul_of_nonneg_right hbad.le hL_nn)
     _ ≤ ε₁ * (L + 1) + L * ε₁ := by nlinarith
 
-/-- Tilt-parameterized form of Lemma 8 (`cor:same_reward`): for any tilt $\alpha \ge 0$ with
-$\delta = D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p)$ and
-$N(m) = \max(1, \lfloor e^{m \delta} \rfloor)$, the normalized cross-entropy
-$\frac{1}{m} H(\pi_{N(m)}^m \Vert q^{\otimes m})$ converges to $H(T(q, p, \alpha) \Vert q)$ as
-$m \to \infty$. -/
-theorem tendsto_bestOfNPMF_crossEntropy_of_tilt {K : ℕ} [NeZero K] {ζ : ℝ} {p q : PMF (Fin K)}
-    (hp : InSimplexInterior ζ p) (hq : InSimplexInterior ζ q)
-    {α : ℝ} (hα0 : 0 ≤ α) :
-    let ϕ := mismatchedTilt hp.apply_ne_zero hq.apply_ne_zero α
-    let δ := realKL ϕ p
+private lemma tendsto_bestOfNPMF_crossEntropy_of_type_deviation {K : ℕ} {ζ : ℝ}
+    {p q : PMF (Fin K)} (hq : InSimplexInterior ζ q) (ϕ : PMF (Fin K)) (δ : ℝ)
+    (hdev : ∀ ε : ℝ, 0 < ε → Tendsto (fun m : ℕ ↦
+      if hm : 1 ≤ m then
+        ∑ y ∈ Finset.univ.filter (fun y : Fin m → Fin K ↦
+          ∃ k : Fin K, ε < |(seqType hm y k).toReal - (ϕ k).toReal|),
+          (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m) y).toReal
+      else 0) atTop (𝓝 0)) :
     Tendsto (fun m : ℕ ↦
       (1 / (m : ℝ)) * realCrossEntropy
         (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m))
         (pmfPi m q)) atTop
       (𝓝 (realCrossEntropy ϕ q)) := by
-  intro ϕ δ
   let L : ℝ := ∑ k : Fin K, (-Real.log (q k).toReal)
   have hL_nn : 0 ≤ L := Finset.sum_nonneg fun k _ ↦ by
     linarith [Real.log_nonpos (hq.apply_toReal_pos k).le
@@ -161,8 +168,7 @@ theorem tendsto_bestOfNPMF_crossEntropy_of_tilt {K : ℕ} [NeZero K] {ζ : ℝ} 
   rw [Metric.tendsto_atTop]; intro η hη
   let ε₁ := η / (2 * (L + 1))
   have hε₁_pos : 0 < ε₁ := div_pos hη hL_pos
-  obtain ⟨M₁, hM₁⟩ := Metric.tendsto_atTop.mp
-    (tendsto_bestOfNPMF_type_deviation_of_tilt hp hq hα0 hε₁_pos) ε₁ hε₁_pos
+  obtain ⟨M₁, hM₁⟩ := Metric.tendsto_atTop.mp (hdev ε₁ hε₁_pos) ε₁ hε₁_pos
   refine ⟨max 1 M₁, fun m hm ↦ ?_⟩
   have hm1 : 1 ≤ m := le_trans (le_max_left 1 M₁) hm
   have hbad : ∑ y ∈ Finset.univ.filter (fun y : Fin m → Fin K ↦
@@ -179,6 +185,24 @@ theorem tendsto_bestOfNPMF_crossEntropy_of_tilt {K : ℕ} [NeZero K] {ζ : ℝ} 
     have : L < L + 1 := by linarith
     nlinarith
   linarith
+
+/-- Tilt-parameterized form of Lemma 8 (`cor:same_reward`): for any tilt $\alpha \ge 0$ with
+$\delta = D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p)$ and
+$N(m) = \max(1, \lfloor e^{m \delta} \rfloor)$, the normalized cross-entropy
+$\frac{1}{m} H(\pi_{N(m)}^m \Vert q^{\otimes m})$ converges to $H(T(q, p, \alpha) \Vert q)$ as
+$m \to \infty$. -/
+theorem tendsto_bestOfNPMF_crossEntropy_of_tilt {K : ℕ} [NeZero K] {ζ : ℝ} {p q : PMF (Fin K)}
+    (hp : InSimplexInterior ζ p) (hq : InSimplexInterior ζ q)
+    {α : ℝ} (hα0 : 0 ≤ α) :
+    let ϕ := mismatchedTilt hp.apply_ne_zero hq.apply_ne_zero α
+    let δ := realKL ϕ p
+    Tendsto (fun m : ℕ ↦
+      (1 / (m : ℝ)) * realCrossEntropy
+        (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m))
+        (pmfPi m q)) atTop
+      (𝓝 (realCrossEntropy ϕ q)) :=
+  tendsto_bestOfNPMF_crossEntropy_of_type_deviation hq _ _
+    fun _ hε ↦ tendsto_bestOfNPMF_type_deviation_of_tilt hp hq hα0 hε
 
 /-- Lemma 8 (`cor:same_reward`, `main.tex:996-1017`): under Assumptions 1–2, for
 $0 \le \delta < -\log p(k_{\max})$ and $N(m) = \max(1, \lfloor e^{m \delta} \rfloor)$, there is a
@@ -203,6 +227,63 @@ theorem tendsto_bestOfNPMF_crossEntropy {K : ℕ} [NeZero K] {ζ : ℝ} {p q : P
   have hce := tendsto_bestOfNPMF_crossEntropy_of_tilt hp hq hα0
   dsimp only at hce
   rwa [hα_eq] at hce
+
+/-- Saturated regime of Lemma 8 (`cor:same_reward`, `main.tex:996-1017`): when
+$\delta \ge -\log p(k_{\max})$ (where the unique optimal KL-aligned model is $\delta_{k_{\max}}$),
+$\frac{1}{m} H(\pi_{N(m)}^m \Vert q^{\otimes m})$ converges to
+$H(\delta_{k_{\max}} \Vert q) = -\log q(k_{\max})$ as $m \to \infty$. -/
+theorem tendsto_bestOfNPMF_crossEntropy_of_ge {K : ℕ} [NeZero K] {ζ : ℝ} {p q : PMF (Fin K)}
+    (hp : InSimplexInterior ζ p) (hq : InSimplexInterior ζ q)
+    (kmax : Fin K) (hkmax : ∀ k : Fin K, k ≠ kmax → (q k).toReal < (q kmax).toReal)
+    {δ : ℝ} (hδ : -Real.log (p kmax).toReal ≤ δ) :
+    Tendsto (fun m : ℕ ↦
+      (1 / (m : ℝ)) * realCrossEntropy
+        (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m))
+        (pmfPi m q)) atTop
+      (𝓝 (realCrossEntropy (PMF.pure kmax) q)) :=
+  tendsto_bestOfNPMF_crossEntropy_of_type_deviation hq (PMF.pure kmax) δ
+    fun _ hε ↦ tendsto_bestOfNPMF_type_deviation_of_ge hp hq kmax hkmax hδ hε
+
+/-- Complete two-regime Lemma 8 (`cor:same_reward`, `main.tex:996-1017`): under Assumptions 1–2,
+for **every** $\delta \ge 0$ (in particular every $\delta \in [0, \log(1/\zeta)]$), there is a
+unique single-letter distribution $\phi_\delta$ whose product $\phi_\delta^{\otimes m}$ is the
+unique optimal KL-aligned model at budget $m \delta$ for all $m \ge 1$, and
+$\lim_{m \to \infty} \frac{1}{m} H(\pi_{N(m)}^m \Vert q^{\otimes m}) =
+\lim_{m \to \infty} \frac{1}{m} H(\phi_\delta^{\otimes m} \Vert q^{\otimes m}) =
+H(\phi_\delta \Vert q)$. -/
+theorem tendsto_bestOfNPMF_crossEntropy_all_budgets {K : ℕ} [NeZero K] {ζ : ℝ}
+    {p q : PMF (Fin K)} (hp : InSimplexInterior ζ p) (hq : InSimplexInterior ζ q)
+    (kmax : Fin K) (hkmax : ∀ k : Fin K, k ≠ kmax → (q k).toReal < (q kmax).toReal)
+    {δ : ℝ} (hδ0 : 0 ≤ δ) :
+    ∃! ϕδ : PMF (Fin K),
+      (∀ m : ℕ, 1 ≤ m →
+        IsOptimalKLAligned (pmfPi m p) (pmfPi m q) (pmfPi m ϕδ) ((m : ℝ) * δ) ∧
+        ∀ ψ : PMF (Fin m → Fin K),
+          IsOptimalKLAligned (pmfPi m p) (pmfPi m q) ψ ((m : ℝ) * δ) → ψ = pmfPi m ϕδ) ∧
+      Tendsto (fun m : ℕ ↦
+        (1 / (m : ℝ)) * realCrossEntropy
+          (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m))
+          (pmfPi m q)) atTop
+        (𝓝 (realCrossEntropy ϕδ q)) ∧
+      Tendsto (fun m : ℕ ↦
+        (1 / (m : ℝ)) * realCrossEntropy (pmfPi m ϕδ) (pmfPi m q)) atTop
+        (𝓝 (realCrossEntropy ϕδ q)) := by
+  obtain ⟨ϕδ, ⟨hopt, hdev⟩, huniq⟩ :=
+    tendsto_bestOfNPMF_type_deviation_all_budgets hp hq kmax hkmax hδ0
+  have hpi_lim : Tendsto (fun m : ℕ ↦
+      (1 / (m : ℝ)) * realCrossEntropy (pmfPi m ϕδ) (pmfPi m q)) atTop
+      (𝓝 (realCrossEntropy ϕδ q)) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with m hm
+    have hm_pos : (0 : ℝ) < m := Nat.cast_pos.mpr (by omega)
+    rw [realCrossEntropy_pmfPi m ϕδ hq.apply_ne_zero]
+    field_simp [hm_pos.ne']
+  exact ⟨ϕδ, ⟨hopt, tendsto_bestOfNPMF_crossEntropy_of_type_deviation hq ϕδ δ hdev, hpi_lim⟩,
+    fun ψ ⟨hψ_opt, _⟩ ↦ by
+      have h1 : pmfPi 1 ψ = pmfPi 1 ϕδ := (hopt 1 le_rfl).2 (pmfPi 1 ψ) (hψ_opt 1 le_rfl).1
+      ext k
+      have hk := congrArg (fun μ : PMF (Fin 1 → Fin K) ↦ μ (fun _ ↦ k)) h1
+      simpa [pmfPi_apply] using hk⟩
 
 /-- Tilt-parameterized form of Theorem 2 (`thm:kl_divergence`): for any tilt $\alpha \ge 0$ with
 $\delta = D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p)$ and

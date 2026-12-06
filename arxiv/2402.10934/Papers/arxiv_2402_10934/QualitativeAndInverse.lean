@@ -1,12 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ergun Akleman, Somyung, Oh, Youyou Wang,
-   Bekir Tevfik Akgun, Jianer Chen, "Projective Holder-Minkowski Colors: A Generalized Set of
-   Commutative & Associative Operations with Inverse Elements for Representing and Manipulating
-   Colors", arXiv:2402.10934, https://arxiv.org/abs/2402.10934. Original paper copyright (c)
-   2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Adapted (AI-generated Lean 4 formalization) from: Ergun Akleman, Somyung (David) Oh,
+   Youyou Wang, Bekir Tevfik Akgun, Jianer Chen, "Projective Holder-Minkowski Colors:
+   A Generalized Set of Commutative & Associative Operations with Inverse Elements for
+   Representing and Manipulating Colors", arXiv:2402.10934, https://arxiv.org/abs/2402.10934.
+   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -60,13 +61,13 @@ identity `(0, 0)`, and the `p`-fold Hölder–Minkowski complex inverses `hmInv`
   strictly decreasing; see `README.md#formalization-notes`).
 - Under standard `Complex.cpow` / `Real.rpow` without `0 ^ (negative) = 0` totalization, both
   `(0, 0)`-identity and `hmInv` require `0 < p` (for
-  `p < 0`, `0^p` in `\label{them5}` and `0^{1/p}` in `\label{them6}` are singular; moreover
-  `(0, 0)` is an identity for `hpComplex p` on all of `HMColor ℂ` at `p = 1` and on
+  `p < 0`, `0^p` in Theorem 10.1 (`them5`) and `0^{1/p}` in Theorem 10.2 (`them6`) are singular;
+  moreover `(0, 0)` is an identity for `hpComplex p` on all of `HMColor ℂ` at `p = 1` and on
   `-π < p * arg ≤ π` for `p > 0`, and `hmInv` requires positive integer `p ≥ 1` — see
   `README.md#formalization-notes` and `Errata.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_10934
 
@@ -75,7 +76,7 @@ section QualitativeSimilarity
 /-- Two real-valued functions `Fx, Fy : D → ℝ` are qualitatively proportional on `S : Set D`
 (`Fy ∝_+ Fx`) if there exists a function `f : ℝ → ℝ` monotone on `Fx '' S` such that
 `Fy z = f (Fx z)` for all `z ∈ S`. -/
-def QualitativelyProportionalOn {D : Type*} (S : Set D) (Fx Fy : D → ℝ) : Prop :=
+@[expose] def QualitativelyProportionalOn {D : Type*} (S : Set D) (Fx Fy : D → ℝ) : Prop :=
   ∃ f : ℝ → ℝ, MonotoneOn f (Fx '' S) ∧ ∀ z ∈ S, Fy z = f (Fx z)
 
 /-- Characterization of qualitative proportionality on `S` via order-preservation, and equivalence
@@ -149,12 +150,12 @@ theorem rpow_qualitativelyProportionalOn_id {γ : ℝ} (hγ : 0 < γ) :
 
 /-- Weighted Hölder projection function `F_p(z) = ((a₀^p x₀^p + a₁^p z^p) / (a₀^p + a₁^p))^(1/p)`
 with fixed `a₀, a₁, x₀`. -/
-noncomputable def hpProjFun (p a₀ a₁ x₀ z : ℝ) : ℝ :=
+@[expose] noncomputable def hpProjFun (p a₀ a₁ x₀ z : ℝ) : ℝ :=
   (hpReal p ⟨a₀ * x₀, a₀⟩ ⟨a₁ * z, a₁⟩).proj
 
 /-- Weighted arithmetic projection function `F₁(z) = (a₀ x₀ + a₁ z) / (a₀ + a₁)` with fixed
 `a₀, a₁, x₀`. -/
-noncomputable def arithProjFun (a₀ a₁ x₀ z : ℝ) : ℝ :=
+@[expose] noncomputable def arithProjFun (a₀ a₁ x₀ z : ℝ) : ℝ :=
   (a₀ * x₀ + a₁ * z) / (a₀ + a₁)
 
 /-- Unfolding lemma for `hpProjFun`. -/
@@ -270,7 +271,7 @@ theorem hpComplex_zero_left_of_arg {p : ℝ} (hp : 0 < p) {v : HMColor ℂ}
 
 /-- The `n`-th Hölder–Minkowski inverse candidate `(x * exp(i(2n+1)π/p), a * exp(i(2n+1)π/p))`
 of a homogeneous complex color `(x, a)`. -/
-noncomputable def hmInv (p : ℝ) (n : ℕ) (v : HMColor ℂ) : HMColor ℂ :=
+@[expose] noncomputable def hmInv (p : ℝ) (n : ℕ) (v : HMColor ℂ) : HMColor ℂ :=
   Complex.exp (Complex.I * (2 * (n : ℂ) + 1) * Real.pi / p) • v
 
 @[simp]

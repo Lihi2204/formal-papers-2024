@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pintu Debnath, Sayan Goswami, Sourav Kanti
    Patra, "Dynamical characterization of central sets in adequate partial semigroups",
-   arXiv:2406.16918, https://arxiv.org/abs/2406.16918. Original paper copyright (c) 2024 the
+   arXiv:2406.16918v1, https://arxiv.org/abs/2406.16918. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2406_16918.PartialDynamics
+public import Papers.arxiv_2406_16918.Syndeticity
 
 import Mathlib.Order.SuccPred.PNat
 
@@ -18,7 +19,7 @@ import Mathlib.Order.SuccPred.PNat
 # Dynamical Characterization of Central Sets in Adequate Partial Semigroups
 
 This module completes the formalization of Section 2 (and the semigroup specialization in
-Section 1.1) of Debnath, Goswami, and Patra (`arXiv:2406.16918`):
+Section 1.1) of Debnath, Goswami, and Patra (`arXiv:2406.16918v1`):
 
 1. **Uniform recurrence and minimal left ideals (`tfae_isUniformlyRecurrent`)**: Lemma 2.18
    establishing the equivalence of uniform recurrence of `x`, existence of `p ∈ L` with
@@ -33,8 +34,9 @@ Section 1.1) of Debnath, Goswami, and Patra (`arXiv:2406.16918`):
    Theorem 2.21 characterizing `∃ p : delta S, IsMinimalIdempotentElem p ∧ T_p(x) = y` by
    `AreProximal DS x y ∧ IsUniformlyRecurrent DS y`.
 4. **Shift dynamical systems (`shiftDynamicalSystem`, `shiftWithOneDynamicalSystem`)**:
-   Lemma 2.22 constructing the symbolic shift dynamical system on
-   `S → Fin 2` and on `WithOne S → Fin 2`.
+   Lemma 2.22 constructing the symbolic shift dynamical system on `S → Fin 2` and on
+   `WithOne S → Fin 2` (using the right-multiplication shift, together with the counterexample
+   `exists_isAdequate_leftShift_not_act_mul` to the literal left-multiplication shift).
 5. **Main theorem (`isCentral_iff_isDynamicallyCentral`)**: Theorem 2.23 proving that for every
    subset `B : Set S` of an adequate partial semigroup `S`, `PartialSemigroup.IsCentral B ↔
    IsDynamicallyCentral B`, together with its total-semigroup specialization
@@ -50,34 +52,36 @@ Section 1.1) of Debnath, Goswami, and Patra (`arXiv:2406.16918`):
   `Papers.arxiv_2406_16918.exists_isMinimalLeftIdeal_forall_ultralimitAction_eq`,
   `Papers.arxiv_2406_16918.exists_isMinimalIdempotentElem_ultralimitAction_eq_iff`.
 - `Papers.arxiv_2406_16918.shiftDynamicalSystem`,
-  `Papers.arxiv_2406_16918.shiftWithOneDynamicalSystem`.
+  `Papers.arxiv_2406_16918.shiftWithOneDynamicalSystem`,
+  `Papers.arxiv_2406_16918.exists_isAdequate_leftShift_not_act_mul`.
 - `Papers.arxiv_2406_16918.isCentral_iff_isDynamicallyCentral`,
   `Papers.arxiv_2406_16918.semigroup_isCentral_iff_isDynamicallyCentral`,
   `Papers.arxiv_2406_16918.exists_nontrivial_central_and_dynamicallyCentral_witness`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.16918`):
-  - Theorem 1.6 (`\cite[Theorem 19.27]{HS1}`):
+- `main.tex` (`arXiv:2406.16918v1`):
+  - Theorem 1.6 (`main.tex:167-169`):
     `Papers.arxiv_2406_16918.semigroup_isCentral_iff_isDynamicallyCentral`
-  - Lemma 2.18:
+  - Lemma 2.18 (`main.tex:397-404`):
     `Papers.arxiv_2406_16918.tfae_isUniformlyRecurrent`,
     `Papers.arxiv_2406_16918.isUniformlyRecurrent_iff_exists_mem_isMinimalLeftIdeal`,
     `Papers.arxiv_2406_16918.isUniformlyRecurrent_iff_exists_idempotent_mem_isMinimalLeftIdeal`
-  - Theorem 2.19:
+  - Theorem 2.19 (`main.tex:414-416`):
     `Papers.arxiv_2406_16918.exists_isUniformlyRecurrent_areProximal`
-  - Theorem 2.20:
+  - Theorem 2.20 (`main.tex:423-425`):
     `Papers.arxiv_2406_16918.exists_isMinimalLeftIdeal_forall_ultralimitAction_eq`
-  - Theorem 2.21:
+  - Theorem 2.21 (`main.tex:431-433`):
     `Papers.arxiv_2406_16918.exists_isMinimalIdempotentElem_ultralimitAction_eq_iff`
-  - Lemma 2.22:
+  - Lemma 2.22 (`main.tex:446-454`):
     `Papers.arxiv_2406_16918.shiftDynamicalSystem`,
-    `Papers.arxiv_2406_16918.shiftWithOneDynamicalSystem`
-  - Theorem 2.23:
+    `Papers.arxiv_2406_16918.shiftWithOneDynamicalSystem`,
+    `Papers.arxiv_2406_16918.exists_isAdequate_leftShift_not_act_mul`
+  - Theorem 2.23 (`main.tex:498-500`, proof `main.tex:502-520`):
     `Papers.arxiv_2406_16918.isCentral_iff_isDynamicallyCentral`
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology PaperLib
 
@@ -102,7 +106,8 @@ private theorem isUniformlyRecurrent_imp_exists_mem_isMinimalLeftIdeal
   have ht_exists : ∀ (U : Set X) (_ : U ∈ nhds x) (G : Finset S) (_ : G.Nonempty),
       ∃ t ∈ PartialSemigroup.sigma G, PartialSemigroup.leftPreimage t (retSet U) ∈ q.1 := by
     intro U hU G hG
-    have hA : IsASyndetic (retSet U) := isASyndetic_iff_isSyndetic.mpr (hUR U hU)
+    have hA : IsASyndetic (retSet U) :=
+      isASyndetic_iff_isSyndetic.mpr (isUniformlyRecurrent_iff.mp hUR U hU)
     obtain ⟨H, _, hHsub, K, _, hHKsub⟩ := hA G hG
     have hsigH : PartialSemigroup.sigma H ∈ q.1 := by
       rw [PartialSemigroup.sigma_def]
@@ -245,6 +250,7 @@ private theorem exists_idempotent_mem_imp_isUniformlyRecurrent
     (hex : ∃ p ∈ L, IsIdempotentElem p ∧ DS.ultralimitAction p.1 x = x) :
     IsUniformlyRecurrent DS x := by
   obtain ⟨p, hpL, _, hpx⟩ := hex
+  rw [isUniformlyRecurrent_iff]
   intro U hU
   let B : Set S := {s : S | DS.act s x ∈ U}
   by_contra hnotSyn
@@ -273,8 +279,8 @@ private theorem exists_idempotent_mem_imp_isUniformlyRecurrent
       _ = DS.ultralimitAction p.1 x := by rw [hqp]
       _ = x := hpx
   have hBq : B ∈ q.1 := by
-    have hlim : q.1.HasPLimit (fun s ↦ DS.act s x) x :=
-      Ultrafilter.pLim_eq_iff.mp hqx
+    have hlim : PaperLib.Ultrafilter.HasPLimit q.1 (fun s ↦ DS.act s x) x :=
+      Ultrafilter.pLim_eq_iff.mp (by rw [← PartialDynamicalSystem.ultralimitAction_def]; exact hqx)
     exact hlim U hU
   change {s : S | PartialSemigroup.leftPreimage s B ∈ r.1} ∈ w.1 at hBq
   have hsig : PartialSemigroup.sigma G ∈ w.1 := by
@@ -411,7 +417,7 @@ section ShiftSystems
 
 /-- The symbolic shift dynamical system on `S → Fin 2` for a partial semigroup `S`, acting via
 `T_s(x)(u) = x(u · s)` if `s ∈ phi u` and `0` otherwise. -/
-noncomputable def shiftDynamicalSystem (S : Type*) [PartialSemigroup S] :
+@[expose] noncomputable def shiftDynamicalSystem (S : Type*) [PartialSemigroup S] :
     PartialDynamicalSystem S (S → Fin 2) where
   act s x u := by
     classical
@@ -476,7 +482,7 @@ theorem shiftDynamicalSystem_act_apply {S : Type*} [PartialSemigroup S] (s : S)
 /-- The unitized symbolic shift dynamical system on `WithOne S → Fin 2` for a partial semigroup
 `S`, acting via `T_s(x)(g) = x(g · (s : WithOne S))` if `(s : WithOne S) ∈ phi g` and `0`
 otherwise. -/
-noncomputable def shiftWithOneDynamicalSystem (S : Type*) [PartialSemigroup S] :
+@[expose] noncomputable def shiftWithOneDynamicalSystem (S : Type*) [PartialSemigroup S] :
     PartialDynamicalSystem S (WithOne S → Fin 2) where
   act s x g := by
     classical
@@ -561,6 +567,84 @@ theorem shiftWithOneDynamicalSystem_act_apply {S : Type*} [PartialSemigroup S] (
           x (PartialSemigroup.pmulOfMemPhi h)
         else 0 := rfl
 
+/-- **Counterexample to the literal left-shift formulation of Lemma 2.22** (`main.tex:446-454`):
+on the adequate partial semigroup `PartialSemigroup.NonemptyFinset ℕ+` (Example 1.7(2)), the
+literal left-multiplication shift `T_s(x)(t) = x(s · t)` for `t ∈ phi s` (`0` otherwise) fails
+the dynamical system action law `T_s (T_t x) = T_{s · t} x` for `t ∈ phi s` (specifically for
+`s = {1}`, `t = {2}`, evaluated at `u = {3}` on the indicator of `{1, 2, 3}`). -/
+theorem exists_isAdequate_leftShift_not_act_mul :
+    ∃ (S : Type) (_ : PartialSemigroup S) (_ : PartialSemigroup.IsAdequate S)
+      (s t : S) (ht : t ∈ PartialSemigroup.phi s) (x : S → Fin 2)
+      (leftAct : S → (S → Fin 2) → (S → Fin 2)),
+      (∀ (a : S) (y : S → Fin 2) (b : S),
+        (∀ h : b ∈ PartialSemigroup.phi a, leftAct a y b = y (PartialSemigroup.pmulOfMemPhi h)) ∧
+        (b ∉ PartialSemigroup.phi a → leftAct a y b = 0)) ∧
+      leftAct s (leftAct t x) ≠ leftAct (PartialSemigroup.pmulOfMemPhi ht) x := by
+  classical
+  let S := PartialSemigroup.NonemptyFinset ℕ+
+  let s : S := ⟨{1}, Finset.singleton_nonempty 1⟩
+  let t : S := ⟨{2}, Finset.singleton_nonempty 2⟩
+  let u : S := ⟨{3}, Finset.singleton_nonempty 3⟩
+  have ht : t ∈ PartialSemigroup.phi s := by
+    rw [PartialSemigroup.NonemptyFinset.mem_phi_iff,
+      PartialSemigroup.NonemptyFinset.max'_singleton,
+      PartialSemigroup.NonemptyFinset.min'_singleton]
+    decide
+  let x : S → Fin 2 := fun F ↦ if F.finset = {1, 2, 3} then 1 else 0
+  let leftAct : S → (S → Fin 2) → (S → Fin 2) := fun a y b ↦
+    if h : b ∈ PartialSemigroup.phi a then y (PartialSemigroup.pmulOfMemPhi h) else 0
+  have hspec : ∀ (a : S) (y : S → Fin 2) (b : S),
+      (∀ h : b ∈ PartialSemigroup.phi a, leftAct a y b = y (PartialSemigroup.pmulOfMemPhi h)) ∧
+      (b ∉ PartialSemigroup.phi a → leftAct a y b = 0) := by
+    intro a y b
+    constructor
+    · intro h
+      dsimp only [leftAct]
+      split_ifs
+      rfl
+    · intro h
+      dsimp only [leftAct]
+      split_ifs
+      rfl
+  refine ⟨S, inferInstance, inferInstance, s, t, ht, x, leftAct, hspec, fun heq ↦ ?_⟩
+  have heq_u := congrFun heq u
+  have hus : u ∈ PartialSemigroup.phi s := by
+    rw [PartialSemigroup.NonemptyFinset.mem_phi_iff,
+      PartialSemigroup.NonemptyFinset.max'_singleton,
+      PartialSemigroup.NonemptyFinset.min'_singleton]
+    decide
+  have hsu_not : PartialSemigroup.pmulOfMemPhi hus ∉ PartialSemigroup.phi t := by
+    rw [PartialSemigroup.NonemptyFinset.mem_phi_iff,
+      PartialSemigroup.NonemptyFinset.max'_singleton]
+    have hmem1 : (1 : ℕ+) ∈ (PartialSemigroup.pmulOfMemPhi hus).finset := by
+      rw [PartialSemigroup.NonemptyFinset.mem_pmulOfMemPhi_finset]
+      exact Or.inl (Finset.mem_singleton_self 1)
+    exact not_lt_of_ge (le_trans (PartialSemigroup.NonemptyFinset.min'_le _ hmem1) (by decide))
+  have hust : u ∈ PartialSemigroup.phi (PartialSemigroup.pmulOfMemPhi ht) := by
+    rw [PartialSemigroup.NonemptyFinset.mem_phi_iff,
+      PartialSemigroup.NonemptyFinset.min'_singleton]
+    have hmax : (PartialSemigroup.pmulOfMemPhi ht).max' ≤ (2 : ℕ+) := by
+      rw [PartialSemigroup.NonemptyFinset.max']
+      refine Finset.max'_le _ _ _ fun a ha ↦ ?_
+      rw [PartialSemigroup.NonemptyFinset.mem_pmulOfMemPhi_finset] at ha
+      rcases ha with ha | ha <;> simp only [s, t, Finset.mem_singleton] at ha <;> subst ha <;>
+        decide
+    exact lt_of_le_of_lt hmax (by decide)
+  have hstu_finset : (PartialSemigroup.pmulOfMemPhi hust).finset = {1, 2, 3} := by
+    rw [PartialSemigroup.NonemptyFinset.pmulOfMemPhi_finset,
+      PartialSemigroup.NonemptyFinset.pmulOfMemPhi_finset]
+    ext a
+    simp [s, t, u]
+  have hlhs : leftAct s (leftAct t x) u = 0 := by
+    rw [(hspec s (leftAct t x) u).1 hus, (hspec t x (PartialSemigroup.pmulOfMemPhi hus)).2 hsu_not]
+  have hrhs : leftAct (PartialSemigroup.pmulOfMemPhi ht) x u = 1 := by
+    rw [(hspec (PartialSemigroup.pmulOfMemPhi ht) x u).1 hust]
+    dsimp only [x]
+    split_ifs
+    rfl
+  rw [hlhs, hrhs] at heq_u
+  exact absurd heq_u (by decide)
+
 end ShiftSystems
 
 /-! ### 4. Main Theorem: Dynamical Characterization of Central Sets -/
@@ -589,36 +673,34 @@ theorem isCentral_iff_isDynamicallyCentral {S : Type u} [PartialSemigroup S]
     have hUo : IsOpen U := (isOpen_discrete {y 1}).preimage (continuous_apply 1)
     have hU : U ∈ nhds y := hUo.mem_nhds rfl
     have hret : {s : S | DS.act s x ∈ U} ∈ p.1 :=
-      (Ultrafilter.pLim_eq_iff.mp (rfl : DS.ultralimitAction p.1 x = y)) U hU
+      (Ultrafilter.pLim_eq_iff.mp (DS.ultralimitAction_def p.1 x).symm) U hU
     obtain ⟨s₀, hs₀U, hs₀B⟩ := Ultrafilter.nonempty_of_mem (Filter.inter_mem hret hpB)
     have hone : (s₀ : WithOne S) ∈ PartialSemigroup.phi (1 : WithOne S) := by simp
     have hy1 : y 1 = 1 := by
       have hs₀1 : DS.act s₀ x 1 = y 1 := hs₀U
-      change (if h : (s₀ : WithOne S) ∈ PartialSemigroup.phi (1 : WithOne S) then
-        x (PartialSemigroup.pmulOfMemPhi h) else 0) = y 1 at hs₀1
-      rw [← hs₀1]
+      rw [← hs₀1, shiftWithOneDynamicalSystem_act_apply]
       split_ifs
       rw [PartialSemigroup.pmulOfMemPhi_one_left]
       change (if s₀ ∈ B then (1 : Fin 2) else 0) = 1
       simp [hs₀B]
-    refine ⟨WithOne S → Fin 2, inferInstance, inferInstance, inferInstance,
-      DS, x, y, U, hU, hpair.2, hpair.1, ?_⟩
+    refine isDynamicallyCentral_iff.mpr ⟨WithOne S → Fin 2, inferInstance, inferInstance,
+      inferInstance, DS, x, y, U, hU, hpair.2, hpair.1, ?_⟩
     ext s
     simp only [U, Set.mem_preimage, Set.mem_singleton_iff, hy1]
     have h1s : (s : WithOne S) ∈ PartialSemigroup.phi (1 : WithOne S) := by simp
-    change s ∈ B ↔
-      (if h : (s : WithOne S) ∈ PartialSemigroup.phi (1 : WithOne S) then
-        x (PartialSemigroup.pmulOfMemPhi h) else 0) = 1
+    change s ∈ B ↔ (shiftWithOneDynamicalSystem S).act s x 1 = 1
+    rw [shiftWithOneDynamicalSystem_act_apply]
     split_ifs
     rw [PartialSemigroup.pmulOfMemPhi_one_left]
     change s ∈ B ↔ (if s ∈ B then (1 : Fin 2) else 0) = 1
     by_cases hsB : s ∈ B <;> simp [hsB]
-  · rintro ⟨X, _, _, _, DS, x, y, U, hU, hUR, hprox, rfl⟩
+  · intro hDC
+    obtain ⟨X, _, _, _, DS, x, y, U, hU, hUR, hprox, rfl⟩ := isDynamicallyCentral_iff.mp hDC
     obtain ⟨p, hpmin, hpxy⟩ :=
       (exists_isMinimalIdempotentElem_ultralimitAction_eq_iff DS x y).mpr ⟨hprox, hUR⟩
     refine ⟨p, hpmin, ?_⟩
-    have hlim : p.1.HasPLimit (fun s ↦ DS.act s x) y :=
-      Ultrafilter.pLim_eq_iff.mp hpxy
+    have hlim : PaperLib.Ultrafilter.HasPLimit p.1 (fun s ↦ DS.act s x) y :=
+      Ultrafilter.pLim_eq_iff.mp (by rw [← PartialDynamicalSystem.ultralimitAction_def]; exact hpxy)
     exact hlim U hU
 
 section SemigroupSpecialization

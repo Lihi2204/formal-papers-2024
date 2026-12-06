@@ -42,7 +42,7 @@ Formalization of Sections 2, 3, and 4.2 of T. Fujiwara, E. Pérez-Chavela, and S
   `partialGrad_apply`, `fderiv_eq_sum_dotProduct_partialGrad`, `IsSO3InvariantOn`,
   `isSO3InvariantOn_def`, `isSO3InvariantOn_iff`, `IsSO3InvariantOn.mono`,
   `sum_cross_partialGrad_eq_zero`, `partialGrad_comp_specialOrthogonal`,
-  `partialGrad_comp_specialOrthogonal_eq` (all in `Papers.«arxiv-2409.16545»`).
+  `partialGrad_comp_specialOrthogonal_eq` (all in `Papers.arxiv_2409_16545`).
 - **Spherical $N$-body system & first integrals**: `IsSphericalNBodySolution`,
   `isSphericalNBodySolution_def`, `isSphericalNBodySolution_iff`, `curvedCotangentDomain`,
   `isOpen_curvedCotangentDomain`, `curvedCotangentDomain_comp_orthogonal`,
@@ -82,7 +82,7 @@ From `20250309Rigid-motion-revisionEPCTF.tex`:
   `IsSphericalNBodySolution.spatialAngularMomentum_const`,
   `particleKineticEnergy_const_of_spatialVel`, `particleKineticEnergy_const_of_frame`.
 - Section 2.1, Eqs. (4)–(9): `rotatingFrame_body_accel_eq`, `rotatingFrame_cross_body_accel_eq`
-  (with `FrameMotion`).
+  (with `PaperLib.Dynamics.RigidBody.FrameMotion`).
 - Section 3, Eqs. (10)–(16): `particleKineticEnergy_eq_half_mulVec_inertiaTensor`,
   `spatialAngularMomentum_eq_mulVec_inertiaTensor`,
   `isMatrixEulerSolution_of_sphericalNBodySolution_frame`, `principalFrame_rigidMotion_euler`,
@@ -112,7 +112,7 @@ From `20250309Rigid-motion-revisionEPCTF.tex`:
   `Dynamics.isRelativeEquilibrium_of_collinear_c1_rigidMotion`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_16545
 
@@ -125,6 +125,7 @@ section PotentialInvariance
 
 /-- Partial gradient $\frac{\partial U}{\partial Q_i} \in \mathbb{R}^3$ of a potential
 `U : (ι → Fin 3 → ℝ) → ℝ` with respect to the `i`-th particle coordinate at `Q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def partialGrad {ι : Type*} (U : (ι → Fin 3 → ℝ) → ℝ) (Q : ι → Fin 3 → ℝ)
     (i : ι) : Fin 3 → ℝ :=
   by classical exact fun a ↦ fderiv ℝ U Q (Pi.single i (Pi.single a 1))
@@ -176,6 +177,7 @@ theorem fderiv_eq_sum_dotProduct_partialGrad {ι : Type*} [Fintype ι]
 
 /-- A potential `U : (ι → Fin 3 → ℝ) → ℝ` is $\mathrm{SO}(3)$-invariant on `D` if
 `U (fun i ↦ R *ᵥ Q i) = U Q` whenever `R ∈ SO(3)`, `Q ∈ D`, and `R Q ∈ D`. -/
+@[nolint defsWithUnderscore]
 def IsSO3InvariantOn {ι : Type*} (D : Set (ι → Fin 3 → ℝ))
     (U : (ι → Fin 3 → ℝ) → ℝ) : Prop :=
   ∀ R ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ, ∀ Q ∈ D, (fun i ↦ R *ᵥ Q i) ∈ D →
@@ -184,7 +186,7 @@ def IsSO3InvariantOn {ι : Type*} (D : Set (ι → Fin 3 → ℝ))
 /-- Definitional expansion of `IsSO3InvariantOn`. -/
 theorem isSO3InvariantOn_def {ι : Type*} (D : Set (ι → Fin 3 → ℝ)) (U : (ι → Fin 3 → ℝ) → ℝ) :
     IsSO3InvariantOn D U = (∀ R ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ, ∀ Q ∈ D,
-      (fun i ↦ R *ᵥ Q i) ∈ D → U (fun i ↦ R *ᵥ Q i) = U Q) := rfl
+      (fun i ↦ R *ᵥ Q i) ∈ D → U (fun i ↦ R *ᵥ Q i) = U Q) := by rfl
 
 /-- Characterization of `IsSO3InvariantOn`. -/
 @[simp, grind =]
@@ -309,6 +311,7 @@ section SphericalNBody
 /-- Predicate asserting that `q : ℝ → ι → Fin 3 → ℝ` is a $C^2$ solution of the spherical
 (constrained radius `|q_i| = |r_i|`) $N$-body equations with masses `m`, radii `r`, potential
 domain `D`, and potential `U`. -/
+@[nolint defsWithUnderscore]
 def IsSphericalNBodySolution {ι : Type*} (m r : ι → ℝ)
     (D : Set (ι → Fin 3 → ℝ)) (U : (ι → Fin 3 → ℝ) → ℝ) (q : ℝ → ι → Fin 3 → ℝ) : Prop :=
   ∃ lam : ℝ → ι → ℝ, ∀ t : ℝ,
@@ -328,7 +331,7 @@ theorem isSphericalNBodySolution_def {ι : Type*} (m r : ι → ℝ) (D : Set (�
         DifferentiableAt ℝ (fun s ↦ q s i) t ∧
         DifferentiableAt ℝ (fun s ↦ deriv (fun u ↦ q u i) s) t ∧
         m i • deriv (fun s ↦ deriv (fun u ↦ q u i) s) t =
-          (2 * lam t i) • q t i + partialGrad U (q t) i) := rfl
+          (2 * lam t i) • q t i + partialGrad U (q t) i) := by rfl
 
 /-- Characterization of `IsSphericalNBodySolution`. -/
 @[simp, grind =]
@@ -401,12 +404,13 @@ end Projections
 
 /-- Non-collision, non-antipodal domain $\{Q \mid \forall i \ne j,\, |Q_i \cdot Q_j| < 1\}$
 for the curved cotangent potential on $\mathbb{S}^2$. -/
+@[nolint defsWithUnderscore]
 def curvedCotangentDomain (ι : Type*) : Set (ι → Fin 3 → ℝ) :=
   {Q | ∀ i j : ι, i ≠ j → |Q i ⬝ᵥ Q j| < 1}
 
 /-- Definitional expansion of `curvedCotangentDomain`. -/
 theorem curvedCotangentDomain_def (ι : Type*) :
-    curvedCotangentDomain ι = {Q | ∀ i j : ι, i ≠ j → |Q i ⬝ᵥ Q j| < 1} := rfl
+    curvedCotangentDomain ι = {Q | ∀ i j : ι, i ≠ j → |Q i ⬝ᵥ Q j| < 1} := by rfl
 
 /-- Membership characterization for `curvedCotangentDomain`. -/
 @[simp, grind =]
@@ -437,6 +441,7 @@ theorem curvedCotangentDomain_comp_orthogonal {ι : Type*}
 
 /-- Curved $N$-body cotangent potential on $\mathbb{S}^2$:
 $U(Q) = \sum_{i \ne j} m_i m_j \frac{Q_i \cdot Q_j}{\sqrt{1 - (Q_i \cdot Q_j)^2}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def curvedCotangentPotential {ι : Type*} [Fintype ι] (m : ι → ℝ)
     (Q : ι → Fin 3 → ℝ) : ℝ :=
   by
@@ -508,30 +513,32 @@ theorem differentiableAt_curvedCotangentPotential {ι : Type*} [Fintype ι] (m :
 /-! #### Particle kinetic energy, spatial angular momentum, and first integrals -/
 
 /-- Total kinetic energy $K = \sum_i \frac{m_i}{2} |v_i|^2$ of a particle system. -/
+@[nolint defsWithUnderscore]
 noncomputable def particleKineticEnergy {ι : Type*} [Fintype ι] (m : ι → ℝ)
     (v : ι → Fin 3 → ℝ) : ℝ := ∑ i : ι, (m i / 2) * (v i ⬝ᵥ v i)
 
 /-- Definitional expansion of `particleKineticEnergy`. -/
 theorem particleKineticEnergy_def {ι : Type*} [Fintype ι] (m : ι → ℝ) (v : ι → Fin 3 → ℝ) :
-    particleKineticEnergy m v = ∑ i : ι, (m i / 2) * (v i ⬝ᵥ v i) := rfl
+    particleKineticEnergy m v = ∑ i : ι, (m i / 2) * (v i ⬝ᵥ v i) := by rfl
 
 /-- Evaluation of `particleKineticEnergy`. -/
 @[simp, grind =]
 theorem particleKineticEnergy_apply {ι : Type*} [Fintype ι] (m : ι → ℝ) (v : ι → Fin 3 → ℝ) :
-    particleKineticEnergy m v = ∑ i : ι, (m i / 2) * (v i ⬝ᵥ v i) := rfl
+    particleKineticEnergy m v = ∑ i : ι, (m i / 2) * (v i ⬝ᵥ v i) := by rfl
 
 /-- Total spatial angular momentum $c = \sum_i m_i (q_i \times v_i)$ of a particle system. -/
+@[nolint defsWithUnderscore]
 noncomputable def spatialAngularMomentum {ι : Type*} [Fintype ι] (m : ι → ℝ)
     (q v : ι → Fin 3 → ℝ) : Fin 3 → ℝ := ∑ i : ι, m i • (q i ⨯₃ v i)
 
 /-- Definitional expansion of `spatialAngularMomentum`. -/
 theorem spatialAngularMomentum_def {ι : Type*} [Fintype ι] (m : ι → ℝ) (q v : ι → Fin 3 → ℝ) :
-    spatialAngularMomentum m q v = ∑ i : ι, m i • (q i ⨯₃ v i) := rfl
+    spatialAngularMomentum m q v = ∑ i : ι, m i • (q i ⨯₃ v i) := by rfl
 
 /-- Evaluation of `spatialAngularMomentum`. -/
 @[simp, grind =]
 theorem spatialAngularMomentum_apply {ι : Type*} [Fintype ι] (m : ι → ℝ) (q v : ι → Fin 3 → ℝ) :
-    spatialAngularMomentum m q v = ∑ i : ι, m i • (q i ⨯₃ v i) := rfl
+    spatialAngularMomentum m q v = ∑ i : ι, m i • (q i ⨯₃ v i) := by rfl
 
 /-- Unconditional conservation of spatial angular momentum (derivative vanishes everywhere) along
 any solution of `IsSphericalNBodySolution` with $\mathrm{SO}(3)$-invariant potential `U`. -/
@@ -998,19 +1005,20 @@ section SingleParticleAndCoefficients
 
 /-- Constant body-frame single-particle torque vector
 $v_i = m_i^{-1} Q_i \times \frac{\partial U}{\partial Q_i}(Q)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bodyParticleTorque {ι : Type*} (m : ι → ℝ) (U : (ι → Fin 3 → ℝ) → ℝ)
     (Q : ι → Fin 3 → ℝ) (i : ι) : Fin 3 → ℝ := (m i)⁻¹ • (Q i ⨯₃ partialGrad U Q i)
 
 /-- Definitional expansion of `bodyParticleTorque`. -/
 theorem bodyParticleTorque_def {ι : Type*} (m : ι → ℝ) (U : (ι → Fin 3 → ℝ) → ℝ)
     (Q : ι → Fin 3 → ℝ) (i : ι) :
-    bodyParticleTorque m U Q i = (m i)⁻¹ • (Q i ⨯₃ partialGrad U Q i) := rfl
+    bodyParticleTorque m U Q i = (m i)⁻¹ • (Q i ⨯₃ partialGrad U Q i) := by rfl
 
 /-- Evaluation of `bodyParticleTorque`. -/
 @[simp, grind =]
 theorem bodyParticleTorque_apply {ι : Type*} (m : ι → ℝ) (U : (ι → Fin 3 → ℝ) → ℝ)
     (Q : ι → Fin 3 → ℝ) (i : ι) (a : Fin 3) :
-    bodyParticleTorque m U Q i a = ((m i)⁻¹ • (Q i ⨯₃ partialGrad U Q i)) a := rfl
+    bodyParticleTorque m U Q i a = ((m i)⁻¹ • (Q i ⨯₃ partialGrad U Q i)) a := by rfl
 
 /-- Single-particle body-frame equation when `Q ∈ D` and `0 < m i`:
 $Q_i \times (\dot{\Omega} \times Q_i) + \Omega \times (Q_i \times (\Omega \times Q_i)) = v_i$. -/
@@ -1144,6 +1152,7 @@ theorem sq_two_eq_of_rotKineticEnergyTwo_angularMomentumNormSq {I Ω : Fin 3 →
 
 /-- Coefficient vector $c^i_{xy}$ of $\Omega_0 \Omega_1$ in the Euler-substituted single-particle
 torque equation. -/
+@[nolint defsWithUnderscore]
 noncomputable def coefXY (I Q : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![-((I 0 - I 1 + I 2) / I 2) * (Q 2 * Q 0), ((-I 0 + I 1 + I 2) / I 2) * (Q 1 * Q 2),
     (Q 0 ^ 2 - Q 1 ^ 2) + ((I 0 - I 1) / I 2) * (Q 0 ^ 2 + Q 1 ^ 2)]
@@ -1151,16 +1160,17 @@ noncomputable def coefXY (I Q : Fin 3 → ℝ) : Fin 3 → ℝ :=
 /-- Definitional expansion of `coefXY`. -/
 theorem coefXY_def (I Q : Fin 3 → ℝ) : coefXY I Q =
     ![-((I 0 - I 1 + I 2) / I 2) * (Q 2 * Q 0), ((-I 0 + I 1 + I 2) / I 2) * (Q 1 * Q 2),
-      (Q 0 ^ 2 - Q 1 ^ 2) + ((I 0 - I 1) / I 2) * (Q 0 ^ 2 + Q 1 ^ 2)] := rfl
+      (Q 0 ^ 2 - Q 1 ^ 2) + ((I 0 - I 1) / I 2) * (Q 0 ^ 2 + Q 1 ^ 2)] := by rfl
 
 /-- Evaluation of `coefXY`. -/
 @[simp, grind =]
 theorem coefXY_apply (I Q : Fin 3 → ℝ) (a : Fin 3) : coefXY I Q a =
     (![-((I 0 - I 1 + I 2) / I 2) * (Q 2 * Q 0), ((-I 0 + I 1 + I 2) / I 2) * (Q 1 * Q 2),
-      (Q 0 ^ 2 - Q 1 ^ 2) + ((I 0 - I 1) / I 2) * (Q 0 ^ 2 + Q 1 ^ 2)] : Fin 3 → ℝ) a := rfl
+      (Q 0 ^ 2 - Q 1 ^ 2) + ((I 0 - I 1) / I 2) * (Q 0 ^ 2 + Q 1 ^ 2)] : Fin 3 → ℝ) a := by rfl
 
 /-- Coefficient vector $c^i_{yz}$ of $\Omega_1 \Omega_2$ in the Euler-substituted single-particle
 torque equation. -/
+@[nolint defsWithUnderscore]
 noncomputable def coefYZ (I Q : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![(Q 1 ^ 2 - Q 2 ^ 2) + ((I 1 - I 2) / I 0) * (Q 1 ^ 2 + Q 2 ^ 2),
     -((I 0 + I 1 - I 2) / I 0) * (Q 0 * Q 1), ((I 0 - I 1 + I 2) / I 0) * (Q 2 * Q 0)]
@@ -1168,17 +1178,18 @@ noncomputable def coefYZ (I Q : Fin 3 → ℝ) : Fin 3 → ℝ :=
 /-- Definitional expansion of `coefYZ`. -/
 theorem coefYZ_def (I Q : Fin 3 → ℝ) : coefYZ I Q =
     ![(Q 1 ^ 2 - Q 2 ^ 2) + ((I 1 - I 2) / I 0) * (Q 1 ^ 2 + Q 2 ^ 2),
-      -((I 0 + I 1 - I 2) / I 0) * (Q 0 * Q 1), ((I 0 - I 1 + I 2) / I 0) * (Q 2 * Q 0)] := rfl
+      -((I 0 + I 1 - I 2) / I 0) * (Q 0 * Q 1), ((I 0 - I 1 + I 2) / I 0) * (Q 2 * Q 0)] := by rfl
 
 /-- Evaluation of `coefYZ`. -/
 @[simp, grind =]
 theorem coefYZ_apply (I Q : Fin 3 → ℝ) (a : Fin 3) : coefYZ I Q a =
     (![(Q 1 ^ 2 - Q 2 ^ 2) + ((I 1 - I 2) / I 0) * (Q 1 ^ 2 + Q 2 ^ 2),
       -((I 0 + I 1 - I 2) / I 0) * (Q 0 * Q 1),
-      ((I 0 - I 1 + I 2) / I 0) * (Q 2 * Q 0)] : Fin 3 → ℝ) a := rfl
+      ((I 0 - I 1 + I 2) / I 0) * (Q 2 * Q 0)] : Fin 3 → ℝ) a := by rfl
 
 /-- Coefficient vector $c^i_{zx}$ of $\Omega_2 \Omega_0$ in the Euler-substituted single-particle
 torque equation. -/
+@[nolint defsWithUnderscore]
 noncomputable def coefZX (I Q : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![((I 0 + I 1 - I 2) / I 1) * (Q 0 * Q 1),
     (Q 2 ^ 2 - Q 0 ^ 2) + ((I 2 - I 0) / I 1) * (Q 2 ^ 2 + Q 0 ^ 2),
@@ -1188,17 +1199,18 @@ noncomputable def coefZX (I Q : Fin 3 → ℝ) : Fin 3 → ℝ :=
 theorem coefZX_def (I Q : Fin 3 → ℝ) : coefZX I Q =
     ![((I 0 + I 1 - I 2) / I 1) * (Q 0 * Q 1),
       (Q 2 ^ 2 - Q 0 ^ 2) + ((I 2 - I 0) / I 1) * (Q 2 ^ 2 + Q 0 ^ 2),
-      ((I 0 - I 1 - I 2) / I 1) * (Q 1 * Q 2)] := rfl
+      ((I 0 - I 1 - I 2) / I 1) * (Q 1 * Q 2)] := by rfl
 
 /-- Evaluation of `coefZX`. -/
 @[simp, grind =]
 theorem coefZX_apply (I Q : Fin 3 → ℝ) (a : Fin 3) : coefZX I Q a =
     (![((I 0 + I 1 - I 2) / I 1) * (Q 0 * Q 1),
       (Q 2 ^ 2 - Q 0 ^ 2) + ((I 2 - I 0) / I 1) * (Q 2 ^ 2 + Q 0 ^ 2),
-      ((I 0 - I 1 - I 2) / I 1) * (Q 1 * Q 2)] : Fin 3 → ℝ) a := rfl
+      ((I 0 - I 1 - I 2) / I 1) * (Q 1 * Q 2)] : Fin 3 → ℝ) a := by rfl
 
 /-- Coefficient vector $c^i_{yy}$ of $\Omega_1^2$ in the Euler-substituted single-particle torque
 equation. -/
+@[nolint defsWithUnderscore]
 noncomputable def coefYY (I Q : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![(-1 - (I 1 * (I 1 - I 0)) / (I 2 * (I 2 - I 0))) * (Q 1 * Q 2),
     (((I 0 ^ 2 + I 2 ^ 2 - I 1 * (I 0 + I 2)) * I 1) / ((I 0 - I 2) * I 2 * I 0)) * (Q 2 * Q 0),
@@ -1208,17 +1220,18 @@ noncomputable def coefYY (I Q : Fin 3 → ℝ) : Fin 3 → ℝ :=
 theorem coefYY_def (I Q : Fin 3 → ℝ) : coefYY I Q =
     ![(-1 - (I 1 * (I 1 - I 0)) / (I 2 * (I 2 - I 0))) * (Q 1 * Q 2),
       (((I 0 ^ 2 + I 2 ^ 2 - I 1 * (I 0 + I 2)) * I 1) / ((I 0 - I 2) * I 2 * I 0)) * (Q 2 * Q 0),
-      (1 + (I 1 * (I 1 - I 2)) / (I 0 * (I 0 - I 2))) * (Q 0 * Q 1)] := rfl
+      (1 + (I 1 * (I 1 - I 2)) / (I 0 * (I 0 - I 2))) * (Q 0 * Q 1)] := by rfl
 
 /-- Evaluation of `coefYY`. -/
 @[simp, grind =]
 theorem coefYY_apply (I Q : Fin 3 → ℝ) (a : Fin 3) : coefYY I Q a =
     (![(-1 - (I 1 * (I 1 - I 0)) / (I 2 * (I 2 - I 0))) * (Q 1 * Q 2),
       (((I 0 ^ 2 + I 2 ^ 2 - I 1 * (I 0 + I 2)) * I 1) / ((I 0 - I 2) * I 2 * I 0)) * (Q 2 * Q 0),
-      (1 + (I 1 * (I 1 - I 2)) / (I 0 * (I 0 - I 2))) * (Q 0 * Q 1)] : Fin 3 → ℝ) a := rfl
+      (1 + (I 1 * (I 1 - I 2)) / (I 0 * (I 0 - I 2))) * (Q 0 * Q 1)] : Fin 3 → ℝ) a := by rfl
 
 /-- Constant term on the left-hand side of the Euler-substituted single-particle torque
 equation ($c^i_0 = v_i - \mathrm{coefConst}(I, 2K, |C|^2, Q_i)$). -/
+@[nolint defsWithUnderscore]
 noncomputable def coefConst (I : Fin 3 → ℝ) (twoK normSqC : ℝ) (Q : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![((normSqC - I 0 * twoK) / (I 2 * (I 2 - I 0))) * (Q 1 * Q 2),
     (((I 2 * twoK - normSqC) / (I 0 * (I 2 - I 0))) -
@@ -1230,7 +1243,7 @@ theorem coefConst_def (I : Fin 3 → ℝ) (twoK normSqC : ℝ) (Q : Fin 3 → �
     coefConst I twoK normSqC Q = ![((normSqC - I 0 * twoK) / (I 2 * (I 2 - I 0))) * (Q 1 * Q 2),
       (((I 2 * twoK - normSqC) / (I 0 * (I 2 - I 0))) -
         ((normSqC - I 0 * twoK) / (I 2 * (I 2 - I 0)))) * (Q 2 * Q 0),
-      -(((I 2 * twoK - normSqC) / (I 0 * (I 2 - I 0))) * (Q 0 * Q 1))] := rfl
+      -(((I 2 * twoK - normSqC) / (I 0 * (I 2 - I 0))) * (Q 0 * Q 1))] := by rfl
 
 /-- Evaluation of `coefConst`. -/
 @[simp, grind =]
@@ -1238,7 +1251,7 @@ theorem coefConst_apply (I : Fin 3 → ℝ) (twoK normSqC : ℝ) (Q : Fin 3 → 
     coefConst I twoK normSqC Q a = (![((normSqC - I 0 * twoK) / (I 2 * (I 2 - I 0))) * (Q 1 * Q 2),
       (((I 2 * twoK - normSqC) / (I 0 * (I 2 - I 0))) -
         ((normSqC - I 0 * twoK) / (I 2 * (I 2 - I 0)))) * (Q 2 * Q 0),
-      -(((I 2 * twoK - normSqC) / (I 0 * (I 2 - I 0))) * (Q 0 * Q 1))] : Fin 3 → ℝ) a := rfl
+      -(((I 2 * twoK - normSqC) / (I 0 * (I 2 - I 0))) * (Q 0 * Q 1))] : Fin 3 → ℝ) a := by rfl
 
 /-- Exact expansion of the single-particle Euler-substituted equation as a linear combination of
 $\Omega_0 \Omega_1$, $\Omega_1 \Omega_2$, $\Omega_2 \Omega_0$, $\Omega_1^2$, and $1$. -/

@@ -54,7 +54,7 @@ and integer powers `T^{*k}`.
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 
@@ -68,12 +68,14 @@ structure GrowthRate (J : Set ℝ) where
   /-- Strict monotonicity of `h`. -/
   strictMono' : StrictMono toHomeomorph
 
+attribute [nolint defsWithUnderscore] GrowthRate.toHomeomorph
+
 namespace GrowthRate
 
 variable {J : Set ℝ} (h : GrowthRate J)
 
 /-- Evaluate a growth rate `h` as a positive real number. -/
-def val (t : J) : ℝ := (h.toHomeomorph t : ℝ)
+@[expose, nolint defsWithUnderscore] def val (t : J) : ℝ := (h.toHomeomorph t : ℝ)
 
 /-- Every value `h(t)` is strictly positive. -/
 lemma pos (t : J) : 0 < h.val t := (h.toHomeomorph t).2
@@ -94,7 +96,8 @@ lemma val_inj {s t : J} : h.val s = h.val t ↔ s = t :=
   h.strictMono_val.injective.eq_iff
 
 /-- Inverse `h⁻¹(r)` of `h` evaluated at a positive real `r > 0`. -/
-def invReal (r : ℝ) (hr : 0 < r) : J := h.toHomeomorph.symm ⟨r, hr⟩
+@[expose, nolint defsWithUnderscore] def invReal (r : ℝ) (hr : 0 < r) : J :=
+  h.toHomeomorph.symm ⟨r, hr⟩
 
 @[simp]
 lemma val_invReal {r : ℝ} (hr : 0 < r) : h.val (h.invReal r hr) = r := by
@@ -124,16 +127,19 @@ lemma continuous_invReal {α : Type*} [TopologicalSpace α] {f : α → ℝ}
 /-! ### Group operations on `J` -/
 
 /-- The binary operation `t * s := h⁻¹(h(t) h(s))` on `J`. -/
-def mul (t s : J) : J := h.invReal (h.val t * h.val s) (mul_pos (h.pos t) (h.pos s))
+@[expose, nolint defsWithUnderscore] def mul (t s : J) : J :=
+  h.invReal (h.val t * h.val s) (mul_pos (h.pos t) (h.pos s))
 
 /-- The group identity `e_* := h⁻¹(1)` on `J`. -/
-def one : J := h.invReal 1 zero_lt_one
+@[expose, nolint defsWithUnderscore] def one : J := h.invReal 1 zero_lt_one
 
 /-- The group inverse `t^{*-1} := h⁻¹(1 / h(t))` on `J`. -/
-noncomputable def inv (t : J) : J := h.invReal (h.val t)⁻¹ (inv_pos.mpr (h.pos t))
+@[expose, nolint defsWithUnderscore] noncomputable def inv (t : J) : J :=
+  h.invReal (h.val t)⁻¹ (inv_pos.mpr (h.pos t))
 
 /-- Integer powers `t^{*k} := h⁻¹(h(t)^k)` on `J`. -/
-noncomputable def zpow (t : J) (k : ℤ) : J := h.invReal (h.val t ^ k) (zpow_pos (h.pos t) k)
+@[expose, nolint defsWithUnderscore] noncomputable def zpow (t : J) (k : ℤ) : J :=
+  h.invReal (h.val t ^ k) (zpow_pos (h.pos t) k)
 
 @[simp]
 lemma val_mul (t s : J) : h.val (h.mul t s) = h.val t * h.val s := by
@@ -232,7 +238,7 @@ lemma continuous_inv : Continuous h.inv :=
 /-! ### Induced order `≤_*`, absolute value `|·|_*`, and distance `d_*` -/
 
 /-- The induced order `s ≤_* t ↔ e_* ≤ t * s^{*-1}` on `J`. -/
-def starLE (s t : J) : Prop := h.one ≤ h.mul t (h.inv s)
+@[expose, nolint defsWithUnderscore] def starLE (s t : J) : Prop := h.one ≤ h.mul t (h.inv s)
 
 /-- The induced order `≤_*` coincides with the standard order `≤` on `J`. -/
 @[simp]
@@ -278,10 +284,12 @@ lemma mul_inv_le_one_iff {s t : J} : h.mul t (h.inv s) ≤ h.one ↔ t ≤ s := 
     div_le_one (h.pos s), h.val_le_iff]
 
 /-- The group absolute value `|t|_*` on `J`. -/
-noncomputable def abs (t : J) : J := if h.one ≤ t then t else h.inv t
+@[expose, nolint defsWithUnderscore] noncomputable def abs (t : J) : J :=
+  if h.one ≤ t then t else h.inv t
 
 /-- The group distance `d_*(t, s) := |t * s^{*-1}|_*` on `J`. -/
-noncomputable def dist (t s : J) : J := h.abs (h.mul t (h.inv s))
+@[expose, nolint defsWithUnderscore] noncomputable def dist (t s : J) : J :=
+  h.abs (h.mul t (h.inv s))
 
 lemma one_le_abs (t : J) : h.one ≤ h.abs t := by
   unfold abs
@@ -477,10 +485,13 @@ structure GrowthGroup {J : Set ℝ} (h : GrowthRate J) where
   /-- The underlying element of `J`. -/
   val : J
 
+attribute [nolint defsWithUnderscore] GrowthGroup.val
+
 namespace GrowthGroup
 
 variable {J : Set ℝ} {h : GrowthRate J}
 
+@[nolint defsWithUnderscore]
 noncomputable instance : CommGroup (GrowthGroup h) where
   mul a b := ⟨h.mul a.val b.val⟩
   mul_assoc a b c := GrowthGroup.ext (h.mul_assoc a.val b.val c.val)
@@ -491,6 +502,7 @@ noncomputable instance : CommGroup (GrowthGroup h) where
   inv_mul_cancel a := GrowthGroup.ext (h.inv_mul_cancel a.val)
   mul_comm a b := GrowthGroup.ext (h.mul_comm a.val b.val)
 
+@[nolint defsWithUnderscore]
 noncomputable instance : LinearOrder (GrowthGroup h) :=
   LinearOrder.lift' GrowthGroup.val fun _ _ ↦ GrowthGroup.ext
 
@@ -499,6 +511,7 @@ instance : IsOrderedMonoid (GrowthGroup h) where
     change h.mul a.val c.val ≤ h.mul b.val c.val
     exact (h.mul_le_mul_right_iff c.val).mpr hab
 
+@[nolint defsWithUnderscore]
 instance : TopologicalSpace (GrowthGroup h) :=
   TopologicalSpace.induced GrowthGroup.val inferInstance
 

@@ -58,14 +58,14 @@ Formalizes the operational calculus foundations of Section 1 of
 * `main.tex` (Section 1, lines 56--126):
   - Eq. (1.1)--(1.3): `twoVarLaguerre`, `tricomiC0`, `tricomiC0_eq_besselJ_zero`,
     `hasSum_twoVarLaguerre_gen`.
-  - Eq. (1.4) (`\label{eig}`): `laguerreDeriv`, `laguerreDeriv_tricomiC0_mul`.
+  - Eq. (1.4): `laguerreDeriv`, `laguerreDeriv_tricomiC0_mul`.
   - Eq. (1.5): `laguerreDeriv_twoVarLaguerre`.
-  - Eq. (1.9), (1.13)--(1.14) (`\label{16b}`, `\label{sec}`): `laguerreMonomial`,
+  - Eq. (1.9), (1.13)--(1.14): `laguerreMonomial`,
     `iteratedLaguerreDeriv`, `iteratedLaguerreDeriv_eq_iteratedDeriv`,
     `iteratedLaguerreDeriv_laguerreMonomial`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Nat Topology Real ContDiff
@@ -76,12 +76,13 @@ namespace Papers.arxiv_2409_02928
 
 /-- The Laguerre (Laguerre--Bessel) derivative operator
 ${}_L\widehat{D}_x f(x) = -\frac{d}{dx}\bigl(x \frac{d}{dx} f(x)\bigr)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def laguerreDeriv (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   -deriv (fun y : ℝ ↦ y * deriv f y) x
 
 /-- Definitional unfolding of `laguerreDeriv`. -/
 lemma laguerreDeriv_def (f : ℝ → ℝ) (x : ℝ) :
-    laguerreDeriv f x = -deriv (fun y : ℝ ↦ y * deriv f y) x := rfl
+    laguerreDeriv f x = -deriv (fun y : ℝ ↦ y * deriv f y) x := by rfl
 
 /-- Expanded product-rule formula ${}_L\widehat{D}_x f(x) = -\bigl(x f''(x) + f'(x)\bigr)$ when
 $f'$ is differentiable at $x$. -/
@@ -130,12 +131,13 @@ theorem laguerreDeriv_add {f g : ℝ → ℝ} (hf : Differentiable ℝ f) (hg : 
   ring
 
 /-- The $m$-th iterate ${}_L\widehat{D}_x^m$ of the Laguerre derivative operator. -/
+@[nolint defsWithUnderscore]
 noncomputable def iteratedLaguerreDeriv (m : ℕ) (f : ℝ → ℝ) : ℝ → ℝ :=
   laguerreDeriv^[m] f
 
 /-- Zero iterate of `laguerreDeriv` is the identity. -/
 @[simp]
-theorem iteratedLaguerreDeriv_zero (f : ℝ → ℝ) : iteratedLaguerreDeriv 0 f = f := rfl
+theorem iteratedLaguerreDeriv_zero (f : ℝ → ℝ) : iteratedLaguerreDeriv 0 f = f := by rfl
 
 /-- Successor iterate of `laguerreDeriv`. -/
 @[simp]
@@ -147,12 +149,13 @@ theorem iteratedLaguerreDeriv_succ (m : ℕ) (f : ℝ → ℝ) :
 
 /-- The zeroth-order Tricomi function (Laguerre exponential function)
 $C_0(x) = \sum_{r=0}^\infty \frac{(-1)^r x^r}{(r!)^2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def tricomiC0 (x : ℝ) : ℝ :=
   ∑' r : ℕ, (-1 : ℝ) ^ r * x ^ r / ((r.factorial : ℝ) ^ 2)
 
 /-- Definitional unfolding of `tricomiC0`. -/
 lemma tricomiC0_def (x : ℝ) :
-    tricomiC0 x = ∑' r : ℕ, (-1 : ℝ) ^ r * x ^ r / ((r.factorial : ℝ) ^ 2) := rfl
+    tricomiC0 x = ∑' r : ℕ, (-1 : ℝ) ^ r * x ^ r / ((r.factorial : ℝ) ^ 2) := by rfl
 
 /-- Absolute summability of the power series defining `tricomiC0`. -/
 theorem summable_tricomiC0_term (x : ℝ) :
@@ -314,6 +317,7 @@ theorem laguerreDeriv_tricomiC0_mul (lam x : ℝ) :
 
 /-- Two-variable Laguerre polynomials
 $L_n(x, y) = n! \sum_{r=0}^n \frac{(-1)^r x^r y^{n-r}}{(r!)^2 (n-r)!}$ (eq. (1.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def twoVarLaguerre (n : ℕ) (x y : ℝ) : ℝ :=
   (n.factorial : ℝ) * ∑ r ∈ Finset.range (n + 1),
     (-1 : ℝ) ^ r * x ^ r * y ^ (n - r) / (((r.factorial : ℝ) ^ 2) * ((n - r).factorial : ℝ))
@@ -322,7 +326,7 @@ noncomputable def twoVarLaguerre (n : ℕ) (x y : ℝ) : ℝ :=
 lemma twoVarLaguerre_def (n : ℕ) (x y : ℝ) :
     twoVarLaguerre n x y = (n.factorial : ℝ) * ∑ r ∈ Finset.range (n + 1),
       (-1 : ℝ) ^ r * x ^ r * y ^ (n - r) /
-        (((r.factorial : ℝ) ^ 2) * ((n - r).factorial : ℝ)) := rfl
+        (((r.factorial : ℝ) ^ 2) * ((n - r).factorial : ℝ)) := by rfl
 
 /-- Zeroth two-variable Laguerre polynomial $L_0(x, y) = 1$. -/
 @[simp]
@@ -468,12 +472,13 @@ theorem laguerreDeriv_twoVarLaguerre (n : ℕ) (x y : ℝ) :
 /-! ### Monomiality Basis $l_n(x)$ and Iterated Operator Identity -/
 
 /-- Laguerre monomiality basis $l_n(x) = \frac{(-x)^n}{n!}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def laguerreMonomial (n : ℕ) (x : ℝ) : ℝ :=
   (-x) ^ n / (n.factorial : ℝ)
 
 /-- Definitional unfolding of `laguerreMonomial`. -/
 lemma laguerreMonomial_def (n : ℕ) (x : ℝ) :
-    laguerreMonomial n x = (-x) ^ n / (n.factorial : ℝ) := rfl
+    laguerreMonomial n x = (-x) ^ n / (n.factorial : ℝ) := by rfl
 
 /-- Zeroth monomiality basis element $l_0(x) = 1$. -/
 @[simp]

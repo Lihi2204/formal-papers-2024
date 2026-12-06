@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serhii Bardyla, Branislav Novotný, Jaroslav
-   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409,
+   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409v1,
    https://arxiv.org/abs/2408.07409, DOI: https://doi.org/10.1016/j.jmaa.2025.129472. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -57,15 +57,15 @@ compact subsets of a locally compact Hausdorff space `X` into a metric space `Y`
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.07409`), Section 3:
+- `main.tex` (`arXiv:2408.07409v1`), Section 3:
   - Lines 490--494: `IsLocallySuslin`, `IsLocallySecondCountable` (line 577).
-  - Theorem (`\label{thm:ccc}`, lines 499--521): `hasSuslinProperty_minimalUscoSpace_tfae`.
+  - Theorem 3.16 (lines 499--521): `hasSuslinProperty_minimalUscoSpace_tfae`.
   - Lines 523--528: `compactCofinality`, `infiniteTightness`, `infiniteCharacter`,
     `infiniteUniformWeight`.
-  - Proposition (`\label{tight}`, lines 537--547):
+  - Proposition 3.17 (lines 537--547):
     `tightness_eq_character_eq_uniformWeight_eq_compactCofinality`.
-  - Theorem (`\label{cor:metrizable}`, lines 559--575): `metrizableSpace_minimalUscoSpace_tfae`.
-  - Theorem (`\label{thm:loc2count}`, lines 579--595):
+  - Theorem 3.18 (lines 559--575): `metrizableSpace_minimalUscoSpace_tfae`.
+  - Theorem 3.19 (lines 579--595):
     `secondCountableTopology_minimalUscoSpace_tfae`.
 
 ## Formalization Notes
@@ -600,7 +600,7 @@ theorem hasSuslinProperty_minimalUscoSpace_tfae
 
 end Cellularity
 
-/-! ### Infinite-floored cardinal invariants and `\label{tight}` -/
+/-! ### Infinite-floored cardinal invariants and Proposition 3.17 -/
 
 section CardinalInvariants
 
@@ -970,5 +970,8 @@ theorem secondCountableTopology_minimalUscoSpace_tfae
   tfae_finish
 
 end MetrizabilityAndSecondCountability
+
+attribute [nolint defsWithUnderscore] IsLocallySuslin IsLocallySecondCountable compactCofinality
+  infiniteTightness infiniteCharacter infiniteUniformWeight
 
 end Papers.arxiv_2408_07409

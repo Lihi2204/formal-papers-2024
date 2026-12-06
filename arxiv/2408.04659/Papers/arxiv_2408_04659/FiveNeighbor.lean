@@ -13,16 +13,21 @@ module
 
 
 public import PaperLib.Analysis.ODE.GlobalRay
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Normed.Group.AddCircle
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -32,8 +37,8 @@ This module formalizes under standard Lean axioms the five-neighbor shell-model 
 symmetry groups, initial-boundary value problems, and two-boundary renormalization group (RG)
 operator for the Gledzer shell model (real shell variables, closed-invariant-curve RG attractor
 regime) and the Sabra shell model (complex shell variables, Fibonacci phase symmetry, and chaotic
-RG regime) from Sections 6, 7, and Appendix A of Mailybaev, *RG approach to the inviscid limit for
-shell models of turbulence* (`arXiv:2408.04659v2`).
+RG regime) from Sections 6, 7, and the Appendix (Sections 9.1--9.2) of Mailybaev, *RG approach to
+the inviscid limit for shell models of turbulence* (`arXiv:2408.04659v2`).
 
 ## Main declarations
 
@@ -48,8 +53,8 @@ shell models of turbulence* (`arXiv:2408.04659v2`).
   `IsViscousGledzerSolution`, `IsIdealSabraSolution`, `IsViscousSabraSolution`, space/time scaling
   theorems, Fibonacci phase-invariance theorems, and broken viscous time-scaling witnesses
   (`viscousGledzer_not_timeScaleInvariant`, `viscousSabra_not_timeScaleInvariant`).
-- **Two-boundary flow maps, RG operator, and closed invariant curve**: `TwoBoundaryFlowMap`,
-  `IsTwoBoundaryTimeScaleInvariant`, `IsPhaseInvariantFlowMap`,
+- **Two-boundary flow maps, RG operator, and closed invariant curve**: `HasFiniteTwoBoundaryEnergy`,
+  `TwoBoundaryFlowMap`, `IsTwoBoundaryTimeScaleInvariant`, `IsPhaseInvariantFlowMap`,
   `IsTwoBoundaryNLevelRegularization`, `IsTwoBoundaryRgShell1Sol`, `IsTwoBoundaryRenormalizable`,
   `twoBoundaryRgOp`, `IsTwoBoundaryRgOrbit`, `IsTwoBoundaryCanonicalRegularization`,
   `twoBoundaryRgIter`, `twoBoundaryAttractorFamily_isIdealGledzerSolution`,
@@ -57,19 +62,22 @@ shell models of turbulence* (`arXiv:2408.04659v2`).
 
 ## Source correspondence
 
-- Section 6: `\label{eqSM_2G}`,
-  `\label{eq2_FMeN}`--`\label{eq2_FMfG}` (noting that $f(b_1, b_0, u_1, u_2, u_3)$ in
-  `\label{eq2_FMeN}` is a minor subscript slip for $f(b_{-1}, b_0, u_1, u_2, u_3)$ matching
-  $b = (b_{-1}, b_0)$ in `\label{eq1_BCG}`), and closed invariant curve `\label{eqVQP1}`.
-- Section 7 and Appendix `\label{subsec_A1}`--`\label{subsec_A2}`:
-  `\label{eqSM_2}`, `\label{eqSM_5}`.
+- Section 6: Eq. (6.1) (`IsIdealGledzerSolution`), Eqs. (6.2)--(6.5) (`TwoBoundaryFlowMap`,
+  `twoBoundaryRgOp`, `twoBoundaryRgShell1`), and closed invariant curve Eqs. (6.6)--(6.7)
+  (`gledzerClosedCurve_isIdealGledzerSolution`); note that $f(b_1, b_0, u_1, u_2, u_3)$ in
+  Eq. (6.4) is a minor subscript slip for $f(b_{-1}, b_0, u_1, u_2, u_3)$ matching $b = (b_{-1},
+  b_0)$ in Eq. (6.2).
+- Section 7 and Appendix (Sections 9.1--9.2): Eqs. (7.1)--(7.6) (`IsIdealSabraSolution`,
+  `IsViscousSabraSolution`, Fibonacci phase invariance) and Sections 9.1--9.2 (canonical
+  regularizations and RG asymptotics).
 
 ## Formalization Notes
 
-None.
+`HasFiniteTwoBoundaryEnergy` enforces $\ell^2$ initial sequences and `ContDiffOn ℝ 1 · (Ici 0)`
+enforces $C^1$ boundary pairs matching Sections 6 and 9.1.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Real Set Topology
 
@@ -79,14 +87,14 @@ namespace Papers.arxiv_2408_04659
 
 /-- Second-lower-neighbor shell value $u_{n-2}$ at 0-based index $k = n - 1$, using boundary
 values $b_{-1}$ at $k = 0$ and $b_0$ at $k = 1$. -/
-def twoBoundaryPrev2 {𝕂 : Type*} (b_m1 b_0 : 𝕂) (u : ℕ → 𝕂) : ℕ → 𝕂
+@[expose] def twoBoundaryPrev2 {𝕂 : Type*} (b_m1 b_0 : 𝕂) (u : ℕ → 𝕂) : ℕ → 𝕂
   | 0 => b_m1
   | 1 => b_0
   | k + 2 => u k
 
 /-- First-lower-neighbor shell value $u_{n-1}$ at 0-based index $k = n - 1$, using boundary
 value $b_0$ at $k = 0$. -/
-def twoBoundaryPrev1 {𝕂 : Type*} (b_0 : 𝕂) (u : ℕ → 𝕂) : ℕ → 𝕂
+@[expose] def twoBoundaryPrev1 {𝕂 : Type*} (b_0 : 𝕂) (u : ℕ → 𝕂) : ℕ → 𝕂
   | 0 => b_0
   | k + 1 => u k
 
@@ -107,7 +115,7 @@ def twoBoundaryPrev1 {𝕂 : Type*} (b_0 : 𝕂) (u : ℕ → 𝕂) : ℕ → �
 
 /-- Extended integer-indexed shell profile $n \mapsto u_n$ combining boundary values
 $(b_{-1}, b_0)$ at $n = -1, 0$ with active shells $u_n = u(n - 1)$ for $n \ge 1$. -/
-def twoBoundaryShell {𝕂 : Type*} [Zero 𝕂] (b_m1 b_0 : 𝕂) (u : ℕ → 𝕂) (n : ℤ) : 𝕂 :=
+@[expose] def twoBoundaryShell {𝕂 : Type*} [Zero 𝕂] (b_m1 b_0 : 𝕂) (u : ℕ → 𝕂) (n : ℤ) : 𝕂 :=
   if n = -1 then b_m1 else if n = 0 then b_0 else if 1 ≤ n then u (Int.toNat (n - 1)) else 0
 
 theorem twoBoundaryShell_def {𝕂 : Type*} [Zero 𝕂] (b_m1 b_0 : 𝕂) (u : ℕ → 𝕂) (n : ℤ) :
@@ -149,7 +157,7 @@ theorem twoBoundaryShell_sub_one {𝕂 : Type*} [Zero 𝕂] (b_m1 b_0 : 𝕂)
   simp
 
 /-- Dyadic shell wavenumber $k_n = 2^n = 2^{k+1}$ for 0-based shell index $k = n - 1$. -/
-noncomputable def twoBoundaryWavenumber (k : ℕ) : ℝ := (2 : ℝ) ^ (k + 1)
+@[expose] noncomputable def twoBoundaryWavenumber (k : ℕ) : ℝ := (2 : ℝ) ^ (k + 1)
 
 theorem twoBoundaryWavenumber_def (k : ℕ) : twoBoundaryWavenumber k = (2 : ℝ) ^ (k + 1) := rfl
 
@@ -161,12 +169,12 @@ theorem twoBoundaryWavenumber_def (k : ℕ) : twoBoundaryWavenumber k = (2 : ℝ
   simp [twoBoundaryWavenumber, pow_succ']
 
 /-- Upward shell-scaling operator $(S^+ a)_k = \lambda \cdot a_{k+1}$. -/
-def twoBoundaryScaleUp {𝕂 : Type*} [SMul ℝ 𝕂] (lam : ℝ) (a : ℕ → 𝕂) (k : ℕ) : 𝕂 :=
+@[expose] def twoBoundaryScaleUp {𝕂 : Type*} [SMul ℝ 𝕂] (lam : ℝ) (a : ℕ → 𝕂) (k : ℕ) : 𝕂 :=
   lam • a (k + 1)
 
 /-- Downward shell-scaling operator $S^- a = (0, a_0 / \lambda, a_1 / \lambda, \ldots)$. -/
-noncomputable def twoBoundaryScaleDown {𝕂 : Type*} [Zero 𝕂] [SMul ℝ 𝕂] (lam : ℝ) (a : ℕ → 𝕂) :
-    ℕ → 𝕂
+@[expose] noncomputable def twoBoundaryScaleDown {𝕂 : Type*} [Zero 𝕂] [SMul ℝ 𝕂] (lam : ℝ)
+    (a : ℕ → 𝕂) : ℕ → 𝕂
   | 0 => 0
   | k + 1 => (1 / lam) • a k
 
@@ -191,7 +199,7 @@ theorem twoBoundaryPrev1_scaleUp {𝕂 : Type*} [SMul ℝ 𝕂] (lam : ℝ) (b_0
   rcases k with _ | k <;> rfl
 
 /-- Time-shifted two-component boundary pair $b'(s) = b(t + s)$. -/
-def twoBoundaryShift {𝕂 : Type*} (t : ℝ) (b : ℝ → 𝕂 × 𝕂) (s : ℝ) : 𝕂 × 𝕂 := b (t + s)
+@[expose] def twoBoundaryShift {𝕂 : Type*} (t : ℝ) (b : ℝ → 𝕂 × 𝕂) (s : ℝ) : 𝕂 × 𝕂 := b (t + s)
 
 @[simp, grind =] theorem twoBoundaryShift_apply {𝕂 : Type*} (t : ℝ) (b : ℝ → 𝕂 × 𝕂) (s : ℝ) :
     twoBoundaryShift t b s = b (t + s) := rfl
@@ -204,7 +212,8 @@ theorem twoBoundaryShift_add {𝕂 : Type*} (t₁ t₂ : ℝ) (b : ℝ → 𝕂 
   ext s <;> simp [twoBoundaryShift, add_assoc]
 
 /-- Time-scaled two-component boundary pair $\tilde{b}(t) = \alpha \cdot b(\alpha t)$. -/
-def twoBoundaryTimeScale {𝕂 : Type*} [SMul ℝ 𝕂] (α : ℝ) (b : ℝ → 𝕂 × 𝕂) (t : ℝ) : 𝕂 × 𝕂 :=
+@[expose] def twoBoundaryTimeScale {𝕂 : Type*} [SMul ℝ 𝕂] (α : ℝ) (b : ℝ → 𝕂 × 𝕂) (t : ℝ) :
+    𝕂 × 𝕂 :=
   (α • (b (α * t)).1, α • (b (α * t)).2)
 
 @[simp, grind =] theorem twoBoundaryTimeScale_apply {𝕂 : Type*} [SMul ℝ 𝕂] (α : ℝ)
@@ -212,8 +221,8 @@ def twoBoundaryTimeScale {𝕂 : Type*} [SMul ℝ 𝕂] (α : ℝ) (b : ℝ → 
     twoBoundaryTimeScale α b t = (α • (b (α * t)).1, α • (b (α * t)).2) := rfl
 
 /-- Space-scaled two-component boundary pair $\tilde{b}(t) = (\lambda b_0(t), \lambda u_1(t))$. -/
-def twoBoundarySpaceScale {𝕂 : Type*} [SMul ℝ 𝕂] (lam : ℝ) (b : ℝ → 𝕂 × 𝕂) (u₁ : ℝ → 𝕂)
-    (t : ℝ) : 𝕂 × 𝕂 :=
+@[expose] def twoBoundarySpaceScale {𝕂 : Type*} [SMul ℝ 𝕂] (lam : ℝ) (b : ℝ → 𝕂 × 𝕂)
+    (u₁ : ℝ → 𝕂) (t : ℝ) : 𝕂 × 𝕂 :=
   (lam • (b t).2, lam • u₁ t)
 
 @[simp, grind =] theorem twoBoundarySpaceScale_apply {𝕂 : Type*} [SMul ℝ 𝕂] (lam : ℝ)
@@ -224,7 +233,7 @@ def twoBoundarySpaceScale {𝕂 : Type*} [SMul ℝ 𝕂] (lam : ℝ) (b : ℝ �
 $f(u_{n-2}, u_{n-1}, u_n, u_{n+1}, u_{n+2}) =
 \frac{9}{40} u_{n-1} u_{n-2} + \frac{11}{20} u_{n+1} u_{n-1} - 2 u_{n+2} u_{n+1} +
 2 u_{n+1}^2 - u_n u_{n-1}$ at $\lambda = 2$. -/
-noncomputable def gledzerCoupling (u_m2 u_m1 u_0 u_p1 u_p2 : ℝ) : ℝ :=
+@[expose] noncomputable def gledzerCoupling (u_m2 u_m1 u_0 u_p1 u_p2 : ℝ) : ℝ :=
   (9 / 40 : ℝ) * u_m1 * u_m2 + (11 / 20 : ℝ) * u_p1 * u_m1 -
     2 * u_p2 * u_p1 + 2 * u_p1 ^ 2 - u_0 * u_m1
 
@@ -285,7 +294,7 @@ theorem gledzerCoupling_energy_sum_zero_boundary (M : ℕ) (u : ℕ → ℝ)
 $f(u_{n-2}, u_{n-1}, u_n, u_{n+1}, u_{n+2}) =
 i \left(\frac{1}{4} u_{n-1} u_{n-2} - \frac{1}{2} u_{n+1} u_{n-1}^* + 2 u_{n+2} u_{n+1}^*\right)$
 at $\lambda = 2$. -/
-noncomputable def sabraCoupling : ℂ → ℂ → ℂ → ℂ → ℂ → ℂ
+@[expose] noncomputable def sabraCoupling : ℂ → ℂ → ℂ → ℂ → ℂ → ℂ
   | u_m2, u_m1, _, u_p1, u_p2 =>
       Complex.I * (u_m1 * u_m2 / 4 - u_p1 * starRingEnd ℂ u_m1 / 2 +
         2 * u_p2 * starRingEnd ℂ u_p1)
@@ -437,7 +446,7 @@ theorem sabraCoupling_energy_sum_zero_boundary (M : ℕ) (u : ℕ → ℂ)
 
 /-- A sequence $F : \mathbb{Z} \to \mathbb{R}$ is a **Fibonacci phase sequence** if
 $F_n = F_{n-1} + F_{n-2}$ for all integers $n \ge 1$. -/
-def IsFibonacciPhaseSeq (F : ℤ → ℝ) : Prop :=
+@[expose] def IsFibonacciPhaseSeq (F : ℤ → ℝ) : Prop :=
   ∀ n : ℤ, 1 ≤ n → F n = F (n - 1) + F (n - 2)
 
 theorem isFibonacciPhaseSeq_def (F : ℤ → ℝ) :
@@ -454,15 +463,16 @@ theorem IsFibonacciPhaseSeq.shift {F : ℤ → ℝ} (hF : IsFibonacciPhaseSeq F)
   rwa [show n + 1 - 1 = n - 1 + 1 by omega, show n + 1 - 2 = n - 2 + 1 by omega] at h
 
 /-- Fibonacci phase transformation $\tilde{a}_k = e^{i F_{k+1}} a_k$ on shell states. -/
-noncomputable def phaseTransformInit (F : ℤ → ℝ) (a : ℕ → ℂ) (k : ℕ) : ℂ :=
+@[expose] noncomputable def phaseTransformInit (F : ℤ → ℝ) (a : ℕ → ℂ) (k : ℕ) : ℂ :=
   Complex.exp (Complex.I * F ((k : ℤ) + 1)) * a k
 
 /-- Fibonacci phase transformation $\tilde{b}(t) = (e^{i F_{-1}} b_{-1}(t), e^{i F_0} b_0(t))$. -/
-noncomputable def phaseTransformBoundary (F : ℤ → ℝ) (b : ℝ → ℂ × ℂ) (t : ℝ) : ℂ × ℂ :=
+@[expose] noncomputable def phaseTransformBoundary (F : ℤ → ℝ) (b : ℝ → ℂ × ℂ) (t : ℝ) :
+    ℂ × ℂ :=
   (Complex.exp (Complex.I * F (-1)) * (b t).1, Complex.exp (Complex.I * F 0) * (b t).2)
 
 /-- Fibonacci phase transformation $\tilde{u}_k(t) = e^{i F_{k+1}} u_k(t)$ on trajectories. -/
-noncomputable def phaseTransformTraj (F : ℤ → ℝ) (u : ℝ → ℕ → ℂ) (t : ℝ) (k : ℕ) : ℂ :=
+@[expose] noncomputable def phaseTransformTraj (F : ℤ → ℝ) (u : ℝ → ℕ → ℂ) (t : ℝ) (k : ℕ) : ℂ :=
   phaseTransformInit F (u t) k
 
 @[simp, grind =] theorem phaseTransformInit_apply (F : ℤ → ℝ) (a : ℕ → ℂ) (k : ℕ) :
@@ -492,7 +502,7 @@ theorem twoBoundaryPrev1_phaseTransform (F : ℤ → ℝ) (b_0 : ℂ) (u : ℕ �
   · rw [show ((k + 1 : ℕ) : ℤ) + 1 - 1 = (k : ℤ) + 1 by omega]; rfl
 
 /-- Solution predicate on $[0, \infty)$ for the ideal Gledzer five-neighbor IBVP. -/
-def IsIdealGledzerSolution (a : ℕ → ℝ) (b : ℝ → ℝ × ℝ) (u : ℝ → ℕ → ℝ) : Prop :=
+@[expose] def IsIdealGledzerSolution (a : ℕ → ℝ) (b : ℝ → ℝ × ℝ) (u : ℝ → ℕ → ℝ) : Prop :=
   (∀ k : ℕ, ContinuousOn (fun t ↦ u t k) (Ici 0)) ∧ u 0 = a ∧
     ∀ (k : ℕ), ∀ t ∈ Ici (0 : ℝ),
       HasDerivWithinAt (fun τ ↦ u τ k)
@@ -500,7 +510,8 @@ def IsIdealGledzerSolution (a : ℕ → ℝ) (b : ℝ → ℝ × ℝ) (u : ℝ �
           (twoBoundaryPrev1 (b t).2 (u t) k) (u t k) (u t (k + 1)) (u t (k + 2))) (Ici 0) t
 
 /-- Solution predicate on $[0, \infty)$ for the viscous Gledzer five-neighbor IBVP. -/
-def IsViscousGledzerSolution (ν : ℝ) (a : ℕ → ℝ) (b : ℝ → ℝ × ℝ) (u : ℝ → ℕ → ℝ) : Prop :=
+@[expose] def IsViscousGledzerSolution (ν : ℝ) (a : ℕ → ℝ) (b : ℝ → ℝ × ℝ)
+    (u : ℝ → ℕ → ℝ) : Prop :=
   (∀ k : ℕ, ContinuousOn (fun t ↦ u t k) (Ici 0)) ∧ u 0 = a ∧
     ∀ (k : ℕ), ∀ t ∈ Ici (0 : ℝ),
       HasDerivWithinAt (fun τ ↦ u τ k)
@@ -509,7 +520,7 @@ def IsViscousGledzerSolution (ν : ℝ) (a : ℕ → ℝ) (b : ℝ → ℝ × �
           ν * ((2 : ℝ) ^ (k + 1)) ^ 2 * u t k) (Ici 0) t
 
 /-- Solution predicate on $[0, \infty)$ for the ideal Sabra five-neighbor IBVP. -/
-def IsIdealSabraSolution (a : ℕ → ℂ) (b : ℝ → ℂ × ℂ) (u : ℝ → ℕ → ℂ) : Prop :=
+@[expose] def IsIdealSabraSolution (a : ℕ → ℂ) (b : ℝ → ℂ × ℂ) (u : ℝ → ℕ → ℂ) : Prop :=
   (∀ k : ℕ, ContinuousOn (fun t ↦ u t k) (Ici 0)) ∧ u 0 = a ∧
     ∀ (k : ℕ), ∀ t ∈ Ici (0 : ℝ),
       HasDerivWithinAt (fun τ ↦ u τ k)
@@ -517,7 +528,8 @@ def IsIdealSabraSolution (a : ℕ → ℂ) (b : ℝ → ℂ × ℂ) (u : ℝ →
           (twoBoundaryPrev1 (b t).2 (u t) k) (u t k) (u t (k + 1)) (u t (k + 2))) (Ici 0) t
 
 /-- Solution predicate on $[0, \infty)$ for the viscous Sabra five-neighbor IBVP. -/
-def IsViscousSabraSolution (ν : ℝ) (a : ℕ → ℂ) (b : ℝ → ℂ × ℂ) (u : ℝ → ℕ → ℂ) : Prop :=
+@[expose] def IsViscousSabraSolution (ν : ℝ) (a : ℕ → ℂ) (b : ℝ → ℂ × ℂ)
+    (u : ℝ → ℕ → ℂ) : Prop :=
   (∀ k : ℕ, ContinuousOn (fun t ↦ u t k) (Ici 0)) ∧ u 0 = a ∧
     ∀ (k : ℕ), ∀ t ∈ Ici (0 : ℝ),
       HasDerivWithinAt (fun τ ↦ u τ k)
@@ -737,27 +749,143 @@ theorem viscousSabra_not_timeScaleInvariant {ν α : ℝ} (hν : 0 < ν) (hα : 
 
 /-! ## 3. Five-Neighbor Two-Boundary Flow Maps, RG Operator, and Closed Invariant Curve -/
 
-/-- A **two-boundary shell flow map** $\Phi = \{\Phi_t\}_{t \ge 0}$ over $\mathbb{K}$ mapping an
-initial state $a : \mathbb{N} \to \mathbb{K}$ and boundary pair $b = (b_{-1}, b_0)$ to
-$\Phi_t(a, b)$, satisfying `init`, `causal`, and `semigroup` on $[0, \infty)$ with identity
-normalization for $t < 0$ or discontinuous $b$. -/
+/-- Finite shell kinetic energy condition $\sum_{n \ge 1} \|a_n\|^2 < \infty$ (`a ∈ ℓ²`). -/
+@[expose] def HasFiniteTwoBoundaryEnergy {𝕂 : Type*} [NormedAddCommGroup 𝕂] (a : ℕ → 𝕂) : Prop :=
+  Summable fun k : ℕ ↦ ‖a k‖ ^ 2
+
+theorem hasFiniteTwoBoundaryEnergy_iff {𝕂 : Type*} [NormedAddCommGroup 𝕂] (a : ℕ → 𝕂) :
+    HasFiniteTwoBoundaryEnergy a ↔ Summable fun k : ℕ ↦ ‖a k‖ ^ 2 := Iff.rfl
+
+theorem HasFiniteTwoBoundaryEnergy.smul {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
+    {a : ℕ → 𝕂} (ha : HasFiniteTwoBoundaryEnergy a) (c : ℝ) :
+    HasFiniteTwoBoundaryEnergy (c • a) := by
+  simpa only [HasFiniteTwoBoundaryEnergy, Pi.smul_apply, norm_smul, Real.norm_eq_abs, mul_pow]
+    using ha.mul_left (|c| ^ 2)
+
+theorem HasFiniteTwoBoundaryEnergy.scaleUp {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
+    {a : ℕ → 𝕂} (ha : HasFiniteTwoBoundaryEnergy a) (lam : ℝ) :
+    HasFiniteTwoBoundaryEnergy (twoBoundaryScaleUp lam a) := by
+  have hshift : Summable (fun k : ℕ ↦ ‖a (k + 1)‖ ^ 2) := (summable_nat_add_iff 1).mpr ha
+  simpa only [HasFiniteTwoBoundaryEnergy, twoBoundaryScaleUp_apply, norm_smul, Real.norm_eq_abs,
+    mul_pow] using hshift.mul_left (|lam| ^ 2)
+
+theorem HasFiniteTwoBoundaryEnergy.phaseTransformInit {F : ℤ → ℝ} {a : ℕ → ℂ}
+    (ha : HasFiniteTwoBoundaryEnergy a) :
+    HasFiniteTwoBoundaryEnergy (phaseTransformInit F a) := by
+  simpa [HasFiniteTwoBoundaryEnergy, phaseTransformInit_apply, mul_comm Complex.I] using ha
+
+theorem contDiffOn_twoBoundaryShift {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
+    {t : ℝ} (ht : 0 ≤ t) {b : ℝ → 𝕂 × 𝕂} (hb : ContDiffOn ℝ 1 b (Ici 0)) :
+    ContDiffOn ℝ 1 (twoBoundaryShift t b) (Ici 0) :=
+  hb.comp (contDiff_const.add contDiff_id).contDiffOn (fun _ hs ↦ add_nonneg ht hs)
+
+theorem contDiffOn_twoBoundaryTimeScale {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
+    {α : ℝ} (hα : 0 ≤ α) {b : ℝ → 𝕂 × 𝕂} (hb : ContDiffOn ℝ 1 b (Ici 0)) :
+    ContDiffOn ℝ 1 (twoBoundaryTimeScale α b) (Ici 0) := by
+  have hcb : ContDiffOn ℝ 1 (fun τ ↦ b (α * τ)) (Ici 0) :=
+    hb.comp (contDiff_const.mul contDiff_id).contDiffOn (fun _ hs ↦ mul_nonneg hα hs)
+  exact ((contDiff_fst.comp_contDiffOn hcb).const_smul α).prodMk
+    ((contDiff_snd.comp_contDiffOn hcb).const_smul α)
+
+theorem continuousOn_twoBoundarySpaceScale {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
+    {b : ℝ → 𝕂 × 𝕂} {u₁ : ℝ → 𝕂} (hb : ContinuousOn b (Ici 0)) (hu₁ : ContinuousOn u₁ (Ici 0)) :
+    ContinuousOn (twoBoundarySpaceScale 2 b u₁) (Ici 0) :=
+  (continuousOn_const.smul (continuous_snd.comp_continuousOn hb)).prodMk
+    (continuousOn_const.smul hu₁)
+
+theorem contDiffOn_twoBoundarySpaceScale {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
+    {b : ℝ → 𝕂 × 𝕂} {u₁ : ℝ → 𝕂} (hb : ContDiffOn ℝ 1 b (Ici 0))
+    (hu₁ : ContDiffOn ℝ 1 u₁ (Ici 0)) :
+    ContDiffOn ℝ 1 (twoBoundarySpaceScale 2 b u₁) (Ici 0) :=
+  ((contDiff_snd.comp_contDiffOn hb).const_smul (2 : ℝ)).prodMk (hu₁.const_smul (2 : ℝ))
+
+theorem contDiffOn_phaseTransformBoundary {F : ℤ → ℝ} {b : ℝ → ℂ × ℂ}
+    (hb : ContDiffOn ℝ 1 b (Ici 0)) :
+    ContDiffOn ℝ 1 (phaseTransformBoundary F b) (Ici 0) :=
+  (contDiffOn_const.mul (contDiff_fst.comp_contDiffOn hb)).prodMk
+    (contDiffOn_const.mul (contDiff_snd.comp_contDiffOn hb))
+
+theorem contDiffOn_one_of_hasDerivWithinAt_vec {𝕂 : Type*} [NormedAddCommGroup 𝕂]
+    [NormedSpace ℝ 𝕂] {f df : ℝ → 𝕂}
+    (hf : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt f (df t) (Ici 0) t)
+    (hdf : ContinuousOn df (Ici 0)) : ContDiffOn ℝ 1 f (Ici 0) :=
+  (contDiffOn_one_iff_derivWithin (uniqueDiffOn_Ici 0)).mpr
+    ⟨fun t ht ↦ (hf t ht).differentiableWithinAt,
+      hdf.congr (fun t ht ↦ (hf t ht).derivWithin (uniqueDiffOn_Ici 0 t ht))⟩
+
+private lemma Icc_mem_nhdsWithin_Ici_of_lt {T t : ℝ} (ht : t < T) : Icc 0 T ∈ 𝓝[Ici 0] t :=
+  mem_of_superset (inter_mem_nhdsWithin (Ici 0) (Iio_mem_nhds ht)) (fun _ hs ↦ ⟨hs.1, hs.2.le⟩)
+private lemma Ici_mem_nhdsWithin_Ici_of_gt {T t : ℝ} (ht : T < t) : Ici T ∈ 𝓝[Ici 0] t :=
+  mem_of_superset (inter_mem_nhdsWithin (Ici 0) (Ioi_mem_nhds ht)) (fun _ hs ↦ hs.2.le)
+private lemma Icc_union_Ici_eq_Ici {T : ℝ} (hT : 0 ≤ T) : Icc 0 T ∪ Ici T = Ici 0 := by
+  ext s; simp only [mem_union, mem_Icc, mem_Ici]
+  exact ⟨fun h ↦ h.elim And.left (hT.trans ·), fun hs ↦ (le_total s T).imp (fun hle ↦ ⟨hs, hle⟩) id⟩
+
+private lemma continuousOn_ite_le {𝕂 : Type*} [NormedAddCommGroup 𝕂]
+    {f g : ℝ → 𝕂} {T : ℝ} (hT : 0 ≤ T) (hf : ContinuousOn f (Icc 0 T))
+    (hg : ContinuousOn g (Ici T)) (heq : f T = g T) :
+    ContinuousOn (fun t ↦ if t ≤ T then f t else g t) (Ici 0) := by
+  let v : ℝ → 𝕂 := fun t ↦ if t ≤ T then f t else g t
+  have hvl : EqOn v f (Icc 0 T) := fun τ hτ ↦ ite_eq_left hτ.2
+  have hvr : EqOn v g (Ici T) := fun τ hτ ↦ hτ.eq_or_lt.elim
+    (fun h ↦ by dsimp only [v]; rw [← h, ite_eq_left le_rfl, heq])
+    (fun h ↦ ite_eq_right (not_le.mpr h))
+  intro t ht; rcases lt_trichotomy t T with hlt | rfl | hgt
+  · exact ((hf t ⟨ht, hlt.le⟩).congr hvl (hvl ⟨ht, hlt.le⟩)).mono_of_mem_nhdsWithin
+      (Icc_mem_nhdsWithin_Ici_of_lt hlt)
+  · rw [← Icc_union_Ici_eq_Ici hT]
+    exact continuousWithinAt_union.mpr ⟨(hf t ⟨hT, le_rfl⟩).congr hvl (hvl ⟨hT, le_rfl⟩),
+      (hg t le_rfl).congr hvr (hvr le_rfl)⟩
+  · exact ((hg t hgt.le).congr hvr (hvr hgt.le)).mono_of_mem_nhdsWithin
+      (Ici_mem_nhdsWithin_Ici_of_gt hgt)
+
+private lemma hasDerivWithinAt_ite_le {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
+    {f g k : ℝ → 𝕂} {T : ℝ} (hT : 0 ≤ T) (heq : f T = g T)
+    (hf : ∀ τ ∈ Icc 0 T, HasDerivWithinAt f (k τ) (Icc 0 T) τ)
+    (hg : ∀ τ ∈ Ici T, HasDerivWithinAt g (k τ) (Ici T) τ) :
+    ∀ t ∈ Ici 0, HasDerivWithinAt (fun τ ↦ if τ ≤ T then f τ else g τ) (k t) (Ici 0) t := by
+  let v : ℝ → 𝕂 := fun t ↦ if t ≤ T then f t else g t
+  have hvl : EqOn v f (Icc 0 T) := fun τ hτ ↦ ite_eq_left hτ.2
+  have hvr : EqOn v g (Ici T) := fun τ hτ ↦ hτ.eq_or_lt.elim
+    (fun h ↦ by dsimp only [v]; rw [← h, ite_eq_left le_rfl, heq])
+    (fun h ↦ ite_eq_right (not_le.mpr h))
+  intro t ht; rcases lt_trichotomy t T with hlt | rfl | hgt
+  · exact ((hf t ⟨ht, hlt.le⟩).congr hvl (hvl ⟨ht, hlt.le⟩)).mono_of_mem_nhdsWithin
+      (Icc_mem_nhdsWithin_Ici_of_lt hlt)
+  · rw [← Icc_union_Ici_eq_Ici hT]
+    exact ((hf t ⟨hT, le_rfl⟩).congr hvl (hvl ⟨hT, le_rfl⟩)).union
+      ((hg t le_rfl).congr hvr (hvr le_rfl))
+  · exact ((hg t hgt.le).congr hvr (hvr hgt.le)).mono_of_mem_nhdsWithin
+      (Ici_mem_nhdsWithin_Ici_of_gt hgt)
+
+/-- A **two-boundary shell flow map** $\Phi = \{\Phi_t\}_{t \ge 0}$ over $\mathbb{K}$ mapping a
+finite-energy initial state $a \in \ell^2(\mathbb{N}, \mathbb{K})$ and a $C^1$ boundary pair
+$b = (b_{-1}, b_0)$ on $[0, \infty)$ to $\Phi_t(a, b) \in \ell^2$, canonically normalized to `a`
+outside $t \ge 0$ or outside the energy/$C^1$ domain. -/
 structure TwoBoundaryFlowMap (𝕂 : Type*) [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂] where
   /-- Evolution map $(t, a, b) \mapsto \Phi_t(a, b)$. -/
   flow : ℝ → (ℕ → 𝕂) → (ℝ → 𝕂 × 𝕂) → (ℕ → 𝕂)
   /-- Initial condition $\Phi_0(a, b) = a$. -/
   init : ∀ (a : ℕ → 𝕂) (b : ℝ → 𝕂 × 𝕂), flow 0 a b = a
+  /-- Energy finiteness: $\Phi_t(a, b) \in \ell^2$ for $t \ge 0$, $a \in \ell^2$, $b \in C^1$. -/
+  energy : ∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ ⦃a : ℕ → 𝕂⦄, HasFiniteTwoBoundaryEnergy a →
+    ∀ ⦃b : ℝ → 𝕂 × 𝕂⦄, ContDiffOn ℝ 1 b (Ici 0) → HasFiniteTwoBoundaryEnergy (flow t a b)
   /-- Causality on $[0, t]$. -/
-  causal : ∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ (a : ℕ → 𝕂) ⦃b₁ b₂ : ℝ → 𝕂 × 𝕂⦄,
-    ContinuousOn b₁ (Ici 0) → ContinuousOn b₂ (Ici 0) →
+  causal : ∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ ⦃a : ℕ → 𝕂⦄, HasFiniteTwoBoundaryEnergy a →
+    ∀ ⦃b₁ b₂ : ℝ → 𝕂 × 𝕂⦄, ContDiffOn ℝ 1 b₁ (Ici 0) → ContDiffOn ℝ 1 b₂ (Ici 0) →
     EqOn b₁ b₂ (Icc 0 t) → flow t a b₁ = flow t a b₂
   /-- Non-autonomous semigroup law $\Phi_{t+s}(a, b) = \Phi_s(\Phi_t(a, b), b(t + \cdot))$. -/
-  semigroup : ∀ ⦃t s : ℝ⦄, 0 ≤ t → 0 ≤ s → ∀ (a : ℕ → 𝕂) ⦃b : ℝ → 𝕂 × 𝕂⦄,
-    ContinuousOn b (Ici 0) → flow (t + s) a b = flow s (flow t a b) (twoBoundaryShift t b)
+  semigroup : ∀ ⦃t s : ℝ⦄, 0 ≤ t → 0 ≤ s → ∀ ⦃a : ℕ → 𝕂⦄, HasFiniteTwoBoundaryEnergy a →
+    ∀ ⦃b : ℝ → 𝕂 × 𝕂⦄, ContDiffOn ℝ 1 b (Ici 0) →
+    flow (t + s) a b = flow s (flow t a b) (twoBoundaryShift t b)
   /-- Canonical normalization for $t < 0$. -/
   flow_of_neg : ∀ ⦃t : ℝ⦄, t < 0 → ∀ (a : ℕ → 𝕂) (b : ℝ → 𝕂 × 𝕂), flow t a b = a
-  /-- Canonical normalization when $b$ is not continuous on $[0, \infty)$. -/
-  flow_of_not_continuousOn : ∀ (t : ℝ) (a : ℕ → 𝕂) ⦃b : ℝ → 𝕂 × 𝕂⦄,
-    ¬ ContinuousOn b (Ici 0) → flow t a b = a
+  /-- Canonical normalization when $a$ does not have finite shell energy. -/
+  flow_of_not_energy : ∀ (t : ℝ) ⦃a : ℕ → 𝕂⦄ (b : ℝ → 𝕂 × 𝕂),
+    ¬ HasFiniteTwoBoundaryEnergy a → flow t a b = a
+  /-- Canonical normalization when $b$ is not $C^1$ on $[0, \infty)$. -/
+  flow_of_not_contDiffOn : ∀ (t : ℝ) (a : ℕ → 𝕂) ⦃b : ℝ → 𝕂 × 𝕂⦄,
+    ¬ ContDiffOn ℝ 1 b (Ici 0) → flow t a b = a
 
 @[ext]
 theorem TwoBoundaryFlowMap.ext {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
@@ -766,33 +894,37 @@ theorem TwoBoundaryFlowMap.ext {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedS
 
 theorem TwoBoundaryFlowMap.ext_nonneg {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
     {Φ₁ Φ₂ : TwoBoundaryFlowMap 𝕂}
-    (h : ∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ (a : ℕ → 𝕂) ⦃b : ℝ → 𝕂 × 𝕂⦄,
-      ContinuousOn b (Ici 0) → Φ₁.flow t a b = Φ₂.flow t a b) : Φ₁ = Φ₂ := by
+    (h : ∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ ⦃a : ℕ → 𝕂⦄, HasFiniteTwoBoundaryEnergy a →
+      ∀ ⦃b : ℝ → 𝕂 × 𝕂⦄, ContDiffOn ℝ 1 b (Ici 0) → Φ₁.flow t a b = Φ₂.flow t a b) :
+    Φ₁ = Φ₂ := by
   ext t a b k
-  by_cases hb : ContinuousOn b (Ici 0)
-  · rcases lt_or_ge t 0 with ht | ht
-    · rw [Φ₁.flow_of_neg ht, Φ₂.flow_of_neg ht]
-    · exact congrFun (h ht a hb) k
-  · rw [Φ₁.flow_of_not_continuousOn t a hb, Φ₂.flow_of_not_continuousOn t a hb]
+  by_cases ha : HasFiniteTwoBoundaryEnergy a
+  · by_cases hb : ContDiffOn ℝ 1 b (Ici 0)
+    · rcases lt_or_ge t 0 with ht | ht
+      · rw [Φ₁.flow_of_neg ht, Φ₂.flow_of_neg ht]
+      · exact congrFun (h ht ha hb) k
+    · rw [Φ₁.flow_of_not_contDiffOn t a hb, Φ₂.flow_of_not_contDiffOn t a hb]
+  · rw [Φ₁.flow_of_not_energy t b ha, Φ₂.flow_of_not_energy t b ha]
 
 /-- Time-scale invariance of a `TwoBoundaryFlowMap`. -/
-def IsTwoBoundaryTimeScaleInvariant {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
-    (Φ : TwoBoundaryFlowMap 𝕂) : Prop :=
-  ∀ ⦃α : ℝ⦄, 0 < α → ∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ (a : ℕ → 𝕂) ⦃b : ℝ → 𝕂 × 𝕂⦄,
-    ContinuousOn b (Ici 0) →
+@[expose] def IsTwoBoundaryTimeScaleInvariant {𝕂 : Type*} [NormedAddCommGroup 𝕂]
+    [NormedSpace ℝ 𝕂] (Φ : TwoBoundaryFlowMap 𝕂) : Prop :=
+  ∀ ⦃α : ℝ⦄, 0 < α → ∀ ⦃t : ℝ⦄, 0 ≤ t → ∀ ⦃a : ℕ → 𝕂⦄, HasFiniteTwoBoundaryEnergy a →
+    ∀ ⦃b : ℝ → 𝕂 × 𝕂⦄, ContDiffOn ℝ 1 b (Ici 0) →
     Φ.flow t a b = (1 / α) • Φ.flow (t / α) (α • a) (twoBoundaryTimeScale α b)
 
 /-- Fibonacci phase invariance of a complex `TwoBoundaryFlowMap`. -/
-def IsPhaseInvariantFlowMap (Φ : TwoBoundaryFlowMap ℂ) : Prop :=
+@[expose] def IsPhaseInvariantFlowMap (Φ : TwoBoundaryFlowMap ℂ) : Prop :=
   ∀ ⦃F : ℤ → ℝ⦄, IsFibonacciPhaseSeq F → ∀ ⦃t : ℝ⦄, 0 ≤ t →
-    ∀ (a : ℕ → ℂ) ⦃b : ℝ → ℂ × ℂ⦄, ContinuousOn b (Ici 0) →
+    ∀ ⦃a : ℕ → ℂ⦄, HasFiniteTwoBoundaryEnergy a → ∀ ⦃b : ℝ → ℂ × ℂ⦄, ContDiffOn ℝ 1 b (Ici 0) →
     Φ.flow t (phaseTransformInit F a) (phaseTransformBoundary F b) =
       phaseTransformInit F (Φ.flow t a b)
 
 /-- $N$-level regularization predicate for a five-neighbor coupling `cpl`. -/
-def IsTwoBoundaryNLevelRegularization {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
-    (cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂) (N : ℕ) (Φ : TwoBoundaryFlowMap 𝕂) : Prop :=
-  ∀ (a : ℕ → 𝕂) ⦃b : ℝ → 𝕂 × 𝕂⦄, ContinuousOn b (Ici 0) →
+@[expose] def IsTwoBoundaryNLevelRegularization {𝕂 : Type*} [NormedAddCommGroup 𝕂]
+    [NormedSpace ℝ 𝕂] (cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂) (N : ℕ) (Φ : TwoBoundaryFlowMap 𝕂) :
+    Prop :=
+  ∀ ⦃a : ℕ → 𝕂⦄, HasFiniteTwoBoundaryEnergy a → ∀ ⦃b : ℝ → 𝕂 × 𝕂⦄, ContDiffOn ℝ 1 b (Ici 0) →
     ∀ ⦃k : ℕ⦄, k < N →
       ContinuousOn (fun t ↦ Φ.flow t a b k) (Ici 0) ∧
       ∀ t ∈ Ici (0 : ℝ),
@@ -805,13 +937,13 @@ def IsTwoBoundaryNLevelRegularization {𝕂 : Type*} [NormedAddCommGroup 𝕂] [
 @[simp] theorem isTwoBoundaryNLevelRegularization_zero {𝕂 : Type*} [NormedAddCommGroup 𝕂]
     [NormedSpace ℝ 𝕂] (cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂) (Φ : TwoBoundaryFlowMap 𝕂) :
     IsTwoBoundaryNLevelRegularization cpl 0 Φ :=
-  fun _ _ _ _ hk ↦ absurd hk (Nat.not_lt_zero _)
+  fun {_} _ {_} _ {_} hk ↦ absurd hk (Nat.not_lt_zero _)
 
-/-- Largest-scale functional IVP solution predicate for $\mathcal{R}[\Phi]$. -/
-def IsTwoBoundaryRgShell1Sol {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
+/-- Largest-scale $C^1$ functional IVP solution predicate for $\mathcal{R}[\Phi]$. -/
+@[expose] def IsTwoBoundaryRgShell1Sol {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
     (cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂) (Φ : TwoBoundaryFlowMap 𝕂)
     (a : ℕ → 𝕂) (b : ℝ → 𝕂 × 𝕂) (u₁ : ℝ → 𝕂) : Prop :=
-  ContinuousOn u₁ (Ici 0) ∧ u₁ 0 = a 0 ∧
+  ContDiffOn ℝ 1 u₁ (Ici 0) ∧ u₁ 0 = a 0 ∧
     ∀ t ∈ Ici (0 : ℝ),
       let uTilde := Φ.flow t (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b u₁)
       HasDerivWithinAt u₁
@@ -819,38 +951,44 @@ def IsTwoBoundaryRgShell1Sol {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpa
         (Ici 0) t
 
 /-- Renormalizability of a `TwoBoundaryFlowMap` with respect to `cpl`. -/
-def IsTwoBoundaryRenormalizable {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
+@[expose] def IsTwoBoundaryRenormalizable {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
     (cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂) (Φ : TwoBoundaryFlowMap 𝕂) : Prop :=
-  ∀ (a : ℕ → 𝕂) ⦃b : ℝ → 𝕂 × 𝕂⦄, ContinuousOn b (Ici 0) →
+  ∀ ⦃a : ℕ → 𝕂⦄, HasFiniteTwoBoundaryEnergy a → ∀ ⦃b : ℝ → 𝕂 × 𝕂⦄, ContDiffOn ℝ 1 b (Ici 0) →
     ∃ u₁ : ℝ → 𝕂, IsTwoBoundaryRgShell1Sol cpl Φ a b u₁ ∧
       ∀ v₁ : ℝ → 𝕂, IsTwoBoundaryRgShell1Sol cpl Φ a b v₁ → EqOn v₁ u₁ (Ici 0)
 
 /-- Canonical shell-1 trajectory $u_1$ of a renormalizable flow map $\Phi$. -/
-noncomputable def twoBoundaryRgShell1 {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
-    {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} {Φ : TwoBoundaryFlowMap 𝕂}
-    (hΦ : IsTwoBoundaryRenormalizable cpl Φ) (a : ℕ → 𝕂) {b : ℝ → 𝕂 × 𝕂}
-    (hb : ContinuousOn b (Ici 0)) : ℝ → 𝕂 := (hΦ a hb).choose
+@[expose] noncomputable def twoBoundaryRgShell1 {𝕂 : Type*} [NormedAddCommGroup 𝕂]
+    [NormedSpace ℝ 𝕂] {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} {Φ : TwoBoundaryFlowMap 𝕂}
+    (hΦ : IsTwoBoundaryRenormalizable cpl Φ) (a : ℕ → 𝕂) (ha : HasFiniteTwoBoundaryEnergy a)
+    {b : ℝ → 𝕂 × 𝕂} (hb : ContDiffOn ℝ 1 b (Ici 0)) : ℝ → 𝕂 :=
+  (hΦ ha hb).choose
 
 theorem twoBoundaryRgShell1_spec {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
     {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} {Φ : TwoBoundaryFlowMap 𝕂}
-    (hΦ : IsTwoBoundaryRenormalizable cpl Φ) (a : ℕ → 𝕂) {b : ℝ → 𝕂 × 𝕂}
-    (hb : ContinuousOn b (Ici 0)) :
-    IsTwoBoundaryRgShell1Sol cpl Φ a b (twoBoundaryRgShell1 hΦ a hb) ∧
+    (hΦ : IsTwoBoundaryRenormalizable cpl Φ) (a : ℕ → 𝕂) (ha : HasFiniteTwoBoundaryEnergy a)
+    {b : ℝ → 𝕂 × 𝕂} (hb : ContDiffOn ℝ 1 b (Ici 0)) :
+    IsTwoBoundaryRgShell1Sol cpl Φ a b (twoBoundaryRgShell1 hΦ a ha hb) ∧
       ∀ v₁ : ℝ → 𝕂, IsTwoBoundaryRgShell1Sol cpl Φ a b v₁ →
-        EqOn v₁ (twoBoundaryRgShell1 hΦ a hb) (Ici 0) := (hΦ a hb).choose_spec
+        EqOn v₁ (twoBoundaryRgShell1 hΦ a ha hb) (Ici 0) :=
+  (hΦ ha hb).choose_spec
 
 /-- Assembly $S^- \tilde{u}(t) + (u_1(t), 0, 0, \ldots)$ for $\mathcal{R}[\Phi]$. -/
-noncomputable def twoBoundaryRgAssemble {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
-    (Φ : TwoBoundaryFlowMap 𝕂) (a : ℕ → 𝕂) (b : ℝ → 𝕂 × 𝕂) (u₁ : ℝ → 𝕂) (t : ℝ) : ℕ → 𝕂
+@[expose] noncomputable def twoBoundaryRgAssemble {𝕂 : Type*} [NormedAddCommGroup 𝕂]
+    [NormedSpace ℝ 𝕂] (Φ : TwoBoundaryFlowMap 𝕂) (a : ℕ → 𝕂) (b : ℝ → 𝕂 × 𝕂) (u₁ : ℝ → 𝕂)
+    (t : ℝ) : ℕ → 𝕂
   | 0 => u₁ t
   | k + 1 => (1 / 2 : ℝ) • Φ.flow t (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b u₁) k
 
-theorem continuousOn_twoBoundarySpaceScale {𝕂 : Type*} [NormedAddCommGroup 𝕂]
-    [NormedSpace ℝ 𝕂] {b : ℝ → 𝕂 × 𝕂} {u₁ : ℝ → 𝕂}
-    (hb : ContinuousOn b (Ici 0)) (hu₁ : ContinuousOn u₁ (Ici 0)) :
-    ContinuousOn (twoBoundarySpaceScale 2 b u₁) (Ici 0) :=
-  (continuousOn_const.smul (continuous_snd.comp_continuousOn hb)).prodMk
-    (continuousOn_const.smul hu₁)
+theorem HasFiniteTwoBoundaryEnergy.twoBoundaryRgAssemble {𝕂 : Type*} [NormedAddCommGroup 𝕂]
+    [NormedSpace ℝ 𝕂] {Φ : TwoBoundaryFlowMap 𝕂} {t : ℝ} (ht : 0 ≤ t) {a : ℕ → 𝕂}
+    (ha : HasFiniteTwoBoundaryEnergy a) {b : ℝ → 𝕂 × 𝕂} (hb : ContDiffOn ℝ 1 b (Ici 0))
+    {u₁ : ℝ → 𝕂} (hu₁ : ContDiffOn ℝ 1 u₁ (Ici 0)) :
+    HasFiniteTwoBoundaryEnergy (Papers.arxiv_2408_04659.twoBoundaryRgAssemble Φ a b u₁ t) := by
+  have htail : Summable fun k : ℕ ↦
+      ‖Papers.arxiv_2408_04659.twoBoundaryRgAssemble Φ a b u₁ t (k + 1)‖ ^ 2 :=
+    (Φ.energy ht (ha.scaleUp 2) (contDiffOn_twoBoundarySpaceScale hb hu₁)).smul (1 / 2)
+  exact (summable_nat_add_iff 1).mp htail
 
 private lemma scaleUp_twoBoundaryRgAssemble {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
     (Φ : TwoBoundaryFlowMap 𝕂) (a : ℕ → 𝕂) (b : ℝ → 𝕂 × 𝕂) (u₁ : ℝ → 𝕂) (t : ℝ) :
@@ -861,12 +999,13 @@ private lemma scaleUp_twoBoundaryRgAssemble {𝕂 : Type*} [NormedAddCommGroup �
 private lemma isTwoBoundaryRgShell1Sol_shift {𝕂 : Type*} [NormedAddCommGroup 𝕂]
     [NormedSpace ℝ 𝕂] {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} {Φ : TwoBoundaryFlowMap 𝕂}
     {a : ℕ → 𝕂} {b : ℝ → 𝕂 × 𝕂} {u₁ : ℝ → 𝕂} {t : ℝ}
-    (ht : 0 ≤ t) (hb : ContinuousOn b (Ici 0)) (hu₁ : IsTwoBoundaryRgShell1Sol cpl Φ a b u₁) :
+    (ht : 0 ≤ t) (ha : HasFiniteTwoBoundaryEnergy a) (hb : ContDiffOn ℝ 1 b (Ici 0))
+    (hu₁ : IsTwoBoundaryRgShell1Sol cpl Φ a b u₁) :
     IsTwoBoundaryRgShell1Sol cpl Φ (twoBoundaryRgAssemble Φ a b u₁ t) (twoBoundaryShift t b)
       (fun τ ↦ u₁ (t + τ)) := by
   have hmaps : MapsTo (fun τ : ℝ ↦ t + τ) (Ici 0) (Ici 0) := fun τ hτ ↦ add_nonneg ht hτ
-  have hcont_bTilde := continuousOn_twoBoundarySpaceScale hb hu₁.1
-  refine ⟨hu₁.1.comp (continuous_const.add continuous_id).continuousOn hmaps,
+  have hcd_bTilde := contDiffOn_twoBoundarySpaceScale hb hu₁.1
+  refine ⟨hu₁.1.comp (contDiff_const.add contDiff_id).contDiffOn hmaps,
     by simp [twoBoundaryRgAssemble], fun τ hτ ↦ ?_⟩
   have hb_eq : twoBoundarySpaceScale 2 (twoBoundaryShift t b) (fun r ↦ u₁ (t + r)) =
       twoBoundaryShift t (twoBoundarySpaceScale 2 b u₁) := by ext r <;> rfl
@@ -874,7 +1013,7 @@ private lemma isTwoBoundaryRgShell1Sol_shift {𝕂 : Type*} [NormedAddCommGroup 
       Φ.flow τ (twoBoundaryScaleUp 2 (twoBoundaryRgAssemble Φ a b u₁ t))
           (twoBoundarySpaceScale 2 (twoBoundaryShift t b) (fun r ↦ u₁ (t + r))) =
         Φ.flow (t + τ) (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b u₁) := by
-    rw [scaleUp_twoBoundaryRgAssemble, hb_eq, ← Φ.semigroup ht hτ _ hcont_bTilde]
+    rw [scaleUp_twoBoundaryRgAssemble, hb_eq, ← Φ.semigroup ht hτ (ha.scaleUp 2) hcd_bTilde]
   have hlin : HasDerivWithinAt (fun r : ℝ ↦ t + r) 1 (Ici 0) τ := by
     simpa using ((hasDerivAt_id τ).const_add t).hasDerivWithinAt
   have hd_shift := (hu₁.2.2 (t + τ) (add_nonneg ht hτ)).scomp τ hlin hmaps
@@ -882,59 +1021,64 @@ private lemma isTwoBoundaryRgShell1Sol_shift {𝕂 : Type*} [NormedAddCommGroup 
 
 private lemma rgShell1_eqOn_Icc_of_eqOn {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
     {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} {Φ : TwoBoundaryFlowMap 𝕂}
-    (hΦ : IsTwoBoundaryRenormalizable cpl Φ) {T : ℝ} (hT : 0 < T) (a : ℕ → 𝕂)
-    {b₁ b₂ : ℝ → 𝕂 × 𝕂} (hb₁ : ContinuousOn b₁ (Ici 0)) (hb₂ : ContinuousOn b₂ (Ici 0))
+    (hΦ : IsTwoBoundaryRenormalizable cpl Φ) {T : ℝ} (hT : 0 < T) {a : ℕ → 𝕂}
+    (ha : HasFiniteTwoBoundaryEnergy a) {b₁ b₂ : ℝ → 𝕂 × 𝕂}
+    (hb₁ : ContDiffOn ℝ 1 b₁ (Ici 0)) (hb₂ : ContDiffOn ℝ 1 b₂ (Ici 0))
     (hbeq : EqOn b₁ b₂ (Icc 0 T)) :
-    EqOn (twoBoundaryRgShell1 hΦ a hb₁) (twoBoundaryRgShell1 hΦ a hb₂) (Icc 0 T) := by
-  let v₁ := twoBoundaryRgShell1 hΦ a hb₂
-  have hv₁ : IsTwoBoundaryRgShell1Sol cpl Φ a b₂ v₁ := (twoBoundaryRgShell1_spec hΦ a hb₂).1
+    EqOn (twoBoundaryRgShell1 hΦ a ha hb₁) (twoBoundaryRgShell1 hΦ a ha hb₂) (Icc 0 T) := by
+  let v₁ := twoBoundaryRgShell1 hΦ a ha hb₂
+  have hv₁ : IsTwoBoundaryRgShell1Sol cpl Φ a b₂ v₁ := (twoBoundaryRgShell1_spec hΦ a ha hb₂).1
   let a' := twoBoundaryRgAssemble Φ a b₂ v₁ T
-  have hb₁_shift : ContinuousOn (twoBoundaryShift T b₁) (Ici 0) :=
-    hb₁.comp (continuous_const.add continuous_id).continuousOn (fun τ hτ ↦ add_nonneg hT.le hτ)
-  let z₁ := twoBoundaryRgShell1 hΦ a' hb₁_shift
+  have ha' : HasFiniteTwoBoundaryEnergy a' := ha.twoBoundaryRgAssemble hT.le hb₂ hv₁.1
+  have hb₁_shift : ContDiffOn ℝ 1 (twoBoundaryShift T b₁) (Ici 0) :=
+    contDiffOn_twoBoundaryShift hT.le hb₁
+  let z₁ := twoBoundaryRgShell1 hΦ a' ha' hb₁_shift
   have hz₁ : IsTwoBoundaryRgShell1Sol cpl Φ a' (twoBoundaryShift T b₁) z₁ :=
-    (twoBoundaryRgShell1_spec hΦ a' hb₁_shift).1
+    (twoBoundaryRgShell1_spec hΦ a' ha' hb₁_shift).1
   let g : ℝ → 𝕂 := fun t ↦ if t ≤ T then v₁ t else z₁ (t - T)
   have hg_T : v₁ T = z₁ 0 := by rw [hz₁.2.1]; rfl
-  have hg_Icc : EqOn g v₁ (Icc 0 T) := fun t ht ↦ by simp [g, ht.2]
-  have hg_IciT : ∀ r ≥ 0, g (T + r) = z₁ r := fun r hr ↦ by
-    rcases eq_or_lt_of_le hr with rfl | hpos
-    · simp [g, hg_T]
-    · simp [g, show ¬ T + r ≤ T by linarith]
+  have hg_Icc : EqOn g v₁ (Icc 0 T) := fun t ht ↦ ite_eq_left ht.2
+  have hg_IciT : ∀ r ≥ 0, g (T + r) = z₁ r := fun r hr ↦ hr.eq_or_lt.elim
+    (fun h ↦ by dsimp only [g]; rw [← h, add_zero, ite_eq_left le_rfl, hg_T])
+    (fun h ↦ by dsimp only [g]; rw [ite_eq_right (not_le.mpr (by linarith)), add_sub_cancel_left])
   have hg_subT : EqOn g (fun r ↦ z₁ (r - T)) (Ici T) := fun r (hr : T ≤ r) ↦ by
     simpa [add_sub_cancel] using hg_IciT (r - T) (sub_nonneg.mpr hr)
-  have hg_cont : ContinuousOn g (Ici 0) := by
-    have h1 : ContinuousOn g (Icc 0 T) := (hv₁.1.mono Icc_subset_Ici_self).congr hg_Icc
-    have hsub_cont : ContinuousOn (fun r : ℝ ↦ r - T) (Ici T) :=
-      (continuous_id.sub continuous_const).continuousOn
-    have hsub_maps : MapsTo (fun r : ℝ ↦ r - T) (Ici T) (Ici 0) :=
-      fun t (ht : T ≤ t) ↦ sub_nonneg.mpr ht
-    have h2 : ContinuousOn g (Ici T) := (hz₁.1.comp hsub_cont hsub_maps).congr hg_subT
-    intro t ht
-    rcases lt_trichotomy t T with hlt | heq | hgt
-    · exact (h1 t ⟨ht, hlt.le⟩).mono_of_mem_nhdsWithin
-        (mem_of_superset (inter_mem_nhdsWithin (Ici 0) (Iio_mem_nhds hlt))
-          fun _ hs ↦ ⟨hs.1, hs.2.le⟩)
-    · rw [heq]
-      refine ((h1 T ⟨hT.le, le_rfl⟩).union (h2 T le_rfl)).mono_of_mem_nhdsWithin ?_
-      exact mem_of_superset self_mem_nhdsWithin fun s hs ↦
-        (le_total s T).imp (fun h ↦ ⟨hs, h⟩) id
-    · exact (h2 t hgt.le).mono_of_mem_nhdsWithin (nhdsWithin_le_nhds (Ici_mem_nhds hgt))
+  have hm_T : MapsTo (fun r : ℝ ↦ r - T) (Ici T) (Ici 0) := fun r (hr : T ≤ r) ↦ sub_nonneg.mpr hr
+  have hg_cd : ContDiffOn ℝ 1 g (Ici 0) := by
+    have hmatch_deriv : derivWithin v₁ (Ici 0) T = derivWithin z₁ (Ici 0) (T - T) := by
+      rw [(hv₁.2.2 T hT.le).derivWithin (uniqueDiffOn_Ici 0 T hT.le), sub_self,
+        (hz₁.2.2 0 self_mem_Ici).derivWithin (uniqueDiffOn_Ici 0 0 self_mem_Ici),
+        Φ.init, scaleUp_twoBoundaryRgAssemble]
+      simp only [twoBoundaryShift, add_zero, hbeq ⟨hT.le, le_rfl⟩, hg_T]
+    refine contDiffOn_one_of_hasDerivWithinAt_vec
+      (hasDerivWithinAt_ite_le hT.le (by rw [sub_self]; exact hg_T)
+        (k := fun t ↦ if t ≤ T then derivWithin v₁ (Ici 0) t else derivWithin z₁ (Ici 0) (t - T))
+        (fun τ hτ ↦ by rw [ite_eq_left hτ.2]; exact
+          ((hv₁.1.differentiableOn (by simp) τ hτ.1).hasDerivWithinAt).mono Icc_subset_Ici_self)
+        (fun τ (hτ : T ≤ τ) ↦ by
+          rw [hτ.eq_or_lt.elim (fun h ↦ by rw [← h, ite_eq_left le_rfl, hmatch_deriv])
+            (fun hgt ↦ ite_eq_right (not_le.mpr hgt))]
+          have hdz := (hz₁.1.differentiableOn (by simp) (τ - T)
+            (sub_nonneg.mpr hτ)).hasDerivWithinAt
+          simpa [Function.comp_def, one_smul] using
+            hdz.scomp τ ((hasDerivAt_id' τ).sub_const T).hasDerivWithinAt hm_T))
+      (continuousOn_ite_le hT.le
+        ((hv₁.1.continuousOn_derivWithin (uniqueDiffOn_Ici 0) le_rfl).mono Icc_subset_Ici_self)
+        ((hz₁.1.continuousOn_derivWithin (uniqueDiffOn_Ici 0) le_rfl).comp
+          (continuousOn_id.sub continuousOn_const) hm_T) hmatch_deriv)
   have hg_sol : IsTwoBoundaryRgShell1Sol cpl Φ a b₁ g := by
-    refine ⟨hg_cont, by simp [g, hT.le, hv₁.2.1], fun t ht ↦ ?_⟩
-    have hcont_bg := continuousOn_twoBoundarySpaceScale hb₁ hg_cont
-    have hcont_bv := continuousOn_twoBoundarySpaceScale hb₂ hv₁.1
+    refine ⟨hg_cd, by simp [g, hT.le, hv₁.2.1], fun t ht ↦ ?_⟩
+    have ha_up := ha.scaleUp 2
+    have ha'_up := ha'.scaleUp 2
+    have hcd_bg := contDiffOn_twoBoundarySpaceScale hb₁ hg_cd
+    have hcd_bv := contDiffOn_twoBoundarySpaceScale hb₂ hv₁.1
     have hbT_eq : EqOn (twoBoundarySpaceScale 2 b₁ g) (twoBoundarySpaceScale 2 b₂ v₁) (Icc 0 T) :=
       fun s hs ↦ by simp [twoBoundarySpaceScale, hbeq hs, hg_Icc hs]
-    have hflow_T := Φ.causal hT.le (twoBoundaryScaleUp 2 a) hcont_bg hcont_bv hbT_eq
+    have hflow_T := Φ.causal hT.le ha_up hcd_bg hcd_bv hbT_eq
     rcases lt_trichotomy t T with hlt | heq | hgt
-    · have hflow_t := Φ.causal ht (twoBoundaryScaleUp 2 a) hcont_bg hcont_bv
-        (hbT_eq.mono (Icc_subset_Icc_right hlt.le))
+    · have hflow_t := Φ.causal ht ha_up hcd_bg hcd_bv (hbT_eq.mono (Icc_subset_Icc_right hlt.le))
       have hd_vT := ((hv₁.2.2 t ht).mono Icc_subset_Ici_self).congr hg_Icc (hg_Icc ⟨ht, hlt.le⟩)
-      have hmem : Icc 0 T ∈ 𝓝[Ici 0] t :=
-        mem_of_superset (inter_mem_nhdsWithin (Ici 0) (Iio_mem_nhds hlt))
-          fun _ hs ↦ ⟨hs.1, hs.2.le⟩
-      exact (hd_vT.mono_of_mem_nhdsWithin hmem).congr_deriv
+      exact (hd_vT.mono_of_mem_nhdsWithin (Icc_mem_nhdsWithin_Ici_of_lt hlt)).congr_deriv
         (by rw [hflow_t, hbeq ⟨ht, hlt.le⟩, hg_Icc ⟨ht, hlt.le⟩])
     · rw [heq]
       have hd_left : HasDerivWithinAt g
@@ -956,8 +1100,6 @@ private lemma rgShell1_eqOn_Icc_of_eqOn {𝕂 : Type*} [NormedAddCommGroup 𝕂]
           (Ici T) T := by
         have hlin : HasDerivWithinAt (fun r : ℝ ↦ r - T) 1 (Ici T) T := by
           simpa using ((hasDerivAt_id T).sub_const T).hasDerivWithinAt
-        have hm_T : MapsTo (fun r : ℝ ↦ r - T) (Ici T) (Ici 0) :=
-          fun r (hr : T ≤ r) ↦ sub_nonneg.mpr hr
         have hz0 : HasDerivWithinAt z₁
             ((2 : ℝ) • cpl (twoBoundaryShift T b₁ 0).1 (twoBoundaryShift T b₁ 0).2 (z₁ 0)
               ((1 / 2 : ℝ) • Φ.flow 0 (twoBoundaryScaleUp 2 a')
@@ -968,11 +1110,11 @@ private lemma rgShell1_eqOn_Icc_of_eqOn {𝕂 : Type*} [NormedAddCommGroup 𝕂]
         have hcomp := HasDerivWithinAt.scomp (h := fun r : ℝ ↦ r - T) T hz0 hlin hm_T
         simp only [Function.comp_def, one_smul] at hcomp
         refine (hcomp.congr hg_subT (hg_subT le_rfl)).congr_deriv ?_
-        have ha' : Φ.flow 0 (twoBoundaryScaleUp 2 a')
+        have hfa' : Φ.flow 0 (twoBoundaryScaleUp 2 a')
             (twoBoundarySpaceScale 2 (twoBoundaryShift T b₁) z₁) =
             Φ.flow T (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b₂ v₁) := by
           rw [Φ.init, scaleUp_twoBoundaryRgAssemble]
-        rw [ha', ← hflow_T]; simp [twoBoundaryShift, g, hg_T]
+        rw [hfa', ← hflow_T]; simp [twoBoundaryShift, g, hg_T]
       have hu := hd_left.union hd_right
       rw [Iic_union_Ici, hasDerivWithinAt_univ] at hu
       exact hu.hasDerivWithinAt
@@ -982,93 +1124,102 @@ private lemma rgShell1_eqOn_Icc_of_eqOn {𝕂 : Type*} [NormedAddCommGroup 𝕂]
           Φ.flow t (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b₁ g) =
             Φ.flow τ (twoBoundaryScaleUp 2 a')
               (twoBoundarySpaceScale 2 (twoBoundaryShift T b₁) z₁) := by
-        rw [show t = T + τ by simp [τ], Φ.semigroup hT.le hτ.le _ hcont_bg, hflow_T,
+        rw [show t = T + τ by simp [τ], Φ.semigroup hT.le hτ.le ha_up hcd_bg, hflow_T,
           ← scaleUp_twoBoundaryRgAssemble]
-        refine Φ.causal hτ.le _
-          (hcont_bg.comp (continuous_const.add continuous_id).continuousOn
-            fun r hr ↦ add_nonneg hT.le hr)
-          (continuousOn_twoBoundarySpaceScale hb₁_shift hz₁.1) fun r hr ↦ ?_
+        refine Φ.causal hτ.le ha'_up (contDiffOn_twoBoundaryShift hT.le hcd_bg)
+          (contDiffOn_twoBoundarySpaceScale hb₁_shift hz₁.1) fun r hr ↦ ?_
         simp [twoBoundaryShift, twoBoundarySpaceScale, hg_IciT r hr.1]
       have hlin : HasDerivWithinAt (fun r : ℝ ↦ r - T) 1 (Ici T) t := by
         simpa using ((hasDerivAt_id t).sub_const T).hasDerivWithinAt
-      have hm_T : MapsTo (fun r : ℝ ↦ r - T) (Ici T) (Ici 0) :=
-        fun r (hr : T ≤ r) ↦ sub_nonneg.mpr hr
       have hcomp := (hz₁.2.2 τ hτ.le).scomp t hlin hm_T
       simp only [Function.comp_def, one_smul] at hcomp
-      have hmem_gt : Ici T ∈ 𝓝[Ici 0] t := nhdsWithin_le_nhds (Ici_mem_nhds hgt)
-      refine ((hcomp.congr hg_subT (hg_subT hgt.le)).mono_of_mem_nhdsWithin hmem_gt).congr_deriv ?_
+      refine ((hcomp.congr hg_subT (hg_subT hgt.le)).mono_of_mem_nhdsWithin
+        (Ici_mem_nhdsWithin_Ici_of_gt hgt)).congr_deriv ?_
       rw [hflow_gt]; simp [twoBoundaryShift, τ, add_sub_cancel, hg_subT hgt.le]
-  have hgu := (twoBoundaryRgShell1_spec hΦ a hb₁).2 g hg_sol
+  have hgu := (twoBoundaryRgShell1_spec hΦ a ha hb₁).2 g hg_sol
   exact fun t ht ↦ (hgu ht.1).symm.trans (hg_Icc ht)
 
 /-- **Five-neighbor renormalization group (RG) operator** $\mathcal{R}[\Phi]$. -/
-noncomputable def twoBoundaryRgOp {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
+@[expose] noncomputable def twoBoundaryRgOp {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
     (cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂) (Φ : TwoBoundaryFlowMap 𝕂)
     (hΦ : IsTwoBoundaryRenormalizable cpl Φ) : TwoBoundaryFlowMap 𝕂 where
   flow t a b :=
-    @dite _ (ContinuousOn b (Ici 0)) (Classical.propDecidable _)
-      (fun hb ↦ if t < 0 then a else twoBoundaryRgAssemble Φ a b (twoBoundaryRgShell1 hΦ a hb) t)
+    @dite _ (0 < t ∧ HasFiniteTwoBoundaryEnergy a ∧ ContDiffOn ℝ 1 b (Ici 0))
+      (Classical.propDecidable _)
+      (fun h ↦ twoBoundaryRgAssemble Φ a b (twoBoundaryRgShell1 hΦ a h.2.1 h.2.2) t)
       (fun _ ↦ a)
-  init a b := by
-    split_ifs with hb hneg
-    · exact absurd hneg (lt_irrefl 0)
-    · ext k; rcases k with _ | k
-      · exact (twoBoundaryRgShell1_spec hΦ a hb).1.2.1
-      · simp [twoBoundaryRgAssemble, Φ.init, twoBoundaryScaleUp, smul_smul]
-    · rfl
-  causal := by
-    intro t ht a b₁ b₂ hb₁ hb₂ hbeq
-    simp only [hb₁, hb₂, ↓reduceDIte, not_lt.mpr ht, ↓reduceIte]
-    rcases eq_or_lt_of_le ht with rfl | hpos
-    · ext k; rcases k with _ | k
-      · change twoBoundaryRgShell1 hΦ a hb₁ 0 = twoBoundaryRgShell1 hΦ a hb₂ 0
-        rw [(twoBoundaryRgShell1_spec hΦ a hb₁).1.2.1, (twoBoundaryRgShell1_spec hΦ a hb₂).1.2.1]
-      · simp [twoBoundaryRgAssemble, Φ.init]
-    · have hu_eq := rgShell1_eqOn_Icc_of_eqOn hΦ hpos a hb₁ hb₂ hbeq
+  init _ _ := dite_eq_right (fun h ↦ (lt_irrefl 0 h.1).elim)
+  energy {t} ht {a} ha {b} hb := by
+    rcases ht.eq_or_lt with rfl | hgt
+    · rw [dite_eq_right (fun h : 0 < (0 : ℝ) ∧ _ ↦ (lt_irrefl 0 h.1).elim)]; exact ha
+    · rw [dite_eq_left ⟨hgt, ha, hb⟩]
+      exact ha.twoBoundaryRgAssemble ht hb (twoBoundaryRgShell1_spec hΦ a ha hb).1.1
+  causal {t} ht {a} ha {b₁ b₂} hb₁ hb₂ hbeq := by
+    rcases ht.eq_or_lt with rfl | hpos
+    · rw [dite_eq_right (fun h ↦ (lt_irrefl 0 h.1).elim),
+        dite_eq_right (fun h ↦ (lt_irrefl 0 h.1).elim)]
+    · rw [dite_eq_left ⟨hpos, ha, hb₁⟩, dite_eq_left ⟨hpos, ha, hb₂⟩]
+      have hu_eq := rgShell1_eqOn_Icc_of_eqOn hΦ hpos ha hb₁ hb₂ hbeq
       ext k; rcases k with _ | k
       · exact hu_eq ⟨ht, le_rfl⟩
       · simp only [twoBoundaryRgAssemble]; congr 1
-        refine congrFun (Φ.causal ht _
-          (continuousOn_twoBoundarySpaceScale hb₁ (twoBoundaryRgShell1_spec hΦ a hb₁).1.1)
-          (continuousOn_twoBoundarySpaceScale hb₂ (twoBoundaryRgShell1_spec hΦ a hb₂).1.1)
+        refine congrFun (Φ.causal ht (ha.scaleUp 2)
+          (contDiffOn_twoBoundarySpaceScale hb₁ (twoBoundaryRgShell1_spec hΦ a ha hb₁).1.1)
+          (contDiffOn_twoBoundarySpaceScale hb₂ (twoBoundaryRgShell1_spec hΦ a ha hb₂).1.1)
           fun s hs ↦ ?_) k
         simp [twoBoundarySpaceScale, hbeq hs, hu_eq hs]
-  semigroup := by
-    intro t s ht hs a b hb
-    have hb_sh : ContinuousOn (twoBoundaryShift t b) (Ici 0) :=
-      hb.comp (continuous_const.add continuous_id).continuousOn (fun r hr ↦ add_nonneg ht hr)
-    simp only [hb, hb_sh, ↓reduceDIte, not_lt.mpr (add_nonneg ht hs), not_lt.mpr ht,
-      not_lt.mpr hs, ↓reduceIte]
-    let u₁ := twoBoundaryRgShell1 hΦ a hb
-    have hu₁ : IsTwoBoundaryRgShell1Sol cpl Φ a b u₁ := (twoBoundaryRgShell1_spec hΦ a hb).1
+  semigroup {t s} ht hs {a} ha {b} hb := by
+    have hagree : ∀ {τ : ℝ}, 0 ≤ τ → ∀ {x : ℕ → 𝕂} (hx : HasFiniteTwoBoundaryEnergy x)
+        {c : ℝ → 𝕂 × 𝕂} (hc : ContDiffOn ℝ 1 c (Ici 0)),
+        (@dite _ (0 < τ ∧ HasFiniteTwoBoundaryEnergy x ∧ ContDiffOn ℝ 1 c (Ici 0))
+          (Classical.propDecidable _)
+          (fun h ↦ twoBoundaryRgAssemble Φ x c (twoBoundaryRgShell1 hΦ x h.2.1 h.2.2) τ)
+          (fun _ ↦ x)) =
+          twoBoundaryRgAssemble Φ x c (twoBoundaryRgShell1 hΦ x hx hc) τ := by
+      intro τ hτ x hx c hc
+      rcases hτ.eq_or_lt with rfl | hpos
+      · rw [dite_eq_right (fun h ↦ (lt_irrefl 0 h.1).elim)]
+        ext k; rcases k with _ | k
+        · exact (twoBoundaryRgShell1_spec hΦ x hx hc).1.2.1.symm
+        · simp [twoBoundaryRgAssemble, Φ.init, smul_smul]
+      · exact dite_eq_left ⟨hpos, hx, hc⟩
+    have hb_sh := contDiffOn_twoBoundaryShift ht hb
+    let u₁ := twoBoundaryRgShell1 hΦ a ha hb
+    have hu₁ := (twoBoundaryRgShell1_spec hΦ a ha hb).1
     let a' := twoBoundaryRgAssemble Φ a b u₁ t
-    have hu_sh_eq : EqOn (fun τ ↦ u₁ (t + τ)) (twoBoundaryRgShell1 hΦ a' hb_sh) (Ici 0) :=
-      (twoBoundaryRgShell1_spec hΦ a' hb_sh).2 _ (isTwoBoundaryRgShell1Sol_shift ht hb hu₁)
+    have ha' : HasFiniteTwoBoundaryEnergy a' :=
+      HasFiniteTwoBoundaryEnergy.twoBoundaryRgAssemble (Φ := Φ) ht ha hb hu₁.1
+    rw [hagree (add_nonneg ht hs) ha hb, hagree ht ha hb, hagree hs ha' hb_sh]
+    have hu_sh_eq : EqOn (fun τ ↦ u₁ (t + τ)) (twoBoundaryRgShell1 hΦ a' ha' hb_sh) (Ici 0) :=
+      (twoBoundaryRgShell1_spec hΦ a' ha' hb_sh).2 _ (isTwoBoundaryRgShell1Sol_shift ht ha hb hu₁)
     ext k; rcases k with _ | k
     · exact hu_sh_eq hs
     · simp only [twoBoundaryRgAssemble]; congr 1
-      have hcont_bu := continuousOn_twoBoundarySpaceScale hb hu₁.1
-      rw [Φ.semigroup ht hs _ hcont_bu, ← scaleUp_twoBoundaryRgAssemble]
-      refine congrFun (Φ.causal hs _
-        (hcont_bu.comp (continuous_const.add continuous_id).continuousOn
-          fun r hr ↦ add_nonneg ht hr)
-        (continuousOn_twoBoundarySpaceScale hb_sh (twoBoundaryRgShell1_spec hΦ a' hb_sh).1.1)
+      have hcd_bu := contDiffOn_twoBoundarySpaceScale hb hu₁.1
+      rw [Φ.semigroup ht hs (ha.scaleUp 2) hcd_bu, ← scaleUp_twoBoundaryRgAssemble]
+      refine congrFun (Φ.causal hs (ha'.scaleUp 2) (contDiffOn_twoBoundaryShift ht hcd_bu)
+        (contDiffOn_twoBoundarySpaceScale hb_sh (twoBoundaryRgShell1_spec hΦ a' ha' hb_sh).1.1)
         fun r hr ↦ ?_) k
-      simp [twoBoundaryShift, twoBoundarySpaceScale, hu_sh_eq hr.1]
-  flow_of_neg := by intro t ht a b; split_ifs <;> rfl
-  flow_of_not_continuousOn := by intro t a b hb; simp [hb]
+      simp only [twoBoundaryShift, twoBoundarySpaceScale]
+      exact congrArg (fun z ↦ ((2 : ℝ) • (b (t + r)).2, (2 : ℝ) • z)) (hu_sh_eq hr.1)
+  flow_of_neg {_} ht _ _ := dite_eq_right (fun h ↦ (not_lt_of_gt ht h.1).elim)
+  flow_of_not_energy _ {_} _ ha := dite_eq_right (fun h ↦ ha h.2.1)
+  flow_of_not_contDiffOn _ _ {_} hb := dite_eq_right (fun h ↦ hb h.2.2)
 
 theorem twoBoundaryRgOp_flow_eq {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
     {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} {Φ : TwoBoundaryFlowMap 𝕂}
-    (hΦ : IsTwoBoundaryRenormalizable cpl Φ) {t : ℝ} (ht : 0 ≤ t) (a : ℕ → 𝕂)
-    {b : ℝ → 𝕂 × 𝕂} (hb : ContinuousOn b (Ici 0)) :
-    (twoBoundaryRgOp cpl Φ hΦ).flow t a b 0 = twoBoundaryRgShell1 hΦ a hb t ∧
+    (hΦ : IsTwoBoundaryRenormalizable cpl Φ) {t : ℝ} (ht : 0 ≤ t) {a : ℕ → 𝕂}
+    (ha : HasFiniteTwoBoundaryEnergy a) {b : ℝ → 𝕂 × 𝕂} (hb : ContDiffOn ℝ 1 b (Ici 0)) :
+    (twoBoundaryRgOp cpl Φ hΦ).flow t a b 0 = twoBoundaryRgShell1 hΦ a ha hb t ∧
       ∀ k : ℕ, (twoBoundaryRgOp cpl Φ hΦ).flow t a b (k + 1) =
         (1 / 2 : ℝ) • Φ.flow t (twoBoundaryScaleUp 2 a)
-          (twoBoundarySpaceScale 2 b (twoBoundaryRgShell1 hΦ a hb)) k := by
-  have hnotneg : ¬ t < 0 := not_lt.mpr ht
-  exact ⟨by simp [twoBoundaryRgOp, hb, hnotneg, twoBoundaryRgAssemble],
-    fun k ↦ by simp [twoBoundaryRgOp, hb, hnotneg, twoBoundaryRgAssemble]⟩
+          (twoBoundarySpaceScale 2 b (twoBoundaryRgShell1 hΦ a ha hb)) k := by
+  rcases ht.eq_or_lt with rfl | hpos
+  · refine ⟨?_, fun k ↦ ?_⟩
+    · rw [(twoBoundaryRgOp cpl Φ hΦ).init, (twoBoundaryRgShell1_spec hΦ a ha hb).1.2.1]
+    · rw [(twoBoundaryRgOp cpl Φ hΦ).init, Φ.init, twoBoundaryScaleUp_apply, smul_smul]; norm_num
+  · refine ⟨?_, fun k ↦ ?_⟩ <;>
+    · dsimp only [twoBoundaryRgOp]; rw [dite_eq_left ⟨hpos, ha, hb⟩]; rfl
 
 /-- **Lifting of $N$-level regularizations to $(N + 1)$-level regularizations by $\mathcal{R}$**. -/
 theorem twoBoundaryRgOp_isNLevelRegularization {𝕂 : Type*} [NormedAddCommGroup 𝕂]
@@ -1078,36 +1229,37 @@ theorem twoBoundaryRgOp_isNLevelRegularization {𝕂 : Type*} [NormedAddCommGrou
     {N : ℕ} {Φ : TwoBoundaryFlowMap 𝕂} (hΦ : IsTwoBoundaryRenormalizable cpl Φ)
     (hN : IsTwoBoundaryNLevelRegularization cpl N Φ) :
     IsTwoBoundaryNLevelRegularization cpl (N + 1) (twoBoundaryRgOp cpl Φ hΦ) := by
-  intro a b hb k hk
+  intro a ha b hb k hk
   let Ψ := twoBoundaryRgOp cpl Φ hΦ
-  let u₁ := twoBoundaryRgShell1 hΦ a hb
-  have hu₁ : IsTwoBoundaryRgShell1Sol cpl Φ a b u₁ := (twoBoundaryRgShell1_spec hΦ a hb).1
-  have hcont_bu := continuousOn_twoBoundarySpaceScale hb hu₁.1
+  let u₁ := twoBoundaryRgShell1 hΦ a ha hb
+  have hu₁ := (twoBoundaryRgShell1_spec hΦ a ha hb).1
+  have hcd_bu := contDiffOn_twoBoundarySpaceScale hb hu₁.1
   rcases k with _ | m
   · have heq0 : EqOn (fun t ↦ Ψ.flow t a b 0) u₁ (Ici 0) :=
-      fun t ht ↦ (twoBoundaryRgOp_flow_eq hΦ ht a hb).1
-    refine ⟨hu₁.1.congr heq0, fun t ht ↦ ((hu₁.2.2 t ht).congr heq0 (heq0 ht)).congr_deriv ?_⟩
-    have h0 := (twoBoundaryRgOp_flow_eq hΦ ht a hb).1
-    have h1 := (twoBoundaryRgOp_flow_eq hΦ ht a hb).2 0
-    have h2 := (twoBoundaryRgOp_flow_eq hΦ ht a hb).2 1
+      fun t ht ↦ (twoBoundaryRgOp_flow_eq hΦ ht ha hb).1
+    refine ⟨hu₁.1.continuousOn.congr heq0, fun t ht ↦ ?_⟩
+    refine ((hu₁.2.2 t ht).congr heq0 (heq0 ht)).congr_deriv ?_
+    have h0 := (twoBoundaryRgOp_flow_eq hΦ ht ha hb).1
+    have h1 := (twoBoundaryRgOp_flow_eq hΦ ht ha hb).2 0
+    have h2 := (twoBoundaryRgOp_flow_eq hΦ ht ha hb).2 1
     change _ = ((2 : ℝ) ^ (0 + 1)) • cpl (b t).1 (b t).2 (Ψ.flow t a b 0)
       (Ψ.flow t a b 1) (Ψ.flow t a b 2)
     rw [pow_one, h0, h1, h2]
-  · obtain ⟨hm_cont, hm_deriv⟩ := hN (twoBoundaryScaleUp 2 a) hcont_bu (Nat.lt_of_succ_lt_succ hk)
+  · obtain ⟨hm_cont, hm_deriv⟩ := hN (ha.scaleUp 2) hcd_bu (Nat.lt_of_succ_lt_succ hk)
     have heqm : EqOn (fun t ↦ Ψ.flow t a b (m + 1))
         (fun t ↦ (1 / 2 : ℝ) •
           Φ.flow t (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b u₁) m) (Ici 0) :=
-      fun t ht ↦ (twoBoundaryRgOp_flow_eq hΦ ht a hb).2 m
+      fun t ht ↦ (twoBoundaryRgOp_flow_eq hΦ ht ha hb).2 m
     refine ⟨(hm_cont.const_smul (1 / 2 : ℝ)).congr heqm, fun t ht ↦ ?_⟩
     refine (((hm_deriv t ht).const_smul (1 / 2 : ℝ)).congr heqm (heqm ht)).congr_deriv ?_
     let uT := Φ.flow t (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b u₁)
     have hpsi_eq : uT = twoBoundaryScaleUp 2 (Ψ.flow t a b) := by
       ext j
       change uT j = (2 : ℝ) • (twoBoundaryRgOp cpl Φ hΦ).flow t a b (j + 1)
-      rw [(twoBoundaryRgOp_flow_eq hΦ ht a hb).2 j, smul_smul]; norm_num; rfl
+      rw [(twoBoundaryRgOp_flow_eq hΦ ht ha hb).2 j, smul_smul]; norm_num; rfl
     have hb_eq :
         twoBoundarySpaceScale 2 b u₁ t = ((2 : ℝ) • (b t).2, (2 : ℝ) • Ψ.flow t a b 0) := by
-      simp [twoBoundarySpaceScale, Ψ, u₁, (twoBoundaryRgOp_flow_eq hΦ ht a hb).1]
+      simp [twoBoundarySpaceScale, Ψ, u₁, (twoBoundaryRgOp_flow_eq hΦ ht ha hb).1]
     have hp2 : twoBoundaryPrev2 (twoBoundarySpaceScale 2 b u₁ t).1
         (twoBoundarySpaceScale 2 b u₁ t).2 uT m =
         (2 : ℝ) • twoBoundaryPrev2 (b t).1 (b t).2 (Ψ.flow t a b) (m + 1) := by
@@ -1132,18 +1284,13 @@ theorem twoBoundaryRgOp_timeScaleInvariant {𝕂 : Type*} [NormedAddCommGroup �
     {Φ : TwoBoundaryFlowMap 𝕂} (hΦ : IsTwoBoundaryRenormalizable cpl Φ)
     (hts : IsTwoBoundaryTimeScaleInvariant Φ) :
     IsTwoBoundaryTimeScaleInvariant (twoBoundaryRgOp cpl Φ hΦ) := by
-  intro α hα t ht a b hb
-  have hbα : ContinuousOn (twoBoundaryTimeScale α b) (Ici 0) := by
-    have hcb : ContinuousOn (fun τ ↦ b (α * τ)) (Ici 0) :=
-      hb.comp (continuous_const.mul continuous_id).continuousOn fun τ hτ ↦ mul_nonneg hα.le hτ
-    exact (continuousOn_const.smul (continuous_fst.comp_continuousOn hcb)).prodMk
-      (continuousOn_const.smul (continuous_snd.comp_continuousOn hcb))
-  let u₁α := twoBoundaryRgShell1 hΦ (α • a) hbα
-  have hu₁α : IsTwoBoundaryRgShell1Sol cpl Φ (α • a) (twoBoundaryTimeScale α b) u₁α :=
-    (twoBoundaryRgShell1_spec hΦ (α • a) hbα).1
+  intro α hα t ht a ha b hb
+  have hbα := contDiffOn_twoBoundaryTimeScale hα.le hb
+  let u₁α := twoBoundaryRgShell1 hΦ (α • a) (ha.smul α) hbα
+  have hu₁α := (twoBoundaryRgShell1_spec hΦ (α • a) (ha.smul α) hbα).1
   let w₁ : ℝ → 𝕂 := fun τ ↦ (1 / α) • u₁α (τ / α)
-  have hw₁_cont : ContinuousOn w₁ (Ici 0) :=
-    (hu₁α.1.comp (continuous_id.div_const α).continuousOn
+  have hw₁_cd : ContDiffOn ℝ 1 w₁ (Ici 0) :=
+    (hu₁α.1.comp (contDiff_id.div_const α).contDiffOn
       fun τ hτ ↦ div_nonneg hτ hα.le).const_smul (1 / α)
   have hbT_scale : twoBoundaryTimeScale α (twoBoundarySpaceScale 2 b w₁) =
       twoBoundarySpaceScale 2 (twoBoundaryTimeScale α b) u₁α := by
@@ -1157,12 +1304,11 @@ theorem twoBoundaryRgOp_timeScaleInvariant {𝕂 : Type*} [NormedAddCommGroup �
       Φ.flow τ (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b w₁) =
         (1 / α) • Φ.flow (τ / α) (twoBoundaryScaleUp 2 (α • a))
           (twoBoundarySpaceScale 2 (twoBoundaryTimeScale α b) u₁α) := fun τ hτ ↦ by
-    rw [hts hα hτ (twoBoundaryScaleUp 2 a) (continuousOn_twoBoundarySpaceScale hb hw₁_cont),
-      ha_scale, hbT_scale]
+    rw [hts hα hτ (ha.scaleUp 2) (contDiffOn_twoBoundarySpaceScale hb hw₁_cd), ha_scale, hbT_scale]
   have hw₁_sol : IsTwoBoundaryRgShell1Sol cpl Φ a b w₁ := by
-    refine ⟨hw₁_cont, ?_, fun τ hτ ↦ ?_⟩
-    · simp only [w₁, zero_div, hu₁α.2.1, Pi.smul_apply, smul_smul,
-        one_div_mul_cancel hα.ne', one_smul]
+    refine ⟨hw₁_cd, ?_, fun τ hτ ↦ ?_⟩
+    · dsimp only [w₁]; rw [zero_div, show u₁α 0 = (α • a) 0 from hu₁α.2.1,
+        Pi.smul_apply, smul_smul, one_div_mul_cancel hα.ne', one_smul]
     · have hlin : HasDerivWithinAt (fun r : ℝ ↦ r / α) (1 / α) (Ici 0) τ := by
         simpa [one_div] using ((hasDerivAt_id τ).div_const α).hasDerivWithinAt
       have hd_w := ((hu₁α.2.2 (τ / α) (div_nonneg hτ hα.le)).scomp τ hlin
@@ -1171,9 +1317,8 @@ theorem twoBoundaryRgOp_timeScaleInvariant {𝕂 : Type*} [NormedAddCommGroup �
       rw [hflow_w hτ]
       let uTα := Φ.flow (τ / α) (twoBoundaryScaleUp 2 (α • a))
         (twoBoundarySpaceScale 2 (twoBoundaryTimeScale α b) u₁α)
-      have hb1 : (twoBoundaryTimeScale α b (τ / α)).1 = α • (b τ).1 := by
-        simp [twoBoundaryTimeScale, mul_div_cancel₀ _ hα.ne']
-      have hb2 : (twoBoundaryTimeScale α b (τ / α)).2 = α • (b τ).2 := by
+      have hb12 : (twoBoundaryTimeScale α b (τ / α)).1 = α • (b τ).1 ∧
+          (twoBoundaryTimeScale α b (τ / α)).2 = α • (b τ).2 := by
         simp [twoBoundaryTimeScale, mul_div_cancel₀ _ hα.ne']
       have hu1_eq : u₁α (τ / α) = α • w₁ τ := by
         simp only [w₁, smul_smul]; field_simp [hα.ne']; exact (one_smul ℝ _).symm
@@ -1183,18 +1328,18 @@ theorem twoBoundaryRgOp_timeScaleInvariant {𝕂 : Type*} [NormedAddCommGroup �
       change (1 / α) • (1 / α) • (2 : ℝ) • cpl (twoBoundaryTimeScale α b (τ / α)).1
         (twoBoundaryTimeScale α b (τ / α)).2 (u₁α (τ / α))
         ((1 / 2 : ℝ) • uTα 0) ((1 / 2 : ℝ) • uTα 1) = _
-      rw [hb1, hb2, hu1_eq, hhalf 0, hhalf 1, hcpl_hom]
+      rw [hb12.1, hb12.2, hu1_eq, hhalf 0, hhalf 1, hcpl_hom]
       simp only [smul_smul]; congr 1; field_simp [hα.ne']
-  have hw_eq := (twoBoundaryRgShell1_spec hΦ a hb).2 w₁ hw₁_sol
+  have hw_eq := (twoBoundaryRgShell1_spec hΦ a ha hb).2 w₁ hw₁_sol
   have htα : 0 ≤ t / α := div_nonneg ht hα.le
   ext k; rcases k with _ | m
-  · rw [(twoBoundaryRgOp_flow_eq hΦ ht a hb).1, Pi.smul_apply,
-      (twoBoundaryRgOp_flow_eq hΦ htα (α • a) hbα).1, ← hw_eq ht]
-  · rw [(twoBoundaryRgOp_flow_eq hΦ ht a hb).2 m, Pi.smul_apply,
-      (twoBoundaryRgOp_flow_eq hΦ htα (α • a) hbα).2 m]
-    have hc_eq := Φ.causal ht (twoBoundaryScaleUp 2 a)
-      (continuousOn_twoBoundarySpaceScale hb hw₁_cont)
-      (continuousOn_twoBoundarySpaceScale hb (twoBoundaryRgShell1_spec hΦ a hb).1.1)
+  · rw [(twoBoundaryRgOp_flow_eq hΦ ht ha hb).1, Pi.smul_apply,
+      (twoBoundaryRgOp_flow_eq hΦ htα (ha.smul α) hbα).1, ← hw_eq ht]
+  · rw [(twoBoundaryRgOp_flow_eq hΦ ht ha hb).2 m, Pi.smul_apply,
+      (twoBoundaryRgOp_flow_eq hΦ htα (ha.smul α) hbα).2 m]
+    have hc_eq := Φ.causal ht (ha.scaleUp 2)
+      (contDiffOn_twoBoundarySpaceScale hb hw₁_cd)
+      (contDiffOn_twoBoundarySpaceScale hb (twoBoundaryRgShell1_spec hΦ a ha hb).1.1)
       fun s hs ↦ by simp [twoBoundarySpaceScale, hw_eq hs.1]
     rw [← hc_eq, hflow_w ht]; simp only [Pi.smul_apply, smul_smul]; congr 1; ring
 
@@ -1202,15 +1347,12 @@ theorem twoBoundaryRgOp_timeScaleInvariant {𝕂 : Type*} [NormedAddCommGroup �
 theorem sabraRgOp_phaseInvariant {Φ : TwoBoundaryFlowMap ℂ}
     (hΦ : IsTwoBoundaryRenormalizable sabraCoupling Φ) (hph : IsPhaseInvariantFlowMap Φ) :
     IsPhaseInvariantFlowMap (twoBoundaryRgOp sabraCoupling Φ hΦ) := by
-  intro F hF t ht a b hb
-  have hbF : ContinuousOn (phaseTransformBoundary F b) (Ici 0) :=
-    (continuousOn_const.mul (continuous_fst.comp_continuousOn hb)).prodMk
-      (continuousOn_const.mul (continuous_snd.comp_continuousOn hb))
-  let u₁ := twoBoundaryRgShell1 hΦ a hb
-  have hu₁ : IsTwoBoundaryRgShell1Sol sabraCoupling Φ a b u₁ :=
-    (twoBoundaryRgShell1_spec hΦ a hb).1
+  intro F hF t ht a ha b hb
+  have hbF := contDiffOn_phaseTransformBoundary (F := F) hb
+  let u₁ := twoBoundaryRgShell1 hΦ a ha hb
+  have hu₁ := (twoBoundaryRgShell1_spec hΦ a ha hb).1
   let w₁ : ℝ → ℂ := fun τ ↦ Complex.exp (Complex.I * F 1) * u₁ τ
-  have hw₁_cont : ContinuousOn w₁ (Ici 0) := continuousOn_const.mul hu₁.1
+  have hw₁_cd : ContDiffOn ℝ 1 w₁ (Ici 0) := contDiffOn_const.mul hu₁.1
   let F' : ℤ → ℝ := fun m ↦ F (m + 1)
   have ha_F : twoBoundaryScaleUp 2 (phaseTransformInit F a) =
       phaseTransformInit F' (twoBoundaryScaleUp 2 a) := by
@@ -1227,45 +1369,45 @@ theorem sabraRgOp_phaseInvariant {Φ : TwoBoundaryFlowMap ℂ}
         phaseTransformInit F'
           (Φ.flow τ (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b u₁)) := fun τ hτ ↦ by
     rw [ha_F, hb_F]
-    exact hph hF.shift hτ (twoBoundaryScaleUp 2 a) (continuousOn_twoBoundarySpaceScale hb hu₁.1)
+    exact hph hF.shift hτ (ha.scaleUp 2) (contDiffOn_twoBoundarySpaceScale hb hu₁.1)
   have hw₁_sol : IsTwoBoundaryRgShell1Sol sabraCoupling Φ (phaseTransformInit F a)
       (phaseTransformBoundary F b) w₁ := by
-    refine ⟨hw₁_cont, by simp [w₁, phaseTransformInit, hu₁.2.1], fun τ hτ ↦ ?_⟩
-    refine ((hu₁.2.2 τ hτ).const_mul (Complex.exp (Complex.I * F 1))).congr_deriv ?_
-    rw [hflow_F hτ]
-    let uT := Φ.flow τ (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b u₁)
-    have hF1 : F 1 = F 0 + F (-1) := by simpa using hF 1 le_rfl
-    have hF2 : F 2 = F 1 + F 0 := by simpa using hF 2 (by omega)
-    have hF3 : F 3 = F 2 + F 1 := by simpa using hF 3 (by omega)
-    have h0 : (1 / 2 : ℝ) • phaseTransformInit F' uT 0 =
-        Complex.exp (Complex.I * F 2) * ((1 / 2 : ℝ) • uT 0) := by
-      simp only [phaseTransformInit_apply, F', Complex.real_smul]; norm_num; ring
-    have h1 : (1 / 2 : ℝ) • phaseTransformInit F' uT 1 =
-        Complex.exp (Complex.I * F 3) * ((1 / 2 : ℝ) • uT 1) := by
-      simp only [phaseTransformInit_apply, F', Complex.real_smul]; norm_num; ring
-    change Complex.exp (Complex.I * F 1) * _ = _
-    simp only [phaseTransformBoundary_apply]
-    rw [h0, h1]
-    change _ = (2 : ℝ) • sabraCoupling _ _ (Complex.exp (Complex.I * F 1) * u₁ τ) _ _
-    rw [sabraCoupling_phase hF1 hF2 hF3]; simp only [Complex.real_smul]; ring
-  have hw_eq := (twoBoundaryRgShell1_spec hΦ (phaseTransformInit F a) hbF).2 w₁ hw₁_sol
+    refine ⟨hw₁_cd, ?_, fun τ hτ ↦ ?_⟩
+    · dsimp only [w₁]; rw [show u₁ 0 = a 0 from hu₁.2.1]; simp [phaseTransformInit]
+    · refine ((hu₁.2.2 τ hτ).const_mul (Complex.exp (Complex.I * F 1))).congr_deriv ?_
+      rw [hflow_F hτ]
+      let uT := Φ.flow τ (twoBoundaryScaleUp 2 a) (twoBoundarySpaceScale 2 b u₁)
+      have h01 (j : ℕ) : (1 / 2 : ℝ) • phaseTransformInit F' uT j =
+          Complex.exp (Complex.I * F ↑(j + 2)) * ((1 / 2 : ℝ) • uT j) := by
+        simp only [phaseTransformInit_apply, F', Complex.real_smul,
+          show (j : ℤ) + 1 + 1 = ↑(j + 2) by omega]
+        norm_num; ring
+      change Complex.exp (Complex.I * F 1) * _ = _
+      simp only [phaseTransformBoundary_apply]
+      rw [h01 0, h01 1]
+      change _ = (2 : ℝ) • sabraCoupling _ _ (Complex.exp (Complex.I * F 1) * u₁ τ) _ _
+      rw [sabraCoupling_phase (by simpa using hF 1 le_rfl) (by simpa using hF 2 (by omega))
+        (by simpa using hF 3 (by omega))]
+      simp only [Complex.real_smul]; ring
+  have hw_eq := (twoBoundaryRgShell1_spec hΦ (phaseTransformInit F a)
+    ha.phaseTransformInit hbF).2 w₁ hw₁_sol
   ext k; rcases k with _ | m
-  · rw [(twoBoundaryRgOp_flow_eq hΦ ht (phaseTransformInit F a) hbF).1,
-      phaseTransformInit_apply, (twoBoundaryRgOp_flow_eq hΦ ht a hb).1, ← hw_eq ht]
+  · rw [(twoBoundaryRgOp_flow_eq hΦ ht ha.phaseTransformInit hbF).1,
+      phaseTransformInit_apply, (twoBoundaryRgOp_flow_eq hΦ ht ha hb).1, ← hw_eq ht]
     simp [w₁, u₁]
-  · rw [(twoBoundaryRgOp_flow_eq hΦ ht (phaseTransformInit F a) hbF).2 m,
-      phaseTransformInit_apply, (twoBoundaryRgOp_flow_eq hΦ ht a hb).2 m]
-    have hc_eq := Φ.causal ht (twoBoundaryScaleUp 2 (phaseTransformInit F a))
-      (continuousOn_twoBoundarySpaceScale hbF hw₁_cont)
-      (continuousOn_twoBoundarySpaceScale hbF
-        (twoBoundaryRgShell1_spec hΦ (phaseTransformInit F a) hbF).1.1)
+  · rw [(twoBoundaryRgOp_flow_eq hΦ ht ha.phaseTransformInit hbF).2 m,
+      phaseTransformInit_apply, (twoBoundaryRgOp_flow_eq hΦ ht ha hb).2 m]
+    have hc_eq := Φ.causal ht ((ha.phaseTransformInit (F := F)).scaleUp 2)
+      (contDiffOn_twoBoundarySpaceScale hbF hw₁_cd)
+      (contDiffOn_twoBoundarySpaceScale hbF
+        (twoBoundaryRgShell1_spec hΦ (phaseTransformInit F a) ha.phaseTransformInit hbF).1.1)
       fun s hs ↦ by simp [twoBoundarySpaceScale, hw_eq hs.1]
     rw [← hc_eq, hflow_F ht, phaseTransformInit_apply]
     simp only [F', show (m : ℤ) + 1 + 1 = ((m + 1 : ℕ) : ℤ) + 1 by omega, Complex.real_smul, u₁]
     ring
 
 /-- Forward RG orbit $\Phi = \Phi^{(0)}, \Phi^{(1)}, \ldots$ generated by `twoBoundaryRgOp`. -/
-def IsTwoBoundaryRgOrbit {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
+@[expose] def IsTwoBoundaryRgOrbit {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
     (cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂) (Φ : TwoBoundaryFlowMap 𝕂)
     (seq : ℕ → TwoBoundaryFlowMap 𝕂) : Prop :=
   seq 0 = Φ ∧ ∀ n : ℕ, ∃ hn : IsTwoBoundaryRenormalizable cpl (seq n),
@@ -1274,8 +1416,7 @@ def IsTwoBoundaryRgOrbit {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace �
 private lemma twoBoundaryRgOp_congr {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
     {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} {Ψ₁ Ψ₂ : TwoBoundaryFlowMap 𝕂} (hΨ : Ψ₁ = Ψ₂)
     (hr₁ : IsTwoBoundaryRenormalizable cpl Ψ₁) (hr₂ : IsTwoBoundaryRenormalizable cpl Ψ₂) :
-    twoBoundaryRgOp cpl Ψ₁ hr₁ = twoBoundaryRgOp cpl Ψ₂ hr₂ := by
-  subst hΨ; rfl
+    twoBoundaryRgOp cpl Ψ₁ hr₁ = twoBoundaryRgOp cpl Ψ₂ hr₂ := by subst hΨ; rfl
 
 theorem IsTwoBoundaryRgOrbit.unique {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
     {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} {Φ : TwoBoundaryFlowMap 𝕂}
@@ -1289,15 +1430,14 @@ theorem IsTwoBoundaryRgOrbit.unique {𝕂 : Type*} [NormedAddCommGroup 𝕂] [No
     rw [heq₁, heq₂]; exact twoBoundaryRgOp_congr ih hn₁ hn₂
 
 /-- Canonical regularization predicate for a `TwoBoundaryFlowMap`. -/
-def IsTwoBoundaryCanonicalRegularization {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
-    (cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂) (Φ : TwoBoundaryFlowMap 𝕂) : Prop :=
-  ∃ seq : ℕ → TwoBoundaryFlowMap 𝕂,
-    IsTwoBoundaryRgOrbit cpl Φ seq ∧
-      ∀ n : ℕ, IsTwoBoundaryTimeScaleInvariant (seq n) ∧ IsTwoBoundaryRenormalizable cpl (seq n)
+@[expose] def IsTwoBoundaryCanonicalRegularization {𝕂 : Type*} [NormedAddCommGroup 𝕂]
+    [NormedSpace ℝ 𝕂] (cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂) (Φ : TwoBoundaryFlowMap 𝕂) : Prop :=
+  ∃ seq : ℕ → TwoBoundaryFlowMap 𝕂, IsTwoBoundaryRgOrbit cpl Φ seq ∧
+    ∀ n : ℕ, IsTwoBoundaryTimeScaleInvariant (seq n) ∧ IsTwoBoundaryRenormalizable cpl (seq n)
 
 /-- The $n$-th RG iterate $\mathcal{R}^n[\Phi]$ of a canonical regularization $\Phi$. -/
-noncomputable def twoBoundaryRgIter {𝕂 : Type*} [NormedAddCommGroup 𝕂] [NormedSpace ℝ 𝕂]
-    {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} {Φ : TwoBoundaryFlowMap 𝕂}
+@[expose] noncomputable def twoBoundaryRgIter {𝕂 : Type*} [NormedAddCommGroup 𝕂]
+    [NormedSpace ℝ 𝕂] {cpl : 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂 → 𝕂} {Φ : TwoBoundaryFlowMap 𝕂}
     (hΦ : IsTwoBoundaryCanonicalRegularization cpl Φ) (n : ℕ) : TwoBoundaryFlowMap 𝕂 :=
   hΦ.choose n
 
@@ -1321,12 +1461,13 @@ theorem twoBoundaryRgIter_isNLevelRegularization {𝕂 : Type*} [NormedAddCommGr
 
 /-- **RG invariant family theorem for the Gledzer model**: any family of renormalizable flow maps
 mapped onto itself by $\mathcal{R}$ via a surjective phase map solves the ideal Gledzer IBVP at
-all shells $n \ge 1$. -/
+all shells $n \ge 1$ for finite-energy initial states and $C^1$ boundary pairs. -/
 theorem twoBoundaryAttractorFamily_isIdealGledzerSolution {Θ : Type*}
     (Φ_curve : Θ → TwoBoundaryFlowMap ℝ) (rMap : Θ → Θ) (hsurj : Surjective rMap)
     (hRen : ∀ θ : Θ, IsTwoBoundaryRenormalizable gledzerCoupling (Φ_curve θ))
     (hInv : ∀ θ : Θ, Φ_curve (rMap θ) = twoBoundaryRgOp gledzerCoupling (Φ_curve θ) (hRen θ))
-    (θ : Θ) (a : ℕ → ℝ) {b : ℝ → ℝ × ℝ} (hb : ContinuousOn b (Ici 0)) :
+    (θ : Θ) {a : ℕ → ℝ} (ha : HasFiniteTwoBoundaryEnergy a)
+    {b : ℝ → ℝ × ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0)) :
     IsIdealGledzerSolution a b (fun t ↦ (Φ_curve θ).flow t a b) := by
   have hall : ∀ (m : ℕ) (ϑ : Θ),
       IsTwoBoundaryNLevelRegularization gledzerCoupling m (Φ_curve ϑ) := by
@@ -1335,20 +1476,21 @@ theorem twoBoundaryAttractorFamily_isIdealGledzerSolution {Θ : Type*}
     | succ m ih =>
       intro ϑ; obtain ⟨ϑ₀, rfl⟩ := hsurj ϑ; rw [hInv ϑ₀]
       exact twoBoundaryRgOp_isNLevelRegularization gledzerCoupling_smul (hRen ϑ₀) (ih ϑ₀)
-  refine ⟨fun k ↦ (hall (k + 1) θ a hb (Nat.lt_succ_self k)).1, (Φ_curve θ).init a b,
+  refine ⟨fun k ↦ (hall (k + 1) θ ha hb (Nat.lt_succ_self k)).1, (Φ_curve θ).init a b,
     fun k t ht ↦ ?_⟩
-  simpa [smul_eq_mul] using (hall (k + 1) θ a hb (Nat.lt_succ_self k)).2 t ht
+  simpa [smul_eq_mul] using (hall (k + 1) θ ha hb (Nat.lt_succ_self k)).2 t ht
 
 /-- **Closed invariant curve theorem on $S^1 = \mathbb{R} / 2\pi\mathbb{Z}$**: every flow map on a
 surjective RG-invariant circle curve `Φ_curve : AddCircle (2 * Real.pi) → TwoBoundaryFlowMap ℝ`
-generates exact global solutions of the ideal Gledzer IBVP. -/
+generates exact global solutions of the ideal Gledzer IBVP on the $\ell^2 \times C^1$ domain. -/
 theorem gledzerClosedCurve_isIdealGledzerSolution
     (Φ_curve : AddCircle (2 * Real.pi) → TwoBoundaryFlowMap ℝ)
     (rMap : AddCircle (2 * Real.pi) → AddCircle (2 * Real.pi)) (hsurj : Surjective rMap)
     (hRen : ∀ θ, IsTwoBoundaryRenormalizable gledzerCoupling (Φ_curve θ))
     (hInv : ∀ θ, Φ_curve (rMap θ) = twoBoundaryRgOp gledzerCoupling (Φ_curve θ) (hRen θ))
-    (θ : AddCircle (2 * Real.pi)) (a : ℕ → ℝ) {b : ℝ → ℝ × ℝ} (hb : ContinuousOn b (Ici 0)) :
+    (θ : AddCircle (2 * Real.pi)) {a : ℕ → ℝ} (ha : HasFiniteTwoBoundaryEnergy a)
+    {b : ℝ → ℝ × ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0)) :
     IsIdealGledzerSolution a b (fun t ↦ (Φ_curve θ).flow t a b) :=
-  twoBoundaryAttractorFamily_isIdealGledzerSolution Φ_curve rMap hsurj hRen hInv θ a hb
+  twoBoundaryAttractorFamily_isIdealGledzerSolution Φ_curve rMap hsurj hRen hInv θ ha hb
 
 end Papers.arxiv_2408_04659

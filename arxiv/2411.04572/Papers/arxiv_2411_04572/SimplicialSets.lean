@@ -29,7 +29,7 @@ Tillmann (`arXiv:2411.04572v1`), proved under standard Lean axioms.
   `allowedPathComplex_ordinalDigraph`, `isTriangleCollapsingSimplicialMorphism_ordinalOSC_iff`,
   `OscSimplexCat`, `oscSimplexCatEquivSimplexCategory`.
 - `tcOSCToSSet`, `ordinalTcHomEquiv`, `instFaithfulTcOSCToSSet`, `instFullTcOSCToSSet`.
-- `binaryProductUniqueUpToUniqueIso`, `tcOSCToSSet_ordinal_iso_stdSimplex`, `sSetCylFunctor`,
+- `binaryProductUniqueUpToUniqueIso`, `tcOSCToSSetOrdinalIsoStdSimplex`, `sSetCylFunctor`,
   `sysSSet`, `sysSSet_oneStep_iff_nonempty_homotopy`.
 - `oscCylCompTcOSCToSSetIso`, `oscCylFunctor_ι₀_comp_tcOSCToSSet`,
   `oscCylFunctor_ι₁_comp_tcOSCToSSet`, `sysSSet_pullback_tcOSCToSSet`.
@@ -48,7 +48,7 @@ Tillmann (`arXiv:2411.04572v1`), proved under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -60,13 +60,13 @@ universe u v u₁ v₁
 /-! ### Ordinals, ordinal digraphs, and the simplex category -/
 
 /-- The top `n`-simplex `(0, 1, …, n)` on `Fin (n + 1)`. -/
-def ordinalTopSimplex (n : ℕ) : ElementaryPath (Fin (n + 1)) n := ⟨id⟩
+@[expose] def ordinalTopSimplex (n : ℕ) : ElementaryPath (Fin (n + 1)) n := ⟨id⟩
 @[simp, grind =] lemma ordinalTopSimplex_apply (n : ℕ) (i : Fin (n + 1)) :
     ordinalTopSimplex n i = i := rfl
 
 /-- The `n`-th ordinal ordered simplicial complex `[n]` on `Fin (n + 1)` of strictly increasing
 sequences. -/
-def ordinalOSC (n : ℕ) : OrderedSimplicialComplex (Fin (n + 1)) where
+@[expose] def ordinalOSC (n : ℕ) : OrderedSimplicialComplex (Fin (n + 1)) where
   simplices _ := {p | StrictMono p}
   isSimplicial hp := hp.injective
   singleton_mem _ a b hab :=
@@ -84,7 +84,7 @@ theorem ordinalOSC_eq_sInf (n : ℕ) :
     (OrderedSimplicialComplex.sInf_le (ordinalTopSimplex_mem_ordinalOSC n))
 
 /-- The transitive tournament digraph `G_n` on `Fin (n + 1)` with an edge `i → j` iff `i < j`. -/
-def ordinalDigraph (n : ℕ) : Digraph (Fin (n + 1)) where Adj i j := i < j
+@[expose] def ordinalDigraph (n : ℕ) : Digraph (Fin (n + 1)) where Adj i j := i < j
 @[simp, grind =] theorem ordinalDigraph_adj_iff {n : ℕ} {i j : Fin (n + 1)} :
     (ordinalDigraph n).Adj i j ↔ i < j := .rfl
 theorem isLoopless_ordinalDigraph (n : ℕ) : (ordinalDigraph n).IsLoopless := lt_irrefl
@@ -113,7 +113,7 @@ theorem isTriangleCollapsingSimplicialMorphism_ordinalOSC_iff {m n : ℕ}
     isWeakDigraphMap_ordinalDigraph_iff
 
 /-- Universe-lifted `n`-th ordinal ordered simplicial complex on `ULift.{u} (Fin (n + 1))`. -/
-def ordinalULiftOSC (n : ℕ) : OrderedSimplicialComplex (ULift.{u} (Fin (n + 1))) where
+@[expose] def ordinalULiftOSC (n : ℕ) : OrderedSimplicialComplex (ULift.{u} (Fin (n + 1))) where
   simplices k := {p | p.map ULift.down ∈ (ordinalOSC n).simplices k}
   isSimplicial hp _ _ hab := hp.injective (congrArg ULift.down hab)
   singleton_mem v := (ordinalOSC n).singleton_mem v.down
@@ -122,7 +122,7 @@ def ordinalULiftOSC (n : ℕ) : OrderedSimplicialComplex (ULift.{u} (Fin (n + 1)
     {p : ElementaryPath (ULift.{u} (Fin (n + 1))) k} :
     p ∈ (ordinalULiftOSC.{u} n).simplices k ↔ StrictMono (fun i ↦ (p i).down) := .rfl
 /-- Bundled object `[n]` in `TcOSC.{u}`. -/
-def ordinalTcObj (n : ℕ) : TcOSC.{u} := ⟨ULift.{u} (Fin (n + 1)), ordinalULiftOSC.{u} n⟩
+@[expose] def ordinalTcObj (n : ℕ) : TcOSC.{u} := ⟨ULift.{u} (Fin (n + 1)), ordinalULiftOSC.{u} n⟩
 theorem isTriangleCollapsing_ordinalULiftOSC_iff {m : ℕ} {V : Type v}
     {K : OrderedSimplicialComplex V} {g : ULift.{u} (Fin (m + 1)) → V} :
     IsTriangleCollapsingSimplicialMorphism (ordinalULiftOSC.{u} m) K g ↔
@@ -135,7 +135,7 @@ theorem isTriangleCollapsing_ordinalULiftOSC_iff {m : ℕ} {V : Type v}
 
 /-- Equivalence between `ordinalTcObj n ⟶ K` in `TcOSC` and triangle-collapsing simplicial
 morphisms `ordinalOSC n → K.complex`. -/
-def ordinalTcHomEquiv (n : ℕ) (K : TcOSC.{u}) :
+@[expose] def ordinalTcHomEquiv (n : ℕ) (K : TcOSC.{u}) :
     (ordinalTcObj.{u} n ⟶ K) ≃
       {f : Fin (n + 1) → K.V //
         IsTriangleCollapsingSimplicialMorphism (ordinalOSC n) K.complex f} where
@@ -164,7 +164,7 @@ theorem isTriangleCollapsing_ordinalULiftOSC_iff_monotone {m n : ℕ}
     fun hg k p hp ↦ (hg k p hp).imp (·.map ULift.up) fun h ↦ h⟩
 
 /-- Fully faithful embedding `SimplexCategory ⥤ TcOSC.{u}` sending `⦋n⦌` to `ordinalTcObj n`. -/
-def simplexCategoryToTcOSC : SimplexCategory ⥤ TcOSC.{u} where
+@[expose] def simplexCategoryToTcOSC : SimplexCategory ⥤ TcOSC.{u} where
   obj Δ := ordinalTcObj.{u} Δ.len
   map θ := ⟨fun x ↦ ULift.up (θ.toOrderHom x.down),
     isTriangleCollapsing_ordinalULiftOSC_iff_monotone.mpr θ.toOrderHom.monotone⟩
@@ -177,7 +177,7 @@ lemma simplexCategoryToTcOSC_obj (Δ : SimplexCategory) :
     (simplexCategoryToTcOSC.{u}.map θ).toFun x = ULift.up (θ.toOrderHom x.down) := rfl
 
 /-- Equivalence between `SimplexCategory` morphisms and `TcOSC` morphisms on ordinals. -/
-def simplexCategoryHomEquivOrdinalTcHom (Δ₁ Δ₂ : SimplexCategory) :
+@[expose] def simplexCategoryHomEquivOrdinalTcHom (Δ₁ Δ₂ : SimplexCategory) :
     (Δ₁ ⟶ Δ₂) ≃ (ordinalTcObj.{u} Δ₁.len ⟶ ordinalTcObj.{u} Δ₂.len) where
   toFun θ := simplexCategoryToTcOSC.{u}.map θ
   invFun g := SimplexCategory.Hom.mk ⟨ULift.down ∘ g.toFun ∘ ULift.up,
@@ -191,13 +191,13 @@ instance instFullSimplexCategoryToTcOSC : simplexCategoryToTcOSC.{u}.Full where
     (simplexCategoryHomEquivOrdinalTcHom.{u} Δ₁ Δ₂).apply_symm_apply g⟩
 
 /-- Object predicate identifying the ordinal complexes inside `TcOSC.{u}`. -/
-def isOrdinalTcObj : ObjectProperty TcOSC.{u} := fun X ↦ ∃ n : ℕ, X = ordinalTcObj.{u} n
+@[expose] def isOrdinalTcObj : ObjectProperty TcOSC.{u} := fun X ↦ ∃ n : ℕ, X = ordinalTcObj.{u} n
 /-- The full subcategory of `TcOSC.{u}` spanned by the ordinals `{[n]}_{n ≥ 0}`. -/
 abbrev OscSimplexCat : Type (u + 1) := isOrdinalTcObj.{u}.FullSubcategory
 /-- Full subcategory inclusion functor `OscSimplexCat ⥤ TcOSC`. -/
 abbrev oscSimplexCatInclusion : OscSimplexCat.{u} ⥤ TcOSC.{u} := isOrdinalTcObj.{u}.ι
 /-- Canonical lift of `simplexCategoryToTcOSC` into `OscSimplexCat`. -/
-def simplexCategoryToOscSimplexCat : SimplexCategory ⥤ OscSimplexCat.{u} :=
+@[expose] def simplexCategoryToOscSimplexCat : SimplexCategory ⥤ OscSimplexCat.{u} :=
   isOrdinalTcObj.{u}.lift simplexCategoryToTcOSC.{u} (fun Δ ↦ ⟨Δ.len, rfl⟩)
 instance instFaithfulSimplexCategoryToOscSimplexCat :
     simplexCategoryToOscSimplexCat.{u}.Faithful :=
@@ -217,7 +217,7 @@ noncomputable def oscSimplexCatEquivSimplexCategory : OscSimplexCat.{u} ≌ Simp
 /-! ### Restricted Yoneda embedding `TcOSC ⥤ SSet` -/
 
 /-- Restricted Yoneda embedding `σ : TcOSC ⥤ SSet` sending `K` to `Δ ↦ Hom_{TcOSC}([Δ], K)`. -/
-def tcOSCToSSet : TcOSC.{u} ⥤ SSet.{u} where
+@[expose] def tcOSCToSSet : TcOSC.{u} ⥤ SSet.{u} where
   obj K := simplexCategoryToTcOSC.{u}.op ⋙ yoneda.obj K
   map f := Functor.whiskerLeft simplexCategoryToTcOSC.{u}.op (yoneda.map f)
 lemma tcOSCToSSet_obj_obj (K : TcOSC.{u}) (Δ : SimplexCategoryᵒᵖ) :
@@ -321,13 +321,13 @@ def simplexCategoryCompTcOSCToSSetIsoStdSimplex :
     ext _; exact SSet.stdSimplex.objEquiv.injective
       (SimplexCategory.Hom.ext _ _ (OrderHom.ext _ _ rfl)))
 /-- Canonical isomorphism `σ([n]) ≅ Δ[n]` in `SSet.{u}` for every `n : ℕ`. -/
-def tcOSCToSSet_ordinal_iso_stdSimplex (n : ℕ) :
+def tcOSCToSSetOrdinalIsoStdSimplex (n : ℕ) :
     tcOSCToSSet.{u}.obj (ordinalTcObj.{u} n) ≅ SSet.stdSimplex.{u}.obj (SimplexCategory.mk n) :=
   simplexCategoryCompTcOSCToSSetIsoStdSimplex.{u}.app ⦋n⦌
 
 /-- Cartesian cylinder functor `X ↦ X ⊗ Δ[1]` on `SSet.{u}` with inclusions `SSet.ι₀`, `SSet.ι₁`
 and projection `CartesianMonoidalCategory.fst`. -/
-noncomputable def sSetCylFunctor : CylinderFunctor SSet.{u} where
+@[expose] noncomputable def sSetCylFunctor : CylinderFunctor SSet.{u} where
   cyl := { obj X := X ⊗ Δ[1], map f := f ▷ Δ[1]
            map_id X := id_whiskerRight X Δ[1], map_comp f g := comp_whiskerRight f g Δ[1] }
   ι₀ := { app _ := SSet.ι₀, naturality _ _ f := (SSet.ι₀_comp f).symm }
@@ -338,9 +338,9 @@ noncomputable def sSetCylFunctor : CylinderFunctor SSet.{u} where
 /-- Isomorphism `Cyl(S) ≅ S ⊗ σ([1])` identifying `X ⊗ Δ[1]` with the product against `σ([1])`. -/
 noncomputable def sSetCylObjIsoProdOrdinalOne (S : SSet.{u}) :
     sSetCylFunctor.{u}.cyl.obj S ≅ S ⊗ tcOSCToSSet.{u}.obj (ordinalTcObj.{u} 1) :=
-  whiskerLeftIso S (tcOSCToSSet_ordinal_iso_stdSimplex.{u} 1).symm
+  whiskerLeftIso S (tcOSCToSSetOrdinalIsoStdSimplex.{u} 1).symm
 /-- System of one-step left homotopies on `SSet.{u}` induced by `sSetCylFunctor`. -/
-noncomputable def sysSSet : OneStepSystem SSet.{u} := sSetCylFunctor.{u}.toOneStepSystem
+@[expose] noncomputable def sysSSet : OneStepSystem SSet.{u} := sSetCylFunctor.{u}.toOneStepSystem
 
 /-- Equivalence between `sSetCylFunctor` one-step homotopies and Mathlib's `SSet.Homotopy`. -/
 noncomputable def sSetOneStepHomotopyEquiv {X Y : SSet.{u}} (f g : X ⟶ Y) :
@@ -383,11 +383,12 @@ theorem isTriangleCollapsingSimplicialMorphism_snd_oscCyl {V : Type u}
   intro k q hq
   by_cases hreg : (q.map Prod.snd).IsRegular
   · exact .inr (Fin.strictMono_iff_lt_succ.mpr fun i ↦ lt_of_le_of_ne
-      (monotone_snd_of_mem_oscCyl_aux hq Fin.castSucc_lt_succ.le)
+      (monotone_snd_of_mem_oscCyl_aux (K := K) hq Fin.castSucc_lt_succ.le)
       (ElementaryPath.isRegular_iff_forall_fin.mp hreg i))
   · exact .inl (ElementaryPath.not_isRegular_iff_isIrregular.mp hreg)
 /-- Second-coordinate projection morphism `overline{Cyl(K)} ⟶ [1]` in `TcOSC`. -/
-def oscCylProjOrdinalOne (K : TcOSC.{u}) : oscCylFunctor.{u}.cyl.obj K ⟶ ordinalTcObj.{u} 1 where
+@[expose] def oscCylProjOrdinalOne (K : TcOSC.{u}) :
+    oscCylFunctor.{u}.cyl.obj K ⟶ ordinalTcObj.{u} 1 where
   toFun x := ULift.up x.2
   isTriangleCollapsingSimplicialMorphism :=
     isWeakPathMorphism_toPathComplex_iff_isTriangleCollapsingSimplicialMorphism.mp
@@ -469,14 +470,18 @@ noncomputable def oscCylCompTcOSCToSSetIso :
 
 theorem oscCylFunctor_ι₀_comp_tcOSCToSSet (K : TcOSC.{u}) :
     tcOSCToSSet.{u}.map (oscCylFunctor.ι₀.app K) ≫ oscCylCompTcOSCToSSetIso.{u}.hom.app K =
-      sSetCylFunctor.{u}.ι₀.app (tcOSCToSSet.{u}.obj K) := SSet.hom_ext fun _ ↦ by
-  ext _; exact Prod.ext (TcOSC.Hom.ext rfl) (SSet.stdSimplex.objEquiv.injective
-    (SimplexCategory.Hom.ext _ _ (OrderHom.ext _ _ (funext fun _ ↦ rfl))))
+      sSetCylFunctor.{u}.ι₀.app (tcOSCToSSet.{u}.obj K) := by
+  have _ := K.complex
+  exact SSet.hom_ext fun _ ↦ by
+    ext _; exact Prod.ext (TcOSC.Hom.ext rfl) (SSet.stdSimplex.objEquiv.injective
+      (SimplexCategory.Hom.ext _ _ (OrderHom.ext _ _ (funext fun _ ↦ rfl))))
 theorem oscCylFunctor_ι₁_comp_tcOSCToSSet (K : TcOSC.{u}) :
     tcOSCToSSet.{u}.map (oscCylFunctor.ι₁.app K) ≫ oscCylCompTcOSCToSSetIso.{u}.hom.app K =
-      sSetCylFunctor.{u}.ι₁.app (tcOSCToSSet.{u}.obj K) := SSet.hom_ext fun _ ↦ by
-  ext _; exact Prod.ext (TcOSC.Hom.ext rfl) (SSet.stdSimplex.objEquiv.injective
-    (SimplexCategory.Hom.ext _ _ (OrderHom.ext _ _ (funext fun _ ↦ rfl))))
+      sSetCylFunctor.{u}.ι₁.app (tcOSCToSSet.{u}.obj K) := by
+  have _ := K.complex
+  exact SSet.hom_ext fun _ ↦ by
+    ext _; exact Prod.ext (TcOSC.Hom.ext rfl) (SSet.stdSimplex.objEquiv.injective
+      (SimplexCategory.Hom.ext _ _ (OrderHom.ext _ _ (funext fun _ ↦ rfl))))
 theorem whiskerRight_oscCylFunctor_ι₀_comp_hom :
     Functor.whiskerRight oscCylFunctor.{u}.ι₀ tcOSCToSSet.{u} ≫ oscCylCompTcOSCToSSetIso.{u}.hom =
       Functor.whiskerLeft tcOSCToSSet.{u} sSetCylFunctor.{u}.ι₀ :=
@@ -529,7 +534,7 @@ theorem tcOSCToSSet_objHomotopyEquiv_iff {K₁ K₂ : TcOSC.{u}} :
 /-! ### Path sets, path pairs of sets, and comparison of embeddings -/
 
 /-- The minimal path complex `P_n` on `Fin (n + 1)` containing the top path `0 … n`. -/
-def minimalPathComplex (n : ℕ) : PathComplex (Fin (n + 1)) where
+@[expose] def minimalPathComplex (n : ℕ) : PathComplex (Fin (n + 1)) where
   paths _ := {p | p.IsSubpath (ordinalTopSimplex n)}
   singleton_mem v := ⟨v.1, by omega, fun i ↦ Fin.ext (by rw [Fin.eq_zero i]; simp)⟩
   dropFirst_mem hp := (ElementaryPath.dropFirst_isSubpath _).trans hp
@@ -575,7 +580,7 @@ theorem monotone_of_isWeakPathMorphism_minimalPathComplex {m n : ℕ}
     exact Fin.le_def.mpr (by omega)
 
 /-- Universe-lifted minimal path complex `P_n` on `ULift.{u} (Fin (n + 1))`. -/
-def minimalULiftPathComplex (n : ℕ) : PathComplex (ULift.{u} (Fin (n + 1))) where
+@[expose] def minimalULiftPathComplex (n : ℕ) : PathComplex (ULift.{u} (Fin (n + 1))) where
   paths k := {p | p.map ULift.down ∈ (minimalPathComplex n).paths k}
   singleton_mem v := (minimalPathComplex n).singleton_mem v.down
   dropFirst_mem hp := (minimalPathComplex n).dropFirst_mem hp
@@ -583,7 +588,7 @@ def minimalULiftPathComplex (n : ℕ) : PathComplex (ULift.{u} (Fin (n + 1))) wh
 theorem isRegular_minimalULiftPathComplex (n : ℕ) : (minimalULiftPathComplex.{u} n).IsRegular :=
   fun _ _ hp ↦ (isRegular_minimalPathComplex n hp).map_of_injective ULift.up_injective
 /-- Bundled object `P_n` in `WkRPC.{u}`. -/
-def minimalWkRPCObj (n : ℕ) : WkRPC.{u} :=
+@[expose] def minimalWkRPCObj (n : ℕ) : WkRPC.{u} :=
   ⟨ULift.{u} (Fin (n + 1)), minimalULiftPathComplex.{u} n, isRegular_minimalULiftPathComplex.{u} n⟩
 
 /-- Small skeletal indexing category `Π` of minimal path complexes `{P_n}_{n ≥ 0}`. -/
@@ -608,7 +613,7 @@ instance instSmallCategory : SmallCategory PathIndexingCat where
 end PathIndexingCat
 
 /-- Full and faithful functor `PathIndexingCat ⥤ WkRPC.{u}` sending `⟨n⟩` to `minimalWkRPCObj n`. -/
-def pathIndexingCatToWkRPC : PathIndexingCat ⥤ WkRPC.{u} where
+@[expose] def pathIndexingCatToWkRPC : PathIndexingCat ⥤ WkRPC.{u} where
   obj a := minimalWkRPCObj.{u} a.len
   map f := ⟨ULift.up ∘ f.toFun ∘ ULift.down, fun k p hp ↦
     (f.isWeakPathMorphism k (p.map ULift.down) hp).imp (·.map ULift.up) fun h ↦ h⟩
@@ -623,20 +628,20 @@ instance instFullPathIndexingCatToWkRPC : pathIndexingCatToWkRPC.{u}.Full where
       WkRPC.Hom.ext (funext fun ⟨_⟩ ↦ rfl)⟩
 
 /-- Inclusion functor `Π ⥤ Δ` induced on objects by `P_n ↪ [n]`. -/
-def pathIndexingCatToSimplexCategory : PathIndexingCat ⥤ SimplexCategory where
+@[expose] def pathIndexingCatToSimplexCategory : PathIndexingCat ⥤ SimplexCategory where
   obj a := ⦋a.len⦌
   map f := SimplexCategory.Hom.mk ⟨f.toFun,
     monotone_of_isWeakPathMorphism_minimalPathComplex f.isWeakPathMorphism⟩
   map_id _ := SimplexCategory.Hom.ext _ _ (OrderHom.ext _ _ rfl)
   map_comp _ _ := SimplexCategory.Hom.ext _ _ (OrderHom.ext _ _ rfl)
 /-- Subcomplex inclusion morphism `P_n ↪ [n]` in `WkRPC.{u}`. -/
-def minimalToOrdinalHom (n : ℕ) :
+@[expose] def minimalToOrdinalHom (n : ℕ) :
     minimalWkRPCObj.{u} n ⟶ tcOSCToWkRPC.{u}.obj (ordinalTcObj.{u} n) :=
   ⟨id, fun k p hp ↦ .inr (minimalPathComplex_le_ordinalOSC n k (p.map ULift.down) hp)⟩
 /-- The category of path sets `Fun(Πᵒᵖ, Type u)`. -/
 abbrev PathSet : Type (u + 1) := PathIndexingCatᵒᵖ ⥤ Type u
 /-- Restriction functor `SSet ⥤ PathSet` along `Π ⥤ Δ`. -/
-def sSetToPathSet : SSet.{u} ⥤ PathSet.{u} where
+@[expose] def sSetToPathSet : SSet.{u} ⥤ PathSet.{u} where
   obj S := pathIndexingCatToSimplexCategory.op ⋙ S
   map f := Functor.whiskerLeft pathIndexingCatToSimplexCategory.op f
 
@@ -644,7 +649,7 @@ def sSetToPathSet : SSet.{u} ⥤ PathSet.{u} where
 structure PathSetPair : Type (u + 1) where
   /-- Ambient simplicial set `S`. -/
   simplicialSet : SSet.{u}
-  /-- Distinguished path subfunctor `P` of `sSetToPathSet.obj S`. -/
+  /-- Distinguished path subpresheaf `P` of `sSetToPathSet.obj S`. -/
   pathSubfunctor : Subfunctor (sSetToPathSet.obj simplicialSet)
 namespace PathSetPair
 /-- A morphism `(S₁, P₁) ⟶ (S₂, P₂)` in `PathSetPair` is a simplicial map preserving `P`. -/
@@ -665,7 +670,7 @@ instance instLargeCategory : LargeCategory PathSetPair.{u} where
 end PathSetPair
 
 /-- Full and faithful embedding `ι : SSet ⥤ PathSetPair` sending `S` to `(S, S)`. -/
-def sSetToPathSetPair : SSet.{u} ⥤ PathSetPair.{u} where
+@[expose] def sSetToPathSetPair : SSet.{u} ⥤ PathSetPair.{u} where
   obj S := ⟨S, ⊤⟩
   map f := ⟨f, fun _ _ _ ↦ trivial⟩
 instance instFaithfulSSetToPathSetPair : sSetToPathSetPair.{u}.Faithful where
@@ -674,7 +679,7 @@ instance instFullSSetToPathSetPair : sSetToPathSetPair.{u}.Full where
   map_surjective f := ⟨f.map, PathSetPair.Hom.ext rfl⟩
 
 /-- The regular path complex `ℛ(V)` of all regular paths on `V`, bundled in `WkRPC`. -/
-def allRegularPathComplex (V : Type u) : WkRPC.{u} where
+@[expose] def allRegularPathComplex (V : Type u) : WkRPC.{u} where
   V := V
   complex := { paths _ := {p | p.IsRegular}, singleton_mem := ElementaryPath.isRegular_singleton
                dropFirst_mem := ElementaryPath.IsRegular.dropFirst
@@ -682,22 +687,22 @@ def allRegularPathComplex (V : Type u) : WkRPC.{u} where
   isRegular _ _ hp := hp
 theorem isWeakPathMorphism_into_allRegularPathComplex {W : Type v} (P : PathComplex W)
     (V : Type u) (f : W → V) :
-    IsWeakPathMorphism P (allRegularPathComplex V).complex f := fun _ p _ ↦ by
+    IsWeakPathMorphism P (allRegularPathComplex V).complex f := fun k p (_ : p ∈ P.paths k) ↦ by
   by_cases h : (p.map f).IsRegular
   · exact .inr h
   · exact .inl (ElementaryPath.not_isRegular_iff_isIrregular.mp h)
 /-- Endofunctor `P ↦ ℛ(P)` on `WkRPC` replacing `P` by all regular paths on `P.V`. -/
-def allRegularEndofunctor : WkRPC.{u} ⥤ WkRPC.{u} where
+@[expose] def allRegularEndofunctor : WkRPC.{u} ⥤ WkRPC.{u} where
   obj P := allRegularPathComplex P.V
   map f := ⟨f.toFun, isWeakPathMorphism_into_allRegularPathComplex _ _ f.toFun⟩
 /-- Simplicial set `Δ ↦ Hom_{WkRPC}([Δ], ℛ(P))` associated to `P : WkRPC`. -/
-def wkRPCToAmbientSSet : WkRPC.{u} ⥤ SSet.{u} where
+@[expose] def wkRPCToAmbientSSet : WkRPC.{u} ⥤ SSet.{u} where
   obj P := (simplexCategoryToTcOSC.{u} ⋙ tcOSCToWkRPC.{u}).op ⋙
     yoneda.obj (allRegularPathComplex P.V)
   map f := Functor.whiskerLeft (simplexCategoryToTcOSC.{u} ⋙ tcOSCToWkRPC.{u}).op
     (yoneda.map (allRegularEndofunctor.map f))
 /-- Embedding `σ : WkRPC ⥤ PathSetPair` sending `P` into `PathSetPair`. -/
-def wkRPCToPathSetPair : WkRPC.{u} ⥤ PathSetPair.{u} where
+@[expose] def wkRPCToPathSetPair : WkRPC.{u} ⥤ PathSetPair.{u} where
   obj P := { simplicialSet := wkRPCToAmbientSSet.{u}.obj P
              pathSubfunctor := {
                obj a := {g : tcOSCToWkRPC.{u}.obj (ordinalTcObj.{u} a.unop.len) ⟶

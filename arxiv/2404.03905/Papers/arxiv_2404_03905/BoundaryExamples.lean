@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Najiya V K, Chithra A, "$A_\alpha$-energy
+   Adapted (AI-generated Lean 4 formalization) from: Najiya V K, Chithra A V, "$A_\alpha$-energy
    of graphs formed by some unary operations", arXiv:2404.03905,
    https://arxiv.org/abs/2404.03905. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # Boundary Witnesses and Source Discrepancy Counterexamples
 
 This module constructs connected finite simple graph witnesses and explicit counterexamples
-clarifying hypothesis boundaries and algebraic discrepancies in Najiya V K and Chithra A
+clarifying hypothesis boundaries and algebraic discrepancies in Najiya V K and Chithra A V
 (`arXiv:2404.03905v1`), covering non-regular borderenergetic graphs, middle graphs, central
 graphs, $m$-splitting graphs, closed splitting graphs, iterated line graphs, double shadow
 graphs, and splitting graphs.

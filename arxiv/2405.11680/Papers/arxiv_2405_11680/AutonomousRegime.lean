@@ -50,7 +50,7 @@ Newman, and Römer (`arXiv:2405.11680v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric Set Topology
 open scoped Topology
@@ -229,7 +229,8 @@ private lemma arctan_le_taylor_five {t : ℝ} (ht : 0 ≤ t) :
 /-- For $\alpha = 2$, the positive symmetric fixed point satisfies $2.33 < a_0 < 2.34$. -/
 theorem symAttrPt_two_bounds : 2.33 < symAttrPt 2 ∧ symAttrPt 2 < 2.34 := by
   have h2 : (1 : ℝ) < 2 := by norm_num
-  have ha_ge : critPt 2 ≤ symAttrPt 2 := critPt_le_unforcedAttrPlus h2 0
+  have ha_ge : critPt 2 ≤ symAttrPt 2 := by
+    rw [symAttrPt_def]; exact critPt_le_unforcedAttrPlus h2 0
   have ha_fix : unforcedMap 2 0 (symAttrPt 2) = symAttrPt 2 := unforcedMap_zero_symAttrPt h2
   have hgap_a : fixedGap 2 (symAttrPt 2) = 0 := by
     rw [fixedGap_def]
@@ -352,7 +353,7 @@ noncomputable def symAttrPlusSet (α : ℝ) : Set (ℝ × Circle2Pi) :=
 
 /-- Definitional unfolding of `symAttrPlusSet`. -/
 lemma symAttrPlusSet_def (α : ℝ) :
-    symAttrPlusSet α = {symAttrPt α} ×ˢ (Set.univ : Set Circle2Pi) := rfl
+    symAttrPlusSet α = {symAttrPt α} ×ˢ (Set.univ : Set Circle2Pi) := by rfl
 
 @[simp, grind =]
 lemma mem_symAttrPlusSet_iff {α : ℝ} {p : ℝ × Circle2Pi} :
@@ -366,7 +367,7 @@ noncomputable def symAttrMinusSet (α : ℝ) : Set (ℝ × Circle2Pi) :=
 
 /-- Definitional unfolding of `symAttrMinusSet`. -/
 lemma symAttrMinusSet_def (α : ℝ) :
-    symAttrMinusSet α = {-symAttrPt α} ×ˢ (Set.univ : Set Circle2Pi) := rfl
+    symAttrMinusSet α = {-symAttrPt α} ×ˢ (Set.univ : Set Circle2Pi) := by rfl
 
 @[simp, grind =]
 lemma mem_symAttrMinusSet_iff {α : ℝ} {p : ℝ × Circle2Pi} :
@@ -380,7 +381,7 @@ def symEdgeSet : Set (ℝ × Circle2Pi) :=
 
 /-- Definitional unfolding of `symEdgeSet`. -/
 lemma symEdgeSet_def :
-    symEdgeSet = ({0} : Set ℝ) ×ˢ (Set.univ : Set Circle2Pi) := rfl
+    symEdgeSet = ({0} : Set ℝ) ×ˢ (Set.univ : Set Circle2Pi) := by rfl
 
 @[simp, grind =]
 lemma mem_symEdgeSet_iff {p : ℝ × Circle2Pi} : p ∈ symEdgeSet ↔ p.1 = 0 := by
@@ -403,8 +404,9 @@ lemma conjInvolution_image_singleton_prod_univ (x₀ : ℝ) :
 /-- For $\alpha > 1$, $\mathcal{A}^+ = \{a_0\} \times \mathbb{S}^1$ is a local attractor for
 $G_{0,0}$. -/
 theorem isLocalAttractor_symAttrPlusSet {α : ℝ} (hα : 1 < α) :
-    IsLocalAttractor (skewMap α 0 0) (symAttrPlusSet α) :=
-  isLocalAttractor_singleton_unforcedAttrPlus hα (neg_lt_zero.mpr (critParam_pos hα))
+    IsLocalAttractor (skewMap α 0 0) (symAttrPlusSet α) := by
+  rw [symAttrPlusSet_def, symAttrPt_def]
+  exact isLocalAttractor_singleton_unforcedAttrPlus hα (neg_lt_zero.mpr (critParam_pos hα))
 
 /-- For $\alpha > 1$, $\mathcal{A}^- = \{-a_0\} \times \mathbb{S}^1$ is a local attractor for
 $G_{0,0}$. -/
@@ -453,12 +455,13 @@ theorem frontier_basinOfAttraction_symAttrMinusSet {α : ℝ} (hα : 1 < α) :
     frontier (basinOfAttraction (skewMap α 0 0) (symAttrMinusSet α)) = symEdgeSet := by
   rw [basinOfAttraction_symAttrMinusSet hα, frontier_Iio_prod_univ, symEdgeSet_def]
 
-/-- $\mathcal{C} = \{0\} \times \mathbb{S}^1$ is an edge state of $G_{0,0}$. -/
-theorem isEdgeStateOn_symEdgeSet (α : ℝ) :
-    IsEdgeStateOn (skewMap α 0 0) symEdgeSet symEdgeSet := by
-  apply isEdgeStateOn_self
-  refine isInvariantSet_singleton_prod_univ ?_
-  simp [unforcedMap_def]
+/-- For $\alpha > 1$, $\mathcal{C} = \{0\} \times \mathbb{S}^1$ is an edge state on the shared
+basin boundary of $\mathcal{A}^\pm$ under $G_{0,0}$. -/
+theorem isEdgeStateOn_symEdgeSet {α : ℝ} (hα : 1 < α) :
+    IsEdgeStateOn (skewMap α 0 0)
+      (frontier (basinOfAttraction (skewMap α 0 0) (symAttrPlusSet α))) symEdgeSet := by
+  rw [frontier_basinOfAttraction_symAttrPlusSet hα]
+  exact isEdgeStateOn_self (isInvariantSet_singleton_prod_univ (by simp [unforcedMap_def]))
 
 /-! ### General unforced regime ($\sigma = 0$, $\alpha > 1$) -/
 
@@ -469,7 +472,7 @@ noncomputable def unforcedAttrPlusSet (α β : ℝ) : Set (ℝ × Circle2Pi) :=
 
 /-- Definitional unfolding of `unforcedAttrPlusSet`. -/
 lemma unforcedAttrPlusSet_def (α β : ℝ) :
-    unforcedAttrPlusSet α β = {unforcedAttrPlus α β} ×ˢ (Set.univ : Set Circle2Pi) := rfl
+    unforcedAttrPlusSet α β = {unforcedAttrPlus α β} ×ˢ (Set.univ : Set Circle2Pi) := by rfl
 
 @[simp, grind =]
 lemma mem_unforcedAttrPlusSet_iff {α β : ℝ} {p : ℝ × Circle2Pi} :
@@ -483,7 +486,7 @@ noncomputable def unforcedAttrMinusSet (α β : ℝ) : Set (ℝ × Circle2Pi) :=
 
 /-- Definitional unfolding of `unforcedAttrMinusSet`. -/
 lemma unforcedAttrMinusSet_def (α β : ℝ) :
-    unforcedAttrMinusSet α β = {unforcedAttrMinus α β} ×ˢ (Set.univ : Set Circle2Pi) := rfl
+    unforcedAttrMinusSet α β = {unforcedAttrMinus α β} ×ˢ (Set.univ : Set Circle2Pi) := by rfl
 
 @[simp, grind =]
 lemma mem_unforcedAttrMinusSet_iff {α β : ℝ} {p : ℝ × Circle2Pi} :
@@ -497,7 +500,7 @@ noncomputable def unforcedEdgeSet (α β : ℝ) : Set (ℝ × Circle2Pi) :=
 
 /-- Definitional unfolding of `unforcedEdgeSet`. -/
 lemma unforcedEdgeSet_def (α β : ℝ) :
-    unforcedEdgeSet α β = {unforcedRepeller α β} ×ˢ (Set.univ : Set Circle2Pi) := rfl
+    unforcedEdgeSet α β = {unforcedRepeller α β} ×ˢ (Set.univ : Set Circle2Pi) := by rfl
 
 @[simp, grind =]
 lemma mem_unforcedEdgeSet_iff {α β : ℝ} {p : ℝ × Circle2Pi} :
@@ -505,7 +508,8 @@ lemma mem_unforcedEdgeSet_iff {α β : ℝ} {p : ℝ × Circle2Pi} :
   simp [unforcedEdgeSet]
 
 @[simp]
-lemma unforcedAttrPlusSet_zero (α : ℝ) : unforcedAttrPlusSet α 0 = symAttrPlusSet α := rfl
+lemma unforcedAttrPlusSet_zero (α : ℝ) : unforcedAttrPlusSet α 0 = symAttrPlusSet α := by
+  simp [unforcedAttrPlusSet_def, symAttrPlusSet_def, symAttrPt_def]
 
 @[simp]
 lemma unforcedAttrMinusSet_zero (α : ℝ) : unforcedAttrMinusSet α 0 = symAttrMinusSet α := by

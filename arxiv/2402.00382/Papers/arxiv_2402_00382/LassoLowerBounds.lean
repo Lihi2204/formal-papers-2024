@@ -27,21 +27,21 @@ condition-$\alpha$ block design $X_\alpha$, and Greenberg–Mohri binomial antic
 ## Main declarations
 
 - **Lower-bound signal $\theta^\star(\eta)$, threshold $\bar{\lambda}$, and auxiliary bounds**:
-  `Papers.«arxiv-2402.00382».lassoLowerDesign`, `Papers.«arxiv-2402.00382».lassoLowerDesign_apply`,
-  `Papers.«arxiv-2402.00382».lassoLowerDesign_transpose_mul_self`,
-  `Papers.«arxiv-2402.00382».one_div_smul_lassoLowerDesign_gram`,
-  `Papers.«arxiv-2402.00382».lassoLowerDesign_mem_designClass`,
-  `Papers.«arxiv-2402.00382».posDef_gram_lassoLowerDesign`,
-  `Papers.«arxiv-2402.00382».lassoLowerParam`, `Papers.«arxiv-2402.00382».lassoLowerThresh`,
-  `Papers.«arxiv-2402.00382».lassoTermOne`, `Papers.«arxiv-2402.00382».lassoTermTwo`,
-  `Papers.«arxiv-2402.00382».lassoAuxZ`, `Papers.«arxiv-2402.00382».lassoAuxW`.
+  `Papers.arxiv_2402_00382.lassoLowerDesign`, `Papers.arxiv_2402_00382.lassoLowerDesign_apply`,
+  `Papers.arxiv_2402_00382.lassoLowerDesign_transpose_mul_self`,
+  `Papers.arxiv_2402_00382.one_div_smul_lassoLowerDesign_gram`,
+  `Papers.arxiv_2402_00382.lassoLowerDesign_mem_designClass`,
+  `Papers.arxiv_2402_00382.posDef_gram_lassoLowerDesign`,
+  `Papers.arxiv_2402_00382.lassoLowerParam`, `Papers.arxiv_2402_00382.lassoLowerThresh`,
+  `Papers.arxiv_2402_00382.lassoTermOne`, `Papers.arxiv_2402_00382.lassoTermTwo`,
+  `Papers.arxiv_2402_00382.lassoAuxZ`, `Papers.arxiv_2402_00382.lassoAuxW`.
 - **Gaussian tail anticoncentration & binomial constant lower bound**:
-  `Papers.«arxiv-2402.00382».lassoTailProb`, `Papers.«arxiv-2402.00382».lassoTailProb_mem_Icc`,
-  `Papers.«arxiv-2402.00382».hasLaw_lassoAuxZ`, `Papers.«arxiv-2402.00382».hasLaw_lassoAuxW`,
-  `Papers.«arxiv-2402.00382».lassoConstC1`, `Papers.«arxiv-2402.00382».lassoConstC2`,
-  `Papers.«arxiv-2402.00382».one_half_le_lassoConstC1`,
-  `Papers.«arxiv-2402.00382».lassoTailProb_le_lassoConstC2`,
-  `Papers.«arxiv-2402.00382».lasso_lower_constant_ge`.
+  `Papers.arxiv_2402_00382.lassoTailProb`, `Papers.arxiv_2402_00382.lassoTailProb_mem_Icc`,
+  `Papers.arxiv_2402_00382.hasLaw_lassoAuxZ`, `Papers.arxiv_2402_00382.hasLaw_lassoAuxW`,
+  `Papers.arxiv_2402_00382.lassoConstC1`, `Papers.arxiv_2402_00382.lassoConstC2`,
+  `Papers.arxiv_2402_00382.one_half_le_lassoConstC1`,
+  `Papers.arxiv_2402_00382.lassoTailProb_le_lassoConstC2`,
+  `Papers.arxiv_2402_00382.lasso_lower_constant_ge`.
 
 ## Source correspondence
 
@@ -78,13 +78,13 @@ noncomputable def lassoLowerDesign (n d : ℕ) (B α : ℝ) : Matrix (Fin n) (Fi
   Matrix.of fun i j ↦ if i.1 = j.1 then
     (if j.1 < d / 2 then Real.sqrt ((n : ℝ) * α / B) else Real.sqrt ((n : ℝ) / B)) else 0
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».lassoLowerDesign`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.lassoLowerDesign`. -/
 lemma lassoLowerDesign_def (n d : ℕ) (B α : ℝ) :
     lassoLowerDesign n d B α = Matrix.of fun i j ↦ if i.1 = j.1 then
       (if j.1 < d / 2 then Real.sqrt ((n : ℝ) * α / B) else Real.sqrt ((n : ℝ) / B)) else 0 := by
   rfl
 
-/-- Entrywise evaluation of `Papers.«arxiv-2402.00382».lassoLowerDesign`. -/
+/-- Entrywise evaluation of `Papers.arxiv_2402_00382.lassoLowerDesign`. -/
 @[simp, grind =]
 lemma lassoLowerDesign_apply (n d : ℕ) (B α : ℝ) (i : Fin n) (j : Fin d) :
     lassoLowerDesign n d B α i j = if i.1 = j.1 then
@@ -179,12 +179,12 @@ noncomputable def lassoLowerParam {d : ℕ}
   WithLp.toLp 2 fun i : Fin d ↦
     if h : d / 2 ≤ i.1 ∧ i.1 < 2 * (d / 2) then η ⟨i.1 - d / 2, by omega⟩ else 0
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».lassoLowerParam`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.lassoLowerParam`. -/
 lemma lassoLowerParam_def {d : ℕ} (η : EuclideanSpace ℝ (Fin (d / 2))) :
     lassoLowerParam η = WithLp.toLp 2 fun i : Fin d ↦
       if h : d / 2 ≤ i.1 ∧ i.1 < 2 * (d / 2) then η ⟨i.1 - d / 2, by omega⟩ else 0 := by rfl
 
-/-- Coordinatewise evaluation of `Papers.«arxiv-2402.00382».lassoLowerParam`. -/
+/-- Coordinatewise evaluation of `Papers.arxiv_2402_00382.lassoLowerParam`. -/
 lemma lassoLowerParam_apply {d : ℕ} (η : EuclideanSpace ℝ (Fin (d / 2))) (i : Fin d) :
     lassoLowerParam η i =
       if h : d / 2 ≤ i.1 ∧ i.1 < 2 * (d / 2) then η ⟨i.1 - d / 2, by omega⟩ else 0 := by rfl
@@ -276,7 +276,7 @@ splitting the small-penalty false-positive regime and the large-penalty overshri
 noncomputable def lassoLowerThresh (n : ℕ) (σ B α : ℝ) : ℝ :=
   Real.sqrt (σ ^ 2 / n * (α / B))
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».lassoLowerThresh`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.lassoLowerThresh`. -/
 lemma lassoLowerThresh_def (n : ℕ) (σ B α : ℝ) :
     lassoLowerThresh n σ B α = Real.sqrt (σ ^ 2 / n * (α / B)) := by rfl
 
@@ -289,7 +289,7 @@ noncomputable def lassoTermOne (n d : ℕ) (σ B α : ℝ) (y : EuclideanSpace �
       (Real.softThreshold (lam.1 * B / α)
         (olsEstimate (lassoLowerDesign n d B α) y ⟨i.1, by omega⟩)) ^ 2
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».lassoTermOne`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.lassoTermOne`. -/
 lemma lassoTermOne_def (n d : ℕ) (σ B α : ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     lassoTermOne n d σ B α y =
       ⨅ lam : Set.Ioc 0 (lassoLowerThresh n σ B α),
@@ -307,7 +307,7 @@ noncomputable def lassoTermTwo (n d : ℕ) (σ B α : ℝ) (η : EuclideanSpace 
       (Real.softThreshold (lam.1 * B)
         (olsEstimate (lassoLowerDesign n d B α) y ⟨d / 2 + i.1, by omega⟩) - η i) ^ 2
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».lassoTermTwo`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.lassoTermTwo`. -/
 lemma lassoTermTwo_def (n d : ℕ) (σ B α : ℝ) (η : EuclideanSpace ℝ (Fin (d / 2)))
     (y : EuclideanSpace ℝ (Fin n)) :
     lassoTermTwo n d σ B α η y =
@@ -325,7 +325,7 @@ noncomputable def lassoAuxZ (n d : ℕ) (σ B α : ℝ) (y : EuclideanSpace ℝ 
     Set.indicator {u : ℝ | 3 / 2 ≤ |u| / Real.sqrt (σ ^ 2 * B / ((n : ℝ) * α))} (1 : ℝ → ℕ)
       (olsEstimate (lassoLowerDesign n d B α) y ⟨i.1, by omega⟩)
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».lassoAuxZ`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.lassoAuxZ`. -/
 lemma lassoAuxZ_def (n d : ℕ) (σ B α : ℝ) (y : EuclideanSpace ℝ (Fin n)) :
     lassoAuxZ n d σ B α y =
       ∑ i : Fin (d / 2),
@@ -340,7 +340,7 @@ noncomputable def lassoAuxW (n d : ℕ) (B α : ℝ) (η : EuclideanSpace ℝ (F
   Set.indicator (Set.Iic (η i)) (1 : ℝ → ℕ)
     (olsEstimate (lassoLowerDesign n d B α) y ⟨d / 2 + i.1, by omega⟩)
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».lassoAuxW`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.lassoAuxW`. -/
 lemma lassoAuxW_def (n d : ℕ) (B α : ℝ) (η : EuclideanSpace ℝ (Fin (d / 2)))
     (y : EuclideanSpace ℝ (Fin n)) (i : Fin (d / 2)) :
     lassoAuxW n d B α η y i =
@@ -358,7 +358,7 @@ $p = \mathbb{P}_{u \sim \mathsf{N}(0, 1)}(|u| \ge 3 / 2)$. -/
 noncomputable def lassoTailProb : ℝ :=
   (gaussianReal 0 1).real {u : ℝ | 3 / 2 ≤ |u|}
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».lassoTailProb`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.lassoTailProb`. -/
 lemma lassoTailProb_def :
     lassoTailProb = (gaussianReal 0 1).real {u : ℝ | 3 / 2 ≤ |u|} := by rfl
 
@@ -769,7 +769,7 @@ noncomputable def lassoConstC1 (n d : ℕ) (σ B α : ℝ)
     (linearRegMeasure (lassoLowerDesign n d B α) (lassoLowerParam η) σ).real
       {y | (ℓ.1 : ℝ) / 2 ≤ ∑ i : Fin (d / 2) with i.1 < ℓ.1, (lassoAuxW n d B α η y i : ℝ)}
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».lassoConstC1`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.lassoConstC1`. -/
 lemma lassoConstC1_def (n d : ℕ) (σ B α : ℝ) (η : EuclideanSpace ℝ (Fin (d / 2))) :
     lassoConstC1 n d σ B α η =
       ⨅ ℓ : Finset.Icc 1 (d / 2),
@@ -785,7 +785,7 @@ noncomputable def lassoConstC2 (n d : ℕ) (σ B α : ℝ)
   (linearRegMeasure (lassoLowerDesign n d B α) (lassoLowerParam η) σ).real
     {y | ((d / 2 : ℕ) : ℝ) * lassoTailProb ≤ (lassoAuxZ n d σ B α y : ℝ)}
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».lassoConstC2`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.lassoConstC2`. -/
 lemma lassoConstC2_def (n d : ℕ) (σ B α : ℝ) (η : EuclideanSpace ℝ (Fin (d / 2))) :
     lassoConstC2 n d σ B α η =
       (linearRegMeasure (lassoLowerDesign n d B α) (lassoLowerParam η) σ).real

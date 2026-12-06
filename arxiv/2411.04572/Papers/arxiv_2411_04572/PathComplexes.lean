@@ -58,7 +58,7 @@ regularisation under standard Lean axioms.
   holds whenever the vertex map is injective via `IsStrongPathMorphism.regularize_of_injective`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -113,7 +113,7 @@ theorem mem_of_isSubpath (P : PathComplex V) {l k : ℕ} {p' : ElementaryPath V 
   | dropLast _ ih => exact ih (P.dropLast_mem hp)
 
 /-- A path complex is regular if every constituent path is regular. -/
-def IsRegular (P : PathComplex V) : Prop :=
+@[expose] def IsRegular (P : PathComplex V) : Prop :=
   ∀ ⦃k : ℕ⦄ ⦃p : ElementaryPath V k⦄, p ∈ P.paths k → p.IsRegular
 
 lemma isRegular_iff {P : PathComplex V} :
@@ -215,13 +215,12 @@ lemma le_sInf {𝒮 : Set (OrderedSimplicialComplex V)} {L : OrderedSimplicialCo
     (h : ∀ K ∈ 𝒮, L ≤ K) : L ≤ sInf 𝒮 :=
   fun k p hp ↦ ⟨L.isSimplicial hp, fun K hK ↦ h K hK k p hp⟩
 
-@[simp]
 lemma le_sInf_iff {𝒮 : Set (OrderedSimplicialComplex V)} {L : OrderedSimplicialComplex V} :
     L ≤ sInf 𝒮 ↔ ∀ K ∈ 𝒮, L ≤ K :=
   ⟨fun hL _ hK ↦ hL.trans (sInf_le hK), le_sInf⟩
 
 /-- Underlying regular path complex of an ordered simplicial complex. -/
-def toPathComplex (K : OrderedSimplicialComplex V) : PathComplex V where
+@[expose] def toPathComplex (K : OrderedSimplicialComplex V) : PathComplex V where
   paths := K.simplices
   singleton_mem := K.singleton_mem
   dropFirst_mem := K.dropFirst_mem
@@ -258,7 +257,8 @@ variable {V₁ : Type u} {V₂ : Type v} {V₃ : Type w}
 
 /-- A map `f : V₁ → V₂` is a weak path morphism `P₁ → P₂` if every `p ∈ P₁` maps either to an
 irregular path or to a path in `P₂`. -/
-def IsWeakPathMorphism (P₁ : PathComplex V₁) (P₂ : PathComplex V₂) (f : V₁ → V₂) : Prop :=
+@[expose] def IsWeakPathMorphism (P₁ : PathComplex V₁) (P₂ : PathComplex V₂)
+    (f : V₁ → V₂) : Prop :=
   ∀ k (p : ElementaryPath V₁ k), p ∈ P₁.paths k → (p.map f).IsIrregular ∨ p.map f ∈ P₂.paths k
 
 lemma isWeakPathMorphism_iff {P₁ : PathComplex V₁} {P₂ : PathComplex V₂} {f : V₁ → V₂} :
@@ -267,7 +267,8 @@ lemma isWeakPathMorphism_iff {P₁ : PathComplex V₁} {P₂ : PathComplex V₂}
         (p.map f).IsIrregular ∨ p.map f ∈ P₂.paths k := Iff.rfl
 
 /-- A map `f : V₁ → V₂` is a strong path morphism `P₁ → P₂` if `f(p) ∈ P₂` for all `p ∈ P₁`. -/
-def IsStrongPathMorphism (P₁ : PathComplex V₁) (P₂ : PathComplex V₂) (f : V₁ → V₂) : Prop :=
+@[expose] def IsStrongPathMorphism (P₁ : PathComplex V₁) (P₂ : PathComplex V₂)
+    (f : V₁ → V₂) : Prop :=
   ∀ k (p : ElementaryPath V₁ k), p ∈ P₁.paths k → p.map f ∈ P₂.paths k
 
 lemma isStrongPathMorphism_iff {P₁ : PathComplex V₁} {P₂ : PathComplex V₂} {f : V₁ → V₂} :
@@ -276,7 +277,7 @@ lemma isStrongPathMorphism_iff {P₁ : PathComplex V₁} {P₂ : PathComplex V�
 
 /-- A map `f : V₁ → V₂` is a weak simplicial morphism `K₁ → K₂` if every simplex `p ∈ K₁` maps
 either to a non-simplicial path or to a simplex in `K₂`. -/
-def IsWeakSimplicialMorphism (K₁ : OrderedSimplicialComplex V₁)
+@[expose] def IsWeakSimplicialMorphism (K₁ : OrderedSimplicialComplex V₁)
     (K₂ : OrderedSimplicialComplex V₂) (f : V₁ → V₂) : Prop :=
   ∀ k (p : ElementaryPath V₁ k), p ∈ K₁.simplices k →
     ¬ (p.map f).IsSimplicial ∨ p.map f ∈ K₂.simplices k
@@ -290,7 +291,7 @@ lemma isWeakSimplicialMorphism_iff {K₁ : OrderedSimplicialComplex V₁}
 /-- A map `f : V₁ → V₂` is a triangle-collapsing simplicial morphism `K₁ → K₂` if it is a weak
 simplicial morphism and collapses any `2`-simplex `(v₀, v₁, v₂) ∈ K₁` with `f v₀ = f v₂` to a
 single vertex `f v₀ = f v₁ = f v₂`. -/
-def IsTriangleCollapsingSimplicialMorphism (K₁ : OrderedSimplicialComplex V₁)
+@[expose] def IsTriangleCollapsingSimplicialMorphism (K₁ : OrderedSimplicialComplex V₁)
     (K₂ : OrderedSimplicialComplex V₂) (f : V₁ → V₂) : Prop :=
   IsWeakSimplicialMorphism K₁ K₂ f ∧
     ∀ v₀ v₁ v₂ : V₁, ElementaryPath.triple v₀ v₁ v₂ ∈ K₁.simplices 2 →
@@ -305,7 +306,7 @@ lemma isTriangleCollapsingSimplicialMorphism_iff {K₁ : OrderedSimplicialComple
 
 /-- A map `f : V₁ → V₂` is a strong simplicial morphism `K₁ → K₂` if `f(p) ∈ K₂` for every
 simplex `p ∈ K₁`. -/
-def IsStrongSimplicialMorphism (K₁ : OrderedSimplicialComplex V₁)
+@[expose] def IsStrongSimplicialMorphism (K₁ : OrderedSimplicialComplex V₁)
     (K₂ : OrderedSimplicialComplex V₂) (f : V₁ → V₂) : Prop :=
   ∀ k (p : ElementaryPath V₁ k), p ∈ K₁.simplices k → p.map f ∈ K₂.simplices k
 
@@ -364,7 +365,7 @@ theorem IsTriangleCollapsingSimplicialMorphism.apply_eq_of_le_of_le
       exact (hf.2 (p i) (p m) (p j) (K₁.mem_of_isFace hp hface) hij).1.symm
 
 lemma isWeakPathMorphism_id (P : PathComplex V₁) : IsWeakPathMorphism P P id :=
-  fun _ p hp ↦ Or.inr (by simpa using hp)
+  fun _ p (hp : p ∈ P.paths _) ↦ Or.inr (by simpa using hp)
 
 lemma IsWeakPathMorphism.comp {P₁ : PathComplex V₁} {P₂ : PathComplex V₂} {P₃ : PathComplex V₃}
     {g : V₂ → V₃} {f : V₁ → V₂} (hg : IsWeakPathMorphism P₂ P₃ g)
@@ -375,7 +376,7 @@ lemma IsWeakPathMorphism.comp {P₁ : PathComplex V₁} {P₂ : PathComplex V₂
   · simpa using hg k (p.map f) hmem
 
 lemma isStrongPathMorphism_id (P : PathComplex V₁) : IsStrongPathMorphism P P id :=
-  fun _ p hp ↦ by simpa using hp
+  fun _ p (hp : p ∈ P.paths _) ↦ by simpa using hp
 
 lemma IsStrongPathMorphism.comp {P₁ : PathComplex V₁} {P₂ : PathComplex V₂}
     {P₃ : PathComplex V₃} {g : V₂ → V₃} {f : V₁ → V₂}
@@ -385,7 +386,7 @@ lemma IsStrongPathMorphism.comp {P₁ : PathComplex V₁} {P₂ : PathComplex V�
 
 lemma isWeakSimplicialMorphism_id (K : OrderedSimplicialComplex V₁) :
     IsWeakSimplicialMorphism K K id :=
-  fun _ p hp ↦ Or.inr (by simpa using hp)
+  fun _ p (hp : p ∈ K.simplices _) ↦ Or.inr (by simpa using hp)
 
 lemma IsWeakSimplicialMorphism.comp {K₁ : OrderedSimplicialComplex V₁}
     {K₂ : OrderedSimplicialComplex V₂} {K₃ : OrderedSimplicialComplex V₃}
@@ -398,7 +399,7 @@ lemma IsWeakSimplicialMorphism.comp {K₁ : OrderedSimplicialComplex V₁}
 
 lemma isStrongSimplicialMorphism_id (K : OrderedSimplicialComplex V₁) :
     IsStrongSimplicialMorphism K K id :=
-  fun _ p hp ↦ by simpa using hp
+  fun _ p (hp : p ∈ K.simplices _) ↦ by simpa using hp
 
 lemma IsStrongSimplicialMorphism.comp {K₁ : OrderedSimplicialComplex V₁}
     {K₂ : OrderedSimplicialComplex V₂} {K₃ : OrderedSimplicialComplex V₃}
@@ -562,7 +563,7 @@ end Morphisms
 /-! ### `k`-skeleton and regularisation -/
 
 /-- The `k`-skeleton `Sk_k(P)` of a path complex, retaining elementary `l`-paths with `l ≤ k`. -/
-def PathComplex.skeleton (k : ℕ) {V : Type u} (P : PathComplex V) : PathComplex V where
+@[expose] def PathComplex.skeleton (k : ℕ) {V : Type u} (P : PathComplex V) : PathComplex V where
   paths l := {p | p ∈ P.paths l ∧ l ≤ k}
   singleton_mem v := ⟨P.singleton_mem v, Nat.zero_le k⟩
   dropFirst_mem hp := ⟨P.dropFirst_mem hp.1, Nat.le_of_succ_le hp.2⟩
@@ -573,14 +574,14 @@ lemma PathComplex.mem_skeleton_paths {V : Type u} {k l : ℕ} {P : PathComplex V
     {p : ElementaryPath V l} : p ∈ (P.skeleton k).paths l ↔ p ∈ P.paths l ∧ l ≤ k := Iff.rfl
 
 lemma PathComplex.skeleton_le (k : ℕ) {V : Type u} (P : PathComplex V) : P.skeleton k ≤ P :=
-  fun _ _ hp ↦ hp.1
+  fun _ _ (hp : _ ∈ (P.skeleton k).paths _) ↦ hp.1
 
 lemma PathComplex.IsRegular.skeleton {V : Type u} {P : PathComplex V} (hP : P.IsRegular)
     (k : ℕ) : (P.skeleton k).IsRegular :=
   fun _ _ hp ↦ hP hp.1
 
 /-- The `k`-skeleton `Sk_k(K)` of an ordered simplicial complex. -/
-def OrderedSimplicialComplex.skeleton (k : ℕ) {V : Type u}
+@[expose] def OrderedSimplicialComplex.skeleton (k : ℕ) {V : Type u}
     (K : OrderedSimplicialComplex V) : OrderedSimplicialComplex V where
   simplices l := {p | p ∈ K.simplices l ∧ l ≤ k}
   isSimplicial hp := K.isSimplicial hp.1
@@ -626,7 +627,7 @@ lemma IsStrongSimplicialMorphism.skeleton {V₁ : Type u} {V₂ : Type v}
   fun l p hp ↦ ⟨hf l p hp.1, hp.2⟩
 
 /-- Regularisation `reg(P)` of a path complex, obtained by removing all irregular paths. -/
-def PathComplex.regularize {V : Type u} (P : PathComplex V) : PathComplex V where
+@[expose] def PathComplex.regularize {V : Type u} (P : PathComplex V) : PathComplex V where
   paths k := {p | p ∈ P.paths k ∧ p.IsRegular}
   singleton_mem v := ⟨P.singleton_mem v, ElementaryPath.isRegular_singleton v⟩
   dropFirst_mem hp := ⟨P.dropFirst_mem hp.1, hp.2.dropFirst⟩
@@ -640,10 +641,10 @@ lemma PathComplex.mem_regularize_paths {V : Type u} {k : ℕ} {P : PathComplex V
 /-- Regularisation produces a regular path complex. -/
 theorem PathComplex.isRegular_regularize {V : Type u} (P : PathComplex V) :
     P.regularize.IsRegular :=
-  fun _ _ hp ↦ hp.2
+  fun _ _ (hp : _ ∈ P.regularize.paths _) ↦ hp.2
 
 lemma PathComplex.regularize_le {V : Type u} (P : PathComplex V) : P.regularize ≤ P :=
-  fun _ _ hp ↦ hp.1
+  fun _ _ (hp : _ ∈ P.regularize.paths _) ↦ hp.1
 
 /-- Universal property of `P.regularize` as the maximal regular sub-path complex of `P`. -/
 theorem PathComplex.le_regularize_iff {V : Type u} {Q P : PathComplex V} (hQ : Q.IsRegular) :

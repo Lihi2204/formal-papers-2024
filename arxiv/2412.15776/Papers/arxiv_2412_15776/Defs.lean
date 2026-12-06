@@ -218,28 +218,30 @@ theorem IsSelfAmplifying.selfSufficient {H H' : MultiDirectedHypergraph V A} {M 
 theorem IsSelfAmplifying.netPosRealizable {H H' : MultiDirectedHypergraph V A} {M : Finset V}
     (h : IsSelfAmplifying H H' M) : IsNetPosRealizable H' M := h.2.2
 
-/-- A subhypergraph `H'` of `H` is *minimally self-amplifying* on a nonempty node set `M` if its
-`M`-restricted subhypergraph `H'.induceNodes M` (or `H'` itself when `H'.nodes = M`) is
-self-amplifying on `M` and contains no proper nonempty self-amplifying subhypergraph; more
-generally, `IsMinimallySelfAmplifying H H' M` states inclusion-minimality of `H'` among nonempty
-self-amplifying subhypergraphs of `H`. -/
+/-- A subhypergraph `H'` of `H` is *minimally self-amplifying* on a nonempty node set `M` if
+`H'` is self-amplifying on `M` and its `M`-restricted subhypergraph contains no proper
+nonempty self-amplifying subhypergraph `(H'', M'')` (with `M'' ⊆ M`, `H'' ≤ H'`, and either
+`H''.arcs ≠ H'.arcs` or `M'' ≠ M`). -/
 def IsMinimallySelfAmplifying (H H' : MultiDirectedHypergraph V A) (M : Finset V) : Prop :=
   M.Nonempty ∧ IsSelfAmplifying H H' M ∧
     ∀ (H'' : MultiDirectedHypergraph V A) (M'' : Finset V),
-      M''.Nonempty → IsSelfAmplifying H' H'' M'' → H'' = H'
+      M''.Nonempty → M'' ⊆ M → IsSelfAmplifying H' H'' M'' →
+        H''.arcs = H'.arcs ∧ M'' = M
 
 theorem isMinimallySelfAmplifying_def (H H' : MultiDirectedHypergraph V A) (M : Finset V) :
     IsMinimallySelfAmplifying H H' M =
       (M.Nonempty ∧ IsSelfAmplifying H H' M ∧
         ∀ (H'' : MultiDirectedHypergraph V A) (M'' : Finset V),
-          M''.Nonempty → IsSelfAmplifying H' H'' M'' → H'' = H') := by rfl
+          M''.Nonempty → M'' ⊆ M → IsSelfAmplifying H' H'' M'' →
+            H''.arcs = H'.arcs ∧ M'' = M) := by rfl
 
 @[simp, grind =]
 theorem isMinimallySelfAmplifying_iff {H H' : MultiDirectedHypergraph V A} {M : Finset V} :
     IsMinimallySelfAmplifying H H' M ↔
       M.Nonempty ∧ IsSelfAmplifying H H' M ∧
         ∀ (H'' : MultiDirectedHypergraph V A) (M'' : Finset V),
-          M''.Nonempty → IsSelfAmplifying H' H'' M'' → H'' = H' := Iff.rfl
+          M''.Nonempty → M'' ⊆ M → IsSelfAmplifying H' H'' M'' →
+            H''.arcs = H'.arcs ∧ M'' = M := Iff.rfl
 
 /-- The *amplification core* matrix `ℚ|_{M, ·} : Matrix M H'.arcs ℤ` associated with `(H', M)`,
 restricting rows of `H'.netMatrix ℤ` to `M` and columns to `H'.arcs`. -/

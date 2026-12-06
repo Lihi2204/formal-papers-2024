@@ -17,8 +17,6 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Analysis.SpecialFunctions.Sigmoid
-public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -31,7 +29,9 @@ import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.Complex.OperatorNorm
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Data.Matrix.Mul
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -54,7 +54,7 @@ decoder pipeline under standard Lean axioms.
 
 - **Smooth activations**: `hasDerivAt_softplus_inv` (for `Real.softplus`), `silu`, `silu_zero`,
   `continuous_silu`, `hasDerivAt_silu`.
-- **Layer normalization bounds and 1D convolution**: `coordVar_smul`,
+- **Layer normalization bounds and 1D convolution**: `coordMean_smul`, `coordVar_smul`,
   `layerNorm_shift_invariant`, `layerNorm_scale_invariant`, `abs_layerNorm_le`,
   `abs_layerNorm_two_lt_one`, `layerNorm_two_sum_eq_zero`, `layerNorm_two_zero_pos`,
   `layerNorm_two_zero_neg`, `conv1dSame`, `conv1dSame_zero_input`, `conv1dSame_kernel_one`,
@@ -81,7 +81,7 @@ In `MambaJSCC-v7.tex` (`arXiv:2409.16592v1`):
   `powerNorm`, `avgSignalPower_powerNorm`, `awgnChannel`, `rayleighChannel`, `mmseEqualizer`,
   `mmse_scalar_optimality`, `channelBandwidthRatio`, `imageMse`.
 - Section III.C (VSSM-CA Design, Fig. 1(b)): `Real.softplus`, `silu`, `NeuralNetwork.layerNorm`,
-  `NeuralNetwork.AffineLayer`, `NeuralNetwork.FeedForwardSublayer`, `conv1dSame`.
+  `NeuralNetwork.AffineLayer`, `NeuralNetwork.FeedForwardSublayer`.
 - Section IV.A (Experiment Setup): `channelBandwidthRatio_eq_one_forty_eighth`, `psnr`, `msssimDb`,
   `lpipsDb`.
 
@@ -92,7 +92,7 @@ None.
 
 namespace Papers.arxiv_2409_16592
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped Matrix
@@ -279,7 +279,7 @@ theorem conv1dSame_def {C L Ksz : ℕ} (K : Fin C → Fin Ksz → ℝ) (b : Fin 
         if h : 0 ≤ (t.1 : ℤ) + (k.1 : ℤ) - ((Ksz / 2 : ℕ) : ℤ) ∧
             (t.1 : ℤ) + (k.1 : ℤ) - ((Ksz / 2 : ℕ) : ℤ) < (L : ℤ) then
           K c k * x c ⟨((t.1 : ℤ) + (k.1 : ℤ) - ((Ksz / 2 : ℕ) : ℤ)).toNat, by omega⟩
-        else 0) + b c := rfl
+        else 0) + b c := by rfl
 
 /-- Coordinatewise evaluation of `conv1dSame`. -/
 @[simp, grind =]
@@ -290,7 +290,7 @@ theorem conv1dSame_apply {C L Ksz : ℕ} (K : Fin C → Fin Ksz → ℝ) (b : Fi
         if h : 0 ≤ (t.1 : ℤ) + (k.1 : ℤ) - ((Ksz / 2 : ℕ) : ℤ) ∧
             (t.1 : ℤ) + (k.1 : ℤ) - ((Ksz / 2 : ℕ) : ℤ) < (L : ℤ) then
           K c k * x c ⟨((t.1 : ℤ) + (k.1 : ℤ) - ((Ksz / 2 : ℕ) : ℤ)).toNat, by omega⟩
-        else 0) + b c := rfl
+        else 0) + b c := by rfl
 
 /-- Applying `conv1dSame` to the zero signal returns the channel bias `b`. -/
 theorem conv1dSame_zero_input {C L Ksz : ℕ} (K : Fin C → Fin Ksz → ℝ) (b : Fin C → ℝ)
@@ -320,7 +320,7 @@ theorem conv1dSame_add {C L Ksz : ℕ} (K : Fin C → Fin Ksz → ℝ) (x y : Fi
 /-- Explicit index bijection underlying 2D pixel shuffle, constructed directly from
 `finProdFinEquiv`. Groups `c * (rh * rw)` input channels into `c` groups of `rh * rw` sub-pixel
 offsets and cyclically interleaves them across spatial dimensions `rh * kh` and `rw * kw`. -/
-def pixelShuffleEquiv (c kh kw rh rw : ℕ) :
+@[expose] def pixelShuffleEquiv (c kh kw rh rw : ℕ) :
     (Fin (c * (rh * rw)) × Fin kh × Fin kw) ≃ (Fin c × Fin (rh * kh) × Fin (rw * kw)) :=
   let eChan : Fin (c * (rh * rw)) ≃ Fin c × (Fin rh × Fin rw) :=
     finProdFinEquiv.symm.trans (Equiv.prodCongr (Equiv.refl _) finProdFinEquiv.symm)
@@ -351,13 +351,14 @@ def pixelUnshuffle {R : Type*} {c kh kw rh rw : ℕ}
 theorem pixelShuffle_def {R : Type*} {c kh kw rh rw : ℕ}
     (x : Fin (c * (rh * rw)) → Fin kh → Fin kw → R) :
     pixelShuffle x = fun ci i j ↦
-      let idx := (pixelShuffleEquiv c kh kw rh rw).symm (ci, i, j); x idx.1 idx.2.1 idx.2.2 := rfl
+      let idx := (pixelShuffleEquiv c kh kw rh rw).symm (ci, i, j); x idx.1 idx.2.1 idx.2.2 := by
+  rfl
 
 /-- Definitional unfolding of `pixelUnshuffle`. -/
 theorem pixelUnshuffle_def {R : Type*} {c kh kw rh rw : ℕ}
     (y : Fin c → Fin (rh * kh) → Fin (rw * kw) → R) :
     pixelUnshuffle y = fun ch a b ↦
-      let idx := pixelShuffleEquiv c kh kw rh rw (ch, a, b); y idx.1 idx.2.1 idx.2.2 := rfl
+      let idx := pixelShuffleEquiv c kh kw rh rw (ch, a, b); y idx.1 idx.2.1 idx.2.2 := by rfl
 
 /-- Coordinatewise evaluation of `pixelShuffle`. -/
 @[simp, grind =]
@@ -365,7 +366,8 @@ theorem pixelShuffle_apply {R : Type*} {c kh kw rh rw : ℕ}
     (x : Fin (c * (rh * rw)) → Fin kh → Fin kw → R)
     (ci : Fin c) (i : Fin (rh * kh)) (j : Fin (rw * kw)) :
     pixelShuffle x ci i j =
-      let idx := (pixelShuffleEquiv c kh kw rh rw).symm (ci, i, j); x idx.1 idx.2.1 idx.2.2 := rfl
+      let idx := (pixelShuffleEquiv c kh kw rh rw).symm (ci, i, j); x idx.1 idx.2.1 idx.2.2 := by
+  rfl
 
 /-- Coordinatewise evaluation of `pixelUnshuffle`. -/
 @[simp, grind =]
@@ -373,7 +375,7 @@ theorem pixelUnshuffle_apply {R : Type*} {c kh kw rh rw : ℕ}
     (y : Fin c → Fin (rh * kh) → Fin (rw * kw) → R)
     (ch : Fin (c * (rh * rw))) (a : Fin kh) (b : Fin kw) :
     pixelUnshuffle y ch a b =
-      let idx := pixelShuffleEquiv c kh kw rh rw (ch, a, b); y idx.1 idx.2.1 idx.2.2 := rfl
+      let idx := pixelShuffleEquiv c kh kw rh rw (ch, a, b); y idx.1 idx.2.1 idx.2.2 := by rfl
 
 /-- Explicit cyclic coordinate selection identity for `pixelShuffle`. -/
 theorem pixelShuffle_apply_coord {R : Type*} {c kh kw rh rw : ℕ}
@@ -443,7 +445,7 @@ noncomputable def complexSignalEnergy {k : ℕ} (q : Fin k → ℂ) : ℝ := ∑
 
 /-- Definitional unfolding of `complexSignalEnergy`. -/
 theorem complexSignalEnergy_def {k : ℕ} (q : Fin k → ℂ) :
-    complexSignalEnergy q = ∑ i, ‖q i‖ ^ 2 := rfl
+    complexSignalEnergy q = ∑ i, ‖q i‖ ^ 2 := by rfl
 
 /-- `complexSignalEnergy` is always nonnegative. -/
 theorem complexSignalEnergy_nonneg {k : ℕ} (q : Fin k → ℂ) : 0 ≤ complexSignalEnergy q :=
@@ -462,7 +464,7 @@ noncomputable def avgSignalPower {k : ℕ} (q : Fin k → ℂ) : ℝ := complexS
 
 /-- Definitional unfolding of `avgSignalPower`. -/
 theorem avgSignalPower_def {k : ℕ} (q : Fin k → ℂ) :
-    avgSignalPower q = complexSignalEnergy q / (k : ℝ) := rfl
+    avgSignalPower q = complexSignalEnergy q / (k : ℝ) := by rfl
 
 /-- `avgSignalPower` is always nonnegative. -/
 theorem avgSignalPower_nonneg {k : ℕ} (q : Fin k → ℂ) : 0 ≤ avgSignalPower q :=
@@ -478,7 +480,7 @@ noncomputable def powerNorm {k : ℕ} (Ptx : ℝ) (q : Fin k → ℂ) : Fin k �
 theorem powerNorm_def {k : ℕ} (Ptx : ℝ) (q : Fin k → ℂ) :
     powerNorm Ptx q =
       if complexSignalEnergy q = 0 then 0
-      else fun i ↦ (Real.sqrt ((k : ℝ) * Ptx / complexSignalEnergy q) : ℂ) * q i := rfl
+      else fun i ↦ (Real.sqrt ((k : ℝ) * Ptx / complexSignalEnergy q) : ℂ) * q i := by rfl
 
 /-- `powerNorm` maps a zero-energy signal to `0`. -/
 @[simp, grind =]
@@ -514,24 +516,24 @@ theorem avgSignalPower_powerNorm {k : ℕ} (hk : 0 < k) {Ptx : ℝ} (hP : 0 ≤ 
 def awgnChannel {k : ℕ} (q n : Fin k → ℂ) : Fin k → ℂ := q + n
 
 /-- Definitional unfolding of `awgnChannel`. -/
-theorem awgnChannel_def {k : ℕ} (q n : Fin k → ℂ) : awgnChannel q n = q + n := rfl
+theorem awgnChannel_def {k : ℕ} (q n : Fin k → ℂ) : awgnChannel q n = q + n := by rfl
 
 /-- Coordinatewise evaluation of `awgnChannel`. -/
 @[simp, grind =]
 theorem awgnChannel_apply {k : ℕ} (q n : Fin k → ℂ) (i : Fin k) :
-    awgnChannel q n i = q i + n i := rfl
+    awgnChannel q n i = q i + n i := by rfl
 
 /-- Flat Rayleigh fading channel model $r_i = h_i q_i + n_i$. -/
 def rayleighChannel {k : ℕ} (h q n : Fin k → ℂ) : Fin k → ℂ := fun i ↦ h i * q i + n i
 
 /-- Definitional unfolding of `rayleighChannel`. -/
 theorem rayleighChannel_def {k : ℕ} (h q n : Fin k → ℂ) :
-    rayleighChannel h q n = fun i ↦ h i * q i + n i := rfl
+    rayleighChannel h q n = fun i ↦ h i * q i + n i := by rfl
 
 /-- Coordinatewise evaluation of `rayleighChannel`. -/
 @[simp, grind =]
 theorem rayleighChannel_apply {k : ℕ} (h q n : Fin k → ℂ) (i : Fin k) :
-    rayleighChannel h q n i = h i * q i + n i := rfl
+    rayleighChannel h q n i = h i * q i + n i := by rfl
 
 /-- Under unit fading gains `h = 1`, `rayleighChannel` reduces to `awgnChannel`. -/
 theorem rayleighChannel_one {k : ℕ} (q n : Fin k → ℂ) :
@@ -544,12 +546,12 @@ noncomputable def mmseEqualizer {k : ℕ} (h : Fin k → ℂ) (σSq : ℝ) (r : 
 
 /-- Definitional unfolding of `mmseEqualizer`. -/
 theorem mmseEqualizer_def {k : ℕ} (h : Fin k → ℂ) (σSq : ℝ) (r : Fin k → ℂ) :
-    mmseEqualizer h σSq r = fun i ↦ (star (h i) / ((‖h i‖ ^ 2 + σSq : ℝ) : ℂ)) * r i := rfl
+    mmseEqualizer h σSq r = fun i ↦ (star (h i) / ((‖h i‖ ^ 2 + σSq : ℝ) : ℂ)) * r i := by rfl
 
 /-- Coordinatewise evaluation of `mmseEqualizer`. -/
 @[simp, grind =]
 theorem mmseEqualizer_apply {k : ℕ} (h : Fin k → ℂ) (σSq : ℝ) (r : Fin k → ℂ) (i : Fin k) :
-    mmseEqualizer h σSq r i = (star (h i) / ((‖h i‖ ^ 2 + σSq : ℝ) : ℂ)) * r i := rfl
+    mmseEqualizer h σSq r i = (star (h i) / ((‖h i‖ ^ 2 + σSq : ℝ) : ℂ)) * r i := by rfl
 
 /-- At zero noise variance (`σSq = 0`) and nonzero channel gain `h i ≠ 0`, `mmseEqualizer`
 reduces to zero-forcing inversion $(h_i)^{-1} r_i$. -/
@@ -716,7 +718,7 @@ noncomputable def channelBandwidthRatio (c p w P W : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `channelBandwidthRatio`. -/
 theorem channelBandwidthRatio_def (c p w P W : ℕ) :
-    channelBandwidthRatio c p w P W = (c * p * w : ℝ) / (3 * P * W : ℝ) := rfl
+    channelBandwidthRatio c p w P W = (c * p * w : ℝ) / (3 * P * W : ℝ) := by rfl
 
 /-- `channelBandwidthRatio` is strictly positive when all channel and image dimensions are
 strictly positive. -/
@@ -738,7 +740,7 @@ noncomputable def imageMse {P W : ℕ} (s sHat : Fin 3 → Fin P → Fin W → �
 theorem imageMse_def {P W : ℕ} (s sHat : Fin 3 → Fin P → Fin W → ℝ) :
     imageMse s sHat =
       (∑ ch : Fin 3, ∑ i : Fin P, ∑ j : Fin W, (s ch i j - sHat ch i j) ^ 2) /
-        (3 * P * W : ℝ) := rfl
+        (3 * P * W : ℝ) := by rfl
 
 /-- `imageMse` is always nonnegative. -/
 theorem imageMse_nonneg {P W : ℕ} (s sHat : Fin 3 → Fin P → Fin W → ℝ) :
@@ -782,7 +784,7 @@ noncomputable def psnr (maxVal mseVal : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `psnr`. -/
 theorem psnr_def (maxVal mseVal : ℝ) :
-    psnr maxVal mseVal = 10 * Real.logb 10 (maxVal ^ 2 / mseVal) := rfl
+    psnr maxVal mseVal = 10 * Real.logb 10 (maxVal ^ 2 / mseVal) := by rfl
 
 /-- For fixed `0 < maxVal`, `psnr` is strictly antitone on positive MSE values. -/
 theorem psnr_strictAnti_in_mse {maxVal : ℝ} (hmax : 0 < maxVal) {m₁ m₂ : ℝ}
@@ -807,7 +809,7 @@ $\mathrm{MSSSIM}_{\mathrm{dB}}(m) = -10 \log_{10}(1 - m)$. -/
 noncomputable def msssimDb (m : ℝ) : ℝ := -10 * Real.logb 10 (1 - m)
 
 /-- Definitional unfolding of `msssimDb`. -/
-theorem msssimDb_def (m : ℝ) : msssimDb m = -10 * Real.logb 10 (1 - m) := rfl
+theorem msssimDb_def (m : ℝ) : msssimDb m = -10 * Real.logb 10 (1 - m) := by rfl
 
 /-- `msssimDb` vanishes at `m = 0`. -/
 @[simp, grind =]
@@ -832,7 +834,7 @@ $\mathrm{LPIPS}_{\mathrm{dB}}(l) = 10 \log_{10}(l)$. -/
 noncomputable def lpipsDb (l : ℝ) : ℝ := 10 * Real.logb 10 l
 
 /-- Definitional unfolding of `lpipsDb`. -/
-theorem lpipsDb_def (l : ℝ) : lpipsDb l = 10 * Real.logb 10 l := rfl
+theorem lpipsDb_def (l : ℝ) : lpipsDb l = 10 * Real.logb 10 l := by rfl
 
 /-- `lpipsDb` is strictly increasing on `(0, ∞)`. -/
 theorem lpipsDb_strictMono : StrictMonoOn lpipsDb (Set.Ioi 0) := by

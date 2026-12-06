@@ -58,29 +58,35 @@ cross-entropy, and the cumulant generating function of the reward under the opti
 ## Source correspondence
 
 - `main.tex` (arXiv:2404.01730v1):
-  - Definition `\label{definition:alignment_distribution}` (L292–299): `alignmentPartition`,
+  - Definition 1 (alignment distribution, L292–299): `alignmentPartition`,
     `alignmentDistribution`, `alignmentDistribution_apply`,
     `alignmentDistribution_eq_exp_of_partition_eq_one`.
-  - Equation `\label{eq:define-KL-H}` (L307–311): `realCrossEntropy`, `realKL`,
+  - Eq. (1) (L307–311): `realCrossEntropy`, `realKL`,
     `realCrossEntropy_eq_toReal_pmfCrossEntropy`, `realKL_eq_toReal_klDiv`.
-  - Definition `\label{definition:RL_alignment}` (L316–323): `IsOptimalKLAligned`,
+  - Definition 2 (KL-constrained RL, L316–323): `IsOptimalKLAligned`,
     `isOptimalKLAligned_iff`.
-  - Lemma `\label{lemma:solution_to_KL_RL}` & Appendix `\label{app:solution_to_KL_RL}` (L357–379,
-    L1124–1144): `mismatchedTiltZ`, `mismatchedTilt`, `mismatchedTilt_isOptimalKLAligned`,
-    `existsUnique_tiltParameter`, `existsUnique_optimalKLAligned`,
-    `pure_ymax_isOptimalKLAligned_of_ge`.
-  - Definition (aligned family, L384–389): `alignedFamily`, `mem_alignedFamily_iff`,
+  - Lemma 1 & Appendix A (L357–379, L1124–1144): `mismatchedTiltZ`, `mismatchedTilt`,
+    `mismatchedTilt_isOptimalKLAligned`, `existsUnique_tiltParameter`,
+    `existsUnique_optimalKLAligned`, `solution_to_KL_RL`, `pure_ymax_isOptimalKLAligned_of_ge`,
+    `solution_to_KL_RL_all_budgets`.
+  - Definition 4 (aligned family, L384–389): `alignedFamily`, `mem_alignedFamily_iff`,
     `alignedFamily_eq_optimalKLAligned_Ico`.
-  - Lemma `\label{lem:almost-optimal-aligned}` (L392–418): `klDiv_le_of_crossEntropy_le`.
-  - Definition (Rényi cross entropy, L422–428): `renyiCrossEntropy`, `renyiCrossEntropy_one`,
+  - Lemma 2 (L392–418): `klDiv_le_of_crossEntropy_le`.
+  - Definition 5 (Rényi cross entropy, L422–428): `renyiCrossEntropy`, `renyiCrossEntropy_one`,
     `tendsto_renyiCrossEntropy_one`.
-  - Lemma `\label{lem:cumulant-general}` (L430–462): `rewardCumulant`,
-    `rewardCumulant_eq_neg_renyiCrossEntropy`, `rewardCumulant_zero`.
-  - Lemma `\label{lem:tilt-tilt}` (L1617–1630): `mismatchedTilt_add`.
+  - Lemma 3 (L430–462): `rewardCumulant`, `rewardCumulant_eq_neg_renyiCrossEntropy`,
+    `rewardCumulant_zero`.
+  - Lemma 10 (L1617–1630): `mismatchedTilt_add`.
 
 ## Formalization notes
 
-None.
+- Lemma 1 (`main.tex:357-376`) writes $\alpha(\Delta) \ge 0$ as solving
+  $D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p) = \Delta$ for $\Delta \ge 0$. Because
+  $\sup_{\alpha \ge 0} D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p) = -\log p(y_{\max})$,
+  `solution_to_KL_RL` establishes unique existence of $\alpha(\Delta)$ on
+  $0 \le \Delta < -\log p(y_{\max})$, `pure_ymax_isOptimalKLAligned_of_ge` establishes unique
+  optimality of $\delta_{y_{\max}}$ on $\Delta \ge -\log p(y_{\max})$, and
+  `solution_to_KL_RL_all_budgets` unifies all $\Delta \ge 0$.
 -/
 
 public section
@@ -881,6 +887,25 @@ theorem existsUnique_optimalKLAligned [Nonempty Y] {p q : PMF Y} (hp : ∀ y : Y
   · rw [← hα_eq]
     exact ⟨mismatchedTilt hp hq α, mismatchedTilt_isOptimalKLAligned hp hq hα_pos⟩
 
+/-- Lemma 1 (`lemma:solution_to_KL_RL`, `main.tex:357-376`): on $0 \le \Delta < -\log p(y_{\max})$,
+there is a unique $\alpha(\Delta) \ge 0$ solving
+$D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p) = \Delta$, and $T(q, p, \alpha(\Delta))$ is the unique
+optimal KL-aligned model of $p$ towards $q$ at budget $\Delta$. -/
+theorem solution_to_KL_RL [Nonempty Y] {p q : PMF Y} (hp : ∀ y : Y, p y ≠ 0)
+    (hq : ∀ y : Y, q y ≠ 0) (ymax : Y) (hmax : ∀ y : Y, y ≠ ymax → (q y).toReal < (q ymax).toReal)
+    {Δ : ℝ} (hΔ0 : 0 ≤ Δ) (hΔmax : Δ < -Real.log (p ymax).toReal) :
+    ∃! α : ℝ, 0 ≤ α ∧ realKL (mismatchedTilt hp hq α) p = Δ ∧
+      IsOptimalKLAligned p q (mismatchedTilt hp hq α) Δ ∧
+      ∀ ψ : PMF Y, IsOptimalKLAligned p q ψ Δ → ψ = mismatchedTilt hp hq α := by
+  obtain ⟨α, ⟨hα0, hα_eq⟩, hα_uniq⟩ := existsUnique_tiltParameter hp hq ymax hmax hΔ0 hΔmax
+  refine ⟨α, ⟨hα0, hα_eq, ?_⟩, fun β ⟨hβ0, hβ_eq, _⟩ ↦ hα_uniq β ⟨hβ0, hβ_eq⟩⟩
+  rcases eq_or_lt_of_le hα0 with rfl | hα_pos
+  · rw [mismatchedTilt_zero, realKL_self] at hα_eq
+    subst hα_eq
+    simpa [mismatchedTilt_zero] using ref_isOptimalKLAligned_zero p q
+  · rw [← hα_eq]
+    exact mismatchedTilt_isOptimalKLAligned hp hq hα_pos
+
 /-- Boundary / slack-constraint regime: when $\Delta \ge -\log p(y_{\max})$, the Dirac mass
 $\delta_{y_{\max}}$ is the unique optimal KL-aligned model of $p$ towards $q$. -/
 theorem pure_ymax_isOptimalKLAligned_of_ge {p q : PMF Y} (hp : ∀ y : Y, p y ≠ 0)
@@ -964,6 +989,25 @@ theorem pure_ymax_isOptimalKLAligned_of_ge {p q : PMF Y} (hp : ∀ y : Y, p y �
     simp only [PMF.pure_apply, hy, ↓reduceIte]
     by_contra hne0
     linarith [ENNReal.toReal_pos hne0 (ψ.apply_ne_top y)]
+
+/-- Complete two-regime Lemma 1 (`lemma:solution_to_KL_RL`): for every KL budget $\Delta \ge 0$,
+there is a unique optimal KL-aligned model $\phi_\Delta$, given by $T(q, p, \alpha(\Delta))$ when
+$\Delta < -\log p(y_{\max})$ and by $\delta_{y_{\max}}$ when $\Delta \ge -\log p(y_{\max})$. -/
+theorem solution_to_KL_RL_all_budgets [Nonempty Y] {p q : PMF Y} (hp : ∀ y : Y, p y ≠ 0)
+    (hq : ∀ y : Y, q y ≠ 0) (ymax : Y) (hmax : ∀ y : Y, y ≠ ymax → (q y).toReal < (q ymax).toReal)
+    {Δ : ℝ} (hΔ0 : 0 ≤ Δ) :
+    ∃! ϕ : PMF Y, IsOptimalKLAligned p q ϕ Δ ∧
+      (Δ < -Real.log (p ymax).toReal →
+        ∃ α : ℝ, 0 ≤ α ∧ realKL (mismatchedTilt hp hq α) p = Δ ∧ ϕ = mismatchedTilt hp hq α) ∧
+      (-Real.log (p ymax).toReal ≤ Δ → ϕ = PMF.pure ymax) := by
+  by_cases hlt : Δ < -Real.log (p ymax).toReal
+  · obtain ⟨α, ⟨hα0, hα_eq, hopt, huniq⟩, _⟩ := solution_to_KL_RL hp hq ymax hmax hΔ0 hlt
+    refine ⟨mismatchedTilt hp hq α, ⟨hopt, fun _ ↦ ⟨α, hα0, hα_eq, rfl⟩,
+      fun hge ↦ absurd hlt (not_lt.mpr hge)⟩, fun ψ ⟨hψ_opt, _⟩ ↦ huniq ψ hψ_opt⟩
+  · have hge : -Real.log (p ymax).toReal ≤ Δ := le_of_not_gt hlt
+    obtain ⟨hopt, huniq⟩ := pure_ymax_isOptimalKLAligned_of_ge hp hq ymax hmax hge
+    exact ⟨PMF.pure ymax, ⟨hopt, fun hlt' ↦ absurd hlt' hlt, fun _ ↦ rfl⟩,
+      fun ψ ⟨hψ_opt, _⟩ ↦ huniq ψ hψ_opt⟩
 
 /-- When `2 ≤ Fintype.card Y` and `ymax` is the unique maximizer of `q`, every mismatched tilt
 $T(q, p, \alpha)$ ($\alpha \ge 0$) has strictly smaller KL divergence to $p$ than the boundary

@@ -37,13 +37,12 @@ This package formalizes the complete discrete variational framework, finite-diff
 6. **Discrete first-order Stokes formulation, inf–sup stability, and robust loss** (`Papers.arxiv_2401_02300.StokesFormulation`, `StokesBlocks`, `StokesKernelStability`, `StokesInfSup`, `StokesRobustLoss`, `main.tex:974–1543`):
    - Discrete spaces $D^\sigma_h$, $D_{0,h}^2$, $D^p_h$, $\widetilde{D^p_h}$, Kronecker delta basis `stokesTildeBasis`, first-order operator `stokesOp`, adjoint `stokesAdjointOp`, integration by parts `stokesBilin_eq_adjoint`, and adjoint graph inner product `stokesGraphInner`.
    - Block matrix decompositions of $G$ and $M$ (`stokesGraphGram_eq_fromBlocks3`, `stokesL2Gram_eq_smul_one`) and positive definiteness (`stokesGraphGram_posDef`, `stokesL2Gram_posDef`).
-   - Continuity $\mu = 1$ (`stokesBilin_bounded`), exact kernel characterization $\ker B = \ker B^T = \mathrm{span}\{k_0\}$ (`eq_smul_stokesKernelVec_of_forall_stokesBilin_left`, `eq_smul_stokesKernelVec_of_forall_stokesBilin_right`), Schur complement reduction `stokesInnerSup_eq_sqrt_schur`, generalized eigenvalue characterization $\alpha_{V_G} = \sqrt{\lambda_1}$ (`sInf_stokesGenEigSet_eq_sq`, `sInf_stokesVGRayleighSet_eq_sq`), discrete Babuška–Brezzi inf–sup inequality `exists_u_mul_le_stokesBilin_of_mem_U` with $\alpha_U \le \alpha_{V_G}$ (`stokesInfSupU_le_stokesInfSupVG`), and two-sided Stokes robust loss estimate `stokes_robustness_estimate`.
+   - Continuity $\mu = 1$ (`stokesBilin_bounded`), exact kernel characterization $\ker B = \ker B^T = \mathrm{span}\{k_0\}$ (`eq_smul_stokesKernelVec_of_forall_stokesBilin_left`, `eq_smul_stokesKernelVec_of_forall_stokesBilin_right`), Schur complement reduction `stokesInnerSup_eq_sqrt_schur`, generalized eigenvalue characterization $\alpha_{V_G} = \sqrt{\lambda_1}$ (`sInf_stokesGenEigSet_eq_sq`, `sInf_stokesVGRayleighSet_eq_sq`), discrete Babuška–Brezzi inf–sup inequality `exists_vg_mul_le_stokesBilin_of_mem_U` (and `exists_u_mul_le_stokesBilin_of_mem_U` with $\alpha_U \le \alpha_{V_G}$, `stokesInfSupU_le_stokesInfSupVG`), full $3 \times 3$ block Stokes robust loss `stokesRobustLoss` (`stokesRobustLoss_eq_dotProduct_inv_fromBlocks3`, `stokesResRep_mem_stokesGraphOrthKer`), two-sided error bound `stokes_robustness_estimate` / `stokes_robustness_estimate_genEig` with $\alpha_{V_G} = \sqrt{\lambda_1}$, and comparison with the reduced-$U$ form `stokesRobustLossU` (`stokesRobustLossU_le_stokesRobustLoss`, `exists_stokesRobustLossU_lt_stokesRobustLoss`).
 
 Note: Empirical neural-network training curves (`ADAM` optimization plots) and hardware timing measurements in Sections 3–4 are experimental benchmarks rather than mathematical theorems; all mathematical definitions, formulations, and estimates in the paper are formalized.
 
 ## Module Structure
 
-- `Papers/arxiv_2401_02300.lean`: top-level umbrella module exporting all submodules.
 - `Papers/arxiv_2401_02300/Grid.lean`: collocation grid, `Dh N`, `D0h N`, discrete gradients, and inner products.
 - `Papers/arxiv_2401_02300/DiscreteCalculus.lean`: Lemmas 1–3 and discrete Laplacian identities.
 - `Papers/arxiv_2401_02300/AdvectionDiffusion.lean`: Lemmas 4–5, Lax–Milgram well-posedness, Theorem 1, and Eriksson–Johnson coercivity.
@@ -53,7 +52,7 @@ Note: Empirical neural-network training curves (`ADAM` optimization plots) and h
 - `Papers/arxiv_2401_02300/StokesBlocks.lean`: block matrix decompositions and positive definiteness for Stokes Gram matrices.
 - `Papers/arxiv_2401_02300/StokesKernelStability.lean`: Stokes continuity ($\mu = 1$), kernel characterization, and Schur complement reduction.
 - `Papers/arxiv_2401_02300/StokesInfSup.lean`: generalized eigenvalue characterization on $V_G$ and discrete inf–sup stability on $U$.
-- `Papers/arxiv_2401_02300/StokesRobustLoss.lean`: 7-component Stokes residual vector, Stokes robust loss, and two-sided error bound.
+- `Papers/arxiv_2401_02300/StokesRobustLoss.lean`: 7-component Stokes residual vector, full $3 \times 3$ block Stokes robust loss (`stokesRobustLoss`) and two-sided error bound (`stokes_robustness_estimate`), plus the reduced-$U$ form (`stokesRobustLossU`) and comparison.
 - `Papers/arxiv_2401_02300/StokesManufactured.lean`: analytical manufactured solution for the 2D Stokes problem in Section 3.6.
 - `## Formalization Notes`: log of minor typographical, convention, and scaling notes in `arXiv:2401.02300v1` with Lean witnesses and adjusted formulations.
 
@@ -99,6 +98,10 @@ This section records minor typographical, convention, and scaling discrepancies 
     - Eq. (103) writes $(M^{-1} B v)^T M (M^{-1} B^T v)$ instead of $(M^{-1} B^T v)^T M (M^{-1} B^T v)$ (`rayleigh_denominator_typo_fails`).
     - Eq. (106) indexes eigenvalues $0 \le \lambda_0 \le \cdots \le \lambda_N$ as if $\dim(\widetilde{U}) = N + 1$, whereas $\dim(\widetilde{U}) = 4N(N+1) + 2(N-1)^2 + (N^2 - 1) > N + 1$ (`finrank_stokesTilde`, `finrank_stokesTilde_gt_succ`).
     - `main.tex:1463` identifies $V_G = (\ker \widetilde{A})^{\perp_G}$ with $U = (\ker \widetilde{A})^{\perp_M}$, whereas $V_G \neq U$ for all $N \ge 2$ (`stokesUSubmodule_ne_stokesGraphOrthKer`). Restricting the Rayleigh quotient to $V_G$ yields $\alpha_{V_G} = \sqrt{\lambda_1}$ (`sInf_stokesGenEigSet_eq_sq`, `sInf_stokesVGRayleighSet_eq_sq`), and projecting into $U$ gives $\alpha_U \le \alpha_{V_G}$ (`stokesInfSupU_le_stokesInfSupVG`, `exists_u_mul_le_stokesBilin_of_mem_U`).
+
+12. **Stokes robust loss residual sign convention and full $G$ vs. reduced $G_U$ (`main.tex:1503–1542`, eqs. (80)–(83))**:
+    - `RES_{6a}`–`RES_{6d}` in `main.tex:1504–1507` write $\nabla_- \mathbf{u} - \boldsymbol{\sigma}$, which is the negation of the $\boldsymbol{\sigma} - \nabla_- \mathbf{u}$ component of $A u$ (`main.tex:1048, 1082`); pairing `stokesResidual7` with sign-flipped stress test components recovers `(Au, v)_h - (f, v)_h` (`stokesRawL2Inner_stokesResidual7_eq`, `stokesResVec_eq_stokesRawL2Inner_stokesResidual7`).
+    - Solving the full $3 \times 3$ block Gram system $G r(u) = \mathrm{RES}(u)$ on $\widetilde{U}$ (`stokesRobustLoss`, `stokesRobustLoss_eq_dotProduct_inv_fromBlocks3`) produces a Riesz representative $r(u) \in V_G$ (`stokesResRep_mem_stokesGraphOrthKer`) and directly yields the two-sided bound with $\alpha_{V_G} = \sqrt{\lambda_1}$ (`stokes_robustness_estimate`, `stokes_robustness_estimate_genEig`), whereas restricting to $U \times U$ with $G_U$ defines a distinct, smaller quadratic form `stokesRobustLossU` (`stokesRobustLossU_le_stokesRobustLoss`, `exists_stokesRobustLossU_lt_stokesRobustLoss`) with constant $\alpha_U$ (`stokes_robustness_estimateU`).
 
 ## Source & Attribution
 

@@ -43,7 +43,7 @@ Section 3.1 and Appendices A.6–A.8 of Ashwin, Newman, and Römer (`arXiv:2405.
 
 ## Formalization Notes
 
-* Lemma A.2 (`rethinkingnoise.tex:797–799`) states that $[x^*, \infty) \times [0, 2\pi)$ is
+* Lemma 2 (`rethinkingnoise.tex:797–799`) states that $[x^*, \infty) \times [0, 2\pi)$ is
   uniformly attracted to $\mathcal{A}^+_{\beta,\sigma}$, citing the bound $\varphi^n(\infty)$ for
   $n \ge 0$. Under the real-valued sequence definition of uniform attraction
   (`rethinkingnoise.tex:195`), at $n = 0$ we have $\varphi^0(\infty) = \infty \notin \mathbb{R}$
@@ -51,7 +51,7 @@ Section 3.1 and Appendices A.6–A.8 of Ashwin, Newman, and Römer (`arXiv:2405.
   $\varphi_0 \in \mathbb{R}$ (`not_isUniformlyAttracted_Ici_critPt_upperAttr`). Uniform attraction
   holds for all $n \ge 1$ (`infDist_iterate_upperAttr_le`) and for all $n \ge 0$ on every bounded
   strip $[x^*, M] \times \mathbb{S}^1$ (`isUniformlyAttracted_Icc_critPt_upperAttr`), which yields
-  Corollary A.3 (`isLocalAttractor_upperAttr`) unchanged. See `README.md#formalization-notes`.
+  Corollary 3 (`isLocalAttractor_upperAttr`) unchanged. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -85,11 +85,14 @@ theorem upperGraph_mem_Icc {α β σ : ℝ} (hα : 1 < α) (hp : (β, σ) ∈ re
     upperGraph α β σ θ ∈ Set.Icc (unforcedAttrPlus α (β - σ)) (unforcedAttrPlus α (β + σ)) := by
   obtain ⟨hσ, hβ⟩ := mem_regionSPlus_iff.mp hp
   exact ⟨le_of_tendsto_of_tendsto (tendsto_iterate_unforcedMap_top_eq_unforcedAttrPlus hα hβ)
-      (tendsto_upperSeq_upperGraph (by linarith) β σ θ) (Eventually.of_forall fun k ↦
-        (unforced_iterate_top_bounds (by linarith) hσ (θ.1 (-((k + 1 : ℕ) : ℤ))) k).1),
+      (tendsto_upperSeq_upperGraph (by linarith) β σ θ) (Eventually.of_forall fun k ↦ by
+        rw [upperSeq_def]
+        exact (unforced_iterate_top_bounds (by linarith) hσ (θ.1 (-((k + 1 : ℕ) : ℤ))) k).1),
     le_of_tendsto_of_tendsto (tendsto_upperSeq_upperGraph (by linarith) β σ θ)
       (tendsto_iterate_unforcedMap_top_eq_unforcedAttrPlus hα (by linarith)) (Eventually.of_forall
-        fun k ↦ (unforced_iterate_top_bounds (by linarith) hσ (θ.1 (-((k + 1 : ℕ) : ℤ))) k).2)⟩
+        fun k ↦ by
+          rw [upperSeq_def]
+          exact (unforced_iterate_top_bounds (by linarith) hσ (θ.1 (-((k + 1 : ℕ) : ℤ))) k).2)⟩
 
 /-- For $(\beta, \sigma) \in S^+$, $\mathcal{A}^+_{\beta,\sigma} \subseteq
 [a^+_{\beta-\sigma}, a^+_{\beta+\sigma}] \times \mathbb{S}^1$ (Appendix A.6). -/
@@ -128,9 +131,10 @@ private lemma upperGraph_gt_sub_of_neg_one_ne_circlePi {α β σ : ℝ} (hα : 1
     (hp : (β, σ) ∈ regionSPlus α) (hσ : 0 < σ) {θ : Theta} (hθ : θ.1 (-1) ≠ circlePi) :
     unforcedAttrPlus α (β - σ) < upperGraph α β σ θ := by
   let ψ : Theta := bilateralShiftInv triplingMap θ
-  have hshift : thetaShift ψ = θ := bilateralShift_bilateralShiftInv triplingMap θ
+  have hshift : thetaShift ψ = θ := by
+    rw [thetaShift_def]; exact bilateralShift_bilateralShiftInv triplingMap θ
   rw [show upperGraph α β σ θ = fiberMap α β σ (θ.1 (-1)) (upperGraph α β σ ψ) from by
-    rw [← hshift, upperGraph_thetaShift (by linarith)]; rfl]
+    rw [← hshift, upperGraph_thetaShift (by linarith), thetaShift_apply_val]; simp]
   exact (unforcedMap_unforcedAttrPlus hα hp.2).symm.trans_lt <|
     (unforcedMap_sub_lt_fiberMap hσ hθ _).trans_le <|
       (strictMono_fiberMap (by linarith) β σ _).monotone (upperGraph_mem_Icc hα hp ψ).1
@@ -140,9 +144,10 @@ private lemma upperGraph_lt_add_of_neg_one_ne_zero {α β σ : ℝ} (hα : 1 < �
     upperGraph α β σ θ < unforcedAttrPlus α (β + σ) := by
   obtain ⟨hσ0, hβ0⟩ := mem_regionSPlus_iff.mp hp
   let ψ : Theta := bilateralShiftInv triplingMap θ
-  have hshift : thetaShift ψ = θ := bilateralShift_bilateralShiftInv triplingMap θ
+  have hshift : thetaShift ψ = θ := by
+    rw [thetaShift_def]; exact bilateralShift_bilateralShiftInv triplingMap θ
   rw [show upperGraph α β σ θ = fiberMap α β σ (θ.1 (-1)) (upperGraph α β σ ψ) from by
-    rw [← hshift, upperGraph_thetaShift (by linarith)]; rfl]
+    rw [← hshift, upperGraph_thetaShift (by linarith), thetaShift_apply_val]; simp]
   exact ((strictMono_fiberMap (by linarith) β σ _).monotone
     (upperGraph_mem_Icc hα hp ψ).2).trans_lt <|
     (fiberMap_lt_unforcedMap_add hσ hθ _).trans_eq (unforcedMap_unforcedAttrPlus hα (by linarith))
@@ -176,8 +181,10 @@ lemma inter_endpoint_eq_singleton {g : Theta → ℝ} {y : ℝ} {θ₀ : Theta} 
 theorem upperAttr_inter_unforcedAttrPlus_sub {α β σ : ℝ} (hα : 1 < α)
     (hp : (β, σ) ∈ regionSPlus α) (hσ : 0 < σ) :
     upperAttr α β σ ∩ ({unforcedAttrPlus α (β - σ)} ×ˢ Set.univ) =
-      {(unforcedAttrPlus α (β - σ), circlePi)} :=
-  inter_endpoint_eq_singleton (upperGraph_constCirclePiTheta hα hp) rfl fun _ h ↦
+      {(unforcedAttrPlus α (β - σ), circlePi)} := by
+  rw [upperAttr_def]
+  exact inter_endpoint_eq_singleton (upperGraph_constCirclePiTheta hα hp)
+    (constCirclePiTheta_apply 0) fun _ h ↦
     (unforcedAttrPlus_sub_lt_upperGraph_of_ne_circlePi hα hp hσ h).ne'
 
 /-- For $(\beta, \sigma) \in S^+$ with $\sigma > 0$, $\mathcal{A}^+_{\beta,\sigma} \cap
@@ -185,8 +192,10 @@ theorem upperAttr_inter_unforcedAttrPlus_sub {α β σ : ℝ} (hα : 1 < α)
 theorem upperAttr_inter_unforcedAttrPlus_add {α β σ : ℝ} (hα : 1 < α)
     (hp : (β, σ) ∈ regionSPlus α) (hσ : 0 < σ) :
     upperAttr α β σ ∩ ({unforcedAttrPlus α (β + σ)} ×ˢ Set.univ) =
-      {(unforcedAttrPlus α (β + σ), 0)} :=
-  inter_endpoint_eq_singleton (upperGraph_constZeroTheta hα hp) rfl fun _ h ↦
+      {(unforcedAttrPlus α (β + σ), 0)} := by
+  rw [upperAttr_def]
+  exact inter_endpoint_eq_singleton (upperGraph_constZeroTheta hα hp)
+    (constZeroTheta_apply 0) fun _ h ↦
     (upperGraph_lt_unforcedAttrPlus_add_of_ne_zero hα hp hσ h).ne
 
 lemma isPosInvariantSet_attr_inter_fixed_angle {α β σ : ℝ}
@@ -339,7 +348,8 @@ theorem fiberLE_upperMeasure_eq (α β σ : ℝ) :
   have hm : Measurable (fun p : ℝ × Circle2Pi ↦ Real.log (fiberDeriv α p.1)) :=
     Real.measurable_log.comp ((continuous_fiberDeriv α).comp continuous_fst).measurable
   rw [fiberLE_def, coe_upperMeasure,
-    integral_map (measurable_upperMap α β σ).aemeasurable hm.aestronglyMeasurable]; rfl
+    integral_map (measurable_upperMap α β σ).aemeasurable hm.aestronglyMeasurable]
+  simp only [upperMap_fst]
 
 lemma thetaProbMeasure_proj_singleton_zero (θ₀ : Circle2Pi) :
     thetaProbMeasure {θ : Theta | θ.1 0 = θ₀} = 0 := by
@@ -412,8 +422,10 @@ theorem continuousOn_fiberLE_upperMeasure {α : ℝ} (hα : 1 < α) :
       have : 0 ≤ |α| * (Real.pi / 2) := by positivity
       dsimp [R]; linarith [abs_nonneg p₀.1.1, abs_nonneg p₀.1.2]
     have habs0 := (abs_le.mp (abs_extFiberIterPos_le α (pₙ n).1.1 (pₙ n).1.2 (θ.1 (-1)) 0 ⊤)).2
+    have hle0 := upperGraph_le_upperSeq α (pₙ n).1.1 (pₙ n).1.2 θ 0
+    rw [upperSeq_def] at hle0
     exact abs_le.mpr ⟨hcrit.trans (critPt_le_upperGraph hα (pₙ n).2 θ),
-      (upperGraph_le_upperSeq α (pₙ n).1.1 (pₙ n).1.2 θ 0).trans (habs0.trans (by
+      hle0.trans (habs0.trans (by
         dsimp [R]; linarith [abs_sub_abs_le_abs_sub (pₙ n).1.1 p₀.1.1,
           abs_sub_abs_le_abs_sub (pₙ n).1.2 p₀.1.2]))⟩
   let C : ℝ := max (|Real.log (α / (1 + R ^ 2))|) (|Real.log α|)
@@ -472,7 +484,7 @@ lemma iterate_mem_of_isInvariantSet {f : ℝ × Circle2Pi → ℝ × Circle2Pi}
   | zero => exact hp
   | succ k ih => rw [iterate_succ_apply', ← hA.2.2]; exact ⟨_, ih, rfl⟩
 
-/-- **Lemma A.2 (`lemma:App_attr`)**, sharp $n \ge 1$ bound: for every
+/-- **Lemma 2 (`lemma:App_attr`)**, sharp $n \ge 1$ bound: for every
 $(x, \theta) \in [x^*, \infty) \times \mathbb{S}^1$, there exists $\tilde{x}$ with
 $(\tilde{x}, \theta) \in \mathcal{A}^+_{\beta,\sigma}$ such that
 $\mathrm{dist}(G_{\beta,\sigma}^n(x, \theta), G_{\beta,\sigma}^n(\tilde{x}, \theta)) \le
@@ -543,7 +555,7 @@ theorem isUniformlyAttracted_Icc_critPt_upperAttr {α β σ : ℝ} (hα : 1 < α
         by linarith [(upperGraph_mem_Icc hα hp ψ).2]⟩
     · simpa [φ] using infDist_iterate_upperAttr_le hα hp hx1 θ (Nat.le_add_left 1 k)
 
-/-- Counterexample at $n = 0$ for real-valued sequences in Lemma A.2 (`lemma:App_attr`):
+/-- Counterexample at $n = 0$ for real-valued sequences in Lemma 2 (`lemma:App_attr`):
 for every $\alpha > 1$ and $(\beta, \sigma) \in S^+$, the unbounded half-space
 $[x^*, \infty) \times \mathbb{S}^1$ is NOT uniformly attracted to the compact set
 $\mathcal{A}^+_{\beta,\sigma}$ if $\varphi_0$ is required to be a finite real number. -/
@@ -574,7 +586,7 @@ theorem Ici_critPt_prod_univ_subset_basinOfAttraction_upperAttr {α β σ : ℝ}
     (eventually_atTop.mpr ⟨1, fun n hn ↦ infDist_iterate_upperAttr_le hα hp hx θ hn⟩)
     ((tendsto_add_atTop_iff_nat 1).mp <| by simpa using tendsto_iterate_auxPhiTop_zero hα)
 
-/-- **Corollary A.3 (`cor:App_localattr`)**: if $(\beta, \sigma)$ lies in the relative interior
+/-- **Corollary 3 (`cor:App_localattr`)**: if $(\beta, \sigma)$ lies in the relative interior
 of $S^+$ ($\sigma \ge 0$ and $\beta - \sigma > -\beta^*$), then $\mathcal{A}^+_{\beta,\sigma}$ is a
 local attractor for $G_{\beta,\sigma}$. -/
 theorem isLocalAttractor_upperAttr {α β σ : ℝ} (hα : 1 < α) (hσ : 0 ≤ σ)
@@ -590,7 +602,7 @@ theorem isLocalAttractor_upperAttr {α β σ : ℝ} (hα : 1 < α) (hσ : 0 ≤ 
   exact ⟨⟨(critPt_lt_unforcedAttrPlus hα hrel).trans_le hp_icc.1.1,
     lt_add_of_le_of_pos hp_icc.1.2 zero_lt_one⟩, mem_univ _⟩
 
-/-- Relative-interior formulation of **Corollary A.3** on `paramSpace` (Section 3.1, bullet 2). -/
+/-- Relative-interior formulation of **Corollary 3** on `paramSpace` (Section 3.1, bullet 2). -/
 theorem isLocalAttractor_upperAttr_of_mem_interior {α : ℝ} (hα : 1 < α) {p : paramSpace}
     (hp : p ∈ interior (Subtype.val ⁻¹' regionSPlus α : Set paramSpace)) :
     IsLocalAttractor (skewMap α p.1.1 p.1.2) (upperAttr α p.1.1 p.1.2) := by

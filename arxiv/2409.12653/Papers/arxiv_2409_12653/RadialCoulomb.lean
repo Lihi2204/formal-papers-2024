@@ -12,10 +12,11 @@ module
 -/
 
 public import Papers.arxiv_2409_12653.Operators
-public import Papers.arxiv_2409_12653.ConfluentBridge
+public import PaperLib.Analysis.SpecialFunctions.ConfluentHypergeometric
+public import PaperLib.Analysis.OrthogonalPolynomials.GenLaguerre
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
-import all Papers.arxiv_2409_12653.Operators
+import Papers.arxiv_2409_12653.ConfluentBridge
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -90,12 +91,6 @@ private lemma radialDunklODE_def (d : ℕ) (ħ m Mtotal ϖsq E : ℝ) (V U : ℝ
     radialDunklODE d ħ m Mtotal ϖsq E V U r =
       deriv (deriv U) r + ((d - 1 + 2 * Mtotal) / r) * deriv U r +
         (-(2 * m / ħ ^ 2) * V r - ϖsq / r ^ 2 + 2 * m * E / ħ ^ 2) * U r := by rfl
-
-private lemma separationConst_def {d : ℕ} (μ : Fin d → ℝ) (ℓ : Fin (d - 1) → ℝ) :
-    separationConst μ ℓ =
-      let L := ∑ i : Fin (d - 1), ℓ i
-      let M := ∑ j : Fin d, μ j
-      4 * L * (L + M + ((d : ℝ) - 2) / 2) := by rfl
 
 end PrivateOperators
 

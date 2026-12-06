@@ -24,16 +24,18 @@ Objective Construction of Fuzzy Sets* by Lei Zhou), built on canonical `unitInte
 sets `U → unitInterval` and `FuzzySet.LFuzzySet unitInterval U`:
 
 1. **Scalar cardinality**: `scalarCard` summing membership degrees over a finite universe.
-2. **Superstructure and construction rules (Rules 1–4)**: `Superstructure X`, `superstructureRank`,
-   `superstructureMem`, `constructFuzzySet`, `powerSetFuzzySet`, and the fuzzy ZFC pairing,
-   power-set, union, and classical `{0, 1}` consistency identities.
+2. **Superstructure and construction rules (Rules 1–4)**: set-extensional `Superstructure X`,
+   `superstructureRank`, `superstructureMem`, `constructFuzzySet`, `powerSetFuzzySet`, Rule 4
+   product characterizations (`powerSetFuzzySet_eq_one_iff`, `superstructureMem_set_eq_one_iff`),
+   and the fuzzy ZFC pairing, power-set, union, and classical `{0, 1}` consistency identities.
 3. **Nested-brace iteration and binary sequences (Rules 5–6)**: `expTwoSubOne`, `logTwoAddOne`,
    `nestedBraceMem`, `BinarySeq`, and the scalar-cardinality series `cardSeries`.
 
 ## Main declarations
 
 - `Papers.arxiv_2404_11629.scalarCard`: scalar cardinality $\mathrm{card}(\tilde{A})$.
-- `Papers.arxiv_2404_11629.Superstructure`: hereditarily finite superstructure $S(X)$ over $X$.
+- `Papers.arxiv_2404_11629.Superstructure`: set-extensional hereditarily finite superstructure
+  $S(X)$ over $X$.
 - `Papers.arxiv_2404_11629.superstructureMem`, `Papers.arxiv_2404_11629.powerSetFuzzySet`:
   recursive superstructure and power-set fuzzy membership rules.
 - `Papers.arxiv_2404_11629.nestedBraceMem`: forward/backward exponential-logarithmic iteration
@@ -44,13 +46,14 @@ sets `U → unitInterval` and `FuzzySet.LFuzzySet unitInterval U`:
 
 ## Source correspondence
 
-- Section 1 (`arXiv:2404.11629v1`, eqs. (1)–(3)): `scalarCard`, `Superstructure`,
+- Section 1 (`arXiv:2404.11629v1`, eqs. (2)–(3)): `scalarCard`, `Superstructure`,
   `superstructureRank`.
-- Section 2 (`arXiv:2404.11629v1`, eqs. (4)–(9), Rules 1–4): `superstructureMem`,
-  `constructFuzzySet`, `powerSetFuzzySet`, `fuzzy_pairing_axiom`, `fuzzy_power_set_axiom`,
-  `fuzzy_union_axiom`, `superstructureMem_eq_one_of_all_one`,
-  `superstructureMem_set_eq_zero_of_mem_zero`.
-- Section 3 (`arXiv:2404.11629v1`, eqs. (11)–(17), Rules 5–6): `expTwoSubOne`, `logTwoAddOne`,
+- Section 2 (`arXiv:2404.11629v1`, eqs. (4)–(7), Rules 1–4): `superstructureMem`,
+  `constructFuzzySet`, `powerSetFuzzySet`, `powerSetFuzzySet_eq_one_iff`,
+  `superstructureMem_set_eq_one_iff`, `fuzzy_pairing_axiom`, `fuzzy_power_set_axiom`,
+  `fuzzy_union_axiom`, `fuzzy_union_axiom_iff`, `superstructure_union_axiom`,
+  `superstructureMem_eq_one_of_all_one`, `superstructureMem_set_eq_zero_of_mem_zero`.
+- Section 3 (`arXiv:2404.11629v1`, eqs. (18)–(23), Rules 5–6): `expTwoSubOne`, `logTwoAddOne`,
   `nestedBraceMem`, `BinarySeq`, `cardSeries`.
 
 ## Formalization Notes
@@ -58,7 +61,7 @@ sets `U → unitInterval` and `FuzzySet.LFuzzySet unitInterval U`:
 None in definitions; see `README.md#formalization-notes` for minor notation notes in Section 3.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_11629
 
@@ -70,7 +73,7 @@ variable {U : Type*}
 
 /-- The scalar cardinality $\mathrm{card}(\tilde{A}) = \sum_{x \in U} \mu_{\tilde{A}}(x)$ of a
 unit-interval fuzzy set $\tilde{A} : U \to [0, 1]$ on a finite universe `U`. -/
-def scalarCard [Fintype U] (A : U → I) : ℝ :=
+@[expose] def scalarCard [Fintype U] (A : U → I) : ℝ :=
   ∑ x : U, (A x : ℝ)
 
 /-- Definitional unfolding of `scalarCard`. -/
@@ -78,7 +81,7 @@ lemma scalarCard_def [Fintype U] (A : U → I) :
     scalarCard A = ∑ x : U, (A x : ℝ) := rfl
 
 /-- Scalar cardinality of an `LFuzzySet unitInterval U` via `fuzzySetOrderIsoLFuzzySet`. -/
-noncomputable def scalarCardLFuzzy [Fintype U] (μ : FuzzySet.LFuzzySet I U) : ℝ :=
+@[expose] noncomputable def scalarCardLFuzzy [Fintype U] (μ : FuzzySet.LFuzzySet I U) : ℝ :=
   scalarCard ((fuzzySetOrderIsoLFuzzySet U).symm μ)
 
 /-- Definitional unfolding of `scalarCardLFuzzy`. -/
@@ -122,37 +125,418 @@ end ScalarCardinality
 
 section SuperstructureRules
 
-/-- Hereditarily finite sets in the superstructure $S(X) = \bigcup_{j=0}^\infty S_j(X)$ over a
-universe `X` of atoms (`atom x` lies in $S_0(X)$, and `set l` represents a finite collection of
-lower-rank superstructure elements). -/
-inductive Superstructure (X : Type*) : Type _ where
-  | atom : X → Superstructure X
-  | set : List (Superstructure X) → Superstructure X
+private inductive SuperstructureRaw (X : Type*) : Type _ where
+  | atom : X → SuperstructureRaw X
+  | set : List (SuperstructureRaw X) → SuperstructureRaw X
 
 mutual
+private def rawRank {X : Type*} : SuperstructureRaw X → ℕ
+  | .atom _ => 0
+  | .set l => rawRankList l + 1
+
+private def rawRankList {X : Type*} : List (SuperstructureRaw X) → ℕ
+  | [] => 0
+  | y :: ys => max (rawRank y) (rawRankList ys)
+end
+
+private lemma rawRank_le_rawRankList_of_mem {X : Type*} {y : SuperstructureRaw X} :
+    ∀ {l : List (SuperstructureRaw X)}, y ∈ l → rawRank y ≤ rawRankList l
+  | [], h => by cases h
+  | z :: zs, h => by
+      simp only [List.mem_cons] at h
+      rcases h with rfl | h
+      · exact le_max_left _ _
+      · exact le_trans (rawRank_le_rawRankList_of_mem h) (le_max_right _ _)
+
+private def rawEquiv {X : Type*} : SuperstructureRaw X → SuperstructureRaw X → Prop
+  | .atom x, .atom y => x = y
+  | .set l₁, .set l₂ =>
+      (∀ a : {z // z ∈ l₁}, ∃ b ∈ l₂, rawEquiv a.1 b) ∧
+      (∀ b ∈ l₂, ∃ a : {z // z ∈ l₁}, rawEquiv a.1 b)
+  | _, _ => False
+termination_by x => sizeOf x
+decreasing_by
+  all_goals
+    have hmem := List.sizeOf_lt_of_mem a.2
+    simp only [SuperstructureRaw.set.sizeOf_spec]
+    omega
+
+private lemma rawEquiv_refl {X : Type*} : ∀ a : SuperstructureRaw X, rawEquiv a a
+  | .atom _ => by simp [rawEquiv]
+  | .set l => by
+      simp only [rawEquiv]
+      exact ⟨fun a ↦ ⟨a.1, a.2, rawEquiv_refl a.1⟩, fun b hb ↦ ⟨⟨b, hb⟩, rawEquiv_refl b⟩⟩
+termination_by a => sizeOf a
+decreasing_by
+  · have hmem := List.sizeOf_lt_of_mem a.2
+    simp only [SuperstructureRaw.set.sizeOf_spec]
+    omega
+  · have hmem := List.sizeOf_lt_of_mem hb
+    simp only [SuperstructureRaw.set.sizeOf_spec]
+    omega
+
+private lemma rawEquiv_symm {X : Type*} :
+    ∀ {a b : SuperstructureRaw X}, rawEquiv a b → rawEquiv b a
+  | .atom _, .atom _, h => by
+      simp only [rawEquiv] at h ⊢
+      exact h.symm
+  | .set l₁, .set l₂, h => by
+      simp only [rawEquiv] at h ⊢
+      exact ⟨fun b ↦ let ⟨a, hab⟩ := h.2 b.1 b.2; ⟨a.1, a.2, rawEquiv_symm hab⟩,
+        fun a ha ↦ let ⟨b, hb, hab⟩ := h.1 ⟨a, ha⟩; ⟨⟨b, hb⟩, rawEquiv_symm hab⟩⟩
+  | .atom _, .set _, h => by simp [rawEquiv] at h
+  | .set _, .atom _, h => by simp [rawEquiv] at h
+termination_by a => sizeOf a
+decreasing_by
+  · have hmem := List.sizeOf_lt_of_mem a.2
+    simp only [SuperstructureRaw.set.sizeOf_spec]
+    omega
+  · have hmem := List.sizeOf_lt_of_mem ha
+    simp only [SuperstructureRaw.set.sizeOf_spec]
+    omega
+
+private lemma rawEquiv_trans {X : Type*} :
+    ∀ {a b c : SuperstructureRaw X}, rawEquiv a b → rawEquiv b c → rawEquiv a c
+  | .atom _, .atom _, .atom _, h1, h2 => by
+      simp only [rawEquiv] at h1 h2 ⊢
+      exact h1.trans h2
+  | .set l₁, .set l₂, .set l₃, h1, h2 => by
+      simp only [rawEquiv] at h1 h2 ⊢
+      exact ⟨fun a ↦
+          let ⟨b, hb, hab⟩ := h1.1 a
+          let ⟨c, hc, hbc⟩ := h2.1 ⟨b, hb⟩
+          ⟨c, hc, rawEquiv_trans hab hbc⟩,
+        fun c hc ↦
+          let ⟨b, hbc⟩ := h2.2 c hc
+          let ⟨a, hab⟩ := h1.2 b.1 b.2
+          ⟨a, rawEquiv_trans hab hbc⟩⟩
+  | .atom _, .atom _, .set _, _, h2 => by simp [rawEquiv] at h2
+  | .atom _, .set _, _, h1, _ => by simp [rawEquiv] at h1
+  | .set _, .atom _, _, h1, _ => by simp [rawEquiv] at h1
+  | .set _, .set _, .atom _, _, h2 => by simp [rawEquiv] at h2
+termination_by a => sizeOf a
+decreasing_by
+  all_goals
+    have hmem := List.sizeOf_lt_of_mem a.2
+    simp only [SuperstructureRaw.set.sizeOf_spec]
+    omega
+
+private lemma rawRankList_le_of_forall {X : Type*} {l₁ l₂ : List (SuperstructureRaw X)}
+    (h : ∀ a ∈ l₁, ∃ b ∈ l₂, rawRank a = rawRank b) :
+    rawRankList l₁ ≤ rawRankList l₂ := by
+  induction l₁ with
+  | nil => exact Nat.zero_le _
+  | cons x xs ih =>
+      obtain ⟨b, hb, hxb⟩ := h x (List.mem_cons_self ..)
+      exact max_le (hxb ▸ rawRank_le_rawRankList_of_mem hb)
+        (ih fun a ha ↦ h a (List.mem_cons_of_mem _ ha))
+
+private lemma rawRank_eq_of_rawEquiv {X : Type*} :
+    ∀ {a b : SuperstructureRaw X}, rawEquiv a b → rawRank a = rawRank b
+  | .atom _, .atom _, _ => rfl
+  | .set l₁, .set l₂, h => by
+      simp only [rawEquiv] at h
+      have h12 : rawRankList l₁ ≤ rawRankList l₂ :=
+        rawRankList_le_of_forall fun a ha ↦
+          let ⟨b, hb, hab⟩ := h.1 ⟨a, ha⟩
+          ⟨b, hb, rawRank_eq_of_rawEquiv hab⟩
+      have h21 : rawRankList l₂ ≤ rawRankList l₁ :=
+        rawRankList_le_of_forall fun b hb ↦
+          let ⟨a, hab⟩ := h.2 b hb
+          ⟨a.1, a.2, (rawRank_eq_of_rawEquiv hab).symm⟩
+      simp only [rawRank]
+      omega
+  | .atom _, .set _, h => by simp [rawEquiv] at h
+  | .set _, .atom _, h => by simp [rawEquiv] at h
+termination_by a => sizeOf a
+decreasing_by
+  · have hmem := List.sizeOf_lt_of_mem ha
+    simp only [SuperstructureRaw.set.sizeOf_spec]
+    omega
+  · have hmem := List.sizeOf_lt_of_mem a.2
+    simp only [SuperstructureRaw.set.sizeOf_spec]
+    omega
+
+private def rawSetoid (X : Type*) : Setoid (SuperstructureRaw X) where
+  r := rawEquiv
+  iseqv := ⟨rawEquiv_refl, rawEquiv_symm, rawEquiv_trans⟩
+
+/-- Hereditarily finite sets in the superstructure $S(X) = \bigcup_{j=0}^\infty S_j(X)$ over a
+universe `X` of atoms (`atom x` lies in $S_0(X)$, and `set s` represents a finite collection of
+lower-rank superstructure elements modulo hereditary set extensionality). -/
+def Superstructure (X : Type*) : Type _ :=
+  Quotient (rawSetoid X)
+
+private def mkRaw {X : Type*} : SuperstructureRaw X → Superstructure X :=
+  Quotient.mk (rawSetoid X)
+
+private noncomputable def outRaw {X : Type*} : Superstructure X → SuperstructureRaw X :=
+  Quotient.out (s := rawSetoid X)
+
+private lemma mkRaw_outRaw {X : Type*} (y : Superstructure X) : mkRaw (outRaw y) = y :=
+  Quotient.out_eq (s := rawSetoid X) y
+
+private lemma mkRaw_eq_iff {X : Type*} {a b : SuperstructureRaw X} :
+    mkRaw a = mkRaw b ↔ rawEquiv a b :=
+  Quotient.eq (r := rawSetoid X)
+
+private lemma mkRaw_ind {X : Type*} {P : Superstructure X → Prop}
+    (h : ∀ a : SuperstructureRaw X, P (mkRaw a)) : ∀ y : Superstructure X, P y :=
+  Quotient.ind h
+
+/-- Embed an atom `x : X` into stage $S_0(X)$ of `Superstructure X`. -/
+def Superstructure.atom {X : Type*} (x : X) : Superstructure X :=
+  mkRaw (.atom x)
+
+/-- Form a hereditarily finite set $\{z \mid z \in s\}$ in `Superstructure X` from a `Finset`. -/
+noncomputable def Superstructure.set {X : Type*} (s : Finset (Superstructure X)) :
+    Superstructure X :=
+  mkRaw (.set (s.toList.map outRaw))
+
+private noncomputable def rawUnpack {X : Type*} :
+    SuperstructureRaw X → X ⊕ Finset (Superstructure X)
+  | .atom x => Sum.inl x
+  | .set l => by
+      classical
+      exact Sum.inr (l.map mkRaw).toFinset
+
+private lemma rawUnpack_eq_of_rawEquiv {X : Type*} :
+    ∀ {a b : SuperstructureRaw X}, rawEquiv a b → rawUnpack a = rawUnpack b
+  | .atom _, .atom _, h => by
+      simp only [rawEquiv] at h
+      simp only [rawUnpack, h]
+  | .set l₁, .set l₂, h => by
+      classical
+      simp only [rawEquiv] at h
+      simp only [rawUnpack, Sum.inr.injEq]
+      ext z
+      simp only [List.mem_toFinset, List.mem_map]
+      constructor
+      · rintro ⟨a, ha, rfl⟩
+        obtain ⟨b, hb, hab⟩ := h.1 ⟨a, ha⟩
+        exact ⟨b, hb, (mkRaw_eq_iff.mpr hab).symm⟩
+      · rintro ⟨b, hb, rfl⟩
+        obtain ⟨a, hab⟩ := h.2 b hb
+        exact ⟨a.1, a.2, mkRaw_eq_iff.mpr hab⟩
+  | .atom _, .set _, h => by simp [rawEquiv] at h
+  | .set _, .atom _, h => by simp [rawEquiv] at h
+
+private noncomputable def Superstructure.unpack {X : Type*} :
+    Superstructure X → X ⊕ Finset (Superstructure X) :=
+  Quotient.lift (s := rawSetoid X) rawUnpack fun _ _ h ↦ rawUnpack_eq_of_rawEquiv h
+
+private lemma unpack_atom {X : Type*} (x : X) :
+    Superstructure.unpack (.atom x) = Sum.inl x := rfl
+
+private lemma unpack_set {X : Type*} (s : Finset (Superstructure X)) :
+    Superstructure.unpack (.set s) = Sum.inr s := by
+  classical
+  change rawUnpack (.set (s.toList.map outRaw)) = Sum.inr s
+  simp only [rawUnpack, Sum.inr.injEq]
+  ext z
+  simp only [List.mem_toFinset, List.mem_map, Finset.mem_toList]
+  constructor
+  · rintro ⟨w, ⟨y, hy, rfl⟩, rfl⟩
+    simpa [mkRaw_outRaw] using hy
+  · intro hz
+    exact ⟨outRaw z, ⟨z, hz, rfl⟩, mkRaw_outRaw z⟩
+
+private lemma unpack_injective {X : Type*} :
+    Function.Injective (Superstructure.unpack (X := X)) := by
+  classical
+  intro y₁ y₂ h
+  induction y₁ using mkRaw_ind with
+  | h a =>
+    induction y₂ using mkRaw_ind with
+    | h b =>
+      rw [mkRaw_eq_iff]
+      cases a with
+      | atom x₁ =>
+        cases b with
+        | atom x₂ =>
+          change rawUnpack (.atom x₁) = rawUnpack (.atom x₂) at h
+          simp only [rawUnpack, Sum.inl.injEq] at h
+          simp only [rawEquiv, h]
+        | set l₂ =>
+          change rawUnpack (.atom x₁) = rawUnpack (.set l₂) at h
+          simp only [rawUnpack] at h
+          cases h
+      | set l₁ =>
+        cases b with
+        | atom x₂ =>
+          change rawUnpack (.set l₁) = rawUnpack (.atom x₂) at h
+          simp only [rawUnpack] at h
+          cases h
+        | set l₂ =>
+          change rawUnpack (.set l₁) = rawUnpack (.set l₂) at h
+          simp only [rawUnpack, Sum.inr.injEq] at h
+          simp only [rawEquiv]
+          constructor
+          · intro a
+            have ha_mem : mkRaw a.1 ∈ (l₁.map mkRaw).toFinset := by
+              rw [List.mem_toFinset, List.mem_map]
+              exact ⟨a.1, a.2, rfl⟩
+            have ha_mem' : mkRaw a.1 ∈ (l₂.map mkRaw).toFinset := by
+              convert ha_mem using 1
+              exact h.symm
+            rw [List.mem_toFinset, List.mem_map] at ha_mem'
+            obtain ⟨b, hb, hab⟩ := ha_mem'
+            exact ⟨b, hb, mkRaw_eq_iff.mp hab.symm⟩
+          · intro b hb
+            have hb_mem : mkRaw b ∈ (l₂.map mkRaw).toFinset := by
+              rw [List.mem_toFinset, List.mem_map]
+              exact ⟨b, hb, rfl⟩
+            have hb_mem' : mkRaw b ∈ (l₁.map mkRaw).toFinset := by
+              convert hb_mem using 1
+            rw [List.mem_toFinset, List.mem_map] at hb_mem'
+            obtain ⟨a, ha, hab⟩ := hb_mem'
+            exact ⟨⟨a, ha⟩, mkRaw_eq_iff.mp hab⟩
+
+/-- Atoms are injective in `Superstructure X`. -/
+theorem Superstructure.atom_injective {X : Type*} :
+    Function.Injective (Superstructure.atom (X := X)) := by
+  intro x₁ x₂ h
+  have h' := congrArg (Superstructure.unpack (X := X)) h
+  simpa [unpack_atom] using h'
+
+/-- `Superstructure.atom` equality reduces to equality in `X`. -/
+@[simp] theorem Superstructure.atom_eq_iff {X : Type*} (x₁ x₂ : X) :
+    Superstructure.atom x₁ = Superstructure.atom x₂ ↔ x₁ = x₂ :=
+  Superstructure.atom_injective.eq_iff
+
+/-- Sets are injective modulo `Finset` extensionality in `Superstructure X`. -/
+theorem Superstructure.set_injective {X : Type*} :
+    Function.Injective (Superstructure.set (X := X)) := by
+  intro s₁ s₂ h
+  have h' := congrArg (Superstructure.unpack (X := X)) h
+  simpa [unpack_set] using h'
+
+/-- `Superstructure.set` equality reduces to `Finset` equality. -/
+@[simp] theorem Superstructure.set_eq_iff {X : Type*} (s₁ s₂ : Finset (Superstructure X)) :
+    Superstructure.set s₁ = Superstructure.set s₂ ↔ s₁ = s₂ :=
+  Superstructure.set_injective.eq_iff
+
+/-- An atom is never equal to a set in `Superstructure X`. -/
+@[simp] theorem Superstructure.atom_ne_set {X : Type*} (x : X)
+    (s : Finset (Superstructure X)) :
+    Superstructure.atom x ≠ Superstructure.set s := by
+  intro h
+  have h' := congrArg (Superstructure.unpack (X := X)) h
+  simp [unpack_atom, unpack_set] at h'
+
+/-- A set is never equal to an atom in `Superstructure X`. -/
+@[simp] theorem Superstructure.set_ne_atom {X : Type*} (s : Finset (Superstructure X))
+    (x : X) :
+    Superstructure.set s ≠ Superstructure.atom x :=
+  (Superstructure.atom_ne_set x s).symm
+
+/-- Set membership $z \in y$ in `Superstructure X` ($y$ is a set containing $z$). -/
+def Superstructure.mem {X : Type*} (z y : Superstructure X) : Prop :=
+  ∃ s : Finset (Superstructure X), y = .set s ∧ z ∈ s
+
+instance {X : Type*} : Membership (Superstructure X) (Superstructure X) where
+  mem y z := Superstructure.mem z y
+
+/-- Membership in `Superstructure.set s` coincides with membership in `s`. -/
+@[simp] theorem Superstructure.mem_set_iff {X : Type*} (z : Superstructure X)
+    (s : Finset (Superstructure X)) :
+    z ∈ Superstructure.set s ↔ z ∈ s := by
+  change (∃ s' : Finset (Superstructure X), Superstructure.set s = .set s' ∧ z ∈ s') ↔ z ∈ s
+  constructor
+  · rintro ⟨s', hs', hz⟩
+    rw [Superstructure.set_eq_iff] at hs'
+    rwa [hs']
+  · intro hz
+    exact ⟨s, rfl, hz⟩
+
+/-- Atoms have no set members in `Superstructure X`. -/
+@[simp] theorem Superstructure.not_mem_atom {X : Type*} (z : Superstructure X) (x : X) :
+    z ∉ Superstructure.atom x := by
+  rintro ⟨s, hs, _⟩
+  exact Superstructure.atom_ne_set x s hs
+
+/-- Set extensionality in `Superstructure X`: two sets are equal iff they have the same elements.
+-/
+theorem Superstructure.set_ext {X : Type*} {s₁ s₂ : Finset (Superstructure X)} :
+    Superstructure.set s₁ = Superstructure.set s₂ ↔
+      ∀ z : Superstructure X, z ∈ Superstructure.set s₁ ↔ z ∈ Superstructure.set s₂ := by
+  simp only [Superstructure.set_eq_iff, Superstructure.mem_set_iff, Finset.ext_iff]
+
 /-- Cumulative stage rank $j$ such that $y \in S_j(X)$, where $S_0(X) = X$ and
 $S_{j+1}(X) = S_j(X) \cup \mathcal{P}(S_j(X))$. -/
-def superstructureRank {X : Type*} : Superstructure X → ℕ
-  | .atom _ => 0
-  | .set l => superstructureRankList l + 1
-
-/-- Maximum rank across a list of superstructure elements. -/
-def superstructureRankList {X : Type*} : List (Superstructure X) → ℕ
-  | [] => 0
-  | y :: ys => max (superstructureRank y) (superstructureRankList ys)
-end
+def superstructureRank {X : Type*} : Superstructure X → ℕ :=
+  Quotient.lift (s := rawSetoid X) rawRank fun _ _ h ↦ rawRank_eq_of_rawEquiv h
 
 /-- Definitional unfolding of `superstructureRank` on an atom. -/
 @[simp] lemma superstructureRank_atom {X : Type*} (x : X) :
-    superstructureRank (Superstructure.atom x) = 0 := rfl
+    superstructureRank (Superstructure.atom x) = 0 := by
+  change rawRank (.atom x) = 0
+  rfl
 
-/-- Definitional unfolding of `superstructureRank` on a set. -/
-@[simp] lemma superstructureRank_set {X : Type*} (l : List (Superstructure X)) :
-    superstructureRank (Superstructure.set l) = superstructureRankList l + 1 := rfl
+private lemma rawRankList_map_out_le {X : Type*} {s : Finset (Superstructure X)} :
+    ∀ {l : List (Superstructure X)}, (∀ z ∈ l, z ∈ s) →
+      rawRankList (l.map outRaw) ≤ s.sup superstructureRank := by
+  intro l hl
+  induction l with
+  | nil => exact Nat.zero_le _
+  | cons z zs ih =>
+      have hz : rawRank (outRaw z) = superstructureRank z := by
+        change superstructureRank (mkRaw (outRaw z)) = superstructureRank z
+        rw [mkRaw_outRaw]
+      simp only [List.map_cons, rawRankList]
+      refine max_le ?_ (ih fun w hw ↦ hl w (List.mem_cons_of_mem _ hw))
+      rw [hz]
+      exact Finset.le_sup (hl z (List.mem_cons_self ..))
+
+/-- Stage rank of a set `Superstructure.set s`. -/
+@[simp] lemma superstructureRank_set {X : Type*} (s : Finset (Superstructure X)) :
+    superstructureRank (Superstructure.set s) = s.sup superstructureRank + 1 := by
+  change rawRankList (s.toList.map outRaw) + 1 = s.sup superstructureRank + 1
+  congr 1
+  apply le_antisymm
+  · exact rawRankList_map_out_le fun z hz ↦ Finset.mem_toList.mp hz
+  · refine Finset.sup_le fun z hz ↦ ?_
+    have hmem : outRaw z ∈ s.toList.map outRaw :=
+      List.mem_map.mpr ⟨z, Finset.mem_toList.mpr hz, rfl⟩
+    have hz_eq : superstructureRank z = rawRank (outRaw z) := by
+      change superstructureRank z = superstructureRank (mkRaw (outRaw z))
+      rw [mkRaw_outRaw]
+    rw [hz_eq]
+    exact rawRank_le_rawRankList_of_mem hmem
+
+private lemma superstructureRank_lt_of_unpack_inr {X : Type*} {y : Superstructure X}
+    {s : Finset (Superstructure X)} (hy : Superstructure.unpack y = Sum.inr s)
+    {z : Superstructure X} (hz : z ∈ s) :
+    superstructureRank z < superstructureRank y := by
+  have hy_eq : y = .set s := unpack_injective (hy.trans (unpack_set s).symm)
+  subst hy_eq
+  rw [superstructureRank_set]
+  exact Nat.lt_succ_of_le (Finset.le_sup hz)
+
+/-- Well-founded structural induction principle on `Superstructure X`. -/
+@[elab_as_elim]
+theorem Superstructure.induction {X : Type*} {P : Superstructure X → Prop}
+    (atom : ∀ x, P (.atom x))
+    (set : ∀ s : Finset (Superstructure X), (∀ z ∈ s, P z) → P (.set s)) :
+    ∀ y, P y := by
+  intro y
+  induction h : superstructureRank y using Nat.strong_induction_on generalizing y with
+  | _ n ih =>
+    cases hu : Superstructure.unpack y with
+    | inl x =>
+      have hy : y = .atom x := unpack_injective (hu.trans (unpack_atom x).symm)
+      subst hy
+      exact atom x
+    | inr s =>
+      have hy : y = .set s := unpack_injective (hu.trans (unpack_set s).symm)
+      subst hy
+      refine set s fun z hz ↦ ih (superstructureRank z) ?_ z rfl
+      rw [← h]
+      exact superstructureRank_lt_of_unpack_inr hu hz
 
 /-- Predicate asserting that `y : Superstructure X` belongs to stage $S_j(X)$ of the
 superstructure over `X`. -/
-def InSuperstructureStage {X : Type*} (j : ℕ) (y : Superstructure X) : Prop :=
+@[expose] def InSuperstructureStage {X : Type*} (j : ℕ) (y : Superstructure X) : Prop :=
   superstructureRank y ≤ j
 
 /-- Definitional unfolding of `InSuperstructureStage`. -/
@@ -165,7 +549,7 @@ theorem exists_inSuperstructureStage {X : Type*} (y : Superstructure X) :
   ⟨superstructureRank y, le_rfl⟩
 
 /-- The elementary membership transformation $t \mapsto 2^t - 1$ on $\mathbb{R}$. -/
-noncomputable def expTwoSubOne (t : ℝ) : ℝ :=
+@[expose] noncomputable def expTwoSubOne (t : ℝ) : ℝ :=
   (2 : ℝ) ^ t - 1
 
 /-- Definitional unfolding of `expTwoSubOne`. -/
@@ -192,57 +576,69 @@ lemma expTwoSubOne_mem_unitInterval {t : ℝ} (ht : t ∈ I) :
     linarith [expTwoSubOne_def t]
 
 /-- `expTwoSubOne` as an endomap on `unitInterval`. -/
-noncomputable def expTwoSubOneI (t : I) : I :=
+@[expose] noncomputable def expTwoSubOneI (t : I) : I :=
   ⟨expTwoSubOne (t : ℝ), expTwoSubOne_mem_unitInterval t.2⟩
 
 /-- Real coercion of `expTwoSubOneI`. -/
 @[simp] lemma coe_expTwoSubOneI (t : I) :
     (expTwoSubOneI t : ℝ) = expTwoSubOne (t : ℝ) := rfl
 
-mutual
 /-- Recursive superstructure membership degree $\mu^*(y) \in [0, 1]$ induced by a fuzzy set
 $\tilde{A} : X \to [0, 1]$ via Rules 2, 3, and 4:
 - $\mu^*(\mathrm{atom}(x)) = \mu_{\tilde{A}}(x)$ (Rule 2);
-- $\mu^*(\mathrm{set}(l)) = \prod_{z \in l} \left(2^{\mu^*(z)} - 1\right)$ (Rules 3 and 4). -/
-noncomputable def superstructureMem {X : Type*} (A : X → I) : Superstructure X → I
-  | .atom x => A x
-  | .set l => superstructureMemList A l
-
-/-- Product of `expTwoSubOneI (superstructureMem A z)` across a list `l` in `unitInterval`. -/
-noncomputable def superstructureMemList {X : Type*} (A : X → I) : List (Superstructure X) → I
-  | [] => 1
-  | z :: zs => expTwoSubOneI (superstructureMem A z) * superstructureMemList A zs
-end
+- $\mu^*(\mathrm{set}(s)) = \prod_{z \in s} \left(2^{\mu^*(z)} - 1\right)$ (Rules 3 and 4). -/
+noncomputable def superstructureMem {X : Type*} (A : X → I) (y : Superstructure X) : I :=
+  match _h : Superstructure.unpack y with
+  | Sum.inl x => A x
+  | Sum.inr s =>
+      let f : {z : Superstructure X // z ∈ s} → I := fun z ↦
+        expTwoSubOneI (superstructureMem A z.1)
+      ⟨∏ z ∈ s.attach, (f z : ℝ),
+        ⟨Finset.prod_nonneg fun z _ ↦ (f z).2.1,
+         Finset.prod_le_one₀ (fun z _ ↦ (f z).2.1) (fun z _ ↦ (f z).2.2)⟩⟩
+termination_by superstructureRank y
+decreasing_by
+  exact superstructureRank_lt_of_unpack_inr _h z.2
 
 /-- Rule 2: on an atom `x : X`, `superstructureMem A (.atom x)` equals `A x`. -/
 @[simp] lemma superstructureMem_atom {X : Type*} (A : X → I) (x : X) :
-    superstructureMem A (.atom x) = A x := rfl
+    superstructureMem A (.atom x) = A x := by
+  rw [superstructureMem]
+  split
+  · rename_i x' hx
+    rw [unpack_atom, Sum.inl.injEq] at hx
+    subst hx
+    rfl
+  · rename_i s hs
+    rw [unpack_atom] at hs
+    cases hs
 
-private lemma coe_superstructureMemList {X : Type*} (A : X → I) :
-    ∀ l : List (Superstructure X),
-      (superstructureMemList A l : ℝ) =
-        (l.map fun z ↦ (2 : ℝ) ^ (superstructureMem A z : ℝ) - 1).prod
-  | [] => by simp [superstructureMemList]
-  | z :: zs => by
-      simp only [superstructureMemList, Set.Icc.coe_mul, coe_expTwoSubOneI, expTwoSubOne_def,
-        List.map_cons, List.prod_cons]
-      rw [coe_superstructureMemList A zs]
-
-/-- Rule 4: on a list `l : List (Superstructure X)`, the real membership value of
-`superstructureMem A (.set l)` is $\prod_{z \in l} (2^{\mu^*(z)} - 1)$. -/
+/-- Rule 4: on a set `s : Finset (Superstructure X)`, the real membership value of
+`superstructureMem A (.set s)` is $\prod_{z \in s} (2^{\mu^*(z)} - 1)$. -/
 @[simp] theorem coe_superstructureMem_set {X : Type*} (A : X → I)
-    (l : List (Superstructure X)) :
-    (superstructureMem A (.set l) : ℝ) =
-      (l.map fun z ↦ (2 : ℝ) ^ (superstructureMem A z : ℝ) - 1).prod :=
-  coe_superstructureMemList A l
+    (s : Finset (Superstructure X)) :
+    (superstructureMem A (.set s) : ℝ) =
+      ∏ z ∈ s, ((2 : ℝ) ^ (superstructureMem A z : ℝ) - 1) := by
+  rw [superstructureMem]
+  split
+  · rename_i x hx
+    rw [unpack_set] at hx
+    cases hx
+  · rename_i s' hs'
+    rw [unpack_set, Sum.inr.injEq] at hs'
+    subst hs'
+    simp only [coe_expTwoSubOneI, expTwoSubOne_def]
+    exact Finset.prod_attach s fun z ↦ (2 : ℝ) ^ (superstructureMem A z : ℝ) - 1
 
 /-- Rule 3: the empty set in `Superstructure X` always has membership degree `1`. -/
 @[simp] theorem superstructureMem_empty {X : Type*} (A : X → I) :
-    superstructureMem A (.set []) = 1 := rfl
+    superstructureMem A (.set ∅) = 1 := by
+  ext
+  simp
 
 /-- Constructing a new fuzzy set $\tilde{B} : Y \to [0, 1]$ from $\tilde{A} : X \to [0, 1]$ on
 any universe `Y` embedded into the superstructure $S(X)$ (Rule 1). -/
-noncomputable def constructFuzzySet {X Y : Type*} (A : X → I)
+@[expose] noncomputable def constructFuzzySet {X Y : Type*} (A : X → I)
     (embed : Y → Superstructure X) : Y → I :=
   fun y ↦ superstructureMem A (embed y)
 
@@ -254,7 +650,7 @@ noncomputable def constructFuzzySet {X Y : Type*} (A : X → I)
 /-- The fuzzy set $\tilde{B}$ induced on the power set $\mathcal{P}(X)$ (`Finset X`) of a
 universe `X` by Rules 3 and 4:
 $\mu_{\tilde{B}}(s) = \prod_{x \in s} (2^{\mu_{\tilde{A}}(x)} - 1)$. -/
-noncomputable def powerSetFuzzySet (X : Type*) (A : X → I) : Finset X → I :=
+@[expose] noncomputable def powerSetFuzzySet (X : Type*) (A : X → I) : Finset X → I :=
   fun s ↦
     ⟨∏ x ∈ s, (expTwoSubOneI (A x) : ℝ),
       ⟨Finset.prod_nonneg fun x _ ↦ (expTwoSubOneI (A x)).2.1,
@@ -270,6 +666,49 @@ noncomputable def powerSetFuzzySet (X : Type*) (A : X → I) : Finset X → I :=
 @[simp] theorem powerSetFuzzySet_empty {X : Type*} (A : X → I) :
     powerSetFuzzySet X A ∅ = 1 := by
   ext; simp
+
+private lemma prod_expTwoSubOne_eq_one_iff {ι : Type*} (s : Finset ι) (f : ι → I) :
+    (∏ y ∈ s, ((2 : ℝ) ^ (f y : ℝ) - 1)) = 1 ↔ ∀ y ∈ s, f y = 1 := by
+  have hmem : ∀ y ∈ s, ((2 : ℝ) ^ (f y : ℝ) - 1) ∈ I := fun y _ ↦
+    expTwoSubOne_mem_unitInterval (f y).2
+  constructor
+  · intro hprod y hy
+    have hy1 : (2 : ℝ) ^ (f y : ℝ) - 1 = 1 := by
+      classical
+      have hsplit := Finset.mul_prod_erase s (fun z ↦ (2 : ℝ) ^ (f z : ℝ) - 1) hy
+      rw [hprod] at hsplit
+      have hrem_nonneg : 0 ≤ ∏ z ∈ s.erase y, ((2 : ℝ) ^ (f z : ℝ) - 1) :=
+        Finset.prod_nonneg fun z hz ↦ (hmem z (Finset.mem_of_mem_erase hz)).1
+      have hrem_le : ∏ z ∈ s.erase y, ((2 : ℝ) ^ (f z : ℝ) - 1) ≤ 1 :=
+        Finset.prod_le_one₀ (fun z hz ↦ (hmem z (Finset.mem_of_mem_erase hz)).1)
+          (fun z hz ↦ (hmem z (Finset.mem_of_mem_erase hz)).2)
+      have hy_nonneg : 0 ≤ (2 : ℝ) ^ (f y : ℝ) - 1 := (hmem y hy).1
+      have hy_le : (2 : ℝ) ^ (f y : ℝ) - 1 ≤ 1 := (hmem y hy).2
+      nlinarith
+    have h2 : (2 : ℝ) ^ (f y : ℝ) = (2 : ℝ) ^ (1 : ℝ) := by linarith
+    have hcoe : (f y : ℝ) = 1 :=
+      (Real.strictMono_rpow_of_base_gt_one (by norm_num)).injective h2
+    exact Subtype.ext hcoe
+  · intro hall
+    refine Finset.prod_eq_one fun y hy ↦ ?_
+    simp [hall y hy]
+    norm_num
+
+/-- Product characterization for Rule 4 (`arXiv:2404.11629v1`, Section 2, line 217):
+$\mu_{\tilde{A}}(x) = \prod_{y \in x} (2^{\mu_{\tilde{B}}(y)} - 1) = 1$ if and only if
+$\mu_{\tilde{B}}(y) = 1$ for every $y \in x$. -/
+theorem powerSetFuzzySet_eq_one_iff {U : Type*} (B : U → I) (x : Finset U) :
+    powerSetFuzzySet U B x = 1 ↔ ∀ y ∈ x, B y = 1 := by
+  rw [← Subtype.coe_inj, Set.Icc.coe_one, coe_powerSetFuzzySet_apply]
+  exact prod_expTwoSubOne_eq_one_iff x B
+
+/-- Superstructure product characterization for Rule 4:
+$\mu^*(s) = 1$ if and only if $\mu^*(y) = 1$ for every $y \in s$. -/
+theorem superstructureMem_set_eq_one_iff {U : Type*} (C : U → I)
+    (s : Finset (Superstructure U)) :
+    superstructureMem C (.set s) = 1 ↔ ∀ y ∈ s, superstructureMem C y = 1 := by
+  rw [← Subtype.coe_inj, Set.Icc.coe_one, coe_superstructureMem_set]
+  exact prod_expTwoSubOne_eq_one_iff s (superstructureMem C)
 
 /-- Fuzzy Axiom of Pairing (eq. (4)): if $\mu_{\tilde{A}}(x) = 1$ for all $x \in X$ and
 $\mu_{\tilde{B}}(y) = 1$ for all $y \in Y$, then the induced membership degrees at $X$ and $Y$
@@ -290,39 +729,59 @@ theorem fuzzy_power_set_axiom {X : Type*} {A : X → I} (hA : ∀ x, A x = 1)
   simp only [coe_powerSetFuzzySet_apply, hA, Set.Icc.coe_one, Real.rpow_one, Finset.prod_const]
   norm_num
 
-/-- Fuzzy Axiom of Union (eq. (5)): if $\mu_{\tilde{A}}(x) = 1$ for every $x \in X$, then for
-every $x \in X$ and every $y \in x$ in the superstructure, setting $\mu_{\tilde{B}}(y) = 1$
-satisfies the unit-membership condition on $\bigcup X$. -/
-theorem fuzzy_union_axiom {X : Type*} {A : X → I} (hA : ∀ x, A x = 1)
-    {x : X} {y : Superstructure X} (hy : y = .atom x) :
-    superstructureMem A y = 1 := by
-  subst hy; exact hA x
+/-- Fuzzy Axiom of Union, equivalence form (eq. (5) and Section 2): for a family `X` of sets
+with union $Y = \bigcup X$ (`X.biUnion id`), $\mu_{\tilde{A}}(x) = 1$ for all $x \in X$ (where
+$\tilde{A}$ is derived from $\tilde{B}$ via Rule 4) if and only if $\mu_{\tilde{B}}(y) = 1$ for
+every $y \in Y$. -/
+theorem fuzzy_union_axiom_iff {U : Type*} [DecidableEq U] (X : Finset (Finset U)) (B : U → I) :
+    (∀ x ∈ X, powerSetFuzzySet U B x = 1) ↔ ∀ y ∈ X.biUnion id, B y = 1 := by
+  simp only [powerSetFuzzySet_eq_one_iff, Finset.mem_biUnion, id_eq]
+  exact ⟨fun h y ⟨x, hx, hy⟩ ↦ h x hx y hy, fun h x hx y hy ↦ h y ⟨x, hx, hy⟩⟩
+
+/-- Fuzzy Axiom of Union (eq. (5)): given a family `X` of sets with union $Y = \bigcup X$
+(`X.biUnion id`), a fuzzy set $\tilde{A}$ on `X` compatible with $\tilde{B}$ on $Y$ via Rule 4,
+and $\mu_{\tilde{A}}(x) = 1$ for every $x \in X$, we have $\mu_{\tilde{B}}(y) = 1$ for every
+$y \in Y$. -/
+theorem fuzzy_union_axiom {U : Type*} [DecidableEq U] (X : Finset (Finset U))
+    {A : Finset U → I} {B : U → I}
+    (hRule : ∀ x ∈ X, A x = powerSetFuzzySet U B x)
+    (hA : ∀ x ∈ X, A x = 1) :
+    ∀ y ∈ X.biUnion id, B y = 1 := by
+  refine (fuzzy_union_axiom_iff X B).mp fun x hx ↦ ?_
+  rw [← hRule x hx]
+  exact hA x hx
+
+/-- Superstructure form of the Fuzzy Axiom of Union (eq. (5)): for a finite family `X` of sets
+in `Superstructure U` with union $Y = \bigcup X$, if $\mu^*(x) = 1$ for every $x \in X$, then
+$\mu^*(y) = 1$ for every $y \in Y$. -/
+theorem superstructure_union_axiom {U : Type*} (C : U → I)
+    (X : Finset (Finset (Superstructure U)))
+    (hA : ∀ x ∈ X, superstructureMem C (.set x) = 1) :
+    ∀ y ∈ ⋃ x ∈ X, (x : Set (Superstructure U)), superstructureMem C y = 1 := by
+  intro y hy
+  simp only [Set.mem_iUnion, Finset.mem_coe, exists_prop] at hy
+  obtain ⟨x, hx, hyx⟩ := hy
+  exact (superstructureMem_set_eq_one_iff C x).mp (hA x hx) y hyx
 
 /-- Classical set consistency (Section 2): if every atom in `X` has membership `1`, then every
 element in `Superstructure X` has membership `1`. -/
 theorem superstructureMem_eq_one_of_all_one {X : Type*} {A : X → I} (hA : ∀ x, A x = 1) :
-    ∀ y : Superstructure X, superstructureMem A y = 1
-  | .atom x => hA x
-  | .set l => by
-      ext
-      rw [coe_superstructureMem_set]
-      have hmap :
-          (l.map fun z ↦ (2 : ℝ) ^ (superstructureMem A z : ℝ) - 1) = l.map fun _ ↦ (1 : ℝ) := by
-        refine List.map_congr_left fun z _ ↦ ?_
-        rw [superstructureMem_eq_one_of_all_one hA z]
-        norm_num
-      simp [hmap]
+    ∀ y : Superstructure X, superstructureMem A y = 1 := by
+  intro y
+  induction y using Superstructure.induction with
+  | atom x => simp [hA x]
+  | set s ih =>
+      exact (superstructureMem_set_eq_one_iff A s).mpr ih
 
-/-- Classical set consistency (Section 2): if a set `l` in `Superstructure X` contains an element
-`z` with membership `0`, then `superstructureMem A (.set l) = 0`. -/
+/-- Classical set consistency (Section 2): if a set `s` in `Superstructure X` contains an element
+`z` with membership `0`, then `superstructureMem A (.set s) = 0`. -/
 theorem superstructureMem_set_eq_zero_of_mem_zero {X : Type*} (A : X → I)
-    {l : List (Superstructure X)} {z : Superstructure X}
-    (hz : z ∈ l) (hz0 : superstructureMem A z = 0) :
-    superstructureMem A (.set l) = 0 := by
+    {s : Finset (Superstructure X)} {z : Superstructure X}
+    (hz : z ∈ s) (hz0 : superstructureMem A z = 0) :
+    superstructureMem A (.set s) = 0 := by
   ext
   rw [coe_superstructureMem_set]
-  apply List.prod_eq_zero
-  refine List.mem_map.mpr ⟨z, hz, ?_⟩
+  refine Finset.prod_eq_zero hz ?_
   simp [hz0]
 
 end SuperstructureRules
@@ -330,7 +789,7 @@ end SuperstructureRules
 section NestedBracesAndBinarySeq
 
 /-- The inverse elementary membership transformation $t \mapsto \log_2(t + 1)$ on $\mathbb{R}$. -/
-noncomputable def logTwoAddOne (t : ℝ) : ℝ :=
+@[expose] noncomputable def logTwoAddOne (t : ℝ) : ℝ :=
   Real.logb 2 (t + 1)
 
 /-- Definitional unfolding of `logTwoAddOne`. -/
@@ -367,11 +826,11 @@ lemma logTwoAddOne_mem_unitInterval {t : ℝ} (ht : t ∈ I) :
     norm_num
     linarith [ht.2]
 
-/-- Integer-indexed nested-brace membership iteration $u_k(t)$ (eqs. (16)–(17), Rule 6):
+/-- Integer-indexed nested-brace membership iteration $u_k(t)$ (eqs. (20)–(21), Rule 6):
 - $u_0(t) = t$;
 - $u_{k+1}(t) = 2^{u_k(t)} - 1$ for $k \ge 0$ (and in fact all $k \in \mathbb{Z}$);
 - $u_{k-1}(t) = \log_2(u_k(t) + 1)$ for $k \le 0$ (and in fact all $k \in \mathbb{Z}$). -/
-noncomputable def nestedBraceMem : ℤ → ℝ → ℝ
+@[expose] noncomputable def nestedBraceMem : ℤ → ℝ → ℝ
   | (n : ℕ), t => expTwoSubOne^[n] t
   | Int.negSucc n, t => logTwoAddOne^[n + 1] t
 
@@ -393,7 +852,7 @@ lemma nestedBraceMem_negSucc (n : ℕ) (t : ℝ) :
     nestedBraceMem (Int.negSucc n) t = logTwoAddOne^[n + 1] t := rfl
 
 /-- A binary sequence $\mathbf{a} = (a_{m^*}, a_{m^*+1}, \dots)$ with $m^* \le 0$,
-$a_{m^*} = 1$, $a_0 = 1$, and $a_k \in \{0, 1\}$ for all $k \ge m^*$ (eq. (13)). -/
+$a_{m^*} = 1$, $a_0 = 1$, and $a_k \in \{0, 1\}$ for all $k \ge m^*$ (eq. (18)). -/
 @[ext]
 structure BinarySeq where
   /-- Starting index $m^* \le 0$ of the sequence. -/
@@ -411,7 +870,7 @@ structure BinarySeq where
 
 /-- The canonical trivial binary sequence $\mathbf{a} = (|)$ having $m^* = 0$ and $a_0 = 1$ as its
 sole nonzero entry. -/
-def BinarySeq.trivial : BinarySeq where
+@[expose] def BinarySeq.trivial : BinarySeq where
   mStar := 0
   mStar_le_zero := le_rfl
   coeff k := decide (k = 0)
@@ -420,12 +879,12 @@ def BinarySeq.trivial : BinarySeq where
   coeff_of_lt hk := by simp [ne_of_lt hk]
 
 /-- A binary sequence is finite if only finitely many indices have `coeff k = true`. -/
-def BinarySeq.IsFinite (a : BinarySeq) : Prop :=
+@[expose] def BinarySeq.IsFinite (a : BinarySeq) : Prop :=
   Set.Finite {k : ℤ | a.coeff k = true}
 
 /-- Definitional unfolding of `BinarySeq.IsFinite`. -/
 lemma BinarySeq.isFinite_iff (a : BinarySeq) :
-    a.IsFinite ↔ Set.Finite {k : ℤ | a.coeff k = true} := Iff.rfl
+    a.IsFinite ↔ Set.Finite {k : ℤ | a.coeff k = true} := by rfl
 
 /-- `BinarySeq.trivial` is finite. -/
 theorem BinarySeq.isFinite_trivial : BinarySeq.trivial.IsFinite := by
@@ -437,8 +896,8 @@ theorem BinarySeq.isFinite_trivial : BinarySeq.trivial.IsFinite := by
   exact (Set.finite_singleton 0).subset hsub
 
 /-- The scalar-cardinality series $G_{\mathbf{a}}(t) = \sum_{k=m^*}^\infty a_k u_k(t)$
-associated to a binary sequence $\mathbf{a}$ and $t \in \mathbb{R}$ (eq. (18)). -/
-noncomputable def cardSeries (a : BinarySeq) (t : ℝ) : ℝ :=
+associated to a binary sequence $\mathbf{a}$ and $t \in \mathbb{R}$ (eq. (23)). -/
+@[expose] noncomputable def cardSeries (a : BinarySeq) (t : ℝ) : ℝ :=
   ∑' k : ℤ, if a.coeff k then nestedBraceMem k t else 0
 
 /-- Definitional unfolding of `cardSeries`. -/

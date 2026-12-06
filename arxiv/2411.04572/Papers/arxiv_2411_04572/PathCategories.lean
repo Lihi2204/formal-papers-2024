@@ -58,7 +58,7 @@ functors under standard Lean axioms.
   with `stPathCToWkPathC` yields `stRegularizeFunctor : StPathC ⥤ WkRPC`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -331,7 +331,7 @@ end StOSC
 /-! ### Inclusion functors -/
 
 /-- Wide subcategory inclusion `StPathC ⥤ WkPathC`. -/
-def stPathCToWkPathC : StPathC.{u} ⥤ WkPathC.{u} where
+@[expose] def stPathCToWkPathC : StPathC.{u} ⥤ WkPathC.{u} where
   obj X := ⟨X.V, X.complex⟩
   map f := ⟨f.toFun, f.isStrongPathMorphism.isWeakPathMorphism⟩
 
@@ -340,7 +340,7 @@ instance instFaithfulStPathCToWkPathC : stPathCToWkPathC.{u}.Faithful where
   map_injective h := StPathC.Hom.ext (congrArg WkPathC.Hom.toFun h)
 
 /-- Full subcategory inclusion `WkRPC ⥤ WkPathC`. -/
-def wkRPCToWkPathC : WkRPC.{u} ⥤ WkPathC.{u} where
+@[expose] def wkRPCToWkPathC : WkRPC.{u} ⥤ WkPathC.{u} where
   obj X := ⟨X.V, X.complex⟩
   map f := ⟨f.toFun, f.isWeakPathMorphism⟩
 
@@ -353,7 +353,7 @@ instance instFullWkRPCToWkPathC : wkRPCToWkPathC.{u}.Full where
   map_surjective f := ⟨⟨f.toFun, f.isWeakPathMorphism⟩, rfl⟩
 
 /-- Full subcategory inclusion `StRPC ⥤ StPathC`. -/
-def stRPCToStPathC : StRPC.{u} ⥤ StPathC.{u} where
+@[expose] def stRPCToStPathC : StRPC.{u} ⥤ StPathC.{u} where
   obj X := ⟨X.V, X.complex⟩
   map f := ⟨f.toFun, f.isStrongPathMorphism⟩
 
@@ -366,7 +366,7 @@ instance instFullStRPCToStPathC : stRPCToStPathC.{u}.Full where
   map_surjective f := ⟨⟨f.toFun, f.isStrongPathMorphism⟩, rfl⟩
 
 /-- Wide subcategory inclusion `StRPC ⥤ WkRPC`. -/
-def stRPCToWkRPC : StRPC.{u} ⥤ WkRPC.{u} where
+@[expose] def stRPCToWkRPC : StRPC.{u} ⥤ WkRPC.{u} where
   obj X := ⟨X.V, X.complex, X.isRegular⟩
   map f := ⟨f.toFun, f.isStrongPathMorphism.isWeakPathMorphism⟩
 
@@ -375,7 +375,7 @@ instance instFaithfulStRPCToWkRPC : stRPCToWkRPC.{u}.Faithful where
   map_injective h := StRPC.Hom.ext (congrArg WkRPC.Hom.toFun h)
 
 /-- Wide subcategory inclusion `StOSC ⥤ TcOSC`. -/
-def stOSCToTcOSC : StOSC.{u} ⥤ TcOSC.{u} where
+@[expose] def stOSCToTcOSC : StOSC.{u} ⥤ TcOSC.{u} where
   obj X := ⟨X.V, X.complex⟩
   map f := ⟨f.toFun, f.isStrongSimplicialMorphism.isTriangleCollapsingSimplicialMorphism⟩
 
@@ -384,7 +384,7 @@ instance instFaithfulStOSCToTcOSC : stOSCToTcOSC.{u}.Faithful where
   map_injective h := StOSC.Hom.ext (congrArg TcOSC.Hom.toFun h)
 
 /-- Wide subcategory inclusion `TcOSC ⥤ WkOSC`. -/
-def tcOSCToWkOSC : TcOSC.{u} ⥤ WkOSC.{u} where
+@[expose] def tcOSCToWkOSC : TcOSC.{u} ⥤ WkOSC.{u} where
   obj X := ⟨X.V, X.complex⟩
   map f := ⟨f.toFun, f.isTriangleCollapsingSimplicialMorphism.isWeakSimplicialMorphism⟩
 
@@ -393,7 +393,7 @@ instance instFaithfulTcOSCToWkOSC : tcOSCToWkOSC.{u}.Faithful where
   map_injective h := TcOSC.Hom.ext (congrArg WkOSC.Hom.toFun h)
 
 /-- Full and faithful subcategory inclusion `StOSC ⥤ StRPC`. -/
-def stOSCToStRPC : StOSC.{u} ⥤ StRPC.{u} where
+@[expose] def stOSCToStRPC : StOSC.{u} ⥤ StRPC.{u} where
   obj X := ⟨X.V, X.complex.toPathComplex, X.complex.isRegular_toPathComplex⟩
   map f := ⟨f.toFun, isStrongSimplicialMorphism_iff_isStrongPathMorphism.mp
     f.isStrongSimplicialMorphism⟩
@@ -409,7 +409,7 @@ instance instFullStOSCToStRPC : stOSCToStRPC.{u}.Full where
       rfl⟩
 
 /-- Full and faithful subcategory inclusion `TcOSC ⥤ WkRPC`. -/
-def tcOSCToWkRPC : TcOSC.{u} ⥤ WkRPC.{u} where
+@[expose] def tcOSCToWkRPC : TcOSC.{u} ⥤ WkRPC.{u} where
   obj X := ⟨X.V, X.complex.toPathComplex, X.complex.isRegular_toPathComplex⟩
   map f := ⟨f.toFun,
     isWeakPathMorphism_toPathComplex_iff_isTriangleCollapsingSimplicialMorphism.mpr
@@ -429,47 +429,47 @@ instance instFullTcOSCToWkRPC : tcOSCToWkRPC.{u}.Full where
 /-! ### `k`-skeleton and regularisation functors -/
 
 /-- The `k`-skeleton endofunctor on `WkPathC`. -/
-def wkPathCSkeleton (k : ℕ) : WkPathC.{u} ⥤ WkPathC.{u} where
+@[expose] def wkPathCSkeleton (k : ℕ) : WkPathC.{u} ⥤ WkPathC.{u} where
   obj X := ⟨X.V, X.complex.skeleton k⟩
   map f := ⟨f.toFun, f.isWeakPathMorphism.skeleton k⟩
 
 /-- The `k`-skeleton endofunctor on `StPathC`. -/
-def stPathCSkeleton (k : ℕ) : StPathC.{u} ⥤ StPathC.{u} where
+@[expose] def stPathCSkeleton (k : ℕ) : StPathC.{u} ⥤ StPathC.{u} where
   obj X := ⟨X.V, X.complex.skeleton k⟩
   map f := ⟨f.toFun, f.isStrongPathMorphism.skeleton k⟩
 
 /-- The `k`-skeleton endofunctor on `WkRPC`. -/
-def wkRPCSkeleton (k : ℕ) : WkRPC.{u} ⥤ WkRPC.{u} where
+@[expose] def wkRPCSkeleton (k : ℕ) : WkRPC.{u} ⥤ WkRPC.{u} where
   obj X := ⟨X.V, X.complex.skeleton k, X.isRegular.skeleton k⟩
   map f := ⟨f.toFun, f.isWeakPathMorphism.skeleton k⟩
 
 /-- The `k`-skeleton endofunctor on `StRPC`. -/
-def stRPCSkeleton (k : ℕ) : StRPC.{u} ⥤ StRPC.{u} where
+@[expose] def stRPCSkeleton (k : ℕ) : StRPC.{u} ⥤ StRPC.{u} where
   obj X := ⟨X.V, X.complex.skeleton k, X.isRegular.skeleton k⟩
   map f := ⟨f.toFun, f.isStrongPathMorphism.skeleton k⟩
 
 /-- The `k`-skeleton endofunctor on `WkOSC`. -/
-def wkOSCSkeleton (k : ℕ) : WkOSC.{u} ⥤ WkOSC.{u} where
+@[expose] def wkOSCSkeleton (k : ℕ) : WkOSC.{u} ⥤ WkOSC.{u} where
   obj X := ⟨X.V, X.complex.skeleton k⟩
   map f := ⟨f.toFun, f.isWeakSimplicialMorphism.skeleton k⟩
 
 /-- The `k`-skeleton endofunctor on `TcOSC`. -/
-def tcOSCSkeleton (k : ℕ) : TcOSC.{u} ⥤ TcOSC.{u} where
+@[expose] def tcOSCSkeleton (k : ℕ) : TcOSC.{u} ⥤ TcOSC.{u} where
   obj X := ⟨X.V, X.complex.skeleton k⟩
   map f := ⟨f.toFun, f.isTriangleCollapsingSimplicialMorphism.skeleton k⟩
 
 /-- The `k`-skeleton endofunctor on `StOSC`. -/
-def stOSCSkeleton (k : ℕ) : StOSC.{u} ⥤ StOSC.{u} where
+@[expose] def stOSCSkeleton (k : ℕ) : StOSC.{u} ⥤ StOSC.{u} where
   obj X := ⟨X.V, X.complex.skeleton k⟩
   map f := ⟨f.toFun, f.isStrongSimplicialMorphism.skeleton k⟩
 
 /-- Regularisation functor `reg : WkPathC ⥤ WkRPC`. -/
-def wkRegularizeFunctor : WkPathC.{u} ⥤ WkRPC.{u} where
+@[expose] def wkRegularizeFunctor : WkPathC.{u} ⥤ WkRPC.{u} where
   obj X := ⟨X.V, X.complex.regularize, X.complex.isRegular_regularize⟩
   map f := ⟨f.toFun, f.isWeakPathMorphism.regularize⟩
 
 /-- Regularisation functor `StPathC ⥤ WkRPC` obtained via `StPathC ⥤ WkPathC ⥤ WkRPC`. -/
-def stRegularizeFunctor : StPathC.{u} ⥤ WkRPC.{u} :=
+@[expose] def stRegularizeFunctor : StPathC.{u} ⥤ WkRPC.{u} :=
   stPathCToWkPathC ⋙ wkRegularizeFunctor
 
 /-- No functor `F : StPathC.{u} ⥤ StRPC.{u}` can act on objects as regularisation

@@ -18,31 +18,31 @@ $\mathcal{X}^{\mathsf{diag}}_{n, d}(B)$, and weak- and hard-sparsity $\ell_p$ pa
 
 ## Main declarations
 
-- **Risk envelope & truncated quadratic supremum**: `Papers.«arxiv-2402.00382».stolsRiskBound`,
-  `Papers.«arxiv-2402.00382».stolsRiskBound_nonneg`, `Papers.«arxiv-2402.00382».truncatedQuadSup`,
-  `Papers.«arxiv-2402.00382».bddAbove_truncatedQuadSup_image`,
-  `Papers.«arxiv-2402.00382».le_truncatedQuadSup`,
-  `Papers.«arxiv-2402.00382».truncatedQuadSup_nonneg`.
-- **Design-class & envelope bounds**: `Papers.«arxiv-2402.00382».integrable_stolsEstimate_sub_sq`,
-  `Papers.«arxiv-2402.00382».integral_stolsEstimate_le_stolsRiskBound_of_mem_diagDesignClass`,
-  `Papers.«arxiv-2402.00382».integral_stolsEstimate_le_stolsRiskBound`,
-  `Papers.«arxiv-2402.00382».sSup_integral_stolsEstimate_diagDesignClass_le`,
-  `Papers.«arxiv-2402.00382».sSup_integral_stolsEstimate_le`,
-  `Papers.«arxiv-2402.00382».stols_uniform_bound_of_gamma_diagDesignClass`,
-  `Papers.«arxiv-2402.00382».stols_uniform_bound_of_gamma`,
-  `Papers.«arxiv-2402.00382».truncatedQuadSup_lpQuasiBall_le`,
-  `Papers.«arxiv-2402.00382».truncatedQuadSup_lpQuasiBall_zero_eq`.
-- **STOLS minimax-rate upper bounds**: `Papers.«arxiv-2402.00382».stols_weak_sparse_risk_le`,
-  `Papers.«arxiv-2402.00382».stols_weak_sparse_risk_le_diagDesignClass`,
-  `Papers.«arxiv-2402.00382».stols_hard_sparse_risk_le`,
-  `Papers.«arxiv-2402.00382».stols_hard_sparse_risk_le_diagDesignClass` (and `integral_*` forms).
-- **Design-adaptive STOLS**: `Papers.«arxiv-2402.00382».unnormalizedAdaptiveB`,
-  `Papers.«arxiv-2402.00382».adaptiveB`,
-  `Papers.«arxiv-2402.00382».adaptiveB_eq_mul_unnormalizedAdaptiveB`,
-  `Papers.«arxiv-2402.00382».adaptiveB_pos`, `Papers.«arxiv-2402.00382».mem_designClass_adaptiveB`,
-  `Papers.«arxiv-2402.00382».adaptive_stols_unnormalized_hatB_counterexample`,
-  `Papers.«arxiv-2402.00382».adaptive_stols_hard_sparse_risk_le`,
-  `Papers.«arxiv-2402.00382».adaptive_stols_weak_sparse_risk_le` (and `integral_*` forms).
+- **Risk envelope & truncated quadratic supremum**: `Papers.arxiv_2402_00382.stolsRiskBound`,
+  `Papers.arxiv_2402_00382.stolsRiskBound_nonneg`, `Papers.arxiv_2402_00382.truncatedQuadSup`,
+  `Papers.arxiv_2402_00382.bddAbove_truncatedQuadSup_image`,
+  `Papers.arxiv_2402_00382.le_truncatedQuadSup`,
+  `Papers.arxiv_2402_00382.truncatedQuadSup_nonneg`.
+- **Design-class & envelope bounds**: `Papers.arxiv_2402_00382.integrable_stolsEstimate_sub_sq`,
+  `Papers.arxiv_2402_00382.integral_stolsEstimate_le_stolsRiskBound_of_mem_diagDesignClass`,
+  `Papers.arxiv_2402_00382.integral_stolsEstimate_le_stolsRiskBound`,
+  `Papers.arxiv_2402_00382.sSup_integral_stolsEstimate_diagDesignClass_le`,
+  `Papers.arxiv_2402_00382.sSup_integral_stolsEstimate_le`,
+  `Papers.arxiv_2402_00382.stols_uniform_bound_of_gamma_diagDesignClass`,
+  `Papers.arxiv_2402_00382.stols_uniform_bound_of_gamma`,
+  `Papers.arxiv_2402_00382.truncatedQuadSup_lpQuasiBall_le`,
+  `Papers.arxiv_2402_00382.truncatedQuadSup_lpQuasiBall_zero_eq`.
+- **STOLS minimax-rate upper bounds**: `Papers.arxiv_2402_00382.stols_weak_sparse_risk_le`,
+  `Papers.arxiv_2402_00382.stols_weak_sparse_risk_le_diagDesignClass`,
+  `Papers.arxiv_2402_00382.stols_hard_sparse_risk_le`,
+  `Papers.arxiv_2402_00382.stols_hard_sparse_risk_le_diagDesignClass` (and `integral_*` forms).
+- **Design-adaptive STOLS**: `Papers.arxiv_2402_00382.unnormalizedAdaptiveB`,
+  `Papers.arxiv_2402_00382.adaptiveB`,
+  `Papers.arxiv_2402_00382.adaptiveB_eq_mul_unnormalizedAdaptiveB`,
+  `Papers.arxiv_2402_00382.adaptiveB_pos`, `Papers.arxiv_2402_00382.mem_designClass_adaptiveB`,
+  `Papers.arxiv_2402_00382.adaptive_stols_unnormalized_hatB_counterexample`,
+  `Papers.arxiv_2402_00382.adaptive_stols_hard_sparse_risk_le`,
+  `Papers.arxiv_2402_00382.adaptive_stols_weak_sparse_risk_le` (and `integral_*` forms).
 
 ## Source correspondence
 
@@ -124,7 +124,7 @@ noncomputable def stolsRiskBound (n d : ℕ) (σ B η : ℝ) (θ : EuclideanSpac
   (d : ℝ) * (σ ^ 2 * B / n) * Real.exp (-((η / Real.sqrt (σ ^ 2 * B / n)) ^ 2 / 2)) +
     (∑ i : Fin d, min (θ i ^ 2) (σ ^ 2 * B / n)) + (∑ i : Fin d, min (θ i ^ 2) (η ^ 2))
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».stolsRiskBound`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.stolsRiskBound`. -/
 lemma stolsRiskBound_def (n d : ℕ) (σ B η : ℝ) (θ : EuclideanSpace ℝ (Fin d)) :
     stolsRiskBound n d σ B η θ =
       (d : ℝ) * (σ ^ 2 * B / n) * Real.exp (-((η / Real.sqrt (σ ^ 2 * B / n)) ^ 2 / 2)) +
@@ -146,7 +146,7 @@ theorem stolsRiskBound_nonneg (n d : ℕ) (σ : ℝ) {B : ℝ} (hB : 0 ≤ B) (�
 noncomputable def truncatedQuadSup {d : ℕ} (ζ : ℝ) (Θ : Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
   sSup ((fun θ ↦ ∑ i : Fin d, min (θ i ^ 2) (ζ ^ 2)) '' Θ)
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».truncatedQuadSup`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.truncatedQuadSup`. -/
 lemma truncatedQuadSup_def {d : ℕ} (ζ : ℝ) (Θ : Set (EuclideanSpace ℝ (Fin d))) :
     truncatedQuadSup ζ Θ = sSup ((fun θ ↦ ∑ i : Fin d, min (θ i ^ 2) (ζ ^ 2)) '' Θ) := by rfl
 
@@ -163,7 +163,7 @@ theorem le_truncatedQuadSup {d : ℕ} (ζ : ℝ) {Θ : Set (EuclideanSpace ℝ (
     (∑ i : Fin d, min (θ i ^ 2) (ζ ^ 2)) ≤ truncatedQuadSup ζ Θ :=
   le_csSup (bddAbove_truncatedQuadSup_image ζ Θ) ⟨θ, hθ, rfl⟩
 
-/-- `Papers.«arxiv-2402.00382».truncatedQuadSup` is nonnegative for every $\zeta$ and $\Theta$. -/
+/-- `Papers.arxiv_2402_00382.truncatedQuadSup` is nonnegative for every $\zeta$ and $\Theta$. -/
 theorem truncatedQuadSup_nonneg {d : ℕ} (ζ : ℝ) (Θ : Set (EuclideanSpace ℝ (Fin d))) :
     0 ≤ truncatedQuadSup ζ Θ := by
   rw [truncatedQuadSup_def]; refine Real.sSup_nonneg ?_; rintro _ ⟨θ, -, rfl⟩
@@ -659,11 +659,11 @@ theorem stols_hard_sparse_risk_le {n d s : ℕ} (hn : 1 ≤ n) (hd : 1 ≤ d)
 noncomputable def unnormalizedAdaptiveB {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) : ℝ :=
   ‖((Xᵀ * X)⁻¹).toEuclideanLin.toContinuousLinearMap‖
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».unnormalizedAdaptiveB`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.unnormalizedAdaptiveB`. -/
 lemma unnormalizedAdaptiveB_def {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) :
     unnormalizedAdaptiveB X = ‖((Xᵀ * X)⁻¹).toEuclideanLin.toContinuousLinearMap‖ := by rfl
 
-/-- `Papers.«arxiv-2402.00382».unnormalizedAdaptiveB` is nonnegative. -/
+/-- `Papers.arxiv_2402_00382.unnormalizedAdaptiveB` is nonnegative. -/
 theorem unnormalizedAdaptiveB_nonneg {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) :
     0 ≤ unnormalizedAdaptiveB X := norm_nonneg _
 
@@ -672,11 +672,11 @@ $\hat{B}(X) = \|(\frac{1}{n} X^{\mathsf{T}} X)^{-1}\|_{\mathrm{op}}$. -/
 noncomputable def adaptiveB {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) : ℝ :=
   ‖(((1 / (n : ℝ)) • (Xᵀ * X))⁻¹).toEuclideanLin.toContinuousLinearMap‖
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».adaptiveB`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.adaptiveB`. -/
 lemma adaptiveB_def {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) :
     adaptiveB X = ‖(((1 / (n : ℝ)) • (Xᵀ * X))⁻¹).toEuclideanLin.toContinuousLinearMap‖ := by rfl
 
-/-- `Papers.«arxiv-2402.00382».adaptiveB` is nonnegative. -/
+/-- `Papers.arxiv_2402_00382.adaptiveB` is nonnegative. -/
 theorem adaptiveB_nonneg {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) :
     0 ≤ adaptiveB X := norm_nonneg _
 

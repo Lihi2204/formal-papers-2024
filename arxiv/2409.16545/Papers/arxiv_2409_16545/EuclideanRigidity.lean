@@ -11,11 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2409_16545.SphericalRigidity
+public import Papers.arxiv_2409_16545.Setting
 
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
+import Papers.arxiv_2409_16545.SphericalRigidity
 import TauCeti.LinearAlgebra.Matrix.DotProduct
 
 /-!
@@ -23,7 +24,7 @@ import TauCeti.LinearAlgebra.Matrix.DotProduct
 
 Formalization of Section 7, Definition 1, and Remark 1 of T. Fujiwara, E. Pérez-Chavela, and
 S. Q. Zhu, *Equivalence of Rigid Motions and Relative Equilibria in the $N$-Body Problem on the
-Two-Sphere* (`arXiv:2409.16545`):
+Two-Sphere* (`20250309Rigid-motion-revisionEPCTF.tex`, `arXiv:2409.16545v2`):
 
 1. **Euclidean $N$-body system (Eq. (31)) & Pizzetti bridge (Eq. (35))**:
    `IsEuclideanNBodySolution`, angular-momentum conservation, zero-multiplier reduction to
@@ -45,7 +46,7 @@ Two-Sphere* (`arXiv:2409.16545`):
   `IsEuclideanNBodySolution.isSphericalNBodySolution`,
   `isSphericalNBodySolution_zero_multiplier_iff`,
   `IsEuclideanNBodySolution.spatialAngularMomentum_const`, `pizzetti_homographic_body_accel`,
-  `pizzetti_rigid_body_accel` (all in `Papers.«arxiv-2409.16545»`).
+  `pizzetti_rigid_body_accel` (all in `Papers.arxiv_2409_16545`).
 - **$\mathrm{SE}(3)$ invariance & center of mass**: `IsTranslationInvariantOn`,
   `IsSE3InvariantOn`, `IsTranslationInvariantDomain`, `sum_partialGrad_eq_zero`,
   `partialGrad_comp_add`, `totalLinearMomentum`, `centerOfMass`,
@@ -94,7 +95,7 @@ From `20250309Rigid-motion-revisionEPCTF.tex`:
   (witnessed in `NewtonianR3.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_16545
 
@@ -108,6 +109,7 @@ section EuclideanNBody
 /-- Predicate asserting that `q : ℝ → ι → Fin 3 → ℝ` is a $C^2$ solution of the unconstrained
 Euclidean $N$-body equations $m_i \ddot{q}_i(t) = \frac{\partial U}{\partial q_i}(q(t))$ inside
 `D`. -/
+@[nolint defsWithUnderscore]
 def IsEuclideanNBodySolution {ι : Type*} (m : ι → ℝ)
     (D : Set (ι → Fin 3 → ℝ)) (U : (ι → Fin 3 → ℝ) → ℝ) (q : ℝ → ι → Fin 3 → ℝ) : Prop :=
   ∀ t : ℝ,
@@ -124,7 +126,7 @@ theorem isEuclideanNBodySolution_def {ι : Type*} (m : ι → ℝ) (D : Set (ι 
       q t ∈ D ∧ DifferentiableAt ℝ U (q t) ∧ ∀ i : ι,
         DifferentiableAt ℝ (fun s ↦ q s i) t ∧
         DifferentiableAt ℝ (fun s ↦ deriv (fun u ↦ q u i) s) t ∧
-        m i • deriv (fun s ↦ deriv (fun u ↦ q u i) s) t = partialGrad U (q t) i) := rfl
+        m i • deriv (fun s ↦ deriv (fun u ↦ q u i) s) t = partialGrad U (q t) i) := by rfl
 
 /-- Characterization of `IsEuclideanNBodySolution`. -/
 @[simp, grind =]
@@ -184,9 +186,10 @@ theorem IsEuclideanNBodySolution.isSphericalNBodySolution
     (hq : IsEuclideanNBodySolution m D U q) {r : ι → ℝ}
     (hsph : ∀ t i, q t i ⬝ᵥ q t i = r i ^ 2) :
     IsSphericalNBodySolution m r D U q :=
-  ⟨fun _ _ ↦ 0, fun t ↦ ⟨hq.mem_domain t, hq.differentiableAt_potential t, fun i ↦
-    ⟨hsph t i, ((hq t).2.2 i).1, ((hq t).2.2 i).2.1, by
-      simpa only [mul_zero, zero_smul, zero_add] using hq.mul_smul_accel_eq t i⟩⟩⟩
+  isSphericalNBodySolution_iff.mpr ⟨fun _ _ ↦ 0, fun t ↦
+    ⟨hq.mem_domain t, hq.differentiableAt_potential t, fun i ↦
+      ⟨hsph t i, ((hq t).2.2 i).1, ((hq t).2.2 i).2.1, by
+        simpa only [mul_zero, zero_smul, zero_add] using hq.mul_smul_accel_eq t i⟩⟩⟩
 
 /-- Exact characterization of `IsSphericalNBodySolution` at zero Lagrange multipliers (`lam ≡ 0`):
 it coincides with `IsEuclideanNBodySolution m D U q` together with `q t i ⬝ᵥ q t i = r i ^ 2`. -/
@@ -226,6 +229,7 @@ theorem IsEuclideanNBodySolution.spatialAngularMomentum_hasDerivAt_zero {ι : Ty
     refine HasDerivAt.fun_sum fun i _ ↦ ?_
     have hcr := hasDerivAt_cross (hq.hasDerivAt_pos t i) (hq.hasDerivAt_vel t i)
     exact ((hasDerivAt_pi.mp hcr a).const_mul (m i)).congr_deriv (by simp)
+  simp only [spatialAngularMomentum_apply]
   refine hsum.congr_deriv ?_
   have htorque : ∑ i : ι, m i • (deriv (fun u ↦ q u i) t ⨯₃ deriv (fun u ↦ q u i) t +
       q t i ⨯₃ deriv (fun s ↦ deriv (fun u ↦ q u i) s) t) =
@@ -347,6 +351,7 @@ section SE3InvarianceAndCenterOfMass
 
 /-- A potential `U : (ι → Fin 3 → ℝ) → ℝ` is translation-invariant on `D` if
 `U (fun i ↦ Q i + u) = U Q` whenever `Q ∈ D` and `(fun i ↦ Q i + u) ∈ D`. -/
+@[nolint defsWithUnderscore]
 def IsTranslationInvariantOn {ι : Type*} (D : Set (ι → Fin 3 → ℝ))
     (U : (ι → Fin 3 → ℝ) → ℝ) : Prop :=
   ∀ u : Fin 3 → ℝ, ∀ Q ∈ D, (fun i ↦ Q i + u) ∈ D → U (fun i ↦ Q i + u) = U Q
@@ -355,7 +360,7 @@ def IsTranslationInvariantOn {ι : Type*} (D : Set (ι → Fin 3 → ℝ))
 theorem isTranslationInvariantOn_def {ι : Type*} (D : Set (ι → Fin 3 → ℝ))
     (U : (ι → Fin 3 → ℝ) → ℝ) :
     IsTranslationInvariantOn D U = (∀ u : Fin 3 → ℝ, ∀ Q ∈ D, (fun i ↦ Q i + u) ∈ D →
-      U (fun i ↦ Q i + u) = U Q) := rfl
+      U (fun i ↦ Q i + u) = U Q) := by rfl
 
 /-- Characterization of `IsTranslationInvariantOn`. -/
 @[simp, grind =]
@@ -372,6 +377,7 @@ theorem IsTranslationInvariantOn.mono {ι : Type*} {D D' : Set (ι → Fin 3 →
 /-- A potential `U : (ι → Fin 3 → ℝ) → ℝ` is $\mathrm{SE}(3)$-invariant (invariant under rotations
 and translations) on `D` if `U (fun i ↦ R *ᵥ Q i + u) = U Q` whenever `R ∈ SO(3)`, `Q ∈ D`, and
 `(fun i ↦ R *ᵥ Q i + u) ∈ D`. -/
+@[nolint defsWithUnderscore]
 def IsSE3InvariantOn {ι : Type*} (D : Set (ι → Fin 3 → ℝ))
     (U : (ι → Fin 3 → ℝ) → ℝ) : Prop :=
   ∀ R ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ, ∀ u : Fin 3 → ℝ, ∀ Q ∈ D,
@@ -382,7 +388,7 @@ theorem isSE3InvariantOn_def {ι : Type*} (D : Set (ι → Fin 3 → ℝ))
     (U : (ι → Fin 3 → ℝ) → ℝ) :
     IsSE3InvariantOn D U = (∀ R ∈ Matrix.specialOrthogonalGroup (Fin 3) ℝ,
       ∀ u : Fin 3 → ℝ, ∀ Q ∈ D, (fun i ↦ R *ᵥ Q i + u) ∈ D →
-        U (fun i ↦ R *ᵥ Q i + u) = U Q) := rfl
+        U (fun i ↦ R *ᵥ Q i + u) = U Q) := by rfl
 
 /-- Characterization of `IsSE3InvariantOn`. -/
 @[simp, grind =]
@@ -400,7 +406,9 @@ theorem IsSE3InvariantOn.mono {ι : Type*} {D D' : Set (ι → Fin 3 → ℝ)}
 /-- Every $\mathrm{SE}(3)$-invariant potential is $\mathrm{SO}(3)$-invariant. -/
 theorem IsSE3InvariantOn.isSO3InvariantOn {ι : Type*} {D : Set (ι → Fin 3 → ℝ)}
     {U : (ι → Fin 3 → ℝ) → ℝ} (hU : IsSE3InvariantOn D U) :
-    IsSO3InvariantOn D U := fun R hR Q hQ hRQ ↦ by
+    IsSO3InvariantOn D U := by
+  rw [isSO3InvariantOn_iff]
+  intro R hR Q hQ hRQ
   have heq : (fun i ↦ R *ᵥ Q i + (0 : Fin 3 → ℝ)) = fun i ↦ R *ᵥ Q i :=
     funext fun i ↦ add_zero _
   exact (heq ▸ hU R hR 0 Q hQ (heq.symm ▸ hRQ))
@@ -415,13 +423,14 @@ theorem IsSE3InvariantOn.isTranslationInvariantOn {ι : Type*} {D : Set (ι → 
 
 /-- A configuration domain `D ⊆ (ι → Fin 3 → ℝ)` is translation-invariant if shifting every
 particle by a common vector `u` preserves membership in `D`. -/
+@[nolint defsWithUnderscore]
 def IsTranslationInvariantDomain {ι : Type*} (D : Set (ι → Fin 3 → ℝ)) : Prop :=
   ∀ (u : Fin 3 → ℝ) (Q : ι → Fin 3 → ℝ), Q ∈ D → (fun i ↦ Q i + u) ∈ D
 
 /-- Definitional expansion of `IsTranslationInvariantDomain`. -/
 theorem isTranslationInvariantDomain_def {ι : Type*} (D : Set (ι → Fin 3 → ℝ)) :
     IsTranslationInvariantDomain D =
-      (∀ (u : Fin 3 → ℝ) (Q : ι → Fin 3 → ℝ), Q ∈ D → (fun i ↦ Q i + u) ∈ D) := rfl
+      (∀ (u : Fin 3 → ℝ) (Q : ι → Fin 3 → ℝ), Q ∈ D → (fun i ↦ Q i + u) ∈ D) := by rfl
 
 /-- Characterization of `IsTranslationInvariantDomain`. -/
 @[simp, grind =]
@@ -439,7 +448,7 @@ theorem isSE3InvariantOn_iff_so3_and_translation {ι : Type*} {D : Set (ι → F
   have hRQ : (fun i ↦ R *ᵥ Q i) ∈ D := by
     have h := hDt (-u) (fun i ↦ R *ᵥ Q i + u) hRQu
     simpa only [add_neg_cancel_right] using h
-  exact (htr u (fun i ↦ R *ᵥ Q i) hRQ hRQu).trans (hso R hR Q hQ hRQ)
+  exact (htr u (fun i ↦ R *ᵥ Q i) hRQ hRQu).trans (isSO3InvariantOn_iff.mp hso R hR Q hQ hRQ)
 
 /-- Differential translation-invariance identity (Newton's third law):
 $\sum_i \frac{\partial U}{\partial Q_i}(Q) = 0$ whenever `U` is translation-invariant on an open
@@ -527,31 +536,33 @@ theorem differentiableAt_comp_add_of_isTranslationInvariantOn {ι : Type*}
   exact hcomp.differentiableAt.congr_of_eventuallyEq hev_eq
 
 /-- Total linear momentum $P = \sum_i m_i v_i$ of a particle system. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalLinearMomentum {ι : Type*} [Fintype ι] (m : ι → ℝ)
     (v : ι → Fin 3 → ℝ) : Fin 3 → ℝ := ∑ i : ι, m i • v i
 
 /-- Definitional expansion of `totalLinearMomentum`. -/
 theorem totalLinearMomentum_def {ι : Type*} [Fintype ι] (m : ι → ℝ) (v : ι → Fin 3 → ℝ) :
-    totalLinearMomentum m v = ∑ i : ι, m i • v i := rfl
+    totalLinearMomentum m v = ∑ i : ι, m i • v i := by rfl
 
 /-- Evaluation of `totalLinearMomentum`. -/
 @[simp, grind =]
 theorem totalLinearMomentum_apply {ι : Type*} [Fintype ι] (m : ι → ℝ) (v : ι → Fin 3 → ℝ) :
-    totalLinearMomentum m v = ∑ i : ι, m i • v i := rfl
+    totalLinearMomentum m v = ∑ i : ι, m i • v i := by rfl
 
 /-- Center of mass (barycenter) $q_{\mathrm{cm}} = (\sum_i m_i)^{-1} \sum_i m_i q_i$ of a
 particle system. -/
+@[nolint defsWithUnderscore]
 noncomputable def centerOfMass {ι : Type*} [Fintype ι] (m : ι → ℝ)
     (q : ι → Fin 3 → ℝ) : Fin 3 → ℝ := (∑ i : ι, m i)⁻¹ • ∑ i : ι, m i • q i
 
 /-- Definitional expansion of `centerOfMass`. -/
 theorem centerOfMass_def {ι : Type*} [Fintype ι] (m : ι → ℝ) (q : ι → Fin 3 → ℝ) :
-    centerOfMass m q = (∑ i : ι, m i)⁻¹ • ∑ i : ι, m i • q i := rfl
+    centerOfMass m q = (∑ i : ι, m i)⁻¹ • ∑ i : ι, m i • q i := by rfl
 
 /-- Evaluation of `centerOfMass`. -/
 @[simp, grind =]
 theorem centerOfMass_apply {ι : Type*} [Fintype ι] (m : ι → ℝ) (q : ι → Fin 3 → ℝ) :
-    centerOfMass m q = (∑ i : ι, m i)⁻¹ • ∑ i : ι, m i • q i := rfl
+    centerOfMass m q = (∑ i : ι, m i)⁻¹ • ∑ i : ι, m i • q i := by rfl
 
 /-- Shifting a configuration by a common vector shifts `centerOfMass` by the same vector whenever
 the total mass `∑ i, m i ≠ 0`. -/
@@ -714,13 +725,14 @@ section DistanceRigidMotion
 
 /-- A configuration curve `q : ℝ → ι → Fin 3 → ℝ` is a **mutual-distance rigid motion** if all
 squared pairwise distances `|(q s i - q s j)|^2` remain constant in time. -/
+@[nolint defsWithUnderscore]
 def IsDistanceRigidMotion {ι : Type*} (q : ℝ → ι → Fin 3 → ℝ) : Prop :=
   ∀ s t : ℝ, ∀ i j : ι, (q s i - q s j) ⬝ᵥ (q s i - q s j) = (q t i - q t j) ⬝ᵥ (q t i - q t j)
 
 /-- Definitional expansion of `IsDistanceRigidMotion`. -/
 theorem isDistanceRigidMotion_def {ι : Type*} (q : ℝ → ι → Fin 3 → ℝ) :
     IsDistanceRigidMotion q = (∀ s t : ℝ, ∀ i j : ι,
-      (q s i - q s j) ⬝ᵥ (q s i - q s j) = (q t i - q t j) ⬝ᵥ (q t i - q t j)) := rfl
+      (q s i - q s j) ⬝ᵥ (q s i - q s j) = (q t i - q t j) ⬝ᵥ (q t i - q t j)) := by rfl
 
 /-- Characterization of `IsDistanceRigidMotion`. -/
 @[simp, grind =]
@@ -995,9 +1007,11 @@ theorem not_isTranslationInvariantDomain_curvedCotangentDomain :
     ¬ IsTranslationInvariantDomain (curvedCotangentDomain (Fin 2)) := by
   intro h
   let Q : Fin 2 → Fin 3 → ℝ := ![ ![1, 0, 0], ![0, 1, 0] ]
-  have hQ : Q ∈ curvedCotangentDomain (Fin 2) := fun i j hij ↦ by
+  have hQ : Q ∈ curvedCotangentDomain (Fin 2) := by
+    rw [mem_curvedCotangentDomain_iff]
+    intro i j hij
     fin_cases i <;> fin_cases j <;> simp_all [Q, dotProduct, Fin.sum_univ_three]
-  have hQu := h ![1, 0, 0] Q hQ (0 : Fin 2) 1 (by decide)
+  have hQu := mem_curvedCotangentDomain_iff.mp (h ![1, 0, 0] Q hQ) (0 : Fin 2) 1 (by decide)
   simp [Q, dotProduct, Fin.sum_univ_three] at hQu
   norm_num at hQu
 

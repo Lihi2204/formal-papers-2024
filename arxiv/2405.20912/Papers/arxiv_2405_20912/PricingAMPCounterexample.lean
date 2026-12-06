@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ Shared finite-distribution and label-construction helpers for pricing counterexa
 together with the two-step multi-bin counterexample proving that `DominatesAMP` fails multi-step
 soundness when travel-time distributions vary across
 time bins (`numBins = 2` equal-cardinality bins, strictly positive distinct-arc deterministic
-travel times) from Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v1`).
+travel times) from Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v6`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ travel times) from Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v1`).
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:pricing_step_amp}`, `arXiv:2405.20912v1`).
+- `sections/solution_approach.tex` (Section 5.2, `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
@@ -155,8 +155,9 @@ lemma map_eq_dirac {d : FinDist} {f : ℕ → ℕ} {c : ℕ} (h : ∀ a ∈ d.su
   · exact Finset.sum_eq_zero fun a ha ↦ by simp [show n ≠ f a from fun e ↦ hn (e.trans (h a ha))]
 
 /-- Composition of `FinDist.map`. -/
-lemma finDist_map_map (d : FinDist) (f g : ℕ → ℕ) : (d.map f).map g = d.map (g ∘ f) :=
-  FinDist.ext (PMF.map_comp _ _ _)
+lemma finDist_map_map (d : FinDist) (f g : ℕ → ℕ) : (d.map f).map g = d.map (g ∘ f) := by
+  apply FinDist.ext; rw [FinDist.map_def, FinDist.map_def, FinDist.map_def]
+  exact PMF.map_comp f d.pmf g
 
 /-- Quantile of a Dirac mass at `a` equals `a`. -/
 lemma quantile_dirac (a : ℕ) (q : ℝ) : (FinDist.dirac a).quantile q = a :=
@@ -251,7 +252,7 @@ lemma stepDist_half_half_props {a b c d : ℕ} (hab : a < b) (hcd : c < d)
 
 /-- A Dirac mass at `a ≤ d.minSupport` dominates `d` in `FsdLe`. -/
 lemma fsdLe_dirac_left {a : ℕ} {d : FinDist} (ha : a ≤ d.minSupport) :
-    FinDist.FsdLe (FinDist.dirac a) d := fun τ ↦ by
+    FinDist.FsdLe (FinDist.dirac a) d := (FinDist.fsdLe_def _ _).mpr fun τ ↦ by
   rw [FinDist.cdf_dirac]; split_ifs with h
   · exact d.cdf_le_one τ
   · rw [d.cdf_eq_zero_of_lt_minSupport (lt_of_lt_of_le (Nat.not_le.mp h) ha)]
@@ -496,7 +497,9 @@ theorem dominatesAMP_twoStep_counterexample_without_binInvariant :
     refine (dominatesAMP_def ..).mpr
       ⟨by rw [initLabelAMP_lastTask, initLabelAMP_lastTask], by linarith,
       fun _ _ ↦ by simp [L₁, L₂],
-      fun τ _ ↦ by rw [hL1_d, hL2_d]; exact fsdLe_dirac_left (by rw [halfDist_minSupport]) τ,
+      (FinDist.fsdLeOn_def _ _ _ _).mpr fun τ _ ↦ by
+        rw [hL1_d, hL2_d]
+        exact (FinDist.fsdLe_def _ _).mp (fsdLe_dirac_left (by rw [halfDist_minSupport])) τ,
       by rw [hL1_d, hL2_d, median_dirac, halfDist_median],
       by rw [hq0 0 (by decide), hq0 2 (by decide)]⟩
   let L₁' := extendLabelAMP ampCeProblem ampCeTravel ampCeDual ampCeProf L₁ ampCeT1

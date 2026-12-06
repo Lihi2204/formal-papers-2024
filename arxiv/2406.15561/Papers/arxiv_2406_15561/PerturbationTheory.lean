@@ -53,7 +53,7 @@ axioms.
   `pertSolution_periodic_bc_iff`, `existsUnique_c0tilde_zero_mean`,
   `goldstone_solves_pertEqExact`, `gibbsDensity_pi_even_of_alpha2_zero`,
   `pertSolution_odd_of_even_odd`.
-* Case-1 source discrepancies: `erratum_asymptDrift_missing_two_c`,
+* Source discrepancies: `erratum_asymptDrift_missing_two_c`,
   `erratum_firstOrderEL_factor_two`,
   `erratum_pertG_factor_two`, `erratum_particularRho1_limits`, `erratum_c1Constant_factor`.
 
@@ -61,10 +61,10 @@ axioms.
 
 * `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`), §3.2.4
   (`:594–705`) and §3.2.5 (`:716`, Fig. 2 `Perturbations.pdf`):
-  - Exact relations: Eqs. (`:613–618`).
-  - Linearized Euler–Lagrange equation: Eqs. (39)–(47) (`:607`, `:644`, `:651`).
+  - Exact relations: lines `:613–618`.
+  - Linearized Euler–Lagrange equation: Eqs. (61), (77)–(78) (`:607`, `:644`, `:651`).
   - Homogeneous basis, Wronskian, particular & general solutions, boundary & mean constants:
-    Eqs. (48)–(54) (`:661–694`).
+    Eqs. (79)–(84) (`:661–694`).
 
 ## Formalization Notes
 
@@ -216,6 +216,7 @@ theorem erratum_asymptDrift_missing_two_c :
 
 /-- Homogeneous second-order linear differential operator acting on `ρ₁` around `ρ₀`:
 `-ρ₁''(θ) + (4c/D) ρ₁'(θ) (α₂ cos θ - α₁ sin θ) - (4c/D) ρ₁(θ) (α₁ cos θ + α₂ sin θ)`. -/
+@[nolint defsWithUnderscore]
 def pertOp (c D : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   -deriv (deriv ρ₁) θ +
     (4 * c / D) * deriv ρ₁ θ * (alpha2 ρ₀ * Real.cos θ - alpha1 ρ₀ * Real.sin θ) -
@@ -236,6 +237,7 @@ theorem pertOp_def (c D : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) :
         (4 * c / D) * ρ₁ θ * (alpha1 ρ₀ * Real.cos θ + alpha2 ρ₀ * Real.sin θ) := by rfl
 
 /-- Exact linearized perturbation residual `pertOp + pertGExact`. -/
+@[nolint defsWithUnderscore]
 def pertEqExact (c D : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   pertOp c D ρ₀ ρ₁ θ + pertGExact c D ρ₀ ρ₁ θ
 
@@ -248,6 +250,7 @@ theorem pertEqExact_def (c D : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) :
     pertEqExact c D ρ₀ ρ₁ θ = pertOp c D ρ₀ ρ₁ θ + pertGExact c D ρ₀ ρ₁ θ := by rfl
 
 /-- Literal perturbation residual `pertOp + pertG` carrying the `2c/D` source coefficient. -/
+@[nolint defsWithUnderscore]
 def pertEqPaper (c D : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   pertOp c D ρ₀ ρ₁ θ + pertG c D ρ₀ ρ₁ θ
 
@@ -261,6 +264,7 @@ theorem pertEqPaper_def (c D : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) :
 
 /-- First-order action residual
 `A₁(θ) = (1 / 2) (d/dθ)(ρ₁(θ) / ρ₀(θ)) - F_{ρ₁}(θ) / D`. -/
+@[nolint defsWithUnderscore]
 def actionResidual1 (c D : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   (1 / 2 : ℝ) * deriv (fun t ↦ ρ₁ t / ρ₀ t) θ - effectiveDrift c π ρ₁ θ / D
 
@@ -787,7 +791,7 @@ theorem goldstone_solves_pertEqExact (c D α₁ α₂ : ℝ) (hD : 0 < D)
     simp
   exact ⟨hρ₁_per, hρ₁_mean, hA1, hpert⟩
 
-/-- Case-1 disproof of the linearized Euler–Lagrange identity lacking the factor `2` in
+/-- Disproof of the linearized Euler–Lagrange identity (Eq. (61), `:607`) lacking the factor `2` in
 `(d/dω)|_{ω=0} (F_ρ²)`: for `c = 1`, `D = 1`, `k = 0`, `ρ₀ = gibbsDensity 1 1 π r 0`, and
 `ρ₁ = deriv ρ₀`, the true derivative at `θ = π / 4` is `0` while the literal formula is
 `-2 r² ρ₀(π/4)² < 0`. -/
@@ -883,10 +887,11 @@ theorem erratum_firstOrderEL_factor_two :
   have hpos2 : 0 < 4 * r ^ 2 * ρ₀ (π / 4) ^ 2 * (1 / 2 : ℝ) := by positivity
   linarith
 
-/-- Case-1 disproof of the literal `pertEqPaper` equation (`2c/D` in the first bracket of `pertG`)
-as the first-order linearized Euler–Lagrange equation around a self-consistent stationary Gibbs
-density: on the Goldstone mode `ρ₁ = deriv ρ₀` of `gibbsDensity 1 1 π r 0` (`0 < r`), the
-Euler–Lagrange Gateaux derivative vanishes identically while `pertEqPaper 1 1 ρ₀ ρ₁ (π/4) ≠ 0`. -/
+/-- Disproof of the literal `pertEqPaper` equation (`2c/D` in the first bracket of `pertG`,
+Eq. (78), `:651`) as the first-order linearized Euler–Lagrange equation around a self-consistent
+stationary Gibbs density: on the Goldstone mode `ρ₁ = deriv ρ₀` of `gibbsDensity 1 1 π r 0`
+(`0 < r`), the Euler–Lagrange Gateaux derivative vanishes identically while
+`pertEqPaper 1 1 ρ₀ ρ₁ (π/4) ≠ 0`. -/
 theorem erratum_pertG_factor_two :
     ¬ (∀ (c D α₁ α₂ : ℝ) (ρ₁ : ℝ → ℝ) (θ : ℝ),
       0 < c → 0 < D → alpha1 (gibbsDensity c D π α₁ α₂) = α₁ →
@@ -1216,6 +1221,7 @@ theorem erratum_particularRho1_limits :
 
 /-- Exact periodicity integration constant `c₁` eliminating secular growth of `pertSolution` at
 `θ = 2π`. -/
+@[nolint defsWithUnderscore]
 def c1Exact (ρ₀ g : ℝ → ℝ) : ℝ :=
   (∫ θ in (0 : ℝ)..(2 * π), g θ * ∫ θ₁ in (0 : ℝ)..θ, (ρ₀ θ₁)⁻¹) /
       (∫ θ in (0 : ℝ)..(2 * π), (ρ₀ θ)⁻¹) -

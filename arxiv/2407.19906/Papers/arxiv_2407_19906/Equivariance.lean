@@ -27,8 +27,9 @@ Section 2.3) of Max Arnott et al., *Reverse Map Projections as Equivariant Quant
    (`trivialUnitaryRep`), external Hilbert direct sums (`directSumUnitaryRep`), and the
    coordinate direct sum $\rho \oplus \iota$ on $\mathbb{R}^{n+1}$ (`snocUnitaryRep`).
 2. Group equivariance (`IsEquivariant`), closure under binary and arbitrary finite compositions
-   (`IsEquivariant.comp`, `isEquivariant_listFold`, Proposition 5.2), and bijectivity of left
-   group multiplication (`leftMul_bijective`, Lemma 5.3).
+   (`IsEquivariant.comp`, `isEquivariant_listFold`, `finChainComp`,
+   `isEquivariant_finChainComp`, Proposition 5.2), and bijectivity of left group multiplication
+   (`leftMul_bijective`, Lemma 5.3).
 3. The group twirling operator $\mathcal{T}_\phi(U) = \frac{1}{|G|} \sum_{g \in G} \phi(g) U
    \phi(g)^*$ (`twirlingOp`, `twirlingOpLM`), proving linearity, $G$-equivariance of its image
    (`twirlingOp_isEquivariant`), idempotence (`twirlingOp_idem`), and the fixed-point
@@ -46,8 +47,9 @@ Section 2.3) of Max Arnott et al., *Reverse Map Projections as Equivariant Quant
   `Papers.arxiv_2407_19906.snocUnitaryRep`: unitary group representation primitives and direct
   sums.
 - `Papers.arxiv_2407_19906.IsEquivariant`, `Papers.arxiv_2407_19906.IsEquivariant.comp`,
-  `Papers.arxiv_2407_19906.isEquivariant_listFold`: equivariant maps and closure under binary
-  and finite composition.
+  `Papers.arxiv_2407_19906.isEquivariant_listFold`, `Papers.arxiv_2407_19906.finChainComp`,
+  `Papers.arxiv_2407_19906.isEquivariant_finChainComp`: equivariant maps and closure under binary
+  and finite (homogeneous and heterogeneous) composition.
 - `Papers.arxiv_2407_19906.leftMul_bijective`: bijectivity of left translation on a group.
 - `Papers.arxiv_2407_19906.twirlingOp`, `Papers.arxiv_2407_19906.twirlingOpLM`,
   `Papers.arxiv_2407_19906.twirlingOp_isEquivariant`, `Papers.arxiv_2407_19906.twirlingOp_idem`,
@@ -60,19 +62,20 @@ Section 2.3) of Max Arnott et al., *Reverse Map Projections as Equivariant Quant
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.19906v1`):
-  - `\label{sectionBackground}` (Section 2.3): `unitaryRep_norm`, `unitaryRep_adjoint`,
+  - Section 2.3 (`main.tex:161-178`): `unitaryRep_norm`, `unitaryRep_adjoint`,
     `trivialUnitaryRep`, `directSumUnitaryRep`, `snocUnitaryRep`.
-  - `\label{EquivariantDefn}`: `IsEquivariant`.
-  - `\label{propositionEquivarianceComposition}`: `IsEquivariant.comp`, `isEquivariant_listFold`.
-  - `\label{left-multiplication-bijective}`: `leftMul_bijective`.
-  - `\label{twirling formula}`: `twirlingOp`, `twirlingOpLM`, `twirlingOp_isEquivariant`,
-    `twirlingOp_idem`, `isEquivariant_iff_twirlingOp_eq`.
-  - `\label{EalphaIsEquivariant}`: `reverseMapProj_isEquivariant`.
-  - Remark 5.6 (Section 5): `complexifyOp`, `complexifyOp_complexEmbed`,
+  - Definition 5.1 (`main.tex:395-401`): `IsEquivariant`.
+  - Proposition 5.2 (`main.tex:405-409`): `IsEquivariant.comp`, `isEquivariant_listFold`,
+    `finChainComp`, `isEquivariant_finChainComp`.
+  - Lemma 5.3 (`main.tex:428-430`): `leftMul_bijective`.
+  - Proposition 5.4 (`main.tex:440-442`): `twirlingOp`, `twirlingOpLM`,
+    `twirlingOp_isEquivariant`, `twirlingOp_idem`, `isEquivariant_iff_twirlingOp_eq`.
+  - Theorem 5.5 (`main.tex:478-482`): `reverseMapProj_isEquivariant`.
+  - Remark 5.6 (`main.tex:516-518`): `complexifyOp`, `complexifyOp_complexEmbed`,
     `quantumReverseMapProj_isEquivariant`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_19906
 
@@ -118,7 +121,7 @@ end GeneralHilbert
 section TrivialUnitary
 
 /-- The trivial unitary representation $\iota(g) = I_{\mathcal{H}}$ of $G$ on $\mathcal{H}$. -/
-noncomputable def trivialUnitaryRep (G 𝕜 H : Type*) [Group G] [RCLike 𝕜]
+@[expose] noncomputable def trivialUnitaryRep (G 𝕜 H : Type*) [Group G] [RCLike 𝕜]
     [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H] :
     G →* unitary (H →L[𝕜] H) :=
   1
@@ -142,7 +145,7 @@ variable {𝕜 H₁ H₂ : Type*} [RCLike 𝕜]
 
 /-- Underlying bounded linear operator for the orthogonal direct sum $\rho_1(g) \oplus \rho_2(g)$
 on `WithLp 2 (H₁ × H₂)`. -/
-noncomputable def directSumOp (T₁ : H₁ →L[𝕜] H₁) (T₂ : H₂ →L[𝕜] H₂) :
+@[expose] noncomputable def directSumOp (T₁ : H₁ →L[𝕜] H₁) (T₂ : H₂ →L[𝕜] H₂) :
     WithLp 2 (H₁ × H₂) →L[𝕜] WithLp 2 (H₁ × H₂) :=
   LinearMap.mkContinuous
     { toFun := fun x ↦ WithLp.toLp 2 (T₁ x.ofLp.1, T₂ x.ofLp.2)
@@ -244,6 +247,16 @@ noncomputable def directSumUnitaryRep
     apply WithLp.ofLp_injective 2
     ext <;> simp
 
+/-- Action of `directSumUnitaryRep ρ₁ ρ₂ g`. -/
+@[simp]
+lemma directSumUnitaryRep_apply
+    (ρ₁ : G →* unitary (H₁ →L[𝕜] H₁)) (ρ₂ : G →* unitary (H₂ →L[𝕜] H₂))
+    (g : G) (x : WithLp 2 (H₁ × H₂)) :
+    (directSumUnitaryRep ρ₁ ρ₂ g :
+      WithLp 2 (H₁ × H₂) →L[𝕜] WithLp 2 (H₁ × H₂)) x =
+      WithLp.toLp 2 ((ρ₁ g : H₁ →L[𝕜] H₁) x.ofLp.1, (ρ₂ g : H₂ →L[𝕜] H₂) x.ofLp.2) := by
+  rfl
+
 end DirectSumHilbert
 
 section SnocUnitary
@@ -252,7 +265,7 @@ variable {G : Type*} [Group G]
 
 /-- Coordinate operator $T \oplus I_{\mathbb{R}}$ on $\mathbb{R}^{n+1}$ acting by
 $(y, t) \mapsto (T y, t)$. -/
-noncomputable def snocOp {n : ℕ}
+@[expose] noncomputable def snocOp {n : ℕ}
     (T : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin (n + 1)) :=
   LinearMap.mkContinuous
@@ -374,7 +387,7 @@ section EquivarianceAndTwirling
 /-- Definition 5.1: a map $f : V \to W$ is equivariant with respect
 to $G$ (with actions $\psi$ and $\phi$) if $f(\psi(g) v) = \phi(g)(f(v))$ for all $g \in G$ and
 $v \in V$. -/
-def IsEquivariant {G V W : Type*} (ψ : G → V → V) (φ : G → W → W) (f : V → W) : Prop :=
+@[expose] def IsEquivariant {G V W : Type*} (ψ : G → V → V) (φ : G → W → W) (f : V → W) : Prop :=
   ∀ g v, f (ψ g v) = φ g (f v)
 
 /-- Definitional expansion of `IsEquivariant`. -/
@@ -404,6 +417,43 @@ theorem isEquivariant_listFold {G V : Type*} {ψ : G → V → V} (fs : List (V 
     refine (ih fun h hh ↦ hfs h (List.mem_cons_of_mem f hh)).comp ?_
     exact hfs f List.mem_cons_self
 
+/-- Composition $f_{k-1} \circ \dots \circ f_0 : V_0 \to V_k$ of a finite sequence of maps along
+spaces $V_0, V_1, \dots, V_k$. -/
+@[expose] def finChainComp :
+    ∀ {k : ℕ} {V : Fin (k + 1) → Type*},
+      (∀ i : Fin k, V i.castSucc → V i.succ) → V 0 → V (Fin.last k)
+  | 0, _, _ => id
+  | k + 1, V, fs =>
+      fs (Fin.last k) ∘
+        finChainComp (V := fun j ↦ V j.castSucc) (fun i ↦ fs i.castSucc)
+
+/-- Evaluation of `finChainComp` for an empty chain ($k = 0$). -/
+@[simp]
+lemma finChainComp_zero {V : Fin 1 → Type*} (fs : ∀ i : Fin 0, V i.castSucc → V i.succ) :
+    finChainComp fs = id :=
+  rfl
+
+/-- Evaluation of `finChainComp` for a nonempty chain ($k + 1$). -/
+@[simp]
+lemma finChainComp_succ {k : ℕ} {V : Fin (k + 2) → Type*}
+    (fs : ∀ i : Fin (k + 1), V i.castSucc → V i.succ) :
+    finChainComp fs =
+      fs (Fin.last k) ∘ finChainComp (V := fun j ↦ V j.castSucc) (fun i ↦ fs i.castSucc) :=
+  rfl
+
+/-- Proposition 5.2, part 2 (heterogeneous): any finite composition of $G$-equivariant functions
+$f_i : V_i \to V_{i+1}$ across possibly distinct spaces $V_0, \dots, V_k$ is $G$-equivariant. -/
+theorem isEquivariant_finChainComp {G : Type*} :
+    ∀ {k : ℕ} {V : Fin (k + 1) → Type*} {ψ : ∀ i : Fin (k + 1), G → V i → V i}
+      (fs : ∀ i : Fin k, V i.castSucc → V i.succ),
+      (∀ i : Fin k, IsEquivariant (ψ i.castSucc) (ψ i.succ) (fs i)) →
+      IsEquivariant (ψ 0) (ψ (Fin.last k)) (finChainComp fs)
+  | 0, _, _, _, _ => fun _ _ ↦ rfl
+  | k + 1, V, ψ, fs, hfs =>
+      (isEquivariant_finChainComp (V := fun j ↦ V j.castSucc)
+        (ψ := fun j ↦ ψ j.castSucc) (fun i ↦ fs i.castSucc) (fun i ↦ hfs i.castSucc)).comp
+        (hfs (Fin.last k))
+
 /-- Lemma 5.3: for any group $G$ and $h \in G$, left
 multiplication $L_h(g) = h g$ is a bijection. -/
 theorem leftMul_bijective {G : Type*} [Group G] (h : G) :
@@ -417,7 +467,8 @@ variable {G 𝕜 V : Type*} [Group G] [Fintype G] [RCLike 𝕜]
 
 /-- The group twirling operator $\mathcal{T}_\phi(U) = \frac{1}{|G|} \sum_{g \in G} \phi(g) U
 \phi(g)^*$ from Proposition 5.4. -/
-noncomputable def twirlingOp (φ : G →* unitary (V →L[𝕜] V)) (U : V →L[𝕜] V) : V →L[𝕜] V :=
+@[expose] noncomputable def twirlingOp (φ : G →* unitary (V →L[𝕜] V)) (U : V →L[𝕜] V) :
+    V →L[𝕜] V :=
   ((Fintype.card G : 𝕜)⁻¹) •
     ∑ g : G, (φ g : V →L[𝕜] V) ∘L U ∘L ((φ g : V →L[𝕜] V)).adjoint
 
@@ -437,6 +488,12 @@ noncomputable def twirlingOpLM (φ : G →* unitary (V →L[𝕜] V)) :
       Finset.sum_add_distrib]
   map_smul' c U := by
     simp [twirlingOp, ContinuousLinearMap.smul_comp, Finset.smul_sum, smul_comm c]
+
+/-- Evaluation of `twirlingOpLM`. -/
+@[simp]
+lemma twirlingOpLM_apply (φ : G →* unitary (V →L[𝕜] V)) (U : V →L[𝕜] V) :
+    twirlingOpLM φ U = twirlingOp φ U := by
+  rfl
 
 /-- Proposition 5.4, equivariance: for every $U \in \mathscr{B}(V)$,
 $\mathcal{T}_\phi(U)$ is $G$-equivariant with respect to $\phi$. -/
@@ -644,6 +701,16 @@ noncomputable def complexifyOp {m : ℕ}
             have h2 := T.le_opNorm (WithLp.toLp 2 fun j ↦ (z j).im)
             nlinarith [norm_nonneg T]
         _ = (2 * ‖T‖) * ‖z‖ := by ring)
+
+/-- Coordinate evaluation of `complexifyOp`. -/
+@[simp]
+lemma complexifyOp_apply {m : ℕ}
+    (T : EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin m))
+    (z : EuclideanSpace ℂ (Fin m)) (i : Fin m) :
+    complexifyOp T z i =
+      ((T (WithLp.toLp 2 fun j ↦ (z j).re)) i : ℂ) +
+        Complex.I * ((T (WithLp.toLp 2 fun j ↦ (z j).im)) i : ℂ) := by
+  rfl
 
 /-- Intertwining property `complexifyOp T (complexEmbed m x) = complexEmbed m (T x)`. -/
 lemma complexifyOp_complexEmbed {m : ℕ}

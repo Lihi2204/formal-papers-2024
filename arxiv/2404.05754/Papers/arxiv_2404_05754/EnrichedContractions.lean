@@ -23,7 +23,7 @@ Formalization of Section 3 (`Enriched contractions in quasi-Banach spaces`) of V
 
 * `Papers.arxiv_2404_05754.IsEnrichedContractionWith`,
   `Papers.arxiv_2404_05754.IsEnrichedContraction`: `(b, θ)`-enriched contractions on real
-  quasi-normed spaces (`\label{def3,eq3}`, `main.tex:284-290`).
+  quasi-normed spaces (Definition 3, Equation (5), `main.tex:284-290`).
 * `Papers.arxiv_2404_05754.IsEnrichedContractionWith.norm_sub_le`,
   `Papers.arxiv_2404_05754.IsEnrichedContractionWith.quasiTendsto_comp`,
   `Papers.arxiv_2404_05754.IsEnrichedContractionWith.continuous`: Lipschitz bound and continuity
@@ -31,40 +31,41 @@ Formalization of Section 3 (`Enriched contractions in quasi-Banach spaces`) of V
 * `Papers.arxiv_2404_05754.averagedMap`, `Papers.arxiv_2404_05754.fixedPoints_averagedMap_eq`,
   `Papers.arxiv_2404_05754.IsEnrichedContractionWith.isQuasiContractingWith_averagedMap`:
   averaged operator `T_λ x = (1 - λ) • x + λ • T x`, fixed-point invariance `Fix(T_λ) = Fix(T)`,
-  and contraction equivalence for `λ = (b + 1)⁻¹` (`\label{def_T.lambda}`, `main.tex:300-307`).
+  and contraction equivalence for `λ = (b + 1)⁻¹` (Equation (6), `main.tex:300-307`).
 * `Papers.arxiv_2404_05754.krasnoselskijIter`,
   `Papers.arxiv_2404_05754.IsEnrichedContractionWith.existsUnique_isFixedPt`,
   `Papers.arxiv_2404_05754.IsEnrichedContractionWith.fixedPoint`,
   `Papers.arxiv_2404_05754.IsEnrichedContractionWith.quasiTendsto_krasnoselskijIter`,
   `Papers.arxiv_2404_05754.enriched_contraction_principle`: existence and uniqueness of the fixed
   point and convergence of the Krasnoselskij iterative scheme in quasi-Banach spaces
-  (`\label{th1,eq3a}`, `main.tex:309-375`).
+  (Theorem 2, Equation (7), `main.tex:309-375`).
 * `Papers.arxiv_2404_05754.IsEnrichedContractionWith.norm_krasnoselskijIter_sub_fixedPoint_le`,
   `Papers.arxiv_2404_05754.banach_enriched_contraction_principle`: direct-regime error
-  estimate (`\label{rem1}`, `main.tex:411-413`) and Banach-space specialization
-  (`\label{cor1,eq3aa,3.2-1a}`, `main.tex:415-434`).
+  estimate (Remark 3.2, `main.tex:411-413`) and Banach-space specialization
+  (Corollary 3, Equations (12)–(13), `main.tex:415-434`).
 
 ## Source correspondence
 
-* `\label{def3,eq3}` (`main.tex:284-290`): `IsEnrichedContractionWith`, `IsEnrichedContraction`.
+* Definition 3, Equation (5) (`main.tex:284-290`): `IsEnrichedContractionWith`,
+  `IsEnrichedContraction`.
 * Remark 3.1(2) (`main.tex:296`) and Section 5 item 3 (`main.tex:532`):
   `IsEnrichedContractionWith.norm_sub_le`, `quasiTendsto_comp`, `continuous`.
-* `\label{def_T.lambda}` (`main.tex:300-307`): `averagedMap`, `fixedPoints_averagedMap_eq`.
-* `\label{th1,eq3a}` (`main.tex:309-327`, proof `main.tex:329-375`): `existsUnique_isFixedPt`,
-  `fixedPoint`, `fixedPoints_eq_singleton`, `quasiTendsto_krasnoselskijIter`,
-  `enriched_contraction_principle`.
-* `\label{rem1}` (`main.tex:411-413`): `norm_krasnoselskijIter_add_sub_one_sub_fixedPoint_le`.
-* `\label{cor1,eq3aa,3.2-1a}` (`main.tex:415-434`): `banach_enriched_contraction_principle`.
+* Equation (6) (`main.tex:300-307`): `averagedMap`, `fixedPoints_averagedMap_eq`.
+* Theorem 2, Equation (7) (`main.tex:309-327`, proof `main.tex:329-375`):
+  `existsUnique_isFixedPt`, `fixedPoint`, `fixedPoints_eq_singleton`,
+  `quasiTendsto_krasnoselskijIter`, `enriched_contraction_principle`.
+* Remark 3.2 (`main.tex:411-413`): `norm_krasnoselskijIter_sub_fixedPoint_le`.
+* Corollary 3, Equations (12)–(13) (`main.tex:415-434`): `banach_enriched_contraction_principle`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped Topology
 
 namespace Papers.arxiv_2404_05754
 
-/-! ### `(b, θ)`-Enriched Contractions (`\label{def3,eq3}`, `main.tex:284-290`) -/
+/-! ### `(b, θ)`-Enriched Contractions (Definition 3, Equation (5), `main.tex:284-290`) -/
 
 section EnrichedDef
 
@@ -72,8 +73,8 @@ variable {X : Type*} [AddCommGroup X] [Module ℝ X] [Norm X]
 
 /-- Predicate asserting that `T : X → X` is a `(b, θ)`-enriched contraction on `(X, ‖·‖)`:
 `0 ≤ b`, `0 ≤ θ < b + 1`, and `‖b • (x - y) + T x - T y‖ ≤ θ * ‖x - y‖` for all `x, y : X`
-(`\label{def3,eq3}`, `main.tex:284-290`). -/
-def IsEnrichedContractionWith (b θ : ℝ) (T : X → X) : Prop :=
+(Definition 3, Equation (5), `main.tex:284-290`). -/
+@[expose] def IsEnrichedContractionWith (b θ : ℝ) (T : X → X) : Prop :=
   0 ≤ b ∧ 0 ≤ θ ∧ θ < b + 1 ∧ ∀ x y : X, ‖b • (x - y) + T x - T y‖ ≤ θ * ‖x - y‖
 
 theorem isEnrichedContractionWith_def (b θ : ℝ) (T : X → X) :
@@ -87,7 +88,7 @@ theorem isEnrichedContractionWith_iff (b θ : ℝ) (T : X → X) :
 
 /-- Predicate asserting that `T : X → X` is an enriched contraction for some parameters
 `b ≥ 0` and `θ ∈ [0, b + 1)`. -/
-def IsEnrichedContraction (T : X → X) : Prop :=
+@[expose] def IsEnrichedContraction (T : X → X) : Prop :=
   ∃ b θ : ℝ, IsEnrichedContractionWith b θ T
 
 theorem isEnrichedContraction_def (T : X → X) :
@@ -168,9 +169,9 @@ section AveragedAndKrasnoselskij
 
 variable {X : Type*} [AddCommGroup X] [Module ℝ X]
 
-/-- The averaged operator `T_λ x = (1 - λ) • x + λ • T x` (`\label{def_T.lambda}`,
+/-- The averaged operator `T_λ x = (1 - λ) • x + λ • T x` (Equation (6),
 `main.tex:300-303`). -/
-def averagedMap (lam : ℝ) (T : X → X) (x : X) : X :=
+@[expose] def averagedMap (lam : ℝ) (T : X → X) (x : X) : X :=
   (1 - lam) • x + lam • T x
 
 theorem averagedMap_def (lam : ℝ) (T : X → X) :
@@ -211,8 +212,8 @@ theorem fixedPoints_averagedMap_eq {lam : ℝ} (hlam : lam ≠ 0) (T : X → X) 
   ext x; exact isFixedPt_averagedMap_iff hlam T x
 
 /-- The Krasnoselskij iterative sequence `x_{n+1} = (1 - λ) • x_n + λ • T x_n` starting from `x₀`,
-represented as `(averagedMap lam T)^[n] x₀` (`\label{eq3a}`, `main.tex:316-318`). -/
-def krasnoselskijIter (lam : ℝ) (T : X → X) (x₀ : X) (n : ℕ) : X :=
+represented as `(averagedMap lam T)^[n] x₀` (Equation (7), `main.tex:316-318`). -/
+@[expose] def krasnoselskijIter (lam : ℝ) (T : X → X) (x₀ : X) (n : ℕ) : X :=
   (averagedMap lam T)^[n] x₀
 
 theorem krasnoselskijIter_def (lam : ℝ) (T : X → X) (x₀ : X) :
@@ -256,7 +257,7 @@ theorem IsEnrichedContractionWith.isQuasiContractingWith_averagedMap {C b θ : �
         mul_le_mul_of_nonneg_left (hT.bound x y) (one_div_pos.mpr hb1).le
     _ = θ / (b + 1) * ‖x - y‖ := by ring
 
-/-- Step-ratio contraction along Krasnoselskij iterates (`\label{eq6}`, `main.tex:348-351`):
+/-- Step-ratio contraction along Krasnoselskij iterates (Equation (10), `main.tex:348-351`):
 for `λ = 1 / (b + 1)` and `c = θ / (b + 1)`,
 `‖x_{n+2} - x_{n+1}‖ ≤ c * ‖x_{n+1} - x_n‖`. -/
 theorem IsEnrichedContractionWith.krasnoselskijIter_step_le {C b θ : ℝ} {T : X → X}
@@ -272,7 +273,7 @@ theorem IsEnrichedContractionWith.krasnoselskijIter_step_le {C b θ : ℝ} {T : 
     havg.norm_sub_le ((averagedMap (1 / (b + 1)) T)^[n + 1] x₀)
       ((averagedMap (1 / (b + 1)) T)^[n] x₀)
 
-/-- **Theorem 2 part (i)** (`\label{th1}`, `main.tex:309-312`): every `(b, θ)`-enriched contraction
+/-- **Theorem 2 part (i)** (`main.tex:309-312`): every `(b, θ)`-enriched contraction
 `T : X → X` on a quasi-Banach space has a unique fixed point in `X`. -/
 theorem IsEnrichedContractionWith.existsUnique_isFixedPt {C b θ : ℝ} {T : X → X}
     (hT : IsEnrichedContractionWith b θ T) (hX : NormedSpace.IsQuasiNorm ℝ X C)
@@ -287,7 +288,7 @@ theorem IsEnrichedContractionWith.existsUnique_isFixedPt {C b θ : ℝ} {T : X �
 
 /-- The unique fixed point of a `(b, θ)`-enriched contraction `T : X → X` on a quasi-Banach
 space. -/
-noncomputable def IsEnrichedContractionWith.fixedPoint {C b θ : ℝ} {T : X → X}
+@[expose] noncomputable def IsEnrichedContractionWith.fixedPoint {C b θ : ℝ} {T : X → X}
     (hT : IsEnrichedContractionWith b θ T) (hX : NormedSpace.IsQuasiNorm ℝ X C)
     (hcomp : NormedSpace.IsQuasiComplete X) : X :=
   Classical.choose (hT.existsUnique_isFixedPt hX hcomp)
@@ -323,7 +324,7 @@ theorem IsEnrichedContractionWith.fixedPoints_eq_singleton {C b θ : ℝ} {T : X
   exact ⟨fun hx ↦ hT.eq_fixedPoint_of_isFixedPt hX hcomp hx,
     fun hx ↦ hx ▸ hT.isFixedPt_fixedPoint hX hcomp⟩
 
-/-- **Theorem 2 part (ii)** (`\label{th1,eq3a}`, `main.tex:314-319`, proof `main.tex:344-374`):
+/-- **Theorem 2 part (ii)** (Equation (7), `main.tex:314-319`, proof `main.tex:344-374`):
 for `λ = 1 / (b + 1) ∈ (0, 1]`, the Krasnoselskij iteration `x_{n+1} = (1 - λ) • x_n + λ • T x_n`
 quasi-converges to `hT.fixedPoint hX hcomp` for every initial point `x₀ : X`. -/
 theorem IsEnrichedContractionWith.quasiTendsto_krasnoselskijIter {C b θ : ℝ} {T : X → X}
@@ -348,7 +349,7 @@ theorem IsEnrichedContractionWith.quasiTendsto_krasnoselskijIter {C b θ : ℝ} 
   have hfp : Function.IsFixedPt T q := (isFixedPt_averagedMap_iff hlam T q).mp hfp_avg
   rwa [hT.eq_fixedPoint_of_isFixedPt hX hcomp hfp] at hq
 
-/-- **Theorem 2** (`\label{th1,eq3a}`, `main.tex:309-327`): existence and uniqueness of the fixed
+/-- **Theorem 2** (Equation (7), `main.tex:309-327`): existence and uniqueness of the fixed
 point `p` (`Fix(T) = {p}`) and existence of `λ ∈ (0, 1]` such that the Krasnoselskij iteration
 quasi-converges to `p` for every `x₀ : X`. -/
 theorem enriched_contraction_principle {C b θ : ℝ} {T : X → X}
@@ -363,7 +364,7 @@ theorem enriched_contraction_principle {C b θ : ℝ} {T : X → X}
     hT.quasiTendsto_krasnoselskijIter hX hcomp⟩
 
 /-- Direct-regime (`C * (θ / (b + 1)) < 1`) error estimate in quasi-Banach spaces
-(`\label{rem1}`, `main.tex:411-413`): for `λ = 1 / (b + 1)`, `c = θ / (b + 1)`, `1 ≤ n`, and
+(Remark 3.2, `main.tex:411-413`): for `λ = 1 / (b + 1)`, `c = θ / (b + 1)`, `1 ≤ n`, and
 `i : ℕ`, `‖x_{n+i-1} - p‖ ≤ C * c ^ i / (1 - C * c) * ‖x_n - x_{n-1}‖`. -/
 theorem IsEnrichedContractionWith.norm_krasnoselskijIter_sub_fixedPoint_le
     {C b θ : ℝ} {T : X → X} (hT : IsEnrichedContractionWith b θ T)
@@ -384,11 +385,11 @@ theorem IsEnrichedContractionWith.norm_krasnoselskijIter_sub_fixedPoint_le
 
 end EnrichedPrinciple
 
-/-! ### Banach Space Specialization (`\label{cor1,eq3aa,3.2-1a}`, Berinde & Păcurar 2020) -/
+/-! ### Banach Space Specialization (Corollary 3, Equations (12)–(13), Berinde & Păcurar 2020) -/
 
 section BanachCorollary
 
-/-- **Corollary 3** (`\label{cor1,eq3aa,3.2-1a}`, `main.tex:415-434`; Berinde & Păcurar 2020,
+/-- **Corollary 3** (Equations (12)–(13), `main.tex:415-434`; Berinde & Păcurar 2020,
 Theorem 2.4): if `(X, ‖·‖)` is a real Banach space and `T : X → X` is a `(b, θ)`-enriched
 contraction, then `(i)` `Fix(T) = {p}`, `(ii)` there exists `λ ∈ (0, 1]` such that the
 Krasnoselskij iteration converges to `p` for every `x₀ : X`, and `(iii)` for `c = θ / (b + 1)`,

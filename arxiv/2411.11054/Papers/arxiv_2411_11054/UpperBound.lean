@@ -10,10 +10,13 @@ module
    README.md.
 -/
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Combinatorics.Graph.Simple
 public import Papers.arxiv_2411_11054.BlockingSet
-public import Papers.arxiv_2411_11054.Orientation
+public import TauCeti.Combinatorics.Graph.Orientation.Indegree
 
 import Mathlib.Combinatorics.SimpleGraph.Finite
+import Papers.arxiv_2411_11054.Orientation
 import Mathlib.Tactic.Common
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -26,7 +29,7 @@ import Mathlib.Tactic.Ring
 Formalizes the simple-graph size analysis of Section 2 (`main.tex:381-406`) and the Main Result
 Theorem 1.3 (`thm:size-fMFD`, `main.tex:233-235`) of Parter and Tzalik (`arXiv:2411.11054`),
 together with a boundary counterexample and sharp repairs for the regime `f < n < 2 f` (see
-`Papers/arxiv_2411_11054/README.md`, `## Formalization Notes`).
+`README.md`, `## Formalization Notes`).
 
 ## Main results
 

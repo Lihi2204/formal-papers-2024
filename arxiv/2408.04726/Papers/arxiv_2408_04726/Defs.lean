@@ -67,7 +67,8 @@ public section
 
 /-- Backward Fokker-Planck spatial differential operator
 `D(x)^(A / 2) * d/dx (D(x)^(1 - A / 2) * T'(x))` under noise prescription `A`. -/
-@[expose] noncomputable def mfptSpatialOp (D : ℝ → ℝ) (A : ℝ) (T : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def mfptSpatialOp (D : ℝ → ℝ) (A : ℝ) (T : ℝ → ℝ) (x : ℝ) : ℝ :=
   D x ^ (A / 2) * deriv (fun u ↦ D u ^ (1 - A / 2) * deriv T u) x
 
 theorem mfptSpatialOp_def (D : ℝ → ℝ) (A : ℝ) (T : ℝ → ℝ) (x : ℝ) :
@@ -79,7 +80,8 @@ theorem mfptSpatialOp_def (D : ℝ → ℝ) (A : ℝ) (T : ℝ → ℝ) (x : ℝ
 solves the backward MFPT equation `mfptSpatialOp D A T x + r * T x_r - r * T x = -1` on `[0, L]`,
 and satisfies absorbing boundary condition `T 0 = 0` and reflecting boundary condition
 `deriv T L = 0`. -/
-@[expose] def IsReflectingMFPT (D : ℝ → ℝ) (A r L x_r : ℝ) (T : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsReflectingMFPT (D : ℝ → ℝ) (A r L x_r : ℝ) (T : ℝ → ℝ) : Prop :=
   DifferentiableOn ℝ T (Icc 0 L) ∧
   DifferentiableOn ℝ (deriv T) (Icc 0 L) ∧
   (∀ x ∈ Icc 0 L, mfptSpatialOp D A T x + r * T x_r - r * T x = -1) ∧
@@ -98,7 +100,8 @@ theorem isReflectingMFPT_iff (D : ℝ → ℝ) (A r L x_r : ℝ) (T : ℝ → �
 /-- `IsTwoAbsorbingMFPT D A r L x_r T` holds when `T` is twice differentiable on `[0, L]`,
 solves the backward MFPT equation `mfptSpatialOp D A T x + r * T x_r - r * T x = -1` on `[0, L]`,
 and satisfies absorbing boundary conditions `T 0 = 0` and `T L = 0`. -/
-@[expose] def IsTwoAbsorbingMFPT (D : ℝ → ℝ) (A r L x_r : ℝ) (T : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsTwoAbsorbingMFPT (D : ℝ → ℝ) (A r L x_r : ℝ) (T : ℝ → ℝ) : Prop :=
   DifferentiableOn ℝ T (Icc 0 L) ∧
   DifferentiableOn ℝ (deriv T) (Icc 0 L) ∧
   (∀ x ∈ Icc 0 L, mfptSpatialOp D A T x + r * T x_r - r * T x = -1) ∧
@@ -115,7 +118,8 @@ theorem isTwoAbsorbingMFPT_iff (D : ℝ → ℝ) (A r L x_r : ℝ) (T : ℝ → 
   Iff.rfl
 
 /-- Lamperti travel-time coordinate `y(x) = ∫₀ˣ D(x')^(-1/2) dx'`. -/
-@[expose] noncomputable def travelTime (D : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def travelTime (D : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ u in (0 : ℝ)..x, (D u) ^ (-(1 / 2 : ℝ))
 
 theorem travelTime_def (D : ℝ → ℝ) (x : ℝ) :
@@ -127,7 +131,8 @@ theorem travelTime_zero (D : ℝ → ℝ) : travelTime D 0 = 0 := by
   simp [travelTime]
 
 /-- Linear diffusivity profile `D(x) = D₀ + α * (x - L / 2)` with mean `D₀` on `[0, L]`. -/
-@[expose] noncomputable def linearDiffusivity (D₀ α L x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def linearDiffusivity (D₀ α L x : ℝ) : ℝ :=
   D₀ + α * (x - L / 2)
 
 theorem linearDiffusivity_def (D₀ α L x : ℝ) :
@@ -166,7 +171,8 @@ theorem linearDiffusivity_pos {D₀ α L x : ℝ} (hL : 0 < L) (hα : |α| < 2 *
     linarith
 
 /-- Oscillatory cosine diffusivity profile `D(x) = D₀ + d * cos(k * π * x / L)`. -/
-@[expose] noncomputable def cosineDiffusivity (D₀ d : ℝ) (k : ℤ) (L x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def cosineDiffusivity (D₀ d : ℝ) (k : ℤ) (L x : ℝ) : ℝ :=
   D₀ + d * Real.cos ((k : ℝ) * Real.pi * x / L)
 
 theorem cosineDiffusivity_def (D₀ d : ℝ) (k : ℤ) (L x : ℝ) :
@@ -185,7 +191,8 @@ theorem cosineDiffusivity_pos {D₀ d : ℝ} (hd : |d| < D₀) (k : ℤ) (L x : 
 
 /-- Auxiliary modified Bessel combination
 `U_A(v, w) = K_{A/2}(v) * I_{(A-2)/2}(w) + I_{A/2}(v) * K_{(A-2)/2}(w)`. -/
-@[expose] noncomputable def besselAuxU (A v w : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def besselAuxU (A v w : ℝ) : ℝ :=
   Real.besselK (A / 2) v * Real.besselI ((A - 2) / 2) w +
     Real.besselI (A / 2) v * Real.besselK ((A - 2) / 2) w
 
@@ -197,7 +204,8 @@ theorem besselAuxU_def (A v w : ℝ) :
 
 /-- Modified Bessel cross-product kernel
 `W_A(u, v) = (u * v)^(A/2) * (K_{A/2}(u) * I_{A/2}(v) - I_{A/2}(u) * K_{A/2}(v))`. -/
-@[expose] noncomputable def besselWronskianW (A u v : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def besselWronskianW (A u v : ℝ) : ℝ :=
   (u * v) ^ (A / 2) *
     (Real.besselK (A / 2) u * Real.besselI (A / 2) v -
       Real.besselI (A / 2) u * Real.besselK (A / 2) v)

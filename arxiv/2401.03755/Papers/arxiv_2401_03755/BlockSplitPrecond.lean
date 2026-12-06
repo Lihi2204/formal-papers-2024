@@ -280,6 +280,7 @@ theorem posDef_blockDiagPrecond [Fintype m] [Finite n] [DecidableEq m]
   exact posDef_fromBlocks_diag (posDef_smul_inv hα hD) hC
 
 /-- The symmetrically scaled matrix `Â = (α D⁻¹)^{-1/2} A Ĉ^{-1/2}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def splitScaledMatrix [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     {α : ℝ} {D : Matrix m m ℝ} {Chat : Matrix n n ℝ}
     (hαD : (α • D⁻¹).PosDef) (hC : Chat.PosDef) (A : Matrix m n ℝ) : Matrix m n ℝ :=

@@ -20,19 +20,18 @@ import Mathlib.Tactic.Ring
 /-!
 # Lucky Cars and Lucky Spots in Weakly-Decreasing Parking Functions
 
-Formalization of Section 4.2 (`\label{sec:weakly}`, Subsection *Weakly-decreasing*) of Steve Butler,
-Kimberly Hadaway, Victoria Lenius, Preston Martens, and Marshall Moats, *Lucky cars and lucky
-spots in parking functions* (`lucky.tex`, `arXiv:2412.07873v1`,
+Formalization of Section 4.2 (Subsection *Weakly-decreasing*, `lucky.tex:453-645`) of Steve
+Butler, Kimberly Hadaway, Victoria Lenius, Preston Martens, and Marshall Moats, *Lucky cars and
+lucky spots in parking functions* (`lucky.tex`, `arXiv:2412.07873v1`,
 lines 424–426 and 453–645):
 
 - Characterization of lucky cars and lucky spots in weakly-decreasing parking functions, and
   maximality of lucky cars/spots over all permutations of a weakly-decreasing preference vector.
 - Joint car-spot counts `weaklyDecLuckyCarSpotCount n i j` (`q_n^{\mathrm{d}}(i, j)`), the
-  ballot-product formula (`\label{lem:car_i_lucky}`, `\eqref{eq:qd}`), anti-diagonal symmetry,
-  and row/column marginals (`\eqref{eq:sumq}`).
-- Column-`j` peak-splitting bijection `colPeakSplitEquiv` (`P_n^{(j)} \leftrightarrow
-  (Q_{n-1-k}, Q_k)`) and Catalan / central-binomial sum formulas (`\label{thm:weak}`,
-  `\eqref{eq:sumq2}`).
+  ballot-product formula (Lemma 4.3, `Eq. (3)`, `lucky.tex:504-513`), anti-diagonal symmetry,
+  and row/column marginals (`Eq. (4)`, `lucky.tex:539-544`).
+- Catalan convolution and central-binomial sum formulas (Theorem 4.1, `Eq. (5)`,
+  `lucky.tex:548-553`).
 - Total lucky spots `(2 * n).choose n / 2` and expected number of lucky cars/spots `(n + 1) / 2`
   for a uniform weakly-decreasing parking function of length `n ≥ 1`.
 
@@ -51,14 +50,19 @@ lines 424–426 and 453–645):
   `Papers.arxiv_2412_07873.weaklyDecLuckySpotCount`,
   `Papers.arxiv_2412_07873.weaklyDecLuckySpotCount_eq_weaklyDecLuckyCarCount`,
   `Papers.arxiv_2412_07873.weaklyDecLuckySpotCount_eq_sum_rat`.
-- `Papers.arxiv_2412_07873.colPeakSplitEquiv`,
-  `Papers.arxiv_2412_07873.weaklyDecLuckySpotCount_eq_sum_catalan`,
+- `Papers.arxiv_2412_07873.weaklyDecLuckySpotCount_eq_sum_catalan`,
   `Papers.arxiv_2412_07873.weaklyDecLuckySpotCount_eq_sum_centralBinom_rat`.
 - `Papers.arxiv_2412_07873.two_mul_sum_card_luckySpots_weaklyDec`,
   `Papers.arxiv_2412_07873.sum_card_luckySpots_weaklyDec`,
   `Papers.arxiv_2412_07873.sum_card_luckySpots_weaklyDec_rat`,
   `Papers.arxiv_2412_07873.expectation_luckySpots_weaklyDec`,
   `Papers.arxiv_2412_07873.expectation_luckyCars_weaklyDec`.
+- `Papers.arxiv_2412_07873.card_weaklyDecParkingFunctions_filter_luckyCars_eq_narayana`,
+  `Papers.arxiv_2412_07873.card_weaklyDecParkingFunctions_filter_luckySpots_eq_narayana`,
+  `Papers.arxiv_2412_07873.mul_card_weaklyDecParkingFunctions_luckyCars`,
+  `Papers.arxiv_2412_07873.mul_card_weaklyDecParkingFunctions_luckySpots`,
+  `Papers.arxiv_2412_07873.card_weaklyDecParkingFunctions_luckyCars_rat`,
+  `Papers.arxiv_2412_07873.card_weaklyDecParkingFunctions_luckySpots_rat`.
 
 ## Source correspondence
 
@@ -68,13 +72,21 @@ lines 424–426 and 453–645):
 - Characterization and maximality (lines 454–460): `isLuckyCar_iff_of_mem_weaklyDec`,
   `isLuckySpot_iff_of_mem_weaklyDec`, `luckySpots_comp_equiv_subset_of_mem_weaklyDec`,
   `card_luckyCars_comp_equiv_le_of_mem_weaklyDec`.
-- Lemma 4.4 (`\label{lem:car_i_lucky}`, `\eqref{eq:qd}`): `weaklyDecLuckyCarSpotCount_eq_rat`.
-- Anti-diagonal symmetry & Corollary 4.2 (`\eqref{eq:sumq}`): `weaklyDecLuckyCarSpotCount_symm`,
+- Remark 4.1 (Narayana numbers, lines 482–484):
+  `card_weaklyDecParkingFunctions_filter_luckyCars_eq_narayana`,
+  `card_weaklyDecParkingFunctions_filter_luckySpots_eq_narayana`,
+  `mul_card_weaklyDecParkingFunctions_luckyCars`,
+  `mul_card_weaklyDecParkingFunctions_luckySpots`,
+  `card_weaklyDecParkingFunctions_luckyCars_rat`,
+  `card_weaklyDecParkingFunctions_luckySpots_rat`.
+- Lemma 4.3 (`Eq. (3)`, lines 504–513): `weaklyDecLuckyCarSpotCount_eq_rat`.
+- Anti-diagonal symmetry & Corollary 4.2 (`Eq. (4)`, lines 539–544):
+  `weaklyDecLuckyCarSpotCount_symm`,
   `weaklyDecLuckySpotCount_eq_weaklyDecLuckyCarCount`, `weaklyDecLuckySpotCount_eq_sum_rat`.
-- Theorem 4.1 (`\label{thm:weak}`, `\eqref{eq:sumq2}`):
-  `colPeakSplitEquiv`, `weaklyDecLuckySpotCount_eq_sum_catalan`,
+- Theorem 4.1 (`Eq. (5)`, lines 548–553):
+  `weaklyDecLuckySpotCount_eq_sum_catalan`,
   `weaklyDecLuckySpotCount_eq_sum_centralBinom_rat`.
-- Theorem 4.2: `two_mul_sum_card_luckySpots_weaklyDec`,
+- Theorem 4.2 (lines 621–644): `two_mul_sum_card_luckySpots_weaklyDec`,
   `sum_card_luckySpots_weaklyDec`, `expectation_luckySpots_weaklyDec`,
   `expectation_luckyCars_weaklyDec`.
 
@@ -83,7 +95,7 @@ lines 424–426 and 453–645):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_07873
 
@@ -164,13 +176,15 @@ section JointCounts
 
 /-- The number of weakly-decreasing parking functions of length `n` in which car `i` prefers
 spot `j` and is lucky (`q_n^{\mathrm{d}}(i, j)`). -/
+@[nolint defsWithUnderscore]
 def weaklyDecLuckyCarSpotCount (n : ℕ) (i j : Fin n) : ℕ :=
   ((weaklyDecParkingFunctions n).filter fun x ↦ x i = j ∧ IsLuckyCar x i).card
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.weaklyDecLuckyCarSpotCount`. -/
 theorem weaklyDecLuckyCarSpotCount_def (n : ℕ) (i j : Fin n) :
     weaklyDecLuckyCarSpotCount n i j =
-      ((weaklyDecParkingFunctions n).filter fun x ↦ x i = j ∧ IsLuckyCar x i).card := rfl
+      ((weaklyDecParkingFunctions n).filter fun x ↦ x i = j ∧ IsLuckyCar x i).card := by
+  rw [weaklyDecLuckyCarSpotCount]
 
 /-- `weaklyDecLuckyCarSpotCount n i j` counts size-`n` Dyck paths having a peak at `(j, i.rev)`. -/
 theorem weaklyDecLuckyCarSpotCount_eq_card_hasPeakAt (n : ℕ) (i j : Fin n) :
@@ -197,7 +211,7 @@ theorem weaklyDecLuckyCarSpotCount_eq_card_hasPeakAt (n : ℕ) (i j : Fin n) :
         (hreq.trans hxi.symm)⟩⟩
 
 /-- Closed-form rational formula for `weaklyDecLuckyCarSpotCount n i j`
-(Lemma 4.4, `\eqref{eq:qd}`). -/
+(Lemma 4.3, `Eq. (3)`, `lucky.tex:504-513`). -/
 theorem weaklyDecLuckyCarSpotCount_eq_rat (n : ℕ) (i j : Fin n) :
     (weaklyDecLuckyCarSpotCount n i j : ℚ) =
       if i.1 + j.1 + 1 ≤ n then
@@ -250,13 +264,15 @@ theorem weaklyDecLuckyCarSpotCount_symm (n : ℕ) (i j : Fin n) :
   simpa [Fin.rev_rev] using (hasPeakAt_antiDiagReflect P j i.rev).symm
 
 /-- The number of weakly-decreasing parking functions of length `n` in which car `i` is lucky. -/
+@[nolint defsWithUnderscore]
 def weaklyDecLuckyCarCount (n : ℕ) (i : Fin n) : ℕ :=
   ((weaklyDecParkingFunctions n).filter fun x ↦ IsLuckyCar x i).card
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.weaklyDecLuckyCarCount`. -/
 theorem weaklyDecLuckyCarCount_def (n : ℕ) (i : Fin n) :
     weaklyDecLuckyCarCount n i =
-      ((weaklyDecParkingFunctions n).filter fun x ↦ IsLuckyCar x i).card := rfl
+      ((weaklyDecParkingFunctions n).filter fun x ↦ IsLuckyCar x i).card := by
+  rw [weaklyDecLuckyCarCount]
 
 /-- Summing `weaklyDecLuckyCarSpotCount n i j` over `j` gives `weaklyDecLuckyCarCount n i`. -/
 theorem sum_weaklyDecLuckyCarSpotCount_right (n : ℕ) (i : Fin n) :
@@ -273,13 +289,15 @@ theorem sum_weaklyDecLuckyCarSpotCount_right (n : ℕ) (i : Fin n) :
   exact ⟨fun ⟨_, hx, _, hl⟩ ↦ ⟨hx, hl⟩, fun ⟨hx, hl⟩ ↦ ⟨x i, hx, rfl, hl⟩⟩
 
 /-- The number of weakly-decreasing parking functions of length `n` in which spot `j` is lucky. -/
+@[nolint defsWithUnderscore]
 def weaklyDecLuckySpotCount (n : ℕ) (j : Fin n) : ℕ :=
   ((weaklyDecParkingFunctions n).filter fun x ↦ IsLuckySpot x j).card
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.weaklyDecLuckySpotCount`. -/
 theorem weaklyDecLuckySpotCount_def (n : ℕ) (j : Fin n) :
     weaklyDecLuckySpotCount n j =
-      ((weaklyDecParkingFunctions n).filter fun x ↦ IsLuckySpot x j).card := rfl
+      ((weaklyDecParkingFunctions n).filter fun x ↦ IsLuckySpot x j).card := by
+  rw [weaklyDecLuckySpotCount]
 
 /-- Summing `weaklyDecLuckyCarSpotCount n i j` over `i` gives `weaklyDecLuckySpotCount n j`. -/
 theorem sum_weaklyDecLuckyCarSpotCount_left (n : ℕ) (j : Fin n) :
@@ -305,7 +323,7 @@ theorem weaklyDecLuckySpotCount_eq_weaklyDecLuckyCarCount (n : ℕ) (j : Fin n) 
   rw [← sum_weaklyDecLuckyCarSpotCount_left, ← sum_weaklyDecLuckyCarSpotCount_right]
   exact Finset.sum_congr rfl fun i _ ↦ weaklyDecLuckyCarSpotCount_symm n i j
 
-/-- Corollary 4.2 (`\eqref{eq:sumq}`): explicit ballot-product sum for
+/-- Corollary 4.2 (`Eq. (4)`, `lucky.tex:539-544`): explicit ballot-product sum for
 `weaklyDecLuckySpotCount n j`. -/
 theorem weaklyDecLuckySpotCount_eq_sum_rat (n : ℕ) (j : Fin n) :
     (weaklyDecLuckySpotCount n j : ℚ) =
@@ -1020,7 +1038,7 @@ private noncomputable def colPeakSplitEquiv {n : ℕ} (j : Fin n) :
     · dsimp only [colPeakSplitFn]
       exact hB_eq
 
-/-- Theorem 4.1 (`\label{thm:weak}`, Catalan convolution form): the number of weakly-decreasing
+/-- Theorem 4.1 (Catalan convolution form, `lucky.tex:548-553`): the number of weakly-decreasing
 parking functions of length `n` where spot `j` (or car `j`) is lucky equals
 `∑ k ∈ Finset.range (n - j.1), catalan (n - 1 - k) * catalan k`. -/
 theorem weaklyDecLuckySpotCount_eq_sum_catalan (n : ℕ) (j : Fin n) :
@@ -1062,7 +1080,7 @@ theorem weaklyDecLuckySpotCount_eq_sum_catalan (n : ℕ) (j : Fin n) :
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [Fintype.card_prod, card_northEastDyckPath, card_northEastDyckPath]
 
-/-- Theorem 4.1 (`\label{thm:weak}`, central-binomial rational form `\eqref{eq:sumq2}`):
+/-- Theorem 4.1 (central-binomial rational form, `Eq. (5)`, `lucky.tex:548-553`):
 `(weaklyDecLuckySpotCount n j : ℚ)` expressed in terms of central binomial coefficients. -/
 theorem weaklyDecLuckySpotCount_eq_sum_centralBinom_rat (n : ℕ) (j : Fin n) :
     (weaklyDecLuckySpotCount n j : ℚ) =
@@ -1242,5 +1260,114 @@ theorem expectation_luckyCars_weaklyDec {n : ℕ} (hn : 1 ≤ n) :
   exact expectation_luckySpots_weaklyDec hn
 
 end Expectation
+
+/-! ### 5. Narayana Enumeration of Weakly-Decreasing Parking Functions (Remark 4.1) -/
+
+section NarayanaWeaklyDec
+
+/-- For any size-`n` Dyck path `P`, its number of peaks `peakCount P` equals the number of lucky
+cars in the corresponding weakly-decreasing parking function `dyckEquivWeaklyDecPF n P`. -/
+theorem peakCount_eq_card_luckyCars_dyckEquivWeaklyDecPF {n : ℕ} (P : NorthEastDyckPath n) :
+    peakCount P = (luckyCars (dyckEquivWeaklyDecPF n P).1).card := by
+  rw [peakCount_def, peakFinset_def]
+  refine Finset.card_bij (fun p _ ↦ p.2.rev) (fun p hp ↦ ?_)
+    (fun p₁ hp₁ p₂ hp₂ heq ↦ ?_) (fun i hi ↦ ?_)
+  · have hpk : HasPeakAt P p.1 p.2 := (Finset.mem_filter.mp hp).2
+    have hpk' : HasPeakAt P p.1 p.2.rev.rev := by simpa [Fin.rev_rev] using hpk
+    obtain ⟨hxi, hprev⟩ := (hasPeakAt_iff_weaklyDec P p.2.rev p.1).mp hpk'
+    rw [mem_luckyCars]
+    exact (isLuckyCar_iff_of_mem_weaklyDec (dyckEquivWeaklyDecPF n P).2 p.2.rev).mpr
+      fun r hr hreq ↦ hprev r hr (hreq.trans hxi)
+  · have hy : p₁.2 = p₂.2 := by simpa [Fin.rev_rev] using congrArg Fin.rev heq
+    have hpk₁ : HasPeakAt P p₁.1 p₁.2.rev.rev := by
+      simpa [Fin.rev_rev] using (Finset.mem_filter.mp hp₁).2
+    have hpk₂ : HasPeakAt P p₂.1 p₂.2.rev.rev := by
+      simpa [Fin.rev_rev] using (Finset.mem_filter.mp hp₂).2
+    have hx₁ := ((hasPeakAt_iff_weaklyDec P p₁.2.rev p₁.1).mp hpk₁).1
+    have hx₂ := ((hasPeakAt_iff_weaklyDec P p₂.2.rev p₂.1).mp hpk₂).1
+    rw [heq] at hx₁
+    exact Prod.ext (hx₁.symm.trans hx₂) hy
+  · rw [mem_luckyCars] at hi
+    have hprev := (isLuckyCar_iff_of_mem_weaklyDec (dyckEquivWeaklyDecPF n P).2 i).mp hi
+    have hpk := (hasPeakAt_iff_weaklyDec P i ((dyckEquivWeaklyDecPF n P).1 i)).mpr
+      ⟨rfl, fun r hr heq ↦ hprev r hr heq⟩
+    exact ⟨((dyckEquivWeaklyDecPF n P).1 i, i.rev),
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hpk⟩, Fin.rev_rev i⟩
+
+/-- **Remark 4.1 (Narayana numbers, weakly-decreasing lucky-car form)**: the number of
+weakly-decreasing parking functions of length `n` with exactly `k` lucky cars equals
+`PaperLib.Nat.narayanaNumber n k`. -/
+theorem card_weaklyDecParkingFunctions_filter_luckyCars_eq_narayana (n k : ℕ) :
+    ((weaklyDecParkingFunctions n).filter fun x ↦ (luckyCars x).card = k).card =
+      PaperLib.Nat.narayanaNumber n k := by
+  have heq := Finset.card_bij
+    (s := Finset.univ.filter fun P : NorthEastDyckPath n ↦ peakCount P = k)
+    (t := (weaklyDecParkingFunctions n).filter fun x ↦ (luckyCars x).card = k)
+    (fun P _ ↦ (dyckEquivWeaklyDecPF n P).1)
+    (fun P hP ↦ Finset.mem_filter.mpr ⟨(dyckEquivWeaklyDecPF n P).2, by
+      rw [← peakCount_eq_card_luckyCars_dyckEquivWeaklyDecPF]
+      exact (Finset.mem_filter.mp hP).2⟩)
+    (fun P₁ _ P₂ _ h ↦ (dyckEquivWeaklyDecPF n).injective (Subtype.ext h))
+    (fun x hx ↦ by
+      rcases Finset.mem_filter.mp hx with ⟨hxmem, hxcard⟩
+      refine ⟨(dyckEquivWeaklyDecPF n).symm ⟨x, hxmem⟩,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, ?_⟩
+      · rw [peakCount_eq_card_luckyCars_dyckEquivWeaklyDecPF]
+        simpa using hxcard
+      · exact congrArg Subtype.val ((dyckEquivWeaklyDecPF n).apply_symm_apply ⟨x, hxmem⟩))
+  rw [← heq, card_northEastDyckPath_peaks_eq_narayana]
+
+/-- **Remark 4.1 (Narayana numbers, weakly-decreasing lucky-spot form)**: the number of
+weakly-decreasing parking functions of length `n` with exactly `k` lucky spots equals
+`PaperLib.Nat.narayanaNumber n k`. -/
+theorem card_weaklyDecParkingFunctions_filter_luckySpots_eq_narayana (n k : ℕ) :
+    ((weaklyDecParkingFunctions n).filter fun x ↦ (luckySpots x).card = k).card =
+      PaperLib.Nat.narayanaNumber n k := by
+  simp_rw [← card_luckyCars_eq_card_luckySpots]
+  exact card_weaklyDecParkingFunctions_filter_luckyCars_eq_narayana n k
+
+/-- **Remark 4.1 (cleared-denominator lucky-car form)**: for `1 ≤ n` and `1 ≤ k`,
+`k * #{x ∈ weaklyDecParkingFunctions n | (luckyCars x).card = k} =
+(n - 1).choose (k - 1) * n.choose (k - 1)`. -/
+theorem mul_card_weaklyDecParkingFunctions_luckyCars {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    k * ((weaklyDecParkingFunctions n).filter fun x ↦ (luckyCars x).card = k).card =
+      (n - 1).choose (k - 1) * n.choose (k - 1) := by
+  rw [card_weaklyDecParkingFunctions_filter_luckyCars_eq_narayana,
+    ← card_northEastDyckPath_peaks_eq_narayana]
+  exact mul_card_northEastDyckPath_peaks hn hk
+
+/-- **Remark 4.1 (cleared-denominator lucky-spot form)**: for `1 ≤ n` and `1 ≤ k`,
+`k * #{x ∈ weaklyDecParkingFunctions n | (luckySpots x).card = k} =
+(n - 1).choose (k - 1) * n.choose (k - 1)`. -/
+theorem mul_card_weaklyDecParkingFunctions_luckySpots {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    k * ((weaklyDecParkingFunctions n).filter fun x ↦ (luckySpots x).card = k).card =
+      (n - 1).choose (k - 1) * n.choose (k - 1) := by
+  simp_rw [← card_luckyCars_eq_card_luckySpots]
+  exact mul_card_weaklyDecParkingFunctions_luckyCars hn hk
+
+/-- **Remark 4.1 (rational lucky-car form)**: for `1 ≤ n` and `1 ≤ k`, the number of
+weakly-decreasing parking functions of length `n` with `k` lucky cars equals
+`(1 / k) * (n - 1).choose (k - 1) * n.choose (k - 1)`. -/
+theorem card_weaklyDecParkingFunctions_luckyCars_rat {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    (((weaklyDecParkingFunctions n).filter fun x ↦ (luckyCars x).card = k).card : ℚ) =
+      (1 / (k : ℚ)) * ((n - 1).choose (k - 1) : ℚ) * (n.choose (k - 1) : ℚ) := by
+  have hmul : (k : ℚ) * (((weaklyDecParkingFunctions n).filter fun x ↦
+      (luckyCars x).card = k).card : ℚ) =
+      ((n - 1).choose (k - 1) : ℚ) * (n.choose (k - 1) : ℚ) := by
+    exact_mod_cast mul_card_weaklyDecParkingFunctions_luckyCars hn hk
+  have hk0 : (k : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  field_simp [hk0]
+  linarith
+
+/-- **Remark 4.1 (rational lucky-spot form)**: for `1 ≤ n` and `1 ≤ k`, the number of
+weakly-decreasing parking functions of length `n` with `k` lucky spots equals
+`(1 / k) * (n - 1).choose (k - 1) * n.choose (k - 1)`. -/
+theorem card_weaklyDecParkingFunctions_luckySpots_rat {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    (((weaklyDecParkingFunctions n).filter fun x ↦ (luckySpots x).card = k).card : ℚ) =
+      (1 / (k : ℚ)) * ((n - 1).choose (k - 1) : ℚ) * (n.choose (k - 1) : ℚ) := by
+  simp_rw [← card_luckyCars_eq_card_luckySpots]
+  exact card_weaklyDecParkingFunctions_luckyCars_rat hn hk
+
+end NarayanaWeaklyDec
 
 end Papers.arxiv_2412_07873

@@ -34,20 +34,19 @@ points of enriched contractions in quasi-Banach spaces"*, `arXiv:2404.05754v1`.
   `reflectionPlane (2, 2) = (-1, -1) ∉ E`, so `T(x, y) = (1 - x, 1 - y)` does not map `E` into `E`
   (`main.tex:391`).
 * `Papers.arxiv_2404_05754.not_isPicardOperator_one_sub`: on `ℝ` with standard norm and
-  `T(x) = 1 - x` (`(1/2, 1/2)`-enriched contraction), all hypotheses of Theorem 7 (`\label{th5}`,
-  `main.tex:502-514`) hold, yet `T` itself is not a Picard operator since `T^[n] 0` oscillates
-  between
-  `0` and `1`, whereas `averagedMap (2 / 3) T` is a Picard operator.
+  `T(x) = 1 - x` (`(1/2, 1/2)`-enriched contraction), all hypotheses of Theorem 7
+  (`main.tex:502-514`) hold, yet `T` itself is not a Picard operator since `T^[n] 0` oscillates
+  between `0` and `1`, whereas `averagedMap (2 / 3) T` is a Picard operator.
 
 ## Source correspondence
 
 * `main.tex:209-217`: `harmonicInvSqSeq`, `summable_norm_harmonicInvSqSeq`,
   `not_exists_quasiTendsto_sum_harmonicInvSqSeq`.
 * `main.tex:391`: `not_mapsTo_example1_box_reflectionPlane`.
-* `\label{th5}` (`main.tex:502-514`): `not_isPicardOperator_one_sub`.
+* Theorem 7 (`main.tex:502-514`): `not_isPicardOperator_one_sub`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped Topology
@@ -58,7 +57,7 @@ namespace Papers.arxiv_2404_05754
 
 /-- Sequence `x_n = ((n + 1 : ℝ) ^ 2)⁻¹ • e_n` in Tychonoff's `2`-quasi-Banach space
 `EllHalfSeq` (`main.tex:209-217`). -/
-noncomputable def harmonicInvSqSeq (n : ℕ) : EllHalfSeq :=
+@[expose] noncomputable def harmonicInvSqSeq (n : ℕ) : EllHalfSeq :=
   ((1 : ℝ) / ((n : ℝ) + 1) ^ 2) • EllHalfSeq.single n
 
 theorem harmonicInvSqSeq_def (n : ℕ) :
@@ -167,8 +166,8 @@ private lemma one_sub_iterate_odd (k : ℕ) : (fun x : ℝ ↦ 1 - x)^[2 * k + 1
   rw [Function.iterate_succ_apply', one_sub_iterate_even k]
   norm_num
 
-/-- Counterexample to `"Then T is a Picard operator"` in Theorem 7 (`\label{th5}`,
-`main.tex:502-514`): on `ℝ` with standard norm `‖·‖_d = ‖·‖_ρ = |·|`, `T(x) = 1 - x` is a
+/-- Counterexample to `"Then T is a Picard operator"` in Theorem 7
+(`main.tex:502-514`): on `ℝ` with standard norm `‖·‖_d = ‖·‖_ρ = |·|`, `T(x) = 1 - x` is a
 `(1/2, 1/2)`-enriched contraction satisfying all hypotheses (i)-(iv), yet `T` itself is not a
 Picard operator since `T^[n] 0` alternates between `0` and `1` (`main.tex:513`), whereas
 `averagedMap (2 / 3) T` is a Picard operator. -/

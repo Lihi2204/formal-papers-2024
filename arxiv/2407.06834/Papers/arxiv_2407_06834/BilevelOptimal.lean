@@ -56,14 +56,13 @@ matrix-free preconditioning"* (`arXiv:2407.06834v2`), under standard Lean axioms
 
 ## Source correspondence
 
-- `\label{eq:BilevelProblem_Continuous}`,
-  `\label{eq:biparametric_problem_control}`: `adjointSol`, `bilevelReducedObj_hasDerivAt`,
-  `exists_bilevel_optimal_solution`, `lowerLevelSol_continuousOn_prod`,
-  `exists_biparametric_optimal_solution`.
-- `\label{eq:NFFT}`, `\label{eq:discrete_ANOVA}`: `nfftIndexBox`, `nfftEval`,
+- Section 2.4, Eq. (2.5b), Theorem 2.3, and Eq. (2.7): `adjointSol`,
+  `bilevelReducedObj_hasDerivAt`, `exists_bilevel_optimal_solution`,
+  `lowerLevelSol_continuousOn_prod`, `exists_biparametric_optimal_solution`.
+- Section 3, Eqs. (3.1)–(3.2), and Section 2.6, Eq. (2.11): `nfftIndexBox`, `nfftEval`,
   `nfftAdjointEval`, `nfftEval_adjoint_inner`, `nfftEval_mul_nfftAdjointEval`,
   `discreteGaussTransform`, `discreteExtendedAnova_mulVec_eq`.
-- `\label{eq:BilevelProblem}`, `\label{Prob:LowerLevel}`: `discreteLowerEnergy`,
+- Section 5.5, Eq. (5.1) and Eq. (5.1b): `discreteLowerEnergy`,
   `discreteLowerSystemMat`, `discreteLowerSol_unique_minimizer`,
   `exists_discrete_bilevel_optimal_solution`.
 
@@ -72,7 +71,7 @@ matrix-free preconditioning"* (`arXiv:2407.06834v2`), under standard Lean axioms
 None for the sections formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -112,7 +111,7 @@ lemma bilevelReducedObj_def {γ : Ω → Ω → ℝ} (hγ : IsBoundedNonlocalKer
     (μParam : ℝ) (hμ : 0 ≤ μParam) (f uc : Lp ℝ 2 ν) (lam : ℝ) :
     bilevelReducedObj ν hγ μParam hμ f uc lam =
       if hl : 0 < lam then (1 / 2 : ℝ) * ‖uc - lowerLevelSol ν hγ hμ hl f‖ ^ 2 else 0 :=
-  rfl
+  by rfl
 
 /-- Exact derivative of the reduced objective at $\lambda > 0$:
 $j'(\lambda) = \langle f - u(\lambda), p(\lambda) \rangle_{L^2(\nu)}$. -/
@@ -231,7 +230,7 @@ theorem exists_bilevel_optimal_solution {γ : Ω → Ω → ℝ} (hγ : IsBounde
 
 /-- Biparametric reduced objective $J(u(\lambda, \theta); \lambda, \theta) =
 \frac{1}{2} \|u_c - u(\lambda, \theta)\|_{L^2(\nu)}^2$ on `(lam, theta)`. -/
-def bilevelKernelObj {Θ : Type*} (γ : Θ → Ω → Ω → ℝ)
+@[expose] def bilevelKernelObj {Θ : Type*} (γ : Θ → Ω → Ω → ℝ)
     (hγ : ∀ θ, IsBoundedNonlocalKernel ν (γ θ)) (μParam : ℝ) (hμ : 0 ≤ μParam)
     (f uc : Lp ℝ 2 ν) (lam : ℝ) (θ : Θ) : ℝ :=
   if hl : 0 < lam then (1 / 2 : ℝ) * ‖uc - lowerLevelSol ν (hγ θ) hμ hl f‖ ^ 2 else 0
@@ -384,9 +383,13 @@ theorem lowerLevelSol_continuousOn_prod {Θ : Type*} [TopologicalSpace Θ]
     rw [map_sub, nonlocalSystemOp_apply]
     have hA_eq :
         (-μParam) • nonlocalLaplacianCLM ν (hγ θ) (lowerLevelSol ν (hγ θ) hμ hlam_pos f) +
-          lam • lowerLevelSol ν (hγ θ) hμ hlam_pos f = lam • f := hu_eq
+          lam • lowerLevelSol ν (hγ θ) hμ hlam_pos f = lam • f := by
+      rw [← nonlocalSystemOp_apply]
+      exact hu_eq
     rw [hA_eq, nonlocalSystemOp_apply]
-    have h0 : (-μParam) • nonlocalLaplacianCLM ν (hγ θ₀) u₀ + lam₀ • u₀ = lam₀ • f := hu₀_eq
+    have h0 : (-μParam) • nonlocalLaplacianCLM ν (hγ θ₀) u₀ + lam₀ • u₀ = lam₀ • f := by
+      rw [← nonlocalSystemOp_apply]
+      exact hu₀_eq
     have hshift :
         ((-μParam) • nonlocalLaplacianCLM ν (hγ θ) u₀ + lam • u₀) =
           ((-μParam) • nonlocalLaplacianCLM ν (hγ θ₀) u₀ + lam₀ • u₀) +
@@ -610,7 +613,7 @@ lemma discreteGaussTransform_def {d Ny : ℕ} (sigmaHat : ℂ) (alpha : Fin Ny �
     (y : Fin Ny → EuclideanSpace ℝ (Fin d)) (x : EuclideanSpace ℝ (Fin d)) :
     discreteGaussTransform sigmaHat alpha y x =
       ∑ j : Fin Ny, alpha j * Complex.exp (-sigmaHat * (‖x - y j‖ ^ 2 : ℝ)) :=
-  rfl
+  by rfl
 
 /-- Exact representation of the discrete unnormalized extended Gaussian ANOVA matrix-vector product
 $(\Gamma \mathbf{u})_i$ as an average of $L$ real-valued Discrete Gauss Transforms. -/

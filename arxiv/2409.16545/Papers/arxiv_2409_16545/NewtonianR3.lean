@@ -21,7 +21,7 @@ import TauCeti.LinearAlgebra.Matrix.DotProduct
 /-!
 # Newtonian $N$-Body Problem in $\mathbb{R}^3$: Potential, Rigid-Motion Equivalence, and Witnesses
 
-Specialization of `Papers.«arxiv-2409.16545».EuclideanRigidity` to the Newtonian $N$-body potential
+Specialization of `Papers.arxiv_2409_16545.EuclideanRigidity` to the Newtonian $N$-body potential
 $U(Q) = \sum_{i \ne j} \frac{m_i m_j}{|Q_i - Q_j|}$ on the collision-free domain
 `newtonianR3Domain ι` (Section 7, line 1029 of
 `20250309Rigid-motion-revisionEPCTF.tex`):
@@ -44,7 +44,7 @@ $U(Q) = \sum_{i \ne j} \frac{m_i m_j}{|Q_i - Q_j|}$ on the collision-free domain
 
 - `newtonianR3Domain`, `newtonianR3Domain_def`, `mem_newtonianR3Domain_iff`,
   `isOpen_newtonianR3Domain`, `isTranslationInvariantDomain_newtonianR3Domain`,
-  `newtonianR3Domain_comp_orthogonal` (in `Papers.«arxiv-2409.16545»`).
+  `newtonianR3Domain_comp_orthogonal` (in `Papers.arxiv_2409_16545`).
 - `newtonianR3Potential`, `newtonianR3Potential_def`, `newtonianR3Potential_apply`,
   `isSE3InvariantOn_newtonianR3Potential`, `hasFDerivAt_newtonianR3Potential`,
   `differentiableAt_newtonianR3Potential`, `partialGrad_newtonianR3Potential`.
@@ -68,13 +68,13 @@ From `20250309Rigid-motion-revisionEPCTF.tex` (Section 7):
 
 ## Formalization notes
 
-- See `EuclideanRigidity.lean` and `Papers/arxiv-2409.16545/README.md` (`## Formalization Notes`)
+- See `EuclideanRigidity.lean` and `README.md` (`## Formalization Notes`)
   for the clarification between Gram `IsRigidMotion` and mutual-distance `IsDistanceRigidMotion`
   under Galilean drift, explicitly witnessed here by
   `exists_drifted_newtonianR3_distanceRigidMotion_not_relativeEquilibrium`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_16545
 
@@ -87,12 +87,13 @@ section NewtonianPotentialR3
 
 /-- Collision-free configuration domain $\{Q \mid \forall i \ne j,\, Q_i \ne Q_j\}$ for the
 Newtonian $N$-body problem in $\mathbb{R}^3$. -/
+@[nolint defsWithUnderscore]
 def newtonianR3Domain (ι : Type*) : Set (ι → Fin 3 → ℝ) :=
   {Q | ∀ i j : ι, i ≠ j → Q i ≠ Q j}
 
 /-- Definitional expansion of `newtonianR3Domain`. -/
 theorem newtonianR3Domain_def (ι : Type*) :
-    newtonianR3Domain ι = {Q | ∀ i j : ι, i ≠ j → Q i ≠ Q j} := rfl
+    newtonianR3Domain ι = {Q | ∀ i j : ι, i ≠ j → Q i ≠ Q j} := by rfl
 
 /-- Membership characterization for `newtonianR3Domain`. -/
 @[simp, grind =]
@@ -111,8 +112,9 @@ theorem isOpen_newtonianR3Domain (ι : Type*) [Finite ι] :
 
 /-- `newtonianR3Domain ι` is translation-invariant. -/
 theorem isTranslationInvariantDomain_newtonianR3Domain (ι : Type*) :
-    IsTranslationInvariantDomain (newtonianR3Domain ι) := fun _ _ hQ i j hij h ↦
-  hQ i j hij (add_right_cancel h)
+    IsTranslationInvariantDomain (newtonianR3Domain ι) :=
+  isTranslationInvariantDomain_iff.mpr fun _ _ hQ i j hij h ↦
+    hQ i j hij (add_right_cancel h)
 
 /-- Orthogonal transformations preserve `newtonianR3Domain`. -/
 theorem newtonianR3Domain_comp_orthogonal {ι : Type*}
@@ -128,6 +130,7 @@ theorem newtonianR3Domain_comp_orthogonal {ι : Type*}
 
 /-- Newtonian $N$-body potential on $\mathbb{R}^3$:
 $U(Q) = \sum_{i \ne j} \frac{m_i m_j}{|Q_i - Q_j|}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def newtonianR3Potential {ι : Type*} [Fintype ι] (m : ι → ℝ)
     (Q : ι → Fin 3 → ℝ) : ℝ :=
   by
@@ -158,6 +161,7 @@ theorem newtonianR3Potential_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
 theorem isSE3InvariantOn_newtonianR3Potential {ι : Type*} [Fintype ι] (m : ι → ℝ) :
     IsSE3InvariantOn (newtonianR3Domain ι) (newtonianR3Potential m) := by
   classical
+  rw [isSE3InvariantOn_iff]
   intro R hR u Q _ _
   have hRtR : Rᵀ * R = 1 := (Matrix.mem_orthogonalGroup_iff' _ _).mp hR.1
   simp only [newtonianR3Potential_apply]
@@ -390,6 +394,7 @@ private lemma newtonianCircularOrbit_isEuclideanNBodySolution :
     IsEuclideanNBodySolution (fun _ : Fin 2 ↦ (2 : ℝ)) (newtonianR3Domain (Fin 2))
       (newtonianR3Potential (fun _ : Fin 2 ↦ (2 : ℝ))) newtonianCircularOrbit := by
   let m : Fin 2 → ℝ := fun _ ↦ 2
+  rw [isEuclideanNBodySolution_iff]
   intro t
   have hmem := newtonianCircularOrbit_mem t
   refine ⟨hmem, differentiableAt_newtonianR3Potential m hmem, fun i ↦ ?_⟩
@@ -485,8 +490,8 @@ theorem exists_drifted_newtonianR3_distanceRigidMotion_not_relativeEquilibrium :
   have hDt := isTranslationInvariantDomain_newtonianR3Domain (Fin 2)
   have htr := (isSE3InvariantOn_newtonianR3Potential m).isTranslationInvariantOn
   have hmem : ∀ t, q t ∈ newtonianR3Domain (Fin 2) := fun t ↦ by
-    simpa only [hq_eq] using
-      hDt ![0, 0, t] (newtonianCircularOrbit t) (newtonianCircularOrbit_mem t)
+    simpa only [hq_eq] using isTranslationInvariantDomain_iff.mp hDt
+      ![0, 0, t] (newtonianCircularOrbit t) (newtonianCircularOrbit_mem t)
   have hpos_d : ∀ t i, HasDerivAt (fun s ↦ q s i)
       (deriv (fun u ↦ newtonianCircularOrbit u i) t + ![0, 0, 1]) t := fun t i ↦ by
     have hdrift : HasDerivAt (fun s : ℝ ↦ (![0, 0, s] : Fin 3 → ℝ)) ![0, 0, 1] t := by
@@ -506,6 +511,7 @@ theorem exists_drifted_newtonianR3_distanceRigidMotion_not_relativeEquilibrium :
         (hasDerivAt_const t (![0, 0, 1] : Fin 3 → ℝ))
   have hsol :
       IsEuclideanNBodySolution m (newtonianR3Domain (Fin 2)) (newtonianR3Potential m) q := by
+    rw [isEuclideanNBodySolution_iff]
     intro t
     have hU : DifferentiableAt ℝ (newtonianR3Potential m) (q t) :=
       differentiableAt_newtonianR3Potential m (hmem t)
@@ -603,10 +609,12 @@ theorem not_isSE3InvariantOn_coord :
     · have h0 := congrFun h 0; simp at h0
     · exact hij rfl
   have hQu : (fun i ↦ Q i + u) ∈ newtonianR3Domain (Fin 2) :=
-    isTranslationInvariantDomain_newtonianR3Domain (Fin 2) u Q hQ
+    isTranslationInvariantDomain_iff.mp
+      (isTranslationInvariantDomain_newtonianR3Domain (Fin 2)) u Q hQ
   have hne : (Q 0 + u) 0 ≠ Q 0 0 := by simp [Q, u]
   have hnt : ¬ IsTranslationInvariantOn (newtonianR3Domain (Fin 2))
-      (fun X : Fin 2 → Fin 3 → ℝ ↦ X 0 0) := fun htr ↦ hne (htr u Q hQ hQu)
+      (fun X : Fin 2 → Fin 3 → ℝ ↦ X 0 0) :=
+    fun htr ↦ hne (isTranslationInvariantOn_iff.mp htr u Q hQ hQu)
   exact ⟨hnt, fun hse ↦ hnt hse.isTranslationInvariantOn⟩
 
 end NewtonianTheoremAndWitnesses

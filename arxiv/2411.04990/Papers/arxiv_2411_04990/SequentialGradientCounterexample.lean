@@ -28,18 +28,18 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import TauCeti.Analysis.SpecialFunctions.Artanh
 
 /-!
-# Counterexample to `Lemma \ref{lemma:convergence}` under $C^1$ Energy Regularity
+# Counterexample to Lemma 3 under $C^1$ Energy Regularity
 
 Explicit $n = 2$, $2\pi$-periodic causal sequential gradient-like system `(c1CounterexampleE,
-c1CounterexampleZ)` satisfying every stated hypothesis of `Lemma \ref{lemma:convergence}`
+c1CounterexampleZ)` satisfying every stated hypothesis of Lemma 3
 (`main_arxiv.tex:765-777`) — $E_k, Z_k \in C^1$, $Z_k \in (1/2, 2)$, isolated 1D critical points,
 and hyperbolic dichotomy at all prefix equilibria — whose trajectories from an open rectangle
 $S \subset \mathbb{R}^2$ of positive Lebesgue measure slide onto $\phi_1 = 0$ and converge to the
 strongly unstable equilibrium $(0, 0)$.
 
-## Source correspondence & errata
+## Source correspondence
 
-Addresses `Lemma \ref{lemma:convergence}` (`main_arxiv.tex`, line
+Addresses Lemma 3 (`main_arxiv.tex`, line
 771 vs. lines 1655 and 1678).
 -/
 
@@ -900,9 +900,9 @@ theorem c1Counterexample_pos_measure_sliding_basin :
           filter_upwards [Filter.eventually_ge_atTop t_hit] with t ht
           simp [φ, φ1_fn, not_lt.mpr ht])
 
-/-- **Main counterexample theorem (`Lemma \ref{lemma:convergence}` $C^1$ regularity necessity)**:
+/-- **Main counterexample theorem (Lemma 3 $C^1$ regularity necessity)**:
 `(c1CounterexampleE, c1CounterexampleZ)` satisfies every $C^1$ hypothesis of
-`Lemma \ref{lemma:convergence}` (`main_arxiv.tex:765-777`) for `n = 2`, `c_low = 1/2`,
+Lemma 3 (`main_arxiv.tex:765-777`) for `n = 2`, `c_low = 1/2`,
 `C_high = 2`, yet almost-everywhere convergence to strongly stable equilibria fails. -/
 theorem lemma_convergence_c1_counterexample :
     (∀ (k i : Fin 2) (φ : Fin 2 → ℝ),

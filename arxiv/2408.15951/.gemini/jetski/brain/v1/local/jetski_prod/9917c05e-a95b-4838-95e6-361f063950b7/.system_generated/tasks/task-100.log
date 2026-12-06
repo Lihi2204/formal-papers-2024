@@ -1,0 +1,14 @@
+✔ [6896/6912] Built Papers.arxiv_2408_15951.Defs (3.6s)
+✔ [6898/6912] Built Papers.arxiv_2408_15951.LexStrongResolving (3.6s)
+✖ [6900/6912] Building Papers.arxiv_2408_15951.OuterGeneralPosition (5.3s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2408_15951/OuterGeneralPosition.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2408_15951/OuterGeneralPosition.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2408_15951/OuterGeneralPosition.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2408_15951/OuterGeneralPosition.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2408_15951/OuterGeneralPosition.setup.json --json
+error: Papers/arxiv_2408_15951/OuterGeneralPosition.lean:56:71: Invalid field `IsConvexSet`: The environment does not contain `SimpleGraph.IsConvexSet`, so it is not possible to project the field `IsConvexSet` from an expression
+  G
+of type `SimpleGraph V`
+error: Papers/arxiv_2408_15951/OuterGeneralPosition.lean:205:38: Invalid field `isBlockGraph`: The environment does not contain `SimpleGraph.IsTree.isBlockGraph`, so it is not possible to project the field `isBlockGraph` from an expression
+  isTree_starGraph 0
+of type `(starGraph 0).IsTree`
+✔ [6910/6912] Built Papers.arxiv_2408_15951.LexOuter (2.5s)
+Some required targets logged failures:
+- Papers.arxiv_2408_15951.OuterGeneralPosition
+error: build failed

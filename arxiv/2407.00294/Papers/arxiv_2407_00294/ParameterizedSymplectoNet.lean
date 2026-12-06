@@ -57,8 +57,8 @@ This module formalizes Section 4 ("Extension to Family of Symplectomorphism") of
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.00294v1`):
-  - Section 4, Eqs. `\label{crgE34fdfk3uChgTs}`, and
-    `\label{e2sdfdfd3ghbgXp5}` (lines 346–370): `ParamSpNNLayer`, `ParamSpNN`,
+  - Section 4, Eqs. (27) and
+    (29) (lines 346–370): `ParamSpNNLayer`, `ParamSpNN`,
     `ANNParamSpNN`, `ParamSpNN.isSymplecticMap_eval`, `ParamSpNN.inv_eval_eval`,
     `ParamSpNN.contDiff_jointEval`.
   - Section 4 (lines 370–376): `TimeSpNN`, `exists_hamiltonian_of_timeSpNN`,
@@ -70,7 +70,7 @@ This module formalizes Section 4 ("Extension to Family of Symplectomorphism") of
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff Gradient InnerProductSpace Manifold
 
@@ -96,6 +96,7 @@ inductive ParamSpNNLayer (n K : ℕ) where
       ParamSpNNLayer n K
 
 /-- Freeze the parameter $\tau \in \mathbb{R}^K$ to obtain an `SpNNLayer n`. -/
+@[expose]
 def ParamSpNNLayer.slice {n K : ℕ} :
     ParamSpNNLayer n K → EuclideanSpace ℝ (Fin K) → SpNNLayer n
   | .qSh F, τ => .qSh (fun q ↦ F q τ)
@@ -103,6 +104,7 @@ def ParamSpNNLayer.slice {n K : ℕ} :
   | .st Φ, τ => .st (fun z ↦ Φ z τ)
 
 /-- Evaluate a `ParamSpNNLayer` at phase-space point `z` and parameter `τ`. -/
+@[expose]
 noncomputable def ParamSpNNLayer.eval {n K : ℕ} (L : ParamSpNNLayer n K)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
     (τ : EuclideanSpace ℝ (Fin K)) :
@@ -134,6 +136,7 @@ lemma ParamSpNNLayer.eval_st {n K : ℕ}
     (ParamSpNNLayer.st Φ).eval z τ = symplecticStretch (fun w ↦ Φ w τ) z := rfl
 
 /-- Explicit parameter-dependent inverse layer obtained by negating the potential. -/
+@[expose]
 def ParamSpNNLayer.inv {n K : ℕ} : ParamSpNNLayer n K → ParamSpNNLayer n K
   | .qSh F => .qSh (fun q τ ↦ -F q τ)
   | .pSh G => .pSh (fun p τ ↦ -G p τ)
@@ -154,11 +157,13 @@ structure ParamSpNN (n K : ℕ) where
   layers : List (ParamSpNNLayer n K)
 
 /-- Freeze the parameter $\tau \in \mathbb{R}^K$ to obtain a standard `SpNN n`. -/
+@[expose]
 def ParamSpNN.slice {n K : ℕ} (net : ParamSpNN n K)
     (τ : EuclideanSpace ℝ (Fin K)) : SpNN n :=
   ⟨net.layers.map (fun L ↦ L.slice τ)⟩
 
 /-- Evaluate a `ParamSpNN` at phase-space point `z` and parameter `τ`. -/
+@[expose]
 noncomputable def ParamSpNN.eval {n K : ℕ} (net : ParamSpNN n K)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
     (τ : EuclideanSpace ℝ (Fin K)) :
@@ -166,6 +171,7 @@ noncomputable def ParamSpNN.eval {n K : ℕ} (net : ParamSpNN n K)
   (net.slice τ).eval z
 
 /-- Joint $(2n + K) \to 2n$ map `(z, τ) ↦ net.eval z τ`. -/
+@[expose]
 noncomputable def ParamSpNN.jointEval {n K : ℕ} (net : ParamSpNN n K)
     (p : (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) ×
       EuclideanSpace ℝ (Fin K)) :
@@ -190,6 +196,7 @@ lemma ParamSpNN.eval_cons {n K : ℕ} (L : ParamSpNNLayer n K)
 
 /-- Closed-form parameter-dependent inverse network `net.inv`, reversing the layer order and
 negating every potential. -/
+@[expose]
 def ParamSpNN.inv {n K : ℕ} (net : ParamSpNN n K) : ParamSpNN n K :=
   ⟨net.layers.reverse.map ParamSpNNLayer.inv⟩
 
@@ -220,6 +227,7 @@ theorem ParamSpNN.eval_inv_eval {n K : ℕ} (net : ParamSpNN n K)
   simp [ParamSpNN.eval]
 
 /-- Joint $C^k$ regularity of a parameterized layer potential in $(x, \tau)$. -/
+@[expose]
 def ParamSpNNLayer.IsJointContDiff {n K : ℕ} (k : WithTop ℕ∞) :
     ParamSpNNLayer n K → Prop
   | .qSh F => ContDiff ℝ k (Function.uncurry F)
@@ -237,6 +245,7 @@ theorem ParamSpNNLayer.IsJointContDiff.slice {n K : ℕ} {k : WithTop ℕ∞}
   | st Φ => exact hL.comp (contDiff_id.prodMk contDiff_const)
 
 /-- Joint $C^k$ regularity of all layer potentials in a `ParamSpNN`. -/
+@[expose]
 def ParamSpNN.IsJointContDiff {n K : ℕ} (k : WithTop ℕ∞) (net : ParamSpNN n K) : Prop :=
   ∀ L ∈ net.layers, L.IsJointContDiff k
 
@@ -368,6 +377,7 @@ section NeuralNetworkFamily
 
 /-- Concatenate an $n$-dimensional state vector `x` and a $K$-dimensional parameter vector `τ` into
 an $(n + K)$-dimensional Euclidean vector `(x, τ)`. -/
+@[expose]
 noncomputable def joinEuclidCoords {n K : ℕ}
     (x : EuclideanSpace ℝ (Fin n)) (τ : EuclideanSpace ℝ (Fin K)) :
     EuclideanSpace ℝ (Fin (n + K)) :=
@@ -403,6 +413,7 @@ inductive ANNParamSpNNLayer (n K : ℕ) where
       ANNParamSpNNLayer n K
 
 /-- Realize an `ANNParamSpNNLayer` as a `ParamSpNNLayer` with scalar activation `a`. -/
+@[expose]
 noncomputable def ANNParamSpNNLayer.toLayer {n K : ℕ} (a : ℝ → ℝ) :
     ANNParamSpNNLayer n K → ParamSpNNLayer n K
   | .qSh net h_in h_out =>
@@ -435,11 +446,13 @@ structure ANNParamSpNN (n K : ℕ) where
   layers : List (ANNParamSpNNLayer n K)
 
 /-- Realize an `ANNParamSpNN` as a `ParamSpNN` using scalar activation `a`. -/
+@[expose]
 noncomputable def ANNParamSpNN.toParamSpNN {n K : ℕ} (net : ANNParamSpNN n K)
     (a : ℝ → ℝ) : ParamSpNN n K :=
   ⟨net.layers.map (ANNParamSpNNLayer.toLayer a)⟩
 
 /-- Evaluate an `ANNParamSpNN` at state `z` and parameter `τ`. -/
+@[expose]
 noncomputable def ANNParamSpNN.eval {n K : ℕ} (net : ANNParamSpNN n K) (a : ℝ → ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))
     (τ : EuclideanSpace ℝ (Fin K)) :
@@ -473,6 +486,7 @@ abbrev TimeSpNN (n : ℕ) := ParamSpNN n 1
 
 /-- Embed a scalar time $t \in \mathbb{R}$ as a $1$-dimensional parameter vector
 `EuclideanSpace ℝ (Fin 1)`. -/
+@[expose]
 noncomputable def timeParam (t : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 (fun _ : Fin 1 ↦ t)
 
@@ -486,6 +500,7 @@ theorem contDiff_timeParam : ContDiff ℝ ∞ timeParam := by
 
 /-- Time-dependent phase-space family $\varphi_t : \mathbb{R}^{2n} \to \mathbb{R}^{2n}$
 realized by a `TimeSpNN n` at time $t \in \mathbb{R}$. -/
+@[expose]
 noncomputable def TimeSpNN.flow {n : ℕ} (net : TimeSpNN n) (t : ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) :=
@@ -609,6 +624,7 @@ theorem exists_hamiltonian_of_timeSpNN {n : ℕ} {net : TimeSpNN n}
 /-- Explicit time-dependent `TimeSpNN` with single $q$-shearing potential
 $F(q, t) = \frac{1}{2} t^2 \langle q, q \rangle$, yielding
 $\varphi_t(q, p) = (q, p + t^2 q)$. -/
+@[expose]
 noncomputable def nonGroupTimeSpNN (n : ℕ) : TimeSpNN n :=
   ⟨[.qSh (fun q τ ↦ (1 / 2 : ℝ) * (τ.ofLp 0) ^ 2 * inner ℝ q q)]⟩
 

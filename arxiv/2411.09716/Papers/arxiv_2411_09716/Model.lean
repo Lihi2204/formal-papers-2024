@@ -70,13 +70,13 @@ requires the absence of adjacent blocking pairs.
 
 Anchored to `main.tex` (`arXiv:2411.09716v1`):
 
-- `sec:model` (lines 223–258): `TableMatching`, `TableMatching.IsUnmatched`,
+- Section 3 (`main.tex`, lines 223–258): `TableMatching`, `TableMatching.IsUnmatched`,
   `TableMatching.equivCycleMatching`, `PrefDir`, `PrefProfile`, `StrictlyPrefers`,
   `IsNaturalPair`, `IsRegular`, `IsIrregular`, `IsPreferred`, `IsBlockingPair`, `IsStable`, and
   the four-person examples `exampleRRLR` and `exampleLLRR`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_09716
 
@@ -190,7 +190,7 @@ theorem bijective (μ : TableMatching n) : Function.Bijective μ :=
   μ.involutive.bijective
 
 /-- The empty table matching in which every person is unmatched (`μ i = i`). -/
-def emptyMatching : TableMatching n where
+@[expose] def emptyMatching : TableMatching n where
   toFun i := i
   mem_neighbors_or_self _ := Or.inr (Or.inl rfl)
   involutive _ := rfl
@@ -202,7 +202,7 @@ theorem emptyMatching_apply (i : Fin n) : (emptyMatching : TableMatching n) i = 
 instance instInhabited : Inhabited (TableMatching n) := ⟨emptyMatching⟩
 
 /-- Seat `i` is unmatched in `μ` when `μ i = i`. -/
-def IsUnmatched (μ : TableMatching n) (i : Fin n) : Prop :=
+@[expose] def IsUnmatched (μ : TableMatching n) (i : Fin n) : Prop :=
   μ i = i
 
 /-- Definitional unfolding of `TableMatching.IsUnmatched`. -/
@@ -226,7 +226,7 @@ theorem apply_eq_sub_one_or_add_one_of_not_isUnmatched {μ : TableMatching n} {i
   · exact Or.inr h'
 
 /-- The finite set of unmatched seats in a table matching `μ`. -/
-def unmatchedFinset (μ : TableMatching n) : Finset (Fin n) :=
+@[expose] def unmatchedFinset (μ : TableMatching n) : Finset (Fin n) :=
   Finset.univ.filter (fun i ↦ μ i = i)
 
 /-- Definitional unfolding of `TableMatching.unmatchedFinset`. -/
@@ -245,12 +245,12 @@ theorem mem_unmatchedFinset_iff_isUnmatched {μ : TableMatching n} {i : Fin n} :
 
 @[simp]
 theorem unmatchedFinset_emptyMatching :
-    (emptyMatching : TableMatching n).unmatchedFinset = Finset.univ := by
+    (emptyMatching (n := n)).unmatchedFinset = Finset.univ := by
   ext _
   simp
 
 /-- A table matching is perfect when no seat is unmatched. -/
-def IsPerfect (μ : TableMatching n) : Prop :=
+@[expose] def IsPerfect (μ : TableMatching n) : Prop :=
   ∀ i : Fin n, ¬ μ.IsUnmatched i
 
 /-- Definitional unfolding of `TableMatching.IsPerfect`. -/
@@ -501,7 +501,7 @@ theorem card_prefProfile (n : ℕ) : Fintype.card (PrefProfile n) = 2 ^ n := by
 /-- Seat `i` strictly prefers outcome `x` over outcome `y` under profile `π`: each person prefers
 either neighbor (`i - 1` or `i + 1`) to remaining alone (`i`), and between two distinct neighbors
 prefers `i + 1` over `i - 1` when `π i = .right` and `i - 1` over `i + 1` when `π i = .left`. -/
-def StrictlyPrefers {n : ℕ} [NeZero n] (π : PrefProfile n) (i x y : Fin n) : Prop :=
+@[expose] def StrictlyPrefers {n : ℕ} [NeZero n] (π : PrefProfile n) (i x y : Fin n) : Prop :=
   x ≠ y ∧ ((y = i ∧ (x = i - 1 ∨ x = i + 1)) ∨
     (π i = .right ∧ x = i + 1 ∧ y = i - 1) ∨
     (π i = .left ∧ x = i - 1 ∧ y = i + 1))
@@ -586,7 +586,7 @@ end StrictlyPrefersAPI
 
 /-- Seats `i` and `i + 1` form a natural pair under `π` when `i` prefers right (`i + 1`) and
 `i + 1` prefers left (`i`), i.e., an occurrence of `RL` around the circular table. -/
-def IsNaturalPair {n : ℕ} [NeZero n] (π : PrefProfile n) (i : Fin n) : Prop :=
+@[expose] def IsNaturalPair {n : ℕ} [NeZero n] (π : PrefProfile n) (i : Fin n) : Prop :=
   π i = .right ∧ π (i + 1) = .left
 
 /-- Definitional unfolding of `IsNaturalPair`. -/
@@ -604,7 +604,7 @@ instance instDecidablePredIsNaturalPair {n : ℕ} [NeZero n] (π : PrefProfile n
 
 /-- A preference profile `π` is regular if at least one person prefers right and at least one
 person prefers left. -/
-def IsRegular {n : ℕ} (π : PrefProfile n) : Prop :=
+@[expose] def IsRegular {n : ℕ} (π : PrefProfile n) : Prop :=
   (∃ i, π i = .right) ∧ (∃ i, π i = .left)
 
 /-- Definitional unfolding of `IsRegular`. -/
@@ -620,7 +620,7 @@ instance instDecidablePredIsRegular {n : ℕ} : DecidablePred (IsRegular (n := n
   fun π ↦ inferInstanceAs (Decidable ((∃ i, π i = .right) ∧ (∃ i, π i = .left)))
 
 /-- A preference profile `π` is irregular when it is not regular. -/
-def IsIrregular {n : ℕ} (π : PrefProfile n) : Prop :=
+@[expose] def IsIrregular {n : ℕ} (π : PrefProfile n) : Prop :=
   ¬ IsRegular π
 
 /-- Definitional unfolding of `IsIrregular`. -/
@@ -679,7 +679,7 @@ theorem not_exists_isNaturalPair_of_isIrregular {n : ℕ} [NeZero n] {π : PrefP
 
 /-- Seat `i` is preferred under `π` if it has a distinct left neighbor preferring `.right` or a
 distinct right neighbor preferring `.left`. -/
-def IsPreferred {n : ℕ} [NeZero n] (π : PrefProfile n) (i : Fin n) : Prop :=
+@[expose] def IsPreferred {n : ℕ} [NeZero n] (π : PrefProfile n) (i : Fin n) : Prop :=
   (i - 1 ≠ i ∧ π (i - 1) = .right) ∨ (i + 1 ≠ i ∧ π (i + 1) = .left)
 
 /-- Definitional unfolding of `IsPreferred`. -/
@@ -723,6 +723,7 @@ theorem isPreferred_of_isIrregular {n : ℕ} [NeZero n] {π : PrefProfile n}
 /-- Adjacent seats `i` and `i + 1` form a blocking pair for matching `μ` under preferences `π` if
 they are not currently matched to each other (`μ i ≠ i + 1`) and each strictly prefers the other
 over their current partner (or unmatched status) in `μ`. -/
+@[expose]
 def IsBlockingPair {n : ℕ} [NeZero n] (π : PrefProfile n) (μ : TableMatching n) (i : Fin n) :
     Prop :=
   μ i ≠ i + 1 ∧ StrictlyPrefers π i (i + 1) (μ i) ∧ StrictlyPrefers π (i + 1) i (μ (i + 1))
@@ -748,7 +749,7 @@ instance instDecidablePredIsBlockingPair {n : ℕ} [NeZero n] (π : PrefProfile 
 
 /-- A table matching `μ` is stable under preferences `π` when no adjacent pair of seats forms a
 blocking pair. -/
-def IsStable {n : ℕ} [NeZero n] (π : PrefProfile n) (μ : TableMatching n) : Prop :=
+@[expose] def IsStable {n : ℕ} [NeZero n] (π : PrefProfile n) (μ : TableMatching n) : Prop :=
   ¬ ∃ i, IsBlockingPair π μ i
 
 /-- Definitional unfolding of `IsStable`. -/

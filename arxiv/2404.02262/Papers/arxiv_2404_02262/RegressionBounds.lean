@@ -9,6 +9,7 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 proofs translated and formalized in Lean 4; no endorsement by the original authors is implied.
 See README.md. -/
 
+public import Papers.arxiv_2404_02262.Concentration
 public import Papers.arxiv_2404_02262.RegressionModel
 
 /-!
@@ -38,12 +39,12 @@ Regression Error Bounds for Inhomogenous Data With Applications to Wireless Netw
 - `main.tex` (`arXiv:2404.02262v1`):
   - Section 2, local radius and good sets: `knnTheoreticalRadius`, `regGoodSet`,
     `regJointGoodSet`, `knnExpectedBallCount`, `knnExpectedBallObsSum`.
-  - `\label{kat_tits}`: `tendstoUniformlyOn_knnExpectedBallCount_div_sub_setIntegral`.
-  - `\label{k_conv}`: `tendstoUniformlyOn_knnExpectedBallCount_div_sub_one`.
+  - Eq. (2.3): `tendstoUniformlyOn_knnExpectedBallCount_div_sub_setIntegral`.
+  - Eq. (2.4): `tendstoUniformlyOn_knnExpectedBallCount_div_sub_one`.
 
 ## Formalization notes
 
-- Eq. (2.3) (`\label{kat_tits}`) omits the ball-volume normalization factor
+- Eq. (2.3) omits the ball-volume normalization factor
   `(unitBallVolume d * r ^ d)⁻¹` before `∫_{B_r(x)} f(y) dy`; restored in
   `tendstoUniformlyOn_knnExpectedBallCount_div_sub_setIntegral`.
 - See `README.md#formalization-notes` for full details.
@@ -64,6 +65,7 @@ section BallExpectationAndVariance
 
 /-- The theoretical local $k$-NN ball radius
 `r(n, x) = (k / (unitBallVolume d * n * fLim x)) ^ (1 / d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnTheoreticalRadius {d : ℕ} (k n : ℕ) (fLim : Euc d → ℝ) (x : Euc d) : ℝ :=
   ((k : ℝ) / (unitBallVolume d * (n : ℝ) * fLim x)) ^ (1 / (d : ℝ))
 
@@ -77,10 +79,12 @@ theorem knnTheoreticalRadius_def {d : ℕ} (k n : ℕ) (fLim : Euc d → ℝ) :
     (x : Euc d) : knnTheoreticalRadius k n fLim x =
       ((k : ℝ) / (unitBallVolume d * (n : ℝ) * fLim x)) ^ (1 / (d : ℝ)) := by rfl
 
-/-- Strict positivity of `knnTheoreticalRadius k n fLim x` when `0 < k`, `0 < n`, `0 < fLim x`. -/
-theorem knnTheoreticalRadius_pos {d : ℕ} {k n : ℕ} {fLim : Euc d → ℝ} {x : Euc d}
+/-- Strict positivity of `knnTheoreticalRadius k n fLim x` in dimension `d > 0` when `0 < k`,
+`0 < n`, `0 < fLim x`. -/
+theorem knnTheoreticalRadius_pos {d : ℕ} (hd : 0 < d) {k n : ℕ} {fLim : Euc d → ℝ} {x : Euc d}
     (hk : 0 < k) (hn : 0 < n) (hx : 0 < fLim x) :
     0 < knnTheoreticalRadius k n fLim x := by
+  have _ := hd
   rw [knnTheoreticalRadius_apply]; have hπ := unitBallVolume_pos d
   exact Real.rpow_pos_of_pos (by positivity) _
 
@@ -96,23 +100,24 @@ theorem mul_unitBallVolume_knnTheoreticalRadius_pow {d : ℕ} (hd : 0 < d) (k : 
     one_div_mul_cancel hd_ne, Real.rpow_one]
   field_simp [hπ.ne', hn', hx.ne']
 
-/-- Upper bound on `knnTheoreticalRadius k n fLim x` on `{x | c₁ ≤ fLim x}` with `0 < c₁`. -/
-theorem knnTheoreticalRadius_le_of_le {d : ℕ} (k n : ℕ) {fLim : Euc d → ℝ} {x : Euc d} {c₁ : ℝ}
-    (hc₁ : 0 < c₁) (hx : c₁ ≤ fLim x) :
+/-- Upper bound on `knnTheoreticalRadius k n fLim x` on `{x | c₁ ≤ fLim x}` with `0 < d`,
+`0 < n`, and `0 < c₁`. -/
+theorem knnTheoreticalRadius_le_of_le {d : ℕ} (hd : 0 < d) (k : ℕ) {n : ℕ} (hn : 0 < n)
+    {fLim : Euc d → ℝ} {x : Euc d} {c₁ : ℝ} (hc₁ : 0 < c₁) (hx : c₁ ≤ fLim x) :
     knnTheoreticalRadius k n fLim x ≤
       ((k : ℝ) / (unitBallVolume d * (n : ℝ) * c₁)) ^ (1 / (d : ℝ)) := by
+  have _ := hd
   rw [knnTheoreticalRadius_apply]
   have hπ := unitBallVolume_pos d
   have hd_nn : 0 ≤ 1 / (d : ℝ) := div_nonneg zero_le_one (Nat.cast_nonneg d)
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  · have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
-    have hfx_nn : 0 ≤ fLim x := hc₁.le.trans hx
-    exact Real.rpow_le_rpow (by positivity)
-      (div_le_div_of_nonneg_left (Nat.cast_nonneg k) (by positivity)
-        (mul_le_mul_of_nonneg_left hx (by positivity))) hd_nn
+  have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
+  have hfx_nn : 0 ≤ fLim x := hc₁.le.trans hx
+  exact Real.rpow_le_rpow (by positivity)
+    (div_le_div_of_nonneg_left (Nat.cast_nonneg k) (by positivity)
+      (mul_le_mul_of_nonneg_left hx (by positivity))) hd_nn
 
 /-- The density regularity good set `{x | ζ < fLim x ∧ fLim x < ζ⁻¹}`. -/
+@[nolint defsWithUnderscore]
 def regGoodSet {d : ℕ} (fLim : Euc d → ℝ) (ζ : ℝ) : Set (Euc d) :=
   {x | ζ < fLim x ∧ fLim x < ζ⁻¹}
 
@@ -121,10 +126,11 @@ theorem regGoodSet_def {d : ℕ} (fLim : Euc d → ℝ) (ζ : ℝ) :
     regGoodSet fLim ζ = {x | ζ < fLim x ∧ fLim x < ζ⁻¹} := by rfl
 
 /-- Membership characterization for `regGoodSet fLim ζ`. -/
-@[simp, grind =] theorem mem_regGoodSet_iff {d : ℕ} {fLim : Euc d → ℝ} {ζ : ℝ} {x : Euc d} :
+theorem mem_regGoodSet_iff {d : ℕ} {fLim : Euc d → ℝ} {ζ : ℝ} {x : Euc d} :
     x ∈ regGoodSet fLim ζ ↔ ζ < fLim x ∧ fLim x < ζ⁻¹ := Iff.rfl
 
 /-- The joint density-regression good set `{x | ζ < fLim x < ζ⁻¹} ∩ {x | ζ < h x < ζ⁻¹}`. -/
+@[nolint defsWithUnderscore]
 def regJointGoodSet {d : ℕ} (fLim h : Euc d → ℝ) (ζ : ℝ) : Set (Euc d) :=
   {x | ζ < fLim x ∧ fLim x < ζ⁻¹} ∩ {x | ζ < h x ∧ h x < ζ⁻¹}
 
@@ -134,11 +140,12 @@ theorem regJointGoodSet_def {d : ℕ} (fLim h : Euc d → ℝ) (ζ : ℝ) :
       {x | ζ < fLim x ∧ fLim x < ζ⁻¹} ∩ {x | ζ < h x ∧ h x < ζ⁻¹} := by rfl
 
 /-- Membership characterization for `regJointGoodSet fLim h ζ`. -/
-@[simp, grind =] theorem mem_regJointGoodSet_iff {d : ℕ} {fLim h : Euc d → ℝ} {ζ : ℝ}
+theorem mem_regJointGoodSet_iff {d : ℕ} {fLim h : Euc d → ℝ} {ζ : ℝ}
     {x : Euc d} : x ∈ regJointGoodSet fLim h ζ ↔
       (ζ < fLim x ∧ fLim x < ζ⁻¹) ∧ (ζ < h x ∧ h x < ζ⁻¹) := Iff.rfl
 
 /-- The expected number of training covariates `𝔼[N_X(x)] = ∑_{i < n} ∫_{B_r(x)} f_i(y) dy`. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnExpectedBallCount {d : ℕ} (f : ℕ → Euc d → ℝ) (n : ℕ) (r : ℝ)
     (x : Euc d) : ℝ :=
   ∑ i ∈ Finset.range n, ∫ y in closedBall x r, f i y
@@ -163,6 +170,7 @@ theorem knnExpectedBallCount_eq_mul_setIntegral_inhomCesaroMean {d : ℕ} {f : �
     mul_inv_cancel_left₀ (Nat.cast_ne_zero.mpr hn)]
 
 /-- The expected local response sum `𝔼[Z_{est}(x)] = ∑_{i < n} ∫_{B_r(x)} h(y) f_i(y) dy`. -/
+@[nolint defsWithUnderscore]
 noncomputable def knnExpectedBallObsSum {d : ℕ} (f : ℕ → Euc d → ℝ) (h : Euc d → ℝ)
     (n : ℕ) (r : ℝ) (x : Euc d) : ℝ :=
   ∑ i ∈ Finset.range n, ∫ y in closedBall x r, h y * f i y
@@ -423,11 +431,13 @@ end BallExpectationAndVariance
 
 section UniformConvergenceAndMSEBounds
 
-/-- Uniform vanishing of the upper radius bound on `{x | c₁ ≤ fLim x}` when `k n / n → 0`. -/
+/-- Uniform vanishing of the upper radius bound on `{x | c₁ ≤ fLim x}` when `k n / n → 0` and
+`0 < c₁`. -/
 theorem tendsto_knnTheoreticalRadius_upper_zero {d : ℕ} (hd : 0 < d) {k : ℕ → ℕ}
-    (hk_ratio : Tendsto (fun n ↦ (k n : ℝ) / (n : ℝ)) atTop (𝓝 0)) (c₁ : ℝ) :
+    (hk_ratio : Tendsto (fun n ↦ (k n : ℝ) / (n : ℝ)) atTop (𝓝 0)) {c₁ : ℝ} (hc₁ : 0 < c₁) :
     Tendsto (fun n ↦ ((k n : ℝ) / (unitBallVolume d * (n : ℝ) * c₁)) ^ (1 / (d : ℝ)))
       atTop (𝓝 0) := by
+  have _ := hc₁
   have hd_pos : 0 < 1 / (d : ℝ) := one_div_pos.mpr (Nat.cast_pos.mpr hd)
   have hbase : Tendsto (fun n ↦ (k n : ℝ) / (unitBallVolume d * (n : ℝ) * c₁)) atTop (𝓝 0) := by
     have hmul := hk_ratio.const_mul (unitBallVolume d * c₁)⁻¹
@@ -488,14 +498,14 @@ theorem tendstoUniformlyOn_knnExpectedBallCount_div_sub_one {d : ℕ} (hd : 0 < 
   obtain ⟨δ, hδ_pos, hδ_uc⟩ := Metric.uniformContinuous_iff.mp hfLim_uc (c₁ * ε / 4) hεc
   have hrad_lt : ∀ᶠ n in atTop,
       ((k n : ℝ) / (unitBallVolume d * (n : ℝ) * c₁)) ^ (1 / (d : ℝ)) < δ :=
-    (tendsto_order.mp (tendsto_knnTheoreticalRadius_upper_zero hd hk_ratio c₁)).2 δ hδ_pos
+    (tendsto_order.mp (tendsto_knnTheoreticalRadius_upper_zero hd hk_ratio hc₁)).2 δ hδ_pos
   filter_upwards [(hasUniformCesaroConvergence_iff.mp h_cesaro) (c₁ * ε / 4) hεc, hrad_lt,
     hk_pos, eventually_gt_atTop 0] with n hn_unif hn_rad hn_k hn_pos x hx
   have hfx_pos : 0 < fLim x := lt_of_lt_of_le hc₁ hx
   let r : ℝ := knnTheoreticalRadius (k n) n fLim x
   let B := closedBall x r
-  have hr_pos : 0 < r := knnTheoreticalRadius_pos hn_k hn_pos hfx_pos
-  have hr_lt_δ : r < δ := (knnTheoreticalRadius_le_of_le (k n) n hc₁ hx).trans_lt hn_rad
+  have hr_pos : 0 < r := knnTheoreticalRadius_pos hd hn_k hn_pos hfx_pos
+  have hr_lt_δ : r < δ := (knnTheoreticalRadius_le_of_le hd (k n) hn_pos hc₁ hx).trans_lt hn_rad
   let V : ℝ := unitBallVolume d * r ^ d
   have hV_pos : 0 < V := mul_pos (unitBallVolume_pos d) (pow_pos hr_pos d)
   have hV_vol : (volume : Measure (Euc d)).real B = V := volume_real_closedBall x hr_pos.le

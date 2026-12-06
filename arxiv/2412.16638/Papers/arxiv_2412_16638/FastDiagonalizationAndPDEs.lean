@@ -47,8 +47,9 @@ covering:
 - `heatForcing3D`, `heatExactSol3D`, `heatExactSol3D_initial`, `heatExactSol3D_boundary`,
   `heatExactSol3D_pde`, `heatPrecon3D`, `heatPrecon3D_posDef_and_isUnit`.
 - `advectionInit3D`, `advectionExactSol3D`, `advectionExactSol3D_initial`,
-  `advectionExactSol3D_pde`, `periodicAdvection1D`, `periodicAdvection1D_skewSymmetric`,
-  `advectionPrecon3D_isUnit`, `tendsto_preconditioned_l2CondNumber_zero`.
+  `advectionExactSol3D_pde`, `periodicAdvection1D`, `periodicAdvection1D_two_eq_zero`,
+  `periodicAdvection1D_skewSymmetric`, `advectionPrecon3D_isUnit`,
+  `tendsto_preconditioned_l2CondNumber_zero`.
 
 ## Source correspondence
 
@@ -68,7 +69,7 @@ covering:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_16638
 
@@ -81,6 +82,7 @@ section Preconditioner3D
 /-- The 3D Kronecker-sum preconditioner
 `P = I_n ⊗ I_n ⊗ A + I_n ⊗ B ⊗ I_n + C ⊗ I_n ⊗ I_n` on `(Fin n × Fin n) × Fin n`
 (`Sections/mixedRK.tex`, eq. `(preconbasic)`). -/
+@[nolint defsWithUnderscore]
 def precon3D {n : ℕ} {R : Type*} [Semiring R] (A B C : Matrix (Fin n) (Fin n) R) :
     Matrix ((Fin n × Fin n) × Fin n) ((Fin n × Fin n) × Fin n) R :=
   Matrix.kronRight (Fin n) (Fin n) A + Matrix.kronMiddle (Fin n) (Fin n) B +
@@ -90,7 +92,7 @@ def precon3D {n : ℕ} {R : Type*} [Semiring R] (A B C : Matrix (Fin n) (Fin n) 
 theorem precon3D_def {n : ℕ} {R : Type*} [Semiring R] (A B C : Matrix (Fin n) (Fin n) R) :
     precon3D A B C =
       Matrix.kronRight (Fin n) (Fin n) A + Matrix.kronMiddle (Fin n) (Fin n) B +
-        Matrix.kronLeft (Fin n) (Fin n) C :=
+        Matrix.kronLeft (Fin n) (Fin n) C := by
   rfl
 
 /-- Entrywise evaluation of `precon3D`. -/
@@ -182,12 +184,13 @@ section TensorKernels
 
 /-- 3D lexicographical grid index `(i, j, k) ↦ i + j * n + k * n ^ 2` in `Fin (n ^ 3)`
 (`Sections/Ginkgo.tex`, line 47). -/
+@[nolint defsWithUnderscore]
 def lexIndex3D (n : ℕ) (i j k : Fin n) : Fin (n ^ 3) :=
   (Matrix.lexIndex3Equiv n n n ((k, j), i)).cast (by ring)
 
 /-- Definitional unfolding of `lexIndex3D`. -/
 theorem lexIndex3D_def (n : ℕ) (i j k : Fin n) :
-    lexIndex3D n i j k = (Matrix.lexIndex3Equiv n n n ((k, j), i)).cast (by ring) :=
+    lexIndex3D n i j k = (Matrix.lexIndex3Equiv n n n ((k, j), i)).cast (by ring) := by
   rfl
 
 /-- Underlying `ℕ`-valued formula `(lexIndex3D n i j k).1 = i.1 + j.1 * n + k.1 * n ^ 2`. -/
@@ -257,43 +260,45 @@ section HeatEquation3D
 
 /-- Right-hand side forcing `g(x) = sin(π x₀) sin(π x₁) sin(π x₂)` for the 3D heat equation on
 `[0, 1]³` (`Sections/Results.tex`, line 17). -/
+@[nolint defsWithUnderscore]
 noncomputable def heatForcing3D (x : Fin 3 → ℝ) : ℝ :=
   Real.sin (Real.pi * x 0) * Real.sin (Real.pi * x 1) * Real.sin (Real.pi * x 2)
 
 /-- Definitional unfolding of `heatForcing3D`. -/
 theorem heatForcing3D_def (x : Fin 3 → ℝ) :
     heatForcing3D x =
-      Real.sin (Real.pi * x 0) * Real.sin (Real.pi * x 1) * Real.sin (Real.pi * x 2) :=
+      Real.sin (Real.pi * x 0) * Real.sin (Real.pi * x 1) * Real.sin (Real.pi * x 2) := by
   rfl
 
 /-- Evaluation of `heatForcing3D`. -/
-@[simp, grind =]
+@[grind =]
 theorem heatForcing3D_apply (x : Fin 3 → ℝ) :
     heatForcing3D x =
-      Real.sin (Real.pi * x 0) * Real.sin (Real.pi * x 1) * Real.sin (Real.pi * x 2) :=
+      Real.sin (Real.pi * x 0) * Real.sin (Real.pi * x 1) * Real.sin (Real.pi * x 2) := by
   rfl
 
 /-- Analytical solution `u_a(x, t) = g(x) (1 - exp(-3 π² t)) / (3 π²)` for the 3D heat equation
 (`Sections/Results.tex`, line 19). -/
+@[nolint defsWithUnderscore]
 noncomputable def heatExactSol3D (x : Fin 3 → ℝ) (t : ℝ) : ℝ :=
   heatForcing3D x * ((1 - Real.exp (-3 * Real.pi ^ 2 * t)) / (3 * Real.pi ^ 2))
 
 /-- Definitional unfolding of `heatExactSol3D`. -/
 theorem heatExactSol3D_def (x : Fin 3 → ℝ) (t : ℝ) :
     heatExactSol3D x t =
-      heatForcing3D x * ((1 - Real.exp (-3 * Real.pi ^ 2 * t)) / (3 * Real.pi ^ 2)) :=
+      heatForcing3D x * ((1 - Real.exp (-3 * Real.pi ^ 2 * t)) / (3 * Real.pi ^ 2)) := by
   rfl
 
 /-- Evaluation of `heatExactSol3D`. -/
-@[simp, grind =]
+@[grind =]
 theorem heatExactSol3D_apply (x : Fin 3 → ℝ) (t : ℝ) :
     heatExactSol3D x t =
-      heatForcing3D x * ((1 - Real.exp (-3 * Real.pi ^ 2 * t)) / (3 * Real.pi ^ 2)) :=
+      heatForcing3D x * ((1 - Real.exp (-3 * Real.pi ^ 2 * t)) / (3 * Real.pi ^ 2)) := by
   rfl
 
 /-- Initial condition `u_a(x, 0) = 0` (`Sections/Results.tex`, line 17). -/
 theorem heatExactSol3D_initial (x : Fin 3 → ℝ) : heatExactSol3D x 0 = 0 := by
-  simp
+  simp [heatExactSol3D_apply]
 
 /-- Homogeneous Dirichlet boundary condition `u_a(x, t) = 0` whenever `x_m = 0` or `x_m = 1`
 (`Sections/Results.tex`, line 15). -/
@@ -303,7 +308,7 @@ theorem heatExactSol3D_boundary {x : Fin 3 → ℝ} {m : Fin 3} (hm : x m = 0 �
     rcases hm with h0 | h1
     · simp [h0]
     · simp [h1]
-  fin_cases m <;> simp_all
+  fin_cases m <;> simp_all [heatExactSol3D_apply, heatForcing3D_apply]
 
 private lemma deriv_const_mul_sin_pi (c s : ℝ) :
     deriv (fun r : ℝ ↦ c * Real.sin (Real.pi * r)) s = c * (Real.pi * Real.cos (Real.pi * s)) := by
@@ -421,6 +426,7 @@ theorem heatExactSol3D_pde (x : Fin 3 → ℝ) (t : ℝ) :
 /-- 3D finite-difference heat preconditioner `precon3D (1 + τ L) (τ L) (τ L)` where
 `L = Matrix.dirichletLaplacian1D n h = (1 / h ^ 2) • Matrix.poissonTridiag n`
 (`Sections/Results.tex`, lines 23--25). -/
+@[nolint defsWithUnderscore]
 noncomputable def heatPrecon3D (n : ℕ) (τ h : ℝ) :
     Matrix ((Fin n × Fin n) × Fin n) ((Fin n × Fin n) × Fin n) ℝ :=
   precon3D (1 + τ • Matrix.dirichletLaplacian1D n h)
@@ -430,7 +436,7 @@ noncomputable def heatPrecon3D (n : ℕ) (τ h : ℝ) :
 theorem heatPrecon3D_def (n : ℕ) (τ h : ℝ) :
     heatPrecon3D n τ h =
       precon3D (1 + τ • Matrix.dirichletLaplacian1D n h)
-        (τ • Matrix.dirichletLaplacian1D n h) (τ • Matrix.dirichletLaplacian1D n h) :=
+        (τ • Matrix.dirichletLaplacian1D n h) (τ • Matrix.dirichletLaplacian1D n h) := by
   rfl
 
 /-- For every `0 < τ` and `h ≠ 0`, `heatPrecon3D n τ h` is symmetric positive definite and
@@ -451,42 +457,44 @@ section AdvectionEquation3D
 
 /-- Gaussian initial profile `u(x) = exp(-100 ((x₀ - 1/2)² + (x₁ - 1/2)² + (x₂ - 1/2)²))` for
 the 3D advection test case (`Sections/Results.tex`, line 34). -/
+@[nolint defsWithUnderscore]
 noncomputable def advectionInit3D (x : Fin 3 → ℝ) : ℝ :=
   Real.exp (-100 * ((x 0 - 1 / 2) ^ 2 + (x 1 - 1 / 2) ^ 2 + (x 2 - 1 / 2) ^ 2))
 
 /-- Definitional unfolding of `advectionInit3D`. -/
 theorem advectionInit3D_def (x : Fin 3 → ℝ) :
     advectionInit3D x =
-      Real.exp (-100 * ((x 0 - 1 / 2) ^ 2 + (x 1 - 1 / 2) ^ 2 + (x 2 - 1 / 2) ^ 2)) :=
+      Real.exp (-100 * ((x 0 - 1 / 2) ^ 2 + (x 1 - 1 / 2) ^ 2 + (x 2 - 1 / 2) ^ 2)) := by
   rfl
 
 /-- Evaluation of `advectionInit3D`. -/
-@[simp, grind =]
+@[grind =]
 theorem advectionInit3D_apply (x : Fin 3 → ℝ) :
     advectionInit3D x =
-      Real.exp (-100 * ((x 0 - 1 / 2) ^ 2 + (x 1 - 1 / 2) ^ 2 + (x 2 - 1 / 2) ^ 2)) :=
+      Real.exp (-100 * ((x 0 - 1 / 2) ^ 2 + (x 1 - 1 / 2) ^ 2 + (x 2 - 1 / 2) ^ 2)) := by
   rfl
 
 /-- Exact traveling-wave solution `u(x, t) = u₀(x - t · (1, 1, 1))` of the 3D linear advection
 equation (`Sections/Results.tex`, lines 30--34). -/
+@[nolint defsWithUnderscore]
 noncomputable def advectionExactSol3D (x : Fin 3 → ℝ) (t : ℝ) : ℝ :=
   advectionInit3D (fun m ↦ x m - t)
 
 /-- Definitional unfolding of `advectionExactSol3D`. -/
 theorem advectionExactSol3D_def (x : Fin 3 → ℝ) (t : ℝ) :
-    advectionExactSol3D x t = advectionInit3D (fun m ↦ x m - t) :=
+    advectionExactSol3D x t = advectionInit3D (fun m ↦ x m - t) := by
   rfl
 
 /-- Evaluation of `advectionExactSol3D`. -/
-@[simp, grind =]
+@[grind =]
 theorem advectionExactSol3D_apply (x : Fin 3 → ℝ) (t : ℝ) :
-    advectionExactSol3D x t = advectionInit3D (fun m ↦ x m - t) :=
+    advectionExactSol3D x t = advectionInit3D (fun m ↦ x m - t) := by
   rfl
 
 /-- Initial condition `u(x, 0) = u₀(x)` (`Sections/Results.tex`, line 34). -/
 theorem advectionExactSol3D_initial (x : Fin 3 → ℝ) :
     advectionExactSol3D x 0 = advectionInit3D x := by
-  simp
+  simp [advectionExactSol3D_apply]
 
 private lemma deriv_exp_neg100_shift_sub (a b s : ℝ) :
     deriv (fun r : ℝ ↦ Real.exp (-100 * ((r - a) ^ 2 + b))) s =
@@ -599,47 +607,48 @@ theorem advectionExactSol3D_pde (x : Fin 3 → ℝ) (t : ℝ) :
   ring
 
 /-- 1D periodic central-difference operator `Tridiag(-1, 0, 1) + K^{(B)} ∈ ℝ^{n × n}`
-(`Sections/Results.tex`, line 41). -/
+(`Sections/Results.tex`, line 41), written literally as the sum of `Tridiag(-1, 0, 1)` and the
+periodic wrap matrix `K^{(B)}` with `K^{(B)}_{0, n-1} = -1` and `K^{(B)}_{n-1, 0} = 1`. -/
+@[nolint defsWithUnderscore]
 def periodicAdvection1D (n : ℕ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦
-    if i.1 + 1 = j.1 then 1
-    else if j.1 + 1 = i.1 then -1
-    else if i.1 = 0 ∧ j.1 + 1 = n ∧ i.1 ≠ j.1 then -1
-    else if j.1 = 0 ∧ i.1 + 1 = n ∧ i.1 ≠ j.1 then 1
-    else 0
+    (if i.1 + 1 = j.1 then (1 : ℝ) else 0) +
+      (if j.1 + 1 = i.1 then (-1 : ℝ) else 0) +
+      (if i.1 = 0 ∧ j.1 + 1 = n then (-1 : ℝ) else 0) +
+      (if j.1 = 0 ∧ i.1 + 1 = n then (1 : ℝ) else 0)
 
 /-- Definitional unfolding of `periodicAdvection1D`. -/
 theorem periodicAdvection1D_def (n : ℕ) :
     periodicAdvection1D n =
       Matrix.of fun i j ↦
-        if i.1 + 1 = j.1 then 1
-        else if j.1 + 1 = i.1 then -1
-        else if i.1 = 0 ∧ j.1 + 1 = n ∧ i.1 ≠ j.1 then -1
-        else if j.1 = 0 ∧ i.1 + 1 = n ∧ i.1 ≠ j.1 then 1
-        else 0 :=
+        (if i.1 + 1 = j.1 then (1 : ℝ) else 0) +
+          (if j.1 + 1 = i.1 then (-1 : ℝ) else 0) +
+          (if i.1 = 0 ∧ j.1 + 1 = n then (-1 : ℝ) else 0) +
+          (if j.1 = 0 ∧ i.1 + 1 = n then (1 : ℝ) else 0) := by
   rfl
 
 /-- Entry formula for `periodicAdvection1D`. -/
 @[simp, grind =]
 theorem periodicAdvection1D_apply (n : ℕ) (i j : Fin n) :
     periodicAdvection1D n i j =
-      if i.1 + 1 = j.1 then 1
-      else if j.1 + 1 = i.1 then -1
-      else if i.1 = 0 ∧ j.1 + 1 = n ∧ i.1 ≠ j.1 then -1
-      else if j.1 = 0 ∧ i.1 + 1 = n ∧ i.1 ≠ j.1 then 1
-      else 0 :=
+      (if i.1 + 1 = j.1 then (1 : ℝ) else 0) +
+        (if j.1 + 1 = i.1 then (-1 : ℝ) else 0) +
+        (if i.1 = 0 ∧ j.1 + 1 = n then (-1 : ℝ) else 0) +
+        (if j.1 = 0 ∧ i.1 + 1 = n then (1 : ℝ) else 0) := by
   rfl
+
+/-- At the degenerate grid size `n = 2`, `Tridiag(-1, 0, 1) + K^{(B)}` cancels identically
+to `0`. -/
+theorem periodicAdvection1D_two_eq_zero : periodicAdvection1D 2 = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [periodicAdvection1D_apply]
 
 /-- `periodicAdvection1D n` is skew-symmetric for every `n : ℕ`. -/
 theorem periodicAdvection1D_skewSymmetric (n : ℕ) :
     (periodicAdvection1D n)ᵀ = -periodicAdvection1D n := by
   ext i j
   simp only [Matrix.transpose_apply, Matrix.neg_apply, periodicAdvection1D_apply]
-  by_cases h1 : i.1 + 1 = j.1 <;> by_cases h2 : j.1 + 1 = i.1 <;>
-    by_cases h3 : i.1 = 0 <;> by_cases h4 : j.1 = 0 <;>
-    by_cases h5 : i.1 + 1 = n <;> by_cases h6 : j.1 + 1 = n <;>
-    by_cases h7 : i.1 = j.1 <;> simp only [ne_eq] at * <;>
-      (solve | omega | (split_ifs <;> (solve | norm_num | omega)))
+  split_ifs <;> ring
 
 /-- Nonsingularity of the 3D advection preconditioner `precon3D (1 + S) S S` with
 `S = (τ / (2 * h)) • periodicAdvection1D n` for every `n : ℕ` and `τ, h : ℝ`

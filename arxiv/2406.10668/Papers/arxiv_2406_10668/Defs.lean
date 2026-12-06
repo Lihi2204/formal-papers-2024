@@ -188,8 +188,8 @@ theorem im_ofPair (u v : TauCeti.W1p (volume : Measure (Euclid n)) Ω p) :
   rfl
 
 @[simp]
-theorem ofPair_re_im (u : ComplexW1p Ω p) : ofPair u.re u.im = u := by
-  apply ext <;> rfl
+theorem ofPair_re_im (u : ComplexW1p Ω p) : ofPair u.re u.im = u :=
+  rfl
 
 instance : Zero (ComplexW1p Ω p) := ⟨⟨0, 0⟩⟩
 instance : Add (ComplexW1p Ω p) := ⟨fun u v ↦ ⟨u.re + v.re, u.im + v.im⟩⟩
@@ -474,7 +474,7 @@ theorem norm_def (u : ComplexW1p Ω p) :
 
 theorem norm_value_le (u : ComplexW1p Ω p) : ‖u.value‖ ≤ ‖u‖ := by
   rw [norm_def]
-  exact le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
+  exact le_add_of_nonneg_right (Finset.sum_nonneg fun k _ ↦ norm_nonneg (u.partialDeriv k))
 
 theorem norm_partialDeriv_le (u : ComplexW1p Ω p) (k : Fin n) :
     ‖u.partialDeriv k‖ ≤ ‖u‖ := by

@@ -48,7 +48,7 @@ Section 2 of *Collocation-based Robust Variational Physics-Informed Neural Netwo
 ## Formalization Notes
 
 Two statements in the proof of `lem:equivalence` (`main.tex` lines 336 and 349) fail boundary
-vanishing on `D0h` as written (both are Case-1 proof-sketch discrepancies, while the theorem
+vanishing on `D0h` as written (both are proof-sketch discrepancies, while the theorem
 statement itself holds unconditionally and is proved directly via telescoping):
 1. `main.tex:336` defines the shift `τ_x : D_{0,h} → D_{0,h}`, but for `N ≥ 2` and
    `u = δ_{1,1} ∈ D_{0,h}` we have `(τ_x u)_{0,1} = u_{1,1} = 1 ≠ 0`, so `shiftXPos` does not

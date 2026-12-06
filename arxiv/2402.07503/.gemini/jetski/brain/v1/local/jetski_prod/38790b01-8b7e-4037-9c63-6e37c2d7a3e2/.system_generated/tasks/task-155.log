@@ -1,0 +1,157 @@
+✖ [8634/8642] Building Papers.arxiv_2402_07503.MomentBounds (9.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2402_07503/MomentBounds.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2402_07503/MomentBounds.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2402_07503/MomentBounds.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2402_07503/MomentBounds.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2402_07503/MomentBounds.setup.json --json
+error: Papers/arxiv_2402_07503/MomentBounds.lean:134:6: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+info: Papers/arxiv_2402_07503/MomentBounds.lean:195:85: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+error: Papers/arxiv_2402_07503/MomentBounds.lean:195:82: unsolved goals
+P : AgParams
+ha : 0 ≤ P.a
+r₀ p : ℝ
+hr₀ : 0 ≤ r₀
+hp : p ∈ Ioo 1 (P.α P.lastIdx)
+I_p : ℝ → ℝ
+hIp : ODE.IsGlobalODESolutionIci (P.momentODEField p) (r₀ ^ p) I_p
+hp0 : 0 < p
+hαg : 1 < P.α P.lastIdx
+θ_gap : ℝ := (P.α P.lastIdx - 1) / p
+hθ_gap_pos : 0 < θ_gap
+hθ_gap_lt : θ_gap < 1
+θ_max : ℝ := 1 - θ_gap
+hθ_max_pos : 0 < θ_max
+hθ_max_eq : θ_max = (p + 1 - P.α P.lastIdx) / p
+M : ℝ := (P.diffCoeff * (p - 1) + P.b) * p + ∑ k with P.α k < 2, P.momentCoeff p k
+hM_nn : 0 ≤ M
+β : ℝ := P.a * (1 - P.α P.lastIdx)
+hβ_nonpos : β ≤ 0
+hIp_nn : ∀ t ≥ 0, 0 ≤ I_p t
+init : ℝ := max (r₀ ^ p) 1 ^ θ_gap
+hinit_ge1 : 1 ≤ init
+base : ℝ → ℝ := fun t ↦ if β = 0 then init + θ_gap * M * t else init - θ_gap * (M / β) * (1 - Real.exp (β * t))
+Φ : ℝ → ℝ := fun t ↦ P.momentMajorant r₀ p t
+hΦ_eq : ∀ (t : ℝ), Φ t = base t ^ θ_gap⁻¹
+hbase_ge1 : ∀ t ≥ 0, 1 ≤ base t
+t : ℝ
+x✝ : t ≥ 0
+hβ0 : ¬β = 0
+hfun : base = fun s ↦ init - θ_gap * (M / β) * (1 - Real.exp (β * s))
+⊢ β * Real.exp (β * id t) = β * Real.exp (β * t)
+error: Papers/arxiv_2402_07503/MomentBounds.lean:226:85: Application type mismatch: The argument
+  hM_nn
+has type
+  0 ≤ M
+but is expected to have type
+  0 ≤ M * 1
+in the application
+  mul_le_mul (mul_le_mul_of_nonneg_left hexp_le1 hM_nn) hrpow (abs_nonneg (max 1 y₁ ^ θ_max - max 1 y₂ ^ θ_max)) hM_nn
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instAdd ↦ 1
+  Real.instLE ↦ 4
+error: Papers/arxiv_2402_07503/MomentBounds.lean:260:8: linarith failed to find a contradiction
+P : AgParams
+ha : 0 ≤ P.a
+r₀ p : ℝ
+hr₀ : 0 ≤ r₀
+hp : p ∈ Ioo 1 (P.α P.lastIdx)
+I_p : ℝ → ℝ
+hIp : ODE.IsGlobalODESolutionIci (P.momentODEField p) (r₀ ^ p) I_p
+hp0 : 0 < p
+hαg : 1 < P.α P.lastIdx
+θ_gap : ℝ := (P.α P.lastIdx - 1) / p
+hθ_gap_pos : 0 < θ_gap
+hθ_gap_lt : θ_gap < 1
+θ_max : ℝ := 1 - θ_gap
+hθ_max_pos : 0 < θ_max
+hθ_max_eq : θ_max = (p + 1 - P.α P.lastIdx) / p
+M : ℝ := (P.diffCoeff * (p - 1) + P.b) * p + ∑ k with P.α k < 2, P.momentCoeff p k
+hM_nn : 0 ≤ M
+β : ℝ := P.a * (1 - P.α P.lastIdx)
+hβ_nonpos : β ≤ 0
+hIp_nn : ∀ t ≥ 0, 0 ≤ I_p t
+init : ℝ := max (r₀ ^ p) 1 ^ θ_gap
+hinit_ge1 : 1 ≤ init
+base : ℝ → ℝ := fun t ↦ if β = 0 then init + θ_gap * M * t else init - θ_gap * (M / β) * (1 - Real.exp (β * t))
+Φ : ℝ → ℝ := fun t ↦ P.momentMajorant r₀ p t
+hΦ_eq : ∀ (t : ℝ), Φ t = base t ^ θ_gap⁻¹
+hbase_ge1 : ∀ t ≥ 0, 1 ≤ base t
+hbase_deriv : ∀ t ≥ 0, HasDerivAt base (θ_gap * M * Real.exp (β * t)) t
+hΦ_deriv : ∀ t ≥ 0, HasDerivAt Φ (M * Real.exp (β * t) * Φ t ^ θ_max) t
+t : ℝ
+ht : t ≥ 0
+hΦ_ge1 : ∀ s ∈ Icc 0 t, 1 ≤ Φ s
+K : ℝ
+hK : K ≥ 0
+hlip :
+  ∀ s ∈ Ioo 0 t,
+    ∀ (y₁ y₂ : ℝ), |M * Real.exp (β * s) * max 1 y₁ ^ θ_max - M * Real.exp (β * s) * max 1 y₂ ^ θ_max| ≤ K * |y₁ - y₂|
+s : ℝ
+hs : s ∈ Ioo 0 t
+u : ℝ := max 1 (I_p s)
+hu_ge1 : 1 ≤ u
+hu_ge_Ip : I_p s ≤ u
+hle : 1 - 2 ≤ 1 - P.α P.lastIdx
+a✝ : β * s < -P.a * s
+⊢ False
+failed
+error: Papers/arxiv_2402_07503/MomentBounds.lean:288:10: linarith failed to find a contradiction
+P : AgParams
+ha : 0 ≤ P.a
+r₀ p : ℝ
+hr₀ : 0 ≤ r₀
+hp : p ∈ Ioo 1 (P.α P.lastIdx)
+I_p : ℝ → ℝ
+hIp : ODE.IsGlobalODESolutionIci (P.momentODEField p) (r₀ ^ p) I_p
+hp0 : 0 < p
+hαg : 1 < P.α P.lastIdx
+θ_gap : ℝ := (P.α P.lastIdx - 1) / p
+hθ_gap_pos : 0 < θ_gap
+hθ_gap_lt : θ_gap < 1
+θ_max : ℝ := 1 - θ_gap
+hθ_max_pos : 0 < θ_max
+hθ_max_eq : θ_max = (p + 1 - P.α P.lastIdx) / p
+M : ℝ := (P.diffCoeff * (p - 1) + P.b) * p + ∑ k with P.α k < 2, P.momentCoeff p k
+hM_nn : 0 ≤ M
+β : ℝ := P.a * (1 - P.α P.lastIdx)
+hβ_nonpos : β ≤ 0
+hIp_nn : ∀ t ≥ 0, 0 ≤ I_p t
+init : ℝ := max (r₀ ^ p) 1 ^ θ_gap
+hinit_ge1 : 1 ≤ init
+base : ℝ → ℝ := fun t ↦ if β = 0 then init + θ_gap * M * t else init - θ_gap * (M / β) * (1 - Real.exp (β * t))
+Φ : ℝ → ℝ := fun t ↦ P.momentMajorant r₀ p t
+hΦ_eq : ∀ (t : ℝ), Φ t = base t ^ θ_gap⁻¹
+hbase_ge1 : ∀ t ≥ 0, 1 ≤ base t
+hbase_deriv : ∀ t ≥ 0, HasDerivAt base (θ_gap * M * Real.exp (β * t)) t
+hΦ_deriv : ∀ t ≥ 0, HasDerivAt Φ (M * Real.exp (β * t) * Φ t ^ θ_max) t
+t : ℝ
+ht : t ≥ 0
+hΦ_ge1 : ∀ s ∈ Icc 0 t, 1 ≤ Φ s
+K : ℝ
+hK : K ≥ 0
+hlip :
+  ∀ s ∈ Ioo 0 t,
+    ∀ (y₁ y₂ : ℝ), |M * Real.exp (β * s) * max 1 y₁ ^ θ_max - M * Real.exp (β * s) * max 1 y₂ ^ θ_max| ≤ K * |y₁ - y₂|
+s : ℝ
+hs : s ∈ Ioo 0 t
+u : ℝ := max 1 (I_p s)
+hu_ge1 : 1 ≤ u
+hu_ge_Ip : I_p s ≤ u
+hexp_n1 : Real.exp (-P.a * s) ≤ Real.exp (β * s)
+hterm1 :
+  Real.exp (-P.a * s) * (P.diffCoeff * (p - 1) + P.b) * p * I_p s ^ ((p - 1) / p) ≤
+    (P.diffCoeff * (p - 1) + P.b) * p * Real.exp (β * s) * u ^ θ_max
+k : Fin P.g
+x✝ : k ∈ {k | P.α k < 2}
+hle : 1 - P.α k ≤ 1 - P.α P.lastIdx
+a✝ : β * s < P.a * (1 - P.α k) * s
+⊢ False
+failed
+Some required targets logged failures:
+- Papers.arxiv_2402_07503.MomentBounds
+error: build failed

@@ -52,7 +52,7 @@ proposition from Appendix B of Lyu and Lei (`arXiv:2409.11519v1`).
   `eq:app_W_constraint` at lines 562–599).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_11519
 
@@ -64,25 +64,27 @@ section PreorderAndEquivalence
 /-- Information preorder $\phi \le \check{\phi}$ between two coarse-grained mappings on a phase
 space $X$: there exists a map $\mathbb{T}$ such that $\phi(z) = \mathbb{T}(\check{\phi}(z))$
 for all $z \in X$. -/
+@[nolint defsWithUnderscore]
 def CGLe {X Y Z : Type*} (φ : X → Y) (φ' : X → Z) : Prop :=
   ∃ T : Z → Y, ∀ x : X, φ x = T (φ' x)
 
 theorem cgLe_iff {X Y Z : Type*} (φ : X → Y) (φ' : X → Z) :
-    CGLe φ φ' ↔ ∃ T : Z → Y, ∀ x : X, φ x = T (φ' x) :=
-  Iff.rfl
+    CGLe φ φ' ↔ ∃ T : Z → Y, ∀ x : X, φ x = T (φ' x) := by
+  exact Iff.rfl
 
 /-- Equivalence $\phi \sim \check{\phi}$ of two coarse-grained mappings, defined by mutual
 recoverability $\phi \le \check{\phi}$ and $\check{\phi} \le \phi$. -/
+@[nolint defsWithUnderscore]
 def CGEquiv {X Y Z : Type*} (φ : X → Y) (φ' : X → Z) : Prop :=
   CGLe φ φ' ∧ CGLe φ' φ
 
 theorem cgEquiv_iff {X Y Z : Type*} (φ : X → Y) (φ' : X → Z) :
-    CGEquiv φ φ' ↔ CGLe φ φ' ∧ CGLe φ' φ :=
-  Iff.rfl
+    CGEquiv φ φ' ↔ CGLe φ φ' ∧ CGLe φ' φ := by
+  exact Iff.rfl
 
 /-- Reflexivity of the CG information preorder: $\phi \le \phi$. -/
-theorem cgLe_refl {X Y : Type*} (φ : X → Y) : CGLe φ φ :=
-  ⟨id, fun _ ↦ rfl⟩
+theorem cgLe_refl {X Y : Type*} (φ : X → Y) : CGLe φ φ := by
+  exact ⟨id, fun _ ↦ rfl⟩
 
 /-- Transitivity of the CG information preorder: if $\phi_1 \le \phi_2$ and $\phi_2 \le \phi_3$,
 then $\phi_1 \le \phi_3$. -/
@@ -114,6 +116,7 @@ variable {N_m k d : ℕ}
 
 /-- Strict lower shift $\tilde{w} = \min_{n, i} w_{ni} - 1$, strictly below every entry of
 $W \in \mathbb{R}^{N_m \times k}$ when $N_m \ge 1$ and $k \ge 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightLowerShift [NeZero N_m] [NeZero k]
     (W : Matrix (Fin N_m) (Fin k) ℝ) : ℝ :=
   (Finset.univ.image fun p : Fin N_m × Fin k ↦ W p.1 p.2).min'
@@ -132,6 +135,7 @@ theorem weightLowerShift_lt [NeZero N_m] [NeZero k]
 
 /-- Strict upper normalization $\bar{w} = \max_{n} \sum_{i=1}^{k} (w_{ni} - \tilde{w}) + 1$,
 strictly greater than every shifted row sum and strictly positive. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightUpperScale [NeZero N_m] [NeZero k]
     (W : Matrix (Fin N_m) (Fin k) ℝ) : ℝ :=
   (Finset.univ.image fun n : Fin N_m ↦ ∑ i : Fin k, (W n i - weightLowerShift W)).max'
@@ -164,6 +168,7 @@ theorem weightUpperScale_pos [NeZero N_m] [NeZero k]
 /-- Augmented weight matrix $\check{W} \in \mathbb{R}^{N_m \times (k+1)}$ constructed from
 $W \in \mathbb{R}^{N_m \times k}$ via $\check{w}_{ni} = (w_{ni} - \tilde{w}) / \bar{w}$ for
 $i \in \{1, \dots, k\}$ and $\check{w}_{n, k+1} = 1 - \sum_{i=1}^k \check{w}_{ni}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def augmentedWeight [NeZero N_m] [NeZero k]
     (W : Matrix (Fin N_m) (Fin k) ℝ) : Matrix (Fin N_m) (Fin (k + 1)) ℝ :=
   Matrix.of fun n j ↦
@@ -198,6 +203,7 @@ and $\sum_{j=1}^{k+1} \check{w}_{nj} = 1$ for all $n$ and $j$. -/
 theorem augmentedWeight_strictStochastic [NeZero N_m] [NeZero k]
     (W : Matrix (Fin N_m) (Fin k) ℝ) :
     IsStrictStochasticWeight (augmentedWeight W) := by
+  rw [isStrictStochasticWeight_iff]
   refine ⟨fun n j ↦ ?_, augmentedWeight_row_sum W⟩
   have hscale : 0 < weightUpperScale W := weightUpperScale_pos W
   have hsum_eq : (∑ i : Fin k, (W n i - weightLowerShift W) / weightUpperScale W) =
@@ -237,6 +243,7 @@ theorem weight_eq_affine_augmented [NeZero N_m] [NeZero k]
 /-- Explicit $\mathbb{R}$-linear recovery map
 $\mathbb{T}_Q : \mathbb{R}^{(k+1) \times d} \toₗ[\mathbb{R}] \mathbb{R}^{k \times d}$
 reconstructing $\phi^Q_W(\mathbf{q})$ from $\phi^Q_{\check{W}}(\mathbf{q})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def augmentedPosRecovery [NeZero N_m] [NeZero k]
     (W : Matrix (Fin N_m) (Fin k) ℝ) :
     Matrix (Fin (k + 1)) (Fin d) ℝ →ₗ[ℝ] Matrix (Fin k) (Fin d) ℝ where
@@ -276,6 +283,8 @@ theorem augmentedPosRecovery_apply [NeZero N_m] [NeZero k]
     augmentedPosRecovery W (cgPosMap (augmentedWeight W) q) = cgPosMap W q := by
   have hcol' : HasNonzeroColSums (augmentedWeight W) :=
     HasNonzeroColSums.of_isStrictStochasticWeight (augmentedWeight_strictStochastic W)
+  have hcol'' : ∀ j : Fin (k + 1), (∑ n : Fin N_m, augmentedWeight W n j) ≠ 0 :=
+    (hasNonzeroColSums_iff _).mp hcol'
   ext i α
   simp only [augmentedPosRecovery, LinearMap.coe_mk, AddHom.coe_mk, Matrix.of_apply, cgPosMap_apply]
   have hterm1 :
@@ -283,13 +292,14 @@ theorem augmentedPosRecovery_apply [NeZero N_m] [NeZero k]
         ((∑ n : Fin N_m, augmentedWeight W n i.castSucc * q n α) /
           (∑ n : Fin N_m, augmentedWeight W n i.castSucc)) =
       ∑ n : Fin N_m, augmentedWeight W n i.castSucc * q n α :=
-    mul_div_cancel₀ _ (hcol' i.castSucc)
+    mul_div_cancel₀ _ (hcol'' i.castSucc)
   have hterm2 :
       (∑ j : Fin (k + 1), (∑ n : Fin N_m, augmentedWeight W n j) *
         ((∑ n : Fin N_m, augmentedWeight W n j * q n α) /
           (∑ n : Fin N_m, augmentedWeight W n j))) =
-      ∑ n : Fin N_m, q n α :=
-    cgPosMap_com_conservation hcol' (augmentedWeight_row_sum W) q α
+      ∑ n : Fin N_m, q n α := by
+    simpa only [cgPosMap_apply] using
+      cgPosMap_com_conservation hcol' (augmentedWeight_row_sum W) q α
   rw [mul_assoc, hterm1, hterm2]
   have hnum :
       weightUpperScale W * (∑ n : Fin N_m, augmentedWeight W n i.castSucc * q n α) +
@@ -303,6 +313,7 @@ theorem augmentedPosRecovery_apply [NeZero N_m] [NeZero k]
 
 /-- Column-space linear operator for the coarse-grained momentum projection
 $v \mapsto \phi^P_W(v)$ on $\mathbb{R}^{N_m}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cgMomColMap {m : ℕ} (W : Matrix (Fin N_m) (Fin m) ℝ) :
     (Fin N_m → ℝ) →ₗ[ℝ] (Fin m → ℝ) where
   toFun v j := ∑ i : Fin m, cgMassMatrix W j i *
@@ -340,10 +351,12 @@ theorem ker_cgMomColMap_augmented_le [NeZero N_m] [NeZero k]
   let W' := augmentedWeight W
   have hcol' : HasNonzeroColSums W' :=
     HasNonzeroColSums.of_isStrictStochasticWeight (augmentedWeight_strictStochastic W)
+  have hcol'' : ∀ j : Fin (k + 1), (∑ n : Fin N_m, W' n j) ≠ 0 :=
+    (hasNonzeroColSums_iff _).mp hcol'
   let c : Fin (k + 1) → ℝ := fun j ↦ ∑ n : Fin N_m, W' n j
   let u : Fin (k + 1) → ℝ := fun j ↦ (∑ n : Fin N_m, W' n j * v n) / c j
   have hcu : ∀ j : Fin (k + 1), c j * u j = ∑ n : Fin N_m, W' n j * v n := fun j ↦
-    mul_div_cancel₀ _ (hcol' j)
+    mul_div_cancel₀ _ (hcol'' j)
   have hMu : ∀ j : Fin (k + 1), ∑ l : Fin (k + 1), cgMassMatrix W' j l * u l = 0 := by
     intro j
     have hj := congrFun hv j
@@ -376,13 +389,16 @@ theorem ker_cgMomColMap_augmented_le [NeZero N_m] [NeZero k]
       ring
     rw [hid]
     exact Finset.sum_eq_zero fun n _ ↦ by rw [hWu n, mul_zero]
+  have hW'_strict : (∀ (n : Fin N_m) (j : Fin (k + 1)), 0 < W' n j ∧ W' n j < 1) ∧
+      (∀ n : Fin N_m, (∑ j : Fin (k + 1), W' n j) = 1) :=
+    (isStrictStochasticWeight_iff _).mp (augmentedWeight_strictStochastic W)
   have hu_zero : ∀ j : Fin (k + 1), u j = 0 := by
     intro j
     have hc_pos : 0 < c j :=
-      Finset.sum_pos (fun n _ ↦ ((augmentedWeight_strictStochastic W).1 n j).1) Finset.univ_nonempty
+      Finset.sum_pos (fun n _ ↦ (hW'_strict.1 n j).1) Finset.univ_nonempty
     have hterm := (Finset.sum_eq_zero_iff_of_nonneg
       (fun l _ ↦ mul_nonneg (le_of_lt (Finset.sum_pos
-        (fun n _ ↦ ((augmentedWeight_strictStochastic W).1 n l).1) Finset.univ_nonempty))
+        (fun n _ ↦ (hW'_strict.1 n l).1) Finset.univ_nonempty))
         (sq_nonneg _))).mp hquad2 j (Finset.mem_univ j)
     rcases mul_eq_zero.mp hterm with hc0 | hu0
     · exact absurd hc0 (ne_of_gt hc_pos)
@@ -413,6 +429,7 @@ theorem ker_cgMomColMap_augmented_le [NeZero N_m] [NeZero k]
 /-- Explicit $\mathbb{R}$-linear recovery map
 $\mathbb{T}_P : \mathbb{R}^{(k+1) \times d} \toₗ[\mathbb{R}] \mathbb{R}^{k \times d}$
 reconstructing $\phi^P_W(\mathbf{p})$ from $\phi^P_{\check{W}}(\mathbf{p})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def augmentedMomRecovery [NeZero N_m] [NeZero k]
     (W : Matrix (Fin N_m) (Fin k) ℝ) :
     Matrix (Fin (k + 1)) (Fin d) ℝ →ₗ[ℝ] Matrix (Fin k) (Fin d) ℝ :=
@@ -453,7 +470,7 @@ theorem augmentedMomRecovery_apply [NeZero N_m] [NeZero k]
   set v : Fin N_m → ℝ := fun n ↦ p n α
   have hcol : (fun j ↦ cgMomMap (augmentedWeight W) p j α) = L₂ v := by
     ext j
-    rfl
+    simp only [L₂, v, cgMomColMap, LinearMap.coe_mk, AddHom.coe_mk, cgMomMap_apply]
   rw [hcol]
   set C := Classical.choose (Submodule.exists_isCompl (LinearMap.range L₂))
   have hC : IsCompl (LinearMap.range L₂) C :=
@@ -466,7 +483,8 @@ theorem augmentedMomRecovery_apply [NeZero N_m] [NeZero k]
   have he : L₂.quotKerEquivRange.symm ⟨L₂ v, hmem⟩ = Submodule.Quotient.mk v :=
     L₂.quotKerEquivRange.symm_apply_apply (Submodule.Quotient.mk v)
   rw [he]
-  rfl
+  dsimp only [Submodule.liftQ_apply]
+  simp only [v, cgMomColMap, LinearMap.coe_mk, AddHom.coe_mk, cgMomMap_apply]
 
 /-- Appendix B Proposition (`eq:app_W_constraint`): for any linear CG map $\phi_W$ defined by a
 matrix $W \in \mathbb{R}^{N_m \times k}$ ($N_m \ge 1, k \ge 1$), there exists a strictly
@@ -501,6 +519,7 @@ section NonVacuity
 /-- Concrete unconstrained weight matrix $W \in \mathbb{R}^{4 \times 2}$ with negative and
 greater-than-one entries, illustrating the strict stochastic embedding into
 $\check{W} \in \mathbb{R}^{4 \times 3}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleUnconstrainedWeight : Matrix (Fin 4) (Fin 2) ℝ :=
   Matrix.of fun n i ↦
     match n.val, i.val with

@@ -48,8 +48,8 @@ reduction (`exists_strips_extension_of_one_horizontal_line`).
 ## Source correspondence
 
 - `2d_p.tex` (`arXiv:2410.22294`):
-  `\label{s:ext_to_horizont_lines}`,
-  `\label{eq:gamma_split}`.
+  Section 5 (`2d_p.tex:872`),
+  Section 5, Eq. (35) (`2d_p.tex:1002-1004`).
 
 ## Formalization Notes
 

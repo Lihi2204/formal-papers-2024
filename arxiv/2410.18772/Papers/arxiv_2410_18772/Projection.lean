@@ -424,10 +424,7 @@ theorem edist_ofSimpleGraph (S : SimpleGraph V) (u v : V) :
 theorem dist_ofSimpleGraph (S : SimpleGraph V) (u v : V) :
     dist (ofSimpleGraph S) u v = S.dist u v := by
   rw [dist_eq_toNat_edist, edist_ofSimpleGraph]
-  by_cases hr : S.Reachable u v
-  · rw [← hr.coe_dist_eq_edist, ENat.toNat_natCast]
-  · rw [SimpleGraph.edist_eq_top_of_not_reachable hr, SimpleGraph.dist_eq_zero_of_not_reachable hr,
-      ENat.toNat_top]
+  rfl
 
 /-- Simple vertex lists (`IsSimplePath`) correspond bijectively to simple `ArrowWalk`s. -/
 theorem isSimplePath_iff_exists_arrowWalk_isPath {G : Digraph V} {u v : V} {l : List V} :

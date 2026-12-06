@@ -14,7 +14,8 @@ public import PaperLib.Analysis.DiscreteHarmonic.FractionalOperators
 public import PaperLib.Analysis.DiscreteHarmonic.Muckenhoupt
 public import PaperLib.Analysis.DiscreteHarmonic.SymmCube
 public import PaperLib.Analysis.DiscreteHarmonic.TwoWeightMuckenhoupt
-public import Papers.arxiv_2412_19402.Preliminaries
+
+import Papers.arxiv_2412_19402.Preliminaries
 
 /-!
 # Endpoint `A(p, ∞)` Discrete Mean Oscillation and Necessity (`arXiv:2412.19402`, Section 3.2)

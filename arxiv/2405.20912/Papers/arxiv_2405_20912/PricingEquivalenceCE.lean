@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 # Counterexamples to Literal Appendix E Lemma 3 and Theorem 3
 
 Counterexamples demonstrating two failure modes of the literal Appendix E Lemma 3 and Theorem 3
-statements (`\label{appendix:proof_equiv_pricing_networks}`, `main.tex:1998-2028`) from Hagn,
-Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v1`), proved under standard Lean axioms:
+statements (Appendix E, `sections/appendix.tex`) from Hagn, Kolisch, Dall'Olio, and Weltge
+(`arXiv:2405.20912v6`), proved under standard Lean axioms:
 
 1. `appendixE_no_binInvariant_counterexample`: without bin-invariance (`numBins = 2`
    equal-cardinality bins, strictly positive distinct-arc deterministic travel times), an optimal
@@ -46,8 +46,7 @@ Repaired statements under bin-invariance (`exists_le_sinkLabel_of_sublabel_domin
 
 ## Source correspondence
 
-- `main.tex` (`\label{appendix:proof_equiv_pricing_networks}`, `main.tex:1998-2028`,
-  `arXiv:2405.20912v1`).
+- `sections/appendix.tex` (Appendix E, `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
@@ -216,7 +215,8 @@ private lemma ae_path_of_mem_t2 (tasks : List (Fin aeCeProblem.numTasks))
     have hrest : ∀ r ∈ (aeCeTravel.evalTaskSteps aeProf
         (aeCeTravel.stepTimingState aeProf st j) rest).1,
         SatisfiesExtTimeWindow aeCeProblem r.task r.dist := fun r hr ↦ hext r (Or.inr hr)
-    have hloc_next : (aeCeTravel.stepTimingState aeProf st j).loc = some j := rfl
+    have hloc_next : (aeCeTravel.stepTimingState aeProf st j).loc = some j := by
+      rw [StochasticTravelModel.stepTimingState_def]
     rcases ae_allowed_step (hext _ (Or.inl rfl)) with
       ⟨h1, rfl⟩ | ⟨h1, rfl⟩ | ⟨h1, rfl⟩ | ⟨h1, rfl⟩ | ⟨h1, rfl, hb⟩
     · have ih' := ih _ hrest (hmem.resolve_left (by decide)); rw [hloc_next] at ih'
@@ -316,9 +316,14 @@ theorem appendixE_no_binInvariant_counterexample :
   let L3 := extendLabelDMP aeCeProblem aeCeTravel aeCeDual aeProf aeS0 L2 aeT2
   let S_opt := closeLabelDMP aeCeProblem aeCeTravel aeCeDual aeS0 L3
   have hL0_d : L0.dist = FinDist.dirac 2 := by
-    dsimp only [L0]; rw [initLabelDMP_dist, step_dirac_dist rfl (htr_n3 _)]; rfl
+    dsimp only [L0]
+    rw [initLabelDMP_dist, step_dirac_dist (by rw [StochasticTravelModel.initTimingState_def])
+      (by rw [StochasticTravelModel.initTimingState_def]; exact htr_n3 _)]; rfl
   have hL0_q : L0.qTime = 2 := by
-    dsimp only [L0]; rw [initLabelDMP_qTime, step_dirac_qTime rfl (htr_n3 _)]; rfl
+    dsimp only [L0]
+    rw [initLabelDMP_qTime, step_dirac_qTime (by rw [StochasticTravelModel.initTimingState_def])
+      (by rw [StochasticTravelModel.initTimingState_def]; exact htr_n3 _),
+      StochasticTravelModel.initTimingState_def]; rfl
   have hL0_f := ce_initDMP_feas _ _ _ _ _ 0 aeT3 (hcompat _) hL0_d
     (by rw [hL0_q]; exact hhor (by decide))
     (by rw [FinDist.maxSupport_dirac]; decide) (by rw [FinDist.maxSupport_dirac]; decide)
@@ -432,18 +437,22 @@ theorem appendixE_no_binInvariant_counterexample :
     by_cases ht2 : aeT2 ∈ S.path
     · rcases (ae_path_of_mem_t2 S.path
           (StochasticTravelModel.initTimingState aeCeProblem S.leaveTime)
-          (fun r hr ↦ (hS.feasible.stepRecords_feasible r hr).2) ht2).1 rfl with hp0 | hp3
+          (fun r hr ↦ (hS.feasible.stepRecords_feasible r hr).2) ht2).1
+          (by rw [StochasticTravelModel.initTimingState_def]) with hp0 | hp3
       · by_cases htl : S.leaveTime ≤ 3
         · exfalso
           let st0 := aeCeTravel.stepTimingState aeProf
             (StochasticTravelModel.initTimingState aeCeProblem S.leaveTime) aeT0
           let st1 := aeCeTravel.stepTimingState aeProf st0 aeT1
           have hst0_d : st0.dist = FinDist.dirac (max (S.leaveTime + 1) 3 + 1) := by
-            dsimp only [st0]; rw [step_dirac_dist rfl (htr_n0 _)]; rfl
+            dsimp only [st0]
+            rw [step_dirac_dist (by rw [StochasticTravelModel.initTimingState_def])
+              (by rw [StochasticTravelModel.initTimingState_def]; exact htr_n0 _)]; rfl
           have hst1_d : st1.dist = halfDist (max (S.leaveTime + 1) 3 + 3)
               (max (S.leaveTime + 1) 3 + 5) (by omega) := by
             dsimp only [st1]; rw [StochasticTravelModel.stepTimingState_def, hst0_d,
-              show st0.loc = some aeT0 from rfl, htr_01,
+              show st0.loc = some aeT0 from by
+                dsimp only [st0]; rw [StochasticTravelModel.stepTimingState_def], htr_01,
               show aeCeProblem.earliestStart aeT1 = 0 from rfl,
               show aeCeProblem.procTime aeT1 aeProf = 1 from rfl]
             exact stepDist_dirac_half (tl := max (S.leaveTime + 1) 3 + 1)
@@ -467,7 +476,9 @@ theorem appendixE_no_binInvariant_counterexample :
             have h0 : 20 ≤ taskExpectedCost aeCeProblem aeT0
                 (aeCeTravel.stepTimingState aeProf
                   (StochasticTravelModel.initTimingState aeCeProblem S.leaveTime) aeT0).dist := by
-              rw [step_dirac_dist rfl (htr_n0 _), taskExpectedCost_def, FinDist.expect_dirac, hepf]
+              rw [step_dirac_dist (by rw [StochasticTravelModel.initTimingState_def])
+                  (by rw [StochasticTravelModel.initTimingState_def]; exact htr_n0 _),
+                taskExpectedCost_def, FinDist.expect_dirac, hepf]
               have hmax : max (S.leaveTime + 1) (aeCeProblem.earliestStart aeT0) +
                   aeCeProblem.procTime aeT0 aeProf = S.leaveTime + 2 := by
                 rw [show aeCeProblem.earliestStart aeT0 = 3 from rfl,
@@ -487,13 +498,17 @@ theorem appendixE_no_binInvariant_counterexample :
             (StochasticTravelModel.initTimingState aeCeProblem S.leaveTime) aeT3
           let st0 := aeCeTravel.stepTimingState aeProf st3 aeT0
           have hst3_d : st3.dist = FinDist.dirac (S.leaveTime + 2) := by
-            dsimp only [st3]; rw [step_dirac_dist rfl (htr_n3 _),
+            dsimp only [st3]
+            rw [step_dirac_dist (by rw [StochasticTravelModel.initTimingState_def])
+                (by rw [StochasticTravelModel.initTimingState_def]; exact htr_n3 _),
               show aeCeProblem.earliestStart aeT3 = 0 from rfl,
               show aeCeProblem.procTime aeT3 aeProf = 1 from rfl]; simp
           have hmem7 : S.leaveTime + 6 ∈ st0.dist.support := by
             dsimp only [st0]; rw [StochasticTravelModel.stepTimingState_def, hst3_d,
-              show st3.loc = some aeT3 from rfl, htr_30, FinDist.stepDist_eq_map_add,
-              FinDist.support_map, FinDist.support_add, FinDist.support_dirac, halfDist_support]
+              show st3.loc = some aeT3 from by
+                dsimp only [st3]; rw [StochasticTravelModel.stepTimingState_def], htr_30,
+              FinDist.stepDist_eq_map_add, FinDist.support_map, FinDist.support_add,
+              FinDist.support_dirac, halfDist_support]
             exact Finset.mem_image.mpr ⟨(S.leaveTime + 2) + 3,
               Finset.mem_image₂.mpr ⟨S.leaveTime + 2, by simp, 3, by simp, rfl⟩, by
                 rw [show aeCeProblem.earliestStart aeT0 = 3 from rfl,
@@ -524,9 +539,14 @@ theorem appendixE_no_binInvariant_counterexample :
     hLsub_eq ▸ (isFeasibleDMPLabel_transferLabelDMP ..).mpr hL1_f
   let L_dom := initLabelDMP aeCeProblem aeCeTravel aeCeDual aeProf aeS1 2 aeT0
   have hLdom_d : L_dom.dist = FinDist.dirac 4 := by
-    dsimp only [L_dom]; rw [initLabelDMP_dist, step_dirac_dist rfl (htr_n0 _)]; rfl
+    dsimp only [L_dom]
+    rw [initLabelDMP_dist, step_dirac_dist (by rw [StochasticTravelModel.initTimingState_def])
+      (by rw [StochasticTravelModel.initTimingState_def]; exact htr_n0 _)]; rfl
   have hLdom_q : L_dom.qTime = 4 := by
-    dsimp only [L_dom]; rw [initLabelDMP_qTime, step_dirac_qTime rfl (htr_n0 _)]; rfl
+    dsimp only [L_dom]
+    rw [initLabelDMP_qTime, step_dirac_qTime (by rw [StochasticTravelModel.initTimingState_def])
+      (by rw [StochasticTravelModel.initTimingState_def]; exact htr_n0 _),
+      StochasticTravelModel.initTimingState_def]; rfl
   have hLdom_f := ce_initDMP_feas _ _ _ _ _ 2 aeT0 (hcompat _) hLdom_d
     (by rw [hLdom_q]; exact hhor (by decide))
     (by rw [FinDist.maxSupport_dirac]; decide) (by rw [FinDist.maxSupport_dirac]; decide)
@@ -548,8 +568,9 @@ theorem appendixE_no_binInvariant_counterexample :
           simp only [L_dom, L_sub, initLabelDMP_perf, extendLabelsDMP_cons,
             extendLabelsDMP_nil, extendLabelDMP_perf] <;>
           decide,
-      fun τ _ ↦ by rw [hLdom_d, hLsub_eq, transferLabelDMP_dist, hL1_d]
-                   exact fsdLe_dirac_left (by rw [halfDist_minSupport]) τ,
+      (FinDist.fsdLeOn_def _ _ _ _).mpr fun τ _ ↦ by
+        rw [hLdom_d, hLsub_eq, transferLabelDMP_dist, hL1_d]
+        exact (FinDist.fsdLe_def _ _).mp (fsdLe_dirac_left (by rw [halfDist_minSupport])) τ,
       by rw [hLdom_d, hLsub_eq, transferLabelDMP_dist, hL1_d, median_dirac, halfDist_median],
       by rw [hLdom_q, hLsub_eq, transferLabelDMP_qTime, hL1_q],
       by simp [L_dom, L_sub, S_opt, L3, L2, L1, L0]⟩
@@ -816,7 +837,8 @@ theorem appendixE_tie_counterexample :
           simp only [L_dom, L_sub, initLabelDMP_perf, extendLabelsDMP_cons,
             extendLabelsDMP_nil, extendLabelDMP_perf] <;>
           decide,
-      fun τ _ ↦ by rw [hLdom_d, hLsub_eq, transferLabelDMP_dist, hL_s1_d],
+      (FinDist.fsdLeOn_def _ _ _ _).mpr fun τ _ ↦ by
+        rw [hLdom_d, hLsub_eq, transferLabelDMP_dist, hL_s1_d],
       by rw [hLdom_d, hLsub_eq, transferLabelDMP_dist, hL_s1_d],
       by rw [hLdom_q, hLsub_eq, transferLabelDMP_qTime, hL_s1_q],
       by simp [L_dom, L_sub]⟩

@@ -1,0 +1,86 @@
+✔ [6901/7193] Built TauCeti.Topology.Instances.AddCircle.UnitAddTorus (3.4s)
+✔ [6906/7193] Built TauCeti.LinearAlgebra.Matrix.Module (3.5s)
+✔ [6917/7193] Built TauCeti.Data.ENNReal.Inv (3.8s)
+✔ [6937/7195] Built TauCeti.MeasureTheory.Integral.Bochner.Star (4.1s)
+✔ [6938/7195] Built TauCeti.Analysis.Analytic.IsolatedZeros (3.0s)
+✔ [6956/7205] Built TauCeti.Analysis.Normed.Order.PositiveLinearMap (4.4s)
+✔ [6996/7217] Built TauCeti.MeasureTheory.Integral.Circle.Haar (3.9s)
+✔ [7013/7229] Built TauCeti.Analysis.SpecialFunctions.Exp.Bounds (4.9s)
+✔ [7015/7229] Built TauCeti.Analysis.InnerProductSpace.HilbertBasis.Basic (4.7s)
+✔ [7023/7249] Built TauCeti.MeasureTheory.Function.LpSeminorm.Multiplier (4.9s)
+✔ [7127/7317] Built TauCeti.Analysis.Calculus.FDeriv.Comp (5.6s)
+✔ [7193/7353] Built TauCeti.Analysis.Normed.Lp.PiLp (6.4s)
+✔ [7217/7369] Built TauCeti.Analysis.InnerProductSpace.Compression (6.9s)
+✖ [7261/7398] Running PaperLib.NumberTheory.NymanBeurling.BaezDuarteNoor
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/NymanBeurling/BaezDuarteNoor.lean
+✖ [7263/7398] Running PaperLib.NumberTheory.NymanBeurling.Basic
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/NymanBeurling/Basic.lean
+✖ [7265/7398] Running PaperLib.NumberTheory.NymanBeurling.NoorLog
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/NymanBeurling/NoorLog.lean
+✖ [7267/7398] Running Papers.arxiv_2409_16489.NoorMonoid
+error: Papers/arxiv_2409_16489/NoorMonoid.lean: bad import 'PaperLib.NumberTheory.NymanBeurling.BaezDuarteNoor'
+error: Papers/arxiv_2409_16489/NoorMonoid.lean: bad import 'PaperLib.NumberTheory.NymanBeurling.Basic'
+error: Papers/arxiv_2409_16489/NoorMonoid.lean: bad import 'PaperLib.NumberTheory.NymanBeurling.NoorLog'
+✖ [7269/7398] Running Papers.arxiv_2409_16489.PowerDilation
+error: Papers/arxiv_2409_16489/PowerDilation.lean: bad import 'PaperLib.NumberTheory.NymanBeurling.Basic'
+✔ [7274/7398] Built TauCeti.MeasureTheory.Function.Lp.LinearIsometry (7.5s)
+✔ [7278/7398] Built TauCeti.Analysis.InnerProductSpace.Projection.Basic (7.2s)
+✔ [7282/7398] Built TauCeti.Topology.MetricSpace.Pseudo.Defs (3.1s)
+✔ [7289/7398] Built TauCeti.Analysis.Complex.IsolatedZero (4.2s)
+✔ [7291/7398] Built TauCeti.Topology.Algebra.InfiniteSum.Automorphize (2.2s)
+✔ [7306/7398] Built TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure (4.8s)
+✔ [7308/7398] Built TauCeti.MeasureTheory.Measure.OpenPos (2.7s)
+✔ [7310/7398] Built TauCeti.RingTheory.Norm.RCLike (3.2s)
+✔ [7312/7398] Built TauCeti.Analysis.Meromorphic.Divisor (3.6s)
+✔ [7314/7398] Built TauCeti.MeasureTheory.Measure.Real (3.5s)
+✔ [7316/7398] Built TauCeti.Topology.Algebra.Module.Matrix (5.8s)
+✔ [7318/7398] Built TauCeti.Analysis.Complex.AbsMax (3.5s)
+✔ [7320/7398] Built TauCeti.MeasureTheory.Measure.Haar.Unique (3.8s)
+✔ [7322/7398] Built TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear (4.3s)
+✔ [7324/7398] Built TauCeti.Analysis.SpecialFunctions.Sqrt (11s)
+✔ [7326/7398] Built TauCeti.MeasureTheory.Function.AEEqOfIntegralContinuous (3.0s)
+✔ [7328/7398] Built TauCeti.Analysis.SpecialFunctions.Integrability.PosLog (3.3s)
+✔ [7330/7398] Built TauCeti.Analysis.InnerProductSpace.Projection.ExtendByZero (4.5s)
+✔ [7332/7398] Built TauCeti.MeasureTheory.Function.Lp.Basic (5.3s)
+✔ [7334/7398] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (2.8s)
+✔ [7336/7398] Built TauCeti.Analysis.Complex.JensenFormula (2.8s)
+✔ [7338/7398] Built TauCeti.MeasureTheory.Function.Lp.Star (4.3s)
+✔ [7340/7398] Built TauCeti.Analysis.Complex.RadialUniqueness (2.8s)
+✔ [7342/7398] Built TauCeti.MeasureTheory.Function.Lp.Norm (5.4s)
+✔ [7344/7398] Built TauCeti.Analysis.SpecialFunctions.Pow.Bounds (4.0s)
+✔ [7346/7398] Built TauCeti.MeasureTheory.Function.Lp.One (2.4s)
+✔ [7348/7398] Built TauCeti.MeasureTheory.Measure.Haar.NormedSpace (3.9s)
+✔ [7350/7398] Built TauCeti.Analysis.Calculus.ContDiff.Bounds (3.8s)
+✔ [7352/7398] Built TauCeti.MeasureTheory.Function.Lp.PiLp (5.5s)
+✔ [7354/7398] Built TauCeti.MeasureTheory.Measure.WithDensity (3.2s)
+✔ [7356/7398] Built TauCeti.Analysis.SpecialFunctions.Exp.Deriv (2.0s)
+✔ [7358/7398] Built TauCeti.MeasureTheory.Measure.AddCircle (2.5s)
+✔ [7360/7398] Built TauCeti.Analysis.Fourier.Monomial (3.6s)
+✔ [7362/7398] Built TauCeti.MeasureTheory.Function.Lp.LinftyAlgebra (10s)
+✔ [7364/7398] Built TauCeti.Analysis.Fourier.AddCircle (4.2s)
+✔ [7366/7398] Built TauCeti.MeasureTheory.Function.Lp.ContinuousFunctions (3.2s)
+✔ [7368/7398] Built TauCeti.Analysis.Fourier.Uniqueness (2.0s)
+✔ [7370/7398] Built TauCeti.MeasureTheory.Function.Lp.Operator.LpMultiplication (19s)
+✔ [7372/7398] Built TauCeti.MeasureTheory.Function.Lp.Multiplication (4.7s)
+✔ [7374/7398] Built TauCeti.Analysis.Fourier.LaurentOperator (4.5s)
+✔ [7376/7398] Built TauCeti.Analysis.Fourier.Hardy.Basic (6.2s)
+✔ [7378/7398] Built TauCeti.Analysis.Fourier.Hardy.DiskFunction (4.3s)
+✔ [7380/7398] Built TauCeti.Analysis.Fourier.Hardy.BoundaryUniqueness (3.6s)
+✔ [7382/7398] Built TauCeti.Analysis.Fourier.Hardy.ReproducingKernel (4.5s)
+✔ [7384/7398] Built TauCeti.Analysis.Fourier.Hardy.Toeplitz (9.4s)
+✔ [7386/7398] Built TauCeti.Analysis.Fourier.Hardy.BrownHalmos (7.4s)
+✔ [7388/7398] Built TauCeti.Analysis.Fourier.Hardy.Hankel.Basic (10s)
+✔ [7390/7398] Built TauCeti.Analysis.Fourier.Hardy.Multiplier (6.4s)
+✔ [7392/7398] Built PaperLib.Analysis.Complex.HardySpace.Beurling (11s)
+✔ [7394/7398] Built Papers.arxiv_2409_16489.ForwardMonoid (7.2s)
+✔ [7396/7398] Built Papers.arxiv_2409_16489.OptimalApproximants (7.8s)
+Some required targets logged failures:
+- PaperLib.NumberTheory.NymanBeurling.BaezDuarteNoor
+- PaperLib.NumberTheory.NymanBeurling.Basic
+- PaperLib.NumberTheory.NymanBeurling.NoorLog
+- Papers.arxiv_2409_16489.NoorMonoid
+- Papers.arxiv_2409_16489.PowerDilation
+error: build failed

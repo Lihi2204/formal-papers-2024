@@ -27,117 +27,126 @@ $L^2$ (`MemLp 2`) propagation across inner steps and outer epochs.
 
 ## Main declarations
 
-- **Finite-sum operator and cocoercivity**: `Optimization.MarinaVI.finiteSumOp`,
-  `Optimization.MarinaVI.finiteSumOp_def`, `Optimization.MarinaVI.finiteSumOp_apply`,
-  `Optimization.MarinaVI.finiteSumOp_sub`,
-  `Optimization.MarinaVI.isVariationalInequalitySol_finiteSumOp_iff`,
-  `Optimization.MarinaVI.finiteSumOp_isCocoercive`,
-  `Optimization.MarinaVI.IsCocoercive.finiteSumOp`,
-  `Optimization.MarinaVI.finiteSumOp_lipschitzWith`,
-  `Optimization.MarinaVI.finiteSumOp_continuous`,
-  `Optimization.MarinaVI.pos_and_le_of_isStronglyMonotone_finiteSumOp`,
-  `Optimization.MarinaVI.pos_of_isStronglyMonotone_finiteSumOp`.
+- **Finite-sum operator and cocoercivity**: `Papers.arxiv_2412_14935.finiteSumOp`,
+  `Papers.arxiv_2412_14935.finiteSumOp_def`, `Papers.arxiv_2412_14935.finiteSumOp_apply`,
+  `Papers.arxiv_2412_14935.finiteSumOp_sub`,
+  `Papers.arxiv_2412_14935.isVariationalInequalitySol_finiteSumOp_iff`,
+  `Papers.arxiv_2412_14935.finiteSumOp_isCocoercive`,
+  `Papers.arxiv_2412_14935.IsCocoercive.finiteSumOp`,
+  `Papers.arxiv_2412_14935.finiteSumOp_lipschitzWith`,
+  `Papers.arxiv_2412_14935.finiteSumOp_continuous`,
+  `Papers.arxiv_2412_14935.pos_and_le_of_isStronglyMonotone_finiteSumOp`,
+  `Papers.arxiv_2412_14935.pos_of_isStronglyMonotone_finiteSumOp`.
 - **Minimization and saddle-point reductions**:
-  `Optimization.MarinaVI.example_minimization_vi_iff`,
-  `Optimization.MarinaVI.example_minimization_vi_euclidean_iff`,
-  `Optimization.MarinaVI.example_saddlePoint_vi_iff`,
-  `Optimization.MarinaVI.example_saddlePoint_vi_euclidean_iff`.
-- **Algorithm 1 (`MARINA` for cocoercive VIs)**: `Optimization.MarinaVI.marinaStep`,
-  `Optimization.MarinaVI.marinaStep_def`, `Optimization.MarinaVI.marinaStep_fst`,
-  `Optimization.MarinaVI.marinaStep_snd`, `Optimization.MarinaVI.marinaEpoch`,
-  `Optimization.MarinaVI.marinaEpoch_def`, `Optimization.MarinaVI.marinaEpoch_zero`,
-  `Optimization.MarinaVI.marinaEpoch_succ`, `Optimization.MarinaVI.marinaEpoch_fst_zero`,
-  `Optimization.MarinaVI.marinaEpoch_snd_zero`, `Optimization.MarinaVI.marinaEpoch_fst_succ`,
-  `Optimization.MarinaVI.marinaEpoch_snd_succ`, `Optimization.MarinaVI.marinaEpoch_fst_one`,
-  `Optimization.MarinaVI.marinaOuter`, `Optimization.MarinaVI.marinaOuter_def`,
-  `Optimization.MarinaVI.marinaOuter_zero`, `Optimization.MarinaVI.marinaOuter_succ`.
+  `Papers.arxiv_2412_14935.example_minimization_vi_iff`,
+  `Papers.arxiv_2412_14935.example_minimization_vi_euclidean_iff`,
+  `Papers.arxiv_2412_14935.example_saddlePoint_vi_iff`,
+  `Papers.arxiv_2412_14935.example_saddlePoint_vi_euclidean_iff`.
+- **Algorithm 1 (`MARINA` for cocoercive VIs)**: `Papers.arxiv_2412_14935.marinaStep`,
+  `Papers.arxiv_2412_14935.marinaStep_def`, `Papers.arxiv_2412_14935.marinaStep_fst`,
+  `Papers.arxiv_2412_14935.marinaStep_snd`, `Papers.arxiv_2412_14935.marinaEpoch`,
+  `Papers.arxiv_2412_14935.marinaEpoch_def`, `Papers.arxiv_2412_14935.marinaEpoch_zero`,
+  `Papers.arxiv_2412_14935.marinaEpoch_succ`, `Papers.arxiv_2412_14935.marinaEpoch_fst_zero`,
+  `Papers.arxiv_2412_14935.marinaEpoch_snd_zero`, `Papers.arxiv_2412_14935.marinaEpoch_fst_succ`,
+  `Papers.arxiv_2412_14935.marinaEpoch_snd_succ`, `Papers.arxiv_2412_14935.marinaEpoch_fst_one`,
+  `Papers.arxiv_2412_14935.marinaOuter`, `Papers.arxiv_2412_14935.marinaOuter_def`,
+  `Papers.arxiv_2412_14935.marinaOuter_zero`, `Papers.arxiv_2412_14935.marinaOuter_succ`.
 - **Product probability spaces and `MeasurePreserving` splittings**:
-  `Optimization.MarinaVI.marinaEpochMeasure`, `Optimization.MarinaVI.marinaEpochMeasure_def`,
-  `Optimization.MarinaVI.instIsProbabilityMeasureMarinaEpochMeasure`,
-  `Optimization.MarinaVI.marinaMeasure`, `Optimization.MarinaVI.marinaMeasure_def`,
-  `Optimization.MarinaVI.instIsProbabilityMeasureMarinaMeasure`,
-  `Optimization.MarinaVI.epochPrefixProj`, `Optimization.MarinaVI.epochPrefixProj_def`,
-  `Optimization.MarinaVI.epochPrefixProj_apply`, `Optimization.MarinaVI.measurable_epochPrefixProj`,
-  `Optimization.MarinaVI.epochStepProj`, `Optimization.MarinaVI.epochStepProj_def`,
-  `Optimization.MarinaVI.epochStepProj_apply`, `Optimization.MarinaVI.measurable_epochStepProj`,
-  `Optimization.MarinaVI.epochStepSplit`, `Optimization.MarinaVI.epochStepSplit_def`,
-  `Optimization.MarinaVI.epochStepSplit_apply`, `Optimization.MarinaVI.measurable_epochStepSplit`,
-  `Optimization.MarinaVI.marinaEpochPrefix`, `Optimization.MarinaVI.marinaEpochPrefix_def`,
-  `Optimization.MarinaVI.marinaEpochPrefix_zero`, `Optimization.MarinaVI.marinaEpochPrefix_succ`,
-  `Optimization.MarinaVI.marinaEpoch_eq_marinaEpochPrefix`,
-  `Optimization.MarinaVI.marinaEpoch_succ_eq_epochStepSplit`,
-  `Optimization.MarinaVI.measurePreserving_epochStepSplit`,
-  `Optimization.MarinaVI.outerPrefixProj`, `Optimization.MarinaVI.outerPrefixProj_def`,
-  `Optimization.MarinaVI.outerPrefixProj_apply`, `Optimization.MarinaVI.measurable_outerPrefixProj`,
-  `Optimization.MarinaVI.outerEpochProj`, `Optimization.MarinaVI.outerEpochProj_def`,
-  `Optimization.MarinaVI.outerEpochProj_apply`, `Optimization.MarinaVI.measurable_outerEpochProj`,
-  `Optimization.MarinaVI.outerEpochSplit`, `Optimization.MarinaVI.outerEpochSplit_def`,
-  `Optimization.MarinaVI.outerEpochSplit_apply`, `Optimization.MarinaVI.measurable_outerEpochSplit`,
-  `Optimization.MarinaVI.marinaOuterPrefix`, `Optimization.MarinaVI.marinaOuterPrefix_def`,
-  `Optimization.MarinaVI.marinaOuterPrefix_zero`, `Optimization.MarinaVI.marinaOuterPrefix_succ`,
-  `Optimization.MarinaVI.marinaOuter_eq_marinaOuterPrefix`,
-  `Optimization.MarinaVI.marinaOuter_succ_eq_outerEpochSplit`,
-  `Optimization.MarinaVI.measurePreserving_outerEpochSplit`.
+  `Papers.arxiv_2412_14935.marinaEpochMeasure`, `Papers.arxiv_2412_14935.marinaEpochMeasure_def`,
+  `Papers.arxiv_2412_14935.instIsProbabilityMeasureMarinaEpochMeasure`,
+  `Papers.arxiv_2412_14935.marinaMeasure`, `Papers.arxiv_2412_14935.marinaMeasure_def`,
+  `Papers.arxiv_2412_14935.instIsProbabilityMeasureMarinaMeasure`,
+  `Papers.arxiv_2412_14935.epochPrefixProj`, `Papers.arxiv_2412_14935.epochPrefixProj_def`,
+  `Papers.arxiv_2412_14935.epochPrefixProj_apply`,
+  `Papers.arxiv_2412_14935.measurable_epochPrefixProj`,
+  `Papers.arxiv_2412_14935.epochStepProj`, `Papers.arxiv_2412_14935.epochStepProj_def`,
+  `Papers.arxiv_2412_14935.epochStepProj_apply`, `Papers.arxiv_2412_14935.measurable_epochStepProj`,
+  `Papers.arxiv_2412_14935.epochStepSplit`, `Papers.arxiv_2412_14935.epochStepSplit_def`,
+  `Papers.arxiv_2412_14935.epochStepSplit_apply`,
+  `Papers.arxiv_2412_14935.measurable_epochStepSplit`,
+  `Papers.arxiv_2412_14935.marinaEpochPrefix`, `Papers.arxiv_2412_14935.marinaEpochPrefix_def`,
+  `Papers.arxiv_2412_14935.marinaEpochPrefix_zero`,
+  `Papers.arxiv_2412_14935.marinaEpochPrefix_succ`,
+  `Papers.arxiv_2412_14935.marinaEpoch_eq_marinaEpochPrefix`,
+  `Papers.arxiv_2412_14935.marinaEpoch_succ_eq_epochStepSplit`,
+  `Papers.arxiv_2412_14935.measurePreserving_epochStepSplit`,
+  `Papers.arxiv_2412_14935.outerPrefixProj`, `Papers.arxiv_2412_14935.outerPrefixProj_def`,
+  `Papers.arxiv_2412_14935.outerPrefixProj_apply`,
+  `Papers.arxiv_2412_14935.measurable_outerPrefixProj`,
+  `Papers.arxiv_2412_14935.outerEpochProj`, `Papers.arxiv_2412_14935.outerEpochProj_def`,
+  `Papers.arxiv_2412_14935.outerEpochProj_apply`,
+  `Papers.arxiv_2412_14935.measurable_outerEpochProj`,
+  `Papers.arxiv_2412_14935.outerEpochSplit`, `Papers.arxiv_2412_14935.outerEpochSplit_def`,
+  `Papers.arxiv_2412_14935.outerEpochSplit_apply`,
+  `Papers.arxiv_2412_14935.measurable_outerEpochSplit`,
+  `Papers.arxiv_2412_14935.marinaOuterPrefix`, `Papers.arxiv_2412_14935.marinaOuterPrefix_def`,
+  `Papers.arxiv_2412_14935.marinaOuterPrefix_zero`,
+  `Papers.arxiv_2412_14935.marinaOuterPrefix_succ`,
+  `Papers.arxiv_2412_14935.marinaOuter_eq_marinaOuterPrefix`,
+  `Papers.arxiv_2412_14935.marinaOuter_succ_eq_outerEpochSplit`,
+  `Papers.arxiv_2412_14935.measurePreserving_outerEpochSplit`.
 - **$L^2$ (`MemLp 2`) propagation**:
-  `Optimization.MarinaVI.memLp_marinaEpochPrefix_fst`,
-  `Optimization.MarinaVI.memLp_marinaEpochPrefix_snd`,
-  `Optimization.MarinaVI.memLp_marinaEpochPrefix_apply`,
-  `Optimization.MarinaVI.memLp_marinaEpochPrefix_finiteSumOp`,
-  `Optimization.MarinaVI.memLp_marinaEpoch_fst`, `Optimization.MarinaVI.memLp_marinaEpoch_snd`,
-  `Optimization.MarinaVI.memLp_marinaEpoch_finiteSumOp`,
-  `Optimization.MarinaVI.memLp_marinaEpoch_apply`, `Optimization.MarinaVI.memLp_marinaEpoch`,
-  `Optimization.MarinaVI.memLp_marinaOuterPrefix`,
-  `Optimization.MarinaVI.memLp_marinaOuter_iterate`,
-  `Optimization.MarinaVI.memLp_marinaOuter_finiteSumOp`,
-  `Optimization.MarinaVI.memLp_marinaOuter_apply`, `Optimization.MarinaVI.memLp_marinaOuter`.
+  `Papers.arxiv_2412_14935.memLp_marinaEpochPrefix_fst`,
+  `Papers.arxiv_2412_14935.memLp_marinaEpochPrefix_snd`,
+  `Papers.arxiv_2412_14935.memLp_marinaEpochPrefix_apply`,
+  `Papers.arxiv_2412_14935.memLp_marinaEpochPrefix_finiteSumOp`,
+  `Papers.arxiv_2412_14935.memLp_marinaEpoch_fst`, `Papers.arxiv_2412_14935.memLp_marinaEpoch_snd`,
+  `Papers.arxiv_2412_14935.memLp_marinaEpoch_finiteSumOp`,
+  `Papers.arxiv_2412_14935.memLp_marinaEpoch_apply`, `Papers.arxiv_2412_14935.memLp_marinaEpoch`,
+  `Papers.arxiv_2412_14935.memLp_marinaOuterPrefix`,
+  `Papers.arxiv_2412_14935.memLp_marinaOuter_iterate`,
+  `Papers.arxiv_2412_14935.memLp_marinaOuter_finiteSumOp`,
+  `Papers.arxiv_2412_14935.memLp_marinaOuter_apply`, `Papers.arxiv_2412_14935.memLp_marinaOuter`.
 
 ## Source correspondence
 
 Anchored to `arxiv.tex` (`arXiv:2412.14935v1`):
 
-- `\eqref{eq:vi_setup}` (unconstrained variational inequality problem $F(z^*) = 0$):
-  `Optimization.MarinaVI.isVariationalInequalitySol_finiteSumOp_iff`.
-- `\eqref{eq:finite-sum}` (distributed finite-sum operator $F(z) = \frac{1}{n}\sum_{i=1}^n F_i(z)$):
-  `Optimization.MarinaVI.finiteSumOp`, `Optimization.MarinaVI.finiteSumOp_def`,
-  `Optimization.MarinaVI.finiteSumOp_apply`, `Optimization.MarinaVI.finiteSumOp_sub`.
-- `\label{ex:1}` (Example 1, minimization reduction $F(z) = \nabla f(z)$):
-  `Optimization.MarinaVI.example_minimization_vi_iff`,
-  `Optimization.MarinaVI.example_minimization_vi_euclidean_iff`.
-- `\label{ex:2}` (Example 2, saddle-point reduction
+- Eq. (1) (`arxiv.tex:204-206`, unconstrained variational inequality problem $F(z^*) = 0$):
+  `Papers.arxiv_2412_14935.isVariationalInequalitySol_finiteSumOp_iff`.
+- Eq. (2) (`arxiv.tex:226-229`, distributed finite-sum operator
+  $F(z) = \frac{1}{n}\sum_{i=1}^n F_i(z)$):
+  `Papers.arxiv_2412_14935.finiteSumOp`, `Papers.arxiv_2412_14935.finiteSumOp_def`,
+  `Papers.arxiv_2412_14935.finiteSumOp_apply`, `Papers.arxiv_2412_14935.finiteSumOp_sub`.
+- Example 1 (`arxiv.tex:208-214`, minimization reduction $F(z) = \nabla f(z)$):
+  `Papers.arxiv_2412_14935.example_minimization_vi_iff`,
+  `Papers.arxiv_2412_14935.example_minimization_vi_euclidean_iff`.
+- Example 2 (`arxiv.tex:215-221`, saddle-point reduction
   $F(x, y) = [\nabla_x g(x, y), -\nabla_y g(x, y)]$):
-  `Optimization.MarinaVI.example_saddlePoint_vi_iff`,
-  `Optimization.MarinaVI.example_saddlePoint_vi_euclidean_iff`.
-- `\label{as:coerc}` (Assumption 1, $\ell$-cocoercivity of local operators $F_i$):
-  `Optimization.MarinaVI.finiteSumOp_isCocoercive`,
-  `Optimization.MarinaVI.IsCocoercive.finiteSumOp`,
-  `Optimization.MarinaVI.finiteSumOp_lipschitzWith`,
-  `Optimization.MarinaVI.finiteSumOp_continuous`.
-- `\label{as:strmon}` (Assumption 2, $\mu$-strong monotonicity of $F$):
-  `Optimization.MarinaVI.pos_and_le_of_isStronglyMonotone_finiteSumOp`,
-  `Optimization.MarinaVI.pos_of_isStronglyMonotone_finiteSumOp`.
-- `\label{as:bias}` (Assumption 3, unbiased $\alpha$-compressor): modeled via
-  `Optimization.IsUnbiasedCompressor` and used in `Optimization.MarinaVI.memLp_marinaEpoch` and
-  `Optimization.MarinaVI.memLp_marinaOuter`.
-- `\label{as:comp}` (Assumption 4, retained information fraction $\delta \in (0, 1]$): modeled
+  `Papers.arxiv_2412_14935.example_saddlePoint_vi_iff`,
+  `Papers.arxiv_2412_14935.example_saddlePoint_vi_euclidean_iff`.
+- Assumption 1 (`arxiv.tex:275-281`, $\ell$-cocoercivity of local operators $F_i$):
+  `Papers.arxiv_2412_14935.finiteSumOp_isCocoercive`,
+  `Papers.arxiv_2412_14935.IsCocoercive.finiteSumOp`,
+  `Papers.arxiv_2412_14935.finiteSumOp_lipschitzWith`,
+  `Papers.arxiv_2412_14935.finiteSumOp_continuous`.
+- Assumption 2 (`arxiv.tex:284-290`, $\mu$-strong monotonicity of $F$):
+  `Papers.arxiv_2412_14935.pos_and_le_of_isStronglyMonotone_finiteSumOp`,
+  `Papers.arxiv_2412_14935.pos_of_isStronglyMonotone_finiteSumOp`.
+- Assumption 3 (`arxiv.tex:292-298`, unbiased $\alpha$-compressor): modeled via
+  `Optimization.IsUnbiasedCompressor` and used in `Papers.arxiv_2412_14935.memLp_marinaEpoch` and
+  `Papers.arxiv_2412_14935.memLp_marinaOuter`.
+- Assumption 4 (`arxiv.tex:300-303`, retained information fraction $\delta \in (0, 1]$): modeled
   explicitly in the communication complexity corollary of the main convergence module.
-- `\label{alg:marina}` (Algorithm 1, `MARINA` for cocoercive variational inequalities):
-  `Optimization.MarinaVI.marinaStep`, `Optimization.MarinaVI.marinaEpoch`,
-  `Optimization.MarinaVI.marinaOuter`, `Optimization.MarinaVI.marinaEpochMeasure`,
-  `Optimization.MarinaVI.marinaMeasure`, `Optimization.MarinaVI.measurePreserving_epochStepSplit`,
-  `Optimization.MarinaVI.measurePreserving_outerEpochSplit`,
-  `Optimization.MarinaVI.memLp_marinaEpoch`, `Optimization.MarinaVI.memLp_marinaOuter`.
+- Algorithm 1 (`arxiv.tex:310-334`, `MARINA` for cocoercive variational inequalities):
+  `Papers.arxiv_2412_14935.marinaStep`, `Papers.arxiv_2412_14935.marinaEpoch`,
+  `Papers.arxiv_2412_14935.marinaOuter`, `Papers.arxiv_2412_14935.marinaEpochMeasure`,
+  `Papers.arxiv_2412_14935.marinaMeasure`,
+  `Papers.arxiv_2412_14935.measurePreserving_epochStepSplit`,
+  `Papers.arxiv_2412_14935.measurePreserving_outerEpochSplit`,
+  `Papers.arxiv_2412_14935.memLp_marinaEpoch`, `Papers.arxiv_2412_14935.memLp_marinaOuter`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory Optimization
 open scoped InnerProductSpace NNReal
 
-namespace Optimization.MarinaVI
+namespace Papers.arxiv_2412_14935
 
 /-! ### Finite-Sum Operator and Cocoercivity Properties -/
 
@@ -146,15 +155,16 @@ section FiniteSumDef
 variable {H : Type*} [AddCommMonoid H] [Module ℝ H] {n : ℕ}
 
 /-- Distributed finite-sum operator $F(z) = \frac{1}{n} \sum_{i=1}^n F_i(z)$ over $n$ clients. -/
+@[expose]
 noncomputable def finiteSumOp (F : Fin n → H → H) (z : H) : H :=
   (n : ℝ)⁻¹ • ∑ i : Fin n, F i z
 
-/-- Definitional unfolding of `Optimization.MarinaVI.finiteSumOp`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.finiteSumOp`. -/
 theorem finiteSumOp_def (F : Fin n → H → H) (z : H) :
     finiteSumOp F z = (n : ℝ)⁻¹ • ∑ i : Fin n, F i z :=
   rfl
 
-/-- Evaluation of `Optimization.MarinaVI.finiteSumOp`. -/
+/-- Evaluation of `Papers.arxiv_2412_14935.finiteSumOp`. -/
 @[simp, grind =]
 theorem finiteSumOp_apply (F : Fin n → H → H) (z : H) :
     finiteSumOp F z = (n : ℝ)⁻¹ • ∑ i : Fin n, F i z :=
@@ -164,7 +174,7 @@ end FiniteSumDef
 
 section FiniteSumGroup
 
-/-- Difference of two evaluations of `Optimization.MarinaVI.finiteSumOp`. -/
+/-- Difference of two evaluations of `Papers.arxiv_2412_14935.finiteSumOp`. -/
 theorem finiteSumOp_sub {H : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (u v : H) :
     finiteSumOp F u - finiteSumOp F v = (n : ℝ)⁻¹ • ∑ i : Fin n, (F i u - F i v) := by
@@ -306,12 +316,13 @@ variable {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
 /-- Single inner step of MARINA for cocoercive variational inequalities, updating state `(z, g)`
 with stepsize `γ`, client operators `F`, compressor `C`, and per-client randomness `ξ` to
 `(z - γ • g, g + n⁻¹ • ∑ i, C (ξ i) (F i (z - γ • g) - F i z))`. -/
+@[expose]
 noncomputable def marinaStep (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (ξ : Fin n → Ξ)
     (st : H × H) : H × H :=
   let zNext := st.1 - γ • st.2
   (zNext, st.2 + (n : ℝ)⁻¹ • ∑ i : Fin n, C (ξ i) (F i zNext - F i st.1))
 
-/-- Definitional unfolding of `Optimization.MarinaVI.marinaStep`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.marinaStep`. -/
 theorem marinaStep_def (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (ξ : Fin n → Ξ)
     (st : H × H) :
     marinaStep F C γ ξ st =
@@ -319,14 +330,14 @@ theorem marinaStep_def (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (
       (zNext, st.2 + (n : ℝ)⁻¹ • ∑ i : Fin n, C (ξ i) (F i zNext - F i st.1)) :=
   rfl
 
-/-- First coordinate (iterate update) of `Optimization.MarinaVI.marinaStep`. -/
+/-- First coordinate (iterate update) of `Papers.arxiv_2412_14935.marinaStep`. -/
 @[simp, grind =]
 theorem marinaStep_fst (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (ξ : Fin n → Ξ)
     (st : H × H) :
     (marinaStep F C γ ξ st).1 = st.1 - γ • st.2 :=
   rfl
 
-/-- Second coordinate (compressed estimator update) of `Optimization.MarinaVI.marinaStep`. -/
+/-- Second coordinate (compressed estimator update) of `Papers.arxiv_2412_14935.marinaStep`. -/
 @[simp, grind =]
 theorem marinaStep_snd (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (ξ : Fin n → Ξ)
     (st : H × H) :
@@ -336,12 +347,13 @@ theorem marinaStep_snd (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (
 
 /-- Inner epoch of MARINA starting from `z₀` with exact operator evaluation `g⁰ = F(z⁰)` and
 iterating `marinaStep` along the step-randomness sequence `ξ`. -/
+@[expose]
 noncomputable def marinaEpoch (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) : ℕ → H × H
   | 0 => (z₀, finiteSumOp F z₀)
   | k + 1 => marinaStep F C γ (ξ k) (marinaEpoch F C γ z₀ ξ k)
 
-/-- Stepwise definitional equation for `Optimization.MarinaVI.marinaEpoch`. -/
+/-- Stepwise definitional equation for `Papers.arxiv_2412_14935.marinaEpoch`. -/
 theorem marinaEpoch_def (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) :
     ∀ k : ℕ,
@@ -352,33 +364,33 @@ theorem marinaEpoch_def (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) 
   | 0 => rfl
   | _ + 1 => rfl
 
-/-- Initial state `(z₀, finiteSumOp F z₀)` of `Optimization.MarinaVI.marinaEpoch`. -/
+/-- Initial state `(z₀, finiteSumOp F z₀)` of `Papers.arxiv_2412_14935.marinaEpoch`. -/
 @[simp, grind =]
 theorem marinaEpoch_zero (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) :
     marinaEpoch F C γ z₀ ξ 0 = (z₀, finiteSumOp F z₀) :=
   rfl
 
-/-- Recursive inner step of `Optimization.MarinaVI.marinaEpoch`. -/
+/-- Recursive inner step of `Papers.arxiv_2412_14935.marinaEpoch`. -/
 @[simp, grind =]
 theorem marinaEpoch_succ (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) (k : ℕ) :
     marinaEpoch F C γ z₀ ξ (k + 1) = marinaStep F C γ (ξ k) (marinaEpoch F C γ z₀ ξ k) :=
   rfl
 
-/-- Initial iterate `z⁰ = z₀` of `Optimization.MarinaVI.marinaEpoch`. -/
+/-- Initial iterate `z⁰ = z₀` of `Papers.arxiv_2412_14935.marinaEpoch`. -/
 theorem marinaEpoch_fst_zero (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) :
     (marinaEpoch F C γ z₀ ξ 0).1 = z₀ :=
   rfl
 
-/-- Initial estimator `g⁰ = finiteSumOp F z₀` of `Optimization.MarinaVI.marinaEpoch`. -/
+/-- Initial estimator `g⁰ = finiteSumOp F z₀` of `Papers.arxiv_2412_14935.marinaEpoch`. -/
 theorem marinaEpoch_snd_zero (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) :
     (marinaEpoch F C γ z₀ ξ 0).2 = finiteSumOp F z₀ :=
   rfl
 
-/-- Iterate recurrence `z^{k+1} = z^k - γ • g^k` of `Optimization.MarinaVI.marinaEpoch`. -/
+/-- Iterate recurrence `z^{k+1} = z^k - γ • g^k` of `Papers.arxiv_2412_14935.marinaEpoch`. -/
 theorem marinaEpoch_fst_succ (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) (k : ℕ) :
     (marinaEpoch F C γ z₀ ξ (k + 1)).1 =
@@ -397,7 +409,8 @@ theorem marinaEpoch_snd_succ (F : Fin n → H → H) (C : Ξ → H → H) (γ : 
               (F i (marinaEpoch F C γ z₀ ξ (k + 1)).1 - F i (marinaEpoch F C γ z₀ ξ k).1) :=
   rfl
 
-/-- First inner iterate `z¹ = z₀ - γ • finiteSumOp F z₀` of `Optimization.MarinaVI.marinaEpoch`. -/
+/-- First inner iterate `z¹ = z₀ - γ • finiteSumOp F z₀` of
+`Papers.arxiv_2412_14935.marinaEpoch`. -/
 theorem marinaEpoch_fst_one (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H)
     (ξ : ℕ → Fin n → Ξ) :
     (marinaEpoch F C γ z₀ ξ 1).1 = z₀ - γ • finiteSumOp F z₀ :=
@@ -405,12 +418,13 @@ theorem marinaEpoch_fst_one (F : Fin n → H → H) (C : Ξ → H → H) (γ : �
 
 /-- Outer epoch sequence `z̃^s` of MARINA with epoch length `K`, initial point `zInit`, and
 per-epoch noise arrays `ω s`. -/
-noncomputable def marinaOuter (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ) (zInit : H)
-    (ω : ℕ → ℕ → Fin n → Ξ) : ℕ → H
+@[expose]
+noncomputable def marinaOuter (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ)
+    (zInit : H) (ω : ℕ → ℕ → Fin n → Ξ) : ℕ → H
   | 0 => zInit
   | s + 1 => (marinaEpoch F C γ (marinaOuter F C γ K zInit ω s) (ω s) K).1
 
-/-- Stepwise definitional equation for `Optimization.MarinaVI.marinaOuter`. -/
+/-- Stepwise definitional equation for `Papers.arxiv_2412_14935.marinaOuter`. -/
 theorem marinaOuter_def (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ) (zInit : H)
     (ω : ℕ → ℕ → Fin n → Ξ) :
     ∀ s : ℕ,
@@ -421,7 +435,7 @@ theorem marinaOuter_def (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) 
   | 0 => rfl
   | _ + 1 => rfl
 
-/-- Initial outer iterate `z̃⁰ = zInit` of `Optimization.MarinaVI.marinaOuter`. -/
+/-- Initial outer iterate `z̃⁰ = zInit` of `Papers.arxiv_2412_14935.marinaOuter`. -/
 @[simp, grind =]
 theorem marinaOuter_zero (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ) (zInit : H)
     (ω : ℕ → ℕ → Fin n → Ξ) :
@@ -429,7 +443,7 @@ theorem marinaOuter_zero (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ)
   rfl
 
 /-- Recursive outer epoch step `z̃^{s+1} = (marinaEpoch ... (z̃^s) (ω s) K).1` of
-`Optimization.MarinaVI.marinaOuter`. -/
+`Papers.arxiv_2412_14935.marinaOuter`. -/
 @[simp, grind =]
 theorem marinaOuter_succ (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ) (zInit : H)
     (ω : ℕ → ℕ → Fin n → Ξ) (s : ℕ) :
@@ -445,16 +459,17 @@ section ProductSpaces
 
 /-- Canonical infinite product probability measure for one inner epoch of MARINA over all
 step-client noise coordinates `ℕ × Fin n`. -/
-noncomputable def marinaEpochMeasure {Ξ : Type*} [MeasurableSpace Ξ] (μ : Measure Ξ) (n : ℕ) :
-    Measure ((ℕ × Fin n) → Ξ) :=
+@[expose]
+noncomputable def marinaEpochMeasure {Ξ : Type*} [MeasurableSpace Ξ] (μ : Measure Ξ)
+    (n : ℕ) : Measure ((ℕ × Fin n) → Ξ) :=
   Measure.infinitePi fun _ : ℕ × Fin n ↦ μ
 
-/-- Definitional unfolding of `Optimization.MarinaVI.marinaEpochMeasure`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.marinaEpochMeasure`. -/
 theorem marinaEpochMeasure_def {Ξ : Type*} [MeasurableSpace Ξ] (μ : Measure Ξ) (n : ℕ) :
     marinaEpochMeasure μ n = Measure.infinitePi fun _ : ℕ × Fin n ↦ μ :=
   rfl
 
-/-- `Optimization.MarinaVI.marinaEpochMeasure` is a probability measure whenever `μ` is. -/
+/-- `Papers.arxiv_2412_14935.marinaEpochMeasure` is a probability measure whenever `μ` is. -/
 instance instIsProbabilityMeasureMarinaEpochMeasure {Ξ : Type*} [MeasurableSpace Ξ]
     (μ : Measure Ξ) [IsProbabilityMeasure μ] (n : ℕ) :
     IsProbabilityMeasure (marinaEpochMeasure μ n) := by
@@ -463,16 +478,17 @@ instance instIsProbabilityMeasureMarinaEpochMeasure {Ξ : Type*} [MeasurableSpac
 
 /-- Canonical infinite product probability measure for the full outer-inner MARINA trajectory over
 all epoch-step-client noise coordinates `ℕ × ℕ × Fin n`. -/
+@[expose]
 noncomputable def marinaMeasure {Ξ : Type*} [MeasurableSpace Ξ] (μ : Measure Ξ) (n : ℕ) :
     Measure ((ℕ × ℕ × Fin n) → Ξ) :=
   Measure.infinitePi fun _ : ℕ × ℕ × Fin n ↦ μ
 
-/-- Definitional unfolding of `Optimization.MarinaVI.marinaMeasure`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.marinaMeasure`. -/
 theorem marinaMeasure_def {Ξ : Type*} [MeasurableSpace Ξ] (μ : Measure Ξ) (n : ℕ) :
     marinaMeasure μ n = Measure.infinitePi fun _ : ℕ × ℕ × Fin n ↦ μ :=
   rfl
 
-/-- `Optimization.MarinaVI.marinaMeasure` is a probability measure whenever `μ` is. -/
+/-- `Papers.arxiv_2412_14935.marinaMeasure` is a probability measure whenever `μ` is. -/
 instance instIsProbabilityMeasureMarinaMeasure {Ξ : Type*} [MeasurableSpace Ξ]
     (μ : Measure Ξ) [IsProbabilityMeasure μ] (n : ℕ) :
     IsProbabilityMeasure (marinaMeasure μ n) := by
@@ -485,21 +501,22 @@ section EpochSplitting
 
 /-- Prefix coordinate projection reading the first `k` inner steps `(Fin k × Fin n)` of an epoch
 noise sample. -/
+@[expose]
 def epochPrefixProj {Ξ : Type*} (k n : ℕ) (ξ : (ℕ × Fin n) → Ξ) : Fin k × Fin n → Ξ :=
   fun p ↦ ξ (p.1.1, p.2)
 
-/-- Definitional unfolding of `Optimization.MarinaVI.epochPrefixProj`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.epochPrefixProj`. -/
 theorem epochPrefixProj_def {Ξ : Type*} (k n : ℕ) (ξ : (ℕ × Fin n) → Ξ) :
     epochPrefixProj k n ξ = fun p ↦ ξ (p.1.1, p.2) :=
   rfl
 
-/-- Coordinate evaluation of `Optimization.MarinaVI.epochPrefixProj`. -/
+/-- Coordinate evaluation of `Papers.arxiv_2412_14935.epochPrefixProj`. -/
 @[simp, grind =]
 theorem epochPrefixProj_apply {Ξ : Type*} (k n : ℕ) (ξ : (ℕ × Fin n) → Ξ) (p : Fin k × Fin n) :
     epochPrefixProj k n ξ p = ξ (p.1.1, p.2) :=
   rfl
 
-/-- Measurability of `Optimization.MarinaVI.epochPrefixProj`. -/
+/-- Measurability of `Papers.arxiv_2412_14935.epochPrefixProj`. -/
 @[fun_prop]
 theorem measurable_epochPrefixProj {Ξ : Type*} [MeasurableSpace Ξ] (k n : ℕ) :
     Measurable (epochPrefixProj (Ξ := Ξ) k n) :=
@@ -507,21 +524,22 @@ theorem measurable_epochPrefixProj {Ξ : Type*} [MeasurableSpace Ξ] (k n : ℕ)
 
 /-- Step coordinate projection reading step `k`'s `Fin n` client noise values from an epoch noise
 sample. -/
+@[expose]
 def epochStepProj {Ξ : Type*} (k n : ℕ) (ξ : (ℕ × Fin n) → Ξ) : Fin n → Ξ :=
   fun i ↦ ξ (k, i)
 
-/-- Definitional unfolding of `Optimization.MarinaVI.epochStepProj`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.epochStepProj`. -/
 theorem epochStepProj_def {Ξ : Type*} (k n : ℕ) (ξ : (ℕ × Fin n) → Ξ) :
     epochStepProj k n ξ = fun i ↦ ξ (k, i) :=
   rfl
 
-/-- Coordinate evaluation of `Optimization.MarinaVI.epochStepProj`. -/
+/-- Coordinate evaluation of `Papers.arxiv_2412_14935.epochStepProj`. -/
 @[simp, grind =]
 theorem epochStepProj_apply {Ξ : Type*} (k n : ℕ) (ξ : (ℕ × Fin n) → Ξ) (i : Fin n) :
     epochStepProj k n ξ i = ξ (k, i) :=
   rfl
 
-/-- Measurability of `Optimization.MarinaVI.epochStepProj`. -/
+/-- Measurability of `Papers.arxiv_2412_14935.epochStepProj`. -/
 @[fun_prop]
 theorem measurable_epochStepProj {Ξ : Type*} [MeasurableSpace Ξ] (k n : ℕ) :
     Measurable (epochStepProj (Ξ := Ξ) k n) :=
@@ -529,24 +547,25 @@ theorem measurable_epochStepProj {Ξ : Type*} [MeasurableSpace Ξ] (k n : ℕ) :
 
 /-- Splitting map separating an initial state `Ω₀` and an epoch noise sample into the prefix pair
 `(ω₀, epochPrefixProj k n ξ)` and the `k`-th step noise `epochStepProj k n ξ`. -/
+@[expose]
 def epochStepSplit (Ω₀ : Type*) {Ξ : Type*} (k n : ℕ)
     (p : Ω₀ × ((ℕ × Fin n) → Ξ)) : (Ω₀ × (Fin k × Fin n → Ξ)) × (Fin n → Ξ) :=
   ((p.1, epochPrefixProj k n p.2), epochStepProj k n p.2)
 
-/-- Definitional unfolding of `Optimization.MarinaVI.epochStepSplit`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.epochStepSplit`. -/
 theorem epochStepSplit_def (Ω₀ : Type*) {Ξ : Type*} (k n : ℕ)
     (p : Ω₀ × ((ℕ × Fin n) → Ξ)) :
     epochStepSplit Ω₀ k n p = ((p.1, epochPrefixProj k n p.2), epochStepProj k n p.2) :=
   rfl
 
-/-- Evaluation of `Optimization.MarinaVI.epochStepSplit`. -/
+/-- Evaluation of `Papers.arxiv_2412_14935.epochStepSplit`. -/
 @[simp, grind =]
 theorem epochStepSplit_apply (Ω₀ : Type*) {Ξ : Type*} (k n : ℕ) (ω₀ : Ω₀)
     (ξ : (ℕ × Fin n) → Ξ) :
     epochStepSplit Ω₀ k n (ω₀, ξ) = ((ω₀, epochPrefixProj k n ξ), epochStepProj k n ξ) :=
   rfl
 
-/-- Measurability of `Optimization.MarinaVI.epochStepSplit`. -/
+/-- Measurability of `Papers.arxiv_2412_14935.epochStepSplit`. -/
 @[fun_prop]
 theorem measurable_epochStepSplit (Ω₀ : Type*) {Ξ : Type*} [MeasurableSpace Ω₀]
     [MeasurableSpace Ξ] (k n : ℕ) :
@@ -556,6 +575,7 @@ theorem measurable_epochStepSplit (Ω₀ : Type*) {Ξ : Type*} [MeasurableSpace 
 
 /-- Prefix-indexed inner MARINA recursion taking only the first `k` steps `Fin k × Fin n → Ξ`,
 avoiding any `Nonempty Ξ` dummy-extension choice. -/
+@[expose]
 noncomputable def marinaEpochPrefix {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H) :
     ∀ k : ℕ, (Fin k × Fin n → Ξ) → H × H
@@ -564,7 +584,7 @@ noncomputable def marinaEpochPrefix {H Ξ : Type*} [AddCommGroup H] [Module ℝ 
       marinaStep F C γ (fun i ↦ η (Fin.last k, i))
         (marinaEpochPrefix F C γ z₀ k fun p ↦ η (p.1.castSucc, p.2))
 
-/-- Stepwise definitional equation for `Optimization.MarinaVI.marinaEpochPrefix`. -/
+/-- Stepwise definitional equation for `Papers.arxiv_2412_14935.marinaEpochPrefix`. -/
 theorem marinaEpochPrefix_def {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H) :
     ∀ k : ℕ,
@@ -577,14 +597,14 @@ theorem marinaEpochPrefix_def {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n 
   | 0 => rfl
   | _ + 1 => rfl
 
-/-- Initial state `(z₀, finiteSumOp F z₀)` of `Optimization.MarinaVI.marinaEpochPrefix`. -/
+/-- Initial state `(z₀, finiteSumOp F z₀)` of `Papers.arxiv_2412_14935.marinaEpochPrefix`. -/
 @[simp, grind =]
 theorem marinaEpochPrefix_zero {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H) (η : Fin 0 × Fin n → Ξ) :
     marinaEpochPrefix F C γ z₀ 0 η = (z₀, finiteSumOp F z₀) :=
   rfl
 
-/-- Recursive step of `Optimization.MarinaVI.marinaEpochPrefix`. -/
+/-- Recursive step of `Papers.arxiv_2412_14935.marinaEpochPrefix`. -/
 @[simp, grind =]
 theorem marinaEpochPrefix_succ {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H) (k : ℕ)
@@ -594,8 +614,8 @@ theorem marinaEpochPrefix_succ {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n
         (marinaEpochPrefix F C γ z₀ k fun p ↦ η (p.1.castSucc, p.2)) :=
   rfl
 
-/-- Agreement between `Optimization.MarinaVI.marinaEpoch` and
-`Optimization.MarinaVI.marinaEpochPrefix` evaluated on `epochPrefixProj k n ξ`. -/
+/-- Agreement between `Papers.arxiv_2412_14935.marinaEpoch` and
+`Papers.arxiv_2412_14935.marinaEpochPrefix` evaluated on `epochPrefixProj k n ξ`. -/
 theorem marinaEpoch_eq_marinaEpochPrefix {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (z₀ : H) (ξ : (ℕ × Fin n) → Ξ) :
     ∀ k : ℕ,
@@ -666,23 +686,24 @@ section OuterSplitting
 
 /-- Prefix coordinate projection reading the first `s` outer epochs `(Fin s × ℕ × Fin n)` of a
 full MARINA noise sample. -/
+@[expose]
 def outerPrefixProj {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) :
     Fin s × ℕ × Fin n → Ξ :=
   fun p ↦ ω (p.1.1, p.2.1, p.2.2)
 
-/-- Definitional unfolding of `Optimization.MarinaVI.outerPrefixProj`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.outerPrefixProj`. -/
 theorem outerPrefixProj_def {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) :
     outerPrefixProj s n ω = fun p ↦ ω (p.1.1, p.2.1, p.2.2) :=
   rfl
 
-/-- Coordinate evaluation of `Optimization.MarinaVI.outerPrefixProj`. -/
+/-- Coordinate evaluation of `Papers.arxiv_2412_14935.outerPrefixProj`. -/
 @[simp, grind =]
 theorem outerPrefixProj_apply {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ)
     (p : Fin s × ℕ × Fin n) :
     outerPrefixProj s n ω p = ω (p.1.1, p.2.1, p.2.2) :=
   rfl
 
-/-- Measurability of `Optimization.MarinaVI.outerPrefixProj`. -/
+/-- Measurability of `Papers.arxiv_2412_14935.outerPrefixProj`. -/
 @[fun_prop]
 theorem measurable_outerPrefixProj {Ξ : Type*} [MeasurableSpace Ξ] (s n : ℕ) :
     Measurable (outerPrefixProj (Ξ := Ξ) s n) :=
@@ -690,21 +711,22 @@ theorem measurable_outerPrefixProj {Ξ : Type*} [MeasurableSpace Ξ] (s n : ℕ)
 
 /-- Epoch coordinate projection reading the `s`-th inner epoch `(ℕ × Fin n) → Ξ` from a full
 MARINA noise sample. -/
+@[expose]
 def outerEpochProj {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) : (ℕ × Fin n) → Ξ :=
   fun p ↦ ω (s, p.1, p.2)
 
-/-- Definitional unfolding of `Optimization.MarinaVI.outerEpochProj`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.outerEpochProj`. -/
 theorem outerEpochProj_def {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) :
     outerEpochProj s n ω = fun p ↦ ω (s, p.1, p.2) :=
   rfl
 
-/-- Coordinate evaluation of `Optimization.MarinaVI.outerEpochProj`. -/
+/-- Coordinate evaluation of `Papers.arxiv_2412_14935.outerEpochProj`. -/
 @[simp, grind =]
 theorem outerEpochProj_apply {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) (p : ℕ × Fin n) :
     outerEpochProj s n ω p = ω (s, p.1, p.2) :=
   rfl
 
-/-- Measurability of `Optimization.MarinaVI.outerEpochProj`. -/
+/-- Measurability of `Papers.arxiv_2412_14935.outerEpochProj`. -/
 @[fun_prop]
 theorem measurable_outerEpochProj {Ξ : Type*} [MeasurableSpace Ξ] (s n : ℕ) :
     Measurable (outerEpochProj (Ξ := Ξ) s n) :=
@@ -712,22 +734,23 @@ theorem measurable_outerEpochProj {Ξ : Type*} [MeasurableSpace Ξ] (s n : ℕ) 
 
 /-- Splitting map separating a full MARINA noise sample into the prefix over the first `s` epochs
 `outerPrefixProj s n ω` and the `s`-th epoch noise `outerEpochProj s n ω`. -/
+@[expose]
 def outerEpochSplit {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) :
     (Fin s × ℕ × Fin n → Ξ) × ((ℕ × Fin n) → Ξ) :=
   (outerPrefixProj s n ω, outerEpochProj s n ω)
 
-/-- Definitional unfolding of `Optimization.MarinaVI.outerEpochSplit`. -/
+/-- Definitional unfolding of `Papers.arxiv_2412_14935.outerEpochSplit`. -/
 theorem outerEpochSplit_def {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) :
     outerEpochSplit s n ω = (outerPrefixProj s n ω, outerEpochProj s n ω) :=
   rfl
 
-/-- Evaluation of `Optimization.MarinaVI.outerEpochSplit`. -/
+/-- Evaluation of `Papers.arxiv_2412_14935.outerEpochSplit`. -/
 @[simp, grind =]
 theorem outerEpochSplit_apply {Ξ : Type*} (s n : ℕ) (ω : (ℕ × ℕ × Fin n) → Ξ) :
     outerEpochSplit s n ω = (outerPrefixProj s n ω, outerEpochProj s n ω) :=
   rfl
 
-/-- Measurability of `Optimization.MarinaVI.outerEpochSplit`. -/
+/-- Measurability of `Papers.arxiv_2412_14935.outerEpochSplit`. -/
 @[fun_prop]
 theorem measurable_outerEpochSplit {Ξ : Type*} [MeasurableSpace Ξ] (s n : ℕ) :
     Measurable (outerEpochSplit (Ξ := Ξ) s n) :=
@@ -735,6 +758,7 @@ theorem measurable_outerEpochSplit {Ξ : Type*} [MeasurableSpace Ξ] (s n : ℕ)
 
 /-- Prefix-indexed outer MARINA recursion taking only the first `s` epochs
 `Fin s × ℕ × Fin n → Ξ`. -/
+@[expose]
 noncomputable def marinaOuterPrefix {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ) (zInit : H) :
     ∀ s : ℕ, (Fin s × ℕ × Fin n → Ξ) → H
@@ -743,7 +767,7 @@ noncomputable def marinaOuterPrefix {H Ξ : Type*} [AddCommGroup H] [Module ℝ 
       (marinaEpoch F C γ (marinaOuterPrefix F C γ K zInit s fun p ↦ η (p.1.castSucc, p.2))
         (fun k i ↦ η (Fin.last s, k, i)) K).1
 
-/-- Stepwise definitional equation for `Optimization.MarinaVI.marinaOuterPrefix`. -/
+/-- Stepwise definitional equation for `Papers.arxiv_2412_14935.marinaOuterPrefix`. -/
 theorem marinaOuterPrefix_def {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ) (zInit : H) :
     ∀ s : ℕ,
@@ -757,7 +781,7 @@ theorem marinaOuterPrefix_def {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n 
   | 0 => rfl
   | _ + 1 => rfl
 
-/-- Initial outer value `zInit` of `Optimization.MarinaVI.marinaOuterPrefix`. -/
+/-- Initial outer value `zInit` of `Papers.arxiv_2412_14935.marinaOuterPrefix`. -/
 @[simp, grind =]
 theorem marinaOuterPrefix_zero {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ) (zInit : H)
@@ -765,7 +789,7 @@ theorem marinaOuterPrefix_zero {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n
     marinaOuterPrefix F C γ K zInit 0 η = zInit :=
   rfl
 
-/-- Recursive outer step of `Optimization.MarinaVI.marinaOuterPrefix`. -/
+/-- Recursive outer step of `Papers.arxiv_2412_14935.marinaOuterPrefix`. -/
 @[simp, grind =]
 theorem marinaOuterPrefix_succ {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ) (zInit : H) (s : ℕ)
@@ -775,8 +799,8 @@ theorem marinaOuterPrefix_succ {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n
         (fun k i ↦ η (Fin.last s, k, i)) K).1 :=
   rfl
 
-/-- Agreement between `Optimization.MarinaVI.marinaOuter` and
-`Optimization.MarinaVI.marinaOuterPrefix` evaluated on `outerPrefixProj s n ω`. -/
+/-- Agreement between `Papers.arxiv_2412_14935.marinaOuter` and
+`Papers.arxiv_2412_14935.marinaOuterPrefix` evaluated on `outerPrefixProj s n ω`. -/
 theorem marinaOuter_eq_marinaOuterPrefix {H Ξ : Type*} [AddCommGroup H] [Module ℝ H] {n : ℕ}
     (F : Fin n → H → H) (C : Ξ → H → H) (γ : ℝ) (K : ℕ) (zInit : H)
     (ω : (ℕ × ℕ × Fin n) → Ξ) :
@@ -1186,4 +1210,4 @@ end OuterMemLp
 
 end MemLpPropagation
 
-end Optimization.MarinaVI
+end Papers.arxiv_2412_14935

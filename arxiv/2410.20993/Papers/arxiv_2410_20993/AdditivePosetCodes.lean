@@ -91,18 +91,17 @@ and 7 of Mahir Bilen Can, *"MDS Stabilizer Poset Codes"* (`arXiv:2410.20993v1`).
   * Section 2.1 (lines 294–334): Singleton bound (`singleton_bound_classical`) and Reed–Solomon
     evaluation code over `Fˣ` (`reedSolomonUnitsCode`, `finrank_reedSolomonUnitsCode`,
     `hammingMinDist_reedSolomonUnitsCode`, `isMDS_reedSolomonUnitsCode`).
-  * Section 2.3 (lines 452–612): Figure 1, antichain Hamming
-    reduction, Lemma , Remark , and Lemma
-    .
-  * Section 3 (lines 663–844): unnumbered symplectic weight subadditivity lemma, Lemma
-    , Theorem , Definition ,
-    Remark  (part 1), and Lemma .
-  * Section 7 (lines 1117–1151): Proposition  (parts 1 and 2) and
-    Corollary .
+  * Section 2.3 (lines 452–612): Figure 1 (Example 2.6), antichain Hamming
+    reduction (Example 2.8), Lemma 2.1, Definition 2.10, Remark 2.11, Definition 2.12, and
+    Lemma 2.2.
+  * Section 3 (lines 663–844): symplectic weight subadditivity (Lemma 3.1), Lemma 3.2,
+    Theorem 3.3, Definition 3.3, Remark 3.4 (part 1), and Lemma 3.4.
+  * Section 7 (lines 1117–1151): Proposition 7.2 (parts 1 and 2) and
+    Corollary 7.1.
 
 ## Formalization Notes
 
-* In Section 2.1 (Example, lines 328–334), the Reed–Solomon code `RS_k` evaluated on the
+* In Section 2.1 (Example 2.2, lines 324–334), the Reed–Solomon code `RS_k` evaluated on the
   `q - 1` nonzero elements `F_qˣ` has block length `n = q - 1` and dimension `k` (for
   `0 ≤ k ≤ q - 1`): for `1 ≤ k ≤ q - 1`, its true minimum Hamming distance is
   `(q - 1) - k + 1 = q - k` rather than `q - k + 1`, and at `k = 0` it equals `⊥` and is not MDS
@@ -137,7 +136,7 @@ theorem singleton_bound_classical {ι F : Type*} [Fintype ι] [Field F] [Finite 
     exact Nat.one_le_pow _ _ Fintype.card_pos
 
 /-- Evaluation locus `Fˣ → F` embedding the multiplicative group `Fˣ` into `F`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def reedSolomonUnitsEval (F : Type*) [Field F] : Fˣ → F := fun u ↦ (u : F)
 
 /-- Definitional equation for `reedSolomonUnitsEval`. -/
@@ -154,7 +153,7 @@ theorem reedSolomonUnitsEval_injective (F : Type*) [Field F] :
     Function.Injective (reedSolomonUnitsEval F) := Units.val_injective
 
 /-- The Reed–Solomon evaluation code of order `k` over the multiplicative group `Fˣ`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def reedSolomonUnitsCode (F : Type*) [Field F] (k : ℕ) :
     TauCeti.LinearCode F Fˣ :=
   TauCeti.reedSolomonCode (reedSolomonUnitsEval F) k
@@ -231,7 +230,7 @@ section PosetMetrics
 
 /-- Divisor labels `![1, 2, 3, 4, 6, 8, 12, 24]` defining a divisibility partial order on `Fin 8`.
 -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def figure1DivisorValue : Fin 8 → ℕ := ![1, 2, 3, 4, 6, 8, 12, 24]
 
 /-- Definitional equation for `figure1DivisorValue`. -/
@@ -239,7 +238,7 @@ theorem figure1DivisorValue_def :
     figure1DivisorValue = ![1, 2, 3, 4, 6, 8, 12, 24] := rfl
 
 /-- The divisibility partial order on `Fin 8` induced by `figure1DivisorValue`. -/
-@[expose, instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def figure1Poset : PartialOrder (Fin 8) where
   le i j := figure1DivisorValue i ∣ figure1DivisorValue j
   lt i j := figure1DivisorValue i ∣ figure1DivisorValue j ∧
@@ -257,7 +256,7 @@ theorem figure1Poset_le_iff (i j : Fin 8) :
 
 /-- Word `![0, 0, 0, 0, 1, 1, 0, 0]` on `Fin 8` over `F` supported on indices `{4, 5}`
 (corresponding to `{5, 6}` in 1-based indexing). -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def figure1WitnessWord (F : Type*) [Zero F] [One F] : Fin 8 → F := ![0, 0, 0, 0, 1, 1, 0, 0]
 
 /-- Definitional equation for `figure1WitnessWord`. -/
@@ -316,7 +315,7 @@ theorem hyun_kim_singleton_bound {ι F : Type*} (P : PartialOrder ι) [Fintype �
 
 /-- The `q`-dimension `Real.logb (Nat.card F) (Nat.card C)` of a code `C : Set α` over a
 finite field `F`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 noncomputable def qDim (F : Type*) {α : Type*} (C : Set α) : ℝ :=
   Real.logb (Nat.card F) (Nat.card C)
 
@@ -360,7 +359,7 @@ theorem qDim_isMDSPosetCode_eq_of_nontrivial {ι F : Type*} (P : PartialOrder ι
   omega
 
 /-- Explicit 3-word nonlinear code `{![1, 0], ![0, 1], ![2, 2]}` in `Fin 2 → ZMod 3`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def nonlinearMDSWitnessCode : Set (Fin 2 → ZMod 3) := {![1, 0], ![0, 1], ![2, 2]}
 
 /-- Definitional equation for `nonlinearMDSWitnessCode`. -/
@@ -543,6 +542,7 @@ theorem additive_mds_posetCode_iff_nat {ι F : Type*}
 /-- An additive code `D : AddSubgroup (J → E)` over a quadratic extension `E / F` is
 `P`-pure with respect to the trace-alternating form if
 `PosetCode.posetMinDist P D ≤ PosetCode.posetMinDist P (traceAlternatingDual p F E hEF hγ D)`. -/
+@[nolint defsWithUnderscore]
 def IsTraceAlternatingPosetPure (p : ℕ) [Fact p.Prime] (F E : Type*)
     [Field F] [Fintype F] [Algebra (ZMod p) F] [Field E] [Finite E] [Algebra F E]
     (hEF : Module.finrank F E = 2) {γ : E} (hγ : γ ∉ Set.range (algebraMap F E))
@@ -565,6 +565,7 @@ theorem isTraceAlternatingPosetPure_def (p : ℕ) [Fact p.Prime] (F E : Type*)
 respect to the trace-symplectic form if
 `QuantumInformation.symplecticPosetMinDist P C ≤
   QuantumInformation.symplecticPosetMinDist P (C.symplecticDual p)`. -/
+@[nolint defsWithUnderscore]
 def IsSymplecticPosetPure (p : ℕ) [Fact p.Prime] {F J : Type*}
     [Field F] [Algebra (ZMod p) F] [Fintype J] (P : PartialOrder J)
     (C : AddSubgroup ((J → F) × (J → F))) : Prop :=

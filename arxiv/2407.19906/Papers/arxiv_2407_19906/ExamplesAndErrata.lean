@@ -33,7 +33,8 @@ verifying the source discrepancies documented in `README.md#formalization-notes`
    and are fixed points of the twirling operator (`rxGateCLM8`,
    `rxGate_isEquivariant_qubitHorizFlip`, `twirlingOp_rxGate_eq_self`).
 3. Concrete counterexamples on genuine Euclidean carriers satisfying all standing paper
-   assumptions (`counterexample_defnPWp_not_central`, `counterexample_firstcoordinate_B_formula`,
+   assumptions (`counterexample_defnPWp_not_central`, `counterexample_mapProj_not_linear`,
+   `counterexample_firstcoordinate_B_formula`, `counterexample_firstcoordinate_B_formula_pos_disc`,
    `counterexample_firstcoordinate_negInfty_outside`).
 
 ## Main declarations
@@ -49,23 +50,28 @@ verifying the source discrepancies documented in `README.md#formalization-notes`
   unitary representation on $8$ qubits and equivariance of $R_X(\theta)$ gates on the first four
   qubits.
 - `Papers.arxiv_2407_19906.counterexample_defnPWp_not_central`,
+  `Papers.arxiv_2407_19906.counterexample_mapProj_not_linear`,
   `Papers.arxiv_2407_19906.counterexample_firstcoordinate_B_formula`,
+  `Papers.arxiv_2407_19906.counterexample_firstcoordinate_B_formula_pos_disc`,
   `Papers.arxiv_2407_19906.counterexample_firstcoordinate_negInfty_outside`: concrete witnesses
   for the compiled source discrepancies recorded in `README.md#formalization-notes`.
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.19906v1`):
-  - Section 3 & `\label{sectionExperiments}` (Section 6.1): `gnomonicParam`,
+  - Section 3 & Section 6.1 (`main.tex:523-525`): `gnomonicParam`,
     `stereographicParam`, `twilightParam`, `orthographicParam`, `reverseGnomonic`,
     `reverseStereographic`, `reverseTwilight`, `reverseOrthographic`.
-  - Section 6.3 (`Equivariant Model`): `qubitHorizFlipCLM`, `qubitHorizFlipRep`, `rxGateCLM8`,
-    `rxGate_isEquivariant_qubitHorizFlip`, `twirlingOp_rxGate_eq_self`.
+  - Section 6.3 (`Equivariant Model`, `main.tex:579-605`): `qubitHorizFlipCLM`,
+    `qubitHorizFlipRep`, `rxGateCLM8`, `rxGate_isEquivariant_qubitHorizFlip`,
+    `twirlingOp_rxGate_eq_self`.
   - `README.md#formalization-notes`: `counterexample_defnPWp_not_central`,
-    `counterexample_firstcoordinate_B_formula`, `counterexample_firstcoordinate_negInfty_outside`.
+    `counterexample_mapProj_not_linear`, `counterexample_firstcoordinate_B_formula`,
+    `counterexample_firstcoordinate_B_formula_pos_disc`,
+    `counterexample_firstcoordinate_negInfty_outside`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_19906
 
@@ -74,7 +80,7 @@ open scoped InnerProductSpace
 section NamedCartographicEmbeddings
 
 /-- Gnomonic projection parameter $\alpha = 0$. -/
-def gnomonicParam : WithBot ℝ :=
+@[expose] def gnomonicParam : WithBot ℝ :=
   ((0 : ℝ) : WithBot ℝ)
 
 /-- Proof that `gnomonicParam < (1 : ℝ)`. -/
@@ -82,7 +88,7 @@ lemma gnomonicParam_lt_one : gnomonicParam < (1 : ℝ) :=
   WithBot.coe_lt_coe.mpr zero_lt_one
 
 /-- Stereographic projection parameter $\alpha = -1$. -/
-def stereographicParam : WithBot ℝ :=
+@[expose] def stereographicParam : WithBot ℝ :=
   ((-1 : ℝ) : WithBot ℝ)
 
 /-- Proof that `stereographicParam < (1 : ℝ)`. -/
@@ -90,7 +96,7 @@ lemma stereographicParam_lt_one : stereographicParam < (1 : ℝ) :=
   WithBot.coe_lt_coe.mpr (by norm_num)
 
 /-- Twilight projection parameter $\alpha = -1 - \frac{\sqrt{2}}{2}$. -/
-noncomputable def twilightParam : WithBot ℝ :=
+@[expose] noncomputable def twilightParam : WithBot ℝ :=
   ((-1 - Real.sqrt 2 / 2 : ℝ) : WithBot ℝ)
 
 /-- Proof that `-1 - Real.sqrt 2 / 2 < -1`. -/
@@ -103,7 +109,7 @@ lemma twilightParam_lt_one : twilightParam < (1 : ℝ) :=
   WithBot.coe_lt_coe.mpr (by linarith [twilight_real_lt_neg_one])
 
 /-- Orthographic projection parameter $\alpha = -\infty$. -/
-def orthographicParam : WithBot ℝ :=
+@[expose] def orthographicParam : WithBot ℝ :=
   ⊥
 
 /-- Proof that `orthographicParam < (1 : ℝ)`. -/
@@ -111,24 +117,24 @@ lemma orthographicParam_lt_one : orthographicParam < (1 : ℝ) :=
   WithBot.bot_lt_coe 1
 
 /-- Reverse gnomonic embedding $E_0 : \mathbb{R}^n \to \mathbb{R}^{n+1}$ (Section 6.1). -/
-noncomputable def reverseGnomonic {n : ℕ} :
+@[expose] noncomputable def reverseGnomonic {n : ℕ} :
     EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin (n + 1)) :=
   reverseMapProj gnomonicParam gnomonicParam_lt_one
 
 /-- Reverse stereographic embedding $E_{-1} : \mathbb{R}^n \to \mathbb{R}^{n+1}$ (Section 6.1). -/
-noncomputable def reverseStereographic {n : ℕ} :
+@[expose] noncomputable def reverseStereographic {n : ℕ} :
     EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin (n + 1)) :=
   reverseMapProj stereographicParam stereographicParam_lt_one
 
 /-- Reverse twilight embedding $E_{-1 - \sqrt{2}/2} : \mathbb{R}^n \to \mathbb{R}^{n+1}$
 (Section 6.1). -/
-noncomputable def reverseTwilight {n : ℕ} :
+@[expose] noncomputable def reverseTwilight {n : ℕ} :
     EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin (n + 1)) :=
   reverseMapProj twilightParam twilightParam_lt_one
 
 /-- Reverse orthographic embedding $E_{-\infty} : \mathbb{R}^n \to \mathbb{R}^{n+1}$
 (Section 6.1). -/
-noncomputable def reverseOrthographic {n : ℕ} :
+@[expose] noncomputable def reverseOrthographic {n : ℕ} :
     EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin (n + 1)) :=
   reverseMapProj orthographicParam orthographicParam_lt_one
 
@@ -182,7 +188,7 @@ section QubitHorizontalFlipSymmetry
 
 /-- Horizontal pixel-flip permutation on $8$-qubit computational basis strings
 `Fin 8 → Bool` flipping the first four qubits $0, 1, 2, 3$ (Section 6.3). -/
-def horizFlipBits (b : Fin 8 → Bool) : Fin 8 → Bool :=
+@[expose] def horizFlipBits (b : Fin 8 → Bool) : Fin 8 → Bool :=
   QuantumInformation.bitFlip 0
     (QuantumInformation.bitFlip 1
       (QuantumInformation.bitFlip 2
@@ -203,7 +209,7 @@ lemma horizFlipBits_bitFlip_comm (j : Fin 8) (b : Fin 8 → Bool) :
 
 /-- The $8$-qubit horizontal-flip operator $X_0 X_1 X_2 X_3$ as a bounded linear operator on
 `QuantumInformation.QubitSpace 8`. -/
-noncomputable def qubitHorizFlipCLM :
+@[expose] noncomputable def qubitHorizFlipCLM :
     QuantumInformation.QubitSpace 8 →L[ℂ] QuantumInformation.QubitSpace 8 :=
   LinearMap.mkContinuous
     { toFun := fun ψ ↦ WithLp.toLp 2 (fun b ↦ ψ.ofLp (horizFlipBits b))
@@ -247,7 +253,7 @@ private lemma zmod2_eq_zero_or_one : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by
 /-- The $\mathbb{Z}_2$ unitary representation $\phi : \mathrm{Multiplicative}\;(\mathrm{ZMod}\;2)
 \to \mathcal{U}(\mathcal{H}_8)$ sending $0 \mapsto I$ and $1 \mapsto X_0 X_1 X_2 X_3$
 (Section 6.3). -/
-noncomputable def qubitHorizFlipRep :
+@[expose] noncomputable def qubitHorizFlipRep :
     Multiplicative (ZMod 2) →*
       unitary (QuantumInformation.QubitSpace 8 →L[ℂ] QuantumInformation.QubitSpace 8) where
   toFun g :=
@@ -293,7 +299,7 @@ lemma qubitHorizFlipRep_ofAdd_one :
   rfl
 
 /-- Single-qubit Pauli-$X_j$ bounded operator on `QuantumInformation.QubitSpace 8`. -/
-noncomputable def pauliXCLM8 (j : Fin 8) :
+@[expose] noncomputable def pauliXCLM8 (j : Fin 8) :
     QuantumInformation.QubitSpace 8 →L[ℂ] QuantumInformation.QubitSpace 8 :=
   LinearMap.mkContinuous
     (QuantumInformation.pauliXOp j)
@@ -314,7 +320,7 @@ lemma pauliXCLM8_apply (j : Fin 8) (ψ : QuantumInformation.QubitSpace 8) (b : F
 
 /-- Single-qubit $R_X(\theta) = \cos(\theta/2) I - i \sin(\theta/2) X_j$ gate on qubit $j$
 (Section 6.3, Figure `fig:equiv_ansatz`). -/
-noncomputable def rxGateCLM8 (j : Fin 8) (θ : ℝ) :
+@[expose] noncomputable def rxGateCLM8 (j : Fin 8) (θ : ℝ) :
     QuantumInformation.QubitSpace 8 →L[ℂ] QuantumInformation.QubitSpace 8 :=
   (Complex.cos (θ / 2) : ℂ) • ContinuousLinearMap.id ℂ _ -
     (Complex.I * Complex.sin (θ / 2)) • pauliXCLM8 j
@@ -391,12 +397,39 @@ theorem counterexample_defnPWp_not_central :
     have hpos : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
     linarith
 
-/-- Counterexample 2 (`README.md#formalization-notes` §2): for $n = 1$,
+/-- Counterexample 1b (`README.md#formalization-notes` §1): for every finite
+$\alpha = (r : \mathbb{R}) < 1$, `mapProj (r : WithBot ℝ)` fails scalar homogeneity at
+$x = (1, 1) \in \mathbb{R}^2$ and hence is not in $\mathscr{B}(\mathbb{R}^2; \mathbb{R}^1)$. -/
+theorem counterexample_mapProj_not_linear (r : ℝ)
+    (hr : ((r : ℝ) : WithBot ℝ) < (1 : ℝ)) :
+    let x : EuclideanSpace ℝ (Fin 2) := snocVec (WithLp.toLp 2 ![1]) 1
+    mapProj (r : WithBot ℝ) hr ((2 : ℝ) • x) ≠
+      (2 : ℝ) • mapProj (r : WithBot ℝ) hr x := by
+  dsimp only
+  have hr1 : r < 1 := WithBot.coe_lt_coe.mp hr
+  have h1r : 1 - r ≠ 0 := sub_ne_zero.mpr (ne_of_gt hr1)
+  have h2r : 2 - r ≠ 0 := by linarith
+  have hinit : initCoords ((2 : ℝ) • snocVec (WithLp.toLp 2 ![1]) 1) 0 = 2 := by
+    rw [initCoords_def, PiLp.smul_apply, smul_eq_mul, ← initCoords_apply, initCoords_snocVec]
+    simp
+  have hlast : lastCoord ((2 : ℝ) • snocVec (WithLp.toLp 2 ![1]) 1) = 2 := by
+    rw [lastCoord_def, PiLp.smul_apply, smul_eq_mul, ← lastCoord_def, lastCoord_snocVec]
+    norm_num
+  intro h_eq
+  have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v 0) h_eq
+  rw [mapProj_coe, mapProj_coe] at h0
+  simp only [PiLp.smul_apply, smul_eq_mul, hinit, hlast, initCoords_snocVec, lastCoord_snocVec,
+    Matrix.cons_val_zero] at h0
+  rw [div_self h1r, mul_one, mul_one] at h0
+  have hdiv : (1 - r) / (2 - r) = 1 := by linarith
+  rw [div_eq_one_iff_eq h2r] at hdiv
+  linarith
+
+/-- Counterexample 2a (`README.md#formalization-notes` §2): for $n = 1$,
 $\alpha = -1 \in (-\infty, 1)$, and
 $x = (3) \in \mathbb{R}^1$ ($s = \|x\| = 3$), the quadratic coefficient $B_{\mathrm{paper}} =
--2\alpha s = 6$ printed in Lemma 4.2 yields $B_{\mathrm{paper}}^2 -
-4AC = -224 < 0$ and $\frac{-B_{\mathrm{paper}} + \sqrt{B_{\mathrm{paper}}^2 - 4AC}}{2A} =
--\frac{3}{13}$, whereas the true value is $E_{-1}(x)_1 = -\frac{5}{13}$. -/
+-2\alpha s = 6$ printed in Lemma 4.2 yields negative discriminant $B_{\mathrm{paper}}^2 -
+4AC = -224 < 0$ (no real root), whereas the true value is $E_{-1}(x)_1 = -\frac{5}{13}$. -/
 theorem counterexample_firstcoordinate_B_formula :
     let x : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![3]
     let r : ℝ := -1
@@ -405,9 +438,8 @@ theorem counterexample_firstcoordinate_B_formula :
     let B_paper : ℝ := -2 * r * s
     let C : ℝ := s ^ 2 * r ^ 2 - (1 - r) ^ 2
     lastCoord (reverseMapProj stereographicParam stereographicParam_lt_one x) = -5 / 13 ∧
-      (-B_paper + Real.sqrt (B_paper ^ 2 - 4 * A * C)) / (2 * A) = -3 / 13 ∧
-      lastCoord (reverseMapProj stereographicParam stereographicParam_lt_one x) ≠
-        (-B_paper + Real.sqrt (B_paper ^ 2 - 4 * A * C)) / (2 * A) := by
+      B_paper ^ 2 - 4 * A * C = -224 ∧
+      B_paper ^ 2 - 4 * A * C < 0 := by
   dsimp only
   have hs : ‖(WithLp.toLp 2 ![3] : EuclideanSpace ℝ (Fin 1))‖ = 3 := by
     rw [EuclideanSpace.norm_eq]
@@ -432,20 +464,75 @@ theorem counterexample_firstcoordinate_B_formula :
       norm_num at h
       linarith
     · exact absurd hxR hmem
-  have hpaper : (-(-2 * -1 * ‖(WithLp.toLp 2 ![3] : EuclideanSpace ℝ (Fin 1))‖) +
-      Real.sqrt ((-2 * -1 * ‖(WithLp.toLp 2 ![3] : EuclideanSpace ℝ (Fin 1))‖) ^ 2 -
-        4 * (‖(WithLp.toLp 2 ![3] : EuclideanSpace ℝ (Fin 1))‖ ^ 2 + (1 - -1) ^ 2) *
-          (‖(WithLp.toLp 2 ![3] : EuclideanSpace ℝ (Fin 1))‖ ^ 2 * (-1) ^ 2 - (1 - -1) ^ 2))) /
-      (2 * (‖(WithLp.toLp 2 ![3] : EuclideanSpace ℝ (Fin 1))‖ ^ 2 + (1 - -1) ^ 2)) = -3 / 13 := by
+  have hdisc_val : (-2 * (-1 : ℝ) *
+      ‖(WithLp.toLp 2 ![3] : EuclideanSpace ℝ (Fin 1))‖) ^ 2 -
+      4 * (‖(WithLp.toLp 2 ![3] : EuclideanSpace ℝ (Fin 1))‖ ^ 2 + (1 - -1) ^ 2) *
+        (‖(WithLp.toLp 2 ![3] : EuclideanSpace ℝ (Fin 1))‖ ^ 2 * (-1) ^ 2 - (1 - -1) ^ 2) =
+      -224 := by
     rw [hs]
-    have hneg : (-2 * (-1 : ℝ) * 3) ^ 2 -
-        4 * (3 ^ 2 + (1 - (-1 : ℝ)) ^ 2) * (3 ^ 2 * (-1 : ℝ) ^ 2 - (1 - (-1 : ℝ)) ^ 2) ≤ 0 := by
-      norm_num
-    rw [Real.sqrt_eq_zero_of_nonpos hneg]
     norm_num
-  refine ⟨hlast, hpaper, ?_⟩
-  rw [hlast, hpaper]
-  norm_num
+  refine ⟨hlast, hdisc_val, ?_⟩
+  linarith
+
+/-- Counterexample 2b (`README.md#formalization-notes` §2): positive-discriminant witness for
+$n = 1$, $\alpha = -1$, and $x = (1/2) \in \mathbb{R}^1$ ($s = \|x\| = 1/2$). Here the printed
+discriminant $B_{\mathrm{paper}}^2 - 4AC = 259/4 > 0$ is strictly positive, yet the printed root
+$\frac{-B_{\mathrm{paper}} + \sqrt{B_{\mathrm{paper}}^2 - 4AC}}{2A} = \frac{-2 + \sqrt{259}}{17}$
+disagrees with the true value $E_{-1}(x)_1 = \frac{15}{17}$. -/
+theorem counterexample_firstcoordinate_B_formula_pos_disc :
+    let x : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![1 / 2]
+    let r : ℝ := -1
+    let s : ℝ := ‖x‖
+    let A : ℝ := s ^ 2 + (1 - r) ^ 2
+    let B_paper : ℝ := -2 * r * s
+    let C : ℝ := s ^ 2 * r ^ 2 - (1 - r) ^ 2
+    0 < B_paper ^ 2 - 4 * A * C ∧
+      lastCoord (reverseMapProj stereographicParam stereographicParam_lt_one x) = 15 / 17 ∧
+      lastCoord (reverseMapProj stereographicParam stereographicParam_lt_one x) ≠
+        (-B_paper + Real.sqrt (B_paper ^ 2 - 4 * A * C)) / (2 * A) := by
+  dsimp only
+  have hs : ‖(WithLp.toLp 2 ![1 / 2] : EuclideanSpace ℝ (Fin 1))‖ = 1 / 2 := by
+    rw [EuclideanSpace.norm_eq]
+    simp
+  have hrev1 : @reverseMapProj 1 stereographicParam stereographicParam_lt_one =
+      @reverseMapProj 1 ((-1 : ℝ) : WithBot ℝ) (by norm_num) := rfl
+  have hdisc_pos : 0 < (-2 * (-1 : ℝ) *
+      ‖(WithLp.toLp 2 ![1 / 2] : EuclideanSpace ℝ (Fin 1))‖) ^ 2 -
+      4 * (‖(WithLp.toLp 2 ![1 / 2] : EuclideanSpace ℝ (Fin 1))‖ ^ 2 + (1 - -1) ^ 2) *
+        (‖(WithLp.toLp 2 ![1 / 2] : EuclideanSpace ℝ (Fin 1))‖ ^ 2 * (-1) ^ 2 - (1 - -1) ^ 2) := by
+    rw [hs]
+    norm_num
+  have hlast : lastCoord (reverseMapProj stereographicParam stereographicParam_lt_one
+      (WithLp.toLp 2 ![1 / 2])) = 15 / 17 := by
+    rw [hrev1]
+    have h := reverseMapProj_lastCoord_real (-1) (by norm_num) (WithLp.toLp 2 ![1 / 2])
+    have hxR : (WithLp.toLp 2 ![1 / 2] : EuclideanSpace ℝ (Fin 1)) ∈
+        projRange 1 ((-1 : ℝ) : WithBot ℝ) :=
+      mem_projRange_of_neg_one_le (le_refl (-1))
+    dsimp only at h
+    split_ifs at h with hmem
+    · rw [hs] at h
+      have hdisc : (-2 * (-1 : ℝ) * (1 / 2) ^ 2) ^ 2 -
+          4 * ((1 / 2) ^ 2 + (1 - (-1 : ℝ)) ^ 2) *
+            ((1 / 2) ^ 2 * (-1 : ℝ) ^ 2 - (1 - (-1 : ℝ)) ^ 2) = 8 ^ 2 := by
+        norm_num
+      rw [hdisc, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 8)] at h
+      norm_num at h
+      linarith
+    · exact absurd hxR hmem
+  refine ⟨hdisc_pos, hlast, ?_⟩
+  rw [hlast, hs]
+  intro h_eq
+  have hnum : (-(-2 * -1 * (1 / 2)) + Real.sqrt ((-2 * -1 * (1 / 2)) ^ 2 -
+      4 * ((1 / 2) ^ 2 + (1 - -1) ^ 2) * ((1 / 2) ^ 2 * (-1) ^ 2 - (1 - -1) ^ 2))) /
+      (2 * ((1 / 2) ^ 2 + (1 - -1) ^ 2)) =
+      (-1 + Real.sqrt (259 / 4)) / (17 / 2) := by
+    ring_nf
+  rw [hnum] at h_eq
+  have hsqrt : Real.sqrt (259 / 4) = 17 / 2 := by linarith
+  have hsq : Real.sqrt (259 / 4) ^ 2 = (17 / 2) ^ 2 := congrArg (· ^ 2) hsqrt
+  rw [Real.sq_sqrt (by norm_num)] at hsq
+  norm_num at hsq
 
 /-- Counterexample 3 (`README.md#formalization-notes` §3): for $n = 1$, $\alpha = -\infty$, and
 $x = (2) \in \mathbb{R}^1 \setminus R_{-\infty}$ ($\|x\| = 2 > 1$), we have

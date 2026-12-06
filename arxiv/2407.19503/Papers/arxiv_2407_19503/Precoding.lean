@@ -17,18 +17,22 @@ import Mathlib.LinearAlgebra.Vandermonde
 /-!
 # Linear Precoding for Zero Discrete Spectrum Components in VOFDM
 
-This module formalizes the local linear precoding method from Section II and the band-avoidance
+This module formalizes the local linear precoding method from Section II, the arbitrary-subset
+precoding property stated in the Abstract, Introduction, and Conclusion, and the band-avoidance
 construction from Section III of Xiang-Gen Xia and Wei Wang, *Discrete Spectrum Analysis of Vector
 OFDM Signals* (`arXiv:2407.19503v1`), proved under standard Lean axioms.
 
 Given a vector size partition `M = M₁ + M₂`, an arbitrary uncoded information symbol block
 `x₁ : Fin M₁ → ℂ` on subcarrier `k : Fin N` can be uniquely completed by a precoded tail
-`x₂ : Fin M₂ → ℂ` so that the last `M₂` components of the `k`-th discrete spectrum vector `y_k`
-vanish. Equivalently, `(y₁, x̂₂)` solves the block linear system `(I_{M,1}, -W_{M,2}) (y₁, x̂₂) =
-(W_{M,1}, -I_{M,2}) (x̂₁, 0)` of equation `(10)`, whose left-hand side is nonsingular because the
-contiguous trailing DFT subblock `W₂₂` is a row-scaled Vandermonde matrix at distinct roots of
-unity. We also formalize the over-allocated PAPR degrees-of-freedom remark (`M₂ = r + z`) and the
-Section III `(M = 8, N = 64)` example nulling the last 32 of the 512 spectrum frequencies.
+`x₂ : Fin M₂ → ℂ` so that either the last `M₂` components—or more generally any injective
+selection `σ : Fin M₂ → Fin (M₁ + M₂)` of `M₂` components—of the `k`-th discrete spectrum vector
+`y_k` vanish. For the trailing block `(7)`–`(10)`, `(y₁, x̂₂)` solves `(I_{M,1}, -W_{M,2})
+(y₁, x̂₂) = (W_{M,1}, -I_{M,2}) (x̂₁, 0)`, whose left-hand side is nonsingular because the trailing
+DFT subblock `W₂₂` is a row-scaled Vandermonde matrix at distinct roots of unity; more generally,
+every `M₂ × M₂` row-selected subblock `W_{σ,2}` with contiguous trailing columns is row-scaled
+Vandermonde and nonsingular. We also formalize the over-allocated PAPR degrees-of-freedom remark
+(`M₂ = r + z`), the Section III `(M = 8, N = 64)` example nulling the last 32 of the 512 spectrum
+frequencies, and arbitrary `Finset` frequency-nulling across the full `(M * N)`-point spectrum.
 
 ## Main declarations
 
@@ -57,12 +61,21 @@ Section III `(M = 8, N = 64)` example nulling the last 32 of the 512 spectrum fr
   `Papers.«arxiv-2407.19503».overAllocatedTail_injective`,
   `Papers.«arxiv-2407.19503».vofdmSpectrum_last_32_zero_of_precoded`: over-allocated precoding
   for PAPR degrees of freedom and the Section III `(M = 8, N = 64)` 32-frequency nulling result.
+* `Papers.«arxiv-2407.19503».dftSubblockRow₂₁`, `Papers.«arxiv-2407.19503».dftSubblockRow₂₂`,
+  `Papers.«arxiv-2407.19503».det_dftSubblockRow₂₂_ne_zero`,
+  `Papers.«arxiv-2407.19503».precodedModulatedTailOn`,
+  `Papers.«arxiv-2407.19503».precodedTailOn`,
+  `Papers.«arxiv-2407.19503».precodedInfoVecOn`,
+  `Papers.«arxiv-2407.19503».vofdmSpectrumVec_precodedInfoVecOn`,
+  `Papers.«arxiv-2407.19503».existsUnique_precoded_infoVec_finset`,
+  `Papers.«arxiv-2407.19503».existsUnique_precoded_vofdmSpectrum_finset_eq_zero`:
+  arbitrary frequency subset precoding per subcarrier and across the full `(M * N)`-point spectrum.
 
 ## Source correspondence
 
-* `paper_1c.tex`, Section II (`\label{sec2}`), equations `(\ref{7})`–`(\ref{10})` and lines
-  267–351 (`arXiv:2407.19503v1`).
-* `paper_1c.tex`, Section III (`\label{sec3}`), lines 420–436 (`arXiv:2407.19503v1`).
+* `paper_1c.tex`, Abstract (lines 89–93), Section I (lines 147–153), Section II, equations `(7)`–
+  `(10)` and lines 267–351, and Section IV (lines 484–488) (`arXiv:2407.19503v1`).
+* `paper_1c.tex`, Section III, lines 420–436 (`arXiv:2407.19503v1`).
 
 ## Formalization notes
 
@@ -104,6 +117,7 @@ theorem one_mulVec_append {M₁ M₂ : ℕ} (u₁ : Fin M₁ → ℂ) (u₂ : Fi
   rw [idBlockLeft_def, idBlockRight_def, ← matrix_mulVec_append 1 u₁ u₂, Matrix.one_mulVec]
 
 /-- Twiddle-modulated head block `x̂_{k,1}(j) = x_{k,1}(j) * W_{(M₁+M₂)N}^{j k}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def modulatedHead {M₁ : ℕ} (M₂ : ℕ) {N : ℕ} (k : Fin N)
     (x₁ : Fin M₁ → ℂ) : Fin M₁ → ℂ :=
   fun j ↦ x₁ j * dftRoot ((M₁ + M₂) * N) ^ (j.1 * k.1)
@@ -125,6 +139,7 @@ theorem modulatedHead_zero {M₁ : ℕ} (M₂ : ℕ) {N : ℕ} (k : Fin N) :
   simp
 
 /-- Twiddle-modulated tail block `x̂_{k,2}(j) = x_{k,2}(j) * W_{(M₁+M₂)N}^{(M₁+j) k}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def modulatedTail (M₁ : ℕ) {M₂ N : ℕ} (k : Fin N)
     (x₂ : Fin M₂ → ℂ) : Fin M₂ → ℂ :=
   fun j ↦ x₂ j * dftRoot ((M₁ + M₂) * N) ^ ((M₁ + j.1) * k.1)
@@ -147,6 +162,7 @@ theorem modulatedTail_zero (M₁ : ℕ) {M₂ N : ℕ} (k : Fin N) :
 
 /-- Inverse twiddle demodulation on the tail block:
 `x_{k,2}(j) = x̂_{k,2}(j) * (W_{(M₁+M₂)N}^{(M₁+j) k})⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def demodulatedTail (M₁ : ℕ) {M₂ N : ℕ} (k : Fin N)
     (xHat₂ : Fin M₂ → ℂ) : Fin M₂ → ℂ :=
   fun j ↦ xHat₂ j * (dftRoot ((M₁ + M₂) * N) ^ ((M₁ + j.1) * k.1))⁻¹
@@ -231,6 +247,7 @@ theorem dft_modulatedVec_append_zero_iff_precoding_system {M₁ M₂ N : ℕ} (k
 /-! ### Section 3: Vandermonde Nonsingularity of `W₂₂` and `precodingLHS` -/
 
 /-- Upper-left `M₁ × M₁` subblock `W₁₁` of `dftMatrix (M₁ + M₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dftSubblock₁₁ (M₁ M₂ : ℕ) : Matrix (Fin M₁) (Fin M₁) ℂ :=
   (dftMatrix (M₁ + M₂)).submatrix (Fin.castAdd M₂) (Fin.castAdd M₂)
 
@@ -244,6 +261,7 @@ theorem dftSubblock₁₁_apply (M₁ M₂ : ℕ) (i j : Fin M₁) :
   rfl
 
 /-- Upper-right `M₁ × M₂` subblock `W₁₂` of `dftMatrix (M₁ + M₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dftSubblock₁₂ (M₁ M₂ : ℕ) : Matrix (Fin M₁) (Fin M₂) ℂ :=
   (dftMatrix (M₁ + M₂)).submatrix (Fin.castAdd M₂) (Fin.natAdd M₁)
 
@@ -257,6 +275,7 @@ theorem dftSubblock₁₂_apply (M₁ M₂ : ℕ) (i : Fin M₁) (j : Fin M₂) 
   rfl
 
 /-- Lower-left `M₂ × M₁` subblock `W₂₁` of `dftMatrix (M₁ + M₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dftSubblock₂₁ (M₁ M₂ : ℕ) : Matrix (Fin M₂) (Fin M₁) ℂ :=
   (dftMatrix (M₁ + M₂)).submatrix (Fin.natAdd M₁) (Fin.castAdd M₂)
 
@@ -270,6 +289,7 @@ theorem dftSubblock₂₁_apply (M₁ M₂ : ℕ) (i : Fin M₂) (j : Fin M₁) 
   rfl
 
 /-- Lower-right `M₂ × M₂` subblock `W₂₂` of `dftMatrix (M₁ + M₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dftSubblock₂₂ (M₁ M₂ : ℕ) : Matrix (Fin M₂) (Fin M₂) ℂ :=
   (dftMatrix (M₁ + M₂)).submatrix (Fin.natAdd M₁) (Fin.natAdd M₁)
 
@@ -410,6 +430,7 @@ theorem existsUnique_precoding_solution {M₁ M₂ N : ℕ} (k : Fin N) (x₁ : 
     · exact congr_fun hsum (Sum.inr i)
 
 /-- Closed-form modulated precoded tail `x̂_{k,2} = - W₂₂⁻¹ *ᵥ (W₂₁ *ᵥ x̂_{k,1})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def precodedModulatedTail {M₁ : ℕ} (M₂ : ℕ) {N : ℕ} (k : Fin N)
     (x₁ : Fin M₁ → ℂ) : Fin M₂ → ℂ :=
   -((dftSubblock₂₂ M₁ M₂)⁻¹ *ᵥ (dftSubblock₂₁ M₁ M₂ *ᵥ modulatedHead M₂ k x₁))
@@ -438,6 +459,7 @@ theorem dftSubblock₂₂_mulVec_precodedModulatedTail {M₁ : ℕ} (M₂ : ℕ)
 
 /-- Closed-form precoded tail `x_{k,2}` obtained by inverse twiddle demodulation of
 `precodedModulatedTail`. -/
+@[nolint defsWithUnderscore]
 noncomputable def precodedTail {M₁ : ℕ} (M₂ : ℕ) {N : ℕ} (k : Fin N)
     (x₁ : Fin M₁ → ℂ) : Fin M₂ → ℂ :=
   demodulatedTail M₁ k (precodedModulatedTail M₂ k x₁)
@@ -460,6 +482,7 @@ theorem modulatedTail_precodedTail {M₁ : ℕ} (M₂ : ℕ) {N : ℕ} (k : Fin 
 
 /-- Resulting head spectrum `y_{k,1} = W₁₁ *ᵥ x̂_{k,1} + W₁₂ *ᵥ x̂_{k,2}` of the precoded
 vector. -/
+@[nolint defsWithUnderscore]
 noncomputable def precodedSpectrumHead {M₁ : ℕ} (M₂ : ℕ) {N : ℕ} (k : Fin N)
     (x₁ : Fin M₁ → ℂ) : Fin M₁ → ℂ :=
   dftSubblock₁₁ M₁ M₂ *ᵥ modulatedHead M₂ k x₁ +
@@ -481,6 +504,7 @@ theorem precodedSpectrumHead_apply {M₁ : ℕ} (M₂ : ℕ) {N : ℕ} (k : Fin 
 
 /-- Full precoded information symbol vector `x_k = (x_{k,1}^T, x_{k,2}^T)^T` of length
 `M₁ + M₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def precodedInfoVec {M₁ : ℕ} (M₂ : ℕ) {N : ℕ} (k : Fin N)
     (x₁ : Fin M₁ → ℂ) : Fin (M₁ + M₂) → ℂ :=
   Fin.append x₁ (precodedTail M₂ k x₁)
@@ -671,6 +695,7 @@ theorem vofdmSpectrumVec_natAdd_eq_zero_iff_eq_precodedTail {M₁ M₂ N : ℕ}
 
 /-- Over-allocated precoded tail of length `r + z` with `r` free extra coordinates `xExtra` and
 `z` trailing zeroed-spectrum coordinates (`M₂ = r + z`). -/
+@[nolint defsWithUnderscore]
 noncomputable def overAllocatedTail {M₁ : ℕ} (r z : ℕ) {N : ℕ} (k : Fin N)
     (x₁ : Fin M₁ → ℂ) (xExtra : Fin r → ℂ) : Fin (r + z) → ℂ :=
   Fin.append xExtra (precodedTail z k (Fin.append x₁ xExtra))
@@ -788,5 +813,339 @@ theorem vofdmSpectrum_last_32_zero_of_precoded (x : Fin 64 → Fin 8 → ℂ)
   rw [hfreq]
   exact vofdmSpectrum_precodedInfoVec_natAdd_eq_zero (M₁ := 7) (M₂ := 1) x k
     (fun i : Fin 7 ↦ x k (Fin.castAdd 1 i)) hx 0
+
+/-! ### Section 7: Precoding for Arbitrary Frequency Subsets -/
+
+/-- Row-selected lower-left `M₂ × M₁` submatrix `W_{σ,1}` of `dftMatrix (M₁ + M₂)` for an
+arbitrary target frequency map `σ : Fin M₂ → Fin (M₁ + M₂)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def dftSubblockRow₂₁ (M₁ : ℕ) {M₂ : ℕ}
+    (σ : Fin M₂ → Fin (M₁ + M₂)) : Matrix (Fin M₂) (Fin M₁) ℂ :=
+  (dftMatrix (M₁ + M₂)).submatrix σ (Fin.castAdd M₂)
+
+private lemma dftSubblockRow₂₁_def (M₁ : ℕ) {M₂ : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂)) :
+    dftSubblockRow₂₁ M₁ σ = (dftMatrix (M₁ + M₂)).submatrix σ (Fin.castAdd M₂) := by
+  rfl
+
+@[simp, grind =]
+theorem dftSubblockRow₂₁_apply (M₁ : ℕ) {M₂ : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂))
+    (i : Fin M₂) (j : Fin M₁) :
+    dftSubblockRow₂₁ M₁ σ i j = dftMatrix (M₁ + M₂) (σ i) (Fin.castAdd M₂ j) := by
+  rfl
+
+/-- Row-selected lower-right `M₂ × M₂` submatrix `W_{σ,2}` of `dftMatrix (M₁ + M₂)` for an
+arbitrary target frequency map `σ : Fin M₂ → Fin (M₁ + M₂)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def dftSubblockRow₂₂ (M₁ : ℕ) {M₂ : ℕ}
+    (σ : Fin M₂ → Fin (M₁ + M₂)) : Matrix (Fin M₂) (Fin M₂) ℂ :=
+  (dftMatrix (M₁ + M₂)).submatrix σ (Fin.natAdd M₁)
+
+private lemma dftSubblockRow₂₂_def (M₁ : ℕ) {M₂ : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂)) :
+    dftSubblockRow₂₂ M₁ σ = (dftMatrix (M₁ + M₂)).submatrix σ (Fin.natAdd M₁) := by
+  rfl
+
+@[simp, grind =]
+theorem dftSubblockRow₂₂_apply (M₁ : ℕ) {M₂ : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂))
+    (i j : Fin M₂) :
+    dftSubblockRow₂₂ M₁ σ i j = dftMatrix (M₁ + M₂) (σ i) (Fin.natAdd M₁ j) := by
+  rfl
+
+private lemma dftSubblockRow₂₂_eq_diagonal_mul_vandermonde (M₁ : ℕ) {M₂ : ℕ}
+    (σ : Fin M₂ → Fin (M₁ + M₂)) :
+    dftSubblockRow₂₂ M₁ σ =
+      Matrix.diagonal (fun i : Fin M₂ ↦
+        ((Real.sqrt (M₁ + M₂) : ℂ)⁻¹) * dftRoot (M₁ + M₂) ^ ((σ i).1 * M₁)) *
+      Matrix.vandermonde (fun i : Fin M₂ ↦ dftRoot (M₁ + M₂) ^ (σ i).1) := by
+  ext i j
+  rw [dftSubblockRow₂₂_apply, dftMatrix_eq_inv_sqrt_mul_dftRoot_pow, Matrix.diagonal_mul,
+    Matrix.vandermonde_apply]
+  simp only [Fin.val_natAdd, Nat.cast_add]
+  rw [mul_add, pow_add, ← pow_mul, mul_assoc]
+
+private lemma dftRoot_map_injective {M₁ M₂ : ℕ} {σ : Fin M₂ → Fin (M₁ + M₂)}
+    (hσ : Function.Injective σ) :
+    Function.Injective (fun i : Fin M₂ ↦ dftRoot (M₁ + M₂) ^ (σ i).1) := by
+  intro a b hab
+  have hK_pos : 0 < M₁ + M₂ := lt_of_le_of_lt (Nat.zero_le _) (σ a).isLt
+  have hK_ne : ((M₁ : ℂ) + (M₂ : ℂ)) ≠ 0 := by exact_mod_cast hK_pos.ne'
+  have h2piI : (2 * Real.pi * Complex.I : ℂ) ≠ 0 :=
+    mul_ne_zero (mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
+      Complex.I_ne_zero
+  dsimp only at hab
+  rw [dftRoot_pow, dftRoot_pow] at hab
+  have hsub1 : Complex.exp
+      (-2 * Real.pi * Complex.I * ((σ a).1 : ℂ) / ((M₁ + M₂ : ℕ) : ℂ) -
+       -2 * Real.pi * Complex.I * ((σ b).1 : ℂ) / ((M₁ + M₂ : ℕ) : ℂ)) = 1 := by
+    rw [Complex.exp_sub, hab, div_self (Complex.exp_ne_zero _)]
+  obtain ⟨m, hm⟩ := Complex.exp_eq_one_iff.mp hsub1
+  have hmul : ((((σ b).1 : ℤ) - ((σ a).1 : ℤ) : ℤ) : ℂ) =
+      ((m * ((M₁ + M₂ : ℕ) : ℤ) : ℤ) : ℂ) := by
+    push_cast at hm ⊢
+    field_simp [hK_ne, h2piI] at hm
+    linear_combination hm
+  have hint : ((σ b).1 : ℤ) - ((σ a).1 : ℤ) = m * ((M₁ + M₂ : ℕ) : ℤ) := by
+    exact_mod_cast hmul
+  have hm0 : m = 0 := by
+    have ha := Int.ofNat_lt.mpr (σ a).isLt
+    have hb := Int.ofNat_lt.mpr (σ b).isLt
+    nlinarith
+  rw [hm0, zero_mul] at hint
+  exact hσ (Fin.ext (by omega))
+
+/-- For any injective target frequency map `σ : Fin M₂ → Fin (M₁ + M₂)`, the `M₂ × M₂` submatrix
+`dftSubblockRow₂₂ M₁ σ` of `dftMatrix (M₁ + M₂)` has nonzero determinant. -/
+theorem det_dftSubblockRow₂₂_ne_zero {M₁ M₂ : ℕ} {σ : Fin M₂ → Fin (M₁ + M₂)}
+    (hσ : Function.Injective σ) : (dftSubblockRow₂₂ M₁ σ).det ≠ 0 := by
+  rw [dftSubblockRow₂₂_eq_diagonal_mul_vandermonde, Matrix.det_mul, Matrix.det_diagonal]
+  refine mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun i _ ↦ ?_) ?_
+  · have hK_pos : (0 : ℝ) < ((M₁ + M₂ : ℕ) : ℝ) :=
+      by exact_mod_cast lt_of_le_of_lt (Nat.zero_le _) (σ i).isLt
+    have hsqrt_ne : (Real.sqrt (M₁ + M₂) : ℂ) ≠ 0 := by
+      simpa using Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hK_pos).ne'
+    exact mul_ne_zero (inv_ne_zero hsqrt_ne)
+      (dftRoot_pow_ne_zero (M₁ + M₂) ((σ i).1 * M₁))
+  · exact Matrix.det_vandermonde_ne_zero_iff.mpr (dftRoot_map_injective hσ)
+
+/-- Closed-form modulated precoded tail `x̂_{k,2} = - W_{σ,2}⁻¹ *ᵥ (W_{σ,1} *ᵥ x̂_{k,1})` for
+zeroing an arbitrary injective selection `σ : Fin M₂ → Fin (M₁ + M₂)` of spectrum indices. -/
+@[nolint defsWithUnderscore]
+noncomputable def precodedModulatedTailOn (M₁ : ℕ) {M₂ N : ℕ}
+    (σ : Fin M₂ → Fin (M₁ + M₂)) (k : Fin N) (x₁ : Fin M₁ → ℂ) : Fin M₂ → ℂ :=
+  -((dftSubblockRow₂₂ M₁ σ)⁻¹ *ᵥ (dftSubblockRow₂₁ M₁ σ *ᵥ modulatedHead M₂ k x₁))
+
+theorem precodedModulatedTailOn_def (M₁ : ℕ) {M₂ N : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂))
+    (k : Fin N) (x₁ : Fin M₁ → ℂ) :
+    precodedModulatedTailOn M₁ σ k x₁ =
+      -((dftSubblockRow₂₂ M₁ σ)⁻¹ *ᵥ (dftSubblockRow₂₁ M₁ σ *ᵥ modulatedHead M₂ k x₁)) := by
+  rfl
+
+/-- Applying `W_{σ,2}` to `precodedModulatedTailOn M₁ σ k x₁` cancels
+`W_{σ,1} *ᵥ modulatedHead M₂ k x₁` whenever `σ` is injective. -/
+theorem dftSubblockRow₂₂_mulVec_precodedModulatedTailOn {M₁ M₂ N : ℕ}
+    {σ : Fin M₂ → Fin (M₁ + M₂)} (hσ : Function.Injective σ)
+    (k : Fin N) (x₁ : Fin M₁ → ℂ) :
+    dftSubblockRow₂₂ M₁ σ *ᵥ precodedModulatedTailOn M₁ σ k x₁ =
+      -(dftSubblockRow₂₁ M₁ σ *ᵥ modulatedHead M₂ k x₁) := by
+  rw [precodedModulatedTailOn_def, Matrix.mulVec_neg, Matrix.mulVec_mulVec,
+    Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr (det_dftSubblockRow₂₂_ne_zero hσ)),
+    Matrix.one_mulVec]
+
+/-- Closed-form precoded tail `x_{k,2}` for an arbitrary frequency selection `σ`. -/
+@[nolint defsWithUnderscore]
+noncomputable def precodedTailOn (M₁ : ℕ) {M₂ N : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂))
+    (k : Fin N) (x₁ : Fin M₁ → ℂ) : Fin M₂ → ℂ :=
+  demodulatedTail M₁ k (precodedModulatedTailOn M₁ σ k x₁)
+
+theorem precodedTailOn_def (M₁ : ℕ) {M₂ N : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂))
+    (k : Fin N) (x₁ : Fin M₁ → ℂ) :
+    precodedTailOn M₁ σ k x₁ = demodulatedTail M₁ k (precodedModulatedTailOn M₁ σ k x₁) := by
+  rfl
+
+@[simp]
+theorem modulatedTail_precodedTailOn (M₁ : ℕ) {M₂ N : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂))
+    (k : Fin N) (x₁ : Fin M₁ → ℂ) :
+    modulatedTail M₁ k (precodedTailOn M₁ σ k x₁) = precodedModulatedTailOn M₁ σ k x₁ := by
+  rw [precodedTailOn_def, modulatedTail_demodulatedTail]
+
+/-- Full precoded information symbol vector `x_k = Fin.append x₁ (precodedTailOn M₁ σ k x₁)` for
+an arbitrary target frequency selection `σ`. -/
+@[nolint defsWithUnderscore]
+noncomputable def precodedInfoVecOn (M₁ : ℕ) {M₂ N : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂))
+    (k : Fin N) (x₁ : Fin M₁ → ℂ) : Fin (M₁ + M₂) → ℂ :=
+  Fin.append x₁ (precodedTailOn M₁ σ k x₁)
+
+theorem precodedInfoVecOn_def (M₁ : ℕ) {M₂ N : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂))
+    (k : Fin N) (x₁ : Fin M₁ → ℂ) :
+    precodedInfoVecOn M₁ σ k x₁ = Fin.append x₁ (precodedTailOn M₁ σ k x₁) := by
+  rfl
+
+@[simp, grind =]
+theorem precodedInfoVecOn_left (M₁ : ℕ) {M₂ N : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂))
+    (k : Fin N) (x₁ : Fin M₁ → ℂ) (i : Fin M₁) :
+    precodedInfoVecOn M₁ σ k x₁ (Fin.castAdd M₂ i) = x₁ i := by
+  simp [precodedInfoVecOn_def]
+
+@[simp, grind =]
+theorem precodedInfoVecOn_right (M₁ : ℕ) {M₂ N : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂))
+    (k : Fin N) (x₁ : Fin M₁ → ℂ) (j : Fin M₂) :
+    precodedInfoVecOn M₁ σ k x₁ (Fin.natAdd M₁ j) = precodedTailOn M₁ σ k x₁ j := by
+  simp [precodedInfoVecOn_def]
+
+private lemma dftMatrix_mulVec_append_row {M₁ M₂ : ℕ} (σ : Fin M₂ → Fin (M₁ + M₂))
+    (u₁ : Fin M₁ → ℂ) (u₂ : Fin M₂ → ℂ) (i : Fin M₂) :
+    (dftMatrix (M₁ + M₂) *ᵥ Fin.append u₁ u₂) (σ i) =
+      (dftSubblockRow₂₁ M₁ σ *ᵥ u₁ + dftSubblockRow₂₂ M₁ σ *ᵥ u₂) i := by
+  simp only [Matrix.mulVec, dotProduct, Pi.add_apply, Fin.sum_univ_add,
+    Fin.append_left, Fin.append_right, dftSubblockRow₂₁_apply, dftSubblockRow₂₂_apply]
+
+/-- Applying `dftMatrix (M₁ + M₂)` to `modulatedVec k (precodedInfoVecOn M₁ σ k x₁)` zeroes out
+every selected frequency index `σ i`. -/
+theorem dftMatrix_mulVec_modulatedVec_precodedInfoVecOn {M₁ M₂ N : ℕ}
+    {σ : Fin M₂ → Fin (M₁ + M₂)} (hσ : Function.Injective σ) (k : Fin N)
+    (x₁ : Fin M₁ → ℂ) (i : Fin M₂) :
+    (dftMatrix (M₁ + M₂) *ᵥ modulatedVec k (precodedInfoVecOn M₁ σ k x₁)) (σ i) = 0 := by
+  rw [precodedInfoVecOn_def, modulatedVec_append, modulatedTail_precodedTailOn,
+    dftMatrix_mulVec_append_row, dftSubblockRow₂₂_mulVec_precodedModulatedTailOn hσ,
+    add_neg_cancel, Pi.zero_apply]
+
+/-- Uniqueness of the precoded tail for an arbitrary injective frequency map `σ`. -/
+theorem eq_precodedTailOn_of_dftMatrix_mulVec_modulatedVec_eq_zero {M₁ M₂ N : ℕ}
+    {σ : Fin M₂ → Fin (M₁ + M₂)} (hσ : Function.Injective σ) (k : Fin N)
+    (x₁ : Fin M₁ → ℂ) (x₂ : Fin M₂ → ℂ)
+    (hzero : ∀ i : Fin M₂,
+      (dftMatrix (M₁ + M₂) *ᵥ modulatedVec k (Fin.append x₁ x₂)) (σ i) = 0) :
+    x₂ = precodedTailOn M₁ σ k x₁ := by
+  have hblk : dftSubblockRow₂₁ M₁ σ *ᵥ modulatedHead M₂ k x₁ +
+      dftSubblockRow₂₂ M₁ σ *ᵥ modulatedTail M₁ k x₂ = 0 := by
+    ext i
+    have hi := hzero i
+    rwa [modulatedVec_append, dftMatrix_mulVec_append_row] at hi
+  have hmul : dftSubblockRow₂₂ M₁ σ *ᵥ modulatedTail M₁ k x₂ =
+      -(dftSubblockRow₂₁ M₁ σ *ᵥ modulatedHead M₂ k x₁) :=
+    eq_neg_of_add_eq_zero_right hblk
+  have hmod : modulatedTail M₁ k x₂ = precodedModulatedTailOn M₁ σ k x₁ := by
+    have hinv := congr_arg ((dftSubblockRow₂₂ M₁ σ)⁻¹ *ᵥ ·) hmul
+    rw [Matrix.mulVec_mulVec,
+      Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr (det_dftSubblockRow₂₂_ne_zero hσ)),
+      Matrix.one_mulVec, ← Matrix.mulVec_neg] at hinv
+    simpa [precodedModulatedTailOn_def, Matrix.mulVec_neg] using hinv
+  have hdem := congr_arg (demodulatedTail M₁ k) hmod
+  simpa [precodedTailOn_def] using hdem
+
+/-- End-to-end precoding on `vofdmSpectrumVec` for an arbitrary injective subset of frequency
+components `σ : Fin M₂ → Fin (M₁ + M₂)`. -/
+theorem vofdmSpectrumVec_precodedInfoVecOn {M₁ M₂ N : ℕ}
+    {σ : Fin M₂ → Fin (M₁ + M₂)} (hσ : Function.Injective σ)
+    (x : Fin N → Fin (M₁ + M₂) → ℂ) (k : Fin N) (x₁ : Fin M₁ → ℂ)
+    (hx : x k = precodedInfoVecOn M₁ σ k x₁) (i : Fin M₂) :
+    vofdmSpectrumVec x k (σ i) = 0 := by
+  rw [vofdmSpectrumVec_eq_dftMatrix_mulVec_modulatedVec_aux, hx]
+  exact dftMatrix_mulVec_modulatedVec_precodedInfoVecOn hσ k x₁ i
+
+/-- End-to-end uniqueness on `vofdmSpectrumVec` for an arbitrary injective subset of frequency
+components `σ : Fin M₂ → Fin (M₁ + M₂)`. -/
+theorem vofdmSpectrumVec_apply_eq_zero_iff_eq_precodedTailOn {M₁ M₂ N : ℕ}
+    {σ : Fin M₂ → Fin (M₁ + M₂)} (hσ : Function.Injective σ)
+    (x : Fin N → Fin (M₁ + M₂) → ℂ) (k : Fin N) (x₁ : Fin M₁ → ℂ) (x₂ : Fin M₂ → ℂ)
+    (hx : x k = Fin.append x₁ x₂) :
+    (∀ i : Fin M₂, vofdmSpectrumVec x k (σ i) = 0) ↔ x₂ = precodedTailOn M₁ σ k x₁ := by
+  simp_rw [vofdmSpectrumVec_eq_dftMatrix_mulVec_modulatedVec_aux, hx]
+  exact ⟨eq_precodedTailOn_of_dftMatrix_mulVec_modulatedVec_eq_zero hσ k x₁ x₂,
+    fun h i ↦ by rw [h]; exact dftMatrix_mulVec_modulatedVec_precodedInfoVecOn hσ k x₁ i⟩
+
+private lemma dftMatrix_mulVec_modulatedVec_finCongr {K K' N : ℕ} (h : K' = K) (k : Fin N)
+    (u : Fin K → ℂ) (a : Fin K) :
+    (dftMatrix K *ᵥ modulatedVec k u) a =
+      (dftMatrix K' *ᵥ modulatedVec k (u ∘ finCongr h)) ((finCongr h).symm a) := by
+  subst h
+  rfl
+
+/-- Arbitrary subset precoding on a single subcarrier `k`: for any subset `S : Finset (Fin M)` of
+spectrum components and any free choice of the first `M - S.card` entries `x₁`, there exists a
+unique information symbol vector `xk : Fin M → ℂ` extending `x₁` such that `vofdmSpectrumVec x k`
+vanishes on all `m ∈ S`. -/
+theorem existsUnique_precoded_infoVec_finset (M N : ℕ) (S : Finset (Fin M)) (k : Fin N)
+    (x₁ : Fin (M - S.card) → ℂ) :
+    ∃! xk : Fin M → ℂ,
+      (∀ i : Fin (M - S.card),
+        xk ⟨i.1, lt_of_lt_of_le i.isLt (Nat.sub_le M S.card)⟩ = x₁ i) ∧
+      (∀ x : Fin N → Fin M → ℂ, x k = xk → ∀ m ∈ S, vofdmSpectrumVec x k m = 0) := by
+  have hcard : S.card ≤ M := by simpa using S.card_le_univ
+  have hadd : (M - S.card) + S.card = M := Nat.sub_add_cancel hcard
+  let e : Fin ((M - S.card) + S.card) ≃ Fin M := finCongr hadd
+  let q : S ≃ Fin S.card := S.equivFin
+  let σ : Fin S.card → Fin ((M - S.card) + S.card) :=
+    fun j ↦ e.symm (q.symm j).1
+  have hσ : Function.Injective σ :=
+    e.symm.injective.comp (Subtype.val_injective.comp q.symm.injective)
+  let xk0 : Fin M → ℂ := precodedInfoVecOn (M - S.card) σ k x₁ ∘ e.symm
+  have hx1_eq (u : Fin M → ℂ)
+      (hu : ∀ i : Fin (M - S.card),
+        u ⟨i.1, lt_of_lt_of_le i.isLt (Nat.sub_le M S.card)⟩ = x₁ i) :
+      u ∘ e = Fin.append x₁ (fun j : Fin S.card ↦ u (e (Fin.natAdd (M - S.card) j))) := by
+    ext idx
+    refine Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_) idx
+    · simp only [Function.comp_apply, Fin.append_left, e, finCongr_apply]
+      exact hu i
+    · simp only [Function.comp_apply, Fin.append_right]
+  refine ⟨xk0, ⟨fun i ↦ ?_, fun x hx m hm ↦ ?_⟩, fun xk' ⟨hxk'₁, hxk'₂⟩ ↦ ?_⟩
+  · have he : e.symm ⟨i.1, lt_of_lt_of_le i.isLt (Nat.sub_le M S.card)⟩ =
+        Fin.castAdd S.card i := Fin.ext (by simp [e])
+    simp [xk0, he]
+  · let j : Fin S.card := q ⟨m, hm⟩
+    have hj : (q.symm j).1 = m := congr_arg Subtype.val (q.symm_apply_apply ⟨m, hm⟩)
+    have hx_e : (x k ∘ e) = precodedInfoVecOn (M - S.card) σ k x₁ := by
+      ext idx
+      simp [hx, xk0]
+    have hm_zero :
+        (dftMatrix ((M - S.card) + S.card) *ᵥ
+          modulatedVec k (precodedInfoVecOn (M - S.card) σ k x₁)) (σ j) = 0 :=
+      dftMatrix_mulVec_modulatedVec_precodedInfoVecOn hσ k x₁ j
+    rw [vofdmSpectrumVec_eq_dftMatrix_mulVec_modulatedVec_aux,
+      dftMatrix_mulVec_modulatedVec_finCongr hadd k (x k) m, hx_e]
+    simpa [σ, e, hj] using hm_zero
+  · let x₂ : Fin S.card → ℂ := fun j ↦ xk' (e (Fin.natAdd (M - S.card) j))
+    have hcomp : xk' ∘ e = Fin.append x₁ x₂ := hx1_eq xk' hxk'₁
+    let x' : Fin N → Fin M → ℂ := fun _ ↦ xk'
+    have hzero : ∀ j : Fin S.card,
+        (dftMatrix ((M - S.card) + S.card) *ᵥ modulatedVec k (Fin.append x₁ x₂)) (σ j) = 0 := by
+      intro j
+      have hspec_zero := hxk'₂ x' rfl (q.symm j).1 (q.symm j).2
+      rw [vofdmSpectrumVec_eq_dftMatrix_mulVec_modulatedVec_aux,
+        dftMatrix_mulVec_modulatedVec_finCongr hadd k (x' k) (q.symm j).1] at hspec_zero
+      change (dftMatrix ((M - S.card) + S.card) *ᵥ modulatedVec k (xk' ∘ e)) (σ j) = 0
+        at hspec_zero
+      rwa [hcomp] at hspec_zero
+    have hx2_eq := eq_precodedTailOn_of_dftMatrix_mulVec_modulatedVec_eq_zero hσ k x₁ x₂ hzero
+    ext a
+    have ha := congr_fun hcomp (e.symm a)
+    rw [Function.comp_apply, e.apply_symm_apply, hx2_eq] at ha
+    simpa [xk0, precodedInfoVecOn_def] using ha
+
+/-- Full-spectrum arbitrary-subset precoding: for any `M, N : ℕ` and any target subset
+`F : Finset (Fin (M * N))` of discrete frequencies to null, let `S k` be the frequencies in `F`
+falling in subcarrier `k` (`m * N + k ∈ F`). For any free assignment `x₁ k` to the first
+`M - (S k).card` entries of each `x k`, there exists a unique information symbol array
+`x : Fin N → Fin M → ℂ` extending `x₁` such that `vofdmSpectrum x r = 0` for every `r ∈ F`. -/
+theorem existsUnique_precoded_vofdmSpectrum_finset_eq_zero (M N : ℕ)
+    (F : Finset (Fin (M * N)))
+    (x₁ : ∀ k : Fin N,
+      Fin (M - (Finset.univ.filter fun m : Fin M ↦ freqFlatIndex m k ∈ F).card) → ℂ) :
+    ∃! x : Fin N → Fin M → ℂ,
+      (∀ k : Fin N, ∀ i : Fin (M -
+          (Finset.univ.filter fun m : Fin M ↦ freqFlatIndex m k ∈ F).card),
+        x k ⟨i.1, lt_of_lt_of_le i.isLt (Nat.sub_le M _)⟩ = x₁ k i) ∧
+      (∀ r ∈ F, vofdmSpectrum x r = 0) := by
+  let S : Fin N → Finset (Fin M) := fun k ↦
+    Finset.univ.filter fun m : Fin M ↦ freqFlatIndex m k ∈ F
+  have huniq (k : Fin N) := existsUnique_precoded_infoVec_finset M N (S k) k (x₁ k)
+  choose x0 hx0_spec hx0_uniq using huniq
+  refine ⟨x0, ⟨fun k ↦ (hx0_spec k).1, fun r hr ↦ ?_⟩, fun x' ⟨hx'₁, hx'₂⟩ ↦ ?_⟩
+  · obtain ⟨⟨m, k⟩, hmk⟩ := finProdFinEquiv.surjective r
+    have hfreq : freqFlatIndex m k = r := by
+      apply Fin.ext
+      rw [val_freqFlatIndex, ← hmk]
+      simp [finProdFinEquiv]
+      ring
+    have hm : m ∈ S k := by
+      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and]
+      rwa [hfreq]
+    rw [← hfreq, ← vofdmSpectrumVec_apply]
+    exact (hx0_spec k).2 x0 rfl m hm
+  · ext k m
+    have hxk' : x' k = x0 k := by
+      refine hx0_uniq k (x' k) ⟨hx'₁ k, fun y hy m' hm' ↦ ?_⟩
+      have hr : freqFlatIndex m' k ∈ F := by
+        simpa [S, Finset.mem_filter] using hm'
+      have hy_spec : vofdmSpectrum y (freqFlatIndex m' k) = 0 := by
+        have hv : vofdmSpectrum y (freqFlatIndex m' k) =
+            vofdmSpectrum x' (freqFlatIndex m' k) := by
+          rw [← vofdmSpectrumVec_apply, ← vofdmSpectrumVec_apply,
+            vofdmSpectrumVec_eq_dftMatrix_mulVec_modulatedVec_aux,
+            vofdmSpectrumVec_eq_dftMatrix_mulVec_modulatedVec_aux, hy]
+        rw [hv]
+        exact hx'₂ (freqFlatIndex m' k) hr
+      simpa [vofdmSpectrumVec_apply] using hy_spec
+    exact congr_fun hxk' m
 
 end Papers.arxiv_2407_19503

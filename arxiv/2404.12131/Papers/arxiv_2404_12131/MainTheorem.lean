@@ -37,7 +37,7 @@ of Sokal–Walrad (`arXiv:2404.12131`) under standard Lean axioms.
 - `main.tex` (`arXiv:2404.12131`):
   - Contraction formula: `sFraction_contraction_jFraction`.
   - Binomial transform on J-fractions: `xiBinomTransform_jFraction`.
-  - Bijection  / : `gToAlpha`,
+  - Bijection `α ↔ g`: `gToAlpha`,
     `sokalWalradGSeq_gToAlpha`, `gToAlpha_sokalWalradGSeq`,
     `xiBinomTransform_sFraction_eq_sokalWalrad`.
   - Parameter induction:
@@ -80,6 +80,7 @@ theorem xiBinomTransform_jFraction {R : Type*} [CommRing R] (ξ : R) (γ β : �
 /-- Inverse map `g ↦ α` of `sokalWalradGSeq ξ` on nonnegative sequences with `g 0 = 0` (`ξ > 0`):
 at even index `2 * k`, `g (2 * k + 1)`; at odd index `2 * k + 1`,
 `(ξ * (1 + g (2 * k)) + g (2 * k + 1)) / (1 + g (2 * k)) * g (2 * k + 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gToAlpha (ξ : ℝ) (g : ℕ → ℝ) (j : ℕ) : ℝ :=
   if j % 2 = 0 then g (j + 1)
   else (ξ * (1 + g (j - 1)) + g j) / (1 + g (j - 1)) * g (j + 1)

@@ -29,17 +29,36 @@ Robledo (`arXiv:2411.05765v1`, Section `5`):
 - `Papers.arxiv_2411_05765.norm_le_of_unbounded_of_noncritical`: Lemma `5.3` (`(5.13)`),
   uniform `h`-expansion estimate beyond the first hitting time `T₁ > e_*` for unbounded
   unit-initial-norm solutions under `(5.9a)`–`(5.9b)`.
+- `Papers.arxiv_2411_05765.norm_le_of_unbounded_of_noncritical_unnormalized`: unnormalized
+  corollary of Lemma `5.3` (`(5.13)`) dropping `‖x(e_*)‖ = 1` by rescaling by `‖x(e_*)‖⁻¹`.
 
 ## Source correspondence
 
 - Section 5 (`arXiv:2411.05765`, `(5.1)`–`(5.2)`): `IsUniformlyHNoncritical`, `IsHExpansive`.
 - Section 5.1 (Lemma `5.1`, `(5.3)`–`(5.8)`): `isUniformlyHNoncritical_of_hasUniformHDichotomy`.
 - Section 5.1 (Lemmas `5.2`–`5.3`, `(5.9)`–`(5.19)`): `norm_le_of_bounded_of_noncritical`,
-  `norm_le_of_unbounded_of_noncritical`.
+  `norm_le_of_unbounded_of_noncritical`, `norm_le_of_unbounded_of_noncritical_unnormalized`.
 
 ## Formalization Notes
 
-None.
+- **Quantifier order in Lemma `5.3`**: The printed statement of Lemma `5.3` in
+  `arXiv:2411.05765v1` quantifies `∃ K ≥ 1, α > 0, T₁ > e_*` outside `∀ x` unbounded on
+  `[e_*, +∞)`. That literal universal-`T₁` order is false: on the paper's own Section `1.1`
+  system `A(t) = diag(-1/t, 1/t)` on `(0, +∞)` with `h(t) = t` (which satisfies `(5.9a)`–`(5.9b)`),
+  the unbounded solutions `x_ε(t) = (t⁻¹, ε t)` violate any fixed `(K, α, T₁)` bound for
+  sufficiently small `ε > 0` and large `s / T₁` (formalized in
+  `IllustrativeExamples.examplePower_counterexample_universal_T1`). The paper's proof actually
+  constructs a solution-dependent `T₁ = t₁(x) > e_*` inside `∀ x`, with uniform `K = θ⁻¹ C_T`
+  and `α = -ln θ / ln h(T)` (and Section `5.2` recovers a uniform `T₁` on the complementary
+  subspace `V₂` via compactness of its unit sphere). Both `norm_le_of_unbounded_of_noncritical`
+  and `norm_le_of_unbounded_of_noncritical_unnormalized` formalize this repaired per-solution
+  statement.
+- **Unit-initial-norm normalization in `norm_le_of_unbounded_of_noncritical`**: The headline
+  hitting-time formulation `norm_le_of_unbounded_of_noncritical` retains the proof hypothesis
+  `(hx1 : ‖x h.one‖ = 1)` because it is used to state and prove the exact hitting-time clauses
+  `‖x(T₁)‖ = θ⁻¹ C_T` and `∀ u ∈ [e_*, T₁), ‖x(u)‖ < θ⁻¹ C_T` needed in Theorem `1`. The
+  corollary `norm_le_of_unbounded_of_noncritical_unnormalized` drops `(hx1 : ‖x h.one‖ = 1)` by
+  rescaling `x` by `‖x(e_*)‖⁻¹`, exposing the sharp unnormalized Lemma `5.3` expansion bound.
 -/
 
 public section
@@ -55,8 +74,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 /-- Definition `5` (`(5.1)`): the system `x'(t) = A(t) x(t)` is *uniformly `h`-noncritical* on
 `[e_*, +∞)` if there exist `T > e_*` and `θ ∈ (0, 1)` such that every solution `x` satisfies
 `‖x(t)‖ ≤ θ * sup { ‖x(u)‖ | d_*(u, t) ≤ T }` for all `t ≥ T`. -/
-@[expose] def IsUniformlyHNoncritical (J : Set ℝ) (h : GrowthRate J) (A : ℝ → (E →L[ℝ] E)) :
-    Prop :=
+@[expose, nolint defsWithUnderscore] def IsUniformlyHNoncritical (J : Set ℝ) (h : GrowthRate J)
+    (A : ℝ → (E →L[ℝ] E)) : Prop :=
   ∃ (T : J) (θ : ℝ), h.one < T ∧ 0 < θ ∧ θ < 1 ∧
     ∀ x : ℝ → E, IsLinearSolution A J x →
       ∀ t : J, T ≤ t →
@@ -66,8 +85,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 there exist positive constants `L > 0` and `β > 0` such that for every solution `x` and every
 `[a, b] ⊆ ℐ` with `a ≤ t ≤ b`,
 `‖x(t)‖ ≤ L * (h(t * a^{*-1})^{-β} ‖x(a)‖ + h(b * t^{*-1})^{-β} ‖x(b)‖)`. -/
-@[expose] def IsHExpansive (J : Set ℝ) (h : GrowthRate J) (A : ℝ → (E →L[ℝ] E)) (ℐ : Set ℝ) :
-    Prop :=
+@[expose, nolint defsWithUnderscore] def IsHExpansive (J : Set ℝ) (h : GrowthRate J)
+    (A : ℝ → (E →L[ℝ] E)) (ℐ : Set ℝ) : Prop :=
   ∃ L β : ℝ, 0 < L ∧ 0 < β ∧
     ∀ x : ℝ → E, IsLinearSolution A J x →
       ∀ a t b : J, Set.Icc (a : ℝ) (b : ℝ) ⊆ ℐ → a ≤ t → t ≤ b →
@@ -834,6 +853,67 @@ theorem norm_le_of_unbounded_of_noncritical {J : Set ℝ} (hJ : IsTimeDomain J) 
           mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_left hθ_pow (mul_nonneg (inv_nonneg.mpr hθ_pos.le) (by linarith)))
             (norm_nonneg _)
+
+/-- Unnormalized form of Lemma `5.3` (`(5.13)`): under uniform bounded `h`-growth `(5.9a)` and
+uniform `h`-noncriticality `(5.9b)` with constants `T > e_*`, `C_T ≥ 1`, and `θ ∈ (0, 1)`, any
+solution `x` that is unbounded on `[e_*, +∞)` (without assuming `‖x(e_*)‖ = 1`) admits a
+solution-dependent threshold `T₁ > e_*` such that
+`‖x(t)‖ ≤ θ⁻¹ C_T (h(s) / h(t))^{ln θ / ln h(T)} ‖x(s)‖` for all `s ≥ t ≥ T₁`. -/
+theorem norm_le_of_unbounded_of_noncritical_unnormalized {J : Set ℝ} (hJ : IsTimeDomain J)
+    (h : GrowthRate J) {A : ℝ → (E →L[ℝ] E)} (hA : ContinuousOn A J) {T : J} (hT : h.one < T)
+    {C_T θ : ℝ} (hCT : 1 ≤ C_T) (hθ_pos : 0 < θ) (hθ_lt1 : θ < 1)
+    (hbg : ∀ x : ℝ → E, IsLinearSolution A J x →
+      ∀ s t : J, h.one ≤ s → s ≤ t → t ≤ h.mul s T → ‖x t‖ ≤ C_T * ‖x s‖)
+    (hnc : ∀ x : ℝ → E, IsLinearSolution A J x →
+      ∀ t : J, T ≤ t → ‖x t‖ ≤ θ * sSup { r : ℝ | ∃ u : J, h.dist u t ≤ T ∧ r = ‖x u‖ })
+    {x : ℝ → E} (hx : IsLinearSolution A J x)
+    (hunb : ¬ ∃ M : ℝ, ∀ u : J, h.one ≤ u → ‖x u‖ ≤ M) :
+    ∃ T₁ : J, h.one < T₁ ∧
+      ∀ t s : J, T₁ ≤ t → t ≤ s →
+        ‖x t‖ ≤ (θ⁻¹ * C_T) * (h.val s / h.val t) ^ (Real.log θ / Real.log (h.val T)) * ‖x s‖ := by
+  have hx1_ne : x h.one ≠ 0 := by
+    intro hx1_zero
+    apply hunb
+    refine ⟨0, fun u _ ↦ ?_⟩
+    have heq := eq_transitionMatrix_apply_of_isLinearSolution hJ hA hx h.one.2 u.2
+    rw [heq, hx1_zero, map_zero, norm_zero]
+  let c : ℝ := ‖x h.one‖
+  have hc_pos : 0 < c := norm_pos_iff.mpr hx1_ne
+  let y : ℝ → E := fun t ↦ c⁻¹ • x t
+  have hy : IsLinearSolution A J y := hx.smul c⁻¹
+  have hy1 : ‖y h.one‖ = 1 := by
+    dsimp only [y]
+    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hc_pos.le), inv_mul_cancel₀ hc_pos.ne']
+  have hy_unb : ¬ ∃ M : ℝ, ∀ u : J, h.one ≤ u → ‖y u‖ ≤ M := by
+    rintro ⟨M, hM⟩
+    apply hunb
+    refine ⟨c * M, fun u hu ↦ ?_⟩
+    have hnorm_y : ‖y u‖ = c⁻¹ * ‖x u‖ := by
+      dsimp only [y]
+      rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hc_pos.le)]
+    have hx_eq : ‖x u‖ = c * ‖y u‖ := by
+      rw [hnorm_y, ← mul_assoc, mul_inv_cancel₀ hc_pos.ne', one_mul]
+    rw [hx_eq]
+    exact mul_le_mul_of_nonneg_left (hM u hu) hc_pos.le
+  obtain ⟨T₁, hT₁, _, _, hbound⟩ := norm_le_of_unbounded_of_noncritical hJ h hA hT hCT hθ_pos
+    hθ_lt1 hbg hnc hy hy1 hy_unb
+  refine ⟨T₁, hT₁, fun t s ht hts ↦ ?_⟩
+  have hmul := mul_le_mul_of_nonneg_left (hbound t s ht hts) hc_pos.le
+  have hnorm_t : c * ‖y t‖ = ‖x t‖ := by
+    dsimp only [y]
+    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hc_pos.le), ← mul_assoc,
+      mul_inv_cancel₀ hc_pos.ne', one_mul]
+  have hnorm_s : c * ‖y s‖ = ‖x s‖ := by
+    dsimp only [y]
+    rw [norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr hc_pos.le), ← mul_assoc,
+      mul_inv_cancel₀ hc_pos.ne', one_mul]
+  calc ‖x t‖ = c * ‖y t‖ := hnorm_t.symm
+    _ ≤ c * ((θ⁻¹ * C_T) * (h.val s / h.val t) ^ (Real.log θ / Real.log (h.val T)) * ‖y s‖) :=
+          hmul
+    _ = (θ⁻¹ * C_T) * (h.val s / h.val t) ^ (Real.log θ / Real.log (h.val T)) * (c * ‖y s‖) := by
+          ring
+    _ = (θ⁻¹ * C_T) * (h.val s / h.val t) ^ (Real.log θ / Real.log (h.val T)) * ‖x s‖ := by
+          rw [hnorm_s]
 
 end BoundedUnboundedSolutions
 

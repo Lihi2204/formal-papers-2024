@@ -42,10 +42,11 @@ Stefan benchmark problems from Section 4 of Orazbek Narbek, Samat A. Kassabek, a
   convergent Widder heat-polynomial expansion (`example1Coeffs`, `example1Coeffs_isWidderStripSeq`,
   `heatPolySeries_example1Coeffs_eq`).
 - `Papers.arxiv_2410_19397.IsNeumannRoot`, `Papers.arxiv_2410_19397.exists_neumannRoot`,
-  `Papers.arxiv_2410_19397.example2Boundary`, `Papers.arxiv_2410_19397.example2Temp`,
-  `Papers.arxiv_2410_19397.example2Init`, `Papers.arxiv_2410_19397.example2Flux`, and
-  `Papers.arxiv_2410_19397.example2_isOnePhaseStefanSolution`: existence of the Neumann
-  transcendental similarity parameter $\alpha > 0$ ($\sqrt{\pi} \alpha e^{\alpha^2}
+  `Papers.arxiv_2410_19397.existsUnique_neumannRoot`, `Papers.arxiv_2410_19397.example2Boundary`,
+  `Papers.arxiv_2410_19397.example2Temp`, `Papers.arxiv_2410_19397.example2Init`,
+  `Papers.arxiv_2410_19397.example2Flux`, and
+  `Papers.arxiv_2410_19397.example2_isOnePhaseStefanSolution`: existence and uniqueness of the
+  Neumann transcendental similarity parameter $\alpha > 0$ ($\sqrt{\pi} \alpha e^{\alpha^2}
   \mathrm{erf}(\alpha) = 1$) and complete verification of the self-similar error-function
   Stefan benchmark (Example 4.2).
 
@@ -57,9 +58,9 @@ Stefan benchmark problems from Section 4 of Orazbek Narbek, Samat A. Kassabek, a
   * Section 4.1 (Example 4.1, Eq. (10)): `example1Boundary`, `example1Temp`, `example1Init`,
     `example1Flux`, `example1_isOnePhaseStefanSolution`, `example1_isInverseStefanSolution`,
     `example1Coeffs`, `example1Coeffs_isWidderStripSeq`, `heatPolySeries_example1Coeffs_eq`.
-  * Section 4.2 (Example 4.2): `IsNeumannRoot`, `exists_neumannRoot`, `example2Boundary`,
-    `example2Temp`, `example2Init`, `example2Flux`, `example2_isOnePhaseStefanSolution`,
-    `example2_isInverseStefanSolution`.
+  * Section 4.2 (Example 4.2): `IsNeumannRoot`, `exists_neumannRoot`,
+    `existsUnique_neumannRoot`, `example2Boundary`, `example2Temp`, `example2Init`,
+    `example2Flux`, `example2_isOnePhaseStefanSolution`, `example2_isInverseStefanSolution`.
 -/
 
 public section
@@ -306,14 +307,18 @@ theorem example1_isOnePhaseStefanSolution :
     fun t _ ↦ ⟨(hasDerivAt_space_example1Temp 0 t).differentiableAt,
       by simpa [reconstructedHeatFlux_apply] using example1Temp_flux t⟩,
     fun t _ ↦ example1Temp_dirichlet t,
-    fun t _ ↦ ?_⟩
+    fun t ht ↦ ?_⟩
   have hd := hasDerivAt_space_example1Temp (example1Boundary t) t
   have hst := example1Temp_stefan t
   rw [hd.deriv] at hst
-  have hval : -(1 * 1 / 1) * deriv example1Boundary t =
+  have hs' : derivWithin example1Boundary (Set.Icc 0 1) t = deriv example1Boundary t :=
+    ((hasDerivAt_example1Boundary t).hasDerivWithinAt.derivWithin
+      (uniqueDiffOn_Icc zero_lt_one t (Set.Ioc_subset_Icc_self ht))).trans
+      (hasDerivAt_example1Boundary t).deriv.symm
+  have hval : -(1 * 1 / 1) * derivWithin example1Boundary (Set.Icc 0 1) t =
       -1 / Real.sqrt 2 * Real.exp
         (1 - 1 / Real.sqrt 2 + t / 2 - example1Boundary t / Real.sqrt 2) := by
-    linarith
+    rw [hs']; linarith
   rw [hval]
   exact hd.hasDerivWithinAt
 
@@ -525,6 +530,35 @@ theorem exists_neumannRoot : ∃ α : ℝ, IsNeumannRoot α := by
     rw [hα0, hg0] at hα_eq
     norm_num at hα_eq
   exact ⟨α, hα_pos, hα_eq⟩
+
+/-- Uniqueness of the positive Neumann similarity root $\alpha > 0$ satisfying
+$\sqrt{\pi} \alpha e^{\alpha^2} \mathrm{erf}(\alpha) = 1$, via strict monotonicity on
+$(0, \infty)$. -/
+theorem existsUnique_neumannRoot : ∃! α : ℝ, IsNeumannRoot α := by
+  obtain ⟨α, hα⟩ := exists_neumannRoot
+  refine ⟨α, hα, fun β hβ ↦ ?_⟩
+  by_contra hne
+  have hlt : ∀ {x y : ℝ}, IsNeumannRoot x → IsNeumannRoot y → x < y → False := by
+    intro x y hx hy hxy
+    have hx0 : 0 < x := hx.1
+    have hy0 : 0 < y := hy.1
+    have h1 : Real.sqrt Real.pi * x < Real.sqrt Real.pi * y :=
+      mul_lt_mul_of_pos_left hxy (Real.sqrt_pos.mpr Real.pi_pos)
+    have h2 : Real.exp (x ^ 2) < Real.exp (y ^ 2) :=
+      Real.exp_lt_exp.mpr (sq_lt_sq' (by linarith) hxy)
+    have h3 : TauCeti.Real.erf x < TauCeti.Real.erf y := TauCeti.Real.strictMono_erf hxy
+    have h12 : Real.sqrt Real.pi * x * Real.exp (x ^ 2) <
+        Real.sqrt Real.pi * y * Real.exp (y ^ 2) :=
+      mul_lt_mul'' h1 h2 (mul_nonneg (Real.sqrt_nonneg _) hx0.le) (Real.exp_nonneg _)
+    have h123 : Real.sqrt Real.pi * x * Real.exp (x ^ 2) * TauCeti.Real.erf x <
+        Real.sqrt Real.pi * y * Real.exp (y ^ 2) * TauCeti.Real.erf y :=
+      mul_lt_mul'' h12 h3
+        (mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) hx0.le) (Real.exp_nonneg _))
+        (TauCeti.Real.erf_pos hx0).le
+    linarith [hx.2, hy.2]
+  rcases lt_or_gt_of_ne hne with h | h
+  · exact hlt hβ hα h
+  · exact hlt hα hβ h
 
 /-- Self-similar moving boundary $s_2(t) = 2 \alpha \sqrt{t + t_0}$ for Example 4.2. -/
 def example2Boundary (t₀ α t : ℝ) : ℝ :=
@@ -809,10 +843,15 @@ theorem example2_isOnePhaseStefanSolution {t₀ α : ℝ} (ht₀ : 0 < t₀) (h�
   have hd := hasDerivAt_space_example2Temp (α := α) ht₀ (example2Boundary t₀ α t) ht.1.le
   have hst := example2Temp_stefan ht₀ hα ht.1.le
   rw [hd.deriv] at hst
-  have hval : -(1 * 1 / 1) * deriv (example2Boundary t₀ α) t =
+  have hs' : derivWithin (example2Boundary t₀ α) (Set.Icc 0 1) t =
+      deriv (example2Boundary t₀ α) t :=
+    ((hasDerivAt_example2Boundary (α := α) ht₀ ht.1.le).hasDerivWithinAt.derivWithin
+      (uniqueDiffOn_Icc zero_lt_one t (Set.Ioc_subset_Icc_self ht))).trans
+      (hasDerivAt_example2Boundary (α := α) ht₀ ht.1.le).deriv.symm
+  have hval : -(1 * 1 / 1) * derivWithin (example2Boundary t₀ α) (Set.Icc 0 1) t =
       -Real.exp (-(example2Boundary t₀ α t / (2 * Real.sqrt (t + t₀))) ^ 2) /
         (Real.sqrt (Real.pi * (t + t₀)) * TauCeti.Real.erf α) := by
-    linarith
+    rw [hs']; linarith
   rw [hval]
   exact hd.hasDerivWithinAt
 

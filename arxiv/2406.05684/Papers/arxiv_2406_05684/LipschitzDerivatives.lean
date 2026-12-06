@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleksandr Maslyuchenko, Ziemowit Wójcicki,
    "Takagi-van der Waerden functions in metric spaces and its Lipschitz derivatives",
-   arXiv:2406.05684, https://arxiv.org/abs/2406.05684. Original paper copyright (c) 2024 the
+   arXiv:2406.05684v2, https://arxiv.org/abs/2406.05684v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import TauCeti.Topology.EMetricSpace.LocalLipschitzConstant
 /-!
 # Lipschitz Derivatives in Metric Spaces
 
-Formalization of Section 2 of Maslyuchenko and Wójcicki (`arXiv:2406.05684`), introducing the
+Formalization of Section 2 of Maslyuchenko and Wójcicki (`arXiv:2406.05684v2`), introducing the
 global Lipschitz constant, the local, big, and little Lipschitz derivatives (`localLipDeriv`,
 `bigLipDeriv`, `littleLipDeriv`), their ball-restricted approximations, monotonicity and
 comparison inequalities, and the associated Lipschitz regularity classes and exceptional sets.
@@ -60,45 +60,54 @@ variable {X Y : Type*} [MetricSpace X] [MetricSpace Y]
 /-! ### Lipschitz constant and Lipschitz derivatives -/
 
 /-- The global Lipschitz constant `‖f‖_lip = sup_{u ≠ v} d(f u, f v) / d(u, v) ∈ [0, +∞]`. -/
+@[nolint defsWithUnderscore]
 def lipschitzConst (f : X → Y) : ℝ≥0∞ :=
   ⨆ (u : X) (v : X) (_ : u ≠ v), edist (f u) (f v) / edist u v
 
 /-- The local Lipschitz derivative
 `𝕃ip f(x) = limsup_{(u, v) → (x, x), u ≠ v} d(f u, f v) / d(u, v)` at `x ∈ X`. -/
+@[nolint defsWithUnderscore]
 def localLipDeriv (f : X → Y) (x : X) : ℝ≥0∞ :=
   limsup (fun p : X × X ↦ edist (f p.1) (f p.2) / edist p.1 p.2)
     (𝓝 (x, x) ⊓ 𝓟 {p : X × X | p.1 ≠ p.2})
 
 /-- The big Lipschitz derivative `Lip f(x) = limsup_{u → x, u ≠ x} d(f u, f x) / d(u, x)` at
 `x ∈ X`, vanishing at isolated points. -/
+@[nolint defsWithUnderscore]
 def bigLipDeriv (f : X → Y) (x : X) : ℝ≥0∞ :=
   TauCeti.localLipschitzConstant f x
 
 /-- The little Lipschitz derivative `lip f(x) = liminf_{r → 0⁺} sup_{u ∈ B(x, r)} d(f u, f x) / r`
 at `x ∈ X`. -/
+@[nolint defsWithUnderscore]
 def littleLipDeriv (f : X → Y) (x : X) : ℝ≥0∞ :=
   liminf (fun r : ℝ ↦ ⨆ (u : X) (_ : u ∈ Metric.ball x r), edist (f u) (f x) / ENNReal.ofReal r)
     (𝓝[>] 0)
 
 /-- The `r`-local Lipschitz constant `𝕃ip^r f(x) = sup_{u ≠ v ∈ B(x, r)} d(f u, f v) / d(u, v)`. -/
+@[nolint defsWithUnderscore]
 def localLipBall (f : X → Y) (x : X) (r : ℝ) : ℝ≥0∞ :=
   ⨆ (u : X) (_ : u ∈ Metric.ball x r) (v : X) (_ : v ∈ Metric.ball x r) (_ : u ≠ v),
     edist (f u) (f v) / edist u v
 
 /-- The open-ball difference-quotient supremum `Lip^r f(x) = sup_{u ∈ B(x, r)} d(f u, f x) / r`. -/
+@[nolint defsWithUnderscore]
 def bigLipBall (f : X → Y) (x : X) (r : ℝ) : ℝ≥0∞ :=
   ⨆ (u : X) (_ : u ∈ Metric.ball x r), edist (f u) (f x) / ENNReal.ofReal r
 
 /-- The closed-ball difference-quotient supremum
 `Lip_+^r f(x) = sup_{u ∈ B[x, r]} d(f u, f x) / r`. -/
+@[nolint defsWithUnderscore]
 def bigLipClosedBall (f : X → Y) (x : X) (r : ℝ) : ℝ≥0∞ :=
   ⨆ (u : X) (_ : u ∈ Metric.closedBall x r), edist (f u) (f x) / ENNReal.ofReal r
 
 /-- The upper radial envelope `Lip_r f(x) = sup_{0 < ρ < r} Lip^ρ f(x)`. -/
+@[nolint defsWithUnderscore]
 def supBigLipBall (f : X → Y) (x : X) (r : ℝ) : ℝ≥0∞ :=
   ⨆ (ρ : ℝ) (_ : 0 < ρ) (_ : ρ < r), bigLipBall f x ρ
 
 /-- The lower radial envelope `lip_r f(x) = inf_{0 < ρ < r} Lip^ρ f(x)`. -/
+@[nolint defsWithUnderscore]
 def infBigLipBall (f : X → Y) (x : X) (r : ℝ) : ℝ≥0∞ :=
   ⨅ (ρ : ℝ) (_ : 0 < ρ) (_ : ρ < r), bigLipBall f x ρ
 
@@ -497,46 +506,57 @@ theorem bigLipDeriv_le_localLipDeriv (f : X → Y) (x : X) :
 /-! ### Regularity classes and infinite-derivative sets (Definition 2 & Proposition 2.2) -/
 
 /-- A function `f : X → Y` is `γ`-Lipschitz if `‖f‖_lip ≤ γ`. -/
+@[nolint defsWithUnderscore]
 def IsGammaLipschitz (γ : ℝ≥0∞) (f : X → Y) : Prop :=
   lipschitzConst f ≤ γ
 
 /-- A function `f : X → Y` is Lipschitz if `‖f‖_lip < ∞`. -/
+@[nolint defsWithUnderscore]
 def IsGlobalLipschitz (f : X → Y) : Prop :=
   lipschitzConst f < ⊤
 
 /-- A function `f : X → Y` is locally Lipschitz if `𝕃ip f(x) < ∞` everywhere. -/
+@[nolint defsWithUnderscore]
 def IsLocallyLipschitzDeriv (f : X → Y) : Prop :=
   ∀ x : X, localLipDeriv f x < ⊤
 
 /-- A function `f : X → Y` is pointwise Lipschitz if `Lip f(x) < ∞` everywhere. -/
+@[nolint defsWithUnderscore]
 def IsPointwiseLipschitz (f : X → Y) : Prop :=
   ∀ x : X, bigLipDeriv f x < ⊤
 
 /-- A function `f : X → Y` is weakly pointwise Lipschitz if `lip f(x) < ∞` everywhere. -/
+@[nolint defsWithUnderscore]
 def IsWeaklyPointwiseLipschitz (f : X → Y) : Prop :=
   ∀ x : X, littleLipDeriv f x < ⊤
 
 /-- The set `𝕃(f) = {x ∈ X : 𝕃ip f(x) < ∞}` of points of local Lipschitz continuity. -/
+@[nolint defsWithUnderscore]
 def localLipFiniteSet (f : X → Y) : Set X :=
   {x : X | localLipDeriv f x < ⊤}
 
 /-- The set `𝕃^∞(f) = {x ∈ X : 𝕃ip f(x) = ∞}` where the local Lipschitz derivative is infinite. -/
+@[nolint defsWithUnderscore]
 def localLipInfiniteSet (f : X → Y) : Set X :=
   {x : X | localLipDeriv f x = ⊤}
 
 /-- The set `L(f) = {x ∈ X : Lip f(x) < ∞}` of points of pointwise Lipschitz continuity. -/
+@[nolint defsWithUnderscore]
 def bigLipFiniteSet (f : X → Y) : Set X :=
   {x : X | bigLipDeriv f x < ⊤}
 
 /-- The set `L^∞(f) = {x ∈ X : Lip f(x) = ∞}` where the big Lipschitz derivative is infinite. -/
+@[nolint defsWithUnderscore]
 def bigLipInfiniteSet (f : X → Y) : Set X :=
   {x : X | bigLipDeriv f x = ⊤}
 
 /-- The set `ℓ(f) = {x ∈ X : lip f(x) < ∞}` of points of weak pointwise Lipschitz continuity. -/
+@[nolint defsWithUnderscore]
 def littleLipFiniteSet (f : X → Y) : Set X :=
   {x : X | littleLipDeriv f x < ⊤}
 
 /-- The set `ℓ^∞(f) = {x ∈ X : lip f(x) = ∞}` where the little Lipschitz derivative is infinite. -/
+@[nolint defsWithUnderscore]
 def littleLipInfiniteSet (f : X → Y) : Set X :=
   {x : X | littleLipDeriv f x = ⊤}
 

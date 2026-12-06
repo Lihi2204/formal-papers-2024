@@ -45,9 +45,9 @@ functions* (`lucky.tex`, `arXiv:2412.07873v1`, Sections 2–3).
 ## Source correspondence
 
 Anchored to `lucky.tex` (`arXiv:2412.07873v1`):
-- Section 2 (`\label{sec:Pollak}`, lines 80–89): circular parking model on `ZMod (n + 1)` and
+- Section 2 (`lucky.tex:69-89`): circular parking model on `ZMod (n + 1)` and
   cyclic shift representatives avoiding the extra spot.
-- Section 3 (`\label{prop:partial}`, lines 170–172): partial parking function enumeration
+- Proposition 3.1 (`lucky.tex:170-172`): partial parking function enumeration
   `(t + 1 - s)(t + 1)^{s - 1}` for `s ≤ t`.
 
 ## Formalization Notes
@@ -55,7 +55,7 @@ Anchored to `lucky.tex` (`arXiv:2412.07873v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_07873
 
@@ -67,6 +67,7 @@ section CircularParking
 
 /-- The set of spots in `ZMod (t + 1)` occupied after the first `m` cars of
 `y : Fin s → ZMod (t + 1)` park sequentially around the circle. -/
+@[nolint defsWithUnderscore]
 def circPrefixOccupied {s t : ℕ} (y : Fin s → ZMod (t + 1)) : ℕ → Finset (ZMod (t + 1))
   | 0 => ∅
   | m + 1 =>
@@ -80,6 +81,7 @@ def circPrefixOccupied {s t : ℕ} (y : Fin s → ZMod (t + 1)) : ℕ → Finset
     else prev
 
 /-- The circular parked spot of car `i : Fin s` under preferences `y : Fin s → ZMod (t + 1)`. -/
+@[nolint defsWithUnderscore]
 def circParkedSpot {s t : ℕ} (y : Fin s → ZMod (t + 1)) (i : Fin s) : ZMod (t + 1) :=
   let prev := circPrefixOccupied y i.1
   let cands := Finset.univ.filter fun d : Fin (t + 1) ↦
@@ -87,17 +89,20 @@ def circParkedSpot {s t : ℕ} (y : Fin s → ZMod (t + 1)) (i : Fin s) : ZMod (
   if h : cands.Nonempty then y i + ((cands.min' h).1 : ZMod (t + 1)) else y i
 
 /-- The set of all spots in `ZMod (t + 1)` occupied after all `s` cars park circularly. -/
+@[nolint defsWithUnderscore]
 def circOccupied {s t : ℕ} (y : Fin s → ZMod (t + 1)) : Finset (ZMod (t + 1)) :=
   circPrefixOccupied y s
 
 /-- Before any car enters the circular street, no spot is occupied. -/
 @[simp, grind =]
 theorem circPrefixOccupied_zero {s t : ℕ} (y : Fin s → ZMod (t + 1)) :
-    circPrefixOccupied y 0 = ∅ := rfl
+    circPrefixOccupied y 0 = ∅ := by
+  rw [circPrefixOccupied]
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.circOccupied`. -/
 theorem circOccupied_def {s t : ℕ} (y : Fin s → ZMod (t + 1)) :
-    circOccupied y = circPrefixOccupied y s := rfl
+    circOccupied y = circPrefixOccupied y s := by
+  rw [circOccupied]
 
 private theorem card_circPrefixOccupied_le {s t : ℕ} (y : Fin s → ZMod (t + 1)) (m : ℕ) :
     (circPrefixOccupied y m).card ≤ m := by
@@ -327,18 +332,22 @@ theorem circOccupied_add_const {s t : ℕ} (y : Fin s → ZMod (t + 1)) (c : ZMo
 
 /-- Car `i` is circularly lucky for `y : Fin s → ZMod (t + 1)` if it parks in its preferred
 spot `y i`. -/
+@[nolint defsWithUnderscore]
 def IsCircLucky {s t : ℕ} (y : Fin s → ZMod (t + 1)) (i : Fin s) : Prop :=
   circParkedSpot y i = y i
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.IsCircLucky`. -/
 theorem isCircLucky_def {s t : ℕ} (y : Fin s → ZMod (t + 1)) (i : Fin s) :
-    IsCircLucky y i = (circParkedSpot y i = y i) := rfl
+    IsCircLucky y i = (circParkedSpot y i = y i) := by
+  rw [IsCircLucky]
 
 /-- Characterization of `Papers.arxiv_2412_07873.IsCircLucky`. -/
 theorem isCircLucky_iff {s t : ℕ} (y : Fin s → ZMod (t + 1)) (i : Fin s) :
-    IsCircLucky y i ↔ circParkedSpot y i = y i := Iff.rfl
+    IsCircLucky y i ↔ circParkedSpot y i = y i := by
+  rw [IsCircLucky]
 
 /-- Decidability instance for `Papers.arxiv_2412_07873.IsCircLucky`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsCircLucky {s t : ℕ} (y : Fin s → ZMod (t + 1)) (i : Fin s) :
     Decidable (IsCircLucky y i) :=
   decidable_of_iff (circParkedSpot y i = y i) (isCircLucky_iff y i).symm
@@ -361,17 +370,21 @@ theorem isCircLucky_add_const {s t : ℕ} (y : Fin s → ZMod (t + 1)) (c : ZMod
   rw [isCircLucky_iff, isCircLucky_iff, circParkedSpot_add_const, add_left_inj]
 
 /-- Canonical embedding of linear preferences `Fin s → Fin t` into `Fin s → ZMod (t + 1)`. -/
+@[nolint defsWithUnderscore]
 def embedZModPartial {s t : ℕ} (x : Fin s → Fin t) : Fin s → ZMod (t + 1) :=
   fun i ↦ ((x i).1 : ZMod (t + 1))
 
 /-- Definitional unfolding of `Papers.arxiv_2412_07873.embedZModPartial`. -/
 theorem embedZModPartial_def {s t : ℕ} (x : Fin s → Fin t) :
-    embedZModPartial x = fun i ↦ ((x i).1 : ZMod (t + 1)) := rfl
+    embedZModPartial x = fun i ↦ ((x i).1 : ZMod (t + 1)) := by
+  unfold embedZModPartial
+  rfl
 
 /-- Pointwise evaluation of `Papers.arxiv_2412_07873.embedZModPartial`. -/
 @[simp, grind =]
 theorem embedZModPartial_apply {s t : ℕ} (x : Fin s → Fin t) (i : Fin s) :
-    embedZModPartial x i = ((x i).1 : ZMod (t + 1)) := rfl
+    embedZModPartial x i = ((x i).1 : ZMod (t + 1)) := by
+  rw [embedZModPartial_def]
 
 /-- `Papers.arxiv_2412_07873.embedZModPartial` is injective. -/
 theorem embedZModPartial_injective {s t : ℕ} :
@@ -432,7 +445,7 @@ private theorem circ_coupling_of_partial {s t : ℕ} {x : Fin s → Fin t}
     | zero => simp
     | succ m ih =>
       by_cases hm : m < s
-      · obtain ⟨k, hk⟩ := Option.isSome_iff_exists.mp (hx ⟨m, hm⟩)
+      · obtain ⟨k, hk⟩ := Option.isSome_iff_exists.mp (isPartialParkingFunction_iff.mp hx ⟨m, hm⟩)
         have hpark := hstep m ih ⟨m, hm⟩ k rfl hk
         rw [circPrefixOccupied_succ hst _ hm, ih, parkPrefixOccupied_succ, dite_eq_left hm, hk,
           Finset.image_insert, hpark]
@@ -544,14 +557,11 @@ theorem exists_mem_partialParkingFunctions_iff_notMem_circOccupied {s t : ℕ} (
           circ_step_of_notMem_circOccupied hst hnot hx_embed ⟨m, hm_lt⟩ ih'
         rw [circPrefixOccupied_succ hst y hm_lt, ih', parkPrefixOccupied_succ,
           dite_eq_left hm_lt, hpo, Finset.image_insert, hpark_eq]
-    have hx_pf : IsPartialParkingFunction x := by
-      intro i
-      obtain ⟨k, hpo, _⟩ :=
-        circ_step_of_notMem_circOccupied hst hnot hx_embed i (hstep_inv i.1 i.isLt.le)
-      exact (isPartialParkingFunction_iff).mpr (fun r ↦ by
+    have hx_pf : IsPartialParkingFunction x :=
+      (isPartialParkingFunction_iff).mpr fun r ↦ by
         obtain ⟨kr, hpor, _⟩ := circ_step_of_notMem_circOccupied hst hnot hx_embed r
           (hstep_inv r.1 r.isLt.le)
-        exact Option.isSome_iff_exists.mpr ⟨kr, hpor⟩) i
+        exact Option.isSome_iff_exists.mpr ⟨kr, hpor⟩
     exact ⟨x, mem_partialParkingFunctions.mpr hx_pf, hx_embed⟩
 
 /-- For a parking function `x : Fin n → Fin n`, car `i` is circularly lucky under

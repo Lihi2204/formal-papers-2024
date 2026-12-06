@@ -54,13 +54,14 @@ None in this module.
 
 namespace Papers.arxiv_2406_13971
 
-@[expose] public section
+public section
 
 section Dynamics
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
 /-- One step of gradient descent on objective `f` with learning rate `s`. -/
+@[expose]
 noncomputable def gdStep (f : E → ℝ) (s : ℝ) (x : E) : E :=
   x - s • gradient f x
 
@@ -74,6 +75,7 @@ theorem gdStep_real_apply (f : ℝ → ℝ) (s x : ℝ) :
   simp [gdStep, gradient_eq_deriv', smul_eq_mul]
 
 /-- The `k`-th iterate of gradient descent on `f` with learning rate `s` starting from `x₀`. -/
+@[expose]
 noncomputable def gdIter (f : E → ℝ) (s : ℝ) (x₀ : E) : ℕ → E
   | 0 => x₀
   | k + 1 => gdStep f s (gdIter f s x₀ k)
@@ -116,6 +118,7 @@ end Dynamics
 section BoundaryGrid
 
 /-- The `j`-th grid point on `[sMin, sMax]` subdivided into `N` equal segments. -/
+@[expose]
 noncomputable def gridPoint (sMin sMax : ℝ) (N j : ℕ) : ℝ :=
   sMin + (j : ℝ) * ((sMax - sMin) / (N : ℝ))
 
@@ -150,8 +153,13 @@ noncomputable def boundarySegments (D : ℝ → Prop) (sMin sMax : ℝ) (N : ℕ
     ¬(D (gridPoint sMin sMax N j.1) ↔ D (gridPoint sMin sMax N (j.1 + 1)))
 
 /-- Cardinality `|B_N|` of the coarse-grained boundary segment set. -/
+@[expose]
 noncomputable def boundarySegmentCount (D : ℝ → Prop) (sMin sMax : ℝ) (N : ℕ) : ℕ :=
   (boundarySegments D sMin sMax N).card
+
+theorem boundarySegmentCount_apply (D : ℝ → Prop) (sMin sMax : ℝ) (N : ℕ) :
+    boundarySegmentCount D sMin sMax N = (boundarySegments D sMin sMax N).card :=
+  rfl
 
 theorem mem_boundarySegments_iff {D : ℝ → Prop} {sMin sMax : ℝ} {N : ℕ} {j : Fin N} :
     j ∈ boundarySegments D sMin sMax N ↔
@@ -173,6 +181,7 @@ end BoundaryGrid
 section LossDefinitions
 
 /-- Unperturbed quadratic loss `f₀(x) = x²`. -/
+@[expose]
 def quadLoss (x : ℝ) : ℝ :=
   x ^ 2
 
@@ -184,6 +193,7 @@ theorem quadLoss_def : quadLoss = fun x ↦ x ^ 2 :=
   rfl
 
 /-- Additive cosine-perturbed quadratic loss `f₊(x) = x² + ε cos(2π x / λ)`. -/
+@[expose]
 noncomputable def additiveLoss (ε lam x : ℝ) : ℝ :=
   x ^ 2 + ε * Real.cos (2 * Real.pi * x / lam)
 
@@ -197,6 +207,7 @@ theorem additiveLoss_def (ε lam : ℝ) :
   rfl
 
 /-- Multiplicative cosine-perturbed quadratic loss `f_×(x) = x² (1 + ε cos(2π x / λ))`. -/
+@[expose]
 noncomputable def multiplicativeLoss (ε lam x : ℝ) : ℝ :=
   x ^ 2 * (1 + ε * Real.cos (2 * Real.pi * x / lam))
 
@@ -210,6 +221,7 @@ theorem multiplicativeLoss_def (ε lam : ℝ) :
   rfl
 
 /-- Two-frequency additive cosine-perturbed quadratic loss. -/
+@[expose]
 noncomputable def twoCosineAdditiveLoss (ε₁ lam₁ ε₂ lam₂ x : ℝ) : ℝ :=
   x ^ 2 + ε₁ * Real.cos (2 * Real.pi * x / lam₁) + ε₂ * Real.cos (2 * Real.pi * x / lam₂)
 
@@ -226,6 +238,7 @@ theorem twoCosineAdditiveLoss_def (ε₁ lam₁ ε₂ lam₂ : ℝ) :
   rfl
 
 /-- `d`-dimensional quadratic loss `∑ i, x_i²` on `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def quadLossNd {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i : Fin d, x i ^ 2
 
@@ -239,6 +252,7 @@ theorem quadLossNd_def (d : ℕ) :
   rfl
 
 /-- `d`-dimensional additive cosine-perturbed loss `∑ i, x_i² + ε ∑ i, cos(2π x_i / λ)`. -/
+@[expose]
 noncomputable def additiveLossNd {d : ℕ} (ε lam : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (∑ i : Fin d, x i ^ 2) + ε * ∑ i : Fin d, Real.cos (2 * Real.pi * x i / lam)
 
@@ -255,6 +269,7 @@ theorem additiveLossNd_def (d : ℕ) (ε lam : ℝ) :
 
 /-- `d`-dimensional multiplicative cosine-perturbed loss
 `(1 + ε ∑ i, cos(2π x_i / λ)) ∑ i, x_i²`. -/
+@[expose]
 noncomputable def multiplicativeLossNd {d : ℕ} (ε lam : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 + ε * ∑ i : Fin d, Real.cos (2 * Real.pi * x i / lam)) * ∑ i : Fin d, x i ^ 2
 
@@ -270,6 +285,7 @@ theorem multiplicativeLossNd_def (d : ℕ) (ε lam : ℝ) :
   rfl
 
 /-- Roughness `θ₊ = ε / λ²` of the additive cosine perturbation. -/
+@[expose]
 noncomputable def additiveRoughness (ε lam : ℝ) : ℝ :=
   ε / lam ^ 2
 
@@ -279,6 +295,7 @@ theorem additiveRoughness_apply (ε lam : ℝ) :
   rfl
 
 /-- Roughness `θ_× = ε` of the multiplicative cosine perturbation. -/
+@[expose]
 def multiplicativeRoughness (ε : ℝ) : ℝ :=
   ε
 

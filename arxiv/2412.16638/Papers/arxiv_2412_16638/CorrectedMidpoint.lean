@@ -61,7 +61,7 @@ Formalization of Sections 2.0--2.1 and Appendix A of Dravins, Koch, Griehl, and 
   $A$-stability proof, and the $k = 0$ induction typo at line 56.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_16638
 
@@ -76,20 +76,22 @@ variable {s : ℕ} {E : Type*} [AddCommMonoid E] [Module ℝ E]
 
 /-- Slope-form Runge--Kutta readout `y₀ + h • ∑ i, b_i • K_i` (`Sections/mixedRK.tex`, eq. `(2)`).
 -/
+@[nolint defsWithUnderscore]
 def slopeOutNonauto (T : ButcherTableau s) (h : ℝ) (y₀ : E) (K : Fin s → E) : E :=
   y₀ + h • ∑ i : Fin s, T.weights i • K i
 
 /-- Definitional unfolding of `slopeOutNonauto`. -/
 lemma slopeOutNonauto_def (T : ButcherTableau s) (h : ℝ) (y₀ : E) (K : Fin s → E) :
-    slopeOutNonauto T h y₀ K = y₀ + h • ∑ i : Fin s, T.weights i • K i := rfl
+    slopeOutNonauto T h y₀ K = y₀ + h • ∑ i : Fin s, T.weights i • K i := by rfl
 
 /-- Evaluation formula for `slopeOutNonauto`. -/
-@[simp, grind =] lemma slopeOutNonauto_apply (T : ButcherTableau s) (h : ℝ) (y₀ : E)
+@[grind =] lemma slopeOutNonauto_apply (T : ButcherTableau s) (h : ℝ) (y₀ : E)
     (K : Fin s → E) :
-    slopeOutNonauto T h y₀ K = y₀ + h • ∑ i : Fin s, T.weights i • K i := rfl
+    slopeOutNonauto T h y₀ K = y₀ + h • ∑ i : Fin s, T.weights i • K i := by rfl
 
 /-- Slope-form Runge--Kutta stage system: `K_i = f (t₀ + h * c_i) (y₀ + h • ∑ j, a_{ij} • K_j)`.
 -/
+@[nolint defsWithUnderscore]
 def IsSlopeSolutionNonauto (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E)
     (K : Fin s → E) : Prop :=
   ∀ i : Fin s, K i = f (t₀ + h * T.nodes i) (y₀ + h • ∑ j : Fin s, T.matrix i j • K j)
@@ -98,15 +100,15 @@ def IsSlopeSolutionNonauto (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h 
 lemma isSlopeSolutionNonauto_def (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) (y₀ : E)
     (K : Fin s → E) :
     IsSlopeSolutionNonauto T f t₀ h y₀ K =
-      ∀ i : Fin s, K i = f (t₀ + h * T.nodes i) (y₀ + h • ∑ j : Fin s, T.matrix i j • K j) :=
+      ∀ i : Fin s, K i = f (t₀ + h * T.nodes i) (y₀ + h • ∑ j : Fin s, T.matrix i j • K j) := by
   rfl
 
 /-- Characterization of `IsSlopeSolutionNonauto`. -/
-@[simp, grind =] lemma isSlopeSolutionNonauto_iff {T : ButcherTableau s} {f : ℝ → E → E}
+@[grind =] lemma isSlopeSolutionNonauto_iff {T : ButcherTableau s} {f : ℝ → E → E}
     {t₀ h : ℝ} {y₀ : E} {K : Fin s → E} :
     IsSlopeSolutionNonauto T f t₀ h y₀ K ↔
-      ∀ i : Fin s, K i = f (t₀ + h * T.nodes i) (y₀ + h • ∑ j : Fin s, T.matrix i j • K j) :=
-  Iff.rfl
+      ∀ i : Fin s, K i = f (t₀ + h * T.nodes i) (y₀ + h • ∑ j : Fin s, T.matrix i j • K j) := by
+  exact Iff.rfl
 
 /-- **Exact equivalence between slope-form and stage-value Runge--Kutta formulations**:
 for any tableau `T` and vector field `f`, `K ↦ (i ↦ y₀ + h • ∑ j, a_{ij} • K_j)` and
@@ -155,6 +157,7 @@ section CorrectedMidpointSplit
 (`Sections/mixedRK.tex`, Figure 1): `lowMatrix` holds the sole implicit low-precision entry
 `a_{0,0}^ε = 1 / 2`, `highMatrix` holds the subdiagonal high-precision explicit corrector entries
 `a_{j+1, j} = 1 / 2`, `weights` puts `1` on the final stage `n - 1`, and `nodes` are `1 / 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def correctedMidpointSplitTableau (n : ℕ) : SplitButcherTableau n where
   highMatrix := Matrix.of fun i j ↦ if i.1 = j.1 + 1 then (1 / 2 : ℝ) else 0
   lowMatrix := Matrix.of fun i j ↦ if i.1 = 0 ∧ j.1 = 0 then (1 / 2 : ℝ) else 0
@@ -167,25 +170,25 @@ lemma correctedMidpointSplitTableau_def (n : ℕ) :
       ⟨Matrix.of fun i j ↦ if i.1 = j.1 + 1 then (1 / 2 : ℝ) else 0,
        Matrix.of fun i j ↦ if i.1 = 0 ∧ j.1 = 0 then (1 / 2 : ℝ) else 0,
        fun i ↦ if i.1 + 1 = n then 1 else 0,
-       fun _ ↦ 1 / 2⟩ := rfl
+       fun _ ↦ 1 / 2⟩ := by rfl
 
 /-- Entrywise evaluation of `(correctedMidpointSplitTableau n).highMatrix`. -/
 @[simp, grind =] lemma correctedMidpointSplitTableau_highMatrix_apply (n : ℕ) (i j : Fin n) :
     (correctedMidpointSplitTableau n).highMatrix i j =
-      if i.1 = j.1 + 1 then (1 / 2 : ℝ) else 0 := rfl
+      if i.1 = j.1 + 1 then (1 / 2 : ℝ) else 0 := by rfl
 
 /-- Entrywise evaluation of `(correctedMidpointSplitTableau n).lowMatrix`. -/
 @[simp, grind =] lemma correctedMidpointSplitTableau_lowMatrix_apply (n : ℕ) (i j : Fin n) :
     (correctedMidpointSplitTableau n).lowMatrix i j =
-      if i.1 = 0 ∧ j.1 = 0 then (1 / 2 : ℝ) else 0 := rfl
+      if i.1 = 0 ∧ j.1 = 0 then (1 / 2 : ℝ) else 0 := by rfl
 
 /-- Componentwise evaluation of `(correctedMidpointSplitTableau n).weights`. -/
 @[simp, grind =] lemma correctedMidpointSplitTableau_weights_apply (n : ℕ) (i : Fin n) :
-    (correctedMidpointSplitTableau n).weights i = if i.1 + 1 = n then 1 else 0 := rfl
+    (correctedMidpointSplitTableau n).weights i = if i.1 + 1 = n then 1 else 0 := by rfl
 
 /-- Componentwise evaluation of `(correctedMidpointSplitTableau n).nodes`. -/
 @[simp, grind =] lemma correctedMidpointSplitTableau_nodes_apply (n : ℕ) (i : Fin n) :
-    (correctedMidpointSplitTableau n).nodes i = 1 / 2 := rfl
+    (correctedMidpointSplitTableau n).nodes i = 1 / 2 := by rfl
 
 /-- The combined Butcher tableau of `correctedMidpointSplitTableau n` coincides identically with
 `ButcherTableau.correctedMidpoint n`. -/

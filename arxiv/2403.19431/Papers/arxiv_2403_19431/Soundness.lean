@@ -46,12 +46,16 @@ Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v1`):
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for the documented discrepancies in Appendix Step (iii)
-(`lines 1366–1386`) and Step (ii) (`line 1359`) of `S5-igpl_1_.tex`, witnessed here by
-`not_isModalRel_appendixStepIIIRel` and `not_truth_lemma_appendixStepIIIRelGuarded`.
+1. Theorem 5.4 (`line 917`) omits the atom-set cardinality hypothesis from its statement while
+   Appendix Step (i) (`line 1344`) assumes infinitely many atomic formulas. `s5Proof_of_s5BValid`
+   and `s5BValid_iff_s5Proof` make `[Infinite P]` explicit; `not_soundness_of_unit` and
+   `not_soundness_of_finite` prove sharpness across all `[Finite P]`.
+2. See `README.md#formalization-notes` for the documented discrepancies in Appendix Step (iii)
+   (`lines 1366–1386`) and Step (ii) (`line 1359`) of `S5-igpl_1_.tex`, witnessed here by
+   `not_isModalRel_appendixStepIIIRel` and `not_truth_lemma_appendixStepIIIRelGuarded`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_19431
 

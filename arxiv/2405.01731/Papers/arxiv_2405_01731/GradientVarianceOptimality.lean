@@ -14,6 +14,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2405_01731.Defs
 public import Papers.arxiv_2405_01731.GradientVarianceMoments
 public import Mathlib.Analysis.Matrix.PosDef
 

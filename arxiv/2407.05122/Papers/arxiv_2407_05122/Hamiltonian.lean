@@ -14,13 +14,14 @@ module
 public import Papers.arxiv_2407_05122.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # The Brown Hamiltonian and Equations of Motion in Delaunay Variables
 
 Formalizes the double-averaged quadrupole Hamiltonian `ℋ_sec`, the Brown Hamiltonian `ℋ_B`, their
 Delaunay-element representations, and the resulting secular equations of motion for `dω₁/dt`,
-`dΩ₁/dt`, `dϖ₁/dt`, and `de₁/dt` from Sections 2.1 and 2.3 of Evgeni Grishin, *Irregular Fixation:
+`dΩ₁/dt`, `dϖ₁/dt`, and `de₁/dt` from Sections 2.1 and 2.2 of Evgeni Grishin, *Irregular Fixation:
 I. Fixed points and librating orbits of the Brown Hamiltonian* (`arXiv:2407.05122v1`).
 
 ## Main declarations
@@ -43,10 +44,9 @@ I. Fixed points and librating orbits of the Brown Hamiltonian* (`arXiv:2407.0512
 
 ## Source correspondence
 
-- `mnras_guide.tex`, Eq. `(1)`, Eq. `(2)`, Eq. `(4)`, Eq. `(8)` (`\label{htot}`, which omits
-  the additive gauge constant `-5 C` relative to Eq. `(2)`), Eq. `(9)`, Eq. `(10)`
-  (line 208), line 211 (coplanar circular `ω̇₁`, `Ω̇₁`, `ϖ̇₁`), Eq. `(11)`, and
-  Eq. `(12)` (lines 256–257).
+- `mnras_guide.tex`, Eq. `(1)`, Eq. `(2)`, Eq. `(4)`, Eq. `(8)` (which omits the additive gauge
+  constant `-5 C` relative to Eq. `(2)`), Eq. `(9)`, Eq. `(10)` (line 208), line 211 (coplanar
+  circular `ω̇₁`, `Ω̇₁`, `ϖ̇₁`), Eq. `(11)`, and Eq. `(12)` (lines 256–257).
 
 ## Formalization Notes
 
@@ -55,9 +55,11 @@ I. Fixed points and librating orbits of the Brown Hamiltonian* (`arXiv:2407.0512
   pericentre advance is `τ_sec (ω̇₁ + Ω̇₁) = 1 + (225/24) ε_SA`, matching
   `(3/4) ε (1 + (225/24) ε) = (3/4) ε + (225/32) ε²` in Eq. `(1)`), whereas line 211 prints
   `Ω̇₁ = -9 ε_SA / 32` and `ϖ̇₁ = 2 + 225 ε_SA / 24`.
-- In `mnras_guide.tex` line 216 (`Eq. (11)`), `∂(sin² ω₁)/∂ω₁ = sin(2ω₁)` is
-  misprinted as `cos(2ω₁)` with prefactor `+45/64` instead of `-45/16` (and line 215 prints a
-  redundant `1/τ_sec` in the intermediate denominator).
+- In `mnras_guide.tex` lines 215–216 (`Eq. (11)`), differentiating `G₁ = L₁ √(1 - e₁²)` gives
+  `dG₁/dt = -(L₁ e₁ / √(1 - e₁²)) de₁/dt`, so Hamilton's equation `dG₁/dt = -∂ℋ/∂ω₁` yields
+  `de₁/dt = +(√(1 - e₁²) / (L₁ e₁)) ∂ℋ/∂ω₁`; line 215 omits the minus sign from `dG₁/de₁`
+  (and prints a redundant `1/τ_sec` in the denominator), while line 216 prints `+45/64`
+  instead of `+45/16` and misprints `∂(sin² ω₁)/∂ω₁ = sin(2ω₁)` as `cos(2ω₁)`.
 -/
 
 public section
@@ -128,9 +130,11 @@ def dBigOmegaDtBrownDelaunay (C epsSA L₁ G₁ H₁ ω₁ : ℝ) : ℝ :=
     epsSA * C * ((27 : ℝ) / 8) * (H₁ / L₁) *
       (-(2 * H₁ / (3 * L₁ ^ 2)) + 5 * Real.sin ω₁ ^ 2 * (2 * H₁ / G₁ ^ 2 - 2 * H₁ / L₁ ^ 2))
 
-/-- Normalized Brown eccentricity rate `τ_sec de₁/dt|_B` derived from `-∂ℋ_B/∂ω₁`. -/
+/-- Normalized Brown eccentricity rate `τ_sec de₁/dt|_B` derived from Hamilton's equation
+`dG₁/dt = -∂ℋ_B/∂ω₁` and `G₁ = L₁ √(1 - e₁²)`
+(so `de₁/dt|_B = (√(1 - e₁²) / (L₁ e₁)) ∂ℋ_B/∂ω₁`). -/
 def tauSecDeDtBrown (epsSA e₁ inc ω₁ : ℝ) : ℝ :=
-  -((45 : ℝ) / 16) * epsSA * (1 - e₁ ^ 2) * e₁ * Real.cos inc * Real.sin inc ^ 2 *
+  ((45 : ℝ) / 16) * epsSA * (1 - e₁ ^ 2) * e₁ * Real.cos inc * Real.sin inc ^ 2 *
     Real.sin (2 * ω₁)
 
 /-- Combined quadrupole and Brown normalized apsidal precession rate `τ_sec √(1 - e₁²) dω₁/dt`. -/
@@ -214,7 +218,7 @@ theorem dBigOmegaDtBrownDelaunay_apply (C epsSA L₁ G₁ H₁ ω₁ : ℝ) :
 
 theorem tauSecDeDtBrown_apply (epsSA e₁ inc ω₁ : ℝ) :
     tauSecDeDtBrown epsSA e₁ inc ω₁ =
-      -((45 : ℝ) / 16) * epsSA * (1 - e₁ ^ 2) * e₁ * Real.cos inc * Real.sin inc ^ 2 *
+      ((45 : ℝ) / 16) * epsSA * (1 - e₁ ^ 2) * e₁ * Real.cos inc * Real.sin inc ^ 2 *
         Real.sin (2 * ω₁) := by
   unfold tauSecDeDtBrown; rfl
 
@@ -611,11 +615,51 @@ theorem coplanar_nodal_varpi_paper_counterexample :
       (2 + ((225 : ℝ) / 24) * ((1 : ℝ) / 10) ≠ 1 + ((225 : ℝ) / 24) * ((1 : ℝ) / 10)) := by
   constructor <;> norm_num
 
-/-- Normalized Brown eccentricity rate `τ_sec de₁/dt|_B = -(τ_sec √(1 - e₁²) / (L₁ e₁)) ∂ℋ_B/∂ω₁`
-equals `-(45/16) ε_SA (1 - e₁²) e₁ cos ι sin² ι sin(2ω₁)`. -/
+/-- Derivative `dG₁/de₁ = -L₁ e₁ / √(1 - e₁²)` of `G₁(e₁) = L₁ √(1 - e₁²)`. -/
+theorem hasDerivAt_delaunayG₁_ecc (L₁ e₁ : ℝ) (he₁ : e₁ ^ 2 < 1) :
+    HasDerivAt (fun e ↦ L₁ * Real.sqrt (1 - e ^ 2))
+      (-(L₁ * e₁ / Real.sqrt (1 - e₁ ^ 2))) e₁ := by
+  have h1 : 0 < 1 - e₁ ^ 2 := by linarith
+  have he_sq : HasDerivAt (fun e : ℝ ↦ e ^ 2) (2 * e₁) e₁ := by
+    have h : HasDerivAt (fun e : ℝ ↦ e * e) (1 * e₁ + e₁ * 1) e₁ :=
+      (hasDerivAt_id' e₁).mul (hasDerivAt_id' e₁)
+    simpa only [sq, one_mul, mul_one, two_mul] using h
+  have hinner : HasDerivAt (fun e : ℝ ↦ 1 - e ^ 2) (-2 * e₁) e₁ := by
+    convert (hasDerivAt_const e₁ (1 : ℝ)).sub he_sq using 1
+    ring
+  have hsqrt : HasDerivAt (fun e : ℝ ↦ Real.sqrt (1 - e ^ 2))
+      ((-2 * e₁) / (2 * Real.sqrt (1 - e₁ ^ 2))) e₁ :=
+    hinner.sqrt h1.ne'
+  refine (hsqrt.const_mul L₁).congr_deriv ?_
+  have hs : Real.sqrt (1 - e₁ ^ 2) ≠ 0 := (Real.sqrt_pos.mpr h1).ne'
+  field_simp [hs]
+
+/-- Orbital-element evaluation of `∂ℋ_B/∂ω₁` from `hasDerivAt_brownHamiltonianDelaunay_ω₁`. -/
+theorem hasDerivAt_brownHamiltonianDelaunay_ω₁_orbital (C epsSA L₁ e₁ inc ω₁ : ℝ) (hL : L₁ ≠ 0)
+    (he₁ : e₁ ^ 2 < 1) :
+    HasDerivAt
+      (fun ω ↦ brownHamiltonianDelaunay C epsSA L₁ (L₁ * Real.sqrt (1 - e₁ ^ 2))
+        (L₁ * Real.sqrt (1 - e₁ ^ 2) * Real.cos inc) ω)
+      (-epsSA * C * ((27 : ℝ) / 8) * verticalAngularMomentum e₁ inc *
+        (-5 * (e₁ ^ 2 * Real.sin inc ^ 2) * Real.sin (2 * ω₁))) ω₁ := by
+  have h1 : 0 < 1 - e₁ ^ 2 := by linarith
+  have hs : Real.sqrt (1 - e₁ ^ 2) ≠ 0 := (Real.sqrt_pos.mpr h1).ne'
+  have hsq : Real.sqrt (1 - e₁ ^ 2) ^ 2 = 1 - e₁ ^ 2 := Real.sq_sqrt h1.le
+  have hsin : Real.sin inc ^ 2 = 1 - Real.cos inc ^ 2 := Real.sin_sq inc
+  refine (hasDerivAt_brownHamiltonianDelaunay_ω₁ C epsSA L₁ (L₁ * Real.sqrt (1 - e₁ ^ 2))
+    (L₁ * Real.sqrt (1 - e₁ ^ 2) * Real.cos inc) ω₁).congr_deriv ?_
+  rw [verticalAngularMomentum_apply]
+  field_simp [hL, hs]
+  rw [hsq, hsin]
+  ring
+
+/-- Normalized Brown eccentricity rate `τ_sec de₁/dt|_B`: differentiating `G₁ = L₁ √(1 - e₁²)`
+gives `dG₁/de₁ = -L₁ e₁ / √(1 - e₁²)`, so Hamilton's equation `dG₁/dt = -∂ℋ_B/∂ω₁` yields
+`τ_sec de₁/dt|_B = (τ_sec √(1 - e₁²) / (L₁ e₁)) ∂ℋ_B/∂ω₁`, which equals
+`+(45/16) ε_SA (1 - e₁²) e₁ cos ι sin² ι sin(2ω₁)`. -/
 theorem tauSecDeDtBrown_eq_deriv (C epsSA L₁ e₁ inc ω₁ : ℝ) (hC : C ≠ 0) (hL : L₁ ≠ 0)
     (he₀ : e₁ ≠ 0) (he₁ : e₁ ^ 2 < 1) :
-    -(L₁ / (6 * C)) * (Real.sqrt (1 - e₁ ^ 2) / (L₁ * e₁)) *
+    (L₁ / (6 * C)) * (Real.sqrt (1 - e₁ ^ 2) / (L₁ * e₁)) *
         (-epsSA * C * ((27 : ℝ) / 8) * verticalAngularMomentum e₁ inc *
           (-5 * (e₁ ^ 2 * Real.sin inc ^ 2) * Real.sin (2 * ω₁))) =
       tauSecDeDtBrown epsSA e₁ inc ω₁ := by

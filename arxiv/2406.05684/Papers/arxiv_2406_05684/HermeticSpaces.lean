@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleksandr Maslyuchenko, Ziemowit Wójcicki,
    "Takagi-van der Waerden functions in metric spaces and its Lipschitz derivatives",
-   arXiv:2406.05684, https://arxiv.org/abs/2406.05684. Original paper copyright (c) 2024 the
+   arXiv:2406.05684v2, https://arxiv.org/abs/2406.05684v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,19 +17,21 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 /-!
 # Hermetic Metric Spaces and Little Lipschitz Derivatives
 
-Formalization of Section 6 of Maslyuchenko and Wójcicki (`arXiv:2406.05684`), defining open
+Formalization of Section 6 of Maslyuchenko and Wójcicki (`arXiv:2406.05684v2`), defining open
 shells, shell porosity, pointwise hermeticity, global hermeticity, and the radius of hermeticity,
 establishing the duality `p^s(X, x) = 1 - H(X, x)`, characterizing the radius of hermeticity,
-showing that subspaces `M ⊆ interior (closure M)` of nontrivial normed spaces are hermetic, and
-proving that `lip f(x) = ⊤` at every non-isolated point `x` for Takagi–van der Waerden functions
-of type `(a, b)` on a hermetic metric space when `2b / (a - b) + 1 / (b - 1) < H(X) / 8`.
+showing that subspaces `M ⊆ interior (closure M)` of normed spaces are hermetic (with
+`H(M, x) = 1` when the ambient normed space is nontrivial), and proving that `lip f(x) = ⊤` at
+every non-isolated point `x` for Takagi–van der Waerden functions of type `(a, b)` on a hermetic
+metric space when `2b / (a - b) + 1 / (b - 1) < H(X) / 8`.
 
 ## Main declarations
 
-* `openShell`, `shellPorosity`: open shells `B(x, R) \ closedBall x r` and shell porosity
-  `p^s(X, x)`.
+* `openShell`, `isOpen_openShell`, `shellPorosity`: open shells
+  `B(x, R) \ closure (B(x, r))` and shell porosity `p^s(X, x)`.
 * `pointwiseHermeticity`, `hermeticity`, `IsHermetic`: pointwise hermeticity `H(X, x)`,
-  global hermeticity `H(X)`, and the hermetic metric space predicate `0 < H(X)`.
+  global hermeticity `H(X)` (infimum in `[0, 1]` over `X^d`), and the hermetic metric space
+  predicate `0 < H(X)`.
 * `shellPorosity_eq_one_sub_pointwiseHermeticity`, `isHermetic_iff_exists_shellPorosity_le`:
   Proposition 6.1 relating shell porosity and hermeticity.
 * `pointwiseHermeticity_eq_toReal_littleLipDeriv_dist`, `hermeticityRadius`,
@@ -39,7 +41,9 @@ of type `(a, b)` on a hermetic metric space when `2b / (a - b) + 1 / (b - 1) < H
   `le_hermeticityRadius_of_lt`, `prop_6_2_counterexample`: Proposition 6.2, its sharp radius
   bound, and a counterexample on `[0, 1/4] ∪ [1/2, 1]` to the unrelaxed radius inequality.
 * `pointwiseHermeticity_subtype_eq_one_of_subset_interior_closure`,
-  `isHermetic_subtype_of_subset_interior_closure`, `isHermetic_normedSpace`: Proposition 6.3.
+  `prop_6_3_trivial_counterexample`, `isHermetic_subtype_of_subset_interior_closure`,
+  `isHermetic_normedSpace`: Proposition 6.3 and counterexample on `Fin 0 → ℝ` showing
+  `[Nontrivial E]` is necessary for the pointwise claim `H(M, x) = 1`.
 * `exists_abs_sub_infDist_ge_of_isMaximalEpsilonSeparated`: Lemma 6.4 lower-bounding the
   variation of `d(·, S)` on `closedBall x ε`.
 * `littleLipDeriv_eq_top_of_isTWFunction`: Theorem 6.5 proving `lip f(x) = ⊤` at every
@@ -58,6 +62,10 @@ of type `(a, b)` on a hermetic metric space when `2b / (a - b) + 1 / (b - 1) < H
 
 ## Formalization Notes
 
+* In Definition 7 (`main.tex`, line 713), `H(X) = inf_{x ∈ X^d} H(X, x)` is the infimum of values
+  in `[0, 1]`, so we define `hermeticity X` as `sInf (pointwiseHermeticity X '' derivedSet univ)`
+  when `X^d` is nonempty and `1` when `X^d = ∅`, matching the unconditional equivalence in
+  Proposition 6.1 (`isHermetic_iff_exists_shellPorosity_le`).
 * In Proposition 6.2 (`main.tex`, line 763), the converse asserts both `H(X, x) ≥ λ` and
   `RH_λ(X, x) ≥ ε` when `∀ r ∈ [0, ε), ∃ u ∈ X, λ r ≤ |x - u|_X ≤ r`. While `H(X, x) ≥ λ`
   holds (`le_pointwiseHermeticity`) and `RH_{λ'}(X, x) ≥ ε` holds for every `0 ≤ λ' < λ`
@@ -65,6 +73,10 @@ of type `(a, b)` on a hermetic metric space when `2b / (a - b) + 1 / (b - 1) < H
   on `M = [0, 1/4] ∪ [1/2, 1] ⊆ ℝ` at `x = 0` with `λ = 1/2` and `ε = 1`, we have `H(M, 0) = 1`,
   the covering hypothesis holds for all `r ∈ [0, 1)`, yet `lip_{1/2} d_0(0) = 1/2`, so
   `RH_{1/2}(M, 0) = 1/2 < 1` (`prop_6_2_counterexample`).
+* In Proposition 6.3 (`main.tex`, lines 766–768), the pointwise equality `H(M, x) = 1` requires
+  the ambient normed space `E` to be nontrivial (`[Nontrivial E]`): in `E = Fin 0 → ℝ`, the
+  subspace `M = univ` satisfies `M ⊆ interior (closure M)` and `M.Nonempty`, yet `H(M, 0) = 0 ≠ 1`
+  (`prop_6_3_trivial_counterexample`).
 -/
 
 public section
@@ -78,20 +90,26 @@ namespace Papers.arxiv_2406_05684
 
 /-! ### Open shells, shell porosity, and hermeticity (Definitions 6 & 7) -/
 
-/-- The open shell `S(x, r, R) = B(x, R) \ closedBall x r` about `x` of radii `r` and `R`. -/
+/-- The open shell `S(x, r, R) = B(x, R) \ closure (B(x, r))` about `x` of radii `r` and `R`. -/
+@[nolint defsWithUnderscore]
 def openShell {X : Type*} [MetricSpace X] (x : X) (r R : ℝ) : Set X :=
-  Metric.ball x R \ Metric.closedBall x r
+  Metric.ball x R \ closure (Metric.ball x r)
 
 theorem openShell_def {X : Type*} [MetricSpace X] (x : X) (r R : ℝ) :
-    openShell x r R = Metric.ball x R \ Metric.closedBall x r := by
+    openShell x r R = Metric.ball x R \ closure (Metric.ball x r) := by
   unfold openShell; rfl
+
+theorem isOpen_openShell {X : Type*} [MetricSpace X] (x : X) (r R : ℝ) :
+    IsOpen (openShell x r R) :=
+  Metric.isOpen_ball.sdiff isClosed_closure
 
 @[simp]
 theorem mem_openShell {X : Type*} [MetricSpace X] {x u : X} {r R : ℝ} :
-    u ∈ openShell x r R ↔ r < dist u x ∧ dist u x < R := by
-  rw [openShell_def, Set.mem_sdiff, Metric.mem_ball, Metric.mem_closedBall, not_le, and_comm]
+    u ∈ openShell x r R ↔ dist u x < R ∧ u ∉ closure (Metric.ball x r) := by
+  rw [openShell_def, Set.mem_sdiff, Metric.mem_ball]
 
 /-- Definition 6: the shell porosity `p^s(X, x)` of a metric space `X` at `x ∈ X`. -/
+@[nolint defsWithUnderscore]
 def shellPorosity (X : Type*) [MetricSpace X] (x : X) : ℝ :=
   limsup (fun r : ℝ ↦
     (sSup {h : ℝ | 0 ≤ h ∧ h ≤ r ∧ ∃ t : ℝ, 0 ≤ t ∧ t ≤ r - h ∧ openShell x t (t + h) = ∅}) / r)
@@ -107,6 +125,7 @@ theorem shellPorosity_def (X : Type*) [MetricSpace X] (x : X) :
 
 /-- Definition 7 (part 1): the pointwise hermeticity
 `H(X, x) = liminf_{r → 0⁺} (sup_{u ∈ B(x, r)} dist u x) / r` at `x ∈ X`. -/
+@[nolint defsWithUnderscore]
 def pointwiseHermeticity (X : Type*) [MetricSpace X] (x : X) : ℝ :=
   liminf (fun r : ℝ ↦ (sSup ((fun u ↦ dist u x) '' Metric.ball x r)) / r) (𝓝[>] 0)
 
@@ -115,15 +134,37 @@ theorem pointwiseHermeticity_def (X : Type*) [MetricSpace X] (x : X) :
       liminf (fun r : ℝ ↦ (sSup ((fun u ↦ dist u x) '' Metric.ball x r)) / r) (𝓝[>] 0) := by
   unfold pointwiseHermeticity; rfl
 
-/-- Definition 7 (part 2): the hermeticity `H(X) = inf_{x ∈ X^d} H(X, x)` of `X`. -/
-def hermeticity (X : Type*) [MetricSpace X] : ℝ :=
-  sInf (pointwiseHermeticity X '' derivedSet (univ : Set X))
+/-- Definition 7 (part 2): the hermeticity `H(X) = inf_{x ∈ X^d} H(X, x)` of `X` in `[0, 1]`,
+taking `1` when `X^d = ∅`. -/
+@[nolint defsWithUnderscore]
+def hermeticity (X : Type*) [MetricSpace X] : ℝ := by
+  classical
+  exact if (derivedSet (univ : Set X)).Nonempty then
+    sInf (pointwiseHermeticity X '' derivedSet (univ : Set X)) else 1
 
 theorem hermeticity_def (X : Type*) [MetricSpace X] :
-    hermeticity X = sInf (pointwiseHermeticity X '' derivedSet (univ : Set X)) := by
+    hermeticity X = by
+      classical
+      exact if (derivedSet (univ : Set X)).Nonempty then
+        sInf (pointwiseHermeticity X '' derivedSet (univ : Set X)) else 1 := by
   unfold hermeticity; rfl
 
+theorem hermeticity_eq_sInf_of_nonempty {X : Type*} [MetricSpace X]
+    (hnd : (derivedSet (univ : Set X)).Nonempty) :
+    hermeticity X = sInf (pointwiseHermeticity X '' derivedSet (univ : Set X)) := by
+  rw [hermeticity_def]
+  classical
+  exact ite_eq_left hnd
+
+theorem hermeticity_eq_one_of_derivedSet_eq_empty {X : Type*} [MetricSpace X]
+    (hem : derivedSet (univ : Set X) = ∅) :
+    hermeticity X = 1 := by
+  rw [hermeticity_def]
+  classical
+  exact ite_eq_right (by simp [hem])
+
 /-- Definition 7 (part 3): a metric space `X` is hermetic if `0 < H(X)`. -/
+@[nolint defsWithUnderscore]
 def IsHermetic (X : Type*) [MetricSpace X] : Prop :=
   0 < hermeticity X
 
@@ -205,23 +246,34 @@ theorem pointwiseHermeticity_le_one (X : Type*) [MetricSpace X] (x : X) :
 
 /-- Global hermeticity is always nonnegative: `0 ≤ H(X)`. -/
 theorem hermeticity_nonneg (X : Type*) [MetricSpace X] : 0 ≤ hermeticity X := by
-  rw [hermeticity_def]
-  exact Real.sInf_nonneg fun _ ⟨x, _, hx⟩ ↦ hx ▸ pointwiseHermeticity_nonneg X x
+  by_cases hnd : (derivedSet (univ : Set X)).Nonempty
+  · rw [hermeticity_eq_sInf_of_nonempty hnd]
+    exact Real.sInf_nonneg fun _ ⟨x, _, hx⟩ ↦ hx ▸ pointwiseHermeticity_nonneg X x
+  · rw [Set.not_nonempty_iff_eq_empty] at hnd
+    rw [hermeticity_eq_one_of_derivedSet_eq_empty hnd]
+    exact zero_le_one
+
+/-- Global hermeticity is bounded above by `1`: `H(X) ≤ 1`. -/
+theorem hermeticity_le_one (X : Type*) [MetricSpace X] : hermeticity X ≤ 1 := by
+  by_cases hnd : (derivedSet (univ : Set X)).Nonempty
+  · obtain ⟨x, hx⟩ := hnd
+    rw [hermeticity_eq_sInf_of_nonempty ⟨x, hx⟩]
+    refine (csInf_le ⟨0, forall_mem_image.2 fun y _ ↦ pointwiseHermeticity_nonneg X y⟩
+      (mem_image_of_mem _ hx)).trans (pointwiseHermeticity_le_one X x)
+  · rw [Set.not_nonempty_iff_eq_empty] at hnd
+    rw [hermeticity_eq_one_of_derivedSet_eq_empty hnd]
 
 /-- When `X^d` is nonempty, `H(X) ≤ 1`. -/
 theorem hermeticity_le_one_of_nonempty_derivedSet {X : Type*} [MetricSpace X]
-    (hnd : (derivedSet (univ : Set X)).Nonempty) :
-    hermeticity X ≤ 1 := by
-  obtain ⟨x, hx⟩ := hnd
-  rw [hermeticity_def]
-  refine (csInf_le ⟨0, forall_mem_image.2 fun y _ ↦ pointwiseHermeticity_nonneg X y⟩
-    (mem_image_of_mem _ hx)).trans (pointwiseHermeticity_le_one X x)
+    (_hnd : (derivedSet (univ : Set X)).Nonempty) :
+    hermeticity X ≤ 1 :=
+  hermeticity_le_one X
 
 /-- For every non-isolated point `x ∈ X^d`, `H(X) ≤ H(X, x)`. -/
 theorem hermeticity_le_pointwiseHermeticity {X : Type*} [MetricSpace X] {x : X}
     (hx : x ∈ derivedSet (univ : Set X)) :
     hermeticity X ≤ pointwiseHermeticity X x := by
-  rw [hermeticity_def]
+  rw [hermeticity_eq_sInf_of_nonempty ⟨x, hx⟩]
   exact csInf_le ⟨0, forall_mem_image.2 fun y _ ↦ pointwiseHermeticity_nonneg X y⟩
     (mem_image_of_mem _ hx)
 
@@ -244,9 +296,8 @@ private lemma zero_mem_outerShellWidthSet {X : Type*} [MetricSpace X]
     (x : X) {r : ℝ} (hr : 0 < r) :
     (0 : ℝ) ∈ outerShellWidthSet x r := by
   refine ⟨le_rfl, hr.le, ?_⟩
-  ext u
-  simp only [mem_openShell, sub_zero, mem_empty_iff_false, iff_false, not_and, not_lt]
-  exact fun h ↦ h.le
+  rw [sub_zero, openShell_def, Set.sdiff_eq_empty]
+  exact subset_closure
 
 private lemma shellWidthSet_bddAbove {X : Type*} [MetricSpace X] (x : X) (r : ℝ) :
     BddAbove (shellWidthSet x r) :=
@@ -258,26 +309,40 @@ private lemma sSup_outerShellWidthSet_eq {X : Type*} [MetricSpace X]
   set d := sSup ((fun u ↦ dist u x) '' Metric.ball x r)
   have hd0 : 0 ≤ d := sSup_dist_ball_nonneg x hr
   have hdr : d ≤ r := sSup_dist_ball_le x hr
-  have hmem : r - d ∈ outerShellWidthSet x r := by
-    refine ⟨sub_nonneg.2 hdr, sub_le_self r hd0, ?_⟩
-    rw [sub_sub_cancel]
-    ext u
-    simp only [mem_openShell, mem_empty_iff_false, iff_false, not_and]
-    intro hdu hux
-    exact not_lt.2 (le_csSup (dist_image_ball_bddAbove x r) ⟨u, Metric.mem_ball.2 hux, rfl⟩) hdu
-  refine le_antisymm ?_ (le_csSup ((shellWidthSet_bddAbove x r).mono
-    (outerShellWidthSet_subset_shellWidthSet x r)) hmem)
-  refine csSup_le ⟨r - d, hmem⟩ ?_
-  rintro h ⟨_, _, hemp⟩
-  have hd_le : d ≤ r - h := by
-    refine csSup_le (dist_image_ball_nonempty x hr) ?_
-    rintro _ ⟨u, hu, rfl⟩
-    by_contra hnot
-    push Not at hnot
-    have hu_shell : u ∈ openShell x (r - h) r := mem_openShell.2 ⟨hnot, Metric.mem_ball.1 hu⟩
-    rw [hemp] at hu_shell
-    exact hu_shell
-  linarith
+  have hne : (outerShellWidthSet x r).Nonempty := ⟨0, zero_mem_outerShellWidthSet x hr⟩
+  have hbdd : BddAbove (outerShellWidthSet x r) :=
+    (shellWidthSet_bddAbove x r).mono (outerShellWidthSet_subset_shellWidthSet x r)
+  refine le_antisymm ?_ ?_
+  · refine csSup_le hne ?_
+    rintro h ⟨_, _, hemp⟩
+    have hd_le : d ≤ r - h := by
+      refine csSup_le (dist_image_ball_nonempty x hr) ?_
+      rintro _ ⟨u, hu, rfl⟩
+      have hu_cl : u ∈ closure (Metric.ball x (r - h)) := by
+        by_contra hu_not
+        have hu_shell : u ∈ openShell x (r - h) r :=
+          mem_openShell.2 ⟨Metric.mem_ball.1 hu, hu_not⟩
+        rw [hemp] at hu_shell
+        exact hu_shell
+      exact Metric.mem_closedBall.1 (Metric.closure_ball_subset_closedBall hu_cl)
+    linarith
+  · by_contra hlt
+    push Not at hlt
+    have h0_le_sup : 0 ≤ sSup (outerShellWidthSet x r) :=
+      le_csSup hbdd (zero_mem_outerShellWidthSet x hr)
+    set h : ℝ := (sSup (outerShellWidthSet x r) + (r - d)) / 2
+    have hh_eq : h = (sSup (outerShellWidthSet x r) + (r - d)) / 2 := rfl
+    have hh0 : 0 ≤ h := by dsimp [h]; linarith
+    have hh_lt : h < r - d := by dsimp [h]; linarith
+    have hhr : h ≤ r := by linarith
+    have hh_mem : h ∈ outerShellWidthSet x r := by
+      refine ⟨hh0, hhr, ?_⟩
+      rw [openShell_def, Set.sdiff_eq_empty]
+      intro u hu
+      have hud : dist u x ≤ d := le_csSup (dist_image_ball_bddAbove x r) ⟨u, hu, rfl⟩
+      exact subset_closure (Metric.mem_ball.2 (by linarith))
+    have hh_le_sup : h ≤ sSup (outerShellWidthSet x r) := le_csSup hbdd hh_mem
+    linarith [hh_eq]
 
 /-- Proposition 6.1 (part 1): at every point `x ∈ X`, `p^s(X, x) = 1 - H(X, x)`. -/
 theorem shellPorosity_eq_one_sub_pointwiseHermeticity (X : Type*) [MetricSpace X] (x : X) :
@@ -383,10 +448,9 @@ theorem shellPorosity_eq_one_sub_pointwiseHermeticity (X : Type*) [MetricSpace X
     exact div_le_one_of_le₀ h1 hr.le
   exact not_lt_of_ge hγ_le_q hqγ
 
-/-- Proposition 6.1 (part 2): when `X^d` is nonempty, `X` is hermetic if and only if there exists
-`λ < 1` such that `p^s(X, x) ≤ λ` for all `x ∈ X^d`. -/
-theorem isHermetic_iff_exists_shellPorosity_le {X : Type*} [MetricSpace X]
-    (hnd : (derivedSet (univ : Set X)).Nonempty) :
+/-- Proposition 6.1 (part 2): `X` is hermetic if and only if there exists `λ < 1` such that
+`p^s(X, x) ≤ λ` for all `x ∈ X^d`. -/
+theorem isHermetic_iff_exists_shellPorosity_le {X : Type*} [MetricSpace X] :
     IsHermetic X ↔ ∃ lam < 1, ∀ x ∈ derivedSet (univ : Set X), shellPorosity X x ≤ lam := by
   rw [isHermetic_iff]
   constructor
@@ -397,16 +461,20 @@ theorem isHermetic_iff_exists_shellPorosity_le {X : Type*} [MetricSpace X]
       hermeticity_le_pointwiseHermeticity hx
     linarith
   · rintro ⟨lam, hlam, hpor⟩
-    have himg_ne : (pointwiseHermeticity X '' derivedSet (univ : Set X)).Nonempty :=
-      hnd.image _
-    have hle : 1 - lam ≤ hermeticity X := by
-      rw [hermeticity_def]
-      refine le_csInf himg_ne ?_
-      rintro _ ⟨x, hx, rfl⟩
-      have hx_por := hpor x hx
-      rw [shellPorosity_eq_one_sub_pointwiseHermeticity] at hx_por
+    by_cases hnd : (derivedSet (univ : Set X)).Nonempty
+    · have himg_ne : (pointwiseHermeticity X '' derivedSet (univ : Set X)).Nonempty :=
+        hnd.image _
+      have hle : 1 - lam ≤ hermeticity X := by
+        rw [hermeticity_eq_sInf_of_nonempty hnd]
+        refine le_csInf himg_ne ?_
+        rintro _ ⟨x, hx, rfl⟩
+        have hx_por := hpor x hx
+        rw [shellPorosity_eq_one_sub_pointwiseHermeticity] at hx_por
+        linarith
       linarith
-    linarith
+    · rw [Set.not_nonempty_iff_eq_empty] at hnd
+      rw [hermeticity_eq_one_of_derivedSet_eq_empty hnd]
+      exact zero_lt_one
 
 /-! ### Radius of hermeticity and Proposition 6.2 -/
 
@@ -479,6 +547,7 @@ theorem pointwiseHermeticity_eq_toReal_littleLipDeriv_dist (X : Type*) [MetricSp
   rw [littleLipDeriv_dist_eq_ofReal x, ENNReal.toReal_ofReal (pointwiseHermeticity_nonneg X x)]
 
 /-- The radius of hermeticity `RH_λ(X, x) = sup {r > 0 : lip_r d_x(x) > λ}` in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 def hermeticityRadius (X : Type*) [MetricSpace X] (x : X) (lam : ℝ) : ℝ≥0∞ :=
   ⨆ (r : ℝ) (_ : 0 < r) (_ : ENNReal.ofReal lam < infBigLipBall (fun u ↦ dist u x) x r),
     ENNReal.ofReal r
@@ -731,61 +800,99 @@ theorem pointwiseHermeticity_subtype_eq_one_of_subset_interior_closure
         linarith
   exact not_lt_of_ge hle hlam_gt
 
-/-- Proposition 6.3 (subspace form): every nonempty subset `M` of a nontrivial normed space `E`
+/-- Counterexample showing that `[Nontrivial E]` is necessary for the pointwise claim
+`H(M, x) = 1` in Proposition 6.3: in the trivial normed space `E = Fin 0 → ℝ`, the subspace
+`M = univ` satisfies `M ⊆ interior (closure M)` and `M.Nonempty`, yet `H(M, 0) = 0 ≠ 1`. -/
+theorem prop_6_3_trivial_counterexample :
+    let E := Fin 0 → ℝ
+    let M : Set E := Set.univ
+    let x₀ : M := ⟨0, trivial⟩
+    M ⊆ interior (closure M) ∧ M.Nonempty ∧ pointwiseHermeticity M x₀ = 0 := by
+  intro E M x₀
+  refine ⟨by simp [M], ⟨0, trivial⟩, ?_⟩
+  apply pointwiseHermeticity_eq_zero_of_notMem_derivedSet
+  intro hxd
+  rw [mem_derivedSet_univ_iff] at hxd
+  obtain ⟨y, hy⟩ := hxd.nonempty_of_mem self_mem_nhdsWithin
+  exact hy (Subsingleton.elim y x₀)
+
+/-- Proposition 6.3 (subspace form): every nonempty subset `M` of a normed space `E`
 satisfying `M ⊆ interior (closure M)` is hermetic. -/
 theorem isHermetic_subtype_of_subset_interior_closure
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Nontrivial E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {M : Set E} (hM : M ⊆ interior (closure M)) (hne : M.Nonempty) :
     IsHermetic M := by
-  obtain ⟨z₀, hz₀⟩ := hne
-  let x₀ : M := ⟨z₀, hz₀⟩
-  have hx₀_der : x₀ ∈ derivedSet (univ : Set M) := by
-    by_contra hnot
-    have h0 := pointwiseHermeticity_eq_zero_of_notMem_derivedSet (X := M) hnot
-    have h1 := pointwiseHermeticity_subtype_eq_one_of_subset_interior_closure hM x₀
+  by_cases hnt : Nontrivial E
+  · obtain ⟨z₀, hz₀⟩ := hne
+    let x₀ : M := ⟨z₀, hz₀⟩
+    have hx₀_der : x₀ ∈ derivedSet (univ : Set M) := by
+      by_contra hnot
+      have h0 := pointwiseHermeticity_eq_zero_of_notMem_derivedSet (X := M) hnot
+      have h1 := pointwiseHermeticity_subtype_eq_one_of_subset_interior_closure hM x₀
+      linarith
+    rw [isHermetic_iff, hermeticity_eq_sInf_of_nonempty ⟨x₀, hx₀_der⟩]
+    have himg_ne : (pointwiseHermeticity M '' derivedSet (univ : Set M)).Nonempty :=
+      ⟨pointwiseHermeticity M x₀, mem_image_of_mem _ hx₀_der⟩
+    have h1_le : 1 ≤ sInf (pointwiseHermeticity M '' derivedSet (univ : Set M)) := by
+      refine le_csInf himg_ne ?_
+      rintro _ ⟨x, _, rfl⟩
+      exact (pointwiseHermeticity_subtype_eq_one_of_subset_interior_closure hM x).ge
     linarith
-  rw [isHermetic_iff, hermeticity_def]
-  have himg_ne : (pointwiseHermeticity M '' derivedSet (univ : Set M)).Nonempty :=
-    ⟨pointwiseHermeticity M x₀, mem_image_of_mem _ hx₀_der⟩
-  have h1_le : 1 ≤ sInf (pointwiseHermeticity M '' derivedSet (univ : Set M)) := by
-    refine le_csInf himg_ne ?_
-    rintro _ ⟨x, _, rfl⟩
-    exact (pointwiseHermeticity_subtype_eq_one_of_subset_interior_closure hM x).ge
-  linarith
+  · rw [not_nontrivial_iff_subsingleton] at hnt
+    have hder : derivedSet (univ : Set M) = ∅ := by
+      ext ⟨x, hx⟩
+      simp only [mem_empty_iff_false, iff_false]
+      intro hxd
+      rw [mem_derivedSet_univ_iff] at hxd
+      obtain ⟨y, hy⟩ := hxd.nonempty_of_mem self_mem_nhdsWithin
+      exact hy (Subsingleton.elim y ⟨x, hx⟩)
+    rw [isHermetic_iff, hermeticity_eq_one_of_derivedSet_eq_empty hder]
+    exact zero_lt_one
 
-/-- Proposition 6.3 (whole-space form): every nontrivial normed space `E` is hermetic. -/
+/-- Proposition 6.3 (whole-space form): every normed space `E` is hermetic. -/
 theorem isHermetic_normedSpace
-    (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] [Nontrivial E] :
+    (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
     IsHermetic E := by
-  have hsub : (univ : Set E) ⊆ interior (closure (univ : Set E)) := by simp
-  have hpt : ∀ x : E, pointwiseHermeticity E x = 1 := by
-    intro x
-    have h1 := pointwiseHermeticity_subtype_eq_one_of_subset_interior_closure hsub ⟨x, trivial⟩
-    have heq : pointwiseHermeticity E x = pointwiseHermeticity (univ : Set E) ⟨x, trivial⟩ := by
-      rw [pointwiseHermeticity_def, pointwiseHermeticity_def]
-      congr 1
-      ext r
-      congr 2
-      ext d
-      simp only [mem_image, Metric.mem_ball]
-      constructor
-      · rintro ⟨u, hu, rfl⟩
-        exact ⟨⟨u, trivial⟩, hu, rfl⟩
-      · rintro ⟨⟨u, _⟩, hu, rfl⟩
-        exact ⟨u, hu, rfl⟩
-    exact heq.trans h1
-  have h0_der : (0 : E) ∈ derivedSet (univ : Set E) := by
-    by_contra hnot
-    have h0 := pointwiseHermeticity_eq_zero_of_notMem_derivedSet (X := E) hnot
-    linarith [hpt 0]
-  rw [isHermetic_iff, hermeticity_def]
-  have himg_ne : (pointwiseHermeticity E '' derivedSet (univ : Set E)).Nonempty :=
-    ⟨pointwiseHermeticity E 0, mem_image_of_mem _ h0_der⟩
-  have h1_le : 1 ≤ sInf (pointwiseHermeticity E '' derivedSet (univ : Set E)) := by
-    refine le_csInf himg_ne ?_
-    rintro _ ⟨x, _, rfl⟩
-    exact (hpt x).ge
-  linarith
+  by_cases hnt : Nontrivial E
+  · have hsub : (univ : Set E) ⊆ interior (closure (univ : Set E)) := by simp
+    have hpt : ∀ x : E, pointwiseHermeticity E x = 1 := by
+      intro x
+      have h1 := pointwiseHermeticity_subtype_eq_one_of_subset_interior_closure hsub ⟨x, trivial⟩
+      have heq : pointwiseHermeticity E x = pointwiseHermeticity (univ : Set E) ⟨x, trivial⟩ := by
+        rw [pointwiseHermeticity_def, pointwiseHermeticity_def]
+        congr 1
+        ext r
+        congr 2
+        ext d
+        simp only [mem_image, Metric.mem_ball]
+        constructor
+        · rintro ⟨u, hu, rfl⟩
+          exact ⟨⟨u, trivial⟩, hu, rfl⟩
+        · rintro ⟨⟨u, _⟩, hu, rfl⟩
+          exact ⟨u, hu, rfl⟩
+      exact heq.trans h1
+    have h0_der : (0 : E) ∈ derivedSet (univ : Set E) := by
+      by_contra hnot
+      have h0 := pointwiseHermeticity_eq_zero_of_notMem_derivedSet (X := E) hnot
+      linarith [hpt 0]
+    rw [isHermetic_iff, hermeticity_eq_sInf_of_nonempty ⟨0, h0_der⟩]
+    have himg_ne : (pointwiseHermeticity E '' derivedSet (univ : Set E)).Nonempty :=
+      ⟨pointwiseHermeticity E 0, mem_image_of_mem _ h0_der⟩
+    have h1_le : 1 ≤ sInf (pointwiseHermeticity E '' derivedSet (univ : Set E)) := by
+      refine le_csInf himg_ne ?_
+      rintro _ ⟨x, _, rfl⟩
+      exact (hpt x).ge
+    linarith
+  · rw [not_nontrivial_iff_subsingleton] at hnt
+    have hder : derivedSet (univ : Set E) = ∅ := by
+      ext x
+      simp only [mem_empty_iff_false, iff_false]
+      intro hxd
+      rw [mem_derivedSet_univ_iff] at hxd
+      obtain ⟨y, hy⟩ := hxd.nonempty_of_mem self_mem_nhdsWithin
+      exact hy (Subsingleton.elim y x)
+    rw [isHermetic_iff, hermeticity_eq_one_of_derivedSet_eq_empty hder]
+    exact zero_lt_one
 
 /-! ### Variation of `d(·, S)` on closed balls and Theorem 6.5 -/
 

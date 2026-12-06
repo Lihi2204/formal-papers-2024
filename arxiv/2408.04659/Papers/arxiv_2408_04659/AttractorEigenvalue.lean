@@ -64,14 +64,14 @@ models of turbulence* (`arXiv:2408.04659`).
 
 ## Source correspondence
 
-* Section 4, Eqs.--:
+* Section 4, Eqs. (4.1)--(4.8):
   shellwise uniform convergence on compact time intervals (`ConvergesUniformlyOnCompactTime`),
   unconditional passage to the limit yielding solutions of the ideal dyadic IBVP
   (`isIdealDyadicSolution_of_convergesUniformlyOnCompactTime`), universality across the basin of
   attraction (`universality_of_basin`), RG fixed-point relation (`IsRGFixedPointRelation`,
   `isRGFixedPointRelation_of_tendsto_rgIter`), and the RG fixed-point and eigenmode asymptotic
   predicates (`DyadicRGFixedPointConjecture`, `DyadicRGEigenmodeAsymptotic`).
-* Section 5, Eqs.--:
+* Section 5, Eqs. (5.1)--(5.14):
   auxiliary regularized model (`auxDyadicShellField`, `IsAuxDyadicSolution`) and its time-scale
   invariance, Kolmogorov perturbation rate $\rho_* = 2^{-4/3} < |\rho| = 1/2$
   (`kolmogorovPerturbationRate_lt_abs_dyadicRGEigenvalue`), instantaneous velocity-field and
@@ -80,7 +80,7 @@ models of turbulence* (`arXiv:2408.04659`).
   of the viscous cutoff shell $N_t^{(\nu)} \to \infty$ as $\nu \to 0^+$
   (`bddAbove_viscousCutoffSet`, `tendsto_viscousCutoffShell_atTop`), and viscosity-sequence
   parameter cancellation (`viscousScaleSeq`, `viscousMatchedBeta_viscousScaleSeq`).
-* Appendix Section 8.3, Eqs.--:
+* Appendix (Section 9.3), Eqs. (9.5)--(9.9):
   unique global stationary equilibrium $\hat{u}^{(N)}$ of the $(N, 1)$ truncated dyadic model with
   unit boundary forcing, algebraic forcing of $\rho = -1/2$, exact RG spatial-rescaling recursion
   across $N \mapsto N + 1$, convergence to the Kolmogorov profile $\hat{u}^\infty = (2^{-n/3})$, and
@@ -88,10 +88,14 @@ models of turbulence* (`arXiv:2408.04659`).
 
 ## Formalization Notes
 
-None.
+`ConvergesUniformlyOnCompactTime`, `ConvergesBoundaryContinuouslyOnCompactTime`,
+`IsRGFixedPointRelation`, `DyadicRGFixedPointConjecture`, and `DyadicRGEigenmodeAsymptotic` are
+defined on finite-energy initial sequences `HasFiniteShellEnergy a` ($\ell^2$) and $C^1$ boundary
+functions `ContDiffOn ℝ 1 b (Ici 0)`. `DyadicRGFixedPointConjecture` requires `Basin.Nontrivial`,
+and `DyadicRGEigenmodeAsymptotic` includes `ρ ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function intervalIntegral MeasureTheory Metric Real Set
 open scoped Topology
@@ -242,22 +246,23 @@ private lemma eq_of_two_rpow_eq {x y : ℝ} (h : (2 : ℝ) ^ x = (2 : ℝ) ^ y) 
 
 /-- Shellwise uniform convergence on compact time intervals `[0, T]` (`T ≥ 0`) of a sequence of
 regularized flow maps `Φ_seq : ℕ → ShellFlowMap` to a limiting flow map `Φ_inf : ShellFlowMap` for
-every initial sequence `a : ℕ → ℝ` and boundary function `b : ℝ → ℝ` continuous on `[0, ∞)`. -/
-def ConvergesUniformlyOnCompactTime (Φ_seq : ℕ → ShellFlowMap) (Φ_inf : ShellFlowMap) : Prop :=
-  ∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+every finite-energy initial sequence `a ∈ ℓ^2` and $C^1$ boundary function `b` on `[0, ∞)`. -/
+@[expose] def ConvergesUniformlyOnCompactTime (Φ_seq : ℕ → ShellFlowMap) (Φ_inf : ShellFlowMap) :
+    Prop :=
+  ∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a → ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
     ∀ (k : ℕ) {T : ℝ}, 0 ≤ T →
       TendstoUniformlyOn (fun N t ↦ (Φ_seq N).flow t a b k)
         (fun t ↦ Φ_inf.flow t a b k) atTop (Icc 0 T)
 theorem convergesUniformlyOnCompactTime_def (Φ_seq : ℕ → ShellFlowMap) (Φ_inf : ShellFlowMap) :
     ConvergesUniformlyOnCompactTime Φ_seq Φ_inf =
-      (∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+      (∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a → ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
         ∀ (k : ℕ) {T : ℝ}, 0 ≤ T →
           TendstoUniformlyOn (fun N t ↦ (Φ_seq N).flow t a b k)
             (fun t ↦ Φ_inf.flow t a b k) atTop (Icc 0 T)) := rfl
 @[grind =] theorem convergesUniformlyOnCompactTime_iff {Φ_seq : ℕ → ShellFlowMap}
     {Φ_inf : ShellFlowMap} :
     ConvergesUniformlyOnCompactTime Φ_seq Φ_inf ↔
-      ∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+      ∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a → ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
         ∀ (k : ℕ) {T : ℝ}, 0 ≤ T →
           TendstoUniformlyOn (fun N t ↦ (Φ_seq N).flow t a b k)
             (fun t ↦ Φ_inf.flow t a b k) atTop (Icc 0 T) := Iff.rfl
@@ -265,80 +270,79 @@ theorem convergesUniformlyOnCompactTime_def (Φ_seq : ℕ → ShellFlowMap) (Φ_
 /-- Reflexivity of `ConvergesUniformlyOnCompactTime` on a constant flow-map sequence. -/
 theorem convergesUniformlyOnCompactTime_const (Φ : ShellFlowMap) :
     ConvergesUniformlyOnCompactTime (fun _ ↦ Φ) Φ :=
-  fun a _ _ k _ _ ↦ tendstoUniformlyOn_refl (fun t ↦ Φ.flow t a _ k) _
+  fun {_} _ {_} _ k _ _ ↦ tendstoUniformlyOn_refl (fun t ↦ Φ.flow t _ _ k) _
 
 /-- Pointwise convergence at any nonnegative time `t ≥ 0` extracted from
 `ConvergesUniformlyOnCompactTime`. -/
 theorem ConvergesUniformlyOnCompactTime.tendsto_flow {Φ_seq : ℕ → ShellFlowMap}
-    {Φ_inf : ShellFlowMap} (hConv : ConvergesUniformlyOnCompactTime Φ_seq Φ_inf) (a : ℕ → ℝ)
-    {b : ℝ → ℝ} (hb : ContinuousOn b (Ici 0)) (k : ℕ) {t : ℝ} (ht : 0 ≤ t) :
+    {Φ_inf : ShellFlowMap} (hConv : ConvergesUniformlyOnCompactTime Φ_seq Φ_inf)
+    {a : ℕ → ℝ} (ha : HasFiniteShellEnergy a) {b : ℝ → ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0))
+    (k : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     Tendsto (fun N ↦ (Φ_seq N).flow t a b k) atTop (𝓝 (Φ_inf.flow t a b k)) :=
-  (hConv a hb k ht).tendsto_at ⟨ht, le_rfl⟩
+  (hConv ha hb k ht).tendsto_at ⟨ht, le_rfl⟩
 
 /-- Shift invariance of `ConvergesUniformlyOnCompactTime` under `N ↦ N + 1`. -/
 theorem ConvergesUniformlyOnCompactTime.shift_one {Φ_seq : ℕ → ShellFlowMap}
     {Φ_inf : ShellFlowMap} (hConv : ConvergesUniformlyOnCompactTime Φ_seq Φ_inf) :
     ConvergesUniformlyOnCompactTime (fun N ↦ Φ_seq (N + 1)) Φ_inf := by
-  intro a b hb k T hT
+  intro a ha b hb k T hT
   rw [tendstoUniformlyOn_iff_abs]
   intro ε hε
-  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp ((tendstoUniformlyOn_iff_abs.mp (hConv a hb k hT)) ε hε)
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp ((tendstoUniformlyOn_iff_abs.mp (hConv ha hb k hT)) ε hε)
   exact eventually_atTop.mpr ⟨N₀, fun N hN t ht ↦ hN₀ (N + 1) (by omega) t ht⟩
 
 /-- Uniqueness of the limiting `ShellFlowMap` under `ConvergesUniformlyOnCompactTime`. -/
 theorem eq_of_convergesUniformlyOnCompactTime {Φ_seq : ℕ → ShellFlowMap}
     {Φ₁ Φ₂ : ShellFlowMap} (h₁ : ConvergesUniformlyOnCompactTime Φ_seq Φ₁)
     (h₂ : ConvergesUniformlyOnCompactTime Φ_seq Φ₂) : Φ₁ = Φ₂ :=
-  ShellFlowMap.ext_on fun {_} ht a {_} hb ↦ funext fun k ↦
-    tendsto_nhds_unique (h₁.tendsto_flow a hb k ht) (h₂.tendsto_flow a hb k ht)
+  ShellFlowMap.ext_on fun {_} ht {_} ha {_} hb ↦ funext fun k ↦
+    tendsto_nhds_unique (h₁.tendsto_flow ha hb k ht) (h₂.tendsto_flow ha hb k ht)
 
 /-- **Universality across the basin of attraction**: any two regularization sequences converging to
 `Φ_inf` share the identical limiting trajectories and have uniformly vanishing shellwise difference
 on every compact time interval `[0, T]`. -/
 theorem universality_of_basin {Φ_seq₁ Φ_seq₂ : ℕ → ShellFlowMap} {Φ_inf : ShellFlowMap}
     (h₁ : ConvergesUniformlyOnCompactTime Φ_seq₁ Φ_inf)
-    (h₂ : ConvergesUniformlyOnCompactTime Φ_seq₂ Φ_inf) (a : ℕ → ℝ) {b : ℝ → ℝ}
-    (hb : ContinuousOn b (Ici 0)) (k : ℕ) {T : ℝ} (hT : 0 ≤ T) :
+    (h₂ : ConvergesUniformlyOnCompactTime Φ_seq₂ Φ_inf) {a : ℕ → ℝ}
+    (ha : HasFiniteShellEnergy a) {b : ℝ → ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0)) (k : ℕ)
+    {T : ℝ} (hT : 0 ≤ T) :
     TendstoUniformlyOn (fun N t ↦ (Φ_seq₁ N).flow t a b k - (Φ_seq₂ N).flow t a b k)
       0 atTop (Icc 0 T) :=
-  tendstoUniformlyOn_sub_self_zero (h₁ a hb k hT) (h₂ a hb k hT)
+  tendstoUniformlyOn_sub_self_zero (h₁ ha hb k hT) (h₂ ha hb k hT)
 
 /-- Continuity on `[0, ∞)` of every shell trajectory `t ↦ Φ_inf.flow t a b k` of the uniform limit
 of a sequence of `$N$-level` regularizations. -/
 theorem continuousOn_flow_of_convergesUniformlyOnCompactTime {lam : ℝ} {Φ_seq : ℕ → ShellFlowMap}
     {Φ_inf : ShellFlowMap} (hReg : ∀ N : ℕ, IsNLevelRegularization lam N (Φ_seq N))
-    (hConv : ConvergesUniformlyOnCompactTime Φ_seq Φ_inf) (a : ℕ → ℝ) {b : ℝ → ℝ}
-    (hb : ContinuousOn b (Ici 0)) (k : ℕ) :
+    (hConv : ConvergesUniformlyOnCompactTime Φ_seq Φ_inf) {a : ℕ → ℝ}
+    (ha : HasFiniteShellEnergy a) {b : ℝ → ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0)) (k : ℕ) :
     ContinuousOn (fun t ↦ Φ_inf.flow t a b k) (Ici 0) := by
   intro t ht
   let T : ℝ := t + 1
   have hT : 0 ≤ T := by linarith [mem_Ici.mp ht]
   have hev : ∀ᶠ N in atTop, ContinuousOn (fun s ↦ (Φ_seq N).flow s a b k) (Icc 0 T) :=
     eventually_atTop.mpr ⟨k + 1, fun N hN ↦
-      ((isNLevelRegularization_iff.mp (hReg N)) a hb k (by omega)).continuousOn_shell.mono
+      ((isNLevelRegularization_iff.mp (hReg N)) ha hb k (by omega)).continuousOn_shell.mono
         Icc_subset_Ici_self⟩
-  exact (((hConv a hb k hT).continuousOn hev.frequently) t ⟨ht, by linarith⟩).mono_of_mem_nhdsWithin
-    (Icc_mem_nhdsWithin_Ici_lt (by linarith))
+  exact (((hConv ha hb k hT).continuousOn hev.frequently) t
+    ⟨ht, by linarith⟩).mono_of_mem_nhdsWithin (Icc_mem_nhdsWithin_Ici_lt (by linarith))
 
 /-- **Ideal-solution theorem for RG limits**: if each `Φ_seq N` is an `$N$-level` regularization
 and `Φ_seq` converges shellwise uniformly on compact time intervals to `Φ_inf`, then for every
-initial sequence `a` and continuous boundary function `b` on `[0, ∞)`, the limiting trajectory
-`Φ_inf.traj a b` solves the ideal dyadic initial-boundary value problem on `[0, ∞)` — with no
-assumption on convergence of time derivatives. -/
+finite-energy initial sequence `a` and $C^1$ boundary function `b` on `[0, ∞)`, the limiting
+trajectory `Φ_inf.traj a b` solves the ideal dyadic initial-boundary value problem on `[0, ∞)`. -/
 theorem isIdealDyadicSolution_of_convergesUniformlyOnCompactTime {lam : ℝ}
     {Φ_seq : ℕ → ShellFlowMap} {Φ_inf : ShellFlowMap}
     (hReg : ∀ N : ℕ, IsNLevelRegularization lam N (Φ_seq N))
-    (hConv : ConvergesUniformlyOnCompactTime Φ_seq Φ_inf) (a : ℕ → ℝ) {b : ℝ → ℝ}
-    (hb : ContinuousOn b (Ici 0)) :
+    (hConv : ConvergesUniformlyOnCompactTime Φ_seq Φ_inf) {a : ℕ → ℝ}
+    (ha : HasFiniteShellEnergy a) {b : ℝ → ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0)) :
     IsIdealDyadicSolution lam a b (Φ_inf.traj a b) := by
   rw [isIdealDyadicSolution_iff]
   refine ⟨fun k ↦ by simp, fun k ↦ ?_⟩
   have hcont_inf : ∀ j : ℕ, ContinuousOn (fun s ↦ Φ_inf.flow s a b j) (Ici 0) :=
-    continuousOn_flow_of_convergesUniformlyOnCompactTime hReg hConv a hb
+    continuousOn_flow_of_convergesUniformlyOnCompactTime hReg hConv ha hb
   have hprev_cont_inf : ContinuousOn (fun s ↦ shellPrev (b s) (Φ_inf.flow s a b) k) (Ici 0) := by
-    cases k with
-    | zero => simpa using hb
-    | succ m => simpa using hcont_inf m
+    cases k with | zero => simpa using hb.continuousOn | succ m => simpa using hcont_inf m
   let rhs_inf : ℝ → ℝ := fun s ↦ dyadicShellField lam (b s) (Φ_inf.flow s a b) k
   have hrhs_inf_cont : ContinuousOn rhs_inf (Ici 0) := by
     have h1 : ContinuousOn (fun s ↦ (shellPrev (b s) (Φ_inf.flow s a b) k) ^ 2) (Ici 0) :=
@@ -356,7 +360,7 @@ theorem isIdealDyadicSolution_of_convergesUniformlyOnCompactTime {lam : ℝ}
         (fun s ↦ shellPrev (b s) (Φ_inf.flow s a b) k) atTop (Icc 0 t) := by
       cases k with
       | zero => simpa using tendstoUniformlyOn_refl b (Icc 0 t)
-      | succ m => simpa using hConv a hb m ht
+      | succ m => simpa using hConv ha hb m ht
     have hsq_unif : TendstoUniformlyOn
         (fun N s ↦ (shellPrev (b s) ((Φ_seq N).flow s a b) k) ^ 2)
         (fun s ↦ (shellPrev (b s) (Φ_inf.flow s a b) k) ^ 2) atTop (Icc 0 t) := by
@@ -369,7 +373,7 @@ theorem isIdealDyadicSolution_of_convergesUniformlyOnCompactTime {lam : ℝ}
       tendstoUniformlyOn_mul_of_isCompact isCompact_Icc
         ((continuousOn_const_mul_Ici lam (hcont_inf k)).mono Icc_subset_Ici_self)
         ((hcont_inf (k + 1)).mono Icc_subset_Ici_self)
-        (tendstoUniformlyOn_const_mul lam (hConv a hb k ht)) (hConv a hb (k + 1) ht)
+        (tendstoUniformlyOn_const_mul lam (hConv ha hb k ht)) (hConv ha hb (k + 1) ht)
     have hrhs_unif : TendstoUniformlyOn rhs_seq rhs_inf atTop (Icc 0 t) := by
       simpa only [rhs_seq, rhs_inf, dyadicShellField_def, dyadicCoupling_def] using
         tendstoUniformlyOn_const_mul (wavenumber lam k)
@@ -377,17 +381,16 @@ theorem isIdealDyadicSolution_of_convergesUniformlyOnCompactTime {lam : ℝ}
     have hrhs_seq_cont_Ici : ∀ N ≥ k + 2, ContinuousOn (rhs_seq N) (Ici 0) := by
       intro N hN
       have hN_shell : ∀ j < N, ContinuousOn (fun s ↦ (Φ_seq N).flow s a b j) (Ici 0) :=
-        fun j hj ↦ ((isNLevelRegularization_iff.mp (hReg N)) a hb j hj).continuousOn_shell
+        fun j hj ↦ ((isNLevelRegularization_iff.mp (hReg N)) ha hb j hj).continuousOn_shell
       have hp : ContinuousOn (fun s ↦ shellPrev (b s) ((Φ_seq N).flow s a b) k) (Ici 0) := by
         cases k with
-        | zero => simpa using hb
+        | zero => simpa using hb.continuousOn
         | succ m => simpa using hN_shell m (by omega)
       have h1 : ContinuousOn (fun s ↦ (shellPrev (b s) ((Φ_seq N).flow s a b) k) ^ 2) (Ici 0) :=
         hp.pow 2
       have h2 : ContinuousOn
           (fun s ↦ lam * (Φ_seq N).flow s a b k * (Φ_seq N).flow s a b (k + 1)) (Ici 0) :=
-        (continuousOn_const_mul_Ici lam (hN_shell k (by omega))).mul
-          (hN_shell (k + 1) (by omega))
+        (continuousOn_const_mul_Ici lam (hN_shell k (by omega))).mul (hN_shell (k + 1) (by omega))
       exact (continuousOn_const_mul_Ici (wavenumber lam k) (h1.sub h2)).congr fun s _ ↦ by
         simp only [rhs_seq, dyadicShellField_def, dyadicCoupling_def, Pi.sub_apply]
     have hev_cont : ∀ᶠ N in atTop, ContinuousOn (rhs_seq N) (Icc 0 t) :=
@@ -401,13 +404,13 @@ theorem isIdealDyadicSolution_of_convergesUniformlyOnCompactTime {lam : ℝ}
         (fun N ↦ a k + ∫ s in (0 : ℝ)..t, rhs_seq N s) :=
       eventually_atTop.mpr ⟨k + 2, fun N hN ↦ by
         have hkN : IsIdealDyadicShellAt lam b ((Φ_seq N).traj a b) k :=
-          (isNLevelRegularization_iff.mp (hReg N)) a hb k (by omega)
+          (isNLevelRegularization_iff.mp (hReg N)) ha hb k (by omega)
         have hode : ODE.IsGlobalODESolutionIci (fun s _ ↦ rhs_seq N s) (a k)
             (fun s ↦ (Φ_seq N).flow s a b k) :=
           ⟨hkN.continuousOn_shell, by simp, fun s hs ↦ by
             simpa [rhs_seq] using (isIdealDyadicShellAt_iff.mp hkN) s hs⟩
         exact hode.eq_add_intervalIntegral (hrhs_seq_cont_Ici N hN) ht⟩
-    exact tendsto_nhds_unique (hConv.tendsto_flow a hb k ht) (hint_tendsto.congr' hev_ftc.symm)
+    exact tendsto_nhds_unique (hConv.tendsto_flow ha hb k ht) (hint_tendsto.congr' hev_ftc.symm)
   have hode_inf : ODE.IsGlobalODESolutionIci (fun s _ ↦ rhs_inf s) (a k)
       (fun s ↦ Φ_inf.flow s a b k) :=
     ODE.isGlobalODESolutionIci_of_eq_add_intervalIntegral (hcont_inf k) hrhs_inf_cont hint_eq
@@ -418,11 +421,11 @@ theorem isIdealDyadicSolution_of_convergesUniformlyOnCompactTime {lam : ℝ}
 `rgIter lam hlam hInf` starting from any infinitely renormalizable `ShellFlowMap`. -/
 theorem isIdealDyadicSolution_of_tendsto_rgIter {lam : ℝ} (hlam : lam ≠ 0) {Φ₀ : ShellFlowMap}
     (hInf : IsInfinitelyRenormalizable lam hlam Φ₀) {Φ_inf : ShellFlowMap}
-    (hConv : ConvergesUniformlyOnCompactTime (rgIter lam hlam hInf) Φ_inf) (a : ℕ → ℝ)
-    {b : ℝ → ℝ} (hb : ContinuousOn b (Ici 0)) :
+    (hConv : ConvergesUniformlyOnCompactTime (rgIter lam hlam hInf) Φ_inf) {a : ℕ → ℝ}
+    (ha : HasFiniteShellEnergy a) {b : ℝ → ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0)) :
     IsIdealDyadicSolution lam a b (Φ_inf.traj a b) :=
   isIdealDyadicSolution_of_convergesUniformlyOnCompactTime
-    (isNLevelRegularization_rgIter lam hlam hInf) hConv a hb
+    (isNLevelRegularization_rgIter lam hlam hInf) hConv ha hb
 
 /-- Inheritance of time-scale invariance under `ConvergesUniformlyOnCompactTime`. -/
 theorem isTimeScaleInvariant_of_convergesUniformlyOnCompactTime {Φ_seq : ℕ → ShellFlowMap}
@@ -430,36 +433,36 @@ theorem isTimeScaleInvariant_of_convergesUniformlyOnCompactTime {Φ_seq : ℕ �
     (hConv : ConvergesUniformlyOnCompactTime Φ_seq Φ_inf) :
     IsTimeScaleInvariant Φ_inf := by
   rw [isTimeScaleInvariant_def]
-  intro α hα t ht a b hb
+  intro α hα t ht a ha b hb
   ext k
   have hts : 0 ≤ t / α := div_nonneg ht hα.le
-  have hb_α := continuousOn_timeScaleBoundary hα.le hb
-  have hlhs := hConv.tendsto_flow a hb k ht
+  have hb_α := contDiffOn_timeScaleBoundary hα.le hb
+  have hlhs := hConv.tendsto_flow ha hb k ht
   have hrhs : Tendsto (fun N ↦ (1 / α) * (Φ_seq N).flow (t / α) (α • a) (timeScaleBoundary α b) k)
       atTop (𝓝 ((1 / α) * Φ_inf.flow (t / α) (α • a) (timeScaleBoundary α b) k)) :=
-    tendsto_const_nhds.mul (hConv.tendsto_flow (α • a) hb_α k hts)
+    tendsto_const_nhds.mul (hConv.tendsto_flow (ha.smul α) hb_α k hts)
   have heq : (fun N ↦ (Φ_seq N).flow t a b k) =
       (fun N ↦ (1 / α) * (Φ_seq N).flow (t / α) (α • a) (timeScaleBoundary α b) k) := by
     ext N
     have hN := hTS N; rw [isTimeScaleInvariant_def] at hN
-    exact congr_fun (hN hα ht a hb) k
+    exact congr_fun (hN hα ht ha hb) k
   rw [heq] at hlhs
   exact tendsto_nhds_unique hlhs hrhs
 
 /-- Boundary-continuous shellwise uniform convergence on compact time intervals `[0, T]`, allowing
-the continuous boundary function `b_seq N` to converge uniformly on `[0, T]` to `b`. -/
-def ConvergesBoundaryContinuouslyOnCompactTime
+the $C^1$ boundary function `b_seq N` to converge uniformly on `[0, T]` to `b`. -/
+@[expose] def ConvergesBoundaryContinuouslyOnCompactTime
     (Φ_seq : ℕ → ShellFlowMap) (Φ_inf : ShellFlowMap) : Prop :=
-  ∀ (a : ℕ → ℝ) {b_seq : ℕ → ℝ → ℝ} {b : ℝ → ℝ},
-    (∀ N : ℕ, ContinuousOn (b_seq N) (Ici 0)) → ContinuousOn b (Ici 0) →
+  ∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a → ∀ {b_seq : ℕ → ℝ → ℝ} {b : ℝ → ℝ},
+    (∀ N : ℕ, ContDiffOn ℝ 1 (b_seq N) (Ici 0)) → ContDiffOn ℝ 1 b (Ici 0) →
     ∀ {T : ℝ}, 0 ≤ T → TendstoUniformlyOn b_seq b atTop (Icc 0 T) →
     ∀ (k : ℕ), TendstoUniformlyOn (fun N t ↦ (Φ_seq N).flow t a (b_seq N) k)
       (fun t ↦ Φ_inf.flow t a b k) atTop (Icc 0 T)
 theorem convergesBoundaryContinuouslyOnCompactTime_def
     (Φ_seq : ℕ → ShellFlowMap) (Φ_inf : ShellFlowMap) :
     ConvergesBoundaryContinuouslyOnCompactTime Φ_seq Φ_inf =
-      (∀ (a : ℕ → ℝ) {b_seq : ℕ → ℝ → ℝ} {b : ℝ → ℝ},
-        (∀ N : ℕ, ContinuousOn (b_seq N) (Ici 0)) → ContinuousOn b (Ici 0) →
+      (∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a → ∀ {b_seq : ℕ → ℝ → ℝ} {b : ℝ → ℝ},
+        (∀ N : ℕ, ContDiffOn ℝ 1 (b_seq N) (Ici 0)) → ContDiffOn ℝ 1 b (Ici 0) →
         ∀ {T : ℝ}, 0 ≤ T → TendstoUniformlyOn b_seq b atTop (Icc 0 T) →
         ∀ (k : ℕ), TendstoUniformlyOn (fun N t ↦ (Φ_seq N).flow t a (b_seq N) k)
           (fun t ↦ Φ_inf.flow t a b k) atTop (Icc 0 T)) := rfl
@@ -470,37 +473,40 @@ theorem ConvergesBoundaryContinuouslyOnCompactTime.toConvergesUniformlyOnCompact
     {Φ_seq : ℕ → ShellFlowMap} {Φ_inf : ShellFlowMap}
     (hBConv : ConvergesBoundaryContinuouslyOnCompactTime Φ_seq Φ_inf) :
     ConvergesUniformlyOnCompactTime Φ_seq Φ_inf :=
-  fun a b hb k T hT ↦ hBConv a (fun _ ↦ hb) hb hT (tendstoUniformlyOn_refl b (Icc 0 T)) k
+  fun {_} ha {_} hb k _ hT ↦ hBConv ha (fun _ ↦ hb) hb hT (tendstoUniformlyOn_refl _ (Icc 0 _)) k
 
 /-- Concrete witness: `staticFlowMap` satisfies `ConvergesBoundaryContinuouslyOnCompactTime` as a
 constant sequence. -/
 theorem convergesBoundaryContinuouslyOnCompactTime_staticFlowMap :
     ConvergesBoundaryContinuouslyOnCompactTime (fun _ ↦ staticFlowMap) staticFlowMap :=
-  fun a _ _ _ _ _ _ _ k ↦ tendstoUniformlyOn_refl (fun _ ↦ a k) _
+  fun {_} _ _ _ _ _ _ _ _ _ ↦ tendstoUniformlyOn_refl _ _
 
 /-- The **RG fixed-point relation** `Φ_inf = R[Φ_inf]` in the sense that both the first-shell
 functional differential equation and the spatial-reconstruction identity hold with `Φ = Φ_inf` and
 `R[Φ] = Φ_inf`, without requiring global uniqueness in `IsRenormalizable`. -/
-def IsRGFixedPointRelation (lam : ℝ) (Φ_inf : ShellFlowMap) : Prop :=
-  (∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+@[expose] def IsRGFixedPointRelation (lam : ℝ) (Φ_inf : ShellFlowMap) : Prop :=
+  (∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a → ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
     IsRGShellOneSol lam Φ_inf a b (fun t ↦ Φ_inf.flow t a b 0)) ∧
-  (∀ {t : ℝ}, 0 ≤ t → ∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+  (∀ {t : ℝ}, 0 ≤ t → ∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a →
+    ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
     Φ_inf.flow t a b =
       prependShell (Φ_inf.flow t a b 0)
         (Φ_inf.flow t (scaleUp lam a) (fun s ↦ lam * Φ_inf.flow s a b 0)) lam)
 theorem isRGFixedPointRelation_def (lam : ℝ) (Φ_inf : ShellFlowMap) :
     IsRGFixedPointRelation lam Φ_inf =
-      ((∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+      ((∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a → ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
         IsRGShellOneSol lam Φ_inf a b (fun t ↦ Φ_inf.flow t a b 0)) ∧
-      (∀ {t : ℝ}, 0 ≤ t → ∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+      (∀ {t : ℝ}, 0 ≤ t → ∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a →
+        ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
         Φ_inf.flow t a b =
           prependShell (Φ_inf.flow t a b 0)
             (Φ_inf.flow t (scaleUp lam a) (fun s ↦ lam * Φ_inf.flow s a b 0)) lam)) := rfl
 @[grind =] theorem isRGFixedPointRelation_iff {lam : ℝ} {Φ_inf : ShellFlowMap} :
     IsRGFixedPointRelation lam Φ_inf ↔
-      (∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+      (∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a → ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
         IsRGShellOneSol lam Φ_inf a b (fun t ↦ Φ_inf.flow t a b 0)) ∧
-      (∀ {t : ℝ}, 0 ≤ t → ∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+      (∀ {t : ℝ}, 0 ≤ t → ∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a →
+        ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
         Φ_inf.flow t a b =
           prependShell (Φ_inf.flow t a b 0)
             (Φ_inf.flow t (scaleUp lam a) (fun s ↦ lam * Φ_inf.flow s a b 0)) lam) := Iff.rfl
@@ -510,72 +516,73 @@ exact operator fixed-point equation `rgOp lam hlam Φ_inf hRen = Φ_inf`. -/
 theorem isRGFixedPointRelation_iff_rgOp_eq {lam : ℝ} (hlam : lam ≠ 0) {Φ_inf : ShellFlowMap}
     (hRen : IsRenormalizable lam Φ_inf) :
     IsRGFixedPointRelation lam Φ_inf ↔ rgOp lam hlam Φ_inf hRen = Φ_inf := by
-  refine ⟨fun ⟨hsol, hrec⟩ ↦ ShellFlowMap.ext_on fun {t} ht a {b} hb ↦ ?_, fun heq ↦ ?_⟩
-  · have huniq := rgShellOneSol_unique hRen a hb (hsol a hb)
-    have hu_cont₁ := continuousOn_const_mul_Ici lam (rgShellOneSol_continuousOn hRen a b)
-    have hu_cont₂ := continuousOn_const_mul_Ici lam (hsol a hb).continuousOn
+  refine ⟨fun ⟨hsol, hrec⟩ ↦ ShellFlowMap.ext_on fun {t} ht {a} ha {b} hb ↦ ?_, fun heq ↦ ?_⟩
+  · have huniq := rgShellOneSol_unique hRen ha hb (hsol ha hb)
+    have hu_cd₁ := contDiffOn_one_const_mul lam (rgShellOneSol_contDiffOn hRen a b)
+    have hu_cd₂ := contDiffOn_one_const_mul lam (hsol ha hb).contDiffOn
     have hflow_eq :
         Φ_inf.flow t (scaleUp lam a) (fun s ↦ lam * rgShellOneSol lam Φ_inf hRen a b s) =
           Φ_inf.flow t (scaleUp lam a) (fun s ↦ lam * Φ_inf.flow s a b 0) :=
-      Φ_inf.causal ht (scaleUp lam a) hu_cont₁ hu_cont₂
+      Φ_inf.causal ht (ha.scaleUp lam) hu_cd₁ hu_cd₂
         fun s hs ↦ congr_arg (lam * ·) (huniq hs.1).symm
-    rw [rgOp_apply hlam Φ_inf hRen ht a hb, ← (huniq ht : Φ_inf.flow t a b 0 = _), hflow_eq,
-      ← hrec ht a hb]
-  · have hu_eq : ∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+    rw [rgOp_apply hlam Φ_inf hRen ht ha hb, ← (huniq ht : Φ_inf.flow t a b 0 = _), hflow_eq,
+      ← hrec ht ha hb]
+  · have hu_eq : ∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a → ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
         EqOn (fun s ↦ Φ_inf.flow s a b 0) (rgShellOneSol lam Φ_inf hRen a b) (Ici 0) := by
-      intro a b hb s hs
+      intro a ha b hb s hs
       conv_lhs => rw [← heq]
-      simp [rgOp_apply hlam Φ_inf hRen hs a hb]
-    refine ⟨fun a b hb ↦ (rgShellOneSol_spec hRen a hb).congr (hu_eq a hb),
-      fun {t} ht a {b} hb ↦ ?_⟩
-    have hu_cont₁ := continuousOn_const_mul_Ici lam (rgShellOneSol_continuousOn hRen a b)
-    have hu_cont₂ := continuousOn_const_mul_Ici lam
-      ((rgShellOneSol_spec hRen a hb).congr (hu_eq a hb)).continuousOn
+      simp [rgOp_apply hlam Φ_inf hRen hs ha hb]
+    refine ⟨fun {a} ha {b} hb ↦ (rgShellOneSol_spec hRen ha hb).congr ha (hu_eq ha hb),
+      fun {t} ht {a} ha {b} hb ↦ ?_⟩
+    have hu_cd₁ := contDiffOn_one_const_mul lam (rgShellOneSol_contDiffOn hRen a b)
+    have hu_cd₂ := contDiffOn_one_const_mul lam
+      ((rgShellOneSol_spec hRen ha hb).congr ha (hu_eq ha hb)).contDiffOn
     have hflow_eq :
         Φ_inf.flow t (scaleUp lam a) (fun s ↦ lam * rgShellOneSol lam Φ_inf hRen a b s) =
           Φ_inf.flow t (scaleUp lam a) (fun s ↦ lam * Φ_inf.flow s a b 0) :=
-      Φ_inf.causal ht (scaleUp lam a) hu_cont₁ hu_cont₂
-        fun s hs ↦ congr_arg (lam * ·) (hu_eq a hb hs.1).symm
+      Φ_inf.causal ht (ha.scaleUp lam) hu_cd₁ hu_cd₂
+        fun s hs ↦ congr_arg (lam * ·) (hu_eq ha hb hs.1).symm
     conv_lhs => rw [← heq]
-    rw [rgOp_apply hlam Φ_inf hRen ht a hb, ← (hu_eq a hb ht : Φ_inf.flow t a b 0 = _), hflow_eq]
+    rw [rgOp_apply hlam Φ_inf hRen ht ha hb, ← (hu_eq ha hb ht : Φ_inf.flow t a b 0 = _), hflow_eq]
 
 /-- Any `ShellFlowMap` satisfying `IsRGFixedPointRelation lam Φ_inf` (`lam ≠ 0`) generates global
 solutions of the ideal dyadic initial-boundary value problem at all shells. -/
 theorem isIdealDyadicSolution_of_isRGFixedPointRelation {lam : ℝ} (hlam : lam ≠ 0)
-    {Φ_inf : ShellFlowMap} (hFP : IsRGFixedPointRelation lam Φ_inf) (a : ℕ → ℝ) {b : ℝ → ℝ}
-    (hb : ContinuousOn b (Ici 0)) :
+    {Φ_inf : ShellFlowMap} (hFP : IsRGFixedPointRelation lam Φ_inf) {a : ℕ → ℝ}
+    (ha : HasFiniteShellEnergy a) {b : ℝ → ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0)) :
     IsIdealDyadicSolution lam a b (Φ_inf.traj a b) := by
   rw [isIdealDyadicSolution_iff]
   refine ⟨fun k ↦ by simp, ?_⟩
-  have hshell : ∀ (k : ℕ) (a' : ℕ → ℝ) {b' : ℝ → ℝ}, ContinuousOn b' (Ici 0) →
-      IsIdealDyadicShellAt lam b' (Φ_inf.traj a' b') k := by
+  have hshell : ∀ (k : ℕ) {a' : ℕ → ℝ}, HasFiniteShellEnergy a' →
+      ∀ {b' : ℝ → ℝ}, ContDiffOn ℝ 1 b' (Ici 0) →
+        IsIdealDyadicShellAt lam b' (Φ_inf.traj a' b') k := by
     intro k
     induction k with
     | zero =>
-      intro a' b' hb'
+      intro a' ha' b' hb'
       rw [isIdealDyadicShellAt_iff]
       intro t ht
-      have hd := (isRGShellOneSol_iff.mp (hFP.1 a' hb')).2 t ht
+      have hd := (isRGShellOneSol_iff.mp (hFP.1 ha' hb')).2.2 t ht
       have h1 : Φ_inf.flow t a' b' 1 =
           Φ_inf.flow t (scaleUp lam a') (fun s ↦ lam * Φ_inf.flow s a' b' 0) 0 / lam := by
-        simpa using congr_fun (hFP.2 ht a' hb') 1
+        simpa using congr_fun (hFP.2 ht ha' hb') 1
       simpa [dyadicShellField_zero, h1] using hd
     | succ m ih =>
-      intro a' b' hb'
+      intro a' ha' b' hb'
       let u₁ : ℝ → ℝ := fun s ↦ Φ_inf.flow s a' b' 0
       let uTilde : ℝ → ℕ → ℝ := Φ_inf.traj (scaleUp lam a') (fun s ↦ lam * u₁ s)
-      have hu₁_cont := continuousOn_const_mul_Ici lam (hFP.1 a' hb').continuousOn
+      have hu₁_cd := contDiffOn_one_const_mul lam (hFP.1 ha' hb').contDiffOn
       have hprep : IsIdealDyadicShellAt lam b' (fun t ↦ prependShell (u₁ t) (uTilde t) lam)
           (m + 1) :=
-        (isIdealDyadicShellAt_prependShell_succ_iff hlam).mpr (ih (scaleUp lam a') hu₁_cont)
+        (isIdealDyadicShellAt_prependShell_succ_iff hlam).mpr (ih (ha'.scaleUp lam) hu₁_cd)
       rw [isIdealDyadicShellAt_iff] at hprep ⊢
       intro t ht
       have hd := hprep t ht
-      have hpt : prependShell (u₁ t) (uTilde t) lam = Φ_inf.traj a' b' t := (hFP.2 ht a' hb').symm
+      have hpt : prependShell (u₁ t) (uTilde t) lam = Φ_inf.traj a' b' t := (hFP.2 ht ha' hb').symm
       rw [hpt] at hd
-      exact hd.congr (fun s hs ↦ congr_fun (hFP.2 hs a' hb') (m + 1))
-        (congr_fun (hFP.2 ht a' hb') (m + 1))
-  exact fun k ↦ hshell k a hb
+      exact hd.congr (fun s hs ↦ congr_fun (hFP.2 hs ha' hb') (m + 1))
+        (congr_fun (hFP.2 ht ha' hb') (m + 1))
+  exact fun k ↦ hshell k ha hb
 
 /-- **Passage to the RG fixed-point relation**: if `rgIter lam hlam hInf` converges to `Φ_inf` in
 `ConvergesBoundaryContinuouslyOnCompactTime`, then `Φ_inf` satisfies `IsRGFixedPointRelation lam
@@ -584,12 +591,29 @@ theorem isRGFixedPointRelation_of_tendsto_rgIter {lam : ℝ} (hlam : lam ≠ 0) 
     (hInf : IsInfinitelyRenormalizable lam hlam Φ₀) {Φ_inf : ShellFlowMap}
     (hBConv : ConvergesBoundaryContinuouslyOnCompactTime (rgIter lam hlam hInf) Φ_inf) :
     IsRGFixedPointRelation lam Φ_inf := by
-  have hConv := hBConv.toConvergesUniformlyOnCompactTime
-  have hrec : ∀ {t : ℝ}, 0 ≤ t → ∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+  have hConv : ConvergesUniformlyOnCompactTime (rgIter lam hlam hInf) Φ_inf :=
+    hBConv.toConvergesUniformlyOnCompactTime
+  have hflow0_cd : ∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a →
+      ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
+      ContDiffOn ℝ 1 (fun s ↦ Φ_inf.flow s a b 0) (Ici 0) := by
+    intro a ha b hb
+    have hideal := isIdealDyadicSolution_of_tendsto_rgIter hlam hInf hConv ha hb
+    have hcont := continuousOn_flow_of_convergesUniformlyOnCompactTime
+      (isNLevelRegularization_rgIter lam hlam hInf) hConv ha hb
+    have hd := (isIdealDyadicShellAt_iff.mp ((isIdealDyadicSolution_iff.mp hideal).2 0))
+    refine contDiffOn_one_of_hasDerivWithinAt hd ?_
+    have hrhs_cont : ContinuousOn (fun t ↦ dyadicShellField lam (b t) (Φ_inf.flow t a b) 0)
+        (Ici 0) := by
+      simp_rw [dyadicShellField_zero, dyadicCoupling_def]
+      exact continuousOn_const.mul ((hb.continuousOn.pow 2).sub
+        ((continuousOn_const_mul_Ici lam (hcont 0)).mul (hcont 1)))
+    exact hrhs_cont
+  have hrec : ∀ {t : ℝ}, 0 ≤ t → ∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a →
+      ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
       Φ_inf.flow t a b =
         prependShell (Φ_inf.flow t a b 0)
           (Φ_inf.flow t (scaleUp lam a) (fun s ↦ lam * Φ_inf.flow s a b 0)) lam := by
-    intro t ht a b hb
+    intro t ht a ha b hb
     ext (_ | k)
     · simp
     · simp only [prependShell_succ]
@@ -597,50 +621,49 @@ theorem isRGFixedPointRelation_of_tendsto_rgIter {lam : ℝ} (hlam : lam ≠ 0) 
       let u₁_seq : ℕ → ℝ → ℝ := fun N ↦ rgShellOneSol lam (rgIter lam hlam hInf N) (hRen N) a b
       let b_seq : ℕ → ℝ → ℝ := fun N s ↦ lam * u₁_seq N s
       let b_lim : ℝ → ℝ := fun s ↦ lam * Φ_inf.flow s a b 0
-      have hb_seq_cont : ∀ N : ℕ, ContinuousOn (b_seq N) (Ici 0) := fun N ↦
-        continuousOn_const_mul_Ici lam (rgShellOneSol_continuousOn (hRen N) a b)
-      have hb_lim_cont : ContinuousOn b_lim (Ici 0) :=
-        continuousOn_const_mul_Ici lam
-          (continuousOn_flow_of_convergesUniformlyOnCompactTime
-            (isNLevelRegularization_rgIter lam hlam hInf) hConv a hb 0)
+      have hb_seq_cd : ∀ N : ℕ, ContDiffOn ℝ 1 (b_seq N) (Ici 0) := fun N ↦
+        contDiffOn_one_const_mul lam (rgShellOneSol_contDiffOn (hRen N) a b)
+      have hb_lim_cd : ContDiffOn ℝ 1 b_lim (Ici 0) :=
+        contDiffOn_one_const_mul lam (hflow0_cd ha hb)
       have hu₁_unif : TendstoUniformlyOn u₁_seq (fun s ↦ Φ_inf.flow s a b 0) atTop (Icc 0 t) := by
-        have hshift := hConv.shift_one a hb 0 ht
+        have hshift := hConv.shift_one ha hb 0 ht
         rw [tendstoUniformlyOn_iff_abs] at hshift ⊢
         intro ε hε
         filter_upwards [hshift ε hε] with N hN s hs
         have heq : u₁_seq N s = (rgIter lam hlam hInf (N + 1)).flow s a b 0 := by
-          rw [rgIter_succ, rgOp_apply hlam _ (hRen N) hs.1 a hb, prependShell_zero]
-        rw [heq]
-        exact hN s hs
+          rw [rgIter_succ, rgOp_apply hlam _ (hRen N) hs.1 ha hb, prependShell_zero]
+        rw [heq]; exact hN s hs
       have hb_unif : TendstoUniformlyOn b_seq b_lim atTop (Icc 0 t) :=
         tendstoUniformlyOn_const_mul lam hu₁_unif
-      have htail_pt := ((hBConv (scaleUp lam a) hb_seq_cont hb_lim_cont ht hb_unif k).tendsto_at
+      have htail_pt := ((hBConv (ha.scaleUp lam) hb_seq_cd hb_lim_cd ht hb_unif k).tendsto_at
         ⟨ht, le_rfl⟩).div_const lam
-      have hlhs_pt := hConv.shift_one.tendsto_flow a hb (k + 1) ht
+      have hConv1 : ConvergesUniformlyOnCompactTime (fun N ↦ rgIter lam hlam hInf (N + 1)) Φ_inf :=
+        hConv.shift_one
+      have hlhs_pt := hConv1.tendsto_flow ha hb (k + 1) ht
       have hstep_eq : (fun N ↦ (rgIter lam hlam hInf (N + 1)).flow t a b (k + 1)) =
           (fun N ↦ (rgIter lam hlam hInf N).flow t (scaleUp lam a) (b_seq N) k / lam) := by
-        ext N; rw [rgIter_succ, rgOp_apply hlam _ (hRen N) ht a hb, prependShell_succ]
+        ext N; rw [rgIter_succ, rgOp_apply hlam _ (hRen N) ht ha hb, prependShell_succ]
       rw [hstep_eq] at hlhs_pt
       exact tendsto_nhds_unique hlhs_pt htail_pt
-  refine ⟨fun a b hb ↦ ?_, hrec⟩
-  have hideal := isIdealDyadicSolution_of_tendsto_rgIter hlam hInf hConv a hb
+  refine ⟨fun {a} ha {b} hb ↦ ?_, hrec⟩
+  have hideal := isIdealDyadicSolution_of_tendsto_rgIter hlam hInf hConv ha hb
   rw [isRGShellOneSol_iff]
-  refine ⟨by simp, fun t ht ↦ ?_⟩
+  refine ⟨hflow0_cd ha hb, by simp, fun t ht ↦ ?_⟩
   have hd0 := (isIdealDyadicShellAt_iff.mp ((isIdealDyadicSolution_iff.mp hideal).2 0)) t ht
   have h1 : Φ_inf.flow t a b 1 =
       Φ_inf.flow t (scaleUp lam a) (fun s ↦ lam * Φ_inf.flow s a b 0) 0 / lam := by
-    simpa using congr_fun (hrec ht a hb) 1
+    simpa using congr_fun (hrec ht ha hb) 1
   simpa [dyadicShellField_zero, h1] using hd0
 
 /-- Statement of the **fixed-point RG attractor conjecture** for the dyadic shell model (`lam = 2`):
 there exists a time-scale invariant `ShellFlowMap` `Φ_inf` satisfying `IsRGFixedPointRelation 2
-Φ_inf` with a nonempty basin of canonical regularizations whose RG iterates converge to `Φ_inf`
+Φ_inf` with a nontrivial basin of canonical regularizations whose RG iterates converge to `Φ_inf`
 shellwise uniformly on compact time intervals. -/
-def DyadicRGFixedPointConjecture : Prop :=
+@[expose] def DyadicRGFixedPointConjecture : Prop :=
   ∃ (Φ_inf : ShellFlowMap) (Basin : Set ShellFlowMap),
     IsTimeScaleInvariant Φ_inf ∧
     IsRGFixedPointRelation 2 Φ_inf ∧
-    Basin.Nonempty ∧
+    Basin.Nontrivial ∧
     ∀ Φ₀ ∈ Basin, ∃ hCan : IsCanonicalRegularization 2 two_ne_zero Φ₀,
       ConvergesUniformlyOnCompactTime
         (rgIter 2 two_ne_zero hCan.isInfinitelyRenormalizable) Φ_inf
@@ -650,7 +673,7 @@ theorem dyadicRGFixedPointConjecture_def :
       (∃ (Φ_inf : ShellFlowMap) (Basin : Set ShellFlowMap),
         IsTimeScaleInvariant Φ_inf ∧
         IsRGFixedPointRelation 2 Φ_inf ∧
-        Basin.Nonempty ∧
+        Basin.Nontrivial ∧
         ∀ Φ₀ ∈ Basin, ∃ hCan : IsCanonicalRegularization 2 two_ne_zero Φ₀,
           ConvergesUniformlyOnCompactTime
             (rgIter 2 two_ne_zero hCan.isInfinitelyRenormalizable) Φ_inf) := rfl
@@ -661,17 +684,18 @@ theorem dyadicRGFixedPointConjecture_iff :
       ∃ (Φ_inf : ShellFlowMap) (Basin : Set ShellFlowMap),
         IsTimeScaleInvariant Φ_inf ∧
         IsRGFixedPointRelation 2 Φ_inf ∧
-        Basin.Nonempty ∧
+        Basin.Nontrivial ∧
         ∀ Φ₀ ∈ Basin, ∃ hCan : IsCanonicalRegularization 2 two_ne_zero Φ₀,
           ConvergesUniformlyOnCompactTime
             (rgIter 2 two_ne_zero hCan.isInfinitelyRenormalizable) Φ_inf := Iff.rfl
 
-/-- Leading-eigenmode RG asymptotic relation
+/-- Leading-eigenmode RG asymptotic relation with nonzero eigenvalue `ρ ≠ 0`:
 $\Phi^{(N)}_t(a, b)_k - \Phi^\infty_t(a, b)_k = c \rho^N \Omega_t(a, b)_k + o(|\rho|^N)$
-uniformly on every compact time interval `[0, T]` (`T ≥ 0`). -/
-def DyadicRGEigenmodeAsymptotic (Φ_seq : ℕ → ShellFlowMap) (Φ_inf : ShellFlowMap)
+uniformly on every compact time interval `[0, T]` (`T ≥ 0`) for finite-energy `a` and $C^1$ `b`. -/
+@[expose] def DyadicRGEigenmodeAsymptotic (Φ_seq : ℕ → ShellFlowMap) (Φ_inf : ShellFlowMap)
     (ρ : ℝ) (Ω : ℝ → (ℕ → ℝ) → (ℝ → ℝ) → (ℕ → ℝ)) (c : ℝ) : Prop :=
-  ∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+  ρ ≠ 0 ∧
+  ∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a → ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
     ∀ (k : ℕ) {T : ℝ}, 0 ≤ T →
       TendstoUniformlyOn
         (fun N t ↦ ((Φ_seq N).flow t a b k - Φ_inf.flow t a b k -
@@ -681,7 +705,8 @@ def DyadicRGEigenmodeAsymptotic (Φ_seq : ℕ → ShellFlowMap) (Φ_inf : ShellF
 theorem dyadicRGEigenmodeAsymptotic_def (Φ_seq : ℕ → ShellFlowMap) (Φ_inf : ShellFlowMap)
     (ρ : ℝ) (Ω : ℝ → (ℕ → ℝ) → (ℝ → ℝ) → (ℕ → ℝ)) (c : ℝ) :
     DyadicRGEigenmodeAsymptotic Φ_seq Φ_inf ρ Ω c =
-      (∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+      (ρ ≠ 0 ∧
+      ∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a → ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
         ∀ (k : ℕ) {T : ℝ}, 0 ≤ T →
           TendstoUniformlyOn
             (fun N t ↦ ((Φ_seq N).flow t a b k - Φ_inf.flow t a b k -
@@ -695,40 +720,31 @@ theorem tendstoUniformlyOn_rescaled_deviation_iff {Φ_seq : ℕ → ShellFlowMap
     {Φ_inf : ShellFlowMap} {ρ c : ℝ} (hρ : ρ ≠ 0) (hc : c ≠ 0)
     {Ω : ℝ → (ℕ → ℝ) → (ℝ → ℝ) → (ℕ → ℝ)} :
     DyadicRGEigenmodeAsymptotic Φ_seq Φ_inf ρ Ω c ↔
-      ∀ (a : ℕ → ℝ) {b : ℝ → ℝ}, ContinuousOn b (Ici 0) →
+      ∀ {a : ℕ → ℝ}, HasFiniteShellEnergy a → ∀ {b : ℝ → ℝ}, ContDiffOn ℝ 1 b (Ici 0) →
         ∀ (k : ℕ) {T : ℝ}, 0 ≤ T →
           TendstoUniformlyOn
             (fun N t ↦ ((Φ_seq N).flow t a b k - Φ_inf.flow t a b k) / (c * ρ ^ N))
             (fun t ↦ Ω t a b k) atTop (Icc 0 T) := by
   have hc_abs : 0 < |c| := abs_pos.mpr hc
   have hnorm_ident : ∀ (N : ℕ) (x y z : ℝ),
-      |(x - y) / (c * ρ ^ N) - z| = |c|⁻¹ * |(x - y - c * ρ ^ N * z) / |ρ| ^ N| := by
-    intro N x y z
+      |(x - y) / (c * ρ ^ N) - z| = |c|⁻¹ * |(x - y - c * ρ ^ N * z) / |ρ| ^ N| := fun N x y z ↦ by
     have hcρN : c * ρ ^ N ≠ 0 := mul_ne_zero hc (pow_ne_zero N hρ)
-    have hdiff : (x - y) / (c * ρ ^ N) - z = (x - y - c * ρ ^ N * z) / (c * ρ ^ N) := by
-      field_simp [hcρN]
-    rw [hdiff, abs_div, abs_div, abs_mul, abs_pow,
+    rw [show (x - y) / (c * ρ ^ N) - z = (x - y - c * ρ ^ N * z) / (c * ρ ^ N) by
+      field_simp [hcρN], abs_div, abs_div, abs_mul, abs_pow,
       abs_of_pos (pow_pos (abs_pos.mpr hρ) N), div_mul_eq_div_div_swap, div_eq_inv_mul]
-  refine ⟨fun hAsymp a b hb k T hT ↦ ?_, fun hResc a b hb k T hT ↦ ?_⟩
-  · have h := tendstoUniformlyOn_iff_abs.mp (hAsymp a hb k hT)
-    rw [tendstoUniformlyOn_iff_abs]
-    intro ε hε
+  refine ⟨fun hAsymp a ha b hb k T hT ↦ ?_, fun hResc ↦ ⟨hρ, fun {a} ha {b} hb k {T} hT ↦ ?_⟩⟩
+  · have h := tendstoUniformlyOn_iff_abs.mp (hAsymp.2 ha hb k hT)
+    rw [tendstoUniformlyOn_iff_abs]; intro ε hε
     filter_upwards [h (|c| * ε) (mul_pos hc_abs hε)] with N hN t ht
-    rw [hnorm_ident]
-    have hlt : |(Φ_seq N).flow t a b k - Φ_inf.flow t a b k - c * ρ ^ N * Ω t a b k| / |ρ| ^ N <
-        |c| * ε := by
-      have hNt := hN t ht
-      rw [Pi.zero_apply, sub_zero, abs_div, abs_of_pos (pow_pos (abs_pos.mpr hρ) N)] at hNt
-      exact hNt
-    rw [abs_div, abs_of_pos (pow_pos (abs_pos.mpr hρ) N)]
-    exact (inv_mul_lt_iff₀ hc_abs).mpr hlt
-  · have h := tendstoUniformlyOn_iff_abs.mp (hResc a hb k hT)
-    rw [tendstoUniformlyOn_iff_abs]
-    intro ε hε
+    rw [hnorm_ident, abs_div, abs_of_pos (pow_pos (abs_pos.mpr hρ) N)]
+    have hNt := hN t ht
+    rw [Pi.zero_apply, sub_zero, abs_div, abs_of_pos (pow_pos (abs_pos.mpr hρ) N)] at hNt
+    exact (inv_mul_lt_iff₀ hc_abs).mpr hNt
+  · have h := tendstoUniformlyOn_iff_abs.mp (hResc ha hb k hT)
+    rw [tendstoUniformlyOn_iff_abs]; intro ε hε
     filter_upwards [h (ε / |c|) (div_pos hε hc_abs)] with N hN t ht
     have hNt := hN t ht
-    rw [hnorm_ident] at hNt
-    rw [Pi.zero_apply, sub_zero]
+    rw [hnorm_ident] at hNt; rw [Pi.zero_apply, sub_zero]
     have hlt := (inv_mul_lt_iff₀ hc_abs).mp hNt
     rwa [mul_div_cancel₀ ε hc_abs.ne'] at hlt
 
@@ -740,21 +756,23 @@ theorem universality_of_rescaled_deviation {Φ_seq₁ Φ_seq₂ : ℕ → ShellF
     {Ω : ℝ → (ℕ → ℝ) → (ℝ → ℝ) → (ℕ → ℝ)}
     (h₁ : DyadicRGEigenmodeAsymptotic Φ_seq₁ Φ_inf ρ Ω c₁)
     (h₂ : DyadicRGEigenmodeAsymptotic Φ_seq₂ Φ_inf ρ Ω c₂)
-    (a : ℕ → ℝ) {b : ℝ → ℝ} (hb : ContinuousOn b (Ici 0)) (k : ℕ) {T : ℝ} (hT : 0 ≤ T) :
+    {a : ℕ → ℝ} (ha : HasFiniteShellEnergy a) {b : ℝ → ℝ} (hb : ContDiffOn ℝ 1 b (Ici 0))
+    (k : ℕ) {T : ℝ} (hT : 0 ≤ T) :
     TendstoUniformlyOn
       (fun N t ↦ ((Φ_seq₁ N).flow t a b k - Φ_inf.flow t a b k) / (c₁ * ρ ^ N) -
         ((Φ_seq₂ N).flow t a b k - Φ_inf.flow t a b k) / (c₂ * ρ ^ N))
       0 atTop (Icc 0 T) :=
   tendstoUniformlyOn_sub_self_zero
-    ((tendstoUniformlyOn_rescaled_deviation_iff hρ hc₁).mp h₁ a hb k hT)
-    ((tendstoUniformlyOn_rescaled_deviation_iff hρ hc₂).mp h₂ a hb k hT)
+    ((tendstoUniformlyOn_rescaled_deviation_iff hρ hc₁).mp h₁ ha hb k hT)
+    ((tendstoUniformlyOn_rescaled_deviation_iff hρ hc₂).mp h₂ ha hb k hT)
 
 /-! ## Section 5: Auxiliary Regularized Model $(N, \beta)$ and Viscous Matching -/
 
 /-- Auxiliary regularized dyadic right-hand side
 $k_{k+1} f_{k+1} - \beta \frac{|u_{N+1}|}{k_{N+1}} k_{k+1}^2 u_{k+1}$ at `0`-indexed shell `k` with
 reference shell `N`, parameter `β`, and boundary value `b₀`. -/
-noncomputable def auxDyadicShellField (lam β : ℝ) (N : ℕ) (b₀ : ℝ) (u : ℕ → ℝ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def auxDyadicShellField (lam β : ℝ) (N : ℕ) (b₀ : ℝ) (u : ℕ → ℝ)
+    (k : ℕ) : ℝ :=
   dyadicShellField lam b₀ u k - β * (|u N| / wavenumber lam N) * (wavenumber lam k) ^ 2 * u k
 theorem auxDyadicShellField_def (lam β : ℝ) (N : ℕ) (b₀ : ℝ) (u : ℕ → ℝ) (k : ℕ) :
     auxDyadicShellField lam β N b₀ u k =
@@ -776,7 +794,8 @@ theorem auxDyadicShellField_smul {α : ℝ} (hα : 0 ≤ α) (lam β : ℝ) (N :
 
 /-- Predicate that `u : ℝ → ℕ → ℝ` solves the auxiliary regularized dyadic IBVP `(N, β)` on
 `[0, ∞)` with initial sequence `a` and boundary function `b`. -/
-def IsAuxDyadicSolution (lam β : ℝ) (N : ℕ) (a : ℕ → ℝ) (b : ℝ → ℝ) (u : ℝ → ℕ → ℝ) : Prop :=
+@[expose] def IsAuxDyadicSolution (lam β : ℝ) (N : ℕ) (a : ℕ → ℝ) (b : ℝ → ℝ)
+    (u : ℝ → ℕ → ℝ) : Prop :=
   (∀ k, u 0 k = a k) ∧
     ∀ k, ∀ t ∈ Ici 0,
       HasDerivWithinAt (fun s ↦ u s k) (auxDyadicShellField lam β N (b t) (u t) k) (Ici 0) t
@@ -833,14 +852,14 @@ theorem isAuxDyadicSolution_timeScale_iff {lam β α : ℝ} (hα : 0 < α) {N : 
 
 /-- Kolmogorov perturbation decay rate $\rho_* = 2^{-4/3}$ governing the large-$N$ decay of the
 first-shell damping term in the auxiliary regularized model. -/
-noncomputable def kolmogorovPerturbationRate : ℝ := (2 : ℝ) ^ (-(4 / 3 : ℝ))
+@[expose] noncomputable def kolmogorovPerturbationRate : ℝ := (2 : ℝ) ^ (-(4 / 3 : ℝ))
 theorem kolmogorovPerturbationRate_def : kolmogorovPerturbationRate = (2 : ℝ) ^ (-(4 / 3 : ℝ)) :=
   rfl
 theorem kolmogorovPerturbationRate_pos : 0 < kolmogorovPerturbationRate :=
   Real.rpow_pos_of_pos two_pos _
 
 /-- Leading RG eigenvalue $\rho = -1/2$ of the dyadic shell model. -/
-noncomputable def dyadicRGEigenvalue : ℝ := -(1 / 2 : ℝ)
+@[expose] noncomputable def dyadicRGEigenvalue : ℝ := -(1 / 2 : ℝ)
 theorem dyadicRGEigenvalue_def : dyadicRGEigenvalue = -(1 / 2 : ℝ) := rfl
 @[simp] theorem dyadicRGEigenvalue_ne_zero : dyadicRGEigenvalue ≠ 0 := by
   norm_num [dyadicRGEigenvalue]
@@ -877,10 +896,8 @@ theorem auxFirstShellDamping_of_kolmogorov {β γ : ℝ} {N : ℕ} {u : ℕ → 
 theorem kolmogorovPerturbationRate_lt_two_fifths : kolmogorovPerturbationRate < 2 / 5 := by
   have hcube : kolmogorovPerturbationRate ^ 3 = 1 / 16 := by
     rw [kolmogorovPerturbationRate, ← Real.rpow_natCast _ 3, ← Real.rpow_mul two_pos.le]; norm_num
-  by_contra hge
-  push Not at hge
-  have hpow : (2 / 5 : ℝ) ^ 3 ≤ kolmogorovPerturbationRate ^ 3 :=
-    pow_le_pow_left₀ (by norm_num) hge 3
+  by_contra hge; push Not at hge
+  have hpow := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2 / 5) hge 3
   rw [hcube] at hpow; norm_num at hpow
 
 /-- **Key RG perturbation inequality**: $\rho_* = 2^{-4/3} < |\rho| = 1/2$, ensuring that the
@@ -890,35 +907,32 @@ theorem kolmogorovPerturbationRate_lt_abs_dyadicRGEigenvalue :
     kolmogorovPerturbationRate < |dyadicRGEigenvalue| := by
   rw [kolmogorovPerturbationRate, abs_dyadicRGEigenvalue]
   have hinv : (1 / 2 : ℝ) = (2 : ℝ) ^ (-1 : ℝ) := by norm_num [Real.rpow_neg_one]
-  rw [hinv]
-  exact Real.rpow_lt_rpow_of_exponent_lt one_lt_two (by norm_num)
+  rw [hinv]; exact Real.rpow_lt_rpow_of_exponent_lt one_lt_two (by norm_num)
 
 /-- Vanishing of the first-shell Kolmogorov perturbation term as $N \to \infty$. -/
 theorem tendsto_auxFirstShellDamping_zero (β γ u₁ : ℝ) :
-    Tendsto (fun N : ℕ ↦ 4 * β * |γ| * u₁ * kolmogorovPerturbationRate ^ (N + 1)) atTop (𝓝 0) := by
-  have hlt1 : kolmogorovPerturbationRate < 1 :=
+    Tendsto (fun N : ℕ ↦ 4 * β * |γ| * u₁ * kolmogorovPerturbationRate ^ (N + 1))
+      atTop (𝓝 0) := by
+  have hlt1 :=
     kolmogorovPerturbationRate_lt_abs_dyadicRGEigenvalue.trans abs_dyadicRGEigenvalue_lt_one
   have hpow : Tendsto (fun N : ℕ ↦ kolmogorovPerturbationRate ^ (N + 1)) atTop (𝓝 0) :=
     (tendsto_pow_atTop_nhds_zero_of_lt_one kolmogorovPerturbationRate_pos.le hlt1).comp
       (tendsto_add_atTop_nat 1)
-  have hmul : Tendsto (fun N : ℕ ↦ 4 * β * |γ| * u₁ * kolmogorovPerturbationRate ^ (N + 1))
-      atTop (𝓝 (4 * β * |γ| * u₁ * 0)) := tendsto_const_nhds.mul hpow
-  simpa using hmul
+  simpa using tendsto_const_nhds.mul hpow
 
 /-- Asymptotic negligibility $\rho_*^N / |\rho|^N \to 0$ as $N \to \infty$. -/
 theorem tendsto_kolmogorovPerturbationRate_div_rgEigenvalue_pow :
     Tendsto (fun N : ℕ ↦ kolmogorovPerturbationRate ^ N / |dyadicRGEigenvalue| ^ N)
       atTop (𝓝 0) := by
   have hpos : 0 < |dyadicRGEigenvalue| := by rw [abs_dyadicRGEigenvalue]; norm_num
-  have hnonneg : 0 ≤ kolmogorovPerturbationRate / |dyadicRGEigenvalue| :=
-    div_nonneg kolmogorovPerturbationRate_pos.le hpos.le
   have hlt : kolmogorovPerturbationRate / |dyadicRGEigenvalue| < 1 :=
     (div_lt_one hpos).mpr kolmogorovPerturbationRate_lt_abs_dyadicRGEigenvalue
-  exact (tendsto_pow_atTop_nhds_zero_of_lt_one hnonneg hlt).congr fun N ↦ by rw [div_pow]
+  exact (tendsto_pow_atTop_nhds_zero_of_lt_one
+    (div_nonneg kolmogorovPerturbationRate_pos.le hpos.le) hlt).congr fun N ↦ by rw [div_pow]
 
 /-- Instantaneously matched auxiliary parameter $\beta = \nu k_{N+1} / |u_{N+1}|$ aligning the
 auxiliary `(N, β)` damping term with linear viscosity `ν`. -/
-noncomputable def viscousMatchedBeta (lam ν : ℝ) (N : ℕ) (u : ℕ → ℝ) : ℝ :=
+@[expose] noncomputable def viscousMatchedBeta (lam ν : ℝ) (N : ℕ) (u : ℕ → ℝ) : ℝ :=
   ν * wavenumber lam N / |u N|
 theorem viscousMatchedBeta_def (lam ν : ℝ) (N : ℕ) (u : ℕ → ℝ) :
     viscousMatchedBeta lam ν N u = ν * wavenumber lam N / |u N| := rfl
@@ -970,7 +984,7 @@ theorem isAuxDyadicSolution_viscousStationarySeq {ν : ℝ} (hν : 0 < ν) (N : 
 
 /-- Set of active `0`-indexed shells `N` for which the matched auxiliary parameter satisfies
 `viscousMatchedBeta 2 ν N u ≤ 1`. -/
-def viscousCutoffSet (ν : ℝ) (u : ℕ → ℝ) : Set ℕ :=
+@[expose] def viscousCutoffSet (ν : ℝ) (u : ℕ → ℝ) : Set ℕ :=
   { N : ℕ | u N ≠ 0 ∧ viscousMatchedBeta 2 ν N u ≤ 1 }
 theorem viscousCutoffSet_def (ν : ℝ) (u : ℕ → ℝ) :
     viscousCutoffSet ν u = { N : ℕ | u N ≠ 0 ∧ viscousMatchedBeta 2 ν N u ≤ 1 } := rfl
@@ -978,7 +992,8 @@ theorem viscousCutoffSet_def (ν : ℝ) (u : ℕ → ℝ) :
     N ∈ viscousCutoffSet ν u ↔ u N ≠ 0 ∧ viscousMatchedBeta 2 ν N u ≤ 1 := Iff.rfl
 
 /-- Largest active shell `N_t^{(ν)}` satisfying `viscousMatchedBeta 2 ν N u ≤ 1`. -/
-noncomputable def viscousCutoffShell (ν : ℝ) (u : ℕ → ℝ) : ℕ := sSup (viscousCutoffSet ν u)
+@[expose] noncomputable def viscousCutoffShell (ν : ℝ) (u : ℕ → ℝ) : ℕ :=
+  sSup (viscousCutoffSet ν u)
 theorem viscousCutoffShell_def (ν : ℝ) (u : ℕ → ℝ) :
     viscousCutoffShell ν u = sSup (viscousCutoffSet ν u) := rfl
 
@@ -1032,7 +1047,7 @@ theorem tendsto_viscousCutoffShell_k41Seq :
     fun M ↦ ⟨M, le_rfl, by rw [k41Seq_def]; exact (Real.rpow_pos_of_pos two_pos _).ne'⟩
 
 /-- Vanishing viscosity sequence $\nu_N = k_{N+1}^{-4/3} = 2^{-4(N+1)/3}$ (`0`-indexed `N`). -/
-noncomputable def viscousScaleSeq (N : ℕ) : ℝ := (dyadicWavenumber N) ^ (-(4 / 3 : ℝ))
+@[expose] noncomputable def viscousScaleSeq (N : ℕ) : ℝ := (dyadicWavenumber N) ^ (-(4 / 3 : ℝ))
 theorem viscousScaleSeq_def (N : ℕ) : viscousScaleSeq N = (dyadicWavenumber N) ^ (-(4 / 3 : ℝ)) :=
   rfl
 theorem viscousScaleSeq_eq_pow (N : ℕ) :
@@ -1068,11 +1083,11 @@ theorem viscousMatchedBeta_viscousScaleSeq {γ : ℝ} (hγ : γ ≠ 0) {N : ℕ}
   have hγ_abs : |γ| ≠ 0 := abs_ne_zero.mpr hγ
   field_simp [hp_ne, hγ_abs]
 
-/-! ## Appendix Section 8.3: Analytical Derivation of the RG Eigenvalue $\rho = -1/2$ -/
+/-! ## Appendix (Section 9.3): Analytical Derivation of the RG Eigenvalue $\rho = -1/2$ -/
 
 /-- General `ρ`-parameterized stationary exponent
 $-\frac{n}{3} - \frac{1}{9} \rho^N \big((-1)^n 2^n - 1\big)$ at `1`-based shell $n \ge 0$. -/
-noncomputable def stationaryTruncatedExpOfRho (ρ : ℝ) (N n : ℕ) : ℝ :=
+@[expose] noncomputable def stationaryTruncatedExpOfRho (ρ : ℝ) (N n : ℕ) : ℝ :=
   -(n : ℝ) / 3 - (1 / 9 : ℝ) * ρ ^ N * ((-1 : ℝ) ^ n * (2 : ℝ) ^ n - 1)
 theorem stationaryTruncatedExpOfRho_def (ρ : ℝ) (N n : ℕ) :
     stationaryTruncatedExpOfRho ρ N n =
@@ -1104,7 +1119,7 @@ theorem stationaryTruncatedExpOfRho_boundary_diff (ρ : ℝ) (N : ℕ) :
 
 /-- Stationary exponent $-\frac{n}{3} - \frac{1}{9} (-1/2)^N \big((-1)^n 2^n - 1\big)$ of the
 $(N, 1)$ truncated dyadic model at $\rho = -1/2$. -/
-noncomputable def stationaryTruncatedExp (N n : ℕ) : ℝ :=
+@[expose] noncomputable def stationaryTruncatedExp (N n : ℕ) : ℝ :=
   stationaryTruncatedExpOfRho dyadicRGEigenvalue N n
 theorem stationaryTruncatedExp_def (N n : ℕ) :
     stationaryTruncatedExp N n =
@@ -1125,7 +1140,7 @@ theorem stationaryTruncatedExp_boundary_eq (N : ℕ) :
 
 /-- Closed-form stationary sequence $\hat{u}^{(N)}$ (`0`-indexed `k` corresponding to `1`-based
 shell $n = k + 1$) of the $(N, 1)$ truncated dyadic model with constant boundary $b_0 = 1$. -/
-noncomputable def stationaryTruncatedSeq (N : ℕ) (k : ℕ) : ℝ :=
+@[expose] noncomputable def stationaryTruncatedSeq (N : ℕ) (k : ℕ) : ℝ :=
   if k ≤ N then (2 : ℝ) ^ stationaryTruncatedExp N (k + 1) else 0
 theorem stationaryTruncatedSeq_def (N k : ℕ) :
     stationaryTruncatedSeq N k =
@@ -1140,7 +1155,7 @@ theorem stationaryTruncatedSeq_pos {N k : ℕ} (hk : k ≤ N) :
 
 /-- Predicate that a shell sequence `u : ℕ → ℝ` is a stationary equilibrium of the `(N, J)`
 truncated regularized dyadic system with inter-shell ratio `lam` and boundary value `b₀`. -/
-def IsTruncatedDyadicStationary (lam b₀ : ℝ) (N J : ℕ) (u : ℕ → ℝ) : Prop :=
+@[expose] def IsTruncatedDyadicStationary (lam b₀ : ℝ) (N J : ℕ) (u : ℕ → ℝ) : Prop :=
   (∀ k < N, wavenumber lam k * dyadicCoupling lam (shellPrev b₀ u k) (u k) (u (k + 1)) = 0) ∧
   (∀ k, N ≤ k → k < N + J →
     wavenumber lam k * (dyadicCoupling lam (shellPrev b₀ u k) (u k) (u (k + 1)) - |u k| * u k) =
@@ -1321,7 +1336,7 @@ theorem scaleUp_stationaryTruncatedSeq_succ (N : ℕ) :
 
 /-- Truncated stationary eigenmode vector $v^{(N)}_k$ supported on `0 ≤ k ≤ N` (`1 ≤ n ≤ N + 1`).
 -/
-noncomputable def stationaryEigenmodeTruncVec (N k : ℕ) : ℝ :=
+@[expose] noncomputable def stationaryEigenmodeTruncVec (N k : ℕ) : ℝ :=
   if k ≤ N then
     -(1 / 9 : ℝ) * ((-1 : ℝ) ^ (k + 1) * (2 : ℝ) ^ (k + 1) - 1) * k41Seq k * Real.log 2
   else 0
@@ -1333,7 +1348,7 @@ theorem stationaryEigenmodeTruncVec_def (N k : ℕ) :
 
 /-- Asymptotic $N$-independent stationary eigenmode profile
 $v_n = -\frac{1}{9}\big((-1)^n 2^n - 1\big) 2^{-n/3} \log 2$ ($n = k + 1$). -/
-noncomputable def stationaryEigenmodeProfile (k : ℕ) : ℝ :=
+@[expose] noncomputable def stationaryEigenmodeProfile (k : ℕ) : ℝ :=
   -(1 / 9 : ℝ) * ((-1 : ℝ) ^ (k + 1) * (2 : ℝ) ^ (k + 1) - 1) * k41Seq k * Real.log 2
 theorem stationaryEigenmodeProfile_def (k : ℕ) :
     stationaryEigenmodeProfile k =
@@ -1376,15 +1391,13 @@ private lemma stationaryTruncatedSeq_eq_k41_mul_exp {N k : ℕ} (hk : k ≤ N) :
 theorem tendsto_stationaryTruncatedSeq_k41Seq (k : ℕ) :
     Tendsto (fun N ↦ stationaryTruncatedSeq N k) atTop (𝓝 (k41Seq k)) := by
   let α : ℝ := -(1 / 9 : ℝ) * ((-1 : ℝ) ^ (k + 1) * (2 : ℝ) ^ (k + 1) - 1) * Real.log 2
-  have hpow : Tendsto (fun N : ℕ ↦ dyadicRGEigenvalue ^ N) atTop (𝓝 0) :=
-    tendsto_pow_atTop_nhds_zero_of_abs_lt_one abs_dyadicRGEigenvalue_lt_one
-  have hαpow : Tendsto (fun N : ℕ ↦ α * dyadicRGEigenvalue ^ N) atTop (𝓝 (α * 0)) :=
-    tendsto_const_nhds.mul hpow
-  rw [mul_zero] at hαpow
-  have hexp : Tendsto (fun N : ℕ ↦ k41Seq k * Real.exp (α * dyadicRGEigenvalue ^ N)) atTop
-      (𝓝 (k41Seq k * Real.exp 0)) :=
-    tendsto_const_nhds.mul (Real.continuous_exp.continuousAt.tendsto.comp hαpow)
-  rw [Real.exp_zero, mul_one] at hexp
+  have hαpow : Tendsto (fun N : ℕ ↦ α * dyadicRGEigenvalue ^ N) atTop (𝓝 0) := by
+    simpa only [mul_zero] using tendsto_const_nhds.mul
+      (tendsto_pow_atTop_nhds_zero_of_abs_lt_one abs_dyadicRGEigenvalue_lt_one)
+  have hexp : Tendsto (fun N ↦ k41Seq k * Real.exp (α * dyadicRGEigenvalue ^ N)) atTop
+      (𝓝 (k41Seq k)) := by
+    simpa only [Real.exp_zero, mul_one, Function.comp_apply] using
+      tendsto_const_nhds.mul (Real.continuous_exp.continuousAt.tendsto.comp hαpow)
   exact hexp.congr'
     (eventually_atTop.mpr ⟨k, fun _ hN ↦ (stationaryTruncatedSeq_eq_k41_mul_exp hN).symm⟩)
 
@@ -1400,8 +1413,7 @@ theorem tendsto_rescaled_stationaryTruncatedSeq (k : ℕ) :
       simpa using (hasDerivAt_id (0 : ℝ)).const_mul α
     convert (h1.exp).const_mul (k41Seq k) using 1
     simp only [α, stationaryEigenmodeProfile_def, mul_zero, Real.exp_zero, one_mul]; ring
-  have hslope : Tendsto (fun x : ℝ ↦ (g x - g 0) / x) (𝓝[≠] 0)
-      (𝓝 (stationaryEigenmodeProfile k)) :=
+  have hslope : Tendsto (fun x ↦ (g x - g 0) / x) (𝓝[≠] 0) (𝓝 (stationaryEigenmodeProfile k)) :=
     hg_deriv.tendsto_slope_zero.congr fun x ↦ by rw [smul_eq_mul, zero_add, div_eq_inv_mul]
   have hpow_nhds : Tendsto (fun N : ℕ ↦ dyadicRGEigenvalue ^ N) atTop (𝓝[≠] 0) :=
     tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
@@ -1443,12 +1455,10 @@ theorem abs_stationaryTruncatedSeq_sub_firstOrder_le {N k : ℕ} (hk : k ≤ N) 
     have hρ_le : |dyadicRGEigenvalue ^ N| ≤ (1 / 2 : ℝ) ^ k := by
       rw [abs_pow, abs_dyadicRGEigenvalue]
       exact pow_le_pow_of_le_one (by norm_num) (by norm_num) hk
-    dsimp only [y, α]
-    rw [abs_mul, abs_mul, abs_of_pos (Real.log_pos one_lt_two)]
+    dsimp only [y, α]; rw [abs_mul, abs_mul, abs_of_pos (Real.log_pos one_lt_two)]
     calc |ck| * Real.log 2 * |dyadicRGEigenvalue ^ N|
-        ≤ |ck| * 1 * |dyadicRGEigenvalue ^ N| :=
-          mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_left hlog2_lt_one.le (abs_nonneg _)) (abs_nonneg _)
+        ≤ |ck| * 1 * |dyadicRGEigenvalue ^ N| := mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hlog2_lt_one.le (abs_nonneg _)) (abs_nonneg _)
       _ ≤ ((1 / 3 : ℝ) * (2 : ℝ) ^ k) * (1 / 2 : ℝ) ^ k := by
           rw [mul_one]; exact mul_le_mul hck_le hρ_le (abs_nonneg _) (by positivity)
       _ = 1 / 3 := by rw [mul_assoc, ← mul_pow]; norm_num
@@ -1457,8 +1467,7 @@ theorem abs_stationaryTruncatedSeq_sub_firstOrder_le {N k : ℕ} (hk : k ≤ N) 
       (k41Seq k + dyadicRGEigenvalue ^ N * stationaryEigenmodeTruncVec N k) =
         k41Seq k * (Real.exp y - 1 - y) := by
     rw [stationaryTruncatedSeq_eq_k41_mul_exp hk, stationaryEigenmodeTruncVec_of_le hk,
-      stationaryEigenmodeProfile_def]
-    dsimp only [y, α, ck]; ring
+      stationaryEigenmodeProfile_def]; dsimp only [y, α, ck]; ring
   calc |stationaryTruncatedSeq N k -
           (k41Seq k + dyadicRGEigenvalue ^ N * stationaryEigenmodeTruncVec N k)|
       = k41Seq k * |Real.exp y - 1 - y| := by rw [hrewrite, abs_mul, abs_of_pos hk41_pos]
@@ -1476,9 +1485,7 @@ theorem exists_abs_stationaryTruncatedSeq_sub_firstOrder_le (k : ℕ) :
         C * (dyadicRGEigenvalue ^ 2) ^ N := by
   let α : ℝ := -(1 / 9 : ℝ) * ((-1 : ℝ) ^ (k + 1) * (2 : ℝ) ^ (k + 1) - 1) * Real.log 2
   have hk41_pos : 0 < k41Seq k := by rw [k41Seq_def]; exact Real.rpow_pos_of_pos two_pos _
-  have hα_ne : α ≠ 0 := by
-    intro h0
-    refine stationaryEigenmodeProfile_ne_zero k ?_
+  have hα_ne : α ≠ 0 := fun h0 ↦ stationaryEigenmodeProfile_ne_zero k <| by
     rw [stationaryEigenmodeProfile_def]
     calc -(1 / 9 : ℝ) * ((-1 : ℝ) ^ (k + 1) * (2 : ℝ) ^ (k + 1) - 1) * k41Seq k * Real.log 2
         = α * k41Seq k := by dsimp only [α]; ring

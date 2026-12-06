@@ -45,11 +45,10 @@ uniformly over `[RCLike 𝕜]`:
 
 ## Source correspondence
 
-* `\label{sec:unitary_change}` (`ex_article.tex:742–794`): `prefixNormSq`, `prefixNorm`,
+* Section 4.1 (`ex_article.tex:742–794`): `prefixNormSq`, `prefixNorm`,
   `gramMatrixPrefix`, `gramSubmatrix`, `det_gramSubmatrix`, `det_gramMatrixPrefix_ratio`.
-* `\label{eq:det_Perturbation_1}`, `\label{eq:Determinant_GS_Field}`
-  (`ex_article.tex:823–960`): `det_add_vecMulVec_adjugate`, `gsPerturbBase`,
-  `det_gsPerturbBase_add_rankOne`.
+* Section 4.1, Eqs. (4.29), (4.30), and (4.33) (`ex_article.tex:823–960`):
+  `det_add_vecMulVec_adjugate`, `gsPerturbBase`, `det_gsPerturbBase_add_rankOne`.
 -/
 
 public section

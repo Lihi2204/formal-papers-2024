@@ -11,9 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Order.Frame.SmallJoinFrame.Basic
+public import PaperLib.Order.Frame.SmallJoinFrame.Basis
 public import Mathlib.Data.List.TFAE
-public import Mathlib.Logic.Small.Basic
-public import Mathlib.Order.Hom.CompleteLattice
 
 import Mathlib.Tactic.TFAE
 
@@ -22,11 +22,13 @@ import Mathlib.Tactic.TFAE
 
 Formalization of Sections 2–4 of Igor Arrieta, Martín Hötzel Escardó, and Ayberk Tosun,
 *The Patch Topology in Univalent Foundations*
-(`patch-locale-full.tex`, `arXiv:2402.03134`). Covers size
-foundations (subsingleton smallness, local smallness, propositional resizing, set replacement,
-embedding families), local smallness equivalence, smallness of basis images, spectral maps,
-intensional and extensional spectral bases and clopen bases, split support for spectral bases,
-and the six-way characterizations of spectral and Stone locales.
+(`patch-locale-full.tex`, `arXiv:2402.03134`), building directly on the predicative small-join
+frame infrastructure in `PaperLib.Order.Frame.SmallJoinFrame.Basic` and
+`PaperLib.Order.Frame.SmallJoinFrame.Basis`. Covers size foundations (subsingleton smallness,
+local smallness, propositional resizing, set replacement, embedding families), local smallness
+equivalence, smallness of basis images, spectral maps, intensional and extensional spectral bases
+and clopen bases, split support for spectral bases, and the six-way characterizations of spectral
+and Stone locales.
 
 ## Main declarations
 
@@ -53,14 +55,20 @@ and the six-way characterizations of spectral and Stone locales.
   `Papers.arxiv_2402_03134.isSmallSpectral_tfae`,
   `Papers.arxiv_2402_03134.spectralBasisSpecifiedEquiv`: equivalence between spectrality,
   split-supported unspecified bases, the canonical compact-open basis, and specified bases.
-* `Papers.arxiv_2402_03134.subsingleton_isSmallStone`,
+* `PaperLib.Order.SmallWellInside`,
+  `PaperLib.Order.SmallWellInside.mono`,
+  `PaperLib.Order.SmallWellInside.smallWayBelow`,
+  `PaperLib.Order.IsSmallStone.smallWayBelow_implies_wellInside`,
+  `PaperLib.Order.IsSmallStone.compactEquivClopen` (imported from
+  `PaperLib.Order.Frame.SmallJoinFrame.Basis`), together with
+  `Papers.arxiv_2402_03134.subsingleton_isSmallStone`,
   `Papers.arxiv_2402_03134.isSpectralMap_of_stone`,
   `Papers.arxiv_2402_03134.IntensionalClopenBasis`,
   `Papers.arxiv_2402_03134.ExtensionalClopenBasis`,
   `Papers.arxiv_2402_03134.isSmallStone_of_intensional`,
   `Papers.arxiv_2402_03134.isSmallStone_tfae`,
-  `Papers.arxiv_2402_03134.stoneBasisSpecifiedEquiv`: Stone locale properties and six-way
-  characterization via clopen bases.
+  `Papers.arxiv_2402_03134.stoneBasisSpecifiedEquiv`: well-inside relation, Stone locale
+  properties, and six-way characterization via clopen bases.
 
 ## Source correspondence
 
@@ -88,7 +96,17 @@ and the six-way characterizations of spectral and Stone locales.
   * `def:extensionalization`: `IntensionalSpectralBasis.extensionalize`.
   * `lem:split-support`: `splitSupportSpectralBasis`.
   * `thm:answer`: `isSmallSpectral_tfae`, `spectralBasisSpecifiedEquiv`.
+  * `defn:well-inside`: `PaperLib.Order.SmallWellInside` (imported).
+  * `defn:clopen`: `PaperLib.Order.IsSmallClopen` (imported).
+  * `prop:well-inside-upwards-downwards`: `PaperLib.Order.SmallWellInside.mono` (imported).
   * `lem:stone-prop`: `subsingleton_isSmallStone`.
+  * `prop:well-inside-implies-way-below`: `PaperLib.Order.SmallWellInside.smallWayBelow`
+    (imported).
+  * `prop:way-below-implies-well-inside`:
+    `PaperLib.Order.IsSmallStone.smallWayBelow_implies_wellInside` (imported).
+  * `cor:compact-equiv-clopen`: `PaperLib.Order.IsSmallStone.compactEquivClopen`,
+    `PaperLib.Order.IsSmallStone.isSmallCompact_iff_isSmallClopen` (imported).
+  * `cor:stone-implies-spectral`: `PaperLib.Order.IsSmallStone.toIsSmallSpectral` (imported).
   * Morphisms of Stone locales remark (`subsec:stone`): `isSpectralMap_of_stone`.
   * `lem:basis-to-stone`: `isSmallStone_of_intensional`.
   * `thm:answer-stone`: `isSmallStone_tfae`, `stoneBasisSpecifiedEquiv`.
@@ -98,605 +116,10 @@ public section
 
 universe u v v₁ v₂ v₃ w
 
-namespace Order
-
-/-- A `Type w`-indexed family in `A : Type v`. -/
-abbrev Fam (A : Type v) : Type (max v (w + 1)) := (I : Type w) × (I → A)
-
-/-- Embedding (injectivity) of a map between types. -/
-@[expose]
-def IsEmbedding {A : Type u} {B : Type v} (f : A → B) : Prop :=
-  Function.Injective f
-
-lemma isEmbedding_iff_injective {A : Type u} {B : Type v} {f : A → B} :
-    IsEmbedding f ↔ Function.Injective f := Iff.rfl
-
-lemma small_range_of_small_index {I : Type w} {A : Type v} (f : I → A) :
-    Small.{w} (Set.range f) :=
-  small_of_surjective Set.rangeFactorization_surjective
-
-/-- Typeclass providing `Type w`-indexed joins `famSup`. -/
-class FamSup (L : Type v) where
-  famSup : ∀ {I : Type w}, (I → L) → L
-
-export FamSup (famSup)
-
-/-- A `Type w`-indexed family `d : I → L` is small-directed if `I` is nonempty and `d` is
-upward-directed. -/
-@[expose]
-def IsSmallDirected {L : Type v} [Preorder L] {I : Type w} (d : I → L) : Prop :=
-  Nonempty I ∧ Directed (· ≤ ·) d
-
-lemma IsSmallDirected.comp_mono {L : Type v₁} {M : Type v₂} [Preorder L] [Preorder M]
-    {I : Type w} {d : I → L} (hd : IsSmallDirected d) {f : L → M} (hf : Monotone f) :
-    IsSmallDirected (fun i ↦ f (d i)) :=
-  ⟨hd.1, fun i j ↦ let ⟨k, hi, hj⟩ := hd.2 i j; ⟨k, hf hi, hf hj⟩⟩
-
-lemma isSmallDirected_punit {L : Type v} [Preorder L] (a : L) :
-    IsSmallDirected (fun _ : PUnit.{w + 1} ↦ a) :=
-  ⟨⟨PUnit.unit⟩, fun _ _ ↦ ⟨PUnit.unit, le_rfl, le_rfl⟩⟩
-
-/-- A `Type w`-join-complete frame living in `Type v`. -/
-class SmallJoinFrame (L : Type v) extends Lattice L, BoundedOrder L, FamSup.{v, w} L where
-  le_famSup' : ∀ {I : Type w} (f : I → L) (i : I), f i ≤ famSup f
-  famSup_le' : ∀ {I : Type w} (f : I → L) (a : L), (∀ i, f i ≤ a) → famSup f ≤ a
-  inf_famSup_eq' : ∀ {I : Type w} (a : L) (f : I → L), a ⊓ famSup f = famSup (fun i ↦ a ⊓ f i)
-
-namespace SmallJoinFrame
-
-section Basic
-
-variable {L : Type v} [SmallJoinFrame.{v, w} L]
-
-lemma le_famSup {I : Type w} (f : I → L) (i : I) : f i ≤ famSup f :=
-  SmallJoinFrame.le_famSup' f i
-
-lemma famSup_le {I : Type w} (f : I → L) {a : L} (h : ∀ i, f i ≤ a) : famSup f ≤ a :=
-  SmallJoinFrame.famSup_le' f a h
-
-lemma le_famSup_of_le {I : Type w} (f : I → L) (i : I) {a : L} (h : a ≤ f i) : a ≤ famSup f :=
-  h.trans (le_famSup f i)
-
-lemma famSup_mono {I : Type w} {f g : I → L} (h : ∀ i, f i ≤ g i) : famSup f ≤ famSup g :=
-  famSup_le f fun i ↦ le_famSup_of_le g i (h i)
-
-lemma inf_famSup_eq {I : Type w} (a : L) (f : I → L) :
-    a ⊓ famSup f = famSup (fun i ↦ a ⊓ f i) :=
-  SmallJoinFrame.inf_famSup_eq' a f
-
-lemma famSup_inf_eq {I : Type w} (f : I → L) (a : L) :
-    famSup f ⊓ a = famSup (fun i ↦ f i ⊓ a) := by
-  rw [inf_comm, inf_famSup_eq]
-  congr 1; funext i; exact inf_comm a (f i)
-
-lemma famSup_comm {I J : Type w} (f : I → J → L) :
-    famSup (fun i ↦ famSup (fun j ↦ f i j)) = famSup (fun j ↦ famSup (fun i ↦ f i j)) := by
-  refine le_antisymm ?_ ?_
-  · exact famSup_le _ fun i ↦ famSup_le _ fun j ↦
-      le_famSup_of_le _ j (le_famSup (fun i' ↦ f i' j) i)
-  · exact famSup_le _ fun j ↦ famSup_le _ fun i ↦
-      le_famSup_of_le _ i (le_famSup (fun j' ↦ f i j') j)
-
-lemma famSup_const {I : Type w} [Nonempty I] (a : L) : famSup (fun _ : I ↦ a) = a :=
-  le_antisymm (famSup_le _ fun _ ↦ le_rfl)
-    (le_famSup (fun _ : I ↦ a) (Classical.arbitrary I))
-
-lemma famSup_unique {I : Type w} [Unique I] (f : I → L) : famSup f = f default :=
-  le_antisymm (famSup_le f fun i ↦ by rw [Unique.eq_default i]) (le_famSup f default)
-
-lemma inf_sup_left (a b c : L) : a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c) := by
-  let g : ULift.{w} Bool → L := fun t ↦ if t.down then b else c
-  have hbc : b ⊔ c = famSup g := le_antisymm
-    (sup_le (le_famSup g ⟨true⟩) (le_famSup g ⟨false⟩))
-    (famSup_le g fun ⟨t⟩ ↦ by cases t <;> simp [g])
-  rw [hbc, inf_famSup_eq]
-  refine le_antisymm (famSup_le _ fun ⟨t⟩ ↦ by cases t <;> simp [g])
-    (sup_le (le_famSup (fun i ↦ a ⊓ g i) ⟨true⟩) (le_famSup (fun i ↦ a ⊓ g i) ⟨false⟩))
-
-lemma inf_sup_right (a b c : L) : (a ⊔ b) ⊓ c = (a ⊓ c) ⊔ (b ⊓ c) := by
-  rw [inf_comm, inf_sup_left, inf_comm c a, inf_comm c b]
-
-lemma sup_inf_left (a b c : L) : a ⊔ (b ⊓ c) = (a ⊔ b) ⊓ (a ⊔ c) := by
-  refine le_antisymm (le_inf (sup_le_sup_left inf_le_left a) (sup_le_sup_left inf_le_right a)) ?_
-  exact le_of_eq <| calc
-    (a ⊔ b) ⊓ (a ⊔ c)
-      = ((a ⊔ b) ⊓ a) ⊔ ((a ⊔ b) ⊓ c) := inf_sup_left (a ⊔ b) a c
-    _ = a ⊔ ((a ⊓ c) ⊔ (b ⊓ c)) := by
-        rw [inf_eq_right.mpr le_sup_left, inf_sup_right]
-    _ = (a ⊔ (a ⊓ c)) ⊔ (b ⊓ c) := (sup_assoc _ _ _).symm
-    _ = a ⊔ (b ⊓ c) := by rw [sup_eq_left.mpr (inf_le_left : a ⊓ c ≤ a)]
-
-lemma map_famSup_of_galoisConnection {K : Type v₁} {M : Type v₂}
-    [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} M]
-    {f : K → M} {g : M → K} (hgc : GaloisConnection f g) {I : Type w} (d : I → K) :
-    f (famSup d) = famSup (fun i ↦ f (d i)) := by
-  refine le_antisymm ?_ (famSup_le _ fun i ↦ hgc.monotone_l (le_famSup d i))
-  rw [hgc]
-  exact famSup_le d fun i ↦ (hgc _ _).mp (le_famSup (fun j ↦ f (d j)) i)
-
-end Basic
-
-/-- Construct a `SmallJoinFrame.{v, w}` from a Mathlib `Order.Frame`. -/
-@[expose, instance_reducible]
-noncomputable def ofFrame (L : Type v) [Order.Frame L] : SmallJoinFrame.{v, w} L where
-  famSup f := ⨆ i, f i
-  le_famSup' f i := le_iSup f i
-  famSup_le' _ _ h := iSup_le h
-  inf_famSup_eq' a f := inf_iSup_eq a f
-
-lemma famSup_of_frame {L : Type v} [Order.Frame L] {I : Type w} (f : I → L) :
-    @famSup L (ofFrame.{v, w} L).toFamSup I f = ⨆ i, f i := rfl
-
-/-- Lift a `SmallJoinFrame.{v, w} L` across `ULift.{u, v} L`. -/
-instance instULift {L : Type v} [inst : SmallJoinFrame.{v, w} L] :
-    SmallJoinFrame.{max u v, w} (ULift.{u, v} L) where
-  le a b := a.down ≤ b.down
-  lt a b := a.down < b.down
-  le_refl _ := le_rfl
-  le_trans _ _ _ h₁ h₂ := h₁.trans h₂
-  lt_iff_le_not_ge _ _ := lt_iff_le_not_ge
-  le_antisymm _ _ h₁ h₂ := ULift.ext (le_antisymm h₁ h₂)
-  sup a b := ⟨a.down ⊔ b.down⟩
-  le_sup_left _ _ := le_sup_left
-  le_sup_right _ _ := le_sup_right
-  sup_le _ _ _ h₁ h₂ := sup_le h₁ h₂
-  inf a b := ⟨a.down ⊓ b.down⟩
-  inf_le_left _ _ := inf_le_left
-  inf_le_right _ _ := inf_le_right
-  le_inf _ _ _ h₁ h₂ := le_inf h₁ h₂
-  top := ⟨⊤⟩
-  le_top _ := le_top
-  bot := ⟨⊥⟩
-  bot_le _ := bot_le
-  famSup f := ⟨famSup (fun i ↦ (f i).down)⟩
-  le_famSup' f i := le_famSup (fun j ↦ (f j).down) i
-  famSup_le' f _ h := famSup_le (fun j ↦ (f j).down) h
-  inf_famSup_eq' a f := ULift.ext (inf_famSup_eq a.down (fun i ↦ (f i).down))
-
-lemma ulift_down_le_iff {L : Type v} [SmallJoinFrame.{v, w} L]
-    {a b : ULift.{u, v} L} :
-    @LE.le (ULift.{u, v} L) (@SmallJoinFrame.instULift.{u, v, w} L _).toLE a b ↔
-      a.down ≤ b.down := Iff.rfl
-
-lemma ulift_famSup {L : Type v} [SmallJoinFrame.{v, w} L] {I : Type w}
-    (f : I → ULift.{u, v} L) :
-    (@famSup (ULift.{u, v} L) (@SmallJoinFrame.instULift.{u, v, w} L _).toFamSup I f).down =
-      famSup (fun i ↦ (f i).down) := rfl
-
-lemma ulift_inf {L : Type v} [SmallJoinFrame.{v, w} L] (a b : ULift.{u, v} L) :
-    (@Min.min (ULift.{u, v} L) (@SmallJoinFrame.instULift.{u, v, w} L _).toMin a b).down =
-      a.down ⊓ b.down := rfl
-
-lemma ulift_sup {L : Type v} [SmallJoinFrame.{v, w} L] (a b : ULift.{u, v} L) :
-    (@Max.max (ULift.{u, v} L) (@SmallJoinFrame.instULift.{u, v, w} L _).toMax a b).down =
-      a.down ⊔ b.down := rfl
-
-lemma ulift_bot {L : Type v} [SmallJoinFrame.{v, w} L] :
-    (@Bot.bot (ULift.{u, v} L) (@SmallJoinFrame.instULift.{u, v, w} L _).toBot).down = ⊥ := rfl
-
-lemma ulift_top {L : Type v} [SmallJoinFrame.{v, w} L] :
-    (@Top.top (ULift.{u, v} L) (@SmallJoinFrame.instULift.{u, v, w} L _).toTop).down = ⊤ := rfl
-
-end SmallJoinFrame
-
-lemma eq_of_isCompl_of_isCompl {L : Type v} [SmallJoinFrame.{v, w} L]
-    {c w₁ w₂ : L} (h₁ : IsCompl c w₁) (h₂ : IsCompl c w₂) : w₁ = w₂ := by
-  have h12 : w₁ ≤ w₂ := calc
-    w₁ = w₁ ⊓ ⊤ := (inf_top_eq w₁).symm
-    _ = w₁ ⊓ (c ⊔ w₂) := by rw [codisjoint_iff.mp h₂.codisjoint]
-    _ = (w₁ ⊓ c) ⊔ (w₁ ⊓ w₂) := SmallJoinFrame.inf_sup_left w₁ c w₂
-    _ = ⊥ ⊔ (w₁ ⊓ w₂) := by rw [inf_comm, disjoint_iff.mp h₁.disjoint]
-    _ = w₁ ⊓ w₂ := bot_sup_eq _
-    _ ≤ w₂ := inf_le_right
-  have h21 : w₂ ≤ w₁ := calc
-    w₂ = w₂ ⊓ ⊤ := (inf_top_eq w₂).symm
-    _ = w₂ ⊓ (c ⊔ w₁) := by rw [codisjoint_iff.mp h₁.codisjoint]
-    _ = (w₂ ⊓ c) ⊔ (w₂ ⊓ w₁) := SmallJoinFrame.inf_sup_left w₂ c w₁
-    _ = ⊥ ⊔ (w₂ ⊓ w₁) := by rw [inf_comm, disjoint_iff.mp h₂.disjoint]
-    _ = w₂ ⊓ w₁ := bot_sup_eq _
-    _ ≤ w₁ := inf_le_right
-  exact le_antisymm h12 h21
-
-/-- Finite join of elements indexed by a list. -/
-@[expose]
-def listSup {I : Type u} {L : Type v} [SemilatticeSup L] [OrderBot L] (f : I → L) : List I → L
-  | [] => ⊥
-  | i :: s => f i ⊔ listSup f s
-
-@[simp]
-lemma listSup_nil {I : Type u} {L : Type v} [SemilatticeSup L] [OrderBot L] (f : I → L) :
-    listSup f [] = ⊥ := rfl
-
-@[simp]
-lemma listSup_cons {I : Type u} {L : Type v} [SemilatticeSup L] [OrderBot L]
-    (f : I → L) (i : I) (s : List I) :
-    listSup f (i :: s) = f i ⊔ listSup f s := rfl
-
-lemma listSup_append {I : Type u} {L : Type v} [SemilatticeSup L] [OrderBot L]
-    (f : I → L) (s t : List I) :
-    listSup f (s ++ t) = listSup f s ⊔ listSup f t := by
-  induction s with
-  | nil => simp
-  | cons i s ih => simp [ih, sup_assoc]
-
-lemma listSup_le {I : Type u} {L : Type v} [SemilatticeSup L] [OrderBot L]
-    {f : I → L} {s : List I} {a : L} (h : ∀ i ∈ s, f i ≤ a) :
-    listSup f s ≤ a := by
-  induction s with
-  | nil => exact bot_le
-  | cons i s ih =>
-    exact sup_le (h i List.mem_cons_self) (ih fun j hj ↦ h j (List.mem_cons_of_mem i hj))
-
-lemma isSmallDirected_listSup {I : Type w} {L : Type v} [SemilatticeSup L] [OrderBot L]
-    (f : I → L) : IsSmallDirected (listSup f) :=
-  ⟨⟨[]⟩, fun s t ↦ ⟨s ++ t, by rw [listSup_append]; exact le_sup_left,
-    by rw [listSup_append]; exact le_sup_right⟩⟩
-
-lemma famSup_listSup_eq {I : Type w} {L : Type v} [SmallJoinFrame.{v, w} L] (f : I → L) :
-    famSup (listSup f) = famSup f := by
-  refine le_antisymm ?_ ?_
-  · exact SmallJoinFrame.famSup_le _ fun s ↦ listSup_le fun i _ ↦ SmallJoinFrame.le_famSup f i
-  · exact SmallJoinFrame.famSup_le f fun i ↦
-      SmallJoinFrame.le_famSup_of_le (listSup f) [i] (by simp)
-
-/-- Homomorphism of `SmallJoinFrame`s preserving `⊤`, binary `⊓`, and `Type w`-indexed `famSup`. -/
-structure SmallFrameHom (K : Type v₁) (L : Type v₂)
-    [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L] where
-  toFun : K → L
-  map_top' : toFun ⊤ = ⊤
-  map_inf' : ∀ a b, toFun (a ⊓ b) = toFun a ⊓ toFun b
-  map_famSup' : ∀ {I : Type w} (f : I → K), toFun (famSup f) = famSup (fun i ↦ toFun (f i))
-
-namespace SmallFrameHom
-
-section Ops
-
-variable {K : Type v₁} {L : Type v₂} {M : Type v₃}
-  [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L] [SmallJoinFrame.{v₃, w} M]
-
-instance instFunLike : FunLike (SmallFrameHom.{v₁, v₂, w} K L) K L where
-  coe f := f.toFun
-  coe_injective f g h := by
-    cases f; cases g; congr
-
-@[ext]
-theorem ext {f g : SmallFrameHom.{v₁, v₂, w} K L} (h : ∀ x, f x = g x) : f = g :=
-  DFunLike.ext f g h
-
-@[simp]
-lemma map_top (f : SmallFrameHom.{v₁, v₂, w} K L) : f ⊤ = ⊤ := f.map_top'
-
-lemma map_inf (f : SmallFrameHom.{v₁, v₂, w} K L) (a b : K) : f (a ⊓ b) = f a ⊓ f b :=
-  f.map_inf' a b
-
-lemma map_famSup (f : SmallFrameHom.{v₁, v₂, w} K L) {I : Type w} (g : I → K) :
-    f (famSup g) = famSup (fun i ↦ f (g i)) := f.map_famSup' g
-
-lemma monotone (f : SmallFrameHom.{v₁, v₂, w} K L) : Monotone f := by
-  intro a b hab
-  have h : f (a ⊓ b) = f a := by rw [inf_eq_left.mpr hab]
-  rw [f.map_inf] at h
-  exact h ▸ inf_le_right
-
-@[simp]
-lemma map_bot (f : SmallFrameHom.{v₁, v₂, w} K L) : f ⊥ = ⊥ := by
-  have hbot : (⊥ : K) = famSup (fun e : PEmpty.{w + 1} ↦ e.elim) :=
-    le_antisymm bot_le (SmallJoinFrame.famSup_le _ fun e ↦ e.elim)
-  rw [hbot, f.map_famSup]
-  exact le_antisymm (SmallJoinFrame.famSup_le _ fun e ↦ e.elim) bot_le
-
-lemma map_sup (f : SmallFrameHom.{v₁, v₂, w} K L) (a b : K) : f (a ⊔ b) = f a ⊔ f b := by
-  let g : ULift.{w} Bool → K := fun t ↦ if t.down then a else b
-  have hab : a ⊔ b = famSup g := le_antisymm
-    (sup_le (SmallJoinFrame.le_famSup g ⟨true⟩) (SmallJoinFrame.le_famSup g ⟨false⟩))
-    (SmallJoinFrame.famSup_le g fun ⟨t⟩ ↦ by cases t <;> simp [g])
-  rw [hab, f.map_famSup]
-  refine le_antisymm (SmallJoinFrame.famSup_le _ fun ⟨t⟩ ↦ by cases t <;> simp [g])
-    (sup_le (SmallJoinFrame.le_famSup (fun i ↦ f (g i)) ⟨true⟩)
-      (SmallJoinFrame.le_famSup (fun i ↦ f (g i)) ⟨false⟩))
-
-/-- Identity `SmallFrameHom`. -/
-@[expose]
-protected def id (A : Type v₁) [SmallJoinFrame.{v₁, w} A] : SmallFrameHom.{v₁, v₁, w} A A where
-  toFun := id
-  map_top' := rfl
-  map_inf' _ _ := rfl
-  map_famSup' _ := rfl
-
-/-- Composition of `SmallFrameHom`s. -/
-@[expose]
-def comp (g : SmallFrameHom.{v₂, v₃, w} L M) (f : SmallFrameHom.{v₁, v₂, w} K L) :
-    SmallFrameHom.{v₁, v₃, w} K M where
-  toFun x := g (f x)
-  map_top' := by simp
-  map_inf' a b := by rw [f.map_inf, g.map_inf]
-  map_famSup' h := by rw [f.map_famSup, g.map_famSup]
-
-@[simp]
-lemma comp_apply (g : SmallFrameHom.{v₂, v₃, w} L M) (f : SmallFrameHom.{v₁, v₂, w} K L) (x : K) :
-    g.comp f x = g (f x) := rfl
-
-lemma id_comp (f : SmallFrameHom.{v₁, v₂, w} K L) : (SmallFrameHom.id L).comp f = f := rfl
-
-lemma comp_id (f : SmallFrameHom.{v₁, v₂, w} K L) : f.comp (SmallFrameHom.id K) = f := rfl
-
-lemma comp_assoc {N : Type u} [SmallJoinFrame.{u, w} N]
-    (h : SmallFrameHom.{v₃, u, w} M N) (g : SmallFrameHom.{v₂, v₃, w} L M)
-    (f : SmallFrameHom.{v₁, v₂, w} K L) :
-    (h.comp g).comp f = h.comp (g.comp f) := rfl
-
-/-- Lift a `SmallFrameHom` across `ULift`. -/
-@[expose]
-def uliftMap (f : SmallFrameHom.{v₁, v₂, w} K L) :
-    @SmallFrameHom.{max u v₁, max u v₂, w} (ULift.{u, v₁} K) (ULift.{u, v₂} L)
-      (@SmallJoinFrame.instULift.{u, v₁, w} K _) (@SmallJoinFrame.instULift.{u, v₂, w} L _) :=
-  @SmallFrameHom.mk (ULift.{u, v₁} K) (ULift.{u, v₂} L)
-    (@SmallJoinFrame.instULift.{u, v₁, w} K _) (@SmallJoinFrame.instULift.{u, v₂, w} L _)
-    (fun x ↦ ⟨f x.down⟩)
-    (ULift.ext f.map_top)
-    (fun a b ↦ ULift.ext (f.map_inf a.down b.down))
-    (fun {_} g ↦ ULift.ext (f.map_famSup (fun i ↦ (g i).down)))
-
-end Ops
-
-end SmallFrameHom
-
-/-- Small way-below relation `u ≪ v'` in a `SmallJoinFrame`. -/
-@[expose]
-def SmallWayBelow {L : Type v} [SmallJoinFrame.{v, w} L] (u v' : L) : Prop :=
-  ∀ ⦃I : Type w⦄ (d : I → L), IsSmallDirected d → v' ≤ famSup d → ∃ i : I, u ≤ d i
-
-/-- Small compactness of an element `k` of a `SmallJoinFrame`. -/
-@[expose]
-def IsSmallCompact {L : Type v} [SmallJoinFrame.{v, w} L] (k : L) : Prop :=
-  SmallWayBelow.{v, w} k k
-
-@[simp]
-lemma isSmallCompact_bot {L : Type v} [SmallJoinFrame.{v, w} L] :
-    IsSmallCompact.{v, w} (⊥ : L) :=
-  fun _ _ hd _ ↦ let ⟨i⟩ := hd.1; ⟨i, bot_le⟩
-
-lemma IsSmallCompact.sup {L : Type v} [SmallJoinFrame.{v, w} L] {k₁ k₂ : L}
-    (h₁ : IsSmallCompact.{v, w} k₁) (h₂ : IsSmallCompact.{v, w} k₂) :
-    IsSmallCompact.{v, w} (k₁ ⊔ k₂) := by
-  intro I d hd hle
-  obtain ⟨i₁, hi₁⟩ := h₁ d hd (le_sup_left.trans hle)
-  obtain ⟨i₂, hi₂⟩ := h₂ d hd (le_sup_right.trans hle)
-  obtain ⟨i, h1i, h2i⟩ := hd.2 i₁ i₂
-  exact ⟨i, sup_le (hi₁.trans h1i) (hi₂.trans h2i)⟩
-
-/-- Subtype of small-compact opens of `L`. -/
-abbrev SmallCompactOpens (L : Type v) [SmallJoinFrame.{v, w} L] : Type v :=
-  {k : L // IsSmallCompact.{v, w} k}
-
-/-- Compactness of a `SmallJoinFrame` (`⊤` is small-compact). -/
-@[expose]
-def IsSmallCompactFrame (L : Type v) [SmallJoinFrame.{v, w} L] : Prop :=
-  IsSmallCompact.{v, w} (⊤ : L)
-
-lemma isSmallCompactFrame_iff {L : Type v} [SmallJoinFrame.{v, w} L] :
-    IsSmallCompactFrame.{v, w} L ↔ IsSmallCompact.{v, w} (⊤ : L) := Iff.rfl
-
-/-- Clopenness (existence of a Boolean complement) in a bounded lattice. -/
-@[expose]
-def IsSmallClopen {L : Type v} [Lattice L] [BoundedOrder L] (c : L) : Prop :=
-  ∃ w : L, c ⊓ w = ⊥ ∧ c ⊔ w = ⊤
-
-lemma isSmallClopen_iff {L : Type v} [Lattice L] [BoundedOrder L] {c : L} :
-    IsSmallClopen c ↔ ∃ w : L, c ⊓ w = ⊥ ∧ c ⊔ w = ⊤ := Iff.rfl
-
-lemma isSmallClopen_iff_exists_isCompl {L : Type v} [Lattice L] [BoundedOrder L] {c : L} :
-    IsSmallClopen c ↔ ∃ w : L, IsCompl c w :=
-  ⟨fun ⟨w, h1, h2⟩ ↦ ⟨w, disjoint_iff.mpr h1, codisjoint_iff.mpr h2⟩,
-   fun ⟨w, h⟩ ↦ ⟨w, disjoint_iff.mp h.disjoint, codisjoint_iff.mp h.codisjoint⟩⟩
-
-lemma isSmallClopen_bot {L : Type v} [Lattice L] [BoundedOrder L] : IsSmallClopen (⊥ : L) :=
-  ⟨⊤, bot_inf_eq _, bot_sup_eq _⟩
-
-lemma IsSmallClopen.sup {L : Type v} [SmallJoinFrame.{v, w} L] {c₁ c₂ : L}
-    (h₁ : IsSmallClopen c₁) (h₂ : IsSmallClopen c₂) : IsSmallClopen (c₁ ⊔ c₂) := by
-  obtain ⟨w₁, hi₁, hs₁⟩ := h₁
-  obtain ⟨w₂, hi₂, hs₂⟩ := h₂
-  refine ⟨w₁ ⊓ w₂, ?_, ?_⟩
-  · rw [SmallJoinFrame.inf_sup_right, ← inf_assoc, hi₁, bot_inf_eq, bot_sup_eq,
-      inf_left_comm, hi₂, inf_bot_eq]
-  · rw [SmallJoinFrame.sup_inf_left, sup_right_comm, hs₁, top_sup_eq,
-      sup_assoc, hs₂, sup_top_eq, inf_top_eq]
-
-lemma IsSmallClopen.inf {L : Type v} [SmallJoinFrame.{v, w} L] {c₁ c₂ : L}
-    (h₁ : IsSmallClopen c₁) (h₂ : IsSmallClopen c₂) : IsSmallClopen (c₁ ⊓ c₂) := by
-  obtain ⟨w₁, hi₁, hs₁⟩ := h₁
-  obtain ⟨w₂, hi₂, hs₂⟩ := h₂
-  refine ⟨w₁ ⊔ w₂, ?_, ?_⟩
-  · rw [SmallJoinFrame.inf_sup_left, inf_right_comm, hi₁, bot_inf_eq, bot_sup_eq,
-      inf_assoc, hi₂, inf_bot_eq]
-  · rw [sup_comm, SmallJoinFrame.sup_inf_left, sup_right_comm w₁ w₂ c₁, sup_comm w₁ c₁, hs₁,
-      top_sup_eq, top_inf_eq, sup_assoc, sup_comm w₂ c₂, hs₂, sup_top_eq]
-
-lemma IsSmallClopen.map {K : Type v₁} {L : Type v₂}
-    [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L]
-    {c : K} (hc : IsSmallClopen c) (f : SmallFrameHom.{v₁, v₂, w} K L) :
-    IsSmallClopen (f c) := by
-  obtain ⟨w, hi, hs⟩ := hc
-  exact ⟨f w, by rw [← f.map_inf, hi, f.map_bot], by rw [← f.map_sup, hs, f.map_top]⟩
-
-lemma IsSmallClopen.isSmallCompact {L : Type v} [SmallJoinFrame.{v, w} L] {c : L}
-    (hc : IsSmallClopen c) (hcomp : IsSmallCompactFrame.{v, w} L) :
-    IsSmallCompact.{v, w} c := by
-  obtain ⟨w, hi, hs⟩ := hc
-  intro I d hd hle
-  have hdir : IsSmallDirected (fun i ↦ d i ⊔ w) :=
-    hd.comp_mono (fun _ _ h ↦ sup_le_sup_right h w)
-  have htop : (⊤ : L) ≤ famSup (fun i ↦ d i ⊔ w) := by
-    rw [← hs]
-    obtain ⟨i₀⟩ := hd.1
-    exact sup_le (hle.trans (SmallJoinFrame.famSup_mono fun _ ↦ le_sup_left))
-      (le_sup_right.trans (SmallJoinFrame.le_famSup (fun i ↦ d i ⊔ w) i₀))
-  obtain ⟨i, hiw⟩ := hcomp (fun i ↦ d i ⊔ w) hdir htop
-  refine ⟨i, ?_⟩
-  calc c = c ⊓ ⊤ := (inf_top_eq c).symm
-    _ ≤ c ⊓ (d i ⊔ w) := inf_le_inf_left c hiw
-    _ = (c ⊓ d i) ⊔ (c ⊓ w) := SmallJoinFrame.inf_sup_left c (d i) w
-    _ = c ⊓ d i := by rw [hi, sup_bot_eq]
-    _ ≤ d i := inf_le_right
-
-lemma isSmallClopen_listSup {I : Type u} {L : Type v} [SmallJoinFrame.{v, w} L]
-    {f : I → L} (hf : ∀ i, IsSmallClopen (f i)) (s : List I) :
-    IsSmallClopen (listSup f s) := by
-  induction s with
-  | nil => exact isSmallClopen_bot
-  | cons i s ih => exact (hf i).sup ih
-
-/-- Subtype of clopen elements of a bounded lattice. -/
-abbrev SmallClopens (L : Type v) [Lattice L] [BoundedOrder L] : Type v :=
-  {c : L // IsSmallClopen c}
-
-/-- Intensional small directed basis of a `SmallJoinFrame`. -/
-structure SmallIntensionalBasis (L : Type v) [SmallJoinFrame.{v, w} L] where
-  index : Type w
-  elem : index → L
-  coverIndex : L → Type w
-  coverMap : ∀ a : L, coverIndex a → index
-  cover_directed : ∀ a : L, IsSmallDirected (fun j ↦ elem (coverMap a j))
-  cover_eq : ∀ a : L, a = famSup (fun j ↦ elem (coverMap a j))
-
-lemma SmallIntensionalBasis.exists_eq_of_isSmallCompact {L : Type v} [SmallJoinFrame.{v, w} L]
-    (B : SmallIntensionalBasis.{v, w} L) {k : L} (hk : IsSmallCompact.{v, w} k) :
-    ∃ i : B.index, B.elem i = k := by
-  obtain ⟨j, hj⟩ := hk (fun j ↦ B.elem (B.coverMap k j)) (B.cover_directed k) (B.cover_eq k).le
-  refine ⟨B.coverMap k j, le_antisymm ?_ hj⟩
-  exact (SmallJoinFrame.le_famSup (fun j' ↦ B.elem (B.coverMap k j')) j).trans (B.cover_eq k).ge
-
-/-- Close an undirected generating family under finite joins to obtain a directed
-`SmallIntensionalBasis`. -/
-@[expose]
-def SmallIntensionalBasis.ofUndirected {L : Type v} [SmallJoinFrame.{v, w} L]
-    (I : Type w) (elem : I → L)
-    (covIdx : L → Type w) (covMap : ∀ a : L, covIdx a → I)
-    (hcov : ∀ a : L, a = famSup (fun j ↦ elem (covMap a j))) :
-    SmallIntensionalBasis.{v, w} L where
-  index := List I
-  elem := listSup elem
-  coverIndex a := List (covIdx a)
-  coverMap a s := s.map (covMap a)
-  cover_directed a := by
-    have heq : (fun s : List (covIdx a) ↦ listSup elem (s.map (covMap a))) =
-        listSup (fun j ↦ elem (covMap a j)) := by
-      funext s
-      induction s with
-      | nil => rfl
-      | cons j s ih => simp [ih]
-    rw [heq]
-    exact isSmallDirected_listSup (fun j ↦ elem (covMap a j))
-  cover_eq a := by
-    have heq : (fun s : List (covIdx a) ↦ listSup elem (s.map (covMap a))) =
-        listSup (fun j ↦ elem (covMap a j)) := by
-      funext s
-      induction s with
-      | nil => rfl
-      | cons j s ih => simp [ih]
-    rw [heq, famSup_listSup_eq]
-    exact hcov a
-
-/-- Extensional small basis of a `SmallJoinFrame`. -/
-structure SmallBasis (L : Type v) [SmallJoinFrame.{v, w} L] extends
-    SmallIntensionalBasis.{v, w} L where
-  embedding : IsEmbedding elem
-
-/-- A `SmallJoinFrame` is spectral if `⊤` is compact, binary meets of compacts are compact,
-every open is a small-directed join of compacts, and `SmallCompactOpens L` is `Type w`-small. -/
-class IsSmallSpectral (L : Type v) [SmallJoinFrame.{v, w} L] : Prop where
-  compact_top : IsSmallCompact.{v, w} (⊤ : L)
-  compact_inf : ∀ {k₁ k₂ : L}, IsSmallCompact.{v, w} k₁ → IsSmallCompact.{v, w} k₂ →
-    IsSmallCompact.{v, w} (k₁ ⊓ k₂)
-  eq_famSup_compact : ∀ a : L, ∃ (I : Type w) (f : I → L),
-    (∀ i, IsSmallCompact.{v, w} (f i)) ∧ IsSmallDirected f ∧ a = famSup f
-  small_compactOpens : Small.{w} (SmallCompactOpens.{v, w} L)
-
-lemma IsSmallSpectral.le_iff_forall_compact {L : Type v} [SmallJoinFrame.{v, w} L]
-    [IsSmallSpectral.{v, w} L] {a b : L} :
-    a ≤ b ↔ ∀ k : L, IsSmallCompact.{v, w} k → k ≤ a → k ≤ b := by
-  refine ⟨fun hab _ _ hka ↦ hka.trans hab, fun h ↦ ?_⟩
-  obtain ⟨I, f, hcmp, _, heq⟩ := IsSmallSpectral.eq_famSup_compact a
-  rw [heq]
-  exact SmallJoinFrame.famSup_le f fun i ↦
-    h (f i) (hcmp i) (heq ▸ SmallJoinFrame.le_famSup f i)
-
-/-- Canonical extensional `SmallBasis` of a spectral `SmallJoinFrame`. -/
-@[expose]
-noncomputable def IsSmallSpectral.toSmallBasis {L : Type v} [SmallJoinFrame.{v, w} L]
-    [IsSmallSpectral.{v, w} L] : SmallBasis.{v, w} L :=
-  let hsm : Small.{w} (SmallCompactOpens.{v, w} L) := IsSmallSpectral.small_compactOpens
-  let e := @equivShrink.{w} (SmallCompactOpens.{v, w} L) hsm
-  let hsmSub : ∀ a : L, Small.{w} {k : SmallCompactOpens.{v, w} L // k.1 ≤ a} :=
-    fun _ ↦ @small_subtype _ hsm _
-  { index := @Shrink.{w} (SmallCompactOpens.{v, w} L) hsm
-    elem := fun i ↦ (e.symm i).1
-    coverIndex := fun a ↦ @Shrink.{w} {k : SmallCompactOpens.{v, w} L // k.1 ≤ a} (hsmSub a)
-    coverMap := fun a j ↦
-      e ((@equivShrink.{w} {k : SmallCompactOpens.{v, w} L // k.1 ≤ a} (hsmSub a)).symm j).1
-    cover_directed := fun a ↦ by
-      let eSub := @equivShrink.{w} {k : SmallCompactOpens.{v, w} L // k.1 ≤ a} (hsmSub a)
-      have hsimp : (fun j ↦ (e.symm (e (eSub.symm j).1)).1) = fun j ↦ (eSub.symm j).1.1 := by
-        ext j; simp [eSub]
-      rw [hsimp]
-      refine ⟨⟨eSub ⟨⟨⊥, isSmallCompact_bot⟩, bot_le⟩⟩, fun j₁ j₂ ↦ ?_⟩
-      let k₁ := (eSub.symm j₁).1
-      let k₂ := (eSub.symm j₂).1
-      let k₁₂ : SmallCompactOpens.{v, w} L := ⟨k₁.1 ⊔ k₂.1, k₁.2.sup k₂.2⟩
-      refine ⟨eSub ⟨k₁₂, sup_le (eSub.symm j₁).2 (eSub.symm j₂).2⟩, ?_, ?_⟩
-      · simp [k₁₂, k₁]
-      · simp [k₁₂, k₂]
-    cover_eq := fun a ↦ by
-      let eSub := @equivShrink.{w} {k : SmallCompactOpens.{v, w} L // k.1 ≤ a} (hsmSub a)
-      have hsimp : (fun j ↦ (e.symm (e (eSub.symm j).1)).1) = fun j ↦ (eSub.symm j).1.1 := by
-        ext j; simp [eSub]
-      rw [hsimp]
-      refine le_antisymm ?_ (SmallJoinFrame.famSup_le _ fun j ↦ (eSub.symm j).2)
-      rw [IsSmallSpectral.le_iff_forall_compact]
-      intro k hk hka
-      exact SmallJoinFrame.le_famSup_of_le _ (eSub ⟨⟨k, hk⟩, hka⟩) (by simp [eSub])
-    embedding := isEmbedding_iff_injective.mpr fun _ _ h ↦ e.symm.injective (Subtype.ext h) }
-
-/-- A `SmallJoinFrame` is Stone if it is compact, every open is a small-directed join of clopens,
-and `SmallClopens L` is `Type w`-small. -/
-class IsSmallStone (L : Type v) [SmallJoinFrame.{v, w} L] : Prop where
-  compact_top : IsSmallCompactFrame.{v, w} L
-  eq_famSup_clopen : ∀ a : L, ∃ (I : Type w) (f : I → L),
-    (∀ i, IsSmallClopen (f i)) ∧ IsSmallDirected f ∧ a = famSup f
-  small_clopens : Small.{w} (SmallClopens L)
-
-lemma IsSmallStone.isSmallCompact_iff_isSmallClopen {L : Type v} [SmallJoinFrame.{v, w} L]
-    [hStone : IsSmallStone.{v, w} L] {k : L} :
-    IsSmallCompact.{v, w} k ↔ IsSmallClopen k := by
-  refine ⟨fun hk ↦ ?_, fun hcl ↦ hcl.isSmallCompact hStone.compact_top⟩
-  obtain ⟨I, f, hcl, hdir, heq⟩ := hStone.eq_famSup_clopen k
-  obtain ⟨i, hi⟩ := hk f hdir heq.le
-  have hfeq : f i = k := le_antisymm (heq ▸ SmallJoinFrame.le_famSup f i) hi
-  exact hfeq ▸ hcl i
-
-instance IsSmallStone.toIsSmallSpectral {L : Type v} [SmallJoinFrame.{v, w} L]
-    [hStone : IsSmallStone.{v, w} L] : IsSmallSpectral.{v, w} L where
-  compact_top := hStone.compact_top
-  compact_inf hk₁ hk₂ := by
-    rw [IsSmallStone.isSmallCompact_iff_isSmallClopen] at hk₁ hk₂ ⊢
-    exact hk₁.inf hk₂
-  eq_famSup_compact a := by
-    obtain ⟨I, f, hcl, hdir, heq⟩ := hStone.eq_famSup_clopen a
-    exact ⟨I, f, fun i ↦ (hcl i).isSmallCompact hStone.compact_top, hdir, heq⟩
-  small_compactOpens := by
-    let e : SmallClopens L ≃ SmallCompactOpens.{v, w} L :=
-      { toFun := fun c ↦ ⟨c.1, IsSmallStone.isSmallCompact_iff_isSmallClopen.mpr c.2⟩
-        invFun := fun k ↦ ⟨k.1, IsSmallStone.isSmallCompact_iff_isSmallClopen.mp k.2⟩
-        left_inv := fun _ ↦ Subtype.ext rfl
-        right_inv := fun _ ↦ Subtype.ext rfl }
-    exact @small_map _ _ hStone.small_clopens e.symm
-
-end Order
-
 namespace Papers.arxiv_2402_03134
 
-open Order
+open PaperLib.Order
+open scoped PaperLib
 
 section Foundations
 
@@ -738,6 +161,7 @@ theorem not_forall_subsingleton_sigma_equiv :
 
 /-- A type `X` is locally `Type w`-small if every equality type `PLift (x = y)` is
 `Type w`-small. -/
+@[nolint defsWithUnderscore]
 def IsLocallySmall (X : Type u) : Prop :=
   ∀ x y : X, Small.{w} (PLift (x = y))
 
@@ -757,6 +181,7 @@ theorem isLocallySmall_of_type (X : Type u) : IsLocallySmall.{u, w} X :=
 
 /-- Propositional resizing from `Type u` to `Type v`: every subsingleton type in `Type u` is
 `Type v`-small. -/
+@[nolint defsWithUnderscore]
 def PropResizing : Prop :=
   ∀ P : Type u, Subsingleton P → Small.{v} P
 
@@ -782,22 +207,30 @@ theorem setReplacement {I : Type u} {Y : Type v} (f : I → Y) (hI : Small.{w} I
   exact small_of_surjective Set.rangeFactorization_surjective
 
 /-- Type of `Type w`-indexed embedding families on `A : Type v`. -/
+@[nolint defsWithUnderscore]
 abbrev EmbFam (A : Type v) : Type (max v (w + 1)) :=
   {f : Fam.{v, w} A // IsEmbedding f.2}
-
-/-- Equivalence between local smallness of the frame order and local smallness of equality. -/
-theorem localSmallness_le_iff_eq {L : Type v} [SmallJoinFrame.{v, w} L] :
-    (∀ x y : L, Small.{w} (PLift (x ≤ y))) ↔ (∀ x y : L, Small.{w} (PLift (x = y))) := by
-  refine ⟨fun _ x y ↦ small_of_injective (f := fun _ : PLift (x = y) ↦ ()) ?_,
-    fun _ x y ↦ small_of_injective (f := fun _ : PLift (x ≤ y) ↦ ()) ?_⟩
-  · intro ⟨h₁⟩ ⟨h₂⟩ _; rfl
-  · intro ⟨h₁⟩ ⟨h₂⟩ _; rfl
 
 /-- Order characterization `x ≤ y ↔ x ⊓ y = x` and `x = y ↔ x ≤ y ∧ y ≤ x` in any
 `SmallJoinFrame`. -/
 theorem le_iff_inf_eq_and_eq_iff_le_and_le {L : Type v} [SmallJoinFrame.{v, w} L] (x y : L) :
     (x ≤ y ↔ x ⊓ y = x) ∧ (x = y ↔ x ≤ y ∧ y ≤ x) :=
   ⟨inf_eq_left.symm, le_antisymm_iff⟩
+
+/-- Equivalence between local smallness of the frame order and local smallness of equality. -/
+theorem localSmallness_le_iff_eq {L : Type v} [SmallJoinFrame.{v, w} L] :
+    (∀ x y : L, Small.{w} (PLift (x ≤ y))) ↔ (∀ x y : L, Small.{w} (PLift (x = y))) := by
+  refine ⟨fun h x y ↦ ?_, fun h x y ↦ ?_⟩
+  · let _ : Small.{w} (PLift (x ≤ y)) := h x y
+    let _ : Small.{w} (PLift (y ≤ x)) := h y x
+    refine small_of_injective (f := fun p : PLift (x = y) ↦
+      (equivShrink (PLift (x ≤ y)) ⟨(le_iff_inf_eq_and_eq_iff_le_and_le x y).2.mp p.down |>.1⟩,
+       equivShrink (PLift (y ≤ x)) ⟨(le_iff_inf_eq_and_eq_iff_le_and_le x y).2.mp p.down |>.2⟩))
+      fun ⟨_⟩ ⟨_⟩ _ ↦ rfl
+  · let _ : Small.{w} (PLift (x ⊓ y = x)) := h (x ⊓ y) x
+    exact small_of_injective (f := fun p : PLift (x ≤ y) ↦
+      equivShrink (PLift (x ⊓ y = x)) ⟨(le_iff_inf_eq_and_eq_iff_le_and_le x y).1.mp p.down⟩)
+      fun ⟨_⟩ ⟨_⟩ _ ↦ rfl
 
 /-- The image `Set.range B.elem` of any small intensional basis is `Type w`-small. -/
 theorem small_basisRange {L : Type v} [SmallJoinFrame.{v, w} L]
@@ -819,6 +252,7 @@ theorem subsingleton_isSmallSpectral (L : Type v) [SmallJoinFrame.{v, w} L] :
   inferInstance
 
 /-- A `SmallFrameHom f : K → L` is spectral if it preserves small-compact opens. -/
+@[nolint defsWithUnderscore]
 def IsSpectralMap {K : Type v₁} {L : Type v₂}
     [SmallJoinFrame.{v₁, w} K] [SmallJoinFrame.{v₂, w} L]
     (f : SmallFrameHom.{v₁, v₂, w} K L) : Prop :=
@@ -859,12 +293,14 @@ structure ExtensionalSpectralBasis (L : Type v) [SmallJoinFrame.{v, w} L] extend
   embedding : IsEmbedding elem
 
 /-- Forget the spectral conditions of an `ExtensionalSpectralBasis` to obtain a `SmallBasis`. -/
+@[nolint defsWithUnderscore]
 def ExtensionalSpectralBasis.toSmallBasis {L : Type v} [SmallJoinFrame.{v, w} L]
     (B : ExtensionalSpectralBasis.{v, w} L) : SmallBasis.{v, w} L where
   __ := B.toSmallIntensionalBasis
   embedding := B.embedding
 
 /-- Extensionalize an `IntensionalSpectralBasis` to an `ExtensionalSpectralBasis`. -/
+@[nolint defsWithUnderscore]
 noncomputable def IntensionalSpectralBasis.extensionalize {L : Type v} [SmallJoinFrame.{v, w} L]
     (B : IntensionalSpectralBasis.{v, w} L) : ExtensionalSpectralBasis.{v, w} L :=
   let img := Set.range B.elem
@@ -905,6 +341,7 @@ noncomputable def IntensionalSpectralBasis.extensionalize {L : Type v} [SmallJoi
 
 /-- Equivalence between `Set.range B.elem` and `SmallCompactOpens.{v, w} L` for any small
 intensional basis `B` consisting of small-compact opens. -/
+@[nolint defsWithUnderscore]
 noncomputable def basisRangeEquivCompact {L : Type v} [SmallJoinFrame.{v, w} L]
     (B : SmallIntensionalBasis.{v, w} L)
     (hcmp : ∀ i : B.index, IsSmallCompact.{v, w} (B.elem i)) :
@@ -939,6 +376,7 @@ theorem isSmallSpectral_of_intensional {L : Type v} [SmallJoinFrame.{v, w} L]
 
 /-- Any spectral `SmallJoinFrame` carries a specified extensional small spectral basis whose
 index type is `Shrink.{w} (SmallCompactOpens.{v, w} L)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def extensionalSpectralBasisOfSpectral (L : Type v) [SmallJoinFrame.{v, w} L]
     [IsSmallSpectral.{v, w} L] : ExtensionalSpectralBasis.{v, w} L :=
   let sb := IsSmallSpectral.toSmallBasis (L := L)
@@ -962,6 +400,7 @@ noncomputable def extensionalSpectralBasisOfSpectral (L : Type v) [SmallJoinFram
 /-- Split support for intensional spectral bases: from `Nonempty (IntensionalSpectralBasis L)`,
 we canonically construct a specified `ExtensionalSpectralBasis L` without applying choice to the
 input witness. -/
+@[nolint defsWithUnderscore]
 noncomputable def splitSupportSpectralBasis {L : Type v} [SmallJoinFrame.{v, w} L]
     (h : Nonempty (IntensionalSpectralBasis.{v, w} L)) :
     ExtensionalSpectralBasis.{v, w} L :=
@@ -970,6 +409,7 @@ noncomputable def splitSupportSpectralBasis {L : Type v} [SmallJoinFrame.{v, w} 
 
 /-- Predicate asserting that `SmallCompactOpens L` is `Type w`-small and the canonical inclusion
 `SmallCompactOpens L → L` with the `≤ a` covering family forms an extensional spectral basis. -/
+@[nolint defsWithUnderscore]
 def IsCanonicalCompactBasis (L : Type v) [SmallJoinFrame.{v, w} L] : Prop :=
   ∃ hsm : Small.{w} (SmallCompactOpens.{v, w} L),
     IsSmallCompact.{v, w} (⊤ : L) ∧
@@ -1051,6 +491,7 @@ theorem isSmallSpectral_tfae (L : Type v) [SmallJoinFrame.{v, w} L] :
 
 /-- Specified basis maps connecting `IsSmallSpectral L`, `IntensionalSpectralBasis`, and
 `ExtensionalSpectralBasis`. -/
+@[nolint defsWithUnderscore]
 noncomputable def spectralBasisSpecifiedEquiv (L : Type v) [SmallJoinFrame.{v, w} L] :
     (IsSmallSpectral.{v, w} L → ExtensionalSpectralBasis.{v, w} L) ×
       (ExtensionalSpectralBasis.{v, w} L → IntensionalSpectralBasis.{v, w} L) ×
@@ -1079,7 +520,7 @@ theorem isSpectralMap_of_stone {K : Type v₁} {L : Type v₂}
   rw [isSpectralMap_iff]
   intro k hk
   rw [IsSmallStone.isSmallCompact_iff_isSmallClopen] at hk ⊢
-  exact hk.map f
+  exact IsSmallClopen.map f hk
 
 /-- An intensional small basis of clopens on `L`: a `SmallIntensionalBasis.{v, w} L` whose
 basic opens are all clopen (`IsSmallClopen`). -/
@@ -1095,6 +536,7 @@ structure ExtensionalClopenBasis (L : Type v) [SmallJoinFrame.{v, w} L] extends
   embedding : IsEmbedding elem
 
 /-- Extensionalization of an `IntensionalClopenBasis` is an `ExtensionalClopenBasis`. -/
+@[nolint defsWithUnderscore]
 noncomputable def IntensionalClopenBasis.extensionalize {L : Type v} [SmallJoinFrame.{v, w} L]
     (B : IntensionalClopenBasis.{v, w} L) : ExtensionalClopenBasis.{v, w} L :=
   let img := Set.range B.elem
@@ -1132,7 +574,7 @@ theorem isSmallStone_of_intensional {L : Type v} [SmallJoinFrame.{v, w} L]
   let e : Set.range B.elem ≃ SmallClopens L :=
     { toFun := fun x ↦ ⟨x.1, by obtain ⟨i, hi⟩ := x.2; rw [← hi]; exact B.clopen_elem i⟩
       invFun := fun c ↦ ⟨c.1, by
-        obtain ⟨i, hi⟩ := B.exists_eq_of_isSmallCompact (c.2.isSmallCompact hcomp)
+        obtain ⟨i, hi⟩ := B.exists_eq_of_isSmallCompact (IsSmallClopen.isSmallCompact hcomp c.2)
         exact ⟨i, hi⟩⟩
       left_inv := fun _ ↦ Subtype.ext rfl
       right_inv := fun _ ↦ Subtype.ext rfl }
@@ -1141,6 +583,7 @@ theorem isSmallStone_of_intensional {L : Type v} [SmallJoinFrame.{v, w} L]
   exact @small_map _ _ hsm_img e.symm
 
 /-- Construct a specified extensional small basis of clopens on any Stone `SmallJoinFrame`. -/
+@[nolint defsWithUnderscore]
 noncomputable def extensionalClopenBasisOfStone (L : Type v) [SmallJoinFrame.{v, w} L]
     [IsSmallStone.{v, w} L] : ExtensionalClopenBasis.{v, w} L :=
   let sb := @extensionalSpectralBasisOfSpectral L _ IsSmallStone.toIsSmallSpectral
@@ -1151,6 +594,7 @@ noncomputable def extensionalClopenBasisOfStone (L : Type v) [SmallJoinFrame.{v,
 
 /-- Canonical clopen basis predicate: `L` is compact, `SmallClopens L` is `Type w`-small, and
 every `a : L` is the join of the `Small.{w}` copy of clopens below `a`. -/
+@[nolint defsWithUnderscore]
 def IsCanonicalClopenBasis (L : Type v) [SmallJoinFrame.{v, w} L] : Prop :=
   IsSmallCompactFrame.{v, w} L ∧
     ∃ hsm : Small.{w} (SmallClopens L),
@@ -1238,6 +682,7 @@ theorem isSmallStone_tfae (L : Type v) [SmallJoinFrame.{v, w} L] :
 
 /-- Specified basis maps for Stone locales connecting `IsSmallStone L`,
 `IntensionalClopenBasis`, and `ExtensionalClopenBasis`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stoneBasisSpecifiedEquiv (L : Type v) [SmallJoinFrame.{v, w} L] :
     (IsSmallStone.{v, w} L → ExtensionalClopenBasis.{v, w} L) ×
       (ExtensionalClopenBasis.{v, w} L → IntensionalClopenBasis.{v, w} L) ×

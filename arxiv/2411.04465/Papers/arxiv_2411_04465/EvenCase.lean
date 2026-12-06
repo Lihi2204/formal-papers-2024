@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Santak Panda, Kartikeya Rai, Amitabha
    Tripathi, "On the Frobenius Problem for Some Generalized Fibonacci Subsequences -- I",
-   arXiv:2411.04465, https://arxiv.org/abs/2411.04465. Original paper copyright (c) 2024 the
+   arXiv:2411.04465v1, https://arxiv.org/abs/2411.04465. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,53 +22,57 @@ import Mathlib.Tactic.Ring
 /-!
 # Apéry Set, Frobenius Number, Embedding Dimension, and Genus in the `d = 2` Case
 
-This module formalizes the second half of Section 4 (`\label{d=2}`, lines 530--720) of Santak
+This module formalizes the second half of Section 4 (`main.tex:530-724`) of Santak
 Panda, Kartikeya Rai, and Amitabha Tripathi, *On the Frobenius Problem for Some Generalized
-Fibonacci Subsequences -- I* (`arXiv:2411.04465`), determining the Apéry set, Frobenius number,
+Fibonacci Subsequences -- I* (`arXiv:2411.04465v1`), determining the Apéry set, Frobenius number,
 embedding dimension, and genus of `S = ⟨V_n, V_{n + 2}, V_{n + 4}, …⟩`:
-- Theorem `\label{Apery_set}` (`aperySet_genFibSubseqSubmonoid_two`,
+- Theorem 4.6 (`aperySet_genFibSubseqSubmonoid_two`,
   `aperySet_genFibSubseqSubmonoid_two_union_zero`): `Ap(S, V_n) = {s(x) | 1 ≤ x ≤ V_n - 1} ∪ {0}`;
-- Theorem `\label{Frob_gen}` (`numericalFrobenius_genFibSubseqSubmonoid_two`,
+- Theorem 4.7 (`numericalFrobenius_genFibSubseqSubmonoid_two`,
   `two_mul_mul_numericalGenus_genFibSubseqSubmonoid_two`,
   `numericalGenus_genFibSubseqSubmonoid_two_rat`): general formulas for `F(S)` and `g(S)` in
   terms of `s(x)`;
-- Corollary `\label{Frob_special}` (`numericalFrobenius_fibSubseq_two`,
+- Corollary 4.8 (`numericalFrobenius_fibSubseq_two`,
   `numericalFrobenius_lucasSubseq_two`): explicit Frobenius numbers `F_{2n} - F_{n + 2}` for
   Fibonacci subsequences (`n ≥ 3`) and `L_{2n + 1} + L_{2n - 1} - L_{n + 2}` for Lucas
   subsequences (`n ≥ 4`);
-- Theorem `\label{embed_dim}` (`minimalGenerators_genFibSubseqSubmonoid_two`,
+- Theorem 4.9 (`minimalGenerators_genFibSubseqSubmonoid_two`,
   `embeddingDimension_genFibSubseqSubmonoid_two`): minimal generating set
   `{V_n, V_{n + 2}, …, V_{n + 2(κ - 1)}}` and embedding dimension `e(S) = κ` where
   `F_{2(κ - 1)} ≤ V_n - 1 < F_{2κ}`;
-- Corollary `\label{embed_dim_special}` (`embeddingDimension_fibSubseq_two`,
+- Corollary 4.10 (`embeddingDimension_fibSubseq_two`,
   `embeddingDimension_lucasSubseq_two`): `e(S) = ⌊(n + 1) / 2⌋` for Fibonacci subsequences
   (`n ≥ 3`) and `e(S) = ⌊(n + 3) / 2⌋` for Lucas subsequences (`n ≥ 4`);
-- Theorem `\label{genus_special}` (`fibGenusSigma`, `fibGenusRho`,
+- Theorem 4.11 (`fibGenusSigma`, `fibGenusRho`,
   `numericalGenus_fibSubseq_two_nat`, `numericalGenus_fibSubseq_two`): closed recurrence formula
   for the genus of `⟨F_n, F_{n + 2}, F_{n + 4}, …⟩`.
 
 ## Main declarations
 
-- `Papers.arxiv_2411_04465.aperySet_genFibSubseqSubmonoid_two`: Theorem `Apery_set`.
+- `Papers.arxiv_2411_04465.aperySet_genFibSubseqSubmonoid_two`: Theorem 4.6 (`main.tex:530`).
 - `Papers.arxiv_2411_04465.numericalFrobenius_genFibSubseqSubmonoid_two`,
   `Papers.arxiv_2411_04465.two_mul_mul_numericalGenus_genFibSubseqSubmonoid_two`,
-  `Papers.arxiv_2411_04465.numericalGenus_genFibSubseqSubmonoid_two_rat`: Theorem `Frob_gen`.
+  `Papers.arxiv_2411_04465.numericalGenus_genFibSubseqSubmonoid_two_rat`: Theorem 4.7
+  (`main.tex:544`).
 - `Papers.arxiv_2411_04465.numericalFrobenius_fibSubseq_two`,
-  `Papers.arxiv_2411_04465.numericalFrobenius_lucasSubseq_two`: Corollary `Frob_special`.
+  `Papers.arxiv_2411_04465.numericalFrobenius_lucasSubseq_two`: Corollary 4.8 (`main.tex:561`).
 - `Papers.arxiv_2411_04465.minimalGenerators_genFibSubseqSubmonoid_two`,
-  `Papers.arxiv_2411_04465.embeddingDimension_genFibSubseqSubmonoid_two`: Theorem `embed_dim`.
+  `Papers.arxiv_2411_04465.embeddingDimension_genFibSubseqSubmonoid_two`: Theorem 4.9
+  (`main.tex:579`).
 - `Papers.arxiv_2411_04465.embeddingDimension_fibSubseq_two`,
-  `Papers.arxiv_2411_04465.embeddingDimension_lucasSubseq_two`: Corollary `embed_dim_special`.
+  `Papers.arxiv_2411_04465.embeddingDimension_lucasSubseq_two`: Corollary 4.10 (`main.tex:629`).
 - `Papers.arxiv_2411_04465.fibGenusSigma`, `Papers.arxiv_2411_04465.fibGenusRho`,
   `Papers.arxiv_2411_04465.numericalGenus_fibSubseq_two_nat`,
-  `Papers.arxiv_2411_04465.numericalGenus_fibSubseq_two`: Theorem `genus_special`.
+  `Papers.arxiv_2411_04465.numericalGenus_fibSubseq_two`: Theorem 4.11 (`main.tex:653`).
 
 ## Formalization Notes
 
-None in lines 530--720.
+`numericalGenus_fibSubseq_two_nat` and `numericalGenus_fibSubseq_two` make explicit `3 ≤ n`
+(matching Corollaries 4.8(i) and 4.10(i)) and define `fibGenusRho` uniformly for `k ≥ 1` so that
+`n = 3` (`κ = 2`, `ρ_1 = F_{n+2}`) is covered.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04465
 
@@ -241,9 +245,9 @@ private lemma greedyWeight_mem_aperySet_of_lt {a b n x : ℕ} (ha : 1 ≤ a) (hb
     _ ≤ ∑ i ∈ Icc 1 M, α i * genFib a b (n + 2 * i) := greedyWeight_sum_mul_fib_le hn M α
     _ ≤ α 0 * genFib a b n + ∑ i ∈ Icc 1 M, α i * genFib a b (n + 2 * i) := Nat.le_add_left _ _
 
-/-! ### Theorem `\label{Apery_set}`: Apéry Set of `⟨V_n, V_{n + 2}, V_{n + 4}, …⟩` -/
+/-! ### Theorem 4.6 (`main.tex:530`): Apéry Set of `⟨V_n, V_{n + 2}, V_{n + 4}, …⟩` -/
 
-/-- **Theorem `\label{Apery_set}`**: when `1 ≤ a`, `1 ≤ b`, `1 ≤ n`, and `gcd(a, b) = 1`, the
+/-- **Theorem 4.6 (`main.tex:530`)**: when `1 ≤ a`, `1 ≤ b`, `1 ≤ n`, and `gcd(a, b) = 1`, the
 Apéry set of `S = ⟨V_n, V_{n + 2}, V_{n + 4}, …⟩` with respect to `V_n` is
 `{s(x) | x < V_n}`. -/
 theorem aperySet_genFibSubseqSubmonoid_two {a b n : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
@@ -272,7 +276,7 @@ theorem aperySet_genFibSubseqSubmonoid_two {a b n : ℕ} (ha : 1 ≤ a) (hb : 1 
   rw [← hfin.mem_toFinset, ← heq_fin, Finset.mem_image]
   simp only [Finset.mem_range, Set.mem_image, Set.mem_Iio]
 
-/-- **Theorem `\label{Apery_set}` (nonzero-range union form)**:
+/-- **Theorem 4.6 (`main.tex:530`, nonzero-range union form)**:
 `Ap(S, V_n) = {s(x) | 1 ≤ x ≤ V_n - 1} ∪ {0}`. -/
 theorem aperySet_genFibSubseqSubmonoid_two_union_zero {a b n : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     (hab : Nat.Coprime a b) (hn : 1 ≤ n) :
@@ -286,9 +290,9 @@ theorem aperySet_genFibSubseqSubmonoid_two_union_zero {a b n : ℕ} (ha : 1 ≤ 
   rw [aperySet_genFibSubseqSubmonoid_two ha hb hab hn, hIio, Set.image_insert_eq,
     greedyWeight_zero, Set.insert_eq, Set.union_comm]
 
-/-! ### Theorem `\label{Frob_gen}` and Corollary `\label{Frob_special}` -/
+/-! ### Theorem 4.7 (`main.tex:544`) and Corollary 4.8 (`main.tex:561`) -/
 
-/-- **Theorem `\label{Frob_gen}` (i)**: when `1 ≤ a`, `1 ≤ b`, `1 ≤ n`, and `gcd(a, b) = 1`, the
+/-- **Theorem 4.7(i) (`main.tex:548`)**: when `1 ≤ a`, `1 ≤ b`, `1 ≤ n`, and `gcd(a, b) = 1`, the
 Frobenius number of `S = ⟨V_n, V_{n + 2}, V_{n + 4}, …⟩` is `s(V_n - 1) - V_n`. -/
 theorem numericalFrobenius_genFibSubseqSubmonoid_two {a b n : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     (hab : Nat.Coprime a b) (hn : 1 ≤ n) :
@@ -311,7 +315,7 @@ theorem numericalFrobenius_genFibSubseqSubmonoid_two {a b n : ℕ} (ha : 1 ≤ a
       exact (hS.finite_aperySet (genFib a b n)).bddAbove
     exact le_csSup hbdd ⟨genFib a b n - 1, Nat.sub_lt hV_pos Nat.one_pos, rfl⟩
 
-/-- **Theorem `\label{Frob_gen}` (ii), natural-number form**:
+/-- **Theorem 4.7(ii) (`main.tex:550`), natural-number form**:
 `2 * V_n * g(S) + V_n * (V_n - 1) = 2 * ∑ x ∈ Icc 1 (V_n - 1), s(x)`. -/
 theorem two_mul_mul_numericalGenus_genFibSubseqSubmonoid_two {a b n : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     (hab : Nat.Coprime a b) (hn : 1 ≤ n) :
@@ -339,7 +343,7 @@ theorem two_mul_mul_numericalGenus_genFibSubseqSubmonoid_two {a b n : ℕ} (ha :
     omega
   rw [hrange, sum_insert (by simp), greedyWeight_zero, zero_add]
 
-/-- **Theorem `\label{Frob_gen}` (ii), rational form**:
+/-- **Theorem 4.7(ii) (`main.tex:550`), rational form**:
 `g(S) = (∑_{x = 1}^{V_n - 1} s(x)) / V_n - (V_n - 1) / 2` in `ℚ`. -/
 theorem numericalGenus_genFibSubseqSubmonoid_two_rat {a b n : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
     (hab : Nat.Coprime a b) (hn : 1 ≤ n) :
@@ -357,7 +361,7 @@ theorem numericalGenus_genFibSubseqSubmonoid_two_rat {a b n : ℕ} (ha : 1 ≤ a
   field_simp
   linarith
 
-/-- **Corollary `\label{Frob_special}` (i)**: for `n ≥ 3`, the Frobenius number of
+/-- **Corollary 4.8(i) (`main.tex:565`)**: for `n ≥ 3`, the Frobenius number of
 `S = ⟨F_n, F_{n + 2}, F_{n + 4}, …⟩` is `F_{2n} - F_{n + 2}`. -/
 theorem numericalFrobenius_fibSubseq_two {n : ℕ} (hn : 3 ≤ n) :
     (genFibSubseqSubmonoid 1 1 n 2).numericalFrobenius =
@@ -374,7 +378,7 @@ theorem numericalFrobenius_fibSubseq_two {n : ℕ} (hn : 3 ≤ n) :
   rw [h2n, Nat.cast_sub hle]
   linarith
 
-/-- **Corollary `\label{Frob_special}` (ii)**: for `n ≥ 4`, the Frobenius number of
+/-- **Corollary 4.8(ii) (`main.tex:567`)**: for `n ≥ 4`, the Frobenius number of
 `S = ⟨L_n, L_{n + 2}, L_{n + 4}, …⟩` is `L_{2n + 1} + L_{2n - 1} - L_{n + 2}`. -/
 theorem numericalFrobenius_lucasSubseq_two {n : ℕ} (hn : 4 ≤ n) :
     (genFibSubseqSubmonoid 1 3 n 2).numericalFrobenius =
@@ -399,7 +403,7 @@ theorem numericalFrobenius_lucasSubseq_two {n : ℕ} (hn : 4 ≤ n) :
   push_cast
   linarith
 
-/-! ### Theorem `\label{embed_dim}` and Corollary `\label{embed_dim_special}` -/
+/-! ### Theorem 4.9 (`main.tex:579`) and Corollary 4.10 (`main.tex:629`) -/
 
 /-- Characterization of `κ = evenFibIdx (V_n - 1) + 1`: `1 ≤ κ` and
 `F_{2(κ - 1)} ≤ V_n - 1 < F_{2κ}`. -/
@@ -787,7 +791,7 @@ private lemma not_mem_closure_lt_of_lt_κ {a b n k : ℕ} (ha : 1 ≤ a) (hb : 1
   rw [hμ_eq] at hV_rec
   omega
 
-/-- **Theorem `\label{embed_dim}` (minimal generating set)**: when `1 ≤ a`, `1 ≤ b`, `1 ≤ n`, and
+/-- **Theorem 4.9 (`main.tex:579`, minimal generating set)**: when `1 ≤ a`, `1 ≤ b`, `1 ≤ n`, and
 `gcd(a, b) = 1`, the minimal generating set of `S = ⟨V_n, V_{n + 2}, V_{n + 4}, …⟩` is
 `{V_n, V_{n + 2}, …, V_{n + 2(κ - 1)}}` where `κ = evenFibIdx (V_n - 1) + 1`. -/
 theorem minimalGenerators_genFibSubseqSubmonoid_two {a b n : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
@@ -898,7 +902,7 @@ theorem minimalGenerators_genFibSubseqSubmonoid_two {a b n : ℕ} (ha : 1 ≤ a)
       exact add_mem hu_mem hv_mem
     exact not_mem_closure_lt_of_lt_κ ha hb hab hn hk1 hk hsum_mem
 
-/-- **Theorem `\label{embed_dim}` (embedding dimension)**: when `1 ≤ a`, `1 ≤ b`, `1 ≤ n`, and
+/-- **Theorem 4.9 (`main.tex:579`, embedding dimension)**: when `1 ≤ a`, `1 ≤ b`, `1 ≤ n`, and
 `gcd(a, b) = 1`, the embedding dimension of `S = ⟨V_n, V_{n + 2}, V_{n + 4}, …⟩` is
 `κ = evenFibIdx (V_n - 1) + 1`. -/
 theorem embeddingDimension_genFibSubseqSubmonoid_two {a b n : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
@@ -911,7 +915,7 @@ theorem embeddingDimension_genFibSubseqSubmonoid_two {a b n : ℕ} (ha : 1 ≤ a
       Set.Iio (evenFibIdx (genFib a b n - 1) + 1) := Finset.coe_range _
   rw [← hcoe, Set.ncard_coe_finset, Finset.card_range]
 
-/-- **Corollary `\label{embed_dim_special}` (i)**: for `n ≥ 3`, the embedding dimension of
+/-- **Corollary 4.10(i) (`main.tex:633`)**: for `n ≥ 3`, the embedding dimension of
 `S = ⟨F_n, F_{n + 2}, F_{n + 4}, …⟩` is `⌊(n + 1) / 2⌋`. -/
 theorem embeddingDimension_fibSubseq_two {n : ℕ} (hn : 3 ≤ n) :
     (genFibSubseqSubmonoid 1 1 n 2).embeddingDimension = (n + 1) / 2 := by
@@ -941,7 +945,7 @@ theorem embeddingDimension_fibSubseq_two {n : ℕ} (hn : 3 ≤ n) :
     rw [show m + 1 - 1 = m by omega]
     omega
 
-/-- **Corollary `\label{embed_dim_special}` (ii)**: for `n ≥ 4`, the embedding dimension of
+/-- **Corollary 4.10(ii) (`main.tex:635`)**: for `n ≥ 4`, the embedding dimension of
 `S = ⟨L_n, L_{n + 2}, L_{n + 4}, …⟩` is `⌊(n + 3) / 2⌋`. -/
 theorem embeddingDimension_lucasSubseq_two {n : ℕ} (hn : 4 ≤ n) :
     (genFibSubseqSubmonoid 1 3 n 2).embeddingDimension = (n + 3) / 2 := by
@@ -987,13 +991,13 @@ theorem embeddingDimension_lucasSubseq_two {n : ℕ} (hn : 4 ≤ n) :
       rw [show 2 * (m + 2) = 2 * (m + 1) + 2 by omega, Nat.fib_add_two, Nat.add_comm]
     omega
 
-/-! ### Theorem `\label{genus_special}`: Genus of Fibonacci Subsequences -/
+/-! ### Theorem 4.11 (`main.tex:653`): Genus of Fibonacci Subsequences -/
 
-/-- Auxiliary second-order recurrence `σ_k` (`\eqref{sigma}`) used to express the genus of
+/-- Auxiliary second-order recurrence `σ_k` (Eq. (13), `main.tex:703`) used to express the genus of
 `⟨F_n, F_{n + 2}, F_{n + 4}, …⟩`:
 `σ_0 = 0`, `σ_1 = 3 F_{n + 2}`, and
 `σ_k = 3 σ_{k - 1} - σ_{k - 2} + F_{n + 4 k - 1} + F_{2 k - 1} F_{n + 2 k}` for `k ≥ 2`. -/
-def fibGenusSigma (n : ℕ) : ℕ → ℕ
+@[expose] def fibGenusSigma (n : ℕ) : ℕ → ℕ
   | 0 => 0
   | 1 => 3 * Nat.fib (n + 2)
   | k + 2 =>
@@ -1026,9 +1030,9 @@ theorem fibGenusSigma_add_two (n k : ℕ) :
         Nat.fib (n + 4 * (k + 2) - 1) +
         Nat.fib (2 * (k + 2) - 1) * Nat.fib (n + 2 * (k + 2)) := rfl
 
-/-- Related sequence `ρ_k = σ_k - 2 σ_{k - 1} - F_{2 k + 1} F_{n + 2 k}` in Theorem
-`\label{genus_special}`. -/
-def fibGenusRho (n k : ℕ) : ℕ :=
+/-- Related sequence `ρ_k = σ_k - 2 σ_{k - 1} - F_{2 k + 1} F_{n + 2 k}` in Theorem 4.11
+(`main.tex:657`). -/
+@[expose] def fibGenusRho (n k : ℕ) : ℕ :=
   fibGenusSigma n k - 2 * fibGenusSigma n (k - 1) - Nat.fib (2 * k + 1) * Nat.fib (n + 2 * k)
 
 /-- Definitional unfolding of `fibGenusRho`. -/
@@ -1238,7 +1242,7 @@ private lemma fib_mul_fib_sub_mul_eq (n : ℕ) {k : ℕ} (hk : 2 ≤ k) :
     omega
   omega
 
-/-- Partial-sum identity for `fibGenusSigma` (`\eqref{newsums}`): for all `n, k : ℕ`,
+/-- Partial-sum identity for `fibGenusSigma` (Eq. (9), `main.tex:676`): for all `n, k : ℕ`,
 `σ_k = ∑_{x = 1}^{F_{2 k + 2} - 1} s(x)`. -/
 theorem fibGenusSigma_eq_sum (n k : ℕ) :
     fibGenusSigma n k = ∑ x ∈ Icc 1 (Nat.fib (2 * k + 2) - 1), greedyWeight 1 1 n x := by
@@ -1264,7 +1268,7 @@ theorem fibGenusSigma_eq_sum (n k : ℕ) :
     rw [ha4, ha5] at h4
     omega
 
-/-- Partial-sum identity for `fibGenusRho` (`\eqref{newsums}`): for `k ≥ 1`,
+/-- Partial-sum identity for `fibGenusRho` (Eq. (9), `main.tex:676`): for `k ≥ 1`,
 `ρ_k = ∑_{x = F_{2 k}}^{F_{2 k + 1} - 1} s(x)`. -/
 theorem fibGenusRho_eq_sum (n : ℕ) {k : ℕ} (hk : 1 ≤ k) :
     fibGenusRho n k =
@@ -1276,7 +1280,7 @@ theorem fibGenusRho_eq_sum (n : ℕ) {k : ℕ} (hk : 1 ≤ k) :
   have h1 := fibWeightPartialSigma_eq_two_mul_add_rho n hk
   omega
 
-/-- **Theorem `\label{genus_special}` (natural-number form)**: for `n ≥ 3` and
+/-- **Theorem 4.11 (`main.tex:653`, natural-number form)**: for `n ≥ 3` and
 `κ = (⟨F_n, F_{n + 2}, F_{n + 4}, …⟩).embeddingDimension`:
 - if `n = 2 * κ - 1`, `2 * F_n * g(S) + F_n * (F_n - 1) = 2 * (σ_{κ - 2} + ρ_{κ - 1})`;
 - if `n = 2 * κ`, `2 * F_n * g(S) + F_n * (F_n - 1) = 2 * σ_{κ - 1}`. -/
@@ -1327,7 +1331,7 @@ theorem numericalGenus_fibSubseq_two_nat {n : ℕ} (hn : 3 ≤ n) :
     have hidx : 2 * (κ - 1) + 2 = n := by omega
     rw [hidx]
 
-/-- **Theorem `\label{genus_special}`**: for `n ≥ 3`, `S = ⟨F_n, F_{n + 2}, F_{n + 4}, …⟩`, and
+/-- **Theorem 4.11 (`main.tex:653`)**: for `n ≥ 3`, `S = ⟨F_n, F_{n + 2}, F_{n + 4}, …⟩`, and
 `κ = S.embeddingDimension`:
 - if `n = 2 * κ - 1`, `g(S) = (σ_{κ - 2} + ρ_{κ - 1}) / F_n - (F_n - 1) / 2` in `ℚ`;
 - if `n = 2 * κ`, `g(S) = σ_{κ - 1} / F_n - (F_n - 1) / 2` in `ℚ`. -/

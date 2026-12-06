@@ -47,13 +47,13 @@ regimes"* (`arXiv:2408.04108`, `Author_tex.tex`), covering:
   exact equivalence with the dimensionless ODE system (`dimensionless_iff_hhpRescaled`).
 - Region I initial adjustment under $Q = \epsilon\tilde{Q}$ (`sec:H-HP-I`, `eq:H-HP-I`), the
   leading-order ODE system (`IsHHPIOrder0`), closed-form logarithmic solution $\tilde{Q}_0(t)$
-  (`hhpI_Qtilde0`), and its linear growth asymptote $\tilde{Q}_0(t) - \hat{\rho} t \to
+  (`hhpIQtilde0`), and its linear growth asymptote $\tilde{Q}_0(t) - \hat{\rho} t \to
   \frac{2\hat{\rho}}{\sigma}\ln(1 - \sigma\phi)$ (`hhpI_Qtilde0_asymptotic`).
 - Region II induction period under $I = \epsilon\tilde{I}$ and $t = \epsilon^{-1}\tau$
   (`sec:H-HP-II`, `eq:H-HP-II`), strict positivity of the quadratic discriminant
   $a^2 - 4\gamma\sigma\hat{\rho} > 0$ (`hhpII_discriminant_pos`), the Riccati $\tanh$ solution
-  $Q_0(\tau)$ (`hhpII_Q0`), the closed-form logarithmic-hyperbolic solution $C_0(\tau)$
-  (`hhpII_C0`), and verification of the leading-order DAE/ODE system (`hhpII_solves_leading_ode`).
+  $Q_0(\tau)$ (`hhpIIQ0`), the closed-form logarithmic-hyperbolic solution $C_0(\tau)$
+  (`hhpIIC0`), and verification of the leading-order DAE/ODE system (`hhpII_solves_leading_ode`).
 - Switchover time approximations (`eq:H-HP-tausw`, `eq:H-HP-tausw-exp`, `eq:H-HP-tsw-simplfied1`,
   `eq:H-HP-tsw-dim-simplified2`, `eq:H-HP-tsw-simplified`), asymptotic expansions in
   $4\gamma\sigma\hat{\rho}/a^2$, the AM-GM bound $\gamma\hat{\rho}/(\hat{\rho}(1+\beta)/\sigma +
@@ -65,15 +65,17 @@ regimes"* (`arXiv:2408.04108`, `Author_tex.tex`), covering:
   $\rho = \epsilon^{-1}\hat{\rho}$.
 - `IsDimensionlessSystem`, `IsHHPRescaledSol`, `dimensionless_iff_hhpRescaled`: high-HP
   dimensionless system (`eq:H-HP`).
-- `IsHHPIRescaledSol`, `hhpRescaled_iff_hhpIRescaled`, `IsHHPIOrder0`, `hhpI_Qtilde0`,
+- `IsHHPIRescaledSol`, `hhpRescaled_iff_hhpIRescaled`, `IsHHPIOrder0`, `hhpIQtilde0`,
   `hhpI_solves_leading_ode`, `hhpI_Qtilde0_asymptotic`: Region I rescaling and leading-order
   solution.
 - `IsHHPIIRescaledSol`, `hhpRescaled_iff_hhpIIRescaled`, `hhpA`, `hhpB`,
-  `hhpII_discriminant_pos`, `hhpII_P0`, `hhpII_Q0`, `hhpII_C0`, `hhpII_Itilde0`,
+  `hhpII_discriminant_pos`, `hhpIIP0`, `hhpIIQ0`, `hhpIIC0`, `hhpIIItilde0`,
   `hhpII_solves_leading_ode`: Region II rescaling and leading-order solution.
 - `hhpTauswApprox`, `hhpTauswSimplified`, `hhpDimensionalTswSimplified`,
   `hhpDimensionalTswHeuristic`, `hhpTausw_correction_bound`, `hhpTausw_num_identity`,
-  `hhpTausw_num_asymptotic`, `hhpDimensionalTswSimplified_eq`: switchover time analysis.
+  `hhpTausw_num_asymptotic`, `hhpTausw_sqrt_not_isBigO_sq`,
+  `hhpTauswSimplified_eq_approx_simplified`, `hhpDimensionalTswSimplified_eq`: switchover time
+  analysis.
 
 ## Source correspondence
 
@@ -81,7 +83,10 @@ regimes"* (`arXiv:2408.04108`, `Author_tex.tex`), covering:
 
 ## Formalization Notes
 
-None.
+- Section 4.2 (`eq:H-HP-tausw-exp`, lines 620–621): the Taylor expansion of
+  $2/(1 + \sqrt{1 - x})$ in $x = 4\gamma\sigma\hat{\rho}/a^2$ is $1 + x/4 + O(x^2) = 1 + O(x)$
+  rather than $1 + O(x^2)$ (`hhpTausw_num_asymptotic`, `hhpTausw_sqrt_not_isBigO_sq`); see
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -105,50 +110,50 @@ structure HighHPParams where
 
 /-! ### High-HP Dimensionless System (`sec:H-HP`, `eq:H-HP`) -/
 
-/-- Explicit predicate stating that `traj` solves the dimensionless ODE system
+/-- Explicit predicate stating that `traj` solves the dimensionless ODE system on $[0, \infty)$
 (`eq:5fullmodelnond`) with initial conditions $P(0) = 1$, $Q(0) = 0$, $C(0) = 1$, and
 $I(0) = \phi$ (`eq:nondim_init`), matching `IsDimensionlessSol`. -/
 def IsDimensionlessSystem (q : DimensionlessParams) (traj : ReducedTrajectory) : Prop :=
-  (∀ t, HasDerivAt traj.P
+  (∀ t, 0 ≤ t → HasDerivAt traj.P
       (-q.ε ^ 2 * q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.P t -
         q.ε ^ 2 * q.β * q.σ * traj.Q t * traj.P t) t) ∧
-  (∀ t, HasDerivAt traj.Q
+  (∀ t, 0 ≤ t → HasDerivAt traj.Q
       (q.ε ^ 2 * q.ρ * (1 - traj.Q t - 2 * traj.I t) * traj.P t -
         q.ε * q.γ * q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.Q t -
         q.ε ^ 2 * q.β * q.ρ * traj.Q t * traj.P t) t) ∧
-  (∀ t, HasDerivAt traj.C (-q.σ * traj.I t * traj.C t) t) ∧
-  (∀ t, HasDerivAt traj.I
+  (∀ t, 0 ≤ t → HasDerivAt traj.C (-q.σ * traj.I t * traj.C t) t) ∧
+  (∀ t, 0 ≤ t → HasDerivAt traj.I
       (q.ε * q.γ * q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.Q t -
         traj.I t * traj.C t) t) ∧
   traj.P 0 = 1 ∧ traj.Q 0 = 0 ∧ traj.C 0 = 1 ∧ traj.I 0 = q.φ
 
-/-- Predicate stating that `traj` solves the dimensionless ODE system rewritten in terms of
-$\hat{\rho} = \epsilon\rho$ (`eq:H-HP`) with initial conditions (`eq:nondim_init`). -/
+/-- Predicate stating that `traj` solves the dimensionless ODE system on $[0, \infty)$ rewritten
+in terms of $\hat{\rho} = \epsilon\rho$ (`eq:H-HP`) with initial conditions (`eq:nondim_init`). -/
 def IsHHPRescaledSol (h : HighHPParams) (traj : ReducedTrajectory) : Prop :=
-  (∀ t, HasDerivAt traj.P
+  (∀ t, 0 ≤ t → HasDerivAt traj.P
       (-h.q.ε ^ 2 * h.q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.P t -
         h.q.ε ^ 2 * h.q.β * h.q.σ * traj.Q t * traj.P t) t) ∧
-  (∀ t, HasDerivAt traj.Q
+  (∀ t, 0 ≤ t → HasDerivAt traj.Q
       (h.q.ε * h.ρhat * (1 - traj.Q t - 2 * traj.I t) * traj.P t -
         h.q.ε * h.q.γ * h.q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.Q t -
         h.q.ε * h.q.β * h.ρhat * traj.Q t * traj.P t) t) ∧
-  (∀ t, HasDerivAt traj.C (-h.q.σ * traj.I t * traj.C t) t) ∧
-  (∀ t, HasDerivAt traj.I
+  (∀ t, 0 ≤ t → HasDerivAt traj.C (-h.q.σ * traj.I t * traj.C t) t) ∧
+  (∀ t, 0 ≤ t → HasDerivAt traj.I
       (h.q.ε * h.q.γ * h.q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.Q t -
         traj.I t * traj.C t) t) ∧
   traj.P 0 = 1 ∧ traj.Q 0 = 0 ∧ traj.C 0 = 1 ∧ traj.I 0 = h.q.φ
 
 lemma isHHPRescaledSol_iff (h : HighHPParams) (traj : ReducedTrajectory) :
     IsHHPRescaledSol h traj ↔
-      (∀ t, HasDerivAt traj.P
+      (∀ t, 0 ≤ t → HasDerivAt traj.P
           (-h.q.ε ^ 2 * h.q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.P t -
             h.q.ε ^ 2 * h.q.β * h.q.σ * traj.Q t * traj.P t) t) ∧
-      (∀ t, HasDerivAt traj.Q
+      (∀ t, 0 ≤ t → HasDerivAt traj.Q
           (h.q.ε * h.ρhat * (1 - traj.Q t - 2 * traj.I t) * traj.P t -
             h.q.ε * h.q.γ * h.q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.Q t -
             h.q.ε * h.q.β * h.ρhat * traj.Q t * traj.P t) t) ∧
-      (∀ t, HasDerivAt traj.C (-h.q.σ * traj.I t * traj.C t) t) ∧
-      (∀ t, HasDerivAt traj.I
+      (∀ t, 0 ≤ t → HasDerivAt traj.C (-h.q.σ * traj.I t * traj.C t) t) ∧
+      (∀ t, 0 ≤ t → HasDerivAt traj.I
           (h.q.ε * h.q.γ * h.q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.Q t -
             traj.I t * traj.C t) t) ∧
       traj.P 0 = 1 ∧ traj.Q 0 = 0 ∧ traj.C 0 = 1 ∧ traj.I 0 = h.q.φ :=
@@ -165,8 +170,8 @@ theorem dimensionless_iff_hhpRescaled (h : HighHPParams) (traj : ReducedTrajecto
   constructor
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
     refine ⟨hP, ?_, hC, hI, hP0, hQ0, hC0, hI0⟩
-    intro t
-    refine (hQ t).congr_deriv ?_
+    intro t ht
+    refine (hQ t ht).congr_deriv ?_
     calc
       h.q.ε ^ 2 * h.q.ρ * (1 - traj.Q t - 2 * traj.I t) * traj.P t -
           h.q.ε * h.q.γ * h.q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.Q t -
@@ -182,8 +187,8 @@ theorem dimensionless_iff_hhpRescaled (h : HighHPParams) (traj : ReducedTrajecto
           h.q.ε * h.q.β * h.ρhat * traj.Q t * traj.P t := by ring
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
     refine ⟨hP, ?_, hC, hI, hP0, hQ0, hC0, hI0⟩
-    intro t
-    refine (hQ t).congr_deriv ?_
+    intro t ht
+    refine (hQ t ht).congr_deriv ?_
     calc
       h.q.ε * h.ρhat * (1 - traj.Q t - 2 * traj.I t) * traj.P t -
           h.q.ε * h.q.γ * h.q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.Q t -
@@ -208,18 +213,18 @@ theorem dimensionless_iff_hhpRescaled (h : HighHPParams) (traj : ReducedTrajecto
   C := tilde.C
   I := tilde.I
 
-/-- Predicate stating that `tilde` solves the Region I rescaled ODE system (`eq:H-HP-I`) under
-$Q = \epsilon\tilde{Q}$. -/
+/-- Predicate stating that `tilde` solves the Region I rescaled ODE system on $[0, \infty)$
+(`eq:H-HP-I`) under $Q = \epsilon\tilde{Q}$. -/
 def IsHHPIRescaledSol (h : HighHPParams) (tilde : ReducedTrajectory) : Prop :=
-  (∀ t, HasDerivAt tilde.P
+  (∀ t, 0 ≤ t → HasDerivAt tilde.P
       (-h.q.ε ^ 2 * h.q.σ * (1 - h.q.ε * tilde.Q t - 2 * tilde.I t) * tilde.P t -
         h.q.ε ^ 3 * h.q.β * h.q.σ * tilde.Q t * tilde.P t) t) ∧
-  (∀ t, HasDerivAt tilde.Q
+  (∀ t, 0 ≤ t → HasDerivAt tilde.Q
       (h.ρhat * (1 - h.q.ε * tilde.Q t - 2 * tilde.I t) * tilde.P t -
         h.q.ε * h.q.γ * h.q.σ * (1 - h.q.ε * tilde.Q t - 2 * tilde.I t) * tilde.Q t -
         h.q.ε * h.q.β * h.ρhat * tilde.Q t * tilde.P t) t) ∧
-  (∀ t, HasDerivAt tilde.C (-h.q.σ * tilde.I t * tilde.C t) t) ∧
-  (∀ t, HasDerivAt tilde.I
+  (∀ t, 0 ≤ t → HasDerivAt tilde.C (-h.q.σ * tilde.I t * tilde.C t) t) ∧
+  (∀ t, 0 ≤ t → HasDerivAt tilde.I
       (h.q.ε ^ 2 * h.q.γ * h.q.σ * (1 - h.q.ε * tilde.Q t - 2 * tilde.I t) * tilde.Q t -
         tilde.I t * tilde.C t) t) ∧
   tilde.P 0 = 1 ∧ tilde.Q 0 = 0 ∧ tilde.C 0 = 1 ∧ tilde.I 0 = h.q.φ
@@ -232,35 +237,35 @@ theorem hhpRescaled_iff_hhpIRescaled (h : HighHPParams) (tilde : ReducedTrajecto
   constructor
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
     refine ⟨?_, ?_, hC, ?_, hP0, ?_, hC0, hI0⟩
-    · intro t
-      refine (hP t).congr_deriv ?_
+    · intro t ht
+      refine (hP t ht).congr_deriv ?_
       simp only [hhpIUnscale]
       ring
-    · intro t
-      have h1 := (hQ t).const_mul h.q.ε⁻¹
+    · intro t ht
+      have h1 := (hQ t ht).const_mul h.q.ε⁻¹
       refine (h1.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)).congr_deriv ?_
       · simp only [hhpIUnscale]
         rw [inv_mul_cancel_left₀ hε]
       · simp only [hhpIUnscale]
         field_simp
-    · intro t
-      refine (hI t).congr_deriv ?_
+    · intro t ht
+      refine (hI t ht).congr_deriv ?_
       simp only [hhpIUnscale]
       ring
     · simp only [hhpIUnscale] at hQ0
       exact mul_left_cancel₀ hε (hQ0.trans (mul_zero _).symm)
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
     refine ⟨?_, ?_, hC, ?_, hP0, ?_, hC0, hI0⟩
-    · intro t
-      refine (hP t).congr_deriv ?_
+    · intro t ht
+      refine (hP t ht).congr_deriv ?_
       simp only [hhpIUnscale]
       ring
-    · intro t
-      refine ((hQ t).const_mul h.q.ε).congr_deriv ?_
+    · intro t ht
+      refine ((hQ t ht).const_mul h.q.ε).congr_deriv ?_
       simp only [hhpIUnscale]
       ring
-    · intro t
-      refine (hI t).congr_deriv ?_
+    · intro t ht
+      refine (hI t ht).congr_deriv ?_
       simp only [hhpIUnscale]
       ring
     · simp only [hhpIUnscale]
@@ -277,21 +282,21 @@ def IsHHPIOrder0 (h : HighHPParams) (traj0 : ReducedTrajectory) : Prop :=
   traj0.P 0 = 1 ∧ traj0.Q 0 = 0 ∧ traj0.C 0 = 1 ∧ traj0.I 0 = h.q.φ
 
 /-- Region I leading-order peroxide concentration $P_0(t) = 1$ (`sec:H-HP-I`). -/
-def hhpI_P0 (_ : HighHPParams) (_ : ℝ) : ℝ := 1
+def hhpIP0 (_ : HighHPParams) (_ : ℝ) : ℝ := 1
 
 /-- Region I leading-order molecular iodine concentration $I_0(t)$ (`eq:M-HP-I0`, line 500). -/
-noncomputable def hhpI_I0 (h : HighHPParams) (t : ℝ) : ℝ :=
+noncomputable def hhpII0 (h : HighHPParams) (t : ℝ) : ℝ :=
   h.q.φ * (1 - h.q.σ * h.q.φ) * Real.exp (-(1 - h.q.σ * h.q.φ) * t) /
     (1 - h.q.σ * h.q.φ * Real.exp (-(1 - h.q.σ * h.q.φ) * t))
 
 /-- Region I leading-order vitamin C concentration $C_0(t)$ (`eq:M-HP-C0`, line 500). -/
-noncomputable def hhpI_C0 (h : HighHPParams) (t : ℝ) : ℝ :=
+noncomputable def hhpIC0 (h : HighHPParams) (t : ℝ) : ℝ :=
   h.q.σ * h.q.φ * (1 - h.q.σ * h.q.φ) * Real.exp (-(1 - h.q.σ * h.q.φ) * t) /
     (1 - h.q.σ * h.q.φ * Real.exp (-(1 - h.q.σ * h.q.φ) * t)) + (1 - h.q.σ * h.q.φ)
 
 /-- Region I leading-order rescaled hypoiodous acid concentration $\tilde{Q}_0(t)$
 (`sec:H-HP-I`, line 506). -/
-noncomputable def hhpI_Qtilde0 (h : HighHPParams) (t : ℝ) : ℝ :=
+noncomputable def hhpIQtilde0 (h : HighHPParams) (t : ℝ) : ℝ :=
   h.ρhat * t -
     (2 * h.ρhat / h.q.σ) * Real.log (1 - h.q.σ * h.q.φ * Real.exp (-(1 - h.q.σ * h.q.φ) * t)) +
     (2 * h.ρhat / h.q.σ) * Real.log (1 - h.q.σ * h.q.φ)
@@ -307,9 +312,9 @@ private lemma hhpI_denom_pos (h : HighHPParams) (hσφ : h.q.σ * h.q.φ < 1) {t
 
 private lemma hhpI_C0_eq (h : HighHPParams) {t : ℝ}
     (hd : 1 - h.q.σ * h.q.φ * Real.exp (-(1 - h.q.σ * h.q.φ) * t) ≠ 0) :
-    hhpI_C0 h t = (1 - h.q.σ * h.q.φ) /
+    hhpIC0 h t = (1 - h.q.σ * h.q.φ) /
       (1 - h.q.σ * h.q.φ * Real.exp (-(1 - h.q.σ * h.q.φ) * t)) := by
-  simp only [hhpI_C0]
+  simp only [hhpIC0]
   rw [div_add' _ _ _ hd, div_eq_div_iff hd hd]
   ring
 
@@ -325,15 +330,15 @@ private lemma hasDerivAt_hhpI_denom (h : HighHPParams) (t : ℝ) :
   refine hsub.congr_deriv ?_
   ring
 
-/-- The closed-form profiles `(hhpI_P0 h, hhpI_Qtilde0 h, hhpI_C0 h, hhpI_I0 h)` solve the
+/-- The closed-form profiles `(hhpIP0 h, hhpIQtilde0 h, hhpIC0 h, hhpII0 h)` solve the
 Region I leading-order system (`sec:H-HP-I`, lines 494–506) for all $t \ge 0$ when
 $\sigma\phi < 1$. -/
 theorem hhpI_solves_leading_ode (h : HighHPParams) (hσφ : h.q.σ * h.q.φ < 1) :
     IsHHPIOrder0 h
-      { P := hhpI_P0 h
-        Q := hhpI_Qtilde0 h
-        C := hhpI_C0 h
-        I := hhpI_I0 h } := by
+      { P := hhpIP0 h
+        Q := hhpIQtilde0 h
+        C := hhpIC0 h
+        I := hhpII0 h } := by
   have hσ : h.q.σ ≠ 0 := h.q.hσ.ne'
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro t _
@@ -347,7 +352,7 @@ theorem hhpI_solves_leading_ode (h : HighHPParams) (hσφ : h.q.σ * h.q.φ < 1)
       (hlog.const_mul (2 * h.ρhat / h.q.σ))).add
       (hasDerivAt_const t ((2 * h.ρhat / h.q.σ) * Real.log (1 - h.q.σ * h.q.φ)))
     refine hmain.congr_deriv ?_
-    dsimp only [hhpI_P0, hhpI_I0]
+    dsimp only [hhpIP0, hhpII0]
     field_simp
     ring
   · intro t ht
@@ -356,7 +361,7 @@ theorem hhpI_solves_leading_ode (h : HighHPParams) (hσφ : h.q.σ * h.q.φ < 1)
     have hd : 1 - h.q.σ * h.q.φ * Real.exp (-(1 - h.q.σ * h.q.φ) * t) ≠ 0 := hd_pos.ne'
     have hinv := (hasDerivAt_hhpI_denom h t).inv hd
     have hquot := hinv.const_mul (1 - h.q.σ * h.q.φ)
-    have h_eq : ∀ᶠ s in nhds t, hhpI_C0 h s = (1 - h.q.σ * h.q.φ) *
+    have h_eq : ∀ᶠ s in nhds t, hhpIC0 h s = (1 - h.q.σ * h.q.φ) *
         (1 - h.q.σ * h.q.φ * Real.exp (-(1 - h.q.σ * h.q.φ) * s))⁻¹ := by
       have hcont : Continuous (fun s ↦ 1 - h.q.σ * h.q.φ * Real.exp (-(1 - h.q.σ * h.q.φ) * s)) :=
         by fun_prop
@@ -364,7 +369,7 @@ theorem hhpI_solves_leading_ode (h : HighHPParams) (hσφ : h.q.σ * h.q.φ < 1)
       rw [hhpI_C0_eq h hs, div_eq_mul_inv]
     have hderiv := hquot.congr_of_eventuallyEq h_eq
     refine hderiv.congr_deriv ?_
-    dsimp only [hhpI_I0]
+    dsimp only [hhpII0]
     rw [hhpI_C0_eq h hd]
     field_simp
   · intro t ht
@@ -379,18 +384,18 @@ theorem hhpI_solves_leading_ode (h : HighHPParams) (hσφ : h.q.σ * h.q.φ < 1)
     have hnum := hexp.const_mul (h.q.φ * (1 - h.q.σ * h.q.φ))
     have hdiv := hnum.div (hasDerivAt_hhpI_denom h t) hd
     refine hdiv.congr_deriv ?_
-    dsimp only [hhpI_I0]
+    dsimp only [hhpII0]
     rw [hhpI_C0_eq h hd]
     field_simp
     ring
   · rfl
-  · simp only [hhpI_Qtilde0, mul_zero, Real.exp_zero, mul_one]
+  · simp only [hhpIQtilde0, mul_zero, Real.exp_zero, mul_one]
     ring
-  · simp only [hhpI_C0, mul_zero, Real.exp_zero, mul_one]
+  · simp only [hhpIC0, mul_zero, Real.exp_zero, mul_one]
     have h1 : 1 - h.q.σ * h.q.φ ≠ 0 := (sub_pos.mpr hσφ).ne'
     rw [div_add' _ _ _ h1, div_eq_iff h1]
     ring
-  · simp only [hhpI_I0, mul_zero, Real.exp_zero, mul_one]
+  · simp only [hhpII0, mul_zero, Real.exp_zero, mul_one]
     have h1 : 1 - h.q.σ * h.q.φ ≠ 0 := (sub_pos.mpr hσφ).ne'
     rw [div_eq_iff h1]
 
@@ -398,7 +403,7 @@ theorem hhpI_solves_leading_ode (h : HighHPParams) (hσφ : h.q.σ * h.q.φ < 1)
 $\tilde{Q}_0(t) - \hat{\rho} t \to \frac{2\hat{\rho}}{\sigma}\ln(1 - \sigma\phi)$ as
 $t \to +\infty$. -/
 theorem hhpI_Qtilde0_asymptotic (h : HighHPParams) (hσφ : h.q.σ * h.q.φ < 1) :
-    Tendsto (fun t ↦ hhpI_Qtilde0 h t - h.ρhat * t) atTop
+    Tendsto (fun t ↦ hhpIQtilde0 h t - h.ρhat * t) atTop
       (nhds ((2 * h.ρhat / h.q.σ) * Real.log (1 - h.q.σ * h.q.φ))) := by
   have h1 : 0 < 1 - h.q.σ * h.q.φ := sub_pos.mpr hσφ
   have hlin : Tendsto (fun t : ℝ ↦ -(1 - h.q.σ * h.q.φ) * t) atTop atBot :=
@@ -427,7 +432,7 @@ theorem hhpI_Qtilde0_asymptotic (h : HighHPParams) (hσφ : h.q.σ * h.q.φ < 1)
       atTop (nhds ((2 * h.ρhat / h.q.σ) * Real.log (1 - h.q.σ * h.q.φ))) := by
     simpa using hterm.neg.add_const ((2 * h.ρhat / h.q.σ) * Real.log (1 - h.q.σ * h.q.φ))
   refine hsub.congr fun t ↦ ?_
-  simp only [hhpI_Qtilde0]
+  simp only [hhpIQtilde0]
   ring
 
 /-! ### Region II: Induction Period (`sec:H-HP-II`, `eq:H-HP-II`–`eq:H-HP-C0`) -/
@@ -441,18 +446,18 @@ to the fast dimensionless variables via $t = \epsilon^{-1}\tau$ and $I(t) = \eps
   C := fun t ↦ tilde.C (h.q.ε * t)
   I := fun t ↦ h.q.ε * tilde.I (h.q.ε * t)
 
-/-- Predicate stating that `tilde` solves the Region II rescaled ODE system (`eq:H-HP-II`) under
-$I = \epsilon\tilde{I}$ and $t = \epsilon^{-1}\tau$. -/
+/-- Predicate stating that `tilde` solves the Region II rescaled ODE system on $[0, \infty)$
+(`eq:H-HP-II`) under $I = \epsilon\tilde{I}$ and $t = \epsilon^{-1}\tau$. -/
 def IsHHPIIRescaledSol (h : HighHPParams) (tilde : ReducedTrajectory) : Prop :=
-  (∀ τ, HasDerivAt tilde.P
+  (∀ τ, 0 ≤ τ → HasDerivAt tilde.P
       (-h.q.ε * h.q.σ * (1 - tilde.Q τ - 2 * h.q.ε * tilde.I τ) * tilde.P τ -
         h.q.ε * h.q.β * h.q.σ * tilde.Q τ * tilde.P τ) τ) ∧
-  (∀ τ, HasDerivAt tilde.Q
+  (∀ τ, 0 ≤ τ → HasDerivAt tilde.Q
       (h.ρhat * (1 - tilde.Q τ - 2 * h.q.ε * tilde.I τ) * tilde.P τ -
         h.q.γ * h.q.σ * (1 - tilde.Q τ - 2 * h.q.ε * tilde.I τ) * tilde.Q τ -
         h.q.β * h.ρhat * tilde.Q τ * tilde.P τ) τ) ∧
-  (∀ τ, HasDerivAt tilde.C (-h.q.σ * tilde.I τ * tilde.C τ) τ) ∧
-  (∀ τ, HasDerivAt tilde.I
+  (∀ τ, 0 ≤ τ → HasDerivAt tilde.C (-h.q.σ * tilde.I τ * tilde.C τ) τ) ∧
+  (∀ τ, 0 ≤ τ → HasDerivAt tilde.I
       (h.q.ε⁻¹ * (h.q.γ * h.q.σ * (1 - tilde.Q τ - 2 * h.q.ε * tilde.I τ) * tilde.Q τ -
         tilde.I τ * tilde.C τ)) τ) ∧
   tilde.P 0 = 1 ∧ tilde.Q 0 = 0 ∧ tilde.C 0 = 1 ∧ tilde.I 0 = h.q.ε⁻¹ * h.q.φ
@@ -461,39 +466,40 @@ def IsHHPIIRescaledSol (h : HighHPParams) (tilde : ReducedTrajectory) : Prop :=
 $I = \epsilon\tilde{I}$ and $t = \epsilon^{-1}\tau$ (`eq:H-HP-II`). -/
 theorem hhpRescaled_iff_hhpIIRescaled (h : HighHPParams) (tilde : ReducedTrajectory) :
     IsHHPRescaledSol h (hhpIIUnscale h tilde) ↔ IsHHPIIRescaledSol h tilde := by
-  have hε : h.q.ε ≠ 0 := h.q.hε.ne'
+  have hε_pos : 0 < h.q.ε := h.q.hε
+  have hε : h.q.ε ≠ 0 := hε_pos.ne'
   have htime : ∀ t, HasDerivAt (fun s ↦ h.q.ε * s) h.q.ε t := by
     intro t
     simpa using (hasDerivAt_id t).const_mul h.q.ε
   constructor
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro τ
-      have h1 := hP (τ / h.q.ε)
+    · intro τ hτ
+      have h1 := hP (τ / h.q.ε) (div_nonneg hτ hε_pos.le)
       simp only [hhpIIUnscale, mul_div_cancel₀ τ hε] at h1
       have h2 := h1.comp τ ((hasDerivAt_id τ).div_const h.q.ε)
       refine (h2.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)).congr_deriv ?_
       · dsimp only [Function.comp_apply, id_eq]
         rw [mul_div_cancel₀ s hε]
       · field_simp
-    · intro τ
-      have h1 := hQ (τ / h.q.ε)
+    · intro τ hτ
+      have h1 := hQ (τ / h.q.ε) (div_nonneg hτ hε_pos.le)
       simp only [hhpIIUnscale, mul_div_cancel₀ τ hε] at h1
       have h2 := h1.comp τ ((hasDerivAt_id τ).div_const h.q.ε)
       refine (h2.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)).congr_deriv ?_
       · dsimp only [Function.comp_apply, id_eq]
         rw [mul_div_cancel₀ s hε]
       · field_simp
-    · intro τ
-      have h1 := hC (τ / h.q.ε)
+    · intro τ hτ
+      have h1 := hC (τ / h.q.ε) (div_nonneg hτ hε_pos.le)
       simp only [hhpIIUnscale, mul_div_cancel₀ τ hε] at h1
       have h2 := h1.comp τ ((hasDerivAt_id τ).div_const h.q.ε)
       refine (h2.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)).congr_deriv ?_
       · dsimp only [Function.comp_apply, id_eq]
         rw [mul_div_cancel₀ s hε]
       · field_simp
-    · intro τ
-      have h1 := hI (τ / h.q.ε)
+    · intro τ hτ
+      have h1 := hI (τ / h.q.ε) (div_nonneg hτ hε_pos.le)
       simp only [hhpIIUnscale, mul_div_cancel₀ τ hε] at h1
       have h2 := (h1.const_mul h.q.ε⁻¹).comp τ ((hasDerivAt_id τ).div_const h.q.ε)
       refine (h2.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)).congr_deriv ?_
@@ -507,23 +513,23 @@ theorem hhpRescaled_iff_hhpIIRescaled (h : HighHPParams) (tilde : ReducedTraject
       rw [← inv_mul_cancel_left₀ hε (tilde.I 0), hI0]
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro t
-      have hcomp := (hP (h.q.ε * t)).comp t (htime t)
+    · intro t ht
+      have hcomp := (hP (h.q.ε * t) (mul_nonneg hε_pos.le ht)).comp t (htime t)
       refine (hcomp.congr_of_eventuallyEq (Eventually.of_forall fun _ ↦ rfl)).congr_deriv ?_
       simp only [hhpIIUnscale]
       ring
-    · intro t
-      have hcomp := (hQ (h.q.ε * t)).comp t (htime t)
+    · intro t ht
+      have hcomp := (hQ (h.q.ε * t) (mul_nonneg hε_pos.le ht)).comp t (htime t)
       refine (hcomp.congr_of_eventuallyEq (Eventually.of_forall fun _ ↦ rfl)).congr_deriv ?_
       simp only [hhpIIUnscale]
       ring
-    · intro t
-      have hcomp := (hC (h.q.ε * t)).comp t (htime t)
+    · intro t ht
+      have hcomp := (hC (h.q.ε * t) (mul_nonneg hε_pos.le ht)).comp t (htime t)
       refine (hcomp.congr_of_eventuallyEq (Eventually.of_forall fun _ ↦ rfl)).congr_deriv ?_
       simp only [hhpIIUnscale]
       ring
-    · intro t
-      have hcomp := ((hI (h.q.ε * t)).comp t (htime t)).const_mul h.q.ε
+    · intro t ht
+      have hcomp := ((hI (h.q.ε * t) (mul_nonneg hε_pos.le ht)).comp t (htime t)).const_mul h.q.ε
       refine (hcomp.congr_of_eventuallyEq (Eventually.of_forall fun _ ↦ rfl)).congr_deriv ?_
       simp only [hhpIIUnscale]
       field_simp
@@ -600,11 +606,11 @@ lemma hhpB_sq_rel (h : HighHPParams) :
   ring
 
 /-- Region II leading-order peroxide concentration $P_0(\tau) = 1$ (`sec:H-HP-II`, line 590). -/
-def hhpII_P0 (_ : HighHPParams) (_ : ℝ) : ℝ := 1
+def hhpIIP0 (_ : HighHPParams) (_ : ℝ) : ℝ := 1
 
 /-- Region II leading-order hypoiodous acid concentration $Q_0(\tau)$
 (`eq:H-HP-II-Q0`, line 553). -/
-noncomputable def hhpII_Q0 (h : HighHPParams) (τ : ℝ) : ℝ :=
+noncomputable def hhpIIQ0 (h : HighHPParams) (τ : ℝ) : ℝ :=
   -(hhpB h / (h.q.γ * h.q.σ)) *
       ((2 * hhpB h * Real.tanh (hhpB h * τ) + hhpA h) /
         (2 * hhpB h + hhpA h * Real.tanh (hhpB h * τ))) +
@@ -624,14 +630,14 @@ private lemma hhpII_tanh_denom_pos (h : HighHPParams) {τ : ℝ} (hτ : 0 ≤ τ
 {2b + a\tanh(b\tau)}$ (`eq:H-HP-II-Q0`). -/
 theorem hhpII_Q0_eq (h : HighHPParams) {τ : ℝ}
     (hd : 2 * hhpB h + hhpA h * Real.tanh (hhpB h * τ) ≠ 0) :
-    hhpII_Q0 h τ = 2 * h.ρhat * Real.tanh (hhpB h * τ) /
+    hhpIIQ0 h τ = 2 * h.ρhat * Real.tanh (hhpB h * τ) /
       (2 * hhpB h + hhpA h * Real.tanh (hhpB h * τ)) := by
   have hγ : h.q.γ ≠ 0 := h.q.hγ.ne'
   have hσ : h.q.σ ≠ 0 := h.q.hσ.ne'
   have hd' : hhpB h * 2 + Real.tanh (hhpB h * τ) * hhpA h ≠ 0 :=
     fun h0 ↦ hd (by linear_combination h0)
   have hb2 : 4 * (hhpB h) ^ 2 = (hhpA h) ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat := hhpB_sq_rel h
-  simp only [hhpII_Q0]
+  simp only [hhpIIQ0]
   field_simp
   generalize Real.tanh (hhpB h * τ) = u
   calc
@@ -641,34 +647,34 @@ theorem hhpII_Q0_eq (h : HighHPParams) {τ : ℝ}
     _ = h.q.γ * h.q.σ * 2 ^ 2 * u * h.ρhat := by ring
 
 /-- Integration weight $w_1 = -\frac{1+\beta}{\gamma}\hat{\rho}$ (`sec:H-HP-II`, line 571). -/
-noncomputable def hhpII_W1 (h : HighHPParams) : ℝ :=
+noncomputable def hhpIIW1 (h : HighHPParams) : ℝ :=
   -((1 + h.q.β) / h.q.γ) * h.ρhat
 
 /-- Integration weight $w_2 = -\frac{2\sigma\hat{\rho}}{\gamma\sigma + (1+\beta)\hat{\rho}}$
 (`sec:H-HP-II`, line 572). -/
-noncomputable def hhpII_W2 (h : HighHPParams) : ℝ :=
+noncomputable def hhpIIW2 (h : HighHPParams) : ℝ :=
   -(2 * h.q.σ * h.ρhat) / (h.q.γ * h.q.σ + (1 + h.q.β) * h.ρhat)
 
 /-- Integration weight $w_3 = \frac{(1+\beta)(\gamma\sigma + \hat{\rho}(1+\beta)) -
 2\gamma\sigma}{2\gamma}\hat{\rho}$ (`sec:H-HP-II`, lines 573–576). -/
-noncomputable def hhpII_W3 (h : HighHPParams) : ℝ :=
+noncomputable def hhpIIW3 (h : HighHPParams) : ℝ :=
   (((1 + h.q.β) * (h.q.γ * h.q.σ + h.ρhat * (1 + h.q.β)) - 2 * h.q.γ * h.q.σ) /
     (2 * h.q.γ)) * h.ρhat
 
 /-- Region II leading-order vitamin C concentration $C_0(\tau)$
 (`eq:H-HP-II-C0-const`, line 592). -/
-noncomputable def hhpII_C0 (h : HighHPParams) (τ : ℝ) : ℝ :=
-  hhpII_W1 h *
+noncomputable def hhpIIC0 (h : HighHPParams) (τ : ℝ) : ℝ :=
+  hhpIIW1 h *
       Real.log (Real.cosh (hhpB h * τ) + (hhpA h / (2 * hhpB h)) * Real.sinh (hhpB h * τ)) -
-    hhpII_W2 h *
+    hhpIIW2 h *
       (hhpA h * Real.tanh (hhpB h * τ) / (2 * hhpB h + hhpA h * Real.tanh (hhpB h * τ))) +
-    hhpII_W3 h * τ + 1 - h.q.σ * h.q.φ
+    hhpIIW3 h * τ + 1 - h.q.σ * h.q.φ
 
 /-- Region II leading-order rescaled iodine concentration
 $\tilde{I}_0(\tau) = \frac{\gamma\sigma(1 - Q_0(\tau))Q_0(\tau)}{C_0(\tau)}$
 (`eq:H-HP-II-leading-d`, line 593). -/
-noncomputable def hhpII_Itilde0 (h : HighHPParams) (τ : ℝ) : ℝ :=
-  h.q.γ * h.q.σ * (1 - hhpII_Q0 h τ) * hhpII_Q0 h τ / hhpII_C0 h τ
+noncomputable def hhpIIItilde0 (h : HighHPParams) (τ : ℝ) : ℝ :=
+  h.q.γ * h.q.σ * (1 - hhpIIQ0 h τ) * hhpIIQ0 h τ / hhpIIC0 h τ
 
 private lemma hhpII_cosh_sinh_pos (h : HighHPParams) {τ : ℝ} (hτ : 0 ≤ τ) :
     0 < Real.cosh (hhpB h * τ) + (hhpA h / (2 * hhpB h)) * Real.sinh (hhpB h * τ) := by
@@ -693,10 +699,10 @@ private lemma hasDerivAt_tanh_mul (b τ : ℝ) :
   ring
 
 private lemma hasDerivAt_hhpII_Q0 (h : HighHPParams) {τ : ℝ} (hτ : 0 ≤ τ) :
-    HasDerivAt (hhpII_Q0 h)
-      (h.ρhat * (1 - hhpII_Q0 h τ) * hhpII_P0 h τ -
-        h.q.γ * h.q.σ * (1 - hhpII_Q0 h τ) * hhpII_Q0 h τ -
-        h.q.β * h.ρhat * hhpII_Q0 h τ * hhpII_P0 h τ) τ := by
+    HasDerivAt (hhpIIQ0 h)
+      (h.ρhat * (1 - hhpIIQ0 h τ) * hhpIIP0 h τ -
+        h.q.γ * h.q.σ * (1 - hhpIIQ0 h τ) * hhpIIQ0 h τ -
+        h.q.β * h.ρhat * hhpIIQ0 h τ * hhpIIP0 h τ) τ := by
   set a := hhpA h
   set b := hhpB h
   have hb_pos : 0 < b := hhpB_pos h
@@ -711,7 +717,7 @@ private lemma hasDerivAt_hhpII_Q0 (h : HighHPParams) {τ : ℝ} (hτ : 0 ≤ τ)
       (a * (b * (1 - Real.tanh (b * τ) ^ 2))) τ :=
     (hu.const_mul a).const_add (2 * b)
   have hquot := hnum.div hden hd
-  have h_eq : ∀ᶠ s in nhds τ, hhpII_Q0 h s =
+  have h_eq : ∀ᶠ s in nhds τ, hhpIIQ0 h s =
       2 * h.ρhat * Real.tanh (b * s) / (2 * b + a * Real.tanh (b * s)) := by
     have hcont : Continuous (fun s ↦ 2 * b + a * Real.tanh (b * s)) := by fun_prop
     filter_upwards [(hcont.isOpen_preimage _ isOpen_ne).mem_nhds hd] with s hs
@@ -723,16 +729,16 @@ private lemma hasDerivAt_hhpII_Q0 (h : HighHPParams) {τ : ℝ} (hτ : 0 ≤ τ)
         2 * h.ρhat * Real.tanh (b * τ) * (a * (b * (1 - Real.tanh (b * τ) ^ 2)))) /
       (2 * b + a * Real.tanh (b * τ)) ^ 2 =
     h.ρhat * (1 - 2 * h.ρhat * Real.tanh (b * τ) / (2 * b + a * Real.tanh (b * τ))) *
-        hhpII_P0 h τ -
+        hhpIIP0 h τ -
       h.q.γ * h.q.σ *
           (1 - 2 * h.ρhat * Real.tanh (b * τ) / (2 * b + a * Real.tanh (b * τ))) *
         (2 * h.ρhat * Real.tanh (b * τ) / (2 * b + a * Real.tanh (b * τ))) -
       h.q.β * h.ρhat *
-        (2 * h.ρhat * Real.tanh (b * τ) / (2 * b + a * Real.tanh (b * τ))) * hhpII_P0 h τ
+        (2 * h.ρhat * Real.tanh (b * τ) / (2 * b + a * Real.tanh (b * τ))) * hhpIIP0 h τ
   have hb2 : 4 * b ^ 2 = a ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat := hhpB_sq_rel h
   have ha_def : a = h.ρhat + h.q.γ * h.q.σ + h.q.β * h.ρhat := rfl
   have hd' : 2 * b + Real.tanh (b * τ) * a ≠ 0 := by linarith
-  simp only [hhpII_P0]
+  simp only [hhpIIP0]
   field_simp
   generalize Real.tanh (b * τ) = u
   calc
@@ -783,8 +789,8 @@ private lemma hhpII_C0_num_identity {γ σ ρhat β b u : ℝ}
   ring
 
 private lemma hasDerivAt_hhpII_C0 (h : HighHPParams) {τ : ℝ} (hτ : 0 ≤ τ) :
-    HasDerivAt (hhpII_C0 h)
-      (-h.q.γ * h.q.σ ^ 2 * (1 - hhpII_Q0 h τ) * hhpII_Q0 h τ) τ := by
+    HasDerivAt (hhpIIC0 h)
+      (-h.q.γ * h.q.σ ^ 2 * (1 - hhpIIQ0 h τ) * hhpIIQ0 h τ) τ := by
   set a := hhpA h
   set b := hhpB h
   have hb_pos : 0 < b := hhpB_pos h
@@ -805,15 +811,15 @@ private lemma hasDerivAt_hhpII_C0 (h : HighHPParams) {τ : ℝ} (hτ : 0 ≤ τ)
   have hsinh_d : HasDerivAt (fun s ↦ Real.sinh (b * s)) (Real.cosh (b * τ) * b) τ :=
     (Real.hasDerivAt_sinh (b * τ)).comp τ hlin
   have harg_d := hcosh_d.add (hsinh_d.const_mul (a / (2 * b)))
-  have hterm1 := ((Real.hasDerivAt_log hcs).comp τ harg_d).const_mul (hhpII_W1 h)
+  have hterm1 := ((Real.hasDerivAt_log hcs).comp τ harg_d).const_mul (hhpIIW1 h)
   have hu := hasDerivAt_tanh_mul b τ
   have hnum2 : HasDerivAt (fun s ↦ a * Real.tanh (b * s))
       (a * (b * (1 - Real.tanh (b * τ) ^ 2))) τ := hu.const_mul a
   have hden2 : HasDerivAt (fun s ↦ 2 * b + a * Real.tanh (b * s))
       (a * (b * (1 - Real.tanh (b * τ) ^ 2))) τ :=
     (hu.const_mul a).const_add (2 * b)
-  have hterm2 := (hnum2.div hden2 hd).const_mul (hhpII_W2 h)
-  have hterm3 := (hasDerivAt_id τ).const_mul (hhpII_W3 h)
+  have hterm2 := (hnum2.div hden2 hd).const_mul (hhpIIW2 h)
+  have hterm3 := (hasDerivAt_id τ).const_mul (hhpIIW3 h)
   have hsum := (((hterm1.sub hterm2).add hterm3).add (hasDerivAt_const τ (1 : ℝ))).sub
     (hasDerivAt_const τ (h.q.σ * h.q.φ))
   refine hsum.congr_deriv ?_
@@ -831,7 +837,7 @@ private lemma hasDerivAt_hhpII_C0 (h : HighHPParams) {τ : ℝ} (hτ : 0 ≤ τ)
   have ha_denom : h.q.γ * h.q.σ + (1 + h.q.β) * h.ρhat = a := by
     simp only [a, hhpA]
     ring
-  simp only [hhpII_W1, hhpII_W2, hhpII_W3, ha_denom]
+  simp only [hhpIIW1, hhpIIW2, hhpIIW3, ha_denom]
   have hnum_id := hhpII_C0_num_identity (u := Real.tanh (b * τ)) hb2
   have hnum_id' :
       -2 * (1 + h.q.β) * h.ρhat * b *
@@ -884,24 +890,24 @@ private lemma hasDerivAt_hhpII_C0 (h : HighHPParams) {τ : ℝ} (hτ : 0 ≤ τ)
   field_simp
   ring
 
-/-- Verification that `(hhpII_P0 h, hhpII_Q0 h, hhpII_C0 h, hhpII_Itilde0 h)` satisfies the
+/-- Verification that `(hhpIIP0 h, hhpIIQ0 h, hhpIIC0 h, hhpIIItilde0 h)` satisfies the
 Region II leading-order DAE/ODE system (`eq:H-HP-II-leading`, lines 529–533) together with the
 matching initial conditions $P_0(0) = 1$, $Q_0(0) = 0$, $C_0(0) = 1 - \sigma\phi$
 (`sec:H-HP-II`, lines 536–594) for all $\tau \ge 0$ where $C_0(\tau) \ne 0$. -/
 theorem hhpII_solves_leading_ode (h : HighHPParams) :
-    (∀ τ, HasDerivAt (hhpII_P0 h) 0 τ) ∧
-    (∀ τ, 0 ≤ τ → HasDerivAt (hhpII_Q0 h)
-      (h.ρhat * (1 - hhpII_Q0 h τ) * hhpII_P0 h τ -
-        h.q.γ * h.q.σ * (1 - hhpII_Q0 h τ) * hhpII_Q0 h τ -
-        h.q.β * h.ρhat * hhpII_Q0 h τ * hhpII_P0 h τ) τ) ∧
-    (∀ τ, 0 ≤ τ → hhpII_C0 h τ ≠ 0 → HasDerivAt (hhpII_C0 h)
-      (-h.q.σ * hhpII_Itilde0 h τ * hhpII_C0 h τ) τ) ∧
-    (∀ τ, hhpII_C0 h τ ≠ 0 →
-      0 = h.q.γ * h.q.σ * (1 - hhpII_Q0 h τ) * hhpII_Q0 h τ -
-        hhpII_Itilde0 h τ * hhpII_C0 h τ) ∧
-    hhpII_P0 h 0 = 1 ∧
-    hhpII_Q0 h 0 = 0 ∧
-    hhpII_C0 h 0 = 1 - h.q.σ * h.q.φ := by
+    (∀ τ, HasDerivAt (hhpIIP0 h) 0 τ) ∧
+    (∀ τ, 0 ≤ τ → HasDerivAt (hhpIIQ0 h)
+      (h.ρhat * (1 - hhpIIQ0 h τ) * hhpIIP0 h τ -
+        h.q.γ * h.q.σ * (1 - hhpIIQ0 h τ) * hhpIIQ0 h τ -
+        h.q.β * h.ρhat * hhpIIQ0 h τ * hhpIIP0 h τ) τ) ∧
+    (∀ τ, 0 ≤ τ → hhpIIC0 h τ ≠ 0 → HasDerivAt (hhpIIC0 h)
+      (-h.q.σ * hhpIIItilde0 h τ * hhpIIC0 h τ) τ) ∧
+    (∀ τ, hhpIIC0 h τ ≠ 0 →
+      0 = h.q.γ * h.q.σ * (1 - hhpIIQ0 h τ) * hhpIIQ0 h τ -
+        hhpIIItilde0 h τ * hhpIIC0 h τ) ∧
+    hhpIIP0 h 0 = 1 ∧
+    hhpIIQ0 h 0 = 0 ∧
+    hhpIIC0 h 0 = 1 - h.q.σ * h.q.φ := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro τ
     exact hasDerivAt_const τ (1 : ℝ)
@@ -909,10 +915,10 @@ theorem hhpII_solves_leading_ode (h : HighHPParams) :
     exact hasDerivAt_hhpII_Q0 h hτ
   · intro τ hτ hC0
     refine (hasDerivAt_hhpII_C0 h hτ).congr_deriv ?_
-    simp only [hhpII_Itilde0]
+    simp only [hhpIIItilde0]
     field_simp
   · intro τ hC0
-    simp only [hhpII_Itilde0]
+    simp only [hhpIIItilde0]
     field_simp
     ring
   · rfl
@@ -920,7 +926,7 @@ theorem hhpII_solves_leading_ode (h : HighHPParams) :
       (hhpII_tanh_denom_pos h le_rfl).ne'
     rw [hhpII_Q0_eq h hd]
     simp
-  · simp only [hhpII_C0, mul_zero, Real.cosh_zero, Real.sinh_zero, Real.tanh_zero,
+  · simp only [hhpIIC0, mul_zero, Real.cosh_zero, Real.sinh_zero, Real.tanh_zero,
       add_zero, Real.log_one, zero_div, sub_zero]
     ring
 
@@ -929,9 +935,9 @@ theorem hhpII_solves_leading_ode (h : HighHPParams) :
 /-- Closed-form exponential-approximation switchover time $\tau_{sw}$ in Region II
 (`eq:H-HP-tausw`, line 609). -/
 noncomputable def hhpTauswApprox (h : HighHPParams) : ℝ :=
-  (-hhpII_W1 h * Real.log (1 / 2 + hhpA h / (4 * hhpB h)) +
-    hhpII_W2 h * (hhpA h / (2 * hhpB h + hhpA h)) - 1 + h.q.σ * h.q.φ) *
-    (hhpII_W1 h * hhpB h + hhpII_W3 h)⁻¹
+  (-hhpIIW1 h * Real.log (1 / 2 + hhpA h / (4 * hhpB h)) +
+    hhpIIW2 h * (hhpA h / (2 * hhpB h + hhpA h)) - 1 + h.q.σ * h.q.φ) *
+    (hhpIIW1 h * hhpB h + hhpIIW3 h)⁻¹
 
 /-- Simplified dimensionless switchover time $\tau_{sw}$ after neglecting the bounded
 $O(\sigma/(4(1+\beta)))$ correction (`eq:H-HP-tsw-simplfied1`, line 627). -/
@@ -1005,8 +1011,8 @@ theorem hhpTausw_correction_bound {γ σ ρhat β : ℝ}
 /-- Rewriting of the numerator of `hhpTauswApprox` in terms of $a$ and
 $\sqrt{a^2 - 4\gamma\sigma\hat{\rho}}$ (`sec:H-HP-II`, line 616). -/
 theorem hhpTausw_num_identity (h : HighHPParams) :
-    -hhpII_W1 h * Real.log (1 / 2 + hhpA h / (4 * hhpB h)) +
-      hhpII_W2 h * (hhpA h / (2 * hhpB h + hhpA h)) - 1 + h.q.σ * h.q.φ =
+    -hhpIIW1 h * Real.log (1 / 2 + hhpA h / (4 * hhpB h)) +
+      hhpIIW2 h * (hhpA h / (2 * hhpB h + hhpA h)) - 1 + h.q.σ * h.q.φ =
     ((h.ρhat * (1 + h.q.β) / h.q.γ) *
         Real.log (1 / 2 + hhpA h / (2 * Real.sqrt ((hhpA h) ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat))) -
       2 * h.q.σ * h.ρhat /
@@ -1021,7 +1027,7 @@ theorem hhpTausw_num_identity (h : HighHPParams) :
     have := Real.sqrt_pos.mpr hdisc
     have := hhpA_pos h
     linarith
-  simp only [hhpII_W1, hhpII_W2, hhpB, ha_denom]
+  simp only [hhpIIW1, hhpIIW2, hhpB, ha_denom]
   have h4b : 4 * (Real.sqrt ((hhpA h) ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat) / 2) =
       2 * Real.sqrt ((hhpA h) ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat) := by ring
   have h2b : 2 * (Real.sqrt ((hhpA h) ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat) / 2) =
@@ -1170,6 +1176,134 @@ theorem hhpTausw_num_asymptotic :
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hx0.le, abs_le]
     constructor <;> nlinarith [sq_nonneg x]
   exact ⟨hlog, hsqrt2, hsqrt1⟩
+
+/-- Witness showing that the square-root quotient in `eq:H-HP-tausw-exp` (line 620) has a
+genuine linear $O(x)$ remainder rather than $O(x^2)$ as $x \to 0^+$:
+$\frac{2}{1 + \sqrt{1 - x}} - 1 \notin O(x^2)$. -/
+theorem hhpTausw_sqrt_not_isBigO_sq :
+    ¬ ((fun x : ℝ ↦ 2 / (1 + Real.sqrt (1 - x)) - 1)
+      =O[nhdsWithin 0 (Set.Ioi 0)] (fun x : ℝ ↦ x ^ 2)) := by
+  intro hO
+  rw [isBigO_iff] at hO
+  obtain ⟨C, hC⟩ := hO
+  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hC
+  obtain ⟨r, hr, hbound⟩ := hC
+  set C' : ℝ := max C 1
+  have hC' : 0 < C' := lt_of_lt_of_le zero_lt_one (le_max_right C 1)
+  set x : ℝ := min (r / 2) (min (1 / 4) (1 / (8 * C')))
+  have hx0 : 0 < x :=
+    lt_min (half_pos hr) (lt_min (by norm_num) (one_div_pos.mpr (by linarith)))
+  have hxr : x < r := lt_of_le_of_lt (min_le_left _ _) (half_lt_self hr)
+  have hx14 : x ≤ 1 / 4 := le_trans (min_le_right _ _) (min_le_left _ _)
+  have hxC' : x ≤ 1 / (8 * C') := le_trans (min_le_right _ _) (min_le_right _ _)
+  have hdist : dist x 0 < r := by
+    rw [Real.dist_eq, sub_zero, abs_of_pos hx0]
+    exact hxr
+  have hb := hbound hdist hx0
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg x)] at hb
+  have h1x : 0 < 1 - x := by linarith
+  have hhi := (sqrt_one_sub_bounds hx0.le (by linarith)).2
+  have hs_pos : 0 < Real.sqrt (1 - x) := Real.sqrt_pos.mpr h1x
+  have hden_pos : 0 < 1 + Real.sqrt (1 - x) := by linarith
+  have hq_lo : 1 + x / 4 ≤ 2 / (1 + Real.sqrt (1 - x)) := by
+    rw [le_div_iff₀ hden_pos]
+    nlinarith
+  have hle_abs : x / 4 ≤ C' * x ^ 2 := by
+    have h1 : x / 4 ≤ C * x ^ 2 :=
+      le_trans (by linarith) (le_trans (le_abs_self _) hb)
+    have h2 : C * x ^ 2 ≤ C' * x ^ 2 :=
+      mul_le_mul_of_nonneg_right (le_max_left C 1) (sq_nonneg x)
+    linarith
+  have hC'x : C' * x ≤ 1 / 8 := by
+    calc
+      C' * x ≤ C' * (1 / (8 * C')) := mul_le_mul_of_nonneg_left hxC' hC'.le
+      _ = 1 / 8 := by
+        have hC'0 : C' ≠ 0 := hC'.ne'
+        field_simp
+  have hlt : C' * x ^ 2 < x / 4 := by
+    calc
+      C' * x ^ 2 = (C' * x) * x := by ring
+      _ ≤ (1 / 8) * x := mul_le_mul_of_nonneg_right hC'x hx0.le
+      _ < x / 4 := by linarith
+  linarith
+
+private lemma hhpTauswSimplified_denom_factor_pos (h : HighHPParams) :
+    0 < (1 + h.q.β) * (Real.sqrt ((hhpA h) ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat) - hhpA h) +
+      2 * h.q.γ * h.q.σ := by
+  set S := Real.sqrt ((hhpA h) ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat)
+  have hdisc : 0 < (hhpA h) ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat := (hhpII_discriminant_pos h).2.1
+  have hS_pos : 0 < S := Real.sqrt_pos.mpr hdisc
+  have hS_sq : S ^ 2 = (hhpA h) ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat := Real.sq_sqrt hdisc.le
+  have h1β : 0 < 1 + h.q.β := by linarith [h.q.hβ]
+  have hdiff :
+      ((1 + h.q.β) * S) ^ 2 - ((1 + h.q.β) * hhpA h - 2 * h.q.γ * h.q.σ) ^ 2 =
+        4 * h.q.β * h.q.γ ^ 2 * h.q.σ ^ 2 := by
+    rw [mul_pow, hS_sq]
+    simp only [hhpA]
+    ring
+  have hpos_sq : 0 < ((1 + h.q.β) * S) ^ 2 - ((1 + h.q.β) * hhpA h - 2 * h.q.γ * h.q.σ) ^ 2 := by
+    rw [hdiff]
+    exact mul_pos (mul_pos (mul_pos (by norm_num) h.q.hβ) (sq_pos_of_pos h.q.hγ))
+      (sq_pos_of_pos h.q.hσ)
+  have hprod : 0 < ((1 + h.q.β) * S - ((1 + h.q.β) * hhpA h - 2 * h.q.γ * h.q.σ)) *
+      ((1 + h.q.β) * S + ((1 + h.q.β) * hhpA h - 2 * h.q.γ * h.q.σ)) := by
+    linarith
+  have h1 : 0 < (1 + h.q.β) * S := mul_pos h1β hS_pos
+  by_cases hsign : (1 + h.q.β) * hhpA h - 2 * h.q.γ * h.q.σ ≤ 0
+  · linarith
+  · have hsum_pos : 0 < (1 + h.q.β) * S + ((1 + h.q.β) * hhpA h - 2 * h.q.γ * h.q.σ) := by
+      linarith
+    have hlt : 0 < (1 + h.q.β) * S - ((1 + h.q.β) * hhpA h - 2 * h.q.γ * h.q.σ) :=
+      pos_of_mul_pos_left hprod hsum_pos.le
+    linarith
+
+/-- Strict negativity of the denominator $w_1 b + w_3 < 0$ in `hhpTauswApprox` (`eq:H-HP-tausw`). -/
+theorem hhpII_W1_mul_B_add_W3_neg (h : HighHPParams) :
+    hhpIIW1 h * hhpB h + hhpIIW3 h < 0 := by
+  have hγ : h.q.γ ≠ 0 := h.q.hγ.ne'
+  have hfac := hhpTauswSimplified_denom_factor_pos h
+  have hid : hhpIIW1 h * hhpB h + hhpIIW3 h =
+      -(h.ρhat / (2 * h.q.γ)) * ((1 + h.q.β) *
+        (Real.sqrt ((hhpA h) ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat) - hhpA h) +
+        2 * h.q.γ * h.q.σ) := by
+    simp only [hhpIIW1, hhpIIW3, hhpB, hhpA]
+    field_simp
+    ring
+  rw [hid]
+  have hcoef : 0 < h.ρhat / (2 * h.q.γ) := div_pos h.hρhat (mul_pos two_pos h.q.hγ)
+  nlinarith
+
+/-- Positivity of `hhpTauswSimplified` under $\sigma\phi < 1$. -/
+theorem hhpTauswSimplified_pos (h : HighHPParams) (hσφ : h.q.σ * h.q.φ < 1) :
+    0 < hhpTauswSimplified h := by
+  rw [hhpTauswSimplified]
+  exact div_pos (mul_pos (mul_pos two_pos h.q.hγ) (sub_pos.mpr hσφ))
+    (mul_pos h.hρhat (hhpTauswSimplified_denom_factor_pos h))
+
+/-- Algebraic simplification of `hhpTauswApprox` after neglecting the bounded
+$O(\sigma/(4(1+\beta)))$ numerator correction to $-1 + \sigma\phi$, yielding
+`hhpTauswSimplified` (`eq:H-HP-tausw`, line 609 to `eq:H-HP-tsw-simplfied1`, line 627). -/
+theorem hhpTauswSimplified_eq_approx_simplified (h : HighHPParams) :
+    (-1 + h.q.σ * h.q.φ) * (hhpIIW1 h * hhpB h + hhpIIW3 h)⁻¹ =
+      hhpTauswSimplified h := by
+  have hγ : h.q.γ ≠ 0 := h.q.hγ.ne'
+  have hρhat : h.ρhat ≠ 0 := h.hρhat.ne'
+  have hfac_ne : (1 + h.q.β) *
+      (Real.sqrt ((hhpA h) ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat) - hhpA h) +
+      2 * h.q.γ * h.q.σ ≠ 0 := (hhpTauswSimplified_denom_factor_pos h).ne'
+  have hden_ne : hhpIIW1 h * hhpB h + hhpIIW3 h ≠ 0 :=
+    (hhpII_W1_mul_B_add_W3_neg h).ne
+  simp only [hhpTauswSimplified]
+  have hid : hhpIIW1 h * hhpB h + hhpIIW3 h =
+      -(h.ρhat / (2 * h.q.γ)) * ((1 + h.q.β) *
+        (Real.sqrt ((hhpA h) ^ 2 - 4 * h.q.γ * h.q.σ * h.ρhat) - hhpA h) +
+        2 * h.q.γ * h.q.σ) := by
+    simp only [hhpIIW1, hhpIIW3, hhpB, hhpA]
+    field_simp
+    ring
+  rw [hid]
+  field_simp
+  ring
 
 /-- Exact dimensional correspondence between `hhpTauswSimplified` (`eq:H-HP-tsw-simplfied1`) and
 `hhpDimensionalTswSimplified` (`eq:H-HP-tsw-dim-simplified2`, lines 627–634) under

@@ -39,7 +39,6 @@ infinite traces:
 
 ## Module Structure
 
-- `Papers/arxiv_2409_05498.lean` — Root export module re-exporting all submodules.
 - `Papers/arxiv_2409_05498/Defs.lean` — Compact rational intervals (`RatInterval`), hybrid edges,
   `InitializedSingularGame`, subclass predicates (`IsStopwatchGame`, `IsUpdatableTimedGame`,
   `IsTimedGame`, `EdgeDeterministic`), `Cslib.LTS` transition semantics, infinite runs/traces via
@@ -161,3 +160,12 @@ The reduction is repaired entirely within the paper's compact-interval updatable
   When $\mathsf{flow}(l, x) < 0$, dividing a compact interval $[a, b]$ by $\mathsf{flow}(l, x)$
   reverses endpoints (`RatInterval.scaleInv`), yielding $[b / c, a / c]$. With this set-image
   division, Section 3 holds unconditionally for all rational flows $\mathsf{flow}(l, x) \in \mathbb{Q}$.
+- **Finite edge sets and nonempty compact intervals (`main.tex:190-240`, `730`)**:
+  `InitializedSingularGame.edges_finite` makes explicit the standard assumption that the edge set
+  $\mathsf{E}$ of a finite-location hybrid game is finite (implicitly used when forming the finite
+  set $K$ of constants in Section 4 and $K_U$ in Section 5), and `RatInterval.le` requires
+  compact rational intervals $[a, b]$ to be nonempty ($a \le b$).
+- **Target-location memory in Eq. (15) (`main.tex:756-765`)**:
+  In Eq. (15), $\mathsf{rst}_U(x)$ references $f_l(x)$; as clarified in the accompanying prose
+  (`main.tex:765`), this is the target location's memory $f_{l_2}(x)$ from Eq. (14) (`nextMemFun`),
+  so clocks that are stopped in the target location $l_2$ are reset to their stored constant.

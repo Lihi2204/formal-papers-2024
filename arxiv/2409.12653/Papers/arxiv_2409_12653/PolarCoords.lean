@@ -13,7 +13,6 @@ module
 
 public import Papers.arxiv_2409_12653.Operators
 public import PaperLib.MeasureTheory.Integral.SphericalCoordinates
-import all Papers.arxiv_2409_12653.Operators
 
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -77,7 +76,7 @@ private lemma polarToCart_at_one {d : ℕ} (hd : 2 ≤ d) (r : ℝ) (θ : Fin (d
       ∏ k : Fin (d - 1), if 1 ≤ k.1 then Real.sin (θ k) else 1 := by
   rw [show j = ⟨1, by omega⟩ from Fin.ext hj, polarToCart_one hd]
 
-private lemma polarToCart_smul {d : ℕ} (hd : 2 ≤ d) (r : ℝ) (θ : Fin (d - 1) → ℝ) (j : Fin d) :
+theorem polarToCart_smul {d : ℕ} (hd : 2 ≤ d) (r : ℝ) (θ : Fin (d - 1) → ℝ) (j : Fin d) :
     polarToCart d r θ j = r * polarToCart d 1 θ j := by
   by_cases hj0 : j.1 = 0
   · rw [polarToCart_at_zero hd r θ hj0, polarToCart_at_zero hd 1 θ hj0]; ring
@@ -89,17 +88,17 @@ private lemma polarScale_at_zero {d : ℕ} (hd : 1 ≤ d) (r : ℝ) (θ : Fin (d
     (hk : k.1 = 0) : polarScale d r θ k = 1 := by
   rw [show k = ⟨0, hd⟩ from Fin.ext hk, polarScale_zero]
 
-private lemma polarToCart_zero_eq_scale {d : ℕ} (hd : 2 ≤ d) (r : ℝ) (θ : Fin (d - 1) → ℝ) :
+theorem polarToCart_zero_eq_scale {d : ℕ} (hd : 2 ≤ d) (r : ℝ) (θ : Fin (d - 1) → ℝ) :
     polarToCart d r θ ⟨0, by omega⟩ =
       polarScale d r θ ⟨1, by omega⟩ * Real.cos (θ ⟨0, by omega⟩) := by
   rw [polarToCart_zero hd, polarScale_succ r θ le_rfl]; ring
 
-private lemma polarToCart_one_eq_scale {d : ℕ} (hd : 2 ≤ d) (r : ℝ) (θ : Fin (d - 1) → ℝ) :
+theorem polarToCart_one_eq_scale {d : ℕ} (hd : 2 ≤ d) (r : ℝ) (θ : Fin (d - 1) → ℝ) :
     polarToCart d r θ ⟨1, by omega⟩ =
       polarScale d r θ ⟨1, by omega⟩ * Real.sin (θ ⟨0, by omega⟩) := by
   rw [polarToCart_one hd, polarScale_succ r θ le_rfl]; ring
 
-private lemma polarToCart_pos_eq_scale {d : ℕ} (r : ℝ) (θ : Fin (d - 1) → ℝ) {m : Fin (d - 1)}
+theorem polarToCart_pos_eq_scale {d : ℕ} (r : ℝ) (θ : Fin (d - 1) → ℝ) {m : Fin (d - 1)}
     (hm : 1 ≤ m.1) : polarToCart d r θ ⟨m.1 + 1, by omega⟩ =
       polarScale d r θ ⟨m.1 + 1, by omega⟩ * Real.cos (θ m) := by
   rw [polarToCart_of_two_le r θ (by simp; omega), polarScale_succ r θ (by simp),
@@ -148,7 +147,7 @@ private lemma prod_sin_ge_succ {d k : ℕ} (hk : k < d - 1) (θ : Fin (d - 1) �
       by_cases h2 : k ≤ l.1 <;> simp [h1, h2, show k + 1 ≤ l.1 ↔ k ≤ l.1 by omega]
   simp_rw [hs, prod_mul_distrib, prod_ite_eq']; simp
 
-private lemma polarToCart_prefix_factor {k₁ k₂ : ℕ} (hk1 : 2 ≤ k₁) (hk12 : k₁ ≤ k₂)
+theorem polarToCart_prefix_factor {k₁ k₂ : ℕ} (hk1 : 2 ≤ k₁) (hk12 : k₁ ≤ k₂)
     {θ₁ : Fin (k₁ - 1) → ℝ} {θ₂ : Fin (k₂ - 1) → ℝ}
     (hθ : ∀ i : Fin (k₁ - 1), θ₂ ⟨i.1, by have := i.isLt; omega⟩ = θ₁ i) (j : Fin k₁) :
     polarToCart k₂ 1 θ₂ ⟨j.1, by have := j.isLt; omega⟩ = polarToCart k₁ 1 θ₁ j *
@@ -1285,7 +1284,7 @@ end PolarLaplacian
 
 section SeparationOfVariables
 
-private lemma polarScale_succ_eq_sin_mul {d : ℕ} (r : ℝ) (θ : Fin (d - 1) → ℝ) {m : Fin (d - 1)}
+theorem polarScale_succ_eq_sin_mul {d : ℕ} (r : ℝ) (θ : Fin (d - 1) → ℝ) {m : Fin (d - 1)}
     (hm : 1 ≤ m.1) : polarScale d r θ ⟨m.1, by omega⟩ =
       Real.sin (θ m) * polarScale d r θ ⟨m.1 + 1, by omega⟩ := by
   rw [polarScale_succ r θ hm, polarScale_succ r θ (by simp), prod_sin_ge_succ m.isLt θ]

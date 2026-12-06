@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2410_13089.RandomLoSPhases
-public import Papers.arxiv_2410_13089.RelativeDifference
 
+import Papers.arxiv_2410_13089.RelativeDifference
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.Pairing
 import Mathlib.Tactic.Linarith

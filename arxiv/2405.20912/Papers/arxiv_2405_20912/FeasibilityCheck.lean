@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Andreas Hagn, Rainer Kolisch, Giacomo Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch
 Approach for Optimizing Team Formation and Routing for Airport Baggage Handling Tasks with
-Stochastic Travel Times", arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper
+Stochastic Travel Times", arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,10 +19,10 @@ public import Papers.arxiv_2405_20912.MasterProblems
 # Operational Feasibility Check Model and Disaggregated Feasibility (Appendices C and D)
 
 Formalization of the operational feasibility check network-flow MIP
-(`\label{appendix:feas_check_model}`, `\eqref{feas_check:obj}`–`\eqref{feas_check:integer_depot}`)
+(Appendix C, Eqs. (31)–(38))
 and the greedy construction proving that every feasible DMP solution admits a zero-slack
 feasibility check solution (Algorithm 1 and Theorem 2)
-of Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v1`), together with the converse
+of Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v6`), together with the converse
 constructing a feasible binary DMP solution from a zero-slack AMP feasibility check solution
 without zero-gap tour transfers, all under standard Lean axioms.
 
@@ -48,16 +48,15 @@ without zero-gap tour transfers, all under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`\label{appendix:feas_check_model}`,
-  `\eqref{feas_check:obj}`–`\eqref{feas_check:integer_depot}`, Algorithm 1, Theorem 2,
-  `arXiv:2405.20912v1`).
+- `sections/appendix.tex` (Appendix C, Eqs. (31)–(38), Algorithm 1, Theorem 2,
+  `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -77,17 +76,18 @@ noncomputable def predRoutes (Rbar : Finset (TeamRoute P M)) (r : TeamRoute P M)
 
 /-- Definitional unfolding for `predRoutes`. -/
 theorem predRoutes_def (Rbar : Finset (TeamRoute P M)) (r : TeamRoute P M) :
-    predRoutes Rbar r = Rbar.filter (fun ρ ↦ ρ.returnTime ≤ r.leaveTime) := rfl
+    predRoutes Rbar r = Rbar.filter (fun ρ ↦ ρ.returnTime ≤ r.leaveTime) := by rfl
 
 /-- Membership characterization for `predRoutes`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_predRoutes_iff (Rbar : Finset (TeamRoute P M)) (r ρ : TeamRoute P M) :
     ρ ∈ predRoutes Rbar r ↔ ρ ∈ Rbar ∧ ρ.returnTime ≤ r.leaveTime := by
   simp [predRoutes]
 
 /-- Every predecessor belongs to `Rbar`. -/
 theorem predRoutes_subset (Rbar : Finset (TeamRoute P M)) (r : TeamRoute P M) :
-    predRoutes Rbar r ⊆ Rbar := Finset.filter_subset _ Rbar
+    predRoutes Rbar r ⊆ Rbar := by
+  rw [predRoutes_def Rbar r]; exact Finset.filter_subset _ Rbar
 
 /-- Successor routes $\bar{\mathcal{R}}^r_+ = \{\phi \in \bar{\mathcal{R}} :
 \mathrm{tr}^{r} \le \mathrm{tl}^{\phi}\}$. -/
@@ -97,22 +97,24 @@ noncomputable def succRoutes (Rbar : Finset (TeamRoute P M)) (r : TeamRoute P M)
 
 /-- Definitional unfolding for `succRoutes`. -/
 theorem succRoutes_def (Rbar : Finset (TeamRoute P M)) (r : TeamRoute P M) :
-    succRoutes Rbar r = Rbar.filter (fun φ ↦ r.returnTime ≤ φ.leaveTime) := rfl
+    succRoutes Rbar r = Rbar.filter (fun φ ↦ r.returnTime ≤ φ.leaveTime) := by rfl
 
 /-- Membership characterization for `succRoutes`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_succRoutes_iff (Rbar : Finset (TeamRoute P M)) (r φ : TeamRoute P M) :
     φ ∈ succRoutes Rbar r ↔ φ ∈ Rbar ∧ r.returnTime ≤ φ.leaveTime := by
   simp [succRoutes]
 
 /-- Every successor belongs to `Rbar`. -/
 theorem succRoutes_subset (Rbar : Finset (TeamRoute P M)) (r : TeamRoute P M) :
-    succRoutes Rbar r ⊆ Rbar := Finset.filter_subset _ Rbar
+    succRoutes Rbar r ⊆ Rbar := by
+  rw [succRoutes_def Rbar r]; exact Finset.filter_subset _ Rbar
 
 /-- Predecessor-successor duality on `Rbar`. -/
 theorem mem_succRoutes_iff_mem_predRoutes {Rbar : Finset (TeamRoute P M)}
     {r φ : TeamRoute P M} (hr : r ∈ Rbar) (hφ : φ ∈ Rbar) :
-    φ ∈ succRoutes Rbar r ↔ r ∈ predRoutes Rbar φ := by simp [hr, hφ]
+    φ ∈ succRoutes Rbar r ↔ r ∈ predRoutes Rbar φ := by
+  simp [mem_succRoutes_iff, mem_predRoutes_iff, hr, hφ]
 
 /-- Disaggregated predecessor routes $\bar{\mathcal{R}}^{\mathrm{D}, r}_- =
 \{\rho \in \bar{\mathcal{R}} : \mathrm{tr}^{\rho} \le \mathrm{tl}^{r}\}$. -/
@@ -124,10 +126,10 @@ noncomputable def disaggPredRoutes (Rbar : Finset (DisaggTeamRoute P M))
 theorem disaggPredRoutes_def (Rbar : Finset (DisaggTeamRoute P M))
     (dtr : DisaggTeamRoute P M) :
     disaggPredRoutes Rbar dtr =
-      Rbar.filter (fun ρ ↦ ρ.teamRoute.returnTime ≤ dtr.teamRoute.leaveTime) := rfl
+      Rbar.filter (fun ρ ↦ ρ.teamRoute.returnTime ≤ dtr.teamRoute.leaveTime) := by rfl
 
 /-- Membership characterization for `disaggPredRoutes`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_disaggPredRoutes_iff (Rbar : Finset (DisaggTeamRoute P M))
     (dtr ρ : DisaggTeamRoute P M) :
     ρ ∈ disaggPredRoutes Rbar dtr ↔
@@ -137,7 +139,8 @@ theorem mem_disaggPredRoutes_iff (Rbar : Finset (DisaggTeamRoute P M))
 /-- Every disaggregated predecessor belongs to `Rbar`. -/
 theorem disaggPredRoutes_subset (Rbar : Finset (DisaggTeamRoute P M))
     (dtr : DisaggTeamRoute P M) :
-    disaggPredRoutes Rbar dtr ⊆ Rbar := Finset.filter_subset _ Rbar
+    disaggPredRoutes Rbar dtr ⊆ Rbar := by
+  rw [disaggPredRoutes_def Rbar dtr]; exact Finset.filter_subset _ Rbar
 
 /-- Every disaggregated predecessor leaves strictly earlier than `dtr`. -/
 theorem leaveTime_lt_of_mem_disaggPredRoutes {Rbar : Finset (DisaggTeamRoute P M)}
@@ -156,10 +159,10 @@ noncomputable def disaggSuccRoutes (Rbar : Finset (DisaggTeamRoute P M))
 theorem disaggSuccRoutes_def (Rbar : Finset (DisaggTeamRoute P M))
     (dtr : DisaggTeamRoute P M) :
     disaggSuccRoutes Rbar dtr =
-      Rbar.filter (fun φ ↦ dtr.teamRoute.returnTime ≤ φ.teamRoute.leaveTime) := rfl
+      Rbar.filter (fun φ ↦ dtr.teamRoute.returnTime ≤ φ.teamRoute.leaveTime) := by rfl
 
 /-- Membership characterization for `disaggSuccRoutes`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_disaggSuccRoutes_iff (Rbar : Finset (DisaggTeamRoute P M))
     (dtr φ : DisaggTeamRoute P M) :
     φ ∈ disaggSuccRoutes Rbar dtr ↔
@@ -169,13 +172,15 @@ theorem mem_disaggSuccRoutes_iff (Rbar : Finset (DisaggTeamRoute P M))
 /-- Every disaggregated successor belongs to `Rbar`. -/
 theorem disaggSuccRoutes_subset (Rbar : Finset (DisaggTeamRoute P M))
     (dtr : DisaggTeamRoute P M) :
-    disaggSuccRoutes Rbar dtr ⊆ Rbar := Finset.filter_subset _ Rbar
+    disaggSuccRoutes Rbar dtr ⊆ Rbar := by
+  rw [disaggSuccRoutes_def Rbar dtr]; exact Finset.filter_subset _ Rbar
 
 /-- Disaggregated predecessor-successor duality on `Rbar`. -/
 theorem mem_disaggSuccRoutes_iff_mem_disaggPredRoutes
     {Rbar : Finset (DisaggTeamRoute P M)} {dtr φ : DisaggTeamRoute P M}
     (hdtr : dtr ∈ Rbar) (hφ : φ ∈ Rbar) :
-    φ ∈ disaggSuccRoutes Rbar dtr ↔ dtr ∈ disaggPredRoutes Rbar φ := by simp [hdtr, hφ]
+    φ ∈ disaggSuccRoutes Rbar dtr ↔ dtr ∈ disaggPredRoutes Rbar φ := by
+  simp [mem_disaggSuccRoutes_iff, mem_disaggPredRoutes_iff, hdtr, hφ]
 
 end PredSuccRoutes
 
@@ -186,7 +191,7 @@ section AMPAndDMPFeasibilityCheck
 variable (P : TaskRoutingProblem) (M : StochasticTravelModel P)
 
 /-- Decision variable vector for the Appendix C feasibility check MIP on aggregated team routes
-(`\eqref{feas_check:obj}`–`\eqref{feas_check:integer_depot}`). -/
+(Appendix C, Eqs. (31)–(38)). -/
 @[ext]
 structure AMPFeasCheckSol where
   /-- Inter-tour regrouping flow $x_k^{r,\phi} \in \mathbb{N}$ of skill level $k$. -/
@@ -210,7 +215,7 @@ noncomputable def AMPFeasCheckSol.inflow {P : TaskRoutingProblem} {M : Stochasti
 theorem AMPFeasCheckSol.inflow_def {P : TaskRoutingProblem} {M : StochasticTravelModel P}
     (sol : AMPFeasCheckSol P M) (Rbar : Finset (TeamRoute P M))
     (r : TeamRoute P M) (k : Fin P.numSkills) :
-    sol.inflow Rbar r k = sol.depotOut k r + ∑ ρ ∈ predRoutes Rbar r, sol.tourFlow k ρ r := rfl
+    sol.inflow Rbar r k = sol.depotOut k r + ∑ ρ ∈ predRoutes Rbar r, sol.tourFlow k ρ r := by rfl
 
 /-- Total worker outflow leaving team route `r` at skill level `k`. -/
 noncomputable def AMPFeasCheckSol.outflow {P : TaskRoutingProblem} {M : StochasticTravelModel P}
@@ -222,18 +227,17 @@ noncomputable def AMPFeasCheckSol.outflow {P : TaskRoutingProblem} {M : Stochast
 theorem AMPFeasCheckSol.outflow_def {P : TaskRoutingProblem} {M : StochasticTravelModel P}
     (sol : AMPFeasCheckSol P M) (Rbar : Finset (TeamRoute P M))
     (r : TeamRoute P M) (k : Fin P.numSkills) :
-    sol.outflow Rbar r k = sol.depotIn k r + ∑ φ ∈ succRoutes Rbar r, sol.tourFlow k r φ := rfl
+    sol.outflow Rbar r k = sol.depotIn k r + ∑ φ ∈ succRoutes Rbar r, sol.tourFlow k r φ := by rfl
 
-/-- Feasibility check objective `\eqref{feas_check:obj}` on `Rbar : Finset (TeamRoute P M)`. -/
+/-- Feasibility check objective (Appendix C, Eq. (31)) on `Rbar : Finset (TeamRoute P M)`. -/
 def ampFeasCheckObj (Rbar : Finset (TeamRoute P M)) (sol : AMPFeasCheckSol P M) : ℕ :=
   ∑ r ∈ Rbar, ∑ k : Fin P.numSkills, sol.slack k r
 
 /-- Definitional unfolding for `ampFeasCheckObj`. -/
 theorem ampFeasCheckObj_def (Rbar : Finset (TeamRoute P M)) (sol : AMPFeasCheckSol P M) :
-    ampFeasCheckObj P M Rbar sol = ∑ r ∈ Rbar, ∑ k : Fin P.numSkills, sol.slack k r := rfl
+    ampFeasCheckObj P M Rbar sol = ∑ r ∈ Rbar, ∑ k : Fin P.numSkills, sol.slack k r := by rfl
 
 /-- Characterization of zero objective for `ampFeasCheckObj`. -/
-@[simp]
 theorem ampFeasCheckObj_eq_zero_iff (Rbar : Finset (TeamRoute P M))
     (sol : AMPFeasCheckSol P M) :
     ampFeasCheckObj P M Rbar sol = 0 ↔ ∀ r ∈ Rbar, ∀ k : Fin P.numSkills, sol.slack k r = 0 := by
@@ -242,7 +246,7 @@ theorem ampFeasCheckObj_eq_zero_iff (Rbar : Finset (TeamRoute P M))
     fun h r hr ↦ Finset.sum_eq_zero fun k _ ↦ h r hr k⟩
 
 /-- Feasibility of `sol` for the Appendix C feasibility check MIP
-(`\eqref{feas_check:worker_requirements}`–`\eqref{feas_check:integer_depot}`). -/
+(Appendix C, Eqs. (32)–(38)). -/
 def IsFeasibleAMPFeasCheck (Rbar : Finset (TeamRoute P M))
     (sol : AMPFeasCheckSol P M) : Prop :=
   (∀ r ∈ Rbar, ∀ k : Fin P.numSkills, P.req r.profile k ≤
@@ -261,10 +265,9 @@ theorem isFeasibleAMPFeasCheck_def (Rbar : Finset (TeamRoute P M))
           sol.inflow Rbar r κ) + sol.slack k r) ∧
       (∀ r ∈ Rbar, ∀ k : Fin P.numSkills, sol.inflow Rbar r k = sol.outflow Rbar r k) ∧
       (∀ k : Fin P.numSkills, sol.depotStay k + ∑ r ∈ Rbar, sol.depotOut k r = P.supply k) ∧
-      (∀ k : Fin P.numSkills, sol.depotStay k + ∑ r ∈ Rbar, sol.depotIn k r = P.supply k)) :=
-  rfl
+      (∀ k : Fin P.numSkills, sol.depotStay k + ∑ r ∈ Rbar, sol.depotIn k r = P.supply k)) := by rfl
 
-/-- Equivalence between cumulative inflow and split `\eqref{feas_check:worker_requirements}`. -/
+/-- Equivalence between cumulative inflow and split Eq. (32) (Appendix C). -/
 theorem ampFeasCheck_workerReq_eq (Rbar : Finset (TeamRoute P M))
     (sol : AMPFeasCheckSol P M) (r : TeamRoute P M) (k : Fin P.numSkills) :
     (∑ ρ ∈ predRoutes Rbar r,
@@ -274,7 +277,7 @@ theorem ampFeasCheck_workerReq_eq (Rbar : Finset (TeamRoute P M))
       (∑ κ ∈ Finset.univ.filter (fun κ : Fin P.numSkills ↦ k ≤ κ),
         sol.inflow Rbar r κ) + sol.slack k r := by
   rw [Finset.sum_comm]
-  simp_rw [AMPFeasCheckSol.inflow_def, Finset.sum_add_distrib]
+  simp_rw [AMPFeasCheckSol.inflow_def (sol := sol) (r := r), Finset.sum_add_distrib]
   omega
 
 /-- Decision variable vector for the Appendix C feasibility check MIP on disaggregated team routes
@@ -303,7 +306,7 @@ theorem DMPFeasCheckSol.inflow_def {P : TaskRoutingProblem} {M : StochasticTrave
     (sol : DMPFeasCheckSol P M) (Rbar : Finset (DisaggTeamRoute P M))
     (dtr : DisaggTeamRoute P M) (k : Fin P.numSkills) :
     sol.inflow Rbar dtr k =
-      sol.depotOut k dtr + ∑ ρ ∈ disaggPredRoutes Rbar dtr, sol.tourFlow k ρ dtr := rfl
+      sol.depotOut k dtr + ∑ ρ ∈ disaggPredRoutes Rbar dtr, sol.tourFlow k ρ dtr := by rfl
 
 /-- Total worker outflow leaving disaggregated team route `dtr` at skill level `k`. -/
 noncomputable def DMPFeasCheckSol.outflow {P : TaskRoutingProblem} {M : StochasticTravelModel P}
@@ -316,19 +319,18 @@ theorem DMPFeasCheckSol.outflow_def {P : TaskRoutingProblem} {M : StochasticTrav
     (sol : DMPFeasCheckSol P M) (Rbar : Finset (DisaggTeamRoute P M))
     (dtr : DisaggTeamRoute P M) (k : Fin P.numSkills) :
     sol.outflow Rbar dtr k =
-      sol.depotIn k dtr + ∑ φ ∈ disaggSuccRoutes Rbar dtr, sol.tourFlow k dtr φ := rfl
+      sol.depotIn k dtr + ∑ φ ∈ disaggSuccRoutes Rbar dtr, sol.tourFlow k dtr φ := by rfl
 
-/-- Disaggregated feasibility check objective `\eqref{feas_check:obj}`. -/
+/-- Disaggregated feasibility check objective (Appendix C, Eq. (31)). -/
 def dmpFeasCheckObj (Rbar : Finset (DisaggTeamRoute P M)) (sol : DMPFeasCheckSol P M) : ℕ :=
   ∑ dtr ∈ Rbar, ∑ k : Fin P.numSkills, sol.slack k dtr
 
 /-- Definitional unfolding for `dmpFeasCheckObj`. -/
 theorem dmpFeasCheckObj_def (Rbar : Finset (DisaggTeamRoute P M))
     (sol : DMPFeasCheckSol P M) :
-    dmpFeasCheckObj P M Rbar sol = ∑ dtr ∈ Rbar, ∑ k : Fin P.numSkills, sol.slack k dtr := rfl
+    dmpFeasCheckObj P M Rbar sol = ∑ dtr ∈ Rbar, ∑ k : Fin P.numSkills, sol.slack k dtr := by rfl
 
 /-- Characterization of zero objective for `dmpFeasCheckObj`. -/
-@[simp]
 theorem dmpFeasCheckObj_eq_zero_iff (Rbar : Finset (DisaggTeamRoute P M))
     (sol : DMPFeasCheckSol P M) :
     dmpFeasCheckObj P M Rbar sol = 0 ↔
@@ -357,7 +359,7 @@ theorem isFeasibleDMPFeasCheck_def (Rbar : Finset (DisaggTeamRoute P M))
       (∀ dtr ∈ Rbar, ∀ k : Fin P.numSkills, sol.inflow Rbar dtr k = sol.outflow Rbar dtr k) ∧
       (∀ k : Fin P.numSkills, sol.depotStay k + ∑ dtr ∈ Rbar, sol.depotOut k dtr = P.supply k) ∧
       (∀ k : Fin P.numSkills, sol.depotStay k + ∑ dtr ∈ Rbar, sol.depotIn k dtr = P.supply k)) :=
-  rfl
+  by rfl
 
 /-- Exact-skill strengthening requiring
 `dtr.skillComp k ≤ sol.inflow Rbar dtr k + sol.slack k dtr` at every skill level `k`. -/
@@ -378,7 +380,7 @@ theorem isExactSkillDMPFeasCheck_def (Rbar : Finset (DisaggTeamRoute P M))
       (∀ dtr ∈ Rbar, ∀ k : Fin P.numSkills, sol.inflow Rbar dtr k = sol.outflow Rbar dtr k) ∧
       (∀ k : Fin P.numSkills, sol.depotStay k + ∑ dtr ∈ Rbar, sol.depotOut k dtr = P.supply k) ∧
       (∀ k : Fin P.numSkills, sol.depotStay k + ∑ dtr ∈ Rbar, sol.depotIn k dtr = P.supply k)) :=
-  rfl
+  by rfl
 
 /-- Zero-slack exact-skill feasibility check solutions satisfy `IsFeasibleDMPFeasCheck` via
 `dtr.isAssignable.2`. -/
@@ -401,7 +403,8 @@ theorem disagg_sum_tourInflow_eq_sum_tourOutflow (Rbar : Finset (DisaggTeamRoute
     (∑ dtr ∈ Rbar, ∑ ρ ∈ disaggPredRoutes Rbar dtr, sol.tourFlow k ρ dtr) =
       ∑ dtr ∈ Rbar, ∑ φ ∈ disaggSuccRoutes Rbar dtr, sol.tourFlow k dtr φ := by
   simp_rw [disaggPredRoutes_def, disaggSuccRoutes_def, Finset.sum_filter]
-  rw [Finset.sum_comm]
+  exact Finset.sum_comm (f := fun dtr ρ ↦
+    if ρ.teamRoute.returnTime ≤ dtr.teamRoute.leaveTime then sol.tourFlow k ρ dtr else 0)
 
 end AMPAndDMPFeasibilityCheck
 
@@ -513,13 +516,13 @@ noncomputable def constructDMPFeasCheckSol (P : TaskRoutingProblem) (M : Stochas
 @[simp]
 theorem constructDMPFeasCheckSol_slack (P : TaskRoutingProblem) (M : StochasticTravelModel P)
     (Rbar : Finset (DisaggTeamRoute P M)) (k : Fin P.numSkills) (dtr : DisaggTeamRoute P M) :
-    (constructDMPFeasCheckSol P M Rbar).slack k dtr = 0 := rfl
+    (constructDMPFeasCheckSol P M Rbar).slack k dtr = 0 := by rfl
 
 /-- `constructDMPFeasCheckSol` always achieves feasibility check objective value `0`. -/
 theorem constructDMPFeasCheckSol_obj_eq_zero (P : TaskRoutingProblem)
     (M : StochasticTravelModel P) (Rbar : Finset (DisaggTeamRoute P M)) :
     dmpFeasCheckObj P M Rbar (constructDMPFeasCheckSol P M Rbar) = 0 := by
-  simp [dmpFeasCheckObj_eq_zero_iff]
+  simp [dmpFeasCheckObj_eq_zero_iff P M Rbar]
 
 section ProofHelpers
 
@@ -1038,7 +1041,7 @@ def trimSkillComp {K : ℕ} [NeZero K] (req u : Fin K → ℕ) : Fin K → ℕ :
 /-- Definitional unfolding for `trimSkillComp`. -/
 theorem trimSkillComp_def {K : ℕ} [NeZero K] (req u : Fin K → ℕ) (k : Fin K) :
     trimSkillComp req u k =
-      min (u k) (req 0 - ∑ j ∈ Finset.univ.filter (fun j : Fin K ↦ k < j), u j) := rfl
+      min (u k) (req 0 - ∑ j ∈ Finset.univ.filter (fun j : Fin K ↦ k < j), u j) := by rfl
 
 /-- Trimming never increases the worker count at any skill level. -/
 theorem trimSkillComp_le {K : ℕ} [NeZero K] (req u : Fin K → ℕ) (k : Fin K) :

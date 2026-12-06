@@ -10,8 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_11890.CorrelationEstimates
-public import Papers.arxiv_2411_11890.MomentEstimates
+public import Papers.arxiv_2411_11890.Defs
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+
+import Papers.arxiv_2411_11890.CorrelationEstimates
+import Papers.arxiv_2411_11890.MomentEstimates
 
 /-!
 # Asymptotic Correlation Formulae for Cohen–Ramanujan Expansions (`arXiv:2411.11890`)
@@ -29,7 +32,7 @@ This module proves the main asymptotic correlation theorems of Chandran–Namboo
   `tendsto_inv_mul_sum_mul_shift`, and `isEquivalent_sum_mul_shift`, establishing
   $\sum_{n \le N} f(n) g(n + h) \sim N \sum_{r=1}^\infty \widehat{f}(r) \widehat{g}(r) c_r^s(h)$.
 
-The divisor-sum application (Corollary 3.1) is formalized in
+The divisor-sum application (Corollary 3.4) is formalized in
 `Papers.arxiv_2411_11890.Corollaries`.
 -/
 
@@ -54,7 +57,7 @@ private lemma powDivisorCount_pow_pos {s r : ℕ} (hs : 1 ≤ s) (hr : 1 ≤ r) 
     0 < ArithmeticFunction.powDivisorCount s (r ^ s) :=
   ArithmeticFunction.powDivisorCount_pos hs (Nat.one_le_pow s r hr)
 
-/-- **Theorem 1.1 (`\label{theo1}`, absolute convergence of the limit series)**: if
+/-- **Theorem 1.1 (absolute convergence of the limit series)**: if
 $\sum_{r,k} |\widehat{f}(r) \widehat{g}(k)| (r^s, k^s)_s \tau_s(r^s) \tau_s(k^s) < \infty$, then
 $\sum_{r=1}^\infty \widehat{f}(r) \widehat{g}(r) \Phi_s(r^s)$ converges absolutely. -/
 theorem summable_mul_kleeTotient_of_summable_genGcd {s : ℕ} (hs : 1 ≤ s) {fHat gHat : ℕ → ℂ}
@@ -107,7 +110,7 @@ private lemma sum_Icc_mul_shift_eq_tsum {s : ℕ} {f g fHat gHat : ℕ → ℂ}
         ‖(fHat p.1 * Complex.cohenRamanujanSum s p.1 (n : ℤ)) *
           (gHat p.2 * Complex.cohenRamanujanSum s p.2 ((n + h : ℕ) : ℤ))‖) := by
       simpa only [norm_mul] using
-        (hf n hn1).1.mul_of_nonneg (hg (n + h) (by omega)).1
+        (hf.summable_norm hn1).mul_of_nonneg (hg.summable_norm (by omega))
           (fun _ ↦ norm_nonneg _) (fun _ ↦ norm_nonneg _)
     exact hnorm.of_norm
   have hrewrite :
@@ -118,15 +121,15 @@ private lemma sum_Icc_mul_shift_eq_tsum {s : ℕ} {f g fHat gHat : ℕ → ℂ}
               (gHat p.2 * Complex.cohenRamanujanSum s p.2 ((n + h : ℕ) : ℤ)) := by
     refine Finset.sum_congr rfl fun n hn ↦ ?_
     have hn1 : 1 ≤ n := (Finset.mem_Icc.mp hn).1
-    rw [← (hf n hn1).2, ← (hg (n + h) (by omega)).2,
-      tsum_mul_tsum_of_summable_norm (hf n hn1).1 (hg (n + h) (by omega)).1]
+    rw [← hf.tsum_eq hn1, ← hg.tsum_eq (by omega),
+      tsum_mul_tsum_of_summable_norm (hf.summable_norm hn1) (hg.summable_norm (by omega))]
   rw [hrewrite, ← Summable.tsum_finsetSum hsummable_n]
   refine tsum_congr fun p ↦ ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   ring
 
-/-- **Theorem 1.1 (`\label{theo1}`, mean-value convergence)**: for $s \ge 1$ and arithmetical
+/-- **Theorem 1.1 (mean-value convergence)**: for $s \ge 1$ and arithmetical
 functions $f, g$ admitting absolutely convergent Cohen–Ramanujan expansions with
 $\sum_{r,k} |\widehat{f}(r) \widehat{g}(k)| (r^s, k^s)_s \tau_s(r^s) \tau_s(k^s) < \infty$,
 $\lim_{N \to \infty} \frac{1}{N} \sum_{n=1}^N f(n) g(n) =
@@ -429,7 +432,7 @@ private lemma isEquivalent_of_tendsto_inv_mul {a : ℕ → ℂ} {limVal : ℂ}
   rw [div_eq_inv_mul, div_eq_inv_mul, mul_inv, ← mul_assoc]
   ring
 
-/-- **Theorem 1.1 (`\label{theo1}`, asymptotic equivalence)**: when the limit constant
+/-- **Theorem 1.1 (asymptotic equivalence)**: when the limit constant
 $L = \sum_{r=1}^\infty \widehat{f}(r) \widehat{g}(r) \Phi_s(r^s)$ is nonzero,
 $\sum_{n=1}^N f(n) g(n) \sim N L$ as $N \to \infty$. -/
 theorem isEquivalent_sum_mul_self {s : ℕ} (hs : 1 ≤ s) {f g fHat gHat : ℕ → ℂ}
@@ -446,9 +449,9 @@ theorem isEquivalent_sum_mul_self {s : ℕ} (hs : 1 ≤ s) {f g fHat gHat : ℕ 
         fHat r * gHat r * (ArithmeticFunction.kleeTotient s (r ^ s) : ℂ)) :=
   isEquivalent_of_tendsto_inv_mul (tendsto_inv_mul_sum_mul_self hs hf hg hsum) hL
 
-/-- Counterexample showing that the literal printed double sum in Theorem 1.1 (`\label{theo1}`,
-with $|\widehat{f}(k) \widehat{g}(k)|$ instead of $|\widehat{f}(r) \widehat{g}(k)|$) diverges
-for the constant functions $f(n) = g(n) = 1$ ($\widehat{f}(1) = \widehat{g}(1) = 1$,
+/-- Counterexample showing that the literal printed double sum in Theorem 1.1 (with
+$|\widehat{f}(k) \widehat{g}(k)|$ instead of $|\widehat{f}(r) \widehat{g}(k)|$) diverges for the
+constant functions $f(n) = g(n) = 1$ ($\widehat{f}(1) = \widehat{g}(1) = 1$,
 $\widehat{f}(r) = \widehat{g}(r) = 0$ for $r \ge 2$). -/
 theorem not_summable_literal_theo1_hyp_const_one :
     ¬Summable (fun p : ℕ+ × ℕ+ ↦
@@ -491,13 +494,43 @@ theorem not_summable_literal_theo1_hyp_const_one :
     exact (hinf.mono hsub) hev
   exact hnot hge1
 
+/-- Witness confirming that the constant functions $f(n) = g(n) = 1$ ($\widehat{f}(1) =
+\widehat{g}(1) = 1$, $\widehat{f}(r) = \widehat{g}(r) = 0$ for $r \ge 2$) satisfy all hypotheses of
+the repaired Theorem 1.1 (`tendsto_inv_mul_sum_mul_self` and `isEquivalent_sum_mul_self`),
+whereas `not_summable_literal_theo1_hyp_const_one` shows they fail the literal printed condition. -/
+theorem const_one_theo1_repaired_hyp_holds :
+    let fHat : ℕ → ℂ := fun q ↦ if q = 1 then 1 else 0
+    HasAbsConvCohenRamanujanExpansion 1 (fun _ ↦ 1) fHat ∧
+      Summable (fun p : ℕ+ × ℕ+ ↦
+        ‖fHat p.1 * fHat p.2‖ * (Nat.genGcd 1 (p.1 ^ 1) (p.2 ^ 1) : ℝ) *
+          (ArithmeticFunction.powDivisorCount 1 (p.1 ^ 1) : ℝ) *
+          (ArithmeticFunction.powDivisorCount 1 (p.2 ^ 1) : ℝ)) := by
+  intro fHat
+  let r₁ : ℕ+ := ⟨1, by decide⟩
+  have hsupp₁ : ∀ q : ℕ+, q ≠ r₁ → (q : ℕ) ≠ 1 := fun q hq heq ↦ hq (Subtype.ext heq)
+  refine ⟨?_, ?_⟩
+  · rw [hasAbsConvCohenRamanujanExpansion_def]
+    intro n _
+    refine ⟨summable_of_ne_finset_zero (s := {r₁}) fun q hq ↦ ?_, ?_⟩
+    · simp only [Finset.mem_singleton] at hq
+      simp [fHat, hsupp₁ q hq]
+    · rw [tsum_eq_single r₁ fun q hq ↦ by simp [fHat, hsupp₁ q hq]]
+      simp [fHat, r₁, Complex.cohenRamanujanSum_one_middle le_rfl]
+  · refine summable_of_ne_finset_zero (s := {(r₁, r₁)}) fun p hp ↦ ?_
+    simp only [Finset.mem_singleton] at hp
+    rcases eq_or_ne (p.1 : ℕ) 1 with h1 | h1
+    · rcases eq_or_ne (p.2 : ℕ) 1 with h2 | h2
+      · exact (hp (Prod.ext (Subtype.ext h1) (Subtype.ext h2))).elim
+      · simp [fHat, h2]
+    · simp [fHat, h1]
+
 end Theorem11
 
 /-! ### Theorem 1.2: Shifted Correlation Asymptotic -/
 
 section Theorem12
 
-/-- **Theorem 1.2 (`\label{con-sum}`, absolute convergence of the limit series)**: if
+/-- **Theorem 1.2 (absolute convergence of the limit series)**: if
 $\sum_{r,k} |\widehat{f}(r)| |\widehat{g}(k)| (r^s k^s)^{1/2} \tau_s(r^s) \tau_s(k^s) < \infty$,
 then $\sum_{r=1}^\infty \widehat{f}(r) \widehat{g}(r) c_r^s(h)$ converges absolutely for every
 $h \in \mathbb{Z}$. -/
@@ -540,7 +573,7 @@ theorem summable_mul_cohenRamanujanSum_of_summable_rpow {s : ℕ} (hs : 1 ≤ s)
           (ArithmeticFunction.powDivisorCount s (r ^ s) : ℝ) := by
         gcongr
 
-/-- **Theorem 1.2 (`\label{con-sum}`, mean-value convergence)**: for $s \ge 1$, $h \in \mathbb{N}$,
+/-- **Theorem 1.2 (mean-value convergence)**: for $s \ge 1$, $h \in \mathbb{N}$,
 and arithmetical functions $f, g$ admitting absolutely convergent Cohen–Ramanujan expansions with
 $\sum_{r,k} |\widehat{f}(r)| |\widehat{g}(k)| (r^s k^s)^{1/2} \tau_s(r^s) \tau_s(k^s) < \infty$,
 $\lim_{N \to \infty} \frac{1}{N} \sum_{n=1}^N f(n) g(n + h) =
@@ -861,7 +894,7 @@ theorem tendsto_inv_mul_sum_mul_shift {s : ℕ} (hs : 1 ≤ s) {f g fHat gHat : 
     _ < ε / 3 + ε / 3 + ε / 3 := add_lt_add (add_lt_add h1 htail1_lt) htail2_lt
     _ = ε := by ring
 
-/-- **Theorem 1.2 (`\label{con-sum}`, asymptotic equivalence)**: when the limit constant
+/-- **Theorem 1.2 (asymptotic equivalence)**: when the limit constant
 $L = \sum_{r=1}^\infty \widehat{f}(r) \widehat{g}(r) c_r^s(h)$ is nonzero,
 $\sum_{n=1}^N f(n) g(n + h) \sim N L$ as $N \to \infty$. -/
 theorem isEquivalent_sum_mul_shift {s : ℕ} (hs : 1 ≤ s) {f g fHat gHat : ℕ → ℂ}

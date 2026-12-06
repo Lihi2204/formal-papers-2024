@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleksandr Maslyuchenko, Ziemowit Wójcicki,
    "Takagi-van der Waerden functions in metric spaces and its Lipschitz derivatives",
-   arXiv:2406.05684, https://arxiv.org/abs/2406.05684. Original paper copyright (c) 2024 the
+   arXiv:2406.05684v2, https://arxiv.org/abs/2406.05684v2. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Topology.Semicontinuity.Basic
 /-!
 # Borel Classification of Lipschitz Derivatives and Hahn Pairs
 
-Formalization of Section 3 of Maslyuchenko and Wójcicki (`arXiv:2406.05684`) under standard Lean
+Formalization of Section 3 of Maslyuchenko and Wójcicki (`arXiv:2406.05684v2`) under standard Lean
 axioms, establishing the Borel pointclass placement of $F_\sigma$-semicontinuous functions,
 countable suprema and infima of semicontinuous functions, the semicontinuity and Hahn-pair
 properties of Lipschitz derivatives, and the exact descriptive complexity of the finite and
@@ -161,21 +161,25 @@ theorem upperSemicontinuous_iff_isOpen_preimage_Iio {f : X → EReal} :
 
 /-- An extended-real-valued function `f : X → EReal` is `$F_\sigma$-lower semicontinuous` if
 `f ⁻¹' Set.Ioi γ` belongs to $\boldsymbol{\Sigma}^0_2$ ($F_\sigma$) for every `γ : EReal`. -/
+@[nolint defsWithUnderscore]
 def IsFSigmaLowerSemicontinuous (f : X → EReal) : Prop :=
   ∀ γ : EReal, Descriptive.IsBoldfaceSigma0 2 (f ⁻¹' Set.Ioi γ)
 
 /-- An extended-real-valued function `f : X → EReal` is `$F_\sigma$-upper semicontinuous` if
 `f ⁻¹' Set.Iio γ` belongs to $\boldsymbol{\Sigma}^0_2$ ($F_\sigma$) for every `γ : EReal`. -/
+@[nolint defsWithUnderscore]
 def IsFSigmaUpperSemicontinuous (f : X → EReal) : Prop :=
   ∀ γ : EReal, Descriptive.IsBoldfaceSigma0 2 (f ⁻¹' Set.Iio γ)
 
 /-- A pair `(f, g)` of functions `X → EReal` is a `pair of Hahn` if `f ≤ g`, `f` is upper
 semicontinuous, and `g` is lower semicontinuous. -/
+@[nolint defsWithUnderscore]
 def IsHahnPair (f g : X → EReal) : Prop :=
   (∀ x : X, f x ≤ g x) ∧ UpperSemicontinuous f ∧ LowerSemicontinuous g
 
 /-- A pair `(f, g)` of functions `X → EReal` is an `$F_\sigma$-pair of Hahn` if `f ≤ g`, `f` is
 `$F_\sigma$-lower semicontinuous`, and `g` is `$F_\sigma$-upper semicontinuous`. -/
+@[nolint defsWithUnderscore]
 def IsFSigmaHahnPair (f g : X → EReal) : Prop :=
   (∀ x : X, f x ≤ g x) ∧ IsFSigmaLowerSemicontinuous f ∧ IsFSigmaUpperSemicontinuous g
 
@@ -233,21 +237,25 @@ theorem isFSigmaHahnPair_def (f g : X → EReal) :
 
 /-- A function `f : X → ℝ≥0∞` is `$F_\sigma$-lower semicontinuous` if `ENNReal.toEReal ∘ f` is
 `$F_\sigma$-lower semicontinuous`. -/
+@[nolint defsWithUnderscore]
 def IsFSigmaLowerSemicontinuousENNReal (f : X → ℝ≥0∞) : Prop :=
   IsFSigmaLowerSemicontinuous (ENNReal.toEReal ∘ f)
 
 /-- A function `f : X → ℝ≥0∞` is `$F_\sigma$-upper semicontinuous` if `ENNReal.toEReal ∘ f` is
 `$F_\sigma$-upper semicontinuous`. -/
+@[nolint defsWithUnderscore]
 def IsFSigmaUpperSemicontinuousENNReal (f : X → ℝ≥0∞) : Prop :=
   IsFSigmaUpperSemicontinuous (ENNReal.toEReal ∘ f)
 
 /-- A pair `(f, g)` of functions `X → ℝ≥0∞` is a `pair of Hahn` if
 `(ENNReal.toEReal ∘ f, ENNReal.toEReal ∘ g)` is a pair of Hahn. -/
+@[nolint defsWithUnderscore]
 def IsHahnPairENNReal (f g : X → ℝ≥0∞) : Prop :=
   IsHahnPair (ENNReal.toEReal ∘ f) (ENNReal.toEReal ∘ g)
 
 /-- A pair `(f, g)` of functions `X → ℝ≥0∞` is an `$F_\sigma$-pair of Hahn` if
 `(ENNReal.toEReal ∘ f, ENNReal.toEReal ∘ g)` is an `$F_\sigma$-pair of Hahn`. -/
+@[nolint defsWithUnderscore]
 def IsFSigmaHahnPairENNReal (f g : X → ℝ≥0∞) : Prop :=
   IsFSigmaHahnPair (ENNReal.toEReal ∘ f) (ENNReal.toEReal ∘ g)
 

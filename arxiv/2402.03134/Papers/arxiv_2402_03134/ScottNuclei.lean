@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2402_03134.PosetalAdjoint
-public import Mathlib.Order.Nucleus
+public import PaperLib.Order.CompleteLattice.Idiom.Nucleus
 
 import Mathlib.Logic.Small.List
 
@@ -24,22 +24,24 @@ discussion of prenuclei in Section 3) of Igor Arrieta, Martín Hötzel Escardó,
 *The Patch Topology in Univalent Foundations*
 (`patch-locale-full.tex`, `arXiv:2402.03134`).
 
-We build directly on Mathlib's `Nucleus L` (a bundled `InfHom L L` with `le_apply'` and
-`idempotent'`) and introduce `Prenucleus L` (inflationary `InfHom L L`) and `ScottNucleus.{v, w} L`
-(`Nucleus L` satisfying `IsSmallScottContinuous`). We construct the `SemilatticeInf` and
-`OrderTop` of Scott continuous nuclei, show that joins of directed families of Scott continuous
-nuclei are computed pointwise, define the iterated finite-composition prenucleus
-`Prenucleus.compList` (`k^*_s`) over `List I`, prove inflationarity, meet-preservation, Scott
-continuity, directedness, and distributivity directly without assuming a frame of all nuclei,
-equip `PatchFrame.{v, w} L` (`ScottNucleus.{v, w} L`) with a `SmallJoinFrame.{v, w}` instance,
-and prove local smallness via basic ordering on compact opens when `L` is spectral.
+We build directly on Mathlib's `Nucleus L`, `PaperLib.Idiom.Prenucleus L` (from
+`PaperLib.Order.CompleteLattice.Idiom.Nucleus`), and `PaperLib.Order.SmallJoinFrame.{v, w} L`,
+introducing `ScottNucleus.{v, w} L` (`Nucleus L` satisfying `IsSmallScottContinuous`). We
+construct the `SemilatticeInf` and `OrderTop` of Scott continuous nuclei, show that joins of
+directed families of Scott continuous nuclei are computed pointwise, define the iterated
+finite-composition prenucleus `prenucleusCompList` (`k^*_s`) over `List I`, prove inflationarity,
+meet-preservation, Scott continuity, directedness, and distributivity directly without assuming a
+frame of all nuclei, equip `PatchFrame.{v, w} L` (`ScottNucleus.{v, w} L`) with a
+`SmallJoinFrame.{v, w}` instance, and prove local smallness via basic ordering on compact opens when
+`L` is spectral.
 
 ## Main declarations
 
 * `Papers.arxiv_2402_03134.IsSmallScottContinuous`: predicate asserting preservation of `famSup`
   on small-directed `Type w` families.
-* `Papers.arxiv_2402_03134.Prenucleus`: inflationary `InfHom L L` (`Prenucleus.comp`,
-  `Prenucleus.compList`).
+* `PaperLib.Idiom.Prenucleus` (imported),
+  `Papers.arxiv_2402_03134.prenucleusCompList`: inflationary `InfHom L L` and iterated finite
+  compositions over `List I`.
 * `Papers.arxiv_2402_03134.ScottNucleus`: `Nucleus L` satisfying `IsSmallScottContinuous.{v, w}`.
 * `Papers.arxiv_2402_03134.ScottNucleus.instSemilatticeInf`,
   `Papers.arxiv_2402_03134.ScottNucleus.instOrderTop`: meet-semilattice and top nucleus.
@@ -56,16 +58,17 @@ and prove local smallness via basic ordering on compact opens when `L` is spectr
 ## Source correspondence
 
 * `patch-locale-full.tex`:
-  * `defn:nucleus`: `Nucleus L` (from `Mathlib.Order.Nucleus`) and `Prenucleus`.
+  * `defn:nucleus`: `Nucleus L` (from `Mathlib.Order.Nucleus`) and `PaperLib.Idiom.Prenucleus`
+    (imported).
   * `defn:nuclei-semilattice`: `Nucleus.instSemilatticeInf`, `Nucleus.instBoundedOrder` (Mathlib).
   * `prop:sc-nuclei-semilattice`: `ScottNucleus.instSemilatticeInf`,
     `ScottNucleus.instOrderTop`.
   * `lem:directed-computed-pointwise`: `ScottNucleus.directed_famSup_apply`.
-  * `lem:star-prenucleus`: `Prenucleus.compList`, `ScottNucleus.compList`.
-  * `prop:star-ub`: `Prenucleus.compList_le_of_le`, `ScottNucleus.compList_le`.
+  * `lem:star-prenucleus`: `prenucleusCompList`, `ScottNucleus.compList`.
+  * `prop:star-ub`: `prenucleusCompList_le_of_le`, `ScottNucleus.compList_le`.
   * `prop:star-sc`: `ScottNucleus.compList_isSmallScottContinuous`.
-  * `lem:star-dir`: `Prenucleus.isSmallDirected_compList`, `ScottNucleus.isSmallDirected_compList`.
-  * `lem:delta-gamma`: `Prenucleus.compList_inf_le`, `ScottNucleus.compList_inf_le`.
+  * `lem:star-dir`: `isSmallDirected_prenucleusCompList`, `ScottNucleus.isSmallDirected_compList`.
+  * `lem:delta-gamma`: `prenucleusCompList_inf_le`, `ScottNucleus.compList_inf_le`.
   * `defn:sc-join`: `ScottNucleus.famSup_apply`.
   * `prop:distributivity`: `ScottNucleus.inf_famSupNucleus_eq`.
   * `defn:patch`: `PatchFrame`, `ScottNucleus.instSmallJoinFrame`.
@@ -83,12 +86,15 @@ universe u v v₁ v₂ v₃ w
 
 namespace Papers.arxiv_2402_03134
 
-open Order
+open PaperLib.Idiom
+open PaperLib.Order
+open scoped PaperLib
 
 section ScottContinuity
 
 /-- A map `h : L → M` between `SmallJoinFrame`s over universe `Type w` is small Scott continuous
 if it preserves `famSup` of all `Type w`-indexed small-directed families (`IsSmallDirected`). -/
+@[nolint defsWithUnderscore]
 def IsSmallScottContinuous {L : Type v₁} {M : Type v₂}
     [SmallJoinFrame.{v₁, w} L] [SmallJoinFrame.{v₂, w} M] (h : L → M) : Prop :=
   ∀ ⦃I : Type w⦄ (d : I → L), IsSmallDirected d → h (famSup d) = famSup (fun i ↦ h (d i))
@@ -154,176 +160,96 @@ theorem IsSmallScottContinuous.comp {K : Type v₁} {L : Type v₂} {M : Type v�
 
 end ScottContinuity
 
-section PrenucleusSection
-
-/-- A prenucleus on a meet-semilattice `L`: a binary-meet-preserving and inflationary endomap
-(`InfHom L L` with `x ≤ toFun x`). -/
-structure Prenucleus (L : Type v) [SemilatticeInf L] extends InfHom L L where
-  /-- Inflationarity: every element lies below its image. -/
-  le_apply' (x : L) : x ≤ toFun x
-
-namespace Prenucleus
-
-/-- Identity prenucleus on `L`. -/
-protected def id (L : Type v) [SemilatticeInf L] : Prenucleus L where
-  toInfHom := InfHom.id L
-  le_apply' _ := le_rfl
-
-section SemilatticeInf
+section PrenucleusCompList
 
 variable {L : Type v} [SemilatticeInf L]
 
-instance instFunLike : FunLike (Prenucleus L) L L where
-  coe j := j.toFun
-  coe_injective f g h := by
-    cases f with | mk fn hf =>
-    cases g with | mk gn hg =>
-    congr 1
-    exact DFunLike.coe_injective h
+private lemma prenucleus_comp_bot (j : Prenucleus L) : j.comp ⊥ = j :=
+  Prenucleus.ext fun _ ↦ rfl
 
-@[simp]
-lemma toFun_eq_coe (j : Prenucleus L) : j.toFun = j := rfl
+private lemma prenucleus_bot_comp (j : Prenucleus L) : (⊥ : Prenucleus L).comp j = j :=
+  Prenucleus.ext fun _ ↦ rfl
 
-@[simp]
-lemma coe_toInfHom (j : Prenucleus L) : ⇑j.toInfHom = j := rfl
-
-@[simp]
-lemma coe_mk (f : InfHom L L) (h) : ⇑(mk f h) = f := rfl
-
-@[ext]
-theorem ext {j k : Prenucleus L} (h : ∀ x, j x = k x) : j = k :=
-  DFunLike.ext j k h
-
-instance instPartialOrder : PartialOrder (Prenucleus L) := .lift (⇑) DFunLike.coe_injective
-
-@[simp, norm_cast]
-lemma coe_le_coe {j k : Prenucleus L} : ⇑j ≤ ⇑k ↔ j ≤ k := Iff.rfl
-
-/-- Pointwise characterization of the order on prenuclei. -/
-lemma le_iff {j k : Prenucleus L} : j ≤ k ↔ ∀ x, j x ≤ k x := Iff.rfl
-
-/-- Every prenucleus is inflationary (`x ≤ j x`). -/
-theorem le_apply (j : Prenucleus L) (x : L) : x ≤ j x :=
-  j.le_apply' x
-
-/-- Every prenucleus preserves binary meets. -/
-@[simp]
-theorem map_inf (j : Prenucleus L) (x y : L) : j (x ⊓ y) = j x ⊓ j y :=
-  j.map_inf' x y
-
-/-- Every prenucleus is monotone. -/
-theorem monotone (j : Prenucleus L) : Monotone j :=
-  OrderHomClass.mono j.toInfHom
-
-/-- Convert a Mathlib `Nucleus L` to a `Prenucleus L`. -/
-def ofNucleus (j : Nucleus L) : Prenucleus L where
-  toInfHom := j.toInfHom
-  le_apply' := j.le_apply'
-
-@[simp]
-lemma ofNucleus_apply (j : Nucleus L) (x : L) : ofNucleus j x = j x := by
-  rw [ofNucleus]
-  rfl
-
-@[simp]
-lemma id_apply (x : L) : Prenucleus.id L x = x := by
-  rw [Prenucleus.id]
-  rfl
-
-/-- Composition of prenuclei is a prenucleus. -/
-def comp (k j : Prenucleus L) : Prenucleus L where
-  toInfHom := k.toInfHom.comp j.toInfHom
-  le_apply' x := (j.le_apply x).trans (k.le_apply (j x))
-
-@[simp]
-lemma comp_apply (k j : Prenucleus L) (x : L) : k.comp j x = k (j x) := by
-  rw [comp]
-  rfl
-
-@[simp]
-lemma comp_id (j : Prenucleus L) : j.comp (Prenucleus.id L) = j :=
-  ext fun x ↦ by simp
-
-@[simp]
-lemma id_comp (j : Prenucleus L) : (Prenucleus.id L).comp j = j :=
-  ext fun x ↦ by simp
-
-lemma comp_assoc (l k j : Prenucleus L) : (l.comp k).comp j = l.comp (k.comp j) :=
-  ext fun x ↦ by simp
+private lemma prenucleus_comp_assoc (l k j : Prenucleus L) :
+    (l.comp k).comp j = l.comp (k.comp j) :=
+  Prenucleus.ext fun _ ↦ rfl
 
 /-- Iterated composition `k^*(i_0 ⋯ i_{n-1}) = k_{i_{n-1}} ∘ ⋯ ∘ k_{i_0}` of a family of
-prenuclei. -/
-def compList {I : Type w} (k : I → Prenucleus L) : List I → Prenucleus L
-  | [] => Prenucleus.id L
-  | i :: s => (compList k s).comp (k i)
+prenuclei (`lem:star-prenucleus`). -/
+@[nolint defsWithUnderscore]
+def prenucleusCompList {I : Type w} (k : I → Prenucleus L) : List I → Prenucleus L
+  | [] => ⊥
+  | i :: s => (prenucleusCompList k s).comp (k i)
 
 @[simp]
-lemma compList_nil {I : Type w} (k : I → Prenucleus L) :
-    compList k [] = Prenucleus.id L := by
-  rw [compList]
+lemma prenucleusCompList_nil {I : Type w} (k : I → Prenucleus L) :
+    prenucleusCompList k [] = ⊥ := by
+  rw [prenucleusCompList]
 
 @[simp]
-lemma compList_cons {I : Type w} (k : I → Prenucleus L) (i : I) (s : List I) :
-    compList k (i :: s) = (compList k s).comp (k i) := by
-  rw [compList]
+lemma prenucleusCompList_cons {I : Type w} (k : I → Prenucleus L) (i : I) (s : List I) :
+    prenucleusCompList k (i :: s) = (prenucleusCompList k s).comp (k i) := by
+  rw [prenucleusCompList]
 
 /-- Concatenating lists corresponds to reverse-order composition
-`compList k (s ++ t) = (compList k t).comp (compList k s)`. -/
+`prenucleusCompList k (s ++ t) = (prenucleusCompList k t).comp (prenucleusCompList k s)`. -/
 @[simp]
-lemma compList_append {I : Type w} (k : I → Prenucleus L) (s t : List I) :
-    compList k (s ++ t) = (compList k t).comp (compList k s) := by
+lemma prenucleusCompList_append {I : Type w} (k : I → Prenucleus L) (s t : List I) :
+    prenucleusCompList k (s ++ t) = (prenucleusCompList k t).comp (prenucleusCompList k s) := by
   induction s with
-  | nil => simp
+  | nil => simp [prenucleus_comp_bot]
   | cons i s ih =>
-    rw [List.cons_append, compList_cons, ih, compList_cons, comp_assoc]
+    rw [List.cons_append, prenucleusCompList_cons, ih, prenucleusCompList_cons,
+      prenucleus_comp_assoc]
 
-/-- Directedness of the family of finite compositions `compList k` at the prenucleus level. -/
-lemma isSmallDirected_compList {I : Type w} (k : I → Prenucleus L) :
-    IsSmallDirected (compList k) := by
+/-- Directedness of the family of finite compositions `prenucleusCompList k` (`lem:star-dir`). -/
+lemma isSmallDirected_prenucleusCompList {I : Type w} (k : I → Prenucleus L) :
+    IsSmallDirected (prenucleusCompList k) := by
   refine ⟨⟨[]⟩, fun s t ↦ ⟨s ++ t, fun x ↦ ?_, fun x ↦ ?_⟩⟩
-  · rw [compList_append, comp_apply]
-    exact (compList k t).le_apply (compList k s x)
-  · rw [compList_append, comp_apply]
-    exact (compList k t).monotone ((compList k s).le_apply x)
+  · rw [prenucleusCompList_append, Prenucleus.comp_apply]
+    exact (prenucleusCompList k t).le_apply (prenucleusCompList k s x)
+  · rw [prenucleusCompList_append, Prenucleus.comp_apply]
+    exact (prenucleusCompList k t).monotone ((prenucleusCompList k s).le_apply x)
 
-/-- Upper bound property for finite compositions of prenuclei when bounded above by a nucleus. -/
-theorem compList_le_of_le {I : Type w} (k : I → Prenucleus L) (j : Nucleus L)
-    (hj : ∀ i : I, k i ≤ ofNucleus j) (s : List I) :
-    compList k s ≤ ofNucleus j := by
+/-- Upper bound property for finite compositions of prenuclei when bounded above by a nucleus
+(`prop:star-ub`). -/
+theorem prenucleusCompList_le_of_le {I : Type w} (k : I → Prenucleus L) (j : Nucleus L)
+    (hj : ∀ i : I, k i ≤ toPrenucleus j) (s : List I) :
+    prenucleusCompList k s ≤ toPrenucleus j := by
   induction s with
   | nil =>
     intro x
-    simp only [compList_nil, id_apply, ofNucleus_apply]
+    simp only [prenucleusCompList_nil, Prenucleus.bot_apply, toPrenucleus_apply]
     exact j.le_apply
   | cons i s ih =>
     intro x
-    calc compList k (i :: s) x = compList k s (k i x) := by rw [compList_cons, comp_apply]
-      _ ≤ compList k s (j x) := (compList k s).monotone (hj i x)
+    calc prenucleusCompList k (i :: s) x
+        = prenucleusCompList k s (k i x) := by
+            rw [prenucleusCompList_cons, Prenucleus.comp_apply]
+      _ ≤ prenucleusCompList k s (j x) := (prenucleusCompList k s).monotone (hj i x)
       _ ≤ j (j x) := ih (j x)
       _ = j x := j.idempotent x
 
 /-- Lower-bound inequality for finite compositions of `j ⊓ k i` for arbitrary nuclei `j` and `k`
 (`lem:delta-gamma`), without assuming Scott continuity. -/
-theorem compList_inf_le {I : Type w} (j : Nucleus L) (k : I → Nucleus L) (s : List I) :
-    compList (fun i ↦ ofNucleus (j ⊓ k i)) s ≤ ofNucleus j ∧
-      compList (fun i ↦ ofNucleus (j ⊓ k i)) s ≤ compList (fun i ↦ ofNucleus (k i)) s := by
-  refine ⟨compList_le_of_le (fun i ↦ ofNucleus (j ⊓ k i)) j (fun _ _ ↦ inf_le_left) s, fun x ↦ ?_⟩
+theorem prenucleusCompList_inf_le {I : Type w} (j : Nucleus L) (k : I → Nucleus L) (s : List I) :
+    prenucleusCompList (fun i ↦ toPrenucleus (j ⊓ k i)) s ≤ toPrenucleus j ∧
+      prenucleusCompList (fun i ↦ toPrenucleus (j ⊓ k i)) s ≤
+        prenucleusCompList (fun i ↦ toPrenucleus (k i)) s := by
+  refine ⟨prenucleusCompList_le_of_le (fun i ↦ toPrenucleus (j ⊓ k i)) j
+    (fun _ _ ↦ inf_le_left) s, fun x ↦ ?_⟩
   induction s generalizing x with
   | nil => simp
   | cons i s ih =>
     have h1 : (j ⊓ k i) x ≤ k i x := inf_le_right
-    calc compList (fun a ↦ ofNucleus (j ⊓ k a)) (i :: s) x
-        = compList (fun a ↦ ofNucleus (j ⊓ k a)) s ((j ⊓ k i) x) := by simp
-      _ ≤ compList (fun a ↦ ofNucleus (j ⊓ k a)) s (k i x) :=
-          (compList (fun a ↦ ofNucleus (j ⊓ k a)) s).monotone h1
-      _ ≤ compList (fun a ↦ ofNucleus (k a)) s (k i x) := ih (k i x)
-      _ = compList (fun a ↦ ofNucleus (k a)) (i :: s) x := by simp
+    calc prenucleusCompList (fun a ↦ toPrenucleus (j ⊓ k a)) (i :: s) x
+        = prenucleusCompList (fun a ↦ toPrenucleus (j ⊓ k a)) s ((j ⊓ k i) x) := by simp
+      _ ≤ prenucleusCompList (fun a ↦ toPrenucleus (j ⊓ k a)) s (k i x) :=
+          (prenucleusCompList (fun a ↦ toPrenucleus (j ⊓ k a)) s).monotone h1
+      _ ≤ prenucleusCompList (fun a ↦ toPrenucleus (k a)) s (k i x) := ih (k i x)
+      _ = prenucleusCompList (fun a ↦ toPrenucleus (k a)) (i :: s) x := by simp
 
-end SemilatticeInf
-
-end Prenucleus
-
-end PrenucleusSection
+end PrenucleusCompList
 
 section ScottNucleusSection
 
@@ -337,6 +263,7 @@ namespace ScottNucleus
 
 variable {L : Type v} [SmallJoinFrame.{v, w} L]
 
+@[nolint defsWithUnderscore]
 instance instFunLike : FunLike (ScottNucleus.{v, w} L) L L where
   coe j := j.toFun
   coe_injective f g h := by
@@ -362,13 +289,14 @@ lemma toNucleus_injective : Function.Injective (toNucleus : ScottNucleus.{v, w} 
   fun _ _ h ↦ ext fun x ↦ DFunLike.congr_fun h x
 
 /-- View a `ScottNucleus` as a `Prenucleus`. -/
+@[nolint defsWithUnderscore]
 def toPrenucleus (j : ScottNucleus.{v, w} L) : Prenucleus L :=
-  Prenucleus.ofNucleus j.toNucleus
+  _root_.PaperLib.Idiom.toPrenucleus j.toNucleus
 
 @[simp]
 lemma toPrenucleus_apply (j : ScottNucleus.{v, w} L) (x : L) :
     j.toPrenucleus x = j x := by
-  rw [toPrenucleus, Prenucleus.ofNucleus_apply, coe_toNucleus]
+  rw [toPrenucleus, _root_.PaperLib.Idiom.toPrenucleus_apply, coe_toNucleus]
 
 /-- Inflationarity `x ≤ j x`. -/
 theorem le_apply (j : ScottNucleus.{v, w} L) (x : L) : x ≤ j x :=
@@ -398,6 +326,7 @@ theorem scottContinuous (j : ScottNucleus.{v, w} L) : IsSmallScottContinuous.{v,
   j.scottContinuous'
 
 /-- Partial order inherited pointwise from `Nucleus L`. -/
+@[nolint defsWithUnderscore]
 instance instPartialOrder : PartialOrder (ScottNucleus.{v, w} L) :=
   .lift (⇑) DFunLike.coe_injective
 
@@ -412,6 +341,7 @@ lemma toNucleus_le_toNucleus {j k : ScottNucleus.{v, w} L} :
 lemma le_iff {j k : ScottNucleus.{v, w} L} : j ≤ k ↔ ∀ x, j x ≤ k x := Iff.rfl
 
 /-- Meet-semilattice structure on `ScottNucleus.{v, w} L`. -/
+@[nolint defsWithUnderscore]
 instance instSemilatticeInf : SemilatticeInf (ScottNucleus.{v, w} L) where
   __ := instPartialOrder
   inf j k :=
@@ -441,6 +371,7 @@ instance instSemilatticeInf : SemilatticeInf (ScottNucleus.{v, w} L) where
 lemma inf_apply (j k : ScottNucleus.{v, w} L) (x : L) : (j ⊓ k) x = j x ⊓ k x := rfl
 
 /-- Bottom `ScottNucleus` (the identity map). -/
+@[nolint defsWithUnderscore]
 instance instOrderBot : OrderBot (ScottNucleus.{v, w} L) where
   bot :=
     { toNucleus := ⊥
@@ -451,6 +382,7 @@ instance instOrderBot : OrderBot (ScottNucleus.{v, w} L) where
 lemma bot_apply (x : L) : (⊥ : ScottNucleus.{v, w} L) x = x := rfl
 
 /-- Top `ScottNucleus` (the constant map `x ↦ ⊤`). -/
+@[nolint defsWithUnderscore]
 instance instOrderTop : OrderTop (ScottNucleus.{v, w} L) where
   top :=
     { toNucleus := ⊤
@@ -461,27 +393,28 @@ instance instOrderTop : OrderTop (ScottNucleus.{v, w} L) where
 lemma top_apply (x : L) : (⊤ : ScottNucleus.{v, w} L) x = ⊤ := rfl
 
 /-- Iterated composition `compList k s : Prenucleus L` for a family `k : I → ScottNucleus L`. -/
+@[nolint defsWithUnderscore]
 def compList {I : Type w} (k : I → ScottNucleus.{v, w} L) (s : List I) : Prenucleus L :=
-  Prenucleus.compList (fun i ↦ (k i).toPrenucleus) s
+  prenucleusCompList (fun i ↦ (k i).toPrenucleus) s
 
 lemma compList_def {I : Type w} (k : I → ScottNucleus.{v, w} L) (s : List I) :
-    compList k s = Prenucleus.compList (fun i ↦ (k i).toPrenucleus) s := by
+    compList k s = prenucleusCompList (fun i ↦ (k i).toPrenucleus) s := by
   rw [compList]
 
 @[simp]
 lemma compList_nil {I : Type w} (k : I → ScottNucleus.{v, w} L) :
-    compList k [] = Prenucleus.id L := by
-  rw [compList_def, Prenucleus.compList_nil]
+    compList k [] = ⊥ := by
+  rw [compList_def, prenucleusCompList_nil]
 
 @[simp]
 lemma compList_cons {I : Type w} (k : I → ScottNucleus.{v, w} L) (i : I) (s : List I) :
     compList k (i :: s) = (compList k s).comp (k i).toPrenucleus := by
-  rw [compList_def, Prenucleus.compList_cons, ← compList_def]
+  rw [compList_def, prenucleusCompList_cons, ← compList_def]
 
 @[simp]
 lemma compList_append {I : Type w} (k : I → ScottNucleus.{v, w} L) (s t : List I) :
     compList k (s ++ t) = (compList k t).comp (compList k s) := by
-  rw [compList_def, Prenucleus.compList_append, ← compList_def, ← compList_def]
+  rw [compList_def, prenucleusCompList_append, ← compList_def, ← compList_def]
 
 /-- Every finite composition of a family of Scott continuous nuclei is small Scott continuous. -/
 theorem compList_isSmallScottContinuous {I : Type w} (k : I → ScottNucleus.{v, w} L)
@@ -503,24 +436,25 @@ theorem compList_isSmallScottContinuous {I : Type w} (k : I → ScottNucleus.{v,
 /-- The family of finite compositions of Scott continuous nuclei is small-directed. -/
 theorem isSmallDirected_compList {I : Type w} (k : I → ScottNucleus.{v, w} L) :
     IsSmallDirected (compList k) :=
-  Prenucleus.isSmallDirected_compList (fun i ↦ (k i).toPrenucleus)
+  isSmallDirected_prenucleusCompList (fun i ↦ (k i).toPrenucleus)
 
 /-- Upper-bound invariance of finite compositions. -/
 theorem compList_le {I : Type w} (k : I → ScottNucleus.{v, w} L) {j : ScottNucleus.{v, w} L}
     (hj : ∀ i, k i ≤ j) (s : List I) :
     compList k s ≤ j.toPrenucleus :=
-  Prenucleus.compList_le_of_le (fun i ↦ (k i).toPrenucleus) j.toNucleus hj s
+  prenucleusCompList_le_of_le (fun i ↦ (k i).toPrenucleus) j.toNucleus hj s
 
 /-- Lower-bound inequality `compList (j ⊓ k ·) s ≤ j` and `compList (j ⊓ k ·) s ≤ compList k s`. -/
 theorem compList_inf_le {I : Type w} (j : ScottNucleus.{v, w} L)
     (k : I → ScottNucleus.{v, w} L) (s : List I) (x : L) :
     compList (fun i ↦ j ⊓ k i) s x ≤ j x ∧
       compList (fun i ↦ j ⊓ k i) s x ≤ compList k s x := by
-  have h := Prenucleus.compList_inf_le j.toNucleus (fun i ↦ (k i).toNucleus) s
+  have h := prenucleusCompList_inf_le j.toNucleus (fun i ↦ (k i).toNucleus) s
   exact ⟨h.1 x, h.2 x⟩
 
 /-- `Type w`-indexed join of Scott continuous nuclei constructed predicatively via finite
 compositions `List I`. -/
+@[nolint defsWithUnderscore]
 def famSupNucleus {I : Type w} (k : I → ScottNucleus.{v, w} L) : ScottNucleus.{v, w} L where
   toFun x := famSup (fun s : List I ↦ compList k s x)
   map_inf' x y := by
@@ -577,7 +511,7 @@ private lemma inf_compList_le {L : Type v} [SmallJoinFrame.{v, w} L]
   induction s with
   | nil =>
     intro x
-    simp only [compList_nil, Prenucleus.id_apply]
+    simp only [compList_nil, Prenucleus.bot_apply]
     exact inf_le_right
   | cons i s ih =>
     intro x
@@ -617,19 +551,31 @@ theorem inf_compList_eq (j : ScottNucleus.{v, w} L)
     (le_inf (compList_inf_le j k s x).1 (compList_inf_le j k s x).2)
 
 /-- `FamSup.{v, w}` on `ScottNucleus.{v, w} L` given by `famSupNucleus`. -/
+@[nolint defsWithUnderscore]
 instance instFamSup : FamSup.{v, w} (ScottNucleus.{v, w} L) where
   famSup := famSupNucleus
 
-/-- `SmallJoinFrame.{v, w}` instance on `ScottNucleus.{v, w} L`. -/
-instance instSmallJoinFrame : SmallJoinFrame.{v, w} (ScottNucleus.{v, w} L) where
+/-- Lattice structure on `ScottNucleus.{v, w} L` with binary join via `ULift Bool`. -/
+@[nolint defsWithUnderscore]
+instance instLattice : Lattice (ScottNucleus.{v, w} L) where
   __ := instSemilatticeInf
-  __ := instOrderTop
-  __ := instOrderBot
-  __ := instFamSup
   sup a b := famSup (fun c : ULift.{w} Bool ↦ if c.down then a else b)
   le_sup_left a b := le_famSupNucleus (fun c : ULift.{w} Bool ↦ if c.down then a else b) ⟨true⟩
   le_sup_right a b := le_famSupNucleus (fun c : ULift.{w} Bool ↦ if c.down then a else b) ⟨false⟩
   sup_le a b c ha hb := famSupNucleus_le _ fun ⟨d⟩ ↦ by cases d <;> assumption
+
+/-- Bounded order structure on `ScottNucleus.{v, w} L`. -/
+@[nolint defsWithUnderscore]
+instance instBoundedOrder : BoundedOrder (ScottNucleus.{v, w} L) where
+  __ := instOrderTop
+  __ := instOrderBot
+
+/-- `SmallJoinFrame.{v, w}` instance on `ScottNucleus.{v, w} L`. -/
+@[nolint defsWithUnderscore]
+instance instSmallJoinFrame : SmallJoinFrame.{v, w} (ScottNucleus.{v, w} L) where
+  toFamSup := instFamSup
+  toLattice := instLattice
+  toBoundedOrder := instBoundedOrder
   le_famSup' k i := le_famSupNucleus k i
   famSup_le' k _ h := famSupNucleus_le k h
   inf_famSup_eq' j k := inf_famSupNucleus_eq j k
@@ -719,9 +665,21 @@ end ScottNucleus
 
 /-- The patch frame `𝒪(Patch(X))` of a frame `L`: the `SmallJoinFrame` of small Scott continuous
 nuclei on `L`. -/
+@[nolint defsWithUnderscore]
 abbrev PatchFrame (L : Type v) [SmallJoinFrame.{v, w} L] : Type v :=
   ScottNucleus.{v, w} L
 
 end ScottNucleusSection
+
+section Compatibility
+
+/-- Compatibility alias for `prenucleusCompList_le_of_le` (`prop:star-ub`). -/
+theorem compList_le_of_le {L : Type v} [SemilatticeInf L] {I : Type w}
+    (k : I → Prenucleus L) (j : Nucleus L) (hj : ∀ i : I, k i ≤ toPrenucleus j)
+    (s : List I) :
+    prenucleusCompList k s ≤ toPrenucleus j :=
+  prenucleusCompList_le_of_le k j hj s
+
+end Compatibility
 
 end Papers.arxiv_2402_03134

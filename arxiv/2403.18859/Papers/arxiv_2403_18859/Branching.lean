@@ -37,8 +37,9 @@ for vaccine-preventable infectious diseases* (`arXiv:2403.18859v1`):
    convergence as `p_G → 0⁺` of the single-generation class-infection distribution
    `preAsymptoticClassProb` to the size-biased weights `\bar{\pi}_k`.
 3. **Birthday-problem non-collision bound**:
-   lower bound `1 - k (k - 1) / (2 N_u) ≤ distinctContactsProb N_u k` for the first `k` global
-   contacts hitting distinct unvaccinated individuals.
+   lower bound `1 - n_c k (k - 1) / (2 N_u) ≤ distinctHouseholdsProb s k` for the first `k` global
+   contacts hitting distinct households (`Paper.tex:225`), together with its `k = o(√N_u)` limit
+   and the individual-level specialization `distinctContactsProb N_u k`.
 4. **Approximating Galton–Watson offspring law and PGF (`Eq. qbar`)**:
    compound random sum `gwOffspringMeasure` mixing Poisson(`λ_G (1 - v)`) global infections over
    `sizeBiasedClassMeasure`, its closed-form generating function `gwPGF`, and identification of
@@ -59,7 +60,11 @@ for vaccine-preventable infectious diseases* (`arXiv:2403.18859v1`):
   `Papers.arxiv_2403_18859.tendsto_preAsymptoticClassProb_nhdsGT_zero`,
   `Papers.arxiv_2403_18859.tendsto_preAsymptoticClassProb_nhdsGT_zero_eq_choose`.
 * `Papers.arxiv_2403_18859.distinctContactsProb`,
-  `Papers.arxiv_2403_18859.one_sub_div_le_distinctContactsProb`.
+  `Papers.arxiv_2403_18859.one_sub_div_le_distinctContactsProb`,
+  `Papers.arxiv_2403_18859.distinctHouseholdsProb`,
+  `Papers.arxiv_2403_18859.one_sub_sum_sq_le_distinctHouseholdsProb`,
+  `Papers.arxiv_2403_18859.one_sub_mul_div_le_distinctHouseholdsProb`,
+  `Papers.arxiv_2403_18859.tendsto_distinctHouseholdsProb_of_isLittleO`.
 * `Papers.arxiv_2403_18859.unvaccClassUnitInterval`,
   `Papers.arxiv_2403_18859.gwOffspringMeasure`, `Papers.arxiv_2403_18859.gwPGF`,
   `Papers.arxiv_2403_18859.pgf_gwOffspringMeasure`,
@@ -72,16 +77,15 @@ for vaccine-preventable infectious diseases* (`arXiv:2403.18859v1`):
 
 ## Source correspondence
 
-* `Paper.tex` (`arXiv:2403.18859v1`), `\label{Sec:Analysis}` (lines 160–178) and Subsection
-  `Branching process approximation` (lines 210–258): equations `\label{binomial}`, and
-  `\label{xdef}`.
+* `Paper.tex` (`arXiv:2403.18859v1`), Section 2 (`Analysis`, lines 160–178) and Subsection
+  `Branching process approximation` (lines 210–258): Equations (3), (5), (6), and (7).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_18859
 
@@ -92,6 +96,7 @@ open scoped ENNReal NNReal Topology
 
 /-- Distribution `Bin(n_c, u)` of the number `X` of unvaccinated children in a class without a
 vaccine mandate (`Paper.tex:160`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def unvaccClassMeasure (n_c : ℕ) (u : unitInterval) : Measure ℕ :=
   ProbabilityTheory.binomial n_c u
 
@@ -100,6 +105,7 @@ theorem unvaccClassMeasure_def (n_c : ℕ) (u : unitInterval) :
 
 /-- Size-biased distribution `\bar{\pi}_k = k \pi_k / \mathbb{E}[X]` of the number of
 unvaccinated children in the class of a uniformly chosen unvaccinated child (`Paper.tex:163`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sizeBiasedClassMeasure (n_c : ℕ) (u : unitInterval) : Measure ℕ :=
   ProbabilityTheory.natSizeBias (unvaccClassMeasure n_c u)
 
@@ -177,6 +183,7 @@ theorem pgf_sizeBiasedClassMeasure {n_c : ℕ} (hn : 1 ≤ n_c) {u : unitInterva
 /-! ### 2. Pre-asymptotic class-infection distribution limit (`Eq. beforeapprox`) -/
 
 /-- Binomial probability mass `\pi_k = \binom{n_c}{k} u^k (1 - u)^{n_c - k}` (`Paper.tex:160`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def binomWeight (n_c : ℕ) (u : ℝ) (k : ℕ) : ℝ :=
   (n_c.choose k : ℝ) * u ^ k * (1 - u) ^ (n_c - k)
 
@@ -192,6 +199,7 @@ theorem binomWeight_nonneg {n_c : ℕ} {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1)
 /-- Pre-asymptotic probability that a newly infected class has `k` unvaccinated children when the
 index class has `\ell` unvaccinated children and per-pair global infection probability is `p_G`
 (`Paper.tex:215–216`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def preAsymptoticClassProb (n_c : ℕ) (u pG : ℝ) (l k : ℕ) : ℝ :=
   (binomWeight n_c u k * (1 - (1 - pG) ^ (k * l))) /
     ∑ k' ∈ Finset.range (n_c + 1), binomWeight n_c u k' * (1 - (1 - pG) ^ (k' * l))
@@ -383,6 +391,7 @@ theorem tendsto_preAsymptoticClassProb_nhdsGT_zero_eq_choose {n_c l k : ℕ} (hn
 
 /-- Probability `\prod_{j=0}^{k-1} (1 - j / N_u)` that `k` uniformly chosen global contacts
 among `N_u` unvaccinated individuals are all distinct (`Paper.tex:225`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def distinctContactsProb (N_u k : ℕ) : ℝ :=
   ∏ j ∈ Finset.range k, (1 - (j : ℝ) / (N_u : ℝ))
 
@@ -434,10 +443,360 @@ theorem one_sub_div_le_distinctContactsProb {N_u k : ℕ} (hN : 0 < N_u) (hk : k
     rw [hprod]
     linarith
 
+/-- Probability that `k` independent global contacts—each choosing an unvaccinated child uniformly
+from `N_u = ∑ c, s c` unvaccinated children partitioned across `m` households with unvaccinated
+counts `s : Fin m → ℕ`—all land in **distinct households** (`Paper.tex:225`). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def distinctHouseholdsProb {m : ℕ} (s : Fin m → ℕ) (k : ℕ) : ℝ :=
+  ∑ f : Fin k ↪ Fin m, ∏ i : Fin k, (s (f i) : ℝ) / ((∑ c : Fin m, s c : ℕ) : ℝ)
+
+theorem distinctHouseholdsProb_def {m : ℕ} (s : Fin m → ℕ) (k : ℕ) :
+    distinctHouseholdsProb s k =
+      ∑ f : Fin k ↪ Fin m, ∏ i : Fin k, (s (f i) : ℝ) / ((∑ c : Fin m, s c : ℕ) : ℝ) := rfl
+
+@[simp]
+theorem distinctHouseholdsProb_zero {m : ℕ} (s : Fin m → ℕ) :
+    distinctHouseholdsProb s 0 = 1 := by
+  simp [distinctHouseholdsProb]
+
+theorem distinctHouseholdsProb_nonneg {m : ℕ} (s : Fin m → ℕ) (k : ℕ) :
+    0 ≤ distinctHouseholdsProb s k := by
+  refine Finset.sum_nonneg fun f _ ↦ Finset.prod_nonneg fun i _ ↦ ?_
+  positivity
+
+/-- When every household has size `1` (`N_u` singleton households) and `k ≤ N_u`,
+`distinctHouseholdsProb` reduces to `distinctContactsProb N_u k`. -/
+theorem distinctHouseholdsProb_const_one {N_u k : ℕ} (hk : k ≤ N_u) :
+    distinctHouseholdsProb (fun _ : Fin N_u ↦ 1) k = distinctContactsProb N_u k := by
+  rcases Nat.eq_zero_or_pos N_u with rfl | hN
+  · obtain rfl : k = 0 := Nat.le_zero.mp hk
+    simp
+  · have hN_ne : (N_u : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+    have hsum : (∑ _c : Fin N_u, (1 : ℕ)) = N_u := by simp
+    simp only [distinctHouseholdsProb, hsum, Nat.cast_one, Finset.prod_const, Finset.card_univ,
+      Fintype.card_fin, Finset.sum_const, nsmul_eq_mul, Fintype.card_embedding_eq,
+      distinctContactsProb]
+    have hdesc : (N_u.descFactorial k : ℝ) = ∏ j ∈ Finset.range k, ((N_u : ℝ) - (j : ℝ)) := by
+      clear hsum hN_ne hN
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        have hk' : k ≤ N_u := Nat.le_of_succ_le hk
+        rw [Nat.descFactorial_succ, Finset.prod_range_succ, Nat.cast_mul, ih hk',
+          Nat.cast_sub hk', mul_comm]
+    have hNk : (N_u : ℝ) ^ k = ∏ _j ∈ Finset.range k, (N_u : ℝ) := by simp
+    rw [div_pow, one_pow, mul_one_div, hdesc, hNk, ← Finset.prod_div_distrib]
+    refine Finset.prod_congr rfl fun j _ ↦ ?_
+    field_simp [hN_ne]
+
+theorem distinctHouseholdsProb_le_one {m : ℕ} (s : Fin m → ℕ) {k : ℕ}
+    (hN : 0 < ∑ c : Fin m, s c) :
+    distinctHouseholdsProb s k ≤ 1 := by
+  set N_u : ℕ := ∑ c : Fin m, s c
+  let w : Fin m → ℝ := fun c ↦ (s c : ℝ) / (N_u : ℝ)
+  have hw0 : ∀ c, 0 ≤ w c := fun c ↦ by positivity
+  have hN_ne : (N_u : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  have hwsum : ∑ c : Fin m, w c = 1 := by
+    simp only [w, ← Finset.sum_div]
+    rw [show (∑ x : Fin m, (s x : ℝ)) = (N_u : ℝ) by simp [N_u]]
+    exact div_self hN_ne
+  have hfull : ∑ f : Fin k → Fin m, ∏ i : Fin k, w (f i) = 1 := by
+    rw [← Fintype.prod_sum (fun (_ : Fin k) (c : Fin m) ↦ w c)]
+    simp [hwsum]
+  have hinj : distinctHouseholdsProb s k =
+      ∑ f ∈ Finset.univ.filter (fun f : Fin k → Fin m ↦ Function.Injective f),
+        ∏ i : Fin k, w (f i) := by
+    rw [distinctHouseholdsProb]
+    symm
+    refine Finset.sum_bij (fun f hf ↦ ⟨f, (Finset.mem_filter.mp hf).2⟩) ?_ ?_ ?_ ?_
+    · intro f _; exact Finset.mem_univ _
+    · intro f₁ _ f₂ _ h
+      exact congrArg DFunLike.coe h
+    · intro e _
+      exact ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_univ _, e.injective⟩, rfl⟩
+    · intro f _; rfl
+  rw [hinj, ← hfull]
+  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+    (fun f _ _ ↦ Finset.prod_nonneg fun i _ ↦ hw0 (f i))
+
+/-- Household birthday-problem non-collision lower bound (`Paper.tex:225`):
+`1 - k(k - 1)/2 * ∑ c, (s c / N_u)^2 ≤ distinctHouseholdsProb s k`. -/
+theorem one_sub_sum_sq_le_distinctHouseholdsProb {m : ℕ} (s : Fin m → ℕ)
+    (hN : 0 < ∑ c : Fin m, s c) (k : ℕ) :
+    1 - ((k : ℝ) * ((k : ℝ) - 1)) / 2 *
+        ∑ c : Fin m, ((s c : ℝ) / ((∑ j : Fin m, s j : ℕ) : ℝ)) ^ 2 ≤
+      distinctHouseholdsProb s k := by
+  set N_u : ℕ := ∑ c : Fin m, s c
+  let w : Fin m → ℝ := fun c ↦ (s c : ℝ) / (N_u : ℝ)
+  have hw0 : ∀ c, 0 ≤ w c := fun c ↦ by positivity
+  have hN_ne : (N_u : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
+  have hwsum : ∑ c : Fin m, w c = 1 := by
+    simp only [w, ← Finset.sum_div]
+    rw [show (∑ x : Fin m, (s x : ℝ)) = (N_u : ℝ) by simp [N_u]]
+    exact div_self hN_ne
+  have hfull : ∑ f : Fin k → Fin m, ∏ i : Fin k, w (f i) = 1 := by
+    rw [← Fintype.prod_sum (fun (_ : Fin k) (c : Fin m) ↦ w c)]
+    simp [hwsum]
+  have hinj : distinctHouseholdsProb s k =
+      ∑ f ∈ Finset.univ.filter (fun f : Fin k → Fin m ↦ Function.Injective f),
+        ∏ i : Fin k, w (f i) := by
+    rw [distinctHouseholdsProb]
+    symm
+    refine Finset.sum_bij (fun f hf ↦ ⟨f, (Finset.mem_filter.mp hf).2⟩) ?_ ?_ ?_ ?_
+    · intro f _; exact Finset.mem_univ _
+    · intro f₁ _ f₂ _ h; exact congrArg DFunLike.coe h
+    · intro e _; exact ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_univ _, e.injective⟩, rfl⟩
+    · intro f _; rfl
+  have hsplit : ∑ f ∈ Finset.univ.filter (fun f : Fin k → Fin m ↦ Function.Injective f),
+        ∏ i : Fin k, w (f i) +
+      ∑ f ∈ Finset.univ.filter (fun f : Fin k → Fin m ↦ ¬ Function.Injective f),
+        ∏ i : Fin k, w (f i) = 1 := by
+    rw [Finset.sum_filter_add_sum_filter_not, hfull]
+  let pairs : Finset (Fin k × Fin k) := Finset.univ.filter (fun p : Fin k × Fin k ↦ p.1 < p.2)
+  have hsub : Finset.univ.filter (fun f : Fin k → Fin m ↦ ¬ Function.Injective f) ⊆
+      pairs.biUnion (fun p ↦ Finset.univ.filter (fun f : Fin k → Fin m ↦ f p.1 = f p.2)) := by
+    intro f hf
+    have hnot : ¬ Function.Injective f := (Finset.mem_filter.mp hf).2
+    rw [Function.Injective] at hnot
+    push Not at hnot
+    rcases hnot with ⟨i, j, hij, hne⟩
+    rw [Finset.mem_biUnion]
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · exact ⟨(i, j), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hij⟩⟩
+    · exact ⟨(j, i), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt⟩,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hij.symm⟩⟩
+  have hbi : ∑ f ∈ pairs.biUnion
+        (fun p ↦ Finset.univ.filter (fun f : Fin k → Fin m ↦ f p.1 = f p.2)),
+        ∏ i : Fin k, w (f i) ≤
+      ∑ p ∈ pairs, ∑ f ∈ Finset.univ.filter (fun f : Fin k → Fin m ↦ f p.1 = f p.2),
+        ∏ i : Fin k, w (f i) := by
+    refine Finset.induction_on pairs (by simp) fun p s hp ih ↦ ?_
+    rw [Finset.biUnion_insert, Finset.sum_insert hp]
+    have hunion := Finset.sum_union_inter
+      (s₁ := Finset.univ.filter (fun f : Fin k → Fin m ↦ f p.1 = f p.2))
+      (s₂ := s.biUnion (fun q ↦ Finset.univ.filter (fun f : Fin k → Fin m ↦ f q.1 = f q.2)))
+      (f := fun f ↦ ∏ i : Fin k, w (f i))
+    have hinter_nonneg : 0 ≤ ∑ f ∈
+        Finset.univ.filter (fun f : Fin k → Fin m ↦ f p.1 = f p.2) ∩
+        s.biUnion (fun q ↦ Finset.univ.filter (fun f : Fin k → Fin m ↦ f q.1 = f q.2)),
+        ∏ i : Fin k, w (f i) :=
+      Finset.sum_nonneg fun f _ ↦ Finset.prod_nonneg fun i _ ↦ hw0 (f i)
+    linarith
+  have hpair_eq : ∀ p ∈ pairs,
+      ∑ f ∈ Finset.univ.filter (fun f : Fin k → Fin m ↦ f p.1 = f p.2),
+        ∏ i : Fin k, w (f i) = ∑ c : Fin m, w c ^ 2 := by
+    intro p hp
+    have hlt : p.1 < p.2 := (Finset.mem_filter.mp hp).2
+    have hne : p.1 ≠ p.2 := ne_of_lt hlt
+    have hbyc : ∑ f ∈ Finset.univ.filter (fun f : Fin k → Fin m ↦ f p.1 = f p.2),
+          ∏ i : Fin k, w (f i) =
+        ∑ c : Fin m,
+          ∑ f ∈ Finset.univ.filter (fun f : Fin k → Fin m ↦ f p.1 = c ∧ f p.2 = c),
+            ∏ i : Fin k, w (f i) := by
+      rw [← Finset.sum_fiberwise_of_maps_to
+        (s := Finset.univ.filter (fun f : Fin k → Fin m ↦ f p.1 = f p.2))
+        (t := (Finset.univ : Finset (Fin m)))
+        (g := fun f ↦ f p.1) (fun _ _ ↦ Finset.mem_univ _)]
+      refine Finset.sum_congr rfl fun c _ ↦ ?_
+      congr 1
+      ext f
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h2, h1 ▸ h2⟩, fun ⟨h1, h2⟩ ↦ ⟨h1.trans h2.symm, h1⟩⟩
+    rw [hbyc]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    let g : Fin k → Fin m → ℝ :=
+      fun i d ↦ if i = p.1 ∨ i = p.2 then (if d = c then w c else 0) else w d
+    have hfilt : ∑ f ∈ Finset.univ.filter (fun f : Fin k → Fin m ↦ f p.1 = c ∧ f p.2 = c),
+          ∏ i : Fin k, w (f i) =
+        ∑ f : Fin k → Fin m, ∏ i : Fin k, g i (f i) := by
+      rw [Finset.sum_filter]
+      refine Finset.sum_congr rfl fun f _ ↦ ?_
+      by_cases hfc : f p.1 = c ∧ f p.2 = c
+      · rw [ite_eq_left_iff.mpr fun h ↦ absurd hfc h]
+        refine Finset.prod_congr rfl fun i _ ↦ ?_
+        by_cases h1 : i = p.1
+        · subst h1; simp [g, hfc.1]
+        · by_cases h2 : i = p.2
+          · subst h2; simp [g, hfc.2]
+          · simp [g, h1, h2]
+      · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hfc]
+        symm
+        refine Finset.prod_eq_zero (Finset.mem_univ (if f p.1 = c then p.2 else p.1)) ?_
+        by_cases h1 : f p.1 = c
+        · have h2 : f p.2 ≠ c := fun h2 ↦ hfc ⟨h1, h2⟩
+          simp [g, h1, h2]
+        · simp [g, h1]
+    rw [hfilt, ← Fintype.prod_sum]
+    have hprod_eq : (∏ i : Fin k, ∑ d : Fin m, g i d) =
+        ∏ i : Fin k, if i = p.1 ∨ i = p.2 then w c else 1 := by
+      refine Finset.prod_congr rfl fun i _ ↦ ?_
+      by_cases h : i = p.1 ∨ i = p.2
+      · simp [g, h]
+      · simp [g, h, hwsum]
+    rw [hprod_eq, Finset.prod_ite, Finset.prod_const, Finset.prod_const, one_pow, mul_one]
+    have hcard2 : (Finset.univ.filter (fun i : Fin k ↦ i = p.1 ∨ i = p.2)).card = 2 := by
+      have heq : Finset.univ.filter (fun i : Fin k ↦ i = p.1 ∨ i = p.2) = {p.1, p.2} := by
+        ext i; simp
+      rw [heq, Finset.card_pair hne]
+    rw [hcard2]
+  have hcards : (pairs.card : ℝ) = (k : ℝ) * ((k : ℝ) - 1) / 2 := by
+    let pairs2 : Finset (Fin k × Fin k) := Finset.univ.filter (fun p : Fin k × Fin k ↦ p.2 < p.1)
+    have hdisj : Disjoint pairs pairs2 := by
+      rw [Finset.disjoint_filter]
+      intro p _ h1 h2
+      exact absurd (lt_trans h1 h2) (lt_irrefl _)
+    have hunion : pairs ∪ pairs2 = Finset.univ.filter (fun p : Fin k × Fin k ↦ p.1 ≠ p.2) := by
+      ext p
+      simp only [pairs, pairs2, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ne_iff_lt_or_gt.symm
+    have hcard_swap : pairs2.card = pairs.card := by
+      refine Finset.card_bij (fun p _ ↦ (p.2, p.1)) ?_ ?_ ?_
+      · intro p hp
+        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hp).2⟩
+      · intro p₁ _ p₂ _ h
+        ext <;> simp_all [Prod.ext_iff]
+      · intro q hq
+        exact ⟨(q.2, q.1), Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hq).2⟩,
+          rfl⟩
+    have hne_card : (Finset.univ.filter (fun p : Fin k × Fin k ↦ p.1 ≠ p.2)).card + k = k * k := by
+      have hdiag : (Finset.univ.filter (fun p : Fin k × Fin k ↦ p.1 = p.2)).card = k := by
+        calc
+          (Finset.univ.filter (fun p : Fin k × Fin k ↦ p.1 = p.2)).card
+            = (Finset.univ : Finset (Fin k)).card := by
+              refine Finset.card_bij (fun p _ ↦ p.1) ?_ ?_ ?_
+              · intro _ _; exact Finset.mem_univ _
+              · intro p₁ hp₁ p₂ hp₂ h
+                exact Prod.ext h ((Finset.mem_filter.mp hp₁).2.symm.trans
+                  (h.trans (Finset.mem_filter.mp hp₂).2))
+              · intro i _
+                exact ⟨(i, i), Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩, rfl⟩
+          _ = k := by simp
+      have hpart := Finset.card_filter_add_card_filter_not
+        (s := (Finset.univ : Finset (Fin k × Fin k))) (p := fun p ↦ p.1 ≠ p.2)
+      have hnotne : Finset.univ.filter (fun p : Fin k × Fin k ↦ ¬ p.1 ≠ p.2) =
+          Finset.univ.filter (fun p : Fin k × Fin k ↦ p.1 = p.2) := by
+        ext p; simp
+      rw [hnotne, hdiag] at hpart
+      have huniv : (Finset.univ : Finset (Fin k × Fin k)).card = k * k := by simp
+      omega
+    have h2 : 2 * pairs.card + k = k * k := by
+      have := Finset.card_union_of_disjoint hdisj
+      rw [hunion, hcard_swap] at this
+      omega
+    have h2r : 2 * (pairs.card : ℝ) + (k : ℝ) = (k : ℝ) * (k : ℝ) := by exact_mod_cast h2
+    linarith
+  have hbad_le : ∑ f ∈ Finset.univ.filter (fun f : Fin k → Fin m ↦ ¬ Function.Injective f),
+        ∏ i : Fin k, w (f i) ≤
+      ((k : ℝ) * ((k : ℝ) - 1)) / 2 * ∑ c : Fin m, w c ^ 2 := by
+    calc
+      ∑ f ∈ Finset.univ.filter (fun f : Fin k → Fin m ↦ ¬ Function.Injective f),
+          ∏ i : Fin k, w (f i)
+        ≤ ∑ f ∈ pairs.biUnion
+            (fun p ↦ Finset.univ.filter (fun f : Fin k → Fin m ↦ f p.1 = f p.2)),
+            ∏ i : Fin k, w (f i) :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub
+            (fun f _ _ ↦ Finset.prod_nonneg fun i _ ↦ hw0 (f i))
+      _ ≤ ∑ p ∈ pairs,
+            ∑ f ∈ Finset.univ.filter (fun f : Fin k → Fin m ↦ f p.1 = f p.2),
+              ∏ i : Fin k, w (f i) := hbi
+      _ = ∑ _p ∈ pairs, ∑ c : Fin m, w c ^ 2 := Finset.sum_congr rfl hpair_eq
+      _ = (pairs.card : ℝ) * ∑ c : Fin m, w c ^ 2 := by simp
+      _ = ((k : ℝ) * ((k : ℝ) - 1)) / 2 * ∑ c : Fin m, w c ^ 2 := by rw [hcards]
+  rw [hinj]
+  linarith
+
+/-- Household birthday-problem lower bound when every household has at most `n_c` unvaccinated
+children (`Paper.tex:225`): `1 - n_c k (k - 1) / (2 N_u) ≤ distinctHouseholdsProb s k`. -/
+theorem one_sub_mul_div_le_distinctHouseholdsProb {m n_c : ℕ} (s : Fin m → ℕ)
+    (hs : ∀ c : Fin m, s c ≤ n_c) (hN : 0 < ∑ c : Fin m, s c) (k : ℕ) :
+    1 - ((n_c : ℝ) * ((k : ℝ) * ((k : ℝ) - 1))) / (2 * ((∑ c : Fin m, s c : ℕ) : ℝ)) ≤
+      distinctHouseholdsProb s k := by
+  set N_u : ℕ := ∑ c : Fin m, s c
+  have hN_pos : (0 : ℝ) < N_u := Nat.cast_pos.mpr hN
+  have hN_ne : (N_u : ℝ) ≠ 0 := ne_of_gt hN_pos
+  have hsum_sq : ∑ c : Fin m, ((s c : ℝ) / (N_u : ℝ)) ^ 2 ≤ (n_c : ℝ) / (N_u : ℝ) := by
+    calc
+      ∑ c : Fin m, ((s c : ℝ) / (N_u : ℝ)) ^ 2
+        = (∑ c : Fin m, (s c : ℝ) * (s c : ℝ)) / (N_u : ℝ) ^ 2 := by
+          rw [Finset.sum_div]
+          refine Finset.sum_congr rfl fun c _ ↦ ?_
+          ring
+      _ ≤ (∑ c : Fin m, (n_c : ℝ) * (s c : ℝ)) / (N_u : ℝ) ^ 2 := by
+          refine div_le_div_of_nonneg_right ?_ (sq_nonneg _)
+          refine Finset.sum_le_sum fun c _ ↦ ?_
+          exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (hs c)) (Nat.cast_nonneg _)
+      _ = (n_c : ℝ) / (N_u : ℝ) := by
+          rw [← Finset.mul_sum]
+          have hNu : ∑ c : Fin m, (s c : ℝ) = (N_u : ℝ) := by simp [N_u]
+          rw [hNu]
+          field_simp [hN_ne]
+  have hkk : 0 ≤ (k : ℝ) * ((k : ℝ) - 1) := by
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · simp
+    · have hk1 : (1 : ℝ) ≤ k := Nat.one_le_cast.mpr hk
+      nlinarith
+  have hmul : ((k : ℝ) * ((k : ℝ) - 1)) / 2 * ∑ c : Fin m, ((s c : ℝ) / (N_u : ℝ)) ^ 2 ≤
+      ((n_c : ℝ) * ((k : ℝ) * ((k : ℝ) - 1))) / (2 * (N_u : ℝ)) := by
+    calc
+      ((k : ℝ) * ((k : ℝ) - 1)) / 2 * ∑ c : Fin m, ((s c : ℝ) / (N_u : ℝ)) ^ 2
+        ≤ ((k : ℝ) * ((k : ℝ) - 1)) / 2 * ((n_c : ℝ) / (N_u : ℝ)) :=
+          mul_le_mul_of_nonneg_left hsum_sq (by positivity)
+      _ = ((n_c : ℝ) * ((k : ℝ) * ((k : ℝ) - 1))) / (2 * (N_u : ℝ)) := by ring
+  linarith [one_sub_sum_sq_le_distinctHouseholdsProb s hN k]
+
+/-- Asymptotic household non-collision (`Paper.tex:225`): if class sizes stay bounded by `n_c`
+and `k_t = o(√N_{u,t})` (expressed as `k_t^2 / N_{u,t} → 0`), then the probability that the first
+`k_t` global contacts hit distinct households converges to `1`. -/
+theorem tendsto_distinctHouseholdsProb_of_isLittleO {n_c : ℕ} {m k : ℕ → ℕ}
+    {s : ∀ t : ℕ, Fin (m t) → ℕ} (hs : ∀ t c, s t c ≤ n_c)
+    (hN : ∀ t, 0 < ∑ c : Fin (m t), s t c)
+    (hk : Tendsto (fun t : ℕ ↦ (k t : ℝ) ^ 2 / ((∑ c : Fin (m t), s t c : ℕ) : ℝ))
+      atTop (𝓝 0)) :
+    Tendsto (fun t : ℕ ↦ distinctHouseholdsProb (s t) (k t)) atTop (𝓝 1) := by
+  have hlower : Tendsto (fun t : ℕ ↦
+      1 - ((n_c : ℝ) * ((k t : ℝ) * ((k t : ℝ) - 1))) /
+        (2 * ((∑ c : Fin (m t), s t c : ℕ) : ℝ))) atTop (𝓝 1) := by
+    have hratio : Tendsto (fun t : ℕ ↦
+        ((n_c : ℝ) / 2) * ((k t : ℝ) ^ 2 / ((∑ c : Fin (m t), s t c : ℕ) : ℝ)))
+        atTop (𝓝 0) := by
+      simpa using hk.const_mul ((n_c : ℝ) / 2)
+    have hlow : Tendsto (fun t : ℕ ↦
+        1 - ((n_c : ℝ) / 2) * ((k t : ℝ) ^ 2 / ((∑ c : Fin (m t), s t c : ℕ) : ℝ)))
+        atTop (𝓝 1) := by
+      simpa using tendsto_const_nhds.sub hratio
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlow tendsto_const_nhds ?_ ?_
+    · intro t
+      have hNt : (0 : ℝ) < ((∑ c : Fin (m t), s t c : ℕ) : ℝ) := Nat.cast_pos.mpr (hN t)
+      have hkk : (k t : ℝ) * ((k t : ℝ) - 1) ≤ (k t : ℝ) ^ 2 := by
+        have hk0 : (0 : ℝ) ≤ k t := Nat.cast_nonneg _
+        nlinarith
+      have hle : ((n_c : ℝ) * ((k t : ℝ) * ((k t : ℝ) - 1))) /
+            (2 * ((∑ c : Fin (m t), s t c : ℕ) : ℝ)) ≤
+          ((n_c : ℝ) / 2) * ((k t : ℝ) ^ 2 / ((∑ c : Fin (m t), s t c : ℕ) : ℝ)) := by
+        rw [show ((n_c : ℝ) / 2) * ((k t : ℝ) ^ 2 / ((∑ c : Fin (m t), s t c : ℕ) : ℝ)) =
+            ((n_c : ℝ) * (k t : ℝ) ^ 2) / (2 * ((∑ c : Fin (m t), s t c : ℕ) : ℝ)) by ring]
+        refine div_le_div_of_nonneg_right ?_ (by positivity)
+        exact mul_le_mul_of_nonneg_left hkk (Nat.cast_nonneg _)
+      linarith
+    · intro t
+      have hkk : 0 ≤ (k t : ℝ) * ((k t : ℝ) - 1) := by
+        rcases Nat.eq_zero_or_pos (k t) with h0 | hkpos
+        · simp [h0]
+        · have hk1 : (1 : ℝ) ≤ k t := Nat.one_le_cast.mpr hkpos
+          nlinarith
+      have hnonneg : 0 ≤ ((n_c : ℝ) * ((k t : ℝ) * ((k t : ℝ) - 1))) /
+          (2 * ((∑ c : Fin (m t), s t c : ℕ) : ℝ)) := by positivity
+      linarith
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le hlower tendsto_const_nhds
+    (fun t ↦ one_sub_mul_div_le_distinctHouseholdsProb (s t) (hs t) (hN t) (k t))
+    (fun t ↦ distinctHouseholdsProb_le_one (s t) (hN t))
+
 /-! ### 4. Approximating Galton–Watson offspring measure and PGF (`Eq. qbar`) -/
 
 /-- The unvaccinated probability `u(v, \pi) = (1 - v) / (1 - \pi)` clamped to `unitInterval`,
 agreeing with `unvaccClassProb v pi` whenever `\pi ≤ v ≤ 1` and `\pi < 1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def unvaccClassUnitInterval (v pi : ℝ) : unitInterval :=
   ⟨max 0 (min 1 (unvaccClassProb v pi)),
     ⟨le_max_left 0 _, max_le zero_le_one (min_le_left 1 _)⟩⟩
@@ -464,6 +823,7 @@ theorem unvaccClassUnitInterval_ne_zero {v pi : ℝ} (hv : v < 1) (hpi : pi < 1)
 
 /-- Approximating Galton–Watson offspring distribution (`Paper.tex:223, 234`): the compound sum of
 `K ~ \bar{\pi}` independent `Poisson(\lambda_G (1 - v))` global class-infection counts. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gwOffspringMeasure (n_c : ℕ) (lamG v pi : ℝ) : Measure ℕ :=
   ProbabilityTheory.compoundRandomSumMeasure
     (sizeBiasedClassMeasure n_c (unvaccClassUnitInterval v pi))
@@ -504,6 +864,7 @@ theorem hasFiniteOffspringMean_gwOffspringMeasure {n_c : ℕ} (hn : 1 ≤ n_c) {
 
 /-- Closed-form probability generating function of `gwOffspringMeasure` (`Paper.tex:242`):
 `G(s) = (1 - u + u e^{-\lambda_G (1 - v) (1 - s)})^{n_c - 1} e^{-\lambda_G (1 - v) (1 - s)}`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gwPGF (n_c : ℕ) (lamG v pi s : ℝ) : ℝ :=
   (1 - unvaccClassProb v pi + unvaccClassProb v pi * Real.exp (-lamG * (1 - v) * (1 - s))) ^
       (n_c - 1) *
@@ -584,6 +945,7 @@ theorem offspringMean_gwOffspringMeasure {n_c : ℕ} (hn : 1 ≤ n_c) {lamG v pi
 
 /-- Extinction probability `\bar{q}(v, \pi)` of the approximating Galton–Watson process initiated
 by a uniformly chosen unvaccinated child (`Paper.tex:234–249`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def barQ (n_c : ℕ) (lamG v pi : ℝ) : ℝ :=
   ProbabilityTheory.gwExtinctionProb (gwOffspringMeasure n_c lamG v pi)
 
@@ -692,6 +1054,7 @@ theorem barQ_lt_one_iff {n_c : ℕ} (hn : 1 ≤ n_c) {lamG v pi : ℝ} (hlam : 0
 
 /-- Probability `p_{me}(v, \pi) = \exp(-\lambda_G (1 - v) (1 - \bar{q}(v, \pi)))` that a
 medically exempt child in a mandate school avoids infection (`Paper.tex:255`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pMe (n_c : ℕ) (lamG v pi : ℝ) : ℝ :=
   Real.exp (-lamG * (1 - v) * (1 - barQ n_c lamG v pi))
 
@@ -745,6 +1108,7 @@ theorem pMe_lt_one_iff {n_c : ℕ} (hn : 1 ≤ n_c) {lamG v pi : ℝ} (hlam : 0 
 
 /-- Probability `p_{wm}(v) = \bar{q}(v, 0)` that a medically exempt (or any unvaccinated) child
 avoids infection when no vaccine mandate is present (`Paper.tex:257`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pWm (n_c : ℕ) (lamG v : ℝ) : ℝ :=
   barQ n_c lamG v 0
 

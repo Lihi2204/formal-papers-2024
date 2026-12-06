@@ -39,8 +39,9 @@ axioms.
   `Papers.arxiv_2404_12131.literalAdmissibleG0Set`: sets of admissible nonnegative initial
   values `g₀` (via S-fraction agreement and pointwise coefficient equality), with
   `literalAdmissibleG0Set_subset_admissibleG0Set`,
-  `literalAdmissibleG0Set_eq_admissibleG0Set_of_pos`, and
-  `mem_admissibleG0Set_iff_toStandardSFrac`.
+  `literalAdmissibleG0Set_eq_admissibleG0Set_of_pos`,
+  `mem_admissibleG0Set_iff_toStandardSFrac`, and
+  `mem_admissibleG0Set_iff_prefix_eq`.
 
 ## Source correspondence
 
@@ -56,7 +57,7 @@ axioms.
   - Remark 2 (admissible set $I(\mathbf{a})$): `admissibleG0Set`, `literalAdmissibleG0Set`,
     `literalAdmissibleG0Set_subset_admissibleG0Set`,
     `literalAdmissibleG0Set_eq_admissibleG0Set_of_pos`,
-    `mem_admissibleG0Set_iff_toStandardSFrac`.
+    `mem_admissibleG0Set_iff_toStandardSFrac`, `mem_admissibleG0Set_iff_prefix_eq`.
 
 ## Formalization Notes
 
@@ -74,6 +75,7 @@ open scoped PowerSeries
 
 /-- A Borel measure `μ` on `ℝ` represents `a : ℕ → ℝ` as a `ξ`-Stieltjes moment sequence if `μ`
 is finite, assigns zero measure to `(-∞, ξ)`, and has finite power moments matching `a`. -/
+@[nolint defsWithUnderscore]
 def RepresentsXiStieltjesMoment (ξ : ℝ) (μ : Measure ℝ) (a : ℕ → ℝ) : Prop :=
   IsFiniteMeasure μ ∧ μ (Set.Iio ξ) = 0 ∧
     ∀ m : ℕ, Integrable (fun u : ℝ ↦ u ^ m) μ ∧ ∫ u : ℝ, u ^ m ∂μ = a m
@@ -288,6 +290,7 @@ theorem representsStieltjesMoment_map_sub_iff (ξ : ℝ) (μ : Measure ℝ) (a :
 
 /-- A real sequence `a : ℕ → ℝ` is a `ξ`-Stieltjes moment sequence if it admits a finite Borel
 representing measure assigning zero mass to `(-∞, ξ)`. -/
+@[nolint defsWithUnderscore]
 def IsXiStieltjesMomentSeq (ξ : ℝ) (a : ℕ → ℝ) : Prop :=
   ∃ μ : Measure ℝ, RepresentsXiStieltjesMoment ξ μ a
 
@@ -335,6 +338,7 @@ theorem IsXiStieltjesMomentSeq.mono {ξ₁ ξ₂ : ℝ} {a : ℕ → ℝ}
 
 /-- Wall's S-fraction coefficient sequence `α_k = ξ * (1 - g k) * g (k + 1)` characterizing
 Stieltjes moment sequences supported on `[0, ξ]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wallAlphaCoeff (ξ : ℝ) (g : ℕ → ℝ) (k : ℕ) : ℝ :=
   ξ * (1 - g k) * g (k + 1)
 
@@ -359,6 +363,7 @@ theorem wallAlphaCoeff_nonneg {ξ : ℝ} {g : ℕ → ℝ} (hξ : 0 ≤ ξ)
 /-- Sokal–Walrad's alternating S-fraction coefficient sequence:
 at even index `k` (corresponding to odd 1-based index), `ξ * (1 + g k) + g (k + 1)`;
 at odd index `k` (corresponding to even 1-based index), `g k * g (k + 1) / (1 + g (k - 1))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sokalWalradAlphaCoeff (ξ : ℝ) (g : ℕ → ℝ) (k : ℕ) : ℝ :=
   if k % 2 = 0 then ξ * (1 + g k) + g (k + 1) else g k * g (k + 1) / (1 + g (k - 1))
 
@@ -402,6 +407,7 @@ theorem sokalWalradAlphaCoeff_nonneg {ξ : ℝ} {g : ℕ → ℝ} (hξ : 0 ≤ �
 /-- Canonical recursive sequence `g` inverted from an S-fraction coefficient sequence `α` starting
 from `g 0 = 0`, `g 1 = α 0`, `g (2 * k + 1) = α (2 * k)`, and
 `g (2 * k + 2) = ((1 + g (2 * k)) / (ξ * (1 + g (2 * k)) + g (2 * k + 1))) * α (2 * k + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sokalWalradGSeq (ξ : ℝ) (α : ℕ → ℝ) : ℕ → ℝ
   | 0 => 0
   | 1 => α 0
@@ -472,6 +478,7 @@ theorem sokalWalradGSeq_nonneg {ξ : ℝ} {α : ℕ → ℝ} (hξ : 0 ≤ ξ)
 
 /-- Set of admissible initial values `g0 ≥ 0` that extend to a nonnegative sequence `g`
 reproducing the S-fraction `PowerSeries.sFraction α` via `sokalWalradAlphaCoeff ξ g`. -/
+@[nolint defsWithUnderscore]
 def admissibleG0Set (ξ : ℝ) (α : ℕ → ℝ) : Set ℝ :=
   {g0 : ℝ | 0 ≤ g0 ∧ ∃ g : ℕ → ℝ, g 0 = g0 ∧ (∀ k, 0 ≤ g k) ∧
     PowerSeries.sFraction (sokalWalradAlphaCoeff ξ g) = PowerSeries.sFraction α}
@@ -493,6 +500,7 @@ theorem mem_admissibleG0Set_iff {ξ : ℝ} {α : ℕ → ℝ} {g0 : ℝ} :
 
 /-- Set of admissible initial values `g0 ≥ 0` that extend to a nonnegative sequence `g`
 matching every coefficient `α k` pointwise via `sokalWalradAlphaCoeff ξ g k`. -/
+@[nolint defsWithUnderscore]
 def literalAdmissibleG0Set (ξ : ℝ) (α : ℕ → ℝ) : Set ℝ :=
   {g0 : ℝ | 0 ≤ g0 ∧ ∃ g : ℕ → ℝ, g 0 = g0 ∧ (∀ k, 0 ≤ g k) ∧
     ∀ k, α k = sokalWalradAlphaCoeff ξ g k}
@@ -556,5 +564,44 @@ theorem literalAdmissibleG0Set_eq_admissibleG0Set_of_pos {ξ : ℝ} {α : ℕ �
     rw [ht] at htz
     exact (hα k).ne' htz
   rw [← ht, PowerSeries.toStandardSFrac_eq_self_of_ne_zero hne]
+
+/-- When `α` is standard, `g0 ∈ admissibleG0Set ξ α` holds iff there is a nonnegative sequence
+`g` with `g 0 = g0` matching `α k` pointwise on every index `k` in the nonzero prefix before the
+first zero of `α` (and vanishing at that first zero if `α` terminates). -/
+theorem mem_admissibleG0Set_iff_prefix_eq {ξ : ℝ} {α : ℕ → ℝ}
+    (hα : PowerSeries.IsStandardSFrac α) {g0 : ℝ} :
+    g0 ∈ admissibleG0Set ξ α ↔
+      0 ≤ g0 ∧ ∃ g : ℕ → ℝ, g 0 = g0 ∧ (∀ k, 0 ≤ g k) ∧
+        (∀ k, (∀ i ≤ k, α i ≠ 0) → sokalWalradAlphaCoeff ξ g k = α k) ∧
+        (∀ k, α k = 0 → (∀ i < k, α i ≠ 0) → sokalWalradAlphaCoeff ξ g k = 0) := by
+  classical
+  rw [mem_admissibleG0Set_iff_toStandardSFrac hα]
+  constructor
+  · rintro ⟨hg0, g, h0, hg, ht⟩
+    refine ⟨hg0, g, h0, hg, fun k hk ↦ ?_, fun k hzk hlt ↦ ?_⟩
+    · have hne : ∀ j ≤ k, sokalWalradAlphaCoeff ξ g j ≠ 0 := fun j hjk hj ↦
+        hk k le_rfl (ht ▸ PowerSeries.toStandardSFrac_eq_zero_of_le hjk hj)
+      rw [← ht, PowerSeries.toStandardSFrac_eq_self_of_ne_zero hne]
+    · have htz : PowerSeries.toStandardSFrac (sokalWalradAlphaCoeff ξ g) k = 0 := by rw [ht, hzk]
+      rcases PowerSeries.toStandardSFrac_eq_zero_iff.mp htz with ⟨m, hm, hmz⟩
+      rcases eq_or_lt_of_le hm with rfl | hmlt
+      · exact hmz
+      · exact False.elim (hlt m hmlt (ht ▸ PowerSeries.toStandardSFrac_eq_zero_of_le le_rfl hmz))
+  · rintro ⟨hg0, g, h0, hg, hpre, hzero⟩
+    refine ⟨hg0, g, h0, hg, ?_⟩
+    funext k
+    by_cases h : ∃ i ≤ k, α i = 0
+    · let m : ℕ := Nat.find h
+      have hm_spec : m ≤ k ∧ α m = 0 := Nat.find_spec h
+      have hlt : ∀ i < m, α i ≠ 0 := fun i hi hai ↦
+        Nat.find_min h hi ⟨hi.le.trans hm_spec.1, hai⟩
+      have hsm : sokalWalradAlphaCoeff ξ g m = 0 := hzero m hm_spec.2 hlt
+      rw [PowerSeries.toStandardSFrac_eq_zero_of_le hm_spec.1 hsm,
+        (PowerSeries.isStandardSFrac_iff.mp hα hm_spec.1 hm_spec.2).symm]
+    · push Not at h
+      have hne : ∀ j ≤ k, sokalWalradAlphaCoeff ξ g j ≠ 0 := fun j hjk hj ↦
+        h j hjk ((hpre j fun i hij ↦ h i (hij.trans hjk)).symm.trans hj)
+      rw [PowerSeries.toStandardSFrac_eq_self_of_ne_zero hne]
+      exact hpre k h
 
 end Papers.arxiv_2404_12131

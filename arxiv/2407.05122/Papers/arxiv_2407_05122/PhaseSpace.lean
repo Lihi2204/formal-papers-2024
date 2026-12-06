@@ -20,7 +20,7 @@ Formalizes the normalized total Hamiltonian (`C = 1`), the separatrix energy `�
 fixed-point energy `ℋ_fixed`, the exact energy-gap identity `ℋ_fixed - ℋ_sep = 9 (1 - u) e_fix⁴`,
 global 2D `(e₁, ω₁)` phase-space maximality at the fixed point, prograde/retrograde symmetry
 breaking of `ℋ_fixed - ℋ_sep`, the Appendix A bifurcation curve `ε_SA(j_z)`, and concrete
-astrophysical non-vacuity benchmarks from Sections 2.4, 3, and Appendix A of Evgeni Grishin,
+astrophysical non-vacuity benchmarks from Sections 2.3, 3, and Appendix A of Evgeni Grishin,
 *Irregular Fixation: I. Fixed points and librating orbits of the Brown Hamiltonian*
 (`arXiv:2407.05122v1`).
 
@@ -44,7 +44,7 @@ astrophysical non-vacuity benchmarks from Sections 2.4, 3, and Appendix A of Evg
 
 ## Source correspondence
 
-- `mnras_guide.tex`, Section 2.4 (`Eq. (19)`,
+- `mnras_guide.tex`, Section 2.3 (`Eq. (19)`,
   lines 290–325), Section 3 (`Eq. (20)`, lines 389–411), and Appendix A
   (`Eq. (21)`, lines 467–475).
 -/
@@ -102,6 +102,16 @@ theorem bifurcationEps_def (jz : ℝ) :
     bifurcationEps jz =
       (8 / (9 * jz)) * ((1 - ((5 : ℝ) / 3) * jz ^ 2) / (1 + ((5 : ℝ) / 3) * jz ^ 2)) := by
   unfold bifurcationEps; rfl
+
+theorem empiricalBoundaryEps_def (epsSA jz : ℝ) :
+    empiricalBoundaryEps epsSA jz =
+      if 0 < jz then
+        (2 : ℝ) / 5 * (Real.sqrt ((3 : ℝ) / 5) - jz) ^ ((7 : ℝ) / 10)
+      else if ((2 : ℝ) / 25) ≤ epsSA then
+        (2 : ℝ) / 25 + (1 : ℝ) / 2 * ((4 : ℝ) / 5 + jz) ^ ((13 : ℝ) / 25)
+      else
+        (2 : ℝ) / 25 - (27 : ℝ) / 50 * ((4 : ℝ) / 5 + jz) ^ ((13 : ℝ) / 25) := by
+  unfold empiricalBoundaryEps; rfl
 
 /-- Rescaling property `ℋ / C = ℋ_{C=1}`. -/
 theorem totalHamiltonian_div_C (C epsSA jz e₁ inc ω₁ : ℝ) (hC : C ≠ 0) :

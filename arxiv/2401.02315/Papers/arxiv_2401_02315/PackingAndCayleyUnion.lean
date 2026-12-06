@@ -15,17 +15,17 @@ public import Papers.arxiv_2401_02315.Defs
 
 Formalizes graph packings (`GraphPacking`, `GraphsPack`), inherited edge-colourings on packing
 unions, Cayley graph packings (`addCayley_graphsPack`), and the closed-neighbourhood counting
-formulas for disjoint inverse-closed Cayley unions (`Proposition \ref{cayley_union_counting}`)
-from Section 2.2 of `arXiv:2401.02315`. All declarations live inside
-`namespace Papers.«arxiv-2401.02315»`.
+formulas for disjoint inverse-closed Cayley unions (Proposition 2.3 `cayley_union_counting`,
+`sections/section2.tex:67`) from Section 2.2 of `arXiv:2401.02315v3`. All declarations live
+inside `namespace Papers.arxiv_2401_02315`.
 
 ## Main declarations
 
 - **Graph packing and union edge-colouring**: `GraphPacking`, `GraphsPack`, `graphsPack_def`,
   `graphsPack_iff`, `GraphPacking.graph`, `GraphPacking.graph_def`, `GraphPacking.graph_adj`,
   `GraphPacking.labeling`, `GraphPacking.labeling_get_left`, `GraphPacking.labeling_get_right`,
-  `labelDegree_graphPacking_labeling`, `addCayley_graphPacking`,
-  `addCayley_graphPacking_graph_iso`, `addCayley_graphPacking_labeling_pullback`,
+  `labelDegree_graphPacking_labeling`, `addCayleyGraphPacking`,
+  `addCayleyGraphPackingGraphIso`, `addCayley_graphPacking_labeling_pullback`,
   `addCayley_graphsPack`.
 - **Monochromatic edge-colouring helpers**: `monochromaticLabeling`,
   `monochromaticLabeling_get`, `monochromaticLabeling_labelGraph_eq`,
@@ -36,7 +36,7 @@ from Section 2.2 of `arXiv:2401.02315`. All declarations live inside
   `labelDegree_monochromatic_completeBipartiteGraph`,
   `openNbhdColorCount_monochromatic_completeBipartiteGraph`,
   `closedNbhdColorCount_monochromatic_completeBipartiteGraph`.
-- **Cayley union colourings (`Proposition \ref{cayley_union_counting}`)**:
+- **Cayley union colourings (Proposition 2.3 `cayley_union_counting`)**:
   `cayleyUnionLabeling`, `cayleyUnionLabeling_labelGraph_zero`,
   `cayleyUnionLabeling_labelGraph_one`, `labelDegree_cayleyUnionLabeling_zero`,
   `labelDegree_cayleyUnionLabeling_one`, `closedNbhdColorCount_cayleyUnionLabeling_diff`,
@@ -44,11 +44,11 @@ from Section 2.2 of `arXiv:2401.02315`. All declarations live inside
 
 ## Source correspondence
 
-Section 2.2 (`sections/section2.tex`) of `arXiv:2401.02315`:
-- Definition (Packing) and Cayley graph packing: `GraphPacking`, `GraphsPack`,
-  `GraphPacking.graph`, `GraphPacking.labeling`, `addCayley_graphPacking_graph_iso`,
+Section 2.2 (`sections/section2.tex`) of `arXiv:2401.02315v3`:
+- Definition 2.3 (Packing, `sections/section2.tex:55`) and Cayley graph packing: `GraphPacking`,
+  `GraphsPack`, `GraphPacking.graph`, `GraphPacking.labeling`, `addCayleyGraphPackingGraphIso`,
   `addCayley_graphPacking_labeling_pullback`, `addCayley_graphsPack`.
-- `Proposition \ref{cayley_union_counting}`: `cayleyUnionLabeling`,
+- Proposition 2.3 (`cayley_union_counting`, `sections/section2.tex:67`): `cayleyUnionLabeling`,
   `labelDegree_cayleyUnionLabeling_zero`, `labelDegree_cayleyUnionLabeling_one`,
   `closedNbhdColorCount_cayleyUnionLabeling_diff`,
   `closedNbhdColorCount_cayleyUnionLabeling_lt`.
@@ -148,8 +148,11 @@ structure GraphPacking {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) (n 
   /-- Edge-disjointness of the images of `G` and `H` on `Fin n`. -/
   disjoint_map : Disjoint (G.map embedLeft.toEmbedding) (H.map embedRight.toEmbedding)
 
+attribute [nolint defsWithUnderscore] GraphPacking.embedLeft GraphPacking.embedRight
+
 /-- Two graphs `G` and `H` **pack** if there exists `n` and an edge-disjoint packing of `G` and
 `H` on `Fin n`. -/
+@[nolint defsWithUnderscore]
 def GraphsPack {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=
   ∃ n : ℕ, Nonempty (GraphPacking G H n)
 
@@ -163,14 +166,14 @@ lemma graphsPack_iff {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) :
   exact Iff.rfl
 
 /-- The union simple graph on `Fin n` formed by a packing of `G` and `H`. -/
+@[nolint defsWithUnderscore]
 def GraphPacking.graph {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} {n : ℕ}
     (P : GraphPacking G H n) : SimpleGraph (Fin n) :=
   G.map P.embedLeft.toEmbedding ⊔ H.map P.embedRight.toEmbedding
 
 lemma GraphPacking.graph_def {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} {n : ℕ}
     (P : GraphPacking G H n) :
-    P.graph = G.map P.embedLeft.toEmbedding ⊔ H.map P.embedRight.toEmbedding := by
-  rfl
+    P.graph = G.map P.embedLeft.toEmbedding ⊔ H.map P.embedRight.toEmbedding := by rfl
 
 lemma GraphPacking.graph_adj {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W} {n : ℕ}
     (P : GraphPacking G H n) (x y : Fin n) :
@@ -215,6 +218,7 @@ private lemma GraphPacking.colorRaw_symm {V W K : Type*}
 
 /-- The inherited edge-colouring on the union graph `P.graph` of a packing `P`, preserving the
 edge colours from `C_G` and `C_H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def GraphPacking.labeling {V W K : Type*}
     {G : SimpleGraph V} {H : SimpleGraph W} {n : ℕ} (P : GraphPacking G H n)
     (C_G : G.EdgeLabeling K) (C_H : H.EdgeLabeling K) :
@@ -229,7 +233,7 @@ theorem GraphPacking.labeling_get_left {V W K : Type*}
     (P.labeling C_G C_H).get x y hxy =
       C_G.get (P.embedLeft.symm x) (P.embedLeft.symm y) hG := by
   classical
-  rw [GraphPacking.labeling, EdgeLabeling.get_mk]
+  rw [show (P.labeling C_G C_H).get x y hxy = P.colorRaw C_G C_H x y hxy from rfl]
   unfold GraphPacking.colorRaw
   rw [dite_eq_left hG]
 
@@ -305,7 +309,8 @@ theorem labelDegree_graphPacking_labeling {V W K : Type*} [Finite V] [Finite W]
 
 /-- Two Cayley graphs `addCayley B` and `addCayley R` with disjoint connecting sets pack into
 `addCayley (B ∪ R)`. -/
-noncomputable def addCayley_graphPacking {Γ : Type*} [AddGroup Γ] [Fintype Γ]
+@[nolint defsWithUnderscore]
+noncomputable def addCayleyGraphPacking {Γ : Type*} [AddGroup Γ] [Fintype Γ]
     {B R : Set Γ} (hdisj : Disjoint B R) (hnegB : -B = B) (hnegR : -R = R) :
     GraphPacking (addCayley B) (addCayley R) (Fintype.card Γ) :=
   let e : Γ ≃ Fin (Fintype.card Γ) := Fintype.equivFin Γ
@@ -337,20 +342,21 @@ noncomputable def addCayley_graphPacking {Γ : Type*} [AddGroup Γ] [Fintype Γ]
 @[simp]
 lemma addCayley_graphPacking_embedLeft {Γ : Type*} [AddGroup Γ] [Fintype Γ]
     {B R : Set Γ} (hdisj : Disjoint B R) (hnegB : -B = B) (hnegR : -R = R) :
-    (addCayley_graphPacking hdisj hnegB hnegR).embedLeft = Fintype.equivFin Γ := by
+    (addCayleyGraphPacking hdisj hnegB hnegR).embedLeft = Fintype.equivFin Γ := by
   rfl
 
 @[simp]
 lemma addCayley_graphPacking_embedRight {Γ : Type*} [AddGroup Γ] [Fintype Γ]
     {B R : Set Γ} (hdisj : Disjoint B R) (hnegB : -B = B) (hnegR : -R = R) :
-    (addCayley_graphPacking hdisj hnegB hnegR).embedRight = Fintype.equivFin Γ := by
+    (addCayleyGraphPacking hdisj hnegB hnegR).embedRight = Fintype.equivFin Γ := by
   rfl
 
-/-- The union graph of the Cayley packing `addCayley_graphPacking hdisj hnegB hnegR` is
+/-- The union graph of the Cayley packing `addCayleyGraphPacking hdisj hnegB hnegR` is
 isomorphic to `addCayley (B ∪ R)`. -/
-noncomputable def addCayley_graphPacking_graph_iso {Γ : Type*} [AddGroup Γ] [Fintype Γ]
+@[nolint defsWithUnderscore]
+noncomputable def addCayleyGraphPackingGraphIso {Γ : Type*} [AddGroup Γ] [Fintype Γ]
     {B R : Set Γ} (hdisj : Disjoint B R) (hnegB : -B = B) (hnegR : -R = R) :
-    (addCayley_graphPacking hdisj hnegB hnegR).graph ≃g addCayley (B ∪ R) where
+    (addCayleyGraphPacking hdisj hnegB hnegR).graph ≃g addCayley (B ∪ R) where
   toEquiv := (Fintype.equivFin Γ).symm
   map_rel_iff' {x y} := by
     rw [GraphPacking.graph_adj, addCayley_graphPacking_embedLeft,
@@ -362,13 +368,13 @@ noncomputable def addCayley_graphPacking_graph_iso {Γ : Type*} [AddGroup Γ] [F
 lemma addCayley_graphPacking_graph_iso_apply {Γ : Type*} [AddGroup Γ] [Fintype Γ]
     {B R : Set Γ} (hdisj : Disjoint B R) (hnegB : -B = B) (hnegR : -R = R)
     (x : Fin (Fintype.card Γ)) :
-    addCayley_graphPacking_graph_iso hdisj hnegB hnegR x = (Fintype.equivFin Γ).symm x := by
+    addCayleyGraphPackingGraphIso hdisj hnegB hnegR x = (Fintype.equivFin Γ).symm x := by
   rfl
 
 @[simp]
 lemma addCayley_graphPacking_graph_iso_symm_apply {Γ : Type*} [AddGroup Γ] [Fintype Γ]
     {B R : Set Γ} (hdisj : Disjoint B R) (hnegB : -B = B) (hnegR : -R = R) (v : Γ) :
-    (addCayley_graphPacking_graph_iso hdisj hnegB hnegR).symm v = Fintype.equivFin Γ v := by
+    (addCayleyGraphPackingGraphIso hdisj hnegB hnegR).symm v = Fintype.equivFin Γ v := by
   rfl
 
 /-- Finite graphs `addCayley B` and `addCayley R` with disjoint inverse-closed connecting sets
@@ -377,7 +383,7 @@ theorem addCayley_graphsPack {Γ : Type*} [AddGroup Γ] [Finite Γ]
     {B R : Set Γ} (hdisj : Disjoint B R) (hnegB : -B = B) (hnegR : -R = R) :
     GraphsPack (addCayley B) (addCayley R) := by
   have hft : Fintype Γ := Fintype.ofFinite Γ
-  exact ⟨Fintype.card Γ, ⟨addCayley_graphPacking hdisj hnegB hnegR⟩⟩
+  exact ⟨Fintype.card Γ, ⟨addCayleyGraphPacking hdisj hnegB hnegR⟩⟩
 
 end GraphPacking
 
@@ -386,6 +392,7 @@ end GraphPacking
 section Monochromatic
 
 /-- Monochromatic edge-colouring of `G` with constant colour `k : K`. -/
+@[nolint defsWithUnderscore]
 def monochromaticLabeling {V K : Type*} (G : SimpleGraph V) (k : K) : G.EdgeLabeling K :=
   EdgeLabeling.mk (fun _ _ _ ↦ k) (fun _ _ _ ↦ rfl)
 
@@ -523,6 +530,7 @@ section CayleyUnion
 
 /-- The `Fin 2`-edge-colouring of `addCayley (B ∪ R)` colouring `B`-edges with colour `0` and
 `R`-edges with colour `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cayleyUnionLabeling {Γ : Type*} [AddGroup Γ]
     (B R : Set Γ) : (addCayley (B ∪ R)).EdgeLabeling (Fin 2) := by
   classical
@@ -532,18 +540,18 @@ noncomputable def cayleyUnionLabeling {Γ : Type*} [AddGroup Γ]
       congr 1
       exact propext or_comm)
 
-/-- Pulling back the inherited two-colour labeling of `addCayley_graphPacking` along the inverse
+/-- Pulling back the inherited two-colour labeling of `addCayleyGraphPacking` along the inverse
 isomorphism to `addCayley (B ∪ R)` recovers `cayleyUnionLabeling B R`. -/
 theorem addCayley_graphPacking_labeling_pullback {Γ : Type*} [AddGroup Γ] [Fintype Γ]
     {B R : Set Γ} (hdisj : Disjoint B R) (hnegB : -B = B) (hnegR : -R = R) :
-    ((addCayley_graphPacking hdisj hnegB hnegR).labeling
+    ((addCayleyGraphPacking hdisj hnegB hnegR).labeling
       (monochromaticLabeling (addCayley B) (0 : Fin 2))
       (monochromaticLabeling (addCayley R) (1 : Fin 2))).pullback
-        (addCayley_graphPacking_graph_iso hdisj hnegB hnegR).symm.toHom =
+        (addCayleyGraphPackingGraphIso hdisj hnegB hnegR).symm.toHom =
       cayleyUnionLabeling B R := by
   classical
-  let P := addCayley_graphPacking hdisj hnegB hnegR
-  let iso := addCayley_graphPacking_graph_iso hdisj hnegB hnegR
+  let P := addCayleyGraphPacking hdisj hnegB hnegR
+  let iso := addCayleyGraphPackingGraphIso hdisj hnegB hnegR
   apply EdgeLabeling.ext_get
   intro u v huv
   rw [EdgeLabeling.get_eq, EdgeLabeling.pullback_apply]
@@ -638,14 +646,14 @@ lemma cayleyUnionLabeling_labelGraph_one {Γ : Type*} [AddGroup Γ]
     refine ⟨⟨hne, ?_⟩, by simp [hnB]⟩
     rcases hR with h | h <;> [exact Or.inl (Or.inr h); exact Or.inr (Or.inr h)]
 
-/-- Part (i) of `Proposition \ref{cayley_union_counting}` for colour `0` (blue):
+/-- Part (i) of Proposition 2.3 (`cayley_union_counting`) for colour `0` (blue):
 $\deg_0(v) = \deg^G(v)$. -/
 theorem labelDegree_cayleyUnionLabeling_zero {Γ : Type*} [AddGroup Γ]
     (B R : Set Γ) (v : Γ) :
     labelDegree (cayleyUnionLabeling B R) 0 v = ((addCayley B).neighborSet v).ncard := by
   rw [labelDegree_def, cayleyUnionLabeling_labelGraph_zero]
 
-/-- Part (i) of `Proposition \ref{cayley_union_counting}` for colour `1` (red):
+/-- Part (i) of Proposition 2.3 (`cayley_union_counting`) for colour `1` (red):
 $\deg_1(v) = \deg^H(v)$. -/
 theorem labelDegree_cayleyUnionLabeling_one {Γ : Type*} [AddGroup Γ]
     {B R : Set Γ} (hdisj : Disjoint B R) (hnegR : -R = R) (v : Γ) :
@@ -924,7 +932,7 @@ private lemma addCayley_leftAdd_image_closedNeighborSet {Γ : Type*} [AddGroup �
     · refine ⟨-v + y, Or.inr ?_, add_neg_cancel_left v y⟩
       simpa using (addCayley_adj_add_iff_right (u := v) (v := y) (d := -v)).mpr hy
 
-/-- Part (ii) of `Proposition \ref{cayley_union_counting}`: in the edge-coloured union
+/-- Part (ii) of Proposition 2.3 (`cayley_union_counting`): in the edge-coloured union
 $\mathrm{Cay}(\Gamma; B \cup R)$ of two disjoint inverse-closed Cayley graphs on an Abelian
 group $\Gamma$,
 $$e_0[v] - e_1[v] = (e_0^G[v] - e_0^H[v]) + (e_0^H(N^G[v]) - e_0^G(N^H[v])).$$ -/
@@ -1021,7 +1029,7 @@ theorem closedNbhdColorCount_cayleyUnionLabeling_diff {Γ : Type*} [AddCommGroup
   rw [hc0, hc1, hc1', hG_const, hH_const, hCG_N, hCH_N]
   omega
 
-/-- Part (iii) of `Proposition \ref{cayley_union_counting}`: if additionally `(R + B) ∩ R = ∅`
+/-- Part (iii) of Proposition 2.3 (`cayley_union_counting`): if additionally `(R + B) ∩ R = ∅`
 and `e_0^G[v] > e_0^H[v]`, then `e_1[v] < e_0[v]` in the union Cayley graph. -/
 theorem closedNbhdColorCount_cayleyUnionLabeling_lt {Γ : Type*} [AddCommGroup Γ] [Finite Γ]
     {B R : Set Γ} (hdisj : Disjoint B R) (hnegB : -B = B) (hnegR : -R = R)

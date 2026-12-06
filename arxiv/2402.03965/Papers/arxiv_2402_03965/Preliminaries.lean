@@ -61,12 +61,11 @@ bound"* (`arXiv:2402.03965`):
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\label{preliminares}`, lines 135–194):
-  Remark 1 (`\label{diferentescotas}`, Eq. (1) `\label{A}`), Remark 3
-  (`\label{basicos de la DFT}`), and Lemma 4 (`\label{TFDenFq}`).
+* `main.tex`, Section 2 (lines 135–194):
+  Remark 1 (Eq. (1)), Remark 3, and Lemma 4.
 -/
 
-@[expose] public section
+public section
 
 open TauCeti Finset Polynomial
 
@@ -75,6 +74,7 @@ namespace Papers.arxiv_2402_03965
 noncomputable section PolyModXn
 variable {R : Type*} [CommRing R]
 /-- Canonical remainder $\overline{f} = f \bmod (X^n - 1)$ of $f \in R[X]$ of degree $< n$. -/
+@[expose, nolint defsWithUnderscore]
 def polyModXn (n : ℕ) (f : R[X]) : R[X] := f %ₘ (X ^ n - 1)
 /-- Defining equation for `polyModXn`. -/
 theorem polyModXn_def (n : ℕ) (f : R[X]) : polyModXn n f = f %ₘ (X ^ n - 1) := rfl
@@ -207,6 +207,7 @@ end PolyModXn
 section SupportAndWeight
 variable {R : Type*} [Semiring R]
 /-- The support of `g : R[X]` in `ZMod n`, consisting of all `i` with `g.coeff i.val ≠ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polySupportZMod (n : ℕ) [NeZero n] (g : R[X]) : Finset (ZMod n) := by
   classical
   exact Finset.univ.filter fun i : ZMod n ↦ g.coeff i.val ≠ 0
@@ -229,6 +230,7 @@ theorem polySupportZMod_eq_empty_iff {n : ℕ} [NeZero n] {g : R[X]} (hg : g.nat
     rw [mem_polySupportZMod, ZMod.val_natCast_of_lt hkn, not_not] at hmem; exact hmem
   · exact coeff_eq_zero_of_natDegree_lt (hg.trans_le (Nat.not_lt.mp hkn))
 /-- The weight $\omega(g) = |\mathrm{supp}(g)|$ of a polynomial `g : R[X]`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def polyWeight (g : R[X]) : ℕ := g.support.card
 /-- Defining equation for `polyWeight`. -/
 theorem polyWeight_def (g : R[X]) : polyWeight g = g.support.card := rfl
@@ -278,6 +280,7 @@ private lemma eval_polyModXn_of_pow_eq_one {L : Type*} [CommRing L] {n : ℕ} [N
     sub_eq_zero] at hev
   exact hev.symm
 /-- The defining set $D_\alpha(f) = \{i \in \mathbb{Z}_n \mid f(\alpha^i) = 0\}$ of `f` at `α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyDefiningSet (n : ℕ) [NeZero n] {L : Type*} [CommSemiring L] (α : L) (f :
     L[X]) : Finset (ZMod n) := by
   classical
@@ -306,8 +309,9 @@ theorem polyDefiningSet_polyModXn_X_pow_mul {L : Type*} [CommRing L] [NoZeroDivi
   rw [mem_polyDefiningSet, mem_polyDefiningSet, eval_mul, eval_pow, eval_X, mul_eq_zero,
     or_iff_right (pow_ne_zero h (pow_ne_zero i.val hα0))]
 /-- Defining set $D_\alpha(C) = \{i \in \mathbb{Z}_n \mid \forall c \in C, c(\alpha^i) = 0\}$. -/
-noncomputable def codeDefiningSet {F L : Type*} [CommSemiring F] [CommSemiring L] [Algebra F L] {n
-    : ℕ} [NeZero n] (α : L) (C : LinearCode F (Fin n)) : Finset (ZMod n) := by
+@[expose, nolint defsWithUnderscore]
+noncomputable def codeDefiningSet {F L : Type*} [CommSemiring F] [CommSemiring L] [Algebra
+    F L] {n : ℕ} [NeZero n] (α : L) (C : LinearCode F (Fin n)) : Finset (ZMod n) := by
   classical
   exact Finset.univ.filter fun i : ZMod n ↦ ∀ c ∈ C, ((codewordToPoly c).map (algebraMap F L)).eval
     (α ^ i.val) = 0
@@ -453,6 +457,7 @@ end DefiningSet
 /-! ### $q$-cyclotomic cosets modulo $n$ and defining-set scaling -/
 section CyclotomicCosets
 /-- The $q$-cyclotomic coset $C_q(a) = \{q^k a \pmod n \mid 0 \le k < n\}$ of `a : ZMod n`. -/
+@[expose, nolint defsWithUnderscore]
 def cyclotomicCoset (q : ℕ) {n : ℕ} (a : ZMod n) : Finset (ZMod n) :=
   (Finset.range n).image fun k ↦ (q : ZMod n) ^ k * a
 /-- Defining equation for `cyclotomicCoset`. -/
@@ -503,6 +508,7 @@ theorem cyclotomicCoset_eq_image_range {q n r : ℕ} [NeZero n] (hr0 : 0 < r)
     fun ⟨k, _, hk⟩ ↦ ⟨k, hk⟩⟩
   rw [← hk]; conv_rhs => rw [← Nat.mod_add_div k r, pow_add, pow_mul, hr, one_pow, mul_one]
 /-- A subset `S : Finset (ZMod n)` is a union of $q$-cyclotomic cosets modulo $n$. -/
+@[expose, nolint defsWithUnderscore]
 def IsUnionOfCyclotomicCosets (q : ℕ) {n : ℕ} (S : Finset (ZMod n)) : Prop :=
   ∀ a ∈ S, ∀ b ∈ cyclotomicCoset q a, b ∈ S
 /-- Defining equation for `IsUnionOfCyclotomicCosets`. -/
@@ -677,6 +683,7 @@ end CyclotomicCosets
 /-! ### Discrete Fourier transform (Mattson–Solomon polynomial) -/
 noncomputable section DiscreteFourierTransform
 /-- The discrete Fourier transform (Mattson–Solomon polynomial). -/
+@[expose, nolint defsWithUnderscore]
 def dftPoly {L : Type*} [CommSemiring L] (n : ℕ) (α : L) (f : L[X]) : L[X] :=
   ∑ j ∈ Finset.range n, Polynomial.monomial j (f.eval (α ^ j))
 /-- Defining equation for `dftPoly`. -/
@@ -712,6 +719,7 @@ theorem natDegree_dftPoly_lt {L : Type*} [CommSemiring L] {n : ℕ} [NeZero n] (
     exact eval_polyModXn_of_pow_eq_one hpow f
   · rfl
 /-- The inverse discrete Fourier transform. -/
+@[expose, nolint defsWithUnderscore]
 def idftPoly {L : Type*} [DivisionRing L] (n : ℕ) (α : L) (g : L[X]) : L[X] :=
   (n : L)⁻¹ • ∑ i ∈ Finset.range n, Polynomial.monomial i (g.eval (α⁻¹ ^ i))
 /-- Defining equation for `idftPoly`. -/
@@ -731,6 +739,7 @@ theorem natDegree_idftPoly_lt {L : Type*} [Field L] {n : ℕ} [NeZero n] (α : L
     (idftPoly n α g).natDegree < n :=
   (Polynomial.natDegree_smul_le _ _).trans_lt (natDegree_dftPoly_lt α⁻¹ g)
 /-- Coordinatewise (Hadamard) product `(g₁ ⋆ g₂)(X) = ∑_{j=0}^{n-1} (g₁[j] · g₂[j]) X^j`. -/
+@[expose, nolint defsWithUnderscore]
 def hadamardMul {R : Type*} [Semiring R] (n : ℕ) (g₁ g₂ : R[X]) : R[X] :=
   ∑ j ∈ Finset.range n, Polynomial.monomial j (g₁.coeff j * g₂.coeff j)
 /-- Defining equation for `hadamardMul`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Andreas Hagn, Rainer Kolisch, Giacomo Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch
 Approach for Optimizing Team Formation and Routing for Airport Baggage Handling Tasks with
-Stochastic Travel Times", arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper
+Stochastic Travel Times", arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -28,7 +28,7 @@ import Papers.arxiv_2405_20912.ArcPruning
 
 Formalization of the pricing networks $\mathcal{G}^q$ and $\mathcal{G}^{q,s}$ and their
 time-dynamic arc weights (Sections 5.1 and 5.3) of Hagn, Kolisch, Dall'Olio, and Weltge
-(`arXiv:2405.20912v1`), proved under standard Lean axioms.
+(`arXiv:2405.20912v6`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ time-dynamic arc weights (Sections 5.1 and 5.3) of Hagn, Kolisch, Dall'Olio, and
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:pricing_step}`, `arXiv:2405.20912v1`).
+- `sections/solution_approach.tex` (Section 5.1, `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
@@ -120,13 +120,13 @@ theorem pricingArcAllowed_def (M : StochasticTravelModel P) (q : Fin P.numProfil
 @[simp] theorem pricingArcAllowed_start_iff (M : StochasticTravelModel P)
     (q : Fin P.numProfiles) (j : Fin P.numTasks) :
     pricingArcAllowed P M q (.origin, .task j) ↔ q ∈ P.compatProfiles j := by
-  rw [pricingArcAllowed_def]
+  rw [pricingArcAllowed_def P M q]
 
 /-- Characterization of finish arcs `(task i, sink)` in `pricingArcAllowed`. -/
 @[simp] theorem pricingArcAllowed_finish_iff (M : StochasticTravelModel P)
     (q : Fin P.numProfiles) (i : Fin P.numTasks) :
     pricingArcAllowed P M q (.task i, .sink) ↔ q ∈ P.compatProfiles i := by
-  rw [pricingArcAllowed_def]
+  rw [pricingArcAllowed_def P M q]
 
 /-- Characterization of inter-task arcs `(task i, task j)` in `pricingArcAllowed`. -/
 theorem pricingArcAllowed_step_iff (M : StochasticTravelModel P) (q : Fin P.numProfiles)
@@ -140,7 +140,7 @@ theorem pricingArcAllowed_step_iff (M : StochasticTravelModel P) (q : Fin P.numP
                 t + M.serviceQuantileTravelTime b (some i) (some j) + P.procTime j q) ∧
           ¬ (P.extLatestFinish j <
               t + M.worstCaseTravelTime b (some i) (some j) + P.procTime j q) := by
-  rw [pricingArcAllowed_def]
+  rw [pricingArcAllowed_def P M q]
 
 /-- Any feasible single-step transition between distinct compatible tasks traverses an admissible
 arc in `pricingArcAllowed`. -/
@@ -221,7 +221,10 @@ theorem IsFeasibleTeamRoute.arcAllowed (M : StochasticTravelModel P) (tr : TeamR
           hqi (hc j (by simp)) hmin_i hext_i (hstep_eq ▸ hj_rec)
       · cases rest with
         | nil => exact List.IsChain.singleton j
-        | cons _ _ => rw [List.isChain_cons_cons]; exact ⟨hlink j rfl hnd.1, hchain⟩
+        | cons _ _ =>
+          rw [List.isChain_cons_cons]
+          exact ⟨hlink j (by dsimp only [st']; rw [StochasticTravelModel.stepTimingState_def])
+            hnd.1, hchain⟩
 
 /-! ### Dynamic Arc Weights and Telescoping Identities (Section 5.1, L788–792) -/
 
@@ -261,8 +264,8 @@ theorem labelWorkforcePenalty_split (dual : DualSolution P) (w : Fin P.numSkills
     {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
     labelWorkforcePenalty P dual w a b + labelWorkforcePenalty P dual w (b + 1) c =
       labelWorkforcePenalty P dual w a c := by
-  rw [labelWorkforcePenalty_def, labelWorkforcePenalty_def, labelWorkforcePenalty_def,
-    ← Finset.sum_add_distrib]
+  rw [labelWorkforcePenalty_def P dual w a b, labelWorkforcePenalty_def P dual w (b + 1) c,
+    labelWorkforcePenalty_def P dual w a c, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   have hunion : Finset.Icc a b ∪ Finset.Icc (b + 1) c = Finset.Icc a c := by
     ext τ; simp only [Finset.mem_union, Finset.mem_Icc]; omega
@@ -491,7 +494,8 @@ private lemma prefixWeightWith_eq (w : Fin P.numSkills → ℕ) (tl : ℕ)
     let st₁ := M.stepTimingState q st₀ j
     have h1 : tl ≤ st₁.qTime := by
       have hgt := M.stepTimingState_qTime_gt q st₀ j
-      dsimp only [st₀] at hgt; rw [StochasticTravelModel.initTimingState_def] at hgt; exact hgt.le
+      dsimp only [st₀] at hgt; dsimp only [st₁, st₀]
+      rw [StochasticTravelModel.initTimingState_def] at hgt ⊢; exact hgt.le
     have hsplit := labelWorkforcePenalty_split P dual w h1
       (M.evalTaskSteps_qTime_le_final q st₁ rest)
     simp only [prefixWeightWith, StochasticTravelModel.evalTaskSteps_cons, List.map_cons,
@@ -534,7 +538,8 @@ private lemma prefixWeightWith_append_singleton (w : Fin P.numSkills → ℕ) (t
     add_zero]
   have h1 : tl ≤ prev.qTime := by
     have hgt := M.evalTaskSteps_qTime_lt_final_of_ne_nil q st₀ hne
-    dsimp only [st₀] at hgt; rw [StochasticTravelModel.initTimingState_def] at hgt; exact hgt.le
+    dsimp only [st₀] at hgt; dsimp only [prev, st₀]
+    rw [StochasticTravelModel.initTimingState_def] at hgt ⊢; exact hgt.le
   have hsplit := labelWorkforcePenalty_split P dual w h1 (M.stepTimingState_qTime_gt q prev j).le
   dsimp only [prev] at hsplit ⊢; linarith
 
@@ -579,10 +584,12 @@ private lemma closedPathWeightAux_eq (w : Fin P.numSkills → ℕ) (tr : TeamRou
     have htr_eq : tr.returnTime =
         last.qTime + M.quantileTravelTime (P.binOf last.dist.median) last.loc none := by
       rw [TeamRoute.returnTime_def, StochasticTravelModel.routeReturnTime_def,
-        StochasticTravelModel.routeFinalTaskState_def, htasks]; rfl
+        StochasticTravelModel.routeFinalTaskState_def, htasks,
+        StochasticTravelModel.evalTaskSteps_cons]
     have h1 : tr.leaveTime ≤ last.qTime := by
       have hgt := M.evalTaskSteps_qTime_lt_final_of_ne_nil tr.profile st₀ hne
-      have hq0 : st₀.qTime = tr.leaveTime := rfl
+      have hq0 : st₀.qTime = tr.leaveTime := by
+        dsimp only [st₀]; rw [StochasticTravelModel.initTimingState_def]
       rw [hq0, StochasticTravelModel.evalTaskSteps_cons] at hgt
       exact hgt.le
     have hsplit := labelWorkforcePenalty_split P dual w h1 (c := tr.returnTime)

@@ -39,7 +39,7 @@ Formalization of Subsections 2.2.2, 2.2.3, and 2.3 of Dravins, Koch, Griehl, and
     perturbations), satisfies exact order 1 and `< 2e-15` order-2/3 and all four smooth Grant
     order-3 residuals (explaining `O(τ^3) + O(ε τ^3)` for smooth perturbations), and is not
     `L`-stable.
-- **IEEE 754 Table 1 and FP16 Stability Shrinkage** (`Sections/mixedRK.tex`, Subsection 2.3):
+- **IEEE 754 Table 5 and FP16 Stability Shrinkage** (`Sections/mixedRK.tex`, Subsection 2.3):
   - smallest and largest normal bounds for binary16 (`p = 11`), binary32 (`p = 24`), and
     binary64 (`p = 53`) matching `tab:normalnumbers`, with `FloatingPoint.IsBinaryFloat`
     certificates;
@@ -75,7 +75,7 @@ Formalization of Subsections 2.2.2, 2.2.3, and 2.3 of Dravins, Koch, Griehl, and
   (`tableau4s3pBPrinted_not_order_and_not_aStable`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Topology
 
@@ -95,6 +95,7 @@ section Method4s3pB
 /-- Literal printed split Butcher tableau of Method `4s3pB` from Table `ButchertabB`
 (`Sections/mixedRK.tex`, lines 136--152), retaining the misprinted entry
 `a_{4,2}^ε = 0.051944240459852`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tableau4s3pBPrinted : SplitButcherTableau 4 where
   highMatrix := Matrix.of fun i j ↦
     match i.1, j.1 with
@@ -176,6 +177,7 @@ theorem tableau4s3pBPrinted_not_order_and_not_aStable :
 
 /-- Repaired split Butcher tableau of Method `4s3pB`, correcting `a_{4,2}^ε` from
 `0.051944240459852` to `-3.867724727682735` so that `a_{4,2} + a_{4,2}^ε = -3 / 2 = b_2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tableau4s3pBRepaired : SplitButcherTableau 4 where
   highMatrix := tableau4s3pBPrinted.highMatrix
   lowMatrix := Matrix.of fun i j ↦
@@ -226,7 +228,8 @@ theorem tableau4s3pBRepaired_isDiagonallyImplicit :
 
 /-- Order and Grant perturbation residuals for `tableau4s3pBRepaired`: exact order 1, `< 2e-15`
 order-2/3 residuals and first-order Grant cancellation `∑_{i,j} b_i a^ε_{ij}`, whereas
-`1 / 4 < |∑_{i,j} b_i a^ε_{ij} c_j|`, explaining `E_B = O(τ^3) + O(ε τ^2)` (`eq. (9)`). -/
+`1 / 4 < |∑_{i,j} b_i a^ε_{ij} c_j|`, explaining `E_B = O(τ^3) + O(ε τ^2)`
+(`Sections/mixedRK.tex`, lines 129--131). -/
 theorem tableau4s3pBRepaired_order_and_grant_residuals :
     tableau4s3pBRepaired.toButcherTableau.IsOrderOne ∧
       |(∑ i : Fin 4, tableau4s3pBRepaired.weights i * tableau4s3pBRepaired.nodes i) - 1 / 2| <
@@ -248,6 +251,7 @@ theorem tableau4s3pBRepaired_order_and_grant_residuals :
 
 /-- Exact rational 4-stage, 3rd-order stiffly accurate SDIRK base Butcher tableau underlying
 Method `4s3pB`, with constant diagonal `γ = 1 / 2` and `b = (3 / 2, -3 / 2, 1 / 2, 1 / 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tableau4s3pBCombinedExact : ButcherTableau 4 where
   matrix := Matrix.of fun i j ↦
     match i.1, j.1 with
@@ -364,6 +368,7 @@ section Method4s3pC
 
 /-- Split Butcher tableau of Method `4s3pC` from Table `ButchertabC` (`Sections/mixedRK.tex`,
 lines 169--190). -/
+@[nolint defsWithUnderscore]
 noncomputable def tableau4s3pC : SplitButcherTableau 4 where
   highMatrix := Matrix.of fun i j ↦
     match i.1, j.1 with
@@ -426,7 +431,8 @@ theorem tableau4s3pC_isDiagonallyImplicit_pos_diag :
       norm_num
 
 /-- Entrywise quadrature-stage decoupling fails for `tableau4s3pC` (`b_1 a^ε_{1,0} ≠ 0`),
-explaining the `O(ε τ^2)` error term when `(f - f^ε) / ε` is non-smooth (`eq. (11)`). -/
+explaining the `O(ε τ^2)` error term when `(f - f^ε) / ε` is non-smooth
+(`Sections/mixedRK.tex`, lines 161--164). -/
 theorem tableau4s3pC_not_decoupled :
     tableau4s3pC.weights 1 * tableau4s3pC.lowMatrix 1 0 ≠ 0 := by
   simp only [tableau4s3pC, Matrix.of_apply, Fin.isValue]
@@ -434,7 +440,7 @@ theorem tableau4s3pC_not_decoupled :
 
 /-- Classical order and smooth Grant order-3 condition residuals for `tableau4s3pC`: exact order 1
 and `< 2e-15` residuals for order-2/3 and all four smooth Grant order-3 conditions, explaining
-`E_C = O(τ^3) + O(ε τ^3)` for smooth perturbations (`eq. (10)`). -/
+`E_C = O(τ^3) + O(ε τ^3)` for smooth perturbations (`Sections/mixedRK.tex`, lines 158--160). -/
 theorem tableau4s3pC_order_and_grant_residuals :
     tableau4s3pC.toButcherTableau.IsOrderOne ∧
       |(∑ i : Fin 4, tableau4s3pC.weights i * tableau4s3pC.nodes i) - 1 / 2| < 2e-15 ∧
@@ -531,19 +537,25 @@ end Method4s3pC
 section IEEE754AndFP16
 
 /-- Smallest positive normal number `2 ^ (-14)` in IEEE 754 binary16 (`p = 11`, `emin = -14`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ieeeBinary16MinNormal : ℝ := (2 : ℝ) ^ (-14 : ℤ)
 /-- Largest normal number `2 ^ 15 * (2 - 2 ^ (1 - 11)) = 65504` in IEEE 754 binary16. -/
+@[nolint defsWithUnderscore]
 noncomputable def ieeeBinary16MaxNormal : ℝ :=
   (2 : ℝ) ^ (15 : ℤ) * (2 - (2 : ℝ) ^ (1 - (11 : ℤ)))
 /-- Smallest positive normal number `2 ^ (-126)` in IEEE 754 binary32 (`p = 24`, `emin = -126`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ieeeBinary32MinNormal : ℝ := (2 : ℝ) ^ (-126 : ℤ)
 /-- Largest normal number `2 ^ 127 * (2 - 2 ^ (1 - 24))` in IEEE 754 binary32. -/
+@[nolint defsWithUnderscore]
 noncomputable def ieeeBinary32MaxNormal : ℝ :=
   (2 : ℝ) ^ (127 : ℤ) * (2 - (2 : ℝ) ^ (1 - (24 : ℤ)))
 /-- Smallest positive normal number `2 ^ (-1022)` in IEEE 754 binary64 (`p = 53`,
 `emin = -1022`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ieeeBinary64MinNormal : ℝ := (2 : ℝ) ^ (-1022 : ℤ)
 /-- Largest normal number `2 ^ 1023 * (2 - 2 ^ (1 - 53))` in IEEE 754 binary64. -/
+@[nolint defsWithUnderscore]
 noncomputable def ieeeBinary64MaxNormal : ℝ :=
   (2 : ℝ) ^ (1023 : ℤ) * (2 - (2 : ℝ) ^ (1 - (53 : ℤ)))
 
@@ -579,7 +591,7 @@ private lemma isBinaryFloat_maxNormal {p : ℕ} (hp : 2 ≤ p) (emax : ℤ) :
     rw [h1, h2e, h3e]
     ring
 
-/-- IEEE 754 Table 1 (`tab:normalnumbers`, lines 203--205) grid membership and exact value
+/-- IEEE 754 Table 5 (`tab:normalnumbers`, lines 203--205) grid membership and exact value
 `ieeeBinary16MaxNormal = 65504`. -/
 theorem ieeeNormalBounds_isBinaryFloat :
     FloatingPoint.IsBinaryFloat 11 ieeeBinary16MinNormal ∧
@@ -608,6 +620,7 @@ theorem halfPrecision_inv_sq_overflow_at_003 :
 /-- Split Butcher tableau of Method `4s3pA` with `lowMatrix` rounded to IEEE 754 binary16
 (`FloatingPoint.rnBinade 11`), modeling the half-precision coefficient truncation in Subsection 2.3
 (`fig:StabilityMPA`, lines 217--228). -/
+@[nolint defsWithUnderscore]
 noncomputable def tableau4s3pAFP16 : SplitButcherTableau 4 where
   highMatrix := tableau4s3pA.highMatrix
   lowMatrix := Matrix.of fun i j ↦ FloatingPoint.rnBinade 11 (tableau4s3pA.lowMatrix i j)

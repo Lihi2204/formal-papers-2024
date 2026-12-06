@@ -32,6 +32,9 @@ step-counter strategy wins `TPsupge`.
 - `Papers.arxiv_2406_17482.bitIllustration_oneBit_wins`
 - `Papers.arxiv_2406_17482.bitIllustration_no_stepCounter_wins`
 - `Papers.arxiv_2406_17482.stepCounter_insufficient_tpSupGe_acyclic`
+- `Papers.arxiv_2406_17482.bitIllustrationGt_oneBit_wins`
+- `Papers.arxiv_2406_17482.bitIllustrationGt_no_stepCounter_wins`
+- `Papers.arxiv_2406_17482.stepCounter_insufficient_tpSupGt_acyclic`
 
 ## References
 
@@ -82,6 +85,16 @@ private theorem not_mem_objTPsupGe_of_eventually_le {w : ωSequence ℚ} {N : �
   have h3 : (-(1 : ℚ) / (M : ℚ)) * (M : ℚ) ≤ c * (M : ℚ) :=
     mul_le_mul_of_nonneg_right (le_trans htp hjle) (le_of_lt hM_pos)
   nlinarith
+
+private theorem not_mem_objTPsupGt_of_eventually_le_zero {w : ωSequence ℚ} {N : ℕ}
+    (hbdd : ∀ j ≥ N, tpPrefix w j ≤ 0) : w ∉ objTPsupGt := by
+  rw [mem_objTPsupGt_iff]
+  rintro ⟨m, hm, h⟩
+  obtain ⟨j, hj, hle⟩ := h (max N 1) (le_max_right _ _)
+  have h0 : tpPrefix w j ≤ 0 := hbdd j (le_trans (le_max_left _ _) hj)
+  have hm_pos : (0 : ℚ) < (m : ℚ) := by exact_mod_cast (show 0 < m by omega)
+  have hpos : (0 : ℚ) < 1 / (m : ℚ) := div_pos zero_lt_one hm_pos
+  linarith
 
 private theorem not_mem_objTPsupInf_of_not_objTPsupGe {w : ωSequence ℚ}
     (h : w ∉ objTPsupGe) : w ∉ objTPsupInf := by
@@ -691,34 +704,32 @@ private theorem bitIllus_p1Spike_walk (ρ : Play bitIllustrationArena .v0) {n i 
     · have : (i : ℚ) ≤ (k : ℚ) := by exact_mod_cast (show i ≤ k by omega)
       linarith
 
-/-- **Example `ex:bitIllustration` (part 1)** (`main.tex:532-536`): in `bitIllustrationArena`,
-Player 1 has a winning 1-bit (`Bool`) finite-memory strategy for `TPsupge` from `.v0`. -/
-theorem bitIllustration_oneBit_wins :
-    ∃ σ : MemoryStrategy bitIllustrationArena Bool,
-      (σ.toStrategy .v0).IsWinning objTPsupGe := by
-  let σ : MemoryStrategy bitIllustrationArena Bool :=
-    { mem :=
-        { init := false
-          update := fun b e =>
-            match e with
-            | .p2ChooseZero _ => false
-            | .p2ChooseSpike _ => true
-            | _ => b }
-      choose := fun w hp b => by
-        cases w with
-        | u i => exact if b then .p1ChooseZero i else .p1ChooseSpike i
-        | p1Zero i s => exact .p1ZeroStep i s
-        | p1Spike i s => exact .p1SpikeStep i s
-        | v0 | v _ | p2Zero _ _ | p2Spike _ _ => cases hp
-      choose_valid := fun w hp b => by
-        cases w with
-        | u i => dsimp only; split_ifs <;> rfl
-        | p1Zero i s => rfl
-        | p1Spike i s => rfl
-        | v0 | v _ | p2Zero _ _ | p2Spike _ _ => cases hp }
-  refine ⟨σ, ?_⟩
-  rw [Strategy.isWinning_iff]
-  intro ρ hρ
+private def bitIllusOneBitStrat : MemoryStrategy bitIllustrationArena Bool where
+  mem :=
+    { init := false
+      update := fun b e =>
+        match e with
+        | .p2ChooseZero _ => false
+        | .p2ChooseSpike _ => true
+        | _ => b }
+  choose := fun w hp b => by
+    cases w with
+    | u i => exact if b then .p1ChooseZero i else .p1ChooseSpike i
+    | p1Zero i s => exact .p1ZeroStep i s
+    | p1Spike i s => exact .p1SpikeStep i s
+    | v0 | v _ | p2Zero _ _ | p2Spike _ _ => cases hp
+  choose_valid := fun w hp b => by
+    cases w with
+    | u i => dsimp only; split_ifs <;> rfl
+    | p1Zero i s => rfl
+    | p1Spike i s => rfl
+    | v0 | v _ | p2Zero _ _ | p2Spike _ _ => cases hp
+
+private theorem bitIllusOneBit_round_zero (ρ : Play bitIllustrationArena .v0)
+    (hρ : (bitIllusOneBitStrat.toStrategy .v0).PlayConsistent ρ) :
+    ∀ i : ℕ, ∃ j, bitIllusRoundStart i ≤ j ∧ tpPrefix ρ.col j = 0 := by
+  let σ := bitIllusOneBitStrat
+  have hρ : (σ.toStrategy .v0).PlayConsistent ρ := hρ
   have he0 : ρ.edges 0 = .initEdge := by
     have hv := ρ.valid_zero
     cases he : ρ.edges 0 with
@@ -760,7 +771,7 @@ theorem bitIllustration_oneBit_wins :
             change -((i + 1 : ℕ) : ℚ) + 0 = -((i + 1 : ℕ) : ℚ)
             ring
           have hm_n1 : σ.mem.eval (ρ.take (n + 1)) = false := by
-            rw [Play.take_succ, MemoryStructure.eval_snoc, he]
+            rw [Play.take_succ, MemoryStructure.eval_snoc, he]; rfl
           rcases bitIllus_p2Zero_walk ρ hv_n1 with ⟨hv_u, htp_u, hmem_u⟩
           have hm_u : σ.mem.eval (ρ.take (n + 1 + (2 * i + 2))) = false := by
             rw [hmem_u σ (fun _ => rfl), hm_n1]
@@ -792,7 +803,7 @@ theorem bitIllustration_oneBit_wins :
           have htp_n1 : tpPrefix ρ.col (n + 1) = -((i + 1 : ℕ) : ℚ) + 1 := by
             rw [tpPrefix_succ, Play.col_apply, he, htpi]; rfl
           have hm_n1 : σ.mem.eval (ρ.take (n + 1)) = true := by
-            rw [Play.take_succ, MemoryStructure.eval_snoc, he]
+            rw [Play.take_succ, MemoryStructure.eval_snoc, he]; rfl
           rcases bitIllus_p2Spike_walk ρ hv_n1 with ⟨hv_u, _, htp_u, _, hmem_u⟩
           have hm_u : σ.mem.eval (ρ.take (n + 1 + (2 * i + 2))) = true := by
             rw [hmem_u σ (fun _ => rfl), hm_n1]
@@ -837,7 +848,7 @@ theorem bitIllustration_oneBit_wins :
         change -((i + 1 : ℕ) : ℚ) + 0 = -((i + 1 : ℕ) : ℚ)
         ring
       have hm_n1 : σ.mem.eval (ρ.take (n + 1)) = false := by
-        rw [Play.take_succ, MemoryStructure.eval_snoc, he]
+        rw [Play.take_succ, MemoryStructure.eval_snoc, he]; rfl
       rcases bitIllus_p2Zero_walk ρ hv_n1 with ⟨hv_u, htp_u, hmem_u⟩
       have hm_u : σ.mem.eval (ρ.take (n + 1 + (2 * i + 2))) = false := by
         rw [hmem_u σ (fun _ => rfl), hm_n1]
@@ -870,6 +881,14 @@ theorem bitIllustration_oneBit_wins :
       rw [hpeak, htp_n1]; push_cast; ring
     | initEdge | p2ZeroStep _ _ | p2SpikeStep _ _ | p1ChooseZero _ | p1ChooseSpike _
     | p1ZeroStep _ _ | p1SpikeStep _ _ => simp [bitIllustrationArena, he] at hfv
+  exact fun i => (hround i).2.2
+
+/-- **Example `ex:bitIllustration` (part 1)** (`main.tex:532-536`): in `bitIllustrationArena`,
+Player 1 has a winning 1-bit (`Bool`) finite-memory strategy for `TPsupge` from `.v0`. -/
+theorem bitIllustration_oneBit_wins :
+    ∃ σ : MemoryStrategy bitIllustrationArena Bool,
+      (σ.toStrategy .v0).IsWinning objTPsupGe := by
+  refine ⟨bitIllusOneBitStrat, (Strategy.isWinning_iff _ _).2 fun ρ hρ => ?_⟩
   have hstart_ge : ∀ i : ℕ, i ≤ bitIllusRoundStart i := by
     intro i
     induction i with
@@ -878,18 +897,16 @@ theorem bitIllustration_oneBit_wins :
   rw [mem_objTPsupGe_iff_open]
   intro m hm
   rw [mem_objTPsupGeOpen_iff]
-  rcases (hround m).2.2 with ⟨j, hj, htp0⟩
+  rcases bitIllusOneBit_round_zero ρ hρ m with ⟨j, hj, htp0⟩
   refine ⟨j, le_trans (hstart_ge m) hj, ?_⟩
   rw [htp0, neg_div]
   have hm_pos : (0 : ℚ) < (m : ℚ) := by exact_mod_cast (show 0 < m by omega)
   exact neg_nonpos.2 (div_nonneg zero_le_one (le_of_lt hm_pos))
 
-/-- **Example `ex:bitIllustration` (part 2)** (`main.tex:537-547`): in `bitIllustrationArena`,
-no step-counter strategy wins `TPsupge` from `.v0`. -/
-theorem bitIllustration_no_stepCounter_wins (σ : StepCounterStrategy bitIllustrationArena) :
-    ¬ (σ.toStrategy .v0).IsWinning objTPsupGe := by
-  intro hwin
-  obtain ⟨τ, hτ_win⟩ := encoding_the_step_memoryless bitIllusDist bitIllustration_sameLength hwin
+private theorem bitIllus_memoryless_bad_play (τ : MemorylessStrategy bitIllustrationArena) :
+    ∃ (ρ : Play bitIllustrationArena .v0) (N : ℕ), 1 ≤ N ∧
+      (τ.toStrategy .v0).PlayConsistent ρ ∧
+      ∀ j ≥ N, tpPrefix ρ.col j ≤ -1 := by
   have hτ_u : ∀ i : ℕ, τ.choose (.u i) rfl = .p1ChooseZero i ∨
       τ.choose (.u i) rfl = .p1ChooseSpike i := by
     intro i
@@ -971,7 +988,6 @@ theorem bitIllustration_no_stepCounter_wins (σ : StepCounterStrategy bitIllustr
       | p1ChooseZero _ | p1ChooseSpike _ | p1ZeroStep _ _ => simp [bitIllustrationArena, he] at hv
   by_cases hall : ∀ i : ℕ, τ.choose (.u i) rfl = .p1ChooseZero i
   · let ρ := buildPlay false
-    have hρ_in : ρ.col ∈ objTPsupGe := (Strategy.isWinning_iff _ _).1 hτ_win ρ (hbuild_cons false)
     have hno_spike : ∀ n : ℕ, 1 ≤ n → bitIllustrationArena.col (ρ.edges n) = 0 := by
       have hvert : ∀ n : ℕ,
           1 ≤ n → ρ.vertex n ≠ .v0 ∧ (∀ i s, ρ.vertex n ≠ .p2Spike i s) ∧
@@ -1036,14 +1052,12 @@ theorem bitIllustration_no_stepCounter_wins (σ : StepCounterStrategy bitIllustr
         rw [← Nat.add_assoc, tpPrefix_succ, Play.col_apply, hno_spike (1 + d) (by omega),
           ih (by omega)]
         ring
-    exact not_mem_objTPsupGe_of_eventually_le (N := 1) (c := -1) (by norm_num)
-      (fun j hj => le_of_eq (htp_neg1 j hj)) hρ_in
+    exact ⟨ρ, 1, le_rfl, hbuild_cons false, fun j hj => le_of_eq (htp_neg1 j hj)⟩
   · push Not at hall
     rcases hall with ⟨i₀, hi₀⟩
     have hi₀_sp : τ.choose (.u i₀) rfl = .p1ChooseSpike i₀ :=
       (hτ_u i₀).resolve_left hi₀
     let ρ := buildPlay true
-    have hρ_in : ρ.col ∈ objTPsupGe := (Strategy.isWinning_iff _ _).1 hτ_win ρ (hbuild_cons true)
     have hedge_at_v : ∀ n i, ρ.vertex n = .v i → ρ.edges n = .p2ChooseSpike i := by
       intro n i hvn
       rw [hbuild_edge, hvn]; rfl
@@ -1200,10 +1214,25 @@ theorem bitIllustration_no_stepCounter_wins (σ : StepCounterStrategy bitIllustr
         have := hmono (i + 1) (i₀ + 1) hle'
         omega
       exact ⟨i, hi_gt, hi_ge, le_of_lt hi_lt⟩
-    refine not_mem_objTPsupGe_of_eventually_le (N := bitIllusRoundStart (i₀ + 1)) (c := -1)
-      (by norm_num) (fun j hj => ?_) hρ_in
+    have h1_le : 1 ≤ bitIllusRoundStart (i₀ + 1) := by
+      have hmono : ∀ a b, a ≤ b → bitIllusRoundStart a ≤ bitIllusRoundStart b := by
+        intro a b hab; induction hab with
+        | refl => exact le_rfl
+        | @step b _ ih => simp only [bitIllusRoundStart]; omega
+      exact hmono 0 (i₀ + 1) (Nat.zero_le _)
+    refine ⟨ρ, bitIllusRoundStart (i₀ + 1), h1_le, hbuild_cons true, fun j hj => ?_⟩
     rcases hcover j hj with ⟨i, hi, hlo, hhi⟩
     exact hround_max i hi j hlo hhi
+
+/-- **Example `ex:bitIllustration` (part 2)** (`main.tex:537-547`): in `bitIllustrationArena`,
+no step-counter strategy wins `TPsupge` from `.v0`. -/
+theorem bitIllustration_no_stepCounter_wins (σ : StepCounterStrategy bitIllustrationArena) :
+    ¬ (σ.toStrategy .v0).IsWinning objTPsupGe := by
+  intro hwin
+  obtain ⟨τ, hτ_win⟩ := encoding_the_step_memoryless bitIllusDist bitIllustration_sameLength hwin
+  rcases bitIllus_memoryless_bad_play τ with ⟨ρ, N, _, hcons, hbdd⟩
+  exact not_mem_objTPsupGe_of_eventually_le (N := N) (c := -1) (by norm_num) hbdd
+    ((Strategy.isWinning_iff _ _).1 hτ_win ρ hcons)
 
 /-- **Lemma `lem:noSCforTP`** (`main.tex:342, 378, 482, 525-548`): step-counter strategies do not
 suffice for `TPsupge`, even over acyclic finitely branching arenas with weights in `{-1, 0, 1}`. -/
@@ -1217,6 +1246,228 @@ theorem stepCounter_insufficient_tpSupGe_acyclic :
   refine ⟨bitIllustration_isFinitelyBranching, bitIllustration_isAcyclic,
     bitIllustration_weights_small, ?_, bitIllustration_no_stepCounter_wins⟩
   rcases bitIllustration_oneBit_wins with ⟨σ, hwin⟩
+  exact (Arena.mem_winningRegion_iff _ _ _).2 ⟨σ.toStrategy .v0, hwin⟩
+
+/-! ### Shifted Variant `bitIllustrationGtArena` for `TPsupg` (`lem:noSCforTP`) -/
+
+/-- Variant of `bitIllustrationArena` with `initEdge` weight `0` (shifted by `+1` from
+`bitIllustrationArena`), witnessing step-counter insufficiency for `TPsupg` (`lem:noSCforTP`). -/
+def bitIllustrationGtArena : Arena BitIllusV BitIllusE ℚ where
+  owner := bitIllustrationArena.owner
+  fromVertex := bitIllustrationArena.fromVertex
+  toVertex := bitIllustrationArena.toVertex
+  col
+    | .initEdge => 0
+    | e => bitIllustrationArena.col e
+  nonblocking := bitIllustrationArena.nonblocking
+
+private theorem bitIllusGt_isValidHistory_iff (v : BitIllusV) (es : List BitIllusE) :
+    bitIllustrationGtArena.IsValidHistory v es ↔ bitIllustrationArena.IsValidHistory v es := by
+  induction es generalizing v with
+  | nil => simp [Arena.isValidHistory_nil]
+  | cons e es ih =>
+    rw [Arena.isValidHistory_cons_iff, Arena.isValidHistory_cons_iff]
+    exact and_congr Iff.rfl (ih _)
+
+private theorem bitIllusGt_lastVertex (v : BitIllusV) (es : List BitIllusE) :
+    bitIllustrationGtArena.lastVertex v es = bitIllustrationArena.lastVertex v es := by
+  induction es generalizing v with
+  | nil => simp [Arena.lastVertex_nil]
+  | cons e es ih =>
+    rw [Arena.lastVertex_cons, Arena.lastVertex_cons]
+    exact ih _
+
+/-- `bitIllustrationGtArena` is finitely branching (out-degree at most 2). -/
+theorem bitIllustrationGt_isFinitelyBranching : bitIllustrationGtArena.IsFinitelyBranching := by
+  rw [Arena.isFinitelyBranching_iff]
+  intro v
+  have h := (Arena.isFinitelyBranching_iff _).1 bitIllustration_isFinitelyBranching v
+  have heq : bitIllustrationGtArena.outEdges v = bitIllustrationArena.outEdges v := by
+    ext e; simp [Arena.mem_outEdges, bitIllustrationGtArena]
+  rwa [heq]
+
+/-- `bitIllustrationGtArena` is acyclic. -/
+theorem bitIllustrationGt_isAcyclic : bitIllustrationGtArena.IsAcyclic := by
+  rw [Arena.isAcyclic_iff]
+  intro v es hval hne
+  rw [bitIllusGt_lastVertex]
+  exact (Arena.isAcyclic_iff _).1 bitIllustration_isAcyclic v es
+    ((bitIllusGt_isValidHistory_iff v es).1 hval) hne
+
+/-- Every edge of `bitIllustrationGtArena` has weight in `{-1, 0, 1}`. -/
+theorem bitIllustrationGt_weights_small (e : BitIllusE) :
+    bitIllustrationGtArena.col e = -1 ∨ bitIllustrationGtArena.col e = 0 ∨
+      bitIllustrationGtArena.col e = 1 := by
+  cases e with
+  | initEdge => exact Or.inr (Or.inl rfl)
+  | p2ChooseZero _ | p2ChooseSpike _ | p2ZeroStep _ _ | p2SpikeStep _ _
+  | p1ChooseZero _ | p1ChooseSpike _ | p1ZeroStep _ _ | p1SpikeStep _ _ =>
+    simpa [bitIllustrationGtArena] using bitIllustration_weights_small _
+
+/-- Every history from `.v0` in `bitIllustrationGtArena` reaching vertex `w` has length
+`bitIllusDist w`. -/
+theorem bitIllustrationGt_sameLength (h : History bitIllustrationGtArena .v0) :
+    h.length = bitIllusDist h.target :=
+  sameLength_of_strict_dist bitIllusDist rfl
+    (fun e => by simpa [bitIllustrationGtArena] using bitIllusDist_step e) h
+
+private theorem bitIllusGt_play_vertex (ρ : Play bitIllustrationGtArena .v0) (n : ℕ) :
+    (⟨ρ.edges, ρ.valid_zero, ρ.valid_step⟩ : Play bitIllustrationArena .v0).vertex n =
+      ρ.vertex n := by
+  induction n with
+  | zero => rw [Play.vertex_zero, Play.vertex_zero]
+  | succ n _ => rw [Play.vertex_succ, Play.vertex_succ]; rfl
+
+private theorem bitIllusGt_tpPrefix_eq (ρ : Play bitIllustrationGtArena .v0) {n : ℕ} (hn : 1 ≤ n) :
+    tpPrefix ρ.col n =
+      tpPrefix (Play.col (A := bitIllustrationArena)
+        ⟨ρ.edges, ρ.valid_zero, ρ.valid_step⟩) n + 1 := by
+  let ρ₀ : Play bitIllustrationArena .v0 := ⟨ρ.edges, ρ.valid_zero, ρ.valid_step⟩
+  have he0 : ρ.edges 0 = .initEdge := by
+    have hv := ρ.valid_zero
+    cases he : ρ.edges 0 with
+    | initEdge => rfl
+    | p2ChooseZero _ | p2ChooseSpike _ | p2ZeroStep _ _ | p2SpikeStep _ _
+    | p1ChooseZero _ | p1ChooseSpike _ | p1ZeroStep _ _ | p1SpikeStep _ _ =>
+      simp [bitIllustrationGtArena, bitIllustrationArena, he] at hv
+  have hne0 : ∀ k : ℕ, 1 ≤ k → ρ.edges k ≠ .initEdge := by
+    intro k hk hek
+    have hfv := ρ₀.fromVertex_edges k
+    have hek' : ρ₀.edges k = .initEdge := hek
+    rw [hek'] at hfv
+    have hv0 : ρ₀.vertex k = .v0 := hfv.symm
+    have hlen : (ρ₀.take k).length = bitIllusDist (ρ₀.vertex k) := by
+      simpa [Play.target_take] using bitIllustration_sameLength (ρ₀.take k)
+    rw [Play.length_take, hv0] at hlen
+    change k = 0 at hlen
+    omega
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hn
+  induction d with
+  | zero =>
+    rw [Nat.add_zero, tpPrefix_succ, tpPrefix_succ, tpPrefix_zero, tpPrefix_zero,
+      Play.col_apply, Play.col_apply, he0]
+    change 0 + (0 : ℚ) = 0 + (-1 : ℚ) + 1
+    ring
+  | succ d ih =>
+    have hcol : bitIllustrationGtArena.col (ρ.edges (1 + d)) =
+        bitIllustrationArena.col (ρ₀.edges (1 + d)) := by
+      have hne := hne0 (1 + d) (by omega)
+      cases he : ρ.edges (1 + d) with
+      | initEdge => exact (hne he).elim
+      | p2ChooseZero _ | p2ChooseSpike _ | p2ZeroStep _ _ | p2SpikeStep _ _
+      | p1ChooseZero _ | p1ChooseSpike _ | p1ZeroStep _ _ | p1SpikeStep _ _ => rfl
+    rw [← Nat.add_assoc, tpPrefix_succ, tpPrefix_succ, Play.col_apply, Play.col_apply, hcol,
+      ih (by omega)]
+    ring
+
+/-- In `bitIllustrationGtArena`, Player 1 has a winning 1-bit (`Bool`) finite-memory strategy for
+`TPsupg` from `.v0`. -/
+theorem bitIllustrationGt_oneBit_wins :
+    ∃ σ : MemoryStrategy bitIllustrationGtArena Bool,
+      (σ.toStrategy .v0).IsWinning objTPsupGt := by
+  let σ : MemoryStrategy bitIllustrationGtArena Bool :=
+    { mem := ⟨bitIllusOneBitStrat.mem.init, bitIllusOneBitStrat.mem.update⟩
+      choose := bitIllusOneBitStrat.choose
+      choose_valid := bitIllusOneBitStrat.choose_valid }
+  refine ⟨σ, (Strategy.isWinning_iff _ _).2 fun ρ hρ => ?_⟩
+  let ρ₀ : Play bitIllustrationArena .v0 := ⟨ρ.edges, ρ.valid_zero, ρ.valid_step⟩
+  have hev : ∀ n : ℕ, bitIllusOneBitStrat.mem.eval (ρ₀.take n) = σ.mem.eval (ρ.take n) := by
+    intro n
+    induction n with
+    | zero =>
+      have hz₀ : ρ₀.take 0 = History.nil bitIllustrationArena .v0 :=
+        History.ext (by rw [Play.edges_take, History.edges_nil, ωSequence.take_zero])
+      have hz : ρ.take 0 = History.nil bitIllustrationGtArena .v0 :=
+        History.ext (by rw [Play.edges_take, History.edges_nil, ωSequence.take_zero])
+      rw [hz₀, hz, MemoryStructure.eval_nil, MemoryStructure.eval_nil]
+    | succ n ih =>
+      rw [Play.take_succ, Play.take_succ, MemoryStructure.eval_snoc, MemoryStructure.eval_snoc, ih]
+  have hρ₀ : (bitIllusOneBitStrat.toStrategy .v0).PlayConsistent ρ₀ := by
+    rw [Strategy.playConsistent_iff]
+    intro n hp
+    have hp' : bitIllustrationGtArena.owner (ρ.vertex n) = .p1 := by
+      rw [← bitIllusGt_play_vertex ρ n]; exact hp
+    have h1 := (Strategy.playConsistent_iff _ _).1 hρ n hp'
+    rw [MemoryStrategy.toStrategy_choose] at h1 ⊢
+    have htgt : (ρ₀.take n).target = (ρ.take n).target := by
+      rw [Play.target_take, Play.target_take, bitIllusGt_play_vertex]
+    have hp₁ : bitIllustrationArena.owner (ρ₀.take n).target = .p1 := by
+      rw [Play.target_take]; exact hp
+    have hp₂ : bitIllustrationGtArena.owner (ρ.take n).target = .p1 := by
+      rw [Play.target_take]; exact hp'
+    have hch : ∀ {v₁ v₂ : BitIllusV} (hv : v₁ = v₂) hp₁ hp₂ {b₁ b₂ : Bool} (hb : b₁ = b₂),
+        bitIllusOneBitStrat.choose v₁ hp₁ b₁ = σ.choose v₂ hp₂ b₂ := by
+      rintro v₁ v₂ rfl _ _ b₁ b₂ rfl; rfl
+    rw [hch htgt hp₁ hp₂ (hev n)]
+    exact h1
+  have hstart_ge : ∀ i : ℕ, i ≤ bitIllusRoundStart i := by
+    intro i
+    induction i with
+    | zero => decide
+    | succ i ih => simp only [bitIllusRoundStart]; omega
+  have h1_le : ∀ i : ℕ, 1 ≤ bitIllusRoundStart i := by
+    intro i
+    have h0 : bitIllusRoundStart 0 ≤ bitIllusRoundStart i := by
+      induction i with
+      | zero => exact le_rfl
+      | succ i ih => simp only [bitIllusRoundStart]; omega
+    exact le_trans (by decide) h0
+  rw [mem_objTPsupGt_iff]
+  refine ⟨1, le_rfl, fun i _ => ?_⟩
+  rcases bitIllusOneBit_round_zero ρ₀ hρ₀ i with ⟨j, hj, htp0⟩
+  have hj1 : 1 ≤ j := le_trans (h1_le i) hj
+  refine ⟨j, le_trans (hstart_ge i) hj, ?_⟩
+  rw [bitIllusGt_tpPrefix_eq ρ hj1, htp0]
+  norm_num
+
+/-- In `bitIllustrationGtArena`, no step-counter strategy wins `TPsupg` from `.v0`. -/
+theorem bitIllustrationGt_no_stepCounter_wins (σ : StepCounterStrategy bitIllustrationGtArena) :
+    ¬ (σ.toStrategy .v0).IsWinning objTPsupGt := by
+  intro hwin
+  obtain ⟨τGt, hτ_win⟩ :=
+    encoding_the_step_memoryless bitIllusDist bitIllustrationGt_sameLength hwin
+  let τ : MemorylessStrategy bitIllustrationArena := ⟨τGt.choose, τGt.choose_valid⟩
+  rcases bitIllus_memoryless_bad_play τ with ⟨ρ₀, N, hN1, hcons, hbdd⟩
+  let ρ : Play bitIllustrationGtArena .v0 := ⟨ρ₀.edges, ρ₀.valid_zero, ρ₀.valid_step⟩
+  have hconsGt : (τGt.toStrategy .v0).PlayConsistent ρ := by
+    rw [Strategy.playConsistent_iff]
+    intro n hp
+    have hp₀ : bitIllustrationArena.owner (ρ₀.vertex n) = .p1 := by
+      rw [bitIllusGt_play_vertex ρ n]; exact hp
+    have h1 := (Strategy.playConsistent_iff _ _).1 hcons n hp₀
+    rw [MemorylessStrategy.toStrategy_choose] at h1 ⊢
+    have htgt : (ρ.take n).target = (ρ₀.take n).target := by
+      rw [Play.target_take, Play.target_take, ← bitIllusGt_play_vertex ρ n]
+    have hp₁ : bitIllustrationGtArena.owner (ρ.take n).target = .p1 := by
+      rw [Play.target_take]; exact hp
+    have hp₂ : bitIllustrationArena.owner (ρ₀.take n).target = .p1 := by
+      rw [Play.target_take]; exact hp₀
+    have hch : ∀ {v₁ v₂ : BitIllusV} (hv : v₁ = v₂) hp₁ hp₂,
+        τGt.choose v₁ hp₁ = τ.choose v₂ hp₂ := by
+      rintro v₁ v₂ rfl _ _; rfl
+    rw [hch htgt hp₁ hp₂]
+    exact h1
+  refine not_mem_objTPsupGt_of_eventually_le_zero (N := N) (fun j hj => ?_)
+    ((Strategy.isWinning_iff _ _).1 hτ_win ρ hconsGt)
+  have hj1 : 1 ≤ j := le_trans hN1 hj
+  rw [bitIllusGt_tpPrefix_eq ρ hj1]
+  have hle := hbdd j hj
+  linarith
+
+/-- **Lemma `lem:noSCforTP` (`TPsupg` clause)** (`main.tex:342, 378, 482, 525-548`): step-counter
+strategies do not suffice for `TPsupg`, even over acyclic finitely branching arenas with weights
+in `{-1, 0, 1}`. -/
+theorem stepCounter_insufficient_tpSupGt_acyclic :
+    bitIllustrationGtArena.IsFinitelyBranching ∧
+    bitIllustrationGtArena.IsAcyclic ∧
+    (∀ e, bitIllustrationGtArena.col e = -1 ∨ bitIllustrationGtArena.col e = 0 ∨
+      bitIllustrationGtArena.col e = 1) ∧
+    BitIllusV.v0 ∈ bitIllustrationGtArena.WinningRegion objTPsupGt ∧
+    ∀ σ : StepCounterStrategy bitIllustrationGtArena,
+      ¬ (σ.toStrategy .v0).IsWinning objTPsupGt := by
+  refine ⟨bitIllustrationGt_isFinitelyBranching, bitIllustrationGt_isAcyclic,
+    bitIllustrationGt_weights_small, ?_, bitIllustrationGt_no_stepCounter_wins⟩
+  rcases bitIllustrationGt_oneBit_wins with ⟨σ, hwin⟩
   exact (Arena.mem_winningRegion_iff _ _ _).2 ⟨σ.toStrategy .v0, hwin⟩
 
 

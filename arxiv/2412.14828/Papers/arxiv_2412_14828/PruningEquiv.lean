@@ -1477,4 +1477,10 @@ theorem numericallyEquiv_su8_of_pruningEquiv {N : ℕ} {S₁ S₂ : CircuitStruc
       simp only [mul_assoc, ← mul_assoc (wirePermGate σ), h1, one_mul, mul_one]
   exact ⟨hdir h, hdir (Relation.EqvGen.symm _ _ h)⟩
 
+attribute [nolint defsWithUnderscore] circuitError instDecidableEqQubitPair3
+  instFintypeQubitPair3 QubitPair3.wires CircuitStructure layerGate structureGate
+  RealizableByStructure ApproxRealizableByStructure NumericallyEquiv ErrorEquiv rearrangePair
+  rearrangeStructure reverseStructure PruningEquiv PruningGroup z2Rev pruningAct
+  instMulActionPruningGroup pruningClosure prunedSpaceCard wirePermGate targetSU8
+
 end Papers.arxiv_2412_14828

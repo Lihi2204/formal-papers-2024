@@ -28,8 +28,8 @@ Numerical Algorithms*, `arXiv:2406.12856`).
 
 ## Main declarations
 
-- **Boundedness condition `(C1)` and componentwise Lipschitz bounds** (`\label{lem51}`,
-  `\eqref{eq51}`, `\eqref{eq:above}`):
+- **Boundedness condition `(C1)` and componentwise Lipschitz bounds** (Lemma 5,
+  Eqs. (21) and (22)):
   - `Papers.arxiv_2406_12856.HasComponentBounds`, `Papers.arxiv_2406_12856.hasComponentBounds_def`,
     `Papers.arxiv_2406_12856.hasComponentBounds_scalarPath`,
     `abs_rhs₁_scalarPath_sub_le`, `abs_rhs₂_scalarPath_sub_le`,
@@ -38,11 +38,11 @@ Numerical Algorithms*, `arXiv:2406.12856`).
     `Papers.arxiv_2406_12856.abs_rhs₂_scalarPath_sub_le_norm`,
     `Papers.arxiv_2406_12856.abs_rhs₃_scalarPath_sub_le_norm`,
     `Papers.arxiv_2406_12856.biazarLakeNetwork_lip_pos`.
-- **Counterexamples to literal `\label{thm52}`**:
+- **Counterexamples to literal Theorem 6**:
   - `Papers.arxiv_2406_12856.not_abs_rhs₁_sub_le_lip₁`,
     `Papers.arxiv_2406_12856.not_contraction_ffmlMap_of_componentwise_bound`,
     `Papers.arxiv_2406_12856.not_exists_fixedPoint_ffmlRaw_biazar_of_componentwise_bound`.
-- **Repaired `\label{thm52}` — Contractive regime (Banach fixed-point theorem & Picard
+- **Repaired Theorem 6 — Contractive regime (Banach fixed-point theorem & Picard
   iteration)**:
   - `norm_generalFfmlMap_sub_le`, `contractingWith_generalFfmlMap`,
     `Papers.arxiv_2406_12856.existsUnique_fixedPoint_generalFfmlMap_of_contracting`,
@@ -51,7 +51,7 @@ Numerical Algorithms*, `arXiv:2406.12856`).
     `Papers.arxiv_2406_12856.existsUnique_fixedPoint_ffmlMap_of_contracting`,
     `Papers.arxiv_2406_12856.tendsto_iterate_ffmlMap`,
     `Papers.arxiv_2406_12856.existsUnique_fixedPoint_biazar_of_contracting`.
-- **Repaired `\label{thm52}` — Global uniqueness and existence-uniqueness for all $S \ge 0$**:
+- **Repaired Theorem 6 — Global uniqueness and existence-uniqueness for all $S \ge 0$**:
   - `norm_ffmlMap_sub_apply_one_left`, `dist_le_gronwall_one_left`,
     `Papers.arxiv_2406_12856.fixedPoint_generalFfmlMap_one_left_unique`,
     `Papers.arxiv_2406_12856.fixedPoint_ffmlMap_one_left_unique`,
@@ -65,12 +65,12 @@ Numerical Algorithms*, `arXiv:2406.12856`).
 ## Source correspondence
 
 * `Kanwal_Hussain_Avci_Etemad_Rezapour_Torres-rv.tex`,
-  Section 4 (`\label{sec:4}`):
-  - `(C1)` and `\label{lem51}` (`\eqref{eq51}`, `\eqref{eq:above}`, lines 615–678):
+  Section 4:
+  - `(C1)` and Lemma 5 (Eqs. (21) and (22), lines 615–678):
     `HasComponentBounds`, `hasComponentBounds_scalarPath`,
     `abs_rhs₁_scalarPath_sub_le`, `abs_rhs₂_scalarPath_sub_le`,
     `abs_rhs₃_scalarPath_sub_le`, and `biazarLakeNetwork_lip_pos`.
-  - `\label{thm52}` (`\eqref{eq52}`, lines 683–809):
+  - Theorem 6 (Eq. (23), lines 683–809):
     `Papers.arxiv_2406_12856.not_abs_rhs₁_sub_le_lip₁`,
     `Papers.arxiv_2406_12856.not_contraction_ffmlMap_of_componentwise_bound`, and
     `not_exists_fixedPoint_ffmlRaw_biazar_of_componentwise_bound` refute the literal
@@ -81,20 +81,21 @@ Numerical Algorithms*, `arXiv:2406.12856`).
     (`Papers.arxiv_2406_12856.existsUnique_fixedPoint_ffmlMap_one_right`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
 
 namespace Papers.arxiv_2406_12856
 
-/-! ### Boundedness Condition `(C1)` and Componentwise Lipschitz Estimates (`\label{lem51}`) -/
+/-! ### Boundedness Condition `(C1)` and Componentwise Lipschitz Estimates (Lemma 5) -/
 
 section Lemma1
 
 /-- Componentwise boundedness condition `(C1)` of Section 4 on a triple of continuous scalar
 trajectories $L_1, L_2, L_3 \in \mathbb{C} = C([0, S], \mathbb{R})$: there exist $\beta_1, \beta_2,
 \beta_3 > 0$ such that $\|L_j\|_{\mathbb{C}} \le \beta_j$. -/
+@[expose]
 def HasComponentBounds {S : ℝ} (L₁ L₂ L₃ : ScalarPath S) : Prop :=
   ∃ β₁ β₂ β₃ : ℝ, 0 < β₁ ∧ 0 < β₂ ∧ 0 < β₃ ∧ ‖L₁‖ ≤ β₁ ∧ ‖L₂‖ ≤ β₂ ∧ ‖L₃‖ ≤ β₃
 
@@ -111,8 +112,8 @@ theorem hasComponentBounds_scalarPath {S : ℝ} (L₁ L₂ L₃ : ScalarPath S) 
   ⟨‖L₁‖ + 1, ‖L₂‖ + 1, ‖L₃‖ + 1, by positivity, by positivity, by positivity,
     by linarith [norm_nonneg L₁], by linarith [norm_nonneg L₂], by linarith [norm_nonneg L₃]⟩
 
-/-- Componentwise pointwise Lipschitz estimate for $\mathbb{Q}_1$ (`\label{lem51}`,
-`\eqref{eq:above}`) with $L_2, L_3$ fixed. -/
+/-- Componentwise pointwise Lipschitz estimate for $\mathbb{Q}_1$ (Lemma 5,
+Eq. (22)) with $L_2, L_3$ fixed. -/
 theorem abs_rhs₁_scalarPath_sub_le (N : LakeNetwork) (c : ℝ → ℝ) {S : ℝ}
     (L₁ L₁star L₂ L₃ : ScalarPath S) (s : Set.Icc (0 : ℝ) S) :
     |N.rhs₁ c s.1 (lakeVec (L₁ s) (L₂ s) (L₃ s)) -
@@ -121,8 +122,8 @@ theorem abs_rhs₁_scalarPath_sub_le (N : LakeNetwork) (c : ℝ → ℝ) {S : �
   simpa using N.abs_rhs₁_sub_of_eq c s.1
     (x := lakeVec (L₁ s) (L₂ s) (L₃ s)) (y := lakeVec (L₁star s) (L₂ s) (L₃ s)) rfl
 
-/-- Componentwise sup-norm Lipschitz estimate for $\mathbb{Q}_1$ (`\label{lem51}`,
-`\eqref{eq:above}`). -/
+/-- Componentwise sup-norm Lipschitz estimate for $\mathbb{Q}_1$ (Lemma 5,
+Eq. (22)). -/
 theorem abs_rhs₁_scalarPath_sub_le_norm (N : LakeNetwork) (c : ℝ → ℝ) {S : ℝ}
     (L₁ L₁star L₂ L₃ : ScalarPath S) (s : Set.Icc (0 : ℝ) S) :
     |N.rhs₁ c s.1 (lakeVec (L₁ s) (L₂ s) (L₃ s)) -
@@ -133,7 +134,7 @@ theorem abs_rhs₁_scalarPath_sub_le_norm (N : LakeNetwork) (c : ℝ → ℝ) {S
       simpa [ContinuousMap.sub_apply] using ContinuousMap.norm_coe_le_norm (L₁ - L₁star) s)
       N.lip₁_nonneg)
 
-/-- Componentwise pointwise Lipschitz estimate for $\mathbb{Q}_2$ (`\label{lem51}`) with
+/-- Componentwise pointwise Lipschitz estimate for $\mathbb{Q}_2$ (Lemma 5) with
 $L_1, L_3$ fixed. -/
 theorem abs_rhs₂_scalarPath_sub_le (N : LakeNetwork) {S : ℝ}
     (L₁ L₂ L₂star : ScalarPath S) (s : Set.Icc (0 : ℝ) S) :
@@ -142,7 +143,7 @@ theorem abs_rhs₂_scalarPath_sub_le (N : LakeNetwork) {S : ℝ}
   simpa using N.abs_rhs₂_sub_of_eq
     (x := lakeVec (L₁ s) (L₂ s) 0) (y := lakeVec (L₁ s) (L₂star s) 0) rfl
 
-/-- Componentwise sup-norm Lipschitz estimate for $\mathbb{Q}_2$ (`\label{lem51}`). -/
+/-- Componentwise sup-norm Lipschitz estimate for $\mathbb{Q}_2$ (Lemma 5). -/
 theorem abs_rhs₂_scalarPath_sub_le_norm (N : LakeNetwork) {S : ℝ}
     (L₁ L₂ L₂star : ScalarPath S) (s : Set.Icc (0 : ℝ) S) :
     |N.rhs₂ (lakeVec (L₁ s) (L₂ s) 0) - N.rhs₂ (lakeVec (L₁ s) (L₂star s) 0)| ≤
@@ -152,7 +153,7 @@ theorem abs_rhs₂_scalarPath_sub_le_norm (N : LakeNetwork) {S : ℝ}
       simpa [ContinuousMap.sub_apply] using ContinuousMap.norm_coe_le_norm (L₂ - L₂star) s)
       N.lip₂_nonneg)
 
-/-- Componentwise pointwise Lipschitz estimate for $\mathbb{Q}_3$ (`\label{lem51}`) with
+/-- Componentwise pointwise Lipschitz estimate for $\mathbb{Q}_3$ (Lemma 5) with
 $L_1, L_2$ fixed. -/
 theorem abs_rhs₃_scalarPath_sub_le (N : LakeNetwork) {S : ℝ}
     (L₁ L₂ L₃ L₃star : ScalarPath S) (s : Set.Icc (0 : ℝ) S) :
@@ -161,7 +162,7 @@ theorem abs_rhs₃_scalarPath_sub_le (N : LakeNetwork) {S : ℝ}
   simpa using N.abs_rhs₃_sub_of_eq
     (x := lakeVec (L₁ s) (L₂ s) (L₃ s)) (y := lakeVec (L₁ s) (L₂ s) (L₃star s)) rfl rfl
 
-/-- Componentwise sup-norm Lipschitz estimate for $\mathbb{Q}_3$ (`\label{lem51}`). -/
+/-- Componentwise sup-norm Lipschitz estimate for $\mathbb{Q}_3$ (Lemma 5). -/
 theorem abs_rhs₃_scalarPath_sub_le_norm (N : LakeNetwork) {S : ℝ}
     (L₁ L₂ L₃ L₃star : ScalarPath S) (s : Set.Icc (0 : ℝ) S) :
     |N.rhs₃ (lakeVec (L₁ s) (L₂ s) (L₃ s)) - N.rhs₃ (lakeVec (L₁ s) (L₂ s) (L₃star s))| ≤
@@ -172,7 +173,7 @@ theorem abs_rhs₃_scalarPath_sub_le_norm (N : LakeNetwork) {S : ℝ}
       N.lip₃_nonneg)
 
 /-- Strict positivity of the three Lipschitz constants $\alpha_1, \alpha_2, \alpha_3 > 0$ on the
-benchmark `biazarLakeNetwork` (`\label{lem51}`). -/
+benchmark `biazarLakeNetwork` (Lemma 5). -/
 theorem biazarLakeNetwork_lip_pos :
     0 < biazarLakeNetwork.lip₁ ∧ 0 < biazarLakeNetwork.lip₂ ∧ 0 < biazarLakeNetwork.lip₃ := by
   simp only [biazarLakeNetwork_lip₁, biazarLakeNetwork_lip₂, biazarLakeNetwork_lip₃]
@@ -180,7 +181,7 @@ theorem biazarLakeNetwork_lip_pos :
 
 end Lemma1
 
-/-! ### Counterexamples to Literal `\label{thm52}` -/
+/-! ### Counterexamples to Literal Theorem 6 -/
 
 section Counterexamples
 
@@ -196,7 +197,7 @@ private lemma abConst_one_half_gt : (3 / 4 : ℝ) < abConst (1 / 2) := by
 private lemma biazar_flow₁₃ : biazarLakeNetwork.flow₁₃ = 38 := rfl
 private lemma biazar_vol₃ : biazarLakeNetwork.vol₃ = 1180 := rfl
 
-/-- Counterexample refuting the decoupled proof step in `\label{thm52}` (`\eqref{eq52}` proof):
+/-- Counterexample refuting the decoupled proof step in Theorem 6 (Eq. (23) proof):
 at $c = 0$, $s = 0$, $x = (0, 0, 0)^T$, and $y = (0, 0, 1)^T$ on `biazarLakeNetwork`,
 $|\mathbb{Q}_1(0, x) - \mathbb{Q}_1(0, y)| = 38 / 1180 > 0 = \alpha_1 |x_0 - y_0|$. -/
 theorem not_abs_rhs₁_sub_le_lip₁ :
@@ -207,7 +208,7 @@ theorem not_abs_rhs₁_sub_le_lip₁ :
   dsimp only
   simp [LakeNetwork.rhs₁_def, biazar_flow₁₃, biazar_vol₃]
 
-/-- Counterexample refuting contraction under the componentwise condition `\eqref{eq52}` alone:
+/-- Counterexample refuting contraction under the componentwise condition Eq. (23) alone:
 on `biazarLakeNetwork` with $\theta = \sigma = 1$, $S = 20$, $c \equiv 0$, and $K_0 = 0$, the
 condition $\Lambda(1, 1, 20) \alpha_j < 1$ holds for every $j \in \{1, 2, 3\}$, yet
 $\mathrm{dist}(F(\mathrm{const}\, (0, 0, 1)^T), F(0)) > 1 =
@@ -267,9 +268,9 @@ theorem not_contraction_ffmlMap_of_componentwise_bound :
       linarith [show (1 : ℝ) < |760 / 1180| + |0| + |-(760 / 1180)| by norm_num]
     rwa [hK0, dist_eq_norm]
 
-/-- Counterexample refuting `\label{thm52}` when $0 < \theta < 1$ and $0 < \sigma < 1$: on
+/-- Counterexample refuting Theorem 6 when $0 < \theta < 1$ and $0 < \sigma < 1$: on
 `biazarLakeNetwork` with $\theta = \sigma = 1/2$, $S = 1$, $c \equiv 1$, and $K_0 = 0$, the
-componentwise condition `\eqref{eq52}` holds for all $j \in \{1, 2, 3\}$, yet no continuous
+componentwise condition Eq. (23) holds for all $j \in \{1, 2, 3\}$, yet no continuous
 trajectory $K \in \mathrm{LakePath}\ 1$ with $K(0) = 0$ solves the integral equation
 `ffmlRaw biazarLakeNetwork (fun _ ↦ 1) (1/2) (1/2) 1 zero_le_one 0 K s = K s` on $(0, 1]$. -/
 theorem not_exists_fixedPoint_ffmlRaw_biazar_of_componentwise_bound :
@@ -417,7 +418,7 @@ theorem not_exists_fixedPoint_ffmlRaw_biazar_of_componentwise_bound :
 
 end Counterexamples
 
-/-! ### Repaired `\label{thm52}`: Banach Contraction and Picard Convergence -/
+/-! ### Repaired Theorem 6: Banach Contraction and Picard Convergence -/
 
 section Contraction
 
@@ -478,7 +479,7 @@ theorem contractingWith_generalFfmlMap (Q : ℝ → LakeState → LakeState) (θ
   rw [dist_eq_norm, dist_eq_norm]
   exact norm_generalFfmlMap_sub_le Q θ σ S hS hθ0 hθ1 hσ0 hreg hQ hL0 hLip K₀ K₁ K₂
 
-/-- Banach contraction existence and uniqueness (`\label{thm52}`) for `generalFfmlMap` under the
+/-- Banach contraction existence and uniqueness (Theorem 6) for `generalFfmlMap` under the
 contractive condition $\Lambda(\theta, \sigma, S) L < 1$. -/
 theorem existsUnique_fixedPoint_generalFfmlMap_of_contracting (Q : ℝ → LakeState → LakeState)
     (θ σ S : ℝ) (hS : 0 ≤ S) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
@@ -521,7 +522,7 @@ theorem contractingWith_ffmlMap (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : �
   ⟨NNReal.coe_lt_coe.mp hcontract,
     lipschitzWith_ffmlMap N c θ σ S hS hθ0 hθ1 hσ0 hreg hc K₀⟩
 
-/-- Repaired Banach contraction theorem (`\label{thm52}`) for the compartmental system `ffmlMap`:
+/-- Repaired Banach contraction theorem (Theorem 6) for the compartmental system `ffmlMap`:
 existence and uniqueness whenever
 $\Lambda(\theta, \sigma, S) \cdot 2\max(\alpha_1, \alpha_2, \alpha_3) < 1$ and
 $\theta = 1 \lor \sigma = 1$. -/
@@ -561,7 +562,7 @@ theorem existsUnique_fixedPoint_biazar_of_contracting (c : ℝ → ℝ) (θ σ S
 
 end Contraction
 
-/-! ### Repaired `\label{thm52}`: Global Uniqueness via Fractional Gronwall -/
+/-! ### Repaired Theorem 6: Global Uniqueness via Fractional Gronwall -/
 
 section GlobalUniqueness
 
@@ -791,7 +792,7 @@ theorem fixedPoint_ffmlMap_one_left_unique (N : LakeNetwork) (c : ℝ → ℝ) {
   exact fixedPoint_generalFfmlMap_one_left_unique (N.rhs c) hS hσ0 (N.continuousOn_rhs hc)
     hL_nn (fun s _ x y ↦ N.norm_rhs_sub_le c s x y) K₀ hK₁ hK₂
 
-/-- Global existence and uniqueness (`\label{thm52}`, Regime A) for `ffmlMap` at $\theta = 1$,
+/-- Global existence and uniqueness (Theorem 6, Regime A) for `ffmlMap` at $\theta = 1$,
 for ALL $S \ge 0$, $\sigma > 0$, continuous $c$, and initial condition $K_0$. -/
 theorem existsUnique_fixedPoint_ffmlMap_one_left (N : LakeNetwork) (c : ℝ → ℝ) {σ S : ℝ}
     (hS : 0 ≤ S) (hσ0 : 0 < σ) (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState) :
@@ -967,7 +968,7 @@ theorem fixedPoint_ffmlMap_one_right_unique (N : LakeNetwork) (c : ℝ → ℝ) 
   simp only [zero_div, zero_mul] at hnorm
   exact sub_eq_zero.mp (norm_le_zero_iff.mp hnorm)
 
-/-- Global existence and uniqueness (`\label{thm52}`, Regime B) for `ffmlMap` at $\sigma = 1$,
+/-- Global existence and uniqueness (Theorem 6, Regime B) for `ffmlMap` at $\sigma = 1$,
 $\theta \in (0, 1]$, for ALL $S \ge 0$, continuous $c$, and $K_0$, whenever
 $\frac{1 - \theta}{\mathcal{AB}(\theta)} \cdot 2\max(\alpha_1, \alpha_2, \alpha_3) < 1$. -/
 theorem existsUnique_fixedPoint_ffmlMap_one_right (N : LakeNetwork) (c : ℝ → ℝ) {θ S : ℝ}

@@ -48,7 +48,7 @@ From `paper.tex`, Section 5 (lines 529–574):
   (lines 566–573).
 -/
 
-@[expose] public section
+public section
 
 open Filter Polynomial Set Topology
 
@@ -245,6 +245,7 @@ section GeneratingPolynomial
 
 /-- **Section 5, Definition 3**: the generating polynomial
 `F_m(x, t) = ∑_{i=0}^m r_{i,m}(x) t^i` in `ℝ[t]`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def higherCFPoly (m : ℕ) (x : ℝ) : ℝ[X] :=
   ∑ i ∈ Finset.range (m + 1), Polynomial.monomial i (higherCF i m x)
 

@@ -11,10 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2409_16545.Asymmetrical
-public import Papers.arxiv_2409_16545.Symmetrical
+public import PaperLib.Dynamics.RigidBody.EulerAngles
+public import Papers.arxiv_2409_16545.Setting
 
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Papers.arxiv_2409_16545.Asymmetrical
+import Papers.arxiv_2409_16545.Symmetrical
 
 /-!
 # $N$-Body Problem on $\mathbb{S}^2$: Proof of Theorem 1
@@ -39,16 +41,16 @@ $N$-Body Problem on the Two-Sphere*
    specialization `isRigidMotion_iff_isRelativeEquilibrium_on_sphere`, and the curved cotangent
    specialization `isRigidMotion_iff_isRelativeEquilibrium_cotangent`.
 4. **Witnesses and boundary counterexamples**: active non-collinear cotangent-potential witness,
-   non-rigid spherical negative witness, and compiling counterexamples to Proposition 2 at $I = 0$
-   (`counterexample_isotropic_nonconst_bodyAngularVel`) and the Section 3 line 384 remark when
-   $Q \equiv 0$ (`counterexample_all_principalMoments_zero`).
+   non-rigid spherical negative witness, and compiling boundary witnesses to Proposition 2 at
+   $I = 0$ (`counterexample_isotropic_nonconst_bodyAngularVel`) and the Section 3 line 384 remark
+   when $Q \equiv 0$ (`counterexample_all_principalMoments_zero`).
 
 ## Main declarations
 
 - **Principal-moment criteria**: `not_two_principalMoments_eq_zero_of_exists_ne_zero`,
   `principalMoment_one_two_pos_of_exists_ne_zero`,
   `not_two_principalMoments_eq_zero_of_unitSphere`,
-  `isotropic_principalMoment_pos_of_unitSphere` (all in `Papers.«arxiv-2409.16545»`).
+  `isotropic_principalMoment_pos_of_unitSphere` (all in `Papers.arxiv_2409_16545`).
 - **Unified rotating-frame & main theorem**: `const_bodyAngularVel_of_diagonal_frame`,
   `isRelativeEquilibrium_of_diagonal_frame`,
   `isRelativeEquilibrium_of_collinear_sphericalRigidMotion`,
@@ -82,17 +84,19 @@ From `20250309Rigid-motion-revisionEPCTF.tex`:
 
 ## Formalization notes
 
-- Section 3, line 384 asserts that at most one eigenvalue of $I$ can be zero; this holds whenever
-  `∃ i, Q i ≠ 0` (in particular on $\mathbb{S}^2$ with `Nonempty ι`), whereas `Q ≡ 0` gives
-  `I 0 = I 1 = I 2 = 0` (`counterexample_all_principalMoments_zero`).
-- Proposition 2 (lines 414–417) omits `I 0 ≠ 0`: for `r ≡ 0` and `Q ≡ 0`,
-  `R t = rotMatZ (t ^ 2)` gives a rigid `IsSphericalNBodySolution` with `I = ![0, 0, 0]` and
-  non-constant `Ω t = ![0, 0, 2 * t]` (`counterexample_isotropic_nonconst_bodyAngularVel`). On
-  $\mathbb{S}^2$ with `Nonempty ι`, `isotropic_principalMoment_pos_of_unitSphere` guarantees
-  `∀ k, 0 < I k`.
+- Section 3, line 384 asserts that at most one eigenvalue of $I$ can be zero; on $\mathbb{S}^2$
+  with `[Nonempty ι]` and positive masses this holds unconditionally
+  (`not_two_principalMoments_eq_zero_of_unitSphere`), and more generally whenever `∃ i, Q i ≠ 0`,
+  whereas in the extended variable-radius setting (`r ≡ 0`, `Q ≡ 0`) all moments vanish
+  (`counterexample_all_principalMoments_zero`).
+- Proposition 2 (lines 414–417) holds unconditionally on $\mathbb{S}^2$ with `[Nonempty ι]` and
+  positive masses (`isotropic_principalMoment_pos_of_unitSphere` guarantees `∀ k, 0 < I k`). In
+  the extended variable-radius setting (`r ≡ 0`, `Q ≡ 0`), `R t = rotMatZ (t ^ 2)` gives a rigid
+  `IsSphericalNBodySolution` with `I = ![0, 0, 0]` and non-constant `Ω t = ![0, 0, 2 * t]`
+  (`counterexample_isotropic_nonconst_bodyAngularVel`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_16545
 
@@ -320,7 +324,7 @@ theorem isRigidMotion_iff_isRelativeEquilibrium_cotangent {ι : Type*} [Fintype 
 
 end MainTheorem
 
-/-! ### 4. Witnesses and errata counterexamples -/
+/-! ### 4. Witnesses and boundary counterexamples -/
 
 section Witnesses
 
@@ -425,7 +429,7 @@ theorem counterexample_isotropic_nonconst_bodyAngularVel :
   have hq0 : (fun t i ↦ R t *ᵥ Q i) = fun (_ : ℝ) (_ : Fin 2) ↦ (0 : Fin 3 → ℝ) :=
     funext fun t ↦ funext fun i ↦ by simp [Q]
   have hsol : IsSphericalNBodySolution m r Set.univ (fun _ ↦ 0) (fun t i ↦ R t *ᵥ Q i) := by
-    rw [hq0]
+    rw [hq0, isSphericalNBodySolution_iff]
     refine ⟨fun _ _ ↦ 0, fun t ↦ ⟨trivial, differentiableAt_const (0 : ℝ), fun i ↦ ?_⟩⟩
     have h0 : (fun s : ℝ ↦ deriv (fun _ : ℝ ↦ (0 : Fin 3 → ℝ)) s) = fun _ ↦ 0 :=
       funext fun s ↦ (hasDerivAt_const s (0 : Fin 3 → ℝ)).deriv
@@ -453,8 +457,8 @@ theorem counterexample_isotropic_nonconst_bodyAngularVel :
   have hne : Ω 1 ≠ Ω 0 := fun h ↦ by
     have h2 := congrFun h 2
     simp [Ω] at h2
-  exact ⟨fun _ ↦ zero_lt_one, hSO, hRd, hΩ, fun _ _ _ _ _ ↦ rfl, hsol, hrig, hdiag, rfl, rfl,
-    hEuler, hne⟩
+  exact ⟨fun _ ↦ zero_lt_one, hSO, hRd, hΩ, isSO3InvariantOn_iff.mpr fun _ _ _ _ _ ↦ rfl, hsol,
+    hrig, hdiag, rfl, rfl, hEuler, hne⟩
 
 end Witnesses
 

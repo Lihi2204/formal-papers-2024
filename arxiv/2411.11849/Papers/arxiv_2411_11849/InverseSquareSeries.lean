@@ -34,7 +34,7 @@ under standard Lean axioms.
   differentiated intermediate series, and the specializations at
   $z = 0, 1, 2$.
 - `hasSum_two_pow_mul_oddHarmonic_div_sq_mul_centralBinom_mul_choose`: Corollary 4, obtained by
-  specializing `\label{eq.lchpe3r}` at $z = m' - 1/2$.
+  specializing `Eq. (23)` at $z = m' - 1/2$.
 - `hasSum_harmonicDiff_sq_add_harmonicTwoDiff_div_sq_mul_gammaChoose`,
   `hasSum_harmonic_sq_add_harmonicTwo_div_sq`,
   `hasSum_two_pow_div_sq_mul_centralBinom_mul_oddHarmonic_sq_add_oddHarmonicTwo`: Theorem 5 and
@@ -45,10 +45,10 @@ under standard Lean axioms.
 ## Source correspondence
 
 - `arXiv:2411.11849v1`:
-  - Section 4 (`\label{thm.f6brbmb}`, lines 239–256):
+  - Section 4 (`Theorem 2`, lines 239–256):
     `hasSum_one_div_sq_mul_gammaChoose_natCast_sub_half`,
     `hasSum_two_pow_div_sq_mul_centralBinom_mul_choose`, `hasSum_two_pow_div_sq_mul_centralBinom`.
-  - Section 4 (`\label{thm.zj0cogg}`, lines 258–285):
+  - Section 4 (`Theorem 3`, lines 258–285):
     `hasSum_harmonicDiff_div_sq_mul_gammaChoose`, `hasSum_harmonic_div_sq_mul_gammaChoose`,
     `hasSum_harmonic_div_sq`, `hasSum_harmonic_div_sq_mul_add_two`,
     `hasSum_harmonic_div_sq_mul_add_two_mul_add_three`.
@@ -69,7 +69,7 @@ under standard Lean axioms.
   specialization is printed as $\pi^2 / 4$ rather than $\pi^4 / 4$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_11849
 
@@ -191,7 +191,7 @@ private lemma hasSum_one_div_nat_add_sub_succ {k : ℕ} (hk : 1 ≤ k) :
     simpa using tendsto_const_nhds.sub (tendsto_one_div_nat_add_cast k)
   exact tendsto_nhds_unique hsumm.hasSum.tendsto_sum_nat ht ▸ hsumm.hasSum
 
-/-! ### Theorem 2 (`\label{thm.f6brbmb}`, lines 239–249) -/
+/-! ### Theorem 2 (lines 239–249) -/
 
 /-- Intermediate half-integer specialization of Theorem 1 (`line 253` of `arXiv:2411.11849v1`):
 for $m' \in \mathbb{N}$,
@@ -215,7 +215,7 @@ theorem tsum_one_div_sq_mul_gammaChoose_natCast_sub_half (m' : ℕ) :
       riemannZeta 2 - genHarmonic 2 ((m' : ℂ) - 1 / 2) :=
   (hasSum_one_div_sq_mul_gammaChoose_natCast_sub_half m').tsum_eq
 
-/-- **Theorem 2 (`Eq. (17)` / `\label{eq.nw1yuwc}` of `arXiv:2411.11849v1`, complex form)**:
+/-- **Theorem 2 (`Eq. (16)` of `arXiv:2411.11849v1`, complex form)**:
 for any $m' \in \mathbb{N}$,
 $$\sum_{n=1}^\infty \frac{2^{2n}}{n^2 \binom{2(n + m')}{n + m'} \binom{n + m'}{m'}}
 = \frac{1}{\binom{2m'}{m'}} \left(3 \zeta(2) - 4 O_{m'}^{(2)}\right).$$ -/
@@ -266,7 +266,7 @@ theorem tsum_two_pow_div_sq_mul_centralBinom_mul_choose (m' : ℕ) :
         (3 * riemannZeta 2 - 4 * (Harmonic.oddHarmonic m' 2 : ℂ)) :=
   (hasSum_two_pow_div_sq_mul_centralBinom_mul_choose m').tsum_eq
 
-/-- Real form of Theorem 2 (`Eq. (17)` / `\label{eq.nw1yuwc}`). -/
+/-- Real form of Theorem 2 (`Eq. (16)`). -/
 theorem hasSum_two_pow_div_sq_mul_centralBinom_mul_choose_real (m' : ℕ) :
     HasSum
       (fun m : ℕ ↦
@@ -337,9 +337,9 @@ theorem tsum_two_pow_div_sq_mul_centralBinom_real :
       Real.pi ^ 2 / 2 :=
   hasSum_two_pow_div_sq_mul_centralBinom_real.tsum_eq
 
-/-! ### Theorem 3 (`\label{thm.zj0cogg}`, lines 258–285) -/
+/-! ### Theorem 3 (lines 258–285) -/
 
-/-- Differentiated form of Theorem 1 (`\label{eq.lchpe3r}`, line 273 of `arXiv:2411.11849v1`):
+/-- Differentiated form of Theorem 1 (`Eq. (23)`, line 273 of `arXiv:2411.11849v1`):
 for every $z \in \mathbb{C}$ with $\mathrm{Re}(z) > -1$,
 $$\sum_{n=1}^\infty \frac{H_{n + z} - H_z}{n^2 \binom{n + z}{n}}
 = 2 \left(\zeta(3) - H_z^{(3)}\right).$$ -/
@@ -388,7 +388,7 @@ theorem tsum_harmonicDiff_div_sq_mul_gammaChoose {z : ℂ} (hz : -1 < z.re) :
       2 * (riemannZeta 3 - genHarmonic 3 z) :=
   (hasSum_harmonicDiff_div_sq_mul_gammaChoose hz).tsum_eq
 
-/-- **Theorem 3 (`Eq. (19)` / `\label{eq.jdzztai}` of `arXiv:2411.11849v1`)**:
+/-- **Theorem 3 (`Eq. (19)` of `arXiv:2411.11849v1`)**:
 for every $z \in \mathbb{C}$ with $\mathrm{Re}(z) > -1$,
 $$\sum_{n=1}^\infty \frac{H_{n + z}}{n^2 \binom{n + z}{n}}
 = H_z \left(\zeta(2) - H_z^{(2)}\right) + 2 \left(\zeta(3) - H_z^{(3)}\right).$$ -/
@@ -445,7 +445,7 @@ theorem tsum_harmonic_div_sq_real :
     (∑' m : ℕ, (harmonic (m + 1) : ℝ) / (((m + 1 : ℕ) : ℝ) ^ 2)) = 2 * (riemannZeta 3).re :=
   hasSum_harmonic_div_sq_real.tsum_eq
 
-/-- **Theorem 3 specialization at $z = 1$ (`\label{eq.b4jk2f8}`, line 266, complex form)**:
+/-- **Theorem 3 specialization at $z = 1$ (`Eq. (21)`, line 266, complex form)**:
 $$\sum_{n=1}^\infty \frac{H_n}{n^2 (n + 1)} = 2 \zeta(3) - \zeta(2).$$ -/
 theorem hasSum_harmonic_div_sq_mul_add_two :
     HasSum
@@ -515,7 +515,7 @@ theorem tsum_harmonic_div_sq_mul_add_two :
       2 * riemannZeta 3 - riemannZeta 2 :=
   hasSum_harmonic_div_sq_mul_add_two.tsum_eq
 
-/-- Real form of Theorem 3 at $z = 1$ (`\label{eq.b4jk2f8}`, line 266). -/
+/-- Real form of Theorem 3 at $z = 1$ (`Eq. (21)`, line 266). -/
 theorem hasSum_harmonic_div_sq_mul_add_two_real :
     HasSum
       (fun m : ℕ ↦
@@ -702,12 +702,11 @@ theorem hasSum_two_pow_mul_oddHarmonic_div_sq_mul_centralBinom_mul_choose (m' : 
   have hdiff := (hasSum_harmonicDiff_div_sq_mul_gammaChoose hre).mul_left
     (1 / (2 * (Nat.centralBinom m' : ℂ)))
   have hh3 := genHarmonic_succ_natCast_sub_half 2 m'
-  rw [genHarmonic_three_neg_one_half] at hh3
+  rw [Nat.cast_ofNat, show (2 : ℂ) + 1 = 3 by norm_num, show ((2 + 1 : ℕ) : ℝ) = 3 by norm_num,
+    show (2 : ℂ) ^ (2 + 1) = 8 by norm_num, genHarmonic_three_neg_one_half] at hh3
   have hh3' :
       genHarmonic 3 ((m' : ℂ) - 1 / 2) =
         -6 * riemannZeta 3 + 8 * (Harmonic.oddHarmonic m' 3 : ℂ) := by
-    have h2 : (2 : ℂ) ^ (2 + 1) = 8 := by norm_num
-    rw [h2] at hh3
     linear_combination hh3
   rw [hh3'] at hdiff
   have hrhs1 :
@@ -863,7 +862,7 @@ theorem tsum_harmonicDiff_sq_add_harmonicTwoDiff_div_sq_mul_gammaChoose
       6 * riemannZeta 4 - 6 * genHarmonic 4 z :=
   (hasSum_harmonicDiff_sq_add_harmonicTwoDiff_div_sq_mul_gammaChoose hz).tsum_eq
 
-/-- **Theorem 5 specialization at $z = 0$ (`\label{eq.hyyfilz}`, line 305, complex form)**:
+/-- **Theorem 5 specialization at $z = 0$ (`Eq. (27)`, line 305, complex form)**:
 $$\sum_{n=1}^\infty \frac{H_n^2 + H_n^{(2)}}{n^2} = 6 \zeta(4).$$ -/
 theorem hasSum_harmonic_sq_add_harmonicTwo_div_sq :
     HasSum
@@ -876,7 +875,8 @@ theorem hasSum_harmonic_sq_add_harmonicTwo_div_sq :
   have hch : gammaChoose (((m + 1 : ℕ) : ℂ)) 0 = 1 := by
     rw [← Nat.cast_zero, gammaChoose_natCast, Nat.choose_zero_right, Nat.cast_one]
   rw [add_zero, genHarmonic_zero_right, sub_zero, genHarmonic_zero_right, sub_zero,
-    genHarmonic_one_natCast, genHarmonic_natCast_eq_real 2 (m + 1), hch, mul_one]
+    genHarmonic_one_natCast, show (2 : ℂ) = ((2 : ℕ) : ℂ) by norm_num,
+    genHarmonic_natCast_eq_real 2 (m + 1), hch, mul_one]
   norm_num
 
 /-- `tsum` form of `hasSum_harmonic_sq_add_harmonicTwo_div_sq`. -/
@@ -887,7 +887,7 @@ theorem tsum_harmonic_sq_add_harmonicTwo_div_sq :
       6 * riemannZeta 4 :=
   hasSum_harmonic_sq_add_harmonicTwo_div_sq.tsum_eq
 
-/-- Real form of Theorem 5 at $z = 0$ (`\label{eq.hyyfilz}`, line 305). -/
+/-- Real form of Theorem 5 at $z = 0$ (`Eq. (27)`, line 305). -/
 theorem hasSum_harmonic_sq_add_harmonicTwo_div_sq_real :
     HasSum
       (fun m : ℕ ↦
@@ -928,9 +928,9 @@ theorem hasSum_two_pow_div_sq_mul_centralBinom_mul_oddHarmonic_sq_add_oddHarmoni
   have harg : ((m + 1 : ℕ) : ℂ) + (-1 / 2 : ℂ) = ((m + 1 : ℕ) : ℂ) - 1 / 2 := by ring
   have hh1 := genHarmonic_succ_natCast_sub_half 0 (m + 1)
   have hh2 := genHarmonic_succ_natCast_sub_half 1 (m + 1)
-  simp only [zero_add, pow_one, Nat.cast_one] at hh1
-  have h2pow : (2 : ℂ) ^ (1 + 1) = 4 := by norm_num
-  rw [h2pow] at hh2
+  rw [Nat.cast_zero, zero_add, Nat.cast_one, pow_one] at hh1
+  rw [Nat.cast_one, one_add_one_eq_two, show ((1 + 1 : ℕ) : ℝ) = 2 by norm_num,
+    show (2 : ℂ) ^ (1 + 1) = 4 by norm_num] at hh2
   rw [← gammaChoose_natCast_add_natCast (m + 1) (-1 / 2), harg, hh1, hh2]
   have hbin := inv_gammaChoose_natCast_sub_half (m + 1)
   calc
@@ -982,7 +982,7 @@ theorem tsum_two_pow_div_sq_mul_centralBinom_mul_oddHarmonic_sq_add_oddHarmonicT
       Real.pi ^ 4 / 4 :=
   hasSum_two_pow_div_sq_mul_centralBinom_mul_oddHarmonic_sq_add_oddHarmonicTwo_real.tsum_eq
 
-/-- **Remark 6 (`\label{bowen}`, line 328 of `arXiv:2411.11849v1`, real form)**:
+/-- **Remark 6 (`Eq. (29)`, line 328 of `arXiv:2411.11849v1`, real form)**:
 the Borwein–Borwein weight-4 quadratic Euler sum
 $$\sum_{n=1}^\infty \frac{H_n^2}{n^2} = \frac{17}{4} \zeta(4),$$
 obtained by subtracting $\sum_{n=1}^\infty H_n^{(2)} / n^2 = \frac{7}{4} \zeta(4)$ from
@@ -1007,7 +1007,7 @@ theorem tsum_harmonic_sq_div_sq_real :
       (17 / 4) * (riemannZeta 4).re :=
   hasSum_harmonic_sq_div_sq_real.tsum_eq
 
-/-- Complex form of Remark 6 (`\label{bowen}`, line 328 of `arXiv:2411.11849v1`):
+/-- Complex form of Remark 6 (`Eq. (29)`, line 328 of `arXiv:2411.11849v1`):
 $\sum_{n=1}^\infty \frac{H_n^2}{n^2} = \frac{17}{4} \zeta(4)$. -/
 theorem hasSum_harmonic_sq_div_sq :
     HasSum

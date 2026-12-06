@@ -71,29 +71,28 @@ proof calculus.
 Corresponds to `S5-igpl_1_.tex` (`arXiv:2403.19431v1`):
 
 - Section 4, Definition 4.1 (`lines 398–402`): `EpistemicModal.EpistemicFormula`.
-- Section 4, Definition 4.2 (`\label{EXTValidity}`, `lines 408–448`):
+- Section 4, Definition 4.2 (`lines 408–448`):
   `S5Supports`, `S5Entails`, `S5BValid`, `S5BEntails`, `s5Inconsistent_forall_iff`,
   `s5Inconsistent_exists_iff`.
-- Section 4, Definition 4.3 (`\label{modalRelation}`, `lines 481–505`) & Figures 1–3
-  (`\label{11(ab)}`, `lines 509–651`):
+- Section 4, Definition 4.3 (`lines 481–505`) & Figures 1–3 (`lines 509–651`):
   `IsModalRel`, `IsS5ModalRel`, `IsS5ModalRelFamily`, `IsS5ModalRel.symm`.
-- Section 4, Lemma 4.4 (`\label{ModalMonotonicity}`, `lines 696–708`):
+- Section 4, Lemma 4.4 (`lines 696–708`):
   `S5Supports.mono`, `S5Entails.mono`, `s5Entails_empty_iff`.
-- Section 4, Lemma 4.5 (`\label{EFQ}`, `lines 712–721`):
+- Section 4, Lemma 4.5 (`lines 712–721`):
   `S5Supports.of_isInconsistent`.
-- Section 4, Lemma 4.6 (`\label{ModalBehaviour}`, `lines 728–743`):
+- Section 4, Lemma 4.6 (`lines 728–743`):
   `IsMaxCon.not_s5Supports_bot`, `IsMaxCon.s5Supports_imp_iff`,
   `IsMaxCon.s5Supports_imp_iff_not_or`, `IsMaxCon.modal_behaviour`,
   `IsMaxCon.s5Supports_neg_iff`.
-- Section 4, Lemma 4.7 (`\label{lem:excludedmiddle}`, `lines 747–756`):
+- Section 4, Lemma 4.7 (`lines 747–756`):
   `IsMaxCon.s5Supports_or_neg`.
-- Section 4, Lemma 4.8 (`\label{lem:nonvalidMaxcon}`, `lines 760–769`) & Corollary 4.9
+- Section 4, Lemma 4.8 (`lines 760–769`) & Corollary 4.9
   (`lines 773–775`): `exists_isMaxCon_superset_not_s5Supports`,
   `s5Supports_iff_forall_isMaxCon`, `s5BValid_iff_forall_isMaxCon`.
-- Section 5, Lemma 5.1 (`\label{lem:classicalaxioms}`, `lines 804–837, 1267–1294`):
+- Section 5, Lemma 5.1 (`lines 804–837, 1267–1294`):
   `S5Supports.mp`, `s5BValid_mp`, `s5BValid_ax1`, `s5BEntails_ax1`, `s5BValid_ax2`,
   `s5BEntails_ax2`, `s5BValid_ax3`, `s5BEntails_ax3`.
-- Section 5, Lemma 5.2 (`\label{lem:modalaxioms}`, `lines 851–877, 1298–1336`):
+- Section 5, Lemma 5.2 (`lines 851–877, 1298–1336`):
   `s5BValid_axK`, `s5BEntails_axK`, `s5BValid_axT`, `s5BEntails_axT`, `s5BValid_ax4`,
   `s5BEntails_ax4`, `s5BValid_ax5`, `s5BEntails_ax5`, `s5BValid_nec`.
 - Section 5, Theorem 5.3 (Completeness, `lines 908–909`):
@@ -105,7 +104,7 @@ None (minor expositional proof-sketch typos in the appendix proofs of Lemma 5.2,
 1319, do not affect any definitions or statements).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_19431
 
@@ -181,7 +180,7 @@ theorem IsS5ModalRel.symm_rel {R : SetRel (Base P) (Base P)} (hR : IsS5ModalRel 
 
 /-- An agent-indexed family `R : A → SetRel (Base P) (Base P)` is a family of modal relations if
 every `R a` satisfies `IsModalRel`. -/
-def IsModalRelFamily (R : A → SetRel (Base P) (Base P)) : Prop :=
+@[expose] def IsModalRelFamily (R : A → SetRel (Base P) (Base P)) : Prop :=
   ∀ a : A, IsModalRel (R a)
 
 lemma isModalRelFamily_def (R : A → SetRel (Base P) (Base P)) :
@@ -192,7 +191,7 @@ lemma isModalRelFamily_def (R : A → SetRel (Base P) (Base P)) :
 
 /-- An agent-indexed family `R : A → SetRel (Base P) (Base P)` is a family of $S5$-modal
 relations if every `R a` satisfies `IsS5ModalRel`. -/
-def IsS5ModalRelFamily (R : A → SetRel (Base P) (Base P)) : Prop :=
+@[expose] def IsS5ModalRelFamily (R : A → SetRel (Base P) (Base P)) : Prop :=
   ∀ a : A, IsS5ModalRel (R a)
 
 lemma isS5ModalRelFamily_def (R : A → SetRel (Base P) (Base P)) :
@@ -222,7 +221,7 @@ theorem isS5ModalRelFamily_const_id :
 
 /-- The canonical two-component equivalence relation relating all inconsistent bases to each other
 and all consistent bases to each other. -/
-def twoComponentS5ModalRel : SetRel (Base P) (Base P) :=
+@[expose] def twoComponentS5ModalRel : SetRel (Base P) (Base P) :=
   {x : Base P × Base P | IsInconsistent x.1 ↔ IsInconsistent x.2}
 
 lemma twoComponentS5ModalRel_def :
@@ -263,6 +262,7 @@ variable {P : Type u} {A : Type v}
 /-- Multi-agent $S5$ base-extension support $\Vdash_{\mathscr{B}, \mathfrak{R}_A} \varphi$
 for an epistemic formula `φ : EpistemicFormula A P` at a base `B : Base P` relative to an
 agent-indexed relation family `R : A → SetRel (Base P) (Base P)`. -/
+@[expose]
 def S5Supports (R : A → SetRel (Base P) (Base P)) (B : Base P) : EpistemicFormula A P → Prop
   | .var p => p ∈ closure B
   | .bot => ∀ p : P, p ∈ closure B
@@ -329,7 +329,7 @@ theorem S5Supports.mp {R : A → SetRel (Base P) (Base P)} {B : Base P}
 \varphi$: every superset base `C ⊇ B` supporting all `ψ ∈ Γ` also supports `φ` (for any modal
 relation family `R`, `s5Entails_empty_iff` identifies the `Γ = ∅` case with `S5Supports R B φ` via
 `S5Supports.mono`). -/
-def S5Entails (R : A → SetRel (Base P) (Base P)) (B : Base P)
+@[expose] def S5Entails (R : A → SetRel (Base P) (Base P)) (B : Base P)
     (Γ : Set (EpistemicFormula A P)) (φ : EpistemicFormula A P) : Prop :=
   ∀ C : Base P, B ⊆ C → (∀ ψ ∈ Γ, S5Supports R C ψ) → S5Supports R C φ
 
@@ -351,7 +351,7 @@ lemma s5Entails_def (R : A → SetRel (Base P) (Base P)) (B : Base P)
 
 /-- Multi-agent $S5$ base-extension validity $\Vdash \varphi$: `S5Supports R B φ` holds for all
 bases `B : Base P` and all $S5$-modal relation families `R`. -/
-def S5BValid (φ : EpistemicFormula A P) : Prop :=
+@[expose] def S5BValid (φ : EpistemicFormula A P) : Prop :=
   ∀ (R : A → SetRel (Base P) (Base P)), IsS5ModalRelFamily R → ∀ B : Base P, S5Supports R B φ
 
 lemma s5BValid_def (φ : EpistemicFormula A P) :
@@ -366,7 +366,7 @@ lemma s5BValid_def (φ : EpistemicFormula A P) :
 
 /-- Global base-extension entailment $\Gamma \Vdash \varphi$: `S5Entails R B Γ φ` holds for all
 bases `B` and all $S5$-modal relation families `R`. -/
-def S5BEntails (Γ : Set (EpistemicFormula A P)) (φ : EpistemicFormula A P) : Prop :=
+@[expose] def S5BEntails (Γ : Set (EpistemicFormula A P)) (φ : EpistemicFormula A P) : Prop :=
   ∀ (R : A → SetRel (Base P) (Base P)), IsS5ModalRelFamily R → ∀ B : Base P, S5Entails R B Γ φ
 
 lemma s5BEntails_def (Γ : Set (EpistemicFormula A P)) (φ : EpistemicFormula A P) :
@@ -687,7 +687,7 @@ section NatBoolBenchmarks
 
 /-- Two-agent $S5$-modal relation family over `ℕ` indexed by `Bool`: agent `false` has the
 identity relation `SetRel.id` while agent `true` has `twoComponentS5ModalRel`. -/
-def natBoolS5Family : Bool → SetRel (Base ℕ) (Base ℕ)
+@[expose] def natBoolS5Family : Bool → SetRel (Base ℕ) (Base ℕ)
   | false => SetRel.id
   | true => twoComponentS5ModalRel
 

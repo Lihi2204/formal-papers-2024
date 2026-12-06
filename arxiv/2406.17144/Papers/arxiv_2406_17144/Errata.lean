@@ -110,27 +110,40 @@ theorem erratum_eq14_missing_square :
   · simp [Fin.sum_univ_two, hu0, hu1]
     norm_num
 
-/-- Counterexample to the algebraic step in Eq. (20) (`paper.tex:208`): on $K_2$
-(`⊤ : SimpleGraph (Fin 2)`) with $q = 2$ and $x \equiv 1$, at vertex $i = 0$ and labels
-$\ell = 1, k = 0$, the left-hand side of Eq. (20) evaluates to $0$ while the right-hand side
-evaluates to $2$. -/
+/-- Counterexample to the algebraic step from Eqs. (17)–(19) to Eq. (20) (`paper.tex:189-209`):
+on $K_7$ (`⊤ : SimpleGraph (Fin 7)`) with $q = 3$ and labeling $x = (0, 0, 0, 0, 1, 1, 2)$, at
+vertex $i = 0$ and labels $\ell = 1, k = 2$, the neighborhood counts are
+$(U_0(x_0), U_0(\ell), U_0(k)) = (3, 2, 1)$. These satisfy Eqs. (17), (18), and (19) ($2 = 2$,
+$0 = 0$, $1 = 1$), yet the left-hand side of Eq. (20) evaluates to $1$ while the right-hand side
+evaluates to $7$. -/
 theorem erratum_eq20_algebra_step :
-    let G : SimpleGraph (Fin 2) := ⊤
-    let x : Fin 2 → Fin 2 := fun _ ↦ 1
+    let G : SimpleGraph (Fin 7) := ⊤
+    let x : Fin 7 → Fin 3 := ![0, 0, 0, 0, 1, 1, 2]
     let u0 := (neighborLabelCount G x 0 (x 0) : ℝ)
     let ul := (neighborLabelCount G x 0 1 : ℝ)
-    let uk := (neighborLabelCount G x 0 0 : ℝ)
-    (u0 - uk) ^ 2 + u0 * uk - u0 * ul ≠ (ul - uk) ^ 2 + u0 * ul := by
+    let uk := (neighborLabelCount G x 0 2 : ℝ)
+    (u0 - ul) * (u0 - uk) = ul ^ 2 - ul * uk ∧
+      u0 ^ 2 - u0 * uk - u0 * ul = ul ^ 2 - 2 * ul * uk ∧
+      u0 ^ 2 + uk ^ 2 - u0 * uk - u0 * ul = (ul - uk) ^ 2 ∧
+      (u0 - uk) ^ 2 + u0 * uk - u0 * ul ≠ (ul - uk) ^ 2 + u0 * ul := by
   dsimp only
-  have hu1 :
-      neighborLabelCount (⊤ : SimpleGraph (Fin 2)) (fun _ : Fin 2 ↦ (1 : Fin 2)) 0 1 = 1 := by
-    rw [neighborLabelCount_def]
-    decide
+  have hx0 : (![0, 0, 0, 0, 1, 1, 2] : Fin 7 → Fin 3) 0 = 0 := rfl
   have hu0 :
-      neighborLabelCount (⊤ : SimpleGraph (Fin 2)) (fun _ : Fin 2 ↦ (1 : Fin 2)) 0 0 = 0 := by
+      neighborLabelCount (⊤ : SimpleGraph (Fin 7))
+        (![0, 0, 0, 0, 1, 1, 2] : Fin 7 → Fin 3) 0 0 = 3 := by
     rw [neighborLabelCount_def]
     decide
-  simp [hu1, hu0]
+  have hu1 :
+      neighborLabelCount (⊤ : SimpleGraph (Fin 7))
+        (![0, 0, 0, 0, 1, 1, 2] : Fin 7 → Fin 3) 0 1 = 2 := by
+    rw [neighborLabelCount_def]
+    decide
+  have hu2 :
+      neighborLabelCount (⊤ : SimpleGraph (Fin 7))
+        (![0, 0, 0, 0, 1, 1, 2] : Fin 7 → Fin 3) 0 2 = 1 := by
+    rw [neighborLabelCount_def]
+    decide
+  simp only [hx0, hu0, hu1, hu2]
   norm_num
 
 /-- Counterexample to the necessity of uniform neighborhood counts (`paper.tex:187, 221`): on $K_2$
@@ -171,29 +184,60 @@ theorem erratum_infoEquality_not_necessary_uniform :
   · rw [hu00, hu01]
     decide
 
-/-- Counterexample to `paper.tex:222`: on the edgeless 2-vertex graph `⊥ : SimpleGraph (Fin 2)`
-with $q = 2$, labeling $x = (0, 1)$, and $\beta = 1 \ne 0$, local information equality
-$\Phi_i(1) = \Psi_i(1) = 0$ holds at every vertex (and $\Phi(1) = \Psi(1) = 0$) even though
-$\beta \ne 0$. -/
+/-- Counterexample to `paper.tex:222`: on $K_2$ (`⊤ : SimpleGraph (Fin 2)`) with $q = 3$, labeling
+$x = (0, 1)$, and $\beta = \ln 2 \ne 0$, local information equality
+$\Phi_i(\ln 2) = \Psi_i(\ln 2) = 1 / 4$ holds at every vertex (and
+$\Phi(\ln 2) = \Psi(\ln 2) = 1 / 4$) even though $\beta \ne 0$ and the local counts are
+non-uniform. -/
 theorem erratum_infoEquality_not_implies_beta_zero :
-    let G : SimpleGraph (Fin 2) := ⊥
-    let x : Fin 2 → Fin 2 := ![(0 : Fin 2), (1 : Fin 2)]
-    (∀ i : Fin 2, localFirstFisher G x i 1 = localSecondFisher G x i 1) ∧
-      avgFirstFisher G x 1 = avgSecondFisher G x 1 ∧
-      (1 : ℝ) ≠ 0 := by
+    let G : SimpleGraph (Fin 2) := ⊤
+    let x : Fin 2 → Fin 3 := ![(0 : Fin 3), (1 : Fin 3)]
+    let β : ℝ := Real.log 2
+    (∀ i : Fin 2, localFirstFisher G x i β = localSecondFisher G x i β) ∧
+      avgFirstFisher G x β = avgSecondFisher G x β ∧
+      β ≠ 0 := by
   dsimp only
-  have hunif : ∀ (i : Fin 2) (l : Fin 2),
-      neighborLabelCount (⊥ : SimpleGraph (Fin 2)) ![(0 : Fin 2), (1 : Fin 2)] i l =
-        neighborLabelCount (⊥ : SimpleGraph (Fin 2)) ![(0 : Fin 2), (1 : Fin 2)] i
-          (![(0 : Fin 2), (1 : Fin 2)] i) := by
-    intro i l
-    simp only [neighborLabelCount_def]
-    fin_cases i <;> fin_cases l <;> decide
+  have hu00 :
+      neighborLabelCount (⊤ : SimpleGraph (Fin 2)) ![(0 : Fin 3), (1 : Fin 3)] 0 0 = 0 := by
+    rw [neighborLabelCount_def]
+    decide
+  have hu01 :
+      neighborLabelCount (⊤ : SimpleGraph (Fin 2)) ![(0 : Fin 3), (1 : Fin 3)] 0 1 = 1 := by
+    rw [neighborLabelCount_def]
+    decide
+  have hu02 :
+      neighborLabelCount (⊤ : SimpleGraph (Fin 2)) ![(0 : Fin 3), (1 : Fin 3)] 0 2 = 0 := by
+    rw [neighborLabelCount_def]
+    decide
+  have hu10 :
+      neighborLabelCount (⊤ : SimpleGraph (Fin 2)) ![(0 : Fin 3), (1 : Fin 3)] 1 0 = 1 := by
+    rw [neighborLabelCount_def]
+    decide
+  have hu11 :
+      neighborLabelCount (⊤ : SimpleGraph (Fin 2)) ![(0 : Fin 3), (1 : Fin 3)] 1 1 = 0 := by
+    rw [neighborLabelCount_def]
+    decide
+  have hu12 :
+      neighborLabelCount (⊤ : SimpleGraph (Fin 2)) ![(0 : Fin 3), (1 : Fin 3)] 1 2 = 0 := by
+    rw [neighborLabelCount_def]
+    decide
+  have hexp2 : Real.exp (Real.log 2 * 2) = 4 := by
+    rw [mul_two, Real.exp_add, Real.exp_log (by norm_num)]
+    norm_num
   have hloc : ∀ i : Fin 2,
-      localFirstFisher (⊥ : SimpleGraph (Fin 2)) ![(0 : Fin 2), (1 : Fin 2)] i 1 =
-        localSecondFisher (⊥ : SimpleGraph (Fin 2)) ![(0 : Fin 2), (1 : Fin 2)] i 1 :=
-    fun i ↦ localFirstFisher_eq_localSecondFisher_of_uniform _ _ i 1 (hunif i)
-  refine ⟨hloc, ?_, one_ne_zero⟩
+      localFirstFisher (⊤ : SimpleGraph (Fin 2)) ![(0 : Fin 3), (1 : Fin 3)] i (Real.log 2) =
+        localSecondFisher (⊤ : SimpleGraph (Fin 2)) ![(0 : Fin 3), (1 : Fin 3)] i (Real.log 2) := by
+    intro i
+    fin_cases i
+    · rw [localFirstFisher_eq_single_sum, localSecondFisher_eq_double_sum]
+      simp [pottsPartitionFn_def, Fin.sum_univ_three, hu00, hu01, hu02,
+        Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+      norm_num [hexp2]
+    · rw [localFirstFisher_eq_single_sum, localSecondFisher_eq_double_sum]
+      simp [pottsPartitionFn_def, Fin.sum_univ_three, hu10, hu11, hu12,
+        Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+      norm_num [hexp2]
+  refine ⟨hloc, ?_, ne_of_gt (Real.log_pos (by norm_num))⟩
   simp [avgFirstFisher_def, avgSecondFisher_def, hloc]
 
 end ErrataCounterexamples

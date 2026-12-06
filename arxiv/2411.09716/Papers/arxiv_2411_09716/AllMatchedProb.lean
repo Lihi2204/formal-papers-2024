@@ -18,10 +18,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Stable Tables: Exact Probability That Every Person Is Matched
 
-This module formalizes Section 6 (`\label{sec:prob-no-unmatched}`) of Kenny Peng, *"Stable Tables"*
-(`arXiv:2411.09716v1`), proving Theorem 2 (`\label{thm2}`), the Figure 2 values and exponential
-decay (`\label{fig:thm2}`), and the even-table bipartite seating existence observation from
-Section 2 (`\label{sec:related-work}`, line 213 & Footnote 1):
+This module formalizes Section 6 of Kenny Peng, *"Stable Tables"*
+(`arXiv:2411.09716v1`), proving Theorem 2, the Figure 2 values and exponential
+decay, and the even-table bipartite seating existence observation from
+Section 2 (`main.tex`, line 213 & Footnote 1):
 
 1. **Formal definition of $g(n)$ (`allMatchedGivenPref`, `probAllMatched`,
    `probAllMatched_eq_expectation`)**: under uniformly random $\pi \in \Pi_n$, $g(n)$ is the
@@ -32,7 +32,7 @@ Section 2 (`\label{sec:related-work}`, line 213 & Footnote 1):
    profile is even-spaced if and only if all natural pairs occur at even indices or all occur at
    odd indices; these two classes are disjoint and each has size $3^m - 2$, giving $2 \cdot 3^m - 2$
    profiles in total (including the two irregular profiles).
-3. **Theorem 2 (`probAllMatched_odd`, `probAllMatched_even`, `\label{thm2}`)**:
+3. **Theorem 2 (`probAllMatched_odd`, `probAllMatched_even`)**:
    $$g(n) = 0 \quad (n\text{ odd}), \qquad
      g(n) = \frac{3^{n/2} - 1}{2^{n-1}} \quad (n\text{ even}).$$
 4. **Asymptotic decay and Figure 2 table (`tendsto_probAllMatched`,
@@ -50,36 +50,38 @@ Section 2 (`\label{sec:related-work}`, line 213 & Footnote 1):
 - `Papers.«arxiv-2411.09716».probAllMatched`: probability $g(n)$ that every person is matched
   under uniform random preferences $\pi \in \Pi_n$.
 - `Papers.«arxiv-2411.09716».probAllMatched_odd`, `Papers.«arxiv-2411.09716».probAllMatched_even`:
-  Theorem 2 (`\label{thm2}`) for odd and even table sizes.
+  Theorem 2 for odd and even table sizes.
 - `Papers.«arxiv-2411.09716».tendsto_probAllMatched`: exponential convergence
   $\lim_{n \to \infty} g(n) = 0$.
 - `Papers.«arxiv-2411.09716».probAllMatched_small_values`: exact rational values for
-  $1 \le n \le 12$ (`\label{fig:thm2}`).
+  $1 \le n \le 12$ (Figure 2).
 - `Papers.«arxiv-2411.09716».IsBipartiteStable`,
   `Papers.«arxiv-2411.09716».exists_bipartite_stable_matching`,
-  `Papers.«arxiv-2411.09716».exists_seating_perfect_stable_matching`: Gale–Shapley bipartite
-  stability and alternating circular seating existence from Section 2.
+  `Papers.«arxiv-2411.09716».exists_seating_perfect_stable_matching`,
+  `Papers.«arxiv-2411.09716».exists_seating_perfect_stable_matching_of_full_prefs`: Gale–Shapley
+  bipartite stability and alternating circular seating existence from Section 2.
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2411.09716v1`):
 
-- Section 1 (`\label{thm2}`, lines 199–205; `\label{fig:thm2}`, lines 155–193):
+- Section 1 (Theorem 2, lines 199–205; Figure 2, lines 155–193):
   `probAllMatched_even`, `tendsto_probAllMatched`, and `probAllMatched_small_values`.
-- `sec:related-work` (line 213 & Footnote 1): `IsBipartiteStable`,
-  `exists_bipartite_stable_matching`, and `exists_seating_perfect_stable_matching`.
-- `sec:prob-no-unmatched` (lines 366–385): `allMatchedGivenPref`, `probAllMatched`,
+- Section 2 (line 213 & Footnote 1): `IsBipartiteStable`,
+  `exists_bipartite_stable_matching`, `exists_seating_perfect_stable_matching`, and
+  `exists_seating_perfect_stable_matching_of_full_prefs`.
+- Section 6 (lines 366–385): `allMatchedGivenPref`, `probAllMatched`,
   `probAllMatched_odd`, and `probAllMatched_even`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_09716
 
 open scoped Fin.NatCast
 open Filter Topology
 
-/-! ### 1. Definition of $g(n)$ (`sec:prob-no-unmatched`) -/
+/-! ### 1. Definition of $g(n)$ (Section 6) -/
 
 section Definition
 
@@ -88,6 +90,7 @@ section Definition
 - `1` when `n` is even and `π` is irregular (both stable matchings are perfect);
 - `1` when `n` is even, `π` is regular, and `uniqueStableMatching π hreg` is perfect (`0`
   otherwise). -/
+@[expose]
 noncomputable def allMatchedGivenPref (n : ℕ) [NeZero n] (π : PrefProfile n) : ℝ :=
   if ¬ Even n then
     0
@@ -108,7 +111,7 @@ theorem allMatchedGivenPref_def (n : ℕ) [NeZero n] (π : PrefProfile n) :
 
 /-- Probability $g(n)$ that every person is matched at a table with `n` people under uniformly
 random preferences $\pi \in \Pi_n$. -/
-noncomputable def probAllMatched (n : ℕ) [NeZero n] : ℝ :=
+@[expose] noncomputable def probAllMatched (n : ℕ) [NeZero n] : ℝ :=
   (∑ π : PrefProfile n, allMatchedGivenPref n π) / (2 : ℝ) ^ n
 
 /-- Definitional unfolding of `probAllMatched`. -/
@@ -131,7 +134,7 @@ theorem probAllMatched_odd {n : ℕ} [NeZero n] (hodd : Odd n) :
 
 end Definition
 
-/-! ### 2. Counting even-spaced regular profiles and Theorem 2 (`\label{thm2}`) -/
+/-! ### 2. Counting even-spaced regular profiles and Theorem 2 -/
 
 section EvenSpacedCounting
 
@@ -538,7 +541,7 @@ private theorem probAllMatched_two_mul (m : ℕ) [NeZero (2 * m)] :
   have hne : (2 : ℝ) ^ (2 * m - 1) ≠ 0 := pow_ne_zero _ (by norm_num)
   field_simp [hne]
 
-/-- **Theorem 2 (`\label{thm2}`)**: for any even table size $n = 2m \ge 2$ (`[NeZero n]`), the
+/-- **Theorem 2**: for any even table size $n = 2m \ge 2$ (`[NeZero n]`), the
 probability $g(n)$ that every person is matched is
 $$\frac{3^{n/2} - 1}{2^{n-1}}.$$ -/
 theorem probAllMatched_even {n : ℕ} [NeZero n] (heven : Even n) :
@@ -552,7 +555,7 @@ theorem probAllMatched_even {n : ℕ} [NeZero n] (heven : Even n) :
 
 end EvenSpacedCounting
 
-/-! ### 3. Corollaries: exponential decay and Figure 2 values (`\label{fig:thm2}`) -/
+/-! ### 3. Corollaries: exponential decay and Figure 2 values -/
 
 section Corollaries
 
@@ -598,7 +601,7 @@ theorem tendsto_probAllMatched :
     · rw [probAllMatched_odd hodd]
       positivity
 
-/-- Exact rational values of $g(n)$ for small tables $n = 2, 4, 6, 8, 10, 12$ (`\label{fig:thm2}`),
+/-- Exact rational values of $g(n)$ for small tables $n = 2, 4, 6, 8, 10, 12$ (Figure 2),
 confirming $g(n) > 1/2$ for $n \in \{2, 4, 6, 8\}$. -/
 theorem probAllMatched_small_values :
     probAllMatched 2 = 1 ∧
@@ -617,14 +620,14 @@ theorem probAllMatched_small_values :
 
 end Corollaries
 
-/-! ### 4. Bipartite seating existence for even tables (`sec:related-work`, line 213) -/
+/-! ### 4. Bipartite seating existence for even tables (Section 2, line 213) -/
 
 section BipartiteSeating
 
 /-- Bipartite stability of a bijection `M : Fin m ≃ Fin m` between two groups of size `m` equipped
 with strict preference orders `prefA` and `prefB` over the opposite group: no pair `(u, v)`
 mutually strictly prefers each other over their assigned partners `M u` and `M.symm v`. -/
-def IsBipartiteStable {m : ℕ} (prefA : Fin m → LinearOrder (Fin m))
+@[expose] def IsBipartiteStable {m : ℕ} (prefA : Fin m → LinearOrder (Fin m))
     (prefB : Fin m → LinearOrder (Fin m)) (M : Fin m ≃ Fin m) : Prop :=
   ∀ u v : Fin m, ¬ ((prefA u).lt v (M u) ∧ (prefB v).lt u (M.symm v))
 
@@ -860,7 +863,7 @@ theorem exists_bipartite_stable_matching {m : ℕ} (prefA : Fin m → LinearOrde
         · exact ih cnt' held' hv' (by omega)
     exact hrec (m * m) (fun _ ↦ 0) (fun _ ↦ none) hvalid0 (by simp)
 
-/-- **Even-table seating existence (`sec:related-work`, line 213 & Footnote 1)**: given two groups
+/-- **Even-table seating existence (Section 2, line 213 & Footnote 1)**: given two groups
 of `m` people (`1 ≤ m`) with complete strict preference orders `prefA` and `prefB` over the
 opposite group, there exists a seating around a `2 * m`-person circular table (placing group A at
 even seats and group B at odd seats) and a preference profile `π : PrefProfile (2 * m)` induced by
@@ -1047,6 +1050,152 @@ theorem exists_seating_perfect_stable_matching {m : ℕ} [NeZero (2 * m)]
           · exact absurd heq hne_k
           · exact absurd h2 hltB₁
         exact hM kNext (M kFin) ⟨hltA', by simpa using hltB'⟩
+
+/-- **Even-table seating existence from full preference lists (Section 2, line 213 &
+Footnote 1)**: given `2 * m` people (`1 ≤ m`), each holding a complete strict preference list over
+all `2 * m - 1` other people, there exists a circular seating `seating : Fin (2 * m) ≃ Fin (2 * m)`
+(mapping each seat `i` to the person seated there) and a neighbor preference profile
+`π : PrefProfile (2 * m)` compatible with every person's full preference list over their seated
+neighbors that admits a perfect stable matching. -/
+theorem exists_seating_perfect_stable_matching_of_full_prefs {m : ℕ} [NeZero (2 * m)]
+    (pref : ∀ p : Fin (2 * m), LinearOrder {q : Fin (2 * m) // q ≠ p}) :
+    ∃ (seating : Fin (2 * m) ≃ Fin (2 * m))
+      (π : PrefProfile (2 * m)) (μ : TableMatching (2 * m)),
+      (∀ i : Fin (2 * m),
+        ∀ (hL : seating (i - 1) ≠ seating i) (hR : seating (i + 1) ≠ seating i),
+          ((pref (seating i)).lt ⟨seating (i + 1), hR⟩ ⟨seating (i - 1), hL⟩ → π i = .right) ∧
+          ((pref (seating i)).lt ⟨seating (i - 1), hL⟩ ⟨seating (i + 1), hR⟩ → π i = .left)) ∧
+      μ.IsPerfect ∧ IsStable π μ := by
+  classical
+  let grpA : Fin m → Fin (2 * m) := fun u ↦ ⟨u.val, by omega⟩
+  let grpB : Fin m → Fin (2 * m) := fun v ↦ ⟨m + v.val, by omega⟩
+  have hgrpA_inj : Function.Injective grpA := fun _ _ h ↦
+    Fin.ext (congrArg (Fin.val : Fin (2 * m) → ℕ) h)
+  have hgrpB_inj : Function.Injective grpB := fun _ _ h ↦ Fin.ext (by
+    have hv := congrArg (Fin.val : Fin (2 * m) → ℕ) h
+    dsimp [grpB] at hv
+    omega)
+  have hAB : ∀ u v : Fin m, grpA u ≠ grpB v := fun u v h ↦ by
+    have hv := congrArg (Fin.val : Fin (2 * m) → ℕ) h
+    dsimp [grpA, grpB] at hv
+    omega
+  let prefA : Fin m → LinearOrder (Fin m) := fun u ↦
+    @LinearOrder.lift' (Fin m) {q : Fin (2 * m) // q ≠ grpA u} (pref (grpA u))
+      (fun v ↦ ⟨grpB v, (hAB u v).symm⟩)
+      (fun _ _ h ↦ hgrpB_inj (congrArg Subtype.val h))
+  let prefB : Fin m → LinearOrder (Fin m) := fun v ↦
+    @LinearOrder.lift' (Fin m) {q : Fin (2 * m) // q ≠ grpB v} (pref (grpB v))
+      (fun u ↦ ⟨grpA u, hAB u v⟩)
+      (fun _ _ h ↦ hgrpA_inj (congrArg Subtype.val h))
+  obtain ⟨seatA, seatB, π, μ, hdisj, hA, hB, hperf, hstab⟩ :=
+    exists_seating_perfect_stable_matching prefA prefB
+  let place : Fin (2 * m) → Fin (2 * m) := fun p ↦
+    if hp : p.val < m then seatA ⟨p.val, hp⟩ else seatB ⟨p.val - m, by omega⟩
+  have hplace_A : ∀ u : Fin m, place (grpA u) = seatA u := fun u ↦ by
+    dsimp [place, grpA]
+    simp [u.isLt]
+  have hplace_B : ∀ v : Fin m, place (grpB v) = seatB v := fun v ↦ by
+    dsimp [place, grpB]
+    have hnot : ¬ m + v.val < m := by omega
+    simp [hnot]
+  have hplace_inj : Function.Injective place := by
+    intro p₁ p₂ h
+    by_cases h₁ : p₁.val < m <;> by_cases h₂ : p₂.val < m
+    · dsimp [place] at h
+      simp only [h₁, h₂, ↓reduceDIte] at h
+      exact Fin.ext (congrArg (Fin.val : Fin m → ℕ) (seatA.injective h))
+    · dsimp [place] at h
+      simp only [h₁, h₂, ↓reduceDIte] at h
+      exact absurd (Finset.mem_map_of_mem seatB (Finset.mem_univ _))
+        (Finset.disjoint_left.mp hdisj (h ▸ Finset.mem_map_of_mem seatA (Finset.mem_univ _)))
+    · dsimp [place] at h
+      simp only [h₁, h₂, ↓reduceDIte] at h
+      exact absurd (Finset.mem_map_of_mem seatA (Finset.mem_univ _))
+        (Finset.disjoint_right.mp hdisj (h.symm ▸ Finset.mem_map_of_mem seatB (Finset.mem_univ _)))
+    · dsimp [place] at h
+      simp only [h₁, h₂, ↓reduceDIte] at h
+      have hv := congrArg (Fin.val : Fin m → ℕ) (seatB.injective h)
+      dsimp at hv
+      exact Fin.ext (by omega)
+  let placeEquiv : Fin (2 * m) ≃ Fin (2 * m) :=
+    Equiv.ofBijective place ((Fintype.bijective_iff_injective_and_card place).mpr ⟨hplace_inj, rfl⟩)
+  let seating : Fin (2 * m) ≃ Fin (2 * m) := placeEquiv.symm
+  have hseat_A : ∀ u : Fin m, seating (seatA u) = grpA u := fun u ↦ by
+    rw [← hplace_A u]
+    exact placeEquiv.symm_apply_apply (grpA u)
+  have hseat_B : ∀ v : Fin m, seating (seatB v) = grpB v := fun v ↦ by
+    rw [← hplace_B v]
+    exact placeEquiv.symm_apply_apply (grpB v)
+  have congr_pref : ∀ {p₁ p₂ q₁ q₁' q₂ q₂' : Fin (2 * m)}
+      (hp : p₁ = p₂) (hq₁ : q₁ = q₁') (hq₂ : q₂ = q₂')
+      (h1 : q₁ ≠ p₁) (h1' : q₁' ≠ p₂) (h2 : q₂ ≠ p₁) (h2' : q₂' ≠ p₂),
+      (pref p₁).lt ⟨q₁, h1⟩ ⟨q₂, h2⟩ ↔ (pref p₂).lt ⟨q₁', h1'⟩ ⟨q₂', h2'⟩ := by
+    rintro p _ q _ r _ rfl rfl rfl _ _ _ _
+    rfl
+  refine ⟨seating, π, μ, ?_, hperf, hstab⟩
+  intro i hL hR
+  have hi_place : place (seating i) = i := placeEquiv.apply_symm_apply i
+  by_cases hp : (seating i).val < m
+  · let u : Fin m := ⟨(seating i).val, hp⟩
+    have hu_grp : grpA u = seating i := Fin.ext rfl
+    have hi_seat : i = seatA u := by
+      rw [← hi_place, ← hu_grp, hplace_A]
+    obtain ⟨vL, vR, hL_eq, hR_eq, hpi⟩ := hA u
+    have hsiL : seating (i - 1) = grpB vL := by
+      rw [← hi_seat] at hL_eq
+      rw [hL_eq, hseat_B]
+    have hsiR : seating (i + 1) = grpB vR := by
+      rw [← hi_seat] at hR_eq
+      rw [hR_eq, hseat_B]
+    have hlt_iff :
+        (pref (seating i)).lt ⟨seating (i + 1), hR⟩ ⟨seating (i - 1), hL⟩ ↔
+          (prefA u).lt vR vL :=
+      congr_pref hu_grp.symm hsiR hsiL hR (hAB u vR).symm hL (hAB u vL).symm
+    have hlt_iff' :
+        (pref (seating i)).lt ⟨seating (i - 1), hL⟩ ⟨seating (i + 1), hR⟩ ↔
+          (prefA u).lt vL vR :=
+      congr_pref hu_grp.symm hsiL hsiR hL (hAB u vL).symm hR (hAB u vR).symm
+    constructor
+    · intro hlt
+      rw [hi_seat]
+      exact hpi.mpr (hlt_iff.mp hlt)
+    · intro hlt
+      have hnotR : ¬ (prefA u).lt vR vL := fun hR' ↦
+        @lt_asymm (Fin m) (prefA u).toPreorder _ _ (hlt_iff'.mp hlt) hR'
+      have hne : π (seatA u) ≠ .right := fun h ↦ hnotR (hpi.mp h)
+      rw [hi_seat]
+      exact PrefDir.ne_right_iff_eq_left.mp hne
+  · let v : Fin m := ⟨(seating i).val - m, by omega⟩
+    have hv_grp : grpB v = seating i := Fin.ext (by
+      change m + ((seating i).val - m) = (seating i).val
+      omega)
+    have hi_seat : i = seatB v := by
+      rw [← hi_place, ← hv_grp, hplace_B]
+    obtain ⟨uL, uR, hL_eq, hR_eq, hpi⟩ := hB v
+    have hsiL : seating (i - 1) = grpA uL := by
+      rw [← hi_seat] at hL_eq
+      rw [hL_eq, hseat_A]
+    have hsiR : seating (i + 1) = grpA uR := by
+      rw [← hi_seat] at hR_eq
+      rw [hR_eq, hseat_A]
+    have hlt_iff :
+        (pref (seating i)).lt ⟨seating (i - 1), hL⟩ ⟨seating (i + 1), hR⟩ ↔
+          (prefB v).lt uL uR :=
+      congr_pref hv_grp.symm hsiL hsiR hL (hAB uL v) hR (hAB uR v)
+    have hlt_iff' :
+        (pref (seating i)).lt ⟨seating (i + 1), hR⟩ ⟨seating (i - 1), hL⟩ ↔
+          (prefB v).lt uR uL :=
+      congr_pref hv_grp.symm hsiR hsiL hR (hAB uR v) hL (hAB uL v)
+    constructor
+    · intro hlt
+      have hnotL : ¬ (prefB v).lt uL uR := fun hL' ↦
+        @lt_asymm (Fin m) (prefB v).toPreorder _ _ (hlt_iff'.mp hlt) hL'
+      have hne : π (seatB v) ≠ .left := fun h ↦ hnotL (hpi.mp h)
+      rw [hi_seat]
+      exact PrefDir.ne_left_iff_eq_right.mp hne
+    · intro hlt
+      rw [hi_seat]
+      exact hpi.mpr (hlt_iff.mp hlt)
 
 end BipartiteSeating
 

@@ -17,20 +17,19 @@ import Mathlib.Tactic.Ring
 /-!
 # Stable Tables: Exact Probability That a Given Person Is Unmatched
 
-This module formalizes Section 5 (`\label{sec:prob-unmatched}`) and Appendix A
-(`\label{prop:thm1-even}`) of Kenny Peng, *"Stable Tables"* (`arXiv:2411.09716v1`), proving
-Theorem 1 (`\label{thm1}`) and its corollaries from Section 1 (`\label{fig:thm1}`):
+This module formalizes Section 5 and Appendix A (Proposition 7) of Kenny Peng,
+*"Stable Tables"* (`arXiv:2411.09716v1`), proving Theorem 1 and its corollaries from Section 1
+(Figure 1):
 
 1. **Formal definition of $f(n)$ (`unmatchedProbGivenPref`, `probUnmatched`,
    `probUnmatched_eq_expectation`)**: for preferences $\pi \in \Pi_n$ drawn uniformly at random,
    $f(n)$ is the probability that seat `i` is unmatched (using the unique stable matching when $\pi$
    is regular, $0$ when $\pi$ is irregular and $n$ is even, and $1/n$ when $\pi$ is irregular and
    $n$ is odd).
-2. **Double geometric sum identity (`even_double_sum_eq`, `\label{prop:thm1-even}`)**:
+2. **Double geometric sum identity (`even_double_sum_eq`, Proposition 7)**:
    $$\sum_{c=1}^{m-2} \left(\frac{1}{2}\right)^{2c} \sum_{d=1}^{m-1-c} \left(\frac{1}{2}\right)^{2d}
      = \frac{1}{9} - \left(\frac{1}{4}\right)^{m}\left(\frac{4m}{3} - \frac{8}{9}\right).$$
-3. **Exact formulas for even and odd $n$ (`probUnmatched_even`, `probUnmatched_odd`,
-   `\label{thm1}`)**:
+3. **Exact formulas for even and odd $n$ (`probUnmatched_even`, `probUnmatched_odd`, Theorem 1)**:
    $$f(n) = \frac{1}{9} - \left(\frac{1}{2}\right)^n\left(\frac{2n}{3} - \frac{8}{9}\right)
    \quad (n\text{ even}), \qquad
    f(n) = \frac{1}{9} + \left(\frac{1}{2}\right)^n\left(\frac{2n}{3} - \frac{8}{9}
@@ -47,35 +46,35 @@ Theorem 1 (`\label{thm1}`) and its corollaries from Section 1 (`\label{fig:thm1}
 - `Papers.«arxiv-2411.09716».probUnmatched`: probability $f(n)$ that seat `i` is unmatched under
   uniform random preferences $\pi \in \Pi_n$.
 - `Papers.«arxiv-2411.09716».even_double_sum_eq`: closed form for the nested geometric series
-  (`\label{prop:thm1-even}`).
+  (Proposition 7).
 - `Papers.«arxiv-2411.09716».probUnmatched_even`, `Papers.«arxiv-2411.09716».probUnmatched_odd`:
-  Theorem 1 (`\label{thm1}`) for even and odd table sizes.
+  Theorem 1 for even and odd table sizes.
 - `Papers.«arxiv-2411.09716».tendsto_probUnmatched`: convergence $\lim_{n \to \infty} f(n) = 1/9$.
 - `Papers.«arxiv-2411.09716».one_ninth_lt_probUnmatched_of_odd`,
   `Papers.«arxiv-2411.09716».probUnmatched_lt_one_ninth_of_even`: strict comparison with $1/9$
-  (`\label{fig:thm1}`).
+  (Figure 1).
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2411.09716v1`):
 
-- Section 1 (`\label{thm1}`, lines 99–110; `\label{fig:thm1}`, lines 114–153):
+- Section 1 (Theorem 1, lines 99–110; Figure 1, lines 114–153):
   `probUnmatched_odd`, `probUnmatched_even`, `tendsto_probUnmatched`,
   `one_ninth_lt_probUnmatched_of_odd`, `probUnmatched_lt_one_ninth_of_even`, and small-$n$ values.
-- `sec:prob-unmatched` (lines 341–364): `unmatchedProbGivenPref`, `probUnmatched`, and the even
+- Section 5 (lines 341–364): `unmatchedProbGivenPref`, `probUnmatched`, and the even
   case of `probUnmatched_even`.
-- Appendix A (`\label{prop:thm1-even}`, lines 424–473): `even_double_sum_eq` and the odd case
+- Appendix A (Proposition 7, lines 424–473): `even_double_sum_eq` and the odd case
   `probUnmatched_odd`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_09716
 
 open scoped Fin.NatCast
 open Filter Topology
 
-/-! ### 1. Definition of $f(n)$ (`sec:prob-unmatched`) -/
+/-! ### 1. Definition of $f(n)$ (Section 5) -/
 
 section Definition
 
@@ -120,11 +119,11 @@ theorem probUnmatched_eq_expectation (n : ℕ) [NeZero n] (i : Fin n) :
 
 end Definition
 
-/-! ### 2. Nested geometric sum identity (`prop:thm1-even`) -/
+/-! ### 2. Nested geometric sum identity (Proposition 7) -/
 
 section DoubleSum
 
-/-- Exact closed form for the double geometric sum in Appendix A (`\label{prop:thm1-even}`). -/
+/-- Exact closed form for the double geometric sum in Appendix A (Proposition 7). -/
 theorem even_double_sum_eq (m : ℕ) (hm : 1 ≤ m) :
     ∑ c ∈ Finset.Icc 1 (m - 2), (1 / 2 : ℝ) ^ (2 * c) *
       ∑ d ∈ Finset.Icc 1 (m - 1 - c), (1 / 2 : ℝ) ^ (2 * d) =
@@ -467,11 +466,11 @@ private lemma not_exists_dist_of_add_eq_or_ge {n : ℕ} [NeZero n] (π : PrefPro
 
 end ProfileCounting
 
-/-! ### 4. Theorem 1 (`\label{thm1}`) for even and odd table sizes -/
+/-! ### 4. Theorem 1 for even and odd table sizes -/
 
 section Theorem1
 
-/-- **Theorem 1 (Even case, `\label{thm1}`)**: for any even table size $n \ge 2$ (`[NeZero n]`)
+/-- **Theorem 1 (Even case)**: for any even table size $n \ge 2$ (`[NeZero n]`)
 and any person `i : Fin n`, the probability $f(n)$ that person `i` is unmatched is
 $$\frac{1}{9} - \left(\frac{1}{2}\right)^n\left(\frac{2n}{3} - \frac{8}{9}\right).$$ -/
 theorem probUnmatched_even {n : ℕ} [NeZero n] (heven : Even n) (i : Fin n) :
@@ -565,7 +564,7 @@ theorem probUnmatched_even {n : ℕ} [NeZero n] (heven : Even n) (i : Fin n) :
   rw [hpow4]
   ring
 
-/-- **Theorem 1 (Odd case, `\label{thm1}`)**: for any odd table size $n \ge 1$ (`[NeZero n]`)
+/-- **Theorem 1 (Odd case)**: for any odd table size $n \ge 1$ (`[NeZero n]`)
 and any person `i : Fin n`, the probability $f(n)$ that person `i` is unmatched is
 $$\frac{1}{9} + \left(\frac{1}{2}\right)^n
   \left(\frac{2n}{3} - \frac{8}{9} + \frac{2}{n}\right).$$ -/
@@ -760,7 +759,7 @@ end Theorem1
 section Corollaries
 
 /-- For every odd table size $n \ge 1$, the probability $f(n)$ that a person is unmatched strictly
-exceeds $1/9$ (`\label{fig:thm1}`). -/
+exceeds $1/9$ (Figure 1). -/
 theorem one_ninth_lt_probUnmatched_of_odd {n : ℕ} [NeZero n] (hodd : Odd n) (i : Fin n) :
     (1 / 9 : ℝ) < probUnmatched n i := by
   rw [probUnmatched_odd hodd i]
@@ -777,7 +776,7 @@ theorem one_ninth_lt_probUnmatched_of_odd {n : ℕ} [NeZero n] (hodd : Odd n) (i
   nlinarith
 
 /-- For every even table size $n \ge 2$, the probability $f(n)$ that a person is unmatched is
-strictly less than $1/9$ (`\label{fig:thm1}`). -/
+strictly less than $1/9$ (Figure 1). -/
 theorem probUnmatched_lt_one_ninth_of_even {n : ℕ} [NeZero n] (heven : Even n) (i : Fin n) :
     probUnmatched n i < (1 / 9 : ℝ) := by
   rw [probUnmatched_even heven i]
@@ -885,7 +884,7 @@ theorem tendsto_probUnmatched :
       have hpow_nn : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (n + 1) := by positivity
       nlinarith
 
-/-- Exact rational values of $f(n)$ for small tables $n = 1, 2, 3, 4, 5, 6$ (`\label{fig:thm1}`). -/
+/-- Exact rational values of $f(n)$ for small tables $n = 1, 2, 3, 4, 5, 6$ (Figure 1). -/
 theorem probUnmatched_small_values :
     probUnmatched 1 0 = 1 ∧
     probUnmatched 2 0 = 0 ∧

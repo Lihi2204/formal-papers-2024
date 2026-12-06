@@ -23,10 +23,10 @@ This module provides compiling counterexamples for the two errata documented in
 witness for `Papers.arxiv_2404_02266.thm_seq`:
 
 - `Papers.arxiv_2404_02266.thm_seq_unrepaired_false`: disproves the literal unthresholded
-  (`t ≥ 1`) statement of Theorem 1 (`\label{thm_seq}`, eq. `\ref{e_good_est_ax}` in
-  `mean_track_sub.tex`, `arXiv:2404.02266v1`, lines 442–448).
+  (`t ≥ 1`) statement of Theorem 1 (Eq. (2.16) in `mean_track_sub.tex`, `arXiv:2404.02266v1`,
+  lines 442–448).
 - `Papers.arxiv_2404_02266.known_transitions_f_good_unrepaired_false`: disproves the known-
-  transition tracking probability lower bound (`\ref{f_good_est}`, `mean_track_sub.tex`,
+  transition tracking probability lower bound (Eq. (2.14), `mean_track_sub.tex`,
   `arXiv:2404.02266v1`, lines 418–421) with exponent `\gamma(1 - \beta) - 2b`.
 - `Papers.arxiv_2404_02266.thm_seq_intended_domain_witness`: constructs a concrete 3-epoch
   piecewise stationary sequence with distinct epoch means (`1/3` and `2/3`) and heterogeneous
@@ -35,11 +35,11 @@ witness for `Papers.arxiv_2404_02266.thm_seq`:
 ## Source correspondence
 
 - `mean_track_sub.tex` (`arXiv:2404.02266v1`):
-  - Section 2, eq. `\label{f_good_est}` (lines 418–421).
-  - Section 2, Theorem 1 (`\label{thm_seq}`, eq. `\label{e_good_est_ax}`, lines 442–448).
+  - Section 2, Eq. (2.14) (lines 418–421).
+  - Section 2, Theorem 1 (Eq. (2.16), lines 442–448).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped ENNReal NNReal ProbabilityTheory unitInterval
@@ -109,8 +109,8 @@ private lemma four_three_quarters_le : (4 : ℝ) ^ (3 / 4 : ℝ) ≤ 3 := by
     ← Real.rpow_mul (by norm_num)]
   norm_num
 
-/-- Disproof of the literal unthresholded (`t ≥ 1`) statement of Theorem 1 (`\label{thm_seq}`,
-eq. `\ref{e_good_est_ax}`, `mean_track_sub.tex`, `arXiv:2404.02266v1`, lines 442–448). At `t = 4`
+/-- Disproof of the literal unthresholded (`t ≥ 1`) statement of Theorem 1 (Eq. (2.16),
+`mean_track_sub.tex`, `arXiv:2404.02266v1`, lines 442–448). At `t = 4`
 with `M = 2`, `s 1 = 1 < s 2 = 4`, `γ₀ = 3/4`, `μ₀ = 1/100`, `β = 1/4`, `γ = 1/2`, `δ = 1/8`,
 and i.i.d. `X_j ~ Bernoulli(1/100)`, the event `{Z_3 = 1, X_1 = 0, X_2 = 0, X_3 = 0}` has
 probability `3^(-1/4) * (99/100)^3 > 1/2`, while on this event `T(l) = 3 ∈ [s 1 + t^γ, s 2)`
@@ -557,7 +557,7 @@ private lemma finset_prod_le_const {ι : Type*} (s : Finset ι) (f : ι → ℝ)
       (Finset.prod_nonneg fun i hi ↦ hnn i (Finset.mem_insert_of_mem hi))
       (by linarith [hnn a (Finset.mem_insert_self a s), hle a (Finset.mem_insert_self a s)])
 
-/-- Disproof of the known-transition tracking lower bound (`\ref{f_good_est}`,
+/-- Disproof of the known-transition tracking lower bound (Eq. (2.14),
 `mean_track_sub.tex`, `arXiv:2404.02266v1`, lines 418–421). Taking `β = 1/4`, `γ = 1/2`,
 `γ₀ = 3/4`, `μ₀ = 1/2`, and `b = 5/32 ∈ ((γ - β)/2, γ(1 - β)/2) = (1/8, 3/16)`, for any
 positive constants `C₁, C₂, C₃, C₄ > 0` and any threshold `t₀`, taking `t = 2 ^ (32 * n)` with

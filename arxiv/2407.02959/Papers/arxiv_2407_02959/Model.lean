@@ -63,7 +63,7 @@ interdiction cuts `ICUT`, Proposition 1, and separation problem `SEP` in Section
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_02959
 
@@ -72,7 +72,7 @@ namespace Papers.arxiv_2407_02959
 section LeaderParametrization
 
 /-- Real `0`/`1` indicator vector of a finite subset `I` of interdicted vertices. -/
-noncomputable def leaderSetInd {V : Type*} (I : Finset V) (v : V) : ℝ := by
+@[expose] noncomputable def leaderSetInd {V : Type*} (I : Finset V) (v : V) : ℝ := by
   classical exact if v ∈ I then 1 else 0
 
 lemma leaderSetInd_def {V : Type*} (I : Finset V) (v : V) :
@@ -132,7 +132,7 @@ variable {V : Type*} [Fintype V]
 section OIGB
 
 /-- Finite collection of all interdiction vertex subsets respecting `inst.leaderBudget`. -/
-noncomputable def leaderFeasibleSubsets (inst : OIGInstance V) : Finset (Finset V) := by
+@[expose] noncomputable def leaderFeasibleSubsets (inst : OIGInstance V) : Finset (Finset V) := by
   classical
   exact (Finset.univ : Finset V).powerset.filter fun I ↦ (I.card : ℝ) ≤ inst.leaderBudget
 
@@ -145,7 +145,7 @@ lemma leaderFeasibleSubsets_def (inst : OIGInstance V) :
 @[simp, grind =]
 lemma mem_leaderFeasibleSubsets_iff (inst : OIGInstance V) (I : Finset V) :
     I ∈ inst.leaderFeasibleSubsets ↔ (I.card : ℝ) ≤ inst.leaderBudget := by
-  classical simp [leaderFeasibleSubsets_def]
+  classical simp [inst.leaderFeasibleSubsets_def]
 
 /-- The empty subset is always leader-feasible since `0 ≤ inst.leaderBudget`. -/
 theorem empty_mem_leaderFeasibleSubsets (inst : OIGInstance V) :
@@ -179,7 +179,7 @@ theorem leaderFeasible_iff_exists_subset (inst : OIGInstance V) (z : V → ℝ) 
 
 /-- Optimality predicate for the bilevel orienteering interdiction game `(OIGB)`:
 `zStar` is leader-feasible and minimizes `inst.valueFn` over all leader-feasible vectors. -/
-def IsOptimalOIGB (inst : OIGInstance V) (zStar : V → ℝ) : Prop :=
+@[expose] def IsOptimalOIGB (inst : OIGInstance V) (zStar : V → ℝ) : Prop :=
   inst.LeaderFeasible zStar ∧ ∀ z, inst.LeaderFeasible z → inst.valueFn zStar ≤ inst.valueFn z
 
 lemma isOptimalOIGB_def (inst : OIGInstance V) (zStar : V → ℝ) :
@@ -188,15 +188,15 @@ lemma isOptimalOIGB_def (inst : OIGInstance V) (zStar : V → ℝ) :
         ∀ z, inst.LeaderFeasible z → inst.valueFn zStar ≤ inst.valueFn z) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isOptimalOIGB_iff (inst : OIGInstance V) (zStar : V → ℝ) :
     inst.IsOptimalOIGB zStar ↔
       inst.LeaderFeasible zStar ∧
         ∀ z, inst.LeaderFeasible z → inst.valueFn zStar ≤ inst.valueFn z :=
-  Iff.rfl
+  Iff.of_eq (inst.isOptimalOIGB_def zStar)
 
 /-- Optimal objective value $\phi^*$ of `(OIGB)`. -/
-noncomputable def optValOIGB (inst : OIGInstance V) : ℝ :=
+@[expose] noncomputable def optValOIGB (inst : OIGInstance V) : ℝ :=
   sInf (inst.valueFn '' {z | inst.LeaderFeasible z})
 
 lemma optValOIGB_def (inst : OIGInstance V) :
@@ -270,23 +270,23 @@ section OIGS
 
 /-- Interdiction-cut constraints `(ICUT)` over all feasible follower tours:
 for every feasible tour `γ`, `∑ v, inst.prize v * (1 - z v) * tourVertInd γ v ≤ t`. -/
-def SatisfiesICUT (inst : OIGInstance V) (t : ℝ) (z : V → ℝ) : Prop :=
+@[expose] def SatisfiesICUT (inst : OIGInstance V) (t : ℝ) (z : V → ℝ) : Prop :=
   ∀ γ, inst.FeasibleTour γ → ∑ v : V, inst.prize v * (1 - z v) * tourVertInd γ v ≤ t
 
 lemma satisfiesICUT_def (inst : OIGInstance V) (t : ℝ) (z : V → ℝ) :
     inst.SatisfiesICUT t z =
       (∀ γ, inst.FeasibleTour γ → ∑ v : V, inst.prize v * (1 - z v) * tourVertInd γ v ≤ t) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma satisfiesICUT_iff (inst : OIGInstance V) (t : ℝ) (z : V → ℝ) :
     inst.SatisfiesICUT t z ↔
       ∀ γ, inst.FeasibleTour γ → ∑ v : V, inst.prize v * (1 - z v) * tourVertInd γ v ≤ t :=
-  Iff.rfl
+  Iff.of_eq (inst.satisfiesICUT_def t z)
 
 /-- Characterization of `SatisfiesICUT` in terms of `tourProfit`. -/
 theorem satisfiesICUT_iff_forall_tourProfit (inst : OIGInstance V) (t : ℝ) (z : V → ℝ) :
     inst.SatisfiesICUT t z ↔ ∀ γ, inst.FeasibleTour γ → inst.tourProfit z γ ≤ t := by
-  simp_rw [satisfiesICUT_iff, tourProfit_eq_sum_mul_tourVertInd]
+  simp_rw [inst.satisfiesICUT_iff, inst.tourProfit_eq_sum_mul_tourVertInd]
 
 /-- Equivalence between `SatisfiesICUT` over feasible tours and the MIP formulation `(ICUT)` over
 all binary pairs `(x, y)` satisfying `SatisfiesSEPBinary`. -/
@@ -303,31 +303,33 @@ theorem satisfiesICUT_iff_sepBinary (inst : OIGInstance V) (t : ℝ) (z : V → 
 
 /-- Feasibility in the single-level interdiction-cut formulation `(OIGS)`:
 `z` is leader-feasible and `(t, z)` satisfies all interdiction cuts `(ICUT)`. -/
-def IsFeasibleOIGS (inst : OIGInstance V) (t : ℝ) (z : V → ℝ) : Prop :=
+@[expose] def IsFeasibleOIGS (inst : OIGInstance V) (t : ℝ) (z : V → ℝ) : Prop :=
   inst.LeaderFeasible z ∧ inst.SatisfiesICUT t z
 
 lemma isFeasibleOIGS_def (inst : OIGInstance V) (t : ℝ) (z : V → ℝ) :
     inst.IsFeasibleOIGS t z = (inst.LeaderFeasible z ∧ inst.SatisfiesICUT t z) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isFeasibleOIGS_iff (inst : OIGInstance V) (t : ℝ) (z : V → ℝ) :
-    inst.IsFeasibleOIGS t z ↔ inst.LeaderFeasible z ∧ inst.SatisfiesICUT t z := Iff.rfl
+    inst.IsFeasibleOIGS t z ↔ inst.LeaderFeasible z ∧ inst.SatisfiesICUT t z :=
+  Iff.of_eq (inst.isFeasibleOIGS_def t z)
 
 /-- Optimality in the single-level interdiction-cut formulation `(OIGS)`. -/
-def IsOptimalOIGS (inst : OIGInstance V) (tStar : ℝ) (zStar : V → ℝ) : Prop :=
+@[expose] def IsOptimalOIGS (inst : OIGInstance V) (tStar : ℝ) (zStar : V → ℝ) : Prop :=
   inst.IsFeasibleOIGS tStar zStar ∧ ∀ t z, inst.IsFeasibleOIGS t z → tStar ≤ t
 
 lemma isOptimalOIGS_def (inst : OIGInstance V) (tStar : ℝ) (zStar : V → ℝ) :
     inst.IsOptimalOIGS tStar zStar =
       (inst.IsFeasibleOIGS tStar zStar ∧ ∀ t z, inst.IsFeasibleOIGS t z → tStar ≤ t) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isOptimalOIGS_iff (inst : OIGInstance V) (tStar : ℝ) (zStar : V → ℝ) :
     inst.IsOptimalOIGS tStar zStar ↔
-      inst.IsFeasibleOIGS tStar zStar ∧ ∀ t z, inst.IsFeasibleOIGS t z → tStar ≤ t := Iff.rfl
+      inst.IsFeasibleOIGS tStar zStar ∧ ∀ t z, inst.IsFeasibleOIGS t z → tStar ≤ t :=
+  Iff.of_eq (inst.isOptimalOIGS_def tStar zStar)
 
 /-- Optimal objective value of `(OIGS)`. -/
-noncomputable def optValOIGS (inst : OIGInstance V) : ℝ :=
+@[expose] noncomputable def optValOIGS (inst : OIGInstance V) : ℝ :=
   sInf {t : ℝ | ∃ z, inst.IsFeasibleOIGS t z}
 
 lemma optValOIGS_def (inst : OIGInstance V) :
@@ -532,7 +534,7 @@ section Separation
 
 /-- Optimality of a tour `γStar` for the follower separation problem `(SEP)` at leader vector
 `z`: `γStar` is feasible and maximizes `inst.tourProfit z` over all feasible tours. -/
-def IsOptimalSEP (inst : OIGInstance V) (z : V → ℝ)
+@[expose] def IsOptimalSEP (inst : OIGInstance V) (z : V → ℝ)
     (γStar : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) : Prop :=
   inst.FeasibleTour γStar ∧
     ∀ γ, inst.FeasibleTour γ → inst.tourProfit z γ ≤ inst.tourProfit z γStar
@@ -543,12 +545,13 @@ lemma isOptimalSEP_def (inst : OIGInstance V) (z : V → ℝ)
       (inst.FeasibleTour γStar ∧
         ∀ γ, inst.FeasibleTour γ → inst.tourProfit z γ ≤ inst.tourProfit z γStar) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isOptimalSEP_iff (inst : OIGInstance V) (z : V → ℝ)
     (γStar : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :
     inst.IsOptimalSEP z γStar ↔
       inst.FeasibleTour γStar ∧
-        ∀ γ, inst.FeasibleTour γ → inst.tourProfit z γ ≤ inst.tourProfit z γStar := Iff.rfl
+        ∀ γ, inst.FeasibleTour γ → inst.tourProfit z γ ≤ inst.tourProfit z γStar :=
+  Iff.of_eq (inst.isOptimalSEP_def z γStar)
 
 /-- Characterization of `(SEP)` optimality via attainment of `inst.valueFn z`. -/
 theorem isOptimalSEP_iff_tourProfit_eq_valueFn (inst : OIGInstance V)
@@ -664,7 +667,7 @@ private def cycle023 : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
 
 /-- Concrete 4-vertex `OIGInstance` with non-uniform prizes `[1, 2, 3, 4]`, unit distances,
 interdiction budget `1`, and distance budget `3`. -/
-def modelWitnessInst : OIGInstance (Fin 4) where
+@[expose] def modelWitnessInst : OIGInstance (Fin 4) where
   depot := 0
   prize v := (v.val : ℝ) + 1
   dist _ := 1
@@ -674,7 +677,7 @@ def modelWitnessInst : OIGInstance (Fin 4) where
   leaderBudget_nonneg := by norm_num
 
 /-- Optimal follower tour `{0, 1, 2}` for `modelWitnessInst` under `modelWitnessLeader`. -/
-def modelWitnessTour : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
+@[expose] def modelWitnessTour : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
   SimpleGraph.SimpleCycle.ofWalk
     (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 4)).Adj 0 1)
       (SimpleGraph.Walk.cons (by decide : (⊤ : SimpleGraph (Fin 4)).Adj 1 2)
@@ -686,7 +689,7 @@ def modelWitnessTour : SimpleGraph.SimpleCycle (⊤ : SimpleGraph (Fin 4)) :=
         ⟨SimpleGraph.Walk.IsPath.mk' (by decide), by decide⟩)
 
 /-- Optimal leader interdiction strategy `{3}` for `modelWitnessInst`. -/
-noncomputable def modelWitnessLeader : Fin 4 → ℝ :=
+@[expose] noncomputable def modelWitnessLeader : Fin 4 → ℝ :=
   leaderSetInd ({3} : Finset (Fin 4))
 
 private lemma tourVertSet_modelWitnessTour :

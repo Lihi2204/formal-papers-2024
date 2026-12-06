@@ -42,7 +42,7 @@ intrinsic characterization of `TcOSC` one-step homotopies under standard Lean ax
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -59,28 +59,29 @@ private lemma fin_succAbove_val {n : ℕ} (m : Fin (n + 1)) (j : Fin n) :
 /-! ### Cylinder vertex maps and elementary paths -/
 
 /-- Zero-endpoint vertex inclusion `v ↦ (v, 0)` into `V × Fin 2`. -/
-def cylIn₀ {V : Type u} (v : V) : V × Fin 2 := (v, 0)
+@[expose] def cylIn₀ {V : Type u} (v : V) : V × Fin 2 := (v, 0)
 @[simp, grind =] lemma cylIn₀_apply {V : Type u} (v : V) : cylIn₀ v = (v, 0) := rfl
 /-- One-endpoint vertex inclusion `v ↦ (v, 1)` into `V × Fin 2`. -/
-def cylIn₁ {V : Type u} (v : V) : V × Fin 2 := (v, 1)
+@[expose] def cylIn₁ {V : Type u} (v : V) : V × Fin 2 := (v, 1)
 @[simp, grind =] lemma cylIn₁_apply {V : Type u} (v : V) : cylIn₁ v = (v, 1) := rfl
 /-- Cylinder vertex projection `(v, i) ↦ v` onto the base vertex type `V`. -/
-def cylProj {V : Type u} (x : V × Fin 2) : V := x.1
+@[expose] def cylProj {V : Type u} (x : V × Fin 2) : V := x.1
 @[simp, grind =] lemma cylProj_apply {V : Type u} (x : V × Fin 2) : cylProj x = x.1 := rfl
 
 namespace ElementaryPath
 variable {V : Type u} {W : Type v} {k : ℕ}
 
 /-- Left cylinder `k`-path `(v₀, 0) … (vₖ, 0)` on `V × Fin 2`. -/
-def cylLeft (p : ElementaryPath V k) : ElementaryPath (V × Fin 2) k := p.map (·, 0)
+@[expose] def cylLeft (p : ElementaryPath V k) : ElementaryPath (V × Fin 2) k := p.map (·, 0)
 @[simp, grind =] lemma cylLeft_apply (p : ElementaryPath V k) (j : Fin (k + 1)) :
     p.cylLeft j = (p j, 0) := rfl
 /-- Right cylinder `k`-path `(v₀, 1) … (vₖ, 1)` on `V × Fin 2`. -/
-def cylRight (p : ElementaryPath V k) : ElementaryPath (V × Fin 2) k := p.map (·, 1)
+@[expose] def cylRight (p : ElementaryPath V k) : ElementaryPath (V × Fin 2) k := p.map (·, 1)
 @[simp, grind =] lemma cylRight_apply (p : ElementaryPath V k) (j : Fin (k + 1)) :
     p.cylRight j = (p j, 1) := rfl
 /-- Cylinder step `(k + 1)`-path `(v₀, 0) … (vᵢ, 0)(vᵢ, 1) … (vₖ, 1)` on `V × Fin 2`. -/
-def cylStep (p : ElementaryPath V k) (i : Fin (k + 1)) : ElementaryPath (V × Fin 2) (k + 1) :=
+@[expose] def cylStep (p : ElementaryPath V k) (i : Fin (k + 1)) :
+    ElementaryPath (V × Fin 2) (k + 1) :=
   ⟨fun j ↦ (p ⟨if j.1 ≤ i.1 then j.1 else j.1 - 1, by split_ifs <;> omega⟩,
     if j.1 ≤ i.1 then 0 else 1)⟩
 @[simp, grind =] lemma cylStep_apply (p : ElementaryPath V k) (i : Fin (k + 1))
@@ -107,7 +108,7 @@ lemma cylStep_succ_self (p : ElementaryPath V k) (i : Fin (k + 1)) :
     p.cylStep i i.succ = (p i, 1) := by simp
 
 /-- Cylinder jump `k`-path `(v₀, 0) … (vᵢ, 0)(vᵢ₊₁, 1) … (vₖ, 1)` on `V × Fin 2`. -/
-def cylJump (p : ElementaryPath V k) (i : Fin k) : ElementaryPath (V × Fin 2) k :=
+@[expose] def cylJump (p : ElementaryPath V k) (i : Fin k) : ElementaryPath (V × Fin 2) k :=
   ⟨fun j ↦ (p j, if j.1 ≤ i.1 then 0 else 1)⟩
 @[simp, grind =] lemma cylJump_apply (p : ElementaryPath V k) (i : Fin k) (j : Fin (k + 1)) :
     p.cylJump i j = (p j, if j.1 ≤ i.1 then 0 else 1) := rfl
@@ -217,7 +218,7 @@ inductive PathComplex.CylinderPath {V : Type u} (P : PathComplex V) :
       CylinderPath P (p.cylStep i)
 
 /-- The combinatorial cylinder `Cyl(P)` over a path complex `P` on `V × Fin 2`. -/
-def PathComplex.cylinder {V : Type u} (P : PathComplex V) : PathComplex (V × Fin 2) where
+@[expose] def PathComplex.cylinder {V : Type u} (P : PathComplex V) : PathComplex (V × Fin 2) where
   paths _ := {q | PathComplex.CylinderPath P q}
   singleton_mem := fun ⟨v, b⟩ ↦ match b with
     | 0 => CylinderPath.left (P.singleton_mem v) | 1 => CylinderPath.right (P.singleton_mem v)
@@ -289,17 +290,23 @@ theorem IsStrongPathMorphism.cylinder {V₁ : Type u} {V₂ : Type v} {P₁ : Pa
   | PathComplex.CylinderPath.right hp => PathComplex.CylinderPath.right (hf _ _ hp)
   | PathComplex.CylinderPath.step hp i => PathComplex.CylinderPath.step (hf _ _ hp) i
 theorem isStrongPathMorphism_cylIn₀ {V : Type u} (P : PathComplex V) :
-    IsStrongPathMorphism P P.cylinder cylIn₀ := fun _ _ hp ↦ PathComplex.CylinderPath.left hp
+    IsStrongPathMorphism P P.cylinder cylIn₀ :=
+  fun _ _ (hp : _ ∈ P.paths _) ↦ PathComplex.CylinderPath.left hp
 theorem isStrongPathMorphism_cylIn₁ {V : Type u} (P : PathComplex V) :
-    IsStrongPathMorphism P P.cylinder cylIn₁ := fun _ _ hp ↦ PathComplex.CylinderPath.right hp
+    IsStrongPathMorphism P P.cylinder cylIn₁ :=
+  fun _ _ (hp : _ ∈ P.paths _) ↦ PathComplex.CylinderPath.right hp
 theorem isWeakPathMorphism_cylProj {V : Type u} (P : PathComplex V) :
-    IsWeakPathMorphism P.cylinder P cylProj := fun _ _ hq ↦ match hq with
-  | PathComplex.CylinderPath.left hp => ElementaryPath.map_cylProj_cylLeft _ ▸ .inr hp
-  | PathComplex.CylinderPath.right hp => ElementaryPath.map_cylProj_cylRight _ ▸ .inr hp
-  | PathComplex.CylinderPath.step _ i => .inl (ElementaryPath.isIrregular_map_cylProj_cylStep _ i)
+    IsWeakPathMorphism P.cylinder P cylProj := by
+  let _ := P.paths
+  intro _ _ hq
+  match hq with
+  | PathComplex.CylinderPath.left hp => exact ElementaryPath.map_cylProj_cylLeft _ ▸ .inr hp
+  | PathComplex.CylinderPath.right hp => exact ElementaryPath.map_cylProj_cylRight _ ▸ .inr hp
+  | PathComplex.CylinderPath.step _ i =>
+    exact .inl (ElementaryPath.isIrregular_map_cylProj_cylStep _ i)
 
 /-- Combinatorial cylinder functor on `WkPathC`. -/
-def wkPathCCylFunctor : CylinderFunctor WkPathC.{u} where
+@[expose] def wkPathCCylFunctor : CylinderFunctor WkPathC.{u} where
   cyl := { obj := fun X ↦ ⟨X.V × Fin 2, X.complex.cylinder⟩
            map := fun f ↦ ⟨Prod.map f.toFun id, f.isWeakPathMorphism.cylinder⟩
            map_id := fun _ ↦ WkPathC.Hom.ext (funext fun ⟨_, _⟩ ↦ rfl)
@@ -311,7 +318,7 @@ def wkPathCCylFunctor : CylinderFunctor WkPathC.{u} where
   ι₁_ρ := NatTrans.ext (funext fun _ ↦ WkPathC.Hom.ext (funext fun _ ↦ rfl))
 
 /-- Combinatorial cylinder functor on `WkRPC`. -/
-def wkRPCCylFunctor : CylinderFunctor WkRPC.{u} where
+@[expose] def wkRPCCylFunctor : CylinderFunctor WkRPC.{u} where
   cyl := { obj := fun X ↦ ⟨X.V × Fin 2, X.complex.cylinder, X.isRegular.cylinder⟩
            map := fun f ↦ ⟨Prod.map f.toFun id, f.isWeakPathMorphism.cylinder⟩
            map_id := fun _ ↦ WkRPC.Hom.ext (funext fun ⟨_, _⟩ ↦ rfl)
@@ -323,9 +330,9 @@ def wkRPCCylFunctor : CylinderFunctor WkRPC.{u} where
   ι₁_ρ := NatTrans.ext (funext fun _ ↦ WkRPC.Hom.ext (funext fun _ ↦ rfl))
 
 /-- System of one-step homotopies on `WkPathC` induced by `wkPathCCylFunctor`. -/
-def sysWkPathC : OneStepSystem WkPathC.{u} := wkPathCCylFunctor.toOneStepSystem
+@[expose] def sysWkPathC : OneStepSystem WkPathC.{u} := wkPathCCylFunctor.toOneStepSystem
 /-- System of one-step homotopies on `WkRPC` induced by `wkRPCCylFunctor`. -/
-def sysWkRPC : OneStepSystem WkRPC.{u} := wkRPCCylFunctor.toOneStepSystem
+@[expose] def sysWkRPC : OneStepSystem WkRPC.{u} := wkRPCCylFunctor.toOneStepSystem
 theorem sysWkRPC_eq_pullback : sysWkPathC.{u}.pullback wkRPCToWkPathC = sysWkRPC.{u} := by
   apply OneStepSystem.ext_oneStep; intro X Y f g
   rw [sysWkPathC, sysWkRPC, OneStepSystem.pullback_oneStep_iff_of_refl
@@ -341,12 +348,12 @@ theorem sysWkRPC_eq_pullback : sysWkPathC.{u}.pullback wkRPCToWkPathC = sysWkRPC
 /-! ### Pre-simplicial complexes, simplicial closure, and OSC homotopies -/
 
 /-- A path complex is pre-simplicial if every constituent path is simplicial. -/
-def PathComplex.IsPreSimplicial {V : Type u} (P : PathComplex V) : Prop :=
+@[expose] def PathComplex.IsPreSimplicial {V : Type u} (P : PathComplex V) : Prop :=
   ∀ ⦃k : ℕ⦄ ⦃p : ElementaryPath V k⦄, p ∈ P.paths k → p.IsSimplicial
 theorem PathComplex.IsPreSimplicial.isRegular {V : Type u} {P : PathComplex V}
     (hP : P.IsPreSimplicial) : P.IsRegular := fun _ _ hp ↦ (hP hp).isRegular
 /-- Simplicial closure `overline{P}` of a pre-simplicial path complex `P`. -/
-def PathComplex.simplicialClosure {V : Type u} (P : PathComplex V)
+@[expose] def PathComplex.simplicialClosure {V : Type u} (P : PathComplex V)
     (_hP : P.IsPreSimplicial) : OrderedSimplicialComplex V :=
   sInf {K : OrderedSimplicialComplex V | P ≤ K.toPathComplex}
 theorem PathComplex.le_simplicialClosure {V : Type u} (P : PathComplex V)
@@ -380,7 +387,7 @@ theorem OrderedSimplicialComplex.isPreSimplicial_cylinder {V : Type u}
     | PathComplex.CylinderPath.step hp i => (K.isSimplicial hp).cylStep i
 
 /-- Simplicial cylinder `overline{Cyl(K)}` of an ordered simplicial complex `K`. -/
-def oscCyl {V : Type u} (K : OrderedSimplicialComplex V) :
+@[expose] def oscCyl {V : Type u} (K : OrderedSimplicialComplex V) :
     OrderedSimplicialComplex (V × Fin 2) :=
   K.toPathComplex.cylinder.simplicialClosure K.isPreSimplicial_cylinder
 lemma le_oscCyl {V : Type u} (K : OrderedSimplicialComplex V) :
@@ -628,7 +635,7 @@ theorem isTriangleCollapsingSimplicialMorphism_cylProj_oscCyl {V : Type u}
     (isWeakPathMorphism_cylProj K.toPathComplex)
 
 /-- Simplicial cylinder functor on `TcOSC`. -/
-def oscCylFunctor : CylinderFunctor TcOSC.{u} where
+@[expose] def oscCylFunctor : CylinderFunctor TcOSC.{u} where
   cyl := { obj := fun X ↦ ⟨X.V × Fin 2, oscCyl X.complex⟩
            map := fun f ↦ ⟨Prod.map f.toFun id, f.isTriangleCollapsingSimplicialMorphism.oscCyl⟩
            map_id := fun _ ↦ TcOSC.Hom.ext (funext fun ⟨_, _⟩ ↦ rfl)
@@ -643,7 +650,7 @@ def oscCylFunctor : CylinderFunctor TcOSC.{u} where
   ι₁_ρ := NatTrans.ext (funext fun _ ↦ TcOSC.Hom.ext (funext fun _ ↦ rfl))
 
 /-- System of one-step homotopies on `TcOSC` induced by `oscCylFunctor`. -/
-def sysTcOSC : OneStepSystem TcOSC.{u} := oscCylFunctor.toOneStepSystem
+@[expose] def sysTcOSC : OneStepSystem TcOSC.{u} := oscCylFunctor.toOneStepSystem
 theorem sysTcOSC_eq_pullback : sysWkRPC.{u}.pullback tcOSCToWkRPC = sysTcOSC.{u} := by
   apply OneStepSystem.ext_oneStep; intro K₁ K₂ f g
   rw [sysWkRPC, sysTcOSC, OneStepSystem.pullback_oneStep_iff_of_refl

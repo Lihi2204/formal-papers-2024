@@ -1270,11 +1270,38 @@ private theorem evalReducedRhoBit_spec (cnt : List Bool) (ms : List (List Bool))
       simp only [totalPopNat, totalWeightNat, List.length_cons] at hmax_len hscan_pot ⊢
       omega
 
+/-- Timed `Prod.snd` list projection in `TimeM ℕ`, charging `1` step per cons cell. -/
+def mapSndBit {α β : Type*} : List (α × β) → TimeM ℕ (List β)
+  | [] => do TimeM.tick 1; pure []
+  | (_, b) :: tl => do
+    TimeM.tick 1
+    let rest ← mapSndBit tl
+    pure (b :: rest)
+
+/-- Return value of `mapSndBit`: exact `Prod.snd` projection. -/
+theorem ret_mapSndBit {α β : Type*} (xs : List (α × β)) :
+    (mapSndBit xs).ret = xs.map Prod.snd := by
+  induction xs with
+  | nil => rfl
+  | cons p tl ih =>
+    rcases p with ⟨a, b⟩
+    simp [mapSndBit, ih]
+
+/-- Time cost of `mapSndBit`: `xs.length + 1` bit-steps. -/
+theorem time_mapSndBit {α β : Type*} (xs : List (α × β)) :
+    (mapSndBit xs).time = xs.length + 1 := by
+  induction xs with
+  | nil => rfl
+  | cons p tl ih =>
+    rcases p with ⟨a, b⟩
+    simp [mapSndBit, ih]
+    omega
+
 /-- Complete arbitrary-precision `TimeM ℕ` bit-level algorithm computing `ρ(u)` from canonical
 LSB-first binary exponential notation. -/
 def rhoBitFast (runs : List (Bool × List Bool)) : TimeM ℕ (List Bool) := do
   let merged ← mergeRunsBit runs
-  let lens := merged.map Prod.snd
+  let lens ← mapSndBit merged
   let (cnt, reduced1) ← cancelPairsBit lens
   let reduced2 ← elimInteriorOnesBit reduced1
   evalReducedRhoBit cnt reduced2
@@ -1314,7 +1341,8 @@ theorem bitsToNat_rhoBitFast (runs : ExpBinaryWord) :
   let res2 := (elimInteriorOnesBit res1.2).ret
   obtain ⟨_, hfin_val, _⟩ := evalReducedRhoBit_spec res1.1 res2 hc1_cnt he_can
   have hret_eq : (rhoBitFast (encodeExpBits runs)).ret =
-      (evalReducedRhoBit res1.1 res2).ret := rfl
+      (evalReducedRhoBit res1.1 res2).ret := by
+    simp [rhoBitFast, merged, res1, res2, ret_mapSndBit]
   rw [hret_eq, hfin_val]
   dsimp only [res2]
   rw [he_list]
@@ -1364,7 +1392,7 @@ theorem bitsToNat_hBitFast (runs : ExpBinaryWord) :
 /-- Section 5.3 Theorem (linear bit-complexity for `ρ(u)`): `rhoBitFast` computes `ρ(u)` in
 `O(∑_{i=1}^k (1 + ⌊log₂ nᵢ⌋))` bit-steps with arbitrary-precision exponents (no word-size cap). -/
 theorem time_rhoBitFast_le (runs : ExpBinaryWord) :
-    (rhoBitFast (encodeExpBits runs)).time ≤ 172 * expBinaryBitSize runs + 18 := by
+    (rhoBitFast (encodeExpBits runs)).time ≤ 176 * expBinaryBitSize runs + 18 := by
   have hcan_in : ∀ p ∈ encodeExpBits runs, IsCanonicalBits p.2 := by
     intro p hp
     simp only [encodeExpBits, List.mem_map] at hp
@@ -1390,6 +1418,7 @@ theorem time_rhoBitFast_le (runs : ExpBinaryWord) :
   obtain ⟨_, _, hfin_pot⟩ := evalReducedRhoBit_spec res1.1 res2 hc1_cnt he_can
   have hwt_in := totalBitWeight_encodeExpBits runs
   have hpop_in := totalPop_le_weight (encodeExpBits runs)
+  have hmap_time := time_mapSndBit merged
   have hlen_m : (merged.map Prod.snd).length ≤ totalWeightNat (merged.map Prod.snd) :=
     length_le_totalWeightNat _
   have hlen_1 : res1.2.length ≤ totalWeightNat res1.2 := length_le_totalWeightNat _
@@ -1398,18 +1427,21 @@ theorem time_rhoBitFast_le (runs : ExpBinaryWord) :
   have hpop_m : totalPopNat (merged.map Prod.snd) = totalPop merged := totalPopNat_map_snd merged
   have htime_eq : (rhoBitFast (encodeExpBits runs)).time =
       (mergeRunsBitAux none [] (encodeExpBits runs)).time +
+        (mapSndBit merged).time +
         (cancelPairsBitAux [] [] (merged.map Prod.snd)).time +
         (elimInteriorOnesBit res1.2).time +
         (evalReducedRhoBit res1.1 res2).time := by
-    simp [rhoBitFast, mergeRunsBit, cancelPairsBit, merged, res1, res2, Nat.add_assoc]
+    simp [rhoBitFast, mergeRunsBit, cancelPairsBit, merged, res1, res2, ret_mapSndBit,
+      Nat.add_assoc]
   rw [htime_eq]
   dsimp only [merged, res1, res2, mergeRunsBit, cancelPairsBit] at *
+  simp only [List.length_map] at hlen_m hc1_pot
   omega
 
 /-- Section 5.3 Theorem (linear bit-complexity for `h(u)`): `hBitFast` computes `h(u)` in
 `O(∑_{i=1}^k (1 + ⌊log₂ nᵢ⌋))` bit-steps with arbitrary-precision exponents (no word-size cap). -/
 theorem time_hBitFast_le (runs : ExpBinaryWord) :
-    (hBitFast (encodeExpBits runs)).time ≤ 172 * expBinaryBitSize runs + 20 := by
+    (hBitFast (encodeExpBits runs)).time ≤ 176 * expBinaryBitSize runs + 20 := by
   have hcan_in : ∀ p ∈ encodeExpBits runs, IsCanonicalBits p.2 := by
     intro p hp
     simp only [encodeExpBits, List.mem_map] at hp
@@ -1436,6 +1468,7 @@ theorem time_hBitFast_le (runs : ExpBinaryWord) :
   have hinc_pot := time_incBits_potential (evalReducedRhoBit res1.1 res2).ret
   have hwt_in := totalBitWeight_encodeExpBits runs
   have hpop_in := totalPop_le_weight (encodeExpBits runs)
+  have hmap_time := time_mapSndBit merged
   have hlen_m : (merged.map Prod.snd).length ≤ totalWeightNat (merged.map Prod.snd) :=
     length_le_totalWeightNat _
   have hlen_1 : res1.2.length ≤ totalWeightNat res1.2 := length_le_totalWeightNat _
@@ -1444,13 +1477,16 @@ theorem time_hBitFast_le (runs : ExpBinaryWord) :
   have hpop_m : totalPopNat (merged.map Prod.snd) = totalPop merged := totalPopNat_map_snd merged
   have htime_eq : (hBitFast (encodeExpBits runs)).time =
       (mergeRunsBitAux none [] (encodeExpBits runs)).time +
+        (mapSndBit merged).time +
         (cancelPairsBitAux [] [] (merged.map Prod.snd)).time +
         (elimInteriorOnesBit res1.2).time +
         (evalReducedRhoBit res1.1 res2).time +
         (incBits (evalReducedRhoBit res1.1 res2).ret).time := by
-    simp [hBitFast, rhoBitFast, mergeRunsBit, cancelPairsBit, merged, res1, res2, Nat.add_assoc]
+    simp [hBitFast, rhoBitFast, mergeRunsBit, cancelPairsBit, merged, res1, res2, ret_mapSndBit,
+      Nat.add_assoc]
   rw [htime_eq]
   dsimp only [merged, res1, res2, mergeRunsBit, cancelPairsBit] at *
+  simp only [List.length_map] at hlen_m hc1_pot
   omega
 
 end Papers.arxiv_2412_16560

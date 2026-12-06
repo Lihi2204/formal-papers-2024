@@ -14,9 +14,8 @@ with the corresponding Lean definitions and counterexamples in `Papers.arxiv_240
 
 ### 1. Sign Reversal in Section 3.1 Eq. `(3a)` vs. Section 3.3 Eq. `(10b)`
 
-- **Source location**: `main.tex`, Section 3.1 (`\label{sec:queuing}`,
-  lines 324–325 and Eq. `(3a)` `\label{subeq:space}`, line 335) vs. Section 3.3 Eq. `(10b)`
-  (`\label{subeq:m_space}`, line 464).
+- **Source location**: `main.tex`, Section 3.1 (lines 324–325 and Eq. `(3a)`, line 335) vs.
+  Section 3.3 Eq. `(10b)` (line 464).
 - **Note**: Section 3.1 states in prose that $\psi_{ij} = 1$ places vehicle $j$ in a
   charging queue with a strictly larger index than vehicle $i$ ($v_j > v_i$), and Section 3.3
   Eq. `(10b)` writes $v_j - v_i - (\psi_{ij} - 1) n_Q \ge 1$. However, Section 3.1 Eq. `(3a)`
@@ -31,9 +30,7 @@ with the corresponding Lean definitions and counterexamples in `Papers.arxiv_240
 
 ### 2. Upper Spatial Boundary $v_i \in [0, L]$ in Section 2.2 Eq. `(2i)`
 
-- **Source location**: `main.tex`, Section 2.2
-  (`\label{sec:the-pap-formulation}`, Eq. `(2b)` `\label{subeq:bapspace}` line 252 and Eq. `(2i)`
-  `\label{subeq:bapvspace}` line 259).
+- **Source location**: `main.tex`, Section 2.2 (Eq. `(2b)` line 252 and Eq. `(2i)` line 259).
 - **Note**: Eq. `(2i)` constrains the vehicle starting coordinate on the continuous charger
   bar $[0, L]$ via $v_i \in [0, L]$ rather than $v_i + l_i \le L$. When a vehicle of positive width
   $l_i > 0$ has $L - l_i < v_i \le L$, its spatial interval $[v_i, v_i + l_i)$ protrudes beyond
@@ -56,13 +53,12 @@ with the corresponding Lean definitions and counterexamples in `Papers.arxiv_240
   $2\sigma_{ii} + 2\psi_{ii} \ge 1$ and mutual exclusion $2\sigma_{ii} \le 1$, $2\psi_{ii} \le 1$.
 - **Formalization**: All pairwise disjunctive constraints are quantified over distinct pairs
   $i \ne j$, and diagonal infeasibility is proved in
-  `Optimization.not_exists_diagonal_rect_indicators`.
+  `PaperLib.Optimization.not_exists_diagonal_rect_indicators`.
 
 ### 4. Index Subscripts and Final-SOC Relation in Section 3.2–3.3
 
 - **Source location**: `main.tex`, Section 3.2 lines 352 and 366,
-  and Section 3.3 Eq. `(10g)` (`\label{subeq:init_charge}`, line 479), Eq. `(10j)`
-  (`\label{subeq:next_charge}`, line 488), and Eq. `(10m)` (`\label{subeq:final_charge}`, line 497).
+  and Section 3.3 Eq. `(10g)` (line 479), Eq. `(10j)` (line 488), and Eq. `(10m)` (line 497).
 - **Note**:
   1. Eq. `(10g)` prints $\eta_{\Gamma^0_b} = \alpha_{\Gamma_i} \kappa_{\Gamma_i}$ with an unbound
      visit index $i$ in place of the bus index $b$; Eq. `(10j)` prints $\eta_{\gamma_i}$ in place
@@ -112,10 +108,14 @@ This formalization covers all mathematical formulations and structural propertie
   assignment cost plus total kWh consumed (`bebObjective_eq_assign_plus_consumed_energy`), and a
   complete feasible solution on a multi-bus, multi-visit benchmark (`twoBusFiveVisitBEB_feasible_witness`).
 - **Qin-Modified Threshold Heuristic Comparison (Section 4.1–4.2)**: Formalizes the three-threshold
-  (`85%`, `90%`, `95%`) charger-selection policy (`qinModifiedPolicy`) and dwell/95%-cap duration
-  rule (`qinModifiedDuration`), proves upper-SOC cap safety, and constructs a concrete counterexample
-  (`qinModified_lacks_soc_guarantee_while_milp_feasible`) where myopic threshold decisions drive bus
-  SOC to `0` kWh on a well-posed fleet admitting a feasible BEB Charging MILP schedule.
+  (`85%`, `90%`, `95%`) charger-selection policy (`qinModifiedPolicy`), dwell/95%-cap duration
+  rule (`qinModifiedDuration`), and multi-visit trajectory dynamics (`IsQinModifiedTrajectory`),
+  proves upper-SOC cap safety (`qinModifiedDuration_post_soc_le`,
+  `IsQinModifiedTrajectory.post_soc_le`), and constructs a concrete two-bus, two-charger,
+  six-visit counterexample (`qinModified_lacks_soc_guarantee_while_milp_feasible`) starting at
+  `90%` initial SOC where every valid Qin-Modified trajectory drives bus `0` SOC to `0` kWh
+  (violating both `minSocPct` `20%` and `finalSocPct` `70%`) while `IsBEBChargingFeasible` admits
+  a valid schedule.
 
 Numerical Gurobi solver runtimes and simulation plots for the 35-bus Utah Transit Authority (UTA)
 case study in Section 4 are empirical benchmarks rather than formal mathematical theorems and are
@@ -123,13 +123,12 @@ represented here via constructive algebraic feasibility witnesses on concrete mu
 
 ## Module Map
 
-- [`Papers/arxiv_2405_11365.lean`](Papers/arxiv_2405_11365/): Top-level module re-exporting all formalization files.
 - [`Papers/arxiv_2405_11365/PositionAllocation.lean`](Papers/arxiv_2405_11365/PositionAllocation.lean): Section 2 continuous-time PAP MILP (`Eq. (1)`–`(2i)`), geometric equivalence, and Eq. `(2i)` boundary analysis.
 - [`Papers/arxiv_2405_11365/FleetQueuing.lean`](Papers/arxiv_2405_11365/FleetQueuing.lean): Section 3.1–3.3 discrete queuing constraints (`Eq. (3a)` vs. `Eq. (10b)`), visit-chain coherence, and idle-queue feasibility/sharpness.
 - [`Papers/arxiv_2405_11365/BatteryDynamics.lean`](Papers/arxiv_2405_11365/BatteryDynamics.lean): Section 3.2–3.3 battery dynamics, Glover linearization, BEB Charging MILP (`Eq. (9)`–`(10)`), energy balance, and joint feasibility witness.
-- [`Papers/arxiv_2405_11365/QinHeuristic.lean`](Papers/arxiv_2405_11365/QinHeuristic.lean): Section 4.1–4.2 Qin-Modified threshold policy and comparative SOC depletion counterexample.
+- [`Papers/arxiv_2405_11365/QinHeuristic.lean`](Papers/arxiv_2405_11365/QinHeuristic.lean): Section 4.1–4.2 Qin-Modified threshold policy, multi-visit trajectory dynamics, and comparative SOC depletion counterexample.
 
 ## Reusable Theory Modules
 
-- `PaperLib.Optimization.RectanglePacking.Basic`: Two-dimensional axis-aligned half-open rectangle packing, four-way disjunctive Big-$M$ soundness and completeness, boundary-overflow sharpness, and unit-height discrete strip specialization.
-- `PaperLib.Optimization.RectanglePacking.BilinearProduct`: Two-sided McCormick and nonnegative Glover linearizations of continuous-binary products $g = s w$, convex-hull characterization in $\mathbb{R}^3$, fractional LP-relaxation gap witnesses, and finite $\mathrm{SOS1}$ binary-simplex aggregation.
+- `PaperLib.Optimization.IntegerProgramming.RectanglePacking.Basic`: Two-dimensional axis-aligned half-open rectangle packing, four-way disjunctive Big-$M$ soundness and completeness, boundary-overflow sharpness, and unit-height discrete strip specialization.
+- `PaperLib.Optimization.IntegerProgramming.RectanglePacking.BilinearProduct`: Two-sided McCormick and nonnegative Glover linearizations of continuous-binary products $g = s w$, convex-hull characterization in $\mathbb{R}^3$, fractional LP-relaxation gap witnesses, and finite $\mathrm{SOS1}$ binary-simplex aggregation.

@@ -72,13 +72,19 @@ Read against `CODES.tex` (`arXiv:2411.05047v1`):
 
 ## Formalization Notes
 
-None for Section 1 and `\label{MC}`. (The Gegenbauer ambient-dimension parameter in Section 1 of
-`CODES.tex` is written `n` in the display formulas and reused alongside code size `n` in the
-DGSKLP linear programming bound; both the ambient-dimension `2 ≤ d` and code-cardinality `2 ≤ n`
-versions are exported here.)
+* In Section 1, the normalized spherical Gegenbauer weight `(1 - r ^ 2) ^ ((D - 3) / 2)` is not
+  integrable on `[-1, 1]` for `D ≤ 1`, and the normalized Gegenbauer recurrence degenerates at
+  `D ≤ 1` (`G_4^{(1)}(1) = -5 < 0`, `G_4^{(0)}(1) = -3 < 0`), so `sphericalGegenbauer_orthogonality`
+  requires `2 ≤ D` and Theorem 1.3 (`CODES.tex:141–159`) requires dimension/index `≥ 2`. Since the
+  display formula of Theorem 1.3 writes `G_k^{(n)}` alongside ambient dimension `d`, both the
+  ambient-dimension (`2 ≤ d`, `delsarte_lp_bound_euclidean`) and code-cardinality index
+  (`2 ≤ n`, `delsarte_lp_bound_card_index`) versions are exported.
+* In Theorem 1.4 (`CODES.tex:164–178`), the unnormalized quotient bound `pfender_spherical_bound`
+  carries `(hn : 1 ≤ n)` because `ℕ` includes `0` (whereas `pfender_spherical_bound_inv` holds for
+  all `n : ℕ`). See `README.md` (`## Formalization Notes`) for details.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_05047
 
@@ -91,6 +97,7 @@ section SphericalCodeBridges
 
 /-- A `(d, n, θ)`-spherical code in Euclidean space `EuclideanSpace ℝ (Fin d)` is an `n`-tuple
 `τ` of unit vectors whose distinct entries satisfy `⟪τ j, τ k⟫ ≤ Real.cos θ`. -/
+@[expose]
 def IsEuclideanSphericalCode (d n : ℕ) (θ : ℝ) (τ : Fin n → EuclideanSpace ℝ (Fin d)) : Prop :=
   InnerProductGeometry.IsSphericalCode θ τ
 
@@ -107,6 +114,7 @@ theorem isEuclideanSphericalCode_iff (d n : ℕ) (θ : ℝ) (τ : Fin n → Eucl
 
 /-- Maximum cardinality `A(d, θ)` of a `(d, n, θ)`-spherical code in `EuclideanSpace ℝ (Fin d)`.
 -/
+@[expose]
 noncomputable def euclideanSphericalCodeMax (d : ℕ) (θ : ℝ) : ℕ :=
   InnerProductGeometry.sphericalCodeMax d θ
 
@@ -115,6 +123,7 @@ theorem euclideanSphericalCodeMax_def (d : ℕ) (θ : ℝ) :
     euclideanSphericalCodeMax d θ = InnerProductGeometry.sphericalCodeMax d θ := rfl
 
 /-- The Euclidean kissing number `K(d) = A(d, π / 3)` in dimension `d`. -/
+@[expose]
 noncomputable def euclideanKissingNumber (d : ℕ) : ℕ :=
   InnerProductGeometry.kissingNumber d
 
@@ -260,8 +269,9 @@ noncomputable instance {M : Type*} [MetricSpace M] {m₀ : M} :
   norm f := sInf {c : ℝ | 0 ≤ c ∧ ∀ x y : M, |f x - f y| ≤ c * dist x y}
 
 theorem PointedLipschitzFun.norm_nonneg {M : Type*} [MetricSpace M] {m₀ : M}
-    (f : PointedLipschitzFun M m₀) : 0 ≤ ‖f‖ :=
-  Real.sInf_nonneg fun _ hc ↦ hc.1
+    (f : PointedLipschitzFun M m₀) : 0 ≤ ‖f‖ := by
+  change 0 ≤ sInf {c : ℝ | 0 ≤ c ∧ ∀ x y : M, |f x - f y| ≤ c * dist x y}
+  exact Real.sInf_nonneg fun _ hc ↦ hc.1
 
 theorem PointedLipschitzFun.norm_le_of_bound {M : Type*} [MetricSpace M] {m₀ : M}
     {f : PointedLipschitzFun M m₀} {c : ℝ} (hc : 0 ≤ c)
@@ -298,7 +308,8 @@ theorem PointedLipschitzFun.zero_apply {M : Type*} [MetricSpace M] {m₀ : M} (x
 @[simp]
 theorem PointedLipschitzFun.norm_zero {M : Type*} [MetricSpace M] {m₀ : M} :
     ‖(0 : PointedLipschitzFun M m₀)‖ = 0 :=
-  le_antisymm (norm_le_of_bound le_rfl fun _ _ ↦ by simp) (norm_nonneg _)
+  le_antisymm (norm_le_of_bound le_rfl fun _ _ ↦ by simp)
+    (norm_nonneg (0 : PointedLipschitzFun M m₀))
 
 instance {M : Type*} [MetricSpace M] {m₀ : M} : Neg (PointedLipschitzFun M m₀) where
   neg f := ⟨fun x ↦ -(f x), by simp, by
@@ -321,6 +332,7 @@ theorem PointedLipschitzFun.norm_neg {M : Type*} [MetricSpace M] {m₀ : M}
     rwa [neg_apply, neg_apply, show -f x - -f y = -(f x - f y) by ring, abs_neg] at h
 
 /-- The identity map on `(ℝ, 0)` viewed as an element of `PointedLipschitzFun ℝ 0`. -/
+@[expose]
 def PointedLipschitzFun.idReal : PointedLipschitzFun ℝ 0 :=
   ⟨id, rfl, ⟨1, LipschitzWith.id⟩⟩
 
@@ -334,6 +346,7 @@ theorem PointedLipschitzFun.norm_idReal : ‖PointedLipschitzFun.idReal‖ = 1 :
     simpa using h
 
 /-- Embeds a continuous linear functional `f : StrongDual ℝ X` into `PointedLipschitzFun X 0`. -/
+@[expose]
 def StrongDual.toPointedLipschitzFun {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (f : StrongDual ℝ X) : PointedLipschitzFun X 0 :=
   ⟨f, map_zero f, ⟨‖f‖₊, f.lipschitzWith⟩⟩
@@ -363,6 +376,7 @@ section MetricCode
 in a pointed metric space `(M, m₀)` consists of an `n`-tuple `f` in `PointedLipschitzFun M m₀`
 and an `n`-tuple `τ` in `M` satisfying `‖f j‖ = 1`, `dist (τ j) m₀ = 1`, `f j (τ j) = 1` for all
 `j`, and `f j (τ k) ≤ Real.cos θ` for all `j ≠ k`. -/
+@[expose]
 def IsMetricCode {M : Type*} [MetricSpace M] (m₀ : M) {n : ℕ} (θ : ℝ)
     (f : Fin n → PointedLipschitzFun M m₀) (τ : Fin n → M) : Prop :=
   (∀ j : Fin n, ‖f j‖ = 1) ∧
@@ -478,6 +492,7 @@ theorem IsMetricCode.mono_cos {M : Type*} [MetricSpace M] {m₀ : M} {n : ℕ} {
    fun _ _ hjk ↦ (hcode.apply_le_cos hjk).trans hcos⟩
 
 /-- Existence of an `(n, θ)`-metric code in a pointed metric space `(M, m₀)`. -/
+@[expose]
 def AdmitsMetricCode (M : Type*) [MetricSpace M] (m₀ : M) (n : ℕ) (θ : ℝ) : Prop :=
   ∃ (f : Fin n → PointedLipschitzFun M m₀) (τ : Fin n → M), IsMetricCode m₀ θ f τ
 
@@ -499,6 +514,7 @@ theorem admitsMetricCode_zero (M : Type*) [MetricSpace M] (m₀ : M) (θ : ℝ) 
   ⟨Fin.elim0, Fin.elim0, fun j ↦ j.elim0, fun j ↦ j.elim0, fun j ↦ j.elim0, fun j ↦ j.elim0⟩
 
 /-- Supremum of cardinalities `n` for which `(M, m₀)` admits an `(n, θ)`-metric code. -/
+@[expose]
 noncomputable def metricCodeMax (M : Type*) [MetricSpace M] (m₀ : M) (θ : ℝ) : ℕ :=
   sSup {n : ℕ | AdmitsMetricCode M m₀ n θ}
 
@@ -523,6 +539,7 @@ theorem le_metricCodeMax {M : Type*} [MetricSpace M] {m₀ : M} {n : ℕ} {θ : 
 
 /-- The nonlinear kissing number of a pointed metric space `(M, m₀)`, corresponding to the
 metric code problem at `θ = π / 3`. -/
+@[expose]
 noncomputable def nonlinearKissingNumber (M : Type*) [MetricSpace M] (m₀ : M) : ℕ :=
   metricCodeMax M m₀ (Real.pi / 3)
 

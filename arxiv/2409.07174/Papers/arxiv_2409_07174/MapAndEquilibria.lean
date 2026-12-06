@@ -71,7 +71,7 @@ discriminant (valid for all $\mu \neq 0$), and `glmEq2_eq_split_sqrt_of_pos`,
 `README.md#formalization-notes` and `Counterexamples.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_07174
 
@@ -83,7 +83,7 @@ open scoped Topology
 section MapProperties
 
 /-- Denominator $1 + r g(x) = 1 + r \mu x (1 - x)$ of the generalized logistic map. -/
-def glmDenom (μ r x : ℝ) : ℝ := 1 + r * Dynamics.logisticMap μ x
+@[expose] def glmDenom (μ r x : ℝ) : ℝ := 1 + r * Dynamics.logisticMap μ x
 
 /-- Unapplied functional form of `glmDenom`. -/
 theorem glmDenom_def (μ r : ℝ) : glmDenom μ r = fun x ↦ 1 + r * Dynamics.logisticMap μ x := rfl
@@ -111,7 +111,7 @@ theorem glmDenom_one_sub (μ r x : ℝ) : glmDenom μ r (1 - x) = glmDenom μ r 
 
 /-- The generalized logistic map $f(x) = \frac{g(x)}{1 + r g(x)} =
 \frac{\mu x (1 - x)}{1 + r \mu x (1 - x)}$ parameterized by $\mu, r \in \mathbb{R}$. -/
-noncomputable def glmMap (μ r x : ℝ) : ℝ := Dynamics.logisticMap μ x / glmDenom μ r x
+@[expose] noncomputable def glmMap (μ r x : ℝ) : ℝ := Dynamics.logisticMap μ x / glmDenom μ r x
 
 /-- Unapplied functional form of `glmMap`. -/
 theorem glmMap_def (μ r : ℝ) : glmMap μ r = fun x ↦ Dynamics.logisticMap μ x / glmDenom μ r x := rfl
@@ -345,7 +345,7 @@ section EquilibriaAndStability
 
 /-- Discriminant $4 r \mu + \mu^2 - 2 r \mu^2 + r^2 \mu^2$ governing real existence of the
 nontrivial equilibria $x_2^*$ and $x_3^*$ of `glmMap`. -/
-def glmDiscriminant (μ r : ℝ) : ℝ := 4 * r * μ + μ ^ 2 - 2 * r * μ ^ 2 + r ^ 2 * μ ^ 2
+@[expose] def glmDiscriminant (μ r : ℝ) : ℝ := 4 * r * μ + μ ^ 2 - 2 * r * μ ^ 2 + r ^ 2 * μ ^ 2
 
 /-- Unapplied functional form of `glmDiscriminant`. -/
 theorem glmDiscriminant_def (μ : ℝ) :
@@ -362,7 +362,7 @@ theorem glmDiscriminant_eq_factored (μ r : ℝ) :
   rw [glmDiscriminant_apply]; ring
 
 /-- Parameter-independent trivial equilibrium $x_1^* = 0$ of `glmMap`. -/
-def glmEq1 : ℝ := 0
+@[expose] def glmEq1 : ℝ := 0
 
 /-- Definitional characterization of `glmEq1`. -/
 theorem glmEq1_def : glmEq1 = 0 := rfl
@@ -372,7 +372,7 @@ theorem glmEq1_def : glmEq1 = 0 := rfl
 theorem glmEq1_eq_zero : glmEq1 = 0 := rfl
 
 /-- Second equilibrium $x_2^* = \frac{\mu + r \mu - \sqrt{\Delta}}{2 r \mu}$ of `glmMap`. -/
-noncomputable def glmEq2 (μ r : ℝ) : ℝ :=
+@[expose] noncomputable def glmEq2 (μ r : ℝ) : ℝ :=
   (μ + r * μ - Real.sqrt (glmDiscriminant μ r)) / (2 * r * μ)
 
 /-- Unapplied functional form of `glmEq2`. -/
@@ -385,7 +385,7 @@ theorem glmEq2_apply (μ r : ℝ) :
     glmEq2 μ r = (μ + r * μ - Real.sqrt (glmDiscriminant μ r)) / (2 * r * μ) := rfl
 
 /-- Third equilibrium $x_3^* = \frac{\mu + r \mu + \sqrt{\Delta}}{2 r \mu}$ of `glmMap`. -/
-noncomputable def glmEq3 (μ r : ℝ) : ℝ :=
+@[expose] noncomputable def glmEq3 (μ r : ℝ) : ℝ :=
   (μ + r * μ + Real.sqrt (glmDiscriminant μ r)) / (2 * r * μ)
 
 /-- Unapplied functional form of `glmEq3`. -/
@@ -575,7 +575,7 @@ theorem isAsymptoticallyStable_glmEq1 {α μ : ℝ} (h0 : 0 < α) (h1 : α ≤ 1
 
 /-- Multiplier $f'(x_2^*) = \frac{4 r (-\mu + \sqrt{\Delta})}{(\mu (r - 1) + \sqrt{\Delta})^2}$ at
 the equilibrium $x_2^*$. -/
-noncomputable def glmDerivEq2 (μ r : ℝ) : ℝ :=
+@[expose] noncomputable def glmDerivEq2 (μ r : ℝ) : ℝ :=
   4 * r * (-μ + Real.sqrt (glmDiscriminant μ r)) /
     (μ * (r - 1) + Real.sqrt (glmDiscriminant μ r)) ^ 2
 
@@ -594,7 +594,7 @@ theorem glmDerivEq2_apply (μ r : ℝ) :
 
 /-- Multiplier $f'(x_3^*) = \frac{-4 r (\mu + \sqrt{\Delta})}{(-(\mu (r - 1)) + \sqrt{\Delta})^2}$
 at the equilibrium $x_3^*$. -/
-noncomputable def glmDerivEq3 (μ r : ℝ) : ℝ :=
+@[expose] noncomputable def glmDerivEq3 (μ r : ℝ) : ℝ :=
   -(4 * r * (μ + Real.sqrt (glmDiscriminant μ r))) /
     (-(μ * (r - 1)) + Real.sqrt (glmDiscriminant μ r)) ^ 2
 

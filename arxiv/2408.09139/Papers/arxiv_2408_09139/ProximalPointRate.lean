@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ba Khiet Le, Michel Théra, "Explicit
-   Convergence Rate of The Proximal Point Algorithm under R-Continuity", arXiv:2408.09139,
-   https://arxiv.org/abs/2408.09139. Original paper copyright (c) 2024 the author(s), licensed
+   Convergence Rate of The Proximal Point Algorithm under R-Continuity", arXiv:2408.09139v1,
+   https://arxiv.org/abs/2408.09139v1. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,23 +28,23 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 Formalization of Section 4 of Ba Khiet Le and Michel Théra,
 *Explicit Convergence Rate of The Proximal Point Algorithm under R-Continuity*
-(`arXiv:2408.09139`), proved under standard Lean axioms on canonical `Mathlib`, `TauCeti`, and
+(`arXiv:2408.09139v1`), proved under standard Lean axioms on canonical `Mathlib`, `TauCeti`, and
 `PaperLib.Optimization` carriers:
 
 1. **Proximal Point Algorithm (PPA) iterates**: `ppaSeq A γ x₀ n = (resolvent A γ)^[n] x₀`
    together with its defining equations `ppaSeq_def`, `ppaSeq_zero`, and `ppaSeq_succ`.
-2. **Global linear convergence (`Theorem 18`)**:
+2. **Global linear convergence (`Theorem 11`)**:
    `ppaSeq_linear_rate_of_isGloballyRLipschitzAt_opInv` establishes one-step contraction
    $\mathrm{d}(x_{n+1}, S) \le (2L/\gamma)\,\mathrm{d}(x_n, S)$, geometric decay
    $\mathrm{d}(x_n, S) \le (2L/\gamma)^n\,\mathrm{d}(x_0, S)$, and convergence to `0` when
    $A^{-1}$ is globally $R$-Lipschitz continuous at `0` with modulus $L > 0$ and $\gamma > 2L$.
-3. **Asymptotic $o(1/t)$ and $o(1/n)$ decay lemmas (`Lemmas 19–20`, `Remark 21`)**:
+3. **Asymptotic $o(1/t)$ and $o(1/n)$ decay lemmas (`Lemmas 12–13`, `Remark 4`)**:
    `tendsto_mul_self_of_antitoneOn_integrableOn` proves $t f(t) \to 0$ for nonnegative antitone
    integrable functions on $[t_0, \infty)$, `tendsto_nat_mul_of_antitone_summable` proves
    $n a_n \to 0$ for nonnegative antitone summable sequences, and
    `exists_summable_nonneg_not_tendsto_nat_mul` constructs the sparse square-supported summable
    sequence showing that monotonicity cannot be dropped.
-4. **Explicit sublinear and linear PPA rates for convex potentials (`Theorem 22`)**:
+4. **Explicit sublinear and linear PPA rates for convex potentials (`Theorem 14`)**:
    `ppaSeq_subdifferential_rate` establishes (a) $n \|x_{n+1} - x_n\|^2 \to 0$, (b) explicit
    modulus bounds and convergence to `0` for both $\mathrm{d}(x_{n+1}, S)$ and
    $f(x_{n+1}) - f^*$, and (c) linear convergence of both iterates and objective values when
@@ -65,21 +65,18 @@ Formalization of Section 4 of Ba Khiet Le and Michel Théra,
 
 ## Source correspondence
 
-- `LT.tex`, Section 4 (`\label{s4}`, lines 697–817):
-  - PPA iteration (`\eqref{ppa}`, lines 701–704): `ppaSeq`, `ppaSeq_def`, `ppaSeq_zero`,
-    `ppaSeq_succ`.
-  - Theorem 18 (`\label{general}`, lines 706–723):
-    `ppaSeq_linear_rate_of_isGloballyRLipschitzAt_opInv`.
-  - Lemma 19 (`\label{fzero}`, lines 725–738):
-    `tendsto_mul_self_of_antitoneOn_integrableOn`.
-  - Lemma 20 (`\label{ratea}`, lines 739–750):
-    `tendsto_nat_mul_of_antitone_summable`.
-  - Remark 21 (lines 751–757): `exists_summable_nonneg_not_tendsto_nat_mul`.
-  - Theorem 22 (`\label{rate}`, lines 758–813): `ppaSeq_subdifferential_rate`.
+- `LT.tex`, Section 4 (lines 697–817):
+  - PPA iteration (Equations (16), (18)–(19), lines 701–704 and 760–781): `ppaSeq`, `ppaSeq_def`,
+    `ppaSeq_zero`, `ppaSeq_succ`.
+  - Theorem 11 (lines 706–723): `ppaSeq_linear_rate_of_isGloballyRLipschitzAt_opInv`.
+  - Lemma 12 (lines 725–738): `tendsto_mul_self_of_antitoneOn_integrableOn`.
+  - Lemma 13 (lines 739–750): `tendsto_nat_mul_of_antitone_summable`.
+  - Remark 4 (lines 751–757): `exists_summable_nonneg_not_tendsto_nat_mul`.
+  - Theorem 14 (lines 758–813): `ppaSeq_subdifferential_rate`.
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for Proposition 7(a).
+None in this module; see `README.md#formalization-notes` for Proposition 3(a) and Example 1.
 -/
 
 public section
@@ -159,7 +156,7 @@ end HilbertHelpers
 
 section LinearRateGlobal
 
-/-- **Theorem 18** (`LT.tex`): if $A : H \rightrightarrows H$ is maximally
+/-- **Theorem 11** (`LT.tex`): if $A : H \rightrightarrows H$ is maximally
 monotone on a real Hilbert space $H$, $A^{-1}$ is globally $R$-Lipschitz continuous at `0` with
 modulus $L > 0$, and $\gamma > 2L$, then the proximal point sequence $x_{n+1} = J_{\gamma A}(x_n)$
 converges linearly to $\mathrm{zer}(A)$ with contraction factor $2L / \gamma < 1$. -/
@@ -229,7 +226,7 @@ end LinearRateGlobal
 
 section AsymptoticDecayLemmas
 
-/-- **Lemma 19** (`LT.tex`): if $f : \mathbb{R} \to \mathbb{R}$ is nonnegative,
+/-- **Lemma 12** (`LT.tex`): if $f : \mathbb{R} \to \mathbb{R}$ is nonnegative,
 antitone, and integrable on $[t_0, \infty)$, then $\lim_{t \to \infty} t f(t) = 0$. -/
 theorem tendsto_mul_self_of_antitoneOn_integrableOn {t₀ : ℝ} {f : ℝ → ℝ}
     (hnonneg : ∀ t ∈ Ici t₀, 0 ≤ f t) (hantitone : AntitoneOn f (Ici t₀))
@@ -288,7 +285,7 @@ theorem tendsto_mul_self_of_antitoneOn_integrableOn {t₀ : ℝ} {f : ℝ → �
     simpa using htail_lim.const_mul 2
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds htwo_lim hnonneg_ev hbound
 
-/-- **Lemma 20** (`LT.tex`): if $(a_n)_{n \in \mathbb{N}}$ is nonnegative,
+/-- **Lemma 13** (`LT.tex`): if $(a_n)_{n \in \mathbb{N}}$ is nonnegative,
 antitone, and summable, then $\lim_{n \to \infty} n a_n = 0$. -/
 theorem tendsto_nat_mul_of_antitone_summable {a : ℕ → ℝ}
     (hnonneg : ∀ n : ℕ, 0 ≤ a n) (hantitone : Antitone a) (hsum : Summable a) :
@@ -320,7 +317,7 @@ theorem tendsto_nat_mul_of_antitone_summable {a : ℕ → ℝ}
     _ = 2 * (((n - n / 2 : ℕ) : ℝ) * a n) + a n := by ring
     _ ≤ 2 * (∑ k ∈ Finset.Ico (n / 2) n, a k) + a n := by linarith
 
-/-- **Remark 21** (`LT.tex`, lines 751–757): monotonicity cannot be omitted from Lemma 20; the
+/-- **Remark 4** (`LT.tex`, lines 751–757): monotonicity cannot be omitted from Lemma 13; the
 sequence supported on positive squares $x_{k^2} = 1 / k^2$ (and $0$ otherwise) is nonnegative
 and summable, yet $(n x_n)_{n \in \mathbb{N}}$ does not converge to `0`. -/
 theorem exists_summable_nonneg_not_tendsto_nat_mul :
@@ -370,7 +367,7 @@ end AsymptoticDecayLemmas
 
 section ConvexPotentialRate
 
-/-- **Theorem 22** (`LT.tex`): explicit sublinear and linear convergence rates of
+/-- **Theorem 14** (`LT.tex`): explicit sublinear and linear convergence rates of
 the proximal point algorithm $x_{n+1} = J_{\gamma \partial f}(x_n)$ for a proper, epigraph-convex,
 lower-semicontinuous potential $f : H \to \overline{\mathbb{R}}$ on a real Hilbert space $H$ whose
 inverse subdifferential $(\partial f)^{-1}$ is $R$-continuous at `0` with modulus $\rho$ and
@@ -703,7 +700,7 @@ private theorem subdifferential_halfNormSqEReal_eq_ofFun_id
     linarith
 
 /-- **Intended-domain joint non-vacuity witness** on an arbitrary nontrivial real Hilbert space
-`H`: for $f(z) = \frac{1}{2}\|z\|^2$, all hypotheses of Theorem 18 and Theorem 22(a)(b)(c) hold
+`H`: for $f(z) = \frac{1}{2}\|z\|^2$, all hypotheses of Theorem 11 and Theorem 14(a)(b)(c) hold
 jointly with $\partial f = \mathrm{id}$, $(\partial f)^{-1} = \mathrm{id}$, modulus $\rho(r) = r$
 ($L = 1$), step size $\gamma = 3 > 2L$, and nonzero initial point $x_0 \ne 0$. -/
 theorem ppaSeq_subdifferential_rate_nonvacuous

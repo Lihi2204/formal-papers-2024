@@ -2,7 +2,7 @@
 
 **Authors:** Xiong Hu, Xuebing Hao, Baode Li  
 **Source:** `arXiv:2412.19402v1` (`main.tex`)  
-**Lean Root Module:** `Papers.arxiv_2412_19402` ([`Papers/arxiv_2412_19402.lean`](Papers/arxiv_2412_19402/))
+**Lean Modules:** `Papers.arxiv_2412_19402.*` ([`Papers/arxiv_2412_19402/`](Papers/arxiv_2412_19402/))
 
 ## Overview
 
@@ -24,7 +24,7 @@ Every compiled item in `main.tex` is formalized in Lean 4 under standard Lean ax
 
 ## Formalization Notes
 
-### Literal Errata and Sharp Repairs
+### Mathematical Discrepancies and Sharp Repairs
 
 Three statements in `main.tex` (`arXiv:2412.19402v1`) are false as literally written; for each, we formalize an explicit counterexample, the literal negation under all standing and local hypotheses, and a sharp mathematical repair:
 
@@ -43,16 +43,19 @@ Three statements in `main.tex` (`arXiv:2412.19402v1`) are false as literally wri
    $$\sum_{k \in S_{m,N}} \exp\!\left[\frac{1}{2}\left||I_\alpha x(k)| - \delta\right|^{p'}\right] \omega(k)^q \le C N \|x\|_{\ell^p_{\omega^p}}^q$$
    fails at $x = 0$: the hypothesis $\|x\|_{\ell^p_{\omega^p}} \le \min_{k \in S_{m,N}} \omega(k)$ holds trivially at $x = 0$, where the right-hand side is $0$ whereas the left-hand side equals $\exp(\delta^{p'}/2) \sum_{k \in S_{m,N}} \omega(k)^q > 0$.
    - Counterexample & literal negation: `Papers.arxiv_2412_19402.theorem_4_5_counterexample_zero`, `Papers.arxiv_2412_19402.theorem_4_5_literal_false`.
-   - Sharp repair: `Papers.arxiv_2412_19402.theorem_4_5_repair` establishes both the baseline-subtracted bound with $\exp(\dots) - 1$ over $S_{m,N}$ and the unsubtracted superlevel bound over $\{k \in S_{m,N} : \delta_0 < |I_\alpha x(k)|\}$ at threshold $\delta_0 := \delta + 4^{1/p'}$.
+   - Sharp repair: `Papers.arxiv_2412_19402.theorem_4_5_repair` establishes both the baseline-subtracted bound with $\exp(\dots) - 1$ over $S_{m,N}$ and the unsubtracted superlevel bound over $\{k \in S_{m,N} : \delta < |I_\alpha x(k)|\}$ at the exact threshold $\delta > 0$ (absorbing the discrete harmonic-sum boundary constant $2 \sum_{R < j \le 2N} j^{-1} \le 4 + 2 \log^+(2N/R)$ into $C$ via $e^2$).
 
 ### Domain, Quantifier, and Geometric Clarifications
 
 4. **Theorem 3.7 and Corollary 3.8 repair (Riesz-series convergence domain):**  
-   At the endpoint $p = 1/\alpha$, the unmodified discrete Riesz potential series $I_\alpha x(k) = \sum_{i \in \mathbb{Z} \setminus \{k\}} x(i) |k - i|^{\alpha - 1}$ is not guaranteed to converge for arbitrary $x \in \ell^p_{\omega^p}(\mathbb{Z})$ without an additional decay or truncation hypothesis. Accordingly, `Papers.arxiv_2412_19402.theorem_3_7_weighted_BMO_of_discreteApInfty`, `Papers.arxiv_2412_19402.theorem_3_7_discreteApInfty_iff_weighted_BMO`, and `Papers.arxiv_2412_19402.corollary_3_8_repair` make explicit the absolute-convergence domain hypothesis on $x$ ensuring that the unmodified discrete Riesz potential series converges absolutely at every $k \in \mathbb{Z}$ (which is implicitly required in the paper's proof). In addition, Theorem 3.7 places the uniform constant `∃ C > 0` outside the quantification over symmetric intervals $S_{m,N}$ and sequences $x$, matching the paper's proof and standard $\mathrm{BMO}$ formulation.
+   At the endpoint $p = 1/\alpha$, the unmodified discrete Riesz potential series $I_\alpha x(k) = \sum_{i \in \mathbb{Z} \setminus \{k\}} x(i) |k - i|^{\alpha - 1}$ is not guaranteed to converge for arbitrary $x \in \ell^p_{\omega^p}(\mathbb{Z})$ without an additional decay or truncation hypothesis. Accordingly, `Papers.arxiv_2412_19402.theorem_3_7_weighted_BMO_of_discreteApInfty`, `Papers.arxiv_2412_19402.theorem_3_7_discreteApInfty_iff_weighted_BMO`, and `Papers.arxiv_2412_19402.corollary_3_8_repair` make explicit the absolute-convergence domain hypothesis on $x$ ensuring that the unmodified discrete Riesz potential series converges absolutely at every $k \in \mathbb{Z}$ (which is implicitly required in the paper's proof). In addition, Theorem 3.7 places the uniform constant `∃ C > 0` outside the quantification over symmetric intervals $S_{m,N}$ and sequences $x$, matching the paper's proof (which applies the estimate across dilated intervals $S$ and $tS$ with a common constant) and standard $\mathrm{BMO}$ formulation.
 
 5. **Theorem 4.1 and Corollary 4.2 (per-$t$ constant dependence and Euclidean balls):**  
    - **Per-$t$ constant dependence:** In `Papers.arxiv_2412_19402.theorem_4_1_discreteFractionalMaximal_interp` and `Papers.arxiv_2412_19402.corollary_4_2_continuous_fractionalMaximal_interp`, the existential constant `∃ C > 0` is placed inside `∀ t ∈ [0, 1)` (so $C$ may depend on $t, p, q$), matching the paper's proof via Theorem 1.3 and its continuous analogue. A literal constant $C$ uniform over $t \in [0, 1)$ does not hold, as the operator norm diverges as $t \to 1^-$ (e.g., for $\omega \equiv 1$ and $x = \delta_0$).
    - **Euclidean balls vs. cubes in Corollary 4.2:** `ApplicationsContinuous.lean` (`Papers.arxiv_2412_19402.corollary_4_2_continuous_A1q_interp` and `Papers.arxiv_2412_19402.corollary_4_2_continuous_fractionalMaximal_interp`) formulates the continuous weight classes $\mathcal{A}(1, q)(\mathbb{R}^n)$ and $\mathcal{A}(p, q)(\mathbb{R}^n)$ and the fractional maximal operator $\mathcal{M}_\alpha$ on `EuclideanSpace ℝ (Fin n)` using Euclidean balls rather than axis-aligned cubes; these are equivalent up to dimensional constants.
+
+6. **Remark 4.4 (general domain without $\ell^1(\mathbb{Z})$ restriction):**  
+   `Papers.arxiv_2412_19402.remark_4_4_two_parameter_interp` establishes the two-parameter pointwise domination in $\mathbb{R}_{\ge 0\infty}$ for arbitrary sequences $x : \mathbb{Z} \to \mathbb{R}$ without an $\ell^1(\mathbb{Z})$ restriction, together with automatic absolute convergence of $I_\alpha x(k)$ whenever $M_{\alpha_1} x(k), M_{\alpha_2} x(k) < \infty$ (and `Papers.arxiv_2412_19402.remark_4_4_two_parameter_interp_real` records the real-valued counterpart).
 
 ## Source & Attribution
 

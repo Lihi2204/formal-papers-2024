@@ -45,13 +45,13 @@ for $n \ge 2$ and $f \in C([0, 1])$, proved using standard Lean axioms.
   refutation of $b_n(x) \le 4.5\,n$, sharp bound $b_n(x) \le 5\,n$, and $d_n(x) \le 6.5\,n$.
 - `Papers.arxiv_2410_06908.sum_abs_weightedSecondDerivFun_modifiedBernsteinBasis_le`,
   `Papers.arxiv_2410_06908.lemma_4_2_pointwise`, `Papers.arxiv_2410_06908.lemma_4_2`:
-  Lemma 4.2 (`\label{le:4.2}`, `\eqref{bieq:4.1}`).
+  Lemma 4.2 (Eq. (4.2)).
 
 ## Source correspondence
 
 - `main.tex` (arXiv:2410.06908v1):
-  Section 4, Lemma 4.2 (`\label{le:4.2}`, `\eqref{bieq:4.1}`). In `main.tex` (line 860,
-  `\eqref{eq:4.10}`), the proof of Lemma 4.2 claims $b_n(x) \le 4.5\,n$ on $[0, 1]$ by bounding
+  Section 4, Lemma 4.2 (Eq. (4.2)). In `main.tex` (line 860,
+  Eq. (4.10)), the proof of Lemma 4.2 claims $b_n(x) \le 4.5\,n$ on $[0, 1]$ by bounding
   $h_1 \le n/2$, overlooking the factor of $2$ in $b_n(x) = 4(n-1) + 2 \sum \max(-B_{n,k}, 0)$.
   For $n = 200$ and $x = 1/500$, $b_{200}(1/500) > 4.5 \cdot 200$
   (`erratum_eq_4_10_counterexample`). The sharp bound is $b_n(x) \le 5n$ (`auxiliaryB_le`),

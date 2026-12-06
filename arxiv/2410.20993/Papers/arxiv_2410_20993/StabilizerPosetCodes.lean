@@ -52,20 +52,20 @@ Formalizes `smds.tex` (`arXiv:2410.20993v1`), Sections 1, 2.2, 3,
 
 ## Formalization Notes
 
-1. **Purity and Quantum Poset Singleton Bound (Section 3, Remark `R:Pure` part 2, and Section 5,
-   Theorem `intro:T1`)**: Theorem `intro:T1` (`K ≤ q^{n - 2 d_P + 2}`) fails for impure stabilizer
+1. **Purity and Quantum Poset Singleton Bound (Section 3, Remark 3.4 part 2, and Section 5,
+   Theorem 1.1)**: Theorem 1.1 (`K ≤ q^{n - 2 d_P + 2}`) fails for impure stabilizer
    codes (`Fin 2` over `ZMod 2`, chain `0 < 1`, `S = ⟨X ⊗ I⟩` has `K = 2`, `d_P(Q) = 2`, and
-   `2 > 2^{2 - 4 + 2}`), and Remark `R:Pure` part 2 misidentifies `P`-purity of `Q` with
+   `2 > 2^{2 - 4 + 2}`), and Remark 3.4 part 2 misidentifies `P`-purity of `Q` with
    `P`-purity of `D` (since `D ≤ D^{⊥_a}`, `d_P(D^{⊥_a}) ≤ d_P(D)` holds for every nontrivial
    stabilizer code, whereas `Q` is `P`-pure iff `d_P(Q) ≤ d_P(D)`). Moreover, `d_P(Q)` equals the
    minimum weight over `C^{⊥_s} \ C` unconditionally for `K > 1`, whereas the pairwise minimum
    distance `symplecticPosetMinDist P (C^{⊥_s} \ C)` equals `d_P(Q)` iff `Q` is `P`-pure.
-2. **Ideal-Perfect Characterization (Section 1 & Section 6, Theorem `intro:T5`)**: Because
+2. **Ideal-Perfect Characterization (Section 1 & Section 6, Theorem 1.5)**: Because
    `D^{⊥_a} ≤ E^n` has alphabet size `q^2` rather than `q`, the integrality and ideal-size
    conditions use `log_{q^2} |D^{⊥_a}| = (log_q K + n) / 2` (requiring `log_q K + n` to be even,
    and `|I| = n - log_{q^2} |D^{⊥_a}|`, whereas `n - log_q |D^{⊥_a}| = -log_q K < 0` for `K > 1`).
 3. **Existence Theorem Parameters and Characteristic-2 Lift (Section 1 & Section 7, Theorem
-   `intro:T4`)**: For `D^{⊥_a} < D` of `E`-dimension `k`, the stabilizer code `Q` is determined by
+   1.4)**: For `D^{⊥_a} < D` of `E`-dimension `k`, the stabilizer code `Q` is determined by
    `D^{⊥_a}` (dimension `n - k`), giving `K = q^{2k - n}` (rate parameter `2k - n`, not `n - 2k`)
    and `d_P(Q) = n - k + 1` (not `k + 1`), requires `P` to admit a minimum-weight codeword of `D`
    outside `D^{⊥_a}`, and in characteristic `p = 2` requires vanishing `ZMod 2`-symplectic trace

@@ -64,6 +64,7 @@ variable {α : Type u} {β : Type v}
 /-! ### Multigraph EFD, MFD, and VFD connectivity certificates -/
 
 /-- An `f`-EFD connectivity certificate of a multigraph `G : Graph α β` (`main.tex:451-459`). -/
+@[nolint defsWithUnderscore]
 def IsMultigraphEFDCertificate (G H : Graph α β) (f : ℕ) : Prop :=
   H ≤s G ∧
     ∀ F : Set β, F ⊆ E(G) →
@@ -78,6 +79,7 @@ theorem isMultigraphEFDCertificate_iff {G H : Graph α β} {f : ℕ} :
           ∀ u v : α, (H.deleteEdges F).Reachable u v ↔ (G.deleteEdges F).Reachable u v := by rfl
 
 /-- An `f`-MFD connectivity certificate of a multigraph `G : Graph α β` (`main.tex:451-459`). -/
+@[nolint defsWithUnderscore]
 def IsMultigraphMFDCertificate (G H : Graph α β) (f : ℕ) : Prop :=
   H ≤s G ∧
     ∀ F : MultigraphFault α β, hasBoundedMultigraphFaultDegree G F f →
@@ -92,6 +94,7 @@ theorem isMultigraphMFDCertificate_iff {G H : Graph α β} {f : ℕ} :
             (deleteMultigraphFault G F).Reachable u v := by rfl
 
 /-- An `f`-VFD connectivity certificate of a multigraph `G : Graph α β` (`main.tex:451`). -/
+@[nolint defsWithUnderscore]
 def IsMultigraphVFDCertificate (G H : Graph α β) (f : ℕ) : Prop :=
   H ≤s G ∧
     ∀ S : Set α,
@@ -201,6 +204,7 @@ theorem exists_simple_vfdCertificate_of_multigraph (G : Graph α β) :
 /-! ### Greedy MFD algorithm on multigraphs -/
 
 /-- Line 3 of Algorithm 1 on a multigraph `G : Graph α β`. -/
+@[nolint defsWithUnderscore]
 def MultigraphGreedyAddCondition (G H : Graph α β) (f : ℕ) (e : β) : Prop :=
   ∃ (x y : α) (F : MultigraphFault α β),
     G.IsLink e x y ∧ hasBoundedMultigraphFaultDegree G F f ∧
@@ -215,6 +219,7 @@ theorem multigraphGreedyAddCondition_iff {G H : Graph α β} {f : ℕ} {e : β} 
         ¬ (deleteMultigraphFault H F).Reachable x y := by rfl
 
 /-- Single greedy step on a multigraph `G : Graph α β`. -/
+@[nolint defsWithUnderscore]
 noncomputable def multigraphGreedyStep (G H : Graph α β) (f : ℕ) (e : β) : Graph α β := by
   classical
   exact if MultigraphGreedyAddCondition G H f e then G.restrict (E(H) ∪ {e}) else H
@@ -234,6 +239,7 @@ private theorem multigraphGreedyStep_of_not_cond {G H : Graph α β} {f : ℕ} {
   exact fun hp ↦ False.elim (h hp)
 
 /-- Algorithm 1 (`alg:mfd-greedy-certificate`) generalized to multigraphs `Graph α β`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ftGreedyMultigraphMFDCertificate (G : Graph α β) (f : ℕ)
     (edges : List β) : Graph α β :=
   edges.foldl (fun H e ↦ multigraphGreedyStep G H f e) (G.restrict ∅)
@@ -803,6 +809,7 @@ private noncomputable def hypercubeEmbed (n : ℕ) (hn : 2 ≤ n) :
 
 /-- The embedded `d`-dimensional hypercube on `Fin n` (with `d = ⌊log₂ n⌋` for `n ≥ 2`, and the
 empty graph for `n < 2`), built directly on `SimpleGraph.hypercubeGraph` from `PaperLib`. -/
+@[nolint defsWithUnderscore]
 noncomputable def paddedHypercube (n : ℕ) : SimpleGraph (Fin n) :=
   if hn : 2 ≤ n then
     { Adj := fun u v ↦
@@ -816,6 +823,7 @@ noncomputable def paddedHypercube (n : ℕ) : SimpleGraph (Fin n) :=
 
 /-- The multigraph obtained from the `⌊log₂ n⌋`-dimensional hypercube on `Fin n` by replacing each
 edge with `f` parallel edges (`main.tex:455`). -/
+@[nolint defsWithUnderscore]
 noncomputable def multigraphHypercube (n f : ℕ) : Graph (Fin n) (Sym2 (Fin n) × Fin f) where
   vertexSet := Set.univ
   IsLink e u v := e.1 = s(u, v) ∧ (paddedHypercube n).Adj u v

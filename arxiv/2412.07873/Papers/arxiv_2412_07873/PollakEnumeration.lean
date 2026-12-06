@@ -38,7 +38,7 @@ and Marshall Moats, *Lucky cars and lucky spots in parking functions*
 ## Source correspondence
 
 Anchored to `lucky.tex` (`arXiv:2412.07873v1`, Section 2, lines 69–89):
-- `\label{thm:pollak}` (lines 72–89): `pollakSubsetPF`, `mul_card_pollakSubsetPF`,
+- Theorem 2.1 (lines 72–89): `pollakSubsetPF`, `mul_card_pollakSubsetPF`,
   `card_pollakSubsetPF_rat`, `card_pollakSubsetPF_of_lt`.
 
 ## Formalization Notes
@@ -46,7 +46,7 @@ Anchored to `lucky.tex` (`arXiv:2412.07873v1`, Section 2, lines 69–89):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_07873
 
@@ -58,6 +58,7 @@ section Pollak
 
 /-- The finset of parking functions of length `n` in which every car in `L` is lucky and every
 car in `U` is unlucky. -/
+@[nolint defsWithUnderscore]
 def pollakSubsetPF (n : ℕ) (L U : Finset (Fin n)) : Finset (Fin n → Fin n) :=
   (parkingFunctions n).filter fun x ↦ (∀ i ∈ L, IsLuckyCar x i) ∧ (∀ i ∈ U, ¬ IsLuckyCar x i)
 
@@ -65,7 +66,8 @@ def pollakSubsetPF (n : ℕ) (L U : Finset (Fin n)) : Finset (Fin n → Fin n) :
 theorem pollakSubsetPF_def (n : ℕ) (L U : Finset (Fin n)) :
     pollakSubsetPF n L U =
       (parkingFunctions n).filter fun x ↦
-        (∀ i ∈ L, IsLuckyCar x i) ∧ (∀ i ∈ U, ¬ IsLuckyCar x i) := rfl
+        (∀ i ∈ L, IsLuckyCar x i) ∧ (∀ i ∈ U, ¬ IsLuckyCar x i) := by
+  rw [pollakSubsetPF]
 
 /-- Membership characterization for `Papers.arxiv_2412_07873.pollakSubsetPF`. -/
 @[simp, grind =]

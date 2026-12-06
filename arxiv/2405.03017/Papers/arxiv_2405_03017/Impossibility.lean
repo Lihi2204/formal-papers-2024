@@ -130,41 +130,80 @@ theorem atMostOneDrop_iff_dynaDegree {n : ℕ} (hn : 2 ≤ n) (G : DynamicGraph 
     have hge := hdeg.deg_ge t v (by simp)
     omega
 
-/-- A single-round communication graph where every node drops at most one incoming edge. -/
+/-- A single-round communication graph where every node drops at most one incoming edge.
+Stored as `Set (Fin n × Fin n)` to satisfy `linter.structurePropField`. -/
 @[ext]
 private structure OneRoundGraph (n : ℕ) where
-  adj : Fin n → Fin n → Prop
-  irrefl : ∀ u, ¬ adj u u
-  atMostOne : ∀ v u₁ u₂, u₁ ≠ v → u₂ ≠ v → ¬ adj u₁ v → ¬ adj u₂ v → u₁ = u₂
+  edgeSet : Set (Fin n × Fin n)
+  irrefl' : ∀ u, (u, u) ∉ edgeSet
+  atMostOne' : ∀ v u₁ u₂, u₁ ≠ v → u₂ ≠ v → (u₁, v) ∉ edgeSet → (u₂, v) ∉ edgeSet → u₁ = u₂
+
+private def OneRoundGraph.adj {n : ℕ} (R : OneRoundGraph n) (u v : Fin n) : Prop :=
+  (u, v) ∈ R.edgeSet
+
+private lemma OneRoundGraph.irrefl {n : ℕ} (R : OneRoundGraph n) (u : Fin n) : ¬ R.adj u u :=
+  R.irrefl' u
+
+private lemma OneRoundGraph.atMostOne {n : ℕ} (R : OneRoundGraph n) (v u₁ u₂ : Fin n)
+    (h₁ : u₁ ≠ v) (h₂ : u₂ ≠ v) (hna₁ : ¬ R.adj u₁ v) (hna₂ : ¬ R.adj u₂ v) : u₁ = u₂ :=
+  R.atMostOne' v u₁ u₂ h₁ h₂ hna₁ hna₂
+
+private def OneRoundGraph.ofAdj {n : ℕ} (rel : Fin n → Fin n → Prop)
+    (hirr : ∀ u, ¬ rel u u)
+    (hdrop : ∀ v u₁ u₂, u₁ ≠ v → u₂ ≠ v → ¬ rel u₁ v → ¬ rel u₂ v → u₁ = u₂) :
+    OneRoundGraph n where
+  edgeSet := {p : Fin n × Fin n | rel p.1 p.2}
+  irrefl' := hirr
+  atMostOne' := hdrop
+
+@[simp]
+private lemma OneRoundGraph.adj_ofAdj {n : ℕ} (rel : Fin n → Fin n → Prop)
+    (hirr : ∀ u, ¬ rel u u)
+    (hdrop : ∀ v u₁ u₂, u₁ ≠ v → u₂ ≠ v → ¬ rel u₁ v → ¬ rel u₂ v → u₁ = u₂)
+    (u v : Fin n) : (OneRoundGraph.ofAdj rel hirr hdrop).adj u v ↔ rel u v :=
+  Iff.rfl
 
 /-- Single-round graph in which only node `u₀` fails to deliver its outgoing messages. -/
-private def silentOneRound {n : ℕ} (u₀ : Fin n) : OneRoundGraph n where
-  adj u v := u ≠ v ∧ u ≠ u₀
-  irrefl _ h := h.1 rfl
-  atMostOne v u₁ u₂ h₁ h₂ hna₁ hna₂ := by
-    have h1 : u₁ = u₀ := by by_contra h; exact hna₁ ⟨h₁, h⟩
-    have h2 : u₂ = u₀ := by by_contra h; exact hna₂ ⟨h₂, h⟩
-    exact h1.trans h2.symm
+private def silentOneRound {n : ℕ} (u₀ : Fin n) : OneRoundGraph n :=
+  OneRoundGraph.ofAdj (fun u v => u ≠ v ∧ u ≠ u₀) (fun _ h => h.1 rfl)
+    (fun v u₁ u₂ h₁ h₂ hna₁ hna₂ => by
+      have h1 : u₁ = u₀ := by by_contra h; exact hna₁ ⟨h₁, h⟩
+      have h2 : u₂ = u₀ := by by_contra h; exact hna₂ ⟨h₂, h⟩
+      exact h1.trans h2.symm)
+
+@[simp]
+private lemma silentOneRound_adj {n : ℕ} (u₀ u v : Fin n) :
+    (silentOneRound u₀).adj u v ↔ u ≠ v ∧ u ≠ u₀ :=
+  Iff.rfl
 
 /-- Complete single-round graph delivering all non-self links. -/
-private def completeOneRound (n : ℕ) : OneRoundGraph n where
-  adj u v := u ≠ v
-  irrefl _ h := h rfl
-  atMostOne _ _ _ h₁ _ hna₁ _ := (hna₁ h₁).elim
+private def completeOneRound (n : ℕ) : OneRoundGraph n :=
+  OneRoundGraph.ofAdj (fun u v => u ≠ v) (fun _ h => h rfl)
+    (fun _ _ _ h₁ _ hna₁ _ => (hna₁ h₁).elim)
 
 /-- Dynamic graph agreeing with `pref` on rounds `0 .. pref.length - 1` and `tail` thereafter. -/
 private def extendPrefix {n : ℕ} (pref : List (OneRoundGraph n))
-    (tail : ℕ → OneRoundGraph n) : DynamicGraph n where
-  adj t := if h : t < pref.length then (pref[t]'h).adj else (tail (t - pref.length)).adj
-  irrefl t u := by
-    split_ifs with h
-    · exact (pref[t]'h).irrefl u
-    · exact (tail (t - pref.length)).irrefl u
+    (tail : ℕ → OneRoundGraph n) : DynamicGraph n :=
+  DynamicGraph.ofAdj
+    (fun t u v =>
+      if h : t < pref.length then (pref[t]'h).adj u v else (tail (t - pref.length)).adj u v)
+    (fun t u => by
+      split_ifs with h
+      · exact (pref[t]'h).irrefl u
+      · exact (tail (t - pref.length)).irrefl u)
+
+private lemma extendPrefix_adj_eq {n : ℕ} (pref : List (OneRoundGraph n))
+    (tail : ℕ → OneRoundGraph n) (t : ℕ) :
+    (extendPrefix pref tail).adj t =
+      if h : t < pref.length then (pref[t]'h).adj else (tail (t - pref.length)).adj := by
+  funext u v
+  simp only [extendPrefix, DynamicGraph.adj_ofAdj]
+  split_ifs <;> rfl
 
 private lemma extendPrefix_atMostOneDrop {n : ℕ} (pref : List (OneRoundGraph n))
     (tail : ℕ → OneRoundGraph n) : AtMostOneDrop (extendPrefix pref tail) := by
   intro t v u₁ u₂ h₁ h₂ hna₁ hna₂
-  simp only [extendPrefix] at hna₁ hna₂
+  simp only [extendPrefix, DynamicGraph.adj_ofAdj] at hna₁ hna₂
   split_ifs at hna₁ hna₂ with h
   · exact (pref[t]'h).atMostOne v u₁ u₂ h₁ h₂ hna₁ hna₂
   · exact (tail (t - pref.length)).atMostOne v u₁ u₂ h₁ h₂ hna₁ hna₂
@@ -175,7 +214,7 @@ private def MatchesPrefix {n : ℕ} (G : DynamicGraph n) (pref : List (OneRoundG
 private lemma matchesPrefix_extendPrefix {n : ℕ} (pref : List (OneRoundGraph n))
     (tail : ℕ → OneRoundGraph n) : MatchesPrefix (extendPrefix pref tail) pref := by
   intro r hr
-  simp [extendPrefix, hr]
+  simp [extendPrefix_adj_eq, hr]
 
 private lemma faultFreeState_eq_of_adj_eq {n : ℕ} {V State Msg : Type*}
     (π : SyncProtocol n V State Msg) (P : PortNumbering n) (x : Fin n → V)
@@ -190,7 +229,8 @@ private lemma faultFreeState_eq_of_adj_eq {n : ℕ} {V State Msg : Type*}
     have ht := h t (Nat.lt_succ_self t)
     funext i
     rw [SyncProtocol.faultFreeState_eq_crashState, SyncProtocol.faultFreeState_eq_crashState]
-    simp only [SyncProtocol.crashState_succ]
+    rw [π.crashState_succ_of_alive _ _ _ _ _ t (CrashPattern.none_aliveAt n ∅ t i),
+      π.crashState_succ_of_alive _ _ _ _ _ t (CrashPattern.none_aliveAt n ∅ t i)]
     rw [SyncProtocol.faultFreeState_eq_crashState,
       SyncProtocol.faultFreeState_eq_crashState] at hprev
     have hin : π.crashInbox ∅ (CrashPattern.none n ∅) G₁ P t
@@ -217,7 +257,9 @@ private lemma faultFreeState_eq_off_silent {n : ℕ} {V State Msg : Type*}
   | succ m ih =>
     intro v hv
     rw [← Nat.add_assoc]
-    simp only [SyncProtocol.faultFreeState_eq_crashState, SyncProtocol.crashState_succ]
+    simp only [SyncProtocol.faultFreeState_eq_crashState]
+    rw [π.crashState_succ_of_alive _ _ _ _ _ (t₀ + m) (CrashPattern.none_aliveAt n ∅ (t₀ + m) v),
+      π.crashState_succ_of_alive _ _ _ _ _ (t₀ + m) (CrashPattern.none_aliveAt n ∅ (t₀ + m) v)]
     rw [← SyncProtocol.faultFreeState_eq_crashState, ← SyncProtocol.faultFreeState_eq_crashState]
     have hv_eq := ih v hv
     have hin : π.crashInbox ∅ (CrashPattern.none n ∅) G₁ P (t₀ + m)
@@ -228,7 +270,7 @@ private lemma faultFreeState_eq_off_silent {n : ℕ} {V State Msg : Type*}
         (fun j _ => by simp [hsil₁ (t₀ + m) (Nat.le_add_right _ _),
           hsil₂ (t₀ + m) (Nat.le_add_right _ _)])
         (fun j _ hadj _ => ?_)
-      rw [hsil₁ (t₀ + m) (Nat.le_add_right _ _)] at hadj
+      rw [hsil₁ (t₀ + m) (Nat.le_add_right _ _), silentOneRound_adj] at hadj
       exact ih j hadj.2
     rw [hv_eq, hin]
 
@@ -306,7 +348,8 @@ theorem gafni_losa_exact_consensus_impossibility {n : ℕ} {State Msg : Type*} (
           obtain ⟨v₀, hv₀⟩ := hv₀_ex
           obtain ⟨t, b, hb⟩ := hterm G hG (xChain k) v₀
           have hst_eq := faultFreeState_eq_off_silent π P (xChain k) (xChain (k + 1)) G G 0 u₀
-            hdiff (fun _ _ => rfl) (fun _ _ => rfl) t v₀ hv₀
+            hdiff (fun r _ => by simp [G, extendPrefix_adj_eq])
+            (fun r _ => by simp [G, extendPrefix_adj_eq]) t v₀ hv₀
           simp only [zero_add] at hst_eq
           cases b
           · exact hno_false ⟨G, hG, fun _ hr => by simp at hr, v₀, t, hst_eq ▸ hb⟩
@@ -321,9 +364,9 @@ theorem gafni_losa_exact_consensus_impossibility {n : ℕ} {State Msg : Type*} (
     by_contra hno
     push Not at hno
     let R₀ : OneRoundGraph n :=
-      ⟨G₀.adj pref.length, G₀.irrefl pref.length, hG₀ pref.length⟩
+      OneRoundGraph.ofAdj (G₀.adj pref.length) (G₀.irrefl pref.length) (hG₀ pref.length)
     let R₁ : OneRoundGraph n :=
-      ⟨G₁.adj pref.length, G₁.irrefl pref.length, hG₁ pref.length⟩
+      OneRoundGraph.ofAdj (G₁.adj pref.length) (G₁.irrefl pref.length) (hG₁ pref.length)
     have hR₀_false : Reachable x (pref ++ [R₀]) false := by
       refine ⟨G₀, hG₀, fun r hr => ?_, i₀, t₀, hb₀⟩
       rw [List.length_append, List.length_singleton] at hr
@@ -331,6 +374,8 @@ theorem gafni_losa_exact_consensus_impossibility {n : ℕ} {State Msg : Type*} (
       · rw [List.getElem_append_left hlt]; exact hm₀ r hlt
       · have heq : r = pref.length := by omega
         subst heq
+        rw [List.getElem_append_right (le_refl _)]
+        funext u v
         simp [R₀]
     have hR₀_no_true : ¬ Reachable x (pref ++ [R₀]) true := fun ht => hno R₀ ⟨hR₀_false, ht⟩
     have hR₁_true : Reachable x (pref ++ [R₁]) true := by
@@ -340,18 +385,21 @@ theorem gafni_losa_exact_consensus_impossibility {n : ℕ} {State Msg : Type*} (
       · rw [List.getElem_append_left hlt]; exact hm₁ r hlt
       · have heq : r = pref.length := by omega
         subst heq
+        rw [List.getElem_append_right (le_refl _)]
+        funext u v
         simp [R₁]
     let H : ℕ → OneRoundGraph n := fun k =>
-      { adj := fun u v => if v.1 < k then R₁.adj u v else R₀.adj u v
-        irrefl := fun u => by split_ifs <;> [exact R₁.irrefl u; exact R₀.irrefl u]
-        atMostOne := fun v u₁ u₂ h₁ h₂ hna₁ hna₂ => by
+      OneRoundGraph.ofAdj
+        (fun u v => if v.1 < k then R₁.adj u v else R₀.adj u v)
+        (fun u => by split_ifs <;> [exact R₁.irrefl u; exact R₀.irrefl u])
+        (fun v u₁ u₂ h₁ h₂ hna₁ hna₂ => by
           split_ifs at hna₁ hna₂
           · exact R₁.atMostOne v u₁ u₂ h₁ h₂ hna₁ hna₂
-          · exact R₀.atMostOne v u₁ u₂ h₁ h₂ hna₁ hna₂ }
+          · exact R₀.atMostOne v u₁ u₂ h₁ h₂ hna₁ hna₂)
     have hH0 : H 0 = R₀ := by
-      ext u v; simp [H]
+      ext ⟨u, v⟩; simp [H, OneRoundGraph.ofAdj, OneRoundGraph.adj]
     have hHn : H n = R₁ := by
-      ext u v; simp [H, v.2]
+      ext ⟨u, v⟩; simp [H, OneRoundGraph.ofAdj, OneRoundGraph.adj]
     have hall : ∀ k, ¬ Reachable x (pref ++ [H k]) true := by
       intro k
       induction k with
@@ -377,7 +425,11 @@ theorem gafni_losa_exact_consensus_impossibility {n : ℕ} {State Msg : Type*} (
           have hstep_off : ∀ v ≠ u₀, π.faultFreeState Ga P x (pref.length + 1) v =
               π.faultFreeState Gb P x (pref.length + 1) v := by
             intro v hv
-            simp only [SyncProtocol.faultFreeState_eq_crashState, SyncProtocol.crashState_succ]
+            simp only [SyncProtocol.faultFreeState_eq_crashState]
+            rw [π.crashState_succ_of_alive _ _ _ _ _ pref.length
+                (CrashPattern.none_aliveAt n ∅ pref.length v),
+              π.crashState_succ_of_alive _ _ _ _ _ pref.length
+                (CrashPattern.none_aliveAt n ∅ pref.length v)]
             rw [← SyncProtocol.faultFreeState_eq_crashState,
               ← SyncProtocol.faultFreeState_eq_crashState, hpref_eq]
             have hne : v.1 ≠ k := fun h => hv (Fin.ext h)
@@ -404,14 +456,18 @@ theorem gafni_losa_exact_consensus_impossibility {n : ℕ} {State Msg : Type*} (
             rw [hin]
           have hsil_a : ∀ r ≥ pref.length + 1, Ga.adj r = (silentOneRound u₀).adj := by
             intro r hr
-            have hlen : ¬ r < (pref ++ [H k]).length := by simp; omega
-            change (if h : r < (pref ++ [H k]).length then _ else (silentOneRound u₀).adj) = _
-            simp only [hlen, ↓reduceDIte]
+            dsimp only [Ga]
+            rw [extendPrefix_adj_eq]
+            split_ifs with h
+            · simp only [List.length_append, List.length_cons, List.length_nil] at h; omega
+            · rfl
           have hsil_b : ∀ r ≥ pref.length + 1, Gb.adj r = (silentOneRound u₀).adj := by
             intro r hr
-            have hlen : ¬ r < (pref ++ [H (k + 1)]).length := by simp; omega
-            change (if h : r < (pref ++ [H (k + 1)]).length then _ else (silentOneRound u₀).adj) = _
-            simp only [hlen, ↓reduceDIte]
+            dsimp only [Gb]
+            rw [extendPrefix_adj_eq]
+            split_ifs with h
+            · simp only [List.length_append, List.length_cons, List.length_nil] at h; omega
+            · rfl
           have hv₀_ex : ∃ v₀ : Fin n, v₀ ≠ u₀ := by
             by_cases h0 : (⟨0, by omega⟩ : Fin n) = u₀
             · exact ⟨⟨1, by omega⟩, fun h => by
@@ -431,9 +487,8 @@ theorem gafni_losa_exact_consensus_impossibility {n : ℕ} {State Msg : Type*} (
               hst_eq ▸ hmono⟩
           · exact ih ⟨Ga, hGa, matchesPrefix_extendPrefix _ _, v₀, pref.length + 1 + m, hmono⟩
         · have heq : H (k + 1) = H k := by
-            simp only [H, OneRoundGraph.mk.injEq]
-            funext u v
-            simp [show v.1 < k by omega, show v.1 < k + 1 by omega]
+            ext ⟨u, v⟩
+            simp [H, OneRoundGraph.ofAdj, show v.1 < k by omega, show v.1 < k + 1 by omega]
           rwa [heq]
     exact hall n (hHn ▸ hR₁_true)
   -- Step 3: Build an infinite bivalent execution and contradict Termination + Agreement.
@@ -461,14 +516,18 @@ theorem gafni_losa_exact_consensus_impossibility {n : ℕ} {State Msg : Type*} (
       · exact (ih hlt).trans (hseq_ext t r hlt)
       · rfl
   let Ginf : DynamicGraph n :=
-    { adj := fun r => ((seq (r + 1)).1[r]'(by rw [(seq (r + 1)).2.1]; omega)).adj
-      irrefl := fun r => ((seq (r + 1)).1[r]'(by rw [(seq (r + 1)).2.1]; omega)).irrefl }
-  have hGinf : AtMostOneDrop Ginf := fun r =>
-    ((seq (r + 1)).1[r]'(by rw [(seq (r + 1)).2.1]; omega)).atMostOne
+    DynamicGraph.ofAdj
+      (fun r => ((seq (r + 1)).1[r]'(by rw [(seq (r + 1)).2.1]; omega)).adj)
+      (fun r => ((seq (r + 1)).1[r]'(by rw [(seq (r + 1)).2.1]; omega)).irrefl)
+  have hGinf : AtMostOneDrop Ginf := fun r v u₁ u₂ h₁ h₂ hna₁ hna₂ => by
+    rw [DynamicGraph.adj_ofAdj] at hna₁ hna₂
+    exact ((seq (r + 1)).1[r]'(by rw [(seq (r + 1)).2.1]; omega)).atMostOne
+      v u₁ u₂ h₁ h₂ hna₁ hna₂
   obtain ⟨t₀, b, hb⟩ := hterm Ginf hGinf x ⟨0, by omega⟩
   have hmatch_inf : ∀ r (hr : r < t₀), Ginf.adj r =
       ((seq t₀).1[r]'(by rw [(seq t₀).2.1]; exact hr)).adj := fun r hr => by
-    simp only [Ginf, hseq_prefix r t₀ hr]
+    funext u v
+    simp only [Ginf, DynamicGraph.adj_ofAdj, hseq_prefix r t₀ hr]
   have hopp : Reachable x (seq t₀).1 (!b) := by
     cases b
     · exact (seq t₀).2.2.2
@@ -521,8 +580,8 @@ theorem crash_approx_impossibility_degree {n : ℕ} {State Msg : Type*} (hn : 2 
     ¬ π.SolvesCrashApproxConsensus P 0 1 (n / 2 - 1) ε := by
   intro hsol
   let G : DynamicGraph n :=
-    { adj := fun _ u v => u ≠ v ∧ (u.1 < n / 2 ↔ v.1 < n / 2)
-      irrefl := fun _ _ h => h.1 rfl }
+    DynamicGraph.ofAdj (fun _ u v => u ≠ v ∧ (u.1 < n / 2 ↔ v.1 < n / 2))
+      (fun _ _ h => h.1 rfl)
   have hlt_card : (Finset.univ.filter fun u : Fin n => u.1 < n / 2).card = n / 2 := by
     have h := card_fin_interval (n := n) (a := 0) (b := n / 2) (Nat.zero_le _) (by omega)
     simpa using h
@@ -533,7 +592,8 @@ theorem crash_approx_impossibility_degree {n : ℕ} {State Msg : Type*} (hn : 2 
           G.aggInNeighbors 1 t v := by
         intro u hu
         simp only [Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, true_and] at hu
-        exact (G.mem_aggInNeighbors 1 t v u).mpr ⟨t, le_rfl, by omega, hu.1, by simp [hv, hu.2]⟩
+        exact (G.mem_aggInNeighbors 1 t v u).mpr
+          ⟨t, le_rfl, by omega, by simp [G, hu.1, hv, hu.2]⟩
       have hv_mem : v ∈ Finset.univ.filter fun u : Fin n => u.1 < n / 2 := by simp [hv]
       have hle := Finset.card_le_card hsub
       rw [Finset.card_erase_of_mem hv_mem, hlt_card] at hle
@@ -542,7 +602,8 @@ theorem crash_approx_impossibility_degree {n : ℕ} {State Msg : Type*} (hn : 2 
           G.aggInNeighbors 1 t v := by
         intro u hu
         simp only [Finset.mem_erase, Finset.mem_filter, Finset.mem_univ, true_and] at hu
-        exact (G.mem_aggInNeighbors 1 t v u).mpr ⟨t, le_rfl, by omega, hu.1, by simp [hv, hu.2]⟩
+        exact (G.mem_aggInNeighbors 1 t v u).mpr
+          ⟨t, le_rfl, by omega, by simp [G, hu.1, hv, hu.2]⟩
       have hcard_f : (Finset.univ.filter fun u : Fin n => ¬ u.1 < n / 2).card = n - n / 2 := by
         have hsum := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
           (p := fun u : Fin n => u.1 < n / 2)
@@ -564,11 +625,14 @@ theorem crash_approx_impossibility_degree {n : ℕ} {State Msg : Type*} (hn : 2 
     | zero => intro i hi; simp [xM, x₀, hi]
     | succ t ih =>
       intro i hi
-      simp only [SyncProtocol.crashState_succ]
+      rw [π.crashState_succ_of_alive _ _ _ _ _ t (CrashPattern.none_aliveAt n ∅ t i),
+        π.crashState_succ_of_alive _ _ _ _ _ t (CrashPattern.none_aliveAt n ∅ t i)]
       rw [ih i hi]
       congr 1
       refine crashInbox_eq_of_pointwise π _ _ G G P t _ _ i (ih i hi)
-        (fun _ _ => Iff.rfl) (fun j _ hadj _ => ih j (hadj.2.mpr hi))
+        (fun _ _ => Iff.rfl) fun j _ hadj _ => by
+          simp only [G, DynamicGraph.adj_ofAdj] at hadj
+          exact ih j (hadj.2.mpr hi)
   have hst_B : ∀ t, ∀ i : Fin n, ¬ i.1 < n / 2 →
       π.crashState ∅ (CrashPattern.none n ∅) G P xM t i =
       π.crashState ∅ (CrashPattern.none n ∅) G P x₁ t i := by
@@ -577,11 +641,14 @@ theorem crash_approx_impossibility_degree {n : ℕ} {State Msg : Type*} (hn : 2 
     | zero => intro i hi; simp [xM, x₁, hi]
     | succ t ih =>
       intro i hi
-      simp only [SyncProtocol.crashState_succ]
+      rw [π.crashState_succ_of_alive _ _ _ _ _ t (CrashPattern.none_aliveAt n ∅ t i),
+        π.crashState_succ_of_alive _ _ _ _ _ t (CrashPattern.none_aliveAt n ∅ t i)]
       rw [ih i hi]
       congr 1
       refine crashInbox_eq_of_pointwise π _ _ G G P t _ _ i (ih i hi)
-        (fun _ _ => Iff.rfl) (fun j _ hadj _ => ih j (fun hj => hi (hadj.2.mp hj)))
+        (fun _ _ => Iff.rfl) fun j _ hadj _ => by
+          simp only [G, DynamicGraph.adj_ofAdj] at hadj
+          exact ih j (fun hj => hi (hadj.2.mp hj))
   have hxM : ∀ k, xM k ∈ Set.Icc (0 : ℝ) 1 := fun k => by
     simp only [xM]; split_ifs <;> norm_num
   have hx0 : ∀ k, x₀ k ∈ Set.Icc (0 : ℝ) 1 := fun _ => ⟨le_rfl, zero_le_one⟩
@@ -653,14 +720,14 @@ private lemma crash_impossibility_nodes_core {n f : ℕ} {State Msg : Type*} (hn
     linarith [h.1, h.2]
   let R := max R₀ R₁
   let G : DynamicGraph n :=
-    { adj := fun t u v => u ≠ v ∧ (t < R → (u ∈ A ↔ v ∈ A))
-      irrefl := fun _ _ h => h.1 rfl }
+    DynamicGraph.ofAdj (fun t u v => u ≠ v ∧ (t < R → (u ∈ A ↔ v ∈ A)))
+      (fun _ _ h => h.1 rfl)
   have hG : SatisfiesFaultFreeDynaDegree G ∅ (R + 1) (n - 1) := by
     refine ⟨by omega, le_rfl, fun t v _ => ?_⟩
     have hsub : Finset.univ.erase v ⊆ G.aggHonestInNeighbors ∅ (R + 1) t v := by
       intro u hu
       rw [Finset.mem_erase] at hu
-      rw [DynamicGraph.mem_aggHonestInNeighbors]
+      simp only [DynamicGraph.mem_aggHonestInNeighbors, G, DynamicGraph.adj_ofAdj]
       refine ⟨by simp, max t R, le_max_left _ _, by omega, hu.1, fun h => by omega⟩
     have hle := Finset.card_le_card hsub
     rw [Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ, Fintype.card_fin] at hle
@@ -673,14 +740,19 @@ private lemma crash_impossibility_nodes_core {n f : ℕ} {State Msg : Type*} (hn
     | zero => intro _ i hi; simp [xM, x₀, hi]
     | succ t ih =>
       intro ht i hi
-      simp only [SyncProtocol.crashState_succ]
+      rw [π.crashState_succ_of_alive _ _ _ _ _ t (CrashPattern.none_aliveAt n ∅ t i),
+        π.crashState_succ_of_alive _ _ _ _ _ t
+          ((CrashPattern.immediate Aᶜ).honest_aliveAt t (by simpa using hi))]
       have ht_le : t ≤ R := Nat.le_of_succ_le ht
       rw [ih ht_le i hi]
       congr 1
       refine crashInbox_eq_of_pointwise π _ _ G Gcomp P t _ _ i (ih ht_le i hi)
-        (fun j hji => ?_) (fun j _ hadj _ => ih ht_le j (hadj.2 (by omega) |>.mpr hi))
+        (fun j hji => ?_) (fun j _ hadj _ => by
+          simp only [G, DynamicGraph.adj_ofAdj] at hadj
+          exact ih ht_le j (hadj.2 (by omega) |>.mpr hi))
       constructor
       · rintro ⟨hadj, _⟩
+        simp only [G, DynamicGraph.adj_ofAdj] at hadj
         have hjA : j ∈ A := hadj.2 (by omega) |>.mpr hi
         exact ⟨(hGcomp t j i).mpr hji,
           (CrashPattern.immediate Aᶜ).honest_transmits t (by simpa using hjA) i⟩
@@ -688,7 +760,9 @@ private lemma crash_impossibility_nodes_core {n f : ℕ} {State Msg : Type*} (hn
         have hjA : j ∈ A := by
           by_contra hjnot
           exact CrashPattern.immediate_not_transmits t (Finset.mem_compl.mpr hjnot) i htr
-        exact ⟨⟨hji, fun _ => by simp [hi, hjA]⟩, CrashPattern.none_transmits n ∅ t j i⟩
+        refine ⟨?_, CrashPattern.none_transmits n ∅ t j i⟩
+        simp only [G, DynamicGraph.adj_ofAdj]
+        exact ⟨hji, fun _ => by simp [hi, hjA]⟩
   have hst_B : ∀ t ≤ R, ∀ i ∉ A,
       π.crashState ∅ (CrashPattern.none n ∅) G P xM t i =
       π.crashState A (CrashPattern.immediate A) Gcomp P x₁ t i := by
@@ -697,20 +771,25 @@ private lemma crash_impossibility_nodes_core {n f : ℕ} {State Msg : Type*} (hn
     | zero => intro _ i hi; simp [xM, x₁, hi]
     | succ t ih =>
       intro ht i hi
-      simp only [SyncProtocol.crashState_succ]
+      rw [π.crashState_succ_of_alive _ _ _ _ _ t (CrashPattern.none_aliveAt n ∅ t i),
+        π.crashState_succ_of_alive _ _ _ _ _ t ((CrashPattern.immediate A).honest_aliveAt t hi)]
       have ht_le : t ≤ R := Nat.le_of_succ_le ht
       rw [ih ht_le i hi]
       congr 1
       refine crashInbox_eq_of_pointwise π _ _ G Gcomp P t _ _ i (ih ht_le i hi)
-        (fun j hji => ?_)
-        (fun j _ hadj _ => ih ht_le j (fun hj => hi (hadj.2 (by omega) |>.mp hj)))
+        (fun j hji => ?_) (fun j _ hadj _ => by
+          simp only [G, DynamicGraph.adj_ofAdj] at hadj
+          exact ih ht_le j (fun hj => hi (hadj.2 (by omega) |>.mp hj)))
       constructor
       · rintro ⟨hadj, _⟩
+        simp only [G, DynamicGraph.adj_ofAdj] at hadj
         have hjnot : j ∉ A := fun hj => hi (hadj.2 (by omega) |>.mp hj)
         exact ⟨(hGcomp t j i).mpr hji, (CrashPattern.immediate A).honest_transmits t hjnot i⟩
       · rintro ⟨_, htr⟩
         have hjnot : j ∉ A := fun hj => CrashPattern.immediate_not_transmits t hj i htr
-        exact ⟨⟨hji, fun _ => by simp [hi, hjnot]⟩, CrashPattern.none_transmits n ∅ t j i⟩
+        refine ⟨?_, CrashPattern.none_transmits n ∅ t j i⟩
+        simp only [G, DynamicGraph.adj_ofAdj]
+        exact ⟨hji, fun _ => by simp [hi, hjnot]⟩
   refine ⟨R + 1, by omega, G, hG, xM, fun k => by simp only [xM]; split_ifs <;> norm_num,
     u₀, u₁, R₀, R₁, v₀, v₁, ?_, ?_, ?_⟩
   · rw [hst_A R₀ (le_max_left _ _) u₀ hu₀A]; exact hv₀
@@ -726,16 +805,18 @@ theorem crash_approx_impossibility_nodes {n f : ℕ} {State Msg : Type*} (hn : 2
   by_contra hall
   push Not at hall
   have h1 := hall 1 le_rfl
-  let Gcomp : DynamicGraph n := ⟨fun _ u v => u ≠ v, fun _ _ h => h rfl⟩
+  let Gcomp : DynamicGraph n := DynamicGraph.complete n
   have hGcomp_deg : ∀ B : Finset (Fin n), SatisfiesDynaDegree Gcomp B 1 (n - 1) := fun B => by
     refine ⟨le_rfl, le_rfl, fun t v _ => ?_⟩
-    have hsub : Finset.univ.erase v ⊆ Gcomp.aggInNeighbors 1 t v := fun u hu =>
-      (Gcomp.mem_aggInNeighbors 1 t v u).mpr ⟨t, le_rfl, by omega, (Finset.mem_erase.mp hu).1⟩
+    have hsub : Finset.univ.erase v ⊆ Gcomp.aggInNeighbors 1 t v := fun u hu => by
+      simp only [Gcomp.mem_aggInNeighbors, Gcomp, DynamicGraph.complete_adj]
+      exact ⟨t, le_rfl, by omega, (Finset.mem_erase.mp hu).1⟩
     have hle := Finset.card_le_card hsub
     rw [Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ, Fintype.card_fin] at hle
     exact hle
   obtain ⟨T', hT', G, hG, x, hx, u₀, u₁, t₀, t₁, v₀, v₁, hv₀, hv₁, hlt⟩ :=
-    crash_impossibility_nodes_core hn hnf hε π P Gcomp (fun _ _ _ => Iff.rfl)
+    crash_impossibility_nodes_core hn hnf hε π P Gcomp
+      (fun t u v => DynamicGraph.complete_adj t u v)
       (fun B hB x hx i hiB => h1.termination B hB (CrashPattern.immediate B)
         Gcomp (hGcomp_deg B) x hx i hiB)
       (fun B hB x lo hi hx hIcc i hiB t v hv => h1.validity B hB (CrashPattern.immediate B)
@@ -754,13 +835,14 @@ theorem crash_approx_impossibility_nodes_ff {n f : ℕ} {State Msg : Type*} (hn 
   by_contra hall
   push Not at hall
   have h1 := hall 1 le_rfl
-  let Gcomp : DynamicGraph n := ⟨fun _ u v => u ≠ v, fun _ _ h => h rfl⟩
+  let Gcomp : DynamicGraph n := DynamicGraph.complete n
   have hGcomp_ff : ∀ B : Finset (Fin n), B.card ≤ f →
       SatisfiesFaultFreeDynaDegree Gcomp B 1 (n - f - 1) := fun B hB => by
     refine ⟨le_rfl, by omega, fun t v hv => ?_⟩
     have hsub : (Finset.univ.erase v) \ B ⊆ Gcomp.aggHonestInNeighbors B 1 t v := fun u hu => by
       rw [Finset.mem_sdiff, Finset.mem_erase] at hu
-      exact (Gcomp.mem_aggHonestInNeighbors B 1 t v u).mpr ⟨hu.2, t, le_rfl, by omega, hu.1.1⟩
+      simp only [Gcomp.mem_aggHonestInNeighbors, Gcomp, DynamicGraph.complete_adj]
+      exact ⟨hu.2, t, le_rfl, by omega, hu.1.1⟩
     have hBsub : B ⊆ Finset.univ.erase v := fun w hw =>
       Finset.mem_erase.mpr ⟨fun h => hv (h ▸ hw), Finset.mem_univ w⟩
     have hle := Finset.card_le_card hsub
@@ -768,7 +850,8 @@ theorem crash_approx_impossibility_nodes_ff {n f : ℕ} {State Msg : Type*} (hn 
       Finset.card_univ, Fintype.card_fin] at hle
     omega
   obtain ⟨T', hT', G, hG, x, hx, u₀, u₁, t₀, t₁, v₀, v₁, hv₀, hv₁, hlt⟩ :=
-    crash_impossibility_nodes_core hn hnf hε π P Gcomp (fun _ _ _ => Iff.rfl)
+    crash_impossibility_nodes_core hn hnf hε π P Gcomp
+      (fun t u v => DynamicGraph.complete_adj t u v)
       (fun B hB x hx i hiB => h1.termination B hB (CrashPattern.immediate B)
         Gcomp (hGcomp_ff B hB) x hx i hiB)
       (fun B hB x lo hi hx hIcc i hiB t v hv => h1.validity B hB (CrashPattern.immediate B)
@@ -873,14 +956,15 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
     · exact Finset.disjoint_left.mp hdisj_X₀R h1 h2
   -- Scenario 1: faulty `X₁`, all honest inputs `0`, `G₁` connects `A` internally and `R` to `Bgrp`.
   let G₁ : DynamicGraph n :=
-    { adj := fun _ u v => u ≠ v ∧ if v ∈ A then u ∈ A else u ∈ Bgrp
-      irrefl := fun _ _ h => h.1 rfl }
+    DynamicGraph.ofAdj (fun _ u v => u ≠ v ∧ if v ∈ A then u ∈ A else u ∈ Bgrp)
+      (fun _ _ h => h.1 rfl)
   have hG₁ : SatisfiesDynaDegree G₁ X₁ T D := by
     refine ⟨hT, hD_le, fun t v _ => ?_⟩
     by_cases hv : v ∈ A
     · have hsub : A.erase v ⊆ G₁.aggInNeighbors T t v := by
         intro u hu; rw [Finset.mem_erase] at hu
-        exact (G₁.mem_aggInNeighbors T t v u).mpr ⟨t, le_rfl, by omega, hu.1, by simp [hv, hu.2]⟩
+        simp only [G₁.mem_aggInNeighbors, G₁, DynamicGraph.adj_ofAdj]
+        exact ⟨t, le_rfl, by omega, hu.1, by simp [hv, hu.2]⟩
       have hle := Finset.card_le_card hsub
       rw [Finset.card_erase_of_mem hv] at hle; omega
     · have hvB : v ∈ Bgrp := by
@@ -892,7 +976,8 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
         · simp [Bgrp, h]
       have hsub : Bgrp.erase v ⊆ G₁.aggInNeighbors T t v := by
         intro u hu; rw [Finset.mem_erase] at hu
-        exact (G₁.mem_aggInNeighbors T t v u).mpr ⟨t, le_rfl, by omega, hu.1, by simp [hv, hu.2]⟩
+        simp only [G₁.mem_aggInNeighbors, G₁, DynamicGraph.adj_ofAdj]
+        exact ⟨t, le_rfl, by omega, hu.1, by simp [hv, hu.2]⟩
       have hle := Finset.card_le_card hsub
       rw [Finset.card_erase_of_mem hvB] at hle; omega
   let byz₁ : ByzantineStrategy n Msg := fun t j _ => some (π.send t j (σB t j))
@@ -921,7 +1006,9 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
       · rw [hji, π.byzInbox_self, ih i hi]
         simp only [inboxA, Equiv.symm_apply_apply, ↓reduceIte]
       · by_cases hjA : j ∈ A
-        · have hadj : G₁.adj t j i := ⟨hji, by simp only [hiA, ↓reduceIte, hjA]⟩
+        · have hadj : G₁.adj t j i := by
+            simp only [G₁, DynamicGraph.adj_ofAdj]
+            exact ⟨hji, by simp only [hiA, ↓reduceIte, hjA]⟩
           by_cases hj1 : j ∈ X₁
           · rw [π.byzInbox_of_byz_adj X₁ byz₁ G₁ P t _ hj1 hadj]
             simp only [byz₁, inboxA, Equiv.symm_apply_apply, hji, hjA, hj1, ↓reduceIte]
@@ -930,19 +1017,21 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
             simp only [inboxA, Equiv.symm_apply_apply, hji, hjA, hj1, ↓reduceIte]
         · have hne : (P i).symm (P i j) ≠ i := by simpa using hji
           have hnadj : ¬ G₁.adj t ((P i).symm (P i j)) i := by
-            simp only [G₁, Equiv.symm_apply_apply, hiA, ↓reduceIte]; intro h; exact hjA h.2
+            simp only [G₁, DynamicGraph.adj_ofAdj, Equiv.symm_apply_apply, hiA, ↓reduceIte]
+            intro h; exact hjA h.2
           rw [π.byzInbox_of_not_adj X₁ byz₁ G₁ P t _ hne hnadj]
           simp only [inboxA, Equiv.symm_apply_apply, hji, hjA, ↓reduceIte]
   -- Scenario 2: faulty `X₀`, all honest inputs `1`, `G₂` connects `Bgrp` internally and `L` to `A`.
   let G₂ : DynamicGraph n :=
-    { adj := fun _ u v => u ≠ v ∧ if v ∈ Bgrp then u ∈ Bgrp else u ∈ A
-      irrefl := fun _ _ h => h.1 rfl }
+    DynamicGraph.ofAdj (fun _ u v => u ≠ v ∧ if v ∈ Bgrp then u ∈ Bgrp else u ∈ A)
+      (fun _ _ h => h.1 rfl)
   have hG₂ : SatisfiesDynaDegree G₂ X₀ T D := by
     refine ⟨hT, hD_le, fun t v _ => ?_⟩
     by_cases hv : v ∈ Bgrp
     · have hsub : Bgrp.erase v ⊆ G₂.aggInNeighbors T t v := by
         intro u hu; rw [Finset.mem_erase] at hu
-        exact (G₂.mem_aggInNeighbors T t v u).mpr ⟨t, le_rfl, by omega, hu.1, by simp [hv, hu.2]⟩
+        simp only [G₂.mem_aggInNeighbors, G₂, DynamicGraph.adj_ofAdj]
+        exact ⟨t, le_rfl, by omega, hu.1, by simp [hv, hu.2]⟩
       have hle := Finset.card_le_card hsub
       rw [Finset.card_erase_of_mem hv] at hle; omega
     · have hvA : v ∈ A := by
@@ -954,7 +1043,8 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
         · exact (hv (by simp [Bgrp, h])).elim
       have hsub : A.erase v ⊆ G₂.aggInNeighbors T t v := by
         intro u hu; rw [Finset.mem_erase] at hu
-        exact (G₂.mem_aggInNeighbors T t v u).mpr ⟨t, le_rfl, by omega, hu.1, by simp [hv, hu.2]⟩
+        simp only [G₂.mem_aggInNeighbors, G₂, DynamicGraph.adj_ofAdj]
+        exact ⟨t, le_rfl, by omega, hu.1, by simp [hv, hu.2]⟩
       have hle := Finset.card_le_card hsub
       rw [Finset.card_erase_of_mem hvA] at hle; omega
   let byz₂ : ByzantineStrategy n Msg := fun t j _ => some (π.send t j (σA t j))
@@ -985,7 +1075,9 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
       · rw [hji, π.byzInbox_self, ih i hi]
         simp only [inboxB, Equiv.symm_apply_apply, ↓reduceIte]
       · by_cases hjB : j ∈ Bgrp
-        · have hadj : G₂.adj t j i := ⟨hji, by simp only [hiB, ↓reduceIte, hjB]⟩
+        · have hadj : G₂.adj t j i := by
+            simp only [G₂, DynamicGraph.adj_ofAdj]
+            exact ⟨hji, by simp only [hiB, ↓reduceIte, hjB]⟩
           by_cases hj0 : j ∈ X₀
           · rw [π.byzInbox_of_byz_adj X₀ byz₂ G₂ P t _ hj0 hadj]
             simp only [byz₂, inboxB, Equiv.symm_apply_apply, hji, hjB, hj0, ↓reduceIte]
@@ -1000,13 +1092,14 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
             simp only [inboxB, Equiv.symm_apply_apply, hji, hjB, hj0, ↓reduceIte]
         · have hne : (P i).symm (P i j) ≠ i := by simpa using hji
           have hnadj : ¬ G₂.adj t ((P i).symm (P i j)) i := by
-            simp only [G₂, Equiv.symm_apply_apply, hiB, ↓reduceIte]; intro h; exact hjB h.2
+            simp only [G₂, DynamicGraph.adj_ofAdj, Equiv.symm_apply_apply, hiB, ↓reduceIte]
+            intro h; exact hjB h.2
           rw [π.byzInbox_of_not_adj X₀ byz₂ G₂ P t _ hne hnadj]
           simp only [inboxB, Equiv.symm_apply_apply, hji, hjB, ↓reduceIte]
   -- Scenario 3: faulty `M`, inputs `0` on `L ∪ X₀`, `1` on `X₁ ∪ R`, `M` equivocates!
   let G₃ : DynamicGraph n :=
-    { adj := fun _ u v => u ≠ v ∧ if v ∈ L ∪ X₀ then u ∈ A else u ∈ Bgrp
-      irrefl := fun _ _ h => h.1 rfl }
+    DynamicGraph.ofAdj (fun _ u v => u ≠ v ∧ if v ∈ L ∪ X₀ then u ∈ A else u ∈ Bgrp)
+      (fun _ _ h => h.1 rfl)
   have hG₃ : SatisfiesDynaDegree G₃ M T D := by
     refine ⟨hT, hD_le, fun t v hvM => ?_⟩
     by_cases hv : v ∈ L ∪ X₀
@@ -1014,8 +1107,8 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
         rcases Finset.mem_union.mp hv with h | h <;> simp [A, h]
       have hsub : A.erase v ⊆ G₃.aggInNeighbors T t v := by
         intro u hu; rw [Finset.mem_erase] at hu
-        exact (G₃.mem_aggInNeighbors T t v u).mpr
-          ⟨t, le_rfl, by omega, hu.1, by simp only [hv, ↓reduceIte, hu.2]⟩
+        simp only [G₃.mem_aggInNeighbors, G₃, DynamicGraph.adj_ofAdj]
+        exact ⟨t, le_rfl, by omega, hu.1, by simp only [hv, ↓reduceIte, hu.2]⟩
       have hle := Finset.card_le_card hsub
       rw [Finset.card_erase_of_mem hvA] at hle; omega
     · have hvB : v ∈ Bgrp := by
@@ -1027,8 +1120,8 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
         · simp [Bgrp, h]
       have hsub : Bgrp.erase v ⊆ G₃.aggInNeighbors T t v := by
         intro u hu; rw [Finset.mem_erase] at hu
-        exact (G₃.mem_aggInNeighbors T t v u).mpr
-          ⟨t, le_rfl, by omega, hu.1, by simp only [hv, ↓reduceIte, hu.2]⟩
+        simp only [G₃.mem_aggInNeighbors, G₃, DynamicGraph.adj_ofAdj]
+        exact ⟨t, le_rfl, by omega, hu.1, by simp only [hv, ↓reduceIte, hu.2]⟩
       have hle := Finset.card_le_card hsub
       rw [Finset.card_erase_of_mem hvB] at hle; omega
   let x₃ : Fin n → ℝ := fun i => if i ∈ L ∪ X₀ then 0 else 1
@@ -1070,7 +1163,9 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
         · rw [hji, π.byzInbox_self, ihA i hi]
           simp only [inboxA, Equiv.symm_apply_apply, ↓reduceIte]
         · by_cases hjA : j ∈ A
-          · have hadj : G₃.adj t j i := ⟨hji, by simp only [hi, ↓reduceIte, hjA]⟩
+          · have hadj : G₃.adj t j i := by
+              simp only [G₃, DynamicGraph.adj_ofAdj]
+              exact ⟨hji, by simp only [hi, ↓reduceIte, hjA]⟩
             by_cases hjM : j ∈ M
             · have hj1 : j ∉ X₁ := Finset.disjoint_left.mp hdisj_MX₁ hjM
               rw [π.byzInbox_of_byz_adj M byz₃ G₃ P t _ hjM hadj]
@@ -1090,7 +1185,8 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
                 simp only [inboxA, Equiv.symm_apply_apply, hji, hjA, hj1, ↓reduceIte]
           · have hne : (P i).symm (P i j) ≠ i := by simpa using hji
             have hnadj : ¬ G₃.adj t ((P i).symm (P i j)) i := by
-              simp only [G₃, Equiv.symm_apply_apply, hi, ↓reduceIte]; intro h; exact hjA h.2
+              simp only [G₃, DynamicGraph.adj_ofAdj, Equiv.symm_apply_apply, hi, ↓reduceIte]
+              intro h; exact hjA h.2
             rw [π.byzInbox_of_not_adj M byz₃ G₃ P t _ hne hnadj]
             simp only [inboxA, Equiv.symm_apply_apply, hji, hjA, ↓reduceIte]
       · intro i hi
@@ -1108,7 +1204,9 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
         · rw [hji, π.byzInbox_self, ihB i hi]
           simp only [inboxB, Equiv.symm_apply_apply, ↓reduceIte]
         · by_cases hjB : j ∈ Bgrp
-          · have hadj : G₃.adj t j i := ⟨hji, by simp only [hnot, ↓reduceIte, hjB]⟩
+          · have hadj : G₃.adj t j i := by
+              simp only [G₃, DynamicGraph.adj_ofAdj]
+              exact ⟨hji, by simp only [hnot, ↓reduceIte, hjB]⟩
             by_cases hjM : j ∈ M
             · have hj0 : j ∉ X₀ := Finset.disjoint_right.mp hdisj_X₀M hjM
               rw [π.byzInbox_of_byz_adj M byz₃ G₃ P t _ hjM hadj]
@@ -1128,7 +1226,8 @@ private lemma byz_equivocation_impossibility {n f T D : ℕ} {State Msg : Type*}
                 simp only [inboxB, Equiv.symm_apply_apply, hji, hjB, hj0, ↓reduceIte]
           · have hne : (P i).symm (P i j) ≠ i := by simpa using hji
             have hnadj : ¬ G₃.adj t ((P i).symm (P i j)) i := by
-              simp only [G₃, Equiv.symm_apply_apply, hnot, ↓reduceIte]; intro h; exact hjB h.2
+              simp only [G₃, DynamicGraph.adj_ofAdj, Equiv.symm_apply_apply, hnot, ↓reduceIte]
+              intro h; exact hjB h.2
             rw [π.byzInbox_of_not_adj M byz₃ G₃ P t _ hne hnadj]
             simp only [inboxB, Equiv.symm_apply_apply, hji, hjB, ↓reduceIte]
   -- Derive contradiction between Validity in Scenarios 1 & 2 and `ε`-Agreement in Scenario 3.
@@ -1176,7 +1275,8 @@ theorem byz_approx_impossibility_degree {n f : ℕ} {State Msg : Type*} (hn : 2 
       | zero => funext i; simp
       | succ t ih =>
         funext i
-        simp only [SyncProtocol.crashState_succ, SyncProtocol.byzState_succ, ih]
+        rw [π.crashState_succ_of_alive _ _ _ _ _ t (C.honest_aliveAt t (by simp)),
+          SyncProtocol.byzState_succ, ih]
         congr 1
         funext port
         set j := (P i).symm port

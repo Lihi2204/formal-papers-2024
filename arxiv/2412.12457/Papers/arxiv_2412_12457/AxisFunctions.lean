@@ -3,19 +3,20 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md. -/
 
-public import Papers.arxiv_2412_12457.AveragedIntegrals
 public import Papers.arxiv_2412_12457.SobolevCalculus
+
+import Papers.arxiv_2412_12457.AveragedIntegrals
 
 /-!
 # Single-Axis Quasiperiodic Functions and Failure of the Algebra Property
 
-This module formalizes the Introduction discussion (`L110–129`, `\eqref{FourierSeriesExpansion1}`)
+This module formalizes the Introduction discussion (`L110–129`, (1))
 of Aitzhan–Ambrose (`arXiv:2412.12457v1`):
 
 1. Isometric embedding `QPSobolev.axisEmbed` of single-frequency periodic Sobolev spaces
@@ -29,7 +30,7 @@ of Aitzhan–Ambrose (`arXiv:2412.12457v1`):
 
 ## Source correspondence
 
-Formalizes Introduction (`\eqref{FourierSeriesExpansion1}`, lines 110–129) of Aitzhan–Ambrose,
+Formalizes Introduction ((1), lines 110–129) of Aitzhan–Ambrose,
 `arXiv:2412.12457v1` (2024-12-16).
 
 ## Formalization Notes
@@ -107,7 +108,7 @@ private def axisEmbedFun (j : Fin N) (g : QPSobolev 1 s) : QPSobolev N s where
       if ∀ i : Fin N, i ≠ j → k i = 0 then g.coeff ![k j] else 0 := rfl
 
 /-- Embed a single-frequency periodic Sobolev function `g : QPSobolev 1 s` along coordinate axis
-`j : Fin N` inside `QPSobolev N s`, mapping `![m]` to `m • e_j` (`\eqref{FourierSeriesExpansion1}`).
+`j : Fin N` inside `QPSobolev N s`, mapping `![m]` to `m • e_j` ((1)).
 -/
 def axisEmbed (j : Fin N) : QPSobolev 1 s →ₗᵢ[ℝ] QPSobolev N s where
   toFun := axisEmbedFun j
@@ -150,7 +151,7 @@ private lemma finset_sum_coeff_aux {ι : Type*} {r : ℝ} (S : Finset ι) (f : �
   | empty => simp
   | @insert a S ha ih => rw [Finset.sum_insert ha, add_coeff, ih, Finset.sum_insert ha]
 
-/-- Sum of `N` single-frequency periodic functions `f_j` (`\eqref{FourierSeriesExpansion1}`,
+/-- Sum of `N` single-frequency periodic functions `f_j` ((1),
 `L112`): $\sum_{j=1}^N \mathrm{axisEmbed}\, j\, (f_j) \in H^s_{qp}$. -/
 def sumAxisFunctions (f : Fin N → QPSobolev 1 s) : QPSobolev N s :=
   ∑ j : Fin N, axisEmbed j (f j)
@@ -196,7 +197,7 @@ theorem eval_axisEmbed (j : Fin N) (α : Fin N → ℝ) (g : QPSobolev 1 s) (x :
     (by ext a; fin_cases a; rfl)
 
 /-- Pointwise evaluation of `sumAxisFunctions f` equals the sum of its 1D components whenever
-`s > 1 / 2` (`\eqref{FourierSeriesExpansion1}`). -/
+`s > 1 / 2` ((1)). -/
 theorem eval_sumAxisFunctions (hs : (1 : ℝ) / 2 < s) (α : Fin N → ℝ)
     (f : Fin N → QPSobolev 1 s) (x : ℝ) :
     (sumAxisFunctions f).eval α x = ∑ j : Fin N, (f j).eval ![α j] x := by
@@ -254,7 +255,7 @@ private def cosOne1D (s : ℝ) : QPSobolev 1 s :=
     (cosOne1D s).coeff k = if k = ![1] ∨ k = ![-1] then (1 / 2 : ℂ) else 0 := by
   rw [cosOne1D, ofFinset_coeff]
 
-/-- Non-closure of `\eqref{FourierSeriesExpansion1}` under multiplication (`L117`): for every
+/-- Non-closure of (1) under multiplication (`L117`): for every
 $N \ge 2$ and $s > N / 2$, there exists a sum of axis-periodic functions $u$ whose square $u^2$ in
 $H^s_{qp}$ cannot be expressed as any sum of axis-periodic functions. -/
 theorem exists_axisSum_mul_not_axisSum {N : ℕ} (hN : 2 ≤ N) {s : ℝ} (hs : (N : ℝ) / 2 < s) :
@@ -419,7 +420,7 @@ private lemma hasAveragedIntegralC_eval_mul_exp {N : ℕ} {s : ℝ} (hs : (N : �
     ring
   simpa [c] using havg'
 
-/-- Pointwise evaluation refutation of `\eqref{FourierSeriesExpansion1}` (`L117`): for any
+/-- Pointwise evaluation refutation of (1) (`L117`): for any
 $s > 1$ and $\alpha = (1, \sqrt{2})$, the square of $\cos x + \cos(\sqrt{2} x)$ cannot be
 written pointwise on $\mathbb{R}$ as a sum of single-axis periodic functions $g_1 + g_2$. -/
 theorem exists_axisSum_eval_sq_not_axisSum_eval {s : ℝ} (hs : (1 : ℝ) < s) :

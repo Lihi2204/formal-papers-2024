@@ -178,7 +178,8 @@ noncomputable def SparsifierLayer.currS (L : SparsifierLayer V) : Finset V := by
 theorem SparsifierLayer.mem_currS_iff (L : SparsifierLayer V) (x : V) :
     x ∈ L.currS ↔ ∃ c ∈ L.oldS, L.rep c = some x := by
   classical
-  simp [SparsifierLayer.currS]
+  change x ∈ L.oldS.biUnion (fun c => (L.rep c).toFinset) ↔ ∃ c ∈ L.oldS, L.rep c = some x
+  simp
 
 theorem SparsifierLayer.currS_card_le (L : SparsifierLayer V) :
     L.currS.card ≤ L.oldS.card := by
@@ -274,7 +275,7 @@ theorem SparsifierState.layerU_zero (st : SparsifierState V) :
 
 theorem SparsifierState.layerU_length (st : SparsifierState V) :
     st.layerU st.layers.length = st.topSet := by
-  simp [SparsifierState.layerU]
+  rw [SparsifierState.layerU, List.getElem?_eq_none (le_refl st.layers.length)]
 
 theorem SparsifierState.layerU_of_lt (st : SparsifierState V) {i : ℕ} (hi : i < st.layers.length) :
     st.layerU i = (st.layers[i]).currU := by
@@ -345,6 +346,9 @@ def SparsifierState.triggerIdx (st : SparsifierState V) : Option ℕ :=
 @[expose] def SparsifierState.lazyWork (st : SparsifierState V) : ℕ :=
   2 * (st.layers.length + 1)
 
+theorem SparsifierState.lazyWork_eq (st : SparsifierState V) :
+    st.lazyWork = 2 * (st.layers.length + 1) := by rfl
+
 theorem triggerIdx_none_iff (st : SparsifierState V) :
     st.triggerIdx = none ↔
       (∀ i < st.layers.length, 4 * st.layerCount i < (st.layerU i).card) ∧
@@ -412,8 +416,7 @@ def SparsifierLayer.IsGood (k : ℕ) (L : SparsifierLayer V) : Prop :=
 
 omit [LinearOrder V] in
 theorem SparsifierLayer.isGood_iff {k : ℕ} (L : SparsifierLayer V) :
-    L.IsGood k ↔ clusterCost L.oldS L.oldC ≤ (muCover k (1 / 2) L.oldU : ℝ≥0∞) :=
-  Iff.rfl
+    L.IsGood k ↔ clusterCost L.oldS L.oldC ≤ (muCover k (1 / 2) L.oldU : ℝ≥0∞) := by rfl
 
 omit [LinearOrder V] in
 theorem mkSparsifierLayer_isGood_of_cost_le {k : ℕ} {W S C : Finset V}
@@ -430,8 +433,7 @@ def SparsifierState.AllLayersGood (k : ℕ) (st : SparsifierState V) : Prop :=
 
 omit [LinearOrder V] in
 theorem SparsifierState.allLayersGood_iff {k : ℕ} (st : SparsifierState V) :
-    st.AllLayersGood k ↔ ∀ L ∈ st.layers, L.IsGood k := by
-  rfl
+    st.AllLayersGood k ↔ ∀ L ∈ st.layers, L.IsGood k := by rfl
 
 /-- Lazy deletion of `x` from a layer: removes `x` from `currU` and `aliveOldC`, replaces any
 center representative equal to `x` with the minimum remaining point in its cluster (if nonempty),
@@ -473,7 +475,7 @@ noncomputable def SparsifierState.lazyStep (st : SparsifierState V) (upd : Dynam
 
 theorem SparsifierState.lazyStep_layers_length (st : SparsifierState V) (upd : DynamicUpdate V) :
     (st.lazyStep upd).layers.length = st.layers.length := by
-  cases upd <;> simp [SparsifierState.lazyStep]
+  cases st; cases upd <;> simp [SparsifierState.lazyStep]
 
 theorem SparsifierState.lazyStep_currV (st : SparsifierState V) (upd : DynamicUpdate V) :
     (st.lazyStep upd).currV = applyUpdate st.currV upd := by

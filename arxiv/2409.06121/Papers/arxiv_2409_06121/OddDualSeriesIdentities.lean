@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma, "On new minimal excludants of overpartitions
-related to some $q$-series of Ramanujan", arXiv:2409.06121, https://arxiv.org/abs/2409.06121.
+related to some $q$-series of Ramanujan", arXiv:2409.06121v2, https://arxiv.org/abs/2409.06121.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import Mathlib.RingTheory.PowerSeries.PiTopology
 
 Evaluations of the differentiated odd-base series `C(q)` and `D(q)` in Section 3.5 of Aritram
 Dhar, Avi Mukhopadhyay, and Rishabh Sarma (*"On new minimal excludants of overpartitions related to
-some $q$-series of Ramanujan"*, `arXiv:2409.06121`).
+some $q$-series of Ramanujan"*, `arXiv:2409.06121v2`).
 
 ## Main declarations
 
@@ -27,7 +27,7 @@ some $q$-series of Ramanujan"*, `arXiv:2409.06121`).
 
 ## Source correspondence
 
-- Section 3.5 (`C(q)` and `D(q)` in `\label{thm:mexsum2}`): `sum_nat_mul_qPochhammer_neg_odd_sq`,
+- Section 3.5 (`C(q)` and `D(q)` in Theorem 2.6): `sum_nat_mul_qPochhammer_neg_odd_sq`,
   `sum_nat_mul_qPochhammer_neg_odd_sq_succ`.
 
 ## Formalization Notes
@@ -35,7 +35,7 @@ some $q$-series of Ramanujan"*, `arXiv:2409.06121`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_06121
 

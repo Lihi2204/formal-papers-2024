@@ -57,20 +57,21 @@ in real Hilbert spaces and Euclidean spaces `ℝ^d` with spherical codes, from K
 ## Source correspondence
 
 Read against `CODES.tex` (`arXiv:2411.05047v1`), Section 2:
-* Definition `\label{BK}`: `IsFunctionalCode`, `AdmitsFunctionalCode`, `functionalCodeMax`,
+* Definition 2.2: `IsFunctionalCode`, `AdmitsFunctionalCode`, `functionalCodeMax`,
   `functionalKissingNumber`, and `IsFunctionalCode.isMetricCode`.
-* Auerbach-system example: `isFunctionalCode_of_isAuerbachSystem`,
+* Auerbach-system example (Example 2.3): `isFunctionalCode_of_isAuerbachSystem`,
   `admitsFunctionalCode_finrank_of_finiteDimensional`, and `not_isFunctionalCode_auerbach_pi`.
-* Equiangular lines and orthonormal-basis example: `isSphericalCode_of_equiangular`,
+* Equiangular lines and orthonormal-basis example (Example 2.4): `isSphericalCode_of_equiangular`,
   `isFunctionalCode_of_equiangular`, `isSphericalCode_of_orthonormal`,
   `isFunctionalCode_of_orthonormal`, `isSphericalCode_of_orthonormalBasis`,
   `isFunctionalCode_of_orthonormalBasis`.
-* Unit-vector / normalized tight frame example: `isSphericalCode_of_unit_vectors`,
+* Unit-vector / normalized tight frame example (Example 2.5): `isSphericalCode_of_unit_vectors`,
   `isFunctionalCode_of_unit_vectors`, `isSphericalCode_of_unit_vectors_sup'`,
   `isFunctionalCode_of_unit_vectors_sup'`.
-* Bi-normalized / normalized Banach-frame example: `isFunctionalCode_of_binormalized`,
-  `isFunctionalCode_of_binormalized_sup'`, and `not_isFunctionalCode_without_diagonal_one`.
-* Proposition `\label{R}`: `IsFunctionalCode.eq_toDual`, `IsFunctionalCode.isSphericalCode`,
+* Bi-normalized / normalized Banach-frame example (Example 2.6):
+  `isFunctionalCode_of_binormalized`, `isFunctionalCode_of_binormalized_sup'`, and
+  `not_isFunctionalCode_without_diagonal_one`.
+* Proposition 2.7: `IsFunctionalCode.eq_toDual`, `IsFunctionalCode.isSphericalCode`,
   `isFunctionalCode_toDual_of_isSphericalCode`,
   `isFunctionalCode_iff_toDual_and_isSphericalCode`, `isFunctionalCode_euclidean_iff`,
   `admitsFunctionalCode_euclidean_iff`, `functionalCodeMax_euclidean_eq`, and
@@ -80,18 +81,19 @@ Read against `CODES.tex` (`arXiv:2411.05047v1`), Section 2:
 
 Two subtle hypothesis omissions appear in the examples of Section 2 of `CODES.tex`
 (`arXiv:2411.05047v1`):
-1. In the Auerbach-system example immediately following Definition `\label{BK}`, the source asserts
-   that an Auerbach system `({f_j}_{j=1}^d, {\tau_j}_{j=1}^d)` forms a `(d, θ)`-functional code
-   "for any `θ`". Because off-diagonal pairings vanish (`f_j(\tau_k) = 0` for `j ≠ k`),
-   Definition `\label{BK}`(iv) holds if and only if `0 ≤ \cos θ` (in particular, it fails at
-   `θ = π`, where `\cos π = -1 < 0`; see `not_isFunctionalCode_auerbach_pi`).
-2. In the bi-normalized / finite normalized Banach-frame example preceding Proposition `\label{R}`,
-   the source lists `‖f_j‖ = 1`, `‖\tau_j‖ = 1`, and `\max_{j \neq k} f_j(\tau_k) \le \cos θ`
-   without stating the diagonal pairing condition `f_j(\tau_j) = 1` required by
-   Definition `\label{BK}`(iii) (see `not_isFunctionalCode_without_diagonal_one`).
+1. In the Auerbach-system example immediately following Definition 2.2 (Example 2.3), the source
+   asserts that an Auerbach system `({f_j}_{j=1}^d, {\tau_j}_{j=1}^d)` forms a
+   `(d, θ)`-functional code "for any `θ`". Because off-diagonal pairings vanish
+   (`f_j(\tau_k) = 0` for `j ≠ k`), Definition 2.2(iv) holds if and only if `0 ≤ Real.cos θ` (in
+   particular, it fails at `θ = π`, where `Real.cos π = -1 < 0`; see
+   `not_isFunctionalCode_auerbach_pi`).
+2. In the bi-normalized / finite normalized Banach-frame example preceding Proposition 2.7
+   (Example 2.6), the source lists `‖f_j‖ = 1`, `‖\tau_j‖ = 1`, and `\max_{j ≠ k} f_j(\tau_k) ≤
+   \cos θ` without stating the diagonal pairing condition `f_j(\tau_j) = 1` required by
+   Definition 2.2(iii) (see `not_isFunctionalCode_without_diagonal_one`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_05047
 
@@ -105,6 +107,7 @@ section FunctionalCode
 /-- An `(n, θ)`-functional code in a real normed space `X` consists of an `n`-tuple `f` in
 `StrongDual ℝ X` and an `n`-tuple `τ` in `X` satisfying `‖f j‖ = 1`, `‖τ j‖ = 1`, `f j (τ j) = 1`
 for all `j`, and `f j (τ k) ≤ Real.cos θ` for all `j ≠ k`. -/
+@[expose]
 def IsFunctionalCode {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] {n : ℕ} (θ : ℝ)
     (f : Fin n → StrongDual ℝ X) (τ : Fin n → X) : Prop :=
   (∀ j : Fin n, ‖f j‖ = 1) ∧
@@ -242,6 +245,7 @@ theorem IsFunctionalCode.comp_linearIsometryEquiv {X Y : Type*} [NormedAddCommGr
     exact hcode.apply_le_cos hjk
 
 /-- Existence of an `(n, θ)`-functional code in a real normed space `X`. -/
+@[expose]
 def AdmitsFunctionalCode (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X]
     (n : ℕ) (θ : ℝ) : Prop :=
   ∃ (f : Fin n → StrongDual ℝ X) (τ : Fin n → X), IsFunctionalCode θ f τ
@@ -273,6 +277,7 @@ theorem AdmitsFunctionalCode.admitsMetricCode {X : Type*} [NormedAddCommGroup X]
   exact ⟨fun j ↦ StrongDual.toPointedLipschitzFun (f j), τ, hcode.isMetricCode⟩
 
 /-- Supremum of cardinalities `n` for which `X` admits an `(n, θ)`-functional code. -/
+@[expose]
 noncomputable def functionalCodeMax (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X]
     (θ : ℝ) : ℕ :=
   sSup {n : ℕ | AdmitsFunctionalCode X n θ}
@@ -297,6 +302,7 @@ theorem le_functionalCodeMax {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ
 
 /-- The functional kissing number of a real normed space `X`, corresponding to the functional code
 problem at `θ = π / 3`. -/
+@[expose]
 noncomputable def functionalKissingNumber (X : Type*) [NormedAddCommGroup X] [NormedSpace ℝ X] :
     ℕ :=
   functionalCodeMax X (Real.pi / 3)

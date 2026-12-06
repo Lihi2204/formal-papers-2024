@@ -57,11 +57,11 @@ Formalization of the main convergence theorems of Jin–Huang (`arXiv:2404.03218
 ## Source correspondence
 
 - `main_2024.tex` (`arXiv:2404.03218`):
-  - Weak convergence theorem (`\label{AHB:thm1}`, L695–709): `ahbSeq_weak_subseq_convergence`,
+  - Weak convergence theorem (Theorem 3.1, L695–709): `ahbSeq_weak_subseq_convergence`,
     `ahbSeq_weak_convergence_quadratic`.
-  - Stability lemma (`\label{AHB.lem6}`, L1035–1047): `ahbSeq_tendsto_ahb0Seq`,
+  - Stability lemma (Lemma 3.6, L1035–1047): `ahbSeq_tendsto_ahb0Seq`,
     `ahbSeq_tendsto_ahb0Seq_of_le_liminf`.
-  - Strong convergence theorem (`\label{AHB.thm4}`, L1155–1166): `ahbSeq_strong_convergence`,
+  - Strong convergence theorem (Theorem 3.7, L1155–1166): `ahbSeq_strong_convergence`,
     `ahbSeq_strong_convergence_rMinimizer`.
 
 ## Formalization Notes
@@ -202,7 +202,7 @@ private lemma ahbSeq_weak_cluster_props
       (fun l ↦ hxk_ball (φ l)) hweak
   exact ⟨hxStarD, hxStarF, hxStar_ball1, hxStar_ball2⟩
 
-/-- **Theorem 3.1** (`\label{AHB:thm1}`, first part): for any $\beta \in (0, \infty]$ and any
+/-- **Theorem 3.1** (Section 3, first part): for any $\beta \in (0, \infty]$ and any
 sequence of noisy data $\{y^{\delta_k}\}$ with $\|y^{\delta_k} - y\| \le \delta_k$ and
 $0 < \delta_k \to 0$, there exists a subsequence along which $x_{n_{\delta_{k_l}}}^{\delta_{k_l}}
 \rightharpoonup x^*$ for some solution $x^* \in B_{2\rho}(x_0)$ of $F(x) = y$. -/
@@ -301,42 +301,44 @@ private lemma ahbSeq_xi_sub_mem_orthogonal_ker
       exact Submodule.add_mem K (Submodule.sub_mem K ihm (Submodule.smul_mem K _ hgrad))
         (Submodule.smul_mem K _ hmom)
 
-/-- **Theorem 3.1** (`\label{AHB:thm1}`, second part): when $\mathcal{R}(x) = \frac{1}{2}\|x\|^2$,
-$\xi_0 = x_0$, and $\mathrm{Ker}(L(x^\dagger)) \subseteq \mathrm{Ker}(L(x))$ for all
-$x \in B_{2\rho}(x_0)$, the entire sequence $x_{n_{\delta_k}}^{\delta_k}$ converges weakly to
-the unique $x_0$-minimum norm solution $x^\dagger$. -/
+/-- **Theorem 3.1** (Section 3, second part): when $\mathcal{R}(x) = \frac{1}{2}\|x\|^2$
+and $\mathrm{Ker}(L(x^\dagger)) \subseteq \mathrm{Ker}(L(x))$ for all $x \in B_{2\rho}(x_0)$, the
+entire sequence $x_{n_{\delta_k}}^{\delta_k}$ converges weakly to the unique $x_0$-minimum norm
+solution $x^\dagger$. -/
 theorem ahbSeq_weak_convergence_quadratic
     (hA : InverseProblemAssumptions (fun z : X ↦ (((1 / 2 : ℝ) * ‖z‖ ^ 2 : ℝ) : EReal))
-      (1 / 2) F D y x₀ x₀ ρ L η Lmax)
+      σ F D y x₀ ξ₀ ρ L η Lmax)
     {p : AHBParams} (hτ : 1 < p.τ) (hμ₀ : 0 < p.μ₀) (hμ₁ : 0 < p.μ₁)
-    (hc₀ : 0 < 1 - (1 + η) / p.τ - η - p.μ₀ / (4 * (1 / 2)))
+    (hc₀ : 0 < 1 - (1 + η) / p.τ - η - p.μ₀ / (4 * σ))
     (hker_sub : ∀ x ∈ Metric.closedBall x₀ (2 * ρ),
       LinearMap.ker (L (rMinimizer (fun z : X ↦ (((1 / 2 : ℝ) * ‖z‖ ^ 2 : ℝ) : EReal))
-        (1 / 2) F D y x₀ x₀ ρ L η Lmax) : X →ₗ[ℝ] Y) ≤
+        σ F D y x₀ ξ₀ ρ L η Lmax) : X →ₗ[ℝ] Y) ≤
         LinearMap.ker (L x : X →ₗ[ℝ] Y))
     {yδ : ℕ → Y} {δ : ℕ → ℝ}
     (hδ_pos : ∀ k, 0 < δ k) (hδ_lim : Tendsto δ atTop (𝓝 0))
     (hyδ : ∀ k, ‖yδ k - y‖ ≤ δ k) :
     let R := fun z : X ↦ (((1 / 2 : ℝ) * ‖z‖ ^ 2 : ℝ) : EReal)
-    let xDag := rMinimizer R (1 / 2) F D y x₀ x₀ ρ L η Lmax
+    let xDag := rMinimizer R σ F D y x₀ ξ₀ ρ L η Lmax
     Tendsto (fun k ↦ toWeakSpace ℝ X
-      ((ahbSeq p R (1 / 2) F L η Lmax (yδ k) (δ k) x₀
-        (discrepancyStop p R (1 / 2) F L η Lmax (yδ k) (δ k) x₀)).x))
+      ((ahbSeq p R σ F L η Lmax (yδ k) (δ k) ξ₀
+        (discrepancyStop p R σ F L η Lmax (yδ k) (δ k) ξ₀)).x))
       atTop (𝓝 (toWeakSpace ℝ X xDag)) := by
   intro R xDag
-  let xk : ℕ → X := fun k ↦ (ahbSeq p R (1 / 2) F L η Lmax (yδ k) (δ k) x₀
-    (discrepancyStop p R (1 / 2) F L η Lmax (yδ k) (δ k) x₀)).x
+  let xk : ℕ → X := fun k ↦ (ahbSeq p R σ F L η Lmax (yδ k) (δ k) ξ₀
+    (discrepancyStop p R σ F L η Lmax (yδ k) (δ k) ξ₀)).x
+  have hξ₀_eq : ξ₀ = x₀ :=
+    (conjGrad_half_norm_sq ξ₀).symm.trans hA.x₀_eq_conjGrad.symm
   set K := (LinearMap.ker (L xDag : X →ₗ[ℝ] Y))ᗮ
   have hxk_orth : ∀ k, xk k - x₀ ∈ K := by
     intro k
-    have hxi_eq : xk k = (ahbSeq p R (1 / 2) F L η Lmax (yδ k) (δ k) x₀
-        (discrepancyStop p R (1 / 2) F L η Lmax (yδ k) (δ k) x₀)).xi := by
+    have hxi_eq : xk k = (ahbSeq p R σ F L η Lmax (yδ k) (δ k) ξ₀
+        (discrepancyStop p R σ F L η Lmax (yδ k) (δ k) ξ₀)).xi := by
       dsimp only [xk]
       rw [ahbSeq_x_eq_conjGrad]
       exact conjGrad_half_norm_sq _
-    rw [hxi_eq]
+    rw [hxi_eq, ← hξ₀_eq]
     have hball := ahbSeq_mem_closedBall_two_rho hA hτ hμ₀ hμ₁ hc₀ (hδ_pos k).le (hyδ k)
-      (discrepancyStop p R (1 / 2) F L η Lmax (yδ k) (δ k) x₀)
+      (discrepancyStop p R σ F L η Lmax (yδ k) (δ k) ξ₀)
       (fun _ hn ↦ lt_discrepancyStop hn)
     exact ahbSeq_xi_sub_mem_orthogonal_ker p (yδ k) (δ k) hker_sub _
       (fun m hm ↦ hball m hm.le)
@@ -536,7 +538,7 @@ private lemma mu0_lt_four_sigma_sub
   rw [div_lt_iff₀ (by positivity)] at hdiv
   linarith
 
-/-- **Lemma 3.6** (`\label{AHB.lem6}`, stability per step `n`): when $\beta < \infty$ (`p.β ≠ ⊤`),
+/-- **Lemma 3.6** (Section 3, stability per step `n`): when $\beta < \infty$ (`p.β ≠ ⊤`),
 for any step `n` with $n \le n_{\delta_l}$ eventually as $l \to \infty$, we have
 $\xi_n^{\delta_l} \to \xi_n$ and $x_n^{\delta_l} \to x_n$. -/
 theorem ahbSeq_tendsto_ahb0Seq
@@ -810,7 +812,7 @@ theorem ahbSeq_tendsto_ahb0Seq
           exact ((continuous_conjGrad hR).tendsto _).comp hxi_succ
         exact ⟨hxi_succ, hx_succ, fun hstall_succ ↦ absurd hj_eq (hstall_succ j (by omega))⟩
 
-/-- **Lemma 3.6** (`\label{AHB.lem6}`, liminf formulation): for any finite integer
+/-- **Lemma 3.6** (Section 3, liminf formulation): for any finite integer
 $\hat{n} \le \liminf_{l \to \infty} n_{\delta_l}$ and every $0 \le n \le \hat{n}$,
 $\xi_n^{\delta_l} \to \xi_n$ and $x_n^{\delta_l} \to x_n$ as $l \to \infty$. -/
 theorem ahbSeq_tendsto_ahb0Seq_of_le_liminf
@@ -1103,7 +1105,7 @@ private lemma ahbSeq_strong_convergence_seq_of_lim
       (by simpa using tendsto_const_nhds.mul hbreg_lim) (fun _ ↦ sq_nonneg _) hdom
   simpa [Real.sqrt_sq (norm_nonneg _)] using hsq_lim.sqrt
 
-/-- **Theorem 3.7** (`\label{AHB.thm4}`, L1155–1166): when $0 \le \beta < 1$ and
+/-- **Theorem 3.7** (Section 3, L1155–1166): when $0 \le \beta < 1$ and
 $0 < \mu_0 < 4\sigma(1 - \eta - (1 + \eta)/\tau)$, there exists a solution
 $x^* \in B_{2\rho}(x_0) \cap \mathrm{dom}(\mathcal{R})$ of $F(x) = y$ such that
 $D_{\mathcal{R}}^{\xi_{n_\delta}^\delta}(x^*, x_{n_\delta}^\delta) \to 0$ and
@@ -1154,7 +1156,7 @@ theorem ahbSeq_strong_convergence
   obtain ⟨l, hl1, hl2⟩ := (hev1.and hev2).exists
   exact hbad l ⟨hl1, hl2⟩
 
-/-- Identification $x^* = x^\dagger$ in Theorem 3.7 (`\label{AHB.thm4}`, L1164–1166) when
+/-- Identification $x^* = x^\dagger$ in Theorem 3.7 (Section 3, L1164–1166) when
 $\mathrm{Ker}(L(x^\dagger)) \subseteq \mathrm{Ker}(L(x))$ for all $x \in B_{2\rho}(x_0)$. -/
 theorem ahbSeq_strong_convergence_rMinimizer
     (hA : InverseProblemAssumptions R σ F D y x₀ ξ₀ ρ L η Lmax)

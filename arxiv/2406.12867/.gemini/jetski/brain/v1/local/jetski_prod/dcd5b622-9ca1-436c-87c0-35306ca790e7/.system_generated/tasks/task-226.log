@@ -1,0 +1,55 @@
+✖ [7452/7464] Building Papers.arxiv_2406_12867.Part2_Rank3 (3.5s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2406_12867/Part2_Rank3.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2406_12867/Part2_Rank3.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2406_12867/Part2_Rank3.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2406_12867/Part2_Rank3.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2406_12867/Part2_Rank3.setup.json --json
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:1050:48: Invalid field `mutualBraiding_toUpperBraiding`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.mutualBraiding_toUpperBraiding`, so it is not possible to project the field `mutualBraiding_toUpperBraiding` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 3) ℚˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:1053:48: Invalid field `mutualBraiding_toUpperBraiding`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.mutualBraiding_toUpperBraiding`, so it is not possible to project the field `mutualBraiding_toUpperBraiding` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 3) ℚˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:1061:27: Invalid field `mutualBraiding_toUpperBraiding`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.mutualBraiding_toUpperBraiding`, so it is not possible to project the field `mutualBraiding_toUpperBraiding` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 3) ℚˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:1068:27: Invalid field `mutualBraiding_toUpperBraiding`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.mutualBraiding_toUpperBraiding`, so it is not possible to project the field `mutualBraiding_toUpperBraiding` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 3) ℚˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:1070:27: Invalid field `mutualBraiding_toUpperBraiding`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.mutualBraiding_toUpperBraiding`, so it is not possible to project the field `mutualBraiding_toUpperBraiding` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 3) ℚˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:1072:27: Invalid field `mutualBraiding_toUpperBraiding`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.mutualBraiding_toUpperBraiding`, so it is not possible to project the field `mutualBraiding_toUpperBraiding` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 3) ℚˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:1264:48: Invalid field `mutualBraiding_toUpperBraiding`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.mutualBraiding_toUpperBraiding`, so it is not possible to project the field `mutualBraiding_toUpperBraiding` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 3) ℚˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:1267:50: Invalid field `mutualBraiding_toUpperBraiding`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.mutualBraiding_toUpperBraiding`, so it is not possible to project the field `mutualBraiding_toUpperBraiding` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 3) ℚˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:1275:27: Invalid field `mutualBraiding_toUpperBraiding`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.mutualBraiding_toUpperBraiding`, so it is not possible to project the field `mutualBraiding_toUpperBraiding` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 3) ℚˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:1282:27: Invalid field `mutualBraiding_toUpperBraiding`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.mutualBraiding_toUpperBraiding`, so it is not possible to project the field `mutualBraiding_toUpperBraiding` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 3) ℚˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:1284:27: Invalid field `mutualBraiding_toUpperBraiding`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.mutualBraiding_toUpperBraiding`, so it is not possible to project the field `mutualBraiding_toUpperBraiding` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 3) ℚˣ
+error: Papers/arxiv_2406_12867/Part2_Rank3.lean:1286:27: Invalid field `mutualBraiding_toUpperBraiding`: The environment does not contain `NicholsAlgebra.GeneralizedDynkinDiagram.mutualBraiding_toUpperBraiding`, so it is not possible to project the field `mutualBraiding_toUpperBraiding` from an expression
+  D
+of type
+  GeneralizedDynkinDiagram (Fin 3) ℚˣ
+✔ [7454/7464] Built Papers.arxiv_2406_12867.Part3_Rank2SporadicAndClassical (5.1s)
+✔ [7460/7464] Built Papers.arxiv_2406_12867.Part3_Rank2AndAppendix (7.6s)
+Some required targets logged failures:
+- Papers.arxiv_2406_12867.Part2_Rank3
+error: build failed

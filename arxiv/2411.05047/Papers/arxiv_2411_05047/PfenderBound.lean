@@ -53,12 +53,12 @@ This module formalizes the two nonlinear metric-code upper bounds of K. Mahesh K
 ## Source correspondence
 
 Read against `CODES.tex` (`arXiv:2411.05047v1`), Section 2:
-* Theorem `\label{FDGSP}` (lines 278–309): `IsMetricCode.pfender_quad_bound`,
+* Theorem 2.8 (lines 278–309): `IsMetricCode.pfender_quad_bound`,
   `IsMetricCode.pfender_bound`, `IsMetricCode.pfender_bound_inv`,
   `IsMetricCode.pfender_quad_bound_real`, `IsMetricCode.pfender_bound_real`,
   `IsMetricCode.pfender_bound_inv_real`, `metricCodeMax_le_pfender_floor`,
   `nonlinearKissingNumber_le_pfender_floor`, and `not_pfender_bound_zero`.
-* Final unlabelled discrete-image theorem (lines 311–329): `metricCodePairings`,
+* Theorem 2.9 (discrete-image theorem, lines 311–329): `metricCodePairings`,
   `metricCodeOffDiagPairings`, `IsMetricCode.pfender_quad_bound_discrete`,
   `IsMetricCode.pfender_bound_discrete`, `IsMetricCode.pfender_bound_inv_discrete`,
   `IsMetricCode.pfender_quad_bound_discrete_real`, `IsMetricCode.pfender_bound_discrete_real`,
@@ -66,10 +66,14 @@ Read against `CODES.tex` (`arXiv:2411.05047v1`), Section 2:
 
 ## Formalization Notes
 
-None for the metric-code upper-bound theorems of Section 2.
+Because Lean's `ℕ` includes `0` whereas `1 ≤ j ≤ n` in `CODES.tex` indexes nonempty tuples, the
+unnormalized quotient bounds `(n : ℝ) ≤ (φ 1 + c) / c` carry `(hn : 1 ≤ n)` (certified necessary at
+`n = 0` by `not_pfender_bound_zero`, and needed in the discrete-image domain so that
+`1 ∈ metricCodePairings f τ`). The quadratic inequalities and the `ℝ → ℝ` / `[-1, 1] → ℝ` normalized
+reciprocal bounds `(n : ℝ) ≤ 1 / c` hold for all `n : ℕ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_05047
 
@@ -232,6 +236,7 @@ section DiscretePfenderBound
 
 /-- The finite pairing image `{f j (τ k) : j, k ∈ Fin n} ⊆ ℝ` of a pair `(f, τ)` in a pointed
 metric space `(M, m₀)`. -/
+@[expose]
 def metricCodePairings {M : Type*} [MetricSpace M] {m₀ : M} {n : ℕ}
     (f : Fin n → PointedLipschitzFun M m₀) (τ : Fin n → M) : Set ℝ :=
   {r : ℝ | ∃ j k : Fin n, f j (τ k) = r}
@@ -270,6 +275,7 @@ theorem IsMetricCode.pairings_subset_Icc {M : Type*} [MetricSpace M] {m₀ : M} 
   exact hcode.apply_mem_Icc j k
 
 /-- The off-diagonal pairing image `{f j (τ k) : j, k ∈ Fin n, j ≠ k} ⊆ ℝ` of `(f, τ)`. -/
+@[expose]
 def metricCodeOffDiagPairings {M : Type*} [MetricSpace M] {m₀ : M} {n : ℕ}
     (f : Fin n → PointedLipschitzFun M m₀) (τ : Fin n → M) : Set ℝ :=
   {r : ℝ | ∃ j k : Fin n, j ≠ k ∧ f j (τ k) = r}

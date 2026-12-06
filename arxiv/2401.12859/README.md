@@ -14,7 +14,7 @@ Formalization in Lean 4 of Etan Basser, Nicholas Ovenhouse, and Anuj Sakarda, *"
 
 ## Scope & Architecture
 
-All declarations are isolated in `namespace Papers.arxiv_2401_12859` and exported by `Papers/arxiv_2401_12859.lean`:
+All declarations are isolated in `namespace Papers.arxiv_2401_12859` across the six modules under `Papers/arxiv_2401_12859/`:
 
 - **`Papers/arxiv_2401_12859/Matrices.lean`**: multichoose identities (Hockey Stick, Pascal differences, negative-argument binomial formula, absorption identities), the $(m+1) \times (m+1)$ matrices $R_m, R_m^{-1}, L_m, W_m, \Lambda_m(a)$ ($a \in \mathbb{Z}$), finite products `prodLambdaMatrix` / `cfMatrixList`, normalized first columns `cfVecList` / `rList`, trailing-collapse invariance `[c, 1] ↔ [c + 1]`, and exponential convergence (`tendsto_rList_of_pos_digits`) of rational convergent ratios for any infinite stream of positive partial quotients (Theorem 1).
 - **`Papers/arxiv_2401_12859/Defs.lean`**: global definition of the higher continued fraction maps `higherCF` ($r_{i,m} : \mathbb{R} \to \mathbb{R}$) and vectors `higherCFVec` ($\mathrm{CF}_m(x)$) on all of $\mathbb{R}$ (Definitions 1–2), evaluation on finite and infinite regular continued fractions, recursive $\Lambda_m(\lfloor x \rfloor)$-multiplication (`higherCFVec_rec`, `higherCF_rec`), integer-shift recurrences (`higherCF_add_one`, `higherCF_sub_one`), concrete Examples 1–6 and Remark 1 from Sections 1 and 4, and equivalence of the matrix extension and iterated backward-difference extension for $x < 1$ (Proposition 1).
@@ -37,7 +37,7 @@ All declarations are isolated in `namespace Papers.arxiv_2401_12859` and exporte
 | Section 1, Bijection on $[0, \infty)$ | `higherCF_bijOn_Ici_zero` |
 | Section 2, Lemma 1 | `multichoose_cross_le`, `multichoose_cross_lt` |
 | Section 2, Lemma 2 | `lambdaMatrix_mulVec_ratio_le`, `lambdaMatrix_mulVec_ratio_lt` |
-| Section 2, Corollary 1 | `prodLambdaMatrix_mulVec_ratio` |
+| Section 2, Corollary 1 | `prodLambdaMatrix_mulVec_ratio`, `prodLambdaMatrix_mulVec_ratio_of_m_one`, `prodLambdaMatrix_nil_strict_counterexample` |
 | Section 2, Lemma 3 | `higherCF_ratio_eq_of_nat`, `higherCF_ratio_lt_of_not_int`, `higherCF_ratio_bounds` |
 | Section 2, Corollary 2 | `higherCF_div_bounds`, `higherCF_bounds` |
 | Section 2, Corollary 3 | `higherCF_ratio_lt_of_floor_lt` |
@@ -58,6 +58,6 @@ All declarations are isolated in `namespace Papers.arxiv_2401_12859` and exporte
 
 ## Formalization Notes
 
-- **Corollary 1 strict-inequality guard (`prodLambdaMatrix_mulVec_ratio`)**: In the strict branch of Corollary 1, the formalization adds the hypothesis `l ≠ []` (i.e., $n \ge 1$). For $n = 0$ (the empty product $M = I$), assuming only $x_1 / x_2 > y_1 / y_2$ together with weak inequalities $x_i / x_{i+1} \ge y_i / y_{i+1}$ for $1 \le i \le m$ does not imply strictness for all $1 \le i \le m$ when $m \ge 2$. Requiring $n \ge 1$ ensures that Lemma 2 is applied at least once, yielding strictness for all $1 \le i \le m$ without affecting any downstream application in the paper.
+- **Corollary 1 strict-inequality guard (`prodLambdaMatrix_mulVec_ratio`)**: In the strict branch of Corollary 1, the formalization requires `l ≠ []` ($n \ge 1$) when $m \ge 2$ (and covers $m = 1$ unconditionally in `prodLambdaMatrix_mulVec_ratio_of_m_one`). For $n = 0$ (the empty product $M = I$) and any $m \ge 2$, assuming only $x_1 / x_2 > y_1 / y_2$ together with weak inequalities $x_i / x_{i+1} \ge y_i / y_{i+1}$ for $1 \le i \le m$ does not imply strictness for all $1 \le i \le m$, as formally verified in `prodLambdaMatrix_nil_strict_counterexample`. Requiring $n \ge 1$ ensures that Lemma 2 is applied at least once, yielding strictness for all $1 \le i \le m$ without affecting any downstream application in the paper.
 - **Compiled numbering**: In the compiled paper, the convergence theorem cited from [MOSZ23] in Section 1 is numbered Theorem 1, so the main theorems of Sections 2–5 are Theorems 2, 3, 4, and 5, and the generating-function proposition in Section 5 is Proposition 3.
 - **Additional proof details**: The formalization provides a self-contained proof of Theorem 1 (`tendsto_rList_of_pos_digits`), explicitly treats the integer-tail subcase $x' \in \mathbb{Z}_{\ge 2}$ in Lemma 3 (`higherCF_ratio_bounds`), and proves continuity at $a = 1$ in Lemma 6 (`continuousAt_higherCF_nat`, `continuousAt_higherCF_int`) via continuity at integers $\ge 2$ and the backward-shift identity (Proposition 1).

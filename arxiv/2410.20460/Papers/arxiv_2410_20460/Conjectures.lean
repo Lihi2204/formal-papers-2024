@@ -10,10 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Combinatorics.Plactic.Greene
+import PaperLib.Combinatorics.Plactic.Greene
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Field.Rat
-public import Mathlib.Data.Finset.Max
+import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Nat.Choose.Basic
 public import Papers.arxiv_2410_20460.Necessary
 
@@ -22,10 +22,10 @@ public import Papers.arxiv_2410_20460.Necessary
 
 This module formalizes Section 6 of B. E. Sagan and A. N. Wilson,
 *"Centralizers in the plactic monoid"*, `arXiv:2410.20460` (`arXiv:2410.20460v1`), including the
-proven row-count bound, the implication from the conjectured row-maximum bound to Lemma
-`\label{max<=m}`, the implication from positive log-concavity to unimodality, Lemma `\label{shape}`
-on shape preservation under $m$-evacuation, the well-definedness (shape and semistandardness
-preservation) of split $m$-evacuation, and the formal `Prop` statements of the open conjectures.
+proven row-count bound, the implication from the conjectured row-maximum bound to Lemma 2.3, the
+implication from positive log-concavity to unimodality, Lemma 6.4 on shape preservation under
+$m$-evacuation, the well-definedness (shape and semistandardness preservation) of split
+$m$-evacuation, and the formal `Prop` statements of the open conjectures.
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ preservation) of split $m$-evacuation, and the formal `Prop` statements of the o
   `conjecturePowerEqualityStability_imp_inclusionStability`.
 - **Unimodality, log-concavity, and binomial expansion of $c_{n,m}(1)$**: `IsUnimodal`,
   `IsLogConcave`, `logConcave_isUnimodal`, `ConjectureCentralizerOneBinomial`,
-  `isUnimodal_of_conjectureCentralizerOneBinomial`.
+  `isUnimodal_of_conjectureCentralizerOneBinomial`, `centralizerCount_one_eq_one_forces_a_zero`.
 - **$m$-Reverse complement and $m$-evacuation**: `reverseComplementLetter`,
   `reverseComplementWord`, `reverseComplementWord_involutive`, `evacuationTableau`,
   `isTableauRows_evacuationTableau`, `map_length_evacuationTableau_eq`,
@@ -67,22 +67,29 @@ preservation) of split $m$-evacuation, and the formal `Prop` statements of the o
 
 Source file: `main.tex` (`arXiv:2410.20460v1`, lines 1225--1347)
 
-- Conjecture `\label{maxRi}` (lines 1236--1246): `ConjectureMaxRowBound`,
+- Conjecture 6.1 (lines 1236--1246): `ConjectureMaxRowBound`,
   `length_insertionTableau_ge_of_sublist_descSeq`,
   `le_of_mem_row_of_sublist_descSeq_of_conjectureMaxRowBound`.
-- Conjecture `\label{stability_conj}` (lines 1250--1262): `ConjecturePowerInclusionStability`,
+- Conjecture 6.2 (lines 1250--1262): `ConjecturePowerInclusionStability`,
   `ConjecturePowerEqualityStability`, `conjecturePowerEqualityStability_imp_inclusionStability`.
-- Unimodality and log-concavity conjecture (lines 1266--1289): `IsUnimodal`, `IsLogConcave`,
+- Conjecture 6.3 (lines 1266--1289): `IsUnimodal`, `IsLogConcave`,
   `logConcave_isUnimodal`, `ConjectureCentralizerOneBinomial`,
-  `isUnimodal_of_conjectureCentralizerOneBinomial`.
-- Lemma `\label{shape}` (lines 1293--1321): `reverseComplementLetter`, `reverseComplementWord`,
+  `isUnimodal_of_conjectureCentralizerOneBinomial`, `centralizerCount_one_eq_one_forces_a_zero`.
+- Lemma 6.4 (lines 1293--1321): `reverseComplementLetter`, `reverseComplementWord`,
   `evacuationTableau`, `map_length_evacuationTableau_eq`, `evacuationTableau_involutive`.
-- Conjecture `\label{RC_conj}` (lines 1323--1336): `splitReverseComplementWord`,
+- Conjecture 6.5 (lines 1323--1336): `splitReverseComplementWord`,
   `splitEvacuationTableau`, `map_length_splitEvacuationTableau_eq`,
   `isTableauRows_splitEvacuationTableau`, `ConjectureReverseComplementCentralizer`.
+
+## Formalization Notes
+
+`ConjectureCentralizerOneBinomial` makes explicit the implicit `2 ≤ n` hypothesis (since `n = 1`
+forces `a 0 = 1 ≠ 0`, proved in `centralizerCount_one_eq_one_forces_a_zero`) and types the
+binomial-expansion coefficients over `ℚ` (equivalent to `ℝ` since the values and conjectured
+coefficients are rational/integer). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_20460
 
@@ -92,10 +99,10 @@ open TauCeti Plactic
 
 section MaxRowConjecture
 
-/-- **Conjecture**: if every entry of `u` is at most `m` and `w ∈ centralizer u`,
+/-- **Conjecture 6.1**: if every entry of `u` is at most `m` and `w ∈ centralizer u`,
 then every entry in the first `(insertionTableau u).length` rows of `insertionTableau w` is at
 most `m`. -/
-def ConjectureMaxRowBound : Prop :=
+@[expose] def ConjectureMaxRowBound : Prop :=
   ∀ (u w : List ℕ+) (m : ℕ+), (∀ x ∈ u, x ≤ m) → w ∈ centralizer u →
     ∀ i < (insertionTableau u).length, ∀ x ∈ (insertionTableau w).getD i [], x ≤ m
 
@@ -106,7 +113,7 @@ theorem conjectureMaxRowBound_def :
         ∀ i < (insertionTableau u).length, ∀ x ∈ (insertionTableau w).getD i [], x ≤ m :=
   Iff.rfl
 
-@[simp, grind =]
+/-- Equivalence unfolding `ConjectureMaxRowBound`. -/
 theorem conjectureMaxRowBound_iff :
     ConjectureMaxRowBound ↔
       ∀ (u w : List ℕ+) (m : ℕ+), (∀ x ∈ u, x ≤ m) → w ∈ centralizer u →
@@ -216,11 +223,11 @@ end MaxRowConjecture
 section PowerStabilityConjecture
 
 /-- The `k`-fold concatenation power `u ^ k` of a word `u : List ℕ+`. -/
-def repWord (u : List ℕ+) (k : ℕ) : List ℕ+ := (List.replicate k u).flatten
+@[expose] def repWord (u : List ℕ+) (k : ℕ) : List ℕ+ := (List.replicate k u).flatten
 
-/-- **Conjecture(a)**: for every word `u : List ℕ+`, there exists
+/-- **Conjecture 6.2(a)**: for every word `u : List ℕ+`, there exists
 `K ≥ 1` such that `centralizer (u ^ k) ⊆ centralizer (u ^ (k + 1))` for all `k ≥ K`. -/
-def ConjecturePowerInclusionStability : Prop :=
+@[expose] def ConjecturePowerInclusionStability : Prop :=
   ∀ u : List ℕ+, ∃ K ≥ 1, ∀ k ≥ K, centralizer (repWord u k) ⊆ centralizer (repWord u (k + 1))
 
 /-- Unfolds `ConjecturePowerInclusionStability`. -/
@@ -230,16 +237,16 @@ theorem conjecturePowerInclusionStability_def :
         ∀ k ≥ K, centralizer (repWord u k) ⊆ centralizer (repWord u (k + 1)) :=
   Iff.rfl
 
-@[simp, grind =]
+/-- Equivalence unfolding `ConjecturePowerInclusionStability`. -/
 theorem conjecturePowerInclusionStability_iff :
     ConjecturePowerInclusionStability ↔
       ∀ u : List ℕ+, ∃ K ≥ 1,
         ∀ k ≥ K, centralizer (repWord u k) ⊆ centralizer (repWord u (k + 1)) :=
   Iff.rfl
 
-/-- **Conjecture(b)**: for every word `u : List ℕ+`, there exists
+/-- **Conjecture 6.2(b)**: for every word `u : List ℕ+`, there exists
 `L ≥ 1` such that `centralizer (u ^ k) = centralizer (u ^ (k + 1))` for all `k ≥ L`. -/
-def ConjecturePowerEqualityStability : Prop :=
+@[expose] def ConjecturePowerEqualityStability : Prop :=
   ∀ u : List ℕ+, ∃ L ≥ 1, ∀ k ≥ L, centralizer (repWord u k) = centralizer (repWord u (k + 1))
 
 /-- Unfolds `ConjecturePowerEqualityStability`. -/
@@ -249,15 +256,15 @@ theorem conjecturePowerEqualityStability_def :
         ∀ k ≥ L, centralizer (repWord u k) = centralizer (repWord u (k + 1)) :=
   Iff.rfl
 
-@[simp, grind =]
+/-- Equivalence unfolding `ConjecturePowerEqualityStability`. -/
 theorem conjecturePowerEqualityStability_iff :
     ConjecturePowerEqualityStability ↔
       ∀ u : List ℕ+, ∃ L ≥ 1,
         ∀ k ≥ L, centralizer (repWord u k) = centralizer (repWord u (k + 1)) :=
   Iff.rfl
 
-/-- Eventual equality of power centralizers (`\label{stability_conj}`(b)) immediately implies
-eventual inclusion (`\label{stability_conj}`(a)). -/
+/-- Eventual equality of power centralizers (Conjecture 6.2(b)) immediately implies
+eventual inclusion (Conjecture 6.2(a)). -/
 theorem conjecturePowerEqualityStability_imp_inclusionStability
     (h : ConjecturePowerEqualityStability) : ConjecturePowerInclusionStability := fun u ↦ by
   obtain ⟨L, hL, hLeq⟩ := h u
@@ -271,7 +278,7 @@ section UnimodalLogConcaveConjecture
 
 /-- A finite sequence `a 0, a 1, …, a n` of rational numbers is **unimodal** if there exists a peak
 index `k ≤ n` such that `a` is weakly increasing up to `k` and weakly decreasing from `k` to `n`. -/
-def IsUnimodal (a : ℕ → ℚ) (n : ℕ) : Prop :=
+@[expose] def IsUnimodal (a : ℕ → ℚ) (n : ℕ) : Prop :=
   ∃ k ≤ n, (∀ i < k, a i ≤ a (i + 1)) ∧ (∀ i, k ≤ i → i < n → a (i + 1) ≤ a i)
 
 /-- Unfolds `IsUnimodal`. -/
@@ -280,7 +287,7 @@ theorem isUnimodal_def (a : ℕ → ℚ) (n : ℕ) :
       ∃ k ≤ n, (∀ i < k, a i ≤ a (i + 1)) ∧ (∀ i, k ≤ i → i < n → a (i + 1) ≤ a i) :=
   Iff.rfl
 
-@[simp, grind =]
+/-- Equivalence unfolding `IsUnimodal`. -/
 theorem isUnimodal_iff (a : ℕ → ℚ) (n : ℕ) :
     IsUnimodal a n ↔
       ∃ k ≤ n, (∀ i < k, a i ≤ a (i + 1)) ∧ (∀ i, k ≤ i → i < n → a (i + 1) ≤ a i) :=
@@ -288,7 +295,7 @@ theorem isUnimodal_iff (a : ℕ → ℚ) (n : ℕ) :
 
 /-- A finite sequence `a 0, a 1, …, a n` of rational numbers is **log-concave** if
 `a (i - 1) * a (i + 1) ≤ a i ^ 2` for all `0 < i < n`. -/
-def IsLogConcave (a : ℕ → ℚ) (n : ℕ) : Prop :=
+@[expose] def IsLogConcave (a : ℕ → ℚ) (n : ℕ) : Prop :=
   ∀ i, 0 < i → i < n → a (i - 1) * a (i + 1) ≤ a i ^ 2
 
 /-- Unfolds `IsLogConcave`. -/
@@ -296,7 +303,7 @@ theorem isLogConcave_def (a : ℕ → ℚ) (n : ℕ) :
     IsLogConcave a n ↔ ∀ i, 0 < i → i < n → a (i - 1) * a (i + 1) ≤ a i ^ 2 :=
   Iff.rfl
 
-@[simp, grind =]
+/-- Equivalence unfolding `IsLogConcave`. -/
 theorem isLogConcave_iff (a : ℕ → ℚ) (n : ℕ) :
     IsLogConcave a n ↔ ∀ i, 0 < i → i < n → a (i - 1) * a (i + 1) ≤ a i ^ 2 :=
   Iff.rfl
@@ -337,12 +344,12 @@ theorem logConcave_isUnimodal {a : ℕ → ℚ} {n : ℕ} (hpos : ∀ i ≤ n, 0
       (mul_le_mul_of_nonneg_right hprev hpos2).trans (by simpa [sq] using hlc_step)
     exact le_of_mul_le_mul_left hmul hpos1
 
-/-- **Binomial expansion conjecture for $c_{n,m}(1)$** (Section 6, lines 1277--1289): for fixed
-`n ≥ 2` and coefficients `a : ℕ → ℚ` representing `c_{n,m}(1) = ∑_{k < n} a k * Nat.choose m k`
-for all `m ≥ n`, (a) `a 0 = 0` and `a 1 = 1`, (b) `a k ∈ ℕ+` for `1 ≤ k < n`, (c) the sequence
-`a 1, …, a (n - 1)` is log-concave and unimodal, and (d) `a k ≤ a ((n + 1) / 2)` for `1 ≤ k < n`
-(where `(n + 1) / 2 = ⌈n / 2⌉`). -/
-def ConjectureCentralizerOneBinomial (n : ℕ) (_hn : 2 ≤ n) (a : ℕ → ℚ) : Prop :=
+/-- **Binomial expansion conjecture for $c_{n,m}(1)$** (Conjecture 6.3, lines 1277--1289): for
+fixed `n ≥ 2` and coefficients `a : ℕ → ℚ` representing
+`c_{n,m}(1) = ∑_{k < n} a k * Nat.choose m k` for all `m ≥ n`, (a) `a 0 = 0` and `a 1 = 1`,
+(b) `a k ∈ ℕ+` for `1 ≤ k < n`, (c) the sequence `a 1, …, a (n - 1)` is log-concave and
+unimodal, and (d) `a k ≤ a ((n + 1) / 2)` for `1 ≤ k < n` (where `(n + 1) / 2 = ⌈n / 2⌉`). -/
+@[expose] def ConjectureCentralizerOneBinomial (n : ℕ) (_hn : 2 ≤ n) (a : ℕ → ℚ) : Prop :=
   (∀ m ≥ n, (centralizerCount n m [(1 : ℕ+)] : ℚ) =
     ∑ k ∈ Finset.range n, a k * (Nat.choose m k : ℚ)) ∧
   (a 0 = 0 ∧ a 1 = 1) ∧
@@ -361,7 +368,7 @@ theorem conjectureCentralizerOneBinomial_def (n : ℕ) (hn : 2 ≤ n) (a : ℕ �
       (∀ k, 1 ≤ k → k < n → a k ≤ a ((n + 1) / 2)) :=
   Iff.rfl
 
-@[simp, grind =]
+/-- Equivalence unfolding `ConjectureCentralizerOneBinomial`. -/
 theorem conjectureCentralizerOneBinomial_iff (n : ℕ) (hn : 2 ≤ n) (a : ℕ → ℚ) :
     ConjectureCentralizerOneBinomial n hn a ↔
       (∀ m ≥ n, (centralizerCount n m [(1 : ℕ+)] : ℚ) =
@@ -383,6 +390,17 @@ theorem isUnimodal_of_conjectureCentralizerOneBinomial {n : ℕ} {hn : 2 ≤ n} 
       rw [hp]; exact_mod_cast p.pos)
     h.2.2.2.1.1
 
+/-- **Boundary justification for `2 ≤ n` in Conjecture 6.3**: at `n = 1`, any binomial expansion
+`c_{1, m}(1) = ∑_{k < 1} a_k \binom{m}{k}` for `m ≥ 1` forces `a 0 = 1 ≠ 0` (since
+`centralizerCount 1 2 [1] = 1`), contradicting part `(a)`. -/
+theorem centralizerCount_one_eq_one_forces_a_zero (a : ℕ → ℚ)
+    (h : ∀ m ≥ 1, (centralizerCount 1 m [(1 : ℕ+)] : ℚ) =
+      ∑ k ∈ Finset.range 1, a k * (Nat.choose m k : ℚ)) :
+    a 0 = 1 := by
+  have h2 := h 2 (by decide)
+  rw [centralizerCount_one_two_singleton_one] at h2
+  simpa using h2.symm
+
 end UnimodalLogConcaveConjecture
 
 /-! ### 4. $m$-Reverse Complement, $m$-Evacuation, and Lemma -/
@@ -390,7 +408,7 @@ end UnimodalLogConcaveConjecture
 section EvacuationShape
 
 /-- The **$m$-complement** `m - x + 1` of a positive integer `x` (clamped at `1` if `x > m`). -/
-def reverseComplementLetter (m x : ℕ+) : ℕ+ :=
+@[expose] def reverseComplementLetter (m x : ℕ+) : ℕ+ :=
   Nat.toPNat' ((m : ℕ) + 1 - (x : ℕ))
 
 /-- Unfolds `reverseComplementLetter`. -/
@@ -429,7 +447,7 @@ theorem strictAntiOn_reverseComplementLetter (m : ℕ+) :
 
 /-- The **$m$-reverse complement** $\mathrm{RC}_m(w)$ of a word `w : List ℕ+`, reversing `w` and
 applying `x ↦ m - x + 1` to each letter. -/
-def reverseComplementWord (m : ℕ+) (w : List ℕ+) : List ℕ+ :=
+@[expose] def reverseComplementWord (m : ℕ+) (w : List ℕ+) : List ℕ+ :=
   w.reverse.map (reverseComplementLetter m)
 
 /-- Unfolds `reverseComplementWord`. -/
@@ -461,7 +479,7 @@ theorem reverseComplementWord_involutive {m : ℕ+} {w : List ℕ+} (hw : ∀ x 
 
 /-- The **$m$-evacuation** $\epsilon_m(T) = P(\mathrm{RC}_m(\mathrm{rw}(T)))$ of a semistandard
 Young tableau `T`. -/
-def evacuationTableau (m : ℕ+) (T : List (List ℕ+)) : List (List ℕ+) :=
+@[expose] def evacuationTableau (m : ℕ+) (T : List (List ℕ+)) : List (List ℕ+) :=
   insertionTableau (reverseComplementWord m (rowReadingWord T))
 
 /-- Unfolds `evacuationTableau`. -/
@@ -553,7 +571,7 @@ section SplitEvacuationAndConjecture
 
 /-- Replaces the entries of `w` that are `≤ m` in order by the elements of `ys`, leaving entries
 `> m` fixed in place. -/
-def spliceByLe (m : ℕ+) : List ℕ+ → List ℕ+ → List ℕ+
+@[expose] def spliceByLe (m : ℕ+) : List ℕ+ → List ℕ+ → List ℕ+
   | [], _ => []
   | x :: xs, ys =>
     if x ≤ m then
@@ -613,7 +631,7 @@ private theorem spliceByLe_spliceByLe (m : ℕ+) :
 /-- The **extended $m$-reverse complement** $\mathrm{RC}_m(w)$ on arbitrary words `w : List ℕ+`,
 replacing the subword of letters `≤ m` by its $m$-reverse complement while leaving letters `> m`
 fixed in their positions. -/
-def splitReverseComplementWord (m : ℕ+) (w : List ℕ+) : List ℕ+ :=
+@[expose] def splitReverseComplementWord (m : ℕ+) (w : List ℕ+) : List ℕ+ :=
   spliceByLe m w (reverseComplementWord m (w.filter (· ≤ m)))
 
 /-- Unfolds `splitReverseComplementWord`. -/
@@ -656,7 +674,7 @@ theorem splitReverseComplementWord_involutive (m : ℕ+) (w : List ℕ+) :
 
 /-- Replaces the prefix of entries `≤ m` in each row of `T` by the corresponding row of `E`,
 retaining the suffix of entries `> m`. -/
-def zipRowsAppend (m : ℕ+) : List (List ℕ+) → List (List ℕ+) → List (List ℕ+)
+@[expose] def zipRowsAppend (m : ℕ+) : List (List ℕ+) → List (List ℕ+) → List (List ℕ+)
   | [], _ => []
   | row :: rows, [] =>
     row.filter (fun x ↦ ¬ x ≤ m) :: zipRowsAppend m rows []
@@ -672,7 +690,7 @@ private theorem length_zipRowsAppend (m : ℕ+) :
 /-- The **split $m$-evacuation** $\tau_m(T)$ of a semistandard tableau `T`: replaces the subarray
 `T_{\le m}` of entries at most `m` with `evacuationTableau m T_{\le m}` and keeps all entries
 `> m` unchanged. -/
-def splitEvacuationTableau (m : ℕ+) (T : List (List ℕ+)) : List (List ℕ+) :=
+@[expose] def splitEvacuationTableau (m : ℕ+) (T : List (List ℕ+)) : List (List ℕ+) :=
   let Tle := (T.map (List.filter (· ≤ m))).filter (· ≠ [])
   zipRowsAppend m T (evacuationTableau m Tle)
 
@@ -1014,10 +1032,10 @@ theorem isTableauRows_splitEvacuationTableau {m : ℕ+} {T : List (List ℕ+)} (
           (by rw [List.getD_eq_getElem _ _ hi1T]; exact hjT1)
         simpa only [List.getD_eq_getElem _ _ hi0T, List.getD_eq_getElem _ _ hi1T] using hab
 
-/-- **Conjecture**: if every entry of `u` is at most `m`, then the set of
+/-- **Conjecture 6.5**: if every entry of `u` is at most `m`, then the set of
 insertion tableaux of words centralizing `splitReverseComplementWord m u` equals the image under
 `splitEvacuationTableau m` of the set of insertion tableaux of words centralizing `u`. -/
-def ConjectureReverseComplementCentralizer : Prop :=
+@[expose] def ConjectureReverseComplementCentralizer : Prop :=
   ∀ (u : List ℕ+) (m : ℕ+), (∀ x ∈ u, x ≤ m) →
     insertionTableau '' centralizer (splitReverseComplementWord m u) =
       splitEvacuationTableau m '' (insertionTableau '' centralizer u)
@@ -1030,7 +1048,7 @@ theorem conjectureReverseComplementCentralizer_def :
           splitEvacuationTableau m '' (insertionTableau '' centralizer u) :=
   Iff.rfl
 
-@[simp, grind =]
+/-- Equivalence unfolding `ConjectureReverseComplementCentralizer`. -/
 theorem conjectureReverseComplementCentralizer_iff :
     ConjectureReverseComplementCentralizer ↔
       ∀ (u : List ℕ+) (m : ℕ+), (∀ x ∈ u, x ≤ m) →

@@ -65,7 +65,7 @@ branch-and-cut exactness) of `IOG.tex`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_02959
 
@@ -77,13 +77,13 @@ variable {V : Type*}
 
 /-- Logical valid inequality `(Logical)` for `(SEP)`: every non-diagonal edge incident to vertex
 `j` satisfies `x e ≤ y j`. -/
-def LogicalValid (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
+@[expose] def LogicalValid (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
   ∀ j : V, ∀ e : Sym2 V, ¬ e.IsDiag → j ∈ e → x e ≤ y j
 
 lemma logicalValid_def (x : Sym2 V → ℝ) (y : V → ℝ) :
     LogicalValid x y = (∀ j : V, ∀ e : Sym2 V, ¬ e.IsDiag → j ∈ e → x e ≤ y j) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma logicalValid_iff (x : Sym2 V → ℝ) (y : V → ℝ) :
     LogicalValid x y ↔ ∀ j : V, ∀ e : Sym2 V, ¬ e.IsDiag → j ∈ e → x e ≤ y j := Iff.rfl
 
@@ -141,7 +141,7 @@ theorem logicalValid_of_satisfiesSEC1_of_isBinaryVec [Fintype V]
 
 /-- Enumerated finite set of violated `(Logical)` node-edge pairs `(j, e)` with `e` non-diagonal,
 `j ∈ e`, and `y j < x e`. -/
-noncomputable def logicalViolations [Fintype V] (x : Sym2 V → ℝ) (y : V → ℝ) :
+@[expose] noncomputable def logicalViolations [Fintype V] (x : Sym2 V → ℝ) (y : V → ℝ) :
     Finset (V × Sym2 V) := by
   classical
   exact (Finset.univ ×ˢ (⊤ : SimpleGraph V).edgeFinset).filter
@@ -154,7 +154,7 @@ lemma logicalViolations_def [Fintype V] (x : Sym2 V → ℝ) (y : V → ℝ) :
         fun p ↦ p.1 ∈ p.2 ∧ y p.1 < x p.2 := rfl
 
 /-- Membership characterization for `logicalViolations`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_logicalViolations_iff [Fintype V] (x : Sym2 V → ℝ) (y : V → ℝ) (p : V × Sym2 V) :
     p ∈ logicalViolations x y ↔ ¬ p.2.IsDiag ∧ p.1 ∈ p.2 ∧ y p.1 < x p.2 := by
   classical
@@ -230,7 +230,7 @@ variable {V : Type*}
 
 /-- Cycle cover valid inequality `(CC)` associated with a simple cycle `τ`:
 `∑ e ∈ τ.edges, x e ≤ ∑ j ∈ tourVertSet τ, y j - 1`. -/
-def CycleCoverValid (τ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V))
+@[expose] def CycleCoverValid (τ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V))
     (x : Sym2 V → ℝ) (y : V → ℝ) : Prop :=
   ∑ e ∈ τ.edges, x e ≤ ∑ j ∈ tourVertSet τ, y j - 1
 
@@ -446,15 +446,16 @@ variable {V : Type*}
 
 /-- Support simple graph of an edge-weight vector `x`, retaining non-diagonal pairs with `0 < x e`.
 -/
-def supportGraph (x : Sym2 V → ℝ) : SimpleGraph V :=
+@[expose] def supportGraph (x : Sym2 V → ℝ) : SimpleGraph V :=
   TauCeti.capacitySupport x
 
 lemma supportGraph_def (x : Sym2 V → ℝ) : supportGraph x = TauCeti.capacitySupport x := rfl
 
-@[simp, grind =]
+open TauCeti (capacitySupport_adj) in
+@[grind =]
 lemma supportGraph_adj (x : Sym2 V → ℝ) (u v : V) :
     (supportGraph x).Adj u v ↔ u ≠ v ∧ 0 < x s(u, v) :=
-  TauCeti.capacitySupport_adj x u v
+  capacitySupport_adj x u v
 
 /-- Under `LogicalValid x y`, any edge in `supportGraph x` forces both endpoints to have strictly
 positive `y` value. -/
@@ -629,7 +630,7 @@ variable {V : Type*}
 /-- Canonical maximum-weight spanning tree `T` of the complete graph `⊤` on a nonempty finite
 vertex type `V` with respect to edge weights `xBar`, constructed via Kruskal's greedy algorithm
 along an `xBar`-nonincreasing edge ordering. -/
-noncomputable def maxWeightSpanningTree [Fintype V] [DecidableEq V]
+@[expose] noncomputable def maxWeightSpanningTree [Fintype V] [DecidableEq V]
     (xBar : Sym2 V → ℝ) : Finset (Sym2 V) :=
   (⊤ : SimpleGraph V).kruskalFinset
     (Classical.choose
@@ -662,7 +663,7 @@ theorem sum_le_sum_kruskal_of_antitone [Fintype V] [DecidableEq V] {xBar : Sym2 
 
 /-- Fundamental cycle `fundamentalCycle T hT huv heT` formed by adding a non-tree chord `s(u, v)`
 to the unique `u`–`v` path in the spanning tree `T`. -/
-noncomputable def fundamentalCycle (T : Finset (Sym2 V))
+@[expose] noncomputable def fundamentalCycle (T : Finset (Sym2 V))
     (hT : (⊤ : SimpleGraph V).IsSpanningTree T) {u v : V} (huv : u ≠ v)
     (heT : s(u, v) ∉ T) : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V) :=
   let H : SimpleGraph V := SimpleGraph.fromEdgeSet (T : Set (Sym2 V))
@@ -762,7 +763,7 @@ theorem fundamentalCycle_weight_le_of_mem [Fintype V] [Nonempty V] [DecidableEq 
 /-- Heuristic `(CC)` separation check for a candidate cycle `γ` at fractional point
 `(xBar, yBar)`: verifies depot membership, distance-budget violation, and `(CC)` cut violation.
 -/
-def ccSeparationCheck [Fintype V] (inst : OIGInstance V) (xBar : Sym2 V → ℝ)
+@[expose] def ccSeparationCheck [Fintype V] (inst : OIGInstance V) (xBar : Sym2 V → ℝ)
     (yBar : V → ℝ) (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) : Prop :=
   inst.depot ∈ tourVertSet γ ∧ inst.distBudget < inst.tourDist γ ∧
     ∑ j ∈ tourVertSet γ, yBar j - 1 < ∑ e ∈ γ.edges, xBar e
@@ -773,12 +774,13 @@ lemma ccSeparationCheck_def [Fintype V] (inst : OIGInstance V) (xBar : Sym2 V �
       (inst.depot ∈ tourVertSet γ ∧ inst.distBudget < inst.tourDist γ ∧
         ∑ j ∈ tourVertSet γ, yBar j - 1 < ∑ e ∈ γ.edges, xBar e) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma ccSeparationCheck_iff [Fintype V] (inst : OIGInstance V) (xBar : Sym2 V → ℝ)
     (yBar : V → ℝ) (γ : SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)) :
     ccSeparationCheck inst xBar yBar γ ↔
       inst.depot ∈ tourVertSet γ ∧ inst.distBudget < inst.tourDist γ ∧
-        ∑ j ∈ tourVertSet γ, yBar j - 1 < ∑ e ∈ γ.edges, xBar e := Iff.rfl
+        ∑ j ∈ tourVertSet γ, yBar j - 1 < ∑ e ∈ γ.edges, xBar e :=
+  Iff.of_eq (ccSeparationCheck_def inst xBar yBar γ)
 
 /-- Soundness of `ccSeparationCheck`: any cycle `γ` passing the check is violated at
 `(xBar, yBar)` and yields a valid `(CC)` inequality for every `FeasibleTour` and every
@@ -803,7 +805,7 @@ variable {V : Type*} [Fintype V]
 
 /-- LP relaxation feasibility of a B&C node subproblem $\overline{\mathrm{OIGS}}$ with active
 interdiction-cut tour subset `cutTours` and variable-branching fixings `fixedZero`/`fixedOne`. -/
-def BCRelaxFeasible (inst : OIGInstance V)
+@[expose] def BCRelaxFeasible (inst : OIGInstance V)
     (cutTours : Finset (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)))
     (fixedZero fixedOne : Finset V) (t : ℝ) (z : V → ℝ) : Prop :=
   Optimization.IsUnitIntervalVec z ∧
@@ -822,7 +824,7 @@ lemma bcRelaxFeasible_def (inst : OIGInstance V)
         (∀ v ∈ fixedOne, z v = 1) ∧
         ∀ γ ∈ cutTours, ∑ v : V, inst.prize v * (1 - z v) * tourVertInd γ v ≤ t) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma bcRelaxFeasible_iff (inst : OIGInstance V)
     (cutTours : Finset (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V)))
     (fixedZero fixedOne : Finset V) (t : ℝ) (z : V → ℝ) :
@@ -831,7 +833,8 @@ lemma bcRelaxFeasible_iff (inst : OIGInstance V)
         ∑ v : V, z v ≤ inst.leaderBudget ∧
         (∀ v ∈ fixedZero, z v = 0) ∧
         (∀ v ∈ fixedOne, z v = 1) ∧
-        ∀ γ ∈ cutTours, ∑ v : V, inst.prize v * (1 - z v) * tourVertInd γ v ≤ t := Iff.rfl
+        ∀ γ ∈ cutTours, ∑ v : V, inst.prize v * (1 - z v) * tourVertInd γ v ≤ t :=
+  Iff.of_eq (bcRelaxFeasible_def inst cutTours fixedZero fixedOne t z)
 
 /-- Characterization of `BCRelaxFeasible` expressing the interdiction cuts via `inst.tourProfit`.
 -/
@@ -1008,18 +1011,18 @@ theorem cutPool_valid_forall_z (inst : OIGInstance V)
       fun τ hτ ↦ cycleCoverValid_of_satisfiesSEPBinary (hCC τ hτ).1 (hCC τ hτ).2 hsep,
       fun S hS j hjS ↦ hsep.2.2.2.2.2.1 S (hGSEC S hS) j hjS⟩
 
-/-- **Exactness of B&C upon Integer Separation**: if `cutTours ⊆ inst.feasibleTourFinset`
-separates all binary points (no integer `(t, z)` satisfies `BCRelaxFeasible` with
-`t < inst.valueFn z`), then the integer feasible region of `BCRelaxFeasible inst cutTours ∅ ∅`
-coincides with `inst.IsFeasibleOIGS`, and its minimum equals `inst.optValOIGS` and
-`inst.optValOIGB`. -/
+/-- **Exactness of B&C upon Integer Separation**: when `inst.feasibleTourFinset.Nonempty` and
+`cutTours ⊆ inst.feasibleTourFinset` separates all binary points (no integer `(t, z)` satisfies
+`BCRelaxFeasible` with `t < inst.valueFn z`), the integer feasible region of
+`BCRelaxFeasible inst cutTours ∅ ∅` coincides with `inst.IsFeasibleOIGS`, and its minimum equals
+`inst.optValOIGS` and `inst.optValOIGB`. -/
 theorem bcExactness_of_integer_separated (inst : OIGInstance V)
+    (hft : inst.feasibleTourFinset.Nonempty)
     {cutTours : Finset (SimpleGraph.SimpleCycle (⊤ : SimpleGraph V))}
     (hsub : cutTours ⊆ inst.feasibleTourFinset)
     (hsep : ¬ ∃ (t : ℝ) (z : V → ℝ),
       Optimization.IsBinaryVec z ∧ BCRelaxFeasible inst cutTours ∅ ∅ t z ∧ t < inst.valueFn z) :
-    inst.feasibleTourFinset.Nonempty ∧
-      (∀ t z, (Optimization.IsBinaryVec z ∧ BCRelaxFeasible inst cutTours ∅ ∅ t z) ↔
+    (∀ t z, (Optimization.IsBinaryVec z ∧ BCRelaxFeasible inst cutTours ∅ ∅ t z) ↔
         inst.IsFeasibleOIGS t z) ∧
       (∃ tStar zStar, Optimization.IsBinaryVec zStar ∧
         BCRelaxFeasible inst cutTours ∅ ∅ tStar zStar ∧
@@ -1031,24 +1034,6 @@ theorem bcExactness_of_integer_separated (inst : OIGInstance V)
         BCRelaxFeasible inst cutTours ∅ ∅ t z} = inst.optValOIGS ∧
       sInf {t : ℝ | ∃ z, Optimization.IsBinaryVec z ∧
         BCRelaxFeasible inst cutTours ∅ ∅ t z} = inst.optValOIGB := by
-  have hft : inst.feasibleTourFinset.Nonempty := by
-    by_contra hnot
-    have hempty : inst.feasibleTourFinset = ∅ := Finset.not_nonempty_iff_eq_empty.mp hnot
-    have hcuts0 : cutTours = ∅ := Finset.subset_empty.mp (hempty ▸ hsub)
-    have hset0 : {γ | inst.FeasibleTour γ} = ∅ := by
-      ext γ
-      rw [Set.mem_ofPred_eq, ← inst.mem_feasibleTourFinset_iff γ, hempty]
-      simp
-    have hval0 : inst.valueFn 0 = 0 := by
-      rw [inst.valueFn_def, hset0, Set.image_empty]
-      simp
-    have hfeas0 : BCRelaxFeasible inst cutTours ∅ ∅ (-1) 0 := by
-      rw [hcuts0]
-      refine ⟨Optimization.isBinaryVec_zero.isUnitIntervalVec,
-        by simpa using inst.leaderBudget_nonneg,
-        fun _ h ↦ (Finset.notMem_empty _ h).elim, fun _ h ↦ (Finset.notMem_empty _ h).elim,
-        fun _ h ↦ (Finset.notMem_empty _ h).elim⟩
-    exact hsep ⟨-1, 0, Optimization.isBinaryVec_zero, hfeas0, by linarith⟩
   have hequiv : ∀ t z,
       (Optimization.IsBinaryVec z ∧ BCRelaxFeasible inst cutTours ∅ ∅ t z) ↔
         inst.IsFeasibleOIGS t z := by
@@ -1076,7 +1061,7 @@ theorem bcExactness_of_integer_separated (inst : OIGInstance V)
     exact ((inst.isOptimalOIGS_iff_isOptimalOIGB hft tStar zStar).mp hoptS).2
   have hvalB : tStar = inst.optValOIGB :=
     hvalS.trans (inst.optValOIGS_eq_optValOIGB hft)
-  refine ⟨hft, hequiv, ⟨tStar, zStar, hoptS.1.1.1, ((hequiv tStar zStar).mpr hoptS.1).2,
+  refine ⟨hequiv, ⟨tStar, zStar, hoptS.1.1.1, ((hequiv tStar zStar).mpr hoptS.1).2,
     fun t z hz hbc ↦ hoptS.2 t z ((hequiv t z).mp ⟨hz, hbc⟩), hoptS, hoptB, hvalS, hvalB⟩,
     ?_, ?_⟩
   · rw [hset_eq, ← inst.optValOIGS_def]

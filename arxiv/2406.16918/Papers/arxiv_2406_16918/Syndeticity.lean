@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pintu Debnath, Sayan Goswami, Sourav Kanti
    Patra, "Dynamical characterization of central sets in adequate partial semigroups",
-   arXiv:2406.16918, https://arxiv.org/abs/2406.16918. Original paper copyright (c) 2024 the
+   arXiv:2406.16918v1, https://arxiv.org/abs/2406.16918. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,14 +16,14 @@ public import PaperLib.Topology.Algebra.BetaSemigroup.DeltaSemigroup
 # Combinatorial Characterization of Syndetic Sets in Adequate Partial Semigroups
 
 This module formalizes the syndeticity notions and combinatorial characterization from Section 2 of
-Debnath, Goswami, and Patra (`arXiv:2406.16918`):
+Debnath, Goswami, and Patra (`arXiv:2406.16918v1`):
 
 1. **Preliminary syndeticity notions and McLeod's separation**: bridges to
    `PartialSemigroup.IsCSyndetic`,
    `PartialSemigroup.isCSyndetic_iff_delta_subset`, `PartialSemigroup.IsSyndetic`, and McLeod's
    separation witness
    `PartialSemigroup.exists_isAdequate_isCSyndetic_not_isSyndetic`.
-2. **`ǎ`-syndetic sets (`IsASyndetic`)**: Definition `\label{new syndetic set}`, requiring that
+2. **`ǎ`-syndetic sets (`IsASyndetic`)**: Definition 2.6 (`main.tex:274-276`), requiring that
    for every nonempty finite subset `G : Finset S` there exist a nonempty finite subset
    `H ⊆ sigma G` and a nonempty finite subset `K : Finset S` such that
    `sigma (H ∪ K) ⊆ ⋃ t ∈ H, leftPreimage t A` (formulated without `[DecidableEq S]` via
@@ -44,24 +44,21 @@ Debnath, Goswami, and Patra (`arXiv:2406.16918`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2406.16918`):
-  - `\label{syndetic in partial}`: `PartialSemigroup.IsCSyndetic`,
-    `PartialSemigroup.isCSyndetic_iff_delta_subset`
-  - `\label{ algebraic syndetic in partial}`: `PartialSemigroup.IsSyndetic`,
+- `main.tex` (`arXiv:2406.16918v1`):
+  - Definition 2.2 (`main.tex:256-258`) and Lemma 2.3 (`main.tex:261-263`):
+    `PartialSemigroup.IsCSyndetic`, `PartialSemigroup.isCSyndetic_iff_delta_subset`
+  - Definition 2.4 (`main.tex:265-267`) and Theorem 2.5 (`main.tex:269-271`):
+    `PartialSemigroup.IsSyndetic`,
     `PartialSemigroup.isSyndetic_iff_closure_inter_nonempty`,
     `PartialSemigroup.exists_isAdequate_isCSyndetic_not_isSyndetic`
-  - `\label{new syndetic set}`: `Papers.arxiv_2406_16918.IsASyndetic`,
+  - Definition 2.6 (`main.tex:274-276`): `Papers.arxiv_2406_16918.IsASyndetic`,
     `Papers.arxiv_2406_16918.isASyndetic_iff_sigma_union`
-  - Theorem 2.7 (unlabelled theorem following `\label{new syndetic set}`):
+  - Theorem 2.7 (`main.tex:279-282`):
     `Papers.arxiv_2406_16918.isASyndetic_iff_isSyndetic`,
     `Papers.arxiv_2406_16918.isASyndetic_iff_closure_inter_nonempty`
-
-## Formalization Notes
-
-None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology PaperLib
 
@@ -76,7 +73,7 @@ subset `G : Finset S`, there exist a nonempty finite subset `H : Finset S` conta
 `PartialSemigroup.sigma G` and a nonempty finite subset `K : Finset S` such that
 `PartialSemigroup.sigma H ∩ PartialSemigroup.sigma K ⊆ ⋃ t ∈ H, PartialSemigroup.leftPreimage t A`.
 -/
-def IsASyndetic (A : Set S) : Prop :=
+@[expose] def IsASyndetic (A : Set S) : Prop :=
   ∀ G : Finset S, G.Nonempty →
     ∃ H : Finset S, H.Nonempty ∧ (H : Set S) ⊆ PartialSemigroup.sigma G ∧
       ∃ K : Finset S, K.Nonempty ∧

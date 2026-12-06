@@ -1,0 +1,8 @@
+ Papers/arxiv_2401_07351/Basic.lean       | 191 ++++++++++++++--------------
+ Papers/arxiv_2401_07351/Extensions.lean  | 205 ++++++++++++++++---------------
+ Papers/arxiv_2401_07351/PowersOfTwo.lean | 103 +++++++++-------
+ Papers/arxiv_2401_07351/ThreeDigits.lean | 164 +++++++++++++------------
+ README.md                                |  58 +++++----
+ formalization.yaml                       |   5 +
+ google-status.yaml                       |  18 +--
+ 7 files changed, 396 insertions(+), 348 deletions(-)

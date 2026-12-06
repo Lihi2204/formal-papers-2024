@@ -647,6 +647,7 @@ private lemma hasMinimalPeriodOnIci_congr {f g : ℝ → ℝ} {T : ℝ}
 
 /-- Smooth `2`-periodic counterexample forcing `f(t) = (1 - π²) cos(π t) + (4π² - 1) cos(2π t)`
 with irrational period ratio `α = 1 / π` for `ω₀ = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def case1CounterexampleForcing (t : ℝ) : ℝ :=
   (1 - Real.pi ^ 2) * Real.cos (Real.pi * t) + (4 * Real.pi ^ 2 - 1) * Real.cos (2 * Real.pi * t)
 
@@ -809,6 +810,7 @@ theorem mainTheorem_case2_hasMinimalPeriodOnIci_T2 {ω₀ T₂ : ℝ} {f : ℝ �
 
 /-- Smooth `π`-periodic counterexample forcing `f(t) = -3 cos(2t) + 15 cos(4t)` with rational
 period ratio `α = 1 / 2` for `ω₀ = 1` (`T₃ = 2π`). -/
+@[nolint defsWithUnderscore]
 noncomputable def case2CounterexampleForcing (t : ℝ) : ℝ :=
   -3 * Real.cos (2 * t) + 15 * Real.cos (4 * t)
 

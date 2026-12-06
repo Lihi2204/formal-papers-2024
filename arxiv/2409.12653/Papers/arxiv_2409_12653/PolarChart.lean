@@ -15,9 +15,6 @@ public import Papers.arxiv_2409_12653.Operators
 public import Papers.arxiv_2409_12653.PolarCoords
 public import Papers.arxiv_2409_12653.Angular
 
-import all Papers.arxiv_2409_12653.Operators
-import all Papers.arxiv_2409_12653.PolarCoords
-import all Papers.arxiv_2409_12653.Angular
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -117,6 +114,7 @@ theorem polarAngularFactor_periodic {d : ℕ} (s μ : Fin d → ℝ) (m : Fin (d
 
 /-- Total angular quantum number `L = ∑_{i=0}^{d-2} ℓ_i` for parity signs `s : Fin d → ℝ`
 and angular quantum numbers `m : Fin (d - 1) → ℕ`. -/
+@[expose]
 def polarTotalQuantumL {d : ℕ} (s : Fin d → ℝ) (m : Fin (d - 1) → ℕ) : ℝ :=
   ∑ i : Fin (d - 1), angularQuantumFamily s m i
 
@@ -143,6 +141,7 @@ theorem two_mul_polarTotalQuantumL {d : ℕ} (hd : 2 ≤ d) (s : Fin d → ℝ) 
   simp [show i.1 ≤ d - 2 by omega]
 
 /-- Total separated wavefunction `U(r) * ∏ k, Θ_k(θ_k)` in polar coordinates `(r, θ)`. -/
+@[expose]
 def polarTotalEigenfun {d : ℕ} (U : ℝ → ℝ) (s μ : Fin d → ℝ) (m : Fin (d - 1) → ℕ)
     (r : ℝ) (θ : Fin (d - 1) → ℝ) : ℝ :=
   U r * ∏ k : Fin (d - 1), polarAngularFactor s μ m k (θ k)

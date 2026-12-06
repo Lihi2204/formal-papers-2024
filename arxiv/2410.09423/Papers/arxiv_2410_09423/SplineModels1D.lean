@@ -37,7 +37,7 @@ Extensions of Univariate and Bivariate Functions"* (`extension8.tex`,
   `prop1_prop2_bivariate_iff`, `prop1_anyDim`, `prop2_anyDim`, `prop1_prop2_anyDim_iff`,
   `prop1_univariate`, `prop2_univariate`, `prop1_prop2_univariate_iff`,
   `prop1_prop2_cardinalCubic_iff`, `prop1_prop2_cardinalBicubic_iff`.
-- **Univariate model-splines (`\label{eq:cinM1}`, `\label{eq:S1}`, lines 734–813)**:
+- **Univariate model-splines (Eq. (31), Eq. (32), lines 734–813)**:
   `SatisfiesSplineRecurrence1D`, `SatisfiesSplineRecurrence1DOn`, `univariateModelStencil`,
   `univariateModelWeights`, `satisfiesSplineRecurrence1D_iff_satisfiesSeqModel`,
   `forwardModelSeq1D`, `forwardModelSeq1D_init`, `forwardModelSeq1D_recurrence`,
@@ -67,7 +67,7 @@ univariate model-splines, lines 661–813). Section 5.1 bivariate index-range no
 formalized in `SplineModels2D.lean`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_09423
 
@@ -126,13 +126,13 @@ private lemma contDiff_shiftSeries1D_cardinalCubic (c : ℤ → ℝ) :
 
 section ModelReflection
 
-/-- **Proposition 5.1 (`\label{p:Prop1}`)**: compactly supported 2D shift series preserve `(K, p)`.
+/-- **Proposition 5.1**: compactly supported 2D shift series preserve `(K, p)`.
 -/
 theorem prop1_bivariate (K : Finset (ℤ × ℤ)) (p : ℤ × ℤ → ℝ) {φ : ℝ × ℝ → ℝ}
     (hφ : HasCompactSupport φ) {c : ℤ × ℤ → ℝ} (hc : CardinalSpline.SatisfiesSeqModel K p c) :
     CardinalSpline.SatisfiesFunModel2D K p (CardinalSpline.shiftSeries2D φ c) :=
   CardinalSpline.satisfiesFunModel2D_shiftSeries2D hφ hc
-/-- **Proposition 5.2 (`\label{p:Prop2}`)**: shift independence reflects 2D model satisfaction. -/
+/-- **Proposition 5.2**: shift independence reflects 2D model satisfaction. -/
 theorem prop2_bivariate (K : Finset (ℤ × ℤ)) (p : ℤ × ℤ → ℝ) {φ : ℝ × ℝ → ℝ}
     (hφ : HasCompactSupport φ) (hind : CardinalSpline.HasLinearlyIndependentShifts2D φ)
     {c : ℤ × ℤ → ℝ} (hf : CardinalSpline.SatisfiesFunModel2D K p
@@ -201,7 +201,8 @@ end ModelReflection
 section UnivariateSplines
 
 /-- Univariate model recurrence `c (i + m + 1) = ∑ k : Fin m, p k * c (i + k + 1)` on `ℤ`
-(`\label{eq:cinM1}`). -/
+(Eq. (31)). -/
+@[expose]
 def SatisfiesSplineRecurrence1D (m : ℕ) (p : Fin m → ℝ) (c : ℤ → ℝ) : Prop :=
   ∀ i : ℤ, c (i + (m : ℤ) + 1) = ∑ k : Fin m, p k * c (i + ((k.val + 1 : ℕ) : ℤ))
 theorem satisfiesSplineRecurrence1D_def (m : ℕ) (p : Fin m → ℝ) (c : ℤ → ℝ) :
@@ -211,6 +212,7 @@ theorem satisfiesSplineRecurrence1D_def (m : ℕ) (p : Fin m → ℝ) (c : ℤ �
     SatisfiesSplineRecurrence1D m p c ↔
       ∀ i : ℤ, c (i + (m : ℤ) + 1) = ∑ k : Fin m, p k * c (i + ((k.val + 1 : ℕ) : ℤ)) := Iff.rfl
 /-- Restricted univariate model recurrence on `i ∈ Finset.Icc a b`. -/
+@[expose]
 def SatisfiesSplineRecurrence1DOn (m : ℕ) (p : Fin m → ℝ) (a b : ℤ) (c : ℤ → ℝ) : Prop :=
   ∀ i ∈ Finset.Icc a b,
     c (i + (m : ℤ) + 1) = ∑ k : Fin m, p k * c (i + ((k.val + 1 : ℕ) : ℤ))
@@ -221,6 +223,7 @@ theorem satisfiesSplineRecurrence1DOn_def (m : ℕ) (p : Fin m → ℝ) (a b : �
     (c : ℤ → ℝ) : SatisfiesSplineRecurrence1DOn m p a b c ↔ ∀ i ∈ Finset.Icc a b,
       c (i + (m : ℤ) + 1) = ∑ k : Fin m, p k * c (i + ((k.val + 1 : ℕ) : ℤ)) := Iff.rfl
 /-- Stencil `Finset.Icc 1 (m + 1)` corresponding to the univariate order-`m` model. -/
+@[expose]
 def univariateModelStencil (m : ℕ) : Finset ℤ := Finset.Icc (1 : ℤ) ((m : ℤ) + 1)
 theorem univariateModelStencil_def (m : ℕ) :
     univariateModelStencil m = Finset.Icc (1 : ℤ) ((m : ℤ) + 1) := rfl
@@ -228,6 +231,7 @@ theorem univariateModelStencil_def (m : ℕ) :
     s ∈ univariateModelStencil m ↔ 1 ≤ s ∧ s ≤ (m : ℤ) + 1 := Finset.mem_Icc
 /-- Model weights on `ℤ` matching `univariateModelStencil m`: `p k` at `k + 1` and `-1` at `m + 1`.
 -/
+@[expose]
 def univariateModelWeights (m : ℕ) (p : Fin m → ℝ) (s : ℤ) : ℝ :=
   if h : 1 ≤ s ∧ s ≤ (m : ℤ) then p ⟨(s - 1).toNat, by omega⟩
   else if s = (m : ℤ) + 1 then -1 else 0
@@ -287,6 +291,7 @@ private lemma shiftSeries1D_sub_one (φ : ℝ → ℝ) (c : ℤ → ℝ) (x : �
 
 /-- Forward sequence generator on `ℤ` starting from `m` initial values `v` at `r, ..., r + m - 1`
 (and `0` for `i < r`). -/
+@[expose]
 def forwardModelSeq1D (m : ℕ) (p : Fin m → ℝ) (r : ℤ) (v : Fin m → ℝ) (i : ℤ) : ℝ :=
   if i < r then 0
   else if hn : (i - r).toNat < m then v ⟨(i - r).toNat, hn⟩
@@ -402,11 +407,13 @@ theorem eq_forwardModelSeq1D_on_Icc (m N : ℕ) (p : Fin m → ℝ) {c : ℤ →
     (fun j hj1 hj2 ↦ hc j (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)) _ (by omega)).symm
 
 /-- Zero-extension of a function on `Finset.Icc a b` to `ℤ`. -/
+@[expose]
 def extendZeroIcc1D (a b : ℤ) (c : Finset.Icc a b → ℝ) (i : ℤ) : ℝ :=
   if h : i ∈ Finset.Icc a b then c ⟨i, h⟩ else 0
 @[simp, grind =] theorem extendZeroIcc1D_of_mem {a b : ℤ} (c : Finset.Icc a b → ℝ) {i : ℤ}
     (hi : i ∈ Finset.Icc a b) : extendZeroIcc1D a b c i = c ⟨i, hi⟩ := dite_eq_left hi
 /-- Restriction of `c : ℤ → ℝ` to `Finset.Icc a b → ℝ`. -/
+@[expose]
 def restrictIcc1D (a b : ℤ) (c : ℤ → ℝ) : Finset.Icc a b → ℝ := fun i ↦ c i.1
 @[simp, grind =] theorem restrictIcc1D_apply (a b : ℤ) (c : ℤ → ℝ) (i : Finset.Icc a b) :
     restrictIcc1D a b c i = c i.1 := rfl
@@ -419,6 +426,7 @@ private lemma extendZeroIcc1D_smul (a b : ℤ) (r : ℝ) (c : Finset.Icc a b →
 
 /-- Space of finite coefficient sequences on `Finset.Icc (-1) (N + 1)` satisfying the univariate
 recurrence on `Finset.Icc (-2) (N - m)`. -/
+@[expose]
 def splineSeqSpace1D (m N : ℕ) (p : Fin m → ℝ) :
     Submodule ℝ (Finset.Icc (-1 : ℤ) ((N : ℤ) + 1) → ℝ) where
   carrier := {c | SatisfiesSplineRecurrence1DOn m p (-2) ((N : ℤ) - (m : ℤ))
@@ -437,6 +445,7 @@ def splineSeqSpace1D (m N : ℕ) (p : Fin m → ℝ) :
       (extendZeroIcc1D (-1) ((N : ℤ) + 1) c) := Iff.rfl
 
 /-- Explicit `LinearEquiv` between `splineSeqSpace1D m N p` and `Fin m → ℝ` when `m ≤ N + 3`. -/
+@[expose]
 def splineSeqSpace1DEquiv (m N : ℕ) (p : Fin m → ℝ) (hm : m ≤ N + 3) :
     splineSeqSpace1D m N p ≃ₗ[ℝ] (Fin m → ℝ) where
   toFun c j := c.1 ⟨-1 + (j.val : ℤ), by simp only [Finset.mem_Icc]; have := j.isLt; omega⟩
@@ -464,6 +473,7 @@ theorem finrank_splineSeqSpace1D (m N : ℕ) (p : Fin m → ℝ) (hm : m ≤ N +
     Fintype.card_fin]
 
 /-- Bi-infinite sequence extending `forwardModelSeq1D` backward for `i < r` when `p ⟨0, hm⟩ ≠ 0`. -/
+@[expose]
 noncomputable def biInfiniteModelSeq1D (m : ℕ) (hm : 0 < m) (p : Fin m → ℝ) (r : ℤ)
     (v : Fin m → ℝ) (i : ℤ) : ℝ :=
   if r ≤ i then forwardModelSeq1D m p r v i
@@ -515,15 +525,18 @@ theorem satisfiesSplineRecurrence1D_biInfiniteModelSeq1D (m : ℕ) (hm : 0 < m) 
     rw [show i + 1 + (m : ℤ) = i + (m : ℤ) + 1 by ring, hsum] at hmul; rw [hsplit]; linarith
 
 /-- `j`-th standard basis vector in `Fin m → ℝ`. -/
+@[expose]
 def stdBasisVec (m : ℕ) (j : Fin m) : Fin m → ℝ := Pi.single j 1
 @[simp, grind =] theorem stdBasisVec_apply (m : ℕ) (j k : Fin m) :
     stdBasisVec m j k = if k = j then 1 else 0 := by simp [stdBasisVec, Pi.single_apply]
 /-- `j`-th forward model-spline coefficient sequence starting at `r = -1`. -/
+@[expose]
 def modelSplineCoeff1D (m : ℕ) (p : Fin m → ℝ) (j : Fin m) : ℤ → ℝ :=
   forwardModelSeq1D m p (-1) (stdBasisVec m j)
 theorem modelSplineCoeff1D_def (m : ℕ) (p : Fin m → ℝ) (j : Fin m) :
     modelSplineCoeff1D m p j = forwardModelSeq1D m p (-1) (stdBasisVec m j) := rfl
-/-- `j`-th univariate model-spline basis function on `[0, N]` (`\label{eq:S1}`). -/
+/-- `j`-th univariate model-spline basis function on `[0, N]` (Eq. (32)). -/
+@[expose]
 noncomputable def modelSplineBasis1D (m N : ℕ) (p : Fin m → ℝ) (j : Fin m) (x : ℝ) : ℝ :=
   ∑ i ∈ Finset.Icc (-1 : ℤ) ((N : ℤ) + 1),
     modelSplineCoeff1D m p j i * CardinalSpline.cardinalCubic (x - (i : ℝ))
@@ -536,6 +549,7 @@ theorem modelSplineBasis1D_eq_shiftSeries1D (m N : ℕ) (p : Fin m → ℝ) (j :
       CardinalSpline.shiftSeries1D CardinalSpline.cardinalCubic (modelSplineCoeff1D m p j) x := by
   rw [modelSplineBasis1D_def, CardinalSpline.shiftSeries1D_cardinalCubic_eq_sum N _ hx]
 /-- Subspace `span {S_j}_{j=1}^m ⊆ (ℝ → ℝ)` of univariate model-splines for `(m, N, p)`. -/
+@[expose]
 noncomputable def modelSplineSpan1D (m N : ℕ) (p : Fin m → ℝ) : Submodule ℝ (ℝ → ℝ) :=
   Submodule.span ℝ (Set.range (modelSplineBasis1D m N p))
 /-- Global `C^2` regularity of `modelSplineBasis1D` (`Remark 2`). -/
@@ -603,6 +617,7 @@ theorem mem_modelSplineSpan1D_translate_satisfies_on_Icc {m N : ℕ} (hm : m ≤
   mem_modelSplineSpan1D_satisfies_on_Icc hm p hg ⟨by linarith [hx.1], by linarith [hx.2]⟩
 
 /-- Global bi-infinite model-spline basis function generated by `biInfiniteModelSeq1D`. -/
+@[expose]
 noncomputable def globalModelSplineBasis1D (m : ℕ) (hm : 0 < m) (p : Fin m → ℝ) (j : Fin m)
     (x : ℝ) : ℝ := CardinalSpline.shiftSeries1D CardinalSpline.cardinalCubic
   (biInfiniteModelSeq1D m hm p (-1) (stdBasisVec m j)) x
@@ -734,6 +749,7 @@ theorem eq_zero_of_sum_Icc_cardinalCubic_eq_zero {N : ℕ} (hN : 1 ≤ N) (c : �
 
 /-- Linear evaluation map sending finite B-spline coefficients on `Finset.Icc (-1) (N + 1)` to
 cubic splines restricted to `[0, N]`. -/
+@[expose]
 noncomputable def cubicSplineEvalOnIcc (N : ℕ) :
     (Finset.Icc (-1 : ℤ) ((N : ℤ) + 1) → ℝ) →ₗ[ℝ] (Set.Icc (0 : ℝ) (N : ℝ) → ℝ) where
   toFun c x := ∑ i : Finset.Icc (-1 : ℤ) ((N : ℤ) + 1),
@@ -809,6 +825,7 @@ theorem shiftSeries1D_cardinalCubic_satisfies_on_Icc_iff {m N : ℕ} (hmN : m + 
 
 /-- Space of all cubic splines on `[0, N]` whose `[-1, N + 1]` B-spline coefficients satisfy
 the univariate model recurrence. -/
+@[expose]
 noncomputable def modelSplineSpace1DOnIcc (m N : ℕ) (p : Fin m → ℝ) :
     Submodule ℝ (Set.Icc (0 : ℝ) (N : ℝ) → ℝ) :=
   Submodule.map (cubicSplineEvalOnIcc N) (splineSeqSpace1D m N p)
@@ -896,6 +913,7 @@ theorem finrank_modelSplineSpan1D {m N : ℕ} (hN : 1 ≤ N) (hm : m ≤ N + 3) 
     Fintype.card_fin]
 
 /-- Least-squares data error objective for fitting values `vals` at sample points `pts`. -/
+@[expose]
 def splineLeastSquaresObj1D {ι : Type*} [Fintype ι] (pts vals : ι → ℝ) (g : ℝ → ℝ) : ℝ :=
   ∑ i : ι, (g (pts i) - vals i) ^ 2
 theorem splineLeastSquaresObj1D_def {ι : Type*} [Fintype ι] (pts vals : ι → ℝ) (g : ℝ → ℝ) :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Sultan Aitzhan, David M. Ambrose, "Local well-posedness of the Benjamin-Ono equation with
-spatially quasiperiodic data", arXiv:2412.12457 (2024-12-16), https://arxiv.org/abs/2412.12457.
+spatially quasiperiodic data", arXiv:2412.12457v1 (2024-12-16), https://arxiv.org/abs/2412.12457.
 Copyright © 2024 Sultan Aitzhan, David M. Ambrose. Licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ (legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), without warranties (CC BY 4.0
@@ -55,9 +55,9 @@ together with a counterexample demonstrating the necessary $|\alpha|^l$ scaling 
 
 ## Source correspondence
 
-Formalizes Section 3.1 (`\eqref{RD1}`, `\eqref{RD2}`, `\eqref{RD3}`), the compactness observation
+Formalizes Section 3.1 ((4), (5), (6)), the compactness observation
 for $\mathcal{U} = \{(u_0)_\delta : \delta \ge 0\} \cup \{u_0\}$ in Section 3.4, and Section 3.4
-`\label{DifferenceEst}` of Aitzhan–Ambrose, arXiv:2412.12457v1.
+Lemma 20 of Aitzhan–Ambrose, arXiv:2412.12457v1.
 
 ## Formalization Notes
 
@@ -80,13 +80,13 @@ namespace Papers.arxiv_2412_12457
 
 namespace QPSobolev
 
-/-! ### Higher-Regularity Growth Bound (`\eqref{RD1}`) -/
+/-! ### Higher-Regularity Growth Bound ((4)) -/
 
 section DataRegLift
 
 variable {N : ℕ} {s j : ℝ}
 
-/-- Higher-regularity growth bound for Bona–Smith regularized data (`\eqref{RD1}`): for $j \ge 0$
+/-- Higher-regularity growth bound for Bona–Smith regularized data ((4)): for $j \ge 0$
 and $\delta \ge 1$,
 $\|u_\delta\|_{H^{s + j}_{qp}} \le 2^{j / 2} \delta^j \|u_\delta\|_{H^s_{qp}}$. -/
 theorem norm_dataRegLift_le_rpow {δ : ℝ} (hδ : 1 ≤ δ) (hj : 0 ≤ j) (u : QPSobolev N s) :
@@ -122,7 +122,7 @@ theorem norm_dataRegLift_le_rpow_norm {δ : ℝ} (hδ : 1 ≤ δ) (hj : 0 ≤ j)
 
 end DataRegLift
 
-/-! ### Tail-Sum Identity and Convergence in $H^s_{qp}$ (`\eqref{RD3}`) -/
+/-! ### Tail-Sum Identity and Convergence in $H^s_{qp}$ ((6)) -/
 
 section DataRegConvergence
 
@@ -170,7 +170,7 @@ lemma norm_dataReg_sub_antitone {δ₁ δ₂ : ℝ} (hδ : δ₁ ≤ δ₂) (u :
     · exact le_rfl
   exact nonneg_le_nonneg_of_sq_le_sq (norm_nonneg _) (by simpa [sq] using hsq)
 
-/-- Pointwise convergence of Bona–Smith regularized data in $H^s_{qp}$ (`\eqref{RD3}`):
+/-- Pointwise convergence of Bona–Smith regularized data in $H^s_{qp}$ ((6)):
 for every $u \in H^s_{qp}$, $\|u_\delta - u\|_{H^s_{qp}} \to 0$ as $\delta \to \infty$. -/
 theorem tendsto_norm_dataReg_sub_zero (u : QPSobolev N s) :
     Tendsto (fun δ : ℝ ↦ ‖dataReg δ u - u‖) atTop (𝓝 0) := by
@@ -228,7 +228,7 @@ theorem tendsto_dataReg_self (u : QPSobolev N s) :
     Tendsto (fun δ : ℝ ↦ dataReg δ u) atTop (𝓝 u) :=
   tendsto_iff_norm_sub_tendsto_zero.mpr (tendsto_norm_dataReg_sub_zero u)
 
-/-- Compact-uniform convergence of Bona–Smith regularized data in $H^s_{qp}$ (`\eqref{RD3}`):
+/-- Compact-uniform convergence of Bona–Smith regularized data in $H^s_{qp}$ ((6)):
 for any compact subset $K \subseteq H^s_{qp}$ and $\varepsilon > 0$, there exists $M \in \mathbb{R}$
 such that $\|u_\delta - u\|_{H^s_{qp}} < \varepsilon$ for all $\delta > M$ and $u \in K$. -/
 theorem uniform_dataReg_sub_of_isCompact {K : Set (QPSobolev N s)} (hK : IsCompact K) :
@@ -262,7 +262,7 @@ theorem uniform_dataReg_sub_of_isCompact {K : Set (QPSobolev N s)} (hK : IsCompa
     _ = ε := by ring
 
 /-- Uniform convergence $u_\delta \to u$ on any compact subset $K \subseteq H^s_{qp}$ as
-$\delta \to \infty$ (`\eqref{RD3}`). -/
+$\delta \to \infty$ ((6)). -/
 theorem tendstoUniformlyOn_dataReg_of_isCompact {K : Set (QPSobolev N s)} (hK : IsCompact K) :
     TendstoUniformlyOn (fun δ : ℝ ↦ fun u : QPSobolev N s ↦ dataReg δ u) id atTop K := by
   rw [Metric.tendstoUniformlyOn_iff]
@@ -274,7 +274,7 @@ theorem tendstoUniformlyOn_dataReg_of_isCompact {K : Set (QPSobolev N s)} (hK : 
 
 end DataRegConvergence
 
-/-! ### Deterministic and Compact-Uniform $L^2_{qp}$ Decay (`\eqref{RD2}`) -/
+/-! ### Deterministic and Compact-Uniform $L^2_{qp}$ Decay ((5)) -/
 
 section DataRegL2Decay
 
@@ -326,7 +326,7 @@ theorem norm_toL2_dataReg_sub_le (hs : 0 ≤ s) {δ : ℝ} (hδ : 0 < δ) (u : Q
   exact nonneg_le_nonneg_of_sq_le_sq
     (mul_nonneg (Real.rpow_nonneg hδ.le _) (norm_nonneg _)) (by simpa [sq] using hsq)
 
-/-- Little-$o$ $L^2_{qp}$ decay of Bona–Smith regularized data (`\eqref{RD2}`): for $s \ge 0$ and
+/-- Little-$o$ $L^2_{qp}$ decay of Bona–Smith regularized data ((5)): for $s \ge 0$ and
 $u \in H^s_{qp}$, $\|u_\delta - u\|_{L^2_{qp}} = o(\delta^{-s})$ as $\delta \to \infty$. -/
 theorem isLittleO_norm_toL2_dataReg_sub (hs : 0 ≤ s) (u : QPSobolev N s) :
     (fun δ : ℝ ↦ ‖toL2 hs (dataReg δ u - u)‖) =o[atTop] (fun δ : ℝ ↦ δ ^ (-s)) := by
@@ -346,7 +346,7 @@ theorem isLittleO_norm_toL2_dataReg_sub (hs : 0 ≤ s) (u : QPSobolev N s) :
     _ ≤ δ ^ (-s) * c := mul_le_mul_of_nonneg_left hnorm_lt.le (Real.rpow_nonneg hδ0.le _)
     _ = c * δ ^ (-s) := mul_comm _ _
 
-/-- Compact-uniform $L^2_{qp}$ decay of Bona–Smith regularized data (`\eqref{RD2}`): for $s \ge 0$,
+/-- Compact-uniform $L^2_{qp}$ decay of Bona–Smith regularized data ((5)): for $s \ge 0$,
 any compact $K \subseteq H^s_{qp}$, and $\varepsilon > 0$, there exists $M > 1$ such that
 $\|u_\delta - u\|_{L^2_{qp}} \le \varepsilon \delta^{-s}$ for all $\delta > M$ and $u \in K$. -/
 theorem uniform_l2_dataReg_sub_of_isCompact (hs : 0 ≤ s) {K : Set (QPSobolev N s)}
@@ -450,7 +450,7 @@ private lemma one_le_freqNorm_max_inv_mul_latticeNorm (α : Fin N → ℝ) {n m 
   linarith
 
 /-- Frequency-truncation difference estimate in $H^s_{qp}$ (repaired form of
-`\label{DifferenceEst}` with the sharp factor $|\alpha|^l$): for any $s \in \mathbb{R}$,
+Lemma 20 with the sharp factor $|\alpha|^l$): for any $s \in \mathbb{R}$,
 $l \ge 0$, $n, m > 0$, and $v \in H^{s + l}_{qp}$,
 $\|(\chi_n - \chi_m) v\|_{H^s_{qp}} \le (|\alpha| \max(1/n, 1/m))^l \|D^l_x v\|_{H^s_{qp}}$. -/
 theorem norm_chiTrunc_sub_le (α : Fin N → ℝ) {s l n m : ℝ} (hl : 0 ≤ l)
@@ -560,7 +560,7 @@ theorem norm_chiTrunc_sub_castLE_le_norm (α : Fin N → ℝ) {s₁ s₂ n m : �
     (mul_le_mul_of_nonneg_left hnorm (Real.rpow_nonneg hC_nonneg _))
 
 /-- Frequency-truncation difference estimate in $L^2_{qp}$ (repaired form of
-`\label{DifferenceEst}`): for $l \ge 0$, $n, m > 0$, and $v \in H^l_{qp}$,
+Lemma 20): for $l \ge 0$, $n, m > 0$, and $v \in H^l_{qp}$,
 $\|(\chi_n - \chi_m) v\|_{L^2_{qp}} \le (|\alpha| \max(1/n, 1/m))^l \|D^l_x v\|_{L^2_{qp}}$. -/
 theorem norm_chiTrunc_sub_toL2_le (α : Fin N → ℝ) {l n m : ℝ} (hl : 0 ≤ l)
     (hn : 0 < n) (hm : 0 < m) (v : QPSobolev N l) :
@@ -605,7 +605,7 @@ theorem norm_chiTrunc_sub_toL2_le_of_freqNorm_le_one {α : Fin N → ℝ} (hα :
 
 end DifferenceEstimate
 
-/-! ### Counterexample to the Unscaled Constant in `\label{DifferenceEst}` -/
+/-! ### Counterexample to the Unscaled Constant in Lemma 20 -/
 
 section DifferenceEstimateCounterexample
 

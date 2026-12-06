@@ -32,7 +32,7 @@ import TauCeti.Analysis.Convex.Lipschitz
 
 This module establishes the attainment, Lipschitz regularity, Rademacher almost-everywhere
 differentiability, and Hamilton–Jacobi envelope calculus of `U(x, t)`
-(`\label{e3.10}`–`\label{e3.14}`, `main.tex`, lines 625–688):
+(Eqs. (3.10)–(3.14), `main.tex`, lines 625–688):
 
 1. **Attainment of `y(x, t) ≥ 0` in `U(x, t)` (`exists_minimizer_variationalPotential`)**:
    Coercivity of `Q(x, y, t) + U_0(y)`, explicit `#4821` `BddBelow` guard, attainment of `y(x, t)`,
@@ -49,7 +49,7 @@ differentiability, and Hamilton–Jacobi envelope calculus of `U(x, t)`
    inviscid Burgers Hamilton–Jacobi equation `∂_t U(x, t) + (1/2) (∂_x U(x, t))^2 = 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -62,7 +62,7 @@ open scoped NNReal
 
 /-- Bounded measurable initial data hypothesis on `[0, ∞)`: `u_0` is interval-integrable on every
 `[0, y]` (`y ≥ 0`) and bounded by `M_0` (`|u_0(z)| ≤ M_0` for all `z ≥ 0`). -/
-def IsBoundedIntegrableInitial (M₀ : ℝ) (u₀ : ℝ → ℝ) : Prop :=
+@[expose] def IsBoundedIntegrableInitial (M₀ : ℝ) (u₀ : ℝ → ℝ) : Prop :=
   0 ≤ M₀ ∧
   (∀ a b : ℝ, 0 ≤ a → a ≤ b → IntervalIntegrable u₀ volume a b) ∧
   (∀ z ≥ 0, |u₀ z| ≤ M₀)
@@ -435,7 +435,7 @@ theorem variationalPotential_le_of_nonneg {k M₀ : ℝ} {j : ℕ} {u₀ u_b : �
       combinedAction k j u_b x y t + initialPotential k j u₀ y :=
   csInf_le (bddBelow_variationalObjective hu₀ hub hx ht) ⟨y, hy, rfl⟩
 
-/-- **Theorem 3.1 (Attainment part, `\label{e3.10}`–`\label{e3.12}`, `main.tex`, lines 634–654,
+/-- **Theorem 3.1 (Attainment part, (3.10)–(3.12), `main.tex`, lines 634–654,
 662–665)**: for every `x > 0, t > 0`, the minimum in `U(x, t)` is achieved at
 some `y(x, t) ≥ 0`, satisfying equation (3.11) when `A(x, y, t) ≤ B(x, y, t)` and equation (3.12)
 when `B(x, y, t) < A(x, y, t)`. -/

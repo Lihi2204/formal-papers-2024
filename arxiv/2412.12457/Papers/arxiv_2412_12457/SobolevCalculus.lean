@@ -2,22 +2,24 @@ module
 
 /- Source paper attribution (adapted work):
 Sultan Aitzhan, David M. Ambrose, "Local well-posedness of the Benjamin-Ono equation with
-spatially quasiperiodic data", arXiv:2412.12457 (2024-12-16), https://arxiv.org/abs/2412.12457.
+spatially quasiperiodic data", arXiv:2412.12457v1 (2024-12-16), https://arxiv.org/abs/2412.12457.
 Copyright © 2024 Sultan Aitzhan, David M. Ambrose. Licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ (legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), without warranties (CC BY 4.0
 Section 5). Modifications: AI-generated Lean 4 formalization adapted from the source preprint.
 No endorsement by the authors or licensor is implied. See README.md. -/
 
-public import Mathlib.Analysis.Calculus.MeanValue
-public import Mathlib.Analysis.Calculus.SmoothSeries
-public import Mathlib.Analysis.MeanInequalities
-public import Mathlib.Analysis.Normed.Group.FunctionSeries
-public import Mathlib.Analysis.Normed.Ring.InfiniteSum
-public import Mathlib.Analysis.PSeries
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2412_12457.Operators
+
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.MeanInequalities
+import Mathlib.Analysis.Normed.Group.FunctionSeries
+import Mathlib.Analysis.Normed.Ring.InfiniteSum
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
 # Sobolev Calculus, Lattice Convolution, and Banach Algebra Structure
@@ -53,8 +55,8 @@ and the Banach algebra product `algebraMul` / `mulCLM` on $H^s_{qp}$ for $s > N/
 
 ## Source correspondence
 
-Formalizes Section 2 (`\label{SobolevInequality}`, Algebra property, lines 360–379) of
-Aitzhan–Ambrose, `arXiv:2412.12457` (2024-12-16).
+Formalizes Section 2 (Proposition 5, Algebra property, lines 360–379) of
+Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16).
 
 ## Formalization Notes
 
@@ -460,20 +462,20 @@ lemma l1L2Mul_smul {s₀ : ℝ} (hs₀ : (N : ℝ) / 2 < s₀) (u : QPSobolev N 
   ext k; simp only [l1L2Mul_coeff, smul_coeff, ← tsum_mul_left]; exact tsum_congr fun _ ↦ by ring
 lemma neg_l1L2Mul {s₀ : ℝ} (hs₀ : (N : ℝ) / 2 < s₀) (u : QPSobolev N s₀) (v : QPSobolev N 0) :
     l1L2Mul hs₀ (-u) v = -l1L2Mul hs₀ u v := by
-  rw [← neg_one_smul ℝ u, smul_l1L2Mul, neg_one_smul]
+  rw [← neg_one_smul ℝ u, smul_l1L2Mul hs₀ (-1) u v, neg_one_smul]
 lemma l1L2Mul_neg {s₀ : ℝ} (hs₀ : (N : ℝ) / 2 < s₀) (u : QPSobolev N s₀) (v : QPSobolev N 0) :
     l1L2Mul hs₀ u (-v) = -l1L2Mul hs₀ u v := by
-  rw [← neg_one_smul ℝ v, l1L2Mul_smul, neg_one_smul]
+  rw [← neg_one_smul ℝ v, l1L2Mul_smul hs₀ u (-1) v, neg_one_smul]
 lemma sub_l1L2Mul {s₀ : ℝ} (hs₀ : (N : ℝ) / 2 < s₀) (u₁ u₂ : QPSobolev N s₀)
     (v : QPSobolev N 0) : l1L2Mul hs₀ (u₁ - u₂) v = l1L2Mul hs₀ u₁ v - l1L2Mul hs₀ u₂ v := by
-  rw [sub_eq_add_neg, add_l1L2Mul, neg_l1L2Mul, sub_eq_add_neg]
+  rw [sub_eq_add_neg, add_l1L2Mul hs₀ u₁ (-u₂) v, neg_l1L2Mul hs₀ u₂ v, sub_eq_add_neg]
 lemma l1L2Mul_sub {s₀ : ℝ} (hs₀ : (N : ℝ) / 2 < s₀) (u : QPSobolev N s₀)
     (v₁ v₂ : QPSobolev N 0) : l1L2Mul hs₀ u (v₁ - v₂) = l1L2Mul hs₀ u v₁ - l1L2Mul hs₀ u v₂ := by
-  rw [sub_eq_add_neg, l1L2Mul_add, l1L2Mul_neg, sub_eq_add_neg]
+  rw [sub_eq_add_neg, l1L2Mul_add hs₀ u v₁ (-v₂), l1L2Mul_neg hs₀ u v₂, sub_eq_add_neg]
 @[simp] lemma zero_l1L2Mul {s₀ : ℝ} (hs₀ : (N : ℝ) / 2 < s₀) (v : QPSobolev N 0) :
-    l1L2Mul hs₀ 0 v = 0 := by ext k; simp
+    l1L2Mul hs₀ 0 v = 0 := by ext k; simp [zero_coeff]
 @[simp] lemma l1L2Mul_zero {s₀ : ℝ} (hs₀ : (N : ℝ) / 2 < s₀) (u : QPSobolev N s₀) :
-    l1L2Mul hs₀ u 0 = 0 := by ext k; simp
+    l1L2Mul hs₀ u 0 = 0 := by ext k; simp [zero_coeff]
 lemma l1L2Mul_comm_toL2 {s₀ : ℝ} (hs₀ : (N : ℝ) / 2 < s₀) (u v : QPSobolev N s₀) :
     l1L2Mul hs₀ u (toL2 (nonneg_of_div_two_lt hs₀) v) =
       l1L2Mul hs₀ v (toL2 (nonneg_of_div_two_lt hs₀) u) := by
@@ -660,9 +662,9 @@ lemma algebraMul_sub {s : ℝ} (hs : (N : ℝ) / 2 < s) (u v₁ v₂ : QPSobolev
     algebraMul hs u (v₁ - v₂) = algebraMul hs u v₁ - algebraMul hs u v₂ := by
   rw [sub_eq_add_neg, algebraMul_add, algebraMul_neg, sub_eq_add_neg]
 @[simp] lemma zero_algebraMul {s : ℝ} (hs : (N : ℝ) / 2 < s) (v : QPSobolev N s) :
-    algebraMul hs 0 v = 0 := by ext k; simp
+    algebraMul hs 0 v = 0 := by ext k; simp [zero_coeff]
 @[simp] lemma algebraMul_zero {s : ℝ} (hs : (N : ℝ) / 2 < s) (u : QPSobolev N s) :
-    algebraMul hs u 0 = 0 := by ext k; simp
+    algebraMul hs u 0 = 0 := by ext k; simp [zero_coeff]
 
 /-- Continuous bilinear multiplication map `QPSobolev N s →L[ℝ] QPSobolev N s →L[ℝ] QPSobolev N s`
 for $s > N / 2$. -/
@@ -787,7 +789,8 @@ lemma norm_constOne (N : ℕ) (s : ℝ) : ‖constOne (N := N) s‖ = 1 := by
   ext k; simp only [algebraMul_coeff, constOne_coeff]
   rw [tsum_eq_single k (fun j hj ↦ by simp [sub_ne_zero.mpr hj.symm])]; simp
 @[simp] lemma constOne_algebraMul {s : ℝ} (hs : (N : ℝ) / 2 < s) (u : QPSobolev N s) :
-    algebraMul hs (constOne s) u = u := by rw [algebraMul_comm, algebraMul_constOne]
+    algebraMul hs (constOne s) u = u := by
+  rw [algebraMul_comm hs (constOne s) u, algebraMul_constOne]
 @[simp] lemma castLE_constOne {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) :
     castLE h (constOne (N := N) s₂) = constOne s₁ := by ext k; simp
 @[simp] lemma derivOp_constOne (α : Fin N → ℝ) (s : ℝ) :
@@ -800,15 +803,21 @@ def algebraPow {s : ℝ} (hs : (N : ℝ) / 2 < s) (u : QPSobolev N s) : ℕ → 
   | n + 1 => algebraMul hs (algebraPow hs u n) u
 
 @[simp] lemma algebraPow_zero {s : ℝ} (hs : (N : ℝ) / 2 < s) (u : QPSobolev N s) :
-    algebraPow hs u 0 = constOne s := by rw [algebraPow]
+    algebraPow hs u 0 = constOne s := by
+  show algebraPow hs u 0 = constOne s
+  rfl
 @[simp] lemma algebraPow_succ {s : ℝ} (hs : (N : ℝ) / 2 < s) (u : QPSobolev N s) (n : ℕ) :
-    algebraPow hs u (n + 1) = algebraMul hs (algebraPow hs u n) u := by rw [algebraPow]
+    algebraPow hs u (n + 1) = algebraMul hs (algebraPow hs u n) u := by
+  show algebraPow hs u (n + 1) = algebraMul hs (algebraPow hs u n) u
+  rfl
 lemma eval_algebraPow {s : ℝ} (hs : (N : ℝ) / 2 < s) (α : Fin N → ℝ) (u : QPSobolev N s)
     (n : ℕ) (x : ℝ) : (algebraPow hs u n).eval α x = u.eval α x ^ n := by
+  show (algebraPow hs u n).eval α x = u.eval α x ^ n
   induction n with | zero => simp | succ n ih => simp [eval_algebraMul, ih, pow_succ]
 lemma castLE_algebraPow {s₁ s₂ : ℝ} (hs₁ : (N : ℝ) / 2 < s₁) (hs₂ : (N : ℝ) / 2 < s₂)
     (h : s₁ ≤ s₂) (u : QPSobolev N s₂) (n : ℕ) :
     castLE h (algebraPow hs₂ u n) = algebraPow hs₁ (castLE h u) n := by
+  show castLE h (algebraPow hs₂ u n) = algebraPow hs₁ (castLE h u) n
   induction n with
   | zero => simp
   | succ n ih => simp only [algebraPow_succ, castLE_algebraMul hs₁ hs₂ h, ih]

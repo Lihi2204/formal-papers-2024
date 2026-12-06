@@ -13,8 +13,7 @@ sources:
   - title: "Projective Holder-Minkowski Colors: A Generalized Set of Commutative & Associative Operations with Inverse Elements for Representing and Manipulating Colors"
     authors:
       - "Ergun Akleman"
-      - "Somyung"
-      - "Oh"
+      - "Somyung (David) Oh"
       - "Youyou Wang"
       - "Bekir Tevfik Akgun"
       - "Jianer Chen"
@@ -48,9 +47,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

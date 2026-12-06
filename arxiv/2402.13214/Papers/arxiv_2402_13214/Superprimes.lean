@@ -49,13 +49,11 @@ Inclusion-Exclusion Principle to Prime Number Subsequences* (`arXiv:2402.13214v1
 ## Source correspondence
 
 - `EJPAM_4979.tex` (`arXiv:2402.13214v1`):
-  - Section 1 (`lines 31–200`), Eq. (`\label{eq:1}`), Eq. (`\label{eq:2}`),
-    Table (`\label{table:sum}`), Table (`\label{table:sieve}`), Eq. (`\label{eq:3}`),
-    Eq. (`\label{eq:5}`).
+  - Section 1 (`lines 31–200`), Eq. (1), Eq. (2), Table 1, Table 2, Eq. (3), Eq. (5).
   - Section 3 (`lines 300–315`): counting functions $\pi'(x)$ and $\pi''(x)$.
 -/
 
-@[expose] public section
+public section
 
 open Finset Set
 
@@ -65,11 +63,12 @@ namespace Papers.arxiv_2402_13214
 
 /-- The 1-indexed $n$-th prime $p_n = \mathrm{Nat.nth\ Nat.Prime}\ (n - 1)$ for $n \ge 1$
 (with $p_0 = 2$ by totalization). -/
+@[nolint defsWithUnderscore]
 noncomputable def nthPrimeOne (n : ℕ) : ℕ :=
   Nat.nth Nat.Prime (n - 1)
 
 /-- Definitional unfolding of `nthPrimeOne`. -/
-lemma nthPrimeOne_def (n : ℕ) : nthPrimeOne n = Nat.nth Nat.Prime (n - 1) :=
+lemma nthPrimeOne_def (n : ℕ) : nthPrimeOne n = Nat.nth Nat.Prime (n - 1) := by
   rfl
 
 /-- `nthPrimeOne n` is always prime. -/
@@ -174,16 +173,17 @@ theorem nthPrimeOne_le_iff_le_primeCounting {n m : ℕ} (hn : 1 ≤ n) :
 
 /-- The $k$-th order superprime sequence $p^{(k)}_n$ ($k \ge 1, n \ge 1$), defined by $k$-fold
 iteration of `nthPrimeOne`. -/
+@[nolint defsWithUnderscore]
 noncomputable def superprimeSeq (k n : ℕ) : ℕ :=
   nthPrimeOne^[k] n
 
 /-- Definitional unfolding of `superprimeSeq`. -/
-lemma superprimeSeq_def (k n : ℕ) : superprimeSeq k n = nthPrimeOne^[k] n :=
+lemma superprimeSeq_def (k n : ℕ) : superprimeSeq k n = nthPrimeOne^[k] n := by
   rfl
 
 /-- At order `0`, `superprimeSeq 0 n = n`. -/
 @[simp]
-theorem superprimeSeq_zero (n : ℕ) : superprimeSeq 0 n = n :=
+theorem superprimeSeq_zero (n : ℕ) : superprimeSeq 0 n = n := by
   rfl
 
 /-- At order `1`, `superprimeSeq 1 n = nthPrimeOne n`. -/
@@ -212,19 +212,20 @@ theorem add_le_superprimeSeq : ∀ (k : ℕ) {n : ℕ}, 1 ≤ n → n + k ≤ su
     omega
 
 /-- The set $\{p^{(k)}\}$ of all $k$-th order superprimes ($k \ge 1$). -/
+@[nolint defsWithUnderscore]
 def superprimeSet (k : ℕ) : Set ℕ :=
   {p : ℕ | ∃ n : ℕ, 1 ≤ n ∧ superprimeSeq k n = p}
 
 /-- Definitional unfolding of `superprimeSet`. -/
 lemma superprimeSet_def (k : ℕ) :
-    superprimeSet k = {p : ℕ | ∃ n : ℕ, 1 ≤ n ∧ superprimeSeq k n = p} :=
+    superprimeSet k = {p : ℕ | ∃ n : ℕ, 1 ≤ n ∧ superprimeSeq k n = p} := by
   rfl
 
 /-- Membership characterization for `superprimeSet`. -/
 @[simp]
 theorem mem_superprimeSet_iff {k p : ℕ} :
-    p ∈ superprimeSet k ↔ ∃ n : ℕ, 1 ≤ n ∧ superprimeSeq k n = p :=
-  Iff.rfl
+    p ∈ superprimeSet k ↔ ∃ n : ℕ, 1 ≤ n ∧ superprimeSeq k n = p := by
+  exact Iff.rfl
 
 /-- `superprimeSet 1` is the set of all prime numbers. -/
 theorem superprimeSet_one_eq_prime : superprimeSet 1 = {p : ℕ | p.Prime} := by
@@ -274,6 +275,7 @@ theorem add_one_le_of_mem_superprimeSet {k p : ℕ} (hp : p ∈ superprimeSet k)
 
 /-- The prime-indexing depth `primeOrder m` of `m : ℕ`: `0` if `m` is not prime, and
 `primeOrder (Nat.primeCounting m) + 1` if `m` is prime. -/
+@[nolint defsWithUnderscore]
 noncomputable def primeOrder : ℕ → ℕ
   | 0 => 0
   | m + 1 =>
@@ -369,31 +371,33 @@ theorem mem_superprimeSet_iff_le_primeOrder :
 
 /-- The complementary higher-order prime subsequence $\mathbb{P}'$ (OEIS A333242), consisting of
 all integers (equivalently primes) of odd prime-indexing order. -/
+@[nolint defsWithUnderscore]
 def primeSubseq1 : Set ℕ :=
   {p : ℕ | Odd (primeOrder p)}
 
 /-- Definitional unfolding of `primeSubseq1`. -/
-lemma primeSubseq1_def : primeSubseq1 = {p : ℕ | Odd (primeOrder p)} :=
+lemma primeSubseq1_def : primeSubseq1 = {p : ℕ | Odd (primeOrder p)} := by
   rfl
 
 /-- Membership characterization for `primeSubseq1`. -/
 @[simp]
-theorem mem_primeSubseq1_iff {p : ℕ} : p ∈ primeSubseq1 ↔ Odd (primeOrder p) :=
-  Iff.rfl
+theorem mem_primeSubseq1_iff {p : ℕ} : p ∈ primeSubseq1 ↔ Odd (primeOrder p) := by
+  exact Iff.rfl
 
 /-- The complementary higher-order prime subsequence $\mathbb{P}''$ (OEIS A262275), consisting of
 all primes of even prime-indexing order. -/
+@[nolint defsWithUnderscore]
 def primeSubseq2 : Set ℕ :=
   {p : ℕ | p.Prime ∧ Even (primeOrder p)}
 
 /-- Definitional unfolding of `primeSubseq2`. -/
-lemma primeSubseq2_def : primeSubseq2 = {p : ℕ | p.Prime ∧ Even (primeOrder p)} :=
+lemma primeSubseq2_def : primeSubseq2 = {p : ℕ | p.Prime ∧ Even (primeOrder p)} := by
   rfl
 
 /-- Membership characterization for `primeSubseq2`. -/
 @[simp]
-theorem mem_primeSubseq2_iff {p : ℕ} : p ∈ primeSubseq2 ↔ p.Prime ∧ Even (primeOrder p) :=
-  Iff.rfl
+theorem mem_primeSubseq2_iff {p : ℕ} : p ∈ primeSubseq2 ↔ p.Prime ∧ Even (primeOrder p) := by
+  exact Iff.rfl
 
 /-- Every element of `primeSubseq1` is prime. -/
 theorem prime_of_mem_primeSubseq1 {p : ℕ} (hp : p ∈ primeSubseq1) : p.Prime := by
@@ -614,6 +618,8 @@ structure SieveState where
   /-- Set of primes already selected and eliminated from $\mathbb{N}_{\ge 1}$. -/
   eliminated : Finset ℕ
 
+attribute [nolint defsWithUnderscore] SieveState.cursor SieveState.eliminated
+
 /-- Existence of a natural number strictly greater than `c` outside any finite set `E`. -/
 theorem exists_gt_notMem (c : ℕ) (E : Finset ℕ) : ∃ n : ℕ, c < n ∧ n ∉ E := by
   have hcard : E.card < (Finset.Icc (c + 1) (c + 1 + E.card)).card := by
@@ -624,7 +630,7 @@ theorem exists_gt_notMem (c : ℕ) (E : Finset ℕ) : ∃ n : ℕ, c < n ∧ n �
   exact ⟨n, by omega, hnE⟩
 
 /-- Next available natural number strictly greater than `s.cursor` and not in `s.eliminated`. -/
-noncomputable def nextAvailable (s : SieveState) : ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def nextAvailable (s : SieveState) : ℕ :=
   Nat.find (exists_gt_notMem s.cursor s.eliminated)
 
 /-- Definitional unfolding of `nextAvailable`. -/
@@ -647,6 +653,7 @@ theorem mem_eliminated_of_lt_nextAvailable {s : SieveState} {m : ℕ}
 /-- Inductive sieving sequence on $\mathbb{N}_{\ge 1}$ (Table 2): at step `0`, `cursor = 0` and
 `eliminated = ∅`; at step `k + 1`, let `a = nextAvailable (sieveStep k)`, advance `cursor` to
 `a`, and eliminate `nthPrimeOne a` from $\mathbb{N}_{\ge 1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sieveStep : ℕ → SieveState
   | 0 => ⟨0, ∅⟩
   | k + 1 =>
@@ -655,11 +662,12 @@ noncomputable def sieveStep : ℕ → SieveState
     ⟨a, insert (nthPrimeOne a) prev.eliminated⟩
 
 /-- The `(k + 1)`-st prime generated by the inductive sieve on $\mathbb{N}_{\ge 1}$ ($k \ge 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def sievePrime (k : ℕ) : ℕ :=
   nthPrimeOne (sieveStep (k + 1)).cursor
 
 /-- Definitional unfolding of `sievePrime`. -/
-lemma sievePrime_def (k : ℕ) : sievePrime k = nthPrimeOne (sieveStep (k + 1)).cursor :=
+lemma sievePrime_def (k : ℕ) : sievePrime k = nthPrimeOne (sieveStep (k + 1)).cursor := by
   rfl
 
 /-- Helper: `1 ≤ (sieveStep (m + 1)).cursor`. -/
@@ -813,21 +821,23 @@ theorem primeSubseq2_infinite : primeSubseq2.Infinite := by
 /-! ### 5. Prime Counting Functions $\pi'(n)$ and $\pi''(n)$ (Section 3) -/
 
 /-- Prime counting function $\pi'(n) = \#\{p \le n \mid p \in \mathbb{P}'\}$ (Section 3). -/
+@[nolint defsWithUnderscore]
 noncomputable def primeSubseq1Counting (n : ℕ) : ℕ :=
   @Nat.count (· ∈ primeSubseq1) (Classical.decPred _) (n + 1)
 
 /-- Definitional unfolding of `primeSubseq1Counting`. -/
 lemma primeSubseq1Counting_def (n : ℕ) :
-    primeSubseq1Counting n = @Nat.count (· ∈ primeSubseq1) (Classical.decPred _) (n + 1) :=
+    primeSubseq1Counting n = @Nat.count (· ∈ primeSubseq1) (Classical.decPred _) (n + 1) := by
   rfl
 
 /-- Prime counting function $\pi''(n) = \#\{p \le n \mid p \in \mathbb{P}''\}$ (Section 3). -/
+@[nolint defsWithUnderscore]
 noncomputable def primeSubseq2Counting (n : ℕ) : ℕ :=
   @Nat.count (· ∈ primeSubseq2) (Classical.decPred _) (n + 1)
 
 /-- Definitional unfolding of `primeSubseq2Counting`. -/
 lemma primeSubseq2Counting_def (n : ℕ) :
-    primeSubseq2Counting n = @Nat.count (· ∈ primeSubseq2) (Classical.decPred _) (n + 1) :=
+    primeSubseq2Counting n = @Nat.count (· ∈ primeSubseq2) (Classical.decPred _) (n + 1) := by
   rfl
 
 /-- Characterization of `primeSubseq1Counting n` as a filtered `Finset.Icc 1 n` cardinality. -/

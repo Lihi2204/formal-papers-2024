@@ -24,7 +24,7 @@ This module formalizes the variational linking geometry (Lemmas 3.2, 3.3, and 3.
 Squassina, and Zeng (`arXiv:2402.12006`, Section 3, lines 854–1056) under the standing
 assumptions `(H₁)`–`(H₂)` and one of `(H₃)`–`(H₅)`, under standard Lean axioms:
 
-1. **Subquadratic upper bound `\eqref{HHH}`** (`exists_energyFunctional_le_subquad`): there exist
+1. **Subquadratic upper bound Eq. (17)** (`exists_energyFunctional_le_subquad`): there exist
    `q' ∈ (1, 2)` and `C > 0` such that
    `φ(u) ≤ (1/2) ‖Qu‖_X² - (1/2) ‖Pu‖_X² - (1/4) Ψ(u) + C ‖u‖_X^{q'}` for all `u ∈ H^s(ℝ³)`.
 2. **Condition `(A₁)` / Lemma 3.2**
@@ -43,8 +43,7 @@ assumptions `(H₁)`–`(H₂)` and one of `(H₃)`–`(H₅)`, under standard L
 
 ## Main declarations
 
-* `Papers.arxiv_2402_12006.exists_energyFunctional_le_subquad`: subquadratic upper bound
-  `\eqref{HHH}`.
+* `Papers.arxiv_2402_12006.exists_energyFunctional_le_subquad`: subquadratic upper bound Eq. (17).
 * `Papers.arxiv_2402_12006.bddAbove_energyFunctional_image_specBall`,
   `Papers.arxiv_2402_12006.bddBelow_energyFunctional_image_specBall`: boundedness of `φ` on
   spectral balls (`(A₁)`).
@@ -63,14 +62,14 @@ assumptions `(H₁)`–`(H₂)` and one of `(H₃)`–`(H₅)`, under standard L
 
 * `LMX24.tex` (`\section{Proofs of the main results}`,
   lines 854–1056):
-  * Lemma 3.2 (`\label{linking1}`, lines 857–868): `bddAbove_energyFunctional_image_specBall`.
-  * Estimate `\eqref{HHH}` (lines 886–899): `exists_energyFunctional_le_subquad`.
-  * Lemma 3.3 (`\label{linking2}`, lines 873–1029):
+  * Lemma 3.2 (lines 857–868): `bddAbove_energyFunctional_image_specBall`.
+  * Estimate Eq. (17) (lines 886–899): `exists_energyFunctional_le_subquad`.
+  * Lemma 3.3 (lines 873–1029):
     `tendsto_sphere_sup_energyFunctional_neg_atTop`,
     `tendsto_sphere_max_nonlocalFunctional_atTop`,
     `tendsto_sphere_max_integral_nonlin_atTop`,
     `exists_linking_radii_energyFunctional`.
-  * Lemma 3.4 (`\label{linking3}`, lines 1034–1056):
+  * Lemma 3.4 (lines 1034–1056):
     `exists_energyFunctional_le_of_posProj_lt`.
 
 ## Formalization Notes
@@ -136,7 +135,7 @@ private lemma nonlocalFunctional_zero' {s t : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : 
 
 end SpectralNormHelpers
 
-/-! ### Subquadratic Upper Estimate `\eqref{HHH}` and Boundedness on Spectral Balls -/
+/-! ### Subquadratic Upper Estimate Eq. (17) and Boundedness on Spectral Balls -/
 
 section SubquadraticAndBoundedness
 

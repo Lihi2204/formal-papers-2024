@@ -50,7 +50,7 @@ module in `EnergyFunctional.lean`.
 
 * `LMX24.tex` (`\subsection{Formulation of problem}`,
   lines 570–600):
-  * Subcritical nonlinearity term in `\eqref{functional1}` (line 577): `nonlinFunctional`.
+  * Subcritical nonlinearity term in Eq. (13) (line 577): `nonlinFunctional`.
   * Nonlinearity derivative term (line 584): `nonlinDeriv`, `hasFDerivAt_nonlinFunctional`.
 
 ## Formalization Notes
@@ -73,7 +73,8 @@ section SubcriticalNonlinearity
 
 /-- Unified subcritical nonlinearity assumption: `1 < q < 2^*_s` and
 `g ∈ L^{nonlinExp s q}(ℝ³)`. -/
-@[expose] def HasSubcritNonlinWeight (s q : ℝ) (g : R3 → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def HasSubcritNonlinWeight (s q : ℝ) (g : R3 → ℝ) : Prop :=
   1 < q ∧ q < critExp s ∧ MemLp g (ENNReal.ofReal (nonlinExp s q)) volume
 
 /-- Definitional unfolding of `HasSubcritNonlinWeight`. -/
@@ -109,6 +110,7 @@ theorem HasNonlinearityAssumption.hasSubcritNonlinWeight {s q : ℝ} (hs₀ : 3 
   · exact h5.hasSubcritNonlinWeight
 
 /-- The scalar power-nonlinearity derivative `|t|^{q-2} t`. -/
+@[nolint defsWithUnderscore]
 def pDeriv (q t : ℝ) : ℝ :=
   |t| ^ (q - 2) * t
 
@@ -292,6 +294,7 @@ end SubcriticalNonlinearity
 section NonlinearityEstimates
 
 /-- The subcritical nonlinearity functional `G(u) = (1/q) ∫ g(x) |u(x)|^q dx` on `Hs s`. -/
+@[nolint defsWithUnderscore]
 def nonlinFunctional {s : ℝ} (q : ℝ) (g : R3 → ℝ) (u : Hs s) : ℝ :=
   (1 / q) * ∫ x : R3, g x * |u.toLp x| ^ q
 
@@ -337,6 +340,7 @@ theorem nonlinFunctional_nonpos_of_nonpos_ae {s q : ℝ} (hq : 0 ≤ q) {g : R3 
   exact mul_nonpos_of_nonpos_of_nonneg hxg (Real.rpow_nonneg (abs_nonneg _) q)
 
 /-- The directional derivative `G'(u)[v] = ∫ g(x) |u(x)|^{q-2} u(x) v(x) dx` on `Hs s`. -/
+@[nolint defsWithUnderscore]
 def nonlinDeriv {s : ℝ} (q : ℝ) (g : R3 → ℝ) (u v : Hs s) : ℝ :=
   ∫ x : R3, g x * (|u.toLp x| ^ (q - 2) * u.toLp x * v.toLp x)
 
@@ -701,6 +705,7 @@ theorem nonlinDeriv_smul_right {s q : ℝ} {g : R3 → ℝ} (c : ℝ) (u v : Hs 
   rw [PaperLib.RealFracSobolev.toLp_smul, hx, Pi.smul_apply, smul_eq_mul]; ring
 
 /-- Continuous linear functional representation of `G'(u)` in `(H^s(ℝ³))^*`. -/
+@[nolint defsWithUnderscore]
 def nonlinDerivCLM {s q : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1) {g : R3 → ℝ}
     (hq : HasSubcritNonlinWeight s q g) (u : Hs s) : StrongDual ℝ (Hs s) :=
   LinearMap.mkContinuous

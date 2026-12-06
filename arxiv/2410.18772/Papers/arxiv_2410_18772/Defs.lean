@@ -181,8 +181,7 @@ def MixedGraphParts.toDigraph (M : MixedGraphParts V) : Digraph V where
 
 /-- Adjacency in `M.toDigraph` is the disjunction of undirected and directed adjacency. -/
 theorem MixedGraphParts.toDigraph_adj (M : MixedGraphParts V) {u v : V} :
-    M.toDigraph.Adj u v ↔ M.undirected.Adj u v ∨ M.directed.Adj u v :=
-  Iff.rfl
+    M.toDigraph.Adj u v ↔ M.undirected.Adj u v ∨ M.directed.Adj u v := by rfl
 
 /-- The combined digraph of a `MixedGraphParts` is a simple mixed graph. -/
 theorem MixedGraphParts.isSimpleMixedGraph_toDigraph (M : MixedGraphParts V) :

@@ -68,6 +68,7 @@ open scoped BigOperators
 /-! ### Classical real-valued indicator -/
 
 /-- Real-valued `0`/`1` indicator of a proposition `P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def indicatorReal (P : Prop) : ℝ := by
   classical
   exact if P then 1 else 0
@@ -117,6 +118,7 @@ section Basic
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Variance of a real-valued function on the Boolean cube (`main.tex:147-148`). -/
+@[nolint defsWithUnderscore]
 noncomputable def variance (f : (ι → Bool) → ℝ) : ℝ :=
   𝔼 x, (f x - 𝔼 y, f y) ^ 2
 
@@ -186,6 +188,7 @@ theorem variance_eq_zero_iff (f : (ι → Bool) → ℝ) :
     simp [h x]
 
 /-- Density (uniform probability) of a proposition on the Boolean cube. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformProb (P : (ι → Bool) → Prop) : ℝ :=
   𝔼 x : ι → Bool, indicatorReal (P x)
 
@@ -263,6 +266,7 @@ theorem uniformProb_mul_le_expect {P : (ι → Bool) → Prop} {F : (ι → Bool
 
 /-- Restriction of `f` to alive coordinates `S` with coordinates outside `S` fixed to `y`
 (`main.tex:179`). -/
+@[nolint defsWithUnderscore]
 def restrict (S : Finset ι) (y : ι → Bool) (f : (ι → Bool) → ℝ) : (ι → Bool) → ℝ :=
   fun x ↦ f (S.piecewise x y)
 
@@ -357,6 +361,7 @@ theorem expect_expect_restrict_sub_sq (f g : (ι → Bool) → ℝ) (S : Finset 
   expect_expect_piecewise_sq (fun x ↦ f x - g x) S
 
 /-- The alive coordinate set selected by a Boolean mask `s : ι → Bool`. -/
+@[nolint defsWithUnderscore]
 def aliveSet (s : ι → Bool) : Finset ι :=
   Finset.univ.filter fun i ↦ s i = true
 
@@ -372,11 +377,13 @@ theorem card_aliveSet_eq_weight (s : ι → Bool) : #(aliveSet s) = BitString.we
 
 /-- Expectation of `F S y` over a random restriction `(S, y)` with survival probability `p`
 (`main.tex:181`). -/
+@[nolint defsWithUnderscore]
 noncomputable def randomRestrictionExpect (p : ℝ) (F : Finset ι → (ι → Bool) → ℝ) : ℝ :=
   bernoulliAverage p fun s ↦ 𝔼 y, F (aliveSet s) y
 
 /-- Probability of an event `P S y` over a random restriction `(S, y)` with survival
 probability `p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def randomRestrictionProb (p : ℝ) (P : Finset ι → (ι → Bool) → Prop) : ℝ :=
   randomRestrictionExpect p fun S y ↦ indicatorReal (P S y)
 
@@ -495,11 +502,13 @@ theorem one_sub_div_le_randomRestrictionProb_lt {p t : ℝ} (hp0 : 0 ≤ p) (hp1
 
 /-- Expectation of `f(z)` where `z ← N_{ρ, S}(x)` agrees with `x` outside `S` and flips each bit
 in `S` independently with probability `(1 - ρ) / 2` (`main.tex:161-170`). -/
+@[nolint defsWithUnderscore]
 noncomputable def subcubeNoiseExpect (ρ : ℝ) (S : Finset ι) (f : (ι → Bool) → ℝ)
     (x : ι → Bool) : ℝ :=
   bernoulliAverage ((1 - ρ) / 2) fun P ↦ f (S.piecewise (x + P) x)
 
 /-- Probability of `P(z)` for `z ← N_{ρ, S}(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subcubeNoiseProb (ρ : ℝ) (S : Finset ι) (P : (ι → Bool) → Prop)
     (x : ι → Bool) : ℝ :=
   subcubeNoiseExpect ρ S (fun z ↦ indicatorReal (P z)) x
@@ -556,11 +565,13 @@ theorem subcubeNoiseProb_eq_zero_of_forall_not (ρ : ℝ) (S : Finset ι) {P : (
 
 /-- A function `f` is an `l`-junta if it depends only on a coordinate set `J` of size `≤ l`
 (`main.tex:177`). -/
+@[nolint defsWithUnderscore]
 def IsJunta (l : ℝ) (f : (ι → Bool) → ℝ) : Prop :=
   ∃ J : Finset ι, (#J : ℝ) ≤ l ∧ DependsOn f (J : Set ι)
 
 /-- A function `f` is an `(ε, l)`-junta if there is a subset `J` of size `≤ l` and a `J`-junta
 `u` with `𝔼[(f - u)²] ≤ ε` (`main.tex:177`). -/
+@[nolint defsWithUnderscore]
 def IsApproxJunta (ε l : ℝ) (f : (ι → Bool) → ℝ) : Prop :=
   ∃ J : Finset ι, (#J : ℝ) ≤ l ∧ ∃ u : (ι → Bool) → ℝ,
     DependsOn u (J : Set ι) ∧ 𝔼 x, (f x - u x) ^ 2 ≤ ε
@@ -583,15 +594,18 @@ theorem IsApproxJunta.mono {ε₁ ε₂ l₁ l₂ : ℝ} {f : (ι → Bool) → 
 
 /-- The finite set of sums `∑ B ∈ F, |f x - f (flipOn B x)|` over all pairwise disjoint families
 of blocks `F : Finset (Finset ι)`. -/
+@[nolint defsWithUnderscore]
 def blockSensitivityAtValues (f : (ι → Bool) → ℝ) (x : ι → Bool) : Set ℝ :=
   {v : ℝ | ∃ F : Finset (Finset ι), (F : Set (Finset ι)).PairwiseDisjoint id ∧
     v = ∑ B ∈ F, |f x - f (flipOn B x)|}
 
 /-- Real-valued block sensitivity of `f` at `x` (`main.tex:234`). -/
+@[nolint defsWithUnderscore]
 noncomputable def blockSensitivityAt (f : (ι → Bool) → ℝ) (x : ι → Bool) : ℝ :=
   sSup (blockSensitivityAtValues f x)
 
 /-- Real-valued block sensitivity of `f` (`main.tex:235`). -/
+@[nolint defsWithUnderscore]
 noncomputable def blockSensitivity (f : (ι → Bool) → ℝ) : ℝ :=
   sSup (Set.range (blockSensitivityAt f))
 
@@ -651,6 +665,7 @@ theorem blockSensitivity_le_iff [Finite ι] {f : (ι → Bool) → ℝ} {M : ℝ
 
 /-- An input `x` is `(r, ε)`-sensitive for `f` if some `y` within Hamming distance `r` has
 `|f x - f y| ≥ ε` (`main.tex:629`). -/
+@[nolint defsWithUnderscore]
 def IsSensitiveAt (r : ℕ) (ε : ℝ) (f : (ι → Bool) → ℝ) (x : ι → Bool) : Prop :=
   ∃ y : ι → Bool, hammingDist x y ≤ r ∧ ε ≤ |f x - f y|
 
@@ -666,6 +681,7 @@ end Basic
 
 /-- **Aaronson–Ambainis conjecture** (Conjecture 1.3, `main.tex:96-99`): every degree-`d`
 polynomial `f : {-1, 1}^n → [0, 1]` has a coordinate with influence `≥ poly(1 / d, Var[f])`. -/
+@[nolint defsWithUnderscore]
 def AaronsonAmbainisConjecture : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ {n d : ℕ}, 1 ≤ d → ∀ f : (Fin n → Bool) → ℝ,
     f ∈ lowDegree ℝ (Fin n) d → (∀ x, f x ∈ Set.Icc 0 1) →
@@ -674,6 +690,7 @@ def AaronsonAmbainisConjecture : Prop :=
 /-- **Decision-tree approximation conjecture for bounded low-degree polynomials**
 (Conjecture 1.2, `main.tex:88-91`): every degree-`d` polynomial `P : {-1, 1}^n → [0, 1]` can be
 `ε`-approximated in `L²` by a real-valued decision tree of depth `≤ poly(d, 1 / ε)`. -/
+@[nolint defsWithUnderscore]
 def ApproxPolyDecisionTreeConjecture : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ {n d : ℕ}, 1 ≤ d → ∀ (P : (Fin n → Bool) → ℝ) (ε : ℝ),
     P ∈ lowDegree ℝ (Fin n) d → (∀ x, P x ∈ Set.Icc 0 1) → 0 < ε →

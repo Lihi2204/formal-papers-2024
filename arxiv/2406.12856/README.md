@@ -9,14 +9,14 @@ Lean 4 formalization (proved under standard Lean axioms `propext`, `Classical.ch
   Delfim F. M. Torres
 - **Publication**: *Chaos, Solitons & Fractals* **181** (2024), Article 114653, 21 pp.
   ([DOI:10.1016/j.chaos.2024.114653](https://doi.org/10.1016/j.chaos.2024.114653))
-- **arXiv ID**: `arXiv:2406.12856` (staged source:
+- **arXiv ID**: `arXiv:2406.12856v1` (staged source:
   `Kanwal_Hussain_Avci_Etemad_Rezapour_Torres-rv.tex`)
 
 ## Formalization Notes
 
 All references cite the compiled LaTeX source
 `Kanwal_Hussain_Avci_Etemad_Rezapour_Torres-rv.tex`
-(`arXiv:2406.12856`). Every item below includes a compiling Lean counterexample on genuine
+(`arXiv:2406.12856v1`). Every item below includes a compiling Lean counterexample on genuine
 carriers satisfying the standing assumptions of the paper, together with the corresponding
 amended theorem proved under standard Lean axioms.
 
@@ -179,7 +179,7 @@ amended theorem proved under standard Lean axioms.
 - **Title**: *Dynamics of a Model of Polluted Lakes via Fractal-Fractional Operators with Two Different Numerical Algorithms*
 - **Author(s)**: Tanzeela Kanwal, Azhar Hussain, İbrahim Avcı, Sina Etemad, Shahram Rezapour, Delfim F. M. Torres
 - **Copyright**: Copyright © 2024 Tanzeela Kanwal, Azhar Hussain, İbrahim Avcı, Sina Etemad, Shahram Rezapour, Delfim F. M. Torres (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2406.12856 (`arXiv:2406.12856`); DOI: https://doi.org/10.1016/j.chaos.2024.114653; Chaos Solitons Fractals 181 (2024), Art. 114653, 21 pp
+- **Source**: https://arxiv.org/abs/2406.12856 (`arXiv:2406.12856v1`); DOI: https://doi.org/10.1016/j.chaos.2024.114653; Chaos Solitons Fractals 181 (2024), Art. 114653, 21 pp
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -226,4 +226,3 @@ non-singular regimes:
 | Section 5 | [`GlobalStability.lean`](Papers/arxiv_2406_12856/GlobalStability.lean) | Monotone-forcing fractional Gronwall lemmas, global coupled UH/GUH/UHR/GUHR stability for all $S \ge 0$ in Regimes A and B, unconditional stability on `biazarLakeNetwork` |
 | Sections 6–7 | [`Numerical.lean`](Papers/arxiv_2406_12856/Numerical.lean) | Uniform temporal grid, weighted star kernel `starRhs`, two-step Lagrange Adams–Bashforth scheme (`abmStepNetwork`, `abmTrajectory`), Newton polynomials scheme (`npmStepNetwork`, `npmTrajectory`), quadrature derivations, printed-formula counterexamples |
 | Sections 2, 6–8 | [`Applications.lean`](Papers/arxiv_2406_12856/Applications.lean) | Compartmental concentrations and fluxes, Regime A differential equivalence & continuous mass conservation, discrete ABM/NPM conservation, linear (Eq. (48)), exponential (Eq. (49)), and periodic (Eq. (50)) input models, joint non-vacuity witness |
-| Umbrella | [`../arxiv-2406.12856.lean`](Papers/arxiv_2406_12856/) | Public re-export of all seven modules |

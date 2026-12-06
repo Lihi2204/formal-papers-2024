@@ -10,7 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Papers.arxiv_2410_09555.Model
 
 /-!
@@ -21,17 +22,17 @@ Formalization of Section 4.1 (*Revenue Maximization*, Proposition 1) of Abdoulay
 
 When queue $1$ (`0 : Fin N`) has strictly higher immediate net value
 $p_1(0) = V_1'(0)\overline{D}_1(0) - \overline{C}_1(0) > p_i(0) > 0$ than every other queue
-$i \ne 1$, each inverse demand function $p_i(\lambda)$ is strictly decreasing on $[0, \infty)$, and
-queue $1$'s net revenue $\lambda_1 p_1(\lambda_1)$ is strictly increasing near $0$, there exists a
-threshold capacity $\underline{\kappa} > 0$ such that for every capacity $\kappa \in (0,
-\underline{\kappa}]$:
+$i \ne 1$, each inverse demand function $p_i(\lambda)$ is strictly decreasing on a neighborhood
+$[0, \delta_0)$, and queue $1$'s net revenue $\lambda_1 p_1(\lambda_1)$ is strictly increasing
+near $0$, there exists a threshold capacity $\underline{\kappa} > 0$ such that for every capacity
+$\kappa \in (0, \underline{\kappa}]$:
 1. Under uniform pricing ($p_1 = \dots = p_N = p$), setting $p^* = p_1(\kappa)$ allocates all
    capacity to queue $1$ ($\mathcal{S} = \{1\}$) and uniquely maximizes equilibrium revenue.
 2. Under relative pricing $(p_1, \dots, p_N)$, whenever queue $1$'s marginal revenue dominates
    every other queue's revenue on $[0, \kappa]$ (which holds on a sufficiently small interval
-   whenever $V_1', \overline{D}_1, \overline{C}_1$ have derivatives continuous at $0$), allocating
-   all capacity to queue $1$ ($\mathcal{S} = \{1\}$) likewise uniquely maximizes equilibrium
-   revenue.
+   whenever $V_1', \overline{D}_1, \overline{C}_1$ have right-derivatives on $[0, \delta_0)$
+   continuous from the right at $0$), allocating all capacity to queue $1$ ($\mathcal{S} = \{1\}$)
+   likewise uniquely maximizes equilibrium revenue.
 -/
 
 public section
@@ -83,7 +84,7 @@ theorem servedQueues_singleQueueOneAlloc [NeZero N] {κ : ℝ} (hκ : 0 < κ) :
 @[simp]
 theorem totalRevenue_singleQueueOneAlloc (M : ParallelQueueMarket N) [NeZero N] (κ : ℝ) :
     totalRevenue M (singleQueueOneAlloc N κ) = queueRevenue M 0 κ := by
-  rw [totalRevenue_apply, Fintype.sum_eq_single (0 : Fin N)]
+  rw [totalRevenue_apply M, Fintype.sum_eq_single (0 : Fin N)]
   · simp
   · intro i hi; simp [hi]
 
@@ -110,47 +111,70 @@ theorem hasDerivAt_queueRevenue (M : ParallelQueueMarket N) (i : Fin N) {x dV' d
   rw [hq]
   simpa only [one_mul, id_eq] using hr
 
-/-- If $V_1'$, $\overline{D}_1$, and $\overline{C}_1$ are differentiable on $[0, \delta_0)$ with
-derivatives continuous at $0$ and $p_1(0) = V_1'(0)\overline{D}_1(0) - \overline{C}_1(0) > 0$,
-then queue $1$'s marginal net revenue equals $p_1(0) > 0$ at $0$ and queue $1$'s net revenue is
-strictly increasing on $[0, \delta]$ for some $\delta > 0$. -/
+private theorem hasDerivWithinAt_queueRevenue (M : ParallelQueueMarket N) (i : Fin N)
+    {s : Set ℝ} {x dV' dD dC : ℝ}
+    (hV' : HasDerivWithinAt (M.marginalValue i) dV' s x)
+    (hD : HasDerivWithinAt (M.delayDiscount i) dD s x)
+    (hC : HasDerivWithinAt (M.delayCost i) dC s x) :
+    HasDerivWithinAt (queueRevenue M i)
+      (equilibriumPrice M i x +
+        x * (dV' * M.delayDiscount i x + M.marginalValue i x * dD - dC)) s x := by
+  have hp : HasDerivWithinAt (equilibriumPrice M i)
+      (dV' * M.delayDiscount i x + M.marginalValue i x * dD - dC) s x := by
+    rw [equilibriumPrice_fn]; exact (hV'.mul hD).sub hC
+  have hr := (hasDerivWithinAt_id x s).mul hp
+  have hq : queueRevenue M i = id * equilibriumPrice M i := by
+    ext y; exact queueRevenue_apply M i y
+  rw [hq]
+  simpa only [one_mul, id_eq] using hr
+
+/-- If $V_1'$, $\overline{D}_1$, and $\overline{C}_1$ are differentiable within $[0, \delta_0)$
+with derivatives continuous from the right at $0$ and
+$p_1(0) = V_1'(0)\overline{D}_1(0) - \overline{C}_1(0) > 0$, then queue $1$'s marginal net
+revenue equals $p_1(0) > 0$ at $0$ and queue $1$'s net revenue is strictly increasing on
+$[0, \delta]$ for some $\delta > 0$. -/
 theorem exists_strictMonoOn_queueRevenue_of_hasDerivAt (M : ParallelQueueMarket N) [NeZero N]
     {δ₀ : ℝ} (hδ₀ : 0 < δ₀) {dV' dD dC : ℝ → ℝ}
-    (hV' : ∀ x ∈ Set.Ico 0 δ₀, HasDerivAt (M.marginalValue 0) (dV' x) x)
-    (hD : ∀ x ∈ Set.Ico 0 δ₀, HasDerivAt (M.delayDiscount 0) (dD x) x)
-    (hC : ∀ x ∈ Set.Ico 0 δ₀, HasDerivAt (M.delayCost 0) (dC x) x)
-    (hdV' : ContinuousAt dV' 0) (hdD : ContinuousAt dD 0) (hdC : ContinuousAt dC 0)
+    (hV' : ∀ x ∈ Set.Ico 0 δ₀, HasDerivWithinAt (M.marginalValue 0) (dV' x) (Set.Ico 0 δ₀) x)
+    (hD : ∀ x ∈ Set.Ico 0 δ₀, HasDerivWithinAt (M.delayDiscount 0) (dD x) (Set.Ico 0 δ₀) x)
+    (hC : ∀ x ∈ Set.Ico 0 δ₀, HasDerivWithinAt (M.delayCost 0) (dC x) (Set.Ico 0 δ₀) x)
+    (hdV' : ContinuousWithinAt dV' (Set.Ico 0 δ₀) 0)
+    (hdD : ContinuousWithinAt dD (Set.Ico 0 δ₀) 0)
+    (hdC : ContinuousWithinAt dC (Set.Ico 0 δ₀) 0)
     (hpos₀ : 0 < equilibriumPrice M 0 0) :
     ∃ δ > 0, StrictMonoOn (queueRevenue M 0) (Set.Icc 0 δ) := by
   let dr : ℝ → ℝ := fun x ↦
     equilibriumPrice M 0 x +
       x * (dV' x * M.delayDiscount 0 x + M.marginalValue 0 x * dD x - dC x)
-  have hdr_deriv : ∀ x ∈ Set.Ico 0 δ₀, HasDerivAt (queueRevenue M 0) (dr x) x :=
-    fun x hx ↦ hasDerivAt_queueRevenue M 0 (hV' x hx) (hD x hx) (hC x hx)
+  have hdr_deriv :
+      ∀ x ∈ Set.Ico 0 δ₀, HasDerivWithinAt (queueRevenue M 0) (dr x) (Set.Ico 0 δ₀) x :=
+    fun x hx ↦ hasDerivWithinAt_queueRevenue M 0 (hV' x hx) (hD x hx) (hC x hx)
   have h0_mem : (0 : ℝ) ∈ Set.Ico 0 δ₀ := ⟨le_rfl, hδ₀⟩
-  have hcp : ContinuousAt (equilibriumPrice M 0) 0 := by
+  have hcp : ContinuousWithinAt (equilibriumPrice M 0) (Set.Ico 0 δ₀) 0 := by
     rw [equilibriumPrice_fn]
-    exact ((hV' 0 h0_mem).continuousAt.mul (hD 0 h0_mem).continuousAt).sub
-      (hC 0 h0_mem).continuousAt
-  have hcdr : ContinuousAt dr 0 :=
-    hcp.add (continuousAt_id.mul (((hdV'.mul (hD 0 h0_mem).continuousAt).add
-      ((hV' 0 h0_mem).continuousAt.mul hdD)).sub hdC))
+    exact ((hV' 0 h0_mem).continuousWithinAt.mul (hD 0 h0_mem).continuousWithinAt).sub
+      (hC 0 h0_mem).continuousWithinAt
+  have hcdr : ContinuousWithinAt dr (Set.Ico 0 δ₀) 0 :=
+    hcp.add (continuousWithinAt_id.mul
+      (((hdV'.mul (hD 0 h0_mem).continuousWithinAt).add
+        ((hV' 0 h0_mem).continuousWithinAt.mul hdD)).sub hdC))
   have hdr0 : dr 0 = equilibriumPrice M 0 0 := by simp [dr]
-  obtain ⟨δ₁, hδ₁, hball⟩ := Metric.continuousAt_iff.mp hcdr (dr 0 / 2) (by linarith)
+  obtain ⟨δ₁, hδ₁, hball⟩ := Metric.continuousWithinAt_iff.mp hcdr (dr 0 / 2) (by linarith)
   set δ := min (δ₀ / 2) (δ₁ / 2)
   have hsub : Set.Icc 0 δ ⊆ Set.Ico 0 δ₀ := fun x hx ↦
     ⟨hx.1, lt_of_le_of_lt hx.2 (lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδ₀))⟩
   have hpos_on : ∀ x ∈ Set.Icc 0 δ, 0 < dr x := by
     intro x hx
-    have hclose := hball (by
+    have hclose := hball (hsub hx) (by
       rw [Real.dist_eq, sub_zero, abs_of_nonneg hx.1]
       exact lt_of_le_of_lt hx.2 (lt_of_le_of_lt (min_le_right _ _) (half_lt_self hδ₁)))
     rw [Real.dist_eq, abs_lt] at hclose
     linarith
   exact ⟨δ, lt_min (half_pos hδ₀) (half_pos hδ₁),
     strictMonoOn_of_hasDerivWithinAt_pos (f' := dr) (convex_Icc 0 δ)
-      (fun x hx ↦ (hdr_deriv x (hsub hx)).continuousAt.continuousWithinAt)
-      (fun x hx ↦ (hdr_deriv x (hsub (interior_subset hx))).hasDerivWithinAt)
+      (fun x hx ↦ (hdr_deriv x (hsub hx)).continuousWithinAt.mono hsub)
+      (fun x hx ↦ (hdr_deriv x (hsub (interior_subset hx))).mono
+        (Set.Subset.trans interior_subset hsub))
       (fun x hx ↦ hpos_on x (interior_subset hx))⟩
 
 /-- Construction of the threshold capacity $\underline{\kappa} > 0$ such that
@@ -159,7 +183,7 @@ $1$'s net revenue $\lambda_1 p_1(\lambda_1)$ is strictly increasing on $[0, \und
 theorem exists_threshold_capacity_for_queue_one (M : ParallelQueueMarket N) [NeZero N]
     (hpos₀ : 0 < equilibriumPrice M 0 0)
     (hord : ∀ i : Fin N, i ≠ 0 → equilibriumPrice M i 0 < equilibriumPrice M 0 0)
-    (hcont₀ : ContinuousAt (equilibriumPrice M 0) 0)
+    (hcont₀ : ContinuousWithinAt (equilibriumPrice M 0) (Set.Ici 0) 0)
     (hrev_mono : ∃ δ > 0, StrictMonoOn (queueRevenue M 0) (Set.Icc 0 δ)) :
     ∃ κ_bar > 0,
       0 < equilibriumPrice M 0 κ_bar ∧
@@ -180,12 +204,12 @@ theorem exists_threshold_capacity_for_queue_one (M : ParallelQueueMarket N) [NeZ
   let b : ℝ := max 0 m
   have hb_lt : b < equilibriumPrice M 0 0 := max_lt hpos₀ hm_lt
   obtain ⟨δ₁, hδ₁, hball⟩ :=
-    Metric.continuousAt_iff.mp hcont₀ ((equilibriumPrice M 0 0 - b) / 2) (by linarith)
+    Metric.continuousWithinAt_iff.mp hcont₀ ((equilibriumPrice M 0 0 - b) / 2) (by linarith)
   obtain ⟨δ₂, hδ₂, hmono₂⟩ := hrev_mono
   set κ_bar := min (δ₁ / 2) δ₂
   have hκ_pos : 0 < κ_bar := lt_min (half_pos hδ₁) hδ₂
   have hb_lt_bar : b < equilibriumPrice M 0 κ_bar := by
-    have hclose := hball (by
+    have hclose := hball (x := κ_bar) (Set.mem_Ici.mpr hκ_pos.le) (by
       rw [Real.dist_eq, sub_zero, abs_of_pos hκ_pos]
       exact lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδ₁))
     rw [Real.dist_eq, abs_lt] at hclose
@@ -195,12 +219,13 @@ theorem exists_threshold_capacity_for_queue_one (M : ParallelQueueMarket N) [NeZ
   exact fun i hi ↦ lt_of_le_of_lt (le_trans (hm_ge i hi) (le_max_right 0 m)) hb_lt_bar
 
 private lemma equilibriumPrice_le_of_mem_Ioc {M : ParallelQueueMarket N} [NeZero N]
-    (hanti : StrictAntiOn (equilibriumPrice M 0) (Set.Ici 0))
-    {κ κ_bar : ℝ} (hκ : κ ∈ Set.Ioc 0 κ_bar) :
+    {κ κ_bar : ℝ}
+    (hanti : StrictAntiOn (equilibriumPrice M 0) (Set.Icc 0 κ_bar))
+    (hκ : κ ∈ Set.Ioc 0 κ_bar) :
     equilibriumPrice M 0 κ_bar ≤ equilibriumPrice M 0 κ := by
   rcases eq_or_lt_of_le hκ.2 with rfl | hlt
   · exact le_rfl
-  · exact (hanti hκ.1.le (le_trans hκ.1.le hκ.2) hlt).le
+  · exact (hanti ⟨hκ.1.le, hκ.2⟩ ⟨le_trans hκ.1.le hκ.2, le_rfl⟩ hlt).le
 
 private lemma queueOne_revenue_max_of_inactive_rest (M : ParallelQueueMarket N) [NeZero N]
     {κ_bar κ : ℝ} (hmono_bar : StrictMonoOn (queueRevenue M 0) (Set.Icc 0 κ_bar))
@@ -239,8 +264,8 @@ private lemma queueOne_revenue_max_of_inactive_rest (M : ParallelQueueMarket N) 
 \dots, 0)$ yields a capacity-feasible uniform-price equilibrium with $\mathcal{S} = \{1\}$, and
 uniquely maximizes total revenue among all capacity-feasible uniform-price equilibria. -/
 theorem uniform_price_revenue_max_allocates_to_queue_one (M : ParallelQueueMarket N) [NeZero N]
-    (hanti : ∀ i : Fin N, StrictAntiOn (equilibriumPrice M i) (Set.Ici 0))
     {κ_bar : ℝ}
+    (hanti : ∀ i : Fin N, StrictAntiOn (equilibriumPrice M i) (Set.Icc 0 κ_bar))
     (hpos_bar : 0 < equilibriumPrice M 0 κ_bar)
     (hord_bar : ∀ i : Fin N, i ≠ 0 → equilibriumPrice M i 0 < equilibriumPrice M 0 κ_bar)
     (hmono_bar : StrictMonoOn (queueRevenue M 0) (Set.Icc 0 κ_bar))
@@ -259,6 +284,8 @@ theorem uniform_price_revenue_max_allocates_to_queue_one (M : ParallelQueueMarke
   have hp_pos : 0 < p_star := lt_of_lt_of_le hpos_bar hp_le
   have hp_ord : ∀ i : Fin N, i ≠ 0 → equilibriumPrice M i 0 < p_star :=
     fun i hi ↦ lt_of_lt_of_le (hord_bar i hi) hp_le
+  have h0_mem : (0 : ℝ) ∈ Set.Icc 0 κ_bar := ⟨le_rfl, hκ.1.le.trans hκ.2⟩
+  have hκ_mem : κ ∈ Set.Icc 0 κ_bar := ⟨hκ.1.le, hκ.2⟩
   rw [isUniformPriceEqm_iff]
   refine ⟨⟨hp_pos.le, fun i ↦ ?_⟩, isCapacityFeasible_singleQueueOneAlloc hκ.1.le,
     servedQueues_singleQueueOneAlloc hκ.1, ?_⟩
@@ -270,17 +297,21 @@ theorem uniform_price_revenue_max_allocates_to_queue_one (M : ParallelQueueMarke
     obtain ⟨_, hloc⟩ := (isUniformPriceEqm_iff _ _ _).mp heqm
     obtain ⟨hlam_nonneg, hlam_sum⟩ := (isCapacityFeasible_iff _ _).mp hfeas
     have hloc0 := (isLocalEqmDemand_iff _ _ _ _).mp (hloc 0)
+    have hlam_mem : ∀ i, lam i ∈ Set.Icc 0 κ_bar := fun i ↦
+      ⟨hlam_nonneg i, le_trans (le_trans (Finset.single_le_sum (fun j _ ↦ hlam_nonneg j)
+        (Finset.mem_univ i)) (totalDemand_apply lam ▸ hlam_sum)) hκ.2⟩
     have hp_ge : p_star ≤ p := by
       by_contra hlt
       push Not at hlt
-      have hp0_lt : p < equilibriumPrice M 0 0 := lt_trans hlt (hanti 0 le_rfl hκ.1.le hκ.1)
+      have hp0_lt : p < equilibriumPrice M 0 0 :=
+        lt_trans hlt (hanti 0 h0_mem hκ_mem hκ.1)
       rcases hloc0 with ⟨_, hp_eq⟩ | ⟨_, hle⟩
       · have hκ_lt : κ < lam 0 := by
           by_contra hle_κ
           push Not at hle_κ
           rcases eq_or_lt_of_le hle_κ with heq | hlt'
           · linarith [show equilibriumPrice M 0 (lam 0) = p_star by simp [p_star, heq]]
-          · linarith [hanti 0 (hlam_nonneg 0) hκ.1.le hlt']
+          · linarith [hanti 0 (hlam_mem 0) hκ_mem hlt']
         have hlam0_le : lam 0 ≤ totalDemand lam := by
           rw [totalDemand_apply]
           exact Finset.single_le_sum (fun i _ ↦ hlam_nonneg i) (Finset.mem_univ (0 : Fin N))
@@ -289,7 +320,7 @@ theorem uniform_price_revenue_max_allocates_to_queue_one (M : ParallelQueueMarke
     have hlam_rest : ∀ i : Fin N, i ≠ 0 → lam i = 0 := by
       intro i hi
       rcases (isLocalEqmDemand_iff _ _ _ _).mp (hloc i) with ⟨hpos_i, _⟩ | ⟨hzero_i, _⟩
-      · exfalso; linarith [(hanti i le_rfl (hlam_nonneg i) hpos_i).le, hp_ord i hi]
+      · exfalso; linarith [(hanti i h0_mem (hlam_mem i) hpos_i).le, hp_ord i hi]
       · exact hzero_i
     obtain ⟨hrev_le, hrev_iff⟩ :=
       queueOne_revenue_max_of_inactive_rest M hmono_bar hκ hlam_nonneg hlam_sum hlam_rest
@@ -342,8 +373,8 @@ capacity-feasible relative-price equilibrium and uniquely maximizes total revenu
 capacity-feasible allocations. -/
 theorem relative_price_revenue_max_allocates_to_queue_one (M : ParallelQueueMarket N) [NeZero N]
     (hpos : ∀ i : Fin N, 0 < equilibriumPrice M i 0)
-    (hanti : ∀ i : Fin N, StrictAntiOn (equilibriumPrice M i) (Set.Ici 0))
     {κ_bar : ℝ}
+    (hanti : ∀ i : Fin N, StrictAntiOn (equilibriumPrice M i) (Set.Icc 0 κ_bar))
     (hpos_bar : 0 < equilibriumPrice M 0 κ_bar)
     (hmono_bar : StrictMonoOn (queueRevenue M 0) (Set.Icc 0 κ_bar))
     {κ : ℝ} (hκ : κ ∈ Set.Ioc 0 κ_bar)
@@ -393,13 +424,14 @@ theorem relative_price_revenue_max_allocates_to_queue_one (M : ParallelQueueMark
       (fun i hi ↦ hrest_zero i (Finset.mem_erase.mpr ⟨hi, Finset.mem_univ i⟩))).2.mp
       (heq_rev.trans (totalRevenue_singleQueueOneAlloc M κ).symm)
 
-/-- Mean-value-theorem verification that if queue $1$'s net revenue has derivative `dr` strictly
-above $p_i(0)$ on $[0, \kappa]$ and $p_i$ is strictly decreasing on $[0, \infty)$, then queue $1$'s
-marginal revenue dominates queue $i$'s revenue on $[0, \kappa]$. -/
+/-- Mean-value-theorem verification that if queue $1$'s net revenue has derivative `dr` within
+$[0, \kappa]$ strictly above $p_i(0)$ and $p_i$ is strictly decreasing on $[0, \kappa]$, then
+queue $1$'s marginal revenue dominates queue $i$'s revenue on $[0, \kappa]$. -/
 theorem marginalRevenueDominance_of_hasDerivAt (M : ParallelQueueMarket N) [NeZero N]
-    (hanti : ∀ i : Fin N, StrictAntiOn (equilibriumPrice M i) (Set.Ici 0))
-    {κ : ℝ} {dr : ℝ → ℝ}
-    (hdr : ∀ x ∈ Set.Icc 0 κ, HasDerivAt (queueRevenue M 0) (dr x) x)
+    {κ : ℝ}
+    (hanti : ∀ i : Fin N, StrictAntiOn (equilibriumPrice M i) (Set.Icc 0 κ))
+    {dr : ℝ → ℝ}
+    (hdr : ∀ x ∈ Set.Icc 0 κ, HasDerivWithinAt (queueRevenue M 0) (dr x) (Set.Icc 0 κ) x)
     (hdom : ∀ i : Fin N, i ≠ 0 → ∀ x ∈ Set.Icc 0 κ, equilibriumPrice M i 0 < dr x) :
     ∀ i : Fin N, i ≠ 0 → ∀ a ∈ Set.Icc 0 κ, ∀ x ∈ Set.Ioc 0 (κ - a),
       queueRevenue M i x < queueRevenue M 0 (a + x) - queueRevenue M 0 a := by
@@ -407,23 +439,26 @@ theorem marginalRevenueDominance_of_hasDerivAt (M : ParallelQueueMarket N) [NeZe
   have hsub : Set.Icc a (a + x) ⊆ Set.Icc 0 κ :=
     fun y hy ↦ ⟨le_trans ha.1 hy.1, le_trans hy.2 (by linarith [hx.2])⟩
   obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope (queueRevenue M 0) dr (by linarith [hx.1])
-    (fun y hy ↦ (hdr y (hsub hy)).continuousAt.continuousWithinAt)
-    (fun y hy ↦ hdr y (hsub (Set.Ioo_subset_Icc_self hy)))
+    (fun y hy ↦ (hdr y (hsub hy)).continuousWithinAt.mono hsub)
+    (fun y hy ↦ (hdr y (hsub (Set.Ioo_subset_Icc_self hy))).hasDerivAt
+      (Icc_mem_nhds (by linarith [ha.1, hy.1]) (by linarith [hx.2, hy.2])))
   have hdiff : queueRevenue M 0 (a + x) - queueRevenue M 0 a = dr c * x := by
     rw [hslope, add_sub_cancel_left, div_mul_cancel₀ _ (ne_of_gt hx.1)]
   have hrev_i : queueRevenue M i x ≤ equilibriumPrice M i 0 * x := by
     rw [queueRevenue_apply, mul_comm]
-    exact mul_le_mul_of_nonneg_right (hanti i le_rfl hx.1.le hx.1).le hx.1.le
+    have h0_mem : (0 : ℝ) ∈ Set.Icc 0 κ := ⟨le_rfl, le_trans ha.1 ha.2⟩
+    have hx_mem : x ∈ Set.Icc 0 κ := ⟨hx.1.le, by linarith [ha.1, hx.2]⟩
+    exact mul_le_mul_of_nonneg_right (hanti i h0_mem hx_mem hx.1).le hx.1.le
   linarith [mul_lt_mul_of_pos_right (hdom i hi c (hsub (Set.Ioo_subset_Icc_self hc))) hx.1]
 
 /-- Unified Proposition 1 (`FCW_25.tex`, Section 4.1): for every capacity $\kappa \in (0,
 \underline{\kappa}]$, both the revenue-maximizing uniform price and (under marginal-revenue
-dominance) the revenue-maximizing relative prices allocate all capacity to queue $1$
-($\mathcal{S} = \{1\}$). -/
+dominance) the revenue-maximizing relative prices are capacity-feasible equilibria allocating
+all capacity to queue $1$ ($\mathcal{S} = \{1\}$) and uniquely maximizing equilibrium revenue. -/
 theorem proposition_one_revenue_max_exclusion (M : ParallelQueueMarket N) [NeZero N]
     (hpos : ∀ i : Fin N, 0 < equilibriumPrice M i 0)
-    (hanti : ∀ i : Fin N, StrictAntiOn (equilibriumPrice M i) (Set.Ici 0))
     {κ_bar : ℝ}
+    (hanti : ∀ i : Fin N, StrictAntiOn (equilibriumPrice M i) (Set.Icc 0 κ_bar))
     (hpos_bar : 0 < equilibriumPrice M 0 κ_bar)
     (hord_bar : ∀ i : Fin N, i ≠ 0 → equilibriumPrice M i 0 < equilibriumPrice M 0 κ_bar)
     (hmono_bar : StrictMonoOn (queueRevenue M 0) (Set.Icc 0 κ_bar))
@@ -431,6 +466,11 @@ theorem proposition_one_revenue_max_exclusion (M : ParallelQueueMarket N) [NeZer
     (hmr : ∀ i : Fin N, i ≠ 0 → ∀ a ∈ Set.Icc 0 κ, ∀ x ∈ Set.Ioc 0 (κ - a),
       queueRevenue M i x < queueRevenue M 0 (a + x) - queueRevenue M 0 a) :
     let lam_star := singleQueueOneAlloc N κ
+    let p_rel : Fin N → ℝ :=
+      fun i ↦ if i = 0 then equilibriumPrice M 0 κ else equilibriumPrice M i 0
+    IsUniformPriceEqm M (equilibriumPrice M 0 κ) lam_star ∧
+    IsRelativePriceEqm M p_rel lam_star ∧
+    IsCapacityFeasible κ lam_star ∧
     servedQueues lam_star = {0} ∧
     (∀ (p : ℝ) (lam : Fin N → ℝ),
       IsUniformPriceEqm M p lam → IsCapacityFeasible κ lam →
@@ -441,29 +481,38 @@ theorem proposition_one_revenue_max_exclusion (M : ParallelQueueMarket N) [NeZer
       IsRelativePriceEqm M p lam → IsCapacityFeasible κ lam →
         totalRevenue M lam ≤ totalRevenue M lam_star ∧
         (totalRevenue M lam = totalRevenue M lam_star ↔ lam = lam_star)) := by
-  intro lam_star
-  obtain ⟨_, _, hserv, hunif⟩ :=
+  intro lam_star p_rel
+  obtain ⟨hunif_eqm, hfeas, hserv, hunif⟩ :=
     uniform_price_revenue_max_allocates_to_queue_one M hanti hpos_bar hord_bar hmono_bar hκ
-  obtain ⟨_, _, _, hrel⟩ :=
+  obtain ⟨hrel_eqm, _, _, hrel⟩ :=
     relative_price_revenue_max_allocates_to_queue_one M hpos hanti hpos_bar hmono_bar hκ hmr
-  exact ⟨hserv, hunif, fun p lam _ hfeas ↦ hrel lam hfeas⟩
+  exact ⟨hunif_eqm, hrel_eqm, hfeas, hserv, hunif, fun p lam _ hfeas' ↦ hrel lam hfeas'⟩
 
 /-- Unconditional existence form of Proposition 1 (`FCW_25.tex`, Section 4.1): when queue $1$'s
-marginal value and delay functions have derivatives continuous at $0$ and
+marginal value and delay functions have right-derivatives on $[0, \delta_0)$ continuous from the
+right at $0$, each inverse demand function $p_i$ is strictly decreasing on $[0, \delta_0)$, and
 $p_1(0) > p_i(0) > 0$ for all $i \ne 1$, there exists a threshold capacity $\underline{\kappa} > 0$
-below which both uniform and relative revenue-maximizing pricing allocate all capacity to queue $1$
-($\mathcal{S} = \{1\}$). -/
+below which both uniform and relative revenue-maximizing pricing yield capacity-feasible equilibria
+allocating all capacity to queue $1$ ($\mathcal{S} = \{1\}$). -/
 theorem exists_proposition_one_threshold_of_hasDerivAt (M : ParallelQueueMarket N) [NeZero N]
     (hpos : ∀ i : Fin N, 0 < equilibriumPrice M i 0)
     (hord : ∀ i : Fin N, i ≠ 0 → equilibriumPrice M i 0 < equilibriumPrice M 0 0)
-    (hanti : ∀ i : Fin N, StrictAntiOn (equilibriumPrice M i) (Set.Ici 0))
-    {δ₀ : ℝ} (hδ₀ : 0 < δ₀) {dV' dD dC : ℝ → ℝ}
-    (hV' : ∀ x ∈ Set.Ico 0 δ₀, HasDerivAt (M.marginalValue 0) (dV' x) x)
-    (hD : ∀ x ∈ Set.Ico 0 δ₀, HasDerivAt (M.delayDiscount 0) (dD x) x)
-    (hC : ∀ x ∈ Set.Ico 0 δ₀, HasDerivAt (M.delayCost 0) (dC x) x)
-    (hdV' : ContinuousAt dV' 0) (hdD : ContinuousAt dD 0) (hdC : ContinuousAt dC 0) :
+    {δ₀ : ℝ} (hδ₀ : 0 < δ₀)
+    (hanti : ∀ i : Fin N, StrictAntiOn (equilibriumPrice M i) (Set.Ico 0 δ₀))
+    {dV' dD dC : ℝ → ℝ}
+    (hV' : ∀ x ∈ Set.Ico 0 δ₀, HasDerivWithinAt (M.marginalValue 0) (dV' x) (Set.Ico 0 δ₀) x)
+    (hD : ∀ x ∈ Set.Ico 0 δ₀, HasDerivWithinAt (M.delayDiscount 0) (dD x) (Set.Ico 0 δ₀) x)
+    (hC : ∀ x ∈ Set.Ico 0 δ₀, HasDerivWithinAt (M.delayCost 0) (dC x) (Set.Ico 0 δ₀) x)
+    (hdV' : ContinuousWithinAt dV' (Set.Ico 0 δ₀) 0)
+    (hdD : ContinuousWithinAt dD (Set.Ico 0 δ₀) 0)
+    (hdC : ContinuousWithinAt dC (Set.Ico 0 δ₀) 0) :
     ∃ κ_bar > 0, ∀ κ ∈ Set.Ioc 0 κ_bar,
       let lam_star := singleQueueOneAlloc N κ
+      let p_rel : Fin N → ℝ :=
+        fun i ↦ if i = 0 then equilibriumPrice M 0 κ else equilibriumPrice M i 0
+      IsUniformPriceEqm M (equilibriumPrice M 0 κ) lam_star ∧
+      IsRelativePriceEqm M p_rel lam_star ∧
+      IsCapacityFeasible κ lam_star ∧
       servedQueues lam_star = {0} ∧
       (∀ (p : ℝ) (lam : Fin N → ℝ),
         IsUniformPriceEqm M p lam → IsCapacityFeasible κ lam →
@@ -491,34 +540,36 @@ theorem exists_proposition_one_threshold_of_hasDerivAt (M : ParallelQueueMarket 
   let dr : ℝ → ℝ := fun x ↦
     equilibriumPrice M 0 x +
       x * (dV' x * M.delayDiscount 0 x + M.marginalValue 0 x * dD x - dC x)
-  have hdr_deriv : ∀ x ∈ Set.Ico 0 δ₀, HasDerivAt (queueRevenue M 0) (dr x) x :=
-    fun x hx ↦ hasDerivAt_queueRevenue M 0 (hV' x hx) (hD x hx) (hC x hx)
+  have hdr_deriv :
+      ∀ x ∈ Set.Ico 0 δ₀, HasDerivWithinAt (queueRevenue M 0) (dr x) (Set.Ico 0 δ₀) x :=
+    fun x hx ↦ hasDerivWithinAt_queueRevenue M 0 (hV' x hx) (hD x hx) (hC x hx)
   have h0_mem : (0 : ℝ) ∈ Set.Ico 0 δ₀ := ⟨le_rfl, hδ₀⟩
-  have hcp : ContinuousAt (equilibriumPrice M 0) 0 := by
+  have hcp : ContinuousWithinAt (equilibriumPrice M 0) (Set.Ico 0 δ₀) 0 := by
     rw [equilibriumPrice_fn]
-    exact ((hV' 0 h0_mem).continuousAt.mul (hD 0 h0_mem).continuousAt).sub
-      (hC 0 h0_mem).continuousAt
-  have hcdr : ContinuousAt dr 0 :=
-    hcp.add (continuousAt_id.mul (((hdV'.mul (hD 0 h0_mem).continuousAt).add
-      ((hV' 0 h0_mem).continuousAt.mul hdD)).sub hdC))
+    exact ((hV' 0 h0_mem).continuousWithinAt.mul (hD 0 h0_mem).continuousWithinAt).sub
+      (hC 0 h0_mem).continuousWithinAt
+  have hcdr : ContinuousWithinAt dr (Set.Ico 0 δ₀) 0 :=
+    hcp.add (continuousWithinAt_id.mul
+      (((hdV'.mul (hD 0 h0_mem).continuousWithinAt).add
+        ((hV' 0 h0_mem).continuousWithinAt.mul hdD)).sub hdC))
   have hdr0 : dr 0 = equilibriumPrice M 0 0 := by simp [dr]
   obtain ⟨δ₁, hδ₁, hball_p⟩ :=
-    Metric.continuousAt_iff.mp hcp ((equilibriumPrice M 0 0 - b) / 2) (by linarith)
+    Metric.continuousWithinAt_iff.mp hcp ((equilibriumPrice M 0 0 - b) / 2) (by linarith)
   obtain ⟨δ₂, hδ₂, hball_dr⟩ :=
-    Metric.continuousAt_iff.mp hcdr ((dr 0 - b) / 2) (by linarith)
+    Metric.continuousWithinAt_iff.mp hcdr ((dr 0 - b) / 2) (by linarith)
   set κ_bar := min (δ₀ / 2) (min (δ₁ / 2) (δ₂ / 2))
   have hκ_pos : 0 < κ_bar := lt_min (half_pos hδ₀) (lt_min (half_pos hδ₁) (half_pos hδ₂))
   have hsub : Set.Icc 0 κ_bar ⊆ Set.Ico 0 δ₀ := fun x hx ↦
     ⟨hx.1, lt_of_le_of_lt hx.2 (lt_of_le_of_lt (min_le_left _ _) (half_lt_self hδ₀))⟩
   have hb_lt_p : b < equilibriumPrice M 0 κ_bar := by
-    have hclose := hball_p (by
+    have hclose := hball_p (hsub ⟨hκ_pos.le, le_rfl⟩) (by
       rw [Real.dist_eq, sub_zero, abs_of_pos hκ_pos]
       exact lt_of_le_of_lt (le_trans (min_le_right _ _) (min_le_left _ _)) (half_lt_self hδ₁))
     rw [Real.dist_eq, abs_lt] at hclose
     linarith
   have hdr_gt_b : ∀ x ∈ Set.Icc 0 κ_bar, b < dr x := by
     intro x hx
-    have hclose := hball_dr (by
+    have hclose := hball_dr (hsub hx) (by
       rw [Real.dist_eq, sub_zero, abs_of_nonneg hx.1]
       exact lt_of_le_of_lt hx.2
         (lt_of_le_of_lt (le_trans (min_le_right _ _) (min_le_right _ _)) (half_lt_self hδ₂)))
@@ -526,15 +577,20 @@ theorem exists_proposition_one_threshold_of_hasDerivAt (M : ParallelQueueMarket 
     linarith
   have hmono_bar : StrictMonoOn (queueRevenue M 0) (Set.Icc 0 κ_bar) :=
     strictMonoOn_of_hasDerivWithinAt_pos (f' := dr) (convex_Icc 0 κ_bar)
-      (fun x hx ↦ (hdr_deriv x (hsub hx)).continuousAt.continuousWithinAt)
-      (fun x hx ↦ (hdr_deriv x (hsub (interior_subset hx))).hasDerivWithinAt)
+      (fun x hx ↦ (hdr_deriv x (hsub hx)).continuousWithinAt.mono hsub)
+      (fun x hx ↦ (hdr_deriv x (hsub (interior_subset hx))).mono
+        (Set.Subset.trans interior_subset hsub))
       (fun x hx ↦ lt_of_le_of_lt (le_max_left 0 m) (hdr_gt_b x (interior_subset hx)))
+  have hanti_bar : ∀ i : Fin N, StrictAntiOn (equilibriumPrice M i) (Set.Icc 0 κ_bar) :=
+    fun i ↦ (hanti i).mono hsub
   refine ⟨κ_bar, hκ_pos, fun κ hκ ↦ ?_⟩
-  have hmr := marginalRevenueDominance_of_hasDerivAt M hanti
-    (fun x hx ↦ hdr_deriv x (hsub ⟨hx.1, le_trans hx.2 hκ.2⟩))
+  have hsub_κ : Set.Icc 0 κ ⊆ Set.Icc 0 κ_bar := Set.Icc_subset_Icc_right hκ.2
+  have hmr := marginalRevenueDominance_of_hasDerivAt M
+    (fun i ↦ (hanti_bar i).mono hsub_κ)
+    (fun x hx ↦ (hdr_deriv x (hsub (hsub_κ hx))).mono (Set.Subset.trans hsub_κ hsub))
     (fun i hi x hx ↦ lt_of_le_of_lt (le_trans (hm_ge i hi) (le_max_right 0 m))
-      (hdr_gt_b x ⟨hx.1, le_trans hx.2 hκ.2⟩))
-  exact proposition_one_revenue_max_exclusion M hpos hanti
+      (hdr_gt_b x (hsub_κ hx)))
+  exact proposition_one_revenue_max_exclusion M hpos hanti_bar
     (lt_of_le_of_lt (le_max_left 0 m) hb_lt_p)
     (fun i hi ↦ lt_of_le_of_lt (le_trans (hm_ge i hi) (le_max_right 0 m)) hb_lt_p)
     hmono_bar hκ hmr

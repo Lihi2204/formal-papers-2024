@@ -18,7 +18,7 @@ import Mathlib.Topology.Baire.LocallyCompactRegular
 /-!
 # Section 5 Counterexamples: Indecomposable Unions, Fans, Bouquet, Solenoid, and Sine Curve
 
-Formalizes six counterexamples from Section `\label{xhn(x)}` (`main.tex` L880–1062) of
+Formalizes six counterexamples from Section 5 (`main.tex` L880–1062) of
 `arXiv:2403.15595v1` under standard Lean axioms: the one-point union of two indecomposable
 continua (`SolenoidWedge`), the shrinking harmonic fan, the Cantor circle
 bouquet, dyadic solenoid singletons, the one-sided topologist's sine curve
@@ -388,8 +388,46 @@ theorem ncHyperspace_one_inter_singletons_cantorCircleBouquet :
       (nonCutHyperspace_cc (X := CantorCircleBouquet) ▸
         nonCutHyperspace_subset_ncHyperspace .cc 1))
 
-/-- `CantorCircleBouquet` is not aposyndetic at `cantorCircleBase`, yet
-`NC_1(X) ∩ F_1(X) = CC_1(X) ∩ F_1(X) = {{p} | p ≠ cantorCircleBase}`. -/
+/-- `CantorCircleBouquet` is in fact aposyndetic at `cantorCircleBase`, witnessing the wording
+discrepancy in Example 5.16 (`main.tex:974`, which writes "not aposyndetic at
+$[\mathcal{C} \times \{q\}]$" where aposyndesis *with respect to* $\{[\mathcal{C} \times \{q\}]\}$
+fails). -/
+theorem isAposyndeticAt_cantorCircleBase :
+    IsAposyndeticAt CantorCircleBouquet cantorCircleBase := by
+  rw [isAposyndeticAt_iff]; intro q hq
+  obtain ⟨⟨c₀, z₀⟩, rfl, hz₀1, -⟩ := exists_mk_of_ne_cantorCircleBase hq
+  obtain ⟨Arc, U, hArc, hU_o, hU_sub, h1U, -, hz₀_not⟩ :=
+    exists_circle_arc_compl_singleton hz₀1 hz₀1.symm
+  let c₁ : cantorSet := ⟨0, zero_mem_cantorSet⟩
+  let B : Set CantorCircleBouquet := cantorCircleMk '' ((univ : Set cantorSet) ×ˢ Arc)
+  have heq : B = ⋃ c : cantorSet, (fun w : Circle ↦ cantorCircleMk (c, w)) '' Arc := by
+    ext x; simp only [B, mem_image, mem_prod, mem_univ, true_and, mem_iUnion]
+    exact ⟨fun ⟨p, hp, hx⟩ ↦ ⟨p.1, p.2, hp, hx⟩, fun ⟨c, w, hw, hx⟩ ↦ ⟨(c, w), hw, hx⟩⟩
+  have h1Arc : (1 : Circle) ∈ Arc := hU_sub h1U
+  have hB_conn : IsConnected B := heq ▸ ⟨⟨cantorCircleBase, mem_iUnion.mpr
+      ⟨c₁, 1, h1Arc, cantorCircleMk_one c₁⟩⟩,
+    isPreconnected_iUnion ⟨cantorCircleBase, mem_iInter.mpr fun c ↦
+      ⟨1, h1Arc, cantorCircleMk_one c⟩⟩ fun c ↦ (hArc.isConnected.image _
+      (cantorCircleMk.continuous.comp
+        (continuous_const.prodMk continuous_id)).continuousOn).isPreconnected⟩
+  have hV_open : IsOpen (cantorCircleMk '' ((univ : Set cantorSet) ×ˢ U)) :=
+    isQuotientMap_cantorCircleMk.isOpen_preimage.mp <| by
+      convert isOpen_univ.prod hU_o; ext ⟨c, w⟩
+      simp only [mem_preimage, mem_image, mem_prod, mem_univ, true_and, Prod.exists]
+      refine ⟨fun ⟨c', w', hw', hEq⟩ ↦ ?_, fun h ↦ ⟨c, w, h, rfl⟩⟩
+      rcases cantorCircleMk_eq_iff.mp hEq with ⟨_, hw1⟩ | hcw
+      · exact (show w = 1 from hw1) ▸ h1U
+      · exact (Prod.mk.inj hcw).2 ▸ hw'
+  refine isAposyndeticAtWith_iff.mpr ⟨B, ⟨hB_conn.nonempty,
+      (isCompact_univ.prod hArc.isCompact).image cantorCircleMk.continuous, hB_conn⟩,
+    fun _ ⟨⟨c, w⟩, ⟨_, hw⟩, hEq⟩ hEq₀ ↦ (cantorCircleMk_eq_iff.mp (hEq.trans hEq₀)).elim
+      (fun h ↦ hz₀1 h.2) fun hcw ↦ hz₀_not ((Prod.mk.inj hcw).2 ▸ hw),
+    interior_maximal (image_mono (prod_mono_right hU_sub)) hV_open
+      ⟨(c₁, 1), ⟨mem_univ c₁, h1U⟩, cantorCircleMk_one c₁⟩⟩
+
+/-- `CantorCircleBouquet` is not aposyndetic with respect to `{cantorCircleBase}` (and is not
+aposyndetic), yet `NC_1(X) ∩ F_1(X) = CC_1(X) ∩ F_1(X) = {{p} | p ≠ cantorCircleBase}`
+(Example 5.16, `main.tex:973–975`; see `isAposyndeticAt_cantorCircleBase`). -/
 theorem cantorCircleBouquet_singletons_eq :
     ¬ IsAposyndeticWith CantorCircleBouquet {cantorCircleBase} ∧
       ¬ IsAposyndetic CantorCircleBouquet ∧

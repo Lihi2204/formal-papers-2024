@@ -57,9 +57,8 @@ approximation on missing-digit fractals* (`arXiv:2412.12070`), proved under stan
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1083–1297 (§2.4
-`\label{sec: rectangle}`, definitions of $A_n(\mathbf{d})$ and $A_n^\circ(\mathbf{d})$, and
-the Lebesgue second-moment estimate `\label{LebesgueEstimate}`).
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1083–1297 (§2.4, definitions of
+$A_n(\mathbf{d})$ and $A_n^\circ(\mathbf{d})$, and the Lebesgue second-moment estimate Theorem 2.8).
 -/
 
 public section

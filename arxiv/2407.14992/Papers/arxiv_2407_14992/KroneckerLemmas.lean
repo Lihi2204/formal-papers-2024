@@ -46,20 +46,20 @@ RLT inequalities by Burer's two-ball cone in `arXiv:2407.14992v1`.
 
 ## Source correspondence
 
-Formalizes Section 3.3 (`\label{sec:Kron:proof}`, lines 340–461) and Appendix A (lines 660–707) of
+Formalizes Section 3.3 (`main2.4.tex:317-461`) and Appendix A (`main2.4.tex:660-707`) of
 `main2.4.tex` (`arXiv:2407.14992v1`):
-- `\label{lem:kron_equivalence}`: `Papers.arxiv_2407_14992.kroneckerRLTTwo_sum_outerSelf_eq`,
+- Lemma 2 (`main2.4.tex:340-345`): `Papers.arxiv_2407_14992.kroneckerRLTTwo_sum_outerSelf_eq`,
   `Papers.arxiv_2407_14992.kroneckerRLTTwo_sum_outerSelf_sub_eq`,
   `Papers.arxiv_2407_14992.kroneckerRLTTwo_sum_outerSelf_fin_of_sum_eq_one`,
   `Papers.arxiv_2407_14992.homogKroneckerRLTTwo_sum_outerSelf_liftVec_one`,
   `Papers.arxiv_2407_14992.kroneckerRLTTwo_sum_outerSelf_ne_of_sum_ne_one_witness`.
-- `\label{lem:compare_kron}` and Appendix A:
+- Lemma 3 (`main2.4.tex:353-364`) and Appendix A (`main2.4.tex:660-707`):
   `Papers.arxiv_2407_14992.kronSliceVec`, `Papers.arxiv_2407_14992.kronSliceScalar`,
   `Papers.arxiv_2407_14992.dotProduct_ballArrow_mulVec_slice_unscaled`,
   `Papers.arxiv_2407_14992.dotProduct_ballArrow_mulVec_slice`,
   `Papers.arxiv_2407_14992.dotProduct_kronecker_ballArrow_eq`,
   `Papers.arxiv_2407_14992.dotProduct_kronecker_ballArrow_ge`.
-- `\label{thm:better_than_kron}`, `\label{eq:implied}` (algebraic PSD engine):
+- Theorem 5 (`main2.4.tex:348-350`), Eq. (10) (`main2.4.tex:456-459`, algebraic PSD engine):
   `Papers.arxiv_2407_14992.burerAct_burerBallVecSingle_outerSelf_liftVec_one`,
   `Papers.arxiv_2407_14992.burerAct_burerBallVecSingle_sum_outerSelf`,
   `Papers.arxiv_2407_14992.moment_bounds_of_burerAct_mem`,
@@ -71,7 +71,7 @@ Formalizes Section 3.3 (`\label{sec:Kron:proof}`, lines 340–461) and Appendix 
 
 ## Formalization Notes
 
-In `arXiv:2407.14992v1`, `\label{lem:kron_equivalence}` states for arbitrary real weights
+In `arXiv:2407.14992v1`, Lemma 2 (`main2.4.tex:340-345`) states for arbitrary real weights
 $\alpha_1, \dots, \alpha_r \in \mathbb{R}$ that
 $\mathcal{K}(\sum_{i=1}^r \alpha_i x_i x_i^\top, \sum_{i=1}^r \alpha_i x_i) =
 \sum_{i=1}^r \alpha_i (\mathcal{A}_2(x_i) \otimes \mathcal{A}_1(x_i))$ (written with $x$ in place
@@ -85,11 +85,14 @@ general unnormalized weights
 (`Papers.arxiv_2407_14992.kroneckerRLTTwo_sum_outerSelf_ne_of_sum_ne_one_witness`), whereas the
 homogenized linear operator satisfies the identity without normalization
 (`Papers.arxiv_2407_14992.homogKroneckerRLTTwo_sum_outerSelf_liftVec_one`). In the proof of
-`\label{thm:better_than_kron}`, positive ray weights $\alpha_i > 0$ can be normalized to satisfy
-$\sum_{i=1}^r \alpha_i = 1$, so the main results are unaffected.
+Theorem 5 (`main2.4.tex:371-461`), positive ray weights $\alpha_i > 0$ can be normalized to satisfy
+$\sum_{i=1}^r \alpha_i = 1$, so the main results are unaffected. Likewise, Lemma 3
+(`main2.4.tex:353-364` and `main2.4.tex:660-707`) divides by $r_1$ and $r_2$, so
+`dotProduct_ballArrow_mulVec_slice`, `dotProduct_kronecker_ballArrow_eq`, and
+`dotProduct_kronecker_ballArrow_ge` require `0 < r₁` and `0 < r₂`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Kronecker
 
@@ -205,24 +208,26 @@ variable {n : ℕ}
 
 /-- Spatial `j`-th slice `v^j ∈ EuclideanSpace ℝ (Fin n)` of `𝒱 : Fin (n + 1) × Fin (n + 1) → ℝ`,
 sending `k : Fin n` to `𝒱 (j, k.castSucc)`. -/
+@[nolint defsWithUnderscore]
 def kronSliceVec (𝒱 : Fin (n + 1) × Fin (n + 1) → ℝ) (j : Fin (n + 1)) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun k ↦ 𝒱 (j, k.castSucc)
 
 lemma kronSliceVec_def (𝒱 : Fin (n + 1) × Fin (n + 1) → ℝ) (j : Fin (n + 1)) :
-    kronSliceVec 𝒱 j = WithLp.toLp 2 fun k ↦ 𝒱 (j, k.castSucc) := rfl
+    kronSliceVec 𝒱 j = WithLp.toLp 2 fun k ↦ 𝒱 (j, k.castSucc) := by rfl
 
 @[simp, grind =] lemma kronSliceVec_apply (𝒱 : Fin (n + 1) × Fin (n + 1) → ℝ)
     (j : Fin (n + 1)) (k : Fin n) :
-    kronSliceVec 𝒱 j k = 𝒱 (j, k.castSucc) := rfl
+    kronSliceVec 𝒱 j k = 𝒱 (j, k.castSucc) := by rfl
 
 /-- Scalar `j`-th slice `b_j ∈ ℝ` of `𝒱 : Fin (n + 1) × Fin (n + 1) → ℝ`, equal to
 `𝒱 (j, Fin.last n)`. -/
+@[nolint defsWithUnderscore]
 def kronSliceScalar (𝒱 : Fin (n + 1) × Fin (n + 1) → ℝ) (j : Fin (n + 1)) : ℝ :=
   𝒱 (j, Fin.last n)
 
 lemma kronSliceScalar_def (𝒱 : Fin (n + 1) × Fin (n + 1) → ℝ) (j : Fin (n + 1)) :
-    kronSliceScalar 𝒱 j = 𝒱 (j, Fin.last n) := rfl
+    kronSliceScalar 𝒱 j = 𝒱 (j, Fin.last n) := by rfl
 
 /-- Unscaled bilinear expansion of `(v^i, b_i)ᵀ ballArrow x c₁ r₁ (v^j, b_j)` for slices `i` and
 `j` of `𝒱 : Fin (n + 1) × Fin (n + 1) → ℝ`. -/
@@ -547,6 +552,7 @@ theorem moment_bounds_of_burerAct_mem
 `[[ (∑ i, α i * η i) I_n, ∑ i, (α i * η i) • x i ],
   [ (∑ i, (α i * η i) • x i)ᵀ, ∑ i, α i * η i * ‖x i‖ ^ 2 ]]`
 associated with weights `α, η : Fin r → ℝ` and points `x : Fin r → EuclideanSpace ℝ (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kronMomentMatrix (α η : Fin r → ℝ) (x : Fin r → EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   Matrix.of fun p q ↦ Fin.lastCases
@@ -558,7 +564,7 @@ lemma kronMomentMatrix_def (α η : Fin r → ℝ) (x : Fin r → EuclideanSpace
     kronMomentMatrix α η x = Matrix.of fun p q ↦ Fin.lastCases
       (Fin.lastCases (∑ i, α i * η i * ‖x i‖ ^ 2) (fun l ↦ ∑ i, α i * η i * x i l) q)
       (fun k ↦ Fin.lastCases (∑ i, α i * η i * x i k)
-        (fun l ↦ if k = l then ∑ i, α i * η i else 0) q) p := rfl
+        (fun l ↦ if k = l then ∑ i, α i * η i else 0) q) p := by rfl
 
 @[simp, grind =] lemma kronMomentMatrix_castSucc_castSucc (α η : Fin r → ℝ)
     (x : Fin r → EuclideanSpace ℝ (Fin n)) (k l : Fin n) :

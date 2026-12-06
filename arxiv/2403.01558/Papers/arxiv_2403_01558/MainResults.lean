@@ -47,6 +47,7 @@ Specifically, we establish:
 
 /-- Two-type channel strength profile where the first `w` users have channel strength `α ∈ (0, 1]`
 and the remaining `K - w` users have unit channel strength `1` (Section III, Theorem 2). -/
+@[nolint defsWithUnderscore]
 def twoTypeChannelParams (K w : ℕ) (hw1 : 1 ≤ w) (hwK : w < K) (α : ℝ)
     (hα0 : 0 < α) (hα1 : α ≤ 1) : ChannelParams K where
   α k := if k.1 < w then α else 1
@@ -88,6 +89,7 @@ theorem twoTypeChannelParams_α_of_ge {K w : ℕ} (hw1 : 1 ≤ w) (hwK : w < K) 
 
 /-- Two-type quality allocation where the first `w` users receive quality `Q ∈ [0, 1]` and the
 remaining `K - w` users receive full quality `1` (Section III, Theorem 2). -/
+@[nolint defsWithUnderscore]
 def twoTypeQualityProfile (K w : ℕ) (hwK : w < K) (Q : ℝ)
     (hQ0 : 0 ≤ Q) (hQ1 : Q ≤ 1) : QualityProfile K where
   Q k := if k.1 < w then Q else 1
@@ -439,6 +441,29 @@ theorem corollary_max_quality_optimal {K t w : ℕ} (hw1 : 1 ≤ w) (hwK : w < K
     ring
   linarith
 
+/-- **Corollary 1 (Optimality via `deliveryTime`, Eq. (12))**: `twoTypeOptQuality K t w α`
+is the largest degraded-user quality `Q ∈ [0, 1]` whose achievable `deliveryTime` does not exceed
+`T_MAN`. -/
+theorem corollary_max_quality_optimal_deliveryTime {K t w : ℕ} (hw1 : 1 ≤ w) (hwK : w < K)
+    (ht : t < K) {α Q : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) (hQ0 : 0 ≤ Q) (hQ1 : Q ≤ 1)
+    (hdelay :
+      let _ : NeZero K := ⟨by omega⟩
+      deliveryTime K t (twoTypeChannelParams K w hw1 hwK α hα0 hα1)
+        (twoTypeQualityProfile K w hwK Q hQ0 hQ1) ≤ tMAN K t) :
+    Q ≤ twoTypeOptQuality K t w α := by
+  let _ : NeZero K := ⟨by omega⟩
+  have htwo : twoTypeDeliveryTime K t w α Q ≤ tMAN K t := by
+    rw [twoTypeDeliveryTime_def]
+    refine max_le ?_ le_rfl
+    let uw : Fin K := ⟨w - 1, by omega⟩
+    have huw : uw.1 < w := by dsimp [uw]; omega
+    have hidx : K - (uw.1 + 1) = K - w := by dsimp [uw]; omega
+    have hterm := twoType_term_of_lt (t := t) hw1 hwK hα0 hα1 hQ0 hQ1 huw
+    rw [hidx] at hterm
+    rw [← hterm]
+    exact le_trans (term_le_deliveryTime K t _ _ uw) hdelay
+  exact corollary_max_quality_optimal hw1 hwK ht hα0 hQ1 htwo
+
 /-- **Corollary 1 (Strict Quality Boost over Baseline `Q = α`)**: Whenever `w + t < K` and
 `α < 1`, the optimal degraded-user quality `Q⋆` strictly exceeds the channel strength `α`. -/
 theorem corollary_max_quality_gt_baseline {K t w : ℕ} (hw1 : 1 ≤ w) (hwK : w < K) (ht : t < K)
@@ -456,6 +481,7 @@ theorem corollary_max_quality_gt_baseline {K t w : ℕ} (hw1 : 1 ≤ w) (hwK : w
 
 /-- Baseline quality allocation `Q_k = α_k` matching each user's normalized channel strength
 (Section II and Corollary 2). -/
+@[nolint defsWithUnderscore]
 def baselineQuality {K : ℕ} (ch : ChannelParams K) : QualityProfile K where
   Q := ch.α
   Q_nonneg k := le_of_lt (ch.α_pos k)
@@ -501,6 +527,7 @@ theorem corollary_alpha_guarantee {K t : ℕ} (ht : t < K) (ch : ChannelParams K
 
 /-- Minimum worst-user quality guarantee `Q̂` at target delay `T_MAN` (Equation (15) and
 Appendix B, Equation (26)). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxMinQualityScalar (K t : ℕ) (ch : ChannelParams K) [NeZero K] : ℝ :=
   Finset.inf' Finset.univ Finset.univ_nonempty fun w : Fin K =>
     (ch.α w * (Nat.choose K (t + 1) : ℝ)) /
@@ -535,6 +562,7 @@ theorem maxMinQualityScalar_le_one (K t : ℕ) (ch : ChannelParams K) [NeZero K]
     exact ch.α_le_one wLast
 
 /-- Max-min quality profile `Q_k = max {α_k, Q̂}` (Corollary 3, Equation (14)). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxMinQualityProfile (K t : ℕ) (ch : ChannelParams K) [NeZero K] :
     QualityProfile K where
   Q k := max (ch.α k) (maxMinQualityScalar K t ch)
@@ -663,6 +691,7 @@ theorem corollary_maxMin_optimal {K t : ℕ} (ht : t < K) (ch : ChannelParams K)
 
 /-- Proportionally fair quality allocation `Q_k(β) = min {β · α_k, 1}` for scaling factor `β ≥ 0`
 (Section III, Corollary 4, Equation (16), and Section V-A). -/
+@[nolint defsWithUnderscore]
 def scaledFairQuality {K : ℕ} (ch : ChannelParams K) (β : ℝ) (hβ : 0 ≤ β) :
     QualityProfile K where
   Q k := min (β * ch.α k) 1

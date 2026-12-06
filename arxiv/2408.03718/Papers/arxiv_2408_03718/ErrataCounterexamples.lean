@@ -16,24 +16,29 @@ public import Papers.arxiv_2408_03718.CriticalValue
 # Counterexamples for Proof-Step Errata in `arXiv:2408.03718`
 
 Formalizes concrete counterexamples documenting the two proof-step errata recorded in
-`README.md#formalization-notes` (neither affects the truth of
-`Theorem \ref{thm:critical value}`):
+`README.md#formalization-notes` (neither affects the truth of Theorem 1, `main.tex:94`):
 
-1. **Lemma `\ref{connected initially}` intermediate tail bound**: the paper claims
+1. **Lemma 9 (`main.tex:178`) intermediate tail bound**: the paper claims
    `P(𝒢(0) disconnected) ≤ (1 - ε)^{n - 2}` by fixing an arbitrary separation interval of length
    `ε`. Summing over multiple shifts of a gap of width `1/2` shows that for `ε = 1/2` and
    `n = 30`,
    `((1 : ℝ) - 1 / 2) ^ (30 - 2) <`
    `(uniformOpinionMeasure 30).real {x | ¬ (opinionGraph (1 / 2) x).Connected}`.
-2. **Lemma `\ref{condition to preserve connectedness}` boundary `ε = 1/2`**: the single-midpoint
-   event `ℋ_0` (`SingleMidpointConnWitness n (1/2) x₀`) requires `ε > 1/2` to hold with
-   asymptotic probability `1`; at `ε = 1/2`, for `n = 3`,
-   `(1 / 64 : ℝ) ≤ (uniformOpinionMeasure 3).real {x | ¬ SingleMidpointConnWitness 3 (1 / 2) x}`.
+2. **Lemma 10 (`main.tex:185`) failure on `1/2 ≤ ε < 2/3`**: the
+   single-midpoint event `ℋ_0` (`SingleMidpointConnWitness n ε x₀`) requires `ε > 2/3` to hold
+   with asymptotic probability `1`:
+   - For `n = 3` and `ε = 1/2`,
+     `(1 / 64 : ℝ) ≤ (uniformOpinionMeasure 3).real {x | ¬ SingleMidpointConnWitness 3 (1 / 2) x}`.
+   - Asymptotically, for every `ε < 2/3` (in particular all `1/2 ≤ ε < 2/3`),
+     `P(¬ SingleMidpointConnWitness n ε x) → 1` and
+     `P(¬ ∀ t, SingleMidpointConnWitness n ε (hkOrbit ε x₀ t)) → 1` as `n → ∞`.
 
 ## Main declarations
 
 - `Papers.arxiv_2408_03718.initial_disconnected_prob_gt_pow_sub_two`
 - `Papers.arxiv_2408_03718.not_singleMidpointConnWitness_at_half_prob_pos`
+- `Papers.arxiv_2408_03718.tendsto_prob_not_singleMidpointConnWitness_of_lt_two_thirds`
+- `Papers.arxiv_2408_03718.tendsto_prob_not_forall_singleMidpointConnWitness_of_lt_two_thirds`
 -/
 
 public section
@@ -77,7 +82,7 @@ private lemma uniformOpinionMeasure_real_pi_const (n : ℕ) (S : Set ℝ) :
   rw [heq, Measure.real, uniformOpinionMeasure_def, Measure.pi_pi]
   simp [Measure.real, ENNReal.toReal_pow]
 
-/-- **Erratum 1 counterexample (`Lemma \ref{connected initially}` proof bound)**:
+/-- **Erratum 1 counterexample (Lemma 9 proof bound, `main.tex:182`)**:
 at `ε = 1/2` and `n = 30`, the probability that the initial opinion graph `opinionGraph (1/2) x`
 is disconnected strictly exceeds `(1 - 1/2) ^ (30 - 2) = (1/2) ^ 28`. -/
 theorem initial_disconnected_prob_gt_pow_sub_two :
@@ -315,7 +320,7 @@ theorem initial_disconnected_prob_gt_pow_sub_two :
     norm_num
   linarith
 
-/-- **Erratum 2 counterexample (`Lemma \ref{condition to preserve connectedness}` at `ε = 1/2`)**:
+/-- **Erratum 2 counterexample (Lemma 10 at `ε = 1/2`, `main.tex:185`)**:
 for `n = 3` and `ε = 1/2`, the single-midpoint event `ℋ_0` (`SingleMidpointConnWitness 3 (1/2) x`)
 fails on a set of probability at least `1 / 64 > 0`. -/
 theorem not_singleMidpointConnWitness_at_half_prob_pos :
@@ -411,6 +416,440 @@ theorem not_singleMidpointConnWitness_at_half_prob_pos :
     _ ≤ (uniformOpinionMeasure 3).real
           {x : Fin 3 → ℝ | ¬ SingleMidpointConnWitness 3 (1 / 2) x} :=
       MeasureTheory.measureReal_mono (h₂ := measure_ne_top (uniformOpinionMeasure 3) _) hsub
+
+/-- **Erratum 2 asymptotic counterexample (Lemma 10, `main.tex:185`)**:
+for every `ε < 2/3` (in particular throughout `[1/2, 2/3)`), the single-midpoint event
+`ℋ_0` (`SingleMidpointConnWitness n ε x`) fails with probability tending to `1` as `n → ∞`. -/
+theorem tendsto_prob_not_singleMidpointConnWitness_of_lt_two_thirds {ε : ℝ} (hε : ε < 2 / 3) :
+    Filter.Tendsto
+      (fun n : ℕ ↦ (uniformOpinionMeasure n).real
+        {x : Fin n → ℝ | ¬ SingleMidpointConnWitness n ε x})
+      Filter.atTop (nhds 1) := by
+  have hexp_zero : ∀ c : ℝ, 0 < c →
+      Filter.Tendsto (fun n : ℕ ↦ Real.exp (-(c * (n : ℝ)))) Filter.atTop (nhds 0) := by
+    intro c hc
+    exact Real.tendsto_exp_atBot.comp
+      (Filter.tendsto_neg_atTop_atBot.comp
+        (Filter.Tendsto.const_mul_atTop hc tendsto_natCast_atTop_atTop))
+  by_cases hε_half : ε < 1 / 2
+  · let δ : ℝ := min (1 / 8) ((1 / 2 - ε) / 4)
+    have hδ_pos : 0 < δ := lt_min (by norm_num) (by linarith)
+    have hδ_le_eighth : δ ≤ 1 / 8 := min_le_left _ _
+    have hδ_le_gap : δ ≤ (1 / 2 - ε) / 4 := min_le_right _ _
+    let N₀ : ℕ := max 16 ⌈2 / δ⌉₊
+    have hbound : ∀ n : ℕ, N₀ ≤ n →
+        1 - (Real.exp (-(δ * n)) +
+            Real.exp (-((1 / 2 - δ) * n) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3)) ≤
+          (uniformOpinionMeasure n).real
+            {x : Fin n → ℝ | ¬ SingleMidpointConnWitness n ε x} := by
+      intro n hnN
+      have hn : 16 ≤ n := (le_max_left 16 _).trans hnN
+      have hceil_n : ⌈2 / δ⌉₊ ≤ n := (le_max_right 16 _).trans hnN
+      have hδn_ge2 : 2 ≤ δ * n := by
+        have hceil_le : 2 / δ ≤ (n : ℝ) := (Nat.le_ceil _).trans (Nat.cast_le.mpr hceil_n)
+        rw [div_le_iff₀ hδ_pos] at hceil_le
+        linarith
+      let A := {x : Fin n → ℝ | ¬ SingleMidpointConnWitness n ε x}
+      let B₀ := {x : Fin n → ℝ | ¬ ∀ i : Fin n, x i ∈ Set.Icc (0 : ℝ) 1}
+      let B₁ := {x : Fin n → ℝ | intervalCount 0 δ x = 0}
+      let B₃ := {x : Fin n → ℝ | (1 + (δ / 2) / (1 / 2 - δ)) * ((1 / 2 - δ) * n) ≤
+        (intervalCount 0 (1 / 2 - δ) x : ℝ)}
+      have hcompl_sub : Aᶜ ⊆ B₀ ∪ B₁ ∪ B₃ := by
+        intro x hx
+        by_cases hx01 : ∀ i : Fin n, x i ∈ Set.Icc (0 : ℝ) 1
+        · by_cases h1 : intervalCount 0 δ x = 0
+          · exact Or.inl (Or.inr h1)
+          · by_cases h3 : (1 + (δ / 2) / (1 / 2 - δ)) * ((1 / 2 - δ) * n) ≤
+                (intervalCount 0 (1 / 2 - δ) x : ℝ)
+            · exact Or.inr h3
+            · exfalso
+              have hw : SingleMidpointConnWitness n ε x := by simpa [A] using hx
+              rcases singleMidpointConnWitness_iff.mp hw with ⟨_, h12, _⟩
+              push Not at h3
+              let u₀ : Fin n := Tuple.sort x ⟨0, by omega⟩
+              let um : Fin n := Tuple.sort x ⟨(n + 1) / 2 - 1, by omega⟩
+              have hu₀_le : x u₀ ≤ δ := by
+                simpa [sortedOpinion_def, u₀] using
+                  sortedOpinion_le_of_lt_intervalCount hx01 (Nat.pos_of_ne_zero h1)
+              have hcnt_low_le :
+                  intervalCount 0 (1 / 2 - δ) x ≤
+                    (⟨(n + 1) / 2 - 1, by omega⟩ : Fin n).1 := by
+                have h1' : (intervalCount 0 (1 / 2 - δ) x : ℝ) < (1 / 2 - δ / 2) * n := by
+                  have hden : 1 / 2 - δ ≠ 0 := by linarith
+                  have heq : (1 + (δ / 2) / (1 / 2 - δ)) * ((1 / 2 - δ) * n) =
+                      (1 / 2 - δ / 2) * n := by
+                    rw [add_mul, one_mul, ← mul_assoc, div_mul_cancel₀ _ hden]
+                    ring
+                  linarith
+                have h2' : (1 / 2 - δ / 2) * n ≤ ((n + 1) / 2 - 1 : ℕ) := by
+                  have hnat : n - 2 ≤ 2 * ((n + 1) / 2 - 1) := by omega
+                  have hcast : ((n - 2 : ℕ) : ℝ) ≤ 2 * (((n + 1) / 2 - 1 : ℕ) : ℝ) := by
+                    exact_mod_cast hnat
+                  have hnsub : ((n - 2 : ℕ) : ℝ) = (n : ℝ) - 2 :=
+                    Nat.cast_sub (by omega : 2 ≤ n)
+                  linarith
+                exact Nat.cast_le.mp (h1'.le.trans h2')
+              have hum_ge : 1 / 2 - δ ≤ x um := by
+                simpa [sortedOpinion_def, um] using
+                  le_sortedOpinion_of_intervalCount_le hx01 hcnt_low_le
+              have hadj := (edgeOverlapGood_iff.mp h12).1
+              rw [abs_le] at hadj
+              dsimp only [u₀, um] at hu₀_le hum_ge
+              linarith [hadj.1]
+        · exact Or.inl (Or.inl hx01)
+      have hmeas_compl : (uniformOpinionMeasure n).real Aᶜ ≤
+          Real.exp (-(δ * n)) +
+            Real.exp (-((1 / 2 - δ) * n) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3) := by
+        have hu1 := MeasureTheory.measureReal_mono
+          (h₂ := measure_ne_top (uniformOpinionMeasure n) _) hcompl_sub
+        have hu2 := MeasureTheory.measureReal_union_le (μ := uniformOpinionMeasure n) (B₀ ∪ B₁) B₃
+        have hu3 := MeasureTheory.measureReal_union_le (μ := uniformOpinionMeasure n) B₀ B₁
+        have hb0 : (uniformOpinionMeasure n).real B₀ = 0 :=
+          uniformOpinionMeasure_real_not_all_mem_Icc n
+        have hb1 : (uniformOpinionMeasure n).real B₁ ≤ Real.exp (-(δ * n)) := by
+          simpa [B₁] using intervalCount_eq_zero_prob_le n le_rfl hδ_pos.le (by linarith)
+        have hb3 : (uniformOpinionMeasure n).real B₃ ≤
+            Real.exp (-((1 / 2 - δ) * n) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3) := by
+          have hhalf_sub : 0 < 1 / 2 - δ := by linarith
+          have hd0 : 0 ≤ (δ / 2) / (1 / 2 - δ) := by positivity
+          have hd1 : (δ / 2) / (1 / 2 - δ) ≤ 1 := by
+            rw [div_le_one (by linarith)]
+            linarith
+          simpa [B₃] using intervalCount_ge_prob_le n le_rfl (by linarith) (by linarith) hd0 hd1
+        linarith
+      have huniv : (uniformOpinionMeasure n).real Set.univ ≤
+          (uniformOpinionMeasure n).real A + (uniformOpinionMeasure n).real Aᶜ := by
+        rw [← Set.union_compl_self A]
+        exact MeasureTheory.measureReal_union_le _ _
+      have huniv1 : (uniformOpinionMeasure n).real Set.univ = 1 := by simp
+      linarith
+    have hlim_low : Filter.Tendsto
+        (fun n : ℕ ↦ 1 - (Real.exp (-(δ * n)) +
+            Real.exp (-((1 / 2 - δ) * n) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3)))
+        Filter.atTop (nhds 1) := by
+      have ht1 := hexp_zero δ hδ_pos
+      have ht3 : Filter.Tendsto
+          (fun n : ℕ ↦ Real.exp (-((1 / 2 - δ) * (n : ℝ)) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3))
+          Filter.atTop (nhds 0) := by
+        have hhalf_sub : 0 < 1 / 2 - δ := by linarith
+        have hc : 0 < (1 / 2 - δ) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3 := by positivity
+        convert hexp_zero _ hc using 2 with n
+        ring_nf
+      simpa using tendsto_const_nhds.sub (ht1.add ht3)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim_low tendsto_const_nhds ?_ ?_
+    · filter_upwards [Filter.eventually_ge_atTop N₀] with n hn using hbound n hn
+    · filter_upwards with n
+      have hle := MeasureTheory.measureReal_mono (h₂ := measure_ne_top (uniformOpinionMeasure n) _)
+        (Set.subset_univ {x : Fin n → ℝ | ¬ SingleMidpointConnWitness n ε x})
+      simp at hle
+      simp
+  · push Not at hε_half
+    let δ : ℝ := min (1 / 16) ((2 / 3 - ε) / 8)
+    have hδ_pos : 0 < δ := lt_min (by norm_num) (by linarith)
+    have hδ_le_sixteenth : δ ≤ 1 / 16 := min_le_left _ _
+    have hδ_le_gap : δ ≤ (2 / 3 - ε) / 8 := min_le_right _ _
+    let d₁ : ℝ := δ / (ε + δ)
+    let d₂ : ℝ := δ / (1 - 2 * δ)
+    have hd₁_nonneg : 0 ≤ d₁ := by positivity
+    have hd₁_le_one : d₁ ≤ 1 := by
+      dsimp [d₁]
+      rw [div_le_one (by linarith)]
+      linarith
+    have hd₂_nonneg : 0 ≤ d₂ := by
+      dsimp [d₂]
+      exact div_nonneg hδ_pos.le (by linarith)
+    let N₀ : ℕ := max 16 ⌈2 / δ⌉₊
+    have hbound : ∀ n : ℕ, N₀ ≤ n →
+        1 - (Real.exp (-(δ * n)) +
+            Real.exp (-((1 / 2 - δ) * n) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3) +
+            Real.exp (-((1 / 2 + δ) * n) * ((δ / 2) / (1 / 2 + δ)) ^ 2 / 2) +
+            Real.exp (-((ε + δ) * n) * d₁ ^ 2 / 3) +
+            Real.exp (-((1 - 2 * δ) * n) * d₂ ^ 2 / 2)) ≤
+          (uniformOpinionMeasure n).real
+            {x : Fin n → ℝ | ¬ SingleMidpointConnWitness n ε x} := by
+      intro n hnN
+      have hn : 16 ≤ n := (le_max_left 16 _).trans hnN
+      have hceil_n : ⌈2 / δ⌉₊ ≤ n := (le_max_right 16 _).trans hnN
+      have hδn_ge2 : 2 ≤ δ * n := by
+        have hceil_le : 2 / δ ≤ (n : ℝ) := (Nat.le_ceil _).trans (Nat.cast_le.mpr hceil_n)
+        rw [div_le_iff₀ hδ_pos] at hceil_le
+        linarith
+      let A := {x : Fin n → ℝ | ¬ SingleMidpointConnWitness n ε x}
+      let B₀ := {x : Fin n → ℝ | ¬ ∀ i : Fin n, x i ∈ Set.Icc (0 : ℝ) 1}
+      let B₁ := {x : Fin n → ℝ | intervalCount 0 δ x = 0}
+      let B₃ := {x : Fin n → ℝ | (1 + (δ / 2) / (1 / 2 - δ)) * ((1 / 2 - δ) * n) ≤
+        (intervalCount 0 (1 / 2 - δ) x : ℝ)}
+      let B₄ := {x : Fin n → ℝ | (intervalCount 0 (1 / 2 + δ) x : ℝ) ≤
+        (1 - (δ / 2) / (1 / 2 + δ)) * ((1 / 2 + δ) * n)}
+      let B₅ := {x : Fin n → ℝ | (1 + d₁) * ((ε + δ) * n) ≤ (intervalCount 0 (ε + δ) x : ℝ)}
+      let B₆ := {x : Fin n → ℝ | (intervalCount δ (1 - δ) x : ℝ) ≤ (1 - d₂) * ((1 - 2 * δ) * n)}
+      have hcompl_sub : Aᶜ ⊆ B₀ ∪ B₁ ∪ B₃ ∪ B₄ ∪ B₅ ∪ B₆ := by
+        intro x hx
+        by_cases hx01 : ∀ i : Fin n, x i ∈ Set.Icc (0 : ℝ) 1
+        · by_cases h1 : intervalCount 0 δ x = 0
+          · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inr h1))))
+          · by_cases h3 : (1 + (δ / 2) / (1 / 2 - δ)) * ((1 / 2 - δ) * n) ≤
+                (intervalCount 0 (1 / 2 - δ) x : ℝ)
+            · exact Or.inl (Or.inl (Or.inl (Or.inr h3)))
+            · by_cases h4 : (intervalCount 0 (1 / 2 + δ) x : ℝ) ≤
+                  (1 - (δ / 2) / (1 / 2 + δ)) * ((1 / 2 + δ) * n)
+              · exact Or.inl (Or.inl (Or.inr h4))
+              · by_cases h5 : (1 + d₁) * ((ε + δ) * n) ≤ (intervalCount 0 (ε + δ) x : ℝ)
+                · exact Or.inl (Or.inr h5)
+                · by_cases h6 : (intervalCount δ (1 - δ) x : ℝ) ≤
+                      (1 - d₂) * ((1 - 2 * δ) * n)
+                  · exact Or.inr h6
+                  · exfalso
+                    have hw : SingleMidpointConnWitness n ε x := by simpa [A] using hx
+                    rcases singleMidpointConnWitness_iff.mp hw with ⟨_, h12, _⟩
+                    push Not at h3 h4 h5 h6
+                    let u₀ : Fin n := Tuple.sort x ⟨0, by omega⟩
+                    let um : Fin n := Tuple.sort x ⟨(n + 1) / 2 - 1, by omega⟩
+                    have hu₀_le : x u₀ ≤ δ := by
+                      simpa [sortedOpinion_def, u₀] using
+                        sortedOpinion_le_of_lt_intervalCount hx01 (Nat.pos_of_ne_zero h1)
+                    have hcnt_low_le :
+                        intervalCount 0 (1 / 2 - δ) x ≤
+                          (⟨(n + 1) / 2 - 1, by omega⟩ : Fin n).1 := by
+                      have h1' : (intervalCount 0 (1 / 2 - δ) x : ℝ) < (1 / 2 - δ / 2) * n := by
+                        have hden : 1 / 2 - δ ≠ 0 := by linarith
+                        have heq : (1 + (δ / 2) / (1 / 2 - δ)) * ((1 / 2 - δ) * n) =
+                            (1 / 2 - δ / 2) * n := by
+                          rw [add_mul, one_mul, ← mul_assoc, div_mul_cancel₀ _ hden]
+                          ring
+                        linarith
+                      have h2' : (1 / 2 - δ / 2) * n ≤ ((n + 1) / 2 - 1 : ℕ) := by
+                        have hnat : n - 2 ≤ 2 * ((n + 1) / 2 - 1) := by omega
+                        have hcast : ((n - 2 : ℕ) : ℝ) ≤ 2 * (((n + 1) / 2 - 1 : ℕ) : ℝ) := by
+                          exact_mod_cast hnat
+                        have hnsub : ((n - 2 : ℕ) : ℝ) = (n : ℝ) - 2 :=
+                          Nat.cast_sub (by omega : 2 ≤ n)
+                        linarith
+                      exact Nat.cast_le.mp (h1'.le.trans h2')
+                    have hum_ge : 1 / 2 - δ ≤ x um := by
+                      simpa [sortedOpinion_def, um] using
+                        le_sortedOpinion_of_intervalCount_le hx01 hcnt_low_le
+                    have hcnt_high_gt :
+                        (⟨(n + 1) / 2 - 1, by omega⟩ : Fin n).1 <
+                          intervalCount 0 (1 / 2 + δ) x := by
+                      have h1' : (1 / 2 + δ / 2) * n < (intervalCount 0 (1 / 2 + δ) x : ℝ) := by
+                        have hden : 1 / 2 + δ ≠ 0 := by linarith
+                        have heq : (1 - (δ / 2) / (1 / 2 + δ)) * ((1 / 2 + δ) * n) =
+                            (1 / 2 + δ / 2) * n := by
+                          rw [sub_mul, one_mul, ← mul_assoc, div_mul_cancel₀ _ hden]
+                          ring
+                        linarith
+                      have h2' : (((n + 1) / 2 - 1 : ℕ) : ℝ) < (1 / 2 + δ / 2) * n := by
+                        have hcast : (((n + 1) / 2 - 1 : ℕ) : ℝ) ≤ (n : ℝ) / 2 := by
+                          have hle : 2 * ((n + 1) / 2 - 1) ≤ n := by omega
+                          have hle' : ((2 * ((n + 1) / 2 - 1) : ℕ) : ℝ) ≤ (n : ℝ) :=
+                            Nat.cast_le.mpr hle
+                          push_cast at hle'
+                          linarith
+                        nlinarith
+                      exact Nat.cast_lt.mp (h2'.trans h1')
+                    have hum_le : x um ≤ 1 / 2 + δ := by
+                      simpa [sortedOpinion_def, um] using
+                        sortedOpinion_le_of_lt_intervalCount hx01 hcnt_high_gt
+                    have hNu₀_sub : neighborSet ε x u₀ ⊆
+                        Finset.univ.filter (fun j : Fin n ↦ x j ∈ Set.Icc (0 : ℝ) (ε + δ)) := by
+                      intro j hj
+                      rw [mem_neighborSet, abs_le] at hj
+                      exact Finset.mem_filter.mpr
+                        ⟨Finset.mem_univ _, (hx01 j).1, by linarith [hj.2]⟩
+                    have hNu₀_lt : ((neighborSet ε x u₀).card : ℝ) < (ε + 2 * δ) * n := by
+                      have hcard : (neighborSet ε x u₀).card ≤ intervalCount 0 (ε + δ) x := by
+                        classical
+                        rw [intervalCount_def]
+                        exact Finset.card_le_card hNu₀_sub
+                      have hcard_real :
+                          ((neighborSet ε x u₀).card : ℝ) ≤ (intervalCount 0 (ε + δ) x : ℝ) :=
+                        Nat.cast_le.mpr hcard
+                      have heq : (1 + d₁) * ((ε + δ) * n) = (ε + 2 * δ) * n := by
+                        dsimp [d₁]
+                        have hden : ε + δ ≠ 0 := by linarith
+                        rw [add_mul, one_mul, ← mul_assoc, div_mul_cancel₀ _ hden]
+                        ring
+                      linarith
+                    have hNum_sup :
+                        Finset.univ.filter (fun j : Fin n ↦ x j ∈ Set.Icc δ (1 - δ)) ⊆
+                          neighborSet ε x um := by
+                      intro j hj
+                      have hjIcc := (Finset.mem_filter.mp hj).2
+                      rw [mem_neighborSet, abs_le]
+                      constructor <;> linarith [hjIcc.1, hjIcc.2, hum_ge, hum_le]
+                    have hNum_gt : (1 - 3 * δ) * n < ((neighborSet ε x um).card : ℝ) := by
+                      have hcard : intervalCount δ (1 - δ) x ≤ (neighborSet ε x um).card := by
+                        classical
+                        rw [intervalCount_def]
+                        exact Finset.card_le_card hNum_sup
+                      have hcard_real :
+                          (intervalCount δ (1 - δ) x : ℝ) ≤ ((neighborSet ε x um).card : ℝ) :=
+                        Nat.cast_le.mpr hcard
+                      have heq : (1 - d₂) * ((1 - 2 * δ) * n) = (1 - 3 * δ) * n := by
+                        dsimp [d₂]
+                        have hden : 1 - 2 * δ ≠ 0 := by linarith
+                        rw [sub_mul, one_mul, ← mul_assoc, div_mul_cancel₀ _ hden]
+                        ring
+                      linarith
+                    have hoverlap := (edgeOverlapGood_iff.mp h12).2
+                    have hright : 2 * (neighborSet ε x um \ neighborSet ε x u₀).card ≤
+                        (neighborSet ε x u₀ ∩ neighborSet ε x um).card :=
+                      (Nat.mul_le_mul_left 2 (le_max_right _ _)).trans hoverlap
+                    have hinter_le :
+                        (neighborSet ε x u₀ ∩ neighborSet ε x um).card ≤
+                          (neighborSet ε x u₀).card :=
+                      Finset.card_le_card Finset.inter_subset_left
+                    have hsdiff_ge :
+                        (neighborSet ε x um).card ≤
+                          (neighborSet ε x um \ neighborSet ε x u₀).card +
+                            (neighborSet ε x u₀).card := by
+                      have hs := Finset.card_sdiff_add_card_inter
+                        (neighborSet ε x um) (neighborSet ε x u₀)
+                      have hi : (neighborSet ε x um ∩ neighborSet ε x u₀).card ≤
+                          (neighborSet ε x u₀).card :=
+                        Finset.card_le_card Finset.inter_subset_right
+                      omega
+                    have hreal_ineq :
+                        2 * (((neighborSet ε x um).card : ℝ) - ((neighborSet ε x u₀).card : ℝ)) ≤
+                          ((neighborSet ε x u₀).card : ℝ) := by
+                      have h1' :
+                          2 * ((neighborSet ε x um \ neighborSet ε x u₀).card : ℝ) ≤
+                            ((neighborSet ε x u₀).card : ℝ) := by
+                        exact_mod_cast hright.trans hinter_le
+                      have h2' :
+                          ((neighborSet ε x um).card : ℝ) - ((neighborSet ε x u₀).card : ℝ) ≤
+                            ((neighborSet ε x um \ neighborSet ε x u₀).card : ℝ) := by
+                        have hcast : ((neighborSet ε x um).card : ℝ) ≤
+                            ((neighborSet ε x um \ neighborSet ε x u₀).card : ℝ) +
+                              ((neighborSet ε x u₀).card : ℝ) := by
+                          exact_mod_cast hsdiff_ge
+                        linarith
+                      linarith
+                    have hn_pos : (0 : ℝ) < (n : ℝ) := by positivity
+                    have hgap : 0 < 2 - 3 * ε - 12 * δ := by linarith
+                    nlinarith
+        · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl hx01))))
+      have hmeas_compl : (uniformOpinionMeasure n).real Aᶜ ≤
+          Real.exp (-(δ * n)) +
+            Real.exp (-((1 / 2 - δ) * n) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3) +
+            Real.exp (-((1 / 2 + δ) * n) * ((δ / 2) / (1 / 2 + δ)) ^ 2 / 2) +
+            Real.exp (-((ε + δ) * n) * d₁ ^ 2 / 3) +
+            Real.exp (-((1 - 2 * δ) * n) * d₂ ^ 2 / 2) := by
+        have hu1 := MeasureTheory.measureReal_mono
+          (h₂ := measure_ne_top (uniformOpinionMeasure n) _) hcompl_sub
+        have hu2 := MeasureTheory.measureReal_union_le (μ := uniformOpinionMeasure n)
+          (B₀ ∪ B₁ ∪ B₃ ∪ B₄ ∪ B₅) B₆
+        have hu3 := MeasureTheory.measureReal_union_le (μ := uniformOpinionMeasure n)
+          (B₀ ∪ B₁ ∪ B₃ ∪ B₄) B₅
+        have hu4 := MeasureTheory.measureReal_union_le (μ := uniformOpinionMeasure n)
+          (B₀ ∪ B₁ ∪ B₃) B₄
+        have hu5 := MeasureTheory.measureReal_union_le (μ := uniformOpinionMeasure n)
+          (B₀ ∪ B₁) B₃
+        have hu6 := MeasureTheory.measureReal_union_le (μ := uniformOpinionMeasure n) B₀ B₁
+        have hb0 : (uniformOpinionMeasure n).real B₀ = 0 :=
+          uniformOpinionMeasure_real_not_all_mem_Icc n
+        have hb1 : (uniformOpinionMeasure n).real B₁ ≤ Real.exp (-(δ * n)) := by
+          simpa [B₁] using intervalCount_eq_zero_prob_le n le_rfl hδ_pos.le (by linarith)
+        have hb3 : (uniformOpinionMeasure n).real B₃ ≤
+            Real.exp (-((1 / 2 - δ) * n) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3) := by
+          have hhalf_sub : 0 < 1 / 2 - δ := by linarith
+          have hd0 : 0 ≤ (δ / 2) / (1 / 2 - δ) := by positivity
+          have hd1 : (δ / 2) / (1 / 2 - δ) ≤ 1 := by
+            rw [div_le_one (by linarith)]
+            linarith
+          simpa [B₃] using intervalCount_ge_prob_le n le_rfl (by linarith) (by linarith) hd0 hd1
+        have hb4 : (uniformOpinionMeasure n).real B₄ ≤
+            Real.exp (-((1 / 2 + δ) * n) * ((δ / 2) / (1 / 2 + δ)) ^ 2 / 2) := by
+          have hd0 : 0 ≤ (δ / 2) / (1 / 2 + δ) := by positivity
+          simpa [B₄] using intervalCount_le_prob_le n le_rfl (by linarith) (by linarith) hd0
+        have hb5 : (uniformOpinionMeasure n).real B₅ ≤ Real.exp (-((ε + δ) * n) * d₁ ^ 2 / 3) := by
+          simpa [B₅] using intervalCount_ge_prob_le n le_rfl (by linarith) (by linarith)
+            hd₁_nonneg hd₁_le_one
+        have hb6 : (uniformOpinionMeasure n).real B₆ ≤
+            Real.exp (-((1 - 2 * δ) * n) * d₂ ^ 2 / 2) := by
+          have h := intervalCount_le_prob_le n (a := δ) (b := 1 - δ) (δ := d₂)
+            hδ_pos.le (by linarith) (by linarith) hd₂_nonneg
+          have hlen : 1 - δ - δ = 1 - 2 * δ := by ring
+          rw [hlen] at h
+          simpa [B₆] using h
+        linarith
+      have huniv : (uniformOpinionMeasure n).real Set.univ ≤
+          (uniformOpinionMeasure n).real A + (uniformOpinionMeasure n).real Aᶜ := by
+        rw [← Set.union_compl_self A]
+        exact MeasureTheory.measureReal_union_le _ _
+      have huniv1 : (uniformOpinionMeasure n).real Set.univ = 1 := by simp
+      linarith
+    have hlim_low : Filter.Tendsto
+        (fun n : ℕ ↦ 1 - (Real.exp (-(δ * n)) +
+            Real.exp (-((1 / 2 - δ) * n) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3) +
+            Real.exp (-((1 / 2 + δ) * n) * ((δ / 2) / (1 / 2 + δ)) ^ 2 / 2) +
+            Real.exp (-((ε + δ) * n) * d₁ ^ 2 / 3) +
+            Real.exp (-((1 - 2 * δ) * n) * d₂ ^ 2 / 2)))
+        Filter.atTop (nhds 1) := by
+      have ht1 := hexp_zero δ hδ_pos
+      have ht3 : Filter.Tendsto
+          (fun n : ℕ ↦ Real.exp (-((1 / 2 - δ) * (n : ℝ)) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3))
+          Filter.atTop (nhds 0) := by
+        have hhalf_sub : 0 < 1 / 2 - δ := by linarith
+        have hc : 0 < (1 / 2 - δ) * ((δ / 2) / (1 / 2 - δ)) ^ 2 / 3 := by positivity
+        convert hexp_zero _ hc using 2 with n
+        ring_nf
+      have ht4 : Filter.Tendsto
+          (fun n : ℕ ↦ Real.exp (-((1 / 2 + δ) * (n : ℝ)) * ((δ / 2) / (1 / 2 + δ)) ^ 2 / 2))
+          Filter.atTop (nhds 0) := by
+        have hc : 0 < (1 / 2 + δ) * ((δ / 2) / (1 / 2 + δ)) ^ 2 / 2 := by positivity
+        convert hexp_zero _ hc using 2 with n
+        ring_nf
+      have ht5 : Filter.Tendsto
+          (fun n : ℕ ↦ Real.exp (-((ε + δ) * (n : ℝ)) * d₁ ^ 2 / 3))
+          Filter.atTop (nhds 0) := by
+        have hc : 0 < (ε + δ) * d₁ ^ 2 / 3 := by
+          have hd₁_pos : 0 < d₁ := by dsimp [d₁]; positivity
+          positivity
+        convert hexp_zero _ hc using 2 with n
+        ring_nf
+      have ht6 : Filter.Tendsto
+          (fun n : ℕ ↦ Real.exp (-((1 - 2 * δ) * (n : ℝ)) * d₂ ^ 2 / 2))
+          Filter.atTop (nhds 0) := by
+        have hc : 0 < (1 - 2 * δ) * d₂ ^ 2 / 2 := by
+          have h12d : 0 < 1 - 2 * δ := by linarith
+          have hd₂_pos : 0 < d₂ := by dsimp [d₂]; exact div_pos hδ_pos h12d
+          positivity
+        convert hexp_zero _ hc using 2 with n
+        ring_nf
+      simpa using tendsto_const_nhds.sub ((((ht1.add ht3).add ht4).add ht5).add ht6)
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim_low tendsto_const_nhds ?_ ?_
+    · filter_upwards [Filter.eventually_ge_atTop N₀] with n hn using hbound n hn
+    · filter_upwards with n
+      have hle := MeasureTheory.measureReal_mono (h₂ := measure_ne_top (uniformOpinionMeasure n) _)
+        (Set.subset_univ {x : Fin n → ℝ | ¬ SingleMidpointConnWitness n ε x})
+      simp at hle
+      simp
+
+/-- **Erratum 2 trajectory counterexample (Lemma 10, `main.tex:185`)**:
+for every `ε < 2/3` (in particular throughout `[1/2, 2/3)`), the trajectory-wide
+single-midpoint condition `∀ t, SingleMidpointConnWitness n ε (hkOrbit ε x₀ t)` fails with
+probability tending to `1` as `n → ∞`. -/
+theorem tendsto_prob_not_forall_singleMidpointConnWitness_of_lt_two_thirds {ε : ℝ}
+    (hε : ε < 2 / 3) :
+    Filter.Tendsto
+      (fun n : ℕ ↦ (uniformOpinionMeasure n).real
+        {x₀ : Fin n → ℝ | ∀ t : ℕ, SingleMidpointConnWitness n ε (hkOrbit ε x₀ t)}ᶜ)
+      Filter.atTop (nhds 1) := by
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
+    (tendsto_prob_not_singleMidpointConnWitness_of_lt_two_thirds hε)
+    tendsto_const_nhds ?_ ?_
+  · filter_upwards with n
+    refine MeasureTheory.measureReal_mono
+      (h₂ := measure_ne_top (uniformOpinionMeasure n) _) fun x₀ hx₀ hforall ↦ ?_
+    exact hx₀ (by simpa [hkOrbit_zero] using hforall 0)
+  · filter_upwards with n
+    have hle := MeasureTheory.measureReal_mono (h₂ := measure_ne_top (uniformOpinionMeasure n) _)
+      (Set.subset_univ
+        {x₀ : Fin n → ℝ | ∀ t : ℕ, SingleMidpointConnWitness n ε (hkOrbit ε x₀ t)}ᶜ)
+    simp at hle
+    simp
 
 end ErrataCounterexamples
 

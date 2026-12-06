@@ -1107,4 +1107,6 @@ theorem exists_weylChamber_weylEquiv (k : ℝ × ℝ × ℝ) :
     by_contra hlt
     exact hbd ⟨heq, lt_of_not_ge hlt⟩
 
+attribute [nolint defsWithUnderscore] magicQ magicQUnitary magicAngles magicDiag canonicalGate
+
 end Papers.arxiv_2412_14828

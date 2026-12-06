@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Grand-Clément, Nian Si, Shengbo
    Wang, "Dynamic Programming-Compatible Uncertainty Sets in Robust Markov Decision Processes",
-   arXiv:2411.08435v1, https://arxiv.org/abs/2411.08435v1, DOI:
+   arXiv:2411.08435, https://arxiv.org/abs/2411.08435, DOI:
    https://doi.org/10.1287/moor.2024.0760. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,20 +11,22 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_08435.TrajectoryUnrolling
+public import PaperLib.Probability.Decision.RobustMDP.Compatibility
+public import PaperLib.Probability.Decision.RobustMDP.History
+import Papers.arxiv_2411_08435.TrajectoryUnrolling
 
 /-!
 # Initial-State Dependence of Stationary Optimal Policy Existence (Appendix G, Proposition 6)
 
-Formalization of Appendix G (`\label{app:example discussion}`) Proposition 6
-(`\label{prop:existence of stat opt pol depend on mu}`) of Julien Grand-Clément, Nian Si, and
+Formalization of Appendix G (`app:example discussion`) Proposition 6
+(`prop:existence of stat opt pol depend on mu`) of Julien Grand-Clément, Nian Si, and
 Shengbo Wang, *Dynamic Programming–Compatible Uncertainty Sets in Robust Markov Decision Processes*
-(`arXiv:2411.08435v1`, `moor_arxiv.tex`), proved under standard Lean
+(`arXiv:2411.08435`, `moor_arxiv.tex`), proved under standard Lean
 axioms over `PaperLib.Probability.Decision.RobustMDP.{Basic,Bellman,Compatibility,History}` via
 `Papers/arxiv_2411_08435/TrajectoryUnrolling.lean`.
 
 See `Papers/arxiv_2411_08435/FiveStateInitialDependence.lean` for Appendix G Proposition 7
-(`\label{prop:piopt depends on mu}`) and Figure 7 (`\label{fig:piopt depends on mu}`).
+(`prop:piopt depends on mu`) and Figure 7 (`fig:piopt depends on mu`).
 
 ## Main declarations
 
@@ -48,7 +50,7 @@ See `Papers/arxiv_2411_08435/FiveStateInitialDependence.lean` for Appendix G Pro
 ## Source correspondence
 
 Corresponds to `moor_arxiv.tex` Appendix G Proposition 6
-(`\label{prop:existence of stat opt pol depend on mu}`, `moor_arxiv.tex` lines 1129–1139).
+(`prop:existence of stat opt pol depend on mu`, `moor_arxiv.tex` lines 1129–1139).
 -/
 
 public section
@@ -582,7 +584,7 @@ theorem statOptMu_opt_state_three_iff {π : ∀ t : ℕ, (Fin t → Fin 6 × Fin
     · refine ⟨statOptMuKernel 0, ⟨0, by norm_num, rfl⟩, ?_⟩
       rw [rmdpHistValue_statOptMu_state_three hπ (by norm_num), hhalf]; ring
 
-/-- Synthesis of Proposition 6 (`\label{prop:existence of stat opt pol depend on mu}`): there
+/-- Synthesis of Proposition 6 (`prop:existence of stat opt pol depend on mu`): there
 exists a compact convex non-`s`-rectangular six-state RMDP where starting from state `0` admits an
 optimal history-dependent policy (`statOptMuHistPolicy`) with uniquely determined branch
 probabilities `(1, 0)` and no stationary optimal policy, whereas starting from state `3` admits a

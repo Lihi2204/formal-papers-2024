@@ -36,13 +36,11 @@ points and librating orbits of the Brown Hamiltonian* (`arXiv:2407.05122v1`).
 
 ## Source correspondence
 
-- `mnras_guide.tex`, Section 2.1 (`\label{s2.1}`, Eq. `(2)`
-  `\label{eq:sec_quad}`, Eq. `(3)` `\label{eq:delaunay}`), Section 2.1.2 (`\label{s2.1.2}`,
-  Eq. `(5)` `\label{eps_sa}`, Eq. `(6)`), and Section 3 (line 329 Hill-radius scaling). In
-  `Eq. (6)` (`mnras_guide.tex:181`), `τ_sec` is written with `ℓ₂³` under the standing
-  circular-outer-orbit assumption `e₂ = 0` (line 189); `TripleParams.secularTimescale_eq` proves
-  the general `e₂ ∈ [0, 1)` formula and `TripleParams.secularTimescale_circular_eq` recovers the
-  `e₂ = 0` specialization.
+- `mnras_guide.tex`, Section 2.1 (Eq. `(2)`, Eq. `(3)`), Section 2.1.1 (Eq. `(5)`, Eq. `(6)`),
+  and Section 3 (line 329 Hill-radius scaling). In `Eq. (6)` (`mnras_guide.tex:181`), `τ_sec` is
+  written with `ℓ₂³` under the standing circular-outer-orbit assumption `e₂ = 0` (line 189);
+  `TripleParams.secularTimescale_eq` proves the general `e₂ ∈ [0, 1)` formula and
+  `TripleParams.secularTimescale_circular_eq` recovers the `e₂ = 0` specialization.
 -/
 
 public section
@@ -147,6 +145,13 @@ def TripleParams.mildHierarchyParam (p : TripleParams) : ℝ :=
 def hillRadius (a₂ m₀ m₁ m₂ : ℝ) : ℝ :=
   a₂ * ((m₀ + m₁) / (3 * m₂)) ^ ((1 : ℝ) / 3)
 
+@[simp]
+theorem TripleParams.isPhysical_iff (p : TripleParams) :
+    p.IsPhysical ↔
+      0 < p.G ∧ 0 < p.m₀ ∧ 0 < p.m₁ ∧ 0 < p.m₂ ∧ 0 < p.a₁ ∧ 0 < p.a₂ ∧
+        0 ≤ p.e₁ ∧ p.e₁ < 1 ∧ 0 ≤ p.e₂ ∧ p.e₂ < 1 := by
+  unfold TripleParams.IsPhysical; rfl
+
 theorem reducedMassIn_def (p : TripleParams) :
     p.reducedMassIn = p.m₀ * p.m₁ / (p.m₀ + p.m₁) := by
   unfold TripleParams.reducedMassIn; rfl
@@ -169,9 +174,17 @@ theorem delaunayL₁_def (p : TripleParams) :
     p.delaunayL₁ = p.reducedMassIn * Real.sqrt (p.G * (p.m₀ + p.m₁) * p.a₁) := by
   unfold TripleParams.delaunayL₁; rfl
 
+theorem TripleParams.delaunayL₂_def (p : TripleParams) :
+    p.delaunayL₂ = p.reducedMassOut * Real.sqrt (p.G * (p.m₀ + p.m₁ + p.m₂) * p.a₂) := by
+  unfold TripleParams.delaunayL₂; rfl
+
 theorem delaunayG₁_def (p : TripleParams) :
     p.delaunayG₁ = p.delaunayL₁ * Real.sqrt (1 - p.e₁ ^ 2) := by
   unfold TripleParams.delaunayG₁; rfl
+
+theorem TripleParams.delaunayG₂_def (p : TripleParams) :
+    p.delaunayG₂ = p.delaunayL₂ * Real.sqrt (1 - p.e₂ ^ 2) := by
+  unfold TripleParams.delaunayG₂; rfl
 
 @[simp]
 theorem delaunayH_apply (G_act inc : ℝ) :
@@ -188,6 +201,14 @@ theorem mutualInclinationCos_apply (i₁ i₂ Ω₁ Ω₂ : ℝ) :
 theorem verticalAngularMomentum_apply (e₁ inc : ℝ) :
     verticalAngularMomentum e₁ inc = Real.sqrt (1 - e₁ ^ 2) * Real.cos inc := by
   unfold verticalAngularMomentum; rfl
+
+theorem TripleParams.periodIn_def (p : TripleParams) :
+    p.periodIn = 2 * Real.pi * Real.sqrt (p.a₁ ^ 3 / (p.G * (p.m₀ + p.m₁))) := by
+  unfold TripleParams.periodIn; rfl
+
+theorem TripleParams.periodOut_def (p : TripleParams) :
+    p.periodOut = 2 * Real.pi * Real.sqrt (p.a₂ ^ 3 / (p.G * (p.m₀ + p.m₁ + p.m₂))) := by
+  unfold TripleParams.periodOut; rfl
 
 theorem secularTimescale_def (p : TripleParams) :
     p.secularTimescale = p.delaunayL₁ / (6 * p.quadrupoleCoupling) := by

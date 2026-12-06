@@ -1,12 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ergun Akleman, Somyung, Oh, Youyou Wang,
-   Bekir Tevfik Akgun, Jianer Chen, "Projective Holder-Minkowski Colors: A Generalized Set of
-   Commutative & Associative Operations with Inverse Elements for Representing and Manipulating
-   Colors", arXiv:2402.10934, https://arxiv.org/abs/2402.10934. Original paper copyright (c)
-   2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Adapted (AI-generated Lean 4 formalization) from: Ergun Akleman, Somyung (David) Oh,
+   Youyou Wang, Bekir Tevfik Akgun, Jianer Chen, "Projective Holder-Minkowski Colors:
+   A Generalized Set of Commutative & Associative Operations with Inverse Elements for
+   Representing and Manipulating Colors", arXiv:2402.10934, https://arxiv.org/abs/2402.10934.
+   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -54,7 +55,7 @@ Formalizes compiling counterexamples on genuine `HMColor ℝ`, `HMColor ℂ`, `R
   `a₀ ≠ 0, x₀ ≠ x₁` in `them01`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_10934
 

@@ -22,8 +22,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 /-!
 # Main Multiplicity Theorems for the Fractional Schrödinger–Bessel System
 
-This module proves Lemma 3.5 and Theorems 1.1–1.3
-(`\label{maintheorem1}`–`\label{maintheorem3}`) of Shen, Squassina, and Zeng
+This module proves Lemma 3.5 and Theorems 1.1–1.3 of Shen, Squassina, and Zeng
 (`arXiv:2402.12006`), together with concrete intended-domain inhabitation witnesses showing that
 `(H₁)`–`(H₅)` are jointly satisfied under standard Lean axioms.
 
@@ -66,13 +65,13 @@ This module proves Lemma 3.5 and Theorems 1.1–1.3
 ## Source correspondence
 
 * `LMX24.tex`:
-  * Theorem 1.1 (`\label{maintheorem1}`, lines 374–386):
+  * Theorem 1.1 (lines 374–386):
     `exists_unbounded_weakSolutions_sublinear` (for all `0 < t`, generalizing `0 < t < 1`).
-  * Theorem 1.2 (`\label{maintheorem2}`, lines 388–400):
+  * Theorem 1.2 (lines 388–400):
     `exists_unbounded_weakSolutions_subquadraticNeg` (for all `0 < t`, generalizing `0 < t < 1`).
-  * Theorem 1.3 (`\label{maintheorem3}`, lines 402–415):
+  * Theorem 1.3 (lines 402–415):
     `exists_unbounded_weakSolutions_superquadraticPos` (for all `0 < t`, generalizing `0 < t < 1`).
-  * Lemma 3.5 (`\label{solution}`, lines 1061–1079):
+  * Lemma 3.5 (lines 1061–1079):
     `exists_unbounded_critPoints_energyFunctional`.
 
 ## Formalization Notes
@@ -517,7 +516,7 @@ private lemma exists_unbounded_weakSolutions_of_assumption {s t q : ℝ} (hs₀ 
 /-- **Theorem 1.1**: under `3/4 < s < 1`, `0 < t` (generalizing
 `0 < t < 1`), `(H₁)` (`HasSpectralGapPotential`), `(H₂)` (`HasCouplingWeight`), and `(H₃)`
 (`HasSublinearNonlinearity`), the coupled fractional Schrödinger–Bessel system
-`\eqref{mainequation}` admits an infinite sequence of pairwise distinct nontrivial weak solutions
+Eq. (1) admits an infinite sequence of pairwise distinct nontrivial weak solutions
 `{(u_n, φ_{u_n})} ⊂ H^s(ℝ³) × L^{t,2}(ℝ³)` satisfying `lim_{n → ∞} ‖u_n‖_{H^s(ℝ³)} = +∞`. -/
 theorem exists_unbounded_weakSolutions_sublinear {s t q : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1)
     (ht₀ : 0 < t) {V K g : R3 → ℝ} (hV : HasSpectralGapPotential s V)
@@ -531,7 +530,7 @@ theorem exists_unbounded_weakSolutions_sublinear {s t q : ℝ} (hs₀ : 3 / 4 < 
 
 /-- **Theorem 1.2**: under `3/4 < s < 1`, `0 < t` (generalizing
 `0 < t < 1`), `(H₁)`, `(H₂)`, and `(H₄)` (`HasSubquadraticNegNonlinearity`), the coupled fractional
-Schrödinger–Bessel system `\eqref{mainequation}` admits an infinite sequence of pairwise distinct
+Schrödinger–Bessel system Eq. (1) admits an infinite sequence of pairwise distinct
 nontrivial weak solutions `{(u_n, φ_{u_n})} ⊂ H^s(ℝ³) × L^{t,2}(ℝ³)` satisfying
 `lim_{n → ∞} ‖u_n‖_{H^s(ℝ³)} = +∞`. -/
 theorem exists_unbounded_weakSolutions_subquadraticNeg {s t q : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1)
@@ -546,7 +545,7 @@ theorem exists_unbounded_weakSolutions_subquadraticNeg {s t q : ℝ} (hs₀ : 3 
 
 /-- **Theorem 1.3**: under `3/4 < s < 1`, `0 < t` (generalizing
 `0 < t < 1`), `(H₁)`, `(H₂)`, and `(H₅)` (`HasSuperquadraticPosNonlinearity`), the coupled
-fractional Schrödinger–Bessel system `\eqref{mainequation}` admits an infinite sequence of
+fractional Schrödinger–Bessel system Eq. (1) admits an infinite sequence of
 pairwise distinct nontrivial weak solutions `{(u_n, φ_{u_n})} ⊂ H^s(ℝ³) × L^{t,2}(ℝ³)` satisfying
 `lim_{n → ∞} ‖u_n‖_{H^s(ℝ³)} = +∞`. -/
 theorem exists_unbounded_weakSolutions_superquadraticPos {s t q : ℝ} (hs₀ : 3 / 4 < s) (hs₁ : s < 1)

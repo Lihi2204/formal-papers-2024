@@ -11,7 +11,7 @@ module
 -/
 
 public import Mathlib.Analysis.Convex.Function
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Convex.Slope
@@ -27,34 +27,36 @@ and Convex Sequences* (`arXiv:2404.15362v1`), studying the reflection/twisting o
 
 ## Main declarations
 
-- `Papers.«arxiv-2404.15362».twistOp`: the twisting operator `twistOp a b f x = f (a + b - x)`.
-- `Papers.«arxiv-2404.15362».twistOp_involutive`: involution identity
+- `Papers.arxiv_2404_15362.twistOp`: the twisting operator `twistOp a b f x = f (a + b - x)`.
+- `Papers.arxiv_2404_15362.twistOp_involutive`: involution identity
   `twistOp a b (twistOp a b f) = f`.
-- `Papers.«arxiv-2404.15362».prop7_antitoneOn_twistOp`: Proposition 7 (`P7`).
-- `Papers.«arxiv-2404.15362».IsPeriodicOnIcc`, `Papers.«arxiv-2404.15362».IsShiftPeriodicOnIcc`,
-  `Papers.«arxiv-2404.15362».prop55_periodicOnIcc_twistOp`,
-  `Papers.«arxiv-2404.15362».prop55_shiftPeriodicOnIcc_twistOp`: Proposition 55 (`P55`).
-- `Papers.«arxiv-2404.15362».prop8_evenOn_of_twistOp_eq`: Proposition 8 (`P8`).
-- `Papers.«arxiv-2404.15362».prop8b_oddOn_of_twistOp_add_eq_zero`: unnumbered Proposition
+- `Papers.arxiv_2404_15362.prop7_antitoneOn_twistOp`: Proposition 7 (`P7`).
+- `Papers.arxiv_2404_15362.IsPeriodicOnIcc`, `Papers.arxiv_2404_15362.IsShiftPeriodicOnIcc`,
+  `Papers.arxiv_2404_15362.isShiftPeriodicOnIcc_of_isPeriodicOnIcc`,
+  `Papers.arxiv_2404_15362.prop55_periodicOnIcc_twistOp`,
+  `Papers.arxiv_2404_15362.prop55_shiftPeriodicOnIcc_twistOp`: Proposition 55 (`P55`).
+- `Papers.arxiv_2404_15362.prop8_evenOn_of_twistOp_eq`: Proposition 8 (`P8`).
+- `Papers.arxiv_2404_15362.prop8b_oddOn_of_twistOp_add_eq_zero`: unnumbered Proposition
   (`main.tex:541`, repaired from even to odd).
-- `Papers.«arxiv-2404.15362».thm11_convexOn_twistOp_tfae`,
-  `Papers.«arxiv-2404.15362».thm11_global_slope_imp_convexOn`: Theorem 11 (`T11`, repaired with
+- `Papers.arxiv_2404_15362.thm11_convexOn_twistOp_tfae`,
+  `Papers.arxiv_2404_15362.thm11_global_slope_imp_convexOn`: Theorem 11 (`T11`, repaired with
   interior subgradient domain `(a, b)` in condition `(iii)`).
-- `Papers.«arxiv-2404.15362».prop14_monotoneOn_slope`: Proposition 14 (`P14`).
+- `Papers.arxiv_2404_15362.prop14_monotoneOn_slope`: Proposition 14 (`P14`).
 
 ## Source correspondence
 
 - `E6543` (`main.tex:507`): `twistOp`, `twistOp_involutive`, `twistOp_comp_self`.
 - `P7` (`main.tex:510`): `prop7_antitoneOn_twistOp`.
 - `P55` (`main.tex:522`): `IsPeriodicOnIcc`, `IsShiftPeriodicOnIcc`,
-  `prop55_periodicOnIcc_twistOp`, `prop55_shiftPeriodicOnIcc_twistOp`.
+  `isShiftPeriodicOnIcc_of_isPeriodicOnIcc`, `prop55_periodicOnIcc_twistOp`,
+  `prop55_shiftPeriodicOnIcc_twistOp`.
 - `P8` (`main.tex:534`): `prop8_evenOn_of_twistOp_eq`.
 - Unnumbered Proposition (`main.tex:541`): `prop8b_oddOn_of_twistOp_add_eq_zero`.
 - `T11` (`main.tex:547`): `thm11_convexOn_twistOp_tfae`, `thm11_global_slope_imp_convexOn`.
 - `P14` (`main.tex:620`): `prop14_monotoneOn_slope`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_15362
 
@@ -63,7 +65,7 @@ open Set
 /-! ### Definition and involution properties of the twisting operator -/
 
 /-- The twisting operator `𝒯_f(x) = f(a + b - x)` associated to endpoints `a, b : ℝ`. -/
-def twistOp (a b : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] def twistOp (a b : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   f (a + b - x)
 
 /-- Evaluation lemma for `twistOp`. -/
@@ -106,13 +108,32 @@ theorem prop7_antitoneOn_twistOp {a b : ℝ} {f : ℝ → ℝ} (hf : MonotoneOn 
 
 /-- Standard restricted `L`-periodicity of `f` on `[a, b]`: whenever `x, x + L ∈ [a, b]`,
 `f (x + L) = f x`. -/
-def IsPeriodicOnIcc (a b L : ℝ) (f : ℝ → ℝ) : Prop :=
+@[expose] def IsPeriodicOnIcc (a b L : ℝ) (f : ℝ → ℝ) : Prop :=
   ∀ x ∈ Icc a b, x + L ∈ Icc a b → f (x + L) = f x
 
 /-- Shift `L`-periodicity of `f` on `[a, b]` as stated in `main.tex:519`: for every `x ∈ [a, b]`,
-there exists a non-zero integer `n` such that `x + n * L ∈ [a, b]` and `f (x + n * L) = f x`. -/
-def IsShiftPeriodicOnIcc (a b L : ℝ) (f : ℝ → ℝ) : Prop :=
+there exists a non-zero integer `n` such that `x + n * L ∈ [a, b]` and `f (x + n * L) = f x`.
+Satisfiable if and only if `0 < L ≤ (b - a) / 2` (or `L = 0` when `a ≤ b`). -/
+@[expose] def IsShiftPeriodicOnIcc (a b L : ℝ) (f : ℝ → ℝ) : Prop :=
   ∀ x ∈ Icc a b, ∃ n : ℤ, n ≠ 0 ∧ x + (n : ℝ) * L ∈ Icc a b ∧ f (x + (n : ℝ) * L) = f x
+
+/-- When `0 < L ≤ (b - a) / 2`, restricted `L`-periodicity on `[a, b]` implies shift
+`L`-periodicity on `[a, b]`. -/
+lemma isShiftPeriodicOnIcc_of_isPeriodicOnIcc {a b L : ℝ} (_hL0 : 0 < L)
+    (hL : L ≤ (b - a) / 2) {f : ℝ → ℝ} (hf : IsPeriodicOnIcc a b L f) :
+    IsShiftPeriodicOnIcc a b L f := by
+  intro x hx
+  rcases le_total x ((a + b) / 2) with hle | hge
+  · refine ⟨1, one_ne_zero, ⟨by push_cast; linarith [hx.1], by push_cast; linarith⟩, ?_⟩
+    simpa using hf x hx ⟨by linarith [hx.1], by linarith⟩
+  · refine ⟨-1, neg_ne_zero.mpr one_ne_zero,
+      ⟨by push_cast; linarith, by push_cast; linarith [hx.2]⟩, ?_⟩
+    have hxL : x - L ∈ Icc a b := ⟨by linarith, by linarith [hx.2]⟩
+    have hper := hf (x - L) hxL (by convert hx using 1; ring)
+    have heq : x + ((-1 : ℤ) : ℝ) * L = x - L := by push_cast; ring
+    rw [heq]
+    convert hper.symm using 2
+    ring
 
 /-- **Proposition 55 (`P55`, restricted periodicity)**: If `f` is `L`-periodic on `[a, b]`,
 then `twistOp a b f` is also `L`-periodic on `[a, b]`. -/
@@ -128,10 +149,10 @@ theorem prop55_periodicOnIcc_twistOp {a b L : ℝ} {f : ℝ → ℝ} (hf : IsPer
   convert hper.symm using 2
   ring
 
-/-- **Proposition 55 (`P55`, shift periodicity)**: If `f` is shift `L`-periodic on `[a, b]`,
-then `twistOp a b f` is also shift `L`-periodic on `[a, b]`. -/
-theorem prop55_shiftPeriodicOnIcc_twistOp {a b L : ℝ} {f : ℝ → ℝ}
-    (hf : IsShiftPeriodicOnIcc a b L f) :
+/-- **Proposition 55 (`P55`, shift periodicity)**: For `0 < L ≤ (b - a) / 2`, if `f` is shift
+`L`-periodic on `[a, b]`, then `twistOp a b f` is also shift `L`-periodic on `[a, b]`. -/
+theorem prop55_shiftPeriodicOnIcc_twistOp {a b L : ℝ} (_hL0 : 0 < L) (_hL : L ≤ (b - a) / 2)
+    {f : ℝ → ℝ} (hf : IsShiftPeriodicOnIcc a b L f) :
     IsShiftPeriodicOnIcc a b L (twistOp a b f) := by
   intro x hx
   obtain ⟨m, hm0, hym, hfm⟩ := hf (a + b - x) (sub_mem_Icc_of_mem_Icc hx)

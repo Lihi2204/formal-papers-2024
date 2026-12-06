@@ -1,0 +1,119 @@
+✔ [9976/10104] Built TauCeti.Analysis.Convex.Between (2.3s)
+✔ [9978/10104] Built TauCeti.Geometry.Polygon.Basic (4.1s)
+✔ [9980/10104] Built TauCeti.Combinatorics.SimpleGraph.Connectivity.Fan (3.0s)
+✔ [9982/10104] Built TauCeti.Combinatorics.SimpleGraph.Connectivity.Block (3.1s)
+✔ [9984/10104] Built PaperLib.Combinatorics.GirthRamseyTheory.CycleGirth (3.3s)
+✔ [9986/10104] Built TauCeti.Analysis.Convex.Caratheodory (3.0s)
+✔ [9988/10104] Built TauCeti.Analysis.Convex.Body (4.4s)
+✔ [9990/10104] Built TauCeti.Combinatorics.SimpleGraph.Connectivity.CommonCycle (3.7s)
+✔ [9992/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralSkeleton (7.0s)
+✔ [9994/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarCollapse (8.4s)
+✔ [9996/10104] Built PaperLib.Geometry.Polygon.Basic (8.2s)
+✔ [9998/10104] Built TauCeti.Geometry.Polygon.Simple (8.8s)
+✔ [10000/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarExponent (11s)
+✔ [10002/10104] Built PaperLib.Geometry.Polygon.SignedArea (11s)
+✔ [10004/10104] Built PaperLib.Combinatorics.SimpleGraph.CycleBlockSplit (11s)
+✔ [10006/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralContraction (16s)
+✔ [10008/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralMap (10s)
+✔ [10010/10104] Built PaperLib.Geometry.Convex.SupportFunction (13s)
+✔ [10012/10104] Built PaperLib.Geometry.Polygon.Convex.Basic (7.6s)
+✔ [10014/10104] Built PaperLib.Geometry.Convex.Polar (4.2s)
+✔ [10016/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarCycle (15s)
+✔ [10018/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarArcMap (14s)
+✔ [10020/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralNecessity (17s)
+✔ [10022/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarOuterCycle (4.6s)
+✔ [10024/10104] Built PaperLib.Combinatorics.SimpleGraph.GeometricGraph.Basic (8.6s)
+✔ [10026/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralStar (13s)
+✔ [10028/10104] Built Papers.arxiv_2403_05270.Defs (3.0s)
+✔ [10030/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarSurgery (7.7s)
+✔ [10032/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralSurgery (5.0s)
+✔ [10034/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralDeg3 (6.1s)
+✔ [10036/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralLifting (17s)
+✔ [10038/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralEmbedding (8.8s)
+✔ [10040/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralMedial (6.4s)
+✔ [10042/10104] Built Papers.arxiv_2403_05270.NestedReduction (14s)
+✔ [10044/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralJordan (5.1s)
+✔ [10046/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralReduction (12s)
+✔ [10048/10104] Built PaperLib.Combinatorics.StructuralDecomposition.CyPlanarContract (18s)
+✔ [10050/10104] Built Papers.arxiv_2403_05270.Lunes (21s)
+✔ [10052/10104] Built Papers.arxiv_2403_05270.TightConstruction (27s)
+✔ [10054/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralCycle (16s)
+✔ [10056/10104] Built Papers.arxiv_2403_05270.CircularArcs (21s)
+✖ [10058/10104] Building Papers.arxiv_2403_05270.InversionReduction (21s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2403_05270/InversionReduction.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_05270/InversionReduction.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_05270/InversionReduction.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2403_05270/InversionReduction.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2403_05270/InversionReduction.setup.json --json
+error: Papers/arxiv_2403_05270/InversionReduction.lean:832:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?p + ?q).coeff ?n
+in the target expression
+  (Polynomial.C (b.ofLp 0 - a.ofLp 0) * Polynomial.X ^ 2).coeff 2 +
+        (Polynomial.C (a.ofLp 1 - b.ofLp 1) * Polynomial.X).coeff 2 +
+      (Polynomial.C ((a.ofLp 0 - R) * (b.ofLp 1 - R) - (a.ofLp 1 - R) * (b.ofLp 0 - R))).coeff 2 =
+    0
+
+R : ℝ
+a b : Plane
+hab : a ≠ b
+h0 : pairLinePoly R a b = 0
+h :
+  (Polynomial.C (b.ofLp 0 - a.ofLp 0) * Polynomial.X ^ 2).coeff 2 +
+        (Polynomial.C (a.ofLp 1 - b.ofLp 1) * Polynomial.X).coeff 2 +
+      (Polynomial.C ((a.ofLp 0 - R) * (b.ofLp 1 - R) - (a.ofLp 1 - R) * (b.ofLp 0 - R))).coeff 2 =
+    0
+⊢ b.ofLp 0 - a.ofLp 0 = 0
+error: Papers/arxiv_2403_05270/InversionReduction.lean:838:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (?p + ?q).coeff ?n
+in the target expression
+  (Polynomial.C (b.ofLp 0 - a.ofLp 0) * Polynomial.X ^ 2).coeff 1 +
+        (Polynomial.C (a.ofLp 1 - b.ofLp 1) * Polynomial.X).coeff 1 +
+      (Polynomial.C ((a.ofLp 0 - R) * (b.ofLp 1 - R) - (a.ofLp 1 - R) * (b.ofLp 0 - R))).coeff 1 =
+    0
+
+R : ℝ
+a b : Plane
+hab : a ≠ b
+h0 : pairLinePoly R a b = 0
+hc2 : b.ofLp 0 - a.ofLp 0 = 0
+h :
+  (Polynomial.C (b.ofLp 0 - a.ofLp 0) * Polynomial.X ^ 2).coeff 1 +
+        (Polynomial.C (a.ofLp 1 - b.ofLp 1) * Polynomial.X).coeff 1 +
+      (Polynomial.C ((a.ofLp 0 - R) * (b.ofLp 1 - R) - (a.ofLp 1 - R) * (b.ofLp 0 - R))).coeff 1 =
+    0
+⊢ a.ofLp 1 - b.ofLp 1 = 0
+✔ [10060/10104] Built Papers.arxiv_2403_05270.TripleIntersection (8.9s)
+✔ [10062/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralDisk (14s)
+✔ [10064/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarArcContract (29s)
+✔ [10066/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralChord (10s)
+✔ [10068/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarCircuit (14s)
+✖ [10070/10104] Building Papers.arxiv_2403_05270.AvoidingCharacterization (22s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2403_05270/AvoidingCharacterization.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_05270/AvoidingCharacterization.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_05270/AvoidingCharacterization.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2403_05270/AvoidingCharacterization.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2403_05270/AvoidingCharacterization.setup.json --json
+error: Papers/arxiv_2403_05270/AvoidingCharacterization.lean:903:42: Invalid field `AreAvoidingEdges`: The environment does not contain `SimpleGraph.AreAvoidingEdges`, so it is not possible to project the field `AreAvoidingEdges` from an expression
+  circleGraph F
+of type `SimpleGraph ↥F`
+error: Papers/arxiv_2403_05270/AvoidingCharacterization.lean:913:54: Unknown constant `SimpleGraph.areAvoidingEdges_iff.mp`
+error: Papers/arxiv_2403_05270/AvoidingCharacterization.lean:913:9: Tactic `rcases` failed: `x✝ : ?m.90` is not an inductive datatype
+error: Papers/arxiv_2403_05270/AvoidingCharacterization.lean:977:19: Invalid field `HasAvoidingEdges`: The environment does not contain `SimpleGraph.HasAvoidingEdges`, so it is not possible to project the field `HasAvoidingEdges` from an expression
+  redGraph F
+of type `SimpleGraph ↥F`
+error: Papers/arxiv_2403_05270/AvoidingCharacterization.lean:988:30: Invalid field `HasAvoidingEdges`: The environment does not contain `SimpleGraph.HasAvoidingEdges`, so it is not possible to project the field `HasAvoidingEdges` from an expression
+  circleGraph F
+of type `SimpleGraph ↥F`
+error: Papers/arxiv_2403_05270/AvoidingCharacterization.lean:990:25: Unknown constant `SimpleGraph.hasAvoidingEdges_def`
+error: Papers/arxiv_2403_05270/AvoidingCharacterization.lean:990:9: Tactic `rcases` failed: `x✝ : ?m.87` is not an inductive datatype
+✔ [10072/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarReduce (3.8s)
+✔ [10074/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarCycleSplit (4.0s)
+✔ [10076/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarTriangle (6.9s)
+✔ [10078/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarWeights (3.4s)
+✔ [10080/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarChopping (13s)
+✔ [10082/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralLens (28s)
+✔ [10084/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarModContract (8.5s)
+✔ [10086/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralProof (15s)
+✔ [10088/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarCases (9.8s)
+✔ [10090/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PolyhedralGraph (9.6s)
+✔ [10092/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarCheck (10s)
+✔ [10094/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarProof (9.5s)
+✔ [10096/10104] Built PaperLib.Combinatorics.StructuralDecomposition.PlanarCircumference (9.5s)
+✔ [10098/10104] Built PaperLib.Combinatorics.PlanarExtremal.GirthBound (7.1s)
+✔ [10100/10104] Built PaperLib.Combinatorics.SimpleGraph.GeometricGraph.AvoidingEdges (13s)
+Some required targets logged failures:
+- Papers.arxiv_2403_05270.InversionReduction
+- Papers.arxiv_2403_05270.AvoidingCharacterization
+error: build failed

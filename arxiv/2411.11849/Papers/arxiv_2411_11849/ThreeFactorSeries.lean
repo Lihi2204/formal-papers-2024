@@ -48,9 +48,9 @@ half-integer specializations.
 ## Source correspondence
 
 - `arXiv:2411.11849v1`, Section 4 (lines 464–578):
-  - Lemma 4 (`\label{eq.lmcv0zf}`, lines 464–470) & Eq. (46) (`\label{eq.dhruknq}`, lines 473–478)
+  - Lemma 4 (`Eq. (47)`, lines 464–470) & Eq. (48) (lines 473–478)
   - Theorem 10 (lines 491–505)
-  - Theorem 11 (`\label{eq.l2ciolu}`, lines 510–539)
+  - Theorem 11 (`Eq. (54)`, lines 510–539)
   - Theorem 12 (lines 542–556)
   - Theorem 13 (lines 562–575)
 
@@ -59,17 +59,17 @@ half-integer specializations.
 - In `arXiv:2411.11849v1` (lines 465, 511, 563), Lemma 4, Theorem 11, and Theorem 13 are stated
   for $z \in \mathbb{C} \setminus \mathbb{Z}^-$,
   whereas the three-factor reciprocal binomial series converge for $\mathrm{Re}(z) > -2$
-  with $z \neq -1$ (and Eq. (46) `\label{eq.dhruknq}` converges for $\mathrm{Re}(z) > -1$).
+  with $z \neq -1$ (and Eq. (48) converges for $\mathrm{Re}(z) > -1$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_11849
 
 open Complex Filter Finset Set
 open scoped Topology
 
-/-! ### Telescoping Tail Limit, Lemma 3 Helper, Eq. (46), and Lemma 4 -/
+/-! ### Telescoping Tail Limit, Lemma 3 Helper, Eq. (48), and Lemma 4 -/
 
 private lemma Icc_one_succ (m : ℕ) : Finset.Icc 1 (m + 1) = insert (m + 1) (Finset.Icc 1 m) := by
   ext k; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
@@ -463,7 +463,7 @@ private lemma inv_gammaChoose_shift_sub_one (n : ℕ) {z : ℂ} (hz : -2 < z.re)
   field_simp [hz1_ne, hprod_z, hprod_w]
   linear_combination -(n.factorial : ℂ) * hprod_rel
 
-/-- **Lemma 4 (`\label{eq.lmcv0zf}`, lines 464–470 of `arXiv:2411.11849v1`)** on its exact maximal
+/-- **Lemma 4 (`Eq. (47)`, lines 464–470 of `arXiv:2411.11849v1`)** on its exact maximal
 domain $\mathrm{Re}(z) > -2$ with $z \neq -1$:
 $$\sum_{m=0}^\infty \frac{1}{(m + 1)(m + 2)(m + 3)\binom{m + 1 + z}{m + 1}} =
 \frac{1}{2} z(z + 1)\bigl(H_z^{(2)} - \zeta(2)\bigr) + \frac{z}{2} + \frac{1}{4}.$$ -/
@@ -483,10 +483,11 @@ theorem hasSum_one_div_threeFactor_mul_gammaChoose {z : ℂ} (hz : -2 < z.re) (h
         (1 / (z + 1)) *
           (-((z + 1) ^ 2) * (genHarmonic 2 (z + 1) - riemannZeta 2) - (z + 1) + 1 / 2) =
       (1 / 2 : ℂ) * z * (z + 1) * (genHarmonic 2 z - riemannZeta 2) + z / 2 + 1 / 4 := by
-    have hshift : genHarmonic 2 (z + 1) = genHarmonic 2 z + 1 / (z + 1) ^ 2 :=
-      genHarmonic_add_one 2 fun j ↦ by
+    have hshift : genHarmonic 2 (z + 1) = genHarmonic 2 z + 1 / (z + 1) ^ 2 := by
+      have h := genHarmonic_add_one 2 fun j ↦ by
         simpa [add_assoc, add_comm (1 : ℂ) (j : ℂ)] using
           not_neg_natCast_of_neg_two_lt_re hz hz1 j
+      rwa [show (z + 1) ^ (2 : ℂ) = (z + 1) ^ 2 by norm_cast] at h
     rw [hshift]; field_simp [hz1_ne]; ring
   rw [← hrhs]
   refine (h1.add h2).congr_fun fun m ↦ ?_
@@ -520,7 +521,7 @@ theorem hasSum_one_div_threeFactor_mul_gammaChoose_of_neg_one_lt_re {z : ℂ} (h
   hasSum_one_div_threeFactor_mul_gammaChoose (by linarith) fun h ↦ by
     have hre := congr_arg Complex.re h; simp only [neg_re, one_re] at hre; linarith
 
-/-- **Auxiliary identity Eq. (46) (`\label{eq.dhruknq}`, line 474 of `arXiv:2411.11849v1`)** on
+/-- **Auxiliary identity Eq. (48) (line 474 of `arXiv:2411.11849v1`)** on
 $\mathrm{Re}(z) > -1$:
 $$\sum_{m=0}^\infty \frac{1}{(m + 1)(m + 3)\binom{m + 1 + z}{m + 1}} =
 \frac{1}{2} z(z - 1)\bigl(\zeta(2) - H_z^{(2)}\bigr) - \frac{z}{2} + \frac{3}{4}.$$ -/
@@ -965,10 +966,11 @@ private lemma hasSum_deriv_threeFactor_domain {z : ℂ} (hz : -2 < z.re) (hz1 : 
         rw [threeFactorCoeff_succ, div_div]).tsum_eq,
       ((hasSum_one_div_succ_threeFactor_mul_gammaChoose hwu).congr_fun fun m ↦ by
         rw [succTwoFactorCoeff_succ, div_div]).tsum_eq]
-    have hshift : genHarmonic 2 (w + 1) = genHarmonic 2 w + 1 / (w + 1) ^ 2 :=
-      genHarmonic_add_one 2 fun j ↦ by
+    have hshift : genHarmonic 2 (w + 1) = genHarmonic 2 w + 1 / (w + 1) ^ 2 := by
+      have h := genHarmonic_add_one 2 fun j ↦ by
         simpa [add_assoc, add_comm (1 : ℂ) (j : ℂ)] using
           not_neg_natCast_of_neg_two_lt_re hw'.1 hw'.2 j
+      rwa [show (w + 1) ^ (2 : ℂ) = (w + 1) ^ 2 by norm_cast] at h
     dsimp [threeFactorRHS, succTwoFactorRHS]; rw [hshift]; field_simp [hw1_ne]; ring
   have hd_S1 : HasDerivAt S1 (-threeFactorDiffRHS (z + 1)) (z + 1) :=
     (hasDerivAt_threeFactorRHS hwn).congr_of_eventuallyEq hS1_ev
@@ -1004,7 +1006,7 @@ private lemma hasSum_deriv_threeFactor_domain {z : ℂ} (hz : -2 < z.re) (hz1 : 
 
 /-! ### Theorem 11 and Specializations (lines 510–539) -/
 
-/-- **Intermediate identity Eq. (52) (`\label{eq.y8vfuxa}`, lines 527–529 of `arXiv:2411.11849v1`)**
+/-- **Intermediate identity Eq. (57) (lines 527–529 of `arXiv:2411.11849v1`)**
 on its exact maximal domain $\mathrm{Re}(z) > -2$ with $z \neq -1$:
 $$\sum_{m=0}^\infty \frac{H_{m + 1 + z} - H_z}{(m + 1)(m + 2)(m + 3)\binom{m + 1 + z}{m + 1}} =
 \left(z + \frac{1}{2}\right)\bigl(\zeta(2) - H_z^{(2)}\bigr) -
@@ -1020,7 +1022,7 @@ theorem hasSum_harmonicDiff_div_threeFactor_mul_gammaChoose {z : ℂ} (hz : -2 <
         z * (z + 1) * (riemannZeta 3 - genHarmonic 3 z) - 1 / 2) :=
   hasSum_deriv_threeFactor_domain hz hz1
 
-/-- `tsum` form of Eq. (52) on $\mathrm{Re}(z) > -2$ with
+/-- `tsum` form of Eq. (57) on $\mathrm{Re}(z) > -2$ with
 $z \neq -1$. -/
 theorem tsum_harmonicDiff_div_threeFactor_mul_gammaChoose {z : ℂ} (hz : -2 < z.re)
     (hz1 : z ≠ -1) :
@@ -1031,7 +1033,7 @@ theorem tsum_harmonicDiff_div_threeFactor_mul_gammaChoose {z : ℂ} (hz : -2 < z
       z * (z + 1) * (riemannZeta 3 - genHarmonic 3 z) - 1 / 2 :=
   (hasSum_harmonicDiff_div_threeFactor_mul_gammaChoose hz hz1).tsum_eq
 
-/-- **Theorem 11 (`\label{eq.l2ciolu}`, lines 510–517 of `arXiv:2411.11849v1`)** on its exact
+/-- **Theorem 11 (`Eq. (54)`, lines 510–517 of `arXiv:2411.11849v1`)** on its exact
 maximal domain $\mathrm{Re}(z) > -2$ with $z \neq -1$:
 $$\sum_{m=0}^\infty \frac{H_{m + 1 + z}}{(m + 1)(m + 2)(m + 3)\binom{m + 1 + z}{m + 1}} =
 \left(z + \frac{1}{2} - \frac{1}{2} z(z + 1) H_z\right)\bigl(\zeta(2) - H_z^{(2)}\bigr) +
@@ -1121,7 +1123,7 @@ theorem tsum_one_div_mul_sq_add_one_mul_add_two :
       5 / 4 - riemannZeta 3 :=
   hasSum_one_div_mul_sq_add_one_mul_add_two.tsum_eq
 
-/-- Specialization of Theorem 11 at $z = 1$ (`\label{eq.r7il44k}`, line 521 of
+/-- Specialization of Theorem 11 at $z = 1$ (`Eq. (56)`, line 521 of
 `arXiv:2411.11849v1`):
 $$\sum_{m=0}^\infty \frac{H_{m + 1}}{(m + 1)(m + 2)^2 (m + 3)} =
 \frac{\pi^2}{12} + \frac{1}{2} - \zeta(3).$$ -/
@@ -1156,7 +1158,7 @@ theorem hasSum_harmonic_div_mul_sq_add_one_mul_add_two :
   have hm3 : ((m + 3 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   field_simp [hm1, hm2, hm3]; ring
 
-/-- `tsum` form of Theorem 11 at $z = 1$ (`\label{eq.r7il44k}`, line 521). -/
+/-- `tsum` form of Theorem 11 at $z = 1$ (`Eq. (56)`, line 521). -/
 theorem tsum_harmonic_div_mul_sq_add_one_mul_add_two :
     (∑' m : ℕ, (harmonic (m + 1) : ℂ) /
       (((m + 1 : ℕ) : ℂ) * ((m + 2 : ℕ) : ℂ) ^ 2 * ((m + 3 : ℕ) : ℂ))) =
@@ -1208,7 +1210,9 @@ theorem hasSum_centralBinom_oddHarmonic_threeFactor (m' : ℕ) :
   · have h3 : genHarmonic 3 ((m' : ℂ) - 1 / 2) =
         -6 * riemannZeta 3 + 8 * (Harmonic.oddHarmonic m' 3 : ℂ) := by
       have h := genHarmonic_succ_natCast_sub_half 2 m'
-      rw [genHarmonic_three_neg_one_half] at h; norm_num at h; linear_combination h
+      rw [Nat.cast_ofNat, show (2 : ℂ) + 1 = 3 by norm_num,
+        show ((2 + 1 : ℕ) : ℝ) = 3 by norm_num, show (2 : ℂ) ^ (2 + 1) = 8 by norm_num,
+        genHarmonic_three_neg_one_half] at h; linear_combination h
     rw [genHarmonic_two_natCast_sub_half m', h3]; field_simp [hcb_m']; ring
 
 /-- `tsum` form of Theorem 12 (`lines 546–548`). -/
@@ -1351,12 +1355,14 @@ theorem hasSum_secondHarmonic_div_threeFactor_mul_gammaChoose {z : ℂ} (hz : -2
     rw [(hG1 (w + 1) hwu).tsum_eq, (hasSum_succTwoFactor_deriv hwu).tsum_eq,
       (hA2 (w + 1) hwu).tsum_eq]
     have hwn' := not_neg_natCast_of_neg_two_lt_re hw'.1 hw'.2
-    have hshift2 : genHarmonic 2 (w + 1) = genHarmonic 2 w + 1 / (w + 1) ^ 2 :=
-      genHarmonic_add_one 2 fun j ↦ by
+    have hshift2 : genHarmonic 2 (w + 1) = genHarmonic 2 w + 1 / (w + 1) ^ 2 := by
+      have h := genHarmonic_add_one 2 fun j ↦ by
         simpa [add_assoc, add_comm (1 : ℂ) (j : ℂ)] using hwn' j
-    have hshift3 : genHarmonic 3 (w + 1) = genHarmonic 3 w + 1 / (w + 1) ^ 3 :=
-      genHarmonic_add_one 3 fun j ↦ by
+      rwa [show (w + 1) ^ (2 : ℂ) = (w + 1) ^ 2 by norm_cast] at h
+    have hshift3 : genHarmonic 3 (w + 1) = genHarmonic 3 w + 1 / (w + 1) ^ 3 := by
+      have h := genHarmonic_add_one 3 fun j ↦ by
         simpa [add_assoc, add_comm (1 : ℂ) (j : ℂ)] using hwn' j
+      rwa [show (w + 1) ^ (3 : ℂ) = (w + 1) ^ 3 by norm_cast] at h
     dsimp [threeFactorDiffRHS, succTwoFactorDiffRHS, succTwoFactorRHS]
     rw [hshift2, hshift3, zpow_neg, show ((w + 1) ^ (2 : ℤ)) = (w + 1) ^ 2 by norm_cast]
     field_simp [hw1_ne]; ring
@@ -1464,24 +1470,20 @@ theorem hasSum_centralBinom_oddHarmonic_sq_add_two_threeFactor :
             2 * (2 * (-1 / 2) + 1) * (genHarmonic 3 (-1 / 2) - riemannZeta 3) +
             3 * (-1 / 2) * (-1 / 2 + 1) * (genHarmonic 4 (-1 / 2) - riemannZeta 4)) =
       (Real.pi : ℂ) ^ 4 / 32 - (Real.pi : ℂ) ^ 2 / 8 := by
-    have hh2 : genHarmonic 2 (-1 / 2) = -2 * riemannZeta 2 := by
-      have h2 := genHarmonic_neg_one_half (r := 2) (by decide); rw [h2]; norm_num
+    have hh2 := genHarmonic_neg_one_half (r := 2) (by decide)
+    rw [Nat.cast_ofNat, show (2 - (2 : ℂ) ^ 2) = -2 by norm_num] at hh2
     rw [hh2, genHarmonic_four_neg_one_half, riemannZeta_two, riemannZeta_four]; ring
-  rw [← hrhs]
-  refine h.congr_fun fun m ↦ ?_
-  have hd1 : genHarmonic 1 (((m + 1 : ℕ) : ℂ) - 1 / 2) - genHarmonic 1 (-1 / 2) =
-      2 * (Harmonic.oddHarmonic (m + 1) 1 : ℂ) := by
-    simpa using genHarmonic_succ_natCast_sub_half 0 (m + 1)
-  have hd2 : genHarmonic 2 (((m + 1 : ℕ) : ℂ) - 1 / 2) - genHarmonic 2 (-1 / 2) =
-      4 * (Harmonic.oddHarmonic (m + 1) 2 : ℂ) := by
-    have h2 := genHarmonic_succ_natCast_sub_half 1 (m + 1)
-    rw [show ((m + 1 : ℕ) : ℂ) - 1 / 2 = (m : ℂ) + 1 - 1 / 2 by push_cast; ring,
-      show (-1 / 2 : ℂ) = -(1 / 2 : ℂ) by ring]; norm_num at h2; convert h2 using 2
+  rw [← hrhs]; refine h.congr_fun fun m ↦ ?_
+  have hd1 := genHarmonic_succ_natCast_sub_half 0 (m + 1)
+  have hd2 := genHarmonic_succ_natCast_sub_half 1 (m + 1)
+  rw [Nat.cast_zero, zero_add, Nat.cast_one, pow_one] at hd1
+  rw [Nat.cast_one, one_add_one_eq_two, show ((1 + 1 : ℕ) : ℝ) = 2 by norm_num,
+    show (2 : ℂ) ^ (1 + 1) = 4 by norm_num] at hd2
   have hcb : (Nat.centralBinom (m + 1) : ℂ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.centralBinom_pos (m + 1)).ne'
   rw [← gammaChoose_natCast_add_natCast (m + 1) (-1 / 2),
-    show ((m + 1 : ℕ) : ℂ) + (-1 / 2 : ℂ) = ((m + 1 : ℕ) : ℂ) - 1 / 2 by ring,
-    hd1, hd2, ← div_div _ _ (gammaChoose _ _), div_eq_mul_one_div _ (gammaChoose _ _),
+    show ((m + 1 : ℕ) : ℂ) + (-1 / 2 : ℂ) = ((m + 1 : ℕ) : ℂ) - 1 / 2 by ring, hd1, hd2,
+    ← div_div _ _ (gammaChoose _ _), div_eq_mul_one_div _ (gammaChoose _ _),
     inv_gammaChoose_natCast_sub_half (m + 1)]
   field_simp [hcb]; ring
 

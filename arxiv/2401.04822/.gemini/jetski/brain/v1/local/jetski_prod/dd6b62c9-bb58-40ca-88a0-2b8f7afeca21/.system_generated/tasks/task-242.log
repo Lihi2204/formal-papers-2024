@@ -1,0 +1,8 @@
+Build completed successfully (8892 jobs).
+duplicate-declarations: checked 6 local modules and 6855 dependency modules; no duplicate declarations.
+axioms: audited 373 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 3 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.LiquidDrop.bonaciniCristoferi_smoothRegularity_of_isLiquidDropMinimizer","PaperLib.LiquidDrop.uniform_quantitative_ball_stability_of_small_isoperimetric_deficit","PaperLib.SmoothBoundary.agostinianiFogagnoloMazzieri_minkowski_strict_of_ne_closedBall"]
+[«arxiv-2401-04822»/Papers_arxiv_2401_04822:default] Axiom audit: 2599 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Analysis.Calculus.LiquidDrop.RegularityExistence.0.PaperLib.LiquidDrop.bonaciniCristoferi_smoothRegularity_of_isLiquidDropMinimizer.megatheoremAx, _private.PaperLib.Geometry.Euclidean.SmoothBoundary.HuiskenMinkowski.0.PaperLib.SmoothBoundary.agostinianiFogagnoloMazzieri_minkowski_strict_of_ne_closedBall.megatheoremAx, _private.PaperLib.Analysis.Calculus.LiquidDrop.RegularityExistence.0.PaperLib.LiquidDrop.uniform_quantitative_ball_stability_of_small_isoperimetric_deficit.megatheoremAx, propext]
+-- Linting passed for «arxiv-2401-04822»/Papers_arxiv_2401_04822:default.
+OK   /work/paper/formalization.yaml
+eligible for public

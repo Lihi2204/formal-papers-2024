@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma, "On new minimal excludants of overpartitions
-related to some $q$-series of Ramanujan", arXiv:2409.06121, https://arxiv.org/abs/2409.06121.
+related to some $q$-series of Ramanujan", arXiv:2409.06121v2, https://arxiv.org/abs/2409.06121.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import TauCeti.Combinatorics.Enumerative.Partition.Basic
 
 Combinatorial prefix multisets and deletion recurrences supporting the generating-function proofs
 for `\overline{M}(q)`, `\overline{M}_o(q)`, `\widetilde{M}(q)`, `\widetilde{M}_o(q)`,
-`\overline{M}(z, q)`, and `\overline{M}_o(z, q)` in `arXiv:2409.06121`:
+`\overline{M}(z, q)`, and `\overline{M}_o(z, q)` in `arXiv:2409.06121v2`:
 
 1. Prefix multisets `prefixIco k` (`1 + 2 + \cdots + (k - 1)`, sum `k * (k - 1) / 2`) and
    `oddPrefix k` (`1 + 3 + \cdots + (2k - 1)`, sum `k ^ 2`).
@@ -45,7 +45,7 @@ for `\overline{M}(q)`, `\overline{M}_o(q)`, `\widetilde{M}(q)`, `\widetilde{M}_o
 
 ## Source correspondence
 
-Combinatorial building blocks for the Sections 3.1--3.5 recurrences in `arXiv:2409.06121`.
+Combinatorial building blocks for the Sections 3.1--3.5 recurrences in `arXiv:2409.06121v2`.
 
 ## Formalization Notes
 

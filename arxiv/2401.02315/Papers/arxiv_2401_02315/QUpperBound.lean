@@ -33,9 +33,9 @@ live inside `namespace Papers.«arxiv-2401.02315»`.
 
 ## Source correspondence
 
-Section 4.1 (`sections/section4.tex`) of `arXiv:2401.02315`:
-- `Theorem \ref{qKUpperBound}`: `maxUnboundedFlipPrefix_lt_upperBound` (`qKUpperBound`),
-  together with `not_isUnboundedFlipPrefix_of_dvd_three` and
+Section 4.1 (`sections/section4.tex`) of `arXiv:2401.02315v3`:
+- Theorem 4.1 (`qKUpperBound`, `sections/section4.tex:15`): `maxUnboundedFlipPrefix_lt_upperBound`
+  (`qKUpperBound`), together with `not_isUnboundedFlipPrefix_of_dvd_three` and
   `not_isUnboundedFlipPrefix_of_ceilHalf_le`.
 
 -/

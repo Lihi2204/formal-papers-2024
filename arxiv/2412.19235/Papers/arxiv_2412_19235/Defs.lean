@@ -109,7 +109,7 @@ axioms:
   (Eqs. (60)–(61)): `WindowNet`, `ParametricSPINN`, `SeparablePINN2D`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -144,7 +144,7 @@ section EvalAndBridge
 
 /-- Pointwise evaluation `(∑ k : Fin N, θ.w2 k * Real.sigmoid (θ.w1 k * x + θ.b1 k)) + θ.b2` of a
 single-hidden-layer sigmoid PINN. -/
-noncomputable def eval {N : ℕ} (θ : SingleHiddenPINN N) (x : ℝ) : ℝ :=
+@[expose] noncomputable def eval {N : ℕ} (θ : SingleHiddenPINN N) (x : ℝ) : ℝ :=
   (∑ k : Fin N, θ.w2 k * Real.sigmoid (θ.w1 k * x + θ.b1 k)) + θ.b2
 
 lemma eval_def {N : ℕ} (θ : SingleHiddenPINN N) (x : ℝ) :
@@ -161,7 +161,7 @@ lemma eval_zero_neurons (θ : SingleHiddenPINN 0) (x : ℝ) : θ.eval x = θ.b2 
 
 /-- Canonical representation of `θ : SingleHiddenPINN N` as a depth-`2` `NeuralNetwork.ANN` via
 `NeuralNetwork.ANN.singleHiddenLayer1D`. -/
-def toANN {N : ℕ} (θ : SingleHiddenPINN N) : NeuralNetwork.ANN :=
+@[expose] def toANN {N : ℕ} (θ : SingleHiddenPINN N) : NeuralNetwork.ANN :=
   NeuralNetwork.ANN.singleHiddenLayer1D θ.w1 θ.b1 θ.w2 θ.b2
 
 lemma toANN_def {N : ℕ} (θ : SingleHiddenPINN N) :
@@ -263,7 +263,7 @@ end Calculus
 section ParameterSpace
 
 /-- Pack `(w1, b1, w2, b2)` into the Euclidean parameter space `ParamSpace N`. -/
-def toParam {N : ℕ} (θ : SingleHiddenPINN N) : ParamSpace N :=
+@[expose] def toParam {N : ℕ} (θ : SingleHiddenPINN N) : ParamSpace N :=
   WithLp.toLp 2 fun
     | Sum.inl (k, 0) => θ.w1 k
     | Sum.inl (k, 1) => θ.b1 k
@@ -271,7 +271,7 @@ def toParam {N : ℕ} (θ : SingleHiddenPINN N) : ParamSpace N :=
     | Sum.inr () => θ.b2
 
 /-- Unpack a Euclidean parameter vector `p : ParamSpace N` into a `SingleHiddenPINN N`. -/
-def ofParam {N : ℕ} (p : ParamSpace N) : SingleHiddenPINN N where
+@[expose] def ofParam {N : ℕ} (p : ParamSpace N) : SingleHiddenPINN N where
   w1 k := p (Sum.inl (k, 0))
   b1 k := p (Sum.inl (k, 1))
   w2 k := p (Sum.inl (k, 2))
@@ -331,6 +331,7 @@ section OutputLayerSlice
 
 /-- Construct a `SingleHiddenPINN N` from frozen hidden parameters `(w1, b1)` and output-layer
 parameter vector `q : OutParamSpace N`. -/
+@[expose]
 def withOutParam {N : ℕ} (w1 b1 : Fin N → ℝ) (q : OutParamSpace N) : SingleHiddenPINN N where
   w1 := w1
   b1 := b1
@@ -350,6 +351,7 @@ def withOutParam {N : ℕ} (w1 b1 : Fin N → ℝ) (q : OutParamSpace N) : Singl
     (withOutParam w1 b1 q).b2 = q (Sum.inr ()) := rfl
 
 /-- Continuous linear functional `q ↦ (withOutParam w1 b1 q).eval x` on `OutParamSpace N`. -/
+@[expose]
 noncomputable def evalOutCLM {N : ℕ} (w1 b1 : Fin N → ℝ) (x : ℝ) : OutParamSpace N →L[ℝ] ℝ :=
   innerSL ℝ (WithLp.toLp 2 (Sum.elim (fun k ↦ Real.sigmoid (w1 k * x + b1 k)) (fun _ ↦ 1)))
 
@@ -360,6 +362,7 @@ theorem evalOutCLM_apply {N : ℕ} (w1 b1 : Fin N → ℝ) (x : ℝ) (q : OutPar
     EuclideanSpace.inner_eq_star_dotProduct, dotProduct]
 
 /-- Continuous linear functional `q ↦ deriv (withOutParam w1 b1 q).eval x` on `OutParamSpace N`. -/
+@[expose]
 noncomputable def derivOutCLM {N : ℕ} (w1 b1 : Fin N → ℝ) (x : ℝ) : OutParamSpace N →L[ℝ] ℝ :=
   innerSL ℝ
     (WithLp.toLp 2 (Sum.elim (fun k ↦ w1 k * deriv Real.sigmoid (w1 k * x + b1 k)) (fun _ ↦ 0)))
@@ -399,7 +402,7 @@ abbrev SystemPINN (n N : ℕ) := Fin n → SingleHiddenPINN N
 
 /-- Vector evaluation `x ↦ ((Θ 0).eval x, ..., (Θ (n - 1)).eval x)` in
 `EuclideanSpace ℝ (Fin n)`. -/
-noncomputable def evalSystem {n N : ℕ} (Θ : SystemPINN n N) (x : ℝ) :
+@[expose] noncomputable def evalSystem {n N : ℕ} (Θ : SystemPINN n N) (x : ℝ) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun l ↦ (Θ l).eval x
 
@@ -431,11 +434,11 @@ theorem contDiff_evalSystem {n N : ℕ} (Θ : SystemPINN n N) {k : WithTop ℕ�
 abbrev SystemParamSpace (n N : ℕ) := EuclideanSpace ℝ (Fin n × ((Fin N × Fin 3) ⊕ Unit))
 
 /-- Pack a `SystemPINN n N` into `SystemParamSpace n N`. -/
-def toSystemParam {n N : ℕ} (Θ : SystemPINN n N) : SystemParamSpace n N :=
+@[expose] def toSystemParam {n N : ℕ} (Θ : SystemPINN n N) : SystemParamSpace n N :=
   WithLp.toLp 2 fun p ↦ (Θ p.1).toParam p.2
 
 /-- Unpack `P : SystemParamSpace n N` into a `SystemPINN n N`. -/
-def ofSystemParam {n N : ℕ} (P : SystemParamSpace n N) : SystemPINN n N :=
+@[expose] def ofSystemParam {n N : ℕ} (P : SystemParamSpace n N) : SystemPINN n N :=
   fun l ↦ SingleHiddenPINN.ofParam (WithLp.toLp 2 fun idx ↦ P (l, idx))
 
 @[simp, grind =]
@@ -454,7 +457,7 @@ theorem toSystemParam_ofSystemParam {n N : ℕ} (P : SystemParamSpace n N) :
 /-! #### Composite and Componentwise Collocation Losses -/
 
 /-- Squared Euclidean initial-condition loss `‖evalSystem Θ x₀ - g‖ ^ 2`. -/
-noncomputable def systemICLoss {n N : ℕ} (x₀ : ℝ) (g : EuclideanSpace ℝ (Fin n))
+@[expose] noncomputable def systemICLoss {n N : ℕ} (x₀ : ℝ) (g : EuclideanSpace ℝ (Fin n))
     (Θ : SystemPINN n N) : ℝ :=
   ‖evalSystem Θ x₀ - g‖ ^ 2
 
@@ -462,7 +465,7 @@ lemma systemICLoss_def {n N : ℕ} (x₀ : ℝ) (g : EuclideanSpace ℝ (Fin n))
     (Θ : SystemPINN n N) : systemICLoss x₀ g Θ = ‖evalSystem Θ x₀ - g‖ ^ 2 := rfl
 
 /-- Mean-squared ODE residual collocation loss on finite sample points `pts : ι → ℝ`. -/
-noncomputable def systemResidualLoss {n N : ℕ} {ι : Type*} [Fintype ι]
+@[expose] noncomputable def systemResidualLoss {n N : ℕ} {ι : Type*} [Fintype ι]
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n)) (pts : ι → ℝ)
     (Θ : SystemPINN n N) : ℝ :=
   NeuralNetwork.physicsLoss (odeResidual N_op) 0 pts (evalSystem Θ)
@@ -474,7 +477,7 @@ lemma systemResidualLoss_def {n N : ℕ} {ι : Type*} [Fintype ι]
       NeuralNetwork.physicsLoss (odeResidual N_op) 0 pts (evalSystem Θ) := rfl
 
 /-- Weighted composite PINN loss `lam_ic * systemICLoss + lam_r * systemResidualLoss`. -/
-noncomputable def systemCompositeLoss {n N : ℕ} {ι : Type*} [Fintype ι]
+@[expose] noncomputable def systemCompositeLoss {n N : ℕ} {ι : Type*} [Fintype ι]
     (lam_ic lam_r x₀ : ℝ) (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n)) (pts : ι → ℝ) (Θ : SystemPINN n N) : ℝ :=
   lam_ic * systemICLoss x₀ g Θ + lam_r * systemResidualLoss N_op pts Θ
@@ -530,7 +533,7 @@ theorem systemCompositeLoss_eq_zero_iff {n N : ℕ} {ι : Type*} [Fintype ι] [N
   simp [and_comm]
 
 /-- Global minimizer predicate `θ* ∈ argmin_θ L(θ)` for `systemCompositeLoss`. -/
-def IsCompositeLossMinimizer {n N : ℕ} {ι : Type*} [Fintype ι]
+@[expose] def IsCompositeLossMinimizer {n N : ℕ} {ι : Type*} [Fintype ι]
     (lam_ic lam_r x₀ : ℝ) (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n)) (pts : ι → ℝ) (Θ_star : SystemPINN n N) : Prop :=
   IsMinOn (systemCompositeLoss lam_ic lam_r x₀ N_op g pts) Set.univ Θ_star
@@ -553,7 +556,7 @@ theorem isCompositeLossMinimizer_of_eq_zero {n N : ℕ} {ι : Type*} [Fintype ι
   dsimp; rw [hz]; exact systemCompositeLoss_nonneg h_ic h_r x₀ N_op g pts Θ
 
 /-- `l`-th scalar component `odeResidual N_op u x l` of the ODE residual vector. -/
-noncomputable def compResidual {n : ℕ}
+@[expose] noncomputable def compResidual {n : ℕ}
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (l : Fin n) (u : ℝ → EuclideanSpace ℝ (Fin n)) (x : ℝ) : ℝ :=
   odeResidual N_op u x l
@@ -571,7 +574,7 @@ theorem compResidual_evalSystem {n N : ℕ}
   simp [compResidual_def]
 
 /-- Pointwise squared residual `(compResidual N_op l (evalSystem Θ) x) ^ 2` of component `l`. -/
-noncomputable def compPointLoss {n N : ℕ}
+@[expose] noncomputable def compPointLoss {n N : ℕ}
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (l : Fin n) (Θ : SystemPINN n N) (x : ℝ) : ℝ :=
   (compResidual N_op l (evalSystem Θ) x) ^ 2
@@ -582,7 +585,7 @@ lemma compPointLoss_def {n N : ℕ}
     compPointLoss N_op l Θ x = (compResidual N_op l (evalSystem Θ) x) ^ 2 := rfl
 
 /-- Squared initial-condition discrepancy `((Θ l).eval x₀ - g l) ^ 2` of component `l`. -/
-noncomputable def compICLoss {n N : ℕ} (x₀ : ℝ) (g : EuclideanSpace ℝ (Fin n)) (l : Fin n)
+@[expose] noncomputable def compICLoss {n N : ℕ} (x₀ : ℝ) (g : EuclideanSpace ℝ (Fin n)) (l : Fin n)
     (Θ : SystemPINN n N) : ℝ :=
   ((Θ l).eval x₀ - g l) ^ 2
 
@@ -590,7 +593,7 @@ lemma compICLoss_def {n N : ℕ} (x₀ : ℝ) (g : EuclideanSpace ℝ (Fin n)) (
     (Θ : SystemPINN n N) : compICLoss x₀ g l Θ = ((Θ l).eval x₀ - g l) ^ 2 := rfl
 
 /-- Mean-squared residual loss of component `l` across collocation nodes `pts : ι → ℝ`. -/
-noncomputable def compResidualLoss {n N : ℕ} {ι : Type*} [Fintype ι]
+@[expose] noncomputable def compResidualLoss {n N : ℕ} {ι : Type*} [Fintype ι]
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n)) (pts : ι → ℝ) (l : Fin n)
     (Θ : SystemPINN n N) : ℝ :=
   (∑ i : ι, compPointLoss N_op l Θ (pts i)) / (Fintype.card ι : ℝ)
@@ -624,7 +627,7 @@ end SystemPINN
 section Initialization
 
 /-- Uniform mesh step `(X - x₀) / N` partitioning `[x₀, X]` into `N` equal cells. -/
-noncomputable def gridStep (x₀ X : ℝ) (N : ℕ) : ℝ :=
+@[expose] noncomputable def gridStep (x₀ X : ℝ) (N : ℕ) : ℝ :=
   (X - x₀) / (N : ℝ)
 
 lemma gridStep_def (x₀ X : ℝ) (N : ℕ) : gridStep x₀ X N = (X - x₀) / (N : ℝ) := rfl
@@ -634,7 +637,7 @@ lemma gridStep_zero_left (X : ℝ) (N : ℕ) : gridStep 0 X N = X / (N : ℝ) :=
   simp [gridStep_def]
 
 /-- `k`-th uniform grid node `x₀ + k * Δx`. -/
-def gridPoint (x₀ Δx : ℝ) (k : ℕ) : ℝ :=
+@[expose] def gridPoint (x₀ Δx : ℝ) (k : ℕ) : ℝ :=
   x₀ + (k : ℝ) * Δx
 
 lemma gridPoint_def (x₀ Δx : ℝ) (k : ℕ) : gridPoint x₀ Δx k = x₀ + (k : ℝ) * Δx := rfl
@@ -650,7 +653,7 @@ lemma gridPoint_succ (x₀ Δx : ℝ) (k : ℕ) :
 
 /-- Analytically optimal dimensionless half-step `Δζ = log(2 + √3) / 2` where
 `σ'''(±2 Δζ) = 0`. -/
-noncomputable def optimalDeltaZeta : ℝ :=
+@[expose] noncomputable def optimalDeltaZeta : ℝ :=
   Real.log (2 + Real.sqrt 3) / 2
 
 lemma optimalDeltaZeta_def : optimalDeltaZeta = Real.log (2 + Real.sqrt 3) / 2 := rfl
@@ -678,7 +681,7 @@ theorem iteratedDeriv_three_sigmoid_two_mul_eq_zero_iff {Δζ : ℝ} (hΔζ : 0 
 /-- **Algorithm 1 Initialization**: unit hidden weights `w1 k = 1`, cell-endpoint hidden biases
 `b1 k = -gridPoint x₀ (gridStep x₀ X N) (k + 1)`, prescribed output weights `w2`, and initial-value
 output bias `b2 = u0`. -/
-noncomputable def alg1Init (x₀ X : ℝ) (N : ℕ) (w2 : Fin N → ℝ) (u0 : ℝ) :
+@[expose] noncomputable def alg1Init (x₀ X : ℝ) (N : ℕ) (w2 : Fin N → ℝ) (u0 : ℝ) :
     SingleHiddenPINN N where
   w1 _ := 1
   b1 k := -gridPoint x₀ (gridStep x₀ X N) (k.val + 1)
@@ -706,7 +709,7 @@ theorem alg1Init_b1_zero_left (X : ℝ) (N : ℕ) (w2 : Fin N → ℝ) (u0 : ℝ
 /-- **Algorithm 2 Strictly Deterministic Component Initialization**: scaled hidden weights
 `2 * Δζ / Δx`, cell-aligned hidden biases `-(2 * Δζ / Δx) * x_{k+1}`, Euler-slope output weights
 `-2 * Δx * N_op g x_{k+1} l / Δζ`, and initial-value output bias `g l`. -/
-noncomputable def alg2InitComponent {n : ℕ} (x₀ X Δζ : ℝ) (N : ℕ)
+@[expose] noncomputable def alg2InitComponent {n : ℕ} (x₀ X Δζ : ℝ) (N : ℕ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n)) (l : Fin n) : SingleHiddenPINN N :=
   let Δx := gridStep x₀ X N
@@ -764,7 +767,7 @@ theorem alg2InitComponent_b1_zero_left {n : ℕ} {X : ℝ} {N : ℕ}
 
 /-- **Algorithm 2 System Initialization**: initializes every component `l : Fin n` via
 `alg2InitComponent`. -/
-noncomputable def alg2InitSystem {n : ℕ} (x₀ X Δζ : ℝ) (N : ℕ)
+@[expose] noncomputable def alg2InitSystem {n : ℕ} (x₀ X Δζ : ℝ) (N : ℕ)
     (N_op : EuclideanSpace ℝ (Fin n) → ℝ → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n)) : SystemPINN n N :=
   fun l ↦ alg2InitComponent x₀ X Δζ N N_op g l
@@ -797,6 +800,7 @@ structure WindowNet (N_q r : ℕ) where
   Δζ : ℝ
 
 /-- Evaluate the `j`-th output component of `Q : WindowNet N_q r` at parameter `q : ℝ`. -/
+@[expose]
 noncomputable def WindowNet.eval {N_q r : ℕ} (Q : WindowNet N_q r) (q : ℝ) (j : Fin r) : ℝ :=
   (∑ k : Fin N_q, Q.W2 j k * Real.sigmoidWindow Q.Δζ (Q.w1 k * q + Q.b1 k)) + Q.b2 j
 
@@ -830,7 +834,7 @@ structure ParametricSPINN (r N_x N_q : ℕ) where
   Q : WindowNet N_q r
 
 /-- Pointwise evaluation `∑ j : Fin r, (P.U j).eval x * P.Q.eval q j` of a `ParametricSPINN`. -/
-noncomputable def ParametricSPINN.eval {r N_x N_q : ℕ} (P : ParametricSPINN r N_x N_q)
+@[expose] noncomputable def ParametricSPINN.eval {r N_x N_q : ℕ} (P : ParametricSPINN r N_x N_q)
     (x q : ℝ) : ℝ :=
   ∑ j : Fin r, (P.U j).eval x * P.Q.eval q j
 
@@ -863,7 +867,7 @@ structure SeparablePINN2D (r N_t N_x : ℕ) where
 namespace SeparablePINN2D
 
 /-- Pointwise evaluation `∑ j : Fin r, (S.v j).eval t * (S.w j).eval x` of `S : SeparablePINN2D`. -/
-noncomputable def eval {r N_t N_x : ℕ} (S : SeparablePINN2D r N_t N_x) (t x : ℝ) : ℝ :=
+@[expose] noncomputable def eval {r N_t N_x : ℕ} (S : SeparablePINN2D r N_t N_x) (t x : ℝ) : ℝ :=
   ∑ j : Fin r, (S.v j).eval t * (S.w j).eval x
 
 lemma eval_def {r N_t N_x : ℕ} (S : SeparablePINN2D r N_t N_x) (t x : ℝ) :
@@ -876,7 +880,7 @@ lemma eval_mk {r N_t N_x : ℕ} (v : Fin r → SingleHiddenPINN N_t)
 
 /-- Bundle a family of `r` scalar `SingleHiddenPINN M` basis networks into a single depth-`2`
 `NeuralNetwork.ANN` of input dimension `1`, hidden width `r * M`, and output dimension `r`. -/
-def stackBasisANN {r M : ℕ} (basis : Fin r → SingleHiddenPINN M) :
+@[expose] def stackBasisANN {r M : ℕ} (basis : Fin r → SingleHiddenPINN M) :
     NeuralNetwork.ANN :=
   let e := finProdFinEquiv (m := r) (n := M)
   let W₁ : Matrix (Fin (r * M)) (Fin 1) ℝ :=
@@ -906,7 +910,7 @@ private lemma realize_stackBasisANN {r M : ℕ} (basis : Fin r → SingleHiddenP
 
 /-- Canonical bridge embedding `S : SeparablePINN2D r N_t N_x` as a depth-`2`
 `NeuralNetwork.SeparableANN 2 r`. -/
-def toSeparableANN {r N_t N_x : ℕ} (S : SeparablePINN2D r N_t N_x) :
+@[expose] def toSeparableANN {r N_t N_x : ℕ} (S : SeparablePINN2D r N_t N_x) :
     NeuralNetwork.SeparableANN 2 r where
   body := Fin.cases (stackBasisANN S.v) (fun _ ↦ stackBasisANN S.w)
   body_inDim := Fin.cases rfl (fun _ ↦ rfl)

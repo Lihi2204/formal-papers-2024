@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma, "On new minimal excludants of overpartitions
-related to some $q$-series of Ramanujan", arXiv:2409.06121, https://arxiv.org/abs/2409.06121.
+related to some $q$-series of Ramanujan", arXiv:2409.06121v2, https://arxiv.org/abs/2409.06121.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,11 +20,11 @@ import Mathlib.Algebra.DualNumber
 Canonical formal power series definitions and identities in `R⟦X⟧` (under
 `PowerSeries.WithPiTopology`) for Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma (*"On new
 minimal excludants of overpartitions related to some $q$-series of Ramanujan"*,
-`arXiv:2409.06121`):
+`arXiv:2409.06121v2`):
 
 1. Canonical $q$-series definitions (`ramanujanR1`, `ramanujanR2`, `ramanujanR3`, `companionF`,
    `companionFNeg`, `mockThetaF0`, `mockThetaCapF1`, `mockThetaCapF1Neg`, `qSeriesTailG`,
-   `qHarmonicH`), rescaling identities, and Remark 2.7's $q$-harmonic binomial formula
+   `qHarmonicH`), rescaling identities, and Remark 5's $q$-harmonic binomial formula
    `qHarmonicH_eq_sum_qBinom`.
 2. Telescoping summations (`hasSum_telescoping_qPochhammer`, `hasSum_qPochhammer_neg_mul_pow_tri`,
    `hasSum_qPochhammer_neg_left_mul_pow_tri`, `hasSum_qPochhammer_neg_odd_sq`,
@@ -40,7 +40,7 @@ minimal excludants of overpartitions related to some $q$-series of Ramanujan"*,
 - Ramanujan & mock-theta series: `ramanujanR1`, `ramanujanR2`, `ramanujanR3`, `companionF`,
   `companionFNeg`, `mockThetaF0`, `mockThetaCapF1`, `mockThetaCapF1Neg`, `qSeriesTailG`,
   `qHarmonicH`.
-- Three-way identity & Remark 2.7: `ramanujanR1_eq_ramanujanR2`, `ramanujanR2_eq_ramanujanR3`,
+- Three-way identity & Remark 5: `ramanujanR1_eq_ramanujanR2`, `ramanujanR2_eq_ramanujanR3`,
   `ramanujanR1_eq_ramanujanR3`, `rescale_neg_one_companionF`, `rescale_neg_one_mockThetaCapF1`,
   `qHarmonicH_eq_sum_qBinom`.
 - Hypergeometric & weighted sum identities: `hasSum_telescoping_qPochhammer`,
@@ -52,11 +52,11 @@ minimal excludants of overpartitions related to some $q$-series of Ramanujan"*,
 
 ## Source correspondence
 
-- Section 2 (`\label{thm:mex1}`, Remark 2.7): `ramanujanR1`, `ramanujanR2`,
+- Section 2 (Theorem 2.1, Remark 5): `ramanujanR1`, `ramanujanR2`,
   `ramanujanR3`, `ramanujanR1_eq_ramanujanR2`, `ramanujanR2_eq_ramanujanR3`, `companionF`,
   `companionFNeg`, `mockThetaF0`, `mockThetaCapF1`, `mockThetaCapF1Neg`, `qSeriesTailG`,
   `qHarmonicH`, `qHarmonicH_eq_sum_qBinom`.
-- Section 3 (`\label{eq:qbinom}`, and Sections 3.4--3.5):
+- Section 3 (Eq. (3.1), and Sections 3.4--3.5):
   `hasSum_qBinom_series`, `hasSum_qPochhammer_neg_left_mul_pow_tri`,
   `hasSum_qPochhammer_sub_tprod`, `sum_nat_mul_qPochhammer_neg_mul_pow_tri`,
   `sum_nat_mul_qPochhammer_neg_odd_sq`, `sum_nat_mul_qPochhammer_neg_odd_sq_succ`.
@@ -66,7 +66,7 @@ minimal excludants of overpartitions related to some $q$-series of Ramanujan"*,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_06121
 
@@ -313,6 +313,7 @@ section CanonicalQSeries
 
 /-- First series representation of Ramanujan's function
 `R(q) = \sum_{n=0}^{\infty} \frac{q^{n(n+1)/2}}{(-q)_n}`. -/
+@[expose]
 noncomputable def ramanujanR1 (R : Type*) [CommRing R] [TopologicalSpace R] : R⟦X⟧ :=
   ∑' n : ℕ, (X : R⟦X⟧) ^ (n * (n + 1) / 2) *
     invOfUnit (QAnalogue.qPochhammer (-X) X n) 1
@@ -323,6 +324,7 @@ lemma ramanujanR1_def (R : Type*) [CommRing R] [TopologicalSpace R] :
 
 /-- Second series representation of Ramanujan's function
 `R(q) = 1 + \sum_{n=1}^{\infty} (-1)^{n-1} q^n (q)_{n-1}`. -/
+@[expose]
 noncomputable def ramanujanR2 (R : Type*) [CommRing R] [TopologicalSpace R] : R⟦X⟧ :=
   1 + ∑' n : ℕ, ((-1 : R) ^ n) • ((X : R⟦X⟧) ^ (n + 1) * QAnalogue.qPochhammer X X n)
 
@@ -332,6 +334,7 @@ lemma ramanujanR2_def (R : Type*) [CommRing R] [TopologicalSpace R] :
 
 /-- Third series representation of Ramanujan's function
 `R(q) = (q)_{\infty} + 2(q)_{\infty} \sum_{n=1}^{\infty} \frac{q^n}{(q)_n (1 + q^n)}`. -/
+@[expose]
 noncomputable def ramanujanR3 (R : Type*) [CommRing R] [TopologicalSpace R] : R⟦X⟧ :=
   pentagonalSeries R + 2 * pentagonalSeries R *
     ∑' n : ℕ, (X : R⟦X⟧) ^ (n + 1) *
@@ -343,6 +346,7 @@ lemma ramanujanR3_def (R : Type*) [CommRing R] [TopologicalSpace R] :
         invOfUnit (QAnalogue.qPochhammer X X (n + 1) * (1 + (X : R⟦X⟧) ^ (n + 1))) 1 := rfl
 
 /-- Companion function `F(q) = \sum_{n=1}^{\infty} \frac{(-1)^n q^{n^2}}{(q; q^2)_n}`. -/
+@[expose]
 noncomputable def companionF (R : Type*) [CommRing R] [TopologicalSpace R] : R⟦X⟧ :=
   ∑' n : ℕ, ((-1 : R) ^ (n + 1)) •
     ((X : R⟦X⟧) ^ ((n + 1) ^ 2) * invOfUnit (QAnalogue.qPochhammer X (X ^ 2) (n + 1)) 1)
@@ -352,6 +356,7 @@ lemma companionF_def (R : Type*) [CommRing R] [TopologicalSpace R] :
       ((X : R⟦X⟧) ^ ((n + 1) ^ 2) * invOfUnit (QAnalogue.qPochhammer X (X ^ 2) (n + 1)) 1) := rfl
 
 /-- Sign-inverted companion function `F(-q) = \sum_{n=1}^{\infty} \frac{q^{n^2}}{(-q; q^2)_n}`. -/
+@[expose]
 noncomputable def companionFNeg (R : Type*) [CommRing R] [TopologicalSpace R] : R⟦X⟧ :=
   ∑' n : ℕ, (X : R⟦X⟧) ^ ((n + 1) ^ 2) *
     invOfUnit (QAnalogue.qPochhammer (-X) (X ^ 2) (n + 1)) 1
@@ -362,6 +367,7 @@ lemma companionFNeg_def (R : Type*) [CommRing R] [TopologicalSpace R] :
 
 /-- Ramanujan's fifth-order mock theta function
 `f_0(q) = \sum_{n=0}^{\infty} \frac{q^{n^2}}{(-q)_n}`. -/
+@[expose]
 noncomputable def mockThetaF0 (R : Type*) [CommRing R] [TopologicalSpace R] : R⟦X⟧ :=
   ∑' n : ℕ, (X : R⟦X⟧) ^ (n ^ 2) * invOfUnit (QAnalogue.qPochhammer (-X) X n) 1
 
@@ -371,6 +377,7 @@ lemma mockThetaF0_def (R : Type*) [CommRing R] [TopologicalSpace R] :
 
 /-- Ramanujan's fifth-order mock theta function
 `F_1(q) = \sum_{n=0}^{\infty} \frac{q^{2n^2 + 2n}}{(q; q^2)_{n+1}}`. -/
+@[expose]
 noncomputable def mockThetaCapF1 (R : Type*) [CommRing R] [TopologicalSpace R] : R⟦X⟧ :=
   ∑' n : ℕ, (X : R⟦X⟧) ^ (2 * n ^ 2 + 2 * n) *
     invOfUnit (QAnalogue.qPochhammer X (X ^ 2) (n + 1)) 1
@@ -381,6 +388,7 @@ lemma mockThetaCapF1_def (R : Type*) [CommRing R] [TopologicalSpace R] :
 
 /-- Sign-inverted fifth-order mock theta function
 `F_1(-q) = \sum_{n=0}^{\infty} \frac{q^{2n^2 + 2n}}{(-q; q^2)_{n+1}}`. -/
+@[expose]
 noncomputable def mockThetaCapF1Neg (R : Type*) [CommRing R] [TopologicalSpace R] : R⟦X⟧ :=
   ∑' n : ℕ, (X : R⟦X⟧) ^ (2 * n ^ 2 + 2 * n) *
     invOfUnit (QAnalogue.qPochhammer (-X) (X ^ 2) (n + 1)) 1
@@ -390,6 +398,7 @@ lemma mockThetaCapF1Neg_def (R : Type*) [CommRing R] [TopologicalSpace R] :
       invOfUnit (QAnalogue.qPochhammer (-X) (X ^ 2) (n + 1)) 1 := rfl
 
 /-- The $q$-series tail `G_n(q) = \sum_{i=n+1}^{\infty} \frac{q^i}{1 + q^i}`. -/
+@[expose]
 noncomputable def qSeriesTailG (R : Type*) [CommRing R] [TopologicalSpace R] (n : ℕ) : R⟦X⟧ :=
   ∑' i : ℕ, (X : R⟦X⟧) ^ (n + 1 + i) * invOfUnit (1 + (X : R⟦X⟧) ^ (n + 1 + i)) 1
 
@@ -399,6 +408,7 @@ lemma qSeriesTailG_def (R : Type*) [CommRing R] [TopologicalSpace R] (n : ℕ) :
 
 /-- The $q$-harmonic number `H_n(q) = \sum_{i=1}^{n} \frac{q^i}{1 - q^i}`.
 -/
+@[expose]
 noncomputable def qHarmonicH (R : Type*) [CommRing R] (n : ℕ) : R⟦X⟧ :=
   ∑ i ∈ Finset.range n, (X : R⟦X⟧) ^ (i + 1) * invOfUnit (1 - (X : R⟦X⟧) ^ (i + 1)) 1
 
@@ -503,7 +513,7 @@ theorem rescale_neg_one_mockThetaCapF1 (R : Type*) [CommRing R] [TopologicalSpac
   have hev : Even (2 * n ^ 2 + 2 * n) := ⟨n ^ 2 + n, by ring⟩
   rw [hev.neg_one_pow, map_one, one_mul]
 
-/-- Remark 2.7 finite $q$-harmonic binomial identity:
+/-- Remark 5 finite $q$-harmonic binomial identity:
 `H_n(q) = \sum_{i=1}^{n} \frac{(-1)^{i-1}}{1 - q^i} q^{i(i+1)/2} \binom{n}{i}_q`. -/
 theorem qHarmonicH_eq_sum_qBinom (R : Type*) [CommRing R] (n : ℕ) :
     qHarmonicH R n =
@@ -709,7 +719,7 @@ theorem hasSum_qPochhammer_neg_mul_pow_tri (z : R⟦X⟧) :
 
 variable [T2Space R]
 
-/-- Equation `\label{eq:gasrah}` in `R⟦X⟧`:
+/-- Eq. (3.6) in `R⟦X⟧`:
 `\sum_{n=0}^{\infty} \frac{z^n q^{n(n-1)/2}}{(-zq; q)_n} = 1 + z` for any `z : R⟦X⟧`. -/
 theorem hasSum_qPochhammer_neg_mul_left_mul_pow_tri (z : R⟦X⟧) :
     HasSum (fun n : ℕ ↦ z ^ n * (X : R⟦X⟧) ^ (n * (n - 1) / 2) *
@@ -983,7 +993,7 @@ theorem hasSum_qBinom_series (a : R⟦X⟧) {q z : R⟦X⟧}
   rw [← heq]
   exact hF_sum a z hz
 
-/-- Gupta's sum-of-tails identity (`\label{eq:rajat}`, Gupta 2021 Eq. 1.15) in `R⟦X⟧`:
+/-- Gupta's sum-of-tails identity (Eq. (3.7), Gupta 2021 Eq. 1.15) in `R⟦X⟧`:
 for any `c : R` and `t : R⟦X⟧` with `PowerSeries.constantCoeff t = 0`,
 `\sum_{n=0}^{\infty} c^n ((t; X)_n - (t; X)_\infty) =
 (t; X)_\infty \sum_{n=1}^{\infty} \frac{t^n}{(X; X)_n (1 - c X^n)}`. -/

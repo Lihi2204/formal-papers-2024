@@ -41,10 +41,10 @@ uniformly over `[RCLike 𝕜]`:
 
 ## Source correspondence
 
-* `\label{eq:Det_GS_Part_1}` (`ex_article.tex:930–974`):
+* Section 4.1, Eq. (4.29) (`ex_article.tex:930–974`):
   `det_gsPerturbBase_hermitianBasisMatrix_eq`, `orthogonalBasisVec`,
   `orthogonalBasisVec_eq_gramSchmidt`.
-* `\label{eq:UnitaryGeneralForm}` (`ex_article.tex:975–1115`): `unitaryBasisMatrix`,
+* Section 4.1, Eq. (4.34) (`ex_article.tex:975–1115`): `unitaryBasisMatrix`,
   `conjTranspose_mul_unitaryBasisMatrix`, `unitaryBasisMatrix_mem_unitaryGroup`,
   `unitaryBasisMatrix_eq_factorization`, `upperOnesBlock_mulVec`,
   `conjTranspose_upperOnesBlock_mulVec`, `unitaryBasisMatrix_mulVec`,

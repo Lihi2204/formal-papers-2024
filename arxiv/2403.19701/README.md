@@ -41,6 +41,11 @@ The notes below record three minor typographical/index errors in the compiled so
   $$\sum_{K(4,n-2m-2)} F_{k_1}^{(m)} F_{k_2}^{(m+1)} F_{k_3}^{(m+2)} F_{k_4}^{(m+3)} = \sum_{j=0}^{n} \bigl(F_{j}^{(m+3)} - F_{j}^{(m+2)}\bigr)\bigl(F_{n-j}^{(m+1)} - F_{n-j}^{(m)}\bigr).$$
   Formalized in [`quad_conv_consecutive_diff`](Papers/arxiv_2403_19701/MultipleConvolutions.lean).
 
+### 4. Explicit domain lower-bound guards
+
+- **Corollary 2.7 (`fibStep_sub_one_eq_double_partial_sum`)**: Explicitly assumes `1 ≤ p` (with `p ≤ n`), since at `p = 0, n = 0` the literal identity would give $F_0^{(1)} - 1 = -1 \neq 0$.
+- **Positive step counts and composition indices**: Theorems 2.19 (`alternating_thm`), 2.21 (`alternating_thm2`), and Section 4.2 Case 2 (`genSeries_div_step_succ`) include the implicit step-count bounds `2 ≤ m`, `1 ≤ m`, and `1 ≤ l, 1 ≤ p, 2 ≤ l * p` ensuring every $F^{(r)}$ has $r \ge 1$. Similarly, Theorems 3.5, 3.8, 3.9, 3.12, and 3.14 include non-negativity guards (`m ≤ n`, `5 ≤ n`, `2 * m + 2 ≤ n`) on composition indices $K(\ell, \cdot)$.
+
 ## Source & Attribution
 
 - **Title**: *General convolution sums involving Fibonacci m-step numbers*
@@ -60,7 +65,6 @@ The notes below record three minor typographical/index errors in the compiled so
 
 ## Module Map
 
-- [Papers/arxiv_2403_19701.lean](Papers/arxiv_2403_19701/): top-level import module re-exporting the entire formalization.
 - [GeneratingFunctions.lean](Papers/arxiv_2403_19701/GeneratingFunctions.lean): sequence abbreviations (`fibStep`, `fib`, `trib`, `tetra`, `penta`, `hexa`, `hepta`, `octa`, `jacobsthal`, `pell`), ordinary generating functions in `ℤ⟦X⟧`, polynomial-multiplier identities, and coefficient-extraction bridges over `Finset.Iic` and `Finset.Nat.antidiagonalTuple` ($K(\ell, b)$).
 - [MixedConvolutions.lean](Papers/arxiv_2403_19701/MixedConvolutions.lean): Section 2.1 mixed convolutions of $F_n^{(m)}$ and $F_n^{(m+p)}$, Tribonacci and $m$-step Fibonacci partial sum formulas, and closed forms for $(F, T)$, $(T, Q)$, $(Q, P)$, $(F, Q)$, $(F, P)$, and $(P, T)$.
 - [SwitchAndAlternating.lean](Papers/arxiv_2403_19701/SwitchAndAlternating.lean): Sections 2.2--2.3 switch-effect convolutions (`main_thm3` and corollaries), powers-of-two switch and general convolutions (`main_thm4`, `power2_conv`, and corollaries), even- and odd-step alternating convolutions (`alternating_thm`, `alternating_thm2`, and corollaries), and Jacobsthal--Fibonacci convolutions (`jacobsthal_thm`, `conv_jacobsthal_trib`).

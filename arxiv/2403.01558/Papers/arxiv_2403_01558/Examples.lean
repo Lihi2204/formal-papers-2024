@@ -176,6 +176,7 @@ private theorem cumulLoad_six_two_5 (Q : QualityProfile 6) :
 
 /-- Six-user multi-rate channel strength vector `α = (4/8, 5/8, 6/8, 7/8, 1, 1)` from
 Section VI-B (`exMultiRates1`, line 818). -/
+@[nolint defsWithUnderscore]
 noncomputable def ex2Channel : ChannelParams 6 where
   α := ![4 / 8, 5 / 8, 6 / 8, 7 / 8, 1, 1]
   α_pos k := by fin_cases k <;> norm_num
@@ -204,6 +205,7 @@ theorem ex2_k6_ratio_ne :
 
 /-- Explicit sum-quality maximizing profile `Q_{mΣ} = (25/32, 25/32, 51/64, 307/320, 1, 1)` for
 `exMultiRates1` (Section VI-B, Equation (36)). -/
+@[nolint defsWithUnderscore]
 noncomputable def ex2SumQualityExplicit : QualityProfile 6 where
   Q := ![25 / 32, 25 / 32, 51 / 64, 307 / 320, 1, 1]
   Q_nonneg k := by fin_cases k <;> norm_num
@@ -242,7 +244,7 @@ theorem ex2_subsignalLoad_explicit :
       subsignalLoad 6 2 ex2SumQualityExplicit n =
         cumulLoad 6 2 ex2SumQualityExplicit n -
           (if hk : 0 < n.1 then cumulLoad 6 2 ex2SumQualityExplicit ⟨n.1 - 1, by omega⟩ else 0) :=
-    fun n => (cumulLoad_sub_prev_eq_subsignalLoad (by omega : 1 ≤ 2) ex2SumQualityExplicit n).symm
+    fun n => (cumulLoad_sub_prev_eq_subsignalLoad ex2SumQualityExplicit n).symm
   refine ⟨?_, ?_⟩
   · ext k
     rw [hdiff k, ex2_cumulLoad_explicit]
@@ -489,5 +491,89 @@ theorem ex2_sumQuality_loads_and_exponents :
   rw [ex2_sumQuality_eq_explicit]
   exact ⟨ex2_cumulLoad_explicit, ex2_subsignalLoad_explicit.1,
     ex2_bottleneck_ratio_explicit.1, ex2_powerExponents_explicit⟩
+
+/-- Iterated water-filling proportional fairness on `exMultiRates1` converges to the exact
+optimal multiplier `β = 140 / 125 = 28 / 25` and profile `Q_PFO` (Section V-A & VI-B). -/
+theorem ex2_propFair_waterfillIter :
+    propFairWaterfillIterMultiplier 6 2 ex2Channel (4 / 3) (by omega) (le_of_eq ex2_tMAN) =
+        140 / 125 ∧
+      (propFairWaterfillIter 6 2 ex2Channel (4 / 3) (by omega) (le_of_eq ex2_tMAN)).Q =
+        ![14 / 25, 7 / 10, 21 / 25, 49 / 50, 1, 1] := by
+  have hfeas :
+      deliveryTime 6 2 ex2Channel (scaledFairQuality ex2Channel (140 / 125) (by norm_num)) ≤
+        4 / 3 := ex2_propFair_Q_feasible
+  have hQ0_le := propFairWaterfillIter_optimal_quality (by omega : 2 < 6) ex2Channel
+    (le_of_eq ex2_tMAN) (by norm_num : (0 : ℝ) ≤ 140 / 125) hfeas 0
+  have hfeas_wf :
+      deliveryTime 6 2 ex2Channel
+        (propFairWaterfillIter 6 2 ex2Channel (4 / 3) (by omega) (le_of_eq ex2_tMAN)) ≤ 4 / 3 :=
+    propFairWaterfillIter_feasible (by omega : 2 < 6) ex2Channel (le_of_eq ex2_tMAN)
+  set βwf := propFairWaterfillIterMultiplier 6 2 ex2Channel (4 / 3) (by omega) (le_of_eq ex2_tMAN)
+  set Qwf := propFairWaterfillIter 6 2 ex2Channel (4 / 3) (by omega) (le_of_eq ex2_tMAN)
+  have hQwf_eq : Qwf = scaledFairQuality ex2Channel βwf
+      (le_trans zero_le_one (propFairWaterfillIter_ge_one (by omega : 2 < 6) ex2Channel
+        (le_of_eq ex2_tMAN))) :=
+    propFairWaterfillIter_eq_scaledFairQuality (by omega : 2 < 6) ex2Channel (le_of_eq ex2_tMAN)
+  have hβwf_ge : 140 / 125 ≤ βwf := by
+    have hq : Qwf.Q 0 = min (βwf * ex2Channel.α 0) 1 := by
+      rw [hQwf_eq, scaledFairQuality_Q]
+    have h0 : (scaledFairQuality ex2Channel (140 / 125) (by norm_num)).Q 0 = 14 / 25 := by
+      rw [ex2_propFair_Q]; rfl
+    rw [h0, hq, ex2Channel_α_apply] at hQ0_le
+    have hle : (14 / 25 : ℝ) ≤ βwf * (4 / 8) := le_trans hQ0_le (min_le_left _ _)
+    linarith
+  have hβwf_le : βwf ≤ 140 / 125 := by
+    by_contra hgt
+    push Not at hgt
+    have hw3 := (deliveryTime_le_iff.mp hfeas_wf) ⟨3, by omega⟩
+    have hα3 : 0 < ex2Channel.α ⟨3, by omega⟩ := ex2Channel.α_pos ⟨3, by omega⟩
+    have hC : (0 : ℝ) < (Nat.choose 6 2 : ℝ) := Nat.cast_pos.mpr (Nat.choose_pos (by omega))
+    have hmul := (div_le_iff₀ (mul_pos hα3 hC)).mp hw3
+    rw [cumulLoad_six_two_3, ex2Channel_α_apply] at hmul
+    have hchoose : (Nat.choose 6 2 : ℝ) = 15 := by norm_num [Nat.choose]
+    rw [hchoose] at hmul
+    have hq0 : 14 / 25 < Qwf.Q 0 := by
+      rw [hQwf_eq, scaledFairQuality_Q, ex2Channel_α_apply]
+      have h0 : (![4 / 8, 5 / 8, 6 / 8, 7 / 8, 1, 1] : Fin 6 → ℝ) 0 = 4 / 8 := rfl
+      rw [h0]
+      exact lt_min (by linarith) (by norm_num)
+    have hq1 : 7 / 10 < Qwf.Q 1 := by
+      rw [hQwf_eq, scaledFairQuality_Q, ex2Channel_α_apply]
+      have h1 : (![4 / 8, 5 / 8, 6 / 8, 7 / 8, 1, 1] : Fin 6 → ℝ) 1 = 5 / 8 := rfl
+      rw [h1]
+      exact lt_min (by linarith) (by norm_num)
+    have hq2 : 21 / 25 < Qwf.Q 2 := by
+      rw [hQwf_eq, scaledFairQuality_Q, ex2Channel_α_apply]
+      have h2 : (![4 / 8, 5 / 8, 6 / 8, 7 / 8, 1, 1] : Fin 6 → ℝ) 2 = 6 / 8 := rfl
+      rw [h2]
+      exact lt_min (by linarith) (by norm_num)
+    have hq3 : 49 / 50 < Qwf.Q 3 := by
+      rw [hQwf_eq, scaledFairQuality_Q, ex2Channel_α_apply]
+      have h3 : (![4 / 8, 5 / 8, 6 / 8, 7 / 8, 1, 1] : Fin 6 → ℝ) 3 = 7 / 8 := rfl
+      rw [h3]
+      exact lt_min (by linarith) (by norm_num)
+    simp at hmul
+    linarith
+  have hβ_eq : βwf = 140 / 125 := le_antisymm hβwf_le hβwf_ge
+  refine ⟨hβ_eq, ?_⟩
+  ext k
+  rw [hQwf_eq, scaledFairQuality_Q, hβ_eq, ex2Channel_α_apply]
+  fin_cases k <;> simp <;> norm_num
+
+/-- Non-vacuous witness of Theorem 1 (`theorem_general_case`) in the uncached regime `t = 0`
+(`K = 6`, `ex2Channel`, `ex2SumQualityExplicit`). -/
+theorem ex_t_zero_general_case :
+    (∀ {P : ℝ}, 1 ≤ P →
+        (∀ n : Fin 6, 0 ≤ subsignalPower 6 0 ex2Channel ex2SumQualityExplicit n P) ∧
+          (∑ n : Fin 6, subsignalPower 6 0 ex2Channel ex2SumQualityExplicit n P) ≤ 1) ∧
+      (∀ k n : Fin 6, n ≤ k → 0 < subsignalLoad 6 0 ex2SumQualityExplicit n →
+        gndtLimit (subsignalDelay 6 0 ex2Channel ex2SumQualityExplicit k n)
+          (deliveryTime 6 0 ex2Channel ex2SumQualityExplicit)) ∧
+      gndtLimit
+        (overallDeliveryDelay 6 0 ex2Channel ex2SumQualityExplicit (by omega)
+          (fun k => by fin_cases k <;> simp [ex2SumQualityExplicit]))
+        (deliveryTime 6 0 ex2Channel ex2SumQualityExplicit) :=
+  theorem_general_case ex2Channel (by omega : 0 < 6)
+    (fun k => by fin_cases k <;> simp [ex2SumQualityExplicit])
 
 end Papers.arxiv_2403_01558

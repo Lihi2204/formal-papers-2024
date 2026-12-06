@@ -643,7 +643,7 @@ segregation parameter `σ : WithTop ℕ`, there exist explicit polynomial bounds
 only on `ℋ`) such that the restricted 2-switched problem `RRP2Switched H σ dμ Cμ` is
 `NP`-complete. -/
 theorem theorem_2switchedRRP (H : PolyGraphFamily) (σ : WithTop ℕ) :
-    ∃ dμ Cμ : ℕ, NPComplete encRRPInstance (RRP2Switched H σ dμ Cμ) := by
+    ∃ dμ Cμ : ℕ, 1 ≤ dμ ∧ NPComplete encRRPInstance (RRP2Switched H σ dμ Cμ) := by
   classical
   obtain ⟨pH, hpH⟩ := H.polyBound
   let Cp := (Finset.range (pH.natDegree + 1)).sum (fun j => pH.coeff j) + 1
@@ -660,7 +660,7 @@ theorem theorem_2switchedRRP (H : PolyGraphFamily) (σ : WithTop ℕ) :
       _ = (∑ j ∈ Finset.range (pH.natDegree + 1), pH.coeff j) * (m + 1) ^ dμ := by
         rw [Finset.sum_mul]
       _ ≤ Cp * (m + 1) ^ dμ := Nat.mul_le_mul_right _ (Nat.le_succ _)
-  refine ⟨dμ, Cμ, RRP2Switched_mem_NP H σ dμ Cμ, ?_⟩
+  refine ⟨dμ, Cμ, le_max_left 1 _, RRP2Switched_mem_NP H σ dμ Cμ, ?_⟩
   -- Step 1: `twoSwitchedReduction H` is computable in polynomial time
   have hred_pt : ComputableInPolyTime (twoSwitchedReduction H) encMinBisection encRRPInstance :=
     computableInPolyTime_twoSwitchedReduction H

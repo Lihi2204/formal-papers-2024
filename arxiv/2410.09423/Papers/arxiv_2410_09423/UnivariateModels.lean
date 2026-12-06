@@ -66,18 +66,18 @@ Formalization of the univariate theory from Sections 2, 3.1, 3.2, and 5.2 of Dav
 
 ## Source correspondence (`extension8.tex`)
 
-- **Section 2.1 (lines 152–198)**: `gridPoint`, `meshStep`, `predResidual` (`\label{eq:pred1}`),
-  `leastSquaresObj1D` (`\label{eq:ls1}`), `tikhonovObj1D` (`\label{eq:ls4}`), minimizers.
-- **Section 3.1 (`\label{sec1}`, lines 203–270)**: `SatisfiesConstStrideModel`
-  (`\label{eq:pred2}`), `pronyCharPoly` (`\label{eq:char}`),
-  `satisfiesConstStrideModel_iff_exists_unique_zpow_sum` (`\label{eq:expsum1}`),
-  `expSumExtension_grid_eq` (`\label{eq:expsum2}`), `expSumExtension` (`\label{eq:expsum3}`).
-- **Section 3.2 (lines 321–388)**: `dataError1D` (`\label{eq:lsg}`),
-  `smoothness1D` (`\label{eq:spg}`), `variationalObj1D` (`\label{eq:F_p}`), existence/uniqueness.
+- **Section 2.1 (lines 152–198)**: `gridPoint`, `meshStep`, `predResidual` (Eq. (1)),
+  `leastSquaresObj1D` (Eq. (2)), `tikhonovObj1D` (Eq. (3)), minimizers.
+- **Section 3.1 (lines 203–270)**: `SatisfiesConstStrideModel`
+  (Eq. (4)), `pronyCharPoly` (Eq. (5)),
+  `satisfiesConstStrideModel_iff_exists_unique_zpow_sum` (Eq. (6)),
+  `expSumExtension_grid_eq` (Eq. (7)), `expSumExtension` (Eq. (8)).
+- **Section 3.2 (lines 321–388)**: `dataError1D` (Eq. (10)),
+  `smoothness1D` (Eq. (11)), `variationalObj1D` (Eq. (12)), existence/uniqueness.
 - **Section 5.2 (lines 887–915)**: `blendedP`, `blendedQ`, endpoint agreement, unique solvability.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Polynomial
 open scoped fwdDiff InnerProductSpace
@@ -124,6 +124,7 @@ private lemma quadratic_proj_existsUnique {ι E : Type*} [Fintype ι] [AddCommGr
 section LinearPredictionModels
 
 /-- Equidistant grid node `x_i = a + i * h` indexed by `i : ℤ`. -/
+@[expose]
 def gridPoint (a h : ℝ) (i : ℤ) : ℝ := a + (i : ℝ) * h
 /-- Definitional formula for `gridPoint`. -/
 theorem gridPoint_def (a h : ℝ) (i : ℤ) : gridPoint a h i = a + (i : ℝ) * h := rfl
@@ -138,6 +139,7 @@ theorem gridPoint_add (a h : ℝ) (i j : ℤ) :
   simp only [gridPoint, Int.cast_add]; ring
 
 /-- Uniform mesh step `h = (b - a) / N` partitioning `[a, b]` into `N` subintervals. -/
+@[expose]
 noncomputable def meshStep (a b : ℝ) (N : ℕ) : ℝ := (b - a) / (N : ℝ)
 /-- Definitional formula for `meshStep`. -/
 theorem meshStep_def (a b : ℝ) (N : ℕ) : meshStep a b N = (b - a) / (N : ℝ) := rfl
@@ -152,14 +154,17 @@ theorem gridPoint_meshStep_natCast {a b : ℝ} {N : ℕ} (hN : N ≠ 0) :
   field_simp [hNR]; ring
 
 /-- Constant-coefficient variation profile `u ≡ 0`. -/
+@[expose]
 def constVariation : ℝ → ℝ := 0
 /-- Evaluates `constVariation` to `0`. -/
 @[simp, grind =] theorem constVariation_apply (x : ℝ) : constVariation x = 0 := rfl
 /-- Linearly varying coefficient profile `u(x) = x`. -/
+@[expose]
 def linearVariation : ℝ → ℝ := id
 /-- Evaluates `linearVariation` at `x` to `x`. -/
 @[simp, grind =] theorem linearVariation_apply (x : ℝ) : linearVariation x = x := rfl
 /-- Rational coefficient variation profile `u(x) = 1 / (x + α)`. -/
+@[expose]
 noncomputable def rationalVariation (α : ℝ) : ℝ → ℝ := fun x ↦ 1 / (x + α)
 /-- Evaluates `rationalVariation α` at `x`. -/
 @[simp, grind =]
@@ -171,6 +176,7 @@ variable (a h : ℝ) (u : ℝ → ℝ) (m n : ℕ)
 
 /-- Linear prediction residual at index `i` for order `m`, stride `n`, coefficient vectors
 `p q : Fin m → ℝ`, leading variation `qLead`, and variation profile `u`. -/
+@[expose]
 def predResidual (p q : Fin m → ℝ) (qLead : ℝ) (f : ℤ → ℝ) (i : ℤ) : ℝ :=
   (1 + qLead * u (gridPoint a h i)) * f i -
     ∑ k : Fin m, (p k + q k * u (gridPoint a h i)) * f (i - ((m - k.val : ℕ) : ℤ) * (n : ℤ))
@@ -187,6 +193,7 @@ theorem predResidual_constVariation (p q : Fin m → ℝ) (qLead : ℝ) (f : ℤ
 
 /-- Sequence `f : ℤ → ℝ` satisfies the varying-coefficient linear prediction model if
 `predResidual` vanishes at every integer index `i`. -/
+@[expose]
 def SatisfiesVaryingModel (p q : Fin m → ℝ) (qLead : ℝ) (f : ℤ → ℝ) : Prop :=
   ∀ i : ℤ, predResidual a h u m n p q qLead f i = 0
 /-- Definitional unfolding of `SatisfiesVaryingModel`. -/
@@ -204,6 +211,7 @@ theorem satisfiesVaryingModel_iff {a h : ℝ} {u : ℝ → ℝ} {m n : ℕ} {p q
   simp only [SatisfiesVaryingModel, predResidual, sub_eq_zero]
 
 /-- Least-squares model-extraction objective over indices `m * n ≤ i ≤ N`. -/
+@[expose]
 def leastSquaresObj1D (N : ℕ) (p q : Fin m → ℝ) (qLead : ℝ) (f : ℤ → ℝ) : ℝ :=
   ∑ i ∈ Finset.Icc ((m * n : ℕ) : ℤ) (N : ℤ), (predResidual a h u m n p q qLead f i) ^ 2
 /-- Definitional formula for `leastSquaresObj1D`. -/
@@ -219,6 +227,7 @@ end PredDefs
 
 /-- Tikhonov-regularized model-extraction objective
 `leastSquaresObj1D + ν ∑ p_k^2 + μ (∑ q_k^2 + qLead^2)`. -/
+@[expose]
 def tikhonovObj1D (ν μ a h : ℝ) (u : ℝ → ℝ) (m n N : ℕ) (p q : Fin m → ℝ) (qLead : ℝ)
     (f : ℤ → ℝ) : ℝ :=
   leastSquaresObj1D a h u m n N p q qLead f +
@@ -364,6 +373,7 @@ variable {R : Type*} [CommRing R]
 
 /-- Constant-coefficient stride-`n` linear prediction model of order `m` over `R`:
 `g i = ∑ k : Fin m, p k * g (i - (m - k) * n)` for all `i : ℤ`. -/
+@[expose]
 def SatisfiesConstStrideModel (m n : ℕ) (p : Fin m → R) (g : ℤ → R) : Prop :=
   ∀ i : ℤ, g i = ∑ k : Fin m, p k * g (i - ((m - k.val : ℕ) : ℤ) * (n : ℤ))
 /-- Definitional unfolding of `SatisfiesConstStrideModel`. -/
@@ -377,6 +387,7 @@ theorem satisfiesConstStrideModel_iff {m n : ℕ} {p : Fin m → R} {g : ℤ →
       ∀ i : ℤ, g i = ∑ k : Fin m, p k * g (i - ((m - k.val : ℕ) : ℤ) * (n : ℤ)) := Iff.rfl
 
 /-- Characteristic polynomial `p(λ) = ∑_{k=0}^{m-1} p_k λ^k - λ^m` of an order-`m` model. -/
+@[expose]
 noncomputable def pronyCharPoly (m : ℕ) (p : Fin m → R) : R[X] :=
   (∑ k : Fin m, Polynomial.C (p k) * Polynomial.X ^ k.val) - Polynomial.X ^ m
 /-- Definitional formula for `pronyCharPoly`. -/
@@ -659,6 +670,7 @@ theorem satisfiesConstStrideModel_iff_exists_zpow_sum {m n : ℕ} (hn : 0 < n)
       simpa only [zpow_natCast] using (hc' (r : ℤ)).symm.trans h2
 
 /-- Continuous exponential-sum extension `g(x) = ∑ j, cTilde j * exp (μ j * x)`. -/
+@[expose]
 noncomputable def expSumExtension {m : ℕ} (cTilde μ : Fin m → ℂ) (x : ℝ) : ℂ :=
   ∑ j : Fin m, cTilde j * Complex.exp (μ j * (x : ℂ))
 /-- Definitional formula for `expSumExtension`. -/
@@ -768,6 +780,7 @@ end PronyModels
 section VariationalExtension
 
 /-- Data-fidelity functional `E(g) = ∑_{i=0}^N (f_i - g_i)^2`. -/
+@[expose]
 def dataError1D (N : ℕ) (f g : ℤ → ℝ) : ℝ :=
   ∑ i ∈ Finset.Icc (0 : ℤ) (N : ℤ), (f i - g i) ^ 2
 /-- Definitional formula for `dataError1D`. -/
@@ -784,6 +797,7 @@ theorem dataError1D_eq_zero_iff (N : ℕ) (f g : ℤ → ℝ) :
 
 /-- `p`-th order forward-difference smoothness functional
 `S_p(g) = ∑_{n₀ ≤ i ≤ n₁ - p} (Δ^p g_i)^2`. -/
+@[expose]
 def smoothness1D (p : ℕ) (n₀ n₁ : ℤ) (g : ℤ → ℝ) : ℝ :=
   ∑ i ∈ Finset.Icc n₀ (n₁ - (p : ℤ)), (Δ_[(1 : ℤ)]^[p] g i) ^ 2
 /-- Definitional formula for `smoothness1D`. -/
@@ -941,6 +955,7 @@ theorem smoothness1D_eq_zero_iff_exists_polynomial (p : ℕ) (n₀ n₁ : ℤ) (
     exact fun i hi ↦ by rw [fwdDiff_iter_congr_Icc hEq hi, hPZero i hi]
 
 /-- Combined variational approximation-extension functional `F_p(g) = S_p(g) + μ E(g)`. -/
+@[expose]
 def variationalObj1D (p : ℕ) (μ : ℝ) (N : ℕ) (n₀ n₁ : ℤ) (f g : ℤ → ℝ) : ℝ :=
   smoothness1D p n₀ n₁ g + μ * dataError1D N f g
 /-- Definitional formula for `variationalObj1D`. -/
@@ -952,6 +967,7 @@ theorem variationalObj1D_nonneg (p : ℕ) {μ : ℝ} (hμ : 0 ≤ μ) (N : ℕ) 
   add_nonneg (smoothness1D_nonneg p n₀ n₁ g) (mul_nonneg hμ (dataError1D_nonneg N f g))
 
 /-- Zero-extension of a finite grid vector `v : Finset.Icc n₀ n₁ → ℝ` to `ℤ → ℝ`. -/
+@[expose]
 def extendFromIcc (n₀ n₁ : ℤ) (v : Finset.Icc n₀ n₁ → ℝ) (i : ℤ) : ℝ :=
   if hi : i ∈ Finset.Icc n₀ n₁ then v ⟨i, hi⟩ else 0
 /-- Definitional formula for `extendFromIcc`. -/
@@ -974,6 +990,7 @@ private lemma extendFromIcc_smul (n₀ n₁ : ℤ) (c : ℝ) (v : Finset.Icc n�
   ext i; by_cases hi : i ∈ Finset.Icc n₀ n₁ <;> simp [hi]
 
 /-- Restriction of a sequence `g : ℤ → ℝ` to the finite grid `Finset.Icc n₀ n₁`. -/
+@[expose]
 def restrictToIcc (n₀ n₁ : ℤ) (g : ℤ → ℝ) : Finset.Icc n₀ n₁ → ℝ := fun i ↦ g i.1
 /-- Evaluates `restrictToIcc`. -/
 @[simp, grind =]
@@ -985,6 +1002,7 @@ theorem extendFromIcc_restrictToIcc_of_mem {n₀ n₁ : ℤ} (g : ℤ → ℝ) {
     extendFromIcc n₀ n₁ (restrictToIcc n₀ n₁ g) i = g i := by simp [hi]
 
 /-- Variational objective `F_p` evaluated on finite grid vectors `v : Finset.Icc n₀ n₁ → ℝ`. -/
+@[expose]
 def variationalObjOnIcc (p : ℕ) (μ : ℝ) (N : ℕ) (n₀ n₁ : ℤ) (f : ℤ → ℝ)
     (v : Finset.Icc n₀ n₁ → ℝ) : ℝ :=
   variationalObj1D p μ N n₀ n₁ f (extendFromIcc n₀ n₁ v)
@@ -1012,6 +1030,7 @@ theorem variationalObjOnIcc_eq_variationalObj1D_of_subset (p : ℕ) (μ : ℝ) (
 
 /-- Linear subspace of finite sequences on `[n₀, n₁]` satisfying the linear prediction model
 at every interior/forward index `i ∈ [n₀ + m * n, n₁]`. -/
+@[expose]
 def modelSubmodule1D (a h : ℝ) (u : ℝ → ℝ) (m n : ℕ) (p q : Fin m → ℝ) (qLead : ℝ)
     (n₀ n₁ : ℤ) : Submodule ℝ (Finset.Icc n₀ n₁ → ℝ) where
   carrier := { v | ∀ i ∈ Finset.Icc (n₀ + ((m * n : ℕ) : ℤ)) n₁,
@@ -1239,12 +1258,14 @@ end VariationalExtension
 section ModelBlending
 
 /-- Constant part `(c * p₁ k - a * p₂ k) / (c - a)` of linear blending between `p₁, p₂`. -/
+@[expose]
 noncomputable def blendedP (a c : ℝ) {m : ℕ} (p₁ p₂ : Fin m → ℝ) (k : Fin m) : ℝ :=
   (c * p₁ k - a * p₂ k) / (c - a)
 /-- Definitional formula for `blendedP`. -/
 theorem blendedP_def (a c : ℝ) {m : ℕ} (p₁ p₂ : Fin m → ℝ) (k : Fin m) :
     blendedP a c p₁ p₂ k = (c * p₁ k - a * p₂ k) / (c - a) := rfl
 /-- Linear slope `(p₂ k - p₁ k) / (c - a)` of linear blending between `p₁, p₂`. -/
+@[expose]
 noncomputable def blendedQ (a c : ℝ) {m : ℕ} (p₁ p₂ : Fin m → ℝ) (k : Fin m) : ℝ :=
   (p₂ k - p₁ k) / (c - a)
 /-- Definitional formula for `blendedQ`. -/
@@ -1329,8 +1350,10 @@ section BenchmarkWitnesses
 
 /-- Benchmark order-`2` Prony parameter vector `p = (-6, 5)` with characteristic polynomial
 `-6 + 5 λ - λ^2 = -(λ - 2)(λ - 3)`. -/
+@[expose]
 def witnessParams : Fin 2 → ℝ := ![-6, 5]
 /-- Bi-infinite stride-`2` benchmark sequence `g_{2r} = 2^r + 3^r`, `g_{2r+1} = 2^r - 3^r`. -/
+@[expose]
 noncomputable def witnessSeq (i : ℤ) : ℝ :=
   if i % 2 = 0 then (2 : ℝ) ^ (i / 2) + (3 : ℝ) ^ (i / 2)
   else (2 : ℝ) ^ (i / 2) - (3 : ℝ) ^ (i / 2)

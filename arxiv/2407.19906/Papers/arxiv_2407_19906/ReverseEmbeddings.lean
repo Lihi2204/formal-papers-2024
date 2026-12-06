@@ -61,22 +61,22 @@ Quantum Embeddings* (`arXiv:2407.19906v1`):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.19906v1`):
-  - `\label{defnEalpha}`: `projScaleFactor`, `reverseMapProj`.
-  - `\label{firstcoordinate}`: `reverseMapProj_lastCoord_real`,
+  - Definition 4.1 (`main.tex:352-356`): `projScaleFactor`, `reverseMapProj`.
+  - Lemma 4.2 (`main.tex:360-368`): `reverseMapProj_lastCoord_real`,
     `reverseMapProj_lastCoord_negInfty`, `reverseMapProj_lastCoord_eq_of_norm_eq`.
-  - `\label{DiracEalpha}`: `complexEmbed`, `quantumReverseMapProj`, `qubitReverseMapProj`,
+  - Equation (2) (`main.tex:385`): `complexEmbed`, `quantumReverseMapProj`, `qubitReverseMapProj`,
     `isNormalizedState_qubitReverseMapProj`.
 
 ## Formalization Notes
 
-- In `\label{firstcoordinate}`, `main.tex` prints $B = -2\alpha s$ instead of $B = -2\alpha s^2$
-  in the quadratic equation $(s^2 + (1 - \alpha)^2) t^2 - 2\alpha s^2 t + (s^2\alpha^2 -
-  (1 - \alpha)^2) = 0$, and states $E_{-\infty}(x)_n = 1$ instead of $E_{-\infty}(x)_n = 0$
-  when $x \notin R_{-\infty}$. Both formulas are repaired here; see
+- In Lemma 4.2 (`main.tex:360-368`), `main.tex` prints $B = -2\alpha s$ instead of
+  $B = -2\alpha s^2$ in the quadratic equation $(s^2 + (1 - \alpha)^2) t^2 - 2\alpha s^2 t +
+  (s^2\alpha^2 - (1 - \alpha)^2) = 0$, and states $E_{-\infty}(x)_n = 1$ instead of
+  $E_{-\infty}(x)_n = 0$ when $x \notin R_{-\infty}$. Both formulas are repaired here; see
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_19906
 
@@ -86,7 +86,8 @@ section ReverseMapProjDef
 
 /-- Radial scaling factor $\beta$ sending $x \in \mathbb{R}^n \setminus R_\alpha$ onto the
 boundary of $R_\alpha$ in Definition 4.1. -/
-noncomputable def projScaleFactor {n : ℕ} (α : WithBot ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
+@[expose] noncomputable def projScaleFactor {n : ℕ} (α : WithBot ℝ)
+    (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   match α with
   | ⊥ => ‖x‖⁻¹
   | (r : ℝ) => Real.sqrt ((r - 1) / (r + 1)) * ‖x‖⁻¹
@@ -344,8 +345,8 @@ end LastCoordAndRadialFactorization
 section ComplexQuantumEmbedding
 
 /-- Canonical $\mathbb{R}$-linear isometric embedding $\mathbb{R}^m \hookrightarrow \mathbb{C}^m$
-sending real amplitudes to complex state amplitudes (Section 4, Equation `\label{DiracEalpha}`). -/
-noncomputable def complexEmbed (m : ℕ) :
+sending real amplitudes to complex state amplitudes (Section 4, Equation (2)). -/
+@[expose] noncomputable def complexEmbed (m : ℕ) :
     EuclideanSpace ℝ (Fin m) →ₗᵢ[ℝ] EuclideanSpace ℂ (Fin m) where
   toFun x := WithLp.toLp 2 (fun i : Fin m ↦ (x i : ℂ))
   map_add' x y := by
@@ -367,7 +368,7 @@ lemma complexEmbed_apply {m : ℕ} (x : EuclideanSpace ℝ (Fin m)) (i : Fin m) 
 
 /-- Complex quantum state embedding $\mathbb{R}^n \to \mathbb{C}^{n+1}$ obtained by composing
 $E_\alpha$ with `complexEmbed (n + 1)`. -/
-noncomputable def quantumReverseMapProj {n : ℕ} (α : WithBot ℝ) (hα : α < (1 : ℝ))
+@[expose] noncomputable def quantumReverseMapProj {n : ℕ} (α : WithBot ℝ) (hα : α < (1 : ℝ))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℂ (Fin (n + 1)) :=
   complexEmbed (n + 1) (reverseMapProj α hα x)
 
@@ -381,9 +382,10 @@ theorem quantumReverseMapProj_mem_sphere {n : ℕ} (α : WithBot ℝ) (hα : α 
 
 /-- Embedding of a classical vector $x \in \mathbb{R}^{2^m - 1}$ into the $m$-qubit state space
 `QuantumInformation.QubitSpace m` as $|E_\alpha(x)\rangle = \sum_{i=0}^{2^m-1} E_\alpha(x)_i
-|i\rangle$ (Equation `\label{DiracEalpha}`). -/
-noncomputable def qubitReverseMapProj {m : ℕ} (_hm : 1 ≤ m) (α : WithBot ℝ) (hα : α < (1 : ℝ))
-    (x : EuclideanSpace ℝ (Fin (2 ^ m - 1))) : QuantumInformation.QubitSpace m :=
+|i\rangle$ (Section 4, Equation (2)). -/
+@[expose] noncomputable def qubitReverseMapProj {m : ℕ} (_hm : 1 ≤ m) (α : WithBot ℝ)
+    (hα : α < (1 : ℝ)) (x : EuclideanSpace ℝ (Fin (2 ^ m - 1))) :
+    QuantumInformation.QubitSpace m :=
   have hdim : (2 ^ m - 1) + 1 = 2 ^ m := Nat.sub_add_cancel (Nat.one_le_two_pow)
   let e : (Fin m → Bool) ≃ Fin ((2 ^ m - 1) + 1) :=
     (Fintype.equivFin (Fin m → Bool)).trans

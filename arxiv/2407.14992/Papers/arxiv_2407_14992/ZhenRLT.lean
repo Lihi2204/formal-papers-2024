@@ -53,11 +53,11 @@ and $Z_{n+2, n+2} = 1$.
 ## Source correspondence
 
 Formalizes Section 3.4 of `main2.4.tex` (`arXiv:2407.14992v1`):
-- `\label{eq:Zhen}`: `Papers.arxiv_2407_14992.l2_opNorm_zhenBlock_outerSelf`,
+- Eq. (11) (`main2.4.tex:475-483`): `Papers.arxiv_2407_14992.l2_opNorm_zhenBlock_outerSelf`,
   `Papers.arxiv_2407_14992.l2_opNorm_zhenBlock_outerSelf_le`,
   `Papers.arxiv_2407_14992.posSemidef_zhenMatrix_iff_l2_opNorm_le`,
   `Papers.arxiv_2407_14992.posSemidef_zhenMatrix_outerSelf_of_mem_ballConstraintSet`.
-- `\label{eq:impliedLMI_s}`: `Papers.arxiv_2407_14992.posSemidef_projX_sub_outerSelf_projx`,
+- Eq. (12) (`main2.4.tex:566-568`): `Papers.arxiv_2407_14992.posSemidef_projX_sub_outerSelf_projx`,
   `Papers.arxiv_2407_14992.entry_natAdd_zero_one_eq_trace_projX`,
   `Papers.arxiv_2407_14992.zhenDelta`, `Papers.arxiv_2407_14992.zhenBeta`,
   `Papers.arxiv_2407_14992.zhenXi`, `Papers.arxiv_2407_14992.burerAct_eq_liftVec_zhen`,
@@ -66,12 +66,14 @@ Formalizes Section 3.4 of `main2.4.tex` (`arXiv:2407.14992v1`):
   `Papers.arxiv_2407_14992.zhenDelta_eq_sq_sub_trace_zhenBlock_self`,
   `Papers.arxiv_2407_14992.trace_zhenBlock_self_le_sq`,
   `Papers.arxiv_2407_14992.trace_zhenBlock_self_outerSelf`.
-- `\label{eq:impliedLMI_w}`: `Papers.arxiv_2407_14992.posSemidef_zhenBlock_self`,
+- Eq. (13) (`main2.4.tex:573-575`): `Papers.arxiv_2407_14992.posSemidef_zhenBlock_self`,
   `Papers.arxiv_2407_14992.posSemidef_sq_smul_one_sub_zhenBlock_self`.
-- `\label{eq:impliedPSD}`: `Papers.arxiv_2407_14992.posSemidef_fromBlocks_zhenBlock_outerSelf`,
+- Eq. (14) (`main2.4.tex:590-594`):
+  `Papers.arxiv_2407_14992.posSemidef_fromBlocks_zhenBlock_outerSelf`,
   `Papers.arxiv_2407_14992.posSemidef_fromBlocks_sub_outerSelf`,
   `Papers.arxiv_2407_14992.posSemidef_fromBlocks_zhenBlock`.
-- `\label{thm:Zhen}`: `Papers.arxiv_2407_14992.posSemidef_zhenFromBlocks_of_mem_burerSingleCone`,
+- Theorem 6 (`main2.4.tex:487-492`):
+  `Papers.arxiv_2407_14992.posSemidef_zhenFromBlocks_of_mem_burerSingleCone`,
   `Papers.arxiv_2407_14992.posSemidef_zhenMatrix_of_mem_burerConeTwo`,
   `Papers.arxiv_2407_14992.posSemidef_zhenMatrix_of_mem_burerExactConeTwo`,
   `Papers.arxiv_2407_14992.posSemidef_zhenMatrix_of_mem_burerPairCone`,
@@ -86,7 +88,7 @@ Formalizes Section 3.4 of `main2.4.tex` (`arXiv:2407.14992v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Matrix.Norms.L2Operator
 
@@ -212,19 +214,21 @@ theorem entry_natAdd_zero_one_eq_trace_projX {Z : Matrix.SymmFrobenius (Fin (n +
 
 /-- Linear vector projection extracting column `Fin.natAdd n 0` ($Z_{t, x}$) on rows
 `Fin.castAdd 2 k`. -/
+@[nolint defsWithUnderscore]
 def projtx : Matrix.SymmFrobenius (Fin (n + 2)) →ₗ[ℝ] EuclideanSpace ℝ (Fin n) where
   toFun Z := WithLp.toLp 2 fun k ↦ Z.toMatrix (Fin.castAdd 2 k) (Fin.natAdd n 0)
   map_add' _ _ := by ext k; rfl
   map_smul' _ _ := by ext k; rfl
 
 lemma projtx_def (Z : Matrix.SymmFrobenius (Fin (n + 2))) :
-    projtx Z = WithLp.toLp 2 fun k ↦ Z.toMatrix (Fin.castAdd 2 k) (Fin.natAdd n 0) := rfl
+    projtx Z = WithLp.toLp 2 fun k ↦ Z.toMatrix (Fin.castAdd 2 k) (Fin.natAdd n 0) := by rfl
 
 @[simp, grind =] lemma projtx_apply (Z : Matrix.SymmFrobenius (Fin (n + 2))) (k : Fin n) :
-    projtx Z k = Z.toMatrix (Fin.castAdd 2 k) (Fin.natAdd n 0) := rfl
+    projtx Z k = Z.toMatrix (Fin.castAdd 2 k) (Fin.natAdd n 0) := by rfl
 
 /-- Scalar $\delta_i = 2 \langle \pi_x(Z), c_i \rangle - Z_{n+1, n+2} + r_i^2 -
 \lVert c_i \rVert_2^2$ appearing in the SOC-RLT decomposition of $P Z d^i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def zhenDelta (cᵢ : EuclideanSpace ℝ (Fin n)) (rᵢ : ℝ)
     (Z : Matrix.SymmFrobenius (Fin (n + 2))) : ℝ :=
   2 * inner ℝ (projx Z) cᵢ - Z.toMatrix (Fin.natAdd n 0) (Fin.natAdd n 1) + rᵢ ^ 2 - ‖cᵢ‖ ^ 2
@@ -233,10 +237,11 @@ lemma zhenDelta_def (cᵢ : EuclideanSpace ℝ (Fin n)) (rᵢ : ℝ)
     (Z : Matrix.SymmFrobenius (Fin (n + 2))) :
     zhenDelta cᵢ rᵢ Z =
       2 * inner ℝ (projx Z) cᵢ - Z.toMatrix (Fin.natAdd n 0) (Fin.natAdd n 1) +
-        rᵢ ^ 2 - ‖cᵢ‖ ^ 2 := rfl
+        rᵢ ^ 2 - ‖cᵢ‖ ^ 2 := by rfl
 
 /-- Scalar $\beta_i = 2 \langle Z_{t, x}, c_i \rangle - Z_{n+1, n+1} + Z_{n+1, n+2} (r_i^2 -
 \lVert c_i \rVert_2^2)$ appearing in the SOC-RLT decomposition of $P Z d^i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def zhenBeta (cᵢ : EuclideanSpace ℝ (Fin n)) (rᵢ : ℝ)
     (Z : Matrix.SymmFrobenius (Fin (n + 2))) : ℝ :=
   2 * inner ℝ (projtx Z) cᵢ - Z.toMatrix (Fin.natAdd n 0) (Fin.natAdd n 0) +
@@ -246,10 +251,11 @@ lemma zhenBeta_def (cᵢ : EuclideanSpace ℝ (Fin n)) (rᵢ : ℝ)
     (Z : Matrix.SymmFrobenius (Fin (n + 2))) :
     zhenBeta cᵢ rᵢ Z =
       2 * inner ℝ (projtx Z) cᵢ - Z.toMatrix (Fin.natAdd n 0) (Fin.natAdd n 0) +
-        Z.toMatrix (Fin.natAdd n 0) (Fin.natAdd n 1) * (rᵢ ^ 2 - ‖cᵢ‖ ^ 2) := rfl
+        Z.toMatrix (Fin.natAdd n 0) (Fin.natAdd n 1) * (rᵢ ^ 2 - ‖cᵢ‖ ^ 2) := by rfl
 
 /-- Spatial vector $\xi^i = 4 \pi_X(Z) c_i - 4 \pi_x(Z) \pi_x(Z)^\top c_i - 2 Z_{t, x} +
 2 Z_{n+1, n+2} \pi_x(Z)$ appearing in the SOC-RLT decomposition of $P Z d^i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def zhenXi (cᵢ : EuclideanSpace ℝ (Fin n))
     (Z : Matrix.SymmFrobenius (Fin (n + 2))) : EuclideanSpace ℝ (Fin n) :=
   (4 : ℝ) • WithLp.toLp 2 ((projX Z).toMatrix *ᵥ cᵢ.ofLp) -
@@ -260,7 +266,8 @@ lemma zhenXi_def (cᵢ : EuclideanSpace ℝ (Fin n)) (Z : Matrix.SymmFrobenius (
     zhenXi cᵢ Z =
       (4 : ℝ) • WithLp.toLp 2 ((projX Z).toMatrix *ᵥ cᵢ.ofLp) -
         (4 : ℝ) • WithLp.toLp 2 ((Matrix.SymmFrobenius.outerSelf (projx Z)).toMatrix *ᵥ cᵢ.ofLp) -
-        (2 : ℝ) • projtx Z + (2 * Z.toMatrix (Fin.natAdd n 0) (Fin.natAdd n 1)) • projx Z := rfl
+        (2 : ℝ) • projtx Z + (2 * Z.toMatrix (Fin.natAdd n 0) (Fin.natAdd n 1)) • projx Z := by
+  rfl
 
 @[simp, grind =] lemma zhenXi_apply (cᵢ : EuclideanSpace ℝ (Fin n))
     (Z : Matrix.SymmFrobenius (Fin (n + 2))) (k : Fin n) :

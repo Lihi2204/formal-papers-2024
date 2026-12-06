@@ -37,7 +37,7 @@ and Römer (`arXiv:2405.11680v1`).
 * `auxPhi`, `tendsto_iterate_auxPhi_zero`: auxiliary contraction $\varphi^n(x) \to 0$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set Topology
 open scoped Topology
@@ -143,7 +143,7 @@ noncomputable def unforcedAttrMinus (α β : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `unforcedAttrMinus`. -/
 lemma unforcedAttrMinus_def (α β : ℝ) :
-    unforcedAttrMinus α β = -unforcedAttrPlus α (-β) := rfl
+    unforcedAttrMinus α β = -unforcedAttrPlus α (-β) := by rfl
 
 /-- Unstable repelling fixed-point branch $r_\beta \in [-x^*, x^*]$ for
 $\beta \in [-\beta^*, \beta^*]$. -/
@@ -165,10 +165,10 @@ private lemma unforcedRepeller_eq {α : ℝ} (hα : 1 < α) (β : ℝ) :
 noncomputable def symAttrPt (α : ℝ) : ℝ := unforcedAttrPlus α 0
 
 /-- Definitional unfolding of `symAttrPt`. -/
-lemma symAttrPt_def (α : ℝ) : symAttrPt α = unforcedAttrPlus α 0 := rfl
+lemma symAttrPt_def (α : ℝ) : symAttrPt α = unforcedAttrPlus α 0 := by rfl
 
 lemma unforcedAttrMinus_eq_neg_unforcedAttrPlus (α β : ℝ) :
-    unforcedAttrMinus α β = -unforcedAttrPlus α (-β) := rfl
+    unforcedAttrMinus α β = -unforcedAttrPlus α (-β) := by rfl
 
 lemma unforcedAttrPlus_eq_neg_unforcedAttrMinus (α β : ℝ) :
     unforcedAttrPlus α β = -unforcedAttrMinus α (-β) := by
@@ -772,7 +772,7 @@ noncomputable def auxPhi (α x : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `auxPhi`. -/
 lemma auxPhi_def (α x : ℝ) :
-    auxPhi α x = α * Real.arctan (critPt α + x) - α * Real.arctan (critPt α) := rfl
+    auxPhi α x = α * Real.arctan (critPt α + x) - α * Real.arctan (critPt α) := by rfl
 
 lemma auxPhi_eq_unforcedMap_sub (α β x : ℝ) :
     auxPhi α x = unforcedMap α β (critPt α + x) - unforcedMap α β (critPt α) := by
@@ -810,7 +810,7 @@ noncomputable def auxPhiTop (α : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `auxPhiTop`. -/
 lemma auxPhiTop_def (α : ℝ) :
-    auxPhiTop α = α * (Real.pi / 2) - α * Real.arctan (critPt α) := rfl
+    auxPhiTop α = α * (Real.pi / 2) - α * Real.arctan (critPt α) := by rfl
 
 lemma auxPhiTop_pos {α : ℝ} (hα : 0 < α) : 0 < auxPhiTop α := by
   rw [auxPhiTop_def]

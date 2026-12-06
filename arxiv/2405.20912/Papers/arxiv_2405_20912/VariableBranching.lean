@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2405_20912.Defs
-public import Papers.arxiv_2405_20912.FinDist
+import Papers.arxiv_2405_20912.FinDist
 public import Papers.arxiv_2405_20912.MasterProblems
 public import Papers.arxiv_2405_20912.StochasticOrder
 public import Papers.arxiv_2405_20912.StochasticTiming
@@ -28,7 +28,7 @@ import Papers.arxiv_2405_20912.BranchingStrategies
 Formalization under standard Lean axioms of Rule 3 variable branching, forbidden-tour arc-segment
 resources, DRMP skill-composition skipping, and the soundness and necessity of the forbidden-prefix
 dominance guard from Section 5.5 of Hagn, Kolisch,
-Dall'Olio, and Weltge (`arXiv:2405.20912v1`).
+Dall'Olio, and Weltge (`arXiv:2405.20912v6`).
 
 ## Main declarations
 
@@ -50,8 +50,7 @@ Dall'Olio, and Weltge (`arXiv:2405.20912v1`).
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:branching_strategies}`,
-  `arXiv:2405.20912v1`).
+- `sections/solution_approach.tex` (Section 5.5, `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
@@ -685,8 +684,9 @@ theorem unguarded_prefix_dominance_cuts_optimal :
       rw [Route.mem_taskSet_iff] at hm0 hm1
       have hnd := (tr.route.isElementary_def).mp tr.isElementary
       let recs := pgTravel.routeStepRecords tr.route tr.profile tr.leaveTime
-      have hmap_tasks : recs.map StochasticTravelModel.TaskStepRecord.task = tr.route.tasks :=
-        pgTravel.evalTaskSteps_tasks_map tr.profile
+      have hmap_tasks : recs.map StochasticTravelModel.TaskStepRecord.task = tr.route.tasks := by
+        dsimp only [recs]; rw [StochasticTravelModel.routeStepRecords_def]
+        exact pgTravel.evalTaskSteps_tasks_map tr.profile
           (StochasticTravelModel.initTimingState pgProblem tr.leaveTime) tr.route.tasks
       have hlen_eq : recs.length = tr.route.tasks.length := by
         simpa using congrArg List.length hmap_tasks
@@ -706,7 +706,10 @@ theorem unguarded_prefix_dominance_cuts_optimal :
           simpa [List.getElem?_eq_getElem hkr, List.getElem?_eq_getElem hk] using hg
         have hext := (satisfiesExtTimeWindow_iff_forall_support pgProblem _ _).mp
           (tr.stepRecords_feasible _ hmem).2 _ (recs[k]'hkr).dist.minSupport_mem_support
-        have hlo_k := hlo _ hmem
+        have hmem' : recs[k]'hkr ∈ (pgTravel.evalTaskSteps tr.profile
+            (StochasticTravelModel.initTimingState pgProblem tr.leaveTime) tr.route.tasks).1 := by
+          rw [← StochasticTravelModel.routeStepRecords_def]; exact hmem
+        have hlo_k := hlo _ hmem'
         rw [htask] at hlo_k hext
         exact ⟨hlo_k, hext⟩
       have hord : ∀ (a b : ℕ) (ha : a < tr.route.tasks.length) (hb : b < tr.route.tasks.length),

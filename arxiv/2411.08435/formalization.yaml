@@ -22,9 +22,9 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2024
-    url: "https://arxiv.org/abs/2411.08435v1"
+    url: "https://arxiv.org/abs/2411.08435"
     source_category: "arxiv"
-    arxiv: "2411.08435v1"
+    arxiv: "2411.08435"
     submitted_date: "2024-11-13"
     doi: "10.1287/moor.2024.0760"
     venue: "Mathematics of Operations Research"
@@ -45,9 +45,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

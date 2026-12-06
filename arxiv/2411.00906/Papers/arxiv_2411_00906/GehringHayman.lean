@@ -69,14 +69,13 @@ geodesic exponential decay along $\alpha$.
 ## Source correspondence
 
 Citing `main.tex` (`arXiv:2411.00906v1`):
-- §2.3, eqs. (2.2)–(2.4) (`\label{density}`, lines 193–208) and §2.5, eq. (2.8)
-  (`\label{allu_jose_02_0003}`, lines 286–290): `IsLogHarnackDensity`, `isLogHarnackDensity_def`,
+- §2.3, eqs. (2.2)–(2.4) (lines 193–208) and §2.5, eq. (2.8) (lines 286–290):
+  `IsLogHarnackDensity`, `isLogHarnackDensity_def`,
   `isLogHarnackDensity_iff`, `IsLogHarnackDensity.mono`, `isLogHarnackDensity_exp_neg_mul_dist`,
   `isLogHarnackDensity_exp_neg_mul_dist_left`, `weightedCurveLength`,
   `weightedCurveLength_of_isRectifiableCurve`, `weightedCurveLength_of_not_isRectifiableCurve`,
   `curveLIntegral_lt_top`, `weightedCurveLength_lt_top`.
-- §1, Theorem 1.3 (`\label{thm2}`, lines 155–157) and §2.5, Theorem 2.6
-  (`\label{allu_jose_02_0002}`, eq. (2.9) `\label{allu_jose_02_0004}`, lines 280–297):
+- §1, Theorem 1.3 (lines 155–157) and §2.5, Theorem 2.8 & eq. (2.9) (lines 280–297):
   `gehringHaymanDecay`, `gehringHaymanEps0`,
   `gehringHaymanEps0_pos`, `gehringHaymanEps0_lt_one`, `gehringHaymanEps0_mul_lt_one_fifth`,
   `gehringHaymanEps0_lt_inv_five_mul`, `gehringHaymanConst`, `one_le_gehringHaymanConst`,
@@ -90,7 +89,7 @@ Citing `main.tex` (`arXiv:2411.00906v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped ENNReal NNReal Topology
@@ -105,7 +104,7 @@ section LogHarnackAndWeightedLength
 log-Harnack oscillation inequality
 $\exp(-\varepsilon\,\mathrm{dist}(x, y)) \le \rho(x) / \rho(y) \le
 \exp(\varepsilon\,\mathrm{dist}(x, y))$ for all $x, y \in X$. -/
-def IsLogHarnackDensity {X : Type*} [PseudoMetricSpace X] (ε : ℝ) (ρ : X → ℝ) : Prop :=
+@[expose] def IsLogHarnackDensity {X : Type*} [PseudoMetricSpace X] (ε : ℝ) (ρ : X → ℝ) : Prop :=
   Continuous ρ ∧ (∀ x : X, 0 < ρ x) ∧
     ∀ x y : X, Real.exp (-ε * dist x y) ≤ ρ x / ρ y ∧ ρ x / ρ y ≤ Real.exp (ε * dist x y)
 
@@ -221,6 +220,7 @@ end LogHarnackAPI
 /-- Weighted arclength $l_\rho(\gamma) \in [0, \infty]$ of a curve $\gamma : \mathbb{R} \to X$ with
 respect to a density $\rho : X \to \mathbb{R}$, equal to `MeasureTheory.curveLIntegral ρ γ` when
 $\gamma$ is rectifiable on $[0, 1]$ and $\top$ otherwise. -/
+@[expose]
 noncomputable def weightedCurveLength {X : Type*} [MetricSpace X] (ρ : X → ℝ) (γ : ℝ → X) :
     ℝ≥0∞ :=
   @ite _ (Metric.IsRectifiableCurve γ) (Classical.propDecidable _)
@@ -307,7 +307,7 @@ end LogHarnackAndWeightedLength
 section Constants
 
 /-- Exponential Gromov-product decay rate $a(\delta) := \log 2 / (\max(\delta, 0) + 1)$. -/
-noncomputable def gehringHaymanDecay (δ : ℝ) : ℝ :=
+@[expose] noncomputable def gehringHaymanDecay (δ : ℝ) : ℝ :=
   Real.log 2 / (max δ 0 + 1)
 
 /-- Definitional equation for `gehringHaymanDecay`. -/
@@ -352,7 +352,7 @@ theorem exp_gehringHaymanDecay_mul_le_two {δ : ℝ} (hδ : 0 ≤ δ) :
 /-- Explicit Gehring–Hayman oscillation threshold
 $\varepsilon_0(\delta, h) := \min(a(\delta) / 2, \min(1 / (6(\max(\delta, 0) + 1)),
 1 / (\max(h, 0) + 2)))$. -/
-noncomputable def gehringHaymanEps0 (δ h : ℝ) : ℝ :=
+@[expose] noncomputable def gehringHaymanEps0 (δ h : ℝ) : ℝ :=
   min (gehringHaymanDecay δ / 2) (min (1 / (6 * (max δ 0 + 1))) (1 / (max h 0 + 2)))
 
 /-- Definitional equation for `gehringHaymanEps0`. -/
@@ -411,7 +411,7 @@ theorem gehringHaymanEps0_anti_right (δ : ℝ) : Antitone (gehringHaymanEps0 δ
 /-- Explicit multiplicative Gehring–Hayman constant
 $K(\delta, h) := \max(2 \exp(3\varepsilon_0(\delta, h)),
 (64 / a(\delta)) \exp(2 a(\delta) + 3 a(\delta) \max(h, 0) / 4))$. -/
-noncomputable def gehringHaymanConst (δ h : ℝ) : ℝ :=
+@[expose] noncomputable def gehringHaymanConst (δ h : ℝ) : ℝ :=
   max (2 * Real.exp (3 * gehringHaymanEps0 δ h))
     ((64 / gehringHaymanDecay δ) *
       Real.exp (2 * gehringHaymanDecay δ + 3 * gehringHaymanDecay δ * max h 0 / 4))
@@ -442,6 +442,7 @@ section GromovExpPremetric
 
 /-- Basepoint-indexed exponential Gromov-product premetric $\sigma_{a, w}(u, v) := 0$ when $u = v$
 and $\exp(-a (u \mid v)_w)$ when $u \ne v$. -/
+@[expose]
 noncomputable def gromovExpPremetric {X : Type*} [PseudoMetricSpace X] (a : ℝ) (w u v : X) : ℝ :=
   @ite _ (u = v) (Classical.propDecidable _) 0 (Real.exp (-a * Metric.gromovProduct w u v))
 

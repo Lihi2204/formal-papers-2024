@@ -59,7 +59,7 @@ quantum measurement classes in `arXiv:2408.12683v1`, proved completely under sta
 
 ## Source correspondence
 
-* Lemma 1 (`\label{lem:bounded variances}`, `main.tex:462-469`):
+* Lemma 1 (`main.tex:462-469`):
   `Papers.arxiv_2408_12683.doobExposureFiltration`,
   `Papers.arxiv_2408_12683.doobIncrement`,
   `Papers.arxiv_2408_12683.doobCondVarianceSup`,
@@ -68,9 +68,8 @@ quantum measurement classes in `arXiv:2408.12683v1`, proved completely under sta
   `Papers.arxiv_2408_12683.method_of_bounded_variances`,
   `Papers.arxiv_2408_12683.method_of_bounded_variances_essSup`.
 * Empirical-mean concentration bridges supporting Corollary 2 (`main.tex:471-487`), Proposition 1
-  (`\label{prop:shadow empirical estimator}`, `main.tex:359-362, 489-502`), Theorem 1
-  (`\label{thm:QERM}`, `main.tex:408-416, 546-586`), and Fact 1 (`\label{rem:QERM ISIT}`,
-  `main.tex:216-222`):
+  (`main.tex:359-362, 489-502`), Theorem 1 (`main.tex:408-416, 546-586`), and Fact 1
+  (`main.tex:216-222`):
   `Papers.arxiv_2408_12683.empiricalMean_abs_sub_gt_le_bernstein`,
   `Papers.arxiv_2408_12683.empiricalMean_abs_sub_gt_le_of_le_two_var_div`,
   `Papers.arxiv_2408_12683.empiricalMean_union_bound_sample_complexity`,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alfie Davies, Vishal Yadav, "Invertibility
-   in the Misère Multiverse", arXiv:2410.06924, https://arxiv.org/abs/2410.06924, DOI:
+   in the Misère Multiverse", arXiv:2410.06924v1, https://arxiv.org/abs/2410.06924, DOI:
    https://doi.org/10.37236/13504. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,20 +11,21 @@ module
 -/
 
 public import Papers.arxiv_2410_06924.Basic
+public import Papers.arxiv_2410_06924.Invertibility
 public import Papers.arxiv_2410_06924.Weak
 
 /-!
 # Source Discrepancy Witnesses for `arXiv:2410.06924`
 
-This module formalizes, under standard Lean axioms, plain-carrier counterexamples to two
-unamended statements in Alfie Davies and Vishal Yadav, *"Invertibility in the Misère Multiverse"*
-(`arXiv:2410.06924`, `paper.tex`):
+This module formalizes, under standard Lean axioms, plain-carrier counterexamples and sharpness
+witnesses for source discrepancies in Alfie Davies and Vishal Yadav, *"Invertibility in the Misère
+Multiverse"* (`arXiv:2410.06924`, `paper.tex`):
 
 1. **Unamended `prop:birth1` (lines 1043–1048)**: for the plain hereditary game monoid
    `errataNatMonoid = Set.range natGame` (and its finite subset `errataTwoElemSet = {0, one}`),
    the birthday-1 game `*` satisfies `IsLeftStrong errataNatMonoid (* + conj *)` yet
    `¬ MisereEquiv errataNatMonoid (* + conj *) 0` (witnessed on `one ∈ errataNatMonoid`). The
-   repaired characterization (`prop_birth1`) is proved in `Papers.«arxiv-2410.06924».Reduced`.
+   repaired characterization (`prop_birth1`) is proved in `Papers.arxiv_2410_06924.Reduced`.
 2. **Literal set-level weakening ends in Definition 5.7 (lines 1431–1441)**: under universal
    quantification over arbitrary sets `A` containing `X` (not required to be closed under `+`),
    no game `X` satisfies `IsLeftWeakening X` (`not_isLeftWeakening`), `IsRightWeakening X`
@@ -32,20 +33,36 @@ unamended statements in Alfie Davies and Vishal Yadav, *"Invertibility in the Mi
    birthday `b`, testing `A = {X}` against `mk {negNatGame (b + 1)} ∅ false false` refutes
    `IsLeftWeak {X}`. The inhabited monoid- and universe-level predicates
    (`IsMonoidLeftWeakening`, `IsUniverseWeakeningLeftEnd`) are developed in
-   `Papers.«arxiv-2410.06924».Weak`.
+   `Papers.arxiv_2410_06924.Weak`.
+3. **Subgroup / nonemptiness guard in `prop:conj-subgroup` and `cor:left-end-invert`
+   (lines 550–567, 1520–1525)**: on the monoid of games `monoidJ` (which contains `leftEndTwo` and
+   has identity `minusOne + leftEndTwo ≡[monoidJ] 0`, hence `0 ∉ monoidJ`),
+   `conjInvSet monoidJ = ∅`, so its image in `(MonoidQuot monoidJ)ˣ` is empty and cannot form a
+   subgroup (or the trivial group `{1}`). Conversely, `errataSymmMonoid = {n • (1 + 1̄) | 1 ≤ n}`
+   shows that `(conjInvSet A).Nonempty` is strictly more general than `0 ∈ A` as a hypothesis for
+   `conjInvSubgroup`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2410.06924».errata_prop_birth1_counterexample`,
-  `Papers.«arxiv-2410.06924».errata_prop_birth1_twoElem_counterexample`: plain-monoid and
+- `Papers.arxiv_2410_06924.errata_prop_birth1_counterexample`,
+  `Papers.arxiv_2410_06924.errata_prop_birth1_twoElem_counterexample`: plain-monoid and
   two-element counterexamples to unamended `prop:birth1`.
-- `Papers.«arxiv-2410.06924».not_isLeftWeakening`,
-  `Papers.«arxiv-2410.06924».not_isRightWeakening`,
-  `Papers.«arxiv-2410.06924».not_isWeakening`: emptiness of the literal set-level weakening
+- `Papers.arxiv_2410_06924.not_isLeftWeakening`,
+  `Papers.arxiv_2410_06924.not_isRightWeakening`,
+  `Papers.arxiv_2410_06924.not_isWeakening`: emptiness of the literal set-level weakening
   predicates in Definition 5.7.
+- `Papers.arxiv_2410_06924.conjInvSet_monoidJ_eq_empty`,
+  `Papers.arxiv_2410_06924.errata_prop_conj_subgroup_counterexample`: counterexample on `monoidJ`
+  when `conjInvSet A = ∅`.
+- `Papers.arxiv_2410_06924.errataSymmMonoid`,
+  `Papers.arxiv_2410_06924.errataSymmMonoid_conjInvSubgroup_witness`: monoid with `0 ∉ A` and
+  `(conjInvSet A).Nonempty`.
 
 ## Source correspondence
 
+- `prop:conj-subgroup` (`paper.tex`, lines 550–567) and `cor:left-end-invert`
+  (`paper.tex`, lines 1520–1525): counterexample on `monoidJ` and sharpness witness
+  `errataSymmMonoid`.
 - `prop:birth1` (`paper.tex`, lines 1043–1053): counterexample to
   the unamended statement when $\mathcal{A}$ is not closed under conjugation.
 - Definition 5.7 (`paper.tex`, lines 1431–1441): emptiness of
@@ -396,5 +413,159 @@ theorem not_isRightWeakening (X : AugGame) : ¬ IsRightWeakening X := by
 /-- No game `X` satisfies the literal set-level predicate `IsWeakening X`. -/
 theorem not_isWeakening (X : AugGame) : ¬ IsWeakening X :=
   fun h ↦ not_isLeftWeakening X (isWeakening_iff.mp h).1
+
+/-! ### 5. Subgroup Guard for `prop:conj-subgroup` and `cor:left-end-invert` -/
+
+/-- In the monoid `monoidJ` (which contains `leftEndTwo` and lacks `0`), `conjInvSet monoidJ`
+is empty. -/
+theorem conjInvSet_monoidJ_eq_empty : conjInvSet monoidJ = ∅ := by
+  ext G
+  simp only [Set.mem_empty_iff_false, iff_false]
+  intro hG
+  have h0 : G = 0 := (cor_left_end_invert isGameMonoid_monoidJ leftEndTwo_mem_monoidJ).2 G hG
+  obtain ⟨n, m, hnm, hEq⟩ := mem_monoidJ_iff.mp (mem_conjInvSet_iff.mp hG).1
+  rw [h0] at hEq
+  have hne : (n • minusOne + m • leftEndTwo).rightOpts.Nonempty := by
+    rcases n with _ | k
+    · rcases m with _ | k
+      · omega
+      · have htwo : twoGame ∈ leftEndTwo.rightOpts := by
+          rw [rightOpts_leftEndTwo]; exact Finset.mem_singleton_self _
+        rw [zero_nsmul, zero_add, succ_nsmul, rightOpts_add]
+        exact ⟨k • leftEndTwo + twoGame,
+          Finset.mem_union_right _ (Finset.mem_image_of_mem _ htwo)⟩
+    · have h0m : (0 : AugGame) ∈ minusOne.rightOpts := by
+        rw [rightOpts_minusOne]; exact Finset.mem_singleton_self _
+      rw [succ_nsmul, rightOpts_add, rightOpts_add]
+      exact ⟨(k • minusOne + 0) + m • leftEndTwo,
+        Finset.mem_union_left _ (Finset.mem_image_of_mem _
+          (Finset.mem_union_right _ (Finset.mem_image_of_mem _ h0m)))⟩
+  rw [← hEq, rightOpts_zero] at hne
+  exact Finset.notMem_empty _ hne.choose_spec
+
+/-- Counterexample to unamended `prop:conj-subgroup` and the second sentence of
+`cor:left-end-invert`: `monoidJ` is a game monoid containing `leftEndTwo`, yet `conjInvSet
+monoidJ` is empty so its image in `(MonoidQuot monoidJ)ˣ` cannot form a subgroup. -/
+theorem errata_prop_conj_subgroup_counterexample :
+    IsGameMonoid monoidJ ∧
+    leftEndTwo ∈ monoidJ ∧
+    conjInvSet monoidJ = ∅ ∧
+    ¬ ∃ H : @Subgroup (@Units (MonoidQuot monoidJ)
+          (commMonoidMonoidQuot isGameMonoid_monoidJ).toMonoid)
+        (@Units.instGroup (MonoidQuot monoidJ)
+          (commMonoidMonoidQuot isGameMonoid_monoidJ).toMonoid),
+        (H : Set (@Units (MonoidQuot monoidJ)
+          (commMonoidMonoidQuot isGameMonoid_monoidJ).toMonoid)) =
+          {u | ∃ G, ∃ hG : G ∈ conjInvSet monoidJ,
+            u = toConjUnit isGameMonoid_monoidJ G hG} :=
+  ⟨isGameMonoid_monoidJ, leftEndTwo_mem_monoidJ, conjInvSet_monoidJ_eq_empty,
+    not_exists_subgroup_conjInvSet_of_empty isGameMonoid_monoidJ conjInvSet_monoidJ_eq_empty⟩
+
+/-- The positive-multiples monoid `{n • (1 + 1̄) | 1 ≤ n}`: a game monoid not containing `0`
+whose conjugate-invertible set `conjInvSet errataSymmMonoid` is nevertheless nonempty (in fact,
+equal to `errataSymmMonoid`), showing `(conjInvSet A).Nonempty` is strictly more general than
+`0 ∈ A` for `conjInvSubgroup`. -/
+def errataSymmMonoid : Set AugGame :=
+  {G | ∃ n : ℕ, 1 ≤ n ∧ G = n • (one + minusOne)}
+
+theorem mem_errataSymmMonoid_iff {G : AugGame} :
+    G ∈ errataSymmMonoid ↔ ∃ n : ℕ, 1 ≤ n ∧ G = n • (one + minusOne) :=
+  Iff.rfl
+
+private theorem nsmul_one_add_minusOne_eq (n : ℕ) :
+    n • (one + minusOne) = n • one + n • minusOne := by
+  induction n with
+  | zero => simp
+  | succ k ih =>
+    rw [succ_nsmul, succ_nsmul, succ_nsmul, ih]
+    ac_rfl
+
+private theorem isPlain_one_add_minusOne : (one + minusOne).IsPlain := by
+  have h1 : one.IsPlain := by rw [one_def, isPlain_mk_iff]; simp
+  exact h1.add (conj_one ▸ h1.conj)
+
+/-- `0 ∉ errataSymmMonoid` (every element has a nonempty Left option set). -/
+theorem zero_not_mem_errataSymmMonoid : (0 : AugGame) ∉ errataSymmMonoid := by
+  rintro ⟨n, hn, hEq⟩
+  rcases n with _ | k
+  · omega
+  · have h0o : (0 : AugGame) ∈ one.leftOpts := by
+      rw [leftOpts_one]; exact Finset.mem_singleton_self _
+    have h0om : (0 : AugGame) + minusOne ∈ (one + minusOne).leftOpts := by
+      rw [leftOpts_add]; exact Finset.mem_union_left _ (Finset.mem_image_of_mem _ h0o)
+    have hmem : k • (one + minusOne) + (0 + minusOne) ∈
+        ((k + 1) • (one + minusOne)).leftOpts := by
+      rw [succ_nsmul, leftOpts_add]
+      exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ h0om)
+    rw [← hEq, leftOpts_zero] at hmem
+    exact Finset.notMem_empty _ hmem
+
+theorem errataSymmMonoid_subset_intMonoid : errataSymmMonoid ⊆ intMonoid := by
+  rintro _ ⟨n, _, rfl⟩
+  exact mem_intMonoid_iff.mpr ⟨n, n, nsmul_one_add_minusOne_eq n⟩
+
+theorem misereEquiv_errataSymmMonoid_zero (n : ℕ) :
+    MisereEquiv errataSymmMonoid (n • (one + minusOne)) 0 := by
+  refine misereEquiv_of_subset errataSymmMonoid_subset_intMonoid ?_
+  rw [nsmul_one_add_minusOne_eq, show (0 : AugGame) = (0 : ℕ) • one + (0 : ℕ) • minusOne by
+    simp, intMonoid_equiv_iff]
+  omega
+
+/-- `errataSymmMonoid` is a game monoid with identity `one + minusOne`. -/
+theorem isGameMonoid_errataSymmMonoid : IsGameMonoid errataSymmMonoid := by
+  have hPlainN : ∀ m : ℕ, (m • (one + minusOne)).IsPlain := by
+    intro m
+    induction m with
+    | zero => exact isPlain_zero
+    | succ k ih => exact succ_nsmul (one + minusOne) k ▸ ih.add isPlain_one_add_minusOne
+  refine isGameMonoid_def.mpr ⟨?_, ?_, one + minusOne, ⟨1, le_refl 1, (one_nsmul _).symm⟩, ?_⟩
+  · rintro _ ⟨n, _, rfl⟩; exact hPlainN n
+  · rintro _ ⟨n, hn, rfl⟩ _ ⟨m, hm, rfl⟩
+    exact ⟨n + m, by omega, (add_nsmul (one + minusOne) n m).symm⟩
+  · exact one_nsmul (one + minusOne) ▸ misereEquiv_errataSymmMonoid_zero 1
+
+theorem conjInvSet_errataSymmMonoid_eq :
+    conjInvSet errataSymmMonoid = errataSymmMonoid := by
+  ext G
+  rw [mem_conjInvSet_iff]
+  refine ⟨fun h ↦ h.1, fun hG ↦ ⟨hG, ?_⟩⟩
+  obtain ⟨n, hn, rfl⟩ := hG
+  have hc : ∀ m : ℕ, conj (m • (one + minusOne)) = m • (one + minusOne) := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ k ih =>
+      rw [succ_nsmul, conj_add, ih, conj_add, conj_one, conj_minusOne, add_comm minusOne one]
+  rw [isConjInvertible_iff, hc n]
+  refine ⟨⟨n, hn, rfl⟩, ?_⟩
+  rw [← two_nsmul, ← mul_nsmul]
+  exact misereEquiv_errataSymmMonoid_zero (n * 2)
+
+/-- Witness showing `(conjInvSet A).Nonempty` is strictly weaker than `0 ∈ A` for
+`conjInvSubgroup`: `errataSymmMonoid` is a game monoid with `0 ∉ errataSymmMonoid`, yet
+`(conjInvSet errataSymmMonoid).Nonempty` and `conjInvSubgroup` forms the trivial subgroup `{1}`.
+-/
+theorem errataSymmMonoid_conjInvSubgroup_witness :
+    IsGameMonoid errataSymmMonoid ∧
+    (0 : AugGame) ∉ errataSymmMonoid ∧
+    ∃ hNe : (conjInvSet errataSymmMonoid).Nonempty,
+      ∀ u : @Units (MonoidQuot errataSymmMonoid)
+          (commMonoidMonoidQuot isGameMonoid_errataSymmMonoid).toMonoid,
+        u ∈ conjInvSubgroup isGameMonoid_errataSymmMonoid hNe ↔
+          @Eq (@Units (MonoidQuot errataSymmMonoid)
+            (commMonoidMonoidQuot isGameMonoid_errataSymmMonoid).toMonoid) u 1 := by
+  have hNe : (conjInvSet errataSymmMonoid).Nonempty := by
+    rw [conjInvSet_errataSymmMonoid_eq]
+    exact ⟨one + minusOne, 1, le_refl 1, (one_nsmul _).symm⟩
+  refine ⟨isGameMonoid_errataSymmMonoid, zero_not_mem_errataSymmMonoid, hNe, fun u ↦ ?_⟩
+  let _ : CommMonoid (MonoidQuot errataSymmMonoid) :=
+    commMonoidMonoidQuot isGameMonoid_errataSymmMonoid
+  refine ⟨fun hu ↦ ?_, by rintro rfl; exact (conjInvSubgroup _ hNe).one_mem⟩
+  obtain ⟨G, hG, rfl⟩ := ((prop_conj_subgroup isGameMonoid_errataSymmMonoid).2.2.2 hNe u).mp hu
+  obtain ⟨n, hn, rfl⟩ := (mem_conjInvSet_iff.mp hG).1
+  refine Units.ext ?_
+  rw [Units.val_one, val_toConjUnit]
+  exact (toMonoidQuot_eq_one_iff isGameMonoid_errataSymmMonoid ⟨n, hn, rfl⟩).mpr
+    (misereEquiv_errataSymmMonoid_zero n)
 
 end Papers.arxiv_2410_06924

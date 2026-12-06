@@ -22,8 +22,8 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes the arithmetic bit-slice lemmas, overflow-prefix dynamic programming,
 size-3 if-then-else multiplexers, and combined compare-and-subtract circuits used in Section 4.1.4
-of `arXiv:2412.14933` (`main.tex:856-900`), together with the verified Case-1 formalization note
-counterexamples and sharp repair for `main.tex:884-890, 898`.
+of `arXiv:2412.14933` (`main.tex:856-900`), together with the counterexamples and sharp repair
+for `main.tex:884-890, 898`.
 
 ## Main definitions
 
@@ -39,8 +39,8 @@ counterexamples and sharp repair for `main.tex:884-890, 898`.
 ## Main results
 
 * `div_step_ge_iff`: `2^i * Y ≤ X' ↔ Y < 2^(n - i) ∧ int(x'_i..x'_{n-1}) ≥ int(y_0..y_{n-i-1})`.
-* `div_upper_bits_disjunction_counterexample`, `div_dp_literal_counterexample`: verified Case-1
-  counterexamples for `main.tex:884-890, 898`.
+* `div_upper_bits_disjunction_counterexample`, `div_dp_literal_counterexample`: counterexamples
+  for the literal overflow formulas in `main.tex:884-890, 898`.
 * `divOverflowFlag_eq_false_iff`: sharp repair `¬q_{n - i} ↔ Y < 2^(n - i)`.
 * `compareSubCircuitXAIG_borrow_eq_false_iff`, `compareSubCircuitXAIG_diff_of_le`: combined
   comparison-and-subtraction correctness.
@@ -186,9 +186,9 @@ theorem div_step_ge_iff {n : ℕ} (x' y : BitString n) (i : ℕ) (hi : i < n) :
       Nat.mul_le_mul_left (2 ^ i) hle
     omega
 
-/-! ### Case-1 Formalization Note: Overflow Disjunction & DP (`main.tex:884-890, 898`) -/
+/-! ### Formalization Note: Overflow Disjunction & DP (`main.tex:884-890, 898`) -/
 
-/-- **Case-1 counterexample 1 (`main.tex:884-885`)**: the disjunction `⋁_{j = n - i}^{n - 1} ¬y_j`
+/-- **Counterexample 1 (`main.tex:884-885`)**: the disjunction `⋁_{j = n - i}^{n - 1} ¬y_j`
 is NOT equivalent to `Y < 2^(n - i)` (the true condition is the conjunction
 `⋀_{j = n - i}^{n - 1} ¬y_j = ¬(⋁_{j = n - i}^{n - 1} y_j)`). At `n = 4, i = 2, y = (0,0,1,0)`
 (`Y = 4`), `Y < 2^2` is false whereas `¬y_2 ∨ ¬y_3 = true`. -/
@@ -232,7 +232,7 @@ theorem literalDivP_step {n : ℕ} (y : BitString n) (i : ℕ) (hi : i < n) :
     · exact ⟨j, by omega, hyj⟩
     · exact ⟨⟨i, hi⟩, le_rfl, h⟩
 
-/-- **Case-1 counterexample 2 (`main.tex:888-890, 898`)**: using the literal DP `p_i` in
+/-- **Counterexample 2 (`main.tex:888-890, 898`)**: using the literal DP `p_i` in
 `z_i = ¬c_i ∧ ¬p_i` tests `¬p_i = ⋀_{j = i}^{n - 1} y_j` instead of `Y < 2^(n - i)`. At
 `n = 2, i = 1, y = (1, 0)` (`Y = 1`), `Y < 2^1` holds yet `¬p_1 = false`. -/
 theorem div_dp_literal_counterexample :

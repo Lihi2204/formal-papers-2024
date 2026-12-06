@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2405_16997.BinaryTree
+public import Papers.arxiv_2405_16997.ValueTree
 public import Papers.arxiv_2405_16997.Compiler
 import PaperLib.Computability.TuringDegree.PostTheorem
 import TauCeti.Computability.Hierarchy.Closure
@@ -33,12 +33,13 @@ Jinwoo Kim, *"Program Synthesis is $\Sigma_3^0$-Complete"* (`arXiv:2405.16997`).
   specifications $\phi(\sigma, f, \pi)$.
 * `Papers.arxiv_2405_16997.Realizable`: realizability of a synthesis problem over a regular
   tree grammar `G`, input domain `D`, and specification `φ` (`def:synth-def`).
-* `Papers.arxiv_2405_16997.SYNTH`, `SYNTH_IMP`: the decision problems of program synthesis
+* `Papers.arxiv_2405_16997.SYNTH`, `synthImp`: the decision problems of program synthesis
   over arbitrary `IMP` subgrammars and over the full grammar `gImp` (`5completeness.tex`).
 
 ## Main results
 
-* `Papers.arxiv_2405_16997.realizable_iff_firstOrder_beta` (`Eq:synth-output-replaced`).
+* `Papers.arxiv_2405_16997.realizable_iff_firstOrder_beta`, `realizable_iff_completeBinary_beta`
+  (`Eq:synth-output-replaced`).
 * `Papers.arxiv_2405_16997.halting_pa_iff` (`lem:halting-pa`).
 * `Papers.arxiv_2405_16997.cof_imp_iff_firstOrder_beta` (`Eq:cof-pa-def`, `Eq:cof-sem-def`).
 * `Papers.arxiv_2405_16997.inSigma_three_synth`, `inSigma_three_synth_imp` (`thm:sic-3`).
@@ -548,8 +549,7 @@ def Realizable (G : RTG) (D : Set State) (φ : PrimSpec) : Prop :=
 /-- Characterization of `Realizable`. -/
 theorem realizable_iff (G : RTG) (D : Set State) (φ : PrimSpec) :
     Realizable G D φ ↔
-      ∃ f : Stmt, G.mem f ∧ ∀ σ ∈ D, ∃ π : State, EvalStmt f σ π ∧ φ.holds σ f π :=
-  Iff.rfl
+      ∃ f : Stmt, G.mem f ∧ ∀ σ ∈ D, ∃ π : State, EvalStmt f σ π ∧ φ.holds σ f π := by rfl
 
 /-- The general program synthesis decision problem `SYNTH` over arbitrary `IMP` regular tree
 grammars (`4fo.tex`, `5completeness.tex`). -/
@@ -558,17 +558,17 @@ def SYNTH : Problem (RTG × PrimSpec) :=
   fun p ↦ Realizable p.1 Set.univ p.2
 
 /-- Characterization of `SYNTH`. -/
-theorem synth_iff (G : RTG) (φ : PrimSpec) : SYNTH (G, φ) ↔ Realizable G Set.univ φ :=
-  Iff.rfl
+theorem synth_iff (G : RTG) (φ : PrimSpec) : SYNTH (G, φ) ↔ Realizable G Set.univ φ := by rfl
 
-/-- Program synthesis `SYNTH_IMP` with grammar fixed to `gImp` (`5completeness.tex:14-30`). -/
+/-- Program synthesis `synthImp` with grammar fixed to `gImp` (`5completeness.tex:14-30`). -/
 @[expose]
-def SYNTH_IMP : Problem PrimSpec :=
+def synthImp : Problem PrimSpec :=
   fun φ ↦ Realizable gImp Set.univ φ
 
 /-- **First-order representation (`Eq:synth-output-replaced`, `4-3loops.tex`,
 `5completeness.tex:20-24`)**: realizability is equivalent to a $\Sigma_3^0$ formula quantifying
-over syntax `f`, input `σ`, and Gödel-$\beta$-encoded value-tree witnesses `(π, av, bv)`. -/
+over syntax `f`, input `σ`, and Gödel-$\beta$-encoded 2-nested value-tree witnesses `(π, av, bv)`
+verified via `checkSemBeta` (see also `realizable_iff_completeBinary_beta`). -/
 theorem realizable_iff_firstOrder_beta (G : RTG) (D : Set State) (φ : PrimSpec) :
     Realizable G D φ ↔
       ∃ f : Stmt, G.mem f ∧ ∀ σ ∈ D, ∃ π : State, ∃ av bv : ℕ,
@@ -583,6 +583,45 @@ theorem realizable_iff_firstOrder_beta (G : RTG) (D : Set State) (φ : PrimSpec)
     refine ⟨f, hG, fun σ hσ ↦ ?_⟩
     obtain ⟨π, av, bv, hchk, hφ⟩ := hf σ hσ
     exact ⟨π, ⟨av, bv, hchk⟩, hφ⟩
+
+/-- **Complete-binary-form first-order representation (`Eq:synth-output-replaced`,
+`4-2semantics.tex:186-237`, `4-3loops.tex:138-162`)**: realizability over `G` is equivalent
+to the existence of a Gödel-$\beta$-encoded complete binary syntax tree `(h, ap, bp)` in
+`G_bin` (decoded via `decodeBinTermBeta`) and, for every `σ ∈ D`, a Gödel-$\beta$-encoded
+2-nested sequence value tree `(π, av, bv)` verified by `checkBinSemBeta`. -/
+theorem realizable_iff_completeBinary_beta (G : RTG) (D : Set State) (φ : PrimSpec) :
+    Realizable G D φ ↔
+      ∃ h ap bp : ℕ,
+        (∃ t : BinTerm, decodeBinTermBeta h ap bp = some t ∧
+          t.InCompleteBinaryForm G ∧ t.IsCompleteBinary h) ∧
+        ∀ σ ∈ D, ∃ π : State, ∃ av bv : ℕ,
+          checkBinSemBeta h ap bp σ π av bv = true ∧
+          ∀ f : Stmt, (decodeBinTermBeta h ap bp).bind stripStmt = some f → φ.holds σ f π := by
+  constructor
+  · intro hreal
+    obtain ⟨f, hfG, hf⟩ := (realizable_iff_firstOrder_beta G D φ).1 hreal
+    obtain ⟨hcb, hstrip⟩ := embedStmt_spec (h := f.height) (s := f) le_rfl
+    obtain ⟨ap, bp, hdec⟩ := exists_decodeBinTermBeta_of_isCompleteBinary hcb
+    refine ⟨f.height + 1, ap, bp,
+      ⟨embedStmt f.height f, hdec, inCompleteBinaryForm_iff.2 ⟨f, hstrip, hfG⟩, hcb⟩,
+      fun σ hσ ↦ ?_⟩
+    obtain ⟨π, av, bv, hchk, hφ⟩ := hf σ hσ
+    have hbind : (decodeBinTermBeta (f.height + 1) ap bp).bind stripStmt = some f := by
+      simp [hdec, hstrip]
+    refine ⟨π, av, bv, checkBinSemBeta_eq_true_iff.2 ⟨f, hbind, hchk⟩, fun f' hf' ↦ ?_⟩
+    rw [hbind] at hf'
+    cases hf'
+    exact hφ
+  · rintro ⟨h, ap, bp, ⟨t, hdec, htG, _⟩, hf⟩
+    obtain ⟨f, hstrip, hfG⟩ := inCompleteBinaryForm_iff.1 htG
+    refine (realizable_iff_firstOrder_beta G D φ).2 ⟨f, hfG, fun σ hσ ↦ ?_⟩
+    obtain ⟨π, av, bv, hchk, hφ⟩ := hf σ hσ
+    have hbind : (decodeBinTermBeta h ap bp).bind stripStmt = some f := by
+      simp [hdec, hstrip]
+    obtain ⟨f', hf', hchk'⟩ := checkBinSemBeta_eq_true_iff.1 hchk
+    rw [hbind] at hf'
+    cases hf'
+    exact ⟨π, av, bv, hchk', hφ f hbind⟩
 
 /-- **Lemma `lem:halting-pa` (`5completeness.tex:150-162`)**: Halting and non-halting of an
 `IMP` term `f` on input `x` expressed via first-order Gödel-$\beta$ semantic verification. -/
@@ -600,9 +639,9 @@ theorem halting_pa_iff (f : Stmt) (x : ℕ) :
   simp
 
 /-- **Equations `Eq:cof-pa-def` and `Eq:cof-sem-def` (`5completeness.tex:176-204`)**:
-First-order prenex representation of `COF_IMP` via `checkSemBeta`. -/
+First-order prenex representation of `cofImp` via `checkSemBeta`. -/
 theorem cof_imp_iff_firstOrder_beta (g : Stmt) :
-    COF_IMP g ↔ ∃ x : ℕ, ∀ y : ℕ, ∃ π : State, ∃ av bv : ℕ,
+    cofImp g ↔ ∃ x : ℕ, ∀ y : ℕ, ∃ π : State, ∃ av bv : ℕ,
       y ≤ x ∨ checkSemBeta g (State.initNat y) π av bv = true := by
   rw [cof_imp_iff_bddAbove]
   constructor
@@ -679,12 +718,12 @@ theorem inSigma_three_synth : InSigma 3 SYNTH := by
     simp only [check, decodeState_encode, Bool.and_eq_true, PrimSpec.evalBool_eq_true_iff] at hw
     exact ⟨decodeState w.unpair.1, w.unpair.2.unpair.1, w.unpair.2.unpair.2, hw.1.2, hw.2⟩
 
-/-- **Theorem `thm:sic-3` (fixed-grammar form)**: `SYNTH_IMP` lies in $\Sigma_3^0$. -/
-theorem inSigma_three_synth_imp : InSigma 3 SYNTH_IMP :=
+/-- **Theorem `thm:sic-3` (fixed-grammar form)**: `synthImp` lies in $\Sigma_3^0$. -/
+theorem inSigma_three_synth_imp : InSigma 3 synthImp :=
   inSigma_three_synth.preimage
     ((Computable.const gImp).pair Computable.id |> computableIn_empty_iff.2)
 
-/-! ### Theorem `thm:sic-3-hard`: $\Sigma_3^0$-hardness via `COF_IMP` and quines -/
+/-! ### Theorem `thm:sic-3-hard`: $\Sigma_3^0$-hardness via `cofImp` and quines -/
 
 /-- Helper statement clamping negative `x₀` to `0`, leaving nonnegative `x₀` unchanged. -/
 private def clamp0 : Stmt :=
@@ -702,7 +741,7 @@ private theorem evalStmt_clamp0 (σ : State) :
     refine ⟨σ, EvalStmt.ifFalse hb, ?_⟩
     exact (Int.toNat_of_nonneg (not_lt.1 h)).symm
 
-/-- Primitive-recursive specification predicate for reducing `COF_IMP` to `SYNTH_IMP`
+/-- Primitive-recursive specification predicate for reducing `cofImp` to `synthImp`
 (`Eq:cof-synth-def`, `5completeness.tex:212-220`): on `(σ, f, π)` with `y = (σ.get 0).toNat` and
 `π.get 0 = Nat.pair q t`, requires `π.get 0 ≥ 0`, `q = encode f`, and either `y ≤ q` or
 `g` halts on `y` within `t` steps. -/
@@ -761,8 +800,8 @@ private theorem primrec_cofSpecPred : Primrec₂ cofSpecPred := by
   by_cases h0 : 0 ≤ π.get 0 <;> by_cases heq : (π.get 0).toNat.unpair.1 = encode f <;>
     simp [cofSpecPred, h0, heq]
 
-/-- **Reduction `COF_IMP ≤ₘ SYNTH_IMP` (`thm:sic-3-hard`, `5completeness.tex:105-288`)**. -/
-theorem manyOneReducible_cof_synth_imp : ManyOneReducible COF_IMP SYNTH_IMP := by
+/-- **Reduction `cofImp ≤ₘ synthImp` (`thm:sic-3-hard`, `5completeness.tex:105-288`)**. -/
+theorem manyOneReducible_cof_synth_imp : ManyOneReducible cofImp synthImp := by
   obtain ⟨F, hF_prim, hF_spec⟩ := PrimCode.exists_primrec_family primrec_cofSpecPred
   refine ⟨fun g ↦ ⟨F g⟩, (primrec_primSpec_mk.comp hF_prim).to_comp, fun g ↦ ?_⟩
   have hholds : ∀ σ f π, (⟨F g⟩ : PrimSpec).holds σ f π ↔ cofSpecPred g (σ, f, π) = true := by
@@ -853,20 +892,20 @@ theorem manyOneReducible_cof_synth_imp : ManyOneReducible COF_IMP SYNTH_IMP := b
         exact ⟨πg, evalStmt_iff_exists_execStmt.2 ⟨_, hπg⟩⟩) hnh
 
 /-- **Theorem `thm:sic-3-hard` (fixed-grammar form, `5completeness.tex:105-110`)**:
-`SYNTH_IMP` is $\Sigma_3^0$-hard. -/
-theorem sigmaHard_three_synth_imp : SigmaHard 3 SYNTH_IMP :=
+`synthImp` is $\Sigma_3^0$-hard. -/
+theorem sigmaHard_three_synth_imp : SigmaHard 3 synthImp :=
   fun _ hQ ↦ (sigmaComplete_three_cof_imp.2 _ hQ).trans manyOneReducible_cof_synth_imp
 
 /-- **Theorem `thm:sic-3-hard` (general-grammar form)**: `SYNTH` is $\Sigma_3^0$-hard. -/
 theorem sigmaHard_three_synth : SigmaHard 3 SYNTH := by
   intro Q hQ
-  have hred : ManyOneReducible SYNTH_IMP SYNTH :=
+  have hred : ManyOneReducible synthImp SYNTH :=
     ⟨fun φ ↦ (gImp, φ), (Computable.const gImp).pair Computable.id, fun _ ↦ Iff.rfl⟩
   exact (sigmaHard_three_synth_imp Q hQ).trans hred
 
 /-- **Theorem `thm:sic-3-complete` (`5completeness.tex:294-299`)**: Program synthesis over
-the full grammar `gImp` (`SYNTH_IMP`) is $\Sigma_3^0$-complete. -/
-theorem sigmaComplete_three_synth_imp : SigmaComplete 3 SYNTH_IMP :=
+the full grammar `gImp` (`synthImp`) is $\Sigma_3^0$-complete. -/
+theorem sigmaComplete_three_synth_imp : SigmaComplete 3 synthImp :=
   ⟨inSigma_three_synth_imp, sigmaHard_three_synth_imp⟩
 
 /-- **Theorem `thm:sic-3-complete` (general-grammar form)**: Program synthesis over arbitrary
@@ -874,16 +913,16 @@ theorem sigmaComplete_three_synth_imp : SigmaComplete 3 SYNTH_IMP :=
 theorem sigmaComplete_three_synth : SigmaComplete 3 SYNTH :=
   ⟨inSigma_three_synth, sigmaHard_three_synth⟩
 
-/-- Corollary: `SYNTH_IMP` is not in $\Pi_3^0$ (and hence not in $\Delta_3^0$ or $\Sigma_2^0$). -/
-theorem not_inPi_three_synth_imp : ¬InPi 3 SYNTH_IMP :=
+/-- Corollary: `synthImp` is not in $\Pi_3^0$ (and hence not in $\Delta_3^0$ or $\Sigma_2^0$). -/
+theorem not_inPi_three_synth_imp : ¬InPi 3 synthImp :=
   not_isPi_of_manyOneHard_sigma sigmaHard_three_synth_imp
 
 /-- Corollary: `SYNTH` is not in $\Pi_3^0$. -/
 theorem not_inPi_three_synth : ¬InPi 3 SYNTH :=
   not_isPi_of_manyOneHard_sigma sigmaHard_three_synth
 
-/-- Corollary: `SYNTH_IMP` is not in $\Sigma_2^0$. -/
-theorem not_inSigma_two_synth_imp : ¬InSigma 2 SYNTH_IMP :=
+/-- Corollary: `synthImp` is not in $\Sigma_2^0$. -/
+theorem not_inSigma_two_synth_imp : ¬InSigma 2 synthImp :=
   fun h ↦ not_inPi_three_synth_imp h.pi_succ
 
 /-- Corollary: `SYNTH` is not in $\Sigma_2^0$. -/

@@ -58,11 +58,11 @@ architecture of He and Cai (`arXiv:2407.00294v1`, Sections 3.1 and 3.2):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.00294v1`):
-  - Section 3.1 (lines 272–297) and Figure `\ref{fig:spnnstruct}`
+  - Section 3.1 (lines 272–297) and Figure 3
     (`imgs/spnnstruct.tex`): definition of SymplectoNet (`SpNN`,
     `ANNSpNN`) as an arbitrary finite composition of $\mathrm{qSh}_F$, $\mathrm{pSh}_G$, and
     $\mathrm{St}_\Phi$, and the three-block network `threeBlockSpNN`.
-  - Section 3.2, Eqs. `\label{jAml09tFVhozwfysrXRU}` and `\label{H4y2FzGoleGFTMfbR8lw}`
+  - Section 3.2, Eqs. (25) and (26)
     (lines 301–345): explicit INN inversion `SpNNLayer.inv`, `SpNN.inv`, `SpNN.inv_eval_eval`,
     `SpNN.eval_inv_eval`, and `threeBlockSpNN_inv_eval`.
 
@@ -71,7 +71,7 @@ architecture of He and Cai (`arXiv:2407.00294v1`, Sections 3.1 and 3.2):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff Gradient InnerProductSpace Manifold
 
@@ -95,6 +95,7 @@ inductive SpNNLayer (n : ℕ) where
   | st (Φ : EuclideanSpace ℝ (Fin n) → ℝ) : SpNNLayer n
 
 /-- Phase-space transformation realized by a single `SpNNLayer`. -/
+@[expose]
 noncomputable def SpNNLayer.eval {n : ℕ} :
     SpNNLayer n →
       (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) →
@@ -121,6 +122,7 @@ lemma SpNNLayer.eval_st {n : ℕ} (Φ : EuclideanSpace ℝ (Fin n) → ℝ) :
 /-- Explicit inverse layer of an `SpNNLayer`, obtained by negating its scalar potential:
 $(\mathrm{qSh}_F)^{-1} = \mathrm{qSh}_{-F}$, $(\mathrm{pSh}_G)^{-1} = \mathrm{pSh}_{-G}$,
 $(\mathrm{St}_\Phi)^{-1} = \mathrm{St}_{-\Phi}$. -/
+@[expose]
 def SpNNLayer.inv {n : ℕ} : SpNNLayer n → SpNNLayer n
   | .qSh F => .qSh (-F)
   | .pSh G => .pSh (-G)
@@ -169,17 +171,21 @@ structure SpNN (n : ℕ) where
   layers : List (SpNNLayer n)
 
 /-- Empty (zero-layer) SymplectoNet realizing the identity transformation. -/
+@[expose]
 def SpNN.empty (n : ℕ) : SpNN n := ⟨[]⟩
 
 /-- Single-layer SymplectoNet formed from one elementary block. -/
+@[expose]
 def SpNN.single {n : ℕ} (L : SpNNLayer n) : SpNN n := ⟨[L]⟩
 
 /-- Sequential composition `net₁.comp net₂` corresponding to $f_1 \circ f_2$. -/
+@[expose]
 def SpNN.comp {n : ℕ} (net₁ net₂ : SpNN n) : SpNN n :=
   ⟨net₁.layers ++ net₂.layers⟩
 
 /-- Phase-space map realized by a SymplectoNet via right-to-left layer composition
 $L_1 \circ L_2 \circ \cdots \circ L_k$. -/
+@[expose]
 noncomputable def SpNN.eval {n : ℕ} (net : SpNN n)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) :=
@@ -235,6 +241,7 @@ section Invertibility
 /-- Closed-form inverse SymplectoNet of `net`: if `net` is $f_1 \circ f_2 \circ \cdots \circ f_k$,
 then `net.inv` is $f_k^{-1} \circ \cdots \circ f_2^{-1} \circ f_1^{-1}$, obtained by reversing the
 layer list and negating each block's potential. -/
+@[expose]
 def SpNN.inv {n : ℕ} (net : SpNN n) : SpNN n :=
   ⟨net.layers.reverse.map SpNNLayer.inv⟩
 
@@ -299,6 +306,7 @@ theorem SpNN.surjective_eval {n : ℕ} (net : SpNN n) : Function.Surjective net.
 
 /-- Algebraic permutation equivalence on phase space induced by a SymplectoNet and its
 closed-form inverse `net.inv`. -/
+@[expose]
 noncomputable def SpNN.toEquiv {n : ℕ} (net : SpNN n) :
     Equiv.Perm (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) where
   toFun := net.eval
@@ -325,6 +333,7 @@ end Invertibility
 section Symplecticity
 
 /-- $C^k$ regularity of the scalar potential in an `SpNNLayer`. -/
+@[expose]
 def SpNNLayer.IsContDiff {n : ℕ} (k : WithTop ℕ∞) : SpNNLayer n → Prop
   | .qSh F => ContDiff ℝ k F
   | .pSh G => ContDiff ℝ k G
@@ -361,6 +370,7 @@ theorem SpNNLayer.isSymplecticMap_eval {n : ℕ} {L : SpNNLayer n}
   | st Φ => exact isSymplecticMap_symplecticStretch hL
 
 /-- Layerwise $C^k$ regularity of all scalar potentials in a SymplectoNet. -/
+@[expose]
 def SpNN.IsContDiff {n : ℕ} (k : WithTop ℕ∞) (net : SpNN n) : Prop :=
   ∀ L ∈ net.layers, L.IsContDiff k
 
@@ -390,6 +400,7 @@ theorem SpNN.continuous_eval {n : ℕ} {net : SpNN n} (h : net.IsContDiff 1) :
   (net.contDiff_eval h (m := 0) (by norm_num)).continuous
 
 /-- Homeomorphism packaging of a $C^1$-regular SymplectoNet. -/
+@[expose]
 noncomputable def SpNN.toHomeomorph {n : ℕ} (net : SpNN n) (h : net.IsContDiff 1) :
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) ≃ₜ
       (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) where
@@ -410,6 +421,7 @@ lemma SpNN.toHomeomorph_symm_apply {n : ℕ} (net : SpNN n) (h : net.IsContDiff 
     (net.toHomeomorph h).symm z = net.inv.eval z := rfl
 
 /-- Smooth diffeomorphism packaging of a $C^\infty$-regular SymplectoNet. -/
+@[expose]
 noncomputable def SpNN.toDiffeomorph {n : ℕ} (net : SpNN n) (h : net.IsContDiff ∞) :
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) ≃ₘ⟮
       𝓘(ℝ, EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)),
@@ -489,12 +501,14 @@ inductive ANNSpNNLayer (n : ℕ) where
       ANNSpNNLayer n
 
 /-- Underlying feedforward neural network of an `ANNSpNNLayer`. -/
+@[expose]
 def ANNSpNNLayer.ann {n : ℕ} : ANNSpNNLayer n → NeuralNetwork.ANN
   | .qSh net _ _ => net
   | .pSh net _ _ => net
   | .st net _ _ => net
 
 /-- Realize an `ANNSpNNLayer` as an `SpNNLayer` using scalar activation function `a : ℝ → ℝ`. -/
+@[expose]
 noncomputable def ANNSpNNLayer.toLayer {n : ℕ} (a : ℝ → ℝ) : ANNSpNNLayer n → SpNNLayer n
   | .qSh net h_in h_out => .qSh (net.realizeEuclidScalar a h_in h_out)
   | .pSh net h_in h_out => .pSh (net.realizeEuclidScalar a h_in h_out)
@@ -517,20 +531,24 @@ structure ANNSpNN (n : ℕ) where
   layers : List (ANNSpNNLayer n)
 
 /-- Positivity of all layer dimensions across every subnetwork in an `ANNSpNN`. -/
+@[expose]
 def ANNSpNN.HasPosDims {n : ℕ} (net : ANNSpNN n) : Prop :=
   ∀ L ∈ net.layers, L.ann.HasPosDims
 
 /-- Realize an `ANNSpNN` as an `SpNN` using scalar activation function `a : ℝ → ℝ`. -/
+@[expose]
 noncomputable def ANNSpNN.toSpNN {n : ℕ} (net : ANNSpNN n) (a : ℝ → ℝ) : SpNN n :=
   ⟨net.layers.map (ANNSpNNLayer.toLayer a)⟩
 
 /-- Phase-space transformation realized by an `ANNSpNN` with scalar activation `a`. -/
+@[expose]
 noncomputable def ANNSpNN.eval {n : ℕ} (net : ANNSpNN n) (a : ℝ → ℝ)
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) :=
   (net.toSpNN a).eval z
 
 /-- Explicit inverse `SpNN` of an `ANNSpNN` realized with scalar activation `a`. -/
+@[expose]
 noncomputable def ANNSpNN.inv {n : ℕ} (net : ANNSpNN n) (a : ℝ → ℝ) : SpNN n :=
   (net.toSpNN a).inv
 
@@ -574,6 +592,7 @@ theorem ANNSpNN.isSymplecticMap_eval_tanh {n : ℕ} (net : ANNSpNN n) :
     (fun L hL ↦ SpNNLayer.isContDiff_of_le (net.isContDiff_toSpNN_tanh L hL) (by simp))
 
 /-- Smooth diffeomorphism on phase space induced by a `Real.tanh`-activated `ANNSpNN`. -/
+@[expose]
 noncomputable def ANNSpNN.toDiffeomorphTanh {n : ℕ} (net : ANNSpNN n) :
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) ≃ₘ⟮
       𝓘(ℝ, EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)),
@@ -589,6 +608,7 @@ section ThreeBlock
 
 /-- Canonical three-block SymplectoNet $\mathrm{pSh}_G \circ \mathrm{St}_\Phi \circ \mathrm{qSh}_F$
 combining one $q$-shearing layer, one symplectic stretching layer, and one $p$-shearing layer. -/
+@[expose]
 def threeBlockSpNN {n : ℕ}
     (G Φ F : EuclideanSpace ℝ (Fin n) → ℝ) : SpNN n :=
   ⟨[.pSh G, .st Φ, .qSh F]⟩
@@ -635,27 +655,36 @@ theorem isSymplecticMap_threeBlockSpNN {n : ℕ}
 is a $C^\infty$ globally invertible symplectomorphism with non-identity action. -/
 theorem exists_threeBlockANNSpNN_tanh {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
     ∃ net : ANNSpNN n,
-      net.HasPosDims ∧
-      net.layers.length = 3 ∧
-      IsSymplecticMap (net.eval Real.tanh) ∧
-      ∃ z, net.eval Real.tanh z ≠ z := by
+      ∃ (G Φ F : NeuralNetwork.ANN)
+        (hG_in : G.inDim = n) (hG_out : G.outDim = 1)
+        (hΦ_in : Φ.inDim = n) (hΦ_out : Φ.outDim = 1)
+        (hF_in : F.inDim = n) (hF_out : F.outDim = 1),
+        net.layers = [.pSh G hG_in hG_out, .st Φ hΦ_in hΦ_out, .qSh F hF_in hF_out] ∧
+        G.dims = [n, m, 1] ∧ Φ.dims = [n, m, 1] ∧ F.dims = [n, m, 1] ∧
+        net.HasPosDims ∧
+        IsSymplecticMap (net.eval Real.tanh) ∧
+        ∃ z, net.eval Real.tanh z ≠ z := by
   let i₀ : Fin n := ⟨0, hn⟩
   let j₀ : Fin m := ⟨0, hm⟩
   let W₁ : Matrix (Fin m) (Fin n) ℝ := Matrix.of fun r c ↦ if r = j₀ ∧ c = i₀ then 1 else 0
   let W₂ : Matrix (Fin 1) (Fin m) ℝ := Matrix.of fun _ c ↦ if c = j₀ then 1 else 0
   let annF : NeuralNetwork.ANN :=
     ⟨n, 1, NeuralNetwork.ANNChain.cons ⟨W₁, 0⟩ (NeuralNetwork.ANNChain.single ⟨W₂, 0⟩)⟩
-  let annZero : NeuralNetwork.ANN := ⟨n, 1, NeuralNetwork.ANNChain.single ⟨0, 0⟩⟩
+  let annZero : NeuralNetwork.ANN :=
+    ⟨n, 1, NeuralNetwork.ANNChain.cons (⟨0, 0⟩ : NeuralNetwork.AffineLayer n m)
+      (NeuralNetwork.ANNChain.single (⟨0, 0⟩ : NeuralNetwork.AffineLayer m 1))⟩
   have hposF : annF.HasPosDims := by
     rw [NeuralNetwork.ANN.hasPosDims_mk, NeuralNetwork.ANNChain.hasPosDims_cons,
       NeuralNetwork.ANNChain.hasPosDims_single]
     exact ⟨hn, hm, Nat.zero_lt_one⟩
   have hposZ : annZero.HasPosDims := by
-    rw [NeuralNetwork.ANN.hasPosDims_mk, NeuralNetwork.ANNChain.hasPosDims_single]
-    exact ⟨hn, Nat.zero_lt_one⟩
+    rw [NeuralNetwork.ANN.hasPosDims_mk, NeuralNetwork.ANNChain.hasPosDims_cons,
+      NeuralNetwork.ANNChain.hasPosDims_single]
+    exact ⟨hn, hm, Nat.zero_lt_one⟩
   let net : ANNSpNN n :=
     ⟨[.pSh annZero rfl rfl, .st annZero rfl rfl, .qSh annF rfl rfl]⟩
-  refine ⟨net, ?_, rfl, net.isSymplecticMap_eval_tanh, ?_⟩
+  refine ⟨net, annZero, annZero, annF, rfl, rfl, rfl, rfl, rfl, rfl,
+    rfl, rfl, rfl, rfl, ?_, net.isSymplecticMap_eval_tanh, ?_⟩
   · intro L hL
     simp only [net, List.mem_cons, List.not_mem_nil, or_false] at hL
     rcases hL with rfl | rfl | rfl

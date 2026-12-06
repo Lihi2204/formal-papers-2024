@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Najiya V K, Chithra A, "$A_\alpha$-energy
+   Adapted (AI-generated Lean 4 formalization) from: Najiya V K, Chithra A V, "$A_\alpha$-energy
    of graphs formed by some unary operations", arXiv:2404.03905,
    https://arxiv.org/abs/2404.03905. Original paper copyright (c) 2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -26,7 +26,7 @@ Borderenergetic comparison theorems, common $2p$-vertex spectral cardinalities, 
 spectra and energies of $K_{p,p}$, $K_{3,3}$, $C_4$, $C_5$, and $C_6$, the $A_\alpha$-equienergetic,
 $A_\alpha$-borderenergetic, and high-$\alpha$ $A_\alpha$-hyperenergetic results on unary graph
 operations, and exact closed-form $A_\alpha$-energies for all compiled benchmark rows in Najiya V K
-and Chithra A (`arXiv:2404.03905v1`) under standard Lean axioms.
+and Chithra A V (`arXiv:2404.03905v1`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -80,8 +80,9 @@ Corresponds to `unary.tex` (`arXiv:2404.03905v1`), Section 1
 In `unary.tex` (Section 4), the first bullet omits the standing
 regularity hypothesis needed for $\alpha \ne 0$ when comparing $D_2(G)$ and $D(G)$, and the sixth
 bullet claims $\mathrm{Spl}(G)$ is hyperenergetic for $\alpha \ge 0.3$ from the Section 3.3
-discriminant typo; we prove both the general regular high-$\alpha$ threshold theorem and the sharp
-interval $\alpha \in [3/5, 1)$ for $\mathrm{Spl}(C_4)$. See `README.md#formalization-notes`.
+discriminant typo; we prove both the general regular high-$\alpha$ threshold theorem and the
+sufficient interval $\alpha \in [3/5, 1)$ for $\mathrm{Spl}(C_4)$.
+See `README.md#formalization-notes`.
 -/
 
 public section

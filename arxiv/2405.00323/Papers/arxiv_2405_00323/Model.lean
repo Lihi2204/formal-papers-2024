@@ -42,14 +42,13 @@ Topp model of glucose ($x$), insulin ($y$), and pancreatic $\beta$-cell mass ($z
 ## Source correspondence
 
 - Source file: `RB-GIB.tex`.
-- Discrete-time evolution operator $W$: equation .
+- Discrete-time evolution operator $W$: Section 1, Eq. (1.2).
 - Invariant box $\Omega$ and constants $A, B, C$: Section 2, immediately preceding Lemma 1.
-- Admissibility conditions and forward invariance of $\Omega$: equation  and
+- Admissibility conditions and forward invariance of $\Omega$: Section 2, Eq. (2.1) and
   Lemma 1.
 - Two-fixed-point parameter conditions and equilibrium coordinates $(x^*, y^*, z^*)$:
-  Proposition  item 2, equation , and equation .
-- Invariant subboxes $\Omega_1$ and $\Omega_2$: Section 4, immediately preceding Proposition
-  .
+  Proposition 1 item 2, Eq. (2.2), and Eq. (2.4).
+- Invariant subboxes $\Omega_1$ and $\Omega_2$: Section 4, immediately preceding Proposition 2.
 - Numerical parameter examples: Figure 1 and Figure 2.
 
 ## Formalization Notes
@@ -57,7 +56,7 @@ Topp model of glucose ($x$), insulin ($y$), and pancreatic $\beta$-cell mass ($z
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_00323
 
@@ -111,7 +110,7 @@ structure ToppParams where
   r₂_pos : 0 < r₂
 
 /-- Upper glucose bound $A = (r_1 + \sqrt{r_1^2 + 4 r_2 (1 - d_0)}) / (2 r_2)$ of $\Omega$. -/
-noncomputable def ToppParams.A (p : ToppParams) : ℝ :=
+@[expose] noncomputable def ToppParams.A (p : ToppParams) : ℝ :=
   (p.r₁ + Real.sqrt (p.r₁ ^ 2 + 4 * p.r₂ * (1 - p.d₀))) / (2 * p.r₂)
 
 /-- Definitional unfolding of `ToppParams.A`. -/
@@ -119,7 +118,7 @@ theorem ToppParams.A_def (p : ToppParams) :
     p.A = (p.r₁ + Real.sqrt (p.r₁ ^ 2 + 4 * p.r₂ * (1 - p.d₀))) / (2 * p.r₂) := rfl
 
 /-- Upper insulin bound $B = (1 - g_1) / c$ of $\Omega$. -/
-noncomputable def ToppParams.B (p : ToppParams) : ℝ :=
+@[expose] noncomputable def ToppParams.B (p : ToppParams) : ℝ :=
   (1 - p.g₁) / p.c
 
 /-- Definitional unfolding of `ToppParams.B`. -/
@@ -127,7 +126,7 @@ theorem ToppParams.B_def (p : ToppParams) :
     p.B = (1 - p.g₁) / p.c := rfl
 
 /-- Upper $\beta$-cell mass bound $C = (1 - g_1) k / (s_1 c)$ of $\Omega$. -/
-noncomputable def ToppParams.C (p : ToppParams) : ℝ :=
+@[expose] noncomputable def ToppParams.C (p : ToppParams) : ℝ :=
   (1 - p.g₁) * p.k / (p.s₁ * p.c)
 
 /-- Definitional unfolding of `ToppParams.C`. -/
@@ -135,7 +134,7 @@ theorem ToppParams.C_def (p : ToppParams) :
     p.C = (1 - p.g₁) * p.k / (p.s₁ * p.c) := rfl
 
 /-- Equilibrium glucose level $x^* = r_1 / (2 r_2)$ of the interior fixed point. -/
-noncomputable def ToppParams.xStar (p : ToppParams) : ℝ :=
+@[expose] noncomputable def ToppParams.xStar (p : ToppParams) : ℝ :=
   p.r₁ / (2 * p.r₂)
 
 /-- Definitional unfolding of `ToppParams.xStar`. -/
@@ -143,7 +142,7 @@ theorem ToppParams.xStar_def (p : ToppParams) :
     p.xStar = p.r₁ / (2 * p.r₂) := rfl
 
 /-- Equilibrium insulin level $y^* = (g_0 - g_1 x^*) / (c x^*)$ of the interior fixed point. -/
-noncomputable def ToppParams.yStar (p : ToppParams) : ℝ :=
+@[expose] noncomputable def ToppParams.yStar (p : ToppParams) : ℝ :=
   (p.g₀ - p.g₁ * p.xStar) / (p.c * p.xStar)
 
 /-- Definitional unfolding of `ToppParams.yStar`. -/
@@ -152,7 +151,7 @@ theorem ToppParams.yStar_def (p : ToppParams) :
 
 /-- Equilibrium $\beta$-cell mass $z^* = k y^* (s_2 + (x^*)^2) / (s_1 (x^*)^2)$ of the interior
 fixed point. -/
-noncomputable def ToppParams.zStar (p : ToppParams) : ℝ :=
+@[expose] noncomputable def ToppParams.zStar (p : ToppParams) : ℝ :=
   p.k * p.yStar * (p.s₂ + p.xStar ^ 2) / (p.s₁ * p.xStar ^ 2)
 
 /-- Definitional unfolding of `ToppParams.zStar`. -/
@@ -164,20 +163,20 @@ theorem ToppParams.zStar_def (p : ToppParams) :
 /-- Parameter admissibility condition ensuring that the compact box $\Omega$ is forward invariant
 under the discrete-time Topp operator $W$: $g_1 < 1$, $k \le 1$, $d_0 \le 1$, $g_0 / g_1 \le A$,
 and $r_1^2 \le 4 r_2 d_0$. -/
-def IsAdmissibleParams (p : ToppParams) : Prop :=
+@[expose] def IsAdmissibleParams (p : ToppParams) : Prop :=
   p.g₁ < 1 ∧ p.k ≤ 1 ∧ p.d₀ ≤ 1 ∧ p.g₀ / p.g₁ ≤ p.A ∧ p.r₁ ^ 2 ≤ 4 * p.r₂ * p.d₀
 
 /-- Characterization of `IsAdmissibleParams`. -/
 theorem isAdmissibleParams_iff (p : ToppParams) :
     IsAdmissibleParams p ↔
-      p.g₁ < 1 ∧ p.k ≤ 1 ∧ p.d₀ ≤ 1 ∧ p.g₀ / p.g₁ ≤ p.A ∧ p.r₁ ^ 2 ≤ 4 * p.r₂ * p.d₀ :=
-  Iff.rfl
+      p.g₁ < 1 ∧ p.k ≤ 1 ∧ p.d₀ ≤ 1 ∧ p.g₀ / p.g₁ ≤ p.A ∧
+        p.r₁ ^ 2 ≤ 4 * p.r₂ * p.d₀ := by rfl
 
 /-- Parameter regime in which the discrete-time Topp operator admits a second fixed point
 $(x^*, y^*, z^*) \in \Omega$ alongside $(g_0 / g_1, 0, 0)$: $r_1^2 = 4 r_2 d_0$,
 $g_1 r_1 / (2 r_2) < g_0 < r_1 / (2 r_2)$, and
 $s_2 r_2 (2 r_2 g_0 - g_1 r_1) \le d_0 (r_1 - 2 r_2 g_0)$. -/
-def HasTwoFixedPointsParams (p : ToppParams) : Prop :=
+@[expose] def HasTwoFixedPointsParams (p : ToppParams) : Prop :=
   p.r₁ ^ 2 = 4 * p.r₂ * p.d₀ ∧
     p.g₁ * p.r₁ / (2 * p.r₂) < p.g₀ ∧
     p.g₀ < p.r₁ / (2 * p.r₂) ∧
@@ -189,8 +188,8 @@ theorem hasTwoFixedPointsParams_iff (p : ToppParams) :
       p.r₁ ^ 2 = 4 * p.r₂ * p.d₀ ∧
         p.g₁ * p.r₁ / (2 * p.r₂) < p.g₀ ∧
         p.g₀ < p.r₁ / (2 * p.r₂) ∧
-        p.s₂ * p.r₂ * (2 * p.r₂ * p.g₀ - p.g₁ * p.r₁) ≤ p.d₀ * (p.r₁ - 2 * p.r₂ * p.g₀) :=
-  Iff.rfl
+        p.s₂ * p.r₂ * (2 * p.r₂ * p.g₀ - p.g₁ * p.r₁) ≤
+          p.d₀ * (p.r₁ - 2 * p.r₂ * p.g₀) := by rfl
 
 /-- Equivalent division form of `HasTwoFixedPointsParams` expressing the upper bound on $s_2$
 explicitly. -/
@@ -219,7 +218,7 @@ theorem hasTwoFixedPointsParams_iff_div (p : ToppParams) :
 
 /-- Construct a three-dimensional state vector $(x, y, z) \in \mathbb{R}^3$ as a function on
 `Fin 3`. -/
-def state (x y z : ℝ) : Fin 3 → ℝ :=
+@[expose] def state (x y z : ℝ) : Fin 3 → ℝ :=
   ![x, y, z]
 
 /-- First coordinate (glucose $x$) of `state x y z`. -/
@@ -243,7 +242,7 @@ theorem eq_state (u : Fin 3 → ℝ) : u = state (u 0) (u 1) (u 2) :=
 
 /-- Nonnegative octant $\mathbb{R}_+^3 = \{(x, y, z) \in \mathbb{R}^3 : x \ge 0, y \ge 0,
 z \ge 0\}$. -/
-def nonnegOctant : Set (Fin 3 → ℝ) :=
+@[expose] def nonnegOctant : Set (Fin 3 → ℝ) :=
   {u | 0 ≤ u 0 ∧ 0 ≤ u 1 ∧ 0 ≤ u 2}
 
 /-- Membership characterization for `nonnegOctant`. -/
@@ -253,31 +252,29 @@ def nonnegOctant : Set (Fin 3 → ℝ) :=
 
 /-- Compact invariant box $\Omega = \{(x, y, z) \in \mathbb{R}_+^3 : g_0 \le x \le A,
 0 \le y \le B, 0 \le z \le C\}$. -/
-def invariantBox (p : ToppParams) : Set (Fin 3 → ℝ) :=
+@[expose] def invariantBox (p : ToppParams) : Set (Fin 3 → ℝ) :=
   {u | p.g₀ ≤ u 0 ∧ u 0 ≤ p.A ∧ 0 ≤ u 1 ∧ u 1 ≤ p.B ∧ 0 ≤ u 2 ∧ u 2 ≤ p.C}
 
 /-- Membership characterization for `invariantBox`. -/
 @[simp] theorem mem_invariantBox_iff (p : ToppParams) (u : Fin 3 → ℝ) :
-    u ∈ invariantBox p ↔ p.g₀ ≤ u 0 ∧ u 0 ≤ p.A ∧ 0 ≤ u 1 ∧ u 1 ≤ p.B ∧ 0 ≤ u 2 ∧ u 2 ≤ p.C :=
-  Iff.rfl
+    u ∈ invariantBox p ↔
+      p.g₀ ≤ u 0 ∧ u 0 ≤ p.A ∧ 0 ≤ u 1 ∧ u 1 ≤ p.B ∧ 0 ≤ u 2 ∧ u 2 ≤ p.C := by rfl
 
 /-- Invariant subbox $\Omega_1 = \{(x, y, z) \in \Omega : x \le g_0 / g_1\}$. -/
-def invariantSubbox₁ (p : ToppParams) : Set (Fin 3 → ℝ) :=
+@[expose] def invariantSubbox₁ (p : ToppParams) : Set (Fin 3 → ℝ) :=
   {u ∈ invariantBox p | u 0 ≤ p.g₀ / p.g₁}
 
 /-- Membership characterization for `invariantSubbox₁`. -/
 @[simp] theorem mem_invariantSubbox₁_iff (p : ToppParams) (u : Fin 3 → ℝ) :
-    u ∈ invariantSubbox₁ p ↔ u ∈ invariantBox p ∧ u 0 ≤ p.g₀ / p.g₁ :=
-  Iff.rfl
+    u ∈ invariantSubbox₁ p ↔ u ∈ invariantBox p ∧ u 0 ≤ p.g₀ / p.g₁ := by rfl
 
 /-- Invariant subbox $\Omega_2 = \{(x, y, z) \in \Omega_1 : z < z^*\}$. -/
-def invariantSubbox₂ (p : ToppParams) : Set (Fin 3 → ℝ) :=
+@[expose] def invariantSubbox₂ (p : ToppParams) : Set (Fin 3 → ℝ) :=
   {u ∈ invariantSubbox₁ p | u 2 < p.zStar}
 
 /-- Membership characterization for `invariantSubbox₂`. -/
 @[simp] theorem mem_invariantSubbox₂_iff (p : ToppParams) (u : Fin 3 → ℝ) :
-    u ∈ invariantSubbox₂ p ↔ u ∈ invariantSubbox₁ p ∧ u 2 < p.zStar :=
-  Iff.rfl
+    u ∈ invariantSubbox₂ p ↔ u ∈ invariantSubbox₁ p ∧ u 2 < p.zStar := by rfl
 
 /-! ### Discrete-time evolution operator -/
 
@@ -286,7 +283,7 @@ three-dimensional Topp model:
 - $x' = g_0 - g_1 x - c x y + x$,
 - $y' = \frac{s_1 x^2}{s_2 + x^2} z - k y + y$,
 - $z' = (-d_0 + r_1 x - r_2 x^2) z + z$. -/
-noncomputable def toppOp (p : ToppParams) (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose] noncomputable def toppOp (p : ToppParams) (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
   state
     (p.g₀ - p.g₁ * u 0 - p.c * u 0 * u 1 + u 0)
     (p.s₁ * (u 0) ^ 2 / (p.s₂ + (u 0) ^ 2) * u 2 - p.k * u 1 + u 1)
@@ -443,13 +440,15 @@ theorem invariantBox_nonempty (p : ToppParams) (hp : IsAdmissibleParams p) :
 
 /-- Inclusion $\Omega_1 \subseteq \Omega$. -/
 theorem invariantSubbox₁_subset_invariantBox (p : ToppParams) :
-    invariantSubbox₁ p ⊆ invariantBox p :=
-  fun _ hu => hu.1
+    invariantSubbox₁ p ⊆ invariantBox p := by
+  intro u hu
+  exact ((mem_invariantSubbox₁_iff p u).mp hu).1
 
 /-- Inclusion $\Omega_2 \subseteq \Omega_1$. -/
 theorem invariantSubbox₂_subset_invariantSubbox₁ (p : ToppParams) :
-    invariantSubbox₂ p ⊆ invariantSubbox₁ p :=
-  fun _ hu => hu.1
+    invariantSubbox₂ p ⊆ invariantSubbox₁ p := by
+  intro u hu
+  exact ((mem_invariantSubbox₂_iff p u).mp hu).1
 
 /-- Forward invariance of the compact box $\Omega$ under the discrete-time Topp operator $W$
 whenever the parameters satisfy `IsAdmissibleParams p`. -/
@@ -519,7 +518,7 @@ theorem toppOp_image_subset_invariantBox (p : ToppParams) (hp : IsAdmissiblePara
 /-- Parameter configuration for the unique-fixed-point regime ($r_1^2 < 4 r_2 d_0$):
 $g_0 = 0.1$, $g_1 = 0.15$, $c = 0.6$, $s_1 = 1$, $s_2 = 0.2$, $k = 0.1$, $d_0 = 0.4$,
 $r_1 = r_2 = 1$. -/
-noncomputable def fig1Params : ToppParams where
+@[expose] noncomputable def fig1Params : ToppParams where
   g₀ := 1 / 10
   g₁ := 3 / 20
   c := 3 / 5
@@ -560,7 +559,7 @@ theorem fig1Params_disc_lt :
 /-- Parameter configuration for the two-fixed-point regime ($r_1^2 = 4 r_2 d_0$):
 $g_0 = 0.1$, $g_1 = 0.15$, $c = 0.6$, $s_1 = 1$, $s_2 = 0.2$, $k = 0.1$, $d_0 = 0.25$,
 $r_1 = r_2 = 1$. -/
-noncomputable def fig2Params : ToppParams where
+@[expose] noncomputable def fig2Params : ToppParams where
   g₀ := 1 / 10
   g₁ := 3 / 20
   c := 3 / 5

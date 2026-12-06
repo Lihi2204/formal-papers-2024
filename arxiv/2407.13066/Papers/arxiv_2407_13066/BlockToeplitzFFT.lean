@@ -77,34 +77,34 @@ All declarations live in `namespace Papers.arxiv_2407_13066`:
 ## Source correspondence
 
 - `background.tex` (Section 2.4):
-  - `\label{eq:ToeplitzMatrix}`, `\label{eq:CirculantMatrix}`: `Matrix.toeplitz`,
+  - Eq. (4) (`eq:ToeplitzMatrix`), Eq. (7) (`eq:CirculantMatrix`): `Matrix.toeplitz`,
     `Matrix.circulantEmbed`, `Matrix.IsToeplitz.mulVec_eq_headFin_unitaryDFT1D`
     (from `PaperLib.Analysis.Fourier.CirculantToeplitz`).
-  - `\label{eq:FFTMatrixVectorProduct}`: corrected in `p2oFFTForwardVec_eq_mulVec`; source
-    scaling erratum witnessed for all `n ≥ 1` by `toeplitz_inv_sqrt_unitaryDFT1D_ne_mulVec` and
-    `toeplitz_inv_sqrt_posDFTMatrix_ne_mulVec`.
+  - Eq. (8) (`eq:FFTMatrixVectorProduct`): corrected in `p2oFFTForwardVec_eq_mulVec`; source
+    scaling discrepancy witnessed for all `n ≥ 1` by `toeplitz_inv_sqrt_unitaryDFT1D_ne_mulVec`
+    and `toeplitz_inv_sqrt_posDFTMatrix_ne_mulVec`.
 - `methods.tex` (Sections 3.1, 3.3–3.5):
-  - `\label{eq:BlockToeplitzMatrix}`: `Matrix.blockLowerToeplitz`,
+  - Eq. (9) (`eq:BlockToeplitzMatrix`): `Matrix.blockLowerToeplitz`,
     `Matrix.isBlockToeplitz_blockLowerToeplitz`, `Matrix.isBlockLowerTriangular_blockLowerToeplitz`,
     `isLowerBlockTriangularBy_blockLowerToeplitz`,
     `isUpperBlockTriangularBy_blockLowerToeplitz_transpose`,
     `isUpperBlockTriangularBy_blockLowerToeplitz_conjTranspose`.
-  - `\label{sec:IndexTransformation}`: `sotiKernelBlock`, `isToeplitz_sotiKernelBlock`,
+  - Section 3.1 (`sec:IndexTransformation`): `sotiKernelBlock`, `isToeplitz_sotiKernelBlock`,
     `prodSwap_blockLowerToeplitz_block`, `prodSwap_blockLowerToeplitz_mulVec`.
-  - `\label{alg:setup}`: `p2oBlockSpectrum`, `p2oBlockSpectrum_eq_zeroPadFin`,
+  - Algorithm 1 (`alg:setup`): `p2oBlockSpectrum`, `p2oBlockSpectrum_eq_zeroPadFin`,
     `p2oBlockSpectrumReal`, `p2oBlockSpectrum_eq_blockFourierBlocks`,
     `p2oBlockSpectrum_eq_blockCirculantFreq`.
-  - `\label{alg:matvec}`, `\label{sec:LocalMatvec}`: `p2oFFTForwardVec`,
+  - Algorithm 2 (`alg:matvec`), Section 3.3 (`sec:LocalMatvec`): `p2oFFTForwardVec`,
     `p2oFFTForwardVec_eq_mulVec`, `p2oFFTForwardVec_soti_eq_mulVec`,
     `ofReal_blockLowerToeplitz_mulVec_eq_p2oFFTForwardVec`,
     `p2oFFTForwardVec_eq_blockToeplitzDFT`.
-  - `\label{alg:matvec2}`, `\label{sec:MatvecWithBlockToeplitzConjugateTranspose}`:
+  - Algorithm 3 (`alg:matvec2`), Section 3.4 (`sec:MatvecWithBlockToeplitzConjugateTranspose`):
     `p2oFFTAdjointVec`, `p2oFFTAdjointVec_eq_conjTranspose_mulVec`,
     `p2oFFTAdjointVec_soti_eq_conjTranspose_mulVec`,
     `ofReal_transpose_blockLowerToeplitz_mulVec_eq_p2oFFTAdjointVec`,
     `p2oFFTAdjointVec_eq_blockToeplitzDFT`.
-  - `\label{eq:AdjointFFTMatvec}`: corrected in `p2oFFTAdjointVec_eq_conjTranspose_mulVec`;
-    source scaling erratum witnessed for all `n ≥ 1` by
+  - Eq. (25) (`eq:AdjointFFTMatvec`): corrected in `p2oFFTAdjointVec_eq_conjTranspose_mulVec`;
+    source scaling discrepancy witnessed for all `n ≥ 1` by
     `toeplitz_conjTranspose_inv_sqrt_unitaryDFT1D_ne_mulVec`.
 - `appendix.tex`:
   - EWP + local reduction equivalence: `p2oEWPBlockVec`, `p2oEWPReduceForward`,
@@ -132,7 +132,7 @@ See `README.md#formalization-notes`:
    `Matrix.IsToeplitz.conjTranspose_mulVec_eq_headFin_unitaryDFT1D`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_13066
 
@@ -169,6 +169,7 @@ theorem isUpperBlockTriangularBy_blockLowerToeplitz_conjTranspose {N_t : ℕ} {�
 /-- The `(a, b)` scalar `N_t × N_t` lower-triangular Toeplitz block obtained by transposing
 `Matrix.blockLowerToeplitz K` into SOTI ordering, defined via `Matrix.toeplitz` with a guarded
 nonnegative integer index `.toNat`. -/
+@[expose]
 def sotiKernelBlock {N_t : ℕ} {α β R : Type*} [Zero R] (K : Fin N_t → Matrix α β R)
     (a : α) (b : β) : Matrix (Fin N_t) (Fin N_t) R :=
   toeplitz N_t fun t ↦
@@ -284,6 +285,7 @@ private lemma headFin_conjTranspose_unitaryDFT1D_mulVec_sum {ι : Type*} [Fintyp
 /-- Setup-phase frequency-`k` block spectrum `F̂_k : Matrix α β ℂ`, computed as the padded
 `2 N_t` unitary DFT of each SOTI Toeplitz block `sotiKernelBlock K a b` scaled by `√(2 N_t)`
 and indexed in TOSI frequency-first order `(k ↦ a, b)`. -/
+@[expose]
 noncomputable def p2oBlockSpectrum {N_t : ℕ} {α β : Type*} (K : Fin N_t → Matrix α β ℂ)
     (k : Fin (2 * N_t)) : Matrix α β ℂ :=
   Matrix.of fun a b ↦
@@ -315,6 +317,7 @@ theorem p2oBlockSpectrum_eq_zeroPadFin {N_t : ℕ} {α β : Type*} (K : Fin N_t 
 
 /-- Complexified frequency-`k` block spectrum of a real kernel family
 `K : Fin N_t → Matrix α β ℝ`. -/
+@[expose]
 noncomputable def p2oBlockSpectrumReal {N_t : ℕ} {α β : Type*} (K : Fin N_t → Matrix α β ℝ)
     (k : Fin (2 * N_t)) : Matrix α β ℂ :=
   p2oBlockSpectrum (fun t ↦ (K t).map Complex.ofReal) k
@@ -390,6 +393,7 @@ operators: (1) SOTI batched padded `2 N_t` unitary DFT of `m`, (2) `Prod.swap` r
 TOSI frequency-first coordinates `(k, b)`, (3) batched frequency-block product
 `Matrix.blockDiagRect P *ᵥ ...`, (4) `Prod.swap` back to SOTI with batched `2 N_t` unitary IFFT,
 and (5) prefix truncation via `headFin N_t` back to TOSI `(i, a)`. -/
+@[expose]
 noncomputable def p2oFFTForwardVec {α β : Type*} [Fintype β] (N_t : ℕ)
     (P : Fin (2 * N_t) → Matrix α β ℂ) (m : Fin N_t × β → ℂ) : Fin N_t × α → ℂ :=
   let mHatSOTI : β × Fin (2 * N_t) → ℂ := fun q ↦
@@ -424,6 +428,7 @@ theorem p2oFFTForwardVec_apply {α β : Type*} [Fintype β] (N_t : ℕ)
 /-- Adjoint 5-step FFT matrix-vector multiplication pipeline reusing the precomputed forward
 block spectrum `P`, replacing `Matrix.blockDiagRect P` with `(Matrix.blockDiagRect P)ᴴ` in the
 frequency-domain block-diagonal product step. -/
+@[expose]
 noncomputable def p2oFFTAdjointVec {α β : Type*} [Fintype α] (N_t : ℕ)
     (P : Fin (2 * N_t) → Matrix α β ℂ) (d : Fin N_t × α → ℂ) : Fin N_t × β → ℂ :=
   let dHatSOTI : α × Fin (2 * N_t) → ℂ := fun p ↦
@@ -592,6 +597,7 @@ section AppendixEWP
 
 /-- Frequency-wise elementwise product (EWP) for SOTI block `(a, b)` at frequency `k`:
 `P k a b * mHat (b, k)`. -/
+@[expose]
 def p2oEWPBlockVec {κ α β R : Type*} [Mul R] (P : κ → Matrix α β R) (mHat : β × κ → R)
     (a : α) (b : β) (k : κ) : R :=
   P k a b * mHat (b, k)
@@ -616,6 +622,7 @@ theorem p2oEWPBlockVec_eq_diagonal_mulVec {κ α β R : Type*} [DecidableEq κ] 
 
 /-- Alternate forward local frequency-domain matvec in SOTI ordering: compute elementwise
 products per `(a, b)` block and reduce by summing over `b : β`. -/
+@[expose]
 def p2oEWPReduceForward {κ α β R : Type*} [Fintype β] [AddCommMonoid R] [Mul R]
     (P : κ → Matrix α β R) (mHat : β × κ → R) : α × κ → R :=
   fun q ↦ ∑ b : β, p2oEWPBlockVec P mHat q.1 b q.2
@@ -632,6 +639,7 @@ theorem p2oEWPReduceForward_apply {κ α β R : Type*} [Fintype β] [AddCommMono
 
 /-- Alternate adjoint local frequency-domain matvec in SOTI ordering: conjugate entries of `P`
 before computing elementwise products and reduce by summing over `a : α`. -/
+@[expose]
 def p2oEWPReduceAdjoint {κ α β R : Type*} [Fintype α] [AddCommMonoid R] [Mul R] [Star R]
     (P : κ → Matrix α β R) (dHat : α × κ → R) : β × κ → R :=
   fun q ↦ ∑ a : α, star (P q.2 a q.1) * dHat (a, q.2)

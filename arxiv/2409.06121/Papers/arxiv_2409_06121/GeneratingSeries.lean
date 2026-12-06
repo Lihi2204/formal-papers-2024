@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma, "On new minimal excludants of overpartitions
-related to some $q$-series of Ramanujan", arXiv:2409.06121, https://arxiv.org/abs/2409.06121.
+related to some $q$-series of Ramanujan", arXiv:2409.06121v2, https://arxiv.org/abs/2409.06121.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -19,7 +19,7 @@ public import Papers.arxiv_2409_06121.MexFibers
 Ordinary generating series in `R⟦X⟧` (under `PowerSeries.WithPiTopology`) for the restricted
 overpartition minimal-excludant classes, arithmetic mex sums, and prefix-restricted overpartition
 counts of Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma (*"On new minimal excludants of
-overpartitions related to some $q$-series of Ramanujan"*, `arXiv:2409.06121`):
+overpartitions related to some $q$-series of Ramanujan"*, `arXiv:2409.06121v2`):
 
 1. Generating series `restrictedOmexSeries`, `restrictedOmoexSeries`, `restrictedTildeOmexSeries`,
    `restrictedTildeOmoexSeries`, `sigmaOmexSeries`, `sigmaOmoexSeries`,
@@ -64,7 +64,7 @@ overpartitions related to some $q$-series of Ramanujan"*, `arXiv:2409.06121`):
   `sigmaRestrictedHalfOmoexSeries`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_06121
 
@@ -114,7 +114,7 @@ section GeneratingSeries
 
 /-- Ordinary generating series `\overline{M}(q) = \sum_{n \ge 0} \overline{m}(n) X^n` of
 restricted overpartitions for `omex`. -/
-noncomputable def restrictedOmexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
+@[expose] noncomputable def restrictedOmexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (restrictedOmexCount n : R)
 
 lemma restrictedOmexSeries_def (R : Type*) [Semiring R] :
@@ -132,7 +132,7 @@ lemma map_restrictedOmexSeries {R S : Type*} [Semiring R] [Semiring S] (f : R �
 
 /-- Ordinary generating series `\overline{M}_o(q) = \sum_{n \ge 0} \overline{m}_o(n) X^n` of
 restricted odd overpartitions for `omoex`. -/
-noncomputable def restrictedOmoexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
+@[expose] noncomputable def restrictedOmoexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (restrictedOmoexCount n : R)
 
 lemma restrictedOmoexSeries_def (R : Type*) [Semiring R] :
@@ -150,7 +150,7 @@ lemma map_restrictedOmoexSeries {R S : Type*} [Semiring R] [Semiring S] (f : R �
 
 /-- Ordinary generating series `\widetilde{M}(q) = \sum_{n \ge 0} \widetilde{m}(n) X^n` of
 restricted overpartitions for `tildeOmex`. -/
-noncomputable def restrictedTildeOmexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
+@[expose] noncomputable def restrictedTildeOmexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (restrictedTildeOmexCount n : R)
 
 lemma restrictedTildeOmexSeries_def (R : Type*) [Semiring R] :
@@ -173,7 +173,7 @@ lemma map_restrictedTildeOmexSeries {R S : Type*} [Semiring R] [Semiring S] (f :
 
 /-- Ordinary generating series `\widetilde{M}_o(q) = \sum_{n \ge 0} \widetilde{m}_o(n) X^n` of
 restricted odd overpartitions for `tildeOmoex`. -/
-noncomputable def restrictedTildeOmoexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
+@[expose] noncomputable def restrictedTildeOmoexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (restrictedTildeOmoexCount n : R)
 
 lemma restrictedTildeOmoexSeries_def (R : Type*) [Semiring R] :
@@ -196,7 +196,7 @@ lemma map_restrictedTildeOmoexSeries {R S : Type*} [Semiring R] [Semiring S] (f 
 
 /-- Ordinary generating series `\sum_{n \ge 0} \sigma\mathrm{omex}(n) X^n` of the unrestricted
 Section 1.2 arithmetic mex sum. -/
-noncomputable def sigmaOmexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
+@[expose] noncomputable def sigmaOmexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (sigmaOmex n : R)
 
 lemma sigmaOmexSeries_def (R : Type*) [Semiring R] :
@@ -214,7 +214,7 @@ lemma constantCoeff_sigmaOmexSeries (R : Type*) [Semiring R] :
 
 /-- Ordinary generating series `\sum_{n \ge 0} \sigma\mathrm{omoex}(n) X^n` of the unrestricted
 Section 1.2 arithmetic odd mex sum. -/
-noncomputable def sigmaOmoexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
+@[expose] noncomputable def sigmaOmoexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (sigmaOmoex n : R)
 
 lemma sigmaOmoexSeries_def (R : Type*) [Semiring R] :
@@ -232,7 +232,7 @@ lemma constantCoeff_sigmaOmoexSeries (R : Type*) [Semiring R] :
 
 /-- Ordinary generating series `\sigma\overline{M}(q) = \sum_{n \ge 0} \mathrm{sigmaRestrictedOmex}
 (n) X^n` analyzed in Section 3.4. -/
-noncomputable def sigmaRestrictedOmexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
+@[expose] noncomputable def sigmaRestrictedOmexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (sigmaRestrictedOmex n : R)
 
 lemma sigmaRestrictedOmexSeries_def (R : Type*) [Semiring R] :
@@ -249,7 +249,7 @@ lemma map_sigmaRestrictedOmexSeries {R S : Type*} [Semiring R] [Semiring S] (f :
   PowerSeries.ext fun _ ↦ by simp
 
 /-- Ordinary generating series `\sum_{n \ge 0} \mathrm{sigmaRestrictedOmoex}(n) X^n`. -/
-noncomputable def sigmaRestrictedOmoexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
+@[expose] noncomputable def sigmaRestrictedOmoexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (sigmaRestrictedOmoex n : R)
 
 lemma sigmaRestrictedOmoexSeries_def (R : Type*) [Semiring R] :
@@ -262,7 +262,7 @@ lemma coeff_sigmaRestrictedOmoexSeries (R : Type*) [Semiring R] (n : ℕ) :
 
 /-- Ordinary generating series `\sigma\overline{M}_o(q) = \sum_{n \ge 0}
 \mathrm{sigmaRestrictedHalfOmoex}(n) X^n` analyzed in Section 3.5. -/
-noncomputable def sigmaRestrictedHalfOmoexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
+@[expose] noncomputable def sigmaRestrictedHalfOmoexSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (sigmaRestrictedHalfOmoex n : R)
 
 lemma sigmaRestrictedHalfOmoexSeries_def (R : Type*) [Semiring R] :
@@ -290,7 +290,7 @@ theorem two_mul_sigmaRestrictedHalfOmoexSeries (R : Type*) [Semiring R] :
 
 /-- Ordinary generating series `P_k(q) = \sum_{n \ge 0} \mathrm{noOverlinePrefixCount}\ k\ n\ X^n`.
 -/
-noncomputable def noOverlinePrefixSeries (R : Type*) [Semiring R] (k : ℕ) : R⟦X⟧ :=
+@[expose] noncomputable def noOverlinePrefixSeries (R : Type*) [Semiring R] (k : ℕ) : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (noOverlinePrefixCount k n : R)
 
 lemma noOverlinePrefixSeries_def (R : Type*) [Semiring R] (k : ℕ) :
@@ -308,7 +308,7 @@ lemma noOverlinePrefixSeries_zero (R : Type*) [Semiring R] :
 
 /-- Ordinary generating series `Q_k(q) = \sum_{n \ge 0} \mathrm{noOddOverlinePrefixCount}\ k\ n\
 X^n`. -/
-noncomputable def noOddOverlinePrefixSeries (R : Type*) [Semiring R] (k : ℕ) : R⟦X⟧ :=
+@[expose] noncomputable def noOddOverlinePrefixSeries (R : Type*) [Semiring R] (k : ℕ) : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (noOddOverlinePrefixCount k n : R)
 
 lemma noOddOverlinePrefixSeries_def (R : Type*) [Semiring R] (k : ℕ) :

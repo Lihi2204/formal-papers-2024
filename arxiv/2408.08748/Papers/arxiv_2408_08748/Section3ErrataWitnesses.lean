@@ -30,7 +30,7 @@ discrepancies in Section 3 of `main.tex` (documented in `Papers/arxiv_2408_08748
 4. Flipped `≤` sign in the printed BLN boundary condition on line 830.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

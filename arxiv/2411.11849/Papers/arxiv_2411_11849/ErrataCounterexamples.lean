@@ -30,14 +30,14 @@ documented in `README.md#formalization-notes` for the compiled source
    - the 4-factor series (`Lemma 5`, `Theorem 15`, `Theorem 17`) diverge at
      $z = -7/2 \in \mathbb{C} \setminus \mathbb{Z}^-$ (their exact open domain of convergence is
      $\mathrm{Re}(z) > -3$ with $z \notin \{-1, -2\}$).
-2. **Missing factor $1/\pi$ in Lemma 2 (`\label{lem.bin}`, line 216)**: At $u = 0, v = 1$,
+2. **Missing factor $1/\pi$ in Lemma 2 (`Eq. (12)`, line 216)**: At $u = 0, v = 1$,
    $\binom{0}{1/2 - 1} = \binom{0}{-1/2} = \frac{2}{\pi} \ne 2$.
 3. **Exponent typo in Theorem 5 (`line 306`)**: For the positive-term series
    $\sum_{n=1}^\infty \frac{1}{n^2}\frac{2^{2n}}{\binom{2n}{n}}(O_n^2 + O_n^{(2)})$, the $n = 1$
    term alone is $4 > \frac{\pi^2}{4}$, and the true sum is $\frac{\pi^4}{4} \ne \frac{\pi^2}{4}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_11849
 
@@ -351,7 +351,7 @@ private lemma gammaChoose_natCast_sub_five_halves (n : ℕ) :
   simp only [one_div, inv_inv, inv_div] at hinv_both
   exact hinv_both
 
-/-- **Counterexample to Lemma 4 (`\label{eq.lmcv0zf}`, line 465)**:
+/-- **Counterexample to Lemma 4 (`Eq. (47)`, line 465)**:
 at $z = -5/2 \in \mathbb{C} \setminus \mathbb{Z}^-$, the three-factor series
 $\sum_{n=1}^\infty \frac{1}{n(n+1)(n+2)\binom{n + z}{n}}$ diverges because the $n$-th term has
 modulus $\ge \frac{1}{36n}$ for all $n \ge 2$. -/
@@ -485,7 +485,7 @@ private lemma gammaChoose_natCast_sub_seven_halves (n : ℕ) :
   simp only [one_div, inv_inv, inv_div] at hinv_both
   rw [hinv_both]; ring
 
-/-- **Counterexample to Lemma 5 (`\label{eq.vadi1jm}`, line 581)**:
+/-- **Counterexample to Lemma 5 (`Eq. (64)`, line 581)**:
 at $z = -7/2 \in \mathbb{C} \setminus \mathbb{Z}^-$, the four-factor series
 $\sum_{n=1}^\infty \frac{1}{n(n+1)(n+2)(n+3)\binom{n + z}{n}}$ diverges because the $n$-th term has
 modulus $\ge \frac{1}{1080n}$ for all $n \ge 3$. -/
@@ -563,9 +563,9 @@ theorem not_summable_fourFactor_neg_seven_halves :
   rw [one_div_mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith
 
-/-! ### 2. Missing Factor $1/\pi$ in Lemma 2 (`\label{lem.bin}`, line 216) -/
+/-! ### 2. Missing Factor $1/\pi$ in Lemma 2 (`Eq. (12)`, line 216) -/
 
-/-- **Counterexample to Lemma 2, third identity (`\label{lem.bin}`, line 216)**:
+/-- **Counterexample to Lemma 2, third identity (`Eq. (12)`, line 216)**:
 at $u = 0, v = 1$, the true value is $\binom{0}{1/2 - 1} = \binom{0}{-1/2} = \frac{2}{\pi}$,
 whereas the paper's formula omits $1/\pi$ and evaluates to $2$. -/
 theorem gammaChoose_zero_half_sub_one_ne_two :

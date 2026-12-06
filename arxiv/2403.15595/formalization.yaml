@@ -45,10 +45,10 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
-    - "TopologicalSpace.exists_circleOfPseudoArcs"
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - TopologicalSpace.exists_circleOfPseudoArcs
   sorry_count: 0
   sorry_in_definitions: 0
 

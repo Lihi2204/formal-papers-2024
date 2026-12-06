@@ -71,11 +71,11 @@ Gawron–Ulas (`arXiv:2401.17386`):
 ## Source correspondence
 
 Source file: `main.tex` (`arXiv:2401.17386`),
-Sections `\label{sec3}` (lines 303–419) and `\label{sec4}` (lines 482–516):
+Section 3 (lines 303–419) and Section 4 (lines 482–516):
 
-- `\label{oddset}` (lines 303–312): `Combinatorics.altMomentSum_zero_of_forall_odd`,
+- Corollary 3.1 (lines 303–312): `Combinatorics.altMomentSum_zero_of_forall_odd`,
   `Combinatorics.nonneg_altSign_of_forall_odd`.
-- `\label{12m}` (lines 322–361): `Combinatorics.one_sub_X_mul_charSeries_Icc_one`,
+- Proposition 3.3 (lines 322–361): `Combinatorics.one_sub_X_mul_charSeries_Icc_one`,
   `Combinatorics.altSign_Icc_one_of_odd`, `Combinatorics.periodic_altSign_Icc_one_of_odd`,
   `Combinatorics.sign_altSign_Icc_one_of_odd`,
   `Combinatorics.periodic_sign_altSign_Icc_one_of_odd`,
@@ -90,9 +90,9 @@ Sections `\label{sec3}` (lines 303–419) and `\label{sec4}` (lines 482–516):
   `Combinatorics.altMomentSum_zero_Ici_one_of_two_le`,
   `Combinatorics.altMomentSum_Ici_one_eq_zero_of_add_one_lt`,
   `Combinatorics.altMomentSum_Ici_one_eq_zero_of_add_two_lt`.
-- `\label{oddeven1}` (lines 389–404): `Combinatorics.altSign_sdiff_even_eq_compCount`,
+- Theorem 3.7 (lines 389–404): `Combinatorics.altSign_sdiff_even_eq_compCount`,
   `Combinatorics.nonneg_altSign_sdiff_even`.
-- `\label{oddfinite}` (lines 408–419): `Combinatorics.nonemptySubsetSums`,
+- Theorem 3.8 (lines 408–419): `Combinatorics.nonemptySubsetSums`,
   `Combinatorics.altSign_nonemptySubsetSums_eq_partCount`,
   `Combinatorics.exists_finite_even_nonneg_altSign_of_odd`,
   `Combinatorics.exists_finite_even_nonneg_altSign_of_odd_set`.
@@ -101,7 +101,7 @@ Sections `\label{sec3}` (lines 303–419) and `\label{sec4}` (lines 482–516):
   `Combinatorics.two_pow_le_nonnegSignSubsetCount`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset Polynomial PowerSeries PowerSeries.WithPiTopology
 
@@ -321,9 +321,10 @@ section EvenIntervalConjecture
 
 /-- Open conjecture on eventual sign periodicity for `A = Set.Icc 1 m` with `1 ≤ m` even:
 for every `k : ℕ`, `n ↦ Int.sign ((-1)^n * S_{A,k}(n))` is eventually periodic of period
-`2 * (m + 1)`, and for `k ≥ 2 * (m + 1)` eventually equals `1` on residues `< m + 1` and `-1` on
-residues `≥ m + 1` modulo `2 * (m + 1)`. -/
-def evenIntervalSignConjecture (m : ℕ) : Prop :=
+`2 * (m + 1)`, and for `k ≥ 2 * (m + 1)` eventually equals the repeating block
+`(1_{m+1}, (-1)_{m+1})` up to cyclic shift (equivalently, from some threshold `N` onward,
+`Int.sign ((-1)^n * S_{A,k}(n)) = if (n - N) % (2 * (m + 1)) < m + 1 then 1 else -1`). -/
+@[expose] def evenIntervalSignConjecture (m : ℕ) : Prop :=
   1 ≤ m → Even m → ∀ k : ℕ,
     (∃ N : ℕ, ∀ n, N ≤ n →
       Int.sign ((-1 : ℤ) ^ (n + 2 * (m + 1)) *
@@ -331,7 +332,7 @@ def evenIntervalSignConjecture (m : ℕ) : Prop :=
         Int.sign ((-1 : ℤ) ^ n * altMomentSum (Set.Icc 1 m) k n)) ∧
     (2 * (m + 1) ≤ k → ∃ N : ℕ, ∀ n, N ≤ n →
       Int.sign ((-1 : ℤ) ^ n * altMomentSum (Set.Icc 1 m) k n) =
-        if n % (2 * (m + 1)) < m + 1 then 1 else -1)
+        if (n - N) % (2 * (m + 1)) < m + 1 then 1 else -1)
 
 /-- Definitional unfolding of `Combinatorics.evenIntervalSignConjecture`. -/
 theorem evenIntervalSignConjecture_def (m : ℕ) :
@@ -343,7 +344,7 @@ theorem evenIntervalSignConjecture_def (m : ℕ) :
             Int.sign ((-1 : ℤ) ^ n * altMomentSum (Set.Icc 1 m) k n)) ∧
         (2 * (m + 1) ≤ k → ∃ N : ℕ, ∀ n, N ≤ n →
           Int.sign ((-1 : ℤ) ^ n * altMomentSum (Set.Icc 1 m) k n) =
-            if n % (2 * (m + 1)) < m + 1 then 1 else -1)) :=
+            if (n - N) % (2 * (m + 1)) < m + 1 then 1 else -1)) :=
   rfl
 
 /-- Logical equivalence unfolding `Combinatorics.evenIntervalSignConjecture`. -/
@@ -356,7 +357,7 @@ theorem evenIntervalSignConjecture_iff (m : ℕ) :
             Int.sign ((-1 : ℤ) ^ n * altMomentSum (Set.Icc 1 m) k n)) ∧
         (2 * (m + 1) ≤ k → ∃ N : ℕ, ∀ n, N ≤ n →
           Int.sign ((-1 : ℤ) ^ n * altMomentSum (Set.Icc 1 m) k n) =
-            if n % (2 * (m + 1)) < m + 1 then 1 else -1) :=
+            if (n - N) % (2 * (m + 1)) < m + 1 then 1 else -1) :=
   Iff.rfl
 
 end EvenIntervalConjecture
@@ -598,7 +599,7 @@ end CofiniteOddSets
 section FiniteOddSubsetSums
 
 /-- The finite set of all sums of nonempty subsets of `B : Finset ℕ`. -/
-def nonemptySubsetSums (B : Finset ℕ) : Finset ℕ :=
+@[expose] def nonemptySubsetSums (B : Finset ℕ) : Finset ℕ :=
   (B.powerset.filter Finset.Nonempty).image fun s ↦ s.sum id
 
 /-- Definitional unfolding of `Combinatorics.nonemptySubsetSums`. -/
@@ -943,7 +944,7 @@ theorem optimal_extension_Icc_of_even {m : ℕ} (hm : 1 ≤ m) (hmeven : Even m)
 
 /-- The number `F(N)` of subsets `A ⊆ {1, ..., N}` satisfying `0 ≤ (-1)^n * S_{A,k}(n)` for all
 `k, n : ℕ`. -/
-noncomputable def nonnegSignSubsetCount (N : ℕ) : ℕ := by
+@[expose] noncomputable def nonnegSignSubsetCount (N : ℕ) : ℕ := by
   classical
   exact ((Finset.Icc 1 N).powerset.filter
     fun (A : Finset ℕ) ↦ ∀ k n : ℕ, 0 ≤ (-1 : ℤ) ^ n * altMomentSum (A : Set ℕ) k n).card

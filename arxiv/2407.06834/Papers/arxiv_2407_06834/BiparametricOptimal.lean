@@ -55,7 +55,7 @@ axioms.
 
 ## Source correspondence
 
-- `\label{eq:biparametric_problem_control}` (`ex_article.tex:322–340`):
+- Section 2.4, Eq. (2.7) (`ex_article.tex:322–340`):
   `nonlocalDiffCLM`, `lowerLevelSol_hasFDerivAt_prod`, `bilevelKernelObj_hasFDerivAt`,
   `exists_biparametric_optimal_solution_convex`.
 - Scalar shape-parameter kernel-derivative identity (`ex_article.tex:341–354`):
@@ -148,7 +148,8 @@ private lemma ae_integrable_and_norm_degree_le {K : Ω → Ω → ℝ}
       rwa [Real.norm_of_nonneg ENNReal.toReal_nonneg])
   refine ⟨hint, ?_⟩
   calc ‖nonlocalDegree ν K x‖
-      ≤ ∫ y, ‖K x y‖ ∂ν := norm_integral_le_integral_norm (K x)
+      = ‖∫ y, K x y ∂ν‖ := by rw [nonlocalDegree_def]
+    _ ≤ ∫ y, ‖K x y‖ ∂ν := norm_integral_le_integral_norm (K x)
     _ ≤ ∫ _y : Ω, M ∂ν := integral_mono_ae hint.norm (integrable_const M) hx_norm
     _ = (diffSchurConst ν K : ℝ) := by
         rw [integral_const, smul_eq_mul, measureReal_def, memLp_top_schur_const_toReal]
@@ -156,8 +157,10 @@ private lemma ae_integrable_and_norm_degree_le {K : Ω → Ω → ℝ}
 private lemma memLp_top_degree_of_memLp {K : Ω → Ω → ℝ}
     (hK : MemLp (Function.uncurry K) ∞ (ν.prod ν)) :
     MemLp (nonlocalDegree ν K) ∞ ν := by
+  have hfun : nonlocalDegree ν K = fun x ↦ ∫ y, Function.uncurry K (x, y) ∂ν :=
+    funext fun x ↦ nonlocalDegree_def ν K x
   have hmeas : AEStronglyMeasurable (nonlocalDegree ν K) ν := by
-    change AEStronglyMeasurable (fun x ↦ ∫ y, Function.uncurry K (x, y) ∂ν) ν
+    rw [hfun]
     exact hK.aestronglyMeasurable.integral_prod_right'
   exact memLp_top_of_bound hmeas (diffSchurConst ν K : ℝ)
     ((ae_integrable_and_norm_degree_le ν hK).mono fun _ hx ↦ hx.2)
@@ -223,7 +226,8 @@ theorem nonlocalLaplacianCLM_eq_nonlocalDiffCLM {γ : Ω → Ω → ℝ}
     (hγ : IsBoundedNonlocalKernel ν γ) :
     nonlocalLaplacianCLM ν hγ = nonlocalDiffCLM ν hγ.memLp_top := by
   ext u : 1
-  exact Lp.ext ((coeFn_nonlocalLaplacianCLM ν hγ u).trans
+  exact Lp.ext (((coeFn_nonlocalLaplacianCLM ν hγ u).trans
+    (.of_forall fun x ↦ nonlocalLaplacianPt_def ν γ u x)).trans
     (coeFn_nonlocalDiffCLM ν hγ.memLp_top u).symm)
 
 private lemma nonlocalDiffCLM_congr_ae {K₁ K₂ : Ω → Ω → ℝ}
@@ -481,8 +485,9 @@ theorem lowerLevelSol_hasFDerivAt_prod {Θ : Type*} [NormedAddCommGroup Θ] [Nor
         μParam • (nonlocalLaplacianCLM ν (hγ (θ₀ + h.2)) u₀ -
           nonlocalLaplacianCLM ν (hγ θ₀) u₀) := by
     have hu_eq := lowerLevelSol_eq ν (hγ (θ₀ + h.2)) hμ hlam f
-    have hu₀_eq : (-μParam) • nonlocalLaplacianCLM ν (hγ θ₀) u₀ + lam₀ • u₀ = lam₀ • f :=
-      lowerLevelSol_eq ν (hγ θ₀) hμ hlam₀ f
+    have hu₀_eq : (-μParam) • nonlocalLaplacianCLM ν (hγ θ₀) u₀ + lam₀ • u₀ = lam₀ • f := by
+      rw [← nonlocalSystemOp_apply]
+      exact lowerLevelSol_eq ν (hγ θ₀) hμ hlam₀ f
     rw [map_sub, hu_eq, nonlocalSystemOp_apply]
     have hshift :
         (-μParam) • nonlocalLaplacianCLM ν (hγ (θ₀ + h.2)) u₀ + (lam₀ + h.1) • u₀ =
@@ -917,15 +922,20 @@ theorem unitIcc_biparametric_bilevel_witness :
       unitIccGaussianThetaKernel_isBounded
     let dγ : ℝ → ℝ → ℝ → ℝ := fun θ x y ↦
       -min 1 ((x - y) ^ 2) * unitIccGaussianThetaKernel θ x y
-    ∃ (lam θ : ℝ) (u p : Lp ℝ 2 ν) (g_θ : ℝ),
+    let f : Lp ℝ 2 ν :=
+      (memLp_of_bounded (a := 0) (b := 1) (.of_forall fun x ↦ by
+        by_cases hx : x ∈ Set.Icc (0 : ℝ) 1
+        · rw [Set.indicator_of_mem hx, id_eq]; exact hx
+        · rw [Set.indicator_of_notMem hx]; exact ⟨le_rfl, zero_le_one⟩)
+        (continuous_id.aestronglyMeasurable.indicator measurableSet_Icc) 2).toLp
+        (Set.indicator (Set.Icc (0 : ℝ) 1) id)
+    let uc : Lp ℝ 2 ν := (memLp_const (1 / 2 : ℝ)).toLp (fun _ ↦ (1 / 2 : ℝ))
+    ∃ (lam θ : ℝ) (u p : Lp ℝ 2 ν),
+      let g_θ : ℝ := -(∫ x, p x * (u x * ∫ y, dγ θ x y ∂ν - ∫ y, u y * dγ θ x y ∂ν) ∂ν)
       lam ∈ Set.Icc (1 : ℝ) 2 ∧ θ ∈ Set.Icc (1 : ℝ) 2 ∧
-      nonlocalSystemOp ν (hγ θ) 1 lam u =
-        lam • (memLp_of_bounded (a := 0) (b := 1) (.of_forall fun x ↦ by
-          by_cases hx : x ∈ Set.Icc (0 : ℝ) 1
-          · rw [Set.indicator_of_mem hx, id_eq]; exact hx
-          · rw [Set.indicator_of_notMem hx]; exact ⟨le_rfl, zero_le_one⟩)
-          (continuous_id.aestronglyMeasurable.indicator measurableSet_Icc) 2).toLp
-          (Set.indicator (Set.Icc (0 : ℝ) 1) id) ∧
+      nonlocalSystemOp ν (hγ θ) 1 lam u = lam • f ∧
+      nonlocalSystemOp ν (hγ θ) 1 lam p = u - uc ∧
+      (∀ c : ℝ, 0 < c → projInterval 1 2 (lam + c * ⟪u - f, p⟫_ℝ) = lam) ∧
       (∀ c : ℝ, 0 < c → convexProjection (Set.Icc (1 : ℝ) 2) (θ - c • g_θ) = θ) ∧
       HasDerivAt (fun ϑ ↦ (1 : ℝ) * ⟪p, -(nonlocalLaplacianCLM ν (hγ ϑ) u)⟫_ℝ)
         ((1 : ℝ) * ∫ x, p x * (u x * ∫ y, dγ θ x y ∂ν - ∫ y, u y * dγ θ x y ∂ν) ∂ν) θ := by
@@ -1042,14 +1052,26 @@ theorem unitIcc_biparametric_bilevel_witness :
       (continuous_id.aestronglyMeasurable.indicator measurableSet_Icc) 2
   let f : Lp ℝ 2 ν := hf_mem.toLp fFun
   let uc : Lp ℝ 2 ν := (memLp_const (1 / 2 : ℝ)).toLp (fun _ ↦ (1 / 2 : ℝ))
-  obtain ⟨lam, hlam, θ, u, p, hlam_mem, hθ_mem, _, _, _, hstate, _, _, _, hproj_θ⟩ :=
+  obtain ⟨lam, hlam, θ, u, p, hlam_mem, hθ_mem, _, _, _, hstate, hadj, hg_inner,
+      hproj_lam, hproj_θ⟩ :=
     exists_biparametric_optimal_solution_convex ν isCompact_Icc
       ⟨1, Set.left_mem_Icc.2 (by norm_num)⟩ (convex_Icc 1 2) hγ hL'
       (by norm_num : (0 : ℝ) < 1) (by norm_num : (0 : ℝ) < 1) (by norm_num : (1 : ℝ) ≤ 2) f uc
+  have hg_eq :
+      kernelLaplacianGrad ν (L' θ) p u =
+        -(∫ x, p x * (u x * ∫ y, dγ θ x y ∂ν - ∫ y, u y * dγ θ x y ∂ν) ∂ν) := by
+    have h1 := hg_inner (1 : ℝ)
+    simp only [RCLike.inner_apply, conj_trivial, one_mul, L', ContinuousLinearMap.smulRight_apply,
+      ContinuousLinearMap.id_apply, one_smul] at h1
+    rw [h1]
+    have hneg : ⟪p, nonlocalDiffCLM ν (hdγ_mem θ) u⟫_ℝ =
+        -⟪p, -(nonlocalDiffCLM ν (hdγ_mem θ) u)⟫_ℝ := by
+      rw [inner_neg_right, neg_neg]
+    rw [hneg, inner_neg_nonlocalDiffCLM_eq_integral ν (hdγ_mem θ) p u]
+  rw [hg_eq] at hproj_θ
   have hscalar := (biparametric_scalar_kernel_hasDerivAt ν hγ (hdγ_mem θ) (hquot θ)
     (by norm_num : (0 : ℝ) ≤ 1) hlam f uc).1 p u
-  exact ⟨lam, θ, u, p, kernelLaplacianGrad ν (L' θ) p u,
-    hlam_mem, hθ_mem, hstate, hproj_θ, hscalar⟩
+  exact ⟨lam, θ, u, p, hlam_mem, hθ_mem, hstate, hadj, hproj_lam, hproj_θ, hscalar⟩
 
 end BiparametricWitness
 

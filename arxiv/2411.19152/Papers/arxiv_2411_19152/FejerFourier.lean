@@ -753,6 +753,158 @@ theorem not_universal_fourier_nat {m : ℕ} (hm : 0 < m) :
     Real.sqrt_le_sqrt hle
   simpa using h1
 
+/-- Explicit-coefficient **Theorem A1** (`th.fourier`, `main.tex:494-503`): for every
+square-integrable `f : (Fin m → ℝ) → ℂ` on `[0, 1]^m`, the `ℤ^m`-indexed Fourier partial sums
+with exact Fourier coefficients `cubeFourierCoeff f` converge to `f` in `L²([0, 1]^m)`. -/
+theorem fourier_universal_L2_coeff (m : ℕ) :
+    ∀ f ∈ {f : (Fin m → ℝ) → ℂ | MemLp f 2 (unitCubeMeasure m)}, ∀ ε > 0,
+      ∃ L₀ : ℕ, ∀ L ≥ L₀,
+        Real.sqrt (∫ x, ‖f x - fourierSumInt L (cubeFourierCoeff f) x‖ ^ 2 ∂unitCubeMeasure m) ≤
+          ε := by
+  intro f hf ε hε
+  let e := UnitAddTorus.measurableEquivPiIoc (fun _ : Fin m ↦ (0 : ℝ))
+  let fT : UnitAddTorus (Fin m) → ℂ := fun y ↦ f (e y).1
+  have hmp := UnitAddTorus.measurePreserving_equivPiIoc (fun _ : Fin m ↦ (0 : ℝ))
+  have hmem : MemLp fT 2 (volume : Measure (UnitAddTorus (Fin m))) := by
+    have hf' : MemLp f 2 (volume.restrict (Set.univ.pi (fun _ : Fin m ↦ Set.Ioc (0 : ℝ) 1))) := by
+      rwa [← unitCubeMeasure_eq_Ioc]
+    have hset : {x : Fin m → ℝ | ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)} =
+        Set.univ.pi (fun _ : Fin m ↦ Set.Ioc (0 : ℝ) 1) := by
+      ext x; simp
+    have hmeas : MeasurableSet {x : Fin m → ℝ | ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)} := by
+      rw [hset]
+      exact MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioc
+    have hmp_sub : MeasurePreserving
+        (Subtype.val : {x : Fin m → ℝ // ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)} → Fin m → ℝ)
+        (Measure.comap Subtype.val volume)
+        (volume.restrict {x : Fin m → ℝ | ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)}) :=
+      MeasureTheory.measurePreserving_subtype_coe hmeas
+    have hcomp : MeasurePreserving (fun y : UnitAddTorus (Fin m) ↦ (e y).1) volume
+        (volume.restrict (Set.univ.pi (fun _ : Fin m ↦ Set.Ioc (0 : ℝ) 1))) := by
+      rw [← hset]
+      exact hmp_sub.comp hmp
+    exact hf'.comp_measurePreserving hcomp
+  let F : Lp ℂ 2 (volume : Measure (UnitAddTorus (Fin m))) := hmem.toLp fT
+  have hsum := UnitAddTorus.hasSum_mFourier_series_L2 F
+  rw [HasSum, SummationFilter.unconditional_filter, Metric.tendsto_atTop] at hsum
+  obtain ⟨S, hS⟩ := hsum ε hε
+  let L₀ : ℕ := S.sup (fun n ↦ Finset.univ.sup (fun k : Fin m ↦ (n k).natAbs))
+  refine ⟨L₀, fun L hL ↦ ?_⟩
+  let boxL : Finset (Fin m → ℤ) := Fintype.piFinset (fun _ : Fin m ↦ Finset.Icc (-(L : ℤ)) L)
+  have hS_sub : S ⊆ boxL := by
+    intro n hn
+    rw [Fintype.mem_piFinset]
+    intro k
+    have hk1 : (n k).natAbs ≤ Finset.univ.sup (fun j : Fin m ↦ (n j).natAbs) :=
+      Finset.le_sup (f := fun j : Fin m ↦ (n j).natAbs) (Finset.mem_univ k)
+    have hk2 : Finset.univ.sup (fun j : Fin m ↦ (n j).natAbs) ≤ L₀ :=
+      Finset.le_sup (f := fun n : Fin m → ℤ ↦ Finset.univ.sup (fun j : Fin m ↦ (n j).natAbs)) hn
+    have hle : (n k).natAbs ≤ L := (hk1.trans hk2).trans hL
+    exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+  have hdist : dist
+      (∑ n ∈ boxL, UnitAddTorus.mFourierCoeff F n • UnitAddTorus.mFourierLp 2 n) F < ε :=
+    hS boxL hS_sub
+  have hcoeff_eq : ∀ n : Fin m → ℤ, UnitAddTorus.mFourierCoeff F n = cubeFourierCoeff f n := by
+    intro n
+    have h1 : UnitAddTorus.mFourierCoeff F n = UnitAddTorus.mFourierCoeff fT n := by
+      unfold UnitAddTorus.mFourierCoeff
+      refine MeasureTheory.integral_congr_ae ?_
+      filter_upwards [hmem.coeFn_toLp] with y hy
+      rw [hy]
+    rw [h1, UnitAddTorus.mFourierCoeff_eq_integral fT n (fun _ ↦ 0), cubeFourierCoeff,
+      ← unitCubeMeasure_eq_restrict, unitCubeMeasure_eq_Ioc]
+    have hset : {x : Fin m → ℝ | ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)} =
+        Set.univ.pi (fun _ : Fin m ↦ Set.Ioc (0 : ℝ) 1) := by
+      ext x; simp
+    rw [hset]
+    refine MeasureTheory.setIntegral_congr_fun
+      (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioc) fun x hx ↦ ?_
+    have hx' : ∀ i : Fin m, x i ∈ Set.Ioc (0 : ℝ) (0 + 1) := by
+      intro i; simpa using hx i (Set.mem_univ i)
+    have he_eq : (e (fun i ↦ (x i : UnitAddCircle))).1 = x := by
+      have hsymm := e.apply_symm_apply ⟨x, hx'⟩
+      have hval := congr_arg Subtype.val hsymm
+      simpa [e, UnitAddTorus.coe_symm_measurableEquivPiIoc_apply] using hval
+    simp only [fT, he_eq, smul_eq_mul, UnitAddTorus.mFourier, ContinuousMap.coe_mk,
+      fourier_coe_apply, Complex.ofReal_one, div_one, Pi.neg_apply, Int.cast_neg,
+      ← Complex.exp_sum, Finset.mul_sum, mul_comm (f x)]
+    congr 2
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    ring
+  have hlp_norm :
+      Real.sqrt (∫ x, ‖f x - fourierSumInt L (cubeFourierCoeff f) x‖ ^ 2 ∂unitCubeMeasure m) =
+      dist (∑ n ∈ boxL, UnitAddTorus.mFourierCoeff F n • UnitAddTorus.mFourierLp 2 n) F := by
+    rw [dist_eq_norm, norm_sub_rev]
+    let gT : UnitAddTorus (Fin m) → ℂ := fun y ↦
+      ∑ n ∈ boxL, UnitAddTorus.mFourierCoeff F n * UnitAddTorus.mFourier n y
+    let sumLp : Lp ℂ 2 (volume : Measure (UnitAddTorus (Fin m))) :=
+      ∑ n ∈ boxL, UnitAddTorus.mFourierCoeff F n • UnitAddTorus.mFourierLp 2 n
+    have hsum_ae : (sumLp : UnitAddTorus (Fin m) → ℂ) =ᵐ[volume] gT := by
+      change ((∑ n ∈ boxL, UnitAddTorus.mFourierCoeff F n • UnitAddTorus.mFourierLp 2 n :
+          Lp ℂ 2 (volume : Measure (UnitAddTorus (Fin m)))) : UnitAddTorus (Fin m) → ℂ) =ᵐ[volume]
+          fun y ↦ ∑ n ∈ boxL, UnitAddTorus.mFourierCoeff F n * UnitAddTorus.mFourier n y
+      induction boxL using Finset.cons_induction with
+      | empty =>
+        simp only [Finset.sum_empty]
+        exact Lp.coeFn_zero ℂ 2 (volume : Measure (UnitAddTorus (Fin m)))
+      | cons a s ha ih =>
+        simp only [Finset.sum_cons]
+        filter_upwards [Lp.coeFn_add
+            (UnitAddTorus.mFourierCoeff F a • UnitAddTorus.mFourierLp 2 a)
+            (∑ n ∈ s, UnitAddTorus.mFourierCoeff F n • UnitAddTorus.mFourierLp 2 n),
+          Lp.coeFn_smul (UnitAddTorus.mFourierCoeff F a) (UnitAddTorus.mFourierLp 2 a),
+          UnitAddTorus.coeFn_mFourierLp 2 a, ih] with y hy1 hy2 hy3 hy4
+        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hy1 hy2 ⊢
+        rw [hy1, hy2, hy3, hy4]
+    have hdiff_ae : ((F - sumLp : Lp ℂ 2 (volume : Measure (UnitAddTorus (Fin m)))) :
+        UnitAddTorus (Fin m) → ℂ) =ᵐ[volume] (fun y ↦ fT y - gT y) := by
+      filter_upwards [Lp.coeFn_sub F sumLp, hmem.coeFn_toLp, hsum_ae] with y hy1 hy2 hy3
+      rw [hy1, Pi.sub_apply, hy2, hy3]
+    have hL2_sq :
+        ‖F - sumLp‖ ^ 2 = ∫ y : UnitAddTorus (Fin m), ‖fT y - gT y‖ ^ 2 := by
+      have hnorm2 : ‖F - sumLp‖ ^ 2 = RCLike.re (inner ℂ (F - sumLp) (F - sumLp)) :=
+        (inner_self_eq_norm_sq (𝕜 := ℂ) (F - sumLp)).symm
+      rw [hnorm2, L2.inner_def, ← integral_re (L2.integrable_inner (F - sumLp) (F - sumLp))]
+      refine MeasureTheory.integral_congr_ae ?_
+      filter_upwards [hdiff_ae] with y hy
+      rw [hy]
+      exact inner_self_eq_norm_sq (𝕜 := ℂ) (fT y - gT y)
+    have hint_eq :
+        ∫ x, ‖f x - fourierSumInt L (cubeFourierCoeff f) x‖ ^ 2 ∂unitCubeMeasure m =
+        ∫ y : UnitAddTorus (Fin m), ‖fT y - gT y‖ ^ 2 := by
+      rw [unitCubeMeasure_eq_Ioc]
+      have hpre := UnitAddTorus.integral_preimage
+        (fun y : UnitAddTorus (Fin m) ↦ ‖fT y - gT y‖ ^ 2) (fun _ : Fin m ↦ (0 : ℝ))
+      have hset : {x : Fin m → ℝ | ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)} =
+          Set.univ.pi (fun _ : Fin m ↦ Set.Ioc (0 : ℝ) 1) := by
+        ext x; simp
+      rw [hset] at hpre
+      rw [hpre]
+      refine MeasureTheory.setIntegral_congr_fun
+        (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioc) fun x hx ↦ ?_
+      have hx' : ∀ i : Fin m, x i ∈ Set.Ioc (0 : ℝ) (0 + 1) := by
+        intro i; simpa using hx i (Set.mem_univ i)
+      have he_eq : (e (fun i ↦ (x i : UnitAddCircle))).1 = x := by
+        have hsymm := e.apply_symm_apply ⟨x, hx'⟩
+        have hval := congr_arg Subtype.val hsymm
+        simpa [e, UnitAddTorus.coe_symm_measurableEquivPiIoc_apply] using hval
+      have hg_eq : gT (fun i ↦ (x i : UnitAddCircle)) =
+          fourierSumInt L (cubeFourierCoeff f) x := by
+        simp only [gT, fourierSumInt, boxL]
+        refine Finset.sum_congr rfl fun n _ ↦ ?_
+        rw [hcoeff_eq n]
+        congr 1
+        simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, fourier_coe_apply,
+          Complex.ofReal_one, div_one, ← Complex.exp_sum, Finset.mul_sum]
+        congr 1
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
+        ring
+      simp [fT, he_eq, hg_eq]
+    rw [hint_eq, ← hL2_sq, Real.sqrt_sq (norm_nonneg _)]
+  rw [hlp_norm]
+  exact hdist.le
+
 /-- Repaired Theorem A1 (`th.fourier`, `main.tex:494-503`): for every square-integrable
 `f : (Fin m → ℝ) → ℂ` on `[0, 1]^m`, the `ℤ^m`-indexed Fourier partial sums with exact
 coefficients `cubeFourierCoeff f n` converge to `f` in `L²([0, 1]^m)`. -/
@@ -782,148 +934,28 @@ theorem fourier_universal_L2 (m : ℕ) :
         fun h ↦ hn (Fintype.mem_piFinset.mpr h)
       simp only [hnot, ↓reduceIte, zero_mul]
   · intro f hf ε hε
-    let e := UnitAddTorus.measurableEquivPiIoc (fun _ : Fin m ↦ (0 : ℝ))
-    let fT : UnitAddTorus (Fin m) → ℂ := fun y ↦ f (e y).1
-    have hmp := UnitAddTorus.measurePreserving_equivPiIoc (fun _ : Fin m ↦ (0 : ℝ))
-    have hmem : MemLp fT 2 (volume : Measure (UnitAddTorus (Fin m))) := by
-      have hf' : MemLp f 2 (volume.restrict (Set.univ.pi (fun _ : Fin m ↦ Set.Ioc (0 : ℝ) 1))) := by
-        rwa [← unitCubeMeasure_eq_Ioc]
-      have hset : {x : Fin m → ℝ | ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)} =
-          Set.univ.pi (fun _ : Fin m ↦ Set.Ioc (0 : ℝ) 1) := by
-        ext x; simp
-      have hmeas : MeasurableSet {x : Fin m → ℝ | ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)} := by
-        rw [hset]
-        exact MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioc
-      have hmp_sub : MeasurePreserving
-          (Subtype.val : {x : Fin m → ℝ // ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)} → Fin m → ℝ)
-          (Measure.comap Subtype.val volume)
-          (volume.restrict {x : Fin m → ℝ | ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)}) :=
-        MeasureTheory.measurePreserving_subtype_coe hmeas
-      have hcomp : MeasurePreserving (fun y : UnitAddTorus (Fin m) ↦ (e y).1) volume
-          (volume.restrict (Set.univ.pi (fun _ : Fin m ↦ Set.Ioc (0 : ℝ) 1))) := by
-        rw [← hset]
-        exact hmp_sub.comp hmp
-      exact hf'.comp_measurePreserving hcomp
-    let F : Lp ℂ 2 (volume : Measure (UnitAddTorus (Fin m))) := hmem.toLp fT
-    have hsum := UnitAddTorus.hasSum_mFourier_series_L2 F
-    rw [HasSum, SummationFilter.unconditional_filter, Metric.tendsto_atTop] at hsum
-    obtain ⟨S, hS⟩ := hsum ε hε
-    let L : ℕ := S.sup (fun n ↦ Finset.univ.sup (fun k : Fin m ↦ (n k).natAbs))
-    let boxL : Finset (Fin m → ℤ) := Fintype.piFinset (fun _ : Fin m ↦ Finset.Icc (-(L : ℤ)) L)
-    have hS_sub : S ⊆ boxL := by
-      intro n hn
-      rw [Fintype.mem_piFinset]
-      intro k
-      have hk1 : (n k).natAbs ≤ Finset.univ.sup (fun j : Fin m ↦ (n j).natAbs) :=
-        Finset.le_sup (f := fun j : Fin m ↦ (n j).natAbs) (Finset.mem_univ k)
-      have hk2 : Finset.univ.sup (fun j : Fin m ↦ (n j).natAbs) ≤ L :=
-        Finset.le_sup (f := fun n : Fin m → ℤ ↦ Finset.univ.sup (fun j : Fin m ↦ (n j).natAbs)) hn
-      have hle : (n k).natAbs ≤ L := hk1.trans hk2
-      exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-    have hdist : dist
-        (∑ n ∈ boxL, UnitAddTorus.mFourierCoeff F n • UnitAddTorus.mFourierLp 2 n) F < ε :=
-      hS boxL hS_sub
-    have hcoeff_eq : ∀ n : Fin m → ℤ, UnitAddTorus.mFourierCoeff F n = cubeFourierCoeff f n := by
-      intro n
-      have h1 : UnitAddTorus.mFourierCoeff F n = UnitAddTorus.mFourierCoeff fT n := by
-        unfold UnitAddTorus.mFourierCoeff
-        refine MeasureTheory.integral_congr_ae ?_
-        filter_upwards [hmem.coeFn_toLp] with y hy
-        rw [hy]
-      rw [h1, UnitAddTorus.mFourierCoeff_eq_integral fT n (fun _ ↦ 0), cubeFourierCoeff,
-        ← unitCubeMeasure_eq_restrict, unitCubeMeasure_eq_Ioc]
-      have hset : {x : Fin m → ℝ | ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)} =
-          Set.univ.pi (fun _ : Fin m ↦ Set.Ioc (0 : ℝ) 1) := by
-        ext x; simp
-      rw [hset]
-      refine MeasureTheory.setIntegral_congr_fun
-        (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioc) fun x hx ↦ ?_
-      have hx' : ∀ i : Fin m, x i ∈ Set.Ioc (0 : ℝ) (0 + 1) := by
-        intro i; simpa using hx i (Set.mem_univ i)
-      have he_eq : (e (fun i ↦ (x i : UnitAddCircle))).1 = x := by
-        have hsymm := e.apply_symm_apply ⟨x, hx'⟩
-        have hval := congr_arg Subtype.val hsymm
-        simpa [e, UnitAddTorus.coe_symm_measurableEquivPiIoc_apply] using hval
-      simp only [fT, he_eq, smul_eq_mul, UnitAddTorus.mFourier, ContinuousMap.coe_mk,
-        fourier_coe_apply, Complex.ofReal_one, div_one, Pi.neg_apply, Int.cast_neg,
-        ← Complex.exp_sum, Finset.mul_sum, mul_comm (f x)]
-      congr 2
-      rw [← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun k _ ↦ ?_
-      ring
-    refine ⟨L, fourierSumInt L (cubeFourierCoeff f), ⟨cubeFourierCoeff f, rfl⟩, ?_⟩
-    have hlp_norm :
-        Real.sqrt (∫ x, ‖f x - fourierSumInt L (cubeFourierCoeff f) x‖ ^ 2 ∂unitCubeMeasure m) =
-        dist (∑ n ∈ boxL, UnitAddTorus.mFourierCoeff F n • UnitAddTorus.mFourierLp 2 n) F := by
-      rw [dist_eq_norm, norm_sub_rev]
-      let gT : UnitAddTorus (Fin m) → ℂ := fun y ↦
-        ∑ n ∈ boxL, UnitAddTorus.mFourierCoeff F n * UnitAddTorus.mFourier n y
-      let sumLp : Lp ℂ 2 (volume : Measure (UnitAddTorus (Fin m))) :=
-        ∑ n ∈ boxL, UnitAddTorus.mFourierCoeff F n • UnitAddTorus.mFourierLp 2 n
-      have hsum_ae : (sumLp : UnitAddTorus (Fin m) → ℂ) =ᵐ[volume] gT := by
-        change ((∑ n ∈ boxL, UnitAddTorus.mFourierCoeff F n • UnitAddTorus.mFourierLp 2 n :
-            Lp ℂ 2 (volume : Measure (UnitAddTorus (Fin m)))) : UnitAddTorus (Fin m) → ℂ) =ᵐ[volume]
-            fun y ↦ ∑ n ∈ boxL, UnitAddTorus.mFourierCoeff F n * UnitAddTorus.mFourier n y
-        induction boxL using Finset.cons_induction with
-        | empty =>
-          simp only [Finset.sum_empty]
-          exact Lp.coeFn_zero ℂ 2 (volume : Measure (UnitAddTorus (Fin m)))
-        | cons a s ha ih =>
-          simp only [Finset.sum_cons]
-          filter_upwards [Lp.coeFn_add
-              (UnitAddTorus.mFourierCoeff F a • UnitAddTorus.mFourierLp 2 a)
-              (∑ n ∈ s, UnitAddTorus.mFourierCoeff F n • UnitAddTorus.mFourierLp 2 n),
-            Lp.coeFn_smul (UnitAddTorus.mFourierCoeff F a) (UnitAddTorus.mFourierLp 2 a),
-            UnitAddTorus.coeFn_mFourierLp 2 a, ih] with y hy1 hy2 hy3 hy4
-          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hy1 hy2 ⊢
-          rw [hy1, hy2, hy3, hy4]
-      have hdiff_ae : ((F - sumLp : Lp ℂ 2 (volume : Measure (UnitAddTorus (Fin m)))) :
-          UnitAddTorus (Fin m) → ℂ) =ᵐ[volume] (fun y ↦ fT y - gT y) := by
-        filter_upwards [Lp.coeFn_sub F sumLp, hmem.coeFn_toLp, hsum_ae] with y hy1 hy2 hy3
-        rw [hy1, Pi.sub_apply, hy2, hy3]
-      have hL2_sq :
-          ‖F - sumLp‖ ^ 2 = ∫ y : UnitAddTorus (Fin m), ‖fT y - gT y‖ ^ 2 := by
-        have hnorm2 : ‖F - sumLp‖ ^ 2 = RCLike.re (inner ℂ (F - sumLp) (F - sumLp)) :=
-          (inner_self_eq_norm_sq (𝕜 := ℂ) (F - sumLp)).symm
-        rw [hnorm2, L2.inner_def, ← integral_re (L2.integrable_inner (F - sumLp) (F - sumLp))]
-        refine MeasureTheory.integral_congr_ae ?_
-        filter_upwards [hdiff_ae] with y hy
-        rw [hy]
-        exact inner_self_eq_norm_sq (𝕜 := ℂ) (fT y - gT y)
-      have hint_eq :
-          ∫ x, ‖f x - fourierSumInt L (cubeFourierCoeff f) x‖ ^ 2 ∂unitCubeMeasure m =
-          ∫ y : UnitAddTorus (Fin m), ‖fT y - gT y‖ ^ 2 := by
-        rw [unitCubeMeasure_eq_Ioc]
-        have hpre := UnitAddTorus.integral_preimage
-          (fun y : UnitAddTorus (Fin m) ↦ ‖fT y - gT y‖ ^ 2) (fun _ : Fin m ↦ (0 : ℝ))
-        have hset : {x : Fin m → ℝ | ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)} =
-            Set.univ.pi (fun _ : Fin m ↦ Set.Ioc (0 : ℝ) 1) := by
-          ext x; simp
-        rw [hset] at hpre
-        rw [hpre]
-        refine MeasureTheory.setIntegral_congr_fun
-          (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ioc) fun x hx ↦ ?_
-        have hx' : ∀ i : Fin m, x i ∈ Set.Ioc (0 : ℝ) (0 + 1) := by
-          intro i; simpa using hx i (Set.mem_univ i)
-        have he_eq : (e (fun i ↦ (x i : UnitAddCircle))).1 = x := by
-          have hsymm := e.apply_symm_apply ⟨x, hx'⟩
-          have hval := congr_arg Subtype.val hsymm
-          simpa [e, UnitAddTorus.coe_symm_measurableEquivPiIoc_apply] using hval
-        have hg_eq : gT (fun i ↦ (x i : UnitAddCircle)) =
-            fourierSumInt L (cubeFourierCoeff f) x := by
-          simp only [gT, fourierSumInt, boxL]
-          refine Finset.sum_congr rfl fun n _ ↦ ?_
-          rw [hcoeff_eq n]
-          congr 1
-          simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, fourier_coe_apply,
-            Complex.ofReal_one, div_one, ← Complex.exp_sum, Finset.mul_sum]
-          congr 1
-          refine Finset.sum_congr rfl fun k _ ↦ ?_
-          ring
-        simp [fT, he_eq, hg_eq]
-      rw [hint_eq, ← hL2_sq, Real.sqrt_sq (norm_nonneg _)]
-    rw [hlp_norm]
-    exact hdist.le
+    obtain ⟨L, hL⟩ := fourier_universal_L2_coeff m f hf ε hε
+    let g := fourierSumInt L (cubeFourierCoeff f)
+    have hg_cont : Continuous g := by
+      change Continuous (fun x : Fin m → ℝ ↦
+        ∑ n ∈ Fintype.piFinset (fun _ : Fin m ↦ Finset.Icc (-(L : ℤ)) L),
+          cubeFourierCoeff f n *
+            Complex.exp (2 * Real.pi * I * ∑ k : Fin m, (n k : ℂ) * x k))
+      fun_prop
+    have hcomp : IsCompact (Set.pi Set.univ (fun _ : Fin m ↦ Set.Icc (0 : ℝ) 1)) :=
+      isCompact_univ_pi fun _ : Fin m ↦ isCompact_Icc (a := (0 : ℝ)) (b := 1)
+    have hfin : IsFiniteMeasure (unitCubeMeasure m) := ⟨by
+      rw [unitCubeMeasure_eq_restrict, Measure.restrict_apply_univ, unitCubeSet_eq_pi]
+      exact hcomp.measure_lt_top⟩
+    obtain ⟨B, hB⟩ := hcomp.exists_bound_of_continuousOn hg_cont.continuousOn
+    have hg_mem : MemLp g 2 (unitCubeMeasure m) := by
+      refine MemLp.of_bound hg_cont.aestronglyMeasurable B ?_
+      rw [unitCubeMeasure_eq_restrict, unitCubeSet_eq_pi]
+      filter_upwards [ae_restrict_mem (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc)]
+        with x hx
+      exact hB x hx
+    exact ⟨L, g, ⟨cubeFourierCoeff f, rfl⟩,
+      (hf.sub hg_mem).integrable_norm_pow (by norm_num), hL L le_rfl⟩
 
 end FourierTorus
 

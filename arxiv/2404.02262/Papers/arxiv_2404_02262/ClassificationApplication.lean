@@ -17,8 +17,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 # Cognitive Radio Interference Classification Application (`arXiv:2404.02262v1`)
 
 Formalizes the Section 4 cognitive radio primary-user interference classification application
-(`\label{sec_conc}`, lines 436–442) of Ghurumuruhan Ganesan (`arXiv:2404.02262v1`), together with
-a binary-indicator specialization and explicit non-atomic inhomogeneous witnesses on `ℝ^d`.
+(lines 436–442) of Ghurumuruhan Ganesan (`arXiv:2404.02262v1`), together with a binary-indicator
+specialization and explicit non-atomic inhomogeneous witnesses on `ℝ^d`.
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ a binary-indicator specialization and explicit non-atomic inhomogeneous witnesse
   `{0, 1}`-valued interference indicators `h_i` yielding pairwise distinct joint laws
   `inhomLabelJointMeasure μ (h i)` on `ℝ^d` (`d > 0`).
 - `exists_inhomogeneous_nontrivial_bayes_classification_witness`: explicit non-atomic
-  inhomogeneous witness for Theorem 3.1 (`\label{thm_ax}`) with pairwise distinct joint laws
+  inhomogeneous witness for Theorem 3.1 with pairwise distinct joint laws
   `inhomLabelJointMeasure μ (h i)` and strictly non-degenerate Bayes error
   `L^* = 1 / 4 ∈ (0, 1 / 2)`.
 
@@ -299,7 +299,7 @@ dimension `d > 0`, there exist a non-atomic probability measure `μ` on `ℝ^d`,
 `[0, 1]`-valued conditional label probabilities `h_i` inducing pairwise distinct joint laws
 `inhomLabelJointMeasure μ (h i)`, and a limiting function `hLim` with `μ {x | hLim x = 1 / 2} = 0`
 and strictly interior Bayes error `bayesClassError μ hLim = 1 / 4 ∈ (0, 1 / 2)` satisfying all
-hypotheses and conclusions of Theorem 3.1 (`\label{thm_ax}`). -/
+hypotheses and conclusions of Theorem 3.1. -/
 theorem exists_inhomogeneous_nontrivial_bayes_classification_witness {d : ℕ} (hd : 0 < d) :
     ∃ (μ : Measure (ℝ^d)) (_ : IsProbabilityMeasure μ) (_ : NullSingletonClass μ)
       (h : ℕ → ℝ^d → ℝ) (hLim : ℝ^d → ℝ),

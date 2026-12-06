@@ -33,7 +33,7 @@ axioms.
 
 ## Source correspondence
 
-- `arXiv:2403.15595v1`: `\label{casiApertura}`, and `\label{monopen}`.
+- `arXiv:2403.15595v1`: Lemma 4.1, Propositions 4.2, 4.4, 4.5, and Proposition 4.7.
 
 ## Formalization Notes
 

@@ -23,8 +23,8 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Best-of-$N$ Alignment: Asymptotic Type Convergence
 
-Formalization of Lemma 7 (`\label{lemma:type_convergence}`, `main.tex:986-992`) and Appendix C
-(`main.tex:1442-1512`) of Yang, Salamatian, Sun, Suresh, and Beirami (arXiv:2404.01730v1):
+Formalization of Lemma 7 (`main.tex:986-992`) and Appendix C (`main.tex:1442-1512`) of Yang,
+Salamatian, Sun, Suresh, and Beirami (arXiv:2404.01730v1):
 exponential concentration of the empirical type $t(Y^m)$ of a best-of-$N(m)$ sequence around the
 optimal KL-tilted distribution $\phi_\delta = T(q, p, \alpha(\delta))$ for
 $N(m) = \max(1, \lfloor e^{m\delta} \rfloor)$.
@@ -36,20 +36,26 @@ $N(m) = \max(1, \lfloor e^{m\delta} \rfloor)$.
   `Papers.arxiv_2404_01730.bestOfNSampleCount_le_exp`
 - `Papers.arxiv_2404_01730.seqReward`,
   `Papers.arxiv_2404_01730.seqReward_eq_neg_mul_crossEntropy`
-- `Papers.arxiv_2404_01730.tendsto_bestOfNPMF_type_deviation`
+- `Papers.arxiv_2404_01730.tendsto_bestOfNPMF_type_deviation`,
+  `Papers.arxiv_2404_01730.tendsto_bestOfNPMF_type_deviation_of_ge`,
+  `Papers.arxiv_2404_01730.tendsto_bestOfNPMF_type_deviation_all_budgets`
 
 ## Source correspondence
 
 - `main.tex` (arXiv:2404.01730v1):
-  - Lemma 7 `\label{lemma:type_convergence}` & Appendix C (L986–992, L1442–1512):
-    `bestOfNSampleCount`, `seqReward`, `tendsto_bestOfNPMF_type_deviation`.
+  - Lemma 7 (type convergence) & Appendix C (L986–992, L1442–1512):
+    `bestOfNSampleCount`, `seqReward`, `tendsto_bestOfNPMF_type_deviation`,
+    `tendsto_bestOfNPMF_type_deviation_of_ge`, `tendsto_bestOfNPMF_type_deviation_all_budgets`.
 
 ## Formalization notes
 
-- As in Lemma 4 (`main.tex:546`), Lemma 7 (`main.tex:988`) states $\delta \in [0, \log(1/\zeta)]$,
+- As in Lemma 4 (`main.tex:546`), Lemma 7 (`main.tex:988`) writes $\delta \in [0, \log(1/\zeta)]$,
   whereas the tilt parameter $\alpha(\delta)$ solving $D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p) =
-  \delta$ exists on $[0, -\log p(k_{\max}))$; `tendsto_bestOfNPMF_type_deviation` uses the
-  sharp hypothesis $0 \le \delta < -\log p(k_{\max})$.
+  \delta$ exists on $[0, -\log p(k_{\max}))$; `tendsto_bestOfNPMF_type_deviation` covers
+  $0 \le \delta < -\log p(k_{\max})$, `tendsto_bestOfNPMF_type_deviation_of_ge` covers the
+  saturated regime $\delta \ge -\log p(k_{\max})$ (where the optimal aligned model is
+  $\delta_{k_{\max}}$), and `tendsto_bestOfNPMF_type_deviation_all_budgets` unifies all
+  $\delta \ge 0$ (including $[0, \log(1/\zeta)]$).
 -/
 
 public section
@@ -442,7 +448,7 @@ private lemma exists_ce_gap_of_kl_le {K : ℕ} [NeZero K] {p q : PMF (Fin K)}
 
 private lemma exists_interior_tilted_probe {K : ℕ} {p q : PMF (Fin K)}
     (hp : ∀ k : Fin K, p k ≠ 0) {ϕ : PMF (Fin K)} {δ η₀ : ℝ}
-    (hδ : 0 < δ) (hη₀ : 0 < η₀) (hkl_eq : realKL ϕ p = δ) :
+    (hδ : 0 < δ) (hη₀ : 0 < η₀) (hkl_bound : realKL ϕ p ≤ δ) :
     ∃ ψ : PMF (Fin K), (∀ k : Fin K, ψ k ≠ 0) ∧
       realCrossEntropy ψ q ≤ realCrossEntropy ϕ q + η₀ / 2 ∧ realKL ψ p < δ := by
   let D_ce := |realCrossEntropy p q - realCrossEntropy ϕ q| + 1
@@ -494,7 +500,9 @@ private lemma exists_interior_tilted_probe {K : ℕ} {p q : PMF (Fin K)}
         show (1 - θ) * ((ϕ k).toReal * Real.log ((ϕ k).toReal / (p k).toReal)) =
           (p k).toReal * ((1 - θ) * (t * Real.log t)) by dsimp only [t]; field_simp [hp_pos.ne']]
       exact mul_le_mul_of_nonneg_left hconv hp_pos.le
-    rw [hkl_eq] at hkl_le; nlinarith
+    have hprod_le : (1 - θ) * realKL ϕ p ≤ (1 - θ) * δ :=
+      mul_le_mul_of_nonneg_left hkl_bound (by linarith)
+    nlinarith
 
 private lemma mul_log_lipschitz_half {a b : ℝ} (hb_pos : 0 < b) (hb_le : b ≤ 1)
     (hab : |a - b| ≤ b / 2) :
@@ -730,30 +738,27 @@ private lemma union_bound_type_deviation {K m : ℕ} (hm : 1 ≤ m) (p q ϕ : PM
     (Real.exp_nonneg _)
 
 private lemma tendsto_type_deviation_pos_delta {K : ℕ} [NeZero K] {ζ : ℝ} {p q : PMF (Fin K)}
-    (hp : InSimplexInterior ζ p) (hq : InSimplexInterior ζ q) {δ α ε c c₀ η₀ : ℝ}
+    (hp : InSimplexInterior ζ p) (hq : InSimplexInterior ζ q) (ϕ : PMF (Fin K))
+    {δ ε c c₀ η₀ : ℝ}
     (hδ_pos : 0 < δ) (hc_le_c₀ : c ≤ c₀) (hc_le1 : c ≤ 1) (hη₀ : 0 < η₀)
-    (hα_eq : realKL (mismatchedTilt hp.apply_ne_zero hq.apply_ne_zero α) p = δ)
+    (hϕ_kl : realKL ϕ p ≤ δ)
     [DecidableEq (PMF (Fin K))]
     (h_case1 : ∀ m : ℕ, (hm : 1 ≤ m) → ∀ lam : PMF (Fin K), δ + c ≤ realKL lam p →
       ∑ y ∈ Finset.univ.filter (fun y : Fin m → Fin K ↦ seqType hm y = lam),
         (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m) y).toReal ≤
       Real.exp (-c * (m : ℝ)))
     (hce_gap : ∀ lam : PMF (Fin K), realKL lam p ≤ δ + c₀ →
-      (∃ k : Fin K,
-        ε < |(lam k).toReal - (mismatchedTilt hp.apply_ne_zero hq.apply_ne_zero α k).toReal|) →
-      realCrossEntropy (mismatchedTilt hp.apply_ne_zero hq.apply_ne_zero α) q + η₀ ≤
-        realCrossEntropy lam q) :
+      (∃ k : Fin K, ε < |(lam k).toReal - (ϕ k).toReal|) →
+      realCrossEntropy ϕ q + η₀ ≤ realCrossEntropy lam q) :
     ∀ᶠ m : ℕ in atTop,
       (if hm : 1 ≤ m then
         ∑ y ∈ Finset.univ.filter (fun y : Fin m → Fin K ↦
-          ∃ k : Fin K, ε < |(seqType hm y k).toReal -
-            (mismatchedTilt hp.apply_ne_zero hq.apply_ne_zero α k).toReal|),
+          ∃ k : Fin K, ε < |(seqType hm y k).toReal - (ϕ k).toReal|),
           (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m) y).toReal
       else 0) ≤ ((m : ℝ) + 1) ^ K * Real.exp (-c * (m : ℝ)) := by
   classical
-  set ϕ := mismatchedTilt hp.apply_ne_zero hq.apply_ne_zero α
   obtain ⟨ψ, hψ_supp, hψ_ce, hψ_kl⟩ :=
-    exists_interior_tilted_probe (q := q) hp.apply_ne_zero hδ_pos hη₀ hα_eq
+    exists_interior_tilted_probe (q := q) hp.apply_ne_zero hδ_pos hη₀ hϕ_kl
   let δ_mid : ℝ := (realKL ψ p + δ) / 2
   let γ : ℝ := δ - δ_mid
   have hγ_pos : 0 < γ := by dsimp only [γ, δ_mid]; linarith
@@ -905,8 +910,8 @@ theorem tendsto_bestOfNPMF_type_deviation_of_tilt {K : ℕ} [NeZero K] {ζ : ℝ
     have hϕp : ϕ = p := (realKL_eq_zero_iff fun k _ ↦
       (p.mem_support_iff k).2 (hp.apply_ne_zero k)).mp hδ_zero.symm
     exact h_case1_zero lam (by linarith [hkl_gap0 lam (hϕp ▸ hdev)])
-  · exact tendsto_type_deviation_pos_delta hp hq hδ_pos hc_le_c₀ (min_le_right _ _)
-      hη₀ rfl h_case1 hce_gap
+  · exact tendsto_type_deviation_pos_delta hp hq ϕ hδ_pos hc_le_c₀ (min_le_right _ _)
+      hη₀ le_rfl h_case1 hce_gap
 
 /-- Lemma 7 (`lemma:type_convergence`, `main.tex:986-992`, Appendix C `main.tex:1442-1512`):
 under Assumptions 1–2, for $0 \le \delta < -\log p(k_{\max})$ and
@@ -934,6 +939,203 @@ theorem tendsto_bestOfNPMF_type_deviation {K : ℕ} [NeZero K] {ζ : ℝ} {p q :
   have hdev := tendsto_bestOfNPMF_type_deviation_of_tilt hp hq hα0 hε
   dsimp only at hdev
   rwa [hα_eq] at hdev
+
+/-- Saturated regime of Lemma 7 (`lemma:type_convergence`, `main.tex:986-992`): when
+$\delta \ge -\log p(k_{\max})$ (where the unique optimal KL-aligned model is $\delta_{k_{\max}}$),
+the empirical type $t(Y^m)$ of $Y^m \sim \pi_{N(m)}^m$
+($N(m) = \max(1, \lfloor e^{m\delta} \rfloor)$) still converges in probability to
+$\delta_{k_{\max}}$ as $m \to \infty$. -/
+theorem tendsto_bestOfNPMF_type_deviation_of_ge {K : ℕ} [NeZero K] {ζ : ℝ} {p q : PMF (Fin K)}
+    (hp : InSimplexInterior ζ p) (hq : InSimplexInterior ζ q)
+    (kmax : Fin K) (hkmax : ∀ k : Fin K, k ≠ kmax → (q k).toReal < (q kmax).toReal)
+    {δ : ℝ} (hδ : -Real.log (p kmax).toReal ≤ δ) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun m : ℕ ↦
+      if hm : 1 ≤ m then
+        ∑ y ∈ Finset.univ.filter (fun y : Fin m → Fin K ↦
+          ∃ k : Fin K, ε < |(seqType hm y k).toReal - (PMF.pure kmax k).toReal|),
+          (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m) y).toReal
+      else 0) atTop (𝓝 0) := by
+  classical
+  by_cases hK : 2 ≤ K
+  · have hp_pos := hp.apply_toReal_pos kmax
+    have hp_lt1 := hp.apply_toReal_lt_one hK kmax
+    have hlog_neg : Real.log (p kmax).toReal < 0 := Real.log_neg hp_pos hp_lt1
+    have hδ_pos : 0 < δ := lt_of_lt_of_le (neg_pos.mpr hlog_neg) hδ
+    let S_ne : Finset (Fin K) := Finset.univ.erase kmax
+    have hS_ne : S_ne.Nonempty := by
+      rw [← Finset.card_pos, Finset.card_erase_of_mem (Finset.mem_univ kmax),
+        Finset.card_univ, Fintype.card_fin]
+      omega
+    let gap : Fin K → ℝ := fun k ↦ (-Real.log (q k).toReal) - (-Real.log (q kmax).toReal)
+    let Δq : ℝ := S_ne.inf' hS_ne gap
+    have hΔq_pos : 0 < Δq := by
+      rw [Finset.lt_inf'_iff]
+      intro k hk
+      have hkne : k ≠ kmax := (Finset.mem_erase.mp hk).1
+      have hq_pos := hq.apply_toReal_pos k
+      dsimp only [gap]
+      linarith [Real.log_lt_log hq_pos (hkmax k hkne)]
+    have hη₀ : 0 < ε * Δq := mul_pos hε hΔq_pos
+    have hpure_kl : realKL (PMF.pure kmax) p ≤ δ := by
+      have heq : realKL (PMF.pure kmax) p = -Real.log (p kmax).toReal := by
+        rw [realKL_def, Finset.sum_eq_single kmax]
+        · simp [PMF.pure_apply, Real.log_inv]
+        · intro z _ hzk; simp [PMF.pure_apply, hzk]
+        · intro h; exact (h (Finset.mem_univ kmax)).elim
+      exact heq.le.trans hδ
+    have hpure_ce : realCrossEntropy (PMF.pure kmax) q = -Real.log (q kmax).toReal := by
+      rw [realCrossEntropy_def, Finset.sum_eq_single kmax]
+      · simp [PMF.pure_apply]
+      · intro z _ hzk; simp [PMF.pure_apply, hzk]
+      · intro h; exact (h (Finset.mem_univ kmax)).elim
+    have hce_gap : ∀ lam : PMF (Fin K), realKL lam p ≤ δ + 1 →
+        (∃ k : Fin K, ε < |(lam k).toReal - (PMF.pure kmax k).toReal|) →
+        realCrossEntropy (PMF.pure kmax) q + ε * Δq ≤ realCrossEntropy lam q := by
+      intro lam _ ⟨k, hk⟩
+      have hsum_ne : ∑ j ∈ S_ne, (lam j).toReal = 1 - (lam kmax).toReal := by
+        have h1 := lam.sum_toReal_eq_one
+        rw [← Finset.add_sum_erase Finset.univ (fun j : Fin K ↦ (lam j).toReal)
+          (Finset.mem_univ kmax)] at h1
+        dsimp only [S_ne]
+        linarith
+      have heps_lt : ε ≤ ∑ j ∈ S_ne, (lam j).toReal := by
+        by_cases hkk : k = kmax
+        · subst hkk
+          have hle1 : (lam k).toReal ≤ 1 :=
+            ENNReal.toReal_mono ENNReal.one_ne_top (lam.coe_le_one k)
+          simp only [PMF.pure_apply, ↓reduceIte, ENNReal.toReal_one] at hk
+          rw [abs_of_nonpos (by linarith)] at hk
+          linarith
+        · have hmem : k ∈ S_ne := Finset.mem_erase.mpr ⟨hkk, Finset.mem_univ k⟩
+          simp only [PMF.pure_apply, hkk, ↓reduceIte, ENNReal.toReal_zero, sub_zero,
+            abs_of_nonneg ENNReal.toReal_nonneg] at hk
+          have hle_sum : (lam k).toReal ≤ ∑ j ∈ S_ne, (lam j).toReal :=
+            Finset.single_le_sum (fun _ _ ↦ ENNReal.toReal_nonneg) hmem
+          linarith
+      have hce_diff : realCrossEntropy lam q - realCrossEntropy (PMF.pure kmax) q =
+          ∑ j ∈ S_ne, (lam j).toReal * gap j := by
+        rw [hpure_ce, realCrossEntropy_def]
+        calc (∑ j : Fin K, (lam j).toReal * (-Real.log (q j).toReal)) -
+              (-Real.log (q kmax).toReal)
+            = (∑ j : Fin K, (lam j).toReal * (-Real.log (q j).toReal)) -
+                (∑ j : Fin K, (lam j).toReal) * (-Real.log (q kmax).toReal) := by
+              rw [lam.sum_toReal_eq_one, one_mul]
+          _ = ∑ j : Fin K, (lam j).toReal * gap j := by
+              rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
+              exact Finset.sum_congr rfl fun j _ ↦ by dsimp only [gap]; ring
+          _ = ∑ j ∈ S_ne, (lam j).toReal * gap j := by
+              have h_er := Finset.add_sum_erase Finset.univ
+                (fun j : Fin K ↦ (lam j).toReal * gap j) (Finset.mem_univ kmax)
+              have h0 : (lam kmax).toReal * gap kmax = 0 := by simp [gap]
+              rw [h0, zero_add] at h_er
+              exact h_er.symm
+      have hsum_ge : (∑ j ∈ S_ne, (lam j).toReal) * Δq ≤ ∑ j ∈ S_ne, (lam j).toReal * gap j := by
+        rw [Finset.sum_mul]
+        exact Finset.sum_le_sum fun j hj ↦ mul_le_mul_of_nonneg_left
+          (Finset.inf'_le gap hj) ENNReal.toReal_nonneg
+      nlinarith
+    have h_case1 : ∀ m : ℕ, (hm : 1 ≤ m) → ∀ lam : PMF (Fin K), δ + 1 ≤ realKL lam p →
+        ∑ y ∈ Finset.univ.filter (fun y : Fin m → Fin K ↦ seqType hm y = lam),
+          (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m) y).toReal ≤
+        Real.exp (-1 * (m : ℝ)) := fun m hm lam hkl ↦ by
+      refine ((sum_bestOfNPMF_filter_type_eq_le hm hq.apply_ne_zero (p := p) δ lam).trans
+        (mul_le_mul (bestOfNSampleCount_le_exp hδ_pos.le m)
+          (pmfPi_prob_seqType_eq_le_exp_neg_kl hm hp.apply_ne_zero lam)
+          (Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg) (Real.exp_nonneg _))).trans ?_
+      rw [← Real.exp_add]
+      refine Real.exp_le_exp.mpr ?_
+      have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+      nlinarith
+    have h_nn : ∀ m : ℕ, 0 ≤ if hm : 1 ≤ m then
+        ∑ y ∈ Finset.univ.filter (fun y : Fin m → Fin K ↦
+          ∃ k : Fin K, ε < |(seqType hm y k).toReal - (PMF.pure kmax k).toReal|),
+          (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m) y).toReal
+      else 0 := fun m ↦ by
+        split_ifs; exacts [Finset.sum_nonneg fun _ _ ↦ ENNReal.toReal_nonneg, le_rfl]
+    refine squeeze_zero' (Eventually.of_forall h_nn) ?_ (tendsto_poly_mul_exp_neg (K := K) one_pos)
+    exact tendsto_type_deviation_pos_delta hp hq (PMF.pure kmax) hδ_pos le_rfl le_rfl hη₀
+      hpure_kl h_case1 hce_gap
+  · have hK1 : K = 1 := by
+      have := NeZero.pos K
+      omega
+    subst hK1
+    have hzero : ∀ m : ℕ, (if hm : 1 ≤ m then
+        ∑ y ∈ Finset.univ.filter (fun y : Fin m → Fin 1 ↦
+          ∃ k : Fin 1, ε < |(seqType hm y k).toReal - (PMF.pure kmax k).toReal|),
+          (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m) y).toReal
+        else 0) = 0 := fun m ↦ by
+      split_ifs with hm
+      · refine Finset.sum_eq_zero fun y hy ↦ ?_
+        obtain ⟨k, hk⟩ := (Finset.mem_filter.mp hy).2
+        have hkk : k = kmax := Subsingleton.elim k kmax
+        subst hkk
+        have h1 : (seqType hm y k).toReal = 1 := by
+          have hs := (seqType hm y).sum_toReal_eq_one
+          rw [Finset.sum_eq_single k (fun z _ hz ↦ absurd (Subsingleton.elim z k) hz)
+            (fun h ↦ (h (Finset.mem_univ k)).elim)] at hs
+          exact hs
+        rw [h1] at hk
+        simp only [PMF.pure_apply, ↓reduceIte, ENNReal.toReal_one, sub_self, abs_zero] at hk
+        linarith
+      · rfl
+    simp_rw [hzero]
+    exact tendsto_const_nhds
+
+/-- Complete two-regime Lemma 7 (`lemma:type_convergence`, `main.tex:986-992`): under Assumptions
+1–2, for **every** $\delta \ge 0$ (in particular every $\delta \in [0, \log(1/\zeta)]$), there is a
+unique single-letter distribution $\phi_\delta$ whose product $\phi_\delta^{\otimes m}$ is the
+unique optimal KL-aligned model at budget $m \delta$ for all $m \ge 1$, and the empirical type
+$t(Y^m)$ of $Y^m \sim \pi_{N(m)}^m$ ($N(m) = \max(1, \lfloor e^{m \delta} \rfloor)$) converges in
+probability to $\phi_\delta$ as $m \to \infty$. -/
+theorem tendsto_bestOfNPMF_type_deviation_all_budgets {K : ℕ} [NeZero K] {ζ : ℝ}
+    {p q : PMF (Fin K)} (hp : InSimplexInterior ζ p) (hq : InSimplexInterior ζ q)
+    (kmax : Fin K) (hkmax : ∀ k : Fin K, k ≠ kmax → (q k).toReal < (q kmax).toReal)
+    {δ : ℝ} (hδ0 : 0 ≤ δ) :
+    ∃! ϕδ : PMF (Fin K),
+      (∀ m : ℕ, 1 ≤ m →
+        IsOptimalKLAligned (pmfPi m p) (pmfPi m q) (pmfPi m ϕδ) ((m : ℝ) * δ) ∧
+        ∀ ψ : PMF (Fin m → Fin K),
+          IsOptimalKLAligned (pmfPi m p) (pmfPi m q) ψ ((m : ℝ) * δ) → ψ = pmfPi m ϕδ) ∧
+      (∀ ε : ℝ, 0 < ε → Tendsto (fun m : ℕ ↦
+        if hm : 1 ≤ m then
+          ∑ y ∈ Finset.univ.filter (fun y : Fin m → Fin K ↦
+            ∃ k : Fin K, ε < |(seqType hm y k).toReal - (ϕδ k).toReal|),
+            (bestOfNPMF (one_le_bestOfNSampleCount δ m) (pmfPi m p) (seqReward q m) y).toReal
+        else 0) atTop (𝓝 0)) := by
+  have hp0 := hp.apply_ne_zero
+  have hq0 := hq.apply_ne_zero
+  have hpi_inj : ∀ ϕ₁ ϕ₂ : PMF (Fin K), pmfPi 1 ϕ₁ = pmfPi 1 ϕ₂ → ϕ₁ = ϕ₂ := by
+    intro ϕ₁ ϕ₂ h
+    ext k
+    have hk := congrArg (fun μ : PMF (Fin 1 → Fin K) ↦ μ (fun _ ↦ k)) h
+    simpa [pmfPi_apply] using hk
+  by_cases hlt : δ < -Real.log (p kmax).toReal
+  · obtain ⟨α, ⟨hα0, hα_eq⟩, _⟩ := existsUnique_tiltParameter hp0 hq0 kmax hkmax hδ0 hlt
+    set ϕδ := mismatchedTilt hp0 hq0 α
+    refine ⟨ϕδ, ⟨fun m _ ↦ ?_, fun ε hε ↦ ?_⟩, fun ψ ⟨hψ_opt, _⟩ ↦ ?_⟩
+    · obtain ⟨β, ⟨hβ0, hβ_eq, _, hopt, huniq⟩, _⟩ :=
+        solution_to_KL_RL_iid hp hq kmax hkmax hδ0 hlt m
+      have hba : β = α := by
+        obtain ⟨γ, _, hγ_uniq⟩ := existsUnique_tiltParameter hp0 hq0 kmax hkmax hδ0 hlt
+        exact (hγ_uniq β ⟨hβ0, hβ_eq⟩).trans (hγ_uniq α ⟨hα0, hα_eq⟩).symm
+      rw [hba] at hopt huniq
+      exact ⟨hopt, huniq⟩
+    · have hdev := tendsto_bestOfNPMF_type_deviation_of_tilt hp hq hα0 hε
+      dsimp only at hdev
+      rwa [hα_eq] at hdev
+    · obtain ⟨β, ⟨hβ0, hβ_eq, _, _, huniq⟩, _⟩ :=
+        solution_to_KL_RL_iid hp hq kmax hkmax hδ0 hlt 1
+      have hba : β = α := by
+        obtain ⟨γ, _, hγ_uniq⟩ := existsUnique_tiltParameter hp0 hq0 kmax hkmax hδ0 hlt
+        exact (hγ_uniq β ⟨hβ0, hβ_eq⟩).trans (hγ_uniq α ⟨hα0, hα_eq⟩).symm
+      rw [hba] at huniq
+      exact hpi_inj ψ ϕδ (huniq (pmfPi 1 ψ) (hψ_opt 1 le_rfl).1)
+  · have hge : -Real.log (p kmax).toReal ≤ δ := le_of_not_gt hlt
+    refine ⟨PMF.pure kmax, ⟨fun m _ ↦ pure_kmax_isOptimalKLAligned_iid_of_ge hp hq kmax hkmax hge m,
+        fun ε hε ↦ tendsto_bestOfNPMF_type_deviation_of_ge hp hq kmax hkmax hge hε⟩,
+      fun ψ ⟨hψ_opt, _⟩ ↦ hpi_inj ψ (PMF.pure kmax)
+        ((pure_kmax_isOptimalKLAligned_iid_of_ge hp hq kmax hkmax hge 1).2
+          (pmfPi 1 ψ) (hψ_opt 1 le_rfl).1)⟩
 
 end TypeConvergence
 

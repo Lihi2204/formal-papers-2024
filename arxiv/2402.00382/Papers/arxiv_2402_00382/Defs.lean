@@ -19,55 +19,55 @@ regression under bounded minimum singular value and covariate shift.
 
 ## Main declarations
 
-- **Design classes & Loewner bounds**: `Papers.«arxiv-2402.00382».designClass`,
-  `Papers.«arxiv-2402.00382».mem_designClass_iff_norm_sq_le`,
-  `Papers.«arxiv-2402.00382».posDef_gram_of_mem_designClass`,
-  `Papers.«arxiv-2402.00382».isUnit_det_gram_of_mem_designClass`,
-  `Papers.«arxiv-2402.00382».scaledIdentityDesign`,
-  `Papers.«arxiv-2402.00382».scaledIdentityDesign_transpose_mul_self`,
-  `Papers.«arxiv-2402.00382».one_div_smul_scaledIdentityDesign_gram`,
-  `Papers.«arxiv-2402.00382».scaledIdentityDesign_mem_designClass`,
-  `Papers.«arxiv-2402.00382».designClass_eq_empty_of_lt`,
-  `Papers.«arxiv-2402.00382».designClass_nonempty_iff`,
-  `Papers.«arxiv-2402.00382».posSemidef_inv_sub_inv`,
-  `Papers.«arxiv-2402.00382».posSemidef_seq_sub_ols_cov`,
-  `Papers.«arxiv-2402.00382».diagDesignClass`,
-  `Papers.«arxiv-2402.00382».designClass_subset_diagDesignClass`,
-  `Papers.«arxiv-2402.00382».covariate_shift_second_moment_le`.
-- **Gaussian regression, OLS & STOLS**: `Papers.«arxiv-2402.00382».linearRegMeasure`,
-  `Papers.«arxiv-2402.00382».isGaussian_linearRegMeasure`,
-  `Papers.«arxiv-2402.00382».isProbabilityMeasure_linearRegMeasure`,
-  `Papers.«arxiv-2402.00382».olsCLM`,
-  `Papers.«arxiv-2402.00382».olsEstimate`, `Papers.«arxiv-2402.00382».ofLp_olsEstimate`,
-  `Papers.«arxiv-2402.00382».continuous_olsEstimate`,
-  `Papers.«arxiv-2402.00382».measurable_olsEstimate`,
-  `Papers.«arxiv-2402.00382».olsEstimate_toEuclideanLin`,
-  `Papers.«arxiv-2402.00382».map_olsEstimate_linearRegMeasure`,
-  `Papers.«arxiv-2402.00382».map_olsEstimate_apply_linearRegMeasure`,
-  `Papers.«arxiv-2402.00382».integrable_olsEstimate_sub_sq`,
-  `Papers.«arxiv-2402.00382».stolsEstimate`,
-  `Papers.«arxiv-2402.00382».stolsEstimate_apply`,
-  `Papers.«arxiv-2402.00382».stolsEstimate_zero_left`,
-  `Papers.«arxiv-2402.00382».continuous_stolsEstimate`,
-  `Papers.«arxiv-2402.00382».measurable_stolsEstimate`,
-  `Papers.«arxiv-2402.00382».eq_softThreshold_iff_forall_le`.
-- **Penalized Lasso & oracle risk**: `Papers.«arxiv-2402.00382».lassoObj`,
-  `Papers.«arxiv-2402.00382».continuous_lassoObj`,
-  `Papers.«arxiv-2402.00382».lassoObj_eq_two_mul_lassoObjective`,
-  `Papers.«arxiv-2402.00382».lassoObj_optimality_gap`,
-  `Papers.«arxiv-2402.00382».existsUnique_lassoObj_minimizer`,
-  `Papers.«arxiv-2402.00382».lassoEstimate`, `Papers.«arxiv-2402.00382».lassoObj_lassoEstimate_le`,
-  `Papers.«arxiv-2402.00382».lassoEstimate_eq_iff`, `Papers.«arxiv-2402.00382».lassoEstimate_zero`,
-  `Papers.«arxiv-2402.00382».norm_lassoEstimate_sub_le`,
-  `Papers.«arxiv-2402.00382».continuousOn_lassoEstimate`,
-  `Papers.«arxiv-2402.00382».measurable_lassoEstimate`,
-  `Papers.«arxiv-2402.00382».oracleLassoSqErr`,
-  `Papers.«arxiv-2402.00382».oracleLassoSqErr_nonneg`,
-  `Papers.«arxiv-2402.00382».oracleLassoSqErr_le`,
-  `Papers.«arxiv-2402.00382».oracleLassoSqErr_le_ols`,
-  `Papers.«arxiv-2402.00382».oracleLassoSqErr_eq_iInf_rat`,
-  `Papers.«arxiv-2402.00382».measurable_oracleLassoSqErr`,
-  `Papers.«arxiv-2402.00382».integrable_oracleLassoSqErr`.
+- **Design classes & Loewner bounds**: `Papers.arxiv_2402_00382.designClass`,
+  `Papers.arxiv_2402_00382.mem_designClass_iff_norm_sq_le`,
+  `Papers.arxiv_2402_00382.posDef_gram_of_mem_designClass`,
+  `Papers.arxiv_2402_00382.isUnit_det_gram_of_mem_designClass`,
+  `Papers.arxiv_2402_00382.scaledIdentityDesign`,
+  `Papers.arxiv_2402_00382.scaledIdentityDesign_transpose_mul_self`,
+  `Papers.arxiv_2402_00382.one_div_smul_scaledIdentityDesign_gram`,
+  `Papers.arxiv_2402_00382.scaledIdentityDesign_mem_designClass`,
+  `Papers.arxiv_2402_00382.designClass_eq_empty_of_lt`,
+  `Papers.arxiv_2402_00382.designClass_nonempty_iff`,
+  `Papers.arxiv_2402_00382.posSemidef_inv_sub_inv`,
+  `Papers.arxiv_2402_00382.posSemidef_seq_sub_ols_cov`,
+  `Papers.arxiv_2402_00382.diagDesignClass`,
+  `Papers.arxiv_2402_00382.designClass_subset_diagDesignClass`,
+  `Papers.arxiv_2402_00382.covariate_shift_second_moment_le`.
+- **Gaussian regression, OLS & STOLS**: `Papers.arxiv_2402_00382.linearRegMeasure`,
+  `Papers.arxiv_2402_00382.isGaussian_linearRegMeasure`,
+  `Papers.arxiv_2402_00382.isProbabilityMeasure_linearRegMeasure`,
+  `Papers.arxiv_2402_00382.olsCLM`,
+  `Papers.arxiv_2402_00382.olsEstimate`, `Papers.arxiv_2402_00382.ofLp_olsEstimate`,
+  `Papers.arxiv_2402_00382.continuous_olsEstimate`,
+  `Papers.arxiv_2402_00382.measurable_olsEstimate`,
+  `Papers.arxiv_2402_00382.olsEstimate_toEuclideanLin`,
+  `Papers.arxiv_2402_00382.map_olsEstimate_linearRegMeasure`,
+  `Papers.arxiv_2402_00382.map_olsEstimate_apply_linearRegMeasure`,
+  `Papers.arxiv_2402_00382.integrable_olsEstimate_sub_sq`,
+  `Papers.arxiv_2402_00382.stolsEstimate`,
+  `Papers.arxiv_2402_00382.stolsEstimate_apply`,
+  `Papers.arxiv_2402_00382.stolsEstimate_zero_left`,
+  `Papers.arxiv_2402_00382.continuous_stolsEstimate`,
+  `Papers.arxiv_2402_00382.measurable_stolsEstimate`,
+  `Papers.arxiv_2402_00382.eq_softThreshold_iff_forall_le`.
+- **Penalized Lasso & oracle risk**: `Papers.arxiv_2402_00382.lassoObj`,
+  `Papers.arxiv_2402_00382.continuous_lassoObj`,
+  `Papers.arxiv_2402_00382.lassoObj_eq_two_mul_lassoObjective`,
+  `Papers.arxiv_2402_00382.lassoObj_optimality_gap`,
+  `Papers.arxiv_2402_00382.existsUnique_lassoObj_minimizer`,
+  `Papers.arxiv_2402_00382.lassoEstimate`, `Papers.arxiv_2402_00382.lassoObj_lassoEstimate_le`,
+  `Papers.arxiv_2402_00382.lassoEstimate_eq_iff`, `Papers.arxiv_2402_00382.lassoEstimate_zero`,
+  `Papers.arxiv_2402_00382.norm_lassoEstimate_sub_le`,
+  `Papers.arxiv_2402_00382.continuousOn_lassoEstimate`,
+  `Papers.arxiv_2402_00382.measurable_lassoEstimate`,
+  `Papers.arxiv_2402_00382.oracleLassoSqErr`,
+  `Papers.arxiv_2402_00382.oracleLassoSqErr_nonneg`,
+  `Papers.arxiv_2402_00382.oracleLassoSqErr_le`,
+  `Papers.arxiv_2402_00382.oracleLassoSqErr_le_ols`,
+  `Papers.arxiv_2402_00382.oracleLassoSqErr_eq_iInf_rat`,
+  `Papers.arxiv_2402_00382.measurable_oracleLassoSqErr`,
+  `Papers.arxiv_2402_00382.integrable_oracleLassoSqErr`.
 
 ## Source correspondence
 
@@ -108,13 +108,13 @@ section DesignClasses
 def designClass (n d : ℕ) (B : ℝ) : Set (Matrix (Fin n) (Fin d) ℝ) :=
   {X | ((1 / (n : ℝ)) • (Xᵀ * X) - (1 / B) • (1 : Matrix (Fin d) (Fin d) ℝ)).PosSemidef}
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».designClass`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.designClass`. -/
 lemma designClass_def (n d : ℕ) (B : ℝ) :
     designClass n d B =
       {X | ((1 / (n : ℝ)) • (Xᵀ * X) - (1 / B) • (1 : Matrix (Fin d) (Fin d) ℝ)).PosSemidef} := by
   rfl
 
-/-- Membership characterization for `Papers.«arxiv-2402.00382».designClass`. -/
+/-- Membership characterization for `Papers.arxiv_2402_00382.designClass`. -/
 @[simp, grind =]
 lemma mem_designClass_iff {n d : ℕ} {B : ℝ} {X : Matrix (Fin n) (Fin d) ℝ} :
     X ∈ designClass n d B ↔
@@ -189,12 +189,12 @@ theorem isUnit_det_gram_of_mem_designClass {n d : ℕ} {B : ℝ} (hn : 1 ≤ n) 
 noncomputable def scaledIdentityDesign (n d : ℕ) (B : ℝ) : Matrix (Fin n) (Fin d) ℝ :=
   Matrix.of fun i j ↦ if i.1 = j.1 then Real.sqrt ((n : ℝ) / B) else 0
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».scaledIdentityDesign`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.scaledIdentityDesign`. -/
 lemma scaledIdentityDesign_def (n d : ℕ) (B : ℝ) :
     scaledIdentityDesign n d B =
       Matrix.of fun i j ↦ if i.1 = j.1 then Real.sqrt ((n : ℝ) / B) else 0 := by rfl
 
-/-- Entrywise evaluation of `Papers.«arxiv-2402.00382».scaledIdentityDesign`. -/
+/-- Entrywise evaluation of `Papers.arxiv_2402_00382.scaledIdentityDesign`. -/
 @[simp, grind =]
 lemma scaledIdentityDesign_apply (n d : ℕ) (B : ℝ) (i : Fin n) (j : Fin d) :
     scaledIdentityDesign n d B i j = if i.1 = j.1 then Real.sqrt ((n : ℝ) / B) else 0 := by rfl
@@ -338,12 +338,12 @@ theorem posSemidef_seq_sub_ols_cov {n d : ℕ} {B : ℝ} (hn : 1 ≤ n) (hB : 0 
 def diagDesignClass (n d : ℕ) (B : ℝ) : Set (Matrix (Fin n) (Fin d) ℝ) :=
   {X | (Xᵀ * X).PosDef ∧ ∀ i : Fin d, (((1 / (n : ℝ)) • (Xᵀ * X))⁻¹ i i) ≤ B}
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».diagDesignClass`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.diagDesignClass`. -/
 lemma diagDesignClass_def (n d : ℕ) (B : ℝ) :
     diagDesignClass n d B =
       {X | (Xᵀ * X).PosDef ∧ ∀ i : Fin d, (((1 / (n : ℝ)) • (Xᵀ * X))⁻¹ i i) ≤ B} := by rfl
 
-/-- Membership characterization for `Papers.«arxiv-2402.00382».diagDesignClass`. -/
+/-- Membership characterization for `Papers.arxiv_2402_00382.diagDesignClass`. -/
 @[simp, grind =]
 lemma mem_diagDesignClass_iff {n d : ℕ} {B : ℝ} {X : Matrix (Fin n) (Fin d) ℝ} :
     X ∈ diagDesignClass n d B ↔
@@ -399,7 +399,7 @@ noncomputable def linearRegMeasure {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ)
     (θstar : EuclideanSpace ℝ (Fin d)) (σ : ℝ) : Measure (EuclideanSpace ℝ (Fin n)) :=
   multivariateGaussian (X.toEuclideanLin θstar) (σ ^ 2 • (1 : Matrix (Fin n) (Fin n) ℝ))
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».linearRegMeasure`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.linearRegMeasure`. -/
 lemma linearRegMeasure_def {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ)
     (θstar : EuclideanSpace ℝ (Fin d)) (σ : ℝ) :
     linearRegMeasure X θstar σ =
@@ -422,7 +422,7 @@ noncomputable def olsCLM {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
   (((Xᵀ * X)⁻¹ * Xᵀ).toEuclideanLin).toContinuousLinearMap
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».olsCLM`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.olsCLM`. -/
 lemma olsCLM_def {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) :
     olsCLM X = (((Xᵀ * X)⁻¹ * Xᵀ).toEuclideanLin).toContinuousLinearMap := by rfl
 
@@ -431,7 +431,7 @@ lemma olsCLM_def {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ) :
 noncomputable def olsEstimate {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin d) := olsCLM X y
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».olsEstimate`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.olsEstimate`. -/
 lemma olsEstimate_def {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : olsEstimate X y = olsCLM X y := by rfl
 
@@ -525,12 +525,12 @@ noncomputable def stolsEstimate {n d : ℕ} (η : ℝ) (X : Matrix (Fin n) (Fin 
     (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin d) :=
   EuclideanSpace.softThreshold η (olsEstimate X y)
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».stolsEstimate`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.stolsEstimate`. -/
 lemma stolsEstimate_def {n d : ℕ} (η : ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
     (y : EuclideanSpace ℝ (Fin n)) :
     stolsEstimate η X y = EuclideanSpace.softThreshold η (olsEstimate X y) := by rfl
 
-/-- Coordinatewise evaluation of `Papers.«arxiv-2402.00382».stolsEstimate`. -/
+/-- Coordinatewise evaluation of `Papers.arxiv_2402_00382.stolsEstimate`. -/
 @[simp, grind =]
 theorem stolsEstimate_apply {n d : ℕ} (η : ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
     (y : EuclideanSpace ℝ (Fin n)) (i : Fin d) :
@@ -576,7 +576,7 @@ noncomputable def lassoObj {d : ℕ} (n : ℕ) (lam : ℝ) (X : Matrix (Fin n) (
     (y : EuclideanSpace ℝ (Fin n)) (ϑ : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / (n : ℝ)) * ‖X.toEuclideanLin ϑ - y‖ ^ 2 + 2 * lam * ∑ i : Fin d, |ϑ i|
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».lassoObj`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.lassoObj`. -/
 lemma lassoObj_def {d : ℕ} (n : ℕ) (lam : ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
     (y : EuclideanSpace ℝ (Fin n)) (ϑ : EuclideanSpace ℝ (Fin d)) :
     lassoObj n lam X y ϑ =
@@ -741,7 +741,7 @@ noncomputable def lassoEstimate {n d : ℕ} (lam : ℝ) (X : Matrix (Fin n) (Fin
   @dite _ (1 ≤ n ∧ (Xᵀ * X).PosDef ∧ 0 ≤ lam) (Classical.propDecidable _)
     (fun h ↦ (existsUnique_lassoObj_minimizer h.1 h.2.1 h.2.2 y).choose) (fun _ ↦ 0)
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».lassoEstimate`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.lassoEstimate`. -/
 lemma lassoEstimate_def {n d : ℕ} (lam : ℝ) (X : Matrix (Fin n) (Fin d) ℝ)
     (y : EuclideanSpace ℝ (Fin n)) :
     lassoEstimate lam X y =
@@ -914,7 +914,7 @@ noncomputable def oracleLassoSqErr {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ)
     (θstar : EuclideanSpace ℝ (Fin d)) (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ⨅ lam : Set.Ioi (0 : ℝ), ‖lassoEstimate lam.1 X y - θstar‖ ^ 2
 
-/-- Definitional unfolding of `Papers.«arxiv-2402.00382».oracleLassoSqErr`. -/
+/-- Definitional unfolding of `Papers.arxiv_2402_00382.oracleLassoSqErr`. -/
 lemma oracleLassoSqErr_def {n d : ℕ} (X : Matrix (Fin n) (Fin d) ℝ)
     (θstar : EuclideanSpace ℝ (Fin d)) (y : EuclideanSpace ℝ (Fin n)) :
     oracleLassoSqErr X θstar y =

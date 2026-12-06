@@ -17,7 +17,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Discrepancy Counterexamples for Algorithm DBAC
 
-This module provides compiling counterexamples witnessing two repairable discrepancies in
+This module provides compiling counterexamples witnessing three repairable discrepancies in
 Section 5 of Qinzi Zhang and Lewis Tseng, *Fault-tolerant Consensus in Anonymous Dynamic Network*
 (`arXiv:2405.03017`), under standard Lean axioms:
 
@@ -27,6 +27,11 @@ Section 5 of Qinzi Zhang and Lewis Tseng, *Fault-tolerant Consensus in Anonymous
 2. `Papers.arxiv_2405_03017.dbac_lemma6_counterexample_literal_pivot`: Lemma 6
    (`lem:BACR-agreement`, `main.tex:742-772`) with literal initial pivot `w_{2f+1}^p` fails at
    `n = 8, f = 1` (`n ≥ 5f + 1`) even under fault-free `(2, 5)`-dynaDegree.
+3. `Papers.arxiv_2405_03017.dbac_lemma5_counterexample_non_atomic_loop`: executing the per-round
+   port loop of Algorithm 2 (`main.tex:515-527`) literally without exiting upon reaching quorum
+   allows a node to advance two phases in a single round, falsifying Lemma 5's step inclusion
+   `interval(V_{t+1}^{(p+1)}) ⊆ interval(V_t^{(p)})` (`eq:claim-bac-validity`, `main.tex:707`)
+   at `n = 6, f = 1` even under fault-free `(2, 4)`-dynaDegree.
 -/
 
 public section
@@ -40,9 +45,10 @@ open Cslib.Distributed.ApproxAgreement
 /-- 6-node static graph in which each fault-free node `u ∈ {0..4}` has 4 distinct incoming
 neighbors: Byzantine node `5` plus the 3 fault-free nodes `w ∈ {0..4}` other than `u` and
 `(u + 1) % 5`. -/
-def dbacTermCounterexampleGraph : DynamicGraph 6 where
-  adj _ w u := w ≠ u ∧ (w = 5 ∨ (u.1 < 5 ∧ w.1 < 5 ∧ w.1 ≠ (u.1 + 1) % 5))
-  irrefl _ _ h := h.1 rfl
+def dbacTermCounterexampleGraph : DynamicGraph 6 :=
+  DynamicGraph.ofAdj
+    (fun _ w u => w ≠ u ∧ (w = 5 ∨ (u.1 < 5 ∧ w.1 < 5 ∧ w.1 ≠ (u.1 + 1) % 5)))
+    (fun _ _ h => h.1 rfl)
 
 /-- **Discrepancy counterexample (`main.tex:245, 626-633`)**: under literal Definition 1 (where
 incoming neighbors need not be fault-free), for `n = 6, f = 1, T = 1, D = ⌊(6 + 3)/2⌋ = 4`,
@@ -70,7 +76,8 @@ theorem dbac_termination_counterexample_literal_dynaDegree {pEnd : ℕ} (hp : 2 
         dbacTermCounterexampleGraph.aggInNeighbors 1 t v := by
       intro w hw
       simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hw
-      rw [DynamicGraph.mem_aggInNeighbors]
+      simp only [DynamicGraph.mem_aggInNeighbors, dbacTermCounterexampleGraph,
+        DynamicGraph.adj_ofAdj]
       refine ⟨t, le_rfl, by omega, hw.2, ?_⟩
       by_cases hw5 : w = 5
       · exact Or.inl hw5
@@ -123,8 +130,9 @@ theorem dbac_termination_counterexample_literal_dynaDegree {pEnd : ℕ} (hp : 2 
           · intro h5_in
             rcases hmem 5 h5_in with h0 | ⟨m, hm, hpm, _⟩
             · exact h5_not h0
-            · have h5adj : dbacTermCounterexampleGraph.adj k 5 v :=
-                ⟨fun h => hv (by simpa [B] using h.symm), Or.inl rfl⟩
+            · have h5adj : dbacTermCounterexampleGraph.adj k 5 v := by
+                simp only [dbacTermCounterexampleGraph, DynamicGraph.adj_ofAdj]
+                exact ⟨fun h => hv (by simpa [B] using h.symm), by simp⟩
               have hbyz := (dbacSync 6 1 pEnd P).byzInbox_of_byz_adj B byz
                 dbacTermCounterexampleGraph P k
                 (dbacSt 1 pEnd B byz dbacTermCounterexampleGraph P x k) (by simp [B]) h5adj
@@ -142,7 +150,7 @@ theorem dbac_termination_counterexample_literal_dynaDegree {pEnd : ℕ} (hp : 2 
                 intro h; have := congrArg Fin.val h; dsimp only [nx] at this; omega
               have hnadj : ¬ dbacTermCounterexampleGraph.adj k ((P v).symm nx) v := by
                 simp only [P, PortNumbering.id_apply, Equiv.refl_symm, Equiv.refl_apply,
-                  dbacTermCounterexampleGraph]
+                  dbacTermCounterexampleGraph, DynamicGraph.adj_ofAdj]
                 rintro ⟨_, h5 | ⟨_, _, hneq⟩⟩
                 · have := congrArg Fin.val h5; dsimp only [nx] at this; omega
                 · exact hneq rfl
@@ -161,8 +169,9 @@ theorem dbac_termination_counterexample_literal_dynaDegree {pEnd : ℕ} (hp : 2 
               intro h5_in
               rcases hRmem 5 h5_in with h0 | ⟨m, hm, hpm, _⟩
               · exact h5_not h0
-              · have h5adj : dbacTermCounterexampleGraph.adj k 5 v :=
-                  ⟨fun h => hv (by simpa [B] using h.symm), Or.inl rfl⟩
+              · have h5adj : dbacTermCounterexampleGraph.adj k 5 v := by
+                  simp only [dbacTermCounterexampleGraph, DynamicGraph.adj_ofAdj]
+                  exact ⟨fun h => hv (by simpa [B] using h.symm), by simp⟩
                 have hbyz := (dbacSync 6 1 pEnd P).byzInbox_of_byz_adj B byz
                   dbacTermCounterexampleGraph P k
                   (dbacSt 1 pEnd B byz dbacTermCounterexampleGraph P x k) (by simp [B]) h5adj
@@ -180,7 +189,7 @@ theorem dbac_termination_counterexample_literal_dynaDegree {pEnd : ℕ} (hp : 2 
                   intro h; have := congrArg Fin.val h; dsimp only [nx] at this; omega
                 have hnadj : ¬ dbacTermCounterexampleGraph.adj k ((P v).symm nx) v := by
                   simp only [P, PortNumbering.id_apply, Equiv.refl_symm, Equiv.refl_apply,
-                    dbacTermCounterexampleGraph]
+                    dbacTermCounterexampleGraph, DynamicGraph.adj_ofAdj]
                   rintro ⟨_, h5 | ⟨_, _, hneq⟩⟩
                   · have := congrArg Fin.val h5; dsimp only [nx] at this; omega
                   · exact hneq rfl
@@ -224,9 +233,9 @@ theorem dbac_termination_counterexample_literal_dynaDegree {pEnd : ℕ} (hp : 2 
 /-- 8-node dynamic graph for the Lemma 6 literal-pivot counterexample: in round `0`, nodes `{2..6}`
 receive from `{2..7}` (6 senders = `dbacQuorum 8 1`) while `{0, 1}` receive no external messages;
 from round `1` onward the graph is complete (satisfying fault-free `(2, 5)`-dynaDegree). -/
-def dbacLemma6CounterexampleGraph : DynamicGraph 8 where
-  adj t w u := w ≠ u ∧ (t = 0 → 2 ≤ u.1 ∧ 2 ≤ w.1)
-  irrefl _ _ h := h.1 rfl
+def dbacLemma6CounterexampleGraph : DynamicGraph 8 :=
+  DynamicGraph.ofAdj (fun t w u => w ≠ u ∧ (t = 0 → 2 ≤ u.1 ∧ 2 ≤ w.1))
+    (fun _ _ h => h.1 rfl)
 
 /-- **Discrepancy counterexample (`main.tex:742-772`)**: for `n = 8, f = 1` (`n ≥ 5f + 1`),
 `B = {7}`, fault-free inputs `(0, 0, 0, 1, 1, 1, 1)`, and `dbacLemma6CounterexampleGraph`
@@ -260,7 +269,8 @@ theorem dbac_lemma6_counterexample_literal_pivot :
         dbacLemma6CounterexampleGraph.aggHonestInNeighbors B 2 t v := by
       intro w hw
       rw [Finset.mem_sdiff, Finset.mem_erase] at hw
-      rw [DynamicGraph.mem_aggHonestInNeighbors]
+      simp only [DynamicGraph.mem_aggHonestInNeighbors, dbacLemma6CounterexampleGraph,
+        DynamicGraph.adj_ofAdj]
       refine ⟨hw.2, t + 1, by omega, by omega, hw.1.1, fun h => by omega⟩
     have hcard := Finset.card_le_card hsub
     have hBsub : B ⊆ Finset.univ.erase v := by
@@ -321,14 +331,16 @@ theorem dbac_lemma6_counterexample_literal_pivot :
       · have hne : (P 2).symm q ≠ 2 := by simpa [P] using hq2
         have hnadj : ¬ dbacLemma6CounterexampleGraph.adj 0 ((P 2).symm q) 2 := by
           simp only [P, PortNumbering.id_apply, Equiv.refl_symm, Equiv.refl_apply,
-            dbacLemma6CounterexampleGraph]
+            dbacLemma6CounterexampleGraph, DynamicGraph.adj_ofAdj]
           rintro ⟨_, h⟩
           have := h trivial
           omega
         rw [(dbacSync 8 1 1 P).byzInbox_of_not_adj B byz dbacLemma6CounterexampleGraph P 0
           (dbacSt 1 1 B byz dbacLemma6CounterexampleGraph P x 0) hne hnadj]
         simp [hlt]
-      · have hadj : dbacLemma6CounterexampleGraph.adj 0 q 2 := ⟨hq2, fun _ => by omega⟩
+      · have hadj : dbacLemma6CounterexampleGraph.adj 0 q 2 := by
+          simp only [dbacLemma6CounterexampleGraph, DynamicGraph.adj_ofAdj]
+          exact ⟨hq2, fun _ => by omega⟩
         by_cases hq7 : q = 7
         · subst hq7
           have hbyz := (dbacSync 8 1 1 P).byzInbox_of_byz_adj B byz
@@ -442,4 +454,570 @@ theorem dbac_lemma6_counterexample_literal_pivot :
   rw [hval2, hpivot0, hmax1, dbacSeqB_succ, dbacSeqB_zero]
   norm_num
 
+/-! ### Counterexample 3: Non-Atomic Port Loop in Algorithm 2 (`main.tex:515-527, 707`) -/
+
+/-- Literal port-loop body of Algorithm 2 (`main.tex:515-527`) **without** exiting the per-round
+`For` loop upon reaching quorum and advancing to `s.phase + 1`. -/
+noncomputable def dbacNonAtomicStepPort {n : ℕ} (f pEnd : ℕ) (s : DBACState n)
+    (port : Fin n) (msg : Option DBACMsg) : DBACState n :=
+  match msg with
+  | none => s
+  | some m =>
+    let s₁ : DBACState n :=
+      if s.phase ≤ m.phase ∧ port ∉ s.received then
+        { s with
+          received := insert port s.received
+          storedVal := Function.update s.storedVal port m.val }
+      else
+        s
+    if dbacQuorum n f ≤ s₁.received.card then
+      let v' := multisetMidTrim f (s₁.received.val.map s₁.storedVal)
+      dbacReset pEnd s₁.selfPort v' (s₁.phase + 1) s₁.decided
+    else
+      s₁
+
+/-- Full round update under the literal non-atomic port loop of Algorithm 2. -/
+noncomputable def dbacNonAtomicUpdate {n : ℕ} (f pEnd : ℕ) (s : DBACState n)
+    (inbox : Fin n → Option DBACMsg) : DBACState n :=
+  (List.finRange n).foldl (fun acc port => dbacNonAtomicStepPort f pEnd acc port (inbox port)) s
+
+/-- Non-atomic Algorithm 2 as a `SyncProtocol` (using a `pEnd ≤ phase` output guard or literal
+`phase = pEnd` check; for `pEnd = 2` the transition dynamics before `2` are identical). -/
+noncomputable def dbacNonAtomicSync (n f pEnd : ℕ) (P : PortNumbering n) :
+    SyncProtocol n ℝ (DBACState n) DBACMsg where
+  init i x := dbacReset pEnd (P i i) x 0 none
+  send _ _ s := ⟨s.val, s.phase⟩
+  update _ _ s inbox := dbacNonAtomicUpdate f pEnd s inbox
+  output s := s.decided
+  output_irrevocable _ _ s inbox v hv := by
+    change ((List.finRange n).foldl
+      (fun acc port => dbacNonAtomicStepPort f pEnd acc port (inbox port)) s).decided = some v
+    suffices ∀ (ps : List (Fin n)) (s₀ : DBACState n), s₀.decided = some v →
+        (ps.foldl (fun acc port => dbacNonAtomicStepPort f pEnd acc port (inbox port))
+          s₀).decided = some v from this (List.finRange n) s hv
+    intro ps
+    induction ps with
+    | nil => intro s₀ h; exact h
+    | cons p ps ih =>
+      intro s₀ h
+      apply ih
+      dsimp only
+      unfold dbacNonAtomicStepPort
+      cases inbox p with
+      | none => exact h
+      | some m =>
+        dsimp only
+        split_ifs <;> first | rw [h, dbacReset_decided_some] | exact h
+
+/-- Non-atomic DBAC global state at round `t` and node `u`. -/
+noncomputable def dbacNonAtomicSt {n : ℕ} (f pEnd : ℕ) (B : Finset (Fin n))
+    (byz : ByzantineStrategy n DBACMsg) (G : DynamicGraph n) (P : PortNumbering n)
+    (x : Fin n → ℝ) (t : ℕ) (u : Fin n) : DBACState n :=
+  (dbacNonAtomicSync n f pEnd P).byzState B byz G P x t u
+
+/-- Earliest round at which `dbacNonAtomicSt` reaches phase `≥ p`. -/
+noncomputable def dbacNonAtomicEntryRound {n : ℕ} (f pEnd : ℕ) (B : Finset (Fin n))
+    (byz : ByzantineStrategy n DBACMsg) (G : DynamicGraph n) (P : PortNumbering n)
+    (x : Fin n → ℝ) (u : Fin n) (p : ℕ) : ℕ := by
+  classical
+  exact if h : ∃ t, p ≤ (dbacNonAtomicSt f pEnd B byz G P x t u).phase then Nat.find h else 0
+
+/-- State value of node `u` upon reaching phase `p` under `dbacNonAtomicSt`. -/
+noncomputable def dbacNonAtomicPhaseVal {n : ℕ} (f pEnd : ℕ) (B : Finset (Fin n))
+    (byz : ByzantineStrategy n DBACMsg) (G : DynamicGraph n) (P : PortNumbering n)
+    (x : Fin n → ℝ) (u : Fin n) (p : ℕ) : ℝ :=
+  (dbacNonAtomicSt f pEnd B byz G P x
+    (dbacNonAtomicEntryRound f pEnd B byz G P x u p) u).val
+
+/-- Set of fault-free nodes in phase `≥ p` at the start of round `t` under `dbacNonAtomicSt`. -/
+noncomputable def dbacNonAtomicNodesAt {n : ℕ} (f pEnd : ℕ) (B : Finset (Fin n))
+    (byz : ByzantineStrategy n DBACMsg) (G : DynamicGraph n) (P : PortNumbering n)
+    (x : Fin n → ℝ) (t p : ℕ) : Finset (Fin n) := by
+  classical
+  exact Bᶜ.filter fun u => p ≤ (dbacNonAtomicSt f pEnd B byz G P x t u).phase
+
+/-- Multiset `V_t^(p)` of phase-`p` state values under `dbacNonAtomicSt` (`main.tex:661`). -/
+noncomputable def dbacNonAtomicMultisetAt {n : ℕ} (f pEnd : ℕ) (B : Finset (Fin n))
+    (byz : ByzantineStrategy n DBACMsg) (G : DynamicGraph n) (P : PortNumbering n)
+    (x : Fin n → ℝ) (t p : ℕ) : Multiset ℝ :=
+  (dbacNonAtomicNodesAt f pEnd B byz G P x t p).val.map
+    (fun u => dbacNonAtomicPhaseVal f pEnd B byz G P x u p)
+
+/-- 6-node dynamic graph for the non-atomic port-loop counterexample: in round `0`, node `0`
+receives from `{2, 3, 4}`, node `1` has no incoming links, and nodes `{2, 3, 4}` receive from
+`{0, 2, 3, 4, 5}`; from round `1` onward the graph is complete (satisfying fault-free
+`(2, 4)`-dynaDegree). -/
+def dbacNonAtomicGraph : DynamicGraph 6 :=
+  DynamicGraph.ofAdj
+    (fun t w u =>
+      w ≠ u ∧ (t = 0 →
+        (u = 0 ∧ (w = 2 ∨ w = 3 ∨ w = 4)) ∨
+        ((u = 2 ∨ u = 3 ∨ u = 4) ∧ (w = 0 ∨ w = 2 ∨ w = 3 ∨ w = 4 ∨ w = 5))))
+    (fun _ _ h => h.1 rfl)
+
+/-- **Discrepancy counterexample (`main.tex:515-527, 707`)**: for `n = 6, f = 1` (`n ≥ 5f + 1`),
+`B = {5}`, `dbacNonAtomicGraph` (which satisfies fault-free `(2, 4)`-dynaDegree with
+`D = ⌊(6 + 3)/2⌋ = 4`), and inputs `(0, 0, 1, 1, 1, 1)`, running Algorithm 2's port loop without
+breaking on quorum (`line:BACR-atomic1`–`line:BACR-atomic2`) lets node `0` advance
+twice in round `1` (reaching phase `1` with value `1/2` after port `1`, then reaching phase `2`
+with value `3/4` after port `5`), so `3/4 ∈ V_2^(2)` while `V_1^(1) = {1, 1, 1}`, falsifying
+`interval(V_{t+1}^{(p+1)}) ⊆ interval(V_t^{(p)})` (`eq:claim-bac-validity`, `main.tex:707`) in the
+proof of Lemma 5. -/
+theorem dbac_lemma5_counterexample_non_atomic_loop :
+    let B : Finset (Fin 6) := {5}
+    let byz : ByzantineStrategy 6 DBACMsg :=
+      fun t _ _ => if t = 0 then some ⟨1, 0⟩ else some ⟨0, 1⟩
+    let P := PortNumbering.id 6
+    let x : Fin 6 → ℝ := fun i => if i.1 < 2 then 0 else 1
+    B.card ≤ 1 ∧ 5 * 1 + 1 ≤ 6 ∧
+    SatisfiesFaultFreeDynaDegree dbacNonAtomicGraph B 2 ((6 + 3 * 1) / 2) ∧
+    (∀ k ∉ B, x k ∈ Set.Icc (0 : ℝ) 1) ∧
+    ¬ (mInterval (dbacNonAtomicMultisetAt 1 2 B byz dbacNonAtomicGraph P x 2 2) ⊆
+        mInterval (dbacNonAtomicMultisetAt 1 2 B byz dbacNonAtomicGraph P x 1 1)) := by
+  intro B byz P x
+  have hG : SatisfiesFaultFreeDynaDegree dbacNonAtomicGraph B 2 ((6 + 3 * 1) / 2) := by
+    refine ⟨by omega, by omega, fun t v hv => ?_⟩
+    have hsub : (Finset.univ.erase v) \ B ⊆
+        dbacNonAtomicGraph.aggHonestInNeighbors B 2 t v := by
+      intro w hw
+      rw [Finset.mem_sdiff, Finset.mem_erase] at hw
+      simp only [DynamicGraph.mem_aggHonestInNeighbors, dbacNonAtomicGraph, DynamicGraph.adj_ofAdj]
+      refine ⟨hw.2, t + 1, by omega, by omega, hw.1.1, fun h => by omega⟩
+    have hcard := Finset.card_le_card hsub
+    have hBsub : B ⊆ Finset.univ.erase v := by
+      intro w hw
+      have hw5 : w = 5 := by simpa [B] using hw
+      subst hw5
+      exact Finset.mem_erase.mpr ⟨fun h => hv (h ▸ hw), Finset.mem_univ _⟩
+    have hdiff : ((Finset.univ.erase v) \ B).card = 4 := by
+      rw [Finset.card_sdiff_of_subset hBsub, Finset.card_erase_of_mem (Finset.mem_univ v),
+        Finset.card_univ, Fintype.card_fin]
+      simp [B]
+    omega
+  have hx01 : ∀ k ∉ B, x k ∈ Set.Icc (0 : ℝ) 1 := fun k _ => by
+    simp only [x]; split_ifs <;> norm_num
+  refine ⟨by simp [B], by omega, hG, hx01, ?_⟩
+  have hfr6 : List.finRange 6 = [0, 1, 2, 3, 4, 5] := by decide
+  have hst0 : ∀ u : Fin 6, dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0 u =
+      dbacReset 2 u (x u) 0 none := fun u => by
+    simp [dbacNonAtomicSt, SyncProtocol.byzState_zero, dbacNonAtomicSync, P]
+  have hquorum6 : dbacQuorum 6 1 = 5 := by rw [dbacQuorum_eq]
+  -- Helper for evaluating `dbacNonAtomicStepPort` without reducing `ℝ` inside `if` unless needed.
+  have hmid_01111 : multisetMidTrim 1 (Multiset.ofList ([0, 1, 1, 1, 1] : List ℝ)) = 1 := by
+    rw [multisetMidTrim_coe]; norm_num [midTrim, trimmed, sortLE, insertSorted]
+  have hmid_00111 :
+      multisetMidTrim 1 (Multiset.ofList ([0, 0, 1, 1, 1] : List ℝ)) = 1 / 2 := by
+    rw [multisetMidTrim_coe]; norm_num [midTrim, trimmed, sortLE, insertSorted]
+  have hmid_h1110 :
+      multisetMidTrim 1 (Multiset.ofList ([1 / 2, 1, 1, 1, 0] : List ℝ)) = 3 / 4 := by
+    rw [multisetMidTrim_coe]; norm_num [midTrim, trimmed, sortLE, insertSorted]
+  have hstep_none : ∀ (s : DBACState 6) (p : Fin 6), dbacNonAtomicStepPort 1 2 s p none = s :=
+    fun _ _ => rfl
+  have hstep_skip : ∀ (s : DBACState 6) (p : Fin 6) (m : DBACMsg),
+      ¬ (s.phase ≤ m.phase ∧ p ∉ s.received) →
+      s.received.card < 5 → dbacNonAtomicStepPort 1 2 s p (some m) = s := by
+    intro s p m hnc hlt
+    unfold dbacNonAtomicStepPort
+    dsimp only
+    simp only [hnc, ↓reduceIte, hquorum6]
+    split_ifs with hq
+    · omega
+    · rfl
+  -- Round-0 inbox helper.
+  have h52 : ¬ (5 ≤ 2) := by decide
+  have h53 : ¬ (5 ≤ 3) := by decide
+  have h54 : ¬ (5 ≤ 4) := by decide
+  have hPq : ∀ i j : Fin 6, P i j = j := fun i j => by simp [P]
+  have hPsym : ∀ i j : Fin 6, (P i).symm j = j := fun i j => by simp [P]
+  classical
+  have hin0 : ∀ u q : Fin 6,
+      (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 0
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) u q =
+      if q = u then some ⟨x u, 0⟩
+      else if dbacNonAtomicGraph.adj 0 q u then
+        if q = 5 then some ⟨1, 0⟩ else some ⟨x q, 0⟩
+      else none := by
+    intro u q
+    by_cases hqu : q = u
+    · subst hqu
+      have hself := (dbacNonAtomicSync 6 1 2 P).byzInbox_self B byz dbacNonAtomicGraph P 0
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) q
+      rw [hPq q q] at hself
+      rw [hself]
+      simp [dbacNonAtomicSync, hst0, dbacReset_val, dbacReset_phase]
+    · by_cases hadj : dbacNonAtomicGraph.adj 0 q u
+      · by_cases hq5 : q = 5
+        · subst hq5
+          have hbyz := (dbacNonAtomicSync 6 1 2 P).byzInbox_of_byz_adj B byz
+            dbacNonAtomicGraph P 0 (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0)
+            (by simp [B]) hadj
+          rw [hPq u 5] at hbyz
+          rw [hbyz]
+          simp [hqu, hadj, byz]
+        · have hqB : q ∉ B := by simpa [B] using hq5
+          have hhon := (dbacNonAtomicSync 6 1 2 P).byzInbox_of_honest_adj B byz
+            dbacNonAtomicGraph P 0 (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) hqB hadj
+          rw [hPq u q] at hhon
+          rw [hhon]
+          simp [hqu, hadj, hq5, dbacNonAtomicSync, hst0, dbacReset_val, dbacReset_phase]
+      · have hne : (P u).symm q ≠ u := by rw [hPsym]; exact hqu
+        have hnadj : ¬ dbacNonAtomicGraph.adj 0 ((P u).symm q) u := by rw [hPsym]; exact hadj
+        have hnone := (dbacNonAtomicSync 6 1 2 P).byzInbox_of_not_adj B byz
+          dbacNonAtomicGraph P 0 (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) hne hnadj
+        simp [hqu, hadj, hnone]
+  -- Exact round-1 states for all fault-free nodes `0..4`.
+  have hst1_0 : dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1 0 =
+      { selfPort := 0
+        phase := 0
+        val := 0
+        received := {0, 2, 3, 4}
+        storedVal := fun q => if q = 2 ∨ q = 3 ∨ q = 4 then 1 else 0
+        decided := none } := by
+    rw [dbacNonAtomicSt, SyncProtocol.byzState_succ]
+    change dbacNonAtomicUpdate 1 2 (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0 0)
+      ((dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 0
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) 0) = _
+    have hi0 : (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 0
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) 0 0 = some ⟨0, 0⟩ := by
+      rw [hin0]; simp [x]
+    have hi1 : (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 0
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) 0 1 = none := by
+      rw [hin0]; simp [dbacNonAtomicGraph, DynamicGraph.adj_ofAdj]
+    have hi2 : (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 0
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) 0 2 = some ⟨1, 0⟩ := by
+      rw [hin0]; simp [dbacNonAtomicGraph, DynamicGraph.adj_ofAdj, x]
+    have hi3 : (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 0
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) 0 3 = some ⟨1, 0⟩ := by
+      rw [hin0]; simp [dbacNonAtomicGraph, DynamicGraph.adj_ofAdj, x]
+    have hi4 : (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 0
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) 0 4 = some ⟨1, 0⟩ := by
+      rw [hin0]; simp [dbacNonAtomicGraph, DynamicGraph.adj_ofAdj, x]
+    have hi5 : (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 0
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) 0 5 = none := by
+      rw [hin0]; simp [dbacNonAtomicGraph, DynamicGraph.adj_ofAdj]
+    have hx0 : x 0 = 0 := by simp [x]
+    have h20 : ¬ (2 ≤ 0) := by decide
+    unfold dbacNonAtomicUpdate
+    rw [hfr6, hst0, hx0]
+    simp only [List.foldl_cons, List.foldl_nil, hi0, hi1, hi2, hi3, hi4, hi5]
+    rw [hstep_skip _ 0 ⟨0, 0⟩ (by simp [dbacReset_received]) (by simp [dbacReset_received])]
+    rw [hstep_none]
+    simp only [dbacNonAtomicStepPort, dbacReset_phase, dbacReset_received, hquorum6]
+    have hc2 : (insert (2 : Fin 6) ({0} : Finset (Fin 6))).card = 2 := by decide
+    have hc3 : (insert (3 : Fin 6) (insert (2 : Fin 6) ({0} : Finset (Fin 6)))).card = 3 := by
+      decide
+    have hc4 :
+        (insert (4 : Fin 6) (insert (3 : Fin 6) (insert 2 ({0} : Finset (Fin 6))))).card = 4 := by
+      decide
+    have hm2 : (2 : Fin 6) ∉ ({0} : Finset (Fin 6)) := by decide
+    have hm3 : (3 : Fin 6) ∉ insert (2 : Fin 6) ({0} : Finset (Fin 6)) := by decide
+    have hm4 : (4 : Fin 6) ∉ insert (3 : Fin 6) (insert 2 ({0} : Finset (Fin 6))) := by decide
+    simp only [le_rfl, true_and, hm2, hm3, hm4, not_false_eq_true, ↓reduceIte, hc2, hc3, hc4,
+      h52, h53, h54]
+    ext q <;> simp only [dbacReset_selfPort, dbacReset_val, dbacReset_decided_none,
+      h20, ↓reduceIte]
+    · decide +revert
+    · fin_cases q <;> simp [dbacReset_storedVal]
+  have hst1_1 : dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1 1 =
+      dbacReset 2 1 0 0 none := by
+    rw [dbacNonAtomicSt, SyncProtocol.byzState_succ]
+    change dbacNonAtomicUpdate 1 2 (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0 1)
+      ((dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 0
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) 1) = _
+    have hi : ∀ q : Fin 6,
+        (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 0
+          (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) 1 q =
+        if q = 1 then some ⟨0, 0⟩ else none := fun q => by
+      rw [hin0]; by_cases hq1 : q = 1 <;> simp [hq1, dbacNonAtomicGraph, DynamicGraph.adj_ofAdj, x]
+    unfold dbacNonAtomicUpdate
+    rw [hfr6, hst0]
+    simp only [List.foldl_cons, List.foldl_nil, hi, x]
+    simp only [Fin.reduceEq, ↓reduceIte, hstep_none]
+    rw [hstep_skip _ 1 ⟨0, 0⟩ (by simp [dbacReset_received]) (by simp [dbacReset_received])]
+    simp
+  have hst1_234 : ∀ u ∈ ({2, 3, 4} : Finset (Fin 6)),
+      dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1 u = dbacReset 2 u 1 1 none := by
+    intro u hu
+    rw [dbacNonAtomicSt, SyncProtocol.byzState_succ]
+    change dbacNonAtomicUpdate 1 2 (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0 u)
+      ((dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 0
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) u) = _
+    have hu_disj : u = 2 ∨ u = 3 ∨ u = 4 := by
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hu; exact hu
+    have hi : ∀ q : Fin 6,
+        (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 0
+          (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 0) u q =
+        if q = 1 then none else if q = 0 then some ⟨0, 0⟩ else some ⟨1, 0⟩ := fun q => by
+      rw [hin0]
+      rcases hu_disj with rfl | rfl | rfl <;> fin_cases q <;>
+        simp [dbacNonAtomicGraph, DynamicGraph.adj_ofAdj, x]
+    unfold dbacNonAtomicUpdate
+    rw [hfr6, hst0]
+    simp only [List.foldl_cons, List.foldl_nil, hi]
+    simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte, hstep_none]
+    rcases hu_disj with rfl | rfl | rfl
+    · have hx2 : x 2 = 1 := by simp [x]
+      rw [hx2]
+      simp only [dbacNonAtomicStepPort, dbacReset_phase, dbacReset_received, hquorum6]
+      have hc0 : (insert (0 : Fin 6) ({2} : Finset (Fin 6))).card = 2 := by decide
+      have hm0 : (0 : Fin 6) ∉ ({2} : Finset (Fin 6)) := by decide
+      have hm2 : ¬ ((2 : Fin 6) ∉ insert 0 ({2} : Finset (Fin 6))) := by decide
+      have hc3 : (insert (3 : Fin 6) (insert (0 : Fin 6) ({2} : Finset (Fin 6)))).card = 3 := by
+        decide
+      have hm3 : (3 : Fin 6) ∉ insert (0 : Fin 6) ({2} : Finset (Fin 6)) := by decide
+      have hc4 :
+          (insert (4 : Fin 6) (insert (3 : Fin 6) (insert 0 ({2} : Finset (Fin 6))))).card = 4 :=
+        by decide
+      have hm4 :
+          (4 : Fin 6) ∉ insert (3 : Fin 6) (insert 0 ({2} : Finset (Fin 6))) := by decide
+      have hc5 :
+          (insert (5 : Fin 6)
+            (insert (4 : Fin 6) (insert 3 (insert 0 ({2} : Finset (Fin 6)))))).card = 5 := by
+        decide
+      have hm5 :
+          (5 : Fin 6) ∉ insert (4 : Fin 6) (insert 3 (insert 0 ({2} : Finset (Fin 6)))) := by
+        decide
+      simp only [le_rfl, true_and, hm0, hm2, hm3, hm4, hm5, not_false_eq_true, ↓reduceIte,
+        hc0, hc3, hc4, hc5, h52, h53, h54]
+      have hv_eq :
+          (insert (5 : Fin 6) (insert 4 (insert 3 (insert 0 ({2} : Finset (Fin 6)))))).val =
+          Multiset.ofList ([5, 4, 3, 0, 2] : List (Fin 6)) := by
+        rw [Finset.insert_val_of_notMem hm5, Finset.insert_val_of_notMem hm4,
+          Finset.insert_val_of_notMem hm3, Finset.insert_val_of_notMem hm0, Finset.singleton_val]
+        rfl
+      rw [hv_eq, Multiset.map_coe, List.map]
+      norm_num [Function.update]
+      norm_num [midTrim, trimmed, sortLE, insertSorted]
+    · have hx3 : x 3 = 1 := by simp [x]
+      rw [hx3]
+      simp only [dbacNonAtomicStepPort, dbacReset_phase, dbacReset_received, hquorum6]
+      have hc0 : (insert (0 : Fin 6) ({3} : Finset (Fin 6))).card = 2 := by decide
+      have hm0 : (0 : Fin 6) ∉ ({3} : Finset (Fin 6)) := by decide
+      have hc2 : (insert (2 : Fin 6) (insert (0 : Fin 6) ({3} : Finset (Fin 6)))).card = 3 := by
+        decide
+      have hm2 : (2 : Fin 6) ∉ insert (0 : Fin 6) ({3} : Finset (Fin 6)) := by decide
+      have hm3 : ¬ ((3 : Fin 6) ∉ insert 2 (insert 0 ({3} : Finset (Fin 6)))) := by decide
+      have hc4 :
+          (insert (4 : Fin 6) (insert (2 : Fin 6) (insert 0 ({3} : Finset (Fin 6))))).card = 4 :=
+        by decide
+      have hm4 :
+          (4 : Fin 6) ∉ insert (2 : Fin 6) (insert 0 ({3} : Finset (Fin 6))) := by decide
+      have hc5 :
+          (insert (5 : Fin 6)
+            (insert (4 : Fin 6) (insert 2 (insert 0 ({3} : Finset (Fin 6)))))).card = 5 := by
+        decide
+      have hm5 :
+          (5 : Fin 6) ∉ insert (4 : Fin 6) (insert 2 (insert 0 ({3} : Finset (Fin 6)))) := by
+        decide
+      simp only [le_rfl, true_and, hm0, hm2, hm3, hm4, hm5, not_false_eq_true, ↓reduceIte,
+        hc0, hc2, hc4, hc5, h52, h53, h54]
+      have hv_eq :
+          (insert (5 : Fin 6) (insert 4 (insert 2 (insert 0 ({3} : Finset (Fin 6)))))).val =
+          Multiset.ofList ([5, 4, 2, 0, 3] : List (Fin 6)) := by
+        rw [Finset.insert_val_of_notMem hm5, Finset.insert_val_of_notMem hm4,
+          Finset.insert_val_of_notMem hm2, Finset.insert_val_of_notMem hm0, Finset.singleton_val]
+        rfl
+      rw [hv_eq, Multiset.map_coe, List.map]
+      norm_num [Function.update]
+      norm_num [midTrim, trimmed, sortLE, insertSorted]
+    · have hx4 : x 4 = 1 := by simp [x]
+      rw [hx4]
+      simp only [dbacNonAtomicStepPort, dbacReset_phase, dbacReset_received, hquorum6]
+      have hc0 : (insert (0 : Fin 6) ({4} : Finset (Fin 6))).card = 2 := by decide
+      have hm0 : (0 : Fin 6) ∉ ({4} : Finset (Fin 6)) := by decide
+      have hc2 : (insert (2 : Fin 6) (insert (0 : Fin 6) ({4} : Finset (Fin 6)))).card = 3 := by
+        decide
+      have hm2 : (2 : Fin 6) ∉ insert (0 : Fin 6) ({4} : Finset (Fin 6)) := by decide
+      have hc3 :
+          (insert (3 : Fin 6) (insert (2 : Fin 6) (insert 0 ({4} : Finset (Fin 6))))).card = 4 :=
+        by decide
+      have hm3 :
+          (3 : Fin 6) ∉ insert (2 : Fin 6) (insert 0 ({4} : Finset (Fin 6))) := by decide
+      have hm4 :
+          ¬ ((4 : Fin 6) ∉ insert 3 (insert 2 (insert 0 ({4} : Finset (Fin 6))))) := by decide
+      have hc5 :
+          (insert (5 : Fin 6)
+            (insert (3 : Fin 6) (insert 2 (insert 0 ({4} : Finset (Fin 6)))))).card = 5 := by
+        decide
+      have hm5 :
+          (5 : Fin 6) ∉ insert (3 : Fin 6) (insert 2 (insert 0 ({4} : Finset (Fin 6)))) := by
+        decide
+      simp only [le_rfl, true_and, hm0, hm2, hm3, hm4, hm5, not_false_eq_true, ↓reduceIte,
+        hc0, hc2, hc3, hc5, h52, h53, h54]
+      have hv_eq :
+          (insert (5 : Fin 6) (insert 3 (insert 2 (insert 0 ({4} : Finset (Fin 6)))))).val =
+          Multiset.ofList ([5, 3, 2, 0, 4] : List (Fin 6)) := by
+        rw [Finset.insert_val_of_notMem hm5, Finset.insert_val_of_notMem hm3,
+          Finset.insert_val_of_notMem hm2, Finset.insert_val_of_notMem hm0, Finset.singleton_val]
+        rfl
+      rw [hv_eq, Multiset.map_coe, List.map]
+      norm_num [Function.update]
+      norm_num [midTrim, trimmed, sortLE, insertSorted]
+  -- Round-2 state of node `0` (advances from phase `0` to `1` at port `1`, then `1` to `2` at `5`).
+  have hst2_0 : dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 2 0 =
+      dbacReset 2 0 (3 / 4) 2 none := by
+    rw [dbacNonAtomicSt, SyncProtocol.byzState_succ]
+    change dbacNonAtomicUpdate 1 2 (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1 0)
+      ((dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 1
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1) 0) = _
+    have hadj1 : ∀ q : Fin 6, q ≠ 0 → dbacNonAtomicGraph.adj 1 q 0 := by
+      intro q hq
+      simp only [dbacNonAtomicGraph, DynamicGraph.adj_ofAdj]
+      exact ⟨hq, fun h => by omega⟩
+    have hi0 : (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 1
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1) 0 0 = some ⟨0, 0⟩ := by
+      have hself := (dbacNonAtomicSync 6 1 2 P).byzInbox_self B byz dbacNonAtomicGraph P 1
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1) 0
+      rw [hPq 0 0] at hself
+      rw [hself]
+      simp [dbacNonAtomicSync, hst1_0]
+    have hi1 : (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 1
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1) 0 1 = some ⟨0, 0⟩ := by
+      have hhon := (dbacNonAtomicSync 6 1 2 P).byzInbox_of_honest_adj B byz dbacNonAtomicGraph P 1
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1) (by simp [B]) (hadj1 1 (by decide))
+      rw [hPq 0 1] at hhon
+      rw [hhon]
+      simp [dbacNonAtomicSync, hst1_1, dbacReset_val, dbacReset_phase]
+    have hi234 : ∀ q ∈ ({2, 3, 4} : Finset (Fin 6)),
+        (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 1
+          (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1) 0 q = some ⟨1, 1⟩ := by
+      intro q hq
+      have hq0 : q ≠ 0 := by
+        rcases (by simpa using hq : q = 2 ∨ q = 3 ∨ q = 4) with rfl | rfl | rfl <;> decide
+      have hqB : q ∉ B := by
+        rcases (by simpa using hq : q = 2 ∨ q = 3 ∨ q = 4) with rfl | rfl | rfl <;> decide
+      have hhon := (dbacNonAtomicSync 6 1 2 P).byzInbox_of_honest_adj B byz dbacNonAtomicGraph P 1
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1) hqB (hadj1 q hq0)
+      rw [hPq 0 q] at hhon
+      rw [hhon]
+      simp [dbacNonAtomicSync, hst1_234 q hq, dbacReset_val, dbacReset_phase]
+    have hi2 := hi234 2 (by decide)
+    have hi3 := hi234 3 (by decide)
+    have hi4 := hi234 4 (by decide)
+    have hi5 : (dbacNonAtomicSync 6 1 2 P).byzInbox B byz dbacNonAtomicGraph P 1
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1) 0 5 = some ⟨0, 1⟩ := by
+      have hbyz := (dbacNonAtomicSync 6 1 2 P).byzInbox_of_byz_adj B byz dbacNonAtomicGraph P 1
+        (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x 1) (by simp [B]) (hadj1 5 (by decide))
+      rw [hPq 0 5] at hbyz
+      exact hbyz
+    unfold dbacNonAtomicUpdate
+    rw [hfr6, hst1_0]
+    simp only [List.foldl_cons, List.foldl_nil, hi0, hi1, hi2, hi3, hi4, hi5]
+    rw [hstep_skip _ 0 ⟨0, 0⟩ (by decide) (by decide)]
+    -- Port 1 triggers first phase advance (`0 → 1`, `val = 1/2`).
+    have hm1 : (1 : Fin 6) ∉ ({0, 2, 3, 4} : Finset (Fin 6)) := by decide
+    have hc1 : (insert (1 : Fin 6) ({0, 2, 3, 4} : Finset (Fin 6))).card = 5 := by decide
+    have hv1 : (insert (1 : Fin 6) ({0, 2, 3, 4} : Finset (Fin 6))).val =
+        Multiset.ofList ([1, 0, 2, 3, 4] : List (Fin 6)) := by
+      rw [Finset.insert_val_of_notMem hm1]; decide
+    let s1 : DBACState 6 :=
+      { selfPort := 0
+        phase := 0
+        val := 0
+        received := {0, 2, 3, 4}
+        storedVal := fun q => if q = 2 ∨ q = 3 ∨ q = 4 then 1 else 0
+        decided := none }
+    have hp1 : dbacNonAtomicStepPort 1 2 s1 1 (some ⟨0, 0⟩) = dbacReset 2 0 (1 / 2) 1 none := by
+      simp only [dbacNonAtomicStepPort, s1, le_rfl, true_and, hm1, not_false_eq_true, ↓reduceIte,
+        hquorum6, hc1]
+      rw [hv1, Multiset.map_coe, List.map]
+      norm_num [Function.update]
+      norm_num [midTrim, trimmed, sortLE, insertSorted]
+    rw [hp1]
+    -- Ports `2..5` trigger second phase advance (`1 → 2`, `val = 3/4`).
+    simp only [dbacNonAtomicStepPort, dbacReset_phase, dbacReset_received, hquorum6]
+    have hm2 : (2 : Fin 6) ∉ ({0} : Finset (Fin 6)) := by decide
+    have hc2 : (insert (2 : Fin 6) ({0} : Finset (Fin 6))).card = 2 := by decide
+    have hm3 : (3 : Fin 6) ∉ insert (2 : Fin 6) ({0} : Finset (Fin 6)) := by decide
+    have hc3 : (insert (3 : Fin 6) (insert (2 : Fin 6) ({0} : Finset (Fin 6)))).card = 3 := by
+      decide
+    have hm4 : (4 : Fin 6) ∉ insert (3 : Fin 6) (insert 2 ({0} : Finset (Fin 6))) := by decide
+    have hc4 :
+        (insert (4 : Fin 6) (insert (3 : Fin 6) (insert 2 ({0} : Finset (Fin 6))))).card = 4 := by
+      decide
+    have hm5 :
+        (5 : Fin 6) ∉ insert (4 : Fin 6) (insert 3 (insert 2 ({0} : Finset (Fin 6)))) := by decide
+    have hc5 :
+        (insert (5 : Fin 6)
+          (insert (4 : Fin 6) (insert 3 (insert 2 ({0} : Finset (Fin 6)))))).card = 5 := by
+      decide
+    simp only [le_rfl, true_and, hm2, hm3, hm4, hm5, not_false_eq_true, ↓reduceIte,
+      hc2, hc3, hc4, hc5, h52, h53, h54]
+    have hv2 :
+        (insert (5 : Fin 6) (insert 4 (insert 3 (insert 2 ({0} : Finset (Fin 6)))))).val =
+        Multiset.ofList ([5, 4, 3, 2, 0] : List (Fin 6)) := by
+      rw [Finset.insert_val_of_notMem hm5, Finset.insert_val_of_notMem hm4,
+        Finset.insert_val_of_notMem hm3, Finset.insert_val_of_notMem hm2, Finset.singleton_val]
+      rfl
+    rw [hv2, Multiset.map_coe, List.map]
+    norm_num [Function.update]
+    norm_num [midTrim, trimmed, sortLE, insertSorted]
+  -- Compute `V_1^(1) = {1, 1, 1}` and show `3/4 ∈ V_2^(2)`, violating `mInterval` inclusion.
+  have hnodes1 : dbacNonAtomicNodesAt 1 2 B byz dbacNonAtomicGraph P x 1 1 = {2, 3, 4} := by
+    ext u
+    simp only [dbacNonAtomicNodesAt, Finset.mem_filter, Finset.mem_compl, Finset.mem_insert,
+      Finset.mem_singleton]
+    fin_cases u
+    · simp [B, hst1_0]
+    · simp [B, hst1_1]
+    · simp [B, hst1_234 2 (by decide), dbacReset_phase]
+    · simp [B, hst1_234 3 (by decide), dbacReset_phase]
+    · simp [B, hst1_234 4 (by decide), dbacReset_phase]
+    · simp [B]
+  have hval_234 : ∀ u ∈ ({2, 3, 4} : Finset (Fin 6)),
+      dbacNonAtomicPhaseVal 1 2 B byz dbacNonAtomicGraph P x u 1 = 1 := by
+    intro u hu
+    have h1 := hst1_234 u hu
+    have hex : ∃ t, 1 ≤ (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x t u).phase :=
+      ⟨1, by rw [h1, dbacReset_phase]⟩
+    have hentry : dbacNonAtomicEntryRound 1 2 B byz dbacNonAtomicGraph P x u 1 = 1 := by
+      classical
+      simp only [dbacNonAtomicEntryRound, hex, ↓reduceDIte]
+      apply le_antisymm (Nat.find_min' hex (by rw [h1, dbacReset_phase]))
+      by_contra hlt
+      have h0 : Nat.find hex = 0 := by omega
+      have hspec := Nat.find_spec hex
+      rw [h0, hst0, dbacReset_phase] at hspec
+      omega
+    simp only [dbacNonAtomicPhaseVal, hentry, h1, dbacReset_val]
+  have hV11 : dbacNonAtomicMultisetAt 1 2 B byz dbacNonAtomicGraph P x 1 1 =
+      Multiset.ofList ([1, 1, 1] : List ℝ) := by
+    rw [dbacNonAtomicMultisetAt, hnodes1]
+    have hmap : ({2, 3, 4} : Finset (Fin 6)).val.map
+        (fun u => dbacNonAtomicPhaseVal 1 2 B byz dbacNonAtomicGraph P x u 1) =
+        ({2, 3, 4} : Finset (Fin 6)).val.map (fun _ => (1 : ℝ)) :=
+      Multiset.map_congr rfl fun u hu => hval_234 u (Finset.mem_def.mpr hu)
+    rw [hmap]
+    rfl
+  have h0_mem : (0 : Fin 6) ∈ dbacNonAtomicNodesAt 1 2 B byz dbacNonAtomicGraph P x 2 2 := by
+    simp [dbacNonAtomicNodesAt, B, hst2_0, dbacReset_phase]
+  have hentry0 : dbacNonAtomicEntryRound 1 2 B byz dbacNonAtomicGraph P x 0 2 = 2 := by
+    classical
+    have hex : ∃ t, 2 ≤ (dbacNonAtomicSt 1 2 B byz dbacNonAtomicGraph P x t 0).phase :=
+      ⟨2, by rw [hst2_0, dbacReset_phase]⟩
+    simp only [dbacNonAtomicEntryRound, hex, ↓reduceDIte]
+    apply le_antisymm (Nat.find_min' hex (by rw [hst2_0, dbacReset_phase]))
+    by_contra hlt
+    have hspec := Nat.find_spec hex
+    have hcases : Nat.find hex = 0 ∨ Nat.find hex = 1 := by omega
+    rcases hcases with h0 | h1
+    · rw [h0, hst0, dbacReset_phase] at hspec; omega
+    · rw [h1, hst1_0] at hspec; simp at hspec
+  have hmem_34 : (3 / 4 : ℝ) ∈ dbacNonAtomicMultisetAt 1 2 B byz dbacNonAtomicGraph P x 2 2 := by
+    refine Multiset.mem_map.mpr ⟨0, Finset.mem_def.mp h0_mem, ?_⟩
+    simp only [dbacNonAtomicPhaseVal, hentry0, hst2_0, dbacReset_val]
+  intro hsub
+  have h34_in : (3 / 4 : ℝ) ∈ mInterval (Multiset.ofList ([1, 1, 1] : List ℝ)) := by
+    rw [← hV11]
+    exact hsub (mem_mInterval_of_mem hmem_34)
+  have hne : Multiset.ofList ([1, 1, 1] : List ℝ) ≠ 0 := by simp
+  rw [mInterval_eq_Icc hne] at h34_in
+  have hmin : mMin (Multiset.ofList ([1, 1, 1] : List ℝ)) = 1 := by
+    have hmem := mMin_mem hne
+    simp only [Multiset.mem_coe, List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with h | h | h <;> exact h
+  rw [hmin] at h34_in
+  linarith [h34_in.1]
+
 end Papers.arxiv_2405_03017
+

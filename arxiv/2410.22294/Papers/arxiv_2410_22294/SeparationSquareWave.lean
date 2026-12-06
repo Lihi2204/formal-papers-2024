@@ -47,8 +47,8 @@ vertical interior segment `[a_x, b_x]`.
 ## Source correspondence
 
 - `2d_p.tex` (`arXiv:2410.22294`):
-  `\label{s:separate}`,
-  `\label{claim:axbx}`.
+  Section 4 (`2d_p.tex:629`),
+  Section 4, Claim 2 (`2d_p.tex:716-725`).
 
 ## Formalization Notes
 

@@ -23,39 +23,43 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Mild Solutions and Global Well-Posedness for the Nonlinear DFTR Problem
 
-This file formalizes Section 2 (`Theorem \ref{LiYong}`) and Section 4.1 (`Definition \ref{def_mild}`
-and `Theorem \ref{th2}`) of `preprint.tex` (`arXiv:2411.11550`),
+This file formalizes Section 2 (`Theorem 2.2`) and Section 4.1 (`Definition 4.1`
+and `Theorem 4.2`) of `preprint.tex` (`arXiv:2411.11550`),
 establishing global existence and uniqueness of mild solutions to the closed-loop semilinear DFTR
-Cauchy problem `\eqref{eq1.5}` on `[0, T]` in `X = L²(0, l)` for every reaction order `n ≥ 0`
+Cauchy problem `Eq. (3.6)` on `[0, T]` in `X = L²(0, l)` for every reaction order `n ≥ 0`
 (in particular all `n > 0`):
 
-* `IsDFTRMildSol`: mild solution predicate (`Definition \ref{def_mild}`, `\eqref{mild}`) built on
-  `SemilinearEvolution.IsSemilinearMildSolution` and `dftrSemigroup`.
+* `IsDFTRMildSol`, `IsDFTRMildSolRaw`: mild solution predicate (`Definition 4.1`,
+  `Eq. (4.3)`) for `dftrReaction`, and its literal unclamped version `IsDFTRMildSolRaw` when
+  `0 ≤ M ≤ Cbar`.
 * `dftrReaction_lipschitz_of_one_le`, `dftrReaction_lipschitz_of_lt_inf`: exact `L²` global
   Lipschitz estimates for `r` when `n ≥ 1` or when `0 < n < 1` with `M < inf \overline{C}_A`.
 * `dftrReaction_continuous`: global continuity of `dftrReaction` on `L²(0, l)` for all `n ≥ 0`.
 * `existsUnique_dftrMildSol_liYong`, `existsUnique_dftrMildSol_liYong_of_lt_inf`: direct
-  applications of `Theorem \ref{LiYong}`
+  applications of `Theorem 2.2`
   (`SemilinearEvolution.existsUnique_semilinearMildSolution_liYong`) in the globally Lipschitz
   regimes (`1 ≤ n`, and `0 ≤ n ≤ 1` with `0 < c ≤ \overline{C}_A - M`).
-* `existsUnique_dftrMildSol`: unconditional global mild well-posedness (`Theorem \ref{th2}`) for
-  all `n ≥ 0`, proved for `0 < n < 1` via uniform dissipative monotone regularizations
-  `posRpowReg` and `SemilinearEvolution.existsUnique_semilinearMildSolution_of_dissipative_approx`.
-* `dftrReaction_mu_r_counterexample_of_nonneg`, `dftrReaction_not_lipschitz_half`: compiling
-  counterexamples documenting why the `μ_r` Lipschitz bound in the proof of `Theorem \ref{th2}`
-  fails for `n = 1` when `l < 1`, and why global Lipschitz continuity fails for `0 < n < 1` when
-  `M > inf Cbar`.
+* `existsUnique_dftrMildSol`, `existsUnique_dftrMildSol_raw`: unconditional global mild
+  well-posedness (`Theorem 4.2`) for all `n ≥ 0`, proved for `0 < n < 1` via uniform
+  dissipative monotone regularizations `posRpowReg` and
+  `SemilinearEvolution.existsUnique_semilinearMildSolution_of_dissipative_approx` (and specialized
+  to the unclamped operator `dftrReactionRaw` whenever `0 ≤ M ≤ Cbar`).
+* `dftrReaction_mu_r_counterexample_of_nonneg`, `dftrReaction_not_lipschitz_half`,
+  `dftrReactionRawFun_not_dissipative_sq`: compiling counterexamples documenting why the `μ_r`
+  Lipschitz bound in the proof of `Theorem 4.2` fails for `n = 1` when `l < 1`, why global
+  Lipschitz continuity fails for `0 < n < 1` when `M > inf Cbar`, and why unclamped `r` fails
+  dissipativity even for `n = 2` when `M > 2 * sup Cbar`.
 
 ## Source correspondence
 
 * `preprint.tex` (`arXiv:2411.11550`, Section 2
-  `Theorem \ref{LiYong}`, Section 4.1 `Definition \ref{def_mild}`, `\eqref{mild}`,
-  `Theorem \ref{th2}`).
+  `Theorem 2.2`, Section 4.1 `Definition 4.1`, `Eq. (4.3)`,
+  `Theorem 4.2`).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for the `μ_r` operator-norm error and the `0 < n < 1`
-non-Lipschitz singularity in the paper's proof of `Theorem \ref{th2}`.
+non-Lipschitz singularity in the paper's proof of `Theorem 4.2`.
 -/
 
 public section
@@ -67,11 +71,12 @@ open scoped ENNReal InnerProductSpace NNReal Topology
 
 namespace Papers.arxiv_2411_11550
 
-/-! ### Mild solutions (`Definition \ref{def_mild}`) -/
+/-! ### Mild solutions (`Definition 4.1`) -/
 
-/-- A mild solution on `[0, T]` of the closed-loop semilinear DFTR Cauchy problem `\eqref{eq1.5}`
-in `X = L²(0, l)` (`Definition \ref{def_mild}`, `\eqref{mild}`), defined via
+/-- A mild solution on `[0, T]` of the closed-loop semilinear DFTR Cauchy problem `Eq. (3.6)`
+in `X = L²(0, l)` (`Definition 4.1`, `Eq. (4.3)`), defined via
 `SemilinearEvolution.IsSemilinearMildSolution` for `dftrSemigroup` and `dftrReaction`. -/
+@[nolint defsWithUnderscore]
 def IsDFTRMildSol {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax) (hv : 0 < v) (hα : α ≤ 1 / 2)
     (k n M : ℝ) (hn : 0 ≤ n) (Cbar : ℝ → ℝ) (hC : ContinuousOn Cbar (Set.Icc 0 l))
     (T : ℝ) (ξ₀ : dftrL2 l) (ξ : ℝ → dftrL2 l) : Prop :=
@@ -110,7 +115,7 @@ theorem isDFTRMildSol_iff {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax) (hv :
   · rintro ⟨_, h1, h2⟩; exact ⟨h1, h2⟩
   · rintro ⟨h1, h2⟩; exact ⟨inferInstance, h1, h2⟩
 
-/-- Explicit variation-of-constants integral form `\eqref{mild}` of `IsDFTRMildSol`. -/
+/-- Explicit variation-of-constants integral form `Eq. (4.3)` of `IsDFTRMildSol`. -/
 theorem isDFTRMildSol_iff_integral {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax) (hv : 0 < v)
     (hα : α ≤ 1 / 2) {k n M : ℝ} {hn : 0 ≤ n} {Cbar : ℝ → ℝ}
     {hC : ContinuousOn Cbar (Set.Icc 0 l)} {T : ℝ} {ξ₀ : dftrL2 l} {ξ : ℝ → dftrL2 l} :
@@ -127,6 +132,34 @@ theorem isDFTRMildSol_iff_integral {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < D
                 (dftrReaction l k n M hn Cbar hC (ξ s)) := by
   rw [isDFTRMildSol_iff]
   simp only [StronglyContinuousSemigroup.duhamel_apply]
+
+/-- Unclamped mild solution predicate (`Definition 4.1`, `Eq. (4.3)`) using the
+literal unclamped reaction operator `dftrReactionRaw` on the physical sub-saturation regime
+`0 ≤ M` and `∀ x ∈ Set.Icc 0 l, M ≤ Cbar x`. -/
+@[nolint defsWithUnderscore]
+def IsDFTRMildSolRaw {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax) (hv : 0 < v)
+    (hα : α ≤ 1 / 2) (k n M : ℝ) (hn : 0 ≤ n) (hM : 0 ≤ M) (Cbar : ℝ → ℝ)
+    (hC : ContinuousOn Cbar (Set.Icc 0 l)) (hC_lb : ∀ x ∈ Set.Icc 0 l, M ≤ Cbar x)
+    (T : ℝ) (ξ₀ : dftrL2 l) (ξ : ℝ → dftrL2 l) : Prop :=
+  SemilinearEvolution.IsSemilinearMildSolution
+    (dftrSemigroup hl hDax hv hα)
+    (fun _ x ↦ dftrReactionRaw l k n M hn hM Cbar hC hC_lb x)
+    T ξ₀ ξ
+
+/-- Equivalence between the literal unclamped mild solution predicate `IsDFTRMildSolRaw` and
+`IsDFTRMildSol` whenever `0 ≤ M` and `∀ x ∈ Set.Icc 0 l, M ≤ Cbar x`. -/
+theorem isDFTRMildSolRaw_iff_isDFTRMildSol {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax)
+    (hv : 0 < v) (hα : α ≤ 1 / 2) {k n M : ℝ} {hn : 0 ≤ n} {hM : 0 ≤ M} {Cbar : ℝ → ℝ}
+    {hC : ContinuousOn Cbar (Set.Icc 0 l)} {hC_lb : ∀ x ∈ Set.Icc 0 l, M ≤ Cbar x}
+    {T : ℝ} {ξ₀ : dftrL2 l} {ξ : ℝ → dftrL2 l} :
+    IsDFTRMildSolRaw hl hDax hv hα k n M hn hM Cbar hC hC_lb T ξ₀ ξ ↔
+      IsDFTRMildSol hl hDax hv hα k n M hn Cbar hC T ξ₀ ξ := by
+  have hfun :
+      (fun (_ : ℝ) (x : dftrL2 l) ↦ dftrReactionRaw l k n M hn hM Cbar hC hC_lb x) =
+        fun _ x ↦ dftrReaction l k n M hn Cbar hC x := by
+    funext _ x
+    exact dftrReactionRaw_eq_dftrReaction hn hM hC hC_lb x
+  rw [IsDFTRMildSolRaw, IsDFTRMildSol, hfun]
 
 /-- Continuity of a mild solution on `[0, T]`. -/
 theorem IsDFTRMildSol.continuousOn {l Dax v α k n M : ℝ} {hl : 0 < l} {hDax : 0 < Dax}
@@ -623,11 +656,11 @@ theorem dftrReaction_continuous {l k n M : ℝ} (hl : 0 < l) (hn : 0 ≤ n)
         exact (dftrReactionReg_norm_sub_le hl hn hn_le (hδ_pos m) hC ξ).trans_lt hm
       exact hunif.continuous (Eventually.of_forall hF_cont).frequently
 
-/-! ### Global mild well-posedness (`Theorem \ref{th2}`) -/
+/-! ### Global mild well-posedness (`Theorem 4.2`) -/
 
-/-- **Li--Yong Lipschitz mild well-posedness (`Theorem \ref{LiYong}` / `Theorem \ref{th2}` for
+/-- **Li--Yong Lipschitz mild well-posedness (`Theorem 2.2` / `Theorem 4.2` for
 `1 ≤ n`)**: when `1 ≤ n`, `dftrReaction` is globally Lipschitz on `L²(0, l)` and
-`Theorem \ref{LiYong}` (`SemilinearEvolution.existsUnique_semilinearMildSolution_liYong`) yields a
+`Theorem 2.2` (`SemilinearEvolution.existsUnique_semilinearMildSolution_liYong`) yields a
 unique mild solution on `[0, T]` for every `ξ₀ ∈ L²(0, l)` and `T ≥ 0`. -/
 theorem existsUnique_dftrMildSol_liYong {l Dax v α k n M T : ℝ} (hl : 0 < l) (hDax : 0 < Dax)
     (hv : 0 < v) (hα : α ≤ 1 / 2) (hn : 1 ≤ n) (hM : 0 ≤ M) (hT : 0 ≤ T)
@@ -661,7 +694,7 @@ theorem existsUnique_dftrMildSol_liYong {l Dax v α k n M T : ℝ} (hl : 0 < l) 
 /-- **Li--Yong Lipschitz mild well-posedness in the sub-saturation regime (`0 ≤ n ≤ 1`,
 `0 < c ≤ Cbar x - M`)**: when saturation keeps concentrations bounded away from `0` by `c > 0`,
 `dftrReaction` is globally Lipschitz with constant `|k| n c^{n - 1}`
-(`dftrReaction_lipschitz_of_lt_inf`), so `Theorem \ref{LiYong}`
+(`dftrReaction_lipschitz_of_lt_inf`), so `Theorem 2.2`
 (`SemilinearEvolution.existsUnique_semilinearMildSolution_liYong`) applies directly. -/
 theorem existsUnique_dftrMildSol_liYong_of_lt_inf {l Dax v α k n M c T : ℝ} (hl : 0 < l)
     (hDax : 0 < Dax) (hv : 0 < v) (hα : α ≤ 1 / 2) (hn0 : 0 ≤ n) (hn1 : n ≤ 1)
@@ -688,12 +721,12 @@ theorem existsUnique_dftrMildSol_liYong_of_lt_inf {l Dax v α k n M c T : ℝ} (
     rw [dftrReaction_zero hn0 hM hC, norm_zero]
     exact mul_nonneg (mul_nonneg (abs_nonneg k) hn0) (Real.rpow_nonneg hc.le _)
 
-/-- **`Theorem \ref{th2}` (`preprint.tex`, Section 4.1)**: for all `l > 0`, `D_ax > 0`, `v > 0`,
+/-- **`Theorem 4.2` (`preprint.tex`, Section 4.1)**: for all `l > 0`, `D_ax > 0`, `v > 0`,
 `α ≤ 1 / 2`, `k ≥ 0`, `n ≥ 0` (covering every `n > 0`), `M : ℝ`, continuous `\overline{C}_A` on
 `[0, l]`, `T ≥ 0`, and initial state `ξ₀ ∈ L²(0, l)`, there exists a unique mild solution of
-`\eqref{eq1.5}` on `[0, T]` in the sense of `Definition \ref{def_mild}`.
+`Eq. (3.6)` on `[0, T]` in the sense of `Definition 4.1`.
 
-For `n ≥ 1`, global Lipschitz continuity yields the result via `Theorem \ref{LiYong}`; for
+For `n ≥ 1`, global Lipschitz continuity yields the result via `Theorem 2.2`; for
 `0 < n < 1`, where `r` is non-Lipschitz when `M > inf \overline{C}_A`, we prove existence and
 uniqueness via uniform dissipative monotone regularizations `posRpowReg` and
 `SemilinearEvolution.existsUnique_semilinearMildSolution_of_dissipative_approx`. -/
@@ -774,7 +807,23 @@ theorem existsUnique_dftrMildSol {l Dax v α k n M T : ℝ} (hl : 0 < l) (hDax :
         hε_lim (fun m _ _ x ↦ dftrReactionReg_norm_sub_le hl hn hn_le (hδ_pos m) hC x) ξ₀
       simpa only [IsDFTRMildSol, dftrSemigroup_def] using hmain
 
-/-! ### Compiling counterexamples to the `μ_r` Lipschitz proof in `Theorem \ref{th2}` -/
+/-- **Literal unclamped `Theorem 4.2`**: whenever `0 ≤ M` and `∀ x ∈ Set.Icc 0 l, M ≤ Cbar x`
+(so `sat M (ξ x) + Cbar x ≥ 0` everywhere on `[0, l]`), there exists a unique mild solution of
+`Eq. (3.6)` for the literal unclamped operator `dftrReactionRaw`. -/
+theorem existsUnique_dftrMildSol_raw {l Dax v α k n M T : ℝ} (hl : 0 < l) (hDax : 0 < Dax)
+    (hv : 0 < v) (hα : α ≤ 1 / 2) (hk : 0 ≤ k) (hn : 0 ≤ n) (hM : 0 ≤ M) (hT : 0 ≤ T)
+    {Cbar : ℝ → ℝ} (hC : ContinuousOn Cbar (Set.Icc 0 l))
+    (hC_lb : ∀ x ∈ Set.Icc 0 l, M ≤ Cbar x) (ξ₀ : dftrL2 l) :
+    ∃ ξ : ℝ → dftrL2 l,
+      IsDFTRMildSolRaw hl hDax hv hα k n M hn hM Cbar hC hC_lb T ξ₀ ξ ∧
+      ∀ η : ℝ → dftrL2 l,
+        IsDFTRMildSolRaw hl hDax hv hα k n M hn hM Cbar hC hC_lb T ξ₀ η →
+          Set.EqOn η ξ (Set.Icc 0 T) := by
+  obtain ⟨ξ, hξ, huniq⟩ := existsUnique_dftrMildSol hl hDax hv hα hk hn hT hC ξ₀
+  refine ⟨ξ, (isDFTRMildSolRaw_iff_isDFTRMildSol hl hDax hv hα).mpr hξ, fun η hη ↦ ?_⟩
+  exact huniq η ((isDFTRMildSolRaw_iff_isDFTRMildSol hl hDax hv hα).mp hη)
+
+/-! ### Compiling counterexamples to the `μ_r` Lipschitz proof in `Theorem 4.2` -/
 
 private noncomputable def dftrConstL2 (l c : ℝ) : dftrL2 l :=
   have : IsFiniteMeasure (volume.restrict (dftrOpen l : Set ℝ)) := by
@@ -802,9 +851,9 @@ private lemma dftrConstL2_norm {l c : ℝ} (hl : 0 < l) :
     ENNReal.toReal_mul, Real.eNorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg c),
     ENNReal.toReal_ofNat, ← ENNReal.toReal_rpow, ENNReal.toReal_ofReal hl.le, Real.sqrt_eq_rpow]
 
-/-- **Counterexample 1 to the `μ_r` bound in the proof of `Theorem \ref{th2}`**: whenever `n = 1`,
+/-- **Counterexample 1 to the `μ_r` bound in the proof of `Theorem 4.2`**: whenever `n = 1`,
 `0 < l < 1`, `0 < k`, `0 < M`, and `Cbar` is continuous and nonnegative on `[0, l]` (in
-particular for any genuine `n = 1` steady state of `\eqref{dftr-ss}` on `(0, l)`), the paper's
+particular for any genuine `n = 1` steady state of `Eq. (3.2)` on `(0, l)`), the paper's
 constant `μ_r := k * 1 * √l * (M + sup Cbar)^{1 - 1} = k √l` strictly underestimates the actual
 `L²`-Lipschitz ratio `k` achieved by nonzero constant deviations `ξ₁ ≡ M`, `ξ₂ ≡ 0`. -/
 theorem dftrReaction_mu_r_counterexample_of_nonneg {l k M B : ℝ} (hl : 0 < l) (hl1 : l < 1)
@@ -948,6 +997,56 @@ theorem dftrReaction_not_lipschitz_half {l k M B : ℝ} (hl : 0 < l) (hk : 0 < k
       _ ≤ K ^ 2 * δ ^ 2 := h3
   have hpos_kd : 0 < K ^ 2 * δ ^ 2 := by positivity
   linarith
+
+/-- **Negative-concentration base witness for unclamped `r(ξ)` when `M > inf Cbar`**:
+whenever `0 ≤ M`, `B < M`, and `Cbar x ≤ B` on `[0, l]`, the constant perturbation `ξ ≡ -M`
+yields `sat M (ξ x) + Cbar x < 0` everywhere on `[0, l]`, so fractional real powers
+`(sat M (ξ x) + Cbar x)^n` (e.g. `n = 1 / 2`) fall outside `[0, ∞)` without clamping. -/
+theorem dftrReactionRawFun_neg_base_of_gt_inf {M B l : ℝ} (hM : 0 ≤ M) (hBM : B < M)
+    {Cbar : ℝ → ℝ} (hC_bdd : ∀ x ∈ Set.Icc 0 l, Cbar x ≤ B) {x : ℝ} (hx : x ∈ Set.Icc 0 l) :
+    sat M (-M) + Cbar x < 0 := by
+  have hsat : sat M (-M) = -M := sat_eq_self_of_abs_le (by rw [abs_neg, abs_of_nonneg hM])
+  linarith [hC_bdd x hx]
+
+/-- **Dissipativity counterexample to unclamped `r(ξ)` when `M > 2 * sup Cbar`**: even for
+integer order `n = 2` (Section 5, Table 1), whenever `l > 0`, `k > 0`, `0 ≤ Cbar x ≤ B` on
+`[0, l]`, and `2 * B < M`, the literal unclamped formula `dftrReactionRawFun k 2 M Cbar`
+violates dissipativity at `ξ ≡ -M`, yielding `0 < ⟪r_raw(ξ), ξ⟫_{L²}`. Thus either
+`M ≤ inf Cbar` or clamping negative concentrations (`posRpow`) is necessary for dissipativity and
+`Theorem 4.3` in the abstract `L²` formulation. -/
+theorem dftrReactionRawFun_not_dissipative_sq {l k M B : ℝ} (hl : 0 < l) (hk : 0 < k)
+    (hBM : 2 * B < M) {Cbar : ℝ → ℝ} (hC : ContinuousOn Cbar (Set.Icc 0 l))
+    (hC_nn : ∀ x ∈ Set.Icc 0 l, 0 ≤ Cbar x) (hC_bdd : ∀ x ∈ Set.Icc 0 l, Cbar x ≤ B) :
+    0 < ∫ x in Set.Ioo 0 l,
+      dftrReactionRawFun k 2 M Cbar (fun _ ↦ -M) x * (-M) := by
+  have hB_nn : 0 ≤ B := (hC_nn 0 (left_mem_Icc.mpr hl.le)).trans (hC_bdd 0 (left_mem_Icc.mpr hl.le))
+  have hM : 0 < M := by linarith
+  have hsat : sat M (-M) = -M := sat_eq_self_of_abs_le (by rw [abs_neg, abs_of_pos hM])
+  let c : ℝ := k * M ^ 2 * (M - 2 * B)
+  have hc_pos : 0 < c := by
+    have : 0 < M - 2 * B := sub_pos.mpr hBM
+    positivity
+  have hpt : ∀ x, dftrReactionRawFun k 2 M Cbar (fun _ ↦ -M) x * (-M) =
+      k * M ^ 2 * (M - 2 * Cbar x) := fun x ↦ by
+    rw [dftrReactionRawFun_def, hsat, Real.rpow_two, Real.rpow_two]
+    ring
+  simp_rw [hpt]
+  have hcont : ContinuousOn (fun x ↦ k * M ^ 2 * (M - 2 * Cbar x)) (Set.Icc 0 l) :=
+    continuousOn_const.mul (continuousOn_const.sub (continuousOn_const.mul hC))
+  have hint : IntegrableOn (fun x ↦ k * M ^ 2 * (M - 2 * Cbar x)) (Set.Ioo 0 l) volume :=
+    hcont.integrableOn_Icc.mono_set Ioo_subset_Icc_self
+  have hbound : ∀ x ∈ Set.Ioo 0 l, c ≤ k * M ^ 2 * (M - 2 * Cbar x) := fun x hx ↦ by
+    have hle : M - 2 * B ≤ M - 2 * Cbar x := by linarith [hC_bdd x (Ioo_subset_Icc_self hx)]
+    exact mul_le_mul_of_nonneg_left hle (by positivity)
+  have hint_const : IntegrableOn (fun _ : ℝ ↦ c) (Set.Ioo 0 l) volume :=
+    integrableOn_const (hs := by rw [Real.volume_Ioo]; exact ENNReal.ofReal_ne_top)
+  have hmono : (∫ _ in Set.Ioo 0 l, c) ≤ ∫ x in Set.Ioo 0 l, k * M ^ 2 * (M - 2 * Cbar x) :=
+    setIntegral_mono_on hint_const hint measurableSet_Ioo hbound
+  have hconst_val : (∫ _ in Set.Ioo 0 l, c) = l * c := by
+    rw [setIntegral_const, smul_eq_mul, Measure.real_def, Real.volume_Ioo, sub_zero,
+      ENNReal.toReal_ofReal hl.le]
+  rw [hconst_val] at hmono
+  exact lt_of_lt_of_le (mul_pos hl hc_pos) hmono
 
 end Papers.arxiv_2411_11550
 

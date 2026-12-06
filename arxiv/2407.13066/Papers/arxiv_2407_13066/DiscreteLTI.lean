@@ -63,13 +63,13 @@ All declarations live in `namespace Papers.arxiv_2407_13066`:
 ## Source correspondence
 
 - `background.tex`:
-  - Section 2.1 (`\label{sec:LinearTimeInvariantDynamicalSystem}`, lines 11–137):
-    `\label{eq:LTI-time-stepping}`, and direct-feedthrough `N_t + 1` remark
+  - Section 2.1 (`sec:LinearTimeInvariantDynamicalSystem`, lines 11–137):
+    discrete time-stepping (`eq:LTI-time-stepping`), and direct-feedthrough `N_t + 1` remark
     (line 135).
-  - Section 2.2 (`\label{sec:HessianMatvecforInverseProblems}`, lines 139–210): adjoint p2o
+  - Section 2.2 (`sec:HessianMatvecforInverseProblems`, lines 139–210): adjoint p2o
     upper-triangularity and `Aᵀ` action (line 156); solve counts, grid parameters, PDE solve &
     conventional inversion FLOPs (lines 164, 175–203).
-  - Section 2.3 (`\label{sec:InverseProblemsInvolvingShiftInvariantSystems}`, lines 212–259) and
+  - Section 2.3 (`sec:InverseProblemsInvolvingShiftInvariantSystems`, lines 212–259) and
     `conclusions.tex` (line 26): precompute solve savings (line
     221), storage, FFT matvec, FFT inversion FLOPs, benchmark counts, `1000×`/`750×` speedups, and
     asymptotic bounds.
@@ -79,7 +79,7 @@ All declarations live in `namespace Papers.arxiv_2407_13066`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_13066
 
@@ -93,6 +93,7 @@ variable {R ι μ δ : Type*} [Fintype ι] [DecidableEq ι] [CommRing R]
 
 /-- Discrete-time LTI impulse-response kernel at lag `k : ℕ`: `B * A ^ k * C`, corresponding to
 `F_{i,j} = B A^{i-j} C` for `u_{k+1} = A u_k + C m_k` and `d_{k+1} = B u_{k+1}`. -/
+@[expose]
 def ltiKernel (A : Matrix ι ι R) (B : Matrix δ ι R) (C : Matrix ι μ R) (k : ℕ) :
     Matrix δ μ R :=
   B * A ^ k * C
@@ -122,6 +123,7 @@ theorem ltiKernel_transpose (A : Matrix ι ι R) (B : Matrix δ ι R) (C : Matri
 /-- The discrete parameter-to-observable (p2o) operator `F : Matrix (Fin N_t × δ) (Fin N_t × μ) R`
 of a linear time-invariant system over `N_t` time steps, defined via `Matrix.blockLowerToeplitz` on
 the impulse kernel `k ↦ ltiKernel A B C k.1`. -/
+@[expose]
 def ltiP2O (N_t : ℕ) (A : Matrix ι ι R) (B : Matrix δ ι R) (C : Matrix ι μ R) :
     Matrix (Fin N_t × δ) (Fin N_t × μ) R :=
   Matrix.blockLowerToeplitz fun k : Fin N_t ↦ ltiKernel A B C k.1
@@ -185,6 +187,7 @@ theorem ltiP2O_sub_shift {N_t : ℕ} (A : Matrix ι ι R) (B : Matrix δ ι R) (
 /-- Direct-feedthrough extension `d_k = B u_k + D m_k` of `ltiP2O` over `N_t + 1` time
 indices `0, 1, ..., N_t`: defined via `Matrix.blockLowerToeplitz` with lag `0` equal to `D` and
 lag `k ≥ 1` equal to `B * A ^ (k - 1) * C`. -/
+@[expose]
 def ltiFeedthroughP2O (N_t : ℕ) (A : Matrix ι ι R) (B : Matrix δ ι R) (C : Matrix ι μ R)
     (D : Matrix δ μ R) : Matrix (Fin (N_t + 1) × δ) (Fin (N_t + 1) × μ) R :=
   Matrix.blockLowerToeplitz fun k : Fin (N_t + 1) ↦
@@ -499,6 +502,7 @@ section Complexity
 
 /-- Approximate FLOP count for one forward or adjoint PDE solve using an RK4 27-point stencil
 discretization with `N_u` state DOFs over `N_t` time steps: `324 * N_u * N_t`. -/
+@[expose]
 def ltiPdeSolveFlops (N_u N_t : ℕ) : ℕ :=
   324 * N_u * N_t
 
@@ -509,6 +513,7 @@ theorem ltiPdeSolveFlops_def (N_u N_t : ℕ) :
 /-- Total FLOP count for solving the inverse problem conventionally via `r` Hessian matvecs,
 where each Hessian matvec performs one forward and one adjoint PDE solve:
 `2 * r * ltiPdeSolveFlops N_u N_t`. -/
+@[expose]
 def ltiConventionalInvFlops (r N_u N_t : ℕ) : ℕ :=
   2 * r * ltiPdeSolveFlops N_u N_t
 
@@ -518,6 +523,7 @@ theorem ltiConventionalInvFlops_def (r N_u N_t : ℕ) :
 
 /-- One-time precomputation FLOP count for forming the compact p2o operator via `N_d` adjoint
 PDE solves: `N_d * ltiPdeSolveFlops N_u N_t`. -/
+@[expose]
 def ltiPrecomputeFlops (N_d N_u N_t : ℕ) : ℕ :=
   N_d * ltiPdeSolveFlops N_u N_t
 
@@ -527,6 +533,7 @@ theorem ltiPrecomputeFlops_def (N_d N_u N_t : ℕ) :
 
 /-- Double-precision storage requirement (in bytes) for compactly storing the p2o blocks as
 `N_d` vectors of length `N_m * N_t`: `8 * N_d * N_m * N_t`. -/
+@[expose]
 def ltiStorageBytes (N_d N_m N_t : ℕ) : ℕ :=
   8 * N_d * N_m * N_t
 
@@ -536,6 +543,7 @@ theorem ltiStorageBytes_def (N_d N_m N_t : ℕ) :
 
 /-- Approximate FLOP count for one FFT-accelerated p2o or adjoint p2o matvec (complex SBGEMV
 dominated: 6 multiplications + 2 additions = 8 FLOPs per entry): `8 * N_d * N_m * N_t`. -/
+@[expose]
 def ltiFFTMatvecFlops (N_d N_m N_t : ℕ) : ℕ :=
   8 * N_d * N_m * N_t
 
@@ -546,6 +554,7 @@ theorem ltiFFTMatvecFlops_def (N_d N_m N_t : ℕ) :
 /-- Total FLOP count for solving the inverse problem via `N_d` adjoint precomputation solves
 followed by `r` Hessian matvecs (`2 * r` FFT-accelerated forward/adjoint p2o applications):
 `ltiPrecomputeFlops N_d N_u N_t + 2 * r * ltiFFTMatvecFlops N_d N_m N_t`. -/
+@[expose]
 def ltiFFTInvFlops (r N_d N_m N_u N_t : ℕ) : ℕ :=
   ltiPrecomputeFlops N_d N_u N_t + 2 * r * ltiFFTMatvecFlops N_d N_m N_t
 

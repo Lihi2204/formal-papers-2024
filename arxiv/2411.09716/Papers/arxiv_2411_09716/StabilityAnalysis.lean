@@ -19,9 +19,9 @@ import Mathlib.Tactic.Ring
 # Stable Tables: Stability Characterization, Uniqueness, and Seat Parity
 
 This module formalizes the core structural equilibrium theorems from Section 4
-(`\label{sec:analysis}`) of Kenny Peng, *"Stable Tables"* (`arXiv:2411.09716v1`):
+of Kenny Peng, *"Stable Tables"* (`arXiv:2411.09716v1`):
 
-1. **Stability characterization (`isStable_iff_conditions`, `\label{lem:stable-conditions}`)**:
+1. **Stability characterization (`isStable_iff_conditions`, Lemma 3)**:
    a table matching $\mu$ is stable under $\pi$ if and only if every natural pair is matched
    together, every preferred seat is matched, and no two distinct adjacent seats are both
    unmatched.
@@ -40,38 +40,38 @@ This module formalizes the core structural equilibrium theorems from Section 4
 ## Main declarations
 
 - `Papers.«arxiv-2411.09716».isStable_iff_conditions`: three-condition characterization of
-  stability (`\label{lem:stable-conditions}`).
+  stability (Lemma 3).
 - `Papers.«arxiv-2411.09716».isStable_iff_isPerfect_of_isIrregular_of_even`: irregular even-table
-  stability characterization (`\label{prop:stable}`(ii)).
+  stability characterization (Proposition 4(ii)).
 - `Papers.«arxiv-2411.09716».not_exists_isStable_of_isIrregular_of_odd`: nonexistence of stable
-  matchings for irregular odd tables of size $n \ge 3$ (`\label{prop:stable}`(iii), repaired).
+  matchings for irregular odd tables of size $n \ge 3$ (Proposition 4(iii), repaired).
 - `Papers.«arxiv-2411.09716».isStable_fin_one_emptyMatching`,
   `Papers.«arxiv-2411.09716».exists_odd_isIrregular_isStable`: $n = 1$ counterexample to
-  unrestricted `\label{prop:stable}`(iii).
+  unrestricted Proposition 4(iii).
 - `Papers.«arxiv-2411.09716».evenParityMatching`, `Papers.«arxiv-2411.09716».oddParityMatching`,
   `Papers.«arxiv-2411.09716».card_isStable_of_isIrregular_of_two_mul`: the two perfect stable
   matchings for irregular even tables.
 - `Papers.«arxiv-2411.09716».ShouldPairRight`, `Papers.«arxiv-2411.09716».uniqueStableMatching`:
   explicit construction of the unique stable matching $\mu_\pi$ for regular profiles.
 - `Papers.«arxiv-2411.09716».existsUnique_isStable_of_isRegular`: existence and uniqueness of
-  stable matchings for regular profiles (`\label{prop:stable}`(i)).
+  stable matchings for regular profiles (Proposition 4(i)).
 - `Papers.«arxiv-2411.09716».isUnmatched_uniqueStableMatching_iff`: parity characterization of
-  unmatched seats (`\label{lem:unmatched-conditions}`(i)).
+  unmatched seats (Lemma 5(i)).
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2411.09716v1`):
 
-- `sec:analysis` (lines 262–269): `isStable_iff_conditions` (`\label{lem:stable-conditions}`).
-- `sec:analysis` (lines 277–292): `existsUnique_isStable_of_isRegular`,
+- Section 4 (lines 262–269): `isStable_iff_conditions` (Lemma 3).
+- Section 4 (lines 277–292): `existsUnique_isStable_of_isRegular`,
   `isStable_iff_isPerfect_of_isIrregular_of_even`, `not_exists_isStable_of_isIrregular_of_odd`,
-  and `card_isStable_of_isIrregular_of_two_mul` (`\label{prop:stable}`).
-- `sec:analysis` (lines 300–331): `uniqueStableMatching` and
-  `isUnmatched_uniqueStableMatching_iff` (`\label{lem:unmatched-conditions}`(i)).
+  and `card_isStable_of_isIrregular_of_two_mul` (Proposition 4).
+- Section 4 (lines 300–331): `uniqueStableMatching` and
+  `isUnmatched_uniqueStableMatching_iff` (Lemma 5(i)).
 
 ## Formalization Notes
 
-- In `\label{prop:stable}`(iii) (line 282 of `main.tex`), the paper
+- In Proposition 4(iii) (line 282 of `main.tex`), the paper
   states that if $\pi \in \Pi_n$ is irregular and $n$ is odd, there exists no stable matching. For
   $n = 1$ (which is odd), the sole seat has no distinct neighbor, every profile $\pi \in \Pi_1$ is
   irregular, and `TableMatching.emptyMatching` is vacuously stable
@@ -79,7 +79,7 @@ Anchored to `main.tex` (`arXiv:2411.09716v1`):
   `not_exists_isStable_of_isIrregular_of_odd` adds the sharp hypothesis `3 ≤ n`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_09716
 
@@ -136,7 +136,7 @@ private lemma fin_two_sub_one_eq_add_one (i : Fin 2) : i - 1 = i + 1 := by
 
 end ModularHelpers
 
-/-! ### 1. Three-condition characterization of stability (`lem:stable-conditions`) -/
+/-! ### 1. Three-condition characterization of stability (Lemma 3) -/
 
 section StabilityConditions
 
@@ -206,7 +206,7 @@ theorem isStable_iff_conditions_of_two_le {π : PrefProfile n} {μ : TableMatchi
 
 end StabilityConditions
 
-/-! ### 2. Irregular preference profiles (`prop:stable`(ii)–(iii)) -/
+/-! ### 2. Irregular preference profiles (Proposition 4(ii)–(iii)) -/
 
 section IrregularProfiles
 
@@ -261,7 +261,7 @@ theorem exists_odd_isIrregular_isStable :
     odd_one, isIrregular_fin_one _, isStable_fin_one_emptyMatching _⟩
 
 /-- The even-parity perfect matching on `2 * m` seats pairing `2k ↔ 2k + 1`. -/
-def evenParityMatching (m : ℕ) [NeZero (2 * m)] : TableMatching (2 * m) where
+@[expose] def evenParityMatching (m : ℕ) [NeZero (2 * m)] : TableMatching (2 * m) where
   toFun i := if Even i.val then i + 1 else i - 1
   mem_neighbors_or_self i := by
     split_ifs
@@ -293,7 +293,7 @@ theorem evenParityMatching_apply (m : ℕ) [NeZero (2 * m)] (i : Fin (2 * m)) :
     evenParityMatching m i = if Even i.val then i + 1 else i - 1 := rfl
 
 /-- The odd-parity perfect matching on `2 * m` seats pairing `2k + 1 ↔ 2k + 2`. -/
-def oddParityMatching (m : ℕ) [NeZero (2 * m)] : TableMatching (2 * m) where
+@[expose] def oddParityMatching (m : ℕ) [NeZero (2 * m)] : TableMatching (2 * m) where
   toFun i := if Even i.val then i - 1 else i + 1
   mem_neighbors_or_self i := by
     split_ifs
@@ -502,7 +502,7 @@ variable {n : ℕ} [NeZero n]
 unique stable matching of a regular preference profile `π`: `i` is ready to pair right
 (`π i = .right ∨ Even (leftDistToRight π i)`) and `i + 1` is ready to pair left
 (`π (i + 1) = .left ∨ Even (rightDistToLeft π (i + 1))`). -/
-def ShouldPairRight (π : PrefProfile n) (i : Fin n) : Prop :=
+@[expose] def ShouldPairRight (π : PrefProfile n) (i : Fin n) : Prop :=
   (π i = .right ∨ Even (leftDistToRight π i)) ∧
   (π (i + 1) = .left ∨ Even (rightDistToLeft π (i + 1)))
 
@@ -554,7 +554,7 @@ private lemma not_shouldPairRight_both {π : PrefProfile n} (hreg : IsRegular π
         exact Nat.not_even_iff_odd.mpr htev'.add_one htev
 
 /-- Explicit unique stable matching $\mu_\pi$ for a regular preference profile `π`. -/
-def uniqueStableMatching (π : PrefProfile n) (hreg : IsRegular π) : TableMatching n where
+@[expose] def uniqueStableMatching (π : PrefProfile n) (hreg : IsRegular π) : TableMatching n where
   toFun i :=
     if ShouldPairRight π i then i + 1
     else if ShouldPairRight π (i - 1) then i - 1
@@ -606,7 +606,7 @@ theorem isUnmatched_uniqueStableMatching_iff_not_shouldPairRight {π : PrefProfi
   · simp [hR, hL]
 
 /-- Person `i` is unmatched in the unique stable matching $\mu_\pi$ of a regular profile `π` if
-and only if both $s_\pi(i)$ and $t_\pi(i)$ are even (`\label{lem:unmatched-conditions}`(i)). -/
+and only if both $s_\pi(i)$ and $t_\pi(i)$ are even (Lemma 5(i)). -/
 theorem isUnmatched_uniqueStableMatching_iff {π : PrefProfile n} (hreg : IsRegular π) (i : Fin n) :
     (uniqueStableMatching π hreg).IsUnmatched i ↔
       Even (leftDistToRight π i) ∧ Even (rightDistToLeft π i) := by
@@ -1023,7 +1023,7 @@ theorem eq_uniqueStableMatching_of_isStable {π : PrefProfile n} (hreg : IsRegul
       exact absurd (hsubL.symm.trans hi1R) (by decide)
 
 /-- Every regular preference profile `π` admits a unique stable matching
-(`\label{prop:stable}`(i)). -/
+(Proposition 4(i)). -/
 theorem existsUnique_isStable_of_isRegular {π : PrefProfile n} (hreg : IsRegular π) :
     ∃! μ : TableMatching n, IsStable π μ :=
   ⟨uniqueStableMatching π hreg, isStable_uniqueStableMatching hreg,

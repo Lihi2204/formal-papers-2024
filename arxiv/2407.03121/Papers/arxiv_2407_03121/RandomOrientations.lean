@@ -9,13 +9,16 @@ mathematical statements and proofs translated and formalized in Lean 4; no endor
 original authors is implied. See README.md. -/
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Papers.arxiv_2407_03121.Defs
-public import Papers.arxiv_2407_03121.HypergraphGirth
-public import Papers.arxiv_2407_03121.RandomHypergraph
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import PaperLib.Combinatorics.Hypergraph.Girth
+public import TauCeti.Combinatorics.Hypergraph.Basic
+public import TauCeti.Combinatorics.SimpleGraph.Connectivity.VertexConnectivity
 
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Fintype.Perm
+import Papers.arxiv_2407_03121.HypergraphGirth
+import Papers.arxiv_2407_03121.RandomHypergraph
 
 /-!
 # Twin-Clone Extension and Random Orientations in High-Girth Hypergraphs
@@ -29,7 +32,7 @@ graphs* (`arXiv:2407.03121v1`, lines 397–431):
    `N_G(v) ∪ N_G(w)` so that `G ≤ cloneGraph G v w` and `v, w` become twins; gluing two copies of
    `G*` that agree on `G**` across distinct external vertices `v₁ ≠ v₂` embeds `G`
    (`copy_cloneGraph_of_two_extensions`).
-2. **Random orientation of `G*` inside hyperedges of `F*`** (`\label{specialprop}`, lines 406–431):
+2. **Random orientation of `G*` inside hyperedges of `F*`** (Eq. (4), lines 406–431):
    placing a uniformly random copy of `G*` inside each edge of the high-girth `r`-uniform
    hypergraph `F*` from Proposition B yields a `G`-free graph `F := orientGraph Fstar Gstar π₀`
    such that every `s`-set `S` (`t ^ (1 - δ) ≤ s ≤ t - 1`, `δ = 1 / (5 r²)`) meets some hyperedge
@@ -49,7 +52,7 @@ graphs* (`arXiv:2407.03121v1`, lines 397–431):
   - Lines 397–399 (`G⁺`, `G*`, `G**` and twin gluing):
     `cloneGraph`, `le_cloneGraph`, `not_cloneGraph_adj_self_pair`, `cloneGraph_adj_v_iff_w`,
     `copy_cloneGraph_of_two_extensions`.
-  - Lines 406–431 and `\label{specialprop}`:
+  - Lines 406–431 and Eq. (4):
     `Orient`, `orientGraph`, `free_orientGraph_of_isVertexConnected_two`,
     `exists_orientGraph_sEdge_property`.
 
@@ -434,7 +437,7 @@ private lemma card_badOrient_le {r t : ℕ} {Wstar : Type*} [Fintype Wstar] [Dec
           · rfl
         rw [h1, h2, mul_one]
 
-/-- **Existence of an orientation satisfying `\label{specialprop}`** (`main.tex` lines 406–431):
+/-- **Existence of an orientation satisfying Eq. (4)** (`main.tex` lines 406–431):
 for every `r ≥ 2` and `r`-element type `Wstar` with distinguished vertex `vstar : Wstar`, for all
 sufficiently large `t` there exist a `t`-vertex `r`-uniform hypergraph `Fstar` of extended Berge
 girth at least `r + 2` and an orientation `π₀ : Orient Fstar Wstar` such that for every `S ⊆ Fin t`
@@ -442,15 +445,14 @@ with `t ^ (1 - 1 / (5 r²)) ≤ #S ≤ t - 1`, some hyperedge `e ∈ Fstar.edges
 and `(π₀ e vstar).1 ∉ S`. -/
 theorem exists_orientGraph_sEdge_property {r : ℕ} (hr : 2 ≤ r)
     {Wstar : Type*} [Fintype Wstar] (hWstar : Fintype.card Wstar = r) (vstar : Wstar) :
-    let δ : ℝ := 1 / (5 * (r : ℝ) ^ 2)
     ∃ t₀ : ℕ, ∀ t ≥ t₀,
       ∃ (Fstar : UniformHypergraph r (Fin t)) (π₀ : Orient Fstar Wstar),
         ((r + 2 : ℕ) : ℕ∞) ≤ Fstar.toHypergraph.egirth ∧
         ∀ S : Finset (Fin t),
-          (t : ℝ) ^ (1 - δ) ≤ (#S : ℝ) → #S ≤ t - 1 →
+          (t : ℝ) ^ (1 - 1 / (5 * (r : ℝ) ^ 2)) ≤ (#S : ℝ) → #S ≤ t - 1 →
             ∃ e : Fstar.edges, #(e.1 \ S) = 1 ∧ (π₀ e vstar).1 ∉ S := by
   classical
-  intro δ
+  let δ : ℝ := 1 / (5 * (r : ℝ) ^ 2)
   have hr_pos : (0 : ℝ) < (r : ℝ) := by exact_mod_cast (by omega : 0 < r)
   have hr_ge2 : (2 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
   have hδ_pos : 0 < δ := by dsimp [δ]; positivity

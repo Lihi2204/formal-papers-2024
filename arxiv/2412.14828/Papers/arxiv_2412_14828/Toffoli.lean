@@ -24,18 +24,27 @@ import Mathlib.Tactic.Ring
 Proves Theorem 4 (`main.tex:167-169, 1396-1433`): the 3-qubit Toffoli gate `Gate.toffoli` can be
 exactly synthesized using `8` `SQiSW` gates and `20` single-qubit `Ry`/`Pz` gates, matching the
 28-gate circuit of Fig. 5 (`main.tex:1354-1394`) with parameter
-`x = Real.arcsin (1 - Real.sqrt 2)`, `θ₁ = x`, `θ₂ = x + π/2`, `θ₃ = x + π`.
+`x = Real.arcsin (1 - Real.sqrt 2)`, `θ₁ = x`, `θ₂ = x + π/2`, `θ₃ = x + π`. Also proves that
+substituting `R_z(θ)` (`gateRz`) literally into Fig. 5 (`toffoliFig5RzCircuit`) yields
+`exp(i π / 8) • Gate.toffoli` (`toffoliFig5RzCircuit_matrix`), differing from `Gate.toffoli` by
+a global phase (`toffoliFig5RzCircuit_matrix_ne_toffoli`).
 
 ## Main definitions
 
 - `toffoliFig5Angle`: the exact analytic angle `x = Real.arcsin (1 - Real.sqrt 2)`.
-- `toffoliFig5Circuit`: the explicit 28-gate `Circuit 3` from Fig. 5 (`main.tex:1360-1387`).
+- `toffoliFig5Circuit`: the explicit 28-gate `Circuit 3` from Fig. 5 (`main.tex:1360-1387`) using
+  `gatePz` (`P_z(θ) = e^{iθ/2} R_z(θ)`), yielding exact equality with `Gate.toffoli`.
+- `toffoliFig5RzCircuit`: the literal 28-gate `Circuit 3` from Fig. 5 (`main.tex:1360-1387`)
+  using `gateRz`.
 
 ## Main results
 
-- `toffoliFig5Circuit_isSingleOrSQiSW`: every gate in `toffoliFig5Circuit` is 1-qubit or `sqisw`.
-- `toffoliFig5Circuit_sqiswCount`: `toffoliFig5Circuit` uses exactly `8` `SQiSW` gates.
-- `toffoliFig5Circuit_matrix`: `Circuit.matrix toffoliFig5Circuit = Gate.toffoli`.
+- `toffoliFig5Circuit_isSingleOrSQiSW`, `toffoliFig5Circuit_sqiswCount`,
+  `toffoliFig5Circuit_matrix`: `toffoliFig5Circuit` uses `8` `SQiSW` gates and realizes
+  `Gate.toffoli` exactly.
+- `toffoliFig5RzCircuit_isSingleOrSQiSW`, `toffoliFig5RzCircuit_sqiswCount`,
+  `toffoliFig5RzCircuit_matrix`, `toffoliFig5RzCircuit_matrix_ne_toffoli`:
+  `toffoliFig5RzCircuit` uses `8` `SQiSW` gates and realizes `exp(i π / 8) • Gate.toffoli`.
 - `theorem_4_toffoli_eight_sqisw`: `SynthesizableByExactSQiSW 3 8 Gate.toffoli`.
 - `theorem_4_toffoli_at_most_eight_sqisw`: `SynthesizableBySQiSW 3 8 Gate.toffoli`.
 -/
@@ -50,11 +59,12 @@ open scoped Real
 /-! ### Exact Fig. 5 circuit definition (`main.tex:1354-1394`) -/
 
 /-- Exact angle `x = arcsin(1 - √2)` of Fig. 5 (`main.tex:1427-1432`). -/
+@[nolint defsWithUnderscore]
 noncomputable def toffoliFig5Angle : ℝ := Real.arcsin (1 - Real.sqrt 2)
 
-/-- Explicit 28-gate 3-qubit circuit from Fig. 5 (`main.tex:1360-1387`) synthesizing the Toffoli
-gate with exactly `8` `SQiSW` gates and `20` single-qubit gates (`Ry` and phase `Pz`). -/
-noncomputable def toffoliFig5Circuit : Circuit 3 :=
+theorem toffoliFig5Angle_eq : toffoliFig5Angle = Real.arcsin (1 - Real.sqrt 2) := by rfl
+
+private noncomputable def toffoliFig5Template (z : ℝ → Gate 1) : Circuit 3 :=
   let x := toffoliFig5Angle
   let w0 : Fin 1 ↪ Fin 3 := wire1 (0 : Fin 3)
   let w1 : Fin 1 ↪ Fin 3 := wire1 (1 : Fin 3)
@@ -62,47 +72,59 @@ noncomputable def toffoliFig5Circuit : Circuit 3 :=
   let w01 : Fin 2 ↪ Fin 3 := wire2 (0 : Fin 3) 1 (by decide)
   let w02 : Fin 2 ↪ Fin 3 := wire2 (0 : Fin 3) 2 (by decide)
   let w12 : Fin 2 ↪ Fin 3 := wire2 (1 : Fin 3) 2 (by decide)
-  [ ⟨1, gateRy (Real.pi / 2), w1⟩,
-    ⟨1, gatePz (Real.pi / 2), w2⟩,
-    ⟨1, gatePz (-(Real.pi / 2)), w1⟩,
-    ⟨2, sqisw, w12⟩,
-    ⟨1, gateRy (Real.pi / 2), w2⟩,
-    ⟨1, gatePz (Real.pi / 2), w2⟩,
-    ⟨2, sqisw, w02⟩,
-    ⟨2, sqisw, w02⟩,
-    ⟨1, gateRy (Real.pi / 2), w0⟩,
-    ⟨1, gateRy x, w2⟩,
-    ⟨2, sqisw, w01⟩,
-    ⟨1, gateRy (Real.pi / 4), w0⟩,
-    ⟨1, gateRy (-(3 * Real.pi / 4)), w1⟩,
-    ⟨1, gatePz (Real.pi / 2), w0⟩,
-    ⟨1, gatePz (Real.pi / 2), w1⟩,
-    ⟨2, sqisw, w12⟩,
-    ⟨1, gatePz (-Real.pi), w1⟩,
-    ⟨1, gateRy (x + Real.pi / 2), w2⟩,
-    ⟨2, sqisw, w12⟩,
-    ⟨1, gateRy (Real.pi / 2), w1⟩,
-    ⟨1, gateRy (x + Real.pi), w2⟩,
-    ⟨1, gatePz (-Real.pi), w2⟩,
-    ⟨2, sqisw, w02⟩,
-    ⟨2, sqisw, w02⟩,
-    ⟨1, gateRy Real.pi, w0⟩,
-    ⟨1, gateRy (-(Real.pi / 4)), w2⟩,
-    ⟨1, gatePz (-(Real.pi / 4)), w0⟩,
-    ⟨1, gatePz (Real.pi / 2), w2⟩ ]
+  [ ⟨1, gateRy (Real.pi / 2), w1⟩, ⟨1, z (Real.pi / 2), w2⟩,
+    ⟨1, z (-(Real.pi / 2)), w1⟩, ⟨2, sqisw, w12⟩,
+    ⟨1, gateRy (Real.pi / 2), w2⟩, ⟨1, z (Real.pi / 2), w2⟩,
+    ⟨2, sqisw, w02⟩, ⟨2, sqisw, w02⟩,
+    ⟨1, gateRy (Real.pi / 2), w0⟩, ⟨1, gateRy x, w2⟩,
+    ⟨2, sqisw, w01⟩, ⟨1, gateRy (Real.pi / 4), w0⟩,
+    ⟨1, gateRy (-(3 * Real.pi / 4)), w1⟩, ⟨1, z (Real.pi / 2), w0⟩,
+    ⟨1, z (Real.pi / 2), w1⟩, ⟨2, sqisw, w12⟩,
+    ⟨1, z (-Real.pi), w1⟩, ⟨1, gateRy (x + Real.pi / 2), w2⟩,
+    ⟨2, sqisw, w12⟩, ⟨1, gateRy (Real.pi / 2), w1⟩,
+    ⟨1, gateRy (x + Real.pi), w2⟩, ⟨1, z (-Real.pi), w2⟩,
+    ⟨2, sqisw, w02⟩, ⟨2, sqisw, w02⟩,
+    ⟨1, gateRy Real.pi, w0⟩, ⟨1, gateRy (-(Real.pi / 4)), w2⟩,
+    ⟨1, z (-(Real.pi / 4)), w0⟩, ⟨1, z (Real.pi / 2), w2⟩ ]
 
-/-- Every gate in `toffoliFig5Circuit` is a single-qubit gate or `SQiSW`. -/
-theorem toffoliFig5Circuit_isSingleOrSQiSW : IsSingleOrSQiSW toffoliFig5Circuit := by
+private lemma toffoliFig5Template_isSingleOrSQiSW (z : ℝ → Gate 1) :
+    IsSingleOrSQiSW (toffoliFig5Template z) := by
   rw [isSingleOrSQiSW_iff]
   intro g hg
-  simp only [toffoliFig5Circuit, List.mem_cons, List.not_mem_nil, or_false] at hg
+  simp only [toffoliFig5Template, List.mem_cons, List.not_mem_nil, or_false] at hg
   rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals first | exact Or.inl rfl | exact Or.inr ⟨rfl, rfl⟩
 
+private lemma toffoliFig5Template_sqiswCount (z : ℝ → Gate 1) :
+    sqiswCount (toffoliFig5Template z) = 8 := by
+  simp only [toffoliFig5Template, sqiswCount_cons, sqiswCount_nil, ↓reduceIte, Nat.reduceEqDiff]
+
+/-- Explicit 28-gate 3-qubit circuit from Fig. 5 (`main.tex:1360-1387`) synthesizing the Toffoli
+gate with exactly `8` `SQiSW` gates and `20` single-qubit gates (`Ry` and phase `Pz`). -/
+@[nolint defsWithUnderscore]
+noncomputable def toffoliFig5Circuit : Circuit 3 := toffoliFig5Template gatePz
+
+/-- Every gate in `toffoliFig5Circuit` is a single-qubit gate or `SQiSW`. -/
+theorem toffoliFig5Circuit_isSingleOrSQiSW : IsSingleOrSQiSW toffoliFig5Circuit :=
+  toffoliFig5Template_isSingleOrSQiSW gatePz
+
 /-- `toffoliFig5Circuit` contains exactly `8` `SQiSW` gates. -/
-theorem toffoliFig5Circuit_sqiswCount : sqiswCount toffoliFig5Circuit = 8 := by
-  simp only [toffoliFig5Circuit, sqiswCount_cons, sqiswCount_nil, ↓reduceIte, Nat.reduceEqDiff]
+theorem toffoliFig5Circuit_sqiswCount : sqiswCount toffoliFig5Circuit = 8 :=
+  toffoliFig5Template_sqiswCount gatePz
+
+/-- Literal 28-gate 3-qubit circuit from Fig. 5 (`main.tex:1360-1387`) using `R_z(θ)` (`gateRz`)
+literally as drawn; realizes `Gate.toffoli` up to the global phase `exp(i π / 8)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def toffoliFig5RzCircuit : Circuit 3 := toffoliFig5Template gateRz
+
+/-- Every gate in `toffoliFig5RzCircuit` is a single-qubit gate or `SQiSW`. -/
+theorem toffoliFig5RzCircuit_isSingleOrSQiSW : IsSingleOrSQiSW toffoliFig5RzCircuit :=
+  toffoliFig5Template_isSingleOrSQiSW gateRz
+
+/-- `toffoliFig5RzCircuit` contains exactly `8` `SQiSW` gates. -/
+theorem toffoliFig5RzCircuit_sqiswCount : sqiswCount toffoliFig5RzCircuit = 8 :=
+  toffoliFig5Template_sqiswCount gateRz
 
 /-! ### Exact integer ring `ℤ[I, α, q] / (I² + 1, q⁴ - 2, α² - 2 - q²)` for matrix verification -/
 
@@ -1230,8 +1252,8 @@ theorem toffoliFig5Circuit_matrix : Circuit.matrix toffoliFig5Circuit = Gate.tof
         place (wire2 (0 : Fin 3) 2 (by decide)) sqisw =
         place (wire2 (0 : Fin 3) 2 (by decide)) iswap := by
       rw [← map_mul, sqisw_sq_eq_iswap]
-    simp only [toffoliFig5Circuit, Circuit.matrix_cons, Circuit.matrix_nil, one_mul,
-      PlacedGate.matrix, R, L, w0, w1, w2, w01, w02, w12, x, mul_assoc]
+    simp only [toffoliFig5Circuit, toffoliFig5Template, Circuit.matrix_cons, Circuit.matrix_nil,
+      one_mul, PlacedGate.matrix, R, L, w0, w1, w2, w01, w02, w12, x, mul_assoc]
     simp only [← mul_assoc (place (wire2 (0 : Fin 3) 2 (by decide)) sqisw)]
     rw [hsq02]
     simp only [mul_assoc]
@@ -1397,5 +1419,78 @@ theorem theorem_4_toffoli_at_most_eight_sqisw : SynthesizableBySQiSW 3 8 Gate.to
   rw [synthesizableBySQiSW_iff]
   exact ⟨toffoliFig5Circuit, toffoliFig5Circuit_isSingleOrSQiSW,
     le_of_eq toffoliFig5Circuit_sqiswCount, toffoliFig5Circuit_matrix⟩
+
+private lemma place_wire1_gatePhase (q : Fin 3) (φ : ℝ) :
+    (place (wire1 q) (gatePhase φ) : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ) =
+      Complex.exp (I * (φ : ℂ)) • (1 : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ) := by
+  ext y x
+  by_cases h2 : y = x
+  · subst h2
+    simp [place_apply, gate1_apply_eq_fin2, gate1EquivUnitaryFin2_gatePhase, matPhase_apply]
+  · simp only [place_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, h2, ↓reduceIte,
+      mul_zero]
+    split_ifs with h1
+    · have hne : bit1EquivFin2 (y ∘ wire1 q) ≠ bit1EquivFin2 (x ∘ wire1 q) := by
+        intro heq
+        have hq : y q = x q := by
+          simpa [wire1_apply] using congrFun (congrArg bit1EquivFin2.symm heq) 0
+        apply h2; funext j; by_cases hj : j = q
+        · exact hj ▸ hq
+        · exact h1 j fun ⟨i, hi⟩ => hj (by simpa [wire1_apply] using hi.symm)
+      simp [gate1_apply_eq_fin2, gate1EquivUnitaryFin2_gatePhase, matPhase_apply, hne]
+    · rfl
+
+private lemma place_wire1_gatePz_coe (q : Fin 3) (θ : ℝ) :
+    (place (wire1 q) (gatePz θ) : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ) =
+      Complex.exp (I * ((θ / 2 : ℝ) : ℂ)) •
+        (place (wire1 q) (gateRz θ) : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ) := by
+  rw [gatePz_eq_gatePhase_mul_gateRz, map_mul, Submonoid.coe_mul,
+    place_wire1_gatePhase, Matrix.smul_mul, Matrix.one_mul]
+
+/-- Literally substituting `R_z(θ)` (`gateRz`) into Fig. 5 (`main.tex:1360-1387`) yields the
+Toffoli gate multiplied by the global phase `exp(i π / 8)`. -/
+theorem toffoliFig5RzCircuit_matrix :
+    (Circuit.matrix toffoliFig5RzCircuit : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ) =
+      Complex.exp (I * (Real.pi / 8 : ℂ)) •
+        (Gate.toffoli : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ) := by
+  have hrel :
+      (Circuit.matrix toffoliFig5Circuit : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ) =
+        Complex.exp (-I * (Real.pi / 8 : ℂ)) •
+          (Circuit.matrix toffoliFig5RzCircuit : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ) := by
+    simp only [toffoliFig5Circuit, toffoliFig5RzCircuit, toffoliFig5Template,
+      Circuit.matrix_cons, Circuit.matrix_nil, one_mul, PlacedGate.matrix, Submonoid.coe_mul,
+      place_wire1_gatePz_coe, Matrix.mul_smul, Matrix.smul_mul, smul_smul, ← Complex.exp_add]
+    congr 2; push_cast; ring
+  have hinv :
+      Complex.exp (I * (Real.pi / 8 : ℂ)) •
+        (Circuit.matrix toffoliFig5Circuit : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ) =
+      (Circuit.matrix toffoliFig5RzCircuit : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ) := by
+    rw [hrel, smul_smul, ← Complex.exp_add,
+      show I * (Real.pi / 8 : ℂ) + -I * (Real.pi / 8 : ℂ) = 0 by ring, Complex.exp_zero, one_smul]
+  rw [← hinv, toffoliFig5Circuit_matrix]
+
+/-- Because `R_y`, `R_z`, and `SQiSW` all have determinant `1` while `det(Toffoli) = -1`, the
+literal `gateRz` Fig. 5 circuit is not literally equal to `Gate.toffoli` without a global phase
+adjustment. -/
+theorem toffoliFig5RzCircuit_matrix_ne_toffoli :
+    Circuit.matrix toffoliFig5RzCircuit ≠ Gate.toffoli := by
+  intro heq
+  have h00 := congrFun (congrFun (congrArg
+    (fun U : Gate 3 => (U : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ)) heq)
+    (fun _ => false)) (fun _ => false)
+  rw [toffoliFig5RzCircuit_matrix, Matrix.smul_apply, smul_eq_mul] at h00
+  have htof00 : (Gate.toffoli : Matrix (Fin 3 → Bool) (Fin 3 → Bool) ℂ)
+      (fun _ => false) (fun _ => false) = 1 := by
+    simp [Gate.toffoli, Gate.ofInvolutive, Gate.ofPerm, Function.Involutive.toPerm]
+  rw [htof00, mul_one] at h00
+  have hre := congrArg Complex.re h00
+  rw [Complex.exp_re] at hre
+  simp only [Complex.mul_re, Complex.I_re, zero_mul, Complex.I_im, one_mul, zero_sub,
+    Complex.mul_im, zero_add, Complex.one_re] at hre
+  have him : ((Real.pi / 8 : ℂ)).re = Real.pi / 8 ∧ ((Real.pi / 8 : ℂ)).im = 0 := by norm_cast
+  rw [him.2, neg_zero, Real.exp_zero, one_mul, him.1] at hre
+  have hsin : 0 < Real.sin (Real.pi / 8) :=
+    Real.sin_pos_of_pos_of_lt_pi (by positivity) (by linarith [Real.pi_pos])
+  nlinarith [Real.sin_sq_add_cos_sq (Real.pi / 8)]
 
 end Papers.arxiv_2412_14828

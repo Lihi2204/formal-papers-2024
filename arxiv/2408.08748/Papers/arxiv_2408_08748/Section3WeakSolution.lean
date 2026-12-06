@@ -40,7 +40,7 @@ This module completes Section 3 (`main.tex`, lines 655–838) of K. D. Joseph an
 1. **Explicit variational representation**:
    `variationalSlope`, `variationalVelocity`, `variationalStress`, level-set invariance, and
    almost-everywhere agreement with `(x - y)/t` vs. `x/(t - τ_2)` across all minimizer selections.
-2. **Hopf–Cole transformation and viscous weak-limit passage (`\label{e3.18}`, lines 734–798)**:
+2. **Hopf–Cole transformation and viscous weak-limit passage (Eq. (3.18), lines 734–798)**:
    Exact reduction of viscous Burgers and parabolic elastodynamics (3.1) to the heat equation with
    Robin boundary condition, and weak-limit passage under bounded a.e. convergence.
 3. **Distributional weak solution of system (1.1)**
@@ -51,7 +51,7 @@ This module completes Section 3 (`main.tex`, lines 655–838) of K. D. Joseph an
      in `Section3ErrataWitnesses.lean`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,18 +66,18 @@ theorem measurableSet_quarterPlane : MeasurableSet quarterPlane :=
   ((isOpen_lt continuous_const continuous_fst).inter
     (isOpen_lt continuous_const continuous_snd)).measurableSet
 
-/-- Active variational slope `p(x, t) = ∂_x U(x, t)` (`\label{e3.13}`, `main.tex`,
+/-- Active variational slope `p(x, t) = ∂_x U(x, t)` (Eq. (3.13), `main.tex`,
 lines 671–677, 762–768). -/
-def variationalSlope (k : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def variationalSlope (k : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) : ℝ :=
   deriv (fun z ↦ variationalPotential k j u₀ u_b z t) x
 
 theorem variationalSlope_def (k : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) :
     variationalSlope k j u₀ u_b x t = deriv (fun z ↦ variationalPotential k j u₀ u_b z t) x :=
   rfl
 
-/-- Explicit level-set velocity `u(x, t) = p(x, t) + (-1)^{j+1} k` (`\label{e3.14}`, `main.tex`,
+/-- Explicit level-set velocity `u(x, t) = p(x, t) + (-1)^{j+1} k` (Eq. (3.14), `main.tex`,
 line 680). -/
-def variationalVelocity (k : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def variationalVelocity (k : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) : ℝ :=
   variationalSlope k j u₀ u_b x t + (-1 : ℝ) ^ (j + 1) * k
 
 theorem variationalVelocity_def (k : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) :
@@ -86,9 +86,8 @@ theorem variationalVelocity_def (k : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x 
   rfl
 
 /-- Explicit level-set stress `σ(x, t) = (-1)^{j+1} k (p(x, t) + (-1)^{j+1} k) + c`
-(`\label{e3.14}`,
-`main.tex`, line 681). -/
-def variationalStress (k c : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) : ℝ :=
+(Eq. (3.14), `main.tex`, line 681). -/
+@[expose] def variationalStress (k c : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) : ℝ :=
   levelSetStress k c j (variationalVelocity k j u₀ u_b x t)
 
 theorem variationalStress_def (k c : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) :
@@ -98,7 +97,7 @@ theorem variationalStress_def (k c : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x 
 
 theorem variationalStress_eq (k c : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) :
     variationalStress k c j u₀ u_b x t =
-      (-1 : ℝ) ^ (j + 1) * k * (variationalSlope k j u₀ u_b x t + (-1 : ℝ) ^ (j + 1) * k) + c := by
+      (-1 : ℝ) ^ (j + 1) * k * (variationalSlope k j u₀ u_b x t + (-1 : ℝ) ^ (j + 1) * k) + c :=
   rfl
 
 theorem shiftedBurgersVel_variationalVelocity (k : ℝ) (j : ℕ) (u₀ u_b : ℝ → ℝ) (x t : ℝ) :
@@ -150,7 +149,7 @@ theorem variationalSlope_eq_formula_ae {k M₀ : ℝ} {j : ℕ} {u₀ u_b : ℝ 
 
 /-- Hopf–Cole transformed Burgers velocity `v^ε(x, t) = -2 ε w^ε_x(x, t) / w^ε(x, t)` (`main.tex`,
 lines 735–736, 755). -/
-def hopfColeVelocity (ε : ℝ) (w : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def hopfColeVelocity (ε : ℝ) (w : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   -2 * ε * deriv (fun z ↦ w z t) x / w x t
 
 theorem hopfColeVelocity_def (ε : ℝ) (w : ℝ → ℝ → ℝ) (x t : ℝ) :
@@ -158,8 +157,8 @@ theorem hopfColeVelocity_def (ε : ℝ) (w : ℝ → ℝ → ℝ) (x t : ℝ) :
   rfl
 
 /-- Viscous level-set velocity `u^ε(x, t) = -2 ε w^ε_x(x, t) / w^ε(x, t) + (-1)^{j+1} k`
-(`\label{e3.18}`, `main.tex`, line 755). -/
-def viscousLevelSetVelocity (ε k : ℝ) (j : ℕ) (w : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+(Eq. (3.18), `main.tex`, line 755). -/
+@[expose] def viscousLevelSetVelocity (ε k : ℝ) (j : ℕ) (w : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   hopfColeVelocity ε w x t + (-1 : ℝ) ^ (j + 1) * k
 
 theorem viscousLevelSetVelocity_def (ε k : ℝ) (j : ℕ) (w : ℝ → ℝ → ℝ) (x t : ℝ) :
@@ -167,9 +166,9 @@ theorem viscousLevelSetVelocity_def (ε k : ℝ) (j : ℕ) (w : ℝ → ℝ → 
       hopfColeVelocity ε w x t + (-1 : ℝ) ^ (j + 1) * k :=
   rfl
 
-/-- Viscous level-set stress `σ^ε(x, t) = (-1)^{j+1} k u^ε(x, t) + c` (`\label{e3.18}`, `main.tex`,
+/-- Viscous level-set stress `σ^ε(x, t) = (-1)^{j+1} k u^ε(x, t) + c` (Eq. (3.18), `main.tex`,
 line 756). -/
-def viscousLevelSetStress (ε k c : ℝ) (j : ℕ) (w : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def viscousLevelSetStress (ε k c : ℝ) (j : ℕ) (w : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   levelSetStress k c j (viscousLevelSetVelocity ε k j w x t)
 
 theorem viscousLevelSetStress_def (ε k c : ℝ) (j : ℕ) (w : ℝ → ℝ → ℝ) (x t : ℝ) :
@@ -179,7 +178,7 @@ theorem viscousLevelSetStress_def (ε k c : ℝ) (j : ℕ) (w : ℝ → ℝ → 
 
 /-- Equivalence between the linear Robin boundary condition
 `2 ε w_x(0, t) + (u_b(t) - (-1)^{j+1} k) w(0, t) = 0` (`main.tex`, line 749) and the Dirichlet
-boundary condition `u^ε(0, t) = u_b(t)` (`\label{e3.16}`, line 706) whenever `w(0, t) ≠ 0`. -/
+boundary condition `u^ε(0, t) = u_b(t)` (Eq. (3.16), line 706) whenever `w(0, t) ≠ 0`. -/
 theorem viscousLevelSetVelocity_robinBC_iff {ε k : ℝ} (j : ℕ)
     {w : ℝ → ℝ → ℝ} {u_b : ℝ → ℝ} {t : ℝ} (hw : w 0 t ≠ 0) :
     2 * ε * deriv (fun z ↦ w z t) 0 + (u_b t - (-1 : ℝ) ^ (j + 1) * k) * w 0 t = 0 ↔
@@ -246,7 +245,7 @@ theorem mixed_partials_symm_of_contDiffAt {Φ : ℝ × ℝ → ℝ} {x t : ℝ}
   have hsymm := (hΦ.isSymmSndFDerivAt (by simp)).eq (1, 0) (0, 1)
   exact ⟨h1, h2, by rw [h1.deriv, h2.deriv, hsymm]⟩
 
-/-- **Hopf–Cole reduction (`\label{e3.18}`, `main.tex`, lines 734–759)**: if `w` is `C^3` and
+/-- **Hopf–Cole reduction (Eq. (3.18), `main.tex`, lines 734–759)**: if `w` is `C^3` and
 strictly positive on an open set `Ω ⊆ ℝ × ℝ` and solves the linear heat equation `w_t = ε w_{xx}` on
 `Ω`, then `hopfColeVelocity ε w` solves viscous Burgers `v_t + v v_x = ε v_{xx}` on `Ω` and
 `(viscousLevelSetVelocity, viscousLevelSetStress)` solves the parabolic elastodynamics system (3.1)
@@ -373,13 +372,13 @@ theorem hopfCole_heat_to_viscousBurgers_and_parabolic {ε k c : ℝ} {j : ℕ}
 
 /-- Admissible `C^2` test function compactly supported in the open quarter plane `x > 0, t > 0`
 (`main.tex`, line 790). -/
-def IsQuarterPlaneTestFunction (φ : ℝ × ℝ → ℝ) : Prop :=
+@[expose] def IsQuarterPlaneTestFunction (φ : ℝ × ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 φ ∧ HasCompactSupport φ ∧ tsupport φ ⊆ quarterPlane
 
 /-- Concrete smooth tensor-product bump function centered at `(2, 2) ∈ quarterPlane` built from
 `Real.smoothTransition`, supported in `[1, 3] × [1, 3] ⊆ quarterPlane` and equal to `1` at `(2, 2)`.
 -/
-def quarterPlaneTestBump (p : ℝ × ℝ) : ℝ :=
+@[expose] def quarterPlaneTestBump (p : ℝ × ℝ) : ℝ :=
   (Real.smoothTransition (p.1 - 1) * Real.smoothTransition (3 - p.1)) *
     (Real.smoothTransition (p.2 - 1) * Real.smoothTransition (3 - p.2))
 
@@ -434,7 +433,7 @@ of the `j`-th Riemann invariant (`main.tex`, lines 684–687, 771–798), with e
 2. weak conservation law `∫∫ (u φ_t + (u^2 / 2 - σ) φ_x) dx dt = 0` for the first equation of (1.1);
 3. weak Burgers form `∫∫ (u φ_t + (u^2 / 2 - (-1)^{j+1} k u) φ_x) dx dt = 0` (`main.tex`, line 796);
 4. weak second equation `∫∫ (σ φ_t + ((σ - c) u / 2 - k^2 u) φ_x) dx dt = 0` on the level set. -/
-def IsWeakLevelSetElastodynamicsSolution (k c : ℝ) (j : ℕ) (u σ : ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsWeakLevelSetElastodynamicsSolution (k c : ℝ) (j : ℕ) (u σ : ℝ → ℝ → ℝ) : Prop :=
   (∀ x > 0, ∀ t > 0, riemannInvariantJ k j (u x t) (σ x t) = c) ∧
   ∀ φ : ℝ × ℝ → ℝ, IsQuarterPlaneTestFunction φ →
     let φt := fun p : ℝ × ℝ ↦ deriv (fun s ↦ φ (p.1, s)) p.2

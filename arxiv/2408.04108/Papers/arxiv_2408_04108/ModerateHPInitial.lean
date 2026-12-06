@@ -20,6 +20,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Order.Filter.Defs
 public import Mathlib.Topology.Defs.Filter
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Order.Filter.AtTopBot.Field
@@ -49,13 +50,13 @@ covering:
 
 - `MHPRescaledTrajectory`, `IsMHPRescaledSol`, `dimensionlessOfMHPRescaled`: M-HP rescaled
   trajectory and ODE system (`eq:M-HPrscl`).
-- `IsMHPIOrder0`, `mhpI_P0`, `mhpI_Qtilde0`, `mhpI_I0`, `mhpI_C0`, `mhpI_conservation`,
+- `IsMHPIOrder0`, `mhpIP0`, `mhpIQtilde0`, `mhpII0`, `mhpIC0`, `mhpI_conservation`,
   `mhpI_solves_leading_ode`, `mhpI_tendsto_atTop`: Region I leading-order dynamics.
-- `IsMHPIaRescaledSol`, `mhpRescaled_iff_mhpIaRescaled`, `IsMHPIaOrder0`, `mhpIa_P0`, `mhpIa_C0`,
-  `mhpIa_Qtilde0`, `mhpIa_Itilde0`, `mhpIa_solves_leading_ode`, `mhpIa_tendsto_atTop`: Region Ia
+- `IsMHPIaRescaledSol`, `mhpRescaled_iff_mhpIaRescaled`, `IsMHPIaOrder0`, `mhpIaP0`, `mhpIaC0`,
+  `mhpIaQtilde0`, `mhpIaItilde0`, `mhpIa_solves_leading_ode`, `mhpIa_tendsto_atTop`: Region Ia
   rescaling and leading-order quasi-equilibrium evolution.
-- `IsMHPIIRescaledSol`, `mhpRescaled_iff_mhpIIRescaled`, `IsMHPIIOrder0`, `mhpII_P0`,
-  `mhpII_Qtilde0`, `mhpII_C0`, `mhpII_Itilde0`, `mhpII_solves_leading_ode`, `mhpTsw`,
+- `IsMHPIIRescaledSol`, `mhpRescaled_iff_mhpIIRescaled`, `IsMHPIIOrder0`, `mhpIIP0`,
+  `mhpIIQtilde0`, `mhpIIC0`, `mhpIIItilde0`, `mhpII_solves_leading_ode`, `mhpTsw`,
   `mhpDimensionalTsw`, `mhpII_C0_eq_zero_iff`, `mhpDimensionalTsw_eq`: Region II induction period
   and switchover time formulae.
 
@@ -74,23 +75,25 @@ namespace Papers.arxiv_2408_04108
 
 open Filter Topology
 
-private lemma hasDerivAt_scale_iff {f : ℝ → ℝ} {c ω : ℝ} (hc : c ≠ 0) (hω : ω ≠ 0)
+private lemma hasDerivAt_scale_iff {f : ℝ → ℝ} {c ω : ℝ} (hc : c ≠ 0) (hω_pos : 0 < ω)
     (rhs : ℝ → ℝ) :
-    (∀ t, HasDerivAt (fun s ↦ c * f (ω * s)) (c * ω * rhs (ω * t)) t) ↔
-      (∀ T, HasDerivAt f (rhs T) T) := by
+    (∀ t, 0 ≤ t → HasDerivAt (fun s ↦ c * f (ω * s)) (c * ω * rhs (ω * t)) t) ↔
+      (∀ T, 0 ≤ T → HasDerivAt f (rhs T) T) := by
+  have hω : ω ≠ 0 := hω_pos.ne'
   have htime : ∀ t, HasDerivAt (fun s ↦ ω * s) ω t := fun t ↦ by
     simpa using (hasDerivAt_id t).const_mul ω
   constructor
-  · intro h T
-    have h1 := ((h (T / ω)).comp T ((hasDerivAt_id T).div_const ω)).const_mul c⁻¹
+  · intro h T hT
+    have h1 := ((h (T / ω) (div_nonneg hT hω_pos.le)).comp T
+      ((hasDerivAt_id T).div_const ω)).const_mul c⁻¹
     convert h1 using 1
     · ext s
       dsimp
       rw [mul_div_cancel₀ s hω, inv_mul_cancel_left₀ hc]
     · rw [mul_div_cancel₀ T hω]
       field_simp
-  · intro h t
-    have h1 := ((h (ω * t)).comp t (htime t)).const_mul c
+  · intro h t ht
+    have h1 := ((h (ω * t) (mul_nonneg hω_pos.le ht)).comp t (htime t)).const_mul c
     convert h1 using 1
     · rfl
     · ring
@@ -110,19 +113,19 @@ structure MHPRescaledTrajectory where
   /-- Dimensionless molecular iodine concentration $I(t)$. -/
   I : ℝ → ℝ
 
-/-- Predicate stating that `traj` is a global solution of the M-HP rescaled ODE system
-(`eq:M-HPrscl`) with initial conditions $P(0) = 1$, $\tilde{Q}(0) = 0$, $C(0) = 1$, and
-$I(0) = \phi$ (`eq:nondim_init`). -/
+/-- Predicate stating that `traj` is a forward-time solution of the M-HP rescaled ODE system
+(`eq:M-HPrscl`) on $[0, \infty)$ with initial conditions $P(0) = 1$, $\tilde{Q}(0) = 0$, $C(0) = 1$,
+and $I(0) = \phi$ (`eq:nondim_init`). -/
 def IsMHPRescaledSol (q : DimensionlessParams) (traj : MHPRescaledTrajectory) : Prop :=
-  (∀ t, HasDerivAt traj.P
+  (∀ t, 0 ≤ t → HasDerivAt traj.P
       (-q.ε ^ 2 * q.σ * (1 - q.ε * traj.Qtilde t - 2 * traj.I t) * traj.P t -
         q.ε ^ 3 * q.β * q.σ * traj.Qtilde t * traj.P t) t) ∧
-  (∀ t, HasDerivAt traj.Qtilde
+  (∀ t, 0 ≤ t → HasDerivAt traj.Qtilde
       (q.ε * q.ρ * (1 - q.ε * traj.Qtilde t - 2 * traj.I t) * traj.P t -
         q.ε * q.γ * q.σ * (1 - q.ε * traj.Qtilde t - 2 * traj.I t) * traj.Qtilde t -
         q.ε ^ 2 * q.β * q.ρ * traj.Qtilde t * traj.P t) t) ∧
-  (∀ t, HasDerivAt traj.C (-q.σ * traj.I t * traj.C t) t) ∧
-  (∀ t, HasDerivAt traj.I
+  (∀ t, 0 ≤ t → HasDerivAt traj.C (-q.σ * traj.I t * traj.C t) t) ∧
+  (∀ t, 0 ≤ t → HasDerivAt traj.I
       (q.ε ^ 2 * q.γ * q.σ * (1 - q.ε * traj.Qtilde t - 2 * traj.I t) * traj.Qtilde t -
         traj.I t * traj.C t) t) ∧
   traj.P 0 = 1 ∧ traj.Qtilde 0 = 0 ∧ traj.C 0 = 1 ∧ traj.I 0 = q.φ
@@ -145,35 +148,35 @@ theorem dimensionless_iff_mhpRescaled (q : DimensionlessParams) (traj : MHPResca
   constructor
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
     refine ⟨?_, ?_, hC, ?_, hP0, ?_, hC0, hI0⟩
-    · intro t
-      refine (hP t).congr_deriv ?_
+    · intro t ht
+      refine (hP t ht).congr_deriv ?_
       simp only [dimensionlessOfMHPRescaled]
       ring
-    · intro t
-      have h1 := (hQ t).const_mul q.ε⁻¹
+    · intro t ht
+      have h1 := (hQ t ht).const_mul q.ε⁻¹
       refine (h1.congr_of_eventuallyEq (Eventually.of_forall fun s ↦ ?_)).congr_deriv ?_
       · simp only [dimensionlessOfMHPRescaled]
         rw [inv_mul_cancel_left₀ hε]
       · simp only [dimensionlessOfMHPRescaled]
         field_simp
-    · intro t
-      refine (hI t).congr_deriv ?_
+    · intro t ht
+      refine (hI t ht).congr_deriv ?_
       simp only [dimensionlessOfMHPRescaled]
       ring
     · simp only [dimensionlessOfMHPRescaled] at hQ0
       exact mul_left_cancel₀ hε (hQ0.trans (mul_zero _).symm)
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
     refine ⟨?_, ?_, hC, ?_, hP0, ?_, hC0, hI0⟩
-    · intro t
-      refine (hP t).congr_deriv ?_
+    · intro t ht
+      refine (hP t ht).congr_deriv ?_
       simp only [dimensionlessOfMHPRescaled]
       ring
-    · intro t
-      refine ((hQ t).const_mul q.ε).congr_deriv ?_
+    · intro t ht
+      refine ((hQ t ht).const_mul q.ε).congr_deriv ?_
       simp only [dimensionlessOfMHPRescaled]
       ring
-    · intro t
-      refine (hI t).congr_deriv ?_
+    · intro t ht
+      refine (hI t ht).congr_deriv ?_
       simp only [dimensionlessOfMHPRescaled]
       ring
     · simp only [dimensionlessOfMHPRescaled]
@@ -181,63 +184,67 @@ theorem dimensionless_iff_mhpRescaled (q : DimensionlessParams) (traj : MHPResca
 
 /-! ### Region I: Initial Adjustment (`sec:M-HP-I`) -/
 
-/-- Predicate stating that `traj` solves the leading-order Region I ODE system
+/-- Predicate stating that `traj` solves the leading-order Region I ODE system on $[0, \infty)$
 (`eq:M-HP-I-a`--`eq:M-HP-I-d`) with initial conditions $P_0(0) = 1$, $\tilde{Q}_0(0) = 0$,
 $C_0(0) = 1$, and $I_0(0) = \phi$. -/
 def IsMHPIOrder0 (q : DimensionlessParams) (traj : MHPRescaledTrajectory) : Prop :=
-  (∀ t, HasDerivAt traj.P 0 t) ∧
-  (∀ t, HasDerivAt traj.Qtilde 0 t) ∧
-  (∀ t, HasDerivAt traj.C (-q.σ * traj.I t * traj.C t) t) ∧
-  (∀ t, HasDerivAt traj.I (-traj.I t * traj.C t) t) ∧
+  (∀ t, 0 ≤ t → HasDerivAt traj.P 0 t) ∧
+  (∀ t, 0 ≤ t → HasDerivAt traj.Qtilde 0 t) ∧
+  (∀ t, 0 ≤ t → HasDerivAt traj.C (-q.σ * traj.I t * traj.C t) t) ∧
+  (∀ t, 0 ≤ t → HasDerivAt traj.I (-traj.I t * traj.C t) t) ∧
   traj.P 0 = 1 ∧ traj.Qtilde 0 = 0 ∧ traj.C 0 = 1 ∧ traj.I 0 = q.φ
 
-/-- Conservation relation $C_0(t) = \sigma(I_0(t) - \phi) + 1$ (`eq:M-HP-C0`) along any solution
-of the leading-order Region I system. -/
+/-- Conservation relation $C_0(t) = \sigma(I_0(t) - \phi) + 1$ (`eq:M-HP-C0`) along any
+forward-time solution of the leading-order Region I system on $[0, \infty)$. -/
 theorem mhpI_conservation {q : DimensionlessParams} {traj : MHPRescaledTrajectory}
-    (hsol : IsMHPIOrder0 q traj) (t : ℝ) :
+    (hsol : IsMHPIOrder0 q traj) {t : ℝ} (ht : 0 ≤ t) :
     traj.C t = q.σ * (traj.I t - q.φ) + 1 := by
   obtain ⟨_, _, hC, hI, _, _, hC0, hI0⟩ := hsol
   let inv : ℝ → ℝ := fun s ↦ traj.C s - q.σ * traj.I s
-  have hderiv : ∀ s, HasDerivAt inv 0 s := by
-    intro s
-    have hsub := (hC s).sub ((hI s).const_mul q.σ)
+  have hderiv : ∀ s, 0 ≤ s → HasDerivAt inv 0 s := by
+    intro s hs
+    have hsub := (hC s hs).sub ((hI s hs).const_mul q.σ)
     have hzero : -q.σ * traj.I s * traj.C s - q.σ * (-traj.I s * traj.C s) = 0 := by ring
     rwa [hzero] at hsub
-  have hconst : inv t = inv 0 :=
-    is_const_of_deriv_eq_zero (fun s ↦ (hderiv s).differentiableAt) (fun s ↦ (hderiv s).deriv) t 0
+  have hnorm : ‖inv t - inv 0‖ ≤ (0 : ℝ) * ‖t - 0‖ :=
+    (convex_Ici (0 : ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun s hs ↦ (hderiv s hs).hasDerivWithinAt) (fun _ _ ↦ by norm_num)
+      (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht)
+  rw [zero_mul] at hnorm
+  have hconst : inv t = inv 0 := sub_eq_zero.mp (norm_le_zero_iff.mp hnorm)
   dsimp [inv] at hconst
   rw [hC0, hI0] at hconst
   linarith
 
 /-- Leading-order Region I hydrogen peroxide concentration $P_0(t) = 1$. -/
-@[expose] def mhpI_P0 (_q : DimensionlessParams) (_t : ℝ) : ℝ := 1
+@[expose] def mhpIP0 (_q : DimensionlessParams) (_t : ℝ) : ℝ := 1
 
 /-- Leading-order Region I rescaled hypoiodous acid concentration $\tilde{Q}_0(t) = 0$. -/
-@[expose] def mhpI_Qtilde0 (_q : DimensionlessParams) (_t : ℝ) : ℝ := 0
+@[expose] def mhpIQtilde0 (_q : DimensionlessParams) (_t : ℝ) : ℝ := 0
 
 /-- Leading-order Region I molecular iodine concentration
 $I_0(t) = \frac{\phi(1 - \sigma\phi)e^{-(1 - \sigma\phi)t}}{1 - \sigma\phi e^{-(1 - \sigma\phi)t}}$
 (`eq:M-HP-I0`). -/
-@[expose] noncomputable def mhpI_I0 (q : DimensionlessParams) (t : ℝ) : ℝ :=
+@[expose] noncomputable def mhpII0 (q : DimensionlessParams) (t : ℝ) : ℝ :=
   q.φ * (1 - q.σ * q.φ) * Real.exp (-(1 - q.σ * q.φ) * t) /
     (1 - q.σ * q.φ * Real.exp (-(1 - q.σ * q.φ) * t))
 
 lemma mhpI_I0_def (q : DimensionlessParams) (t : ℝ) :
-    mhpI_I0 q t =
+    mhpII0 q t =
       q.φ * (1 - q.σ * q.φ) * Real.exp (-(1 - q.σ * q.φ) * t) /
         (1 - q.σ * q.φ * Real.exp (-(1 - q.σ * q.φ) * t)) := rfl
 
 /-- Leading-order Region I vitamin C concentration
 $C_0(t) = \sigma(I_0(t) - \phi) + 1$ (`eq:M-HP-C0`, line 220). -/
-@[expose] noncomputable def mhpI_C0 (q : DimensionlessParams) (t : ℝ) : ℝ :=
-  q.σ * (mhpI_I0 q t - q.φ) + 1
+@[expose] noncomputable def mhpIC0 (q : DimensionlessParams) (t : ℝ) : ℝ :=
+  q.σ * (mhpII0 q t - q.φ) + 1
 
 /-- Expanded form of $C_0(t)$ matching line 220 of `Author_tex.tex`. -/
 lemma mhpI_C0_eq_expanded (q : DimensionlessParams) (t : ℝ) :
-    mhpI_C0 q t =
+    mhpIC0 q t =
       q.σ * q.φ * (1 - q.σ * q.φ) * Real.exp (-(1 - q.σ * q.φ) * t) /
         (1 - q.σ * q.φ * Real.exp (-(1 - q.σ * q.φ) * t)) + (1 - q.σ * q.φ) := by
-  rw [mhpI_C0, mhpI_I0]
+  rw [mhpIC0, mhpII0]
   ring
 
 /-- Positivity of the denominator $1 - \sigma\phi e^{-(1 - \sigma\phi)t}$ for $t \ge 0$ when
@@ -255,7 +262,7 @@ lemma mhpI_denom_pos {q : DimensionlessParams} (hσφ : q.σ * q.φ < 1) {t : �
 /-- Nonnegativity and exponential upper bound $0 \le I_0(t) \le \phi e^{-(1 - \sigma\phi)t}$
 for $t \ge 0$ when $\sigma\phi < 1$. -/
 lemma mhpI_I0_bounds {q : DimensionlessParams} (hσφ : q.σ * q.φ < 1) {t : ℝ} (ht : 0 ≤ t) :
-    0 ≤ mhpI_I0 q t ∧ mhpI_I0 q t ≤ q.φ * Real.exp (-(1 - q.σ * q.φ) * t) := by
+    0 ≤ mhpII0 q t ∧ mhpII0 q t ≤ q.φ * Real.exp (-(1 - q.σ * q.φ) * t) := by
   have ha : 0 < 1 - q.σ * q.φ := sub_pos.mpr hσφ
   have hden_pos : 0 < 1 - q.σ * q.φ * Real.exp (-(1 - q.σ * q.φ) * t) := mhpI_denom_pos hσφ ht
   have hexp_le : Real.exp (-(1 - q.σ * q.φ) * t) ≤ 1 := by
@@ -277,7 +284,7 @@ lemma mhpI_I0_bounds {q : DimensionlessParams} (hσφ : q.σ * q.φ < 1) {t : �
 
 private lemma mhpI_I0_hasDerivAt_of_ne {q : DimensionlessParams} {t : ℝ}
     (hden : 1 - q.σ * q.φ * Real.exp (-(1 - q.σ * q.φ) * t) ≠ 0) :
-    HasDerivAt (mhpI_I0 q) (-mhpI_I0 q t * mhpI_C0 q t) t := by
+    HasDerivAt (mhpII0 q) (-mhpII0 q t * mhpIC0 q t) t := by
   set a := 1 - q.σ * q.φ
   set b := q.σ * q.φ
   have hexp : HasDerivAt (fun s ↦ Real.exp (-a * s)) (Real.exp (-a * t) * -a) t := by
@@ -293,29 +300,29 @@ private lemma mhpI_I0_hasDerivAt_of_ne {q : DimensionlessParams} {t : ℝ}
   have hquot := hnum.div hden' hden
   convert hquot using 1
   · ext s
-    rw [mhpI_I0]
+    rw [mhpII0]
     rfl
-  · simp only [mhpI_I0, mhpI_C0, a, b] at hden ⊢
+  · simp only [mhpII0, mhpIC0, a, b] at hden ⊢
     generalize Real.exp (-(1 - q.σ * q.φ) * t) = E at hden ⊢
     rw [mul_comm q.σ q.φ] at hden
     field_simp
     ring
 
-/-- The closed-form expressions `(mhpI_P0, mhpI_Qtilde0, mhpI_C0, mhpI_I0)` (`eq:M-HP-I0`) satisfy
+/-- The closed-form expressions `(mhpIP0, mhpIQtilde0, mhpIC0, mhpII0)` (`eq:M-HP-I0`) satisfy
 the leading-order Region I ODE system (`eq:M-HP-I-a`--`d`) on $[0, \infty)$ together with the
 initial conditions at $t = 0$. -/
 theorem mhpI_solves_leading_ode {q : DimensionlessParams} (hσφ : q.σ * q.φ < 1) :
-    (∀ t, 0 ≤ t → HasDerivAt (mhpI_P0 q) 0 t) ∧
-    (∀ t, 0 ≤ t → HasDerivAt (mhpI_Qtilde0 q) 0 t) ∧
-    (∀ t, 0 ≤ t → HasDerivAt (mhpI_C0 q) (-q.σ * mhpI_I0 q t * mhpI_C0 q t) t) ∧
-    (∀ t, 0 ≤ t → HasDerivAt (mhpI_I0 q) (-mhpI_I0 q t * mhpI_C0 q t) t) ∧
-    mhpI_P0 q 0 = 1 ∧ mhpI_Qtilde0 q 0 = 0 ∧ mhpI_C0 q 0 = 1 ∧ mhpI_I0 q 0 = q.φ := by
+    (∀ t, 0 ≤ t → HasDerivAt (mhpIP0 q) 0 t) ∧
+    (∀ t, 0 ≤ t → HasDerivAt (mhpIQtilde0 q) 0 t) ∧
+    (∀ t, 0 ≤ t → HasDerivAt (mhpIC0 q) (-q.σ * mhpII0 q t * mhpIC0 q t) t) ∧
+    (∀ t, 0 ≤ t → HasDerivAt (mhpII0 q) (-mhpII0 q t * mhpIC0 q t) t) ∧
+    mhpIP0 q 0 = 1 ∧ mhpIQtilde0 q 0 = 0 ∧ mhpIC0 q 0 = 1 ∧ mhpII0 q 0 = q.φ := by
   have ha : 1 - q.σ * q.φ ≠ 0 := (sub_pos.mpr hσφ).ne'
-  have hI0 : mhpI_I0 q 0 = q.φ := by
-    rw [mhpI_I0, mul_zero, Real.exp_zero, mul_one, mul_one]
+  have hI0 : mhpII0 q 0 = q.φ := by
+    rw [mhpII0, mul_zero, Real.exp_zero, mul_one, mul_one]
     exact mul_div_cancel_right₀ q.φ ha
-  have hC0 : mhpI_C0 q 0 = 1 := by
-    rw [mhpI_C0, hI0]
+  have hC0 : mhpIC0 q 0 = 1 := by
+    rw [mhpIC0, hI0]
     ring
   refine ⟨fun t _ ↦ hasDerivAt_const t (1 : ℝ), fun t _ ↦ hasDerivAt_const t (0 : ℝ),
     ?_, ?_, rfl, rfl, hC0, hI0⟩
@@ -324,7 +331,7 @@ theorem mhpI_solves_leading_ode {q : DimensionlessParams} (hσφ : q.σ * q.φ <
     have hC := ((hI.sub_const q.φ).const_mul q.σ).add_const 1
     convert hC using 1
     · ext s
-      rw [mhpI_C0]
+      rw [mhpIC0]
     · ring
   · intro t ht
     exact mhpI_I0_hasDerivAt_of_ne (mhpI_denom_pos hσφ ht).ne'
@@ -332,8 +339,8 @@ theorem mhpI_solves_leading_ode {q : DimensionlessParams} (hσφ : q.σ * q.φ <
 /-- Long-time limits of the Region I leading-order solution (`line 222`): $I_0(t) \to 0$ and
 $C_0(t) \to 1 - \sigma\phi$ as $t \to \infty$ under $\sigma\phi < 1$. -/
 theorem mhpI_tendsto_atTop {q : DimensionlessParams} (hσφ : q.σ * q.φ < 1) :
-    Tendsto (mhpI_I0 q) atTop (nhds 0) ∧
-    Tendsto (mhpI_C0 q) atTop (nhds (1 - q.σ * q.φ)) := by
+    Tendsto (mhpII0 q) atTop (nhds 0) ∧
+    Tendsto (mhpIC0 q) atTop (nhds (1 - q.σ * q.φ)) := by
   have ha : -(1 - q.σ * q.φ) < 0 := by linarith
   have hexp : Tendsto (fun t ↦ Real.exp (-(1 - q.σ * q.φ) * t)) atTop (nhds 0) :=
     Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg ha)
@@ -343,38 +350,38 @@ theorem mhpI_tendsto_atTop {q : DimensionlessParams} (hσφ : q.σ * q.φ < 1) :
   have hden : Tendsto (fun t ↦ 1 - q.σ * q.φ * Real.exp (-(1 - q.σ * q.φ) * t))
       atTop (nhds 1) := by
     simpa using tendsto_const_nhds.sub (hexp.const_mul (q.σ * q.φ))
-  have hI : Tendsto (mhpI_I0 q) atTop (nhds 0) := by
+  have hI : Tendsto (mhpII0 q) atTop (nhds 0) := by
     have hdiv := hnum.div hden one_ne_zero
     convert hdiv using 1
     · ext t
-      rw [mhpI_I0]
+      rw [mhpII0]
       rfl
     · simp
-  have hC : Tendsto (mhpI_C0 q) atTop (nhds (1 - q.σ * q.φ)) := by
+  have hC : Tendsto (mhpIC0 q) atTop (nhds (1 - q.σ * q.φ)) := by
     have h1 := ((hI.sub (tendsto_const_nhds (x := q.φ))).const_mul q.σ).add
       (tendsto_const_nhds (x := (1 : ℝ)))
     convert h1 using 1
     · ext t
-      rw [mhpI_C0]
+      rw [mhpIC0]
     · congr 1; ring
   exact ⟨hI, hC⟩
 
 /-! ### Region Ia: Quasi-Equilibrium Established for $Q$ (`eq:M-HP-Ia`) -/
 
 /-- Predicate stating that `traj` (with fields $(P, \tilde{Q}, C, \tilde{I})$ as functions of
-$\tau = \epsilon t$) solves the Region Ia rescaled ODE system (`eq:M-HP-Ia`, lines 230--235)
-with initial conditions $P(0) = 1$, $\tilde{Q}(0) = 0$, $C(0) = 1$, and
+$\tau = \epsilon t$) solves the Region Ia rescaled ODE system on $[0, \infty)$ (`eq:M-HP-Ia`,
+lines 230--235) with initial conditions $P(0) = 1$, $\tilde{Q}(0) = 0$, $C(0) = 1$, and
 $\tilde{I}(0) = \phi / \epsilon^2$. -/
 def IsMHPIaRescaledSol (q : DimensionlessParams) (traj : MHPRescaledTrajectory) : Prop :=
-  (∀ τ, HasDerivAt traj.P
+  (∀ τ, 0 ≤ τ → HasDerivAt traj.P
       (-q.ε * q.σ * (1 - q.ε * traj.Qtilde τ - 2 * q.ε ^ 2 * traj.I τ) * traj.P τ -
         q.ε ^ 2 * q.β * q.σ * traj.Qtilde τ * traj.P τ) τ) ∧
-  (∀ τ, HasDerivAt traj.Qtilde
+  (∀ τ, 0 ≤ τ → HasDerivAt traj.Qtilde
       (q.ρ * (1 - q.ε * traj.Qtilde τ - 2 * q.ε ^ 2 * traj.I τ) * traj.P τ -
         q.γ * q.σ * (1 - q.ε * traj.Qtilde τ - 2 * q.ε ^ 2 * traj.I τ) * traj.Qtilde τ -
         q.ε * q.β * q.ρ * traj.Qtilde τ * traj.P τ) τ) ∧
-  (∀ τ, HasDerivAt traj.C (-q.ε * q.σ * traj.I τ * traj.C τ) τ) ∧
-  (∀ τ, HasDerivAt (fun s ↦ q.ε * traj.I s)
+  (∀ τ, 0 ≤ τ → HasDerivAt traj.C (-q.ε * q.σ * traj.I τ * traj.C τ) τ) ∧
+  (∀ τ, 0 ≤ τ → HasDerivAt (fun s ↦ q.ε * traj.I s)
       (q.γ * q.σ * (1 - q.ε * traj.Qtilde τ - 2 * q.ε ^ 2 * traj.I τ) * traj.Qtilde τ -
         traj.I τ * traj.C τ) τ) ∧
   traj.P 0 = 1 ∧ traj.Qtilde 0 = 0 ∧ traj.C 0 = 1 ∧ traj.I 0 = q.φ / q.ε ^ 2
@@ -395,31 +402,31 @@ $I = \epsilon^2 \tilde{I}$. -/
 theorem mhpRescaled_iff_mhpIaRescaled (q : DimensionlessParams) (ia : MHPRescaledTrajectory) :
     IsMHPRescaledSol q (mhpRescaledOfMHPIa q ia) ↔ IsMHPIaRescaledSol q ia := by
   have hε : q.ε ≠ 0 := q.hε.ne'
-  have hP := hasDerivAt_scale_iff (f := ia.P) one_ne_zero hε
+  have hP := hasDerivAt_scale_iff (f := ia.P) one_ne_zero q.hε
     (fun τ ↦ -q.ε * q.σ * (1 - q.ε * ia.Qtilde τ - 2 * q.ε ^ 2 * ia.I τ) * ia.P τ -
       q.ε ^ 2 * q.β * q.σ * ia.Qtilde τ * ia.P τ)
-  have hQ := hasDerivAt_scale_iff (f := ia.Qtilde) one_ne_zero hε
+  have hQ := hasDerivAt_scale_iff (f := ia.Qtilde) one_ne_zero q.hε
     (fun τ ↦ q.ρ * (1 - q.ε * ia.Qtilde τ - 2 * q.ε ^ 2 * ia.I τ) * ia.P τ -
       q.γ * q.σ * (1 - q.ε * ia.Qtilde τ - 2 * q.ε ^ 2 * ia.I τ) * ia.Qtilde τ -
       q.ε * q.β * q.ρ * ia.Qtilde τ * ia.P τ)
-  have hC := hasDerivAt_scale_iff (f := ia.C) one_ne_zero hε
+  have hC := hasDerivAt_scale_iff (f := ia.C) one_ne_zero q.hε
     (fun τ ↦ -q.ε * q.σ * ia.I τ * ia.C τ)
-  have hI := hasDerivAt_scale_iff (f := fun s ↦ q.ε * ia.I s) hε hε
+  have hI := hasDerivAt_scale_iff (f := fun s ↦ q.ε * ia.I s) hε q.hε
     (fun τ ↦ q.γ * q.σ * (1 - q.ε * ia.Qtilde τ - 2 * q.ε ^ 2 * ia.I τ) * ia.Qtilde τ -
       ia.I τ * ia.C τ)
   simp only [IsMHPRescaledSol, IsMHPIaRescaledSol, mhpRescaledOfMHPIa, mul_zero]
   refine and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_
     (and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl ?_))))))
-  · convert hP using 3 with t
+  · convert hP using 4 with t ht
     · ext s; ring
     · ring
-  · convert hQ using 3 with t
+  · convert hQ using 4 with t ht
     · ext s; ring
     · ring
-  · convert hC using 3 with t
+  · convert hC using 4 with t ht
     · ext s; ring
     · ring
-  · convert hI using 3 with t
+  · convert hI using 4 with t ht
     · ext s; ring
     · ring
   · rw [eq_div_iff (pow_ne_zero 2 hε), mul_comm]
@@ -437,22 +444,22 @@ def IsMHPIaOrder0 (q : DimensionlessParams) (traj : MHPRescaledTrajectory) : Pro
 
 /-- Leading-order Region Ia hydrogen peroxide concentration $P_0(\tau) = 1$
 (`eq:M-HP-Ia-PCsol`). -/
-@[expose] def mhpIa_P0 (_q : DimensionlessParams) (_τ : ℝ) : ℝ := 1
+@[expose] def mhpIaP0 (_q : DimensionlessParams) (_τ : ℝ) : ℝ := 1
 
 /-- Leading-order Region Ia vitamin C concentration $C_0(\tau) = 1 - \sigma\phi$
 (`eq:M-HP-Ia-PCsol`). -/
-@[expose] def mhpIa_C0 (q : DimensionlessParams) (_τ : ℝ) : ℝ := 1 - q.σ * q.φ
+@[expose] def mhpIaC0 (q : DimensionlessParams) (_τ : ℝ) : ℝ := 1 - q.σ * q.φ
 
 /-- Leading-order Region Ia rescaled hypoiodous acid concentration
 $\tilde{Q}_0(\tau) = \frac{\rho}{\gamma\sigma}(1 - e^{-\gamma\sigma\tau})$
 (`eq:M-HP-Ia-Q0sol`). -/
-@[expose] noncomputable def mhpIa_Qtilde0 (q : DimensionlessParams) (τ : ℝ) : ℝ :=
+@[expose] noncomputable def mhpIaQtilde0 (q : DimensionlessParams) (τ : ℝ) : ℝ :=
   q.ρ / (q.γ * q.σ) * (1 - Real.exp (-q.γ * q.σ * τ))
 
 /-- Leading-order Region Ia rescaled molecular iodine concentration
 $\tilde{I}_0(\tau) = \frac{\rho}{1 - \sigma\phi}(1 - e^{-\gamma\sigma\tau})$
 (line 260). -/
-@[expose] noncomputable def mhpIa_Itilde0 (q : DimensionlessParams) (τ : ℝ) : ℝ :=
+@[expose] noncomputable def mhpIaItilde0 (q : DimensionlessParams) (τ : ℝ) : ℝ :=
   q.ρ / (1 - q.σ * q.φ) * (1 - Real.exp (-q.γ * q.σ * τ))
 
 /-- The closed-form Region Ia functions (`eq:M-HP-Ia-PCsol`, `eq:M-HP-Ia-Q0sol`, line 260) solve
@@ -460,10 +467,10 @@ the leading-order Region Ia differential-algebraic system (`eq:M-HP-Ia-leading-a
 $\sigma\phi < 1$. -/
 theorem mhpIa_solves_leading_ode {q : DimensionlessParams} (hσφ : q.σ * q.φ < 1) :
     IsMHPIaOrder0 q
-      { P := mhpIa_P0 q
-        Qtilde := mhpIa_Qtilde0 q
-        C := mhpIa_C0 q
-        I := mhpIa_Itilde0 q } := by
+      { P := mhpIaP0 q
+        Qtilde := mhpIaQtilde0 q
+        C := mhpIaC0 q
+        I := mhpIaItilde0 q } := by
   have hγ : q.γ ≠ 0 := q.hγ.ne'
   have hσ : q.σ ≠ 0 := q.hσ.ne'
   have ha : 1 - q.σ * q.φ ≠ 0 := (sub_pos.mpr hσφ).ne'
@@ -476,24 +483,24 @@ theorem mhpIa_solves_leading_ode {q : DimensionlessParams} (hσφ : q.σ * q.φ 
     have hQ := ((hasDerivAt_const τ (1 : ℝ)).sub hexp).const_mul (q.ρ / (q.γ * q.σ))
     convert hQ using 1
     · ext s
-      simp only [mhpIa_Qtilde0]
+      simp only [mhpIaQtilde0]
       rfl
-    · simp only [mhpIa_P0, mhpIa_Qtilde0]
+    · simp only [mhpIaP0, mhpIaQtilde0]
       field_simp
       ring
   · intro τ
-    simp only [mhpIa_Qtilde0, mhpIa_Itilde0, mhpIa_C0]
+    simp only [mhpIaQtilde0, mhpIaItilde0, mhpIaC0]
     field_simp
     ring
-  · simp only [mhpIa_Qtilde0, mul_zero, Real.exp_zero, sub_self, mul_zero]
-  · simp only [mhpIa_Itilde0, mul_zero, Real.exp_zero, sub_self, mul_zero]
+  · simp only [mhpIaQtilde0, mul_zero, Real.exp_zero, sub_self, mul_zero]
+  · simp only [mhpIaItilde0, mul_zero, Real.exp_zero, sub_self, mul_zero]
 
 /-- Limiting quasi-equilibrium values in Region Ia (`line 264`):
 $\tilde{Q}_0(\tau) \to \rho / (\gamma\sigma)$ and
 $\tilde{I}_0(\tau) \to \rho / (1 - \sigma\phi)$ as $\tau \to \infty$. -/
 theorem mhpIa_tendsto_atTop (q : DimensionlessParams) :
-    Tendsto (mhpIa_Qtilde0 q) atTop (nhds (q.ρ / (q.γ * q.σ))) ∧
-    Tendsto (mhpIa_Itilde0 q) atTop (nhds (q.ρ / (1 - q.σ * q.φ))) := by
+    Tendsto (mhpIaQtilde0 q) atTop (nhds (q.ρ / (q.γ * q.σ))) ∧
+    Tendsto (mhpIaItilde0 q) atTop (nhds (q.ρ / (1 - q.σ * q.φ))) := by
   have hγσ : -q.γ * q.σ < 0 := by nlinarith [q.hγ, q.hσ]
   have hexp : Tendsto (fun τ ↦ Real.exp (-q.γ * q.σ * τ)) atTop (nhds 0) :=
     Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg hγσ)
@@ -502,29 +509,29 @@ theorem mhpIa_tendsto_atTop (q : DimensionlessParams) :
   refine ⟨?_, ?_⟩
   · convert h1.const_mul (q.ρ / (q.γ * q.σ)) using 1
     · ext τ
-      rw [mhpIa_Qtilde0]
+      rw [mhpIaQtilde0]
     · simp
   · convert h1.const_mul (q.ρ / (1 - q.σ * q.φ)) using 1
     · ext τ
-      rw [mhpIa_Itilde0]
+      rw [mhpIaItilde0]
     · simp
 
 /-! ### Region II: Induction Period (`eq:M-HP-II`) -/
 
 /-- Predicate stating that `traj` (with fields $(P, \tilde{Q}, C, \tilde{I})$ as functions of
-$T = \epsilon^2 t$) solves the Region II rescaled ODE system (`eq:M-HP-II`, lines 270--277)
-with initial conditions $P(0) = 1$, $\tilde{Q}(0) = 0$, $C(0) = 1$, and
+$T = \epsilon^2 t$) solves the Region II rescaled ODE system on $[0, \infty)$ (`eq:M-HP-II`,
+lines 270--277) with initial conditions $P(0) = 1$, $\tilde{Q}(0) = 0$, $C(0) = 1$, and
 $\tilde{I}(0) = \phi / \epsilon^2$. -/
 def IsMHPIIRescaledSol (q : DimensionlessParams) (traj : MHPRescaledTrajectory) : Prop :=
-  (∀ T, HasDerivAt traj.P
+  (∀ T, 0 ≤ T → HasDerivAt traj.P
       (-q.σ * (1 - q.ε * traj.Qtilde T - 2 * q.ε ^ 2 * traj.I T) * traj.P T -
         q.ε * q.β * q.σ * traj.Qtilde T * traj.P T) T) ∧
-  (∀ T, HasDerivAt (fun s ↦ q.ε * traj.Qtilde s)
+  (∀ T, 0 ≤ T → HasDerivAt (fun s ↦ q.ε * traj.Qtilde s)
       (q.ρ * (1 - q.ε * traj.Qtilde T - 2 * q.ε ^ 2 * traj.I T) * traj.P T -
         q.γ * q.σ * (1 - q.ε * traj.Qtilde T - 2 * q.ε ^ 2 * traj.I T) * traj.Qtilde T -
         q.ε * q.β * q.ρ * traj.Qtilde T * traj.P T) T) ∧
-  (∀ T, HasDerivAt traj.C (-q.σ * traj.I T * traj.C T) T) ∧
-  (∀ T, HasDerivAt (fun s ↦ q.ε ^ 2 * traj.I s)
+  (∀ T, 0 ≤ T → HasDerivAt traj.C (-q.σ * traj.I T * traj.C T) T) ∧
+  (∀ T, 0 ≤ T → HasDerivAt (fun s ↦ q.ε ^ 2 * traj.I s)
       (q.γ * q.σ * (1 - q.ε * traj.Qtilde T - 2 * q.ε ^ 2 * traj.I T) * traj.Qtilde T -
         traj.I T * traj.C T) T) ∧
   traj.P 0 = 1 ∧ traj.Qtilde 0 = 0 ∧ traj.C 0 = 1 ∧ traj.I 0 = q.φ / q.ε ^ 2
@@ -545,32 +552,33 @@ $I = \epsilon^2 \tilde{I}$. -/
 theorem mhpRescaled_iff_mhpIIRescaled (q : DimensionlessParams) (ii : MHPRescaledTrajectory) :
     IsMHPRescaledSol q (mhpRescaledOfMHPII q ii) ↔ IsMHPIIRescaledSol q ii := by
   have hε : q.ε ≠ 0 := q.hε.ne'
-  have hε2 : q.ε ^ 2 ≠ 0 := pow_ne_zero 2 hε
-  have hP := hasDerivAt_scale_iff (f := ii.P) one_ne_zero hε2
+  have hε2_pos : 0 < q.ε ^ 2 := pow_pos q.hε 2
+  have hε2 : q.ε ^ 2 ≠ 0 := hε2_pos.ne'
+  have hP := hasDerivAt_scale_iff (f := ii.P) one_ne_zero hε2_pos
     (fun T ↦ -q.σ * (1 - q.ε * ii.Qtilde T - 2 * q.ε ^ 2 * ii.I T) * ii.P T -
       q.ε * q.β * q.σ * ii.Qtilde T * ii.P T)
-  have hQ := hasDerivAt_scale_iff (f := fun s ↦ q.ε * ii.Qtilde s) (inv_ne_zero hε) hε2
+  have hQ := hasDerivAt_scale_iff (f := fun s ↦ q.ε * ii.Qtilde s) (inv_ne_zero hε) hε2_pos
     (fun T ↦ q.ρ * (1 - q.ε * ii.Qtilde T - 2 * q.ε ^ 2 * ii.I T) * ii.P T -
       q.γ * q.σ * (1 - q.ε * ii.Qtilde T - 2 * q.ε ^ 2 * ii.I T) * ii.Qtilde T -
       q.ε * q.β * q.ρ * ii.Qtilde T * ii.P T)
-  have hC := hasDerivAt_scale_iff (f := ii.C) one_ne_zero hε2
+  have hC := hasDerivAt_scale_iff (f := ii.C) one_ne_zero hε2_pos
     (fun T ↦ -q.σ * ii.I T * ii.C T)
-  have hI := hasDerivAt_scale_iff (f := fun s ↦ q.ε ^ 2 * ii.I s) one_ne_zero hε2
+  have hI := hasDerivAt_scale_iff (f := fun s ↦ q.ε ^ 2 * ii.I s) one_ne_zero hε2_pos
     (fun T ↦ q.γ * q.σ * (1 - q.ε * ii.Qtilde T - 2 * q.ε ^ 2 * ii.I T) * ii.Qtilde T -
       ii.I T * ii.C T)
   simp only [IsMHPRescaledSol, IsMHPIIRescaledSol, mhpRescaledOfMHPII, mul_zero]
   refine and_congr ?_ (and_congr ?_ (and_congr ?_ (and_congr ?_
     (and_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl ?_))))))
-  · convert hP using 3 with t
+  · convert hP using 4 with t ht
     · ext s; ring
     · ring
-  · convert hQ using 3 with t
+  · convert hQ using 4 with t ht
     · ext s; field_simp
     · field_simp
-  · convert hC using 3 with t
+  · convert hC using 4 with t ht
     · ext s; ring
     · ring
-  · convert hI using 3 with t
+  · convert hI using 4 with t ht
     · ext s; ring
     · ring
   · rw [eq_div_iff hε2, mul_comm]
@@ -587,37 +595,37 @@ def IsMHPIIOrder0 (q : DimensionlessParams) (traj : MHPRescaledTrajectory) : Pro
 
 /-- Leading-order Region II hydrogen peroxide concentration $P_0(T) = e^{-\sigma T}$
 (line 290). -/
-@[expose] noncomputable def mhpII_P0 (q : DimensionlessParams) (T : ℝ) : ℝ :=
+@[expose] noncomputable def mhpIIP0 (q : DimensionlessParams) (T : ℝ) : ℝ :=
   Real.exp (-q.σ * T)
 
 /-- Leading-order Region II rescaled hypoiodous acid concentration
 $\tilde{Q}_0(T) = \frac{\rho}{\gamma\sigma} e^{-\sigma T}$ (line 291). -/
-@[expose] noncomputable def mhpII_Qtilde0 (q : DimensionlessParams) (T : ℝ) : ℝ :=
+@[expose] noncomputable def mhpIIQtilde0 (q : DimensionlessParams) (T : ℝ) : ℝ :=
   q.ρ / (q.γ * q.σ) * Real.exp (-q.σ * T)
 
 /-- Leading-order Region II vitamin C concentration
 $C_0(T) = \rho e^{-\sigma T} + (1 - \sigma\phi - \rho)$ (`eq:M-HP-II_summary-c`). -/
-@[expose] noncomputable def mhpII_C0 (q : DimensionlessParams) (T : ℝ) : ℝ :=
+@[expose] noncomputable def mhpIIC0 (q : DimensionlessParams) (T : ℝ) : ℝ :=
   q.ρ * Real.exp (-q.σ * T) + (1 - q.σ * q.φ - q.ρ)
 
 /-- Leading-order Region II rescaled molecular iodine concentration
 $\tilde{I}_0(T) = \frac{\rho e^{-\sigma T}}{\rho e^{-\sigma T} + (1 - \sigma\phi - \rho)}$
 (line 293). -/
-@[expose] noncomputable def mhpII_Itilde0 (q : DimensionlessParams) (T : ℝ) : ℝ :=
+@[expose] noncomputable def mhpIIItilde0 (q : DimensionlessParams) (T : ℝ) : ℝ :=
   q.ρ * Real.exp (-q.σ * T) / (q.ρ * Real.exp (-q.σ * T) + (1 - q.σ * q.φ - q.ρ))
 
 /-- The closed-form Region II functions (`eq:M-HP-II_summary-c`, lines 290--293) solve the
 leading-order Region II differential-algebraic system (`eq:M-HP-II-a`--`d`) wherever
 $C_0(T) \ne 0$, and satisfy the matching conditions at $T = 0$. -/
 theorem mhpII_solves_leading_ode (q : DimensionlessParams) :
-    (∀ T, HasDerivAt (mhpII_P0 q) (-q.σ * mhpII_P0 q T) T) ∧
-    (∀ T, 0 = q.ρ * mhpII_P0 q T - q.γ * q.σ * mhpII_Qtilde0 q T) ∧
-    (∀ T, mhpII_C0 q T ≠ 0 →
-      HasDerivAt (mhpII_C0 q) (-q.σ * mhpII_Itilde0 q T * mhpII_C0 q T) T) ∧
-    (∀ T, mhpII_C0 q T ≠ 0 →
-      0 = q.γ * q.σ * mhpII_Qtilde0 q T - mhpII_Itilde0 q T * mhpII_C0 q T) ∧
-    mhpII_P0 q 0 = 1 ∧ mhpII_Qtilde0 q 0 = q.ρ / (q.γ * q.σ) ∧
-    mhpII_C0 q 0 = 1 - q.σ * q.φ := by
+    (∀ T, HasDerivAt (mhpIIP0 q) (-q.σ * mhpIIP0 q T) T) ∧
+    (∀ T, 0 = q.ρ * mhpIIP0 q T - q.γ * q.σ * mhpIIQtilde0 q T) ∧
+    (∀ T, mhpIIC0 q T ≠ 0 →
+      HasDerivAt (mhpIIC0 q) (-q.σ * mhpIIItilde0 q T * mhpIIC0 q T) T) ∧
+    (∀ T, mhpIIC0 q T ≠ 0 →
+      0 = q.γ * q.σ * mhpIIQtilde0 q T - mhpIIItilde0 q T * mhpIIC0 q T) ∧
+    mhpIIP0 q 0 = 1 ∧ mhpIIQtilde0 q 0 = q.ρ / (q.γ * q.σ) ∧
+    mhpIIC0 q 0 = 1 - q.σ * q.φ := by
   have hγ : q.γ ≠ 0 := q.hγ.ne'
   have hσ : q.σ ≠ 0 := q.hσ.ne'
   have hexp : ∀ T, HasDerivAt (fun s ↦ Real.exp (-q.σ * s)) (Real.exp (-q.σ * T) * -q.σ) T := by
@@ -629,34 +637,34 @@ theorem mhpII_solves_leading_ode (q : DimensionlessParams) :
   · intro T
     convert hexp T using 1
     · ext s
-      rw [mhpII_P0]
-    · rw [mhpII_P0]
+      rw [mhpIIP0]
+    · rw [mhpIIP0]
       ring
   · intro T
-    rw [mhpII_P0, mhpII_Qtilde0]
+    rw [mhpIIP0, mhpIIQtilde0]
     field_simp
     ring
   · intro T hC
     have h1 := ((hexp T).const_mul q.ρ).add_const (1 - q.σ * q.φ - q.ρ)
     convert h1 using 1
     · ext s
-      rw [mhpII_C0]
-    · simp only [mhpII_C0, mhpII_Itilde0, neg_mul] at hC ⊢
+      rw [mhpIIC0]
+    · simp only [mhpIIC0, mhpIIItilde0, neg_mul] at hC ⊢
       field_simp
   · intro T hC
-    simp only [mhpII_Qtilde0, mhpII_Itilde0, mhpII_C0, neg_mul] at hC ⊢
+    simp only [mhpIIQtilde0, mhpIIItilde0, mhpIIC0, neg_mul] at hC ⊢
     field_simp
     ring
-  · rw [mhpII_P0, mul_zero, Real.exp_zero]
-  · rw [mhpII_Qtilde0, mul_zero, Real.exp_zero, mul_one]
-  · rw [mhpII_C0, mul_zero, Real.exp_zero]
+  · rw [mhpIIP0, mul_zero, Real.exp_zero]
+  · rw [mhpIIQtilde0, mul_zero, Real.exp_zero, mul_one]
+  · rw [mhpIIC0, mul_zero, Real.exp_zero]
     ring
 
 /-- Initial value $\tilde{I}_0(0) = \rho / (1 - \sigma\phi)$ matching the Region Ia
 quasi-equilibrium limit. -/
 lemma mhpII_Itilde0_zero (q : DimensionlessParams) :
-    mhpII_Itilde0 q 0 = q.ρ / (1 - q.σ * q.φ) := by
-  rw [mhpII_Itilde0, mul_zero, Real.exp_zero]
+    mhpIIItilde0 q 0 = q.ρ / (1 - q.σ * q.φ) := by
+  rw [mhpIIItilde0, mul_zero, Real.exp_zero]
   ring
 
 /-- Dimensionless M-HP switchover time
@@ -675,7 +683,7 @@ $t_{sw}^{\mathrm{M\text{-}HP}} = \frac{1}{k_2 n_0} \ln\left(\frac{p_0}{p_0 + \io
 concentration vanishes uniquely at $T = T_{sw} > 0$ (`eq:M-HP-Tsw-nondim`). -/
 theorem mhpII_C0_eq_zero_iff {q : DimensionlessParams}
     (hσφ : q.σ * q.φ < 1) (hρσφ : 1 < q.ρ + q.σ * q.φ) (T : ℝ) :
-    (mhpII_C0 q T = 0 ↔ T = mhpTsw q) ∧ 0 < mhpTsw q := by
+    (mhpIIC0 q T = 0 ↔ T = mhpTsw q) ∧ 0 < mhpTsw q := by
   have hσ : q.σ ≠ 0 := q.hσ.ne'
   have hρ : q.ρ ≠ 0 := q.hρ.ne'
   have hnum_pos : 0 < q.ρ + q.σ * q.φ - 1 := sub_pos.mpr hρσφ
@@ -687,7 +695,7 @@ theorem mhpII_C0_eq_zero_iff {q : DimensionlessParams}
   refine ⟨?_, hTsw_pos⟩
   constructor
   · intro hC
-    rw [mhpII_C0] at hC
+    rw [mhpIIC0] at hC
     have hexp_eq : Real.exp (-q.σ * T) = (q.ρ + q.σ * q.φ - 1) / q.ρ := by
       rw [eq_div_iff hρ]
       linarith
@@ -702,7 +710,7 @@ theorem mhpII_C0_eq_zero_iff {q : DimensionlessParams}
     rw [hT, hlog]
     field_simp
   · rintro rfl
-    rw [mhpII_C0, mhpTsw]
+    rw [mhpIIC0, mhpTsw]
     have harg : -q.σ * ((1 / q.σ) * Real.log (q.ρ / (q.ρ + q.σ * q.φ - 1))) =
         Real.log ((q.ρ + q.σ * q.φ - 1) / q.ρ) := by
       have h1 : -q.σ * ((1 / q.σ) * Real.log (q.ρ / (q.ρ + q.σ * q.φ - 1))) =

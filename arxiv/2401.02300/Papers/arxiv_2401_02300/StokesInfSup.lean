@@ -32,7 +32,7 @@ This module formalizes the second half of Section 3.6.2 (`main.tex:1440–1476`)
 1. **Graph-orthogonal complement `V_G`** (`stokesGraphOrthKer`): splitting
    `v = stokesVGProj N v + c • k₀`, invariance `stokesInnerSup N (stokesVGProj N v) = ...`, and
    exact identification with `Matrix.weightedOrthKer (stokesBilinMatrix N) (stokesGraphGram N)`.
-2. **Case-1 discrepancies (`main.tex:1453, 1463`)**:
+2. **Printed discrepancies (`main.tex:1453, 1463`)**:
    - `finrank_stokesTilde_gt_succ`: `dim(Ũ) > N + 1` (e.g., `29 ≠ 3` at `N = 2`, vs `λ_0,...,λ_N`).
    - `stokesUSubmodule_ne_stokesGraphOrthKer`: for all `2 ≤ N`, `U ≠ V_G`, witnessed by the
      basis vector `s11 (0, 1)` which lies in `U` yet has `(s11 (0, 1), k₀)_graph = -1 ≠ 0`.
@@ -222,8 +222,7 @@ noncomputable def stokesVGProj (N : ℕ) : StokesTilde N →ₗ[ℝ] StokesTilde
 theorem stokesVGProj_def (N : ℕ) (v : StokesTilde N) :
     stokesVGProj N v =
       v - (stokesGraphInner N v (stokesKernelVec N) /
-        stokesGraphInner N (stokesKernelVec N) (stokesKernelVec N)) • stokesKernelVec N := by
-  rfl
+        stokesGraphInner N (stokesKernelVec N) (stokesKernelVec N)) • stokesKernelVec N := by rfl
 
 theorem stokesVGProj_mem_stokesGraphOrthKer (N : ℕ) (hN : 2 ≤ N) (v : StokesTilde N) :
     stokesVGProj N v ∈ stokesGraphOrthKer N := by
@@ -240,7 +239,7 @@ theorem stokes_eq_stokesVGProj_add_smul_kernel (N : ℕ) (v : StokesTilde N) :
     v = stokesVGProj N v +
       (stokesGraphInner N v (stokesKernelVec N) /
         stokesGraphInner N (stokesKernelVec N) (stokesKernelVec N)) • stokesKernelVec N := by
-  rw [stokesVGProj_def, sub_add_cancel]
+  rw [stokesVGProj_def N v, sub_add_cancel]
 
 theorem stokesGraphInner_stokesVGProj_add_smul_kernel (N : ℕ) (hN : 2 ≤ N) (v : StokesTilde N) :
     let c := stokesGraphInner N v (stokesKernelVec N) /
@@ -299,9 +298,9 @@ theorem stokesCoords_mem_weightedOrthKer_iff (N : ℕ) (hN : 2 ≤ N) {v : Stoke
   · obtain ⟨c, hc⟩ := (stokesBilinMatrix_mulVec_eq_zero_iff N hN).mp hu
     rw [hc, smul_dotProduct, smul_eq_mul, stokesGraphInner_eq_dotProduct, hv, mul_zero]
 
-/-! ### 2. Case-1 Discrepancies (`main.tex:1453, 1463`) -/
+/-! ### 2. Printed Discrepancies (`main.tex:1453, 1463`) -/
 
-/-- **Case-1 discrepancy (`main.tex:1453`)**: the generalized eigenvalue indexing
+/-- **Index-count discrepancy (`main.tex:1453`)**: the generalized eigenvalue indexing
 `0 ≤ λ₀ ≤ ... ≤ λ_N` prints `N + 1` indices rather than
 `dim(Ũ) = 4N(N+1) + 2(N-1)^2 + (N^2 - 1)` (e.g. `29 > 3` at `N = 2`). -/
 theorem finrank_stokesTilde_gt_succ (N : ℕ) (hN : 1 ≤ N) :
@@ -389,9 +388,10 @@ theorem stokesGraphInner_s11_01_kernel (N : ℕ) (hN : 2 ≤ N) :
   field_simp [hh]
   ring
 
-/-- **Case-1 discrepancy (`main.tex:1463`)**: for every `N ≥ 2`, the zero-mean pressure trial space
-`U = stokesUSubmodule N` does not equal the `G`-orthogonal complement `V_G = stokesGraphOrthKer N`
-(even though both are complements of `span {k₀}` of the same codimension `1`). -/
+/-- **Subspace discrepancy (`main.tex:1463`)**: for every `N ≥ 2`, the zero-mean pressure
+trial space `U = stokesUSubmodule N` does not equal the `G`-orthogonal complement
+`V_G = stokesGraphOrthKer N` (even though both are complements of `span {k₀}` of the same
+codimension `1`). -/
 theorem stokesUSubmodule_ne_stokesGraphOrthKer (N : ℕ) (hN : 2 ≤ N) :
     stokesUSubmodule N ≠ stokesGraphOrthKer N := by
   intro heq
@@ -524,7 +524,7 @@ noncomputable def stokesUBasis (N : ℕ) (hN : 2 ≤ N) :
 theorem stokesUBasis_apply (N : ℕ) (hN : 2 ≤ N) (i : StokesUIdx N hN) :
     (stokesUBasis N hN i).1 = stokesUProj N (stokesTildeBasis N i.val) := by
   dsimp only [stokesUBasis]
-  rw [coe_basisOfLinearIndependentOfCardEqFinrank]
+  rw [congrFun (coe_basisOfLinearIndependentOfCardEqFinrank _ _) i]
 
 private theorem stokesVGBasisVec_linearIndependent (N : ℕ) (hN : 2 ≤ N) :
     LinearIndependent ℝ (fun i : StokesUIdx N hN ↦
@@ -549,7 +549,7 @@ noncomputable def stokesVGBasis (N : ℕ) (hN : 2 ≤ N) :
 theorem stokesVGBasis_apply (N : ℕ) (hN : 2 ≤ N) (i : StokesUIdx N hN) :
     (stokesVGBasis N hN i).1 = stokesVGProj N (stokesTildeBasis N i.val) := by
   dsimp only [stokesVGBasis]
-  rw [coe_basisOfLinearIndependentOfCardEqFinrank]
+  rw [congrFun (coe_basisOfLinearIndependentOfCardEqFinrank _ _) i]
 
 /-- Reduced `L^2_h` Gram matrix `M_U` on `stokesUSubmodule N`. -/
 noncomputable def stokesL2GramU (N : ℕ) (hN : 2 ≤ N) :

@@ -1,15 +1,15 @@
-# Formalization of arXiv:2401.03436 — *ST and TS as Product and Sum*
+# Formalization of arXiv:2401.03436v1 — *ST and TS as Product and Sum*
 
 Complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of Quentin Blomet
 and Paul Égré, *ST and TS as Product and Sum*
-([arXiv:2401.03436](https://arxiv.org/abs/2401.03436), `2024-01-07`, source file
+([arXiv:2401.03436v1](https://arxiv.org/abs/2401.03436), `2024-01-07`, source file
 `STTS.tex`).
 
 ## Formalization Notes
 
 Formalization notes and statement discrepancies identified against the compiled source
 `STTS.tex` (Quentin Blomet and Paul Égré, *ST and TS as Product
-and Sum*, `arXiv:2401.03436`, submitted 2024-01-07, compiled text strictly preceding
+and Sum*, `arXiv:2401.03436v1`, submitted 2024-01-07, compiled text strictly preceding
 `\end{document}`) are recorded below together with their compiling Lean 4 counterexamples and sharp
 amended statements.
 
@@ -52,15 +52,21 @@ amended statements.
      in the relative sum for $(D_{1,1}, D_{1,2}) = (T, T)$ and $(D_{2,1}, D_{2,2}) = (\emptyset, T)$
      outside `L₁ᵃ ∪ L₂ᵗ`.
 4. **Amended theorems**:
-   - `Papers.arxiv_2401_03436.tfae_isAntitheoremAlg` / `Papers.arxiv_2401_03436.tfae_isAntitheorem` (adding `[Infinite α]`
-     and `∃ x, x ∉ D₂`).
-   - `Papers.arxiv_2401_03436.tfae_isTheoremAlg` / `Papers.arxiv_2401_03436.tfae_isTheorem` (adding `[Infinite α]` and
-     `D₁.Nonempty`).
-   - `Papers.arxiv_2401_03436.relSum_validSetAlg_eq_antitheoremSet_union_theoremSet` /
-     `Papers.arxiv_2401_03436.relSum_validSet_eq_antitheoremSet_union_theoremSet` (adding `[Infinite α]`,
-     `∃ x, x ∉ D1₂`, and `D2₁.Nonempty`), alongside the unconditional inclusions
-     `Papers.arxiv_2401_03436.isAntitheorem_iff_forall_valid`, `Papers.arxiv_2401_03436.isTheorem_iff_forall_valid`,
-     and `Papers.arxiv_2401_03436.antitheoremSet_union_theoremSet_subset_relSum`.
+   - `Papers.arxiv_2401_03436.tfae_isAntitheorem_of_eval` (for arbitrary finitary valuation
+     semantics), with specializations `Papers.arxiv_2401_03436.tfae_isAntitheoremAlg` and
+     `Papers.arxiv_2401_03436.tfae_isAntitheorem` (adding `[Infinite α]` and `∃ x, x ∉ D₂`).
+   - `Papers.arxiv_2401_03436.tfae_isTheorem_of_eval` (for arbitrary finitary valuation semantics),
+     with specializations `Papers.arxiv_2401_03436.tfae_isTheoremAlg` and
+     `Papers.arxiv_2401_03436.tfae_isTheorem` (adding `[Infinite α]` and `D₁.Nonempty`).
+   - `Papers.arxiv_2401_03436.relSum_validSet_eq_antitheoremSet_union_theoremSet_of_eval` (for
+     arbitrary pairs of finitary logics over possibly distinct truth-value types `Val₁`, `Val₂`),
+     with specializations
+     `Papers.arxiv_2401_03436.relSum_validSetAlg_eq_antitheoremSet_union_theoremSet` and
+     `Papers.arxiv_2401_03436.relSum_validSet_eq_antitheoremSet_union_theoremSet` (adding
+     `[Infinite α]`, `∃ x, x ∉ D1₂`, and `D2₁.Nonempty`), alongside the unconditional inclusions
+     `Papers.arxiv_2401_03436.isAntitheorem_iff_forall_valid`,
+     `Papers.arxiv_2401_03436.isTheorem_iff_forall_valid`, and
+     `Papers.arxiv_2401_03436.antitheoremSet_union_theoremSet_subset_relSum`.
    - The antivalidity identity Theorem 7.11 (`Papers.arxiv_2401_03436.stAntivalidSet_eq_relSum`) and
      relative-sum cases of Theorem 7.13 in Section 7.3 inherit `[Infinite α]` from Theorem 3.2,
      which is sharp (`Papers.arxiv_2401_03436.stAntivalidSet_eq_relSum_iff_infinite`).
@@ -129,7 +135,7 @@ amended statements.
 - **Authors**: Quentin Blomet, Paul Égré
 - **Copyright**: Copyright © 2024 Quentin Blomet and Paul Égré (retained under the source license;
   no separate copyright statement appears in `STTS.tex`).
-- **Source**: [arXiv:2401.03436](https://arxiv.org/abs/2401.03436) (`arXiv:2401.03436`,
+- **Source**: [arXiv:2401.03436v1](https://arxiv.org/abs/2401.03436) (`arXiv:2401.03436v1`,
   publication date `2024-01-07`; no separate DOI recorded in `SOURCE_LICENSE.txt`).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
@@ -137,15 +143,14 @@ amended statements.
 - **Disclaimer of Warranties**: The underlying source work and this adapted formalization are
   provided as-is, without warranties of any kind (see Section 5 of CC BY 4.0 at
   <https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv-2401.03436.lean` and
-  `Papers/arxiv-2401.03436/*.lean`, together with `README.md`, are an AI-generated
-  formalization adapted from the source preprint (translating definitions, statements, and proofs
-  into Lean 4). No endorsement by or affiliation with the original authors or copyright holders is
-  implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2401_03436/*.lean`,
+  together with `README.md`, are an AI-generated formalization adapted from the source preprint
+  (translating definitions, statements, and proofs into Lean 4). No endorsement by or affiliation
+  with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Root umbrella**: [`Papers.arxiv_2401_03436`](Papers/arxiv_2401_03436/)
+- **Root directory**: [`Papers/arxiv_2401_03436/`](Papers/arxiv_2401_03436/)
 - **Foundations reused**: `Mathlib` together with the three-element Kleene lattice
   `KleeneThreeChain` (`PaperLib.Order.Lattice.InvolutionLattice`) and paraconsistent designated
   predicate `KleeneThreeChain.IsDesignated` (`PaperLib.Order.Lattice.BelnapBilattice`), with
@@ -197,9 +202,13 @@ amended statements.
      counterexample `not_relSum_subset_tsValidSet_of_finite` showing that `[Infinite α]` is
      necessary and sufficient (`tsValidSet_eq_relSum_iff_infinite`).
 5. **Converse Orderings & $\lambda$-Free Fragment (`Converse.lean`)**:
-   - Establishes the general antitheorem and theorem equivalences (`tfae_isAntitheoremAlg`,
-     `tfae_isTheoremAlg`) and relative-sum extraction
-     `relSum_validSetAlg_eq_antitheoremSet_union_theoremSet` under explicit non-triviality
+   - Establishes the general antitheorem and theorem equivalences for arbitrary finitary valuation
+     semantics (`tfae_isAntitheorem_of_eval`, `tfae_isTheorem_of_eval`, with algebraic and Strong
+     Kleene specializations `tfae_isAntitheoremAlg`, `tfae_isTheoremAlg`, `tfae_isAntitheorem`,
+     `tfae_isTheorem`) and relative-sum extraction over possibly distinct truth-value types
+     (`relSum_validSet_eq_antitheoremSet_union_theoremSet_of_eval`, with specializations
+     `relSum_validSetAlg_eq_antitheoremSet_union_theoremSet`,
+     `relSum_validSet_eq_antitheoremSet_union_theoremSet`) under explicit non-triviality
      hypotheses (`∃ x, x ∉ D₂`, `D₁.Nonempty`), plus counterexamples when these fail.
    - Proves $\mathbb{K}_3^+ \dag \mathbb{LP}^+ = \mathbb{K}_3^a \cup \mathbb{LP}^t =
      \mathbb{ST}^a \cup \mathbb{ST}^t \neq \mathbb{TS}^+$, the trivial collapse
@@ -228,7 +237,7 @@ amended statements.
 | Sec. 3, ll. 205–248, Defs. 3.2–3.3, Fact 3.4 | `Defs.lean`, `Relations.lean` | `relComp`, `relProd`, `relSum`, `ripley_counterexample`, `k3_lp_ssubset_relComp`, `cobreros_counterexample`, `relProd_eq_compl_relSum_compl` |
 | Sec. 4, Def. 4.2, Cor. 4.1, Cor. 4.2, Lem. 4.1, Def. 4.3, Def. 4.4, Lem. 4.3, Thm. 4.4, l. 468 | `STProduct.lean` | `IsPartialSharpening`, `SKFormula.eval_eq_of_isPartialSharpening`, `conjOfValuation`, `k3DNF`, `eval_conjOfValuation_eq_top`, `k3Valid_k3DNF_of_nonempty`, `stValidSet_eq_relProd`, `eval_k3DNF_ripley` |
 | Sec. 5, Lem. 5.1, Lem. 5.2, Thm. 5.3 | `TSSum.lean` | `midValuation`, `eval_mid_ne_bot_and_ne_top`, `tsValid_elim`, `tsValidSet_eq_relSum`, `tsValidSet_eq_relSum_iff_infinite` |
-| Sec. 6, Fact 6.1, Fact 6.2, Fact 6.3, Fact 6.4, Thm. 6.1, Fact 6.5, Thm. 6.2 | `Converse.lean` | `tfae_isAntitheoremAlg`, `tfae_isTheoremAlg`, `relSum_validSetAlg_eq_antitheoremSet_union_theoremSet`, `k3AntitheoremSet_eq_stAntitheoremSet`, `lpTheoremSet_eq_stTheoremSet`, `relSum_k3ValidSet_lpValidSet_eq`, `relProd_lpValidSet_k3ValidSet_eq_univ`, `stMinusValidSet_eq_relProd_lp_k3` |
+| Sec. 6, Fact 6.1, Fact 6.2, Fact 6.3, Fact 6.4, Thm. 6.1, Fact 6.5, Thm. 6.2 | `Converse.lean` | `tfae_isAntitheorem_of_eval`, `tfae_isTheorem_of_eval`, `relSum_validSet_eq_antitheoremSet_union_theoremSet_of_eval`, `tfae_isAntitheoremAlg`, `tfae_isTheoremAlg`, `relSum_validSetAlg_eq_antitheoremSet_union_theoremSet`, `k3AntitheoremSet_eq_stAntitheoremSet`, `lpTheoremSet_eq_stTheoremSet`, `relSum_k3ValidSet_lpValidSet_eq`, `relProd_lpValidSet_k3ValidSet_eq_univ`, `stMinusValidSet_eq_relProd_lp_k3` |
 | Sec. 7.1 (Def. 7.1, Lem. 7.1, Lem. 7.2, Lem. 7.3, Prop. 7.4, Prop. 7.5, Lem. 7.6, Thm. 7.7) | `Defs.lean`, `Duality.lean` | `IsNegationDual`, `k3ValidSet_ne_negInferenceSet_lpValidSet`, `SKFormula.dual_dual`, `relInv_dualInferenceSet`, `eval_dualValuation_dual`, `k3Valid_iff_lpValid_dual`, `stValid_iff_stValid_dual`, `IsOperationallyDual`, `k3ValidSet_eq_dual_relInv_lpValidSet` |
 | Sec. 7.2–7.3 (Prop. 7.8, Cor. 7.1, Thm. 7.9, Thm. 7.10, Fact 7.1, Thm. 7.11, Thm. 7.12, Thm. 7.13) | `Duality.lean` | `IsStructurallyDual`, `valid_iff_antivalid_swap`, `k3ValidSet_eq_dual_lpAntivalidSet`, `k3AntivalidSet_eq_dual_lpValidSet`, `relInv_relProd`, `relInv_relSum`, `stAntivalidSet_eq_relSum`, `tsAntivalidSet_eq_relProd`, `stValidSet_eq_relProd_k3_dual_k3Antivalid` |
 | Sec. 8.2 (ll. 1145–1157) | `Duality.lean` | `valid_dualFinset_iff_valid_negFinset`, `valid_dualFinset_iff_valid_negFinset_of_isLambdaFree`, `valid_eval_dualFinset_iff_valid_eval_negFinset`, `exists_bool_valid_dualFinset_not_valid_negFinset` |
@@ -237,11 +246,10 @@ amended statements.
 
 | Module | Lines |
 |:--- | ---: |
-| `Papers/arxiv-2401.03436/Defs.lean` | 1,445 |
-| `Papers/arxiv-2401.03436/Relations.lean` | 499 |
-| `Papers/arxiv-2401.03436/STProduct.lean` | 792 |
-| `Papers/arxiv-2401.03436/TSSum.lean` | 390 |
-| `Papers/arxiv-2401.03436/Converse.lean` | 791 |
-| `Papers/arxiv-2401.03436/Duality.lean` | 1,077 |
-| `Papers/arxiv-2401.03436.lean` | 105 |
-| **Total (`Papers/arxiv-2401.03436*`)** | **5,099** |
+| `Papers/arxiv_2401_03436/Defs.lean` | 1,446 |
+| `Papers/arxiv_2401_03436/Relations.lean` | 503 |
+| `Papers/arxiv_2401_03436/STProduct.lean` | 797 |
+| `Papers/arxiv_2401_03436/TSSum.lean` | 387 |
+| `Papers/arxiv_2401_03436/Converse.lean` | 870 |
+| `Papers/arxiv_2401_03436/Duality.lean` | 1,075 |
+| **Total (`Papers/arxiv_2401_03436/`)** | **5,078** |

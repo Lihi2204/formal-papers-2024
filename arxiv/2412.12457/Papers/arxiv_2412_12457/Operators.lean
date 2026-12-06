@@ -3,13 +3,13 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md. -/
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Basic.Real.Sign
 public import Papers.arxiv_2412_12457.Defs
 
@@ -25,7 +25,7 @@ evaluation, duality pairing, and concrete trigonometric polynomial witnesses.
 ## Source correspondence
 
 Formalizes operators, Section 2, and Section 3.1
-of Aitzhan–Ambrose, `arXiv:2412.12457` (2024-12-16).
+of Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16).
 
 ## Formalization Notes
 
@@ -54,15 +54,18 @@ def castLE {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) : QPSobolev N s₂ →L[ℝ] QP
     (fun _ ↦ by simp) (fun k ↦ by simpa using jpBracket_mono_rpow k h)
 
 @[simp] lemma castLE_coeff {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (u : QPSobolev N s₂) (k : Fin N → ℤ) :
-    (castLE h u).coeff k = u.coeff k := by simp [castLE]
+    (castLE h u).coeff k = u.coeff k := by
+  simp only [castLE, ofMultiplier_coeff, one_mul]
 lemma opNorm_castLE_le {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) : ‖castLE (N := N) h‖ ≤ 1 :=
   opNorm_ofMultiplier_le _ 1 zero_le_one _ _
 lemma norm_castLE_le {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (u : QPSobolev N s₂) : ‖castLE h u‖ ≤ ‖u‖ := by
   simpa using (ContinuousLinearMap.le_opNorm (castLE h) u).trans
     (mul_le_mul_of_nonneg_right (opNorm_castLE_le (N := N) h) (norm_nonneg u))
 @[simp] lemma castLE_castLE {s₁ s₂ s₃ : ℝ} (h₁ : s₁ ≤ s₂) (h₂ : s₂ ≤ s₃) (u : QPSobolev N s₃) :
-    castLE h₁ (castLE h₂ u) = castLE (h₁.trans h₂) u := by ext k; simp
-@[simp] lemma castLE_refl (u : QPSobolev N s) : castLE le_rfl u = u := by ext k; simp
+    castLE h₁ (castLE h₂ u) = castLE (h₁.trans h₂) u := by
+  ext k; simp only [castLE_coeff]
+@[simp] lemma castLE_refl (u : QPSobolev N s) : castLE le_rfl u = u := by
+  ext k; simp only [castLE_coeff]
 lemma castLE_injective {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) : Function.Injective (castLE (N := N) h) := by
   intro u v huv; ext k; simpa using congrArg (fun w : QPSobolev N s₁ ↦ w.coeff k) huv
 
@@ -96,7 +99,8 @@ lemma inner_chiTrunc_left (α : Fin N → ℝ) (n : ℝ) (u v : QPSobolev N s) :
   simp only [inner_def]; congr 1; ext k; simp only [chiTrunc_coeff]; split_ifs <;> simp
 lemma chiTrunc_comm_castLE {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (α : Fin N → ℝ) (n : ℝ)
     (u : QPSobolev N s₂) :
-    chiTrunc α n (castLE h u) = castLE h (chiTrunc α n u) := by ext k; simp
+    chiTrunc α n (castLE h u) = castLE h (chiTrunc α n u) := by
+  ext k; simp [castLE_coeff]
 
 /-- Bona-Smith initial data regularization $u_\delta$ with symbol $\mathbb{I}_{|k| \le \delta}$. -/
 def dataReg (δ : ℝ) : QPSobolev N s →L[ℝ] QPSobolev N s :=
@@ -157,7 +161,8 @@ lemma norm_dataRegLift_le (δ : ℝ) {s j : ℝ} (hj : 0 ≤ j) (u : QPSobolev N
   (ContinuousLinearMap.le_opNorm _ u).trans
     (mul_le_mul_of_nonneg_right (opNorm_dataRegLift_le (N := N) (s := s) δ hj) (norm_nonneg u))
 @[simp] lemma castLE_dataRegLift (δ : ℝ) {s j : ℝ} (hj : 0 ≤ j) (u : QPSobolev N s) :
-    castLE (le_add_of_nonneg_right hj) (dataRegLift δ hj u) = dataReg δ u := by ext k; simp
+    castLE (le_add_of_nonneg_right hj) (dataRegLift δ hj u) = dataReg δ u := by
+  ext k; simp [dataRegLift_coeff]
 
 /-- The quasiperiodic Hilbert transform $H$, defined by the Fourier multiplier
 $-i \mathrm{sgn}(\alpha \cdot k)$. -/
@@ -176,7 +181,7 @@ def hilbertTransform (α : Fin N → ℝ) : QPSobolev N s →L[ℝ] QPSobolev N 
 
 @[simp] lemma hilbertTransform_coeff (α : Fin N → ℝ) (u : QPSobolev N s) (k : Fin N → ℤ) :
     (hilbertTransform α u).coeff k = -Complex.I * (Real.sign (freqDot α k) : ℂ) * u.coeff k := by
-  simp [hilbertTransform]
+  simp only [hilbertTransform, ofMultiplier_coeff]
 lemma opNorm_hilbertTransform_le (α : Fin N → ℝ) :
     ‖hilbertTransform (N := N) (s := s) α‖ ≤ 1 := opNorm_ofMultiplier_le _ 1 zero_le_one _ _
 lemma norm_hilbertTransform_le (α : Fin N → ℝ) (u : QPSobolev N s) :
@@ -196,7 +201,7 @@ lemma inner_hilbertTransform_left (α : Fin N → ℝ) (u v : QPSobolev N s) :
   rw [Complex.star_def] at hre; rw [hre, mul_neg]
 /-- The quasiperiodic Hilbert transform vanishes on the zero Fourier mode. -/
 lemma hilbertTransform_apply_zero_mode (α : Fin N → ℝ) (u : QPSobolev N s) :
-    (hilbertTransform α u).coeff 0 = 0 := by simp
+    (hilbertTransform α u).coeff 0 = 0 := by simp [hilbertTransform_coeff]
 lemma hilbertTransform_comm_chiTrunc (α : Fin N → ℝ) (n : ℝ) (u : QPSobolev N s) :
     hilbertTransform α (chiTrunc α n u) = chiTrunc α n (hilbertTransform α u) := by
   ext k; simp only [hilbertTransform_coeff, chiTrunc_coeff]; split_ifs <;> simp
@@ -220,7 +225,8 @@ def derivOp (α : Fin N → ℝ) : QPSobolev N s →L[ℝ] QPSobolev N (s - 1) :
             rw [← Real.rpow_add (jpBracket_pos k), sub_add_cancel])
 
 @[simp] lemma derivOp_coeff (α : Fin N → ℝ) (u : QPSobolev N s) (k : Fin N → ℤ) :
-    (derivOp α u).coeff k = Complex.I * (freqDot α k : ℂ) * u.coeff k := by simp [derivOp]
+    (derivOp α u).coeff k = Complex.I * (freqDot α k : ℂ) * u.coeff k := by
+  simp only [derivOp, ofMultiplier_coeff]
 lemma opNorm_derivOp_le (α : Fin N → ℝ) : ‖derivOp (N := N) (s := s) α‖ ≤ freqNorm α :=
   opNorm_ofMultiplier_le _ _ _ _ _
 lemma norm_derivOp_le (α : Fin N → ℝ) (u : QPSobolev N s) : ‖derivOp α u‖ ≤ freqNorm α * ‖u‖ :=
@@ -247,7 +253,8 @@ def deriv2Op (α : Fin N → ℝ) : QPSobolev N s →L[ℝ] QPSobolev N (s - 2) 
             rw [← Real.rpow_add (jpBracket_pos k), sub_add_cancel])
 
 @[simp] lemma deriv2Op_coeff (α : Fin N → ℝ) (u : QPSobolev N s) (k : Fin N → ℤ) :
-    (deriv2Op α u).coeff k = -((freqDot α k : ℂ) ^ 2) * u.coeff k := by simp [deriv2Op]
+    (deriv2Op α u).coeff k = -((freqDot α k : ℂ) ^ 2) * u.coeff k := by
+  simp only [deriv2Op, ofMultiplier_coeff]
 lemma opNorm_deriv2Op_le (α : Fin N → ℝ) : ‖deriv2Op (N := N) (s := s) α‖ ≤ freqNorm α ^ 2 :=
   opNorm_ofMultiplier_le _ _ _ _ _
 lemma norm_deriv2Op_le (α : Fin N → ℝ) (u : QPSobolev N s) :
@@ -272,7 +279,7 @@ def fracDerivOp (r : ℝ) (hr : 0 ≤ r) : QPSobolev N s →L[ℝ] QPSobolev N (
 
 @[simp] lemma fracDerivOp_coeff (r : ℝ) (hr : 0 ≤ r) (u : QPSobolev N s) (k : Fin N → ℤ) :
     (fracDerivOp r hr u).coeff k = ((latticeNorm k ^ r : ℝ) : ℂ) * u.coeff k := by
-  simp [fracDerivOp]
+  simp only [fracDerivOp, ofMultiplier_coeff]
 lemma opNorm_fracDerivOp_le (r : ℝ) (hr : 0 ≤ r) :
     ‖fracDerivOp (N := N) (s := s) r hr‖ ≤ 1 := opNorm_ofMultiplier_le _ 1 zero_le_one _ _
 lemma norm_fracDerivOp_le (r : ℝ) (hr : 0 ≤ r) (u : QPSobolev N s) :
@@ -291,7 +298,7 @@ def fracDerivL2 {s : ℝ} (hs : 0 ≤ s) : QPSobolev N s →L[ℝ] QPSobolev N 0
 
 @[simp] lemma fracDerivL2_coeff {s : ℝ} (hs : 0 ≤ s) (u : QPSobolev N s) (k : Fin N → ℤ) :
     (fracDerivL2 hs u).coeff k = ((latticeNorm k ^ s : ℝ) : ℂ) * u.coeff k := by
-  simp [fracDerivL2]
+  simp only [fracDerivL2, ofMultiplier_coeff]
 lemma opNorm_fracDerivL2_le {s : ℝ} (hs : 0 ≤ s) : ‖fracDerivL2 (N := N) hs‖ ≤ 1 :=
   opNorm_ofMultiplier_le _ 1 zero_le_one _ _
 lemma norm_fracDerivL2_le {s : ℝ} (hs : 0 ≤ s) (u : QPSobolev N s) : ‖fracDerivL2 hs u‖ ≤ ‖u‖ := by
@@ -596,6 +603,7 @@ def evalComplex (α : Fin N → ℝ) (u : QPSobolev N s) (x : ℝ) : ℂ :=
 lemma evalComplex_def (α : Fin N → ℝ) (u : QPSobolev N s) (x : ℝ) :
     evalComplex α u x =
       ∑' k : Fin N → ℤ, u.coeff k * Complex.exp (Complex.I * (freqDot α k : ℂ) * (x : ℂ)) := by
+  show evalComplex α u x = _
   rfl
 
 /-- Real-valued pointwise evaluation of $u \in H^s_{qp}$ at $x \in \mathbb{R}$. -/
@@ -726,7 +734,7 @@ lemma dualPairing_smul_right (φ : QPSobolev N (-s)) (c : ℝ) (u : QPSobolev N 
 lemma dualPairing_castLE {s₁ s₂ : ℝ} (h : s₁ ≤ s₂) (φ : QPSobolev N (-s₁))
     (u : QPSobolev N s₂) :
     dualPairing (castLE (neg_le_neg h) φ) u = dualPairing φ (castLE h u) := by
-  simp [dualPairing]
+  simp [dualPairing, castLE_coeff]
 
 /-- Construct a trigonometric polynomial in `QPSobolev N s` from Hermitian-symmetric Fourier
 coefficients supported on a finite set `S : Finset (Fin N → ℤ)`. -/

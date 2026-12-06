@@ -56,17 +56,17 @@ Citing `main.tex` (`arXiv:2411.00906v1`):
   `IsShortArc.isQuasiGeodesic_arcLengthParam`, `IsRoughGeodesicArc`,
   `IsShortArc.isRoughGeodesicArc`, `exists_isQuasiGeodesic_not_continuousOn_real`,
   `IsBiLipschitzQuasiIsometry`.
-- §2.5, Definition 2.2 & Lemma 2.3 (`\label{allu_jose_02_0013}`, lines 232–243):
+- §2.5, Definition 2.3 & Lemma 2.4 (lines 232–243):
   `ShortTriangle`, `exists_shortTriangle`, `subdivLeftParam`, `subdivRightParam`, `subdivLeftPt`,
   `subdivRightPt`, `tripod_dist_le_of_dist_eq`, `tripod_dist_le_of_arcLength_eq`, `tripod_lemma`,
   `tripod_dist_subdivLeftPt_le`.
-- §2.5, Definition 2.4, Theorem 2.5, & rough-ray remark (lines 266–280): `IsRoad`,
+- §2.5, Definition 2.6, Theorem 2.7, & rough-ray remark (lines 266–280): `IsRoad`,
   `IsRoad.isGromovSeq`, `IsRoadToBoundary`, `exists_isRoadToBoundary`,
   `exists_rough_isometry_ray_of_isRoad`.
-- §2.5, Lemma 2.7 (`\label{lem1}`, lines 299–302): `dist_sub_dist_ge_of_shortArc_subdiv_sharp`,
+- §2.5, Lemma 2.9 (lines 299–302): `dist_sub_dist_ge_of_shortArc_subdiv_sharp`,
   `dist_sub_dist_ge_of_shortArc_subdiv_param`, `dist_sub_dist_ge_of_shortArc_subdiv`.
-- §3, Lemma 3.1 (`\label{non-completeness lemma}`, lines 305–356) & eq. (3.5) (`\label{12.3}`,
-  lines 467–495): `exists_rough_quasiGeodesic_of_isRoad_pos`, `roadQuasiGeodesicConst`,
+- §3, Lemma 3.1 (lines 305–356) & eq. (3.5) (lines 467–495):
+  `exists_rough_quasiGeodesic_of_isRoad_pos`, `roadQuasiGeodesicConst`,
   `exists_rough_quasiGeodesic_of_isRoad`, `IsRoadToBoundary.exists_rough_quasiGeodesic`,
   `curveELIntegral_affineSubcurve_of_hasUnitSpeedOn`, `abs_dist_subdivLeftPt_sub_gromovProduct_le`.
 
@@ -75,7 +75,7 @@ Citing `main.tex` (`arXiv:2411.00906v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology unitInterval
@@ -88,7 +88,7 @@ section ArcsAndLength
 
 /-- Parameterized arc on $[0, 1]$ from $x$ to $y$: injective on $[0, 1]$ when $x \ne y$ and constant
 equal to $x$ on $[0, 1]$ when $x = y$. -/
-def IsArc {X : Type*} [TopologicalSpace X] (α : ℝ → X) (x y : X) : Prop :=
+@[expose] def IsArc {X : Type*} [TopologicalSpace X] (α : ℝ → X) (x y : X) : Prop :=
   TauCeti.IsCurveJoining α x y ∧
     ((x ≠ y ∧ InjOn α (Icc 0 1)) ∨ (x = y ∧ ∀ t ∈ Icc (0 : ℝ) 1, α t = x))
 
@@ -190,7 +190,7 @@ theorem IsArc.nonempty_homeomorph_Icc_of_ne [T2Space X] (h : IsArc α x y) (hne 
 end TopologicalArc
 
 /-- Real-valued arclength $l(\gamma) := \mathrm{toReal}(\mathrm{eVariationOn}\,\gamma\,[0, 1])$. -/
-noncomputable def arcLength {X : Type*} [PseudoEMetricSpace X] (γ : ℝ → X) : ℝ :=
+@[expose] noncomputable def arcLength {X : Type*} [PseudoEMetricSpace X] (γ : ℝ → X) : ℝ :=
   (eVariationOn γ (Icc 0 1)).toReal
 /-- Definitional equation for `arcLength`. -/
 theorem arcLength_def {X : Type*} [PseudoEMetricSpace X] (γ : ℝ → X) :
@@ -328,7 +328,7 @@ section ShortArcsAndArclengthParam
 
 /-- For $h \ge 0$, an arc $\alpha$ from $x$ to $y$ is $h$-short if it is rectifiable and satisfies
 $l(\alpha) \le \mathrm{dist}(x, y) + h$. -/
-def IsShortArc {X : Type*} [MetricSpace X] (h : ℝ) (α : ℝ → X) (x y : X) : Prop :=
+@[expose] def IsShortArc {X : Type*} [MetricSpace X] (h : ℝ) (α : ℝ → X) (x y : X) : Prop :=
   0 ≤ h ∧ IsArc α x y ∧ Metric.IsRectifiableCurve α ∧ arcLength α ≤ dist x y + h
 /-- Definitional equation for `IsShortArc`. -/
 theorem isShortArc_def {X : Type*} [MetricSpace X] (h : ℝ) (α : ℝ → X) (x y : X) :
@@ -438,7 +438,7 @@ theorem exists_isShortArc_le_two_mul_dist {X : Type*} [MetricSpace X] [TauCeti.I
 
 /-- Canonical unit-speed arclength parameterization $\tilde{\gamma} : \mathbb{R} \to X$ on
 $[0, l(\gamma)]$ of $\gamma : \mathbb{R} \to X$. -/
-noncomputable def arcLengthParam {X : Type*} [MetricSpace X] (γ : ℝ → X) : ℝ → X :=
+@[expose] noncomputable def arcLengthParam {X : Type*} [MetricSpace X] (γ : ℝ → X) : ℝ → X :=
   naturalParameterization γ (Icc 0 1) 0
 /-- Definitional equation for `arcLengthParam`. -/
 theorem arcLengthParam_def {X : Type*} [MetricSpace X] (γ : ℝ → X) :
@@ -648,6 +648,7 @@ theorem IsShortArc.isQuasiGeodesic_arcLengthParam (H : IsShortArc h α x y) :
 
 /-- A map $\gamma : \mathbb{R} \to Y$ is a $k$-rough geodesic arc on $[a, b]$ if it is continuous
 and injective on $[a, b]$ and satisfies `Metric.IsQuasiGeodesic 1 k γ a b`. -/
+@[expose]
 def IsRoughGeodesicArc {Y : Type*} [PseudoMetricSpace Y] (k : ℝ) (γ : ℝ → Y) (a b : ℝ) : Prop :=
   ContinuousOn γ (Icc a b) ∧ InjOn γ (Icc a b) ∧ Metric.IsQuasiGeodesic 1 k γ a b
 /-- Definitional equation for `IsRoughGeodesicArc`. -/
@@ -684,7 +685,7 @@ end RoughGeodesicsAndQuasiIsometries
 /-- Bi-Lipschitz $A$-quasi-isometry ($A \ge 1$):
 $\mathrm{dist}(x, y) / A \le \mathrm{dist}(f(x), f(y)) \le A\,\mathrm{dist}(x, y)$ for all
 $x, y \in X$. -/
-def IsBiLipschitzQuasiIsometry {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
+@[expose] def IsBiLipschitzQuasiIsometry {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
     (A : ℝ) (f : X → Y) : Prop :=
   1 ≤ A ∧ ∀ x y : X, dist x y / A ≤ dist (f x) (f y) ∧ dist (f x) (f y) ≤ A * dist x y
 /-- Definitional equation for `IsBiLipschitzQuasiIsometry`. -/
@@ -787,25 +788,26 @@ theorem exists_shortTriangle {X : Type*} [MetricSpace X] [TauCeti.IsLengthSpace 
   exact ⟨⟨α, β, γ, hα, hβ, hγ⟩⟩
 
 /-- Left subdivision arclength parameter $(y \mid p)_x$ along a side from $x$ to $y$. -/
-noncomputable def subdivLeftParam {X : Type*} [PseudoMetricSpace X] (p x y : X) : ℝ :=
+@[expose] noncomputable def subdivLeftParam {X : Type*} [PseudoMetricSpace X] (p x y : X) : ℝ :=
   Metric.gromovProduct x y p
 /-- Definitional equation for `subdivLeftParam`. -/
 theorem subdivLeftParam_def {X : Type*} [PseudoMetricSpace X] (p x y : X) :
     subdivLeftParam p x y = Metric.gromovProduct x y p := rfl
 /-- Right subdivision parameter $l(\gamma) - (x \mid p)_y$ along $\gamma : x \curvearrowright y$. -/
+@[expose]
 noncomputable def subdivRightParam {X : Type*} [PseudoMetricSpace X] (γ : ℝ → X) (p x y : X) : ℝ :=
   arcLength γ - Metric.gromovProduct y x p
 /-- Definitional equation for `subdivRightParam`. -/
 theorem subdivRightParam_def {X : Type*} [PseudoMetricSpace X] (γ : ℝ → X) (p x y : X) :
     subdivRightParam γ p x y = arcLength γ - Metric.gromovProduct y x p := rfl
 /-- Left subdivision point $x_\gamma := \tilde{\gamma}((y \mid p)_x)$ on $\gamma$. -/
-noncomputable def subdivLeftPt {X : Type*} [MetricSpace X] (γ : ℝ → X) (p x y : X) : X :=
+@[expose] noncomputable def subdivLeftPt {X : Type*} [MetricSpace X] (γ : ℝ → X) (p x y : X) : X :=
   arcLengthParam γ (subdivLeftParam p x y)
 /-- Definitional equation for `subdivLeftPt`. -/
 theorem subdivLeftPt_def {X : Type*} [MetricSpace X] (γ : ℝ → X) (p x y : X) :
     subdivLeftPt γ p x y = arcLengthParam γ (subdivLeftParam p x y) := rfl
 /-- Right subdivision point $y_\gamma := \tilde{\gamma}(l(\gamma) - (x \mid p)_y)$ on $\gamma$. -/
-noncomputable def subdivRightPt {X : Type*} [MetricSpace X] (γ : ℝ → X) (p x y : X) : X :=
+@[expose] noncomputable def subdivRightPt {X : Type*} [MetricSpace X] (γ : ℝ → X) (p x y : X) : X :=
   arcLengthParam γ (subdivRightParam γ p x y)
 /-- Definitional equation for `subdivRightPt`. -/
 theorem subdivRightPt_def {X : Type*} [MetricSpace X] (γ : ℝ → X) (p x y : X) :
@@ -1055,6 +1057,7 @@ section Roads
 /-- A sequence of arcs $\alpha_i : y \curvearrowright u_i$ is a $(\mu, h)$-road starting at $y$ if
 $\mu \ge 0$, $h \ge 0$, each $\alpha_i$ is an $h$-short arc, $l(\alpha_i)$ is monotone and tends to
 $+\infty$, and $\mathrm{dist}(\tilde{\alpha}_j(s), \tilde{\alpha}_i(s)) \le \mu$ for $i \le j$. -/
+@[expose]
 def IsRoad {X : Type*} [MetricSpace X] (μ h : ℝ) (y : X) (α : ℕ → ℝ → X) (u : ℕ → X) : Prop :=
   0 ≤ μ ∧ 0 ≤ h ∧ (∀ i, IsShortArc h (α i) y (u i)) ∧
     Monotone (fun i ↦ arcLength (α i)) ∧ Tendsto (fun i ↦ arcLength (α i)) atTop atTop ∧
@@ -1121,7 +1124,7 @@ end RoadAPI
 
 /-- A $(\mu, h)$-road from $y$ whose endpoint sequence $u$ represents $\eta \in
 \partial_\infty(X, o)$. -/
-def IsRoadToBoundary {X : Type*} [MetricSpace X] [Metric.IsGromovHyperbolic X]
+@[expose] def IsRoadToBoundary {X : Type*} [MetricSpace X] [Metric.IsGromovHyperbolic X]
     (μ h : ℝ) (o y : X) (η : Metric.GromovBoundary o) (α : ℕ → ℝ → X) (u : ℕ → X) : Prop :=
   IsRoad μ h y α u ∧ ∃ hu : Metric.IsGromovSeq o u, Metric.GromovBoundary.mk u hu = η
 /-- Definitional equation for `IsRoadToBoundary`. -/
@@ -1421,7 +1424,7 @@ theorem exists_rough_quasiGeodesic_of_isRoad_pos {X : Type*} [MetricSpace X]
 
 /-- Rough quasi-geodesic additive constant $K(\mu, h)$ depending only on $\mu$ and $h$ ($3\mu + 3h$
 when $h > 0$ and $3\mu + 3$ when $h \le 0$). -/
-noncomputable def roadQuasiGeodesicConst (μ h : ℝ) : ℝ :=
+@[expose] noncomputable def roadQuasiGeodesicConst (μ h : ℝ) : ℝ :=
   if 0 < h then 3 * μ + 3 * h else 3 * μ + 3
 /-- Definitional equation for `roadQuasiGeodesicConst`. -/
 theorem roadQuasiGeodesicConst_def (μ h : ℝ) :

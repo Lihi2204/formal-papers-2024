@@ -17,8 +17,6 @@ figures of Section 5 are experimental observations outside deductive proof scope
 
 ## Module Map
 
-- [`Papers/arxiv_2408_03483.lean`](Papers/arxiv_2408_03483/): Top-level import module re-exporting
-  the complete formalization.
 - [`ShallowWater.lean`](Papers/arxiv_2408_03483/ShallowWater.lean): Section 2.1 — conservative 2D balance laws, linear and
   nonlinear Shallow Water Equations, exact Fréchet flux Jacobians, characteristic polynomials and
   maximum wave speeds, linear SWE energy conservation, and nonlinear lake-at-rest equilibrium.
@@ -47,7 +45,6 @@ figures of Section 5 are experimental observations outside deductive proof scope
   test-case tuning records, exact classical solution proofs, periodicity/boundary conditions,
   grid-independent TT rank bounds, and Algorithm 1 geometric convergence for the Coastal Kelvin Wave,
   Inertia-Gravity Wave, Barotropic Tide, and Nonlinear Manufactured Solution benchmarks.
-- `## Formalization Notes`: Notes on minor numerical approximations in the source manuscript.
 
 ## Formalization Notes
 
@@ -78,6 +75,17 @@ figures of Section 5 are experimental observations outside deductive proof scope
      (`upwind3ExactC`, `upwind5ExactC`, `upwind5ExactGammaLeft`, `upwind5ExactGammaRight`) with
      exact polynomial reproduction (`upwind3Step2_poly_exact`, `upwind5Step2_poly_exact`), are
      formalized in [`Reconstruction.lean`](Papers/arxiv_2408_03483/Reconstruction.lean).
+
+2. **Two-Mode Coastal Kelvin Wave Wavenumber Typo (`arXiv:2408.03483v1`, Section 5.1,
+   `text.tex`, lines 624–629)**
+
+   - **Manuscript display**: In the displayed formulas for $\eta$ and $v$ in Section 5.1, the
+     second sine term prints $k_y^{(1)}(y + ct)$ in place of $k_y^{(2)}(y + ct)$ even though
+     line 629 defines $k_y^{(1)} = k_y^{(2)} / 2 = 2\pi / L$.
+   - **Formalization**: Both the intended two-mode wave (`coastalKelvinTwoModeWave`,
+     `coastalKelvinTwoModeField`) and the literal printed waveform (`coastalKelvinPrintedWave`,
+     `coastalKelvinPrintedField`) are formalized and proved to be exact classical solutions of the
+     linear SWEs in [`Benchmarks.lean`](Papers/arxiv_2408_03483/Benchmarks.lean).
 
 ## Source & Attribution
 

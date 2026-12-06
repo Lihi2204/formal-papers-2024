@@ -42,15 +42,15 @@ Applications to Wireless Networks* (`arXiv:2404.02262v1`).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2404.02262v1`):
-  - Section 2, `\label{f_cond}` and tail-integral convergence:
+  - Section 2, Eq. (2.2) and tail-integral convergence:
     `HasUniformCesaroConvergence`, `IsProbDensityOn`,
     `tendsto_integral_abs_inhomCesaroMean_sub_of_isProbDensityOn`,
     `tendsto_setIntegral_inhomCesaroMean_of_isProbDensityOn`,
     `tendsto_inhomCesaroMean_setIntegral_shift_succ_of_isProbDensityOn`.
-  - Section 3, `\label{conv_cond_ax22}` and `\label{conv_cond_ax}`:
+  - Section 3, Eq. (3.6) and Eq. (3.8):
     `HasUniformCesaroAbsConvergence`,
     `HasUniformCesaroAbsConvergence.hasUniformCesaroConvergence`.
-  - Section 3, `\label{conv_ab}`:
+  - Section 3, Eq. (3.27):
     `inhomCesaroMean`, `tendsto_inhomCesaroMean_mul_of_tendsto`.
 -/
 
@@ -67,6 +67,7 @@ section CesaroMeans
 
 /-- The finite Cesàro mean `(n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, a i` of a real sequence `a : ℕ → ℝ`
 over its first `n` terms (taking value `0` at `n = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def inhomCesaroMean (a : ℕ → ℝ) (n : ℕ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, a i
 
@@ -224,6 +225,7 @@ section UniformCesaroAndDensities
 
 /-- **Uniform Cesàro convergence**: the Cesàro averages `n⁻¹ ∑_{i < n} f i x` converge
 uniformly in `x : α` to `fLim x` as `n → ∞`. -/
+@[nolint defsWithUnderscore]
 def HasUniformCesaroConvergence {α : Type*} (f : ℕ → α → ℝ) (fLim : α → ℝ) : Prop :=
   TendstoUniformly (fun n x ↦ inhomCesaroMean (fun i ↦ f i x) n) fLim atTop
 
@@ -234,7 +236,6 @@ theorem hasUniformCesaroConvergence_def {α : Type*} (f : ℕ → α → ℝ) (f
   rfl
 
 /-- Characterization of `HasUniformCesaroConvergence` in terms of uniform `ε`-bounds. -/
-@[simp, grind =]
 theorem hasUniformCesaroConvergence_iff {α : Type*} {f : ℕ → α → ℝ} {fLim : α → ℝ} :
     HasUniformCesaroConvergence f fLim ↔
       ∀ ε > 0, ∀ᶠ n in atTop, ∀ x, |inhomCesaroMean (fun i ↦ f i x) n - fLim x| < ε := by
@@ -327,6 +328,7 @@ theorem HasUniformCesaroConvergence.shift_succ {α : Type*} {f : ℕ → α → 
 
 /-- **Strong uniform absolute Cesàro convergence**: the Cesàro averages
 `n⁻¹ ∑_{i < n} |h i x - hLim x|` converge uniformly in `x : α` to `0` as `n → ∞`. -/
+@[nolint defsWithUnderscore]
 def HasUniformCesaroAbsConvergence {α : Type*} (h : ℕ → α → ℝ) (hLim : α → ℝ) : Prop :=
   TendstoUniformly (fun n x ↦ inhomCesaroMean (fun i ↦ |h i x - hLim x|) n) 0 atTop
 
@@ -337,7 +339,6 @@ theorem hasUniformCesaroAbsConvergence_def {α : Type*} (h : ℕ → α → ℝ)
   rfl
 
 /-- Characterization of `HasUniformCesaroAbsConvergence` in terms of uniform `ε`-bounds. -/
-@[simp, grind =]
 theorem hasUniformCesaroAbsConvergence_iff {α : Type*} {h : ℕ → α → ℝ} {hLim : α → ℝ} :
     HasUniformCesaroAbsConvergence h hLim ↔
       ∀ ε > 0, ∀ᶠ n in atTop, ∀ x, inhomCesaroMean (fun i ↦ |h i x - hLim x|) n < ε := by
@@ -364,6 +365,7 @@ theorem HasUniformCesaroAbsConvergence.hasUniformCesaroConvergence {α : Type*}
 
 /-- A real-valued function `f : α → ℝ` is a probability density with respect to a measure `μ` if
 it is measurable, everywhere nonnegative, `μ`-integrable, and integrates to `1`. -/
+@[nolint defsWithUnderscore]
 def IsProbDensityOn {α : Type*} [MeasurableSpace α] (μ : Measure α) (f : α → ℝ) : Prop :=
   Measurable f ∧ (∀ x, 0 ≤ f x) ∧ Integrable f μ ∧ ∫ x, f x ∂μ = 1
 
@@ -374,7 +376,6 @@ theorem isProbDensityOn_def {α : Type*} [MeasurableSpace α] (μ : Measure α) 
   rfl
 
 /-- Logical equivalence unfolding `IsProbDensityOn`. -/
-@[simp, grind =]
 theorem isProbDensityOn_iff {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → ℝ} :
     IsProbDensityOn μ f ↔ Measurable f ∧ (∀ x, 0 ≤ f x) ∧ Integrable f μ ∧ ∫ x, f x ∂μ = 1 :=
   Iff.rfl

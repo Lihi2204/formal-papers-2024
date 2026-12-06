@@ -54,27 +54,27 @@ $\mathsf{ST}$, and $\mathsf{TS}$) over `KleeneThreeChain`.
 
 All anchors refer to `STTS.tex`:
 
-- Section 2 (`\label{sec:definitions}`), Definition (`\label{language2}`): `SKFormula`,
+- Section 2, Definition 2.1: `SKFormula`,
   `Inference`, `SKFormula.eval`, `strictSet`, `tolerantSet`, `lpSatisfies`, `lpValid`,
   `k3Satisfies`, `k3Valid`, `stSatisfies`, `stValid`, `tsSatisfies`, `tsValid`, `validSet`,
   `lpValidSet`, `k3ValidSet`, `stValidSet`, `tsValidSet`.
-- Section 3 (`\label{sec:relations}`), Definitions (`\label{DefRelP}`, `\label{DefRelS}`):
+- Section 3, Definitions 3.2–3.3:
   `relComp`, `relProd`, `relSum`, `singletonInferences`.
-- Section 4 (`\label{sec:st}`): `SKAtom`, `SKFormula.atoms`, `Finset.skAtoms`,
+- Section 4: `SKAtom`, `SKFormula.atoms`, `Finset.skAtoms`,
   `SKFormula.finAnd`, `SKFormula.finOr`.
-- Section 6 (`\label{sec:converse}`): `IsTheorem`, `IsAntitheorem`,
+- Section 6: `IsTheorem`, `IsAntitheorem`,
   `IsTrivialTheoremOrAntitheorem`, `theoremSet`, `antitheoremSet`, `k3TheoremSet`,
   `lpTheoremSet`, `stTheoremSet`, `k3AntitheoremSet`, `lpAntitheoremSet`, `stAntitheoremSet`,
   `SKMinusFormula`, `k3MinusValidSet`, `lpMinusValidSet`, `stMinusValidSet`.
-- Section 7 (`\label{sec:duality}`), Definitions (`\label{NegDua}`, `\label{def:ant}`):
+- Section 7, Definitions 7.1 and 7.7:
   `negFinset`, `negInferenceSet`, `SKFormula.dual`, `dualFinset`, `dualInferenceSet`, `relInv`,
   `dualValuation`, `antisatisfies`, `antivalid`, `antivalidSet`, and concrete `K3`/`LP`/`ST`/`TS`
   antivalidity definitions.
-- Section 8 (`\label{sec:discussion}`): `SKFormula.bind`, `SKFormula.evalAlg`,
+- Section 8: `SKFormula.bind`, `SKFormula.evalAlg`,
   `SKFormula.evalAlg_bind`, `SKFormula.eval_bind`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2401_03436
 
@@ -82,13 +82,13 @@ section TruthValues
 
 /-- The strict set of designated truth values $S = \{1\}$ on `KleeneThreeChain`. -/
 def strictSet : Set KleeneThreeChain := {.top}
-lemma strictSet_def : strictSet = {.top} := rfl
+lemma strictSet_def : strictSet = {.top} := by rfl
 @[simp, grind =] lemma mem_strictSet_iff (x : KleeneThreeChain) :
     x ∈ strictSet ↔ x = .top := Iff.rfl
 
 /-- The tolerant set of designated truth values $T = \{1/2, 1\}$ on `KleeneThreeChain`. -/
 def tolerantSet : Set KleeneThreeChain := {x | x.IsDesignated}
-lemma tolerantSet_def : tolerantSet = {x | x.IsDesignated} := rfl
+lemma tolerantSet_def : tolerantSet = {x | x.IsDesignated} := by rfl
 lemma mem_tolerantSet_iff_isDesignated (x : KleeneThreeChain) :
     x ∈ tolerantSet ↔ x.IsDesignated := Iff.rfl
 @[simp, grind =] lemma mem_tolerantSet_iff (x : KleeneThreeChain) :
@@ -129,9 +129,9 @@ lemma kleeneThreeChain_inf_ne_bot_iff {x y : KleeneThreeChain} :
 def dualValuation {α : Type*} (v : α → KleeneThreeChain) (p : α) : KleeneThreeChain :=
   KleeneThreeChain.inv (v p)
 lemma dualValuation_def {α : Type*} (v : α → KleeneThreeChain) :
-    dualValuation v = fun p ↦ KleeneThreeChain.inv (v p) := rfl
+    dualValuation v = fun p ↦ KleeneThreeChain.inv (v p) := by rfl
 @[simp, grind =] lemma dualValuation_apply {α : Type*} (v : α → KleeneThreeChain) (p : α) :
-    dualValuation v p = KleeneThreeChain.inv (v p) := rfl
+    dualValuation v p = KleeneThreeChain.inv (v p) := by rfl
 @[simp, grind =] lemma dualValuation_dualValuation {α : Type*} (v : α → KleeneThreeChain) :
     dualValuation (dualValuation v) = v := by funext p; simp
 lemma dualValuation_involutive {α : Type*} : Function.Involutive (@dualValuation α) :=
@@ -182,20 +182,20 @@ variable {α : Type*}
 /-- Canonical embedding of an atom `SKAtom α` into `SKFormula α`. -/
 def toFormula : SKAtom α → SKFormula α
   | .var p => .var p | .top => .top | .bot => .bot | .lambda => .lambda
-@[simp, grind =] lemma toFormula_var (p : α) : (var p).toFormula = .var p := rfl
-@[simp, grind =] lemma toFormula_top : (top : SKAtom α).toFormula = .top := rfl
-@[simp, grind =] lemma toFormula_bot : (bot : SKAtom α).toFormula = .bot := rfl
-@[simp, grind =] lemma toFormula_lambda : (lambda : SKAtom α).toFormula = .lambda := rfl
+@[simp, grind =] lemma toFormula_var (p : α) : (var p).toFormula = .var p := by rfl
+@[simp, grind =] lemma toFormula_top : (top : SKAtom α).toFormula = .top := by rfl
+@[simp, grind =] lemma toFormula_bot : (bot : SKAtom α).toFormula = .bot := by rfl
+@[simp, grind =] lemma toFormula_lambda : (lambda : SKAtom α).toFormula = .lambda := by rfl
 lemma toFormula_injective : Function.Injective (@toFormula α) := by
   intro a b h; cases a <;> cases b <;> simp_all
 
 /-- Strong Kleene truth evaluation of an atom `SKAtom α` under valuation `v`. -/
 def eval (v : α → KleeneThreeChain) : SKAtom α → KleeneThreeChain
   | .var p => v p | .top => .top | .bot => .bot | .lambda => .mid
-@[simp, grind =] lemma eval_var (v : α → KleeneThreeChain) (p : α) : eval v (.var p) = v p := rfl
-@[simp, grind =] lemma eval_top (v : α → KleeneThreeChain) : eval v .top = .top := rfl
-@[simp, grind =] lemma eval_bot (v : α → KleeneThreeChain) : eval v .bot = .bot := rfl
-@[simp, grind =] lemma eval_lambda (v : α → KleeneThreeChain) : eval v .lambda = .mid := rfl
+@[simp, grind =] lemma eval_var (v : α → KleeneThreeChain) (p : α) : eval v (.var p) = v p := by rfl
+@[simp, grind =] lemma eval_top (v : α → KleeneThreeChain) : eval v .top = .top := by rfl
+@[simp, grind =] lemma eval_bot (v : α → KleeneThreeChain) : eval v .bot = .bot := by rfl
+@[simp, grind =] lemma eval_lambda (v : α → KleeneThreeChain) : eval v .lambda = .mid := by rfl
 end SKAtom
 
 namespace SKMinusFormula
@@ -206,15 +206,15 @@ def toSKFormula : SKMinusFormula α → SKFormula α
   | .var p => .var p | .top => .top | .bot => .bot
   | .neg φ => .neg (toSKFormula φ) | .or φ ψ => .or (toSKFormula φ) (toSKFormula ψ)
   | .and φ ψ => .and (toSKFormula φ) (toSKFormula ψ)
-@[simp, grind =] lemma toSKFormula_var (p : α) : (var p).toSKFormula = .var p := rfl
-@[simp, grind =] lemma toSKFormula_top : (top : SKMinusFormula α).toSKFormula = .top := rfl
-@[simp, grind =] lemma toSKFormula_bot : (bot : SKMinusFormula α).toSKFormula = .bot := rfl
+@[simp, grind =] lemma toSKFormula_var (p : α) : (var p).toSKFormula = .var p := by rfl
+@[simp, grind =] lemma toSKFormula_top : (top : SKMinusFormula α).toSKFormula = .top := by rfl
+@[simp, grind =] lemma toSKFormula_bot : (bot : SKMinusFormula α).toSKFormula = .bot := by rfl
 @[simp, grind =] lemma toSKFormula_neg (φ : SKMinusFormula α) :
-    (neg φ).toSKFormula = .neg φ.toSKFormula := rfl
+    (neg φ).toSKFormula = .neg φ.toSKFormula := by rfl
 @[simp, grind =] lemma toSKFormula_or (φ ψ : SKMinusFormula α) :
-    (or φ ψ).toSKFormula = .or φ.toSKFormula ψ.toSKFormula := rfl
+    (or φ ψ).toSKFormula = .or φ.toSKFormula ψ.toSKFormula := by rfl
 @[simp, grind =] lemma toSKFormula_and (φ ψ : SKMinusFormula α) :
-    (and φ ψ).toSKFormula = .and φ.toSKFormula ψ.toSKFormula := rfl
+    (and φ ψ).toSKFormula = .and φ.toSKFormula ψ.toSKFormula := by rfl
 
 /-- The inclusion `SKMinusFormula.toSKFormula` is injective. -/
 theorem toSKFormula_injective : Function.Injective (@toSKFormula α) := by
@@ -234,7 +234,7 @@ namespace SKFormula
 variable {α : Type*}
 
 /-- Predicate asserting that an `SKFormula α` contains no occurrence of `SKFormula.lambda`. -/
-def IsLambdaFree : SKFormula α → Prop
+@[expose] def IsLambdaFree : SKFormula α → Prop
   | .var _ => True | .top => True | .bot => True | .lambda => False
   | .neg φ => IsLambdaFree φ
   | .or φ ψ => IsLambdaFree φ ∧ IsLambdaFree ψ
@@ -298,16 +298,16 @@ def eval (v : α → KleeneThreeChain) : SKFormula α → KleeneThreeChain
   | .neg φ => KleeneThreeChain.inv (eval v φ)
   | .or φ ψ => eval v φ ⊔ eval v ψ | .and φ ψ => eval v φ ⊓ eval v ψ
 
-@[simp, grind =] lemma eval_var (v : α → KleeneThreeChain) (p : α) : eval v (.var p) = v p := rfl
-@[simp, grind =] lemma eval_top (v : α → KleeneThreeChain) : eval v .top = .top := rfl
-@[simp, grind =] lemma eval_bot (v : α → KleeneThreeChain) : eval v .bot = .bot := rfl
-@[simp, grind =] lemma eval_lambda (v : α → KleeneThreeChain) : eval v .lambda = .mid := rfl
+@[simp, grind =] lemma eval_var (v : α → KleeneThreeChain) (p : α) : eval v (.var p) = v p := by rfl
+@[simp, grind =] lemma eval_top (v : α → KleeneThreeChain) : eval v .top = .top := by rfl
+@[simp, grind =] lemma eval_bot (v : α → KleeneThreeChain) : eval v .bot = .bot := by rfl
+@[simp, grind =] lemma eval_lambda (v : α → KleeneThreeChain) : eval v .lambda = .mid := by rfl
 @[simp, grind =] lemma eval_neg (v : α → KleeneThreeChain) (φ : SKFormula α) :
-    eval v (.neg φ) = KleeneThreeChain.inv (eval v φ) := rfl
+    eval v (.neg φ) = KleeneThreeChain.inv (eval v φ) := by rfl
 @[simp, grind =] lemma eval_or (v : α → KleeneThreeChain) (φ ψ : SKFormula α) :
-    eval v (.or φ ψ) = eval v φ ⊔ eval v ψ := rfl
+    eval v (.or φ ψ) = eval v φ ⊔ eval v ψ := by rfl
 @[simp, grind =] lemma eval_and (v : α → KleeneThreeChain) (φ ψ : SKFormula α) :
-    eval v (.and φ ψ) = eval v φ ⊓ eval v ψ := rfl
+    eval v (.and φ ψ) = eval v φ ⊓ eval v ψ := by rfl
 
 /-- Algebraic evaluation of a formula in an arbitrary `BoundedInvolutionLattice L`. -/
 def evalAlg {L : Type*} [BoundedInvolutionLattice L] (lamVal : L)
@@ -318,22 +318,22 @@ def evalAlg {L : Type*} [BoundedInvolutionLattice L] (lamVal : L)
   | .and φ ψ => evalAlg lamVal v φ ⊓ evalAlg lamVal v ψ
 
 @[simp, grind =] lemma evalAlg_var {L : Type*} [BoundedInvolutionLattice L] (lamVal : L)
-    (v : α → L) (p : α) : evalAlg lamVal v (.var p) = v p := rfl
+    (v : α → L) (p : α) : evalAlg lamVal v (.var p) = v p := by rfl
 @[simp, grind =] lemma evalAlg_top {L : Type*} [BoundedInvolutionLattice L] (lamVal : L)
-    (v : α → L) : evalAlg lamVal v .top = ⊤ := rfl
+    (v : α → L) : evalAlg lamVal v .top = ⊤ := by rfl
 @[simp, grind =] lemma evalAlg_bot {L : Type*} [BoundedInvolutionLattice L] (lamVal : L)
-    (v : α → L) : evalAlg lamVal v .bot = ⊥ := rfl
+    (v : α → L) : evalAlg lamVal v .bot = ⊥ := by rfl
 @[simp, grind =] lemma evalAlg_lambda {L : Type*} [BoundedInvolutionLattice L] (lamVal : L)
-    (v : α → L) : evalAlg lamVal v .lambda = lamVal := rfl
+    (v : α → L) : evalAlg lamVal v .lambda = lamVal := by rfl
 @[simp, grind =] lemma evalAlg_neg {L : Type*} [BoundedInvolutionLattice L] (lamVal : L)
     (v : α → L) (φ : SKFormula α) :
-    evalAlg lamVal v (.neg φ) = InvolutionLattice.inv (evalAlg lamVal v φ) := rfl
+    evalAlg lamVal v (.neg φ) = InvolutionLattice.inv (evalAlg lamVal v φ) := by rfl
 @[simp, grind =] lemma evalAlg_or {L : Type*} [BoundedInvolutionLattice L] (lamVal : L)
     (v : α → L) (φ ψ : SKFormula α) :
-    evalAlg lamVal v (.or φ ψ) = evalAlg lamVal v φ ⊔ evalAlg lamVal v ψ := rfl
+    evalAlg lamVal v (.or φ ψ) = evalAlg lamVal v φ ⊔ evalAlg lamVal v ψ := by rfl
 @[simp, grind =] lemma evalAlg_and {L : Type*} [BoundedInvolutionLattice L] (lamVal : L)
     (v : α → L) (φ ψ : SKFormula α) :
-    evalAlg lamVal v (.and φ ψ) = evalAlg lamVal v φ ⊓ evalAlg lamVal v ψ := rfl
+    evalAlg lamVal v (.and φ ψ) = evalAlg lamVal v φ ⊓ evalAlg lamVal v ψ := by rfl
 
 /-- Algebraic evaluation in `KleeneThreeChain` with `lamVal = .mid` equals `SKFormula.eval`. -/
 @[simp, grind =] theorem evalAlg_kleeneThreeChain (v : α → KleeneThreeChain)
@@ -357,15 +357,15 @@ def eval (v : α → KleeneThreeChain) : SKMinusFormula α → KleeneThreeChain
   | .neg φ => KleeneThreeChain.inv (eval v φ)
   | .or φ ψ => eval v φ ⊔ eval v ψ | .and φ ψ => eval v φ ⊓ eval v ψ
 
-@[simp, grind =] lemma eval_var (v : α → KleeneThreeChain) (p : α) : eval v (.var p) = v p := rfl
-@[simp, grind =] lemma eval_top (v : α → KleeneThreeChain) : eval v .top = .top := rfl
-@[simp, grind =] lemma eval_bot (v : α → KleeneThreeChain) : eval v .bot = .bot := rfl
+@[simp, grind =] lemma eval_var (v : α → KleeneThreeChain) (p : α) : eval v (.var p) = v p := by rfl
+@[simp, grind =] lemma eval_top (v : α → KleeneThreeChain) : eval v .top = .top := by rfl
+@[simp, grind =] lemma eval_bot (v : α → KleeneThreeChain) : eval v .bot = .bot := by rfl
 @[simp, grind =] lemma eval_neg (v : α → KleeneThreeChain) (φ : SKMinusFormula α) :
-    eval v (.neg φ) = KleeneThreeChain.inv (eval v φ) := rfl
+    eval v (.neg φ) = KleeneThreeChain.inv (eval v φ) := by rfl
 @[simp, grind =] lemma eval_or (v : α → KleeneThreeChain) (φ ψ : SKMinusFormula α) :
-    eval v (.or φ ψ) = eval v φ ⊔ eval v ψ := rfl
+    eval v (.or φ ψ) = eval v φ ⊔ eval v ψ := by rfl
 @[simp, grind =] lemma eval_and (v : α → KleeneThreeChain) (φ ψ : SKMinusFormula α) :
-    eval v (.and φ ψ) = eval v φ ⊓ eval v ψ := rfl
+    eval v (.and φ ψ) = eval v φ ⊓ eval v ψ := by rfl
 
 /-- Evaluating `φ.toSKFormula` agrees with `SKMinusFormula.eval v φ`. -/
 @[simp, grind =] theorem eval_toSKFormula (v : α → KleeneThreeChain)
@@ -384,15 +384,15 @@ def atoms : SKFormula α → Finset (SKAtom α)
   | .var p => {.var p} | .top => {.top} | .bot => {.bot} | .lambda => {.lambda}
   | .neg φ => atoms φ | .or φ ψ => atoms φ ∪ atoms ψ | .and φ ψ => atoms φ ∪ atoms ψ
 
-@[simp, grind =] lemma atoms_var (p : α) : atoms (.var p) = {.var p} := rfl
-@[simp, grind =] lemma atoms_top : atoms (.top : SKFormula α) = {.top} := rfl
-@[simp, grind =] lemma atoms_bot : atoms (.bot : SKFormula α) = {.bot} := rfl
-@[simp, grind =] lemma atoms_lambda : atoms (.lambda : SKFormula α) = {.lambda} := rfl
-@[simp, grind =] lemma atoms_neg (φ : SKFormula α) : atoms (.neg φ) = atoms φ := rfl
+@[simp, grind =] lemma atoms_var (p : α) : atoms (.var p) = {.var p} := by rfl
+@[simp, grind =] lemma atoms_top : atoms (.top : SKFormula α) = {.top} := by rfl
+@[simp, grind =] lemma atoms_bot : atoms (.bot : SKFormula α) = {.bot} := by rfl
+@[simp, grind =] lemma atoms_lambda : atoms (.lambda : SKFormula α) = {.lambda} := by rfl
+@[simp, grind =] lemma atoms_neg (φ : SKFormula α) : atoms (.neg φ) = atoms φ := by rfl
 @[simp, grind =] lemma atoms_or (φ ψ : SKFormula α) :
-    atoms (.or φ ψ) = atoms φ ∪ atoms ψ := rfl
+    atoms (.or φ ψ) = atoms φ ∪ atoms ψ := by rfl
 @[simp, grind =] lemma atoms_and (φ ψ : SKFormula α) :
-    atoms (.and φ ψ) = atoms φ ∪ atoms ψ := rfl
+    atoms (.and φ ψ) = atoms φ ∪ atoms ψ := by rfl
 
 lemma atoms_nonempty (φ : SKFormula α) : φ.atoms.Nonempty := by
   induction φ with
@@ -407,13 +407,13 @@ def vars : SKFormula α → Finset α
   | .var p => {p} | .top => ∅ | .bot => ∅ | .lambda => ∅
   | .neg φ => vars φ | .or φ ψ => vars φ ∪ vars ψ | .and φ ψ => vars φ ∪ vars ψ
 
-@[simp, grind =] lemma vars_var (p : α) : vars (.var p) = {p} := rfl
-@[simp, grind =] lemma vars_top : vars (.top : SKFormula α) = ∅ := rfl
-@[simp, grind =] lemma vars_bot : vars (.bot : SKFormula α) = ∅ := rfl
-@[simp, grind =] lemma vars_lambda : vars (.lambda : SKFormula α) = ∅ := rfl
-@[simp, grind =] lemma vars_neg (φ : SKFormula α) : vars (.neg φ) = vars φ := rfl
-@[simp, grind =] lemma vars_or (φ ψ : SKFormula α) : vars (.or φ ψ) = vars φ ∪ vars ψ := rfl
-@[simp, grind =] lemma vars_and (φ ψ : SKFormula α) : vars (.and φ ψ) = vars φ ∪ vars ψ := rfl
+@[simp, grind =] lemma vars_var (p : α) : vars (.var p) = {p} := by rfl
+@[simp, grind =] lemma vars_top : vars (.top : SKFormula α) = ∅ := by rfl
+@[simp, grind =] lemma vars_bot : vars (.bot : SKFormula α) = ∅ := by rfl
+@[simp, grind =] lemma vars_lambda : vars (.lambda : SKFormula α) = ∅ := by rfl
+@[simp, grind =] lemma vars_neg (φ : SKFormula α) : vars (.neg φ) = vars φ := by rfl
+@[simp, grind =] lemma vars_or (φ ψ : SKFormula α) : vars (.or φ ψ) = vars φ ∪ vars ψ := by rfl
+@[simp, grind =] lemma vars_and (φ ψ : SKFormula α) : vars (.and φ ψ) = vars φ ∪ vars ψ := by rfl
 
 lemma mem_vars_iff_var_mem_atoms (φ : SKFormula α) (p : α) :
     p ∈ φ.vars ↔ .var p ∈ φ.atoms := by induction φ <;> simp [*]
@@ -449,14 +449,14 @@ def vars : SKMinusFormula α → Finset α
   | .var p => {p} | .top => ∅ | .bot => ∅
   | .neg φ => vars φ | .or φ ψ => vars φ ∪ vars ψ | .and φ ψ => vars φ ∪ vars ψ
 
-@[simp, grind =] lemma vars_var (p : α) : vars (.var p) = {p} := rfl
-@[simp, grind =] lemma vars_top : vars (.top : SKMinusFormula α) = ∅ := rfl
-@[simp, grind =] lemma vars_bot : vars (.bot : SKMinusFormula α) = ∅ := rfl
-@[simp, grind =] lemma vars_neg (φ : SKMinusFormula α) : vars (.neg φ) = vars φ := rfl
+@[simp, grind =] lemma vars_var (p : α) : vars (.var p) = {p} := by rfl
+@[simp, grind =] lemma vars_top : vars (.top : SKMinusFormula α) = ∅ := by rfl
+@[simp, grind =] lemma vars_bot : vars (.bot : SKMinusFormula α) = ∅ := by rfl
+@[simp, grind =] lemma vars_neg (φ : SKMinusFormula α) : vars (.neg φ) = vars φ := by rfl
 @[simp, grind =] lemma vars_or (φ ψ : SKMinusFormula α) :
-    vars (.or φ ψ) = vars φ ∪ vars ψ := rfl
+    vars (.or φ ψ) = vars φ ∪ vars ψ := by rfl
 @[simp, grind =] lemma vars_and (φ ψ : SKMinusFormula α) :
-    vars (.and φ ψ) = vars φ ∪ vars ψ := rfl
+    vars (.and φ ψ) = vars φ ∪ vars ψ := by rfl
 @[simp, grind =] lemma vars_toSKFormula (φ : SKMinusFormula α) :
     φ.toSKFormula.vars = φ.vars := by induction φ <;> simp [*]
 
@@ -474,7 +474,7 @@ variable {α : Type*} [DecidableEq α]
 def Finset.skAtoms (Γ : Finset (SKFormula α)) : Finset (SKAtom α) :=
   Γ.biUnion SKFormula.atoms
 lemma Finset.skAtoms_def (Γ : Finset (SKFormula α)) :
-    Finset.skAtoms Γ = Γ.biUnion SKFormula.atoms := rfl
+    Finset.skAtoms Γ = Γ.biUnion SKFormula.atoms := by rfl
 @[simp, grind =] lemma Finset.mem_skAtoms_iff (Γ : Finset (SKFormula α)) (a : SKAtom α) :
     a ∈ Finset.skAtoms Γ ↔ ∃ φ ∈ Γ, a ∈ φ.atoms := Finset.mem_biUnion
 @[simp] lemma Finset.skAtoms_empty :
@@ -497,7 +497,7 @@ lemma Finset.skAtoms_nonempty_of_nonempty {Γ : Finset (SKFormula α)} (h : Γ.N
 /-- The finite set of all propositional variables occurring in a finite set of formulas `Γ`. -/
 def Finset.skVars (Γ : Finset (SKFormula α)) : Finset α := Γ.biUnion SKFormula.vars
 lemma Finset.skVars_def (Γ : Finset (SKFormula α)) :
-    Finset.skVars Γ = Γ.biUnion SKFormula.vars := rfl
+    Finset.skVars Γ = Γ.biUnion SKFormula.vars := by rfl
 @[simp, grind =] lemma Finset.mem_skVars_iff (Γ : Finset (SKFormula α)) (p : α) :
     p ∈ Finset.skVars Γ ↔ ∃ φ ∈ Γ, p ∈ φ.vars := Finset.mem_biUnion
 @[simp] lemma Finset.skVars_empty :
@@ -518,7 +518,7 @@ lemma Finset.vars_subset_skVars {φ : SKFormula α} {Γ : Finset (SKFormula α)}
 def Finset.skMinusVars (Γ : Finset (SKMinusFormula α)) : Finset α :=
   Γ.biUnion SKMinusFormula.vars
 lemma Finset.skMinusVars_def (Γ : Finset (SKMinusFormula α)) :
-    Finset.skMinusVars Γ = Γ.biUnion SKMinusFormula.vars := rfl
+    Finset.skMinusVars Γ = Γ.biUnion SKMinusFormula.vars := by rfl
 @[simp, grind =] lemma Finset.mem_skMinusVars_iff (Γ : Finset (SKMinusFormula α))
     (p : α) : p ∈ Finset.skMinusVars Γ ↔ ∃ φ ∈ Γ, p ∈ φ.vars := Finset.mem_biUnion
 @[simp] lemma Finset.skMinusVars_empty :
@@ -603,10 +603,10 @@ variable {α : Type*}
 nonempty lists. -/
 def finAndList (l : List (SKFormula α)) : SKFormula α := foldList .top .and l
 
-@[simp, grind =] lemma finAndList_nil : finAndList ([] : List (SKFormula α)) = .top := rfl
-@[simp, grind =] lemma finAndList_singleton (φ : SKFormula α) : finAndList [φ] = φ := rfl
+@[simp, grind =] lemma finAndList_nil : finAndList ([] : List (SKFormula α)) = .top := by rfl
+@[simp, grind =] lemma finAndList_singleton (φ : SKFormula α) : finAndList [φ] = φ := by rfl
 @[simp, grind =] lemma finAndList_cons_cons (φ ψ : SKFormula α) (rest : List (SKFormula α)) :
-    finAndList (φ :: ψ :: rest) = .and φ (finAndList (ψ :: rest)) := rfl
+    finAndList (φ :: ψ :: rest) = .and φ (finAndList (ψ :: rest)) := by rfl
 
 lemma eval_finAndList_cons (v : α → KleeneThreeChain) (φ : SKFormula α)
     (l : List (SKFormula α)) :
@@ -646,7 +646,7 @@ lemma isLambdaFree_finAndList (l : List (SKFormula α))
 
 /-- Finite conjunction $\bigwedge \Gamma$ of a finite set of formulas. -/
 noncomputable def finAnd (Γ : Finset (SKFormula α)) : SKFormula α := finAndList Γ.toList
-lemma finAnd_def (Γ : Finset (SKFormula α)) : finAnd Γ = finAndList Γ.toList := rfl
+lemma finAnd_def (Γ : Finset (SKFormula α)) : finAnd Γ = finAndList Γ.toList := by rfl
 
 /-- `finAnd Γ` evaluates to `.top` iff every formula in `Γ` evaluates to `.top`. -/
 theorem eval_finAnd_eq_top_iff (v : α → KleeneThreeChain) (Γ : Finset (SKFormula α)) :
@@ -691,10 +691,10 @@ theorem isLambdaFree_finAnd (Γ : Finset (SKFormula α))
 nonempty lists. -/
 def finOrList (l : List (SKFormula α)) : SKFormula α := foldList .bot .or l
 
-@[simp, grind =] lemma finOrList_nil : finOrList ([] : List (SKFormula α)) = .bot := rfl
-@[simp, grind =] lemma finOrList_singleton (φ : SKFormula α) : finOrList [φ] = φ := rfl
+@[simp, grind =] lemma finOrList_nil : finOrList ([] : List (SKFormula α)) = .bot := by rfl
+@[simp, grind =] lemma finOrList_singleton (φ : SKFormula α) : finOrList [φ] = φ := by rfl
 @[simp, grind =] lemma finOrList_cons_cons (φ ψ : SKFormula α) (rest : List (SKFormula α)) :
-    finOrList (φ :: ψ :: rest) = .or φ (finOrList (ψ :: rest)) := rfl
+    finOrList (φ :: ψ :: rest) = .or φ (finOrList (ψ :: rest)) := by rfl
 
 lemma eval_finOrList_cons (v : α → KleeneThreeChain) (φ : SKFormula α)
     (l : List (SKFormula α)) :
@@ -734,7 +734,7 @@ lemma isLambdaFree_finOrList (l : List (SKFormula α))
 
 /-- Finite disjunction $\bigvee \Gamma$ of a finite set of formulas. -/
 noncomputable def finOr (Γ : Finset (SKFormula α)) : SKFormula α := finOrList Γ.toList
-lemma finOr_def (Γ : Finset (SKFormula α)) : finOr Γ = finOrList Γ.toList := rfl
+lemma finOr_def (Γ : Finset (SKFormula α)) : finOr Γ = finOrList Γ.toList := by rfl
 
 /-- `finOr Γ` evaluates to `.top` iff some formula in `Γ` evaluates to `.top`. -/
 theorem eval_finOr_eq_top_iff (v : α → KleeneThreeChain) (Γ : Finset (SKFormula α)) :
@@ -782,11 +782,11 @@ variable {α : Type*}
 /-- Conjunction of a list of $\lambda$-free formulas, returning `.top` on `[]`. -/
 def finAndList (l : List (SKMinusFormula α)) : SKMinusFormula α := foldList .top .and l
 
-@[simp, grind =] lemma finAndList_nil : finAndList ([] : List (SKMinusFormula α)) = .top := rfl
-@[simp, grind =] lemma finAndList_singleton (φ : SKMinusFormula α) : finAndList [φ] = φ := rfl
+@[simp, grind =] lemma finAndList_nil : finAndList ([] : List (SKMinusFormula α)) = .top := by rfl
+@[simp, grind =] lemma finAndList_singleton (φ : SKMinusFormula α) : finAndList [φ] = φ := by rfl
 @[simp, grind =] lemma finAndList_cons_cons (φ ψ : SKMinusFormula α)
     (rest : List (SKMinusFormula α)) :
-    finAndList (φ :: ψ :: rest) = .and φ (finAndList (ψ :: rest)) := rfl
+    finAndList (φ :: ψ :: rest) = .and φ (finAndList (ψ :: rest)) := by rfl
 
 lemma eval_finAndList_cons (v : α → KleeneThreeChain) (φ : SKMinusFormula α)
     (l : List (SKMinusFormula α)) :
@@ -817,7 +817,7 @@ lemma vars_finAndList_subset [DecidableEq α] (l : List (SKMinusFormula α)) {p 
 /-- Finite conjunction of a finite set of $\lambda$-free formulas. -/
 noncomputable def finAnd (Γ : Finset (SKMinusFormula α)) : SKMinusFormula α :=
   finAndList Γ.toList
-lemma finAnd_def (Γ : Finset (SKMinusFormula α)) : finAnd Γ = finAndList Γ.toList := rfl
+lemma finAnd_def (Γ : Finset (SKMinusFormula α)) : finAnd Γ = finAndList Γ.toList := by rfl
 
 /-- `finAnd Γ` evaluates to `.top` iff every formula in `Γ` evaluates to `.top`. -/
 theorem eval_finAnd_eq_top_iff (v : α → KleeneThreeChain) (Γ : Finset (SKMinusFormula α)) :
@@ -856,16 +856,16 @@ def bind (σ : α → SKFormula β) : SKFormula α → SKFormula β
   | .or φ ψ => .or (bind σ φ) (bind σ ψ)
   | .and φ ψ => .and (bind σ φ) (bind σ ψ)
 
-@[simp, grind =] lemma bind_var (σ : α → SKFormula β) (p : α) : bind σ (.var p) = σ p := rfl
-@[simp, grind =] lemma bind_top (σ : α → SKFormula β) : bind σ .top = .top := rfl
-@[simp, grind =] lemma bind_bot (σ : α → SKFormula β) : bind σ .bot = .bot := rfl
-@[simp, grind =] lemma bind_lambda (σ : α → SKFormula β) : bind σ .lambda = .lambda := rfl
+@[simp, grind =] lemma bind_var (σ : α → SKFormula β) (p : α) : bind σ (.var p) = σ p := by rfl
+@[simp, grind =] lemma bind_top (σ : α → SKFormula β) : bind σ .top = .top := by rfl
+@[simp, grind =] lemma bind_bot (σ : α → SKFormula β) : bind σ .bot = .bot := by rfl
+@[simp, grind =] lemma bind_lambda (σ : α → SKFormula β) : bind σ .lambda = .lambda := by rfl
 @[simp, grind =] lemma bind_neg (σ : α → SKFormula β) (φ : SKFormula α) :
-    bind σ (.neg φ) = .neg (bind σ φ) := rfl
+    bind σ (.neg φ) = .neg (bind σ φ) := by rfl
 @[simp, grind =] lemma bind_or (σ : α → SKFormula β) (φ ψ : SKFormula α) :
-    bind σ (.or φ ψ) = .or (bind σ φ) (bind σ ψ) := rfl
+    bind σ (.or φ ψ) = .or (bind σ φ) (bind σ ψ) := by rfl
 @[simp, grind =] lemma bind_and (σ : α → SKFormula β) (φ ψ : SKFormula α) :
-    bind σ (.and φ ψ) = .and (bind σ φ) (bind σ ψ) := rfl
+    bind σ (.and φ ψ) = .and (bind σ φ) (bind σ ψ) := by rfl
 @[simp, grind =] lemma bind_var_self (φ : SKFormula α) : φ.bind .var = φ := by
   induction φ <;> simp [*]
 
@@ -891,15 +891,15 @@ def dual : SKFormula α → SKFormula α
   | .neg φ => .neg (dual φ) | .or φ ψ => .and (dual φ) (dual ψ)
   | .and φ ψ => .or (dual φ) (dual ψ)
 
-@[simp, grind =] lemma dual_var (p : α) : dual (.var p) = .var p := rfl
-@[simp, grind =] lemma dual_top : dual (.top : SKFormula α) = .bot := rfl
-@[simp, grind =] lemma dual_bot : dual (.bot : SKFormula α) = .top := rfl
-@[simp, grind =] lemma dual_lambda : dual (.lambda : SKFormula α) = .lambda := rfl
-@[simp, grind =] lemma dual_neg (φ : SKFormula α) : dual (.neg φ) = .neg (dual φ) := rfl
+@[simp, grind =] lemma dual_var (p : α) : dual (.var p) = .var p := by rfl
+@[simp, grind =] lemma dual_top : dual (.top : SKFormula α) = .bot := by rfl
+@[simp, grind =] lemma dual_bot : dual (.bot : SKFormula α) = .top := by rfl
+@[simp, grind =] lemma dual_lambda : dual (.lambda : SKFormula α) = .lambda := by rfl
+@[simp, grind =] lemma dual_neg (φ : SKFormula α) : dual (.neg φ) = .neg (dual φ) := by rfl
 @[simp, grind =] lemma dual_or (φ ψ : SKFormula α) :
-    dual (.or φ ψ) = .and (dual φ) (dual ψ) := rfl
+    dual (.or φ ψ) = .and (dual φ) (dual ψ) := by rfl
 @[simp, grind =] lemma dual_and (φ ψ : SKFormula α) :
-    dual (.and φ ψ) = .or (dual φ) (dual ψ) := rfl
+    dual (.and φ ψ) = .or (dual φ) (dual ψ) := by rfl
 
 /-- Operational duality `SKFormula.dual` is involutive: `φ.dual.dual = φ`. -/
 @[simp, grind =] theorem dual_dual (φ : SKFormula α) : φ.dual.dual = φ := by
@@ -921,7 +921,7 @@ abbrev Inference (F : Type*) := Finset F × Finset F
 def singletonInferences (F : Type*) : Set (Finset F) :=
   Set.range (fun φ : F ↦ ({φ} : Finset F))
 lemma singletonInferences_def (F : Type*) :
-    singletonInferences F = Set.range (fun φ : F ↦ ({φ} : Finset F)) := rfl
+    singletonInferences F = Set.range (fun φ : F ↦ ({φ} : Finset F)) := by rfl
 @[simp, grind =] lemma mem_singletonInferences_iff {F : Type*} {Γ : Finset F} :
     Γ ∈ singletonInferences F ↔ ∃ φ : F, Γ = {φ} := by
   simp only [singletonInferences, Set.mem_range, eq_comm]
@@ -932,7 +932,7 @@ lemma singleton_mem_singletonInferences {F : Type*} (φ : F) :
 def relComp {U : Type*} (R S : Set (U × U)) : Set (U × U) :=
   {p | ∃ y : U, (p.1, y) ∈ R ∧ (y, p.2) ∈ S}
 lemma relComp_def {U : Type*} (R S : Set (U × U)) :
-    relComp R S = {p | ∃ y : U, (p.1, y) ∈ R ∧ (y, p.2) ∈ S} := rfl
+    relComp R S = {p | ∃ y : U, (p.1, y) ∈ R ∧ (y, p.2) ∈ S} := by rfl
 @[simp, grind =] lemma mem_relComp_iff {U : Type*} {R S : Set (U × U)} {x z : U} :
     (x, z) ∈ relComp R S ↔ ∃ y : U, (x, y) ∈ R ∧ (y, z) ∈ S := Iff.rfl
 
@@ -940,7 +940,7 @@ lemma relComp_def {U : Type*} (R S : Set (U × U)) :
 def relProd {U : Type*} (V : Set U) (R S : Set (U × U)) : Set (U × U) :=
   {p | ∃ y ∈ V, (p.1, y) ∈ R ∧ (y, p.2) ∈ S}
 lemma relProd_def {U : Type*} (V : Set U) (R S : Set (U × U)) :
-    relProd V R S = {p | ∃ y ∈ V, (p.1, y) ∈ R ∧ (y, p.2) ∈ S} := rfl
+    relProd V R S = {p | ∃ y ∈ V, (p.1, y) ∈ R ∧ (y, p.2) ∈ S} := by rfl
 @[simp, grind =] lemma mem_relProd_iff {U : Type*} {V : Set U} {R S : Set (U × U)} {x z : U} :
     (x, z) ∈ relProd V R S ↔ ∃ y ∈ V, (x, y) ∈ R ∧ (y, z) ∈ S := Iff.rfl
 
@@ -948,13 +948,13 @@ lemma relProd_def {U : Type*} (V : Set U) (R S : Set (U × U)) :
 def relSum {U : Type*} (V : Set U) (R S : Set (U × U)) : Set (U × U) :=
   {p | ∀ y ∈ V, (p.1, y) ∈ R ∨ (y, p.2) ∈ S}
 lemma relSum_def {U : Type*} (V : Set U) (R S : Set (U × U)) :
-    relSum V R S = {p | ∀ y ∈ V, (p.1, y) ∈ R ∨ (y, p.2) ∈ S} := rfl
+    relSum V R S = {p | ∀ y ∈ V, (p.1, y) ∈ R ∨ (y, p.2) ∈ S} := by rfl
 @[simp, grind =] lemma mem_relSum_iff {U : Type*} {V : Set U} {R S : Set (U × U)} {x z : U} :
     (x, z) ∈ relSum V R S ↔ ∀ y ∈ V, (x, y) ∈ R ∨ (y, z) ∈ S := Iff.rfl
 
 /-- Relational inverse $R^{-1} = \{\langle z, x \rangle : \langle x, z \rangle \in R\}$. -/
 def relInv {U : Type*} (R : Set (U × U)) : Set (U × U) := {p | (p.2, p.1) ∈ R}
-lemma relInv_def {U : Type*} (R : Set (U × U)) : relInv R = {p | (p.2, p.1) ∈ R} := rfl
+lemma relInv_def {U : Type*} (R : Set (U × U)) : relInv R = {p | (p.2, p.1) ∈ R} := by rfl
 @[simp, grind =] lemma mem_relInv_iff {U : Type*} {R : Set (U × U)} {x z : U} :
     (x, z) ∈ relInv R ↔ (z, x) ∈ R := Iff.rfl
 @[simp, grind =] lemma relInv_relInv {U : Type*} (R : Set (U × U)) :
@@ -966,7 +966,7 @@ variable {α : Type*} [DecidableEq α]
 /-- Image of a finite set of formulas under operational duality `SKFormula.dual`. -/
 def dualFinset (Γ : Finset (SKFormula α)) : Finset (SKFormula α) := Γ.image SKFormula.dual
 lemma dualFinset_def (Γ : Finset (SKFormula α)) :
-    dualFinset Γ = Γ.image SKFormula.dual := rfl
+    dualFinset Γ = Γ.image SKFormula.dual := by rfl
 @[simp, grind =] lemma mem_dualFinset_iff {Γ : Finset (SKFormula α)} {φ : SKFormula α} :
     φ ∈ dualFinset Γ ↔ φ.dual ∈ Γ := by
   constructor
@@ -986,7 +986,7 @@ lemma dualFinset_injective : Function.Injective (@dualFinset α _) :=
 /-- Image of a finite set of formulas under syntactic negation `SKFormula.neg`. -/
 def negFinset (Γ : Finset (SKFormula α)) : Finset (SKFormula α) := Γ.image SKFormula.neg
 lemma negFinset_def (Γ : Finset (SKFormula α)) :
-    negFinset Γ = Γ.image SKFormula.neg := rfl
+    negFinset Γ = Γ.image SKFormula.neg := by rfl
 @[simp, grind =] lemma mem_negFinset_iff {Γ : Finset (SKFormula α)} {φ : SKFormula α} :
     φ ∈ negFinset Γ ↔ ∃ γ ∈ Γ, .neg γ = φ := Finset.mem_image
 lemma neg_mem_negFinset_iff {Γ : Finset (SKFormula α)} {γ : SKFormula α} :
@@ -1005,7 +1005,7 @@ lemma negFinset_injective : Function.Injective (@negFinset α _) :=
 def dualInferenceSet (X : Set (Inference (SKFormula α))) : Set (Inference (SKFormula α)) :=
   (fun p ↦ (dualFinset p.1, dualFinset p.2)) '' X
 lemma dualInferenceSet_def (X : Set (Inference (SKFormula α))) :
-    dualInferenceSet X = (fun p ↦ (dualFinset p.1, dualFinset p.2)) '' X := rfl
+    dualInferenceSet X = (fun p ↦ (dualFinset p.1, dualFinset p.2)) '' X := by rfl
 lemma mem_dualInferenceSet_iff_exists {X : Set (Inference (SKFormula α))}
     {Γ Δ : Finset (SKFormula α)} : (Γ, Δ) ∈ dualInferenceSet X ↔
       ∃ Γ' Δ', (Γ', Δ') ∈ X ∧ dualFinset Γ' = Γ ∧ dualFinset Δ' = Δ := by
@@ -1027,7 +1027,7 @@ lemma mem_dualInferenceSet_iff_exists {X : Set (Inference (SKFormula α))}
 def negInferenceSet (X : Set (Inference (SKFormula α))) : Set (Inference (SKFormula α)) :=
   (fun p ↦ (negFinset p.2, negFinset p.1)) '' X
 lemma negInferenceSet_def (X : Set (Inference (SKFormula α))) :
-    negInferenceSet X = (fun p ↦ (negFinset p.2, negFinset p.1)) '' X := rfl
+    negInferenceSet X = (fun p ↦ (negFinset p.2, negFinset p.1)) '' X := by rfl
 @[simp, grind =] lemma mem_negInferenceSet_iff {X : Set (Inference (SKFormula α))}
     {Γ Δ : Finset (SKFormula α)} : (Γ, Δ) ∈ negInferenceSet X ↔
       ∃ Γ' Δ', (Γ', Δ') ∈ X ∧ negFinset Δ' = Γ ∧ negFinset Γ' = Δ := by
@@ -1051,7 +1051,7 @@ def satisfies (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (v : α 
     (Γ Δ : Finset F) : Prop := (∀ γ ∈ Γ, eval v γ ∈ D₁) → ∃ δ ∈ Δ, eval v δ ∈ D₂
 lemma satisfies_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (v : α → Val)
     (Γ Δ : Finset F) : satisfies eval D₁ D₂ v Γ Δ =
-      ((∀ γ ∈ Γ, eval v γ ∈ D₁) → ∃ δ ∈ Δ, eval v δ ∈ D₂) := rfl
+      ((∀ γ ∈ Γ, eval v γ ∈ D₁) → ∃ δ ∈ Δ, eval v δ ∈ D₂) := by rfl
 @[simp, grind =] lemma satisfies_iff (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
     (v : α → Val) (Γ Δ : Finset F) : satisfies eval D₁ D₂ v Γ Δ ↔
       ((∀ γ ∈ Γ, eval v γ ∈ D₁) → ∃ δ ∈ Δ, eval v δ ∈ D₂) := Iff.rfl
@@ -1060,7 +1060,7 @@ lemma satisfies_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (v
 def valid (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (Γ Δ : Finset F) : Prop :=
   ∀ v : α → Val, satisfies eval D₁ D₂ v Γ Δ
 lemma valid_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (Γ Δ : Finset F) :
-    valid eval D₁ D₂ Γ Δ = ∀ v : α → Val, satisfies eval D₁ D₂ v Γ Δ := rfl
+    valid eval D₁ D₂ Γ Δ = ∀ v : α → Val, satisfies eval D₁ D₂ v Γ Δ := by rfl
 @[simp, grind =] lemma valid_iff (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
     (Γ Δ : Finset F) :
     valid eval D₁ D₂ Γ Δ ↔ ∀ v : α → Val, satisfies eval D₁ D₂ v Γ Δ := Iff.rfl
@@ -1070,7 +1070,7 @@ def antisatisfies (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (v :
     (Γ Δ : Finset F) : Prop := (∀ γ ∈ Γ, eval v γ ∉ D₁) → ∃ δ ∈ Δ, eval v δ ∉ D₂
 lemma antisatisfies_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (v : α → Val)
     (Γ Δ : Finset F) : antisatisfies eval D₁ D₂ v Γ Δ =
-      ((∀ γ ∈ Γ, eval v γ ∉ D₁) → ∃ δ ∈ Δ, eval v δ ∉ D₂) := rfl
+      ((∀ γ ∈ Γ, eval v γ ∉ D₁) → ∃ δ ∈ Δ, eval v δ ∉ D₂) := by rfl
 @[simp, grind =] lemma antisatisfies_iff (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
     (v : α → Val) (Γ Δ : Finset F) : antisatisfies eval D₁ D₂ v Γ Δ ↔
       ((∀ γ ∈ Γ, eval v γ ∉ D₁) → ∃ δ ∈ Δ, eval v δ ∉ D₂) := Iff.rfl
@@ -1079,7 +1079,7 @@ lemma antisatisfies_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val
 def antivalid (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (Γ Δ : Finset F) : Prop :=
   ∀ v : α → Val, antisatisfies eval D₁ D₂ v Γ Δ
 lemma antivalid_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (Γ Δ : Finset F) :
-    antivalid eval D₁ D₂ Γ Δ = ∀ v : α → Val, antisatisfies eval D₁ D₂ v Γ Δ := rfl
+    antivalid eval D₁ D₂ Γ Δ = ∀ v : α → Val, antisatisfies eval D₁ D₂ v Γ Δ := by rfl
 @[simp, grind =] lemma antivalid_iff (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
     (Γ Δ : Finset F) :
     antivalid eval D₁ D₂ Γ Δ ↔ ∀ v : α → Val, antisatisfies eval D₁ D₂ v Γ Δ := Iff.rfl
@@ -1088,7 +1088,7 @@ lemma antivalid_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (�
 def validSet (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) : Set (Inference F) :=
   {p | valid eval D₁ D₂ p.1 p.2}
 lemma validSet_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) :
-    validSet eval D₁ D₂ = {p | valid eval D₁ D₂ p.1 p.2} := rfl
+    validSet eval D₁ D₂ = {p | valid eval D₁ D₂ p.1 p.2} := by rfl
 @[simp, grind =] lemma mem_validSet_iff (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
     (Γ Δ : Finset F) : (Γ, Δ) ∈ validSet eval D₁ D₂ ↔ valid eval D₁ D₂ Γ Δ := Iff.rfl
 
@@ -1096,7 +1096,7 @@ lemma validSet_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) :
 def antivalidSet (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) : Set (Inference F) :=
   {p | antivalid eval D₁ D₂ p.1 p.2}
 lemma antivalidSet_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) :
-    antivalidSet eval D₁ D₂ = {p | antivalid eval D₁ D₂ p.1 p.2} := rfl
+    antivalidSet eval D₁ D₂ = {p | antivalid eval D₁ D₂ p.1 p.2} := by rfl
 @[simp, grind =] lemma mem_antivalidSet_iff (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
     (Γ Δ : Finset F) : (Γ, Δ) ∈ antivalidSet eval D₁ D₂ ↔ antivalid eval D₁ D₂ Γ Δ := Iff.rfl
 
@@ -1104,15 +1104,15 @@ lemma antivalidSet_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
 abbrev IsTheorem (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (Γ : Finset F) :=
   valid eval D₁ D₂ ∅ Γ
 lemma isTheorem_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (Γ : Finset F) :
-    IsTheorem eval D₁ D₂ Γ = valid eval D₁ D₂ ∅ Γ := rfl
-@[simp, grind =] lemma isTheorem_iff (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
+    IsTheorem eval D₁ D₂ Γ = valid eval D₁ D₂ ∅ Γ := by rfl
+@[grind =] lemma isTheorem_iff (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
     (Γ : Finset F) : IsTheorem eval D₁ D₂ Γ ↔ valid eval D₁ D₂ ∅ Γ := Iff.rfl
 
 /-- A finite set `Γ` is an antitheorem of `(D₁, D₂)` when `Γ ⇒ ∅` is valid. -/
 def IsAntitheorem (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (Γ : Finset F) : Prop :=
   valid eval D₁ D₂ Γ ∅
 lemma isAntitheorem_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) (Γ : Finset F) :
-    IsAntitheorem eval D₁ D₂ Γ = valid eval D₁ D₂ Γ ∅ := rfl
+    IsAntitheorem eval D₁ D₂ Γ = valid eval D₁ D₂ Γ ∅ := by rfl
 @[simp, grind =] lemma isAntitheorem_iff (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
     (Γ : Finset F) : IsAntitheorem eval D₁ D₂ Γ ↔ valid eval D₁ D₂ Γ ∅ := Iff.rfl
 
@@ -1121,7 +1121,7 @@ def IsTrivialTheoremOrAntitheorem (eval : (α → Val) → F → Val) (Γ : Fins
   ∃ γ ∈ Γ, ∀ v₁ v₂ : α → Val, eval v₁ γ = eval v₂ γ
 lemma isTrivialTheoremOrAntitheorem_def (eval : (α → Val) → F → Val) (Γ : Finset F) :
     IsTrivialTheoremOrAntitheorem eval Γ =
-      (∃ γ ∈ Γ, ∀ v₁ v₂ : α → Val, eval v₁ γ = eval v₂ γ) := rfl
+      (∃ γ ∈ Γ, ∀ v₁ v₂ : α → Val, eval v₁ γ = eval v₂ γ) := by rfl
 @[simp, grind =] lemma isTrivialTheoremOrAntitheorem_iff (eval : (α → Val) → F → Val)
     (Γ : Finset F) : IsTrivialTheoremOrAntitheorem eval Γ ↔
       ∃ γ ∈ Γ, ∀ v₁ v₂ : α → Val, eval v₁ γ = eval v₂ γ := Iff.rfl
@@ -1130,7 +1130,7 @@ lemma isTrivialTheoremOrAntitheorem_def (eval : (α → Val) → F → Val) (Γ 
 def theoremSet (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) : Set (Inference F) :=
   {p | valid eval D₁ D₂ ∅ p.2}
 lemma theoremSet_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) :
-    theoremSet eval D₁ D₂ = {p | valid eval D₁ D₂ ∅ p.2} := rfl
+    theoremSet eval D₁ D₂ = {p | valid eval D₁ D₂ ∅ p.2} := by rfl
 @[simp, grind =] lemma mem_theoremSet_iff (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
     (Γ Δ : Finset F) : (Γ, Δ) ∈ theoremSet eval D₁ D₂ ↔ valid eval D₁ D₂ ∅ Δ := Iff.rfl
 lemma mem_theoremSet_iff_isTheorem (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
@@ -1140,7 +1140,7 @@ lemma mem_theoremSet_iff_isTheorem (eval : (α → Val) → F → Val) (D₁ D�
 def antitheoremSet (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) : Set (Inference F) :=
   {p | valid eval D₁ D₂ p.1 ∅}
 lemma antitheoremSet_def (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val) :
-    antitheoremSet eval D₁ D₂ = {p | valid eval D₁ D₂ p.1 ∅} := rfl
+    antitheoremSet eval D₁ D₂ = {p | valid eval D₁ D₂ p.1 ∅} := by rfl
 @[simp, grind =] lemma mem_antitheoremSet_iff (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
     (Γ Δ : Finset F) : (Γ, Δ) ∈ antitheoremSet eval D₁ D₂ ↔ valid eval D₁ D₂ Γ ∅ := Iff.rfl
 lemma mem_antitheoremSet_iff_isAntitheorem (eval : (α → Val) → F → Val) (D₁ D₂ : Set Val)
@@ -1154,7 +1154,7 @@ variable {α : Type*}
 def k3Satisfies (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) : Prop :=
   satisfies SKFormula.eval strictSet strictSet v Γ Δ
 lemma k3Satisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) :
-    k3Satisfies v Γ Δ = satisfies SKFormula.eval strictSet strictSet v Γ Δ := rfl
+    k3Satisfies v Γ Δ = satisfies SKFormula.eval strictSet strictSet v Γ Δ := by rfl
 @[simp, grind =] lemma k3Satisfies_iff (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) :
     k3Satisfies v Γ Δ ↔ ((∀ γ ∈ Γ, γ.eval v = .top) → ∃ δ ∈ Δ, δ.eval v = .top) := by
   simp [k3Satisfies]
@@ -1163,7 +1163,7 @@ lemma k3Satisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula �
 def lpSatisfies (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) : Prop :=
   satisfies SKFormula.eval tolerantSet tolerantSet v Γ Δ
 lemma lpSatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) :
-    lpSatisfies v Γ Δ = satisfies SKFormula.eval tolerantSet tolerantSet v Γ Δ := rfl
+    lpSatisfies v Γ Δ = satisfies SKFormula.eval tolerantSet tolerantSet v Γ Δ := by rfl
 @[simp, grind =] lemma lpSatisfies_iff (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) :
     lpSatisfies v Γ Δ ↔ ((∀ γ ∈ Γ, γ.eval v ≠ .bot) → ∃ δ ∈ Δ, δ.eval v ≠ .bot) := by
   simp [lpSatisfies]
@@ -1172,7 +1172,7 @@ lemma lpSatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula �
 def stSatisfies (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) : Prop :=
   satisfies SKFormula.eval strictSet tolerantSet v Γ Δ
 lemma stSatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) :
-    stSatisfies v Γ Δ = satisfies SKFormula.eval strictSet tolerantSet v Γ Δ := rfl
+    stSatisfies v Γ Δ = satisfies SKFormula.eval strictSet tolerantSet v Γ Δ := by rfl
 @[simp, grind =] lemma stSatisfies_iff (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) :
     stSatisfies v Γ Δ ↔ ((∀ γ ∈ Γ, γ.eval v = .top) → ∃ δ ∈ Δ, δ.eval v ≠ .bot) := by
   simp [stSatisfies]
@@ -1181,7 +1181,7 @@ lemma stSatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula �
 def tsSatisfies (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) : Prop :=
   satisfies SKFormula.eval tolerantSet strictSet v Γ Δ
 lemma tsSatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) :
-    tsSatisfies v Γ Δ = satisfies SKFormula.eval tolerantSet strictSet v Γ Δ := rfl
+    tsSatisfies v Γ Δ = satisfies SKFormula.eval tolerantSet strictSet v Γ Δ := by rfl
 @[simp, grind =] lemma tsSatisfies_iff (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) :
     tsSatisfies v Γ Δ ↔ ((∀ γ ∈ Γ, γ.eval v ≠ .bot) → ∃ δ ∈ Δ, δ.eval v = .top) := by
   simp [tsSatisfies]
@@ -1189,7 +1189,7 @@ lemma tsSatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula �
 /-- Validity of an inference in $\mathsf{K}_3$. -/
 def k3Valid (Γ Δ : Finset (SKFormula α)) : Prop := valid SKFormula.eval strictSet strictSet Γ Δ
 lemma k3Valid_def (Γ Δ : Finset (SKFormula α)) :
-    k3Valid Γ Δ = valid SKFormula.eval strictSet strictSet Γ Δ := rfl
+    k3Valid Γ Δ = valid SKFormula.eval strictSet strictSet Γ Δ := by rfl
 @[simp, grind =] lemma k3Valid_iff (Γ Δ : Finset (SKFormula α)) :
     k3Valid Γ Δ ↔ ∀ v : α → KleeneThreeChain, k3Satisfies v Γ Δ := Iff.rfl
 
@@ -1197,7 +1197,7 @@ lemma k3Valid_def (Γ Δ : Finset (SKFormula α)) :
 def lpValid (Γ Δ : Finset (SKFormula α)) : Prop :=
   valid SKFormula.eval tolerantSet tolerantSet Γ Δ
 lemma lpValid_def (Γ Δ : Finset (SKFormula α)) :
-    lpValid Γ Δ = valid SKFormula.eval tolerantSet tolerantSet Γ Δ := rfl
+    lpValid Γ Δ = valid SKFormula.eval tolerantSet tolerantSet Γ Δ := by rfl
 @[simp, grind =] lemma lpValid_iff (Γ Δ : Finset (SKFormula α)) :
     lpValid Γ Δ ↔ ∀ v : α → KleeneThreeChain, lpSatisfies v Γ Δ := Iff.rfl
 
@@ -1205,7 +1205,7 @@ lemma lpValid_def (Γ Δ : Finset (SKFormula α)) :
 def stValid (Γ Δ : Finset (SKFormula α)) : Prop :=
   valid SKFormula.eval strictSet tolerantSet Γ Δ
 lemma stValid_def (Γ Δ : Finset (SKFormula α)) :
-    stValid Γ Δ = valid SKFormula.eval strictSet tolerantSet Γ Δ := rfl
+    stValid Γ Δ = valid SKFormula.eval strictSet tolerantSet Γ Δ := by rfl
 @[simp, grind =] lemma stValid_iff (Γ Δ : Finset (SKFormula α)) :
     stValid Γ Δ ↔ ∀ v : α → KleeneThreeChain, stSatisfies v Γ Δ := Iff.rfl
 
@@ -1213,7 +1213,7 @@ lemma stValid_def (Γ Δ : Finset (SKFormula α)) :
 def tsValid (Γ Δ : Finset (SKFormula α)) : Prop :=
   valid SKFormula.eval tolerantSet strictSet Γ Δ
 lemma tsValid_def (Γ Δ : Finset (SKFormula α)) :
-    tsValid Γ Δ = valid SKFormula.eval tolerantSet strictSet Γ Δ := rfl
+    tsValid Γ Δ = valid SKFormula.eval tolerantSet strictSet Γ Δ := by rfl
 @[simp, grind =] lemma tsValid_iff (Γ Δ : Finset (SKFormula α)) :
     tsValid Γ Δ ↔ ∀ v : α → KleeneThreeChain, tsSatisfies v Γ Δ := Iff.rfl
 
@@ -1221,7 +1221,7 @@ lemma tsValid_def (Γ Δ : Finset (SKFormula α)) :
 def k3Antisatisfies (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) : Prop :=
   antisatisfies SKFormula.eval strictSet strictSet v Γ Δ
 lemma k3Antisatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) :
-    k3Antisatisfies v Γ Δ = antisatisfies SKFormula.eval strictSet strictSet v Γ Δ := rfl
+    k3Antisatisfies v Γ Δ = antisatisfies SKFormula.eval strictSet strictSet v Γ Δ := by rfl
 @[simp, grind =] lemma k3Antisatisfies_iff (v : α → KleeneThreeChain)
     (Γ Δ : Finset (SKFormula α)) :
     k3Antisatisfies v Γ Δ ↔ ((∀ γ ∈ Γ, γ.eval v ≠ .top) → ∃ δ ∈ Δ, δ.eval v ≠ .top) := by
@@ -1231,7 +1231,7 @@ lemma k3Antisatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormu
 def lpAntisatisfies (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) : Prop :=
   antisatisfies SKFormula.eval tolerantSet tolerantSet v Γ Δ
 lemma lpAntisatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) :
-    lpAntisatisfies v Γ Δ = antisatisfies SKFormula.eval tolerantSet tolerantSet v Γ Δ := rfl
+    lpAntisatisfies v Γ Δ = antisatisfies SKFormula.eval tolerantSet tolerantSet v Γ Δ := by rfl
 @[simp, grind =] lemma lpAntisatisfies_iff (v : α → KleeneThreeChain)
     (Γ Δ : Finset (SKFormula α)) :
     lpAntisatisfies v Γ Δ ↔ ((∀ γ ∈ Γ, γ.eval v = .bot) → ∃ δ ∈ Δ, δ.eval v = .bot) := by
@@ -1241,7 +1241,7 @@ lemma lpAntisatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormu
 def stAntisatisfies (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) : Prop :=
   antisatisfies SKFormula.eval strictSet tolerantSet v Γ Δ
 lemma stAntisatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) :
-    stAntisatisfies v Γ Δ = antisatisfies SKFormula.eval strictSet tolerantSet v Γ Δ := rfl
+    stAntisatisfies v Γ Δ = antisatisfies SKFormula.eval strictSet tolerantSet v Γ Δ := by rfl
 @[simp, grind =] lemma stAntisatisfies_iff (v : α → KleeneThreeChain)
     (Γ Δ : Finset (SKFormula α)) :
     stAntisatisfies v Γ Δ ↔ ((∀ γ ∈ Γ, γ.eval v ≠ .top) → ∃ δ ∈ Δ, δ.eval v = .bot) := by
@@ -1251,7 +1251,7 @@ lemma stAntisatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormu
 def tsAntisatisfies (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) : Prop :=
   antisatisfies SKFormula.eval tolerantSet strictSet v Γ Δ
 lemma tsAntisatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormula α)) :
-    tsAntisatisfies v Γ Δ = antisatisfies SKFormula.eval tolerantSet strictSet v Γ Δ := rfl
+    tsAntisatisfies v Γ Δ = antisatisfies SKFormula.eval tolerantSet strictSet v Γ Δ := by rfl
 @[simp, grind =] lemma tsAntisatisfies_iff (v : α → KleeneThreeChain)
     (Γ Δ : Finset (SKFormula α)) :
     tsAntisatisfies v Γ Δ ↔ ((∀ γ ∈ Γ, γ.eval v = .bot) → ∃ δ ∈ Δ, δ.eval v ≠ .top) := by
@@ -1261,7 +1261,7 @@ lemma tsAntisatisfies_def (v : α → KleeneThreeChain) (Γ Δ : Finset (SKFormu
 def k3Antivalid (Γ Δ : Finset (SKFormula α)) : Prop :=
   antivalid SKFormula.eval strictSet strictSet Γ Δ
 lemma k3Antivalid_def (Γ Δ : Finset (SKFormula α)) :
-    k3Antivalid Γ Δ = antivalid SKFormula.eval strictSet strictSet Γ Δ := rfl
+    k3Antivalid Γ Δ = antivalid SKFormula.eval strictSet strictSet Γ Δ := by rfl
 @[simp, grind =] lemma k3Antivalid_iff (Γ Δ : Finset (SKFormula α)) :
     k3Antivalid Γ Δ ↔ ∀ v : α → KleeneThreeChain, k3Antisatisfies v Γ Δ := Iff.rfl
 
@@ -1269,7 +1269,7 @@ lemma k3Antivalid_def (Γ Δ : Finset (SKFormula α)) :
 def lpAntivalid (Γ Δ : Finset (SKFormula α)) : Prop :=
   antivalid SKFormula.eval tolerantSet tolerantSet Γ Δ
 lemma lpAntivalid_def (Γ Δ : Finset (SKFormula α)) :
-    lpAntivalid Γ Δ = antivalid SKFormula.eval tolerantSet tolerantSet Γ Δ := rfl
+    lpAntivalid Γ Δ = antivalid SKFormula.eval tolerantSet tolerantSet Γ Δ := by rfl
 @[simp, grind =] lemma lpAntivalid_iff (Γ Δ : Finset (SKFormula α)) :
     lpAntivalid Γ Δ ↔ ∀ v : α → KleeneThreeChain, lpAntisatisfies v Γ Δ := Iff.rfl
 
@@ -1277,7 +1277,7 @@ lemma lpAntivalid_def (Γ Δ : Finset (SKFormula α)) :
 def stAntivalid (Γ Δ : Finset (SKFormula α)) : Prop :=
   antivalid SKFormula.eval strictSet tolerantSet Γ Δ
 lemma stAntivalid_def (Γ Δ : Finset (SKFormula α)) :
-    stAntivalid Γ Δ = antivalid SKFormula.eval strictSet tolerantSet Γ Δ := rfl
+    stAntivalid Γ Δ = antivalid SKFormula.eval strictSet tolerantSet Γ Δ := by rfl
 @[simp, grind =] lemma stAntivalid_iff (Γ Δ : Finset (SKFormula α)) :
     stAntivalid Γ Δ ↔ ∀ v : α → KleeneThreeChain, stAntisatisfies v Γ Δ := Iff.rfl
 
@@ -1285,14 +1285,15 @@ lemma stAntivalid_def (Γ Δ : Finset (SKFormula α)) :
 def tsAntivalid (Γ Δ : Finset (SKFormula α)) : Prop :=
   antivalid SKFormula.eval tolerantSet strictSet Γ Δ
 lemma tsAntivalid_def (Γ Δ : Finset (SKFormula α)) :
-    tsAntivalid Γ Δ = antivalid SKFormula.eval tolerantSet strictSet Γ Δ := rfl
+    tsAntivalid Γ Δ = antivalid SKFormula.eval tolerantSet strictSet Γ Δ := by rfl
 @[simp, grind =] lemma tsAntivalid_iff (Γ Δ : Finset (SKFormula α)) :
     tsAntivalid Γ Δ ↔ ∀ v : α → KleeneThreeChain, tsAntisatisfies v Γ Δ := Iff.rfl
 
 /-- The set $\mathbb{K}_3^+$ of $\mathsf{K}_3$-valid inferences. -/
 def k3ValidSet (α : Type*) : Set (Inference (SKFormula α)) :=
   validSet SKFormula.eval strictSet strictSet
-lemma k3ValidSet_def (α : Type*) : k3ValidSet α = validSet SKFormula.eval strictSet strictSet := rfl
+lemma k3ValidSet_def (α : Type*) : k3ValidSet α = validSet SKFormula.eval strictSet strictSet :=
+  by rfl
 @[simp, grind =] lemma mem_k3ValidSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ k3ValidSet α ↔ k3Valid Γ Δ := Iff.rfl
 
@@ -1300,7 +1301,7 @@ lemma k3ValidSet_def (α : Type*) : k3ValidSet α = validSet SKFormula.eval stri
 def lpValidSet (α : Type*) : Set (Inference (SKFormula α)) :=
   validSet SKFormula.eval tolerantSet tolerantSet
 lemma lpValidSet_def (α : Type*) :
-    lpValidSet α = validSet SKFormula.eval tolerantSet tolerantSet := rfl
+    lpValidSet α = validSet SKFormula.eval tolerantSet tolerantSet := by rfl
 @[simp, grind =] lemma mem_lpValidSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ lpValidSet α ↔ lpValid Γ Δ := Iff.rfl
 
@@ -1308,7 +1309,7 @@ lemma lpValidSet_def (α : Type*) :
 def stValidSet (α : Type*) : Set (Inference (SKFormula α)) :=
   validSet SKFormula.eval strictSet tolerantSet
 lemma stValidSet_def (α : Type*) :
-    stValidSet α = validSet SKFormula.eval strictSet tolerantSet := rfl
+    stValidSet α = validSet SKFormula.eval strictSet tolerantSet := by rfl
 @[simp, grind =] lemma mem_stValidSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ stValidSet α ↔ stValid Γ Δ := Iff.rfl
 
@@ -1316,7 +1317,7 @@ lemma stValidSet_def (α : Type*) :
 def tsValidSet (α : Type*) : Set (Inference (SKFormula α)) :=
   validSet SKFormula.eval tolerantSet strictSet
 lemma tsValidSet_def (α : Type*) :
-    tsValidSet α = validSet SKFormula.eval tolerantSet strictSet := rfl
+    tsValidSet α = validSet SKFormula.eval tolerantSet strictSet := by rfl
 @[simp, grind =] lemma mem_tsValidSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ tsValidSet α ↔ tsValid Γ Δ := Iff.rfl
 
@@ -1324,7 +1325,7 @@ lemma tsValidSet_def (α : Type*) :
 def k3AntivalidSet (α : Type*) : Set (Inference (SKFormula α)) :=
   antivalidSet SKFormula.eval strictSet strictSet
 lemma k3AntivalidSet_def (α : Type*) :
-    k3AntivalidSet α = antivalidSet SKFormula.eval strictSet strictSet := rfl
+    k3AntivalidSet α = antivalidSet SKFormula.eval strictSet strictSet := by rfl
 @[simp, grind =] lemma mem_k3AntivalidSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ k3AntivalidSet α ↔ k3Antivalid Γ Δ := Iff.rfl
 
@@ -1332,7 +1333,7 @@ lemma k3AntivalidSet_def (α : Type*) :
 def lpAntivalidSet (α : Type*) : Set (Inference (SKFormula α)) :=
   antivalidSet SKFormula.eval tolerantSet tolerantSet
 lemma lpAntivalidSet_def (α : Type*) :
-    lpAntivalidSet α = antivalidSet SKFormula.eval tolerantSet tolerantSet := rfl
+    lpAntivalidSet α = antivalidSet SKFormula.eval tolerantSet tolerantSet := by rfl
 @[simp, grind =] lemma mem_lpAntivalidSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ lpAntivalidSet α ↔ lpAntivalid Γ Δ := Iff.rfl
 
@@ -1340,7 +1341,7 @@ lemma lpAntivalidSet_def (α : Type*) :
 def stAntivalidSet (α : Type*) : Set (Inference (SKFormula α)) :=
   antivalidSet SKFormula.eval strictSet tolerantSet
 lemma stAntivalidSet_def (α : Type*) :
-    stAntivalidSet α = antivalidSet SKFormula.eval strictSet tolerantSet := rfl
+    stAntivalidSet α = antivalidSet SKFormula.eval strictSet tolerantSet := by rfl
 @[simp, grind =] lemma mem_stAntivalidSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ stAntivalidSet α ↔ stAntivalid Γ Δ := Iff.rfl
 
@@ -1348,7 +1349,7 @@ lemma stAntivalidSet_def (α : Type*) :
 def tsAntivalidSet (α : Type*) : Set (Inference (SKFormula α)) :=
   antivalidSet SKFormula.eval tolerantSet strictSet
 lemma tsAntivalidSet_def (α : Type*) :
-    tsAntivalidSet α = antivalidSet SKFormula.eval tolerantSet strictSet := rfl
+    tsAntivalidSet α = antivalidSet SKFormula.eval tolerantSet strictSet := by rfl
 @[simp, grind =] lemma mem_tsAntivalidSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ tsAntivalidSet α ↔ tsAntivalid Γ Δ := Iff.rfl
 
@@ -1356,7 +1357,7 @@ lemma tsAntivalidSet_def (α : Type*) :
 def k3TheoremSet (α : Type*) : Set (Inference (SKFormula α)) :=
   theoremSet SKFormula.eval strictSet strictSet
 lemma k3TheoremSet_def (α : Type*) :
-    k3TheoremSet α = theoremSet SKFormula.eval strictSet strictSet := rfl
+    k3TheoremSet α = theoremSet SKFormula.eval strictSet strictSet := by rfl
 @[simp, grind =] lemma mem_k3TheoremSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ k3TheoremSet α ↔ k3Valid ∅ Δ := Iff.rfl
 
@@ -1364,7 +1365,7 @@ lemma k3TheoremSet_def (α : Type*) :
 def lpTheoremSet (α : Type*) : Set (Inference (SKFormula α)) :=
   theoremSet SKFormula.eval tolerantSet tolerantSet
 lemma lpTheoremSet_def (α : Type*) :
-    lpTheoremSet α = theoremSet SKFormula.eval tolerantSet tolerantSet := rfl
+    lpTheoremSet α = theoremSet SKFormula.eval tolerantSet tolerantSet := by rfl
 @[simp, grind =] lemma mem_lpTheoremSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ lpTheoremSet α ↔ lpValid ∅ Δ := Iff.rfl
 
@@ -1372,7 +1373,7 @@ lemma lpTheoremSet_def (α : Type*) :
 def stTheoremSet (α : Type*) : Set (Inference (SKFormula α)) :=
   theoremSet SKFormula.eval strictSet tolerantSet
 lemma stTheoremSet_def (α : Type*) :
-    stTheoremSet α = theoremSet SKFormula.eval strictSet tolerantSet := rfl
+    stTheoremSet α = theoremSet SKFormula.eval strictSet tolerantSet := by rfl
 @[simp, grind =] lemma mem_stTheoremSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ stTheoremSet α ↔ stValid ∅ Δ := Iff.rfl
 
@@ -1380,7 +1381,7 @@ lemma stTheoremSet_def (α : Type*) :
 def k3AntitheoremSet (α : Type*) : Set (Inference (SKFormula α)) :=
   antitheoremSet SKFormula.eval strictSet strictSet
 lemma k3AntitheoremSet_def (α : Type*) :
-    k3AntitheoremSet α = antitheoremSet SKFormula.eval strictSet strictSet := rfl
+    k3AntitheoremSet α = antitheoremSet SKFormula.eval strictSet strictSet := by rfl
 @[simp, grind =] lemma mem_k3AntitheoremSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ k3AntitheoremSet α ↔ k3Valid Γ ∅ := Iff.rfl
 
@@ -1388,7 +1389,7 @@ lemma k3AntitheoremSet_def (α : Type*) :
 def lpAntitheoremSet (α : Type*) : Set (Inference (SKFormula α)) :=
   antitheoremSet SKFormula.eval tolerantSet tolerantSet
 lemma lpAntitheoremSet_def (α : Type*) :
-    lpAntitheoremSet α = antitheoremSet SKFormula.eval tolerantSet tolerantSet := rfl
+    lpAntitheoremSet α = antitheoremSet SKFormula.eval tolerantSet tolerantSet := by rfl
 @[simp, grind =] lemma mem_lpAntitheoremSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ lpAntitheoremSet α ↔ lpValid Γ ∅ := Iff.rfl
 
@@ -1396,7 +1397,7 @@ lemma lpAntitheoremSet_def (α : Type*) :
 def stAntitheoremSet (α : Type*) : Set (Inference (SKFormula α)) :=
   antitheoremSet SKFormula.eval strictSet tolerantSet
 lemma stAntitheoremSet_def (α : Type*) :
-    stAntitheoremSet α = antitheoremSet SKFormula.eval strictSet tolerantSet := rfl
+    stAntitheoremSet α = antitheoremSet SKFormula.eval strictSet tolerantSet := by rfl
 @[simp, grind =] lemma mem_stAntitheoremSet_iff (Γ Δ : Finset (SKFormula α)) :
     (Γ, Δ) ∈ stAntitheoremSet α ↔ stValid Γ ∅ := Iff.rfl
 
@@ -1404,7 +1405,7 @@ lemma stAntitheoremSet_def (α : Type*) :
 def k3MinusValidSet (α : Type*) : Set (Inference (SKMinusFormula α)) :=
   validSet SKMinusFormula.eval strictSet strictSet
 lemma k3MinusValidSet_def (α : Type*) :
-    k3MinusValidSet α = validSet SKMinusFormula.eval strictSet strictSet := rfl
+    k3MinusValidSet α = validSet SKMinusFormula.eval strictSet strictSet := by rfl
 lemma mem_k3MinusValidSet_iff_valid (Γ Δ : Finset (SKMinusFormula α)) :
     (Γ, Δ) ∈ k3MinusValidSet α ↔ valid SKMinusFormula.eval strictSet strictSet Γ Δ := Iff.rfl
 @[simp, grind =] lemma mem_k3MinusValidSet_iff (Γ Δ : Finset (SKMinusFormula α)) :
@@ -1416,7 +1417,7 @@ lemma mem_k3MinusValidSet_iff_valid (Γ Δ : Finset (SKMinusFormula α)) :
 def lpMinusValidSet (α : Type*) : Set (Inference (SKMinusFormula α)) :=
   validSet SKMinusFormula.eval tolerantSet tolerantSet
 lemma lpMinusValidSet_def (α : Type*) :
-    lpMinusValidSet α = validSet SKMinusFormula.eval tolerantSet tolerantSet := rfl
+    lpMinusValidSet α = validSet SKMinusFormula.eval tolerantSet tolerantSet := by rfl
 lemma mem_lpMinusValidSet_iff_valid (Γ Δ : Finset (SKMinusFormula α)) :
     (Γ, Δ) ∈ lpMinusValidSet α ↔
       valid SKMinusFormula.eval tolerantSet tolerantSet Γ Δ := Iff.rfl
@@ -1429,7 +1430,7 @@ lemma mem_lpMinusValidSet_iff_valid (Γ Δ : Finset (SKMinusFormula α)) :
 def stMinusValidSet (α : Type*) : Set (Inference (SKMinusFormula α)) :=
   validSet SKMinusFormula.eval strictSet tolerantSet
 lemma stMinusValidSet_def (α : Type*) :
-    stMinusValidSet α = validSet SKMinusFormula.eval strictSet tolerantSet := rfl
+    stMinusValidSet α = validSet SKMinusFormula.eval strictSet tolerantSet := by rfl
 lemma mem_stMinusValidSet_iff_valid (Γ Δ : Finset (SKMinusFormula α)) :
     (Γ, Δ) ∈ stMinusValidSet α ↔
       valid SKMinusFormula.eval strictSet tolerantSet Γ Δ := Iff.rfl

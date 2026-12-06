@@ -59,8 +59,8 @@ circle-to-disk bi-Lipschitz extension megatheorem
 ## Source correspondence
 
 - `2d_p.tex` (`arXiv:2410.22294`):
-  `\label{ext_to_strip}`,
-  `\label{claim:F_ks_together_bilip}`.
+  Section 6 (`2d_p.tex:1023`),
+  Section 6, Claim 7 (`2d_p.tex:1185-1188`).
 
 ## Formalization Notes
 

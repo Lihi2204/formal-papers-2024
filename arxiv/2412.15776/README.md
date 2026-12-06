@@ -186,7 +186,6 @@ are followed by compiled Theorems 4, 5, and 6.)
 
 | Module | Source section (`arXiv:2412.15776v2`) | Key contents |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2412_15776.lean` | Umbrella | Re-exports all seven modules below |
 | `Papers/arxiv_2412_15776/Defs.lean` | §2.1–2.2 | `IsArcSelfSufficient`, `IsEntitySelfSufficient`, `IsSelfSufficient`, `IsNetPosRealizable`, `IsSelfAmplifying`, `IsMinimallySelfAmplifying`, `amplificationCore`, `IsGrowthTrajectory`, `IsProportionalGrowth`, `ampFactor`, `maxAmpFactor`, `ampFactorReal` |
 | `Papers/arxiv_2412_15776/AmplificationCharacterization.lean` | §2.1–2.2 | Lemma 1 (`maxAmpFactor_pos_and_lt_top_of_isSelfSufficient`), Lemma 2 (`isNetPosRealizable_iff_one_lt_maxAmpFactor`), Lemma 3 counterexamples & adjusted formulations, Theorem 4 (`isSelfAmplifying_iff_one_lt_maxAmpFactor`), Figure 1 `cycleWitness` analysis |
 | `Papers/arxiv_2412_15776/ComputingMAF.lean` | §3 | Epigraph program equivalence (`mafProgramVal_eq_maxAmpFactor`), unbounded non-attainment witness, compact domain `mafBoundedSet`, Algorithm 1 auxiliary LP equivalence, stopping criterion (`alg1_stopping_iff`), Theorem 5 global q-linear convergence (`alg1_linear_convergence`) |

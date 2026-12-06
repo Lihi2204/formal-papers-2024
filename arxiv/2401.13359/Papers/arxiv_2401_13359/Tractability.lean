@@ -30,7 +30,7 @@ reducing both problems in polynomial time to Theorem 7 (`theorem_seven`).
 ## Main results
 
 * `Papers.arxiv_2401_13359.theorem_sigma0_poly`: `RRPSigmaZeroOneSwitch ∈ P encRRPInstance`.
-* `Papers.arxiv_2401_13359.corollary_cliqueP`: `RRPClique ∈ P encRRPInstance`.
+* `Papers.arxiv_2401_13359.corollary_cliqueP`: `RRPClique σ ∈ P encRRPInstance`.
 -/
 
 public section
@@ -281,9 +281,9 @@ theorem theorem_sigma0_poly : RRPSigmaZeroOneSwitch ∈ P encRRPInstance := by
 
 attribute [local irreducible] encRRPInstance encHybridNetwork encDemand encStaticLink
   encNat encUnary encRat in
-/-- **Corollary 1** (`cor:cliqueP`): `RRP(Δ_S = 1)` with a single switch to which every node is
+/-- **Corollary 1** (`cor:cliqueP`): `RRP(Δ_S = 1, σ)` with a single switch to which every node is
 connected once is in `P` when the static network is a complete graph with equal edge weights. -/
-theorem corollary_cliqueP : RRPClique ∈ P encRRPInstance := by
+theorem corollary_cliqueP (σ : WithTop ℕ) : RRPClique σ ∈ P encRRPInstance := by
   classical
   obtain ⟨dec11, hdec11_pt, hdec11_iff⟩ := mem_P.mp theorem_sigma0_poly
   let cliqueCond (inst : RRPInstance) : Bool :=
@@ -689,8 +689,9 @@ theorem corollary_cliqueP : RRPClique ∈ P encRRPInstance := by
     simp only [cliqueCond, Bool.and_eq_true, List.all_eq_true, List.mem_range,
       decide_eq_true_eq] at hcond
     obtain ⟨hext1, hstat⟩ := hcond
-    refine ⟨⟨hWF, N, hN, φ, fun d hd => ⟨(hφ d hd).1, le_top, le_top, le_top⟩, hcost⟩, hsw1, hext1,
-      ?_⟩
+    refine ⟨⟨hWF, N, hN, φ,
+        fun d hd => ⟨(hφ d hd).1, le_trans (hφ d hd).2.1 bot_le, le_top, le_top⟩, hcost⟩,
+      hsw1, hext1, ?_⟩
     cases hhead : inst.network.staticLinks.head? with
     | none =>
       rw [hhead] at hstat

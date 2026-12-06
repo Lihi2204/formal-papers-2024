@@ -20,7 +20,7 @@ import PaperLib.Optimization.Convex.PolyhedralRegression.Sparsity
 /-!
 # Sparsity of Polyhedral Regression Applications (arXiv:2410.03014v1)
 
-Formalization of the polyhedral sparse regression applications in Section 2.3 ("Applications on
+Formalization of the polyhedral sparse regression applications in Section 3.3 ("Applications on
 sparse regression models") of James Yang and Trevor Hastie, *A Fast Coordinate Descent Method for
 High-Dimensional Non-Negative Least Squares using a Unified Sparse Regression Framework*
 (`arXiv:2410.03014v1`), together with canonical bridges to `NNLS.IsPrimalOptimal`:
@@ -29,7 +29,9 @@ High-Dimensional Non-Negative Least Squares using a Unified Sparse Regression Fr
   solution with at most `X.rank` strictly positive entries; `isNNLSSol_iff_nnls_isPrimalOptimal`
   and `nnls_isPrimalOptimal_sparse` lift this to `NNLS.IsPrimalOptimal` on `EuclideanSpace`.
 - **Bounded-variable least squares (BVLS)**: `bvls_sparse` proves that every feasible BVLS
-  problem on `[ℓ, u]` admits a solution with at most `X.rank` strictly interior entries.
+  problem on finite `[ℓ, u]` admits a solution with at most `X.rank` strictly interior entries,
+  and `extBvls_sparse` extends this to extended-real boxes `ℓ, u : p → EReal` with at least one
+  finite endpoint per coordinate.
 - **Simplex and inequality-simplex least squares (ISLS / SLS)**: `isls_sparse` proves that every
   ISLS problem (`0 ≤ β`, `∑ j, β j ≤ C`) admits a solution with at most `X.rank` strictly positive
   entries, and `sls_sparse` proves that every nonempty SLS problem (`0 ≤ β`, `∑ j, β j = C`)
@@ -42,14 +44,16 @@ High-Dimensional Non-Negative Least Squares using a Unified Sparse Regression Fr
 - `Papers.arxiv_2410_03014.isNNLSSol_iff_nnls_isPrimalOptimal`
 - `Papers.arxiv_2410_03014.nnls_isPrimalOptimal_sparse`
 - `Papers.arxiv_2410_03014.bvls_sparse`
+- `Papers.arxiv_2410_03014.extBvls_sparse`
 - `Papers.arxiv_2410_03014.isls_sparse`
 - `Papers.arxiv_2410_03014.sls_sparse`
 
 ## Source correspondence
 
-- `theoretical.tex`, `\label{cor:nnls-sparse}`: `nnls_sparse`, `nnls_isPrimalOptimal_sparse`.
-- `theoretical.tex`, `\label{cor:bvls-sparse}`: `bvls_sparse`.
-- `theoretical.tex`, `\label{cor:sls-sparse}`: `isls_sparse`, `sls_sparse`.
+- `theoretical.tex`, Corollary 3.9: `nnls_sparse`, `nnls_isPrimalOptimal_sparse`.
+- `theoretical.tex`, Corollary 3.10 and `algorithm.tex`, Section 4:
+  `bvls_sparse`, `extBvls_sparse`.
+- `theoretical.tex`, Corollary 3.11: `isls_sparse`, `sls_sparse`.
 
 ## Formalization Notes
 
@@ -171,6 +175,328 @@ theorem bvls_sparse {n p : Type*} [Fintype n] [Fintype p]
   obtain ⟨βhat, ⟨h1, h2, _⟩, hmin, hcard⟩ := box_isls_sparse X y ℓ u hℓu hsum
   refine ⟨βhat, (isBVLSSol_iff).mpr ⟨⟨h1, h2⟩, fun β g1 g2 ↦ ?_⟩, hcard⟩
   exact hmin β g1 g2 (Finset.sum_le_sum fun j _ ↦ g2 j)
+
+private lemma extBvls_sparse_strict {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) {ℓ u : p → EReal}
+    (hℓ : ∀ i, ℓ i < ⊤) (hu : ∀ i, ⊥ < u i) (hstrict : ∀ i, ℓ i < u i)
+    (hbd : ∀ i, ℓ i ≠ ⊥ ∨ u i ≠ ⊤) :
+    ∃ βhat : p → ℝ, IsExtBVLSSol X y ℓ u βhat ∧
+      (extBvlsInteriorSupport ℓ u βhat).card ≤ X.rank := by
+  classical
+  let m := {s : Bool × p // if s.1 then u s.2 ≠ ⊤ else ℓ s.2 ≠ ⊥}
+  let A : Matrix m p ℝ :=
+    Matrix.of fun i k ↦
+      match i.1.1 with
+      | true => if i.1.2 = k then 1 else 0
+      | false => if i.1.2 = k then -1 else 0
+  let b : m → ℝ := fun i ↦
+    match i.1.1 with
+    | true => (u i.1.2).toReal
+    | false => -(ℓ i.1.2).toReal
+  have hrow_true (β : p → ℝ) (j : p) (hj : u j ≠ ⊤) :
+      (A *ᵥ β) ⟨(true, j), hj⟩ = β j := by
+    simp [A, Matrix.mulVec, dotProduct]
+  have hrow_false (β : p → ℝ) (j : p) (hj : ℓ j ≠ ⊥) :
+      (A *ᵥ β) ⟨(false, j), hj⟩ = -β j := by
+    simp [A, Matrix.mulVec, dotProduct]
+  have hmem_iff (β : p → ℝ) :
+      β ∈ A.halfspacePolyhedron b ↔ ∀ j : p, ℓ j ≤ (β j : EReal) ∧ (β j : EReal) ≤ u j := by
+    rw [Matrix.mem_halfspacePolyhedron_iff, Pi.le_def]
+    constructor
+    · intro hβ j
+      constructor
+      · by_cases hbot : ℓ j = ⊥
+        · rw [hbot]; exact bot_le
+        · have hj := hβ ⟨(false, j), hbot⟩
+          rw [hrow_false] at hj
+          dsimp only [b] at hj
+          have hle : (ℓ j).toReal ≤ β j := by linarith
+          rwa [← EReal.coe_toReal (hℓ j).ne hbot, EReal.coe_le_coe_iff]
+      · by_cases htop : u j = ⊤
+        · rw [htop]; exact le_top
+        · have hj := hβ ⟨(true, j), htop⟩
+          rw [hrow_true] at hj
+          dsimp only [b] at hj
+          have hle : β j ≤ (u j).toReal := hj
+          rwa [← EReal.coe_toReal htop (hu j).ne', EReal.coe_le_coe_iff]
+    · rintro hβ ⟨⟨bflag, j⟩, hj⟩
+      cases bflag
+      · rw [hrow_false]
+        dsimp only [b]
+        have hj' : ℓ j ≠ ⊥ := hj
+        have hle := (hβ j).1
+        rw [← EReal.coe_toReal (hℓ j).ne hj', EReal.coe_le_coe_iff] at hle
+        linarith
+      · rw [hrow_true]
+        dsimp only [b]
+        have hj' : u j ≠ ⊤ := hj
+        have hle := (hβ j).2
+        rw [← EReal.coe_toReal hj' (hu j).ne', EReal.coe_le_coe_iff] at hle
+        exact hle
+  let w₀ : p → ℝ := fun j ↦ if ℓ j = ⊥ then (u j).toReal else (ℓ j).toReal
+  have hw₀ : w₀ ∈ A.halfspacePolyhedron b := by
+    rw [hmem_iff]
+    intro j
+    dsimp only [w₀]
+    split_ifs with hbot
+    · have hutop : u j ≠ ⊤ := (hbd j).resolve_left (not_not.mpr hbot)
+      rw [hbot, EReal.coe_toReal hutop (hu j).ne']
+      exact ⟨bot_le, le_rfl⟩
+    · rw [EReal.coe_toReal (hℓ j).ne hbot]
+      exact ⟨le_rfl, (hstrict j).le⟩
+  have hne : (A.halfspacePolyhedron b).Nonempty := ⟨w₀, hw₀⟩
+  have hS : A.polyhedronMaxAffineSet b = ∅ := by
+    ext ⟨⟨bflag, j⟩, hj⟩
+    simp only [Matrix.mem_polyhedronMaxAffineSet_iff, Set.mem_empty_iff_false, iff_false,
+      not_forall]
+    cases bflag
+    · have hj' : ℓ j ≠ ⊥ := hj
+      let t : ℝ := if u j = ⊤ then (ℓ j).toReal + 1 else ((ℓ j).toReal + (u j).toReal) / 2
+      have hlt_t : (ℓ j).toReal < t := by
+        dsimp only [t]
+        split_ifs with htop
+        · linarith
+        · have hlt_real : (ℓ j).toReal < (u j).toReal := by
+            rw [← EReal.coe_lt_coe_iff, EReal.coe_toReal (hℓ j).ne hj',
+              EReal.coe_toReal htop (hu j).ne']
+            exact hstrict j
+          linarith
+      have ht_mem : Function.update w₀ j t ∈ A.halfspacePolyhedron b := by
+        rw [hmem_iff]
+        intro k
+        rw [Function.update_apply]
+        split_ifs with hkj
+        · subst hkj
+          constructor
+          · rw [← EReal.coe_toReal (hℓ k).ne hj', EReal.coe_le_coe_iff]
+            exact hlt_t.le
+          · by_cases htop : u k = ⊤
+            · rw [htop]; exact le_top
+            · rw [← EReal.coe_toReal htop (hu k).ne', EReal.coe_le_coe_iff]
+              have hlt_real : (ℓ k).toReal < (u k).toReal := by
+                rw [← EReal.coe_lt_coe_iff, EReal.coe_toReal (hℓ k).ne hj',
+                  EReal.coe_toReal htop (hu k).ne']
+                exact hstrict k
+              dsimp only [t]
+              rw [ite_eq_right_iff.mpr fun h ↦ absurd h htop]
+              linarith
+        · exact (hmem_iff w₀).mp hw₀ k
+      refine ⟨Function.update w₀ j t, ht_mem, ?_⟩
+      rw [hrow_false, Function.update_self]
+      dsimp only [b]
+      linarith
+    · have hj' : u j ≠ ⊤ := hj
+      let t : ℝ := if ℓ j = ⊥ then (u j).toReal - 1 else ((ℓ j).toReal + (u j).toReal) / 2
+      have ht_lt : t < (u j).toReal := by
+        dsimp only [t]
+        split_ifs with hbot
+        · linarith
+        · have hlt_real : (ℓ j).toReal < (u j).toReal := by
+            rw [← EReal.coe_lt_coe_iff, EReal.coe_toReal (hℓ j).ne hbot,
+              EReal.coe_toReal hj' (hu j).ne']
+            exact hstrict j
+          linarith
+      have ht_mem : Function.update w₀ j t ∈ A.halfspacePolyhedron b := by
+        rw [hmem_iff]
+        intro k
+        rw [Function.update_apply]
+        split_ifs with hkj
+        · subst hkj
+          constructor
+          · by_cases hbot : ℓ k = ⊥
+            · rw [hbot]; exact bot_le
+            · rw [← EReal.coe_toReal (hℓ k).ne hbot, EReal.coe_le_coe_iff]
+              have hlt_real : (ℓ k).toReal < (u k).toReal := by
+                rw [← EReal.coe_lt_coe_iff, EReal.coe_toReal (hℓ k).ne hbot,
+                  EReal.coe_toReal hj' (hu k).ne']
+                exact hstrict k
+              dsimp only [t]
+              rw [ite_eq_right_iff.mpr fun h ↦ absurd h hbot]
+              linarith
+          · rw [← EReal.coe_toReal hj' (hu k).ne', EReal.coe_le_coe_iff]
+            exact ht_lt.le
+        · exact (hmem_iff w₀).mp hw₀ k
+      refine ⟨Function.update w₀ j t, ht_mem, ?_⟩
+      rw [hrow_true, Function.update_self]
+      dsimp only [b]
+      exact ht_lt.ne
+  have hkerA : LinearMap.ker A.mulVecLin = ⊥ := by
+    rw [Submodule.eq_bot_iff]
+    intro v hv
+    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hv
+    ext j
+    rcases hbd j with hj | hj
+    · have hrow := congrFun hv ⟨(false, j), hj⟩
+      rwa [hrow_false, Pi.zero_apply, neg_eq_zero] at hrow
+    · have hrow := congrFun hv ⟨(true, j), hj⟩
+      rwa [hrow_true, Pi.zero_apply] at hrow
+  obtain ⟨βhat, T, hβhat, hmin, hT, hcard⟩ :=
+    polyhedral_reg_sparse_fullDim X A b hne hS hkerA y
+  let proj : {i // i ∉ A.polyhedronMaxAffineSet b} → p := fun i ↦ i.1.1.2
+  have hproj_inj : Set.InjOn proj (T : Set {i // i ∉ A.polyhedronMaxAffineSet b}) := by
+    rintro ⟨⟨⟨b₁, j₁⟩, hj₁⟩, hi₁⟩ hmem₁ ⟨⟨⟨b₂, j₂⟩, hj₂⟩, hi₂⟩ hmem₂ heq
+    dsimp only [proj] at heq
+    subst heq
+    have hb₁ := hT _ hmem₁
+    have hb₂ := hT _ hmem₂
+    cases b₁ <;> cases b₂
+    · rfl
+    · rw [hrow_false] at hb₁
+      rw [hrow_true] at hb₂
+      dsimp only [b] at hb₁ hb₂
+      have heq_real : (ℓ j₁).toReal = (u j₁).toReal := by linarith
+      have h1 : (ℓ j₁) = ((ℓ j₁).toReal : EReal) := (EReal.coe_toReal (hℓ j₁).ne hj₁).symm
+      have h2 : (u j₁) = ((u j₁).toReal : EReal) := (EReal.coe_toReal hj₂ (hu j₁).ne').symm
+      have hlt := hstrict j₁
+      rw [h1, h2, heq_real] at hlt
+      exact False.elim (lt_irrefl _ hlt)
+    · rw [hrow_true] at hb₁
+      rw [hrow_false] at hb₂
+      dsimp only [b] at hb₁ hb₂
+      have heq_real : (ℓ j₁).toReal = (u j₁).toReal := by linarith
+      have h1 : (ℓ j₁) = ((ℓ j₁).toReal : EReal) := (EReal.coe_toReal (hℓ j₁).ne hj₂).symm
+      have h2 : (u j₁) = ((u j₁).toReal : EReal) := (EReal.coe_toReal hj₁ (hu j₁).ne').symm
+      have hlt := hstrict j₁
+      rw [h1, h2, heq_real] at hlt
+      exact False.elim (lt_irrefl _ hlt)
+    · rfl
+  let T₀ : Finset p := T.image proj
+  have hT₀_card : T₀.card = Fintype.card p - X.rank := by
+    rw [Finset.card_image_of_injOn hproj_inj, hcard]
+  have hdisj : Disjoint (extBvlsInteriorSupport ℓ u βhat) T₀ := by
+    rw [Finset.disjoint_left]
+    intro j hj_int hj_T₀
+    rw [mem_extBvlsInteriorSupport_iff] at hj_int
+    obtain ⟨⟨⟨⟨bflag, j'⟩, hj'⟩, hi'⟩, hiT, hpi⟩ := Finset.mem_image.mp hj_T₀
+    dsimp only [proj] at hpi
+    subst hpi
+    have hbind := hT _ hiT
+    cases bflag
+    · rw [hrow_false] at hbind
+      dsimp only [b] at hbind
+      have hβeq : (βhat j' : EReal) = ℓ j' := by
+        have : βhat j' = (ℓ j').toReal := by linarith
+        rw [this, EReal.coe_toReal (hℓ j').ne hj']
+      exact (lt_irrefl (ℓ j')) (hj_int.1.trans_eq hβeq)
+    · rw [hrow_true] at hbind
+      dsimp only [b] at hbind
+      have hβeq : (βhat j' : EReal) = u j' := by
+        rw [hbind, EReal.coe_toReal hj' (hu j').ne']
+      exact (lt_irrefl (u j')) (hβeq ▸ hj_int.2)
+  have hsum_le : (extBvlsInteriorSupport ℓ u βhat).card + T₀.card ≤ Fintype.card p := by
+    rw [← Finset.card_union_of_disjoint hdisj]
+    exact Finset.card_le_univ _
+  have hrank_le : X.rank ≤ Fintype.card p := rank_le_card_cols X
+  refine ⟨βhat, (isExtBVLSSol_iff).mpr ⟨(hmem_iff βhat).mp hβhat, fun β hβ ↦ ?_⟩, ?_⟩
+  · exact hmin β ((hmem_iff β).mpr hβ)
+  · omega
+
+/-- Existence of a sparse extended-real bounded-variable least squares (BVLS) solution: for any
+`X : Matrix n p ℝ`, `y : n → ℝ`, and nonempty extended-real box `ℓ ≤ u` with `ℓ i < ⊤`,
+`⊥ < u i`, and at least one finite endpoint (`ℓ i ≠ ⊥ ∨ u i ≠ ⊤`) on each coordinate, there
+exists `βhat : p → ℝ` minimizing `leastSquaresLoss X y` over `ℓ ≤ β ≤ u` with at most `X.rank`
+strictly interior coordinates `ℓ j < (βhat j : EReal) < u j`. -/
+theorem extBvls_sparse {n p : Type*} [Fintype n] [Fintype p]
+    (X : Matrix n p ℝ) (y : n → ℝ) {ℓ u : p → EReal}
+    (hℓ : ∀ i, ℓ i < ⊤) (hu : ∀ i, ⊥ < u i) (hℓu : ℓ ≤ u)
+    (hbd : ∀ i, ℓ i ≠ ⊥ ∨ u i ≠ ⊤) :
+    ∃ βhat : p → ℝ, IsExtBVLSSol X y ℓ u βhat ∧
+      (extBvlsInteriorSupport ℓ u βhat).card ≤ X.rank := by
+  classical
+  let p' := {j : p // ℓ j < u j}
+  let lift : (p' → ℝ) → (p → ℝ) := fun β' j ↦
+    if h : ℓ j < u j then β' ⟨j, h⟩ else (ℓ j).toReal
+  let restrict : (p → ℝ) → (p' → ℝ) := fun β j ↦ β j.1
+  let X' : Matrix n p' ℝ := X.submatrix id Subtype.val
+  let y' : n → ℝ := fun i ↦ y i - ∑ j : p, if ℓ j < u j then 0 else X i j * (ℓ j).toReal
+  let ℓ' : p' → EReal := fun j ↦ ℓ j.1
+  let u' : p' → EReal := fun j ↦ u j.1
+  have hloss_lift : ∀ β' : p' → ℝ,
+      leastSquaresLoss X y (lift β') = leastSquaresLoss X' y' β' := by
+    intro β'
+    simp only [leastSquaresLoss_apply]
+    congr 1
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hsplit : (X *ᵥ lift β') i =
+        (X' *ᵥ β') i + ∑ j : p, if ℓ j < u j then 0 else X i j * (ℓ j).toReal := by
+      have hsplit_sum : ∀ j : p, X i j * lift β' j =
+          (if h : ℓ j < u j then X i j * β' ⟨j, h⟩ else 0) +
+          (if ℓ j < u j then 0 else X i j * (ℓ j).toReal) := by
+        intro j
+        by_cases h : ℓ j < u j <;> simp [lift, h]
+      rw [Matrix.mulVec, dotProduct]
+      simp_rw [hsplit_sum, Finset.sum_add_distrib]
+      congr 1
+      have hsub : (∑ j : p, if h : ℓ j < u j then X i j * β' ⟨j, h⟩ else 0) =
+          ∑ j : p', X i j.1 * β' j := by
+        have h1 : (∑ j : p, if h : ℓ j < u j then X i j * β' ⟨j, h⟩ else 0) =
+            ∑ j ∈ Finset.univ.filter (fun j ↦ ℓ j < u j),
+              if h : ℓ j < u j then X i j * β' ⟨j, h⟩ else 0 := by
+          rw [Finset.sum_filter]
+          exact Finset.sum_congr rfl fun j _ ↦ by split_ifs <;> rfl
+        rw [h1, ← Finset.sum_coe_sort (Finset.univ.filter (fun j ↦ ℓ j < u j))]
+        let e : p' ≃ ↥(Finset.univ.filter (fun j ↦ ℓ j < u j)) :=
+          { toFun := fun j ↦ ⟨j.1, Finset.mem_filter.mpr ⟨Finset.mem_univ j.1, j.2⟩⟩
+            invFun := fun j ↦ ⟨j.1, (Finset.mem_filter.mp j.2).2⟩
+            left_inv := fun _ ↦ rfl
+            right_inv := fun _ ↦ rfl }
+        exact (Fintype.sum_equiv e _ _ fun j ↦ by simp [e, j.2]).symm
+      rw [hsub]
+      rfl
+    rw [hsplit]
+    dsimp only [y']
+    ring
+  have hfixed : ∀ {j : p}, ¬ ℓ j < u j → ℓ j = u j ∧ ℓ j ≠ ⊥ := by
+    intro j hnot
+    have heq : ℓ j = u j := le_antisymm (hℓu j) (le_of_not_gt hnot)
+    have hne : ℓ j ≠ ⊥ := by rw [heq]; exact (hu j).ne'
+    exact ⟨heq, hne⟩
+  have hlift_mem : ∀ {β' : p' → ℝ},
+      (∀ j : p', ℓ' j ≤ (β' j : EReal) ∧ (β' j : EReal) ≤ u' j) →
+      ∀ j : p, ℓ j ≤ (lift β' j : EReal) ∧ (lift β' j : EReal) ≤ u j := by
+    intro β' hβ' j
+    by_cases h : ℓ j < u j
+    · simp only [lift, h, ↓reduceDIte]
+      exact hβ' ⟨j, h⟩
+    · obtain ⟨heq, hne⟩ := hfixed h
+      simp only [lift, h, ↓reduceDIte]
+      rw [EReal.coe_toReal (hℓ j).ne hne]
+      exact ⟨le_rfl, heq.le⟩
+  have hlift_restrict : ∀ {β : p → ℝ},
+      (∀ j : p, ℓ j ≤ (β j : EReal) ∧ (β j : EReal) ≤ u j) →
+      lift (restrict β) = β := by
+    intro β hβ
+    ext j
+    by_cases h : ℓ j < u j
+    · simp [lift, restrict, h]
+    · obtain ⟨heq, hne⟩ := hfixed h
+      simp only [lift, h, ↓reduceDIte]
+      have h1 := (hβ j).1
+      have h2 := (hβ j).2
+      rw [← heq] at h2
+      exact EReal.coe_injective
+        ((EReal.coe_toReal (hℓ j).ne hne).trans (le_antisymm h1 h2))
+  obtain ⟨βhat', hsol', hcard'⟩ := extBvls_sparse_strict X' y'
+    (fun j ↦ hℓ j.1) (fun j ↦ hu j.1) (fun j ↦ j.2) (fun j ↦ hbd j.1)
+  rw [isExtBVLSSol_iff] at hsol'
+  refine ⟨lift βhat', (isExtBVLSSol_iff).mpr ⟨hlift_mem hsol'.1, fun β hβ ↦ ?_⟩, ?_⟩
+  · rw [hloss_lift, ← hlift_restrict hβ, hloss_lift]
+    exact hsol'.2 (restrict β) fun j ↦ hβ j.1
+  · have hsub : extBvlsInteriorSupport ℓ u (lift βhat') ⊆
+        (extBvlsInteriorSupport ℓ' u' βhat').image Subtype.val := by
+      intro j hj
+      rw [mem_extBvlsInteriorSupport_iff] at hj
+      have hlt : ℓ j < u j := hj.1.trans hj.2
+      rw [Finset.mem_image]
+      refine ⟨⟨j, hlt⟩, ?_, rfl⟩
+      rw [mem_extBvlsInteriorSupport_iff]
+      simpa [lift, hlt, ℓ', u'] using hj
+    calc (extBvlsInteriorSupport ℓ u (lift βhat')).card
+        ≤ ((extBvlsInteriorSupport ℓ' u' βhat').image Subtype.val).card :=
+          Finset.card_le_card hsub
+      _ ≤ (extBvlsInteriorSupport ℓ' u' βhat').card := Finset.card_image_le
+      _ ≤ X'.rank := hcard'
+      _ ≤ X.rank := rank_submatrix_cols_le X Subtype.val
 
 /-- Existence of a sparse inequality-simplex constrained least squares (ISLS) solution: for any
 `X : Matrix n p ℝ`, `y : n → ℝ`, and `0 ≤ C`, there exists `βhat : p → ℝ` minimizing

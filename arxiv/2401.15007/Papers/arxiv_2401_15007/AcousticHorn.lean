@@ -11,14 +11,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2401_15007.NoiseEstimation
 public import PaperLib.Analysis.PolyhedralBanach.Hyperrectangle
-public import Mathlib.Analysis.InnerProductSpace.Laplacian
+public import PaperLib.Probability.Concentration.EmpiricalBernstein
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.InnerProductSpace.Laplacian
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Probability.Moments.Variance
 
+import Papers.arxiv_2401_15007.NoiseEstimation
 import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Abs
@@ -70,7 +74,7 @@ Anchored to `siam_arxiv.tex` (`arXiv:2401.15007v2`):
   formalization notes on the sign-indicator threshold in `(A.4)`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Set
 open scoped Topology BigOperators Gradient RealInnerProductSpace NNReal ProbabilityTheory
@@ -88,12 +92,12 @@ noncomputable def helmholtz2DOp (kHat : ℂ) (u : EuclideanSpace ℝ (Fin 2) →
   Laplacian.laplacian u x + kHat ^ 2 * u x
 
 theorem helmholtz2DOp_def (kHat : ℂ) (u : EuclideanSpace ℝ (Fin 2) → ℂ) :
-    helmholtz2DOp kHat u = fun x ↦ Laplacian.laplacian u x + kHat ^ 2 * u x := rfl
+    helmholtz2DOp kHat u = fun x ↦ Laplacian.laplacian u x + kHat ^ 2 * u x := by rfl
 
 @[simp, grind =]
 theorem helmholtz2DOp_apply (kHat : ℂ) (u : EuclideanSpace ℝ (Fin 2) → ℂ)
     (x : EuclideanSpace ℝ (Fin 2)) :
-    helmholtz2DOp kHat u x = Laplacian.laplacian u x + kHat ^ 2 * u x := rfl
+    helmholtz2DOp kHat u x = Laplacian.laplacian u x + kHat ^ 2 * u x := by rfl
 
 private lemma iteratedFDeriv_two_eq_second_dir_deriv {u : EuclideanSpace ℝ (Fin 2) → ℂ}
     (hu : ContDiff ℝ 2 u) (x e : EuclideanSpace ℝ (Fin 2)) :
@@ -147,7 +151,7 @@ def IsHelmholtz2DSol (kHat : ℂ) (u : EuclideanSpace ℝ (Fin 2) → ℂ) : Pro
 
 theorem isHelmholtz2DSol_def (kHat : ℂ) (u : EuclideanSpace ℝ (Fin 2) → ℂ) :
     IsHelmholtz2DSol kHat u =
-      (ContDiff ℝ 2 u ∧ ∀ x : EuclideanSpace ℝ (Fin 2), helmholtz2DOp kHat u x = 0) := rfl
+      (ContDiff ℝ 2 u ∧ ∀ x : EuclideanSpace ℝ (Fin 2), helmholtz2DOp kHat u x = 0) := by rfl
 
 @[simp, grind =]
 theorem isHelmholtz2DSol_iff (kHat : ℂ) (u : EuclideanSpace ℝ (Fin 2) → ℂ) :
@@ -229,11 +233,11 @@ noncomputable def hornEfficiency {n : ℕ} {Ξ Γ : Type*} [MeasurableSpace Γ] 
 
 theorem hornEfficiency_def {n : ℕ} {Ξ Γ : Type*} [MeasurableSpace Γ] (μΓ : Measure Γ)
     (u : EuclideanSpace ℝ (Fin n) → Ξ → Γ → ℝ) (b : EuclideanSpace ℝ (Fin n)) :
-    hornEfficiency μΓ u b = fun ξ ↦ |(∫ t, u b ξ t ∂μΓ) - 1| := rfl
+    hornEfficiency μΓ u b = fun ξ ↦ |(∫ t, u b ξ t ∂μΓ) - 1| := by rfl
 
 @[simp, grind =] theorem hornEfficiency_apply {n : ℕ} {Ξ Γ : Type*} [MeasurableSpace Γ]
     (μΓ : Measure Γ) (u : EuclideanSpace ℝ (Fin n) → Ξ → Γ → ℝ) (b : EuclideanSpace ℝ (Fin n))
-    (ξ : Ξ) : hornEfficiency μΓ u b ξ = |(∫ t, u b ξ t ∂μΓ) - 1| := rfl
+    (ξ : Ξ) : hornEfficiency μΓ u b ξ = |(∫ t, u b ξ t ∂μΓ) - 1| := by rfl
 
 /-- Complex-valued acoustic horn efficiency functional $s_{\mathbb{C}}(b, \xi) =
 \left\|\int_\Gamma u(b, \xi, t)\,d\mu_\Gamma(t) - 1\right\|$ for a complex Helmholtz velocity
@@ -244,11 +248,11 @@ noncomputable def hornEfficiencyComplex {n : ℕ} {Ξ Γ : Type*} [MeasurableSpa
 
 theorem hornEfficiencyComplex_def {n : ℕ} {Ξ Γ : Type*} [MeasurableSpace Γ] (μΓ : Measure Γ)
     (u : EuclideanSpace ℝ (Fin n) → Ξ → Γ → ℂ) (b : EuclideanSpace ℝ (Fin n)) :
-    hornEfficiencyComplex μΓ u b = fun ξ ↦ ‖(∫ t, u b ξ t ∂μΓ) - 1‖ := rfl
+    hornEfficiencyComplex μΓ u b = fun ξ ↦ ‖(∫ t, u b ξ t ∂μΓ) - 1‖ := by rfl
 
 @[simp, grind =] theorem hornEfficiencyComplex_apply {n : ℕ} {Ξ Γ : Type*} [MeasurableSpace Γ]
     (μΓ : Measure Γ) (u : EuclideanSpace ℝ (Fin n) → Ξ → Γ → ℂ) (b : EuclideanSpace ℝ (Fin n))
-    (ξ : Ξ) : hornEfficiencyComplex μΓ u b ξ = ‖(∫ t, u b ξ t ∂μΓ) - 1‖ := rfl
+    (ξ : Ξ) : hornEfficiencyComplex μΓ u b ξ = ‖(∫ t, u b ξ t ∂μΓ) - 1‖ := by rfl
 
 /-- Compatibility of `hornEfficiencyComplex` with `hornEfficiency` for real-valued inlet fields
 embedded into `ℂ`. -/
@@ -268,12 +272,12 @@ noncomputable def robustDesignObj {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (�
 
 theorem robustDesignObj_def {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (μω : Measure Ω)
     (s : EuclideanSpace ℝ (Fin n) → Ω → ℝ) : robustDesignObj μω s =
-      fun b ↦ (∫ ω, s b ω ∂μω) + 3 * Real.sqrt (ProbabilityTheory.variance (s b) μω) := rfl
+      fun b ↦ (∫ ω, s b ω ∂μω) + 3 * Real.sqrt (ProbabilityTheory.variance (s b) μω) := by rfl
 
 @[simp, grind =] theorem robustDesignObj_apply {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μω : Measure Ω) (s : EuclideanSpace ℝ (Fin n) → Ω → ℝ) (b : EuclideanSpace ℝ (Fin n)) :
     robustDesignObj μω s b =
-      (∫ ω, s b ω ∂μω) + 3 * Real.sqrt (ProbabilityTheory.variance (s b) μω) := rfl
+      (∫ ω, s b ω ∂μω) + 3 * Real.sqrt (ProbabilityTheory.variance (s b) μω) := by rfl
 
 /-- Batch sample mean $\bar s(b, \Xi) = \frac{1}{N}\sum_{i=0}^{N-1} s(b, \xi_i)$, defined via
 `ProbabilityTheory.sampleMean`. -/
@@ -283,11 +287,11 @@ noncomputable def batchSampleMean {n N : ℕ} {Ξ : Type*}
 
 theorem batchSampleMean_def {n N : ℕ} {Ξ : Type*} (s : EuclideanSpace ℝ (Fin n) → Ξ → ℝ)
     (b : EuclideanSpace ℝ (Fin n)) : batchSampleMean (N := N) s b =
-      fun batch ↦ ProbabilityTheory.sampleMean (fun i ↦ s b (batch i)) := rfl
+      fun batch ↦ ProbabilityTheory.sampleMean (fun i ↦ s b (batch i)) := by rfl
 
 @[simp, grind =] theorem batchSampleMean_apply {n N : ℕ} {Ξ : Type*}
     (s : EuclideanSpace ℝ (Fin n) → Ξ → ℝ) (b : EuclideanSpace ℝ (Fin n)) (batch : Fin N → Ξ) :
-    batchSampleMean s b batch = ProbabilityTheory.sampleMean (fun i ↦ s b (batch i)) := rfl
+    batchSampleMean s b batch = ProbabilityTheory.sampleMean (fun i ↦ s b (batch i)) := by rfl
 
 /-- Batch sample variance $S(b, \Xi)^2 = \frac{1}{N-1}\sum_{i=0}^{N-1} (s(b, \xi_i) - \bar s(b,
 \Xi))^2$, defined via `ProbabilityTheory.unbiasedSampleVariance`. -/
@@ -297,12 +301,12 @@ noncomputable def batchSampleVar {n N : ℕ} {Ξ : Type*}
 
 theorem batchSampleVar_def {n N : ℕ} {Ξ : Type*} (s : EuclideanSpace ℝ (Fin n) → Ξ → ℝ)
     (b : EuclideanSpace ℝ (Fin n)) : batchSampleVar (N := N) s b =
-      fun batch ↦ ProbabilityTheory.unbiasedSampleVariance (fun i ↦ s b (batch i)) := rfl
+      fun batch ↦ ProbabilityTheory.unbiasedSampleVariance (fun i ↦ s b (batch i)) := by rfl
 
 @[simp, grind =] theorem batchSampleVar_apply {n N : ℕ} {Ξ : Type*}
     (s : EuclideanSpace ℝ (Fin n) → Ξ → ℝ) (b : EuclideanSpace ℝ (Fin n)) (batch : Fin N → Ξ) :
-    batchSampleVar s b batch = ProbabilityTheory.unbiasedSampleVariance (fun i ↦ s b (batch i)) :=
-  rfl
+    batchSampleVar s b batch =
+      ProbabilityTheory.unbiasedSampleVariance (fun i ↦ s b (batch i)) := by rfl
 
 /-- Noisy batch approximation $\tilde f(b, \Xi) = \bar s(b, \Xi) + 3\sqrt{S(b, \Xi)^2}$ of the
 robust design objective, defined via `batchSampleMean` and
@@ -315,13 +319,13 @@ noncomputable def noisyDesignObj {n N : ℕ} {Ξ : Type*}
 theorem noisyDesignObj_def {n N : ℕ} {Ξ : Type*} (s : EuclideanSpace ℝ (Fin n) → Ξ → ℝ)
     (b : EuclideanSpace ℝ (Fin n)) : noisyDesignObj (N := N) s b = fun batch ↦
       batchSampleMean s b batch +
-        3 * ProbabilityTheory.unbiasedSampleStdDev (fun i ↦ s b (batch i)) := rfl
+        3 * ProbabilityTheory.unbiasedSampleStdDev (fun i ↦ s b (batch i)) := by rfl
 
 @[simp, grind =] theorem noisyDesignObj_apply {n N : ℕ} {Ξ : Type*}
     (s : EuclideanSpace ℝ (Fin n) → Ξ → ℝ) (b : EuclideanSpace ℝ (Fin n)) (batch : Fin N → Ξ) :
     noisyDesignObj s b batch =
       batchSampleMean s b batch +
-        3 * ProbabilityTheory.unbiasedSampleStdDev (fun i ↦ s b (batch i)) := rfl
+        3 * ProbabilityTheory.unbiasedSampleStdDev (fun i ↦ s b (batch i)) := by rfl
 
 end HelmholtzAndDesignProblem
 
@@ -469,7 +473,7 @@ theorem hasGradientAt_noisyDesignObj {n N : ℕ} {Ξ : Type*}
 `I` rather than comparison against `1`. -/
 noncomputable def paperInletSign (I : ℝ) : ℝ := if 0 ≤ I then 1 else -1
 
-theorem paperInletSign_def (I : ℝ) : paperInletSign I = if 0 ≤ I then 1 else -1 := rfl
+theorem paperInletSign_def (I : ℝ) : paperInletSign I = if 0 ≤ I then 1 else -1 := by rfl
 
 @[simp, grind =]
 theorem paperInletSign_of_nonneg {I : ℝ} (hI : 0 ≤ I) : paperInletSign I = 1 := by
@@ -483,7 +487,7 @@ theorem paperInletSign_of_neg {I : ℝ} (hI : I < 0) : paperInletSign I = -1 := 
 the nondifferentiable kink `I = 1`. -/
 noncomputable def repairedInletSign (I : ℝ) : ℝ := if 1 < I then 1 else -1
 
-theorem repairedInletSign_def (I : ℝ) : repairedInletSign I = if 1 < I then 1 else -1 := rfl
+theorem repairedInletSign_def (I : ℝ) : repairedInletSign I = if 1 < I then 1 else -1 := by rfl
 
 @[simp, grind =]
 theorem repairedInletSign_of_one_lt {I : ℝ} (hI : 1 < I) : repairedInletSign I = 1 := by

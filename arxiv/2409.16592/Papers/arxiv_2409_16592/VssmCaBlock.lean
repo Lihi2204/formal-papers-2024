@@ -12,10 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2409_16592.ChannelsAndMetrics
-public import Papers.arxiv_2409_16592.ContinuousAndDiscreteSSM
 public import Papers.arxiv_2409_16592.GssmAndGlobalCapture
 public import Papers.arxiv_2409_16592.CsiRestAndMambaParams
 
+import Papers.arxiv_2409_16592.ContinuousAndDiscreteSSM
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Complex.Norm
 import Mathlib.Data.Fintype.BigOperators
@@ -36,7 +36,8 @@ Model* (`arXiv:2409.16592v1`), under standard Lean axioms.
 ## Main declarations
 
 - Spatial & complex primitives: `applyPixelLayerNorm`, `applyPixelFc`, `applyPixelChannelMlp`,
-  `Conv2dParams`, `conv2dSame`, `conv2dSame_kernel_one`, `PatchMergeParams`, `patchMergeForward`,
+  `Conv2dParams`, `conv2dSame`, `conv2dSame_kernel_one`, `conv2dDepthwiseSame`,
+  `conv2dDepthwiseSame_kernel_one`, `PatchMergeParams`, `patchMergeForward`,
   `PatchDivideParams`, `patchDivideForward`, `realPatchesToComplex`, `complexToRealPatches`,
   `complexSignalEnergy_realPatchesToComplex`, `mmseEqualizerWithPower`,
   `mmseEqualizerWithPower_one`.
@@ -52,10 +53,11 @@ From `MambaJSCC-v7.tex` (`arXiv:2409.16592v1`):
 - Section II.B and Fig. 1(a): `PatchMergeParams`, `patchMergeForward`,
   `PatchDivideParams`, `patchDivideForward`, `Conv2dParams`, `conv2dSame`, `realPatchesToComplex`,
   `complexToRealPatches`, `mmseEqualizerWithPower`.
-- Section III.C and Fig. 1(b): pixelwise primitives `applyPixelLayerNorm`, `applyPixelFc`,
-  `applyPixelChannelMlp`, `VssmCaParams`, `vssmCaForward`, `vssmCaBlock`, branch-1 skip
-  equivalence `vssmCaBranch1Skip_eq_diagonal_fcAffine`, zero-SNR reduction
-  `vssmCaBlock_zero_snr_no_refresh_eq_biGssmOp`, and non-degenerate SNR sensitivity
+- Section III.C and Fig. 1(b) (`figs/Mamba_Model.pdf`): pixelwise primitives `applyPixelLayerNorm`
+  (both the initial LayerNorm and the pre-C-MLP LayerNorm explicitly depicted in Fig. 1(b)),
+  `applyPixelFc`, `conv2dDepthwiseSame`, `applyPixelChannelMlp`, `VssmCaParams`, `vssmCaForward`,
+  `vssmCaBlock`, branch-1 skip equivalence `vssmCaBranch1Skip_eq_diagonal_fcAffine`, zero-SNR
+  reduction `vssmCaBlock_zero_snr_no_refresh_eq_biGssmOp`, and non-degenerate SNR sensitivity
   `exists_vssmCaBlock_snr_sensitive`.
 
 ## Formalization Notes
@@ -65,7 +67,7 @@ None.
 
 namespace Papers.arxiv_2409_16592
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -85,13 +87,13 @@ noncomputable def applyPixelLayerNorm {C H W : ℕ} (eps : ℝ) (γ β : Fin C �
 /-- Definitional unfolding of `applyPixelLayerNorm`. -/
 theorem applyPixelLayerNorm_def {C H W : ℕ} (eps : ℝ) (γ β : Fin C → ℝ)
     (X : Fin C → Fin H → Fin W → ℝ) : applyPixelLayerNorm eps γ β X =
-      fun c i j ↦ NeuralNetwork.layerNorm eps γ β (fun c' ↦ X c' i j) c := rfl
+      fun c i j ↦ NeuralNetwork.layerNorm eps γ β (fun c' ↦ X c' i j) c := by rfl
 
 /-- Coordinatewise `NeuralNetwork.layerNorm` form of `applyPixelLayerNorm`. -/
 theorem applyPixelLayerNorm_eq {C H W : ℕ} (eps : ℝ) (γ β : Fin C → ℝ)
     (X : Fin C → Fin H → Fin W → ℝ) (c : Fin C) (i : Fin H) (j : Fin W) :
     applyPixelLayerNorm eps γ β X c i j =
-      NeuralNetwork.layerNorm eps γ β (fun c' ↦ X c' i j) c := rfl
+      NeuralNetwork.layerNorm eps γ β (fun c' ↦ X c' i j) c := by rfl
 
 /-- Expanded coordinatewise evaluation of `applyPixelLayerNorm`. -/
 @[simp, grind =] theorem applyPixelLayerNorm_apply {C H W : ℕ} (eps : ℝ) (γ β : Fin C → ℝ)
@@ -110,13 +112,13 @@ def applyPixelFc {cIn cOut H W : ℕ} (weight : Matrix (Fin cOut) (Fin cIn) ℝ)
 theorem applyPixelFc_def {cIn cOut H W : ℕ} (weight : Matrix (Fin cOut) (Fin cIn) ℝ)
     (bias : Fin cOut → ℝ) (X : Fin cIn → Fin H → Fin W → ℝ) :
     applyPixelFc weight bias X =
-      fun c i j ↦ NeuralNetwork.AffineLayer.eval ⟨weight, bias⟩ (fun c' ↦ X c' i j) c := rfl
+      fun c i j ↦ NeuralNetwork.AffineLayer.eval ⟨weight, bias⟩ (fun c' ↦ X c' i j) c := by rfl
 
 /-- Coordinatewise `NeuralNetwork.AffineLayer.eval` form of `applyPixelFc`. -/
 theorem applyPixelFc_eq {cIn cOut H W : ℕ} (weight : Matrix (Fin cOut) (Fin cIn) ℝ)
     (bias : Fin cOut → ℝ) (X : Fin cIn → Fin H → Fin W → ℝ) (c : Fin cOut) (i : Fin H)
     (j : Fin W) : applyPixelFc weight bias X c i j =
-      NeuralNetwork.AffineLayer.eval ⟨weight, bias⟩ (fun c' ↦ X c' i j) c := rfl
+      NeuralNetwork.AffineLayer.eval ⟨weight, bias⟩ (fun c' ↦ X c' i j) c := by rfl
 
 /-- Expanded coordinatewise evaluation of `applyPixelFc`. -/
 @[simp, grind =] theorem applyPixelFc_apply {cIn cOut H W : ℕ}
@@ -137,14 +139,14 @@ theorem applyPixelChannelMlp_def {C Hmlp H W : ℕ} (W₁ : Matrix (Fin Hmlp) (F
     (b₁ : Fin Hmlp → ℝ) (W₂ : Matrix (Fin C) (Fin Hmlp) ℝ) (b₂ : Fin C → ℝ) (act : ℝ → ℝ)
     (X : Fin C → Fin H → Fin W → ℝ) : applyPixelChannelMlp W₁ b₁ W₂ b₂ act X =
       fun c i j ↦ NeuralNetwork.FeedForwardSublayer.eval ⟨⟨W₁, b₁⟩, ⟨W₂, b₂⟩⟩ act
-        (fun c' ↦ X c' i j) c := rfl
+        (fun c' ↦ X c' i j) c := by rfl
 
 /-- Coordinatewise `NeuralNetwork.FeedForwardSublayer.eval` form of `applyPixelChannelMlp`. -/
 theorem applyPixelChannelMlp_eq {C Hmlp H W : ℕ} (W₁ : Matrix (Fin Hmlp) (Fin C) ℝ)
     (b₁ : Fin Hmlp → ℝ) (W₂ : Matrix (Fin C) (Fin Hmlp) ℝ) (b₂ : Fin C → ℝ) (act : ℝ → ℝ)
     (X : Fin C → Fin H → Fin W → ℝ) (c : Fin C) (i : Fin H) (j : Fin W) :
     applyPixelChannelMlp W₁ b₁ W₂ b₂ act X c i j =
-      NeuralNetwork.FeedForwardSublayer.eval ⟨⟨W₁, b₁⟩, ⟨W₂, b₂⟩⟩ act (fun c' ↦ X c' i j) c :=
+      NeuralNetwork.FeedForwardSublayer.eval ⟨⟨W₁, b₁⟩, ⟨W₂, b₂⟩⟩ act (fun c' ↦ X c' i j) c := by
   rfl
 
 /-- Expanded coordinatewise evaluation of `applyPixelChannelMlp`. -/
@@ -179,7 +181,8 @@ theorem conv2dSame_def {cIn cOut kh kw H W : ℕ} (p : Conv2dParams cIn cOut kh 
       ∑ v : Fin kw, let ii : ℤ := (i.1 : ℤ) + (u.1 : ℤ) - ((kh / 2 : ℕ) : ℤ)
       let jj : ℤ := (j.1 : ℤ) + (v.1 : ℤ) - ((kw / 2 : ℕ) : ℤ)
       if h : 0 ≤ ii ∧ ii < (H : ℤ) ∧ 0 ≤ jj ∧ jj < (W : ℤ) then
-        p.weight co ci u v * X ci ⟨ii.toNat, by omega⟩ ⟨jj.toNat, by omega⟩ else 0) + p.bias co :=
+        p.weight co ci u v * X ci ⟨ii.toNat, by omega⟩ ⟨jj.toNat, by omega⟩
+      else 0) + p.bias co := by
   rfl
 
 /-- Coordinatewise evaluation of `conv2dSame`. -/
@@ -189,7 +192,8 @@ theorem conv2dSame_def {cIn cOut kh kw H W : ℕ} (p : Conv2dParams cIn cOut kh 
       ∑ u : Fin kh, ∑ v : Fin kw, let ii : ℤ := (i.1 : ℤ) + (u.1 : ℤ) - ((kh / 2 : ℕ) : ℤ)
       let jj : ℤ := (j.1 : ℤ) + (v.1 : ℤ) - ((kw / 2 : ℕ) : ℤ)
       if h : 0 ≤ ii ∧ ii < (H : ℤ) ∧ 0 ≤ jj ∧ jj < (W : ℤ) then
-        p.weight co ci u v * X ci ⟨ii.toNat, by omega⟩ ⟨jj.toNat, by omega⟩ else 0) + p.bias co :=
+        p.weight co ci u v * X ci ⟨ii.toNat, by omega⟩ ⟨jj.toNat, by omega⟩
+      else 0) + p.bias co := by
   rfl
 
 /-- A `1 × 1` `conv2dSame` reduces exactly to a pixel-wise affine `applyPixelFc` transform. -/
@@ -204,6 +208,66 @@ theorem conv2dSame_kernel_one {cIn cOut H W : ℕ} (p : Conv2dParams cIn cOut 1 
   · simp
   · exact absurd ⟨Int.natCast_nonneg _, Int.ofNat_lt.mpr i.isLt,
       Int.natCast_nonneg _, Int.ofNat_lt.mpr j.isLt⟩ h
+
+/-- Same-padded 2D depthwise spatial convolution over `Fin C → Fin H → Fin W → ℝ`,
+using centered zero-padding with offset `(kh / 2, kw / 2)`. -/
+def conv2dDepthwiseSame {C kh kw H W : ℕ} (K : Fin C → Fin kh → Fin kw → ℝ)
+    (b : Fin C → ℝ) (X : Fin C → Fin H → Fin W → ℝ) : Fin C → Fin H → Fin W → ℝ :=
+  fun c i j ↦ (∑ u : Fin kh, ∑ v : Fin kw,
+    let ii : ℤ := (i.1 : ℤ) + (u.1 : ℤ) - ((kh / 2 : ℕ) : ℤ)
+    let jj : ℤ := (j.1 : ℤ) + (v.1 : ℤ) - ((kw / 2 : ℕ) : ℤ)
+    if h : 0 ≤ ii ∧ ii < (H : ℤ) ∧ 0 ≤ jj ∧ jj < (W : ℤ) then
+      K c u v * X c ⟨ii.toNat, by omega⟩ ⟨jj.toNat, by omega⟩ else 0) + b c
+
+/-- Definitional unfolding of `conv2dDepthwiseSame`. -/
+theorem conv2dDepthwiseSame_def {C kh kw H W : ℕ} (K : Fin C → Fin kh → Fin kw → ℝ)
+    (b : Fin C → ℝ) (X : Fin C → Fin H → Fin W → ℝ) :
+    conv2dDepthwiseSame K b X = fun c i j ↦ (∑ u : Fin kh, ∑ v : Fin kw,
+      let ii : ℤ := (i.1 : ℤ) + (u.1 : ℤ) - ((kh / 2 : ℕ) : ℤ)
+      let jj : ℤ := (j.1 : ℤ) + (v.1 : ℤ) - ((kw / 2 : ℕ) : ℤ)
+      if h : 0 ≤ ii ∧ ii < (H : ℤ) ∧ 0 ≤ jj ∧ jj < (W : ℤ) then
+        K c u v * X c ⟨ii.toNat, by omega⟩ ⟨jj.toNat, by omega⟩ else 0) + b c := by
+  rfl
+
+/-- Coordinatewise evaluation of `conv2dDepthwiseSame`. -/
+@[simp, grind =] theorem conv2dDepthwiseSame_apply {C kh kw H W : ℕ}
+    (K : Fin C → Fin kh → Fin kw → ℝ) (b : Fin C → ℝ) (X : Fin C → Fin H → Fin W → ℝ)
+    (c : Fin C) (i : Fin H) (j : Fin W) :
+    conv2dDepthwiseSame K b X c i j = (∑ u : Fin kh, ∑ v : Fin kw,
+      let ii : ℤ := (i.1 : ℤ) + (u.1 : ℤ) - ((kh / 2 : ℕ) : ℤ)
+      let jj : ℤ := (j.1 : ℤ) + (v.1 : ℤ) - ((kw / 2 : ℕ) : ℤ)
+      if h : 0 ≤ ii ∧ ii < (H : ℤ) ∧ 0 ≤ jj ∧ jj < (W : ℤ) then
+        K c u v * X c ⟨ii.toNat, by omega⟩ ⟨jj.toNat, by omega⟩ else 0) + b c := by
+  rfl
+
+/-- Applying `conv2dDepthwiseSame` to the zero tensor returns the channel bias `b`. -/
+theorem conv2dDepthwiseSame_zero_input {C kh kw H W : ℕ} (K : Fin C → Fin kh → Fin kw → ℝ)
+    (b : Fin C → ℝ) (c : Fin C) (i : Fin H) (j : Fin W) :
+    conv2dDepthwiseSame K b 0 c i j = b c := by
+  simp
+
+/-- For kernel size `1 × 1`, `conv2dDepthwiseSame` reduces to pointwise channel scaling plus
+bias. -/
+theorem conv2dDepthwiseSame_kernel_one {C H W : ℕ} (K : Fin C → Fin 1 → Fin 1 → ℝ)
+    (b : Fin C → ℝ) (X : Fin C → Fin H → Fin W → ℝ) (c : Fin C) (i : Fin H) (j : Fin W) :
+    conv2dDepthwiseSame K b X c i j = K c 0 0 * X c i j + b c := by
+  simp only [conv2dDepthwiseSame_apply, Fin.sum_univ_one, Fin.val_zero,
+    show (1 / 2 : ℕ) = 0 from rfl, Nat.cast_zero, add_zero, sub_zero]
+  split_ifs with h
+  · simp
+  · exact absurd ⟨Int.natCast_nonneg _, Int.ofNat_lt.mpr i.isLt,
+      Int.natCast_nonneg _, Int.ofNat_lt.mpr j.isLt⟩ h
+
+/-- Zero-bias `conv2dDepthwiseSame` is additive in the input tensor. -/
+theorem conv2dDepthwiseSame_add {C kh kw H W : ℕ} (K : Fin C → Fin kh → Fin kw → ℝ)
+    (X Y : Fin C → Fin H → Fin W → ℝ) :
+    conv2dDepthwiseSame K 0 (X + Y) =
+      conv2dDepthwiseSame K 0 X + conv2dDepthwiseSame K 0 Y := by
+  ext c i j
+  simp only [conv2dDepthwiseSame_apply, Pi.zero_apply, add_zero, Pi.add_apply,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun u _ ↦ Finset.sum_congr rfl fun v _ ↦ ?_
+  split_ifs <;> ring
 
 /-- Parameters for a 2D patch embedding or patch merging layer with downsampling `(rH, rW)`. -/
 @[ext] structure PatchMergeParams (cIn rH rW cOut : ℕ) where
@@ -229,14 +293,16 @@ noncomputable def patchMergeForward {cIn rH rW cOut H W : ℕ}
 theorem patchMergeForward_def {cIn rH rW cOut H W : ℕ} (p : PatchMergeParams cIn rH rW cOut)
     (X : Fin cIn → Fin (rH * H) → Fin (rW * W) → ℝ) : patchMergeForward p X =
       applyPixelFc p.fcWeight p.fcBias (applyPixelLayerNorm p.eps p.lnGamma p.lnBeta
-        (pixelUnshuffle (c := cIn) (kh := H) (kw := W) (rh := rH) (rw := rW) X)) := rfl
+        (pixelUnshuffle (c := cIn) (kh := H) (kw := W) (rh := rH) (rw := rW) X)) := by
+  cases p; rfl
 
 /-- Coordinatewise evaluation of `patchMergeForward`. -/
 theorem patchMergeForward_apply {cIn rH rW cOut H W : ℕ} (p : PatchMergeParams cIn rH rW cOut)
     (X : Fin cIn → Fin (rH * H) → Fin (rW * W) → ℝ) (co : Fin cOut) (i : Fin H) (j : Fin W) :
     patchMergeForward p X co i j = applyPixelFc p.fcWeight p.fcBias (applyPixelLayerNorm p.eps
       p.lnGamma p.lnBeta (pixelUnshuffle (c := cIn) (kh := H) (kw := W) (rh := rH) (rw := rW) X))
-      co i j := rfl
+      co i j := by
+  cases p; rfl
 
 /-- Parameters for a 2D patch division module upsampling spatially by factors `(rH, rW)`. -/
 @[ext] structure PatchDivideParams (cIn rH rW cOut : ℕ) where
@@ -263,14 +329,14 @@ noncomputable def patchDivideForward {cIn rH rW cOut H W : ℕ}
 theorem patchDivideForward_def {cIn rH rW cOut H W : ℕ} (p : PatchDivideParams cIn rH rW cOut)
     (X : Fin cIn → Fin H → Fin W → ℝ) : patchDivideForward p X = pixelShuffle (c := cOut)
       (kh := H) (kw := W) (rh := rH) (rw := rW) (applyPixelFc p.fcWeight p.fcBias
-        (applyPixelLayerNorm p.eps p.lnGamma p.lnBeta X)) := rfl
+        (applyPixelLayerNorm p.eps p.lnGamma p.lnBeta X)) := by rfl
 
 /-- Coordinatewise evaluation of `patchDivideForward`. -/
 theorem patchDivideForward_apply {cIn rH rW cOut H W : ℕ} (p : PatchDivideParams cIn rH rW cOut)
     (X : Fin cIn → Fin H → Fin W → ℝ) (co : Fin cOut) (i : Fin (rH * H)) (j : Fin (rW * W)) :
     patchDivideForward p X co i j = pixelShuffle (c := cOut) (kh := H) (kw := W) (rh := rH)
       (rw := rW) (applyPixelFc p.fcWeight p.fcBias
-        (applyPixelLayerNorm p.eps p.lnGamma p.lnBeta X)) co i j := rfl
+        (applyPixelLayerNorm p.eps p.lnGamma p.lnBeta X)) co i j := by rfl
 
 /-- Pack `(2 * c) × p × w` real latent patches into `c * p * w` complex channel symbols. -/
 def realPatchesToComplex {c p w : ℕ} (x : Fin (2 * c) → Fin p → Fin w → ℝ) :
@@ -288,26 +354,28 @@ def complexToRealPatches {c p w : ℕ} (q : Fin (c * p * w) → ℂ) :
 theorem realPatchesToComplex_def {c p w : ℕ} (x : Fin (2 * c) → Fin p → Fin w → ℝ) :
     realPatchesToComplex x = fun k ↦ let p1 := finProdFinEquiv.symm k
       let p2 := finProdFinEquiv.symm p1.1
-      ⟨x (finProdFinEquiv (0, p2.1)) p2.2 p1.2, x (finProdFinEquiv (1, p2.1)) p2.2 p1.2⟩ := rfl
+      ⟨x (finProdFinEquiv (0, p2.1)) p2.2 p1.2, x (finProdFinEquiv (1, p2.1)) p2.2 p1.2⟩ := by
+  rfl
 
 /-- Coordinatewise evaluation of `realPatchesToComplex`. -/
 @[simp, grind =] theorem realPatchesToComplex_apply {c p w : ℕ}
     (x : Fin (2 * c) → Fin p → Fin w → ℝ) (k : Fin (c * p * w)) :
     realPatchesToComplex x k = let p1 := finProdFinEquiv.symm k; let p2 := finProdFinEquiv.symm p1.1
-      ⟨x (finProdFinEquiv (0, p2.1)) p2.2 p1.2, x (finProdFinEquiv (1, p2.1)) p2.2 p1.2⟩ := rfl
+      ⟨x (finProdFinEquiv (0, p2.1)) p2.2 p1.2, x (finProdFinEquiv (1, p2.1)) p2.2 p1.2⟩ := by
+  rfl
 
 /-- Definitional unfolding of `complexToRealPatches`. -/
 theorem complexToRealPatches_def {c p w : ℕ} (q : Fin (c * p * w) → ℂ) :
     complexToRealPatches q = fun ch i j ↦ let pCh := finProdFinEquiv.symm ch
       let k := finProdFinEquiv (finProdFinEquiv (pCh.2, i), j)
-      if pCh.1 = 0 then (q k).re else (q k).im := rfl
+      if pCh.1 = 0 then (q k).re else (q k).im := by rfl
 
 /-- Coordinatewise evaluation of `complexToRealPatches`. -/
 @[simp, grind =] theorem complexToRealPatches_apply {c p w : ℕ} (q : Fin (c * p * w) → ℂ)
     (ch : Fin (2 * c)) (i : Fin p) (j : Fin w) :
     complexToRealPatches q ch i j = let pCh := finProdFinEquiv.symm ch
       let k := finProdFinEquiv (finProdFinEquiv (pCh.2, i), j)
-      if pCh.1 = 0 then (q k).re else (q k).im := rfl
+      if pCh.1 = 0 then (q k).re else (q k).im := by rfl
 
 /-- `complexToRealPatches` is a left inverse to `realPatchesToComplex`. -/
 @[simp, grind =] theorem complexToRealPatches_realPatchesToComplex {c p w : ℕ}
@@ -364,12 +432,12 @@ noncomputable def mmseEqualizerWithPower {k : ℕ} (Ptx : ℝ) (h : Fin k → �
 /-- Definitional unfolding of `mmseEqualizerWithPower`. -/
 theorem mmseEqualizerWithPower_def {k : ℕ} (Ptx : ℝ) (h : Fin k → ℂ) (σSq : ℝ) (r : Fin k → ℂ) :
     mmseEqualizerWithPower Ptx h σSq r =
-      fun i ↦ ((Ptx : ℂ) * star (h i) / ((Ptx * ‖h i‖ ^ 2 + σSq : ℝ) : ℂ)) * r i := rfl
+      fun i ↦ ((Ptx : ℂ) * star (h i) / ((Ptx * ‖h i‖ ^ 2 + σSq : ℝ) : ℂ)) * r i := by rfl
 
 /-- Coordinatewise evaluation of `mmseEqualizerWithPower`. -/
 @[simp, grind =] theorem mmseEqualizerWithPower_apply {k : ℕ} (Ptx : ℝ) (h : Fin k → ℂ)
     (σSq : ℝ) (r : Fin k → ℂ) (i : Fin k) : mmseEqualizerWithPower Ptx h σSq r i =
-      ((Ptx : ℂ) * star (h i) / ((Ptx * ‖h i‖ ^ 2 + σSq : ℝ) : ℂ)) * r i := rfl
+      ((Ptx : ℂ) * star (h i) / ((Ptx * ‖h i‖ ^ 2 + σSq : ℝ) : ℂ)) * r i := by rfl
 
 /-- At unit transmit power `Ptx = 1`, `mmseEqualizerWithPower` coincides with `mmseEqualizer`. -/
 theorem mmseEqualizerWithPower_one {k : ℕ} :
@@ -383,8 +451,8 @@ end SpatialPrimitives
 section VssmCaBlock
 
 /-- Learnable parameters of a Visual State Space Model with Channel Adaptation (VSSM-CA) block
-with input/output channels `C`, expanded branch channels `Cz`, depthwise 1D convolution kernel
-size `Ksz`, Mamba parameter dimension `O`, latent SSM dimension `N`, and channel-MLP hidden
+with input/output channels `C`, expanded branch channels `Cz`, depthwise 2D convolution kernel
+size `Ksz × Ksz`, Mamba parameter dimension `O`, latent SSM dimension `N`, and channel-MLP hidden
 dimension `Hmlp`. -/
 @[ext]
 structure VssmCaParams (C Cz Ksz O N Hmlp : ℕ) where
@@ -398,9 +466,9 @@ structure VssmCaParams (C Cz Ksz O N Hmlp : ℕ) where
   fc1Weight : Matrix (Fin Cz) (Fin C) ℝ
   /-- Branch 1 input linear projection bias vector. -/
   fc1Bias : Fin Cz → ℝ
-  /-- Branch 1 depthwise 1D convolution kernel. -/
-  convKernel : Fin Cz → Fin Ksz → ℝ
-  /-- Branch 1 depthwise 1D convolution bias. -/
+  /-- Branch 1 depthwise 2D convolution kernel `(Cz, Ksz, Ksz)`. -/
+  convKernel : Fin Cz → Fin Ksz → Fin Ksz → ℝ
+  /-- Branch 1 depthwise 2D convolution bias. -/
   convBias : Fin Cz → ℝ
   /-- Forward selective Mamba SSM parameters for each of the `Cz` sequences. -/
   ssmFwd : Fin Cz → MambaSsmParams O N
@@ -418,9 +486,11 @@ structure VssmCaParams (C Cz Ksz O N Hmlp : ℕ) where
   fcOutWeight : Matrix (Fin C) (Fin Cz) ℝ
   /-- Post-Hadamard output linear projection bias vector. -/
   fcOutBias : Fin C → ℝ
-  /-- Second layer normalization scale vector before C-MLP. -/
+  /-- Second layer normalization scale vector before C-MLP (depicted in Fig. 1(b),
+  `figs/Mamba_Model.pdf`, before the C-MLP block). -/
   ln2Gamma : Fin C → ℝ
-  /-- Second layer normalization shift vector before C-MLP. -/
+  /-- Second layer normalization shift vector before C-MLP (depicted in Fig. 1(b),
+  `figs/Mamba_Model.pdf`, before the C-MLP block). -/
   ln2Beta : Fin C → ℝ
   /-- Channel-MLP first layer weight matrix. -/
   mlpW1 : Matrix (Fin Hmlp) (Fin C) ℝ
@@ -432,7 +502,11 @@ structure VssmCaParams (C Cz Ksz O N Hmlp : ℕ) where
   mlpB2 : Fin C → ℝ
 
 /-- General forward pass of a VSSM-CA block parameterized by scan matrices `Rκ₁`, `Rκ₂`,
-channel-MLP activation `mlpAct`, CSI-ReST refresh interval `l_s`, and channel `snr`. -/
+channel-MLP activation `mlpAct`, CSI-ReST refresh interval `l_s`, and channel `snr`.
+In Branch 1, FC, 2D depthwise convolution, and SiLU act on the 2D patches before
+vectorizing into `Cz` 1D sequences via `rowMajorVec`; after the post-Hadamard FC + residual
+addition, the pre-C-MLP `Layer-norm` depicted in Fig. 1(b) (`figs/Mamba_Model.pdf`) precedes
+the channel MLP. -/
 noncomputable def vssmCaForward {C Cz Ksz O N Hmlp H W : ℕ}
     (p : VssmCaParams C Cz Ksz O N Hmlp)
     (Rκ₁ Rκ₂ : Matrix (Fin (H * W)) (Fin (H * W)) ℝ)
@@ -440,9 +514,9 @@ noncomputable def vssmCaForward {C Cz Ksz O N Hmlp H W : ℕ}
     (X : Fin C → Fin H → Fin W → ℝ) : Fin C → Fin H → Fin W → ℝ :=
   let xNorm1 := applyPixelLayerNorm p.eps p.ln1Gamma p.ln1Beta X
   let b1Fc := applyPixelFc p.fc1Weight p.fc1Bias xNorm1
-  let b1Flat : Fin Cz → Fin (H * W) → ℝ := fun c ↦ rowMajorVec (Matrix.of (b1Fc c))
-  let convOut := conv1dSame p.convKernel p.convBias b1Flat
-  let zSeq : Fin Cz → Fin (H * W) → ℝ := fun c t ↦ silu (convOut c t)
+  let b1Conv := conv2dDepthwiseSame p.convKernel p.convBias b1Fc
+  let b1Act : Fin Cz → Fin H → Fin W → ℝ := fun c i j ↦ silu (b1Conv c i j)
+  let zSeq : Fin Cz → Fin (H * W) → ℝ := fun c ↦ rowMajorVec (Matrix.of (b1Act c))
   let uSeq : Fin Cz → Fin (H * W) → ℝ := fun c ↦
     csiRestBiGssm (p.ssmFwd c) (p.ssmRev c) Rκ₁ Rκ₂ l_s snr (zSeq c) +
       (p.d1 c + p.d2 c) • zSeq c
@@ -461,8 +535,9 @@ theorem vssmCaForward_def {C Cz Ksz O N Hmlp H W : ℕ} (p : VssmCaParams C Cz K
     vssmCaForward p Rκ₁ Rκ₂ mlpAct l_s snr X =
       let xN := applyPixelLayerNorm p.eps p.ln1Gamma p.ln1Beta X
       let b1Fc := applyPixelFc p.fc1Weight p.fc1Bias xN
-      let cOut := conv1dSame p.convKernel p.convBias (fun c ↦ rowMajorVec (Matrix.of (b1Fc c)))
-      let z : Fin Cz → Fin (H * W) → ℝ := fun c t ↦ silu (cOut c t)
+      let b1Conv := conv2dDepthwiseSame p.convKernel p.convBias b1Fc
+      let z : Fin Cz → Fin (H * W) → ℝ :=
+        fun c ↦ rowMajorVec (Matrix.of fun i j ↦ silu (b1Conv c i j))
       let u : Fin Cz → Fin (H * W) → ℝ := fun c ↦
         csiRestBiGssm (p.ssmFwd c) (p.ssmRev c) Rκ₁ Rκ₂ l_s snr (z c) + (p.d1 c + p.d2 c) • z c
       let b1 : Fin Cz → Fin H → Fin W → ℝ := fun c i j ↦ reshapeRowMajor (u c) i j
@@ -470,7 +545,7 @@ theorem vssmCaForward_def {C Cz Ksz O N Hmlp H W : ℕ} (p : VssmCaParams C Cz K
       let y1 := applyPixelFc p.fcOutWeight p.fcOutBias (fun c i j ↦ b1 c i j * silu (b2Fc c i j))
         + X
       y1 + applyPixelChannelMlp p.mlpW1 p.mlpB1 p.mlpW2 p.mlpB2 mlpAct
-        (applyPixelLayerNorm p.eps p.ln2Gamma p.ln2Beta y1) := rfl
+        (applyPixelLayerNorm p.eps p.ln2Gamma p.ln2Beta y1) := by rfl
 
 /-- Coordinatewise evaluation of `vssmCaForward`. -/
 theorem vssmCaForward_apply {C Cz Ksz O N Hmlp H W : ℕ} (p : VssmCaParams C Cz Ksz O N Hmlp)
@@ -479,8 +554,9 @@ theorem vssmCaForward_apply {C Cz Ksz O N Hmlp H W : ℕ} (p : VssmCaParams C Cz
     vssmCaForward p Rκ₁ Rκ₂ mlpAct l_s snr X c i j =
       (let xN := applyPixelLayerNorm p.eps p.ln1Gamma p.ln1Beta X
       let b1Fc := applyPixelFc p.fc1Weight p.fc1Bias xN
-      let cOut := conv1dSame p.convKernel p.convBias (fun c' ↦ rowMajorVec (Matrix.of (b1Fc c')))
-      let z : Fin Cz → Fin (H * W) → ℝ := fun c' t ↦ silu (cOut c' t)
+      let b1Conv := conv2dDepthwiseSame p.convKernel p.convBias b1Fc
+      let z : Fin Cz → Fin (H * W) → ℝ :=
+        fun c' ↦ rowMajorVec (Matrix.of fun i' j' ↦ silu (b1Conv c' i' j'))
       let u : Fin Cz → Fin (H * W) → ℝ := fun c' ↦
         csiRestBiGssm (p.ssmFwd c') (p.ssmRev c') Rκ₁ Rκ₂ l_s snr (z c') +
           (p.d1 c' + p.d2 c') • z c'
@@ -489,7 +565,7 @@ theorem vssmCaForward_apply {C Cz Ksz O N Hmlp H W : ℕ} (p : VssmCaParams C Cz
       let y1 := applyPixelFc p.fcOutWeight p.fcOutBias
         (fun c' i' j' ↦ b1 c' i' j' * silu (b2Fc c' i' j')) + X
       y1 c i j + applyPixelChannelMlp p.mlpW1 p.mlpB1 p.mlpW2 p.mlpB2 mlpAct
-        (applyPixelLayerNorm p.eps p.ln2Gamma p.ln2Beta y1) c i j) := rfl
+        (applyPixelLayerNorm p.eps p.ln2Gamma p.ln2Beta y1) c i j) := by rfl
 
 /-- Canonical VSSM-CA block instantiating `vssmCaForward` with bidirectional forward/reverse
 scan matrices (`idScanMatrix`, `revScanMatrix`) and `silu` C-MLP activation. -/
@@ -500,13 +576,13 @@ noncomputable def vssmCaBlock {C Cz Ksz O N Hmlp H W : ℕ} (p : VssmCaParams C 
 /-- Definitional unfolding of `vssmCaBlock`. -/
 theorem vssmCaBlock_def {C Cz Ksz O N Hmlp H W : ℕ} (p : VssmCaParams C Cz Ksz O N Hmlp)
     (l_s : ℕ) (snr : ℝ) (X : Fin C → Fin H → Fin W → ℝ) :
-    vssmCaBlock p l_s snr X = vssmCaForward p idScanMatrix revScanMatrix silu l_s snr X := rfl
+    vssmCaBlock p l_s snr X = vssmCaForward p idScanMatrix revScanMatrix silu l_s snr X := by rfl
 
 /-- Coordinatewise evaluation of `vssmCaBlock`. -/
 theorem vssmCaBlock_apply {C Cz Ksz O N Hmlp H W : ℕ} (p : VssmCaParams C Cz Ksz O N Hmlp)
     (l_s : ℕ) (snr : ℝ) (X : Fin C → Fin H → Fin W → ℝ) (c : Fin C) (i : Fin H) (j : Fin W) :
     vssmCaBlock p l_s snr X c i j =
-      vssmCaForward p idScanMatrix revScanMatrix silu l_s snr X c i j := rfl
+      vssmCaForward p idScanMatrix revScanMatrix silu l_s snr X c i j := by rfl
 
 /-- Reshaping the `(d1 + d2) • zSeq` branch-1 skip connection back to 2D coincides pixelwise
 with zero-bias diagonal linear projection
@@ -539,8 +615,9 @@ theorem vssmCaBlock_zero_snr_no_refresh_eq_biGssmOp {C Cz Ksz O N Hmlp H W : ℕ
     vssmCaBlock p l_s 0 X =
       let xN := applyPixelLayerNorm p.eps p.ln1Gamma p.ln1Beta X
       let b1Fc := applyPixelFc p.fc1Weight p.fc1Bias xN
-      let cOut := conv1dSame p.convKernel p.convBias (fun c ↦ rowMajorVec (Matrix.of (b1Fc c)))
-      let z : Fin Cz → Fin (H * W) → ℝ := fun c t ↦ silu (cOut c t)
+      let b1Conv := conv2dDepthwiseSame p.convKernel p.convBias b1Fc
+      let z : Fin Cz → Fin (H * W) → ℝ :=
+        fun c ↦ rowMajorVec (Matrix.of fun i j ↦ silu (b1Conv c i j))
       let u : Fin Cz → Fin (H * W) → ℝ := fun c ↦
         biGssmOp (mambaDiscretize (p.ssmFwd c) (scanExchange idScanMatrix (z c)))
           (mambaDiscretize (p.ssmRev c) (scanExchange revScanMatrix (z c))) 0 0 (z c) +
@@ -716,7 +793,7 @@ private lemma witnessUnitBiGssm_bounds {H W : ℕ} (z : Fin (H * W) → ℝ)
 on channel `1`, used to certify SNR sensitivity of `vssmCaBlock`. -/
 noncomputable def witnessVssmCaParams (fcOutBias1 : ℝ) : VssmCaParams 2 2 1 1 2 2 where
   eps := 1; ln1Gamma := ![1, 1]; ln1Beta := ![0, 0]
-  fc1Weight := 1; fc1Bias := ![2, 2]; convKernel := fun _ _ ↦ 1; convBias := 0
+  fc1Weight := 1; fc1Bias := ![2, 2]; convKernel := fun _ _ _ ↦ 1; convBias := 0
   ssmFwd := fun _ ↦ unitMambaSsm; ssmRev := fun _ ↦ unitMambaSsm
   d1 := ![1, 1]; d2 := ![1, 1]; fc2Weight := 1; fc2Bias := ![2, 2]
   fcOutWeight := ![![10000, 0], ![0, 1]]; fcOutBias := ![0, fcOutBias1]
@@ -756,8 +833,9 @@ theorem witnessVssmCaParams_pointwise {H W : ℕ} (hH : 0 < H) (hW : 0 < W)
   let i₀ : Fin H := ⟨0, hH⟩; let j₀ : Fin W := ⟨0, hW⟩; let k₀ := finProdFinEquiv (i₀, j₀)
   let xN := applyPixelLayerNorm p.eps p.ln1Gamma p.ln1Beta X
   let b1Fc := applyPixelFc p.fc1Weight p.fc1Bias xN
-  let cOut := conv1dSame p.convKernel p.convBias (fun c ↦ rowMajorVec (Matrix.of (b1Fc c)))
-  let zSeq : Fin 2 → Fin (H * W) → ℝ := fun c t ↦ silu (cOut c t)
+  let b1Conv := conv2dDepthwiseSame p.convKernel p.convBias b1Fc
+  let zSeq : Fin 2 → Fin (H * W) → ℝ :=
+    fun c ↦ rowMajorVec (Matrix.of fun i j ↦ silu (b1Conv c i j))
   let uSeq : Fin 2 → Fin (H * W) → ℝ := fun c ↦
     csiRestBiGssm (p.ssmFwd c) (p.ssmRev c) idScanMatrix revScanMatrix 2 snr (zSeq c) +
       (p.d1 c + p.d2 c) • zSeq c
@@ -779,10 +857,17 @@ theorem witnessVssmCaParams_pointwise {H W : ℕ} (hH : 0 < H) (hW : 0 < W)
       show (![2, 2] : Fin 2 → ℝ) c = 2 by fin_cases c <;> rfl]
     have hlt := abs_lt.mp (hNorm c i j); exact ⟨by linarith, by linarith⟩
   have hz_range : ∀ c t, 1 / 2 < zSeq c t ∧ zSeq c t < 3 := fun c t ↦ by
-    have hk : cOut c t = b1Fc c (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2 := by
-      dsimp only [cOut]; rw [conv1dSame_kernel_one]; simp [p, witnessVssmCaParams]
-    have hc : 1 < cOut c t ∧ cOut c t < 3 := hk ▸ hFc p.fc1Weight p.fc1Bias rfl rfl c
-      (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2
+    have hk : b1Conv c (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2 =
+        b1Fc c (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2 := by
+      dsimp only [b1Conv]; rw [conv2dDepthwiseSame_kernel_one]; simp [p, witnessVssmCaParams]
+    have hc : 1 < b1Conv c (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2 ∧
+        b1Conv c (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2 < 3 :=
+      hk ▸ hFc p.fc1Weight p.fc1Bias rfl rfl c
+        (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2
+    have hzt : zSeq c t =
+        silu (b1Conv c (finProdFinEquiv.symm t).1 (finProdFinEquiv.symm t).2) := by
+      simp [zSeq]
+    rw [hzt]
     exact ⟨one_half_lt_silu_of_one_le hc.1.le,
       (silu_le_of_nonneg (by linarith [hc.1])).trans_lt hc.2⟩
   have hb2_range : ∀ c, 1 / 2 < b2 c i₀ j₀ ∧ b2 c i₀ j₀ < 3 := fun c ↦ by

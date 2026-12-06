@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,26 +12,28 @@ module
 public import Papers.arxiv_2412_12457.Equations
 public import Papers.arxiv_2412_12457.RegularizedData
 
+import Papers.arxiv_2412_12457.FractionalLeibniz
+
 /-!
 # Lower-Order Cauchy Estimates for Quasiperiodic Benjamin-Ono
 
 This module formalizes the first part of Section 3.4 of Aitzhan–Ambrose (`arXiv:2412.12457v1`):
-the algebraic difference decompositions (`\eqref{linearterm}`, `\eqref{nonlinearterm}`), the
+the algebraic difference decompositions ((8), (9)), the
 baseline $L^2_{qp}$ Cauchy estimate, and the $H^{s - 1}_{qp}$
-interpolation Cauchy bound (`\eqref{lowerInterp}`). High-order $H^s_{qp}$ Cauchy estimates and
+interpolation Cauchy bound ((11)). High-order $H^s_{qp}$ Cauchy estimates and
 Cauchy-like bounds are proved in `HsCauchyEstimates.lean`.
 
 ## Source correspondence
 
-Formalizes Section 3.4 (`\eqref{linearterm}`, `\eqref{nonlinearterm}`,
-Proposition `\label{L2CauchyEstimate}`, and `\eqref{lowerInterp}`, lines 969–1179) of
-Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16); note Lemma `\label{DifferenceEst}` is proved in
+Formalizes Section 3.4 ((8), (9),
+Proposition 21, and (11), lines 969–1179) of
+Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16); note Lemma 20 is proved in
 `RegularizedData.lean`.
 
 ## Formalization Notes
 
-None in this module (the Section 3.4 `\label{DifferenceEst}` and `\eqref{linearCauchyBound}`
-errata are formalized in `RegularizedData.lean` and `HsCauchyEstimates.lean`, respectively).
+None in this module (the Section 3.4 Lemma 20 and (15)
+corrections are formalized in `RegularizedData.lean` and `HsCauchyEstimates.lean`, respectively).
 -/
 
 public section
@@ -43,7 +45,7 @@ noncomputable section
 
 namespace Papers.arxiv_2412_12457
 
-/-! ### Algebraic Difference Decompositions (`\eqref{linearterm}`, `\eqref{nonlinearterm}`) -/
+/-! ### Algebraic Difference Decompositions ((8), (9)) -/
 
 section AlgebraicDecompositions
 
@@ -68,7 +70,8 @@ lemma castLE_chiDerivOp_sub_eq {s : ℝ} (α : Fin N → ℝ) (n m : ℝ) (u : Q
     QPSobolev.castLE (sub_le_self s zero_le_one)
         (QPSobolev.chiDerivOp α n u - QPSobolev.chiDerivOp α m u) =
       QPSobolev.derivOp α (QPSobolev.chiTrunc α n u - QPSobolev.chiTrunc α m u) := by
-  rw [map_sub, map_sub, QPSobolev.derivOp_chiTrunc_eq, QPSobolev.derivOp_chiTrunc_eq]
+  rw [map_sub, map_sub, QPSobolev.derivOp_chiTrunc_eq α n u,
+    QPSobolev.derivOp_chiTrunc_eq α m u]
 
 /-- Five-term Burgers nonlinearity difference decomposition in $H^s_{qp}$ ($s > N / 2$):
 $\chi_n[(\chi_n u)(\chi_n u_x)] - \chi_m[(\chi_m v)(\chi_m v_x)]$ splits into transport,
@@ -528,7 +531,7 @@ theorem norm_toL2_sub_regBOSolution_dataReg_le {s : ℝ} (hN : 2 ≤ N) (hs : (N
 
 end L2CauchyEstimate
 
-/-! ### Lower-Order Interpolation Bound (`\eqref{lowerInterp}`) -/
+/-! ### Lower-Order Interpolation Bound ((11)) -/
 
 section LowerInterpolation
 

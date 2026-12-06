@@ -24,13 +24,14 @@ This module bridges the single-source Dijkstra formalization in `CslibFrontier`
 `CslibFrontier.Algorithms.Lean.Dijkstra.Cost`) and the Floyd–Warshall baseline
 (`CslibFrontier.Algorithms.ShortestPaths.FloydWarshall`) to `WeightedDigraph`, and proves the
 two algorithmic properties required by Matthew Chou, *"Finding the Center and Centroid of a Graph
-with Multiple Sources"* (`arXiv:2408.13688`), Sections 2.2, 3, and 5.1:
+with Multiple Sources"* (`arXiv:2408.13688`), Sections 2.2, 3, and 5.1, over arbitrary nonnegative
+ordered commutative monoids `W` of edge weights:
 
 1. **Non-decreasing extraction order (`main.tex:370-372`)**: at every step of Dijkstra's
-   algorithm satisfying `Cslib.Algorithms.Dijkstra.Instance.Inv`, the extracted minimum-distance
-   unvisited vertex `u` has exact shortest-path distance `D u = G.dist s u`, every unvisited
-   vertex `w` satisfies `D u ≤ G.dist s w`, and after relaxing `u` every remaining unvisited
-   vertex still has tentative distance at least `D u`.
+   algorithm satisfying `WeightedDigraph.DijkstraInv`, the extracted minimum-distance unvisited
+   vertex `u` has exact shortest-path distance `D u = G.dist s u`, every unvisited vertex `w`
+   satisfies `D u ≤ G.dist s w`, and after relaxing `u` every remaining unvisited vertex still has
+   tentative distance at least `D u`.
 2. **Multi-source complexity (`main.tex:162`)**: running `k` Dijkstra instances from `k` sources
    on a graph with `n` vertices and `m` edges achieves exact shortest distances for all sources
    within a total binary-heap operation cost of `O(k (n + m) log n)`.
@@ -44,10 +45,10 @@ with Multiple Sources"* (`arXiv:2408.13688`), Sections 2.2, 3, and 5.1:
   `Cslib.Algorithms.ShortestPaths.isShortestDistances_foldl_fwStep`.
 * `Papers.arxiv_2408_13688.inv_le_dist_of_notMem`: every unvisited vertex has shortest-path
   distance at least the minimum unvisited tentative distance `D u`.
-* `Papers.arxiv_2408_13688.inv_exact_of_min`: any finite-distance minimum unvisited vertex has
-  exact shortest-path distance `D u = G.dist s u`.
+* `Papers.arxiv_2408_13688.inv_exact_of_min`: any minimum unvisited vertex has exact
+  shortest-path distance `D u = G.dist s u`.
 * `Papers.arxiv_2408_13688.inv_relax_ge_of_notMem`: relaxing `u` preserves the lower bound
-  `D u ≤ relax D u w` on all remaining unvisited vertices (non-decreasing extraction order).
+  `D u ≤ G.relax D u w` on all remaining unvisited vertices (non-decreasing extraction order).
 * `Papers.arxiv_2408_13688.multiSource_dijkstra_logLinear_cost`: formal `O(S (V + E) log V)`
   total binary-heap cost bound for `S` Dijkstra runs (`main.tex:162`).
 -/
@@ -86,108 +87,160 @@ theorem floydWarshall_baseline_correct {R : Type*} [LinearOrderedAddCommMonoidWi
 
 section DijkstraInvariant
 
-private def ofVertex {I : Instance} (v : I.Vertex) : Fin I.n := v
+variable {n : ℕ} {W : Type*} [AddCommMonoid W] [LinearOrder W] [IsOrderedAddMonoid W]
 
-private def toVertex (I : Instance) (v : Fin I.n) : I.Vertex := v
+private theorem inv_cut {G : WeightedDigraph n W} (hnn : G.HasNonnegWeights) {s : Fin n}
+    {S : Finset (Fin n)} {D : Fin n → WithTop W} (h : G.DijkstraInv s S D) :
+    ∀ (l : List (Fin n)), l.getLastD s ∉ S → ∃ x ∉ S, D x ≤ G.walkWeight s l := by
+  intro l
+  induction l using List.reverseRecOn with
+  | nil =>
+    intro hs
+    exact ⟨s, hs, h.source.le⟩
+  | append_singleton l w ih =>
+    intro hw
+    have hlast : (l ++ [w]).getLastD s = w := by
+      cases l <;> simp [List.getLastD]
+    rw [hlast] at hw
+    by_cases hb : l.getLastD s ∈ S
+    · refine ⟨w, hw, ?_⟩
+      rw [G.walkWeight_append, WeightedDigraph.walkWeight_cons, WeightedDigraph.walkWeight_nil,
+        add_zero]
+      cases he : G.weight (l.getLastD s) w with
+      | none => simp
+      | some c =>
+        have hrel := h.relaxed (l.getLastD s) hb w hw c he
+        have hdb : D (l.getLastD s) = G.dist s (l.getLastD s) := h.eq_of_mem _ hb
+        have hdist : G.dist s (l.getLastD s) ≤ G.walkWeight s l :=
+          G.dist_le_walkWeight hnn rfl
+        calc
+          D w ≤ D (l.getLastD s) + (c : WithTop W) := hrel
+          _ = G.dist s (l.getLastD s) + (c : WithTop W) := by rw [hdb]
+          _ ≤ G.walkWeight s l + (c : WithTop W) := add_le_add hdist le_rfl
+    · obtain ⟨x, hx, hxp⟩ := ih hb
+      refine ⟨x, hx, hxp.trans ?_⟩
+      rw [G.walkWeight_append, WeightedDigraph.walkWeight_cons, WeightedDigraph.walkWeight_nil,
+        add_zero]
+      have hw_nn : 0 ≤ toWithTop (G.weight (l.getLastD s) w) := by
+        cases he : G.weight (l.getLastD s) w with
+        | none => exact le_top
+        | some c =>
+          rw [WeightedDigraph.hasNonnegWeights_iff] at hnn
+          exact WithTop.coe_le_coe.mpr (hnn _ _ c he)
+      exact le_add_of_nonneg_right hw_nn
 
-private theorem inv_cut {I : Instance} {S : Finset (Fin I.n)} {D : Fin I.n → ℕ∞}
-    (h : I.Inv S D) :
-    ∀ {v : I.Vertex} (p : Quiver.Path (V := I.Vertex) (toVertex I I.source) v),
-      ofVertex v ∉ S → ∃ x ∉ S, D x ≤ p.addWeight I.arrowWeight
-  | _, .nil, hv => by
-    refine ⟨I.source, hv, ?_⟩
-    rw [Quiver.Path.addWeight_nil (V := I.Vertex)]
-    exact h.source.le
-  | w, @Quiver.Path.cons _ _ _ b _ p e, hv => by
-    rw [Quiver.Path.addWeight_cons (V := I.Vertex)]
-    by_cases hb : ofVertex b ∈ S
-    · refine ⟨ofVertex w, hv, ?_⟩
-      have hdist_p : I.dist I.source (ofVertex b) ≤ p.addWeight I.arrowWeight :=
-        iInf_le _ p
-      calc
-        D (ofVertex w) ≤ D (ofVertex b) +
-            (e : {c : ℕ // I.weight (ofVertex b) (ofVertex w) = some c}).1 :=
-          h.relaxed (ofVertex b) hb (ofVertex w) hv _ e.property
-        _ = I.dist I.source (ofVertex b) + I.arrowWeight e := by
-          rw [h.eq_of_mem (ofVertex b) hb]
-          rfl
-        _ ≤ p.addWeight I.arrowWeight + I.arrowWeight e :=
-          add_le_add hdist_p le_rfl
-    · obtain ⟨x, hx, hxp⟩ := inv_cut h p hb
-      exact ⟨x, hx, hxp.trans (le_add_right le_rfl)⟩
+variable {G : WeightedDigraph n W} {s : Fin n}
 
-variable {n : ℕ} {G : WeightedDigraph n} {s : Fin n}
-
+omit [IsOrderedAddMonoid W] in
 /-- Tentative distance at a visited vertex equals `G.dist s v`. -/
-theorem inv_eq_dist_of_mem {S : Finset (Fin n)} {D : Fin n → ℕ∞}
-    (h : (G.toDijkstraInstance s).Inv S D) {v : Fin n} (hv : v ∈ S) :
+theorem inv_eq_dist_of_mem {S : Finset (Fin n)} {D : Fin n → WithTop W}
+    (h : G.DijkstraInv s S D) {v : Fin n} (hv : v ∈ S) :
     D v = G.dist s v :=
-  (h.eq_of_mem v hv).trans (G.dist_toDijkstraInstance s s v)
-
-/-- Once all unvisited vertices have tentative distance `⊤`, `D v = G.dist s v` for every `v`. -/
-theorem inv_eq_dist_of_done {S : Finset (Fin n)} {D : Fin n → ℕ∞}
-    (h : (G.toDijkstraInstance s).Inv S D) (hdone : ∀ v ∉ S, D v = ⊤) (v : Fin n) :
-    D v = G.dist s v :=
-  (h.eq_dist (G.toDijkstraInstance s) hdone v).trans (G.dist_toDijkstraInstance s s v)
+  h.eq_of_mem v hv
 
 /-- **Lower bound on all unvisited shortest-path distances**: if `u ∉ S` minimizes `D` among
 unvisited vertices, then `D u ≤ G.dist s w` for every unvisited vertex `w ∉ S`. -/
-theorem inv_le_dist_of_notMem {S : Finset (Fin n)} {D : Fin n → ℕ∞}
-    (h : (G.toDijkstraInstance s).Inv S D) {u : Fin n} (hmin : ∀ x ∉ S, D u ≤ D x)
+theorem inv_le_dist_of_notMem (hnn : G.HasNonnegWeights) {S : Finset (Fin n)}
+    {D : Fin n → WithTop W} (h : G.DijkstraInv s S D) {u : Fin n} (hmin : ∀ x ∉ S, D u ≤ D x)
     {w : Fin n} (hw : w ∉ S) :
     D u ≤ G.dist s w := by
-  rw [← G.dist_toDijkstraInstance s s w]
-  unfold Instance.dist
-  refine le_iInf fun p ↦ ?_
-  obtain ⟨x, hx, hxp⟩ := inv_cut h p hw
+  rw [G.le_dist_iff s w (D u)]
+  intro l _ hl
+  obtain ⟨x, hx, hxp⟩ := inv_cut hnn h l (hl ▸ hw)
   exact (hmin x hx).trans hxp
+
+/-- Once all unvisited vertices have tentative distance `⊤`, `D v = G.dist s v` for every `v`. -/
+theorem inv_eq_dist_of_done (hnn : G.HasNonnegWeights) {S : Finset (Fin n)}
+    {D : Fin n → WithTop W} (h : G.DijkstraInv s S D) (hdone : ∀ v ∉ S, D v = ⊤) (v : Fin n) :
+    D v = G.dist s v := by
+  by_cases hv : v ∈ S
+  · exact h.eq_of_mem v hv
+  · have htop : ⊤ ≤ G.dist s v := by
+      rw [← hdone v hv]
+      exact inv_le_dist_of_notMem hnn h (fun x hx ↦ by rw [hdone v hv, hdone x hx]) hv
+    rw [hdone v hv, top_unique htop]
 
 /-- **Exactness of the extracted vertex**: an unvisited vertex `u ∉ S` minimizing tentative
 distance `D` automatically satisfies `D u = G.dist s u` (even when `D u = ⊤`). -/
-theorem inv_exact_of_min {S : Finset (Fin n)} {D : Fin n → ℕ∞}
-    (h : (G.toDijkstraInstance s).Inv S D) {u : Fin n}
+theorem inv_exact_of_min (hnn : G.HasNonnegWeights) {S : Finset (Fin n)}
+    {D : Fin n → WithTop W} (h : G.DijkstraInv s S D) {u : Fin n}
     (hu : u ∉ S) (hmin : ∀ x ∉ S, D u ≤ D x) :
-    D u = G.dist s u := by
-  have hle : G.dist s u ≤ D u := by
-    rw [← G.dist_toDijkstraInstance s s u]
-    exact h.dist_le u
-  exact le_antisymm (inv_le_dist_of_notMem h hmin hu) hle
+    D u = G.dist s u :=
+  le_antisymm (inv_le_dist_of_notMem hnn h hmin hu) (h.dist_le u)
 
 /-- **True-distance lower bound on remaining vertices**: when `u ∉ S` minimizes tentative
 distance `D` outside `S`, every unvisited vertex `w ∉ S` satisfies
 `G.dist s u ≤ G.dist s w`. -/
-theorem inv_dist_le_dist_of_notMem {S : Finset (Fin n)} {D : Fin n → ℕ∞}
-    (h : (G.toDijkstraInstance s).Inv S D) {u : Fin n}
+theorem inv_dist_le_dist_of_notMem (hnn : G.HasNonnegWeights) {S : Finset (Fin n)}
+    {D : Fin n → WithTop W} (h : G.DijkstraInv s S D) {u : Fin n}
     (hu : u ∉ S) (hmin : ∀ x ∉ S, D u ≤ D x) {w : Fin n} (hw : w ∉ S) :
     G.dist s u ≤ G.dist s w := by
-  rw [← inv_exact_of_min h hu hmin]
-  exact inv_le_dist_of_notMem h hmin hw
+  rw [← inv_exact_of_min hnn h hu hmin]
+  exact inv_le_dist_of_notMem hnn h hmin hw
 
 /-- **Non-decreasing extraction order (`main.tex:370-372`)**: relaxing the edges out of a minimum
 unvisited vertex `u ∉ S` keeps every remaining unvisited vertex's tentative distance at least
 `D u`. Hence any vertex extracted at a later step has distance at least `D u`. -/
-theorem inv_relax_ge_of_notMem {S : Finset (Fin n)} {D : Fin n → ℕ∞}
-    {u : Fin n} (hmin : ∀ x ∉ S, D u ≤ D x) {w : Fin n} (hw : w ∉ S) :
-    D u ≤ (G.toDijkstraInstance s).relax D u w := by
-  unfold Instance.relax
-  cases he : (G.toDijkstraInstance s).weight u w with
-  | none => exact hmin w hw
+theorem inv_relax_ge_of_notMem (hnn : G.HasNonnegWeights) {S : Finset (Fin n)}
+    {D : Fin n → WithTop W} {u : Fin n} (hmin : ∀ x ∉ S, D u ≤ D x) {w : Fin n}
+    (hw : w ∉ S) :
+    D u ≤ G.relax D u w := by
+  cases he : G.weight u w with
+  | none => rw [G.relax_of_none D he]; exact hmin w hw
   | some c =>
-    exact le_min (hmin w hw) (le_add_right le_rfl)
+    rw [G.relax_of_some D he]
+    rw [WeightedDigraph.hasNonnegWeights_iff] at hnn
+    have hc : 0 ≤ (c : WithTop W) := WithTop.coe_le_coe.mpr (hnn u w c he)
+    exact le_min (hmin w hw) (le_add_of_nonneg_right hc)
+
+/-- Relaxing from a minimum unvisited vertex preserves `WeightedDigraph.DijkstraInv`. -/
+theorem inv_step_relax (hnn : G.HasNonnegWeights) {S : Finset (Fin n)}
+    {D : Fin n → WithTop W} (h : G.DijkstraInv s S D) {u : Fin n}
+    (hu : u ∉ S) (hmin : ∀ x ∉ S, D u ≤ D x) :
+    G.DijkstraInv s (insert u S) (G.relax D u) := by
+  have hexact : D u = G.dist s u := inv_exact_of_min hnn h hu hmin
+  have hrelax_le : ∀ v : Fin n, G.relax D u v ≤ D v := fun v ↦ by
+    cases he : G.weight u v with
+    | none => rw [G.relax_of_none D he]
+    | some c => rw [G.relax_of_some D he]; exact min_le_left _ _
+  have hlower : ∀ v : Fin n, G.dist s v ≤ G.relax D u v := fun v ↦ by
+    cases he : G.weight u v with
+    | none => rw [G.relax_of_none D he]; exact h.dist_le v
+    | some c =>
+      rw [G.relax_of_some D he]
+      refine le_min (h.dist_le v) ?_
+      rw [hexact]
+      exact G.dist_le_add_edge hnn he
+  have hold : ∀ a ∈ S, G.relax D u a = D a := fun a ha ↦
+    le_antisymm (hrelax_le a) ((h.eq_of_mem a ha).symm ▸ hlower a)
+  have hself : G.relax D u u = D u :=
+    le_antisymm (hrelax_le u) (hexact.symm ▸ hlower u)
+  refine ⟨?_, hlower, ?_, ?_⟩
+  · exact le_antisymm ((hrelax_le s).trans h.source.le)
+      ((G.dist_self hnn s).symm ▸ hlower s)
+  · intro a ha
+    rcases Finset.mem_insert.mp ha with rfl | ha
+    · exact hself.trans hexact
+    · exact (hold a ha).trans (h.eq_of_mem a ha)
+  · intro a ha b hb c he
+    rcases Finset.mem_insert.mp ha with rfl | ha
+    · rw [hself, G.relax_of_some D he]
+      exact min_le_right _ _
+    · rw [hold a ha]
+      exact (hrelax_le b).trans
+        (h.relaxed a ha b (fun hmem ↦ hb (Finset.mem_insert_of_mem hmem)) c he)
 
 /-- **Two-step extraction monotonicity (`main.tex:371`)**: if Dijkstra extracts `u` from `(S, D)`
-and then extracts `u'` from `(insert u S, relax D u)`, then `G.dist s u ≤ G.dist s u'`. -/
-theorem inv_step_extract_mono {S : Finset (Fin n)} {D : Fin n → ℕ∞}
-    (h : (G.toDijkstraInstance s).Inv S D) {u u' : Fin n}
-    (hu : u ∉ S) (hmin : ∀ x ∉ S, D u ≤ D x) (hfin : D u ≠ ⊤)
+and then extracts `u'` from `(insert u S, G.relax D u)`, then `G.dist s u ≤ G.dist s u'`. -/
+theorem inv_step_extract_mono (hnn : G.HasNonnegWeights) {S : Finset (Fin n)}
+    {D : Fin n → WithTop W} (h : G.DijkstraInv s S D) {u u' : Fin n}
+    (hu : u ∉ S) (hmin : ∀ x ∉ S, D u ≤ D x)
     (hu' : u' ∉ insert u S)
-    (hmin' : ∀ x ∉ insert u S,
-      (G.toDijkstraInstance s).relax D u u' ≤ (G.toDijkstraInstance s).relax D u x) :
+    (hmin' : ∀ x ∉ insert u S, G.relax D u u' ≤ G.relax D u x) :
     G.dist s u ≤ G.dist s u' := by
-  have hstep : (G.toDijkstraInstance s).Inv (insert u S) ((G.toDijkstraInstance s).relax D u) :=
-    h.step (G.toDijkstraInstance s) hu hmin hfin
-  rw [← inv_exact_of_min h hu hmin, ← inv_exact_of_min hstep hu' hmin']
-  exact inv_relax_ge_of_notMem hmin (fun hmem ↦ hu' (Finset.mem_insert_of_mem hmem))
+  have hstep := inv_step_relax hnn h hu hmin
+  rw [← inv_exact_of_min hnn h hu hmin, ← inv_exact_of_min hnn hstep hu' hmin']
+  exact inv_relax_ge_of_notMem hnn hmin (fun hmem ↦ hu' (Finset.mem_insert_of_mem hmem))
 
 end DijkstraInvariant
 

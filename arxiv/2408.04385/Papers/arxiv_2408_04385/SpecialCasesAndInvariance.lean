@@ -137,7 +137,7 @@ theorem stateFeasibilitySet_fin1_eq_image_Icc {S A : Type*} [Finite S] [Finite A
     (E : Environment S A) (f : EvalFn E 1) (s : S) : stateFeasibilitySet E f s =
       vec1 '' Icc ((pureStateVal (directionalPurePolicy E f (vec1 (-1))) f s).ofLp 0)
         ((pureStateVal (directionalPurePolicy E f (vec1 1)) f s).ofLp 0) := by
-  rw [stateFeasibilitySet_fin1_eq_interval, vec1_image_Icc]
+  rw [stateFeasibilitySet_fin1_eq_interval E f s, vec1_image_Icc]
 /-- In $d = 1$, $\mathcal{Q}(s, a)$ is the closed interval between `pureActionVal πMin f s a` and
 `pureActionVal πMax f s a`. -/
 theorem actionFeasibilitySet_fin1_eq_interval {S A : Type*} [Finite S] [Finite A] [Nonempty A]
@@ -165,7 +165,7 @@ theorem actionFeasibilitySet_fin1_eq_image_Icc {S A : Type*} [Finite S] [Finite 
     actionFeasibilitySet E f s a =
       vec1 '' Icc ((pureActionVal (directionalPurePolicy E f (vec1 (-1))) f s a).ofLp 0)
         ((pureActionVal (directionalPurePolicy E f (vec1 1)) f s a).ofLp 0) := by
-  rw [actionFeasibilitySet_fin1_eq_interval, vec1_image_Icc]
+  rw [actionFeasibilitySet_fin1_eq_interval E f s a, vec1_image_Icc]
 /-- In $d = 1$, the reference simplex of `{πMin, πMax}` equals `stateFeasibilitySet`. -/
 theorem refStateSimplex_fin1_eq_stateFeasibilitySet {S A : Type*} [Finite S] [Finite A]
     [Nonempty A] (E : Environment S A) (f : EvalFn E 1) (s : S) :
@@ -182,7 +182,7 @@ def d1Interval (c r : ℝ) : Set (EuclideanSpace ℝ (Fin 1)) :=
   {v | c - r ≤ v.ofLp 0 ∧ v.ofLp 0 ≤ c + r}
 theorem d1Interval_def (c r : ℝ) :
     d1Interval c r = {v | c - r ≤ v.ofLp 0 ∧ v.ofLp 0 ≤ c + r} := by rfl
-@[simp] theorem mem_d1Interval_iff {c r : ℝ} {v : EuclideanSpace ℝ (Fin 1)} :
+theorem mem_d1Interval_iff {c r : ℝ} {v : EuclideanSpace ℝ (Fin 1)} :
     v ∈ d1Interval c r ↔ c - r ≤ v.ofLp 0 ∧ v.ofLp 0 ≤ c + r := by rfl
 theorem d1Interval_eq_image_Icc (c r : ℝ) :
     d1Interval c r = vec1 '' Icc (c - r) (c + r) := (vec1_image_Icc (c - r) (c + r)).symm
@@ -331,8 +331,8 @@ theorem p1_eq_zero_of_optimal_d1_mixture (x w : ℝ) (Δ R : Fin 3 → ℝ) (hR 
     (R i)) ⊆ d1Interval x w → (p 0).toReal ≤ (p_opt 0).toReal) : p_opt 1 = 0 := by
   by_contra hne; exact d1_push_mass_contradiction x w Δ R hR hRw hΔ0 p_opt hopt_feas hopt_max
     (Or.inl (mul_neg_of_pos_of_neg (ENNReal.toReal_pos hne (p_opt.apply_ne_top 1)) (by linarith)))
-/-- Erratum (#4, `MAIN.tex` line 908) disproof: when `R 1 = 0 < 1 = R 2`, the unique optimal
-mixture assigns `4 / 7` to `a_1`, beating the best `p 1 = 0` mixture (`5 / 17`). -/
+/-- Discrepancy #4 (`MAIN.tex` line 908) counterexample: when `R 1 = 0 < 1 = R 2`, the unique
+optimal mixture assigns `4 / 7` to `a_1`, beating the best `p 1 = 0` mixture (`5 / 17`). -/
 theorem exists_d1_same_side_positive_opt : let Δ : Fin 3 → ℝ := ![6 / 5, 1 / 10, -1 / 2]
     let R : Fin 3 → ℝ := ![1, 0, 1]
     (∀ i, 0 ≤ R i ∧ R i ≤ 1) ∧ 0 ≤ Δ 0 ∧ 0 ≤ Δ 1 ∧ Δ 2 ≤ 0 ∧ (∀ p : PMF (Fin 3), pmfSetExpect
@@ -584,12 +584,14 @@ noncomputable def indicatorEvalFn {S A : Type*} (E : Environment S A) {d : ℕ}
     Fin d → Set S) (s : E.NonTerminal) (a : A) (s' : E.NonInitial) (i : Fin d) (ht : s'.1 ∈
     E.termStates) (he : s'.1 ∈ E_set i) : (indicatorEvalFn E E_set s a s').ofLp i = 1 := by
   classical
-  simp [indicatorEvalFn, ht, he]
+  have hE : s'.1 ∈ E.termStates := ht
+  simp [indicatorEvalFn, hE, he]
 @[simp] theorem indicatorEvalFn_apply_neg {S A : Type*} (E : Environment S A) {d : ℕ} (E_set :
     Fin d → Set S) (s : E.NonTerminal) (a : A) (s' : E.NonInitial) (i : Fin d) (h : ¬ (s'.1 ∈
     E.termStates ∧ s'.1 ∈ E_set i)) : (indicatorEvalFn E E_set s a s').ofLp i = 0 := by
   classical
-  simp [indicatorEvalFn, h]
+  have hE : ¬ (s'.1 ∈ E.termStates ∧ s'.1 ∈ E_set i) := h
+  simp [indicatorEvalFn, hE]
 /-- Event-probability box aspiration $[\alpha, 1]^k \times [0, \beta]^{d - k}$ (`MAIN.tex`
 line 921). -/
 def eventBox (d k : ℕ) (α β : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
@@ -597,7 +599,7 @@ def eventBox (d k : ℕ) (α β : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
     (∀ i : Fin d, k ≤ i.1 → 0 ≤ v.ofLp i ∧ v.ofLp i ≤ β)}
 theorem eventBox_def (d k : ℕ) (α β : ℝ) : eventBox d k α β = {v | (∀ i : Fin d, i.1 < k →
     α ≤ v.ofLp i ∧ v.ofLp i ≤ 1) ∧ (∀ i : Fin d, k ≤ i.1 → 0 ≤ v.ofLp i ∧ v.ofLp i ≤ β)} := by rfl
-@[simp] theorem mem_eventBox_iff {d k : ℕ} {α β : ℝ} {v : EuclideanSpace ℝ (Fin d)} :
+theorem mem_eventBox_iff {d k : ℕ} {α β : ℝ} {v : EuclideanSpace ℝ (Fin d)} :
     v ∈ eventBox d k α β ↔ (∀ i : Fin d, i.1 < k → α ≤ v.ofLp i ∧ v.ofLp i ≤ 1) ∧
       (∀ i : Fin d, k ≤ i.1 → 0 ≤ v.ofLp i ∧ v.ofLp i ≤ β) := by rfl
 theorem convex_eventBox (d k : ℕ) (α β : ℝ) : Convex ℝ (eventBox d k α β) := by
@@ -683,14 +685,15 @@ private noncomputable def threeTermPMF : PMF {u : Fin 4 // u ≠ 0} :=
         rw [show (4 : ENNReal) = 2 * 2 by norm_num, ENNReal.mul_inv (.inl (by norm_num))
           (.inl (by norm_num)), ← mul_add, ENNReal.inv_two_add_inv_two, mul_one]
       simp [h4, ENNReal.inv_two_add_inv_two])
-/-- One-step 4-state MDP with three terminal outcomes `{1, 2, 3}` of probabilities `(1/2, 1/4,
-1/4)`. -/
-noncomputable def correlatedEventEnv : Environment (Fin 4) Unit where
+/-- One-step 4-state, 2-action MDP with three terminal outcomes `{1, 2, 3}` of probabilities
+`(1/2, 1/4, 1/4)` under action `0` (and deterministic transition to `1` under action `1`). -/
+noncomputable def correlatedEventEnv : Environment (Fin 4) (Fin 2) where
   initState := 0; termStates := {1, 2, 3}; termStates_nonempty := ⟨1, by simp⟩
-  trans _ _ := threeTermPMF
-  acyclic := acyclic_fin_of_lt 4 {1, 2, 3} 0 (fun _ _ ↦ threeTermPMF) fun u hu _ v hv _ ↦ by
-    fin_cases u; exacts [lt_of_le_of_ne (Fin.zero_le v) hv.symm,
-      False.elim (hu (by simp)), False.elim (hu (by simp)), False.elim (hu (by simp))]
+  trans _ a := if a = 0 then threeTermPMF else PMF.pure ⟨1, by decide⟩
+  acyclic := acyclic_fin_of_lt 4 {1, 2, 3} 0
+    (fun _ a ↦ if a = 0 then threeTermPMF else PMF.pure ⟨1, by decide⟩) fun u hu _ v hv _ ↦ by
+      fin_cases u; exacts [lt_of_le_of_ne (Fin.zero_le v) hv.symm,
+        False.elim (hu (by simp)), False.elim (hu (by simp)), False.elim (hu (by simp))]
 @[simp] theorem correlatedEventEnv_initState : correlatedEventEnv.initState = 0 := by rfl
 @[simp] theorem correlatedEventEnv_termStates :
     correlatedEventEnv.termStates = {1, 2, 3} := by rfl
@@ -698,45 +701,47 @@ noncomputable def correlatedEventEnv : Environment (Fin 4) Unit where
 (`MAIN.tex` line 922): $E_0 = \{1, 2\}$ ($\Pr = 3/4 \ge 2/3$) and $E_1 = \{2, 3\}$
 ($\Pr = 1/2 \le 1/2$) overlap at $2$ and satisfy $\Pr(E_0 \cap E_1) = 1/4 \ne 3/8$. -/
 theorem eventBox_correlated_witness : let E_set : Fin 2 → Set (Fin 4) := ![{1, 2}, {2, 3}]
-    let π : MemoryPolicy correlatedEventEnv Unit :=
-      { initMem := (), act := fun _ _ ↦ PMF.pure ((), ()) }
+    let π : MemoryPolicy correlatedEventEnv (Fin 2) :=
+      { initMem := 0, act := fun _ _ ↦ PMF.pure (0, 1) }
     (E_set 0 ∩ E_set 1).Nonempty ∧
-      (stateVal π (indicatorEvalFn correlatedEventEnv E_set) () 0).ofLp 0 = 3 / 4 ∧
-      (stateVal π (indicatorEvalFn correlatedEventEnv E_set) () 0).ofLp 1 = 1 / 2 ∧
+      (stateVal π (indicatorEvalFn correlatedEventEnv E_set) 0 0).ofLp 0 = 3 / 4 ∧
+      (stateVal π (indicatorEvalFn correlatedEventEnv E_set) 0 0).ofLp 1 = 1 / 2 ∧
       ((1 / 4 : ℝ) ≠ (3 / 4) * (1 / 2)) ∧
       FulfillsAspiration π (indicatorEvalFn correlatedEventEnv E_set)
         (eventBox 2 1 (2 / 3) (1 / 2)) := by
   intro E_set π
   let s₀ : correlatedEventEnv.NonTerminal := ⟨0, by simp⟩
-  let V := stateVal π (indicatorEvalFn correlatedEventEnv E_set) () 0
-  have hval : V = pmfExpect (correlatedEventEnv.trans s₀ ())
-      (indicatorEvalFn correlatedEventEnv E_set s₀ ()) := by
-    change stateVal π (indicatorEvalFn correlatedEventEnv E_set) () s₀.1 = _
-    rw [stateVal_eq_expect_actionVal, show π.act () s₀ = PMF.pure ((), ()) from rfl,
+  let V := stateVal π (indicatorEvalFn correlatedEventEnv E_set) 0 0
+  have hval : V = pmfExpect (correlatedEventEnv.trans s₀ 0)
+      (indicatorEvalFn correlatedEventEnv E_set s₀ 0) := by
+    change stateVal π (indicatorEvalFn correlatedEventEnv E_set) 0 s₀.1 = _
+    rw [stateVal_eq_expect_actionVal, show π.act 0 s₀ = PMF.pure (0, 1) from rfl,
       pmfExpect_pure, actionVal_eq_expect_stateVal]
     exact pmfExpect_congr_support fun ⟨v, hv⟩ _ ↦ by
-      rw [stateVal_of_mem_termStates π _ () (by fin_cases v <;> simp at hv ⊢), add_zero]
-  have h3 (x : correlatedEventEnv.NonInitial) : (correlatedEventEnv.trans s₀ () x).toReal =
+      rw [stateVal_of_mem_termStates π _ 1 (by fin_cases v <;> simp at hv ⊢), add_zero]
+  have h3 (x : correlatedEventEnv.NonInitial) : (correlatedEventEnv.trans s₀ 0 x).toReal =
       (if x.1 = 1 then (2 : ENNReal)⁻¹ else if x.1 = 2 ∨ x.1 = 3 then (4 : ENNReal)⁻¹ else 0
         ).toReal := congrArg ENNReal.toReal <| by
-    change threeTermPMF ⟨x.1, by simpa using x.2⟩ = _; rw [threeTermPMF, PMF.ofFintype_apply]
+    change (if (0 : Fin 2) = 0 then threeTermPMF else PMF.pure ⟨1, by decide⟩) ⟨x.1, by
+      simpa using x.2⟩ = _
+    simp [threeTermPMF, PMF.ofFintype_apply]
   have hcoord (i : Fin 2) : V.ofLp i =
-      (2 : ℝ)⁻¹ * (indicatorEvalFn correlatedEventEnv E_set s₀ () ⟨1, by simp⟩).ofLp i +
-      ((4 : ℝ)⁻¹ * (indicatorEvalFn correlatedEventEnv E_set s₀ () ⟨2, by simp⟩).ofLp i +
-       (4 : ℝ)⁻¹ * (indicatorEvalFn correlatedEventEnv E_set s₀ () ⟨3, by simp⟩).ofLp i) := by
+      (2 : ℝ)⁻¹ * (indicatorEvalFn correlatedEventEnv E_set s₀ 0 ⟨1, by simp⟩).ofLp i +
+      ((4 : ℝ)⁻¹ * (indicatorEvalFn correlatedEventEnv E_set s₀ 0 ⟨2, by simp⟩).ofLp i +
+       (4 : ℝ)⁻¹ * (indicatorEvalFn correlatedEventEnv E_set s₀ 0 ⟨3, by simp⟩).ofLp i) := by
     rw [hval, pmfExpect_apply_fintype, WithLp.ofLp_sum, Finset.sum_apply, show (Finset.univ :
         Finset correlatedEventEnv.NonInitial) = {⟨1, by simp⟩, ⟨2, by simp⟩, ⟨3, by simp⟩} by
         ext ⟨v, hv⟩; fin_cases v <;> simp at hv ⊢, Finset.sum_insert (by simp),
       Finset.sum_insert (by simp), Finset.sum_singleton]
     simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, h3]; norm_num
   have hc0 : V.ofLp 0 = 3 / 4 := by
-    rw [hcoord 0, indicatorEvalFn_apply_pos _ _ s₀ () ⟨1, by simp⟩ 0 (by simp) (by simp [E_set]),
-      indicatorEvalFn_apply_pos _ _ s₀ () ⟨2, by simp⟩ 0 (by simp) (by simp [E_set]),
-      indicatorEvalFn_apply_neg _ _ s₀ () ⟨3, by simp⟩ 0 (by simp [E_set])]; norm_num
+    rw [hcoord 0, indicatorEvalFn_apply_pos _ _ s₀ 0 ⟨1, by simp⟩ 0 (by simp) (by simp [E_set]),
+      indicatorEvalFn_apply_pos _ _ s₀ 0 ⟨2, by simp⟩ 0 (by simp) (by simp [E_set]),
+      indicatorEvalFn_apply_neg _ _ s₀ 0 ⟨3, by simp⟩ 0 (by simp [E_set])]; norm_num
   have hc1 : V.ofLp 1 = 1 / 2 := by
-    rw [hcoord 1, indicatorEvalFn_apply_neg _ _ s₀ () ⟨1, by simp⟩ 1 (by simp [E_set]),
-      indicatorEvalFn_apply_pos _ _ s₀ () ⟨2, by simp⟩ 1 (by simp) (by simp [E_set]),
-      indicatorEvalFn_apply_pos _ _ s₀ () ⟨3, by simp⟩ 1 (by simp) (by simp [E_set])]; norm_num
+    rw [hcoord 1, indicatorEvalFn_apply_neg _ _ s₀ 0 ⟨1, by simp⟩ 1 (by simp [E_set]),
+      indicatorEvalFn_apply_pos _ _ s₀ 0 ⟨2, by simp⟩ 1 (by simp) (by simp [E_set]),
+      indicatorEvalFn_apply_pos _ _ s₀ 0 ⟨3, by simp⟩ 1 (by simp) (by simp [E_set])]; norm_num
   refine ⟨⟨2, by simp [E_set]⟩, hc0, hc1, by norm_num, ?_⟩
   rw [fulfillsAspiration_iff, mem_eventBox_iff]; simp only [correlatedEventEnv_initState]
   exact ⟨fun i _ ↦ by obtain rfl : i = 0 := Fin.ext (by omega); rw [hc0]; norm_num,
@@ -1355,9 +1360,9 @@ reparameterizations (`MAIN.tex` line 933). -/
 theorem isEq11GreedyPolicy_linearIsometryEquiv_iff [Finite S] (E : Environment S A) (f :
     EvalFn E d) (y x : EuclideanSpace ℝ (Fin d)) (π : PureMarkovPolicy E) : IsEq11GreedyPolicy E
       (linearEval U.toLinearMap f) (U y) (U x) π ↔ IsEq11GreedyPolicy E f y x π := by
-  simp only [isEq11GreedyPolicy_iff, pureActionVal_linearEval,
-    show ∀ z, U.toLinearEquiv z = U z from fun _ ↦ rfl, ← map_smul, ← map_sub,
-    cosineScore_linearIsometryEquiv]
+  rw [isEq11GreedyPolicy_iff E, isEq11GreedyPolicy_iff E]
+  simp only [pureActionVal_linearEval, show ∀ z, U.toLinearEquiv z = U z from fun _ ↦ rfl,
+    ← map_smul, ← map_sub, cosineScore_linearIsometryEquiv]
 end OrthogonalInvariance
 section NonOrthogonalCounterexamples
 /-- Canonical embedding of `(x, y)` into `EuclideanSpace ℝ (Fin 2)`. -/
@@ -1402,15 +1407,15 @@ theorem exists_actionTotalVariance_not_linearEquiv_invariant :
     let f : EvalFn varCounterEnv 2 := fun _ a s' ↦
       if a = 0 then (if s'.1 = 1 then vec2 1 0 else vec2 (-1) 0)
       else (if s'.1 = 1 then vec2 0 (3 / 2) else vec2 0 (-3 / 2))
-    let π : MemoryPolicy varCounterEnv Unit :=
-      { initMem := (), act := fun _ _ ↦ PMF.pure (0, ()) }
+    let π : MemoryPolicy varCounterEnv (Fin 2) :=
+      { initMem := 0, act := fun _ _ ↦ PMF.pure (0, 1) }
     let s₀ : varCounterEnv.NonTerminal := ⟨0, by simp⟩
-    actionTotalVariance π f s₀ 0 () = 1 ∧ actionTotalVariance π f s₀ 1 () = 9 / 4 ∧
-      actionTotalVariance π (linearEval diag21.toLinearMap f) s₀ 0 () = 4 ∧
-      actionTotalVariance π (linearEval diag21.toLinearMap f) s₀ 1 () = 9 / 4 ∧
-      actionTotalVariance π f s₀ 0 () < actionTotalVariance π f s₀ 1 () ∧
-      actionTotalVariance π (linearEval diag21.toLinearMap f) s₀ 1 () <
-        actionTotalVariance π (linearEval diag21.toLinearMap f) s₀ 0 () := by
+    actionTotalVariance π f s₀ 0 0 = 1 ∧ actionTotalVariance π f s₀ 1 0 = 9 / 4 ∧
+      actionTotalVariance π (linearEval diag21.toLinearMap f) s₀ 0 0 = 4 ∧
+      actionTotalVariance π (linearEval diag21.toLinearMap f) s₀ 1 0 = 9 / 4 ∧
+      actionTotalVariance π f s₀ 0 0 < actionTotalVariance π f s₀ 1 0 ∧
+      actionTotalVariance π (linearEval diag21.toLinearMap f) s₀ 1 0 <
+        actionTotalVariance π (linearEval diag21.toLinearMap f) s₀ 0 0 := by
   intro f π s₀
   have huniv : (Finset.univ : Finset varCounterEnv.NonInitial) = {⟨1, by simp⟩, ⟨2, by simp⟩} :=
     by ext ⟨v, hv⟩; fin_cases v <;> simp at hv ⊢
@@ -1420,17 +1425,17 @@ theorem exists_actionTotalVariance_not_linearEquiv_invariant :
     rw [varCounterPMF, PMF.ofFintype_apply]; simp
   have hsym (g : EvalFn varCounterEnv 2) (a : Fin 2) (x y : ℝ)
       (h1 : g s₀ a ⟨1, by simp⟩ = vec2 x y) (h2 : g s₀ a ⟨2, by simp⟩ = vec2 (-x) (-y)) :
-      actionTotalVariance π g s₀ a () = x ^ 2 + y ^ 2 := by
+      actionTotalVariance π g s₀ a 0 = x ^ 2 + y ^ 2 := by
     have hneg : g s₀ a ⟨2, by simp⟩ = -(g s₀ a ⟨1, by simp⟩) := by
       rw [h1, h2]; ext i; fin_cases i <;> simp [vec2]
-    have hmean : actionVal π g s₀ a () = 0 := by
+    have hmean : actionVal π g s₀ a 0 = 0 := by
       rw [actionVal_def, pmfExpect_apply_fintype, huniv, Finset.sum_insert (by simp),
-        Finset.sum_singleton, stateVal_of_mem_termStates π g () (by simp),
-        stateVal_of_mem_termStates π g () (by simp)]; simp [htr, hneg]
+        Finset.sum_singleton, stateVal_of_mem_termStates π g 0 (by simp),
+        stateVal_of_mem_termStates π g 0 (by simp)]; simp [htr, hneg]
     rw [actionTotalVariance_def, hmean, pmfExpect_apply_fintype, huniv, Finset.sum_insert
         (by simp), Finset.sum_singleton,
-      trajPMF_of_mem_termStates π () (by simp : (1 : Fin 3) ∈ _),
-      trajPMF_of_mem_termStates π () (by simp : (2 : Fin 3) ∈ _), pmfExpect_pure, pmfExpect_pure,
+      trajPMF_of_mem_termStates π 0 (by simp : (1 : Fin 3) ∈ _),
+      trajPMF_of_mem_termStates π 0 (by simp : (2 : Fin 3) ∈ _), pmfExpect_pure, pmfExpect_pure,
       TrajectoryFrom.total_terminal _ (by simp), TrajectoryFrom.total_terminal _ (by simp),
       add_zero, add_zero, sub_zero, sub_zero, smul_eq_mul, smul_eq_mul, htr, htr, hneg, norm_neg,
       h1, vec2_norm_sq]; ring

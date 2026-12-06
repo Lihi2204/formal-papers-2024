@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2404_01730.Defs
+public import Papers.arxiv_2404_01730.KLAlignment
 public import TauCeti.Probability.LargeDeviations.Basic
 public import PaperLib.Probability.LargeDeviations.Sanov
 
@@ -35,7 +36,9 @@ Appendix C $m$-grained distributions of Yang, Salamatian, Sun, Suresh, and Beira
   `Papers.arxiv_2404_01730.realCrossEntropy_pmfPi`,
   `Papers.arxiv_2404_01730.realKL_pmfPi`,
   `Papers.arxiv_2404_01730.mismatchedTilt_pmfPi`,
-  `Papers.arxiv_2404_01730.solution_to_KL_RL_iid`
+  `Papers.arxiv_2404_01730.solution_to_KL_RL_iid`,
+  `Papers.arxiv_2404_01730.pure_kmax_isOptimalKLAligned_iid_of_ge`,
+  `Papers.arxiv_2404_01730.solution_to_KL_RL_iid_all_budgets`
 - `Papers.arxiv_2404_01730.seqType`, `Papers.arxiv_2404_01730.seqType_apply`,
   `Papers.arxiv_2404_01730.neg_log_pmfPi_div_eq_crossEntropy_seqType`,
   `Papers.arxiv_2404_01730.IsMGrained`,
@@ -52,30 +55,29 @@ Appendix C $m$-grained distributions of Yang, Salamatian, Sun, Suresh, and Beira
 ## Source correspondence
 
 - `main.tex` (arXiv:2404.01730v1):
-  - Assumption `\label{assump:memoryless}` & Assumption `\label{assump:linear-reward}`
-    (L467–477): `InSimplexInterior`, `pmfPi`.
-  - Definition `\label{def:type}` (L488–495): `seqType`, `seqType_apply`,
+  - Assumption 1 & Assumption 2 (L467–477): `InSimplexInterior`, `pmfPi`.
+  - Definition 6 (empirical type, L488–495): `seqType`, `seqType_apply`,
     `neg_log_pmfPi_div_eq_crossEntropy_seqType`.
-  - Lemma `\label{lemma:solution_to_KL_RL_iid}` (L529–556): `realCrossEntropy_pmfPi`,
-    `realKL_pmfPi`, `mismatchedTilt_pmfPi`, `solution_to_KL_RL_iid`.
-  - Example (ternary memoryless source, L569–571, Figure `\label{fig:simplex}` L559–566):
-    `ternaryRefPMF`, `ternaryAlignPMF`, `ternaryRefPMF_inSimplexInterior`,
-    `ternaryAlignPMF_inSimplexInterior`.
-  - Equations `\label{eq:D_set}`, `\label{eq:B_set}` (L1199–1219):
-    `uniformPMF`, `uniformTilt`, `tiltedUpperSet`, `tiltedLowerSet`, `tiltedBandSet`,
-    `tiltedTypical_inclusions`.
+  - Lemma 4 (L529–556): `realCrossEntropy_pmfPi`, `realKL_pmfPi`, `mismatchedTilt_pmfPi`,
+    `solution_to_KL_RL_iid`, `pure_kmax_isOptimalKLAligned_iid_of_ge`,
+    `solution_to_KL_RL_iid_all_budgets`.
+  - Example 1 (ternary memoryless source, L569–571, Figure 1 L559–566): `ternaryRefPMF`,
+    `ternaryAlignPMF`, `ternaryRefPMF_inSimplexInterior`, `ternaryAlignPMF_inSimplexInterior`.
+  - Eqs. (41)–(43) (L1199–1219): `uniformPMF`, `uniformTilt`, `tiltedUpperSet`,
+    `tiltedLowerSet`, `tiltedBandSet`, `tiltedTypical_inclusions`.
   - Definition 8 ($m$-grained distribution, L1437–1439): `IsMGrained`, `seqType_isMGrained`,
     `exists_finset_isMGrained_card_le`.
 
 ## Formalization notes
 
-- In Lemma `\label{lemma:solution_to_KL_RL_iid}` (`main.tex:546`), $\alpha(\delta)$ is written as
-  solving $D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p) = \delta$, which requires
+- In Lemma 4 (`main.tex:546`), $\alpha(\delta)$ is written as solving
+  $D_{\mathrm{KL}}(T(q, p, \alpha) \Vert p) = \delta$, which requires
   $0 \le \delta < -\log p(k_{\max})$ (since $\sup_{\alpha \ge 0} D_{\mathrm{KL}}(T(q, p, \alpha)
   \Vert p) = -\log p(k_{\max})$); furthermore, $T(q, p, \alpha(\delta))$ lies in the open
   probability simplex ($0 < \phi_\delta(k)$ for all $k$), though distinctness of coordinates
   ($\phi_\delta(k) \ne \phi_\delta(k')$) need not hold at isolated collision tilts. Both facts
-  are formalized in `solution_to_KL_RL_iid` and `FormalizationNotes.lean`.
+  are formalized in `solution_to_KL_RL_iid`, `solution_to_KL_RL_iid_all_budgets`, and
+  `FormalizationNotes.lean`.
 -/
 
 public section
@@ -338,6 +340,120 @@ theorem solution_to_KL_RL_iid {K : ℕ} [NeZero K] {ζ : ℝ} {p q : PMF (Fin K)
   exact ⟨α, ⟨hα0, hα_eq, hϕ_pos, h_prod_opt.1, h_prod_opt.2⟩,
     fun β ⟨hβ0, hβ_eq, _⟩ ↦ hα_uniq β ⟨hβ0, hβ_eq⟩⟩
 
+/-- Saturated-regime Lemma 4 (`lemma:solution_to_KL_RL_iid`, `main.tex:529-556`): when
+$\delta \ge -\log p(k_{\max})$, the unique optimal KL-aligned model of $p^{\otimes m}$ towards
+$q^{\otimes m}$ at budget $\Delta = m\delta$ is still the memoryless product distribution
+$(\delta_{k_{\max}})^{\otimes m}$. -/
+theorem pure_kmax_isOptimalKLAligned_iid_of_ge {K : ℕ} {ζ : ℝ} {p q : PMF (Fin K)}
+    (hp : InSimplexInterior ζ p) (hq : InSimplexInterior ζ q)
+    (kmax : Fin K) (hkmax : ∀ k : Fin K, k ≠ kmax → (q k).toReal < (q kmax).toReal)
+    {δ : ℝ} (hδ : -Real.log (p kmax).toReal ≤ δ) (m : ℕ) :
+    IsOptimalKLAligned (pmfPi m p) (pmfPi m q) (pmfPi m (PMF.pure kmax)) ((m : ℝ) * δ) ∧
+      ∀ ψ : PMF (Fin m → Fin K),
+        IsOptimalKLAligned (pmfPi m p) (pmfPi m q) ψ ((m : ℝ) * δ) →
+          ψ = pmfPi m (PMF.pure kmax) := by
+  let y0 : Fin m → Fin K := fun _ ↦ kmax
+  have hpi_pure : pmfPi m (PMF.pure kmax) = PMF.pure y0 := by
+    ext y
+    have heq : (pmfPi m (PMF.pure kmax) y).toReal = (PMF.pure y0 y).toReal := by
+      rw [pmfPi_apply_toReal]
+      by_cases hy : y = y0
+      · subst hy; simp [y0]
+      · have hex : ∃ i : Fin m, y i ≠ kmax := by
+          by_contra hall; push Not at hall; exact hy (funext hall)
+        obtain ⟨i0, hi0⟩ := hex
+        have hprod0 : ∏ i : Fin m, (PMF.pure kmax (y i)).toReal = 0 :=
+          Finset.prod_eq_zero (Finset.mem_univ i0) (by simp [PMF.pure_apply, hi0])
+        rw [hprod0]; simp [PMF.pure_apply, hy]
+    exact (ENNReal.toReal_eq_toReal_iff'
+      ((pmfPi m (PMF.pure kmax)).apply_ne_top y) ((PMF.pure y0).apply_ne_top y)).mp heq
+  have hpi_argmax : ∀ y : Fin m → Fin K, y ≠ y0 →
+      (pmfPi m q y).toReal < (pmfPi m q y0).toReal := by
+    intro y hy
+    rw [pmfPi_apply_toReal, pmfPi_apply_toReal]
+    have hex : ∃ i : Fin m, y i ≠ kmax := by
+      by_contra hall; push Not at hall; exact hy (funext hall)
+    obtain ⟨i0, hi0⟩ := hex
+    rw [← Finset.mul_prod_erase Finset.univ (fun i : Fin m ↦ (q (y i)).toReal)
+        (Finset.mem_univ i0),
+      ← Finset.mul_prod_erase Finset.univ (fun i : Fin m ↦ (q (y0 i)).toReal)
+        (Finset.mem_univ i0)]
+    have h0_lt : (q (y i0)).toReal < (q (y0 i0)).toReal := hkmax (y i0) hi0
+    have hrest_pos : 0 < ∏ i ∈ Finset.univ.erase i0, (q (y i)).toReal :=
+      Finset.prod_pos fun i _ ↦ hq.apply_toReal_pos (y i)
+    have hrest_le : ∏ i ∈ Finset.univ.erase i0, (q (y i)).toReal ≤
+        ∏ i ∈ Finset.univ.erase i0, (q (y0 i)).toReal := by
+      induction Finset.univ.erase i0 using Finset.induction_on with
+      | empty => simp
+      | insert j s hj ih =>
+        rw [Finset.prod_insert hj, Finset.prod_insert hj]
+        have hj_le : (q (y j)).toReal ≤ (q (y0 j)).toReal := by
+          rcases eq_or_ne (y j) kmax with h0 | hne
+          · simp [y0, h0]
+          · exact (hkmax (y j) hne).le
+        exact mul_le_mul hj_le ih (Finset.prod_nonneg fun i _ ↦ ENNReal.toReal_nonneg)
+          ENNReal.toReal_nonneg
+    have hy0_nn : 0 ≤ (q (y i0)).toReal := ENNReal.toReal_nonneg
+    nlinarith
+  have hpi_budget : -Real.log (pmfPi m p y0).toReal ≤ (m : ℝ) * δ := by
+    rw [pmfPi_apply_toReal]
+    simp only [y0, Finset.prod_const, Finset.card_univ, Fintype.card_fin, Real.log_pow]
+    have hm_nonneg : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+    nlinarith
+  rw [hpi_pure]
+  exact pure_ymax_isOptimalKLAligned_of_ge (pmfPi_apply_ne_zero m hp.apply_ne_zero)
+    (pmfPi_apply_ne_zero m hq.apply_ne_zero) y0 hpi_argmax hpi_budget
+
+/-- Complete two-regime Lemma 4 (`lemma:solution_to_KL_RL_iid`, `main.tex:529-556`): under
+Assumptions 1 and 2, for **every** $\delta \ge 0$ (in particular $\delta \in [0, \log(1/\zeta)]$),
+there is a unique single-letter distribution $\phi_\delta$ whose product $\phi_\delta^{\otimes m}$
+is the unique optimal KL-aligned model of $p^{\otimes m}$ towards $q^{\otimes m}$ at budget
+$\Delta = m\delta$ for all $m \ge 1$. When $\delta < -\log p(k_{\max})$, $\phi_\delta =
+T(q, p, \alpha(\delta))$ has strictly positive coordinates; when $\delta \ge -\log p(k_{\max})$,
+$\phi_\delta = \delta_{k_{\max}}$. -/
+theorem solution_to_KL_RL_iid_all_budgets {K : ℕ} [NeZero K] {ζ : ℝ} {p q : PMF (Fin K)}
+    (hp : InSimplexInterior ζ p) (hq : InSimplexInterior ζ q)
+    (kmax : Fin K) (hkmax : ∀ k : Fin K, k ≠ kmax → (q k).toReal < (q kmax).toReal)
+    {δ : ℝ} (hδ0 : 0 ≤ δ) :
+    ∃! ϕδ : PMF (Fin K),
+      (∀ m : ℕ, 1 ≤ m →
+        IsOptimalKLAligned (pmfPi m p) (pmfPi m q) (pmfPi m ϕδ) ((m : ℝ) * δ) ∧
+        ∀ ψ : PMF (Fin m → Fin K),
+          IsOptimalKLAligned (pmfPi m p) (pmfPi m q) ψ ((m : ℝ) * δ) → ψ = pmfPi m ϕδ) ∧
+      (δ < -Real.log (p kmax).toReal →
+        ∃ α : ℝ, 0 ≤ α ∧ realKL (mismatchedTilt hp.apply_ne_zero hq.apply_ne_zero α) p = δ ∧
+          ϕδ = mismatchedTilt hp.apply_ne_zero hq.apply_ne_zero α ∧
+          ∀ k : Fin K, 0 < (ϕδ k).toReal) ∧
+      (-Real.log (p kmax).toReal ≤ δ → ϕδ = PMF.pure kmax) := by
+  have hp0 := hp.apply_ne_zero
+  have hq0 := hq.apply_ne_zero
+  have hpi_inj : ∀ ϕ₁ ϕ₂ : PMF (Fin K), pmfPi 1 ϕ₁ = pmfPi 1 ϕ₂ → ϕ₁ = ϕ₂ := fun ϕ₁ ϕ₂ h ↦ by
+    ext k
+    have hk := congrArg (fun μ : PMF (Fin 1 → Fin K) ↦ μ (fun _ ↦ k)) h
+    simpa [pmfPi_apply] using hk
+  by_cases hlt : δ < -Real.log (p kmax).toReal
+  · obtain ⟨α, ⟨hα0, hα_eq⟩, hα_uniq⟩ := existsUnique_tiltParameter hp0 hq0 kmax hkmax hδ0 hlt
+    set ϕδ := mismatchedTilt hp0 hq0 α
+    refine ⟨ϕδ, ⟨fun m _ ↦ ?_, fun _ ↦ ⟨α, hα0, hα_eq, rfl, fun k ↦
+        ENNReal.toReal_pos (mismatchedTilt_apply_ne_zero hp0 hq0 α k) (ϕδ.apply_ne_top k)⟩,
+      fun hge ↦ absurd hlt (not_lt.mpr hge)⟩, fun ψ ⟨hψ_opt, _⟩ ↦ ?_⟩
+    · obtain ⟨β, ⟨hβ0, hβ_eq, _, hopt, huniq⟩, _⟩ :=
+        solution_to_KL_RL_iid hp hq kmax hkmax hδ0 hlt m
+      have hba : β = α := hα_uniq β ⟨hβ0, hβ_eq⟩
+      rw [hba] at hopt huniq
+      exact ⟨hopt, huniq⟩
+    · obtain ⟨β, ⟨hβ0, hβ_eq, _, _, huniq⟩, _⟩ :=
+        solution_to_KL_RL_iid hp hq kmax hkmax hδ0 hlt 1
+      have hba : β = α := hα_uniq β ⟨hβ0, hβ_eq⟩
+      rw [hba] at huniq
+      exact hpi_inj ψ ϕδ (huniq (pmfPi 1 ψ) (hψ_opt 1 le_rfl).1)
+  · have hge : -Real.log (p kmax).toReal ≤ δ := le_of_not_gt hlt
+    refine ⟨PMF.pure kmax, ⟨fun m _ ↦ pure_kmax_isOptimalKLAligned_iid_of_ge hp hq kmax hkmax hge m,
+      fun hlt' ↦ absurd hlt' hlt, fun _ ↦ rfl⟩, fun ψ ⟨hψ_opt, _⟩ ↦ ?_⟩
+    exact hpi_inj ψ (PMF.pure kmax)
+      ((pure_kmax_isOptimalKLAligned_iid_of_ge hp hq kmax hkmax hge 1).2
+        (pmfPi 1 ψ) (hψ_opt 1 le_rfl).1)
+
 end ProductDistribution
 
 /-! ### 3. Empirical types (Definition 6) and $m$-grained distributions (Definition 8) -/
@@ -478,7 +594,7 @@ end EmpiricalTypesAndMGrained
 section TernaryExample
 
 /-- Reference ternary distribution $p = (1/5, 3/10, 1/2)$ on $\mathrm{Fin}\,3$ (Example 1,
-`main.tex:569-571` and Figure `\label{fig:simplex}`). -/
+`main.tex:569-571` and Figure 1). -/
 noncomputable def ternaryRefPMF : PMF (Fin 3) :=
   PMF.ofFintype (fun k : Fin 3 ↦ ENNReal.ofReal (![(1 / 5 : ℝ), 3 / 10, 1 / 2] k)) <| by
     rw [Fin.sum_univ_three]
@@ -488,7 +604,7 @@ noncomputable def ternaryRefPMF : PMF (Fin 3) :=
     norm_num
 
 /-- Alignment ternary distribution $q = (2/3, 1/9, 2/9)$ on $\mathrm{Fin}\,3$ (Example 1,
-`main.tex:569-571` and Figure `\label{fig:simplex}`). -/
+`main.tex:569-571` and Figure 1). -/
 noncomputable def ternaryAlignPMF : PMF (Fin 3) :=
   PMF.ofFintype (fun k : Fin 3 ↦ ENNReal.ofReal (![(2 / 3 : ℝ), 1 / 9, 2 / 9] k)) <| by
     rw [Fin.sum_univ_three]

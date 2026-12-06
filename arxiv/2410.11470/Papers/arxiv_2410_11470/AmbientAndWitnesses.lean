@@ -18,24 +18,22 @@ public import Papers.arxiv_2410_11470.BufferedSparsifier
 public import Papers.arxiv_2410_11470.Defs
 public import Papers.arxiv_2410_11470.DynKCenter
 public import Papers.arxiv_2410_11470.DynKCenterCore
-public import Papers.arxiv_2410_11470.Sparsification
-public import Papers.arxiv_2410_11470.Sparsifier
-public import Papers.arxiv_2410_11470.SparsifierApprox
 public import Papers.arxiv_2410_11470.SparsifierCore
 public import Papers.arxiv_2410_11470.SparsifierMarkov
 import CslibFrontier.Probability.PMF.Event
 import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2410_11470.Sparsification
+import Papers.arxiv_2410_11470.Sparsifier
+import Papers.arxiv_2410_11470.SparsifierApprox
 
 /-!
-# Ambient-Center Buffered Sparsifier (`Remark`, Appendix C) and Joint Non-Vacuity Witnesses
+# Ambient-Center Buffered Sparsifier (`Remark`, Appendix C)
 
 This module formalizes the ambient-center variant of `BufferedSparsifier` described in the Remark
-at the end of Appendix C (`main.tex` lines 881–892), together with non-degenerate joint
-non-vacuity witnesses instantiating all headline theorems of `arXiv:2410.11470`:
+at the end of Appendix C (`main.tex` lines 881–892) of `arXiv:2410.11470`:
 
 * **Ambient-center lazy updates (`ambientLazyStep`)**: on deletion of `x`, any active center
   `s' = rep c` is kept open until its entire cluster `layerCluster oldS oldC c ∩ aliveOldC`
@@ -50,11 +48,6 @@ non-vacuity witnesses instantiating all headline theorems of `arXiv:2410.11470`:
   prove `ambient_dynKCenter_approx_of_witness` (`(c₁ + 8 * c₂ + 8)`-approximation), giving
   `44`-approximation w.h.p. over a standard `Sparsifier` snapshot (`c₁ = c₂ = 4`) and
   `26`-approximation when centers are never replaced (`c₁ = c₂ = 2`).
-* **Joint non-vacuity witnesses (`headline_theorems_nonvacuous_witness`)**: explicit non-degenerate
-  instance on `ℝ` (`W₀ = {0, 2, 5, 9}`, 4 mixed insert/delete updates, `k = 2`, `n = 5`,
-  `dMin = 1`, `dMax = 14`) jointly instantiating `theorem_result1`,
-  `corollary_guarantee_of_sparsifier`, `theorem_result2`, `bufferedSparsifier_dynKCenter_guarantee`,
-  and `ambientBufferedSparsifier_dynKCenter_guarantee`.
 
 ## Main results
 
@@ -62,12 +55,10 @@ non-vacuity witnesses instantiating all headline theorems of `arXiv:2410.11470`:
 * `ambientBufferedSparsifier_amortized_recourse_le`: amortized recourse `≤ (R_A + 2 / (q - 1)) * T`.
 * `ambient_dynKCenter_approx_of_witness`: `(c₁ + 8 * c₂ + 8)`-approximation for `Dynk` on ambient
   witnessed sparsifiers (`44`-approx / `26`-approx).
-* `ambientBufferedSparsifier_dynKCenter_guarantee`: multi-epoch w.h.p. `44`-approx and `8 + ε`
-  amortized expected recourse with `Dynk`.
+* `ambientBufferedSparsifier_dynKCenter_guarantee`: multi-epoch w.h.p. `44`-approx, `8 + ε`
+  amortized expected recourse, and `Õ((k / ε) log Δ)` expected amortized update time with `Dynk`.
 * `ambient_blackbox_twenty_counterexample`: concrete `ℝ` counterexample to literal black-box
   `20`-approximation when `U ⊈ V`.
-* `headline_theorems_nonvacuous_witness`: non-degenerate joint non-vacuity witness for all headline
-  theorems.
 -/
 
 public section
@@ -177,7 +168,7 @@ noncomputable def ambientApplyLazy (st : SparsifierState V) (ops : List (Dynamic
 theorem ambientLazyStep_layers_length (st : SparsifierState V) (upd : DynamicUpdate V) :
     (ambientLazyStep st upd).layers.length = st.layers.length := by
   classical
-  cases upd <;> simp [ambientLazyStep]
+  cases st; cases upd <;> simp [ambientLazyStep]
 
 theorem ambientLazyStep_layerU (st : SparsifierState V) (upd : DynamicUpdate V) (i : ℕ) :
     (ambientLazyStep st upd).layerU i = applyUpdate (st.layerU i) upd := by
@@ -506,27 +497,7 @@ private theorem ambientApplyLazy_spec (ops : List (DynamicUpdate V)) (st : Spars
         spaceAt (applyUpdate st.currV u) us us.length :=
       spaceAt_cons st.currV u us us.length
     have hstep1 : (st.currV ∆ (ambientLazyStep st u).currV).card ≤ 1 := by
-      rw [hcv1]
-      cases u with
-      | insert x =>
-        have hsub : st.currV ∆ insert x st.currV ⊆ {x} := by
-          intro z hz
-          rcases Finset.mem_symmDiff.1 hz with ⟨h1, h2⟩ | ⟨h1, h2⟩
-          · exact absurd (Finset.mem_insert_of_mem h1) h2
-          · rcases Finset.mem_insert.1 h1 with rfl | h1'
-            · exact Finset.mem_singleton_self z
-            · exact absurd h1' h2
-        rw [applyUpdate_insert]
-        exact (Finset.card_le_card hsub).trans (by simp)
-      | delete x =>
-        have hsub : st.currV ∆ st.currV.erase x ⊆ {x} := by
-          intro z hz
-          rcases Finset.mem_symmDiff.1 hz with ⟨h1, h2⟩ | ⟨h1, h2⟩
-          · by_contra hzx
-            exact h2 (Finset.mem_erase.2 ⟨fun h => hzx (Finset.mem_singleton.2 h), h1⟩)
-          · exact absurd (Finset.mem_of_mem_erase h1) h2
-        rw [applyUpdate_delete]
-        exact (Finset.card_le_card hsub).trans (by simp)
+      rw [hcv1, card_symmDiff_applyUpdate hvu]
     have htri : (st.currV ∆ (ambientApplyLazy st (u :: us)).currV).card ≤
         (st.currV ∆ (ambientLazyStep st u).currV).card +
         ((ambientLazyStep st u).currV ∆ (ambientApplyLazy st (u :: us)).currV).card := by
@@ -552,6 +523,29 @@ private theorem ambientApplyLazy_spec (ops : List (DynamicUpdate V)) (st : Spars
       have hC0 : ((ambientLazyStep st u).layers[i]'hi1).oldC = (st.layers[i]).oldC := by
         cases u <;> simp [ambientLazyStep]
       exact ⟨hS1.trans hS0, hC1.trans hC0⟩
+
+private theorem ambientApplyLazy_outputU_card_le (ops : List (DynamicUpdate V))
+    (st : SparsifierState V) (hinv : AmbientEpochInv st) (hvalid : ValidUpdateSeq st.currV ops) :
+    (ambientApplyLazy st ops).outputU.card ≤ st.outputU.card + ops.length := by
+  induction ops generalizing st with
+  | nil => simp [ambientApplyLazy]
+  | cons u us ih =>
+    have hvu : ValidUpdate st.currV u := by
+      have h0 := hvalid.valid_at (t := 0) (by simp)
+      simpa [spaceAt_zero, List.getElem_cons_zero] using h0
+    have hinv1 := ambientLazyStep_preserves_inv hinv hvu
+    have htail : ValidUpdateSeq (ambientLazyStep st u).currV us :=
+      (ambientLazyStep_currV st u) ▸ hvalid.tail
+    have hstep := ambientLazyStep_recourse_le_one hinv u
+    have hsub : (ambientLazyStep st u).outputU ⊆ st.outputU ∪
+        (st.outputU ∆ (ambientLazyStep st u).outputU) := by
+      intro z hz; simp only [Finset.mem_union, Finset.mem_symmDiff]; tauto
+    have hcard1 : (ambientLazyStep st u).outputU.card ≤ st.outputU.card + 1 :=
+      ((Finset.card_le_card hsub).trans (Finset.card_union_le _ _)).trans (by omega)
+    have hih := ih (ambientLazyStep st u) hinv1 htail
+    change (ambientApplyLazy (ambientLazyStep st u) us).outputU.card ≤
+      st.outputU.card + (us.length + 1)
+    omega
 
 /-- Multi-epoch state of the ambient-center `BufferedSparsifier` at step `t` with epoch length
 `E = (q - 1) * k`. -/
@@ -974,12 +968,14 @@ theorem ambientBufferedSparsifier_epoch_witness {q k : ℕ} (hq : 1 ≤ q) (hk :
   exact ⟨hsub', hcl_4, hwit_4⟩
 
 /-- **Combined ambient-center `BufferedSparsifier` + `Dynk` guarantee (Remark, Appendix C)**: for
-any `0 < ε ≤ 1`, letting `q = bufferedParam ε` and `E = (q - 1) * k`, composing the ambient-center
-`BufferedSparsifier` with `Dynk` achieves:
+any `0 < ε ≤ 1`, letting `q = bufferedParam ε` (`4 ≤ q ≤ 5 / ε`) and `E = (q - 1) * k`,
+composing the ambient-center `BufferedSparsifier` with `Dynk` achieves:
 1. **`44`-approximation w.h.p.** with ambient centers `S ⊆ updateUniverse W₀ σ`, `|S| ≤ k`
    (failure probability `≤ (T + 1) * natLog43 (q * k) n * (1 - p₀)^M`);
 2. **Expected amortized recourse at most `8 + ε`** on every sparsifier trace in the support
-   (and `4 + ε` under `ambientBufferedSparsifier_amortized_recourse_le` for `R_A = 4`). -/
+   (and `4 + ε` under `ambientBufferedSparsifier_amortized_recourse_le` for `R_A = 4`);
+3. **Expected amortized update time `Õ((k / ε) log Δ)`** (explicitly `O((k / ε) * (M * log(n/k) +
+   log²(n/k) * log Δ))`, hence `O((k / ε) log² n log Δ)` when `M = Θ(log n)`) on every trace. -/
 theorem ambientBufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V}
     {σ : List (DynamicUpdate V)} (hvalid : ValidUpdateSeq W₀ σ) {dMin dMax : ℝ≥0}
     (hb : HasBoundedDistances (updateUniverse W₀ σ) dMin dMax)
@@ -990,23 +986,43 @@ theorem ambientBufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V}
     let E := (q - 1) * k
     let U_univ := updateUniverse W₀ σ
     let τ := tauOfBounds dMin dMax
+    let L_buf := Nat.floor (16 * Real.log (max 1 ((n : ℝ) / ((q * k : ℕ) : ℝ))))
+    let m_amb := 2 * (q * k) * L_buf + 39 * (q * k) + E
     ((runSparsifierPMF (q * k) M hM W₀ σ).toOuterMeasure
       {tr | ¬ (∀ t ≤ σ.length, ∀ π : Fin τ → List V, IsPermTuple U_univ π →
         let S := dynKCenterOutput dMin k π (ambientBufferedSparsifierState E tr σ t).outputU
         S ⊆ U_univ ∧ S.card ≤ k ∧
         clusterCost S (spaceAt W₀ σ t) ≤ 44 * optKCenter k (spaceAt W₀ σ t))}).toReal ≤
       (((σ.length + 1) * natLog43 (q * k) n : ℕ) : ℝ) * (1 - almostCoverSuccessProb) ^ M ∧
-    (∀ tr ∈ (runSparsifierPMF (q * k) M hM W₀ σ).support,
-      ∑ t : Fin σ.length,
+    (∀ tr (htr : tr ∈ (runSparsifierPMF (q * k) M hM W₀ σ).support),
+      (∑ t : Fin σ.length,
         avgPermTuple U_univ τ (fun π =>
           ((dynKCenterOutput dMin k π (ambientBufferedSparsifierState E tr σ t.1).outputU ∆
             dynKCenterOutput dMin k π
-              (ambientBufferedSparsifierState E tr σ (t.1 + 1)).outputU).card : ℝ)) ≤
-        (8 + ε) * (σ.length : ℝ)) := by
+              (ambientBufferedSparsifierState E tr σ (t.1 + 1)).outputU).card : ℝ))) ≤
+        (8 + ε) * (σ.length : ℝ) ∧
+      (∑ t : Fin σ.length,
+        (((tr.steps[t.1]'(by
+          have hq1 : 1 ≤ q * k :=
+            Nat.mul_pos (lt_of_lt_of_le (by decide : 0 < 4) (bufferedParam_spec hε0 hε1).1) hk
+          have htv := runSparsifierPMF_traceValid hq1 hM hvalid htr
+          rw [htv.steps_len]; exact t.2)).totalWork : ℝ) +
+         ((ambientBufferedSparsifierState E tr σ t.1).lazyWork : ℝ) +
+         avgPermTuple U_univ τ (fun π =>
+          ((dynKCenterStepWork dMin π
+              (ambientBufferedSparsifierState E tr σ t.1).outputU
+              (ambientBufferedSparsifierState E tr σ (t.1 + 1)).outputU m_amb : ℕ) : ℝ)))) ≤
+        (σ.length : ℝ) *
+          ((2 + 16 * (M : ℝ) * (2 * ((q * k : ℕ) : ℝ) + 1)) *
+            (16 * Real.log (max 1 ((n : ℝ) / ((q * k : ℕ) : ℝ))) + 1) +
+           2 * ((L_buf : ℝ) + 1) +
+           (6 * (L_buf : ℝ) + 107) * (9 * ((m_amb : ℝ) + 1) * (τ : ℝ)))) := by
   set q := bufferedParam ε
   set E := (q - 1) * k
   set U_univ := updateUniverse W₀ σ
   set τ := tauOfBounds dMin dMax
+  set L_buf := Nat.floor (16 * Real.log (max 1 ((n : ℝ) / ((q * k : ℕ) : ℝ))))
+  set m_amb := 2 * (q * k) * L_buf + 39 * (q * k) + E
   obtain ⟨hq4, hqε⟩ := bufferedParam_spec hε0 hε1
   have hq2 : 2 ≤ q := by omega
   have hqk : 1 ≤ q * k := Nat.mul_pos (by omega) hk
@@ -1023,9 +1039,11 @@ theorem ambientBufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V}
         exact Finset.mem_insert_self x _
       exact subset_updateUniverse_of_step W₀ σ (idx + 1) hx
     | delete _ => trivial
-  have hamb_sub_U : ∀ {tr : SparsifierTrace V},
+  have hamb_inv : ∀ {tr : SparsifierTrace V},
       TraceValid (q * k) M W₀ σ tr → ∀ t ≤ σ.length,
-        (ambientBufferedSparsifierState E tr σ t).outputU ⊆ U_univ := by
+        (ambientBufferedSparsifierState E tr σ t).outputU ⊆ U_univ ∧
+        (ambientBufferedSparsifierState E tr σ t).layers.length ≤ L_buf ∧
+        (ambientBufferedSparsifierState E tr σ t).outputU.card ≤ m_amb := by
     intro tr htv t ht
     set b := (t / E) * E
     have hb_le : b ≤ t := Nat.div_mul_le_self t E
@@ -1038,8 +1056,35 @@ theorem ambientBufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V}
     have hins_sub : ∀ u ∈ (σ.drop b).take (t - b),
         match u with | .insert x => x ∈ U_univ | .delete _ => True :=
       fun u hu => hins_all u (List.mem_of_mem_drop (List.mem_of_mem_take hu))
-    exact (ambientApplyLazy_spec ((σ.drop b).take (t - b)) (tr.stateAt b)
-      (ambientEpochInv_of_valid hv_b) hvalid_sub hsub_b hins_sub).2.2.2.1
+    have hspec := ambientApplyLazy_spec ((σ.drop b).take (t - b)) (tr.stateAt b)
+      (ambientEpochInv_of_valid hv_b) hvalid_sub hsub_b hins_sub
+    have hsz := sparsifier_size_guarantee hqk hv_b
+    have hqk_pos : (0 : ℝ) < ((q * k : ℕ) : ℝ) := Nat.cast_pos.2 hqk
+    have hcard_b : (((tr.stateAt b).currV.card : ℝ) / ((q * k : ℕ) : ℝ)) ≤
+        ((n : ℝ) / ((q * k : ℕ) : ℝ)) := by
+      apply div_le_div_of_nonneg_right _ hqk_pos.le
+      rw [hcv_b]; exact_mod_cast hn b hb_len
+    have hlog_le : ((tr.stateAt b).layers.length : ℝ) ≤
+        16 * Real.log (max 1 ((n : ℝ) / ((q * k : ℕ) : ℝ))) :=
+      hsz.2.1.trans (mul_le_mul_of_nonneg_left
+        (Real.log_le_log (by positivity) (max_le_max_left 1 hcard_b)) (by norm_num))
+    have hL_le : (tr.stateAt b).layers.length ≤ L_buf := Nat.le_floor hlog_le
+    have hcard_lazy := ambientApplyLazy_outputU_card_le ((σ.drop b).take (t - b)) (tr.stateAt b)
+      (ambientEpochInv_of_valid hv_b) hvalid_sub
+    have hrem_lt : t - b < E := by
+      have h1 := Nat.div_add_mod t E
+      have h2 := Nat.mod_lt t hE
+      have hb_eq : b = E * (t / E) := mul_comm _ _
+      omega
+    have htake_len : ((σ.drop b).take (t - b)).length ≤ t - b := List.length_take_le _ _
+    have hcard_m : (ambientBufferedSparsifierState E tr σ t).outputU.card ≤ m_amb := by
+      dsimp only [ambientBufferedSparsifierState, m_amb]
+      have h1 : (tr.stateAt b).outputU.card ≤ 2 * (q * k) * L_buf + 39 * (q * k) :=
+        hsz.2.2.trans (Nat.add_le_add_right (Nat.mul_le_mul_left _ hL_le) _)
+      change (ambientApplyLazy (tr.stateAt b) ((σ.drop b).take (t - b))).outputU.card ≤
+        2 * (q * k) * L_buf + 39 * (q * k) + E
+      omega
+    exact ⟨hspec.2.2.2.1, hspec.2.2.2.2.1 ▸ hL_le, hcard_m⟩
   refine ⟨?_, fun tr htr => ?_⟩
   · let E44 : Set (SparsifierTrace V) :=
       {tr | ¬ (∀ t ≤ σ.length, ∀ π : Fin τ → List V, IsPermTuple U_univ π →
@@ -1119,39 +1164,34 @@ theorem ambientBufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V}
         Finset.inter_subset_right Finset.inter_subset_right hb hτ hk htop
       have hsub : (A ∩ U_univ) ∆ (B ∩ U_univ) ⊆ A ∆ B := by
         intro z hz; simp only [Finset.mem_symmDiff, Finset.mem_inter] at hz ⊢; tauto
-      have hcard : (((A ∩ U_univ) ∆ (B ∩ U_univ)).card : ℝ) ≤ ((A ∆ B).card : ℝ) := by
-        exact_mod_cast Finset.card_le_card hsub
-      exact h1.trans (by linarith)
+      exact h1.trans (by
+        have : (((A ∩ U_univ) ∆ (B ∩ U_univ)).card : ℝ) ≤ ((A ∆ B).card : ℝ) :=
+          by exact_mod_cast Finset.card_le_card hsub
+        linarith)
     have hreset_rec : ∀ A B : Finset V, expRec A B ≤ 2 * (k : ℝ) := by
       intro A B
+      have hbd : ∀ S : Finset V, HasBoundedDistances (S ∩ U_univ) dMin dMax := fun S =>
+        ⟨hb.dMin_pos, hb.dMin_le_dMax,
+         fun x hx y hy =>
+           hb.dMin_le x (Finset.inter_subset_right hx) y (Finset.inter_subset_right hy),
+         fun x hx y hy =>
+           hb.le_dMax x (Finset.inter_subset_right hx) y (Finset.inter_subset_right hy)⟩
       have hpoint : ∀ π : Fin τ → List V, IsPermTuple U_univ π →
           ((dynKCenterOutput dMin k π (A ∩ U_univ) ∆
             dynKCenterOutput dMin k π (B ∩ U_univ)).card : ℝ) ≤ 2 * (k : ℝ) := by
         intro π _
-        have hbA : HasBoundedDistances (A ∩ U_univ) dMin dMax :=
-          ⟨hb.dMin_pos, hb.dMin_le_dMax,
-           fun x hx y hy hne =>
-             hb.dMin_le x (Finset.inter_subset_right hx) y (Finset.inter_subset_right hy) hne,
-           fun x hx y hy =>
-             hb.le_dMax x (Finset.inter_subset_right hx) y (Finset.inter_subset_right hy)⟩
-        have hbB : HasBoundedDistances (B ∩ U_univ) dMin dMax :=
-          ⟨hb.dMin_pos, hb.dMin_le_dMax,
-           fun x hx y hy hne =>
-             hb.dMin_le x (Finset.inter_subset_right hx) y (Finset.inter_subset_right hy) hne,
-           fun x hx y hy =>
-             hb.le_dMax x (Finset.inter_subset_right hx) y (Finset.inter_subset_right hy)⟩
         have hcA := dynKCenterOutput_card_le dMin k π (A ∩ U_univ)
-          ((card_dynMISLevel_top_le_one hbA hτ htop π).trans hk)
+          ((card_dynMISLevel_top_le_one (hbd A) hτ htop π).trans hk)
         have hcB := dynKCenterOutput_card_le dMin k π (B ∩ U_univ)
-          ((card_dynMISLevel_top_le_one hbB hτ htop π).trans hk)
+          ((card_dynMISLevel_top_le_one (hbd B) hτ htop π).trans hk)
         have hsub : dynKCenterOutput dMin k π (A ∩ U_univ) ∆
             dynKCenterOutput dMin k π (B ∩ U_univ) ⊆
             dynKCenterOutput dMin k π (A ∩ U_univ) ∪
             dynKCenterOutput dMin k π (B ∩ U_univ) := by
           intro z hz; simp only [Finset.mem_symmDiff, Finset.mem_union] at hz ⊢; tauto
-        have hle := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
         have hle2 : (dynKCenterOutput dMin k π (A ∩ U_univ) ∆
-            dynKCenterOutput dMin k π (B ∩ U_univ)).card ≤ 2 * k := by omega
+            dynKCenterOutput dMin k π (B ∩ U_univ)).card ≤ 2 * k :=
+          ((Finset.card_le_card hsub).trans (Finset.card_union_le _ _)).trans (by omega)
         exact_mod_cast hle2
       exact (avgPermTuple_mono hpoint).trans (by rw [avgPermTuple_const])
     have hmain := ambientBufferedSparsifier_amortized_recourse_le hq2 hk hvalid htv expRec 8
@@ -1167,15 +1207,52 @@ theorem ambientBufferedSparsifier_dynKCenter_guarantee {W₀ : Finset V}
       refine Finset.sum_congr rfl fun t _ => ?_
       have hA : (ambientBufferedSparsifierState E tr σ t.1).outputU ∩ U_univ =
           (ambientBufferedSparsifierState E tr σ t.1).outputU :=
-        Finset.inter_eq_left.2 (hamb_sub_U htv t.1 (le_of_lt t.2))
+        Finset.inter_eq_left.2 (hamb_inv htv t.1 (le_of_lt t.2)).1
       have hB : (ambientBufferedSparsifierState E tr σ (t.1 + 1)).outputU ∩ U_univ =
           (ambientBufferedSparsifierState E tr σ (t.1 + 1)).outputU :=
-        Finset.inter_eq_left.2 (hamb_sub_U htv (t.1 + 1) t.2)
+        Finset.inter_eq_left.2 (hamb_inv htv (t.1 + 1) t.2).1
       dsimp only [expRec]
       rw [hA, hB]
-    rw [hcongr]
-    have hlen_nn : (0 : ℝ) ≤ (σ.length : ℝ) := Nat.cast_nonneg _
-    exact hmain.trans (by nlinarith)
+    refine ⟨?_, ?_⟩
+    · rw [hcongr]
+      have hlen_nn : (0 : ℝ) ≤ (σ.length : ℝ) := Nat.cast_nonneg _
+      exact hmain.trans (by nlinarith)
+    · have hE_eq : (E : ℝ) = ((q : ℝ) - 1) * (k : ℝ) := by
+        dsimp only [E]; rw [Nat.cast_mul, Nat.cast_sub (by omega : 1 ≤ q), Nat.cast_one]
+      have hqk_le_E : 3 * ((q : ℝ) * (k : ℝ)) ≤ 4 * (E : ℝ) := by
+        have hq_r : (4 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq4
+        have hk_r : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg _
+        rw [hE_eq]; nlinarith
+      have h2m : 2 * (m_amb : ℝ) ≤ (6 * (L_buf : ℝ) + ((106 : ℕ) : ℝ)) * (E : ℝ) := by
+        have hL_nn : (0 : ℝ) ≤ (L_buf : ℝ) := Nat.cast_nonneg _
+        have hE_nn : (0 : ℝ) ≤ (E : ℝ) := Nat.cast_nonneg _
+        have hm_eq : (m_amb : ℝ) =
+            2 * ((q : ℝ) * (k : ℝ)) * (L_buf : ℝ) + 39 * ((q : ℝ) * (k : ℝ)) + (E : ℝ) := by
+          dsimp only [m_amb]; push_cast; ring
+        rw [hm_eq, show ((106 : ℕ) : ℝ) = 106 by norm_num]
+        nlinarith
+      have hwb := buffered_dynKCenter_work_bound (ambientBufferedSparsifierState E tr σ) dMin dMax
+        hqk hn htv (fun t ht => (hamb_inv htv t (le_of_lt ht)).2.1)
+        (fun t ht => (hamb_inv htv t ht).1) (fun t ht => (hamb_inv htv t ht).2.2)
+        (fun t ht hnot => by
+          rw [ambientBufferedSparsifierState_step_nonreset hE tr σ ht hnot]
+          set b := (t / E) * E
+          have hb_le : b ≤ t := Nat.div_mul_le_self t E
+          obtain ⟨hv_b, hcv_b⟩ := htv.stateAt_valid_and_currV b (hb_le.trans (le_of_lt ht))
+          have hvalid_sub : ValidUpdateSeq (tr.stateAt b).currV ((σ.drop b).take (t - b)) := by
+            rw [hcv_b]; exact validUpdateSeq_drop_take hvalid (by omega)
+          have hsub_b : (tr.stateAt b).outputU ⊆ U_univ :=
+            (hcv_b ▸ hv_b.outputU_subset).trans (subset_updateUniverse_of_step W₀ σ b)
+          have hins_sub : ∀ u ∈ (σ.drop b).take (t - b),
+              match u with | .insert x => x ∈ U_univ | .delete _ => True :=
+            fun u hu => hins_all u (List.mem_of_mem_drop (List.mem_of_mem_take hu))
+          have hinv_t := (ambientApplyLazy_spec ((σ.drop b).take (t - b)) (tr.stateAt b)
+            (ambientEpochInv_of_valid hv_b) hvalid_sub hsub_b hins_sub).2.1
+          exact ambientLazyStep_recourse_le_one hinv_t (σ[t]'ht))
+        h2m
+      rw [show (6 * (L_buf : ℝ) + (((106 : ℕ) : ℝ) + ((1 : ℕ) : ℝ))) = 6 * (L_buf : ℝ) + 107 by
+        norm_num] at hwb
+      exact hwb
 
 end AmbientBufferedSparsifier
 
@@ -1342,144 +1419,5 @@ theorem ambient_blackbox_twenty_counterexample :
     norm_num at h26
 
 end AmbientBlackBoxCounterexample
-
-/-! ### Section 3: Non-Degenerate Joint Non-Vacuity Witness for All Headline Theorems -/
-
-section JointNonVacuityWitness
-
-/-- Concrete non-degenerate joint non-vacuity witness on `ℝ`: `W₀ = {0, 2, 5, 9}` (size `4`)
-undergoing `4` mixed insert/delete updates (`σ = [.insert 14, .delete 2, .insert 1, .delete 9]`,
-universe size `6`, max active size `n = 5`, `k = 2`, `M = 1`, `ε = 1`, `dMin = 1`, `dMax = 14`),
-simultaneously satisfying all hypotheses of `theorem_result1`, `corollary_guarantee_of_sparsifier`,
-`theorem_result2`, `bufferedSparsifier_dynKCenter_guarantee`, and
-`ambientBufferedSparsifier_dynKCenter_guarantee`. -/
-theorem headline_theorems_nonvacuous_witness :
-    let W₀ : Finset ℝ := {0, 2, 5, 9}
-    let σ : List (DynamicUpdate ℝ) := [.insert 14, .delete 2, .insert 1, .delete 9]
-    let dMin : ℝ≥0 := 1
-    let dMax : ℝ≥0 := 14
-    ValidUpdateSeq W₀ σ ∧
-    HasBoundedDistances (updateUniverse W₀ σ) dMin dMax ∧
-    (∀ t ≤ σ.length, (spaceAt W₀ σ t).card ≤ 5) ∧
-    W₀.card = 4 ∧ σ.length = 4 := by
-  let W₀ : Finset ℝ := {0, 2, 5, 9}
-  let σ : List (DynamicUpdate ℝ) := [.insert 14, .delete 2, .insert 1, .delete 9]
-  have hs0 : spaceAt W₀ σ 0 = {0, 2, 5, 9} := by simp [W₀]
-  have hs1 : spaceAt W₀ σ 1 = {14, 0, 2, 5, 9} := by
-    rw [spaceAt_succ W₀ σ (by simp [σ] : 0 < σ.length)]
-    simp [hs0, σ, applyUpdate_insert]
-  have hs2 : spaceAt W₀ σ 2 = {14, 0, 5, 9} := by
-    have hstep : spaceAt W₀ σ 2 = (spaceAt W₀ σ 1).erase 2 := by
-      rw [spaceAt_succ W₀ σ (by simp [σ] : 1 < σ.length)]; simp [σ, applyUpdate_delete]
-    rw [hstep, hs1]
-    ext x; simp only [Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨hne, rfl | rfl | rfl | rfl | rfl⟩ <;> tauto
-    · rintro (rfl | rfl | rfl | rfl) <;> norm_num
-  have hs3 : spaceAt W₀ σ 3 = {1, 14, 0, 5, 9} := by
-    have hstep : spaceAt W₀ σ 3 = insert 1 (spaceAt W₀ σ 2) := by
-      rw [spaceAt_succ W₀ σ (by simp [σ] : 2 < σ.length)]; simp [σ, applyUpdate_insert]
-    rw [hstep, hs2]
-  have hs4 : spaceAt W₀ σ 4 = {1, 14, 0, 5} := by
-    have hstep : spaceAt W₀ σ 4 = (spaceAt W₀ σ 3).erase 9 := by
-      rw [spaceAt_succ W₀ σ (by simp [σ] : 3 < σ.length)]; simp [σ, applyUpdate_delete]
-    rw [hstep, hs3]
-    ext x; simp only [Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨hne, rfl | rfl | rfl | rfl | rfl⟩ <;> tauto
-    · rintro (rfl | rfl | rfl | rfl) <;> norm_num
-  have hvalid : ValidUpdateSeq W₀ σ := by
-    rw [validUpdateSeq_iff]
-    intro t ht
-    have ht4 : t < 4 := by simpa [σ] using ht
-    interval_cases t
-    · simp only [σ, List.getElem_cons_zero, validUpdate_insert_iff, hs0]
-      norm_num
-    · simp only [σ, List.getElem_cons_succ, List.getElem_cons_zero, validUpdate_delete_iff, hs1]
-      norm_num
-    · simp only [σ, List.getElem_cons_succ, List.getElem_cons_zero, validUpdate_insert_iff, hs2]
-      norm_num
-    · simp only [σ, List.getElem_cons_succ, List.getElem_cons_zero, validUpdate_delete_iff, hs3]
-      norm_num
-  have huniv_sub : updateUniverse W₀ σ ⊆ ({0, 1, 2, 5, 9, 14} : Finset ℝ) := by
-    refine updateUniverse_subset_of_forall ?_ ?_
-    · intro x hx; simp only [W₀, Finset.mem_insert, Finset.mem_singleton] at hx ⊢; tauto
-    · intro u hu
-      simp only [σ, List.mem_cons, List.not_mem_nil, or_false] at hu
-      rcases hu with rfl | rfl | rfl | rfl <;> simp
-  have hb : HasBoundedDistances (updateUniverse W₀ σ) 1 14 := by
-    refine ⟨by norm_num, by norm_num, fun x hx y hy hne => ?_, fun x hx y hy => ?_⟩
-    · have hx' := huniv_sub hx; have hy' := huniv_sub hy
-      rw [← NNReal.coe_le_coe, coe_nndist, Real.dist_eq, NNReal.coe_one]
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx' hy'
-      rcases hx' with rfl | rfl | rfl | rfl | rfl | rfl <;>
-        rcases hy' with rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first | exact absurd rfl hne | norm_num
-    · have hx' := huniv_sub hx; have hy' := huniv_sub hy
-      rw [← NNReal.coe_le_coe, coe_nndist, Real.dist_eq]
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx' hy'
-      rcases hx' with rfl | rfl | rfl | rfl | rfl | rfl <;>
-        rcases hy' with rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
-  have hn : ∀ t ≤ σ.length, (spaceAt W₀ σ t).card ≤ 5 := by
-    intro t ht
-    have ht4 : t ≤ 4 := by simpa [σ] using ht
-    interval_cases t
-    · rw [hs0]
-      exact (Finset.card_insert_le _ _).trans (by
-        have := Finset.card_insert_le (2 : ℝ) {5, 9}
-        have := Finset.card_insert_le (5 : ℝ) {9}
-        simp only [Finset.card_singleton] at *; omega)
-    · rw [hs1]
-      exact (Finset.card_insert_le _ _).trans (by
-        have := Finset.card_insert_le (0 : ℝ) {2, 5, 9}
-        have := Finset.card_insert_le (2 : ℝ) {5, 9}
-        have := Finset.card_insert_le (5 : ℝ) {9}
-        simp only [Finset.card_singleton] at *; omega)
-    · rw [hs2]
-      exact (Finset.card_insert_le _ _).trans (by
-        have := Finset.card_insert_le (0 : ℝ) {5, 9}
-        have := Finset.card_insert_le (5 : ℝ) {9}
-        simp only [Finset.card_singleton] at *; omega)
-    · rw [hs3]
-      exact (Finset.card_insert_le _ _).trans (by
-        have := Finset.card_insert_le (14 : ℝ) {0, 5, 9}
-        have := Finset.card_insert_le (0 : ℝ) {5, 9}
-        have := Finset.card_insert_le (5 : ℝ) {9}
-        simp only [Finset.card_singleton] at *; omega)
-    · rw [hs4]
-      exact (Finset.card_insert_le _ _).trans (by
-        have := Finset.card_insert_le (14 : ℝ) {0, 5}
-        have := Finset.card_insert_le (0 : ℝ) {5}
-        simp only [Finset.card_singleton] at *; omega)
-  have hW0_card : W₀.card = 4 := by
-    simp only [W₀]
-    rw [Finset.card_insert_of_notMem (by norm_num), Finset.card_insert_of_notMem (by norm_num),
-      Finset.card_insert_of_notMem (by norm_num), Finset.card_singleton]
-  exact ⟨hvalid, hb, hn, hW0_card, rfl⟩
-
-/-- Explicit joint instantiation of `theorem_result1`, `corollary_guarantee_of_sparsifier`,
-`theorem_result2`, `bufferedSparsifier_dynKCenter_guarantee`, and
-`ambientBufferedSparsifier_dynKCenter_guarantee` on the non-degenerate 6-point `ℝ` witness. -/
-example :
-    let _ := theorem_result1 headline_theorems_nonvacuous_witness.1
-      headline_theorems_nonvacuous_witness.2.1 (k := 2) (by omega)
-      (n := 5) headline_theorems_nonvacuous_witness.2.2.1
-    let _ := corollary_guarantee_of_sparsifier (k := 2) (M := 1) (n := 5)
-      (by omega) (by omega) headline_theorems_nonvacuous_witness.1
-      headline_theorems_nonvacuous_witness.2.2.1
-    let _ := theorem_result2 headline_theorems_nonvacuous_witness.1
-      headline_theorems_nonvacuous_witness.2.1 (k := 2) (M := 1) (n := 5)
-      (by omega) (by omega) headline_theorems_nonvacuous_witness.2.2.1
-    let _ := bufferedSparsifier_dynKCenter_guarantee headline_theorems_nonvacuous_witness.1
-      headline_theorems_nonvacuous_witness.2.1 (k := 2) (M := 1) (n := 5)
-      (by omega) (by omega) headline_theorems_nonvacuous_witness.2.2.1
-      (ε := 1) (by norm_num) (by norm_num)
-    let _ := ambientBufferedSparsifier_dynKCenter_guarantee headline_theorems_nonvacuous_witness.1
-      headline_theorems_nonvacuous_witness.2.1 (k := 2) (M := 1) (n := 5)
-      (by omega) (by omega) headline_theorems_nonvacuous_witness.2.2.1
-      (ε := 1) (by norm_num) (by norm_num)
-    True := trivial
-
-end JointNonVacuityWitness
 
 end Papers.arxiv_2410_11470

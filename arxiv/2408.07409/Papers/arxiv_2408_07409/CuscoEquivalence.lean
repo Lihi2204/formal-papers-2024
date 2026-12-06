@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serhii Bardyla, Branislav Novotný, Jaroslav
-   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409,
+   Šupina, "Local and global properties of spaces of minimal usco maps", arXiv:2408.07409v1,
    https://arxiv.org/abs/2408.07409, DOI: https://doi.org/10.1016/j.jmaa.2025.129472. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,9 @@ public import Papers.arxiv_2408_07409.UniformSpaceMu
 import Mathlib.Analysis.Convex.Hull
 import Mathlib.Analysis.Convex.Segment
 import Mathlib.Analysis.Convex.TotallyBounded
+import Mathlib.Topology.Algebra.GroupCompletion
 import Mathlib.Topology.Algebra.IsUniformGroup.Basic
+import Mathlib.Topology.Baire.CompleteMetrizable
 import Mathlib.Topology.Baire.Lemmas
 import Mathlib.Topology.Baire.LocallyCompactRegular
 
@@ -61,7 +63,7 @@ locally convex `Y`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2408.07409`), Section 4:
+- `main.tex` (`arXiv:2408.07409v1`), Section 4:
   - Lines 602--606: `IsCusco`, `IsMinimalCusco`, `minimalCuscoSet`, `MinimalCuscoSpace`.
   - Line 608 (Holá--Novotný 2022, Theorem 4.5): `minimalUscoHomeomorphMinimalCusco`,
     `isClosed_minimalCuscoSet`.
@@ -88,18 +90,16 @@ variable {X Y : Type*} [TopologicalSpace X] [AddCommGroup Y] [Module ℝ Y] [Top
 
 /-- A multifunction `F : X → Set Y` into a real topological vector space is cusco if it is USCO
 and `F x` is convex for every `x : X`. -/
-def IsCusco (F : X → Set Y) : Prop :=
+@[nolint defsWithUnderscore] def IsCusco (F : X → Set Y) : Prop :=
   IsUsco F ∧ ∀ x : X, Convex ℝ (F x)
 
 /-- Definitional unfolding of `IsCusco`. -/
 theorem isCusco_def (F : X → Set Y) :
-    IsCusco F = (IsUsco F ∧ ∀ x : X, Convex ℝ (F x)) := by
-  rfl
+    IsCusco F = (IsUsco F ∧ ∀ x : X, Convex ℝ (F x)) := by rfl
 
 @[simp, grind =]
 theorem isCusco_iff {F : X → Set Y} :
-    IsCusco F ↔ IsUsco F ∧ ∀ x : X, Convex ℝ (F x) := by
-  rfl
+    IsCusco F ↔ IsUsco F ∧ ∀ x : X, Convex ℝ (F x) := by rfl
 
 /-- Every cusco multifunction is USCO. -/
 theorem IsCusco.isUsco {F : X → Set Y} (hF : IsCusco F) :
@@ -113,7 +113,7 @@ theorem IsCusco.convex {F : X → Set Y} (hF : IsCusco F) (x : X) :
 
 /-- A multifunction `F : X → Set Y` is minimal cusco if it is minimal with respect to pointwise
 inclusion among all cusco multifunctions from `X` to `Y`. -/
-def IsMinimalCusco (F : X → Set Y) : Prop :=
+@[nolint defsWithUnderscore] def IsMinimalCusco (F : X → Set Y) : Prop :=
   IsCusco F ∧ ∀ ⦃G : X → Set Y⦄, IsCusco G → (∀ x, G x ⊆ F x) → G = F
 
 /-- Definitional unfolding of `IsMinimalCusco`. -/
@@ -123,8 +123,7 @@ theorem isMinimalCusco_def (F : X → Set Y) :
 
 @[simp, grind =]
 theorem isMinimalCusco_iff {F : X → Set Y} :
-    IsMinimalCusco F ↔ IsCusco F ∧ ∀ ⦃G : X → Set Y⦄, IsCusco G → (∀ x, G x ⊆ F x) → G = F := by
-  rfl
+    IsMinimalCusco F ↔ IsCusco F ∧ ∀ ⦃G : X → Set Y⦄, IsCusco G → (∀ x, G x ⊆ F x) → G = F := by rfl
 
 /-- Every minimal cusco multifunction is cusco. -/
 theorem IsMinimalCusco.isCusco {F : X → Set Y} (hF : IsMinimalCusco F) :
@@ -160,14 +159,12 @@ def minimalCuscoSet (X Y : Type*) [TopologicalSpace X] [AddCommGroup Y] [Module 
 
 theorem minimalCuscoSet_def (X Y : Type*) [TopologicalSpace X] [AddCommGroup Y] [Module ℝ Y]
     [TopologicalSpace Y] :
-    minimalCuscoSet X Y = {F | IsMinimalCusco (fun x ↦ (compactAt F x : Set Y))} := by
-  rfl
+    minimalCuscoSet X Y = {F | IsMinimalCusco (fun x ↦ (compactAt F x : Set Y))} := by rfl
 
 @[simp, grind =]
 theorem mem_minimalCuscoSet {X Y : Type*} [TopologicalSpace X] [AddCommGroup Y] [Module ℝ Y]
     [TopologicalSpace Y] {F : CompactMapSpace X Y} :
-    F ∈ minimalCuscoSet X Y ↔ IsMinimalCusco (fun x ↦ (compactAt F x : Set Y)) := by
-  rfl
+    F ∈ minimalCuscoSet X Y ↔ IsMinimalCusco (fun x ↦ (compactAt F x : Set Y)) := by rfl
 
 /-- The space `MC(X, Y)` of minimal cusco maps from `X` to `Y`, equipped with the subspace
 uniformity `U_uc` and subspace topology `τ_uc` inherited from `CompactMapSpace X Y`. -/
@@ -191,14 +188,12 @@ instance instFunLikeMinimalCuscoSpace {X Y : Type*} [TopologicalSpace X] [AddCom
 
 theorem MinimalCuscoSpace.coe_apply {X Y : Type*} [TopologicalSpace X] [AddCommGroup Y]
     [Module ℝ Y] [TopologicalSpace Y] (F : MinimalCuscoSpace X Y) (x : X) :
-    F x = (compactAt F.toCompactMap x : Set Y) := by
-  rfl
+    F x = (compactAt F.toCompactMap x : Set Y) := by rfl
 
 @[simp]
 theorem MinimalCuscoSpace.coe_compactAt_toCompactMap {X Y : Type*} [TopologicalSpace X]
     [AddCommGroup Y] [Module ℝ Y] [TopologicalSpace Y] (F : MinimalCuscoSpace X Y) (x : X) :
-    (Papers.arxiv_2408_07409.compactAt F.toCompactMap x : Set Y) = F x := by
-  rfl
+    (Papers.arxiv_2408_07409.compactAt F.toCompactMap x : Set Y) = F x := by rfl
 
 /-- View the value of `F : MinimalCuscoSpace X Y` at `x : X` as a `NonemptyCompacts Y`. -/
 def MinimalCuscoSpace.compactAt {X Y : Type*} [TopologicalSpace X] [AddCommGroup Y]
@@ -208,8 +203,7 @@ def MinimalCuscoSpace.compactAt {X Y : Type*} [TopologicalSpace X] [AddCommGroup
 @[simp]
 theorem MinimalCuscoSpace.coe_compactAt {X Y : Type*} [TopologicalSpace X] [AddCommGroup Y]
     [Module ℝ Y] [TopologicalSpace Y] (F : MinimalCuscoSpace X Y) (x : X) :
-    (F.compactAt x : Set Y) = F x := by
-  rfl
+    (F.compactAt x : Set Y) = F x := by rfl
 
 theorem MinimalCuscoSpace.isMinimalCusco {X Y : Type*} [TopologicalSpace X] [AddCommGroup Y]
     [Module ℝ Y] [TopologicalSpace Y] (F : MinimalCuscoSpace X Y) :
@@ -317,14 +311,12 @@ def MinimalCuscoSpace.ball {X Y : Type*} [TopologicalSpace X] [AddCommGroup Y] [
 
 theorem MinimalCuscoSpace.ball_def {X Y : Type*} [TopologicalSpace X] [AddCommGroup Y]
     [Module ℝ Y] [PseudoMetricSpace Y] (F : MinimalCuscoSpace X Y) (K : Set X) (ε : ℝ) :
-    F.ball K ε = {G | ∀ x ∈ K, Metric.hausdorffDist (F x) (G x) < ε} := by
-  rfl
+    F.ball K ε = {G | ∀ x ∈ K, Metric.hausdorffDist (F x) (G x) < ε} := by rfl
 
 @[simp, grind =]
 theorem MinimalCuscoSpace.mem_ball {X Y : Type*} [TopologicalSpace X] [AddCommGroup Y]
     [Module ℝ Y] [PseudoMetricSpace Y] {F G : MinimalCuscoSpace X Y} {K : Set X} {ε : ℝ} :
-    G ∈ F.ball K ε ↔ ∀ x ∈ K, Metric.hausdorffDist (F x) (G x) < ε := by
-  rfl
+    G ∈ F.ball K ε ↔ ∀ x ∈ K, Metric.hausdorffDist (F x) (G x) < ε := by rfl
 
 @[simp]
 theorem MinimalCuscoSpace.preimage_compactConvergenceBall {X Y : Type*}
@@ -855,10 +847,96 @@ theorem IsMinimalUsco.eq_of_eqOn_dense {X Y : Type*} [TopologicalSpace X] [Topol
   exact disjoint_left.mp hdisj
     (iUnion₂_subset_iff.mp hGU x' (hOU hx'O) hzG) (hFO x' hx'O hzF)
 
+private lemma isGδ_range_of_isDenseInducing_complete {Y Z : Type*} [MetricSpace Y]
+    [CompleteSpace Y] [TopologicalSpace Z] [T2Space Z] {e : Y → Z} (he : IsDenseInducing e) :
+    IsGδ (Set.range e) := by
+  let U : ℕ → Set Z := fun n ↦ ⋃ (V : Set Z) (_ : IsOpen V)
+    (_ : Bornology.IsBounded (e ⁻¹' V) ∧ Metric.diam (e ⁻¹' V) < 1 / (n + 1 : ℝ)), V
+  have h_eq : Set.range e = ⋂ n : ℕ, U n := by
+    refine Subset.antisymm (subset_iInter fun n z ⟨y, hy⟩ ↦ ?_) fun z hz ↦ ?_
+    · subst hy
+      let r : ℝ := 1 / (3 * (n + 1 : ℝ))
+      have hr : 0 < r := by positivity
+      obtain ⟨V, hV_open, hV_pre⟩ :=
+        he.isInducing.isOpen_iff.mp (Metric.isOpen_ball (x := y) (ε := r))
+      have hV_diam : Metric.diam (e ⁻¹' V) < 1 / (n + 1 : ℝ) := by
+        rw [hV_pre]
+        refine (Metric.diam_ball hr.le).trans_lt ?_
+        have hn : (0 : ℝ) < n + 1 := by positivity
+        dsimp only [r]; field_simp; linarith
+      exact mem_iUnion.mpr ⟨V, mem_iUnion.mpr ⟨hV_open, mem_iUnion.mpr
+        ⟨⟨hV_pre ▸ Metric.isBounded_ball, hV_diam⟩,
+          show y ∈ e ⁻¹' V from hV_pre ▸ Metric.mem_ball_self hr⟩⟩⟩
+    · let ℱ : Filter Y := Filter.comap e (𝓝 z)
+      have : ℱ.NeBot := Filter.comap_neBot fun S hS ↦
+        let ⟨_, hyS, y, hy⟩ := mem_closure_iff_nhds.mp (he.dense z) S hS; ⟨y, hy ▸ hyS⟩
+      have hℱ_cauchy : Cauchy ℱ := by
+        rw [Metric.cauchy_iff]
+        refine ⟨‹ℱ.NeBot›, fun ε hε ↦ ?_⟩
+        obtain ⟨n, hn⟩ := exists_nat_one_div_lt hε
+        obtain ⟨V, hV_open, ⟨hV_bdd, hV_diam⟩, hzV⟩ : ∃ V, IsOpen V ∧
+            (Bornology.IsBounded (e ⁻¹' V) ∧ Metric.diam (e ⁻¹' V) < 1 / (n + 1 : ℝ)) ∧ z ∈ V := by
+          rcases mem_iUnion.mp (mem_iInter.mp hz n) with ⟨V, h1⟩
+          rcases mem_iUnion.mp h1 with ⟨h1, h2⟩
+          rcases mem_iUnion.mp h2 with ⟨h2, h3⟩
+          exact ⟨V, h1, h2, h3⟩
+        exact ⟨e ⁻¹' V, Filter.preimage_mem_comap (hV_open.mem_nhds hzV), fun y₁ hy₁ y₂ hy₂ ↦
+          (Metric.dist_le_diam_of_mem hV_bdd hy₁ hy₂).trans_lt (hV_diam.trans hn)⟩
+      obtain ⟨y, hy⟩ := CompleteSpace.complete hℱ_cauchy
+      have hle_y : Tendsto id (Filter.map e ℱ) (𝓝 (e y)) :=
+        (Filter.map_mono hy).trans he.continuous.continuousAt
+      exact ⟨y, tendsto_nhds_unique hle_y Filter.map_comap_le⟩
+  exact h_eq ▸ IsGδ.iInter_of_isOpen fun _ ↦
+    isOpen_iUnion fun _ ↦ isOpen_iUnion fun hV ↦ isOpen_iUnion fun _ ↦ hV
+
+private lemma completeSpace_rightUniformSpace_of_isCompletelyMetrizable {Y : Type*}
+    [AddCommGroup Y] [TopologicalSpace Y] [IsTopologicalAddGroup Y]
+    [IsCompletelyMetrizableSpace Y] :
+    @CompleteSpace Y (IsTopologicalAddGroup.rightUniformSpace Y) := by
+  have h_gδ_compl : ∀ (Z : Type _) [TopologicalSpace Z] [T2Space Z] {e : Y → Z},
+      IsDenseInducing e → IsGδ (Set.range e) := fun Z _ _ e he ↦ by
+    let _ := TopologicalSpace.upgradeIsCompletelyMetrizable Y
+    exact isGδ_range_of_isDenseInducing_complete he
+  have _ : FirstCountableTopology Y :=
+    let _ := TopologicalSpace.upgradeIsCompletelyMetrizable Y; inferInstance
+  let _ : UniformSpace Y := IsTopologicalAddGroup.rightUniformSpace Y
+  have _ : IsUniformAddGroup Y := isUniformAddGroup_of_addCommGroup
+  have _ : (𝓤 Y).IsCountablyGenerated := IsUniformAddGroup.uniformity_countably_generated
+  obtain ⟨V, hV⟩ := UniformSpace.has_seq_basis Y
+  have _ : (𝓤 (UniformSpace.Completion Y)).IsCountablyGenerated :=
+    ((_root_.CauchyFilter.basis_uniformity hV.1.toHasBasis).map
+      (Prod.map SeparationQuotient.mk SeparationQuotient.mk)).isCountablyGenerated
+  have _ : IsCompletelyMetrizableSpace (UniformSpace.Completion Y) := inferInstance
+  have _ : BaireSpace (UniformSpace.Completion Y) := BaireSpace.of_completelyPseudoMetrizable
+  have _ : T2Space (UniformSpace.Completion Y) := inferInstance
+  have h_gδ : IsGδ (Set.range (UniformSpace.Completion.toCompl : Y →+ UniformSpace.Completion Y)) :=
+    h_gδ_compl _ (UniformSpace.Completion.isDenseInducing_toCompl Y)
+  have h_dense : Dense (Set.range (UniformSpace.Completion.toCompl :
+      Y →+ UniformSpace.Completion Y)) :=
+    (UniformSpace.Completion.isDenseInducing_toCompl Y).dense
+  have hsurj : Function.Surjective ((↑) : Y → UniformSpace.Completion Y) := fun g ↦ by
+    let φ : UniformSpace.Completion Y ≃ₜ UniformSpace.Completion Y :=
+      (Homeomorph.neg _).trans (Homeomorph.addLeft g)
+    obtain ⟨z, ⟨y₁, hy₁⟩, ⟨y₂, hy₂⟩⟩ := (h_dense.inter_of_Gδ h_gδ (h_gδ.preimage φ.continuous)
+      (dense_iff_inter_open.mpr fun U hUo ⟨u, hu⟩ ↦
+        let ⟨v, ⟨x, hx, hxv⟩, hvr⟩ := h_dense.inter_open_nonempty (φ '' U) (φ.isOpenMap U hUo)
+          ⟨φ u, mem_image_of_mem φ hu⟩
+        ⟨x, hx, mem_preimage.mpr (hxv.symm ▸ hvr)⟩)).nonempty
+    refine ⟨y₁ + y₂, ?_⟩
+    have hy₁' : (y₁ : UniformSpace.Completion Y) = z := hy₁
+    have hy₂' : (y₂ : UniformSpace.Completion Y) = g + -z := hy₂
+    rw [UniformSpace.Completion.coe_add, hy₁', hy₂']
+    abel
+  exact ((UniformSpace.Completion.isUniformInducing_coe Y).completeSpace_congr hsurj).mpr
+    inferInstance
+
 private lemma isCompact_closedConvexHull_of_isCompact {Y : Type*} [AddCommGroup Y] [Module ℝ Y]
-    [UniformSpace Y] [CompleteSpace Y] [IsUniformAddGroup Y] [LocallyConvexSpace ℝ Y]
-    [ContinuousSMul ℝ Y] {K : Set Y} (hK : IsCompact K) :
+    [TopologicalSpace Y] [IsCompletelyMetrizableSpace Y] [IsTopologicalAddGroup Y]
+    [LocallyConvexSpace ℝ Y] [ContinuousSMul ℝ Y] {K : Set Y} (hK : IsCompact K) :
     IsCompact (closedConvexHull ℝ K) := by
+  let _ : UniformSpace Y := IsTopologicalAddGroup.rightUniformSpace Y
+  have _ : IsUniformAddGroup Y := isUniformAddGroup_of_addCommGroup
+  have _ : CompleteSpace Y := completeSpace_rightUniformSpace_of_isCompletelyMetrizable
   rw [closedConvexHull_eq_closure_convexHull]
   exact isCompact_iff_totallyBounded_isComplete.mpr
     ⟨hK.totallyBounded.convexHull.closure, isClosed_closure.isComplete⟩
@@ -871,25 +949,12 @@ private lemma exists_symm_convex_open_nhds_zero_add_subset {Y : Type*} [AddCommG
   obtain ⟨W₂, hW₂, hW₂_conv, hW₂_sub⟩ :=
     (locallyConvexSpace_iff_exists_convex_subset_zero ℝ Y).mp ‹_› W₁ hW₁
   let W : Set Y := interior (W₂ ∩ -W₂)
-  have hsymm_nhds : W₂ ∩ -W₂ ∈ 𝓝 (0 : Y) :=
-    Filter.inter_mem hW₂ (neg_mem_nhds_zero Y hW₂)
-  refine ⟨W, isOpen_interior, mem_interior_iff_mem_nhds.mpr hsymm_nhds,
+  refine ⟨W, isOpen_interior, mem_interior_iff_mem_nhds.mpr
+      (Filter.inter_mem hW₂ (neg_mem_nhds_zero Y hW₂)),
     (hW₂_conv.inter hW₂_conv.neg).interior, ?_, ?_⟩
-  · ext y
-    simp only [W, Set.mem_neg, mem_interior_iff_mem_nhds]
-    constructor
-    · intro hy
-      have hneg : Neg.neg ⁻¹' (W₂ ∩ -W₂) ∈ 𝓝 y := (continuous_neg.continuousAt.preimage_mem_nhds hy)
-      refine Filter.mem_of_superset hneg fun z hz ↦ ?_
-      simp only [mem_preimage, mem_inter_iff, Set.mem_neg, neg_neg] at hz ⊢
-      exact ⟨hz.2, hz.1⟩
-    · intro hy
-      have hy' : W₂ ∩ -W₂ ∈ 𝓝 (- -y) := by simpa using hy
-      have hneg : Neg.neg ⁻¹' (W₂ ∩ -W₂) ∈ 𝓝 (-y) :=
-        continuous_neg.continuousAt.preimage_mem_nhds hy'
-      refine Filter.mem_of_superset hneg fun z hz ↦ ?_
-      simp only [mem_preimage, mem_inter_iff, Set.mem_neg, neg_neg] at hz ⊢
-      exact ⟨hz.2, hz.1⟩
+  · have hsymm_s : (Homeomorph.neg Y) ⁻¹' (W₂ ∩ -W₂) = W₂ ∩ -W₂ := by ext; simp [and_comm]
+    change (Homeomorph.neg Y) ⁻¹' interior (W₂ ∩ -W₂) = interior (W₂ ∩ -W₂)
+    rw [(Homeomorph.neg Y).preimage_interior, hsymm_s]
   · rintro _ ⟨u, hu, v, hv, rfl⟩
     exact hW₁_add u (hW₂_sub (interior_subset hu).1) v (hW₂_sub (interior_subset hv).1)
 
@@ -898,15 +963,11 @@ private lemma exists_nhds_zero_add_subset_of_isCompact_subset_isOpen {Y : Type*}
     (hKV : K ⊆ V) :
     ∃ W₀ ∈ 𝓝 (0 : Y), ∀ z ∈ K, ∀ w ∈ W₀, z + w ∈ V := by
   have htube : K ×ˢ ({0} : Set Y) ⊆ {p : Y × Y | p.1 + p.2 ∈ V} := by
-    rintro ⟨z, w⟩ ⟨hzK, hw⟩
-    rw [mem_singleton_iff] at hw
-    subst hw
-    simpa using hKV hzK
-  obtain ⟨U₁, W₀, hU₁, hW₀, hKU₁, h0W₀, hsub⟩ :=
+    rintro ⟨z, w⟩ ⟨hzK, hw⟩; rw [mem_singleton_iff] at hw; subst hw; simpa using hKV hzK
+  obtain ⟨_, W₀, _, hW₀, hKU₁, h0W₀, hsub⟩ :=
     generalized_tube_lemma hK isCompact_singleton (hV.preimage continuous_add) htube
-  refine ⟨W₀, hW₀.mem_nhds (singleton_subset_iff.mp h0W₀), fun z hzK w hwW₀ ↦ ?_⟩
-  have h1 : (z, w) ∈ {p : Y × Y | p.1 + p.2 ∈ V} := hsub ⟨hKU₁ hzK, hwW₀⟩
-  exact h1
+  exact ⟨W₀, hW₀.mem_nhds (singleton_subset_iff.mp h0W₀),
+    fun z hzK w hwW₀ ↦ hsub (mk_mem_prod (hKU₁ hzK) hwW₀)⟩
 
 private lemma closure_subset_add_of_isOpen_zero {Y : Type*} [AddCommGroup Y] [TopologicalSpace Y]
     [IsTopologicalAddGroup Y] {S W : Set Y} (hW : IsOpen W) (h0W : (0 : Y) ∈ W) (hsymm : -W = W) :
@@ -915,19 +976,14 @@ private lemma closure_subset_add_of_isOpen_zero {Y : Type*} [AddCommGroup Y] [To
   have hyW : (y + ·) '' W ∈ 𝓝 y :=
     ((Homeomorph.addLeft y).isOpenMap _ hW).mem_nhds ⟨0, h0W, add_zero y⟩
   obtain ⟨s, ⟨w, hwW, hsw⟩, hsS⟩ := mem_closure_iff_nhds.mp hy ((y + ·) '' W) hyW
-  dsimp only at hsw
-  have hwy : y = s + (-w) := by
-    rw [← hsw]
-    abel
-  refine ⟨s, hsS, -w, ?_, hwy.symm⟩
-  rw [← hsymm]
-  exact Set.neg_mem_neg.mpr hwW
+  refine ⟨s, hsS, -w, hsymm ▸ Set.neg_mem_neg.mpr hwW, ?_⟩
+  dsimp only at hsw ⊢; rw [← hsw, add_neg_cancel_right]
 
-/-- For any USCO multifunction `F : X → Set Y` into a complete uniform locally convex real TVS,
+/-- For any USCO multifunction `F : X → Set Y` into a complete metrizable locally convex real TVS,
 `x ↦ closedConvexHull ℝ (F x)` is a cusco multifunction. -/
 theorem isCusco_closedConvexHull_of_isUsco {X Y : Type*} [TopologicalSpace X]
-    [AddCommGroup Y] [Module ℝ Y] [UniformSpace Y] [CompleteSpace Y]
-    [IsTopologicalAddGroup Y] [IsUniformAddGroup Y] [ContinuousSMul ℝ Y]
+    [AddCommGroup Y] [Module ℝ Y] [MetricSpace Y] [CompleteSpace Y]
+    [IsTopologicalAddGroup Y] [ContinuousSMul ℝ Y]
     [LocallyConvexSpace ℝ Y] {F : X → Set Y} (hF : IsUsco F) :
     IsCusco (fun x ↦ closedConvexHull ℝ (F x)) := by
   classical
@@ -976,7 +1032,7 @@ theorem isCusco_closedConvexHull_of_isUsco {X Y : Type*} [TopologicalSpace X]
 convex hull of a minimal USCO multifunction is a minimal cusco multifunction. -/
 theorem isMinimalCusco_closedConvexHull {X Y : Type*} [TopologicalSpace X]
     [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] {F : X → Set Y} (hF : IsMinimalUsco F) :
     IsMinimalCusco (fun x ↦ closedConvexHull ℝ (F x)) := by
   have hcusco := isCusco_closedConvexHull_of_isUsco hF.isUsco
@@ -1005,7 +1061,7 @@ theorem isMinimalCusco_closedConvexHull {X Y : Type*} [TopologicalSpace X]
 /-- Map `F ↦ clco ∘ F` from `MU(X, Y)` to `MC(X, Y)`. -/
 def MinimalUscoSpace.toMinimalCuscoSpace {X Y : Type*} [TopologicalSpace X]
     [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] (F : MinimalUscoSpace X Y) :
     MinimalCuscoSpace X Y :=
   MinimalCuscoSpace.ofMinimalCusco (fun x ↦ closedConvexHull ℝ (F x))
@@ -1014,16 +1070,16 @@ def MinimalUscoSpace.toMinimalCuscoSpace {X Y : Type*} [TopologicalSpace X]
 @[simp]
 theorem MinimalUscoSpace.toMinimalCuscoSpace_apply {X Y : Type*} [TopologicalSpace X]
     [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] (F : MinimalUscoSpace X Y) (x : X) :
     F.toMinimalCuscoSpace x = closedConvexHull ℝ (F x) :=
-  MinimalCuscoSpace.ofMinimalCusco_apply _ _ x
+  MinimalCuscoSpace.ofMinimalCusco_apply (fun z ↦ closedConvexHull ℝ (F z)) _ x
 
 /-- Every minimal cusco map `G ∈ MC(X, Y)` contains a unique minimal USCO map `F ∈ MU(X, Y)`
 satisfying `clco ∘ F = G`. -/
 theorem MinimalCuscoSpace.existsUnique_minimalUsco {X Y : Type*} [TopologicalSpace X]
     [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] (G : MinimalCuscoSpace X Y) :
     ∃! F : MinimalUscoSpace X Y, F.toMinimalCuscoSpace = G := by
   obtain ⟨F₀, hF₀_min, hF₀G⟩ := G.isUsco.exists_minimalUsco_le
@@ -1062,7 +1118,7 @@ theorem MinimalCuscoSpace.existsUnique_minimalUsco {X Y : Type*} [TopologicalSpa
 -/
 noncomputable def MinimalCuscoSpace.toMinimalUscoSpace {X Y : Type*} [TopologicalSpace X]
     [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] (G : MinimalCuscoSpace X Y) :
     MinimalUscoSpace X Y :=
   (G.existsUnique_minimalUsco).choose
@@ -1070,7 +1126,7 @@ noncomputable def MinimalCuscoSpace.toMinimalUscoSpace {X Y : Type*} [Topologica
 @[simp]
 theorem MinimalCuscoSpace.toMinimalCuscoSpace_toMinimalUscoSpace {X Y : Type*}
     [TopologicalSpace X] [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] (G : MinimalCuscoSpace X Y) :
     G.toMinimalUscoSpace.toMinimalCuscoSpace = G :=
   (G.existsUnique_minimalUsco).choose_spec.1
@@ -1078,7 +1134,7 @@ theorem MinimalCuscoSpace.toMinimalCuscoSpace_toMinimalUscoSpace {X Y : Type*}
 @[simp]
 theorem MinimalCuscoSpace.toMinimalUscoSpace_toMinimalCuscoSpace {X Y : Type*}
     [TopologicalSpace X] [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] (F : MinimalUscoSpace X Y) :
     F.toMinimalCuscoSpace.toMinimalUscoSpace = F :=
   ((F.toMinimalCuscoSpace.existsUnique_minimalUsco).choose_spec.2 F rfl).symm
@@ -1094,40 +1150,26 @@ private lemma exists_dist_lt_of_isCompact_nhds_zero {Y : Type*} [AddCommGroup Y]
     (hW : IsOpen W) (h0W : (0 : Y) ∈ W) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ z ∈ C, ∀ y : Y, dist z y < δ → y - z ∈ W := by
   by_cases hCne : C.Nonempty
-  · have hcont : Continuous (fun p : Y × Y ↦ p.2 - p.1) := continuous_snd.sub continuous_fst
-    let B : Set (Y × Y) := {p : Y × Y | p.2 - p.1 ∈ W}
-    have hB_open : IsOpen B := hW.preimage hcont
+  · let B : Set (Y × Y) := {p : Y × Y | p.2 - p.1 ∈ W}
+    have hB_open : IsOpen B := hW.preimage (continuous_snd.sub continuous_fst)
     have hdiag : (fun z : Y ↦ (z, z)) '' C ⊆ B := by
-      rintro _ ⟨z, _, rfl⟩
-      change z - z ∈ W
-      rw [sub_self]
-      exact h0W
-    have hdiag_comp : IsCompact ((fun z : Y ↦ (z, z)) '' C) := hC.image (by fun_prop)
-    have hdiag_ne : ((fun z : Y ↦ (z, z)) '' C).Nonempty := hCne.image _
+      rintro _ ⟨z, _, rfl⟩; change z - z ∈ W; simpa using h0W
     by_cases hBc : Bᶜ.Nonempty
-    · obtain ⟨p₀, hp₀, hp₀min⟩ :=
-        hdiag_comp.exists_isMinOn hdiag_ne (Metric.continuous_infDist_pt Bᶜ).continuousOn
+    · obtain ⟨p₀, hp₀, hp₀min⟩ := (hC.image (continuous_id.prodMk continuous_id)).exists_isMinOn
+        (hCne.image _) (Metric.continuous_infDist_pt Bᶜ).continuousOn
       have hpos : 0 < Metric.infDist p₀ Bᶜ :=
-        hB_open.isClosed_compl.notMem_iff_infDist_pos hBc |>.mp fun hp₀c ↦ hp₀c (hdiag hp₀)
-      refine ⟨Metric.infDist p₀ Bᶜ, hpos, fun z hzC y hzy ↦ ?_⟩
-      by_contra hyB
-      have hle : Metric.infDist (z, z) Bᶜ ≤ dist (z, z) (z, y) :=
-        Metric.infDist_le_dist_of_mem hyB
-      have hd_prod : dist (z, z) (z, y) = dist z y := by
-        simp [Prod.dist_eq]
-      exact not_lt_of_ge ((hp₀min (mem_image_of_mem _ hzC)).trans (hd_prod ▸ hle)) hzy
+        hB_open.isClosed_compl.notMem_iff_infDist_pos hBc |>.mp fun h ↦ h (hdiag hp₀)
+      refine ⟨Metric.infDist p₀ Bᶜ, hpos, fun z hzC y hzy ↦ by_contra fun hyB ↦ ?_⟩
+      have hd : dist (z, z) (z, y) = dist z y := by simp [Prod.dist_eq]
+      exact not_lt_of_ge ((hp₀min (mem_image_of_mem _ hzC)).trans
+        (hd ▸ Metric.infDist_le_dist_of_mem hyB)) hzy
     · rw [not_nonempty_iff_eq_empty, compl_empty_iff] at hBc
-      refine ⟨1, zero_lt_one, fun z _ y _ ↦ ?_⟩
-      have hmem : (z, y) ∈ B := by
-        rw [hBc]
-        exact mem_univ (z, y)
-      exact hmem
-  · rw [not_nonempty_iff_eq_empty] at hCne
-    exact ⟨1, zero_lt_one, fun _ hz ↦ (hCne ▸ hz).elim⟩
+      exact ⟨1, zero_lt_one, fun z _ y _ ↦ show (z, y) ∈ B from hBc ▸ mem_univ _⟩
+  · exact ⟨1, zero_lt_one, fun _ hz ↦ (not_nonempty_iff_eq_empty.mp hCne ▸ hz).elim⟩
 
 private lemma hausdorffDist_closedConvexHull_lt_of_subset_isCompact {Y : Type*}
     [AddCommGroup Y] [Module ℝ Y] [MetricSpace Y] [CompleteSpace Y]
-    [IsTopologicalAddGroup Y] [IsUniformAddGroup Y] [ContinuousSMul ℝ Y]
+    [IsTopologicalAddGroup Y] [ContinuousSMul ℝ Y]
     [LocallyConvexSpace ℝ Y] {K₀ : Set Y} (hK₀ : IsCompact K₀) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ {A B : Set Y}, A.Nonempty → IsCompact A → B.Nonempty → IsCompact B →
       A ⊆ K₀ → Metric.hausdorffDist A B < δ →
@@ -1216,7 +1258,7 @@ private lemma exists_isOpen_convex_nhds_subset_ball {Y : Type*} [AddCommGroup Y]
 
 private lemma continuous_toMinimalCuscoSpace {X Y : Type*} [TopologicalSpace X]
     [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] :
     Continuous (MinimalUscoSpace.toMinimalCuscoSpace :
       MinimalUscoSpace X Y → MinimalCuscoSpace X Y) := by
@@ -1236,7 +1278,7 @@ private lemma continuous_toMinimalCuscoSpace {X Y : Type*} [TopologicalSpace X]
 
 private lemma uniformContinuous_toMinimalUscoSpace {X Y : Type*} [TopologicalSpace X]
     [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] :
     UniformContinuous (MinimalCuscoSpace.toMinimalUscoSpace :
       MinimalCuscoSpace X Y → MinimalUscoSpace X Y) := by
@@ -1355,7 +1397,7 @@ private lemma uniformContinuous_toMinimalUscoSpace {X Y : Type*} [TopologicalSpa
 `F` to `x ↦ closedConvexHull ℝ (F x)` (`Hola2022a`, Theorem 4.5). -/
 noncomputable def minimalUscoHomeomorphMinimalCusco (X Y : Type*) [TopologicalSpace X]
     [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] :
     MinimalUscoSpace X Y ≃ₜ MinimalCuscoSpace X Y where
   toFun := MinimalUscoSpace.toMinimalCuscoSpace
@@ -1368,7 +1410,7 @@ noncomputable def minimalUscoHomeomorphMinimalCusco (X Y : Type*) [TopologicalSp
 @[simp]
 theorem minimalUscoHomeomorphMinimalCusco_apply {X Y : Type*} [TopologicalSpace X]
     [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] (F : MinimalUscoSpace X Y) (x : X) :
     minimalUscoHomeomorphMinimalCusco X Y F x = closedConvexHull ℝ (F x) :=
   MinimalUscoSpace.toMinimalCuscoSpace_apply F x
@@ -1376,16 +1418,15 @@ theorem minimalUscoHomeomorphMinimalCusco_apply {X Y : Type*} [TopologicalSpace 
 @[simp]
 theorem minimalUscoHomeomorphMinimalCusco_symm_apply {X Y : Type*} [TopologicalSpace X]
     [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] (G : MinimalCuscoSpace X Y) :
-    (minimalUscoHomeomorphMinimalCusco X Y).symm G = G.toMinimalUscoSpace := by
-  rfl
+    (minimalUscoHomeomorphMinimalCusco X Y).symm G = G.toMinimalUscoSpace := by rfl
 
 /-- For locally compact Hausdorff `X` and complete metrizable locally convex `Y`, the subspace
 `MC(X, Y)` of minimal cusco maps is closed in `K(Y)^X` (`CompactMapSpace X Y`). -/
 theorem isClosed_minimalCuscoSet {X Y : Type*} [TopologicalSpace X]
     [LocallyCompactSpace X] [T2Space X] [AddCommGroup Y] [Module ℝ Y]
-    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y] [IsUniformAddGroup Y]
+    [MetricSpace Y] [CompleteSpace Y] [IsTopologicalAddGroup Y]
     [ContinuousSMul ℝ Y] [LocallyConvexSpace ℝ Y] :
     IsClosed (minimalCuscoSet X Y) := by
   let _ : CompleteSpace (NonemptyCompacts Y) :=
@@ -1442,5 +1483,12 @@ theorem twoPointMinimalCusco_Ioi_zero_complex :
     exact show (0 : ℝ) ∈ Iic 0 from le_rfl
 
 end HolaNovotnyHomeomorph
+
+attribute [nolint defsWithUnderscore] minimalCuscoSet MinimalCuscoSpace.toCompactMap
+  instFunLikeMinimalCuscoSpace MinimalCuscoSpace.compactAt MinimalCuscoSpace.ofMinimalCusco
+  MinimalCuscoSpace.instUniformSpace MinimalCuscoSpace.ball constMinimalCusco
+  MinimalCuscoSpace.ofFunDiscrete discreteCuscoUniformEquiv twoPointMinimalCusco
+  twoPointMinimalCuscoSpace MinimalUscoSpace.toMinimalCuscoSpace
+  MinimalCuscoSpace.toMinimalUscoSpace minimalUscoHomeomorphMinimalCusco
 
 end Papers.arxiv_2408_07409

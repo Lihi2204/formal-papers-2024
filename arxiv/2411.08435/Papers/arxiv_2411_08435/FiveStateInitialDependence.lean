@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Grand-Clément, Nian Si, Shengbo
    Wang, "Dynamic Programming-Compatible Uncertainty Sets in Robust Markov Decision Processes",
-   arXiv:2411.08435v1, https://arxiv.org/abs/2411.08435v1, DOI:
+   arXiv:2411.08435, https://arxiv.org/abs/2411.08435, DOI:
    https://doi.org/10.1287/moor.2024.0760. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -11,15 +11,17 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_08435.TrajectoryUnrolling
+public import PaperLib.Probability.Decision.RobustMDP.Compatibility
+public import PaperLib.Probability.Decision.RobustMDP.History
+import Papers.arxiv_2411_08435.TrajectoryUnrolling
 
 /-!
 # Initial-State Dependence of Stationary Optimal Policies (Appendix G, Proposition 7 & Figure 7)
 
-Formalization of Appendix G (`\label{app:example discussion}`) Proposition 7
-(`\label{prop:piopt depends on mu}`) and Figure 7 (`\label{fig:piopt depends on mu}`) of Julien
+Formalization of Appendix G (`app:example discussion`) Proposition 7
+(`prop:piopt depends on mu`) and Figure 7 (`fig:piopt depends on mu`) of Julien
 Grand-Clément, Nian Si, and Shengbo Wang, *Dynamic Programming–Compatible Uncertainty Sets in
-Robust Markov Decision Processes* (`arXiv:2411.08435v1`,
+Robust Markov Decision Processes* (`arXiv:2411.08435`,
 `moor_arxiv.tex`), proved under standard Lean axioms over
 `PaperLib.Probability.Decision.RobustMDP.{Basic,Bellman,Compatibility,History}` via
 `Papers/arxiv_2411_08435/TrajectoryUnrolling.lean`.
@@ -53,7 +55,7 @@ Robust Markov Decision Processes* (`arXiv:2411.08435v1`,
 ## Source correspondence
 
 Corresponds to `moor_arxiv.tex` Appendix G Proposition 7
-(`\label{prop:piopt depends on mu}`) and Figure 7 (`\label{fig:piopt depends on mu}`,
+(`prop:piopt depends on mu`) and Figure 7 (`fig:piopt depends on mu`,
 `moor_arxiv.tex` lines 1141–1234).
 
 ## Formalization notes
@@ -77,8 +79,8 @@ open Finset ProbabilityTheory
 section FiveStateInitialStateDependence
 
 /-- Parametric transition kernel on five states `Fin 5` (`0=a, 1=b, 2=c, 3=d, 4=e`) and two
-actions `Fin 2` (`0=a₁, 1=a₂`) for Proposition 7 (`\label{prop:piopt depends on mu}`) and Figure 7
-(`\label{fig:piopt depends on mu}`). -/
+actions `Fin 2` (`0=a₁, 1=a₂`) for Proposition 7 (`prop:piopt depends on mu`) and Figure 7
+(`fig:piopt depends on mu`). -/
 def piOptDepKernel (p : ℝ) (s : Fin 5) (a : Fin 2) (s' : Fin 5) : ℝ :=
   if s = 0 then twoPointDist p 1 2 s'
   else if s = 1 then
@@ -202,7 +204,7 @@ theorem isCompact_piOptDepUncertaintySet : IsCompact piOptDepUncertaintySet :=
 theorem convex_piOptDepUncertaintySet : Convex ℝ piOptDepUncertaintySet :=
   convex_image_Icc_affine piOptDepKernel piOptDepKernel_affine
 
-/-- Item 4 of Proposition 7 (`\label{prop:piopt depends on mu}`): `piOptDepUncertaintySet` violates
+/-- Item 4 of Proposition 7 (`prop:piopt depends on mu`): `piOptDepUncertaintySet` violates
 the weak `s`-simultaneous solvability property, witnessed by `V = ![0, 0, 1, 1, 0]` and the
 deterministic policy playing action `0` (`a₁`). -/
 theorem not_hasWeakSSSP_piOptDepUncertaintySet : ¬ HasWeakSSSP piOptDepUncertaintySet := by
@@ -727,8 +729,8 @@ theorem piOptDep_no_stationary_optimal_both {π : Fin 5 → Fin 2 → ℝ} (hπ 
   have hhalf := (piOptDep_opt_stationary_state_b_iff hπ).mp hb
   linarith
 
-/-- Synthesis of Proposition 7 (`\label{prop:piopt depends on mu}`) and Figure 7
-(`\label{fig:piopt depends on mu}`): there exists a compact convex non-`s`-rectangular five-state
+/-- Synthesis of Proposition 7 (`prop:piopt depends on mu`) and Figure 7
+(`fig:piopt depends on mu`): there exists a compact convex non-`s`-rectangular five-state
 RMDP failing weak `s`-SSP such that stationary optimal policies exist when starting in `b` (`1`,
 namely `π 1 0 = 1 / 2`) and when starting in `a` (`0`, namely `π 1 0 = 0`), yet no stationary
 policy is optimal for both initial states. -/

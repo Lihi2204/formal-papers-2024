@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sultan Aitzhan, David M. Ambrose, "Local
    well-posedness of the Benjamin-Ono equation with spatially quasiperiodic data",
-   arXiv:2412.12457, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
+   arXiv:2412.12457v1, https://arxiv.org/abs/2412.12457. Original paper copyright (c) 2024 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,31 +18,31 @@ import Mathlib.Topology.UniformSpace.UniformApproximation
 /-!
 # Local Existence and Section 4 Equation Passage for Quasiperiodic Benjamin-Ono
 
-This module formalizes Section 4 existence (`L1597–1666`, `\eqref{ModelEq}`, `\eqref{LimitEq}`):
+This module formalizes Section 4 existence (`L1597–1666`, (18), (19)):
 
 1. Canonical regularized solutions `regBOSol`, the Bona–Smith approximating sequence `boApprox`,
    uniform convergence on compact sets of initial data (`boApprox_uniform_cauchy_isCompact`,
    `tendsto_uniform_boApprox_sub_boSol_isCompact`), and the limit solution `boSol`.
-2. Continuity of `boSol` in $H^s_{qp}$ (`continuousOn_boSol`), passage from `\eqref{ModelEq}` to
-   `\eqref{LimitEq}` in $H^{s - 2}_{qp}$ (`boSol_integral_eq`), and `isBOSolution_boSol`.
+2. Continuity of `boSol` in $H^s_{qp}$ (`continuousOn_boSol`), passage from (18) to
+   (19) in $H^{s - 2}_{qp}$ (`boSol_integral_eq`), and `isBOSolution_boSol`.
 3. Lower-regularity Bochner integral representation (`IsBOSolution.integral_eq_lower`), continuous
    evaluation `QPSobolev.evalCLM`, and pointwise PDE / integral equations
    (`isBOSolution_eval_hasDerivWithinAt`, `isBOSolution_eval_integral_eq`) when $s > N / 2 + 2$.
 
 ## Source correspondence
 
-Formalizes Section 4 existence (first Proposition, `\eqref{ModelEq}`, `\eqref{LimitEq}`,
-`\eqref{IntDifference}`, lines 1597–1666) of Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16).
-Single-axis periodic functions (`\eqref{FourierSeriesExpansion1}`, `L110–129`) are in
+Formalizes Section 4 existence (first Proposition, (18), (19),
+(20), lines 1597–1666) of Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16).
+Single-axis periodic functions ((1), `L110–129`) are in
 `AxisFunctions.lean`; distributional PDE (`L1667`), weak continuity (`L1670–1701`), and uniqueness
 (`L1704–1728`) are in `LocalWellPosedness.lean`.
 
 ## Formalization Notes
 
-In Section 4 (`L1639`), the printed norm in `\eqref{linearSolBound}` writes $H^{s - 2\gamma}_{qp}$
+In Section 4 (`L1639`), the printed norm in (17) writes $H^{s - 2\gamma}_{qp}$
 instead of $H^{s - 2 - \gamma}_{qp}$; the printed statement is refuted in `CauchyLikeBounds.lean`
 (`exists_counterexample_linearSolBound`), and this module uses the sharp $H^{s - 2 - \gamma}_{qp}$
-estimate `norm_chiHilbertDeriv2Op_sub_boLinear_le` to pass to the limit in `\eqref{LimitEq}`.
+estimate `norm_chiHilbertDeriv2Op_sub_boLinear_le` to pass to the limit in (19).
 -/
 
 public section
@@ -190,7 +190,7 @@ theorem tendsto_boSol_atTop (hN : 2 ≤ N) {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s
   exact hcauchy.tendsto_limUnder
 
 /-- Compact-uniform convergence of `boApprox hs α u₀ δ` to `boSol hs α u₀` on `[0, T]`
-(Remark `\ref{ContinuityInInitialDataForRegEquation}`, `L1773–1779`). -/
+(Remark 29, `L1773–1779`). -/
 theorem tendsto_uniform_boApprox_sub_boSol_isCompact (hN : 2 ≤ N) {s : ℝ}
     (hs : (N : ℝ) / 2 + 1 < s) (α : Fin N → ℝ) {K : Set (QPSobolev N s)} (hK : IsCompact K)
     {T : ℝ} (hT : 0 ≤ T) (hT_le : ∀ u₀ ∈ K, T ≤ uniformExistTime N s α ‖u₀‖) :
@@ -251,7 +251,7 @@ theorem continuousOn_boSol (hN : 2 ≤ N) {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
     (Filter.Eventually.frequently (Filter.Eventually.of_forall fun δ ↦
       (isRegBOSolution_boApprox hs α u₀ δ).continuousOn))
 
-/-- Passing `\eqref{ModelEq}` to `\eqref{LimitEq}` (`L1623–1664`) in $H^{s - 2}_{qp}$ for
+/-- Passing (18) to (19) (`L1623–1664`) in $H^{s - 2}_{qp}$ for
 `boSol hs α u₀` via `norm_regBONonlinear_sub_boNonlinear_le` and
 `norm_chiHilbertDeriv2Op_sub_boLinear_le`. -/
 theorem boSol_integral_eq (hN : 2 ≤ N) {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
@@ -540,7 +540,7 @@ lemma IsBOSolution.castLE {s₁ s₂ : ℝ} (hs₁ : (N : ℝ) / 2 + 1 < s₁)
     rw [hfun, castLE_boVectorField hs₁ hs₂ h α (u t)] at hcomp
     exact hcomp
 
-/-- Bochner integral equation `\eqref{LimitEq}` in $H^{s - 2}_{qp}$ for any `IsBOSolution`
+/-- Bochner integral equation (19) in $H^{s - 2}_{qp}$ for any `IsBOSolution`
 that is strongly continuous on `[0, T]`. -/
 theorem IsBOSolution.integral_eq_of_continuousOn {s : ℝ} {hs : (N : ℝ) / 2 + 1 < s}
     {α : Fin N → ℝ} {u₀ : QPSobolev N s} {T : ℝ} {u : ℝ → QPSobolev N s}
@@ -659,7 +659,7 @@ theorem isBOSolution_eval_hasDerivWithinAt {s : ℝ} (hs2 : (N : ℝ) / 2 + 2 < 
   rw [hfun] at hcomp
   simpa only [L, QPSobolev.evalCLM_apply, eval_boVectorField hs2] using hcomp
 
-/-- Pointwise integral equation `\eqref{LimitEq}` (`L1650–1666`) for any `IsBOSolution` with
+/-- Pointwise integral equation (19) (`L1650–1666`) for any `IsBOSolution` with
 $s > N / 2 + 2$: for every $(t, x) \in [0, T] \times \mathbb{R}$,
 $u(t, x) = u_0(x) + \int_0^t \bigl(u(\tau, x) u_x(\tau, x) + (H u_{xx})(\tau, x)\bigr)\, d\tau$. -/
 theorem isBOSolution_eval_integral_eq {s : ℝ} (hs2 : (N : ℝ) / 2 + 2 < s)

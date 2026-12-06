@@ -362,8 +362,9 @@ def rawEdgeWeight {V C L : Type*} (inst : SchedulingInstance V C L)
 /-- Symmetry of `rawEdgeWeight`. -/
 theorem rawEdgeWeight_comm {V C L : Type*} (inst : SchedulingInstance V C L)
     (u v : CompatVertex inst) :
-    rawEdgeWeight inst u v = rawEdgeWeight inst v u :=
-  add_comm _ _
+    rawEdgeWeight inst u v = rawEdgeWeight inst v u := by
+  unfold rawEdgeWeight
+  exact add_comm (inst.score u.circuit u.layout * inst.normArea u.circuit) _
 
 /-- Nonnegativity of `rawEdgeWeight`. -/
 theorem rawEdgeWeight_nonneg {V C L : Type*} (inst : SchedulingInstance V C L)
@@ -400,7 +401,7 @@ def rawSym2Weight {V C L : Type*} (inst : SchedulingInstance V C L) :
 theorem rawSym2Weight_mk {V C L : Type*} (inst : SchedulingInstance V C L)
     (u v : CompatVertex inst) :
     rawSym2Weight inst s(u, v) = rawEdgeWeight inst u v := by
-  simp [rawSym2Weight]
+  exact Sym2.lift_mk ⟨rawEdgeWeight inst, rawEdgeWeight_comm inst⟩ u v
 
 /-- Maximum raw edge weight across all edges in a finite edge set `E` (`main.tex:343`), or `0`
 when `E` is empty. -/
@@ -410,11 +411,62 @@ noncomputable def maxRawEdgeWeight {V C L : Type*} (inst : SchedulingInstance V 
     classical
     exact if h : E.Nonempty then (E.image (rawSym2Weight inst)).max' (h.image _) else 0
 
+/-- `maxRawEdgeWeight` on the empty edge set is `0`. -/
+@[simp]
+theorem maxRawEdgeWeight_empty {V C L : Type*} (inst : SchedulingInstance V C L) :
+    maxRawEdgeWeight inst ∅ = 0 := by
+  classical
+  unfold maxRawEdgeWeight
+  have hne : ¬ (∅ : Finset (Sym2 (CompatVertex inst))).Nonempty := Finset.not_nonempty_empty
+  simp [hne]
+
+/-- Every edge `e ∈ E` has raw weight at most `maxRawEdgeWeight inst E`. -/
+theorem le_maxRawEdgeWeight {V C L : Type*} (inst : SchedulingInstance V C L)
+    {E : Finset (Sym2 (CompatVertex inst))} {e : Sym2 (CompatVertex inst)} (he : e ∈ E) :
+    rawSym2Weight inst e ≤ maxRawEdgeWeight inst E := by
+  classical
+  unfold maxRawEdgeWeight
+  have hne : E.Nonempty := ⟨e, he⟩
+  simp only [hne, ↓reduceDIte]
+  exact Finset.le_max' _ _ (Finset.mem_image_of_mem _ he)
+
+/-- Upper bound for `maxRawEdgeWeight inst E` on a nonempty edge set `E`. -/
+theorem maxRawEdgeWeight_le {V C L : Type*} (inst : SchedulingInstance V C L)
+    {E : Finset (Sym2 (CompatVertex inst))} (hne : E.Nonempty) {m : ℝ}
+    (hm : ∀ e ∈ E, rawSym2Weight inst e ≤ m) :
+    maxRawEdgeWeight inst E ≤ m := by
+  classical
+  unfold maxRawEdgeWeight
+  simp only [hne, ↓reduceDIte]
+  refine Finset.max'_le _ _ _ fun y hy ↦ ?_
+  rw [Finset.mem_image] at hy
+  obtain ⟨e, he, rfl⟩ := hy
+  exact hm e he
+
+/-- Witness achieving `maxRawEdgeWeight inst E` on a nonempty edge set `E`. -/
+theorem exists_eq_maxRawEdgeWeight {V C L : Type*} (inst : SchedulingInstance V C L)
+    {E : Finset (Sym2 (CompatVertex inst))} (hne : E.Nonempty) :
+    ∃ e ∈ E, maxRawEdgeWeight inst E = rawSym2Weight inst e := by
+  classical
+  unfold maxRawEdgeWeight
+  simp only [hne, ↓reduceDIte]
+  have hmem := Finset.max'_mem (E.image (rawSym2Weight inst)) (hne.image _)
+  rw [Finset.mem_image] at hmem
+  obtain ⟨e, he, heq⟩ := hmem
+  exact ⟨e, he, heq.symm⟩
+
 /-- Final inverted edge weight `w(e) = max_weight - w₀(e)` produced by Algorithm 3
 (`main.tex:345`). -/
 noncomputable def compatEdgeWeight {V C L : Type*} (inst : SchedulingInstance V C L)
     (E : Finset (Sym2 (CompatVertex inst))) (e : Sym2 (CompatVertex inst)) : ℝ :=
   maxRawEdgeWeight inst E - rawSym2Weight inst e
+
+/-- Unfolding lemma for `compatEdgeWeight`. -/
+theorem compatEdgeWeight_eq {V C L : Type*} (inst : SchedulingInstance V C L)
+    (E : Finset (Sym2 (CompatVertex inst))) (e : Sym2 (CompatVertex inst)) :
+    compatEdgeWeight inst E e = maxRawEdgeWeight inst E - rawSym2Weight inst e := by
+  unfold compatEdgeWeight
+  exact (rfl : maxRawEdgeWeight inst E - rawSym2Weight inst e = _)
 
 /-- Every edge in `E` has nonnegative inverted weight (`main.tex:345`). -/
 theorem compatEdgeWeight_nonneg {V C L : Type*} (inst : SchedulingInstance V C L)
@@ -432,7 +484,7 @@ theorem compatEdgeWeight_le_iff {V C L : Type*} (inst : SchedulingInstance V C L
     (E : Finset (Sym2 (CompatVertex inst))) (e₁ e₂ : Sym2 (CompatVertex inst)) :
     compatEdgeWeight inst E e₁ ≤ compatEdgeWeight inst E e₂ ↔
       rawSym2Weight inst e₂ ≤ rawSym2Weight inst e₁ := by
-  unfold compatEdgeWeight
+  rw [compatEdgeWeight_eq inst E e₁, compatEdgeWeight_eq inst E e₂]
   constructor <;> intro h <;> linarith
 
 /-- On a 1-edge compatibility graph `{e}`, Algorithm 3's weight inversion sets `w(e) = 0`. -/
@@ -441,7 +493,8 @@ theorem compatEdgeWeight_singleton {V C L : Type*} (inst : SchedulingInstance V 
     compatEdgeWeight inst {e} e = 0 := by
   classical
   unfold compatEdgeWeight maxRawEdgeWeight
-  simp
+  have hne : ({e} : Finset (Sym2 (CompatVertex inst))).Nonempty := Finset.singleton_nonempty e
+  simp [hne]
 
 /-- A valid simultaneous batch placement is a set of feasible `(circuit, layout)` pairs with
 pairwise distinct circuits and pairwise `b`-non-overlapping layouts (`main.tex:124, 221, 359`). -/
@@ -457,7 +510,7 @@ def IsValidParallelSchedule {V C L : Type*} (inst : SchedulingInstance V C L)
 theorem isValidParallelSchedule_iff_isClique {V C L : Type*} (inst : SchedulingInstance V C L)
     (S : Set (CompatVertex inst)) :
     IsValidParallelSchedule inst S ↔ (compatibilityGraph inst).IsClique S :=
-  Iff.rfl
+  (Iff.rfl : IsValidParallelSchedule inst S ↔ (compatibilityGraph inst).IsClique S)
 
 end SchedulingAndCompatibility
 
@@ -618,7 +671,8 @@ theorem ilpObjective_eq_sum_sub_one [Fintype C] [Fintype L]
     (inst : SchedulingInstance V C L) (x : C → L → ℕ) :
     ilpObjective inst x =
       ∑ i : C, ∑ j : L, (inst.score i j * inst.normArea i - 1) * (x i j : ℝ) := by
-  unfold ilpObjective
+  change (∑ i : C, ∑ j : L, inst.score i j * inst.normArea i * (x i j : ℝ)) -
+      ∑ i : C, ∑ j : L, (x i j : ℝ) = _
   rw [← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← Finset.sum_sub_distrib]

@@ -32,7 +32,7 @@ import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 
 Formalizes the almost-sure single-cluster collapse theorem for continuous-time causal
 self-attention dynamics on $(\mathbb{S}^{d-1})^n$ when the value matrix is the identity ($V = I_d$)
-and $Q, K \in \mathbb{R}^{d \times d}$, $\beta \in \mathbb{R}$ are arbitrary (`Theorem \ref{thm1}`
+and $Q, K \in \mathbb{R}^{d \times d}$, $\beta \in \mathbb{R}$ are arbitrary (Theorem 4.1
 of Karagodin, Polyanskiy, and Rigollet, `arXiv:2411.04990v1`), together with a concrete $d = 1$
 counterexample showing sharpness of the standing dimension bound $2 \le d$.
 
@@ -51,7 +51,7 @@ counterexample showing sharpness of the standing dimension bound $2 \le d$.
 ## Source correspondence
 
 Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`):
-- `Theorem \ref{thm1}` (Section 4, lines 435–440; proof in Section `\ref{sec:proof_thm1}`, lines
+- Theorem 4.1 (Section 4, lines 435–440; proof in Appendix B.2, lines
   1259–1431): `causalAttention_identity_value_ae_clustering`.
 - Sharpness of $2 \le d$: `thm1_dim_one_counterexample`.
 
@@ -1315,7 +1315,9 @@ theorem thm1_dim_one_counterexample (β : ℝ) (Q K : Matrix (Fin 1) (Fin 1) ℝ
           ∀ k : Fin 2, Filter.Tendsto (fun t : ℝ ↦ x t k) Filter.atTop (𝓝 (x₀ 0)) := by
   let μ1 : Measure (Sph 1) := TauCeti.Probability.uniformSphereMeasure (Vec 1)
   have hsol : ∀ x₀ : Fin 2 → Sph 1, IsCausalAttentionSolution β Q K 1 (fun _ : ℝ ↦ x₀) := by
-    intro x₀ t k
+    intro x₀
+    rw [isCausalAttentionSolution_iff]
+    intro t k
     rw [causalAttentionField_def, tangentProj_dim_one]
     exact hasDerivAt_const t (x₀ k : Vec 1)
   let e₀Vec : Vec 1 := EuclideanSpace.single 0 1

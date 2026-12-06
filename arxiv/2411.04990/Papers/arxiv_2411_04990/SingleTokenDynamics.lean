@@ -34,8 +34,8 @@ linear flow representation (`SingleTokenLinear`) and spectral Jordan-block decom
 ## Source correspondence
 
 Corresponds to `main_arxiv.tex` (`arXiv:2411.04990v1`),
-Section 3 (`Lemma \ref{lemma1}`, repaired with independent constants; see
-`SingleTokenCounterexample` for the full-measure counterexample to a single shared constant).
+Section 3 (Lemma 1, repaired with independent constants; see `SingleTokenCounterexample` for
+the full-measure counterexample to a single shared constant).
 -/
 
 public section

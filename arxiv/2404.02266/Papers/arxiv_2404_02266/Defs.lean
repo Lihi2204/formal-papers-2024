@@ -44,7 +44,7 @@ events for a piecewise stationary sequence of random variables.
   - Section 3: linear expansion weights `\theta_{j,l}` (Eq. (3.8)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_02266
 
@@ -55,7 +55,7 @@ section Sampling
 variable {Ω : Type*}
 
 /-- Random sampling index set `\mathcal{E}(t) = {1 ≤ j ≤ t : Z_j = 1}`. -/
-noncomputable def samplingSet (t : ℕ) (Z : ℕ → Ω → ℝ) (ω : Ω) : Finset ℕ :=
+@[expose] noncomputable def samplingSet (t : ℕ) (Z : ℕ → Ω → ℝ) (ω : Ω) : Finset ℕ :=
   (Finset.Icc 1 t).filter (fun j ↦ Z j ω = 1)
 
 @[simp]
@@ -84,7 +84,7 @@ theorem card_samplingSet_eq_sum {t : ℕ} {Z : ℕ → Ω → ℝ}
   · simp [h1]
 
 /-- The `1`-indexed `l`-th smallest element of a finite set `S : Finset ℕ` (`0` out of range). -/
-def nthElem (S : Finset ℕ) (l : ℕ) : ℕ :=
+@[expose] def nthElem (S : Finset ℕ) (l : ℕ) : ℕ :=
   if h : 1 ≤ l ∧ l ≤ S.card then S.orderEmbOfFin rfl ⟨l - 1, by omega⟩ else 0
 
 theorem nthElem_mem {S : Finset ℕ} {l : ℕ} (hl1 : 1 ≤ l) (hl2 : l ≤ S.card) :
@@ -212,7 +212,7 @@ theorem card_Icc_filter_le_sub {S : Finset ℕ} {a b l : ℕ}
   omega
 
 /-- The `l`-th random sampling time `T(l)` in `\mathcal{E}(t)`. -/
-noncomputable def samplingTime (t : ℕ) (Z : ℕ → Ω → ℝ) (l : ℕ) (ω : Ω) : ℕ :=
+@[expose] noncomputable def samplingTime (t : ℕ) (Z : ℕ → Ω → ℝ) (l : ℕ) (ω : Ω) : ℕ :=
   nthElem (samplingSet t Z ω) l
 
 theorem samplingTime_def (t : ℕ) (Z : ℕ → Ω → ℝ) (l : ℕ) (ω : Ω) :
@@ -248,6 +248,7 @@ variable {Ω : Type*}
 
 /-- Epoch sampling window `\mathcal{E}_{k,\gamma}(t)` of indices in `\mathcal{E}(t)` lying
 between `s_k` and `s_k + t ^ \gamma`. -/
+@[expose]
 noncomputable def epochSamplingSet (t s_k : ℕ) (γ : ℝ) (Z : ℕ → Ω → ℝ) (ω : Ω) : Finset ℕ :=
   (samplingSet t Z ω).filter (fun j ↦ s_k ≤ j ∧ (j : ℝ) ≤ (s_k : ℝ) + (t : ℝ) ^ γ)
 
@@ -261,7 +262,7 @@ theorem mem_epochSamplingSet {t s_k : ℕ} {γ : ℝ} {Z : ℕ → Ω → ℝ} {
   simp [epochSamplingSet]
 
 /-- Known-transition-times running average estimator `R_l`. -/
-noncomputable def knownEpochAvg (t M : ℕ) (s : ℕ → ℕ) (γ : ℝ)
+@[expose] noncomputable def knownEpochAvg (t M : ℕ) (s : ℕ → ℕ) (γ : ℝ)
     (Z X : ℕ → Ω → ℝ) (l : ℕ) (ω : Ω) : ℝ :=
   ∑ k ∈ Finset.Icc 1 (M - 1),
     if s k ≤ samplingTime t Z l ω ∧ samplingTime t Z l ω < s (k + 1) ∧
@@ -308,7 +309,7 @@ theorem knownEpochAvg_eq_of_mem {t M : ℕ} {s : ℕ → ℕ}
     exact absurd hk hnot
 
 /-- Recursive forgetting weight `\alpha_l = 1 - l ^ (-\delta)`. -/
-noncomputable def weightAlpha (δ : ℝ) (l : ℕ) : ℝ :=
+@[expose] noncomputable def weightAlpha (δ : ℝ) (l : ℕ) : ℝ :=
   1 - (l : ℝ) ^ (-δ)
 
 theorem weightAlpha_def (δ : ℝ) (l : ℕ) :
@@ -336,7 +337,7 @@ theorem weightAlpha_le_one {δ : ℝ} {l : ℕ} :
   exact Real.rpow_nonneg (Nat.cast_nonneg l) _
 
 /-- Recursive weighted running average `Y_l`. -/
-noncomputable def weightedAvg (δ : ℝ) (T : ℕ → ℕ) (X : ℕ → ℝ) : ℕ → ℝ
+@[expose] noncomputable def weightedAvg (δ : ℝ) (T : ℕ → ℕ) (X : ℕ → ℝ) : ℕ → ℝ
   | 0 => 0
   | l + 1 =>
     weightAlpha δ (l + 1) * weightedAvg δ T X l +
@@ -352,7 +353,7 @@ theorem weightedAvg_one (δ : ℝ) (T : ℕ → ℕ) (X : ℕ → ℝ) :
   simp [weightedAvg]
 
 /-- Linear expansion weight `\theta_{j,l} = (1 - \alpha_j) \prod_{i=j+1}^l \alpha_i`. -/
-noncomputable def weightTheta (δ : ℝ) (j l : ℕ) : ℝ :=
+@[expose] noncomputable def weightTheta (δ : ℝ) (j l : ℕ) : ℝ :=
   (1 - weightAlpha δ j) * ∏ i ∈ Finset.Icc (j + 1) l, weightAlpha δ i
 
 @[simp]
@@ -458,8 +459,8 @@ theorem sum_weightTheta_prefix_eq_prod (δ : ℝ) {N l : ℕ} (hl : 1 ≤ l) (hN
     rw [Finset.sum_congr rfl hfactor, ← Finset.mul_sum, sum_weightTheta_eq_one δ hN, mul_one]
 
 /-- Tracking accuracy and sample-count event `E_good` (and `F_good` when `est = knownEpochAvg`),
-capturing (`\ref{et_est}`) and (`\ref{track_def}`). -/
-noncomputable def trackingGoodEvent (t M : ℕ) (s : ℕ → ℕ) (m : ℕ → ℝ)
+capturing Eqs. (2.12) and (2.13). -/
+@[expose] noncomputable def trackingGoodEvent (t M : ℕ) (s : ℕ → ℕ) (m : ℕ → ℝ)
     (b β γ : ℝ) (Z : ℕ → Ω → ℝ) (est : ℕ → Ω → ℝ) : Set Ω :=
   {ω | ((samplingSet t Z ω).card : ℝ) ≤ 4 * (t : ℝ) ^ (1 - β) / (1 - β) ∧
     ∀ k ∈ Finset.Icc 1 (M - 1), ∀ l ∈ Finset.Icc 1 (samplingSet t Z ω).card,

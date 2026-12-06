@@ -43,8 +43,8 @@ piecewise-linear Lipschitz extension from `ℤ` to `ℝ`, under standard Lean ax
 ## Source correspondence
 
 - `2d_p.tex` (`arXiv:2410.22294`):
-  `\label{s:shore}`,
-  `\label{prop:initial_red_shore}`.
+  Section 3 (`2d_p.tex:537`),
+  Proposition 1.6 (`2d_p.tex:324-326`).
 
 ## Formalization Notes
 

@@ -8,21 +8,26 @@ Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 and proofs translated and formalized in Lean 4; no endorsement by the original author is implied.
 See README.md. -/
 
+public import Mathlib.Algebra.Order.Floor.Div
 public import Mathlib.Algebra.Polynomial.Eval.Defs
-public import Papers.arxiv_2401_02315.CayleySumset
-public import Papers.arxiv_2401_02315.FlippingIntervals
-public import Papers.arxiv_2401_02315.GapProduct
-public import Papers.arxiv_2401_02315.QUpperBound
+public import Papers.arxiv_2401_02315.Defs
+import Papers.arxiv_2401_02315.CayleySumset
+import Papers.arxiv_2401_02315.FlippingIntervals
+import Papers.arxiv_2401_02315.GapProduct
+import Papers.arxiv_2401_02315.NewFlipOrderBound
+import Papers.arxiv_2401_02315.QUpperBound
 
 /-!
 # Lower and Combined Bounds on `q(k)` and Concluding Open Problems
 
-Formalizes the constructive lower bounds on unbounded flip prefixes (`Lemma \ref{GapsProp}`,
-`Theorem \ref{arbitraryGapsThm_h_1}`, and `Theorem \ref{qKLowerBound}`), the combined lower and
-upper bounds on `q(k) = maxUnboundedFlipPrefix k` (`Theorem \ref{qKBound}`), and the Section 5
-concluding results and open problems (`PolyBoundedFlipOrderPrefixProblem`,
-`maxSumFreeInvClosedCard`) of `arXiv:2401.02315`. All declarations live inside
-`namespace Papers.«arxiv-2401.02315»` and hold under standard Lean axioms.
+Formalizes the constructive lower bounds on unbounded flip prefixes (Lemma 4.3 `GapsProp`,
+Theorem 1.4 `arbitraryGapsThm_h_1`, and Theorem 4.4 `qKLowerBound`), the combined lower and
+upper bounds on `q(k) = maxUnboundedFlipPrefix k` (Equation (1) `qKBound`), and the
+Section 5 concluding results and open problems (`PolyBoundedFlipOrderPrefixProblem`,
+`IsThetaSumTwoFlipOrderRange`, `LinearTwoFlipRangeProblem`, `maxLinearTwoFlipRed`) of
+`arXiv:2401.02315v3`, together with supplementary extremal bounds on `maxSumFreeInvClosedCard`.
+All declarations live inside `namespace Papers.arxiv_2401_02315` and hold under standard Lean
+axioms.
 
 ## Main declarations
 
@@ -37,23 +42,28 @@ concluding results and open problems (`PolyBoundedFlipOrderPrefixProblem`,
 - **Section 5 consequences and open problems**: `not_poly_bounded_minFlipOrder_of_lt_quarter`,
   `IsPolyBoundedFlipPrefix`, `not_isPolyBoundedFlipPrefix_of_isUnboundedFlipPrefix`,
   `not_isPolyBoundedFlipPrefix_of_lt_quarter`, `isPolyBoundedFlipPrefix_two_one`,
-  `PolyBoundedFlipOrderPrefixProblem`, `maxSumFreeInvClosedCard`,
+  `PolyBoundedFlipOrderPrefixProblem`, `IsThetaSumTwoFlipOrderRange`,
+  `IsThetaSumTwoFlipOrderAt`, `maxLinearTwoFlipRed`, `LinearTwoFlipRangeProblem`,
+  `add_lt_minFlipOrder_twoFlip`, `minFlipOrder_twoFlip_le_fourteen_mul_add`,
+  `isThetaSumTwoFlipOrderRange_newBound`, `newBound_le_maxLinearTwoFlipRed`.
+- **Supplementary extremal sum-free inverse-closed bounds**: `maxSumFreeInvClosedCard`,
   `exists_isSumFree_invClosed_ncard_eq`, `ncard_le_maxSumFreeInvClosedCard`,
   `two_mul_maxSumFreeInvClosedCard_le_card`, `zmod_maxSumFreeInvClosedCard_ge`.
 
 ## Source correspondence
 
-Sections 1, 4.2, and 5 of `arXiv:2401.02315`:
-- `Theorem \ref{arbitraryGapsThm_h_1}` (`section1.tex`): `arbitraryGapsThm_h_1`,
+Sections 1, 4.2, and 5 of `arXiv:2401.02315v3`:
+- Theorem 1.4 (`arbitraryGapsThm_h_1`, `sections/section1.tex:68`): `arbitraryGapsThm_h_1`,
   `isUnboundedFlipPrefix_one`.
-- `Lemma \ref{GapsProp}` (`section4.tex`): `gapsProp`.
-- `Theorem \ref{qKLowerBound}` (`section4.tex`): `qKLowerBound`,
+- Lemma 4.3 (`GapsProp`, `sections/section4.tex:48`): `gapsProp`.
+- Theorem 4.4 (`qKLowerBound`, `sections/section4.tex:99`): `qKLowerBound`,
   `isUnboundedFlipPrefix_of_lt_quarter`.
-- `Theorem \ref{qKBound}` (`section1.tex`, `section4.tex`): `qKBound`, `qKBound_literal`,
-  `qKBound_natCeil`.
-- Section 5 (`section5.tex`): `not_poly_bounded_minFlipOrder_of_lt_quarter`,
-  `IsPolyBoundedFlipPrefix`, `PolyBoundedFlipOrderPrefixProblem`, `maxSumFreeInvClosedCard`,
-  `two_mul_maxSumFreeInvClosedCard_le_card`, `zmod_maxSumFreeInvClosedCard_ge`.
+- Equation (1) (`qKBound`, `sections/section1.tex:74`, `sections/section4.tex:4`): `qKBound`,
+  `qKBound_natCeil`, and the weaker `min`-variant `qKBound_literal`.
+- Section 5 (`sections/section5.tex:1-15`): `not_poly_bounded_minFlipOrder_of_lt_quarter`,
+  `IsPolyBoundedFlipPrefix`, `PolyBoundedFlipOrderPrefixProblem`, `IsThetaSumTwoFlipOrderRange`,
+  `IsThetaSumTwoFlipOrderAt`, `maxLinearTwoFlipRed`, `LinearTwoFlipRangeProblem`,
+  `isThetaSumTwoFlipOrderRange_newBound`, `newBound_le_maxLinearTwoFlipRed`.
 
 -/
 
@@ -405,15 +415,18 @@ theorem maxUnboundedFlipPrefix_ge_ceilDiv_four_sub_one {k : ℕ} (hk : 4 < k) :
   have h1 : 1 ≤ k ⌈/⌉ 4 - 1 := by rw [ceilDiv_four_eq]; omega
   simpa [max_eq_right h1] using maxUnboundedFlipPrefix_ge_max_one_ceilDiv_four (by omega : 3 < k)
 
-/-- Combined sharp lower and upper bounds on `q(k) = maxUnboundedFlipPrefix k` for `k > 3`:
+/-- Combined sharp lower and upper bounds on `q(k) = maxUnboundedFlipPrefix k` for `k > 3`,
+matching Equation (1) (`qKBound`, `sections/section1.tex:74`, `sections/section4.tex:4`):
 `max 1 (k ⌈/⌉ 4 - 1) ≤ q(k) < if k % 3 = 0 then k / 3 else k ⌈/⌉ 2`. -/
 theorem qKBound {k : ℕ} (hk : 3 < k) :
     max 1 (k ⌈/⌉ 4 - 1) ≤ maxUnboundedFlipPrefix k ∧
       maxUnboundedFlipPrefix k < if k % 3 = 0 then k / 3 else k ⌈/⌉ 2 :=
   ⟨maxUnboundedFlipPrefix_ge_max_one_ceilDiv_four hk, qKUpperBound (by omega)⟩
 
-/-- Literal lower and upper bounds matching `Theorem \ref{qKBound}` for `k > 3`:
-`min 1 (k ⌈/⌉ 4 - 1) ≤ q(k) < if k % 3 = 0 then k / 3 else k ⌈/⌉ 2`. -/
+/-- Weaker `min`-lower-bound corollary of `qKBound` for `k > 3`:
+`min 1 (k ⌈/⌉ 4 - 1) ≤ q(k) < if k % 3 = 0 then k / 3 else k ⌈/⌉ 2`.
+(Note that `arXiv:2401.02315v3` Equation `(1)` states `max 1 (⌈k / 4⌉ - 1)`, formalized in
+`qKBound`.) -/
 theorem qKBound_literal {k : ℕ} (hk : 3 < k) :
     min 1 (k ⌈/⌉ 4 - 1) ≤ maxUnboundedFlipPrefix k ∧
       maxUnboundedFlipPrefix k < if k % 3 = 0 then k / 3 else k ⌈/⌉ 2 :=
@@ -486,6 +499,7 @@ theorem not_poly_bounded_minFlipOrder_of_lt_quarter {k q : ℕ} (hk : 3 < k) (hq
 
 /-- Predicate stating that `minFlipOrder a` on `k`-flip sequences `a` is bounded above by a
 polynomial in the `p`-th colour degree `a (p - 1)` (with `1 ≤ p ≤ k`). -/
+@[nolint defsWithUnderscore]
 def IsPolyBoundedFlipPrefix (k p : ℕ) : Prop :=
   ∃ hp : 1 ≤ p ∧ p ≤ k, ∃ P : ℕ[X], ∀ a : Fin k → ℕ, IsFlipSeq a →
     minFlipOrder a ≤ P.eval (a ⟨p - 1, by omega⟩)
@@ -568,6 +582,7 @@ theorem isPolyBoundedFlipPrefix_two_one : IsPolyBoundedFlipPrefix 2 1 := by
 /-- First Section 5 open problem: for a given `k ≥ 4`, whether there exists a smallest integer
 `p` with `k / 4 ≤ p ≤ k` (i.e. `k ≤ 4 * p` and `p ≤ k`) such that `minFlipOrder a` is
 polynomially bounded in `a (p - 1)` on `k`-flip sequences. -/
+@[nolint defsWithUnderscore]
 def PolyBoundedFlipOrderPrefixProblem (k : ℕ) : Prop :=
   ∃ p : ℕ, k ≤ 4 * p ∧ p ≤ k ∧ IsPolyBoundedFlipPrefix k p ∧
     ∀ p' : ℕ, k ≤ 4 * p' → p' ≤ k → IsPolyBoundedFlipPrefix k p' → p ≤ p'
@@ -578,8 +593,165 @@ lemma polyBoundedFlipOrderPrefixProblem_def (k : ℕ) :
         ∀ p' : ℕ, k ≤ 4 * p' → p' ≤ k → IsPolyBoundedFlipPrefix k p' → p ≤ p') := by
   rfl
 
-/-- Second Section 5 extremal invariant: the maximum cardinality of a subset `S ⊆ Γ` of a
-finite abelian group `Γ` that is both sum-free and inverse-closed. -/
+/-- Second Section 5 open problem setup (`sections/section5.tex`): predicate stating that a
+threshold function `R : ℕ → ℕ` lies in the admissible `2`-flip range
+`b < R b ≤ (b + 1).choose 2 - 1` for all sufficiently large `b ≥ 3` and satisfies
+`h(b, r) = Θ(b + r)` uniformly across `b < r ≤ R b`. -/
+@[nolint defsWithUnderscore]
+def IsThetaSumTwoFlipOrderRange (R : ℕ → ℕ) : Prop :=
+  ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∃ b₀ : ℕ, 3 ≤ b₀ ∧ ∀ b : ℕ, b₀ ≤ b →
+    b < R b ∧ R b ≤ (b + 1).choose 2 - 1 ∧
+    ∀ r : ℕ, b < r → r ≤ R b →
+      c₁ * ((b + r : ℕ) : ℝ) ≤ (minFlipOrder ![b, r] : ℝ) ∧
+      (minFlipOrder ![b, r] : ℝ) ≤ c₂ * ((b + r : ℕ) : ℝ)
+
+lemma isThetaSumTwoFlipOrderRange_def (R : ℕ → ℕ) :
+    IsThetaSumTwoFlipOrderRange R =
+      (∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∃ b₀ : ℕ, 3 ≤ b₀ ∧ ∀ b : ℕ, b₀ ≤ b →
+        b < R b ∧ R b ≤ (b + 1).choose 2 - 1 ∧
+        ∀ r : ℕ, b < r → r ≤ R b →
+          c₁ * ((b + r : ℕ) : ℝ) ≤ (minFlipOrder ![b, r] : ℝ) ∧
+          (minFlipOrder ![b, r] : ℝ) ≤ c₂ * ((b + r : ℕ) : ℝ)) := by
+  rfl
+
+/-- Pointwise threshold predicate for Section 5 Problem 2 (`sections/section5.tex`):
+`b < R b ≤ (b + 1).choose 2 - 1` and `h(b, R b) = Θ(b + R b)` for all sufficiently large `b ≥ 3`. -/
+@[nolint defsWithUnderscore]
+def IsThetaSumTwoFlipOrderAt (R : ℕ → ℕ) : Prop :=
+  ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∃ b₀ : ℕ, 3 ≤ b₀ ∧ ∀ b : ℕ, b₀ ≤ b →
+    b < R b ∧ R b ≤ (b + 1).choose 2 - 1 ∧
+    c₁ * ((b + R b : ℕ) : ℝ) ≤ (minFlipOrder ![b, R b] : ℝ) ∧
+    (minFlipOrder ![b, R b] : ℝ) ≤ c₂ * ((b + R b : ℕ) : ℝ)
+
+lemma isThetaSumTwoFlipOrderAt_def (R : ℕ → ℕ) :
+    IsThetaSumTwoFlipOrderAt R =
+      (∃ c₁ c₂ : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∃ b₀ : ℕ, 3 ≤ b₀ ∧ ∀ b : ℕ, b₀ ≤ b →
+        b < R b ∧ R b ≤ (b + 1).choose 2 - 1 ∧
+        c₁ * ((b + R b : ℕ) : ℝ) ≤ (minFlipOrder ![b, R b] : ℝ) ∧
+        (minFlipOrder ![b, R b] : ℝ) ≤ c₂ * ((b + R b : ℕ) : ℝ)) := by
+  rfl
+
+theorem IsThetaSumTwoFlipOrderRange.to_at {R : ℕ → ℕ} (h : IsThetaSumTwoFlipOrderRange R) :
+    IsThetaSumTwoFlipOrderAt R := by
+  rcases h with ⟨c₁, c₂, hc₁, hc₂, b₀, hb₀, hR⟩
+  refine ⟨c₁, c₂, hc₁, hc₂, b₀, hb₀, fun b hb ↦ ?_⟩
+  obtain ⟨hgt, hle, hrange⟩ := hR b hb
+  exact ⟨hgt, hle, hrange (R b) hgt le_rfl⟩
+
+/-- For a linear upper-bound constant `C : ℝ` and blue degree `b : ℕ`, the largest admissible
+red degree `r` (`b < r ≤ (b + 1).choose 2 - 1`) realizing `h(b, r) ≤ C * (b + r)`
+(and `0` if no such `r` exists). -/
+@[nolint defsWithUnderscore]
+noncomputable def maxLinearTwoFlipRed (C : ℝ) (b : ℕ) : ℕ :=
+  sSup {r : ℕ | b < r ∧ r ≤ (b + 1).choose 2 - 1 ∧
+    (minFlipOrder ![b, r] : ℝ) ≤ C * ((b + r : ℕ) : ℝ)}
+
+lemma maxLinearTwoFlipRed_def (C : ℝ) (b : ℕ) :
+    maxLinearTwoFlipRed C b =
+      sSup {r : ℕ | b < r ∧ r ≤ (b + 1).choose 2 - 1 ∧
+        (minFlipOrder ![b, r] : ℝ) ≤ C * ((b + r : ℕ) : ℝ)} := by
+  rfl
+
+/-- Second Section 5 open problem (`sections/section5.tex`): characterizes `R : ℕ → ℕ` as the
+asymptotically largest admissible threshold function for which `h(b, r) = Θ(b + r)` across
+`3 ≤ b < r ≤ R b`. -/
+@[nolint defsWithUnderscore]
+def LinearTwoFlipRangeProblem (R : ℕ → ℕ) : Prop :=
+  IsThetaSumTwoFlipOrderRange R ∧
+    ∀ R' : ℕ → ℕ, IsThetaSumTwoFlipOrderRange R' → ∃ b₀ : ℕ, ∀ b : ℕ, b₀ ≤ b → R' b ≤ R b
+
+lemma linearTwoFlipRangeProblem_def (R : ℕ → ℕ) :
+    LinearTwoFlipRangeProblem R =
+      (IsThetaSumTwoFlipOrderRange R ∧
+        ∀ R' : ℕ → ℕ, IsThetaSumTwoFlipOrderRange R' → ∃ b₀ : ℕ, ∀ b : ℕ, b₀ ≤ b → R' b ≤ R b) := by
+  rfl
+
+/-- Unconditional linear lower bound `b + r < h(b, r)` for every admissible `2`-flip pair
+`3 ≤ b < r ≤ (b + 1).choose 2 - 1`. -/
+theorem add_lt_minFlipOrder_twoFlip {b r : ℕ} (hb : 3 ≤ b) (hbr : b < r)
+    (hr : r ≤ (b + 1).choose 2 - 1) : b + r < minFlipOrder ![b, r] := by
+  have hseq : IsFlipSeq ![b, r] := exists_twoFlipGraph_of_bounds hb hbr hr
+  simpa [Fin.sum_univ_two] using lt_minFlipOrder hseq
+
+/-- Linear upper bound `h(b, r) ≤ 14 * (b + r)` deduced from Theorem 3.1 (`newBound`,
+`sections/section3.tex:5`) for all `4 ≤ b < r < b + 2 * ((b + 2) / 6) ^ 2`. -/
+theorem minFlipOrder_twoFlip_le_fourteen_mul_add {b r : ℕ} (hb : 4 ≤ b) (hbr : b < r)
+    (hr : r < b + 2 * ((b + 2) / 6) ^ 2) : minFlipOrder ![b, r] ≤ 14 * (b + r) := by
+  have hnew := minFlipOrder_twoFlip_le_newBound hb hbr hr
+  dsimp only at hnew
+  have hlam : max 1 (b % 2 + r % 2) ≤ 2 := by omega
+  have hterm : 2 + r / 2 + (b + 2) / 2 - 2 * ((b + 2) / 6) ≤ 3 + r / 2 + b / 2 := by omega
+  have hmul : 8 * max 1 (b % 2 + r % 2) *
+      (2 + r / 2 + (b + 2) / 2 - 2 * ((b + 2) / 6)) ≤ 8 * 2 * (3 + r / 2 + b / 2) := by
+    gcongr
+  omega
+
+/-- For `b ≥ 4`, the Theorem 3.1 (`newBound`) upper endpoint `b + 2 * ((b + 2) / 6) ^ 2 - 1`
+lies strictly above `b` and at most `(b + 1).choose 2 - 1`. -/
+theorem newBound_range_le_choose_sub_one {b : ℕ} (hb : 4 ≤ b) :
+    b < b + 2 * ((b + 2) / 6) ^ 2 - 1 ∧
+      b + 2 * ((b + 2) / 6) ^ 2 - 1 ≤ (b + 1).choose 2 - 1 := by
+  have hq : 1 ≤ (b + 2) / 6 := by omega
+  have hsq : 1 ≤ ((b + 2) / 6) ^ 2 := by nlinarith
+  have h6 : 6 * ((b + 2) / 6) ≤ b + 2 := Nat.mul_div_le (b + 2) 6
+  have h36 : 36 * ((b + 2) / 6) ^ 2 ≤ (b + 2) ^ 2 := by nlinarith
+  have hch : 2 * (b + 1).choose 2 = (b + 1) * b := by
+    simpa [Nat.add_sub_cancel] using two_mul_choose_two (b + 1)
+  have hquad : 18 * b + (b + 2) ^ 2 ≤ 9 * ((b + 1) * b) := by nlinarith
+  have hbound : 2 * ((b + 2) / 6) ^ 2 ≤ (b + 1).choose 2 - b := by omega
+  omega
+
+/-- Theorem 3.1 (`newBound`, `sections/section3.tex:5`) witnesses `IsThetaSumTwoFlipOrderRange`
+up to `b + 2 * ((b + 2) / 6) ^ 2 - 1`. -/
+theorem isThetaSumTwoFlipOrderRange_newBound :
+    IsThetaSumTwoFlipOrderRange (fun b ↦ b + 2 * ((b + 2) / 6) ^ 2 - 1) := by
+  refine ⟨1, 14, by norm_num, by norm_num, 4, by omega, fun b hb ↦ ?_⟩
+  obtain ⟨hgt, hle_ch⟩ := newBound_range_le_choose_sub_one hb
+  refine ⟨hgt, hle_ch, fun r hbr hr ↦ ⟨?_, ?_⟩⟩
+  · have hlt : b + r < minFlipOrder ![b, r] :=
+      add_lt_minFlipOrder_twoFlip (by omega) hbr (hr.trans hle_ch)
+    have hle_real : ((b + r : ℕ) : ℝ) ≤ (minFlipOrder ![b, r] : ℝ) := by exact_mod_cast hlt.le
+    simpa using hle_real
+  · dsimp only at hr
+    have hle_nat : minFlipOrder ![b, r] ≤ 14 * (b + r) :=
+      minFlipOrder_twoFlip_le_fourteen_mul_add hb hbr (by omega)
+    have hle_real : (minFlipOrder ![b, r] : ℝ) ≤ ((14 * (b + r) : ℕ) : ℝ) := by
+      exact_mod_cast hle_nat
+    simpa [Nat.cast_mul] using hle_real
+
+/-- `maxLinearTwoFlipRed C b` never exceeds `(b + 1).choose 2 - 1`. -/
+theorem maxLinearTwoFlipRed_le_choose (C : ℝ) (b : ℕ) :
+    maxLinearTwoFlipRed C b ≤ (b + 1).choose 2 - 1 := by
+  rw [maxLinearTwoFlipRed_def]
+  exact csSup_le' fun r hr ↦ hr.2.1
+
+/-- Any admissible `r` satisfying `minFlipOrder ![b, r] ≤ C * (b + r)` satisfies
+`r ≤ maxLinearTwoFlipRed C b`. -/
+theorem le_maxLinearTwoFlipRed {C : ℝ} {b r : ℕ} (hbr : b < r)
+    (hr : r ≤ (b + 1).choose 2 - 1)
+    (hlin : (minFlipOrder ![b, r] : ℝ) ≤ C * ((b + r : ℕ) : ℝ)) :
+    r ≤ maxLinearTwoFlipRed C b := by
+  rw [maxLinearTwoFlipRed_def]
+  exact le_csSup ⟨(b + 1).choose 2 - 1, fun _ hx ↦ hx.2.1⟩ ⟨hbr, hr, hlin⟩
+
+/-- For any `C ≥ 14` and `b ≥ 4`, `maxLinearTwoFlipRed C b` is at least
+`b + 2 * ((b + 2) / 6) ^ 2 - 1`. -/
+theorem newBound_le_maxLinearTwoFlipRed {C : ℝ} (hC : 14 ≤ C) {b : ℕ} (hb : 4 ≤ b) :
+    b + 2 * ((b + 2) / 6) ^ 2 - 1 ≤ maxLinearTwoFlipRed C b := by
+  obtain ⟨hgt, hle_ch⟩ := newBound_range_le_choose_sub_one hb
+  set r := b + 2 * ((b + 2) / 6) ^ 2 - 1
+  refine le_maxLinearTwoFlipRed hgt hle_ch ?_
+  have hle14 : minFlipOrder ![b, r] ≤ 14 * (b + r) :=
+    minFlipOrder_twoFlip_le_fourteen_mul_add hb hgt (by dsimp [r]; omega)
+  have hle_real : (minFlipOrder ![b, r] : ℝ) ≤ 14 * ((b + r : ℕ) : ℝ) := by
+    have h1 : (minFlipOrder ![b, r] : ℝ) ≤ ((14 * (b + r) : ℕ) : ℝ) := by exact_mod_cast hle14
+    simpa [Nat.cast_mul] using h1
+  exact hle_real.trans (mul_le_mul_of_nonneg_right hC (Nat.cast_nonneg _))
+
+/-- Supplementary extremal invariant (motivating the abelian Cayley constructions in Section 3
+and the Section 5 remark on non-Abelian sum-free sets): the maximum cardinality of a subset
+`S ⊆ Γ` of a finite abelian group `Γ` that is both sum-free and inverse-closed. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxSumFreeInvClosedCard (Γ : Type*) [AddCommGroup Γ] [Finite Γ] : ℕ :=
   let _ : Fintype Γ := Fintype.ofFinite Γ
   have _ := Classical.propDecidable

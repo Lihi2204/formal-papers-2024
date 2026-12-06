@@ -66,7 +66,7 @@ Foundational definitions from Sections 1 and 2 of Ba Khiet Le and Michel Théra,
   `HasClosedGraph`, `HasClosedGraphAtZero`, `IsSetCoercive`, `IsBanachSetPairMonotone`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped ENNReal InnerProductSpace
@@ -83,7 +83,7 @@ variable {X : Type*} [PseudoEMetricSpace X]
 /-- The extended-real excess $\mathrm{ex}(C, D) = \sup_{x \in C} \mathrm{infEDist}(x, D)$ of a set
 `C` over a set `D` in an extended pseudometric space, satisfying `excess ∅ D = 0` and
 `excess C ∅ = ⊤` for nonempty `C`. -/
-noncomputable def excess (C D : Set X) : ℝ≥0∞ :=
+@[expose] noncomputable def excess (C D : Set X) : ℝ≥0∞ :=
   ⨆ x ∈ C, Metric.infEDist x D
 
 /-- Definitional unfolding of `excess`. -/
@@ -175,7 +175,7 @@ theorem isRContinuousAt_iff_excess_of_isClosed {A : X → Set Y} {x₀ : X}
 /-- A set-valued mapping `A : X → Set Y` is *$R$-Lipschitz continuous at `x₀`* with modulus `L > 0`
 and radius `σ > 0` if `x₀ ∈ effectiveDomain A` and for every `x ∈ closedBall x₀ σ` and `y ∈ A x`,
 there exists `y₀ ∈ A x₀` with `‖y - y₀‖ ≤ L * ‖x - x₀‖`. -/
-def IsRLipschitzAt (A : X → Set Y) (x₀ : X) : Prop :=
+@[expose] def IsRLipschitzAt (A : X → Set Y) (x₀ : X) : Prop :=
   x₀ ∈ effectiveDomain A ∧
     ∃ σ > (0 : ℝ), ∃ L > (0 : ℝ),
       ∀ x ∈ Metric.closedBall x₀ σ, ∀ y ∈ A x, ∃ y₀ ∈ A x₀, ‖y - y₀‖ ≤ L * ‖x - x₀‖
@@ -208,7 +208,7 @@ theorem IsRLipschitzAt.isRContinuousAt {A : X → Set Y} {x₀ : X} (h : IsRLips
 /-- A set-valued mapping `A : X → Set Y` is *globally $R$-Lipschitz continuous at `x₀`* if
 `x₀ ∈ effectiveDomain A` and there exists `L > 0` such that for all `x : X` and `y ∈ A x`,
 there exists `y₀ ∈ A x₀` with `‖y - y₀‖ ≤ L * ‖x - x₀‖`. -/
-def IsGloballyRLipschitzAt (A : X → Set Y) (x₀ : X) : Prop :=
+@[expose] def IsGloballyRLipschitzAt (A : X → Set Y) (x₀ : X) : Prop :=
   x₀ ∈ effectiveDomain A ∧
     ∃ L > (0 : ℝ), ∀ x : X, ∀ y ∈ A x, ∃ y₀ ∈ A x₀, ‖y - y₀‖ ≤ L * ‖x - x₀‖
 
@@ -243,7 +243,7 @@ theorem IsGloballyRLipschitzAt.isGloballyRContinuousAt {A : X → Set Y} {x₀ :
 
 /-- A set-valued mapping `A : X → Set Y` is *$R$-continuous* if it is $R$-continuous at every point
 of its effective domain. -/
-def IsRContinuous (A : X → Set Y) : Prop :=
+@[expose] def IsRContinuous (A : X → Set Y) : Prop :=
   ∀ x₀ ∈ effectiveDomain A, IsRContinuousAt A x₀
 
 /-- Definitional unfolding of `IsRContinuous`. -/
@@ -257,7 +257,7 @@ theorem isRContinuous_iff {A : X → Set Y} :
 
 /-- A set-valued mapping `A : X → Set Y` is *$R$-Lipschitz continuous* if it is $R$-Lipschitz
 continuous at every point of its effective domain. -/
-def IsRLipschitz (A : X → Set Y) : Prop :=
+@[expose] def IsRLipschitz (A : X → Set Y) : Prop :=
   ∀ x₀ ∈ effectiveDomain A, IsRLipschitzAt A x₀
 
 /-- Definitional unfolding of `IsRLipschitz`. -/
@@ -271,7 +271,7 @@ theorem isRLipschitz_iff {A : X → Set Y} :
 
 /-- A set-valued mapping `A : X → Set Y` is *globally $R$-Lipschitz continuous* if it is globally
 $R$-Lipschitz continuous at every point of its effective domain. -/
-def IsGloballyRLipschitz (A : X → Set Y) : Prop :=
+@[expose] def IsGloballyRLipschitz (A : X → Set Y) : Prop :=
   ∀ x₀ ∈ effectiveDomain A, IsGloballyRLipschitzAt A x₀
 
 /-- Definitional unfolding of `IsGloballyRLipschitz`. -/
@@ -292,7 +292,7 @@ variable {X Y : Type*} [SeminormedAddCommGroup X] [SeminormedAddCommGroup Y]
 /-- `A : X → Set Y` is *metrically regular* near `(x₀, y₀) ∈ graph A` if there exist `κ > 0` and
 `δ > 0` such that `Metric.infEDist x (opInv A y) ≤ ENNReal.ofReal κ * Metric.infEDist y (A x)` for
 all `x ∈ closedBall x₀ δ` and `y ∈ closedBall y₀ δ` (Equation (5)). -/
-def IsMetricallyRegularAt (A : X → Set Y) (x₀ : X) (y₀ : Y) : Prop :=
+@[expose] def IsMetricallyRegularAt (A : X → Set Y) (x₀ : X) (y₀ : Y) : Prop :=
   (x₀, y₀) ∈ graph A ∧
     ∃ κ > (0 : ℝ), ∃ δ > (0 : ℝ),
       ∀ x ∈ Metric.closedBall x₀ δ, ∀ y ∈ Metric.closedBall y₀ δ,
@@ -318,7 +318,7 @@ theorem isMetricallyRegularAt_iff {A : X → Set Y} {x₀ : X} {y₀ : Y} :
 /-- `A : X → Set Y` is *globally metrically regular* if there exists `κ > 0` such that
 `Metric.infEDist x (opInv A y) ≤ ENNReal.ofReal κ * Metric.infEDist y (A x)` for all
 `(x, y) : X × Y`. -/
-def IsGloballyMetricallyRegular (A : X → Set Y) : Prop :=
+@[expose] def IsGloballyMetricallyRegular (A : X → Set Y) : Prop :=
   ∃ κ > (0 : ℝ), ∀ (x : X) (y : Y),
     Metric.infEDist x (opInv A y) ≤ ENNReal.ofReal κ * Metric.infEDist y (A x)
 
@@ -340,7 +340,7 @@ theorem isGloballyMetricallyRegular_iff {A : X → Set Y} :
 /-- `A : X → Set Y` is *calm* at `(x₀, y₀) ∈ graph A` if there exist `κ > 0`, `ε > 0`, and `σ > 0`
 such that for all `x ∈ closedBall x₀ σ` and `y ∈ A x ∩ closedBall y₀ ε`, there exists `y₁ ∈ A x₀`
 with `‖y - y₁‖ ≤ κ * ‖x - x₀‖` (Equation (6)). -/
-def IsCalmAt (A : X → Set Y) (x₀ : X) (y₀ : Y) : Prop :=
+@[expose] def IsCalmAt (A : X → Set Y) (x₀ : X) (y₀ : Y) : Prop :=
   (x₀, y₀) ∈ graph A ∧
     ∃ κ > (0 : ℝ), ∃ ε > (0 : ℝ), ∃ σ > (0 : ℝ),
       ∀ x ∈ Metric.closedBall x₀ σ, ∀ y ∈ A x ∩ Metric.closedBall y₀ ε,
@@ -366,7 +366,7 @@ theorem isCalmAt_iff {A : X → Set Y} {x₀ : X} {y₀ : Y} :
 /-- `A : X → Set Y` is *metrically subregular* at `(x₀, 0) ∈ graph A` if there exist `κ > 0` and
 `δ > 0` such that `Metric.infEDist x (zeroSet A) ≤ ENNReal.ofReal κ * Metric.infEDist 0 (A x)` for
 all `x ∈ closedBall x₀ δ` (Equation (9)). -/
-def IsMetricallySubregularAt (A : X → Set Y) (x₀ : X) : Prop :=
+@[expose] def IsMetricallySubregularAt (A : X → Set Y) (x₀ : X) : Prop :=
   x₀ ∈ zeroSet A ∧
     ∃ κ > (0 : ℝ), ∃ δ > (0 : ℝ),
       ∀ x ∈ Metric.closedBall x₀ δ,
@@ -434,7 +434,7 @@ variable {X Y : Type*} [SeminormedAddCommGroup X] [SeminormedAddCommGroup Y]
 
 /-- A set-valued mapping `A : X → Set Y` has a *sequentially closed graph* if whenever
 `y n ∈ A (x n)`, `x n → x`, and `y n → y`, we have `y ∈ A x`. -/
-def HasClosedGraph (A : X → Set Y) : Prop :=
+@[expose] def HasClosedGraph (A : X → Set Y) : Prop :=
   ∀ (x : ℕ → X) (y : ℕ → Y) (x₀ : X) (y₀ : Y),
     (∀ n, y n ∈ A (x n)) → Tendsto x atTop (𝓝 x₀) → Tendsto y atTop (𝓝 y₀) → y₀ ∈ A x₀
 
@@ -455,7 +455,7 @@ theorem hasClosedGraph_iff {A : X → Set Y} :
 
 /-- A set-valued mapping `A : X → Set Y` has a *closed graph at zero* if whenever `y n ∈ A (x n)`,
 `x n → 0`, and `y n → y₀`, we have `y₀ ∈ A 0`. -/
-def HasClosedGraphAtZero (A : X → Set Y) : Prop :=
+@[expose] def HasClosedGraphAtZero (A : X → Set Y) : Prop :=
   ∀ (x : ℕ → X) (y : ℕ → Y) (y₀ : Y),
     (∀ n, y n ∈ A (x n)) → Tendsto x atTop (𝓝 0) → Tendsto y atTop (𝓝 y₀) → y₀ ∈ A 0
 
@@ -488,7 +488,7 @@ theorem hasClosedGraphAtZero_iff_isSeqClosedGraphAt {A : X → Set Y}
 
 /-- A set-valued mapping `A : X → Set Y` is *`γ`-coercive* (`γ > 0`) if
 `γ * ‖x - y‖ ≤ ‖u - v‖` whenever `u ∈ A x` and `v ∈ A y`. -/
-def IsSetCoercive (γ : ℝ) (A : X → Set Y) : Prop :=
+@[expose] def IsSetCoercive (γ : ℝ) (A : X → Set Y) : Prop :=
   0 < γ ∧ ∀ ⦃x y : X⦄ ⦃u v : Y⦄, u ∈ A x → v ∈ A y → γ * ‖x - y‖ ≤ ‖u - v‖
 
 /-- Definitional unfolding of `IsSetCoercive`. -/
@@ -506,7 +506,7 @@ omit [SeminormedAddCommGroup X] in
 /-- A pair `(B, C)` of set-valued mappings `B, C : X → Set Y` between normed spaces is *monotone*
 if `‖x_b - y_b‖ ^ 2 + ‖x_c - y_c‖ ^ 2 ≤ ‖(x_b - y_b) + (x_c - y_c)‖ ^ 2` whenever `x_b ∈ B x`,
 `y_b ∈ B y`, `x_c ∈ C x`, and `y_c ∈ C y` (Equation (13)). -/
-def IsBanachSetPairMonotone (B C : X → Set Y) : Prop :=
+@[expose] def IsBanachSetPairMonotone (B C : X → Set Y) : Prop :=
   ∀ ⦃x y : X⦄ ⦃xb yb xc yc : Y⦄,
     xb ∈ B x → yb ∈ B y → xc ∈ C x → yc ∈ C y →
       ‖xb - yb‖ ^ 2 + ‖xc - yc‖ ^ 2 ≤ ‖(xb - yb) + (xc - yc)‖ ^ 2

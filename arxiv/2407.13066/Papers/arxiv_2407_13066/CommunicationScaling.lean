@@ -69,7 +69,7 @@ All declarations live in `namespace Papers.arxiv_2407_13066`:
 ## Formalization Notes
 
 See `README.md#formalization-notes`:
-- `methods.tex` (`\label{tab:ComputationalCost}`, line 222): the
+- `methods.tex` (Table 1, line 222): the
   forward-matvec "Broadcast Vector" row lists `(ℓ + 8 N_t b_c / β) log c` instead of `log r`
   for a broadcast down each processor column across `r` rows (whereas lines 230, 231, 239 match
   row reductions and row broadcasts, and line 257 uses `log r` for the `b_c` term while dropping
@@ -77,7 +77,7 @@ See `README.md#formalization-notes`:
   `commCost_four_one_pos_of_log_col_zero`; `commCost` follows line 257.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_13066
 
@@ -88,6 +88,7 @@ open scoped Topology
 /-- Total asymptotic communication cost `C(r, c)` for one forward and one adjoint block-Toeplitz
 matvec on an `r × c` processor grid with `N_t` time steps, `N_m` global parameters, `N_d` global
 observables, network latency `ell`, and inverse bandwidth factor `1 / beta`. -/
+@[expose]
 noncomputable def commCost (N_t N_m N_d ell beta r c : ℝ) : ℝ :=
   (ell + 8 * N_t * (N_m / c) / beta) * Real.log r +
     (ell + 8 * N_t * (N_d / r) / beta) * Real.log c
@@ -104,6 +105,7 @@ theorem commCost_one_one (N_t N_m N_d ell beta : ℝ) :
 
 /-- Modified asymptotic grid communication cost `(N_m / c) * log r + (N_d / r) * log c`
 after removing the constant latency shift and bandwidth scaling factor. -/
+@[expose]
 noncomputable def modGridCost (N_m N_d r c : ℝ) : ℝ :=
   (N_m / c) * Real.log r + (N_d / r) * Real.log c
 
@@ -118,6 +120,7 @@ theorem modGridCost_one_one (N_m N_d : ℝ) :
 /-- Dimensionless modified communication cost `(r / p) * log r + (10 ^ l / r) * log (p / r)`
 as a function of the processor-grid row count `r`, parameterized by total processor count `p`
 and base-10 log dimension ratio `l = log₁₀(N_d / N_m)`. -/
+@[expose]
 noncomputable def modCommCost (p l r : ℝ) : ℝ :=
   (r / p) * Real.log r + ((10 : ℝ) ^ l / r) * Real.log (p / r)
 
@@ -173,6 +176,7 @@ theorem modCommCost_zero_symm {p r : ℝ} (hp : 0 < p) (hr : 0 < r) :
 /-! ### Derivatives, strict convexity, and optimal grid shape -/
 
 /-- First derivative of `modCommCost p l` with respect to the row count `r`. -/
+@[expose]
 noncomputable def modCommCostDeriv (p l r : ℝ) : ℝ :=
   (Real.log r + 1) / p - (10 : ℝ) ^ l * (Real.log (p / r) + 1) / r ^ 2
 
@@ -461,6 +465,7 @@ theorem ne_sqrt_of_isMinOn_modCommCost_ne_zero {p l : ℝ} (hp : 1 < p) (hl : l 
 
 /-- Local-size modified communication cost `(1 - L) * log r` for weak scaling with constant
 local sizes `b_r` and `b_c` and aspect ratio `L = b_r / b_c`. -/
+@[expose]
 noncomputable def localModCommCost (L r : ℝ) : ℝ :=
   (1 - L) * Real.log r
 
@@ -553,6 +558,7 @@ theorem existsUnique_isMinOn_localModCommCost_lt_one {L p : ℝ} (hL : L < 1) (h
 
 /-- Floating-point operation count per time index of the complex SBGEMV kernel on a local block
 of dimensions `b_r × b_c`. -/
+@[expose]
 noncomputable def sbgemvFlops (b_r b_c : ℝ) : ℝ := 8 * b_r * b_c
 
 /-- Definitional expansion of `sbgemvFlops`. -/
@@ -566,6 +572,7 @@ theorem sbgemvFlops_zero_right (b_r : ℝ) : sbgemvFlops b_r 0 = 0 := by simp [s
 
 /-- Bytes transferred per time index by the complex double-precision SBGEMV kernel on a local
 block of dimensions `b_r × b_c`. -/
+@[expose]
 noncomputable def sbgemvBytes (b_r b_c : ℝ) : ℝ := 16 * (b_r * b_c + b_c + b_r)
 
 /-- Definitional expansion of `sbgemvBytes`. -/
@@ -577,6 +584,7 @@ theorem sbgemvBytes_zero_zero : sbgemvBytes 0 0 = 0 := by simp [sbgemvBytes_def]
 
 /-- Theoretical arithmetic intensity (FLOPs per byte) of the complex SBGEMV kernel on a local
 block of dimensions `b_r × b_c`. -/
+@[expose]
 noncomputable def sbgemvArithIntensity (b_r b_c : ℝ) : ℝ :=
   sbgemvFlops b_r b_c / sbgemvBytes b_r b_c
 

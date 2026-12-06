@@ -154,8 +154,7 @@ theorem toMatrix_def (net : MultiportNetwork L N_I) :
       | Sum.inr (Sum.inl p'), Sum.inr (Sum.inr ()) => net.zIR p' ()
       | Sum.inr (Sum.inr ()), Sum.inl () => net.zRT
       | Sum.inr (Sum.inr ()), Sum.inr (Sum.inl q') => net.zRI () q'
-      | Sum.inr (Sum.inr ()), Sum.inr (Sum.inr ()) => net.zRR := by
-  rfl
+      | Sum.inr (Sum.inr ()), Sum.inr (Sum.inr ()) => net.zRR := by rfl
 
 theorem ofMatrix_def (Z : Matrix (PortIdx L N_I) (PortIdx L N_I) ℂ) :
     ofMatrix Z =
@@ -172,58 +171,48 @@ theorem ofMatrix_def (Z : Matrix (PortIdx L N_I) (PortIdx L N_I) ℂ) :
 
 @[simp, grind =]
 theorem toMatrix_inl_inl (net : MultiportNetwork L N_I) (u v : Unit) :
-    net.toMatrix (Sum.inl u) (Sum.inl v) = net.zTT := by
-  rfl
+    net.toMatrix (Sum.inl u) (Sum.inl v) = net.zTT := by rfl
 
 @[simp, grind =]
 theorem toMatrix_inl_inr_inl (net : MultiportNetwork L N_I)
     (u : Unit) (q : Fin L × Fin N_I) :
-    net.toMatrix (Sum.inl u) (Sum.inr (Sum.inl q)) = net.zTI () q := by
-  rfl
+    net.toMatrix (Sum.inl u) (Sum.inr (Sum.inl q)) = net.zTI () q := by rfl
 
 @[simp, grind =]
 theorem toMatrix_inl_inr_inr (net : MultiportNetwork L N_I) (u v : Unit) :
-    net.toMatrix (Sum.inl u) (Sum.inr (Sum.inr v)) = net.zTR := by
-  rfl
+    net.toMatrix (Sum.inl u) (Sum.inr (Sum.inr v)) = net.zTR := by rfl
 
 @[simp, grind =]
 theorem toMatrix_inr_inl_inl (net : MultiportNetwork L N_I)
     (p : Fin L × Fin N_I) (v : Unit) :
-    net.toMatrix (Sum.inr (Sum.inl p)) (Sum.inl v) = net.zIT p () := by
-  rfl
+    net.toMatrix (Sum.inr (Sum.inl p)) (Sum.inl v) = net.zIT p () := by rfl
 
 @[simp, grind =]
 theorem toMatrix_inr_inl_inr_inl (net : MultiportNetwork L N_I)
     (p q : Fin L × Fin N_I) :
-    net.toMatrix (Sum.inr (Sum.inl p)) (Sum.inr (Sum.inl q)) = net.ZII p q := by
-  rfl
+    net.toMatrix (Sum.inr (Sum.inl p)) (Sum.inr (Sum.inl q)) = net.ZII p q := by rfl
 
 @[simp, grind =]
 theorem toMatrix_inr_inl_inr_inr (net : MultiportNetwork L N_I)
     (p : Fin L × Fin N_I) (v : Unit) :
-    net.toMatrix (Sum.inr (Sum.inl p)) (Sum.inr (Sum.inr v)) = net.zIR p () := by
-  rfl
+    net.toMatrix (Sum.inr (Sum.inl p)) (Sum.inr (Sum.inr v)) = net.zIR p () := by rfl
 
 @[simp, grind =]
 theorem toMatrix_inr_inr_inl (net : MultiportNetwork L N_I) (u v : Unit) :
-    net.toMatrix (Sum.inr (Sum.inr u)) (Sum.inl v) = net.zRT := by
-  rfl
+    net.toMatrix (Sum.inr (Sum.inr u)) (Sum.inl v) = net.zRT := by rfl
 
 @[simp, grind =]
 theorem toMatrix_inr_inr_inr_inl (net : MultiportNetwork L N_I)
     (u : Unit) (q : Fin L × Fin N_I) :
-    net.toMatrix (Sum.inr (Sum.inr u)) (Sum.inr (Sum.inl q)) = net.zRI () q := by
-  rfl
+    net.toMatrix (Sum.inr (Sum.inr u)) (Sum.inr (Sum.inl q)) = net.zRI () q := by rfl
 
 @[simp, grind =]
 theorem toMatrix_inr_inr_inr_inr (net : MultiportNetwork L N_I) (u v : Unit) :
-    net.toMatrix (Sum.inr (Sum.inr u)) (Sum.inr (Sum.inr v)) = net.zRR := by
-  rfl
+    net.toMatrix (Sum.inr (Sum.inr u)) (Sum.inr (Sum.inr v)) = net.zRR := by rfl
 
 @[simp]
 theorem ofMatrix_toMatrix (net : MultiportNetwork L N_I) :
-    ofMatrix net.toMatrix = net := by
-  ext <;> rfl
+    ofMatrix net.toMatrix = net := by cases net; rfl
 
 @[simp]
 theorem toMatrix_ofMatrix (Z : Matrix (PortIdx L N_I) (PortIdx L N_I) ℂ) :
@@ -242,8 +231,7 @@ def equivMatrix (L N_I : ℕ) :
 
 @[simp]
 theorem equivMatrix_apply (net : MultiportNetwork L N_I) :
-    equivMatrix L N_I net = net.toMatrix := by
-  rfl
+    equivMatrix L N_I net = net.toMatrix := by rfl
 
 @[simp]
 theorem equivMatrix_symm_apply (Z : Matrix (PortIdx L N_I) (PortIdx L N_I) ℂ) :
@@ -281,54 +269,45 @@ def risSubBlock (net : MultiportNetwork L N_I) (i j : Fin L) :
   net.ZII.prodBlock i j
 
 theorem txToRisBlock_def (net : MultiportNetwork L N_I) (ℓ : Fin L) :
-    net.txToRisBlock ℓ = net.zIT.submatrix (fun n ↦ (ℓ, n)) id := by
-  rfl
+    net.txToRisBlock ℓ = net.zIT.submatrix (fun n ↦ (ℓ, n)) id := by rfl
 
 theorem risToRxBlock_def (net : MultiportNetwork L N_I) (ℓ : Fin L) :
-    net.risToRxBlock ℓ = net.zRI.submatrix id (fun n ↦ (ℓ, n)) := by
-  rfl
+    net.risToRxBlock ℓ = net.zRI.submatrix id (fun n ↦ (ℓ, n)) := by rfl
 
 theorem risToTxBlock_def (net : MultiportNetwork L N_I) (ℓ : Fin L) :
-    net.risToTxBlock ℓ = net.zTI.submatrix id (fun n ↦ (ℓ, n)) := by
-  rfl
+    net.risToTxBlock ℓ = net.zTI.submatrix id (fun n ↦ (ℓ, n)) := by rfl
 
 theorem rxToRisBlock_def (net : MultiportNetwork L N_I) (ℓ : Fin L) :
-    net.rxToRisBlock ℓ = net.zIR.submatrix (fun n ↦ (ℓ, n)) id := by
-  rfl
+    net.rxToRisBlock ℓ = net.zIR.submatrix (fun n ↦ (ℓ, n)) id := by rfl
 
 theorem risSubBlock_def (net : MultiportNetwork L N_I) (i j : Fin L) :
-    net.risSubBlock i j = net.ZII.prodBlock i j := by
-  rfl
+    net.risSubBlock i j = net.ZII.prodBlock i j := by rfl
 
 @[simp, grind =]
 theorem txToRisBlock_apply (net : MultiportNetwork L N_I)
     (ℓ : Fin L) (n : Fin N_I) (u : Unit) :
-    net.txToRisBlock ℓ n u = net.zIT (ℓ, n) u := by
-  rfl
+    net.txToRisBlock ℓ n u = net.zIT (ℓ, n) u := by rfl
 
 @[simp, grind =]
 theorem risToRxBlock_apply (net : MultiportNetwork L N_I)
     (ℓ : Fin L) (u : Unit) (n : Fin N_I) :
-    net.risToRxBlock ℓ u n = net.zRI u (ℓ, n) := by
-  rfl
+    net.risToRxBlock ℓ u n = net.zRI u (ℓ, n) := by rfl
 
 @[simp, grind =]
 theorem risToTxBlock_apply (net : MultiportNetwork L N_I)
     (ℓ : Fin L) (u : Unit) (n : Fin N_I) :
-    net.risToTxBlock ℓ u n = net.zTI u (ℓ, n) := by
-  rfl
+    net.risToTxBlock ℓ u n = net.zTI u (ℓ, n) := by rfl
 
 @[simp, grind =]
 theorem rxToRisBlock_apply (net : MultiportNetwork L N_I)
     (ℓ : Fin L) (n : Fin N_I) (u : Unit) :
-    net.rxToRisBlock ℓ n u = net.zIR (ℓ, n) u := by
-  rfl
+    net.rxToRisBlock ℓ n u = net.zIR (ℓ, n) u := by rfl
 
 @[simp, grind =]
 theorem risSubBlock_apply (net : MultiportNetwork L N_I)
     (i j : Fin L) (a b : Fin N_I) :
     net.risSubBlock i j a b = net.ZII (i, a) (j, b) := by
-  simp [risSubBlock_def]
+  simp [net.risSubBlock_def]
 
 end MultiportNetwork
 
@@ -361,19 +340,17 @@ and receiver to the transmitter, and from the receiver to the RISs, vanish. -/
 def IsUnilateralTxRx {L N_I : ℕ} (net : MultiportNetwork L N_I) : Prop :=
   net.zTI = 0 ∧ net.zTR = 0 ∧ net.zIR = 0
 
-@[simp, grind =]
+@[grind =]
 theorem isUnilateralTxRx_iff {L N_I : ℕ} (net : MultiportNetwork L N_I) :
-    IsUnilateralTxRx net ↔ net.zTI = 0 ∧ net.zTR = 0 ∧ net.zIR = 0 :=
-  Iff.rfl
+    IsUnilateralTxRx net ↔ net.zTI = 0 ∧ net.zTR = 0 ∧ net.zIR = 0 := by rfl
 
 /-- Perfect impedance matching of the transmitting and receiving antennas to `Z₀`. -/
 def IsMatchedTxRx {L N_I : ℕ} (net : MultiportNetwork L N_I) (Z₀ : ℂ) : Prop :=
   net.zTT = Z₀ ∧ net.zRR = Z₀
 
-@[simp, grind =]
+@[grind =]
 theorem isMatchedTxRx_iff {L N_I : ℕ} (net : MultiportNetwork L N_I) (Z₀ : ℂ) :
-    IsMatchedTxRx net Z₀ ↔ net.zTT = Z₀ ∧ net.zRR = Z₀ :=
-  Iff.rfl
+    IsMatchedTxRx net Z₀ ↔ net.zTT = Z₀ ∧ net.zRR = Z₀ := by rfl
 
 /-- Multiport wireless channel `h = (2 * Z₀)⁻¹ * (z_RT - (z_RI * (Z_I + Z_II)⁻¹ * z_IT) () ())`
 in terms of the network impedance blocks, RIS load `Z_I`, and reference impedance `Z₀`. -/
@@ -384,8 +361,8 @@ noncomputable def channelOfImpedance {L N_I : ℕ} (net : MultiportNetwork L N_I
 theorem channelOfImpedance_def {L N_I : ℕ} (net : MultiportNetwork L N_I)
     (ZI : Fin L → Matrix (Fin N_I) (Fin N_I) ℂ) (Z₀ : ℂ) :
     channelOfImpedance net ZI Z₀ =
-      (2 * Z₀)⁻¹ * (net.zRT - (net.zRI * (risBlockDiagonal ZI + net.ZII)⁻¹ * net.zIT) () ()) := by
-  rfl
+      (2 * Z₀)⁻¹ * (net.zRT -
+        (net.zRI * (risBlockDiagonal ZI + net.ZII)⁻¹ * net.zIT) () ()) := by rfl
 
 /-- Single-hop link blocking in an `(m + 1)`-RIS network: the transmitter couples only to the
 first RIS (`ℓ = 0`), the receiver couples only to the last RIS (`ℓ = Fin.last m`), and the direct
@@ -395,13 +372,12 @@ def IsSingleHopBlocked {m N_I : ℕ} (net : MultiportNetwork (m + 1) N_I) : Prop
   (∀ ℓ : Fin (m + 1), ℓ ≠ Fin.last m → net.risToRxBlock ℓ = 0) ∧
   net.zRT = 0
 
-@[simp, grind =]
+@[grind =]
 theorem isSingleHopBlocked_iff {m N_I : ℕ} (net : MultiportNetwork (m + 1) N_I) :
     IsSingleHopBlocked net ↔
       (∀ ℓ : Fin (m + 1), ℓ ≠ 0 → net.txToRisBlock ℓ = 0) ∧
       (∀ ℓ : Fin (m + 1), ℓ ≠ Fin.last m → net.risToRxBlock ℓ = 0) ∧
-      net.zRT = 0 :=
-  Iff.rfl
+      net.zRT = 0 := by rfl
 
 /-- Unilateral inter-RIS propagation: feedback impedance blocks `Z_{i,j}` vanish whenever
 `i < j`. -/
@@ -417,20 +393,17 @@ def IsNearestNeighborRIS {L N_I : ℕ} (net : MultiportNetwork L N_I) : Prop :=
 def IsMatchedUncoupledRIS {L N_I : ℕ} (net : MultiportNetwork L N_I) (Z₀ : ℂ) : Prop :=
   ∀ ℓ : Fin L, net.risSubBlock ℓ ℓ = Z₀ • 1
 
-@[simp, grind =]
+@[grind =]
 theorem isUnilateralRIS_iff {L N_I : ℕ} (net : MultiportNetwork L N_I) :
-    IsUnilateralRIS net ↔ ∀ i j : Fin L, i < j → net.risSubBlock i j = 0 :=
-  Iff.rfl
+    IsUnilateralRIS net ↔ ∀ i j : Fin L, i < j → net.risSubBlock i j = 0 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isNearestNeighborRIS_iff {L N_I : ℕ} (net : MultiportNetwork L N_I) :
-    IsNearestNeighborRIS net ↔ ∀ i j : Fin L, j.1 + 1 < i.1 → net.risSubBlock i j = 0 :=
-  Iff.rfl
+    IsNearestNeighborRIS net ↔ ∀ i j : Fin L, j.1 + 1 < i.1 → net.risSubBlock i j = 0 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isMatchedUncoupledRIS_iff {L N_I : ℕ} (net : MultiportNetwork L N_I) (Z₀ : ℂ) :
-    IsMatchedUncoupledRIS net Z₀ ↔ ∀ ℓ : Fin L, net.risSubBlock ℓ ℓ = Z₀ • 1 :=
-  Iff.rfl
+    IsMatchedUncoupledRIS net Z₀ ↔ ∀ ℓ : Fin L, net.risSubBlock ℓ ℓ = Z₀ • 1 := by rfl
 
 /-- Scattering matrix `Θ = (Z_I + Z₀ • 1)⁻¹ * (Z_I - Z₀ • 1)` of an `N_I`-port RIS reconfigurable
 impedance network at reference impedance `Z₀`. -/
@@ -462,19 +435,16 @@ noncomputable def normalizedInterRis {m N_I : ℕ}
 
 theorem normalizedTxToRis_def {m N_I : ℕ}
     (net : MultiportNetwork (m + 1) N_I) (Z₀ : ℂ) :
-    normalizedTxToRis net Z₀ = (2 * Z₀)⁻¹ • net.txToRisBlock 0 := by
-  rfl
+    normalizedTxToRis net Z₀ = (2 * Z₀)⁻¹ • net.txToRisBlock 0 := by rfl
 
 theorem normalizedRisToRx_def {m N_I : ℕ}
     (net : MultiportNetwork (m + 1) N_I) (Z₀ : ℂ) :
-    normalizedRisToRx net Z₀ = (2 * Z₀)⁻¹ • net.risToRxBlock (Fin.last m) := by
-  rfl
+    normalizedRisToRx net Z₀ = (2 * Z₀)⁻¹ • net.risToRxBlock (Fin.last m) := by rfl
 
 theorem normalizedInterRis_def {m N_I : ℕ}
     (net : MultiportNetwork (m + 1) N_I) (Z₀ : ℂ) (k : Fin m) :
     normalizedInterRis net Z₀ k =
-      (2 * Z₀)⁻¹ • net.risSubBlock ⟨m - k, by omega⟩ ⟨m - k - 1, by omega⟩ := by
-  rfl
+      (2 * Z₀)⁻¹ • net.risSubBlock ⟨m - k, by omega⟩ ⟨m - k - 1, by omega⟩ := by rfl
 
 /-- Physics-compliant cascaded multi-RIS channel model
 `h = h_{RI,L} (Θ_L - I) (∏_{ℓ=L}^2 H_{ℓ,ℓ-1} (Θ_{ℓ-1} - I)) h_{IT,1}`, retaining the structural

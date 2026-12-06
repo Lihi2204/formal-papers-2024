@@ -20,7 +20,8 @@ import Mathlib.Topology.Order.IntermediateValue
 Stationary analysis, exact mean queue length (`thm:e-q-exp-two`), heavy-traffic limit
 (`cor:heavy-traffic-e-q-two-level`), empty-queue bounds (`thm:two-level-bounds`), mean queue
 length bounds (`cor:two-level-e-q-bounds`), and intermittent-overload benchmark for
-`TwoLevelQueue` (`arXiv:2405.04102v1`, Sections 1, 3, 7, 8). Standard Lean axioms; errata: none.
+`TwoLevelQueue` (`arXiv:2405.04102v1`, Sections 1, 3, 7, 8).
+All declarations hold under standard Lean axioms.
 
 ## Main declarations
 
@@ -456,16 +457,23 @@ theorem withServiceRate_load (sys : TwoLevelQueue) (μ : ℝ) (hμ : sys.avgArri
   rw [load_def, withServiceRate_avgArrivalRate, withServiceRate_serviceRate]
 
 theorem withServiceRate_relArrival (sys : TwoLevelQueue) (μ : ℝ) (hμ : sys.avgArrivalRate < μ) :
-    ∀ y : Fin 2, (sys.withServiceRate μ hμ).relArrival y = sys.relArrival y
-  | 0 => by rw [relArrival_high, relArrival_high]; simp
-  | 1 => by rw [relArrival_low, relArrival_low]; simp
+    ∀ y : Fin 2, (sys.withServiceRate μ hμ).relArrival y = sys.relArrival y := by
+  intro y
+  match y with
+  | 0 =>
+    rw [relArrival_high, relArrival_high, sys.withServiceRate_rateH, sys.withServiceRate_rateL,
+      sys.withServiceRate_switchH, sys.withServiceRate_switchL]
+  | 1 =>
+    rw [relArrival_low, relArrival_low, sys.withServiceRate_rateH, sys.withServiceRate_rateL,
+      sys.withServiceRate_switchH, sys.withServiceRate_switchL]
 
 theorem withServiceRate_expectedRelEventsAtEvent (sys : TwoLevelQueue) (μ : ℝ)
     (hμ : sys.avgArrivalRate < μ) :
     (sys.withServiceRate μ hμ).arrChain.expectedRelEventsAtEvent =
       sys.arrChain.expectedRelEventsAtEvent := by
   rw [expectedRelArrivalAtArrival_eq, expectedRelArrivalAtArrival_eq,
-    withServiceRate_avgArrivalRate]; simp
+    sys.withServiceRate_avgArrivalRate, sys.withServiceRate_rateH, sys.withServiceRate_rateL,
+    sys.withServiceRate_switchH, sys.withServiceRate_switchL]
 
 /-- Concrete heavy-traffic limit under varying service rate $\mu \downarrow \lambda$
 (`cor:heavy-traffic-e-q-two-level`). -/
@@ -538,9 +546,15 @@ theorem scaleLoad_load (sys : TwoLevelQueue) (ρ : ℝ) (hρ0 : 0 < ρ) (hρ1 : 
     mul_div_cancel_right₀ _ sys.serviceRate_pos.ne']
 
 theorem scaleLoad_relArrival (sys : TwoLevelQueue) (ρ : ℝ) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
-    ∀ y : Fin 2, (sys.scaleLoad ρ hρ0 hρ1).relArrival y = (ρ / sys.load) * sys.relArrival y
-  | 0 => by rw [relArrival_high, relArrival_high]; simp; ring
-  | 1 => by rw [relArrival_low, relArrival_low]; simp; ring
+    ∀ y : Fin 2, (sys.scaleLoad ρ hρ0 hρ1).relArrival y = (ρ / sys.load) * sys.relArrival y := by
+  intro y
+  match y with
+  | 0 =>
+    rw [relArrival_high, relArrival_high, sys.scaleLoad_rateH, sys.scaleLoad_rateL,
+      sys.scaleLoad_switchH, sys.scaleLoad_switchL]; ring
+  | 1 =>
+    rw [relArrival_low, relArrival_low, sys.scaleLoad_rateH, sys.scaleLoad_rateL,
+      sys.scaleLoad_switchH, sys.scaleLoad_switchL]; ring
 
 theorem scaleLoad_expectedRelEventsAtEvent (sys : TwoLevelQueue) (ρ : ℝ) (hρ0 : 0 < ρ)
     (hρ1 : ρ < 1) :

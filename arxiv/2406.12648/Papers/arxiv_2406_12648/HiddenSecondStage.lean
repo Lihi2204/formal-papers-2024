@@ -27,7 +27,7 @@ an incentive schedule for the second stage without second-stage monitoring.
 
 - `Papers.arxiv_2406_12648.cumulUtilityReal_sub_bestResponse`,
   `Papers.arxiv_2406_12648.inducesTruthfulPlay_iff_bregmanDiv`: Bregman divergence
-  characterization `\eqref{eq:truthfulness}` of truthful play over positive types and incentives.
+  characterization (eq. (11)) of truthful play over positive types and incentives.
 - `Papers.arxiv_2406_12648.counterexample_prop1_zero_mem`,
   `Papers.arxiv_2406_12648.counterexample_prop1_monotoneOn_discont`: counterexamples showing
   non-constant truthful schedules exist when `0 ∈ A` (both continuous non-monotone and
@@ -38,7 +38,7 @@ an incentive schedule for the second stage without second-stage monitoring.
 - `Papers.arxiv_2406_12648.stepSchedule`, `Papers.arxiv_2406_12648.stepContract`,
   `Papers.arxiv_2406_12648.truthThresholdCond`,
   `Papers.arxiv_2406_12648.truthThresholdCond_iff_bregmanDiv`: step-function contracts and
-  Fenchel–Young threshold inequalities `\eqref{eq:truth-d-1}` and `\eqref{eq:truth-d-2}`.
+  Fenchel–Young threshold inequalities (eq. (12) and eq. (13)).
 - `Papers.arxiv_2406_12648.inducesTruthfulPlay_stepContract_iff`,
   `Papers.arxiv_2406_12648.inducesTruthfulPlay_stepContract_iff_of_eq_low`,
   `Papers.arxiv_2406_12648.inducesTruthfulPlay_stepContract_iff_of_gt`,
@@ -60,17 +60,17 @@ an incentive schedule for the second stage without second-stage monitoring.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2406.12648v1`, Section 3.1–3.2):
-  `\label{eq:truthfulness}`, and Remark 3.
+  Proposition 1, eq. (11), Proposition 2, eq. (12)–(13), and Remark 3.
 
 ## Formalization Notes
 
-- In Proposition `\label{prop:impossibility}`, when `0 ∈ A` (so the open set `A` contains negative
+- In Proposition 1, when `0 ∈ A` (so the open set `A` contains negative
   actions and `(convexConj A φ).toReal` decreases on `(0, φ'(0))` and increases on `(φ'(0), ∞)`),
   non-constant schedules can induce truthful play: both continuous decreasing schedules
   (`counterexample_prop1_zero_mem`) and discontinuous monotone step schedules
   (`counterexample_prop1_monotoneOn_discont`). Requiring `0 ∉ A` or both monotonicity and
   continuity of `u₂` on `A` restores the impossibility equivalence.
-- In Proposition `\label{prop:truth-d}`, two additional conditions are needed: (i) `A ⊆ [0, ∞)` so
+- In Proposition 2, two additional conditions are needed: (i) `A ⊆ [0, ∞)` so
   that `(convexConj A φ).toReal` is monotone on `U` (`counterexample_prop2_neg_actions` shows
   type `θ_L` can otherwise profit from a lower incentive `u_H < u_L`), and (ii) strict inequality
   `u₁ / θ_H < φ'(t)` (`counterexample_prop2_boundary` and `counterexample_prop2_boundary_lt` show
@@ -78,7 +78,7 @@ an incentive schedule for the second stage without second-stage monitoring.
   unconditionally for `u_L < u_H` due to right-continuity of `u₂` at `t`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -810,7 +810,7 @@ theorem inducesTruthfulPlay_iff_const_of_monotoneOn {A : Set ℝ} {φ : ℝ → 
 
 /-- Step-function second-stage incentive schedule paying `u_L` when `t ≤ a₁` and `u_H` when
 `a₁ < t`. -/
-def stepSchedule (t u_L u_H a₁ : ℝ) : ℝ :=
+@[expose] def stepSchedule (t u_L u_H a₁ : ℝ) : ℝ :=
   if t ≤ a₁ then u_L else u_H
 
 theorem stepSchedule_def (t u_L u_H a₁ : ℝ) :
@@ -842,7 +842,7 @@ private lemma stepSchedule_mem_U {U : Set ℝ} {t u_L u_H : ℝ}
 
 /-- Two-stage contract pairing first-stage payment `u₁` with the step-function second-stage
 schedule `stepSchedule t u_L u_H`. -/
-def stepContract (u₁ t u_L u_H : ℝ) : TwoStageContract :=
+@[expose] def stepContract (u₁ t u_L u_H : ℝ) : TwoStageContract :=
   ⟨u₁, stepSchedule t u_L u_H⟩
 
 theorem stepContract_def (u₁ t u_L u_H : ℝ) :

@@ -195,6 +195,7 @@ private lemma cShiftRatio_mem (a : SequenceSpace.ConvergentSeq ℝ) :
 
 /-- The diagonal multiplication operator `T : c →L[ℝ] c` defined coordinatewise by
 `(T a)_n = ((n + 1) / (n + 2)) * a_n` on `SequenceSpace.ConvergentSeq ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cShiftRatio :
     SequenceSpace.ConvergentSeq ℝ →L[ℝ] SequenceSpace.ConvergentSeq ℝ :=
   LinearMap.mkContinuous
@@ -250,6 +251,7 @@ private lemma absConvergentSeq_apply (a : SequenceSpace.ConvergentSeq ℝ) (n : 
   rfl
 
 /-- Coordinatewise partial order on `SequenceSpace.ConvergentSeq ℝ` (`c`). -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instPartialOrderConvergentSeq :
     PartialOrder (SequenceSpace.ConvergentSeq ℝ) :=
   Subtype.partialOrder _

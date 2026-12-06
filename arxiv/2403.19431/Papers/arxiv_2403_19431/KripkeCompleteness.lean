@@ -54,12 +54,11 @@ $2$-agent witness.
 
 ## Source correspondence
 
-- Section 2 (`\label{sec:kripke}`, `lines 185–207`) of
-  `S5-igpl_1_.tex`:
-  - Definition 2.5 (`\label{HilbertSystem}`, `lines 185–199`): `ModalSystemProof`,
+- Section 2 (`lines 185–207`) of `S5-igpl_1_.tex`:
+  - Definition 2.5 (`lines 185–199`): `ModalSystemProof`,
     `ModalSystemProof.sound`, `S5Proof`, `s5Proof_iff_modalSystemProof_s5`, `S5Derives`,
     `s5Derives_insert_iff`, `IsConsistent`, `IsMCS`, `exists_mcs_superset`.
-  - Theorem 2.6 (`\label{KripkeComp}`, `lines 204–207`): `S5Proof.sound`, `canonicalModel`,
+  - Theorem 2.6 (`lines 204–207`): `S5Proof.sound`, `canonicalModel`,
     `isS5Frame_canonicalModel`, `satisfies_canonicalModel_iff`, `S5Proof.complete`,
     `s5Proof_iff_validS5`, `exists_finite_s5_countermodel`, `s5Proof_iff_validS5_fin`,
     `s5Proof_iff_validS5_univ`.
@@ -69,7 +68,7 @@ $2$-agent witness.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_19431
 
@@ -234,7 +233,7 @@ private lemma s5Proof_know_foldr_imp (a : A) :
 
 /-- Finitary Hilbert consequence `Γ ⊢_{S5} φ` from a set of local assumptions `Γ` (without applying
 necessitation to hypotheses in `Γ`). -/
-def S5Derives (Γ : Set (EpistemicFormula A P)) (φ : EpistemicFormula A P) : Prop :=
+@[expose] def S5Derives (Γ : Set (EpistemicFormula A P)) (φ : EpistemicFormula A P) : Prop :=
   ∃ l : List (EpistemicFormula A P), (∀ ψ ∈ l, ψ ∈ Γ) ∧ S5Proof (l.foldr EpistemicFormula.imp φ)
 
 lemma s5Derives_def (Γ : Set (EpistemicFormula A P)) (φ : EpistemicFormula A P) :
@@ -330,7 +329,7 @@ theorem S5Derives.by_contra {Γ : Set (EpistemicFormula A P)} {φ : EpistemicFor
   (S5Derives.of_s5Proof (.dne φ)).mp (s5Derives_insert_iff.mp h)
 
 /-- `S5`-consistency of a set of epistemic formulas: `Γ` does not derive `⊥`. -/
-def IsConsistent (Γ : Set (EpistemicFormula A P)) : Prop := ¬ S5Derives Γ .bot
+@[expose] def IsConsistent (Γ : Set (EpistemicFormula A P)) : Prop := ¬ S5Derives Γ .bot
 
 lemma isConsistent_def (Γ : Set (EpistemicFormula A P)) :
     IsConsistent Γ = ¬ S5Derives Γ .bot := rfl
@@ -339,7 +338,7 @@ lemma isConsistent_def (Γ : Set (EpistemicFormula A P)) :
     IsConsistent Γ ↔ ¬ S5Derives Γ .bot := Iff.rfl
 
 /-- Maximal `S5`-consistency (`MCS`): `Γ` is consistent and has no proper consistent superset. -/
-def IsMCS (Γ : Set (EpistemicFormula A P)) : Prop :=
+@[expose] def IsMCS (Γ : Set (EpistemicFormula A P)) : Prop :=
   IsConsistent Γ ∧ ∀ ⦃Δ : Set (EpistemicFormula A P)⦄, IsConsistent Δ → Γ ⊆ Δ → Δ ⊆ Γ
 
 lemma isMCS_def (Γ : Set (EpistemicFormula A P)) :
@@ -433,7 +432,7 @@ abbrev CanonicalWorld (A : Type v) (P : Type u) : Type (max u v) :=
   {Γ : Set (EpistemicFormula A P) // IsMCS Γ}
 
 /-- Canonical multi-agent Kripke model on maximally consistent sets of formulas. -/
-def canonicalModel (A : Type v) (P : Type u) : MultiModel A P (CanonicalWorld A P) where
+@[expose] def canonicalModel (A : Type v) (P : Type u) : MultiModel A P (CanonicalWorld A P) where
   frame.rel a := {p | ∀ φ : EpistemicFormula A P, .know a φ ∈ p.1.1 → φ ∈ p.2.1}
   val p := {w | .var p ∈ w.1}
 
@@ -631,7 +630,7 @@ end S5Filtration
 
 /-- Concrete $2$-world (`Bool`), $2$-agent (`Bool`) frame where agent `false` has the discrete
 equivalence relation `SetRel.id` and agent `true` has the indiscrete relation `Set.univ`. -/
-def twoAgentFrame : MultiFrame Bool Bool where
+@[expose] def twoAgentFrame : MultiFrame Bool Bool where
   rel b := if b then Set.univ else SetRel.id
 
 lemma twoAgentFrame_def :
@@ -648,7 +647,7 @@ theorem isS5Frame_twoAgentFrame : twoAgentFrame.IsS5Frame := by
 
 /-- Concrete $2$-world, $2$-agent `S5`-model in which the single atom `()` holds exclusively at
 world `true`. -/
-def twoAgentModel : MultiModel Bool Unit Bool where
+@[expose] def twoAgentModel : MultiModel Bool Unit Bool where
   frame := twoAgentFrame
   val _ := {true}
 

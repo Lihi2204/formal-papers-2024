@@ -10,8 +10,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2410_13089.LoSOptimization
+public import Papers.arxiv_2410_13089.CascadedChannel
+public import Papers.arxiv_2410_13089.Defs
 
+import Papers.arxiv_2410_13089.LoSOptimization
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Tactic.FinCases
@@ -154,6 +156,40 @@ noncomputable def errataOptimalZI (_ℓ : Fin 2) : Matrix (Fin 2) (Fin 2) ℂ :=
       ((optimalPhysicsPhase (unitRowVec errataOutPhase) (unitColVec errataInPhase) n : ℂ) *
         Complex.I))
     50
+
+theorem errataLoSNetwork_def :
+    errataLoSNetwork =
+      { zTT := 50
+        zTI := 0
+        zTR := 0
+        zIT := Matrix.of fun p _ ↦
+          if p.1 = 0 then 100 * unitColVec errataInPhase p.2 () else 0
+        ZII := Matrix.of fun p q ↦
+          if p.1 = q.1 then (if p.2 = q.2 then 50 else 0)
+          else if p.1 = 1 ∧ q.1 = 0 then
+            100 * (unitColVec errataInPhase * unitRowVec errataOutPhase) p.2 q.2
+          else 0
+        zIR := 0
+        zRT := 0
+        zRI := Matrix.of fun _ q ↦
+          if q.1 = 1 then 100 * unitRowVec errataOutPhase () q.2 else 0
+        zRR := 50 } := by rfl
+
+theorem errataPrintedZI_def (ℓ : Fin 2) :
+    errataPrintedZI ℓ =
+      diagonalImpedanceOfUnitScattering
+        (fun n ↦ Complex.exp
+          ((paperPrintedPhysicsPhase (unitRowVec errataOutPhase) (unitColVec errataInPhase) n :
+            ℂ) * Complex.I))
+        50 := by rfl
+
+theorem errataOptimalZI_def (ℓ : Fin 2) :
+    errataOptimalZI ℓ =
+      diagonalImpedanceOfUnitScattering
+        (fun n ↦ Complex.exp
+          ((optimalPhysicsPhase (unitRowVec errataOutPhase) (unitColVec errataInPhase) n : ℂ) *
+            Complex.I))
+        50 := by rfl
 
 private lemma unitRowVec_errataOutPhase_zero :
     unitRowVec errataOutPhase () 0 = Complex.I := by

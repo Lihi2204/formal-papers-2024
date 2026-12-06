@@ -60,13 +60,12 @@ Aerial CRNs Under Probabilistic LoS Channel* (`arXiv:2406.01313v1`).
 
 ## Source correspondence
 
-- `arXiv:2406.01313v1`, `double.tex`: Sections IV-C and IV-D (`\label{shuipingslack}`–`\label{F7}`,
-  compiled eqs. `(14a)`–`(25b)`).
+- `arXiv:2406.01313v1`, `double.tex`: Sections IV-C and IV-D (compiled eqs. `(14a)`–`(25b)`).
 
 ## Formalization Notes
 
-- Incorporates repairs for the sign error in `F_2` (`\label{f02}`, `(17b)`), the stray `+` in
-  `F_{3,h}` (`\label{f03}`, `(17c)`), and the reversed inequality in `(24b)`; see
+- Incorporates repairs for the sign error in `F_2` (`(17b)`), the stray `+` in
+  `F_{3,h}` (`(17c)`), and the reversed inequality in `(24b)`; see
   `ErrataCounterexamples.lean` and `README.md#formalization-notes`.
 -/
 
@@ -186,8 +185,8 @@ theorem horPropPower_avg_le_of_lambda_slacks {R : ℕ} (sys : SystemParams R)
   exact Finset.sum_le_sum fun n _ ↦
     horPropPower_le_of_inv_sq_le sys hp1 (hlam_pos n) (h13b n)
 
-/-- First-order affine SCA lower bound on the RHS of `(14b)`, matching `(15)` (`\label{lambdasca}`,
-`double.tex:573–576`). -/
+/-- First-order affine SCA lower bound on the RHS of `(14b)`, matching `(15)`
+(`double.tex:573–576`). -/
 noncomputable def lambdaScaRHS (v0 lam0 lam : ℝ)
     (vXY0 vXY : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   lam0 ^ 2 + 2 * lam0 * (lam - lam0) +
@@ -303,7 +302,7 @@ theorem convex_lambdaScaSet (v0 lam0 : ℝ) (vXY0 : EuclideanSpace ℝ (Fin 2)) 
 /-! ### 2. Exponential Tangent Bounds `(17a)` and Repaired `(17b)` -/
 
 /-- First-order Taylor minorant `F_1^{(κ)}[n]` of `θ ↦ exp (-b θ)` from `(17a)`
-(`\label{f01}`, `double.tex:616`). -/
+(`double.tex:616`). -/
 noncomputable def scaF1 (b theta0 theta : ℝ) : ℝ :=
   Optimization.expAffineTaylor (-b) 0 theta0 theta
 
@@ -587,7 +586,7 @@ theorem hasDerivAt_sq_add_sq_rpow {alpha r z0 : ℝ} (hne : r ≠ 0 ∨ z0 ≠ 0
   ring
 
 /-- First-order Taylor minorant `F_{6,h}^{(κ)}[n]` in vertical coordinate `z` from `(24a)`
-(`\label{F06}`, `double.tex:726`). -/
+(`double.tex:726`). -/
 noncomputable def scaF6 (alpha r z0 z : ℝ) : ℝ :=
   let d0 := Real.sqrt (r ^ 2 + z0 ^ 2)
   d0 ^ alpha + alpha * d0 ^ (alpha - 2) * z0 * (z - z0)
@@ -661,8 +660,7 @@ theorem scaArctanHorTaylor_le_arctan {z : ℝ} (hz : 0 < z)
   exact Optimization.invArctanTaylor_le_arctan hz
     (norm_pos_iff.mpr (sub_ne_zero.mpr hq0)) (norm_pos_iff.mpr (sub_ne_zero.mpr hq))
 
-/-- Elevation-angle lower bound from `scaArctanHorTaylor` (`(18c)` `\label{17cF5}` / `(20)`
-`\label{F4}`). -/
+/-- Elevation-angle lower bound from `scaArctanHorTaylor` (`(18c)` / `(20)`). -/
 theorem le_elevationAngle_of_le_scaArctanHorTaylor {z theta : ℝ} (hz : 0 < z)
     {w q0 q : EuclideanSpace ℝ (Fin 2)} (hq0 : q0 ≠ w) (hq : q ≠ w)
     (hle : theta ≤ (180 / Real.pi) * scaArctanHorTaylor z w q0 q) :
@@ -710,7 +708,7 @@ theorem convex_hypograph_scaArctanHorTaylor {z : ℝ} (hz : 0 ≤ z)
   exact Optimization.convex_hypograph_minorant hconc
 
 /-- First-order Taylor tangent line `F_7^{(κ)}[n]` of `z ↦ arctan (z / r)` from `(24b)` / `(25b)`
-(`\label{F08}`, `double.tex:727`). -/
+(`double.tex:727`). -/
 noncomputable def scaF7 (r z0 z : ℝ) : ℝ :=
   Real.arctan (z0 / r) + r * (z - z0) / (r ^ 2 + z0 ^ 2)
 
@@ -768,9 +766,8 @@ theorem arctan_div_le_scaF7 {r z0 z : ℝ} (hr : 0 < r) (hz0 : 0 ≤ z0) (hz : 0
   have hid : r / (r ^ 2 + z0 ^ 2) * (z - z0) = r * (z - z0) / (r ^ 2 + z0 ^ 2) := by ring
   linarith
 
-/-- Conservativeness of `(25b)` (`\label{F7}`, `double.tex:735`):
-`(180 / π) * scaF7 ‖q - w‖ z0 z ≤ theta` implies `(16c)` (`\label{eq15cthetabd1}`,
-`elevationAngle z q w ≤ theta`). -/
+/-- Conservativeness of `(25b)` (`double.tex:735`):
+`(180 / π) * scaF7 ‖q - w‖ z0 z ≤ theta` implies `(16c)` (`elevationAngle z q w ≤ theta`). -/
 theorem elevationAngle_le_of_scaF7_le {z z0 theta : ℝ} {q w : EuclideanSpace ℝ (Fin 2)}
     (hq : q ≠ w) (hz0 : 0 ≤ z0) (hz : 0 ≤ z)
     (hle : (180 / Real.pi) * scaF7 ‖q - w‖ z0 z ≤ theta) :
@@ -1004,5 +1001,8 @@ theorem scaInequalities_witness :
       (table1HoverState_feasible.thetaBU_eq 0 n0).le
       (table1HoverState_feasible.thetaBU_eq 0 n0)
       (dist3D_rpow_eq _ _ _ _).symm.le
+
+attribute [nolint defsWithUnderscore] canonicalLambdaB lambdaScaRHS scaF1 scaF2Corr scaF3Corr scaF6
+  scaArctanHorTaylor scaF7
 
 end Papers.arxiv_2406_01313

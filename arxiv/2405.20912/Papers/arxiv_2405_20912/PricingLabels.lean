@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Andreas Hagn, Rainer Kolisch, Giacomo Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch
 Approach for Optimizing Team Formation and Routing for Airport Baggage Handling Tasks with
-Stochastic Travel Times", arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper
+Stochastic Travel Times", arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 Formalization of task and sink pricing labels, label feasibility predicates, `HasSafePerf`, core
 resource extension functions (`initLabel*`, unreset `extendLabel*`, `closeLabel*`), and conversions
 between feasible routes and sink labels from Sections 5.2–5.3 of Hagn, Kolisch, Dall'Olio, and
-Weltge (`arXiv:2405.20912v1`), proved under standard Lean axioms. Task-resource reset extensions,
+Weltge (`arXiv:2405.20912v6`), proved under standard Lean axioms. Task-resource reset extensions,
 soundness, and the Section 5.2 counterexample live in `PricingReset`.
 
 ## Main declarations
@@ -52,7 +52,7 @@ soundness, and the Section 5.2 counterexample live in `PricingReset`.
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:pricing_step_amp}`, `arXiv:2405.20912v1`).
+- `sections/solution_approach.tex` (Section 5.2, `arXiv:2405.20912v6`).
 
 ## Formalization notes
 

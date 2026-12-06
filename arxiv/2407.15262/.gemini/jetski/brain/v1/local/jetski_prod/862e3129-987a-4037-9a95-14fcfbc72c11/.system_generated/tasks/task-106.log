@@ -1,0 +1,8 @@
+✔ [7274/7276] Built Papers.arxiv_2407_15262.MainResult (3.1s)
+Build completed successfully (7276 jobs).
+duplicate-declarations: checked 3 local modules and 5347 dependency modules; no duplicate declarations.
+axioms: audited 243 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+[«arxiv-2407-15262»/Papers_arxiv_2407_15262:default] Axiom audit: 2113 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Linting passed for «arxiv-2407-15262»/Papers_arxiv_2407_15262:default.
+module-system: all 3 module(s) under [Papers.arxiv_2407_15262] opt into the module system.

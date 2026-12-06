@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Andreas Hagn, Rainer Kolisch, Giacomo Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch
 Approach for Optimizing Team Formation and Routing for Airport Baggage Handling Tasks with
-Stochastic Travel Times", arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper
+Stochastic Travel Times", arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -23,7 +23,7 @@ proving under standard Lean axioms that the strict no-zero-gap tour-transfer hyp
 (`ρ.returnTime = r.leaveTime → sol.tourFlow k ρ r = 0`) in
 `exists_binaryDMP_of_ampFeasCheck_zero`, `exists_binaryDMP_of_isFeasibleAMP_feasCheck_zero`, and
 `bpcs_switch_soundness` is strictly necessary under closed-interval workforce usage
-(`main.tex:656`) and non-strict predecessor routes (`main.tex:1749-1750`).
+(`sections/models.tex`) and non-strict predecessor routes (`sections/appendix.tex`).
 
 ## Main declarations
 
@@ -31,8 +31,7 @@ proving under standard Lean axioms that the strict no-zero-gap tour-transfer hyp
 
 ## Source correspondence
 
-- `main.tex` (`main.tex:656`, `main.tex:1749-1750`,
-  `arXiv:2405.20912v1`).
+- `sections/models.tex`, `sections/appendix.tex` (Appendix C, `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
@@ -158,6 +157,7 @@ private noncomputable def ceRoute (i : Fin ceProblem.numTasks) : TeamRoute cePro
   profile := if i.1 = 0 ∨ i.1 = 3 then ⟨1, by decide⟩ else ⟨0, by decide⟩
   leaveTime := 3 * i.1
   feasible := by
+    rw [isFeasibleTeamRoute_def]
     refine ⟨List.nodup_singleton i, ?_, ?_, ?_⟩
     · rw [ceProblem.mem_routeProfiles_iff]; intro j hj
       rw [Route.mem_taskSet_iff, List.mem_singleton] at hj; subst hj
@@ -280,8 +280,10 @@ private lemma ceModel_route_eq_singleton_of_mem {tr : TeamRoute ceProblem ceMode
       let st₁ : StochasticTravelModel.PathTimingState ceProblem :=
         ⟨some a, FinDist.dirac t₁, t₁⟩
       have hst₁ : ceModel.stepTimingState tr.profile
-          (StochasticTravelModel.initTimingState ceProblem tr.leaveTime) a = st₁ :=
-        congrArg Prod.snd (ceModel_eval_singleton tr.profile tr.leaveTime a)
+          (StochasticTravelModel.initTimingState ceProblem tr.leaveTime) a = st₁ := by
+        have h := congrArg Prod.snd (ceModel_eval_singleton tr.profile tr.leaveTime a)
+        simpa only [StochasticTravelModel.evalTaskSteps_cons,
+          StochasticTravelModel.evalTaskSteps_nil] using h
       let st₂ := ceModel.stepTimingState tr.profile st₁ j
       let t₂ := max (t₁ + (ceModel.detTravelTime (some a) (some j) + 12)) (3 * j.1 + 1) + 1
       have hdelay : ceModel.delayDist (ceProblem.binOf (FinDist.dirac t₁).median)
@@ -376,9 +378,10 @@ private lemma ceModel_not_isFeasibleDMP :
 
 /-- Counterexample showing that the `hstrict` no-zero-gap tour-transfer hypothesis in
 `exists_binaryDMP_of_ampFeasCheck_zero`, `exists_binaryDMP_of_isFeasibleAMP_feasCheck_zero`, and
-`bpcs_switch_soundness` is strictly necessary under closed-interval workforce usage (`main.tex:656`)
-and non-strict predecessor routes (`main.tex:1749-1750`): a 4-task instance admits a binary
-feasible AMP solution and a zero-slack `AMPFeasCheckSol`, while no feasible DMP solution exists. -/
+`bpcs_switch_soundness` is strictly necessary under closed-interval workforce usage
+(`sections/models.tex`) and non-strict predecessor routes (`sections/appendix.tex`):
+a 4-task instance admits a binary feasible AMP solution and a zero-slack `AMPFeasCheckSol`,
+while no feasible DMP solution exists. -/
 theorem ampFeasCheck_literal_lift_counterexample :
     ∃ (P : TaskRoutingProblem) (M : StochasticTravelModel P)
       (lamAMP : TeamRoute P M →₀ ℕ) (sol : AMPFeasCheckSol P M),

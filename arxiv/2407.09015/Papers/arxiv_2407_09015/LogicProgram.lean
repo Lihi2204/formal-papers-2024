@@ -69,20 +69,20 @@ variable {α : Type*}
 def IsFact (r : Rule α) : Prop :=
   r.posBody = ∅ ∧ r.negBody = ∅
 
-theorem isFact_iff (r : Rule α) : r.IsFact ↔ r.posBody = ∅ ∧ r.negBody = ∅ := Iff.rfl
+theorem isFact_iff (r : Rule α) : r.IsFact ↔ r.posBody = ∅ ∧ r.negBody = ∅ := by rfl
 
 theorem mem_atoms [DecidableEq α] {r : Rule α} {a : α} :
     a ∈ r.atoms ↔ a = r.head ∨ a ∈ r.posBody ∨ a ∈ r.negBody := by
   simp [Rule.atoms]
 
 theorem head_mem_atoms [DecidableEq α] (r : Rule α) : r.head ∈ r.atoms :=
-  Finset.mem_insert_self _ _
+  Finset.mem_insert_self r.head (r.posBody ∪ r.negBody)
 
 theorem posBody_subset_atoms [DecidableEq α] (r : Rule α) : r.posBody ⊆ r.atoms :=
-  Finset.subset_insert _ _ |>.trans' Finset.subset_union_left
+  (Finset.subset_insert r.head _).trans' Finset.subset_union_left
 
 theorem negBody_subset_atoms [DecidableEq α] (r : Rule α) : r.negBody ⊆ r.atoms :=
-  Finset.subset_insert _ _ |>.trans' Finset.subset_union_right
+  (Finset.subset_insert r.head _).trans' Finset.subset_union_right
 
 end Rule
 

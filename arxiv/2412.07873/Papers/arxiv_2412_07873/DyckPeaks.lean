@@ -10,7 +10,11 @@ module
    and proofs translated and formalized in Lean 4; no endorsement by the original authors is
    implied. See README.md. -/
 
+public import PaperLib.Combinatorics.Enumerative.Narayana
 public import Papers.arxiv_2412_07873.DyckBijection
+
+import Mathlib.Tactic.FieldSimp
+import PaperLib.Combinatorics.Enumerative.DyckPeaks
 
 /-!
 # Dyck Path Peaks, Anti-Diagonal Reflection, and Peak-Splitting Decomposition
@@ -34,13 +38,22 @@ Marshall Moats, *Lucky cars and lucky spots in parking functions*
   `Papers.arxiv_2412_07873.antiDiagReflect_vertex`,
   `Papers.arxiv_2412_07873.hasPeakAt_antiDiagReflect`.
 - `Papers.arxiv_2412_07873.peakSplitEquiv`.
+- `Papers.arxiv_2412_07873.peakFinset`,
+  `Papers.arxiv_2412_07873.peakCount`,
+  `Papers.arxiv_2412_07873.card_northEastDyckPath_peaks_eq_narayana`,
+  `Papers.arxiv_2412_07873.mul_card_northEastDyckPath_peaks`,
+  `Papers.arxiv_2412_07873.card_northEastDyckPath_peaks_rat`,
+  `Papers.arxiv_2412_07873.card_northEastDyckPath_peaks_zero`.
 
 ## Source correspondence
 
 Anchored to `lucky.tex` (`arXiv:2412.07873v1`, Section 4, lines 456–538):
-- `\label{eq:dyck}`, and anti-diagonal
-  reflection symmetry: `HasPeakAt`, `hasPeakAt_iff_weaklyDec`, `hasPeakAt_imp_le`,
-  `antiDiagReflect`, `hasPeakAt_antiDiagReflect`, `peakSplitEquiv`.
+- Dyck path peak correspondence and anti-diagonal reflection symmetry: `HasPeakAt`,
+  `hasPeakAt_iff_weaklyDec`, `hasPeakAt_imp_le`, `antiDiagReflect`, `hasPeakAt_antiDiagReflect`,
+  `peakSplitEquiv`.
+- **Remark 4.1** (lines 482–484): Narayana number count for size-`n` Dyck paths with `k` peaks:
+  `card_northEastDyckPath_peaks_eq_narayana`, `mul_card_northEastDyckPath_peaks`,
+  `card_northEastDyckPath_peaks_rat`.
 
 ## Formalization Notes
 
@@ -86,7 +99,8 @@ end PeakListHelpers
 
 /-- Predicate asserting that `P : NorthEastDyckPath n` has a peak at `(j, y + 1)`, i.e.,
 contains the consecutive North--East steps `(j, y) → (j, y + 1) → (j + 1, y + 1)`. -/
-@[expose] def HasPeakAt {n : ℕ} (P : NorthEastDyckPath n) (j y : Fin n) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def HasPeakAt {n : ℕ} (P : NorthEastDyckPath n) (j y : Fin n) : Prop :=
   P.1.vertex (y.1 + j.1) = ((j.1 : ℤ), (y.1 : ℤ)) ∧
     P.1.vertex (y.1 + j.1 + 1) = ((j.1 : ℤ), (y.1 : ℤ) + 1) ∧
     P.1.vertex (y.1 + j.1 + 2) = ((j.1 : ℤ) + 1, (y.1 : ℤ) + 1)
@@ -106,6 +120,7 @@ theorem hasPeakAt_iff {n : ℕ} {P : NorthEastDyckPath n} {j y : Fin n} :
         P.1.vertex (y.1 + j.1 + 2) = ((j.1 : ℤ) + 1, (y.1 : ℤ) + 1) := Iff.rfl
 
 /-- Decidability instance for `Papers.arxiv_2412_07873.HasPeakAt`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableHasPeakAt {n : ℕ} (P : NorthEastDyckPath n) (j y : Fin n) :
     Decidable (HasPeakAt P j y) :=
   decidable_of_iff
@@ -194,6 +209,7 @@ private def antiDiagReflectFun (n : ℕ) (P : NorthEastDyckPath n) : NorthEastDy
 
 /-- Anti-diagonal reflection involution `(x, y) ↦ (n - y, n - x)` on size-`n` Dyck paths,
 implemented on step sequences as `steps ↦ steps.reverse.map Bool.not`. -/
+@[nolint defsWithUnderscore]
 def antiDiagReflect (n : ℕ) : NorthEastDyckPath n ≃ NorthEastDyckPath n where
   toFun := antiDiagReflectFun n
   invFun := antiDiagReflectFun n
@@ -402,6 +418,7 @@ end PeakSplit
 /-- Peak-splitting equivalence: for `j ≤ y`, Dyck paths of size `n` having a peak
 `(j, y) → (j, y + 1) → (j + 1, y + 1)` correspond bijectively to pairs of above-diagonal paths
 of dimensions `(j, y)` and `(n - 1 - y, n - 1 - j)`. -/
+@[nolint defsWithUnderscore]
 def peakSplitEquiv {n : ℕ} (j y : Fin n) (hjy : j.1 ≤ y.1) :
     {P : NorthEastDyckPath n // HasPeakAt P j y} ≃
       AboveDiagPath j.1 y.1 × AboveDiagPath (n - 1 - y.1) (n - 1 - j.1) where
@@ -470,5 +487,171 @@ theorem peakSplitEquiv_symm_apply_steps {n : ℕ} (j y : Fin n) (hjy : j.1 ≤ y
     ((peakSplitEquiv j y hjy).symm Q).1.1.steps =
       Q.1.1.steps ++ [true, false] ++ Q.2.1.steps.reverse.map Bool.not := by rfl
 
+/-! ### 7. Narayana Enumeration of Dyck Path Peaks -/
+
+section NarayanaPeaks
+
+/-- Finset of all peak coordinates `(j, y) : Fin n × Fin n` of `P : NorthEastDyckPath n`. -/
+@[expose, nolint defsWithUnderscore] def peakFinset {n : ℕ} (P : NorthEastDyckPath n) :
+    Finset (Fin n × Fin n) :=
+  Finset.univ.filter fun p ↦ HasPeakAt P p.1 p.2
+
+/-- Definitional unfolding of `Papers.arxiv_2412_07873.peakFinset`. -/
+theorem peakFinset_def {n : ℕ} (P : NorthEastDyckPath n) :
+    peakFinset P = Finset.univ.filter fun p ↦ HasPeakAt P p.1 p.2 := rfl
+
+@[simp, grind =]
+theorem mem_peakFinset {n : ℕ} {P : NorthEastDyckPath n} {p : Fin n × Fin n} :
+    p ∈ peakFinset P ↔ HasPeakAt P p.1 p.2 := by
+  simp [peakFinset_def]
+
+/-- The number of peaks of a size-`n` Dyck path `P`. -/
+@[expose, nolint defsWithUnderscore] def peakCount {n : ℕ} (P : NorthEastDyckPath n) : ℕ :=
+  (peakFinset P).card
+
+/-- Definitional unfolding of `Papers.arxiv_2412_07873.peakCount`. -/
+theorem peakCount_def {n : ℕ} (P : NorthEastDyckPath n) :
+    peakCount P = (peakFinset P).card := rfl
+
+private def peakStepIndices (s : List Bool) : Finset ℕ :=
+  (Finset.range s.length).filter fun idx ↦ s[idx]? = some true ∧ s[idx + 1]? = some false
+
+private theorem peakCount_eq_card_peakStepIndices {n : ℕ} (P : NorthEastDyckPath n) :
+    peakCount P = (peakStepIndices P.1.steps).card := by
+  rw [peakCount_def, peakFinset_def]
+  refine Finset.card_bij (fun p _ ↦ p.2.1 + p.1.1) (fun p hp ↦ ?_)
+    (fun p₁ hp₁ p₂ hp₂ heq ↦ ?_) (fun idx hidx ↦ ?_)
+  · have hpk : HasPeakAt P p.1 p.2 := (Finset.mem_filter.mp hp).2
+    have hpk' := hasPeakAt_iff.mp hpk
+    obtain ⟨hm1, hs1⟩ := getElem_of_vertex_succ_true P.1 (m := p.2.1 + p.1.1)
+      (by rw [hpk'.1, hpk'.2.1]) (by rw [hpk'.1, hpk'.2.1])
+    obtain ⟨_, hs2⟩ := getElem_of_vertex_succ_false P.1 (m := p.2.1 + p.1.1 + 1)
+      (by rw [hpk'.2.1, hpk'.2.2]) (by rw [hpk'.2.1, hpk'.2.2])
+    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hm1, hs1, hs2⟩
+  · have h1 := (hasPeakAt_iff.mp (Finset.mem_filter.mp hp₁).2).1
+    have h2 := (hasPeakAt_iff.mp (Finset.mem_filter.mp hp₂).2).1
+    rw [heq, h2] at h1
+    have hj : p₁.1 = p₂.1 := Fin.ext (by
+      have := congrArg Prod.fst h1; dsimp only at this; omega)
+    have hy : p₁.2 = p₂.2 := Fin.ext (by
+      have := congrArg Prod.snd h1; dsimp only at this; omega)
+    exact Prod.ext hj hy
+  · simp only [peakStepIndices, Finset.mem_filter, Finset.mem_range] at hidx
+    rcases hidx with ⟨hidx_lt, hs1, hs2⟩
+    have hidx1_lt : idx + 1 < P.1.steps.length := by
+      by_contra hge
+      rw [List.getElem?_eq_none (by omega)] at hs2
+      cases hs2
+    set j₀ := (P.1.steps.take idx).count false
+    set y₀ := (P.1.steps.take idx).count true
+    have hjy_sum : y₀ + j₀ = idx := by
+      have hlen : (P.1.steps.take idx).length = idx := List.length_take_of_le (by omega)
+      have hsum : (P.1.steps.take idx).count false + (P.1.steps.take idx).count true =
+          (P.1.steps.take idx).length := by
+        induction (P.1.steps.take idx) with
+        | nil => simp
+        | cons b l ih => cases b <;> simp <;> omega
+      omega
+    have htake1 : P.1.steps.take (idx + 1) = P.1.steps.take idx ++ [true] := by
+      rw [List.take_succ_eq_append_getElem hidx_lt]
+      rw [List.getElem?_eq_getElem hidx_lt] at hs1
+      rw [Option.some.inj hs1]
+    have htake2 : P.1.steps.take (idx + 2) = P.1.steps.take idx ++ [true, false] := by
+      rw [List.take_succ_eq_append_getElem hidx1_lt, htake1, List.append_assoc]
+      rw [List.getElem?_eq_getElem hidx1_lt] at hs2
+      rw [Option.some.inj hs2]; rfl
+    have hy₀_lt : y₀ < n := by
+      have hsub := (List.take_prefix (idx + 1) P.1.steps).sublist.count_le true
+      have hct := P.1.count_true
+      rw [htake1, List.count_append] at hsub
+      dsimp only at hct; simp at hsub; omega
+    have hj₀_lt : j₀ < n := by
+      have hsub := (List.take_prefix (idx + 2) P.1.steps).sublist.count_le false
+      have hcf := P.1.count_false
+      rw [htake2, List.count_append] at hsub
+      have htf : ([true, false] : List Bool).count false = 1 := by decide
+      dsimp only at hcf; rw [htf] at hsub; omega
+    refine ⟨(⟨j₀, hj₀_lt⟩, ⟨y₀, hy₀_lt⟩), Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, hjy_sum⟩
+    rw [hasPeakAt_iff, hjy_sum, vertex_origin, vertex_origin, vertex_origin, htake1, htake2,
+      List.count_append, List.count_append, List.count_append, List.count_append]
+    have htf : ([true, false] : List Bool).count false = 1 := by decide
+    have htt : ([true, false] : List Bool).count true = 1 := by decide
+    simp only [List.count_singleton, Bool.true_beq, Bool.false_eq_true,
+      ↓reduceIte, htf, htt, Nat.add_zero]
+    refine ⟨rfl, rfl, ?_⟩
+    rw [Nat.cast_add, Nat.cast_add, Nat.cast_one]
+
+private theorem peakStepIndices_eq_dyckWord_peakFinset {n : ℕ} (P : NorthEastDyckPath n) :
+    peakStepIndices P.1.steps = (northEastDyckPathEquivDyckWord n P).1.peakFinset := by
+  ext idx
+  simp only [peakStepIndices, Finset.mem_filter, Finset.mem_range,
+    DyckWord.mem_peakFinset, DyckWord.isPeak_def, northEastDyckPathEquivDyckWord_apply_toList,
+    List.getElem?_map]
+  have hlen : P.1.steps.length = 2 * n := by have := P.1.length_eq; omega
+  have hconv : ∀ m : ℕ,
+      ((P.1.steps[m]?.map fun b ↦ if b then DyckStep.U else DyckStep.D) =
+          some DyckStep.U ↔ P.1.steps[m]? = some true) ∧
+      ((P.1.steps[m]?.map fun b ↦ if b then DyckStep.U else DyckStep.D) =
+          some DyckStep.D ↔ P.1.steps[m]? = some false) := by
+    intro m; cases P.1.steps[m]? with
+    | none => simp
+    | some b => cases b <;> simp
+  constructor
+  · rintro ⟨_, h1, h2⟩
+    exact ⟨(hconv idx).1.mpr h1, (hconv (idx + 1)).2.mpr h2⟩
+  · rintro ⟨h1, h2⟩
+    have h1' := (hconv idx).1.mp h1
+    have hlt : idx < P.1.steps.length := by
+      by_contra hge
+      rw [List.getElem?_eq_none (not_lt.mp hge)] at h1'
+      cases h1'
+    exact ⟨hlt, h1', (hconv (idx + 1)).2.mp h2⟩
+
+private theorem peakCount_eq_dyckWord_peakFinset_card {n : ℕ} (P : NorthEastDyckPath n) :
+    peakCount P = (northEastDyckPathEquivDyckWord n P).1.peakFinset.card := by
+  rw [peakCount_eq_card_peakStepIndices, peakStepIndices_eq_dyckWord_peakFinset]
+
+/-- **Remark 4.1 (Narayana numbers, Dyck path form)**: the number of size-`n` Dyck paths with
+exactly `k` peaks equals `PaperLib.Nat.narayanaNumber n k`. -/
+theorem card_northEastDyckPath_peaks_eq_narayana (n k : ℕ) :
+    (Finset.univ.filter fun P : NorthEastDyckPath n ↦ peakCount P = k).card =
+      PaperLib.Nat.narayanaNumber n k := by
+  have heq := Finset.card_equiv (northEastDyckPathEquivDyckWord n)
+    (s := Finset.univ.filter fun P : NorthEastDyckPath n ↦ peakCount P = k)
+    (t := Finset.univ.filter fun p : {p : DyckWord // p.semilength = n} ↦
+      p.1.peakFinset.card = k)
+    (fun P ↦ by simp [peakCount_eq_dyckWord_peakFinset_card])
+  rw [heq, DyckWord.card_filter_peakFinset_eq_narayana]
+
+/-- **Remark 4.1 (cleared-denominator form)**: for `1 ≤ n` and `1 ≤ k`,
+`k * #{P : NorthEastDyckPath n | peakCount P = k} = (n - 1).choose (k - 1) * n.choose (k - 1)`. -/
+theorem mul_card_northEastDyckPath_peaks {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    k * (Finset.univ.filter fun P : NorthEastDyckPath n ↦ peakCount P = k).card =
+      (n - 1).choose (k - 1) * n.choose (k - 1) := by
+  rw [card_northEastDyckPath_peaks_eq_narayana]
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
+  simpa using PaperLib.Nat.mul_narayanaNumber_succ m r
+
+/-- **Remark 4.1 (rational form)**: for `1 ≤ n` and `1 ≤ k`, the number of size-`n` Dyck paths
+with exactly `k` peaks equals `(1 / k) * (n - 1).choose (k - 1) * n.choose (k - 1)`. -/
+theorem card_northEastDyckPath_peaks_rat {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
+    ((Finset.univ.filter fun P : NorthEastDyckPath n ↦ peakCount P = k).card : ℚ) =
+      (1 / (k : ℚ)) * ((n - 1).choose (k - 1) : ℚ) * (n.choose (k - 1) : ℚ) := by
+  have hmul : (k : ℚ) * ((Finset.univ.filter fun P : NorthEastDyckPath n ↦
+      peakCount P = k).card : ℚ) =
+      ((n - 1).choose (k - 1) : ℚ) * (n.choose (k - 1) : ℚ) := by
+    exact_mod_cast mul_card_northEastDyckPath_peaks hn hk
+  have hk0 : (k : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  field_simp [hk0]
+  linarith
+
+/-- For `1 ≤ n`, no size-`n` Dyck path has `0` peaks. -/
+theorem card_northEastDyckPath_peaks_zero {n : ℕ} (hn : 1 ≤ n) :
+    (Finset.univ.filter fun P : NorthEastDyckPath n ↦ peakCount P = 0).card = 0 := by
+  rw [card_northEastDyckPath_peaks_eq_narayana,
+    PaperLib.Nat.narayanaNumber_eq_zero_of_zero (by omega)]
+
+end NarayanaPeaks
 
 end Papers.arxiv_2412_07873

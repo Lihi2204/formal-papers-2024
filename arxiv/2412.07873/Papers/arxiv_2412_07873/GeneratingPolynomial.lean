@@ -43,7 +43,7 @@ from Steve Butler, Kimberly Hadaway, Victoria Lenius, Preston Martens, and Marsh
 ## Source correspondence
 
 Anchored to `lucky.tex` (`arXiv:2412.07873v1`, Section 2, lines 93–115):
-- Generating polynomial and coefficient formulas (`\label{eq:ck}`, lines 93–115):
+- Generating polynomial and coefficient formulas (`Eq. (1)`, lines 93–115):
   `luckyCarGenPoly`, `luckyCarGenPoly_eq_sum_Icc`, `luckyCarDistCount_eq_iteratedDeriv_zero`,
   `luckyCarDistCount_eq_sum_powersetCard`, `luckyCarDistCount_one`, `luckyCarDistCount_self`,
   `luckyCarDistCount_two`, `luckyCarDistCount_pred`.
@@ -53,7 +53,7 @@ Anchored to `lucky.tex` (`arXiv:2412.07873v1`, Section 2, lines 93–115):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_07873
 
@@ -65,6 +65,7 @@ section GeneratingPolynomial
 
 /-- The lucky-car generating polynomial for parking functions of length `n`:
 `((n + 1 : ℚ)⁻¹) * ∏ i : Fin n, (C ((n : ℚ) + 1 - i.1) * X + C (i.1 : ℚ))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def luckyCarGenPoly (n : ℕ) : ℚ[X] :=
   Polynomial.C ((n + 1 : ℚ)⁻¹) *
     ∏ i : Fin n, (Polynomial.C ((n : ℚ) + 1 - (i.1 : ℚ)) * Polynomial.X + Polynomial.C (i.1 : ℚ))
@@ -74,7 +75,8 @@ theorem luckyCarGenPoly_def (n : ℕ) :
     luckyCarGenPoly n =
       Polynomial.C ((n + 1 : ℚ)⁻¹) *
         ∏ i : Fin n,
-          (Polynomial.C ((n : ℚ) + 1 - (i.1 : ℚ)) * Polynomial.X + Polynomial.C (i.1 : ℚ)) := rfl
+          (Polynomial.C ((n : ℚ) + 1 - (i.1 : ℚ)) * Polynomial.X + Polynomial.C (i.1 : ℚ)) := by
+  rw [luckyCarGenPoly]
 
 private theorem card_pollakSubsetPF_compl (n : ℕ) (S : Finset (Fin n)) :
     ((parkingFunctions n).filter fun x ↦ luckyCars x = S).card =

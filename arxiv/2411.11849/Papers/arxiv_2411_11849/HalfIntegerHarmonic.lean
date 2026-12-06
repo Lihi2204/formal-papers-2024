@@ -23,8 +23,8 @@ Adegoke–Frontczak (`arXiv:2411.11849v1`).
 
 ## Main declarations
 
-- `genHarmonic_sub_half_sub`, `genHarmonic_neg_one_half`, `re_genHarmonic_neg_one_half`,
-  `genHarmonic_one_neg_one_half`, `genHarmonic_one_intCast_sub_half`,
+- `genHarmonic_sub_half_sub_complex`, `genHarmonic_sub_half_sub`, `genHarmonic_neg_one_half`,
+  `re_genHarmonic_neg_one_half`, `genHarmonic_one_neg_one_half`, `genHarmonic_one_intCast_sub_half`,
   `genHarmonic_succ_intCast_sub_half`, `genHarmonic_two_intCast_sub_half`,
   `genHarmonic_three_neg_one_half`, `genHarmonic_four_neg_one_half` (and `ℕ` / `ℝ` versions):
   half-integer harmonic and odd harmonic evaluations.
@@ -41,7 +41,7 @@ Adegoke–Frontczak (`arXiv:2411.11849v1`).
   - Section 3: `genHarmonic_one_intCast_sub_half`,
     `genHarmonic_two_intCast_sub_half`, `genHarmonic_three_neg_one_half`,
     `genHarmonic_four_neg_one_half`, `genHarmonic_succ_intCast_sub_half`.
-  - Section 4 (`\label{eq.izgpi03}`, lines 316, 320, 324, 343, 455, 592):
+  - Section 4 (`Eq. (49)`, lines 316, 320, 324, 343, 455, 592):
     `sum_Icc_genHarmonic_two`, `two_mul_sum_Icc_mul_genHarmonic_two`,
     `sum_Icc_sq_mul_genHarmonic_two`, `tsum_genHarmonic_add_symm`,
     `tsum_genHarmonic_div_pow_self`, `tsum_genHarmonic_two_div_sq`,
@@ -52,7 +52,7 @@ Adegoke–Frontczak (`arXiv:2411.11849v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_11849
 
@@ -61,28 +61,19 @@ open scoped Topology
 
 /-! ### Half-Integer Harmonic and Odd Harmonic Identities -/
 
+/-- General half-integer shift difference for arbitrary complex order `m : ℂ` and `z : ℂ`:
+`H_{z - 1/2}^{(m)} - H_{-1/2}^{(m)} = 2^m O_z^{(m)}`. -/
+theorem genHarmonic_sub_half_sub_complex (m z : ℂ) :
+    genHarmonic m (z - 1 / 2) - genHarmonic m (-1 / 2) = (2 : ℂ) ^ m * oddGenHarmonic m z := by
+  rw [oddGenHarmonic_eq_two_cpow_neg_mul, ← mul_assoc, ← Complex.cpow_add _ _ two_ne_zero,
+    add_neg_cancel, Complex.cpow_zero, one_mul]
+
 /-- General half-integer shift difference for arbitrary `r : ℕ` and `z : ℂ`:
 `H_{z - 1/2}^{(r)} - H_{-1/2}^{(r)} = 2^r O_z^{(r)}`. -/
 theorem genHarmonic_sub_half_sub (r : ℕ) (z : ℂ) :
-    genHarmonic r (z - 1 / 2) - genHarmonic r (-1 / 2) = (2 : ℂ) ^ r * oddGenHarmonic r z := by
-  cases r with
-  | zero =>
-    rw [genHarmonic_def_zero, genHarmonic_def_zero, oddGenHarmonic_def_zero, pow_zero, one_mul]
-    ring
-  | succ r =>
-    have hsub := (summable_genHarmonicTerm (Nat.succ_pos r) (z - 1 / 2)).tsum_sub
-      (summable_genHarmonicTerm (Nat.succ_pos r) (-1 / 2))
-    rw [genHarmonic_def_succ, genHarmonic_def_succ, oddGenHarmonic_def_succ, ← hsub,
-      ← tsum_mul_left]
-    refine tsum_congr fun j ↦ ?_
-    have h1 : (j : ℂ) + (-1 / 2 : ℂ) + 1 = 1 / 2 * (2 * (j : ℂ) + 1) := by ring
-    have h2 : (j : ℂ) + (z - 1 / 2) + 1 = 1 / 2 * (2 * ((j : ℂ) + z) + 1) := by ring
-    have hscale (u : ℂ) :
-        (2 : ℂ) ^ (r + 1) * (1 / u ^ (r + 1)) = 1 / ((1 / 2 : ℂ) * u) ^ (r + 1) := by
-      rw [mul_pow, div_pow, one_pow, one_div, one_div, one_div, mul_inv_rev, inv_inv,
-        mul_comm ((u ^ (r + 1))⁻¹) ((2 : ℂ) ^ (r + 1))]
-    rw [h1, h2, ← hscale (2 * (j : ℂ) + 1), ← hscale (2 * ((j : ℂ) + z) + 1)]
-    ring
+    genHarmonic (r : ℂ) (z - 1 / 2) - genHarmonic (r : ℂ) (-1 / 2) =
+      (2 : ℂ) ^ r * oddGenHarmonic (r : ℂ) z := by
+  simpa only [Complex.cpow_natCast] using genHarmonic_sub_half_sub_complex (r : ℂ) z
 
 /-- Half-integer origin value `H_{-1/2}^{(r)} = (2 - 2^r) ζ(r)` for every `r ≥ 2`. -/
 theorem genHarmonic_neg_one_half {r : ℕ} (hr : 2 ≤ r) :
@@ -139,16 +130,17 @@ theorem genHarmonic_one_neg_one_half :
 /-- Order-1 half-integer identity for `k : ℤ`: `H_{k - 1/2} = 2 O_k - 2 log 2`. -/
 theorem genHarmonic_one_intCast_sub_half (k : ℤ) :
     genHarmonic 1 ((k : ℂ) - 1 / 2) = 2 * oddGenHarmonic 1 (k : ℂ) - 2 * (Real.log 2 : ℂ) := by
-  have h := genHarmonic_sub_half_sub 1 (k : ℂ)
-  rw [pow_one, genHarmonic_one_neg_one_half] at h
+  have h := genHarmonic_sub_half_sub_complex 1 (k : ℂ)
+  rw [Complex.cpow_one, genHarmonic_one_neg_one_half] at h
   linear_combination h
 
 /-- Order-`(m + 1)` half-integer difference identity for `k : ℤ`:
 `H_{k - 1/2}^{(m+1)} - H_{-1/2}^{(m+1)} = 2^{m+1} O_k^{(m+1)}`. -/
 theorem genHarmonic_succ_intCast_sub_half (m : ℕ) (k : ℤ) :
     genHarmonic (m + 1) ((k : ℂ) - 1 / 2) - genHarmonic (m + 1) (-1 / 2) =
-      (2 : ℂ) ^ (m + 1) * oddGenHarmonic (m + 1) (k : ℂ) :=
-  genHarmonic_sub_half_sub (m + 1) (k : ℂ)
+      (2 : ℂ) ^ (m + 1) * oddGenHarmonic (m + 1) (k : ℂ) := by
+  have h := genHarmonic_sub_half_sub (m + 1) (k : ℂ)
+  rwa [Nat.cast_add, Nat.cast_one] at h
 
 /-- Order-2 half-integer identity for `k : ℤ`: `H_{k - 1/2}^{(2)} = -2 ζ(2) + 4 O_k^{(2)}`. -/
 theorem genHarmonic_two_intCast_sub_half (k : ℤ) :
@@ -162,35 +154,41 @@ theorem genHarmonic_two_intCast_sub_half (k : ℤ) :
 theorem genHarmonic_three_neg_one_half :
     genHarmonic 3 (-1 / 2) = -6 * riemannZeta 3 := by
   have h := genHarmonic_neg_one_half (r := 3) (by decide)
-  rw [h]; norm_num
+  rw [show (3 : ℂ) = ((3 : ℕ) : ℂ) by norm_num, h]
+  norm_num
 
 /-- Order-4 half-integer origin value: `H_{-1/2}^{(4)} = -14 ζ(4)`. -/
 theorem genHarmonic_four_neg_one_half :
     genHarmonic 4 (-1 / 2) = -14 * riemannZeta 4 := by
   have h := genHarmonic_neg_one_half (r := 4) (by decide)
-  rw [h]; norm_num
+  rw [show (4 : ℂ) = ((4 : ℕ) : ℂ) by norm_num, h]
+  norm_num
 
 /-- Order-1 half-integer identity for `k : ℕ`: `H_{k - 1/2} = 2 h_{k,1} - 2 log 2`. -/
 theorem genHarmonic_one_natCast_sub_half (k : ℕ) :
     genHarmonic 1 ((k : ℂ) - 1 / 2) =
       2 * (Harmonic.oddHarmonic k 1 : ℂ) - 2 * (Real.log 2 : ℂ) := by
-  simpa only [Int.cast_natCast, oddGenHarmonic_natCast_eq_real, Nat.cast_one] using
-    genHarmonic_one_intCast_sub_half (k : ℤ)
+  have h := genHarmonic_one_intCast_sub_half (k : ℤ)
+  rw [Int.cast_natCast, ← Nat.cast_one (R := ℂ), oddGenHarmonic_natCast_eq_real] at h
+  simpa only [Nat.cast_one] using h
 
 /-- Order-2 half-integer identity for `k : ℕ`: `H_{k - 1/2}^{(2)} = -2 ζ(2) + 4 h_{k,2}`. -/
 theorem genHarmonic_two_natCast_sub_half (k : ℕ) :
     genHarmonic 2 ((k : ℂ) - 1 / 2) =
       -2 * riemannZeta 2 + 4 * (Harmonic.oddHarmonic k 2 : ℂ) := by
-  simpa only [Int.cast_natCast, oddGenHarmonic_natCast_eq_real, Nat.cast_ofNat] using
-    genHarmonic_two_intCast_sub_half (k : ℤ)
+  have h := genHarmonic_two_intCast_sub_half (k : ℤ)
+  rw [Int.cast_natCast, show (2 : ℂ) = ((2 : ℕ) : ℂ) by norm_num,
+    oddGenHarmonic_natCast_eq_real] at h
+  simpa only [Nat.cast_ofNat] using h
 
 /-- Order-`(m + 1)` half-integer difference identity for `k : ℕ`:
 `H_{k - 1/2}^{(m+1)} - H_{-1/2}^{(m+1)} = 2^{m+1} h_{k,m+1}`. -/
 theorem genHarmonic_succ_natCast_sub_half (m k : ℕ) :
     genHarmonic (m + 1) ((k : ℂ) - 1 / 2) - genHarmonic (m + 1) (-1 / 2) =
       (2 : ℂ) ^ (m + 1) * (Harmonic.oddHarmonic k ((m + 1 : ℕ) : ℝ) : ℂ) := by
-  simpa only [Int.cast_natCast, oddGenHarmonic_natCast_eq_real] using
-    genHarmonic_succ_intCast_sub_half m (k : ℤ)
+  have h := genHarmonic_succ_intCast_sub_half m (k : ℤ)
+  rw [Int.cast_natCast, ← Nat.cast_add_one (R := ℂ), oddGenHarmonic_natCast_eq_real] at h
+  simpa only [Nat.cast_add, Nat.cast_one] using h
 
 /-- Real-part order-1 half-integer identity for `k : ℕ`. -/
 theorem re_genHarmonic_one_natCast_sub_half (k : ℕ) :

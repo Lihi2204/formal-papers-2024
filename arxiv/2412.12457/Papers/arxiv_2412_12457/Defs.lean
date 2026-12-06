@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Sultan Aitzhan, David M. Ambrose, "Local well-posedness of the Benjamin-Ono equation with
-spatially quasiperiodic data", arXiv:2412.12457 (2024-12-16), https://arxiv.org/abs/2412.12457.
+spatially quasiperiodic data", arXiv:2412.12457v1 (2024-12-16), https://arxiv.org/abs/2412.12457.
 Copyright © 2024 Sultan Aitzhan, David M. Ambrose. Licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ (legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), without warranties (CC BY 4.0
@@ -10,9 +10,9 @@ Section 5). Modifications: AI-generated Lean 4 formalization adapted from the so
 No endorsement by the authors or licensor is implied. See README.md. -/
 
 public import Mathlib.Analysis.InnerProductSpace.l2Space
-public import Mathlib.NumberTheory.Real.Irrational
 
 import Mathlib.Analysis.PSeries
+import Mathlib.NumberTheory.Real.Irrational
 
 /-!
 # Core Definitions for Quasiperiodic Benjamin-Ono Sobolev Spaces
@@ -43,7 +43,7 @@ general bounded real-linear Fourier multiplier constructor `QPSobolev.ofMultipli
 ## Source correspondence
 
 Formalizes the quasiperiodic frequency lattice notation and Sobolev space definition from the
-Introduction (lines 109–128) of Aitzhan–Ambrose, `arXiv:2412.12457` (2024-12-16).
+Introduction (lines 109–128) of Aitzhan–Ambrose, `arXiv:2412.12457v1` (2024-12-16).
 
 ## Formalization Notes
 
@@ -503,7 +503,8 @@ lemma inner_def (u v : QPSobolev N s) :
   rfl
 lemma norm_sq_eq (u : QPSobolev N s) :
     ‖u‖ ^ 2 = ∑' k : Fin N → ℤ, jpBracket k ^ (2 * s) * ‖u.coeff k‖ ^ 2 := by
-  rw [← real_inner_self_eq_norm_sq, inner_def]; congr 1; ext k; rw [inner_re_eq_self]
+  rw [← real_inner_self_eq_norm_sq, inner_def u u]
+  congr 1; ext k; rw [inner_re_eq_self]
 lemma norm_def (u : QPSobolev N s) :
     ‖u‖ = Real.sqrt (∑' k : Fin N → ℤ, jpBracket k ^ (2 * s) * ‖u.coeff k‖ ^ 2) := by
   rw [← norm_sq_eq, Real.sqrt_sq (norm_nonneg u)]

@@ -17,6 +17,7 @@ public import Papers.arxiv_2403_00239.Activations
 import CslibFrontier.Languages.Probabilistic.Norm
 import CslibFrontier.Probability.PMF.Bind
 import CslibFrontier.Probability.PMF.Uniform
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -45,10 +46,14 @@ together with reusable 2-party additive-sharing privacy lemmas shared with `Sigm
 
 * `bind_sampleAdditiveShares_of_restrict`, `bind_two_sampleAdditiveShares_sum`,
   `bind_add_zeroShares_refresh`: exact 2-party additive-sharing privacy reduction lemmas.
-* `expProtocol_correct`, `perfectSemiHonestPrivateProper_expProtocol`,
-  `expProtocol_semiHonestAdvantage_eq_zero`: correctness and hybrid-model privacy of Algorithm 1.
-* `expnProtocol_correct`, `perfectSemiHonestPrivateProper_expnProtocol`,
-  `expnProtocol_semiHonestAdvantage_eq_zero`: correctness and hybrid-model privacy of Algorithm 2.
+* `expProtocol_correct`, `expProtocolTarget_val_eq_expTruncApprox`,
+  `sfp_expProtocolTarget_eq_expTruncApprox`, `expProtocol_ulp_le_six`,
+  `perfectSemiHonestPrivateProper_expProtocol`, `expProtocol_semiHonestAdvantage_eq_zero`:
+  correctness, no-overflow ULP bridge, and hybrid-model privacy of Algorithm 1.
+* `expnProtocol_correct`, `expnProtocolTarget_val_eq_expnTruncApprox`,
+  `sfp_expnProtocolTarget_eq_expnTruncApprox`, `expnProtocol_ulp_le_one`,
+  `perfectSemiHonestPrivateProper_expnProtocol`, `expnProtocol_semiHonestAdvantage_eq_zero`:
+  correctness, no-overflow ULP bridge, and hybrid-model privacy of Algorithm 2.
 -/
 
 public section
@@ -851,5 +856,293 @@ theorem expnProtocol_semiHonestAdvantage_eq_zero (l n s s' : ℕ) {I : Finset (F
       (expnFunctionality l n s s') I (expnSim l n s s' I) x D = 0 :=
   (semiHonestAdvantage_eq_zero_iff _ _ _ _ _ _).mpr
     (perfectSemiHonestPrivateProper_expnProtocol l n s s' I hI x) D
+
+/-! ### No-Overflow Bridge Between Ring Protocol Targets and Fixed-Point ULP Bounds -/
+
+private theorem fix_exp_mul_fix_exp (n s' : ℕ) (u₁ u₂ : ℝ) :
+    fix n (Real.exp u₁) (s' : ℤ) * fix n (Real.exp u₂) (s' : ℤ) =
+      ((⌊Real.exp u₁ * (2 : ℝ) ^ s'⌋.toNat * ⌊Real.exp u₂ * (2 : ℝ) ^ s'⌋.toNat : ℕ) :
+        ZMod (2 ^ n)) := by
+  have h1 : 0 ≤ ⌊Real.exp u₁ * (2 : ℝ) ^ s'⌋ := Int.floor_nonneg.mpr (by positivity)
+  have h2 : 0 ≤ ⌊Real.exp u₂ * (2 : ℝ) ^ s'⌋ := Int.floor_nonneg.mpr (by positivity)
+  rw [fix_eq_intCast, fix_eq_intCast, zpow_natCast,
+    ← Int.toNat_of_nonneg h1, ← Int.toNat_of_nonneg h2]
+  push_cast
+  rfl
+
+private theorem expRstTarget_eq_natCast (l n s s' : ℕ) (x : Fin 2 → ZMod (2 ^ l)) :
+    let u := expSelectedExponents (x 0) (x 1) (s : ℤ)
+    let k₁ := ⌊Real.exp u.1 * (2 : ℝ) ^ s'⌋.toNat
+    let k₂ := ⌊Real.exp u.2 * (2 : ℝ) ^ s'⌋.toNat
+    expRstTarget l n s s' x = ((k₁ * k₂ : ℕ) : ZMod (2 ^ n)) := by
+  dsimp only
+  unfold expRstTarget
+  rw [expSelectedExponents_eq]
+  dsimp only
+  split_ifs with h1 h2
+  · rw [expLocalC_eq, expLocalC_eq]
+    exact fix_exp_mul_fix_exp n s' _ _
+  · rw [expLocalB_eq, expLocalB_eq]
+    exact fix_exp_mul_fix_exp n s' _ _
+  · rw [expLocalA_eq, expLocalA_eq]
+    exact fix_exp_mul_fix_exp n s' _ _
+
+private theorem expnRstTarget_eq_natCast (l n s s' : ℕ) (x : Fin 2 → ZMod (2 ^ l)) :
+    let u := expnSelectedExponents (x 0) (x 1) (s : ℤ)
+    let k₁ := ⌊Real.exp u.1 * (2 : ℝ) ^ s'⌋.toNat
+    let k₂ := ⌊Real.exp u.2 * (2 : ℝ) ^ s'⌋.toNat
+    expnRstTarget l n s s' x = ((k₁ * k₂ : ℕ) : ZMod (2 ^ n)) := by
+  dsimp only
+  unfold expnRstTarget
+  rw [expnSelectedExponents_eq]
+  dsimp only
+  split_ifs with h
+  · rw [expLocalC_eq, expLocalC_eq]
+    exact fix_exp_mul_fix_exp n s' _ _
+  · rw [expLocalB_eq, expLocalB_eq]
+    exact fix_exp_mul_fix_exp n s' _ _
+
+private theorem prod_floor_exp_le (s' : ℕ) (u₁ u₂ : ℝ) :
+    ((⌊Real.exp u₁ * (2 : ℝ) ^ s'⌋.toNat * ⌊Real.exp u₂ * (2 : ℝ) ^ s'⌋.toNat : ℕ) : ℝ) ≤
+      Real.exp (u₁ + u₂) * (2 : ℝ) ^ (2 * s') := by
+  have h1nn : 0 ≤ ⌊Real.exp u₁ * (2 : ℝ) ^ s'⌋ := Int.floor_nonneg.mpr (by positivity)
+  have h2nn : 0 ≤ ⌊Real.exp u₂ * (2 : ℝ) ^ s'⌋ := Int.floor_nonneg.mpr (by positivity)
+  have hk1 : ((⌊Real.exp u₁ * (2 : ℝ) ^ s'⌋.toNat : ℕ) : ℝ) ≤ Real.exp u₁ * (2 : ℝ) ^ s' := by
+    have h := Int.floor_le (Real.exp u₁ * (2 : ℝ) ^ s')
+    rwa [← Int.toNat_of_nonneg h1nn, Int.cast_natCast] at h
+  have hk2 : ((⌊Real.exp u₂ * (2 : ℝ) ^ s'⌋.toNat : ℕ) : ℝ) ≤ Real.exp u₂ * (2 : ℝ) ^ s' := by
+    have h := Int.floor_le (Real.exp u₂ * (2 : ℝ) ^ s')
+    rwa [← Int.toNat_of_nonneg h2nn, Int.cast_natCast] at h
+  push_cast
+  calc (⌊Real.exp u₁ * (2 : ℝ) ^ s'⌋.toNat : ℝ) * (⌊Real.exp u₂ * (2 : ℝ) ^ s'⌋.toNat : ℝ)
+      ≤ (Real.exp u₁ * (2 : ℝ) ^ s') * (Real.exp u₂ * (2 : ℝ) ^ s') :=
+        mul_le_mul hk1 hk2 (by positivity) (by positivity)
+    _ = (Real.exp u₁ * Real.exp u₂) * ((2 : ℝ) ^ s' * (2 : ℝ) ^ s') := by ring
+    _ = Real.exp (u₁ + u₂) * (2 : ℝ) ^ (2 * s') := by
+        rw [← Real.exp_add, ← pow_add, ← two_mul]
+
+private theorem exp_eight_lt_4096 : Real.exp 8 < 4096 := by
+  have h1 : Real.exp 1 < 2.7182818286 := Real.exp_one_lt_d9
+  have h8 : Real.exp 8 = (Real.exp 1) ^ 8 := by
+    rw [← Real.exp_nat_mul]
+    norm_num
+  rw [h8]
+  calc (Real.exp 1) ^ 8 < (2.7182818286 : ℝ) ^ 8 := by gcongr
+    _ < 4096 := by norm_num
+
+/-- No-overflow value bridge for Algorithm 1 (`F_exp`): for 4-bit integer width `l = s + 4`,
+`s ≤ s'`, and intermediate ring bitwidth `n ≥ 2 * s' + 12`, `expProtocolTarget` equals
+`expTruncApprox` as a natural number without modular wraparound. -/
+theorem expProtocolTarget_val_eq_expTruncApprox {s s' n : ℕ} (hs : s ≤ s')
+    (hn : 2 * s' + 12 ≤ n) (x : Fin 2 → ZMod (2 ^ (s + 4))) :
+    (expProtocolTarget (s + 4) n s s' x).val = expTruncApprox s s' (x 0) (x 1) := by
+  let u := expSelectedExponents (x 0) (x 1) (s : ℤ)
+  let k₁ := ⌊Real.exp u.1 * (2 : ℝ) ^ s'⌋.toNat
+  let k₂ := ⌊Real.exp u.2 * (2 : ℝ) ^ s'⌋.toNat
+  have hrev_lt : rev (reconstAdd (x 0) (x 1)) (s : ℤ) < 8 := by
+    have hb := (sfp_bounds (l := s + 4) (by omega) (reconstAdd (x 0) (x 1))).2
+    have hpow : (2 : ℝ) ^ (s : ℤ) = (2 : ℝ) ^ s := zpow_natCast 2 s
+    have h2s : (0 : ℝ) < (2 : ℝ) ^ s := by positivity
+    have h2 : ((2 ^ (s + 4 - 1) : ℤ) : ℝ) = 8 * (2 : ℝ) ^ s := by
+      have hsub : s + 4 - 1 = s + 3 := by omega
+      rw [hsub]
+      push_cast
+      rw [pow_add]
+      norm_num
+      ring
+    rw [rev_eq_sfp_div, hpow, div_lt_iff₀ h2s]
+    have hb' : (sfp (reconstAdd (x 0) (x 1)) : ℝ) < ((2 ^ (s + 4 - 1) : ℤ) : ℝ) := by
+      exact_mod_cast hb
+    linarith
+  have hsum : u.1 + u.2 = rev (reconstAdd (x 0) (x 1)) (s : ℤ) :=
+    expSelectedExponents_sum (x 0) (x 1) (s : ℤ)
+  have hexp_lt : Real.exp (u.1 + u.2) < 4096 := by
+    calc Real.exp (u.1 + u.2) < Real.exp 8 := Real.exp_lt_exp.mpr (by linarith)
+      _ < 4096 := exp_eight_lt_4096
+  have hprod_real : ((k₁ * k₂ : ℕ) : ℝ) < (2 ^ (2 * s' + 12) : ℝ) := by
+    have hle := prod_floor_exp_le s' u.1 u.2
+    have hpow : (2 : ℝ) ^ (2 * s' + 12) = 4096 * (2 : ℝ) ^ (2 * s') := by
+      rw [pow_add]
+      norm_num
+      ring
+    have h2pos : (0 : ℝ) < (2 : ℝ) ^ (2 * s') := by positivity
+    have hmul : Real.exp (u.1 + u.2) * (2 : ℝ) ^ (2 * s') < 4096 * (2 : ℝ) ^ (2 * s') :=
+      mul_lt_mul_of_pos_right hexp_lt h2pos
+    linarith
+  have hprod_lt_pow : k₁ * k₂ < 2 ^ (2 * s' + 12) := by exact_mod_cast hprod_real
+  have hprod_lt_n : k₁ * k₂ < 2 ^ n :=
+    lt_of_lt_of_le hprod_lt_pow (Nat.pow_le_pow_right (by norm_num) hn)
+  have hrst_val : (expRstTarget (s + 4) n s s' x).val = k₁ * k₂ := by
+    rw [expRstTarget_eq_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hprod_lt_n]
+  have htrunc_eq : expTruncApprox s s' (x 0) (x 1) = (k₁ * k₂) / 2 ^ (2 * s' - s) := by
+    rw [expTruncApprox_eq]
+  have htrunc_lt : expTruncApprox s s' (x 0) (x 1) < 2 ^ (s + 12) := by
+    rw [htrunc_eq, Nat.div_lt_iff_lt_mul (by positivity)]
+    have hpow_eq : 2 ^ (2 * s' + 12) = 2 ^ (s + 12) * 2 ^ (2 * s' - s) := by
+      rw [← pow_add]
+      congr 1
+      omega
+    omega
+  have htrunc_lt_out : expTruncApprox s s' (x 0) (x 1) < 2 ^ (n - (2 * s' - s)) :=
+    lt_of_lt_of_le htrunc_lt (Nat.pow_le_pow_right (by norm_num) (by omega))
+  unfold expProtocolTarget
+  rw [hrst_val, ← htrunc_eq, ZMod.val_natCast, Nat.mod_eq_of_lt htrunc_lt_out]
+
+/-- Signed fixed-point bridge for Algorithm 1 (`F_exp`): when `s ≤ s'` and `2 * s' + 13 ≤ n`
+(equivalently output bitwidth `bw_o = n - (2 * s' - s) ≥ s + 13`, `main.tex:854`),
+`sfp (expProtocolTarget (s + 4) n s s' x) = expTruncApprox s s' (x 0) (x 1)`. -/
+theorem sfp_expProtocolTarget_eq_expTruncApprox {s s' n : ℕ} (hs : s ≤ s')
+    (hn : 2 * s' + 13 ≤ n) (x : Fin 2 → ZMod (2 ^ (s + 4))) :
+    sfp (expProtocolTarget (s + 4) n s s' x) = (expTruncApprox s s' (x 0) (x 1) : ℤ) := by
+  have hval := expProtocolTarget_val_eq_expTruncApprox hs (by omega : 2 * s' + 12 ≤ n) x
+  have hlt : (expProtocolTarget (s + 4) n s s' x).val < 2 ^ (n - (2 * s' - s) - 1) := by
+    rw [hval]
+    have hbound : expTruncApprox s s' (x 0) (x 1) < 2 ^ (s + 12) := by
+      let u := expSelectedExponents (x 0) (x 1) (s : ℤ)
+      let k₁ := ⌊Real.exp u.1 * (2 : ℝ) ^ s'⌋.toNat
+      let k₂ := ⌊Real.exp u.2 * (2 : ℝ) ^ s'⌋.toNat
+      have hrev_lt : rev (reconstAdd (x 0) (x 1)) (s : ℤ) < 8 := by
+        have hb := (sfp_bounds (l := s + 4) (by omega) (reconstAdd (x 0) (x 1))).2
+        have hpow : (2 : ℝ) ^ (s : ℤ) = (2 : ℝ) ^ s := zpow_natCast 2 s
+        have h2s : (0 : ℝ) < (2 : ℝ) ^ s := by positivity
+        have h2 : ((2 ^ (s + 4 - 1) : ℤ) : ℝ) = 8 * (2 : ℝ) ^ s := by
+          have hsub : s + 4 - 1 = s + 3 := by omega
+          rw [hsub]
+          push_cast
+          rw [pow_add]
+          norm_num
+          ring
+        rw [rev_eq_sfp_div, hpow, div_lt_iff₀ h2s]
+        have hb' : (sfp (reconstAdd (x 0) (x 1)) : ℝ) < ((2 ^ (s + 4 - 1) : ℤ) : ℝ) := by
+          exact_mod_cast hb
+        linarith
+      have hexp_lt : Real.exp (u.1 + u.2) < 4096 := by
+        have hsum : u.1 + u.2 = rev (reconstAdd (x 0) (x 1)) (s : ℤ) :=
+          expSelectedExponents_sum (x 0) (x 1) (s : ℤ)
+        calc Real.exp (u.1 + u.2) < Real.exp 8 := Real.exp_lt_exp.mpr (by linarith)
+          _ < 4096 := exp_eight_lt_4096
+      have hprod_real : ((k₁ * k₂ : ℕ) : ℝ) < (2 ^ (2 * s' + 12) : ℝ) := by
+        have hle := prod_floor_exp_le s' u.1 u.2
+        have hpow : (2 : ℝ) ^ (2 * s' + 12) = 4096 * (2 : ℝ) ^ (2 * s') := by
+          rw [pow_add]; norm_num; ring
+        have h2pos : (0 : ℝ) < (2 : ℝ) ^ (2 * s') := by positivity
+        linarith [mul_lt_mul_of_pos_right hexp_lt h2pos]
+      have hprod_lt : k₁ * k₂ < 2 ^ (2 * s' + 12) := by exact_mod_cast hprod_real
+      rw [expTruncApprox_eq, Nat.div_lt_iff_lt_mul (by positivity)]
+      have hpow_eq : 2 ^ (2 * s' + 12) = 2 ^ (s + 12) * 2 ^ (2 * s' - s) := by
+        rw [← pow_add]; congr 1; omega
+      change k₁ * k₂ < 2 ^ (s + 12) * 2 ^ (2 * s' - s)
+      omega
+    exact lt_of_lt_of_le hbound (Nat.pow_le_pow_right (by norm_num) (by omega))
+  have hm : msb (expProtocolTarget (s + 4) n s s' x) = 0 := (msb_eq_zero_iff _).mpr hlt
+  rw [sfp_eq_val_of_msb_zero hm, hval]
+
+/-- End-to-end ULP guarantee for Algorithm 1 (`F_exp`): on every execution in the support of
+`expWorld`, for `l = s + 4`, `s + 9 ≤ s'`, and `2 * s' + 13 ≤ n` (output bitwidth `≥ s + 13`),
+the reconstructed ring output has `ulpIntError ≤ 6` (`main.tex:768-778, 854-856, 903`). -/
+theorem expProtocol_ulp_le_six {s s' n : ℕ} (hs' : s + 9 ≤ s') (hn : 2 * s' + 13 ≤ n)
+    (x : Fin 2 → ZMod (2 ^ (s + 4)))
+    {res : ((i : Fin 2) → PartyView (fun _ => ZMod (2 ^ (s + 4))) (fun _ => Unit)
+        (expSchedule (s + 4) n s s') i) × (Fin 2 → ZMod (2 ^ (n - (2 * s' - s))))}
+    (hres : res ∈ ((expProtocol (s + 4) n s s').evalWith (expWorld (s + 4) n s s') x).support) :
+    ulpIntError (Real.exp (rev (reconstAdd (x 0) (x 1)) (s : ℤ)))
+      (reconstAdd (res.2 0) (res.2 1)) (s : ℤ) ≤ 6 := by
+  rw [ulpIntError_eq, expProtocol_correct (s + 4) n s s' x hres,
+    sfp_expProtocolTarget_eq_expTruncApprox (by omega) hn x]
+  exact exp_ulp_le_six s s' hs' (x 0) (x 1)
+
+/-- No-overflow value bridge for Algorithm 2 (`F_expn`): for negative inputs (`msb(x) = 1`),
+`s ≤ s'`, and intermediate ring bitwidth `n ≥ 2 * s'`, `expnProtocolTarget` equals
+`expnTruncApprox` as a natural number without modular wraparound. -/
+theorem expnProtocolTarget_val_eq_expnTruncApprox {l n s s' : ℕ} (hs : s ≤ s')
+    (hn : 2 * s' ≤ n) (x : Fin 2 → ZMod (2 ^ l))
+    (hmsb : msb (reconstAdd (x 0) (x 1)) = 1) :
+    (expnProtocolTarget l n s s' x).val = expnTruncApprox s s' (x 0) (x 1) := by
+  let u := expnSelectedExponents (x 0) (x 1) (s : ℤ)
+  let k₁ := ⌊Real.exp u.1 * (2 : ℝ) ^ s'⌋.toNat
+  let k₂ := ⌊Real.exp u.2 * (2 : ℝ) ^ s'⌋.toNat
+  have hneg : rev (reconstAdd (x 0) (x 1)) (s : ℤ) < 0 :=
+    (msb_eq_one_iff_rev_neg _ _).mp hmsb
+  have hsum : u.1 + u.2 = rev (reconstAdd (x 0) (x 1)) (s : ℤ) := by
+    change (expnSelectedExponents (x 0) (x 1) (s : ℤ)).1 +
+        (expnSelectedExponents (x 0) (x 1) (s : ℤ)).2 = _
+    rw [expnSelectedExponents_eq_exp (x 0) (x 1) (s : ℤ) hmsb]
+    exact expSelectedExponents_sum (x 0) (x 1) (s : ℤ)
+  have hexp_lt : Real.exp (u.1 + u.2) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  have hprod_real : ((k₁ * k₂ : ℕ) : ℝ) < (2 ^ (2 * s') : ℝ) := by
+    have hle := prod_floor_exp_le s' u.1 u.2
+    have h2pos : (0 : ℝ) < (2 : ℝ) ^ (2 * s') := by positivity
+    have hmul : Real.exp (u.1 + u.2) * (2 : ℝ) ^ (2 * s') < 1 * (2 : ℝ) ^ (2 * s') :=
+      mul_lt_mul_of_pos_right hexp_lt h2pos
+    linarith
+  have hprod_lt_pow : k₁ * k₂ < 2 ^ (2 * s') := by exact_mod_cast hprod_real
+  have hprod_lt_n : k₁ * k₂ < 2 ^ n :=
+    lt_of_lt_of_le hprod_lt_pow (Nat.pow_le_pow_right (by norm_num) hn)
+  have hrst_val : (expnRstTarget l n s s' x).val = k₁ * k₂ := by
+    rw [expnRstTarget_eq_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hprod_lt_n]
+  have htrunc_eq : expnTruncApprox s s' (x 0) (x 1) = (k₁ * k₂) / 2 ^ (2 * s' - s) := by
+    rw [expnTruncApprox_eq]
+  have htrunc_lt : expnTruncApprox s s' (x 0) (x 1) < 2 ^ s := by
+    rw [htrunc_eq, Nat.div_lt_iff_lt_mul (by positivity)]
+    have hpow_eq : 2 ^ (2 * s') = 2 ^ s * 2 ^ (2 * s' - s) := by
+      rw [← pow_add]
+      congr 1
+      omega
+    omega
+  have htrunc_lt_out : expnTruncApprox s s' (x 0) (x 1) < 2 ^ (n - (2 * s' - s)) :=
+    lt_of_lt_of_le htrunc_lt (Nat.pow_le_pow_right (by norm_num) (by omega))
+  unfold expnProtocolTarget
+  rw [hrst_val, ← htrunc_eq, ZMod.val_natCast, Nat.mod_eq_of_lt htrunc_lt_out]
+
+/-- Signed fixed-point bridge for Algorithm 2 (`F_expn`): for negative inputs (`msb(x) = 1`),
+`s ≤ s'`, and `2 * s' + 1 ≤ n` (in particular for output bitwidth `bw_o = n - (2 * s' - s) ≥ s + 2`,
+`main.tex:854`), `sfp (expnProtocolTarget l n s s' x) = expnTruncApprox s s' (x 0) (x 1)`. -/
+theorem sfp_expnProtocolTarget_eq_expnTruncApprox {l n s s' : ℕ} (hs : s ≤ s')
+    (hn : 2 * s' + 1 ≤ n) (x : Fin 2 → ZMod (2 ^ l))
+    (hmsb : msb (reconstAdd (x 0) (x 1)) = 1) :
+    sfp (expnProtocolTarget l n s s' x) = (expnTruncApprox s s' (x 0) (x 1) : ℤ) := by
+  have hval := expnProtocolTarget_val_eq_expnTruncApprox hs (by omega : 2 * s' ≤ n) x hmsb
+  have hlt : (expnProtocolTarget l n s s' x).val < 2 ^ (n - (2 * s' - s) - 1) := by
+    rw [hval]
+    let u := expnSelectedExponents (x 0) (x 1) (s : ℤ)
+    let k₁ := ⌊Real.exp u.1 * (2 : ℝ) ^ s'⌋.toNat
+    let k₂ := ⌊Real.exp u.2 * (2 : ℝ) ^ s'⌋.toNat
+    have hneg : rev (reconstAdd (x 0) (x 1)) (s : ℤ) < 0 :=
+      (msb_eq_one_iff_rev_neg _ _).mp hmsb
+    have hsum : u.1 + u.2 = rev (reconstAdd (x 0) (x 1)) (s : ℤ) := by
+      change (expnSelectedExponents (x 0) (x 1) (s : ℤ)).1 +
+          (expnSelectedExponents (x 0) (x 1) (s : ℤ)).2 = _
+      rw [expnSelectedExponents_eq_exp (x 0) (x 1) (s : ℤ) hmsb]
+      exact expSelectedExponents_sum (x 0) (x 1) (s : ℤ)
+    have hexp_lt : Real.exp (u.1 + u.2) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+    have hprod_real : ((k₁ * k₂ : ℕ) : ℝ) < (2 ^ (2 * s') : ℝ) := by
+      have hle := prod_floor_exp_le s' u.1 u.2
+      have h2pos : (0 : ℝ) < (2 : ℝ) ^ (2 * s') := by positivity
+      linarith [mul_lt_mul_of_pos_right hexp_lt h2pos]
+    have hprod_lt : k₁ * k₂ < 2 ^ (2 * s') := by exact_mod_cast hprod_real
+    have htrunc_lt : expnTruncApprox s s' (x 0) (x 1) < 2 ^ s := by
+      rw [expnTruncApprox_eq, Nat.div_lt_iff_lt_mul (by positivity)]
+      have hpow_eq : 2 ^ (2 * s') = 2 ^ s * 2 ^ (2 * s' - s) := by
+        rw [← pow_add]; congr 1; omega
+      change k₁ * k₂ < 2 ^ s * 2 ^ (2 * s' - s)
+      omega
+    exact lt_of_lt_of_le htrunc_lt (Nat.pow_le_pow_right (by norm_num) (by omega))
+  have hm : msb (expnProtocolTarget l n s s' x) = 0 := (msb_eq_zero_iff _).mpr hlt
+  rw [sfp_eq_val_of_msb_zero hm, hval]
+
+/-- End-to-end ULP guarantee for Algorithm 2 (`F_expn`): on every execution in the support of
+`expnWorld`, for `l = s + 4`, negative input `msb(x) = 1`, `s + 12 ≤ s'`, and `2 * s' + 1 ≤ n`
+(output bitwidth `≥ s + 2`, `main.tex:854`), the reconstructed ring output has
+`ulpIntError ≤ 1` (`main.tex:786-802, 856-858, 904`). -/
+theorem expnProtocol_ulp_le_one {s s' n : ℕ} (hs' : s + 12 ≤ s') (hn : 2 * s' + 1 ≤ n)
+    (x : Fin 2 → ZMod (2 ^ (s + 4))) (hmsb : msb (reconstAdd (x 0) (x 1)) = 1)
+    {res : ((i : Fin 2) → PartyView (fun _ => ZMod (2 ^ (s + 4))) (fun _ => Unit)
+        (expnSchedule (s + 4) n s s') i) × (Fin 2 → ZMod (2 ^ (n - (2 * s' - s))))}
+    (hres : res ∈ ((expnProtocol (s + 4) n s s').evalWith (expnWorld (s + 4) n s s') x).support) :
+    ulpIntError (Real.exp (rev (reconstAdd (x 0) (x 1)) (s : ℤ)))
+      (reconstAdd (res.2 0) (res.2 1)) (s : ℤ) ≤ 1 := by
+  rw [ulpIntError_eq, expnProtocol_correct (s + 4) n s s' x hres,
+    sfp_expnProtocolTarget_eq_expnTruncApprox (by omega) hn x hmsb]
+  exact expn_ulp_le_one s s' hs' (x 0) (x 1) hmsb
 
 end Papers.arxiv_2403_00239

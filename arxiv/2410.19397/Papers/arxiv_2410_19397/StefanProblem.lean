@@ -221,7 +221,7 @@ def IsOnePhaseStefanSolution (a lam L gamma T s₀ uStar : ℝ)
     DifferentiableAt ℝ (fun y ↦ u (y, t)) 0 ∧ -lam * deriv (fun y ↦ u (y, t)) 0 = P t) ∧
   (∀ t ∈ Set.Ioc 0 T, u (s t, t) = uStar) ∧
   (∀ t ∈ Set.Ioc 0 T,
-    HasDerivWithinAt (fun y ↦ u (y, t)) (-(L * gamma / lam) * deriv s t)
+    HasDerivWithinAt (fun y ↦ u (y, t)) (-(L * gamma / lam) * derivWithin s (Set.Icc 0 T) t)
       (Set.Iic (s t)) (s t))
 
 theorem isOnePhaseStefanSolution_def (a lam L gamma T s₀ uStar : ℝ)
@@ -241,7 +241,7 @@ theorem isOnePhaseStefanSolution_def (a lam L gamma T s₀ uStar : ℝ)
         DifferentiableAt ℝ (fun y ↦ u (y, t)) 0 ∧ -lam * deriv (fun y ↦ u (y, t)) 0 = P t) ∧
       (∀ t ∈ Set.Ioc 0 T, u (s t, t) = uStar) ∧
       (∀ t ∈ Set.Ioc 0 T,
-        HasDerivWithinAt (fun y ↦ u (y, t)) (-(L * gamma / lam) * deriv s t)
+        HasDerivWithinAt (fun y ↦ u (y, t)) (-(L * gamma / lam) * derivWithin s (Set.Icc 0 T) t)
           (Set.Iic (s t)) (s t))) := by
   rw [IsOnePhaseStefanSolution]
 
@@ -264,7 +264,7 @@ def IsInverseStefanSolution (a lam L gamma T s₀ uStar : ℝ)
   (∀ x ∈ Set.Icc 0 (s 0), u (x, 0) = f x) ∧
   (∀ t ∈ Set.Ioc 0 T, u (s t, t) = uStar) ∧
   (∀ t ∈ Set.Ioc 0 T,
-    HasDerivWithinAt (fun y ↦ u (y, t)) (-(L * gamma / lam) * deriv s t)
+    HasDerivWithinAt (fun y ↦ u (y, t)) (-(L * gamma / lam) * derivWithin s (Set.Icc 0 T) t)
       (Set.Iic (s t)) (s t))
 
 theorem isInverseStefanSolution_def (a lam L gamma T s₀ uStar : ℝ)
@@ -282,7 +282,7 @@ theorem isInverseStefanSolution_def (a lam L gamma T s₀ uStar : ℝ)
       (∀ x ∈ Set.Icc 0 (s 0), u (x, 0) = f x) ∧
       (∀ t ∈ Set.Ioc 0 T, u (s t, t) = uStar) ∧
       (∀ t ∈ Set.Ioc 0 T,
-        HasDerivWithinAt (fun y ↦ u (y, t)) (-(L * gamma / lam) * deriv s t)
+        HasDerivWithinAt (fun y ↦ u (y, t)) (-(L * gamma / lam) * derivWithin s (Set.Icc 0 T) t)
           (Set.Iic (s t)) (s t))) := by
   rw [IsInverseStefanSolution]
 
@@ -331,7 +331,7 @@ theorem inverseStefan_unique_on_closure
     hu₁_pde hu₂_pde
     (fun t ht ↦ (hu₁_dir t (Set.Ioo_subset_Ioc_self ht)).trans
       (hu₂_dir t (Set.Ioo_subset_Ioc_self ht)).symm)
-    (fun t ht ↦ ⟨-(L * gamma / lam) * deriv s t,
+    (fun t ht ↦ ⟨-(L * gamma / lam) * derivWithin s (Set.Icc 0 T) t,
       hu₁_neu t (Set.Ioo_subset_Ioc_self ht), hu₂_neu t (Set.Ioo_subset_Ioc_self ht)⟩)
   exact fun p hp ↦ h_eq p hp
 

@@ -138,8 +138,8 @@ lemma clebschGraph_def :
         symm := ⟨fun x y h ↦ by rwa [pi_zmod_two_sub_comm y x]⟩
         loopless := ⟨fun x h ↦ by rw [sub_self] at h; exact zero_notMem_clebschGen h⟩ } := by rfl
 
-/-- Adjacency in `SimpleGraph.clebschGraph` is decidable. -/
-instance instDecidableRelClebschGraphAdj : DecidableRel clebschGraph.Adj :=
+/-- Adjacency in `clebschGraph` is decidable. -/
+scoped instance instDecidableRelClebschGraphAdj : DecidableRel clebschGraph.Adj :=
   fun x y ↦ inferInstanceAs (Decidable (x - y ∈ clebschGen))
 
 @[simp, grind =]
@@ -428,8 +428,8 @@ lemma clebschWedgeTriangle_def :
       | Sum.inl x, Sum.inr _ => x = 0
       | Sum.inr _, Sum.inl x => x = 0 := by rfl
 
-/-- Adjacency in `SimpleGraph.clebschWedgeTriangle` is decidable. -/
-instance instDecidableRelClebschWedgeTriangleAdj : DecidableRel clebschWedgeTriangle.Adj
+/-- Adjacency in `clebschWedgeTriangle` is decidable. -/
+scoped instance instDecidableRelClebschWedgeTriangleAdj : DecidableRel clebschWedgeTriangle.Adj
   | Sum.inl x, Sum.inl y => inferInstanceAs (Decidable (clebschGraph.Adj x y))
   | Sum.inr i, Sum.inr j => inferInstanceAs (Decidable (i ≠ j))
   | Sum.inl x, Sum.inr _ => inferInstanceAs (Decidable (x = 0))
@@ -910,6 +910,22 @@ theorem not_exists_erdosRogers_isBigO_sub_eps_clebsch :
   rw [hlhs, hrhs] at hmul
   have hlarge : 32 * C + 1 ≤ (m : ℝ) ^ ε := hM m hmM
   linarith
+
+/-- Explicit refutation of the unrestricted statement of Theorem 3, Part 1 (`main.tex` lines
+155–157): it is false that for every finite graph `G` there exists `ε_G > 0` such that
+`f_{F, G}(n) = O(n ^ (1 - ε_G))` for all finite `hom(G)`-free graphs `F` with at least one edge. -/
+theorem not_forall_exists_eps_isBigO_rpow_erdosRogers :
+    ¬ ∀ {W₁ : Type} [Finite W₁] (G : SimpleGraph W₁),
+      ∃ ε_G : ℝ, 0 < ε_G ∧
+        ∀ {W₂ : Type} [Finite W₂] {F : SimpleGraph W₂},
+          IsHomFree F G → F.edgeSet.Nonempty →
+            (fun n : ℕ ↦ (erdosRogers F G n : ℝ)) =O[Filter.atTop]
+              (fun n : ℕ ↦ (n : ℝ) ^ ((1 : ℝ) - ε_G)) := by
+  intro hall
+  obtain ⟨ε, hε, hO⟩ := hall clebschWedgeTriangle
+  exact not_exists_erdosRogers_isBigO_sub_eps_clebsch.2.2
+    ⟨ε, hε, hO isHomFree_clebschDisjointTriangle_clebschWedgeTriangle
+      edgeSet_clebschDisjointTriangle_nonempty⟩
 
 end LinearLowerBound
 

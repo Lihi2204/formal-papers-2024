@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Andreas Hagn, Rainer Kolisch, Giacomo Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch
 Approach for Optimizing Team Formation and Routing for Airport Baggage Handling Tasks with
-Stochastic Travel Times", arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper
+Stochastic Travel Times", arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper
 copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Positivity
 
 Formalization of the foundational combinatorial structures and deterministic parameters from
 Section 2 of Hagn, Kolisch, Dall'Olio, and Weltge
-(`arXiv:2405.20912v1`).
+(`arXiv:2405.20912v6`).
 
 ## Main declarations
 
@@ -50,15 +50,14 @@ Section 2 of Hagn, Kolisch, Dall'Olio, and Weltge
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:problem_description}`,
-  `\eqref{definition_skill_comp_sum}`, `\eqref{definition_skill_comp_leq}`, `arXiv:2405.20912v1`).
+- `sections/problem_description.tex` (Section 2, Eq. (1), Eq. (2), `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -71,7 +70,7 @@ section SkillCompositions
 /-- A skill composition vector `s : Fin K → ℕ` can be assigned to a working profile with cumulative
 skill requirements `req : Fin K → ℕ` if the total workers equal `req 0` and for every skill level
 `k'`, at least `req k'` workers have skill level `≥ k'`. -/
-def IsAssignableSkillComp {K : ℕ} [NeZero K] (req : Fin K → ℕ) (s : Fin K → ℕ) : Prop :=
+@[expose] def IsAssignableSkillComp {K : ℕ} [NeZero K] (req : Fin K → ℕ) (s : Fin K → ℕ) : Prop :=
   (∑ k : Fin K, s k) = req 0 ∧
     ∀ k' : Fin K, req k' ≤ ∑ k ∈ Finset.univ.filter (fun k ↦ k' ≤ k), s k
 
@@ -79,8 +78,7 @@ def IsAssignableSkillComp {K : ℕ} [NeZero K] (req : Fin K → ℕ) (s : Fin K 
 theorem isAssignableSkillComp_def {K : ℕ} [NeZero K] (req s : Fin K → ℕ) :
     IsAssignableSkillComp req s =
       ((∑ k : Fin K, s k) = req 0 ∧
-        ∀ k' : Fin K, req k' ≤ ∑ k ∈ Finset.univ.filter (fun k ↦ k' ≤ k), s k) :=
-  rfl
+        ∀ k' : Fin K, req k' ≤ ∑ k ∈ Finset.univ.filter (fun k ↦ k' ≤ k), s k) := by rfl
 
 instance {K : ℕ} [NeZero K] (req s : Fin K → ℕ) :
     Decidable (IsAssignableSkillComp req s) := by
@@ -168,7 +166,7 @@ def Route.taskSet {n : ℕ} (r : Route n) : Finset (Fin n) :=
 @[simp, grind =]
 theorem Route.mem_taskSet_iff {n : ℕ} (r : Route n) (i : Fin n) :
     i ∈ r.taskSet ↔ i ∈ r.tasks :=
-  List.mem_toFinset
+  List.mem_toFinset (a := i) (l := r.tasks)
 
 /-- Every route has a nonempty task set $\mathcal{I}^r$. -/
 theorem Route.taskSet_nonempty {n : ℕ} (r : Route n) : r.taskSet.Nonempty := by
@@ -179,13 +177,12 @@ theorem Route.taskSet_nonempty {n : ℕ} (r : Route n) : r.taskSet.Nonempty := b
     simp [Route.taskSet, h]
 
 /-- A route is elementary if it visits each task at most once (`r.tasks.Nodup`). -/
-def Route.IsElementary {n : ℕ} (r : Route n) : Prop :=
+@[expose] def Route.IsElementary {n : ℕ} (r : Route n) : Prop :=
   r.tasks.Nodup
 
 /-- Definitional unfolding for `Route.IsElementary`. -/
 theorem Route.isElementary_def {n : ℕ} (r : Route n) :
-    r.IsElementary = r.tasks.Nodup :=
-  rfl
+    r.IsElementary = r.tasks.Nodup := by rfl
 
 instance {n : ℕ} (r : Route n) : Decidable r.IsElementary := by
   unfold Route.IsElementary
@@ -281,8 +278,7 @@ def cumSupply (k : Fin P.numSkills) : ℕ :=
 
 /-- Definitional unfolding for `TaskRoutingProblem.cumSupply`. -/
 theorem cumSupply_def (k : Fin P.numSkills) :
-    P.cumSupply k = ∑ l ∈ Finset.univ.filter (fun l : Fin P.numSkills ↦ k ≤ l), P.supply l :=
-  rfl
+    P.cumSupply k = ∑ l ∈ Finset.univ.filter (fun l : Fin P.numSkills ↦ k ≤ l), P.supply l := by rfl
 
 /-- Cumulative supply $N_k$ is antitone in $k$. -/
 theorem cumSupply_antitone : Antitone P.cumSupply := by
@@ -307,8 +303,7 @@ def earliestPossibleFinish (i : Fin P.numTasks) : ℕ :=
 theorem earliestPossibleFinish_def (i : Fin P.numTasks) :
     P.earliestPossibleFinish i =
       P.earliestStart i +
-        (P.compatProfiles i).inf' (P.compatProfiles_nonempty i) (P.procTime i) :=
-  rfl
+        (P.compatProfiles i).inf' (P.compatProfiles_nonempty i) (P.procTime i) := by rfl
 
 /-- For any compatible profile $q \in \mathcal{Q}_i$,
 $\mathrm{EF}_i \le \mathrm{ES}_i + p_{i,q}$. -/
@@ -324,8 +319,7 @@ def skillComps (q : Fin P.numProfiles) : Finset (Fin P.numSkills → ℕ) :=
 
 /-- Definitional unfolding for `TaskRoutingProblem.skillComps`. -/
 theorem skillComps_def (q : Fin P.numProfiles) :
-    P.skillComps q = skillCompsOfReq (P.req q) :=
-  rfl
+    P.skillComps q = skillCompsOfReq (P.req q) := by rfl
 
 /-- Membership characterization for `TaskRoutingProblem.skillComps`. -/
 @[simp, grind =]
@@ -349,10 +343,10 @@ def routeProfiles (r : Route P.numTasks) : Finset (Fin P.numProfiles) :=
 
 /-- A profile $q$ belongs to $\mathcal{Q}^r$ iff $q \in \mathcal{Q}_i$ for every
 $i \in \mathcal{I}^r$. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_routeProfiles_iff (r : Route P.numTasks) (q : Fin P.numProfiles) :
     q ∈ P.routeProfiles r ↔ ∀ i ∈ r.taskSet, q ∈ P.compatProfiles i := by
-  simp [routeProfiles, Finset.mem_inf']
+  simp [routeProfiles, Finset.mem_inf' r.taskSet_nonempty]
 
 /-- Locations in the routing network: `none` denotes the central depot $d$, and `some i`
 denotes task $i \in \mathcal{I}$. -/
@@ -378,8 +372,7 @@ def delayPenalty (i : Fin P.numTasks) (t : ℕ) : ℝ :=
 /-- Definitional unfolding for `TaskRoutingProblem.delayPenalty`. -/
 theorem delayPenalty_def (i : Fin P.numTasks) (t : ℕ) :
     P.delayPenalty i t =
-      if P.latestFinish i < t then ((t - P.latestFinish i : ℕ) : ℝ) ^ 2 else 0 :=
-  rfl
+      if P.latestFinish i < t then ((t - P.latestFinish i : ℕ) : ℝ) ^ 2 else 0 := by rfl
 
 /-- `delayPenalty` vanishes when $t \le \mathrm{LF}_i$. -/
 @[simp]

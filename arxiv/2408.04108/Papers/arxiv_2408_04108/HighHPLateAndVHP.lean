@@ -15,11 +15,20 @@ module
 -/
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Papers.arxiv_2408_04108.HighHPInduction
 public import Papers.arxiv_2408_04108.ModerateHPInitial
 public import Papers.arxiv_2408_04108.ModerateHPLate
 public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -46,8 +55,9 @@ Formalizes Sections 4.3, 4.4, and Appendix B of Alsaleh, Smith, and Jabbari,
 - **Section 4.4 (Region IV: equilibration)**: slow-time rescaling $\tilde{\tau} = \epsilon t$,
   $C = \epsilon\tilde{C}$, inductive vanishing $\tilde{C}_n(\tilde{\tau}) = 0$ to all orders,
   planar autonomous system (`eq:H-HP-IV-2d-Q0`--`eq:H-HP-IV-2d-I0`), unique equilibrium
-  $(Q_0, I_0) = (0, 1/2)$, Jacobian eigenvalues $0$ and $-\hat{\rho}(1 + \beta)$ with slow and
-  stable manifold tangent directions, and terminal quasi-steady approximation (`eq:H-HP-IV-QSr`).
+  $(Q_0, I_0) = (0, 1/2)$, Jacobian derivative (`HasFDerivAt`), characteristic polynomial and
+  eigenvalues $0$ and $-\hat{\rho}(1 + \beta)$ with slow and stable manifold tangent directions,
+  and terminal quasi-steady approximation (`eq:H-HP-IV-QSr`).
 - **Appendix B (Very high hydrogen peroxide regime $\rho = \epsilon^{-2}\hat{\rho}$)**:
   Region I equilibration $Q_0(t) \to (1 + \beta)^{-1}$ as $t \to \infty$, Region II linear
   vitamin C depletion, and the peroxide-independent switchover time formula $t_{sw}$ (`sec:AppVHP`).
@@ -57,18 +67,20 @@ Formalizes Sections 4.3, 4.4, and Appendix B of Alsaleh, Smith, and Jabbari,
 - `hhpOfHHPIII`, `IsHHPIIIRescaledSol`, `hhpRescaled_iff_hhpIIIRescaled`: Region III crossover
   rescaling and exact equivalence with `IsHHPRescaledSol`.
 - `IsHHPIIIOrder0`, `hhpQ0ss`, `hhpMu`, `hhpQ0ss_pos`, `hhpQ0ss_lt_one`, `hhpQ0ss_steady_state`,
-  `hhpMu_pos`, `hhpIII_P0`, `hhpIII_Q0`, `hhpIII_Cbar0`, `hhpIII_Ibar0`,
+  `hhpMu_pos`, `hhpIIIP0`, `hhpIIIQ0`, `hhpIIICbar0`, `hhpIIIIbar0`,
   `hhpIII_solves_leading_ode`: Region III leading-order corner solutions.
 - `hhpOfHHPIV`, `IsHHPIVRescaledSol`, `hhpRescaled_iff_hhpIVRescaled`, `hhpIV_Ctilde_n_eq_zero`,
   `hhpIV_Ctilde_n_eq_zero_all`: Region IV rescaling and all-orders vanishing of $\tilde{C}_n$.
-- `hhpIVField`, `hhpIV_unique_equilibrium`, `hhpIVJacobian`, `hhpIVJacobian_charpoly`,
+- `hhpIVField`, `hhpIV_unique_equilibrium`, `hhpIVJacobian`, `hhpIVJacobianCLM`,
+  `hhpIVJacobianCLM_apply`, `hhpIVJacobianCLM_basis`, `hhpIVField_hasFDerivAt_equilibrium`,
+  `hhpIVField_fin2_hasFDerivAt_equilibrium`, `hhpIVJacobian_charpoly`,
   `hhpIVJacobian_zero_eigenvector`, `hhpIVJacobian_neg_eigenvector`: Region IV planar dynamics
   and linearization at $(0, 1/2)$.
-- `hhpIV_QS_P0`, `hhpIV_QS_Q0`, `hhpIV_QS_C0`, `hhpIV_QS_I0`, `hhpIV_QS_relation`,
+- `hhpIVQSP0`, `hhpIVQSQ0`, `hhpIVQSC0`, `hhpIVQSI0`, `hhpIV_QS_relation`,
   `hhpIV_QS_at_tausw`, `hhpIV_QS_ode`, `hhpIV_QS_tendsto_atTop`: terminal quasi-steady
   approximation.
-- `VeryHighHPParams`, `IsVHPIOrder0`, `vhpI_Q0_tendsto`, `vhpII_P0`, `vhpII_Q0`, `vhpII_C0`,
-  `vhpII_Itilde0`, `vhpII_solves_leading_ode`, `vhpTausw`, `vhpII_C0_eq_zero_iff`,
+- `VeryHighHPParams`, `IsVHPIOrder0`, `vhpI_Q0_tendsto`, `vhpIIP0`, `vhpIIQ0`, `vhpIIC0`,
+  `vhpIIItilde0`, `vhpII_solves_leading_ode`, `vhpTausw`, `vhpII_C0_eq_zero_iff`,
   `vhpDimensionalTsw`, `vhpDimensionalTsw_eq`: Appendix B very high peroxide regime.
 
 ## Source correspondence
@@ -77,7 +89,7 @@ Formalizes Sections 4.3, 4.4, and Appendix B of Alsaleh, Smith, and Jabbari,
 
 ## Formalization Notes
 
-- Appendix B (`\label{sec:AppVHP}`, line 871): the dimensional switchover time formula writes
+- Appendix B (`sec:AppVHP`, line 871): the dimensional switchover time formula writes
   $k_3 / k_1$ instead of $k_3$ in the denominator when converting from $\tau_{sw}$ via
   $t = (\epsilon k_1 c_0)^{-1} \tau$ (`vhpDimensionalTswPaperFormula_eq`,
   `vhpDimensionalTsw_counterexample`); see `README.md#formalization-notes`.
@@ -110,18 +122,20 @@ $C = \epsilon^{1/2}\bar{C}$, and $I = \epsilon^{1/2}\bar{I}$ (line 645). -/
   C := fun t ↦ Real.sqrt h.q.ε * bar.C ((h.q.ε * t - tausw) / Real.sqrt h.q.ε)
   I := fun t ↦ Real.sqrt h.q.ε * bar.I ((h.q.ε * t - tausw) / Real.sqrt h.q.ε)
 
-/-- Predicate stating that `bar` solves the Region III crossover-rescaled ODE system
-(lines 648–651) with matching initial conditions at $\bar{\tau}_0 = -\tau_{sw}/\epsilon^{1/2}$. -/
+/-- Predicate stating that `bar` solves the Region III crossover-rescaled ODE system on
+$[-\tau_{sw}/\epsilon^{1/2}, \infty)$ (lines 648–651) with matching initial conditions at
+$\bar{\tau}_0 = -\tau_{sw}/\epsilon^{1/2}$. -/
 def IsHHPIIIRescaledSol (h : HighHPParams) (tausw : ℝ) (bar : ReducedTrajectory) : Prop :=
-  (∀ tbar, HasDerivAt (fun s ↦ Real.sqrt h.q.ε * bar.P s)
+  (∀ tbar, -tausw / Real.sqrt h.q.ε ≤ tbar → HasDerivAt (fun s ↦ Real.sqrt h.q.ε * bar.P s)
       (-h.q.ε ^ 2 * h.q.σ * (1 - bar.Q tbar - 2 * Real.sqrt h.q.ε * bar.I tbar) * bar.P tbar -
         h.q.ε ^ 2 * h.q.β * h.q.σ * bar.Q tbar * bar.P tbar) tbar) ∧
-  (∀ tbar, HasDerivAt (fun s ↦ Real.sqrt h.q.ε * bar.Q s)
+  (∀ tbar, -tausw / Real.sqrt h.q.ε ≤ tbar → HasDerivAt (fun s ↦ Real.sqrt h.q.ε * bar.Q s)
       (h.q.ε * h.ρhat * (1 - bar.Q tbar - 2 * Real.sqrt h.q.ε * bar.I tbar) * bar.P tbar -
         h.q.ε * h.q.γ * h.q.σ * (1 - bar.Q tbar - 2 * Real.sqrt h.q.ε * bar.I tbar) * bar.Q tbar -
         h.q.ε * h.q.β * h.ρhat * bar.Q tbar * bar.P tbar) tbar) ∧
-  (∀ tbar, HasDerivAt bar.C (-h.q.σ * bar.I tbar * bar.C tbar) tbar) ∧
-  (∀ tbar, HasDerivAt bar.I
+  (∀ tbar, -tausw / Real.sqrt h.q.ε ≤ tbar →
+    HasDerivAt bar.C (-h.q.σ * bar.I tbar * bar.C tbar) tbar) ∧
+  (∀ tbar, -tausw / Real.sqrt h.q.ε ≤ tbar → HasDerivAt bar.I
       (h.q.γ * h.q.σ * (1 - bar.Q tbar - 2 * Real.sqrt h.q.ε * bar.I tbar) * bar.Q tbar -
         bar.I tbar * bar.C tbar) tbar) ∧
   bar.P (-tausw / Real.sqrt h.q.ε) = 1 ∧
@@ -156,25 +170,34 @@ theorem hhpRescaled_iff_hhpIIIRescaled (h : HighHPParams) (tausw : ℝ)
     calc (h.q.ε * ((tausw + Real.sqrt h.q.ε * tbar) / h.q.ε) - tausw) / Real.sqrt h.q.ε
         = Real.sqrt h.q.ε * tbar / Real.sqrt h.q.ε := by field_simp; ring
       _ = tbar := mul_div_cancel_left₀ tbar hs
+  have ht_nonneg : ∀ {tbar : ℝ}, -tausw / Real.sqrt h.q.ε ≤ tbar →
+      0 ≤ (tausw + Real.sqrt h.q.ε * tbar) / h.q.ε := fun {tbar} htbar ↦ by
+    have hmul := mul_le_mul_of_nonneg_left htbar hs_pos.le
+    rw [mul_div_cancel₀ _ hs] at hmul
+    exact div_nonneg (by linarith) h.q.hε.le
+  have htbar_ge : ∀ {t : ℝ}, 0 ≤ t →
+      -tausw / Real.sqrt h.q.ε ≤ (h.q.ε * t - tausw) / Real.sqrt h.q.ε := fun {t} ht ↦ by
+    rw [div_le_div_iff_of_pos_right hs_pos]
+    linarith [mul_nonneg h.q.hε.le ht]
   rw [isHHPRescaledSol_iff]
   constructor
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
-    refine ⟨fun tbar ↦ ?_, fun tbar ↦ ?_, fun tbar ↦ ?_, fun tbar ↦ ?_,
-      ?_, ?_, ?_, ?_⟩
+    refine ⟨fun tbar htbar ↦ ?_, fun tbar htbar ↦ ?_, fun tbar htbar ↦ ?_,
+      fun tbar htbar ↦ ?_, ?_, ?_, ?_, ?_⟩
     · convert hasDerivAt_affine_scale (c := Real.sqrt h.q.ε) (hinv tbar)
-        (hP ((tausw + Real.sqrt h.q.ε * tbar) / h.q.ε)) rfl using 1
+        (hP ((tausw + Real.sqrt h.q.ε * tbar) / h.q.ε) (ht_nonneg htbar)) rfl using 1
       · ext s; simp only [hhpOfHHPIII]; rw [← hinv, hrt]
       · simp only [hhpOfHHPIII, hrt]; field_simp [hs, hε]
     · convert hasDerivAt_affine_scale (c := Real.sqrt h.q.ε) (hinv tbar)
-        (hQ ((tausw + Real.sqrt h.q.ε * tbar) / h.q.ε)) rfl using 1
+        (hQ ((tausw + Real.sqrt h.q.ε * tbar) / h.q.ε) (ht_nonneg htbar)) rfl using 1
       · ext s; simp only [hhpOfHHPIII]; rw [← hinv, hrt]
       · simp only [hhpOfHHPIII, hrt]; field_simp [hs, hε]
     · convert hasDerivAt_affine_scale (c := (Real.sqrt h.q.ε)⁻¹) (hinv tbar)
-        (hC ((tausw + Real.sqrt h.q.ε * tbar) / h.q.ε)) rfl using 1
+        (hC ((tausw + Real.sqrt h.q.ε * tbar) / h.q.ε) (ht_nonneg htbar)) rfl using 1
       · ext s; simp only [hhpOfHHPIII, inv_mul_cancel_left₀ hs]; rw [← hinv, hrt]
       · simp only [hhpOfHHPIII, hrt]; field_simp [hs]
     · convert hasDerivAt_affine_scale (c := (Real.sqrt h.q.ε)⁻¹) (hinv tbar)
-        (hI ((tausw + Real.sqrt h.q.ε * tbar) / h.q.ε)) rfl using 1
+        (hI ((tausw + Real.sqrt h.q.ε * tbar) / h.q.ε) (ht_nonneg htbar)) rfl using 1
       · ext s; simp only [hhpOfHHPIII, inv_mul_cancel_left₀ hs]; rw [← hinv, hrt]
       · simp only [hhpOfHHPIII, hrt]; field_simp [hs]; rw [hsq]; ring
     · simpa [hhpOfHHPIII] using hP0
@@ -185,22 +208,22 @@ theorem hhpRescaled_iff_hhpIIIRescaled (h : HighHPParams) (tausw : ℝ)
       rw [eq_div_iff hs, mul_comm]
       exact hI0
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
-    refine ⟨fun t ↦ ?_, fun t ↦ ?_, fun t ↦ ?_, fun t ↦ ?_,
+    refine ⟨fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_,
       ?_, ?_, ?_, ?_⟩
     · convert hasDerivAt_affine_scale (c := (Real.sqrt h.q.ε)⁻¹) (hfwd t)
-        (hP ((h.q.ε * t - tausw) / Real.sqrt h.q.ε)) rfl using 1
+        (hP ((h.q.ε * t - tausw) / Real.sqrt h.q.ε) (htbar_ge ht)) rfl using 1
       · ext s; simp only [hhpOfHHPIII, inv_mul_cancel_left₀ hs]; rw [hfwd]
       · simp only [hhpOfHHPIII]; field_simp [hs, hε]
     · convert hasDerivAt_affine_scale (c := (Real.sqrt h.q.ε)⁻¹) (hfwd t)
-        (hQ ((h.q.ε * t - tausw) / Real.sqrt h.q.ε)) rfl using 1
+        (hQ ((h.q.ε * t - tausw) / Real.sqrt h.q.ε) (htbar_ge ht)) rfl using 1
       · ext s; simp only [hhpOfHHPIII, inv_mul_cancel_left₀ hs]; rw [hfwd]
       · simp only [hhpOfHHPIII]; field_simp [hs, hε]
     · convert hasDerivAt_affine_scale (c := Real.sqrt h.q.ε) (hfwd t)
-        (hC ((h.q.ε * t - tausw) / Real.sqrt h.q.ε)) rfl using 1
+        (hC ((h.q.ε * t - tausw) / Real.sqrt h.q.ε) (htbar_ge ht)) rfl using 1
       · ext s; simp only [hhpOfHHPIII]; rw [hfwd]
       · simp only [hhpOfHHPIII]; field_simp [hs]
     · convert hasDerivAt_affine_scale (c := Real.sqrt h.q.ε) (hfwd t)
-        (hI ((h.q.ε * t - tausw) / Real.sqrt h.q.ε)) rfl using 1
+        (hI ((h.q.ε * t - tausw) / Real.sqrt h.q.ε) (htbar_ge ht)) rfl using 1
       · ext s; simp only [hhpOfHHPIII]; rw [hfwd]
       · simp only [hhpOfHHPIII]; field_simp [hs]; rw [hsq]; ring
     · simpa [hhpOfHHPIII] using hP0
@@ -303,23 +326,23 @@ private lemma hhpMu_sq_div_σ (h : HighHPParams) :
   field_simp
 
 /-- Leading-order Region III hydrogen peroxide profile $P_0(\bar{\tau}) = 1$ (line 684). -/
-@[expose] def hhpIII_P0 (_h : HighHPParams) (_tbar : ℝ) : ℝ := 1
+@[expose] def hhpIIIP0 (_h : HighHPParams) (_tbar : ℝ) : ℝ := 1
 
 /-- Leading-order Region III hypoiodous acid profile $Q_0(\bar{\tau}) = Q_0^{ss}$ (line 685). -/
-@[expose] noncomputable def hhpIII_Q0 (h : HighHPParams) (_tbar : ℝ) : ℝ := hhpQ0ss h
+@[expose] noncomputable def hhpIIIQ0 (h : HighHPParams) (_tbar : ℝ) : ℝ := hhpQ0ss h
 
 /-- Leading-order Region III rescaled vitamin C profile
 $\bar{C}_0(\bar{\tau}) =
 \frac{\mu\sqrt{2}\exp(-\mu^2\bar{\tau}^2/2)}{\sqrt{\pi}(\mathrm{erf}(\mu\bar{\tau}/\sqrt{2})+1)}$
 (line 686). -/
-@[expose] noncomputable def hhpIII_Cbar0 (h : HighHPParams) (tbar : ℝ) : ℝ :=
+@[expose] noncomputable def hhpIIICbar0 (h : HighHPParams) (tbar : ℝ) : ℝ :=
   hhpMu h * Real.sqrt 2 * Real.exp (-(hhpMu h) ^ 2 * tbar ^ 2 / 2) /
     (Real.sqrt Real.pi * (TauCeti.Real.erf (hhpMu h * tbar / Real.sqrt 2) + 1))
 
 /-- Leading-order Region III rescaled molecular iodine profile
 $\bar{I}_0(\bar{\tau}) = \bar{C}_0(\bar{\tau})/\sigma + (\mu^2/\sigma)\bar{\tau}$ (line 687). -/
-@[expose] noncomputable def hhpIII_Ibar0 (h : HighHPParams) (tbar : ℝ) : ℝ :=
-  hhpIII_Cbar0 h tbar / h.q.σ + (hhpMu h) ^ 2 / h.q.σ * tbar
+@[expose] noncomputable def hhpIIIIbar0 (h : HighHPParams) (tbar : ℝ) : ℝ :=
+  hhpIIICbar0 h tbar / h.q.σ + (hhpMu h) ^ 2 / h.q.σ * tbar
 
 private lemma hhpIII_denom_pos (r tbar : ℝ) :
     0 < Real.sqrt Real.pi * (TauCeti.Real.erf (r * tbar / Real.sqrt 2) + 1) :=
@@ -327,8 +350,8 @@ private lemma hhpIII_denom_pos (r tbar : ℝ) :
     (by linarith [TauCeti.Real.neg_one_lt_erf (r * tbar / Real.sqrt 2)])
 
 /-- Positivity of the leading-order corner vitamin C profile $\bar{C}_0(\bar{\tau}) > 0$. -/
-theorem hhpIII_Cbar0_pos (h : HighHPParams) (tbar : ℝ) : 0 < hhpIII_Cbar0 h tbar := by
-  rw [hhpIII_Cbar0]
+theorem hhpIII_Cbar0_pos (h : HighHPParams) (tbar : ℝ) : 0 < hhpIIICbar0 h tbar := by
+  rw [hhpIIICbar0]
   exact div_pos
     (mul_pos (mul_pos (hhpMu_pos h) (Real.sqrt_pos.mpr (by norm_num))) (Real.exp_pos _))
     (hhpIII_denom_pos (hhpMu h) tbar)
@@ -336,8 +359,8 @@ theorem hhpIII_Cbar0_pos (h : HighHPParams) (tbar : ℝ) : 0 < hhpIII_Cbar0 h tb
 /-- Riccati differential equation $\frac{d\bar{C}_0}{d\bar{\tau}} =
 -(\mu^2\bar{\tau} + \bar{C}_0)\bar{C}_0$ satisfied in Region III (line 677). -/
 theorem hhpIII_riccati (h : HighHPParams) (tbar : ℝ) :
-    HasDerivAt (hhpIII_Cbar0 h)
-      (-((hhpMu h) ^ 2 * tbar + hhpIII_Cbar0 h tbar) * hhpIII_Cbar0 h tbar) tbar := by
+    HasDerivAt (hhpIIICbar0 h)
+      (-((hhpMu h) ^ 2 * tbar + hhpIIICbar0 h tbar) * hhpIIICbar0 h tbar) tbar := by
   set r := hhpMu h
   have hpi : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have hsqrt2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
@@ -367,34 +390,34 @@ theorem hhpIII_riccati (h : HighHPParams) (tbar : ℝ) :
   have hr : r ≠ 0 := (hhpMu_pos h).ne'
   have hden_ne : den tbar ≠ 0 := (hhpIII_denom_pos r tbar).ne'
   have hdiv := hnum.div hden hden_ne
-  have heq : hhpIII_Cbar0 h = fun s ↦ num s / den s := rfl
+  have heq : hhpIIICbar0 h = fun s ↦ num s / den s := rfl
   rw [heq]
   convert hdiv using 1
   simp only [r]; field_simp [hden_ne, hr]; ring
 
-/-- The closed-form profiles `(hhpIII_P0 h, hhpIII_Q0 h, hhpIII_Cbar0 h, hhpIII_Ibar0 h)` satisfy
+/-- The closed-form profiles `(hhpIIIP0 h, hhpIIIQ0 h, hhpIIICbar0 h, hhpIIIIbar0 h)` satisfy
 the Region III leading-order ODE system (lines 657–661) and match $P_0 = 1$, $Q_0 = Q_0^{ss}$. -/
 theorem hhpIII_solves_leading_ode (h : HighHPParams) :
     IsHHPIIIOrder0 h
-      { P := hhpIII_P0 h
-        Q := hhpIII_Q0 h
-        C := hhpIII_Cbar0 h
-        I := hhpIII_Ibar0 h } ∧
-    hhpIII_P0 h 0 = 1 ∧ hhpIII_Q0 h 0 = hhpQ0ss h := by
+      { P := hhpIIIP0 h
+        Q := hhpIIIQ0 h
+        C := hhpIIICbar0 h
+        I := hhpIIIIbar0 h } ∧
+    hhpIIIP0 h 0 = 1 ∧ hhpIIIQ0 h 0 = hhpQ0ss h := by
   have hσ : h.q.σ ≠ 0 := h.q.hσ.ne'
   have hmu2 := hhpMu_sq_div_σ h
   refine ⟨⟨fun tbar ↦ hasDerivAt_const tbar _, fun tbar ↦ hasDerivAt_const tbar _,
     fun tbar ↦ ?_, fun tbar ↦ ?_⟩, rfl, rfl⟩
   · convert hhpIII_riccati h tbar using 1
-    simp only [hhpIII_Ibar0]; field_simp; ring
+    simp only [hhpIIIIbar0]; field_simp; ring
   · have hlin : HasDerivAt (fun s ↦ (hhpMu h) ^ 2 / h.q.σ * s)
         ((hhpMu h) ^ 2 / h.q.σ) tbar := by
       simpa using (hasDerivAt_id tbar).const_mul ((hhpMu h) ^ 2 / h.q.σ)
-    have heqI : hhpIII_Ibar0 h = fun s ↦
-        hhpIII_Cbar0 h s / h.q.σ + (hhpMu h) ^ 2 / h.q.σ * s := rfl
+    have heqI : hhpIIIIbar0 h = fun s ↦
+        hhpIIICbar0 h s / h.q.σ + (hhpMu h) ^ 2 / h.q.σ * s := rfl
     rw [heqI]
     convert ((hhpIII_riccati h tbar).div_const h.q.σ).add hlin using 1
-    simp only [hhpIII_Q0]
+    simp only [hhpIIIQ0]
     rw [← hmu2]
     field_simp; ring
 
@@ -409,20 +432,20 @@ slow-time trajectory via $\tilde{\tau} = \epsilon t$ and $C(t) = \epsilon\tilde{
   C := fun t ↦ h.q.ε * iv.C (h.q.ε * t)
   I := fun t ↦ iv.I (h.q.ε * t)
 
-/-- Predicate stating that `iv` solves the Region IV slow-timescale rescaled ODE system
-(lines 696–700) with initial conditions $P(0) = 1$, $Q(0) = 0$, $\tilde{C}(0) = \epsilon^{-1}$,
-and $I(0) = \phi$. -/
+/-- Predicate stating that `iv` solves the Region IV slow-timescale rescaled ODE system on
+$[0, \infty)$ (lines 696–700) with initial conditions $P(0) = 1$, $Q(0) = 0$,
+$\tilde{C}(0) = \epsilon^{-1}$, and $I(0) = \phi$. -/
 def IsHHPIVRescaledSol (h : HighHPParams) (iv : ReducedTrajectory) : Prop :=
-  (∀ ttilde, HasDerivAt iv.P
+  (∀ ttilde, 0 ≤ ttilde → HasDerivAt iv.P
       (-h.q.ε * h.q.σ * (1 - iv.Q ttilde - 2 * iv.I ttilde) * iv.P ttilde -
         h.q.ε * h.q.β * h.q.σ * iv.Q ttilde * iv.P ttilde) ttilde) ∧
-  (∀ ttilde, HasDerivAt iv.Q
+  (∀ ttilde, 0 ≤ ttilde → HasDerivAt iv.Q
       (h.ρhat * (1 - iv.Q ttilde - 2 * iv.I ttilde) * iv.P ttilde -
         h.q.γ * h.q.σ * (1 - iv.Q ttilde - 2 * iv.I ttilde) * iv.Q ttilde -
         h.q.β * h.ρhat * iv.Q ttilde * iv.P ttilde) ttilde) ∧
-  (∀ ttilde, HasDerivAt (fun s ↦ h.q.ε * iv.C s)
+  (∀ ttilde, 0 ≤ ttilde → HasDerivAt (fun s ↦ h.q.ε * iv.C s)
       (-h.q.σ * iv.I ttilde * iv.C ttilde) ttilde) ∧
-  (∀ ttilde, HasDerivAt iv.I
+  (∀ ttilde, 0 ≤ ttilde → HasDerivAt iv.I
       (h.q.γ * h.q.σ * (1 - iv.Q ttilde - 2 * iv.I ttilde) * iv.Q ttilde -
         iv.I ttilde * iv.C ttilde) ttilde) ∧
   iv.P 0 = 1 ∧ iv.Q 0 = 0 ∧ iv.C 0 = h.q.ε⁻¹ ∧ iv.I 0 = h.q.φ
@@ -431,24 +454,29 @@ def IsHHPIVRescaledSol (h : HighHPParams) (iv : ReducedTrajectory) : Prop :=
 $\tilde{\tau} = \epsilon t$ and $C = \epsilon\tilde{C}$ (lines 693–700). -/
 theorem hhpRescaled_iff_hhpIVRescaled (h : HighHPParams) (iv : ReducedTrajectory) :
     IsHHPRescaledSol h (hhpOfHHPIV h iv) ↔ IsHHPIVRescaledSol h iv := by
-  have hε : h.q.ε ≠ 0 := h.q.hε.ne'
+  have hε_pos : 0 < h.q.ε := h.q.hε
+  have hε : h.q.ε ≠ 0 := hε_pos.ne'
   have hinv : ∀ s, s / h.q.ε = h.q.ε⁻¹ * s + 0 := fun s ↦ by ring
   have hfwd : ∀ s, h.q.ε * s = h.q.ε * s + 0 := fun s ↦ (add_zero (h.q.ε * s)).symm
   rw [isHHPRescaledSol_iff]
   constructor
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
-    refine ⟨fun ttilde ↦ ?_, fun ttilde ↦ ?_, fun ttilde ↦ ?_, fun ttilde ↦ ?_,
-      ?_, ?_, ?_, ?_⟩
-    · convert hasDerivAt_affine_scale (c := 1) (hinv ttilde) (hP (ttilde / h.q.ε)) rfl using 1
+    refine ⟨fun ttilde htt ↦ ?_, fun ttilde htt ↦ ?_, fun ttilde htt ↦ ?_,
+      fun ttilde htt ↦ ?_, ?_, ?_, ?_, ?_⟩
+    · convert hasDerivAt_affine_scale (c := 1) (hinv ttilde)
+        (hP (ttilde / h.q.ε) (div_nonneg htt hε_pos.le)) rfl using 1
       · ext s; simp only [hhpOfHHPIV, one_mul]; rw [← hinv, mul_div_cancel₀ s hε]
       · simp only [hhpOfHHPIV, mul_div_cancel₀ ttilde hε]; field_simp [hε]
-    · convert hasDerivAt_affine_scale (c := 1) (hinv ttilde) (hQ (ttilde / h.q.ε)) rfl using 1
+    · convert hasDerivAt_affine_scale (c := 1) (hinv ttilde)
+        (hQ (ttilde / h.q.ε) (div_nonneg htt hε_pos.le)) rfl using 1
       · ext s; simp only [hhpOfHHPIV, one_mul]; rw [← hinv, mul_div_cancel₀ s hε]
       · simp only [hhpOfHHPIV, mul_div_cancel₀ ttilde hε]; field_simp [hε]
-    · convert hasDerivAt_affine_scale (c := 1) (hinv ttilde) (hC (ttilde / h.q.ε)) rfl using 1
+    · convert hasDerivAt_affine_scale (c := 1) (hinv ttilde)
+        (hC (ttilde / h.q.ε) (div_nonneg htt hε_pos.le)) rfl using 1
       · ext s; simp only [hhpOfHHPIV, one_mul]; rw [← hinv, mul_div_cancel₀ s hε]
       · simp only [hhpOfHHPIV, mul_div_cancel₀ ttilde hε]; field_simp [hε]
-    · convert hasDerivAt_affine_scale (c := 1) (hinv ttilde) (hI (ttilde / h.q.ε)) rfl using 1
+    · convert hasDerivAt_affine_scale (c := 1) (hinv ttilde)
+        (hI (ttilde / h.q.ε) (div_nonneg htt hε_pos.le)) rfl using 1
       · ext s; simp only [hhpOfHHPIV, one_mul]; rw [← hinv, mul_div_cancel₀ s hε]
       · simp only [hhpOfHHPIV, mul_div_cancel₀ ttilde hε]; field_simp [hε]
     · simpa [hhpOfHHPIV] using hP0
@@ -457,18 +485,22 @@ theorem hhpRescaled_iff_hhpIVRescaled (h : HighHPParams) (iv : ReducedTrajectory
       rwa [mul_comm, mul_eq_one_iff_eq_inv₀ hε] at hC0
     · simpa [hhpOfHHPIV] using hI0
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
-    refine ⟨fun t ↦ ?_, fun t ↦ ?_, fun t ↦ ?_, fun t ↦ ?_,
+    refine ⟨fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_,
       ?_, ?_, ?_, ?_⟩
-    · convert hasDerivAt_affine_scale (c := 1) (hfwd t) (hP (h.q.ε * t)) rfl using 1
+    · convert hasDerivAt_affine_scale (c := 1) (hfwd t)
+        (hP (h.q.ε * t) (mul_nonneg hε_pos.le ht)) rfl using 1
       · ext s; simp only [hhpOfHHPIV, one_mul, add_zero]
       · simp only [hhpOfHHPIV]; field_simp [hε]
-    · convert hasDerivAt_affine_scale (c := 1) (hfwd t) (hQ (h.q.ε * t)) rfl using 1
+    · convert hasDerivAt_affine_scale (c := 1) (hfwd t)
+        (hQ (h.q.ε * t) (mul_nonneg hε_pos.le ht)) rfl using 1
       · ext s; simp only [hhpOfHHPIV, one_mul, add_zero]
       · simp only [hhpOfHHPIV]; field_simp [hε]
-    · convert hasDerivAt_affine_scale (c := 1) (hfwd t) (hC (h.q.ε * t)) rfl using 1
+    · convert hasDerivAt_affine_scale (c := 1) (hfwd t)
+        (hC (h.q.ε * t) (mul_nonneg hε_pos.le ht)) rfl using 1
       · ext s; simp only [hhpOfHHPIV, one_mul, add_zero]
       · simp only [hhpOfHHPIV]; field_simp [hε]
-    · convert hasDerivAt_affine_scale (c := 1) (hfwd t) (hI (h.q.ε * t)) rfl using 1
+    · convert hasDerivAt_affine_scale (c := 1) (hfwd t)
+        (hI (h.q.ε * t) (mul_nonneg hε_pos.le ht)) rfl using 1
       · ext s; simp only [hhpOfHHPIV, one_mul, add_zero]
       · simp only [hhpOfHHPIV]; field_simp [hε]
     · simpa [hhpOfHHPIV] using hP0
@@ -556,6 +588,99 @@ theorem hhpIV_unique_equilibrium (h : HighHPParams) (Q₀ I₀ : ℝ) :
 @[expose] def hhpIVJacobian (h : HighHPParams) : Matrix (Fin 2) (Fin 2) ℝ :=
   ![![-h.ρhat * (1 + h.q.β), -2 * h.ρhat], ![0, 0]]
 
+/-- Continuous linear map on `ℝ × ℝ` induced by `hhpIVJacobian` (line 720). -/
+@[expose] def hhpIVJacobianCLM (h : HighHPParams) : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
+  ((-h.ρhat * (1 + h.q.β)) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+    (-2 * h.ρhat) • ContinuousLinearMap.snd ℝ ℝ ℝ).prod 0
+
+/-- Action of `hhpIVJacobianCLM` agrees with matrix-vector multiplication by `hhpIVJacobian`. -/
+theorem hhpIVJacobianCLM_apply (h : HighHPParams) (v : ℝ × ℝ) :
+    hhpIVJacobianCLM h v =
+      ((hhpIVJacobian h).mulVec ![v.1, v.2] 0,
+        (hhpIVJacobian h).mulVec ![v.1, v.2] 1) := by
+  simp only [hhpIVJacobianCLM, hhpIVJacobian, ContinuousLinearMap.prod_apply,
+    add_apply, smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+    zero_apply, smul_eq_mul, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one]
+  ext <;> ring
+
+/-- Action of `hhpIVJacobianCLM` on the standard basis vectors `(1, 0)` and `(0, 1)` recovers
+the columns of `hhpIVJacobian`. -/
+theorem hhpIVJacobianCLM_basis (h : HighHPParams) :
+    hhpIVJacobianCLM h (1, 0) = (hhpIVJacobian h 0 0, hhpIVJacobian h 1 0) ∧
+    hhpIVJacobianCLM h (0, 1) = (hhpIVJacobian h 0 1, hhpIVJacobian h 1 1) := by
+  constructor <;> simp [hhpIVJacobianCLM, hhpIVJacobian]
+
+/-- The Fréchet derivative of `hhpIVField h` at the equilibrium `(0, 1/2)` is
+`hhpIVJacobianCLM h`, whose matrix representation is `hhpIVJacobian h` (line 720). -/
+theorem hhpIVField_hasFDerivAt_equilibrium (h : HighHPParams) :
+    HasFDerivAt (hhpIVField h) (hhpIVJacobianCLM h) (0, 1 / 2) := by
+  set x₀ : ℝ × ℝ := (0, 1 / 2)
+  set fst := ContinuousLinearMap.fst ℝ ℝ ℝ
+  set snd := ContinuousLinearMap.snd ℝ ℝ ℝ
+  have hfst : HasFDerivAt (fun x : ℝ × ℝ ↦ x.1) fst x₀ := hasFDerivAt_fst
+  have hsnd : HasFDerivAt (fun x : ℝ × ℝ ↦ x.2) snd x₀ := hasFDerivAt_snd
+  have hlin : HasFDerivAt (fun x : ℝ × ℝ ↦ 1 - x.1 - 2 * x.2) (-fst - (2 : ℝ) • snd) x₀ := by
+    have h1 := ((hasFDerivAt_const (1 : ℝ) x₀).sub hfst).sub (hsnd.const_mul 2)
+    rw [zero_sub] at h1
+    exact h1
+  have hprod0 : HasFDerivAt (fun x : ℝ × ℝ ↦ (1 - x.1 - 2 * x.2) * x.1)
+      ((1 - x₀.1 - 2 * x₀.2) • fst + x₀.1 • (-fst - (2 : ℝ) • snd)) x₀ :=
+    hlin.mul hfst
+  have hzero_lin : (1 - x₀.1 - 2 * x₀.2) • fst + x₀.1 • (-fst - (2 : ℝ) • snd) = 0 := by
+    simp [x₀]
+  have hprod :
+      HasFDerivAt (fun x : ℝ × ℝ ↦ (1 - x.1 - 2 * x.2) * x.1) (0 : (ℝ × ℝ) →L[ℝ] ℝ) x₀ := by
+    rwa [hzero_lin] at hprod0
+  have hf2 : HasFDerivAt (fun x : ℝ × ℝ ↦ h.q.γ * h.q.σ * (1 - x.1 - 2 * x.2) * x.1)
+      (0 : (ℝ × ℝ) →L[ℝ] ℝ) x₀ := by
+    have := hprod.const_mul (h.q.γ * h.q.σ)
+    convert this using 1
+    · ext x; ring
+    · simp
+  have hf1 : HasFDerivAt
+      (fun x : ℝ × ℝ ↦ h.ρhat * (1 - x.1 - 2 * x.2) -
+        h.q.γ * h.q.σ * (1 - x.1 - 2 * x.2) * x.1 - h.q.β * h.ρhat * x.1)
+      ((-h.ρhat * (1 + h.q.β)) • fst + (-2 * h.ρhat) • snd) x₀ := by
+    have h1 := ((hlin.const_mul h.ρhat).sub hf2).sub (hfst.const_mul (h.q.β * h.ρhat))
+    have hder_eq :
+        h.ρhat • (-fst - (2 : ℝ) • snd) - (0 : (ℝ × ℝ) →L[ℝ] ℝ) - (h.q.β * h.ρhat) • fst =
+          (-h.ρhat * (1 + h.q.β)) • fst + (-2 * h.ρhat) • snd := by
+      apply ContinuousLinearMap.ext
+      intro v
+      simp [fst, snd]
+      ring
+    rw [hder_eq] at h1
+    exact h1
+  exact hf1.prodMk hf2
+
+/-- In `Fin 2 → ℝ` coordinates, the Fréchet derivative of `hhpIVField h` at `![0, 1/2]` equals the
+continuous linear map `Matrix.toLin' (hhpIVJacobian h)` (line 720). -/
+theorem hhpIVField_fin2_hasFDerivAt_equilibrium (h : HighHPParams) :
+    HasFDerivAt
+      (fun x : Fin 2 → ℝ ↦ ![(hhpIVField h (x 0, x 1)).1, (hhpIVField h (x 0, x 1)).2])
+      (Matrix.toLin' (hhpIVJacobian h)).toContinuousLinearMap ![0, 1 / 2] := by
+  let toPair : (Fin 2 → ℝ) →L[ℝ] ℝ × ℝ :=
+    (ContinuousLinearMap.proj (0 : Fin 2)).prod (ContinuousLinearMap.proj (1 : Fin 2))
+  let ofPairLin : (ℝ × ℝ) →ₗ[ℝ] (Fin 2 → ℝ) :=
+    { toFun := fun p ↦ ![p.1, p.2]
+      map_add' := fun p q ↦ by ext i; fin_cases i <;> rfl
+      map_smul' := fun c p ↦ by ext i; fin_cases i <;> rfl }
+  let ofPair : (ℝ × ℝ) →L[ℝ] (Fin 2 → ℝ) := ofPairLin.toContinuousLinearMap
+  have h1 : HasFDerivAt (ofPair ∘ hhpIVField h) (ofPair.comp (hhpIVJacobianCLM h)) (0, 1 / 2) :=
+    ofPair.hasFDerivAt.comp (0, 1 / 2) (hhpIVField_hasFDerivAt_equilibrium h)
+  have hcomp := h1.comp ![0, 1 / 2] toPair.hasFDerivAt
+  have heq : (Matrix.toLin' (hhpIVJacobian h)).toContinuousLinearMap =
+      (ofPair.comp (hhpIVJacobianCLM h)).comp toPair := by
+    ext v i
+    change ((hhpIVJacobian h).mulVec v) i = ((ofPair.comp (hhpIVJacobianCLM h)).comp toPair) v i
+    fin_cases i <;>
+      simp [ofPair, ofPairLin, toPair, hhpIVJacobianCLM, hhpIVJacobian, Matrix.mulVec, dotProduct]
+  rw [heq]
+  convert hcomp using 1
+  ext x i
+  fin_cases i <;> rfl
+
 /-- Characteristic polynomial of `hhpIVJacobian`, exhibiting eigenvalues $0$ and
 $-\hat{\rho}(1 + \beta)$ (line 720). -/
 theorem hhpIVJacobian_charpoly (h : HighHPParams) :
@@ -584,21 +709,21 @@ theorem hhpIVJacobian_neg_eigenvector (h : HighHPParams) :
 
 /-- Terminal quasi-steady Region IV hydrogen peroxide profile $P_0(\tilde{\tau}) = 1$
 (line 749). -/
-@[expose] def hhpIV_QS_P0 (_h : HighHPParams) (_tausw _ttilde : ℝ) : ℝ := 1
+@[expose] def hhpIVQSP0 (_h : HighHPParams) (_tausw _ttilde : ℝ) : ℝ := 1
 
 /-- Terminal quasi-steady Region IV hypoiodous acid profile
 $Q_0(\tilde{\tau}) = \frac{1 + \beta}{2\beta\gamma\sigma(\tilde{\tau} - \tau_{sw}) +
 (1 + \beta)^2}$ (line 750). -/
-@[expose] noncomputable def hhpIV_QS_Q0 (h : HighHPParams) (tausw ttilde : ℝ) : ℝ :=
+@[expose] noncomputable def hhpIVQSQ0 (h : HighHPParams) (tausw ttilde : ℝ) : ℝ :=
   (1 + h.q.β) / (2 * h.q.β * h.q.γ * h.q.σ * (ttilde - tausw) + (1 + h.q.β) ^ 2)
 
 /-- Terminal quasi-steady Region IV vitamin C profile $C_0(\tilde{\tau}) = 0$ (line 751). -/
-@[expose] def hhpIV_QS_C0 (_h : HighHPParams) (_tausw _ttilde : ℝ) : ℝ := 0
+@[expose] def hhpIVQSC0 (_h : HighHPParams) (_tausw _ttilde : ℝ) : ℝ := 0
 
 /-- Terminal quasi-steady Region IV molecular iodine profile
 $I_0(\tilde{\tau}) = \frac{1}{2}\frac{2\beta\gamma\sigma(\tilde{\tau} - \tau_{sw})}
 {2\beta\gamma\sigma(\tilde{\tau} - \tau_{sw}) + (1 + \beta)^2}$ (line 752). -/
-@[expose] noncomputable def hhpIV_QS_I0 (h : HighHPParams) (tausw ttilde : ℝ) : ℝ :=
+@[expose] noncomputable def hhpIVQSI0 (h : HighHPParams) (tausw ttilde : ℝ) : ℝ :=
   (1 / 2) * (2 * h.q.β * h.q.γ * h.q.σ * (ttilde - tausw) /
     (2 * h.q.β * h.q.γ * h.q.σ * (ttilde - tausw) + (1 + h.q.β) ^ 2))
 
@@ -613,19 +738,19 @@ private lemma hhpIV_QS_denom_pos (h : HighHPParams) {tausw ttilde : ℝ} (ht : t
 /-- Quasi-steady linear conservation relation $I_0(\tilde{\tau}) =
 \frac{1 - (1 + \beta) Q_0(\tilde{\tau})}{2}$ (`eq:H-HP-IV-QSr`, line 728). -/
 theorem hhpIV_QS_relation (h : HighHPParams) {tausw ttilde : ℝ} (ht : tausw ≤ ttilde) :
-    hhpIV_QS_I0 h tausw ttilde = (1 - (1 + h.q.β) * hhpIV_QS_Q0 h tausw ttilde) / 2 := by
+    hhpIVQSI0 h tausw ttilde = (1 - (1 + h.q.β) * hhpIVQSQ0 h tausw ttilde) / 2 := by
   have hd : 2 * h.q.β * h.q.γ * h.q.σ * (ttilde - tausw) + (1 + h.q.β) ^ 2 ≠ 0 :=
     (hhpIV_QS_denom_pos h ht).ne'
-  rw [hhpIV_QS_I0, hhpIV_QS_Q0]
+  rw [hhpIVQSI0, hhpIVQSQ0]
   field_simp
   ring
 
 /-- Initial values of the terminal quasi-steady profiles at $\tilde{\tau} = \tau_{sw}$:
 $Q_0(\tau_{sw}) = (1 + \beta)^{-1}$ and $I_0(\tau_{sw}) = 0$ (line 746). -/
 theorem hhpIV_QS_at_tausw (h : HighHPParams) (tausw : ℝ) :
-    hhpIV_QS_Q0 h tausw tausw = (1 + h.q.β)⁻¹ ∧ hhpIV_QS_I0 h tausw tausw = 0 := by
+    hhpIVQSQ0 h tausw tausw = (1 + h.q.β)⁻¹ ∧ hhpIVQSI0 h tausw tausw = 0 := by
   have h1β : 1 + h.q.β ≠ 0 := (by linarith [h.q.hβ] : 0 < 1 + h.q.β).ne'
-  rw [hhpIV_QS_Q0, hhpIV_QS_I0]
+  rw [hhpIVQSQ0, hhpIVQSI0]
   simp only [sub_self, mul_zero, zero_add, zero_div]
   refine ⟨?_, trivial⟩
   field_simp
@@ -633,8 +758,8 @@ theorem hhpIV_QS_at_tausw (h : HighHPParams) (tausw : ℝ) :
 /-- Terminal quasi-steady differential equation
 $\frac{dQ_0}{d\tilde{\tau}} = -\frac{2\beta\gamma\sigma}{1 + \beta} Q_0^2$ (line 736). -/
 theorem hhpIV_QS_ode (h : HighHPParams) {tausw ttilde : ℝ} (ht : tausw ≤ ttilde) :
-    HasDerivAt (hhpIV_QS_Q0 h tausw)
-      (-(2 * h.q.β * h.q.γ * h.q.σ / (1 + h.q.β)) * (hhpIV_QS_Q0 h tausw ttilde) ^ 2) ttilde := by
+    HasDerivAt (hhpIVQSQ0 h tausw)
+      (-(2 * h.q.β * h.q.γ * h.q.σ / (1 + h.q.β)) * (hhpIVQSQ0 h tausw ttilde) ^ 2) ttilde := by
   have h1β : 1 + h.q.β ≠ 0 := (by linarith [h.q.hβ] : 0 < 1 + h.q.β).ne'
   have hd : 2 * h.q.β * h.q.γ * h.q.σ * (ttilde - tausw) + (1 + h.q.β) ^ 2 ≠ 0 :=
     (hhpIV_QS_denom_pos h ht).ne'
@@ -644,7 +769,7 @@ theorem hhpIV_QS_ode (h : HighHPParams) {tausw ttilde : ℝ} (ht : tausw ≤ tti
     have hlin : HasDerivAt (fun s ↦ s - tausw) 1 ttilde := (hasDerivAt_id ttilde).sub_const tausw
     simpa using (hlin.const_mul (2 * h.q.β * h.q.γ * h.q.σ)).add_const ((1 + h.q.β) ^ 2)
   have hquot := (hasDerivAt_const ttilde (1 + h.q.β)).div hden hd
-  have heq : hhpIV_QS_Q0 h tausw = fun s ↦
+  have heq : hhpIVQSQ0 h tausw = fun s ↦
       (1 + h.q.β) / (2 * h.q.β * h.q.γ * h.q.σ * (s - tausw) + (1 + h.q.β) ^ 2) := rfl
   rw [heq]
   convert hquot using 1
@@ -654,8 +779,8 @@ theorem hhpIV_QS_ode (h : HighHPParams) {tausw ttilde : ℝ} (ht : tausw ≤ tti
 /-- Long-time convergence of the terminal quasi-steady approximation to the equilibrium
 $(Q_0, I_0) = (0, 1/2)$ as $\tilde{\tau} \to +\infty$ (lines 720, 750–752). -/
 theorem hhpIV_QS_tendsto_atTop (h : HighHPParams) (tausw : ℝ) :
-    Tendsto (hhpIV_QS_Q0 h tausw) atTop (nhds 0) ∧
-    Tendsto (hhpIV_QS_I0 h tausw) atTop (nhds (1 / 2)) := by
+    Tendsto (hhpIVQSQ0 h tausw) atTop (nhds 0) ∧
+    Tendsto (hhpIVQSI0 h tausw) atTop (nhds (1 / 2)) := by
   have hc : 0 < 2 * h.q.β * h.q.γ * h.q.σ :=
     mul_pos (mul_pos (mul_pos two_pos h.q.hβ) h.q.hγ) h.q.hσ
   have hden : Tendsto
@@ -663,7 +788,7 @@ theorem hhpIV_QS_tendsto_atTop (h : HighHPParams) (tausw : ℝ) :
       atTop atTop :=
     tendsto_atTop_add_const_right atTop ((1 + h.q.β) ^ 2)
       ((tendsto_atTop_add_const_right atTop (-tausw) tendsto_id).const_mul_atTop hc)
-  have hQ : Tendsto (hhpIV_QS_Q0 h tausw) atTop (nhds 0) := by
+  have hQ : Tendsto (hhpIVQSQ0 h tausw) atTop (nhds 0) := by
     have hlim : Tendsto
         (fun ttilde : ℝ ↦
           (1 + h.q.β) / (2 * h.q.β * h.q.γ * h.q.σ * (ttilde - tausw) + (1 + h.q.β) ^ 2))
@@ -671,11 +796,11 @@ theorem hhpIV_QS_tendsto_atTop (h : HighHPParams) (tausw : ℝ) :
       simpa [div_eq_mul_inv] using (tendsto_inv_atTop_zero.comp hden).const_mul (1 + h.q.β)
     exact hlim
   refine ⟨hQ, ?_⟩
-  have hI_lim : Tendsto (fun ttilde : ℝ ↦ (1 - (1 + h.q.β) * hhpIV_QS_Q0 h tausw ttilde) / 2)
+  have hI_lim : Tendsto (fun ttilde : ℝ ↦ (1 - (1 + h.q.β) * hhpIVQSQ0 h tausw ttilde) / 2)
       atTop (nhds ((1 - (1 + h.q.β) * 0) / 2)) :=
     (tendsto_const_nhds.sub (hQ.const_mul (1 + h.q.β))).div_const 2
   have hev : ∀ᶠ ttilde in atTop,
-      (1 - (1 + h.q.β) * hhpIV_QS_Q0 h tausw ttilde) / 2 = hhpIV_QS_I0 h tausw ttilde := by
+      (1 - (1 + h.q.β) * hhpIVQSQ0 h tausw ttilde) / 2 = hhpIVQSI0 h tausw ttilde := by
     filter_upwards [eventually_ge_atTop tausw] with ttilde ht
     exact (hhpIV_QS_relation h ht).symm
   convert hI_lim.congr' hev using 1
@@ -696,16 +821,16 @@ structure VeryHighHPParams where
   /-- Very-high-peroxide scaling relation $\rho = \epsilon^{-2}\hat{\rho}$. -/
   hρ_eq : q.ρ = (q.ε ^ 2)⁻¹ * ρhat
 
-/-- Leading-order Region I hypoiodous acid ODE
+/-- Leading-order Region I hypoiodous acid ODE on $[0, \infty)$,
 $\frac{dQ_0}{dt} = \hat{\rho}(1 - (1 + \beta)Q_0 - 2I_0)P_0$ in the very high peroxide regime
 (line 853). -/
 def IsVHPIOrder0 (v : VeryHighHPParams) (P₀ I₀ Q₀ : ℝ → ℝ) : Prop :=
-  ∀ t, HasDerivAt Q₀ (v.ρhat * (1 - (1 + v.q.β) * Q₀ t - 2 * I₀ t) * P₀ t) t
+  ∀ t, 0 ≤ t → HasDerivAt Q₀ (v.ρhat * (1 - (1 + v.q.β) * Q₀ t - 2 * I₀ t) * P₀ t) t
 
 /-- Asymptotic equilibration $Q_0(t) \to (1 + \beta)^{-1}$ as $t \to +\infty$ in Region I of
 the very high hydrogen peroxide regime (`sec:AppVHP`, line 855). -/
 theorem vhpI_Q0_tendsto (v : VeryHighHPParams) (hσφ : v.q.σ * v.q.φ < 1) {Q₀ : ℝ → ℝ}
-    (hQ : IsVHPIOrder0 v (fun _ ↦ 1) (mhpI_I0 v.q) Q₀) :
+    (hQ : IsVHPIOrder0 v (fun _ ↦ 1) (mhpII0 v.q) Q₀) :
     Tendsto Q₀ atTop (nhds ((1 + v.q.β)⁻¹)) := by
   set k := v.ρhat * (1 + v.q.β)
   set a := 1 - v.q.σ * v.q.φ
@@ -714,13 +839,14 @@ theorem vhpI_Q0_tendsto (v : VeryHighHPParams) (hσφ : v.q.σ * v.q.φ < 1) {Q�
   have hk : 0 < k := mul_pos v.hρhat h1β
   have ha : 0 < a := sub_pos.mpr hσφ
   let F : ℝ → ℝ := fun t ↦ Real.exp (k * t) * (Q₀ t - Qs)
-  have hF_deriv : ∀ t, HasDerivAt F (-2 * v.ρhat * Real.exp (k * t) * mhpI_I0 v.q t) t := by
-    intro t
+  have hF_deriv : ∀ t, 0 ≤ t →
+      HasDerivAt F (-2 * v.ρhat * Real.exp (k * t) * mhpII0 v.q t) t := by
+    intro t ht
     have hexp : HasDerivAt (fun s ↦ Real.exp (k * s)) (Real.exp (k * t) * k) t := by
       have hlin : HasDerivAt (fun s ↦ k * s) k t := by
         simpa using (hasDerivAt_id t).const_mul k
       exact (Real.hasDerivAt_exp (k * t)).comp t hlin
-    have hmul := hexp.mul ((hQ t).sub_const Qs)
+    have hmul := hexp.mul ((hQ t ht).sub_const Qs)
     convert hmul using 1
     have h1β' : 1 + v.q.β ≠ 0 := h1β.ne'
     dsimp only [k, Qs]
@@ -729,15 +855,15 @@ theorem vhpI_Q0_tendsto (v : VeryHighHPParams) (hσφ : v.q.σ * v.q.φ < 1) {Q�
   have hF_upper : ∀ t, 0 ≤ t → F t ≤ F 0 := by
     have hanti : AntitoneOn F (Set.Ici (0 : ℝ)) :=
       antitoneOn_of_deriv_nonpos (convex_Ici (0 : ℝ))
-        (fun t _ ↦ (hF_deriv t).continuousAt.continuousWithinAt)
-        (fun t _ ↦ (hF_deriv t).differentiableAt.differentiableWithinAt)
+        (fun t ht ↦ (hF_deriv t ht).continuousAt.continuousWithinAt)
+        (fun t ht ↦ (hF_deriv t (interior_subset ht)).differentiableAt.differentiableWithinAt)
         (fun t ht ↦ by
-          rw [(hF_deriv t).deriv]
           have ht0 : 0 ≤ t := by
             rw [interior_Ici] at ht
             exact ht.le
+          rw [(hF_deriv t ht0).deriv]
           have hI0 := (mhpI_I0_bounds hσφ ht0).1
-          have hpos : 0 ≤ 2 * v.ρhat * Real.exp (k * t) * mhpI_I0 v.q t :=
+          have hpos : 0 ≤ 2 * v.ρhat * Real.exp (k * t) * mhpII0 v.q t :=
             mul_nonneg (mul_nonneg (mul_nonneg two_pos.le v.hρhat.le) (Real.exp_pos _).le) hI0
           linarith)
     intro t ht
@@ -758,25 +884,26 @@ theorem vhpI_Q0_tendsto (v : VeryHighHPParams) (hσφ : v.q.σ * v.q.φ < 1) {Q�
   have hdiff_lim : Tendsto (fun t ↦ Q₀ t - Qs) atTop (nhds 0) := by
     by_cases hka : k = a
     · let G : ℝ → ℝ := fun t ↦ F t + 2 * v.ρhat * v.q.φ * t
-      have hG_deriv : ∀ t, HasDerivAt G
-          (-2 * v.ρhat * Real.exp (k * t) * mhpI_I0 v.q t + 2 * v.ρhat * v.q.φ) t := fun t ↦
-        (hF_deriv t).add (by simpa using (hasDerivAt_id t).const_mul (2 * v.ρhat * v.q.φ))
+      have hG_deriv : ∀ t, 0 ≤ t → HasDerivAt G
+          (-2 * v.ρhat * Real.exp (k * t) * mhpII0 v.q t + 2 * v.ρhat * v.q.φ) t :=
+        fun t ht ↦
+          (hF_deriv t ht).add (by simpa using (hasDerivAt_id t).const_mul (2 * v.ρhat * v.q.φ))
       have hG_mono : MonotoneOn G (Set.Ici (0 : ℝ)) :=
         monotoneOn_of_deriv_nonneg (convex_Ici (0 : ℝ))
-          (fun t _ ↦ (hG_deriv t).continuousAt.continuousWithinAt)
-          (fun t _ ↦ (hG_deriv t).differentiableAt.differentiableWithinAt)
+          (fun t ht ↦ (hG_deriv t ht).continuousAt.continuousWithinAt)
+          (fun t ht ↦ (hG_deriv t (interior_subset ht)).differentiableAt.differentiableWithinAt)
           (fun t ht ↦ by
-            rw [(hG_deriv t).deriv]
             have ht0 : 0 ≤ t := by
               rw [interior_Ici] at ht
               exact ht.le
+            rw [(hG_deriv t ht0).deriv]
             have hI_hi := (mhpI_I0_bounds hσφ ht0).2
             have hexp_prod : Real.exp (k * t) * Real.exp (-a * t) = 1 := by
               rw [← Real.exp_add, hka]
               have : a * t + -a * t = 0 := by ring
               rw [this, Real.exp_zero]
-            have hbound : Real.exp (k * t) * mhpI_I0 v.q t ≤ v.q.φ := by
-              calc Real.exp (k * t) * mhpI_I0 v.q t
+            have hbound : Real.exp (k * t) * mhpII0 v.q t ≤ v.q.φ := by
+              calc Real.exp (k * t) * mhpII0 v.q t
                   ≤ Real.exp (k * t) * (v.q.φ * Real.exp (-a * t)) :=
                     mul_le_mul_of_nonneg_left hI_hi (Real.exp_pos _).le
                 _ = v.q.φ * (Real.exp (k * t) * Real.exp (-a * t)) := by ring
@@ -818,32 +945,32 @@ theorem vhpI_Q0_tendsto (v : VeryHighHPParams) (hσφ : v.q.σ * v.q.φ < 1) {Q�
     · have hka' : k - a ≠ 0 := sub_ne_zero.mpr hka
       let c := 2 * v.ρhat * v.q.φ / (k - a)
       let G : ℝ → ℝ := fun t ↦ F t + c * Real.exp ((k - a) * t)
-      have hG_deriv : ∀ t, HasDerivAt G
-          (-2 * v.ρhat * Real.exp (k * t) * mhpI_I0 v.q t +
-            2 * v.ρhat * v.q.φ * Real.exp ((k - a) * t)) t := fun t ↦ by
+      have hG_deriv : ∀ t, 0 ≤ t → HasDerivAt G
+          (-2 * v.ρhat * Real.exp (k * t) * mhpII0 v.q t +
+            2 * v.ρhat * v.q.φ * Real.exp ((k - a) * t)) t := fun t ht ↦ by
         have hexp : HasDerivAt (fun s ↦ Real.exp ((k - a) * s))
             (Real.exp ((k - a) * t) * (k - a)) t := by
           have hlin : HasDerivAt (fun s ↦ (k - a) * s) (k - a) t := by
             simpa using (hasDerivAt_id t).const_mul (k - a)
           exact (Real.hasDerivAt_exp ((k - a) * t)).comp t hlin
-        convert (hF_deriv t).add (hexp.const_mul c) using 1
+        convert (hF_deriv t ht).add (hexp.const_mul c) using 1
         dsimp only [c]
         field_simp
       have hG_mono : MonotoneOn G (Set.Ici (0 : ℝ)) :=
         monotoneOn_of_deriv_nonneg (convex_Ici (0 : ℝ))
-          (fun t _ ↦ (hG_deriv t).continuousAt.continuousWithinAt)
-          (fun t _ ↦ (hG_deriv t).differentiableAt.differentiableWithinAt)
+          (fun t ht ↦ (hG_deriv t ht).continuousAt.continuousWithinAt)
+          (fun t ht ↦ (hG_deriv t (interior_subset ht)).differentiableAt.differentiableWithinAt)
           (fun t ht ↦ by
-            rw [(hG_deriv t).deriv]
             have ht0 : 0 ≤ t := by
               rw [interior_Ici] at ht
               exact ht.le
+            rw [(hG_deriv t ht0).deriv]
             have hI_hi := (mhpI_I0_bounds hσφ ht0).2
             have hexp_split : Real.exp (k * t) * Real.exp (-a * t) = Real.exp ((k - a) * t) := by
               rw [← Real.exp_add]
               ring_nf
-            have hbound : Real.exp (k * t) * mhpI_I0 v.q t ≤ v.q.φ * Real.exp ((k - a) * t) := by
-              calc Real.exp (k * t) * mhpI_I0 v.q t
+            have hbound : Real.exp (k * t) * mhpII0 v.q t ≤ v.q.φ * Real.exp ((k - a) * t) := by
+              calc Real.exp (k * t) * mhpII0 v.q t
                   ≤ Real.exp (k * t) * (v.q.φ * Real.exp (-a * t)) :=
                     mul_le_mul_of_nonneg_left hI_hi (Real.exp_pos _).le
                 _ = v.q.φ * (Real.exp (k * t) * Real.exp (-a * t)) := by ring
@@ -888,31 +1015,31 @@ theorem vhpI_Q0_tendsto (v : VeryHighHPParams) (hσφ : v.q.σ * v.q.φ < 1) {Q�
 
 /-- Leading-order Region II hydrogen peroxide concentration $P_0(\tau) = 1$ in the very high
 peroxide regime (line 861). -/
-@[expose] def vhpII_P0 (_v : VeryHighHPParams) (_τ : ℝ) : ℝ := 1
+@[expose] def vhpIIP0 (_v : VeryHighHPParams) (_τ : ℝ) : ℝ := 1
 
 /-- Leading-order Region II hypoiodous acid concentration $Q_0(\tau) = (1 + \beta)^{-1}$ in the
 very high peroxide regime (line 861). -/
-@[expose] noncomputable def vhpII_Q0 (v : VeryHighHPParams) (_τ : ℝ) : ℝ :=
+@[expose] noncomputable def vhpIIQ0 (v : VeryHighHPParams) (_τ : ℝ) : ℝ :=
   (1 + v.q.β)⁻¹
 
 /-- Leading-order Region II vitamin C concentration
 $C_0(\tau) = 1 - \sigma\phi - \frac{\beta\gamma\sigma^2}{(1 + \beta)^2}\tau$ in the very high
 peroxide regime (line 863). -/
-@[expose] noncomputable def vhpII_C0 (v : VeryHighHPParams) (τ : ℝ) : ℝ :=
+@[expose] noncomputable def vhpIIC0 (v : VeryHighHPParams) (τ : ℝ) : ℝ :=
   1 - v.q.σ * v.q.φ - (v.q.β * v.q.γ * v.q.σ ^ 2 / (1 + v.q.β) ^ 2) * τ
 
 /-- Leading-order Region II rescaled molecular iodine concentration
 $\tilde{I}_0(\tau) = \frac{\gamma\sigma(1 - Q_0(\tau))Q_0(\tau)}{C_0(\tau)}$ in the very high
 peroxide regime (line 861). -/
-@[expose] noncomputable def vhpII_Itilde0 (v : VeryHighHPParams) (τ : ℝ) : ℝ :=
-  v.q.γ * v.q.σ * (1 - vhpII_Q0 v τ) * vhpII_Q0 v τ / vhpII_C0 v τ
+@[expose] noncomputable def vhpIIItilde0 (v : VeryHighHPParams) (τ : ℝ) : ℝ :=
+  v.q.γ * v.q.σ * (1 - vhpIIQ0 v τ) * vhpIIQ0 v τ / vhpIIC0 v τ
 
 /-- Verification of the Region II leading-order vitamin C ODE and matching condition
 $C_0(0) = 1 - \sigma\phi$ in the very high peroxide regime (lines 861–864). -/
 theorem vhpII_solves_leading_ode (v : VeryHighHPParams) :
-    (∀ τ, HasDerivAt (vhpII_C0 v)
-      (-v.q.σ * (v.q.γ * v.q.σ * (1 - vhpII_Q0 v τ) * vhpII_Q0 v τ)) τ) ∧
-    vhpII_C0 v 0 = 1 - v.q.σ * v.q.φ := by
+    (∀ τ, HasDerivAt (vhpIIC0 v)
+      (-v.q.σ * (v.q.γ * v.q.σ * (1 - vhpIIQ0 v τ) * vhpIIQ0 v τ)) τ) ∧
+    vhpIIC0 v 0 = 1 - v.q.σ * v.q.φ := by
   have h1β : 1 + v.q.β ≠ 0 := (by linarith [v.q.hβ] : 0 < 1 + v.q.β).ne'
   refine ⟨fun τ ↦ ?_, ?_⟩
   · have hlin : HasDerivAt (fun s ↦ (v.q.β * v.q.γ * v.q.σ ^ 2 / (1 + v.q.β) ^ 2) * s)
@@ -920,9 +1047,9 @@ theorem vhpII_solves_leading_ode (v : VeryHighHPParams) :
       simpa using (hasDerivAt_id τ).const_mul (v.q.β * v.q.γ * v.q.σ ^ 2 / (1 + v.q.β) ^ 2)
     have hC := (hasDerivAt_const τ (1 - v.q.σ * v.q.φ)).sub hlin
     convert hC using 1
-    · ext s; simp [vhpII_C0]
-    · simp only [vhpII_Q0]; field_simp; ring
-  · simp only [vhpII_C0, mul_zero, sub_zero]
+    · ext s; simp [vhpIIC0]
+    · simp only [vhpIIQ0]; field_simp; ring
+  · simp only [vhpIIC0, mul_zero, sub_zero]
 
 /-- Dimensionless switchover time $\tau_{sw} = \frac{(1 - \sigma\phi)(1 + \beta)^2}
 {\beta\gamma\sigma^2}$ in the very high peroxide regime (`sec:AppVHP`, line 867). -/
@@ -932,14 +1059,14 @@ theorem vhpII_solves_leading_ode (v : VeryHighHPParams) :
 /-- Vanishing of the Region II leading-order vitamin C concentration uniquely at
 $\tau = \tau_{sw}$ in the very high peroxide regime (line 867). -/
 theorem vhpII_C0_eq_zero_iff (v : VeryHighHPParams) (τ : ℝ) :
-    vhpII_C0 v τ = 0 ↔ τ = vhpTausw v := by
+    vhpIIC0 v τ = 0 ↔ τ = vhpTausw v := by
   have hβ : v.q.β ≠ 0 := v.q.hβ.ne'
   have hγ : v.q.γ ≠ 0 := v.q.hγ.ne'
   have hσ : v.q.σ ≠ 0 := v.q.hσ.ne'
   have h1β : 1 + v.q.β ≠ 0 := (by linarith [v.q.hβ] : 0 < 1 + v.q.β).ne'
   have hβγσ : v.q.β * v.q.γ * v.q.σ ^ 2 ≠ 0 :=
     (mul_pos (mul_pos v.q.hβ v.q.hγ) (sq_pos_of_pos v.q.hσ)).ne'
-  rw [vhpII_C0, vhpTausw]
+  rw [vhpIIC0, vhpTausw]
   constructor
   · intro h0
     have hmul : (v.q.β * v.q.γ * v.q.σ ^ 2 / (1 + v.q.β) ^ 2) * τ = 1 - v.q.σ * v.q.φ := by

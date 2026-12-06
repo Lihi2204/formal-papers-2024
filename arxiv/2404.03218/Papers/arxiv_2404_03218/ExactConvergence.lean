@@ -48,7 +48,7 @@ and strong convergence of Algorithm 2 (`ahb0Seq`) under exact data $y$.
 
 ## Formalization Notes
 
-- Proposition 3.4 (`\label{general}`, p. 11) asserts that if
+- Proposition 3.4 (Section 3, p. 11) asserts that if
   $\xi_{n+1} - \xi_n \in \mathrm{Ker}(L(x^\dagger))^\perp$ for all $n$, then $x^* = x^\dagger$.
   This omits the initialization condition $\xi_0^{\mathrm{seq}} - \xi_0 \in
   \mathrm{Ker}(L(x^\dagger))^\perp$ (where $\xi_0$ defines $x^\dagger$); see

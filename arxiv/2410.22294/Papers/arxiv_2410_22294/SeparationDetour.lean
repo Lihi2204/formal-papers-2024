@@ -40,8 +40,8 @@ square `sepSquare (s / 100) x` for `x ∈ X` from Section 4 of Dymond and Kaluž
 ## Source correspondence
 
 - `2d_p.tex` (`arXiv:2410.22294`):
-  `\label{phi_x=phi}`,
-  `\label{claim:gammaBL}`.
+  Section 4, Condition (A) (`2d_p.tex:758`),
+  Section 4, Claim 4 (`2d_p.tex:846-848`).
 
 ## Formalization Notes
 

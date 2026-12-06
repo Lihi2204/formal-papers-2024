@@ -72,8 +72,7 @@ Three statement discrepancies in `arXiv:2411.11849v1` (half-plane convergence do
 
 | Module | Compiled Source Section | Mathematical Content |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2411_11849.lean` | Sections 1–4 | Top-level umbrella re-exporting all formalization modules |
-| `Papers/arxiv_2411_11849/ComplexHarmonic.lean` | Section 1 | Complex generalized/odd harmonic numbers $H_z^{(r)}, O_z^{(r)}$, digamma/polygamma identities (`Eq. (3)`), analyticity/derivatives, and Riemann zeta / Dirichlet eta formulas |
+| `Papers/arxiv_2411_11849/ComplexHarmonic.lean` | Section 1 | Complex generalized/odd harmonic numbers $H_z^{(m)}, O_z^{(m)}$ ($m \in \mathbb{C}$), digamma/polygamma identities (`Eq. (3)`), analyticity/derivatives, and Riemann zeta / Dirichlet eta formulas |
 | `Papers/arxiv_2411_11849/HalfIntegerHarmonic.lean` | Sections 3–4 | `Lemma 1` (`Eqs. (5)–(9)`), finite weighted $H_z^{(2)}$ sums, and stuffle/diagonal Euler-sum relations (remarks following `Theorems 5` and `9`, `Eqs. (29)` and `(46)`) |
 | `Papers/arxiv_2411_11849/BinomialIdentities.lean` | Sections 2–3 | Generalized binomial coefficient $\binom{u}{v}$ via $\Gamma$, `Lemma 2` (`Eqs. (10)–(15)`), Rockett's identity (`Eq. (4)`), and Frisch's identity |
 | `Papers/arxiv_2411_11849/DigammaForwardDiff.lean` | Sections 1–2 | Guillera–Sondow–Boyadzhiev forward-difference expansion of $\psi(z)$ (`Eq. (2)`) and its term-by-term trigamma derivative $\psi^{(1)}(z)$ on $\mathrm{Re}(z) > 0$ |

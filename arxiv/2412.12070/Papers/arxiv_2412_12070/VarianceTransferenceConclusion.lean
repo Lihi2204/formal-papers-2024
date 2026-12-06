@@ -19,7 +19,7 @@ public import Papers.arxiv_2412_12070.VarianceTransference
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
-# Variance Transference Principle Conclusion (Theorem 4.1 `\label{thm: VTP}`)
+# Variance Transference Principle Conclusion (Theorem 4.1)
 
 This module completes the proof of Theorem 4.1 of Chow–Yu, *Simultaneous and
 multiplicative Diophantine approximation on missing-digit fractals* (`arXiv:2412.12070`), without
@@ -34,7 +34,7 @@ Combining the quantitative dyadic variance estimate (`abs_momentVN_sub_lebesgue_
   E_n(\lambda_k)$ on every dyadic block $D_m = [2^{m-1}, 2^m)$ without any upper bound on $\#I_m$.
 - `variance_transference_principle`, `satisfiesVTP_admissibleFunc`, and
   `variance_transference_principle_exists_tau`: full `SatisfiesVTPAlong` and `SatisfiesVTP`
-  conclusions directly from `\eqref{MainAssumption}` and the §2.4 admissible-system bounds.
+  conclusions directly from Eq. (1.1) and the §2.4 admissible-system bounds.
 
 ## Main declarations
 
@@ -45,8 +45,8 @@ Combining the quantitative dyadic variance estimate (`abs_momentVN_sub_lebesgue_
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1401–1404 (Theorem 4.1
-`\label{thm: VTP}`) and lines 1608–1638 (§4.3 VTP conclusion).
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1401–1404 (Theorem 4.1) and
+lines 1608–1638 (§4.3 VTP conclusion).
 -/
 
 public section
@@ -68,7 +68,7 @@ private lemma tendsto_two_pow_sub_one : Filter.Tendsto (fun M : ℕ ↦ 2 ^ M - 
       rw [pow_succ]; omega
   dsimp only [id]; omega
 
-/-- **Per-box dyadic ETP ratio bound under `\eqref{MainAssumption}`**: for every admissible
+/-- **Per-box dyadic ETP ratio bound under Eq. (1.1)**: for every admissible
 function system with two-sided bounds $c_d 2^{-(1 + (1 + \tau)/k) m} \le \mathfrak{d}_m \le 1/2$
 and $c_1 2^{-\tau m} \mathfrak{d}_m \le d_{m,i,j} \le C_2 2^{\tau m} \mathfrak{d}_m$ and
 $(3k + 5)\tau < \frac{k-1}{k} - (k - s)(1 + \frac{1}{k})$, the dyadic block expectation error
@@ -424,9 +424,9 @@ private lemma eventually_half_momentEN_le_of_dyadic_ratio {k : ℕ}
   have hlo := (abs_le.mp (hdiff_le M)).1
   linarith
 
-/-- **Variance Transference Principle (Theorem 4.1 `\label{thm: VTP}`, explicit quantitative
+/-- **Variance Transference Principle (Theorem 4.1, explicit quantitative
 threshold)**: let $k \ge 1$ and let $\mu$ be a Borel probability measure supported on $[0, 1]^k$
-satisfying `\eqref{MainAssumption}` with $k - \frac{k-1}{k+1} < s < \dim_{\ell^1}(\mu)$. For any
+satisfying Eq. (1.1) with $k - \frac{k-1}{k+1} < s < \dim_{\ell^1}(\mu)$. For any
 admissible function system `f = admissibleFunc w y I d` satisfying the §2.4 two-sided bounds with
 small parameter $\tau > 0$ satisfying $(3k + 5)\tau < \frac{k-1}{k} - (k - s)(1 + \frac{1}{k})$,
 `SatisfiesVTPAlong μ f (fun M ↦ 2 ^ M - 1)` holds (with no external `SatisfiesETP` assumption). -/
@@ -666,9 +666,9 @@ theorem satisfiesVTP_admissibleFunc {k : ℕ} (hk : 1 ≤ k)
     variance_transference_principle hk μ hμ_supp hs_gt hs_lt hτ_pos hτ_small hc₁ hC₂ hc_d
       hw_smooth hw_supp hw_nonneg hw_int y I d fd hfd_lb hfd_ub hd_lb hd_ub hd_vol⟩
 
-/-- **Variance Transference Principle (Theorem 4.1 `\label{thm: VTP}`, existential small-$\tau$
+/-- **Variance Transference Principle (Theorem 4.1, existential small-$\tau$
 threshold form)**: for every $k \ge 1$ and Borel probability measure $\mu$ supported on
-$[0, 1]^k$ satisfying `\eqref{MainAssumption}`, $\dim_{\ell^1}(\mu) > k - \frac{k-1}{k+1}$,
+$[0, 1]^k$ satisfying Eq. (1.1), $\dim_{\ell^1}(\mu) > k - \frac{k-1}{k+1}$,
 there exists $\tau_0 > 0$ depending only on $k$ and $\mu$ such that every admissible function
 system with parameter $\tau \in (0, \tau_0)$ satisfies VTP along $N_M = 2^M - 1$ (with no
 external `SatisfiesETP` hypothesis). -/

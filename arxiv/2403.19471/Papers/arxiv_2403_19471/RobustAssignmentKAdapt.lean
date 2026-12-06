@@ -23,8 +23,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Robust Assignment Problem: K-Adaptability Reformulation and Errata 4b
 
-This module formalizes Electronic Companion Section EC.3.3 (`\label{appsub:RAP_Kadapt}`,
-`main.tex` lines 1295–1337) of Merve Bodur, Timothy C. Y. Chan, and Ian Yihang Zhu, *Network Flow
+This module formalizes Electronic Companion Section EC.3.3
+(`main.tex` lines 1295–1337) of Merve Bodur, Timothy C. Y. Chan, and Ian Yihang Zhu, *Network Flow
 Models for Robust Binary Optimization with Selective Adaptability*, `arXiv:2403.19471v1`, under
 standard Lean axioms:
 

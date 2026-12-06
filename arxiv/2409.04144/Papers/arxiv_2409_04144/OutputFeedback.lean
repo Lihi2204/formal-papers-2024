@@ -84,7 +84,7 @@ Section 3.3 of `arXivdecentralized08.tex` (`arXiv:2409.04144v1`):
   controller.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -99,7 +99,7 @@ private lemma isSymm_transpose_mul_mul {n m : Type*} [Fintype m] (M : Matrix m n
   rw [Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
     hS.eq, Matrix.mul_assoc]
 
-private lemma posSemidef_transpose_mul_mul {n m : Type*} [Finite n] [Fintype m]
+private lemma posSemidef_transpose_mul_mul {n m : Type*} [Fintype m]
     (M : Matrix m n ℝ) {S : Matrix m m ℝ} (hS : S.PosSemidef) :
     (Mᵀ * S * M).PosSemidef := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
@@ -210,7 +210,7 @@ variable {n₁ n₂ m₁ m₂ p₁ p₂ : Type*}
 
 /-- Block-diagonal measurement matrix $H = \mathrm{diag}(H_1, H_2)$ combining private output
 matrices $H_1 \in \mathbb{R}^{p_1 \times n_1}$ and $H_2 \in \mathbb{R}^{p_2 \times n_2}$. -/
-def outputMatrix (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ) :
+@[expose] def outputMatrix (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ) :
     Matrix (p₁ ⊕ p₂) (n₁ ⊕ n₂) ℝ :=
   Matrix.fromBlocks H₁ 0 0 H₂
 
@@ -219,7 +219,7 @@ theorem outputMatrix_def (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ 
     outputMatrix H₁ H₂ = Matrix.fromBlocks H₁ 0 0 H₂ := rfl
 
 /-- Block-diagonal output-feedback gain matrix $K^y = \mathrm{diag}(K_1^y, K_2^y)$. -/
-def outputGain (K₁y : Matrix m₁ p₁ ℝ) (K₂y : Matrix m₂ p₂ ℝ) :
+@[expose] def outputGain (K₁y : Matrix m₁ p₁ ℝ) (K₂y : Matrix m₂ p₂ ℝ) :
     Matrix (m₁ ⊕ m₂) (p₁ ⊕ p₂) ℝ :=
   Matrix.fromBlocks K₁y 0 0 K₂y
 
@@ -231,7 +231,7 @@ variable [Fintype p₁] [Fintype p₂]
 
 /-- Effective state-feedback matrix $K^y H = \mathrm{diag}(K_1^y H_1, K_2^y H_2)$ induced by
 decentralized output feedback. -/
-def outputFeedbackGain (K₁y : Matrix m₁ p₁ ℝ) (K₂y : Matrix m₂ p₂ ℝ)
+@[expose] def outputFeedbackGain (K₁y : Matrix m₁ p₁ ℝ) (K₂y : Matrix m₂ p₂ ℝ)
     (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ) : Matrix (m₁ ⊕ m₂) (n₁ ⊕ n₂) ℝ :=
   outputGain K₁y K₂y * outputMatrix H₁ H₂
 
@@ -280,7 +280,7 @@ variable {n₁ n₂ m₁ m₂ p₁ p₂ : Type*} [Fintype n₁] [Fintype n₂]
 
 /-- Stacked measurement vector $y(k) = H x(k) = (H_1 x_1(k), H_2 x_2(k))$ along a state sequence
 `x`. -/
-def outputSignal (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ) (x : ℕ → (n₁ ⊕ n₂) → ℝ)
+@[expose] def outputSignal (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ) (x : ℕ → (n₁ ⊕ n₂) → ℝ)
     (k : ℕ) : (p₁ ⊕ p₂) → ℝ :=
   outputMatrix H₁ H₂ *ᵥ x k
 
@@ -304,7 +304,7 @@ variable [Fintype p₁] [Fintype p₂]
 
 /-- Decentralized output-feedback control vector $u(k) = K^y(k) y(k)$ generated from local
 measurements. -/
-def outputControl (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
+@[expose] def outputControl (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
     (K₁y : ℕ → Matrix m₁ p₁ ℝ) (K₂y : ℕ → Matrix m₂ p₂ ℝ)
     (x : ℕ → (n₁ ⊕ n₂) → ℝ) (k : ℕ) : (m₁ ⊕ m₂) → ℝ :=
   outputGain (K₁y k) (K₂y k) *ᵥ outputSignal H₁ H₂ x k
@@ -343,7 +343,7 @@ variable [Fintype n₁] [Fintype n₂] [Fintype m₁] [Fintype m₂] [Fintype p�
 
 /-- Closed-loop state trajectory under output-feedback gains `(K₁y, K₂y)`:
 $x(0) = x_0$, $x(k + 1) = (A + B K^y(k) H) x(k)$. -/
-def outputTrajectory (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
+@[expose] def outputTrajectory (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
     (K₁y : ℕ → Matrix m₁ p₁ ℝ) (K₂y : ℕ → Matrix m₂ p₂ ℝ)
     (x₀ : (n₁ ⊕ n₂) → ℝ) : ℕ → (n₁ ⊕ n₂) → ℝ
@@ -409,7 +409,7 @@ theorem outputTrajectory_eq_controlTrajectory (A : Matrix (n₁ ⊕ n₂) (n₁ 
 /-- Finite-horizon quadratic cost functional
 $J_N = \sum_{k=0}^{N} [x(k)^\top Q x(k) + u(k)^\top R u(k)] + x(N+1)^\top P_{N+1} x(N+1)$
 evaluated along the closed-loop output-feedback trajectory. -/
-def outputCost (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
+@[expose] def outputCost (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ)
     (Pf : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
     (N : ℕ) (K₁y : ℕ → Matrix m₁ p₁ ℝ) (K₂y : ℕ → Matrix m₂ p₂ ℝ) (x₀ : (n₁ ⊕ n₂) → ℝ) : ℝ :=
@@ -447,6 +447,7 @@ theorem outputCost_eq_sum (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : 
   · rw [← outputTrajectory_eq_controlTrajectory]
 
 /-- Global optimality of a sequence of output-feedback gain pairs `(K₁y, K₂y)` for `outputCost`. -/
+@[expose]
 def IsOptimalOutputGain (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ)
     (Pf : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
@@ -476,6 +477,7 @@ lemma isOptimalOutputGain_iff {A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ}
         outputCost A B Q R Pf H₁ H₂ N K₁y' K₂y' x₀ := Iff.rfl
 
 /-- Stepwise optimality of `(K₁y, K₂y)` at stage `k` with all other stages held fixed. -/
+@[expose]
 def IsStepOptimalOutputGain (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ)
     (Pf : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
@@ -527,7 +529,7 @@ variable {n₁ n₂ : Type*}
 
 /-- State outer-product matrix $X(x) = x x^\top \in \mathbb{R}^{(n_1 \oplus n_2) \times
 (n_1 \oplus n_2)}$. -/
-def outputOuterProd (x : (n₁ ⊕ n₂) → ℝ) : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ :=
+@[expose] def outputOuterProd (x : (n₁ ⊕ n₂) → ℝ) : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ :=
   Matrix.vecMulVec x x
 
 /-- Definitional formula for `outputOuterProd`. -/
@@ -544,7 +546,7 @@ theorem outputOuterProd_isSymm (x : (n₁ ⊕ n₂) → ℝ) : (outputOuterProd 
   ext i j; simp [mul_comm]
 
 /-- `outputOuterProd x` is always positive semidefinite. -/
-theorem outputOuterProd_posSemidef [Finite n₁] [Finite n₂] (x : (n₁ ⊕ n₂) → ℝ) :
+theorem outputOuterProd_posSemidef (x : (n₁ ⊕ n₂) → ℝ) :
     (outputOuterProd x).PosSemidef := by
   simpa only [outputOuterProd_def, star_trivial] using Matrix.posSemidef_vecMulVec_self_star x
 
@@ -578,6 +580,7 @@ theorem outputOuterProd_succ (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B
 
 /-- Single backward step of the output-feedback Riccati recursion:
 $\mathcal{R}(P) = Q + H^\top K^{y\top} R K^y H + (A + B K^y H)^\top P (A + B K^y H)$. -/
+@[expose]
 def outputRiccatiStep (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ)
     (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
@@ -631,6 +634,7 @@ theorem posSemidef_outputRiccatiStep (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂)
   (hQ.add (posSemidef_transpose_mul_mul _ hR)).add (posSemidef_transpose_mul_mul _ hP)
 
 /-- Backward Riccati sequence $P^y(k)$ for $k \le N + 1$, initialized at $P^y(N + 1) = P_f$. -/
+@[expose]
 def outputBackwardRiccati (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ)
     (Pf : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
@@ -823,6 +827,7 @@ theorem outputCost_eq_outputBackwardRiccati (A : Matrix (n₁ ⊕ n₂) (n₁ �
 /-- Output-feedback Hamiltonian functional:
 $H_N^y = \mathrm{tr}[(Q + H^\top K^{y\top} R K^y H) X +
 (A + B K^y H) X (A + B K^y H)^\top P^y_{\mathrm{next}}]$. -/
+@[expose]
 def outputHamiltonian (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ)
     (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
@@ -898,7 +903,7 @@ section UpsilonAndM
 variable {n₁ n₂ m₁ m₂ : Type*} [Fintype n₁] [Fintype n₂]
 
 /-- Auxiliary symmetric cost-to-go control matrix $\Upsilon^y(k) = R + B^\top P^y(k+1) B$. -/
-def outputUpsilonMat (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ) (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ)
+@[expose] def outputUpsilonMat (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ) (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ)
     (Pnext : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ :=
   R + Bᵀ * Pnext * B
 
@@ -923,7 +928,7 @@ theorem outputUpsilonMat_toBlocks₂₁ (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m�
   exact (congr_fun (congr_fun hsymm.eq (Sum.inr i)) (Sum.inl j)).symm
 
 /-- Auxiliary coupling matrix $M^y(k) = B^\top P^y(k+1) A$. -/
-def outputMMat (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ) (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
+@[expose] def outputMMat (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ) (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (Pnext : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) : Matrix (m₁ ⊕ m₂) (n₁ ⊕ n₂) ℝ :=
   Bᵀ * Pnext * A
 
@@ -944,7 +949,7 @@ variable [Fintype n₁] [Fintype n₂] [Fintype m₁] [Fintype m₂] [Fintype p�
 /-- Left-hand side of the first output-feedback optimality equation (`∂H^y/∂K₁^y = 0`):
 $\Upsilon_{11}^y K_1^y H_1 X_{11} H_1^\top + M_{11}^y X_{11} H_1^\top +
 \Upsilon_{12}^y K_2^y H_2 X_{12}^\top H_1^\top + M_{12}^y X_{12}^\top H_1^\top$. -/
-def outputOptExpr₁ (Υ : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ) (M : Matrix (m₁ ⊕ m₂) (n₁ ⊕ n₂) ℝ)
+@[expose] def outputOptExpr₁ (Υ : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ) (M : Matrix (m₁ ⊕ m₂) (n₁ ⊕ n₂) ℝ)
     (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
     (K₁y : Matrix m₁ p₁ ℝ) (K₂y : Matrix m₂ p₂ ℝ)
     (X : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) : Matrix m₁ p₁ ℝ :=
@@ -967,7 +972,7 @@ theorem outputOptExpr₁_def (Υ : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ) (
 off-diagonal block $X_{12}$):
 $(\Upsilon_{12}^y)^\top K_1^y H_1 X_{12} H_2^\top + M_{21}^y X_{12} H_2^\top +
 \Upsilon_{22}^y K_2^y H_2 X_{22} H_2^\top + M_{22}^y X_{22} H_2^\top$. -/
-def outputOptExpr₂ (Υ : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ) (M : Matrix (m₁ ⊕ m₂) (n₁ ⊕ n₂) ℝ)
+@[expose] def outputOptExpr₂ (Υ : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ) (M : Matrix (m₁ ⊕ m₂) (n₁ ⊕ n₂) ℝ)
     (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
     (K₁y : Matrix m₁ p₁ ℝ) (K₂y : Matrix m₂ p₂ ℝ)
     (X : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) : Matrix m₂ p₂ ℝ :=
@@ -987,7 +992,7 @@ theorem outputOptExpr₂_def (Υ : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ) (
         M.toBlocks₂₂ * X.toBlocks₂₂ * H₂ᵀ := rfl
 
 /-- First output-feedback optimality condition at stage `k`: `outputOptExpr₁ ... = 0`. -/
-def outputOptEq₁ (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
+@[expose] def outputOptEq₁ (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ)
     (Pf : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
     (N : ℕ) (x₀ : (n₁ ⊕ n₂) → ℝ)
@@ -998,7 +1003,7 @@ def outputOptEq₁ (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix 
     H₁ H₂ (K₁y k) (K₂y k) (outputOuterProd (outputTrajectory A B H₁ H₂ K₁y K₂y x₀ k)) = 0
 
 /-- Second output-feedback optimality condition at stage `k`: `outputOptExpr₂ ... = 0`. -/
-def outputOptEq₂ (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
+@[expose] def outputOptEq₂ (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ)
     (Pf : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (H₁ : Matrix p₁ n₁ ℝ) (H₂ : Matrix p₂ n₂ ℝ)
     (N : ℕ) (x₀ : (n₁ ⊕ n₂) → ℝ)
@@ -1440,7 +1445,7 @@ theorem outputOptEq₂_literal_X₁₁_counterexample :
       outputOptEq₁ A B Q R Pf H₁ H₂ 0 x₀ K₁y K₂y 0 ∧
       outputOptEq₂ A B Q R Pf H₁ H₂ 0 x₀ K₁y K₂y 0 ∧
       Υ.toBlocks₁₂ᵀ * K₁y 0 * H₁ * X.toBlocks₁₁ * H₂ᵀ +
-        M.toBlocks₂₁ * X.toBlocks₁₁ * H₂ᵀ +
+        M.toBlocks₂₁ * X.toBlocks₁₂ * H₂ᵀ +
         Υ.toBlocks₂₂ * K₂y 0 * H₂ * X.toBlocks₂₂ * H₂ᵀ +
         M.toBlocks₂₂ * X.toBlocks₂₂ * H₂ᵀ ≠ 0 := by
   intro A B Q R Pf H₁ H₂ x₀ K₁y K₂y Pnext Υ M X
@@ -1465,7 +1470,7 @@ theorem outputOptEq₂_literal_X₁₁_counterexample :
   have hopt : IsOptimalOutputGain A B Q R Pf H₁ H₂ 0 x₀ K₁y K₂y :=
     (isOptimalOutputGain_zero_iff hQ.posSemidef hR.posSemidef hPf.posSemidef).mpr ⟨h1, h2⟩
   have hne : Υ.toBlocks₁₂ᵀ * K₁y 0 * H₁ * X.toBlocks₁₁ * H₂ᵀ +
-      M.toBlocks₂₁ * X.toBlocks₁₁ * H₂ᵀ +
+      M.toBlocks₂₁ * X.toBlocks₁₂ * H₂ᵀ +
       Υ.toBlocks₂₂ * K₂y 0 * H₂ * X.toBlocks₂₂ * H₂ᵀ +
       M.toBlocks₂₂ * X.toBlocks₂₂ * H₂ᵀ ≠ 0 := by
     intro hzero

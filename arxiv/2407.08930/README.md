@@ -18,8 +18,6 @@ theorems; the theoretical mirrored-circuit identity (`main.tex:477`) is formaliz
 
 ## Module Structure
 
-- [`Papers/arxiv_2407_08930.lean`](Papers/arxiv_2407_08930/): Top-level umbrella module exporting
-  all five submodules.
 - [`Papers/arxiv_2407_08930/Defs.lean`](Papers/arxiv_2407_08930/Defs.lean): Hardware coupling graphs (`SimpleGraph V`),
   layout distance (`layoutDist`), `b`-overlap (`HasBOverlap`, `IsBNonOverlapping`, `HasLeBOverlap`),
   boundary qubits (`boundaryQubits`, `boundaryQubitsFinset`), `ε`-filtered layouts
@@ -37,13 +35,21 @@ theorems; the theoretical mirrored-circuit identity (`main.tex:477`) is formaliz
   NP-hardness reductions from `Cslib.Complexity.Partition` (via Bin Packing) and
   `Cslib.Complexity.IndependentSet` (Section 3.2.2).
 - [`Papers/arxiv_2407_08930/CompatGraph.lean`](Papers/arxiv_2407_08930/CompatGraph.lean): Appendix E lemmata
-  (Lemma 7, Lemma 8), sparse planar ladder-graph perimeter counterexample, timed
-  Algorithm 3 (`buildCompatGraphM`) and Lemma 4 (Appendix D), and an unconditional non-degenerate
-  6-qubit `2 × 3` hardware witness (`grid2x3_nonvacuity_witness`).
+  (Lemma 7, Lemma 8), sparse planar ladder-graph perimeter counterexample, 4-pass timed
+  Algorithm 3 (`buildCompatGraphM`, executing vertex enumeration, pairwise overlap/raw weights,
+  maximum raw weight, and real-valued edge-weight inversion inside `TimeM ℕ`) and Lemma 4
+  (Appendix D), plus an unconditional non-degenerate 6-qubit `2 × 3` hardware witness
+  (`grid2x3_nonvacuity_witness`).
+- [`Papers/arxiv_2407_08930/BFS.lean`](Papers/arxiv_2407_08930/BFS.lean): Layer-by-layer timed Breadth-First
+  Search connected-component decomposition (`bfsComponentsM`) inside `TimeM ℕ` running in
+  `≤ 2|V| + 2|E|` ticks, with component partition (`bfsComponentsM_spec`) and component edge-count
+  (`bfsComponent_edges_length`) guarantees.
 - [`Papers/arxiv_2407_08930/MaximalClique.lean`](Papers/arxiv_2407_08930/MaximalClique.lean): Counterexamples to literal
   Algorithm 4 pseudocode and repaired timed greedy maximal-clique selection (`selectionProcessM`)
-  built on `Cslib.Algorithms.Lean.TimeM.mergeSort` (Algorithm 4, Lemma 5, Appendix F), plus an
-  unconditional 5-vertex 2-component non-vacuity witness (`selectionProcessM_nonvacuity_witness`).
+  executing `bfsComponentsM`, `Cslib.Algorithms.Lean.TimeM.mergeSort`, `greedyCliqueScanWithEdgesM`,
+  and `sumEdgeWeightsM` over `selected_edges` inside `TimeM ℕ` (Algorithm 4, Lemma 5, Appendix F),
+  plus an unconditional 5-vertex 2-component non-vacuity witness
+  (`selectionProcessM_nonvacuity_witness`).
 
 ## Upstream Libraries Reused
 
@@ -73,10 +79,10 @@ All declarations live in `namespace Papers.arxiv_2407_08930`.
 | Sec. 3.2 ILP (Eqs. (1)–(4), `253–294`) | `SatisfiesILPPairwise`, `SatisfiesILPBigM`, `satisfiesILPPairwise_iff_satisfiesILPBigM`, `isClique_scheduleOfILP`, `satisfiesILPPairwise_ilpOfSchedule`, `ilpObjective_le_zero`, `ilpObjective_neg_of_strict`, `ilp_constraint2_literal_counterexample`, `ilpObjective_trades_off_cardinality_vs_noise` | Literal Eq. (3) counterexample; pairwise/big-M equivalence with compatibility cliques; objective sign and cardinality-vs-noise tradeoff |
 | Sec. 3.2.1 (`298–301`) | `prodBitstringDist`, `marginalDist`, `marginalDist_prodBitstringDist` | Exact recovery of each circuit's distribution by marginalizing out disjoint concurrent circuits |
 | Sec. 3.2.2 (`303–307`) | `BinPackingDecision_npHard`, `polyTimeReducible_BinPackingDecision_NoiseAwareIDS`, `NoiseAwareIDS_npHard`, `exists_hardwareBatchSchedule_iff_binPacking`, `HardwareSingleBatch_npHard` | Formal polynomial-time NP-hardness reductions via Bin Packing and Independent Set, plus exact `m`-qubit hardware batching equivalence |
-| Alg. 3 & Lemma 4 (`318–354, 613–632`) | `compatibilityGraph`, `compatEdgeWeight`, `buildCompatGraphM`, `buildCompatGraphM_ret_mem_iff`, `buildCompatGraphM_time_le`, `buildCompatGraphM_time_le_linear_of_perimeter`, `alg3_boundary_product_not_linear_counterexample`, `grid2x3_nonvacuity_witness` | Exact compatibility-graph construction, sparse planar ladder counterexample, general `O((N·M)² · (n + kMax²))` bound, sharp `O((N·M)² · n)` bound under `kMax² ≤ c · n`, and `2 × 3` witness |
+| Alg. 3 & Lemma 4 (`318–354, 613–632`) | `compatibilityGraph`, `compatEdgeWeight`, `buildCompatGraphM`, `buildCompatGraphM_verts_mem_iff`, `buildCompatGraphM_ret_mem_iff`, `buildCompatGraphM_time_le`, `buildCompatGraphM_time_le_linear_of_perimeter`, `alg3_boundary_product_not_linear_counterexample`, `grid2x3_nonvacuity_witness` | Exact 4-pass weighted compatibility-graph construction inside `TimeM ℕ`, sparse planar ladder counterexample, general `O((N·M)² · (n + kMax²))` bound, sharp `O((N·M)² · n)` bound under `kMax² ≤ c · n`, and `2 × 3` witness |
 | Appendix E Lemma 7 (`636–649`) | `sum_mul_log_le_sum_mul_log_sum`, `sum_mul_clog_le_sum_mul_clog_sum` | `∑ M_g log M_g ≤ (∑ M_g) log (∑ M_g)` in both `ℝ` and `Nat.clog 2` |
 | Appendix E Lemma 8 (`651–663`) | `lemma_b_literal_counterexample`, `sum_mul_le_mul_sum_real`, `sum_mul_le_mul_sum_nat` | Counterexample to reversed literal inequality and repaired `∑ M_g · N_g ≤ (∑ M_g) · (∑ N_g)` |
-| Alg. 4 & Lemma 5 (`378–462, 665–675`) | `selectionProcessM`, `selectionProcessM_isMaximalClique`, `compatibilityGraph_selectionProcessM_isMaximalSchedule`, `selectionProcessM_time_le`, `selectionProcessM_time_le_of_edges_pos`, `selectionProcessM_time_le_real_log`, `alg4_literal_triangle_not_maximal`, `alg4_literal_zero_weight_empty`, `alg4_edgeless_time_counterexample`, `selectionProcessM_nonvacuity_witness` | Counterexamples to literal pseudocode; repaired greedy selection producing a maximal clique/schedule in `O(|V|·|E| + |E| log |E|)` (for `|E| ≥ 1`) with 5-vertex witness |
+| Alg. 4 & Lemma 5 (`378–462, 665–675`) | `bfsComponentsM`, `bfsComponentsM_spec`, `bfsComponentsM_time_le`, `greedyCliqueComponentM`, `sumEdgeWeightsM`, `selectionProcessM`, `selectionProcessM_isMaximalClique`, `compatibilityGraph_selectionProcessM_isMaximalSchedule`, `selectionProcessM_time_le`, `selectionProcessM_time_le_of_edges_pos`, `selectionProcessM_time_le_real_log`, `alg4_literal_triangle_not_maximal`, `alg4_literal_zero_weight_empty`, `alg4_edgeless_time_counterexample`, `selectionProcessM_nonvacuity_witness` | Counterexamples to literal pseudocode; genuine timed BFS + greedy selection + edge-weight summation producing a maximal clique/schedule in `O(|V|·|E| + |E| log |E|)` (for `|E| ≥ 1`) with 5-vertex witness |
 | Sec. 5 mirrored circuit (`477`) | `mirrored_unitary_apply` | Appending `U†` to `U` yields the identity action `(U† · U) ψ = ψ` |
 
 ## Formalization Notes
@@ -142,11 +148,14 @@ standard Lean axioms:
    is dominated by the maximum layout size `n`. On the sparse planar degree-`≤ 3` `2 × n` ladder
    graph (`ladderGraph n`), the disjoint top and bottom row layouts of size `n` have `k₁ = k₂ = n`
    boundary qubits, so `k₁ · k₂ = n²` is not `O(n)`
-   (`Papers.arxiv_2407_08930.alg3_boundary_product_not_linear_counterexample`). The general
-   worst-case bound for Algorithm 3 is `O((N·M)² · (n + kMax²))`
+   (`Papers.arxiv_2407_08930.alg3_boundary_product_not_linear_counterexample`). The 4-pass timed
+   implementation `Papers.arxiv_2407_08930.buildCompatGraphM` executes vertex generation, pairwise
+   overlap checks with raw weights, maximum raw-weight scan, and real-valued edge-weight inversion
+   `max_weight - w₀(e)` inside `TimeM ℕ`; its general worst-case bound is
+   `N + N · M + (N · M)² · ((2 · Δ + 3) · n + kMax² + 3) = O((N·M)² · (n + kMax²))`
    (`Papers.arxiv_2407_08930.buildCompatGraphM_time_le`), and the paper's `O((N·M)² · n)` bound
-   holds sharply whenever layout perimeters satisfy `kMax² ≤ c · n` (for instance, compact 2D
-   regions with `k = O(√n)`)
+   holds sharply (`≤ (2 · Δ + c + 8) · (N · M)² · n`) whenever `1 ≤ N · M`, `1 ≤ n`, and
+   layout perimeters satisfy `kMax² ≤ c · n` (for instance, compact 2D regions with `k = O(√n)`)
    (`Papers.arxiv_2407_08930.buildCompatGraphM_time_le_linear_of_perimeter`).
 6. **Reversed inequality in Appendix E Lemma 8 (`main.tex:651–663`, `arXiv:2407.08930v1`)**:
    The printed statement and final display line write `N · M ≤ ∑_g N_g · M_g` instead of
@@ -168,13 +177,14 @@ standard Lean axioms:
      singleton `{v}`, and the asymptotic expression `|V| · |E| + |E| log |E|` vanishes while BFS
      requires `|V|` steps (`Papers.arxiv_2407_08930.alg4_edgeless_time_counterexample`).
 
-   The repaired algorithm `Papers.arxiv_2407_08930.selectionProcessM` branches on vertex
-   membership (`u ∈ S` vs. `v ∈ S`), seeds isolated components with a single vertex, selects the
-   heaviest component clique via `Option`, and sorts component edges with
-   `Cslib.Algorithms.Lean.TimeM.mergeSort`. It always returns a genuine `Maximal G.IsClique`
-   (`Papers.arxiv_2407_08930.selectionProcessM_isMaximalClique`,
+   The repaired algorithm `Papers.arxiv_2407_08930.selectionProcessM` executes layer-by-layer BFS
+   (`bfsComponentsM` in `BFS.lean`, `≤ 2|V| + 2|E|`), sorts component edges via
+   `Cslib.Algorithms.Lean.TimeM.mergeSort`, branches on vertex membership (`u ∈ S` vs. `v ∈ S`),
+   seeds isolated components with a single vertex, sums `selected_edges` weights via
+   `sumEdgeWeightsM`, and selects the heaviest component clique via `Option`. It always returns a
+   genuine `Maximal G.IsClique` (`Papers.arxiv_2407_08930.selectionProcessM_isMaximalClique`,
    `Papers.arxiv_2407_08930.compatibilityGraph_selectionProcessM_isMaximalSchedule`) in time
-   `≤ 2|V| + 3|E| + 4|V|·|E| + |E|·⌈log₂ |E|⌉` (`Papers.arxiv_2407_08930.selectionProcessM_time_le`),
+   `≤ 4|V| + 4|E| + 4|V|·|E| + |E|·⌈log₂ |E|⌉` (`Papers.arxiv_2407_08930.selectionProcessM_time_le`),
    which simplifies to `O(|V|·|E| + |E| log |E|)` whenever `1 ≤ |E|`
    (`Papers.arxiv_2407_08930.selectionProcessM_time_le_of_edges_pos`,
    `Papers.arxiv_2407_08930.selectionProcessM_time_le_real_log`).

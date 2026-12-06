@@ -17,8 +17,8 @@ import TauCeti.Topology.ConnectedComponents
 /-!
 # Interior-Subset Inheritance, Open-Neighborhood Characterizations, and Component Unions
 
-Formalizes Note L325–327, `\label{lemanbo}` (with
-Claim L583), and `\label{component}` of `arXiv:2403.15595v1` under standard Lean
+Formalizes Note 2.4 (`L325–327`), Proposition 3.18 (with
+Claim L583), and Theorem 3.20 of `arXiv:2403.15595v1` under standard Lean
 axioms.
 
 ## Main declarations
@@ -32,7 +32,7 @@ axioms.
   `component_nc`, `component`, `component_of_sUnion`.
 
 ## Source correspondence & errata
-- `arXiv:2403.15595v1`: Note L325–327, `\label{component}`. Source discrepancies: None.
+- `arXiv:2403.15595v1`: Note 2.4 (`L325–327`), Theorem 3.20. Source discrepancies: None.
 -/
 
 public section
@@ -255,7 +255,7 @@ theorem intaba [T2Space X] (h_int : interior (A : Set X) ⊆ (C : Set X))
     intaba_nc h_int hCA⟩
 end Intaba
 
-/-! ### Part 3: Finite Open Characterization of $NBO_n(X)$ (`\label{lemanbo}` & Claim L583) -/
+/-! ### Part 3: Finite Open Characterization of $NBO_n(X)$ (Proposition 3.18 & Claim L583) -/
 
 section Lemanbo
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
@@ -616,7 +616,7 @@ theorem lemacc_compactsLeComponents {A : NonemptyCompacts X} {n : ℕ} :
 end Lemacc
 
 /-! ### Part 5: Inheritance by Unions of Connected Components
-Note: in the proof prose of `\label{component}` (parts 2 and 3), the boundary-bumping continuum
+Note: in the proof prose of Theorem 3.20 (parts 2 and 3), the boundary-bumping continuum
 $G$ satisfies $D \subsetneq G \subseteq V \subseteq X \setminus C$ (rather than $G \subseteq U$,
 since $C \subseteq U$, $D \subseteq V$, and $U \cap V = \emptyset$). -/
 

@@ -48,10 +48,10 @@ of Yang, Salamatian, Sun, Suresh, and Beirami (arXiv:2404.01730v1):
 ## Source correspondence
 
 - `main.tex` (arXiv:2404.01730v1):
-  - Theorem 1 (`\label{thm:LDP-reward}`, L603–627, L1281–1283): `alignedRewardRate`,
+  - Theorem 1 (L603–627, L1281–1283): `alignedRewardRate`,
     `alignedRewardRate_eq_mismatchedInfoRateOfFullSupport`,
     `isGoodRateFunction_alignedRewardRate`, `aligned_reward_ldp`, `aligned_reward_seqLDP`.
-  - Corollary 1 (`\label{cor:varadhan_ldp}`, L637–649, L1286–1303):
+  - Corollary 1 (L637–649, L1286–1303):
     `renyiCrossEntropy_pmfPi`, `scaled_rewardCumulant_pmfPi`, `scaled_expected_reward_pmfPi`,
     `varadhanDual_alignedRewardRate`, `varadhanIntegral_clampedNegMulPot_eq_mgf`,
     `aligned_reward_cumulant_varadhan`.

@@ -55,16 +55,16 @@ Approach to the Scheduling of Battery-Electric Bus Charging" (`arXiv:2405.11365v
 
 Corresponds to `main.tex` (`arXiv:2405.11365v1`):
 
-- `\label{sec:problemformulation}`, `\label{tab:variables}`: 1-based queue
+- Section 3, Table 1: 1-based queue
   indices `queueIndex`, idle/charger queue split `IsIdleQueue`, `IsChargerQueue`, `busIdleQueue`,
   and fleet visit-chain structure `FleetVisitStructure` with `IsCoherentChain`.
-- `\label{sec:batt_dynamics}` (visit-chain mappings $\Upsilon$, $\Gamma^0$, $\Gamma^f$ and queue
+- Section 3.2 (visit-chain mappings $\Upsilon$, $\Gamma^0$, $\Gamma^f$ and queue
   ordering): `busVisits`, `nonFinalBusVisits`, `IsCoherentChain.reaches_from_firstVisit`,
   `IsCoherentChain.same_bus_time_sep`, `IsCoherentChain.sum_nonFinalBusVisits_step`,
   `IsCoherentChain.forall_ge_of_firstVisit_and_step`.
-- `\label{eq:packconstrs}` (`\label{subeq:space}`–`\label{subeq:vspace}`) and
-  `\label{eq:dynconstrs}` (`\label{subeq:m_time}`–`\label{subeq:m_detach}`,
-  `\label{subeq:m_valid_starts}`–`\label{subeq:m_valid_depart}`): `IsPrintedQueuingFeasible`,
+- Eq. `(3)` (`(3a)`–`(3d)`) and
+  Eq. `(10)` (`(10a)`–`(10f)`,
+  `(10h)`–`(10i)`): `IsPrintedQueuingFeasible`,
   `IsDiscreteQueuingFeasible`,
   `IsDiscreteQueuingFeasible.time_chain`, `printed_eq3a_forces_reverse_order`,
   `discrete_eq10b_forces_prose_order`, `printed_eq3a_counterexample`,
@@ -88,7 +88,7 @@ Corresponds to `main.tex` (`arXiv:2405.11365v1`):
   satisfies `1 ≤ 2 * σ_ii + 2 * ψ_ii` with `2 * σ_ii ≤ 1` and `2 * ψ_ii ≤ 1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_11365
 
@@ -100,7 +100,7 @@ section QueueIndices
 
 /-- 1-based real queue coordinate `(q.val + 1 : ℝ)` representing the discrete queue index
 `q ∈ {1, ..., nQ}` in `ℝ`. -/
-def queueIndex {nQ : ℕ} (q : Fin nQ) : ℝ :=
+@[expose] def queueIndex {nQ : ℕ} (q : Fin nQ) : ℝ :=
   (q.val + 1 : ℝ)
 
 lemma queueIndex_def {nQ : ℕ} (q : Fin nQ) :
@@ -161,7 +161,7 @@ theorem abs_queueIndex_sub_ge_one_of_ne {nQ : ℕ} {q₁ q₂ : Fin nQ} (hne : q
     linarith
 
 /-- Predicate identifying the first `nB` queues of `Fin (nB + nC)` as zero-rate idle queues. -/
-def IsIdleQueue {nB nC : ℕ} (q : Fin (nB + nC)) : Prop :=
+@[expose] def IsIdleQueue {nB nC : ℕ} (q : Fin (nB + nC)) : Prop :=
   q.val < nB
 
 lemma isIdleQueue_def {nB nC : ℕ} (q : Fin (nB + nC)) :
@@ -172,7 +172,7 @@ lemma isIdleQueue_iff {nB nC : ℕ} (q : Fin (nB + nC)) :
     IsIdleQueue q ↔ q.val < nB := Iff.rfl
 
 /-- Predicate identifying the last `nC` queues of `Fin (nB + nC)` as physical charger queues. -/
-def IsChargerQueue {nB nC : ℕ} (q : Fin (nB + nC)) : Prop :=
+@[expose] def IsChargerQueue {nB nC : ℕ} (q : Fin (nB + nC)) : Prop :=
   nB ≤ q.val
 
 lemma isChargerQueue_def {nB nC : ℕ} (q : Fin (nB + nC)) :
@@ -189,7 +189,7 @@ theorem isChargerQueue_iff_not_isIdleQueue {nB nC : ℕ} (q : Fin (nB + nC)) :
 
 /-- Dedicated idle queue assigned to bus `b : Fin nB` inside the combined queue index set
 `Fin (nB + nC)`. -/
-def busIdleQueue {nB nC : ℕ} (b : Fin nB) : Fin (nB + nC) :=
+@[expose] def busIdleQueue {nB nC : ℕ} (b : Fin nB) : Fin (nB + nC) :=
   ⟨b.val, Nat.lt_of_lt_of_le b.isLt (Nat.le_add_right nB nC)⟩
 
 lemma busIdleQueue_def {nB nC : ℕ} (b : Fin nB) :
@@ -250,7 +250,7 @@ abbrev FleetVisitStructure.numQueues {nB nC nV : ℕ} (_ : FleetVisitStructure n
   nB + nC
 
 /-- Finset of all station visits belonging to bus `b`. -/
-def FleetVisitStructure.busVisits {nB nC nV : ℕ} (F : FleetVisitStructure nB nC nV)
+@[expose] def FleetVisitStructure.busVisits {nB nC nV : ℕ} (F : FleetVisitStructure nB nC nV)
     (b : Fin nB) : Finset (Fin nV) :=
   Finset.univ.filter (fun i ↦ F.busOf i = b)
 
@@ -267,7 +267,8 @@ lemma FleetVisitStructure.mem_busVisits_iff {nB nC nV : ℕ} (F : FleetVisitStru
 
 /-- Finset of all non-final station visits belonging to bus `b` (those `i` with
 `F.nextVisit i ≠ none`). -/
-def FleetVisitStructure.nonFinalBusVisits {nB nC nV : ℕ} (F : FleetVisitStructure nB nC nV)
+@[expose] def FleetVisitStructure.nonFinalBusVisits {nB nC nV : ℕ}
+    (F : FleetVisitStructure nB nC nV)
     (b : Fin nB) : Finset (Fin nV) :=
   Finset.univ.filter (fun i ↦ F.busOf i = b ∧ F.nextVisit i ≠ none)
 
@@ -286,7 +287,7 @@ lemma FleetVisitStructure.mem_nonFinalBusVisits_iff {nB nC nV : ℕ}
 /-- Coherence predicate asserting that `F : FleetVisitStructure nB nC nV` partitions `Fin nV` into
 acyclic, chronologically ordered per-bus visit chains running from `F.firstVisit b` to
 `F.finalVisit b` within `[0, F.horizon]`. -/
-def FleetVisitStructure.IsCoherentChain {nB nC nV : ℕ}
+@[expose] def FleetVisitStructure.IsCoherentChain {nB nC nV : ℕ}
     (F : FleetVisitStructure nB nC nV) : Prop :=
   0 ≤ F.horizon ∧
   (∀ i : Fin nV, 0 ≤ F.arrivalTime i ∧ F.arrivalTime i ≤ F.departDeadline i ∧
@@ -330,11 +331,11 @@ lemma FleetVisitStructure.isCoherentChain_iff {nB nC nV : ℕ}
       (∀ i₁ i₂ j : Fin nV, F.nextVisit i₁ = some j → F.nextVisit i₂ = some j → i₁ = i₂) ∧
       (∀ j : Fin nV, j = F.firstVisit (F.busOf j) ∨ ∃ i : Fin nV, F.nextVisit i = some j) ∧
       (∃ rank : Fin nV → ℕ, ∀ i j : Fin nV, F.nextVisit i = some j → rank i < rank j) :=
-  Iff.rfl
+  by rfl
 
 /-- Iterated `k`-step partial successor along `F.nextVisit`, returning `none` if the chain
 terminates before `k` steps. -/
-def FleetVisitStructure.nextVisitIter {nB nC nV : ℕ} (F : FleetVisitStructure nB nC nV) :
+@[expose] def FleetVisitStructure.nextVisitIter {nB nC nV : ℕ} (F : FleetVisitStructure nB nC nV) :
     ℕ → Fin nV → Option (Fin nV)
   | 0, i => some i
   | k + 1, i => (F.nextVisitIter k i).bind F.nextVisit
@@ -543,11 +544,11 @@ end FleetVisitChain
 section DiscreteQueuing
 
 /-- Printed Section 3.1 discrete queuing constraints using literal Eq. `(3a)`
-(`\label{subeq:space}`: `1 ≤ v i - v j - (ψ i j - 1) * (F.numQueues : ℝ)`), together with the
+(`1 ≤ v i - v j - (ψ i j - 1) * (F.numQueues : ℝ)`), together with the
 temporal Big-$M$ and disjunctive ordering constraints, `s i + u i = d i`,
 `F.arrivalTime i ≤ u i ≤ F.horizon - s i`, `d i ≤ F.departDeadline i`, `0 ≤ s i`, discrete queue
 assignment `v i = queueIndex q`, and binary indicators `σ, ψ`. -/
-def IsPrintedQueuingFeasible {nB nC nV : ℕ} (F : FleetVisitStructure nB nC nV)
+@[expose] def IsPrintedQueuingFeasible {nB nC nV : ℕ} (F : FleetVisitStructure nB nC nV)
     (u d s v : Fin nV → ℝ) (σ ψ : Fin nV → Fin nV → ℝ) : Prop :=
   (∀ i j : Fin nV, IsBinary (σ i j) ∧ IsBinary (ψ i j)) ∧
   (∀ i j : Fin nV, i ≠ j →
@@ -599,13 +600,13 @@ lemma isPrintedQueuingFeasible_iff {nB nC nV : ℕ} (F : FleetVisitStructure nB 
         u i ≤ F.horizon - s i ∧
         d i ≤ F.departDeadline i ∧
         0 ≤ s i ∧
-        ∃ q : Fin (nB + nC), v i = queueIndex q) := Iff.rfl
+        ∃ q : Fin (nB + nC), v i = queueIndex q) := by rfl
 
-/-- Section 3.3 discrete queuing constraints using Eq. `(10b)` (`\label{subeq:m_space}`:
-`1 ≤ v j - v i - (ψ i j - 1) * (F.numQueues : ℝ)` via `Optimization.IsUnitStripPackingBigM`),
+/-- Section 3.3 discrete queuing constraints using Eq. `(10b)`
+(`1 ≤ v j - v i - (ψ i j - 1) * (F.numQueues : ℝ)` via `Optimization.IsUnitStripPackingBigM`),
 together with `s i + u i = d i`, `F.arrivalTime i ≤ u i ≤ F.horizon - s i`,
 `d i ≤ F.departDeadline i`, `0 ≤ s i`, and discrete queue assignment `v i = queueIndex q`. -/
-def IsDiscreteQueuingFeasible {nB nC nV : ℕ} (F : FleetVisitStructure nB nC nV)
+@[expose] def IsDiscreteQueuingFeasible {nB nC nV : ℕ} (F : FleetVisitStructure nB nC nV)
     (u d s v : Fin nV → ℝ) (σ ψ : Fin nV → Fin nV → ℝ) : Prop :=
   IsUnitStripPackingBigM F.horizon F.numQueues s u v σ ψ ∧
   (∀ i : Fin nV,
@@ -639,7 +640,7 @@ lemma isDiscreteQueuingFeasible_iff {nB nC nV : ℕ} (F : FleetVisitStructure nB
         u i ≤ F.horizon - s i ∧
         d i ≤ F.departDeadline i ∧
         0 ≤ s i ∧
-        ∃ q : Fin (nB + nC), v i = queueIndex q) := Iff.rfl
+        ∃ q : Fin (nB + nC), v i = queueIndex q) := by rfl
 
 /-- Temporal ordering chain for any feasible discrete queuing schedule:
 `F.arrivalTime i ≤ u i ≤ d i ≤ F.departDeadline i` for every visit `i`. -/
@@ -848,7 +849,7 @@ theorem not_exists_idle_queuing_of_lt_buses {nB nQ : ℕ} (h : nQ < nB) (T : ℝ
 /-- Concrete two-bus, two-charger, five-visit fleet benchmark over horizon `T = 12`:
 bus `0` executes visits `0 → 2 → 4` (`[0, 2]`, `[4, 6]`, `[9, 12]`) and bus `1` executes visits
 `1 → 3` (`[1, 3]`, `[5, 8]`), exhibiting overlapping inter-bus layovers (`[1, 2]` and `[5, 6]`). -/
-def twoBusFiveVisitFleet : FleetVisitStructure 2 2 5 where
+@[expose] def twoBusFiveVisitFleet : FleetVisitStructure 2 2 5 where
   busOf := fun i ↦ if i.val = 0 ∨ i.val = 2 ∨ i.val = 4 then 0 else 1
   nextVisit := fun i ↦
     if i.val = 0 then some ⟨2, by decide⟩

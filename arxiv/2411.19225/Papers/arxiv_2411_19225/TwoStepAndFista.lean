@@ -25,7 +25,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 /-!
 # Two-Step Benchmark and FISTA One-Step Cross-Power Spectrum Estimation
 
-This module formalizes Section 3 (`sec:fista`) of Carini, Furci, and Sommariva
+This module formalizes Section 3 of Carini, Furci, and Sommariva
 (`arXiv:2411.19225v1`), proved under standard Lean axioms.
 
 ## Main declarations
@@ -54,11 +54,11 @@ This module formalizes Section 3 (`sec:fista`) of Carini, Furci, and Sommariva
 
 ## Source correspondence
 
-Corresponds to `template.tex` Section `\label{sec:fista}`:
-`\eqref{eq:def_fwd_matrix}` (`fwdBlockMatrix`, `kronecker_self_mulVec_eq_smartKronMulVec`);
-Section `\label{sec:two_step}` & `\eqref{eq:mne_onestep}` (`tikhonovObj`, `tikhonovEstimate`,
+Corresponds to `template.tex` Section 3:
+Eq. (6) (`fwdBlockMatrix`, `kronecker_self_mulVec_eq_smartKronMulVec`);
+Subsection 3.1 & Eq. (7) (`tikhonovObj`, `tikhonovEstimate`,
 `isUniqueMin_tikhonovObj`, `twoStepTimeSeries`, `welchCrossPowerSpectrum`,
-`twoStepWelchEstimator`); `\eqref{eq:l1_opt_pb}`–`\eqref{eq:def_L}` & Remark 3.1
+`twoStepWelchEstimator`); Eqs. (10)–(12) & Remark 3.1
 (`oneStepSmoothObj`, `oneStepGrad`, `oneStepLassoObj`, `shrinkageOp`, `oneStepLipschitz`,
 `hasLipschitzGrad_oneStepSmoothObj`, `oneStepLipschitz_sharp`); Proposition 3.1, Algorithm 1,
 and Theorem 3.1
@@ -67,13 +67,13 @@ and Theorem 3.1
 
 ## Formalization Notes
 
-None. Algorithm 1 initializes $t_0 = 0$ (so $t_1 = 1$ and $(t_0 - 1)/t_1 = -1$) with guard
+Algorithm 1 initializes $t_0 = 0$ (so $t_1 = 1$ and $(t_0 - 1)/t_1 = -1$) with guard
 $k \le K$ and $e \le \varepsilon$; `alg1Seq` and `alg1Run` follow the algorithm verbatim and
 Theorem 3.1 (`alg1Seq_isSymm_antisymm`) holds verbatim for $t_0 = 0$, while
 `fista_oneStepLasso_convergence` uses `TauCeti.nesterovWeight` with $t_0 = 1$.
 -/
 
-@[expose] public section
+public section
 
 namespace PaperLib
 end PaperLib
@@ -157,13 +157,13 @@ noncomputable def tikhonovObj {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι�
 lemma tikhonovObj_def {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (G : Matrix ι₂ ι₁ ℝ) (y : EuclideanSpace ℝ ι₂) (lam : ℝ) :
     tikhonovObj G y lam =
-      fun x : EuclideanSpace ℝ ι₁ ↦ ‖WithLp.toLp 2 (G *ᵥ x.ofLp) - y‖ ^ 2 + lam * ‖x‖ ^ 2 := rfl
+      fun x : EuclideanSpace ℝ ι₁ ↦ ‖WithLp.toLp 2 (G *ᵥ x.ofLp) - y‖ ^ 2 + lam * ‖x‖ ^ 2 := by rfl
 
 /-- Evaluation formula for `tikhonovObj`. -/
 @[simp, grind =]
 lemma tikhonovObj_apply {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
     (G : Matrix ι₂ ι₁ ℝ) (y : EuclideanSpace ℝ ι₂) (lam : ℝ) (x : EuclideanSpace ℝ ι₁) :
-    tikhonovObj G y lam x = ‖WithLp.toLp 2 (G *ᵥ x.ofLp) - y‖ ^ 2 + lam * ‖x‖ ^ 2 := rfl
+    tikhonovObj G y lam x = ‖WithLp.toLp 2 (G *ᵥ x.ofLp) - y‖ ^ 2 + lam * ‖x‖ ^ 2 := by rfl
 
 /-- Normal matrix $G^\top G + \lambda I$ for the Tikhonov regularized inverse problem. -/
 def tikhonovMatrix {ι₁ ι₂ : Type*} [Fintype ι₂] [DecidableEq ι₁]
@@ -171,10 +171,10 @@ def tikhonovMatrix {ι₁ ι₂ : Type*} [Fintype ι₂] [DecidableEq ι₁]
 
 /-- Definitional equality for `tikhonovMatrix`. -/
 lemma tikhonovMatrix_def {ι₁ ι₂ : Type*} [Fintype ι₂] [DecidableEq ι₁]
-    (G : Matrix ι₂ ι₁ ℝ) (lam : ℝ) : tikhonovMatrix G lam = Gᵀ * G + lam • 1 := rfl
+    (G : Matrix ι₂ ι₁ ℝ) (lam : ℝ) : tikhonovMatrix G lam = Gᵀ * G + lam • 1 := by rfl
 
 /-- For $\lambda > 0$, the Tikhonov normal matrix $G^\top G + \lambda I$ is positive definite. -/
-theorem posDef_tikhonovMatrix {ι₁ ι₂ : Type*} [Finite ι₁] [Fintype ι₂] [DecidableEq ι₁]
+theorem posDef_tikhonovMatrix {ι₁ ι₂ : Type*} [Fintype ι₂] [DecidableEq ι₁]
     (G : Matrix ι₂ ι₁ ℝ) {lam : ℝ} (hlam : 0 < lam) : (tikhonovMatrix G lam).PosDef := by
   have hgram : (Gᵀ * G).PosSemidef := by
     rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
@@ -189,7 +189,7 @@ noncomputable def tikhonovEstimate {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintyp
 /-- Definitional equality for `tikhonovEstimate`. -/
 lemma tikhonovEstimate_def {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂] [DecidableEq ι₁]
     (G : Matrix ι₂ ι₁ ℝ) (y : EuclideanSpace ℝ ι₂) (lam : ℝ) :
-    tikhonovEstimate G y lam = WithLp.toLp 2 ((tikhonovMatrix G lam)⁻¹ *ᵥ (Gᵀ *ᵥ y.ofLp)) := rfl
+    tikhonovEstimate G y lam = WithLp.toLp 2 ((tikhonovMatrix G lam)⁻¹ *ᵥ (Gᵀ *ᵥ y.ofLp)) := by rfl
 
 /-- Exact quadratic expansion of `tikhonovObj` around `tikhonovEstimate` for $0 < \lambda$. -/
 theorem tikhonovObj_eq_add_norm_sq {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂] [DecidableEq ι₁]
@@ -265,7 +265,7 @@ noncomputable def twoStepTimeSeries {ι₁ ι₂ T : Type*} [Fintype ι₁] [Fin
 /-- Definitional equality for `twoStepTimeSeries`. -/
 lemma twoStepTimeSeries_def {ι₁ ι₂ T : Type*} [Fintype ι₁] [Fintype ι₂] [DecidableEq ι₁]
     (G : Matrix ι₂ ι₁ ℝ) (y : T → EuclideanSpace ℝ ι₂) (lam : ℝ) (t : T) :
-    twoStepTimeSeries G y lam t = tikhonovEstimate G (y t) lam := rfl
+    twoStepTimeSeries G y lam t = tikhonovEstimate G (y t) lam := by rfl
 
 end TikhonovBenchmark
 
@@ -282,13 +282,13 @@ noncomputable def segmentDFT {ι : Type*} (L : ℕ) (w : Fin L → ℝ) (xSeg : 
 /-- Definitional equality for `segmentDFT`. -/
 lemma segmentDFT_def {ι : Type*} (L : ℕ) (w : Fin L → ℝ) (xSeg : Fin L → (ι → ℝ)) (f : ℝ) :
     segmentDFT L w xSeg f = fun j ↦ (1 / (L : ℂ)) * ∑ τ : Fin L, (xSeg τ j : ℂ) * (w τ : ℂ) *
-      Complex.exp (-2 * Real.pi * Complex.I * (τ : ℕ) * f / (L : ℂ)) := rfl
+      Complex.exp (-2 * Real.pi * Complex.I * (τ : ℕ) * f / (L : ℂ)) := by rfl
 
 /-- Entrywise evaluation of `segmentDFT`. -/
 @[simp, grind =]
 lemma segmentDFT_apply {ι : Type*} (L : ℕ) (w : Fin L → ℝ) (xSeg : Fin L → (ι → ℝ)) (f : ℝ)
     (j : ι) : segmentDFT L w xSeg f j = (1 / (L : ℂ)) * ∑ τ : Fin L, (xSeg τ j : ℂ) * (w τ : ℂ) *
-      Complex.exp (-2 * Real.pi * Complex.I * (τ : ℕ) * f / (L : ℂ)) := rfl
+      Complex.exp (-2 * Real.pi * Complex.I * (τ : ℕ) * f / (L : ℂ)) := by rfl
 
 /-- Symmetric Hamming window of length $L$: $1$ for $L \le 1$, and
 $0.54 - 0.46 \cos(2\pi \tau / (L - 1))$ for $L \ge 2$. -/
@@ -298,7 +298,7 @@ noncomputable def hammingWindow (L : ℕ) (τ : Fin L) : ℝ :=
 /-- Definitional equality for `hammingWindow`. -/
 lemma hammingWindow_def (L : ℕ) (τ : Fin L) :
     hammingWindow L τ = if L ≤ 1 then 1 else
-      (27 / 50 : ℝ) - (23 / 50 : ℝ) * Real.cos (2 * Real.pi * τ / ((L : ℝ) - 1)) := rfl
+      (27 / 50 : ℝ) - (23 / 50 : ℝ) * Real.cos (2 * Real.pi * τ / ((L : ℝ) - 1)) := by rfl
 
 /-- Every entry of the Hamming window is strictly positive. -/
 theorem hammingWindow_pos (L : ℕ) (τ : Fin L) : 0 < hammingWindow L τ := by
@@ -311,7 +311,7 @@ noncomputable def windowPower (L : ℕ) (w : Fin L → ℝ) : ℝ := (1 / (L : �
 
 /-- Definitional equality for `windowPower`. -/
 lemma windowPower_def (L : ℕ) (w : Fin L → ℝ) :
-    windowPower L w = (1 / (L : ℝ)) * ∑ τ : Fin L, w τ ^ 2 := rfl
+    windowPower L w = (1 / (L : ℝ)) * ∑ τ : Fin L, w τ ^ 2 := by rfl
 
 /-- Mean squared window power is always nonnegative. -/
 theorem windowPower_nonneg (L : ℕ) (w : Fin L → ℝ) : 0 ≤ windowPower L w :=
@@ -336,7 +336,7 @@ lemma welchCrossPowerSpectrum_def {ι : Type*} (L P : ℕ) (w : Fin L → ℝ)
     (xSeg : Fin P → Fin L → (ι → ℝ)) (f : ℝ) :
     welchCrossPowerSpectrum L P w xSeg f =
       (((L : ℝ) / ((P : ℝ) * windowPower L w) : ℝ) : ℂ) • ∑ p : Fin P,
-        Matrix.vecMulVec (segmentDFT L w (xSeg p) f) (star (segmentDFT L w (xSeg p) f)) := rfl
+        Matrix.vecMulVec (segmentDFT L w (xSeg p) f) (star (segmentDFT L w (xSeg p) f)) := by rfl
 
 /-- Entrywise evaluation of `welchCrossPowerSpectrum`. -/
 @[simp, grind =]
@@ -348,7 +348,7 @@ lemma welchCrossPowerSpectrum_apply {ι : Type*} (L P : ℕ) (w : Fin L → ℝ)
   rw [welchCrossPowerSpectrum_def, Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul]; rfl
 
 /-- Welch's cross-power spectrum estimator is always Hermitian. -/
-theorem welchCrossPowerSpectrum_isHermitian {ι : Type*} [Finite ι] (L P : ℕ) (w : Fin L → ℝ)
+theorem welchCrossPowerSpectrum_isHermitian {ι : Type*} (L P : ℕ) (w : Fin L → ℝ)
     (xSeg : Fin P → Fin L → (ι → ℝ)) (f : ℝ) :
     (welchCrossPowerSpectrum L P w xSeg f).IsHermitian := by
   rw [welchCrossPowerSpectrum_def]
@@ -362,7 +362,7 @@ theorem welchCrossPowerSpectrum_isHermitian {ι : Type*} [Finite ι] (L P : ℕ)
 
 /-- For $0 < L$, $0 < P$, and $0 < W$, Welch's cross-power spectrum estimator is positive
 semidefinite. -/
-theorem welchCrossPowerSpectrum_posSemidef {ι : Type*} [Finite ι] (L P : ℕ) (hL : 0 < L)
+theorem welchCrossPowerSpectrum_posSemidef {ι : Type*} (L P : ℕ) (hL : 0 < L)
     (hP : 0 < P) {w : Fin L → ℝ} (hW : 0 < windowPower L w)
     (xSeg : Fin P → Fin L → (ι → ℝ)) (f : ℝ) :
     (welchCrossPowerSpectrum L P w xSeg f).PosSemidef := by
@@ -386,7 +386,8 @@ lemma twoStepWelchEstimator_def {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype �
     (G : Matrix ι₂ ι₁ ℝ) (L P : ℕ) (w : Fin L → ℝ)
     (ySeg : Fin P → Fin L → EuclideanSpace ℝ ι₂) (lam f : ℝ) :
     twoStepWelchEstimator G L P w ySeg lam f =
-      welchCrossPowerSpectrum L P w (fun p τ ↦ (twoStepTimeSeries G (ySeg p) lam τ).ofLp) f := rfl
+      welchCrossPowerSpectrum L P w (fun p τ ↦ (twoStepTimeSeries G (ySeg p) lam τ).ofLp) f := by
+  rfl
 
 /-- The two-step Welch estimator matrix is Hermitian. -/
 theorem twoStepWelchEstimator_isHermitian {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
@@ -415,7 +416,7 @@ variable {ι ι₁ ι₂ : Type*}
 def l1Norm [Fintype ι] (v : EuclideanSpace ℝ ι) : ℝ := ∑ i : ι, |v i|
 
 /-- Definitional equality for `l1Norm`. -/
-lemma l1Norm_def [Fintype ι] (v : EuclideanSpace ℝ ι) : l1Norm v = ∑ i : ι, |v i| := rfl
+lemma l1Norm_def [Fintype ι] (v : EuclideanSpace ℝ ι) : l1Norm v = ∑ i : ι, |v i| := by rfl
 
 /-- `l1Norm` is always nonnegative. -/
 theorem l1Norm_nonneg [Fintype ι] (v : EuclideanSpace ℝ ι) : 0 ≤ l1Norm v :=
@@ -464,12 +465,12 @@ noncomputable def oneStepSmoothObj (s : EuclideanSpace ℝ ((ι₁ × ι₁) ⊕
 
 /-- Definitional equality for `oneStepSmoothObj`. -/
 lemma oneStepSmoothObj_def : oneStepSmoothObj G b =
-    fun s ↦ ‖WithLp.toLp 2 (fwdBlockMatrix G *ᵥ s.ofLp - b.ofLp)‖ ^ 2 := rfl
+    fun s ↦ ‖WithLp.toLp 2 (fwdBlockMatrix G *ᵥ s.ofLp - b.ofLp)‖ ^ 2 := by rfl
 
 /-- Evaluation formula for `oneStepSmoothObj`. -/
 @[simp, grind =]
 lemma oneStepSmoothObj_apply (s : EuclideanSpace ℝ ((ι₁ × ι₁) ⊕ (ι₁ × ι₁))) :
-    oneStepSmoothObj G b s = ‖WithLp.toLp 2 (fwdBlockMatrix G *ᵥ s.ofLp - b.ofLp)‖ ^ 2 := rfl
+    oneStepSmoothObj G b s = ‖WithLp.toLp 2 (fwdBlockMatrix G *ᵥ s.ofLp - b.ofLp)‖ ^ 2 := by rfl
 
 /-- `oneStepSmoothObj` equals twice `Optimization.leastSquaresObj` applied to `fwdBlockMatrix G`.
 -/
@@ -492,14 +493,15 @@ noncomputable def oneStepGrad (s : EuclideanSpace ℝ ((ι₁ × ι₁) ⊕ (ι�
 
 /-- Definitional equality for `oneStepGrad`. -/
 lemma oneStepGrad_def : oneStepGrad G b = fun s ↦
-    WithLp.toLp 2 ((2 : ℝ) • ((fwdBlockMatrix G)ᵀ *ᵥ (fwdBlockMatrix G *ᵥ s.ofLp - b.ofLp))) := rfl
+    WithLp.toLp 2 ((2 : ℝ) • ((fwdBlockMatrix G)ᵀ *ᵥ (fwdBlockMatrix G *ᵥ s.ofLp - b.ofLp))) := by
+  rfl
 
 /-- Coordinate evaluation of `oneStepGrad`. -/
 @[simp, grind =]
 lemma oneStepGrad_apply (s : EuclideanSpace ℝ ((ι₁ × ι₁) ⊕ (ι₁ × ι₁)))
     (p : (ι₁ × ι₁) ⊕ (ι₁ × ι₁)) :
     oneStepGrad G b s p =
-      2 * ((fwdBlockMatrix G)ᵀ *ᵥ (fwdBlockMatrix G *ᵥ s.ofLp - b.ofLp)) p := rfl
+      2 * ((fwdBlockMatrix G)ᵀ *ᵥ (fwdBlockMatrix G *ᵥ s.ofLp - b.ofLp)) p := by rfl
 
 /-- Full one-step $\ell_1$-regularized objective $\|\mathcal{G} s - b\|_2^2 + \lambda \|s\|_1$. -/
 noncomputable def oneStepLassoObj (lam : ℝ) (s : EuclideanSpace ℝ ((ι₁ × ι₁) ⊕ (ι₁ × ι₁))) : ℝ :=
@@ -507,12 +509,12 @@ noncomputable def oneStepLassoObj (lam : ℝ) (s : EuclideanSpace ℝ ((ι₁ ×
 
 /-- Definitional equality for `oneStepLassoObj`. -/
 lemma oneStepLassoObj_def (lam : ℝ) :
-    oneStepLassoObj G b lam = fun s ↦ oneStepSmoothObj G b s + lam * l1Norm s := rfl
+    oneStepLassoObj G b lam = fun s ↦ oneStepSmoothObj G b s + lam * l1Norm s := by rfl
 
 /-- Evaluation formula for `oneStepLassoObj`. -/
 @[simp, grind =]
 lemma oneStepLassoObj_apply (lam : ℝ) (s : EuclideanSpace ℝ ((ι₁ × ι₁) ⊕ (ι₁ × ι₁))) :
-    oneStepLassoObj G b lam s = oneStepSmoothObj G b s + lam * l1Norm s := rfl
+    oneStepLassoObj G b lam s = oneStepSmoothObj G b s + lam * l1Norm s := by rfl
 
 end OneStepObjs
 
@@ -522,7 +524,7 @@ noncomputable def shrinkageOp (α : ℝ) (x : EuclideanSpace ℝ ι) : Euclidean
 
 /-- Definitional equality for `shrinkageOp`. -/
 lemma shrinkageOp_def (α : ℝ) (x : EuclideanSpace ℝ ι) :
-    shrinkageOp α x = EuclideanSpace.softThreshold α x := rfl
+    shrinkageOp α x = EuclideanSpace.softThreshold α x := by rfl
 
 /-- Coordinatewise evaluation of `shrinkageOp`. -/
 @[simp, grind =]
@@ -563,7 +565,7 @@ theorem isHermitian_transpose_mul_self {ι₁ ι₂ : Type*} [Fintype ι₂]
   exact Matrix.isHermitian_conjTranspose_mul_self G
 
 /-- Any real Gram matrix $G^\top G$ is positive semidefinite. -/
-theorem posSemidef_transpose_mul_self {ι₁ ι₂ : Type*} [Finite ι₁] [Fintype ι₂]
+theorem posSemidef_transpose_mul_self {ι₁ ι₂ : Type*} [Fintype ι₂]
     (G : Matrix ι₂ ι₁ ℝ) : (Gᵀ * G).PosSemidef := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
   exact Matrix.posSemidef_conjTranspose_mul_self G
@@ -577,7 +579,7 @@ noncomputable def maxEigenvalue {ι : Type*} [Fintype ι] [Nonempty ι] [Decidab
 /-- Definitional equality for `maxEigenvalue`. -/
 lemma maxEigenvalue_def {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
     {H : Matrix ι ι ℝ} (hH : H.IsHermitian) :
-    maxEigenvalue hH = Finset.univ.sup' Finset.univ_nonempty hH.eigenvalues := rfl
+    maxEigenvalue hH = Finset.univ.sup' Finset.univ_nonempty hH.eigenvalues := by rfl
 
 /-- Every eigenvalue of a Hermitian matrix is bounded above by `maxEigenvalue`. -/
 theorem eigenvalues_le_maxEigenvalue {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
@@ -963,7 +965,7 @@ lemma alg1Init_def {ι : Type*} (S0 : Matrix ι ι ℂ) :
     alg1Init S0 =
       { s₁ := WithLp.toLp 2 (S0.map Complex.re).vec, s₂ := WithLp.toLp 2 (S0.map Complex.im).vec
         w₁ := WithLp.toLp 2 (S0.map Complex.re).vec, w₂ := WithLp.toLp 2 (S0.map Complex.im).vec
-        t := 0, step := 0, relErr := 0 } := rfl
+        t := 0, step := 0, relErr := 0 } := by rfl
 
 /-- Single proximal-gradient and Nesterov-extrapolation step updating `(k, s_k, t_k, w_k, e_k)`.
 -/
@@ -991,7 +993,7 @@ lemma alg1Step_def {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype ι₂]
       let t' := (1 + Real.sqrt (1 + 4 * st.t ^ 2)) / 2; let β := (st.t - 1) / t'
       { s₁ := s₁', s₂ := s₂', w₁ := s₁' + β • (s₁' - st.s₁), w₂ := s₂' + β • (s₂' - st.s₂)
         t := t', step := st.step + 1
-        relErr := (l1Norm (s₁' - st.s₁) + l1Norm (s₂' - st.s₂)) / (l1Norm s₁' + l1Norm s₂') } :=
+        relErr := (l1Norm (s₁' - st.s₁) + l1Norm (s₂' - st.s₂)) / (l1Norm s₁' + l1Norm s₂') } := by
   rfl
 
 /-- Bounded loop with iteration and relative-change guard `st.step ≤ K ∧ st.relErr ≤ eps`. -/
@@ -1017,11 +1019,11 @@ noncomputable def alg1Seq : ℕ → Alg1State ι₁
   | k + 1 => alg1Step G SY lam L (alg1Seq k)
 
 /-- Initial iterate `alg1Seq ... 0 = alg1Init S0`. -/
-@[simp, grind =] lemma alg1Seq_zero : alg1Seq G SY S0 lam L 0 = alg1Init S0 := rfl
+@[simp, grind =] lemma alg1Seq_zero : alg1Seq G SY S0 lam L 0 = alg1Init S0 := by rfl
 
 /-- Successor iterate `alg1Seq ... (k + 1) = alg1Step ... (alg1Seq ... k)`. -/
 @[simp, grind =] lemma alg1Seq_succ (k : ℕ) :
-    alg1Seq G SY S0 lam L (k + 1) = alg1Step G SY lam L (alg1Seq G SY S0 lam L k) := rfl
+    alg1Seq G SY S0 lam L (k + 1) = alg1Step G SY lam L (alg1Seq G SY S0 lam L k) := by rfl
 
 /-- Exact step counter along `alg1Seq`. -/
 @[simp, grind =] lemma alg1Seq_step (k : ℕ) : (alg1Seq G SY S0 lam L k).step = k := by
@@ -1035,7 +1037,7 @@ noncomputable def alg1Run (K : ℕ) (eps : ℝ) : Alg1State ι₁ :=
 
 /-- Definitional equality for `alg1Run`. -/
 lemma alg1Run_def (K : ℕ) (eps : ℝ) :
-    alg1Run G SY S0 lam L K eps = alg1Loop G SY lam L K eps (alg1Init S0) := rfl
+    alg1Run G SY S0 lam L K eps = alg1Loop G SY lam L K eps (alg1Init S0) := by rfl
 
 /-- Every step of `alg1Loop` started on `alg1Seq ... k` lands on some `alg1Seq ... m`. -/
 theorem alg1Loop_eq_alg1Seq (K : ℕ) (eps : ℝ) :

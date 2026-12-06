@@ -45,22 +45,24 @@ Lean axioms.
   $\pi_2(\lfloor x \rfloor)$ via Selberg's sieve upper bound.
 - `Papers.«arxiv-2402.13214».summable_one_div_twinPrimeMemberSet`: Brun's theorem on the
   convergence of $\sum_{p_2 \in \mathbb{P}_2} 1 / p_2$.
-- `Papers.«arxiv-2402.13214».primeSubseq2_upper_bound_lt_twinPrime_upper_bound`: strict comparison
+- `Papers.arxiv_2402_13214.primeSubseq2_upper_bound_lt_twinPrime_upper_bound`: strict comparison
   between the asymptotic upper-bound expressions in Eq. (15) and Eq. (20) for $x > e$.
+- `Papers.arxiv_2402_13214.sum_one_div_primeSubseq2_le_100`,
+  `Papers.arxiv_2402_13214.sum_one_div_twinPrimeMemberSet_le_100`,
+  `Papers.arxiv_2402_13214.sum_one_div_primeSubseq2_lt_twinPrimeMemberSet_le_100`: exact
+  reciprocal-sum evaluations and strict comparison at $x = 100$ (Table 3, row `1E02`).
 
 ## Source correspondence
 
 - `EJPAM_4979.tex` (`arXiv:2402.13214v1`):
-  - Section 5 (`lines 505–510`): Eq. (`\label{eq:15}`) and convergence of
-    $\sum_{p'' \in \mathbb{P}''} 1/p''$.
-  - Section 6 (`lines 553–564`): Eq. (`\label{eq:17}`) and divergence of
-    $\sum_{p' \in \mathbb{P}'} 1/p'$.
-  - Section 7 (`lines 623–628`): Eq. (`\label{eq:20}`), Brun's theorem, and comparison of
-    Eq. (`\label{eq:15}`) with Eq. (`\label{eq:20}`).
-  - Section 8 (`lines 629–670`): Table (`\label{table:reciprocal}`) small-prime comparison.
+  - Section 5 (`lines 505–510`): Eq. (15) and convergence of $\sum_{p'' \in \mathbb{P}''} 1/p''$.
+  - Section 6 (`lines 553–564`): Eq. (17) and divergence of $\sum_{p' \in \mathbb{P}'} 1/p'$.
+  - Section 7 (`lines 623–628`): Eq. (20), Brun's theorem, and comparison of Eq. (15) with
+    Eq. (20).
+  - Section 8 (`lines 629–670`): Table 3 reciprocal-sum comparison and small-prime checks.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set
 
@@ -632,6 +634,7 @@ structure IsTwinPrimeMember (p : ℕ) : Prop where
   twin : (p + 2).Prime ∨ (2 < p ∧ (p - 2).Prime)
 
 /-- Decidability of `IsTwinPrimeMember`. -/
+@[nolint defsWithUnderscore]
 instance instDecidablePredIsTwinPrimeMember : DecidablePred IsTwinPrimeMember := fun p ↦
   if hp : p.Prime then
     if h1 : (p + 2).Prime then isTrue ⟨hp, Or.inl h1⟩
@@ -642,16 +645,24 @@ instance instDecidablePredIsTwinPrimeMember : DecidablePred IsTwinPrimeMember :=
   else isFalse fun h ↦ hp h.prime
 
 /-- The set $\mathbb{P}_2$ of all twin prime members. -/
-def twinPrimeMemberSet : Set ℕ :=
+@[expose, nolint defsWithUnderscore] def twinPrimeMemberSet : Set ℕ :=
   {p : ℕ | IsTwinPrimeMember p}
 
 /-- Decidability of membership in `twinPrimeMemberSet`. -/
-instance instDecidablePredMemTwinPrimeMemberSet : DecidablePred (· ∈ twinPrimeMemberSet) :=
+@[nolint defsWithUnderscore]
+instance instDecidablePredMemTwinPrimeMemberSet :
+    DecidablePred (· ∈ twinPrimeMemberSet) :=
   instDecidablePredIsTwinPrimeMember
 
 /-- Counting function $\pi_2(n) = \#\{1 \le p \le n \mid p \in \mathbb{P}_2\}$. -/
+@[nolint defsWithUnderscore]
 def twinPrimeMemberCount (n : ℕ) : ℕ :=
   ((Finset.Icc 1 n).filter (· ∈ twinPrimeMemberSet)).card
+
+/-- Definitional unfolding of `twinPrimeMemberCount`. -/
+lemma twinPrimeMemberCount_def (n : ℕ) :
+    twinPrimeMemberCount n = ((Finset.Icc 1 n).filter (· ∈ twinPrimeMemberSet)).card := by
+  rfl
 
 /-- Each twin prime member `p ≤ n` is either a lower twin prime `p ≤ n` or `q + 2` for a lower
 twin prime `q ≤ n`, so
@@ -745,7 +756,8 @@ theorem summable_one_div_twinPrimeMemberSet :
 
 /-- Section 7 upper-bound comparison (`EJPAM_4979.tex:627`): for all $x > e$ and $C > 0$, the
 upper-bound function for $\pi''(x)$ in Eq. (15) is strictly smaller than the upper-bound function
-for $\pi_2(x)$ in Eq. (20). -/
+for $\pi_2(x)$ in Eq. (20). Note that the source paper's further inference $\pi''(x) < \pi_2(x)$
+does not follow from comparing upper bounds (see `Errata.lean` and `README.md`). -/
 theorem primeSubseq2_upper_bound_lt_twinPrime_upper_bound
     {x C : ℝ} (hx : Real.exp 1 < x) (hC : 0 < C) :
     C * x * ((Real.log (Real.log x)) ^ 2 /
@@ -806,15 +818,158 @@ theorem table3_small_prime_comparison :
     (17 ∈ primeSubseq2 ∧ IsTwinPrimeMember 17) ∧
     (5 ∈ primeSubseq1 ∧ 5 ∉ primeSubseq2 ∧ IsTwinPrimeMember 5) ∧
     (67 ∈ primeSubseq2 ∧ ¬ IsTwinPrimeMember 67) := by
-  refine ⟨⟨⟨by decide, by rw [primeOrder_three]; decide⟩, by decide⟩,
-    ⟨⟨by decide, by rw [primeOrder_eleven]; decide⟩, by decide⟩,
-    ⟨⟨by decide, by rw [primeOrder_seventeen]; decide⟩, by decide⟩,
+  refine ⟨⟨mem_primeSubseq2_iff.mpr ⟨by decide, by rw [primeOrder_three]; decide⟩, by decide⟩,
+    ⟨mem_primeSubseq2_iff.mpr ⟨by decide, by rw [primeOrder_eleven]; decide⟩, by decide⟩,
+    ⟨mem_primeSubseq2_iff.mpr ⟨by decide, by rw [primeOrder_seventeen]; decide⟩, by decide⟩,
     ⟨?_, ?_, by decide⟩,
-    ⟨⟨by decide, by rw [primeOrder_sixtySeven]; decide⟩, by decide⟩⟩
+    ⟨mem_primeSubseq2_iff.mpr ⟨by decide, by rw [primeOrder_sixtySeven]; decide⟩, by decide⟩⟩
   · rw [mem_primeSubseq1_iff, primeOrder_five]
     decide
   · intro h5
     rw [mem_primeSubseq2_iff, primeOrder_five] at h5
     exact absurd h5.2 (by decide)
 
+private def primesUpTo100 : Finset ℕ :=
+  {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79,
+    83, 89, 97}
+
+private lemma filter_Icc_100_prime :
+    (Finset.Icc 1 100).filter Nat.Prime = primesUpTo100 := by
+  decide
+
+private lemma primeCounting_eq_card_filter_primesUpTo100 {n : ℕ} (hn : n ≤ 100) :
+    Nat.primeCounting n = (primesUpTo100.filter (· ≤ n)).card := by
+  rw [← Nat.primesLE_card_eq_primeCounting, ← filter_Icc_100_prime,
+    Nat.primesLE_eq_filter_Icc_one]
+  congr 1
+  ext p
+  simp only [Finset.mem_filter, Finset.mem_Icc]
+  exact ⟨fun ⟨⟨hp1, hpn⟩, hpp⟩ ↦ ⟨⟨⟨hp1, hpn.trans hn⟩, hpp⟩, hpn⟩,
+    fun ⟨⟨⟨hp1, _⟩, hpp⟩, hpn⟩ ↦ ⟨⟨hp1, hpn⟩, hpp⟩⟩
+
+private lemma primeOrder_thirteen : primeOrder 13 = 1 := by
+  rw [primeOrder_of_prime (by decide), primeCounting_eq_card_filter_primesUpTo100 (by omega),
+    show (primesUpTo100.filter (· ≤ 13)).card = 6 by decide,
+    primeOrder_eq_zero_of_not_prime (by decide)]
+
+private lemma primeOrder_twentyThree : primeOrder 23 = 1 := by
+  rw [primeOrder_of_prime (by decide), primeCounting_eq_card_filter_primesUpTo100 (by omega),
+    show (primesUpTo100.filter (· ≤ 23)).card = 9 by decide,
+    primeOrder_eq_zero_of_not_prime (by decide)]
+
+private lemma primeOrder_odd_le_25 {k : ℕ} (hk1 : 1 ≤ k) (hk25 : k ≤ 25) :
+    Odd (primeOrder k) ↔ k ∈ ({2, 5, 7, 13, 19, 23} : Finset ℕ) := by
+  by_cases hkp : k.Prime
+  · have hmem : k ∈ (Finset.Icc 1 25).filter Nat.Prime :=
+      Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hk1, hk25⟩, hkp⟩
+    have hset : (Finset.Icc 1 25).filter Nat.Prime = {2, 3, 5, 7, 11, 13, 17, 19, 23} := by
+      decide
+    rw [hset] at hmem
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+    rcases hmem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · rw [primeOrder_two]; decide
+    · rw [primeOrder_three]; decide
+    · rw [primeOrder_five]; decide
+    · rw [primeOrder_seven]; decide
+    · rw [primeOrder_eleven]; decide
+    · rw [primeOrder_thirteen]; decide
+    · rw [primeOrder_seventeen]; decide
+    · rw [primeOrder_nineteen]; decide
+    · rw [primeOrder_twentyThree]; decide
+  · rw [primeOrder_eq_zero_of_not_prime hkp]
+    constructor
+    · intro h0
+      exact absurd h0 (by decide)
+    · intro hk
+      exfalso
+      have hpr : ∀ n ∈ ({2, 5, 7, 13, 19, 23} : Finset ℕ), n.Prime := by decide
+      exact hkp (hpr k hk)
+
+/-- Exact enumeration of $\mathbb{P}'' \cap [1, 100]$. -/
+theorem filter_Icc_100_primeSubseq2 [DecidablePred (· ∈ primeSubseq2)] :
+    (Finset.Icc 1 100).filter (· ∈ primeSubseq2) = {3, 11, 17, 41, 67, 83} := by
+  have hsub :
+      primesUpTo100.filter
+          (fun p ↦ (primesUpTo100.filter (· ≤ p)).card ∈ ({2, 5, 7, 13, 19, 23} : Finset ℕ)) =
+        {3, 11, 17, 41, 67, 83} := by
+    decide
+  rw [← hsub]
+  ext p
+  simp only [Finset.mem_filter, Finset.mem_Icc, mem_primeSubseq2_iff]
+  have hp_iff : 1 ≤ p ∧ p ≤ 100 ∧ p.Prime ↔ p ∈ primesUpTo100 := by
+    rw [← filter_Icc_100_prime, Finset.mem_filter, Finset.mem_Icc]
+    tauto
+  constructor
+  · rintro ⟨⟨hp1, hp100⟩, hpp, heven⟩
+    have hpmem : p ∈ primesUpTo100 := hp_iff.mp ⟨hp1, hp100, hpp⟩
+    have hcnt1 : 1 ≤ Nat.primeCounting p := by
+      rw [← nthPrimeOne_le_iff_le_primeCounting le_rfl, nthPrimeOne_one]
+      exact hpp.two_le
+    have hcnt25 : Nat.primeCounting p ≤ 25 := by
+      rw [primeCounting_eq_card_filter_primesUpTo100 hp100]
+      exact (Finset.card_filter_le _ _).trans (by decide)
+    rw [primeOrder_of_prime hpp, Nat.even_add_one, Nat.not_even_iff_odd,
+      primeOrder_odd_le_25 hcnt1 hcnt25, primeCounting_eq_card_filter_primesUpTo100 hp100] at heven
+    exact ⟨hpmem, heven⟩
+  · rintro ⟨hpmem, hcard⟩
+    obtain ⟨hp1, hp100, hpp⟩ := hp_iff.mpr hpmem
+    have hcnt1 : 1 ≤ Nat.primeCounting p := by
+      rw [← nthPrimeOne_le_iff_le_primeCounting le_rfl, nthPrimeOne_one]
+      exact hpp.two_le
+    have hcnt25 : Nat.primeCounting p ≤ 25 := by
+      rw [primeCounting_eq_card_filter_primesUpTo100 hp100]
+      exact (Finset.card_filter_le _ _).trans (by decide)
+    refine ⟨⟨hp1, hp100⟩, hpp, ?_⟩
+    rw [primeOrder_of_prime hpp, Nat.even_add_one, Nat.not_even_iff_odd,
+      primeOrder_odd_le_25 hcnt1 hcnt25, primeCounting_eq_card_filter_primesUpTo100 hp100]
+    exact hcard
+
+/-- Exact Table 3 (`EJPAM_4979.tex:641`, row `1E02`) reciprocal sum for $\mathbb{P}''$ up to
+`100`: $\sum_{p'' \le 100} \frac{1}{p''} = \frac{68358142}{127908561} \approx 0.534430$. -/
+theorem sum_one_div_primeSubseq2_le_100 [DecidablePred (· ∈ primeSubseq2)] :
+    (∑ p ∈ (Finset.Icc 1 100).filter (· ∈ primeSubseq2), (1 : ℝ) / p) =
+      (68358142 : ℝ) / 127908561 := by
+  rw [filter_Icc_100_primeSubseq2]
+  norm_num
+
+/-- Six-decimal-place verification of Table 3 row `1E02` (`0.534430`) for $\mathbb{P}''$:
+$0.534429 < \sum_{p'' \le 100} \frac{1}{p''} < 0.534430$. -/
+theorem sum_one_div_primeSubseq2_le_100_bounds [DecidablePred (· ∈ primeSubseq2)] :
+    (0.534429 : ℝ) < (∑ p ∈ (Finset.Icc 1 100).filter (· ∈ primeSubseq2), (1 : ℝ) / p) ∧
+      (∑ p ∈ (Finset.Icc 1 100).filter (· ∈ primeSubseq2), (1 : ℝ) / p) < 0.534430 := by
+  rw [sum_one_div_primeSubseq2_le_100]
+  norm_num
+
+/-- Exact enumeration of $\mathbb{P}_2 \cap [1, 100]$. -/
+theorem filter_Icc_100_twinPrimeMemberSet :
+    (Finset.Icc 1 100).filter (· ∈ twinPrimeMemberSet) =
+      {3, 5, 7, 11, 13, 17, 19, 29, 31, 41, 43, 59, 61, 71, 73} := by
+  decide
+
+/-- Exact reciprocal sum for twin prime members $\mathbb{P}_2$ up to `100`:
+$\sum_{p_2 \le 100} \frac{1}{p_2} = \frac{162166754017978574831}{143384735125371745005}
+\approx 1.130990$. -/
+theorem sum_one_div_twinPrimeMemberSet_le_100 :
+    (∑ p ∈ (Finset.Icc 1 100).filter (· ∈ twinPrimeMemberSet), (1 : ℝ) / p) =
+      (162166754017978574831 : ℝ) / 143384735125371745005 := by
+  rw [filter_Icc_100_twinPrimeMemberSet]
+  norm_num
+
+/-- Bounds on $\sum_{p_2 \le 100} \frac{1}{p_2}$ ($1.130990 < \sum_{p_2 \le 100} 1/p_2 <
+1.130991$). -/
+theorem sum_one_div_twinPrimeMemberSet_le_100_bounds :
+    (1.130990 : ℝ) < (∑ p ∈ (Finset.Icc 1 100).filter (· ∈ twinPrimeMemberSet), (1 : ℝ) / p) ∧
+      (∑ p ∈ (Finset.Icc 1 100).filter (· ∈ twinPrimeMemberSet), (1 : ℝ) / p) < 1.130991 := by
+  rw [sum_one_div_twinPrimeMemberSet_le_100]
+  norm_num
+
+/-- Table 3 (`x = 100`) comparison: $\sum_{p'' \le 100} \frac{1}{p''} <
+\sum_{p_2 \le 100} \frac{1}{p_2}$. -/
+theorem sum_one_div_primeSubseq2_lt_twinPrimeMemberSet_le_100 [DecidablePred (· ∈ primeSubseq2)] :
+    (∑ p ∈ (Finset.Icc 1 100).filter (· ∈ primeSubseq2), (1 : ℝ) / p) <
+      ∑ p ∈ (Finset.Icc 1 100).filter (· ∈ twinPrimeMemberSet), (1 : ℝ) / p := by
+  rw [sum_one_div_primeSubseq2_le_100, sum_one_div_twinPrimeMemberSet_le_100]
+  norm_num
+
 end Papers.arxiv_2402_13214
+

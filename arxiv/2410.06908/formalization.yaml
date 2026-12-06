@@ -23,7 +23,8 @@ sources:
     year: 2024
     url: "https://arxiv.org/abs/2410.06908v1"
     source_category: "arxiv"
-    arxiv: "2410.06908v1"
+    arxiv: "2410.06908"
+    arxiv_version: "v1"
     venue: "arXiv math.CA (2024)"
 
 related_formalizations:
@@ -42,9 +43,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

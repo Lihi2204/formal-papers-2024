@@ -15,7 +15,7 @@ public import Papers.arxiv_2404_02262.Concentration
 /-!
 # Local Ball Label Counts and Almost-Sure Ratio Convergence (`arXiv:2404.02262v1`, Section 3)
 
-Formalizes Step 1 of Lemma 3.1 (`\label{conv_prop_main}`, lines 253–330) of Ghurumuruhan Ganesan
+Formalizes Step 1 of Lemma 3.1 (Eq. (3.12), lines 253–330) of Ghurumuruhan Ganesan
 (`arXiv:2404.02262v1`), establishing almost-sure convergence of local Euclidean ball label ratios
 `N₁(n, x) / N_tot(n, x) → h(x)` at Besicovitch-regular points `x ∈ ℝ^d` under admissible shrinking
 radius schedules `r_n`.
@@ -26,31 +26,29 @@ radius schedules `r_n`.
   `ballLabelCount_zero_add_one`: finite-sample and stream-indexed closed-ball feature and label
   counts.
 - `IsBesicovitchRegularPoint`, `ae_isBesicovitchRegularPoint`: Besicovitch differentiation and
-  polynomial lower-bound regularity (`\label{meas_prop}`).
+  polynomial lower-bound regularity (Eq. (3.13)).
 - `eventually_measureReal_abs_ballTotalCount_sub_ge_le`, `ae_tendsto_ballTotalCount_div`,
   `ae_eventually_ballTotalCount_pos`: Chernoff concentration and almost-sure asymptotics of total
-  ball counts (`\label{thmud3}`, `\label{rel_tot}`).
+  ball counts (Eqs. (3.14)–(3.15)).
 - `tendsto_integral_ballLabelCount_one_div`, `eventually_integral_ballLabelCount_one_ge_of_pos`,
   `ae_tendsto_ballLabelCount_one_div_integral_of_pos`,
   `ae_tendsto_ballLabelCount_one_div_of_eq_zero`: positive-limit multiplicative Chernoff and
-  zero-limit unit-tilt Chernoff bounds for `N₁(n, x)` (`\label{temp_ax}`, `\label{dilpa}`,
-  `\label{dilpa2}`).
+  zero-limit unit-tilt Chernoff bounds for `N₁(n, x)` (Eqs. (3.17)–(3.19)).
 - `ae_tendsto_ballLabelCount_one_div_ballTotalCount_of_regular`,
   `ae_ae_tendsto_ballLabelCount_one_div_ballTotalCount`,
   `ae_tendsto_ballLabelDiff_div_ballTotalCount_of_regular`: almost-sure convergence of
-  `N₁ / N_tot → h(x)` and `(N₁ - N₀) / N_tot → 2 h(x) - 1` (`\label{conv_prop_main}`).
+  `N₁ / N_tot → h(x)` and `(N₁ - N₀) / N_tot → 2 h(x) - 1` (Eq. (3.12)).
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2404.02262v1`), Section 3, Step 1:
-  - Equation (3.12) (`\label{conv_prop_main}`, line 280):
+  - Equation (3.12) (line 280):
     `ae_ae_tendsto_ballLabelCount_one_div_ballTotalCount`.
-  - Equation (3.13) (`\label{meas_prop}`, line 284): `IsBesicovitchRegularPoint`,
+  - Equation (3.13) (line 284): `IsBesicovitchRegularPoint`,
     `ae_isBesicovitchRegularPoint`.
-  - Equations (3.14)–(3.15) (`\label{thmud3}`, `\label{rel_tot}`, lines 291–296):
+  - Equations (3.14)–(3.15) (lines 291–296):
     `eventually_measureReal_abs_ballTotalCount_sub_ge_le`, `ae_tendsto_ballTotalCount_div`.
-  - Equations (3.17)–(3.19) (`\label{temp_ax}`, `\label{dilpa}`, `\label{dilpa2}`,
-    lines 308–329): `tendsto_integral_ballLabelCount_one_div`,
+  - Equations (3.17)–(3.19) (lines 308–329): `tendsto_integral_ballLabelCount_one_div`,
     `eventually_integral_ballLabelCount_one_ge_of_pos`,
     `ae_tendsto_ballLabelCount_one_div_integral_of_pos`,
     `ae_tendsto_ballLabelCount_one_div_of_eq_zero`.
@@ -72,6 +70,7 @@ section LocalBallRatioConvergence
 
 /-- Finite-sample count of label-`k` training points among `u : Fin n → ℝ^d × Fin 2` falling
 inside `Metric.closedBall x rad`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sampleBallLabelCount {d : ℕ} (k : Fin 2) (rad : ℝ) (n : ℕ)
     (u : Fin n → ℝ^d × Fin 2) (x : ℝ^d) : ℝ :=
   ∑ i : Fin n, (closedBall x rad ×ˢ {k}).indicator (1 : ℝ^d × Fin 2 → ℝ) (u i)
@@ -118,6 +117,7 @@ theorem measurable_uncurry_sampleBallLabelCount {d : ℕ} (k : Fin 2) (rad : ℝ
 
 /-- Stream-indexed total ball count `N_{tot}(n, x)(ω)` of points among `(ω 0).1, …, (ω (n - 1)).1`
 inside `Metric.closedBall x (r n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ballTotalCount {d : ℕ} (r : ℕ → ℝ) (n : ℕ) (x : ℝ^d)
     (ω : ℕ → ℝ^d × Fin 2) : ℝ :=
   ∑ i ∈ Finset.range n, (closedBall x (r n)).indicator (1 : ℝ^d → ℝ) (ω i).1
@@ -137,6 +137,7 @@ theorem ballTotalCount_apply {d : ℕ} (r : ℕ → ℝ) (n : ℕ) (x : ℝ^d) (
 
 /-- Stream-indexed label-`k` ball count `N_k(n, x)(ω)` of samples among `ω 0, …, ω (n - 1)` with
 feature in `Metric.closedBall x (r n)` and label `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ballLabelCount {d : ℕ} (k : Fin 2) (r : ℕ → ℝ) (n : ℕ)
     (x : ℝ^d) (ω : ℕ → ℝ^d × Fin 2) : ℝ :=
   ∑ i ∈ Finset.range n, (closedBall x (r n) ×ˢ {k}).indicator (1 : ℝ^d × Fin 2 → ℝ) (ω i)
@@ -184,6 +185,7 @@ theorem ballTotalCount_nonneg {d : ℕ} (r : ℕ → ℝ) (n : ℕ) (x : ℝ^d) 
   exact add_nonneg (ballLabelCount_nonneg 0 r n x ω) (ballLabelCount_nonneg 1 r n x ω)
 
 /-- **Besicovitch differentiation and polynomial ball-mass regularity** at a point `x ∈ ℝ^d`. -/
+@[nolint defsWithUnderscore]
 def IsBesicovitchRegularPoint {d : ℕ} (μ : Measure (ℝ^d)) (hLim : ℝ^d → ℝ) (x : ℝ^d) : Prop :=
   (∀ rad > 0, 0 < μ.real (closedBall x rad)) ∧ Tendsto (fun rad : ℝ ↦
     (μ.real (closedBall x rad))⁻¹ * ∫ y in closedBall x rad, hLim y ∂μ) (𝓝[>] 0) (𝓝 (hLim x)) ∧
@@ -200,7 +202,6 @@ theorem isBesicovitchRegularPoint_def {d : ℕ} (μ : Measure (ℝ^d)) (hLim : �
   rfl
 
 /-- Logical equivalence unfolding `IsBesicovitchRegularPoint`. -/
-@[simp, grind =]
 theorem isBesicovitchRegularPoint_iff {d : ℕ} {μ : Measure (ℝ^d)} {hLim : ℝ^d → ℝ} {x : ℝ^d} :
     IsBesicovitchRegularPoint μ hLim x ↔ (∀ rad > 0, 0 < μ.real (closedBall x rad)) ∧
       Tendsto (fun rad : ℝ ↦ (μ.real (closedBall x rad))⁻¹ * ∫ y in closedBall x rad, hLim y ∂μ)

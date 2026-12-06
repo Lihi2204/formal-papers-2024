@@ -44,18 +44,17 @@ noncomputable def robustLoss (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f
 
 theorem robustLoss_def (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N) (u : D0h N) :
     robustLoss N βx βy ε f u =
-      gradInner N (resRep N βx βy ε f u).toDh (resRep N βx βy ε f u).toDh := by
-  rw [robustLoss]
+      gradInner N (resRep N βx βy ε f u).toDh (resRep N βx βy ε f u).toDh := by rfl
 
 lemma robustLoss_nonneg (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N) (u : D0h N) :
     0 ≤ robustLoss N βx βy ε f u := by
-  rw [robustLoss_def]
+  rw [robustLoss_def N βx βy ε f u]
   exact gradInner_self_nonneg N _
 
 theorem robustLoss_eq_gradNorm_sq (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N)
     (u : D0h N) :
     robustLoss N βx βy ε f u = gradNorm N (resRep N βx βy ε f u).toDh ^ 2 := by
-  rw [robustLoss_def, gradNorm_sq]
+  rw [robustLoss_def N βx βy ε f u, gradNorm_sq]
 
 /-- Variational form of the robust loss: `LOSS(u) = b(u, r(u)) - l(r(u))` (`main.tex:521`). -/
 theorem robustLoss_eq_bilin_sub_rhs (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N)
@@ -63,7 +62,7 @@ theorem robustLoss_eq_bilin_sub_rhs (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : 
     robustLoss N βx βy ε f u =
       advDiffBilin N βx βy ε u (resRep N βx βy ε f u) -
         advDiffRhs N f (resRep N βx βy ε f u) := by
-  rw [robustLoss_def, gradInner_resRep_eq]
+  rw [robustLoss_def N βx βy ε f u, gradInner_resRep_eq]
 
 /-- Coefficient vector `r(u)` of the residual representative in the interior Kronecker delta
 basis `D0h.deltaInteriorBasis N`. -/
@@ -73,16 +72,13 @@ noncomputable def resRepCoords (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) 
 
 theorem resRepCoords_def (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N) (u : D0h N) :
     resRepCoords N βx βy ε f u =
-      fun q ↦ (D0h.deltaInteriorBasis N).repr (resRep N βx βy ε f u) q := by
-  ext q
-  rw [resRepCoords]
+      fun q ↦ (D0h.deltaInteriorBasis N).repr (resRep N βx βy ε f u) q := by rfl
 
 @[simp]
 theorem resRepCoords_apply (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N) (u : D0h N)
     (q : InteriorPt N) :
     resRepCoords N βx βy ε f u q =
-      (D0h.deltaInteriorBasis N).repr (resRep N βx βy ε f u) q := by
-  rw [resRepCoords]
+      (D0h.deltaInteriorBasis N).repr (resRep N βx βy ε f u) q := by rfl
 
 private lemma resRep_eq_sum_resRepCoords (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N)
     (u : D0h N) :
@@ -103,17 +99,14 @@ noncomputable def resVec (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : D
 theorem resVec_def (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N) (u : D0h N) :
     resVec N βx βy ε f u =
       fun q ↦ advDiffBilin N βx βy ε u (D0h.deltaInterior N q) -
-        advDiffRhs N f (D0h.deltaInterior N q) := by
-  ext q
-  rw [resVec]
+        advDiffRhs N f (D0h.deltaInterior N q) := by rfl
 
 @[simp]
 theorem resVec_apply (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N) (u : D0h N)
     (q : InteriorPt N) :
     resVec N βx βy ε f u q =
       advDiffBilin N βx βy ε u (D0h.deltaInterior N q) -
-        advDiffRhs N f (D0h.deltaInterior N q) := by
-  rw [resVec]
+        advDiffRhs N f (D0h.deltaInterior N q) := by rfl
 
 /-- Gram matrix `G` of the discrete gradient inner product `(·, ·)_{∇,h}` with respect to the
 unnormalized interior Kronecker delta basis `deltaInterior N`, reusing
@@ -392,7 +385,8 @@ theorem resVec_eq_gramGrad_mulVec (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : �
     (u : D0h N) :
     resVec N βx βy ε f u = gramGrad N *ᵥ resRepCoords N βx βy ε f u := by
   ext q
-  rw [resVec_apply, ← gradInner_resRep_eq, resRep_eq_sum_resRepCoords, ← D0h.inner_eq_gradInner]
+  rw [resVec_apply N βx βy ε f u q, ← gradInner_resRep_eq, resRep_eq_sum_resRepCoords,
+    ← D0h.inner_eq_gradInner]
   rw [sum_inner]
   simp only [inner_smul_left, conj_trivial, D0h.inner_eq_gradInner,
     gradInner_deltaInterior_eq_gramGrad]
@@ -419,14 +413,14 @@ theorem resRepCoords_eq_inv_gramGrad_mulVec (N : ℕ) [NeZero N] (βx βy : Dh N
     resRepCoords N βx βy ε f u = (gramGrad N)⁻¹ *ᵥ resVec N βx βy ε f u := by
   have hinv : (gramGrad N)⁻¹ * gramGrad N = 1 :=
     Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp (gramGrad_posDef N).isUnit)
-  rw [resVec_eq_gramGrad_mulVec, Matrix.mulVec_mulVec, hinv, Matrix.one_mulVec]
+  rw [resVec_eq_gramGrad_mulVec N βx βy ε f u, Matrix.mulVec_mulVec, hinv, Matrix.one_mulVec]
 
 /-- Inverse-Gram loss formula `LOSS(u) = RES(u)^T G⁻¹ RES(u)` (`main.tex:528`). -/
 theorem robustLoss_eq_dotProduct_inv_gramGrad (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ)
     (f : Dh N) (u : D0h N) :
     robustLoss N βx βy ε f u =
       dotProduct (resVec N βx βy ε f u) ((gramGrad N)⁻¹ *ᵥ resVec N βx βy ε f u) := by
-  rw [robustLoss_eq_dotProduct_gramGrad, ← resVec_eq_gramGrad_mulVec,
+  rw [robustLoss_eq_dotProduct_gramGrad N βx βy ε f u, ← resVec_eq_gramGrad_mulVec,
     ← resRepCoords_eq_inv_gramGrad_mulVec, dotProduct_comm]
 
 /-- Normalized gradient Gram matrix using `L^2_h`-orthonormal deltas `deltaNormInterior`, reusing
@@ -492,16 +486,13 @@ noncomputable def resRepCoordsNorm (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : �
 theorem resRepCoordsNorm_def (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N)
     (u : D0h N) :
     resRepCoordsNorm N βx βy ε f u =
-      fun q ↦ (D0h.deltaNormInteriorBasis N).repr (resRep N βx βy ε f u) q := by
-  ext q
-  rw [resRepCoordsNorm]
+      fun q ↦ (D0h.deltaNormInteriorBasis N).repr (resRep N βx βy ε f u) q := by rfl
 
 @[simp]
 theorem resRepCoordsNorm_apply (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N)
     (u : D0h N) (q : InteriorPt N) :
     resRepCoordsNorm N βx βy ε f u q =
-      (D0h.deltaNormInteriorBasis N).repr (resRep N βx βy ε f u) q := by
-  rw [resRepCoordsNorm]
+      (D0h.deltaNormInteriorBasis N).repr (resRep N βx βy ε f u) q := by rfl
 
 private lemma resRep_eq_sum_resRepCoordsNorm (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ)
     (f : Dh N) (u : D0h N) :
@@ -521,23 +512,20 @@ noncomputable def resVecNorm (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f
 theorem resVecNorm_def (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N) (u : D0h N) :
     resVecNorm N βx βy ε f u =
       fun q ↦ advDiffBilin N βx βy ε u (D0h.deltaNormInterior N q) -
-        advDiffRhs N f (D0h.deltaNormInterior N q) := by
-  ext q
-  rw [resVecNorm]
+        advDiffRhs N f (D0h.deltaNormInterior N q) := by rfl
 
 @[simp]
 theorem resVecNorm_apply (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N) (u : D0h N)
     (q : InteriorPt N) :
     resVecNorm N βx βy ε f u q =
       advDiffBilin N βx βy ε u (D0h.deltaNormInterior N q) -
-        advDiffRhs N f (D0h.deltaNormInterior N q) := by
-  rw [resVecNorm]
+        advDiffRhs N f (D0h.deltaNormInterior N q) := by rfl
 
 theorem resVecNorm_eq_gramGradNorm_mulVec (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N)
     (u : D0h N) :
     resVecNorm N βx βy ε f u = gramGradNorm N *ᵥ resRepCoordsNorm N βx βy ε f u := by
   ext q
-  rw [resVecNorm_apply, ← gradInner_resRep_eq, resRep_eq_sum_resRepCoordsNorm,
+  rw [resVecNorm_apply N βx βy ε f u q, ← gradInner_resRep_eq, resRep_eq_sum_resRepCoordsNorm,
     ← D0h.inner_eq_gradInner, sum_inner]
   simp only [inner_smul_left, conj_trivial, D0h.inner_eq_gradInner,
     gradInner_deltaNormInterior_eq_gramGradNorm]
@@ -567,7 +555,7 @@ theorem robustLoss_eq_dotProduct_inv_gramGradNorm (N : ℕ) [NeZero N] (βx βy 
     rw [resVecNorm_eq_gramGradNorm_mulVec, Matrix.mulVec_mulVec, hinv, Matrix.one_mulVec]
   rw [hquad, ← resVecNorm_eq_gramGradNorm_mulVec, ← hcoord, dotProduct_comm]
 
-/-- **Case-1 discrepancy (`main.tex:535–542`)**: for every `N ≥ 2` and interior node `p`, the
+/-- **Scaling discrepancy (`main.tex:535–542`)**: for every `N ≥ 2` and interior node `p`, the
 unnormalized Kronecker delta has diagonal inner product `4`, whereas eq. (`eq:gram`) writes
 `4 h⁻²` (which corresponds to the `L^2_h`-orthonormalized delta `deltaNormInterior`). -/
 theorem gramGrad_delta_ne_hInvSq (N : ℕ) (hN : 2 ≤ N) (p : InteriorPt N) :
@@ -767,7 +755,7 @@ theorem isUnit_U3 : IsUnit U3 := by
   rcases p with ⟨p1, p2⟩
   fin_cases p1 <;> fin_cases p2 <;> dsimp <;> linarith
 
-/-- **Case-1 discrepancy (`main.tex:617–619, 1645–1646`)**: solving the reversed triangular
+/-- **Discrepancy (`main.tex:617–619, 1645–1646`)**: solving the reversed triangular
 systems `U3 *ᵥ z = res3`, `L3 *ᵥ q = z` for `gramGrad 3 = L3 * U3` produces a vector `q` with
 `gramGrad 3 *ᵥ q ≠ res3` and gives the wrong scalar loss `1 / 4 ≠ 7 / 24`. -/
 theorem lu_reversed_solve_fails_at_N3 :
@@ -857,7 +845,7 @@ theorem res4Sharp_def (u : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
 theorem res4Sharp_uEx4Sharp_eq_zero (x : ℝ × ℝ) : res4Sharp uEx4Sharp x = 0 := by
   rw [res4Sharp_def, div_diffCoeff4_grad_uEx4Sharp x, sub_self]
 
-/-- **Case-1 discrepancy (`eq:RES4`, `main.tex:831`)**: at `(1/2, 1/2) ∈ (0, 1)^2`, the
+/-- **Discrepancy (`eq:RES4`, `main.tex:831`)**: at `(1/2, 1/2) ∈ (0, 1)^2`, the
 literally printed residual `RES₄(u₄) = Δu₄ + f₄` evaluates to `-8 π²`. -/
 theorem res4Printed_uEx4Sharp_at_half :
     res4Printed uEx4Sharp (1 / 2, 1 / 2) = -8 * Real.pi ^ 2 := by
@@ -909,7 +897,7 @@ theorem res4Printed_uEx4Sharp_at_half :
     show Real.pi * (1 / 2 : ℝ) = Real.pi / 2 by ring, Real.sin_pi_div_two, Real.cos_pi_div_two]
   ring
 
-/-- **Case-1 discrepancy (`eq:RES4`, `main.tex:831`)**: `RES₄(u₄) = Δu₄ + f₄ ≠ 0` at
+/-- **Discrepancy (`eq:RES4`, `main.tex:831`)**: `RES₄(u₄) = Δu₄ + f₄ ≠ 0` at
 `(1/2, 1/2) ∈ (0, 1)^2` on the sharp exact solution `uEx4Sharp`. -/
 theorem res4Printed_uEx4Sharp_ne_zero :
     res4Printed uEx4Sharp (1 / 2, 1 / 2) ≠ 0 := by
@@ -936,7 +924,7 @@ theorem res5Sharp_def (u : ℝ × ℝ → ℝ) (x : ℝ × ℝ) :
 theorem res5Sharp_uEx5_eq_zero (x : ℝ × ℝ) : res5Sharp uEx5 x = 0 := by
   rw [res5Sharp_def, laplacian2D_uEx5 x, sub_self]
 
-/-- **Case-1 discrepancy (`eq:RES5`, `main.tex:898`)**: at `(1/2, 1/2) ∈ (0, 1)^2`, the printed
+/-- **Discrepancy (`eq:RES5`, `main.tex:898`)**: at `(1/2, 1/2) ∈ (0, 1)^2`, the printed
 residual `RES₅(u₅) = Δu₅ + f₅` evaluates to `-(11/5) π²`. -/
 theorem res5Printed_uEx5_at_half :
     res5Printed uEx5 (1 / 2, 1 / 2) = -(11 / 5 : ℝ) * Real.pi ^ 2 := by
@@ -945,7 +933,7 @@ theorem res5Printed_uEx5_at_half :
     show Real.pi * (1 / 2 : ℝ) = Real.pi / 2 by ring, Real.sin_pi_div_two, Real.cos_pi_div_two]
   ring
 
-/-- **Case-1 discrepancy (`eq:RES5`, `main.tex:898`)**: `RES₅(u₅) = Δu₅ + f₅ ≠ 0` at
+/-- **Discrepancy (`eq:RES5`, `main.tex:898`)**: `RES₅(u₅) = Δu₅ + f₅ ≠ 0` at
 `(1/2, 1/2) ∈ (0, 1)^2`. -/
 theorem res5Printed_uEx5_ne_zero :
     res5Printed uEx5 (1 / 2, 1 / 2) ≠ 0 := by
@@ -1164,7 +1152,7 @@ theorem weightedGradMatrix_diffCoeff4Dh_posDef (N : ℕ) :
     (weightedGradMatrix N (diffCoeff4Dh N)).PosDef :=
   weightedGradMatrix_posDef N (diffCoeff4Dh_pos N)
 
-/-- **Case-1 discrepancy (`main.tex:839`)**: multiplying `(ε ∇ δ, ∇ δ)_h` by `h` disagrees with
+/-- **Discrepancy (`main.tex:839`)**: multiplying `(ε ∇ δ, ∇ δ)_h` by `h` disagrees with
 the 5-point stencil `weightedGradMatrix N ε p p` for every `N ≥ 2` and positive `ε`. -/
 theorem weightedGradMatrix_h_mul_ne_stencil_of_pos (N : ℕ) (hN : 2 ≤ N) {ε : Dh N}
     (hε : ∀ r : GridPt N, 0 < ε r) (p : InteriorPt N) :

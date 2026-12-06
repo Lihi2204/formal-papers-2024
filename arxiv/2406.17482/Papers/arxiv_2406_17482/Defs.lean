@@ -85,8 +85,7 @@ def outEdges (A : Arena V E C) (v : V) : Set E :=
 
 @[simp]
 theorem mem_outEdges (A : Arena V E C) {v : V} {e : E} :
-    e ∈ A.outEdges v ↔ A.fromVertex e = v := by
-  rfl
+    e ∈ A.outEdges v ↔ A.fromVertex e = v := by rfl
 
 /-- An arena is finitely branching if every vertex has finitely many outgoing edges. -/
 def IsFinitelyBranching (A : Arena V E C) : Prop :=
@@ -102,26 +101,27 @@ def lastVertex (A : Arena V E C) (v₀ : V) (es : List E) : V :=
   | some e => A.toVertex e
 
 @[simp]
-theorem lastVertex_nil (A : Arena V E C) (v₀ : V) : A.lastVertex v₀ [] = v₀ := by
-  rfl
+theorem lastVertex_nil (A : Arena V E C) (v₀ : V) : A.lastVertex v₀ [] = v₀ := by rfl
 
 @[simp]
 theorem lastVertex_singleton (A : Arena V E C) (v₀ : V) (e : E) :
-    A.lastVertex v₀ [e] = A.toVertex e := by
-  rfl
+    A.lastVertex v₀ [e] = A.toVertex e := by rfl
 
 @[simp]
 theorem lastVertex_append_singleton (A : Arena V E C) (v₀ : V) (es : List E) (e : E) :
     A.lastVertex v₀ (es ++ [e]) = A.toVertex e := by
-  simp [lastVertex]
+  change (match (es ++ [e]).getLast? with | none => v₀ | some e => A.toVertex e) = A.toVertex e
+  simp
 
 theorem lastVertex_cons (A : Arena V E C) (v₀ : V) (e : E) (es : List E) :
     A.lastVertex v₀ (e :: es) = A.lastVertex (A.toVertex e) es := by
   cases es with
-  | nil => simp [lastVertex]
+  | nil => rfl
   | cons e' es' =>
     have hne : (e' :: es') ≠ [] := List.cons_ne_nil _ _
-    simp [lastVertex, List.getLast?_eq_getLast_of_ne_nil hne]
+    change (match (e :: e' :: es').getLast? with | none => v₀ | some e => A.toVertex e) =
+      match (e' :: es').getLast? with | none => A.toVertex e | some e => A.toVertex e
+    simp [List.getLast?_eq_getLast_of_ne_nil hne]
 
 theorem lastVertex_append (A : Arena V E C) (v₀ : V) (es₁ es₂ : List E) :
     A.lastVertex v₀ (es₁ ++ es₂) = A.lastVertex (A.lastVertex v₀ es₁) es₂ := by
@@ -138,12 +138,11 @@ def IsValidHistory (A : Arena V E C) (v₀ : V) : List E → Prop
 
 @[simp]
 theorem isValidHistory_nil (A : Arena V E C) (v₀ : V) : A.IsValidHistory v₀ [] := by
-  trivial
+  exact (trivial : A.IsValidHistory v₀ [])
 
 theorem isValidHistory_cons_iff (A : Arena V E C) (v₀ : V) (e : E) (es : List E) :
     A.IsValidHistory v₀ (e :: es) ↔
-      A.fromVertex e = v₀ ∧ A.IsValidHistory (A.toVertex e) es := by
-  rfl
+      A.fromVertex e = v₀ ∧ A.IsValidHistory (A.toVertex e) es := by rfl
 
 theorem isValidHistory_append_iff (A : Arena V E C) (v₀ : V) (es₁ es₂ : List E) :
     A.IsValidHistory v₀ (es₁ ++ es₂) ↔
@@ -151,25 +150,25 @@ theorem isValidHistory_append_iff (A : Arena V E C) (v₀ : V) (es₁ es₂ : Li
   induction es₁ generalizing v₀ with
   | nil => simp [IsValidHistory]
   | cons e es ih =>
-    simp only [List.cons_append, isValidHistory_cons_iff, lastVertex_cons, ih, and_assoc]
+    simp only [List.cons_append, A.isValidHistory_cons_iff, A.lastVertex_cons, ih, and_assoc]
 
 theorem isValidHistory_append_singleton_iff (A : Arena V E C) (v₀ : V) (es : List E) (e : E) :
     A.IsValidHistory v₀ (es ++ [e]) ↔
       A.IsValidHistory v₀ es ∧ A.fromVertex e = A.lastVertex v₀ es := by
-  rw [isValidHistory_append_iff]
+  rw [A.isValidHistory_append_iff]
   simp [IsValidHistory]
 
 theorem isValidHistory_take (A : Arena V E C) {v₀ : V} {es : List E}
     (h : A.IsValidHistory v₀ es) (k : ℕ) : A.IsValidHistory v₀ (es.take k) := by
   have hsplit : es.take k ++ es.drop k = es := List.take_append_drop k es
-  rw [← hsplit, isValidHistory_append_iff] at h
+  rw [← hsplit, A.isValidHistory_append_iff] at h
   exact h.1
 
 theorem isValidHistory_drop (A : Arena V E C) {v₀ : V} {es : List E}
     (h : A.IsValidHistory v₀ es) (k : ℕ) :
     A.IsValidHistory (A.lastVertex v₀ (es.take k)) (es.drop k) := by
   have hsplit : es.take k ++ es.drop k = es := List.take_append_drop k es
-  rw [← hsplit, isValidHistory_append_iff] at h
+  rw [← hsplit, A.isValidHistory_append_iff] at h
   exact h.2
 
 /-- An arena is acyclic if no non-empty valid history starts and ends at the same vertex. -/
@@ -232,7 +231,8 @@ theorem cols_nil : (History.nil A v₀).cols = [] := by rfl
 
 @[simp]
 theorem length_cols (h : History A v₀) : h.cols.length = h.length := by
-  simp [cols, length]
+  change (h.edges.map A.col).length = h.edges.length
+  simp
 
 /-- Append one valid outgoing edge to the end of a history. -/
 def snoc (h : History A v₀) (e : E) (he : A.fromVertex e = h.target) : History A v₀ :=
@@ -245,17 +245,20 @@ theorem edges_snoc (h : History A v₀) (e : E) (he : A.fromVertex e = h.target)
 @[simp]
 theorem length_snoc (h : History A v₀) (e : E) (he : A.fromVertex e = h.target) :
     (h.snoc e he).length = h.length + 1 := by
-  simp [snoc, length]
+  change (h.edges ++ [e]).length = h.edges.length + 1
+  simp
 
 @[simp]
 theorem target_snoc (h : History A v₀) (e : E) (he : A.fromVertex e = h.target) :
     (h.snoc e he).target = A.toVertex e := by
-  simp [snoc, target]
+  change A.lastVertex v₀ (h.edges ++ [e]) = A.toVertex e
+  simp
 
 @[simp]
 theorem cols_snoc (h : History A v₀) (e : E) (he : A.fromVertex e = h.target) :
     (h.snoc e he).cols = h.cols ++ [A.col e] := by
-  simp [snoc, cols]
+  change (h.edges ++ [e]).map A.col = h.edges.map A.col ++ [A.col e]
+  simp
 
 /-- Prefix of a history of length at most `k`. -/
 def take (h : History A v₀) (k : ℕ) : History A v₀ :=
@@ -266,20 +269,23 @@ theorem edges_take (h : History A v₀) (k : ℕ) : (h.take k).edges = h.edges.t
 
 @[simp]
 theorem length_take (h : History A v₀) (k : ℕ) : (h.take k).length = min k h.length := by
-  simp [take, length]
+  change (h.edges.take k).length = min k h.edges.length
+  simp
 
 theorem take_length (h : History A v₀) : h.take h.length = h :=
-  History.ext (by simp [take, length])
+  History.ext (by change h.edges.take h.edges.length = h.edges; simp)
 
 theorem take_zero (h : History A v₀) : h.take 0 = History.nil A v₀ :=
-  History.ext (by simp [take, nil])
+  History.ext (by change h.edges.take 0 = []; simp)
 
 theorem take_take (h : History A v₀) (j k : ℕ) : (h.take k).take j = h.take (min j k) :=
-  History.ext (by simp [take, List.take_take])
+  History.ext (by change (h.edges.take k).take j = h.edges.take (min j k); simp [List.take_take])
 
 theorem take_snoc_of_le (h : History A v₀) (e : E) (he : A.fromVertex e = h.target)
     {k : ℕ} (hk : k ≤ h.length) : (h.snoc e he).take k = h.take k :=
-  History.ext (by simp [take, snoc, List.take_append_of_le_length hk])
+  History.ext (by
+    change (h.edges ++ [e]).take k = h.edges.take k
+    exact List.take_append_of_le_length hk)
 
 /-- Concatenation of two consecutive histories. -/
 def append (h₁ : History A v₀) (h₂ : History A h₁.target) : History A v₀ :=
@@ -530,7 +536,7 @@ theorem edges_prependHistory (h : History A v₀) (ρ : Play A h.target) :
 theorem col_prependHistory (h : History A v₀) (ρ : Play A h.target) :
     (prependHistory h ρ).col = h.cols ++ω ρ.col := by
   ext n
-  simp [col, prependHistory, History.cols, ωSequence.map_append_ωSequence]
+  simp [col, prependHistory, h.cols_eq, ωSequence.map_append_ωSequence]
 
 theorem take_prependHistory_length (h : History A v₀) (ρ : Play A h.target) :
     (prependHistory h ρ).take h.length = h :=
@@ -540,7 +546,7 @@ theorem take_prependHistory_length (h : History A v₀) (ρ : Play A h.target) :
 
 theorem drop_prependHistory_length (h : History A v₀) (ρ : Play A h.target) :
     ((prependHistory h ρ).drop h.length).edges = ρ.edges := by
-  simp [drop, prependHistory, History.length, ωSequence.drop_append_ωSequence]
+  simp [drop, prependHistory, h.length_eq, ωSequence.drop_append_ωSequence]
 
 /-- In an acyclic arena, every infinite play visits each vertex at most once. -/
 theorem vertex_injective_of_acyclic (hacyc : A.IsAcyclic) (ρ : Play A v₀) :
@@ -926,7 +932,8 @@ theorem eval_nil (mem : MemoryStructure A M) (v₀ : V) :
 theorem eval_snoc (mem : MemoryStructure A M) {v₀ : V} (h : History A v₀) (e : E)
     (he : A.fromVertex e = h.target) :
     mem.eval (h.snoc e he) = mem.update (mem.eval h) e := by
-  simp [eval, History.snoc]
+  change mem.updateList mem.init (h.edges ++ [e]) = mem.update (mem.updateList mem.init h.edges) e
+  simp [updateList, List.foldl_append]
 
 end MemoryStructure
 
@@ -1037,7 +1044,8 @@ def toStrategy (σ : StepCounterStrategy A) (v₀ : V) : Strategy A v₀ :=
 theorem toStrategy_choose (σ : StepCounterStrategy A) (v₀ : V) (h : History A v₀)
     (hp : A.owner h.target = .p1) :
     (σ.toStrategy v₀).choose h hp = σ.choose h.target hp h.length := by
-  simp [toStrategy, toMemoryStrategy, MemoryStrategy.toStrategy]
+  rw [toStrategy, toMemoryStrategy, MemoryStrategy.toStrategy]
+  exact congrArg (σ.choose h.target hp) (stepCounterMemory_eval h)
 
 /-- Uniform winning condition for a step-counter strategy. -/
 def IsUniformlyWinning (σ : StepCounterStrategy A) (O : Set (ωSequence C)) : Prop :=

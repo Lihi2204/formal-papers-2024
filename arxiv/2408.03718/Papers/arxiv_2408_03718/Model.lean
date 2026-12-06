@@ -32,14 +32,14 @@ matching lemma, and order preservation under synchronous updates.
   static and finite-time consensus predicates.
 - `Papers.arxiv_2408_03718.uniformUnitMeasure`, `Papers.arxiv_2408_03718.uniformOpinionMeasure`:
   canonical Lebesgue restriction on `[0, 1]` and its `n`-fold i.i.d. product measure.
-- `Papers.arxiv_2408_03718.exists_nonneg_matching_sum`: Lemma `\ref{matching}`.
+- `Papers.arxiv_2408_03718.exists_nonneg_matching_sum`: Lemma 2 (`main.tex:101`).
 - `Papers.arxiv_2408_03718.hkStep_le_of_le`, `Papers.arxiv_2408_03718.hkOrbit_le_of_le`:
-  Lemma `\ref{order-preserving}`.
+  Lemma 3 (order-preserving, `main.tex:109`).
 
 ## Source correspondence
 
-- `main.tex`: Section 1 (`\section{Introduction}`), Lemma
-  `\ref{matching}`, and Lemma `\ref{order-preserving}` (`arXiv:2408.03718`).
+- `main.tex`: Section 1 (Introduction, `main.tex:79`), Lemma 2 (`main.tex:101`),
+  and Lemma 3 (order-preserving, `main.tex:109`) (`arXiv:2408.03718v1`).
 
 ## Formalization Notes
 
@@ -261,7 +261,7 @@ end ProbabilitySpace
 
 section MatchingLemma
 
-/-- **Lemma (`\ref{matching}`)**: Given real coefficients `λ_i` summing to `0` and vectors
+/-- **Lemma 2 (`main.tex:101`)**: Given real coefficients `λ_i` summing to `0` and vectors
 `x_i` in a real vector space `V`, there exist nonnegative weights `c (j, k) ≥ 0` on pairs
 `(j, k) ∈ ι × ι` supported on `{j | 0 < lam j} × {k | lam k < 0}` such that
 `∑ i, λ i • x i = ∑ p : ι × ι, c p • (x p.1 - x p.2)` and
@@ -386,7 +386,7 @@ theorem exists_nonneg_matching_sum {ι V : Type*} [Fintype ι] [AddCommGroup V] 
         _ = P := rfl
 
 /-- Specialization of `exists_nonneg_matching_sum` to Euclidean space `ℝ^d`
-(`EuclideanSpace ℝ (Fin d)`), matching Lemma `\ref{matching}` in `main.tex`. -/
+(`EuclideanSpace ℝ (Fin d)`), matching Lemma 2 (`main.tex:101`). -/
 theorem exists_nonneg_matching_sum_euclidean {n d : ℕ}
     (lam : Fin n → ℝ) (hsum : ∑ i : Fin n, lam i = 0) (x : Fin n → EuclideanSpace ℝ (Fin d)) :
     ∃ c : Fin n × Fin n → ℝ,
@@ -402,7 +402,7 @@ section OrderPreserving
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Claim 1 in Lemma `\ref{order-preserving}`: if `x i ≤ x j`, `q ∈ N_i(x)`, and
+/-- Claim 1 in Lemma 3 (`main.tex:123`): if `x i ≤ x j`, `q ∈ N_i(x)`, and
 `p ∈ N_j(x) \ N_i(x)`, then `x q < x p`. -/
 theorem lt_of_mem_neighborSet_of_mem_sdiff {ε : ℝ} {x : ι → ℝ} {i j p q : ι}
     (hij : x i ≤ x j) (hq : q ∈ neighborSet ε x i)
@@ -414,7 +414,7 @@ theorem lt_of_mem_neighborSet_of_mem_sdiff {ε : ℝ} {x : ι → ℝ} {i j p q 
     rcases lt_abs.mp hpi with h | h <;> linarith
   linarith
 
-/-- Claim 2 in Lemma `\ref{order-preserving}`: if `x i ≤ x j`, `q ∈ N_i(x) \ N_j(x)`, and
+/-- Claim 2 in Lemma 3 (`main.tex:124`): if `x i ≤ x j`, `q ∈ N_i(x) \ N_j(x)`, and
 `p ∈ N_j(x)`, then `x q < x p`. -/
 theorem lt_of_mem_sdiff_of_mem_neighborSet {ε : ℝ} {x : ι → ℝ} {i j p q : ι}
     (hij : x i ≤ x j) (hqi : q ∈ neighborSet ε x i) (hqj : q ∉ neighborSet ε x j)
@@ -426,7 +426,7 @@ theorem lt_of_mem_sdiff_of_mem_neighborSet {ε : ℝ} {x : ι → ℝ} {i j p q 
     rcases lt_abs.mp hqj with h | h <;> linarith
   linarith
 
-/-- **Lemma (`\ref{order-preserving}`)**: The synchronous Hegselmann-Krause step preserves
+/-- **Lemma 3 (order-preserving, `main.tex:109`)**: The synchronous Hegselmann-Krause step preserves
 the ordering of opinions: if `x i ≤ x j` and `0 ≤ ε`, then `hkStep ε x i ≤ hkStep ε x j`. -/
 theorem hkStep_le_of_le {ε : ℝ} (hε : 0 ≤ ε) {x : ι → ℝ} {i j : ι} (hij : x i ≤ x j) :
     hkStep ε x i ≤ hkStep ε x j := by

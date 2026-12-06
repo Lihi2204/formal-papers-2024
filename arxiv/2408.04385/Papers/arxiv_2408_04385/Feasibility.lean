@@ -51,11 +51,11 @@ axioms.
 ## Source correspondence
 
 `MAIN.tex` (`arXiv:2408.04385v1`, Section 3, lines 201–334):
-- Feasibility sets & Equations (4)–(5) (`\label{Qsarec}`, lines 201–221):
+- Feasibility sets & Equations (4)–(5) (`MAIN.tex:201–221`):
   `stateFeasibilitySet`, `actionFeasibilitySet`, `stateFeasibilitySet_of_mem_termStates`,
   `actionFeasibilitySet_eq_pmfSetExpect`, `stateFeasibilitySet_eq_iUnion_pmfSetExpect`,
   `isPolytope_stateFeasibilitySet`, `isPolytope_actionFeasibilitySet`.
-- Algorithm 1 (`\label{alg:generalaspset}`, lines 224–305): `AspirationPropagationScheme`,
+- Algorithm 1 (`MAIN.tex:224–305`): `AspirationPropagationScheme`,
   `AspirationPropagationScheme.toPolicy`, `fulfillsAspiration_of_propagationScheme`,
   `nonempty_feasibilityPropagationScheme`, `nonempty_refSimplexPropagationScheme`.
 - Lemma 1 & $(d + 1)$-tuple reference policies (lines 306–323): `stateActionOccupancy`,
@@ -91,8 +91,7 @@ def stateFeasibilitySet [Finite S] (E : Environment S A) (f : EvalFn E d) (s : S
 theorem stateFeasibilitySet_def [Finite S] (E : Environment S A) (f : EvalFn E d) (s : S) :
     stateFeasibilitySet E f s =
       {v | ∃ (k : ℕ) (π : MemoryPolicy E (Fin (k + 1))) (m : Fin (k + 1)),
-        stateVal π f m s = v} := by
-  rfl
+        stateVal π f m s = v} := by rfl
 
 @[simp]
 theorem mem_stateFeasibilitySet_iff [Finite S] {E : Environment S A} {f : EvalFn E d}
@@ -111,8 +110,7 @@ theorem actionFeasibilitySet_def [Finite S] (E : Environment S A) (f : EvalFn E 
     (s : E.NonTerminal) (a : A) :
     actionFeasibilitySet E f s a =
       {q | ∃ (k : ℕ) (π : MemoryPolicy E (Fin (k + 1))) (m : Fin (k + 1)),
-        actionVal π f s a m = q} := by
-  rfl
+        actionVal π f s a m = q} := by rfl
 
 @[simp]
 theorem mem_actionFeasibilitySet_iff [Finite S] {E : Environment S A} {f : EvalFn E d}
@@ -219,7 +217,7 @@ private noncomputable def constFin1Policy (E : Environment S A) (a₀ : A) :
   initMem := 0
   act _ _ := PMF.pure (a₀, 0)
 
-/-- Equation (4) (`\label{Qsarec}`, `MAIN.tex` lines 210–212):
+/-- Equation (4) (`MAIN.tex:210–212`):
 $\mathcal{Q}(s, a) = \mathbb{E}_{s' \sim \mathcal{T}(s, a)}[f(s, a, s') + \mathcal{V}(s')]$. -/
 theorem actionFeasibilitySet_eq_pmfSetExpect [Finite S] [Finite A]
     (E : Environment S A) (f : EvalFn E d) (s : E.NonTerminal) (a : A) :
@@ -282,7 +280,7 @@ theorem actionFeasibilitySet_eq_pmfSetExpect [Finite S] [Finite A]
         rw [hnone, (hg_u ⟨s'.1, hterm⟩ s'.2 hs').symm]
     exact hact ▸ actionVal_mem_actionFeasibilitySet π_c f s a none
 
-/-- Finite-sum Minkowski form of Equation (4) (`\label{Qsarec}`, `MAIN.tex` line 211). -/
+/-- Finite-sum Minkowski form of Equation (4) (`MAIN.tex:211`). -/
 theorem actionFeasibilitySet_eq_sum_smul [Finite S] [Finite A] [Nonempty A]
     (E : Environment S A) [Fintype E.NonInitial] (f : EvalFn E d) (s : E.NonTerminal) (a : A) :
     actionFeasibilitySet E f s a =
@@ -381,7 +379,7 @@ private lemma stateFeasibilitySet_rec_and_convex [Finite S] [Finite A]
       exact ha_eq ▸ actionVal_mem_actionFeasibilitySet π f ⟨u, hu⟩ am.1 am.2
     exact ⟨heq ▸ hconv_U, fun _ ↦ heq⟩
 
-/-- Equation (5) (`\label{Vsrec}`, `MAIN.tex` lines 213–216): for non-terminal states
+/-- Equation (5) (`MAIN.tex:213–216`): for non-terminal states
 $s \notin \mathcal{S}_\top$,
 $\mathcal{V}(s) = \bigcup_{p \in \Delta(\mathcal{A})}
 \mathbb{E}_{a \sim p}[\mathcal{Q}(s, a)]$. -/
@@ -391,7 +389,7 @@ theorem stateFeasibilitySet_eq_iUnion_pmfSetExpect [Finite S] [Finite A]
       ⋃ p : PMF A, pmfSetExpect p (actionFeasibilitySet E f s) :=
   (stateFeasibilitySet_rec_and_convex E f s.1).2 s.2
 
-/-- Finite-sum Minkowski form of Equation (5) (`\label{Vsrec}`, `MAIN.tex` line 214). -/
+/-- Finite-sum Minkowski form of Equation (5) (`MAIN.tex:214`). -/
 theorem stateFeasibilitySet_eq_iUnion_sum_smul [Finite S] [Fintype A] [Nonempty A]
     (E : Environment S A) (f : EvalFn E d) (s : E.NonTerminal) :
     stateFeasibilitySet E f s.1 =
@@ -439,8 +437,8 @@ section AspirationPropagation
 
 variable {S A : Type*} {E : Environment S A} {d : ℕ}
 
-/-- An aspiration propagation scheme implementing Algorithm 1 (`\label{alg:generalaspset}`,
-`MAIN.tex` lines 226–242) over state and action feasibility envelopes `(V_env, Q_env)`. -/
+/-- An aspiration propagation scheme implementing Algorithm 1 (`MAIN.tex:226–242`) over state and
+action feasibility envelopes `(V_env, Q_env)`. -/
 structure AspirationPropagationScheme (E : Environment S A) (f : EvalFn E d)
     (V_env : S → Set (EuclideanSpace ℝ (Fin d)))
     (Q_env : E.NonTerminal → A → Set (EuclideanSpace ℝ (Fin d))) where

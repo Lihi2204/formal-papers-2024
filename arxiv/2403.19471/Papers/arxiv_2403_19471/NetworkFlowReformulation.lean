@@ -22,22 +22,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Constrained Network Flow Reformulations and Decision Diagram Encodings
 
-This module formalizes Section 4 (`\label{sec:BDD}`) and the Figure 1 decision diagram
+This module formalizes Section 4 and the Figure 1 decision diagram
 (`BDD_ex.tex`) of Merve Bodur, Timothy C. Y. Chan, and Ian Yihang Zhu, *Network Flow Models for
 Robust Binary Optimization with Selective Adaptability*, `arXiv:2403.19471v1`, under standard Lean
 axioms:
 
-1. **Constrained network flow reformulation (`\label{model:mono_adapt}`)**:
+1. **Constrained network flow reformulation (Proposition 3 / Model (8))**:
    `MonoAdaptFeasible` (with dual nonnegativity `0 ≤ lam`), `monoAdaptObjSet`, `monoAdaptOptVal`,
    network-flow membership equivalence, epigraph equivalence
    `exists_monoSimpFeasible_iff_exists_monoAdaptFeasible`, upward-closure and lower-boundedness,
    and optimal-value equivalences against `monoSimpOptVal`, `mono1OptVal`, and `arboOptVal`.
-2. **Knapsack BDD construction and terminal merging (`\label{ex:BDD_construction}`)**:
+2. **Knapsack BDD construction and terminal merging (Example 1)**:
    `knapsackSet_eq_binaryConstraintSet`, exactness of
    `(knapsackRecursiveFormulation g h).toExactBDD` and its bottom-up reduction, and solution-set
    invariance under terminal transition `T_n = h`.
-3. **Figure 1 reduced BDD and adaptive robust knapsack (`\label{fig:BDD_ex}`,
-   `\label{ex:2stage_ex1}`, `\label{model:BDD_ex}`)**:
+3. **Figure 1 reduced BDD and adaptive robust knapsack (Figure 1, Example 2, Model (9))**:
    the 6-layer, 12-node, 20-arc diagram `fig1KnapsackBDD` matching `BDD_ex.tex` verbatim, 1-based
    left-to-right solid-arc index set `{2, 4, 6, 8, 10, 12, 14, 16, 19}`, outgoing-signature
    injectivity, exactness for `ex2KnapsackSet`, polyhedral identity, nonemptiness, and compactness
@@ -91,26 +90,25 @@ axioms:
 
 Corresponds to `main.tex` (Section 4, lines 317–441) and
 `BDD_ex.tex` (lines 1–57) of `arXiv:2403.19471v1`:
-- Knapsack BDD construction and reduction (`\label{subsubsec:DDformulation}`,
-  `\label{ex:BDD_construction}`, `main.tex` lines 325–352): `knapsackSet_eq_binaryConstraintSet`,
-  `isExactFor_toExactBDD_knapsack`, `isExactFor_reduce_toExactBDD_knapsack`,
-  `solutionSet_knapsackTerminalMergedFormulation`.
-- Constrained network flow MILP (`\label{subsec:BDD_final}`, `\label{model:mono_adapt}`,
+- Knapsack BDD construction and reduction (Section 4.1.1, Example 1, `main.tex` lines 325–352):
+  `knapsackSet_eq_binaryConstraintSet`, `isExactFor_toExactBDD_knapsack`,
+  `isExactFor_reduce_toExactBDD_knapsack`, `solutionSet_knapsackTerminalMergedFormulation`.
+- Constrained network flow MILP (Section 4.2, Proposition 3 / Model (8),
   `main.tex` lines 355–389): `MonoAdaptFeasible`,
   `exists_monoSimpFeasible_iff_exists_monoAdaptFeasible`, `monoSimpOptVal_eq_monoAdaptOptVal`,
   `mono1OptVal_eq_monoAdaptOptVal_of_linked_binary`, `arboOptVal_eq_monoAdaptOptVal`.
-- Figure 1 and adaptive robust knapsack (`\label{fig:BDD_ex}`, `\label{ex:2stage_ex1}`,
-  `\label{model:BDD_ex}`, `BDD_ex.tex` lines 1–57, `main.tex` lines 393–441): `fig1KnapsackBDD`,
-  `card_node_fig1KnapsackBDD`, `card_arc_fig1KnapsackBDD`, `oneArcGlobalIndices_fig1KnapsackBDD`,
+- Figure 1 and adaptive robust knapsack (Figure 1, Example 2, Model (9), `BDD_ex.tex` lines 1–57,
+  `main.tex` lines 393–441): `fig1KnapsackBDD`, `card_node_fig1KnapsackBDD`,
+  `card_arc_fig1KnapsackBDD`, `oneArcGlobalIndices_fig1KnapsackBDD`,
   `outgoingSig_injective_fig1KnapsackBDD`, `isExactFor_fig1KnapsackBDD`,
   `ex2UncertaintySet_eq_matrixPolyhedron`, `ex2_arboOptVal_eq_monoAdaptOptVal`.
 
 ## Formalization notes
 
-In `main.tex` line 383 (`\label{model:mono_adapt}`), the displayed
+In `main.tex` line 383 (Proposition 3 / Model (8)), the displayed
 domain restrictions state `x ∈ X, z ≥ 0` and omit the LP dual sign constraint `λ ≥ 0` (written
-explicitly in `\label{model:compact_MIP}` at line 298). `MonoAdaptFeasible` includes `0 ≤ lam`;
-`unbounded_monoAdapt_without_dual_nonneg` shows on `\label{ex:2stage_ex1}` that omitting `0 ≤ lam`
+explicitly in Proposition 2 / Model (5) at line 298). `MonoAdaptFeasible` includes `0 ≤ lam`;
+`unbounded_monoAdapt_without_dual_nonneg` shows on Example 2 that omitting `0 ≤ lam`
 leaves the minimization objective unbounded below for every `δ > 0`. See
 `README.md#formalization-notes` (Item 2).
 -/
@@ -125,12 +123,12 @@ namespace Papers.arxiv_2403_19471
 
 open Optimization
 
-/-! ### 1. Complete constrained network flow reformulation (`\label{model:mono_adapt}`) -/
+/-! ### 1. Complete constrained network flow reformulation (Proposition 3 / Model (8)) -/
 
 section ConstrainedNetworkFlow
 
 /-- Feasibility predicate for the complete constrained network flow MILP
-(`\label{model:mono_adapt}`), including dual multiplier nonnegativity `0 ≤ lam`. -/
+(Proposition 3 / Model (8)), including dual multiplier nonnegativity `0 ≤ lam`. -/
 def MonoAdaptFeasible {m s : Type*} {n : ℕ} [Fintype s] (X : Set (m → ℝ))
     (T : Matrix s (Fin n) ℝ) (D : DecisionDiagram.{u} n) (U₁ U₂ U₃ : Set (Fin n × m))
     (x : m → ℝ) (y : Fin n → ℝ) (z : D.Arc → ℝ) (lam : s → ℝ) : Prop :=
@@ -164,7 +162,7 @@ theorem monoAdaptFeasible_iff_mem_networkFlowSet {m s : Type*} {n : ℕ} [Fintyp
   simp only [monoAdaptFeasible_iff, DecisionDiagram.mem_networkFlowSet_iff, and_assoc]
 
 /-- Objective value set `{c ⬝ᵥ x + d ⬝ᵥ lam | MonoAdaptFeasible ...}` of
-`\label{model:mono_adapt}`. -/
+Proposition 3 / Model (8). -/
 def monoAdaptObjSet {m s : Type*} {n : ℕ} [Fintype m] [Fintype s] (c : m → ℝ) (d : s → ℝ)
     (X : Set (m → ℝ)) (T : Matrix s (Fin n) ℝ) (D : DecisionDiagram.{u} n)
     (U₁ U₂ U₃ : Set (Fin n × m)) : Set ℝ :=
@@ -185,7 +183,7 @@ lemma monoAdaptObjSet_def {m s : Type*} {n : ℕ} [Fintype m] [Fintype s] (c : m
       ∃ (x : m → ℝ) (y : Fin n → ℝ) (z : D.Arc → ℝ) (lam : s → ℝ),
         MonoAdaptFeasible X T D U₁ U₂ U₃ x y z lam ∧ c ⬝ᵥ x + d ⬝ᵥ lam = val := Iff.rfl
 
-/-- Optimal value `sInf (monoAdaptObjSet c d X T D U₁ U₂ U₃)` of `\label{model:mono_adapt}`. -/
+/-- Optimal value `sInf (monoAdaptObjSet c d X T D U₁ U₂ U₃)` of Proposition 3 / Model (8). -/
 noncomputable def monoAdaptOptVal {m s : Type*} {n : ℕ} [Fintype m] [Fintype s] (c : m → ℝ)
     (d : s → ℝ) (X : Set (m → ℝ)) (T : Matrix s (Fin n) ℝ) (D : DecisionDiagram.{u} n)
     (U₁ U₂ U₃ : Set (Fin n × m)) : ℝ :=
@@ -235,7 +233,7 @@ private lemma exists_monoSimpFeasible_at_iff {m s : Type*} {n : ℕ} [Fintype s]
     exact ⟨y, monoSimpFeasible_iff.mpr
       ⟨hx, fun ξ hξ ↦ dotProduct_comm ξ y ▸ hrob_symm ξ hξ, hy_conv, hy_link⟩⟩
 
-/-- Epigraph equivalence between `\label{model:mono_simp}` and `\label{model:mono_adapt}`: when
+/-- Epigraph equivalence between Model (4) and Proposition 3 / Model (8): when
 `Matrix.matrixPolyhedron T d` is nonempty and `D.IsExactFor Y`, `MonoSimpFeasible` attains objective
 at most `val` if and only if `MonoAdaptFeasible` attains objective at most `val`. -/
 theorem exists_monoSimpFeasible_iff_exists_monoAdaptFeasible {m s : Type*} {n : ℕ}
@@ -327,12 +325,38 @@ theorem monoAdaptObjSet_nonempty {m s : Type*} {n : ℕ} [Fintype m] [Fintype s]
     ⟨y', z, lam, hfeas_a, _⟩
   exact ⟨c ⬝ᵥ x₀ + d ⬝ᵥ lam, x₀, y', z, lam, hfeas_a, rfl⟩
 
-/-- Optimal-value equivalence between `monoSimpOptVal` (`\label{model:mono_simp}`) and
-`monoAdaptOptVal` (`\label{model:mono_adapt}`) for arbitrary `X`, nonempty
-`Matrix.matrixPolyhedron T d`, and `D.IsExactFor Y`. -/
+private lemma bddBelow_monoAdaptObjSet_of_bddBelow {m s : Type*} {n : ℕ}
+    [Fintype m] [Fintype s] (c : m → ℝ) (d : s → ℝ) {X : Set (m → ℝ)}
+    {T : Matrix s (Fin n) ℝ} (D : DecisionDiagram.{u} n) (U₁ U₂ U₃ : Set (Fin n × m))
+    (hX_bdd : BddBelow ((fun x ↦ c ⬝ᵥ x) '' X))
+    (hΞ_ne : (Matrix.matrixPolyhedron T d).Nonempty) :
+    BddBelow (monoAdaptObjSet c d X T D U₁ U₂ U₃) := by
+  rcases hX_bdd with ⟨Bx, hBx⟩
+  rcases hΞ_ne with ⟨ξ₀, hξ₀⟩
+  have hcont : Continuous (fun y : Fin n → ℝ ↦ y ⬝ᵥ ξ₀) := by
+    change Continuous (fun y : Fin n → ℝ ↦ ∑ i : Fin n, y i * ξ₀ i); fun_prop
+  rcases (D.isCompact_flowProjection.image hcont).bddBelow with ⟨By, hBy⟩
+  refine ⟨Bx + By, fun val ⟨x, y, z, lam, hfeas, hval⟩ ↦ ?_⟩
+  rcases monoAdaptFeasible_iff.mp hfeas with ⟨hx, hlam_nn, hlam_eq, hz_nn, hz_flow, hy_z, _⟩
+  have hx_le : Bx ≤ c ⬝ᵥ x := hBx ⟨x, hx, rfl⟩
+  have hy_proj : y ∈ D.flowProjection :=
+    DecisionDiagram.mem_flowProjection_iff.mpr ⟨z, hz_nn, hz_flow, hy_z⟩
+  have hy_le : By ≤ y ⬝ᵥ ξ₀ := hBy ⟨y, hy_proj, rfl⟩
+  have hweak : y ⬝ᵥ ξ₀ ≤ d ⬝ᵥ lam := by
+    have hpair : y ⬝ᵥ ξ₀ = lam ⬝ᵥ (T *ᵥ ξ₀) := by
+      rw [← hlam_eq, ← Matrix.vecMul_transpose, Matrix.transpose_transpose,
+        Matrix.dotProduct_mulVec]
+    rw [hpair, dotProduct_comm d lam]
+    exact Finset.sum_le_sum fun r _ ↦ mul_le_mul_of_nonneg_left (hξ₀ r) (hlam_nn r)
+  linarith
+
+/-- Optimal-value equivalence between `monoSimpOptVal` (Model (4)) and
+`monoAdaptOptVal` (Model (8)) when `c ⬝ᵥ ·` is bounded below on `X`, `Matrix.matrixPolyhedron T d`
+is nonempty, and `D.IsExactFor Y`. -/
 theorem monoSimpOptVal_eq_monoAdaptOptVal {m s : Type*} {n : ℕ} [Fintype m] [Fintype s]
     (c : m → ℝ) (d : s → ℝ) {X : Set (m → ℝ)} {T : Matrix s (Fin n) ℝ}
     {Y : Set (Fin n → ℝ)} {D : DecisionDiagram.{u} n} {U₁ U₂ U₃ : Set (Fin n × m)}
+    (hX_bdd : BddBelow ((fun x ↦ c ⬝ᵥ x) '' X))
     (hΞ_ne : (Matrix.matrixPolyhedron T d).Nonempty) (hExact : D.IsExactFor Y) :
     monoSimpOptVal c X (Matrix.matrixPolyhedron T d) Y U₁ U₂ U₃ =
       monoAdaptOptVal c d X T D U₁ U₂ U₃ := by
@@ -343,26 +367,29 @@ theorem monoSimpOptVal_eq_monoAdaptOptVal {m s : Type*} {n : ℕ} [Fintype m] [F
   set S_adapt := monoAdaptObjSet c d X T D U₁ U₂ U₃
   have hsub : S_adapt ⊆ S_simp := fun w hw ↦ by rw [hrel]; exact ⟨w, hw, le_rfl⟩
   have hdom : ∀ val ∈ S_simp, ∃ w ∈ S_adapt, w ≤ val := fun val hval ↦ by rwa [hrel] at hval
+  have hbdd_a : BddBelow S_adapt :=
+    bddBelow_monoAdaptObjSet_of_bddBelow c d D U₁ U₂ U₃ hX_bdd hΞ_ne
+  have hbdd_s : BddBelow S_simp := by
+    rcases hbdd_a with ⟨B, hB⟩
+    exact ⟨B, fun val hval ↦ let ⟨w, hw, hwval⟩ := hdom val hval; (hB hw).trans hwval⟩
   by_cases hne_a : S_adapt.Nonempty
-  · by_cases hbdd_s : BddBelow S_simp
-    · refine le_antisymm (csInf_le_csInf hbdd_s hne_a hsub)
-        (le_csInf (hne_a.mono hsub) fun val hval ↦ ?_)
-      rcases hdom val hval with ⟨w, hw, hwval⟩
-      exact (csInf_le (hbdd_s.mono hsub) hw).trans hwval
-    · have hnot_bdd_a : ¬ BddBelow S_adapt := fun ⟨B, hB⟩ ↦
-        hbdd_s ⟨B, fun val hval ↦ let ⟨w, hw, hwval⟩ := hdom val hval; (hB hw).trans hwval⟩
-      rw [Real.sInf_of_not_bddBelow hbdd_s, Real.sInf_of_not_bddBelow hnot_bdd_a]
+  · refine le_antisymm (csInf_le_csInf hbdd_s hne_a hsub)
+      (le_csInf (hne_a.mono hsub) fun val hval ↦ ?_)
+    rcases hdom val hval with ⟨w, hw, hwval⟩
+    exact (csInf_le hbdd_a hw).trans hwval
   · have hne_s : ¬ S_simp.Nonempty := fun ⟨val, hval⟩ ↦
       let ⟨w, hw, _⟩ := hdom val hval; hne_a ⟨w, hw⟩
     rw [Set.not_nonempty_iff_eq_empty.mp hne_s, Set.not_nonempty_iff_eq_empty.mp hne_a]
 
-/-- Optimal-value equivalence between `mono1OptVal` (`\label{model:mono1}`) and `monoAdaptOptVal`
-(`\label{model:mono_adapt}`) for mixed-integer first-stage sets `X` whose coordinates linked by
-`U₁ ∪ U₂ ∪ U₃` are binary, nonempty `Matrix.matrixPolyhedron T d`, and `D.IsExactFor Y`. -/
+/-- Optimal-value equivalence between `mono1OptVal` (Model (3)) and `monoAdaptOptVal`
+(Model (8)) for mixed-integer first-stage sets `X` whose coordinates linked by
+`U₁ ∪ U₂ ∪ U₃` are binary, `c ⬝ᵥ ·` bounded below on `X`, nonempty `Matrix.matrixPolyhedron T d`,
+and `D.IsExactFor Y`. -/
 theorem mono1OptVal_eq_monoAdaptOptVal_of_linked_binary {m s : Type*} {n : ℕ}
     [Fintype m] [Fintype s] (c : m → ℝ) (d : s → ℝ) {X : Set (m → ℝ)}
     {T : Matrix s (Fin n) ℝ} {Y : Set (Fin n → ℝ)} {D : DecisionDiagram.{u} n}
     {U₁ U₂ U₃ : Set (Fin n × m)}
+    (hX_bdd : BddBelow ((fun x ↦ c ⬝ᵥ x) '' X))
     (hΞ_ne : (Matrix.matrixPolyhedron T d).Nonempty) (hExact : D.IsExactFor Y)
     (hX_link : ∀ x ∈ X, ∀ p ∈ U₁ ∪ U₂ ∪ U₃, IsBinary (x p.2)) :
     mono1OptVal c X (Matrix.matrixPolyhedron T d) Y (selectiveLinkingSet U₁ U₂ U₃) =
@@ -370,9 +397,9 @@ theorem mono1OptVal_eq_monoAdaptOptVal_of_linked_binary {m s : Type*} {n : ℕ}
   have hY : Y ⊆ {y | IsBinaryVec y} :=
     fun _ hy ↦ D.isBinaryVec_of_mem_solutionSet (hExact.symm ▸ hy)
   rw [mono1OptVal_eq_monoSimpOptVal_of_linked_binary c hΞ_ne (Matrix.convex_matrixPolyhedron T d)
-    hY hX_link, monoSimpOptVal_eq_monoAdaptOptVal c d hΞ_ne hExact]
+    hY hX_link, monoSimpOptVal_eq_monoAdaptOptVal c d hX_bdd hΞ_ne hExact]
 
-/-- Complete constrained network flow reformulation (`\label{model:mono_adapt}`,
+/-- Complete constrained network flow reformulation (Proposition 3 / Model (8),
 `main.tex` lines 373–387): when `X ⊆ {0, 1}^m`, `Matrix.matrixPolyhedron T d` is nonempty and
 compact, `D.IsExactFor Y`, and some `x ∈ X` admits a feasible recourse vector in
 `Y ∩ selectiveLinkingSet U₁ U₂ U₃ x`, `arboOptVal` equals `monoAdaptOptVal`. -/
@@ -386,12 +413,15 @@ theorem arboOptVal_eq_monoAdaptOptVal {m s : Type*} {n : ℕ} [Fintype m] [Finty
       monoAdaptOptVal c d X T D U₁ U₂ U₃ := by
   have hY : Y ⊆ {y | IsBinaryVec y} :=
     fun _ hy ↦ D.isBinaryVec_of_mem_solutionSet (hExact.symm ▸ hy)
+  have hX_bdd : BddBelow ((fun x ↦ c ⬝ᵥ x) '' X) :=
+    (((finite_setOf_isBinaryVec m).subset hX).image _).bddBelow
   rw [arboOptVal_eq_mono1OptVal c hX hY hΞ_ne hΞ_comp hfeas,
-    mono1OptVal_eq_monoAdaptOptVal_of_linked_binary c d hΞ_ne hExact fun x hx p _ ↦ hX hx p.2]
+    mono1OptVal_eq_monoAdaptOptVal_of_linked_binary c d hX_bdd hΞ_ne hExact
+      fun x hx p _ ↦ hX hx p.2]
 
 end ConstrainedNetworkFlow
 
-/-! ### 2. Knapsack BDD construction and reduction (`\label{ex:BDD_construction}`) -/
+/-! ### 2. Knapsack BDD construction and reduction (Example 1) -/
 
 section KnapsackConstruction
 
@@ -406,7 +436,7 @@ theorem knapsackSet_eq_binaryConstraintSet {n : ℕ} (g : Fin n → ℝ) (h : �
 
 /-- Top-down compilation `(knapsackRecursiveFormulation g h).toExactBDD` is exact for the 0-1
 knapsack set `{y : Fin n → ℝ | IsBinaryVec y ∧ g ⬝ᵥ y ≤ h}` whenever `0 ≤ g` and
-`1 ≤ n ∨ 0 ≤ h` (`\label{ex:BDD_construction}`). -/
+`1 ≤ n ∨ 0 ≤ h` (Example 1). -/
 theorem isExactFor_toExactBDD_knapsack {n : ℕ} {g : Fin n → ℝ} (hg : 0 ≤ g) {h : ℝ}
     (hn : 1 ≤ n ∨ 0 ≤ h) :
     (knapsackRecursiveFormulation g h).toExactBDD.IsExactFor
@@ -416,7 +446,7 @@ theorem isExactFor_toExactBDD_knapsack {n : ℕ} {g : Fin n → ℝ} (hg : 0 ≤
 
 /-- Bottom-up reduction `(knapsackRecursiveFormulation g h).toExactBDD.reduce` remains exact for the
 0-1 knapsack set `{y : Fin n → ℝ | IsBinaryVec y ∧ g ⬝ᵥ y ≤ h}` whenever `0 ≤ g` and
-`1 ≤ n ∨ 0 ≤ h` (`\label{ex:BDD_construction}`, `main.tex` lines 343–352). -/
+`1 ≤ n ∨ 0 ≤ h` (Example 1, `main.tex` lines 343–352). -/
 theorem isExactFor_reduce_toExactBDD_knapsack {n : ℕ} {g : Fin n → ℝ} (hg : 0 ≤ g) {h : ℝ}
     (hn : 1 ≤ n ∨ 0 ≤ h) :
     (knapsackRecursiveFormulation g h).toExactBDD.reduce.IsExactFor
@@ -433,7 +463,7 @@ theorem isExactFor_reduce_toExactBDD_knapsack_binaryConstraintSet {n : ℕ} {g :
   rw [← knapsackSet_eq_binaryConstraintSet]; exact isExactFor_reduce_toExactBDD_knapsack hg hn
 
 /-- Knapsack recursive formulation with final-stage transitions merged to constant state `h`
-(`T_n(S, y_n) = h`, `\label{ex:BDD_construction}`, `main.tex` line 344). -/
+(`T_n(S, y_n) = h`, Example 1, `main.tex` line 344). -/
 noncomputable def knapsackTerminalMergedFormulation {n : ℕ} (g : Fin (n + 1) → ℝ) (h : ℝ) :
     RecursiveFormulation (n + 1) ℝ where
   initState := 0
@@ -442,7 +472,7 @@ noncomputable def knapsackTerminalMergedFormulation {n : ℕ} (g : Fin (n + 1) �
 
 /-- Replacing the final-stage state transition `T_n(S, y_n) = S + g_n y_n` with constant `h`
 leaves all feasible actions and the encoded knapsack solution set unchanged
-(`\label{ex:BDD_construction}`, `main.tex` line 344). -/
+(Example 1, `main.tex` line 344). -/
 theorem solutionSet_knapsackTerminalMergedFormulation {n : ℕ} (g : Fin (n + 1) → ℝ) (h : ℝ) :
     (knapsackTerminalMergedFormulation g h).solutionSet =
       (knapsackRecursiveFormulation g h).solutionSet := by
@@ -474,7 +504,7 @@ theorem solutionSet_knapsackTerminalMergedFormulation {n : ℕ} (g : Fin (n + 1)
 
 end KnapsackConstruction
 
-/-! ### 3. Figure 1 reduced BDD and adaptive robust knapsack (`\label{fig:BDD_ex}`) -/
+/-! ### 3. Figure 1 reduced BDD and adaptive robust knapsack (Figure 1) -/
 
 section Figure1AndExample2
 
@@ -487,7 +517,7 @@ def ex2Capacity : ℝ := 4
 lemma ex2Capacity_def : ex2Capacity = 4 := (rfl)
 
 /-- Five-variable binary knapsack set `{y ∈ {0, 1}^5 | y₁ + y₂ + 2y₃ + 2y₄ + 3y₅ ≤ 4}`
-(`\label{model:BDD_ex}`, `main.tex` lines 327, 400). -/
+(Model (9), `main.tex` lines 327, 400). -/
 def ex2KnapsackSet : Set (Fin 5 → ℝ) :=
   {y | IsBinaryVec y ∧ ex2Weights ⬝ᵥ y ≤ ex2Capacity}
 lemma ex2KnapsackSet_def :
@@ -504,7 +534,7 @@ abbrev fig1StageArcCount (i : Fin 5) : ℕ :=
   (match i.1 with | 0 => 1 | 1 => 3 | 2 => 5 | 3 => 4 | _ => 2) + 1
 
 /-- Explicit 6-layer, 12-node, 20-arc reduced binary decision diagram from Figure 1
-(`\label{fig:BDD_ex}`, `BDD_ex.tex` lines 6–51), with nodes and outgoing arcs ordered left-to-right
+(Figure 1, `BDD_ex.tex` lines 6–51), with nodes and outgoing arcs ordered left-to-right
 in each layer. -/
 @[expose] def fig1KnapsackBDD : DecisionDiagram.{0} 5 where
   Layer k := Fin (fig1LayerSize k)
@@ -560,7 +590,7 @@ theorem image_univ_fig1ArcGlobalIndex :
 
 /-- Under the 1-based left-to-right global arc numbering, the solid (`arcLabel = true`) arcs of
 `fig1KnapsackBDD` have exact global index set `{2, 4, 6, 8, 10, 12, 14, 16, 19}`
-(`\label{ex:2stage_ex1}`, `main.tex` lines 431–440). -/
+(Example 2, `main.tex` lines 431–440). -/
 theorem oneArcGlobalIndices_fig1KnapsackBDD :
     (Finset.univ.filter (fun a : fig1KnapsackBDD.Arc ↦ fig1KnapsackBDD.arcLabel a.2 = true)).image
         fig1ArcGlobalIndex = ({2, 4, 6, 8, 10, 12, 14, 16, 19} : Finset ℕ) := by
@@ -637,7 +667,7 @@ private lemma ex2Weights_dotProduct_bitsToRealVec (b : Fin 5 → Bool) :
 
 /-- `fig1KnapsackBDD` is an exact decision diagram representation of
 `ex2KnapsackSet = {y ∈ {0, 1}^5 | y₁ + y₂ + 2y₃ + 2y₄ + 3y₅ ≤ 4}`
-(`\label{fig:BDD_ex}`, `main.tex` line 327). -/
+(Figure 1, `main.tex` line 327). -/
 theorem isExactFor_fig1KnapsackBDD : fig1KnapsackBDD.IsExactFor ex2KnapsackSet := by
   rw [DecisionDiagram.isExactFor_iff]; ext y
   simp only [DecisionDiagram.mem_solutionSet_iff, mem_ex2KnapsackSet_iff]
@@ -712,7 +742,7 @@ theorem isExactFor_fig1KnapsackBDD : fig1KnapsackBDD.IsExactFor ex2KnapsackSet :
                 p, hl0, hl1, hl2, hl3, hl4]
 
 /-- Lower-bounded `ℓ₁`-deviation uncertainty set
-`{ξ : Fin 5 → ℝ | ξ₀ ≤ ξ ∧ ∑ i : Fin 5, |ξ i - ξ₀ i| ≤ δ}` (`\label{ex:2stage_ex1}`,
+`{ξ : Fin 5 → ℝ | ξ₀ ≤ ξ ∧ ∑ i : Fin 5, |ξ i - ξ₀ i| ≤ δ}` (Example 2,
 `main.tex` line 404). -/
 def ex2UncertaintySet (ξ₀ : Fin 5 → ℝ) (δ : ℝ) : Set (Fin 5 → ℝ) :=
   {ξ | ξ₀ ≤ ξ ∧ ∑ i : Fin 5, |ξ i - ξ₀ i| ≤ δ}
@@ -722,7 +752,7 @@ lemma ex2UncertaintySet_def (ξ₀ : Fin 5 → ℝ) (δ : ℝ) :
     ξ ∈ ex2UncertaintySet ξ₀ δ ↔ ξ₀ ≤ ξ ∧ ∑ i : Fin 5, |ξ i - ξ₀ i| ≤ δ := Iff.rfl
 
 /-- Six-by-five polyhedral constraint matrix `T` with top block `-I₅` and bottom row
-`(1, 1, 1, 1, 1)` (`\label{ex:2stage_ex1}`, `main.tex` lines 407–414). -/
+`(1, 1, 1, 1, 1)` (Example 2, `main.tex` lines 407–414). -/
 def ex2UncertaintyMatrix : Matrix (Fin 6) (Fin 5) ℝ :=
   Matrix.of (Fin.lastCases (fun _ : Fin 5 ↦ (1 : ℝ)) (fun i j : Fin 5 ↦ if i = j then -1 else 0))
 lemma ex2UncertaintyMatrix_def :
@@ -739,7 +769,7 @@ lemma ex2UncertaintyMatrix_def :
   rw [ex2UncertaintyMatrix_def, Matrix.of_apply, Fin.lastCases_last]
 
 /-- Six-entry polyhedral right-hand side `d = (-ξ₀₁, ..., -ξ₀₅, ξ₀ᵀ 1 + δ)`
-(`\label{ex:2stage_ex1}`, `main.tex` lines 423–430). -/
+(Example 2, `main.tex` lines 423–430). -/
 def ex2UncertaintyRhs (ξ₀ : Fin 5 → ℝ) (δ : ℝ) : Fin 6 → ℝ :=
   Fin.lastCases (ξ₀ ⬝ᵥ 1 + δ) (fun i : Fin 5 ↦ -ξ₀ i)
 lemma ex2UncertaintyRhs_def (ξ₀ : Fin 5 → ℝ) (δ : ℝ) :
@@ -754,7 +784,7 @@ lemma ex2UncertaintyRhs_def (ξ₀ : Fin 5 → ℝ) (δ : ℝ) :
   rw [ex2UncertaintyRhs_def]; exact Fin.lastCases_last
 
 /-- Polyhedral identity `ex2UncertaintySet ξ₀ δ = Matrix.matrixPolyhedron ex2UncertaintyMatrix
-(ex2UncertaintyRhs ξ₀ δ)` (`\label{ex:2stage_ex1}`, `main.tex` lines 404–430). -/
+(ex2UncertaintyRhs ξ₀ δ)` (Example 2, `main.tex` lines 404–430). -/
 theorem ex2UncertaintySet_eq_matrixPolyhedron (ξ₀ : Fin 5 → ℝ) (δ : ℝ) :
     ex2UncertaintySet ξ₀ δ =
       Matrix.matrixPolyhedron ex2UncertaintyMatrix (ex2UncertaintyRhs ξ₀ δ) := by
@@ -806,7 +836,7 @@ private lemma mem_selectiveLinkingSet_diag_iff {n : Type*} {x y : n → ℝ} :
   exact ⟨fun h i ↦ h i i ⟨i, rfl, rfl⟩, by rintro h a b ⟨i, rfl, rfl⟩; exact h i⟩
 
 /-- Exact network flow reformulation for the 5-item adaptive robust knapsack problem
-(`\label{ex:2stage_ex1}`, `\label{model:BDD_ex}`, `main.tex` lines 393–441): for every `c`, `ξ₀`,
+(Example 2, Model (9), `main.tex` lines 393–441): for every `c`, `ξ₀`,
 and `0 ≤ δ`, `arboOptVal` over `x ∈ {0, 1}^5`, `ex2UncertaintySet ξ₀ δ`, and `ex2KnapsackSet` with
 `y ≤ x` coincides with `monoAdaptOptVal` on `fig1KnapsackBDD`. -/
 theorem ex2_arboOptVal_eq_monoAdaptOptVal (c : Fin 5 → ℝ) (ξ₀ : Fin 5 → ℝ) {δ : ℝ}
@@ -835,7 +865,7 @@ end Figure1AndExample2
 
 section UnrestrictedDualDisproof
 
-/-- Literal constraint predicate of `\label{model:mono_adapt}` (`main.tex` lines 378–384) when
+/-- Literal constraint predicate of Proposition 3 / Model (8) (`main.tex` lines 378–384) when
 the dual sign constraint `0 ≤ lam` is omitted. -/
 def MonoAdaptUnrestrictedDualFeasible {m s : Type*} {n : ℕ} [Fintype s] (X : Set (m → ℝ))
     (T : Matrix s (Fin n) ℝ) (D : DecisionDiagram.{u} n) (U₁ U₂ U₃ : Set (Fin n × m))
@@ -883,7 +913,7 @@ lemma monoAdaptUnrestrictedDualObjSet_def {m s : Type*} {n : ℕ} [Fintype m] [F
         MonoAdaptUnrestrictedDualFeasible X T D U₁ U₂ U₃ x y z lam ∧
           c ⬝ᵥ x + d ⬝ᵥ lam = val := Iff.rfl
 
-/-- For every `c`, `ξ₀`, and `δ > 0` in `\label{ex:2stage_ex1}`, omitting `0 ≤ lam` renders
+/-- For every `c`, `ξ₀`, and `δ > 0` in Example 2, omitting `0 ≤ lam` renders
 `monoAdaptUnrestrictedDualObjSet` unbounded below along the nullspace ray `lam = (-t, ..., -t)` of
 `ex2UncertaintyMatrixᵀ`. -/
 theorem not_bddBelow_monoAdaptUnrestrictedDualObjSet_ex2 (c : Fin 5 → ℝ) (ξ₀ : Fin 5 → ℝ)
@@ -920,7 +950,7 @@ theorem not_bddBelow_monoAdaptUnrestrictedDualObjSet_ex2 (c : Fin 5 → ℝ) (ξ
   have hle : B ≤ -(|B| + 1) := hB ⟨0, 0, p₀.unitFlow, lam, hfeas, hobj⟩
   linarith [neg_abs_le B]
 
-/-- Counterexample and repair verification on `\label{ex:2stage_ex1}` at `ξ₀ = 0` for any `δ > 0`:
+/-- Counterexample and repair verification on Example 2 at `ξ₀ = 0` for any `δ > 0`:
 without `0 ≤ lam`, `{c ⬝ᵥ x + d ⬝ᵥ lam | ∃ y z, ...}` is not bounded below, whereas with `0 ≤ lam`
 (`MonoAdaptFeasible`) the objective set is nonempty and bounded below and `monoAdaptOptVal` equals
 `arboOptVal`. -/

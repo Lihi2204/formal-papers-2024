@@ -62,17 +62,12 @@ bound"* (`arXiv:2402.03965`):
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\label{preliminares}`, lines 151–355):
-  Remark 1 (`\label{diferentescotas}`), Example 2
-  (`\label{distancia de bose mayor que dist BCH}`), Definition 5 (`\label{aparentepol}`),
-  Example 6, Eqs. (2)–(3) (`\label{peso y dominio de def}`,
-  `\label{dist aparente imagen menor que peso}`), Definition 7 (`\label{distancia aparente}`),
-  Eqs. (4)–(5) (`\label{Ra}`, `\label{cotaBCH}`), Example 8, Corollary 9
-  (`\label{corolario condicion suficiente dC=Delta C}`), and Example 10
-  (`\label{ejemplo calculo de parametros con la matriz F_D(C)}`).
+* `main.tex`, Section 2 (lines 151–355):
+  Remark 1, Example 2, Definition 5, Example 6, Eqs. (2)–(3), Definition 7,
+  Eqs. (4)–(5), Example 8, Corollary 9, and Example 10.
 -/
 
-@[expose] public section
+public section
 
 open TauCeti Finset Polynomial
 
@@ -80,6 +75,7 @@ namespace Papers.arxiv_2402_03965
 /-! ### Apparent distance of a polynomial -/
 section PolyApparentDist
 /-- The apparent distance $d^*(g)$ of `g` modulo `X ^ n - 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyApparentDist {R : Type*} [CommRing R] (n : ℕ) (g : R[X]) : ℕ := by
   classical
   exact if polyModXn n g = 0 then 0 else (Finset.range n).sup fun h ↦ n - (polyModXn n (X ^ h *
@@ -103,6 +99,7 @@ theorem polyApparentDist_of_ne_zero {R : Type*} [CommRing R] {n : ℕ} [NeZero n
     : R[X]) : polyApparentDist n (polyModXn n g) = polyApparentDist n g := by
   classical simp only [polyApparentDist, polyModXn_polyModXn, polyModXn_X_pow_mul_polyModXn]
 /-- Computable apparent distance of a support set `S : Finset (ZMod n)`. -/
+@[expose, nolint defsWithUnderscore]
 def supportApparentDist {n : ℕ} (S : Finset (ZMod n)) : ℕ :=
   if S = ∅ then 0
   else (Finset.range n).sup fun h ↦ n - S.sup fun z ↦ (z + (h : ZMod n)).val
@@ -224,6 +221,7 @@ end PolyApparentDist
 /-! ### Apparent distance of a code, BCH bounds, Camion's equality, and examples -/
 section CodeApparentDistAndBCH
 /-- The indicator polynomial $\sum_{i \in S} X^{i.\mathrm{val}}$ of `S : Finset (ZMod n)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def indicatorPoly {R : Type*} [Semiring R] (n : ℕ) (S : Finset (ZMod n)) :
     R[X] :=
   ∑ i ∈ S, Polynomial.monomial i.val (1 : R)
@@ -269,6 +267,7 @@ theorem polyApparentDist_example_six : polyApparentDist 5 (1 + X + X ^ 4 : (ZMod
     simp [add_assoc]
   rw [heq, polyApparentDist_indicatorPoly]; decide
 /-- The consecutive-run BCH bound of a defining set `D : Finset (ZMod n)`. -/
+@[expose, nolint defsWithUnderscore]
 def definingSetBCHBound {n : ℕ} [NeZero n] (D : Finset (ZMod n)) : ℕ :=
   if D = Finset.univ then 0
   else (Finset.range n).sup fun m ↦ if ∃ b : ZMod n, ∀ j < m, b + (j : ZMod n) ∈ D then m + 1 else
@@ -332,8 +331,9 @@ theorem polyApparentDist_dftPoly_eq_definingSetBCHBound {L : Type*} [CommRing L]
     compl_polyDefiningSet_eq_polySupportZMod_dftPoly,
     definingSetBCHBound_eq_supportApparentDist_compl]
 /-- Apparent distance $d^*_\alpha(C) = \min_{c \in C \setminus \{0\}} d^*(\varphi_{\alpha,c})$. -/
-noncomputable def codeApparentDistAt {F L : Type*} [CommRing F] [CommRing L] [Algebra F L] {n : ℕ}
-    (α : L) (C : LinearCode F (Fin n)) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def codeApparentDistAt {F L : Type*} [CommRing F] [CommRing L] [Algebra F
+    L] {n : ℕ} (α : L) (C : LinearCode F (Fin n)) : ℕ :=
   sInf {d : ℕ | ∃ c ∈ C, c ≠ 0 ∧ d = polyApparentDist n (dftPoly n α ((codewordToPoly c).map
     (algebraMap F L)))}
 /-- Defining equation for `codeApparentDistAt`. -/
@@ -341,14 +341,16 @@ theorem codeApparentDistAt_def {F L : Type*} [CommRing F] [CommRing L] [Algebra 
     (α : L) (C : LinearCode F (Fin n)) : codeApparentDistAt α C = sInf {d : ℕ | ∃ c ∈ C,
     c ≠ 0 ∧ d = polyApparentDist n (dftPoly n α ((codewordToPoly c).map (algebraMap F L)))} := rfl
 /-- Apparent distance $d^*(C) = \max_{\alpha \in U_n} d^*_\alpha(C)$ of a linear code `C`. -/
-noncomputable def codeApparentDist {F : Type*} [CommRing F] (L : Type*) [CommRing L] [Algebra F L]
-    {n : ℕ} (C : LinearCode F (Fin n)) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def codeApparentDist {F : Type*} [CommRing F] (L : Type*) [CommRing L]
+    [Algebra F L] {n : ℕ} (C : LinearCode F (Fin n)) : ℕ :=
   sSup {d : ℕ | ∃ α : L, IsPrimitiveRoot α n ∧ d = codeApparentDistAt α C}
 /-- Defining equation for `codeApparentDist`. -/
 theorem codeApparentDist_def {F : Type*} [CommRing F] (L : Type*) [CommRing L] [Algebra F L] {n :
     ℕ} (C : LinearCode F (Fin n)) : codeApparentDist L C = sSup {d : ℕ | ∃ α : L,
     IsPrimitiveRoot α n ∧ d = codeApparentDistAt α C} := rfl
 /-- Set of optimal roots $\mathcal{R}(C) = \{\beta \in U_n \mid d^*_\beta(C) = d^*(C)\}$. -/
+@[expose, nolint defsWithUnderscore]
 def optimalRoots {F : Type*} [CommRing F] (L : Type*) [CommRing L] [Algebra F L] {n : ℕ}
     (C : LinearCode F (Fin n)) : Set L :=
   {β : L | IsPrimitiveRoot β n ∧ codeApparentDistAt β C = codeApparentDist L C}
@@ -362,6 +364,7 @@ theorem optimalRoots_def {F : Type*} [CommRing F] (L : Type*) [CommRing L] [Alge
     ∧ codeApparentDistAt β C = codeApparentDist L C :=
   Iff.rfl
 /-- Minimum-value representatives $A(n)$ of the coprime $q$-cyclotomic cosets modulo $n$. -/
+@[expose, nolint defsWithUnderscore]
 def coprimeCosetReps (q n : ℕ) [NeZero n] : Finset (ZMod n) :=
   Finset.univ.filter fun a : ZMod n ↦ Nat.Coprime a.val n ∧ ∀ b ∈ cyclotomicCoset q a, a.val ≤
     b.val
@@ -369,6 +372,7 @@ def coprimeCosetReps (q n : ℕ) [NeZero n] : Finset (ZMod n) :=
 theorem coprimeCosetReps_def (q n : ℕ) [NeZero n] : coprimeCosetReps q n = Finset.univ.filter fun a
     : ZMod n ↦ Nat.Coprime a.val n ∧ ∀ b ∈ cyclotomicCoset q a, a.val ≤ b.val := rfl
 /-- Reduced root set `R_α = {β ∈ U_n | ∃ a ∈ coprimeCosetReps q n, β ^ a.val = α}`. -/
+@[expose, nolint defsWithUnderscore]
 def reducedRoots {L : Type*} [CommRing L] {n : ℕ} [NeZero n] (q : ℕ) (α : L) : Set L :=
   {β : L | IsPrimitiveRoot β n ∧ ∃ a ∈ coprimeCosetReps q n, β ^ a.val = α}
 /-- Defining equation for `reducedRoots`. -/
@@ -380,8 +384,9 @@ theorem reducedRoots_def {L : Type*} [CommRing L] {n : ℕ} [NeZero n] (q : ℕ)
     : L} : β ∈ reducedRoots (n := n) q α ↔
       IsPrimitiveRoot β n ∧ ∃ a ∈ coprimeCosetReps q n, β ^ a.val = α := Iff.rfl
 /-- The maximum BCH bound $\Delta(C) = \max_{\alpha \in U_n} \mathrm{BCH}(D_\alpha(C))$ of `C`. -/
-noncomputable def maxBCHBound {F : Type*} [CommRing F] (L : Type*) [CommRing L] [Algebra F L] {n :
-    ℕ} [NeZero n] (C : LinearCode F (Fin n)) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def maxBCHBound {F : Type*} [CommRing F] (L : Type*) [CommRing L] [Algebra
+    F L] {n : ℕ} [NeZero n] (C : LinearCode F (Fin n)) : ℕ :=
   sSup {d : ℕ | ∃ α : L, IsPrimitiveRoot α n ∧ d = definingSetBCHBound (codeDefiningSet α C)}
 /-- Defining equation for `maxBCHBound`. -/
 theorem maxBCHBound_def {F : Type*} [CommRing F] (L : Type*) [CommRing L] [Algebra F L] {n : ℕ}
@@ -492,10 +497,8 @@ theorem codeApparentDist_le_hammingMinDist {F : Type*} [Field F] [DecidableEq F]
     L] [Algebra F L] {n : ℕ} [NeZero n] (hn : (n : L) ≠ 0) (C : LinearCode F (Fin n)) :
     codeApparentDist L C ≤ (C : Set (Fin n → F)).hammingMinDist := by
   rw [codeApparentDist_def]
-  by_cases hne : ({d : ℕ | ∃ α : L, IsPrimitiveRoot α n ∧ d = codeApparentDistAt α C}).Nonempty
-  · refine csSup_le hne ?_
-    rintro d ⟨α, hα, rfl⟩; exact codeApparentDistAt_le_hammingMinDist hn hα C
-  · rw [Set.not_nonempty_iff_eq_empty.mp hne, csSup_empty]; exact Nat.zero_le _
+  refine csSup_le' ?_
+  rintro d ⟨α, hα, rfl⟩; exact codeApparentDistAt_le_hammingMinDist hn hα C
 /-- At `β ∈ optimalRoots L C`, `maxBCHBound L C = d*(φ_{β,g}) ≤ d(C)`. -/
 theorem maxBCHBound_eq_polyApparentDist_of_mem_optimalRoots {F L : Type*} [Field F] [DecidableEq F]
     [Field L] [Algebra F L] {n : ℕ} [NeZero n] (hn : (n : L) ≠ 0) {g : F[X]} (hg : g ∣ X ^ n - 1)
@@ -536,15 +539,210 @@ theorem hammingMinDist_eq_maxBCHBound_of_polyApparentDist_dftPoly_eq_polyWeight 
   rw [maxBCHBound_eq_codeApparentDist L hg, mem_optimalRoots]
   exact ⟨by omega, hα, by omega⟩
 /-- The BCH code defining set $\bigcup_{j=0}^{\delta - 2} C_q(b + j)$ of designed distance `δ`. -/
+@[expose, nolint defsWithUnderscore]
 def bchDefiningSet (q : ℕ) {n : ℕ} (δ : ℕ) (b : ZMod n) : Finset (ZMod n) :=
   (Finset.range (δ - 1)).biUnion fun j ↦ cyclotomicCoset q (b + (j : ZMod n))
 /-- Defining equation for `bchDefiningSet`. -/
 theorem bchDefiningSet_def (q : ℕ) {n : ℕ} (δ : ℕ) (b : ZMod n) : bchDefiningSet q δ b =
     (Finset.range (δ - 1)).biUnion fun j ↦ cyclotomicCoset q (b + (j : ZMod n)) := rfl
-/-- The Bose distance of a defining set `D : Finset (ZMod n)` for a fixed primitive root. -/
+/-- The Bose distance of a defining set `D : Finset (ZMod n)` (maximizing over all primitive
+$n$-th roots of unity, i.e., all coprime scalings `u : ZMod n`, and all starting exponents
+`b : ZMod n`): the largest `δ ≤ n` such that `D.image (u * ·) = bchDefiningSet q δ b`, or `0` if
+`D = Finset.univ` or `D` is not a BCH defining set for any primitive root. -/
+@[expose, nolint defsWithUnderscore]
 def boseDistance (q : ℕ) {n : ℕ} [NeZero n] (D : Finset (ZMod n)) : ℕ :=
-  (Finset.range (n + 2)).sup fun δ ↦ if ∃ b : ZMod n, (∀ j < δ - 1, b + (j : ZMod n) ∈ D) ∧ D =
-    bchDefiningSet q δ b then δ else 0
+  if D = Finset.univ then 0
+  else (Finset.range (n + 1)).sup fun δ ↦
+    if ∃ u : ZMod n, Nat.Coprime u.val n ∧ ∃ b : ZMod n,
+        D.image (u * ·) = bchDefiningSet q δ b then δ else 0
+
+/-- Defining equation for `boseDistance`. -/
+theorem boseDistance_def (q : ℕ) {n : ℕ} [NeZero n] (D : Finset (ZMod n)) :
+    boseDistance q D = if D = Finset.univ then 0 else (Finset.range (n + 1)).sup fun δ ↦
+      if ∃ u : ZMod n, Nat.Coprime u.val n ∧ ∃ b : ZMod n,
+          D.image (u * ·) = bchDefiningSet q δ b then δ else 0 := rfl
+
+private lemma pow_eq_pow_of_natCast_eq {L : Type*} [Monoid L] {n : ℕ} {β : L} (hβ : β ^ n = 1)
+    {a b : ℕ} (hab : (a : ZMod n) = (b : ZMod n)) : β ^ a = β ^ b := by
+  have hmod : a % n = b % n := by simpa [ZMod.val_natCast] using congrArg ZMod.val hab
+  conv_lhs => rw [← Nat.mod_add_div a n, pow_add, pow_mul, hβ, one_pow, mul_one, hmod]
+  conv_rhs => rw [← Nat.mod_add_div b n, pow_add, pow_mul, hβ, one_pow, mul_one]
+
+private lemma mem_coprimeCosetReps_of_min {q n : ℕ} [NeZero n] (hq : Nat.Coprime q n)
+    {u : ZMod n} (hu : Nat.Coprime u.val n) :
+    ∃ a ∈ coprimeCosetReps q n, ∃ j : ℕ, u = a * (q : ZMod n) ^ j := by
+  have hne : (cyclotomicCoset q u).Nonempty := ⟨u, self_mem_cyclotomicCoset q u⟩
+  obtain ⟨a, ha_mem, ha_min⟩ := Finset.exists_min_image (cyclotomicCoset q u) ZMod.val hne
+  obtain ⟨k, _, rfl⟩ := mem_cyclotomicCoset.mp ha_mem
+  have hq_unit : IsUnit (q : ZMod n) := (ZMod.isUnit_iff_coprime q n).mpr hq
+  have hu_unit : IsUnit u := by
+    rw [← ZMod.natCast_zmod_val u]
+    exact (ZMod.isUnit_iff_coprime u.val n).mpr hu
+  have ha_cop : Nat.Coprime ((q : ZMod n) ^ k * u).val n := by
+    rw [← ZMod.isUnit_iff_coprime, ZMod.natCast_zmod_val]
+    exact (hq_unit.pow k).mul hu_unit
+  have hcoset_sub : cyclotomicCoset q ((q : ZMod n) ^ k * u) ⊆ cyclotomicCoset q u := by
+    intro b hb
+    obtain ⟨m, hm⟩ := mem_cyclotomicCoset_iff_exists_pow.mp hb
+    rw [mem_cyclotomicCoset_iff_exists_pow]
+    exact ⟨m + k, by rw [← hm, pow_add]; ring⟩
+  have ha_rep : (q : ZMod n) ^ k * u ∈ coprimeCosetReps q n := by
+    rw [coprimeCosetReps_def, Finset.mem_filter]
+    exact ⟨Finset.mem_univ _, ha_cop, fun b hb ↦ ha_min b (hcoset_sub hb)⟩
+  let uq : (ZMod n)ˣ := ZMod.unitOfCoprime q hq
+  have huq : (uq : ZMod n) = (q : ZMod n) := ZMod.coe_unitOfCoprime q hq
+  have hord_pos : 0 < orderOf uq := orderOf_pos uq
+  let r := orderOf uq
+  have hq_pow_r : (q : ZMod n) ^ r = 1 := by
+    rw [← huq, ← Units.val_pow_eq_pow_val, pow_orderOf_eq_one, Units.val_one]
+  have hk_le : k ≤ r * (k / r + 1) := by
+    have h1 := Nat.div_add_mod k r
+    have h2 := Nat.mod_lt k hord_pos
+    nlinarith
+  let j := r * (k / r + 1) - k
+  have hkj : k + j = r * (k / r + 1) := Nat.add_sub_of_le hk_le
+  refine ⟨(q : ZMod n) ^ k * u, ha_rep, j, ?_⟩
+  calc u = u * 1 := (mul_one u).symm
+    _ = u * ((q : ZMod n) ^ r) ^ (k / r + 1) := by rw [hq_pow_r, one_pow]
+    _ = u * (q : ZMod n) ^ (r * (k / r + 1)) := by rw [pow_mul]
+    _ = u * (q : ZMod n) ^ (k + j) := by rw [hkj]
+    _ = ((q : ZMod n) ^ k * u) * (q : ZMod n) ^ j := by rw [pow_add]; ring
+
+/-- For a union of $q$-cyclotomic cosets `D` with `Nat.Coprime q n`, `boseDistance q D` reduces
+to checking only the coset representatives `a ∈ coprimeCosetReps q n`. -/
+theorem boseDistance_eq_sup_coprimeCosetReps {q n : ℕ} [NeZero n] (hq : Nat.Coprime q n)
+    {D : Finset (ZMod n)} (hD : IsUnionOfCyclotomicCosets q D) :
+    boseDistance q D = if D = Finset.univ then 0 else (Finset.range (n + 1)).sup fun δ ↦
+      if ∃ a ∈ coprimeCosetReps q n, ∃ b : ZMod n,
+          D.image (a * ·) = bchDefiningSet q δ b then δ else 0 := by
+  rw [boseDistance_def]
+  split_ifs with hDu
+  · rfl
+  · congr 1; ext δ
+    congr 1
+    refine propext ⟨fun ⟨u, hu, b, hEq⟩ ↦ ?_, fun ⟨a, ha, b, hEq⟩ ↦ ?_⟩
+    · obtain ⟨a, ha, j, rfl⟩ := mem_coprimeCosetReps_of_min hq hu
+      refine ⟨a, ha, b, ?_⟩
+      rw [← hEq]
+      calc D.image (a * ·)
+          = (D.image (fun x ↦ (q : ZMod n) ^ j * x)).image (a * ·) := by
+            rw [image_q_pow_mul_eq_self hq hD j]
+        _ = D.image ((a * (q : ZMod n) ^ j) * ·) := by
+            ext y; simp only [Finset.mem_image]
+            constructor
+            · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩; exact ⟨x, hx, by ring⟩
+            · rintro ⟨x, hx, rfl⟩; exact ⟨(q : ZMod n) ^ j * x, ⟨x, hx, rfl⟩, by ring⟩
+    · exact ⟨a, (Finset.mem_filter.mp (coprimeCosetReps_def q n ▸ ha)).2.1, b, hEq⟩
+
+/-- `boseDistance q D` is bounded above by the maximum BCH bound over all coprime scalings. -/
+theorem boseDistance_le_definingSetBCHBound_of_coprime {q n : ℕ} [NeZero n] (hq : Nat.Coprime q n)
+    {D : Finset (ZMod n)} (hD : IsUnionOfCyclotomicCosets q D) (hDu : D ≠ Finset.univ) :
+    boseDistance q D ≤ (coprimeCosetReps q n).sup fun a ↦
+      definingSetBCHBound (D.image (a * ·)) := by
+  rw [boseDistance_eq_sup_coprimeCosetReps hq hD]
+  simp only [hDu, ↓reduceIte]
+  refine Finset.sup_le fun δ _ ↦ ?_
+  split_ifs with h
+  · obtain ⟨a, ha, b, hEq⟩ := h
+    have ha_cop : Nat.Coprime a.val n :=
+      (Finset.mem_filter.mp (coprimeCosetReps_def q n ▸ ha)).2.1
+    have ha_unit : IsUnit a := by
+      rw [← ZMod.natCast_zmod_val a]
+      exact (ZMod.isUnit_iff_coprime a.val n).mpr ha_cop
+    have hmul_inj : Function.Injective (fun x : ZMod n ↦ a * x) :=
+      ha_unit.mul_right_injective
+    have hau : D.image (a * ·) ≠ Finset.univ := by
+      intro hu
+      have hcard := congrArg Finset.card hu
+      rw [Finset.card_image_of_injective D hmul_inj, Finset.card_univ] at hcard
+      exact hDu (Finset.eq_univ_of_card D hcard)
+    rcases Nat.eq_zero_or_pos δ with rfl | hδ
+    · exact Nat.zero_le _
+    · have hle : δ ≤ definingSetBCHBound (D.image (a * ·)) := by
+        rw [hEq]
+        have hne_bch : bchDefiningSet q δ b ≠ Finset.univ := hEq ▸ hau
+        rw [definingSetBCHBound_def]
+        simp only [hne_bch, ↓reduceIte]
+        have hδn : δ - 1 < n := by
+          by_contra hge
+          have hge' : n ≤ δ - 1 := by omega
+          apply hne_bch
+          ext x
+          simp only [Finset.mem_univ, iff_true, bchDefiningSet_def, Finset.mem_biUnion,
+            Finset.mem_range]
+          refine ⟨(x - b).val, lt_of_lt_of_le (x - b).val_lt hge', ?_⟩
+          have : b + ((x - b).val : ZMod n) = x := by simp
+          rw [this]
+          exact self_mem_cyclotomicCoset q x
+        have hmem : ∀ j < δ - 1, b + (j : ZMod n) ∈ bchDefiningSet q δ b := fun j hj ↦ by
+          rw [bchDefiningSet_def, Finset.mem_biUnion]
+          exact ⟨j, Finset.mem_range.mpr hj, self_mem_cyclotomicCoset q _⟩
+        have hsup := Finset.le_sup (f := fun m : ℕ ↦
+          if ∃ b' : ZMod n, ∀ j < m, b' + (j : ZMod n) ∈ bchDefiningSet q δ b then m + 1 else 0)
+          (Finset.mem_range.mpr hδn)
+        have hex : ∃ b' : ZMod n, ∀ j < δ - 1, b' + (j : ZMod n) ∈ bchDefiningSet q δ b :=
+          ⟨b, hmem⟩
+        simp only [hex, ↓reduceIte] at hsup
+        omega
+      exact hle.trans (Finset.le_sup (f := fun a ↦ definingSetBCHBound (D.image (a * ·))) ha)
+  · exact Nat.zero_le _
+
+/-- Reduction of `maxBCHBound L C` to `coprimeCosetReps (Fintype.card F) n` (Remark 1 / Eq. (4)):
+when `(n : F) ≠ 0` and `IsPrimitiveRoot α n`, `maxBCHBound L C` equals the sup of
+`definingSetBCHBound ((codeDefiningSet α C).image (a * ·))` over `a ∈ coprimeCosetReps |F| n`. -/
+theorem maxBCHBound_eq_sup_coprimeCosetReps {F L : Type*} [Field F] [Fintype F] [Field L]
+    [Algebra F L] {n : ℕ} [NeZero n] (hn : (n : F) ≠ 0) {α : L} (hα : IsPrimitiveRoot α n)
+    (C : LinearCode F (Fin n)) :
+    maxBCHBound L C = (coprimeCosetReps (Fintype.card F) n).sup fun a ↦
+      definingSetBCHBound ((codeDefiningSet α C).image (a * ·)) := by
+  have hq : Nat.Coprime (Fintype.card F) n := coprime_card_of_natCast_ne_zero hn
+  rw [maxBCHBound_def]
+  refine le_antisymm (csSup_le ⟨_, α, hα, rfl⟩ ?_) ?_
+  · rintro d ⟨β, hβ, rfl⟩
+    obtain ⟨k, _, hβk⟩ := hβ.eq_pow_of_pow_eq_one hα.pow_eq_one
+    have hk_cop : Nat.Coprime k n := (hβ.pow_iff_coprime (NeZero.pos n) k).mp (hβk ▸ hα)
+    have hkv : Nat.Coprime (k : ZMod n).val n := by
+      simpa using (ZMod.isUnit_iff_coprime _ n).mp ((ZMod.isUnit_iff_coprime k n).mpr hk_cop)
+    obtain ⟨a, ha, j, hka⟩ := mem_coprimeCosetReps_of_min hq hkv
+    have ha_cop : Nat.Coprime a.val n :=
+      (Finset.mem_filter.mp (coprimeCosetReps_def (Fintype.card F) n ▸ ha)).2.1
+    have hβ_pow : β ^ (a.val * (Fintype.card F) ^ j) = α := by
+      have hcast : ((a.val * (Fintype.card F) ^ j : ℕ) : ZMod n) = (k : ZMod n) := by
+        push_cast; simp [← hka]
+      exact (pow_eq_pow_of_natCast_eq hβ.pow_eq_one hcast).trans hβk
+    rw [codeDefiningSet_of_pow_mul_q_pow_eq hq hβ.pow_eq_one ha_cop j hβ_pow C]
+    exact Finset.le_sup (f := fun a ↦ definingSetBCHBound ((codeDefiningSet α C).image (a * ·))) ha
+  · refine Finset.sup_le fun a ha ↦ ?_
+    have ha_cop : Nat.Coprime a.val n :=
+      (Finset.mem_filter.mp (coprimeCosetReps_def (Fintype.card F) n ▸ ha)).2.1
+    let ua : (ZMod n)ˣ := ZMod.unitOfCoprime a.val ha_cop
+    let m := (ua⁻¹ : (ZMod n)ˣ).val.val
+    have hm_cop : Nat.Coprime m n :=
+      (ZMod.isUnit_iff_coprime m n).mp (by
+        have : (m : ZMod n) = (ua⁻¹ : (ZMod n)ˣ) := by simp [m]
+        rw [this]; exact Units.isUnit _)
+    let β : L := α ^ m
+    have hβ : IsPrimitiveRoot β n := (hα.pow_iff_coprime (NeZero.pos n) m).mpr hm_cop
+    have hβa : β ^ a.val = α := by
+      dsimp [β]
+      rw [← pow_mul]
+      have hmul1 : ((m * a.val : ℕ) : ZMod n) = (1 : ℕ) := by
+        push_cast
+        have hm' : (m : ZMod n) = ((ua⁻¹ : (ZMod n)ˣ) : ZMod n) := by simp [m]
+        have ha' : (a.val : ZMod n) = (ua : ZMod n) := by simp [ua]
+        rw [hm', ha', ← Units.val_mul, inv_mul_cancel, Units.val_one]
+      exact (pow_eq_pow_of_natCast_eq hα.pow_eq_one hmul1).trans (pow_one α)
+    have hbdd : BddAbove {d : ℕ | ∃ γ : L, IsPrimitiveRoot γ n ∧
+        d = definingSetBCHBound (codeDefiningSet γ C)} :=
+      ⟨n, by
+        rintro d ⟨γ, _, rfl⟩
+        rw [definingSetBCHBound_def]
+        split_ifs
+        · exact Nat.zero_le _
+        · exact Finset.sup_le fun m hm ↦ by
+            split_ifs <;> [exact Finset.mem_range.mp hm; exact Nat.zero_le _]⟩
+    rw [← codeDefiningSet_of_pow_eq hβ.pow_eq_one ha_cop hβa C]
+    exact le_csSup hbdd ⟨β, hβ, rfl⟩
 
 /-- Witness criterion for `definingSetBCHBound D = m + 1`. -/
 theorem definingSetBCHBound_eq_of_run {n : ℕ} [NeZero n] {D : Finset (ZMod n)} {m : ℕ}
@@ -582,10 +780,64 @@ theorem example_two_n21_bose_lt_bch : coprimeCosetReps 2 21 = {1, 5} ∧ bchDefi
     : ZMod 21)).image ((5 : ZMod 21) * ·) = cyclotomicCoset 2 5 ∪ cyclotomicCoset 2 7 ∪
     cyclotomicCoset 2 9 ∧ boseDistance 2 (bchDefiningSet 2 4 (6 : ZMod 21)) = 4 ∧
     definingSetBCHBound (bchDefiningSet 2 4 (6 : ZMod 21)) = 5 ∧ definingSetBCHBound
-    ((bchDefiningSet 2 4 (6 : ZMod 21)).image ((5 : ZMod 21) * ·)) = 5 :=
-  ⟨by decide, by decide, by decide, by decide,
-    definingSetBCHBound_eq_of_run (by decide) 0 1 (by decide),
-    definingSetBCHBound_eq_of_run (by decide) 0 17 (by decide)⟩
+    ((bchDefiningSet 2 4 (6 : ZMod 21)).image ((5 : ZMod 21) * ·)) = 5 := by
+  have hreps : coprimeCosetReps 2 21 = {1, 5} := by decide
+  have hbch1 : definingSetBCHBound (bchDefiningSet 2 4 (6 : ZMod 21)) = 5 :=
+    definingSetBCHBound_eq_of_run (by decide) 0 1 (by decide)
+  have hbch5 : definingSetBCHBound ((bchDefiningSet 2 4 (6 : ZMod 21)).image ((5 : ZMod 21) * ·)) =
+      5 := definingSetBCHBound_eq_of_run (by decide) 0 17 (by decide)
+  have hbose : boseDistance 2 (bchDefiningSet 2 4 (6 : ZMod 21)) = 4 := by
+    set D := bchDefiningSet 2 4 (6 : ZMod 21)
+    have hcos : IsUnionOfCyclotomicCosets 2 D := by
+      rw [isUnionOfCyclotomicCosets_def]; decide
+    have hDu : D ≠ Finset.univ := by decide
+    have hc6 : ∀ a : ZMod 21,
+        cyclotomicCoset 2 a = (Finset.range 6).image fun k ↦ (2 : ZMod 21) ^ k * a :=
+      cyclotomicCoset_eq_image_range (by decide) (by decide)
+    have hle5 : boseDistance 2 D ≤ 5 := by
+      refine (boseDistance_le_definingSetBCHBound_of_coprime (by decide) hcos hDu).trans ?_
+      rw [hreps]
+      simp [hbch1, hbch5]
+    have hge4 : 4 ≤ boseDistance 2 D := by
+      rw [boseDistance_def]
+      simp only [hDu, ↓reduceIte]
+      have hsup := Finset.le_sup (f := fun δ ↦ if ∃ u : ZMod 21, Nat.Coprime u.val 21 ∧
+        ∃ b : ZMod 21, D.image (u * ·) = bchDefiningSet 2 δ b then δ else 0)
+        (Finset.mem_range.mpr (by decide : 4 < 22))
+      have hex4 : ∃ u : ZMod 21, Nat.Coprime u.val 21 ∧
+          ∃ b : ZMod 21, D.image (u * ·) = bchDefiningSet 2 4 b :=
+        ⟨1, by decide, 6, by simp [D]⟩
+      simpa [hex4] using hsup
+    have hne5 : boseDistance 2 D ≠ 5 := by
+      intro h5
+      rw [boseDistance_eq_sup_coprimeCosetReps (by decide) hcos, hreps] at h5
+      simp only [hDu, ↓reduceIte] at h5
+      have hsup5 : (Finset.range (21 + 1)).sup (fun δ ↦
+          if ∃ a ∈ ({1, 5} : Finset (ZMod 21)), ∃ b : ZMod 21,
+            D.image (a * ·) = bchDefiningSet 2 δ b then δ else 0) ≤ 4 := by
+        refine Finset.sup_le fun δ hδ ↦ ?_
+        split_ifs with hex
+        · obtain ⟨a, ha, b, hEq⟩ := hex
+          have hδ5 : δ ≤ 5 := by
+            have hmem := Finset.le_sup (f := fun δ ↦ if ∃ a ∈ ({1, 5} : Finset (ZMod 21)),
+              ∃ b : ZMod 21, D.image (a * ·) = bchDefiningSet 2 δ b then δ else 0) hδ
+            have hex' : ∃ a ∈ ({1, 5} : Finset (ZMod 21)), ∃ b : ZMod 21,
+                D.image (a * ·) = bchDefiningSet 2 δ b := ⟨a, ha, b, hEq⟩
+            simp only [hex', ↓reduceIte] at hmem
+            rw [h5] at hmem
+            exact hmem
+          by_contra hgt
+          have hδ_eq5 : δ = 5 := by omega
+          subst hδ_eq5
+          have hnot5 : ∀ a ∈ ({1, 5} : Finset (ZMod 21)), ∀ b : ZMod 21,
+              D.image (a * ·) ≠ bchDefiningSet 2 5 b := by
+            dsimp [D]; simp only [bchDefiningSet_def, hc6]; decide
+          exact hnot5 a ha b hEq
+        · exact Nat.zero_le _
+      rw [h5] at hsup5
+      exact absurd hsup5 (by decide)
+    omega
+  exact ⟨hreps, by decide, by decide, hbose, hbch1, hbch5⟩
 /-- Concrete verification for $q = 2, n = 17$. -/
 theorem example_eight_n17 : coprimeCosetReps 2 17 = {1, 3} ∧ cyclotomicCoset 2 (1 : ZMod 17) = {1,
     2, 4, 8, 9, 13, 15, 16} ∧ polyApparentDist 17 (indicatorPoly (R := ZMod 2) 17 (cyclotomicCoset

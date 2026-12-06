@@ -32,6 +32,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.Topology.Order.IntermediateValue
+import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Ratio
 import TauCeti.Analysis.SpecialFunctions.BesselI
 
 /-!
@@ -73,15 +74,16 @@ zero-current theorem, Gibbs densities, stationary classification, and non-autono
 ## Source correspondence
 
 * `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`):
-  §2.1 Eqs. (1)–(4) (`:148-184`), §2.2.1 Eqs. (5)–(14) (`:198-252`), Appendix A Eqs. (53)–(58).
+  §2.1 Eqs. (1)–(9) (`:109–184`), §2.2.1 Eqs. (10)–(19) (`:196–253`),
+  Appendix A Eqs. (95)–(102) (`:863–930`).
 
 ## Formalization Notes
 
-* Eq. (8) (`:215`): `+ c (α₁² + α₂²) sin φ / π` has the wrong sign
+* Eq. (13) (`:215`): `+ c (α₁² + α₂²) sin φ / π` has the wrong sign
   (`erratum_statFokkerPlanckCurrent_sign`).
-* Eq. (11) (`:229`): `(D/2) d ln ρ_inv / dθ = - F_{ρ_inv}(θ)` has the wrong sign
+* Eq. (16) (`:229`): `(D/2) d ln ρ_inv / dθ = - F_{ρ_inv}(θ)` has the wrong sign
   (`erratum_logDeriv_sign`).
-* Eqs. (12)–(14) (`:235-252`): `-2/D` and `- sin(θ - φ) α₂` (`paperGibbsDensity`) fail
+* Eqs. (17)–(19) (`:235–252`): `-2/D` and `- sin(θ - φ) α₂` (`paperGibbsDensity`) fail
   stationarity and self-consistency (`erratum_paperGibbsDensity_not_stationary`,
   `paperGibbsDensity_not_selfConsistent_pi`); the repaired family is `gibbsDensity`.
 -/
@@ -212,7 +214,7 @@ theorem measureDrift_empiricalOccupation_eq (c φ : ℝ) {X : ℝ → ℝ} {t : 
   ring
 
 /-- Phase-shifted cosine moment of the empirical occupation measure `ρ_t` equals the time
-average `(1 / t) ∫_0^t cos(X_u + φ) du` (Appendix A, Eq. (55a)). -/
+average `(1 / t) ∫_0^t cos(X_u + φ) du` (Appendix A, Eq. (97)). -/
 theorem integral_cos_add_empiricalOccupation {X : ℝ → ℝ} {t : ℝ}
     (hX : AEMeasurable X (volume.restrict (Ioc 0 t))) (ht : 0 < t) (φ : ℝ) :
     ∫ x, Real.cos (x + φ) ∂(empiricalOccupation X t) =
@@ -224,7 +226,7 @@ theorem integral_cos_add_empiricalOccupation {X : ℝ → ℝ} {t : ℝ}
     intervalIntegral.integral_of_le ht.le]
 
 /-- Phase-shifted sine moment of the empirical occupation measure `ρ_t` equals the time
-average `(1 / t) ∫_0^t sin(X_u + φ) du` (Appendix A, Eq. (55b)). -/
+average `(1 / t) ∫_0^t sin(X_u + φ) du` (Appendix A, Eq. (97)). -/
 theorem integral_sin_add_empiricalOccupation {X : ℝ → ℝ} {t : ℝ}
     (hX : AEMeasurable X (volume.restrict (Ioc 0 t))) (ht : 0 < t) (φ : ℝ) :
     ∫ x, Real.sin (x + φ) ∂(empiricalOccupation X t) =
@@ -252,7 +254,7 @@ private lemma intervalIntegrable_sin_add_of_aemeasurable {X : ℝ → ℝ} {t : 
   exact Eventually.of_forall fun u ↦ by simpa [Real.norm_eq_abs] using Real.abs_sin_le_one _
 
 /-- Phase-shifted trigonometric moment expansion of the empirical-occupation drift
-`F_{ρ_t}(θ')` (Appendix A, Eq. (54)). -/
+`F_{ρ_t}(θ')` (Appendix A, Eq. (96)). -/
 theorem measureDrift_empiricalOccupation_eq_phi_moments (c φ : ℝ) {X : ℝ → ℝ} {t : ℝ}
     (hX : AEMeasurable X (volume.restrict (Ioc 0 t))) (ht : 0 < t) (θ' : ℝ) :
     measureDrift c φ (empiricalOccupation X t) θ' =
@@ -272,7 +274,7 @@ theorem measureDrift_empiricalOccupation_eq_phi_moments (c φ : ℝ) {X : ℝ �
   ring
 
 /-- At `φ = π`, the empirical-occupation drift equals `(1 / t) ∫_0^t 2 c sin(X_u - θ') du`
-(Eq. (1)). -/
+(Eq. (9)). -/
 theorem measureDrift_empiricalOccupation_pi_eq_sine (c : ℝ) {X : ℝ → ℝ} {t : ℝ}
     (hX : AEMeasurable X (volume.restrict (Ioc 0 t))) (ht : 0 < t) (θ' : ℝ) :
     measureDrift c π (empiricalOccupation X t) θ' =
@@ -796,7 +798,7 @@ theorem stationary_classification (c D φ : ℝ) (hc : 0 < c) (hD : 0 < D)
 
 /-- Necessary and sufficient classification of `C^2` positive normalized `2π`-periodic
 stationary Fokker–Planck solutions into the uniform density `(2π)⁻¹` and self-consistent Gibbs
-densities at `φ ∈ {0, π}` (Eqs. (12)–(14)). -/
+densities at `φ ∈ {0, π}` (Eqs. (17)–(18)). -/
 theorem stationary_iff_uniform_or_selfConsistent_gibbs (c D φ : ℝ) (hc : 0 < c) (hD : 0 < D)
     (hφ : φ ∈ Ico 0 (2 * π)) {ρ : ℝ → ℝ} (hρ_dens : IsRingDensity ρ) (hρ_cd : ContDiff ℝ 2 ρ) :
     (∀ θ, ringFPOperator c D φ ρ θ = 0) ↔
@@ -844,7 +846,8 @@ theorem nonautonomous_equilibrium_iff (c D φ : ℝ) (hD : 0 < D) {ρ : ℝ → 
 
 /-! ### Physical interpretation at `φ ∈ {0, π}`, integral exponent, and Appendix A (3D FP) -/
 
-/-- At `φ = π`, the effective drift equals `∫ θ in 0..2π, 2 c sin(θ - θ') ρ(θ)` (Eq. (1)). -/
+/-- At `φ = π`, the effective drift equals `∫ θ in 0..2π, 2 c sin(θ - θ') ρ(θ)`
+(Eqs. (9)/(11) at `φ = π`). -/
 theorem effectiveDrift_pi_eq_sine (c : ℝ) (ρ : ℝ → ℝ) (θ' : ℝ) :
     effectiveDrift c π ρ θ' = ∫ θ in (0 : ℝ)..(2 * π), 2 * c * Real.sin (θ - θ') * ρ θ := by
   rw [effectiveDrift_apply, ← intervalIntegral.integral_neg]
@@ -918,7 +921,7 @@ theorem gibbsDensity_eq_exp_pos_integral (c D φ α₁ α₂ : ℝ)
   rw [hterm θ, hZint,
     mul_div_cancel_left₀ _ (mul_pos hC (gibbsZ_pos c D φ α₁ α₂)).ne']
 
-/-- Disproof of the literal `-(2 / D) ∫_0^θ F_ρ` sign in Eq. (12) (`:235`): for the nontrivial
+/-- Disproof of the literal `-(2 / D) ∫_0^θ F_ρ` sign in Eq. (17) (`:235`): for the nontrivial
 stationary solution `gibbsDensity 1 1 π r 0`, the negative-exponent formula contradicts the
 Gibbs ratio `ρ(π) / ρ(0) = exp(-8 r)`. -/
 theorem erratum_integralExponent_sign :
@@ -958,7 +961,7 @@ theorem erratum_integralExponent_sign :
   rw [hdiv, Real.exp_eq_exp] at htrue; linarith
 
 /-- Time derivative of the empirical phase-shifted cosine moment
-`α_{1,t}^φ = (1 / t) ∫_0^t cos(θ_s + φ) ds` (Appendix A, Eq. (55a)). -/
+`α_{1,t}^φ = (1 / t) ∫_0^t cos(θ_s + φ) ds` (Appendix A, Eq. (98)). -/
 theorem alpha1Phi_timeAvg_hasDerivAt {θ : ℝ → ℝ} (hθ : Continuous θ) (φ : ℝ) {t : ℝ}
     (ht : 0 < t) :
     let a₁ : ℝ → ℝ := fun s ↦ (1 / s) * ∫ u in (0 : ℝ)..s, Real.cos (θ u + φ)
@@ -975,7 +978,7 @@ theorem alpha1Phi_timeAvg_hasDerivAt {θ : ℝ → ℝ} (hθ : Continuous θ) (�
   dsimp only [a₁]; field_simp [ht.ne']; ring
 
 /-- Time derivative of the empirical phase-shifted sine moment
-`α_{2,t}^φ = (1 / t) ∫_0^t sin(θ_s + φ) ds` (Appendix A, Eq. (55b)). -/
+`α_{2,t}^φ = (1 / t) ∫_0^t sin(θ_s + φ) ds` (Appendix A, Eq. (98)). -/
 theorem alpha2Phi_timeAvg_hasDerivAt {θ : ℝ → ℝ} (hθ : Continuous θ) (φ : ℝ) {t : ℝ}
     (ht : 0 < t) :
     let a₂ : ℝ → ℝ := fun s ↦ (1 / s) * ∫ u in (0 : ℝ)..s, Real.sin (θ u + φ)
@@ -991,11 +994,19 @@ theorem alpha2Phi_timeAvg_hasDerivAt {θ : ℝ → ℝ} (hθ : Continuous θ) (�
   refine (hinv.mul hI).congr_deriv ?_
   dsimp only [a₂]; field_simp [ht.ne']; ring
 
-/-- 3D Markovian Fokker–Planck drift vector field `ℱ_t(θ, α₁^φ, α₂^φ)` (Appendix A, Eq. (57)). -/
+/-- 3D Markovian Fokker–Planck drift vector field `ℱ_t(θ, α₁^φ, α₂^φ)` (Appendix A, Eq. (100)). -/
+@[nolint defsWithUnderscore]
 def extendedDrift3D (c φ t : ℝ) (x : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
   if i = 0 then -2 * c * (x 2 * Real.cos (x 0) - x 1 * Real.sin (x 0))
   else if i = 1 then (Real.cos (x 0 + φ) - x 1) / t
   else (Real.sin (x 0 + φ) - x 2) / t
+
+/-- Function-level unfolding of `extendedDrift3D`. -/
+theorem extendedDrift3D_def (c φ t : ℝ) (x : Fin 3 → ℝ) :
+    extendedDrift3D c φ t x = fun i ↦
+      if i = 0 then -2 * c * (x 2 * Real.cos (x 0) - x 1 * Real.sin (x 0))
+      else if i = 1 then (Real.cos (x 0 + φ) - x 1) / t
+      else (Real.sin (x 0 + φ) - x 2) / t := by rfl
 
 /-- Coordinate evaluation lemmas for `extendedDrift3D`. -/
 @[simp] theorem extendedDrift3D_zero (c φ t : ℝ) (x : Fin 3 → ℝ) :
@@ -1012,8 +1023,14 @@ def extendedDrift3D (c φ t : ℝ) (x : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
   simp [extendedDrift3D]
 
 /-- Asymptotic limit `ℱ_∞(θ, α₁^φ, α₂^φ)` of the 3D Markov drift as `t → ∞`. -/
+@[nolint defsWithUnderscore]
 def extendedDrift3DInf (c : ℝ) (x : Fin 3 → ℝ) (i : Fin 3) : ℝ :=
   if i = 0 then -2 * c * (x 2 * Real.cos (x 0) - x 1 * Real.sin (x 0)) else 0
+
+/-- Function-level unfolding of `extendedDrift3DInf`. -/
+theorem extendedDrift3DInf_def (c : ℝ) (x : Fin 3 → ℝ) :
+    extendedDrift3DInf c x = fun i ↦
+      if i = 0 then -2 * c * (x 2 * Real.cos (x 0) - x 1 * Real.sin (x 0)) else 0 := by rfl
 
 /-- Coordinate evaluation lemmas for `extendedDrift3DInf`. -/
 @[simp] theorem extendedDrift3DInf_zero (c : ℝ) (x : Fin 3 → ℝ) :
@@ -1038,7 +1055,7 @@ theorem tendsto_extendedDrift3D_atTop (c φ : ℝ) (x : Fin 3 → ℝ) :
   · exact tendsto_const_nhds.div_atTop tendsto_id
 
 /-- Unfolding the 3D extended Fokker–Planck operator `ProbabilityTheory.fokkerPlanckOperator` with
-drift `extendedDrift3D` and degenerate diffusion `diag(D, 0, 0)` (Appendix A, Eq. (56)). -/
+drift `extendedDrift3D` and degenerate diffusion `diag(D, 0, 0)` (Appendix A, Eq. (99)). -/
 theorem extendedFPOperator3D_eq (c D φ t : ℝ) (ν : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) :
     ProbabilityTheory.fokkerPlanckOperator (extendedDrift3D c φ t)
         (fun _ ↦ Matrix.diagonal fun i : Fin 3 ↦ if i = 0 then D else 0) ν x =
@@ -1128,15 +1145,14 @@ theorem extendedFPOperator3DInf_eq_ringFPOperator (c D φ : ℝ) {ρ : ℝ → �
         (fun _ _ ↦ rfl) (mem_univ y)) (mem_univ x)
   rw [h0_drift, h1, h2, hd0, hd1, hd2]; ring
 
-/-- Pathwise coupling of a continuous ring SID solution `(θ, W)` to the 3D Markovian drift
-`extendedDrift3D` via the empirical phase-shifted moments `(α_{1,t}^φ, α_{2,t}^φ)`: the pathwise
-integral equation holds with component `0` of `extendedDrift3D` for all `t ≥ 0`, and for every
-`t > 0` the empirical drift matches component `0` while `(a₁, a₂)` satisfy the deterministic ODEs
-given by components `1` and `2`. -/
+/-- Pathwise coupling of a ring SID solution `(θ, W)` to the 3D Markovian drift `extendedDrift3D`
+via the empirical phase-shifted moments `(α_{1,t}^φ, α_{2,t}^φ)`: the pathwise integral equation
+holds with component `0` of `extendedDrift3D` for all `t ≥ 0`, and for every `t > 0` the
+empirical drift matches component `0` while `(a₁, a₂)` satisfy the deterministic ODEs given by
+components `1` and `2`. -/
 theorem isRingSIDSolution_threeDim_drift {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ} {θ : ℝ → Ω → ℝ} {c D φ : ℝ}
-    (hsol : IsRingSIDSolution ℱ P W θ c D φ)
-    (hcont : ∀ᵐ ω ∂P, Continuous fun u ↦ θ u ω) :
+    (hsol : IsRingSIDSolution ℱ P W θ c D φ) :
     ∀ᵐ ω ∂P,
       let a₁ : ℝ → ℝ := fun s ↦ (1 / s) * ∫ u in (0 : ℝ)..s, Real.cos (θ u ω + φ)
       let a₂ : ℝ → ℝ := fun s ↦ (1 / s) * ∫ u in (0 : ℝ)..s, Real.sin (θ u ω + φ)
@@ -1149,7 +1165,7 @@ theorem isRingSIDSolution_threeDim_drift {Ω : Type*} [mΩ : MeasurableSpace Ω]
           extendedDrift3D c φ t (x t) 0 ∧
         HasDerivAt a₁ (extendedDrift3D c φ t (x t) 1) t ∧
         HasDerivAt a₂ (extendedDrift3D c φ t (x t) 2) t) := by
-  obtain ⟨_, hsde⟩ := (isRingSIDSolution_iff ℱ P W θ c D φ).mp hsol
+  obtain ⟨_, _, _, _, hcont, hsde⟩ := (isRingSIDSolution_iff ℱ P W θ c D φ).mp hsol
   filter_upwards [hsde, hcont] with ω hω_sde hω
   intro a₁ a₂ x
   have hdrift : ∀ s : ℝ, 0 < s →
@@ -1175,26 +1191,30 @@ theorem isRingSIDSolution_threeDim_drift {Ω : Type*} [mΩ : MeasurableSpace Ω]
     · rw [extendedDrift3D_two, hx0, hx2]
       exact alpha2Phi_timeAvg_hasDerivAt hω φ ht
 
-/-- Non-vacuity witness for `IsRingSIDSolution`: at zero coupling `c = 0`, any filtered
-pre-Brownian motion `(ℱ, W, P)` supports an explicit pathwise ring SID solution
+/-- Non-vacuity witness for `IsRingSIDSolution`: at zero coupling `c = 0`, any continuous filtered
+Brownian motion `(ℱ, W, P)` with `0 < D` supports an explicit pathwise ring SID solution
 `θ t ω = √D W_t(ω)`. -/
 theorem exists_isRingSIDSolution_zeroCoupling {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {ℱ : Filtration ℝ≥0 mΩ} {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
-    (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P) (D φ : ℝ) :
+    (hW : TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P)
+    (hW_cont : ProbabilityTheory.IsBrownianReal W P) {D : ℝ} (hD : 0 < D) (φ : ℝ) :
     ∃ θ : ℝ → Ω → ℝ, IsRingSIDSolution ℱ P W θ 0 D φ := by
-  refine ⟨fun t ω ↦ Real.sqrt D * W ⟨max t 0, le_max_right t 0⟩ ω,
-    (isRingSIDSolution_iff ℱ P W _ 0 D φ).mpr ⟨hW, ?_⟩⟩
+  let θ : ℝ → Ω → ℝ := fun t ω ↦ Real.sqrt D * W t.toNNReal ω
+  have hadapt : MeasureTheory.Adapted ℱ (fun t : ℝ≥0 ↦ θ (t : ℝ)) := fun t ↦ by
+    simpa only [θ, Real.toNNReal_coe] using (hW.adapted t).const_mul (Real.sqrt D)
+  have hcont : ∀ᵐ ω ∂P, Continuous fun t : ℝ ↦ θ t ω := by
+    filter_upwards [hW_cont.cont] with ω hω
+    exact continuous_const.mul (hω.comp continuous_real_toNNReal)
+  refine ⟨θ, (isRingSIDSolution_iff ℱ P W _ 0 D φ).mpr ⟨hD, hW, hW_cont, hadapt, hcont, ?_⟩⟩
   filter_upwards [hW.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω hW0 t ht
-  have hmax0 : (⟨max (0 : ℝ) 0, le_max_right 0 0⟩ : ℝ≥0) = 0 := Subtype.ext (max_self 0)
-  have hmax : (⟨max t 0, le_max_right t 0⟩ : ℝ≥0) = ⟨t, ht⟩ := Subtype.ext (max_eq_left ht)
   have hdrift : ∫ s in (0 : ℝ)..t,
       measureDrift 0 φ
-        (empiricalOccupation (fun u ↦ Real.sqrt D * W ⟨max u 0, le_max_right u 0⟩ ω) s)
-        (Real.sqrt D * W ⟨max s 0, le_max_right s 0⟩ ω) = 0 := by
+        (empiricalOccupation (fun u ↦ θ u ω) s) (θ s ω) = 0 := by
     simp [measureDrift_apply]
-  rw [hmax0, hmax]
-  simp only [hdrift, add_zero, right_eq_add, mul_eq_zero]
-  exact Or.inr hW0
+  have h0 : θ 0 ω = 0 := by simp [θ, Real.toNNReal_zero, hW0]
+  have h1 : θ t ω = Real.sqrt D * W ⟨t, ht⟩ ω :=
+    congrArg (fun x : ℝ≥0 ↦ Real.sqrt D * W x ω) (Subtype.ext (Real.coe_toNNReal t ht))
+  rw [hdrift, h0, h1, zero_add, add_zero]
 
 /-- Spatial average of the effective drift weighted by `ρ`:
 `∫_0^{2π} F_ρ(θ) ρ(θ) dθ = -2 c (α₁[ρ]² + α₂[ρ]²) sin φ`, which vanishes whenever `φ ∈ {0, π}` or
@@ -1227,7 +1247,7 @@ theorem spatial_avg_effectiveDrift_eq (c φ : ℝ) {ρ : ℝ → ℝ}
     ← alpha1_apply, ← alpha2_apply]
   ring
 
-/-- Concentration of the ring SID current observable `Ω_t → 0` (`eq:CurrSIDConcentration`, `:348`):
+/-- Concentration of the ring SID current observable `Ω_t → 0` (Eq. (30), `:348`):
 for any solution of `IsRingSIDSolution`, along any path where `W_t / t → 0` and the time-averaged
 empirical drift `(1 / t) ∫_0^t F_{ρ_s}(θ_s) ds → 0`, `currentObservable θ t → 0` as `t → ∞`. -/
 theorem isRingSIDSolution_currentObservable_tendsto_zero {Ω : Type*} [mΩ : MeasurableSpace Ω]
@@ -1239,7 +1259,7 @@ theorem isRingSIDSolution_currentObservable_tendsto_zero {Ω : Type*} [mΩ : Mea
         (1 / t) * ∫ s in (0 : ℝ)..t,
           measureDrift c φ (empiricalOccupation (fun u ↦ θ u ω) s) (θ s ω)) atTop (𝓝 0) →
       Tendsto (currentObservable (fun s ↦ θ s ω)) atTop (𝓝 0) := by
-  obtain ⟨_, hsde⟩ := (isRingSIDSolution_iff ℱ P W θ c D φ).mp hsol
+  obtain ⟨_, _, _, _, _, hsde⟩ := (isRingSIDSolution_iff ℱ P W θ c D φ).mp hsol
   filter_upwards [hsde] with ω hω hW_lim hdrift_lim
   have hlim : Tendsto (fun t : ℝ ↦
       Real.sqrt D * (W ⟨max t 0, le_max_right t 0⟩ ω / t) +

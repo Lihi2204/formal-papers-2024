@@ -279,7 +279,7 @@ theorem robinHeatSolution_varadhan_bounds {k M₀ : ℝ} {j : ℕ} {u₀ u_b : �
           rw [← Real.exp_add]; congr 1; ring
 
 /-- Uniform and pointwise Hopf–Cole potential convergence
-`-2 ε log w^ε(x, t₀) → U(x, t₀)` (`\label{e3.18}`, Theorem 3.1). -/
+`-2 ε log w^ε(x, t₀) → U(x, t₀)` (Eq. (3.18), Theorem 3.1). -/
 theorem tendsto_hopfCole_potential_robinHeatSolution {k M₀ : ℝ} {j : ℕ} {u₀ u_b : ℝ → ℝ}
     (hu₀ : IsBoundedIntegrableInitial M₀ u₀) (hub : Continuous u_b) :
     (∀ R > 0, ∀ t₀ > 0, ∀ δ > 0, ∃ ε₀ > 0, ∀ ε ∈ Ioo 0 ε₀, ∀ x ∈ Icc 0 R,

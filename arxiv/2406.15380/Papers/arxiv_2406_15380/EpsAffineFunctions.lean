@@ -65,24 +65,29 @@ This module formalizes the real-function preliminaries and the main stability th
 
 ## Source correspondence
 
-Read against `main.tex`:
+Read against `main.tex` (`arXiv:2406.15380v1`):
 
-* `\label{L22}`, `\label{E111}`: `inf'_div_le_sum_div_sum`, `sum_div_sum_le_sup'_div`,
-  `mediant_mem_Icc_of_nonempty`, `mediant_fin_bounds`.
-* `\label{E122}`: `IsSlopeEpsConvexOn`, `isSlopeEpsConvexOn_iff_isEpsConvexOn`,
-  `isSlopeEpsConvexOn_iff_isEpsConvexOn_of_nontrivial`.
-* `\label{E11}` (and introduction / Hyers–Ulam stability):
+* Section 1, Lemma 1.2 (Equation `(7)`, lines 224–227): `inf'_div_le_sum_div_sum`,
+  `sum_div_sum_le_sup'_div`, `mediant_mem_Icc_of_nonempty`, `mediant_fin_bounds`.
+* Section 1, Equation `(8)` (lines 231–234): `IsSlopeEpsConvexOn`,
+  `isSlopeEpsConvexOn_iff_isEpsConvexOn`, `isSlopeEpsConvexOn_iff_isEpsConvexOn_of_nontrivial`.
+* Section 1, Theorem 1.1, Equations `(4)` (lines 203–207) and Hyers–Ulam stability (lines 140–145):
   `exists_convexOn_abs_sub_le_half_of_isEpsConvexOn`,
   `exists_concaveOn_abs_sub_le_half_of_isEpsConvexOn_neg`,
   `exists_convexOn_abs_sub_le_half_of_isSlopeEpsConvexOn`.
-* `\label{E12}`: `exists_affineMap_between_of_concaveOn_of_convexOn`.
-* `\label{E01}`, `\label{E13}`: `IsEpsAffineOn`,
+* Section 1, Theorem 1.1, Equation `(5)` (lines 214–215):
+  `exists_affineMap_between_of_concaveOn_of_convexOn`.
+* Section 1, Theorem 1.1, Equations `(3)` and `(6)` (lines 180–222): `IsEpsAffineOn`,
   `isEpsAffineOn_iff_isEpsConvexOn_and_neg`, `isEpsAffineOn_zero_iff_exists_affineMap`,
   `exists_affineMap_abs_sub_le_of_isEpsAffineOn`, `exists_affine_subtype_abs_sub_le`.
 
 ## Formalization Notes
 
-None.
+1. **Strictly positive denominators in Lemma 1.2 (`arXiv:2406.15380v1`, lines 117 and 224–227)**:
+   `main.tex` defines `ℝ_+` as `[0, ∞)` (line 117), whereas the mediant ratios `a_i / b_i` and
+   `(a_1 + ... + a_n) / (b_1 + ... + b_n)` require nonzero denominators.
+   `mediant_mem_Icc_of_nonempty` and `mediant_fin_bounds` explicitly assume `0 < b i` (and `0 < n`
+   for `Fin n`).
 -/
 
 public section

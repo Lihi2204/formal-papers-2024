@@ -56,6 +56,7 @@ open scoped Graph
 
 /-- The `f`-blowup of the `d`-dimensional hypercube `Q_d` (`main.tex:429`): each vertex of
 `SimpleGraph.hypercubeGraph d` is replaced by `f` copies, and each edge by an `f × f` biclique. -/
+@[nolint defsWithUnderscore]
 def hypercubeBlowup (d f : ℕ) : SimpleGraph ((Fin d → Bool) × Fin f) :=
   (SimpleGraph.hypercubeGraph d).comap Prod.fst
 
@@ -181,6 +182,7 @@ theorem eq_of_isEFDCertificate_hypercubeBlowup {d f : ℕ}
 
 /-- Embed any simple graph `G` on `α` into `β` along an injection `emb : α ↪ β`, leaving vertices
 outside `range emb` isolated. -/
+@[nolint defsWithUnderscore]
 def embedGraph {α β : Type*} (G : SimpleGraph α) (emb : α ↪ β) : SimpleGraph β where
   Adj u v := ∃ x y : α, emb x = u ∧ emb y = v ∧ G.Adj x y
   symm := ⟨fun _ _ ⟨x, y, hx, hy, hxy⟩ ↦ ⟨y, x, hy, hx, hxy.symm⟩⟩

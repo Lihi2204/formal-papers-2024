@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,9 +29,8 @@ import Mathlib.Tactic.Ring
 # DMP Dominance Soundness and Appendix E Label Transfer
 
 Formalization under standard Lean axioms of DMP dominance soundness (Definition 2) and Appendix
-E label transfer and Lemmas 1–2
-(`\label{appendix:proof_equiv_pricing_networks}`, `lemma_transferred_label_feasible`,
-`lemma:dominance_equivalence`) from Hagn, Kolisch, Dall'Olio, and Weltge (`arXiv:2405.20912v1`).
+E label transfer and Lemmas 1–2 (`sections/appendix.tex`, Appendix E) from Hagn, Kolisch,
+Dall'Olio, and Weltge (`arXiv:2405.20912v6`).
 
 ## Main declarations
 
@@ -39,8 +38,11 @@ E label transfer and Lemmas 1–2
   `Papers.arxiv_2405_20912.DominatesDMPSink`,
   `Papers.arxiv_2405_20912.dominatesDMP_step_sound`,
   `Papers.arxiv_2405_20912.dominatesDMP_close_sound`,
+  `Papers.arxiv_2405_20912.dominatesDMP_suffix_sink_of_binMono`,
+  `Papers.arxiv_2405_20912.dominatesDMP_suffix_of_binMono`,
   `Papers.arxiv_2405_20912.dominatesDMP_suffix_of_binInvariant`: iterated DMP label extension,
-  sink DMP dominance, and one-step / closing / bin-invariant multi-step soundness.
+  sink DMP dominance, and one-step / closing / multi-step soundness under `IsBinFsdMonotone` and
+  bin-invariance.
 - `Papers.arxiv_2405_20912.transferLabelDMP`,
   `Papers.arxiv_2405_20912.transferSinkLabelDMP`,
   `Papers.arxiv_2405_20912.isFeasibleDMPLabel_transferLabelDMP`,
@@ -51,8 +53,8 @@ E label transfer and Lemmas 1–2
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:pricing_step_dmp}`, `main.tex:901-975, 1957-1997`,
-  `arXiv:2405.20912v1`).
+- `sections/solution_approach.tex` (Section 5.3) and
+  `sections/appendix.tex` (Appendix E, `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
@@ -81,19 +83,21 @@ noncomputable def extendLabelsDMP (L : PricingLabel P) (sfx : List (Fin P.numTas
   | [] => L
   | j :: rest => extendLabelsDMP (extendLabelDMP P M dual q s L j) rest
 
-/-- Definitional unfolding for `extendLabelsDMP`. -/
-theorem extendLabelsDMP_def (L : PricingLabel P) (sfx : List (Fin P.numTasks)) :
-    extendLabelsDMP P M dual q s L sfx = match sfx with
-      | [] => L
-      | j :: rest => extendLabelsDMP P M dual q s (extendLabelDMP P M dual q s L j) rest := by
-  cases sfx <;> rfl
-
 @[simp] theorem extendLabelsDMP_nil (L : PricingLabel P) :
     extendLabelsDMP P M dual q s L [] = L := by rfl
 @[simp] theorem extendLabelsDMP_cons (L : PricingLabel P) (j : Fin P.numTasks)
     (rest : List (Fin P.numTasks)) :
     extendLabelsDMP P M dual q s L (j :: rest) =
       extendLabelsDMP P M dual q s (extendLabelDMP P M dual q s L j) rest := by rfl
+
+/-- Definitional unfolding for `extendLabelsDMP`. -/
+theorem extendLabelsDMP_def (L : PricingLabel P) (sfx : List (Fin P.numTasks)) :
+    extendLabelsDMP P M dual q s L sfx = match sfx with
+      | [] => L
+      | j :: rest => extendLabelsDMP P M dual q s (extendLabelDMP P M dual q s L j) rest := by
+  cases sfx with
+  | nil => rfl
+  | cons j rest => exact extendLabelsDMP_cons P M dual q s L j rest
 @[simp] theorem extendLabelsDMP_leaveTime (L : PricingLabel P) (sfx : List (Fin P.numTasks)) :
     (extendLabelsDMP P M dual q s L sfx).leaveTime = L.leaveTime := by
   induction sfx generalizing L with | nil => rfl | cons _ _ ih => simp [ih]
@@ -105,7 +109,9 @@ theorem extendLabelsDMP_def (L : PricingLabel P) (sfx : List (Fin P.numTasks)) :
 theorem extendLabelsDMP_toTimingState (L : PricingLabel P) (sfx : List (Fin P.numTasks)) :
     (extendLabelsDMP P M dual q s L sfx).toTimingState =
       (M.evalTaskSteps q L.toTimingState sfx).2 := by
-  induction sfx generalizing L with | nil => rfl | cons _ _ ih => simp [ih]
+  induction sfx generalizing L with
+  | nil => rw [extendLabelsDMP_nil, StochasticTravelModel.evalTaskSteps_nil]
+  | cons _ _ ih => simp [ih]
 
 /-- Accumulated reduced cost of `extendLabelsDMP`. -/
 theorem extendLabelsDMP_cost (L : PricingLabel P) (sfx : List (Fin P.numTasks)) :
@@ -298,7 +304,7 @@ private lemma close_extendLabelsDMP_cost (P : TaskRoutingProblem) (M : Stochasti
   rw [PricingLabel.toTimingState_qTime] at hsplit
   rw [← closeLabelDMP_returnTime P M dual s L', extendLabelsDMP_qTime P M dual q s L sfx]; linarith
 
-/-- One-step soundness of `DominatesDMP` (`Definition 2`, `main.tex:908-925`). -/
+/-- One-step soundness of `DominatesDMP` (`Definition 2`, `sections/solution_approach.tex`). -/
 theorem dominatesDMP_step_sound (P : TaskRoutingProblem) (M : StochasticTravelModel P)
     (dual : DualSolution P) (q : Fin P.numProfiles) (s : Fin P.numSkills → ℕ)
     (L₁ L₂ : PricingLabel P) (j : Fin P.numTasks)
@@ -337,8 +343,9 @@ theorem dominatesDMP_step_sound (P : TaskRoutingProblem) (M : StochasticTravelMo
     rw [M.stepTimingState_def, M.stepTimingState_def, PricingLabel.toTimingState_def,
       PricingLabel.toTimingState_def, ht, hmed, hq]
   have hfor : List.Forall₂ (fun r₁ r₂ ↦ r₁.task = r₂.task ∧ FinDist.FsdLe r₁.dist r₂.dist)
-      (M.evalTaskSteps q L₁.toTimingState [j]).1 (M.evalTaskSteps q L₂.toTimingState [j]).1 :=
-    List.Forall₂.cons ⟨rfl, hstep.2.1⟩ List.Forall₂.nil
+      (M.evalTaskSteps q L₁.toTimingState [j]).1 (M.evalTaskSteps q L₂.toTimingState [j]).1 := by
+    simp only [StochasticTravelModel.evalTaskSteps_cons, StochasticTravelModel.evalTaskSteps_nil]
+    exact List.Forall₂.cons ⟨rfl, hstep.2.1⟩ List.Forall₂.nil
   have hnd₁ := nodup_append_of_fsd_forall₂' hfeas₁.feasible hfeas₂.feasible hsafe₁ hperf hnd₂
     hcompat hfor hrecs₂'
   have hj_not₁ : j ∉ L₁.path := by
@@ -406,12 +413,13 @@ theorem dominatesDMP_close_sound (P : TaskRoutingProblem) (M : StochasticTravelM
   change L₁.cost + -labelWorkforcePenalty P dual s (L₁.qTime + 1) tr₁ ≤
     L₂.cost + -labelWorkforcePenalty P dual s (L₂.qTime + 1) tr₂; linarith
 
-/-- Multi-step sink-level soundness of `DominatesDMP` under bin-invariance: extending `L₁` and `L₂`
-by any suffix `sfx` completing `L₂` yields a feasible sink label dominating `L₂`'s sink label. -/
-theorem dominatesDMP_suffix_sink_of_binInvariant {P : TaskRoutingProblem}
+/-- Multi-step sink-level soundness of `DominatesDMP` under time-bin FSD monotonicity
+(`IsBinFsdMonotone`): extending `L₁` and `L₂` by any suffix `sfx` completing `L₂` yields a feasible
+sink label dominating `L₂`'s sink label. -/
+theorem dominatesDMP_suffix_sink_of_binMono {P : TaskRoutingProblem}
     {M : StochasticTravelModel P} {dual : DualSolution P} {q : Fin P.numProfiles}
     {s : Fin P.numSkills → ℕ} {L₁ L₂ : PricingLabel P}
-    (hbin : ∀ b₁ b₂ u v, M.travelTimeDist b₁ u v = M.travelTimeDist b₂ u v)
+    (hmono : M.IsBinFsdMonotone)
     (hfeas₁ : IsFeasibleDMPLabel P M dual q s L₁) (hfeas₂ : IsFeasibleDMPLabel P M dual q s L₂)
     (hsafe₁ : HasSafePerf P M q L₁) (hdom : DominatesDMP P dual q s L₁ L₂)
     (sfx : List (Fin P.numTasks))
@@ -433,7 +441,7 @@ theorem dominatesDMP_suffix_sink_of_binInvariant {P : TaskRoutingProblem}
       SatisfiesChanceConstraint P rec.task rec.dist ∧
         SatisfiesExtTimeWindow P rec.task rec.dist := fun r hr ↦
     hrecs₂ r (List.mem_append_right _ hr)
-  have hev := M.evalTaskSteps_fsdLe_of_binInvariant hbin q (st₁ := L₁.toTimingState)
+  have hev := M.evalTaskSteps_fsdLe_of_binMono hmono q (st₁ := L₁.toTimingState)
     (st₂ := L₂.toTimingState) (by simp [PricingLabel.toTimingState_loc, ht])
     (by simpa [PricingLabel.toTimingState_dist] using hfsd)
     (by simpa [PricingLabel.toTimingState_qTime] using hq.le) sfx
@@ -443,22 +451,33 @@ theorem dominatesDMP_suffix_sink_of_binInvariant {P : TaskRoutingProblem}
   have hnd₁ := nodup_append_of_fsd_forall₂' hfeas₁.feasible hfeas₂.feasible hsafe₁ hperf hnd₂
     hcompat hfor hrecs₂'
   let L₁' := extendLabelsDMP P M dual q s L₁ sfx; let L₂' := extendLabelsDMP P M dual q s L₂ sfx
+  have hts1 := extendLabelsDMP_toTimingState P M dual q s L₁ sfx
+  have hts2 := extendLabelsDMP_toTimingState P M dual q s L₂ sfx
   have hloc1 : some L₁'.lastTask = (M.evalTaskSteps q L₁.toTimingState sfx).2.loc := by
-    simpa [PricingLabel.toTimingState_def] using congrArg
-      StochasticTravelModel.PathTimingState.loc (extendLabelsDMP_toTimingState P M dual q s L₁ sfx)
+    simpa [PricingLabel.toTimingState_def] using
+      congrArg StochasticTravelModel.PathTimingState.loc hts1
   have hloc2 : some L₂'.lastTask = (M.evalTaskSteps q L₂.toTimingState sfx).2.loc := by
-    simpa [PricingLabel.toTimingState_def] using congrArg
-      StochasticTravelModel.PathTimingState.loc (extendLabelsDMP_toTimingState P M dual q s L₂ sfx)
-  have hq_ret_eq : M.quantileTravelTime (P.binOf L₁'.dist.median) (some L₁'.lastTask) none =
+    simpa [PricingLabel.toTimingState_def] using
+      congrArg StochasticTravelModel.PathTimingState.loc hts2
+  have hmed' : L₁'.dist.median ≤ L₂'.dist.median := by
+    have hfd1 : L₁'.dist = (M.evalTaskSteps q L₁.toTimingState sfx).2.dist := by
+      rw [← PricingLabel.toTimingState_dist L₁', hts1]
+    have hfd2 : L₂'.dist = (M.evalTaskSteps q L₂.toTimingState sfx).2.dist := by
+      rw [← PricingLabel.toTimingState_dist L₂', hts2]
+    rw [hfd1, hfd2, FinDist.median_def, FinDist.median_def]
+    exact FinDist.quantile_le_of_fsdLe hev.2.1 (by norm_num)
+  have hq_ret_le : M.quantileTravelTime (P.binOf L₁'.dist.median) (some L₁'.lastTask) none ≤
       M.quantileTravelTime (P.binOf L₂'.dist.median) (some L₂'.lastTask) none := by
     rw [hloc1, hloc2, hev.1, StochasticTravelModel.quantileTravelTime_def,
-      StochasticTravelModel.quantileTravelTime_def, hbin (P.binOf L₁'.dist.median)]
+      StochasticTravelModel.quantileTravelTime_def]
+    exact FinDist.quantile_le_of_fsdLe
+      ((StochasticTravelModel.isBinFsdMonotone_def M).mp hmono _ _ hmed' _ none) P.gamma_le_one
   have htr_le : S₁.returnTime ≤ S₂.returnTime := by
     simp only [S₁, S₂, closeLabelDMP_returnTime]
     change L₁'.qTime + M.quantileTravelTime (P.binOf L₁'.dist.median) (some L₁'.lastTask) none ≤
       L₂'.qTime + M.quantileTravelTime (P.binOf L₂'.dist.median) (some L₂'.lastTask) none
-    rw [hq_ret_eq]; simp only [L₁', L₂', extendLabelsDMP_qTime]
-    exact Nat.add_le_add_right hev.2.2.1 _
+    simp only [L₁', L₂', extendLabelsDMP_qTime]
+    exact Nat.add_le_add hev.2.2.1 hq_ret_le
   have hhor_S₁ : Finset.Icc L₁.leaveTime S₁.returnTime ⊆ P.horizon := fun τ hτ ↦
     hhor₂ (Finset.mem_Icc.mpr ⟨htl.trans (Finset.mem_Icc.mp hτ).1,
       (Finset.mem_Icc.mp hτ).2.trans htr_le⟩)
@@ -489,7 +508,50 @@ theorem dominatesDMP_suffix_sink_of_binInvariant {P : TaskRoutingProblem}
   have hl2 : S₂.leaveTime = L₂.leaveTime := by simp [S₂]
   rw [hl1, hl2]; dsimp only at hs1_eq hs2_eq; rw [hs1_eq, hs2_eq]; linarith
 
-/-- Multi-step soundness of `DominatesDMP` under bin-invariance. -/
+/-- Multi-step sink-level soundness of `DominatesDMP` under bin-invariance (specialization of
+`dominatesDMP_suffix_sink_of_binMono`). -/
+theorem dominatesDMP_suffix_sink_of_binInvariant {P : TaskRoutingProblem}
+    {M : StochasticTravelModel P} {dual : DualSolution P} {q : Fin P.numProfiles}
+    {s : Fin P.numSkills → ℕ} {L₁ L₂ : PricingLabel P}
+    (hbin : ∀ b₁ b₂ u v, M.travelTimeDist b₁ u v = M.travelTimeDist b₂ u v)
+    (hfeas₁ : IsFeasibleDMPLabel P M dual q s L₁) (hfeas₂ : IsFeasibleDMPLabel P M dual q s L₂)
+    (hsafe₁ : HasSafePerf P M q L₁) (hdom : DominatesDMP P dual q s L₁ L₂)
+    (sfx : List (Fin P.numTasks))
+    (hclose₂ : IsFeasibleDMPSinkLabel P M dual q s
+      (closeLabelDMP P M dual s (extendLabelsDMP P M dual q s L₂ sfx))) :
+    let S₁ := closeLabelDMP P M dual s (extendLabelsDMP P M dual q s L₁ sfx)
+    let S₂ := closeLabelDMP P M dual s (extendLabelsDMP P M dual q s L₂ sfx)
+    IsFeasibleDMPSinkLabel P M dual q s S₁ ∧ DominatesDMPSink P dual s S₁ S₂ :=
+  dominatesDMP_suffix_sink_of_binMono (StochasticTravelModel.isBinFsdMonotone_of_binInvariant hbin)
+    hfeas₁ hfeas₂ hsafe₁ hdom sfx hclose₂
+
+/-- Multi-step soundness of `DominatesDMP` under time-bin FSD monotonicity (`IsBinFsdMonotone`). -/
+theorem dominatesDMP_suffix_of_binMono (P : TaskRoutingProblem) (M : StochasticTravelModel P)
+    (dual : DualSolution P) (q : Fin P.numProfiles) (s : Fin P.numSkills → ℕ)
+    (hs : s ∈ P.skillComps q) (L₁ L₂ : PricingLabel P)
+    (hmono : M.IsBinFsdMonotone)
+    (hfeas₁ : IsFeasibleDMPLabel P M dual q s L₁) (hfeas₂ : IsFeasibleDMPLabel P M dual q s L₂)
+    (hsafe₁ : HasSafePerf P M q L₁) (hdom : DominatesDMP P dual q s L₁ L₂)
+    (sfx : List (Fin P.numTasks))
+    (hclose₂ : IsFeasibleDMPSinkLabel P M dual q s
+      (closeLabelDMP P M dual s (extendLabelsDMP P M dual q s L₂ sfx))) :
+    let S₁ := closeLabelDMP P M dual s (extendLabelsDMP P M dual q s L₁ sfx)
+    let S₂ := closeLabelDMP P M dual s (extendLabelsDMP P M dual q s L₂ sfx)
+    IsFeasibleDMPSinkLabel P M dual q s S₁ ∧ S₁.cost ≤ S₂.cost ∧
+      ∃ dtr₁ : DisaggTeamRoute P M, dtr₁.teamRoute.route.tasks = L₁.path ++ sfx ∧
+        dtr₁.teamRoute.profile = q ∧ dtr₁.skillComp = s ∧
+        dtr₁.teamRoute.leaveTime = L₁.leaveTime ∧ dmpReducedCost P M dual dtr₁ ≤ S₂.cost := by
+  intro S₁ S₂
+  obtain ⟨hclose₁, hsink⟩ :=
+    dominatesDMP_suffix_sink_of_binMono hmono hfeas₁ hfeas₂ hsafe₁ hdom sfx hclose₂
+  refine ⟨hclose₁, hsink.cost_le, disaggTeamRouteOfSinkLabel P M q s hs S₁ hclose₁.feasible, ?_,
+    by simp, by simp, ?_, ?_⟩
+  · rw [disaggTeamRouteOfSinkLabel_teamRoute, teamRouteOfSinkLabel_tasks]; simp [S₁]
+  · rw [disaggTeamRouteOfSinkLabel_teamRoute, teamRouteOfSinkLabel_leaveTime]; simp [S₁]
+  · rw [dmpReducedCost_disaggTeamRouteOfSinkLabel P M dual q s hs S₁ hclose₁]; exact hsink.cost_le
+
+/-- Multi-step soundness of `DominatesDMP` under bin-invariance (specialization of
+`dominatesDMP_suffix_of_binMono`). -/
 theorem dominatesDMP_suffix_of_binInvariant (P : TaskRoutingProblem) (M : StochasticTravelModel P)
     (dual : DualSolution P) (q : Fin P.numProfiles) (s : Fin P.numSkills → ℕ)
     (hs : s ∈ P.skillComps q) (L₁ L₂ : PricingLabel P)
@@ -504,15 +566,10 @@ theorem dominatesDMP_suffix_of_binInvariant (P : TaskRoutingProblem) (M : Stocha
     IsFeasibleDMPSinkLabel P M dual q s S₁ ∧ S₁.cost ≤ S₂.cost ∧
       ∃ dtr₁ : DisaggTeamRoute P M, dtr₁.teamRoute.route.tasks = L₁.path ++ sfx ∧
         dtr₁.teamRoute.profile = q ∧ dtr₁.skillComp = s ∧
-        dtr₁.teamRoute.leaveTime = L₁.leaveTime ∧ dmpReducedCost P M dual dtr₁ ≤ S₂.cost := by
-  intro S₁ S₂
-  obtain ⟨hclose₁, hsink⟩ :=
-    dominatesDMP_suffix_sink_of_binInvariant hbin hfeas₁ hfeas₂ hsafe₁ hdom sfx hclose₂
-  refine ⟨hclose₁, hsink.cost_le, disaggTeamRouteOfSinkLabel P M q s hs S₁ hclose₁.feasible, ?_,
-    by simp, by simp, ?_, ?_⟩
-  · rw [disaggTeamRouteOfSinkLabel_teamRoute, teamRouteOfSinkLabel_tasks]; simp [S₁]
-  · rw [disaggTeamRouteOfSinkLabel_teamRoute, teamRouteOfSinkLabel_leaveTime]; simp [S₁]
-  · rw [dmpReducedCost_disaggTeamRouteOfSinkLabel P M dual q s hs S₁ hclose₁]; exact hsink.cost_le
+        dtr₁.teamRoute.leaveTime = L₁.leaveTime ∧ dmpReducedCost P M dual dtr₁ ≤ S₂.cost :=
+  dominatesDMP_suffix_of_binMono P M dual q s hs L₁ L₂
+    (StochasticTravelModel.isBinFsdMonotone_of_binInvariant hbin)
+    hfeas₁ hfeas₂ hsafe₁ hdom sfx hclose₂
 
 end DMPSoundness
 
@@ -525,8 +582,7 @@ variable (P : TaskRoutingProblem) (dual : DualSolution P)
 section
 variable (s s' : Fin P.numSkills → ℕ)
 
-/-- Transfer a `PricingLabel` from skill composition `s` to `s'`
-(`\eqref{reduced_cost_transformation}`). -/
+/-- Transfer a `PricingLabel` from skill composition `s` to `s'` (Eq. (45)). -/
 noncomputable def transferLabelDMP (L : PricingLabel P) : PricingLabel P :=
   ⟨L.leaveTime, L.lastTask, L.path, L.cost + labelWorkforcePenalty P dual s L.leaveTime L.qTime -
     labelWorkforcePenalty P dual s' L.leaveTime L.qTime, L.perf, L.dist, L.qTime⟩
@@ -559,7 +615,7 @@ variable (L : PricingLabel P)
   simp [PricingLabel.toTimingState_def]
 end
 
-/-- Transfer a closed `SinkLabel` from skill composition `s` to `s'` (`main.tex:972`). -/
+/-- Transfer a closed `SinkLabel` from skill composition `s` to `s'` (`sections/appendix.tex`). -/
 noncomputable def transferSinkLabelDMP (L : SinkLabel P) : SinkLabel P :=
   ⟨L.leaveTime, L.path, L.cost + labelWorkforcePenalty P dual s L.leaveTime L.returnTime -
     labelWorkforcePenalty P dual s' L.leaveTime L.returnTime, L.perf, L.dist, L.returnTime⟩
@@ -590,23 +646,24 @@ end
 end
 
 @[simp] theorem transferLabelDMP_self (s : Fin P.numSkills → ℕ) (L : PricingLabel P) :
-    transferLabelDMP P dual s s L = L := by ext <;> simp
+    transferLabelDMP P dual s s L = L := by cases L; ext <;> simp
 
 @[simp] theorem transferLabelDMP_trans (s₁ s₂ s₃ : Fin P.numSkills → ℕ) (L : PricingLabel P) :
     transferLabelDMP P dual s₂ s₃ (transferLabelDMP P dual s₁ s₂ L) =
-      transferLabelDMP P dual s₁ s₃ L := by ext <;> simp
+      transferLabelDMP P dual s₁ s₃ L := by cases L; ext <;> simp
 
 @[simp] theorem transferSinkLabelDMP_self (s : Fin P.numSkills → ℕ) (L : SinkLabel P) :
-    transferSinkLabelDMP P dual s s L = L := by ext <;> simp
+    transferSinkLabelDMP P dual s s L = L := by cases L; ext <;> simp
 
 @[simp] theorem transferSinkLabelDMP_trans (s₁ s₂ s₃ : Fin P.numSkills → ℕ) (L : SinkLabel P) :
     transferSinkLabelDMP P dual s₂ s₃ (transferSinkLabelDMP P dual s₁ s₂ L) =
-      transferSinkLabelDMP P dual s₁ s₃ L := by ext <;> simp
+      transferSinkLabelDMP P dual s₁ s₃ L := by cases L; ext <;> simp
 
 @[simp] theorem transferLabelDMP_initLabelDMP (M : StochasticTravelModel P)
     (q : Fin P.numProfiles) (s s' : Fin P.numSkills → ℕ) (tl : ℕ) (j : Fin P.numTasks) :
     transferLabelDMP P dual s s' (initLabelDMP P M dual q s tl j) =
-      initLabelDMP P M dual q s' tl j := by ext <;> simp [dmpArcWeightStart_def]
+      initLabelDMP P M dual q s' tl j := by
+  ext <;> simp [M.stepTimingState_def, dmpArcWeightStart_def]
 
 /-- Commutativity of `transferLabelDMP` with single-step `extendLabelDMP`. -/
 theorem transferLabelDMP_extendLabelDMP (M : StochasticTravelModel P) (q : Fin P.numProfiles)
@@ -652,7 +709,7 @@ theorem transferSinkLabelDMP_closeLabelDMP (M : StochasticTravelModel P)
 theorem hasSafePerf_transferLabelDMP (M : StochasticTravelModel P) (q : Fin P.numProfiles)
     (s s' : Fin P.numSkills → ℕ) (L : PricingLabel P) :
     HasSafePerf P M q (transferLabelDMP P dual s s' L) ↔ HasSafePerf P M q L := by
-  simp [hasSafePerf_def]
+  simp [hasSafePerf_def P M q, transferLabelDMP_path]
 
 /-- Appendix E Lemma 1 (task labels). -/
 theorem isFeasibleDMPLabel_transferLabelDMP (M : StochasticTravelModel P) (q : Fin P.numProfiles)
@@ -689,7 +746,8 @@ private lemma dmpPathWeight_eq_sum_sub_penalty (M : StochasticTravelModel P) (q 
       simpa [st₀, last, StochasticTravelModel.evalTaskSteps_cons, htasks] using hr.symm
     have h1 : L.leaveTime ≤ last.qTime := by
       have hgt := M.evalTaskSteps_qTime_lt_final_of_ne_nil q st₀ (by simp : j :: rest ≠ [])
-      have hq0 : st₀.qTime = L.leaveTime := rfl
+      have hq0 : st₀.qTime = L.leaveTime := by
+        dsimp only [st₀]; rw [StochasticTravelModel.initTimingState_def]
       rw [hq0, StochasticTravelModel.evalTaskSteps_cons] at hgt; exact hgt.le
     have hsplit := labelWorkforcePenalty_split P dual s h1 (c := L.returnTime)
       (by rw [hret_eq]; exact Nat.le_add_right _ _)

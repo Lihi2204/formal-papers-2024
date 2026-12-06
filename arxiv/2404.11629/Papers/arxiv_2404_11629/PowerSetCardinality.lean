@@ -47,15 +47,15 @@ Construction of Fuzzy Sets* by Lei Zhou), verified under standard Lean axioms (`
 
 ## Source correspondence
 
-- Section 2 (`arXiv:2404.11629v1`, Theorem 1, eq. (10)): `sum_powerSetFuzzySet_powerset`,
+- Section 2 (`arXiv:2404.11629v1`, Theorem 1, eq. (12)): `sum_powerSetFuzzySet_powerset`,
   `scalarCard_powerSetFuzzySet`, `scalarCardLFuzzy_powerSetFuzzySet`.
-- Section 3 (`arXiv:2404.11629v1`, Theorem 2, eqs. (16)–(17)): `nestedBraceMem_succ_of_nonneg`,
-  `nestedBraceMem_sub_one_of_le_zero`, `nestedBraceMem_succ`, `nestedBraceMem_sub_one`,
-  `nestedBraceMem_mem_unitInterval`, `nestedBraceMemI`, `nestedBraceMem_add`,
-  `nestedBraceMem_comm`, `nestedBraceMemI_add`, `nestedBraceMemI_comm`.
+- Section 3 (`arXiv:2404.11629v1`, Theorem 2, eq. (17), eqs. (20)–(21)):
+  `nestedBraceMem_succ_of_nonneg`, `nestedBraceMem_sub_one_of_le_zero`, `nestedBraceMem_succ`,
+  `nestedBraceMem_sub_one`, `nestedBraceMem_mem_unitInterval`, `nestedBraceMemI`,
+  `nestedBraceMem_add`, `nestedBraceMem_comm`, `nestedBraceMemI_add`, `nestedBraceMemI_comm`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_11629
 
@@ -269,7 +269,7 @@ theorem nestedBraceMem_mem_unitInterval (k : ℤ) {t : ℝ} (ht : t ∈ I) :
   | negSucc n => exact logTwoAddOne_iterate_mem_unitInterval (n + 1) ht
 
 /-- Integer-indexed nested-brace iteration $u_k : [0, 1] \to [0, 1]$ on `unitInterval`. -/
-noncomputable def nestedBraceMemI (k : ℤ) (t : I) : I :=
+@[expose] noncomputable def nestedBraceMemI (k : ℤ) (t : I) : I :=
   ⟨nestedBraceMem k (t : ℝ), nestedBraceMem_mem_unitInterval k t.2⟩
 
 /-- Real coercion of `nestedBraceMemI`. -/
@@ -368,14 +368,13 @@ theorem nestedBraceMem_add_eq_log_of_add_neg {m n : ℤ} (hmn : m + n < 0)
 Section 3): applying the singleton constructor $y \mapsto \{y\}$ $n$ times to an atom $x \in X$
 yields real membership degree $u_n(\mu_{\tilde{A}}(x))$. -/
 theorem coe_superstructureMem_singleton_iterate {X : Type*} (A : X → I) (x : X) (n : ℕ) :
-    (superstructureMem A ((fun y : Superstructure X ↦ Superstructure.set [y])^[n] (.atom x)) : ℝ) =
+    (superstructureMem A ((fun y : Superstructure X ↦ Superstructure.set {y})^[n] (.atom x)) : ℝ) =
       nestedBraceMem (n : ℤ) (A x : ℝ) := by
   induction n with
   | zero =>
-      rfl
+      simp
   | succ n ih =>
-      rw [Function.iterate_succ_apply', coe_superstructureMem_set]
-      simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
+      rw [Function.iterate_succ_apply', coe_superstructureMem_set, Finset.prod_singleton]
       rw [ih, ← expTwoSubOne_def, ← nestedBraceMem_succ_of_nonneg (n : ℤ) (Int.natCast_nonneg n)]
       have hcast : ((n : ℤ) + 1) = ((n + 1 : ℕ) : ℤ) := by omega
       rw [hcast]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Aritram Dhar, Avi Mukhopadhyay, and Rishabh Sarma, "On new minimal excludants of overpartitions
-related to some $q$-series of Ramanujan", arXiv:2409.06121, https://arxiv.org/abs/2409.06121.
+related to some $q$-series of Ramanujan", arXiv:2409.06121v2, https://arxiv.org/abs/2409.06121.
 Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -18,7 +18,7 @@ import Mathlib.RingTheory.PowerSeries.PiTopology
 
 Main generating function identities of Section 2 of Aritram Dhar, Avi Mukhopadhyay, and Rishabh
 Sarma (*"On new minimal excludants of overpartitions related to some $q$-series of Ramanujan"*,
-`arXiv:2409.06121`), together with formal witnesses for the two compiled source discrepancies
+`arXiv:2409.06121v2`), together with formal witnesses for the compiled source discrepancies
 documented in `README.md#formalization-notes`.
 
 ## Main declarations
@@ -30,38 +30,42 @@ documented in `README.md#formalization-notes`.
   `\widetilde{M}(q) = \overline{P}(q)(f_0(q) - 1)`.
 - `restrictedTildeOmoexSeries_eq`:
   `\widetilde{M}_o(q) = q \overline{P}_o(q) F_1(-q)`.
-- `sigmaRestrictedOmexSeries_eq`:
+- `sigmaRestrictedOmexSeries_eq` and `sigmaRestrictedOmexSeries_eq_split`:
   `\sigma\overline{M}(q) = \overline{P}(q)(R(q) - 2(q)_\infty \sum_{n=0}^{\infty}
-  \frac{q^n}{(q)_n(1+q^n)} G_n(q))`.
+  \frac{q^n}{(q)_n(1+q^n)} G_n(q))` (both verbatim under `[Invertible (2 : R)]` and
+  characteristic-free with `n = 0` separated).
 - `sigmaRestrictedHalfOmoexSeries_eq`:
   `\sigma\overline{M}_o(q) = \overline{P}_o(q)(1 + q \sum_{n=1}^{\infty} (-1)^n (q^2; q^2)_n q^n
   H_n(q^2))`.
-- `sigmaOmexSeries_ne_sigmaRestrictedOmexSeries` and
-  `sigmaOmoexSeries_ne_sigmaRestrictedHalfOmoexSeries`: counterexample witnesses at `n = 1`
-  (`4 ≠ 2` and `6 ≠ 2`) showing that `\label{thm:mexsum1}` and `\label{thm:mexsum2}` require the
-  no-early-overlined-part restriction (and half-shifted odd weight `(omoex(\pi) + 1)/2`) rather
-  than the unrestricted definitions of Section 1.2.
+- `sigmaOmexSeries_ne_sigmaRestrictedOmexSeries`, `sigmaOmexSeries_ne_thm2_5_rhs`,
+  `sigmaOmoexSeries_ne_sigmaRestrictedHalfOmoexSeries`, `sigmaOmoexSeries_ne_thm2_6_rhs`, and
+  `sigmaRestrictedOmoexSeries_ne_thm2_6_rhs`: counterexample witnesses at `n = 1` (`4 ≠ 2`,
+  `6 ≠ 2`, and `3 ≠ 2`) showing that Theorems 2.5 and 2.6 require the no-early-overlined-part
+  restriction (and half-shifted odd weight `(omoex(\pi) + 1)/2`) rather than the unrestricted
+  definitions of Section 1.2.
 
 ## Source correspondence
 
-- Section 2, Theorem 1: `restrictedOmexSeries_eq`,
+- Section 2, Theorem 2.1: `restrictedOmexSeries_eq`,
   `restrictedOmexSeries_eq_ramanujanR2`, `restrictedOmexSeries_eq_ramanujanR3`.
-- Section 2, Theorem 2: `restrictedOmoexSeries_eq`,
+- Section 2, Theorem 2.2: `restrictedOmoexSeries_eq`,
   `restrictedOmoexSeries_eq_rescale`.
-- Section 2, Theorem 3: `restrictedTildeOmexSeries_eq`.
-- Section 2, Theorem 4: `restrictedTildeOmoexSeries_eq`,
+- Section 2, Theorem 2.3: `restrictedTildeOmexSeries_eq`.
+- Section 2, Theorem 2.4: `restrictedTildeOmoexSeries_eq`,
   `restrictedTildeOmoexSeries_eq_rescale`.
-- Section 2, Theorem 5: `sigmaRestrictedOmexSeries_eq`.
-- Section 2, Theorem 6: `sigmaRestrictedHalfOmoexSeries_eq`.
+- Section 2, Theorem 2.5: `sigmaRestrictedOmexSeries_eq`,
+  `sigmaRestrictedOmexSeries_eq_split`.
+- Section 2, Theorem 2.6: `sigmaRestrictedHalfOmoexSeries_eq`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for details on the Section 1.1 Example `\pi_3` duplicate
-overline and the Section 1.2 vs. Sections 3.4--3.5 domain/weight definitions in
-`\label{thm:mexsum1}` and `\label{thm:mexsum2}`.
+See `README.md#formalization-notes` for details on the Section 1.1 Example 1.4 (`\pi_3`)
+duplicate overline, the Section 1.2 vs. Sections 3.4--3.5 domain/weight definitions in
+Theorems 2.5 and 2.6, and the formal power series setting (`[Invertible (2 : R)]` in
+Theorem 2.5).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_06121
 
@@ -449,13 +453,13 @@ theorem sum_nat_mul_qPochhammer_neg_mul_pow_tri_pred
 
 end AuxHelpers
 
-/-! ### Main Theorems of Section 2 (`arXiv:2409.06121`) -/
+/-! ### Main Theorems of Section 2 (`arXiv:2409.06121v2`) -/
 
 section MainTheorems
 
 variable (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R]
 
-/-- **Theorem 1**:
+/-- **Theorem 2.1**:
 `\overline{M}(q) = \overline{P}(q)(2 - R(q))`. -/
 theorem restrictedOmexSeries_eq :
     restrictedOmexSeries R = overpartitionSeries R * (2 - ramanujanR1 R) := by
@@ -501,34 +505,34 @@ theorem restrictedOmexSeries_eq :
   rw [hcongr, hsub.tsum_eq]
   ring
 
-/-- **Theorem 1** (`\label{thm:mex1}`, second form of `R(q)`):
+/-- **Theorem 2.1** (second form of `R(q)`):
 `\overline{M}(q) = \overline{P}(q)\left(2 -
 \left(1 + \sum_{n=1}^{\infty} (-1)^{n-1} q^n (q)_{n-1}\right)\right)`. -/
 theorem restrictedOmexSeries_eq_ramanujanR2 :
     restrictedOmexSeries R = overpartitionSeries R * (2 - ramanujanR2 R) := by
   rw [restrictedOmexSeries_eq, ramanujanR1_eq_ramanujanR2]
 
-/-- **Theorem 1** (`\label{thm:mex1}`, Gupta's third form of `R(q)`):
+/-- **Theorem 2.1** (Gupta's third form of `R(q)`):
 `\overline{M}(q) = \overline{P}(q)\left(2 - \left((q)_\infty +
 2(q)_\infty \sum_{n=1}^{\infty} \frac{q^n}{(q)_n(1+q^n)}\right)\right)`. -/
 theorem restrictedOmexSeries_eq_ramanujanR3 :
     restrictedOmexSeries R = overpartitionSeries R * (2 - ramanujanR3 R) := by
   rw [restrictedOmexSeries_eq, ramanujanR1_eq_ramanujanR3]
 
-/-- **Theorem 2**:
+/-- **Theorem 2.2**:
 `\overline{M}_o(q) = \overline{P}_o(q)(1 - F(-q))`. -/
 theorem restrictedOmoexSeries_eq :
     restrictedOmoexSeries R = oddOverpartitionSeries R * (1 - companionFNeg R) := by
   rw [restrictedOmoexSeries_eq_tsum, (hasSum_qPochhammer_neg_odd_sub_one_sub R).tsum_eq]
 
-/-- **Theorem 2** (`\label{thm:mex2}`, rescaled form `F(-q) = \mathrm{rescale}(-1)(F(q))`):
+/-- **Theorem 2.2** (rescaled form `F(-q) = \mathrm{rescale}(-1)(F(q))`):
 `\overline{M}_o(q) = \overline{P}_o(q)(1 - \mathrm{rescale}(-1)(F(q)))`. -/
 theorem restrictedOmoexSeries_eq_rescale :
     restrictedOmoexSeries R =
       oddOverpartitionSeries R * (1 - PowerSeries.rescale (-1 : R) (companionF R)) := by
   rw [restrictedOmoexSeries_eq, rescale_neg_one_companionF]
 
-/-- **Theorem 3**:
+/-- **Theorem 2.3**:
 `\widetilde{M}(q) = \overline{P}(q)(f_0(q) - 1)`. -/
 theorem restrictedTildeOmexSeries_eq :
     restrictedTildeOmexSeries R = overpartitionSeries R * (mockThetaF0 R - 1) := by
@@ -543,31 +547,32 @@ theorem restrictedTildeOmexSeries_eq :
     QAnalogue.qPochhammer_zero, invOfUnit_one_om, mul_one] at hg
   exact hg.tsum_eq
 
-/-- **Theorem 4**:
+/-- **Theorem 2.4**:
 `\widetilde{M}_o(q) = q \overline{P}_o(q) F_1(-q)`. -/
 theorem restrictedTildeOmoexSeries_eq :
     restrictedTildeOmoexSeries R = X * oddOverpartitionSeries R * mockThetaCapF1Neg R := by
   rw [restrictedTildeOmoexSeries_eq_tsum, mockThetaCapF1Neg_def]
 
-/-- **Theorem 4** (`\label{thm:mexord2}`, rescaled form `F_1(-q) = \mathrm{rescale}(-1)(F_1(q))`):
+/-- **Theorem 2.4** (rescaled form `F_1(-q) = \mathrm{rescale}(-1)(F_1(q))`):
 `\widetilde{M}_o(q) = q \overline{P}_o(q) \mathrm{rescale}(-1)(F_1(q))`. -/
 theorem restrictedTildeOmoexSeries_eq_rescale :
     restrictedTildeOmoexSeries R =
       X * oddOverpartitionSeries R * PowerSeries.rescale (-1 : R) (mockThetaCapF1 R) := by
   rw [restrictedTildeOmoexSeries_eq, rescale_neg_one_mockThetaCapF1]
 
-/-- **Theorem 5**:
-`\sigma\overline{M}(q) = \overline{P}(q)\left(R(q) - 2(q)_\infty \sum_{n=0}^{\infty}
-\frac{q^n}{(q)_n(1+q^n)} G_n(q)\right)`. -/
-theorem sigmaRestrictedOmexSeries_eq [Invertible (2 : R)] :
+/-- **Theorem 2.5** (characteristic-free form with `n = 0` separated):
+`\sigma\overline{M}(q) = \overline{P}(q)\left(R(q) - (q)_\infty \left(G_0(q) + 2 \sum_{n=1}^{\infty}
+\frac{q^n}{(q)_n(1+q^n)} G_n(q)\right)\right)`, valid over any commutative ring `R` without
+requiring `2` to be invertible. -/
+theorem sigmaRestrictedOmexSeries_eq_split :
     sigmaRestrictedOmexSeries R =
       overpartitionSeries R *
         (ramanujanR1 R -
-          2 * pentagonalSeries R *
-            ∑' n : ℕ, (X : R⟦X⟧) ^ n *
-              invOfUnit (QAnalogue.qPochhammer X X n * (1 + (X : R⟦X⟧) ^ n))
-                (if n = 0 then unitOfInvertible (2 : R) else 1) *
-              qSeriesTailG R n) := by
+          pentagonalSeries R *
+            (qSeriesTailG R 0 +
+              2 * ∑' n : ℕ, (X : R⟦X⟧) ^ (n + 1) *
+                invOfUnit (QAnalogue.qPochhammer X X (n + 1) * (1 + (X : R⟦X⟧) ^ (n + 1))) 1 *
+                qSeriesTailG R (n + 1))) := by
   rw [sigmaRestrictedOmexSeries_eq_tsum]
   congr 1
   have hs1 := (summable_of_X_pow_dvd_ds (f := fun m : ℕ ↦ ((m + 1 : ℕ) : R) •
@@ -599,6 +604,21 @@ theorem sigmaRestrictedOmexSeries_eq [Invertible (2 : R)] :
     congr 2; ring
   rw [hcongr, hsub.tsum_eq, sum_nat_mul_qPochhammer_neg_mul_pow_tri_pred,
     sum_nat_mul_qPochhammer_neg_mul_pow_tri R]
+
+/-- **Theorem 2.5**:
+`\sigma\overline{M}(q) = \overline{P}(q)\left(R(q) - 2(q)_\infty \sum_{n=0}^{\infty}
+\frac{q^n}{(q)_n(1+q^n)} G_n(q)\right)`. -/
+theorem sigmaRestrictedOmexSeries_eq [Invertible (2 : R)] :
+    sigmaRestrictedOmexSeries R =
+      overpartitionSeries R *
+        (ramanujanR1 R -
+          2 * pentagonalSeries R *
+            ∑' n : ℕ, (X : R⟦X⟧) ^ n *
+              invOfUnit (QAnalogue.qPochhammer X X n * (1 + (X : R⟦X⟧) ^ n))
+                (if n = 0 then unitOfInvertible (2 : R) else 1) *
+              qSeriesTailG R n) := by
+  rw [sigmaRestrictedOmexSeries_eq_split]
+  congr 1
   -- Recombine `n = 0` (`G_0(q)`) and `n + 1` (`2 \sum_{n=1}^{\infty} ...`) into
   -- `2 \sum_{n=0}^{\infty} ...`.
   let term : ℕ → R⟦X⟧ := fun n ↦
@@ -636,7 +656,7 @@ theorem sigmaRestrictedOmexSeries_eq [Invertible (2 : R)] :
           pentagonalSeries R * (qSeriesTailG R 0 - 2 * term 0 + 2 * ∑' n : ℕ, term n) := by ring
     _ = _ := by rw [h2_G0, sub_self, zero_add]; ring
 
-/-- **Theorem 6**:
+/-- **Theorem 2.6**:
 `\sigma\overline{M}_o(q) = \overline{P}_o(q)\left(1 + q \sum_{n=1}^{\infty} (-1)^n (q^2; q^2)_n q^n
 H_n(q^2)\right)`. -/
 theorem sigmaRestrictedHalfOmoexSeries_eq :
@@ -686,17 +706,17 @@ end MainTheorems
 
 section ErrataWitnesses
 
-/-- Counterexample witness at `n = 1` for Section 1.2 vs. `\label{thm:mexsum1}` (Section 3.4):
+/-- Counterexample witness at `n = 1` for Section 1.2 vs. Theorem 2.5 (Section 3.4):
 the unrestricted sum `\sigma\mathrm{omex}(1) = 4` differs from the restricted sum
 `\sum_{\pi \in \mathcal{A}(1)} \mathrm{omex}(\pi) = 2` appearing on the left-hand side of
-Theorem 5. -/
+Theorem 2.5. -/
 theorem sigmaOmex_one_ne_sigmaRestrictedOmex_one :
     sigmaOmex 1 ≠ sigmaRestrictedOmex 1 := by
   rw [sigmaOmex_one, sigmaRestrictedOmex_one]
   decide
 
 /-- Generating series separation at `[q^1]` between the unrestricted `\sigma\mathrm{omex}(n)` of
-Section 1.2 and the restricted `\sigma\overline{M}(q)` of `\label{thm:mexsum1}`. -/
+Section 1.2 and the restricted `\sigma\overline{M}(q)` of Theorem 2.5. -/
 theorem sigmaOmexSeries_ne_sigmaRestrictedOmexSeries :
     sigmaOmexSeries ℤ ≠ sigmaRestrictedOmexSeries ℤ := by
   intro h
@@ -705,17 +725,60 @@ theorem sigmaOmexSeries_ne_sigmaRestrictedOmexSeries :
     sigmaRestrictedOmex_one] at hc
   norm_num at hc
 
-/-- Counterexample witness at `n = 1` for Section 1.2 vs. `\label{thm:mexsum2}` (Section 3.5):
+/-- Direct refutation of the literal unrestricted Theorem 2.5 identity (comparing the Section 1.2
+unrestricted series `sigmaOmexSeries R` against the right-hand side of Theorem 2.5 at `[q^1]`,
+where `4 ≠ 2` whenever `(2 : R) ≠ 0`). -/
+theorem sigmaOmexSeries_ne_thm2_5_rhs (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R]
+    [Invertible (2 : R)] (h20 : (2 : R) ≠ 0) :
+    sigmaOmexSeries R ≠
+      overpartitionSeries R *
+        (ramanujanR1 R -
+          2 * pentagonalSeries R *
+            ∑' n : ℕ, (X : R⟦X⟧) ^ n *
+              invOfUnit (QAnalogue.qPochhammer X X n * (1 + (X : R⟦X⟧) ^ n))
+                (if n = 0 then unitOfInvertible (2 : R) else 1) *
+              qSeriesTailG R n) := by
+  intro h
+  rw [← sigmaRestrictedOmexSeries_eq R] at h
+  have hc := congrArg (PowerSeries.coeff 1) h
+  rw [coeff_sigmaOmexSeries, coeff_sigmaRestrictedOmexSeries, sigmaOmex_one,
+    sigmaRestrictedOmex_one] at hc
+  apply h20
+  calc (2 : R) = (4 : R) - 2 := by norm_num
+    _ = 0 := sub_eq_zero.mpr (by norm_num at hc ⊢; exact hc)
+
+/-- Direct refutation of the literal unrestricted Theorem 2.5 identity in its characteristic-free
+split form (valid in particular over `ℤ`, where `4 ≠ 2`). -/
+theorem sigmaOmexSeries_ne_thm2_5_split_rhs (R : Type*) [CommRing R] [TopologicalSpace R]
+    [T2Space R] (h20 : (2 : R) ≠ 0) :
+    sigmaOmexSeries R ≠
+      overpartitionSeries R *
+        (ramanujanR1 R -
+          pentagonalSeries R *
+            (qSeriesTailG R 0 +
+              2 * ∑' n : ℕ, (X : R⟦X⟧) ^ (n + 1) *
+                invOfUnit (QAnalogue.qPochhammer X X (n + 1) * (1 + (X : R⟦X⟧) ^ (n + 1))) 1 *
+                qSeriesTailG R (n + 1))) := by
+  intro h
+  rw [← sigmaRestrictedOmexSeries_eq_split R] at h
+  have hc := congrArg (PowerSeries.coeff 1) h
+  rw [coeff_sigmaOmexSeries, coeff_sigmaRestrictedOmexSeries, sigmaOmex_one,
+    sigmaRestrictedOmex_one] at hc
+  apply h20
+  calc (2 : R) = (4 : R) - 2 := by norm_num
+    _ = 0 := sub_eq_zero.mpr (by norm_num at hc ⊢; exact hc)
+
+/-- Counterexample witness at `n = 1` for Section 1.2 vs. Theorem 2.6 (Section 3.5):
 the unrestricted sum `\sigma\mathrm{omoex}(1) = 6` differs from the half-shifted restricted odd
 sum `\sum_{\pi \in \mathcal{A}_o(1)} \frac{\mathrm{omoex}(\pi) + 1}{2} = 2` appearing on the
-left-hand side of Theorem 6. -/
+left-hand side of Theorem 2.6. -/
 theorem sigmaOmoex_one_ne_sigmaRestrictedHalfOmoex_one :
     sigmaOmoex 1 ≠ sigmaRestrictedHalfOmoex 1 := by
   rw [sigmaOmoex_one, sigmaRestrictedHalfOmoex_one]
   decide
 
 /-- Generating series separation at `[q^1]` between the unrestricted `\sigma\mathrm{omoex}(n)` of
-Section 1.2 and the half-shifted restricted `\sigma\overline{M}_o(q)` of `\label{thm:mexsum2}`. -/
+Section 1.2 and the half-shifted restricted `\sigma\overline{M}_o(q)` of Theorem 2.6. -/
 theorem sigmaOmoexSeries_ne_sigmaRestrictedHalfOmoexSeries :
     sigmaOmoexSeries ℤ ≠ sigmaRestrictedHalfOmoexSeries ℤ := by
   intro h
@@ -724,7 +787,49 @@ theorem sigmaOmoexSeries_ne_sigmaRestrictedHalfOmoexSeries :
     sigmaRestrictedHalfOmoex_one] at hc
   norm_num at hc
 
-/-- Witness for Section 1.1 Example `\pi_3`: in an overpartition of `18` with parts
+/-- Direct refutation of the literal unrestricted Theorem 2.6 identity (comparing the Section 1.2
+unrestricted series `sigmaOmoexSeries R` against the right-hand side of Theorem 2.6 at `[q^1]`,
+where `6 ≠ 2` whenever `(4 : R) ≠ 0`). -/
+theorem sigmaOmoexSeries_ne_thm2_6_rhs (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R]
+    (h40 : (4 : R) ≠ 0) :
+    sigmaOmoexSeries R ≠
+      oddOverpartitionSeries R *
+        (1 + (X : R⟦X⟧) * ∑' n : ℕ, ((-1 : R) ^ (n + 1)) •
+          ((X : R⟦X⟧) ^ (n + 1) * QAnalogue.qPochhammer (X ^ 2) (X ^ 2) (n + 1) *
+            ∑ i ∈ Finset.range (n + 1),
+              (X : R⟦X⟧) ^ (2 * (i + 1)) * invOfUnit (1 - (X : R⟦X⟧) ^ (2 * (i + 1))) 1)) := by
+  intro h
+  rw [← sigmaRestrictedHalfOmoexSeries_eq R] at h
+  have hc := congrArg (PowerSeries.coeff 1) h
+  rw [coeff_sigmaOmoexSeries, coeff_sigmaRestrictedHalfOmoexSeries, sigmaOmoex_one,
+    sigmaRestrictedHalfOmoex_one] at hc
+  apply h40
+  calc (4 : R) = (6 : R) - 2 := by norm_num
+    _ = 0 := sub_eq_zero.mpr (by norm_num at hc ⊢; exact hc)
+
+/-- Direct witness showing that even with the `IsRestrictedOmoex` domain restriction, the
+unshifted odd mex sum `sigmaRestrictedOmoexSeries R` still differs from the right-hand side of
+Theorem 2.6 at `[q^1]` (`3 ≠ 2` whenever `Nontrivial R`), so the half-shift `(omoex(\pi)+1)/2`
+is genuinely required. -/
+theorem sigmaRestrictedOmoexSeries_ne_thm2_6_rhs (R : Type*) [CommRing R] [TopologicalSpace R]
+    [T2Space R] [Nontrivial R] :
+    sigmaRestrictedOmoexSeries R ≠
+      oddOverpartitionSeries R *
+        (1 + (X : R⟦X⟧) * ∑' n : ℕ, ((-1 : R) ^ (n + 1)) •
+          ((X : R⟦X⟧) ^ (n + 1) * QAnalogue.qPochhammer (X ^ 2) (X ^ 2) (n + 1) *
+            ∑ i ∈ Finset.range (n + 1),
+              (X : R⟦X⟧) ^ (2 * (i + 1)) * invOfUnit (1 - (X : R⟦X⟧) ^ (2 * (i + 1))) 1)) := by
+  intro h
+  rw [← sigmaRestrictedHalfOmoexSeries_eq R] at h
+  have hc := congrArg (PowerSeries.coeff 1) h
+  rw [coeff_sigmaRestrictedOmoexSeries, coeff_sigmaRestrictedHalfOmoexSeries,
+    sigmaRestrictedOmoex_one, sigmaRestrictedHalfOmoex_one] at hc
+  have h10 : (1 : R) = 0 := by
+    calc (1 : R) = (3 : R) - 2 := by norm_num
+      _ = 0 := sub_eq_zero.mpr (by norm_num at hc ⊢; exact hc)
+  exact one_ne_zero h10
+
+/-- Witness for Section 1.1 Example 1.4 (`\pi_3`): in an overpartition of `18` with parts
 `7 + 7 + 3 + 1`, the set of overlined part sizes `S ⊆ {7, 3, 1}` can overline at most one
 occurrence of `7`, and for `S = {7}` (`\overline{7} + 7 + 3 + 1`) we have `\mathrm{omoex} = 5`. -/
 theorem example_pi3_single_overline_seven :

@@ -1,0 +1,13 @@
+✖ [7850/7868] Building Papers.arxiv_2403_03784.Defs (4.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2403_03784/Defs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_03784/Defs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_03784/Defs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2403_03784/Defs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2403_03784/Defs.setup.json --json
+error: Papers/arxiv_2403_03784/Defs.lean:605:42: Invalid field `memLpLocOn`: The environment does not contain `WithTop.LT.memLpLocOn`, so it is not possible to project the field `memLpLocOn` from an expression
+  Lp.memLp (W1p.value (w_coord i))
+of type
+  WithTop.LT (eLpNorm (↑↑(W1p.value (w_coord i))) 2 (volume.restrict ↑{ carrier := U, is_open' := ⋯ })) ∞
+error: Papers/arxiv_2403_03784/Defs.lean:609:76: Invalid field `memLpLocOn`: The environment does not contain `WithTop.LT.memLpLocOn`, so it is not possible to project the field `memLpLocOn` from an expression
+  Lp.memLp (W1p.gradient (w_coord i))
+of type
+  WithTop.LT (eLpNorm (↑↑(W1p.gradient (w_coord i))) 2 (volume.restrict ↑{ carrier := U, is_open' := ⋯ })) ∞
+Some required targets logged failures:
+- Papers.arxiv_2403_03784.Defs
+error: build failed

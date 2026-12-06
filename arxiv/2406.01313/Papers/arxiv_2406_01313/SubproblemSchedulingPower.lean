@@ -43,7 +43,7 @@ of *3D Trajectory Design for Energy-constrained Aerial CRNs Under Probabilistic 
 
 ## Source correspondence
 
-- `arXiv:2406.01313v1`, `double.tex`: Subproblem 1 (`(11a)`–`(11c)`, `\label{p11b}`–`\label{p11c}`),
+- `arXiv:2406.01313v1`, `double.tex`: Subproblem 1 (`(11a)`–`(11c)`),
   Subproblem 2 (`(12a)`–`(12b)`), convergence inequalities `(27)`–`(28)`, and Table II.
 
 ## Formalization Notes
@@ -144,8 +144,7 @@ theorem IsFeasibleP11_def {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R
     IsFeasibleP11 sys s alpha eta ↔
       eta ≤ (∑ n : Fin sys.N, ∑ r : Fin R, alpha r n * slotRateLB sys s r n) / sys.N ∧
         (∀ r n, 0 ≤ alpha r n ∧ alpha r n ≤ 1) ∧
-        (∀ n, ∑ r : Fin R, alpha r n ≤ 1) := by
-  rfl
+        (∀ n, ∑ r : Fin R, alpha r n ≤ 1) := by rfl
 
 /-- Rate lower bound `η ≤ avgRateLB` extracted from `IsFeasibleP11`. -/
 theorem IsFeasibleP11.eta_le_avgRateLB {R : ℕ} {sys : SystemParams R} {s : CRNState sys.N R}
@@ -179,15 +178,13 @@ def feasibleSetP11 {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R) :
 
 /-- Definitional characterization of `feasibleSetP11`. -/
 theorem feasibleSetP11_def {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R) :
-    feasibleSetP11 sys s = {p | IsFeasibleP11 sys s p.1 p.2} := by
-  rfl
+    feasibleSetP11 sys s = {p | IsFeasibleP11 sys s p.1 p.2} := by rfl
 
 /-- Membership characterization for `feasibleSetP11`. -/
 @[simp]
 theorem mem_feasibleSetP11 {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R)
     (p : (Fin R → Fin sys.N → ℝ) × ℝ) :
-    p ∈ feasibleSetP11 sys s ↔ IsFeasibleP11 sys s p.1 p.2 := by
-  rfl
+    p ∈ feasibleSetP11 sys s ↔ IsFeasibleP11 sys s p.1 p.2 := by rfl
 
 /-- Convexity of the feasible region of the linear program `P_{1.1}` in `(α, η)`. -/
 theorem convex_feasibleSetP11 {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R) :
@@ -248,7 +245,13 @@ theorem bestBinarySchedule_binary {R : ℕ} (sys : SystemParams R) (s : CRNState
     (r : Fin R) (n : Fin sys.N) :
     bestBinarySchedule sys s r n = 0 ∨ bestBinarySchedule sys s r n = 1 := by
   dsimp [bestBinarySchedule]
-  split_ifs <;> simp
+  by_cases hR : 0 < R
+  · rw [dite_eq_left hR]
+    by_cases h :
+        0 ≤ slotRateLB sys s (bestUserInSlot sys s hR n) n ∧ r = bestUserInSlot sys s hR n
+    · exact Or.inr (ite_eq_left h)
+    · exact Or.inl (ite_eq_right h)
+  · exact Or.inl (dite_eq_right hR)
 
 /-- `bestBinarySchedule` is nonnegative. -/
 theorem bestBinarySchedule_nonneg {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R)
@@ -459,15 +462,13 @@ def feasibleSetP21 {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R) :
 
 /-- Definitional characterization of `feasibleSetP21`. -/
 theorem feasibleSetP21_def {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R) :
-    feasibleSetP21 sys s = {p | IsFeasibleP21 sys s p.1 p.2} := by
-  rfl
+    feasibleSetP21 sys s = {p | IsFeasibleP21 sys s p.1 p.2} := by rfl
 
 /-- Membership characterization for `feasibleSetP21`. -/
 @[simp]
 theorem mem_feasibleSetP21 {R : ℕ} (sys : SystemParams R) (s : CRNState sys.N R)
     (p : (Fin sys.N → ℝ) × ℝ) :
-    p ∈ feasibleSetP21 sys s ↔ IsFeasibleP21 sys s p.1 p.2 := by
-  rfl
+    p ∈ feasibleSetP21 sys s ↔ IsFeasibleP21 sys s p.1 p.2 := by rfl
 
 /-- Concavity of `p ↦ losRate sys p d` on `[0, ∞)` whenever `0 ≤ sys.gamma` and `0 ≤ d`. -/
 theorem concaveOn_losRate {R : ℕ} (sys : SystemParams R) (d : ℝ)
@@ -685,5 +686,8 @@ theorem table1_P21_witness :
     lt_of_lt_of_le (mul_pos (by norm_num) table1HoverState_avgRateLB_pos)
       h21_mid.rate_le_avgRateLB
   exact ⟨h21_orig, h21_zero, h21_mid, hp0_mid, htraj, hrate_pos⟩
+
+attribute [nolint defsWithUnderscore] IsFeasibleP11 feasibleSetP11 bestBinarySchedule IsFeasibleP21
+  feasibleSetP21
 
 end Papers.arxiv_2406_01313

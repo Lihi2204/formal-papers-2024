@@ -19,25 +19,25 @@ import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
-# Numerical Parameters, Explicit Steady States, and Errata Witnesses
+# Numerical Parameters, Explicit Steady States, and Counterexample Witnesses
 
 This file formalizes the mathematical constructions and benchmark parameters of Section 5
 (`preprint.tex`, `arXiv:2411.11550`), together with intended-domain
-non-vacuity witnesses and genuine steady-state counterexamples documenting the two errata in the
-proof of `Theorem \ref{th2}`:
+non-vacuity witnesses and genuine steady-state counterexamples documenting two discrepancies in the
+proof of `Theorem 4.2`:
 
 * `dftrPeclet`, `dftrPeclet_eq_values`, `dftrTheoreticalDecayRate_eq_values`,
   `dftrNumericalValues_wellPosed_and_stable`: Péclet number `Pe = v l / D_ax` and exact
-  instantiation of the simulation parameter set `\eqref{values}` (`Pe = 4`, `D_ax = 0.0025`,
+  instantiation of the simulation parameter set `Eq. (5.1)` (`Pe = 4`, `D_ax = 0.0025`,
   `λ_T = 0.0025`).
 * `dftrInitialProfile`, `exists_mem_dftrH2Submodule_initialProfile`: quadratic initial perturbation
-  profile `\eqref{initial}` satisfying the closed-loop Danckwerts boundary conditions and strictly
+  profile `Eq. (5.2)` satisfying the closed-loop Danckwerts boundary conditions and strictly
   positive on `[0, l]` (`α < 1`), lifting to `dftrH2Submodule` and `dftrDomain`.
 * `dftrSteadyStateLinear`, `dftrSteadyStateLinear_pos`, `dftrSteadyStateLinear_isSteadyState`:
   explicit `n = 1` steady-state solution `\overline{C}_A(x)` (`C_5`, `C_6`) satisfying
   `IsSteadyState` and strict positivity on `[0, l]`.
 * `exists_isSteadyState_half`: existence via Picard--Lindelöf of a positive `n = 1 / 2`
-  steady-state solution `\overline{C}_A` of `\eqref{dftr-ss}` on `[0, 1 / 4]` with
+  steady-state solution `\overline{C}_A` of `Eq. (3.2)` on `[0, 1 / 4]` with
   `5 / 2 ≤ \overline{C}_A(x) ≤ 6` and `3 / 2 ≤ \overline{u}`.
 * `dftrSteadyState_isOriginalDFTRSol_zero`, `exists_nonzero_dftrClassicalSol_energy_decay`,
   `exists_nonzero_dftrMildSol_values`: joint intended-domain non-vacuity checks instantiating
@@ -49,8 +49,8 @@ proof of `Theorem \ref{th2}`:
 
 ## Source correspondence
 
-* `preprint.tex` (`arXiv:2411.11550`, Section 5: `\eqref{values}`,
-  `Pe = v l / D_ax`, `\eqref{initial}`, linear `n = 1` steady state `C_5, C_6`, and `\lambda_T`).
+* `preprint.tex` (`arXiv:2411.11550`, Section 5: `Eq. (5.1)`,
+  `Pe = v l / D_ax`, `Eq. (5.2)`, linear `n = 1` steady state `C_5, C_6`, and `\lambda_T`).
 
 ## Formalization Notes
 
@@ -67,30 +67,31 @@ open scoped ENNReal NNReal Topology
 
 namespace Papers.arxiv_2411_11550
 
-/-! ### Simulation parameters `\eqref{values}` and Péclet number -/
+/-! ### Simulation parameters `Eq. (5.1)` and Péclet number -/
 
 /-- Dimensionless Péclet number `Pe = v l / D_ax` from Section 5 of `preprint.tex`. -/
+@[nolint defsWithUnderscore]
 def dftrPeclet (v l Dax : ℝ) : ℝ :=
   v * l / Dax
 
 /-- Definitional formula for `dftrPeclet`. -/
 theorem dftrPeclet_def (v l Dax : ℝ) : dftrPeclet v l Dax = v * l / Dax := (rfl)
 
-/-- For the Section 5 parameter set `\eqref{values}` (`v = 0.01`, `l = 1`, `D_ax = 0.0025`),
+/-- For the Section 5 parameter set `Eq. (5.1)` (`v = 0.01`, `l = 1`, `D_ax = 0.0025`),
 the Péclet number equals `4`. -/
 theorem dftrPeclet_eq_values : dftrPeclet 0.01 1 0.0025 = 4 := by
   rw [dftrPeclet_def]
   norm_num
 
-/-- For the Section 5 parameter set `\eqref{values}` (`v = 0.01`, `D_ax = 0.0025`), the
-theoretical decay-rate lower bound `\eqref{decay-rate_lambda}` equals `λ_T = 0.0025`. -/
+/-- For the Section 5 parameter set `Eq. (5.1)` (`v = 0.01`, `D_ax = 0.0025`), the
+theoretical decay-rate lower bound `Eq. (4.8)` equals `λ_T = 0.0025`. -/
 theorem dftrTheoreticalDecayRate_eq_values :
     dftrTheoreticalDecayRate 0.01 0.0025 = 0.0025 := by
   rw [dftrTheoreticalDecayRate_def]
   norm_num
 
-/-- Well-posedness and exponential stability (`Theorem \ref{th2}`, `Theorem \ref{th3}`,
-`\eqref{decay-rate_lambda}`) specialized to the simulation parameters `\eqref{values}`
+/-- Well-posedness and exponential stability (`Theorem 4.2`, `Theorem 4.3`,
+`Eq. (4.8)`) specialized to the simulation parameters `Eq. (5.1)`
 (`k = 0.001`, `v = 0.01`, `T = 400`, `l = 1`, `D_ax = 0.0025`, `Pe = 4`, `λ_T = 0.0025`). -/
 theorem dftrNumericalValues_wellPosed_and_stable {α n M ρ₀ : ℝ} (hα : α ≤ 1 / 2) (hn : 0 ≤ n)
     (hM : 0 ≤ M) (hρ₀ : 0 < ρ₀) {Cbar : ℝ → ℝ} (hC : ContinuousOn Cbar (Set.Icc 0 1))
@@ -114,11 +115,12 @@ theorem dftrNumericalValues_wellPosed_and_stable {α n M ρ₀ : ℝ} (hα : α 
     (by norm_num) hn hM (by norm_num) hξ t ht).2
   rwa [dftrTheoreticalDecayRate_eq_values] at hdec
 
-/-! ### Closed-loop initial profile `\eqref{initial}` -/
+/-! ### Closed-loop initial profile `Eq. (5.2)` -/
 
 /-- Explicit quadratic initial condition
 `w₀(x) = -(x - l)^2 / 2 + l * (l * v * (1 - α) + 2 * D_ax) / (2 * v * (1 - α))`
-from `\eqref{initial}` (`preprint.tex`, Section 5). -/
+from `Eq. (5.2)` (`preprint.tex`, Section 5). -/
+@[nolint defsWithUnderscore]
 def dftrInitialProfile (l Dax v α x : ℝ) : ℝ :=
   -(x - l) ^ 2 / 2 + l * (l * v * (1 - α) + 2 * Dax) / (2 * v * (1 - α))
 
@@ -187,7 +189,7 @@ theorem dftrInitialProfile_pos {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax) 
     linarith
   exact lt_of_lt_of_le h0_pos h0_le
 
-/-- Lifting `\eqref{initial}` into `dftrH2Submodule hl Dax v α` and `dftrDomain hl Dax v α`,
+/-- Lifting `Eq. (5.2)` into `dftrH2Submodule hl Dax v α` and `dftrDomain hl Dax v α`,
 inhabiting the linear operator domain with a concrete non-zero smooth element. -/
 theorem exists_mem_dftrH2Submodule_initialProfile {l Dax v α : ℝ} (hl : 0 < l) (hDax : 0 < Dax)
     (hv : 0 < v) (hα : α < 1) :
@@ -209,6 +211,7 @@ theorem exists_mem_dftrH2Submodule_initialProfile {l Dax v α : ℝ} (hl : 0 < l
 /-- Explicit linear (`n = 1`) steady-state concentration profile
 `\overline{C}_A(x) = C_5 e^{(v + q)/(2 D_ax) x} + C_6 e^{(v - q)/(2 D_ax) x}`
 from Section 5 of `preprint.tex`, where `q = √(v² + 4 D_ax k)`. -/
+@[nolint defsWithUnderscore]
 def dftrSteadyStateLinear (l Dax v k ubar x : ℝ) : ℝ :=
   let q := Real.sqrt (v ^ 2 + 4 * Dax * k)
   let D₁ := (v + q) ^ 2 * Real.exp (q * l / Dax) - (v - q) ^ 2
@@ -286,7 +289,7 @@ theorem dftrSteadyStateLinear_pos {l Dax v k ubar : ℝ} (hl : 0 < l) (hDax : 0 
   linarith
 
 /-- The explicit function `dftrSteadyStateLinear l Dax v k ubar` solves the steady-state BVP
-`\eqref{dftr-ss}` (`IsSteadyState`) for `n = 1` whenever `l > 0`, `D_ax > 0`, `v > 0`, `k ≥ 0`,
+`Eq. (3.2)` (`IsSteadyState`) for `n = 1` whenever `l > 0`, `D_ax > 0`, `v > 0`, `k ≥ 0`,
 and `0 ≤ \overline{u}`. -/
 theorem dftrSteadyStateLinear_isSteadyState {l Dax v k ubar : ℝ} (hl : 0 < l) (hDax : 0 < Dax)
     (hv : 0 < v) (hk : 0 ≤ k) (hubar : 0 ≤ ubar) :
@@ -450,7 +453,7 @@ private lemma abs_sqrt_sub_le_of_one_le {a b : ℝ} (ha : 1 ≤ a) (hb : 1 ≤ b
   nlinarith [abs_nonneg (Real.sqrt a - Real.sqrt b)]
 
 /-- Existence of a genuine positive `n = 1 / 2` steady-state solution `\overline{C}_A` of
-`\eqref{dftr-ss}` on `[0, 1 / 4]` with `D_ax = v = k = 1`, `3 / 2 ≤ \overline{u}`, and
+`Eq. (3.2)` on `[0, 1 / 4]` with `D_ax = v = k = 1`, `3 / 2 ≤ \overline{u}`, and
 `5 / 2 ≤ \overline{C}_A(x) ≤ 6` for all `x ∈ [0, 1 / 4]`. -/
 theorem exists_isSteadyState_half :
     ∃ (ubar : ℝ) (Cbar : ℝ → ℝ),
@@ -606,14 +609,14 @@ theorem exists_isSteadyState_half :
     (isSteadyState_iff (1 / 4) 1 1 1 (1 / 2) ubar Cbar).mpr
       ⟨hCbar_cd2, fun x hx ↦ by linarith [(hbounds x hx).1], hode, hbc0, hbcl⟩⟩
 
-/-! ### Intended-domain joint non-vacuity and steady-state errata counterexamples -/
+/-! ### Intended-domain joint non-vacuity and steady-state counterexamples -/
 
 /-- **Joint intended-domain non-vacuity of the classical PDE and energy-decay framework**:
 for every admissible linear parameter tuple (`l > 0`, `D_ax > 0`, `v > 0`, `k ≥ 0`, `ubar > 0`,
 `T ≥ 0`, `α ≤ 1/2`, `ρ₀ > 0`), the explicit non-constant positive steady state
 `dftrSteadyStateLinear l Dax v k ubar` simultaneously inhabits `IsSteadyState`,
-`IsOriginalDFTRSol` (`\eqref{dftr}`), `IsDFTRClassicalSol` (`\eqref{dftr1}`), and all hypotheses
-of `dftrClassicalSol_energy_le` (`\eqref{exp_st}`). -/
+`IsOriginalDFTRSol` (`Eq. (3.1)`), `IsDFTRClassicalSol` (`Eq. (3.3)`), and all hypotheses
+of `dftrClassicalSol_energy_le` (`Eq. (4.6)`). -/
 theorem dftrSteadyState_isOriginalDFTRSol_zero {l Dax v k ubar T α ρ₀ : ℝ} (hl : 0 < l)
     (hDax : 0 < Dax) (hv : 0 < v) (hk : 0 ≤ k) (hubar : 0 < ubar) (hT : 0 ≤ T)
     (hα : α ≤ 1 / 2) (hρ₀ : 0 < ρ₀) :
@@ -678,7 +681,7 @@ theorem dftrSteadyState_isOriginalDFTRSol_zero {l Dax v k ubar T α ρ₀ : ℝ}
 `ubar = 1`, `ρ₀ = 1`, and `T = 1`, the explicit separated-variables classical solution
 `w(x, t) = exp(-3 t) * exp(x) * (cos x + sin x)` satisfies `IsOriginalDFTRSol`,
 `IsDFTRClassicalSol`, `0 < dftrEnergy (π / 2) 1 1 w 0`, and the exponential energy decay estimate
-`\eqref{exp_st}` on `[0, 1]`. -/
+`Eq. (4.6)` on `[0, 1]`. -/
 theorem exists_nonzero_dftrClassicalSol_energy_decay :
     let l : ℝ := Real.pi / 2
     let Cbar := dftrSteadyStateLinear l 1 2 1 1
@@ -823,9 +826,9 @@ theorem exists_nonzero_dftrClassicalSol_energy_decay :
   exact h1
 
 /-- **Joint intended-domain non-vacuity with nonzero initial perturbation**: for the exact Section 5
-simulation parameters `\eqref{values}` (`l = 1`, `D_ax = 0.0025`, `v = 0.01`, `k = 0.001`,
+simulation parameters `Eq. (5.1)` (`l = 1`, `D_ax = 0.0025`, `v = 0.01`, `k = 0.001`,
 `T = 400`, `Pe = 4`), linear steady state `dftrSteadyStateLinear`, and quadratic initial profile
-`\eqref{initial}`, there is a nonzero element `ξ₀ ∈ dftrDomain` with `0 < ‖e ξ₀‖` and a unique
+`Eq. (5.2)`, there is a nonzero element `ξ₀ ∈ dftrDomain` with `0 < ‖e ξ₀‖` and a unique
 mild solution `ξ` satisfying the exponential decay estimate with `λ_T = 0.0025`. -/
 theorem exists_nonzero_dftrMildSol_values {α M ρ₀ : ℝ} (hα : α ≤ 1 / 2) (hM : 0 ≤ M)
     (hρ₀ : 0 < ρ₀) :
@@ -867,7 +870,7 @@ theorem exists_nonzero_dftrMildSol_values {α M ρ₀ : ℝ} (hα : α ≤ 1 / 2
   have he_ne : e ξ₀ ≠ 0 := fun h ↦ hξ₀_ne (e.injective (by rwa [map_zero]))
   exact ⟨norm_pos_iff.mpr he_ne, hdec⟩
 
-/-- **Steady-state Erratum 1 (`μ_r` bound in proof of `Theorem \ref{th2}`)**: on the explicit
+/-- **Steady-state Counterexample 1 (`μ_r` bound in proof of `Theorem 4.2`)**: on the explicit
 positive `n = 1` steady state `Cbar := dftrSteadyStateLinear (1 / 4) 1 1 1 1` (`IsSteadyState`),
 the paper's bound `μ_r = k * 1 * √l * (M + B)^0 = 1 / 2` strictly underestimates the actual
 `L²`-Lipschitz ratio `1` of `dftrReaction`. -/
@@ -887,8 +890,8 @@ theorem dftrReaction_mu_r_counterexample_linear_steadyState :
   exact dftrReaction_mu_r_counterexample_of_nonneg (by norm_num) (by norm_num) zero_lt_one
     zero_lt_one hss.continuousOn hss.nonneg
 
-/-- **Steady-state Erratum 2 (failure of global Lipschitz continuity for `0 < n < 1`)**: there
-exists a genuine positive `n = 1 / 2` steady-state solution `Cbar` of `\eqref{dftr-ss}` on
+/-- **Steady-state Counterexample 2 (failure of global Lipschitz continuity for `0 < n < 1`)**:
+there exists a genuine positive `n = 1 / 2` steady-state solution `Cbar` of `Eq. (3.2)` on
 `[0, 1 / 4]` with `3 / 2 ≤ ubar` and `5 / 2 ≤ Cbar ≤ 6` for which the saturated reaction operator
 `r` with `M = 7 > 6 ≥ sup Cbar` fails to satisfy any global Lipschitz bound on `L²(0, 1 / 4)`. -/
 theorem dftrReaction_not_lipschitz_half_steadyState :

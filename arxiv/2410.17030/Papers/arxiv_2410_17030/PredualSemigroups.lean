@@ -628,6 +628,7 @@ section ComplexPredualMaps
 
 /-- Restrict a real-linear continuous operator on `Predual M` that preserves
 `M.selfAdjointPredualSubmodule` to a real continuous linear operator on `SelfAdjointPredual M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def restrictSelfAdjointRealCLM
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {M : VonNeumannAlgebra H}
@@ -665,6 +666,7 @@ theorem restrictSelfAdjointRealCLM_apply
 
 /-- Restrict a complex-linear continuous operator on `Predual M` that preserves
 `M.selfAdjointPredualSubmodule` to a real continuous linear operator on `SelfAdjointPredual M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def restrictSelfAdjointCLM
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {M : VonNeumannAlgebra H}
@@ -705,6 +707,7 @@ private noncomputable def extendComplexFromSelfAdjointLin
 /-- Extend a bounded real-linear operator `Q` on `SelfAdjointPredual M` to a bounded
 complex-linear operator on `Predual M` via the Cartesian decomposition
 `f ↦ Q (rePart f) + i • Q (imPart f)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def extendComplexFromSelfAdjoint
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {M : VonNeumannAlgebra H}
@@ -772,6 +775,7 @@ theorem extendComplexFromSelfAdjoint_restrictSelfAdjointCLM
 
 /-- Restrict a `C₀`-semigroup on `Predual M` preserving `M.selfAdjointPredualSubmodule` to a
 `C₀`-semigroup on `SelfAdjointPredual M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def restrictSelfAdjointSemigroup
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {M : VonNeumannAlgebra H}
@@ -810,6 +814,7 @@ theorem restrictSelfAdjointSemigroup_apply
 
 /-- Restrict a `C₀`-group on `Predual M` preserving `M.selfAdjointPredualSubmodule` to a
 `C₀`-group on `SelfAdjointPredual M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def restrictSelfAdjointGroup
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {M : VonNeumannAlgebra H}
@@ -1029,6 +1034,7 @@ private lemma selfAdjointPredual_toStrongDual_one_im_zero
 
 /-- Rank-one trace projection `f ↦ f(1) • τ₂` on the complex predual of
 `⊤ : VonNeumannAlgebra (EuclideanSpace ℂ (Fin 2))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trProjectionB2 :
     Predual (⊤ : VonNeumannAlgebra (EuclideanSpace ℂ (Fin 2))) →L[ℂ]
       Predual (⊤ : VonNeumannAlgebra (EuclideanSpace ℂ (Fin 2))) :=

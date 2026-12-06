@@ -30,6 +30,12 @@ carriers for Alexander Belavin and Sergej Parkhomenko,
 `Superconformal.N2MinimalModelLabel`, `LieSuperalgebra.N2Superconformal`, and
 `TauCeti.IntegralLattice` (`checkerboardLattice 2`, `checkerboardLattice 5`,
 `checkerboardPlusLattice 8`, `typeE₆GluedLattice`).
+
+In accordance with what `version_14.tex:122–124, 226–286, 506–535` calculates, the 2D CFT vertex
+operators, ghost/matter OPEs, oscillator polynomials, contour-integral BRST charges
+(`Q_{BRST}`, `\bar{Q}_{BRST}`), and modular-invariance framing are represented via their exact
+charge, conformal-weight, lattice, and monodromy-vector invariants (`LeftVec`, `RightVec`,
+`ghostPictureWeight`, `leftWeight`, `rightWeight`, `MutuallyLocalFull`).
 -/
 
 public section
@@ -309,7 +315,11 @@ end WeightsAndLattices
 
 section LeftVecSection
 
-/-- Left-moving vertex charge/weight label `μ_L = (q, vec(λ), vec(q_L), vec(s_L))`. -/
+/-- Left-moving vertex charge/weight label `μ_L = (q, vec(λ), vec(q_L), vec(s_L))` representing
+the 2D CFT vertex operator `V^{\vec{l}}_{\vec{\mu}_L}(z)` (`version_14.tex:257–274`) through the
+exact ghost-picture, `SO(1,3)`, and internal `N = 2` charge/sector invariants governing conformal
+weights, `N = 1` consistency, `LeftGSO`, and monodromy pairings (see `LeftVec.ofLabels` for full
+minimal-model `(l, q, s)` labels). -/
 @[ext]
 structure LeftVec where
   /-- Ghost picture charge `q`. -/
@@ -563,7 +573,11 @@ end LeftVecSection
 
 section RightVecSection
 
-/-- Right-moving vertex charge/weight label `μ_R = (vec(η), vec(Λ), vec(q_R), vec(s_R))`. -/
+/-- Right-moving vertex charge/weight label `μ_R = (vec(η), vec(Λ), vec(q_R), vec(s_R))`
+representing the 2D CFT vertex operator `\bar{V}^{\vec{l}}_{\vec{\mu}_R}(\bar{z})`
+(`version_14.tex:523–536`) through the exact `E_8`, `SO(10)`, and internal `N = 2` charge/sector
+invariants governing conformal weights, gauge consistency, `RightGSO`, and monodromy pairings (see
+`RightVec.ofLabels` for full minimal-model `(l, q, s)` labels). -/
 @[ext]
 structure RightVec where
   /-- `E_8` root lattice vector `vec(η)`. -/

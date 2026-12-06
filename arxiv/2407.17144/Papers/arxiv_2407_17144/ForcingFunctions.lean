@@ -308,6 +308,7 @@ private lemma hasMinimalPeriod_one_of_isolated_step {g : ℝ → ℝ} {a b val :
 
 /-- Unit-period symmetric triangle / sawtooth wave taking values in `[-1, 1]`, with zeros at
 integers and half-integers, peak `1` at `1 / 4`, and trough `-1` at `3 / 4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sawtoothUnit (u : ℝ) : ℝ := 1 - 4 * |u - 1 / 4 - (⌊u + 1 / 4⌋ : ℝ)|
 
 lemma sawtoothUnit_def (u : ℝ) :
@@ -424,6 +425,7 @@ theorem hasMinimalPeriod_sawtoothUnit : HasMinimalPeriod sawtoothUnit 1 := by
   linarith [(abs_lt.mpr ⟨by linarith, by linarith⟩ : |1 / 4 + S - 3 / 4| < 1 / 2)]
 
 /-- Scaled sawtooth / triangle-wave forcing of period `T₂`: `sawtoothUnit (t / T₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sawtoothForcing (T₂ t : ℝ) : ℝ := sawtoothUnit (t / T₂)
 lemma sawtoothForcing_def (T₂ t : ℝ) : sawtoothForcing T₂ t = sawtoothUnit (t / T₂) := by
   unfold sawtoothForcing; rfl
@@ -560,6 +562,7 @@ theorem integral_sawtoothForcing_two_pi_cos_half_pos :
 
 /-- Symmetric discontinuous step forcing of period `T₂`, equal to `1` on `[0, T₂ / 4)` and
 `[3 * T₂ / 4, T₂)` and `0` on `[T₂ / 4, 3 * T₂ / 4)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def symmetricStepForcing (T₂ t : ℝ) : ℝ :=
   let u := t - (⌊t / T₂⌋ : ℝ) * T₂
   if u < T₂ / 4 ∨ 3 * T₂ / 4 ≤ u then 1 else 0
@@ -754,6 +757,7 @@ theorem integral_symmetricStepForcing_two_sin :
 /-! ### Section 3: Half-wave rectified sine forcing $f_a$ -/
 
 /-- Half-wave rectified sine forcing `t ↦ max (sin (π / 2 * t)) 0` of minimal period `4`. -/
+@[nolint defsWithUnderscore]
 noncomputable def halfWaveSineForcing (t : ℝ) : ℝ := max (Real.sin (Real.pi / 2 * t)) 0
 lemma halfWaveSineForcing_def (t : ℝ) :
     halfWaveSineForcing t = max (Real.sin (Real.pi / 2 * t)) 0 := by unfold halfWaveSineForcing; rfl
@@ -852,6 +856,7 @@ theorem integral_halfWaveSineForcing_cos_ne_zero :
 
 /-- Upper step amplitude `B` of the unit-period mode-cancelling step forcing, calibrated against
 `A = 1 / 2` on `[3 / 8, 7 / 8)` so that the `cos (2π x)` mode cancels over `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def modeCancellingCoeffB : ℝ :=
   -(∫ x in (3 / 8 : ℝ)..(7 / 8 : ℝ), Real.cos (2 * Real.pi * x)) /
     (2 * ∫ x in (1 / 16 : ℝ)..(3 / 16 : ℝ), Real.cos (2 * Real.pi * x))
@@ -915,6 +920,7 @@ theorem modeCancellingCoeffB_pos : 0 < modeCancellingCoeffB :=
 
 /-- Unit-period mode-cancelling step forcing equal to `modeCancellingCoeffB` on `[1 / 16, 3 / 16)`,
 `1 / 2` on `[3 / 8, 7 / 8)`, and `0` elsewhere on `[0, 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def modeCancellingStepForcing (t : ℝ) : ℝ :=
   let u := t - (⌊t⌋ : ℝ)
   if 1 / 16 ≤ u ∧ u < 3 / 16 then modeCancellingCoeffB
@@ -1105,6 +1111,7 @@ theorem integral_modeCancellingStepForcing_sin :
 
 /-- Sinusoidal forcing `t ↦ sin (π * t)` of minimal period `2`, incommensurate with natural period
 `2π` when `ω₀ = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def irrationalSineForcing (t : ℝ) : ℝ := Real.sin (Real.pi * t)
 lemma irrationalSineForcing_def (t : ℝ) : irrationalSineForcing t = Real.sin (Real.pi * t) := by
   unfold irrationalSineForcing; rfl
@@ -1174,6 +1181,7 @@ theorem integral_irrationalSineForcing_cos_pos :
 
 /-- Full-wave rectified sine forcing `t ↦ |sin (2π * t)|` of minimal period `1 / 2`,
 incommensurate with natural period `2π` when `ω₀ = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def absSineForcing (t : ℝ) : ℝ := |Real.sin (2 * Real.pi * t)|
 lemma absSineForcing_def (t : ℝ) : absSineForcing t = |Real.sin (2 * Real.pi * t)| := by
   unfold absSineForcing; rfl

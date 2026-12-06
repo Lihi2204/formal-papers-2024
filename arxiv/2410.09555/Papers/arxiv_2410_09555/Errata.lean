@@ -11,19 +11,20 @@ module
 -/
 
 public import PaperLib.Probability.Queueing.MM1Sojourn
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Data.Fin.VecNotation
 public import Papers.arxiv_2410_09555.Model
+public import Papers.arxiv_2410_09555.OptimalPricing
 public import Papers.arxiv_2410_09555.RevenueMaximization
-public import Papers.arxiv_2410_09555.WelfareMaximization
+import Papers.arxiv_2410_09555.WelfareMaximization
 
 /-!
 # Source Discrepancy Counterexamples and Non-Vacuity Witnesses
 
 Compiling genuine-carrier counterexamples for the compiled discrepancies in Abdoulaye Ndiaye,
 *Parallel Execution Fee Mechanisms* (`arXiv:2410.09555v1`, `FCW_25.tex`), together with
-joint-satisfiability witnesses for the multi-queue market model under Proposition 1 and
-Proposition 2, under standard Lean axioms.
+joint-satisfiability witnesses for the multi-queue market model under Proposition 1,
+Proposition 2, and Proposition 3, under standard Lean axioms.
 -/
 
 public section
@@ -312,6 +313,11 @@ theorem proposition_one_nonvacuity_witness :
     let M := propOneWitnessMarket
     (∃ κ_bar > 0, ∀ κ ∈ Set.Ioc 0 κ_bar,
       let lam_star := singleQueueOneAlloc 2 κ
+      let p_rel : Fin 2 → ℝ :=
+        fun i ↦ if i = 0 then equilibriumPrice M 0 κ else equilibriumPrice M i 0
+      IsUniformPriceEqm M (equilibriumPrice M 0 κ) lam_star ∧
+      IsRelativePriceEqm M p_rel lam_star ∧
+      IsCapacityFeasible κ lam_star ∧
       servedQueues lam_star = {0} ∧
       (∀ (p : ℝ) (lam : Fin 2 → ℝ),
         IsUniformPriceEqm M p lam → IsCapacityFeasible κ lam →
@@ -324,6 +330,11 @@ theorem proposition_one_nonvacuity_witness :
           (totalRevenue M lam = totalRevenue M lam_star ↔ lam = lam_star))) ∧
     (∀ κ ∈ Set.Ioc (0 : ℝ) (1 / 4),
       let lam_star := singleQueueOneAlloc 2 κ
+      let p_rel : Fin 2 → ℝ :=
+        fun i ↦ if i = 0 then equilibriumPrice M 0 κ else equilibriumPrice M i 0
+      IsUniformPriceEqm M (equilibriumPrice M 0 κ) lam_star ∧
+      IsRelativePriceEqm M p_rel lam_star ∧
+      IsCapacityFeasible κ lam_star ∧
       servedQueues lam_star = {0} ∧
       (∀ (p : ℝ) (lam : Fin 2 → ℝ),
         IsUniformPriceEqm M p lam → IsCapacityFeasible κ lam →
@@ -356,29 +367,38 @@ theorem proposition_one_nonvacuity_witness :
         mul_pos (sub_pos.mpr hxy) (by linarith [show 0 ≤ x from hx, show 0 ≤ y from hy])
       linarith [show (3 - x - x ^ 2) - (3 - y - y ^ 2) = (y - x) * (1 + x + y) by ring]
   have hD : ∀ x ∈ Set.Ico (0 : ℝ) 1,
-      HasDerivAt (propOneWitnessMarket.delayDiscount 0) 0 x := by
+      HasDerivWithinAt (propOneWitnessMarket.delayDiscount 0) 0 (Set.Ico (0 : ℝ) 1) x := by
     intro x _
     have hfn : propOneWitnessMarket.delayDiscount 0 = fun _ : ℝ ↦ (1 : ℝ) := by
       ext y; simp [propOneWitnessMarket_def]
-    rw [hfn]; exact hasDerivAt_const x 1
+    rw [hfn]; exact (hasDerivAt_const x 1).hasDerivWithinAt
   have hC : ∀ x ∈ Set.Ico (0 : ℝ) 1,
-      HasDerivAt (propOneWitnessMarket.delayCost 0) 0 x := by
+      HasDerivWithinAt (propOneWitnessMarket.delayCost 0) 0 (Set.Ico (0 : ℝ) 1) x := by
     intro x _
     have hfn : propOneWitnessMarket.delayCost 0 = fun _ : ℝ ↦ (0 : ℝ) := by
       ext y; simp [propOneWitnessMarket_def]
-    rw [hfn]; exact hasDerivAt_const x 0
-  have hdV' : ContinuousAt (fun x : ℝ ↦ -2 - 2 * x) 0 :=
-    (continuous_const.sub (continuous_const.mul continuous_id)).continuousAt
+    rw [hfn]; exact (hasDerivAt_const x 0).hasDerivWithinAt
+  have hdV' : ContinuousWithinAt (fun x : ℝ ↦ -2 - 2 * x) (Set.Ico (0 : ℝ) 1) 0 :=
+    (continuous_const.sub (continuous_const.mul continuous_id)).continuousWithinAt
   refine ⟨exists_proposition_one_threshold_of_hasDerivAt propOneWitnessMarket
-    hpos hord hanti (δ₀ := 1) zero_lt_one (fun x _ ↦ hasDerivAt_propOneWitness_marginalValue_zero x)
-    hD hC hdV' continuousAt_const continuousAt_const, fun κ hκ ↦ ?_⟩
+    hpos hord (δ₀ := 1) zero_lt_one
+    (fun i ↦ (hanti i).mono fun _ hx ↦ hx.1)
+    (fun x _ ↦ (hasDerivAt_propOneWitness_marginalValue_zero x).hasDerivWithinAt)
+    hD hC hdV' continuousWithinAt_const continuousWithinAt_const, fun κ hκ ↦ ?_⟩
   let dr : ℝ → ℝ := fun x ↦ 5 - 4 * x - 3 * x ^ 2
   have hdr : ∀ x ∈ Set.Icc (0 : ℝ) (1 / 4),
       HasDerivAt (queueRevenue propOneWitnessMarket 0) (dr x) x := by
     intro x hx
     have h0 := hasDerivAt_queueRevenue propOneWitnessMarket 0
       (hasDerivAt_propOneWitness_marginalValue_zero x)
-      (hD x ⟨hx.1, by linarith [hx.2]⟩) (hC x ⟨hx.1, by linarith [hx.2]⟩)
+      (by
+        have hfn : propOneWitnessMarket.delayDiscount 0 = fun _ : ℝ ↦ (1 : ℝ) := by
+          ext y; simp [propOneWitnessMarket_def]
+        rw [hfn]; exact hasDerivAt_const x 1)
+      (by
+        have hfn : propOneWitnessMarket.delayCost 0 = fun _ : ℝ ↦ (0 : ℝ) := by
+          ext y; simp [propOneWitnessMarket_def]
+        rw [hfn]; exact hasDerivAt_const x 0)
     convert h0 using 1
     simp [dr, propOneWitnessMarket_def, equilibriumPrice_apply]; ring
   have hmono_bar : StrictMonoOn (queueRevenue propOneWitnessMarket 0) (Set.Icc 0 (1 / 4)) :=
@@ -386,14 +406,16 @@ theorem proposition_one_nonvacuity_witness :
       (fun x hx ↦ (hdr x hx).continuousAt.continuousWithinAt)
       (fun x hx ↦ (hdr x (interior_subset hx)).hasDerivWithinAt)
       (fun x hx ↦ by have hmem := interior_subset hx; dsimp [dr]; nlinarith [hmem.1, hmem.2])
-  have hmr := marginalRevenueDominance_of_hasDerivAt propOneWitnessMarket hanti
-    (fun x hx ↦ hdr x ⟨hx.1, le_trans hx.2 hκ.2⟩)
+  have hmr := marginalRevenueDominance_of_hasDerivAt propOneWitnessMarket
+    (fun i ↦ (hanti i).mono fun _ hx ↦ hx.1)
+    (fun x hx ↦ (hdr x ⟨hx.1, le_trans hx.2 hκ.2⟩).hasDerivWithinAt)
     (fun i hi x hx ↦ by
       fin_cases i
       · exact absurd rfl hi
       · dsimp; simp only [equilibriumPrice_propOneWitnessMarket_one]
         dsimp [dr]; have hx2 : x ≤ 1 / 4 := le_trans hx.2 hκ.2; nlinarith [hx.1, hx2])
-  exact proposition_one_revenue_max_exclusion propOneWitnessMarket hpos hanti
+  exact proposition_one_revenue_max_exclusion propOneWitnessMarket hpos
+    (fun i ↦ (hanti i).mono fun _ hx ↦ hx.1)
     (κ_bar := 1 / 4) (by simp only [equilibriumPrice_propOneWitnessMarket_zero]; norm_num)
     (fun i hi ↦ by
       fin_cases i
@@ -507,5 +529,93 @@ theorem proposition_two_nonvacuity_witness :
   simp only [totalWelfare_apply, Fin.sum_univ_two, queueWelfare_propTwoWitnessMarket_zero,
     queueWelfare_propTwoWitnessMarket_one, Matrix.cons_val_zero, Matrix.cons_val_one]
   nlinarith [sq_nonneg (lam 0 - 3 / 2), sq_nonneg (lam 1 - 1)]
+
+/-- Explicit 2-queue $M/M/1$ isoelastic market with $\Lambda = 1$, $\varepsilon = 2$,
+$c = 1 / 10$, $d = 1$, and consistent $V_i'(\lambda) = \frac{d}{d\lambda} V_i(\lambda)$
+serving as a joint-satisfiability witness for Proposition 3
+(`socially_optimal_price_mm1_isoelastic`). -/
+@[expose] def propThreeWitnessMarket : ParallelQueueMarket 2 where
+  marketSize := ![1, 1]
+  grossValue := fun _ lam ↦ isoelasticGrossValue 1 2 lam
+  marginalValue := fun _ lam ↦ (1 / 1 : ℝ) * (lam / 1) ^ (-1 / (2 : ℝ))
+  delayDiscount := fun _ lam ↦ (1 - lam) / (1 + 1 - lam)
+  delayCost := fun _ lam ↦ (1 / 10) / (1 - lam)
+
+theorem propThreeWitnessMarket_def :
+    propThreeWitnessMarket =
+      { marketSize := ![1, 1]
+        grossValue := fun _ lam ↦ isoelasticGrossValue 1 2 lam
+        marginalValue := fun _ lam ↦ (1 / 1 : ℝ) * (lam / 1) ^ (-1 / (2 : ℝ))
+        delayDiscount := fun _ lam ↦ (1 - lam) / (1 + 1 - lam)
+        delayCost := fun _ lam ↦ (1 / 10) / (1 - lam) } := rfl
+
+/-- Joint-satisfiability / non-vacuity witness for Proposition 3 in the $M/M/1$ isoelastic
+specialization (`socially_optimal_price_mm1_isoelastic`): on `propThreeWitnessMarket` at
+$\lambda = 1 / 4 \in (0, 1)$ and $\mu = 778 / 2205 > 0$, all hypotheses of
+`socially_optimal_price_mm1_isoelastic` hold simultaneously and the equilibrium price equals
+`mm1IsoelasticOptimalPrice 1 2 (1 / 10) 1 (778 / 2205) (1 / 4) = 76 / 105 > 0`. -/
+theorem proposition_three_mm1_isoelastic_nonvacuity_witness :
+    let M := propThreeWitnessMarket
+    let lam : ℝ := 1 / 4
+    let μ : ℝ := 778 / 2205
+    let V' : ℝ := (1 / 1 : ℝ) * (lam / 1) ^ (-1 / (2 : ℝ))
+    lam < 1 ∧ (0 : ℝ) < 1 ∧
+    M.grossValue 0 lam = isoelasticGrossValue 1 2 lam ∧
+    HasDerivAt (M.grossValue 0) V' lam ∧
+    M.marginalValue 0 lam = V' ∧
+    M.delayDiscount 0 = (fun x ↦ (1 - x) / (1 + 1 - x)) ∧
+    M.delayCost 0 = (fun x ↦ (1 / 10) / (1 - x)) ∧
+    HasDerivAt (queueWelfare M 0) μ lam ∧
+    equilibriumPrice M 0 lam = mm1IsoelasticOptimalPrice 1 2 (1 / 10) 1 μ lam ∧
+    equilibriumPrice M 0 lam = 76 / 105 := by
+  dsimp only
+  have hhalf : (1 / 4 : ℝ) ^ (1 - 1 / (2 : ℝ)) = 1 / 2 := by
+    rw [show (1 / 4 : ℝ) = (1 / 2) ^ (2 : ℕ) by norm_num, ← Real.rpow_natCast,
+      ← Real.rpow_mul (by norm_num)]
+    norm_num
+  have hneg : (1 / 4 : ℝ) ^ (-1 / (2 : ℝ)) = 2 := by
+    rw [show (1 / 4 : ℝ) = (1 / 2) ^ (2 : ℕ) by norm_num, ← Real.rpow_natCast,
+      ← Real.rpow_mul (by norm_num)]
+    norm_num
+  have hV_deriv :
+      HasDerivAt (propThreeWitnessMarket.grossValue 0)
+        ((1 / 1 : ℝ) * ((1 / 4 : ℝ) / 1) ^ (-1 / (2 : ℝ))) (1 / 4) := by
+    have hfn : propThreeWitnessMarket.grossValue 0 =
+        fun x : ℝ ↦ (x / 1) ^ (1 - 1 / (2 : ℝ)) / (1 - 1 / (2 : ℝ)) := by
+      ext x; simp [propThreeWitnessMarket_def, isoelasticGrossValue_apply]
+    rw [hfn]
+    exact hasDerivAt_isoelastic_primitive (Λ := 1) (ε := 2) (lam := 1 / 4)
+      one_pos (by norm_num) (by norm_num)
+  have hD_deriv :
+      HasDerivAt (propThreeWitnessMarket.delayDiscount 0)
+        (-(1 : ℝ) / (1 + 1 - 1 / 4) ^ 2) (1 / 4) := by
+    have hfn : propThreeWitnessMarket.delayDiscount 0 =
+        fun x : ℝ ↦ (1 - x) / (1 + 1 - x) := by
+      ext x; simp [propThreeWitnessMarket_def]
+    rw [hfn]
+    exact hasDerivAt_mm1ExpDelayDiscount (d := 1) (lam := 1 / 4) (by norm_num) one_pos
+  have hC_deriv :
+      HasDerivAt (propThreeWitnessMarket.delayCost 0)
+        ((1 / 10 : ℝ) / (1 - 1 / 4) ^ 2) (1 / 4) := by
+    have hfn : propThreeWitnessMarket.delayCost 0 = fun x : ℝ ↦ (1 / 10 : ℝ) / (1 - x) := by
+      ext x; simp [propThreeWitnessMarket_def]
+    rw [hfn]
+    exact hasDerivAt_mm1LinearDelayCost (c := 1 / 10) (lam := 1 / 4) (by norm_num)
+  have hW : HasDerivAt (queueWelfare propThreeWitnessMarket 0) (778 / 2205) (1 / 4) := by
+    have h1 := hV_deriv.mul hD_deriv
+    have h2 := (hasDerivAt_id (1 / 4 : ℝ)).mul hC_deriv
+    rw [one_mul] at h2
+    convert h1.sub h2 using 1
+    · ext x; exact queueWelfare_apply propThreeWitnessMarket 0 x
+    · simp only [propThreeWitnessMarket_def, isoelasticGrossValue_apply, div_one, id_eq]
+      rw [hhalf, hneg]
+      norm_num
+  have hp_eq := socially_optimal_price_mm1_isoelastic (M := propThreeWitnessMarket) (i := 0)
+    (Λ := 1) (ε := 2) (c := 1 / 10) (d := 1) (μ := 778 / 2205) (lam := 1 / 4)
+    (by norm_num) one_pos rfl hV_deriv rfl rfl rfl hW
+  refine ⟨by norm_num, one_pos, rfl, hV_deriv, rfl, rfl, rfl, hW, hp_eq, ?_⟩
+  simp only [propThreeWitnessMarket_def, equilibriumPrice_apply, div_one]
+  rw [hneg]
+  norm_num
 
 end Papers.arxiv_2410_09555

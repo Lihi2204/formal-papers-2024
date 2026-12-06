@@ -52,8 +52,7 @@ inequality, proved using standard Lean axioms.
 ## Source correspondence
 
 - `main.tex` (arXiv:2410.06908v1):
-  Section 4, proof of Lemma 4.2 (`\label{le:4.2}`, `\eqref{eq:4.3}`, `\eqref{eq:4.4}`,
-  `\eqref{eq:4.11}`).
+  Section 4, proof of Lemma 4.2 (Eqs. (4.3), (4.4), (4.11)).
 -/
 
 public section

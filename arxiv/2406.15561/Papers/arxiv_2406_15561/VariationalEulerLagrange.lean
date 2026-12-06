@@ -21,6 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -56,14 +57,14 @@ contracted Lagrangian, and the Riccati Euler–Lagrange equation.
 * `hasDerivAt_lagrangian25_k`, `erratum_lagrangian25_k_constraint`, `lagrangian25Repaired`,
   `lagrangian25Repaired_apply`, `lagrangian25Repaired_eq_add`,
   `hasDerivAt_lagrangian25Repaired_k`, `deriv_lagrangian25Repaired_k_eq_zero_iff`,
-  `hasDerivAt_lagrangian25Repaired`: Lagrange-multiplier derivative, Case-1 erratum disproof,
+  `hasDerivAt_lagrangian25Repaired`: Lagrange-multiplier derivative, erratum disproof,
   and normalized repaired Lagrangian.
 
 ## Source correspondence & errata
 
 * `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`):
-  §3.2.2–§3.2.3 Eqs. (32)–(38) (`:542–593`) and §4.2 (`:816–828`).
-* Source discrepancies: In Eq. `eq:LagrLDCurr` (`:574–576`), placing `k (ρ(θ) - 1)` inside
+  §3.2.2–§3.2.3 Eqs. (54)–(59) (`:542–593`) and §4.2 (`:816–828`).
+* Source discrepancies: In Eq. (57) (`:574–576`), placing `k (ρ(θ) - 1)` inside
   `∫_0^{2π} ... dθ` gives `∂ℒ/∂k = (D/2)(∫_0^{2π} ρ - 2π)` rather than `∫_0^{2π} ρ - 1`
   (`erratum_lagrangian25_k_constraint`); repairing the integrand to `k (ρ(θ) - (2π)⁻¹)`
   (`lagrangian25Repaired`) restores the unit-mass constraint without changing the `ρ`-variation.
@@ -154,26 +155,31 @@ private lemma level25RateRingFinal_eq_add (c D φ ω : ℝ) {ρ : ℝ → ℝ}
   simp only [← actionResidual_apply]
 
 /-- Extended ring level-2.5 large deviation rate functional `I_{2.5}^{(SID)}[ρ, j]`
-(Eq. (32), `:547`): equals `ENNReal.ofReal (level25RateRing c D φ ρ (j 0))` when `j` is
-differentiable with zero derivative everywhere, and `⊤` otherwise. -/
+(Eq. (54), `:547`): equals `ENNReal.ofReal (level25RateRing c D φ ρ (j 0))` when `0 < D`,
+`ρ` is a `C¹` normalized ring density, and `j` is differentiable with zero derivative
+everywhere, and `⊤` otherwise. -/
+@[nolint defsWithUnderscore]
 def level25RateRingExtended (c D φ : ℝ) (ρ j : ℝ → ℝ) : ENNReal :=
-  @ite ENNReal (Differentiable ℝ j ∧ ∀ θ : ℝ, deriv j θ = 0)
+  @ite ENNReal
+    (0 < D ∧ IsRingDensity ρ ∧ ContDiff ℝ 1 ρ ∧ Differentiable ℝ j ∧ ∀ θ : ℝ, deriv j θ = 0)
     (Classical.propDecidable _) (ENNReal.ofReal (level25RateRing c D φ ρ (j 0))) ⊤
 
 /-- Unfolding of `level25RateRingExtended`. -/
 theorem level25RateRingExtended_def (c D φ : ℝ) (ρ j : ℝ → ℝ) :
     level25RateRingExtended c D φ ρ j =
-      @ite ENNReal (Differentiable ℝ j ∧ ∀ θ : ℝ, deriv j θ = 0)
+      @ite ENNReal
+        (0 < D ∧ IsRingDensity ρ ∧ ContDiff ℝ 1 ρ ∧ Differentiable ℝ j ∧ ∀ θ : ℝ, deriv j θ = 0)
         (Classical.propDecidable _) (ENNReal.ofReal (level25RateRing c D φ ρ (j 0))) ⊤ := by rfl
 
-/-- On a constant current `fun _ ↦ j₀`, `level25RateRingExtended` reduces to
-`ENNReal.ofReal (level25RateRing c D φ ρ j₀)`. -/
-@[simp] theorem level25RateRingExtended_const (c D φ : ℝ) (ρ : ℝ → ℝ) (j₀ : ℝ) :
+/-- On a constant current `fun _ ↦ j₀` with `0 < D` and `C¹` `IsRingDensity` `ρ`,
+`level25RateRingExtended` reduces to `ENNReal.ofReal (level25RateRing c D φ ρ j₀)`. -/
+theorem level25RateRingExtended_const (c D φ : ℝ) (hD : 0 < D) {ρ : ℝ → ℝ}
+    (hρ_dens : IsRingDensity ρ) (hρ_cd : ContDiff ℝ 1 ρ) (j₀ : ℝ) :
     level25RateRingExtended c D φ ρ (fun _ ↦ j₀) =
       ENNReal.ofReal (level25RateRing c D φ ρ j₀) := by
   rw [level25RateRingExtended_def]
   exact (@ite_eq_left_iff _ _ (Classical.propDecidable _) _ _).mpr
-    fun h ↦ absurd ⟨differentiable_const j₀, fun θ ↦ deriv_const θ j₀⟩ h
+    fun h ↦ absurd ⟨hD, hρ_dens, hρ_cd, differentiable_const j₀, fun θ ↦ deriv_const θ j₀⟩ h
 
 /-- When `j` does not satisfy `Differentiable ℝ j ∧ ∀ θ, deriv j θ = 0`,
 `level25RateRingExtended` takes the value `⊤`. -/
@@ -181,9 +187,10 @@ theorem level25RateRingExtended_def (c D φ : ℝ) (ρ j : ℝ → ℝ) :
     (hj : ¬ (Differentiable ℝ j ∧ ∀ θ : ℝ, deriv j θ = 0)) :
     level25RateRingExtended c D φ ρ j = ⊤ := by
   rw [level25RateRingExtended_def]
-  exact (@ite_eq_right_iff _ _ (Classical.propDecidable _) _ _).mpr fun h ↦ absurd h hj
+  exact (@ite_eq_right_iff _ _ (Classical.propDecidable _) _ _).mpr
+    fun h ↦ absurd ⟨h.2.2.2.1, h.2.2.2.2⟩ hj
 
-/-- Ring reduction (Eqs. (32)–(33), `:547 = :556`): for any `0 < D`, `C¹` `IsRingDensity` `ρ`,
+/-- Ring reduction (Eqs. (54)–(55), `:547 = :556`): for any `0 < D`, `C¹` `IsRingDensity` `ρ`,
 and `ω = 2π j`, `level25RateRing c D φ ρ j = level25RateRingFinal c D φ ρ ω`. -/
 theorem level25RateRing_eq_final (c D φ : ℝ) (hD : 0 < D) {ρ : ℝ → ℝ}
     (hρ_dens : IsRingDensity ρ) (hρ_cd : ContDiff ℝ 1 ρ) {j ω : ℝ}
@@ -224,13 +231,14 @@ theorem level25RateRing_eq_final (c D φ : ℝ) (hD : 0 < D) {ρ : ℝ → ℝ}
 
 /-- Reduction of `level25RateRingExtended` on a constant current `fun _ ↦ j₀` to the
 simplified angular-current rate `ENNReal.ofReal (level25RateRingFinal c D φ ρ ω)` with
-`ω = 2 * π * j₀` (Eqs. (32)–(33), `:547 = :556`). -/
+`ω = 2 * π * j₀` (Eqs. (54)–(55), `:547 = :556`). -/
 theorem level25RateRingExtended_eq_final_of_const (c D φ : ℝ) (hD : 0 < D) {ρ : ℝ → ℝ}
     (hρ_dens : IsRingDensity ρ) (hρ_cd : ContDiff ℝ 1 ρ) {j₀ ω : ℝ}
     (hω : ω = 2 * π * j₀) :
     level25RateRingExtended c D φ ρ (fun _ ↦ j₀) =
       ENNReal.ofReal (level25RateRingFinal c D φ ρ ω) := by
-  rw [level25RateRingExtended_const, level25RateRing_eq_final c D φ hD hρ_dens hρ_cd hω]
+  rw [level25RateRingExtended_const c D φ hD hρ_dens hρ_cd,
+    level25RateRing_eq_final c D φ hD hρ_dens hρ_cd hω]
 
 /-- Nonnegativity of `level25RateRingFinal` for `0 < D` and strictly positive `ρ`. -/
 theorem level25RateRingFinal_nonneg (c D φ : ℝ) (hD : 0 < D) {ρ : ℝ → ℝ}
@@ -421,7 +429,7 @@ theorem brownian_rate_lt_level25RateRingFinal_of_not_ae_const (c D φ : ℝ) (hD
   exact hnot_ae (ae_of_all _ fun θ ↦ (hconst θ 0).trans hval)
 
 /-- Global contraction infimum of `level25RateRingFinal` over all `C¹` normalized ring
-densities (Eq. (35), `:567`): for any `0 < D`, the infimum equals the pure Brownian rate
+densities (Eq. (56), `:567`): for any `0 < D`, the infimum equals the pure Brownian rate
 `ω ^ 2 / (2 * D)`, attained at the uniform density `(2π)⁻¹`. Note that §3.2.3–§3.2.4 studies
 the local perturbative branch around the localized stationary density `ρ_inv` for `c / D > 1 / 2`,
 whereas the global infimum over all `C¹` ring densities equals the Brownian rate attained at
@@ -441,8 +449,9 @@ theorem sInf_level25RateRingFinal_eq_brownian (c D φ ω : ℝ) (hD : 0 < D) :
 
 /-! ### Section 3.2.3: Current Contraction & Euler–Lagrange Equation -/
 
-/-- First-variation integrand `(d/dε)|_{ε=0}` of the contraction Lagrangian integrand (Eq. (37),
+/-- First-variation integrand `(d/dε)|_{ε=0}` of the contraction Lagrangian integrand (Eq. (58),
 `:580`). -/
+@[nolint defsWithUnderscore]
 def firstVarIntegrand (c D ω k : ℝ) (ρ η : ℝ → ℝ) (θ : ℝ) : ℝ :=
   η θ * ((actionResidual c D π ρ θ) ^ 2 + k -
       (ρ θ) ^ (-2 : ℤ) * (ω ^ 2 / (4 * π ^ 2 * D ^ 2))) +
@@ -934,8 +943,8 @@ theorem hasDerivAt_lagrangian25_k (c D φ ω k : ℝ) {ρ : ℝ → ℝ}
         ((D / 2) * (∫ θ in (0 : ℝ)..(2 * π), base θ)))
   exact hd.congr_of_eventuallyEq (Filter.Eventually.of_forall heq)
 
-/-- Case-1 source erratum: differentiating the literal Lagrangian `lagrangian25` with respect to
-the multiplier `k` does not vanish on normalized ring densities, since
+/-- Source erratum (Eq. (57), `:574–576`): differentiating the literal Lagrangian `lagrangian25`
+with respect to the multiplier `k` does not vanish on normalized ring densities, since
 `∂ℒ/∂k = (D / 2) * (1 - 2π) ≠ 0` whenever `D > 0`. -/
 theorem erratum_lagrangian25_k_constraint :
     ¬ (∀ (c D φ ω k : ℝ) (ρ : ℝ → ℝ), 0 < c → 0 < D → IsRingDensity ρ → ContDiff ℝ ⊤ ρ →
@@ -953,6 +962,7 @@ theorem erratum_lagrangian25_k_constraint :
 
 /-- Repaired contraction Lagrangian with normalized Lagrange-multiplier integrand
 `k * (ρ θ - (2π)⁻¹)`, whose `k`-derivative enforces `∫_0^{2π} ρ = 1`. -/
+@[nolint defsWithUnderscore]
 def lagrangian25Repaired (c D φ ω k : ℝ) (ρ : ℝ → ℝ) : ℝ :=
   (D / 2) * ∫ θ in (0 : ℝ)..(2 * π),
     ρ θ * (deriv ρ θ / (2 * ρ θ) - effectiveDrift c φ ρ θ / D) ^ 2 +

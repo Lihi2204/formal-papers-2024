@@ -12,7 +12,7 @@ module
 -/
 
 public import PaperLib.Geometry.DifferentialGeometry.FrenetSerret
-public import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Data.Set.Card
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -487,6 +487,9 @@ of `H_{int} = 4 ℰ₀ I₁[j]` satisfies `SolvesCHSC (4 / t₀) j`. -/
 theorem lieHamiltonianFlow_solvesCHSC {m₀ ϱ₀ v₀ : ℝ}
     (hm : 0 < m₀) (hϱ : 0 < ϱ₀) (hv : 0 < v₀)
     {j : ℝ → ℝ → EuclideanSpace ℝ (Fin 3)}
+    (hjτ : ∀ τ ξ : ℝ, DifferentiableAt ℝ (fun τ' ↦ j τ' ξ) τ)
+    (hjξ₁ : ∀ τ ξ : ℝ, DifferentiableAt ℝ (fun ξ' ↦ j τ ξ') ξ)
+    (hjξ₂ : ∀ τ ξ : ℝ, DifferentiableAt ℝ (deriv (fun ξ' ↦ j τ ξ')) ξ)
     (hflow : ∀ τ ξ : ℝ,
       deriv (fun τ' ↦ j τ' ξ) τ =
         liePoissonVectorField (scaleRadius m₀ ϱ₀) m₀ v₀ (j τ)
@@ -494,6 +497,7 @@ theorem lieHamiltonianFlow_solvesCHSC {m₀ ϱ₀ v₀ : ℝ}
     SolvesCHSC (4 / scaleTime m₀ ϱ₀ v₀) j := by
   rw [solvesCHSC_def]
   intro τ ξ
+  refine ⟨hjτ τ ξ, hjξ₁ τ ξ, hjξ₂ τ ξ, ?_⟩
   rw [hflow τ ξ, lieHamiltonianFlow_eq_chsc hm hϱ hv]
 
 /-- Poisson bracket `{H_{int}, r(ξ)} = R ∫₀^{2π} [ξ - η] {H_{int}, j(η)} dη` governing the

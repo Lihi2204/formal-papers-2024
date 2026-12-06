@@ -11,7 +11,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.Convex.TangentMinorant
 public import Papers.arxiv_2406_01313.LogRateConvexity
 public import Papers.arxiv_2406_01313.SCAInequalities
 public import Papers.arxiv_2406_01313.SystemModel
@@ -21,6 +20,7 @@ import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import PaperLib.Optimization.Convex.TangentMinorant
 
 /-!
 # Trajectory Subproblems `P_{3.2}` and `P_{4.2}`
@@ -44,8 +44,8 @@ CRNs Under Probabilistic LoS Channel* (`arXiv:2406.01313v1`) under standard Lean
 
 ## Source correspondence
 
-- `arXiv:2406.01313v1`, `double.tex`: Sections IV-C and IV-D (`(14a)`–`(26b)`,
-  `\label{shuipingslack}`–`\label{F7}`) and steps `(a)`–`(c)` of `(29)`–`(30)`.
+- `arXiv:2406.01313v1`, `double.tex`: Sections IV-C and IV-D (`(14a)`–`(26b)`)
+  and steps `(a)`–`(c)` of `(29)`–`(30)`.
 
 ## Formalization Notes
 
@@ -71,15 +71,15 @@ noncomputable def canonicalXRL {R : ℕ} (sys : SystemParams R) (s0 : CRNState s
 theorem canonicalXRL_def {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (r : Fin R) (n : Fin sys.N) :
     canonicalXRL sys s0 r n =
-      1 + sys.a * Real.exp (sys.a * sys.b) * Real.exp (-sys.b * s0.thetaBU r n) := by
-  rfl
+      1 + sys.a * Real.exp (sys.a * sys.b) * Real.exp (-sys.b * s0.thetaBU r n) := by rfl
 
 /-- Strict positivity of `canonicalXRL` for `0 ≤ sys.a`. -/
 theorem canonicalXRL_pos {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (ha : 0 ≤ sys.a) (r : Fin R) (n : Fin sys.N) :
     0 < canonicalXRL sys s0 r n := by
   rw [canonicalXRL_def]
-  positivity
+  exact add_pos_of_pos_of_nonneg zero_lt_one
+    (mul_nonneg (mul_nonneg ha (Real.exp_pos _).le) (Real.exp_pos (-sys.b * s0.thetaBU r n)).le)
 
 /-- Canonical distance-power slack `t_{r,L}^{(κ)}[n] = d_{BU_r}[n]^{α_L}`. -/
 noncomputable def canonicalTRL {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
@@ -89,15 +89,14 @@ noncomputable def canonicalTRL {R : ℕ} (sys : SystemParams R) (s0 : CRNState s
 /-- Definitional unfolding of `canonicalTRL`. -/
 theorem canonicalTRL_def {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (r : Fin R) (n : Fin sys.N) :
-    canonicalTRL sys s0 r n = dist3D (s0.zB n) (s0.qB n) (sys.wU r) ^ sys.alphaL := by
-  rfl
+    canonicalTRL sys s0 r n = dist3D (s0.zB n) (s0.qB n) (sys.wU r) ^ sys.alphaL := by rfl
 
 /-- Strict positivity of `canonicalTRL` when `0 < s0.zB n`. -/
 theorem canonicalTRL_pos {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (r : Fin R) (n : Fin sys.N) (hz : 0 < s0.zB n) :
     0 < canonicalTRL sys s0 r n := by
   rw [canonicalTRL_def]
-  exact Real.rpow_pos_of_pos (dist3D_pos_of_z_pos hz _ _) _
+  exact Real.rpow_pos_of_pos (dist3D_pos_of_z_pos hz (s0.qB n) (sys.wU r)) _
 
 /-- Canonical primary-user LoS distance-power slack `t_{D,L}^{(κ)}[n]`. -/
 noncomputable def canonicalTDL {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
@@ -107,15 +106,14 @@ noncomputable def canonicalTDL {R : ℕ} (sys : SystemParams R) (s0 : CRNState s
 /-- Definitional unfolding of `canonicalTDL`. -/
 theorem canonicalTDL_def {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (n : Fin sys.N) :
-    canonicalTDL sys s0 n = dist3D (s0.zB n) (s0.qB n) sys.wD ^ sys.alphaL := by
-  rfl
+    canonicalTDL sys s0 n = dist3D (s0.zB n) (s0.qB n) sys.wD ^ sys.alphaL := by rfl
 
 /-- Strict positivity of `canonicalTDL` when `0 < s0.zB n`. -/
 theorem canonicalTDL_pos {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (n : Fin sys.N) (hz : 0 < s0.zB n) :
     0 < canonicalTDL sys s0 n := by
   rw [canonicalTDL_def]
-  exact Real.rpow_pos_of_pos (dist3D_pos_of_z_pos hz _ _) _
+  exact Real.rpow_pos_of_pos (dist3D_pos_of_z_pos hz (s0.qB n) sys.wD) _
 
 /-- Canonical primary-user NLoS distance-power slack `t_{D,N}^{(κ)}[n]`. -/
 noncomputable def canonicalTDN {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
@@ -125,15 +123,14 @@ noncomputable def canonicalTDN {R : ℕ} (sys : SystemParams R) (s0 : CRNState s
 /-- Definitional unfolding of `canonicalTDN`. -/
 theorem canonicalTDN_def {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (n : Fin sys.N) :
-    canonicalTDN sys s0 n = dist3D (s0.zB n) (s0.qB n) sys.wD ^ sys.alphaN := by
-  rfl
+    canonicalTDN sys s0 n = dist3D (s0.zB n) (s0.qB n) sys.wD ^ sys.alphaN := by rfl
 
 /-- Strict positivity of `canonicalTDN` when `0 < s0.zB n`. -/
 theorem canonicalTDN_pos {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (n : Fin sys.N) (hz : 0 < s0.zB n) :
     0 < canonicalTDN sys s0 n := by
   rw [canonicalTDN_def]
-  exact Real.rpow_pos_of_pos (dist3D_pos_of_z_pos hz _ _) _
+  exact Real.rpow_pos_of_pos (dist3D_pos_of_z_pos hz (s0.qB n) sys.wD) _
 
 /-- Canonical primary-user inverse LoS probability slack `p_L^{(κ)}[n]`. -/
 noncomputable def canonicalPL {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
@@ -143,22 +140,21 @@ noncomputable def canonicalPL {R : ℕ} (sys : SystemParams R) (s0 : CRNState sy
 /-- Definitional unfolding of `canonicalPL`. -/
 theorem canonicalPL_def {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (n : Fin sys.N) :
-    canonicalPL sys s0 n = (losProb sys.a sys.b (s0.thetaBD n))⁻¹ := by
-  rfl
+    canonicalPL sys s0 n = (losProb sys.a sys.b (s0.thetaBD n))⁻¹ := by rfl
 
 /-- Strict positivity of `canonicalPL` for `0 ≤ sys.a`. -/
 theorem canonicalPL_pos {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (ha : 0 ≤ sys.a) (n : Fin sys.N) :
     0 < canonicalPL sys s0 n := by
   rw [canonicalPL_def]
-  exact inv_pos.mpr (losProb_pos ha)
+  exact inv_pos.mpr (@losProb_pos sys.a sys.b (s0.thetaBD n) ha)
 
 /-- Exponential representation of `canonicalPL`. -/
 theorem canonicalPL_eq {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (n : Fin sys.N) :
     canonicalPL sys s0 n =
       1 + sys.a * Real.exp (sys.a * sys.b) * Real.exp (-sys.b * s0.thetaBD n) := by
-  rw [canonicalPL_def, losProb_eq_inv, inv_inv]
+  rw [canonicalPL_def, losProb_eq_inv sys.a sys.b (s0.thetaBD n), inv_inv]
 
 /-- Canonical primary-user inverse NLoS probability slack `p_N^{(κ)}[n]`. -/
 noncomputable def canonicalPN {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
@@ -168,22 +164,21 @@ noncomputable def canonicalPN {R : ℕ} (sys : SystemParams R) (s0 : CRNState sy
 /-- Definitional unfolding of `canonicalPN`. -/
 theorem canonicalPN_def {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (n : Fin sys.N) :
-    canonicalPN sys s0 n = (nlosProb sys.a sys.b (s0.thetaBD n))⁻¹ := by
-  rfl
+    canonicalPN sys s0 n = (nlosProb sys.a sys.b (s0.thetaBD n))⁻¹ := by rfl
 
 /-- Strict positivity of `canonicalPN` for `0 < sys.a`. -/
 theorem canonicalPN_pos {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (ha : 0 < sys.a) (n : Fin sys.N) :
     0 < canonicalPN sys s0 n := by
   rw [canonicalPN_def]
-  exact inv_pos.mpr (nlosProb_pos ha)
+  exact inv_pos.mpr (@nlosProb_pos sys.a sys.b (s0.thetaBD n) ha)
 
 /-- Exponential representation of `canonicalPN` for `0 < sys.a`. -/
 theorem canonicalPN_eq {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (ha : 0 < sys.a) (n : Fin sys.N) :
     canonicalPN sys s0 n =
       1 + sys.a⁻¹ * Real.exp (-sys.a * sys.b) * Real.exp (sys.b * s0.thetaBD n) := by
-  rw [canonicalPN_def, nlosProb_eq_inv ha, inv_inv]
+  rw [canonicalPN_def, @nlosProb_eq_inv sys.a sys.b (s0.thetaBD n) ha, inv_inv]
 
 /-- First-order Taylor surrogate objective `\bar{\Phi}_2` from `(22b)` with repaired user-indexed
 slacks `x_{r,L}[n]` and `t_{r,L}[n]`. -/
@@ -201,8 +196,7 @@ theorem p32ObjLB_def {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
       (∑ n : Fin sys.N, ∑ r : Fin R,
         s0.alpha r n *
           rateSlackTaylor (s0.pB n * sys.gamma) (xL0 r n) (tRL0 r n) (xL r n) (tRL r n)) /
-        sys.N := by
-  rfl
+        sys.N := by rfl
 
 /-- At the canonical expansion slacks of `s0`, `p32ObjLB` recovers `avgRateLB sys s0`
 (step `(a)` of `(29)` and `(30)`). -/
@@ -215,8 +209,8 @@ theorem p32ObjLB_canonical_self {R : ℕ} (sys : SystemParams R) (s0 : CRNState 
   refine Finset.sum_congr rfl fun n _ ↦ ?_
   rw [sumSlotRateLB_def]
   refine Finset.sum_congr rfl fun r _ ↦ ?_
-  rw [rateSlackTaylor_self, slotRateLB_def, losProb_eq_inv, losRate_def, logRateKernel_def,
-    one_div, canonicalXRL_def, canonicalTRL_def]
+  rw [rateSlackTaylor_self (s0.pB n * sys.gamma), slotRateLB_def, losProb_eq_inv, losRate_def,
+    logRateKernel_def, one_div, canonicalXRL_def, canonicalTRL_def]
 
 private lemma p32ObjLB_affine {R : ℕ} (sys : SystemParams R) (s0 : CRNState sys.N R)
     (xL0 tRL0 xL₁ tRL₁ xL₂ tRL₂ : Fin R → Fin sys.N → ℝ) {a b : ℝ} (hab : a + b = 1) :
@@ -1399,5 +1393,8 @@ theorem subproblemTrajectory_witness :
       (canonicalTDN table1Params table1HoverState) :=
   ⟨table1HoverState_feasible.to_P32Convex table1Params_physical table1HoverState_avoids_users,
     table1HoverState_feasible.to_P42 table1Params_physical⟩
+
+attribute [nolint defsWithUnderscore] canonicalXRL canonicalTRL canonicalTDL canonicalTDN
+  canonicalPL canonicalPN p32ObjLB
 
 end Papers.arxiv_2406_01313

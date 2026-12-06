@@ -87,7 +87,7 @@ Formalizes Section 4 (lines 599–640) of `main2.4.tex`
   is implied by `(coordLocalizingMatrix M (ballPolySingle cᵢ rᵢ) ⟨0, hn⟩).PosSemidef`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -101,13 +101,14 @@ variable {m n : ℕ}
 /-- Lifted polynomial basis `(X 0, …, X (n - 1), ∑ k, X k ^ 2, 1)` of length `n + 2` indexing
 Burer's pseudomoment matrix, sending `Fin.castAdd 2 k ↦ X k`,
 `Fin.natAdd n 0 ↦ ∑ k : Fin n, X k ^ 2`, and `Fin.natAdd n 1 ↦ 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def burerBasisPoly (n : ℕ) : Fin (n + 2) → MvPolynomial (Fin n) ℝ :=
   Fin.addCases (fun k ↦ MvPolynomial.X k)
     (fun b ↦ if b = 0 then ∑ k : Fin n, MvPolynomial.X k ^ 2 else 1)
 
 lemma burerBasisPoly_def (n : ℕ) :
     burerBasisPoly n = Fin.addCases (fun k ↦ MvPolynomial.X k)
-      (fun b ↦ if b = 0 then ∑ k : Fin n, MvPolynomial.X k ^ 2 else 1) := rfl
+      (fun b ↦ if b = 0 then ∑ k : Fin n, MvPolynomial.X k ^ 2 else 1) := by rfl
 
 @[simp, grind =] lemma burerBasisPoly_castAdd (n : ℕ) (k : Fin n) :
     burerBasisPoly n (Fin.castAdd 2 k) = MvPolynomial.X k :=
@@ -167,21 +168,24 @@ private lemma sum_sq_eq_norm_sq (x : EuclideanSpace ℝ (Fin n)) :
 
 /-- Single-ball constraint polynomial $g(x) = r^2 - \sum_{k=1}^n (x_k - c_k)^2$ in
 `MvPolynomial (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ballPolySingle (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     MvPolynomial (Fin n) ℝ :=
   MvPolynomial.C (r ^ 2) - ∑ k : Fin n, (MvPolynomial.X k - MvPolynomial.C (c k)) ^ 2
 
 lemma ballPolySingle_def (c : EuclideanSpace ℝ (Fin n)) (r : ℝ) :
     ballPolySingle c r =
-      MvPolynomial.C (r ^ 2) - ∑ k : Fin n, (MvPolynomial.X k - MvPolynomial.C (c k)) ^ 2 := rfl
+      MvPolynomial.C (r ^ 2) - ∑ k : Fin n, (MvPolynomial.X k - MvPolynomial.C (c k)) ^ 2 := by
+  rfl
 
 /-- Indexed `i`-th ball constraint polynomial $g_i(x) = r_i^2 - \sum_{k=1}^n (x_k - c_{i,k})^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ballPoly (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) (i : Fin m) :
     MvPolynomial (Fin n) ℝ :=
   ballPolySingle (c i) (r i)
 
 lemma ballPoly_def (c : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) (i : Fin m) :
-    ballPoly c r i = ballPolySingle (c i) (r i) := rfl
+    ballPoly c r i = ballPolySingle (c i) (r i) := by rfl
 
 /-- Evaluating `ballPolySingle c r` at `x` yields `r ^ 2 - ‖x - c‖ ^ 2`. -/
 @[simp, grind =] theorem aeval_ballPolySingle (c : EuclideanSpace ℝ (Fin n)) (r : ℝ)
@@ -263,7 +267,7 @@ theorem aeval_ballPoly_nonneg_iff_mem_ballConstraintSet_of_nonempty
 /-- Burer's `(n + 2) × (n + 2)` symmetric pseudomoment matrix `Z(M)` associated to a linear
 functional `M : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ`, with `(a, b)`-entry
 `M (burerBasisPoly n a * burerBasisPoly n b)`. -/
-noncomputable def burerPseudoMomentMatrix :
+@[expose, nolint defsWithUnderscore] noncomputable def burerPseudoMomentMatrix :
     (MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ) →ₗ[ℝ] Matrix.SymmFrobenius (Fin (n + 2)) where
   toFun M := Matrix.SymmFrobenius.ofIsSymm
     (Matrix.of fun a b ↦ M (burerBasisPoly n a * burerBasisPoly n b))
@@ -273,11 +277,12 @@ noncomputable def burerPseudoMomentMatrix :
 
 lemma burerPseudoMomentMatrix_def (M : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ) :
     (burerPseudoMomentMatrix M).toMatrix =
-      Matrix.of fun a b ↦ M (burerBasisPoly n a * burerBasisPoly n b) := rfl
+      Matrix.of fun a b ↦ M (burerBasisPoly n a * burerBasisPoly n b) := by rfl
 
 @[simp, grind =] lemma toMatrix_burerPseudoMomentMatrix_apply
     (M : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ) (a b : Fin (n + 2)) :
-    (burerPseudoMomentMatrix M).toMatrix a b = M (burerBasisPoly n a * burerBasisPoly n b) := rfl
+    (burerPseudoMomentMatrix M).toMatrix a b =
+      M (burerBasisPoly n a * burerBasisPoly n b) := by rfl
 
 /-- The `(n + 2, n + 2)` homogenizing entry of `burerPseudoMomentMatrix M` equals `M 1`. -/
 theorem toMatrix_burerPseudoMomentMatrix_natAdd_one_one (M : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ) :
@@ -392,6 +397,7 @@ theorem burerBallVec_quad_burerPseudoMomentMatrix_nonneg_iff (M : MvPolynomial (
 $\begin{bmatrix} \mathcal{M}(x_j^2 g) & \mathcal{M}(x_j g) \\ \mathcal{M}(x_j g) & \mathcal{M}(g)
 \end{bmatrix}$ associated to `M : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ`, `g : MvPolynomial (Fin n) ℝ`,
 and coordinate `j : Fin n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coordLocalizingMatrix (M : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ)
     (g : MvPolynomial (Fin n) ℝ) (j : Fin n) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun p q ↦
@@ -402,23 +408,23 @@ lemma coordLocalizingMatrix_def (M : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ)
     (g : MvPolynomial (Fin n) ℝ) (j : Fin n) :
     coordLocalizingMatrix M g j = Matrix.of fun p q ↦
       if p = 0 then (if q = 0 then M (MvPolynomial.X j ^ 2 * g) else M (MvPolynomial.X j * g))
-      else (if q = 0 then M (MvPolynomial.X j * g) else M g) := rfl
+      else (if q = 0 then M (MvPolynomial.X j * g) else M g) := by rfl
 
 @[simp, grind =] lemma coordLocalizingMatrix_zero_zero (M : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ)
     (g : MvPolynomial (Fin n) ℝ) (j : Fin n) :
-    coordLocalizingMatrix M g j 0 0 = M (MvPolynomial.X j ^ 2 * g) := rfl
+    coordLocalizingMatrix M g j 0 0 = M (MvPolynomial.X j ^ 2 * g) := by rfl
 
 @[simp, grind =] lemma coordLocalizingMatrix_zero_one (M : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ)
     (g : MvPolynomial (Fin n) ℝ) (j : Fin n) :
-    coordLocalizingMatrix M g j 0 1 = M (MvPolynomial.X j * g) := rfl
+    coordLocalizingMatrix M g j 0 1 = M (MvPolynomial.X j * g) := by rfl
 
 @[simp, grind =] lemma coordLocalizingMatrix_one_zero (M : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ)
     (g : MvPolynomial (Fin n) ℝ) (j : Fin n) :
-    coordLocalizingMatrix M g j 1 0 = M (MvPolynomial.X j * g) := rfl
+    coordLocalizingMatrix M g j 1 0 = M (MvPolynomial.X j * g) := by rfl
 
 @[simp, grind =] lemma coordLocalizingMatrix_one_one (M : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ)
     (g : MvPolynomial (Fin n) ℝ) (j : Fin n) :
-    coordLocalizingMatrix M g j 1 1 = M g := rfl
+    coordLocalizingMatrix M g j 1 1 = M g := by rfl
 
 /-- `coordLocalizingMatrix M g j` is symmetric. -/
 theorem isSymm_coordLocalizingMatrix (M : MvPolynomial (Fin n) ℝ →ₗ[ℝ] ℝ)

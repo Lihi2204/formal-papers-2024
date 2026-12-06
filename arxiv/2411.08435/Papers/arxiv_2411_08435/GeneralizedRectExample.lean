@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Grand-Clément, Nian Si, Shengbo
    Wang, "Dynamic Programming-Compatible Uncertainty Sets in Robust Markov Decision Processes",
-   arXiv:2411.08435v1, https://arxiv.org/abs/2411.08435v1, DOI:
+   arXiv:2411.08435, https://arxiv.org/abs/2411.08435, DOI:
    https://doi.org/10.1287/moor.2024.0760. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,15 +16,15 @@ public import PaperLib.Probability.Decision.RobustMDP.Duality
 /-!
 # Example 3: Generalized Rectangular Model Not `(s + r)`-Rectangular
 
-Formalization of Section 4.1.2 Example 3 (`\label{ex:part 2 generalization 2}`) and Figure 3
-(`\label{fig:mixing r-rec s-rec part 2}`) of Julien Grand-Clément, Nian Si, and Shengbo Wang,
+Formalization of Section 4.1.2 Example 3 (`ex:part 2 generalization 2`) and Figure 3
+(`fig:mixing r-rec s-rec part 2`) of Julien Grand-Clément, Nian Si, and Shengbo Wang,
 *Dynamic Programming–Compatible Uncertainty Sets in Robust Markov Decision Processes*
-(`arXiv:2411.08435v1`, `moor_arxiv.tex`), proved under standard Lean
+(`arXiv:2411.08435`, `moor_arxiv.tex`), proved under standard Lean
 axioms over `PaperLib.Probability.Decision.RobustMDP.{Basic,Bellman,Compatibility,Duality}`.
 
 ## Main declarations
 
-- Example 3 (`\label{ex:part 2 generalization 2}`):
+- Example 3 (`ex:part 2 generalization 2`):
   `Papers.arxiv_2411_08435.exGenRectKernel`, `Papers.arxiv_2411_08435.exGenRectReward`,
   `Papers.arxiv_2411_08435.exGenRectSet`,
   `Papers.arxiv_2411_08435.isGeneralizedRectangular_exGenRectSet`,
@@ -44,7 +44,7 @@ axioms over `PaperLib.Probability.Decision.RobustMDP.{Basic,Bellman,Compatibilit
 ## Source correspondence
 
 Corresponds to `moor_arxiv.tex` Section 4.1.2 Example 3
-(`\label{ex:part 2 generalization 2}`, `moor_arxiv.tex` lines 832–862).
+(`ex:part 2 generalization 2`, `moor_arxiv.tex` lines 832–862).
 -/
 
 public section
@@ -97,7 +97,7 @@ end PrivateHelpers
 
 section ExampleThree
 
-/-- Transition kernel for Example 3 (`\label{ex:part 2 generalization 2}`): 4 states (`0=a`,
+/-- Transition kernel for Example 3 (`ex:part 2 generalization 2`): 4 states (`0=a`,
 `1=b`, `2=c`, `3=d`) and 3 actions (`0=a₁`, `1=a₂`, `2=a₃`), parametrized by `ξ, p ∈ [0, 1]`. -/
 def exGenRectKernel (ξ p : ℝ) (s : Fin 4) (a : Fin 3) (s' : Fin 4) : ℝ :=
   if s = 0 then

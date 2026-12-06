@@ -16,12 +16,12 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 import TauCeti.Analysis.Matrix.PosSemidef.Basic
 
 /-!
-# Concrete Quantum Non-Vacuity Witnesses & Errata Counterexamples
+# Concrete Quantum Non-Vacuity Witnesses & Discrepancy Counterexamples
 
 Joint non-vacuity witness on a single qubit (`Fin 2`) with an infinite non-commuting measurement
 class having two extreme points under the 24-element Clifford unitary 3-design, together with four
-genuine-carrier single-qubit counterexamples documenting the mathematical errata in
-`arXiv:2408.12683v1` under standard Lean axioms.
+genuine-carrier single-qubit counterexamples documenting mathematical discrepancies in
+`arXiv:2408.12683v1` under standard Lean axioms (see `Corollary1Counterexample.lean` for Note 5).
 
 ## Source correspondence
 
@@ -29,22 +29,22 @@ genuine-carrier single-qubit counterexamples documenting the mathematical errata
   (`qubitZObservable`, `qubitXObservable`, `qubitZ_qubitX_noncommuting`, `qubitSegmentClass`,
   `qubitSegmentClass_infinite`, `extremeConceptClass_qubitSegmentClass`,
   `qubitSegmentClass_joint_witness`).
-- Erratum 1 (`main.tex:290`): `counterexample_shadowChannel_not_injective`.
-- Erratum 2 (Definition 2, `main.tex:345–352`): `literalDef2ShadowNormSq`,
+- Note 1 (`main.tex:290`): `counterexample_shadowChannel_not_injective`.
+- Note 2 (Definition 2, `main.tex:345–352`): `literalDef2ShadowNormSq`,
   `counterexample_def2_swapped_conjugation`.
-- Erratum 3 (Proposition 1 & Corollary 2, `main.tex:359–362, 471–502`): `skewedQubitEnsemble`,
+- Note 3 (Proposition 1 & Corollary 2, `main.tex:359–362, 471–502`): `skewedQubitEnsemble`,
   `isTomographicallyComplete_skewedQubitEnsemble`,
   `counterexample_prop1_no_universal_subgaussian_constant`,
   `counterexample_cor2_requires_small_epsilon`.
-- Erratum 4 (Theorem 1, `main.tex:408–416, 545–586`): `constZeroObservable`, `constOneObservable`,
+- Note 4 (Theorem 1, `main.tex:408–416, 545–586`): `constZeroObservable`, `constOneObservable`,
   `constConceptClass`, `extremeClassShadowNormSq_constConceptClass_eq_zero`,
   `biasedLabelMeasure`, `variance_singleShadowLoss_constZero_balanced`,
   `counterexample_theorem1_zero_shadowNorm_pos_sampleComplexity`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for full mathematical discussion of the four counterexamples
-formalized below.
+See `README.md#formalization-notes` for full mathematical discussion of the counterexamples
+formalized below and in `Corollary1Counterexample.lean`.
 -/
 
 public section
@@ -378,7 +378,7 @@ theorem qubitSegmentClass_joint_witness :
 
 end NonVacuityWitness
 
-/-! ### 2. Erratum 1 Counterexample (`main.tex:290`): Non-Invertible Shadow Channel -/
+/-! ### 2. Note 1 Counterexample (`main.tex:290`): Non-Invertible Shadow Channel -/
 
 section Erratum1Counterexample
 
@@ -414,7 +414,7 @@ theorem counterexample_shadowChannel_not_injective :
 
 end Erratum1Counterexample
 
-/-! ### 3. Erratum 2 Counterexample (Definition 2, `main.tex:345–352`): Swapped Conjugation -/
+/-! ### 3. Note 2 Counterexample (Definition 2, `main.tex:345–352`): Swapped Conjugation -/
 
 section Erratum2Counterexample
 
@@ -536,7 +536,7 @@ theorem counterexample_def2_swapped_conjugation :
 
 end Erratum2Counterexample
 
-/-! ### 4. Erratum 3 Counterexample (Proposition 1 & Corollary 2, `main.tex:359–362, 471–502`) -/
+/-! ### 4. Note 3 Counterexample (Proposition 1 & Corollary 2, `main.tex:359–362, 471–502`) -/
 
 section Erratum3Counterexample
 
@@ -1011,7 +1011,7 @@ theorem counterexample_cor2_requires_small_epsilon :
 
 end Erratum3Counterexample
 
-/-! ### 5. Erratum 4 Counterexample (Theorem 1, `main.tex:408–416, 545–586`): Label Variance -/
+/-! ### 5. Note 4 Counterexample (Theorem 1, `main.tex:408–416, 545–586`): Label Variance -/
 
 section Erratum4Counterexample
 

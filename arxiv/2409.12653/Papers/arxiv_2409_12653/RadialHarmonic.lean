@@ -12,10 +12,11 @@ module
 -/
 
 public import Papers.arxiv_2409_12653.Operators
-public import Papers.arxiv_2409_12653.ConfluentBridge
+public import PaperLib.Analysis.SpecialFunctions.ConfluentHypergeometric
+public import PaperLib.Analysis.OrthogonalPolynomials.GenLaguerre
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
-import all Papers.arxiv_2409_12653.Operators
+import Papers.arxiv_2409_12653.ConfluentBridge
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -66,7 +67,12 @@ Formalizes Section 3 (`main.tex:438-550`) and Section 3.1 (`main.tex:552-578`) o
   `Papers.arxiv_2409_12653.phoEnergyExact`, `Papers.arxiv_2409_12653.phoEnergyPaper`,
   `Papers.arxiv_2409_12653.pho_ode_eq_harmonic_ode`,
   `Papers.arxiv_2409_12653.phoEnergyExact_solves_ode`,
-  `Papers.arxiv_2409_12653.pho_paper_formula_counterexample`.
+  `Papers.arxiv_2409_12653.phoRadialEigenfun_eq_genLaguerre`,
+  `Papers.arxiv_2409_12653.phoEnergyExact_strictMono_n`,
+  `Papers.arxiv_2409_12653.pho_paper_formula_counterexample`,
+  `Papers.arxiv_2409_12653.pho_paper_energy_fails_exact_eigenfun`,
+  `Papers.arxiv_2409_12653.pho_paper_ode_counterexample`,
+  `Papers.arxiv_2409_12653.pho_paper_ansatz_fails_pho_ode`.
 
 ## Formalization notes
 
@@ -789,6 +795,137 @@ theorem pho_paper_energy_fails_exact_eigenfun :
   rw [hsol]
   intro heq
   exact pho_paper_formula_counterexample.1 (mul_right_cancel₀ hU_ne heq.symm)
+
+/-- Generalized Laguerre polynomial reduction for `phoRadialEigenfun` when `0 < ħ, m, D_e, r_e`. -/
+theorem phoRadialEigenfun_eq_genLaguerre {d n : ℕ} {ħ m D_e r_e ϖsq Mtotal : ℝ}
+    (hħ : 0 < ħ) (hm : 0 < m) (hDe : 0 < D_e) (hre : 0 < r_e) (r : ℝ) :
+    let Ω := Real.sqrt (2 * D_e / (m * r_e ^ 2))
+    let L_eff := phoEffectiveL d ħ m D_e r_e ϖsq Mtotal
+    let b := ((d : ℝ) + 2 * Mtotal) / 2 + 2 * L_eff
+    let ρ := harmonicRadialVar m Ω ħ r
+    phoRadialEigenfun d n ħ m D_e r_e ϖsq Mtotal r =
+      ((n ! : ℝ) / (ascPochhammer ℝ n).eval b) *
+        ρ ^ L_eff * Real.exp (-ρ / 2) * (Polynomial.genLaguerre ℝ (b - 1) n).eval ρ := by
+  intro Ω L_eff b ρ
+  have hΩ : 0 < Ω := Real.sqrt_pos.mpr (by positivity)
+  have hb : ∀ j < n, b + (j : ℝ) ≠ 0 := by
+    intro j _
+    have hge := phoEffectiveL_b_ge_one d ħ m D_e r_e ϖsq Mtotal
+    have hj0 : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
+    change (((d : ℝ) + 2 * Mtotal) / 2 + 2 * L_eff) + (j : ℝ) ≠ 0
+    linarith
+  simpa only [phoRadialEigenfun_def] using
+    harmonicRadialEigenfun_eq_genLaguerre hħ.ne' hΩ.ne' hb r
+
+/-- Strict monotonicity of the exact PHO energy `phoEnergyExact` in the radial quantum number `n`
+for `0 < ħ`, `0 < m`, `0 < D_e`, and `0 < r_e`. -/
+theorem phoEnergyExact_strictMono_n (d : ℕ) {ħ m D_e r_e : ℝ}
+    (hħ : 0 < ħ) (hm : 0 < m) (hDe : 0 < D_e) (hre : 0 < r_e) (ϖsq Mtotal : ℝ) :
+    StrictMono (fun n : ℕ ↦ phoEnergyExact d n ħ m D_e r_e ϖsq Mtotal) := by
+  intro n₁ n₂ hn
+  have hcast : (n₁ : ℝ) < (n₂ : ℝ) := Nat.cast_lt.mpr hn
+  have hcoeff : 0 < 2 * Real.sqrt 2 * ħ * Real.sqrt (D_e / (m * r_e ^ 2)) := by positivity
+  simp only [phoEnergyExact_def]
+  nlinarith
+
+/-- Direct ODE counterexample refuting the source paper's frequency identification
+`Ω² = 4 D_e / (m r_e²)` (`main.tex:567`): on `U ≡ 1` at `r = 1` with `d = 3, ħ = m = D_e = r_e = 1,
+ϖsq = 0, Mtotal = 0`, the PHO radial ODE differs from the harmonic ODE with `Ω = √4 = 2`. -/
+theorem pho_paper_ode_counterexample (E : ℝ) :
+    let Ω_paper := Real.sqrt (4 * 1 / (1 * (1 : ℝ) ^ 2))
+    let δsq := (0 : ℝ) + 2 * 1 * 1 * (1 : ℝ) ^ 2 / 1 ^ 2
+    radialDunklODE 3 1 1 0 0 E (phoPotential 1 1) (fun _ ↦ 1) 1 ≠
+      radialDunklODE 3 1 1 0 δsq (E + 2 * 1) (harmonicRadialPotential 1 Ω_paper)
+        (fun _ ↦ 1) 1 := by
+  intro Ω_paper δsq
+  have hΩ_sq : Ω_paper ^ 2 = 4 := by
+    dsimp only [Ω_paper]
+    rw [Real.sq_sqrt (by norm_num)]
+    norm_num
+  rw [radialDunklODE_eq_expr, radialDunklODE_eq_expr, phoPotential_def,
+    harmonicRadialPotential_def, hΩ_sq]
+  dsimp only [δsq]
+  intro heq
+  norm_num at heq
+  linarith
+
+/-- Even when paired with the paper's mismatched frequency `Ω_paper = √(4 D_e / (m r_e²)) = 2`,
+the resulting harmonic eigenfunction `U_paper` solves the `Ω = 2` harmonic ODE with shifted energy
+`phoEnergyPaper + 2`, yet `U_paper 1 ≠ 0` and it fails the actual PHO radial Dunkl–Schrödinger
+eigenvalue equation at `r = 1`. -/
+theorem pho_paper_ansatz_fails_pho_ode :
+    let L_eff := phoEffectiveL 3 1 1 1 1 0 0
+    let E_paper := phoEnergyPaper 3 0 1 1 1 1 0 0
+    let U_paper := harmonicRadialEigenfun 1 1 2 L_eff 0 (E_paper + 2) 3
+    U_paper 1 ≠ 0 ∧
+      radialDunklOp 3 1 1 0 0 (phoPotential 1 1) U_paper 1 ≠ E_paper * U_paper 1 := by
+  intro L_eff E_paper U_paper
+  have hsqrt94 : Real.sqrt (9 / 4 : ℝ) = 3 / 2 := by
+    rw [show (9 / 4 : ℝ) = (3 / 2 : ℝ) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hrad : (1 : ℝ) + (0 + (3 : ℝ) / 2) * (0 + (3 : ℝ) / 2 - 2) + 0 +
+      2 * 1 * 1 * 1 ^ 2 / 1 ^ 2 = 9 / 4 := by norm_num
+  have hL : L_eff = 1 / 2 := by
+    dsimp only [L_eff]
+    rw [phoEffectiveL_def]
+    simp only [Nat.cast_ofNat]
+    rw [hrad, hsqrt94]
+    norm_num
+  have hE : E_paper = 3 := by
+    dsimp only [E_paper]
+    rw [phoEnergyPaper_def]
+    simp only [Nat.cast_zero, Nat.cast_ofNat]
+    rw [hrad, hsqrt94]
+    norm_num
+  have hE_harm : E_paper + 2 = harmonicEnergy 3 0 1 2 L_eff 0 := by
+    rw [hE, hL, harmonicEnergy_def]
+    norm_num
+  have hsep : (2 : ℝ) = 4 * L_eff * (L_eff + 0 + ((3 : ℝ) - 2) / 2) := by
+    rw [hL]; norm_num
+  have hb_ne : ∀ kn : ℕ, (kn : ℝ) ≠ -(((3 : ℝ) + 2 * 0) / 2 + 2 * L_eff) := by
+    intro kn hkn
+    have hge := phoEffectiveL_b_ge_one 3 1 1 1 1 0 0
+    have hk0 : (0 : ℝ) ≤ (kn : ℝ) := Nat.cast_nonneg kn
+    change (kn : ℝ) = -(((3 : ℝ) + 2 * 0) / 2 + 2 * L_eff) at hkn
+    linarith
+  have hU_harm_ode : radialDunklODE 3 1 1 0 2 (E_paper + 2)
+      (harmonicRadialPotential 1 2) U_paper 1 = 0 :=
+    radialDunklODE_harmonicRadialEigenfun zero_lt_one zero_lt_one (by norm_num) zero_lt_one
+      hsep hb_ne
+  have hU_ne : U_paper 1 ≠ 0 := by
+    dsimp only [U_paper]
+    rw [harmonicRadialEigenfun_def, hE_harm]
+    have hρ : 0 < harmonicRadialVar 1 2 1 1 :=
+      harmonicRadialVar_pos zero_lt_one zero_lt_one (by norm_num) one_ne_zero
+    have ha : L_eff + (((3 : ℕ) : ℝ) + 2 * 0) / 4 -
+        harmonicEnergy 3 0 1 2 L_eff 0 / (2 * 1 * 2) = -(0 : ℕ) :=
+      harmonicRadialParamA_eq_neg_nat one_ne_zero (by norm_num)
+    have hval : SpecialFunctions.confluentHypergeometric (0 : ℝ)
+        ((((3 : ℕ) : ℝ) + 2 * 0) / 2 + 2 * L_eff) (harmonicRadialVar 1 2 1 1) = 1 := by
+      have hlag := confluentHypergeometric_neg_nat_eq_genLaguerre
+        (b := (((3 : ℕ) : ℝ) + 2 * 0) / 2 + 2 * L_eff) 0
+        (fun j hj ↦ (Nat.not_lt_zero j hj).elim) (harmonicRadialVar 1 2 1 1)
+      simp only [Nat.cast_zero, neg_zero] at hlag
+      rw [hlag, Nat.factorial_zero, Nat.cast_one, ascPochhammer_zero, Polynomial.eval_one,
+        div_one, Polynomial.genLaguerre_zero, Polynomial.eval_one]
+      ring
+    rw [ha]
+    simp only [Nat.cast_zero, neg_zero]
+    rw [hval]
+    exact mul_ne_zero (mul_ne_zero (Real.rpow_pos_of_pos hρ _).ne' (Real.exp_ne_zero _))
+      one_ne_zero
+  refine ⟨hU_ne, ?_⟩
+  intro heq
+  have hU_pho_ode : radialDunklODE 3 1 1 0 0 E_paper (phoPotential 1 1) U_paper 1 = 0 :=
+    (radialDunklOp_eq_iff_radialDunklODE one_ne_zero one_ne_zero).mp heq
+  have hdiff : radialDunklODE 3 1 1 0 0 E_paper (phoPotential 1 1) U_paper 1 -
+      radialDunklODE 3 1 1 0 2 (E_paper + 2) (harmonicRadialPotential 1 2) U_paper 1 =
+      2 * U_paper 1 := by
+    rw [radialDunklODE_eq_expr, radialDunklODE_eq_expr, phoPotential_def,
+      harmonicRadialPotential_def]
+    norm_num
+    ring
+  rw [hU_pho_ode, hU_harm_ode, sub_zero] at hdiff
+  exact hU_ne (by linarith)
 
 end PseudoharmonicOscillator
 

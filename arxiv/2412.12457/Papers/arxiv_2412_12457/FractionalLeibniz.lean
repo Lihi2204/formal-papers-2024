@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Sultan Aitzhan, David M. Ambrose, "Local well-posedness of the Benjamin-Ono equation with
-spatially quasiperiodic data", arXiv:2412.12457 (2024-12-16), https://arxiv.org/abs/2412.12457.
+spatially quasiperiodic data", arXiv:2412.12457v1 (2024-12-16), https://arxiv.org/abs/2412.12457.
 Copyright © 2024 Sultan Aitzhan, David M. Ambrose. Licensed under Creative Commons Attribution
 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/ (legalcode:
 https://creativecommons.org/licenses/by/4.0/legalcode), without warranties (CC BY 4.0
@@ -17,15 +17,15 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Fractional Leibniz Rule, Sobolev Interpolation, and Appendix A Identities
 
-Formalizes Section 2 (`\label{FractionalLeibniz}`, lines
-381–456) and Appendix A (`\label{Appendix1Id1}`, lines 2065–2164) of Aitzhan–Ambrose,
-`arXiv:2412.12457` (2024-12-16).
+Formalizes Section 2 (Proposition 7, lines
+381–456) and Appendix A (Lemmas 32–36, lines 2065–2164) of Aitzhan–Ambrose,
+`arXiv:2412.12457v1` (2024-12-16).
 
 ## Formalization Notes
 
-1. `\label{InterpolationInequality}` omits `0 ≤ p`; it fails for $p < 0$ (witnessed by
+1. Lemma 8 omits `0 ≤ p`; it fails for $p < 0$ (witnessed by
    $N = 2$, $l = 2$, $p = -2$, $u(x) = 1 + \cos x$).
-2. `\label{AppendixCotlarsId}` omits $s > N/2$, non-resonance of $\alpha$, and mean-zero
+2. Lemma 36 omits $s > N/2$, non-resonance of $\alpha$, and mean-zero
    $\hat{f}(0) = 0$; the general identity carries the defect $-\hat{f}(0)^2$.
 -/
 
@@ -475,7 +475,7 @@ theorem fracLeibnizComm_eq {s s₀ : ℝ} (hs : 1 < s) (hs₀ : (N : ℝ) / 2 < 
   simp only [castLE_coeff, hv, fracDerivL2_coeff]
 
 /-- Specialized fractional Leibniz commutator at $s_0 = s - 1$ for $s > N / 2 + 1$. -/
-def fracLeibnizComm_sub_one {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
+def fracLeibnizCommSubOne {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
     (u : QPSobolev N s) (v : QPSobolev N (s - 1)) : QPSobolev N 0 :=
   fracLeibnizComm (by linarith [div_nonneg (Nat.cast_nonneg N) (by norm_num : (0 : ℝ) ≤ 2)] : 1 < s)
     (by linarith : (N : ℝ) / 2 < s - 1)
@@ -483,10 +483,10 @@ def fracLeibnizComm_sub_one {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
 
 @[simp] lemma fracLeibnizComm_sub_one_coeff {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
     (u : QPSobolev N s) (v : QPSobolev N (s - 1)) (k : Fin N → ℤ) :
-    (fracLeibnizComm_sub_one hs u v).coeff k =
+    (fracLeibnizCommSubOne hs u v).coeff k =
       ∑' j : Fin N → ℤ,
         ((latticeNorm k ^ s - latticeNorm (k - j) ^ s : ℝ) : ℂ) * u.coeff j * v.coeff (k - j) := by
-  rw [fracLeibnizComm_sub_one, fracLeibnizComm_coeff]; simp only [castLE_coeff]
+  rw [fracLeibnizCommSubOne, fracLeibnizComm_coeff]; simp only [castLE_coeff]
 
 private lemma norm_castLE_of_eq {s₁ s₂ : ℝ} (hle : s₁ ≤ s₂) (heq : s₁ = s₂) (u : QPSobolev N s₂) :
     ‖castLE hle u‖ = ‖u‖ := by subst heq; rw [castLE_refl]
@@ -495,7 +495,7 @@ private lemma norm_castLE_of_eq {s₁ s₂ : ℝ} (hle : s₁ ≤ s₂) (heq : s
 $\|[D^s_x, u] v\|_{L^2_{qp}} \le 2 C_{N, s, s - 1} \|u\|_{H^s_{qp}} \|v\|_{H^{s - 1}_{qp}}$. -/
 theorem norm_fracLeibnizComm_sub_one_le {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
     (u : QPSobolev N s) (v : QPSobolev N (s - 1)) :
-    ‖fracLeibnizComm_sub_one hs u v‖ ≤ 2 * fracLeibnizConst N s (s - 1) * ‖u‖ * ‖v‖ := by
+    ‖fracLeibnizCommSubOne hs u v‖ ≤ 2 * fracLeibnizConst N s (s - 1) * ‖u‖ * ‖v‖ := by
   have hle := norm_fracLeibnizComm_le
     (by linarith [div_nonneg (Nat.cast_nonneg N) (by norm_num : (0 : ℝ) ≤ 2)] : 1 < s)
     (by linarith : (N : ℝ) / 2 < s - 1)
@@ -605,7 +605,7 @@ theorem norm_castLE_interpolation {p l : ℝ} (hp : 0 ≤ p) (hpl : p ≤ l) (hl
     (mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (Real.rpow_nonneg (norm_nonneg _) _))
     (by simpa [sq] using htsum)
 
-/-- Counterexample refuting `\label{InterpolationInequality}` for $p < 0$: with $N = 2$,
+/-- Counterexample refuting Lemma 8 for $p < 0$: with $N = 2$,
 $l = 2 > N/2$, $p = -2$, and $u(x) = 1 + \cos x$,
 $\|u\|_{H^2}^{-1} \|u\|_{L^2}^2 = (3/2)/\sqrt{3} < \sqrt{9/8} = \|u\|_{H^{-2}}$. -/
 theorem exists_counterexample_interpolation_neg_p :
@@ -792,7 +792,7 @@ theorem tsum_algebraPow_mul_derivOp_eq_zero {s : ℝ} (hs : (N : ℝ) / 2 + 1 < 
   have hne : (((n : ℝ) + 1 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (by positivity : (n : ℝ) + 1 ≠ 0)
   exact (mul_eq_zero.mp h0.symm).resolve_left hne
 
-/-- $L^2_{qp}$ inner product form of `\label{Appendix2Id1}` for $s > N / 2 + 1$. -/
+/-- $L^2_{qp}$ inner product form of Lemma 34 for $s > N / 2 + 1$. -/
 theorem inner_algebraPow_derivOp_eq_zero {s : ℝ} (hs : (N : ℝ) / 2 + 1 < s)
     (α : Fin N → ℝ) (u : QPSobolev N s) (n : ℕ) :
     ⟪toL2 (nonneg_of_div_two_lt (lt_trans (lt_add_one _) hs))
@@ -978,7 +978,7 @@ theorem inner_algebraPow_chiDerivOp_eq_zero {s : ℝ} (hs : (N : ℝ) / 2 < s)
     have hne : (((m : ℝ) + 1 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (by positivity : (m : ℝ) + 1 ≠ 0)
     exact (mul_eq_zero.mp h0.symm).resolve_left hne
 
-/-- $n = 2$ specialization of `\label{Appendix2Id1}` for truncated functions:
+/-- $n = 2$ specialization of Lemma 34 for truncated functions:
 $\langle \chi_n ((\chi_n u)(\chi_n \partial_x u)), u \rangle_{L^2_{qp}} = 0$ for $s > N / 2$. -/
 theorem inner_algebraMul_self_chiDerivOp_eq_zero {s : ℝ} (hs : (N : ℝ) / 2 < s)
     (α : Fin N → ℝ) (n_cut : ℝ) (u : QPSobolev N s) :
@@ -1099,7 +1099,7 @@ theorem inner_l1L2Mul_chiDerivOp_chiTrunc {s₀ : ℝ} (hs₀ : (N : ℝ) / 2 < 
   exact tsum_l1L2Mul_freqDeriv_symm hs₀ α v (chiTrunc α n_cut u) (chiDerivOp α n_cut u)
     fun k ↦ by simp only [chiDerivOp_coeff, chiTrunc_coeff]; split_ifs <;> simp
 
-/-- Outer-$\chi_n$ variant of `inner_l1L2Mul_chiDerivOp_chiTrunc` for `\label{L2CauchyEstimate}`. -/
+/-- Outer-$\chi_n$ variant of `inner_l1L2Mul_chiDerivOp_chiTrunc` for Proposition 21. -/
 theorem inner_chiTrunc_l1L2Mul_chiDerivOp {s₀ : ℝ} (hs₀ : (N : ℝ) / 2 < s₀) (α : Fin N → ℝ)
     (n_cut : ℝ) (v : QPSobolev N (s₀ + 1)) (u : QPSobolev N 0) :
     ⟪chiTrunc α n_cut (l1L2Mul hs₀ (castLE (by linarith : s₀ ≤ s₀ + 1) v)
@@ -1117,7 +1117,7 @@ theorem inner_l1L2Mul_chiDerivOp_eq {s₀ : ℝ} (hs₀ : (N : ℝ) / 2 < s₀) 
         ⟪l1L2Mul (by linarith : (N : ℝ) / 2 < s₀ + 1 - 1) (derivOp α v) u, u⟫_ℝ := by
   have h := inner_l1L2Mul_chiDerivOp_chiTrunc hs₀ α n_cut v u; rwa [hu] at h
 
-/-- Energy bound from `\label{IntegrationByParts}`:
+/-- Energy bound from Lemma 35:
 $|\langle \chi_n (v \chi_n \partial_x u), u \rangle_{L^2_{qp}}| \le
 \frac{1}{2} C_{N, s_0} \|\partial_x v\|_{H^{s_0}_{qp}} \|u\|_{L^2_{qp}}^2$. -/
 theorem abs_inner_l1L2Mul_chiDerivOp_le {s₀ : ℝ} (hs₀ : (N : ℝ) / 2 < s₀) (α : Fin N → ℝ)
@@ -1336,7 +1336,7 @@ theorem eval_cotlar_identity_of_coeff_zero {s : ℝ} (hs : (N : ℝ) / 2 < s) {�
   rw [hsub, eval_algebraMul, eval_algebraMul, ← sq, ← sq, hsmul] at h
   exact h
 
-/-- Counterexample showing `\label{AppendixCotlarsId}` fails without $\hat{f}(0) = 0$: for
+/-- Counterexample showing Lemma 36 fails without $\hat{f}(0) = 0$: for
 $N = 2$, $s = 2 > N/2$, non-resonant $\alpha = (1, \sqrt{2})$, and $f = 1$,
 $(Hf)^2 - f^2 = -1 \neq 0 = 2 H(f Hf)$. -/
 theorem exists_counterexample_cotlar_nonzero_mean :

@@ -32,7 +32,7 @@ full-rank Diophantine counting estimates underlying Section 4 of Chow–Yu,
 (`arXiv:2412.12070`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
-1. **Fourier variance identity (`\eqref{eq: VTP fourier identity}`)**:
+1. **Fourier variance identity (§4)**:
    `measureFourierCoeff_unitCubeLebesgue`,
    `momentVN_sub_lebesgue_eq_tsum`, and `abs_momentVN_sub_lebesgue_le`, showing that
    $V_N(\mu) - V_N(\lambda_k)$ equals the off-diagonal Fourier double sum over
@@ -62,7 +62,7 @@ full-rank Diophantine counting estimates underlying Section 4 of Chow–Yu,
 ## Source correspondence
 
 Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 1407–1433
-(`\eqref{eq: VTP fourier identity}`) and lines 1526–1606 (§4.1 partial-rank counting $N_1$ and
+(§4 Fourier variance identity) and lines 1526–1606 (§4.1 partial-rank counting $N_1$ and
 §4.2 full-rank counting $N_2$).
 -/
 
@@ -75,7 +75,7 @@ namespace Papers.arxiv_2412_12070
 
 open DiophantineApproximation
 
-/-! ### Fourier variance identity (`\eqref{eq: VTP fourier identity}`) -/
+/-! ### Fourier variance identity (§4) -/
 
 private lemma norm_measureFourierCoeff_neg_aux {k : ℕ} (μ : Measure (Fin k → ℝ))
     (ξ : Fin k → ℤ) :
@@ -339,7 +339,7 @@ private lemma momentVN_eq_tsum_of_periodized {k : ℕ} {w : ℝ → ℝ} (hw_smo
     simp only [dotIntReal_def, Pi.neg_apply, Int.cast_neg, neg_mul, Finset.sum_neg_distrib]
   rw [hdot, neg_neg]
 
-/-- **Fourier variance identity (`\eqref{eq: VTP fourier identity}`)**: for any finite linear
+/-- **Fourier variance identity (§4)**: for any finite linear
 combination of periodized rectangular bumps and any Borel probability measure $\mu$ supported on
 $[0, 1]^k$, $V_N(\mu) - V_N(\lambda_k) = \sum_{n, n' = 1}^N
 \sum_{\boldsymbol{\xi}, \boldsymbol{\xi}', \boldsymbol{\xi} + \boldsymbol{\xi}' \ne \mathbf{0}}

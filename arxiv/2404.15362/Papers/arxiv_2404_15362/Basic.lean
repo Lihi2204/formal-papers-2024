@@ -26,30 +26,31 @@ Core definitions and elementary results from Section 1 of Angshuman Robin Goswam
 
 ## Main declarations
 
-- `Papers.«arxiv-2404.15362».IsConvexSeq`: sequential convexity `2 * u n ≤ u (n - 1) + u (n + 1)`
+- `Papers.arxiv_2404_15362.IsConvexSeq`: sequential convexity `2 * u n ≤ u (n - 1) + u (n + 1)`
   for `n ≥ 1`.
-- `Papers.«arxiv-2404.15362».IsConcaveSeq`: sequential concavity
+- `Papers.arxiv_2404_15362.IsConcaveSeq`: sequential concavity
   `u (n - 1) + u (n + 1) ≤ 2 * u n` for `n ≥ 1`.
-- `Papers.«arxiv-2404.15362».IsEpsMonotoneSeq`, `Papers.«arxiv-2404.15362».IsEpsMonotoneOn`:
+- `Papers.arxiv_2404_15362.IsEpsMonotoneSeq`, `Papers.arxiv_2404_15362.IsEpsMonotoneOn`:
   `ε`-monotonicity for sequences and real functions.
-- `Papers.«arxiv-2404.15362».IsEpsConvexSeq`, `Papers.«arxiv-2404.15362».IsEpsConvexOn`:
+- `Papers.arxiv_2404_15362.IsEpsConvexSeq`, `Papers.arxiv_2404_15362.IsEpsConvexOn`:
   `ε`-convexity for sequences and real functions.
-- `Papers.«arxiv-2404.15362».IsEpsHolderSeq`, `Papers.«arxiv-2404.15362».IsLipschitzSeq`,
-  `Papers.«arxiv-2404.15362».seqLipModulus`: `ε`-Hölder and Lipschitz sequence predicates.
-- `Papers.«arxiv-2404.15362».pwlInterp`: continuous piecewise-linear interpolation of a
+- `Papers.arxiv_2404_15362.IsEpsHolderSeq`, `Papers.arxiv_2404_15362.IsLipschitzSeq`,
+  `Papers.arxiv_2404_15362.seqLipModulus`: `ε`-Hölder and Lipschitz sequence predicates.
+- `Papers.arxiv_2404_15362.pwlInterp`: continuous piecewise-linear interpolation of a
   sequence on `[0, ∞)`.
-- `Papers.«arxiv-2404.15362».prop1_convexSeq_of_le_sqrt`: Proposition 1 (`P1`).
-- `Papers.«arxiv-2404.15362».prop2_inv_convexSeq_of_pos_concaveSeq`,
-  `Papers.«arxiv-2404.15362».prop2_inv_convexSeq_of_concaveSeq`: Proposition 2 (`P2`, repaired).
-- `Papers.«arxiv-2404.15362».prop4_decomp_sub_monotone`: Proposition 4 (`P4`).
-- `Papers.«arxiv-2404.15362».lemma22_mediant_le`: Lemma 22 (`L22`), weighted mediant inequality.
+- `Papers.arxiv_2404_15362.prop1_convexSeq_of_le_sqrt`: Proposition 1 (`P1`).
+- `Papers.arxiv_2404_15362.prop2_inv_convexSeq_of_pos_concaveSeq`,
+  `Papers.arxiv_2404_15362.prop2_inv_convexSeq_of_concaveSeq`,
+  `Papers.arxiv_2404_15362.prop2_pos_concaveSeq_monotone`: Proposition 2 (`P2`, repaired).
+- `Papers.arxiv_2404_15362.prop4_decomp_sub_monotone`: Proposition 4 (`P4`).
+- `Papers.arxiv_2404_15362.lemma22_mediant_le`: Lemma 22 (`L22`), weighted mediant inequality.
 
 ## Source correspondence
 
 - `E1` (`main.tex:157`): `IsConvexSeq`, `isConvexSeq_iff_monotone_diff`.
 - `P1` (`main.tex:159`): `prop1_convexSeq_of_le_sqrt`.
 - `P2` (`main.tex:168`): `prop2_inv_convexSeq_of_pos_concaveSeq`,
-  `prop2_inv_convexSeq_of_concaveSeq`.
+  `prop2_inv_convexSeq_of_concaveSeq`, `prop2_pos_concaveSeq_monotone`.
 - `P4` (`main.tex:183`): `prop4_decomp_sub_monotone`.
 - `E4` (`main.tex:218`): `IsEpsMonotoneSeq`, `IsEpsMonotoneOn`.
 - `L22` (`main.tex:298`): `lemma22_mediant_le`.
@@ -57,7 +58,7 @@ Core definitions and elementary results from Section 1 of Angshuman Robin Goswam
 - `E55` (`main.tex:419`): `IsEpsConvexOn`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2404_15362
 
@@ -67,7 +68,7 @@ open Set Filter MeasureTheory
 
 /-- A real sequence `u : ℕ → ℝ` is *convex* if `2 * u n ≤ u (n - 1) + u (n + 1)` for all
 `n ≥ 1`. -/
-def IsConvexSeq (u : ℕ → ℝ) : Prop :=
+@[expose] def IsConvexSeq (u : ℕ → ℝ) : Prop :=
   ∀ n : ℕ, 1 ≤ n → 2 * u n ≤ u (n - 1) + u (n + 1)
 
 /-- Sequential convexity is equivalent to monotonicity of first forward differences. -/
@@ -87,7 +88,7 @@ lemma isConvexSeq_iff_monotone_diff {u : ℕ → ℝ} :
 
 /-- A real sequence `u : ℕ → ℝ` is *concave* if `u (n - 1) + u (n + 1) ≤ 2 * u n` for all
 `n ≥ 1`. -/
-def IsConcaveSeq (u : ℕ → ℝ) : Prop :=
+@[expose] def IsConcaveSeq (u : ℕ → ℝ) : Prop :=
   ∀ n : ℕ, 1 ≤ n → u (n - 1) + u (n + 1) ≤ 2 * u n
 
 /-- Sequential concavity of `u` is equivalent to sequential convexity of `-u`. -/
@@ -98,17 +99,17 @@ lemma isConcaveSeq_neg_iff {u : ℕ → ℝ} : IsConcaveSeq (-u) ↔ IsConvexSeq
   · have := h n hn; simp only [Pi.neg_apply]; linarith
 
 /-- A real sequence `u : ℕ → ℝ` is *`ε`-monotone* if `u m ≤ u n + ε` for all `m < n`. -/
-def IsEpsMonotoneSeq (ε : ℝ) (u : ℕ → ℝ) : Prop :=
+@[expose] def IsEpsMonotoneSeq (ε : ℝ) (u : ℕ → ℝ) : Prop :=
   ∀ m n : ℕ, m < n → u m ≤ u n + ε
 
 /-- A real-valued function `f : ℝ → ℝ` is *`ε`-monotone* on `s : Set ℝ` if `f x ≤ f y + ε`
 for all `x, y ∈ s` with `x < y`. -/
-def IsEpsMonotoneOn (ε : ℝ) (s : Set ℝ) (f : ℝ → ℝ) : Prop :=
+@[expose] def IsEpsMonotoneOn (ε : ℝ) (s : Set ℝ) (f : ℝ → ℝ) : Prop :=
   ∀ x ∈ s, ∀ y ∈ s, x < y → f x ≤ f y + ε
 
 /-- A real sequence `u : ℕ → ℝ` is *`ε`-convex* if `u i - u (i - 1) ≤ u j - u (j - 1) + ε`
 for all `1 ≤ i < j`. -/
-def IsEpsConvexSeq (ε : ℝ) (u : ℕ → ℝ) : Prop :=
+@[expose] def IsEpsConvexSeq (ε : ℝ) (u : ℕ → ℝ) : Prop :=
   ∀ i j : ℕ, 1 ≤ i → i < j → u i - u (i - 1) ≤ u j - u (j - 1) + ε
 
 /-- Every convex sequence is `ε`-convex whenever `0 ≤ ε`. -/
@@ -127,7 +128,7 @@ lemma IsConvexSeq.isEpsConvexSeq {u : ℕ → ℝ} (hu : IsConvexSeq u) {ε : �
   linarith
 
 /-- A real sequence `v : ℕ → ℝ` is *`ε`-Hölder* if both `v` and `-v` are `ε`-monotone. -/
-def IsEpsHolderSeq (ε : ℝ) (v : ℕ → ℝ) : Prop :=
+@[expose] def IsEpsHolderSeq (ε : ℝ) (v : ℕ → ℝ) : Prop :=
   IsEpsMonotoneSeq ε v ∧ IsEpsMonotoneSeq ε (-v)
 
 /-- `IsEpsHolderSeq ε v` is equivalent to `|v n - v m| ≤ ε` for all `m, n : ℕ` when `0 ≤ ε`. -/
@@ -154,12 +155,12 @@ lemma isEpsHolderSeq_iff_abs {ε : ℝ} (hε : 0 ≤ ε) {v : ℕ → ℝ} :
 
 /-- A real sequence `w : ℕ → ℝ` is *Lipschitz* if there exists `l ≥ 0` such that
 `|w n - w m| ≤ l * |(n : ℝ) - m|` for all `m, n : ℕ`. -/
-def IsLipschitzSeq (w : ℕ → ℝ) : Prop :=
+@[expose] def IsLipschitzSeq (w : ℕ → ℝ) : Prop :=
   ∃ l : ℝ, 0 ≤ l ∧ ∀ m n : ℕ, |w n - w m| ≤ l * |(n : ℝ) - (m : ℝ)|
 
 /-- The Lipschitz modulus of a sequence `w : ℕ → ℝ`, defined as the infimum of all
 non-negative Lipschitz constants. -/
-noncomputable def seqLipModulus (w : ℕ → ℝ) : ℝ :=
+@[expose] noncomputable def seqLipModulus (w : ℕ → ℝ) : ℝ :=
   sInf {l : ℝ | 0 ≤ l ∧ ∀ m n : ℕ, |w n - w m| ≤ l * |(n : ℝ) - (m : ℝ)|}
 
 /-- Any constant `l ≥ 0` witnessing Lipschitzness of `w` bounds `seqLipModulus w` from above. -/
@@ -170,7 +171,7 @@ lemma seqLipModulus_le {w : ℕ → ℝ} {l : ℝ} (hl0 : 0 ≤ l)
 
 /-- A real-valued function `f : ℝ → ℝ` is *`ε`-convex* on `s : Set ℝ` if for all `x < u < y` in `s`,
 `(f u - f x) / (u - x) - ε / 2 ≤ (f y - f u) / (y - u) + ε / 2`. -/
-def IsEpsConvexOn (ε : ℝ) (s : Set ℝ) (f : ℝ → ℝ) : Prop :=
+@[expose] def IsEpsConvexOn (ε : ℝ) (s : Set ℝ) (f : ℝ → ℝ) : Prop :=
   ∀ x ∈ s, ∀ u ∈ s, ∀ y ∈ s, x < u → u < y →
     (f u - f x) / (u - x) - ε / 2 ≤ (f y - f u) / (y - u) + ε / 2
 
@@ -178,7 +179,7 @@ def IsEpsConvexOn (ε : ℝ) (s : Set ℝ) (f : ℝ → ℝ) : Prop :=
 
 /-- Continuous piecewise-linear interpolation of a sequence `u : ℕ → ℝ` on `[0, ∞)`,
 joining `(n, u n)` to `(n + 1, u (n + 1))` affinely on `[n, n + 1]`. -/
-noncomputable def pwlInterp (u : ℕ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def pwlInterp (u : ℕ → ℝ) (x : ℝ) : ℝ :=
   let n := ⌊max x 0⌋₊
   ((n + 1 : ℝ) - x) * u n + (x - (n : ℝ)) * u (n + 1)
 
@@ -289,7 +290,7 @@ theorem prop1_convexSeq_of_le_sqrt {u : ℕ → ℝ} (hnonneg : ∀ n : ℕ, 0 �
 
 /-- **Proposition 2 (`P2`, converse direction)**: If `v : ℕ → ℝ` is positive, non-decreasing,
 and concave, then the reciprocal sequence `u n = 1 / v n` is positive, non-increasing,
-and convex (with strict monotonicity preserved when `v` is strictly increasing). -/
+and convex. -/
 theorem prop2_inv_convexSeq_of_pos_concaveSeq {v : ℕ → ℝ} (hpos : ∀ n : ℕ, 0 < v n)
     (hmon : Monotone v) (hconc : IsConcaveSeq v) :
     (∀ n : ℕ, 0 < (1 / v n)) ∧ Antitone (fun n ↦ 1 / v n) ∧ IsConvexSeq (fun n ↦ 1 / v n) := by
@@ -304,20 +305,58 @@ theorem prop2_inv_convexSeq_of_pos_concaveSeq {v : ℕ → ℝ} (hpos : ∀ n : 
     field_simp
     nlinarith
 
-/-- **Proposition 2 (`P2`, repaired forward direction)**: If `u : ℕ → ℝ` is positive,
-non-increasing, and concave, then the reciprocal sequence `v n = 1 / u n` is positive,
-non-decreasing, and convex. -/
-theorem prop2_inv_convexSeq_of_concaveSeq {u : ℕ → ℝ} (hpos : ∀ n : ℕ, 0 < u n)
-    (hant : Antitone u) (hconc : IsConcaveSeq u) :
-    (∀ n : ℕ, 0 < (1 / u n)) ∧ Monotone (fun n ↦ 1 / u n) ∧ IsConvexSeq (fun n ↦ 1 / u n) := by
-  refine ⟨fun n ↦ one_div_pos.mpr (hpos n), fun m n hmn ↦ ?_, fun n hn ↦ ?_⟩
-  · exact one_div_le_one_div_of_le (hpos n) (hant hmn)
-  · have ha := hpos (n - 1)
-    have hb := hpos n
-    have hc := hpos (n + 1)
-    have h1 := hconc n hn
+/-- Every positive concave sequence `u : ℕ → ℝ` on all of `ℕ` is automatically non-decreasing
+(`Monotone u`). Consequently, any infinite positive, non-increasing, concave sequence on `ℕ`
+must be constant. -/
+theorem prop2_pos_concaveSeq_monotone {u : ℕ → ℝ} (hpos : ∀ n : ℕ, 0 < u n)
+    (hconc : IsConcaveSeq u) : Monotone u := by
+  refine monotone_nat_of_le_succ fun k ↦ ?_
+  by_contra! hlt
+  set d : ℝ := u k - u (k + 1)
+  have hd : 0 < d := sub_pos.mpr hlt
+  have hstep : ∀ m : ℕ, u (k + m + 1) - u (k + m) ≤ -d := by
+    intro m
+    induction m with
+    | zero => simp [d]
+    | succ m ih =>
+      have hc := hconc (k + m + 1) (by omega)
+      simp only [Nat.add_sub_cancel] at hc
+      have hkm : k + (m + 1) = k + m + 1 := by omega
+      rw [hkm]
+      linarith
+  have hbound : ∀ m : ℕ, u (k + m) ≤ u k - (m : ℝ) * d := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      have hs := hstep m
+      have hkm : k + (m + 1) = k + m + 1 := by omega
+      push_cast
+      rw [hkm]
+      linarith
+  obtain ⟨m, hm⟩ := exists_nat_gt (u k / d)
+  have hm' : u k < (m : ℝ) * d := (div_lt_iff₀ hd).mp hm
+  have hle := hbound m
+  linarith [hpos (k + m)]
+
+/-- **Proposition 2 (`P2`, repaired finite-prefix forward direction)**: On any finite prefix
+`{0, ..., N}`, if `u : ℕ → ℝ` is positive, non-increasing, and concave, then the reciprocal
+sequence `v n = 1 / u n` is positive, non-decreasing, and convex on `{0, ..., N}`. -/
+theorem prop2_inv_convexSeq_of_concaveSeq {N : ℕ} {u : ℕ → ℝ}
+    (hpos : ∀ n : ℕ, n ≤ N → 0 < u n)
+    (hant : ∀ m n : ℕ, m ≤ n → n ≤ N → u n ≤ u m)
+    (hconc : ∀ n : ℕ, 1 ≤ n → n + 1 ≤ N → u (n - 1) + u (n + 1) ≤ 2 * u n) :
+    (∀ n : ℕ, n ≤ N → 0 < (1 / u n)) ∧
+    (∀ m n : ℕ, m ≤ n → n ≤ N → 1 / u m ≤ 1 / u n) ∧
+    (∀ n : ℕ, 1 ≤ n → n + 1 ≤ N →
+      2 * (1 / u n) ≤ 1 / u (n - 1) + 1 / u (n + 1)) := by
+  refine ⟨fun n hn ↦ one_div_pos.mpr (hpos n hn), fun m n hmn hn ↦ ?_, fun n hn1 hnN ↦ ?_⟩
+  · exact one_div_le_one_div_of_le (hpos n hn) (hant m n hmn hn)
+  · have ha := hpos (n - 1) (by omega)
+    have hb := hpos n (by omega)
+    have hc := hpos (n + 1) hnN
+    have h1 := hconc n hn1 hnN
     have hquad : 0 ≤ (u (n - 1) - u (n + 1)) ^ 2 := sq_nonneg _
-    dsimp only
     field_simp
     nlinarith
 

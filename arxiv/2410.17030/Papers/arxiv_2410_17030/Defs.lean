@@ -68,7 +68,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped BigOperators
@@ -98,15 +98,19 @@ scoped instance instIsDirectedOrderPi {ι : Type*} {B : ι → Type*} [∀ i, Pr
 
 /-- A net `g : B → X` indexed by a preorder `B` in a partially ordered space with zero decreases
 to `0` (`g_β ↓ 0`) if `g` is antitone and `0` is the greatest lower bound of its range. -/
-def IsDownwardNetToZero {B X : Type*} [Preorder B] [PartialOrder X] [Zero X] (g : B → X) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsDownwardNetToZero {B X : Type*} [Preorder B] [PartialOrder X] [Zero X] (g : B → X) :
+    Prop :=
   Antitone g ∧ IsGLB (Set.range g) 0
 
 theorem isDownwardNetToZero_def {B X : Type*} [Preorder B] [PartialOrder X] [Zero X] (g : B → X) :
-    IsDownwardNetToZero g = (Antitone g ∧ IsGLB (Set.range g) 0) := rfl
+    IsDownwardNetToZero g = (Antitone g ∧ IsGLB (Set.range g) 0) := by
+  simp [IsDownwardNetToZero]
 
 @[simp, grind =]
 theorem isDownwardNetToZero_iff {B X : Type*} [Preorder B] [PartialOrder X] [Zero X] (g : B → X) :
-    IsDownwardNetToZero g ↔ Antitone g ∧ IsGLB (Set.range g) 0 := Iff.rfl
+    IsDownwardNetToZero g ↔ Antitone g ∧ IsGLB (Set.range g) 0 := by
+  simp [IsDownwardNetToZero]
 
 theorem IsDownwardNetToZero.antitone {B X : Type*} [Preorder B] [PartialOrder X] [Zero X]
     {g : B → X} (hg : IsDownwardNetToZero g) : Antitone g := hg.1
@@ -172,6 +176,7 @@ section Convergence
 /-- A net `x : A → X` *order converges* to `x₀ : X` if there exists a downward net `g : B → X`
 indexed by a nonempty directed preorder `B` decreasing to `0` that eventually sandwiches `x α - x₀`
 within `[-g β, g β]`. -/
+@[expose, nolint defsWithUnderscore]
 def OrderConverges {A : Type*} {X : Type u} [Preorder A] [AddCommGroup X] [PartialOrder X]
     (x : A → X) (x₀ : X) : Prop :=
   ∃ (B : Type u) (_ : Preorder B) (_ : Nonempty B) (_ : IsDirectedOrder B) (g : B → X),
@@ -181,20 +186,21 @@ theorem orderConverges_def {A : Type*} {X : Type u} [Preorder A] [AddCommGroup X
     (x : A → X) (x₀ : X) :
     OrderConverges x x₀ =
       (∃ (B : Type u) (_ : Preorder B) (_ : Nonempty B) (_ : IsDirectedOrder B) (g : B → X),
-        IsDownwardNetToZero g ∧ ∀ β : B, ∃ α₀ : A, ∀ α ≥ α₀, -g β ≤ x α - x₀ ∧ x α - x₀ ≤ g β) :=
-  rfl
+        IsDownwardNetToZero g ∧ ∀ β : B, ∃ α₀ : A, ∀ α ≥ α₀, -g β ≤ x α - x₀ ∧ x α - x₀ ≤ g β) := by
+  simp [OrderConverges]
 
 @[simp, grind =]
 theorem orderConverges_iff {A : Type*} {X : Type u} [Preorder A] [AddCommGroup X] [PartialOrder X]
     (x : A → X) (x₀ : X) :
     OrderConverges x x₀ ↔
       ∃ (B : Type u) (_ : Preorder B) (_ : Nonempty B) (_ : IsDirectedOrder B) (g : B → X),
-        IsDownwardNetToZero g ∧ ∀ β : B, ∃ α₀ : A, ∀ α ≥ α₀, -g β ≤ x α - x₀ ∧ x α - x₀ ≤ g β :=
-  Iff.rfl
+        IsDownwardNetToZero g ∧ ∀ β : B, ∃ α₀ : A, ∀ α ≥ α₀, -g β ≤ x α - x₀ ∧ x α - x₀ ≤ g β := by
+  simp [OrderConverges]
 
 /-- A net `x : A → X` *relative uniform converges* (`ru`-converges) to `x₀ : X` if there exist
 `0 ≤ u` in `X` and a monotone sequence `α : ℕ → A` such that `x a - x₀` lies in
 `[-(n + 1)⁻¹ • u, (n + 1)⁻¹ • u]` for all `a ≥ α n`. -/
+@[expose, nolint defsWithUnderscore]
 def RuConverges {A X : Type*} [Preorder A] [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     (x : A → X) (x₀ : X) : Prop :=
   ∃ u : X, 0 ≤ u ∧ ∃ α : ℕ → A, Monotone α ∧
@@ -206,8 +212,8 @@ theorem ruConverges_def {A X : Type*} [Preorder A] [AddCommGroup X] [PartialOrde
     RuConverges x x₀ =
       (∃ u : X, 0 ≤ u ∧ ∃ α : ℕ → A, Monotone α ∧
         ∀ n : ℕ, ∀ a ≥ α n,
-          -(((n + 1 : ℕ) : ℝ)⁻¹ • u) ≤ x a - x₀ ∧ x a - x₀ ≤ ((n + 1 : ℕ) : ℝ)⁻¹ • u) :=
-  rfl
+          -(((n + 1 : ℕ) : ℝ)⁻¹ • u) ≤ x a - x₀ ∧ x a - x₀ ≤ ((n + 1 : ℕ) : ℝ)⁻¹ • u) := by
+  simp [RuConverges]
 
 @[simp, grind =]
 theorem ruConverges_iff {A X : Type*} [Preorder A] [AddCommGroup X] [PartialOrder X] [Module ℝ X]
@@ -215,12 +221,13 @@ theorem ruConverges_iff {A X : Type*} [Preorder A] [AddCommGroup X] [PartialOrde
     RuConverges x x₀ ↔
       ∃ u : X, 0 ≤ u ∧ ∃ α : ℕ → A, Monotone α ∧
         ∀ n : ℕ, ∀ a ≥ α n,
-          -(((n + 1 : ℕ) : ℝ)⁻¹ • u) ≤ x a - x₀ ∧ x a - x₀ ≤ ((n + 1 : ℕ) : ℝ)⁻¹ • u :=
-  Iff.rfl
+          -(((n + 1 : ℕ) : ℝ)⁻¹ • u) ≤ x a - x₀ ∧ x a - x₀ ≤ ((n + 1 : ℕ) : ℝ)⁻¹ • u := by
+  simp [RuConverges]
 
 /-- A family of nets `ℱ : B₀ → A → X` *collectively order converges to `0`* if a single downward
 net `g : B → X` indexed by a nonempty directed preorder `B` decreasing to `0` bounds `ℱ b α`
 uniformly in `b : B₀` for `α ≥ α₀(β)`. -/
+@[expose, nolint defsWithUnderscore]
 def CollOrderConvergesZero {B₀ A : Type*} {X : Type u} [Preorder A] [AddCommGroup X]
     [PartialOrder X] (ℱ : B₀ → A → X) : Prop :=
   ∃ (B : Type u) (_ : Preorder B) (_ : Nonempty B) (_ : IsDirectedOrder B) (g : B → X),
@@ -231,8 +238,8 @@ theorem collOrderConvergesZero_def {B₀ A : Type*} {X : Type u} [Preorder A] [A
     CollOrderConvergesZero ℱ =
       (∃ (B : Type u) (_ : Preorder B) (_ : Nonempty B) (_ : IsDirectedOrder B) (g : B → X),
         IsDownwardNetToZero g ∧
-          ∀ β : B, ∃ α₀ : A, ∀ α ≥ α₀, ∀ b : B₀, -g β ≤ ℱ b α ∧ ℱ b α ≤ g β) :=
-  rfl
+          ∀ β : B, ∃ α₀ : A, ∀ α ≥ α₀, ∀ b : B₀, -g β ≤ ℱ b α ∧ ℱ b α ≤ g β) := by
+  simp [CollOrderConvergesZero]
 
 @[simp, grind =]
 theorem collOrderConvergesZero_iff {B₀ A : Type*} {X : Type u} [Preorder A] [AddCommGroup X]
@@ -240,12 +247,13 @@ theorem collOrderConvergesZero_iff {B₀ A : Type*} {X : Type u} [Preorder A] [A
     CollOrderConvergesZero ℱ ↔
       ∃ (B : Type u) (_ : Preorder B) (_ : Nonempty B) (_ : IsDirectedOrder B) (g : B → X),
         IsDownwardNetToZero g ∧
-          ∀ β : B, ∃ α₀ : A, ∀ α ≥ α₀, ∀ b : B₀, -g β ≤ ℱ b α ∧ ℱ b α ≤ g β :=
-  Iff.rfl
+          ∀ β : B, ∃ α₀ : A, ∀ α ≥ α₀, ∀ b : B₀, -g β ≤ ℱ b α ∧ ℱ b α ≤ g β := by
+  simp [CollOrderConvergesZero]
 
 /-- A family of nets `ℱ : B₀ → A → X` *collectively `ru`-converges to `0`* if there exist `0 ≤ u`
 and a monotone sequence `α : ℕ → A` bounding `ℱ b a` uniformly in `b : B₀` by `(n + 1)⁻¹ • u`
 for `a ≥ α n`. -/
+@[expose, nolint defsWithUnderscore]
 def CollRuConvergesZero {B₀ A X : Type*} [Preorder A] [AddCommGroup X] [PartialOrder X]
     [Module ℝ X] (ℱ : B₀ → A → X) : Prop :=
   ∃ u : X, 0 ≤ u ∧ ∃ α : ℕ → A, Monotone α ∧
@@ -257,8 +265,8 @@ theorem collRuConvergesZero_def {B₀ A X : Type*} [Preorder A] [AddCommGroup X]
     CollRuConvergesZero ℱ =
       (∃ u : X, 0 ≤ u ∧ ∃ α : ℕ → A, Monotone α ∧
         ∀ n : ℕ, ∀ a ≥ α n, ∀ b : B₀,
-          -(((n + 1 : ℕ) : ℝ)⁻¹ • u) ≤ ℱ b a ∧ ℱ b a ≤ ((n + 1 : ℕ) : ℝ)⁻¹ • u) :=
-  rfl
+          -(((n + 1 : ℕ) : ℝ)⁻¹ • u) ≤ ℱ b a ∧ ℱ b a ≤ ((n + 1 : ℕ) : ℝ)⁻¹ • u) := by
+  simp [CollRuConvergesZero]
 
 @[simp, grind =]
 theorem collRuConvergesZero_iff {B₀ A X : Type*} [Preorder A] [AddCommGroup X] [PartialOrder X]
@@ -266,8 +274,8 @@ theorem collRuConvergesZero_iff {B₀ A X : Type*} [Preorder A] [AddCommGroup X]
     CollRuConvergesZero ℱ ↔
       ∃ u : X, 0 ≤ u ∧ ∃ α : ℕ → A, Monotone α ∧
         ∀ n : ℕ, ∀ a ≥ α n, ∀ b : B₀,
-          -(((n + 1 : ℕ) : ℝ)⁻¹ • u) ≤ ℱ b a ∧ ℱ b a ≤ ((n + 1 : ℕ) : ℝ)⁻¹ • u :=
-  Iff.rfl
+          -(((n + 1 : ℕ) : ℝ)⁻¹ • u) ≤ ℱ b a ∧ ℱ b a ≤ ((n + 1 : ℕ) : ℝ)⁻¹ • u := by
+  simp [CollRuConvergesZero]
 
 /-- Order convergence `x_α → x₀` is equivalent to collective order convergence to `0` of the
 singleton family `{(x_α - x₀)}`. -/
@@ -333,17 +341,21 @@ section Archimedean
 
 /-- An ordered real vector space `X` is *Archimedean* if `0 ≤ y` and `(n : ℝ) • x ≤ y` for all
 `n : ℕ` imply `x ≤ 0`. -/
-def IsArchimedeanOrderedSpace (X : Type*) [AddCommGroup X] [PartialOrder X] [Module ℝ X] : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsArchimedeanOrderedSpace (X : Type*) [AddCommGroup X] [PartialOrder X] [Module ℝ X] :
+    Prop :=
   ∀ x y : X, 0 ≤ y → (∀ n : ℕ, (n : ℝ) • x ≤ y) → x ≤ 0
 
 theorem isArchimedeanOrderedSpace_def (X : Type*) [AddCommGroup X] [PartialOrder X] [Module ℝ X] :
     IsArchimedeanOrderedSpace X =
-      (∀ x y : X, 0 ≤ y → (∀ n : ℕ, (n : ℝ) • x ≤ y) → x ≤ 0) := rfl
+      (∀ x y : X, 0 ≤ y → (∀ n : ℕ, (n : ℝ) • x ≤ y) → x ≤ 0) := by
+  simp [IsArchimedeanOrderedSpace]
 
 @[simp, grind =]
 theorem isArchimedeanOrderedSpace_iff (X : Type*) [AddCommGroup X] [PartialOrder X] [Module ℝ X] :
     IsArchimedeanOrderedSpace X ↔
-      ∀ x y : X, 0 ≤ y → (∀ n : ℕ, (n : ℝ) • x ≤ y) → x ≤ 0 := Iff.rfl
+      ∀ x y : X, 0 ≤ y → (∀ n : ℕ, (n : ℝ) • x ≤ y) → x ≤ 0 := by
+  simp [IsArchimedeanOrderedSpace]
 
 /-- An ordered real vector space is Archimedean if and only if `((n + 1)⁻¹ • b)_{n : ℕ}`
 decreases to `0` for every `0 ≤ b`. -/
@@ -414,6 +426,7 @@ section OperatorClasses
 /-- A set `𝒯` of linear operators from `X` to `Y` is *collectively order bounded* (`L_ob`) if for
 every order interval `[a, b]` in `X` there exists an order interval `[u, v]` in `Y` containing
 `𝒯[a, b]`. -/
+@[expose, nolint defsWithUnderscore]
 def IsCollOrderBounded {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) : Prop :=
   ∀ a b : X, ∃ u v : Y, ∀ T ∈ 𝒯, ∀ x ∈ Set.Icc a b, T x ∈ Set.Icc u v
@@ -421,18 +434,21 @@ def IsCollOrderBounded {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module �
 theorem isCollOrderBounded_def {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) :
     IsCollOrderBounded 𝒯 =
-      (∀ a b : X, ∃ u v : Y, ∀ T ∈ 𝒯, ∀ x ∈ Set.Icc a b, T x ∈ Set.Icc u v) := rfl
+      (∀ a b : X, ∃ u v : Y, ∀ T ∈ 𝒯, ∀ x ∈ Set.Icc a b, T x ∈ Set.Icc u v) := by
+  simp [IsCollOrderBounded]
 
 @[simp, grind =]
 theorem isCollOrderBounded_iff {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) :
     IsCollOrderBounded 𝒯 ↔
-      ∀ a b : X, ∃ u v : Y, ∀ T ∈ 𝒯, ∀ x ∈ Set.Icc a b, T x ∈ Set.Icc u v := Iff.rfl
+      ∀ a b : X, ∃ u v : Y, ∀ T ∈ 𝒯, ∀ x ∈ Set.Icc a b, T x ∈ Set.Icc u v := by
+  simp [IsCollOrderBounded]
 
 /-- A set `𝒯` of linear operators from `X` to `Y` is *collectively order continuous* (`L_oc`) if
 `𝒯 x_α` collectively order converges to `0` whenever `x_α` order converges to `0`. -/
-def IsCollOrderContinuous {X : Type u} {Y : Type v} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
-    [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsCollOrderContinuous {X : Type u} {Y : Type v} [AddCommGroup X] [PartialOrder X]
+    [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) : Prop :=
   ∀ (A : Type u) [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X),
     OrderConverges x 0 → CollOrderConvergesZero (fun (T : 𝒯) (α : A) ↦ T.1 (x α))
 
@@ -440,19 +456,22 @@ theorem isCollOrderContinuous_def {X : Type u} {Y : Type v} [AddCommGroup X] [Pa
     [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) :
     IsCollOrderContinuous 𝒯 =
       (∀ (A : Type u) [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X),
-        OrderConverges x 0 → CollOrderConvergesZero (fun (T : 𝒯) (α : A) ↦ T.1 (x α))) := rfl
+        OrderConverges x 0 → CollOrderConvergesZero (fun (T : 𝒯) (α : A) ↦ T.1 (x α))) := by
+  simp [IsCollOrderContinuous]
 
 @[simp, grind =]
 theorem isCollOrderContinuous_iff {X : Type u} {Y : Type v} [AddCommGroup X] [PartialOrder X]
     [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) :
     IsCollOrderContinuous 𝒯 ↔
       ∀ (A : Type u) [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X),
-        OrderConverges x 0 → CollOrderConvergesZero (fun (T : 𝒯) (α : A) ↦ T.1 (x α)) := Iff.rfl
+        OrderConverges x 0 → CollOrderConvergesZero (fun (T : 𝒯) (α : A) ↦ T.1 (x α)) := by
+  simp [IsCollOrderContinuous]
 
 /-- A set `𝒯` of linear operators from `X` to `Y` is *collectively `ru`-continuous* (`L_ruc`) if
 `𝒯 x_α` collectively `ru`-converges to `0` whenever `x_α` `ru`-converges to `0`. -/
-def IsCollRuContinuous {X : Type u} {Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
-    [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsCollRuContinuous {X : Type u} {Y : Type*} [AddCommGroup X] [PartialOrder X]
+    [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) : Prop :=
   ∀ (A : Type u) [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X),
     RuConverges x 0 → CollRuConvergesZero (fun (T : 𝒯) (α : A) ↦ T.1 (x α))
 
@@ -460,20 +479,24 @@ theorem isCollRuContinuous_def {X : Type u} {Y : Type*} [AddCommGroup X] [Partia
     [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) :
     IsCollRuContinuous 𝒯 =
       (∀ (A : Type u) [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X),
-        RuConverges x 0 → CollRuConvergesZero (fun (T : 𝒯) (α : A) ↦ T.1 (x α))) := rfl
+        RuConverges x 0 → CollRuConvergesZero (fun (T : 𝒯) (α : A) ↦ T.1 (x α))) := by
+  simp [IsCollRuContinuous]
 
 @[simp, grind =]
 theorem isCollRuContinuous_iff {X : Type u} {Y : Type*} [AddCommGroup X] [PartialOrder X]
     [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) :
     IsCollRuContinuous 𝒯 ↔
       ∀ (A : Type u) [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X),
-        RuConverges x 0 → CollRuConvergesZero (fun (T : 𝒯) (α : A) ↦ T.1 (x α)) := Iff.rfl
+        RuConverges x 0 → CollRuConvergesZero (fun (T : 𝒯) (α : A) ↦ T.1 (x α)) := by
+  simp [IsCollRuContinuous]
 
 /-- A set `𝒯` of linear operators from an ordered vector space `X` to an ordered seminormed
 space `Y` is *collectively almost order bounded* (`L_aob`) if for every `[a, b] ⊆ X` and `ε > 0`
 there exists `[u, v] ⊆ Y` such that `𝒯[a, b] ⊆ [u, v] + ε B_Y`. -/
-def IsCollAlmostOrderBounded {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
-    [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] [PartialOrder Y] (𝒯 : Set (X →ₗ[ℝ] Y)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsCollAlmostOrderBounded {X Y : Type*} [AddCommGroup X] [PartialOrder X]
+    [Module ℝ X] [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] [PartialOrder Y]
+    (𝒯 : Set (X →ₗ[ℝ] Y)) : Prop :=
   ∀ a b : X, ∀ ε : ℝ, 0 < ε → ∃ u v : Y,
     ∀ T ∈ 𝒯, ∀ x ∈ Set.Icc a b,
       ∃ y ∈ Set.Icc u v, ∃ z ∈ Metric.closedBall (0 : Y) 1, T x = y + ε • z
@@ -483,7 +506,8 @@ theorem isCollAlmostOrderBounded_def {X Y : Type*} [AddCommGroup X] [PartialOrde
     IsCollAlmostOrderBounded 𝒯 =
       (∀ a b : X, ∀ ε : ℝ, 0 < ε → ∃ u v : Y,
         ∀ T ∈ 𝒯, ∀ x ∈ Set.Icc a b,
-          ∃ y ∈ Set.Icc u v, ∃ z ∈ Metric.closedBall (0 : Y) 1, T x = y + ε • z) := rfl
+          ∃ y ∈ Set.Icc u v, ∃ z ∈ Metric.closedBall (0 : Y) 1, T x = y + ε • z) := by
+  simp [IsCollAlmostOrderBounded]
 
 @[simp, grind =]
 theorem isCollAlmostOrderBounded_iff {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
@@ -491,25 +515,29 @@ theorem isCollAlmostOrderBounded_iff {X Y : Type*} [AddCommGroup X] [PartialOrde
     IsCollAlmostOrderBounded 𝒯 ↔
       ∀ a b : X, ∀ ε : ℝ, 0 < ε → ∃ u v : Y,
         ∀ T ∈ 𝒯, ∀ x ∈ Set.Icc a b,
-          ∃ y ∈ Set.Icc u v, ∃ z ∈ Metric.closedBall (0 : Y) 1, T x = y + ε • z := Iff.rfl
+          ∃ y ∈ Set.Icc u v, ∃ z ∈ Metric.closedBall (0 : Y) 1, T x = y + ε • z := by
+  simp [IsCollAlmostOrderBounded]
 
 /-- A set `𝒯` of linear operators from an ordered vector space `X` to a seminormed space `Y` is
 *collectively order to norm bounded* (`L_onb`) if `𝒯[a, b]` is norm bounded for every order
 interval `[a, b]` in `X`. -/
-def IsCollOrderToNormBounded {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
-    [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsCollOrderToNormBounded {X Y : Type*} [AddCommGroup X] [PartialOrder X]
+    [Module ℝ X] [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) : Prop :=
   ∀ a b : X, Bornology.IsBounded (⋃ T ∈ 𝒯, T '' Set.Icc a b)
 
 theorem isCollOrderToNormBounded_def {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) :
     IsCollOrderToNormBounded 𝒯 =
-      (∀ a b : X, Bornology.IsBounded (⋃ T ∈ 𝒯, T '' Set.Icc a b)) := rfl
+      (∀ a b : X, Bornology.IsBounded (⋃ T ∈ 𝒯, T '' Set.Icc a b)) := by
+  simp [IsCollOrderToNormBounded]
 
 @[simp, grind =]
 theorem isCollOrderToNormBounded_iff {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) :
     IsCollOrderToNormBounded 𝒯 ↔
-      ∀ a b : X, Bornology.IsBounded (⋃ T ∈ 𝒯, T '' Set.Icc a b) := Iff.rfl
+      ∀ a b : X, Bornology.IsBounded (⋃ T ∈ 𝒯, T '' Set.Icc a b) := by
+  simp [IsCollOrderToNormBounded]
 
 /-- Every collectively order bounded set of operators is collectively almost order bounded. -/
 theorem IsCollOrderBounded.isCollAlmostOrderBounded {X Y : Type*} [AddCommGroup X] [PartialOrder X]
@@ -623,18 +651,21 @@ theorem isCollOrderToNormBounded_iff_forall_nonneg {X Y : Type*} [AddCommGroup X
 
 /-- A linear operator `T : X →ₗ[ℝ] Y` is *order bounded* if it maps every order interval `[a, b]`
 in `X` into some order interval `[u, v]` in `Y`. -/
+@[expose, nolint defsWithUnderscore]
 def IsOrderBoundedOp {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (T : X →ₗ[ℝ] Y) : Prop :=
   ∀ a b : X, ∃ u v : Y, ∀ x ∈ Set.Icc a b, T x ∈ Set.Icc u v
 
 theorem isOrderBoundedOp_def {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (T : X →ₗ[ℝ] Y) :
-    IsOrderBoundedOp T = (∀ a b : X, ∃ u v : Y, ∀ x ∈ Set.Icc a b, T x ∈ Set.Icc u v) := rfl
+    IsOrderBoundedOp T = (∀ a b : X, ∃ u v : Y, ∀ x ∈ Set.Icc a b, T x ∈ Set.Icc u v) := by
+  simp [IsOrderBoundedOp]
 
 @[simp, grind =]
 theorem isOrderBoundedOp_iff {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (T : X →ₗ[ℝ] Y) :
-    IsOrderBoundedOp T ↔ ∀ a b : X, ∃ u v : Y, ∀ x ∈ Set.Icc a b, T x ∈ Set.Icc u v := Iff.rfl
+    IsOrderBoundedOp T ↔ ∀ a b : X, ∃ u v : Y, ∀ x ∈ Set.Icc a b, T x ∈ Set.Icc u v := by
+  simp [IsOrderBoundedOp]
 
 theorem isOrderBoundedOp_iff_isCollOrderBounded_singleton {X Y : Type*} [AddCommGroup X]
     [PartialOrder X] [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y]
@@ -644,8 +675,9 @@ theorem isOrderBoundedOp_iff_isCollOrderBounded_singleton {X Y : Type*} [AddComm
 
 /-- A linear operator `T : X →ₗ[ℝ] Y` is *order continuous* if `T (x α)` order converges to `0`
 whenever `x` order converges to `0`. -/
-def IsOrderContinuousOp {X : Type u} {Y : Type v} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
-    [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (T : X →ₗ[ℝ] Y) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsOrderContinuousOp {X : Type u} {Y : Type v} [AddCommGroup X] [PartialOrder X]
+    [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (T : X →ₗ[ℝ] Y) : Prop :=
   ∀ (A : Type u) [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X),
     OrderConverges x 0 → OrderConverges (fun α : A ↦ T (x α)) 0
 
@@ -653,14 +685,16 @@ theorem isOrderContinuousOp_def {X : Type u} {Y : Type v} [AddCommGroup X] [Part
     [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (T : X →ₗ[ℝ] Y) :
     IsOrderContinuousOp T =
       (∀ (A : Type u) [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X),
-        OrderConverges x 0 → OrderConverges (fun α : A ↦ T (x α)) 0) := rfl
+        OrderConverges x 0 → OrderConverges (fun α : A ↦ T (x α)) 0) := by
+  simp [IsOrderContinuousOp]
 
 @[simp, grind =]
 theorem isOrderContinuousOp_iff {X : Type u} {Y : Type v} [AddCommGroup X] [PartialOrder X]
     [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (T : X →ₗ[ℝ] Y) :
     IsOrderContinuousOp T ↔
       ∀ (A : Type u) [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X),
-        OrderConverges x 0 → OrderConverges (fun α : A ↦ T (x α)) 0 := Iff.rfl
+        OrderConverges x 0 → OrderConverges (fun α : A ↦ T (x α)) 0 := by
+  simp [IsOrderContinuousOp]
 
 theorem isOrderContinuousOp_iff_isCollOrderContinuous_singleton {X : Type u} {Y : Type v}
     [AddCommGroup X] [PartialOrder X] [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y]
@@ -680,8 +714,9 @@ theorem isOrderContinuousOp_iff_isCollOrderContinuous_singleton {X : Type u} {Y 
 
 /-- A linear operator `T : X →ₗ[ℝ] Y` is *relative uniform continuous* (`ru`-continuous) if
 `T (x α)` `ru`-converges to `0` whenever `x` `ru`-converges to `0`. -/
-def IsRuContinuousOp {X : Type u} {Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
-    [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (T : X →ₗ[ℝ] Y) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsRuContinuousOp {X : Type u} {Y : Type*} [AddCommGroup X] [PartialOrder X]
+    [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (T : X →ₗ[ℝ] Y) : Prop :=
   ∀ (A : Type u) [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X),
     RuConverges x 0 → RuConverges (fun α : A ↦ T (x α)) 0
 
@@ -689,14 +724,16 @@ theorem isRuContinuousOp_def {X : Type u} {Y : Type*} [AddCommGroup X] [PartialO
     [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (T : X →ₗ[ℝ] Y) :
     IsRuContinuousOp T =
       (∀ (A : Type u) [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X),
-        RuConverges x 0 → RuConverges (fun α : A ↦ T (x α)) 0) := rfl
+        RuConverges x 0 → RuConverges (fun α : A ↦ T (x α)) 0) := by
+  simp [IsRuContinuousOp]
 
 @[simp, grind =]
 theorem isRuContinuousOp_iff {X : Type u} {Y : Type*} [AddCommGroup X] [PartialOrder X]
     [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y] (T : X →ₗ[ℝ] Y) :
     IsRuContinuousOp T ↔
       ∀ (A : Type u) [Preorder A] [Nonempty A] [IsDirectedOrder A] (x : A → X),
-        RuConverges x 0 → RuConverges (fun α : A ↦ T (x α)) 0 := Iff.rfl
+        RuConverges x 0 → RuConverges (fun α : A ↦ T (x α)) 0 := by
+  simp [IsRuContinuousOp]
 
 theorem isRuContinuousOp_iff_isCollRuContinuous_singleton {X : Type u} {Y : Type*}
     [AddCommGroup X] [PartialOrder X] [Module ℝ X] [AddCommGroup Y] [PartialOrder Y] [Module ℝ Y]
@@ -713,18 +750,21 @@ theorem isRuContinuousOp_iff_isCollRuContinuous_singleton {X : Type u} {Y : Type
 
 /-- A linear operator `T : X →ₗ[ℝ] Y` from an ordered vector space to a seminormed space is
 *order to norm bounded* if `T '' [a, b]` is norm bounded for every order interval `[a, b]`. -/
+@[expose, nolint defsWithUnderscore]
 def IsOrderToNormBoundedOp {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] (T : X →ₗ[ℝ] Y) : Prop :=
   ∀ a b : X, Bornology.IsBounded (T '' Set.Icc a b)
 
 theorem isOrderToNormBoundedOp_def {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] (T : X →ₗ[ℝ] Y) :
-    IsOrderToNormBoundedOp T = (∀ a b : X, Bornology.IsBounded (T '' Set.Icc a b)) := rfl
+    IsOrderToNormBoundedOp T = (∀ a b : X, Bornology.IsBounded (T '' Set.Icc a b)) := by
+  simp [IsOrderToNormBoundedOp]
 
 @[simp, grind =]
 theorem isOrderToNormBoundedOp_iff {X Y : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     [SeminormedAddCommGroup Y] [NormedSpace ℝ Y] (T : X →ₗ[ℝ] Y) :
-    IsOrderToNormBoundedOp T ↔ ∀ a b : X, Bornology.IsBounded (T '' Set.Icc a b) := Iff.rfl
+    IsOrderToNormBoundedOp T ↔ ∀ a b : X, Bornology.IsBounded (T '' Set.Icc a b) := by
+  simp [IsOrderToNormBoundedOp]
 
 theorem isOrderToNormBoundedOp_iff_isCollOrderToNormBounded_singleton {X Y : Type*}
     [AddCommGroup X] [PartialOrder X] [Module ℝ X] [SeminormedAddCommGroup Y] [NormedSpace ℝ Y]

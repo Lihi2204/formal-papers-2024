@@ -67,10 +67,10 @@ Harrington, and Tillmann (`arXiv:2411.04572v1`), proved under standard Lean axio
 ## Source correspondence
 
 - `ms.tex` (`arXiv:2411.04572v1`):
-  - Section 2.2 (`\label{sec:background_from_Dgr}`, lines 316–337): `adjOrEq`,
+  - Section 2.2 (lines 316–337): `adjOrEq`,
     `HasReciprocalEdge`, `isOriented_iff_not_hasReciprocalEdge`, and Definition 2.15(1, 3)
     (`IsWeakDigraphMap`, `IsStrongDigraphMap`).
-  - Section 3 (`\label{sec:abstract_1sh}`, lines 589–783):
+  - Section 3 (lines 589–783):
     - Definition 3.1 & Remark 3.2 (lines 594–613): `OneStepSystem`, `OneStepSystem.OneStep`,
       `OneStepSystem.OneStepHomotopic`, `OneStepSystem.Homotopic`, `homotopic_iff_toWCC_eq`,
       `homotopic_iff_exists_zigZag`, `equivalence_homotopic`, `homotopicSetoid`.
@@ -78,11 +78,11 @@ Harrington, and Tillmann (`arXiv:2411.04572v1`), proved under standard Lean axio
       `OneStepSystem.pullback`, `pullback_comp`, `isWeakDigraphMap_pullback`,
       `isWeakDigraphMap_map_iff_le_pullback`, `isStrongDigraphMap_pullback_loopless`,
       `pullbackLooplessEmbedding`, `pullbackLooplessIso`, `pullbackIsoOfRefl`.
-    - Lemma 3.5 (`\label{lem:system_pullback}`, lines 636–667): `Homotopic.map_of_pullback`,
+    - Lemma 3.5 (lines 636–667): `Homotopic.map_of_pullback`,
       `pullback_homotopic_iff_of_full`.
-    - Definitions 3.6–3.7 & Lemma 3.8 (`\label{lem:system_transitive}`, lines 672–730):
+    - Definitions 3.6–3.7 & Lemma 3.8 (lines 672–730):
       `ObjHomotopyEquiv`, `IsTransitive`, `IsTransitive.equivalence_objHomotopyEquiv`.
-    - Corollary 3.9 (`\label{cor:pullback_transitivity}`, lines 734–736) & Corollary 3.10
+    - Corollary 3.9 (lines 734–736) & Corollary 3.10
       (lines 738–747): `IsTransitive.pullback`, `ObjHomotopyEquiv.map_of_pullback`,
       `pullback_objHomotopyEquiv_iff_of_full`.
     - Definition 3.11 & Lemma 3.12 (lines 751–780): `CylinderFunctor`, `IsOneStepHomotopy`,
@@ -93,7 +93,7 @@ Harrington, and Tillmann (`arXiv:2411.04572v1`), proved under standard Lean axio
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -106,7 +106,7 @@ universe v₁ v₂ v₃ u₁ u₂ u₃
 section DigraphPrimitives
 
 /-- Reflexive adjacency in a digraph `G`: either `u = v` or there is a directed edge `u → v`. -/
-def adjOrEq {V : Type*} (G : Digraph V) (u v : V) : Prop := u = v ∨ G.Adj u v
+@[expose] def adjOrEq {V : Type*} (G : Digraph V) (u v : V) : Prop := u = v ∨ G.Adj u v
 lemma adjOrEq_def {V : Type*} (G : Digraph V) (u v : V) :
     adjOrEq G u v = (u = v ∨ G.Adj u v) := rfl
 @[simp, grind =] theorem adjOrEq_iff {V : Type*} {G : Digraph V} {u v : V} :
@@ -124,7 +124,8 @@ theorem adjOrEq_mono {V : Type*} {G₁ G₂ : Digraph V} (hle : G₁ ≤ G₂) {
   h.imp id (@hle u v)
 
 /-- Two vertices `u, v` carry a reciprocal edge in `G` if `G.Adj u v` and `G.Adj v u` hold. -/
-def HasReciprocalEdge {V : Type*} (G : Digraph V) (u v : V) : Prop := G.Adj u v ∧ G.Adj v u
+@[expose] def HasReciprocalEdge {V : Type*} (G : Digraph V) (u v : V) : Prop :=
+  G.Adj u v ∧ G.Adj v u
 lemma hasReciprocalEdge_def {V : Type*} (G : Digraph V) (u v : V) :
     HasReciprocalEdge G u v = (G.Adj u v ∧ G.Adj v u) := rfl
 @[simp, grind =] theorem hasReciprocalEdge_iff {V : Type*} {G : Digraph V} {u v : V} :
@@ -143,7 +144,8 @@ theorem isOriented_iff_not_hasReciprocalEdge {V : Type*} {G : Digraph V} :
 /-- A vertex map `f : V₁ → V₂` is a weak digraph map from `G₁` to `G₂` if every directed edge
 `u → v` in `G₁` maps either to a single vertex `f u = f v` or to a directed edge `f u → f v` in
 `G₂`. -/
-def IsWeakDigraphMap {V₁ V₂ : Type*} (G₁ : Digraph V₁) (G₂ : Digraph V₂) (f : V₁ → V₂) : Prop :=
+@[expose] def IsWeakDigraphMap {V₁ V₂ : Type*} (G₁ : Digraph V₁) (G₂ : Digraph V₂)
+    (f : V₁ → V₂) : Prop :=
   ∀ ⦃u v : V₁⦄, G₁.Adj u v → adjOrEq G₂ (f u) (f v)
 lemma isWeakDigraphMap_def {V₁ V₂ : Type*} (G₁ : Digraph V₁) (G₂ : Digraph V₂) (f : V₁ → V₂) :
     IsWeakDigraphMap G₁ G₂ f = ∀ ⦃u v : V₁⦄, G₁.Adj u v → adjOrEq G₂ (f u) (f v) := rfl
@@ -181,7 +183,8 @@ theorem IsWeakDigraphMap.toWCC_eq {V₁ V₂ : Type*} {G₁ : Digraph V₁} {G�
 
 /-- A vertex map `f : V₁ → V₂` is a strong digraph map from `G₁` to `G₂` if every directed edge
 `u → v` in `G₁` maps to a directed edge `f u → f v` in `G₂`. -/
-def IsStrongDigraphMap {V₁ V₂ : Type*} (G₁ : Digraph V₁) (G₂ : Digraph V₂) (f : V₁ → V₂) : Prop :=
+@[expose] def IsStrongDigraphMap {V₁ V₂ : Type*} (G₁ : Digraph V₁) (G₂ : Digraph V₂)
+    (f : V₁ → V₂) : Prop :=
   ∀ ⦃u v : V₁⦄, G₁.Adj u v → G₂.Adj (f u) (f v)
 lemma isStrongDigraphMap_def {V₁ V₂ : Type*} (G₁ : Digraph V₁) (G₂ : Digraph V₂) (f : V₁ → V₂) :
     IsStrongDigraphMap G₁ G₂ f = ∀ ⦃u v : V₁⦄, G₁.Adj u v → G₂.Adj (f u) (f v) := rfl
@@ -201,8 +204,8 @@ theorem IsStrongDigraphMap.comp {V₁ V₂ V₃ : Type*} {G₁ : Digraph V₁} {
     (hf : IsStrongDigraphMap G₁ G₂ f) : IsStrongDigraphMap G₁ G₃ (g ∘ f) :=
   fun _ _ huv ↦ hg (hf huv)
 /-- Bundle a strong digraph map `f` as a canonical `Digraph.Hom`. -/
-def IsStrongDigraphMap.toHom {V₁ V₂ : Type*} {G₁ : Digraph V₁} {G₂ : Digraph V₂} {f : V₁ → V₂}
-    (hf : IsStrongDigraphMap G₁ G₂ f) : G₁.Hom G₂ := ⟨f, @hf⟩
+@[expose] def IsStrongDigraphMap.toHom {V₁ V₂ : Type*} {G₁ : Digraph V₁} {G₂ : Digraph V₂}
+    {f : V₁ → V₂} (hf : IsStrongDigraphMap G₁ G₂ f) : G₁.Hom G₂ := ⟨f, @hf⟩
 @[simp] theorem IsStrongDigraphMap.coe_toHom {V₁ V₂ : Type*} {G₁ : Digraph V₁} {G₂ : Digraph V₂}
     {f : V₁ → V₂} (hf : IsStrongDigraphMap G₁ G₂ f) : (hf.toHom : V₁ → V₂) = f := rfl
 /-- An injective weak digraph map out of a loopless digraph is a strong digraph map. -/
@@ -228,7 +231,7 @@ variable {C : Type u₁} [Category.{v₁} C]
 
 /-- A directional one-step `S`-homotopy from `f` to `g` is a directed edge `f → g` in
 `S.homDigraph C₁ C₂`. -/
-def OneStep (S : OneStepSystem C) {C₁ C₂ : C} (f g : C₁ ⟶ C₂) : Prop :=
+@[expose] def OneStep (S : OneStepSystem C) {C₁ C₂ : C} (f g : C₁ ⟶ C₂) : Prop :=
   (S.homDigraph C₁ C₂).Adj f g
 lemma oneStep_def (S : OneStepSystem C) {C₁ C₂ : C} (f g : C₁ ⟶ C₂) :
     S.OneStep f g = (S.homDigraph C₁ C₂).Adj f g := rfl
@@ -241,7 +244,7 @@ theorem ext_oneStep {S₁ S₂ : OneStepSystem C}
 
 /-- Two morphisms `f, g : C₁ ⟶ C₂` are one-step `S`-homotopic (`f ≃_{S, 1} g`) if there is a
 one-step homotopy from `f` to `g` or from `g` to `f`. -/
-def OneStepHomotopic (S : OneStepSystem C) {C₁ C₂ : C} (f g : C₁ ⟶ C₂) : Prop :=
+@[expose] def OneStepHomotopic (S : OneStepSystem C) {C₁ C₂ : C} (f g : C₁ ⟶ C₂) : Prop :=
   S.OneStep f g ∨ S.OneStep g f
 lemma oneStepHomotopic_def (S : OneStepSystem C) {C₁ C₂ : C} (f g : C₁ ⟶ C₂) :
     S.OneStepHomotopic f g = (S.OneStep f g ∨ S.OneStep g f) := rfl
@@ -262,7 +265,7 @@ theorem oneStepHomotopic_comm {S : OneStepSystem C} {C₁ C₂ : C} {f g : C₁ 
 
 /-- Two morphisms `f, g : C₁ ⟶ C₂` are `S`-homotopic (`f ≃_S g`) if they are related by the
 equivalence closure of `S.OneStep`. -/
-def Homotopic (S : OneStepSystem C) {C₁ C₂ : C} (f g : C₁ ⟶ C₂) : Prop :=
+@[expose] def Homotopic (S : OneStepSystem C) {C₁ C₂ : C} (f g : C₁ ⟶ C₂) : Prop :=
   EqvGen (S.homDigraph C₁ C₂).Adj f g
 lemma homotopic_def (S : OneStepSystem C) {C₁ C₂ : C} (f g : C₁ ⟶ C₂) :
     S.Homotopic f g = EqvGen (S.homDigraph C₁ C₂).Adj f g := rfl
@@ -352,7 +355,7 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 
 /-- The pull-back system `μ* S` of one-step homotopies along a functor `μ : C ⥤ D`, with a
 one-step homotopy `f → g` whenever `μ.map f = μ.map g` or `S.OneStep (μ.map f) (μ.map g)`. -/
-def pullback (μ : C ⥤ D) (S : OneStepSystem D) : OneStepSystem C where
+@[expose] def pullback (μ : C ⥤ D) (S : OneStepSystem D) : OneStepSystem C where
   homDigraph C₁ C₂ := ⟨fun f g ↦ adjOrEq (S.homDigraph (μ.obj C₁) (μ.obj C₂)) (μ.map f) (μ.map g)⟩
 lemma pullback_def (μ : C ⥤ D) (S : OneStepSystem D) :
     S.pullback μ =
@@ -481,7 +484,7 @@ noncomputable def pullbackLooplessIso (μ : C ⥤ D) [μ.Full] [μ.Faithful] (S 
   right_inv g := μ.map_preimage g
   map_rel_iff' := (pullbackLooplessEmbedding μ S C₁ C₂).map_rel_iff
 @[simp] theorem pullbackLooplessIso_apply (μ : C ⥤ D) [μ.Full] [μ.Faithful] (S : OneStepSystem D)
-    (C₁ C₂ : C) (f : C₁ ⟶ C₂) : pullbackLooplessIso μ S C₁ C₂ f = μ.map f := rfl
+    (C₁ C₂ : C) (f : C₁ ⟶ C₂) : pullbackLooplessIso μ S C₁ C₂ f = μ.map f := by rfl
 
 /-- When `μ` is full and faithful and `S` is reflexive, `μ.map` induces a digraph isomorphism
 between `(S.pullback μ).homDigraph C₁ C₂` and `S.homDigraph (μ.obj C₁) (μ.obj C₂)`. -/
@@ -495,7 +498,7 @@ noncomputable def pullbackIsoOfRefl (μ : C ⥤ D) [μ.Full] [μ.Faithful] (S : 
   map_rel_iff' := (pullback_oneStep_iff_of_refl hrefl).symm
 @[simp] theorem pullbackIsoOfRefl_apply (μ : C ⥤ D) [μ.Full] [μ.Faithful] (S : OneStepSystem D)
     (hrefl : ∀ ⦃X Y : D⦄ (h : X ⟶ Y), S.OneStep h h) (C₁ C₂ : C) (f : C₁ ⟶ C₂) :
-    pullbackIsoOfRefl μ S hrefl C₁ C₂ f = μ.map f := rfl
+    pullbackIsoOfRefl μ S hrefl C₁ C₂ f = μ.map f := by rfl
 
 /-- Every functor `μ : C ⥤ D` maps `(S.pullback μ)`-homotopic morphisms to `S`-homotopic
 morphisms. -/
@@ -538,7 +541,7 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 /-- Two objects `C₁, C₂ : C` are `S`-homotopy equivalent (`C₁ ≃_S C₂`) if there exist morphisms
 `f : C₁ ⟶ C₂` and `g : C₂ ⟶ C₁` whose composites `f ≫ g` and `g ≫ f` are `S`-homotopic to `𝟙 C₁`
 and `𝟙 C₂`. -/
-def ObjHomotopyEquiv (S : OneStepSystem C) (C₁ C₂ : C) : Prop :=
+@[expose] def ObjHomotopyEquiv (S : OneStepSystem C) (C₁ C₂ : C) : Prop :=
   ∃ (f : C₁ ⟶ C₂) (g : C₂ ⟶ C₁), S.Homotopic (f ≫ g) (𝟙 C₁) ∧ S.Homotopic (g ≫ f) (𝟙 C₂)
 lemma objHomotopyEquiv_def (S : OneStepSystem C) (C₁ C₂ : C) :
     S.ObjHomotopyEquiv C₁ C₂ =
@@ -563,7 +566,7 @@ theorem ObjHomotopyEquiv.of_iso {S : OneStepSystem C} {C₁ C₂ : C} (e : C₁ 
 
 /-- A system `S` of one-step homotopies is transitive if `S`-homotopy of morphisms is preserved by
 pre-composition and post-composition. -/
-def IsTransitive (S : OneStepSystem C) : Prop :=
+@[expose] def IsTransitive (S : OneStepSystem C) : Prop :=
   ∀ ⦃C₀ C₁ C₂ C₃ : C⦄ ⦃g₁ g₂ : C₁ ⟶ C₂⦄ (f : C₀ ⟶ C₁) (h : C₂ ⟶ C₃),
     S.Homotopic g₁ g₂ → S.Homotopic (f ≫ g₁) (f ≫ g₂) ∧ S.Homotopic (g₁ ≫ h) (g₂ ≫ h)
 lemma isTransitive_def (S : OneStepSystem C) :
@@ -707,7 +710,7 @@ def id (C : Type u₁) [Category.{v₁} C] : CylinderFunctor C where
 
 /-- A morphism `F : Cyl.cyl.obj C₁ ⟶ C₂` is a one-step homotopy from `f` to `g` with respect to
 `Cyl` if `Cyl.ι₀.app C₁ ≫ F = f` and `Cyl.ι₁.app C₁ ≫ F = g`. -/
-def IsOneStepHomotopy (Cyl : CylinderFunctor C) {C₁ C₂ : C} (f g : C₁ ⟶ C₂)
+@[expose] def IsOneStepHomotopy (Cyl : CylinderFunctor C) {C₁ C₂ : C} (f g : C₁ ⟶ C₂)
     (F : Cyl.cyl.obj C₁ ⟶ C₂) : Prop :=
   Cyl.ι₀.app C₁ ≫ F = f ∧ Cyl.ι₁.app C₁ ≫ F = g
 lemma isOneStepHomotopy_def (Cyl : CylinderFunctor C) {C₁ C₂ : C} (f g : C₁ ⟶ C₂)
@@ -738,7 +741,7 @@ theorem IsOneStepHomotopy.whiskerRight {Cyl : CylinderFunctor C} {C₁ C₂ C₃
 /-- The system of one-step homotopies associated to a cylinder functor `Cyl`, with a directed
 edge `f → g` whenever there exists `F : Cyl.cyl.obj C₁ ⟶ C₂` satisfying
 `Cyl.IsOneStepHomotopy f g F`. -/
-def toOneStepSystem (Cyl : CylinderFunctor C) : OneStepSystem C where
+@[expose] def toOneStepSystem (Cyl : CylinderFunctor C) : OneStepSystem C where
   homDigraph C₁ C₂ := ⟨fun f g ↦ ∃ F : Cyl.cyl.obj C₁ ⟶ C₂, Cyl.IsOneStepHomotopy f g F⟩
 lemma toOneStepSystem_def (Cyl : CylinderFunctor C) :
     Cyl.toOneStepSystem =
@@ -747,7 +750,7 @@ lemma toOneStepSystem_def (Cyl : CylinderFunctor C) :
     (f g : C₁ ⟶ C₂) :
     (Cyl.toOneStepSystem.homDigraph C₁ C₂).Adj f g ↔
       ∃ F : Cyl.cyl.obj C₁ ⟶ C₂, Cyl.IsOneStepHomotopy f g F := .rfl
-@[simp, grind =] theorem toOneStepSystem_oneStep_iff (Cyl : CylinderFunctor C) {C₁ C₂ : C}
+@[grind =] theorem toOneStepSystem_oneStep_iff (Cyl : CylinderFunctor C) {C₁ C₂ : C}
     {f g : C₁ ⟶ C₂} :
     Cyl.toOneStepSystem.OneStep f g ↔
       ∃ F : Cyl.cyl.obj C₁ ⟶ C₂, Cyl.IsOneStepHomotopy f g F := .rfl

@@ -52,14 +52,14 @@ Miniguano-Trujillo, Pearson, and Goddard (`arXiv:2407.06834v2`):
 
 ## Source correspondence
 
-* `\label{eq:discretized-state}` (`ex_article.tex:1131–1145`): `GraphLaplacianKernel`,
+* Section 4.2, Eq. (4.35) (`ex_article.tex:1131–1145`): `GraphLaplacianKernel`,
   `laplacianMatrix`, `nonlocalSystemMatrix`, `laplacianMatrix_posSemidef`,
   `nonlocalSystemMatrix_posDef`, `laplacianMatrix_mulVec_eq_zero_iff`,
   `disconnected_indefinite_kernel_witness`.
-* `\label{th:Hadamard}`, `\label{eq:CondNumberUnPrecSystem}`
+* Section 4.2, Theorem 4.2 and Eq. (4.36)
   (`ex_article.tex:1148–1170`): `hadamard_loewner_bounds`, `spectralRadius_laplacian_bounds`,
   `spectralRadius_laplacian_lt_of_not_isBipartite`, `condNumber_nonlocalSystemMatrix`.
-* `\label{eq:QLap}`, `\label{eq:LeverageBack}`
+* Section 4.2, Eqs. (4.37)–(4.45)
   (`ex_article.tex:1172–1314`): `onesBasisMatrixQ`, `onesUnitaryMatrixU`,
   `deflatedLaplacianBlock`, `onesBasisMatrixQInv_mul_laplacian_mul_Q`, `leverageOp`,
   `leverage_conj_eq`.
@@ -233,7 +233,10 @@ theorem isHermitian_nonlocalSystemMatrix (G : GraphLaplacianKernel m) (lam μ : 
 theorem laplacianMatrix_mulVec_ones (G : GraphLaplacianKernel m) :
     laplacianMatrix G.mat *ᵥ onesVec m = 0 := by
   ext i
-  simp [Matrix.mulVec, dotProduct, laplacianMatrix_apply, onesVec]
+  rw [Matrix.mulVec, dotProduct]
+  calc ∑ j : Fin (m + 1), laplacianMatrix G.mat i j * onesVec m j
+      = ∑ j : Fin (m + 1), laplacianMatrix G.mat i j := by simp
+    _ = 0 := by simp [etaVec_apply]
 
 @[simp, grind =]
 theorem nonlocalSystemMatrix_mulVec_ones (G : GraphLaplacianKernel m) (lam μ : ℝ) :

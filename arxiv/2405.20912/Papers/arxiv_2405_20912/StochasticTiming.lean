@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Andreas Hagn, Rainer Kolisch, Giacomo
    Dall'Olio, Stefan Weltge, "A Branch-Price-Cut-And-Switch Approach for Optimizing Team
    Formation and Routing for Airport Baggage Handling Tasks with Stochastic Travel Times",
-   arXiv:2405.20912 (v1), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
+   arXiv:2405.20912 (v6), https://arxiv.org/abs/2405.20912. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,11 +21,11 @@ import Mathlib.Tactic.Linarith
 # Stochastic Travel Times, Route Timing Propagation, and Chance Constraints
 
 Formalization of the time-bin-indexed stochastic travel-time model, route timing state
-propagation, task chance constraints (`\eqref{chance_constraint}`), extended time-window
-constraints (`\eqref{finish_at_lf_v}`), feasible team routes `(r, q) ∈ \mathcal{R}`, and
-expected route cost nonnegativity (`\eqref{proof:costs_nonnegative}`) from Section 2 and
+propagation, task chance constraints (Eq. (3)), extended time-window
+constraints (Eq. (4)), feasible team routes `(r, q) ∈ \mathcal{R}`, and
+expected route cost nonnegativity (Eq. (30)) from Section 2 and
 Appendix B of Hagn, Kolisch, Dall'Olio, and Weltge
-(`arXiv:2405.20912v1`).
+(`arXiv:2405.20912v6`).
 
 ## Main declarations
 
@@ -41,25 +41,24 @@ Appendix B of Hagn, Kolisch, Dall'Olio, and Weltge
 - `Papers.arxiv_2405_20912.SatisfiesChanceConstraint`,
   `Papers.arxiv_2405_20912.SatisfiesExtTimeWindow`,
   `Papers.arxiv_2405_20912.IsFeasibleTeamRoute`, `Papers.arxiv_2405_20912.TeamRoute`: task
-  chance constraints (`\eqref{chance_constraint}`), extended time window constraints
-  (`\eqref{finish_at_lf_v}`), elementarity, horizon containment, and feasible team routes
+  chance constraints (Eq. (3)), extended time window constraints
+  (Eq. (4)), elementarity, horizon containment, and feasible team routes
   $(r, q) \in \mathcal{R}$.
 - `Papers.arxiv_2405_20912.expectedRouteCost`,
   `Papers.arxiv_2405_20912.expectedRouteCost_nonneg`: expected route cost $\mathbb{E}(c^r)$ and
-  nonnegativity (`\eqref{proof:costs_nonnegative}`).
+  nonnegativity (Eq. (30)).
 
 ## Source correspondence
 
-- `main.tex` (`\label{section:problem_description}`,
-  `\eqref{chance_constraint}`, `\eqref{finish_at_lf_v}`, `\eqref{proof:costs_nonnegative}`,
-  `arXiv:2405.20912v1`).
+- `sections/problem_description.tex` (Section 2, Eq. (3), Eq. (4), Eq. (30),
+  `arXiv:2405.20912v6`).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -88,8 +87,7 @@ noncomputable def travelTimeDist {P : TaskRoutingProblem} (M : StochasticTravelM
 /-- Definitional unfolding for `StochasticTravelModel.travelTimeDist`. -/
 theorem travelTimeDist_def {P : TaskRoutingProblem} (M : StochasticTravelModel P)
     (b : Fin P.numBins) (u v : P.Location) :
-    M.travelTimeDist b u v = (M.delayDist b u v).map (fun δ ↦ M.detTravelTime u v + δ) :=
-  rfl
+    M.travelTimeDist b u v = (M.delayDist b u v).map (fun δ ↦ M.detTravelTime u v + δ) := by rfl
 
 /-- Workforce-quantile travel time $t_{u,v}^b(\omega_\gamma)$ in time bin `b`. -/
 noncomputable def quantileTravelTime {P : TaskRoutingProblem} (M : StochasticTravelModel P)
@@ -99,8 +97,7 @@ noncomputable def quantileTravelTime {P : TaskRoutingProblem} (M : StochasticTra
 /-- Definitional unfolding for `StochasticTravelModel.quantileTravelTime`. -/
 theorem quantileTravelTime_def {P : TaskRoutingProblem} (M : StochasticTravelModel P)
     (b : Fin P.numBins) (u v : P.Location) :
-    M.quantileTravelTime b u v = (M.travelTimeDist b u v).quantile P.workforceQuantile :=
-  rfl
+    M.quantileTravelTime b u v = (M.travelTimeDist b u v).quantile P.workforceQuantile := by rfl
 
 /-- Service-level-quantile travel time $t_{u,v}^b(\omega_\alpha)$ in time bin `b`. -/
 noncomputable def serviceQuantileTravelTime {P : TaskRoutingProblem} (M : StochasticTravelModel P)
@@ -111,7 +108,7 @@ noncomputable def serviceQuantileTravelTime {P : TaskRoutingProblem} (M : Stocha
 theorem serviceQuantileTravelTime_def {P : TaskRoutingProblem} (M : StochasticTravelModel P)
     (b : Fin P.numBins) (u v : P.Location) :
     M.serviceQuantileTravelTime b u v = (M.travelTimeDist b u v).quantile P.minServiceLevel :=
-  rfl
+  by rfl
 
 /-- Worst-case travel time $t_{u,v}^b(\omega_{\max})$ in time bin `b`. -/
 noncomputable def worstCaseTravelTime {P : TaskRoutingProblem} (M : StochasticTravelModel P)
@@ -121,8 +118,7 @@ noncomputable def worstCaseTravelTime {P : TaskRoutingProblem} (M : StochasticTr
 /-- Definitional unfolding for `StochasticTravelModel.worstCaseTravelTime`. -/
 theorem worstCaseTravelTime_def {P : TaskRoutingProblem} (M : StochasticTravelModel P)
     (b : Fin P.numBins) (u v : P.Location) :
-    M.worstCaseTravelTime b u v = (M.travelTimeDist b u v).maxSupport :=
-  rfl
+    M.worstCaseTravelTime b u v = (M.travelTimeDist b u v).maxSupport := by rfl
 
 /-- Every realized travel time is at least `detTravelTime u v`. -/
 theorem detTravelTime_le_minSupport {P : TaskRoutingProblem} (M : StochasticTravelModel P)
@@ -164,8 +160,7 @@ noncomputable def initTimingState (P : TaskRoutingProblem) (tl : ℕ) : PathTimi
 
 /-- Definitional unfolding for `StochasticTravelModel.initTimingState`. -/
 theorem initTimingState_def (P : TaskRoutingProblem) (tl : ℕ) :
-    initTimingState P tl = ⟨none, FinDist.dirac tl, tl⟩ :=
-  rfl
+    initTimingState P tl = ⟨none, FinDist.dirac tl, tl⟩ := by rfl
 
 /-- Single-arc timing transition from state `st` to task `i` under profile `q`. -/
 noncomputable def stepTimingState {P : TaskRoutingProblem} (M : StochasticTravelModel P)
@@ -187,14 +182,13 @@ theorem stepTimingState_def {P : TaskRoutingProblem} (M : StochasticTravelModel 
           (M.travelTimeDist (P.binOf st.dist.median) st.loc (some i))
           (P.earliestStart i) (P.procTime i q)
         qTime := max (st.qTime + M.quantileTravelTime (P.binOf st.dist.median) st.loc (some i))
-          (P.earliestStart i) + P.procTime i q } :=
-  rfl
+          (P.earliestStart i) + P.procTime i q } := by rfl
 
 /-- Each step strictly increases the $\omega_\gamma$-scenario finish time. -/
 theorem stepTimingState_qTime_gt {P : TaskRoutingProblem} (M : StochasticTravelModel P)
     (q : Fin P.numProfiles) (st : PathTimingState P) (i : Fin P.numTasks) :
     st.qTime < (M.stepTimingState q st i).qTime := by
-  rw [stepTimingState_def]
+  rw [stepTimingState_def M q st i]
   dsimp only
   have hp := P.procTime_pos i q
   omega
@@ -234,7 +228,7 @@ theorem stepTimingState_qTime_le_maxSupport {P : TaskRoutingProblem} (M : Stocha
 theorem stepTimingState_minSupport_ge {P : TaskRoutingProblem} (M : StochasticTravelModel P)
     (q : Fin P.numProfiles) (st : PathTimingState P) (i : Fin P.numTasks) :
     P.earliestStart i + P.procTime i q ≤ (M.stepTimingState q st i).dist.minSupport := by
-  rw [stepTimingState_def]
+  rw [stepTimingState_def M q st i]
   exact FinDist.es_add_proc_le_minSupport_stepDist _ _ _ _
 
 /-- Per-task timing record produced along a sequence of tasks. -/
@@ -261,8 +255,7 @@ noncomputable def evalTaskSteps {P : TaskRoutingProblem} (M : StochasticTravelMo
 @[simp]
 theorem evalTaskSteps_nil {P : TaskRoutingProblem} (M : StochasticTravelModel P)
     (q : Fin P.numProfiles) (st : PathTimingState P) :
-    M.evalTaskSteps q st [] = ([], st) :=
-  rfl
+    M.evalTaskSteps q st [] = ([], st) := by rfl
 
 @[simp]
 theorem evalTaskSteps_cons {P : TaskRoutingProblem} (M : StochasticTravelModel P)
@@ -271,8 +264,7 @@ theorem evalTaskSteps_cons {P : TaskRoutingProblem} (M : StochasticTravelModel P
     M.evalTaskSteps q st (i :: rest) =
       let st' := M.stepTimingState q st i
       let res := M.evalTaskSteps q st' rest
-      (⟨i, st'.dist, st'.qTime⟩ :: res.1, res.2) :=
-  rfl
+      (⟨i, st'.dist, st'.qTime⟩ :: res.1, res.2) := by rfl
 
 /-- Mapping `TaskStepRecord.task` over evaluated records recovers the input task list. -/
 theorem evalTaskSteps_tasks_map {P : TaskRoutingProblem} (M : StochasticTravelModel P)
@@ -281,7 +273,7 @@ theorem evalTaskSteps_tasks_map {P : TaskRoutingProblem} (M : StochasticTravelMo
   induction tasks generalizing st with
   | nil => rfl
   | cons i rest ih =>
-    simp [ih]
+    simp [ih (M.stepTimingState q st i)]
 
 /-- Final `qTime` is at least initial `st.qTime`. -/
 theorem evalTaskSteps_qTime_le_final {P : TaskRoutingProblem} (M : StochasticTravelModel P)
@@ -331,8 +323,7 @@ noncomputable def routeStepRecords {P : TaskRoutingProblem} (M : StochasticTrave
 /-- Definitional unfolding for `StochasticTravelModel.routeStepRecords`. -/
 theorem routeStepRecords_def {P : TaskRoutingProblem} (M : StochasticTravelModel P)
     (r : Route P.numTasks) (q : Fin P.numProfiles) (tl : ℕ) :
-    M.routeStepRecords r q tl = (M.evalTaskSteps q (initTimingState P tl) r.tasks).1 :=
-  rfl
+    M.routeStepRecords r q tl = (M.evalTaskSteps q (initTimingState P tl) r.tasks).1 := by rfl
 
 /-- Final task timing state along route `r` with profile `q` and depot leave time `tl`. -/
 noncomputable def routeFinalTaskState {P : TaskRoutingProblem} (M : StochasticTravelModel P)
@@ -342,8 +333,7 @@ noncomputable def routeFinalTaskState {P : TaskRoutingProblem} (M : StochasticTr
 /-- Definitional unfolding for `StochasticTravelModel.routeFinalTaskState`. -/
 theorem routeFinalTaskState_def {P : TaskRoutingProblem} (M : StochasticTravelModel P)
     (r : Route P.numTasks) (q : Fin P.numProfiles) (tl : ℕ) :
-    M.routeFinalTaskState r q tl = (M.evalTaskSteps q (initTimingState P tl) r.tasks).2 :=
-  rfl
+    M.routeFinalTaskState r q tl = (M.evalTaskSteps q (initTimingState P tl) r.tasks).2 := by rfl
 
 /-- Depot return time $\mathrm{tr}^{r,q}$ realized under the $\gamma$-quantile scenario
 $\omega_\gamma$. -/
@@ -357,8 +347,7 @@ theorem routeReturnTime_def {P : TaskRoutingProblem} (M : StochasticTravelModel 
     (r : Route P.numTasks) (q : Fin P.numProfiles) (tl : ℕ) :
     M.routeReturnTime r q tl =
       let st := M.routeFinalTaskState r q tl
-      st.qTime + M.quantileTravelTime (P.binOf st.dist.median) st.loc none :=
-  rfl
+      st.qTime + M.quantileTravelTime (P.binOf st.dist.median) st.loc none := by rfl
 
 /-- Every route with positive processing times satisfies $\mathrm{tl}^{r,q} < \mathrm{tr}^{r,q}$. -/
 theorem leaveTime_lt_routeReturnTime {P : TaskRoutingProblem} (M : StochasticTravelModel P)
@@ -405,10 +394,42 @@ theorem stepTimingState_fsdLe_of_median_eq {P : TaskRoutingProblem} (M : Stochas
   dsimp only
   omega
 
-/-- Multi-step FSD and quantile-time dominance along an arbitrary task suffix when travel-time
-distributions are bin-invariant. -/
-theorem evalTaskSteps_fsdLe_of_binInvariant {P : TaskRoutingProblem} (M : StochasticTravelModel P)
-    (hbin : ∀ b₁ b₂ u v, M.travelTimeDist b₁ u v = M.travelTimeDist b₂ u v)
+/-- Time-bin FSD monotonicity: earlier median times never yield stochastically larger travel-time
+distributions than later median times (`t₁ ≤ t₂ → travelTimeDist (binOf t₁) u v ⪯_FSD
+travelTimeDist (binOf t₂) u v`). Strictly generalizes bin-invariance (covering e.g. monotonically
+increasing congestion across ordered time bins). -/
+def IsBinFsdMonotone {P : TaskRoutingProblem} (M : StochasticTravelModel P) : Prop :=
+  ∀ t₁ t₂ : ℕ, t₁ ≤ t₂ → ∀ u v : P.Location,
+    FinDist.FsdLe (M.travelTimeDist (P.binOf t₁) u v) (M.travelTimeDist (P.binOf t₂) u v)
+
+/-- Definitional unfolding for `StochasticTravelModel.IsBinFsdMonotone`. -/
+theorem isBinFsdMonotone_def {P : TaskRoutingProblem} (M : StochasticTravelModel P) :
+    M.IsBinFsdMonotone =
+      (∀ t₁ t₂ : ℕ, t₁ ≤ t₂ → ∀ u v : P.Location,
+        FinDist.FsdLe (M.travelTimeDist (P.binOf t₁) u v) (M.travelTimeDist (P.binOf t₂) u v)) :=
+  by rfl
+
+/-- Bin-invariant travel-time models are `IsBinFsdMonotone`. -/
+theorem isBinFsdMonotone_of_binInvariant {P : TaskRoutingProblem} {M : StochasticTravelModel P}
+    (hbin : ∀ b₁ b₂ u v, M.travelTimeDist b₁ u v = M.travelTimeDist b₂ u v) :
+    M.IsBinFsdMonotone := by
+  intro t₁ t₂ _ u v
+  rw [hbin (P.binOf t₁) (P.binOf t₂) u v]
+  exact FinDist.FsdLe.refl _
+
+/-- Ordered time bins (`Monotone P.binOf`) with FSD-nondecreasing travel-time distributions across
+bin indices satisfy `IsBinFsdMonotone`. -/
+theorem isBinFsdMonotone_of_monotone_binOf {P : TaskRoutingProblem} {M : StochasticTravelModel P}
+    (hbinOf : Monotone P.binOf)
+    (hfsd : ∀ b₁ b₂ : Fin P.numBins, b₁ ≤ b₂ → ∀ u v : P.Location,
+      FinDist.FsdLe (M.travelTimeDist b₁ u v) (M.travelTimeDist b₂ u v)) :
+    M.IsBinFsdMonotone :=
+  fun _ _ ht u v ↦ hfsd _ _ (hbinOf ht) u v
+
+/-- Multi-step FSD and quantile-time dominance along an arbitrary task suffix under time-bin
+FSD monotonicity (`IsBinFsdMonotone`). -/
+theorem evalTaskSteps_fsdLe_of_binMono {P : TaskRoutingProblem} (M : StochasticTravelModel P)
+    (hmono : M.IsBinFsdMonotone)
     (q : Fin P.numProfiles) {st₁ st₂ : PathTimingState P}
     (hloc : st₁.loc = st₂.loc) (hfsd : FinDist.FsdLe st₁.dist st₂.dist)
     (hq : st₁.qTime ≤ st₂.qTime) (tasks : List (Fin P.numTasks)) :
@@ -421,25 +442,41 @@ theorem evalTaskSteps_fsdLe_of_binInvariant {P : TaskRoutingProblem} (M : Stocha
   | nil =>
     exact ⟨hloc, hfsd, hq, List.Forall₂.nil⟩
   | cons i rest ih =>
+    have hmed : st₁.dist.median ≤ st₂.dist.median := by
+      simpa only [FinDist.median_def] using FinDist.quantile_le_of_fsdLe hfsd (by norm_num)
+    have htr : FinDist.FsdLe (M.travelTimeDist (P.binOf st₁.dist.median) st₂.loc (some i))
+        (M.travelTimeDist (P.binOf st₂.dist.median) st₂.loc (some i)) :=
+      hmono _ _ hmed st₂.loc (some i)
     have hstep_dist :
         FinDist.FsdLe (M.stepTimingState q st₁ i).dist (M.stepTimingState q st₂ i).dist := by
-      rw [stepTimingState_def, stepTimingState_def, hloc,
-        hbin (P.binOf st₁.dist.median) (P.binOf st₂.dist.median)]
-      exact hfsd.stepDist (FinDist.FsdLe.refl _) _ _
+      rw [stepTimingState_def, stepTimingState_def, hloc]
+      exact hfsd.stepDist htr _ _
     have hstep_q : (M.stepTimingState q st₁ i).qTime ≤ (M.stepTimingState q st₂ i).qTime := by
       rw [stepTimingState_def, stepTimingState_def, hloc]
       dsimp only
       have htq :
-          M.quantileTravelTime (P.binOf st₁.dist.median) st₂.loc (some i) =
-            M.quantileTravelTime (P.binOf st₂.dist.median) st₂.loc (some i) := by
-        rw [quantileTravelTime_def, quantileTravelTime_def,
-          hbin (P.binOf st₁.dist.median) (P.binOf st₂.dist.median)]
-      rw [htq]
+          M.quantileTravelTime (P.binOf st₁.dist.median) st₂.loc (some i) ≤
+            M.quantileTravelTime (P.binOf st₂.dist.median) st₂.loc (some i) :=
+        FinDist.quantile_le_of_fsdLe htr P.gamma_le_one
       omega
     obtain ⟨hloc', hfsd', hq', hfor⟩ :=
       ih (st₁ := M.stepTimingState q st₁ i) (st₂ := M.stepTimingState q st₂ i)
         rfl hstep_dist hstep_q
     exact ⟨hloc', hfsd', hq', List.Forall₂.cons ⟨rfl, hstep_dist, hstep_q⟩ hfor⟩
+
+/-- Multi-step FSD and quantile-time dominance along an arbitrary task suffix when travel-time
+distributions are bin-invariant. -/
+theorem evalTaskSteps_fsdLe_of_binInvariant {P : TaskRoutingProblem} (M : StochasticTravelModel P)
+    (hbin : ∀ b₁ b₂ u v, M.travelTimeDist b₁ u v = M.travelTimeDist b₂ u v)
+    (q : Fin P.numProfiles) {st₁ st₂ : PathTimingState P}
+    (hloc : st₁.loc = st₂.loc) (hfsd : FinDist.FsdLe st₁.dist st₂.dist)
+    (hq : st₁.qTime ≤ st₂.qTime) (tasks : List (Fin P.numTasks)) :
+    (M.evalTaskSteps q st₁ tasks).2.loc = (M.evalTaskSteps q st₂ tasks).2.loc ∧
+      FinDist.FsdLe (M.evalTaskSteps q st₁ tasks).2.dist (M.evalTaskSteps q st₂ tasks).2.dist ∧
+      (M.evalTaskSteps q st₁ tasks).2.qTime ≤ (M.evalTaskSteps q st₂ tasks).2.qTime ∧
+      List.Forall₂ (fun r₁ r₂ ↦ r₁.task = r₂.task ∧ FinDist.FsdLe r₁.dist r₂.dist ∧
+        r₁.qTime ≤ r₂.qTime) (M.evalTaskSteps q st₁ tasks).1 (M.evalTaskSteps q st₂ tasks).1 :=
+  M.evalTaskSteps_fsdLe_of_binMono (isBinFsdMonotone_of_binInvariant hbin) q hloc hfsd hq tasks
 
 end StochasticTravelModel
 
@@ -449,17 +486,16 @@ section RouteFeasibilityAndCost
 
 variable (P : TaskRoutingProblem)
 
-/-- Service-level chance constraint `\eqref{chance_constraint}`:
+/-- Service-level chance constraint (Eq. (3)):
 $\mathbb{P}(F_i^{r,q} \le \mathrm{LF}_i) \ge \alpha$. -/
 def SatisfiesChanceConstraint (i : Fin P.numTasks) (dist : FinDist) : Prop :=
   P.minServiceLevel ≤ dist.cdf (P.latestFinish i)
 
 /-- Definitional unfolding for `SatisfiesChanceConstraint`. -/
 theorem satisfiesChanceConstraint_def (i : Fin P.numTasks) (dist : FinDist) :
-    SatisfiesChanceConstraint P i dist = (P.minServiceLevel ≤ dist.cdf (P.latestFinish i)) :=
-  rfl
+    SatisfiesChanceConstraint P i dist = (P.minServiceLevel ≤ dist.cdf (P.latestFinish i)) := by rfl
 
-/-- Extended time-window constraint `\eqref{finish_at_lf_v}`:
+/-- Extended time-window constraint (Eq. (4)):
 $\mathbb{P}(F_i^{r,q} > \mathrm{LF}_i^{\mathrm{e}}) = 0$, i.e. $\mathbb{P}(F_i^{r,q} \le
 \mathrm{LF}_i^{\mathrm{e}}) = 1$. -/
 def SatisfiesExtTimeWindow (i : Fin P.numTasks) (dist : FinDist) : Prop :=
@@ -468,10 +504,9 @@ def SatisfiesExtTimeWindow (i : Fin P.numTasks) (dist : FinDist) : Prop :=
 /-- Definitional unfolding for `SatisfiesExtTimeWindow`. -/
 theorem satisfiesExtTimeWindow_def (i : Fin P.numTasks) (dist : FinDist) :
     SatisfiesExtTimeWindow P i dist =
-      (dist.expect (fun t ↦ if P.extLatestFinish i < t then (1 : ℝ) else 0) = 0) :=
-  rfl
+      (dist.expect (fun t ↦ if P.extLatestFinish i < t then (1 : ℝ) else 0) = 0) := by rfl
 
-/-- Equivalence between `\eqref{finish_at_lf_v}` and pointwise support containment
+/-- Equivalence between Eq. (4) and pointwise support containment
 $t \le \mathrm{LF}_i^{\mathrm{e}}$ for all $t \in \mathrm{supp}(F_i)$. -/
 theorem satisfiesExtTimeWindow_iff_forall_support (i : Fin P.numTasks) (dist : FinDist) :
     SatisfiesExtTimeWindow P i dist ↔ ∀ t ∈ dist.support, t ≤ P.extLatestFinish i := by
@@ -495,8 +530,9 @@ theorem satisfiesExtTimeWindow_iff_forall_support (i : Fin P.numTasks) (dist : F
 /-- Chance constraints are preserved downward under first-order stochastic dominance. -/
 theorem satisfiesChanceConstraint_of_fsdLe {i : Fin P.numTasks} {d₁ d₂ : FinDist}
     (hfsd : FinDist.FsdLe d₁ d₂) (h : SatisfiesChanceConstraint P i d₂) :
-    SatisfiesChanceConstraint P i d₁ :=
-  h.trans (hfsd (P.latestFinish i))
+    SatisfiesChanceConstraint P i d₁ := by
+  rw [satisfiesChanceConstraint_def] at h ⊢
+  exact h.trans ((FinDist.fsdLe_def _ _).mp hfsd (P.latestFinish i))
 
 /-- Extended time windows are preserved downward under first-order stochastic dominance. -/
 theorem satisfiesExtTimeWindow_of_fsdLe {i : Fin P.numTasks} {d₁ d₂ : FinDist}
@@ -523,8 +559,7 @@ theorem satisfiesExtTimeWindow_of_fsdLe {i : Fin P.numTasks} {d₁ d₂ : FinDis
 
 /-- Feasibility of a team route `(r, q)` with depot leave time `tl`: `r` is elementary (`Nodup`),
 profile `q` is compatible with every task on `r`, the occupation interval `[tl, tr]` lies inside
-the planning horizon `P.horizon`, and every task step satisfies `\eqref{chance_constraint}` and
-`\eqref{finish_at_lf_v}`. -/
+the planning horizon `P.horizon`, and every task step satisfies Eq. (3) and Eq. (4). -/
 def IsFeasibleTeamRoute (M : StochasticTravelModel P) (r : Route P.numTasks)
     (q : Fin P.numProfiles) (tl : ℕ) : Prop :=
   r.IsElementary ∧
@@ -542,8 +577,7 @@ theorem isFeasibleTeamRoute_def (M : StochasticTravelModel P) (r : Route P.numTa
         Finset.Icc tl (M.routeReturnTime r q tl) ⊆ P.horizon ∧
         ∀ rec ∈ M.routeStepRecords r q tl,
           SatisfiesChanceConstraint P rec.task rec.dist ∧
-            SatisfiesExtTimeWindow P rec.task rec.dist) :=
-  rfl
+            SatisfiesExtTimeWindow P rec.task rec.dist) := by rfl
 
 /-- A feasible team route `(r, q) ∈ \mathcal{R}` equipped with its depot leave time `tl`. -/
 @[ext]
@@ -569,8 +603,7 @@ noncomputable def TeamRoute.returnTime (tr : TeamRoute P M) : ℕ :=
 
 /-- Definitional unfolding for `TeamRoute.returnTime`. -/
 theorem TeamRoute.returnTime_def (tr : TeamRoute P M) :
-    tr.returnTime = M.routeReturnTime tr.route tr.profile tr.leaveTime :=
-  rfl
+    tr.returnTime = M.routeReturnTime tr.route tr.profile tr.leaveTime := by rfl
 
 /-- Strict inequality `tr.leaveTime < tr.returnTime`. -/
 theorem TeamRoute.leaveTime_lt_returnTime (tr : TeamRoute P M) :
@@ -625,9 +658,8 @@ noncomputable def taskExpectedCost (i : Fin P.numTasks) (dist : FinDist) : ℝ :
 /-- Definitional unfolding for `taskExpectedCost`. -/
 theorem taskExpectedCost_def (i : Fin P.numTasks) (dist : FinDist) :
     taskExpectedCost P i dist =
-      P.weight i *
-        dist.expect (fun t ↦ ((t : ℝ) - (P.earliestPossibleFinish i : ℝ)) + P.delayPenalty i t) :=
-  rfl
+      P.weight i * dist.expect
+        (fun t ↦ ((t : ℝ) - (P.earliestPossibleFinish i : ℝ)) + P.delayPenalty i t) := by rfl
 
 /-- Expected task cost is monotone with respect to first-order stochastic dominance. -/
 theorem taskExpectedCost_le_of_fsdLe (i : Fin P.numTasks) {d₁ d₂ : FinDist}
@@ -649,7 +681,7 @@ theorem expectedRouteCost_def (M : StochasticTravelModel P) (r : Route P.numTask
     (q : Fin P.numProfiles) (tl : ℕ) :
     expectedRouteCost P M r q tl =
       ((M.routeStepRecords r q tl).map (fun rec ↦ taskExpectedCost P rec.task rec.dist)).sum :=
-  rfl
+  by rfl
 
 /-- Along any compatible task list, each step's `minSupport` is at least
 `earliestPossibleFinish`. -/
@@ -674,7 +706,7 @@ theorem evalTaskSteps_minSupport_ge (M : StochasticTravelModel P) (q : Fin P.num
       exact (P.earliestPossibleFinish_le i (hcompat i (by simp))).trans hbase
     · exact ih _ (fun j hj ↦ hcompat j (by simp [hj])) rec hrest
 
-/-- Nonnegativity of expected route costs `\eqref{proof:costs_nonnegative}`:
+/-- Nonnegativity of expected route costs (Eq. (30)):
 $\mathbb{E}(c^r) \ge 0$ for every compatible team route `(r, q, tl)`. -/
 theorem expectedRouteCost_nonneg (M : StochasticTravelModel P) (r : Route P.numTasks)
     (q : Fin P.numProfiles) (tl : ℕ) (hq : q ∈ P.routeProfiles r) :

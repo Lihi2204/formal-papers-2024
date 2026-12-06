@@ -26,15 +26,15 @@ import TauCeti.Probability.Density
 /-!
 # Exponential Stability and Decay Rate Estimates in Weighted `L²_ρ(0, l)`
 
-This file formalizes Section 4.2 (`Theorem \ref{th3}`, `\eqref{energy}`, `\eqref{weight}`,
-`\eqref{exp_st}`, Remarks 4.1–4.2, `\eqref{decay-rate}`, and `\eqref{decay-rate_lambda}`) of
+This file formalizes Section 4.2 (`Theorem 4.3`, `Eq. (4.4)`, `Eq. (4.5)`,
+`Eq. (4.6)`, Remarks 4.1–4.2, `Eq. (4.7)`, and `Eq. (4.8)`) of
 `preprint.tex` (`arXiv:2411.11550`), proving exponential stability
 and decay-rate bounds for both mild solutions (`IsDFTRMildSol`) and classical `C^{2,1}` solutions
-(`IsDFTRClassicalSol`) of the closed-loop DFTR problem `\eqref{dftr1}`–`\eqref{control}`:
+(`IsDFTRClassicalSol`) of the closed-loop DFTR problem `Eq. (3.3)`–`Eq. (3.4)`:
 
 * `dftrWeight`, `dftrWeightedMeasure`, `dftrWeightedL2`, `dftrEnergy`: exponential weight
-  `ρ(x) = ρ₀ exp(-γ x)` (`\eqref{weight}`), weighted Hilbert space `L²_ρ(0, l)`, and energy
-  functional `ℰ(t) = (1/2) ∫₀ˡ ρ(x) w(x, t)² dx` (`\eqref{energy}`).
+  `ρ(x) = ρ₀ exp(-γ x)` (`Eq. (4.5)`), weighted Hilbert space `L²_ρ(0, l)`, and energy
+  functional `ℰ(t) = (1/2) ∫₀ˡ ρ(x) w(x, t)² dx` (`Eq. (4.4)`).
 * `dftrL2EquivWeighted`: continuous linear isomorphism `L²(0, l) ≃L[ℝ] L²_ρ(0, l)` with explicit
   two-sided norm equivalence bounds.
 * `dftrWeightedSemigroup`, `dftrWeightedH2_inner_eq`, `dftrWeightedH2_inner_le`,
@@ -45,17 +45,17 @@ and decay-rate bounds for both mild solutions (`IsDFTRMildSol`) and classical `C
   `dftrMildSol_weighted_norm_le`, `dftrMildSol_norm_le`: mild-solution exponential stability in
   `L²_ρ(0, l)` and unweighted `L²(0, l)` with general rate `γ (v - D_ax γ) / 2` (Remark 4.1) and
   `γ = v / (2 D_ax)` yielding both the sharp rate `v² / (8 D_ax)` and the theoretical decay bound
-  `λ_T = v² / (16 D_ax)` (`\eqref{decay-rate}`, `\eqref{decay-rate_lambda}`, Remark 4.2).
+  `λ_T = v² / (16 D_ax)` (`Eq. (4.7)`, `Eq. (4.8)`, Remark 4.2).
 * `dftrClassicalSol_energy_hasDerivAt_le`, `dftrClassicalSol_energy_le`,
-  `dftrClassicalSol_weighted_norm_le`: classical Lyapunov differential inequality `\eqref{exp_st}`
-  (`ℰ'(t) ≤ -(v² / (4 D_ax)) ℰ(t) ≤ -(v² / (8 D_ax)) ℰ(t)`) and Grönwall decay `\eqref{decay-rate}`
+  `dftrClassicalSol_weighted_norm_le`: classical Lyapunov differential inequality `Eq. (4.6)`
+  (`ℰ'(t) ≤ -(v² / (4 D_ax)) ℰ(t) ≤ -(v² / (8 D_ax)) ℰ(t)`) and Grönwall decay `Eq. (4.7)`
   without saturation clamping.
 
 ## Source correspondence
 
 * `preprint.tex` (`arXiv:2411.11550`, Section 4.2:
-  `Theorem \ref{th3}`, `\eqref{energy}`, `\eqref{weight}`, `\eqref{exp_st}`, Remark 4.1,
-  Remark 4.2, `\eqref{decay-rate}`, `\eqref{decay-rate_lambda}`).
+  `Theorem 4.3`, `Eq. (4.4)`, `Eq. (4.5)`, `Eq. (4.6)`, Remark 4.1,
+  Remark 4.2, `Eq. (4.7)`, `Eq. (4.8)`).
 
 ## Formalization Notes
 
@@ -73,14 +73,15 @@ namespace Papers.arxiv_2411_11550
 
 /-! ### Exponential weight, weighted `L²_ρ(0, l)`, and energy functional -/
 
-/-- Exponential Lyapunov weight function `ρ(x) = ρ₀ exp(-γ x)` solving `\eqref{weight}`. -/
+/-- Exponential Lyapunov weight function `ρ(x) = ρ₀ exp(-γ x)` solving `Eq. (4.5)`. -/
+@[nolint defsWithUnderscore]
 def dftrWeight (ρ₀ γ x : ℝ) : ℝ :=
   ρ₀ * Real.exp (-γ * x)
 
 /-- Definitional formula for `dftrWeight`. -/
 theorem dftrWeight_def (ρ₀ γ x : ℝ) : dftrWeight ρ₀ γ x = ρ₀ * Real.exp (-γ * x) := (rfl)
 
-/-- Initial condition `ρ(0) = ρ₀` from `\eqref{weight}`. -/
+/-- Initial condition `ρ(0) = ρ₀` from `Eq. (4.5)`. -/
 @[simp]
 theorem dftrWeight_zero (ρ₀ γ : ℝ) : dftrWeight ρ₀ γ 0 = ρ₀ := by
   rw [dftrWeight_def, mul_zero, Real.exp_zero, mul_one]
@@ -95,7 +96,7 @@ theorem dftrWeight_nonneg {ρ₀ : ℝ} (hρ₀ : 0 ≤ ρ₀) (γ x : ℝ) : 0 
   rw [dftrWeight_def]
   exact mul_nonneg hρ₀ (Real.exp_nonneg _)
 
-/-- Exact ODE `\eqref{weight}`: `ρ'(x) = -γ ρ(x)`. -/
+/-- Exact ODE `Eq. (4.5)`: `ρ'(x) = -γ ρ(x)`. -/
 theorem hasDerivAt_dftrWeight (ρ₀ γ x : ℝ) :
     HasDerivAt (dftrWeight ρ₀ γ) (-γ * dftrWeight ρ₀ γ x) x := by
   have h1 : HasDerivAt (fun t : ℝ ↦ -γ * t) (-γ) x := by
@@ -143,16 +144,19 @@ theorem dftrWeight_bounds_of_nonneg {l ρ₀ γ : ℝ} (hρ₀ : 0 ≤ ρ₀) (h
   · nlinarith [hx.1]
 
 /-- Weighted Lebesgue measure `ρ(x) dx` on `(0, l)`. -/
+@[nolint defsWithUnderscore]
 def dftrWeightedMeasure (l ρ₀ γ : ℝ) : Measure ℝ :=
   (volume.restrict (dftrOpen l : Set ℝ)).withDensity
     (fun x ↦ ENNReal.ofReal (dftrWeight ρ₀ γ x))
 
-/-- Weighted Hilbert space `L²_ρ(0, l)` used in Theorem 3 and `\eqref{energy}`. -/
+/-- Weighted Hilbert space `L²_ρ(0, l)` used in Theorem 3 and `Eq. (4.4)`. -/
+@[nolint defsWithUnderscore]
 abbrev dftrWeightedL2 (l ρ₀ γ : ℝ) : Type :=
   MeasureTheory.Lp ℝ 2 (dftrWeightedMeasure l ρ₀ γ)
 
 /-- Theoretical exponential decay-rate lower bound `λ_T = v² / (16 D_ax)` from
-`\eqref{decay-rate_lambda}`. -/
+`Eq. (4.8)`. -/
+@[nolint defsWithUnderscore]
 def dftrTheoreticalDecayRate (v Dax : ℝ) : ℝ :=
   v ^ 2 / (16 * Dax)
 
@@ -160,7 +164,8 @@ def dftrTheoreticalDecayRate (v Dax : ℝ) : ℝ :=
 theorem dftrTheoreticalDecayRate_def (v Dax : ℝ) :
     dftrTheoreticalDecayRate v Dax = v ^ 2 / (16 * Dax) := (rfl)
 
-/-- Energy functional `ℰ(t) = (1 / 2) ∫₀ˡ ρ(x) w(x, t)² dx` from `\eqref{energy}`. -/
+/-- Energy functional `ℰ(t) = (1 / 2) ∫₀ˡ ρ(x) w(x, t)² dx` from `Eq. (4.4)`. -/
+@[nolint defsWithUnderscore]
 def dftrEnergy (l ρ₀ γ : ℝ) (w : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ x in (0 : ℝ)..l, dftrWeight ρ₀ γ x * w x t ^ 2
 
@@ -236,6 +241,7 @@ private lemma dftrWeightedMeasure_ae_eq_iff {l ρ₀ : ℝ} (hl : 0 ≤ l) (hρ�
 
 /-- Bounded linear equivalence `L²(0, l) ≃L[ℝ] L²_ρ(0, l)` induced by mutual boundedness of
 `dftrWeightedMeasure l ρ₀ γ` and Lebesgue measure on `(0, l)`. -/
+@[nolint defsWithUnderscore]
 def dftrL2EquivWeighted {l ρ₀ : ℝ} (hl : 0 ≤ l) (hρ₀ : 0 < ρ₀) (γ : ℝ) :
     dftrL2 l ≃L[ℝ] dftrWeightedL2 l ρ₀ γ :=
   let c₁ := (dftrWeightedMeasure_le_smul l hρ₀.le γ).choose
@@ -370,6 +376,7 @@ theorem dftrWeightedL2_norm_bounds {l ρ₀ γ : ℝ} (hl : 0 ≤ l) (hρ₀ : 0
 
 /-- Weighted semigroup `S_ρ(t) := e ∘ S(t) ∘ e⁻¹` on `L²_ρ(0, l)` obtained by similarity transport
 of `dftrSemigroup hl Dax v α`. -/
+@[nolint defsWithUnderscore]
 def dftrWeightedSemigroup {l Dax v α ρ₀ : ℝ} (hl : 0 < l) (hDax : 0 < Dax) (hv : 0 < v)
     (hα : α ≤ 1 / 2) (hρ₀ : 0 < ρ₀) (γ : ℝ) :
     StronglyContinuousSemigroup (dftrWeightedL2 l ρ₀ γ) :=
@@ -385,7 +392,7 @@ theorem dftrWeightedSemigroup_def {l Dax v α ρ₀ : ℝ} (hl : 0 < l) (hDax : 
 weighted inner product `∫₀ˡ ρ(x) (D_ax ξ'' - v ξ') ξ dx` equals
 `-(v (1/2 - α) + D_ax γ / 2) ρ₀ ξ(0)² - ((v - D_ax γ) / 2) ρ(l) ξ(l)² - D_ax ∫₀ˡ ρ (ξ')² -
 (γ (v - D_ax γ) / 2) ∫₀ˡ ρ ξ²`.
-At `γ = v / (2 D_ax)` this reduces directly to `\eqref{dot_energy}`. -/
+At `γ = v / (2 D_ax)` this yields the energy inequality in the proof of Theorem 4.3. -/
 theorem dftrWeightedH2_inner_eq {l Dax v α ρ₀ γ : ℝ} (hl : 0 < l) (hv : v ≠ 0) {ξ : dftrH2 l}
     (hξ : ξ ∈ dftrH2Submodule hl Dax v α) :
     ∫ s in Set.Ioo 0 l, dftrWeight ρ₀ γ s *
@@ -720,6 +727,7 @@ theorem dftrWeightedSemigroup_generator_inner_le {l Dax v α ρ₀ γ : ℝ} (hl
 
 /-- Contraction semigroup structure on `L²_ρ(0, l)` for `0 ≤ γ ≤ v / D_ax` (`dftrWeightedSemigroup`
 via Lumer--Phillips and generator uniqueness). -/
+@[nolint defsWithUnderscore]
 def dftrWeightedContractionSemigroup {l Dax v α ρ₀ γ : ℝ} (hl : 0 < l) (hDax : 0 < Dax)
     (hv : 0 < v) (hα : α ≤ 1 / 2) (hρ₀ : 0 < ρ₀) (hγ0 : 0 ≤ γ) (hγ1 : Dax * γ ≤ v) :
     ContractionSemigroup (dftrWeightedL2 l ρ₀ γ) :=
@@ -787,7 +795,7 @@ theorem dftrWeightedContractionSemigroup_eq {l Dax v α ρ₀ γ : ℝ} (hl : 0 
   refine StronglyContinuousSemigroup.eq_of_generator_eq ?_
   exact IsMDissipative.yosidaLimitSemigroup_generator _ _
 
-/-! ### Exponential stability of mild solutions (`Theorem \ref{th3}` and Remarks 4.1–4.2) -/
+/-! ### Exponential stability of mild solutions (`Theorem 4.3` and Remarks 4.1–4.2) -/
 
 /-- Weighted reaction operator `r_ρ(z) = e (r (e⁻¹ z))` on `L²_ρ(0, l)` is dissipative at `0`:
 `⟪r_ρ(z), z⟫_{L²_ρ} ≤ 0` for `k ≥ 0`, `n ≥ 0`, `M ≥ 0`. -/
@@ -829,8 +837,8 @@ private theorem dftrWeightedReaction_inner_nonpos {l ρ₀ γ k n M : ℝ} (hl :
       (e.symm z x * (k * (posRpow (Cbar x) n - posRpow (sat M (e.symm z x) + Cbar x) n))) by ring]
   exact mul_nonpos_of_nonneg_of_nonpos (dftrWeight_nonneg hρ₀.le γ x) hpt
 
-/-- **Remark 4.1 (`Theorem \ref{th3}` for general `γ ∈ [0, v / D_ax]`)**: any mild solution `ξ`
-of `\eqref{eq1.5}` on `[0, T]` satisfies exponential decay in `L²_ρ(0, l)` with rate
+/-- **Remark 4.1 (`Theorem 4.3` for general `γ ∈ [0, v / D_ax]`)**: any mild solution `ξ`
+of `Eq. (3.6)` on `[0, T]` satisfies exponential decay in `L²_ρ(0, l)` with rate
 `γ (v - D_ax γ) / 2`. -/
 theorem dftrMildSol_weighted_norm_le_of_gamma {l Dax v α ρ₀ γ k n M T : ℝ}
     (hl : 0 < l) (hDax : 0 < Dax) (hv : 0 < v) (hα : α ≤ 1 / 2) (hρ₀ : 0 < ρ₀)
@@ -907,9 +915,9 @@ theorem dftrMildSol_weighted_norm_le_of_gamma {l Dax v α ρ₀ γ k n M T : ℝ
   exact SemilinearEvolution.IsSemilinearMildSolution.norm_le_exp_neg hlam hT hgen_diss hy_mild
     hfw_cont hfw_diss
 
-/-- **`Theorem \ref{th3}`, Remark 4.2, `\eqref{decay-rate}`, and `\eqref{decay-rate_lambda}` for
+/-- **`Theorem 4.3`, Remark 4.2, `Eq. (4.7)`, and `Eq. (4.8)` for
 mild solutions**: with the weight choice `γ = v / (2 D_ax)` (`ρ₀ > 0`), any mild solution `ξ` of
-`\eqref{eq1.5}` satisfies both the sharp decay bound `‖e(ξ(t))‖_{L²_ρ} ≤ exp(-(v² / (8 D_ax)) t)
+`Eq. (3.6)` satisfies both the sharp decay bound `‖e(ξ(t))‖_{L²_ρ} ≤ exp(-(v² / (8 D_ax)) t)
 ‖e ξ₀‖_{L²_ρ}` and the paper's theoretical bound
 `‖e(ξ(t))‖_{L²_ρ} ≤ exp(-λ_T t) ‖e ξ₀‖_{L²_ρ}` where `λ_T = v² / (16 D_ax)`. -/
 theorem dftrMildSol_weighted_norm_le {l Dax v α ρ₀ k n M T : ℝ}
@@ -944,6 +952,23 @@ theorem dftrMildSol_weighted_norm_le {l Dax v α ρ₀ k n M T : ℝ}
     nlinarith [inv_pos.mpr h8, mul_inv_cancel₀ h8.ne',
       show (16 * Dax)⁻¹ = (1 / 2 : ℝ) * (8 * Dax)⁻¹ by field_simp; ring]
   nlinarith [ht.1]
+
+/-- **Literal unclamped `Theorem 4.3` for mild solutions**: whenever `0 ≤ M` and
+`∀ x ∈ Set.Icc 0 l, M ≤ Cbar x`, any mild solution of `Eq. (3.6)` for the literal unclamped
+reaction operator `dftrReactionRaw` satisfies the same `L²_ρ` decay bounds. -/
+theorem dftrMildSolRaw_weighted_norm_le {l Dax v α ρ₀ k n M T : ℝ}
+    (hl : 0 < l) (hDax : 0 < Dax) (hv : 0 < v) (hα : α ≤ 1 / 2) (hρ₀ : 0 < ρ₀)
+    (hk : 0 ≤ k) (hn : 0 ≤ n) (hM : 0 ≤ M) (hT : 0 ≤ T)
+    {Cbar : ℝ → ℝ} {hC : ContinuousOn Cbar (Set.Icc 0 l)}
+    {hC_lb : ∀ x ∈ Set.Icc 0 l, M ≤ Cbar x} {ξ₀ : dftrL2 l} {ξ : ℝ → dftrL2 l}
+    (hξ : IsDFTRMildSolRaw hl hDax hv hα k n M hn hM Cbar hC hC_lb T ξ₀ ξ) :
+    let γ : ℝ := v / (2 * Dax)
+    let e := dftrL2EquivWeighted hl.le hρ₀ γ
+    ∀ t ∈ Set.Icc 0 T,
+      ‖e (ξ t)‖ ≤ Real.exp (-(v ^ 2 / (8 * Dax)) * t) * ‖e ξ₀‖ ∧
+        ‖e (ξ t)‖ ≤ Real.exp (-(dftrTheoreticalDecayRate v Dax) * t) * ‖e ξ₀‖ :=
+  dftrMildSol_weighted_norm_le hl hDax hv hα hρ₀ hk hn hM hT
+    ((isDFTRMildSolRaw_iff_isDFTRMildSol hl hDax hv hα).mp hξ)
 
 /-- Exponential stability of mild solutions in the unweighted space `L²(0, l)` deduced via the
 norm equivalence of `L²(0, l)` and `L²_ρ(0, l)`. -/
@@ -983,7 +1008,7 @@ theorem dftrMildSol_norm_le {l Dax v α k n M T : ℝ}
         mul_le_mul_of_nonneg_left hmul (Real.exp_nonneg _)
     _ = Real.exp (v * l / (4 * Dax)) * Real.exp (-(v ^ 2 / (8 * Dax)) * t) * ‖ξ₀‖ := by ring
 
-/-! ### Classical energy inequality `\eqref{exp_st}` and Grönwall decay -/
+/-! ### Classical energy inequality `Eq. (4.6)` and Grönwall decay -/
 
 private lemma hasDerivAt_extension_to_endpoints {l t₁ t₂ : ℝ} (hl : 0 < l)
     {w wt : ℝ → ℝ → ℝ}
@@ -1100,8 +1125,8 @@ private lemma continuousOn_slice_left {s t : Set ℝ} {f : ℝ → ℝ → ℝ}
     ContinuousOn (fun x ↦ f x y) s :=
   hf.comp (continuousOn_id.prodMk continuousOn_const) fun _ hx ↦ ⟨hx, hy⟩
 
-/-- **Differential energy inequality `\eqref{exp_st}` for classical `C^{2,1}` DFTR solutions**:
-along any nonnegative classical solution `w` of `\eqref{dftr1}`–`\eqref{control}`,
+/-- **Differential energy inequality `Eq. (4.6)` for classical `C^{2,1}` DFTR solutions**:
+along any nonnegative classical solution `w` of `Eq. (3.3)`–`Eq. (3.4)`,
 `ℰ(t) = (1/2) ∫₀ˡ ρ(x) w(x, t)² dx` is differentiable on `(0, T)` with derivative bounded by
 `-(γ (v - D_ax γ)) ℰ(t)`, and for `γ = v / (2 D_ax)`,
 `ℰ'(t) ≤ -(v² / (4 D_ax)) ℰ(t) ≤ -(v² / (8 D_ax)) ℰ(t)`. -/
@@ -1288,8 +1313,8 @@ theorem dftrClassicalSol_energy_hasDerivAt_le {l Dax v k n T α ρ₀ γ : ℝ}
   rw [h_pt, h_split]
   linarith
 
-/-- **Classical energy decay `\eqref{exp_st}` (`Theorem \ref{th3}`)**: with `γ = v / (2 D_ax)` and
-`ρ₀ > 0`, any nonnegative classical solution `w` of `\eqref{dftr1}`–`\eqref{control}` satisfies
+/-- **Classical energy decay `Eq. (4.6)` (`Theorem 4.3`)**: with `γ = v / (2 D_ax)` and
+`ρ₀ > 0`, any nonnegative classical solution `w` of `Eq. (3.3)`–`Eq. (3.4)` satisfies
 `ℰ(t) ≤ exp(-(v² / (4 D_ax)) t) ℰ(0) ≤ exp(-(v² / (8 D_ax)) t) ℰ(0)` for all `t ∈ [0, T]`. -/
 theorem dftrClassicalSol_energy_le {l Dax v k n T α ρ₀ : ℝ}
     (hl : 0 < l) (hDax : 0 < Dax) (hv : 0 < v) (hα : α ≤ 1 / 2)
@@ -1397,8 +1422,8 @@ theorem dftrClassicalSol_energy_le {l Dax v k n T α ρ₀ : ℝ}
     nlinarith [ht.1]
   exact ⟨h1, h2⟩
 
-/-- **Weighted `L²_ρ` decay rate `\eqref{decay-rate}` and `\eqref{decay-rate_lambda}` for classical
-solutions (`Theorem \ref{th3}`)**: for `γ = v / (2 D_ax)` and `ρ₀ > 0`, any classical solution `w`
+/-- **Weighted `L²_ρ` decay rate `Eq. (4.7)` and `Eq. (4.8)` for classical
+solutions (`Theorem 4.3`)**: for `γ = v / (2 D_ax)` and `ρ₀ > 0`, any classical solution `w`
 whose `t = 0` and `t` spatial slices match `u₀, ut ∈ dftrL2 l` almost everywhere satisfies
 `‖e ut‖_{L²_ρ} ≤ exp(-(v² / (16 D_ax)) t) ‖e u₀‖_{L²_ρ} = exp(-λ_T t) ‖e u₀‖_{L²_ρ}`. -/
 theorem dftrClassicalSol_weighted_norm_le {l Dax v k n T α ρ₀ : ℝ}

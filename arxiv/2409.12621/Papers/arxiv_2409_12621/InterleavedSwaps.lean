@@ -19,7 +19,7 @@ public import Papers.arxiv_2409_12621.ShapingLemma
 
 This module formalizes the $(T, T)$-double-coset separation on elementary cone swaps in Section 1,
 the support comparison in Section 2, and the theory of interleaved permutations, interleaved swaps,
-and small-support swap generation over $T$ in Section 3 (`\label{sec:arg}`, lines 115–156) of
+and small-support swap generation over $T$ in Section 3 (lines 115–156) of
 J. Belk, C. Bleak, M. Quick, and R. Skipper, *The maximality of $T$ in Thompson's group $V$*
 (`arXiv:2409.12621`, *Archiv der Mathematik*, 2025, `TMaxInV.tex`):
 
@@ -30,15 +30,15 @@ J. Belk, C. Bleak, M. Quick, and R. Skipper, *The maximality of $T$ in Thompson'
    elements of $V$ (including all swaps and $3$-cycles), $\{p \in \mathfrak{C} \mid g(p) \neq p\}$
    is clopen, whereas on `dyadicShiftF` in $F$ it is open and dense rather than clopen.
 3. **Interleaved permutations and child-swap splitting (Section 3, lines 115–124)**: circular
-non-adjacency of moved leaves
+   non-adjacency of moved leaves
    (`IsInterleavedRepOn`, `IsInterleavedPerm`, `IsInterleavedSwap`), automatic small support,
    bridge to `IsCircularInterleavedAddrSeq`, and $(\alpha\;\beta) = (\alpha 0\;\beta 0)
    (\alpha 1\;\beta 1)$ (`coneSwap_eq_mul_interleaved_smallSupport`).
-4. **Transitivity of $T$-conjugation on interleaved swaps (`\label{cor:interleavedSwaps}`,
+4. **Transitivity of $T$-conjugation on interleaved swaps (Corollary 3.3,
    lines 134–136)**: leaf-membership rigidity (`mem_leaves_of_isInterleavedRepOn_coneSwap`) and
    $T$-conjugacy of every interleaved swap to $(00\;10)$
    (`exists_thompsonT_conj_coneSwap_eq_00_10`, `exists_thompsonT_conj_of_isInterleavedSwap`).
-5. **Generation of $V$ by $T$ and any swap of small support (`\label{lem:SwampWithT}`, Remark 3.5,
+5. **Generation of $V$ by $T$ and any swap of small support (Lemma 3.4, Remark 3.5,
    lines 138–156)**: $\langle (\alpha\;\beta), T \rangle = V$ for every small-support swap
    (`closure_coneSwap_thompsonT_eq_top`), contrasted with $(0\;1) \in T$
    (`closure_coneSwap_false_true_thompsonT_ne_top`).
@@ -108,7 +108,7 @@ non-adjacency of moved leaves
     `Papers.arxiv_2409_12621.exists_thompsonT_conj_coneSwap_eq_00_10`,
     `Papers.arxiv_2409_12621.exists_thompsonT_inv_mul_coneSwap_mul_eq_00_10`,
     `Papers.arxiv_2409_12621.exists_thompsonT_conj_of_isInterleavedSwap`.
-  - Section 3 (`\label{lem:SwampWithT}` and Remark 3.5), lines 138–156:
+  - Section 3 (Lemma 3.4 and Remark 3.5), lines 138–156:
     `Papers.arxiv_2409_12621.closure_coneSwap_thompsonT_eq_top`,
     `Papers.arxiv_2409_12621.eq_top_of_thompsonT_le_of_coneSwap_mem`,
     `Papers.arxiv_2409_12621.not_hasSmallSupport_coneSwap_false_true`,
@@ -242,7 +242,7 @@ theorem isInterleavedRepOn_def (D : BinaryTree Unit) (σ : Equiv.Perm (Fin D.num
         ⟨(i.1 + 1) % D.numLeaves, Nat.mod_lt _ D.numLeaves_pos⟩ := Iff.rfl
 
 /-- Decidability of `ThompsonGroupV.IsInterleavedRepOn`. -/
-instance instDecidableIsInterleavedRepOn (D : BinaryTree Unit)
+scoped instance instDecidableIsInterleavedRepOn (D : BinaryTree Unit)
     (σ : Equiv.Perm (Fin D.numLeaves)) : Decidable (IsInterleavedRepOn D σ) :=
   decidable_of_iff _ isInterleavedRepOn_iff.symm
 
@@ -726,7 +726,8 @@ private lemma exists_thompsonT_conj_coneSwap_eq_00_10_of_addrLt {α β : List Bo
   obtain ⟨g, hgT, hsmul⟩ := exists_thompsonT_smul_prependWord_of_circularInterleaved
     hξ_ord hξ_int isOrderedAddrSeq_shapingCounterBeta
     isCircularInterleavedAddrSeq_shapingCounterBeta
-  exact ⟨g, hgT, conj_coneSwap_of_smul_prependWord hord.incomparable (hsmul 0) (hsmul 1)⟩
+  exact ⟨g, hgT, conj_coneSwap_of_smul_prependWord hord.incomparable
+    (fun w ↦ by simpa [ξ] using hsmul 0 w) (fun w ↦ by simpa [ξ] using hsmul 1 w)⟩
 
 /-- Every elementary cone swap `coneSwap α β hαβ` that is an interleaved permutation is conjugate
 by an element `g ∈ thompsonT` (`g * s * g⁻¹`) to the standard interleaved swap `(00\;10)`. -/

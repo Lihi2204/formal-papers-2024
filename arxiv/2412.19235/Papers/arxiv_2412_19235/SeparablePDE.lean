@@ -106,7 +106,7 @@ From `Eskin_tinyPINN_2024_arxiv.tex`:
   `advection_spatial_L2_conserved`, `eqOn_advectionExact_of_isAdvectionIBVPSol`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 
@@ -215,7 +215,7 @@ section SPINN2D
 
 /-- Cartesian grid evaluation matrix `U ∈ ℝ^{M_t × M_x}` with entries
 `U a b = S.eval (tGrid a) (xGrid b)` for `S : SeparablePINN2D r N_t N_x`. -/
-noncomputable def spinnGridEval {r N_t N_x M_t M_x : ℕ} (S : SeparablePINN2D r N_t N_x)
+@[expose] noncomputable def spinnGridEval {r N_t N_x M_t M_x : ℕ} (S : SeparablePINN2D r N_t N_x)
     (tGrid : Fin M_t → ℝ) (xGrid : Fin M_x → ℝ) : Matrix (Fin M_t) (Fin M_x) ℝ :=
   fun a b ↦ S.eval (tGrid a) (xGrid b)
 
@@ -319,7 +319,7 @@ theorem exists_separablePINN2D_approx_Icc {t₀ t₁ x₀ x₁ ε : ℝ} {u : �
 /-- Temporal output-layer initialization weight
 `2 (Δt / Δζ) (0.0001 u₀''(x_k) - 5 u₀(x_k)³ + 5 u₀(x_k))` for the 2D SPINN temporal basis networks
 in the Allen–Cahn benchmark. -/
-noncomputable def allenCahnInitTimeWeight (Δt Δζ : ℝ) (u0 : ℝ → ℝ) (x_k : ℝ) : ℝ :=
+@[expose] noncomputable def allenCahnInitTimeWeight (Δt Δζ : ℝ) (u0 : ℝ → ℝ) (x_k : ℝ) : ℝ :=
   2 * (Δt / Δζ) * ((1 / 10000) * iteratedDeriv 2 u0 x_k - 5 * (u0 x_k) ^ 3 + 5 * u0 x_k)
 
 lemma allenCahnInitTimeWeight_def (Δt Δζ : ℝ) (u0 : ℝ → ℝ) (x_k : ℝ) :
@@ -329,7 +329,7 @@ lemma allenCahnInitTimeWeight_def (Δt Δζ : ℝ) (u0 : ℝ → ℝ) (x_k : ℝ
 
 /-- Spatial output-layer initialization weight `2 (Δx / Δζ) u₀'(x_k)` for the 2D SPINN spatial
 basis networks in the Allen–Cahn benchmark. -/
-noncomputable def allenCahnInitSpaceWeight (Δx Δζ : ℝ) (u0 : ℝ → ℝ) (x_k : ℝ) : ℝ :=
+@[expose] noncomputable def allenCahnInitSpaceWeight (Δx Δζ : ℝ) (u0 : ℝ → ℝ) (x_k : ℝ) : ℝ :=
   2 * (Δx / Δζ) * deriv u0 x_k
 
 lemma allenCahnInitSpaceWeight_def (Δx Δζ : ℝ) (u0 : ℝ → ℝ) (x_k : ℝ) :
@@ -337,7 +337,7 @@ lemma allenCahnInitSpaceWeight_def (Δx Δζ : ℝ) (u0 : ℝ → ℝ) (x_k : �
 
 /-- Physics-informed data-driven (PIDD) Allen–Cahn output-layer weight
 `(Δx / (2 κ_k Δζ)) (0.0001 u₀''(x_k) - 5 u_{jk}³ + 5 u_{jk})`. -/
-noncomputable def allenCahnPIDDWeight (Δx κ_k Δζ : ℝ) (u0 : ℝ → ℝ) (x_k u_jk : ℝ) : ℝ :=
+@[expose] noncomputable def allenCahnPIDDWeight (Δx κ_k Δζ : ℝ) (u0 : ℝ → ℝ) (x_k u_jk : ℝ) : ℝ :=
   (Δx / (2 * κ_k * Δζ)) * ((1 / 10000) * iteratedDeriv 2 u0 x_k - 5 * u_jk ^ 3 + 5 * u_jk)
 
 lemma allenCahnPIDDWeight_def (Δx κ_k Δζ : ℝ) (u0 : ℝ → ℝ) (x_k u_jk : ℝ) :
@@ -383,18 +383,18 @@ end SPINN2D
 section AllenCahn
 
 /-- Cubic bistable reaction term `5 u³ - 5 u` of the Allen–Cahn equation. -/
-def allenCahnReaction (u : ℝ) : ℝ := 5 * u ^ 3 - 5 * u
+@[expose] def allenCahnReaction (u : ℝ) : ℝ := 5 * u ^ 3 - 5 * u
 lemma allenCahnReaction_def (u : ℝ) : allenCahnReaction u = 5 * u ^ 3 - 5 * u := rfl
 @[simp, grind =] lemma allenCahnReaction_apply (u : ℝ) :
     allenCahnReaction u = 5 * u ^ 3 - 5 * u := rfl
 
 /-- Quartic Ginzburg–Landau double-well potential `(5 / 4) (u² - 1)²` whose derivative is
 `allenCahnReaction`. -/
-noncomputable def allenCahnPotential (u : ℝ) : ℝ := (5 / 4) * (u ^ 2 - 1) ^ 2
+@[expose] noncomputable def allenCahnPotential (u : ℝ) : ℝ := (5 / 4) * (u ^ 2 - 1) ^ 2
 lemma allenCahnPotential_def (u : ℝ) : allenCahnPotential u = (5 / 4) * (u ^ 2 - 1) ^ 2 := rfl
 
 /-- Benchmark diffusivity `0.0001 = 1 / 10000` in the Allen–Cahn equation. -/
-noncomputable def allenCahnDiffusivity : ℝ := 1 / 10000
+@[expose] noncomputable def allenCahnDiffusivity : ℝ := 1 / 10000
 lemma allenCahnDiffusivity_def : allenCahnDiffusivity = 1 / 10000 := rfl
 
 /-- `allenCahnPotential` is everywhere nonnegative and vanishes iff `u = 1 ∨ u = -1`. -/
@@ -422,7 +422,7 @@ theorem allenCahnReaction_eq_zero_iff (u : ℝ) :
     add_eq_zero_iff_eq_neg]
 
 /-- Pointwise Allen–Cahn PDE residual `∂_t u(t, x) - α ∂_{xx} u(t, x) + 5 u(t, x)³ - 5 u(t, x)`. -/
-noncomputable def allenCahnResidual (α : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
+@[expose] noncomputable def allenCahnResidual (α : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
   deriv (fun τ ↦ u τ x) t - α * iteratedDeriv 2 (fun ξ ↦ u t ξ) x + allenCahnReaction (u t x)
 
 lemma allenCahnResidual_def (α : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) :
@@ -431,7 +431,7 @@ lemma allenCahnResidual_def (α : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) :
         allenCahnReaction (u t x) := rfl
 
 /-- Benchmark initial profile `u(0, x) = x² cos(π x)` on `[-1, 1]` for the Allen–Cahn equation. -/
-noncomputable def allenCahnInit (x : ℝ) : ℝ := x ^ 2 * Real.cos (Real.pi * x)
+@[expose] noncomputable def allenCahnInit (x : ℝ) : ℝ := x ^ 2 * Real.cos (Real.pi * x)
 lemma allenCahnInit_def (x : ℝ) : allenCahnInit x = x ^ 2 * Real.cos (Real.pi * x) := rfl
 
 /-- Even symmetry `allenCahnInit (-x) = allenCahnInit x`. -/
@@ -473,7 +473,7 @@ theorem deriv_allenCahnInit_endpoints :
 
 /-- Classical periodic solution predicate for the 1D Allen–Cahn equation on
 `t ∈ (0, T], x ∈ [-1, 1]`. -/
-def IsAllenCahnPeriodicSol (α T : ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsAllenCahnPeriodicSol (α T : ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   (∀ t ∈ Set.Ioc 0 T, (∀ x ∈ Set.Icc (-1) 1, DifferentiableAt ℝ (fun τ ↦ u τ x) t) ∧
     ContDiff ℝ 2 (u t)) ∧
   (∀ t ∈ Set.Ioc 0 T, ∀ x ∈ Set.Icc (-1) 1, allenCahnResidual α u t x = 0) ∧
@@ -507,7 +507,7 @@ theorem isAllenCahnPeriodicSol_const_iff {α T : ℝ} (hT : 0 < T) (c : ℝ) :
 
 /-- Ginzburg–Landau free-energy functional
 `E[v] = ∫_{-1}^1 ((α / 2) (v'(x))² + (5 / 4) (v(x)² - 1)²) dx`. -/
-noncomputable def allenCahnEnergy (α : ℝ) (v : ℝ → ℝ) : ℝ :=
+@[expose] noncomputable def allenCahnEnergy (α : ℝ) (v : ℝ → ℝ) : ℝ :=
   ∫ x in (-1 : ℝ)..1, ((α / 2) * (deriv v x) ^ 2 + allenCahnPotential (v x))
 
 lemma allenCahnEnergy_def (α : ℝ) (v : ℝ → ℝ) :
@@ -638,7 +638,7 @@ end AllenCahn
 section Advection
 
 /-- Pointwise residual `∂_t u(t, x) + c ∂_x u(t, x)` of the 1D linear advection equation. -/
-noncomputable def advectionResidual (c : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
+@[expose] noncomputable def advectionResidual (c : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ :=
   deriv (fun τ ↦ u τ x) t + c * deriv (fun ξ ↦ u t ξ) x
 
 lemma advectionResidual_def (c : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) :
@@ -646,14 +646,14 @@ lemma advectionResidual_def (c : ℝ) (u : ℝ → ℝ → ℝ) (t x : ℝ) :
 
 /-- Classical periodic initial-boundary-value problem solution predicate on `[0, T] × [0, 2π]` for
 `∂_t u + c ∂_x u = 0`, `u(0, x) = sin x`, and `u(t, 0) = u(t, 2π)`. -/
-def IsAdvectionIBVPSol (c T : ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
+@[expose] def IsAdvectionIBVPSol (c T : ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   ContDiff ℝ 1 (Function.uncurry u) ∧
     (∀ x ∈ Set.Icc 0 (2 * Real.pi), u 0 x = Real.sin x) ∧
     (∀ t ∈ Set.Icc 0 T, u t 0 = u t (2 * Real.pi)) ∧
     ∀ t ∈ Set.Icc 0 T, ∀ x ∈ Set.Icc 0 (2 * Real.pi), advectionResidual c u t x = 0
 
 /-- Exact traveling-wave solution `u(t, x) = sin(x - c t)` of the periodic advection IBVP. -/
-noncomputable def advectionExact (c t x : ℝ) : ℝ := Real.sin (x - c * t)
+@[expose] noncomputable def advectionExact (c t x : ℝ) : ℝ := Real.sin (x - c * t)
 
 lemma advectionExact_def (c t x : ℝ) : advectionExact c t x = Real.sin (x - c * t) := rfl
 

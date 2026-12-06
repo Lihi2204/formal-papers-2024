@@ -17,39 +17,36 @@ public import Mathlib.Data.Fin.Tuple.Sort
 /-!
 # Opinion Graph Connectivity, Finite-Time Convergence, and Edge Preservation
 
-Formalizes the graph-theoretic and dynamical lemmas of Section 3 (`\section{The model}`) of
-`arXiv:2408.03718`:
+Formalizes the graph-theoretic and dynamical lemmas of Section 3 (The model, `main.tex:98`) of
+`arXiv:2408.03718v1`:
 
-- Adjacent-order-statistic characterization of connectedness
-  (`Lemma \ref{equivalent relation for connectedness}`).
-- Persistence of disconnectedness (`Lemma \ref{disconnected-preserving}`) and impossibility of
-  consensus from a disconnected initial graph (`main.tex:143`).
+- Adjacent-order-statistic characterization of connectedness (Lemma 7, `main.tex:151`).
+- Persistence of disconnectedness (Lemma 4, `main.tex:136`) and impossibility of consensus from
+  a disconnected initial graph (Lemma 5, `main.tex:143`).
 - Geometric diameter contraction along connected trajectories and equivalence between consensus
-  and persistent connectedness (`Lemma \ref{equvalence relation for consensus}`).
-- Sufficient neighborhood-overlap condition for edge preservation
-  (`Lemma \ref{condition to keep edge}`).
+  and persistent connectedness (Lemma 6, `main.tex:147`).
+- Sufficient neighborhood-overlap condition for edge preservation (Lemma 8, `main.tex:155`).
 
 ## Main declarations
 
 - `Papers.arxiv_2408_03718.sortedOpinion`: sorted opinion vector `x ∘ Tuple.sort x`.
 - `Papers.arxiv_2408_03718.opinionGraph_connected_iff_sorted_adj`:
-  Lemma `\ref{equivalent relation for connectedness}`.
+  Lemma 7 (`main.tex:151`).
 - `Papers.arxiv_2408_03718.not_connected_hkStep_of_not_connected`,
   `Papers.arxiv_2408_03718.not_connected_hkOrbit_of_not_connected`:
-  Lemma `\ref{disconnected-preserving}`.
+  Lemma 4 (`main.tex:136`).
 - `Papers.arxiv_2408_03718.not_achievesConsensus_of_not_connected_zero`:
-  unlabelled Lemma (`main.tex:143`).
+  unlabelled Lemma 5 (`main.tex:143`).
 - `Papers.arxiv_2408_03718.achievesConsensus_iff_forall_connected`:
-  Lemma `\ref{equvalence relation for consensus}`.
+  Lemma 6 (`main.tex:147`).
 - `Papers.arxiv_2408_03718.adj_hkStep_of_overlap_bound`:
-  Lemma `\ref{condition to keep edge}`.
+  Lemma 8 (`main.tex:155`).
 
 ## Source correspondence
 
-- `main.tex`: Lemma `\ref{disconnected-preserving}`, unlabelled
-  Lemma (`main.tex:143`), Lemma `\ref{equvalence relation for consensus}`, Lemma
-  `\ref{equivalent relation for connectedness}`, and Lemma `\ref{condition to keep edge}`
-  (`arXiv:2408.03718`).
+- `main.tex`: Lemma 4 (disconnected-preserving, `main.tex:136`), unlabelled Lemma 5
+  (`main.tex:143`), Lemma 6 (`main.tex:147`), Lemma 7 (`main.tex:151`), and Lemma 8
+  (`main.tex:155`) (`arXiv:2408.03718v1`).
 -/
 
 public section
@@ -86,7 +83,7 @@ theorem sortedOpinion_hkStep {n : ℕ} {ε : ℝ} (hε : 0 ≤ ε) (x : Fin n �
   rw [sortedOpinion_def]
   exact congrFun hcomp.symm k
 
-/-- **Lemma (`\ref{equivalent relation for connectedness}`)**: For `1 ≤ n`, the opinion graph
+/-- **Lemma 7 (`main.tex:151`)**: For `1 ≤ n`, the opinion graph
 `opinionGraph ε x` is connected if and only if every pair of adjacent sorted opinions differs
 by at most `ε`. -/
 theorem opinionGraph_connected_iff_sorted_adj {n : ℕ} (hn : 1 ≤ n) (ε : ℝ) (x : Fin n → ℝ) :
@@ -166,7 +163,7 @@ end SortedOpinions
 
 section DisconnectedPreserving
 
-/-- **Lemma (`\ref{disconnected-preserving}`)**: If the opinion graph `opinionGraph ε x` is
+/-- **Lemma 4 (disconnected-preserving, `main.tex:136`)**: If `opinionGraph ε x` is
 disconnected and `0 ≤ ε`, then `opinionGraph ε (hkStep ε x)` remains disconnected. -/
 theorem not_connected_hkStep_of_not_connected {n : ℕ} {ε : ℝ} (hε : 0 ≤ ε) {x : Fin n → ℝ}
     (hdisc : ¬ (opinionGraph ε x).Connected) :
@@ -541,7 +538,7 @@ private lemma spread_contraction_n_steps {n : ℕ} (hn : 2 ≤ n) {ε : ℝ} (h�
     dsimp only [xt, u₀, un] at hu₀_ge hun_le hpow_id ⊢
     linarith
 
-/-- **Lemma (`\ref{equvalence relation for consensus}`)**: For `1 ≤ n` and `0 ≤ ε`, a consensus
+/-- **Lemma 6 (`main.tex:147`)**: For `1 ≤ n` and `0 ≤ ε`, a consensus
 is achieved if and only if the opinion graph `opinionGraph ε (hkOrbit ε x₀ t)` remains
 connected for all `t : ℕ`. -/
 theorem achievesConsensus_iff_forall_connected {n : ℕ} (hn : 1 ≤ n) {ε : ℝ} (hε : 0 ≤ ε)
@@ -726,7 +723,7 @@ section EdgePreservation
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Auxiliary one-sided case of Lemma `\ref{condition to keep edge}` when
+/-- Auxiliary one-sided case of Lemma 8 (`main.tex:155`) when
 `(neighborSet ε x i \ neighborSet ε x j).card ≤ (neighborSet ε x j \ neighborSet ε x i).card`. -/
 private lemma abs_hkStep_sub_le_of_le_sdiff {ε : ℝ} (hε : 0 ≤ ε) {x : ι → ℝ} {i j : ι}
     (hij : |x i - x j| ≤ ε)
@@ -872,7 +869,7 @@ private lemma abs_hkStep_sub_le_of_le_sdiff {ε : ℝ} (hε : 0 ≤ ε) {x : ι 
           ε * (n₁ * n₂ + 3 * n₁ * n₃ + 2 * n₂ * n₃) := hnum_abs
       _ ≤ ε * ((n₁ + n₂) * (n₂ + n₃)) := mul_le_mul_of_nonneg_left hpoly hε
 
-/-- **Lemma (`\ref{condition to keep edge}`)**: For `0 ≤ ε`, if `|x i - x j| ≤ ε` and
+/-- **Lemma 8 (`main.tex:155`)**: For `0 ≤ ε`, if `|x i - x j| ≤ ε` and
 `2 * max |N_i(x) \ N_j(x)| |N_j(x) \ N_i(x)| ≤ |N_i(x) ∩ N_j(x)|`, then
 `|hkStep ε x i - hkStep ε x j| ≤ ε`. -/
 theorem adj_hkStep_of_overlap_bound {ε : ℝ} (hε : 0 ≤ ε) {x : ι → ℝ} {i j : ι}

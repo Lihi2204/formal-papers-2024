@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2408_03483.ShallowWater
+public import PaperLib.NumericalAnalysis.FiniteVolume.LaxFriedrichs
 
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -49,10 +50,10 @@ equivalence from Sections 2.2, 2.4, and the Appendix of `arXiv:2408.03483v1`.
 ## Source correspondence
 
 - `arXiv:2408.03483v1`:
-  - `\label{sec:fv-review}`, `\label{eq:LLF}`:
+  - Section 2.2, Eq. (9):
     `vecCellAverage2D`, `vecCellAverage2D_divergence_eq_boundary_integrals`,
     `semiDiscreteVecCellAverage_conservation`, `quadInterfaceFlux`, `quadInterfaceFlux_const`.
-  - `\label{sec:fv-system-review}`, `\label{eq:SWE-system-cell-avg}`: `fvSemiDiscreteRhs2D`,
+  - Section 2.4, Eq. (24): `fvSemiDiscreteRhs2D`,
     `sum_rect_fvSemiDiscreteRhs2D`, `sum_rect_fvSemiDiscreteRhs2D_eq_zero_of_periodic`,
     `fvPeriodicFluxDiv2D`, `sum_periodic_fvPeriodicFluxDiv2D`.
   - Appendix: `ReferenceScales`,
@@ -66,7 +67,7 @@ equivalence from Sections 2.2, 2.4, and the Appendix of `arXiv:2408.03483v1`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2408_03483
 
@@ -87,7 +88,7 @@ noncomputable def vecCellAverage2D (dx dy : ℝ) (u : ℝ → ℝ → E) (i j : 
 
 theorem vecCellAverage2D_def (dx dy : ℝ) (u : ℝ → ℝ → E) (i j : ℤ) :
     vecCellAverage2D dx dy u i j =
-      cellAverageInt dy (fun y ↦ cellAverageInt dx (fun x ↦ u x y) i) j := rfl
+      cellAverageInt dy (fun y ↦ cellAverageInt dx (fun x ↦ u x y) i) j := by rfl
 
 /-- Unfolding of `vecCellAverage2D` to a double `intervalIntegral` scaled by
 $(\Delta x\,\Delta y)^{-1}$. -/
@@ -273,7 +274,7 @@ noncomputable def quadInterfaceFlux {m : ℕ} (w : Fin m → ℝ) (f : E → E) 
 theorem quadInterfaceFlux_def {m : ℕ} (w : Fin m → ℝ) (f : E → E) (lam : ℝ)
     (uMinus uPlus : Fin m → E) :
     quadInterfaceFlux w f lam uMinus uPlus =
-      ∑ q : Fin m, w q • laxFriedrichsFlux f lam (uMinus q) (uPlus q) := rfl
+      ∑ q : Fin m, w q • laxFriedrichsFlux f lam (uMinus q) (uPlus q) := by rfl
 
 /-- Consistency of `quadInterfaceFlux` under unit-sum weights on constant traces. -/
 theorem quadInterfaceFlux_const {m : ℕ} {w : Fin m → ℝ} (hw : ∑ q : Fin m, w q = 1)
@@ -291,12 +292,12 @@ noncomputable def fvSemiDiscreteRhs2D (dx dy : ℝ) (Fhat Ghat Sbar : ℤ → �
 
 theorem fvSemiDiscreteRhs2D_def (dx dy : ℝ) (Fhat Ghat Sbar : ℤ → ℤ → E) (i j : ℤ) :
     fvSemiDiscreteRhs2D dx dy Fhat Ghat Sbar i j =
-      Sbar i j - dx⁻¹ • (Fhat i j - Fhat (i - 1) j) - dy⁻¹ • (Ghat i j - Ghat i (j - 1)) := rfl
+      Sbar i j - dx⁻¹ • (Fhat i j - Fhat (i - 1) j) - dy⁻¹ • (Ghat i j - Ghat i (j - 1)) := by rfl
 
 @[simp, grind =]
 theorem fvSemiDiscreteRhs2D_apply (dx dy : ℝ) (Fhat Ghat Sbar : ℤ → ℤ → E) (i j : ℤ) :
     fvSemiDiscreteRhs2D dx dy Fhat Ghat Sbar i j =
-      Sbar i j - dx⁻¹ • (Fhat i j - Fhat (i - 1) j) - dy⁻¹ • (Ghat i j - Ghat i (j - 1)) := rfl
+      Sbar i j - dx⁻¹ • (Fhat i j - Fhat (i - 1) j) - dy⁻¹ • (Ghat i j - Ghat i (j - 1)) := by rfl
 
 theorem fvSemiDiscreteRhs2D_const_flux (dx dy : ℝ) (f0 g0 : E) (Sbar : ℤ → ℤ → E) (i j : ℤ) :
     fvSemiDiscreteRhs2D dx dy (fun _ _ ↦ f0) (fun _ _ ↦ g0) Sbar i j = Sbar i j := by
@@ -342,7 +343,7 @@ noncomputable def fvPeriodicFluxDiv2D {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
 theorem fvPeriodicFluxDiv2D_def {Nx Ny : ℕ} [NeZero Nx] [NeZero Ny]
     (dx dy : ℝ) (Fhat Ghat : Fin Nx → Fin Ny → E) (i : Fin Nx) (j : Fin Ny) :
     fvPeriodicFluxDiv2D dx dy Fhat Ghat i j =
-      dx⁻¹ • (Fhat i j - Fhat (i - 1) j) + dy⁻¹ • (Ghat i j - Ghat i (j - 1)) := rfl
+      dx⁻¹ • (Fhat i j - Fhat (i - 1) j) + dy⁻¹ • (Ghat i j - Ghat i (j - 1)) := by rfl
 
 omit [Module ℝ E] in
 private theorem sum_fin_sub_shift_one {N : ℕ} [NeZero N] (F : Fin N → E) :
@@ -391,9 +392,9 @@ noncomputable def gRef (sc : ReferenceScales) : ℝ := sc.Uref ^ 2 / sc.Href
 /-- Derived Coriolis scale $f^*_{\mathrm{ref}} = U^*_{\mathrm{ref}} / L^*_{\mathrm{ref}}$. -/
 noncomputable def fRef (sc : ReferenceScales) : ℝ := sc.Uref / sc.Lref
 
-theorem tRef_def (sc : ReferenceScales) : sc.tRef = sc.Lref / sc.Uref := rfl
-theorem gRef_def (sc : ReferenceScales) : sc.gRef = sc.Uref ^ 2 / sc.Href := rfl
-theorem fRef_def (sc : ReferenceScales) : sc.fRef = sc.Uref / sc.Lref := rfl
+theorem tRef_def (sc : ReferenceScales) : sc.tRef = sc.Lref / sc.Uref := by rfl
+theorem gRef_def (sc : ReferenceScales) : sc.gRef = sc.Uref ^ 2 / sc.Href := by rfl
+theorem fRef_def (sc : ReferenceScales) : sc.fRef = sc.Uref / sc.Lref := by rfl
 
 theorem tRef_pos {sc : ReferenceScales} (hL : 0 < sc.Lref) (hU : 0 < sc.Uref) : 0 < sc.tRef :=
   div_pos hL hU
@@ -442,7 +443,7 @@ theorem nondimLinearField_def (sc : ReferenceScales)
       sweVec
         (Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * y) 0 / sc.Href)
         (Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * y) 1 / sc.Uref)
-        (Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * y) 2 / sc.Uref) := rfl
+        (Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * y) 2 / sc.Uref) := by rfl
 
 theorem dimLinearField_def (sc : ReferenceScales)
     (U : ℝ → ℝ → ℝ → (Fin 3 → ℝ)) (tStar xStar yStar : ℝ) :
@@ -450,7 +451,7 @@ theorem dimLinearField_def (sc : ReferenceScales)
       sweVec
         (sc.Href * U (tStar / sc.tRef) (xStar / sc.Lref) (yStar / sc.Lref) 0)
         (sc.Uref * U (tStar / sc.tRef) (xStar / sc.Lref) (yStar / sc.Lref) 1)
-        (sc.Uref * U (tStar / sc.tRef) (xStar / sc.Lref) (yStar / sc.Lref) 2) := rfl
+        (sc.Uref * U (tStar / sc.tRef) (xStar / sc.Lref) (yStar / sc.Lref) 2) := by rfl
 
 theorem nondimNonlinearField_def (sc : ReferenceScales)
     (Ustar : ℝ → ℝ → ℝ → (Fin 3 → ℝ)) (t x y : ℝ) :
@@ -458,7 +459,7 @@ theorem nondimNonlinearField_def (sc : ReferenceScales)
       sweVec
         (Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * y) 0 / sc.Href)
         (Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * y) 1 / (sc.Href * sc.Uref))
-        (Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * y) 2 / (sc.Href * sc.Uref)) := rfl
+        (Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * y) 2 / (sc.Href * sc.Uref)) := by rfl
 
 theorem dimNonlinearField_def (sc : ReferenceScales)
     (U : ℝ → ℝ → ℝ → (Fin 3 → ℝ)) (tStar xStar yStar : ℝ) :
@@ -466,7 +467,7 @@ theorem dimNonlinearField_def (sc : ReferenceScales)
       sweVec
         (sc.Href * U (tStar / sc.tRef) (xStar / sc.Lref) (yStar / sc.Lref) 0)
         (sc.Href * sc.Uref * U (tStar / sc.tRef) (xStar / sc.Lref) (yStar / sc.Lref) 1)
-        (sc.Href * sc.Uref * U (tStar / sc.tRef) (xStar / sc.Lref) (yStar / sc.Lref) 2) := rfl
+        (sc.Href * sc.Uref * U (tStar / sc.tRef) (xStar / sc.Lref) (yStar / sc.Lref) 2) := by rfl
 
 /-- Compatibility of `nondimNonlinearField` with primitive variables $(h^*, u^*, v^*)$. -/
 theorem nondimNonlinearField_state {sc : ReferenceScales} (hH : sc.Href ≠ 0)
@@ -650,10 +651,11 @@ theorem isClassicalLinearSWESolution_nondim_iff {sc : ReferenceScales}
   have hHref_ne : (sc.Href / sc.tRef) ≠ 0 := (div_pos hH (sc.tRef_pos hL hU)).ne'
   have hUref_ne : (sc.Uref / sc.tRef) ≠ 0 := (div_pos hU (sc.tRef_pos hL hU)).ne'
   let c : Fin 3 → ℝ := sweVec sc.Href sc.Uref sc.Uref
-  have hc : ∀ i, c i ≠ 0 := fun i ↦ by fin_cases i; exacts [hH.ne', hU.ne', hU.ne']
+  have hc : ∀ i, c i ≠ 0 := fun i ↦ by
+    fin_cases i <;> simp [c, hH.ne', hU.ne']
   have hnd : ∀ t x y i, nondimLinearField sc Ustar t x y i =
       Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * y) i / c i := fun t x y i ↦ by
-    fin_cases i <;> rfl
+    fin_cases i <;> simp [c, nondimLinearField_def]
   have hdt_iff : (∀ t x y i, DifferentiableAt ℝ (fun τ ↦ nondimLinearField sc Ustar τ x y i) t) ↔
       (∀ tS xS yS i, DifferentiableAt ℝ (fun τ ↦ Ustar τ xS yS i) tS) := by
     simp_rw [hnd]
@@ -687,16 +689,17 @@ theorem isClassicalLinearSWESolution_nondim_iff {sc : ReferenceScales}
       (∀ t x y i, DifferentiableAt ℝ (fun ξ ↦ U t ξ y i) x) →
       ∀ t x y i, DifferentiableAt ℝ (fun ξ ↦ linearSWEFluxX H g (U t ξ y) i) x := by
     intro H g U hdx t x y i; fin_cases i
-    · exact (hdx t x y 1).const_mul H
-    · exact (hdx t x y 0).const_mul g
-    · exact differentiableAt_const 0
+    · simpa [linearSWEFluxX_zero_idx] using (hdx t x y 1).const_mul H
+    · simpa [linearSWEFluxX_one_idx] using (hdx t x y 0).const_mul g
+    · simp [linearSWEFluxX_two_idx]
   have hlin_G : ∀ (H g : ℝ) (U : ℝ → ℝ → ℝ → Fin 3 → ℝ),
       (∀ t x y i, DifferentiableAt ℝ (fun ζ ↦ U t x ζ i) y) →
       ∀ t x y i, DifferentiableAt ℝ (fun ζ ↦ linearSWEFluxY H g (U t x ζ) i) y := by
     intro H g U hdy t x y i; fin_cases i
-    · exact (hdy t x y 2).const_mul H
-    · exact differentiableAt_const 0
-    · exact (hdy t x y 0).const_mul g
+    · simpa [linearSWEFluxY_zero_idx] using (hdy t x y 2).const_mul H
+    · simp [linearSWEFluxY_one_idx]
+    · simpa [linearSWEFluxY_two_idx] using (hdy t x y 0).const_mul g
+  rw [isClassicalBalanceSolution_def, isClassicalBalanceSolution_def]
   constructor
   · rintro ⟨hdt, hdx, hdy, _, _, hres⟩
     have hdx' := hdx_iff.mp hdx
@@ -796,14 +799,16 @@ theorem balanceLawResidual_nonlinear_dim_eq {sc : ReferenceScales}
         nonlinearSWEFluxX gStar (Ustar (sc.tRef * t) (sc.Lref * ξ) (sc.Lref * y)) i /
           (sweVec (sc.Href * sc.Uref) (sc.Href * sc.Uref ^ 2) (sc.Href * sc.Uref ^ 2) i)) :=
     fun i ↦ funext fun ξ ↦ by
-      rw [nonlinearSWEFluxX_nondim_eq hU hH gStar Ustar t ξ y]; fin_cases i <;> rfl
+      rw [nonlinearSWEFluxX_nondim_eq hU hH gStar Ustar t ξ y]
+      fin_cases i <;> simp
   have hGy : ∀ i,
       (fun ζ ↦ nonlinearSWEFluxY (gStar / sc.gRef) (nondimNonlinearField sc Ustar t x ζ) i) =
       (fun ζ ↦
         nonlinearSWEFluxY gStar (Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * ζ)) i /
           (sweVec (sc.Href * sc.Uref) (sc.Href * sc.Uref ^ 2) (sc.Href * sc.Uref ^ 2) i)) :=
     fun i ↦ funext fun ζ ↦ by
-      rw [nonlinearSWEFluxY_nondim_eq hU hH gStar Ustar t x ζ]; fin_cases i <;> rfl
+      rw [nonlinearSWEFluxY_nondim_eq hU hH gStar Ustar t x ζ]
+      fin_cases i <;> simp
   rw [← sweVec_eta (balanceLawResidual _ _ _ _ _ _ _), sweVec_ext_iff]
   simp only [balanceLawResidual_apply]
   rw [hFx 0, hFx 1, hFx 2, hGy 0, hGy 1, hGy 2]
@@ -854,19 +859,19 @@ theorem isClassicalNonlinearSWESolution_nondim_iff {sc : ReferenceScales}
     (div_pos (mul_pos hH hU) (sc.tRef_pos hL hU)).ne'
   let cU : Fin 3 → ℝ := sweVec sc.Href (sc.Href * sc.Uref) (sc.Href * sc.Uref)
   let cF : Fin 3 → ℝ := sweVec (sc.Href * sc.Uref) (sc.Href * sc.Uref ^ 2) (sc.Href * sc.Uref ^ 2)
-  have hcU : ∀ i, cU i ≠ 0 := fun i ↦ by fin_cases i; exacts [hH.ne', hHU, hHU]
-  have hcF : ∀ i, cF i ≠ 0 := fun i ↦ by fin_cases i; exacts [hHU, hHU2, hHU2]
+  have hcU : ∀ i, cU i ≠ 0 := fun i ↦ by fin_cases i <;> simp [cU, hH.ne', hHU]
+  have hcF : ∀ i, cF i ≠ 0 := fun i ↦ by fin_cases i <;> simp [cF, hHU, hHU2]
   have hndU : ∀ t x y i, nondimNonlinearField sc Ustar t x y i =
       Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * y) i / cU i := fun t x y i ↦ by
-    fin_cases i <;> rfl
+    fin_cases i <;> simp [cU, nondimNonlinearField_def]
   have hndF : ∀ t x y i,
       nonlinearSWEFluxX (gStar / sc.gRef) (nondimNonlinearField sc Ustar t x y) i =
       nonlinearSWEFluxX gStar (Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * y)) i / cF i := by
-    intro t x y i; rw [nonlinearSWEFluxX_nondim_eq hU hH]; fin_cases i <;> rfl
+    intro t x y i; rw [nonlinearSWEFluxX_nondim_eq hU hH]; fin_cases i <;> simp [cF]
   have hndG : ∀ t x y i,
       nonlinearSWEFluxY (gStar / sc.gRef) (nondimNonlinearField sc Ustar t x y) i =
       nonlinearSWEFluxY gStar (Ustar (sc.tRef * t) (sc.Lref * x) (sc.Lref * y)) i / cF i := by
-    intro t x y i; rw [nonlinearSWEFluxY_nondim_eq hU hH]; fin_cases i <;> rfl
+    intro t x y i; rw [nonlinearSWEFluxY_nondim_eq hU hH]; fin_cases i <;> simp [cF]
   have hdt_iff :
       (∀ t x y i, DifferentiableAt ℝ (fun τ ↦ nondimNonlinearField sc Ustar τ x y i) t) ↔
       (∀ tS xS yS i, DifferentiableAt ℝ (fun τ ↦ Ustar τ xS yS i) tS) := by
@@ -927,6 +932,7 @@ theorem isClassicalNonlinearSWESolution_nondim_iff {sc : ReferenceScales}
     · exact ((forall_diffAt_scaled_vec_iff hL.ne' cF hcF
         (fun ζ ↦ nonlinearSWEFluxY gStar (Ustar (sc.tRef * t) (sc.Lref * x) ζ))).mpr
           fun yS i ↦ h _ _ yS i) y i
+  rw [isClassicalBalanceSolution_def, isClassicalBalanceSolution_def]
   constructor
   · rintro ⟨hdt, hdx, hdy, hFx, hGy, hres⟩
     refine ⟨hdt_iff.mp hdt, hdx_iff.mp hdx, hdy_iff.mp hdy, hFx_iff.mp hFx, hGy_iff.mp hGy,
@@ -971,6 +977,16 @@ noncomputable def manufacturedScales : ReferenceScales where
   Lref := 10 ^ 7
   Uref := 1 / 100
   Href := 500
+
+theorem coastalKelvinScales_def :
+    coastalKelvinScales = { Lref := 5 * 10 ^ 6, Uref := 5 / 1000, Href := 1 / 10 } := by rfl
+theorem inertiaGravityScales_def :
+    inertiaGravityScales = { Lref := 10 ^ 7, Uref := 1622 / 1000000, Href := 2 / 10 } := by rfl
+theorem barotropicTideScales_def :
+    barotropicTideScales =
+      { Lref := 25 * 10 ^ 4, Uref := 3163 / 1000000, Href := 2 / 10 } := by rfl
+theorem manufacturedScales_def :
+    manufacturedScales = { Lref := 10 ^ 7, Uref := 1 / 100, Href := 500 } := by rfl
 
 theorem coastalKelvinScales_pos :
     0 < coastalKelvinScales.Lref ∧ 0 < coastalKelvinScales.Uref ∧

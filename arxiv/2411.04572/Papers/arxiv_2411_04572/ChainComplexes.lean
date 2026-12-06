@@ -50,13 +50,12 @@ complexes, all proved under standard Lean axioms.
   `Papers.arxiv_2411_04572.oscOmegaEquiv`, `Papers.arxiv_2411_04572.oscOmegaBasis`,
   `Papers.arxiv_2411_04572.omegaBoundary_oscOmegaBasis`.
 
-## Source correspondence & errata
+## Source correspondence
 
-- `arXiv:2411.04572v1`, Section 2.3 (`sec:chain_complexes`, `eq:nonreg_bd`, `lem:gens_of_osc`,
-  `eq:reg_bd_osc`). Source discrepancies: None.
+- `arXiv:2411.04572v1`, Section 2.3 (Eq. (2.8), Lemma 2.24, Eq. (2.11)).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_04572
 
@@ -71,7 +70,7 @@ abbrev allPathSpace (𝔽 : Type v) [Field 𝔽] (V : Type u) (k : ℕ) : Type (
   ElementaryPath V k →₀ 𝔽
 
 /-- Standard basis generator in `Λ_k(V)` corresponding to an elementary `k`-path `p`. -/
-noncomputable def pathBasis (𝔽 : Type v) [Field 𝔽] {V : Type u} {k : ℕ}
+@[expose] noncomputable def pathBasis (𝔽 : Type v) [Field 𝔽] {V : Type u} {k : ℕ}
     (p : ElementaryPath V k) : ElementaryPath V k →₀ 𝔽 :=
   Finsupp.single p 1
 
@@ -79,30 +78,30 @@ lemma pathBasis_def (𝔽 : Type v) [Field 𝔽] {V : Type u} {k : ℕ} (p : Ele
     pathBasis 𝔽 p = Finsupp.single p 1 := rfl
 
 /-- Subspace `ℛ_k(V) ⊆ Λ_k(V)` spanned by all regular elementary `k`-paths on `V`. -/
-noncomputable def regPathSubmodule (𝔽 : Type v) [Field 𝔽] (V : Type u) (k : ℕ) :
+@[expose] noncomputable def regPathSubmodule (𝔽 : Type v) [Field 𝔽] (V : Type u) (k : ℕ) :
     Submodule 𝔽 (ElementaryPath V k →₀ 𝔽) :=
   Finsupp.supported 𝔽 𝔽 {p : ElementaryPath V k | p.IsRegular}
 
 /-- Subspace `ℐ_k(V) ⊆ Λ_k(V)` spanned by all irregular elementary `k`-paths on `V`. -/
-noncomputable def irregPathSubmodule (𝔽 : Type v) [Field 𝔽] (V : Type u) (k : ℕ) :
+@[expose] noncomputable def irregPathSubmodule (𝔽 : Type v) [Field 𝔽] (V : Type u) (k : ℕ) :
     Submodule 𝔽 (ElementaryPath V k →₀ 𝔽) :=
   Finsupp.supported 𝔽 𝔽 {p : ElementaryPath V k | p.IsIrregular}
 
 /-- Subspace `C_k(P) ⊆ Λ_k(V)` spanned by the elementary `k`-paths belonging to `P`. -/
-noncomputable def allowedSubmodule (𝔽 : Type v) [Field 𝔽] {V : Type u}
+@[expose] noncomputable def allowedSubmodule (𝔽 : Type v) [Field 𝔽] {V : Type u}
     (P : PathComplex V) (k : ℕ) : Submodule 𝔽 (ElementaryPath V k →₀ 𝔽) :=
   Finsupp.supported 𝔽 𝔽 (P.paths k)
 
 section PathSpaces
 variable (𝔽 : Type v) [Field 𝔽] {V : Type u}
 
-@[simp] lemma mem_regPathSubmodule_iff {k : ℕ} {x : ElementaryPath V k →₀ 𝔽} :
+lemma mem_regPathSubmodule_iff {k : ℕ} {x : ElementaryPath V k →₀ 𝔽} :
     x ∈ regPathSubmodule 𝔽 V k ↔ ∀ p : ElementaryPath V k, ¬ p.IsRegular → x p = 0 :=
   Finsupp.mem_supported' 𝔽 x
-@[simp] lemma mem_irregPathSubmodule_iff {k : ℕ} {x : ElementaryPath V k →₀ 𝔽} :
+lemma mem_irregPathSubmodule_iff {k : ℕ} {x : ElementaryPath V k →₀ 𝔽} :
     x ∈ irregPathSubmodule 𝔽 V k ↔ ∀ p : ElementaryPath V k, ¬ p.IsIrregular → x p = 0 :=
   Finsupp.mem_supported' 𝔽 x
-@[simp] lemma mem_allowedSubmodule_iff {P : PathComplex V} {k : ℕ} {x : ElementaryPath V k →₀ 𝔽} :
+lemma mem_allowedSubmodule_iff {P : PathComplex V} {k : ℕ} {x : ElementaryPath V k →₀ 𝔽} :
     x ∈ allowedSubmodule 𝔽 P k ↔ ∀ p : ElementaryPath V k, p ∉ P.paths k → x p = 0 :=
   Finsupp.mem_supported' 𝔽 x
 
@@ -130,7 +129,7 @@ theorem isCompl_regPathSubmodule_irregPathSubmodule (V : Type u) (k : ℕ) :
 
 /-- Linear projection `Λ_k(V) →ₗ[𝔽] Λ_k(V)` retaining regular basis paths and annihilating
 irregular basis paths. -/
-noncomputable def regProj (V : Type u) (k : ℕ) :
+@[expose] noncomputable def regProj (V : Type u) (k : ℕ) :
     (ElementaryPath V k →₀ 𝔽) →ₗ[𝔽] (ElementaryPath V k →₀ 𝔽) :=
   Finsupp.lsum 𝔽 fun p : ElementaryPath V k ↦
     have := Classical.propDecidable p.IsRegular
@@ -199,7 +198,7 @@ lemma regProj_eq_zero_of_mem {k : ℕ} {x : ElementaryPath V k →₀ 𝔽}
     fun hx ↦ ⟨x, regProj_eq_self_of_mem 𝔽 hx⟩⟩
 
 /-- Canonical quotient isomorphism `(Λ_k(V) ⧸ ℐ_k(V)) ≃ₗ[𝔽] ℛ_k(V)` induced by `regProj`. -/
-noncomputable def quotIrregEquivReg (V : Type u) (k : ℕ) :
+@[expose] noncomputable def quotIrregEquivReg (V : Type u) (k : ℕ) :
     ((ElementaryPath V k →₀ 𝔽) ⧸ irregPathSubmodule 𝔽 V k) ≃ₗ[𝔽] regPathSubmodule 𝔽 V k :=
   ((Submodule.quotEquivOfEq _ _ (ker_regProj 𝔽 V k).symm).trans
     (regProj 𝔽 V k).quotKerEquivRange).trans (LinearEquiv.ofEq _ _ (range_regProj 𝔽 V k))
@@ -219,7 +218,7 @@ end PathSpaces
 
 /-- Non-regular alternating vertex-deletion boundary
 `∂^{nreg}_{k+1} : Λ_{k+1}(V) →ₗ[𝔽] Λ_k(V)`. -/
-noncomputable def nonRegBoundary (𝔽 : Type v) [Field 𝔽] (V : Type u) (k : ℕ) :
+@[expose] noncomputable def nonRegBoundary (𝔽 : Type v) [Field 𝔽] (V : Type u) (k : ℕ) :
     (ElementaryPath V (k + 1) →₀ 𝔽) →ₗ[𝔽] (ElementaryPath V k →₀ 𝔽) :=
   Finsupp.lsum 𝔽 fun p : ElementaryPath V (k + 1) ↦
     ∑ i : Fin (k + 2), (-1 : 𝔽) ^ (i : ℕ) • Finsupp.lsingle (p.deleteVertex i)
@@ -323,14 +322,14 @@ theorem nonRegBoundary_mem_irregPathSubmodule {V : Type u} {k : ℕ}
       rw [ite_eq_left (by omega : i < j.1), ite_eq_left (by omega : i + 1 < j.1)]; exact hp
 
 /-- Quotient boundary map `(Λ_{k+1}(V) ⧸ ℐ_{k+1}(V)) →ₗ[𝔽] (Λ_k(V) ⧸ ℐ_k(V))`. -/
-noncomputable def quotNonRegBoundary (V : Type u) (k : ℕ) :
+@[expose] noncomputable def quotNonRegBoundary (V : Type u) (k : ℕ) :
     ((ElementaryPath V (k + 1) →₀ 𝔽) ⧸ irregPathSubmodule 𝔽 V (k + 1)) →ₗ[𝔽]
       ((ElementaryPath V k →₀ 𝔽) ⧸ irregPathSubmodule 𝔽 V k) :=
   Submodule.mapQ (irregPathSubmodule 𝔽 V (k + 1)) (irregPathSubmodule 𝔽 V k)
     (nonRegBoundary 𝔽 V k) fun _ hx ↦ nonRegBoundary_mem_irregPathSubmodule 𝔽 hx
 
 /-- Regular boundary operator `∂_{k+1} = regProj ∘ ∂^{nreg}_{k+1} : Λ_{k+1}(V) →ₗ[𝔽] Λ_k(V)`. -/
-noncomputable def regBoundary (V : Type u) (k : ℕ) :
+@[expose] noncomputable def regBoundary (V : Type u) (k : ℕ) :
     (ElementaryPath V (k + 1) →₀ 𝔽) →ₗ[𝔽] (ElementaryPath V k →₀ 𝔽) :=
   (regProj 𝔽 V k).comp (nonRegBoundary 𝔽 V k)
 lemma regBoundary_apply {V : Type u} {k : ℕ} (x : ElementaryPath V (k + 1) →₀ 𝔽) :
@@ -373,7 +372,7 @@ end Boundary
 
 /-- The `∂`-invariant allowed `k`-chain subspace `Ω_k(P) = {c ∈ C_k(P) | ∂_k c ∈ C_{k-1}(P)}`
 (with `Ω_0(P) = C_0(P)`). -/
-noncomputable def omegaSubmodule (𝔽 : Type v) [Field 𝔽] {V : Type u}
+@[expose] noncomputable def omegaSubmodule (𝔽 : Type v) [Field 𝔽] {V : Type u}
     (P : PathComplex V) : ∀ k : ℕ, Submodule 𝔽 (ElementaryPath V k →₀ 𝔽)
   | 0 => allowedSubmodule 𝔽 P 0
   | k + 1 => allowedSubmodule 𝔽 P (k + 1) ⊓ (allowedSubmodule 𝔽 P k).comap (regBoundary 𝔽 V k)
@@ -390,6 +389,7 @@ variable (𝔽 : Type v) [Field 𝔽] {V : Type u} {V₁ : Type u} {V₂ : Type 
 
 lemma omegaSubmodule_le_allowedSubmodule (P : PathComplex V) (k : ℕ) :
     omegaSubmodule 𝔽 P k ≤ allowedSubmodule 𝔽 P k := by
+  let _ := P.paths
   cases k with | zero => exact le_rfl | succ _ => exact inf_le_left
 
 lemma regBoundary_mem_omegaSubmodule (P : PathComplex V) {k : ℕ}
@@ -403,7 +403,7 @@ lemma regBoundary_mem_omegaSubmodule (P : PathComplex V) {k : ℕ}
     simp
 
 /-- Restriction `∂_{k+1} : Ω_{k+1}(P) →ₗ[𝔽] Ω_k(P)` of the regular boundary map. -/
-noncomputable def omegaBoundary (P : PathComplex V) (k : ℕ) :
+@[expose] noncomputable def omegaBoundary (P : PathComplex V) (k : ℕ) :
     omegaSubmodule 𝔽 P (k + 1) →ₗ[𝔽] omegaSubmodule 𝔽 P k :=
   LinearMap.restrict (regBoundary 𝔽 V k) fun _ hc ↦ regBoundary_mem_omegaSubmodule 𝔽 P hc
 
@@ -412,11 +412,11 @@ noncomputable def omegaBoundary (P : PathComplex V) (k : ℕ) :
     (omegaBoundary 𝔽 P k c : ElementaryPath V k →₀ 𝔽) = regBoundary 𝔽 V k c.1 := rfl
 @[simp] lemma omegaBoundary_comp_omegaBoundary (P : PathComplex V) (k : ℕ) :
     (omegaBoundary 𝔽 P k).comp (omegaBoundary 𝔽 P (k + 1)) = 0 :=
-  LinearMap.ext fun c ↦ Subtype.ext <|
+  LinearMap.ext fun (c : omegaSubmodule 𝔽 P (k + 2)) ↦ Subtype.ext <|
     LinearMap.congr_fun (regBoundary_comp_regBoundary 𝔽 V k) c.1
 
 /-- The regular path chain complex `Ω(P)` in `ChainComplex (ModuleCat.{max u v} 𝔽) ℕ`. -/
-noncomputable def omegaChainComplex (P : PathComplex V) :
+@[expose] noncomputable def omegaChainComplex (P : PathComplex V) :
     ChainComplex (ModuleCat.{max u v} 𝔽) ℕ :=
   ChainComplex.of (fun k ↦ ModuleCat.of 𝔽 (omegaSubmodule 𝔽 P k))
     (fun k ↦ ModuleCat.ofHom (omegaBoundary 𝔽 P k))
@@ -424,11 +424,11 @@ noncomputable def omegaChainComplex (P : PathComplex V) :
 
 lemma omegaChainComplex_d (P : PathComplex V) (k : ℕ) :
     (omegaChainComplex 𝔽 P).d (k + 1) k = ModuleCat.ofHom (omegaBoundary 𝔽 P k) := by
-  dsimp [omegaChainComplex]; exact ChainComplex.of_d _ _ k
+  let _ := P.paths; dsimp [omegaChainComplex]; exact ChainComplex.of_d _ _ k
 
 /-- Regularized pushforward `ℛ_k(f) : Λ_k(V₁) →ₗ[𝔽] Λ_k(V₂)` sending a path `p` to `f(p)` when
 `f(p)` is regular and to `0` otherwise. -/
-noncomputable def regPushforward (f : V₁ → V₂) (k : ℕ) :
+@[expose] noncomputable def regPushforward (f : V₁ → V₂) (k : ℕ) :
     (ElementaryPath V₁ k →₀ 𝔽) →ₗ[𝔽] (ElementaryPath V₂ k →₀ 𝔽) :=
   (regProj 𝔽 V₂ k).comp (Finsupp.lmapDomain 𝔽 𝔽 (ElementaryPath.map f))
 
@@ -507,8 +507,8 @@ lemma regPushforward_mem_omegaSubmodule {P₁ : PathComplex V₁} {P₂ : PathCo
     rw [regBoundary_comp_regPushforward]; exact regPushforward_mem_allowedSubmodule 𝔽 hf hc.2
 
 /-- Degree-`k` linear map `Ω_k(P₁) →ₗ[𝔽] Ω_k(P₂)` induced by a weak path morphism `f`. -/
-noncomputable def omegaComponentMap {P₁ : PathComplex V₁} {P₂ : PathComplex V₂} {f : V₁ → V₂}
-    (hf : IsWeakPathMorphism P₁ P₂ f) (k : ℕ) :
+@[expose] noncomputable def omegaComponentMap {P₁ : PathComplex V₁} {P₂ : PathComplex V₂}
+    {f : V₁ → V₂} (hf : IsWeakPathMorphism P₁ P₂ f) (k : ℕ) :
     omegaSubmodule 𝔽 P₁ k →ₗ[𝔽] omegaSubmodule 𝔽 P₂ k :=
   LinearMap.restrict (regPushforward 𝔽 f k) fun _ hc ↦ regPushforward_mem_omegaSubmodule 𝔽 hf hc
 
@@ -550,7 +550,8 @@ lemma omegaComponentMap_comp {V₃ : Type*} {P₁ : PathComplex V₁} {P₂ : Pa
   LinearMap.ext fun c ↦ Subtype.ext <| LinearMap.congr_fun (regPushforward_comp 𝔽 g f k) c.1
 
 /-- Induced chain map `f_* : Ω(P₁) ⟶ Ω(P₂)` for a weak path morphism in the same universe. -/
-noncomputable def omegaChainMap {V₁ V₂ : Type u} {P₁ : PathComplex V₁} {P₂ : PathComplex V₂}
+@[expose] noncomputable def omegaChainMap {V₁ V₂ : Type u}
+    {P₁ : PathComplex V₁} {P₂ : PathComplex V₂}
     {f : V₁ → V₂} (hf : IsWeakPathMorphism P₁ P₂ f) :
     omegaChainComplex 𝔽 P₁ ⟶ omegaChainComplex 𝔽 P₂ :=
   ChainComplex.ofHom (fun k ↦ ModuleCat.ofHom (omegaComponentMap 𝔽 hf k)) fun k ↦ by
@@ -559,7 +560,8 @@ noncomputable def omegaChainMap {V₁ V₂ : Type u} {P₁ : PathComplex V₁} {
     exact congrArg ModuleCat.ofHom (omegaBoundary_comp_omegaComponentMap 𝔽 hf k)
 
 /-- Regular chain complex functor `Ω : WkRPC ⥤ ChainComplex (ModuleCat 𝔽) ℕ`. -/
-noncomputable def omegaFunctor : WkRPC.{u} ⥤ ChainComplex (ModuleCat.{max u v} 𝔽) ℕ where
+@[expose] noncomputable def omegaFunctor :
+    WkRPC.{u} ⥤ ChainComplex (ModuleCat.{max u v} 𝔽) ℕ where
   obj X := omegaChainComplex 𝔽 X.complex
   map f := omegaChainMap 𝔽 f.isWeakPathMorphism
   map_id X := by
@@ -570,22 +572,25 @@ noncomputable def omegaFunctor : WkRPC.{u} ⥤ ChainComplex (ModuleCat.{max u v}
     exact (omegaComponentMap_comp 𝔽 g.isWeakPathMorphism f.isWeakPathMorphism k).symm
 
 /-- Regularized chain complex functor `WkPathC ⥤ ChainComplex (ModuleCat 𝔽) ℕ`. -/
-noncomputable def wkPathCOmegaFunctor : WkPathC.{u} ⥤ ChainComplex (ModuleCat.{max u v} 𝔽) ℕ :=
+@[expose] noncomputable def wkPathCOmegaFunctor :
+    WkPathC.{u} ⥤ ChainComplex (ModuleCat.{max u v} 𝔽) ℕ :=
   wkRegularizeFunctor ⋙ omegaFunctor 𝔽
 /-- Degree-`k` path homology functor `H_k ∘ Ω : WkRPC ⥤ ModuleCat 𝔽`. -/
-noncomputable def pathHomologyFunctor (k : ℕ) : WkRPC.{u} ⥤ ModuleCat.{max u v} 𝔽 :=
+@[expose] noncomputable def pathHomologyFunctor (k : ℕ) :
+    WkRPC.{u} ⥤ ModuleCat.{max u v} 𝔽 :=
   omegaFunctor 𝔽 ⋙
     HomologicalComplex.homologyFunctor (ModuleCat.{max u v} 𝔽) (ComplexShape.down ℕ) k
 /-- Degree-`k` regularized path homology functor `WkPathC ⥤ ModuleCat 𝔽`. -/
-noncomputable def wkPathCHomologyFunctor (k : ℕ) : WkPathC.{u} ⥤ ModuleCat.{max u v} 𝔽 :=
+@[expose] noncomputable def wkPathCHomologyFunctor (k : ℕ) :
+    WkPathC.{u} ⥤ ModuleCat.{max u v} 𝔽 :=
   wkRegularizeFunctor ⋙ pathHomologyFunctor 𝔽 k
 /-- Graded path homology functor `H ∘ Ω : WkRPC ⥤ GradedObject ℕ (ModuleCat 𝔽)`. -/
-noncomputable def gradedPathHomologyFunctor :
+@[expose] noncomputable def gradedPathHomologyFunctor :
     WkRPC.{u} ⥤ GradedObject ℕ (ModuleCat.{max u v} 𝔽) :=
   omegaFunctor 𝔽 ⋙
     HomologicalComplex.gradedHomologyFunctor (ModuleCat.{max u v} 𝔽) (ComplexShape.down ℕ)
 /-- Graded regularized path homology functor `WkPathC ⥤ GradedObject ℕ (ModuleCat 𝔽)`. -/
-noncomputable def wkPathCGradedHomologyFunctor :
+@[expose] noncomputable def wkPathCGradedHomologyFunctor :
     WkPathC.{u} ⥤ GradedObject ℕ (ModuleCat.{max u v} 𝔽) :=
   wkRegularizeFunctor ⋙ gradedPathHomologyFunctor 𝔽
 
@@ -594,7 +599,7 @@ end OmegaComplex
 /-! ### Non-regular path chain complex functor on `StPathC` -/
 
 /-- The `∂^{nreg}`-invariant allowed `k`-chain subspace of an arbitrary path complex `P`. -/
-noncomputable def nonRegOmegaSubmodule (𝔽 : Type v) [Field 𝔽] {V : Type u}
+@[expose] noncomputable def nonRegOmegaSubmodule (𝔽 : Type v) [Field 𝔽] {V : Type u}
     (P : PathComplex V) : ∀ k : ℕ, Submodule 𝔽 (ElementaryPath V k →₀ 𝔽)
   | 0 => allowedSubmodule 𝔽 P 0
   | k + 1 => allowedSubmodule 𝔽 P (k + 1) ⊓
@@ -628,7 +633,7 @@ noncomputable def nonRegOmegaBoundary (P : PathComplex V) (k : ℕ) :
     nonRegBoundary_mem_nonRegOmegaSubmodule 𝔽 P hc
 @[simp] lemma nonRegOmegaBoundary_comp_nonRegOmegaBoundary (P : PathComplex V) (k : ℕ) :
     (nonRegOmegaBoundary 𝔽 P k).comp (nonRegOmegaBoundary 𝔽 P (k + 1)) = 0 :=
-  LinearMap.ext fun c ↦ Subtype.ext <|
+  LinearMap.ext fun (c : nonRegOmegaSubmodule 𝔽 P (k + 2)) ↦ Subtype.ext <|
     LinearMap.congr_fun (nonRegBoundary_comp_nonRegBoundary 𝔽 V k) c.1
 
 /-- The non-regular path chain complex of an arbitrary path complex `P`. -/
@@ -722,7 +727,8 @@ theorem exists_same_regularize_ne_nonRegOmegaSubmodule :
       simp [P₁, P₂, hnr]
   · let q : ElementaryPath PUnit.{u + 1} 1 := ElementaryPath.pair PUnit.unit PUnit.unit
     have hmem₁ : Finsupp.single q (1 : 𝔽) ∈ nonRegOmegaSubmodule 𝔽 P₁ 1 :=
-      hEq ▸ (by simp [P₂] : Finsupp.single q (1 : 𝔽) ∈ nonRegOmegaSubmodule 𝔽 P₂ 1)
+      hEq ▸ (by simp [P₂, mem_allowedSubmodule_iff] :
+        Finsupp.single q (1 : 𝔽) ∈ nonRegOmegaSubmodule 𝔽 P₂ 1)
     have h0 := (mem_allowedSubmodule_iff 𝔽).mp hmem₁.1 q (by simp [P₁])
     simp at h0
 
@@ -773,6 +779,7 @@ noncomputable def oscOmegaEquiv (K : OrderedSimplicialComplex V) (k : ℕ) :
     (p : K.simplices k) (c : 𝔽) :
     ((oscOmegaEquiv 𝔽 K k).symm (Finsupp.single p c) : ElementaryPath V k →₀ 𝔽) =
       Finsupp.single p.1 c := by
+  let _ := K.simplices
   rw [oscOmegaEquiv, LinearEquiv.trans_symm, LinearEquiv.trans_apply, LinearEquiv.ofEq_symm,
     LinearEquiv.coe_ofEq_apply, Finsupp.supportedEquivFinsupp_symm_single]
 
@@ -784,7 +791,7 @@ noncomputable def oscOmegaBasis (K : OrderedSimplicialComplex V) (k : ℕ) :
 @[simp] lemma coe_oscOmegaBasis_apply (K : OrderedSimplicialComplex V) (k : ℕ)
     (p : K.simplices k) :
     (oscOmegaBasis 𝔽 K k p : ElementaryPath V k →₀ 𝔽) = Finsupp.single p.1 1 := by
-  rw [oscOmegaBasis, Module.Basis.coe_ofRepr, oscOmegaEquiv_symm_single]
+  let _ := K.simplices; rw [oscOmegaBasis, Module.Basis.coe_ofRepr, oscOmegaEquiv_symm_single]
 
 /-- Action of `omegaBoundary` on the canonical simplex basis of `Ω(K)`. -/
 theorem omegaBoundary_oscOmegaBasis (K : OrderedSimplicialComplex V) (k : ℕ)

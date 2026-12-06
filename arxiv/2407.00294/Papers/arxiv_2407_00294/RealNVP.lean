@@ -75,16 +75,16 @@ phase space $\mathbb{R}^{2n}$ ($m = n$):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.00294v1`):
-  - Section 2.2, `\label{NlCG4CGPyQTqtKx5RvwW}` & `\label{HLYtePSjTjYT1qEkNvpI}`
+  - Section 2.2, Eqs. (16) & (17)
     (lines 167–193): `realNVPForward`, `realNVPInverse`,
     `realNVPEquiv`, `realNVPHomeomorph`, `realNVPDiffeomorph`, and
     `realNVPForwardANN` / `realNVPInverseANN`.
-  - Section 2.2, `\label{Y9lpGfmCh2alj0m1WYpk}` (lines 202–210):
+  - Section 2.2, Eq. (18) (lines 202–210):
     `realNVPUpperLiteral`, `not_injective_realNVPUpperLiteral_of_zero_shift`,
     `exists_ann_realNVPUpperLiteral_not_bijective`, `realNVPUpper`,
     `realNVPUpperInverse`, `realNVPTwoBlock`, and
     `exists_realNVPTwoBlock_ne_coords`.
-  - Section 3.1, `\label{TxKO6T1S5Oh6u1d74FaP}` & `\label{k7u8zYsKbYW5JgjaJEWe}`
+  - Section 3.1, Eqs. (19) & (20)
     (lines 232–265): `realNVPStretch`, `realNVPShear`,
     `realNVPShear_comp_realNVPStretch`,
     `exists_not_isSymplecticMap_realNVPStretch`,
@@ -111,7 +111,7 @@ phase space $\mathbb{R}^{2n}$ ($m = n$):
   (`realNVPUpper`) restores exact invertibility on $\mathbb{R}^n \times \mathbb{R}^{N-n}$.
 -/
 
-@[expose] public section
+public section
 
 open scoped ContDiff InnerProductSpace Manifold Matrix
 
@@ -125,6 +125,7 @@ section LowerRealNVP
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n) \times
 \mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,m)$, mapping $(z_A, z_B)$ to
 $(z_A, \mathrm{e}^{s(z_A)} \odot z_B + b(z_A))$. -/
+@[expose]
 noncomputable def realNVPForward {n m : ℕ}
     (s b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
@@ -153,6 +154,7 @@ lemma realNVPForward_snd {n m : ℕ}
 
 /-- Closed-form inverse of the lower-part Real NVP coupling block, mapping $(x_A, x_B)$ to
 $(x_A, \mathrm{e}^{-s(x_A)} \odot (x_B - b(x_A)))$. -/
+@[expose]
 noncomputable def realNVPInverse {n m : ℕ}
     (s b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
@@ -196,6 +198,7 @@ theorem realNVPForward_realNVPInverse {n m : ℕ}
   ext i <;> simp [realNVPForward_def, realNVPInverse_def]
 
 /-- Bundled equivalence of `realNVPForward s b` and `realNVPInverse s b`. -/
+@[expose]
 noncomputable def realNVPEquiv {n m : ℕ}
     (s b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) :
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) ≃
@@ -246,6 +249,7 @@ theorem continuous_realNVPInverse {n m : ℕ}
     ((hexp.comp (hs.comp continuous_fst).neg).prodMk (continuous_snd.sub (hb.comp continuous_fst)))
 
 /-- Homeomorphism packaging of the lower-part Real NVP coupling block for continuous `s, b`. -/
+@[expose]
 noncomputable def realNVPHomeomorph {n m : ℕ}
     (s b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (hs : Continuous s) (hb : Continuous b) :
@@ -293,6 +297,7 @@ theorem contDiff_realNVPInverse {n m : ℕ} {k : WithTop ℕ∞}
 
 /-- Analytic ($C^\omega$) diffeomorphism packaging of the lower-part Real NVP coupling block for
 $C^\omega$ maps `s, b`. -/
+@[expose]
 noncomputable def realNVPDiffeomorph {n m : ℕ}
     (s b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (hs : ContDiff ℝ ⊤ s) (hb : ContDiff ℝ ⊤ b) :
@@ -331,6 +336,7 @@ theorem contDiff_toLp_realizeAt (Φ : NeuralNetwork.ANN) {k : WithTop ℕ∞} {a
 
 /-- Forward lower-part Real NVP coupling block whose scale and shift maps are realized by
 feedforward artificial neural networks `sNet, bNet : NeuralNetwork.ANN` with activation `a`. -/
+@[expose]
 noncomputable def realNVPForwardANN {n m : ℕ}
     (sNet bNet : NeuralNetwork.ANN) (a : ℝ → ℝ)
     (hs_in : sNet.inDim = n) (hs_out : sNet.outDim = m)
@@ -353,6 +359,7 @@ lemma realNVPForwardANN_def {n m : ℕ}
         (fun q ↦ WithLp.toLp 2 (bNet.realizeAt a hb_in hb_out q.ofLp)) z := rfl
 
 /-- Closed-form inverse of `realNVPForwardANN`. -/
+@[expose]
 noncomputable def realNVPInverseANN {n m : ℕ}
     (sNet bNet : NeuralNetwork.ANN) (a : ℝ → ℝ)
     (hs_in : sNet.inDim = n) (hs_out : sNet.outDim = m)
@@ -409,6 +416,7 @@ theorem realNVPForwardANN_realNVPInverseANN {n m : ℕ}
 
 /-- Smooth ($C^\infty$) diffeomorphism packaging of a `Real.tanh`-activated Real NVP coupling block
 realized by feedforward neural networks `sNet, bNet` (since `Real.tanh` is real-analytic). -/
+@[expose]
 noncomputable def realNVPDiffeomorphANN {n m : ℕ}
     (sNet bNet : NeuralNetwork.ANN)
     (hs_in : sNet.inDim = n) (hs_out : sNet.outDim = m)
@@ -461,6 +469,7 @@ section ComplementaryRealNVP
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n) \times
 \mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n)$, mapping $(x_A, x_B)$ to
 $(\mathrm{e}^{\tilde{s}(x_A)} \odot x_B + \tilde{b}(x_A), x_B)$. -/
+@[expose]
 noncomputable def realNVPUpperLiteral {n : ℕ}
     (sTilde bTilde : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n)) :
@@ -586,6 +595,7 @@ theorem exists_ann_realNVPUpperLiteral_not_bijective {n : ℕ} (hn : 0 < n) :
 
 /-- Repaired complementary Real NVP coupling block keeping the second component unchanged:
 $(x_A, x_B) \mapsto (\mathrm{e}^{\tilde{s}(x_B)} \odot x_A + \tilde{b}(x_B), x_B)$. -/
+@[expose]
 noncomputable def realNVPUpper {n m : ℕ}
     (sTilde bTilde : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
@@ -616,6 +626,7 @@ lemma realNVPUpper_snd {n m : ℕ}
 
 /-- Closed-form inverse of `realNVPUpper`, mapping $(y_A, y_B)$ to
 $(\mathrm{e}^{-\tilde{s}(y_B)} \odot (y_A - \tilde{b}(y_B)), y_B)$. -/
+@[expose]
 noncomputable def realNVPUpperInverse {n m : ℕ}
     (sTilde bTilde : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (y : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
@@ -661,6 +672,7 @@ theorem realNVPUpper_realNVPUpperInverse {n m : ℕ}
   ext i <;> simp [realNVPUpper_def, realNVPUpperInverse_def]
 
 /-- Bundled equivalence of `realNVPUpper` and `realNVPUpperInverse`. -/
+@[expose]
 noncomputable def realNVPUpperEquiv {n m : ℕ}
     (sTilde bTilde : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n)) :
     (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) ≃
@@ -711,6 +723,7 @@ theorem continuous_realNVPUpperInverse {n m : ℕ}
     ((hexp.comp (hs.comp continuous_snd).neg).prodMk (continuous_fst.sub (hb.comp continuous_snd)))
 
 /-- Homeomorphism packaging of `realNVPUpper` for continuous `sTilde, bTilde`. -/
+@[expose]
 noncomputable def realNVPUpperHomeomorph {n m : ℕ}
     (sTilde bTilde : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (hs : Continuous sTilde) (hb : Continuous bTilde) :
@@ -759,6 +772,7 @@ theorem contDiff_realNVPUpperInverse {n m : ℕ} {k : WithTop ℕ∞}
 
 /-- Analytic ($C^\omega$) diffeomorphism packaging of `realNVPUpper` for $C^\omega$ maps
 `sTilde, bTilde`. -/
+@[expose]
 noncomputable def realNVPUpperDiffeomorph {n m : ℕ}
     (sTilde bTilde : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (hs : ContDiff ℝ ⊤ sTilde) (hb : ContDiff ℝ ⊤ bTilde) :
@@ -788,6 +802,7 @@ lemma realNVPUpperDiffeomorph_symm_apply {n m : ℕ}
 /-- Two-block Real NVP composition `realNVPUpper sTilde bTilde ∘ realNVPForward s b` on
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n) \times
 \mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,m)$. -/
+@[expose]
 noncomputable def realNVPTwoBlock {n m : ℕ}
     (s b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (sTilde bTilde : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
@@ -804,6 +819,7 @@ lemma realNVPTwoBlock_def {n m : ℕ}
 
 /-- Closed-form inverse `realNVPInverse s b ∘ realNVPUpperInverse sTilde bTilde` of
 `realNVPTwoBlock`. -/
+@[expose]
 noncomputable def realNVPTwoBlockInverse {n m : ℕ}
     (s b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (sTilde bTilde : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
@@ -838,6 +854,7 @@ theorem realNVPTwoBlock_realNVPTwoBlockInverse {n m : ℕ}
   simp [realNVPTwoBlock_def, realNVPTwoBlockInverse_def]
 
 /-- Bundled equivalence of `realNVPTwoBlock` and `realNVPTwoBlockInverse`. -/
+@[expose]
 noncomputable def realNVPTwoBlockEquiv {n m : ℕ}
     (s b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (sTilde bTilde : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n)) :
@@ -863,6 +880,7 @@ lemma realNVPTwoBlockEquiv_symm_apply {n m : ℕ}
       realNVPTwoBlockInverse s b sTilde bTilde y := rfl
 
 /-- Homeomorphism packaging of `realNVPTwoBlock` for continuous maps. -/
+@[expose]
 noncomputable def realNVPTwoBlockHomeomorph {n m : ℕ}
     (s b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (sTilde bTilde : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
@@ -896,6 +914,7 @@ lemma realNVPTwoBlockHomeomorph_symm_apply {n m : ℕ}
 
 /-- Analytic ($C^\omega$) diffeomorphism packaging of `realNVPTwoBlock` for $C^\omega$
 maps. -/
+@[expose]
 noncomputable def realNVPTwoBlockDiffeomorph {n m : ℕ}
     (s b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (sTilde bTilde : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
@@ -954,6 +973,7 @@ section StretchingAndShearing
 /-- Real NVP stretching layer $\xi_A = z_A$, $\xi_B = \mathrm{e}^{s(z_A)} \odot z_B$ on
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n) \times
 \mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,m)$. -/
+@[expose]
 noncomputable def realNVPStretch {n m : ℕ}
     (s : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (z : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
@@ -983,6 +1003,7 @@ lemma realNVPStretch_snd {n m : ℕ}
 /-- Real NVP shearing layer $x_A = \xi_A$, $x_B = \xi_B + b(\xi_A)$ on
 $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,n) \times
 \mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,m)$. -/
+@[expose]
 def realNVPShear {n m : ℕ}
     (b : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (ξ : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :
@@ -1137,6 +1158,7 @@ section RealVP
 
 /-- Mean-subtraction layer mapping $v \in \mathbb{R}^m$ to
 $v - \overline{v} (1, \dots, 1)$ where $\overline{v} = \frac{1}{m} \sum_{j=1}^m v_j$. -/
+@[expose]
 noncomputable def subtractMean {m : ℕ} (v : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (fun i ↦ v.ofLp i - (∑ j : Fin m, v.ofLp j) / (m : ℝ))

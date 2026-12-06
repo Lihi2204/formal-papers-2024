@@ -46,14 +46,14 @@ spacing and the even-spacing predicate from Section 6.
 
 Anchored to `main.tex` (`arXiv:2411.09716v1`):
 
-- `sec:analysis` (lines 296–297): directional distances `leftDistToRight` ($s_\pi(i)$),
+- Section 4 (lines 296–297): directional distances `leftDistToRight` ($s_\pi(i)$),
   `rightDistToLeft` ($t_\pi(i)$), and `isPreferred_iff_dist_eq_one`.
-- `sec:prob-no-unmatched` (lines 372–377): `nextNaturalPairDist`, `naturalPairGap`,
+- Section 6 (lines 372–377): `nextNaturalPairDist`, `naturalPairGap`,
   `IsEvenSpaced`, and the ten-seat even-spaced examples `exampleRRLLLRLRRR` and
   `exampleLRLLRRLLRR`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_09716
 
@@ -103,7 +103,7 @@ instance instDecidableExistsAddEq (π : PrefProfile n) (i : Fin n) (d : PrefDir)
 
 /-- Number of seats $s_\pi(i) \ge 1$ to the left of `i` until the first seat preferring its right
 neighbor (`0` if no seat prefers `.right`). -/
-def leftDistToRight (π : PrefProfile n) (i : Fin n) : ℕ :=
+@[expose] def leftDistToRight (π : PrefProfile n) (i : Fin n) : ℕ :=
   if h : ∃ k : ℕ, 1 ≤ k ∧ π (i - (k : Fin n)) = .right then Nat.find h else 0
 
 /-- Definitional unfolding of `leftDistToRight`. -/
@@ -113,7 +113,7 @@ theorem leftDistToRight_def (π : PrefProfile n) (i : Fin n) :
 
 /-- Number of seats $t_\pi(i) \ge 1$ to the right of `i` until the first seat preferring its left
 neighbor (`0` if no seat prefers `.left`). -/
-def rightDistToLeft (π : PrefProfile n) (i : Fin n) : ℕ :=
+@[expose] def rightDistToLeft (π : PrefProfile n) (i : Fin n) : ℕ :=
   if h : ∃ k : ℕ, 1 ≤ k ∧ π (i + (k : Fin n)) = .left then Nat.find h else 0
 
 /-- Definitional unfolding of `rightDistToLeft`. -/
@@ -383,7 +383,7 @@ instance instDecidableExistsAddIsNaturalPair (π : PrefProfile n) (a : Fin n) :
 
 /-- Minimal positive clockwise step distance `d ≥ 1` from `a` to the next natural pair `a + d`
 (equal to `n` when `a` is the unique natural pair, and `0` when no natural pair exists). -/
-def nextNaturalPairDist (π : PrefProfile n) (a : Fin n) : ℕ :=
+@[expose] def nextNaturalPairDist (π : PrefProfile n) (a : Fin n) : ℕ :=
   if h : ∃ d : ℕ, 1 ≤ d ∧ IsNaturalPair π (a + (d : Fin n)) then Nat.find h else 0
 
 /-- Definitional unfolding of `nextNaturalPairDist`. -/
@@ -393,7 +393,7 @@ theorem nextNaturalPairDist_def (π : PrefProfile n) (a : Fin n) :
 
 /-- Number of seats strictly between a natural pair `(a, a + 1)` and the next clockwise natural
 pair `(a + d, a + d + 1)`, defined as `nextNaturalPairDist π a - 2`. -/
-def naturalPairGap (π : PrefProfile n) (a : Fin n) : ℕ :=
+@[expose] def naturalPairGap (π : PrefProfile n) (a : Fin n) : ℕ :=
   nextNaturalPairDist π a - 2
 
 /-- Definitional unfolding of `naturalPairGap`. -/
@@ -402,7 +402,7 @@ theorem naturalPairGap_def (π : PrefProfile n) (a : Fin n) :
 
 /-- A preference profile is even-spaced when there is an even number of seats strictly between
 every natural pair and the next clockwise natural pair. -/
-def IsEvenSpaced (π : PrefProfile n) : Prop :=
+@[expose] def IsEvenSpaced (π : PrefProfile n) : Prop :=
   ∀ a, IsNaturalPair π a → Even (naturalPairGap π a)
 
 /-- Definitional unfolding of `IsEvenSpaced`. -/

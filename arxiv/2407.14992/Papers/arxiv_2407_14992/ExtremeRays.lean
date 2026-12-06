@@ -51,13 +51,14 @@ extreme-ray witness on `Fin 3`.
 
 ## Source correspondence
 
-Formalizes Section 3.2 of
-`main2.4.tex` (`arXiv:2407.14992v1`):
-- `\label{thm:ROG_twoSOC}`: `Papers.arxiv_2407_14992.isRankOneGenerated_burerExactConeTwo`.
-- `\label{prop:ROG_oneSOC}`: `Papers.arxiv_2407_14992.isRankOneGenerated_burerSingleCone`.
-- `\label{lem:ROG_face}`: `Papers.arxiv_2407_14992.isRankOneGenerated_hyperplaneFace_of_le_zero`,
+Formalizes Section 3.2 of `main2.4.tex` (`arXiv:2407.14992v1`):
+- Theorem 3 (`main2.4.tex:240-242`): `Papers.arxiv_2407_14992.isRankOneGenerated_burerExactConeTwo`.
+- Proposition 2 (`main2.4.tex:244-251`):
+  `Papers.arxiv_2407_14992.isRankOneGenerated_burerSingleCone`.
+- Lemma 1 (`main2.4.tex:256-258`):
+  `Papers.arxiv_2407_14992.isRankOneGenerated_hyperplaneFace_of_le_zero`,
   `Papers.arxiv_2407_14992.burerSingleCone_hyperplaneSlice_eq_empty_of_pos`.
-- `\label{thm:non_rank_one_extray}`:
+- Theorem 4 (`main2.4.tex:265-276`):
   `Papers.arxiv_2407_14992.non_rank_one_extreme_ray_burerConeTwo`,
   `Papers.arxiv_2407_14992.rankThreeWitnessZ`,
   `Papers.arxiv_2407_14992.isExtremeRay_rankThreeWitnessZ`,
@@ -65,9 +66,9 @@ Formalizes Section 3.2 of
 
 ## Formalization Notes
 
-- `\label{lem:ROG_face}` (statement discrepancy / homogeneity omission): The preprint states that
-  if $K$ is an ROG cone and $\langle \alpha, \xi \rangle \le \beta$ is a valid inequality for $K$,
-  then $K \cap \{\xi : \langle \alpha, \xi \rangle = \beta\}$ is ROG, without explicitly recording
+- Lemma 1 (`main2.4.tex:256-261`, homogeneity omission): The preprint states that if $K$ is an ROG
+  cone and $\langle \alpha, \xi \rangle \le \beta$ is a valid inequality for $K$, then
+  $K \cap \{\xi : \langle \alpha, \xi \rangle = \beta\}$ is ROG, without explicitly recording
   $\beta = 0$. Every invocation in Section 3.2 uses $\beta = 0$ (namely $\langle -Q, Z \rangle \le
   0$ and $\langle -\mathrm{symmOuter}(d^1, d^2), Z \rangle \le 0$). For $\beta > 0$, conic scaling
   forces $\langle \alpha, \xi \rangle \le 0$ on $K$, so the level set
@@ -77,7 +78,7 @@ Formalizes Section 3.2 of
   `Papers.arxiv_2407_14992.isRankOneGenerated_hyperplaneFace_of_le_zero`.
 -/
 
-@[expose] public section
+public section
 
 open Set Filter
 open scoped Topology Pointwise InnerProductSpace Matrix
@@ -1113,6 +1114,7 @@ section RankThreeWitness
 non-rank-one extreme-ray generator of `burerConeTwo 0 1 (WithLp.toLp 2 ![1]) 1` on `n = 1`:
 `1 • outerSelf (liftVec ![1/2] (1/4) 1) + (1/73) • outerSelf (liftVec ![-1] 1 1) +
 3 • outerSelf (liftVec ![1] 1 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rankThreeWitnessZ : Matrix.SymmFrobenius (Fin 3) :=
   (1 : ℝ) • Matrix.SymmFrobenius.outerSelf (liftVec (WithLp.toLp 2 ![(1 / 2 : ℝ)]) (1 / 4) 1) +
     (1 / 73 : ℝ) • Matrix.SymmFrobenius.outerSelf (liftVec (WithLp.toLp 2 ![(-1 : ℝ)]) 1 1) +
@@ -1122,16 +1124,18 @@ lemma rankThreeWitnessZ_def :
     rankThreeWitnessZ =
       (1 : ℝ) • Matrix.SymmFrobenius.outerSelf (liftVec (WithLp.toLp 2 ![(1 / 2 : ℝ)]) (1 / 4) 1) +
         (1 / 73 : ℝ) • Matrix.SymmFrobenius.outerSelf (liftVec (WithLp.toLp 2 ![(-1 : ℝ)]) 1 1) +
-        (3 : ℝ) • Matrix.SymmFrobenius.outerSelf (liftVec (WithLp.toLp 2 ![(1 : ℝ)]) 1 1) := rfl
+        (3 : ℝ) • Matrix.SymmFrobenius.outerSelf (liftVec (WithLp.toLp 2 ![(1 : ℝ)]) 1 1) := by
+  rfl
 
 /-- Normalized rational rank-`3` extreme-ray witness `(73 / 293 : ℝ) • rankThreeWitnessZ` whose
 bottom-right homogenizing entry `(Fin.natAdd 1 (1 : Fin 2), Fin.natAdd 1 (1 : Fin 2))` equals
 `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rankThreeWitnessNormalizedZ : Matrix.SymmFrobenius (Fin 3) :=
   (73 / 293 : ℝ) • rankThreeWitnessZ
 
 lemma rankThreeWitnessNormalizedZ_def :
-    rankThreeWitnessNormalizedZ = (73 / 293 : ℝ) • rankThreeWitnessZ := rfl
+    rankThreeWitnessNormalizedZ = (73 / 293 : ℝ) • rankThreeWitnessZ := by rfl
 
 /-- Nonemptiness of the `n = 1` two-ball feasible region
 `ballConstraintSet ![0, WithLp.toLp 2 ![1]] ![1, 1]`, witnessed by `1 / 2`. -/

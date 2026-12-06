@@ -49,16 +49,15 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{sec:Diagonal_Preconditioners}`,
-  `\label{eq:Bounds_on_prec_jacobi_diagonal}` (`ex_article.tex:1379–1453`):
+- Section 4.3.1, Lemma 4.6 and Eq. (4.47) (`ex_article.tex:1379–1453`):
   `jacobiPrecond`, `rayleigh_jacobiPrecond_bounds`, `jacobiPrecond_eig_bounds`,
   `jacobiPrecond_inv_mul_spectrum_bounds`, `rayleigh_jacobiPrecond_le_one_add`.
-- `\label{eq:Prec_rel_a_b}`, `\label{lem:Prec_Norm_2_Diag}`
+- Section 4.3.1, Eq. (4.49), Lemma 4.7, and Lemma 4.8
   (`ex_article.tex:1456–1512`): `ell2DiagPrecond`, `ell2DiagPrecond_sq_eq`,
   `jacobi_le_ell2DiagPrecond`, `ell2DiagPrecond_le_sqrt_two_jacobi`,
   `rayleigh_ell2DiagPrecond_bounds`, `ell2DiagPrecond_eig_bounds`,
   `ell2DiagPrecond_inv_mul_spectrum_bounds`.
-- `\label{eq:Pascal_simplex}`, `\label{eq:ANOVA_Norm_2_Prec}` (`ex_article.tex:1513–1542`):
+- Section 4.3.1, Remark 3 and Eqs. (4.50)–(4.51) (`ex_article.tex:1513–1542`):
   `pascal_simplex_sq_expansion`, `anovaDiagPrecond`, `anovaDiagPrecond_between`,
   `rayleigh_anovaDiagPrecond_bounds`, `anovaDiagPrecond_eig_bounds`,
   `anovaDiagPrecond_inv_mul_spectrum_bounds`.
@@ -93,8 +92,7 @@ def jacobiPrecondDiag (G : GraphLaplacianKernel m) (lam μ : ℝ) : Fin (m + 1) 
 
 @[simp, grind =]
 theorem jacobiPrecondDiag_apply (G : GraphLaplacianKernel m) (lam μ : ℝ) (i : Fin (m + 1)) :
-    jacobiPrecondDiag G lam μ i = lam + μ * G.etaVec i := by
-  rfl
+    jacobiPrecondDiag G lam μ i = lam + μ * G.etaVec i := by rfl
 
 /-- Jacobi diagonal preconditioner $\mathsf{P}_a = \mathrm{diag}(A) = \lambda I + \mu
 \mathrm{diag}(\eta)$. -/
@@ -103,8 +101,7 @@ def jacobiPrecond (G : GraphLaplacianKernel m) (lam μ : ℝ) :
   Matrix.diagonal (jacobiPrecondDiag G lam μ)
 
 theorem jacobiPrecond_def (G : GraphLaplacianKernel m) (lam μ : ℝ) :
-    jacobiPrecond G lam μ = Matrix.diagonal (jacobiPrecondDiag G lam μ) := by
-  rfl
+    jacobiPrecond G lam μ = Matrix.diagonal (jacobiPrecondDiag G lam μ) := by rfl
 
 theorem jacobiPrecond_eq_diag_nonlocalSystem (G : GraphLaplacianKernel m) (lam μ : ℝ) :
     jacobiPrecond G lam μ = Matrix.diagonal (Matrix.diag (nonlocalSystemMatrix lam μ G.mat)) := by
@@ -578,8 +575,7 @@ noncomputable def ell2DiagPrecond (G : GraphLaplacianKernel m) (lam μ : ℝ) :
   Matrix.diagonal (ell2DiagPrecondDiag G lam μ)
 
 theorem ell2DiagPrecond_def (G : GraphLaplacianKernel m) (lam μ : ℝ) :
-    ell2DiagPrecond G lam μ = Matrix.diagonal (ell2DiagPrecondDiag G lam μ) := by
-  rfl
+    ell2DiagPrecond G lam μ = Matrix.diagonal (ell2DiagPrecondDiag G lam μ) := by rfl
 
 /-- Exact squared-entry identity
 $(\mathsf{P}_b)_{ii}^2 = \sum_j A_{ij}^2 = \mu^2 ((\Gamma \odot \Gamma) \mathbf{1}_n)_i +
@@ -908,15 +904,13 @@ noncomputable def anovaDiagPrecondDiag {L : ℕ} (G : GraphLaplacianKernel m)
 
 theorem ell2DiagPrecondDiag_def (G : GraphLaplacianKernel m) (lam μ : ℝ) :
     ell2DiagPrecondDiag G lam μ =
-      fun i ↦ Real.sqrt (∑ j : Fin (m + 1), (nonlocalSystemMatrix lam μ G.mat i j) ^ 2) := by
-  rfl
+      fun i ↦ Real.sqrt (∑ j : Fin (m + 1), (nonlocalSystemMatrix lam μ G.mat i j) ^ 2) := by rfl
 
 theorem anovaDiagPrecondDiag_def {L : ℕ} (G : GraphLaplacianKernel m)
     (Γs : Fin L → Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (lam μ : ℝ) :
     anovaDiagPrecondDiag G Γs lam μ =
       fun i ↦ Real.sqrt ((μ / L) ^ 2 * ∑ ℓ : Fin L, ((Γs ℓ ⊙ Γs ℓ) *ᵥ onesVec m) i +
-        (jacobiPrecondDiag G lam μ i) ^ 2) := by
-  rfl
+        (jacobiPrecondDiag G lam μ i) ^ 2) := by rfl
 
 /-- ANOVA-adapted diagonal preconditioner $\mathsf{P}_{b'}$. -/
 noncomputable def anovaDiagPrecond {L : ℕ} (G : GraphLaplacianKernel m)
@@ -926,8 +920,7 @@ noncomputable def anovaDiagPrecond {L : ℕ} (G : GraphLaplacianKernel m)
 
 theorem anovaDiagPrecond_def {L : ℕ} (G : GraphLaplacianKernel m)
     (Γs : Fin L → Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (lam μ : ℝ) :
-    anovaDiagPrecond G Γs lam μ = Matrix.diagonal (anovaDiagPrecondDiag G Γs lam μ) := by
-  rfl
+    anovaDiagPrecond G Γs lam μ = Matrix.diagonal (anovaDiagPrecondDiag G Γs lam μ) := by rfl
 
 /-- Any decomposition $\Gamma = L^{-1} \sum_{\ell=1}^L \Gamma_\ell$ of a `GraphLaplacianKernel`
 automatically forces $L > 0$ because every row of $\Gamma$ has a strictly positive entry. -/

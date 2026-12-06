@@ -19,23 +19,22 @@ public import Papers.arxiv_2406_14190.ConflictGraph
 This module formalizes all worked examples and figures from Sections 3–4 of *Extended Resolution
 Clause Learning via Dual Implication Points* (`arXiv:2406.14190`):
 
-1. **Example `\ref{ex:conflict}`**, **Figure `\ref{fig:imp-graph}`**, **Figure
-   `\ref{fig:allDIPsAndLearned}`**, and **Example 3** (`main.tex:190-287, 343-381, 660-689`),
+1. **Example 1**, **Figure 1**, **Figure 2**, and **Example 3**
+   (`main.tex:190-287, 343-381, 660-689`),
    together with compiling witnesses for three minor source discrepancies documented in
    `README.md` (`## Formalization Notes`):
    - Clause (11) as printed (`¬x₁₁ ∨ x₁₂`, `main.tex:194`) yields no conflict on clause (13)
      (`ex1_printed_formula_satisfiable_with_assignment`); repairing it to `¬x₁₁ ∨ ¬x₁₂`
-     reproduces Figure `\ref{fig:imp-graph}` (`ex1ConflictGraph`).
+     reproduces Figure 1 (`ex1ConflictGraph`).
    - The printed third extension clause (`x₁₀ ∨ ¬x₁₁ ∨ ¬z`, `main.tex:373`) forces `z = false`
      rather than encoding `z ↔ ¬x₁₀ ∧ x₁₁` (`ex1_printed_extClauses_force_false`); repairing it
      to `x₁₀ ∨ ¬x₁₁ ∨ z` matches `extAndClauses` (`ex1_repaired_extClauses_iff`).
    - Adding the extra edge `x₇ → ¬x₁₀` in Example 3 (`main.tex:683-688`) eliminates `x₈` and
      `¬x₉` purely by crossing separators while leaving `x₁₁` in the TVDs `{x₁₁, ¬x₁₀}` and
      `{x₁₁, x₁₃}` (`ex3_extraEdge_x11_still_tvd`, `ex3_extraEdge_x8_x9_eliminated`).
-2. **Example `\ref{ex:failed-naive-dip}`** and **Figure `\ref{fig:failed-naive-dip}`**
-   (`main.tex:440-524`): uniqueness of the DIP `{x₂, x₅}` and verification that backward-trail
-   1UIP resolution on the stated trail never detects `{x₂, x₅}`.
-3. **Figure `\ref{fig:DIPalgorithm}`** (`main.tex:566-611`): exact characterization of bypassed
+2. **Example 2** and **Figure 3** (`main.tex:440-524`): uniqueness of the DIP `{x₂, x₅}` and
+   verification that backward-trail 1UIP resolution on the stated trail never detects `{x₂, x₅}`.
+3. **Figure 4** (`main.tex:566-611`): exact characterization of bypassed
    nodes `{a₄, b₃, b₄}`, crossing separator `b₂ → c → d → a₄`, and all 9 valid TVD pairs.
 -/
 
@@ -52,12 +51,11 @@ private theorem list_disjoint_of_all_not_mem {α : Type*} [DecidableEq α]
 
 section Example1And3
 
-/-! ### Example `\ref{ex:conflict}`, Figure `\ref{fig:imp-graph}`, Figure
-`\ref{fig:allDIPsAndLearned}`, and Example 3 (`main.tex:190-287, 343-381, 660-689`) -/
+/-! ### Example 1, Figure 1, Figure 2, and Example 3 (`main.tex:190-287, 343-381, 660-689`) -/
 
-/-- The 13 clauses printed in Example `\ref{ex:conflict}` (`main.tex:194-199`), with `x_i ↦ i`
+/-- The 13 clauses printed in Example 1 (`main.tex:194-199`), with `x_i ↦ i`
 (`1 ≤ i ≤ 13`) and `y_j ↦ 100 + j` (`1 ≤ j ≤ 6`), using printed clause (11) `¬x₁₁ ∨ x₁₂`. -/
-@[expose] def ex1PrintedFormula : CNF ℕ :=
+@[expose, nolint defsWithUnderscore] def ex1PrintedFormula : CNF ℕ :=
   [ [(101, true), (1, false), (2, true)],
     [(1, false), (3, false)],
     [(102, true), (1, false), (4, true)],
@@ -72,9 +70,9 @@ section Example1And3
     [(10, true), (11, false), (13, true)],
     [(12, true), (13, false)] ]
 
-/-- Previous-level literals `{¬y₁, ¬y₂, y₃, y₄, y₅, ¬y₆}` of Example `\ref{ex:conflict}`
+/-- Previous-level literals `{¬y₁, ¬y₂, y₃, y₄, y₅, ¬y₆}` of Example 1
 (`main.tex:203`). -/
-@[expose] def ex1PrevLits : List (Literal ℕ) :=
+@[expose, nolint defsWithUnderscore] def ex1PrevLits : List (Literal ℕ) :=
   [(101, false), (102, false), (103, true), (104, true), (105, true), (106, false)]
 
 /-- **Formalization Note 1 (compiling witness)**: under clause (11) as printed in
@@ -92,10 +90,10 @@ theorem ex1_printed_formula_satisfiable_with_assignment :
     | _ => false
   refine ⟨σ, by decide, rfl, by decide⟩
 
-/-- The repaired 13 clauses of Example `\ref{ex:conflict}`, with clause (11) repaired to
+/-- The repaired 13 clauses of Example 1, with clause (11) repaired to
 `¬x₁₁ ∨ ¬x₁₂` so that `x₁₁` unit-propagates `¬x₁₂` and falsifies clause (13) `x₁₂ ∨ ¬x₁₃`,
-matching Figure `\ref{fig:imp-graph}` and `main.tex:203`. -/
-@[expose] def ex1Formula : CNF ℕ :=
+matching Figure 1 and `main.tex:203`. -/
+@[expose, nolint defsWithUnderscore] def ex1Formula : CNF ℕ :=
   [ [(101, true), (1, false), (2, true)],
     [(1, false), (3, false)],
     [(102, true), (1, false), (4, true)],
@@ -110,8 +108,8 @@ matching Figure `\ref{fig:imp-graph}` and `main.tex:203`. -/
     [(10, true), (11, false), (13, true)],
     [(12, true), (13, false)] ]
 
-/-- Unit-propagation trail for Example `\ref{ex:conflict}` matching Figure `\ref{fig:imp-graph}`. -/
-@[expose] def ex1PropTrail : List (Literal ℕ × Clause ℕ) :=
+/-- Unit-propagation trail for Example 1 matching Figure 1. -/
+@[expose, nolint defsWithUnderscore] def ex1PropTrail : List (Literal ℕ × Clause ℕ) :=
   [ ((2, true),  [(101, true), (1, false), (2, true)]),
     ((3, false), [(1, false), (3, false)]),
     ((4, true),  [(102, true), (1, false), (4, true)]),
@@ -125,9 +123,9 @@ matching Figure `\ref{fig:imp-graph}` and `main.tex:203`. -/
     ((12, false), [(11, false), (12, false)]),
     ((13, true), [(10, true), (11, false), (13, true)]) ]
 
-/-- The conflict graph of Example `\ref{ex:conflict}` / Figure `\ref{fig:imp-graph}`
+/-- The conflict graph of Example 1 / Figure 1
 (`main.tex:190-281`). -/
-@[expose] def ex1ConflictGraph : ConflictGraph ℕ where
+@[expose, nolint defsWithUnderscore] def ex1ConflictGraph : ConflictGraph ℕ where
   formula := ex1Formula
   prevLits := ex1PrevLits
   decisionLit := (1, true)
@@ -197,12 +195,13 @@ private theorem ex1_cut_of_sourceSet {s : Option (Literal ℕ)} {S T : List (Opt
   exact hsep rfl rfl p hp
 
 /-- Decidability of adjacency in `ex1ConflictGraph.digraph`. -/
+@[nolint defsWithUnderscore]
 local instance instDecidableRelEx1Digraph :
     DecidableRel ex1ConflictGraph.digraph.Adj := fun u v => by
   unfold ConflictGraph.digraph
   rcases u with _ | l₁ <;> rcases v with _ | l₂ <;> infer_instance
 
-/-- Exact characterization of all UIPs in Example `\ref{ex:conflict}` (`main.tex:283`):
+/-- Exact characterization of all UIPs in Example 1 (`main.tex:283`):
 only `x₁` and `x₅` are UIPs, and `x₅` is the 1UIP. -/
 theorem ex1_uip_characterization :
     ex1ConflictGraph.IsFirstUIP (5, true) ∧
@@ -248,7 +247,7 @@ theorem ex1_uip_characterization :
     exact (ex1ConflictGraph.digraph_rank_le_of_isDipath hp15).1
   · exact le_rfl
 
-/-- **LBD of the 1UIP learned clause in Example `\ref{ex:conflict}`** (`main.tex:284-286`):
+/-- **LBD of the 1UIP learned clause in Example 1** (`main.tex:284-286`):
 when `x₅` is at level 5, `y₃, y₄, y₆` at level 2, and `y₁, y₅` at level 4, the LBD of
 `y₁ ∨ ¬y₃ ∨ ¬y₄ ∨ ¬y₅ ∨ y₆ ∨ ¬x₅` is `3`. -/
 theorem ex1_uipClause_lbd_eq_three :
@@ -264,16 +263,16 @@ theorem ex1_uipClause_lbd_eq_three :
 
 /-- The two internally vertex-disjoint paths `πₐ` and `π_b` between `x₅` and `⊥` in Example 3
 (`main.tex:663-665`). -/
-@[expose] def ex3PathA : List (Option (Literal ℕ)) :=
+@[expose, nolint defsWithUnderscore] def ex3PathA : List (Option (Literal ℕ)) :=
   [some (5, true), some (7, true), some (8, true), some (11, true), some (12, false), none]
 
 /-- Path `π_b` of Example 3 (`main.tex:664-665`). -/
-@[expose] def ex3PathB : List (Option (Literal ℕ)) :=
+@[expose, nolint defsWithUnderscore] def ex3PathB : List (Option (Literal ℕ)) :=
   [some (5, true), some (9, false), some (10, false), some (13, true), none]
 
-/-- **Complete list of all 5 TVD/DIP pairs between `x₅` and `⊥`** (Figure
-`\ref{fig:allDIPsAndLearned}` and Example 3, `main.tex:343-367, 660-680`), together with the
-bypassed node `x₇` and the two crossing separators `¬x₉ → x₁₁` and `x₁₁ → x₁₃`. -/
+/-- **Complete list of all 5 TVD/DIP pairs between `x₅` and `⊥`** (Figure 2 and Example 3,
+`main.tex:343-367, 660-680`), together with the bypassed node `x₇` and the two crossing
+separators `¬x₉ → x₁₁` and `x₁₁ → x₁₃`. -/
 theorem ex1_and_ex3_complete_tvd_table :
     ex1ConflictGraph.digraph.IsDipath (some (5, true)) none ex3PathA ∧
     ex1ConflictGraph.digraph.IsDipath (some (5, true)) none ex3PathB ∧
@@ -492,11 +491,11 @@ end Example1And3
 
 section Example2FailedNaiveDIP
 
-/-! ### Example `\ref{ex:failed-naive-dip}` and Figure `\ref{fig:failed-naive-dip}`
+/-! ### Example 2 and Figure 3
 (`main.tex:440-524`) -/
 
-/-- The 7 clauses of Example `\ref{ex:failed-naive-dip}` (`main.tex:508-516`). -/
-@[expose] def ex2Formula : CNF ℕ :=
+/-- The 7 clauses of Example 2 (`main.tex:508-516`). -/
+@[expose, nolint defsWithUnderscore] def ex2Formula : CNF ℕ :=
   [ [(1, false), (2, true)],
     [(1, false), (3, true)],
     [(1, false), (4, true)],
@@ -506,8 +505,8 @@ section Example2FailedNaiveDIP
     [(5, false), (6, false), (7, false)] ]
 
 /-- Chronological unit-propagation trail `x₂, x₃, x₄, x₆, x₇, x₅` matching the reverse trail
-column of Figure `\ref{fig:failed-naive-dip}` (`main.tex:473-481`). -/
-@[expose] def ex2PropTrail : List (Literal ℕ × Clause ℕ) :=
+column of Figure 3 (`main.tex:473-481`). -/
+@[expose, nolint defsWithUnderscore] def ex2PropTrail : List (Literal ℕ × Clause ℕ) :=
   [ ((2, true), [(1, false), (2, true)]),
     ((3, true), [(1, false), (3, true)]),
     ((4, true), [(1, false), (4, true)]),
@@ -515,8 +514,8 @@ column of Figure `\ref{fig:failed-naive-dip}` (`main.tex:473-481`). -/
     ((7, true), [(2, false), (7, true)]),
     ((5, true), [(3, false), (4, false), (5, true)]) ]
 
-/-- Conflict graph of Example `\ref{ex:failed-naive-dip}` (`main.tex:504-524`). -/
-@[expose] def ex2ConflictGraph : ConflictGraph ℕ where
+/-- Conflict graph of Example 2 (`main.tex:504-524`). -/
+@[expose, nolint defsWithUnderscore] def ex2ConflictGraph : ConflictGraph ℕ where
   formula := ex2Formula
   prevLits := []
   decisionLit := (1, true)
@@ -539,12 +538,13 @@ column of Figure `\ref{fig:failed-naive-dip}` (`main.tex:473-481`). -/
   conflict_falsified := by decide
 
 /-- Decidability of adjacency in `ex2ConflictGraph.digraph`. -/
+@[nolint defsWithUnderscore]
 local instance instDecidableRelEx2Digraph :
     DecidableRel ex2ConflictGraph.digraph.Adj := fun u v => by
   unfold ConflictGraph.digraph
   rcases u with _ | l₁ <;> rcases v with _ | l₂ <;> infer_instance
 
-/-- **Uniqueness of the DIP `{x₂, x₅}` in Example `\ref{ex:failed-naive-dip}`**
+/-- **Uniqueness of the DIP `{x₂, x₅}` in Example 2**
 (`main.tex:520-521`). -/
 theorem ex2_unique_dip (a b : Literal ℕ) :
     ex2ConflictGraph.IsDIP a b ↔
@@ -610,16 +610,17 @@ theorem ex2_unique_dip (a b : Literal ℕ) :
 
 /-- One backward-trail resolution step of the naive 1UIP-style procedure (resolving the current
 clause with the reason of `l` if `l.negate` occurs in it, and deduplicating literals). -/
-@[expose] def naiveResolveStep (c : Clause ℕ) (step : Literal ℕ × Clause ℕ) : Clause ℕ :=
+@[expose, nolint defsWithUnderscore]
+def naiveResolveStep (c : Clause ℕ) (step : Literal ℕ × Clause ℕ) : Clause ℕ :=
   if step.1.negate ∈ c then
     if step.1.2 then (step.2.resolvent c step.1.1).dedup
     else (c.resolvent step.2 step.1.1).dedup
   else c
 
-/-- **Incompleteness of naive backward-trail DIP detection** (Example `\ref{ex:failed-naive-dip}`,
-Figure `\ref{fig:failed-naive-dip}`, `main.tex:472-524`): executing backward resolution along the
+/-- **Incompleteness of naive backward-trail DIP detection** (Example 2,
+Figure 3, `main.tex:472-524`): executing backward resolution along the
 trail `[x₅, x₇, x₆, x₄, x₃, x₂]` starting from `¬x₅ ∨ ¬x₆ ∨ ¬x₇` produces the exact 7-clause
-sequence of Figure `\ref{fig:failed-naive-dip}` and never encounters a clause with the two DIP
+sequence of Figure 3 and never encounters a clause with the two DIP
 literals `{¬x₂, ¬x₅}` (the sole 2-literal clause encountered is `¬x₁ ∨ ¬x₂`, which contains the
 UIP `x₁`). -/
 theorem ex2_naive_backward_misses_dip :
@@ -647,11 +648,11 @@ end Example2FailedNaiveDIP
 
 section Figure4DIPAlgorithm
 
-/-! ### Figure `\ref{fig:DIPalgorithm}` (`main.tex:566-611`) -/
+/-! ### Figure 4 (`main.tex:566-611`) -/
 
-/-- The 14-vertex digraph of Figure `\ref{fig:DIPalgorithm}` (`main.tex:566-611`):
+/-- The 14-vertex digraph of Figure 4 (`main.tex:566-611`):
 `0 = s`, `1..5 = a₁..a₅`, `6..10 = b₁..b₅`, `11 = t`, `12 = c`, `13 = d`. -/
-@[expose] def fig4Digraph : Digraph (Fin 14) where
+@[expose, nolint defsWithUnderscore] def fig4Digraph : Digraph (Fin 14) where
   Adj u v :=
     (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 3) ∨
     (u = 3 ∧ v = 4) ∨ (u = 4 ∧ v = 5) ∨ (u = 5 ∧ v = 11) ∨
@@ -661,16 +662,17 @@ section Figure4DIPAlgorithm
     (u = 13 ∧ v = 4) ∨ (u = 13 ∧ v = 10)
 
 /-- Decidability of adjacency in `fig4Digraph`. -/
+@[nolint defsWithUnderscore]
 local instance instDecidableRelFig4 : DecidableRel fig4Digraph.Adj := fun u v => by
   unfold fig4Digraph; infer_instance
 
-/-- Path `πₐ = (s, a₁, a₂, a₃, a₄, a₅, t)` of Figure `\ref{fig:DIPalgorithm}`. -/
-@[expose] def fig4PathA : List (Fin 14) := [0, 1, 2, 3, 4, 5, 11]
+/-- Path `πₐ = (s, a₁, a₂, a₃, a₄, a₅, t)` of Figure 4. -/
+@[expose, nolint defsWithUnderscore] def fig4PathA : List (Fin 14) := [0, 1, 2, 3, 4, 5, 11]
 
-/-- Path `π_b = (s, b₁, b₂, b₃, b₄, b₅, t)` of Figure `\ref{fig:DIPalgorithm}`. -/
-@[expose] def fig4PathB : List (Fin 14) := [0, 6, 7, 8, 9, 10, 11]
+/-- Path `π_b = (s, b₁, b₂, b₃, b₄, b₅, t)` of Figure 4. -/
+@[expose, nolint defsWithUnderscore] def fig4PathB : List (Fin 14) := [0, 6, 7, 8, 9, 10, 11]
 
-/-- **Complete verification of Figure `\ref{fig:DIPalgorithm}`** (`main.tex:605-609`):
+/-- **Complete verification of Figure 4** (`main.tex:605-609`):
 `a₄` (index 4 on `πₐ`) and `b₃, b₄` (indices 3, 4 on `π_b`) are bypassed; `b₂ → c → d → a₄` is a
 crossing separator blocking `(a₁, b₅)`, `(a₂, b₅)`, `(a₃, b₅)`; and all other 9 pairs
 `{a'_i, b'_j}` from `{a₁, a₂, a₃, a₅} × {b₁, b₂, b₅}` are valid TVDs. -/

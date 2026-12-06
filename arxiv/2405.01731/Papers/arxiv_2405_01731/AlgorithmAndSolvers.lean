@@ -323,7 +323,7 @@ theorem commute_sigma_of_hessian_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Joint intended-domain non-vacuity check in `Fin 2` combining heterogeneous curvature
 (`M = diag(1, 2)`, `A = Mᵀ M = diag(1, 4)`), exact DAS fixed point at
 `L_aligned = diag(0.2, 0.1)`, eigenvalue-ratio matching (`4 : 1`), Hessian-window commutation,
-strict curvature-weighted step-variance optimality over `π/2`-rotated `L_rot`, and
+strictly smaller curvature-weighted step variance than `π/2`-rotated `L_rot`, and
 skewed-quadratic smoothing bias (`skewedQuadFitness`). -/
 theorem joint_domain_nonvacuity_fin2 :
     let M : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1, 2]

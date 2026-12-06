@@ -837,7 +837,7 @@ theorem inner_eq_gradInner {N : ℕ} [NeZero N] (u v : D0h N) :
 
 theorem norm_sq_eq_gradInner {N : ℕ} [NeZero N] (u : D0h N) :
     ‖u‖ ^ 2 = gradInner N u.toDh u.toDh := by
-  rw [← real_inner_self_eq_norm_sq, inner_eq_gradInner]
+  rw [← real_inner_self_eq_norm_sq, inner_eq_gradInner u u]
 
 theorem norm_eq_gradNorm {N : ℕ} [NeZero N] (u : D0h N) : ‖u‖ = gradNorm N u.toDh := by
   rw [gradNorm_def, ← norm_sq_eq_gradInner, Real.sqrt_sq (norm_nonneg u)]

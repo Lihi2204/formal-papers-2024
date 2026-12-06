@@ -34,7 +34,7 @@ Section 2 (`main.tex` lines 377–517) and their specializations in Section 3 (`
 - Lax–Milgram well-posedness (`advDiffSolution`, `existsUnique_advDiffSolution`) and Riesz
   residual representative (`resRep`, `gradInner_resRep_eq`, `existsUnique_resRep`);
 - Theorem 1 robustness (`robustness_estimate`), Laplace specialization
-  (`laplace_exact_robustness`), and the Section 3.3 Case-1 discrepancy witness and sharp repair
+  (`laplace_exact_robustness`), and the Section 3.3 discrepancy witness and sharp repair
   (`ej_coercivity_pointOne_fails`, `ej_coercivity_sharp`, `ej_robustness_sharp`).
 -/
 
@@ -153,8 +153,7 @@ noncomputable def advDiffRhs (N : ℕ) [NeZero N] (f : Dh N) : StrongDual ℝ (D
 
 @[simp]
 theorem advDiffRhs_apply (N : ℕ) [NeZero N] (f : Dh N) (v : D0h N) :
-    advDiffRhs N f v = l2Inner N f v.toDh := by
-  rfl
+    advDiffRhs N f v = l2Inner N f v.toDh := by rfl
 
 /-- Equivalence of `(L_h u, v)_h` and the weak bilinear form `b(u, v)` on `D0h N` (`main.tex`
 lines 386–399). -/
@@ -445,8 +444,7 @@ noncomputable def residualFunctional (N : ℕ) [NeZero N] (βx βy : Dh N) (ε :
 
 theorem residualFunctional_def (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N)
     (u : D0h N) :
-    residualFunctional N βx βy ε f u = advDiffBilin N βx βy ε u - advDiffRhs N f := by
-  rfl
+    residualFunctional N βx βy ε f u = advDiffBilin N βx βy ε u - advDiffRhs N f := by rfl
 
 @[simp]
 theorem residualFunctional_apply (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N)
@@ -461,8 +459,7 @@ noncomputable def resRep (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : D
 
 theorem resRep_def (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N) (u : D0h N) :
     resRep N βx βy ε f u =
-      (InnerProductSpace.toDual ℝ (D0h N)).symm (residualFunctional N βx βy ε f u) := by
-  rfl
+      (InnerProductSpace.toDual ℝ (D0h N)).symm (residualFunctional N βx βy ε f u) := by rfl
 
 /-- Defining identity `(r(u), v)_{∇,h} = b(u, v) - l(v)` (`main.tex` line 499). -/
 theorem gradInner_resRep_eq (N : ℕ) [NeZero N] (βx βy : Dh N) (ε : ℝ) (f : Dh N)
@@ -645,7 +642,7 @@ private lemma ej_deltaInterior_zero_eval (N : ℕ) (hN : 2 ≤ N) :
   change advDiffBilin N (ejBetaX N) (ejBetaY N) (1 / 10) u u = 4 / 10 - stepSize N
   rw [hbx, hby, advDiffBilin_const_self, hx, hy]; ring
 
-/-- **Case-1 discrepancy witness (`main.tex:805`)**: for every `N ≥ 2`, the paper's claimed
+/-- **Discrepancy witness (`main.tex:805`)**: for every `N ≥ 2`, the paper's claimed
 coercivity constant `α = ε = 0.1` fails at `u = δ_{1,1} ∈ D0h N` because the discrete forward
 convection term contributes `-h ‖∇_{x+} u‖_h^2 / 2 < 0`. -/
 theorem ej_coercivity_pointOne_fails (N : ℕ) (hN : 2 ≤ N) :

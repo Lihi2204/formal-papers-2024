@@ -38,7 +38,7 @@ and lucky spots in parking functions* (`lucky.tex`,
   `luckyCarSpotCount_zero_car` (Top), `luckyCarSpotCount_last_spot` (Right),
   `luckyCarSpotCount_zero_spot_rat` / `luckyCarSpotCount_zero_spot` (Left).
 - **Lucky-car row sums**: `luckyCarCount_eq_rat`, `luckyCarCount_eq`.
-- **Lucky-spot column sums (`\label{thm:spot2}`, Observations 3.1–3.2)**:
+- **Lucky-spot column sums (Theorem 3.1, Observations 3.1–3.2)**:
   `luckySpotCount_zero`, `sum_luckyCarSpotCount_zero`, `four_mul_luckySpotCount_one`,
   `luckySpotCount_one_rat`, `luckySpotCount_last`, `sum_luckyCarSpotCount_last`.
 - **Table 2 asymptotics and Conjecture 3.1**: `tendsto_luckySpotProb_zero`,
@@ -56,7 +56,7 @@ Observation 3.2 (lines 339–344).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2412_07873
 
@@ -328,7 +328,8 @@ private theorem card_tight_fiber_succ {m : ℕ} (j : Fin (m + 1)) (hj : j.1 < m)
     refine ⟨hx0, ?_, ?_⟩
     · rcases Nat.eq_zero_or_pos j.1 with hj0 | hjpos
       · refine ⟨fun a ↦ Fin.elim0 (hj0 ▸ a), ?_, funext fun a ↦ Fin.elim0 (hj0 ▸ a)⟩
-        rw [← isPartialParkingFunction_iff_isParkingFunction]; exact fun a ↦ Fin.elim0 (hj0 ▸ a)
+        rw [← isPartialParkingFunction_iff_isParkingFunction, isPartialParkingFunction_iff]
+        exact fun a ↦ Fin.elim0 (hj0 ▸ a)
       · have hlt_S : ∀ r ∈ S, (x r.succ).1 < j.1 := fun r hr ↦ by
           let A := Finset.univ.filter fun i : Fin (m + 1) ↦ (x i : ℕ) < j.1
           have hAsub : A ⊆ S.image Fin.succ := fun i hi ↦ by
@@ -607,7 +608,8 @@ private theorem card_zero_spot_fiber {n : ℕ} (hn : 1 ≤ n) (i : Fin n)
         · exact hr_not_Z (Finset.mem_insert_of_mem
             (hS_eq ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt, hxr⟩))
     rcases Nat.eq_zero_or_pos (n - Z.card) with h0 | hpos
-    · exact mem_partialParkingFunctions.mpr fun u ↦ Fin.elim0 (h0 ▸ u)
+    · exact mem_partialParkingFunctions.mpr (isPartialParkingFunction_iff.mpr
+        fun u ↦ Fin.elim0 (h0 ▸ u))
     · have hshift := isPartialParkingFunction_of_shift_compl Z rfl
         (by have : 1 ≤ Z.card := hZcard ▸ Nat.succ_pos _; omega : 1 ≤ n - 1)
         (Nat.sub_le n 1) x (mem_parkingFunctions.mp hxpf)
@@ -723,7 +725,7 @@ theorem luckyCarSpotCount_zero_spot_rat {n : ℕ} (hn : 1 ≤ n) (i : Fin n) :
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [Finset.sum_congr rfl (fun S hS ↦ by rw [(Finset.mem_powersetCard.mp hS).2]),
       Finset.sum_const, Finset.card_powersetCard, hRcard, smul_eq_mul]
-  change (T.card : ℚ) = _; rw [hsum_k, Nat.cast_sum]
+  rw [luckyCarSpotCount_def]; change (T.card : ℚ) = _; rw [hsum_k, Nat.cast_sum]
   let m : ℕ := n - 1 - i.1
   have hm_range : n - i.1 = m + 1 := by omega
   have hn_ne : (n : ℚ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
@@ -1192,7 +1194,8 @@ private theorem card_spot_one_fiber {n : ℕ} (hn : 2 ≤ n) (L : Finset (Fin n)
       funext fun u ↦ Fin.ext
         (by have hge := hgt_C _ (eC u).2; change (x (eC u).1).1 - 2 + 2 = (x (eC u).1).1; omega)⟩⟩
     rcases Nat.eq_zero_or_pos (n - ℓ) with h0 | hpos
-    · exact mem_partialParkingFunctions.mpr fun u ↦ Fin.elim0 (h0 ▸ u)
+    · exact mem_partialParkingFunctions.mpr (isPartialParkingFunction_iff.mpr
+        fun u ↦ Fin.elim0 (h0 ▸ u))
     · have hshift := isPartialParkingFunction_of_shift_compl L rfl
         (by dsimp only [ℓ] at *; omega : 1 ≤ n - 2) (Nat.sub_le n 2) x hxpf
         (fun r hr ↦ by have := hgt_C r hr; omega)
@@ -1323,7 +1326,7 @@ theorem luckySpotCount_one_rat {n : ℕ} (hn : 2 ≤ n) :
         card_spot_one_fiber hn L hL2, (Finset.mem_powersetCard.mp hL).2]
     rw [Finset.sum_congr rfl hconst, Finset.sum_const, Finset.card_powersetCard,
       Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_assoc]
-  change (T.card : ℚ) = _; rw [hsum_ℓ, Nat.cast_sum]
+  rw [luckySpotCount_def]; change (T.card : ℚ) = _; rw [hsum_ℓ, Nat.cast_sum]
   let a : ℚ := (n : ℚ) - 1
   have ha_ne : a ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast (by omega : n ≠ 1))
   have ha_eq : ((n - 2 : ℕ) : ℚ) + 1 = a := by dsimp only [a]; rw [Nat.cast_sub hn]; push_cast; ring
@@ -1474,6 +1477,7 @@ the rational count `luckySpotCount n ⟨m, hn⟩` equals
 `((m + 2) / (2 * (m + 1))) * (n + 1) ^ (n - 1) - f.eval n * (n - m) ^ (n - m)`,
 and the asymptotic probability that spot `m` is lucky equals
 `(m + 2) / (2 * (m + 1)) - r * exp (-(m + 1))`. -/
+@[nolint defsWithUnderscore]
 def LuckySpotColumnConjecture : Prop :=
   ∀ m : ℕ, 1 ≤ m →
     (∃ f : Polynomial ℚ, f.natDegree = m - 1 ∧ ∀ (n : ℕ) (hn : m < n),

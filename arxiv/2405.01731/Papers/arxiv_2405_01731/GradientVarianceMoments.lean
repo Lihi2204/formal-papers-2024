@@ -18,11 +18,10 @@ public import PaperLib.Probability.Moments.Isserlis
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.Probability.Moments.Covariance
 public import Mathlib.Probability.Moments.Variance
-public import Papers.arxiv_2405_01731.Defs
+public import TauCeti.Analysis.Matrix.EuclideanLin
 
 import PaperLib.Order.Partition.Pairing
 import Mathlib.Analysis.Matrix.PosDef
-import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Probability.Distributions.Gaussian.MixedMoments
 import TauCeti.Probability.Distributions.Gaussian.Moments
 import TauCeti.Probability.Distributions.Gaussian.Multivariate

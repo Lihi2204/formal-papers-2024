@@ -1,7 +1,7 @@
-# Static Analysis of Logic Programs via Boolean Networks (`arXiv:2407.09015`)
+# Static Analysis of Logic Programs via Boolean Networks (`arXiv:2407.09015v1`)
 
 This directory contains a complete Lean 4 formalization of *Static Analysis of Logic Programs via
-Boolean Networks* by Van-Giang Trinh and Belaid Benhamou (`arXiv:2407.09015`), proved entirely
+Boolean Networks* by Van-Giang Trinh and Belaid Benhamou (`arXiv:2407.09015v1`), proved entirely
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and
 zero megatheorem axioms. Three statements in Section 3.2 (Propositions 5 and 6 and Theorem 14)
 require the additional hypothesis that the program has no facts (`LogicProgram.NoFacts`), and
@@ -14,15 +14,15 @@ clarifications.
 - **Title**: *Static Analysis of Logic Programs via Boolean Networks*
 - **Author(s)**: Van-Giang Trinh, Belaid Benhamou
 - **Copyright**: Copyright © 2024 Van-Giang Trinh, Belaid Benhamou (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2407.09015 (`arXiv:2407.09015`)
+- **Source**: https://arxiv.org/abs/2407.09015 (`arXiv:2407.09015v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Architecture & Upstream Libraries
 
-All paper declarations live in `namespace Papers.arxiv_2407_09015` and are re-exported from
-`Papers/arxiv_2407_09015.lean`. The formalization builds on:
+All paper declarations live in `namespace Papers.arxiv_2407_09015` across the concrete module
+leaves under `Papers/arxiv_2407_09015/`. The formalization builds on:
 
 - **Mathlib**: `Mathlib.Combinatorics.Digraph.Basic` (for `SignedDigraph`),
   `Mathlib.Order.FixedPoints` (`OrderHom.lfp` for the least Herbrand model of positive programs),
@@ -70,7 +70,7 @@ All Lean identifiers below are in `namespace Papers.arxiv_2407_09015`.
 
 ## Formalization Notes
 
-In Theorem 9 (`theorem:no-positive-cycle`, `main.tex:464`, `arXiv:2407.09015`), the authors
+In Theorem 9 (`theorem:no-positive-cycle`, `main.tex:464`, `arXiv:2407.09015v1`), the authors
 explicitly include the hypothesis that `P` has no fact (`LogicProgram.NoFacts`) so that every
 local Boolean function `f_v` of the encoded Boolean network is non-constant whenever vertex `v`
 has in-degree at least `1` in `dg(P)`. Three other results in Section 3.2 rely on the same
@@ -79,7 +79,7 @@ deduction in their proofs (`main.tex:355`, `main.tex:376`, `main.tex:610–611`)
 `LogicProgram.NoFacts` as an additional hypothesis. In addition, Theorem 9 Part 2 requires the
 standard non-emptiness convention `P.atoms.Nonempty`:
 
-1. **Proposition 5 (`proposition:positive-cycle`, `main.tex:346–352`, `arXiv:2407.09015`)**:
+1. **Proposition 5 (`proposition:positive-cycle`, `main.tex:346–352`, `arXiv:2407.09015v1`)**:
    The stated negative-arc branch concludes that `P` has two stable models whenever `dg(P)` is a
    positive cycle containing at least one negative arc. Without `P.NoFacts`, the 2-atom program
    `LogicProgram.posCycleFactCounterexample` (`{0 ← ~1, 1 ← ~0, 0 ←}` over `Fin 2`) has a positive 2-cycle
@@ -92,21 +92,21 @@ standard non-emptiness convention `P.atoms.Nonempty`:
    model in the no-negative-arc branch (`LogicProgram.proposition_positive_cycle_of_noNegArc`)
    holds even without `NoFacts`.
 
-2. **Proposition 6 (`proposition:negative-cycle`, `main.tex:368–373`, `arXiv:2407.09015`)**:
+2. **Proposition 6 (`proposition:negative-cycle`, `main.tex:368–373`, `arXiv:2407.09015v1`)**:
    The statement concludes that `P` has no stable model whenever `dg(P)` is a negative cycle.
    Without `P.NoFacts`, the 2-atom program `LogicProgram.negCycleFactCounterexample`
    (`{0 ← ~1, 1 ← 0, 0 ←}` over `Fin 2`) has a negative 2-cycle dependence graph yet admits the
    stable model `{0, 1}` (`LogicProgram.proposition_negative_cycle_counterexample_with_fact`).
    Adding `P.NoFacts` gives the sharp theorem (`LogicProgram.proposition_negative_cycle`).
 
-3. **Theorem 9, Part 2 (`theorem:no-positive-cycle`, `main.tex:460–465`, `arXiv:2407.09015`)**:
+3. **Theorem 9, Part 2 (`theorem:no-positive-cycle`, `main.tex:460–465`, `arXiv:2407.09015v1`)**:
    In `LogicProgram.theorem_no_positive_cycle_no_stable_model`, we include the explicit
    non-emptiness guard `P.atoms.Nonempty` (implicitly assumed in the paper when taking a source
    strongly connected component `G*` of `dg(P)`). Without this guard, the empty program `P = ∅`
    vacuously has no positive cycle, has no facts (`P.NoFacts`), and has every atom in a rule head
    (`P.EveryAtomInHead`), yet admits `∅` as a stable model.
 
-4. **Theorem 14 (`theorem:one-scc-two-stable-models`, `main.tex:596–602`, `arXiv:2407.09015`)**:
+4. **Theorem 14 (`theorem:one-scc-two-stable-models`, `main.tex:596–602`, `arXiv:2407.09015v1`)**:
    The statement concludes that `P` has two complementary stable models computable in polynomial
    time whenever `dg(P)` is strongly connected, has at least one arc, has no negative cycle, and
    `dg⁺(P)` has no cycle. Without `P.NoFacts`, the same program `LogicProgram.posCycleFactCounterexample`
@@ -115,3 +115,11 @@ standard non-emptiness convention `P.atoms.Nonempty`:
    Adding `P.NoFacts` yields both the structural result
    (`LogicProgram.theorem_one_scc_two_stable_models`) and the polynomial-time Word-RAM algorithm
    (`theorem_one_scc_two_stable_models_polytime`).
+
+5. **Convention refinements (`SignedDigraph.IsSignDefinite` and `FlatLP.size`)**:
+   In `SignedDigraph.lean`, `SignedDigraph.IsSignDefinite` forbids opposite-sign parallel arcs
+   between every ordered pair `(u, v)` including self-loops `u = v`, strengthening Lemma 8
+   (`SignedDigraph.lemma_sign_definite_graph_scc`, `main.tex:441–444`) and matching its usage
+   in Theorem 9 (`main.tex:481`) and Theorem 14 (`main.tex:608`). In `PolyTimeTwoModels.lean`,
+   `FlatLP.size` is defined as `(encodeFlatLP L).length + L.numAtoms` so that the input size bound
+   accounts for `L.numAtoms` even if unused atom indices are present.

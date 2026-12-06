@@ -25,9 +25,9 @@ import Mathlib.Tactic.Ring
 # Strong Converse Theorem and K-Functional Equivalence
 
 Formalization of commutativity of $\widetilde{U}_m$ and $\widetilde{U}_n$ on $C([0, 1])$,
-Ditzian--Ivanov Type B strong converse inequality (`Theorem 1.2`, `\label{th:1.2}`),
+Ditzian--Ivanov Type B strong converse inequality (Theorem 1.2),
 equivalence $K(f, 1/n^2) \sim \|\widetilde{U}_n f - f\| + \|\widetilde{U}_{kn} f - f\|$
-(Section 1 Remark), and explicit counterexample to `\eqref{eq:4.5}` in Lemma 4.2, proved under
+(Section 1 Remark), and explicit counterexample to Eq. (4.5) in Lemma 4.2, proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -41,22 +41,22 @@ standard Lean axioms.
 - `Papers.arxiv_2410_06908.theorem_1_2_uniform`: Type B strong converse inequality with universal
   constants `goodmanSharmaConverseC` and `goodmanSharmaConverseL`.
 - `Papers.arxiv_2410_06908.theorem_1_2`: Theorem 1.2 matching the literal quantifier order of
-  `main.tex` `\label{th:1.2}`.
+  `main.tex` Theorem 1.2.
 - `Papers.arxiv_2410_06908.goodmanSharmaKFunctional_mono`,
   `Papers.arxiv_2410_06908.kFunctional_equiv_modifiedGoodmanSharmaOp`: monotonicity of
   $K(f, t)$ and two-sided equivalence
   $K(f, 1/n^2) \sim \|\widetilde{U}_n f - f\| + \|\widetilde{U}_{kn} f - f\|$
   from the Remark following Theorem 1.2.
 - `Papers.arxiv_2410_06908.erratum_eq_4_5_counterexample`: refutation of the intermediate
-  formula `\eqref{eq:4.5}` in the proof of Lemma 4.2.
+  formula Eq. (4.5) in the proof of Lemma 4.2.
 
 ## Source correspondence
 
 - `main.tex` (arXiv:2410.06908v1):
-  Section 1 Theorem `th:1.2` and following Remark, and Section 4 Proof of Theorem `th:1.2`
-  (`\eqref{eq:4.12}`, `\eqref{eq:4.13}`). Refutes `\eqref{eq:4.5}` (`main.tex` line 779), which
+  Section 1 Theorem 1.2 and following Remark, and Section 4 Proof of Theorem 1.2
+  (Eqs. (4.12), (4.13)). Refutes Eq. (4.5) (`main.tex` line 779), which
   omits the factor of $2$ in the negative part (`erratum_eq_4_5_counterexample`);
-  `\eqref{eq:4.10}` is refuted in `BernsteinInequality.lean` (`erratum_eq_4_10_counterexample`).
+  Eq. (4.10) is refuted in `BernsteinInequality.lean` (`erratum_eq_4_10_counterexample`).
   Both are repaired via `auxiliaryB_le` and `auxiliaryD_le`, so `theorem_1_2` holds
   unconditionally.
 -/
@@ -406,7 +406,7 @@ private lemma twelve_mul_sqrt_three_le_converseC :
 $\ell \ge L n$,
 $K(f, 1/n^2) \le C \frac{\ell^2}{n^2} (\|\widetilde{U}_n f - f\| + \|\widetilde{U}_\ell f - f\|)$
 with universal constants $C = 4 + \sqrt{3} + \widetilde{C}^2$ and $L = 16 \widetilde{C} / 9$
-(`main.tex` `th:1.2`). -/
+(`main.tex` Theorem 1.2). -/
 theorem theorem_1_2_uniform {n : ℕ} (hn : 2 ≤ n) (f : C(unitInterval, ℝ)) {l : ℕ}
     (hl : goodmanSharmaConverseL * (n : ℝ) ≤ (l : ℝ)) :
     goodmanSharmaKFunctional f (1 / (n : ℝ) ^ 2) ≤
@@ -672,7 +672,7 @@ theorem theorem_1_2_uniform {n : ℕ} (hn : 2 ≤ n) (f : C(unitInterval, ℝ)) 
           (‖modifiedGoodmanSharmaOp n f - f‖ + ‖modifiedGoodmanSharmaOp l f - f‖) := by ring
 
 /-- **Theorem 1.2**: Strong converse inequality of Type B in the Ditzian--Ivanov sense
-(`main.tex` `th:1.2`). -/
+(`main.tex` Theorem 1.2). -/
 theorem theorem_1_2 (f : C(unitInterval, ℝ)) {n : ℕ} (hn : 2 ≤ n) :
     ∃ C L : ℝ, 0 < C ∧ 0 < L ∧
       ∀ {l : ℕ}, L * (n : ℝ) ≤ (l : ℝ) →
@@ -756,9 +756,9 @@ theorem kFunctional_equiv_modifiedGoodmanSharmaOp :
     rw [hratio] at hconv
     exact hconv
 
-/-! ### Counterexample Refuting `\eqref{eq:4.5}` in the Proof of Lemma 4.2 -/
+/-! ### Counterexample Refuting Eq. (4.5) in the Proof of Lemma 4.2 -/
 
-/-- Counterexample refuting `\eqref{eq:4.5}` (`main.tex` line 779), which omits the factor of `2`
+/-- Counterexample refuting Eq. (4.5) (`main.tex` line 779), which omits the factor of `2`
 in the negative-part correction: for $n = 200$, $k = 1$ ($\xi_1 = 0$), and
 $x = 1/500 \in (\xi_1, 1/n] \subset [\frac{k-1}{n}, \frac{k}{n}]$, we have $B_{200, 1}(1/500) < 0$
 and $b_{200}(1/500) > 4(200 - 1) + |B_{200, 1}(1/500)|$ (in fact equal to

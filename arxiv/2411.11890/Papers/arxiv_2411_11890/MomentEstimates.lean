@@ -10,7 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2411_11890.Defs
+public import PaperLib.NumberTheory.ArithmeticFunction.CohenRamanujan.Sums
+
+import Papers.arxiv_2411_11890.Defs
 
 /-!
 # Moment and Cauchy–Schwarz Estimates for Cohen–Ramanujan Sums (`arXiv:2411.11890` Section 3)
@@ -25,12 +27,12 @@ Cohen–Ramanujan sums in Section 3 of Chandran–Namboothiri (`arXiv:2411.11890
   Cauchy–Schwarz correlation bound
   $\bigl\|\sum_{n \le N} c_r^s(n) c_k^s(n + h)\bigr\| \le
   N^{1/2} (N + h)^{1/2} (r^s k^s)^{1/2} \tau_s(r^s) \tau_s(k^s)$.
-- Lemma 3.4: `norm_sum_cohenRamanujanSum_mul_shift_le_two_mul`, proving the
+- Lemma 3.5: `norm_sum_cohenRamanujanSum_mul_shift_le_two_mul`, proving the
   divisor-expansion bound $\bigl\|\sum_{n \le N} c_r^s(n) c_k^s(n + h)\bigr\| \le
   2 N \Phi_s(r^s) \tau(k)$ for $h \le N$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2411_11890
 
@@ -434,11 +436,11 @@ theorem norm_sum_cohenRamanujanSum_mul_shift_le_sqrt {s r k : ℕ} (hs : 1 ≤ s
 
 end Lemma33
 
-/-! ### Lemma 3.4: Divisor-Expansion Shift Bound -/
+/-! ### Lemma 3.5: Divisor-Expansion Shift Bound -/
 
-section Lemma34
+section Lemma35
 
-/-- **Lemma 3.4**: for $s, r, k \ge 1$ and $h \le N$,
+/-- **Lemma 3.5**: for $s, r, k \ge 1$ and $h \le N$,
 $\bigl\|\sum_{n=1}^N c_r^s(n)\,c_k^s(n + h)\bigr\| \le 2 N\,\Phi_s(r^s)\,\tau(k)$. -/
 theorem norm_sum_cohenRamanujanSum_mul_shift_le_two_mul {s r k N h : ℕ} (hs : 1 ≤ s) (hr : 1 ≤ r)
     (hk : 1 ≤ k) (hhN : h ≤ N) :
@@ -548,6 +550,6 @@ theorem norm_sum_cohenRamanujanSum_mul_shift_le_two_mul {s r k N h : ℕ} (hs : 
         exact mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right hNh hphi_pos.le) (Nat.cast_nonneg _)
 
-end Lemma34
+end Lemma35
 
 end Papers.arxiv_2411_11890

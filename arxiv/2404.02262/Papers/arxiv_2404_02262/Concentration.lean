@@ -45,15 +45,15 @@ Regression Error Bounds for Inhomogenous Data With Applications to Wireless Netw
 
 - `main.tex` (`arXiv:2404.02262v1`):
   - Section 2, `π_d` closed-ball volume scaling: `unitBallVolume`, `volume_real_closedBall`.
-  - Section 3, `\label{rn_conv}`: `IsAdmissibleRadiusSeq`,
+  - Section 3, Eq. (3.9): `IsAdmissibleRadiusSeq`,
     `IsAdmissibleRadiusSeq.eventually_exp_neg_mul_le_inv_sq`,
     `IsAdmissibleRadiusSeq.summable_exp_neg_mul`, `canonicalRadiusSeq`,
     `isAdmissibleRadiusSeq_canonicalRadiusSeq`.
-  - Section 3, `\label{conc_est_f}` and unit-tilt Chernoff bound:
+  - Section 3, Eq. (3.11) and unit-tilt Chernoff bound:
     `measureReal_abs_sum_sub_ge_le_two_mul_exp_of_iIndepFun`,
     `integral_exp_sum_le_exp_mul_of_iIndepFun`,
     `measureReal_sum_ge_two_mul_le_exp_neg_of_iIndepFun`.
-  - Section 3, `\label{meas_prop}`: `ae_besicovitch_closedBall_differentiation`.
+  - Section 3, Eq. (3.13): `ae_besicovitch_closedBall_differentiation`.
 -/
 
 public section
@@ -150,6 +150,7 @@ end MultiplicativeChernoff
 section EuclideanDifferentiationAndRadii
 
 /-- The Lebesgue volume of the closed unit ball in `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def unitBallVolume (d : ℕ) : ℝ :=
   (MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin d))).real (Metric.closedBall 0 1)
 
@@ -267,6 +268,7 @@ theorem ae_besicovitch_closedBall_differentiation {d : ℕ}
 
 /-- **Admissible radius schedule**: a radius sequence `r : ℕ → ℝ` is admissible in dimension `d`
 if `r n > 0` for all `n`, `r n → 0`, and `(n : ℝ) * (r n) ^ d / log n → ∞` as `n → ∞`. -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleRadiusSeq (d : ℕ) (r : ℕ → ℝ) : Prop :=
   (∀ n, 0 < r n) ∧ Tendsto r atTop (𝓝 0) ∧
     Tendsto (fun n : ℕ ↦ (n : ℝ) * (r n) ^ d / Real.log (n : ℝ)) atTop atTop
@@ -279,7 +281,6 @@ theorem isAdmissibleRadiusSeq_def (d : ℕ) (r : ℕ → ℝ) :
   rfl
 
 /-- Logical equivalence unfolding `IsAdmissibleRadiusSeq`. -/
-@[simp, grind =]
 theorem isAdmissibleRadiusSeq_iff {d : ℕ} {r : ℕ → ℝ} :
     IsAdmissibleRadiusSeq d r ↔
       (∀ n, 0 < r n) ∧ Tendsto r atTop (𝓝 0) ∧
@@ -334,6 +335,7 @@ theorem IsAdmissibleRadiusSeq.summable_exp_neg_mul {d : ℕ} {r : ℕ → ℝ}
   rwa [Real.norm_of_nonneg (Real.exp_pos _).le]
 
 /-- Canonical witness radius schedule `r n = (n + 2) ^ (-1 / (2 * d))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def canonicalRadiusSeq (d : ℕ) (n : ℕ) : ℝ :=
   ((n : ℝ) + 2) ^ (-(1 : ℝ) / (2 * (d : ℝ)))
 

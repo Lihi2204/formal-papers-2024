@@ -1417,4 +1417,6 @@ theorem lemma_1_multiplexorRz_sqisw_bound {s : ℕ} (θ : (Fin s → Bool) → �
     (synthesizableBySQiSW_of_isSingleOrCNOT hC)
 
 
+attribute [nolint defsWithUnderscore] lastCtrlMultiplexor
+
 end Papers.arxiv_2412_14828

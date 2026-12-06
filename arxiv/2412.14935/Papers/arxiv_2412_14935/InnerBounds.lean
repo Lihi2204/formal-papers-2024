@@ -24,41 +24,41 @@ for cocoercive variational inequalities) on a canonical epoch product probabilit
 ## Main declarations
 
 - **Gradient-estimator norm contraction**:
-  `Optimization.MarinaVI.inner_grad_norm_sq_step_le`,
-  `Optimization.MarinaVI.lemma_1_step`,
-  `Optimization.MarinaVI.lemma_1`,
-  `Optimization.MarinaVI.lemma_1_const`.
+  `Papers.arxiv_2412_14935.inner_grad_norm_sq_step_le`,
+  `Papers.arxiv_2412_14935.lemma_1_step`,
+  `Papers.arxiv_2412_14935.lemma_1`,
+  `Papers.arxiv_2412_14935.lemma_1_const`.
 - **Gradient-estimator error bound (repaired stepsize condition)**:
-  `Optimization.MarinaVI.inner_error_step_le`,
-  `Optimization.MarinaVI.inner_grad_diff_sq_le`,
-  `Optimization.MarinaVI.inner_grad_diff_sq_le_telescoping`,
-  `Optimization.MarinaVI.lemma_2`,
-  `Optimization.MarinaVI.lemma_2_const`,
-  `Optimization.MarinaVI.exists_counterexample_lemma_2_of_ge`.
+  `Papers.arxiv_2412_14935.inner_error_step_le`,
+  `Papers.arxiv_2412_14935.inner_grad_diff_sq_le`,
+  `Papers.arxiv_2412_14935.inner_grad_diff_sq_le_telescoping`,
+  `Papers.arxiv_2412_14935.lemma_2`,
+  `Papers.arxiv_2412_14935.lemma_2_const`,
+  `Papers.arxiv_2412_14935.exists_counterexample_lemma_2_of_ge`.
 
 ## Source correspondence
 
 Anchored to `arxiv.tex` (`arXiv:2412.14935v1`):
 
-- `\label{lem:1}` (lines 336–387, inner gradient-estimator second-moment contraction):
-  `Optimization.MarinaVI.inner_grad_norm_sq_step_le`,
-  `Optimization.MarinaVI.lemma_1_step`,
-  `Optimization.MarinaVI.lemma_1`,
-  `Optimization.MarinaVI.lemma_1_const`.
-- `\label{lem:2}` (lines 391–469, inner gradient-estimator error bound under the repaired
+- Lemma 1 (`arxiv.tex:336-387`, inner gradient-estimator second-moment contraction):
+  `Papers.arxiv_2412_14935.inner_grad_norm_sq_step_le`,
+  `Papers.arxiv_2412_14935.lemma_1_step`,
+  `Papers.arxiv_2412_14935.lemma_1`,
+  `Papers.arxiv_2412_14935.lemma_1_const`.
+- Lemma 2 (`arxiv.tex:391-469`, inner gradient-estimator error bound under the repaired
   stepsize condition $\gamma < \frac{1}{\ell (1 + \alpha / n)}$):
-  `Optimization.MarinaVI.inner_error_step_le`,
-  `Optimization.MarinaVI.inner_grad_diff_sq_le`,
-  `Optimization.MarinaVI.inner_grad_diff_sq_le_telescoping`,
-  `Optimization.MarinaVI.lemma_2`,
-  `Optimization.MarinaVI.lemma_2_const`,
-  `Optimization.MarinaVI.exists_counterexample_lemma_2_of_ge`.
+  `Papers.arxiv_2412_14935.inner_error_step_le`,
+  `Papers.arxiv_2412_14935.inner_grad_diff_sq_le`,
+  `Papers.arxiv_2412_14935.inner_grad_diff_sq_le_telescoping`,
+  `Papers.arxiv_2412_14935.lemma_2`,
+  `Papers.arxiv_2412_14935.lemma_2_const`,
+  `Papers.arxiv_2412_14935.exists_counterexample_lemma_2_of_ge`.
 
 ## Formalization Notes
 
 Anchored to `arxiv.tex` (`arXiv:2412.14935v1`):
 
-- **Missing stepsize bound in `\label{lem:2}` (lines 391–395)**: the statement omits the
+- **Missing stepsize bound in Lemma 2 (`arxiv.tex:391-395`)**: the statement omits the
   stepsize restriction $\gamma < \frac{1}{\ell (1 + \alpha / n)}$ required by lines 456–462 of
   its proof (where $1 - \gamma \ell (1 + \alpha / n) > 0$ is needed to divide and preserve the
   inequality). Whenever $\gamma \ge \frac{1}{\ell (1 + \alpha / n)}$ and $\alpha > 0$, the
@@ -66,7 +66,7 @@ Anchored to `arxiv.tex` (`arXiv:2412.14935v1`):
   $\gamma = \frac{1}{\ell(1 + \alpha/n)}$ the denominator vanishes, and for
   $\gamma > \frac{1}{\ell(1 + \alpha/n)}$ the right-hand side is strictly negative while the
   left-hand side is strictly positive), as witnessed by
-  `Optimization.MarinaVI.exists_counterexample_lemma_2_of_ge`.
+  `Papers.arxiv_2412_14935.exists_counterexample_lemma_2_of_ge`.
 - **Minor proof notation discrepancies**: line 373 writes $\mu \|F(z^k) - F(z^{k-1})\|^2$ for
   $\mu \|z^k - z^{k-1}\|^2$ (line 377 uses the correct term); lines 361–377 and 446–456 omit
   $\mathbb{E}$ around some intermediate norm terms; and line 461 writes
@@ -74,12 +74,12 @@ Anchored to `arxiv.tex` (`arXiv:2412.14935v1`):
   $\mathbb{E}\|g^{k-1}\|^2 - \mathbb{E}\|g^k\|^2$ (corrected in line 462).
 -/
 
-@[expose] public section
+public section
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory Optimization
 open scoped InnerProductSpace NNReal
 
-namespace Optimization.MarinaVI
+namespace Papers.arxiv_2412_14935
 
 /-! ### Private Measure, $L^2$, and Prefix-Splitting Helpers -/
 
@@ -811,7 +811,7 @@ theorem lemma_1
   · rw [integral_norm_sq_eq_zero_of_not_nontrivial hnt,
       integral_norm_sq_eq_zero_of_not_nontrivial hnt, mul_zero]
 
-/-- Deterministic initial-point specialization of `Optimization.MarinaVI.lemma_1` directly on
+/-- Deterministic initial-point specialization of `Papers.arxiv_2412_14935.lemma_1` directly on
 `marinaEpochMeasure μC n`. -/
 theorem lemma_1_const
     {Ξ H : Type*} [MeasurableSpace Ξ]
@@ -1148,7 +1148,7 @@ theorem lemma_2
   · rw [integral_norm_sq_eq_zero_of_not_nontrivial hnt,
       integral_norm_sq_eq_zero_of_not_nontrivial hnt, mul_zero]
 
-/-- Deterministic initial-point specialization of `Optimization.MarinaVI.lemma_2` directly on
+/-- Deterministic initial-point specialization of `Papers.arxiv_2412_14935.lemma_2` directly on
 `marinaEpochMeasure μC n`. -/
 theorem lemma_2_const
     {Ξ H : Type*} [MeasurableSpace Ξ]
@@ -1176,11 +1176,11 @@ theorem lemma_2_const
   exact h
 
 /-- **Sharpness counterexample for the stepsize threshold $\gamma < \frac{1}{\ell(1 + \alpha/n)}$
-in `Optimization.MarinaVI.lemma_2`**: on `EuclideanSpace ℝ (Fin 2)` with `n = 2` clients,
+in `Papers.arxiv_2412_14935.lemma_2`**: on `EuclideanSpace ℝ (Fin 2)` with `n = 2` clients,
 `F i = id` (`ℓ = 1`, `μ = 1`), and `Optimization.rademacherCompressor` under
 `Optimization.fairCoinMeasure` (`α = 1`), all standing operator and compressor assumptions hold,
 yet for every stepsize `γ ≥ 1 / (ℓ * (1 + α / n))` and nonzero initial iterate `z₀ ≠ 0`, the upper
-bound of `Optimization.MarinaVI.lemma_2` fails already at `K = 1`. -/
+bound of `Papers.arxiv_2412_14935.lemma_2` fails already at `K = 1`. -/
 theorem exists_counterexample_lemma_2_of_ge :
     ∃ (Ξ H : Type) (_ : MeasurableSpace Ξ) (_ : NormedAddCommGroup H)
       (_ : InnerProductSpace ℝ H) (_ : MeasurableSpace H) (_ : BorelSpace H)
@@ -1322,4 +1322,4 @@ theorem exists_counterexample_lemma_2_of_ge :
 
 end Lemma2Section
 
-end Optimization.MarinaVI
+end Papers.arxiv_2412_14935

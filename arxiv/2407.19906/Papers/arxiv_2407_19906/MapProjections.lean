@@ -58,26 +58,27 @@ Equivariant Quantum Embeddings* (`arXiv:2407.19906v1`):
 ## Source correspondence
 
 - `main.tex` (`arXiv:2407.19906v1`):
-  - `\label{sectionBackground}`: `initCoords`, `lastCoord`, `snocVec`, `Metric.closedBall`,
+  - Section 2 (`main.tex:136-147`): `initCoords`, `lastCoord`, `snocVec`, `Metric.closedBall`,
     `Metric.sphere`.
-  - `\label{defnPWp}`: `orthoHyperplaneProjZero`, `orthoHyperplaneProj`,
+  - Definition 3.1 (`main.tex:202-209`): `orthoHyperplaneProjZero`, `orthoHyperplaneProj`,
     `centralHyperplaneProjZero`, `centralHyperplaneProj`.
-  - `\label{PalphaDefinition}`: `mapProj`, `mapProjNegInftyCLM`.
-  - `\label{concreteDefnPalpha}`: `mapProj_sphere_eq`.
-  - `\label{propDomainRange}`: `projDomain`, `projRange`, `mapProj_bijOn`.
+  - Definition 3.3 (`main.tex:218-221`): `mapProj`, `mapProjNegInftyCLM`.
+  - Lemma 3.4 (`main.tex:228-234`): `mapProj_sphere_eq`.
+  - Proposition 3.5 (`main.tex:279-293`): `projDomain`, `projRange`, `mapProj_bijOn`.
 
 ## Formalization Notes
 
-- In `\label{defnPWp}` and `\label{PalphaDefinition}`, `main.tex` writes the orthogonal affine
-  projection formula $P_0^W(x) = x - \frac{\langle a, x \rangle - b}{\|a\|^2} a$ and
-  $P_p^W(x) = P_0^{W-p}(x) + p$ and denotes $P_\alpha \in \mathscr{B}(\mathbb{R}^{n+1};
-  \mathbb{R}^n)$, whereas `\label{concreteDefnPalpha}` and `\label{propDomainRange}` use the
-  geometric central (perspective) projection from $(0, \dots, 0, \alpha)$ onto $\{x_n = 1\}$ (which
-  is nonlinear and singular at $x_n = \alpha$ for finite $\alpha$). Both operators are formalized
-  here; see `README.md#formalization-notes`.
+- In Definition 3.1 (`main.tex:202-209`) and Definition 3.3 (`main.tex:218-221`), `main.tex`
+  writes the orthogonal affine projection formula
+  $P_0^W(x) = x - \frac{\langle a, x \rangle - b}{\|a\|^2} a$ and $P_p^W(x) = P_0^{W-p}(x) + p$
+  and denotes $P_\alpha \in \mathscr{B}(\mathbb{R}^{n+1}; \mathbb{R}^n)$, whereas Lemma 3.4
+  (`main.tex:228-234`) and Proposition 3.5 (`main.tex:279-293`) use the geometric central
+  (perspective) projection from $(0, \dots, 0, \alpha)$ onto $\{x_n = 1\}$ (which is nonlinear
+  and singular at $x_n = \alpha$ for finite $\alpha$). Both operators are formalized here; see
+  `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2407_19906
 
@@ -86,7 +87,7 @@ open scoped InnerProductSpace
 section Coordinates
 
 /-- The first $n$ coordinates of a vector in $\mathbb{R}^{n+1}$. -/
-noncomputable def initCoords {n : ℕ} (x : EuclideanSpace ℝ (Fin (n + 1))) :
+@[expose] noncomputable def initCoords {n : ℕ} (x : EuclideanSpace ℝ (Fin (n + 1))) :
     EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (fun i : Fin n ↦ x i.castSucc)
 
@@ -102,7 +103,7 @@ lemma initCoords_apply {n : ℕ} (x : EuclideanSpace ℝ (Fin (n + 1))) (i : Fin
   rfl
 
 /-- The final ($n$-th, $0$-indexed) coordinate of a vector in $\mathbb{R}^{n+1}$. -/
-def lastCoord {n : ℕ} (x : EuclideanSpace ℝ (Fin (n + 1))) : ℝ :=
+@[expose] def lastCoord {n : ℕ} (x : EuclideanSpace ℝ (Fin (n + 1))) : ℝ :=
   x (Fin.last n)
 
 /-- Definitional expansion of `lastCoord`. -/
@@ -112,7 +113,7 @@ lemma lastCoord_def {n : ℕ} (x : EuclideanSpace ℝ (Fin (n + 1))) :
 
 /-- Construct a vector in $\mathbb{R}^{n+1}$ from its initial $n$ coordinates $y \in \mathbb{R}^n$
 and final coordinate $t \in \mathbb{R}$. -/
-noncomputable def snocVec {n : ℕ} (y : EuclideanSpace ℝ (Fin n)) (t : ℝ) :
+@[expose] noncomputable def snocVec {n : ℕ} (y : EuclideanSpace ℝ (Fin n)) (t : ℝ) :
     EuclideanSpace ℝ (Fin (n + 1)) :=
   WithLp.toLp 2 (Fin.snoc (fun i : Fin n ↦ y i) t)
 
@@ -184,7 +185,7 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 
 /-- Literal orthogonal affine projection $P_0^W(x) = x - \frac{\langle a, x \rangle - b}{\|a\|^2} a$
 onto the hyperplane $W = \{x \in \mathcal{H} : \langle a, x \rangle = b\}$ from Definition 3.1. -/
-noncomputable def orthoHyperplaneProjZero (a : H) (b : 𝕜) (x : H) : H :=
+@[expose] noncomputable def orthoHyperplaneProjZero (a : H) (b : 𝕜) (x : H) : H :=
   x - ((inner 𝕜 a x - b) / (‖a‖ ^ 2 : 𝕜)) • a
 
 /-- Definitional expansion of `orthoHyperplaneProjZero`. -/
@@ -194,7 +195,7 @@ lemma orthoHyperplaneProjZero_def (a : H) (b : 𝕜) (x : H) :
 
 /-- Literal shifted projection $P_p^W(x) = P_0^{W - p}(x) + p$ from Definition 3.1, where
 $W - p = \{y \in \mathcal{H} : \langle a, y \rangle = b - \langle a, p \rangle\}$. -/
-noncomputable def orthoHyperplaneProj (a : H) (b : 𝕜) (p x : H) : H :=
+@[expose] noncomputable def orthoHyperplaneProj (a : H) (b : 𝕜) (p x : H) : H :=
   orthoHyperplaneProjZero a (b - inner 𝕜 a p) x + p
 
 /-- Definitional expansion of `orthoHyperplaneProj`. -/
@@ -212,10 +213,17 @@ lemma inner_orthoHyperplaneProjZero {a : H} (ha : a ≠ 0) (b : 𝕜) (x : H) :
   field_simp [hnorm1]
   ring
 
+/-- For $a \ne 0$, `orthoHyperplaneProj a b p x` lies on the hyperplane
+$\langle a, y \rangle = b$. -/
+lemma inner_orthoHyperplaneProj {a : H} (ha : a ≠ 0) (b : 𝕜) (p x : H) :
+    inner 𝕜 a (orthoHyperplaneProj a b p x) = b := by
+  simp only [orthoHyperplaneProj, inner_add_right, inner_orthoHyperplaneProjZero ha]
+  ring
+
 /-- Central (perspective) projection from $0$ onto the affine hyperplane
 $W = \{x \in \mathcal{H} : \langle a, x \rangle = b\}$:
 $x \mapsto \frac{b}{\langle a, x \rangle} x$. -/
-noncomputable def centralHyperplaneProjZero (a : H) (b : 𝕜) (x : H) : H :=
+@[expose] noncomputable def centralHyperplaneProjZero (a : H) (b : 𝕜) (x : H) : H :=
   (b / inner 𝕜 a x) • x
 
 /-- Definitional expansion of `centralHyperplaneProjZero`. -/
@@ -227,7 +235,7 @@ lemma centralHyperplaneProjZero_def (a : H) (b : 𝕜) (x : H) :
 $W = \{x \in \mathcal{H} : \langle a, x \rangle = b\}$:
 $x \mapsto P_{0,\mathrm{central}}^{W - p}(x - p) + p = p + \frac{b - \langle a, p \rangle}
 {\langle a, x - p \rangle}(x - p)$. -/
-noncomputable def centralHyperplaneProj (a : H) (b : 𝕜) (p x : H) : H :=
+@[expose] noncomputable def centralHyperplaneProj (a : H) (b : 𝕜) (p x : H) : H :=
   centralHyperplaneProjZero a (b - inner 𝕜 a p) (x - p) + p
 
 /-- Definitional expansion of `centralHyperplaneProj`. -/
@@ -261,8 +269,8 @@ end HyperplaneProjection
 section MapProj
 
 /-- The bounded linear projection $P_{-\infty} \in \mathscr{B}(\mathbb{R}^{n+1}; \mathbb{R}^n)$
-dropping the final coordinate, from Definition 3.2. -/
-noncomputable def mapProjNegInftyCLM (n : ℕ) :
+dropping the final coordinate, from Definition 3.3. -/
+@[expose] noncomputable def mapProjNegInftyCLM (n : ℕ) :
     EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   LinearMap.mkContinuous
     { toFun := initCoords
@@ -280,8 +288,10 @@ lemma mapProjNegInftyCLM_apply (n : ℕ) (x : EuclideanSpace ℝ (Fin (n + 1))) 
   rfl
 
 /-- Higher-dimensional map projection $P_\alpha : \mathbb{R}^{n+1} \to \mathbb{R}^n$ for
-$\alpha \in [-\infty, 1)$ (`WithBot ℝ` with $\alpha < 1$), from Definition 3.2. -/
-noncomputable def mapProj {n : ℕ} (α : WithBot ℝ) (_hα : α < (1 : ℝ))
+$\alpha \in [-\infty, 1)$ (`WithBot ℝ` with $\alpha < 1$), from Definition 3.3 (formalizing the
+geometric central projection required by Lemma 3.4 and Proposition 3.5; see
+`README.md#formalization-notes`). -/
+@[expose] noncomputable def mapProj {n : ℕ} (α : WithBot ℝ) (_hα : α < (1 : ℝ))
     (x : EuclideanSpace ℝ (Fin (n + 1))) : EuclideanSpace ℝ (Fin n) :=
   match α with
   | ⊥ => initCoords x
@@ -317,7 +327,16 @@ lemma mapProj_coe_eq_initCoords_centralHyperplaneProj {n : ℕ} (r : ℝ)
     simp [EuclideanSpace.single, PiLp.inner_apply, lastCoord]
   simp [mapProj, centralHyperplaneProj, centralHyperplaneProjZero, h1, h2, initCoords]
 
-/-- Lemma 3.3: concrete coordinate formula for $P_\alpha(x)$ on
+/-- The literal orthogonal formula of Definition 3.1/3.3 with $a = e_n$, $b = 1$, and
+$p = (0, \dots, 0, r)$ drops the last coordinate identically, independently of $r$ and $x_n$. -/
+lemma initCoords_orthoHyperplaneProj {n : ℕ} (r : ℝ) (x : EuclideanSpace ℝ (Fin (n + 1))) :
+    initCoords (orthoHyperplaneProj (𝕜 := ℝ) (EuclideanSpace.single (Fin.last n) 1) 1
+      (EuclideanSpace.single (Fin.last n) r) x) = initCoords x := by
+  ext i
+  simp [orthoHyperplaneProj_def, orthoHyperplaneProjZero_def, EuclideanSpace.single, initCoords,
+    Fin.castSucc_ne_last]
+
+/-- Lemma 3.4: concrete coordinate formula for $P_\alpha(x)$ on
 the unit sphere $\mathbb{S}_{\mathbb{R}^{n+1}}$ for $\alpha \in (-\infty, 1)$. -/
 theorem mapProj_sphere_eq {n : ℕ} (r : ℝ) (hα : ((r : ℝ) : WithBot ℝ) < (1 : ℝ))
     (x : EuclideanSpace ℝ (Fin (n + 1)))
@@ -330,8 +349,9 @@ end MapProj
 section DomainRangeBijection
 
 /-- The domain $S_\alpha \subseteq \mathbb{S}_{\mathbb{R}^{n+1}}$ of the restricted map projection
-from Proposition 3.4. -/
-noncomputable def projDomain (n : ℕ) (α : WithBot ℝ) : Set (EuclideanSpace ℝ (Fin (n + 1))) :=
+from Proposition 3.5. -/
+@[expose] noncomputable def projDomain (n : ℕ) (α : WithBot ℝ) :
+    Set (EuclideanSpace ℝ (Fin (n + 1))) :=
   match α with
   | ⊥ => {x ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 | 0 ≤ lastCoord x}
   | (r : ℝ) =>
@@ -341,8 +361,8 @@ noncomputable def projDomain (n : ℕ) (α : WithBot ℝ) : Set (EuclideanSpace 
         {x ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 | 1 / r ≤ lastCoord x}
 
 /-- The codomain $R_\alpha \subseteq \mathbb{R}^n$ of the restricted map projection from
-Proposition 3.4. -/
-noncomputable def projRange (n : ℕ) (α : WithBot ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
+Proposition 3.5. -/
+@[expose] noncomputable def projRange (n : ℕ) (α : WithBot ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   match α with
   | ⊥ => Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) 1
   | (r : ℝ) =>
@@ -671,8 +691,8 @@ private lemma eq_inverseLastCoordReal_of_quad {r s t : ℝ} (hr1 : r < 1)
 
 /-- Explicit inverse of $P_\alpha|_{S_\alpha}^{R_\alpha}$ on $R_\alpha$ for
 $\alpha \in [-\infty, 1)$. -/
-noncomputable def mapProjSectionInv {n : ℕ} (α : WithBot ℝ) (y : EuclideanSpace ℝ (Fin n)) :
-    EuclideanSpace ℝ (Fin (n + 1)) :=
+@[expose] noncomputable def mapProjSectionInv {n : ℕ} (α : WithBot ℝ)
+    (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin (n + 1)) :=
   match α with
   | ⊥ => snocVec y (Real.sqrt (1 - ‖y‖ ^ 2))
   | (r : ℝ) =>
@@ -809,7 +829,7 @@ lemma mapProjSectionInv_mapProj {n : ℕ} (α : WithBot ℝ) (hα : α < (1 : �
       rw [hcoeff, one_smul]
     · simp [mapProjSectionInv, ← ht_eq]
 
-/-- Proposition 3.4: for every $n \in \mathbb{N}$ and
+/-- Proposition 3.5: for every $n \in \mathbb{N}$ and
 $\alpha \in [-\infty, 1)$, the restricted map projection $P_\alpha|_{S_\alpha}^{R_\alpha} :
 S_\alpha \to R_\alpha$ is a bijection. -/
 theorem mapProj_bijOn (n : ℕ) (α : WithBot ℝ) (hα : α < (1 : ℝ)) :
@@ -855,10 +875,16 @@ theorem mapProj_bijOn (n : ℕ) (α : WithBot ℝ) (hα : α < (1 : ℝ)) :
     exact ⟨mapProjSectionInv α y, mapProjSectionInv_mem_projDomain α hα hy,
       mapProj_mapProjSectionInv α hα hy⟩
 
-/-- Bundled equivalence $S_\alpha \simeq R_\alpha$ induced by `mapProj_bijOn` (Proposition 3.4). -/
+/-- Bundled equivalence $S_\alpha \simeq R_\alpha$ induced by `mapProj_bijOn` (Proposition 3.5). -/
 noncomputable def mapProjEquiv (n : ℕ) (α : WithBot ℝ) (hα : α < (1 : ℝ)) :
     projDomain n α ≃ projRange n α :=
   (mapProj_bijOn n α hα).equiv
+
+/-- Evaluation of `mapProjEquiv`. -/
+@[simp]
+lemma mapProjEquiv_apply (n : ℕ) (α : WithBot ℝ) (hα : α < (1 : ℝ)) (x : projDomain n α) :
+    (mapProjEquiv n α hα x : EuclideanSpace ℝ (Fin n)) = mapProj α hα x := by
+  rfl
 
 end DomainRangeBijection
 

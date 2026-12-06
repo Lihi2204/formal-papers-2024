@@ -233,10 +233,14 @@ theorem singleToken_ae_top_jordan_ne_zero {d : ℕ} (hd : 0 < d)
   have hS_top_ne : S_top.Nonempty := by
     obtain ⟨μ, hμ, hμeq⟩ :=
       (complexEigenvalues V).exists_mem_eq_sup' (complexEigenvalues_nonempty hd V) Complex.re
+    rw [← topEigenRealPart_def hd V] at hμeq
     exact ⟨μ, Finset.mem_filter.mpr ⟨hμ, hμeq.symm⟩⟩
   let m : ℕ := maxTopJordanBlockSize hd V
   obtain ⟨μ₀, hμ₀_top, hμ₀_max⟩ := S_top.exists_mem_eq_sup' hS_top_ne (jordanHeight V)
-  have hm_eq : m = jordanHeight V μ₀ := hμ₀_max
+  have hm_eq : m = jordanHeight V μ₀ := by
+    dsimp [m]
+    rw [maxTopJordanBlockSize_def]
+    exact hμ₀_max
   have hm_pos : 1 ≤ m := hm_eq ▸ one_le_jordanHeight_of_mem (Finset.mem_filter.mp hμ₀_top).1
   let ν : ℕ := m - 1
   let badOp : ℂ → E →ₗ[ℝ] ℂE := fun μ ↦
@@ -349,7 +353,10 @@ theorem singleToken_top_pow_eq_zero {d : ℕ} (hd : 0 < d)
     refine le_antisymm ((complexEndo V).genEigenspace μ |>.monotone le_top) ?_
     rw [← jordanHeight_spec V μ]
     exact ((complexEndo V).genEigenspace μ).monotone
-      (Nat.cast_le.mpr (Finset.le_sup' (jordanHeight V) hμ))
+      (Nat.cast_le.mpr (by
+        dsimp [m]
+        rw [maxTopJordanBlockSize_def]
+        exact Finset.le_sup' (jordanHeight V) hμ))
   have hμ_top_eig' : T.genEigenspace μ m = T.genEigenspace μ ⊤ :=
     (genEigenspace_complexify_eq_top_iff V μ m).mpr hμ_top_eig
   have hmem : P μ z ∈ T.genEigenspace μ ⊤ := hP_mem μ z
@@ -532,6 +539,7 @@ theorem singleToken_z_top_mem_and_split {d : ℕ} (hd : 0 < d)
     have hS_ne : S_top.Nonempty := by
       obtain ⟨μ, hμ, hμeq⟩ :=
         (complexEigenvalues V).exists_mem_eq_sup' (complexEigenvalues_nonempty hd V) Complex.re
+      rw [← topEigenRealPart_def hd V] at hμeq
       exact ⟨μ, Finset.mem_filter.mpr ⟨hμ, hμeq.symm⟩⟩
     obtain ⟨μ₀, hμ₀_top⟩ := hS_ne
     have hm_pos : 1 ≤ maxTopJordanBlockSize hd V := by

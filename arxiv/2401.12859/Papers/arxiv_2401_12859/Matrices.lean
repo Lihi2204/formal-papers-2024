@@ -50,7 +50,7 @@ Sakarda (`paper.tex`, Sections 1 and 4):
 ## Source correspondence
 
 From `paper.tex`:
-- Section 1 (lines 66–146): $R_m, L_m, W_m, \Lambda_m(a)$, Definition `\ref{def:CF}`, and
+- Section 1 (lines 66–146): $R_m, L_m, W_m, \Lambda_m(a)$, Definition 1, and
   convergence theorem.
 - Section 4 (lines 412–481): integer extension of $\Lambda_m(a)$, negative-argument formula, and
   $(R_m^{-1})^{c+1}\Lambda_m(1) = \Lambda_m(-c)$.
@@ -60,7 +60,7 @@ From `paper.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 
@@ -177,6 +177,7 @@ section Matrices
 
 /-- Upper unitriangular $(m + 1) \times (m + 1)$ matrix $R_m$ with $1$'s on and above the
 diagonal. -/
+@[expose, nolint defsWithUnderscore]
 def upperOnesMatrix (m : ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) ℤ :=
   Matrix.of fun i j ↦ if i ≤ j then 1 else 0
 
@@ -188,6 +189,7 @@ theorem upperOnesMatrix_apply (m : ℕ) (i j : Fin (m + 1)) :
     upperOnesMatrix m i j = if i ≤ j then 1 else 0 := rfl
 
 /-- Explicit inverse $R_m^{-1}$ with $1$ on the diagonal and $-1$ on the superdiagonal. -/
+@[expose, nolint defsWithUnderscore]
 def upperOnesInvMatrix (m : ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) ℤ :=
   Matrix.of fun i j ↦ if i = j then 1 else if i.val + 1 = j.val then -1 else 0
 
@@ -202,6 +204,7 @@ theorem upperOnesInvMatrix_apply (m : ℕ) (i j : Fin (m + 1)) :
 
 /-- Lower unitriangular $(m + 1) \times (m + 1)$ matrix $L_m$ with $1$'s on and below the
 diagonal. -/
+@[expose, nolint defsWithUnderscore]
 def lowerOnesMatrix (m : ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) ℤ :=
   Matrix.of fun i j ↦ if j ≤ i then 1 else 0
 
@@ -213,6 +216,7 @@ theorem lowerOnesMatrix_apply (m : ℕ) (i j : Fin (m + 1)) :
     lowerOnesMatrix m i j = if j ≤ i then 1 else 0 := rfl
 
 /-- Anti-diagonal permutation matrix $W_m$ for the longest permutation in $S_{m+1}$. -/
+@[expose, nolint defsWithUnderscore]
 def antiDiagMatrix (m : ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) ℤ :=
   Matrix.of fun i j ↦ if i.val + j.val = m then 1 else 0
 
@@ -226,6 +230,7 @@ theorem antiDiagMatrix_apply (m : ℕ) (i j : Fin (m + 1)) :
 /-- The $(m + 1) \times (m + 1)$ matrix $\Lambda_m(a)$ with $(i, j)$-entry
 $\multiset{a}{m - (i + j)}$ for $i + j \le m$ and $0$ otherwise, defined for all
 $a \in \mathbb{Z}$. -/
+@[expose, nolint defsWithUnderscore]
 def lambdaMatrix (m : ℕ) (a : ℤ) : Matrix (Fin (m + 1)) (Fin (m + 1)) ℤ :=
   Matrix.of fun i j ↦
     if i.val + j.val ≤ m then Int.multichoose a (m - (i.val + j.val)) else 0
@@ -588,6 +593,7 @@ end Matrices
 section FiniteMatrixProducts
 
 /-- Integer matrix product `∏_{a ∈ l} Λ_m(a)` (with `l` of natural digits). -/
+@[expose, nolint defsWithUnderscore]
 def prodLambdaMatrix (m : ℕ) (l : List ℕ) : Matrix (Fin (m + 1)) (Fin (m + 1)) ℤ :=
   (l.map fun a ↦ lambdaMatrix m (a : ℤ)).prod
 
@@ -609,6 +615,7 @@ theorem prodLambdaMatrix_append (m : ℕ) (l₁ l₂ : List ℕ) :
 
 /-- Real matrix product `Λ_m(a₀) * ∏_{a ∈ l} Λ_m(a)` for integer head `a₀` and natural tail
 `l`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cfMatrixList (m : ℕ) (a₀ : ℤ) (l : List ℕ) :
     Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ :=
   (lambdaMatrix m a₀ * prodLambdaMatrix m l).map (Int.castRingHom ℝ)
@@ -686,6 +693,7 @@ theorem cfMatrixList_last_zero_pos (m : ℕ) (a₀ : ℤ) {l : List ℕ} (hl : �
   lt_of_lt_of_le zero_lt_one (one_le_cfMatrixList_last_zero m a₀ hl)
 
 /-- Normalized first column of `cfMatrixList m a₀ l` (`Fin (m + 1) → ℝ`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cfVecList (m : ℕ) (a₀ : ℤ) (l : List ℕ) : Fin (m + 1) → ℝ :=
   fun k ↦ cfMatrixList m a₀ l k 0 / cfMatrixList m a₀ l (Fin.last m) 0
 
@@ -699,6 +707,7 @@ theorem cfVecList_last (m : ℕ) (a₀ : ℤ) {l : List ℕ} (hl : ∀ b ∈ l, 
 
 /-- Coordinate `rList i m a₀ l` corresponding to `r_{i,m}([a₀; l])` (`0 ≤ i ≤ m`, `0` if
 `i > m`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rList (i m : ℕ) (a₀ : ℤ) (l : List ℕ) : ℝ :=
   if _ : i ≤ m then cfVecList m a₀ l ⟨m - i, by omega⟩ else 0
 

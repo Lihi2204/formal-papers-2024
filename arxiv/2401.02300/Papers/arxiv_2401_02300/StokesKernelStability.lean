@@ -30,7 +30,7 @@ and `Malkus` inf–sup theorems are formalized in `StokesInfSup.lean`):
 
 1. **Boundedness `μ = 1`** (`main.tex:1324–1340`): `stokesBilin_bounded`.
 2. **Exact kernel `ker B = ker Bᵀ` and `L^2_h` splitting** (`main.tex:1346–1364`):
-   `stokesKernelVec`, Case-1 discrepancies (`constDh_not_mem_dpTildeSubmodule`,
+   `stokesKernelVec`, printed discrepancies (`constDh_not_mem_dpTildeSubmodule`,
    `stokesOp_stokesKernelVec_ne_zero`), `eq_smul_stokesKernelVec_of_forall_stokesBilin_left`,
    `eq_smul_stokesKernelVec_of_forall_stokesBilin_right`, `stokesBilinMatrix_mulVec_eq_zero_iff`,
    `stokesBilinMatrix_transpose_mulVec_eq_zero_iff`, and `stokesUProj`.
@@ -205,7 +205,7 @@ lemma stokesKernelVec_ne_zero (N : ℕ) (hN : 2 ≤ N) : stokesKernelVec N ≠ 0
   simp only [hnot, ↓reduceIte, StokesTilde.zero_p, NumericalAnalysis.DiscreteL2Space.zero_apply,
     one_ne_zero] at hval
 
-/-- **Case-1 discrepancy (`main.tex:1354–1356`)**: a nonzero constant grid function `constDh N c`
+/-- **Discrepancy (`main.tex:1354–1356`)**: a nonzero constant grid function `constDh N c`
 does not vanish on `Γ_p` (e.g. at `(0, 0)`), hence lies outside `D̃^p_h`. -/
 theorem constDh_not_mem_dpTildeSubmodule (N : ℕ) {c : ℝ} (hc : c ≠ 0) :
     constDh N c ∉ dpTildeSubmodule N := by
@@ -215,7 +215,7 @@ theorem constDh_not_mem_dpTildeSubmodule (N : ℕ) {c : ℝ} (hc : c ≠ 0) :
   simp only [constDh_apply] at h0
   exact hc h0
 
-/-- **Case-1 discrepancy (`main.tex:1354–1356`)**: even for the sharp boundary-compatible kernel
+/-- **Discrepancy (`main.tex:1354–1356`)**: even for the sharp boundary-compatible kernel
 generator `(0, 0, dpTildeConst N)`, the pointwise strong operator `stokesOp` is nonzero at
 `(0, 1)` for `2 ≤ N` (it lies in the kernel of the weak bilinear form `stokesBilin`). -/
 theorem stokesOp_stokesKernelVec_ne_zero (N : ℕ) (hN : 2 ≤ N) :
@@ -784,8 +784,7 @@ noncomputable def stokesUProj (N : ℕ) : StokesTilde N →ₗ[ℝ] StokesTilde 
 theorem stokesUProj_def (N : ℕ) (u : StokesTilde N) :
     stokesUProj N u =
       u - (stokesL2Inner N u (stokesKernelVec N) /
-        stokesL2Inner N (stokesKernelVec N) (stokesKernelVec N)) • stokesKernelVec N := by
-  rfl
+        stokesL2Inner N (stokesKernelVec N) (stokesKernelVec N)) • stokesKernelVec N := by rfl
 
 theorem stokesUProj_mem_stokesUSubmodule (N : ℕ) (hN : 2 ≤ N) (u : StokesTilde N) :
     stokesUProj N u ∈ stokesUSubmodule N := by
@@ -803,7 +802,7 @@ theorem stokes_eq_stokesUProj_add_smul_kernel (N : ℕ) (u : StokesTilde N) :
     u = stokesUProj N u +
       (stokesL2Inner N u (stokesKernelVec N) /
         stokesL2Inner N (stokesKernelVec N) (stokesKernelVec N)) • stokesKernelVec N := by
-  rw [stokesUProj_def, sub_add_cancel]
+  rw [stokesUProj_def N u, sub_add_cancel]
 
 theorem stokesL2Inner_stokesUProj_add_smul_kernel (N : ℕ) (hN : 2 ≤ N) (u : StokesTilde N) :
     let c := stokesL2Inner N u (stokesKernelVec N) /
@@ -1080,7 +1079,7 @@ private lemma stokesBilin_s11_11_u1_00 :
     · exfalso; apply h1; ext <;> simp
   · exfalso; revert hlt; decide
 
-/-- **Case-1 discrepancy (`main.tex:1413`)**: at `N = 2`, there exist `v`, unit `u`
+/-- **Discrepancy (`main.tex:1413`)**: at `N = 2`, there exist `v`, unit `u`
 (`‖u‖_U = 1`), and `lam > 0` satisfying the true stationarity equation `2λ M u = Bᵀ v` while
 violating the printed `M u = 2λ Bᵀ v`. -/
 theorem lagrangian_printed_stationarity_fails :
@@ -1170,7 +1169,7 @@ theorem lagrangian_printed_stationarity_fails :
       linarith
     linarith
 
-/-- **Case-1 discrepancy (`main.tex:1428`)**: for all `2 ≤ N`, there exists `v ∈ U ∩ V_G`
+/-- **Discrepancy (`main.tex:1428`)**: for all `2 ≤ N`, there exists `v ∈ U ∩ V_G`
 (`v ≠ 0`) whose printed denominator quadratic form `(M⁻¹ B v)ᵀ M (M⁻¹ Bᵀ v)` is strictly
 negative (`< 0`), whereas the true denominator `(M⁻¹ Bᵀ v)ᵀ M (M⁻¹ Bᵀ v)` is strictly
 positive (`> 0`). -/

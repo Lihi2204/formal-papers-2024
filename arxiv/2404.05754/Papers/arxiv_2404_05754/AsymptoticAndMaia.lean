@@ -24,37 +24,37 @@ contractions in quasi-Banach spaces"*, `arXiv:2404.05754v1`.
 
 * `Papers.arxiv_2404_05754.existsUnique_isFixedPt_of_contractingWith_iterate`,
   `Papers.arxiv_2404_05754.fixedPoints_eq_singleton_of_contractingWith_iterate`: asymptotic
-  contraction principle in complete metric spaces (`\label{th2}`, `main.tex:447-449`; Rus 2001,
+  contraction principle in complete metric spaces (Theorem 4, `main.tex:447-449`; Rus 2001,
   Theorem 1.3.2).
 * `Papers.arxiv_2404_05754.iterate_enriched_contraction_principle`: asymptotic enriched
   contraction principle in quasi-Banach spaces when an iterate `U^[N]` (`0 < N`) is a
-  `(b, θ)`-enriched contraction (`\label{th3}`, `main.tex:453-474`).
+  `(b, θ)`-enriched contraction (Theorem 5, `main.tex:453-474`).
 * `Papers.arxiv_2404_05754.IsPicardOperator`,
   `Papers.arxiv_2404_05754.IsQuasiPicardOperator`,
   `Papers.arxiv_2404_05754.isQuasiPicardOperator_iff_isPicardOperator`: Picard operators in
   topological and quasi-normed spaces (`main.tex:478-485`).
 * `Papers.arxiv_2404_05754.maia_two_metric_picard`: Maia's two-metric fixed-point theorem
-  (`IsPicardOperator T`) derived from `IsMaiaContraction` (`\label{th4}`, `main.tex:486-498`;
+  (`IsPicardOperator T`) derived from `IsMaiaContraction` (Theorem 6, `main.tex:486-498`;
   Rus 2001, Theorem 1.3.10).
 * `Papers.arxiv_2404_05754.maia_quasiBanach_enriched_contraction`,
   `Papers.arxiv_2404_05754.maia_quasiBanach_enriched_contraction_norm`: Maia-type two-quasi-norm
-  fixed-point theorem for `(b, θ)`-enriched contractions in quasi-Banach spaces (`\label{th5}`,
+  fixed-point theorem for `(b, θ)`-enriched contractions in quasi-Banach spaces (Theorem 7,
   `main.tex:502-522`, establishing that `T` has a unique fixed point and the averaged operator
   `T_λ` with `λ = 1 / (b + 1)` is a Picard operator).
 
 ## Source correspondence
 
-* `\label{th2}` (`main.tex:447-449`): `existsUnique_isFixedPt_of_contractingWith_iterate`,
+* Theorem 4 (`main.tex:447-449`): `existsUnique_isFixedPt_of_contractingWith_iterate`,
   `fixedPoints_eq_singleton_of_contractingWith_iterate`.
-* `\label{th3}` (`main.tex:453-474`): `iterate_enriched_contraction_principle`.
+* Theorem 5 (`main.tex:453-474`): `iterate_enriched_contraction_principle`.
 * Picard operator definition (`main.tex:478-485`): `IsPicardOperator`, `IsQuasiPicardOperator`,
   `isQuasiPicardOperator_iff_isPicardOperator`.
-* `\label{th4}` (`main.tex:486-498`): `maia_two_metric_picard`.
-* `\label{th5}` (`main.tex:502-522`): `maia_quasiBanach_enriched_contraction`,
+* Theorem 6 (`main.tex:486-498`): `maia_two_metric_picard`.
+* Theorem 7 (`main.tex:502-522`): `maia_quasiBanach_enriched_contraction`,
   `maia_quasiBanach_enriched_contraction_norm`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Set
 open scoped Topology NNReal
@@ -65,7 +65,7 @@ namespace Papers.arxiv_2404_05754
 
 section IterateMetricContraction
 
-/-- **Theorem 4** (`\label{th2}`, `main.tex:447-449`; Rus 2001, Theorem 1.3.2): if `(X, d)` is a
+/-- **Theorem 4** (`main.tex:447-449`; Rus 2001, Theorem 1.3.2): if `(X, d)` is a
 nonempty complete metric space and `T^[N]` is a contraction for some `N > 0`, then `T` has a
 unique fixed point `x*` in `X`. -/
 theorem existsUnique_isFixedPt_of_contractingWith_iterate {X : Type*} [MetricSpace X]
@@ -98,7 +98,7 @@ end IterateMetricContraction
 
 section IterateEnrichedContraction
 
-/-- **Theorem 5** (`\label{th3}`, `main.tex:453-474`): if `(X, ‖·‖)` is a quasi-Banach space and
+/-- **Theorem 5** (`main.tex:453-474`): if `(X, ‖·‖)` is a quasi-Banach space and
 `U^[N]` is a `(b, θ)`-enriched contraction for some `N > 0`, then:
 `(i)` `Fix(U) = {p}`, and
 `(ii)` there exists `λ ∈ (0, 1]` such that the Krasnoselskij iteration
@@ -133,7 +133,7 @@ section PicardAndMaia
 
 /-- A self-map `T : X → X` on a topological space is a *Picard operator* (`main.tex:478-485`) if
 `Fix(T) = {p}` and the Picard iterates `T^[n] x₀` converge to `p` for every `x₀ : X`. -/
-def IsPicardOperator {X : Type*} [TopologicalSpace X] (T : X → X) : Prop :=
+@[expose] def IsPicardOperator {X : Type*} [TopologicalSpace X] (T : X → X) : Prop :=
   ∃ p : X, Function.fixedPoints T = {p} ∧
     ∀ x₀ : X, Filter.Tendsto (fun n ↦ T^[n] x₀) Filter.atTop (𝓝 p)
 
@@ -150,7 +150,7 @@ theorem isPicardOperator_iff {X : Type*} [TopologicalSpace X] (T : X → X) :
 
 /-- Quasi-norm version of `IsPicardOperator`: `Fix(T) = {p}` and `T^[n] x₀` quasi-converges to
 `p` for every `x₀ : X`. -/
-def IsQuasiPicardOperator {X : Type*} [AddCommGroup X] [Norm X] (T : X → X) : Prop :=
+@[expose] def IsQuasiPicardOperator {X : Type*} [AddCommGroup X] [Norm X] (T : X → X) : Prop :=
   ∃ p : X, Function.fixedPoints T = {p} ∧
     ∀ x₀ : X, NormedSpace.QuasiTendsto (fun n ↦ T^[n] x₀) p
 
@@ -172,7 +172,7 @@ theorem isQuasiPicardOperator_iff_isPicardOperator {X : Type*} [AddCommGroup X] 
     IsQuasiPicardOperator T ↔ IsPicardOperator T := by
   simp only [isQuasiPicardOperator_iff, isPicardOperator_iff, hX.quasiTendsto_iff_tendsto]
 
-/-- **Theorem 6** (`\label{th4}`, `main.tex:486-498`; Rus 2001, Theorem 1.3.10 — Maia's
+/-- **Theorem 6** (`main.tex:486-498`; Rus 2001, Theorem 1.3.10 — Maia's
 two-metric fixed-point theorem): if `(X, d)` is a nonempty complete metric space, `ρ` is a metric
 on `X` with `d(x, y) ≤ ρ(x, y)`, `T` is `d`-continuous, and `T` is a `c`-contraction in `ρ`
 (`0 ≤ c < 1`), then `T` is a Picard operator on `(X, d)`. -/
@@ -192,7 +192,7 @@ end PicardAndMaia
 
 section MaiaQuasiBanachEnriched
 
-/-- **Theorem 7** (`\label{th5}`, `main.tex:502-522`, generalized to two quasi-norms `Nd, Nρ` and
+/-- **Theorem 7** (`main.tex:502-522`, generalized to two quasi-norms `Nd, Nρ` and
 repaired so the averaged operator `T_λ` with `λ = 1 / (b + 1)` is a Picard operator):
 if `Nd` and `Nρ` are two quasi-norms on a real vector space `X` with `Nd(x - y) ≤ Nρ(x - y)`,
 `(X, Nd)` is sequentially quasi-complete, `T : X → X` is sequentially continuous with respect to

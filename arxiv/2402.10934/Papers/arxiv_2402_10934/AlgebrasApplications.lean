@@ -1,12 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ergun Akleman, Somyung, Oh, Youyou Wang,
-   Bekir Tevfik Akgun, Jianer Chen, "Projective Holder-Minkowski Colors: A Generalized Set of
-   Commutative & Associative Operations with Inverse Elements for Representing and Manipulating
-   Colors", arXiv:2402.10934, https://arxiv.org/abs/2402.10934. Original paper copyright (c)
-   2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Adapted (AI-generated Lean 4 formalization) from: Ergun Akleman, Somyung (David) Oh,
+   Youyou Wang, Bekir Tevfik Akgun, Jianer Chen, "Projective Holder-Minkowski Colors:
+   A Generalized Set of Commutative & Associative Operations with Inverse Elements for
+   Representing and Manipulating Colors", arXiv:2402.10934, https://arxiv.org/abs/2402.10934.
+   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -76,7 +77,7 @@ Formalizes Sections 11, 12, and 13 of Akleman et al. (`arXiv:2402.10934`), cover
   `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_10934
 
@@ -86,7 +87,7 @@ section Algebras
 
 /-- The Minkowski vector submodule `{(x, 0) | x : α}` of `HMColor α`, closed under `H₁` addition
 and scalar multiplication over any semiring `α` (and under negation when `α` is a ring). -/
-def vectorSubmodule (α : Type*) [Semiring α] : Submodule α (HMColor α) where
+@[expose] def vectorSubmodule (α : Type*) [Semiring α] : Submodule α (HMColor α) where
   carrier := {v | v.isVector}
   add_mem' {u v} hu hv := by
     change u.a + v.a = 0
@@ -101,7 +102,7 @@ def vectorSubmodule (α : Type*) [Semiring α] : Submodule α (HMColor α) where
 
 /-- Membership characterization for `vectorSubmodule α`. -/
 theorem mem_vectorSubmodule_iff {α : Type*} [Semiring α] (v : HMColor α) :
-    v ∈ vectorSubmodule α ↔ v.a = 0 := Iff.rfl
+    v ∈ vectorSubmodule α ↔ v.a = 0 := by rfl
 
 /-- `hpReal 1` agrees with `vectorSubmodule ℝ` addition and closes `(x, 0)` elements. -/
 theorem hpReal_one_vector (x₀ x₁ : ℝ) :
@@ -253,7 +254,7 @@ end Algebras
 section FilteringAndCompositing
 
 /-- `n`-ary Hölder–Minkowski aggregation over a finite index set `s : Finset ι`. -/
-noncomputable def hpRealFinset {ι : Type*} (p : ℝ) (s : Finset ι) (v : ι → HMColor ℝ) :
+@[expose] noncomputable def hpRealFinset {ι : Type*} (p : ℝ) (s : Finset ι) (v : ι → HMColor ℝ) :
     HMColor ℝ :=
   ⟨(∑ i ∈ s, (v i).x ^ p) ^ (1 / p), (∑ i ∈ s, (v i).a ^ p) ^ (1 / p)⟩
 
@@ -475,7 +476,7 @@ theorem tendsto_proj_hpRealFinset_atBot {ι : Type*} (s : Finset ι) (hs : s.Non
   rfl
 
 /-- Premultiplied Porter–Duff associative `over` compositing operator on `(α x, α) : HMColor α`. -/
-def overOp {α : Type*} [CommRing α] (v₁ v₀ : HMColor α) : HMColor α :=
+@[expose] def overOp {α : Type*} [CommRing α] (v₁ v₀ : HMColor α) : HMColor α :=
   ⟨v₁.x + (1 - v₁.a) * v₀.x, v₁.a + (1 - v₁.a) * v₀.a⟩
 
 @[simp]

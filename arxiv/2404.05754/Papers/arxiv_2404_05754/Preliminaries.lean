@@ -36,17 +36,17 @@ of fixed points of enriched contractions in quasi-Banach spaces"*, `arXiv:2404.0
   the `C ^ (n + 1)` weight used in the proof at `main.tex:229`).
 * `Papers.arxiv_2404_05754.isQuasiCauchy_of_step_ratio_le`: sequential Cauchy criterion for
   sequences with geometrically decaying step norms `‖x (n + 2) - x (n + 1)‖ ≤ γ * ‖x (n + 1) - x n‖`
-  for `γ ∈ [0, 1)` (`\label{lem1,micul}`, `main.tex:266-272`).
+  for `γ ∈ [0, 1)` (Lemma 1, Equation (4), `main.tex:266-272`).
 
 ## Source correspondence
 
-* `\label{def2}` (`main.tex:126-135`): `NormedSpace.IsQuasiNorm ℝ X C`.
-* `\label{def0,eq-tr}` (`main.tex:145-162`): `CoifmanWeiss.IsQuasiMetric d K` and
+* Definition 1 (`main.tex:126-135`): `NormedSpace.IsQuasiNorm ℝ X C`.
+* Definition 2, Equation (1) (`main.tex:145-162`): `CoifmanWeiss.IsQuasiMetric d K` and
   `isQuasiMetric_quasiNormDist`.
-* `\label{Tihonov}` (`main.tex:164-175`): `EllHalfSeq`, `isQuasiNorm_ellHalfSeq`,
+* Section 2, Equation (2) (`main.tex:164-175`): `EllHalfSeq`, `isQuasiNorm_ellHalfSeq`,
   `isQuasiComplete_ellHalfSeq`.
-* Theorem (`main.tex:209-217`, proof `main.tex:218-259`): `isQuasiComplete_iff_summable_series`.
-* `\label{lem1,micul}` (`main.tex:266-272`): `isQuasiCauchy_of_step_ratio_le`.
+* Theorem 1 (`main.tex:209-217`, proof `main.tex:218-259`): `isQuasiComplete_iff_summable_series`.
+* Lemma 1, Equation (4) (`main.tex:266-272`): `isQuasiCauchy_of_step_ratio_le`.
 
 ## Formalization Notes
 
@@ -57,7 +57,7 @@ of fixed points of enriched contractions in quasi-Banach spaces"*, `arXiv:2404.0
   `EllHalfSeq`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function PaperLib Set
 open scoped Topology
@@ -71,7 +71,7 @@ section InducedQuasiMetric
 variable {X : Type*} [AddCommGroup X] [Module ℝ X] [Norm X]
 
 /-- The quasimetric `d(x, y) = ‖x - y‖` induced by a quasi-norm on `X` (`main.tex:159-162`). -/
-def quasiNormDist (x y : X) : ℝ := ‖x - y‖
+@[expose] def quasiNormDist (x y : X) : ℝ := ‖x - y‖
 
 omit [Module ℝ X] in
 theorem quasiNormDist_def : (quasiNormDist : X → X → ℝ) = fun x y ↦ ‖x - y‖ := rfl
@@ -81,7 +81,7 @@ omit [Module ℝ X] in
 theorem quasiNormDist_apply (x y : X) : quasiNormDist x y = ‖x - y‖ := rfl
 
 /-- Any `C`-quasi-norm induces a symmetric `C`-quasimetric `d(x, y) = ‖x - y‖`
-(`\label{def0,eq-tr}`, `main.tex:145-162`). -/
+(Definition 2, Equation (1), `main.tex:145-162`). -/
 theorem isQuasiMetric_quasiNormDist {C : ℝ} (hX : NormedSpace.IsQuasiNorm ℝ X C) :
     CoifmanWeiss.IsQuasiMetric (quasiNormDist : X → X → ℝ) C := by
   refine ⟨hX.one_le, fun x y ↦ hX.norm_nonneg (x - y), fun x y ↦ ?_,
@@ -108,7 +108,7 @@ private lemma step_norm_le_pow_mul {x : ℕ → X} {γ : ℝ} (hγ0 : 0 ≤ γ)
       _ ≤ γ * (γ ^ k * ‖x 1 - x 0‖) := mul_le_mul_of_nonneg_left ih hγ0
       _ = γ ^ (k + 1) * ‖x 1 - x 0‖ := by rw [pow_succ']; ring
 
-/-- **Lemma 1** (`\label{lem1,micul}`, `main.tex:266-272`): if `{x_n}` in a `C`-quasi-normed space
+/-- **Lemma 1** (Equation (4), `main.tex:266-272`): if `{x_n}` in a `C`-quasi-normed space
 satisfies `‖x_{n+2} - x_{n+1}‖ ≤ γ * ‖x_{n+1} - x_n‖` for all `n : ℕ` with `γ ∈ [0, 1)`, then
 `{x_n}` is quasi-Cauchy (`NormedSpace.IsQuasiCauchy x`). Holds for arbitrary `C ≥ 1`. -/
 theorem isQuasiCauchy_of_step_ratio_le {C : ℝ} (hX : NormedSpace.IsQuasiNorm ℝ X C)
@@ -406,7 +406,7 @@ theorem isQuasiComplete_iff_summable_series {C : ℝ} (hX : NormedSpace.IsQuasiN
 
 end SeriesCompleteness
 
-/-! ### Tychonoff's Sequence Space $\ell_{1/2}$ (`\label{Tihonov}`, `main.tex:164-175`) -/
+/-! ### Tychonoff's Sequence Space $\ell_{1/2}$ (Section 2, Equation (2), `main.tex:164-175`) -/
 
 lemma sqrt_abs_add_le (a b : ℝ) : Real.sqrt |a + b| ≤ Real.sqrt |a| + Real.sqrt |b| := by
   refine (Real.sqrt_le_sqrt (abs_add_le a b)).trans ?_
@@ -414,9 +414,9 @@ lemma sqrt_abs_add_le (a b : ℝ) : Real.sqrt |a + b| ≤ Real.sqrt |a| + Real.s
   nlinarith [Real.sq_sqrt (abs_nonneg a), Real.sq_sqrt (abs_nonneg b),
     mul_nonneg (Real.sqrt_nonneg |a|) (Real.sqrt_nonneg |b|)]
 
-/-- Tychonoff's quasi-Banach sequence space $\ell_{1/2}$ (`\label{Tihonov}`, `main.tex:164-175`),
-consisting of real sequences `x : ℕ → ℝ` with `Summable (fun n ↦ √|x n|)` equipped with the
-`2`-quasi-norm `‖x‖ = (∑' n, √|x n|)²`. -/
+/-- Tychonoff's quasi-Banach sequence space $\ell_{1/2}$ (Section 2, Equation (2),
+`main.tex:164-175`), consisting of real sequences `x : ℕ → ℝ` with
+`Summable (fun n ↦ √|x n|)` equipped with the `2`-quasi-norm `‖x‖ = (∑' n, √|x n|)²`. -/
 @[ext]
 structure EllHalfSeq where
   /-- Underlying real sequence. -/
@@ -483,7 +483,7 @@ instance : Module ℝ EllHalfSeq where
     (c • x).toFun n = c * x.toFun n := rfl
 
 /-- Standard unit basis vector `single k` of `EllHalfSeq` supported at `k : ℕ`. -/
-noncomputable def single (k : ℕ) : EllHalfSeq where
+@[expose] noncomputable def single (k : ℕ) : EllHalfSeq where
   toFun n := if n = k then 1 else 0
   summable_sqrt := by
     refine summable_of_ne_finset_zero (s := {k}) fun n hn ↦ ?_
@@ -523,7 +523,7 @@ theorem abs_apply_le_norm (x : EllHalfSeq) (n : ℕ) : |x.toFun n| ≤ ‖x‖ :
 end EllHalfSeq
 
 /-- Tychonoff's space `EllHalfSeq` ($\ell_{1/2}$) is a `2`-quasi-normed real vector space
-(`\label{Tihonov}`, `main.tex:164-175`). -/
+(Section 2, Equation (2), `main.tex:164-175`). -/
 theorem isQuasiNorm_ellHalfSeq : NormedSpace.IsQuasiNorm ℝ EllHalfSeq 2 := by
   refine ⟨by norm_num, fun x ↦ sq_nonneg _, fun x ↦ ?_, fun c x ↦ ?_, fun x y ↦ ?_⟩
   · rw [EllHalfSeq.norm_def, sq_eq_zero_iff]
@@ -566,7 +566,8 @@ private lemma tendsto_finset_sum_real {α : Type*} (s : Finset α) {f : α → �
       (ih fun b hb ↦ hf b (Finset.mem_insert_of_mem hb))
 
 /-- Tychonoff's space `EllHalfSeq` ($\ell_{1/2}$) is sequentially quasi-complete
-(`IsQuasiComplete`), hence a `2`-quasi-Banach space (`\label{Tihonov}`, `main.tex:164-175`). -/
+(`IsQuasiComplete`), hence a `2`-quasi-Banach space (Section 2, Equation (2),
+`main.tex:164-175`). -/
 theorem isQuasiComplete_ellHalfSeq : NormedSpace.IsQuasiComplete EllHalfSeq := by
   intro u hu
   have hcoord_cauchy : ∀ k : ℕ, CauchySeq (fun m ↦ (u m).toFun k) := fun k ↦ by

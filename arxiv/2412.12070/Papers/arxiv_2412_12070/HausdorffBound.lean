@@ -27,8 +27,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Support Counterexample and Hausdorff Dimension Upper Bound Core
 
 This module formalizes the support counterexample to the literal statement of Theorem 1.8
-(`\label{thm: main}` without $[0, 1]^k$ support) and the quantitative Hausdorff dimension upper
-bound core for Theorem 1.15 (`\label{HausdorffConvThm}`, Section 5.3) of Chow–Yu, *Simultaneous
+(Theorem 1.8 without $[0, 1]^k$ support) and the quantitative Hausdorff dimension upper
+bound core for Theorem 1.15 (Section 5.3) of Chow–Yu, *Simultaneous
 and multiplicative Diophantine approximation on missing-digit fractals* (`arXiv:2412.12070`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -44,7 +44,7 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
    `dimH_inhomSimulApproxSet_inter_missingDigitFractal_le`,
    `exists_eps_dimH_inhomSimulApproxSet_inter_missingDigitFractal_le`,
    `not_firstTermDominates_of_gt`, and the genuine-carrier sharpness theorem
-   `exists_missingDigitFractal_not_firstTermDominates` showing that `\eqref{FirstTermDominates}`
+   `exists_missingDigitFractal_not_firstTermDominates` showing that Eq. (5.2)
    fails for $t > 1 / (k - \kappa) - 1$ on proper missing-digit fractals satisfying the weak
    $\ell^1$ Fourier dimension assumption.
 
@@ -65,20 +65,19 @@ proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 589–602 (Theorem 1.8
-`\label{thm: main}`), lines 717–730 (Theorem 1.15 `\label{HausdorffConvThm}`), and lines
-1791–1870 (§5.3).
+Corresponds to `GallagherOnFractals.tex` (`arXiv:2412.12070`), lines 589–602 (Theorem 1.8), lines
+717–730 (Theorem 1.15), and lines 1791–1870 (§5.3).
 
 ## Formalization Notes
 
-- `GallagherOnFractals.tex` Theorem 1.8 (`\label{thm: main}`, `arXiv:2412.12070`): states the
+- `GallagherOnFractals.tex` Theorem 1.8 (`arXiv:2412.12070`): states the
   conclusion for a Borel probability measure on $\mathbb{R}^k$ without explicitly repeating the
   $[0, 1]^k$ support hypothesis present in Theorem 1.12;
   `not_isKhinchinMeasure_shiftedCubeLebesgue` and `not_isGallagherMeasure_shiftedCubeLebesgue`
   show that support in $[0, 1]^k$ is essential.
-- `GallagherOnFractals.tex` Theorem 1.15 (`\label{HausdorffConvThm}`, `arXiv:2412.12070`,
+- `GallagherOnFractals.tex` Theorem 1.15 (`arXiv:2412.12070`,
   lines 717–730): quantifies $\varepsilon > 0$ before fixing the missing-digit fractal
-  $\mathcal{K}$, whereas `\eqref{FirstTermDominates}` requires $t < 1 / (k - \kappa) - 1$, so
+  $\mathcal{K}$, whereas Eq. (5.2) requires $t < 1 / (k - \kappa) - 1$, so
   $\varepsilon$ genuinely depends on $\mathcal{K}$ (`not_firstTermDominates_of_gt`,
   `exists_missingDigitFractal_not_firstTermDominates`).
 -/
@@ -97,7 +96,7 @@ private lemma one_lt_log_three' : (1 : ℝ) < Real.log 3 := by
   calc (1 : ℝ) = Real.log (Real.exp 1) := (Real.log_exp 1).symm
     _ < Real.log 3 := Real.log_lt_log (Real.exp_pos 1) hexp
 
-/-! ### Support counterexample to Theorem 1.8 (`\label{thm: main}` without `[0, 1]^k` support) -/
+/-! ### Support counterexample to Theorem 1.8 (without `[0, 1]^k` support) -/
 
 /-- Shifted-cube Lebesgue probability measure $\mathrm{vol}|_{[2, 3]^k}$ on $\mathbb{R}^k$. -/
 noncomputable def shiftedCubeLebesgue (k : ℕ) : Measure (Fin k → ℝ) :=
@@ -235,6 +234,21 @@ theorem not_isGallagherMeasure_shiftedCubeLebesgue {k : ℕ} (hk : 1 ≤ k) :
       (shiftedCubeLebesgue_unitHalfOpenCube_eq_zero hk)
   exact zero_ne_one (h0.symm.trans h1)
 
+/-- For every $k \ge 1$ and $s < k$, the full-$\mathbb{R}^k$ Fourier transform of
+`shiftedCubeLebesgue k` satisfies the $\ell^1$ growth bound
+$\sum_{\|\boldsymbol{\xi}\|_\infty \le Q} |\int_{\mathbb{R}^k} e(-\boldsymbol{\xi} \cdot
+\mathbf{x})\,\mathrm{d}\mu(\mathbf{x})| \le C Q^{k - s}$ for all $Q \ge 1$, matching
+$\dim_{\ell^1}(\lambda_k) = k > k - \frac{k - 1}{k + 1}$ ($k \ge 2$). -/
+theorem exists_fullFourierL1Bound_shiftedCubeLebesgue {k : ℕ} {s : ℝ} (hs : s < (k : ℝ)) :
+    ∃ C > (0 : ℝ), ∀ Q : ℝ, 1 ≤ Q →
+      (∑ ξ ∈ freqBox k Q, ‖∫ x, stdAddChar (-dotIntReal ξ x) ∂(shiftedCubeLebesgue k)‖) ≤
+        C * Q ^ ((k : ℝ) - s) := by
+  have hs' : s < fourierLtDim 1 (unitCubeLebesgue k) := by
+    rw [← fourierL1Dim_def, fourierL1Dim_unitCubeLebesgue]; exact hs
+  obtain ⟨C, hC, hbound⟩ := sum_freqBox_le_of_lt_fourierLtDim zero_le_one hs'
+  refine ⟨C, hC, fun Q hQ ↦ ?_⟩
+  simpa only [Real.rpow_one, norm_integral_stdAddChar_shiftedCubeLebesgue] using hbound Q hQ
+
 /-! ### Hausdorff upper bound core for Theorem 1.15 and sharpness -/
 
 private lemma exists_vitali_subfinset {X : Type*} [PseudoMetricSpace X]
@@ -265,7 +279,7 @@ private lemma exists_vitali_subfinset {X : Type*} [PseudoMetricSpace X]
           · obtain ⟨z, hzJ, hdz⟩ := hcov u huZ
             exact ⟨z, Finset.mem_insert_of_mem hzJ, hdz⟩
 
-/-- **Quantitative Hausdorff upper bound core (Theorem 1.15 `\label{HausdorffConvThm}`)**:
+/-- **Quantitative Hausdorff upper bound core (Theorem 1.15)**:
 for any missing-digit fractal $\mathcal{K}_{b,\mathcal{D}} \subseteq [0, 1]^k$ ($k \ge 1$,
 $b \ge 2$, $\mathcal{D}$ nonempty) and any $t \ge 0$ satisfying
 $(t + 1)(k - \dim_{\ell^1}(\mu_{b,\mathcal{D}})) < 1$,
@@ -741,7 +755,7 @@ theorem dimH_inhomSimulApproxSet_inter_missingDigitFractal_le_of_mul_lt {k b : �
     linarith [dist_triangle x w z]
   exact (dimH_mono hsub).trans (dimH_limsup_le E hs_pos hE_bdd hE_sum)
 
-/-- **Hausdorff dimension upper bound (Theorem 1.15 `\label{HausdorffConvThm}`, explicit range)**:
+/-- **Hausdorff dimension upper bound (Theorem 1.15, explicit range)**:
 for any missing-digit fractal $\mathcal{K}_{b,\mathcal{D}}$ ($k \ge 1$, $b \ge 2$, $\mathcal{D}$
 nonempty), the quantitative Hausdorff dimension upper bound holds for every
 $0 \le t < \frac{1}{k - \dim_{\ell^1}(\mu_{b,\mathcal{D}})} - 1$. -/
@@ -823,10 +837,11 @@ theorem exists_eps_dimH_inhomSimulApproxSet_inter_missingDigitFractal_le {k b : 
           gcongr
       _ = 1 := by dsimp only [ε]; rw [div_mul_cancel₀ _ hk_pos.ne']; ring
 
-/-- **Sharpness of the threshold in `\eqref{FirstTermDominates}` (Theorem 1.15)**: for
+/-- **Sharpness of the threshold in Eq. (5.2) (Theorem 1.15)**: for
 $\kappa < k$ and $t > \frac{1}{k - \kappa} - 1$, the comparison
 $n^k (n^{-(t+1)})^\kappa \le C n (n^{-t})^k$ fails for every constant $C > 0$, showing that
-$\varepsilon$ in Theorem 1.15 genuinely depends on $\mathcal{K}$. -/
+Eq. (5.2) in the proof of Theorem 1.15 requires $\varepsilon$ to depend on
+$\mathcal{K}$. -/
 theorem not_firstTermDominates_of_gt {k : ℕ} {κ t : ℝ}
     (hκk : κ < (k : ℝ)) (ht : 1 / ((k : ℝ) - κ) - 1 < t) :
     ¬∃ C > (0 : ℝ), ∀ n : ℕ, 1 ≤ n →
@@ -1203,10 +1218,10 @@ private lemma fourierL1Dim_cantorLebesgueMeasure_le_missingDigitDim {k b : ℕ}
 dimension $k \ge 1$ and every $\varepsilon > 0$, there exists a proper missing-digit fractal
 $\mathcal{K}_{b, \mathcal{D}} \subseteq [0, 1]^k$ ($b \ge 4$) whose Cantor–Lebesgue measure
 $\mu_{b, \mathcal{D}}$ satisfies the weak $\ell^1$ Fourier dimension hypothesis
-$\dim_{\ell^1}(\mu_{b, \mathcal{D}}) > k - \frac{k}{k + 1}$, yet `\eqref{FirstTermDominates}`
+$\dim_{\ell^1}(\mu_{b, \mathcal{D}}) > k - \frac{k}{k + 1}$, yet Eq. (5.2)
 fails at $t = \frac{1}{k} + \frac{\varepsilon}{2} < \frac{1}{k} + \varepsilon$ for
-$\kappa = \dim_{\ell^1}(\mu_{b, \mathcal{D}})$. Thus $\varepsilon$ in Theorem 1.15 genuinely
-depends on $\mathcal{K}$. -/
+$\kappa = \dim_{\ell^1}(\mu_{b, \mathcal{D}})$. Thus Eq. (5.2) in the proof of
+Theorem 1.15 requires $\varepsilon$ to depend on $\mathcal{K}$. -/
 theorem exists_missingDigitFractal_not_firstTermDominates {k : ℕ} (hk : 1 ≤ k) {ε : ℝ}
     (hε : 0 < ε) :
     ∃ (b : ℕ), 4 ≤ b ∧ ∃ (D : Finset (Fin k → Fin b)), D.Nonempty ∧

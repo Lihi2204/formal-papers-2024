@@ -16,25 +16,26 @@ public import Papers.arxiv_2405_04102.Defs
 # Two-Level Arrival Queue, Relative Arrivals, and Drift Lemmas
 
 This module formalizes the two-level Markov-modulated arrival queue with exponential service
-from Section 3 (`\label{sec:two-level-arr}`, Subsections 3.1–3.5) of `arXiv:2405.04102v1`:
+from Section 3 (`main.tex:325-584`, Subsections 3.1–3.5) of `arXiv:2405.04102v1`:
 
 1. **Two-level arrival model** (`highPhase`, `lowPhase`, `oppPhase`, `TwoLevelQueue`):
    phases $H, L$ on `Fin 2`, arrival rates $\lambda_H \ge \lambda_L \ge 0$ ($\lambda_H > 0$),
    switching rates $\alpha_H, \alpha_L > 0$, service rate $\mu$, average arrival rate $\lambda$
-   (`eq:lambda-two`), and load $\rho = \lambda / \mu < 1$.
+   (Eq. (1), `main.tex:352-355`), and load $\rho = \lambda / \mu < 1$.
 2. **Canonical MAMS embedding and stationary phase laws** (`TwoLevelQueue.toMamsQueue`,
    `TwoLevelQueue.phaseDist`, `TwoLevelQueue.arrivalWeightedDist`): embedding into
    `MamsQueue (Fin 2) Unit` (`main.tex:714-720`, `754-756`) and closed forms for $Y$ and
-   $Y^{\mathrm{arrival}}$ (`eq:y-arrival-def`, `eq:y-arrival-two`).
+   $Y^{\mathrm{arrival}}$ (Eqs. (2)–(3), `main.tex:363-380`).
 3. **Relative arrivals** (`TwoLevelQueue.expectedArrivals`, `TwoLevelQueue.relArrival`):
    asymptotic bias $\Delta(y) = \lim_{t \to \infty} (\mathbb{E}[A_y(t)] - \lambda t)$
-   (`def:rel-arr-comp-two`), zero stationary mean, Poisson equations (`eq:poisson-two`), and
-   closed forms for $\Delta(H)$, $\Delta(L)$, and $\mathbb{E}[\Delta(Y^{\mathrm{arrival}})]$
-   (`eq:delta-calc-two`, `main.tex:599`).
+   (Definition 3.1, `main.tex:428-435`), zero stationary mean, Poisson equations
+   (Eq. (5), `main.tex:447-451`), and closed forms for $\Delta(H)$, $\Delta(L)$, and
+   $\mathbb{E}[\Delta(Y^{\mathrm{arrival}})]$ (Eq. (6), `main.tex:457-461, 599`).
 4. **Generator, quadratic test function, and drift lemmas** (`TwoLevelQueue.gen`,
    `TwoLevelQueue.gen_eq`, `TwoLevelQueue.testFunc`, `TwoLevelQueue.gen_testFunc`): generic
-   drift formula (`lem:G-f-two-level`), test function $f_\Delta(q, y) = q(q + 2\Delta(y))$
-   (`def:f-delta-two`), and exact statewise drift (`lem:G-f-Delta-two-level`).
+   drift formula (Lemma 3.2, `main.tex:504-518`), test function $f_\Delta(q, y) = q(q + 2\Delta(y))$
+   (Definition 3.2, `main.tex:474-478`), and exact statewise drift
+   (Lemma 3.3, `main.tex:521-584`).
 
 All declarations in this module hold under standard Lean axioms.
 
@@ -53,11 +54,12 @@ All declarations in this module hold under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2405.04102v1`, Section 3.1: `\label{eq:lambda-two}`, `\label{eq:y-arrival-two}`.
-* `arXiv:2405.04102v1`, Section 3.3:
-  `\label{def:rel-arr-comp-two}`, `\label{eq:delta-calc-two}`.
-* `arXiv:2405.04102v1`, Sections 3.4–3.5:
-  `\label{def:f-delta-two}`, `\label{lem:G-f-Delta-two-level}`.
+* `arXiv:2405.04102v1`, Section 3.1: Eq. (1) (`main.tex:352-355`),
+  Eqs. (2)–(3) (`main.tex:363-380`).
+* `arXiv:2405.04102v1`, Section 3.3: Definition 3.1 (`main.tex:428-435`),
+  Eqs. (5)–(6) (`main.tex:447-461`).
+* `arXiv:2405.04102v1`, Sections 3.4–3.5: Definition 3.2 (`main.tex:474-478`),
+  Lemma 3.2 (`main.tex:504-518`), Lemma 3.3 (`main.tex:521-584`).
 
 ## Formalization Notes
 

@@ -31,38 +31,56 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
-- `IsCommOpSemigroup`, `IsCollCompact`, `IsCollWeaklyCompact`: commutative operator semigroups
-  and collectively (weakly) compact operator families.
+- `IsCommOpSemigroup`, `IsCommLinearOpSemigroup`, `IsCollCompact`, `IsCollCompactLinear`,
+  `IsCollWeaklyCompact`, `IsCollWeaklyCompactLinear`, `opSemigroupLinearDivLe`: commutative
+  operator semigroups and collectively (weakly) compact operator families (for both bounded
+  operators `X →L[ℝ] X` and arbitrary linear maps `X →ₗ[ℝ] X`).
 - `sotClosure`, `subset_sotClosure`, `sotClosure_mono`, `closure_subset_sotClosure`: strong
   operator topology (pointwise convergence `X →Lₚₜ[ℝ] Y`) closure of operator sets and its basic
   inclusion properties.
 - `isCollCompact_above_convexHull_of_isCollOrderToNormBounded`,
   `isCollCompact_above_of_isCollOrderToNormBounded`,
   `isCollWeaklyCompact_above_convexHull_of_isCollOrderToNormBounded`,
-  `isCollWeaklyCompact_above_of_isCollOrderToNormBounded`: collective (weak) compactness of the
-  upper section `{S | S ⪰ S₀}` in `convexHull ℝ 𝒢` and `𝒢` when `S₀ ∈ 𝒢` is (weakly) compact.
+  `isCollWeaklyCompact_above_of_isCollOrderToNormBounded`,
+  `isCollCompactLinear_above_convexHull_of_isCollOrderToNormBounded`,
+  `isCollCompactLinear_above_of_isCollOrderToNormBounded`,
+  `isCollWeaklyCompactLinear_above_convexHull_of_isCollOrderToNormBounded`,
+  `isCollWeaklyCompactLinear_above_of_isCollOrderToNormBounded`: collective (weak) compactness of
+  the upper section `{S | S ⪰ S₀}` in `convexHull ℝ 𝒢` and `𝒢` when `S₀ ∈ 𝒢` is (weakly) compact.
 - `isBoundedCommConvexOpSemigroup_sotClosure_convexHull_of_isCollAlmostOrderBounded`,
   `isBoundedCommConvexOpSemigroup_closure_convexHull_of_isCollAlmostOrderBounded`,
-  `isBoundedCommConvexOpSemigroup_convexHull_of_isCollAlmostOrderBounded`: boundedness of
+  `isBoundedCommConvexOpSemigroup_convexHull_of_isCollAlmostOrderBounded`,
+  `isBoundedCommConvexOpSemigroup_sotClosure_convexHull_of_isCollAlmostOrderBoundedLinear`,
+  `isBoundedCommConvexOpSemigroup_closure_convexHull_of_isCollAlmostOrderBoundedLinear`,
+  `isBoundedCommConvexOpSemigroup_convexHull_of_isCollAlmostOrderBoundedLinear`: boundedness of
   `sotClosure (convexHull ℝ 𝒢)`, `closure (convexHull ℝ 𝒢)`, and `convexHull ℝ 𝒢`, together with
   relative weak compactness of their orbits.
-- `exists_eberleinProj_of_isCollAlmostOrderBounded`: strong convergence of the Eberlein net
+- `exists_eberleinProj_of_isCollAlmostOrderBounded`,
+  `exists_eberleinProj_of_isCollAlmostOrderBoundedLinear`: strong convergence of the Eberlein net
   `(S)_{S ∈ sotClosure (convexHull ℝ 𝒢)}` to a bounded linear ergodic projection `P` belonging to
   `sotClosure (convexHull ℝ 𝒢)` with range `{x | ∀ G ∈ 𝒢, G x = x}`.
 
 ## Source correspondence
 
-- `Section 3` (`arXiv:2410.17030v1`, lines 438–455): `IsCommOpSemigroup`, `IsCollCompact`,
-  `IsCollWeaklyCompact`.
+- `Section 3` (`arXiv:2410.17030v1`, lines 438–455): `IsCommOpSemigroup`,
+  `IsCommLinearOpSemigroup`, `IsCollCompact`, `IsCollCompactLinear`, `IsCollWeaklyCompact`,
+  `IsCollWeaklyCompactLinear`, `opSemigroupLinearDivLe`.
 - `Proposition 3.1` (`arXiv:2410.17030v1`, lines 449–466):
   `isCollCompact_above_convexHull_of_isCollOrderToNormBounded`,
   `isCollCompact_above_of_isCollOrderToNormBounded`,
   `isCollWeaklyCompact_above_convexHull_of_isCollOrderToNormBounded`,
-  `isCollWeaklyCompact_above_of_isCollOrderToNormBounded`.
+  `isCollWeaklyCompact_above_of_isCollOrderToNormBounded`,
+  `isCollCompactLinear_above_convexHull_of_isCollOrderToNormBounded`,
+  `isCollCompactLinear_above_of_isCollOrderToNormBounded`,
+  `isCollWeaklyCompactLinear_above_convexHull_of_isCollOrderToNormBounded`,
+  `isCollWeaklyCompactLinear_above_of_isCollOrderToNormBounded`.
 - `Theorem 3.2` (`arXiv:2410.17030v1`, lines 468–485):
   `isBoundedCommConvexOpSemigroup_sotClosure_convexHull_of_isCollAlmostOrderBounded`,
   `isBoundedCommConvexOpSemigroup_closure_convexHull_of_isCollAlmostOrderBounded`,
-  `exists_eberleinProj_of_isCollAlmostOrderBounded`.
+  `exists_eberleinProj_of_isCollAlmostOrderBounded`,
+  `isBoundedCommConvexOpSemigroup_sotClosure_convexHull_of_isCollAlmostOrderBoundedLinear`,
+  `isBoundedCommConvexOpSemigroup_closure_convexHull_of_isCollAlmostOrderBoundedLinear`,
+  `exists_eberleinProj_of_isCollAlmostOrderBoundedLinear`.
 -/
 
 public section
@@ -79,6 +97,7 @@ section Definitions
 /-- A set `𝒢 : Set (X →L[ℝ] X)` of continuous linear operators on a real normed space `X` is a
 *commutative operator semigroup* if it is nonempty, closed under operator composition, and
 pairwise commuting. -/
+@[nolint defsWithUnderscore]
 def IsCommOpSemigroup {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (𝒢 : Set (X →L[ℝ] X)) : Prop :=
   𝒢.Nonempty ∧ (∀ S ∈ 𝒢, ∀ T ∈ 𝒢, S.comp T ∈ 𝒢) ∧ (∀ S ∈ 𝒢, ∀ T ∈ 𝒢, S.comp T = T.comp S)
@@ -101,6 +120,7 @@ theorem isCommOpSemigroup_iff {X : Type*} [NormedAddCommGroup X] [NormedSpace �
 /-- A set `𝒯 : Set (X →L[ℝ] Y)` of continuous linear operators between real normed spaces is
 *collectively compact* if `⋃ T ∈ 𝒯, T '' Metric.closedBall (0 : X) 1` has compact norm closure
 in `Y`. -/
+@[nolint defsWithUnderscore]
 def IsCollCompact {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒯 : Set (X →L[ℝ] Y)) : Prop :=
   IsCompact (closure (⋃ T ∈ 𝒯, T '' Metric.closedBall (0 : X) 1))
@@ -121,6 +141,7 @@ theorem isCollCompact_iff {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ 
 /-- A set `𝒯 : Set (X →L[ℝ] Y)` of continuous linear operators between real normed spaces is
 *collectively weakly compact* if `⋃ T ∈ 𝒯, T '' Metric.closedBall (0 : X) 1` has compact closure
 in `WeakSpace ℝ Y`. -/
+@[nolint defsWithUnderscore]
 def IsCollWeaklyCompact {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒯 : Set (X →L[ℝ] Y)) : Prop :=
   IsCompact (closure (toWeakSpace ℝ Y '' (⋃ T ∈ 𝒯, T '' Metric.closedBall (0 : X) 1)))
@@ -140,7 +161,8 @@ theorem isCollWeaklyCompact_iff {X Y : Type*} [NormedAddCommGroup X] [NormedSpac
 
 /-- The closure of a set `𝒮 : Set (X →L[ℝ] Y)` in the strong operator topology
 (the topology of pointwise convergence `X →Lₚₜ[ℝ] Y`). -/
-@[expose] noncomputable def sotClosure {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+@[expose, nolint defsWithUnderscore]
+noncomputable def sotClosure {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒮 : Set (X →L[ℝ] Y)) : Set (X →L[ℝ] Y) :=
   ContinuousLinearMap.toPointwiseConvergenceCLM ℝ (RingHom.id ℝ) X Y ⁻¹'
     closure (ContinuousLinearMap.toPointwiseConvergenceCLM ℝ (RingHom.id ℝ) X Y '' 𝒮)
@@ -167,6 +189,82 @@ theorem closure_subset_sotClosure {X Y : Type*} [NormedAddCommGroup X] [NormedSp
     closure 𝒮 ⊆ sotClosure 𝒮 := fun S hS ↦
   image_closure_subset_closure_image
     (ContinuousLinearMap.toPointwiseConvergenceCLM ℝ (RingHom.id ℝ) X Y).continuous ⟨S, hS, rfl⟩
+
+/-- A set `𝒢 : Set (X →ₗ[ℝ] X)` of linear operators on a real vector space `X` is a
+*commutative operator semigroup* if it is nonempty, closed under operator composition, and
+pairwise commuting. -/
+@[nolint defsWithUnderscore]
+def IsCommLinearOpSemigroup {X : Type*} [AddCommGroup X] [Module ℝ X]
+    (𝒢 : Set (X →ₗ[ℝ] X)) : Prop :=
+  𝒢.Nonempty ∧ (∀ S ∈ 𝒢, ∀ T ∈ 𝒢, S.comp T ∈ 𝒢) ∧ (∀ S ∈ 𝒢, ∀ T ∈ 𝒢, S.comp T = T.comp S)
+
+theorem isCommLinearOpSemigroup_def {X : Type*} [AddCommGroup X] [Module ℝ X]
+    (𝒢 : Set (X →ₗ[ℝ] X)) :
+    IsCommLinearOpSemigroup 𝒢 =
+      (𝒢.Nonempty ∧ (∀ S ∈ 𝒢, ∀ T ∈ 𝒢, S.comp T ∈ 𝒢) ∧
+        (∀ S ∈ 𝒢, ∀ T ∈ 𝒢, S.comp T = T.comp S)) := by
+  simp [IsCommLinearOpSemigroup]
+
+theorem isCommLinearOpSemigroup_iff {X : Type*} [AddCommGroup X] [Module ℝ X]
+    (𝒢 : Set (X →ₗ[ℝ] X)) :
+    IsCommLinearOpSemigroup 𝒢 ↔
+      𝒢.Nonempty ∧ (∀ S ∈ 𝒢, ∀ T ∈ 𝒢, S.comp T ∈ 𝒢) ∧
+        (∀ S ∈ 𝒢, ∀ T ∈ 𝒢, S.comp T = T.comp S) := by
+  simp [IsCommLinearOpSemigroup]
+
+/-- Left-divisibility relation relative to a subset `𝒮 : Set (X →ₗ[ℝ] X)` of linear operators:
+`S₁ ≤ S₂` holds when `S₁ = S₂` or `S₂ = R.comp S₁` for some `R ∈ 𝒮`. -/
+@[nolint defsWithUnderscore]
+def opSemigroupLinearDivLe {X : Type*} [AddCommGroup X] [Module ℝ X]
+    (𝒮 : Set (X →ₗ[ℝ] X)) (S₁ S₂ : X →ₗ[ℝ] X) : Prop :=
+  S₁ = S₂ ∨ ∃ R ∈ 𝒮, S₂ = R.comp S₁
+
+theorem opSemigroupLinearDivLe_def {X : Type*} [AddCommGroup X] [Module ℝ X]
+    (𝒮 : Set (X →ₗ[ℝ] X)) (S₁ S₂ : X →ₗ[ℝ] X) :
+    opSemigroupLinearDivLe 𝒮 S₁ S₂ ↔ S₁ = S₂ ∨ ∃ R ∈ 𝒮, S₂ = R.comp S₁ := by
+  simp [opSemigroupLinearDivLe]
+
+/-- A set `𝒯 : Set (X →ₗ[ℝ] Y)` of linear operators between real normed spaces is
+*collectively compact* if `⋃ T ∈ 𝒯, T '' Metric.closedBall (0 : X) 1` has compact norm closure
+in `Y`. -/
+@[nolint defsWithUnderscore]
+def IsCollCompactLinear {X Y : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) : Prop :=
+  IsCompact (closure (⋃ T ∈ 𝒯, T '' Metric.closedBall (0 : X) 1))
+
+theorem isCollCompactLinear_def {X Y : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) :
+    IsCollCompactLinear 𝒯 =
+      IsCompact (closure (⋃ T ∈ 𝒯, T '' Metric.closedBall (0 : X) 1)) := by
+  simp [IsCollCompactLinear]
+
+@[simp, grind =]
+theorem isCollCompactLinear_iff {X Y : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) :
+    IsCollCompactLinear 𝒯 ↔
+      IsCompact (closure (⋃ T ∈ 𝒯, T '' Metric.closedBall (0 : X) 1)) := by
+  simp [IsCollCompactLinear]
+
+/-- A set `𝒯 : Set (X →ₗ[ℝ] Y)` of linear operators between real normed spaces is
+*collectively weakly compact* if `⋃ T ∈ 𝒯, T '' Metric.closedBall (0 : X) 1` has compact closure
+in `WeakSpace ℝ Y`. -/
+@[nolint defsWithUnderscore]
+def IsCollWeaklyCompactLinear {X Y : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) : Prop :=
+  IsCompact (closure (toWeakSpace ℝ Y '' (⋃ T ∈ 𝒯, T '' Metric.closedBall (0 : X) 1)))
+
+theorem isCollWeaklyCompactLinear_def {X Y : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) :
+    IsCollWeaklyCompactLinear 𝒯 =
+      IsCompact (closure (toWeakSpace ℝ Y '' (⋃ T ∈ 𝒯, T '' Metric.closedBall (0 : X) 1))) := by
+  simp [IsCollWeaklyCompactLinear]
+
+@[simp, grind =]
+theorem isCollWeaklyCompactLinear_iff {X Y : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y] (𝒯 : Set (X →ₗ[ℝ] Y)) :
+    IsCollWeaklyCompactLinear 𝒯 ↔
+      IsCompact (closure (toWeakSpace ℝ Y '' (⋃ T ∈ 𝒯, T '' Metric.closedBall (0 : X) 1))) := by
+  simp [IsCollWeaklyCompactLinear]
 
 end Definitions
 
@@ -327,6 +425,49 @@ theorem eval_convexHull_range
   have h1 : ev '' Set.range f = {y : E | ∃ i : ι, f i z = y} := by ext y; simp [ev]
   change ev '' convexHull ℝ (Set.range f) = _
   rw [LinearMap.image_convexHull, h1]
+
+/-- Lifting a commutative linear operator semigroup `𝒢 : Set (X →ₗ[ℝ] X)` whose elements are all
+continuous to `Set (X →L[ℝ] X)` preserves the semigroup structure and matches `𝒢` under coercion. -/
+private lemma clmPreimage_isCommOpSemigroup
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {𝒢 : Set (X →ₗ[ℝ] X)} (h𝒢 : IsCommLinearOpSemigroup 𝒢)
+    (hcont : ∀ S ∈ 𝒢, Continuous S) :
+    IsCommOpSemigroup {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢} ∧
+      (fun S : X →L[ℝ] X ↦ (S : X →ₗ[ℝ] X)) ''
+        {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢} = 𝒢 := by
+  refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
+  · obtain ⟨S₀, hS₀⟩ := h𝒢.1
+    exact ⟨{ S₀ with cont := hcont S₀ hS₀ }, hS₀⟩
+  · intro S hS T hT
+    exact h𝒢.2.1 _ hS _ hT
+  · intro S hS T hT
+    ext x
+    exact LinearMap.congr_fun (h𝒢.2.2 _ hS _ hT) x
+  · ext S
+    refine ⟨?_, fun hS ↦ ⟨{ S with cont := hcont S hS }, hS, rfl⟩⟩
+    rintro ⟨T, hT, rfl⟩
+    exact hT
+
+/-- Under the continuous-map preimage `𝒢clm = {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢}`, the
+coercion image of `convexHull ℝ 𝒢clm` equals `convexHull ℝ 𝒢` whenever every `S ∈ 𝒢` is
+continuous. -/
+private lemma image_coe_convexHull_clmPreimage
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    {𝒢 : Set (X →ₗ[ℝ] X)} (hcont : ∀ S ∈ 𝒢, Continuous S) :
+    (fun S : X →L[ℝ] X ↦ (S : X →ₗ[ℝ] X)) ''
+        convexHull ℝ {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢} =
+      convexHull ℝ 𝒢 := by
+  let coeLM : (X →L[ℝ] X) →ₗ[ℝ] (X →ₗ[ℝ] X) :=
+    { toFun := fun S ↦ (S : X →ₗ[ℝ] X)
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+  have himg : coeLM '' {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢} = 𝒢 := by
+    ext S
+    refine ⟨?_, fun hS ↦ ⟨{ S with cont := hcont S hS }, hS, rfl⟩⟩
+    rintro ⟨T, hT, rfl⟩
+    exact hT
+  change coeLM '' convexHull ℝ {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢} = convexHull ℝ 𝒢
+  rw [LinearMap.image_convexHull, himg]
 
 end Helpers
 
@@ -514,6 +655,158 @@ theorem isCollWeaklyCompact_above_of_isCollOrderToNormBounded
     refine Set.image_mono (Set.biUnion_subset_biUnion_left fun S ⟨hS𝒢, hdiv⟩ ↦
       ⟨subset_convexHull ℝ 𝒢 hS𝒢, ?_⟩)
     rw [OperatorSemigroups.opSemigroupDivLe_def] at hdiv ⊢
+    rcases hdiv with rfl | ⟨R, hR, rfl⟩
+    · exact Or.inl rfl
+    · exact Or.inr ⟨R, subset_convexHull ℝ 𝒢 hR, rfl⟩
+  exact IsCompact.of_isClosed_subset hbig isClosed_closure (closure_mono hsub)
+
+/-- Let `𝒢 : Set (X →ₗ[ℝ] X)` be a collectively order to norm bounded commutative linear
+operator semigroup on an ordered Banach space `X` with a closed generating cone, containing a
+compact linear operator `S₀`. Then `{S ∈ convexHull ℝ 𝒢 | S ⪰ S₀}` is collectively compact. -/
+theorem isCollCompactLinear_above_convexHull_of_isCollOrderToNormBounded
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    [PartialOrder X] [IsOrderedAddMonoid X] [PosSMulMono ℝ X]
+    (hclosed : IsClosed {x : X | 0 ≤ x}) (hgen : IsGeneratingCone X)
+    {𝒢 : Set (X →ₗ[ℝ] X)} (h𝒢 : IsCommLinearOpSemigroup 𝒢)
+    (honb : IsCollOrderToNormBounded 𝒢)
+    {S₀ : X →ₗ[ℝ] X} (hS₀_mem : S₀ ∈ 𝒢)
+    (hS₀_comp : IsCompact (closure (S₀ '' Metric.closedBall (0 : X) 1))) :
+    IsCollCompactLinear
+      {S ∈ convexHull ℝ 𝒢 | opSemigroupLinearDivLe (convexHull ℝ 𝒢) S₀ S} := by
+  obtain ⟨M, _, hMbdd⟩ := exists_norm_apply_le_of_isCollOrderToNormBounded hclosed hgen honb
+  have hcont : ∀ S ∈ 𝒢, Continuous S :=
+    fun S hS ↦ (S.mkContinuous M (hMbdd S hS)).continuous
+  let 𝒢clm : Set (X →L[ℝ] X) := {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢}
+  obtain ⟨h𝒢clm, himg⟩ := clmPreimage_isCommOpSemigroup h𝒢 hcont
+  let S₀clm : X →L[ℝ] X := { S₀ with cont := hcont S₀ hS₀_mem }
+  have honb_clm : IsCollOrderToNormBounded ((fun S : X →L[ℝ] X ↦ (S : X →ₗ[ℝ] X)) '' 𝒢clm) := by
+    rw [himg]; exact honb
+  have hbig := isCollCompact_above_convexHull_of_isCollOrderToNormBounded
+    hclosed hgen h𝒢clm honb_clm (S₀ := S₀clm) hS₀_mem hS₀_comp
+  have hhull := image_coe_convexHull_clmPreimage hcont
+  have hsub :
+      (⋃ S ∈ {S ∈ convexHull ℝ 𝒢 | opSemigroupLinearDivLe (convexHull ℝ 𝒢) S₀ S},
+        S '' Metric.closedBall (0 : X) 1) ⊆
+      (⋃ S ∈ {S ∈ convexHull ℝ 𝒢clm |
+          OperatorSemigroups.opSemigroupDivLe (convexHull ℝ 𝒢clm) S₀clm S},
+        S '' Metric.closedBall (0 : X) 1) := by
+    intro w hw
+    simp only [Set.mem_iUnion, Set.mem_image] at hw
+    obtain ⟨S, ⟨hS_hull, hdiv⟩, x, hx, rfl⟩ := hw
+    have hS_img : S ∈ (fun T : X →L[ℝ] X ↦ (T : X →ₗ[ℝ] X)) '' convexHull ℝ 𝒢clm := by
+      rwa [hhull]
+    obtain ⟨Sclm, hSclm_hull, rfl⟩ := hS_img
+    refine Set.mem_biUnion ⟨hSclm_hull, ?_⟩ ⟨x, hx, rfl⟩
+    rw [opSemigroupLinearDivLe_def] at hdiv
+    rw [OperatorSemigroups.opSemigroupDivLe_def]
+    rcases hdiv with hEq | ⟨R, hR_hull, hComp⟩
+    · exact Or.inl (ContinuousLinearMap.coe_injective hEq)
+    · have hR_img : R ∈ (fun T : X →L[ℝ] X ↦ (T : X →ₗ[ℝ] X)) '' convexHull ℝ 𝒢clm := by
+        rwa [hhull]
+      obtain ⟨Rclm, hRclm_hull, rfl⟩ := hR_img
+      refine Or.inr ⟨Rclm, hRclm_hull, ContinuousLinearMap.coe_injective ?_⟩
+      exact hComp
+  exact IsCompact.of_isClosed_subset hbig isClosed_closure (closure_mono hsub)
+
+/-- Under the hypotheses of `isCollCompactLinear_above_convexHull_of_isCollOrderToNormBounded`,
+`{S ∈ 𝒢 | S ⪰ S₀}` is collectively compact. -/
+theorem isCollCompactLinear_above_of_isCollOrderToNormBounded
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    [PartialOrder X] [IsOrderedAddMonoid X] [PosSMulMono ℝ X]
+    (hclosed : IsClosed {x : X | 0 ≤ x}) (hgen : IsGeneratingCone X)
+    {𝒢 : Set (X →ₗ[ℝ] X)} (h𝒢 : IsCommLinearOpSemigroup 𝒢)
+    (honb : IsCollOrderToNormBounded 𝒢)
+    {S₀ : X →ₗ[ℝ] X} (hS₀_mem : S₀ ∈ 𝒢)
+    (hS₀_comp : IsCompact (closure (S₀ '' Metric.closedBall (0 : X) 1))) :
+    IsCollCompactLinear {S ∈ 𝒢 | opSemigroupLinearDivLe 𝒢 S₀ S} := by
+  have hbig := isCollCompactLinear_above_convexHull_of_isCollOrderToNormBounded
+    hclosed hgen h𝒢 honb hS₀_mem hS₀_comp
+  have hsub :
+      (⋃ S ∈ {S ∈ 𝒢 | opSemigroupLinearDivLe 𝒢 S₀ S},
+        S '' Metric.closedBall (0 : X) 1) ⊆
+      (⋃ S ∈ {S ∈ convexHull ℝ 𝒢 | opSemigroupLinearDivLe (convexHull ℝ 𝒢) S₀ S},
+        S '' Metric.closedBall (0 : X) 1) := by
+    refine Set.biUnion_subset_biUnion_left fun S ⟨hS𝒢, hdiv⟩ ↦ ⟨subset_convexHull ℝ 𝒢 hS𝒢, ?_⟩
+    rw [opSemigroupLinearDivLe_def] at hdiv ⊢
+    rcases hdiv with rfl | ⟨R, hR, rfl⟩
+    · exact Or.inl rfl
+    · exact Or.inr ⟨R, subset_convexHull ℝ 𝒢 hR, rfl⟩
+  exact IsCompact.of_isClosed_subset hbig isClosed_closure (closure_mono hsub)
+
+/-- Let `𝒢 : Set (X →ₗ[ℝ] X)` be a collectively order to norm bounded commutative linear
+operator semigroup on an ordered Banach space `X` with a closed generating cone, containing a
+weakly compact linear operator `S₀`. Then `{S ∈ convexHull ℝ 𝒢 | S ⪰ S₀}` is collectively weakly
+compact. -/
+theorem isCollWeaklyCompactLinear_above_convexHull_of_isCollOrderToNormBounded
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    [PartialOrder X] [IsOrderedAddMonoid X] [PosSMulMono ℝ X]
+    (hclosed : IsClosed {x : X | 0 ≤ x}) (hgen : IsGeneratingCone X)
+    {𝒢 : Set (X →ₗ[ℝ] X)} (h𝒢 : IsCommLinearOpSemigroup 𝒢)
+    (honb : IsCollOrderToNormBounded 𝒢)
+    {S₀ : X →ₗ[ℝ] X} (hS₀_mem : S₀ ∈ 𝒢)
+    (hS₀_wcomp : IsCompact (closure (toWeakSpace ℝ X '' (S₀ '' Metric.closedBall (0 : X) 1)))) :
+    IsCollWeaklyCompactLinear
+      {S ∈ convexHull ℝ 𝒢 | opSemigroupLinearDivLe (convexHull ℝ 𝒢) S₀ S} := by
+  obtain ⟨M, _, hMbdd⟩ := exists_norm_apply_le_of_isCollOrderToNormBounded hclosed hgen honb
+  have hcont : ∀ S ∈ 𝒢, Continuous S :=
+    fun S hS ↦ (S.mkContinuous M (hMbdd S hS)).continuous
+  let 𝒢clm : Set (X →L[ℝ] X) := {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢}
+  obtain ⟨h𝒢clm, himg⟩ := clmPreimage_isCommOpSemigroup h𝒢 hcont
+  let S₀clm : X →L[ℝ] X := { S₀ with cont := hcont S₀ hS₀_mem }
+  have honb_clm : IsCollOrderToNormBounded ((fun S : X →L[ℝ] X ↦ (S : X →ₗ[ℝ] X)) '' 𝒢clm) := by
+    rw [himg]; exact honb
+  have hbig := isCollWeaklyCompact_above_convexHull_of_isCollOrderToNormBounded
+    hclosed hgen h𝒢clm honb_clm (S₀ := S₀clm) hS₀_mem hS₀_wcomp
+  have hhull := image_coe_convexHull_clmPreimage hcont
+  have hsub :
+      toWeakSpace ℝ X '' (⋃ S ∈ {S ∈ convexHull ℝ 𝒢 |
+          opSemigroupLinearDivLe (convexHull ℝ 𝒢) S₀ S},
+        S '' Metric.closedBall (0 : X) 1) ⊆
+      toWeakSpace ℝ X '' (⋃ S ∈ {S ∈ convexHull ℝ 𝒢clm |
+          OperatorSemigroups.opSemigroupDivLe (convexHull ℝ 𝒢clm) S₀clm S},
+        S '' Metric.closedBall (0 : X) 1) := by
+    refine Set.image_mono ?_
+    intro w hw
+    simp only [Set.mem_iUnion, Set.mem_image] at hw
+    obtain ⟨S, ⟨hS_hull, hdiv⟩, x, hx, rfl⟩ := hw
+    have hS_img : S ∈ (fun T : X →L[ℝ] X ↦ (T : X →ₗ[ℝ] X)) '' convexHull ℝ 𝒢clm := by
+      rwa [hhull]
+    obtain ⟨Sclm, hSclm_hull, rfl⟩ := hS_img
+    refine Set.mem_biUnion ⟨hSclm_hull, ?_⟩ ⟨x, hx, rfl⟩
+    rw [opSemigroupLinearDivLe_def] at hdiv
+    rw [OperatorSemigroups.opSemigroupDivLe_def]
+    rcases hdiv with hEq | ⟨R, hR_hull, hComp⟩
+    · exact Or.inl (ContinuousLinearMap.coe_injective hEq)
+    · have hR_img : R ∈ (fun T : X →L[ℝ] X ↦ (T : X →ₗ[ℝ] X)) '' convexHull ℝ 𝒢clm := by
+        rwa [hhull]
+      obtain ⟨Rclm, hRclm_hull, rfl⟩ := hR_img
+      refine Or.inr ⟨Rclm, hRclm_hull, ContinuousLinearMap.coe_injective ?_⟩
+      exact hComp
+  exact IsCompact.of_isClosed_subset hbig isClosed_closure (closure_mono hsub)
+
+/-- Under the hypotheses of
+`isCollWeaklyCompactLinear_above_convexHull_of_isCollOrderToNormBounded`, `{S ∈ 𝒢 | S ⪰ S₀}` is
+collectively weakly compact. -/
+theorem isCollWeaklyCompactLinear_above_of_isCollOrderToNormBounded
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    [PartialOrder X] [IsOrderedAddMonoid X] [PosSMulMono ℝ X]
+    (hclosed : IsClosed {x : X | 0 ≤ x}) (hgen : IsGeneratingCone X)
+    {𝒢 : Set (X →ₗ[ℝ] X)} (h𝒢 : IsCommLinearOpSemigroup 𝒢)
+    (honb : IsCollOrderToNormBounded 𝒢)
+    {S₀ : X →ₗ[ℝ] X} (hS₀_mem : S₀ ∈ 𝒢)
+    (hS₀_wcomp : IsCompact (closure (toWeakSpace ℝ X '' (S₀ '' Metric.closedBall (0 : X) 1)))) :
+    IsCollWeaklyCompactLinear {S ∈ 𝒢 | opSemigroupLinearDivLe 𝒢 S₀ S} := by
+  have hbig := isCollWeaklyCompactLinear_above_convexHull_of_isCollOrderToNormBounded
+    hclosed hgen h𝒢 honb hS₀_mem hS₀_wcomp
+  have hsub :
+      toWeakSpace ℝ X '' (⋃ S ∈ {S ∈ 𝒢 | opSemigroupLinearDivLe 𝒢 S₀ S},
+        S '' Metric.closedBall (0 : X) 1) ⊆
+      toWeakSpace ℝ X '' (⋃ S ∈ {S ∈ convexHull ℝ 𝒢 |
+          opSemigroupLinearDivLe (convexHull ℝ 𝒢) S₀ S},
+        S '' Metric.closedBall (0 : X) 1) := by
+    refine Set.image_mono (Set.biUnion_subset_biUnion_left fun S ⟨hS𝒢, hdiv⟩ ↦
+      ⟨subset_convexHull ℝ 𝒢 hS𝒢, ?_⟩)
+    rw [opSemigroupLinearDivLe_def] at hdiv ⊢
     rcases hdiv with rfl | ⟨R, hR, rfl⟩
     · exact Or.inl rfl
     · exact Or.inr ⟨R, subset_convexHull ℝ 𝒢 hR, rfl⟩
@@ -754,6 +1047,140 @@ theorem exists_eberleinProj_of_isCollAlmostOrderBounded
   dsimp only
   intro x
   exact OperatorSemigroups.tendsto_eberleinProj 𝒮 h𝒮 horb x
+
+private lemma clmPreimage_isCommOpSemigroup_of_isCollAlmostOrderBounded
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    [PartialOrder X] [IsOrderedAddMonoid X] [PosSMulMono ℝ X]
+    (hclosed : IsClosed {x : X | 0 ≤ x}) (hgen : IsGeneratingCone X)
+    (hIcc : ∀ a b : X, IsCompact (toWeakSpace ℝ X '' Set.Icc a b))
+    {𝒢 : Set (X →ₗ[ℝ] X)} (h𝒢 : IsCommLinearOpSemigroup 𝒢)
+    (haob : IsCollAlmostOrderBounded 𝒢) :
+    let 𝒢clm : Set (X →L[ℝ] X) := {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢}
+    IsCommOpSemigroup 𝒢clm ∧
+      IsCollAlmostOrderBounded ((fun S : X →L[ℝ] X ↦ (S : X →ₗ[ℝ] X)) '' 𝒢clm) ∧
+      (fun S : X →L[ℝ] X ↦ (S : X →ₗ[ℝ] X)) '' 𝒢clm = 𝒢 := by
+  have honb := isCollOrderToNormBounded_of_isCollAlmostOrderBounded_of_isCompact_Icc hIcc haob
+  obtain ⟨M, _, hMbdd⟩ := exists_norm_apply_le_of_isCollOrderToNormBounded hclosed hgen honb
+  have hcont : ∀ S ∈ 𝒢, Continuous S :=
+    fun S hS ↦ (S.mkContinuous M (hMbdd S hS)).continuous
+  obtain ⟨h𝒢clm, himg⟩ := clmPreimage_isCommOpSemigroup h𝒢 hcont
+  refine ⟨h𝒢clm, ?_, himg⟩
+  rw [himg]
+  exact haob
+
+/-- If `𝒢 : Set (X →ₗ[ℝ] X)` is a collectively almost order bounded commutative linear operator
+semigroup on an ordered Banach space `X` with a closed generating cone and weakly compact order
+intervals, then every `S ∈ 𝒢` is continuous and `sotClosure (convexHull ℝ 𝒢clm)` is a bounded
+commutative convex operator semigroup whose orbits are relatively weakly compact, where
+`𝒢clm = {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢}`. -/
+theorem isBoundedCommConvexOpSemigroup_sotClosure_convexHull_of_isCollAlmostOrderBoundedLinear
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    [PartialOrder X] [IsOrderedAddMonoid X] [PosSMulMono ℝ X]
+    (hclosed : IsClosed {x : X | 0 ≤ x}) (hgen : IsGeneratingCone X)
+    (hIcc : ∀ a b : X, IsCompact (toWeakSpace ℝ X '' Set.Icc a b))
+    {𝒢 : Set (X →ₗ[ℝ] X)} (h𝒢 : IsCommLinearOpSemigroup 𝒢)
+    (haob : IsCollAlmostOrderBounded 𝒢) :
+    let 𝒢clm : Set (X →L[ℝ] X) := {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢}
+    OperatorSemigroups.IsBoundedCommConvexOpSemigroup (sotClosure (convexHull ℝ 𝒢clm)) ∧
+      ∀ x : X, IsCompact (closure (toWeakSpace ℝ X ''
+        {y : X | ∃ S ∈ sotClosure (convexHull ℝ 𝒢clm), S x = y})) := by
+  obtain ⟨h𝒢clm, haob_clm, _⟩ :=
+    clmPreimage_isCommOpSemigroup_of_isCollAlmostOrderBounded hclosed hgen hIcc h𝒢 haob
+  exact isBoundedCommConvexOpSemigroup_sotClosure_convexHull_of_isCollAlmostOrderBounded
+    hclosed hgen hIcc h𝒢clm haob_clm
+
+/-- Under the hypotheses of
+`isBoundedCommConvexOpSemigroup_sotClosure_convexHull_of_isCollAlmostOrderBoundedLinear`,
+`closure (convexHull ℝ 𝒢clm)` is a bounded commutative convex operator semigroup with relatively
+weakly compact orbits. -/
+theorem isBoundedCommConvexOpSemigroup_closure_convexHull_of_isCollAlmostOrderBoundedLinear
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    [PartialOrder X] [IsOrderedAddMonoid X] [PosSMulMono ℝ X]
+    (hclosed : IsClosed {x : X | 0 ≤ x}) (hgen : IsGeneratingCone X)
+    (hIcc : ∀ a b : X, IsCompact (toWeakSpace ℝ X '' Set.Icc a b))
+    {𝒢 : Set (X →ₗ[ℝ] X)} (h𝒢 : IsCommLinearOpSemigroup 𝒢)
+    (haob : IsCollAlmostOrderBounded 𝒢) :
+    let 𝒢clm : Set (X →L[ℝ] X) := {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢}
+    OperatorSemigroups.IsBoundedCommConvexOpSemigroup (closure (convexHull ℝ 𝒢clm)) ∧
+      ∀ x : X, IsCompact
+        (closure (toWeakSpace ℝ X '' {y : X | ∃ S ∈ closure (convexHull ℝ 𝒢clm), S x = y})) := by
+  obtain ⟨h𝒢clm, haob_clm, _⟩ :=
+    clmPreimage_isCommOpSemigroup_of_isCollAlmostOrderBounded hclosed hgen hIcc h𝒢 haob
+  exact isBoundedCommConvexOpSemigroup_closure_convexHull_of_isCollAlmostOrderBounded
+    hclosed hgen hIcc h𝒢clm haob_clm
+
+/-- Under the hypotheses of
+`isBoundedCommConvexOpSemigroup_sotClosure_convexHull_of_isCollAlmostOrderBoundedLinear`,
+`convexHull ℝ 𝒢clm` is a bounded commutative convex operator semigroup with relatively weakly
+compact orbits. -/
+theorem isBoundedCommConvexOpSemigroup_convexHull_of_isCollAlmostOrderBoundedLinear
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    [PartialOrder X] [IsOrderedAddMonoid X] [PosSMulMono ℝ X]
+    (hclosed : IsClosed {x : X | 0 ≤ x}) (hgen : IsGeneratingCone X)
+    (hIcc : ∀ a b : X, IsCompact (toWeakSpace ℝ X '' Set.Icc a b))
+    {𝒢 : Set (X →ₗ[ℝ] X)} (h𝒢 : IsCommLinearOpSemigroup 𝒢)
+    (haob : IsCollAlmostOrderBounded 𝒢) :
+    let 𝒢clm : Set (X →L[ℝ] X) := {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢}
+    OperatorSemigroups.IsBoundedCommConvexOpSemigroup (convexHull ℝ 𝒢clm) ∧
+      ∀ z : X, IsCompact
+        (closure (toWeakSpace ℝ X '' {y : X | ∃ S ∈ convexHull ℝ 𝒢clm, S z = y})) := by
+  obtain ⟨h𝒢clm, haob_clm, _⟩ :=
+    clmPreimage_isCommOpSemigroup_of_isCollAlmostOrderBounded hclosed hgen hIcc h𝒢 haob
+  exact isBoundedCommConvexOpSemigroup_convexHull_of_isCollAlmostOrderBounded
+    hclosed hgen hIcc h𝒢clm haob_clm
+
+/-- If `𝒢 : Set (X →ₗ[ℝ] X)` is a collectively almost order bounded commutative linear operator
+semigroup on an ordered Banach space `X` with a closed generating cone and weakly compact order
+intervals, then every `G ∈ 𝒢` is continuous and for
+`𝒢clm = {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢}` and `𝒮 = sotClosure (convexHull ℝ 𝒢clm)`, there
+exists a bounded linear projection `P ∈ 𝒮` (`P.comp P = P`) onto `{x : X | ∀ G ∈ 𝒢, G x = x}`
+such that the net `(S)_{S ∈ 𝒮}` directed by left divisibility converges strongly to `P`. -/
+theorem exists_eberleinProj_of_isCollAlmostOrderBoundedLinear
+    {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
+    [PartialOrder X] [IsOrderedAddMonoid X] [PosSMulMono ℝ X]
+    (hclosed : IsClosed {x : X | 0 ≤ x}) (hgen : IsGeneratingCone X)
+    (hIcc : ∀ a b : X, IsCompact (toWeakSpace ℝ X '' Set.Icc a b))
+    {𝒢 : Set (X →ₗ[ℝ] X)} (h𝒢 : IsCommLinearOpSemigroup 𝒢)
+    (haob : IsCollAlmostOrderBounded 𝒢) :
+    let 𝒢clm : Set (X →L[ℝ] X) := {S : X →L[ℝ] X | (S : X →ₗ[ℝ] X) ∈ 𝒢}
+    let 𝒮 := sotClosure (convexHull ℝ 𝒢clm)
+    ∃ P : X →L[ℝ] X,
+      P ∈ 𝒮 ∧
+      P.comp P = P ∧
+      Set.range P = {x : X | ∀ G ∈ 𝒢, G x = x} ∧
+      (∀ G ∈ 𝒢, G.comp (P : X →ₗ[ℝ] X) = (P : X →ₗ[ℝ] X) ∧
+        (P : X →ₗ[ℝ] X).comp G = (P : X →ₗ[ℝ] X)) ∧
+      (∀ S ∈ 𝒮, S.comp P = P ∧ P.comp S = P) ∧
+      let h𝒮 :=
+        (isBoundedCommConvexOpSemigroup_sotClosure_convexHull_of_isCollAlmostOrderBoundedLinear
+          hclosed hgen hIcc h𝒢 haob).1
+      ∀ x : X,
+        let _ := h𝒮.preorder
+        Tendsto (fun e : OperatorSemigroups.OpSemigroupElem 𝒮 ↦ e.val x) atTop (𝓝 (P x)) := by
+  intro 𝒢clm 𝒮
+  obtain ⟨h𝒢clm, haob_clm, himg⟩ :=
+    clmPreimage_isCommOpSemigroup_of_isCollAlmostOrderBounded hclosed hgen hIcc h𝒢 haob
+  obtain ⟨P, hP_mem, hPP, hrange, hGP, hSP, htend⟩ :=
+    exists_eberleinProj_of_isCollAlmostOrderBounded hclosed hgen hIcc h𝒢clm haob_clm
+  have hmem_iff : ∀ G ∈ 𝒢, ∃ Gclm ∈ 𝒢clm, (Gclm : X →ₗ[ℝ] X) = G := by
+    intro G hG
+    have hG' : G ∈ (fun S : X →L[ℝ] X ↦ (S : X →ₗ[ℝ] X)) '' 𝒢clm := himg.symm ▸ hG
+    exact hG'
+  refine ⟨P, hP_mem, hPP, ?_, ?_, hSP, htend⟩
+  · rw [hrange]
+    ext x
+    simp only [Set.mem_ofPred_eq]
+    constructor
+    · intro hx G hG
+      obtain ⟨Gclm, hGclm_mem, rfl⟩ := hmem_iff G hG
+      exact hx Gclm hGclm_mem
+    · intro hx Gclm hGclm_mem
+      exact hx (Gclm : X →ₗ[ℝ] X) hGclm_mem
+  · intro G hG
+    obtain ⟨Gclm, hGclm_mem, rfl⟩ := hmem_iff G hG
+    obtain ⟨h1, h2⟩ := hGP Gclm hGclm_mem
+    exact ⟨congrArg ContinuousLinearMap.toLinearMap h1,
+      congrArg ContinuousLinearMap.toLinearMap h2⟩
 
 end Theorem32
 

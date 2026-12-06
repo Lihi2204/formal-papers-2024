@@ -44,18 +44,18 @@ correspondence, and axiomatic Hilbert proof systems of Section 2 of Timo Eckhard
 
 ## Source correspondence
 
-- Section 2 (`\label{sec:kripke}`, `lines 99–184`) and Section 4 (`lines 398–402`) of
+- Section 2 (`lines 99–184`) and Section 4 (`lines 398–402`) of
   `S5-igpl_1_.tex`:
-  - Definition 2.1 (`\label{def:KripkeLanguage}`, `lines 109–115`) & Definition 4.1
+  - Definition 2.1 (`lines 109–115`) & Definition 4.1
     (`lines 398–402`): `EpistemicFormula`, `EpistemicFormula.neg`, `EpistemicFormula.top`,
     `EpistemicFormula.or`, `EpistemicFormula.and`, `EpistemicFormula.varSet`,
     `EpistemicFormula.subformulas`.
-  - Definitions 2.2–2.3 & Table 1 (`\label{BRA}`, `lines 118–125, 164–183`): `ModalSystem`,
+  - Definitions 2.2–2.3 & Table 1 (`lines 118–125, 164–183`): `ModalSystem`,
     `ModalSystem.SatisfiesFrameCond`, `MultiFrame`, `MultiFrame.IsSystemFrame`,
     `MultiFrame.IsS5Frame`, `MultiFrame.IsS5Frame.equiv`, `MultiModel`,
     `MultiFrame.isRefl_iff_validOnFrame_axT`, `MultiFrame.isTrans_iff_validOnFrame_ax4`,
     `MultiFrame.isEuclidean_iff_validOnFrame_ax5`.
-  - Definition 2.4 (`\label{KripkeValidity}`, `lines 126–161`): `EpistemicFormula.Satisfies`,
+  - Definition 2.4 (`lines 126–161`): `EpistemicFormula.Satisfies`,
     `EpistemicFormula.satisfies_congr_val`, `EpistemicFormula.ValidInModel`,
     `EpistemicFormula.ValidOnFrame`, `EpistemicFormula.ValidInSystem`, `EpistemicFormula.ValidS5`.
 
@@ -64,7 +64,7 @@ correspondence, and axiomatic Hilbert proof systems of Section 2 of Timo Eckhard
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_19431
 
@@ -98,27 +98,27 @@ instance instInhabited : Inhabited (EpistemicFormula A P) := ⟨.bot⟩
 
 /-- Classical negation `¬φ := φ → ⊥`, whose Kripke satisfaction `¬ Satisfies M w φ` holds
 definitionally and matches the base-extension semantics of negation. -/
-def neg (φ : EpistemicFormula A P) : EpistemicFormula A P := φ.imp .bot
+@[expose] def neg (φ : EpistemicFormula A P) : EpistemicFormula A P := φ.imp .bot
 
 lemma neg_def (φ : EpistemicFormula A P) : φ.neg = φ.imp .bot := rfl
 
 /-- Verum `⊤ := ¬⊥`. -/
-def top : EpistemicFormula A P := (bot : EpistemicFormula A P).neg
+@[expose] def top : EpistemicFormula A P := (bot : EpistemicFormula A P).neg
 
 lemma top_def : (top : EpistemicFormula A P) = (bot : EpistemicFormula A P).neg := rfl
 
 /-- Classical disjunction `φ ∨ ψ := ¬φ → ψ`. -/
-def or (φ ψ : EpistemicFormula A P) : EpistemicFormula A P := φ.neg.imp ψ
+@[expose] def or (φ ψ : EpistemicFormula A P) : EpistemicFormula A P := φ.neg.imp ψ
 
 lemma or_def (φ ψ : EpistemicFormula A P) : φ.or ψ = φ.neg.imp ψ := rfl
 
 /-- Classical conjunction `φ ∧ ψ := ¬(φ → ¬ψ)`. -/
-def and (φ ψ : EpistemicFormula A P) : EpistemicFormula A P := (φ.imp ψ.neg).neg
+@[expose] def and (φ ψ : EpistemicFormula A P) : EpistemicFormula A P := (φ.imp ψ.neg).neg
 
 lemma and_def (φ ψ : EpistemicFormula A P) : φ.and ψ = (φ.imp ψ.neg).neg := rfl
 
 /-- Set of atomic propositions occurring syntactically in an epistemic formula. -/
-def varSet : EpistemicFormula A P → Set P
+@[expose] def varSet : EpistemicFormula A P → Set P
   | .var p => {p}
   | .bot => ∅
   | .imp φ ψ => φ.varSet ∪ ψ.varSet
@@ -147,7 +147,7 @@ theorem finite_varSet (φ : EpistemicFormula A P) : φ.varSet.Finite := by
 
 /-- Set of syntactic subformulas of an epistemic formula `φ` (with respect to primitive
 connectives `var`, `bot`, `imp`, `know`). -/
-def subformulas : EpistemicFormula A P → Set (EpistemicFormula A P)
+@[expose] def subformulas : EpistemicFormula A P → Set (EpistemicFormula A P)
   | .var p => {.var p}
   | .bot => {.bot}
   | .imp φ ψ => insert (.imp φ ψ) (φ.subformulas ∪ ψ.subformulas)
@@ -199,7 +199,7 @@ theorem subformulas_subset_of_mem {φ ψ : EpistemicFormula A P}
 
 /-- A set `S` of epistemic formulas is subformula-closed if it contains immediate subformulas of
 all implications and knowledge formulas in `S`. -/
-def IsSubformulaClosed (S : Set (EpistemicFormula A P)) : Prop :=
+@[expose] def IsSubformulaClosed (S : Set (EpistemicFormula A P)) : Prop :=
   (∀ φ ψ : EpistemicFormula A P, φ.imp ψ ∈ S → φ ∈ S ∧ ψ ∈ S) ∧
     ∀ (a : A) (φ : EpistemicFormula A P), know a φ ∈ S → φ ∈ S
 
@@ -271,17 +271,17 @@ inductive ModalSystem : Type
 namespace ModalSystem
 
 /-- Whether a modal system `γ` includes the reflexivity axiom `(T)`. -/
-def HasT : ModalSystem → Prop
+@[expose] def HasT : ModalSystem → Prop
   | .KT | .S4 | .S5 => True
   | .K | .K4 => False
 
 /-- Whether a modal system `γ` includes the positive introspection / transitivity axiom `(4)`. -/
-def HasFour : ModalSystem → Prop
+@[expose] def HasFour : ModalSystem → Prop
   | .K4 | .S4 | .S5 => True
   | .K | .KT => False
 
 /-- Whether a modal system `γ` includes the negative introspection / Euclidean axiom `(5)`. -/
-def HasFive : ModalSystem → Prop
+@[expose] def HasFive : ModalSystem → Prop
   | .S5 => True
   | .K | .KT | .K4 | .S4 => False
 
@@ -290,7 +290,7 @@ def HasFive : ModalSystem → Prop
 @[simp] theorem hasFive_s5 : HasFive .S5 := trivial
 
 /-- Relational frame condition on `R : SetRel W W` corresponding to a modal system `γ`. -/
-def SatisfiesFrameCond {W : Type w} (γ : ModalSystem) (R : SetRel W W) : Prop :=
+@[expose] def SatisfiesFrameCond {W : Type w} (γ : ModalSystem) (R : SetRel W W) : Prop :=
   match γ with
   | .K => True
   | .KT => R.IsRefl
@@ -349,7 +349,7 @@ variable {A : Type v} {W : Type w} {W₁ : Type w₁} {W₂ : Type w₂}
 
 /-- A multi-agent frame `F` is a `γ`-frame if `F.rel a` satisfies `γ.SatisfiesFrameCond` for every
 agent `a : A`. -/
-def IsSystemFrame (γ : ModalSystem) (F : MultiFrame A W) : Prop :=
+@[expose] def IsSystemFrame (γ : ModalSystem) (F : MultiFrame A W) : Prop :=
   ∀ a : A, γ.SatisfiesFrameCond (F.rel a)
 
 lemma isSystemFrame_def (γ : ModalSystem) (F : MultiFrame A W) :
@@ -360,7 +360,7 @@ lemma isSystemFrame_def (γ : ModalSystem) (F : MultiFrame A W) :
 
 /-- A multi-agent frame `F` is an `S5`-frame if for every agent `a`, `F.rel a` is reflexive,
 transitive, and Euclidean. -/
-def IsS5Frame (F : MultiFrame A W) : Prop :=
+@[expose] def IsS5Frame (F : MultiFrame A W) : Prop :=
   ∀ a : A, (F.rel a).IsRefl ∧ (F.rel a).IsTrans ∧ (F.rel a).IsEuclidean
 
 lemma isS5Frame_def (F : MultiFrame A W) :
@@ -403,7 +403,7 @@ theorem IsS5Frame.equiv {F : MultiFrame A W} :
 
 /-- Pushforward of a multi-agent Kripke frame along an equivalence of world carriers `e : W₁ ≃ W₂`.
 -/
-def mapEquiv (F : MultiFrame A W₁) (e : W₁ ≃ W₂) : MultiFrame A W₂ where
+@[expose] def mapEquiv (F : MultiFrame A W₁) (e : W₁ ≃ W₂) : MultiFrame A W₂ where
   rel a := {p : W₂ × W₂ | (e.symm p.1, e.symm p.2) ∈ F.rel a}
 
 lemma mapEquiv_def (F : MultiFrame A W₁) (e : W₁ ≃ W₂) :
@@ -435,7 +435,7 @@ variable {A : Type v} {P : Type u} {W₁ : Type w₁} {W₂ : Type w₂}
 
 /-- Pushforward of a multi-agent Kripke model along an equivalence of world carriers `e : W₁ ≃ W₂`.
 -/
-def mapEquiv (M : MultiModel A P W₁) (e : W₁ ≃ W₂) : MultiModel A P W₂ where
+@[expose] def mapEquiv (M : MultiModel A P W₁) (e : W₁ ≃ W₂) : MultiModel A P W₂ where
   frame := M.frame.mapEquiv e
   val p := {w : W₂ | e.symm w ∈ M.val p}
 
@@ -455,7 +455,7 @@ variable {A : Type v} {P : Type u} {W : Type w} {W₁ : Type w₁} {W₂ : Type 
 
 /-- Tarskian satisfaction `M, w ⊨ φ` of an epistemic formula `φ` at world `w` in a multi-agent
 Kripke model `M`. -/
-def Satisfies (M : MultiModel A P W) (w : W) : EpistemicFormula A P → Prop
+@[expose] def Satisfies (M : MultiModel A P W) (w : W) : EpistemicFormula A P → Prop
   | .var p => w ∈ M.val p
   | .bot => False
   | .imp φ ψ => Satisfies M w φ → Satisfies M w ψ
@@ -467,7 +467,7 @@ lemma satisfies_def (M : MultiModel A P W) (w : W) (φ : EpistemicFormula A P) :
       | .bot => False
       | .imp ψ χ => ψ.Satisfies M w → χ.Satisfies M w
       | .know a ψ => ∀ v : W, (w, v) ∈ M.frame.rel a → ψ.Satisfies M v := by
-  cases φ <;> rfl
+  cases M; cases φ <;> rfl
 
 @[simp, grind =] theorem satisfies_var {M : MultiModel A P W} {w : W} {p : P} :
     (var p : EpistemicFormula A P).Satisfies M w ↔ w ∈ M.val p := Iff.rfl
@@ -519,7 +519,7 @@ theorem satisfies_congr_val {F : MultiFrame A W} {V₁ V₂ : P → Set W} {φ :
       fun h v hwv ↦ by simpa [Equiv.apply_symm_apply] using ih.mpr (h (e.symm v) hwv)⟩
 
 /-- Model validity `M ⊨ φ`: `φ` is satisfied at every world of `M`. -/
-def ValidInModel (M : MultiModel A P W) (φ : EpistemicFormula A P) : Prop :=
+@[expose] def ValidInModel (M : MultiModel A P W) (φ : EpistemicFormula A P) : Prop :=
   ∀ w : W, φ.Satisfies M w
 
 lemma validInModel_def (M : MultiModel A P W) (φ : EpistemicFormula A P) :
@@ -529,7 +529,7 @@ lemma validInModel_def (M : MultiModel A P W) (φ : EpistemicFormula A P) :
     φ.ValidInModel M ↔ ∀ w : W, φ.Satisfies M w := Iff.rfl
 
 /-- Frame validity `F ⊨ φ`: `φ` is valid in `⟨F, V⟩` for every valuation `V : P → Set W`. -/
-def ValidOnFrame (F : MultiFrame A W) (φ : EpistemicFormula A P) : Prop :=
+@[expose] def ValidOnFrame (F : MultiFrame A W) (φ : EpistemicFormula A P) : Prop :=
   ∀ V : P → Set W, φ.ValidInModel ⟨F, V⟩
 
 lemma validOnFrame_def (F : MultiFrame A W) (φ : EpistemicFormula A P) :
@@ -539,7 +539,7 @@ lemma validOnFrame_def (F : MultiFrame A W) (φ : EpistemicFormula A P) :
     φ.ValidOnFrame F ↔ ∀ (V : P → Set W) (w : W), φ.Satisfies ⟨F, V⟩ w := Iff.rfl
 
 /-- Validity of `φ` across all multi-agent `γ`-models with world carrier in `Type w'`. -/
-def ValidInSystem.{w', u', v'} {A : Type v'} {P : Type u'} (γ : ModalSystem)
+@[expose] def ValidInSystem.{w', u', v'} {A : Type v'} {P : Type u'} (γ : ModalSystem)
     (φ : EpistemicFormula A P) : Prop :=
   ∀ (W : Type w') (M : MultiModel A P W), M.frame.IsSystemFrame γ → φ.ValidInModel M
 
@@ -554,7 +554,7 @@ lemma validInSystem_def.{w', u', v'} {A : Type v'} {P : Type u'} (γ : ModalSyst
       ∀ (W : Type w') (M : MultiModel A P W), M.frame.IsSystemFrame γ → φ.ValidInModel M := Iff.rfl
 
 /-- Validity of `φ` across all multi-agent `S5`-models with world carrier in `Type w'`. -/
-def ValidS5.{w', u', v'} {A : Type v'} {P : Type u'} (φ : EpistemicFormula A P) : Prop :=
+@[expose] def ValidS5.{w', u', v'} {A : Type v'} {P : Type u'} (φ : EpistemicFormula A P) : Prop :=
   ∀ (W : Type w') (M : MultiModel A P W), M.frame.IsS5Frame → φ.ValidInModel M
 
 lemma validS5_def.{w', u', v'} {A : Type v'} {P : Type u'} (φ : EpistemicFormula A P) :

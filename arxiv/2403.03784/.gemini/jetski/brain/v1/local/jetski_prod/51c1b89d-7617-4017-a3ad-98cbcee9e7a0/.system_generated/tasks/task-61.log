@@ -1,0 +1,781 @@
+✔ [5434/5529] Built TauCeti.Data.List.Sublists (2.4s)
+✔ [5559/5663] Built TauCeti.Algebra.BigOperators.Finset.OffDiagonal (2.7s)
+✔ [5828/6063] Built TauCeti.LinearAlgebra.Matrix.Module (3.9s)
+✔ [5857/6087] Built TauCeti.LinearAlgebra.Matrix.Determinant.Basic (3.0s)
+✔ [6032/6197] Built TauCeti.Analysis.Calculus.FDeriv.Pi.Basic (4.0s)
+✔ [6063/6219] Built TauCeti.Analysis.Calculus.FDeriv.Comp (5.4s)
+✔ [6088/6251] Built TauCeti.Analysis.Calculus.IteratedFDeriv.DirectionList (5.4s)
+✔ [6090/6251] Built TauCeti.Analysis.SpecialFunctions.Log.Deriv (5.0s)
+✔ [6103/6255] Built TauCeti.Analysis.SpecialFunctions.Exp.Bounds (5.2s)
+✔ [6169/6329] Built TauCeti.Analysis.Matrix.Normed (4.7s)
+✔ [6334/6469] Built TauCeti.Analysis.Normed.Lp.PiLp (6.5s)
+✔ [6368/6481] Built TauCeti.LinearAlgebra.Matrix.Adjugate.Basic (4.7s)
+✔ [6372/6481] Built TauCeti.LinearAlgebra.Multilinear.Basis (3.6s)
+✔ [6488/6627] Built TauCeti.MeasureTheory.Function.LpSeminorm.Lintegral (5.3s)
+✔ [6571/6685] Built TauCeti.MeasureTheory.Integral.MinkowskiIntegral (5.9s)
+✔ [6583/6697] Built TauCeti.Topology.Separation.InvFunOn (3.7s)
+✔ [6587/6697] Built TauCeti.Topology.Algebra.Support (4.0s)
+✔ [6593/6707] Built PaperLib.Analysis.NonlinearPotentialPDE.KHessianMeasure.Classical (7.0s)
+✔ [6595/6707] Built TauCeti.Topology.MetricSpace.Kuratowski (6.8s)
+✔ [6599/6707] Built TauCeti.Analysis.Calculus.LineDeriv.Basic (5.7s)
+✔ [6600/6711] Built TauCeti.Analysis.SpecialFunctions.Sqrt (12s)
+✔ [6603/6711] Built TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear (6.7s)
+✔ [6604/6711] Built TauCeti.Topology.Compactness.Compact (3.7s)
+✔ [6606/6711] Built TauCeti.MeasureTheory.Constructions.UnitInterval (7.1s)
+✔ [6609/6711] Built TauCeti.Analysis.Calculus.SegmentIncrement (6.0s)
+✔ [6611/6715] Built TauCeti.Topology.Instances.ENNReal (4.8s)
+✔ [6613/6715] Built TauCeti.MeasureTheory.Function.Lp.LIntegralRpow (5.7s)
+✔ [6615/6721] Built TauCeti.Analysis.Calculus.FDeriv.Prod (10s)
+✔ [6617/6721] Built TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap (15s)
+✔ [6619/6725] Built TauCeti.Analysis.Calculus.FDeriv.Det.Basic (7.6s)
+✔ [6621/6725] Built TauCeti.Topology.Algebra.Module.Trace (5.0s)
+✔ [6622/6733] Built TauCeti.Analysis.InnerProductSpace.Dual (10s)
+✔ [6625/6757] Built TauCeti.MeasureTheory.Measure.QuasiMeasurePreserving (5.2s)
+✔ [6647/6779] Built TauCeti.MeasureTheory.Measure.Haar.Restrict (4.4s)
+✔ [6650/6781] Built TauCeti.MeasureTheory.Function.LpSeminorm.Comp (7.4s)
+✔ [6653/6781] Built TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Basic (6.0s)
+✔ [6655/6781] Built TauCeti.Topology.Compactness.Normed (3.9s)
+✔ [6657/6781] Built TauCeti.Topology.Algebra.Module.Equiv.SMul (3.2s)
+✔ [6661/6783] Built TauCeti.Algebra.Module.Equiv.Basic (4.2s)
+✔ [6663/6787] Built TauCeti.Data.ENNReal.Inv (4.3s)
+✔ [6666/6789] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (6.7s)
+✔ [6668/6789] Built TauCeti.MeasureTheory.Function.LocallyIntegrable (10s)
+✔ [6670/6789] Built TauCeti.Analysis.Calculus.FDeriv.Adjugate (4.0s)
+✔ [6675/6795] Built TauCeti.MeasureTheory.Function.Lp.CompMeasurePreservingEquiv (10s)
+✔ [6676/6795] Built TauCeti.Analysis.Calculus.IteratedFDeriv.Prod (7.8s)
+✔ [6679/6795] Built TauCeti.Topology.Algebra.Module.Spaces.WeakDual (4.7s)
+✔ [6681/6797] Built TauCeti.Analysis.Normed.Module.Dual.Basic (6.8s)
+✔ [6685/6797] Built TauCeti.LinearAlgebra.Dimension.Submodule (4.7s)
+✔ [6686/6797] Built TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure (4.2s)
+✔ [6689/6801] Built TauCeti.Analysis.Normed.Module.WeakSpace.SeqCompact (6.7s)
+✔ [6692/6803] Built TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible (6.6s)
+✔ [6694/6803] Built TauCeti.MeasureTheory.Function.Lp.Exponent (5.2s)
+✔ [6699/6807] Built TauCeti.Analysis.Calculus.ContDiff.Prod (10s)
+✔ [6702/6815] Built TauCeti.Analysis.Normed.Module.DoubleDual (8.2s)
+✔ [6707/6817] Built TauCeti.Analysis.SpecialFunctions.Pow.NNReal (5.7s)
+✔ [6709/6817] Built TauCeti.MeasureTheory.Function.Lp.LinearIsometry (10s)
+✔ [6711/6817] Built TauCeti.MeasureTheory.Function.Holder (14s)
+✔ [6712/6823] Built TauCeti.MeasureTheory.Function.Lp.Precomposition (9.5s)
+✔ [6714/6823] Built TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Comp (10s)
+✔ [6717/6823] Built TauCeti.Analysis.Convex.Prod (4.3s)
+✔ [6719/6823] Built TauCeti.Analysis.LocallyConvex.WeakDual.Basic (5.6s)
+✔ [6721/6823] Built TauCeti.Analysis.InnerProductSpace.Clarkson (5.6s)
+✔ [6723/6827] Built TauCeti.Analysis.SpecificLimits.DyadicSum (10s)
+✔ [6725/6827] Built TauCeti.Data.EReal.Operations (5.3s)
+✔ [6727/6827] Built TauCeti.Analysis.SpecialFunctions.Pow.Bounds (9.6s)
+✔ [6729/6831] Built TauCeti.Analysis.Sobolev.WeakDeriv.Basic (10s)
+✔ [6731/6831] Built TauCeti.Analysis.LocallyConvex.WeakSpace (6.2s)
+✔ [6732/6833] Built TauCeti.MeasureTheory.Function.Lp.TendstoExponentTop (5.1s)
+✔ [6735/6833] Built TauCeti.Analysis.LocallyConvex.Mazur (6.3s)
+✔ [6737/6853] Built TauCeti.Analysis.Normed.Module.WeakSpace.Bounded (6.9s)
+✔ [6763/6871] Built TauCeti.Topology.Sequences.Basic (5.0s)
+✔ [6766/6871] Built TauCeti.MeasureTheory.Function.Lp.Translation (10s)
+✔ [6769/6889] Built TauCeti.Analysis.Convex.EffectiveDomain (4.7s)
+✔ [6791/6903] Built TauCeti.MeasureTheory.Function.Lp.Basic (9.5s)
+✔ [6796/6903] Built TauCeti.Analysis.Normed.Lp.ProdLp (11s)
+✔ [6802/6907] Built TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun (8.1s)
+✔ [6805/6915] Built TauCeti.MeasureTheory.Function.Lp.Iterated (6.5s)
+✔ [6806/6915] Built TauCeti.Analysis.Convex.Uniform.Rpow (6.0s)
+✔ [6808/6915] Built TauCeti.LinearAlgebra.Matrix.TensorProduct (5.1s)
+✔ [6810/6915] Built TauCeti.MeasureTheory.Function.Lp.Dilation (9.3s)
+✔ [6815/6927] Built TauCeti.Topology.MetricSpace.Holder (8.3s)
+✔ [6817/6927] Built TauCeti.Analysis.Calculus.IteratedGradient.Basic (8.9s)
+✔ [6819/6927] Built TauCeti.LinearAlgebra.Matrix.Trace.Partial (5.9s)
+✔ [6821/6927] Built TauCeti.Analysis.Calculus.ContDiff.Bounds (8.5s)
+✔ [6823/6931] Built TauCeti.Topology.Algebra.Module.WeakSpace (5.9s)
+✔ [6825/6937] Built TauCeti.Topology.Algebra.IsOpenUnits (2.9s)
+✔ [6827/6937] Built TauCeti.Topology.Algebra.QuadraticForm.Continuity (6.5s)
+✔ [6829/6937] Built TauCeti.Topology.Algebra.Order.Field (4.1s)
+✔ [6830/6939] Built TauCeti.Topology.Algebra.Module.ModuleTopology (5.9s)
+✔ [6833/6943] Built TauCeti.Analysis.InnerProductSpace.Orthonormal.Multilinear (5.2s)
+✔ [6835/6943] Built TauCeti.Analysis.Normed.Operator.FiniteDimensional (7.4s)
+✔ [6837/6943] Built TauCeti.MeasureTheory.Function.LpSeminorm.CompareExp (5.0s)
+✔ [6839/6943] Built TauCeti.Analysis.SpecialFunctions.Exp.Deriv (5.7s)
+✔ [6841/6943] Built TauCeti.Analysis.Normed.Operator.Bilinear (13s)
+✔ [6845/6943] Built TauCeti.Analysis.Normed.Operator.Banach (5.9s)
+✔ [6849/6957] Built TauCeti.Analysis.Normed.Module.Dual.Goldstine (16s)
+✔ [6853/6957] Built TauCeti.Analysis.Calculus.IteratedFDeriv.FDerivApply (7.6s)
+✔ [6855/6957] Built TauCeti.Topology.Algebra.Module.FiniteDimension (7.6s)
+✔ [6856/6957] Built TauCeti.MeasureTheory.Function.Lp.Norm (11s)
+✔ [6857/6957] Built TauCeti.LinearAlgebra.Dual.Annihilator (7.3s)
+✔ [6863/6959] Built TauCeti.Topology.Instances.Matrix (7.0s)
+✔ [6865/6963] Built TauCeti.Analysis.Normed.Module.QuadraticMap (5.9s)
+✔ [6867/6963] Built TauCeti.RingTheory.Ideal.Quotient.Defs (3.9s)
+✔ [6868/6983] Built TauCeti.RingTheory.Ideal.Maps (5.1s)
+✔ [6877/6985] Built TauCeti.MeasureTheory.Function.Lp.Restriction (7.3s)
+✔ [6879/6991] Built TauCeti.Analysis.Normed.Group.Basic (5.8s)
+✔ [6883/6991] Built TauCeti.Analysis.Calculus.Deriv.Second (6.5s)
+✔ [6885/6991] Built TauCeti.Analysis.Normed.Module.Dual.Submodule (8.6s)
+✔ [6889/6991] Built TauCeti.Analysis.Calculus.FDeriv.Norm (8.2s)
+✔ [6893/6991] Built PaperLib.Analysis.ODE.Caratheodory (14s)
+✔ [6895/6991] Built TauCeti.Topology.Discrete (4.6s)
+✔ [6897/7021] Built TauCeti.Algebra.Ring.Submonoid (4.2s)
+✔ [6959/7099] Built TauCeti.Analysis.Calculus.ParametricIntegral.Basic (30s)
+✔ [6993/7139] Built TauCeti.Topology.Algebra.Group.FirstCountable (2.3s)
+✔ [7021/7139] Built TauCeti.Analysis.Normed.Module.Dual.Reflexive.WeakCompact (7.6s)
+✔ [7022/7139] Built TauCeti.Analysis.Normed.Operator.Basic (11s)
+✔ [7027/7141] Built TauCeti.Topology.Algebra.Module.Bounded (3.9s)
+✔ [7033/7141] Built TauCeti.Data.Nat.Carry (2.7s)
+✔ [7035/7141] Built TauCeti.RingTheory.Subsemiring.SpanSingleton (2.6s)
+✔ [7036/7141] Built TauCeti.Topology.Algebra.TopologicallyNilpotent.Basic (2.9s)
+✔ [7041/7141] Built TauCeti.Analysis.Matrix.PosDef (5.2s)
+✔ [7042/7163] Built TauCeti.Analysis.Distribution.TestFunction.LineDeriv (7.1s)
+✔ [7047/7163] Built TauCeti.Topology.Algebra.ZeroSequenceOfUnits (2.6s)
+✔ [7051/7163] Built TauCeti.Topology.Algebra.Nonarchimedean.AdicTopology.Basic (4.3s)
+✔ [7057/7169] Built TauCeti.Algebra.Group.Pow (2.7s)
+✔ [7061/7171] Built TauCeti.Analysis.Normed.Group.CompatibleNorm (4.0s)
+✔ [7063/7175] Built TauCeti.Analysis.Normed.Ring.Basic (4.6s)
+✔ [7065/7175] Built TauCeti.Analysis.Normed.Monoid.MulUnit (4.6s)
+✔ [7067/7179] Built TauCeti.Analysis.Convex.Uniform.Basic (12s)
+✔ [7069/7179] Built TauCeti.RingTheory.Polynomial.Pochhammer (5.6s)
+✔ [7071/7187] Built TauCeti.Analysis.Calculus.Gradient (7.9s)
+✔ [7073/7191] Built TauCeti.Analysis.Distribution.TestFunction.Translation (6.6s)
+✔ [7075/7195] Built TauCeti.RingTheory.Huber.Bounded (7.4s)
+✔ [7077/7195] Built PaperLib.Analysis.Variational.DirectMethod (11s)
+✔ [7079/7195] Built TauCeti.Analysis.Normed.Operator.NormedAddGroupHom (9.2s)
+✔ [7080/7201] Built TauCeti.Analysis.Normed.Module.Dual.Adjoint (11s)
+✔ [7083/7201] Built TauCeti.Algebra.Order.Field.SquareGap (7.4s)
+✔ [7085/7207] Built TauCeti.Analysis.Normed.Group.Real (5.8s)
+✔ [7091/7207] Built TauCeti.Analysis.SpecialFunctions.Log.Base (9.1s)
+✔ [7093/7207] Built TauCeti.Topology.EMetricSpace.Lipschitz (6.6s)
+✔ [7095/7207] Built TauCeti.Analysis.Calculus.Deriv.AffineProfile (7.0s)
+✔ [7097/7207] Built TauCeti.MeasureTheory.Function.Gluing (4.2s)
+✔ [7098/7207] Built TauCeti.Algebra.Group.ForwardDiff (6.9s)
+✔ [7101/7207] Built TauCeti.Analysis.Calculus.SecondDerivative (15s)
+✔ [7103/7207] Built TauCeti.Topology.Sets.Opens (2.8s)
+✔ [7104/7225] Built TauCeti.MeasureTheory.Function.Lp.UniformConvex (9.6s)
+✔ [7106/7225] Built TauCeti.Analysis.Calculus.FDeriv.RadialField (9.9s)
+✔ [7122/7241] Built TauCeti.Analysis.Sobolev.Poincare.Slab (11s)
+✔ [7130/7249] Built PaperLib.Analysis.PDE.PlanarLagrangianFlow (17s)
+✔ [7133/7253] Built TauCeti.Topology.Algebra.Module.BilinearForm (15s)
+✔ [7137/7253] Built TauCeti.Analysis.InnerProductSpace.BasisSpan (5.2s)
+✔ [7139/7255] Built TauCeti.RingTheory.Huber.PowerBounded (6.5s)
+✔ [7141/7263] Built TauCeti.Analysis.Normed.Group.Rounding (5.9s)
+✔ [7153/7277] Built TauCeti.Analysis.InnerProductSpace.Orthonormal.Coordinates (6.5s)
+✔ [7171/7325] Built TauCeti.MeasureTheory.Integral.Bochner.Set (7.0s)
+✔ [7198/7343] Built TauCeti.Analysis.Distribution.TestFunction.Divergence (8.0s)
+✔ [7203/7343] Built TauCeti.Analysis.Normed.Ring.Ultra (7.2s)
+✔ [7207/7345] Built TauCeti.Analysis.Normed.Module.Ball.Action (7.1s)
+✔ [7214/7353] Built TauCeti.Analysis.Normed.Module.Basic (7.2s)
+✔ [7226/7369] Built TauCeti.Analysis.Normed.Module.Dual.Reflexive.Basic (10s)
+✔ [7262/7397] Built TauCeti.Analysis.SpecialFunctions.SmoothTransition (9.7s)
+✔ [7272/7399] Built TauCeti.Analysis.Convex.Continuous (7.0s)
+✔ [7274/7399] Built TauCeti.MeasureTheory.Measure.OpenPos (4.1s)
+✔ [7283/7407] Built TauCeti.MeasureTheory.Covering.Vitali (4.2s)
+✔ [7293/7427] Built TauCeti.RingTheory.Norm.RCLike (4.5s)
+✔ [7337/7477] Built TauCeti.MeasureTheory.Measure.Haar.Unique (7.7s)
+✔ [7347/7493] Built TauCeti.Analysis.InnerProductSpace.CourantFischer (7.0s)
+✔ [7351/7503] Built TauCeti.Analysis.Calculus.ParametricFDeriv (12s)
+✔ [7355/7511] Built TauCeti.Analysis.Distribution.TestFunction.Dilation (7.7s)
+✔ [7357/7513] Built TauCeti.RingTheory.Huber.Basic (9.0s)
+✔ [7361/7519] Built TauCeti.Data.Nat.Factorial.Basic (3.3s)
+✔ [7364/7519] Built TauCeti.MeasureTheory.Function.L1Space.Integrable (7.5s)
+✔ [7365/7519] Built TauCeti.MeasureTheory.Integral.Lebesgue.Subsequence (7.4s)
+✔ [7366/7519] Built TauCeti.Analysis.Complex.UnitDisc.Basic (6.7s)
+✔ [7371/7519] Built TauCeti.MeasureTheory.Measure.Restrict (5.4s)
+✔ [7373/7519] Built TauCeti.Analysis.SpecificLimits.Absorption (15s)
+✔ [7375/7519] Built TauCeti.Analysis.Calculus.DensityLength (8.9s)
+✔ [7377/7519] Built TauCeti.Analysis.Complex.Basic (8.9s)
+✔ [7379/7523] Built TauCeti.MeasureTheory.Integral.Bochner.Basic (11s)
+✔ [7381/7527] Built TauCeti.MeasureTheory.Measure.Haar.NormedSpace (9.9s)
+✔ [7383/7527] Built TauCeti.RingTheory.Huber.ZeroSequenceOfUnits (8.0s)
+✔ [7385/7527] Built TauCeti.Analysis.Calculus.BumpFunction.Cutoff (14s)
+✔ [7387/7531] Built TauCeti.Analysis.Complex.Conformal.PseudoHyperbolic (6.4s)
+✔ [7389/7531] Built TauCeti.Analysis.Calculus.BumpFunction.Average (7.4s)
+✔ [7391/7531] Built TauCeti.RingTheory.Huber.RingOfDefinition (11s)
+✔ [7393/7531] Built TauCeti.MeasureTheory.Function.Lp.ExtendByZero (8.0s)
+✔ [7397/7535] Built TauCeti.Analysis.SpecialFunctions.Hyperbolic (9.9s)
+✔ [7398/7535] Built TauCeti.Analysis.InnerProductSpace.Reflection (24s)
+✔ [7403/7537] Built TauCeti.Analysis.Calculus.Bilinear (28s)
+✔ [7405/7539] Built TauCeti.Analysis.Calculus.ContDiff.Integrable (7.5s)
+✔ [7411/7539] Built TauCeti.MeasureTheory.Function.Lp.Holder (10s)
+✔ [7412/7545] Built TauCeti.Analysis.Calculus.CoordinateDeriv (16s)
+✔ [7414/7545] Built TauCeti.Analysis.Sobolev.TestFunctionLp.Basic (15s)
+✔ [7419/7551] Built TauCeti.MeasureTheory.Integral.Average (11s)
+✔ [7421/7557] Built TauCeti.Analysis.Convolution.Basic (15s)
+✔ [7423/7557] Built TauCeti.MeasureTheory.Function.Lp.Convolution (16s)
+✔ [7424/7557] Built TauCeti.MeasureTheory.Covering.DensityTheorem (9.7s)
+✔ [7425/7557] Built TauCeti.RingTheory.Huber.Uniform (5.3s)
+✔ [7429/7557] Built TauCeti.Analysis.Complex.Conformal.Moebius (6.8s)
+✔ [7431/7557] Built TauCeti.Analysis.Sobolev.CompactSupport (8.2s)
+✔ [7433/7561] Built TauCeti.Analysis.Convolution.Holder (10s)
+✔ [7435/7561] Built TauCeti.Analysis.Calculus.LineDeriv.Measurable (6.8s)
+✔ [7437/7561] Built TauCeti.Analysis.Convex.Join (3.9s)
+✔ [7438/7561] Built TauCeti.Analysis.SpecialFunctions.Artanh (6.9s)
+✔ [7439/7569] Built TauCeti.Analysis.Calculus.Morse.Basic (7.1s)
+✔ [7443/7569] Built TauCeti.Geometry.Sphere.LinearIsometry (7.8s)
+✔ [7444/7569] Built TauCeti.Analysis.Distribution.TestFunction.PartitionOfUnity (10s)
+✔ [7447/7573] Built TauCeti.Algebra.Order.Ring.Abs (6.7s)
+✔ [7449/7573] Built TauCeti.Algebra.Order.Field.Basic (9.1s)
+✔ [7450/7573] Built PaperLib.Analysis.Calculus.CurvilinearCoordinate.Jacobian (8.8s)
+✔ [7453/7583] Built TauCeti.MeasureTheory.Measure.Haar.Average (6.9s)
+✔ [7455/7583] Built TauCeti.Analysis.Complex.Conformal.SchwarzPick.Basic (6.4s)
+✔ [7457/7591] Built TauCeti.Analysis.Complex.Conformal.UnitDisc.Automorphism.Basic (5.7s)
+✔ [7459/7591] Built TauCeti.Analysis.Normed.Module.Convex (7.6s)
+✔ [7460/7597] Built TauCeti.RingTheory.Huber.Normed (7.1s)
+✔ [7463/7597] Built TauCeti.Analysis.Convolution.Jensen (6.3s)
+✔ [7464/7601] Built TauCeti.Analysis.SpecialFunctions.Pow.Integral (10s)
+✔ [7466/7601] Built TauCeti.Analysis.Convex.Topology (6.1s)
+✔ [7469/7601] Built TauCeti.Analysis.Sobolev.WeakDeriv.Coordinates (6.2s)
+✔ [7471/7601] Built TauCeti.Analysis.Normed.Module.RCLike.Real (6.1s)
+✔ [7473/7601] Built TauCeti.Analysis.Calculus.Morse.Linearization (8.6s)
+✔ [7475/7609] Built TauCeti.Analysis.Complex.Conformal.SchwarzPick.Isometry (5.0s)
+✔ [7477/7613] Built TauCeti.Analysis.Sobolev.WeakDeriv.Limit (7.8s)
+✔ [7478/7613] Built TauCeti.MeasureTheory.Integral.Lebesgue.DominatedConvergence (6.4s)
+✔ [7481/7613] Built TauCeti.MeasureTheory.Function.Lp.L1Convergence (6.9s)
+✔ [7485/7615] Built TauCeti.Analysis.Complex.Conformal.SchwarzPick.Derivative (7.0s)
+✔ [7487/7615] Built TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity (13s)
+✔ [7491/7615] Built TauCeti.Analysis.Complex.Conformal.SchwarzPick.AutomorphismIsometry (6.4s)
+✔ [7493/7615] Built TauCeti.Topology.MetricSpace.Lipschitz.Basic (5.5s)
+✔ [7495/7633] Built TauCeti.Analysis.Sobolev.WeakDeriv.Local (9.5s)
+✔ [7503/7633] Built TauCeti.Analysis.Normed.Ring.PseudoUniformizer (8.5s)
+✔ [7505/7637] Built TauCeti.Analysis.Sobolev.Mollification.Basic (9.3s)
+✔ [7507/7637] Built TauCeti.MeasureTheory.Function.EssSup (6.5s)
+✔ [7508/7637] Built TauCeti.Analysis.Complex.Conformal.Hyperbolic.Distance (5.5s)
+✔ [7511/7641] Built TauCeti.MeasureTheory.Function.UnifTight (5.7s)
+✔ [7512/7645] Built TauCeti.Analysis.Calculus.ContDiff.Convolution (19s)
+✔ [7515/7645] Built TauCeti.Analysis.InnerProductSpace.Parseval (5.2s)
+✔ [7519/7663] Built TauCeti.MeasureTheory.Function.Lp.DominatedConvergence (6.0s)
+✔ [7521/7663] Built TauCeti.Analysis.InnerProductSpace.Laplacian.Trace (6.1s)
+✔ [7531/7671] Built TauCeti.MeasureTheory.Function.Lp.LocalApproximateIdentity (6.0s)
+✔ [7533/7673] Built TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv (7.4s)
+✔ [7535/7675] Built TauCeti.Analysis.Normed.Module.Ball (8.3s)
+✔ [7537/7675] Built TauCeti.MeasureTheory.Integral.LayerCake (11s)
+✔ [7538/7679] Built TauCeti.Analysis.Matrix.EuclideanLin (18s)
+✔ [7541/7679] Built TauCeti.Data.Finsupp.Card (3.0s)
+✔ [7542/7685] Built TauCeti.Algebra.BigOperators.Finset.PartialSum (5.5s)
+✔ [7545/7685] Built TauCeti.Analysis.Sobolev.GraphStep.Basic (28s)
+✔ [7546/7685] Built TauCeti.Topology.Algebra.Module.Complement (5.2s)
+✔ [7547/7685] Built TauCeti.Analysis.Normed.Module.RieszLemma (5.6s)
+✔ [7551/7685] Built TauCeti.LinearAlgebra.Eigenspace.Comp (4.4s)
+✔ [7552/7691] Built TauCeti.Analysis.Complex.Conformal.Hyperbolic.ClosedForm (7.2s)
+✔ [7555/7691] Built TauCeti.Analysis.Sobolev.Mollification.Interior (10s)
+✔ [7556/7691] Built TauCeti.Analysis.InnerProductSpace.Symmetric.FunctionalCalculus (8.5s)
+✔ [7560/7695] Built TauCeti.Analysis.Normed.Operator.RingOpNorm (12s)
+✔ [7562/7695] Built TauCeti.Analysis.Calculus.IteratedFDeriv.Homogeneous (7.0s)
+✔ [7563/7695] Built TauCeti.Analysis.InnerProductSpace.Compression (9.8s)
+✔ [7566/7695] Built TauCeti.Analysis.Calculus.BumpFunction.Convolution (10s)
+✔ [7570/7703] Built TauCeti.Data.Finsupp.Antitone (5.1s)
+✔ [7574/7703] Built TauCeti.Algebra.Order.BigOperators.Sum.ByParts (7.1s)
+✔ [7576/7711] Built TauCeti.Analysis.InnerProductSpace.Projection.Basic (10s)
+✔ [7579/7719] Built TauCeti.Analysis.InnerProductSpace.Positive.Basic (10s)
+✔ [7581/7719] Built TauCeti.Analysis.Convex.Measure (12s)
+✔ [7583/7723] Built TauCeti.Analysis.Normed.Operator.ClosedRange (7.0s)
+✔ [7585/7723] Built TauCeti.Analysis.InnerProductSpace.HilbertBasis.Basic (6.7s)
+✔ [7587/7729] Built TauCeti.Analysis.Convex.Majorization (10s)
+✔ [7589/7729] Built TauCeti.Analysis.Complex.Conformal.Hyperbolic.Length (8.9s)
+✔ [7591/7735] Built TauCeti.Analysis.Normed.Module.Quotient (7.8s)
+✔ [7593/7737] Built TauCeti.Analysis.MeanInequalities (8.3s)
+✔ [7595/7737] Built TauCeti.Analysis.InnerProductSpace.Positive.SquareRoot (8.7s)
+✔ [7597/7741] Built TauCeti.Analysis.Normed.Group.BallSphere (9.7s)
+✔ [7598/7741] Built TauCeti.Analysis.Calculus.ContDiff.IsOpen (8.2s)
+✔ [7600/7741] Built PaperLib.Meta.Megatheorem (6.6s)
+✔ [7602/7741] Built TauCeti.MeasureTheory.Integral.Gehring (17s)
+✔ [7605/7741] Built TauCeti.Topology.UniformSpace.LocallyUniformConvergence (5.1s)
+✔ [7607/7761] Built TauCeti.Algebra.Order.Archimedean.Basic (3.7s)
+✔ [7611/7761] Built TauCeti.Analysis.Convex.Conjugate (5.9s)
+✔ [7612/7761] Built TauCeti.Analysis.Calculus.Rademacher (6.5s)
+✔ [7615/7761] Built TauCeti.Algebra.BigOperators.Intervals (4.8s)
+✔ [7618/7767] Built TauCeti.Analysis.Calculus.ContDiff.Homogeneous (12s)
+✔ [7623/7775] Built TauCeti.Algebra.Order.BigOperators.Sum.SubSumBound (3.3s)
+✔ [7629/7777] Built TauCeti.Analysis.InnerProductSpace.Laplacian.Basic (20s)
+✔ [7631/7777] Built PaperLib.Analysis.GromovHyperbolicDomains.QuasihyperbolicMetric (8.1s)
+✔ [7635/7777] Built TauCeti.Analysis.InnerProductSpace.LinearApproximation (4.3s)
+✔ [7637/7799] Built TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension (6.4s)
+✔ [7639/7799] Built TauCeti.Algebra.BigOperators.Field (4.4s)
+✔ [7641/7805] Built TauCeti.Analysis.Normed.Operator.Completion (6.4s)
+✔ [7643/7805] Built TauCeti.LinearAlgebra.Matrix.Vec (6.2s)
+✔ [7645/7809] Built TauCeti.Analysis.Normed.Module.Dual.Quotient (11s)
+✔ [7649/7813] Built TauCeti.Analysis.Sobolev.WeakDeriv.Lipschitz (7.0s)
+✔ [7651/7813] Built TauCeti.Analysis.Calculus.SecondOrderExpansion (8.4s)
+✔ [7653/7813] Built TauCeti.Analysis.Convex.Subdifferential (8.3s)
+✔ [7655/7823] Built TauCeti.Order.SuccPred.IntermediateValue (5.1s)
+✔ [7657/7823] Built PaperLib.Analysis.Viscosity.Semijet (39s)
+✔ [7659/7833] Built TauCeti.Analysis.Normed.Group.LocallyBounded (7.9s)
+✔ [7661/7835] Built TauCeti.Analysis.Matrix.Frobenius (9.4s)
+✔ [7663/7837] Built TauCeti.MeasureTheory.Measure.Haar.Lipschitz (8.9s)
+✔ [7665/7837] Built TauCeti.Topology.Semicontinuity.Basic (6.2s)
+✔ [7667/7837] Built PaperLib.Analysis.ParabolicViscosity.Semijet (12s)
+✔ [7669/7843] Built TauCeti.Analysis.InnerProductSpace.Trace.OpNorm (8.0s)
+✔ [7671/7851] Built TauCeti.Order.Filter.AtTopBot (3.0s)
+✔ [7673/7857] Built TauCeti.MeasureTheory.Integral.Dilation (7.7s)
+✔ [7675/7857] Built TauCeti.Analysis.Normed.Module.Dual.Reflexive.Submodule (8.4s)
+✔ [7677/7857] Built TauCeti.Analysis.Sobolev.Mollification.Lipschitz (8.2s)
+✔ [7679/7857] Built TauCeti.Analysis.Sobolev.WeakDeriv.Symmetry (5.5s)
+✔ [7680/7859] Built TauCeti.Analysis.Convex.Differentiability (8.9s)
+✔ [7684/7868] Built TauCeti.Analysis.Calculus.LineDeriv.IntegrationByParts (12s)
+✔ [7686/7868] Built TauCeti.Analysis.InnerProductSpace.NormPow (14s)
+✔ [7688/7868] Built TauCeti.MeasureTheory.Integral.PiSystem (7.5s)
+✔ [7690/7868] Built TauCeti.Analysis.InnerProductSpace.Adjoint (24s)
+✔ [7692/7868] Built TauCeti.MeasureTheory.Integral.Lebesgue.Truncation (7.3s)
+✔ [7694/7868] Built TauCeti.MeasureTheory.Measure.Typeclasses.Finite (5.5s)
+✔ [7696/7868] Built TauCeti.MeasureTheory.Integral.Lebesgue.BiUnion (3.8s)
+✔ [7698/7868] Built TauCeti.Topology.MetricSpace.Pseudo.Defs (4.4s)
+✔ [7700/7868] Built TauCeti.Topology.Semicontinuity.GammaConvergence (4.6s)
+✔ [7702/7868] Built TauCeti.Analysis.Calculus.Sard.EqualDimension (8.0s)
+✔ [7704/7868] Built TauCeti.Analysis.Matrix.L2OpNorm (6.0s)
+✔ [7706/7868] Built TauCeti.MeasureTheory.Integral.NormRpow (9.2s)
+✔ [7708/7868] Built TauCeti.MeasureTheory.Integral.MeanInequalities (8.8s)
+✔ [7710/7868] Built TauCeti.Analysis.Sobolev.Poincare.Potential (6.1s)
+✔ [7712/7868] Built TauCeti.MeasureTheory.Integral.Bochner.Regular (4.1s)
+✔ [7714/7868] Built TauCeti.Topology.MetricSpace.Thickening (4.4s)
+✔ [7716/7868] Built TauCeti.MeasureTheory.Measure.Prod (4.4s)
+✔ [7718/7868] Built TauCeti.Analysis.Sobolev.W1p.Basic (39s)
+✔ [7720/7868] Built TauCeti.Analysis.Matrix.Order (4.1s)
+✔ [7722/7868] Built TauCeti.MeasureTheory.Integral.Prod (5.5s)
+✔ [7724/7868] Built TauCeti.Analysis.Convex.SubgradientImage (6.2s)
+✔ [7726/7868] Built TauCeti.Analysis.Sobolev.Leibniz (7.5s)
+✔ [7728/7868] Built PaperLib.Topology.Semicontinuity.Envelope (4.8s)
+✔ [7730/7868] Built TauCeti.MeasureTheory.Integral.SchurTest (3.5s)
+✔ [7732/7868] Built TauCeti.Analysis.Distribution.AELeOfIntegral (4.7s)
+✔ [7734/7868] Built TauCeti.MeasureTheory.Integral.Marcinkiewicz.Basic (3.0s)
+✔ [7736/7868] Built TauCeti.Analysis.Sobolev.W1p.Zero (7.5s)
+✔ [7738/7868] Built TauCeti.Analysis.Convex.Alexandrov (6.0s)
+✔ [7740/7868] Built TauCeti.MeasureTheory.Integral.MaximalFunction (4.6s)
+✔ [7742/7868] Built TauCeti.Analysis.Sobolev.Wkp.Basic (11s)
+✔ [7744/7868] Built TauCeti.Analysis.Sobolev.Poincare.W1p0 (4.5s)
+✔ [7746/7868] Built TauCeti.Analysis.InnerProductSpace.RangeProjection (18s)
+✔ [7748/7868] Built TauCeti.MeasureTheory.Integral.RieszPotential (5.7s)
+✔ [7750/7868] Built TauCeti.Analysis.Sobolev.Embedding (7.5s)
+✔ [7752/7868] Built TauCeti.Analysis.Sobolev.W1p.Restriction (8.4s)
+✔ [7754/7868] Built PaperLib.Analysis.ParabolicViscosity.JensenLemma (9.2s)
+✔ [7756/7868] Built TauCeti.Analysis.InnerProductSpace.SingularValues (7.2s)
+✔ [7758/7868] Built TauCeti.Analysis.Sobolev.Wkp.Mollification (9.9s)
+✔ [7760/7868] Built TauCeti.Analysis.Sobolev.Wkp.Restriction (6.5s)
+✔ [7762/7868] Built TauCeti.Analysis.Sobolev.D1p0.Basic (9.1s)
+✔ [7764/7868] Built TauCeti.Analysis.Sobolev.Wkp.LineDeriv (13s)
+✔ [7766/7868] Built TauCeti.Analysis.Sobolev.Wkp.Approximation (3.9s)
+✔ [7768/7868] Built TauCeti.Analysis.InnerProductSpace.KyFan (6.4s)
+✔ [7770/7868] Built TauCeti.Analysis.Sobolev.W1p.Extension (11s)
+✔ [7772/7868] Built PaperLib.Analysis.ParabolicViscosity.EllipticSums (13s)
+✔ [7774/7868] Built TauCeti.Analysis.Sobolev.Wkp.Classical (8.9s)
+✔ [7776/7868] Built TauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm.Basic (11s)
+✔ [7778/7868] Built TauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm.KyFan (2.5s)
+✔ [7780/7868] Built TauCeti.Analysis.Sobolev.Translation (7.8s)
+✔ [7782/7868] Built TauCeti.Analysis.InnerProductSpace.UnitarilyInvariantSeminorm.Frobenius (3.7s)
+✔ [7784/7868] Built TauCeti.Analysis.Sobolev.Wkp.Zero (7.1s)
+✔ [7786/7868] Built TauCeti.Analysis.Sobolev.W1p.Mollification (6.5s)
+✔ [7788/7868] Built TauCeti.Analysis.InnerProductSpace.HilbertSchmidt.Basic (4.4s)
+✔ [7790/7868] Built TauCeti.Analysis.Sobolev.Wkp.Local.Approximation (5.2s)
+✔ [7792/7868] Built TauCeti.Analysis.Sobolev.Wkp.Extension (6.1s)
+✔ [7794/7868] Built PaperLib.Analysis.Viscosity.EllipticComparison (16s)
+✔ [7796/7868] Built PaperLib.Analysis.Sobolev.Duality.Basic (27s)
+✔ [7798/7868] Built TauCeti.Analysis.Sobolev.W1p.ChainRule (8.3s)
+✔ [7800/7868] Built TauCeti.Analysis.Sobolev.W1p.LevelSet (3.9s)
+✔ [7802/7868] Built TauCeti.Analysis.Sobolev.W1p.Multiplication (7.5s)
+✔ [7804/7868] Built PaperLib.Analysis.Sobolev.WkpReflexive (9.1s)
+✔ [7806/7868] Built TauCeti.Analysis.Sobolev.W1p.Density (4.9s)
+✔ [7808/7868] Built TauCeti.Analysis.Sobolev.Wkp.Multiplication (7.2s)
+✔ [7810/7868] Built TauCeti.Analysis.Sobolev.W1p.CompactSupport (6.2s)
+✔ [7812/7868] Built TauCeti.Analysis.Sobolev.Wkp.MeyersSerrin (4.2s)
+✔ [7814/7868] Built TauCeti.Analysis.Sobolev.Poincare.Wirtinger.Sobolev (4.6s)
+✔ [7816/7868] Built TauCeti.Analysis.Sobolev.W1p.Truncation (5.4s)
+✔ [7818/7868] Built TauCeti.Analysis.Sobolev.W1p.VanishingBoundary (5.5s)
+✔ [7820/7868] Built PaperLib.Analysis.Sobolev.Vector.Basic (28s)
+✔ [7822/7868] Built PaperLib.Analysis.NonlinearPotentialPDE.PLaplacian.InfinityEigenvalue (7.9s)
+✔ [7824/7868] Built PaperLib.Analysis.PDE.NormalizedPLaplace.Defs (3.0s)
+✔ [7826/7868] Built PaperLib.Analysis.Viscosity.NormalizedPLaplacian.Jet (6.7s)
+✔ [7828/7868] Built PaperLib.Analysis.PDE.NormalizedPLaplace.WeakJacobian (4.7s)
+✔ [7830/7868] Built PaperLib.Analysis.PDE.NormalizedPLaplace.BallGehring (5.1s)
+✔ [7832/7868] Built PaperLib.Analysis.PDE.NormalizedPLaplace.HessianAlgebra (7.1s)
+✔ [7834/7868] Built PaperLib.Analysis.PDE.NormalizedPLaplace.Viscosity (4.0s)
+✖ [7836/7868] Building Papers.arxiv_2403_03784.StabilityCalculus (4.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2403_03784/StabilityCalculus.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_03784/StabilityCalculus.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_03784/StabilityCalculus.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2403_03784/StabilityCalculus.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2403_03784/StabilityCalculus.setup.json --json
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:56:51: unknown namespace `NormalizedPLaplace`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:65:10: Unknown identifier `IsClassicalRegNormalizedPLaplaceSolution`
+
+Note: It is not possible to treat `IsClassicalRegNormalizedPLaplaceSolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:66:4: Unknown identifier `IsClassicalRegNormalizedPLaplaceSolution`
+
+Note: It is not possible to treat `IsClassicalRegNormalizedPLaplaceSolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:67:6: Unknown identifier `isClassicalRegNormalizedPLaplaceSolution_iff`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:66:64: unsolved goals
+n : ℕ
+Ω : Set (EuclideanSpace ℝ (Fin n))
+p g v : EuclideanSpace ℝ (Fin n) → ℝ
+ε : ℝ
+hv : sorry
+⊢ sorry
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:121:16: Unknown identifier `symmMaxEigenvalue`
+
+Note: It is not possible to treat `symmMaxEigenvalue` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:127:50: Unknown identifier `symmMaxEigenvalue`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:131:18: Unknown identifier `symmMaxEigenvalue`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:129:12: Unknown identifier `inner_le_symmMaxEigenvalue_of_mem_sphere`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:174:4: Unknown identifier `regNormalizedPLaplaceOp`
+
+Note: It is not possible to treat `regNormalizedPLaplaceOp` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:174:38: Unknown identifier `regNormalizedPLaplaceOp`
+
+Note: It is not possible to treat `regNormalizedPLaplaceOp` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:178:8: Unknown identifier `regNormalizedPLaplaceOp_zero`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:185:8: Unknown identifier `regNormalizedPLaplaceOp_def`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:234:4: Unknown identifier `symmMinEigenvalue`
+
+Note: It is not possible to treat `symmMinEigenvalue` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:235:6: Unknown identifier `symmMinEigenvalue`
+
+Note: It is not possible to treat `symmMinEigenvalue` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:238:6: Unknown identifier `symmMinEigenvalue_def`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:235:33: unsolved goals
+n : ℕ
+hn : 2 ≤ n
+X : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n)
+δ : ℝ
+this : Nontrivial (EuclideanSpace ℝ (Fin n))
+⊢ sorry = sorry - δ
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:271:4: Unknown identifier `symmMaxEigenvalue`
+
+Note: It is not possible to treat `symmMaxEigenvalue` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:272:6: Unknown identifier `symmMaxEigenvalue`
+
+Note: It is not possible to treat `symmMaxEigenvalue` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:274:13: Unknown identifier `symmMinEigenvalue_neg`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:274:36: This simp argument is unused:
+  neg_smul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [symmMinEigenvalue_neg, sub_neg_eq_add] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:284:9: Unknown identifier `symmMinEigenvalue`
+
+Note: It is not possible to treat `symmMinEigenvalue` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:285:40: Unknown identifier `symmMaxEigenvalue`
+
+Note: It is not possible to treat `symmMaxEigenvalue` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:306:21: Unknown identifier `symmMinEigenvalue_le_inner_of_mem_sphere`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:344:31: Unknown identifier `toDual`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:343:74: unsolved goals
+n : ℕ
+x₀ : EuclideanSpace ℝ (Fin n)
+c₀ : EuclideanSpace ℝ (Fin n) → ℝ := fun y ↦ ‖y - x₀‖ ^ 4
+hfun_sq : c₀ = fun y ↦ (‖y - x₀‖ ^ 2) ^ 2
+hcd : ContDiff ℝ ∞ c₀
+y : EuclideanSpace ℝ (Fin n)
+⊢ ∇ c₀ y = (4 * ‖y - x₀‖ ^ 2) • (y - x₀)
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:383:9: Unknown identifier `toDual`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:381:69: unsolved goals
+n : ℕ
+Ω : Set (EuclideanSpace ℝ (Fin n))
+hΩ : IsOpen Ω
+φ : EuclideanSpace ℝ (Fin n) → ℝ
+hφ : ContDiffOn ℝ 2 φ Ω
+x₀ : EuclideanSpace ℝ (Fin n)
+δ : ℝ
+Φ : EuclideanSpace ℝ (Fin n) → ℝ := fun y ↦ φ y - δ / 2 * ‖y - x₀‖ ^ 2
+hnorm_cd : ContDiff ℝ ∞ fun y ↦ δ / 2 * ‖y - x₀‖ ^ 2
+hΦ_cd : ContDiffOn ℝ 2 Φ Ω
+y : EuclideanSpace ℝ (Fin n)
+⊢ ∇ (fun t ↦ δ / 2 * ‖t - x₀‖ ^ 2) y = δ • (y - x₀)
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:415:41: Unknown identifier `ball`
+
+Note: It is not possible to treat `ball` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:416:19: Unknown identifier `closedBall`
+
+Note: It is not possible to treat `closedBall` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:419:16: Unknown identifier `closedBall`
+
+Note: It is not possible to treat `closedBall` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:419:51: Unknown identifier `closedBall`
+
+Note: It is not possible to treat `closedBall` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:423:24: Unknown identifier `Icc`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:423:52: Unknown identifier `closedBall`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:466:41: Unknown identifier `ball`
+
+Note: It is not possible to treat `ball` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:467:19: Unknown identifier `closedBall`
+
+Note: It is not possible to treat `closedBall` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:470:16: Unknown identifier `closedBall`
+
+Note: It is not possible to treat `closedBall` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:470:51: Unknown identifier `closedBall`
+
+Note: It is not possible to treat `closedBall` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:472:15: Unknown identifier `inner_gradient_sub_ge_of_hessian_ge`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:471:56: unsolved goals
+n : ℕ
+Φ : EuclideanSpace ℝ (Fin n) → ℝ
+x₀ : EuclideanSpace ℝ (Fin n)
+r c : ℝ
+hr : 0 < r
+hΦ : ContDiffOn ℝ 2 Φ sorry
+hhess : ∀ y ∈ sorry, ∀ (v : EuclideanSpace ℝ (Fin n)), ⟪(TauCeti.hessianOperator Φ y) v, v⟫ ≤ c * ‖v‖ ^ 2
+y₁ y₂ : EuclideanSpace ℝ (Fin n)
+hy₁ : y₁ ∈ sorry
+hy₂ : y₂ ∈ sorry
+⊢ ⟪∇ Φ y₂ - ∇ Φ y₁, y₂ - y₁⟫ ≤ c * ‖y₂ - y₁‖ ^ 2
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:490:41: Unknown identifier `ball`
+
+Note: It is not possible to treat `ball` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:491:19: Unknown identifier `closedBall`
+
+Note: It is not possible to treat `closedBall` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:493:16: Unknown identifier `closedBall`
+
+Note: It is not possible to treat `closedBall` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:493:51: Unknown identifier `closedBall`
+
+Note: It is not possible to treat `closedBall` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:497:24: Unknown identifier `Icc`
+error: Papers/arxiv_2403_03784/StabilityCalculus.lean:497:52: Unknown identifier `closedBall`
+✔ [7842/7868] Built PaperLib.Analysis.PDE.NormalizedPLaplace.Sigma2IBP (8.5s)
+✔ [7844/7868] Built PaperLib.Analysis.PDE.NormalizedPLaplace.SobolevPoincare (9.4s)
+✖ [7846/7868] Building Papers.arxiv_2403_03784.Defs (3.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2403_03784/Defs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_03784/Defs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2403_03784/Defs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2403_03784/Defs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2403_03784/Defs.setup.json --json
+error: Papers/arxiv_2403_03784/Defs.lean:62:5: unknown namespace `Curvilinear`
+error: Papers/arxiv_2403_03784/Defs.lean:162:11: Unknown identifier `closedBall`
+
+Note: It is not possible to treat `closedBall` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:163:17: Unknown identifier `ball`
+
+Note: It is not possible to treat `ball` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:164:10: Unknown identifier `isOpen_ball`
+error: Papers/arxiv_2403_03784/Defs.lean:164:54: Unknown identifier `nonempty_ball.mpr`
+error: Papers/arxiv_2403_03784/Defs.lean:165:4: Unknown identifier `isBounded_ball`
+error: Papers/arxiv_2403_03784/Defs.lean:166:8: Unknown identifier `closure_ball_subset_closedBall.trans`
+error: Papers/arxiv_2403_03784/Defs.lean:174:27: Unknown identifier `ball`
+error: Papers/arxiv_2403_03784/Defs.lean:176:7: Unknown identifier `closedBall_subset_ball`
+error: Papers/arxiv_2403_03784/Defs.lean:177:28: Unknown identifier `ball`
+error: Papers/arxiv_2403_03784/Defs.lean:179:5: Unknown identifier `isOpen_ball.mem_nhds`
+error: Papers/arxiv_2403_03784/Defs.lean:248:25: Unknown identifier `subcriticalNormalizedSet`
+
+Note: It is not possible to treat `subcriticalNormalizedSet` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:249:22: Unknown identifier `betaStar`
+
+Note: It is not possible to treat `betaStar` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:250:51: Unknown identifier `subcriticalNormalizedSet_subset`
+error: Papers/arxiv_2403_03784/Defs.lean:293:4: Unknown identifier `IsNormalizedPLaplaceViscositySupersolution`
+
+Note: It is not possible to treat `IsNormalizedPLaplaceViscositySupersolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:298:47: Unknown identifier `infinityLaplacian`
+
+Note: It is not possible to treat `infinityLaplacian` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:300:46: Unknown identifier `symmMinEigenvalue`
+
+Note: It is not possible to treat `symmMinEigenvalue` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:303:29: Unknown identifier `symmMaxEigenvalue`
+
+Note: It is not possible to treat `symmMaxEigenvalue` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:304:6: Unknown identifier `isNormalizedPLaplaceViscositySupersolution_iff_isLocalMin`
+error: Papers/arxiv_2403_03784/Defs.lean:303:82: unsolved goals
+n : ℕ
+Ω : Set (EuclideanSpace ℝ (Fin n))
+hΩ : IsOpen Ω
+p f u : EuclideanSpace ℝ (Fin n) → ℝ
+⊢ sorry ↔
+    LowerSemicontinuousOn u Ω ∧
+      ∀ x₀ ∈ Ω,
+        ∀ (φ : EuclideanSpace ℝ (Fin n) → ℝ),
+          ContDiffOn ℝ 2 φ Ω →
+            IsLocalMin (fun x ↦ u x - φ x) x₀ →
+              (∇ φ x₀ ≠ 0 → f x₀ ≤ -Δ φ x₀ - (p x₀ - 2) * (sorry / ‖∇ φ x₀‖ ^ 2)) ∧
+                (∇ φ x₀ = 0 → 2 ≤ p x₀ → f x₀ ≤ -Δ φ x₀ - (p x₀ - 2) * sorry) ∧
+                  (∇ φ x₀ = 0 → p x₀ < 2 → f x₀ ≤ -Δ φ x₀ - (p x₀ - 2) * sorry)
+error: Papers/arxiv_2403_03784/Defs.lean:333:5: Unknown identifier `IsNormalizedPLaplaceViscositySubsolution`
+
+Note: It is not possible to treat `IsNormalizedPLaplaceViscositySubsolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:335:8: Unknown identifier `IsNormalizedPLaplaceViscositySupersolution`
+
+Note: It is not possible to treat `IsNormalizedPLaplaceViscositySupersolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:336:5: Unknown identifier `IsNormalizedPLaplaceViscositySubsolution`
+
+Note: It is not possible to treat `IsNormalizedPLaplaceViscositySubsolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:341:40: Unknown identifier `infinityLaplacian`
+
+Note: It is not possible to treat `infinityLaplacian` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:343:39: Unknown identifier `symmMaxEigenvalue`
+
+Note: It is not possible to treat `symmMaxEigenvalue` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:346:29: Unknown identifier `symmMinEigenvalue`
+
+Note: It is not possible to treat `symmMinEigenvalue` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:355:6: Unknown identifier `negNormalizedPLaplaceLower`
+error: Papers/arxiv_2403_03784/Defs.lean:355:43: Unknown identifier `negNormalizedPLaplaceUpper`
+error: Papers/arxiv_2403_03784/Defs.lean:360:12: Unknown identifier `negNormalizedPLaplaceLower_zero_of_two_le`
+error: Papers/arxiv_2403_03784/Defs.lean:364:12: Unknown identifier `negNormalizedPLaplaceLower_zero_of_lt_two`
+error: Papers/arxiv_2403_03784/Defs.lean:368:10: Unknown identifier `negNormalizedPLaplaceLower_of_ne_zero`
+error: Papers/arxiv_2403_03784/Defs.lean:372:8: Unknown identifier `isNormalizedPLaplaceViscositySubsolution_iff_localMax`
+error: Papers/arxiv_2403_03784/Defs.lean:388:8: Unknown identifier `isNormalizedPLaplaceViscositySubsolution_iff_localMax`
+error: Papers/arxiv_2403_03784/Defs.lean:415:4: Unknown identifier `IsNormalizedPLaplaceViscositySolution`
+
+Note: It is not possible to treat `IsNormalizedPLaplaceViscositySolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:417:8: Unknown identifier `IsNormalizedPLaplaceViscositySupersolution`
+
+Note: It is not possible to treat `IsNormalizedPLaplaceViscositySupersolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:418:8: Unknown identifier `IsNormalizedPLaplaceViscositySubsolution`
+
+Note: It is not possible to treat `IsNormalizedPLaplaceViscositySubsolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:419:2: Unknown identifier `isNormalizedPLaplaceViscositySolution_iff`
+error: Papers/arxiv_2403_03784/Defs.lean:427:46: Unknown identifier `ball`
+
+Note: It is not possible to treat `ball` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:432:6: Unknown identifier `IsNormalizedPLaplaceViscositySolution`
+
+Note: It is not possible to treat `IsNormalizedPLaplaceViscositySolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:433:6: Unknown identifier `IsNormalizedPLaplaceViscositySubsolution`
+
+Note: It is not possible to treat `IsNormalizedPLaplaceViscositySubsolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:434:6: Unknown identifier `IsNormalizedPLaplaceViscositySupersolution`
+
+Note: It is not possible to treat `IsNormalizedPLaplaceViscositySupersolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:435:8: Unknown identifier `IsNormalizedPLaplaceViscositySupersolution`
+
+Note: It is not possible to treat `IsNormalizedPLaplaceViscositySupersolution` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:436:45: Unknown identifier `ball`
+error: Papers/arxiv_2403_03784/Defs.lean:441:25: Unknown identifier `IsNormalizedPLaplaceViscositySolution`
+error: Papers/arxiv_2403_03784/Defs.lean:442:4: Unknown identifier `IsNormalizedPLaplaceViscositySubsolution`
+error: Papers/arxiv_2403_03784/Defs.lean:443:4: Unknown identifier `IsNormalizedPLaplaceViscositySupersolution`
+error: Papers/arxiv_2403_03784/Defs.lean:444:6: Unknown identifier `IsNormalizedPLaplaceViscositySupersolution`
+error: Papers/arxiv_2403_03784/Defs.lean:446:5: Unknown identifier `isOpen_ball`
+error: Papers/arxiv_2403_03784/Defs.lean:447:7: Unknown identifier `nonempty_ball.mpr`
+error: Papers/arxiv_2403_03784/Defs.lean:465:14: Unknown identifier `IsNormalizedPLaplaceViscositySolution`
+error: Papers/arxiv_2403_03784/Defs.lean:466:11: Unknown identifier `isNormalizedPLaplaceViscositySolution_of_contDiffOn`
+error: Papers/arxiv_2403_03784/Defs.lean:468:8: No goals to be solved
+error: Papers/arxiv_2403_03784/Defs.lean:435:65: unsolved goals
+Ω₀ : Set (EuclideanSpace ℝ (Fin 2)) := sorry
+p₀ : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ 2
+f₀ : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ 2
+u₀ : EuclideanSpace ℝ (Fin 2) → ℝ := fun x ↦ -(1 / 2) * ‖x‖ ^ 2
+hdom : IsDomain Ω₀
+hlip : LocallyLipschitzExponent Ω₀ p₀
+hu_cd : ContDiff ℝ 2 u₀
+hgrad : ∀ (x : EuclideanSpace ℝ (Fin 2)), ∇ u₀ x = -x
+hhess :
+  ∀ (x : EuclideanSpace ℝ (Fin 2)), TauCeti.hessianOperator u₀ x = -ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2))
+htr_neg : (LinearMap.trace ℝ (EuclideanSpace ℝ (Fin 2))) ↑(-ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin 2))) = -2
+hsol : sorry
+⊢ IsDomain Ω₀ ∧
+    Bornology.IsBounded Ω₀ ∧ LocallyLipschitzExponent Ω₀ p₀ ∧ ContinuousOn f₀ Ω₀ ∧ sorry ∧ sorry ∧ sorry ∧ ¬sorry
+error: Papers/arxiv_2403_03784/Defs.lean:521:7: Unknown identifier `frobeniusNorm`
+
+Note: It is not possible to treat `frobeniusNorm` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:522:40: Unknown identifier `euclidHessian`
+
+Note: It is not possible to treat `euclidHessian` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:523:14: Unknown identifier `infinityLaplacian`
+
+Note: It is not possible to treat `infinityLaplacian` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:526:12: Unknown identifier `hessian_gradient_eq_fin_two`
+error: Papers/arxiv_2403_03784/Defs.lean:536:38: Unknown identifier `euclidHessian`
+
+Note: It is not possible to treat `euclidHessian` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:538:28: Unknown identifier `infinityLaplacian`
+
+Note: It is not possible to treat `infinityLaplacian` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:540:39: Unknown identifier `euclidHessian`
+
+Note: It is not possible to treat `euclidHessian` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:541:13: Unknown identifier `infinityLaplacian`
+
+Note: It is not possible to treat `infinityLaplacian` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:542:7: Unknown identifier `frobeniusNorm`
+
+Note: It is not possible to treat `frobeniusNorm` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:545:12: Unknown identifier `hessian_gradient_ineq_of_three_le`
+error: Papers/arxiv_2403_03784/Defs.lean:554:6: Unknown identifier `sigma2Matrix`
+
+Note: It is not possible to treat `sigma2Matrix` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:556:13: Unknown identifier `frobeniusNorm`
+
+Note: It is not possible to treat `frobeniusNorm` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:558:41: Unknown identifier `euclidHessian`
+
+Note: It is not possible to treat `euclidHessian` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:559:22: Unknown identifier `infinityLaplacian`
+
+Note: It is not possible to treat `infinityLaplacian` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:562:8: Unknown identifier `sigma2Matrix_jacobianMatrix_powerGradient_gradient`
+error: Papers/arxiv_2403_03784/Defs.lean:573:14: Unknown identifier `powerGradient`
+
+Note: It is not possible to treat `powerGradient` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:574:14: Unknown identifier `sigma2Matrix`
+
+Note: It is not possible to treat `sigma2Matrix` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:576:38: Unknown identifier `jacobianMatrix`
+
+Note: It is not possible to treat `jacobianMatrix` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:578:38: Unknown identifier `jacobianMatrix`
+
+Note: It is not possible to treat `jacobianMatrix` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:579:2: Unknown identifier `setIntegral_sigma2Matrix_powerGradient_mul_eq`
+error: Papers/arxiv_2403_03784/Defs.lean:587:9: Unknown identifier `W1p`
+
+Note: It is not possible to treat `W1p` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:588:30: Unknown identifier `W1p`
+
+Note: It is not possible to treat `W1p` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:589:6: Unknown identifier `W1p.value`
+error: Papers/arxiv_2403_03784/Defs.lean:589:48: Unknown identifier `powerGradient`
+
+Note: It is not possible to treat `powerGradient` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:589:21: Unknown identifier `volume.restrict`
+error: Papers/arxiv_2403_03784/Defs.lean:593:14: Unknown identifier `powerGradient`
+
+Note: It is not possible to treat `powerGradient` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:594:4: Unknown identifier `MemW1pLoc`
+
+Note: It is not possible to treat `MemW1pLoc` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:595:16: Unknown identifier `sigma2Matrix`
+
+Note: It is not possible to treat `sigma2Matrix` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:597:40: Unknown identifier `weakJacobianMatrix`
+
+Note: It is not possible to treat `weakJacobianMatrix` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:599:40: Unknown identifier `weakJacobianMatrix`
+
+Note: It is not possible to treat `weakJacobianMatrix` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:601:16: Unknown identifier `MemW1pLoc`
+error: Papers/arxiv_2403_03784/Defs.lean:603:8: Unknown identifier `memW1pLoc_iff`
+error: Papers/arxiv_2403_03784/Defs.lean:612:4: Unknown identifier `setIntegral_sigma2Matrix_weakJacobianMatrix_mul_eq`
+error: Papers/arxiv_2403_03784/Defs.lean:625:8: Unknown identifier `MemLp`
+
+Note: It is not possible to treat `MemLp` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:626:8: Unknown identifier `MemLp`
+
+Note: It is not possible to treat `MemLp` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:630:18: Unknown identifier `closedBall`
+
+Note: It is not possible to treat `closedBall` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:631:38: Unknown identifier `volume`
+
+Note: It is not possible to treat `volume` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:631:19: Unknown identifier `ball`
+
+Note: It is not possible to treat `ball` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:632:47: Unknown identifier `volume`
+
+Note: It is not possible to treat `volume` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:632:26: Unknown identifier `ball`
+
+Note: It is not possible to treat `ball` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:633:50: Unknown identifier `volume`
+
+Note: It is not possible to treat `volume` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:633:25: Unknown identifier `ball`
+
+Note: It is not possible to treat `ball` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:635:18: Unknown identifier `closedBall`
+
+Note: It is not possible to treat `closedBall` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:636:12: Unknown identifier `IntegrableOn`
+
+Note: It is not possible to treat `IntegrableOn` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:637:45: Unknown identifier `volume`
+
+Note: It is not possible to treat `volume` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:637:20: Unknown identifier `ball`
+
+Note: It is not possible to treat `ball` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:638:51: Unknown identifier `volume`
+
+Note: It is not possible to treat `volume` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2403_03784/Defs.lean:638:26: maximum number of errors (100; from option `maxErrors`) reached, exiting
+✔ [7850/7868] Built PaperLib.Analysis.PDE.NormalizedPLaplace.Sigma2Continuity (6.3s)
+✔ [7856/7868] Built PaperLib.Analysis.PDE.NormalizedPLaplace.RegularityPillars (14s)
+Some required targets logged failures:
+- Papers.arxiv_2403_03784.StabilityCalculus
+- Papers.arxiv_2403_03784.Defs
+error: build failed

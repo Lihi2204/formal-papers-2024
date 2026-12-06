@@ -56,13 +56,13 @@ Citing `main.tex` (`arXiv:2411.00906v1`):
 - §2.1–§2.2 (lines 167–178): `IsRectifiablyConnected`, `metricBoundarySet`, `MetricBoundary`,
   `isEmpty_metricBoundary_iff_completeSpace`, `nonempty_metricBoundary_iff_not_completeSpace`,
   `distToMetricBoundary`, `le_distToMetricBoundary_of_forall`.
-- §2.3 (`\label{density}`, lines 193–208):
+- §2.3, eqs. (2.2)–(2.4) (lines 193–208):
   `conformalDensity`, `conformalDensity_harnack`, `conformalIntegralSet`, `conformalDist`,
   `ConformalDeformation`, `instMetricSpaceConformalDeformation`,
   `eVariationOn_conformalDeformation_eq_curveLIntegral`.
-- §2.4, Definition 2.1 (`\label{uniform}`, lines 212–218): `IsUniformMetricSpace`,
+- §2.4, Definition 2.1 (lines 212–218): `IsUniformMetricSpace`,
   `IsUniformMetricSpace.mono`, `isUniformMetricSpace_one_Ioi`.
-- §3, Proof of Theorem 1.2 (`\label{uniformization}`, lines 401–441) & eq. (3.1):
+- §3, Proof of Theorem 1.2 (lines 401–441) & eq. (3.1):
   `conformalDist_basepoint_le`, `diam_conformalDeformation_le`, `boundedSpace_conformalDeformation`,
   `conformalDist_le_on_ball`, `conformalDist_ge_on_ball`, `conformalHomeomorph`,
   `DeformedMetricBoundary`, `cauchySeq_conformalDeformation_of_isRoad`,
@@ -71,7 +71,7 @@ Citing `main.tex` (`arXiv:2411.00906v1`):
 
 ## Formalization Notes
 
-1. In `arXiv:2411.00906v1` §3, eq. (3.1) (`\label{bdry}`, lines 431–441), deducing
+1. In `arXiv:2411.00906v1` §3, eq. (3.1) (lines 431–441), deducing
    $d_\epsilon(x, \partial_\epsilon X) \ge \rho_\epsilon(x) / (e \epsilon)$ from the large-distance
    estimate $d_\epsilon(x, y) \ge \rho_\epsilon(x) / (e \epsilon)$ ($|x - y| > 1 / \epsilon$)
    requires completeness of $X$ so that $d_\epsilon$-Cauchy sequences without limit in $X_\epsilon$
@@ -87,7 +87,7 @@ Citing `main.tex` (`arXiv:2411.00906v1`):
    line 231, and the display typo on line 419 omitting $|x - y|$).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology
@@ -100,7 +100,7 @@ section MetricBoundaryAndUniformSpaces
 
 /-- A metric space $X$ is rectifiably connected if every pair of points is joined by a rectifiable
 curve on $[0, 1]$. -/
-def IsRectifiablyConnected (X : Type*) [MetricSpace X] : Prop :=
+@[expose] def IsRectifiablyConnected (X : Type*) [MetricSpace X] : Prop :=
   ∀ x y : X, ∃ γ : ℝ → X, TauCeti.IsCurveJoining γ x y ∧ Metric.IsRectifiableCurve γ
 /-- Definitional equation for `IsRectifiablyConnected`. -/
 theorem isRectifiablyConnected_def (X : Type*) [MetricSpace X] : IsRectifiablyConnected X =
@@ -122,7 +122,7 @@ theorem isRectifiablyConnected_of_isLengthSpace {X : Type*} [MetricSpace X]
   let ⟨α, hα⟩ := exists_isShortArc one_pos x y; ⟨α, hα.toIsCurveJoining, hα.isRectifiableCurve⟩
 
 /-- Metric boundary set $\delta X := \overline{X} \setminus X$ in `UniformSpace.Completion X`. -/
-def metricBoundarySet (X : Type*) [MetricSpace X] : Set (UniformSpace.Completion X) :=
+@[expose] def metricBoundarySet (X : Type*) [MetricSpace X] : Set (UniformSpace.Completion X) :=
   (range ((↑) : X → UniformSpace.Completion X))ᶜ
 /-- Definitional equation for `metricBoundarySet`. -/
 theorem metricBoundarySet_def (X : Type*) [MetricSpace X] :
@@ -192,7 +192,7 @@ theorem exists_metricBoundary_tendsto_of_cauchySeq_not_tendsto {u : ℕ → X} (
   simpa only [UniformSpace.Completion.dist_eq] using Metric.tendsto_nhds.mp hz₀ r hr
 
 /-- Distance $\delta_X(x) := \mathrm{dist}(x, \delta X)$ to the metric boundary. -/
-noncomputable def distToMetricBoundary (x : X) : ℝ :=
+@[expose] noncomputable def distToMetricBoundary (x : X) : ℝ :=
   Metric.infDist (x : UniformSpace.Completion X) (metricBoundarySet X)
 /-- Definitional equation for `distToMetricBoundary`. -/
 theorem distToMetricBoundary_def (x : X) : distToMetricBoundary x =
@@ -222,7 +222,7 @@ end MetricBoundaryAPI
 connected and incomplete, and every pair $x, y \in X$ is joined by a rectifiable arc $\gamma$
 satisfying $l(\gamma) \le A\,\mathrm{dist}(x, y)$ and
 $\min(l(\gamma_{[0, t]}), l(\gamma_{[t, 1]})) \le A\,\delta_X(\gamma(t))$ on $[0, 1]$. -/
-def IsUniformMetricSpace (A : ℝ) (X : Type*) [MetricSpace X] : Prop :=
+@[expose] def IsUniformMetricSpace (A : ℝ) (X : Type*) [MetricSpace X] : Prop :=
   1 ≤ A ∧ IsRectifiablyConnected X ∧ ¬ CompleteSpace X ∧
     ∀ x y : X, ∃ γ : ℝ → X, IsArc γ x y ∧ Metric.IsRectifiableCurve γ ∧
       arcLength γ ≤ A * dist x y ∧ ∀ t ∈ Icc (0 : ℝ) 1,
@@ -267,7 +267,7 @@ section ConformalDensityAndMetric
 section PseudoMetricDensity
 variable {X : Type*} [PseudoMetricSpace X]
 /-- Exponential conformal density $\rho_\epsilon(x) := \exp(-\epsilon\,\mathrm{dist}(x, p))$. -/
-noncomputable def conformalDensity (p : X) (ε : ℝ) (x : X) : ℝ := Real.exp (-ε * dist x p)
+@[expose] noncomputable def conformalDensity (p : X) (ε : ℝ) (x : X) : ℝ := Real.exp (-ε * dist x p)
 /-- Definitional equation for `conformalDensity`. -/
 theorem conformalDensity_def (p : X) (ε : ℝ) (x : X) :
     conformalDensity p ε x = Real.exp (-ε * dist x p) := rfl
@@ -451,7 +451,7 @@ theorem one_sub_exp_neg_one_le_toReal_curveLIntegral (p : X) {ε : ℝ} (hε : 0
   rwa [ENNReal.toReal_ofReal (div_nonneg (mul_nonneg h1e (conformalDensity_nonneg p ε x)) hε.le)]
     at hto
 /-- Set of real line integrals $\int_\gamma \rho_\epsilon\,ds$ over rectifiable joining curves. -/
-def conformalIntegralSet (p : X) (ε : ℝ) (x y : X) : Set ℝ :=
+@[expose] def conformalIntegralSet (p : X) (ε : ℝ) (x y : X) : Set ℝ :=
   {r : ℝ | ∃ γ : ℝ → X, TauCeti.IsCurveJoining γ x y ∧ Metric.IsRectifiableCurve γ ∧
     r = (MeasureTheory.curveLIntegral (conformalDensity p ε) γ).toReal}
 /-- Definitional equation for `conformalIntegralSet`. -/
@@ -473,7 +473,7 @@ theorem IsRectifiablyConnected.nonempty_conformalIntegralSet (hconn : IsRectifia
   let ⟨γ, hjoin, hrect⟩ := hconn x y; ⟨_, γ, hjoin, hrect, rfl⟩
 /-- Conformally deformed distance $d_\epsilon(x, y) := \inf_\gamma \int_\gamma \rho_\epsilon\,ds$.
 -/
-noncomputable def conformalDist (p : X) (ε : ℝ) (x y : X) : ℝ :=
+@[expose] noncomputable def conformalDist (p : X) (ε : ℝ) (x y : X) : ℝ :=
   sInf (conformalIntegralSet p ε x y)
 /-- Definitional equation for `conformalDist`. -/
 theorem conformalDist_def (p : X) (ε : ℝ) (x y : X) :
@@ -690,7 +690,7 @@ def ConformalDeformation.equivPoint {X : Type*} (p : X) (ε : ℝ) : ConformalDe
 instance ConformalDeformation.instInhabited {X : Type*} (p : X) (ε : ℝ) :
     Inhabited (ConformalDeformation p ε) := ⟨.ofPoint p⟩
 /-- `MetricSpace` structure on `ConformalDeformation p ε` under `IsRectifiablyConnected X`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def metricSpaceConformalDeformationOfRectifiablyConnected {X : Type*}
     [MetricSpace X] (hconn : IsRectifiablyConnected X) (p : X) (ε : ℝ) :
     MetricSpace (ConformalDeformation p ε) where
@@ -849,7 +849,7 @@ theorem continuous_toPoint (p : X) (ε : ℝ) :
   · exact absurd (min_le_right η 1) h1.not_ge
 /-- **Conformal Homeomorphism**: for $\epsilon > 0$, the identity map is a homeomorphism
 $X \simeq_{\mathrm{top}} X_\epsilon$ (locally bi-Lipschitz on unit balls). -/
-def conformalHomeomorph (p : X) {ε : ℝ} (hε : 0 < ε) : X ≃ₜ ConformalDeformation p ε where
+@[expose] def conformalHomeomorph (p : X) {ε : ℝ} (hε : 0 < ε) : X ≃ₜ ConformalDeformation p ε where
   toFun := ConformalDeformation.ofPoint
   invFun := ConformalDeformation.toPoint
   left_inv _ := rfl
@@ -1334,9 +1334,12 @@ private lemma isGeodesicSegment_ioiSegment (x y : Ioi (0 : ℝ)) :
       Real.dist_eq, Real.dist_eq]; dsimp only
     rw [show ((1 - s) * x.1 + s * y.1) - ((1 - t) * x.1 + t * y.1) = (s - t) * (y.1 - x.1)
       by ring, abs_mul, abs_sub_comm x.1 y.1]
+namespace IoiZero
 /-- The open half-line $(0, \infty)$ is a geodesic metric space (`TauCeti.IsGeodesicSpace`). -/
-instance instIsGeodesicSpaceIoiZero : TauCeti.IsGeodesicSpace (Ioi (0 : ℝ)) :=
+scoped instance instIsGeodesicSpaceIoiZero : TauCeti.IsGeodesicSpace (Ioi (0 : ℝ)) :=
   ⟨fun x y ↦ ⟨ioiSegment x y, isGeodesicSegment_ioiSegment x y⟩⟩
+end IoiZero
+open scoped IoiZero
 private lemma not_completeSpace_Ioi_zero : ¬ CompleteSpace (Ioi (0 : ℝ)) := fun hcomp ↦ by
   let u : ℕ → Ioi (0 : ℝ) := fun n ↦ ⟨1 / ((n : ℝ) + 1), mem_Ioi.mpr (by positivity)⟩
   have hu_lim_R : Tendsto (fun n ↦ (u n).1) atTop (𝓝 (0 : ℝ)) :=

@@ -1,0 +1,91 @@
+✔ [7700/7712] Built Papers.arxiv_2410_10436.PolygonQuadrature (4.9s)
+✔ [7702/7712] Built Papers.arxiv_2410_10436.ForceQuadrature (11s)
+✔ [7704/7712] Built Papers.arxiv_2410_10436.WeakElasticity (24s)
+✔ [7706/7712] Built Papers.arxiv_2410_10436.PotentialConvergence (9.6s)
+✔ [7708/7712] Built Papers.arxiv_2410_10436.MainConvergence (18s)
+✖ [7710/7712] Building Papers.arxiv_2410_10436.ErrataAndWitnesses (12s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2410_10436/ErrataAndWitnesses.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2410_10436/ErrataAndWitnesses.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2410_10436/ErrataAndWitnesses.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2410_10436/ErrataAndWitnesses.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2410_10436/ErrataAndWitnesses.setup.json --json
+error: Papers/arxiv_2410_10436/ErrataAndWitnesses.lean:129:8: This simp argument is unused:
+  ContinuousLinearMap.smulRight_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2410_10436/ErrataAndWitnesses.lean:141:75: unsolved goals
+c : ℂ
+m : ℕ
+x : EuclideanSpace ℝ (Fin 2)
+⊢ (∇ (harmPoly c m) x).ofLp 0 = (fderiv ℝ (harmPoly c m) x) (EuclideanSpace.single 0 1)
+error: Papers/arxiv_2410_10436/ErrataAndWitnesses.lean:142:10: This simp argument is unused:
+  EuclideanSpace.inner_single_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2410_10436/ErrataAndWitnesses.lean:152:75: unsolved goals
+c : ℂ
+m : ℕ
+x : EuclideanSpace ℝ (Fin 2)
+⊢ (∇ (harmPoly c m) x).ofLp 1 = (fderiv ℝ (harmPoly c m) x) (EuclideanSpace.single 1 1)
+error: Papers/arxiv_2410_10436/ErrataAndWitnesses.lean:153:10: This simp argument is unused:
+  EuclideanSpace.inner_single_left
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2410_10436/ErrataAndWitnesses.lean:278:63: unexpected token '('; expected ')'
+error: Papers/arxiv_2410_10436/ErrataAndWitnesses.lean:233:6: Type mismatch
+  IsClosed.preimage (Continuous.inner continuous_const (ContinuousLinearMap.continuous TauCeti.W1p.gradientL))
+    isClosed_singleton
+has type
+  IsClosed[instTopologicalSpaceSubtype] ((fun t ↦ ⟪?m.658, TauCeti.W1p.gradientL t⟫_?m.659) ⁻¹' {?m.648})
+but is expected to have type
+  IsClosed {w | ⟪TauCeti.W1p.gradient u, TauCeti.W1p.gradient w⟫_ℝ = 0}
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instAdd ↦ 1
+  TauCeti.W1p.gradientL ↦ 61
+  integral ↦ 9
+  TauCeti.W1p.gradient ↦ 41
+error: Papers/arxiv_2410_10436/ErrataAndWitnesses.lean:194:83: unsolved goals
+Ω : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin 2)) := { carrier := ball 0 1, is_open' := ⋯ }
+hLip : IsBoundedLipschitzDomain ↑Ω :=
+  TauCeti.PDE.IsBoundedCkHolderDomain.isBoundedLipschitzDomain
+    (TauCeti.PDE.isBoundedCkHolderDomain_ball le_rfl le_rfl le_rfl zero_le_one zero_lt_one 0)
+C : ℝ
+tr : ↥(TauCeti.W1p volume Ω 2) →L[ℝ] ↥(Lp ℝ 2 (TauCeti.PDE.euclideanSurfaceMeasure ↑Ω)) :=
+  TauCeti.PDE.frontierTraceEuclidL ⋯ hLip
+μS : Measure (EuclideanSpace ℝ (Fin 2)) := TauCeti.PDE.euclideanSurfaceMeasure ↑Ω
+hS_fin : μS univ < ∞
+M_bd : ℝ := (|C| + 1) * √(μS.real univ) + 1
+hM_pos : 0 < M_bd
+k : ℕ
+hk : (64 * M_bd ^ 2) ^ 2 < ↑k
+N : ℕ := max k 2
+hN2 : 2 ≤ N
+hNk : ↑k ≤ ↑N
+hN_pos : 0 < ↑N
+f : EuclideanSpace ℝ (Fin 2) → ℝ := harmPoly 1 N
+g₀ : EuclideanSpace ℝ (Fin 2) → ℝ := harmPoly (↑N) (N - 1)
+g₁ : EuclideanSpace ℝ (Fin 2) → ℝ := harmPoly (↑N * Complex.I) (N - 1)
+u : ↥(TauCeti.W1p volume Ω 2)
+hu_val : ↑↑(TauCeti.W1p.value u) =ᵐ[volume.restrict ↑Ω] harmPoly 1 N
+hu_grad : ↑↑(TauCeti.W1p.gradient u) =ᵐ[volume.restrict ↑Ω] ∇ (harmPoly 1 N)
+u₀ : ↥(TauCeti.W1p volume Ω 2)
+hu0_val : ↑↑(TauCeti.W1p.value u₀) =ᵐ[volume.restrict ↑Ω] harmPoly (↑N) (N - 1)
+hu0_grad : ↑↑(TauCeti.W1p.gradient u₀) =ᵐ[volume.restrict ↑Ω] ∇ (harmPoly (↑N) (N - 1))
+u₁ : ↥(TauCeti.W1p volume Ω 2)
+hu1_val : ↑↑(TauCeti.W1p.value u₁) =ᵐ[volume.restrict ↑Ω] harmPoly (↑N * Complex.I) (N - 1)
+hu1_grad : ↑↑(TauCeti.W1p.gradient u₁) =ᵐ[volume.restrict ↑Ω] ∇ (harmPoly (↑N * Complex.I) (N - 1))
+h_orth : ∀ w ∈ TauCeti.w1p0Submodule volume Ω 2, ⟪TauCeti.W1p.gradient u, TauCeti.W1p.gradient w⟫_ℝ = 0
+⊢ ∃ u,
+    ∀ (v : ↥(TauCeti.W1p volume Ω 2)),
+      (TauCeti.PDE.frontierTraceEuclidL erratum2_l2_boundary_not_control_h1_extension._proof_1 hLip) v =
+          (TauCeti.PDE.frontierTraceEuclidL erratum2_l2_boundary_not_control_h1_extension._proof_1 hLip) u →
+        C * ‖(TauCeti.PDE.frontierTraceEuclidL erratum2_l2_boundary_not_control_h1_extension._proof_1 hLip) v‖ < ‖v‖
+Some required targets logged failures:
+- Papers.arxiv_2410_10436.ErrataAndWitnesses
+error: build failed

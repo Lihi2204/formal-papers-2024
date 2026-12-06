@@ -20,33 +20,33 @@ for both $\mathcal{X}_{n, d}(B)$ and $\mathcal{X}^{\mathsf{diag}}_{n, d}(B)$.
 
 ## Main declarations
 
-- **Convex-loss minimax risks & reduction**: `Papers.«arxiv-2402.00382».convexLossExp`,
-  `Papers.«arxiv-2402.00382».convexLossExp_eq_lintegral_of_nonneg`,
-  `Papers.«arxiv-2402.00382».seqMinimaxRisk`,
-  `Papers.«arxiv-2402.00382».regMinimaxRisk`, `Papers.«arxiv-2402.00382».reductionEstimator`,
-  `Papers.«arxiv-2402.00382».measurable_reductionEstimator`,
-  `Papers.«arxiv-2402.00382».regMinimaxRisk_eq_seqMinimaxRisk`,
-  `Papers.«arxiv-2402.00382».regMinimaxRisk_ne_seqMinimaxRisk_of_lt`.
-- **Sparse regression minimax risks & bridge**: `Papers.«arxiv-2402.00382».sparseRegMinimaxRisk`,
-  `Papers.«arxiv-2402.00382».sparseRegMinimaxRiskReal`,
-  `Papers.«arxiv-2402.00382».diagSparseRegMinimaxRisk`,
-  `Papers.«arxiv-2402.00382».diagSparseRegMinimaxRiskReal`,
-  `Papers.«arxiv-2402.00382».sparseRegMinimaxRisk_le_diagSparseRegMinimaxRisk`,
-  `Papers.«arxiv-2402.00382».gaussianSeqMinimaxRisk_toEReal_eq_seqMinimaxRisk`,
-  `Papers.«arxiv-2402.00382».sparseRegMinimaxRisk_toEReal_eq_regMinimaxRisk`,
-  `Papers.«arxiv-2402.00382».sparseRegMinimaxRisk_eq_gaussianSeqMinimaxRisk`,
-  `Papers.«arxiv-2402.00382».sparseRegMinimaxRiskReal_eq_gaussianSeqMinimaxRiskReal`.
+- **Convex-loss minimax risks & reduction**: `Papers.arxiv_2402_00382.convexLossExp`,
+  `Papers.arxiv_2402_00382.convexLossExp_eq_lintegral_of_nonneg`,
+  `Papers.arxiv_2402_00382.seqMinimaxRisk`,
+  `Papers.arxiv_2402_00382.regMinimaxRisk`, `Papers.arxiv_2402_00382.reductionEstimator`,
+  `Papers.arxiv_2402_00382.measurable_reductionEstimator`,
+  `Papers.arxiv_2402_00382.regMinimaxRisk_eq_seqMinimaxRisk`,
+  `Papers.arxiv_2402_00382.regMinimaxRisk_ne_seqMinimaxRisk_of_lt`.
+- **Sparse regression minimax risks & bridge**: `Papers.arxiv_2402_00382.sparseRegMinimaxRisk`,
+  `Papers.arxiv_2402_00382.sparseRegMinimaxRiskReal`,
+  `Papers.arxiv_2402_00382.diagSparseRegMinimaxRisk`,
+  `Papers.arxiv_2402_00382.diagSparseRegMinimaxRiskReal`,
+  `Papers.arxiv_2402_00382.sparseRegMinimaxRisk_le_diagSparseRegMinimaxRisk`,
+  `Papers.arxiv_2402_00382.gaussianSeqMinimaxRisk_toEReal_eq_seqMinimaxRisk`,
+  `Papers.arxiv_2402_00382.sparseRegMinimaxRisk_toEReal_eq_regMinimaxRisk`,
+  `Papers.arxiv_2402_00382.sparseRegMinimaxRisk_eq_gaussianSeqMinimaxRisk`,
+  `Papers.arxiv_2402_00382.sparseRegMinimaxRiskReal_eq_gaussianSeqMinimaxRiskReal`.
 - **Gaussian sequence-model & sparse regression rates**:
-  `Papers.«arxiv-2402.00382».inv_log_exp_mul_eq_one_div`,
-  `Papers.«arxiv-2402.00382».gaussianSeqMinimaxRiskReal_weak_sparse_bounds`,
-  `Papers.«arxiv-2402.00382».gaussianSeqMinimaxRiskReal_weak_sparse_bounds_six`,
-  `Papers.«arxiv-2402.00382».gaussianSeqMinimaxRiskReal_hard_sparse_bounds`,
-  `Papers.«arxiv-2402.00382».sparseRegMinimaxRiskReal_weak_sparse_bounds`,
-  `Papers.«arxiv-2402.00382».sparseRegMinimaxRiskReal_hard_sparse_bounds`,
-  `Papers.«arxiv-2402.00382».exists_universal_constants_sparseRegMinimaxRiskReal`,
-  `Papers.«arxiv-2402.00382».diagSparseRegMinimaxRiskReal_weak_sparse_bounds`,
-  `Papers.«arxiv-2402.00382».diagSparseRegMinimaxRiskReal_hard_sparse_bounds`,
-  `Papers.«arxiv-2402.00382».sparseRegMinimaxRiskReal_weak_sparse_witness`.
+  `Papers.arxiv_2402_00382.inv_log_exp_mul_eq_one_div`,
+  `Papers.arxiv_2402_00382.gaussianSeqMinimaxRiskReal_weak_sparse_bounds`,
+  `Papers.arxiv_2402_00382.gaussianSeqMinimaxRiskReal_weak_sparse_bounds_six`,
+  `Papers.arxiv_2402_00382.gaussianSeqMinimaxRiskReal_hard_sparse_bounds`,
+  `Papers.arxiv_2402_00382.sparseRegMinimaxRiskReal_weak_sparse_bounds`,
+  `Papers.arxiv_2402_00382.sparseRegMinimaxRiskReal_hard_sparse_bounds`,
+  `Papers.arxiv_2402_00382.exists_universal_constants_sparseRegMinimaxRiskReal`,
+  `Papers.arxiv_2402_00382.diagSparseRegMinimaxRiskReal_weak_sparse_bounds`,
+  `Papers.arxiv_2402_00382.diagSparseRegMinimaxRiskReal_hard_sparse_bounds`,
+  `Papers.arxiv_2402_00382.sparseRegMinimaxRiskReal_weak_sparse_witness`.
 
 ## Source correspondence
 

@@ -1,0 +1,20 @@
+✖ [6896/6912] Building Papers.arxiv_2408_15951.Defs (3.6s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2408_15951/Defs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2408_15951/Defs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2408_15951/Defs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2408_15951/Defs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2408_15951/Defs.setup.json --json
+error: Papers/arxiv_2408_15951/Defs.lean:729:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2408_15951/Defs.lean:810:28: Unknown constant `ENat.coe_max`
+error: Papers/arxiv_2408_15951/Defs.lean:824:40: Unknown constant `ENat.coe_max`
+error: Papers/arxiv_2408_15951/Defs.lean:821:64: unsolved goals
+V : Type u_1
+W : Type u_2
+G : SimpleGraph V
+H : SimpleGraph W
+hG : G.Connected
+hH : H.Connected
+p q : V × W
+h : ↑((G ⊠ H).dist p q) = max ↑(G.dist p.1 q.1) ↑(H.dist p.2 q.2)
+⊢ (G ⊠ H).dist p q = max (G.dist p.1 q.1) (H.dist p.2 q.2)
+Some required targets logged failures:
+- Papers.arxiv_2408_15951.Defs
+error: build failed

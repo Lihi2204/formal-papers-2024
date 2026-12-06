@@ -63,7 +63,7 @@ stability types of $u_1^*$ and $u_2^*$.
 - Jacobian matrix $J(u) = J_W$ and eigenvalues at $u_1^*$: Section 2, subsection
   "Types of the fixed points".
 - Characteristic polynomial $(\lambda - 1) F(\lambda)$ at $u_2^*$ and sign bounds for $F(1)$,
-  $F(-1)$, and $C^* - 1$: equation .
+  $F(-1)$, and $C^* - 1$: Section 2, Eq. (2.5).
 - Classification of fixed-point types: Theorem 1.
 
 ## Formalization Notes
@@ -71,7 +71,7 @@ stability types of $u_1^*$ and $u_2^*$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2405_00323
 

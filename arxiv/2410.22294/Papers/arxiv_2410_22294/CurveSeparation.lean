@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2410_22294.SeparationDetour
+public import PaperLib.Analysis.PlanarBiLipschitz.DiskToSquare
+public import PaperLib.Topology.MetricSpace.SeparatedSet
 
 import PaperLib.Analysis.PlanarBiLipschitz.LineSeparation
+import Papers.arxiv_2410_22294.SeparationDetour
 
 /-!
 # Separation of Discrete Planar Sets by a Bi-Lipschitz Curve (`arXiv:2410.22294`)
@@ -40,8 +42,8 @@ components `W_minus` (containing `ℝ × (-∞, 0)`) and `W_plus` (containing `�
 ## Source correspondence
 
 - `2d_p.tex` (`arXiv:2410.22294`):
-  `\label{thm:separation}`,
-  `\label{eq:gamma_image}`.
+  Theorem 1.7 (`2d_p.tex:328-335`),
+  Section 4, Eq. (28) (`2d_p.tex:832-834`).
 
 ## Formalization Notes
 

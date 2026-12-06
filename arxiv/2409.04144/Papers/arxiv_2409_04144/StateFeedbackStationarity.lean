@@ -80,7 +80,7 @@ Compiled source `arXivdecentralized08.tex` (`arXiv:2409.04144v1`):
    exact transposes (`toBlocks₁₁_upsilonMat`–`toBlocks₂₂_mMat`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -101,7 +101,7 @@ private lemma isSymm_transpose_mul_mul {n m : Type*} [Fintype m] (M : Matrix m n
   rw [Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
     hS.eq, Matrix.mul_assoc]
 
-private lemma posSemidef_transpose_mul_mul {n m : Type*} [Finite n] [Fintype m]
+private lemma posSemidef_transpose_mul_mul {n m : Type*} [Fintype m]
     (M : Matrix m n ℝ) {S : Matrix m m ℝ} (hS : S.PosSemidef) : (Mᵀ * S * M).PosSemidef := by
   rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
   exact hS.conjTranspose_mul_mul_same M
@@ -187,7 +187,7 @@ variable {n₁ n₂ m₁ m₂ : Type*}
 $(K_1, K_2)$ on horizon $N$: initialized at terminal value $P(N+1) = P_f$ (and $P(k) = P_f$ for
 $k > N$) and satisfying
 $P(k) = Q + K(k)^\top R K(k) + (A + B K(k))^\top P(k+1) (A + B K(k))$ for all $k \le N$. -/
-def backwardRiccati [Fintype n₁] [Fintype n₂] [Fintype m₁] [Fintype m₂]
+@[expose] def backwardRiccati [Fintype n₁] [Fintype n₂] [Fintype m₁] [Fintype m₂]
     (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ)
     (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ)
     (Pf : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
@@ -312,7 +312,7 @@ theorem posSemidef_backwardRiccati [Fintype n₁] [Fintype n₂] [Fintype m₁] 
 
 /-- Control-Hessian matrix $\Upsilon(B, R, P_{\mathrm{next}}) = R + B^\top P_{\mathrm{next}} B \in
 M_m(\mathbb{R})$. -/
-def upsilonMat {n m : Type*} [Fintype n]
+@[expose] def upsilonMat {n m : Type*} [Fintype n]
     (B : Matrix n m ℝ) (R : Matrix m m ℝ) (Pnext : Matrix n n ℝ) : Matrix m m ℝ :=
   R + Bᵀ * Pnext * B
 
@@ -338,7 +338,7 @@ theorem isSymm_upsilonMat {n m : Type*} [Fintype n]
 
 /-- Positive semidefiniteness of `upsilonMat` when $R \succeq 0$ and $P_{\mathrm{next}} \succeq
 0$. -/
-theorem posSemidef_upsilonMat {n m : Type*} [Fintype n] [Finite m]
+theorem posSemidef_upsilonMat {n m : Type*} [Fintype n]
     (B : Matrix n m ℝ) {R : Matrix m m ℝ} {Pnext : Matrix n n ℝ}
     (hR : R.PosSemidef) (hP : Pnext.PosSemidef) : (upsilonMat B R Pnext).PosSemidef :=
   hR.add (posSemidef_transpose_mul_mul B hP)
@@ -377,7 +377,7 @@ theorem toBlocks₂₁_upsilonMat [Fintype n₁] [Fintype n₂]
 
 /-- Cross-coupling matrix $M(B, A, P_{\mathrm{next}}) = B^\top P_{\mathrm{next}} A \in
 M_{m \times n}(\mathbb{R})$. -/
-def mMat {n m : Type*} [Fintype n]
+@[expose] def mMat {n m : Type*} [Fintype n]
     (B : Matrix n m ℝ) (A : Matrix n n ℝ) (Pnext : Matrix n n ℝ) : Matrix m n ℝ :=
   Bᵀ * Pnext * A
 
@@ -582,7 +582,7 @@ theorem decentralizedCost_eq_backwardRiccati (A : Matrix (n₁ ⊕ n₂) (n₁ �
 /-- First-controller **coupled stationarity residual** at stage `k`:
 $\Upsilon_{11}(k) K_1(k) X_{11}(k) + M_{11}(k) X_{11}(k) +
 \Upsilon_{12}(k) K_2(k) X_{12}(k)^\top + M_{12}(k) X_{12}(k)^\top$. -/
-def decentralizedStationarity₁ (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
+@[expose] def decentralizedStationarity₁ (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ) (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ) (Pf : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (N : ℕ) (x₀ : n₁ ⊕ n₂ → ℝ) (K₁ : ℕ → Matrix m₁ n₁ ℝ) (K₂ : ℕ → Matrix m₂ n₂ ℝ)
@@ -611,7 +611,7 @@ theorem decentralizedStationarity₁_def (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n
 /-- Second-controller **coupled stationarity residual** at stage `k`:
 $\Upsilon_{22}(k) K_2(k) X_{22}(k) + M_{22}(k) X_{22}(k) +
 \Upsilon_{12}(k)^\top K_1(k) X_{12}(k) + M_{21}(k) X_{12}(k)$. -/
-def decentralizedStationarity₂ (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
+@[expose] def decentralizedStationarity₂ (A : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (B : Matrix (n₁ ⊕ n₂) (m₁ ⊕ m₂) ℝ) (Q : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (R : Matrix (m₁ ⊕ m₂) (m₁ ⊕ m₂) ℝ) (Pf : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ)
     (N : ℕ) (x₀ : n₁ ⊕ n₂ → ℝ) (K₁ : ℕ → Matrix m₁ n₁ ℝ) (K₂ : ℕ → Matrix m₂ n₂ ℝ)

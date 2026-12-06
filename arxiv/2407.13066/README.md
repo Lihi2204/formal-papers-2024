@@ -30,7 +30,7 @@ Lean 4 (`v4.36.0`) formalization of:
 
 ### Paper Formalization (`Papers/arxiv_2407_13066/`)
 
-Top-level module: `Papers.arxiv_2407_13066` (`Papers/arxiv_2407_13066.lean`), with all paper declarations isolated inside `namespace Papers.arxiv_2407_13066`.
+Package target: `Papers_arxiv_2407_13066` (modules under `Papers/arxiv_2407_13066/`), with all paper declarations isolated inside `namespace Papers.arxiv_2407_13066`.
 
 | Module | Paper Sections | Highlights |
 | :--- | :--- | :--- |
@@ -136,7 +136,7 @@ Application to Linear Inverse Problems Governed by Autonomous Dynamical Systems*
 ### Discrepancy 3 — Logarithm Dimension (`log c` instead of `log r`) in Table 1 Forward Broadcast Row
 
 1. **Source location**: `methods.tex`, line 222
-   (`\label{tab:ComputationalCost}`, Table 1, row `F Matvec / Broadcast Vector`).
+   (Table 1, row `F Matvec / Broadcast Vector`).
 2. **Discrepancy and mathematical explanation**: On an `r × c` processor grid, Section 3.2
    (`methods.tex`, lines 70, 81–94, and 108–109; `preamble.tex`, lines 146–147) sets local row and
    column block dimensions $n_d = \lceil N_d / r \rceil$ (`b_r` in `ProcessorGridFFT.lean`) and

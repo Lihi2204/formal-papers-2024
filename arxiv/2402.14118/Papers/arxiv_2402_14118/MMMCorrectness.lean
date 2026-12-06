@@ -125,32 +125,205 @@ theorem codeTable_patternIndex {k r p v : ℕ} {R : Type*} [Zero R] [Add R] [Mul
       patternKernel (rowPattern B row reg) a bReg cReg := by
   simp [codeTable]
 
+/-- Inner vector comparison loop of `fig:fps` (`main.tex:647`): scans the `v` lanes of vector `b`
+in region `reg` of row `row` of `B`, ticking `1` per entry comparison. -/
+private def vecNonZeroM {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (B : Matrix (Fin k) (Fin (r * (p * v))) R)
+    (row : Fin k) (reg : Fin r) (b : Fin p) : TimeM ℕ Bool :=
+  foldlTimeM
+    (fun acc l ↦ do
+      TimeM.tick 1
+      pure (acc || decide (B row (colIndex reg b l) ≠ 0)))
+    false (List.finRange v)
+
+private theorem vecNonZeroM_foldl_ret {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (B : Matrix (Fin k) (Fin (r * (p * v))) R)
+    (row : Fin k) (reg : Fin r) (b : Fin p) (init : Bool) (xs : List (Fin v)) :
+    xs.foldl (fun acc l ↦ acc || decide (B row (colIndex reg b l) ≠ 0)) init =
+      (init || decide (∃ l ∈ xs, B row (colIndex reg b l) ≠ 0)) := by
+  induction xs generalizing init with
+  | nil => simp
+  | cons x xs ih =>
+      simp only [List.foldl_cons, List.mem_cons, exists_eq_or_imp]
+      rw [ih]
+      cases init <;> by_cases hx : B row (colIndex reg b x) ≠ 0 <;> simp [hx]
+
+private theorem vecNonZeroM_ret {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (B : Matrix (Fin k) (Fin (r * (p * v))) R)
+    (row : Fin k) (reg : Fin r) (b : Fin p) :
+    (vecNonZeroM B row reg b).ret = regionVecNonZero B row reg b := by
+  unfold vecNonZeroM
+  rw [foldlTimeM_ret]
+  simp only [TimeM.ret_bind, TimeM.ret_pure]
+  rw [vecNonZeroM_foldl_ret, Bool.false_or, regionVecNonZero_eq_vecNonZero, Bool.eq_iff_iff]
+  rw [decide_eq_true_iff, vecNonZero_eq_true_iff]
+  simp only [List.mem_finRange, true_and, asVecMatrix_apply, regionColCast_finProd]
+
+private theorem vecNonZeroM_time {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (B : Matrix (Fin k) (Fin (r * (p * v))) R)
+    (row : Fin k) (reg : Fin r) (b : Fin p) :
+    (vecNonZeroM B row reg b).time = v := by
+  unfold vecNonZeroM
+  rw [foldlTimeM_time_of_indep _ (fun _ ↦ 1) (fun _ _ ↦ by simp)]
+  simp
+
+/-- Region pattern extraction loop of `fig:fps` (`main.tex:642-651`): checks each of the `p`
+vectors in region `reg` of row `row` and looks up the resulting pattern index in `Fin (2 ^ p)`. -/
+private def rowPatternM {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (B : Matrix (Fin k) (Fin (r * (p * v))) R)
+    (row : Fin k) (reg : Fin r) : TimeM ℕ (Fin (2 ^ p)) := do
+  let pat ← foldlTimeM
+    (fun pat b ↦ do
+      let nz ← vecNonZeroM B row reg b
+      pure (fun b' ↦ if b' = b then nz else pat b'))
+    (fun _ ↦ false) (List.finRange p)
+  pure (BitString.equivFin p pat)
+
+private theorem rowPatternM_foldl_ret {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (B : Matrix (Fin k) (Fin (r * (p * v))) R)
+    (row : Fin k) (reg : Fin r) (xs : List (Fin p)) (init : BitString p) (b' : Fin p) :
+    xs.foldl (fun pat b c ↦ if c = b then (vecNonZeroM B row reg b).ret else pat c) init b' =
+      if b' ∈ xs then (vecNonZeroM B row reg b').ret else init b' := by
+  induction xs generalizing init with
+  | nil => simp
+  | cons x xs ih =>
+      simp only [List.foldl_cons, List.mem_cons]
+      rw [ih]
+      by_cases hmem : b' ∈ xs
+      · simp [hmem]
+      · by_cases hEq : b' = x
+        · simp [hEq]
+        · simp [hmem, hEq]
+
+private theorem rowPatternM_ret {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (B : Matrix (Fin k) (Fin (r * (p * v))) R)
+    (row : Fin k) (reg : Fin r) :
+    (rowPatternM B row reg).ret = patternIndex B row reg := by
+  unfold rowPatternM
+  rw [TimeM.ret_bind, foldlTimeM_ret, TimeM.ret_pure]
+  apply (BitString.equivFin p).symm.injective
+  rw [Equiv.symm_apply_apply, equivFin_symm_patternIndex]
+  funext b'
+  have h := rowPatternM_foldl_ret B row reg (List.finRange p) (fun _ ↦ false) b'
+  simpa [List.mem_finRange, vecNonZeroM_ret, rowPattern_apply] using h
+
+private theorem rowPatternM_time {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (B : Matrix (Fin k) (Fin (r * (p * v))) R)
+    (row : Fin k) (reg : Fin r) :
+    (rowPatternM B row reg).time = p * v := by
+  unfold rowPatternM
+  rw [TimeM.time_bind, TimeM.time_pure, add_zero]
+  rw [foldlTimeM_time_of_indep _ (fun _ ↦ v) (fun _ b ↦ by simp [vecNonZeroM_time])]
+  simp
+
 /-- Single-pass preprocessing of `B` (`fig:fps`, `main.tex:617-655`): scans all `k * (r * (p * v))`
-entries of `B` once and stores the flat row-major array of pattern indices
-`fps : Fin (k * r) → Fin (2 ^ p)`. -/
+entries of `B` sequentially across `(row, reg, b, l)` and stores the flat row-major array of
+pattern indices `fps : Fin (k * r) → Fin (2 ^ p)`. -/
 def preprocessB {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
     (B : Matrix (Fin k) (Fin (r * (p * v))) R) :
-    TimeM ℕ (Fin (k * r) → Fin (2 ^ p)) := do
-  TimeM.tick (k * (r * (p * v)))
-  pure fun idx ↦
-    let coords := finProdFinEquiv.symm idx
-    patternIndex B coords.1 coords.2
+    TimeM ℕ (Fin (k * r) → Fin (2 ^ p)) :=
+  foldlTimeM
+    (fun fpsRow row ↦
+      foldlTimeM
+        (fun fpsReg reg ↦ do
+          let idx ← rowPatternM B row reg
+          let pos := finProdFinEquiv (row, reg)
+          pure (fun i ↦ if i = pos then idx else fpsReg i))
+        fpsRow (List.finRange r))
+    (fun _ ↦ 0) (List.finRange k)
+
+private theorem preprocessB_inner_foldl_ret {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (B : Matrix (Fin k) (Fin (r * (p * v))) R) (row : Fin k)
+    (xs : List (Fin r)) (init : Fin (k * r) → Fin (2 ^ p)) (pos : Fin (k * r)) :
+    xs.foldl
+      (fun fpsReg reg i ↦
+        if i = finProdFinEquiv (row, reg) then (rowPatternM B row reg).ret else fpsReg i)
+      init pos =
+      let coords := finProdFinEquiv.symm pos
+      if coords.1 = row ∧ coords.2 ∈ xs then patternIndex B row coords.2 else init pos := by
+  induction xs generalizing init with
+  | nil => simp
+  | cons x xs ih =>
+      rw [List.foldl_cons, ih]
+      dsimp only
+      by_cases hPos : pos = finProdFinEquiv (row, x)
+      · subst hPos
+        have hSymm : finProdFinEquiv.symm (finProdFinEquiv (row, x)) = (row, x) :=
+          Equiv.symm_apply_apply _ _
+        by_cases hmem : x ∈ xs
+        · simp [hSymm, hmem]
+        · simp [hSymm, hmem, rowPatternM_ret]
+      · have hPairNe : ¬ ((finProdFinEquiv.symm pos).1 = row ∧
+            (finProdFinEquiv.symm pos).2 = x) := by
+          rintro ⟨h1, h2⟩
+          exact hPos ((finProdFinEquiv.symm_apply_eq).mp (Prod.ext h1 h2))
+        have hMem : ((finProdFinEquiv.symm pos).1 = row ∧
+            (finProdFinEquiv.symm pos).2 ∈ x :: xs) ↔
+            ((finProdFinEquiv.symm pos).1 = row ∧
+            (finProdFinEquiv.symm pos).2 ∈ xs) := by
+          simp only [List.mem_cons]
+          exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, h2.resolve_left (fun hx ↦ hPairNe ⟨h1, hx⟩)⟩,
+            fun ⟨h1, h2⟩ ↦ ⟨h1, Or.inr h2⟩⟩
+        simp only [hPos, hMem, ↓reduceIte]
+
+private theorem preprocessB_outer_foldl_ret {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (B : Matrix (Fin k) (Fin (r * (p * v))) R)
+    (xs : List (Fin k)) (init : Fin (k * r) → Fin (2 ^ p)) (row : Fin k) (reg : Fin r) :
+    xs.foldl
+      (fun fpsRow row' ↦
+        (foldlTimeM
+          (fun fpsReg reg' ↦ do
+            let idx ← rowPatternM B row' reg'
+            let pos := finProdFinEquiv (row', reg')
+            pure (fun i ↦ if i = pos then idx else fpsReg i))
+          fpsRow (List.finRange r)).ret)
+      init (finProdFinEquiv (row, reg)) =
+      if row ∈ xs then patternIndex B row reg else init (finProdFinEquiv (row, reg)) := by
+  induction xs generalizing init with
+  | nil => simp
+  | cons x xs ih =>
+      simp only [List.foldl_cons, List.mem_cons]
+      rw [ih]
+      by_cases hmem : row ∈ xs
+      · simp [hmem]
+      · rw [foldlTimeM_ret]
+        have hIn := preprocessB_inner_foldl_ret B x (List.finRange r) init
+          (finProdFinEquiv (row, reg))
+        simp only [TimeM.ret_bind, TimeM.ret_pure] at hIn ⊢
+        rw [hIn]
+        simp only [Equiv.symm_apply_apply, List.mem_finRange, and_true]
+        by_cases hEq : row = x
+        · simp [hEq]
+        · simp [hmem, hEq]
 
 /-- Return value of `preprocessB` at flat index `finProdFinEquiv (row, reg)`. -/
 @[simp]
 theorem preprocessB_ret_apply {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
     (B : Matrix (Fin k) (Fin (r * (p * v))) R) (row : Fin k) (reg : Fin r) :
     (preprocessB B).ret (finProdFinEquiv (row, reg)) = patternIndex B row reg := by
-  change patternIndex B (finProdFinEquiv.symm (finProdFinEquiv (row, reg))).1
-    (finProdFinEquiv.symm (finProdFinEquiv (row, reg))).2 = patternIndex B row reg
-  rw [Equiv.symm_apply_apply]
+  unfold preprocessB
+  rw [foldlTimeM_ret]
+  have h := preprocessB_outer_foldl_ret B (List.finRange k) (fun _ ↦ 0) row reg
+  simpa [List.mem_finRange] using h
 
 /-- Preprocessing `B` scans each entry once: exact entry-comparison cost `k * (r * (p * v))`. -/
 @[simp]
 theorem preprocessB_time {k r p v : ℕ} {R : Type*} [Zero R] [DecidableEq R]
     (B : Matrix (Fin k) (Fin (r * (p * v))) R) :
     (preprocessB B).time = k * (r * (p * v)) := by
-  simp [preprocessB]
+  unfold preprocessB
+  have hRow : ∀ (fpsRow : Fin (k * r) → Fin (2 ^ p)) (row : Fin k),
+      (foldlTimeM
+        (fun fpsReg reg ↦ do
+          let idx ← rowPatternM B row reg
+          let pos := finProdFinEquiv (row, reg)
+          pure (fun i ↦ if i = pos then idx else fpsReg i))
+        fpsRow (List.finRange r)).time = r * (p * v) := by
+    intro fpsRow row
+    rw [foldlTimeM_time_of_indep _ (fun _ ↦ p * v) (fun _ reg ↦ by simp [rowPatternM_time])]
+    simp
+  rw [foldlTimeM_time_of_indep _ (fun _ ↦ r * (p * v)) hRow]
+  simp
 
 /-- Extract region `reg` of row `row` as a length-`p * v` slice. -/
 def rowRegion {k r p v : ℕ} {R : Type*}
@@ -852,13 +1025,102 @@ def IsBSROf {m k : ℕ} {R : Type*} [Zero R]
     (bsr.offsets i).length = bsr.count i ∧
     ∀ j : Fin k, j ∈ bsr.offsets i ↔ A i j ≠ 0
 
+/-- Row-scanning inner loop of `preprocessBSR` (`fig:block_csr`, `main.tex:686-699`): inspects
+each column `j` of row `i` in `A`, ticking `1` per entry check and appending non-zero column
+offsets in ascending order. -/
+private def preprocessBSRRow {m k : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (A : Matrix (Fin m) (Fin k) R) (i : Fin m) : TimeM ℕ (List (Fin k)) :=
+  foldlTimeM
+    (fun acc j ↦ do
+      TimeM.tick 1
+      pure (if A i j ≠ 0 then acc ++ [j] else acc))
+    [] (List.finRange k)
+
+private theorem preprocessBSRRow_foldl_ret {m k : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (A : Matrix (Fin m) (Fin k) R) (i : Fin m) (init xs : List (Fin k)) :
+    xs.foldl (fun acc j ↦ if A i j ≠ 0 then acc ++ [j] else acc) init =
+      init ++ xs.filter (fun j ↦ decide (A i j ≠ 0)) := by
+  induction xs generalizing init with
+  | nil => simp
+  | cons x xs ih =>
+      rw [List.foldl_cons, List.filter_cons, ih]
+      by_cases hx : A i x ≠ 0
+      · simp [hx]
+      · simp [hx]
+
+private theorem preprocessBSRRow_ret {m k : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (A : Matrix (Fin m) (Fin k) R) (i : Fin m) :
+    (preprocessBSRRow A i).ret = (List.finRange k).filter (fun j ↦ decide (A i j ≠ 0)) := by
+  unfold preprocessBSRRow
+  rw [foldlTimeM_ret]
+  simpa using preprocessBSRRow_foldl_ret A i [] (List.finRange k)
+
+private theorem preprocessBSRRow_time {m k : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (A : Matrix (Fin m) (Fin k) R) (i : Fin m) :
+    (preprocessBSRRow A i).time = k := by
+  unfold preprocessBSRRow
+  rw [foldlTimeM_time_of_indep _ (fun _ ↦ 1) (fun _ _ ↦ by simp)]
+  simp
+
 /-- Single-pass blocked sparse row preprocessing of `A` (`fig:block_csr`, `main.tex:686-699`),
-scanning all `m * k` entries once. -/
+scanning all `m * k` entries sequentially row-by-row and entry-by-entry. -/
 def preprocessBSR {m k : ℕ} {R : Type*} [Zero R] [DecidableEq R]
-    (A : Matrix (Fin m) (Fin k) R) : TimeM ℕ (BlockedSparseRow m k) := do
-  TimeM.tick (m * k)
-  let offs : Fin m → List (Fin k) := fun i ↦ (List.finRange k).filter fun j ↦ decide (A i j ≠ 0)
-  pure ⟨fun i ↦ (offs i).length, offs⟩
+    (A : Matrix (Fin m) (Fin k) R) : TimeM ℕ (BlockedSparseRow m k) :=
+  foldlTimeM
+    (fun bsr i ↦ do
+      let offs ← preprocessBSRRow A i
+      pure
+        { count := fun i' ↦ if i' = i then offs.length else bsr.count i'
+          offsets := fun i' ↦ if i' = i then offs else bsr.offsets i' })
+    ⟨fun _ ↦ 0, fun _ ↦ []⟩ (List.finRange m)
+
+private theorem preprocessBSR_foldl_ret {m k : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (A : Matrix (Fin m) (Fin k) R) (xs : List (Fin m))
+    (init : BlockedSparseRow m k) (i : Fin m) :
+    let res := xs.foldl
+      (fun bsr r ↦
+        let offs := (preprocessBSRRow A r).ret
+        { count := fun i' ↦ if i' = r then offs.length else bsr.count i'
+          offsets := fun i' ↦ if i' = r then offs else bsr.offsets i' })
+      init
+    res.offsets i = (if i ∈ xs then (preprocessBSRRow A i).ret else init.offsets i) ∧
+      res.count i =
+        (if i ∈ xs then ((preprocessBSRRow A i).ret).length else init.count i) := by
+  induction xs generalizing init with
+  | nil => simp
+  | cons x xs ih =>
+      simp only [List.foldl_cons, List.mem_cons]
+      have h := ih
+        { count := fun i' ↦ if i' = x then (preprocessBSRRow A x).ret.length else init.count i'
+          offsets := fun i' ↦ if i' = x then (preprocessBSRRow A x).ret else init.offsets i' }
+      rcases h with ⟨hOff, hCnt⟩
+      constructor
+      · rw [hOff]
+        by_cases hmem : i ∈ xs
+        · simp [hmem]
+        · by_cases hEq : i = x <;> simp [hmem, hEq]
+      · rw [hCnt]
+        by_cases hmem : i ∈ xs
+        · simp [hmem]
+        · by_cases hEq : i = x <;> simp [hmem, hEq]
+
+private theorem preprocessBSR_ret_offsets {m k : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (A : Matrix (Fin m) (Fin k) R) (i : Fin m) :
+    (preprocessBSR A).ret.offsets i = (List.finRange k).filter (fun j ↦ decide (A i j ≠ 0)) := by
+  unfold preprocessBSR
+  rw [foldlTimeM_ret]
+  have h := (preprocessBSR_foldl_ret A (List.finRange m) ⟨fun _ ↦ 0, fun _ ↦ []⟩ i).1
+  simpa [TimeM.ret_bind, TimeM.ret_pure, List.mem_finRange, preprocessBSRRow_ret] using h
+
+private theorem preprocessBSR_ret_count {m k : ℕ} {R : Type*} [Zero R] [DecidableEq R]
+    (A : Matrix (Fin m) (Fin k) R) (i : Fin m) :
+    (preprocessBSR A).ret.count i = ((preprocessBSR A).ret.offsets i).length := by
+  unfold preprocessBSR
+  rw [foldlTimeM_ret]
+  simp only [TimeM.ret_bind, TimeM.ret_pure]
+  have h := preprocessBSR_foldl_ret A (List.finRange m) ⟨fun _ ↦ 0, fun _ ↦ []⟩ i
+  simp only [List.mem_finRange, ↓reduceIte] at h
+  rw [h.1, h.2]
 
 /-- Preprocessing `A` into blocked sparse row format takes `m * k` entry checks (`O(n^2)` for
 square matrices). -/
@@ -866,15 +1128,18 @@ square matrices). -/
 theorem preprocessBSR_time {m k : ℕ} {R : Type*} [Zero R] [DecidableEq R]
     (A : Matrix (Fin m) (Fin k) R) :
     (preprocessBSR A).time = m * k := by
-  simp [preprocessBSR]
+  unfold preprocessBSR
+  rw [foldlTimeM_time_of_indep _ (fun _ ↦ k) (fun _ i ↦ by simp [preprocessBSRRow_time])]
+  simp
 
 /-- `preprocessBSR A` produces a valid blocked sparse row encoding of `A`. -/
 theorem preprocessBSR_isBSROf {m k : ℕ} {R : Type*} [Zero R] [DecidableEq R]
     (A : Matrix (Fin m) (Fin k) R) :
     IsBSROf A (preprocessBSR A).ret := by
   intro i
+  rw [preprocessBSR_ret_count, preprocessBSR_ret_offsets]
   refine ⟨(List.nodup_finRange k).filter _, rfl, fun j ↦ ?_⟩
-  simp [preprocessBSR, List.mem_finRange]
+  simp [List.mem_finRange]
 
 /-- In any valid BSR encoding of `A`, row `i`'s count equals `nnzRow A i`. -/
 theorem bsr_count_eq_nnzRow {m k : ℕ} {R : Type*} [Zero R] [DecidableEq R]
@@ -913,7 +1178,7 @@ theorem preprocessBSR_full_row_offsets {m k : ℕ} {R : Type*} [Zero R] [Decidab
     (preprocessBSR A).ret.offsets i = List.finRange k := by
   have hAll : ∀ j : Fin k, A i j ≠ 0 :=
     (bsr_full_row_iff (preprocessBSR_isBSROf A) i).mp hFull
-  change (List.finRange k).filter (fun j ↦ decide (A i j ≠ 0)) = List.finRange k
+  rw [preprocessBSR_ret_offsets]
   exact List.filter_eq_self.mpr fun j _ ↦ decide_eq_true (hAll j)
 
 /-- BSR-optimized MMM (`fig:block_csr`, `main.tex:686-699`): iterates directly over the precomputed

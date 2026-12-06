@@ -41,8 +41,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `\label{sec:Dense_Preconditioners}`,
-  `\label{eq:Lower_bound_Alg_Conect}` (`ex_article.tex:1550–1752`): `projSubblock₂`,
+- Section 4.3.2, Lemma 4.9, and Eq. (4.54) (`ex_article.tex:1550–1752`): `projSubblock₂`,
   `deflatedSystemMat`, `onesUnitaryMatrixU_mul_nonlocalSystem_mul_U`,
   `projSubblock₂_conj_dense_eq`, `densePrecond_spectral_control`,
   `densePrecond_spectral_control_Q`, `densePrecond_spectral_control_U`,
@@ -82,8 +81,7 @@ noncomputable def deflatedSystemMat (G : GraphLaplacianKernel m) (lam μ : ℝ) 
 
 theorem deflatedSystemMat_def (G : GraphLaplacianKernel m) (lam μ : ℝ) :
     deflatedSystemMat G lam μ =
-      nonlocalSystemMatrix lam μ G.mat - (lam / (m + 1 : ℝ)) • onesMatrix m := by
-  rfl
+      nonlocalSystemMatrix lam μ G.mat - (lam / (m + 1 : ℝ)) • onesMatrix m := by rfl
 
 theorem deflatedSystemMat_isHermitian (G : GraphLaplacianKernel m) (lam μ : ℝ) :
     (deflatedSystemMat G lam μ).IsHermitian := by
@@ -106,7 +104,7 @@ theorem deflatedSystemMat_mulVec_ones (G : GraphLaplacianKernel m) (lam μ : ℝ
 theorem deflatedSystemMat_mulVec_of_orth (G : GraphLaplacianKernel m) (lam μ : ℝ)
     {v : Fin (m + 1) → ℝ} (hv : onesVec m ⬝ᵥ v = 0) :
     deflatedSystemMat G lam μ *ᵥ v = nonlocalSystemMatrix lam μ G.mat *ᵥ v := by
-  rw [deflatedSystemMat_def, Matrix.sub_mulVec, Matrix.smul_mulVec]
+  rw [deflatedSystemMat_def G lam μ, Matrix.sub_mulVec, Matrix.smul_mulVec]
   have h0 : onesMatrix m *ᵥ v = 0 := by
     ext i
     simpa [Matrix.mulVec, dotProduct] using hv

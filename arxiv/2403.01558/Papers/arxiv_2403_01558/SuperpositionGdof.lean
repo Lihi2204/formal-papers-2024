@@ -58,140 +58,138 @@ private theorem hockeyStick_shifted_Ico {M w : ℕ} (hw : w ≤ M) (s : ℕ) :
 /-- One-step difference identity relating cumulative information loads `L_k(Q)` to sub-signal
 loads `ℓ_k(Q)` (`L_k(Q) - L_{k-1}(Q) = ℓ_k(Q)` with `L_0(Q) = 0`), proved directly from
 `hockeyStick_Ico` and Pascal's identity. -/
-theorem cumulLoad_sub_prev_eq_subsignalLoad {K t : ℕ} (ht : 1 ≤ t) (Q : QualityProfile K)
-    (k : Fin K) :
+theorem cumulLoad_sub_prev_eq_subsignalLoad {K t : ℕ} (Q : QualityProfile K) (k : Fin K) :
     cumulLoad K t Q k -
         (if hk : 0 < k.1 then cumulLoad K t Q ⟨k.1 - 1, by omega⟩ else 0) =
       subsignalLoad K t Q k := by
-  rcases k with ⟨_ | w, hk⟩
-  · simp [cumulLoad_zero, subsignalLoad_zero]
-  · obtain ⟨s, rfl⟩ : ∃ s, t = s + 1 := ⟨t - 1, by omega⟩
-    simp only [Nat.succ_pos', ↓reduceDIte, Nat.add_sub_cancel]
-    rw [cumulLoad_def, cumulLoad_def, subsignalLoad_def]
-    simp only [Nat.succ_pos', ↓reduceDIte, Nat.add_sub_cancel, qualityLayer_succ]
-    rw [Finset.sum_range_succ]
-    have hlast : qualityAt Q (w + 1) * (Nat.choose (K - (w + 1 + 1) + (w + 1)) (s + 1) : ℝ) =
-        Q.Q ⟨w + 1, hk⟩ * (Nat.choose (K - 1) (s + 1) : ℝ) := by
-      rw [qualityAt_of_lt Q hk]
-      have hidx : K - (w + 1 + 1) + (w + 1) = K - 1 := by omega
-      rw [hidx]
-    rw [hlast]
-    have hdiff :
-        ∑ j ∈ Finset.range (w + 1),
-            qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) (s + 1) : ℝ) -
+  rcases Nat.eq_zero_or_pos t with rfl | ht
+  · rcases k with ⟨_ | w, hk⟩
+    · simp [cumulLoad_zero, subsignalLoad_zero]
+    · simp only [Nat.succ_pos', ↓reduceDIte, Nat.add_sub_cancel, subsignalLoad_t_zero]
+      rw [cumulLoad_def, cumulLoad_def, Finset.sum_range_succ, qualityAt_of_lt Q hk]
+      simp
+  · rcases k with ⟨_ | w, hk⟩
+    · simp [cumulLoad_zero, subsignalLoad_zero]
+    · obtain ⟨s, rfl⟩ : ∃ s, t = s + 1 := ⟨t - 1, by omega⟩
+      simp only [Nat.succ_pos', ↓reduceDIte, Nat.add_sub_cancel]
+      rw [cumulLoad_def, cumulLoad_def, subsignalLoad_def]
+      simp only [Nat.succ_pos', ↓reduceDIte, Nat.add_sub_cancel, qualityLayer_succ,
+        ite_eq_left (by omega : 1 ≤ s + 1), Nat.add_sub_cancel]
+      rw [Finset.sum_range_succ]
+      have hlast : qualityAt Q (w + 1) * (Nat.choose (K - (w + 1 + 1) + (w + 1)) (s + 1) : ℝ) =
+          Q.Q ⟨w + 1, hk⟩ * (Nat.choose (K - 1) (s + 1) : ℝ) := by
+        rw [qualityAt_of_lt Q hk]
+        have hidx : K - (w + 1 + 1) + (w + 1) = K - 1 := by omega
+        rw [hidx]
+      rw [hlast]
+      have hdiff :
           ∑ j ∈ Finset.range (w + 1),
-            qualityAt Q j * (Nat.choose (K - (w + 1) + j) (s + 1) : ℝ) =
-        -(∑ j ∈ Finset.range (w + 1),
-            qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) s : ℝ)) := by
-      rw [← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun j hj => ?_
-      rw [Finset.mem_range] at hj
-      have hpas : Nat.choose (K - (w + 1) + j) (s + 1) =
-          Nat.choose (K - (w + 1 + 1) + j) s + Nat.choose (K - (w + 1 + 1) + j) (s + 1) := by
-        have hstep : K - (w + 1) + j = (K - (w + 1 + 1) + j) + 1 := by omega
-        rw [hstep, Nat.choose_succ_succ]
-      have hpasR : (Nat.choose (K - (w + 1) + j) (s + 1) : ℝ) =
-          (Nat.choose (K - (w + 1 + 1) + j) s : ℝ) +
-            (Nat.choose (K - (w + 1 + 1) + j) (s + 1) : ℝ) := by exact_mod_cast hpas
-      rw [hpasR]; ring
-    have hico :
-        ∑ i ∈ Finset.Ico 1 (w + 1),
-            (Q.Q ⟨w, by omega⟩ - qualityAt Q (i - 1)) *
-              (Nat.choose (K - (w + 1 + 1) + i - 1) s : ℝ) =
-          Q.Q ⟨w, by omega⟩ *
-              ((Nat.choose (K - 2) (s + 1) : ℝ) - (Nat.choose (K - (w + 1 + 1)) (s + 1) : ℝ)) -
-            ∑ j ∈ Finset.range w,
-              qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) s : ℝ) := by
-      have hreindex :
+              qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) (s + 1) : ℝ) -
+            ∑ j ∈ Finset.range (w + 1),
+              qualityAt Q j * (Nat.choose (K - (w + 1) + j) (s + 1) : ℝ) =
+          -(∑ j ∈ Finset.range (w + 1),
+              qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) s : ℝ)) := by
+        rw [← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun j hj => ?_
+        rw [Finset.mem_range] at hj
+        have hpas : Nat.choose (K - (w + 1) + j) (s + 1) =
+            Nat.choose (K - (w + 1 + 1) + j) s + Nat.choose (K - (w + 1 + 1) + j) (s + 1) := by
+          have hstep : K - (w + 1) + j = (K - (w + 1 + 1) + j) + 1 := by omega
+          rw [hstep, Nat.choose_succ_succ]
+        have hpasR : (Nat.choose (K - (w + 1) + j) (s + 1) : ℝ) =
+            (Nat.choose (K - (w + 1 + 1) + j) s : ℝ) +
+              (Nat.choose (K - (w + 1 + 1) + j) (s + 1) : ℝ) := by exact_mod_cast hpas
+        rw [hpasR]; ring
+      have hico :
           ∑ i ∈ Finset.Ico 1 (w + 1),
               (Q.Q ⟨w, by omega⟩ - qualityAt Q (i - 1)) *
                 (Nat.choose (K - (w + 1 + 1) + i - 1) s : ℝ) =
-            ∑ j ∈ Finset.range w,
-              (Q.Q ⟨w, by omega⟩ - qualityAt Q j) *
-                (Nat.choose (K - (w + 1 + 1) + j) s : ℝ) := by
-        refine Finset.sum_bij (fun i _ => i - 1) ?_ ?_ ?_ ?_
-        · intro i hi; rw [Finset.mem_Ico] at hi; exact Finset.mem_range.mpr (by omega)
-        · intro i₁ hi₁ i₂ hi₂ h; rw [Finset.mem_Ico] at hi₁ hi₂; omega
-        · intro j hj; rw [Finset.mem_range] at hj
-          exact ⟨j + 1, Finset.mem_Ico.mpr ⟨by omega, by omega⟩, by omega⟩
-        · intro i hi; rw [Finset.mem_Ico] at hi
-          have hidx : K - (w + 1 + 1) + i - 1 = K - (w + 1 + 1) + (i - 1) := by omega
-          rw [hidx]
-      rw [hreindex]
-      simp_rw [sub_mul]
-      rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
-      have hhs : ∑ j ∈ Finset.range w, Nat.choose (K - (w + 1 + 1) + j) s =
-          Nat.choose (K - 2) (s + 1) - Nat.choose (K - (w + 1 + 1)) (s + 1) := by
-        have hidx : ∀ j, K - (w + 1 + 1) + j = (K - 2) - w + j := fun j => by omega
-        simp_rw [hidx]
-        have hres := hockeyStick_shifted_Ico (M := K - 2) (w := w) (by omega) s
-        have hsub : K - (w + 1 + 1) = K - 2 - w := by omega
-        rw [hsub]; exact hres
-      have hhsR : (∑ j ∈ Finset.range w, (Nat.choose (K - (w + 1 + 1) + j) s : ℝ)) =
-          (Nat.choose (K - 2) (s + 1) : ℝ) - (Nat.choose (K - (w + 1 + 1)) (s + 1) : ℝ) := by
-        have hle : Nat.choose (K - (w + 1 + 1)) (s + 1) ≤ Nat.choose (K - 2) (s + 1) :=
-          Nat.choose_le_choose (s + 1) (by omega)
-        rw [← Nat.cast_sum, hhs, Nat.cast_sub hle]
-      rw [hhsR]
-    have hpasTop : (Nat.choose (K - 1) (s + 1) : ℝ) =
-        (Nat.choose (K - 2) s : ℝ) + (Nat.choose (K - 2) (s + 1) : ℝ) := by
-      have hnat : Nat.choose (K - 1) (s + 1) =
-          Nat.choose (K - 2) s + Nat.choose (K - 2) (s + 1) := by
-        have hstep : K - 1 = (K - 2) + 1 := by omega
-        rw [hstep, Nat.choose_succ_succ]
-      exact_mod_cast hnat
-    have hsumLast :
-        ∑ j ∈ Finset.range (w + 1), qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) s : ℝ) =
-          (∑ j ∈ Finset.range w, qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) s : ℝ)) +
-            Q.Q ⟨w, by omega⟩ * (Nat.choose (K - 2) s : ℝ) := by
-      rw [Finset.sum_range_succ, qualityAt_of_lt Q (by omega)]
-      have hidx : K - (w + 1 + 1) + w = K - 2 := by omega
-      rw [hidx]
-    calc
-      ∑ j ∈ Finset.range (w + 1), qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) (s + 1) : ℝ) +
-          Q.Q ⟨w + 1, hk⟩ * (Nat.choose (K - 1) (s + 1) : ℝ) -
-        ∑ j ∈ Finset.range (w + 1), qualityAt Q j * (Nat.choose (K - (w + 1) + j) (s + 1) : ℝ)
-        = Q.Q ⟨w + 1, hk⟩ * (Nat.choose (K - 1) (s + 1) : ℝ) +
-            (∑ j ∈ Finset.range (w + 1),
-                qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) (s + 1) : ℝ) -
-              ∑ j ∈ Finset.range (w + 1),
-                qualityAt Q j * (Nat.choose (K - (w + 1) + j) (s + 1) : ℝ)) := by ring
-      _ = (Q.Q ⟨w + 1, hk⟩ - Q.Q ⟨w, by omega⟩) * (Nat.choose (K - 1) (s + 1) : ℝ) +
-            (Q.Q ⟨w, by omega⟩ * (Nat.choose (K - (w + 1 + 1)) (s + 1) : ℝ) +
-              ∑ i ∈ Finset.Ico 1 (w + 1),
+            Q.Q ⟨w, by omega⟩ *
+                ((Nat.choose (K - 2) (s + 1) : ℝ) - (Nat.choose (K - (w + 1 + 1)) (s + 1) : ℝ)) -
+              ∑ j ∈ Finset.range w,
+                qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) s : ℝ) := by
+        have hreindex :
+            ∑ i ∈ Finset.Ico 1 (w + 1),
                 (Q.Q ⟨w, by omega⟩ - qualityAt Q (i - 1)) *
-                  (Nat.choose (K - (w + 1 + 1) + i - 1) s : ℝ)) := by
-          rw [hdiff, hico, hsumLast, hpasTop]; ring
+                  (Nat.choose (K - (w + 1 + 1) + i - 1) s : ℝ) =
+              ∑ j ∈ Finset.range w,
+                (Q.Q ⟨w, by omega⟩ - qualityAt Q j) *
+                  (Nat.choose (K - (w + 1 + 1) + j) s : ℝ) := by
+          refine Finset.sum_bij (fun i _ => i - 1) ?_ ?_ ?_ ?_
+          · intro i hi; rw [Finset.mem_Ico] at hi; exact Finset.mem_range.mpr (by omega)
+          · intro i₁ hi₁ i₂ hi₂ h; rw [Finset.mem_Ico] at hi₁ hi₂; omega
+          · intro j hj; rw [Finset.mem_range] at hj
+            exact ⟨j + 1, Finset.mem_Ico.mpr ⟨by omega, by omega⟩, by omega⟩
+          · intro i hi; rw [Finset.mem_Ico] at hi
+            have hidx : K - (w + 1 + 1) + i - 1 = K - (w + 1 + 1) + (i - 1) := by omega
+            rw [hidx]
+        rw [hreindex]
+        simp_rw [sub_mul]
+        rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+        have hhs : ∑ j ∈ Finset.range w, Nat.choose (K - (w + 1 + 1) + j) s =
+            Nat.choose (K - 2) (s + 1) - Nat.choose (K - (w + 1 + 1)) (s + 1) := by
+          have hidx : ∀ j, K - (w + 1 + 1) + j = (K - 2) - w + j := fun j => by omega
+          simp_rw [hidx]
+          have hres := hockeyStick_shifted_Ico (M := K - 2) (w := w) (by omega) s
+          have hsub : K - (w + 1 + 1) = K - 2 - w := by omega
+          rw [hsub]; exact hres
+        have hhsR : (∑ j ∈ Finset.range w, (Nat.choose (K - (w + 1 + 1) + j) s : ℝ)) =
+            (Nat.choose (K - 2) (s + 1) : ℝ) - (Nat.choose (K - (w + 1 + 1)) (s + 1) : ℝ) := by
+          have hle : Nat.choose (K - (w + 1 + 1)) (s + 1) ≤ Nat.choose (K - 2) (s + 1) :=
+            Nat.choose_le_choose (s + 1) (by omega)
+          rw [← Nat.cast_sum, hhs, Nat.cast_sub hle]
+        rw [hhsR]
+      have hpasTop : (Nat.choose (K - 1) (s + 1) : ℝ) =
+          (Nat.choose (K - 2) s : ℝ) + (Nat.choose (K - 2) (s + 1) : ℝ) := by
+        have hnat : Nat.choose (K - 1) (s + 1) =
+            Nat.choose (K - 2) s + Nat.choose (K - 2) (s + 1) := by
+          have hstep : K - 1 = (K - 2) + 1 := by omega
+          rw [hstep, Nat.choose_succ_succ]
+        exact_mod_cast hnat
+      have hsumLast :
+          ∑ j ∈ Finset.range (w + 1), qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) s : ℝ) =
+            (∑ j ∈ Finset.range w, qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) s : ℝ)) +
+              Q.Q ⟨w, by omega⟩ * (Nat.choose (K - 2) s : ℝ) := by
+        rw [Finset.sum_range_succ, qualityAt_of_lt Q (by omega)]
+        have hidx : K - (w + 1 + 1) + w = K - 2 := by omega
+        rw [hidx]
+      calc
+        ∑ j ∈ Finset.range (w + 1), qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) (s + 1) : ℝ) +
+            Q.Q ⟨w + 1, hk⟩ * (Nat.choose (K - 1) (s + 1) : ℝ) -
+          ∑ j ∈ Finset.range (w + 1), qualityAt Q j * (Nat.choose (K - (w + 1) + j) (s + 1) : ℝ)
+          = Q.Q ⟨w + 1, hk⟩ * (Nat.choose (K - 1) (s + 1) : ℝ) +
+              (∑ j ∈ Finset.range (w + 1),
+                  qualityAt Q j * (Nat.choose (K - (w + 1 + 1) + j) (s + 1) : ℝ) -
+                ∑ j ∈ Finset.range (w + 1),
+                  qualityAt Q j * (Nat.choose (K - (w + 1) + j) (s + 1) : ℝ)) := by ring
+        _ = (Q.Q ⟨w + 1, hk⟩ - Q.Q ⟨w, by omega⟩) * (Nat.choose (K - 1) (s + 1) : ℝ) +
+              (Q.Q ⟨w, by omega⟩ * (Nat.choose (K - (w + 1 + 1)) (s + 1) : ℝ) +
+                ∑ i ∈ Finset.Ico 1 (w + 1),
+                  (Q.Q ⟨w, by omega⟩ - qualityAt Q (i - 1)) *
+                    (Nat.choose (K - (w + 1 + 1) + i - 1) s : ℝ)) := by
+            rw [hdiff, hico, hsumLast, hpasTop]; ring
 
 /-- Monotonicity of cumulative information loads `L_w(Q)` with respect to user index `w`. -/
 theorem cumulLoad_mono (K t : ℕ) (Q : QualityProfile K) : Monotone (cumulLoad K t Q) := by
-  rcases Nat.eq_zero_or_pos t with rfl | ht
-  · rintro ⟨w₁, hw₁K⟩ ⟨w₂, hw₂K⟩ hw
-    simp only [Fin.mk_le_mk] at hw
-    rw [cumulLoad_def, cumulLoad_def]
-    simp only [Nat.choose_zero_right, Nat.cast_one, mul_one]
-    refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (by omega)) fun j hj _ => ?_
-    rw [Finset.mem_range] at hj
-    rw [qualityAt_of_lt Q (by omega)]
-    exact Q.Q_nonneg _
-  · have hstep : ∀ (i : ℕ) (hi : i + 1 < K),
-        cumulLoad K t Q ⟨i, by omega⟩ ≤ cumulLoad K t Q ⟨i + 1, hi⟩ := by
-      intro i hi
-      have hdiff := cumulLoad_sub_prev_eq_subsignalLoad ht Q ⟨i + 1, hi⟩
-      simp only [Nat.succ_pos', ↓reduceDIte, Nat.add_sub_cancel] at hdiff
-      linarith [subsignalLoad_nonneg K t Q ⟨i + 1, hi⟩]
-    rintro ⟨w₁, hw₁K⟩ ⟨w₂, hw₂K⟩ hw
-    simp only [Fin.mk_le_mk] at hw
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hw
-    induction d with
-    | zero => simp
-    | succ d ih =>
-      exact le_trans (ih (by omega) (by omega)) (hstep (w₁ + d) hw₂K)
+  have hstep : ∀ (i : ℕ) (hi : i + 1 < K),
+      cumulLoad K t Q ⟨i, by omega⟩ ≤ cumulLoad K t Q ⟨i + 1, hi⟩ := by
+    intro i hi
+    have hdiff := cumulLoad_sub_prev_eq_subsignalLoad (t := t) Q ⟨i + 1, hi⟩
+    simp only [Nat.succ_pos', ↓reduceDIte, Nat.add_sub_cancel] at hdiff
+    linarith [subsignalLoad_nonneg K t Q ⟨i + 1, hi⟩]
+  rintro ⟨w₁, hw₁K⟩ ⟨w₂, hw₂K⟩ hw
+  simp only [Fin.mk_le_mk] at hw
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hw
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    exact le_trans (ih (by omega) (by omega)) (hstep (w₁ + d) hw₂K)
 
 /-! ## Bottleneck User Selection -/
 
 /-- Bottleneck user `w* ∈ Fin K` maximizing the normalized load-to-strength ratio
 `L_k(Q) / α_k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bottleneckUser (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfile K)
     [NeZero K] : Fin K :=
   Classical.choose <|
@@ -226,8 +224,8 @@ theorem bottleneckUser_spec (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfi
 /-! ## Superposition Power Exponents and Power Allocation -/
 
 /-- Power allocation exponent `π_n = (L_n(Q) / L_{w*}(Q)) * α_{w*}` for sub-signal `n`. -/
-@[expose] noncomputable def powerExponent (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfile K)
-    [NeZero K] (n : Fin K) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def powerExponent (K t : ℕ)
+    (ch : ChannelParams K) (Q : QualityProfile K) [NeZero K] (n : Fin K) : ℝ :=
   let w := bottleneckUser K t ch Q
   (cumulLoad K t Q n / cumulLoad K t Q w) * ch.α w
 
@@ -238,25 +236,23 @@ theorem powerExponent_def (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfile
         ch.α (bottleneckUser K t ch Q) := rfl
 
 /-- Preceding power exponent `π_{n-1}`, with boundary value `π_0 = 0` at `n = 0`. -/
-@[expose] noncomputable def prevPowerExponent (K t : ℕ) (ch : ChannelParams K)
-    (Q : QualityProfile K) [NeZero K] (n : Fin K) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def prevPowerExponent (K t : ℕ)
+    (ch : ChannelParams K) (Q : QualityProfile K) [NeZero K] (n : Fin K) : ℝ :=
   if h : 0 < n.1 then powerExponent K t ch Q ⟨n.1 - 1, by omega⟩ else 0
 
 @[simp]
 theorem prevPowerExponent_zero (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfile K)
     [NeZero K] :
-    prevPowerExponent K t ch Q 0 = 0 := by
-  simp [prevPowerExponent]
+    prevPowerExponent K t ch Q 0 = 0 := rfl
 
 @[simp]
 theorem prevPowerExponent_succ (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfile K)
     [NeZero K] (i : ℕ) (hi : i + 1 < K) :
-    prevPowerExponent K t ch Q ⟨i + 1, hi⟩ = powerExponent K t ch Q ⟨i, by omega⟩ := by
-  simp [prevPowerExponent]
+    prevPowerExponent K t ch Q ⟨i + 1, hi⟩ = powerExponent K t ch Q ⟨i, by omega⟩ := rfl
 
 /-- Transmit power `P_n(P) = P^{-π_{n-1}} - P^{-π_n}` allocated to sub-signal `x_n`. -/
-@[expose] noncomputable def subsignalPower (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfile K)
-    [NeZero K] (n : Fin K) (P : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def subsignalPower (K t : ℕ)
+    (ch : ChannelParams K) (Q : QualityProfile K) [NeZero K] (n : Fin K) (P : ℝ) : ℝ :=
   P ^ (-prevPowerExponent K t ch Q n) - P ^ (-powerExponent K t ch Q n)
 
 theorem subsignalPower_def (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfile K) [NeZero K]
@@ -367,7 +363,7 @@ theorem sum_subsignalPower_le_one (K t : ℕ) (ch : ChannelParams K) (Q : Qualit
 
 /-- Exponent gap identity `π_n - π_{n-1} = (ℓ_n(Q) / L_{w*}(Q)) * α_{w*}`. -/
 theorem powerExponent_sub_prev_eq {K t : ℕ} (ch : ChannelParams K) (Q : QualityProfile K)
-    [NeZero K] (ht : 1 ≤ t) (n : Fin K) :
+    [NeZero K] (n : Fin K) :
     powerExponent K t ch Q n - prevPowerExponent K t ch Q n =
       (subsignalLoad K t Q n / cumulLoad K t Q (bottleneckUser K t ch Q)) *
         ch.α (bottleneckUser K t ch Q) := by
@@ -379,13 +375,13 @@ theorem powerExponent_sub_prev_eq {K t : ℕ} (ch : ChannelParams K) (Q : Qualit
     split_ifs with h
     · rfl
     · simp
-  rw [powerExponent_def, hprev, ← sub_mul, ← sub_div, cumulLoad_sub_prev_eq_subsignalLoad ht Q n]
+  rw [powerExponent_def, hprev, ← sub_mul, ← sub_div, cumulLoad_sub_prev_eq_subsignalLoad Q n]
 
 /-! ## SIC / TIN Rate and Analytical GDoF Rate Limit -/
 
 /-- Achievable rate `r_n(P) = log(1 + SNR_n(P))` of decoding a sub-signal with power exponents
 `(π_prev, π_curr)` over a channel of strength `α` by treating weaker sub-signals as noise. -/
-@[expose] noncomputable def tinRate (α π_prev π_curr P : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def tinRate (α π_prev π_curr P : ℝ) : ℝ :=
   Real.log (1 + P ^ α * (P ^ (-π_prev) - P ^ (-π_curr)) / (1 + P ^ α * P ^ (-π_curr)))
 
 theorem tinRate_def (α π_prev π_curr P : ℝ) :
@@ -470,8 +466,8 @@ theorem tendsto_tinRate_div_log {α π_prev π_curr : ℝ} (h0 : 0 ≤ π_prev) 
     rwa [add_div, mul_div_cancel_right₀ _ (ne_of_gt hlogP)] at hdiv
 
 /-- Finite-SNR SIC/TIN decoding rate `r_n(P)` of sub-signal `n` at receiver `k`. -/
-@[expose] noncomputable def userSubsignalTinRate (K t : ℕ) (ch : ChannelParams K)
-    (Q : QualityProfile K) [NeZero K] (k n : Fin K) (P : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def userSubsignalTinRate (K t : ℕ)
+    (ch : ChannelParams K) (Q : QualityProfile K) [NeZero K] (k n : Fin K) (P : ℝ) : ℝ :=
   tinRate (ch.α k) (prevPowerExponent K t ch Q n) (powerExponent K t ch Q n) P
 
 theorem userSubsignalTinRate_def (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfile K)
@@ -482,13 +478,13 @@ theorem userSubsignalTinRate_def (K t : ℕ) (ch : ChannelParams K) (Q : Quality
 /-- GDoF decoding rate `R_n = (ℓ_n(Q) / L_{w*}(Q)) * α_{w*}` of any active sub-signal `n ≤ k` at
 receiver `k`. -/
 theorem tendsto_userSubsignalTinRate_div_log {K t : ℕ} (ch : ChannelParams K)
-    {Q : QualityProfile K} [NeZero K] (ht1 : 1 ≤ t) (htK : t < K) (hQ : IsPositiveQuality Q)
+    {Q : QualityProfile K} [NeZero K] (htK : t < K) (hQ : IsPositiveQuality Q)
     {k n : Fin K} (hnk : n ≤ k) (hn : 0 < subsignalLoad K t Q n) :
     Tendsto (fun P : ℝ => userSubsignalTinRate K t ch Q k n P / Real.log P) atTop
       (nhds ((subsignalLoad K t Q n / cumulLoad K t Q (bottleneckUser K t ch Q)) *
         ch.α (bottleneckUser K t ch Q))) := by
   set w := bottleneckUser K t ch Q
-  have hgap := powerExponent_sub_prev_eq ch Q ht1 n
+  have hgap := powerExponent_sub_prev_eq (t := t) ch Q n
   have hgap_pos : 0 < powerExponent K t ch Q n - prevPowerExponent K t ch Q n := by
     rw [hgap]
     exact mul_pos (div_pos hn (cumulLoad_pos htK hQ w)) (ch.α_pos w)
@@ -533,8 +529,8 @@ private theorem tendsto_log_one_add_div_log :
 
 /-- Physical finite-SNR delivery delay `ℓ_n(Q) / (choose K t * r_{k,n}(P))` required by user `k`
 to decode sub-signal `n`. -/
-@[expose] noncomputable def subsignalDelay (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfile K)
-    [NeZero K] (k n : Fin K) (P : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def subsignalDelay (K t : ℕ)
+    (ch : ChannelParams K) (Q : QualityProfile K) [NeZero K] (k n : Fin K) (P : ℝ) : ℝ :=
   (subsignalLoad K t Q n / (Nat.choose K t : ℝ)) / userSubsignalTinRate K t ch Q k n P
 
 theorem subsignalDelay_def (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfile K) [NeZero K]
@@ -544,7 +540,7 @@ theorem subsignalDelay_def (K t : ℕ) (ch : ChannelParams K) (Q : QualityProfil
 
 /-- Each active sub-signal `n ≤ k` achieves the target GNDT `T(K, γ, Q, α)` at receiver `k`. -/
 theorem gndtLimit_subsignalDelay {K t : ℕ} (ch : ChannelParams K) {Q : QualityProfile K}
-    [NeZero K] (ht1 : 1 ≤ t) (htK : t < K) (hQ : IsPositiveQuality Q) {k n : Fin K} (hnk : n ≤ k)
+    [NeZero K] (htK : t < K) (hQ : IsPositiveQuality Q) {k n : Fin K} (hnk : n ≤ k)
     (hn : 0 < subsignalLoad K t Q n) :
     gndtLimit (subsignalDelay K t ch Q k n) (deliveryTime K t ch Q) := by
   change Tendsto (fun P : ℝ => subsignalDelay K t ch Q k n P * Real.log (1 + P)) atTop
@@ -553,7 +549,7 @@ theorem gndtLimit_subsignalDelay {K t : ℕ} (ch : ChannelParams K) {Q : Quality
   set R := (subsignalLoad K t Q n / cumulLoad K t Q w) * ch.α w
   have hR_ne : R ≠ 0 :=
     ne_of_gt (mul_pos (div_pos hn (cumulLoad_pos htK hQ w)) (ch.α_pos w))
-  have hrate := tendsto_userSubsignalTinRate_div_log ch ht1 htK hQ hnk hn
+  have hrate := tendsto_userSubsignalTinRate_div_log ch htK hQ hnk hn
   have hquot :
       Tendsto (fun P : ℝ => (subsignalLoad K t Q n / (Nat.choose K t : ℝ)) /
           (userSubsignalTinRate K t ch Q k n P / Real.log P) *
@@ -568,8 +564,8 @@ theorem gndtLimit_subsignalDelay {K t : ℕ} (ch : ChannelParams K) {Q : Quality
   field_simp
 
 /-- Active `(user, sub-signal)` decoding pairs `(k, n)` with `n ≤ k` and `ℓ_n(Q) > 0`. -/
-@[expose] noncomputable def activeSubsignalPairs (K t : ℕ) (Q : QualityProfile K) :
-    Finset (Fin K × Fin K) :=
+@[expose, nolint defsWithUnderscore] noncomputable def activeSubsignalPairs (K t : ℕ)
+    (Q : QualityProfile K) : Finset (Fin K × Fin K) :=
   Finset.univ.filter fun p : Fin K × Fin K => p.2 ≤ p.1 ∧ 0 < subsignalLoad K t Q p.2
 
 theorem activeSubsignalPairs_nonempty {K t : ℕ} [NeZero K] (htK : t < K)
@@ -581,8 +577,9 @@ theorem activeSubsignalPairs_nonempty {K t : ℕ} [NeZero K] (htK : t < K)
   exact mul_pos (hQ ⟨0, hK⟩) (Nat.cast_pos.mpr (Nat.choose_pos (by omega)))
 
 /-- Overall system delivery delay across all users and their required active sub-signals. -/
-@[expose] noncomputable def overallDeliveryDelay (K t : ℕ) (ch : ChannelParams K)
-    (Q : QualityProfile K) [NeZero K] (htK : t < K) (hQ : IsPositiveQuality Q) (P : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def overallDeliveryDelay (K t : ℕ)
+    (ch : ChannelParams K) (Q : QualityProfile K) [NeZero K] (htK : t < K)
+    (hQ : IsPositiveQuality Q) (P : ℝ) : ℝ :=
   Finset.sup' (activeSubsignalPairs K t Q) (activeSubsignalPairs_nonempty htK hQ) fun p =>
     subsignalDelay K t ch Q p.1 p.2 P
 
@@ -605,12 +602,12 @@ private theorem tendsto_sup'_nhds {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
     linarith
 
 /-- **Theorem 1 (`theGeneralCase`)**: For a `K`-user degraded broadcast channel with cache
-replication `1 ≤ t < K`, channel strengths `α`, and positive scalable quality profile `Q`,
+replication `0 ≤ t < K`, channel strengths `α`, and positive scalable quality profile `Q`,
 superposition coding with bottleneck-normalized power allocation satisfies the transmit power
 constraint for all `P ≥ 1`, achieves the target GNDT `T(K, γ, Q, α)` on every active sub-signal
 `n ≤ k` at every receiver `k`, and achieves overall system GNDT equal to `T(K, γ, Q, α)`. -/
 theorem theorem_general_case {K t : ℕ} (ch : ChannelParams K) {Q : QualityProfile K} [NeZero K]
-    (ht1 : 1 ≤ t) (htK : t < K) (hQ : IsPositiveQuality Q) :
+    (htK : t < K) (hQ : IsPositiveQuality Q) :
     (∀ {P : ℝ}, 1 ≤ P →
         (∀ n : Fin K, 0 ≤ subsignalPower K t ch Q n P) ∧
           (∑ n : Fin K, subsignalPower K t ch Q n P) ≤ 1) ∧
@@ -619,7 +616,7 @@ theorem theorem_general_case {K t : ℕ} (ch : ChannelParams K) {Q : QualityProf
       gndtLimit (overallDeliveryDelay K t ch Q htK hQ) (deliveryTime K t ch Q) := by
   refine ⟨fun hP => ⟨fun n => subsignalPower_nonneg K t ch Q n hP,
       sum_subsignalPower_le_one K t ch Q hP⟩,
-    fun k n hnk hn => gndtLimit_subsignalDelay ch ht1 htK hQ hnk hn, ?_⟩
+    fun k n hnk hn => gndtLimit_subsignalDelay ch htK hQ hnk hn, ?_⟩
   change Tendsto (fun P : ℝ => overallDeliveryDelay K t ch Q htK hQ P * Real.log (1 + P)) atTop
     (nhds (deliveryTime K t ch Q))
   have hcongr :
@@ -644,6 +641,6 @@ theorem theorem_general_case {K t : ℕ} (ch : ChannelParams K) {Q : QualityProf
     (deliveryTime K t ch Q) ?_).congr' hcongr.symm
   intro p hp
   rw [activeSubsignalPairs, Finset.mem_filter] at hp
-  exact gndtLimit_subsignalDelay ch ht1 htK hQ hp.2.1 hp.2.2
+  exact gndtLimit_subsignalDelay ch htK hQ hp.2.1 hp.2.2
 
 end Papers.arxiv_2403_01558

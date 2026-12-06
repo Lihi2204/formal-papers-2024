@@ -43,7 +43,7 @@ from Steve Butler, Kimberly Hadaway, Victoria Lenius, Preston Martens, and Marsh
 
 Anchored to `lucky.tex` (`arXiv:2412.07873v1`, Section 4, lines 360–420):
 - Geometric bijections to weakly-increasing and weakly-decreasing parking functions and
-  `\label{fig:incdec}`: `weaklyIncParkingFunctions`, `weaklyDecParkingFunctions`,
+  Figure 2 (`lucky.tex:371-420`): `weaklyIncParkingFunctions`, `weaklyDecParkingFunctions`,
   `weaklyIncEquivWeaklyDec`, `northAbscissa`, `dyckEquivWeaklyIncPF`, `dyckEquivWeaklyDecPF`,
   `card_weaklyIncParkingFunctions`, `card_weaklyDecParkingFunctions`, `fig2DyckPath`,
   `dyckEquivWeaklyIncPF_fig2DyckPath`, `dyckEquivWeaklyDecPF_fig2DyckPath`.
@@ -78,6 +78,7 @@ end ListNotHelpers
 /-! ### 3. Weakly-Increasing and Weakly-Decreasing Parking Functions -/
 
 /-- The finset of weakly-increasing parking functions of length `n`. -/
+@[nolint defsWithUnderscore]
 def weaklyIncParkingFunctions (n : ℕ) : Finset (Fin n → Fin n) :=
   (parkingFunctions n).filter Monotone
 
@@ -92,6 +93,7 @@ theorem mem_weaklyIncParkingFunctions {n : ℕ} {x : Fin n → Fin n} :
   simp [weaklyIncParkingFunctions_def]
 
 /-- The finset of weakly-decreasing parking functions of length `n`. -/
+@[nolint defsWithUnderscore]
 def weaklyDecParkingFunctions (n : ℕ) : Finset (Fin n → Fin n) :=
   (parkingFunctions n).filter Antitone
 
@@ -159,6 +161,7 @@ theorem mem_weaklyDecParkingFunctions_iff {n : ℕ} {x : Fin n → Fin n} :
 
 /-- Reversal equivalence `x ↦ x ∘ Fin.revPerm` between weakly-increasing and weakly-decreasing
 parking functions of length `n`. -/
+@[nolint defsWithUnderscore]
 def weaklyIncEquivWeaklyDec (n : ℕ) :
     {x : Fin n → Fin n // x ∈ weaklyIncParkingFunctions n} ≃
       {x : Fin n → Fin n // x ∈ weaklyDecParkingFunctions n} where
@@ -189,6 +192,7 @@ theorem weaklyIncEquivWeaklyDec_symm_apply (n : ℕ)
 
 /-- Transpose involution on East--North lattice paths from `(0, 0)` to `(k, ℓ)`, swapping East
 (`false`) and North (`true`) steps. -/
+@[nolint defsWithUnderscore]
 def transposePath {k ℓ : ℕ} : LatticePath (0, 0) (k, ℓ) ≃ LatticePath (0, 0) (ℓ, k) where
   toFun P := ⟨P.steps.map Bool.not, by
     rw [endPoint_origin, count_false_map_not, count_true_map_not]
@@ -301,6 +305,7 @@ private theorem isAboveDiag_iff_eastHeight_transpose_le {n : ℕ} (P : LatticePa
 
 /-- For a size-`n` Dyck path `P` and row `i : Fin n` (spanning `[i, i + 1]`), `northAbscissa P i`
 is the `x`-coordinate of the unique North step `(x_i, i) → (x_i, i + 1)` of `P`. -/
+@[nolint defsWithUnderscore]
 def northAbscissa {n : ℕ} (P : NorthEastDyckPath n) (i : Fin n) : Fin n :=
   ⟨((transposePath P.1).eastHeight i).toNat, by
     have hle := (isAboveDiag_iff_eastHeight_transpose_le P.1).mp P.2 i
@@ -418,6 +423,7 @@ private theorem eastHeight_symm_eastHeightsOfPF {n : ℕ}
 
 /-- Geometric bijection between size-`n` Dyck paths and weakly-increasing parking functions of
 length `n`. -/
+@[nolint defsWithUnderscore]
 def dyckEquivWeaklyIncPF (n : ℕ) :
     NorthEastDyckPath n ≃ {x : Fin n → Fin n // x ∈ weaklyIncParkingFunctions n} where
   toFun P := ⟨northAbscissa P, mem_weaklyIncParkingFunctions_iff.mpr
@@ -463,6 +469,7 @@ theorem northAbscissa_dyckEquivWeaklyIncPF_symm {n : ℕ}
 
 /-- Geometric bijection between size-`n` Dyck paths and weakly-decreasing parking functions of
 length `n`. -/
+@[nolint defsWithUnderscore]
 def dyckEquivWeaklyDecPF (n : ℕ) :
     NorthEastDyckPath n ≃ {x : Fin n → Fin n // x ∈ weaklyDecParkingFunctions n} :=
   (dyckEquivWeaklyIncPF n).trans (weaklyIncEquivWeaklyDec n)
@@ -492,6 +499,7 @@ theorem card_weaklyDecParkingFunctions (n : ℕ) :
 /-! ### 5. Figure 2 (`n = 8`) Benchmark Checks -/
 
 /-- Concrete benchmark Dyck path of size `8` with step word `NNENNNEEEENENNEE`. -/
+@[nolint defsWithUnderscore]
 def fig2DyckPath : NorthEastDyckPath 8 :=
   ⟨⟨[true, true, false, true, true, true, false, false,
       false, false, true, false, true, true, false, false], by decide⟩, by decide⟩

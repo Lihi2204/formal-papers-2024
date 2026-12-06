@@ -81,7 +81,7 @@ Hamel-basis cones. All results are proved under standard Lean axioms (`propext`,
   Hamel-basis cone.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set Topology
 open scoped BigOperators ENNReal
@@ -97,6 +97,7 @@ section LocalSemigroupDefs
 /-- A family of linear operators `T : ℝ → X →ₗ[ℝ] X` indexed by `s ≥ 0` is a
 *one-parameter operator semigroup* if `T 0 = id` and `T (s + t) = (T s).comp (T t)` for all
 `s, t ≥ 0`. -/
+@[expose, nolint defsWithUnderscore]
 def IsOneParamOpSemigroup {X : Type*} [AddCommGroup X] [Module ℝ X]
     (T : ℝ → X →ₗ[ℝ] X) : Prop :=
   T 0 = LinearMap.id ∧ ∀ s t : ℝ, 0 ≤ s → 0 ≤ t → T (s + t) = (T s).comp (T t)
@@ -114,6 +115,7 @@ theorem isOneParamOpSemigroup_iff {X : Type*} [AddCommGroup X] [Module ℝ X]
 
 /-- A one-parameter operator semigroup `(T_s)_{s ≥ 0}` is *locally collectively order bounded*
 (`lco`-bounded) if `{T_s : 0 ≤ s ≤ M}` is collectively order bounded for every `M > 0`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLcoBounded {X : Type*} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     (T : ℝ → X →ₗ[ℝ] X) : Prop :=
   ∀ M : ℝ, 0 < M → IsCollOrderBounded (T '' Set.Icc 0 M)
@@ -129,6 +131,7 @@ theorem isLcoBounded_iff {X : Type*} [AddCommGroup X] [PartialOrder X] [Module �
 
 /-- A one-parameter operator semigroup `(T_s)_{s ≥ 0}` is *locally collectively order continuous*
 (`lco`-continuous) if `{T_s : 0 ≤ s ≤ M}` is collectively order continuous for every `M > 0`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLcoContinuous {X : Type u} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     (T : ℝ → X →ₗ[ℝ] X) : Prop :=
   ∀ M : ℝ, 0 < M → IsCollOrderContinuous (T '' Set.Icc 0 M)
@@ -144,6 +147,7 @@ theorem isLcoContinuous_iff {X : Type u} [AddCommGroup X] [PartialOrder X] [Modu
 
 /-- A one-parameter operator semigroup `(T_s)_{s ≥ 0}` is *locally collectively `ru`-continuous*
 (`lcru`-continuous) if `{T_s : 0 ≤ s ≤ M}` is collectively `ru`-continuous for every `M > 0`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLcruContinuous {X : Type u} [AddCommGroup X] [PartialOrder X] [Module ℝ X]
     (T : ℝ → X →ₗ[ℝ] X) : Prop :=
   ∀ M : ℝ, 0 < M → IsCollRuContinuous (T '' Set.Icc 0 M)
@@ -160,8 +164,9 @@ theorem isLcruContinuous_iff {X : Type u} [AddCommGroup X] [PartialOrder X] [Mod
 /-- A one-parameter operator semigroup `(T_s)_{s ≥ 0}` on a seminormed ordered vector space is
 *locally collectively order to norm bounded* (`lcon`-bounded) if `{T_s : 0 ≤ s ≤ M}` is
 collectively order to norm bounded for every `M > 0`. -/
-def IsLconBounded {X : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X] [PartialOrder X]
-    (T : ℝ → X →ₗ[ℝ] X) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsLconBounded {X : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
+    [PartialOrder X] (T : ℝ → X →ₗ[ℝ] X) : Prop :=
   ∀ M : ℝ, 0 < M → IsCollOrderToNormBounded (T '' Set.Icc 0 M)
 
 theorem isLconBounded_def {X : Type*} [SeminormedAddCommGroup X] [NormedSpace ℝ X]
@@ -482,6 +487,7 @@ section NilpotentBlockExample
 
 /-- The off-diagonal nilpotent block operator `A(x, y) = (0, S x)` on `X × Y` induced by a
 bounded linear operator `S : X →L[ℝ] Y`. -/
+@[expose, nolint defsWithUnderscore]
 def nilpotentBlockOp {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] (S : X →L[ℝ] Y) : (X × Y) →L[ℝ] (X × Y) :=
   (ContinuousLinearMap.inr ℝ X Y).comp (S.comp (ContinuousLinearMap.fst ℝ X Y))

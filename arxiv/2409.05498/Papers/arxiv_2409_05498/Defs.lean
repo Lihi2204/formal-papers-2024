@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Catalin Dima, Mariem Hammami, Youssouf
    Oualhadj, Régine Laleau, "Deciding the synthesis problem for hybrid games through
-   bisimulation", arXiv:2409.05498, https://arxiv.org/abs/2409.05498. Original paper copyright
-   (c) 2024 the author(s), licensed under CC BY 4.0
+   bisimulation", arXiv:2409.05498v1, https://arxiv.org/abs/2409.05498v1. Original paper
+   copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Linarith
 
 Formalizes the core definitions of Section 2 (and the subclass predicates of Sections 3–5) of
 Catalin Dima, Mariem Hammami, Youssouf Oualhadj, and Régine Laleau,
-"Deciding the synthesis problem for hybrid games through bisimulation" (`arXiv:2409.05498`):
+"Deciding the synthesis problem for hybrid games through bisimulation" (`arXiv:2409.05498v1`):
 
 - Simple compact rational interval constraints (`RatInterval`, `main.tex:190-195`).
 - Initialized singular games (`InitializedSingularGame`, `main.tex:205-240`) and their subclasses:
@@ -70,8 +70,7 @@ public def toSet (I : RatInterval) : Set ℝ :=
 
 /-- Exact membership characterization in `I.toSet`. -/
 public theorem mem_toSet_iff (I : RatInterval) (r : ℝ) :
-    r ∈ I.toSet ↔ (I.lower : ℝ) ≤ r ∧ r ≤ (I.upper : ℝ) :=
-  Iff.rfl
+    r ∈ I.toSet ↔ (I.lower : ℝ) ≤ r ∧ r ≤ (I.upper : ℝ) := by rfl
 
 /-- Point interval `[q, q]`. -/
 public def singleton (q : ℚ) : RatInterval :=
@@ -227,14 +226,12 @@ public def initConfig (G : InitializedSingularGame L₁ L₂ X Act Obs) : Config
 /-- Location component of `initConfig`. -/
 @[simp]
 public theorem initConfig_fst (G : InitializedSingularGame L₁ L₂ X Act Obs) :
-    G.initConfig.1 = Sum.inl G.initLoc := by
-  rfl
+    G.initConfig.1 = Sum.inl G.initLoc := by rfl
 
 /-- Valuation component of `initConfig`. -/
 @[simp]
 public theorem initConfig_snd (G : InitializedSingularGame L₁ L₂ X Act Obs) (x : X) :
-    G.initConfig.2 x = 0 := by
-  rfl
+    G.initConfig.2 x = 0 := by rfl
 
 /-- Observation label of a configuration, extending `lbl` (`main.tex:257`). -/
 @[expose]
@@ -245,8 +242,7 @@ public def configLbl (G : InitializedSingularGame L₁ L₂ X Act Obs)
 /-- Evaluation of `configLbl` on a configuration. -/
 @[simp]
 public theorem configLbl_eq (G : InitializedSingularGame L₁ L₂ X Act Obs)
-    (q : Config L₁ L₂ X) : G.configLbl q = G.lbl q.1 := by
-  rfl
+    (q : Config L₁ L₂ X) : G.configLbl q = G.lbl q.1 := by rfl
 
 /-- Predicate stating that a configuration belongs to Player 1 (`q ∈ Q₁`, `main.tex:256`). -/
 @[expose]
@@ -282,8 +278,7 @@ public theorem not_isPlayerOne_and_isPlayerTwo (q : Config L₁ L₂ X) :
 
 /-- The initial configuration always belongs to Player 1 (`main.tex:210`). -/
 public theorem initConfig_isPlayerOne (G : InitializedSingularGame L₁ L₂ X Act Obs) :
-    isPlayerOne G.initConfig := by
-  simp [initConfig, isPlayerOne]
+    isPlayerOne G.initConfig := by rfl
 
 /-- Valuation after delaying `t` time units in location `l` (`v + t · flow(l, ·)`,
 `main.tex:249-251`). -/
@@ -295,8 +290,7 @@ public def delayVal (G : InitializedSingularGame L₁ L₂ X Act Obs)
 /-- Pointwise evaluation of `delayVal`. -/
 public theorem delayVal_apply (G : InitializedSingularGame L₁ L₂ X Act Obs)
     (l : L₁ ⊕ L₂) (v : X → ℝ) (t : NNReal) (x : X) :
-    G.delayVal l v t x = v x + (t : ℝ) * (G.flow l x : ℝ) := by
-  rfl
+    G.delayVal l v t x = v x + (t : ℝ) * (G.flow l x : ℝ) := by rfl
 
 /-- Edge-level transition relation: taking edge `e ∈ G.edges` from `q` with move `m = (a, t)`
 produces `q'` (`main.tex:245-255`). -/
@@ -316,8 +310,7 @@ public theorem stepWithEdge_iff (G : InitializedSingularGame L₁ L₂ X Act Obs
     G.StepWithEdge e q m q' ↔
       e ∈ G.edges ∧ e.src = q.1 ∧ e.act = m.1 ∧ e.dst = q'.1 ∧
       (∀ x, G.delayVal q.1 q.2 m.2 x ∈ (e.guard x).toSet) ∧
-      q'.2 = resetApply e.rst (G.delayVal q.1 q.2 m.2) :=
-  Iff.rfl
+      q'.2 = resetApply e.rst (G.delayVal q.1 q.2 m.2) := by rfl
 
 /-- Transition-system semantics `T(𝒢_S)` represented directly as a `Cslib.LTS`
 (`main.tex:241-255`). -/
@@ -328,8 +321,7 @@ public def lts (G : InitializedSingularGame L₁ L₂ X Act Obs) :
 /-- Characterization of transitions in `G.lts`. -/
 public theorem lts_tr_iff (G : InitializedSingularGame L₁ L₂ X Act Obs)
     {q q' : Config L₁ L₂ X} {m : Move Act} :
-    G.lts.Tr q m q' ↔ ∃ e, G.StepWithEdge e q m q' := by
-  rfl
+    G.lts.Tr q m q' ↔ ∃ e, G.StepWithEdge e q m q' := by rfl
 
 /-- An initialized stopwatch game: an initialized singular game whose flows take values in
 `{0, 1}` (`main.tex:367-371`). -/
@@ -338,8 +330,7 @@ public def IsStopwatchGame (G : InitializedSingularGame L₁ L₂ X Act Obs) : P
 
 /-- Characterization of `IsStopwatchGame`. -/
 public theorem isStopwatchGame_iff (G : InitializedSingularGame L₁ L₂ X Act Obs) :
-    G.IsStopwatchGame ↔ ∀ l x, G.flow l x = 0 ∨ G.flow l x = 1 :=
-  Iff.rfl
+    G.IsStopwatchGame ↔ ∀ l x, G.flow l x = 0 ∨ G.flow l x = 1 := by rfl
 
 /-- An updatable timed game: an initialized singular game in which all variables are clocks
 with flow `1` (`main.tex:705-709`). -/
@@ -348,8 +339,7 @@ public def IsUpdatableTimedGame (G : InitializedSingularGame L₁ L₂ X Act Obs
 
 /-- Characterization of `IsUpdatableTimedGame`. -/
 public theorem isUpdatableTimedGame_iff (G : InitializedSingularGame L₁ L₂ X Act Obs) :
-    G.IsUpdatableTimedGame ↔ ∀ l x, G.flow l x = 1 :=
-  Iff.rfl
+    G.IsUpdatableTimedGame ↔ ∀ l x, G.flow l x = 1 := by rfl
 
 /-- A timed turn-based game: an updatable timed game in which clocks can only be reset to `0`
 (`main.tex:847-850`). -/
@@ -359,8 +349,7 @@ public def IsTimedGame (G : InitializedSingularGame L₁ L₂ X Act Obs) : Prop 
 /-- Characterization of `IsTimedGame`. -/
 public theorem isTimedGame_iff (G : InitializedSingularGame L₁ L₂ X Act Obs) :
     G.IsTimedGame ↔
-      G.IsUpdatableTimedGame ∧ ∀ e ∈ G.edges, ∀ x q, e.rst x = some q → q = 0 :=
-  Iff.rfl
+      G.IsUpdatableTimedGame ∧ ∀ e ∈ G.edges, ∀ x q, e.rst x = some q → q = 0 := by rfl
 
 /-- Every updatable timed game is an initialized stopwatch game. -/
 public theorem IsUpdatableTimedGame.isStopwatchGame
@@ -388,8 +377,7 @@ public theorem edgeDeterministic_iff (G : InitializedSingularGame L₁ L₂ X Ac
       ∀ e₁ ∈ G.edges, ∀ e₂ ∈ G.edges,
         e₁.src = e₂.src → e₁.act = e₂.act →
         (∃ v : X → ℝ, (∀ x, v x ∈ (e₁.guard x).toSet) ∧ (∀ x, v x ∈ (e₂.guard x).toSet)) →
-        e₁.dst = e₂.dst ∧ e₁.rst = e₂.rst :=
-  Iff.rfl
+        e₁.dst = e₂.dst ∧ e₁.rst = e₂.rst := by rfl
 
 /-- Syntactic edge determinism implies determinism of the induced `Cslib.LTS`. -/
 public theorem EdgeDeterministic.lts_deterministic
@@ -413,8 +401,9 @@ public def usedConstants (G : InitializedSingularGame L₁ L₂ X Act Obs) : Set
 
 /-- `0` always belongs to `usedConstants G`. -/
 public theorem zero_mem_usedConstants (G : InitializedSingularGame L₁ L₂ X Act Obs) :
-    (0 : ℚ) ∈ G.usedConstants :=
-  Or.inl rfl
+    (0 : ℚ) ∈ G.usedConstants := by
+  show (0 : ℚ) ∈ G.usedConstants
+  exact Or.inl rfl
 
 /-- Every reset value on an edge of `G` belongs to `usedConstants G`. -/
 public theorem rst_mem_usedConstants {G : InitializedSingularGame L₁ L₂ X Act Obs}
@@ -526,9 +515,8 @@ public theorem isP1ConsistentHistory_iff (G : InitializedSingularGame L₁ L₂ 
       ∃ (ms : List (Move Act)) (q : Config L₁ L₂ X)
         (hexec : G.lts.Execution G.initConfig ms q hs),
         ∀ k (hk : k < ms.length),
-          isPlayerOne (hs[k]'(by have := hexec.length; omega)) →
-          ms[k] = σ₁ (hs.take (k + 1)) := by
-  rfl
+          isPlayerOne (hs[k]'(by rw [hexec.length]; omega)) →
+          ms[k] = σ₁ (hs.take (k + 1)) := by rfl
 
 /-- The singleton history `[G.initConfig]` is consistent with every Player 1 strategy. -/
 public theorem isP1ConsistentHistory_singleton (G : InitializedSingularGame L₁ L₂ X Act Obs)
@@ -588,8 +576,7 @@ public theorem isAdmissibleP1Strategy_iff (G : InitializedSingularGame L₁ L₂
     G.IsAdmissibleP1Strategy σ₁ ↔
       ∀ hs, G.IsP1ConsistentHistory σ₁ hs →
         ∀ (hne : hs ≠ []), isPlayerOne (hs.getLast hne) →
-        ∃ q', G.lts.Tr (hs.getLast hne) (σ₁ hs) q' := by
-  rfl
+        ∃ q', G.lts.Tr (hs.getLast hne) (σ₁ hs) q' := by rfl
 
 /-- An infinite run `ρ` is induced by a pair of strategies `(σ₁, σ₂)` (`main.tex:267-277`). -/
 public def IsOutcomeOfPair (G : InitializedSingularGame L₁ L₂ X Act Obs)
@@ -604,8 +591,7 @@ public theorem isOutcomeOfPair_iff (G : InitializedSingularGame L₁ L₂ X Act 
     G.IsOutcomeOfPair σ₁ σ₂ ρ ↔
       ∀ i : ℕ,
         (isPlayerOne (ρ.configs i) → ρ.moves i = σ₁ (ρ.configs.take (i + 1))) ∧
-        (isPlayerTwo (ρ.configs i) → ρ.moves i = σ₂ (ρ.configs.take (i + 1))) := by
-  rfl
+        (isPlayerTwo (ρ.configs i) → ρ.moves i = σ₂ (ρ.configs.take (i + 1))) := by rfl
 
 /-- Outcome set `Out(σ₁)` of a Player 1 strategy: all infinite runs induced by `σ₁` together with
 some Player 2 strategy `σ₂` (`main.tex:278-279`). -/
@@ -616,8 +602,7 @@ public def OutcomeRuns (G : InitializedSingularGame L₁ L₂ X Act Obs)
 /-- Membership characterization for `OutcomeRuns`. -/
 public theorem mem_outcomeRuns_iff (G : InitializedSingularGame L₁ L₂ X Act Obs)
     {σ₁ : Strategy L₁ L₂ X Act} {ρ : G.InfiniteRun} :
-    ρ ∈ G.OutcomeRuns σ₁ ↔ ∃ σ₂, G.IsOutcomeOfPair σ₁ σ₂ ρ := by
-  rfl
+    ρ ∈ G.OutcomeRuns σ₁ ↔ ∃ σ₂, G.IsOutcomeOfPair σ₁ σ₂ ρ := by rfl
 
 /-- Set of infinite traces `{ tr(ρ) | ρ ∈ Out(σ₁) }` induced by a Player 1 strategy `σ₁`
 (`main.tex:284`, `main.tex:348-349`). -/
@@ -628,8 +613,7 @@ public def OutcomeTraces (G : InitializedSingularGame L₁ L₂ X Act Obs)
 /-- Membership characterization for `OutcomeTraces`. -/
 public theorem mem_outcomeTraces_iff (G : InitializedSingularGame L₁ L₂ X Act Obs)
     {σ₁ : Strategy L₁ L₂ X Act} {t : ωSequence Obs} :
-    t ∈ G.OutcomeTraces σ₁ ↔ ∃ ρ ∈ G.OutcomeRuns σ₁, ρ.trace = t := by
-  rfl
+    t ∈ G.OutcomeTraces σ₁ ↔ ∃ ρ ∈ G.OutcomeRuns σ₁, ρ.trace = t := by rfl
 
 /-- A Player 1 strategy `σ₁` satisfies a trace property `P ⊆ Obs^ω` if every trace of an outcome
 of `σ₁` lies in `P` (`main.tex:284`). -/
@@ -640,8 +624,7 @@ public def SatisfiesProperty (G : InitializedSingularGame L₁ L₂ X Act Obs)
 /-- Characterization of `SatisfiesProperty`. -/
 public theorem satisfiesProperty_iff (G : InitializedSingularGame L₁ L₂ X Act Obs)
     {σ₁ : Strategy L₁ L₂ X Act} {P : Set (ωSequence Obs)} :
-    G.SatisfiesProperty σ₁ P ↔ G.OutcomeTraces σ₁ ⊆ P := by
-  rfl
+    G.SatisfiesProperty σ₁ P ↔ G.OutcomeTraces σ₁ ⊆ P := by rfl
 
 end InitializedSingularGame
 

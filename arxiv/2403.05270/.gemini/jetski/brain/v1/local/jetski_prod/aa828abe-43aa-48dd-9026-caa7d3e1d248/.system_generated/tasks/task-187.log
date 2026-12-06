@@ -1,0 +1,13 @@
+✔ [10086/10104] Built Papers.arxiv_2403_05270.Defs (4.5s)
+✔ [10088/10104] Built Papers.arxiv_2403_05270.NestedReduction (14s)
+✔ [10090/10104] Built Papers.arxiv_2403_05270.Lunes (21s)
+✔ [10092/10104] Built Papers.arxiv_2403_05270.TightConstruction (27s)
+✔ [10094/10104] Built Papers.arxiv_2403_05270.CircularArcs (20s)
+✔ [10096/10104] Built Papers.arxiv_2403_05270.InversionReduction (21s)
+✔ [10098/10104] Built Papers.arxiv_2403_05270.TripleIntersection (8.0s)
+✔ [10100/10104] Built Papers.arxiv_2403_05270.AvoidingCharacterization (22s)
+✔ [10102/10104] Built Papers.arxiv_2403_05270.MainTheorem (8.0s)
+Build completed successfully (10104 jobs).
+duplicate-declarations: checked 9 local modules and 7458 dependency modules; no duplicate declarations.
+axioms: audited 451 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]

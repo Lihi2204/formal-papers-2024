@@ -60,21 +60,20 @@ conclusions of both Kronecker and Zhen RLT domination theorems on a rank-`3` ext
 
 ## Source correspondence
 
-Formalizes Section 3, Section 3.1 (rank-one
-Kronecker consequence), and Section 3.3 of
+Formalizes Section 3, Section 3.1 (rank-one Kronecker consequence), and Section 3.3 of
 `main2.4.tex` (`arXiv:2407.14992v1`):
-- `\label{prop:rank_one_rays}` (Kronecker RLT consequence, Section 3.1 lines 223–224):
+- Proposition 1 (`main2.4.tex:213-215`, Kronecker RLT consequence, Section 3.1 lines 223–224):
   `Papers.arxiv_2407_14992.posSemidef_homogKroneckerRLTTwo_of_rank_eq_one`,
   `Papers.arxiv_2407_14992.posSemidef_kroneckerRLTTwo_of_rank_eq_one`.
-- `\label{thm:better_than_kron}`:
+- Theorem 5 (`main2.4.tex:348-350`):
   `Papers.arxiv_2407_14992.posSemidef_homogKroneckerRLTTwo_of_isExtremeRay_rank_gt_one`,
   `Papers.arxiv_2407_14992.posSemidef_kroneckerRLTTwo_of_isExtremeRay_rank_gt_one`.
-- `\label{thm:main_refined}`:
+- Theorem 2 (`main2.4.tex:179-184`):
   `Papers.arxiv_2407_14992.posSemidef_homogKroneckerRLTTwo_of_mem_burerConeTwo`,
   `Papers.arxiv_2407_14992.posSemidef_kroneckerRLTTwo_of_mem_burerConeTwo`,
   `Papers.arxiv_2407_14992.posSemidef_homogKroneckerRLT_of_mem_burerPairCone`,
   `Papers.arxiv_2407_14992.posSemidef_kroneckerRLT_of_mem_burerPairCone`.
-- `\label{thm:main}`:
+- Theorem 1 (`main2.4.tex:168-170`):
   `Papers.arxiv_2407_14992.posSemidef_homogKroneckerRLT_of_mem_burerCone`,
   `Papers.arxiv_2407_14992.posSemidef_kroneckerRLT_of_mem_burerCone`,
   `Papers.arxiv_2407_14992.unnormalized_kroneckerRLT_counterexample_rankThreeWitnessZ`,
@@ -82,24 +81,23 @@ Kronecker consequence), and Section 3.3 of
 
 ## Formalization Notes
 
-- `\label{thm:main}`, and `\label{thm:better_than_kron}` (statement
-  discrepancy / homogenizing slice omission): Section 2 defines
-  $\mathcal{C}_m$ as a homogeneous cone and Burer's relaxation as
-  $\mathcal{C}_m \cap \{Z : Z_{n+2, n+2} = 1\}$.
-  Whereas `\label{thm:Zhen}` explicitly writes $Z_{n+2, n+2} = 1$, the statements of
-  `\label{thm:main}`, and `\label{thm:better_than_kron}` write
-  $Z \in \mathcal{C}_m$, $Z \in \mathcal{C}_{\{i, j\}}$, and $\bar{Z}$ spanning an extreme ray of
-  $\mathcal{C}_2$ without recording $Z_{n+2, n+2} = 1$. Because $\mathcal{K}_{i, j}(X, x)$ is
-  inhomogeneous affine in $(X, x)$, positive conic scaling along an extreme ray does not preserve
-  $\mathcal{K}_{i, j}(\pi_X(Z), \pi_x(Z)) \succeq 0$: on the explicit rank-`3` extreme-ray witness
-  `Papers.arxiv_2407_14992.rankThreeWitnessZ` (where $S = [0, 1] \ne \emptyset$ and
-  $Z_{3, 3} = 293 / 73$), $\mathcal{K}_{1, 2}(\pi_X(Z), \pi_x(Z))$ is not positive semidefinite
+- Theorems 1, 2, and 5 (`main2.4.tex:168-170, 179-184, 348-350`, homogenizing slice omission):
+  Section 2 (`main2.4.tex:111-116`) defines $\mathcal{C}_m$ as a homogeneous cone and Burer's
+  relaxation as $\mathcal{C}_m \cap \{Z : Z_{n+2, n+2} = 1\}$. Whereas Theorem 6
+  (`main2.4.tex:487-492`) explicitly writes $Z_{n+2, n+2} = 1$, the statements of Theorems 1, 2,
+  and 5 write $Z \in \mathcal{C}_m$, $Z \in \mathcal{C}_{\{i, j\}}$, and $\bar{Z}$ spanning an
+  extreme ray of $\mathcal{C}_2$ without recording $Z_{n+2, n+2} = 1$. Because
+  $\mathcal{K}_{i, j}(X, x)$ is inhomogeneous affine in $(X, x)$, positive conic scaling along an
+  extreme ray does not preserve $\mathcal{K}_{i, j}(\pi_X(Z), \pi_x(Z)) \succeq 0$: on the explicit
+  rank-`3` extreme-ray witness `Papers.arxiv_2407_14992.rankThreeWitnessZ` (where
+  $S = [0, 1] \ne \emptyset$ and $Z_{3, 3} = 293 / 73$),
+  $\mathcal{K}_{1, 2}(\pi_X(Z), \pi_x(Z))$ is not positive semidefinite
   (`Papers.arxiv_2407_14992.unnormalized_kroneckerRLT_counterexample_rankThreeWitnessZ`). Both the
   homogenized conic form (`Papers.arxiv_2407_14992.homogKroneckerRLT`) and the normalized slice
   form ($Z_{n+2, n+2} = 1$) hold unconditionally whenever $S \ne \emptyset$.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Kronecker
 

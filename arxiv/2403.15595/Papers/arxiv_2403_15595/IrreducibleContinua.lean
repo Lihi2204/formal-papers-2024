@@ -16,7 +16,7 @@ public import PaperLib.Topology.Connected.ArcCharacterization
 /-!
 # Irreducible Continua, Arc Characterizations, and Local Connectivity
 
-Formalizes the irreducible-continuum results of Section `\label{xhn(x)}` (`main.tex` L979–1072)
+Formalizes the irreducible-continuum results of Section 5 (`main.tex` L979–1072)
 of `arXiv:2403.15595v1` under standard Lean axioms:
 
 - **Arc characterizations**: `caracterizacionarco`,
@@ -24,19 +24,19 @@ of `arXiv:2403.15595v1` under standard Lean axioms:
 - **Coincidence of `NWC_1(X)` and `CC_1(X)` on irreducible continua**:
   `nwccc_claim1`, `nwccc_claim2`, `nwccc_claim3`, `nwccc_claim4`, and `nwccc`.
 - **Decomposable irreducible continua & local connectivity**: `ultimoteorema`,
-  `cc_one_of_nb_one_of_union_subcontinua` (`main.tex` L1045–1050),
+  `cc_one_of_nb_one_of_union_subcontinua` (Corollary 5.23, `main.tex` L1045–1050),
   `nbcc`,
   `isLocallyConnectedAt_of_singleton_mem_ccHyperspace_one_of_isIrreducibleBetween`
   (Bobok–Pyrih–Vejnar Lemma 3.10), and
   `isLocallyConnectedAt_of_nb_one_of_isDecomposableSpace_of_isIrreducibleBetween`
-  (`main.tex` L1069–1071).
+  (Corollary 5.26, `main.tex` L1069–1071).
 
 ## Source correspondence & errata
 
-- `arXiv:2403.15595v1`: `\label{caracterizacionarco}`,
-  `\label{nwccc}` (Claims 1–4), Corollary `main.tex` L1045–1050, and Corollary `main.tex`
-  L1069–1071.
-- Source discrepancies: In the proof of `\label{nwccc}` Claim 3, the text writes `$B = X$` for
+- `arXiv:2403.15595v1`: Theorem 5.17, Corollary 5.18, Theorem 5.20 (Claims 1–4),
+  Theorem 5.22, Corollary 5.23 (`main.tex` L1045–1050), Corollary 5.24, and Corollary 5.26
+  (`main.tex` L1069–1071).
+- Source discrepancies: In the proof of Theorem 5.20 Claim 3, the text writes `$B = X$` for
   `$A = X$`, and leaves `$K - A \neq \emptyset$` (and `$K_E - A \neq \emptyset$`,
   `$K_F - A \neq \emptyset$` in Claim 4) implicit; both are justified rigorously here via boundary
   bumping on `$X - V$`.

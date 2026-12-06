@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 Constructs the solenoid, Cantor-type, and inverse-limit example continua and topological APIs for
 `arXiv:2403.15595v1` under standard Lean axioms: the dyadic solenoid and indecomposable composants
-(`\label{compactificcioonNBO}`, `main.tex` L996, L1060), Kelley's
+(Example 3.21, Examples 5.19 and 5.25, `main.tex` L996, L1060), Kelley's
 property, the Cantor suspension, and the Cantor circle bouquet (`main.tex` L92, L858), and the
 Knaster buckethandle continuum with its endpoint composant parameterization (`main.tex` L765–767).
 -/

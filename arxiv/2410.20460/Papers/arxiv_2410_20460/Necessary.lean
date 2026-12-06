@@ -54,11 +54,11 @@ Source file: `main.tex` (`arXiv:2410.20460v1`)
   `centralizerCount`, `centralizerCount_zero`, `centralizerCount_eq_zero_of_zero_of_pos`.
 - Section 2 (single-letter dominance lemma): `rowMultiplicity`, `WeakCompDominates`,
   `rowMultiplicity_dominates_append_cons`.
-- `\label{noBumping}`: `rowMultiplicity_eq_of_mem_centralizer`,
+- Corollary 2.2: `rowMultiplicity_eq_of_mem_centralizer`,
   `rowInsertTrace_ne_of_mem_centralizer`.
-- `\label{max<=m}`: `descSeq`, `le_of_mem_row_of_sublist_descSeq`,
+- Lemma 2.3: `descSeq`, `le_of_mem_row_of_sublist_descSeq`,
   `le_of_mem_row_zero_of_mem_centralizer`.
-- `\label{gf}`: `centralizerCount_eq_sum_partition`,
+- Eq. (2): `centralizerCount_eq_sum_partition`,
   `centralizerCount_eq_sum_partition_of_iff`, `centralizerCount_eq_sum_partition_of_rows_iff`.
 
 ## Formalization Notes
@@ -66,7 +66,7 @@ Source file: `main.tex` (`arXiv:2410.20460v1`)
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_20460
 
@@ -78,7 +78,7 @@ section Centralizer
 
 /-- The **centralizer** of a positive-integer word `u : List ℕ+` in the plactic monoid:
 all words `w : List ℕ+` such that `u ++ w` and `w ++ u` are Knuth-equivalent. -/
-def centralizer (u : List ℕ+) : Set (List ℕ+) := {w | KnuthEquiv (u ++ w) (w ++ u)}
+@[expose] def centralizer (u : List ℕ+) : Set (List ℕ+) := {w | KnuthEquiv (u ++ w) (w ++ u)}
 
 /-- Unfolds `centralizer`. -/
 theorem centralizer_def (u : List ℕ+) : centralizer u = {w | KnuthEquiv (u ++ w) (w ++ u)} := rfl
@@ -134,7 +134,7 @@ section CentralizerCount
 
 /-- The number of words `w : List ℕ+` of length `n` with all letters at most `m` belonging to
 `centralizer u`. -/
-noncomputable def centralizerCount (n m : ℕ) (u : List ℕ+) : ℕ :=
+@[expose] noncomputable def centralizerCount (n m : ℕ) (u : List ℕ+) : ℕ :=
   Nat.card {w : List ℕ+ // w ∈ centralizer u ∧ w.length = n ∧ ∀ x ∈ w, (x : ℕ) ≤ m}
 
 /-- Unfolds `centralizerCount`. -/
@@ -182,7 +182,7 @@ theorem centralizerCount_eq_of_centralizer_eq {u v : List ℕ+} (h : centralizer
 
 /-- Canonical bijection between length-`n` words in `ℕ+` bounded above by `m` and length-`n` words
 in `ℕ` with letters in `{1, …, m}`. -/
-def pnatWordEquivIcc (n m : ℕ) :
+@[expose] def pnatWordEquivIcc (n m : ℕ) :
     {w : List ℕ+ // w.length = n ∧ ∀ x ∈ w, (x : ℕ) ≤ m} ≃
       {w : List ℕ // w.length = n ∧ ∀ x ∈ w, 1 ≤ x ∧ x ≤ m} where
   toFun w := ⟨w.1.map PNat.val, by simp [w.2.1], fun y hy ↦ by
@@ -323,7 +323,7 @@ section RowMultiplicityAndRuns
 
 /-- The **row-multiplicity weak composition** of a letter `a : ℕ+` in a row-list tableau
 `T : List (List ℕ+)`, mapping each `0`-indexed row `i` to the multiplicity of `a` in row `i`. -/
-def rowMultiplicity (a : ℕ+) (T : List (List ℕ+)) (i : ℕ) : ℕ := (T.getD i []).count a
+@[expose] def rowMultiplicity (a : ℕ+) (T : List (List ℕ+)) (i : ℕ) : ℕ := (T.getD i []).count a
 
 /-- Unfolds `rowMultiplicity`. -/
 theorem rowMultiplicity_def (a : ℕ+) (T : List (List ℕ+)) (i : ℕ) :
@@ -335,7 +335,7 @@ theorem rowMultiplicity_nil (a : ℕ+) (i : ℕ) : rowMultiplicity a [] i = 0 :=
 
 /-- **Dominance order** on weak compositions `α, β : ℕ → ℕ`: every initial partial sum of `α` is
 bounded above by the corresponding partial sum of `β`. -/
-def WeakCompDominates (α β : ℕ → ℕ) : Prop :=
+@[expose] def WeakCompDominates (α β : ℕ → ℕ) : Prop :=
   ∀ k : ℕ, ∑ i ∈ Finset.range k, α i ≤ ∑ i ∈ Finset.range k, β i
 
 /-- Unfolds `WeakCompDominates`. -/
@@ -369,7 +369,7 @@ theorem weakCompDominates_antisymm {α β : ℕ → ℕ} (h₁ : WeakCompDominat
 
 /-- The consecutive decreasing sequence `m, m - 1, …, m - k + 1` of length `k` over `ℕ+` (clamped
 below at `1` when `k > (m : ℕ)`). -/
-def descSeq (m : ℕ+) (k : ℕ) : List ℕ+ :=
+@[expose] def descSeq (m : ℕ+) (k : ℕ) : List ℕ+ :=
   (List.range k).map fun j ↦ Nat.toPNat' ((m : ℕ) - j)
 
 /-- Unfolds `descSeq`. -/

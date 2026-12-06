@@ -1,6 +1,6 @@
 # Quantum Circuit Synthesis with SQiSW (`arXiv:2412.14828`)
 
-Lean 4 formalization of Jialiang Tang, Jialin Zhang, and Xiaoming Sun, *Quantum circuit synthesis with SQiSW* (`arXiv:2412.14828`, DOI `10.22331/q-2025-10-20-1889`), formalized in `namespace Papers.arxiv_2412_14828` and exported via `Papers/arxiv_2412_14828.lean`. Every mathematical definition, property, lemma, and theorem in `main.tex` is proved unconditionally under standard Lean axioms (with two minor boundary/formula discrepancies repaired and accompanied by explicit counterexample theorems; see `## Formalization Notes`).
+Lean 4 formalization of Jialiang Tang, Jialin Zhang, and Xiaoming Sun, *Quantum circuit synthesis with SQiSW* (`arXiv:2412.14828`, DOI `10.22331/q-2025-10-20-1889`), formalized in `namespace Papers.arxiv_2412_14828` across 12 modules under `Papers/arxiv_2412_14828/`. Every mathematical definition, property, lemma, and theorem in `main.tex` is proved unconditionally under standard Lean axioms (with minor domain, formula, and global-phase discrepancies documented and accompanied by explicit counterexample/mismatch theorems; see `## Formalization Notes`).
 
 ## Source & Attribution
 
@@ -24,7 +24,6 @@ The formalization builds directly on canonical upstream representations from `Cs
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv_2412_14828.lean` | Umbrella re-exporting all 12 submodules |
 | `Papers/arxiv_2412_14828/Defs.lean` | Base gates (`sqisw`, `iswap`, `swap`, `cz`, `rzz`, rotations), Definition 1 (`multiplexor`), `SQiSW` circuit synthesis counts, Weyl chamber `W` / `W'`, Definition 2 (`LocallyEquiv`), Property 2 |
 | `Papers/arxiv_2412_14828/MagicBasis.lean` | Magic basis `magicQ`, `SU(2) × SU(2) ↠ SO(4)`, Property 1 (`property_1_locallyEquiv_of_weylEquiv`), Weyl-chamber reduction |
 | `Papers/arxiv_2412_14828/KAK.lean` | Lemma 2 (`kak_decomposition`), Makhlin invariants, unique `interactionCoeffs`, Fig. 1 gate coordinates |
@@ -36,7 +35,7 @@ The formalization builds directly on canonical upstream representations from `Cs
 | `Papers/arxiv_2412_14828/ExactSynthesis.lean` | Theorem 1 (`24` `SQiSW` and `23` `SQiSW` + left diagonal), Theorem 2 (`n ≥ 3` recursive bound and `n = 2` counterexample), synthesis non-vacuity witnesses |
 | `Papers/arxiv_2412_14828/PruningEquiv.lean` | Trace-fidelity error `circuitError`, Definitions 3–5 (`CircuitStructure`, `NumericallyEquiv`, `pruningClosure`), `S₃ × ℤ₂` symmetry group `PruningGroup`, error invariance for `{Gate.toffoli}` and `SU(8)` |
 | `Papers/arxiv_2412_14828/Pruning.lean` | Theorem 3 (`pruningClosure_card_mem`, Burnside exact counts for even and odd `N ≥ 1`, `1/12` asymptotic ratio, odd-`N` literal counterexamples) |
-| `Papers/arxiv_2412_14828/Toffoli.lean` | Theorem 4 (exact 28-gate Fig. 5 circuit synthesizing `Gate.toffoli` with `8` `SQiSW` gates) |
+| `Papers/arxiv_2412_14828/Toffoli.lean` | Theorem 4 (exact 28-gate Fig. 5 circuit synthesizing `Gate.toffoli` with `8` `SQiSW` gates via `gatePz`, plus literal `gateRz` circuit up to global phase `e^{iπ/8}`) |
 
 ## Paper-to-Lean Coverage
 
@@ -47,7 +46,7 @@ All declarations live in `namespace Papers.arxiv_2412_14828`.
 | Theorem 1 (`main.tex:147-149, 585-713, 905`) | `theorem_1_three_qubit_sqisw_bound`, `theorem_1_three_qubit_23_sqisw_and_diagonal` | Faithful |
 | Theorem 2 (`main.tex:151-153, 852-916`) | `theorem_2_n_qubit_sqisw_bound`, `theorem_2_literal_fails_at_two` | Repaired (`n ≥ 3`; see notes) |
 | Theorem 3 (`main.tex:161-164, 1121-1279`) | `pruningClosure_card_mem`, `twelve_mul_prunedSpaceCard`, `theorem_3_pruning_space_size_even`, `theorem_3_pruning_space_size_odd`, `theorem_3_pruning_space_size`, `theorem_3_pruning_asymptotic`, `theorem_3_literal_fails_at_one`, `theorem_3_literal_fails_at_three` | Repaired (odd `N`; see notes) |
-| Theorem 4 & Fig. 5 (`main.tex:167-169, 1354-1433`) | `toffoliFig5Angle`, `toffoliFig5Circuit`, `toffoliFig5Circuit_isSingleOrSQiSW`, `toffoliFig5Circuit_sqiswCount`, `toffoliFig5Circuit_matrix`, `theorem_4_toffoli_eight_sqisw`, `theorem_4_toffoli_at_most_eight_sqisw` | Faithful |
+| Theorem 4 & Fig. 5 (`main.tex:167-169, 1354-1433`) | `toffoliFig5Angle`, `toffoliFig5Circuit`, `toffoliFig5Circuit_isSingleOrSQiSW`, `toffoliFig5Circuit_sqiswCount`, `toffoliFig5Circuit_matrix`, `toffoliFig5RzCircuit`, `toffoliFig5RzCircuit_isSingleOrSQiSW`, `toffoliFig5RzCircuit_sqiswCount`, `toffoliFig5RzCircuit_matrix`, `toffoliFig5RzCircuit_matrix_ne_toffoli`, `theorem_4_toffoli_eight_sqisw`, `theorem_4_toffoli_at_most_eight_sqisw` | Repaired (global phase; see notes) |
 | Definition 1: Quantum multiplexor (`main.tex:187-197`) | `multiplexor`, `multiplexorRy`, `multiplexorRz` | Faithful |
 | Lemma 1 (`main.tex:220-255, 868-870`) | `lemma_1_multiplexorRy_cz_left`, `lemma_1_multiplexorRy_cnot_bound`, `lemma_1_multiplexorRz_cnot_left`, `lemma_1_multiplexorRz_cnot_bound`, `lemma_1_multiplexorRy_sqisw_peel`, `lemma_1_multiplexorRz_sqisw_bound` | Faithful |
 | Lemma 2: KAK decomposition & Fig. 1 (`main.tex:260-303`) | `kak_decomposition`, `interactionCoeffs`, `existsUnique_weylChamber_weylEquiv`, `interactionCoeffs_sqisw`, `interactionCoeffs_cnot`, `interactionCoeffs_cz`, `interactionCoeffs_swap`, `interactionCoeffs_iswap`, `interactionCoeffs_rzz_mem_W'` | Faithful |
@@ -69,7 +68,10 @@ All declarations live in `namespace Papers.arxiv_2412_14828`.
 ## Formalization Notes
 
 1. **Domain condition `n ≥ 3` in Theorem 2 (`main.tex:152`, `arXiv:2412.14828`)**:
-   The statement of Theorem 2 in `main.tex:152` gives the upper bound `(139 / 192) * 4^n - 3 * 2^n + 5 / 3` for an arbitrary `n`-qubit gate without explicitly writing `n ≥ 3`. The proof in `main.tex:905-913` stops the Quantum Shannon Decomposition recursion at the 3-qubit base case `l = 3` (Theorem 1), so the recurrence holds for `n ≥ 3`. At `n = 2`, the formula evaluates to `5 / 4 < 3`, which is not an integer and lies below the exact worst-case 2-qubit `SQiSW` count `3` achieved by `SWAP` (Lemma 3). We formalize the sharp bound for all `n ≥ 3` in `Papers.arxiv_2412_14828.theorem_2_n_qubit_sqisw_bound` and record the `n = 2` counterexample in `Papers.arxiv_2412_14828.theorem_2_literal_fails_at_two`.
+   The statement of Theorem 2 in `main.tex:152` gives the upper bound `(139 / 192) * 4^n - 3 * 2^n + 5 / 3` for an arbitrary `n`-qubit gate without explicitly writing `n ≥ 3`. The proof in `main.tex:905-913` stops the Quantum Shannon Decomposition recursion at the 3-qubit base case `l = 3` (Theorem 1), so the recurrence holds for `n ≥ 3`. For `n = 0, 1`, the formula is negative (`-39 / 64` and `-23 / 16`), and at `n = 2`, the formula evaluates to `5 / 4 < 3`, which is not an integer and lies below the exact worst-case 2-qubit `SQiSW` count `3` achieved by `SWAP` (Lemma 3). We formalize the sharp bound for all `n ≥ 3` in `Papers.arxiv_2412_14828.theorem_2_n_qubit_sqisw_bound` and record the `n = 2` counterexample in `Papers.arxiv_2412_14828.theorem_2_literal_fails_at_two`.
 
 2. **Odd-`N` factor `1 / 2` in the summary formula of Theorem 3 (`main.tex:162`, `arXiv:2412.14828`)**:
    In the proof of Theorem 3, the paper correctly derives `(1 / 12) * 3^N + 3^(N / 2 - 1) + 1 / 4` for even `N ≥ 2` (`main.tex:1221`) and `(1 / 12) * 3^N + (1 / 2) * 3^((N - 1) / 2) + 1 / 4` for odd `N ≥ 1` (`main.tex:1272`). When combining both parities into a single display formula in the theorem statement (`main.tex:162`), `(1 / 12) * 3^N + 3^⌊(N - 1) / 2⌋ + 1 / 4`, the factor `1 / 2` in the odd-`N` case was omitted (yielding `3 / 2 ≠ 1` at `N = 1` and `11 / 2 ≠ 4` at `N = 3`). We prove both exact parity formulas (`theorem_3_pruning_space_size_even`, `theorem_3_pruning_space_size_odd`), their unified statement (`theorem_3_pruning_space_size`), the exact asymptotic `1 / 12` ratio (`theorem_3_pruning_asymptotic`), and the odd-`N` counterexamples to the merged summary formula (`theorem_3_literal_fails_at_one`, `theorem_3_literal_fails_at_three`).
+
+3. **Single-qubit phase convention (`R_z` vs `P_z`) and global phase `e^{iπ/8}` in Theorem 4 / Fig. 5 (`main.tex:1354-1433`, `arXiv:2412.14828`)**:
+   In `main.tex:591-601`, the paper defines `R_z(θ) = diag(e^{-iθ/2}, e^{iθ/2})` (`gateRz`, determinant `1`). Because `R_y(θ)`, `R_z(θ)`, and `SQiSW` all have determinant `1` whereas `det(Toffoli) = -1`, literally substituting `gateRz` into the 28-gate circuit of Fig. 5 (`main.tex:1360-1387`, `toffoliFig5RzCircuit`) yields `exp(I * π / 8) • Gate.toffoli` (`toffoliFig5RzCircuit_matrix`), which differs from `Gate.toffoli` by a global phase (`toffoliFig5RzCircuit_matrix_ne_toffoli`). Replacing each `R_z(θ)` with the single-qubit phase gate `P_z(θ) = diag(1, e^{iθ}) = e^{iθ/2} R_z(θ)` (`gatePz`, whose angles in Fig. 5 sum to `-π/4`, contributing the factor `e^{-iπ/8}` that cancels `e^{iπ/8}`) matches the explicit matrix entry expressions in `main.tex:1401-1404` and yields exact matrix equality `Circuit.matrix toffoliFig5Circuit = Gate.toffoli` (`toffoliFig5Circuit_matrix`), proving `theorem_4_toffoli_eight_sqisw` using `8` `SQiSW` gates and `20` single-qubit gates.

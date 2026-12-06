@@ -50,7 +50,7 @@ via `HorizontalLines` and `exists_kovalev_circle_extension` via `StripExtension`
 - `Papers.arxiv_2410_22294.exists_lattice_bilipschitz_extension_poly`: polynomial bi-Lipschitz
   extension from `ℤ²`.
 - `Papers.arxiv_2410_22294.exists_separatedNet_bilipschitz_extension`: polynomial bi-Lipschitz
-  extension from any `(r, R)`-separated net in `ℝ²` (Corollary after `\label{thm:mainres}`).
+  extension from any `(r, R)`-separated net in `ℝ²` (Corollary 1.2).
 - `Papers.arxiv_2410_22294.exists_separatedNet_bilipschitz_extension_explicit`: explicit-bound
   separated-net bi-Lipschitz extension on `ℝ²`.
 - `Papers.arxiv_2410_22294.exists_extension_witness_anisotropicStretch`: non-vacuity witness
@@ -59,9 +59,9 @@ via `HorizontalLines` and `exists_kovalev_circle_extension` via `StripExtension`
 ## Source correspondence
 
 - `2d_p.tex` (`arXiv:2410.22294`):
-  `\label{thm:mainres}`,
-  Corollary after `\label{thm:mainres}` (lines 260–266),
-  Proof of Theorems `\ref{thm:mainres}` and `\ref{thm:mainres2}` (lines 349–364).
+  Theorem 1.1 (`2d_p.tex:256-258`),
+  Corollary 1.2 (`2d_p.tex:260-266`),
+  Theorem 1.9 and proof of Theorems 1.1 and 1.9 (`2d_p.tex:343-364`).
 
 ## Formalization Notes
 
@@ -670,7 +670,7 @@ theorem exists_lattice_bilipschitz_extension_poly :
   simpa [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
     using hF_bi
 
-/-- **Planar separated-net bi-Lipschitz extension corollary** (after `\label{thm:mainres}`).
+/-- **Planar separated-net bi-Lipschitz extension corollary** (Corollary 1.2, `2d_p.tex:260-266`).
 There exists a polynomial `p : Polynomial ℝ` witnessing Theorem 1.1 on `ℤ²` such that for every
 `L ≥ 1`, every `r, R > 0`, every `(r, R)`-separated net `X ⊆ ℝ²`, and every symmetrically
 `L`-bi-Lipschitz mapping `f : ℝ² → ℝ²` on `X`, there exists a globally symmetrically
@@ -699,7 +699,7 @@ theorem exists_separatedNet_bilipschitz_extension :
 
 /-- **Explicit planar separated-net bi-Lipschitz extension**.
 Specializes `exists_separatedNet_bilipschitz_extension` to the explicit polynomial
-`p(M) = 10 ^ 20000 * M ^ 6000` from `\label{thm:mainres2}`. -/
+`p(M) = 10 ^ 20000 * M ^ 6000` from Theorem 1.9 (`2d_p.tex:343-348`). -/
 theorem exists_separatedNet_bilipschitz_extension_explicit {L r R : ℝ}
     (hL : 1 ≤ L) (hr : 0 < r) (hR : 0 < R)
     {X : Set (EuclideanSpace ℝ (Fin 2))} (hX : IsSeparatedNet r R X)

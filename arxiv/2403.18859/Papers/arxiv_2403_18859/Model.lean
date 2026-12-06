@@ -51,16 +51,15 @@ critical vaccination coverage `v_{cr}`.
 
 ## Source correspondence
 
-* `Paper.tex` (`arXiv:2403.18859v1`), `\label{Sec:Model}` (lines 76–110) and `\label{Sec:Analysis}`
-  (lines 114–208): equations `\label{matrix}`, and figures
-  `\label{B}`, `\label{1}`.
+* `Paper.tex` (`arXiv:2403.18859v1`), Subsection 2.1 (`Model`, lines 76–110) and Section 2
+  (`Analysis`, lines 112–208): Equation (1), Figure 1, and Figure 2.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2403_18859
 
@@ -82,6 +81,7 @@ theorem mandate_le_vaccination_of_population_consistency {m_c n_c : ℕ} (hm : 0
 
 /-- Unvaccinated probability `u := (1 - v) / (1 - π)` inside a class without a vaccine mandate
 (`Paper.tex:161`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def unvaccClassProb (v pi : ℝ) : ℝ :=
   (1 - v) / (1 - pi)
 
@@ -116,6 +116,7 @@ theorem unvaccClassProb_strictMono_pi {v pi₁ pi₂ : ℝ} (hv : v < 1) (hpi₂
 
 /-- Expected number `μ_c = n_c * u(v, π)` of unvaccinated children in a class without a mandate
 (`Paper.tex:162`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def expectedUnvaccPerClass (n_c : ℕ) (v pi : ℝ) : ℝ :=
   (n_c : ℝ) * unvaccClassProb v pi
 
@@ -126,6 +127,7 @@ theorem expectedUnvaccPerClass_def (n_c : ℕ) (v pi : ℝ) :
 
 /-- Global infection rate `λ_G = R_0^2 / (R_0 + n_c - 1)` calibrated from the basic reproduction
 number `R_0` and class size `n_c` when `p_L = 1` (`Paper.tex:131`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lambdaGOfR0 (n_c : ℕ) (R_0 : ℝ) : ℝ :=
   R_0 ^ 2 / (R_0 + ((n_c : ℝ) - 1))
 
@@ -147,6 +149,7 @@ theorem lambdaGOfR0_lt_R0 {n_c : ℕ} (hn : 2 ≤ n_c) {R_0 : ℝ} (hR : 0 < R_0
 
 /-- Next-generation matrix `A` for primary (index `0`) and secondary (index `1`) cases in the
 absence of vaccination (`v = π = 0`, `Paper.tex:118`). -/
+@[expose, nolint defsWithUnderscore]
 def nextGenMatrix (n_c : ℕ) (lamG : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![lamG, (n_c : ℝ) - 1; lamG, 0]
 
@@ -255,11 +258,13 @@ theorem lambdaGOfR0_measles_baseline :
 
 /-- Effective next-generation matrix `A'(v, π)` after vaccination `v` and mandate fraction `π`
 (`Paper.tex:147`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def effectiveNextGenMatrix (n_c : ℕ) (lamG v pi : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![lamG * (1 - v), ((n_c : ℝ) - 1) * unvaccClassProb v pi; lamG * (1 - v), 0]
 
 /-- Effective individual reproduction number `R_{0,e}(v, π)`, the positive root of the
 characteristic polynomial of `A'(v, π)` (`Paper.tex:145–158`, `Fig. B`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def effectiveR0 (n_c : ℕ) (lamG v pi : ℝ) : ℝ :=
   (lamG * (1 - v) +
     Real.sqrt ((lamG * (1 - v)) ^ 2 +
@@ -369,6 +374,7 @@ theorem effectiveR0_zero_zero_of_lambdaGOfR0 {n_c : ℕ} (hn : 2 ≤ n_c) {R_0 :
 
 /-- Household reproduction number `R_{*,e}(v, π) = [1 + (n_c - 1) u(v, π)] (1 - v) λ_G`
 (`Paper.tex:182`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def householdR0 (n_c : ℕ) (lamG v pi : ℝ) : ℝ :=
   (1 + ((n_c : ℝ) - 1) * unvaccClassProb v pi) * (1 - v) * lamG
 
@@ -523,6 +529,7 @@ theorem effectiveR0_gt_one_iff_householdR0_gt_one {n_c : ℕ} (hn : 1 ≤ n_c) {
 /-- Closed-form critical vaccination coverage `v_{cr}(π)` solving `R_{*,e}(v, π) = 1` for fixed
 `π < 1` (`Paper.tex:184`, `Fig. 1`):
 `v_{cr}(π) = 1 - (- (1 - π) + √((1 - π)^2 + 4 (1 - π) (n_c - 1) / λ_G)) / (2 (n_c - 1))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def criticalVaccination (n_c : ℕ) (lamG pi : ℝ) : ℝ :=
   1 - (-(1 - pi) + Real.sqrt ((1 - pi) ^ 2 + 4 * (1 - pi) * ((n_c : ℝ) - 1) / lamG)) /
     (2 * ((n_c : ℝ) - 1))

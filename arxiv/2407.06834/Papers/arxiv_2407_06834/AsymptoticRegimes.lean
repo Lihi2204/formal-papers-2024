@@ -18,7 +18,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 /-!
 # Asymptotic Kernel Limits, Uniform Spectral Bounds, and Preconditioning Comparison
 
-Formalization of Section 4.3.3 (`\label{sec:Initial_Comparison}`, `ex_article.tex:1753–1830`) of
+Formalization of Section 4.3.3 (`ex_article.tex:1753–1830`) of
 Miniguano-Trujillo, Pearson, and Goddard (`arXiv:2407.06834v2`), under standard Lean axioms:
 uniform `[0, 1]`-kernel spectral and condition-number bounds, $\sigma \to \infty$ and
 $\sigma \to 0^+$ matrix limits, the $A_{2, \sigma \to 0}$ kernel multiplicity formula and
@@ -57,7 +57,7 @@ counterexample witness, and a joint non-vacuity witness on `completeGraphKernel 
 
 ## Source correspondence
 
-* `\label{sec:Initial_Comparison}` (`ex_article.tex:1753–1830`): all declarations listed above.
+* Section 4.3.3 (`ex_article.tex:1753–1830`): all declarations listed above.
 
 ## Formalization Notes
 

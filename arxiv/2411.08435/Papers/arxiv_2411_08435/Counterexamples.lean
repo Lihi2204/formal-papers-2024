@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Grand-Clément, Nian Si, Shengbo
    Wang, "Dynamic Programming-Compatible Uncertainty Sets in Robust Markov Decision Processes",
-   arXiv:2411.08435v1, https://arxiv.org/abs/2411.08435v1, DOI:
+   arXiv:2411.08435, https://arxiv.org/abs/2411.08435, DOI:
    https://doi.org/10.1287/moor.2024.0760. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,10 +16,10 @@ public import PaperLib.Probability.Decision.RobustMDP.Compatibility
 /-!
 # Counterexample for Strong Duality (Appendix E)
 
-Formalization of Appendix E (`\label{app:counterexample strong duality}`, Proposition 5
-`\label{prop:duality gap}`, Figure 6 `\label{fig:counterexample strong duality}`) of Julien
+Formalization of Appendix E (`app:counterexample strong duality`, Proposition 5
+`prop:duality gap`, Figure 6 `fig:counterexample strong duality`) of Julien
 Grand-Clément, Nian Si, and Shengbo Wang, *Dynamic Programming–Compatible Uncertainty Sets in
-Robust Markov Decision Processes* (`arXiv:2411.08435v1`,
+Robust Markov Decision Processes* (`arXiv:2411.08435`,
 `moor_arxiv.tex`), proved under standard Lean axioms over
 `PaperLib.Probability.Decision.RobustMDP.{Basic,Bellman,Compatibility}`.
 
@@ -52,8 +52,8 @@ Robust Markov Decision Processes* (`arXiv:2411.08435v1`,
 ## Source correspondence
 
 Corresponds to `moor_arxiv.tex` Appendix E
-(`\label{app:counterexample strong duality}`), Figure 6
-(`\label{fig:counterexample strong duality}`), and Proposition 5 (`\label{prop:duality gap}`,
+(`app:counterexample strong duality`), Figure 6
+(`fig:counterexample strong duality`), and Proposition 5 (`prop:duality gap`,
 `moor_arxiv.tex` lines 1064–1106).
 
 ## Formalization notes

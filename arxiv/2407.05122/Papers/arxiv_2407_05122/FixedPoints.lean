@@ -20,7 +20,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 Formalizes the exact equilibrium eccentricity `e_fix` and mutual inclination `cos ι_fix` at
 `ω₁ = π / 2` for the combined quadrupole and Brown Hamiltonians, the hierarchical limit
 `ε_SA = 0`, uniqueness of the interior fixed point, and the prograde/retrograde symmetry
-breaking from Sections 2.3 and 2.4 of Evgeni Grishin, *Irregular Fixation: I. Fixed points and
+breaking from Sections 2.2 and 2.3 of Evgeni Grishin, *Irregular Fixation: I. Fixed points and
 librating orbits of the Brown Hamiltonian* (`arXiv:2407.05122v1`).
 
 ## Main declarations
@@ -30,8 +30,7 @@ librating orbits of the Brown Hamiltonian* (`arXiv:2407.05122v1`).
 - `fixedPointEcc`, `fixedPointCosInc`: analytical fixed-point eccentricity `e_fix` and inclination
   cosine `cos ι_fix`.
 - `HasInteriorFixedPoint`: admissibility domain (`0 < e_fix < 1` and `|cos ι_fix| < 1`).
-- `totalHamiltonianDelaunay_G₁_fixedPoint_eq_zero`,
-  `hasDerivAt_totalHamiltonianDelaunay_ω₁_fixedPoint`, `tauSecOmegaDot_fixedPoint_eq_zero`,
+- `totalHamiltonianDelaunay_fixedPoint_equilibrium`, `tauSecOmegaDot_fixedPoint_eq_zero`,
   `tauSecDeDtBrown_fixedPoint_eq_zero`: full Delaunay equilibrium (`∂ℋ/∂G₁ = 0` and `∂ℋ/∂ω₁ = 0`)
   at `(e_fix, ι_fix, π / 2)`.
 - `fixedPoint_unique`: uniqueness of the interior fixed point at `ω₁ = π / 2`.
@@ -41,8 +40,8 @@ librating orbits of the Brown Hamiltonian* (`arXiv:2407.05122v1`).
 
 ## Source correspondence
 
-- `mnras_guide.tex`, Section 2.3 (`\label{s2.3}`, Eqs. `(12)–(18)`) and Section 2.4 (lines
-  313–325, Fig. `\ref{fig3}`).
+- `mnras_guide.tex`, Section 2.2 (lines 252–287, Eqs. `(12)–(18)`) and Section 2.3 (lines
+  313–325, Fig. 4).
 
 ## Formalization notes
 
@@ -226,8 +225,8 @@ theorem fixedPointCosInc_eq_jz_div_sqrt {epsSA jz : ℝ} (hu : |((9 : ℝ) / 8) 
   rw [habs_sq, hsign]
 
 /-- Counterexample showing that using the square-root exponent `1/2` instead of `1/4` in the
-Brown inclination factor fails to preserve `√(1 - e_fix²) cos ι = j_z` for `ε_SA ≠ 0`, and that
-`j_z / x^{1/2}` fails when `x² = 1 - e₁²` and `x ≠ 1`. -/
+Brown inclination factor (`Eq. (16)`) fails to preserve `√(1 - e_fix²) cos ι = j_z` for
+`ε_SA ≠ 0`. -/
 theorem fixedPointCosInc_paper_sqrt_counterexample :
     let epsSA : ℝ := (1 : ℝ) / 10
     let jz : ℝ := (1 : ℝ) / 2

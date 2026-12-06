@@ -1,0 +1,16 @@
+Build completed successfully (11688 jobs).
+duplicate-declarations: checked 9 local modules and 8250 dependency modules; no duplicate declarations.
+axioms: audited 1550 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+OK   /work/paper/formalization.yaml
+eligible for public
+{
+  "paper_id": "formal-papers-2024/arxiv/2403.16360",
+  "status": "fixed_ready",
+  "resolved_issues": [
+    "lake-build-failure",
+    "merten-ffrem-2024-arxiv-2403-16360",
+    "source-flaw"
+  ],
+  "summary": "Added self-contained Papers/arxiv_2403_16360/MedianAlgebra.lean replacing the removed PaperLib median-algebra and signed-permutation rigidity modules, migrated all 8 existing Lean modules to PaperLib@9207e598ef4a namespaces (PaperLib.GroupTheory.Geometric.CubeComplexes, PaperLib.CubicalComplex, PaperLib.Wallspace.IndexedWallspace), and updated README.md and MainResults.lean links. Full lake build --no-ansi passes with 0 errors/warnings, lake exe axioms --root Papers confirms 1550 declarations under foundational axioms [propext, Classical.choice, Quot.sound] only, formalization.yaml is stamped and validated, and google-status.yaml passes validation and public eligibility."
+}

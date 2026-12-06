@@ -14,13 +14,13 @@ Lean 4 formalization of Sultan Aitzhan and David M. Ambrose, *"Local well-posedn
 
 ## Scope & Carriers
 
-- **Target file**: [`Papers/arxiv_2412_12457.lean`](Papers/arxiv_2412_12457/) (namespace `Papers.arxiv_2412_12457`).
+- **Modules**: [`Papers/arxiv_2412_12457/`](Papers/arxiv_2412_12457/) (namespace `Papers.arxiv_2412_12457`).
 - **Canonical carriers**:
   - `QPSobolev N s` ($H^s_{qp}$, real-valued quasiperiodic Sobolev Hilbert space of functions $\sum_{k \in \mathbb{Z}^N} \hat{u}(k) e^{i(\alpha \cdot k)x}$ with $\hat{u}(-k) = \overline{\hat{u}(k)}$), equipped with `InnerProductSpace ℝ` and `CompleteSpace` via isometric embedding `QPSobolev.toLp` into Mathlib's `lp (fun _ : Fin N → ℤ ↦ ℂ) 2`.
   - Mathlib's `SchwartzMap` ($\mathcal{S}(\mathbb{R}, \mathbb{C})$), `TemperedDistribution` ($\mathcal{S}'(\mathbb{R}, \mathbb{C})$), and `TestFunction` ($\mathcal{D}(\mathbb{R}, \mathbb{C})$) for tempered-distribution convergence/divergence.
   - Mathlib's `intervalIntegral` and `Filter.Tendsto` (`HasAveragedIntegral`, `averagedIntegral`) for spatial mean values and conservation laws.
   - Mathlib's `IsPicardLindelof`, `ODE_solution_unique_of_mem_Icc`, and Grönwall comparison (`Mathlib.Analysis.ODE.Gronwall`) for regularized ODE local existence and a priori continuation.
-- **Formalization notes & repairs**: Minor gaps, typos, and two genuinely false formulas ((15)/(17) and the printed `-3/2 u_x^2` coefficient in (28)) in `arxiv-copy-BO-QP.tex` are logged in [Formalization Notes](#formalization-notes), together with explicit counterexample theorems and verified sharp repairs used consistently throughout Section 4 and Section 5.
+- **Formalization notes & repairs**: Minor gaps, typos, and two false formulas ((15)/(17) and the printed `-3/2 u_x^2` coefficient in (28)) in `arxiv-copy-BO-QP.tex` are logged in [Formalization Notes](#formalization-notes), together with explicit counterexample theorems and verified sharp repairs used consistently throughout Section 4 and Section 5.
 
 ## Headline Results
 
@@ -33,7 +33,7 @@ Lean 4 formalization of Sultan Aitzhan and David M. Ambrose, *"Local well-posedn
   - `exists_divergent_qpSobolev_seq`: bounded sequence $\{f_n\} \subset H^s_{qp}$ diverging in $\mathcal{S}'(\mathbb{R}, \mathbb{C})$ for $N \ge 2$, $s \le (N - 1)/2$, and non-resonant $\alpha$.
 - **Quasiperiodic Harmonic Analysis & Bona–Smith Approximation** (`SobolevCalculus.lean`, `FractionalLeibniz.lean`, `RegularizedData.lean`, `RegularizedExistence.lean`, `UniformBounds.lean`, `RefinedBounds.lean`, `CauchyEstimates.lean`, `HsCauchyEstimates.lean`, `CauchyLikeBounds.lean`, `LocalExistence.lean`, `LocalWellPosedness.lean`):
   - Sobolev inequality (Proposition 5), algebra property ($s > N/2$, Proposition 6), fractional Leibniz commutator estimate ($s > 1$, $s_0 > N/2$, Proposition 7), sharp Sobolev interpolation ($0 \le p \le l$, Lemma 8), Cotlar identity (Lemma 36), Picard local existence for the regularized problem (`isRegBOSolution_unique`, `exists_unique_isRegBOSolution`, Theorems 13–14), infinite sub-cutoff modes (`infinite_freqDot_abs_lt`), uniform Riccati bounds (`norm_fracDerivL2_isRegBOSolution_le_riccati_div`, `exists_unique_isRegBOSolution_uniform`, Propositions 16–17 and Corollary 18), higher-regularity Bona–Smith lifting (`exists_isRegBOSolution_lift_of_bound`, Proposition 19), $L^2_{qp}$ and $H^s_{qp}$ Cauchy estimates (`norm_toL2_sub_regBOSolution_dataReg_le`, `norm_sub_regBOSolution_dataReg_le`, Propositions 21–22), weak continuity (`weaklyContinuousOn_boSol`, Proposition 26), and $L^2$-stability uniqueness (`eqOn_of_isBOSolution`, Proposition 27).
-- **Conservation Laws & Remark 5.1** (`ConservationLaws.lean`, `ConservationProofs.lean`, `ConservationExtensions.lean`):
+- **Conservation Laws & Remark 31** (`ConservationLaws.lean`, `ConservationProofs.lean`, `ConservationExtensions.lean`):
   - Failure of the quasiperiodic Gagliardo–Nirenberg inequality (`not_quasiperiodic_gagliardo_nirenberg`, `exists_gagliardo_nirenberg_scaling_counterexample`).
   - Conservation of mass (`cqMass_conserved`, (25)), momentum (`cqMomentum_conserved`, (26)), energy (`cqEnergy_conserved`, (27)), and the repaired $H^1$ invariant (`cqH1Repaired_conserved`, $+\,2 u_x^2$) at the full local well-posedness threshold $N \ge 2$, $s > N/2 + 1$.
   - Full-range counterexample `exists_isBOSolution_cqH1Stated_not_conserved` refuting the printed $-\frac{3}{2} u_x^2$ formula in (28) for every $s > 2$.
@@ -61,7 +61,7 @@ Lean 4 formalization of Sultan Aitzhan and David M. Ambrose, *"Local well-posedn
 | [`LocalExistence.lean`](Papers/arxiv_2412_12457/LocalExistence.lean) | Section 4 Bona–Smith convergence (Proposition 25), `boSol`, $H^{s-2}_{qp}$ integral equation, pointwise PDE ($s > N/2 + 2$) |
 | [`LocalWellPosedness.lean`](Papers/arxiv_2412_12457/LocalWellPosedness.lean) | Distributional PDE in $\mathcal{S}'$ ($s > N/2 + 1$), weak continuity (Proposition 26), $L^2$-stability uniqueness (Proposition 27) |
 | [`WellPosedness.lean`](Papers/arxiv_2412_12457/WellPosedness.lean) | Regularized stability (Proposition 24), strong & norm continuity (Proposition 28), continuous dependence (Proposition 30), Main Theorem (Theorem 2) |
-| [`ConservationLaws.lean`](Papers/arxiv_2412_12457/ConservationLaws.lean) | Remark 5.1 Gagliardo–Nirenberg failure, `cqMass`, `cqMomentum`, `cqEnergy`, `cqH1Repaired`, `cqH1Stated` |
+| [`ConservationLaws.lean`](Papers/arxiv_2412_12457/ConservationLaws.lean) | Remark 31 Gagliardo–Nirenberg failure, `cqMass`, `cqMomentum`, `cqEnergy`, `cqH1Repaired`, `cqH1Stated` |
 | [`ConservationProofs.lean`](Papers/arxiv_2412_12457/ConservationProofs.lean) | Mass/momentum conservation, smooth energy/$H^1$ conservation ($s > N/2 + 3$), (28) refutation ($s > 4$) |
 | [`ConservationExtensions.lean`](Papers/arxiv_2412_12457/ConservationExtensions.lean) | Section 5 energy & repaired $H^1$ conservation and (28) refutation across all $s > N/2 + 1$ |
 

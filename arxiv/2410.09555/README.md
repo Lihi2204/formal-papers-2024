@@ -54,7 +54,10 @@ while formalizing `FCW_25.tex` (`arXiv:2410.09555v1`):
      Formalized in `Papers.arxiv_2410_09555.corollary_two_positive_linear_delay_counterexample`
      and `corollary_two_positive_linear_delay_concrete_witness`. The exact formula holds when
      $c = 0$ (purely multiplicative delay discount) or in the limit $c \to 0^+$
-     (`corollary_two_multiplicative_delay_limit`).
+     (`corollary_two_multiplicative_delay_limit`), and analogously for the exact $M/M/1$
+     isoelastic optimal price ratio in the small-load limit
+     (`corollary_two_exact_elastic_zero_mu_limit`,
+     `corollary_two_exact_multiplicative_delay_limit`).
 
 4. **Relative-Pricing Condition in Proposition 1 (`FCW_25.tex`, Section 4.1, lines 263–268)**:
    - *Source proof*: The proof constructs $\underline{\kappa} > 0$ such that
@@ -72,9 +75,9 @@ while formalizing `FCW_25.tex` (`arXiv:2410.09555v1`):
      `Papers.arxiv_2410_09555.proposition_one_relative_pricing_marginal_revenue_counterexample`.
      Under the marginal-revenue dominance condition $R_i(\lambda_i) < R_1(a + \lambda_i) - R_1(a)$
      (which always holds on a sufficiently small interval $[0, \underline{\kappa}]$ whenever
-     $V_1', \overline{D}_1, \overline{C}_1$ have derivatives continuous at $0$, since
-     $R_1'(0) = p_1(0) > p_i(0)$), allocating all capacity to queue $1$ is uniquely optimal
-     (`relative_price_revenue_max_allocates_to_queue_one` and
+     $V_1', \overline{D}_1, \overline{C}_1$ have right-derivatives on $[0, \delta_0)$ continuous
+     from the right at $0$, since $R_1'(0) = p_1(0) > p_i(0)$), allocating all capacity to queue
+     $1$ is uniquely optimal (`relative_price_revenue_max_allocates_to_queue_one` and
      `exists_proposition_one_threshold_of_hasDerivAt`).
 
 ## Source & Attribution
@@ -109,7 +112,8 @@ inside `namespace Papers.arxiv_2410_09555` and proved under **standard Lean axio
   $\underline{\kappa} > 0$ (`exists_proposition_one_threshold_of_hasDerivAt`,
   `proposition_one_revenue_max_exclusion`) such that for all $\kappa \in (0, \underline{\kappa}]$,
   both revenue-maximizing uniform pricing and (under marginal-revenue dominance) revenue-maximizing
-  relative pricing allocate all capacity to queue $1$ ($\mathcal{S} = \{1\}$).
+  relative pricing yield capacity-feasible equilibria allocating all capacity to queue $1$
+  ($\mathcal{S} = \{1\}$).
 - **Welfare Maximization (Section 4.2, Proposition 2)**: KKT and global optimality theorems
   (`kkt_capacity_solution_serves_all_queues`, `proposition_two_welfare_max_serves_all_queues`,
   `proposition_two_relative_price_optimum_serves_all_queues`) showing that when each queue net
@@ -126,16 +130,16 @@ inside `namespace Papers.arxiv_2410_09555` and proved under **standard Lean axio
     sojourn-time law of a unit-rate $M/M/1$ queue (`ProbabilityTheory.mm1SojournMeasure`).
   - **Corollary 1** (`corollary_one_price_ratio_bounds`, `corollary_one_tendsto_ratio_one`):
     explicit non-asymptotic two-sided bounds and asymptotic exactness as
-    $(\lambda_i, \lambda_j) \to (0^+, 0^+)$ for the small-load isoelastic price ratio
-    approximation.
+    $(\lambda_i, \lambda_j) \to (0^+, 0^+)$ for all $\mu \ge 0$ for the small-load isoelastic
+    price ratio approximation.
   - **Corollary 2** (`corollary_two_elastic_zero_mu_limit`,
-    `corollary_two_multiplicative_delay_limit`): limit as $\mu \to 0^+$ and
+    `corollary_two_multiplicative_delay_limit`, `corollary_two_exact_elastic_zero_mu_limit`,
+    `corollary_two_exact_multiplicative_delay_limit`): limit as $\mu \to 0^+$ and
     $\varepsilon_i, \varepsilon_j \to \infty$, followed by the vanishing linear delay cost limit
     ($c = 0$ and $c \to 0^+$) yielding $(\lambda_i / \lambda_j)(\Lambda_j / \Lambda_i)$.
 
 ## Module Structure
 
-- [`Papers/arxiv_2410_09555.lean`](Papers/arxiv_2410_09555/): root import module.
 - [`Papers/arxiv_2410_09555/Model.lean`](Papers/arxiv_2410_09555/Model.lean): multi-queue market structures, utilities,
   equilibrium prices, feasibility, and revenue/welfare objectives.
 - [`Papers/arxiv_2410_09555/Example.lean`](Papers/arxiv_2410_09555/Example.lean): Section 2 two-queue example and market

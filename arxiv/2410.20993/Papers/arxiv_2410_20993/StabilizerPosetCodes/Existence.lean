@@ -31,7 +31,7 @@ under standard Lean axioms:
   additive code `C₀ ≤ C₀^{⊥_s}` (with vanishing `ZMod 2`-symplectic trace when `p = 2`) to a
   stabilizer subgroup `S ≤ Matrix.quditErrorGroup α β J` with `Matrix.symplecticCode hαβ S = C₀`
   and `QuantumInformation.stabilizerSubmodule α β S ≠ ⊥`.
-- **Repaired existence theorem (Theorem `intro:T4`)**:
+- **Repaired existence theorem (Theorem 1.4)**:
   `exists_mdsStabilizerPosetCode_of_traceAlternatingDual_lt` (and its Hermitian-dual and
   isotropic-dual forms `exists_mdsStabilizerPosetCode_of_galoisDual_lt`,
   `exists_mdsStabilizerPosetCode_of_lt_traceAlternatingDual`) constructs a partial order `P` and
@@ -42,16 +42,16 @@ under standard Lean axioms:
 ## Source correspondence
 
 * `smds.tex` (`arXiv:2410.20993v1`):
-  * Section 1 and Section 7 (lines 236–239 and 1162–1192, Theorem  and closing
-    Hermitian-duality remark): isotropic stabilizer lifting
-    (`exists_stabilizerSubgroup_of_symplecticCode_le_symplecticDual`) and MDS stabilizer `P`-code
-    existence (`exists_mdsStabilizerPosetCode_of_traceAlternatingDual_lt`,
+  * Section 1 and Section 7 (lines 236–239 and 1162–1192, Theorem 1.4 and Remark 7.4):
+    isotropic stabilizer lifting (`exists_stabilizerSubgroup_of_symplecticCode_le_symplecticDual`)
+    and MDS stabilizer `P`-code existence
+    (`exists_mdsStabilizerPosetCode_of_traceAlternatingDual_lt`,
     `exists_mdsStabilizerPosetCode_of_galoisDual_lt`,
     `exists_mdsStabilizerPosetCode_of_lt_traceAlternatingDual`).
 
 ## Formalization Notes
 
-* In Theorem  (lines 236–239 and 1162–1184), `D^{⊥_a} ⊆ D` forces `2 * k ≥ n`,
+* In Theorem 1.4 (lines 236–239 and 1162–1184), `D^{⊥_a} ⊆ D` forces `2 * k ≥ n`,
   so the stabilizer dimension under `D^{⊥_a} < D` is `q ^ (2 * k - n)` instead of `q ^ (n - 2 * k)`,
   strict containment `<` is required for `K > 1`, the poset `P` must be chosen via a linear
   extension separating a minimum-weight coset in `D \ D^{⊥_a}` to ensure `P`-purity, and in
@@ -59,7 +59,7 @@ under standard Lean axioms:
   self-trace on `D^{⊥_a}` (see `intro_T4_counterexample` in `Witnesses.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2410_20993
 

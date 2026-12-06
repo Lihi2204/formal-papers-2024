@@ -21,14 +21,14 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # Fixed-Center Causal Attention Dynamics: Parameter Regime and Circular Helpers
 
-Establishes the analytic parameter-regime tightening for `Theorem \ref{thm:fixed_centers}` of
+Establishes the analytic parameter-regime tightening for Theorem 5.1 of
 Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`, `main_arxiv.tex:721-746, 1681-1752`),
 along with circular wrapping triangle inequalities and prefix vector-field correspondence lemmas.
 
 ## Main declarations
 
 - `Papers.«arxiv-2411.04990».sixteen_div_pi_sq_lt_beta_of_three_le`: for $m \ge 2$ and $N \ge 3$,
-  the separation and parameter conditions of `Theorem \ref{thm:fixed_centers}` enforce
+  the separation and parameter conditions of Theorem 5.1 enforce
   $16 / \pi^2 < \beta$, $\beta^{-1/2} < \pi / 4$, $\varepsilon \beta^{-1/2} < \tau_\beta^*$,
   and $\tau_\beta^* + \varepsilon \beta^{-1/2} < \pi / 2$.
 - `Papers.«arxiv-2411.04990».cluster_tightening_bound`: proves
@@ -457,7 +457,7 @@ private lemma three_mul_h_gt_of_beta_le {β s x_eps x₁ : ℝ}
     · exact three_mul_h_gt_of_gt_pi_div_two hβ_pos hβ_lt hs_ge_pi4 hx_eps_pos hx_eps_lt_pi4
         hx1_gt_pi2 hx₁_hi hsin_x₁_base hcos_x₁ hpi4_ub hpi4_lb hs2_gt h_lower
 
-/-- Under `2 ≤ m` and `N ≥ 3`, the hypotheses of `Theorem \ref{thm:fixed_centers}` force
+/-- Under `2 ≤ m` and `N ≥ 3`, the hypotheses of Theorem 5.1 force
 `16 / π ^ 2 < β`, `β ^ (-1 / 2 : ℝ) < π / 4`, `ε * β ^ (-1 / 2 : ℝ) < tauStar β`, and
 `tauStar β + ε * β ^ (-1 / 2 : ℝ) < π / 2`. -/
 theorem sixteen_div_pi_sq_lt_beta_of_three_le {β ε c N : ℝ} (hβ : 0 < β) (hε : 0 < ε)
@@ -493,7 +493,7 @@ theorem sixteen_div_pi_sq_lt_beta_of_three_le {β ε c N : ℝ} (hβ : 0 < β) (
     by_contra hle; push Not at hle
     have hx_eps_lt_pi : x_eps < Real.pi := by nlinarith
     rcases eq_or_lt_of_le hle with heq | hgt
-    · rw [← heq, interactionG_eq_cos, cos_tauStar] at hg_eps_pos
+    · rw [← heq, interactionG_eq_cos, cos_tauStar hβ.ne'] at hg_eps_pos
       have hq : β * ((-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β)) ^ 2 +
           (-1 + Real.sqrt (4 * β ^ 2 + 1)) / (2 * β) - β = 0 := by
         set S := Real.sqrt (4 * β ^ 2 + 1)
@@ -752,7 +752,7 @@ private lemma interactionH_tauStar_lt_three_halves_half {β : ℝ} (hβ : 16 / R
       tauStar β by ring] using Real.sin_two_mul (tauStar β / 2)
   have hquad : β * Real.cos (tauStar β) ^ 2 + Real.cos (tauStar β) - β = 0 := by
     have hsq : Real.sqrt (β ^ 2 * 4 + 1) ^ 2 = β ^ 2 * 4 + 1 := Real.sq_sqrt (by positivity)
-    rw [cos_tauStar]; field_simp [hβ_pos.ne']; nlinarith
+    rw [cos_tauStar hβ_pos.ne']; field_simp [hβ_pos.ne']; nlinarith
   have hβ_sin2 : β * (Real.sin (tauStar β) ^ 2) = Real.cos (tauStar β) := by
     linear_combination -hquad + β * Real.sin_sq_add_cos_sq (tauStar β)
   have hsin2_eq : Real.sin (tauStar β) ^ 2 = 4 * (1 - c₂) * (1 + c₂) * c₂ ^ 2 := by

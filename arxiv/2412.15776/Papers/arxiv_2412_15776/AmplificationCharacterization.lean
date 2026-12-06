@@ -641,7 +641,8 @@ theorem isSelfAmplifying_cycleWitness_pair :
   have hsa₁₂ : IsSelfAmplifying cycleWitness H₁₂ {0, 2} :=
     isSelfAmplifying_iff.mpr ⟨hle₁₂, hss₁₂, hnet₁₂⟩
   have hmin : IsMinimallySelfAmplifying cycleWitness H₁₂ {0, 2} := by
-    rw [isMinimallySelfAmplifying_iff]; refine ⟨hM, hsa₁₂, fun H'' M'' hM'' hsa'' ↦ ?_⟩
+    rw [isMinimallySelfAmplifying_iff]
+    refine ⟨hM, hsa₁₂, fun H'' M'' hM'' hM''_sub hsa'' ↦ ?_⟩
     have hle'' : H'' ≤ H₁₂ := hsa''.le
     have hle_cw : H'' ≤ cycleWitness := hle''.trans hle₁₂
     obtain ⟨v₀, hv₀⟩ := hM''
@@ -655,15 +656,83 @@ theorem isSelfAmplifying_cycleWitness_pair :
       rw [hle_cw.outMult_eq ha_out v₀, outMult_eq_count] at hout_pos
       rw [hle_cw.inMult_eq ha_in v₀, inMult_eq_count] at hin_pos
       exact hdisj a_out (harcs ▸ hle''.2.1 ha_out) v₀ ⟨hout_pos, hin_pos⟩
-    refine le_antisymm hle'' ((cycleWitness.induceArcs_le_iff hle_cw).mpr fun a _ ha12 ↦ ?_)
-    have hout12 : a_out = 1 ∨ a_out = 2 := by simpa [harcs] using hle''.2.1 ha_out
-    have hin12 : a_in = 1 ∨ a_in = 2 := by simpa [harcs] using hle''.2.1 ha_in
-    rcases (by simpa using ha12 : a = 1 ∨ a = 2) with rfl | rfl <;>
-      rcases hout12 with rfl | rfl <;> rcases hin12 with rfl | rfl <;>
-        first | exact ha_out | exact ha_in | exact absurd rfl hne_arc
+    have hHeq : H'' = H₁₂ := le_antisymm hle''
+      ((cycleWitness.induceArcs_le_iff hle_cw).mpr fun a _ ha12 ↦ by
+        have hout12 : a_out = 1 ∨ a_out = 2 := by simpa [harcs] using hle''.2.1 ha_out
+        have hin12 : a_in = 1 ∨ a_in = 2 := by simpa [harcs] using hle''.2.1 ha_in
+        rcases (by simpa using ha12 : a = 1 ∨ a = 2) with rfl | rfl <;>
+          rcases hout12 with rfl | rfl <;> rcases hin12 with rfl | rfl <;>
+            first | exact ha_out | exact ha_in | exact absurd rfl hne_arc)
+    have h1'' : (1 : Fin 3) ∈ H''.arcs := hHeq ▸ h1
+    have h2'' : (2 : Fin 3) ∈ H''.arcs := hHeq ▸ h2
+    have harc'' := isArcSelfSufficient_iff.mp hsa''.selfSufficient.arcSelfSufficient
+    have hv2 : (2 : Fin 3) ∈ M'' := by
+      obtain ⟨v, hv, hout⟩ := (harc'' 1 h1'').1
+      rw [hle_cw.outMult_eq h1'' v, outMult_eq_count,
+        cycleWitness_def.2.2.2.2.2.2.1] at hout
+      have hv_eq : v = 2 := by fin_cases v <;> first | rfl | exact absurd hout (by decide)
+      exact hv_eq ▸ hv
+    have hv0' : (0 : Fin 3) ∈ M'' := by
+      obtain ⟨v, hv, hout⟩ := (harc'' 2 h2'').1
+      rw [hle_cw.outMult_eq h2'' v, outMult_eq_count,
+        cycleWitness_def.2.2.2.2.2.2.2] at hout
+      have hv_eq : v = 0 := by fin_cases v <;> first | rfl | exact absurd hout (by decide)
+      exact hv_eq ▸ hv
+    refine ⟨congrArg MultiDirectedHypergraph.arcs hHeq, Finset.Subset.antisymm hM''_sub ?_⟩
+    intro v hv
+    rcases (by simpa using hv : v = 0 ∨ v = 2) with rfl | rfl <;> assumption
   obtain ⟨hgt₁₂, hlt₁₂⟩ := one_lt_maxAmpFactor_and_lt_top_of_isSelfAmplifying hM hsa₁₂
   exact ⟨isSelfAmplifying_iff.mpr ⟨le_rfl, hss_cw, hnet_cw⟩, hmin, hgt₁₂, hlt₁₂⟩
 
 end CycleWitnessAnalysis
+
+section MinimalitySanity
+
+private def dupSelfAmpGraph : MultiDirectedHypergraph (Fin 2) (Fin 1) :=
+  mkFullGraph (fun _ ↦ {0, 1}) (fun _ ↦ {0, 0, 1, 1}) (by simp) (by simp)
+
+example : ¬ IsMinimallySelfAmplifying dupSelfAmpGraph dupSelfAmpGraph {0, 1} ∧
+    IsMinimallySelfAmplifying dupSelfAmpGraph dupSelfAmpGraph {0} := by
+  have hsa0 : IsSelfAmplifying dupSelfAmpGraph dupSelfAmpGraph {0} := by
+    refine isSelfAmplifying_iff.mpr ⟨le_rfl, isSelfSufficient_iff.mpr ⟨?_, ?_, ?_⟩, ?_⟩
+    · intro v _; change v ∈ (Finset.univ : Finset (Fin 2)); exact Finset.mem_univ v
+    · rw [isArcSelfSufficient_iff]; intro a _
+      refine ⟨⟨0, by simp, ?_⟩, ⟨0, by simp, ?_⟩⟩
+      · rw [outMult_eq_count]; fin_cases a; decide
+      · rw [inMult_eq_count]; fin_cases a; decide
+    · rw [isEntitySelfSufficient_iff]; intro v hv
+      rcases (by simpa using hv : v = 0) with rfl
+      refine ⟨⟨0, Finset.mem_univ _, ?_⟩, ⟨0, Finset.mem_univ _, ?_⟩⟩
+      · rw [outMult_eq_count]; decide
+      · rw [inMult_eq_count]; decide
+    · refine isNetPosRealizable_iff.mpr ⟨fun _ ↦ 1, fun _ _ ↦ zero_lt_one, fun v hv ↦ ?_⟩
+      rcases (by simpa using hv : v = 0) with rfl
+      rw [MultiDirectedHypergraph.netFlow_def,
+        show dupSelfAmpGraph.arcs = ({0} : Finset (Fin 1)) from by
+          ext a; fin_cases a; simp [dupSelfAmpGraph, mkFullGraph],
+        Finset.sum_singleton]
+      have hm : dupSelfAmpGraph.netMult 0 (0 : Fin 1) = 1 := by
+        rw [MultiDirectedHypergraph.netMult_def, outMult_eq_count, inMult_eq_count]; decide
+      simp [hm]
+  refine ⟨fun hmin ↦ ?_, ?_⟩
+  · have heq := (isMinimallySelfAmplifying_iff.mp hmin).2.2 dupSelfAmpGraph {0}
+      ⟨0, by simp⟩ (by decide) hsa0
+    exact absurd heq.2 (by decide)
+  · rw [isMinimallySelfAmplifying_iff]
+    refine ⟨⟨0, by simp⟩, hsa0, fun H'' M'' hM'' hM''_sub hsa'' ↦ ?_⟩
+    have h0_mem : (0 : Fin 1) ∈ H''.arcs := by
+      obtain ⟨v, hv⟩ := hM''
+      obtain ⟨⟨a, ha, _⟩, _⟩ := (isEntitySelfSufficient_iff.mp
+        hsa''.selfSufficient.entitySelfSufficient) v hv
+      rwa [show a = 0 from Fin.eq_zero a] at ha
+    have harcs : H''.arcs = dupSelfAmpGraph.arcs := Finset.Subset.antisymm hsa''.le.2.1
+      fun a _ ↦ (show a = 0 from Fin.eq_zero a) ▸ h0_mem
+    have hMeq : M'' = {0} := Finset.Subset.antisymm hM''_sub fun v hv ↦ by
+      rcases (by simpa using hv : v = 0) with rfl
+      obtain ⟨u, hu⟩ := hM''
+      exact (show u = 0 by simpa using hM''_sub hu) ▸ hu
+    exact ⟨harcs, hMeq⟩
+
+end MinimalitySanity
 
 end Papers.arxiv_2412_15776

@@ -1,0 +1,46 @@
+ℹ [9213/9253] Replayed PaperLib.NumberTheory.ExplicitPrimeAbundancy.WeylExpSums
+info: PaperLib/NumberTheory/ExplicitPrimeAbundancy/WeylExpSums.lean:91:19: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [9231/9421] Replayed Papers.arxiv_2404_17250.ApproxLogDeriv
+info: Papers/arxiv_2404_17250/ApproxLogDeriv.lean:515:4: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [9235/9421] Replayed PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaZeroFree
+info: PaperLib/NumberTheory/ExplicitPrimeAbundancy/ZetaZeroFree.lean:84:15: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/ExplicitPrimeAbundancy/ZetaZeroFree.lean:101:54: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/ExplicitPrimeAbundancy/ZetaZeroFree.lean:242:49: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [9251/9421] Replayed Papers.arxiv_2404_17250.ApproxLogDerivErratum
+info: Papers/arxiv_2404_17250/ApproxLogDerivErratum.lean:1146:4: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [10828/10836] Built Papers.arxiv_2404_17250.DirichletPolylogZeroDensity (11s)
+ℹ [10830/10836] Built Papers.arxiv_2404_17250.DirichletNearOneOmega (23s)
+info: Papers/arxiv_2404_17250/DirichletNearOneOmega.lean:234:0: Error in Linarith.normalizeDenominatorsLHS: Expr.rewrite may not produce subgoals.
+✔ [10832/10836] Built Papers.arxiv_2404_17250.DirichletExtremeCount (32s)
+✔ [10834/10836] Built Papers.arxiv_2404_17250.DirichletExtremeHeadline (2.5s)
+Build completed successfully (10836 jobs).

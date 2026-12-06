@@ -238,88 +238,99 @@ structure ReducedTrajectory where
   /-- Molecular iodine concentration $I(t)$. -/
   I : ℝ → ℝ
 
-/-- Predicate stating that `traj` is a global solution of the five-species dimensional mass-action
-ODE system (`eq:M-HP-nondim`) with initial conditions $D(0) = d_0$, $P(0) = p_0$, $Q(0) = 0$,
-$C(0) = c_0$, and $I(0) = \iota_0$. -/
+/-- Predicate stating that `traj` is a forward-time solution of the five-species dimensional
+mass-action ODE system (`eq:M-HP-nondim`) on $[0, \infty)$ with initial conditions $D(0) = d_0$,
+$P(0) = p_0$, $Q(0) = 0$, $C(0) = c_0$, and $I(0) = \iota_0$. -/
 def IsDimensionalFullSol (p : DimensionalParams) (traj : FullTrajectory) : Prop :=
-  (∀ t, HasDerivAt traj.D
+  (∀ t, 0 ≤ t → HasDerivAt traj.D
       (-p.k₂ * traj.D t * traj.P t - p.k₃ * traj.D t * traj.Q t +
         p.k₄ * traj.Q t * traj.P t + 2 * p.k₁ * traj.I t * traj.C t) t) ∧
-  (∀ t, HasDerivAt traj.P
+  (∀ t, 0 ≤ t → HasDerivAt traj.P
       (-p.k₂ * traj.D t * traj.P t - p.k₄ * traj.Q t * traj.P t) t) ∧
-  (∀ t, HasDerivAt traj.Q
+  (∀ t, 0 ≤ t → HasDerivAt traj.Q
       (p.k₂ * traj.D t * traj.P t - p.k₃ * traj.D t * traj.Q t -
         p.k₄ * traj.Q t * traj.P t) t) ∧
-  (∀ t, HasDerivAt traj.C (-p.k₁ * traj.I t * traj.C t) t) ∧
-  (∀ t, HasDerivAt traj.I (p.k₃ * traj.D t * traj.Q t - p.k₁ * traj.I t * traj.C t) t) ∧
+  (∀ t, 0 ≤ t → HasDerivAt traj.C (-p.k₁ * traj.I t * traj.C t) t) ∧
+  (∀ t, 0 ≤ t → HasDerivAt traj.I (p.k₃ * traj.D t * traj.Q t - p.k₁ * traj.I t * traj.C t) t) ∧
   traj.D 0 = p.d₀ ∧ traj.P 0 = p.p₀ ∧ traj.Q 0 = 0 ∧ traj.C 0 = p.c₀ ∧ traj.I 0 = p.ι₀
 
-/-- Predicate stating that `traj` is a global solution of the reduced four-variable dimensional
-ODE system (`eq:update5fullmodel`) with $n_0 = 2 \iota_0 + d_0$ and initial conditions
-$P(0) = p_0$, $Q(0) = 0$, $C(0) = c_0$, and $I(0) = \iota_0$. -/
+/-- Predicate stating that `traj` is a forward-time solution of the reduced four-variable
+dimensional ODE system (`eq:update5fullmodel`) on $[0, \infty)$ with $n_0 = 2 \iota_0 + d_0$ and
+initial conditions $P(0) = p_0$, $Q(0) = 0$, $C(0) = c_0$, and $I(0) = \iota_0$. -/
 def IsDimensionalReducedSol (p : DimensionalParams) (traj : ReducedTrajectory) : Prop :=
-  (∀ t, HasDerivAt traj.P
+  (∀ t, 0 ≤ t → HasDerivAt traj.P
       (-p.k₂ * (totalIodine p - traj.Q t - 2 * traj.I t) * traj.P t -
         p.k₄ * traj.Q t * traj.P t) t) ∧
-  (∀ t, HasDerivAt traj.Q
+  (∀ t, 0 ≤ t → HasDerivAt traj.Q
       (p.k₂ * (totalIodine p - traj.Q t - 2 * traj.I t) * traj.P t -
         p.k₃ * (totalIodine p - traj.Q t - 2 * traj.I t) * traj.Q t -
         p.k₄ * traj.Q t * traj.P t) t) ∧
-  (∀ t, HasDerivAt traj.C (-p.k₁ * traj.I t * traj.C t) t) ∧
-  (∀ t, HasDerivAt traj.I
+  (∀ t, 0 ≤ t → HasDerivAt traj.C (-p.k₁ * traj.I t * traj.C t) t) ∧
+  (∀ t, 0 ≤ t → HasDerivAt traj.I
       (p.k₃ * (totalIodine p - traj.Q t - 2 * traj.I t) * traj.Q t -
         p.k₁ * traj.I t * traj.C t) t) ∧
   traj.P 0 = p.p₀ ∧ traj.Q 0 = 0 ∧ traj.C 0 = p.c₀ ∧ traj.I 0 = p.ι₀
 
-/-- Predicate stating that `traj` is a global solution of the dimensionless ODE system
-(`eq:5fullmodelnond`) with initial conditions $P^*(0) = 1$, $Q^*(0) = 0$, $C^*(0) = 1$, and
-$I^*(0) = \phi$ (`eq:nondim_init`). -/
+/-- Predicate stating that `traj` is a forward-time solution of the dimensionless ODE system
+(`eq:5fullmodelnond`) on $[0, \infty)$ with initial conditions $P^*(0) = 1$, $Q^*(0) = 0$,
+$C^*(0) = 1$, and $I^*(0) = \phi$ (`eq:nondim_init`). -/
 def IsDimensionlessSol (q : DimensionlessParams) (traj : ReducedTrajectory) : Prop :=
-  (∀ t, HasDerivAt traj.P
+  (∀ t, 0 ≤ t → HasDerivAt traj.P
       (-q.ε ^ 2 * q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.P t -
         q.ε ^ 2 * q.β * q.σ * traj.Q t * traj.P t) t) ∧
-  (∀ t, HasDerivAt traj.Q
+  (∀ t, 0 ≤ t → HasDerivAt traj.Q
       (q.ε ^ 2 * q.ρ * (1 - traj.Q t - 2 * traj.I t) * traj.P t -
         q.ε * q.γ * q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.Q t -
         q.ε ^ 2 * q.β * q.ρ * traj.Q t * traj.P t) t) ∧
-  (∀ t, HasDerivAt traj.C (-q.σ * traj.I t * traj.C t) t) ∧
-  (∀ t, HasDerivAt traj.I
+  (∀ t, 0 ≤ t → HasDerivAt traj.C (-q.σ * traj.I t * traj.C t) t) ∧
+  (∀ t, 0 ≤ t → HasDerivAt traj.I
       (q.ε * q.γ * q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.Q t -
         traj.I t * traj.C t) t) ∧
   traj.P 0 = 1 ∧ traj.Q 0 = 0 ∧ traj.C 0 = 1 ∧ traj.I 0 = q.φ
 
 lemma isDimensionlessSol_iff (q : DimensionlessParams) (traj : ReducedTrajectory) :
     IsDimensionlessSol q traj ↔
-      (∀ t, HasDerivAt traj.P
+      (∀ t, 0 ≤ t → HasDerivAt traj.P
           (-q.ε ^ 2 * q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.P t -
             q.ε ^ 2 * q.β * q.σ * traj.Q t * traj.P t) t) ∧
-      (∀ t, HasDerivAt traj.Q
+      (∀ t, 0 ≤ t → HasDerivAt traj.Q
           (q.ε ^ 2 * q.ρ * (1 - traj.Q t - 2 * traj.I t) * traj.P t -
             q.ε * q.γ * q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.Q t -
             q.ε ^ 2 * q.β * q.ρ * traj.Q t * traj.P t) t) ∧
-      (∀ t, HasDerivAt traj.C (-q.σ * traj.I t * traj.C t) t) ∧
-      (∀ t, HasDerivAt traj.I
+      (∀ t, 0 ≤ t → HasDerivAt traj.C (-q.σ * traj.I t * traj.C t) t) ∧
+      (∀ t, 0 ≤ t → HasDerivAt traj.I
           (q.ε * q.γ * q.σ * (1 - traj.Q t - 2 * traj.I t) * traj.Q t -
             traj.I t * traj.C t) t) ∧
       traj.P 0 = 1 ∧ traj.Q 0 = 0 ∧ traj.C 0 = 1 ∧ traj.I 0 = q.φ :=
   Iff.rfl
 
-/-- Conservation of total atomic iodine: along any solution of the five-species dimensional
-system (`eq:M-HP-nondim`), $D(t) + Q(t) + 2 I(t) = n_0 := 2 \iota_0 + d_0$ for all $t$. -/
+private lemma eq_at_base_of_hasDerivAt_zero_on_Ici {f : ℝ → ℝ} {a t : ℝ}
+    (hf : ∀ s, a ≤ s → HasDerivAt f 0 s) (ht : a ≤ t) :
+    f t = f a := by
+  have hnorm : ‖f t - f a‖ ≤ (0 : ℝ) * ‖t - a‖ :=
+    (convex_Ici a).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun s hs ↦ (hf s hs).hasDerivWithinAt) (fun _ _ ↦ by norm_num)
+      (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr ht)
+  rw [zero_mul] at hnorm
+  exact sub_eq_zero.mp (norm_le_zero_iff.mp hnorm)
+
+/-- Conservation of total atomic iodine: along any forward-time solution of the five-species
+dimensional system (`eq:M-HP-nondim`), $D(t) + Q(t) + 2 I(t) = n_0 := 2 \iota_0 + d_0$ for all
+$t \ge 0$. -/
 theorem atomic_iodine_conservation {p : DimensionalParams} {traj : FullTrajectory}
-    (hsol : IsDimensionalFullSol p traj) (t : ℝ) :
+    (hsol : IsDimensionalFullSol p traj) {t : ℝ} (ht : 0 ≤ t) :
     traj.D t + traj.Q t + 2 * traj.I t = totalIodine p := by
   obtain ⟨hD, _, hQ, _, hI, hD0, _, hQ0, _, hI0⟩ := hsol
   let inv : ℝ → ℝ := fun s ↦ traj.D s + traj.Q s + 2 * traj.I s
-  have hderiv : ∀ s, HasDerivAt inv 0 s := by
-    intro s
+  have hderiv : ∀ s, 0 ≤ s → HasDerivAt inv 0 s := by
+    intro s hs
     have hsum : HasDerivAt inv
         ((-p.k₂ * traj.D s * traj.P s - p.k₃ * traj.D s * traj.Q s +
           p.k₄ * traj.Q s * traj.P s + 2 * p.k₁ * traj.I s * traj.C s) +
         (p.k₂ * traj.D s * traj.P s - p.k₃ * traj.D s * traj.Q s -
           p.k₄ * traj.Q s * traj.P s) +
         2 * (p.k₃ * traj.D s * traj.Q s - p.k₁ * traj.I s * traj.C s)) s :=
-      ((hD s).add (hQ s)).add ((hI s).const_mul 2)
+      ((hD s hs).add (hQ s hs)).add ((hI s hs).const_mul 2)
     have hzero :
         (-p.k₂ * traj.D s * traj.P s - p.k₃ * traj.D s * traj.Q s +
           p.k₄ * traj.Q s * traj.P s + 2 * p.k₁ * traj.I s * traj.C s) +
@@ -328,8 +339,7 @@ theorem atomic_iodine_conservation {p : DimensionalParams} {traj : FullTrajector
         2 * (p.k₃ * traj.D s * traj.Q s - p.k₁ * traj.I s * traj.C s) = 0 := by
       ring
     rwa [hzero] at hsum
-  have hconst : inv t = inv 0 :=
-    is_const_of_deriv_eq_zero (fun s ↦ (hderiv s).differentiableAt) (fun s ↦ (hderiv s).deriv) t 0
+  have hconst : inv t = inv 0 := eq_at_base_of_hasDerivAt_zero_on_Ici hderiv ht
   dsimp [inv] at hconst
   rw [hconst, hD0, hQ0, hI0, totalIodine_def]
   ring
@@ -348,14 +358,14 @@ theorem dimensional_full_iff_reduced (p : DimensionalParams) (traj : ReducedTraj
     exact ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
     refine ⟨?_, hP, hQ, hC, hI, ?_, hP0, hQ0, hC0, hI0⟩
-    · intro t
+    · intro t ht
       have hD : HasDerivAt (fun s ↦ totalIodine p - traj.Q s - 2 * traj.I s)
           (0 - (p.k₂ * (totalIodine p - traj.Q t - 2 * traj.I t) * traj.P t -
             p.k₃ * (totalIodine p - traj.Q t - 2 * traj.I t) * traj.Q t -
             p.k₄ * traj.Q t * traj.P t) -
             2 * (p.k₃ * (totalIodine p - traj.Q t - 2 * traj.I t) * traj.Q t -
               p.k₁ * traj.I t * traj.C t)) t :=
-        ((hasDerivAt_const t (totalIodine p)).sub (hQ t)).sub ((hI t).const_mul 2)
+        ((hasDerivAt_const t (totalIodine p)).sub (hQ t ht)).sub ((hI t ht).const_mul 2)
       convert hD using 1
       ring
     · dsimp
@@ -382,7 +392,8 @@ theorem dimensional_iff_dimensionless (p : DimensionalParams) (star : ReducedTra
   set q := nondimOfDimensional p
   set ω := p.k₁ * p.c₀
   have hk₁ : p.k₁ ≠ 0 := p.hk₁.ne'
-  have hω : ω ≠ 0 := mul_ne_zero hk₁ p.hc₀.ne'
+  have hω_pos : 0 < ω := mul_pos p.hk₁ p.hc₀
+  have hω : ω ≠ 0 := hω_pos.ne'
   have hp₀ : p.p₀ ≠ 0 := p.hp₀.ne'
   have hc₀ : p.c₀ ≠ 0 := p.hc₀.ne'
   have hn₀ : totalIodine p ≠ 0 := (totalIodine_pos p).ne'
@@ -397,8 +408,8 @@ theorem dimensional_iff_dimensionless (p : DimensionalParams) (star : ReducedTra
   constructor
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro τ
-      have h1 := hP (τ / ω)
+    · intro τ hτ
+      have h1 := hP (τ / ω) (div_nonneg hτ hω_pos.le)
       dsimp [dimensionalOfDimensionless] at h1
       rw [mul_div_cancel₀ τ hω] at h1
       have h2 := (h1.const_mul (p.p₀⁻¹)).comp τ ((hasDerivAt_id τ).div_const ω)
@@ -409,8 +420,8 @@ theorem dimensional_iff_dimensionless (p : DimensionalParams) (star : ReducedTra
       · rw [hε2β, hε2, hσ]
         dsimp [ω]
         field_simp
-    · intro τ
-      have h1 := hQ (τ / ω)
+    · intro τ hτ
+      have h1 := hQ (τ / ω) (div_nonneg hτ hω_pos.le)
       dsimp [dimensionalOfDimensionless] at h1
       rw [mul_div_cancel₀ τ hω] at h1
       have h2 := (h1.const_mul ((totalIodine p)⁻¹)).comp τ ((hasDerivAt_id τ).div_const ω)
@@ -421,8 +432,8 @@ theorem dimensional_iff_dimensionless (p : DimensionalParams) (star : ReducedTra
       · rw [hε2β, hε2, hεγ, hσ, hρ]
         dsimp [ω]
         field_simp
-    · intro τ
-      have h1 := hC (τ / ω)
+    · intro τ hτ
+      have h1 := hC (τ / ω) (div_nonneg hτ hω_pos.le)
       dsimp [dimensionalOfDimensionless] at h1
       rw [mul_div_cancel₀ τ hω] at h1
       have h2 := (h1.const_mul (p.c₀⁻¹)).comp τ ((hasDerivAt_id τ).div_const ω)
@@ -433,8 +444,8 @@ theorem dimensional_iff_dimensionless (p : DimensionalParams) (star : ReducedTra
       · rw [hσ]
         dsimp [ω]
         field_simp
-    · intro τ
-      have h1 := hI (τ / ω)
+    · intro τ hτ
+      have h1 := hI (τ / ω) (div_nonneg hτ hω_pos.le)
       dsimp [dimensionalOfDimensionless] at h1
       rw [mul_div_cancel₀ τ hω] at h1
       have h2 := (h1.const_mul ((totalIodine p)⁻¹)).comp τ ((hasDerivAt_id τ).div_const ω)
@@ -460,29 +471,31 @@ theorem dimensional_iff_dimensionless (p : DimensionalParams) (star : ReducedTra
       exact hI0
   · rintro ⟨hP, hQ, hC, hI, hP0, hQ0, hC0, hI0⟩
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro t
-      have hcomp := ((hP (ω * t)).comp t (htime t)).const_mul p.p₀
+    · intro t ht
+      have hcomp := ((hP (ω * t) (mul_nonneg hω_pos.le ht)).comp t (htime t)).const_mul p.p₀
       convert hcomp using 1
       · rfl
       · rw [hε2β, hε2, hσ]
         simp only [dimensionalOfDimensionless, ω]
         field_simp
-    · intro t
-      have hcomp := ((hQ (ω * t)).comp t (htime t)).const_mul (totalIodine p)
+    · intro t ht
+      have hcomp :=
+        ((hQ (ω * t) (mul_nonneg hω_pos.le ht)).comp t (htime t)).const_mul (totalIodine p)
       convert hcomp using 1
       · rfl
       · rw [hε2β, hε2, hεγ, hσ, hρ]
         simp only [dimensionalOfDimensionless, ω]
         field_simp
-    · intro t
-      have hcomp := ((hC (ω * t)).comp t (htime t)).const_mul p.c₀
+    · intro t ht
+      have hcomp := ((hC (ω * t) (mul_nonneg hω_pos.le ht)).comp t (htime t)).const_mul p.c₀
       convert hcomp using 1
       · rfl
       · rw [hσ]
         simp only [dimensionalOfDimensionless, ω]
         field_simp
-    · intro t
-      have hcomp := ((hI (ω * t)).comp t (htime t)).const_mul (totalIodine p)
+    · intro t ht
+      have hcomp :=
+        ((hI (ω * t) (mul_nonneg hω_pos.le ht)).comp t (htime t)).const_mul (totalIodine p)
       convert hcomp using 1
       · rfl
       · rw [hεγ, hσ]

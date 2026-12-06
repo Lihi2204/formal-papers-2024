@@ -40,9 +40,9 @@ in continua").
 
 ## Source correspondence
 
-- `arXiv:2403.15595v1`: `\label{definitions}`,
+- `arXiv:2403.15595v1`: Section 2 (Definitions 2.1 and 2.3),
   hyperspaces `I.`–`VIII.`,
-  and Section `\label{xhn(x)}` continuum predicates.
+  and Section 5 continuum predicates.
 
 ## Formalization Notes
 

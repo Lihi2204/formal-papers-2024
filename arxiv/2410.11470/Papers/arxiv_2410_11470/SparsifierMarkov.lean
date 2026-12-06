@@ -444,6 +444,7 @@ omit [MetricSpace V] [LinearOrder V] in
 theorem SparsifierTrace.stateAt_succ_of_lt (tr : SparsifierTrace V) {s : ℕ}
     (hs : s < tr.steps.length) :
     tr.stateAt (s + 1) = (tr.steps[s]).postState := by
+  cases tr
   simp [SparsifierTrace.stateAt, List.getElem?_eq_getElem hs]
 
 /-- Single dynamic transition of `Sparsifier` (lazy update followed by optional `Reconstruct`). -/

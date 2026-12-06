@@ -26,8 +26,8 @@ This module formalizes:
   `tpSupGe_not_uniform_stepCounterFinMem`.
 - **Lemma `lem:FMnotSufficient`** (`main.tex:338, 342, 371, 377`):
   `finMem_insufficient_mpSupGe_tpSupInf_tpSupGe`, a finitely branching 1-player arena with weights
-  in `{-1, 0, 1}` where Player 1 wins `TPsupinf`, `MPsupge`, and `TPsupge`, yet no finite-memory
-  strategy wins any of them.
+  in `{-1, 0, 1}` where Player 1 wins `TPsupinf`, `MPsupg`, `MPsupge`, `TPsupg`, and `TPsupge`, yet
+  no finite-memory strategy wins any of them.
 
 ## Main results
 
@@ -591,196 +591,240 @@ private theorem fmCyc_tpPrefix_eq (ρ : Play fmCyclicArena (.v 0)) (n : ℕ) :
 
 /-- **Lemma `lem:FMnotSufficient` (cyclic finitely branching arena)** (`main.tex:338, 342, 371`):
 in the finitely branching 1-player arena `fmCyclicArena` with weights in `{-1, 0, 1}`, Player 1
-wins `TPsupinf`, `MPsupge`, and `TPsupge` from `v 0`, yet no finite-memory strategy wins any of
-the three objectives. -/
+wins `TPsupinf`, `MPsupg`, `MPsupge`, `TPsupg`, and `TPsupge` from `v 0`, yet no finite-memory
+strategy wins any of these five objectives. -/
 theorem finMem_insufficient_mpSupGe_tpSupInf_tpSupGe :
     fmCyclicArena.IsFinitelyBranching ∧
     (∀ e, fmCyclicArena.col e = -1 ∨ fmCyclicArena.col e = 0 ∨ fmCyclicArena.col e = 1) ∧
     FMCycV.v 0 ∈ fmCyclicArena.WinningRegion objTPsupInf ∧
+    FMCycV.v 0 ∈ fmCyclicArena.WinningRegion objMPsupGt ∧
     FMCycV.v 0 ∈ fmCyclicArena.WinningRegion objMPsupGe ∧
+    FMCycV.v 0 ∈ fmCyclicArena.WinningRegion objTPsupGt ∧
     FMCycV.v 0 ∈ fmCyclicArena.WinningRegion objTPsupGe ∧
     ∀ (M : Type*) [Finite M] (σ : MemoryStrategy fmCyclicArena M),
+      ¬ (σ.toStrategy (.v 0)).IsWinning objMPsupGt ∧
       ¬ (σ.toStrategy (.v 0)).IsWinning objMPsupGe ∧
       ¬ (σ.toStrategy (.v 0)).IsWinning objTPsupInf ∧
+      ¬ (σ.toStrategy (.v 0)).IsWinning objTPsupGt ∧
       ¬ (σ.toStrategy (.v 0)).IsWinning objTPsupGe := by
   have hwt : ∀ e, fmCyclicArena.col e = -1 ∨ fmCyclicArena.col e = 0 ∨
       fmCyclicArena.col e = 1 := by
     intro e; cases e <;> simp [fmCyclicArena]
-  have hwin_inf : FMCycV.v 0 ∈ fmCyclicArena.WinningRegion objTPsupInf := by
-    rw [Arena.mem_winningRegion_iff]
-    let σ : Strategy fmCyclicArena (.v 0) :=
-      { choose := fun h _ =>
-          match h.target with
-          | .v 0 => .vNext 0
-          | .v (k + 1) =>
-            if k = 2 * h.edges.count (.downStep 0) then .vExit k else .vNext (k + 1)
-          | .up k r => .upStep k r
-          | .down r => .downStep r
-        choose_valid := fun h _ => by
-          cases ht : h.target with
-          | v k =>
-            cases k with
-            | zero => rfl
-            | succ k => dsimp only; split_ifs <;> rfl
-          | up k r => rfl
-          | down r => rfl }
-    refine ⟨σ, ?_⟩
-    rw [Strategy.isWinning_iff]
-    intro ρ hρ
-    have hstep : ∀ n : ℕ, ρ.edges n = σ.choose (ρ.take n) rfl :=
-      fun n => (Strategy.playConsistent_iff σ ρ).1 hρ n rfl
-    have hround : ∀ r n : ℕ,
-        ρ.vertex n = .v 0 → (ρ.take n).edges.count (.downStep 0) = r →
-        let k := 2 * r
-        ρ.vertex (n + (4 * k + 5)) = .v 0 ∧
-        (ρ.take (n + (4 * k + 5))).edges.count (.downStep 0) = r + 1 ∧
-        tpPrefix ρ.col (n + (3 * k + 3)) = (r + 1 : ℚ) := by
-      intro r n hvn hcnt
-      dsimp only
-      set k := 2 * r
-      have hwalk_v : ∀ j ≤ k + 1, ρ.vertex (n + j) = .v j ∧
-          (ρ.take (n + j)).edges.count (.downStep 0) = r := by
-        intro j hj
-        induction j with
-        | zero => exact ⟨by simpa using hvn, by simpa using hcnt⟩
-        | succ j ih =>
-          rcases ih (by omega) with ⟨hvj, hcj⟩
-          have he := hstep (n + j)
-          have htgt : (ρ.take (n + j)).target = .v j := by simpa [Play.target_take] using hvj
-          have hed : ρ.edges (n + j) = .vNext j := by
-            dsimp only [σ] at he
-            rw [htgt] at he
-            cases j with
-            | zero => exact he
-            | succ j' =>
-              have hne : j' ≠ k := by omega
-              rw [hcj] at he
-              simpa [k, hne] using he
-          refine ⟨by rw [← Nat.add_assoc, Play.vertex_succ, hed]; rfl, ?_⟩
-          rw [← Nat.add_assoc, Play.take_succ, History.edges_snoc, List.count_append, hcj, hed]
-          simp
-      rcases hwalk_v (k + 1) le_rfl with ⟨hv_k1, hc_k1⟩
-      have he_ex : ρ.edges (n + (k + 1)) = .vExit k := by
-        have he := hstep (n + (k + 1))
-        have htgt : (ρ.take (n + (k + 1))).target = .v (k + 1) := by
-          simpa [Play.target_take] using hv_k1
-        dsimp only [σ] at he
-        rw [htgt, hc_k1] at he
-        simpa [k] using he
-      have hv_up0 : ρ.vertex (n + k + 2) = .up (k + 1) (2 * k) := by
-        have : n + k + 2 = n + (k + 1) + 1 := by omega
-        rw [this, Play.vertex_succ, he_ex]; rfl
-      have hc_up0 : (ρ.take (n + k + 2)).edges.count (.downStep 0) = r := by
-        have : n + k + 2 = n + (k + 1) + 1 := by omega
-        rw [this, Play.take_succ, History.edges_snoc, List.count_append, hc_k1, he_ex]; simp
-      have hwalk_up : ∀ j ≤ 2 * k, ρ.vertex (n + k + 2 + j) = .up (k + 1) (2 * k - j) ∧
-          (ρ.take (n + k + 2 + j)).edges.count (.downStep 0) = r := by
-        intro j hj
-        induction j with
-        | zero => exact ⟨by simpa using hv_up0, by simpa using hc_up0⟩
-        | succ j ih =>
-          rcases ih (by omega) with ⟨hvj, hcj⟩
-          have hpos : ∃ m, 2 * k - j = m + 1 := ⟨2 * k - j - 1, by omega⟩
-          rcases hpos with ⟨m, hm⟩
-          have hed : ρ.edges (n + k + 2 + j) = .upStep (k + 1) (m + 1) := by
-            have he := hstep (n + k + 2 + j)
-            have htgt : (ρ.take (n + k + 2 + j)).target = .up (k + 1) (m + 1) := by
-              rw [Play.target_take, hvj, hm]
-            dsimp only [σ] at he; rw [htgt] at he; exact he
-          refine ⟨?_, ?_⟩
-          · rw [← Nat.add_assoc, Play.vertex_succ, hed]
-            change FMCycV.up (k + 1) m = FMCycV.up (k + 1) (2 * k - (j + 1))
-            congr 1; omega
-          · rw [← Nat.add_assoc, Play.take_succ, History.edges_snoc, List.count_append, hcj, hed]
+  let σWin : Strategy fmCyclicArena (.v 0) :=
+    { choose := fun h _ =>
+        match h.target with
+        | .v 0 => .vNext 0
+        | .v (k + 1) =>
+          if h.length + 2 * h.edges.count (.downStep 0) ≤ 2 * k then
+            .vExit k
+          else
+            .vNext (k + 1)
+        | .up k r => .upStep k r
+        | .down r => .downStep r
+      choose_valid := fun h _ => by
+        cases ht : h.target with
+        | v k =>
+          cases k with
+          | zero => rfl
+          | succ k => dsimp only; split_ifs <;> rfl
+        | up k r => rfl
+        | down r => rfl }
+  have hwin_both : σWin.IsWinning objTPsupInf ∧ σWin.IsWinning objMPsupGt := by
+    have hwin_aux : ∀ ρ, σWin.PlayConsistent ρ → ρ.col ∈ objTPsupInf ∧ ρ.col ∈ objMPsupGt := by
+      intro ρ hρ
+      have hstep : ∀ n : ℕ, ρ.edges n = σWin.choose (ρ.take n) rfl :=
+        fun n => (Strategy.playConsistent_iff σWin ρ).1 hρ n rfl
+      have hround : ∀ r n : ℕ,
+          ρ.vertex n = .v 0 → (ρ.take n).edges.count (.downStep 0) = r →
+          let k := n + 2 * r + 1
+          ρ.vertex (n + (4 * k + 5)) = .v 0 ∧
+          (ρ.take (n + (4 * k + 5))).edges.count (.downStep 0) = r + 1 ∧
+          tpPrefix ρ.col (n + (3 * k + 3)) = ((n + r + 2 : ℕ) : ℚ) ∧
+          (1 : ℚ) / 6 ≤ mpPrefix ρ.col (n + (3 * k + 3)) := by
+        intro r n hvn hcnt
+        dsimp only
+        set k := n + 2 * r + 1
+        have hwalk_v : ∀ j ≤ k + 1, ρ.vertex (n + j) = .v j ∧
+            (ρ.take (n + j)).edges.count (.downStep 0) = r := by
+          intro j hj
+          induction j with
+          | zero => exact ⟨by simpa using hvn, by simpa using hcnt⟩
+          | succ j ih =>
+            rcases ih (by omega) with ⟨hvj, hcj⟩
+            have he := hstep (n + j)
+            have htgt : (ρ.take (n + j)).target = .v j := by simpa [Play.target_take] using hvj
+            have hlen : (ρ.take (n + j)).length = n + j := Play.length_take ρ (n + j)
+            have hed : ρ.edges (n + j) = .vNext j := by
+              dsimp only [σWin] at he
+              rw [htgt] at he
+              cases j with
+              | zero => exact he
+              | succ j' =>
+                have hnot : ¬ (ρ.take (n + (j' + 1))).length +
+                    2 * (ρ.take (n + (j' + 1))).edges.count (.downStep 0) ≤ 2 * j' := by
+                  rw [hlen, hcj]; omega
+                dsimp only at he
+                split_ifs at he
+                exact he
+            refine ⟨by rw [← Nat.add_assoc, Play.vertex_succ, hed]; rfl, ?_⟩
+            rw [← Nat.add_assoc, Play.take_succ, History.edges_snoc, List.count_append, hcj, hed]
             simp
-      rcases hwalk_up (2 * k) le_rfl with ⟨hv_u0, hc_u0⟩
-      have hu0_idx : n + k + 2 + 2 * k = n + 3 * k + 2 := by omega
-      have hv_u0' : ρ.vertex (n + 3 * k + 2) = .up (k + 1) 0 := by
-        rw [← hu0_idx, hv_u0, Nat.sub_self]
-      have hc_u0' : (ρ.take (n + 3 * k + 2)).edges.count (.downStep 0) = r := by rwa [← hu0_idx]
-      have he_u0 : ρ.edges (n + 3 * k + 2) = .upStep (k + 1) 0 := by
-        have he := hstep (n + 3 * k + 2)
-        have htgt : (ρ.take (n + 3 * k + 2)).target = .up (k + 1) 0 := by
-          simpa [Play.target_take] using hv_u0'
-        dsimp only [σ] at he; rw [htgt] at he; exact he
-      have hv_d0 : ρ.vertex (n + 3 * k + 3) = .down (k + 1) := by
-        have : n + 3 * k + 3 = (n + 3 * k + 2) + 1 := by omega
-        rw [this, Play.vertex_succ, he_u0]; rfl
-      have hc_d0 : (ρ.take (n + 3 * k + 3)).edges.count (.downStep 0) = r := by
-        have : n + 3 * k + 3 = (n + 3 * k + 2) + 1 := by omega
-        rw [this, Play.take_succ, History.edges_snoc, List.count_append, hc_u0', he_u0]; simp
-      have hpeak : tpPrefix ρ.col (n + (3 * k + 3)) = (r + 1 : ℚ) := by
-        have : n + (3 * k + 3) = n + 3 * k + 3 := by omega
-        rw [this, fmCyc_tpPrefix_eq, hv_d0, hc_d0]
-        change ((k + 1 : ℕ) : ℚ) - (r : ℚ) = (r + 1 : ℚ)
-        simp only [k]; push_cast; ring
-      have hwalk_dn : ∀ j ≤ k + 1, ρ.vertex (n + 3 * k + 3 + j) = .down (k + 1 - j) ∧
-          (ρ.take (n + 3 * k + 3 + j)).edges.count (.downStep 0) = r := by
-        intro j hj
-        induction j with
-        | zero => exact ⟨by simpa using hv_d0, by simpa using hc_d0⟩
-        | succ j ih =>
-          rcases ih (by omega) with ⟨hvj, hcj⟩
-          have hpos : ∃ m, k + 1 - j = m + 1 := ⟨k - j, by omega⟩
-          rcases hpos with ⟨m, hm⟩
-          have hed : ρ.edges (n + 3 * k + 3 + j) = .downStep (m + 1) := by
-            have he := hstep (n + 3 * k + 3 + j)
-            have htgt : (ρ.take (n + 3 * k + 3 + j)).target = .down (m + 1) := by
-              rw [Play.target_take, hvj, hm]
-            dsimp only [σ] at he; rw [htgt] at he; exact he
-          refine ⟨?_, ?_⟩
-          · rw [← Nat.add_assoc, Play.vertex_succ, hed]
-            change FMCycV.down m = FMCycV.down (k + 1 - (j + 1))
-            congr 1; omega
-          · rw [← Nat.add_assoc, Play.take_succ, History.edges_snoc, List.count_append, hcj, hed]
-            simp
-      rcases hwalk_dn (k + 1) le_rfl with ⟨hv_dn0, hc_dn0⟩
-      have hdn_idx : n + 3 * k + 3 + (k + 1) = n + 4 * k + 4 := by omega
-      have hv_dn0' : ρ.vertex (n + 4 * k + 4) = .down 0 := by
-        rw [← hdn_idx, hv_dn0, Nat.sub_self]
-      have hc_dn0' : (ρ.take (n + 4 * k + 4)).edges.count (.downStep 0) = r := by rwa [← hdn_idx]
-      have he_dn0 : ρ.edges (n + 4 * k + 4) = .downStep 0 := by
-        have he := hstep (n + 4 * k + 4)
-        have htgt : (ρ.take (n + 4 * k + 4)).target = .down 0 := by
-          simpa [Play.target_take] using hv_dn0'
-        dsimp only [σ] at he; rw [htgt] at he; exact he
-      have hfin_idx : n + (4 * k + 5) = (n + 4 * k + 4) + 1 := by omega
-      refine ⟨by rw [hfin_idx, Play.vertex_succ, he_dn0]; rfl, ?_, hpeak⟩
-      rw [hfin_idx, Play.take_succ, History.edges_snoc, List.count_append, hc_dn0', he_dn0]
-      simp
-    let T : ℕ → ℕ := Nat.rec 0 (fun r tr => tr + (4 * (2 * r) + 5))
-    have hT_ge : ∀ r : ℕ, r ≤ T r := by
-      intro r; induction r with
-      | zero => exact le_rfl
-      | succ r ih => change r + 1 ≤ T r + (4 * (2 * r) + 5); omega
-    have hT_inv : ∀ r : ℕ, ρ.vertex (T r) = .v 0 ∧
-        (ρ.take (T r)).edges.count (.downStep 0) = r := by
-      intro r
-      induction r with
-      | zero => refine ⟨by simp [T], ?_⟩; simp [T, Play.edges_take]
-      | succ r ih =>
-        have hr := hround r (T r) ih.1 ih.2
-        exact ⟨hr.1, hr.2.1⟩
-    rw [mem_objTPsupInf_iff]
-    intro m hm i hi
-    rw [mem_objTPsupInfOpen_iff]
-    let r := max m i
-    have hr := hround r (T r) (hT_inv r).1 (hT_inv r).2
-    refine ⟨T r + (3 * (2 * r) + 3), by have := hT_ge r; omega, ?_⟩
-    rw [hr.2.2]
-    have : (m : ℚ) ≤ (r : ℚ) := by exact_mod_cast (le_max_left m i)
-    linarith
+        rcases hwalk_v (k + 1) le_rfl with ⟨hv_k1, hc_k1⟩
+        have he_ex : ρ.edges (n + (k + 1)) = .vExit k := by
+          have he := hstep (n + (k + 1))
+          have htgt : (ρ.take (n + (k + 1))).target = .v (k + 1) := by
+            simpa [Play.target_take] using hv_k1
+          have hlen : (ρ.take (n + (k + 1))).length = n + (k + 1) := Play.length_take ρ _
+          have hle : (ρ.take (n + (k + 1))).length +
+              2 * (ρ.take (n + (k + 1))).edges.count (.downStep 0) ≤ 2 * k := by
+            rw [hlen, hc_k1]; dsimp only [k]; omega
+          dsimp only [σWin] at he
+          rw [htgt] at he
+          dsimp only at he
+          split_ifs at he
+          exact he
+        have hv_up0 : ρ.vertex (n + k + 2) = .up (k + 1) (2 * k) := by
+          have : n + k + 2 = n + (k + 1) + 1 := by omega
+          rw [this, Play.vertex_succ, he_ex]; rfl
+        have hc_up0 : (ρ.take (n + k + 2)).edges.count (.downStep 0) = r := by
+          have : n + k + 2 = n + (k + 1) + 1 := by omega
+          rw [this, Play.take_succ, History.edges_snoc, List.count_append, hc_k1, he_ex]; simp
+        have hwalk_up : ∀ j ≤ 2 * k, ρ.vertex (n + k + 2 + j) = .up (k + 1) (2 * k - j) ∧
+            (ρ.take (n + k + 2 + j)).edges.count (.downStep 0) = r := by
+          intro j hj
+          induction j with
+          | zero => exact ⟨by simpa using hv_up0, by simpa using hc_up0⟩
+          | succ j ih =>
+            rcases ih (by omega) with ⟨hvj, hcj⟩
+            have hpos : ∃ m, 2 * k - j = m + 1 := ⟨2 * k - j - 1, by omega⟩
+            rcases hpos with ⟨m, hm⟩
+            have hed : ρ.edges (n + k + 2 + j) = .upStep (k + 1) (m + 1) := by
+              have he := hstep (n + k + 2 + j)
+              have htgt : (ρ.take (n + k + 2 + j)).target = .up (k + 1) (m + 1) := by
+                rw [Play.target_take, hvj, hm]
+              dsimp only [σWin] at he; rw [htgt] at he; exact he
+            refine ⟨?_, ?_⟩
+            · rw [← Nat.add_assoc, Play.vertex_succ, hed]
+              change FMCycV.up (k + 1) m = FMCycV.up (k + 1) (2 * k - (j + 1))
+              congr 1; omega
+            · rw [← Nat.add_assoc, Play.take_succ, History.edges_snoc, List.count_append, hcj, hed]
+              simp
+        rcases hwalk_up (2 * k) le_rfl with ⟨hv_u0, hc_u0⟩
+        have hu0_idx : n + k + 2 + 2 * k = n + 3 * k + 2 := by omega
+        have hv_u0' : ρ.vertex (n + 3 * k + 2) = .up (k + 1) 0 := by
+          rw [← hu0_idx, hv_u0, Nat.sub_self]
+        have hc_u0' : (ρ.take (n + 3 * k + 2)).edges.count (.downStep 0) = r := by
+          rwa [← hu0_idx]
+        have he_u0 : ρ.edges (n + 3 * k + 2) = .upStep (k + 1) 0 := by
+          have he := hstep (n + 3 * k + 2)
+          have htgt : (ρ.take (n + 3 * k + 2)).target = .up (k + 1) 0 := by
+            simpa [Play.target_take] using hv_u0'
+          dsimp only [σWin] at he; rw [htgt] at he; exact he
+        have hv_d0 : ρ.vertex (n + 3 * k + 3) = .down (k + 1) := by
+          have : n + 3 * k + 3 = (n + 3 * k + 2) + 1 := by omega
+          rw [this, Play.vertex_succ, he_u0]; rfl
+        have hc_d0 : (ρ.take (n + 3 * k + 3)).edges.count (.downStep 0) = r := by
+          have : n + 3 * k + 3 = (n + 3 * k + 2) + 1 := by omega
+          rw [this, Play.take_succ, History.edges_snoc, List.count_append, hc_u0', he_u0]; simp
+        have hpeak : tpPrefix ρ.col (n + (3 * k + 3)) = ((n + r + 2 : ℕ) : ℚ) := by
+          have : n + (3 * k + 3) = n + 3 * k + 3 := by omega
+          rw [this, fmCyc_tpPrefix_eq, hv_d0, hc_d0]
+          change ((k + 1 : ℕ) : ℚ) - (r : ℚ) = ((n + r + 2 : ℕ) : ℚ)
+          simp only [k]; push_cast; ring
+        have hmp_peak : (1 : ℚ) / 6 ≤ mpPrefix ρ.col (n + (3 * k + 3)) := by
+          rw [mpPrefix_eq, hpeak, le_div_iff₀ (by
+            exact_mod_cast (show 0 < n + (3 * k + 3) by omega))]
+          have hlen_le : ((n + (3 * k + 3) : ℕ) : ℚ) ≤ 6 * ((n + r + 2 : ℕ) : ℚ) := by
+            exact_mod_cast (show n + (3 * k + 3) ≤ 6 * (n + r + 2) by simp only [k]; omega)
+          linarith
+        have hwalk_dn : ∀ j ≤ k + 1, ρ.vertex (n + 3 * k + 3 + j) = .down (k + 1 - j) ∧
+            (ρ.take (n + 3 * k + 3 + j)).edges.count (.downStep 0) = r := by
+          intro j hj
+          induction j with
+          | zero => exact ⟨by simpa using hv_d0, by simpa using hc_d0⟩
+          | succ j ih =>
+            rcases ih (by omega) with ⟨hvj, hcj⟩
+            have hpos : ∃ m, k + 1 - j = m + 1 := ⟨k - j, by omega⟩
+            rcases hpos with ⟨m, hm⟩
+            have hed : ρ.edges (n + 3 * k + 3 + j) = .downStep (m + 1) := by
+              have he := hstep (n + 3 * k + 3 + j)
+              have htgt : (ρ.take (n + 3 * k + 3 + j)).target = .down (m + 1) := by
+                rw [Play.target_take, hvj, hm]
+              dsimp only [σWin] at he; rw [htgt] at he; exact he
+            refine ⟨?_, ?_⟩
+            · rw [← Nat.add_assoc, Play.vertex_succ, hed]
+              change FMCycV.down m = FMCycV.down (k + 1 - (j + 1))
+              congr 1; omega
+            · rw [← Nat.add_assoc, Play.take_succ, History.edges_snoc, List.count_append, hcj, hed]
+              simp
+        rcases hwalk_dn (k + 1) le_rfl with ⟨hv_dn0, hc_dn0⟩
+        have hdn_idx : n + 3 * k + 3 + (k + 1) = n + 4 * k + 4 := by omega
+        have hv_dn0' : ρ.vertex (n + 4 * k + 4) = .down 0 := by
+          rw [← hdn_idx, hv_dn0, Nat.sub_self]
+        have hc_dn0' : (ρ.take (n + 4 * k + 4)).edges.count (.downStep 0) = r := by
+          rwa [← hdn_idx]
+        have he_dn0 : ρ.edges (n + 4 * k + 4) = .downStep 0 := by
+          have he := hstep (n + 4 * k + 4)
+          have htgt : (ρ.take (n + 4 * k + 4)).target = .down 0 := by
+            simpa [Play.target_take] using hv_dn0'
+          dsimp only [σWin] at he; rw [htgt] at he; exact he
+        have hfin_idx : n + (4 * k + 5) = (n + 4 * k + 4) + 1 := by omega
+        refine ⟨by rw [hfin_idx, Play.vertex_succ, he_dn0]; rfl, ?_, hpeak, hmp_peak⟩
+        rw [hfin_idx, Play.take_succ, History.edges_snoc, List.count_append, hc_dn0', he_dn0]
+        simp
+      let T : ℕ → ℕ := Nat.rec 0 (fun r tr => tr + (4 * (tr + 2 * r + 1) + 5))
+      have hT_ge : ∀ r : ℕ, r ≤ T r := by
+        intro r; induction r with
+        | zero => exact le_rfl
+        | succ r ih => change r + 1 ≤ T r + (4 * (T r + 2 * r + 1) + 5); omega
+      have hT_inv : ∀ r : ℕ, ρ.vertex (T r) = .v 0 ∧
+          (ρ.take (T r)).edges.count (.downStep 0) = r := by
+        intro r
+        induction r with
+        | zero => refine ⟨by simp [T], ?_⟩; simp [T, Play.edges_take]
+        | succ r ih =>
+          have hr := hround r (T r) ih.1 ih.2
+          exact ⟨hr.1, hr.2.1⟩
+      constructor
+      · rw [mem_objTPsupInf_iff]
+        intro m hm i hi
+        rw [mem_objTPsupInfOpen_iff]
+        let r := max m i
+        have hr := hround r (T r) (hT_inv r).1 (hT_inv r).2
+        refine ⟨T r + (3 * (T r + 2 * r + 1) + 3), by have := hT_ge r; omega, ?_⟩
+        rw [hr.2.2.1]
+        exact_mod_cast (show m ≤ T r + r + 2 by have := le_max_left m i; omega)
+      · rw [mem_objMPsupGt_iff]
+        refine ⟨6, by omega, fun i _ => ?_⟩
+        have hr := hround i (T i) (hT_inv i).1 (hT_inv i).2
+        refine ⟨T i + (3 * (T i + 2 * i + 1) + 3), by have := hT_ge i; omega, ?_⟩
+        simpa using hr.2.2.2
+    exact ⟨(Strategy.isWinning_iff _ _).2 fun ρ hρ => (hwin_aux ρ hρ).1,
+      (Strategy.isWinning_iff _ _).2 fun ρ hρ => (hwin_aux ρ hρ).2⟩
+  have hwin_inf : FMCycV.v 0 ∈ fmCyclicArena.WinningRegion objTPsupInf :=
+    (Arena.mem_winningRegion_iff _ _ _).2 ⟨σWin, hwin_both.1⟩
+  have hwin_mp_gt : FMCycV.v 0 ∈ fmCyclicArena.WinningRegion objMPsupGt :=
+    (Arena.mem_winningRegion_iff _ _ _).2 ⟨σWin, hwin_both.2⟩
   have hwin_mp : FMCycV.v 0 ∈ fmCyclicArena.WinningRegion objMPsupGe := by
     rw [Arena.mem_winningRegion_iff] at hwin_inf ⊢
     rcases hwin_inf with ⟨σ, hwin⟩
     refine ⟨σ, (Strategy.isWinning_iff _ _).2 fun ρ hρ => ?_⟩
     exact mem_objMPsupGe_of_mem_objTPsupInf ((Strategy.isWinning_iff _ _).1 hwin ρ hρ)
+  have hwin_tp_gt : FMCycV.v 0 ∈ fmCyclicArena.WinningRegion objTPsupGt := by
+    rw [Arena.mem_winningRegion_iff] at hwin_inf ⊢
+    rcases hwin_inf with ⟨σ, hwin⟩
+    refine ⟨σ, (Strategy.isWinning_iff _ _).2 fun ρ hρ => ?_⟩
+    have h1 := (Strategy.isWinning_iff _ _).1 hwin ρ hρ
+    rw [mem_objTPsupInf] at h1
+    rw [mem_objTPsupGt, h1]
+    exact EReal.coe_lt_top 0
   have hwin_tp : FMCycV.v 0 ∈ fmCyclicArena.WinningRegion objTPsupGe := by
     rw [Arena.mem_winningRegion_iff] at hwin_inf ⊢
     rcases hwin_inf with ⟨σ, hwin⟩
     refine ⟨σ, (Strategy.isWinning_iff _ _).2 fun ρ hρ => ?_⟩
     exact mem_objTPsupGe_of_mem_objTPsupInf ((Strategy.isWinning_iff _ _).1 hwin ρ hρ)
-  refine ⟨fmCyclicArena_isFinitelyBranching, hwt, hwin_inf, hwin_mp, hwin_tp, fun M _ σ => ?_⟩
+  refine ⟨fmCyclicArena_isFinitelyBranching, hwt, hwin_inf, hwin_mp_gt, hwin_mp,
+    hwin_tp_gt, hwin_tp, fun M _ σ => ?_⟩
   obtain ⟨ρ, hρ_cons, _⟩ :=
     (σ.toStrategy (.v 0)).exists_play_extending (Strategy.historyConsistent_nil _)
   have hnot_mp_and_tp : ρ.col ∉ objMPsupGe ∧ ρ.col ∉ objTPsupGe := by
@@ -1039,9 +1083,19 @@ theorem finMem_insufficient_mpSupGe_tpSupInf_tpSupGe :
         rw [htp_drop d]
         have hdK : (K : ℚ) ≤ (d : ℚ) := by exact_mod_cast (show K ≤ d by omega)
         linarith
-  refine ⟨fun hw => hnot_mp_and_tp.1 ((Strategy.isWinning_iff _ _).1 hw ρ hρ_cons),
+  refine ⟨fun hw => hnot_mp_and_tp.1 (by
+      have hgt := (Strategy.isWinning_iff _ _).1 hw ρ hρ_cons
+      rw [mem_objMPsupGt] at hgt
+      rw [mem_objMPsupGe]
+      exact le_of_lt hgt),
+    fun hw => hnot_mp_and_tp.1 ((Strategy.isWinning_iff _ _).1 hw ρ hρ_cons),
     fun hw => not_mem_objTPsupInf_of_not_objTPsupGe hnot_mp_and_tp.2
       ((Strategy.isWinning_iff _ _).1 hw ρ hρ_cons),
+    fun hw => hnot_mp_and_tp.2 (by
+      have hgt := (Strategy.isWinning_iff _ _).1 hw ρ hρ_cons
+      rw [mem_objTPsupGt] at hgt
+      rw [mem_objTPsupGe]
+      exact le_of_lt hgt),
     fun hw => hnot_mp_and_tp.2 ((Strategy.isWinning_iff _ _).1 hw ρ hρ_cons)⟩
 
 

@@ -496,7 +496,7 @@ theorem reconstruct_eavesdropper_recovers {N : ℕ} (ct : Ciphertext n q)
     (hct : decPhase (collectiveSecretKey sks) ct = m + err) :
     distributedDecPhase ct (fun i => reconstructShare ct (sks i) (eDec i)) =
       m + (err - ∑ i : Fin N, eDec i) := by
-  rw [distributedDecPhase_reconstruct, hct]
+  rw [distributedDecPhase_reconstruct ct sks eDec, hct]
   ring
 
 /-- **Exact encryption identity for collective Public-Key Switching (`main.tex:182-183, 418`)**:

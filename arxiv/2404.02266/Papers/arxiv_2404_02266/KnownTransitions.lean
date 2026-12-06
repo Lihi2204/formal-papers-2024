@@ -22,31 +22,31 @@ from Section 2 of the paper.
 ## Main declarations
 
 - `Papers.arxiv_2404_02266.integral_epochSamplingSet_card_ge`: expected sample count lower bound
-  `\mathbb{E}(\#\mathcal{E}_{k,\gamma}(t)) \ge t^{\gamma - \beta}` (`\ref{ek_size}`).
+  `\mathbb{E}(\#\mathcal{E}_{k,\gamma}(t)) \ge t^{\gamma - \beta}` (Eq. (2.7)).
 - `Papers.arxiv_2404_02266.prob_epochSamplingSet_card_lt`: Chernoff lower-tail bound for
-  `\#\mathcal{E}_{k,\gamma}(t)` (`\ref{ek_dev2}`).
+  `\#\mathcal{E}_{k,\gamma}(t)` (Eq. (2.8)).
 - `Papers.arxiv_2404_02266.prob_samplingSet_card_gt`: Chernoff upper-tail bound for
-  `\#\mathcal{E}(t)` (`\ref{ek_dev_two}`).
+  `\#\mathcal{E}(t)` (Eq. (2.9)).
 - `Papers.arxiv_2404_02266.cond_knownEpochAvg_dev_le`: conditional Hoeffding deviation bound for
-  `R_l` around `m(k)` (`\ref{rl_est}`).
+  `R_l` around `m(k)` (Eq. (2.11)).
 - `Papers.arxiv_2404_02266.known_transitions_tracking_bound` and
   `Papers.arxiv_2404_02266.known_transitions_tracking`: high-probability tracking guarantee
-  for `R_l` on `F_good` (`\ref{f_good_est}`).
+  for `R_l` on `F_good` (Eq. (2.14)).
 
 ## Source correspondence
 
 - `mean_track_sub.tex` (`arXiv:2404.02266v1`):
-  - Section 2: equations `\label{ek_size}`, and `\label{f_good_est}`.
+  - Section 2: Eqs. (2.7)–(2.14).
 
 ## Formalization Notes
 
-- In `(\ref{f_good_est})` (lines 418–421), substituting `\epsilon = t^{-b}` into `(\ref{rl_est})`
+- In Eq. (2.14) (lines 418–421), substituting `\epsilon = t^{-b}` into Eq. (2.11)
   produces the exponent `\gamma - \beta - 2b` (rather than `\gamma(1 - \beta) - 2b`), requiring
   `0 < b < (\gamma - \beta) / 2` and `t` sufficiently large for `1 - \exp(-t^\theta)` tracking;
   see `README.md#formalization-notes` and `Papers/arxiv_2404_02266/Counterexample.lean`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Real
 open scoped ENNReal NNReal ProbabilityTheory
@@ -133,7 +133,7 @@ end Helpers
 
 section SampleCounts
 
-/-- Expected sample count lower bound (`\ref{ek_size}`):
+/-- Expected sample count lower bound (Eq. (2.7)):
 `t ^ (γ - β) ≤ 𝔼(#\mathcal{E}_{k,\gamma}(t))`. -/
 theorem integral_epochSamplingSet_card_ge {Ω : Type*} [MeasureSpace Ω]
     [IsProbabilityMeasure (ℙ : Measure Ω)]
@@ -193,7 +193,7 @@ theorem integral_epochSamplingSet_card_ge {Ω : Type*} [MeasureSpace Ω]
     _ = ∑ _j ∈ I, (t : ℝ) ^ (-β) := by rw [Finset.sum_const, nsmul_eq_mul]
     _ ≤ ∑ j ∈ I, (j : ℝ) ^ (-β) := Finset.sum_le_sum hterm
 
-/-- Chernoff lower-tail bound for `#\mathcal{E}_{k,\gamma}(t)` (`\ref{ek_dev2}`). -/
+/-- Chernoff lower-tail bound for `#\mathcal{E}_{k,\gamma}(t)` (Eq. (2.8)). -/
 theorem prob_epochSamplingSet_card_lt {Ω : Type*} [MeasureSpace Ω]
     [IsProbabilityMeasure (ℙ : Measure Ω)]
     {t s_k : ℕ} {β γ : ℝ} (ht : 1 ≤ t) (hβ : 0 < β)
@@ -262,7 +262,7 @@ theorem prob_epochSamplingSet_card_lt {Ω : Type*} [MeasureSpace Ω]
     gcongr
   exact (measureReal_mono hsub).trans (hchern.trans hexp)
 
-/-- Chernoff upper-tail bound for `#\mathcal{E}(t)` (`\ref{ek_dev_two}`). -/
+/-- Chernoff upper-tail bound for `#\mathcal{E}(t)` (Eq. (2.9)). -/
 theorem prob_samplingSet_card_gt {Ω : Type*} [MeasureSpace Ω]
     [IsProbabilityMeasure (ℙ : Measure Ω)]
     {t : ℕ} {β : ℝ} (ht : 1 ≤ t) (hβ0 : 0 < β) (hβ1 : β < 1)
@@ -321,14 +321,14 @@ end SampleCounts
 
 section KnownEstimator
 
-/-- Nice sampling predicate `E_nice` for the known-transition estimator (`\ref{f_nice_est}`). -/
-def niceSamplingPred (t M : ℕ) (s : ℕ → ℕ) (β γ : ℝ) (S : Finset ℕ) : Prop :=
+/-- Nice sampling predicate `E_nice` for the known-transition estimator (Eq. (2.10)). -/
+@[expose] def niceSamplingPred (t M : ℕ) (s : ℕ → ℕ) (β γ : ℝ) (S : Finset ℕ) : Prop :=
   (S.card : ℝ) ≤ 4 * (t : ℝ) ^ (1 - β) / (1 - β) ∧
     ∀ k ∈ Finset.Icc 1 (M - 1),
       (1 / 2) * (t : ℝ) ^ (γ - β) ≤
         ((S.filter (fun j ↦ s k ≤ j ∧ (j : ℝ) ≤ (s k : ℝ) + (t : ℝ) ^ γ)).card : ℝ)
 
-/-- Bound on `ℙ(E_niceᶜ)` (`\ref{f_nice_est}`). -/
+/-- Bound on `ℙ(E_niceᶜ)` (Eq. (2.10)). -/
 theorem prob_niceSamplingEvent_compl_le {Ω : Type*} [MeasureSpace Ω]
     [IsProbabilityMeasure (ℙ : Measure Ω)]
     {t M : ℕ} {s : ℕ → ℕ} {β γ γ₀ : ℝ}
@@ -405,7 +405,7 @@ theorem prob_niceSamplingEvent_compl_le {Ω : Type*} [MeasureSpace Ω]
           2 * (t : ℝ) * Real.exp (-(1 / 16) * (t : ℝ) ^ (γ - β)) :=
         add_le_add hB0 hunion
 
-/-- Conditional deviation bound for `R_l` (`\ref{rl_est}`) given a nice sampling set `S`. -/
+/-- Conditional deviation bound for `R_l` (Eq. (2.11)) given a nice sampling set `S`. -/
 theorem cond_knownEpochAvg_dev_le {Ω : Type*} [MeasureSpace Ω]
     [IsProbabilityMeasure (ℙ : Measure Ω)]
     {t M : ℕ} {s : ℕ → ℕ} {m : ℕ → ℝ} {b β γ μ₀ : ℝ}
@@ -668,7 +668,7 @@ lemma measurableSet_trackingGoodEvent_knownEpochAvg {Ω : Type*} [MeasurableSpac
     exact h1.compl.union (h2.compl.union (h3.compl.union h4))
 
 /-- Explicit finite-`t` tracking probability bound for the known-transition-time estimator `R_l`
-(`knownEpochAvg`), repairing the exponent `\gamma(1-\beta) - 2b` in `(\ref{f_good_est})` to
+(`knownEpochAvg`), repairing the exponent `\gamma(1-\beta) - 2b` in Eq. (2.14) to
 `\gamma - \beta - 2b`. -/
 theorem known_transitions_tracking_bound {Ω : Type*} [MeasureSpace Ω]
     [IsProbabilityMeasure (ℙ : Measure Ω)]
@@ -818,11 +818,13 @@ theorem known_transitions_tracking_bound {Ω : Type*} [MeasureSpace Ω]
   linarith
 
 /-- Asymptotic tracking guarantee (`1 - \exp(-t^\theta)`) for the known-transition-time
-estimator `R_l` (`knownEpochAvg`) for sufficiently large `t`. -/
-theorem known_transitions_tracking {γ₀ μ₀ β γ : ℝ}
+estimator `R_l` (`knownEpochAvg`) for every `0 < b < (\gamma - \beta) / 2` and sufficiently
+large `t`. -/
+theorem known_transitions_tracking {γ₀ μ₀ β γ b : ℝ}
     (_hγ₀_le : γ₀ ≤ 1) (hμ₀ : 0 < μ₀)
-    (hβ_pos : 0 < β) (hβγ : β < γ) (hγγ₀ : γ < γ₀) :
-    ∃ b : ℝ, 0 < b ∧ ∃ θ : ℝ, 0 < θ ∧ ∃ t₀ : ℕ, 1 ≤ t₀ ∧ ∀ t : ℕ, t₀ ≤ t →
+    (hβ_pos : 0 < β) (_hβγ : β < γ) (hγγ₀ : γ < γ₀)
+    (hb_pos : 0 < b) (hb_lt : b < (γ - β) / 2) :
+    ∃ θ : ℝ, 0 < θ ∧ ∃ t₀ : ℕ, 1 ≤ t₀ ∧ ∀ t : ℕ, t₀ ≤ t →
       ∀ {Ω : Type*} [MeasureSpace Ω] [IsProbabilityMeasure (ℙ : Measure Ω)]
         {M : ℕ} {s : ℕ → ℕ} {m : ℕ → ℝ} {X Z : ℕ → Ω → ℝ},
         (hs_one : s 1 = 1) →
@@ -841,16 +843,14 @@ theorem known_transitions_tracking {γ₀ μ₀ β γ : ℝ}
           (ℙ : Measure Ω).real
             (trackingGoodEvent t M s m b β γ Z (knownEpochAvg t M s γ Z X)) := by
   have hβ1 : β < 1 := by linarith
-  set b : ℝ := (γ - β) / 4
-  have hb : 0 < b := by dsimp [b]; linarith
   set c_min : ℝ := min (1 / 16) (μ₀ ^ 2 / 2)
   have hc_min : 0 < c_min := lt_min (by norm_num) (by positivity)
-  set p_min : ℝ := min (1 - β) ((γ - β) / 2)
+  set p_min : ℝ := min (1 - β) (γ - β - 2 * b)
   have hp_min : 0 < p_min := lt_min (by linarith) (by linarith)
   obtain ⟨t₁, ht₁, hdom₁⟩ := four_mul_nat_mul_exp_neg_rpow_le hc_min hp_min
   obtain ⟨t₂, ht₂, hdom₂⟩ :=
     four_mul_nat_mul_exp_neg_rpow_le (by norm_num : (0 : ℝ) < 1) (show 0 < p_min / 2 by positivity)
-  refine ⟨b, hb, (p_min / 2) / 2, by positivity, max t₁ t₂, le_trans ht₁ (le_max_left _ _),
+  refine ⟨(p_min / 2) / 2, by positivity, max t₁ t₂, le_trans ht₁ (le_max_left _ _),
     fun t ht Ω _ _ M s m X Z hs_one hs_mono hs_top hM hX_meas hZ_meas hXZ_indep
       hX_bounds hpiece hZ_bern hZ_prob hs_gap hm_ge ↦ ?_⟩
   have htt₁ : t₁ ≤ t := (le_max_left _ _).trans ht
@@ -862,10 +862,7 @@ theorem known_transitions_tracking {γ₀ μ₀ β γ : ℝ}
   have ht1 : (1 : ℝ) ≤ (t : ℝ) := Nat.one_le_cast.mpr ht_ge1
   have hp1 : p_min ≤ 1 - β := min_le_left _ _
   have hp2 : p_min ≤ γ - β := (min_le_right _ _).trans (by linarith)
-  have hp3 : p_min ≤ γ - β - 2 * b := by
-    have : γ - β - 2 * b = (γ - β) / 2 := by dsimp [b]; ring
-    rw [this]
-    exact min_le_right _ _
+  have hp3 : p_min ≤ γ - β - 2 * b := min_le_right _ _
   have hpow1 : (t : ℝ) ^ p_min ≤ (t : ℝ) ^ (1 - β) := Real.rpow_le_rpow_of_exponent_le ht1 hp1
   have hpow2 : (t : ℝ) ^ p_min ≤ (t : ℝ) ^ (γ - β) := Real.rpow_le_rpow_of_exponent_le ht1 hp2
   have hpow3 : (t : ℝ) ^ p_min ≤ (t : ℝ) ^ (γ - β - 2 * b) :=

@@ -35,11 +35,10 @@ This formalization covers all definitions, construction rules (Rules 1–6), ZFC
 
 ## Module Overview
 
-- **[`Papers/arxiv_2404_11629.lean`](Papers/arxiv_2404_11629/)**: Root module re-exporting all submodules under `Papers.arxiv_2404_11629`.
 - **[`Defs.lean`](Papers/arxiv_2404_11629/Defs.lean)**:
   - Scalar cardinality `scalarCard` and `scalarCardLFuzzy` on canonical unit-interval fuzzy sets (`U → unitInterval` and `FuzzySet.LFuzzySet unitInterval U`).
-  - Inductive hereditarily finite superstructure `Superstructure X` with stage rank `superstructureRank` and `InSuperstructureStage`.
-  - Recursive membership rules (Rules 1–4) `superstructureMem`, `constructFuzzySet`, and `powerSetFuzzySet`, together with the fuzzy ZFC pairing (`fuzzy_pairing_axiom`), power-set (`fuzzy_power_set_axiom`), union (`fuzzy_union_axiom`), and classical `{0, 1}` consistency theorems (`superstructureMem_eq_one_of_all_one`, `superstructureMem_set_eq_zero_of_mem_zero`).
+  - Set-extensional hereditarily finite superstructure `Superstructure X` (quotiented by hereditary extensionality over `Finset (Superstructure X)`) with stage rank `superstructureRank` and `InSuperstructureStage`.
+  - Recursive membership rules (Rules 1–4) `superstructureMem`, `constructFuzzySet`, and `powerSetFuzzySet`, together with the fuzzy ZFC pairing (`fuzzy_pairing_axiom`), power-set (`fuzzy_power_set_axiom`), union (`fuzzy_union_axiom`, `fuzzy_union_axiom_iff`, `superstructure_union_axiom`), Rule 4 product characterizations (`powerSetFuzzySet_eq_one_iff`, `superstructureMem_set_eq_one_iff`), and classical `{0, 1}` consistency theorems (`superstructureMem_eq_one_of_all_one`, `superstructureMem_set_eq_zero_of_mem_zero`).
   - Nested-brace exponential/logarithmic iteration `nestedBraceMem` (Rules 5–6), binary sequences `BinarySeq`, and the scalar-cardinality series `cardSeries`.
 - **[`PowerSetCardinality.lean`](Papers/arxiv_2404_11629/PowerSetCardinality.lean)**:
   - **Theorem 1** (Section 2, eq. (12)): `sum_powerSetFuzzySet_powerset`, `scalarCard_powerSetFuzzySet` ($\mathrm{card}(\tilde{B}) = 2^{\mathrm{card}(\tilde{A})}$), and `scalarCardLFuzzy_powerSetFuzzySet`.

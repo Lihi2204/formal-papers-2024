@@ -888,12 +888,14 @@ AND gates. -/
     (p.gate node).eval x (Fin.last g) =
       ((Wire.elim x (p.eval x) node.leftWire ^^ node.leftNeg) &&
         (Wire.elim x (p.eval x) node.rightWire ^^ node.rightNeg)) := by
+  cases node
   simp [AIGProgram.eval]
 
 /-- Earlier gates of an extended `AIGProgram` keep their values. -/
 @[simp] theorem AIGProgram.eval_gate_castSucc {n g : ℕ} (p : AIGProgram n g) (node : AIGNode n g)
     (x : BitString n) (j : Fin g) :
     (p.gate node).eval x j.castSucc = p.eval x j := by
+  cases node
   simp [AIGProgram.eval]
 
 /-- Evaluate a signed AIG edge against input `x` and gate values `gates`. -/
@@ -925,6 +927,7 @@ AND gates. -/
 @[simp] theorem AIGEdge.eval_castSucc_gate {n g : ℕ} (p : AIGProgram n g) (node : AIGNode n g)
     (x : BitString n) (e : AIGEdge n g) :
     e.castSucc.eval x ((p.gate node).eval x) = e.eval x (p.eval x) := by
+  cases node
   cases e with
   | const b => rfl
   | wire w neg =>

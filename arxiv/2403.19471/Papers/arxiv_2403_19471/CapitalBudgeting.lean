@@ -22,12 +22,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Capital Budgeting Models and Network Flow Reformulations
 
-Formalization of Section 6.1 (`\label{subsec:capital_budgeting}`, `\label{model:CP}`) and Electronic
+Formalization of Section 6.1 (Model (15)) and Electronic
 Companion Section EC.2.1 (`main.tex` lines 1083–1141) of Merve Bodur, Timothy C. Y. Chan, and
 Ian Yihang Zhu, *Network Flow Models for Robust Binary Optimization with Selective Adaptability*,
 `arXiv:2403.19471v1`, under standard Lean axioms:
 
-1. **Simplified capital budgeting (`\label{model:CP}`, `main.tex` lines 645–664)**:
+1. **Simplified capital budgeting (Model (15), `main.tex` lines 645–664)**:
    `cbFactorUncertainty`, `cbSimpLinkingSet`, `cbKnapsackSet`, `cbSimpOptVal`, exact negation
    correspondence `cbSimpOptVal_eq_neg_arboOptVal` to Problem (1), relaxed decision-diagram dual
    upper bound `cbSimpOptVal_le_distanceMerged_knapsack` under `greedyDistancePartition Q` and
@@ -39,8 +39,8 @@ Ian Yihang Zhu, *Network Flow Models for Robust Binary Optimization with Selecti
    bound `cbCompleteOptVal_le_cbNFOptVal_of_isRelaxedFor`, and exact network flow equivalence
    `cbCompleteOptVal_eq_cbExactNFOptVal`.
 
-See `Papers/arxiv-2403.19471/CapitalBudgetingKAdapt.lean` for Electronic Companion Section EC.2.2
-(`\label{ECsub:KAdaptCapital}`, $K$-adaptability MILP, McCormick linearization, and Errata 4a).
+See `Papers/arxiv_2403_19471/CapitalBudgetingKAdapt.lean` for Electronic Companion Section EC.2.2
+($K$-adaptability MILP, McCormick linearization, and Errata 4a).
 
 ## Main declarations
 
@@ -157,7 +157,7 @@ private lemma continuous_dot {n : Type*} [Fintype n] (w : n → ℝ) :
 private lemma continuous_affine_dot {n : Type*} [Fintype n] (c₀ : ℝ) (w : n → ℝ) :
     Continuous (fun x : n → ℝ ↦ c₀ + w ⬝ᵥ x) := continuous_const.add (continuous_dot w)
 
-/-! ### 1. Simplified capital budgeting (`\label{model:CP}`) -/
+/-! ### 1. Simplified capital budgeting (Model (15)) -/
 
 section SimplifiedCapitalBudgeting
 
@@ -231,7 +231,7 @@ noncomputable def cbSimpRecourseVal {n : Type*} [Fintype n] (f : ℝ) (x ξ : n 
 noncomputable def cbSimpWorstCaseVal {n : Type*} [Fintype n] (f : ℝ) (x : n → ℝ)
     (Ξ : Set (n → ℝ)) (F : Set (n → ℝ)) : ℝ := sInf ((fun ξ ↦ cbSimpRecourseVal f x ξ F) '' Ξ)
 
-/-- Optimal value of the max-min-max simplified capital budgeting problem (`\label{model:CP}`). -/
+/-- Optimal value of the max-min-max simplified capital budgeting problem (Model (15)). -/
 noncomputable def cbSimpOptVal {n : Type*} [Fintype n] (f : ℝ) (X : Set (n → ℝ))
     (Ξ : Set (n → ℝ)) (Y : Set (n → ℝ)) (S : (n → ℝ) → Set (n → ℝ)) : ℝ :=
   sSup ((fun x ↦ cbSimpWorstCaseVal f x Ξ (Y ∩ S x)) '' {x ∈ X | (Y ∩ S x).Nonempty})
@@ -279,7 +279,7 @@ theorem cbSimpRecourseVal_eq_neg_arboRecourseVal {n : Type*} [Fintype n] (f : �
         by rw [cbSimpAugUncertaintyVec_dotProduct]; rfl⟩
   rw [arboRecourseVal_def, himg, sInf_neg_image_eq_neg_sSup_image, cbSimpRecourseVal, neg_neg]
 
-/-- Negation correspondence for the worst-case second-stage value (`\label{model:CP}`). -/
+/-- Negation correspondence for the worst-case second-stage value (Model (15)). -/
 theorem cbSimpWorstCaseVal_eq_neg_arboWorstCaseVal {n : Type*} [Fintype n] (f : ℝ)
     {x : n → ℝ} (hx : IsBinaryVec x) (Ξ Y : Set (n → ℝ)) (S : (n → ℝ) → Set (n → ℝ)) :
     cbSimpWorstCaseVal f x Ξ (Y ∩ S x) =
@@ -294,7 +294,7 @@ theorem cbSimpWorstCaseVal_eq_neg_arboWorstCaseVal {n : Type*} [Fintype n] (f : 
   rw [heq, sSup_neg_image_eq_neg_sInf_image, cbSimpWorstCaseVal, neg_neg]
 
 /-- Exact negation correspondence between simplified max-min-max capital budgeting
-(`\label{model:CP}`) and Problem (1) min-max-min (`arboOptVal`). -/
+(Model (15)) and Problem (1) min-max-min (`arboOptVal`). -/
 theorem cbSimpOptVal_eq_neg_arboOptVal {n : Type*} [Fintype n] (f : ℝ)
     {X : Set (n → ℝ)} (hX : ∀ x ∈ X, IsBinaryVec x) (Ξ Y : Set (n → ℝ))
     (S : (n → ℝ) → Set (n → ℝ)) :

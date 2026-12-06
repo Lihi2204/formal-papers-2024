@@ -110,6 +110,11 @@ between `⌊r * 2^s⌋` and `sfp(res)` (`main.tex:284-286`). -/
 noncomputable def ulpIntError {l : ℕ} (r : ℝ) (res : ZMod (2 ^ l)) (s : ℤ) : ℕ :=
   Int.natAbs (⌊r * (2 : ℝ) ^ s⌋ - sfp res)
 
+/-- Semantic characterization of `ulpIntError`:
+`ulpIntError r res s = Int.natAbs (⌊r * 2^s⌋ - sfp res)`. -/
+theorem ulpIntError_eq {l : ℕ} (r : ℝ) (res : ZMod (2 ^ l)) (s : ℤ) :
+    ulpIntError r res s = Int.natAbs (⌊r * (2 : ℝ) ^ s⌋ - sfp res) := by rfl
+
 /-! ### Section 3.3: 2-out-of-2 Additive and Boolean Secret Sharing -/
 
 /-- Wrap indicator `wrap([x]_1, [x]_2, 2^l) = 1{[x]_1 + [x]_2 ≥ 2^l}`

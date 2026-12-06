@@ -65,16 +65,19 @@ Sections 2.1–2.4 and Section 3 of Lyu and Lei (`arXiv:2409.11519v1`).
 
 ## Source correspondence
 
-- `main.tex`, Section 2.1 (`sec:preliminary`, Eqs. 1–4),
-  Section 2.2 (`sec:auxiliary_CG`, Eqs. 6–9), Section 2.3 (`sec:free_energy`, Eqs. 10–12),
-  Section 2.4 (`sec:memory`, Eqs. 13–19), and Section 3 (`sec:numerical_results`, Eqs. 21–24).
+- `main.tex`, Section 2.1 (`sec:preliminary`, Eqs. 1–5),
+  Section 2.2 (`sec:auxiliary_CG`, Eqs. 7–9), Section 2.3 (`sec:free_energy`, Eqs. 10–13),
+  Section 2.4 (`sec:memory`, Eqs. 16, 18, 20), and Section 3 (`sec:numerical_results`, Eqs. 23–25).
 
 ## Formalization Notes
 
-None.
+- `restraintProjector_mul_weights`, `restraintProjector_idempotent`,
+  `restrainedDynamics_conserves_cgPos`, and `restrainedDynamics_conserves_cgMom` include the
+  nonsingularity guard `IsUnit (cgMassMatrix W).det` so that $(\mathbf{W}^T\mathbf{W})^{-1}$ is a
+  genuine matrix inverse rather than a totalized fallback at determinant zero.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2409_11519
 
@@ -86,8 +89,13 @@ section HamiltonianAndZwanzig
 /-- Canonical $2N \times 2N$ symplectic block matrix
 $\mathbf{S} = \begin{pmatrix} 0 & I_N \\ -I_N & 0 \end{pmatrix}$ governing Hamiltonian dynamics
 $\dot{\mathbf{z}} = \mathbf{S}\nabla H(\mathbf{z})$. -/
+@[nolint defsWithUnderscore]
 def symplecticMatrix (N : ℕ) : Matrix (Fin N ⊕ Fin N) (Fin N ⊕ Fin N) ℝ :=
   Matrix.fromBlocks 0 1 (-1) 0
+
+theorem symplecticMatrix_def (N : ℕ) :
+    symplecticMatrix N = Matrix.fromBlocks 0 1 (-1) 0 := by
+  rfl
 
 theorem symplecticMatrix_transpose (N : ℕ) :
     (symplecticMatrix N)ᵀ = -symplecticMatrix N := by
@@ -126,20 +134,37 @@ theorem hamiltonian_energy_conservation (N : ℕ) (gradH : Fin N ⊕ Fin N → �
 
 /-- Bijection $\mu = I \cdot m + j$ identifying local molecule-coordinate pairs `(Fin M × Fin m)`
 with global CG coordinate indices `Fin (M * m)`. -/
+@[nolint defsWithUnderscore]
 def globalCGIndexEquiv (M m : ℕ) : Fin M × Fin m ≃ Fin (M * m) :=
   finProdFinEquiv
 
+theorem globalCGIndexEquiv_def (M m : ℕ) :
+    globalCGIndexEquiv M m = finProdFinEquiv := by
+  rfl
+
 /-- Zwanzig conditional expectation projection operator $\mathcal{P} f = \mu[f \mid m_0]$ with
 respect to a resolved $\sigma$-algebra $m_0$ and phase-space measure $\mu$. -/
+@[nolint defsWithUnderscore]
 noncomputable def zwanzigProj {Ω : Type*} {m : MeasurableSpace Ω}
     (m₀ : MeasurableSpace Ω) (μ : @MeasureTheory.Measure Ω m) (f : Ω → ℝ) : Ω → ℝ :=
   μ[f | m₀]
 
+theorem zwanzigProj_def {Ω : Type*} {m : MeasurableSpace Ω}
+    (m₀ : MeasurableSpace Ω) (μ : @MeasureTheory.Measure Ω m) (f : Ω → ℝ) :
+    zwanzigProj m₀ μ f = μ[f | m₀] := by
+  rfl
+
 /-- Orthogonal complement projector $\mathcal{Q} = \mathbf{I} - \mathcal{P}$ defined by
 $(\mathcal{Q} f)(\mathbf{z}) = f(\mathbf{z}) - (\mathcal{P} f)(\mathbf{z})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def zwanzigOrthProj {Ω : Type*} {m : MeasurableSpace Ω}
     (m₀ : MeasurableSpace Ω) (μ : @MeasureTheory.Measure Ω m) (f : Ω → ℝ) : Ω → ℝ :=
   f - zwanzigProj m₀ μ f
+
+theorem zwanzigOrthProj_def {Ω : Type*} {m : MeasurableSpace Ω}
+    (m₀ : MeasurableSpace Ω) (μ : @MeasureTheory.Measure Ω m) (f : Ω → ℝ) :
+    zwanzigOrthProj m₀ μ f = f - zwanzigProj m₀ μ f := by
+  rfl
 
 /-- Idempotence $\mathcal{P}^2 = \mathcal{P}$ almost everywhere of the Zwanzig projection
 operator. -/
@@ -233,11 +258,20 @@ theorem cgMassMatrix_posDef (W : Matrix (Fin N_m) (Fin m) ℝ)
 $J(V) = \frac{\sum_{\tau=0}^{T-1} \sum_{t=0}^{t_c} \sum_{I, j}
 \langle \mathbf{V}^I_j(\tau), \mathbf{V}^I_j(\tau + t) \rangle}
 {\sum_{\tau=0}^{T-1} \sum_{I, j} \|\mathbf{V}^I_j(\tau)\|^2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ticaCorrelationObjective (T t_c : ℕ)
     (V : ℕ → Fin M → Fin m → Fin d → ℝ) : ℝ :=
   (∑ τ ∈ Finset.range T, ∑ t ∈ Finset.range (t_c + 1), ∑ I : Fin M, ∑ j : Fin m,
     ∑ α : Fin d, V τ I j α * V (τ + t) I j α) /
   (∑ τ ∈ Finset.range T, ∑ I : Fin M, ∑ j : Fin m, ∑ α : Fin d, V τ I j α ^ 2)
+
+theorem ticaCorrelationObjective_def (T t_c : ℕ)
+    (V : ℕ → Fin M → Fin m → Fin d → ℝ) :
+    ticaCorrelationObjective T t_c V =
+      (∑ τ ∈ Finset.range T, ∑ t ∈ Finset.range (t_c + 1), ∑ I : Fin M, ∑ j : Fin m,
+        ∑ α : Fin d, V τ I j α * V (τ + t) I j α) /
+      (∑ τ ∈ Finset.range T, ∑ I : Fin M, ∑ j : Fin m, ∑ α : Fin d, V τ I j α ^ 2) := by
+  rfl
 
 /-- Scale invariance of the TICA correlation objective under uniform nonzero rescaling
 $\mathbf{V} \mapsto c\,\mathbf{V}$ ($c \neq 0$). -/
@@ -386,14 +420,14 @@ theorem totalFreeEnergy_not_cgCoord_perm_invariant :
   · ext α; fin_cases α <;> simp [Q, Qswap]
   · have hQ : totalFreeEnergy 1 2 g g uLocal Q = 4 := by
       rw [totalFreeEnergy_def]
-      simp only [localEnvFeature_def, scalarPairTuple_def, localEnvRowDot_def, molPairSign_def,
-        scaledDisp_def, radialCutoff_def, pairDist_def, pairSqDist_def]
+      simp only [localEnvFeature_def, isNeighbor_def, scalarPairTuple_def, localEnvRowDot_def,
+        molPairSign_def, scaledDisp_def, radialCutoff_def, pairDist_def, pairSqDist_def]
       simp [uLocal, g, Q, Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_three]
       norm_num
     have hQswap : totalFreeEnergy 1 2 g g uLocal Qswap = 0 := by
       rw [totalFreeEnergy_def]
-      simp only [localEnvFeature_def, scalarPairTuple_def, localEnvRowDot_def, molPairSign_def,
-        scaledDisp_def, radialCutoff_def, pairDist_def, pairSqDist_def]
+      simp only [localEnvFeature_def, isNeighbor_def, scalarPairTuple_def, localEnvRowDot_def,
+        molPairSign_def, scaledDisp_def, radialCutoff_def, pairDist_def, pairSqDist_def]
       simp [uLocal, g, Qswap, Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_three]
       norm_num
     rw [hQ, hQswap]
@@ -475,9 +509,14 @@ theorem nonMarkovianCGMD_energy_dissipation {N_dof N_aux : ℕ}
 $\mathbf{P}_\perp = \mathbf{I}_{N_m} - \mathbf{W}(\mathbf{W}^T\mathbf{W})^{-1}\mathbf{W}^T$
 onto the orthogonal complement of $\mathrm{colspace}(\mathbf{W})$ used in restrained MD
 simulations (Eq. `eq:restraint`). -/
+@[nolint defsWithUnderscore]
 noncomputable def restraintProjector {N_m m : ℕ} (W : Matrix (Fin N_m) (Fin m) ℝ) :
     Matrix (Fin N_m) (Fin N_m) ℝ :=
   1 - W * (cgMassMatrix W)⁻¹ * Wᵀ
+
+theorem restraintProjector_def {N_m m : ℕ} (W : Matrix (Fin N_m) (Fin m) ℝ) :
+    restraintProjector W = 1 - W * (cgMassMatrix W)⁻¹ * Wᵀ := by
+  rfl
 
 /-- Symmetry $\mathbf{P}_\perp^T = \mathbf{P}_\perp$ of the restraint projector. -/
 theorem restraintProjector_isSymm {N_m m : ℕ} (W : Matrix (Fin N_m) (Fin m) ℝ) :
@@ -557,8 +596,13 @@ section PolymerPotentialsAndFlows
 /-- Atom count $N_m = 1 + a \cdot \ell + a \cdot b \cdot \ell$ of a two-generation star-branched
 dendrimer polymer molecule with central atom, $a$ primary arms of length $\ell$, and $b$
 secondary arms of length $\ell$ attached to each primary arm tip. -/
+@[nolint defsWithUnderscore]
 def dendrimerAtomCount (arms branches armLen : ℕ) : ℕ :=
   1 + arms * armLen + arms * branches * armLen
+
+theorem dendrimerAtomCount_def (arms branches armLen : ℕ) :
+    dendrimerAtomCount arms branches armLen = 1 + arms * armLen + arms * branches * armLen := by
+  rfl
 
 /-- Benchmark polymer molecule size $N_m = 106$ ($1$ central atom + $3 \times 5$ primary arm
 atoms + $3 \times 6 \times 5$ secondary arm atoms). -/
@@ -567,14 +611,26 @@ theorem dendrimerAtomCount_benchmark : dendrimerAtomCount 3 6 5 = 106 := by
 
 /-- Lennard–Jones pair potential
 $V_{\mathrm{LJ}}(r) = 4\epsilon[(\sigma/r)^{12} - (\sigma/r)^6]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lennardJonesPotential (ε σ r : ℝ) : ℝ :=
   4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6)
 
+theorem lennardJonesPotential_def (ε σ r : ℝ) :
+    lennardJonesPotential ε σ r = 4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6) := by
+  rfl
+
 /-- Weeks–Chandler–Andersen (WCA) repulsive pair potential $V_p(r)$ truncated and shifted at the
 potential minimum $r_c = 2^{1/6}\sigma$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wcaPotential (ε σ r : ℝ) : ℝ :=
   let rc := (2 : ℝ) ^ ((1 : ℝ) / 6) * σ
   if r < rc then lennardJonesPotential ε σ r - lennardJonesPotential ε σ rc else 0
+
+theorem wcaPotential_def (ε σ r : ℝ) :
+    wcaPotential ε σ r =
+      let rc := (2 : ℝ) ^ ((1 : ℝ) / 6) * σ
+      if r < rc then lennardJonesPotential ε σ r - lennardJonesPotential ε σ rc else 0 := by
+  rfl
 
 /-- Continuity of the WCA potential at the cutoff $r_c = 2^{1/6}\sigma$: $V_p(r_c) = 0$. -/
 theorem wcaPotential_at_cutoff (ε σ : ℝ) :
@@ -610,8 +666,13 @@ theorem wcaPotential_nonneg {ε σ : ℝ} (hε : 0 < ε) (hσ : 0 < σ) (r : ℝ
 
 /-- Finitely Extensible Nonlinear Elastic (FENE) bond potential
 $V_b(r) = -\frac{1}{2} K R_0^2 \ln\bigl(1 - (r/R_0)^2\bigr)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fenePotential (K R₀ r : ℝ) : ℝ :=
   -(1 / 2) * K * R₀ ^ 2 * Real.log (1 - (r / R₀) ^ 2)
+
+theorem fenePotential_def (K R₀ r : ℝ) :
+    fenePotential K R₀ r = -(1 / 2) * K * R₀ ^ 2 * Real.log (1 - (r / R₀) ^ 2) := by
+  rfl
 
 /-- Vanishing of the FENE bond potential at zero extension: $V_b(0) = 0$. -/
 theorem fenePotential_zero (K R₀ : ℝ) : fenePotential K R₀ 0 = 0 := by
@@ -636,8 +697,13 @@ theorem fenePotential_nonneg {K R₀ r : ℝ} (hK : 0 ≤ K) (hR₀ : 0 < R₀)
 
 /-- Transverse orthogonal projector $\mathbf{I}_3 - \mathbf{e}\mathbf{e}^T$ isolating
 fluctuation forces perpendicular to the unit inter-particle axis $\mathbf{e} \in \mathbb{R}^3$. -/
+@[nolint defsWithUnderscore]
 def transverseProjector (e : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   1 - Matrix.of fun α β ↦ e α * e β
+
+theorem transverseProjector_def (e : Fin 3 → ℝ) :
+    transverseProjector e = 1 - Matrix.of fun α β ↦ e α * e β := by
+  rfl
 
 /-- Idempotence $(\mathbf{I}_3 - \mathbf{e}\mathbf{e}^T)^2 = \mathbf{I}_3 - \mathbf{e}\mathbf{e}^T$
 for any unit vector $\mathbf{e} \in \mathbb{R}^3$ ($\|\mathbf{e}\|_2^2 = 1$). -/
@@ -678,8 +744,13 @@ theorem transverseProjector_quad_nonneg {e : Fin 3 → ℝ} (he : ∑ α : Fin 3
 
 /-- Reverse Poiseuille external body force $f_x(y)$ driving counter-flowing shear layers on
 $(0, L/2)$ and $(L/2, L)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def reversePoiseuilleForce (f₀ L y : ℝ) : ℝ :=
   if 0 < y ∧ y < L / 2 then f₀ else -f₀
+
+theorem reversePoiseuilleForce_def (f₀ L y : ℝ) :
+    reversePoiseuilleForce f₀ L y = if 0 < y ∧ y < L / 2 then f₀ else -f₀ := by
+  rfl
 
 /-- Antisymmetry $f_x(L/2 + y) = -f_x(y)$ of the reverse Poiseuille force across the channel
 midplane $y = L/2$ for $0 < y < L/2$, ensuring zero net momentum injection. -/
@@ -691,9 +762,16 @@ theorem reversePoiseuilleForce_antisymm {f₀ L y : ℝ} (hy0 : 0 < y) (hyL : y 
 /-- Two-dimensional Taylor vortex external force field
 $\mathbf{f}(x, y) = \bigl(-f_0 \sin\frac{2\pi x}{L}\cos\frac{2\pi y}{L},\,
 f_0 \cos\frac{2\pi x}{L}\sin\frac{2\pi y}{L}\bigr)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def taylorVortexForce (f₀ L x y : ℝ) : ℝ × ℝ :=
   (-f₀ * Real.sin (2 * Real.pi * x / L) * Real.cos (2 * Real.pi * y / L),
    f₀ * Real.cos (2 * Real.pi * x / L) * Real.sin (2 * Real.pi * y / L))
+
+theorem taylorVortexForce_def (f₀ L x y : ℝ) :
+    taylorVortexForce f₀ L x y =
+      (-f₀ * Real.sin (2 * Real.pi * x / L) * Real.cos (2 * Real.pi * y / L),
+       f₀ * Real.cos (2 * Real.pi * x / L) * Real.sin (2 * Real.pi * y / L)) := by
+  rfl
 
 /-- Incompressibility (divergence-free property $\partial_x f_x + \partial_y f_y = 0$) of the
 2D Taylor vortex external force field. -/

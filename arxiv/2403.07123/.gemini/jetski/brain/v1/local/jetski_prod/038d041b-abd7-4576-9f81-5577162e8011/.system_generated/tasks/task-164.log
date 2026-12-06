@@ -1,0 +1,17 @@
+ℹ [7773/7947] Replayed PaperLib.NumberTheory.LSeries.HurwitzLerchContinuation
+info: PaperLib/NumberTheory/LSeries/HurwitzLerchContinuation.lean:623:6: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/LSeries/HurwitzLerchContinuation.lean:1296:20: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [9266/9294] Built Papers.arxiv_2403_07123.AltHarmonicAnalytic (8.5s)
+✔ [9268/9294] Built Papers.arxiv_2403_07123.HankelIntegral (11s)
+✔ [9270/9294] Built Papers.arxiv_2403_07123.HurwitzZetaPos (12s)
+Build completed successfully (9294 jobs).

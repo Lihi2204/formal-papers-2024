@@ -80,7 +80,7 @@ open scoped ENNReal NNReal Topology unitInterval
 local design $(N^*_\delta, k^*_\delta)$ converges to $0$ as $\delta \to 0^+$. -/
 theorem tendsto_curtailedSequentialPower_local_of_lt {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ0 : 0 < θ) (hθlt : θ < θ₀) :
+    (hsum : α + β ≠ 1) (hθ0 : 0 < θ) (hθlt : θ < θ₀) :
     Tendsto (fun δ ↦
       curtailedSequentialPower (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) θ)
       (𝓝[>] 0) (𝓝 0) := by
@@ -91,7 +91,7 @@ theorem tendsto_curtailedSequentialPower_local_of_lt {α β θ₀ θ : ℝ}
 design $(N^*_\delta, k^*_\delta)$ converges to the nominal level $\alpha$ as $\delta \to 0^+$. -/
 theorem tendsto_curtailedSequentialPower_local_eq {α β θ₀ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) :
+    (hsum : α + β ≠ 1) :
     Tendsto (fun δ ↦
       curtailedSequentialPower (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) θ₀)
       (𝓝[>] 0) (𝓝 α) := by
@@ -102,7 +102,7 @@ theorem tendsto_curtailedSequentialPower_local_eq {α β θ₀ : ℝ}
 local design $(N^*_\delta, k^*_\delta)$ converges to $1$ as $\delta \to 0^+$. -/
 theorem tendsto_curtailedSequentialPower_local_of_gt {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθgt : θ₀ < θ) (hθ1 : θ < 1) :
+    (hsum : α + β ≠ 1) (hθgt : θ₀ < θ) (hθ1 : θ < 1) :
     Tendsto (fun δ ↦
       curtailedSequentialPower (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) θ)
       (𝓝[>] 0) (𝓝 1) := by
@@ -114,7 +114,7 @@ $\mathrm{T}^*_{\mathrm{seq}}$ under the local design $(N^*_\delta, k^*_\delta)$ 
 $\theta \in (0, 1)$ as $\delta \to 0^+$. -/
 theorem tendsto_curtailedSequentialPower_local {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦
       curtailedSequentialPower (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) θ)
       (𝓝[>] 0) (𝓝 (if θ < θ₀ then 0 else if θ = θ₀ then α else 1)) := by
@@ -155,7 +155,7 @@ theorem integral_relativeSavings (N k : ℕ) (θ : ℝ) :
 
 private lemma tendsto_localCriticalValue_add_one_div_localSampleSize {α β θ₀ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) :
+    (hsum : α + β ≠ 1) :
     Tendsto (fun δ ↦
       ((localCriticalValue α β θ₀ δ : ℝ) + 1) / (localSampleSize α β θ₀ δ : ℝ))
       (𝓝[>] 0) (𝓝 θ₀) := by
@@ -171,7 +171,7 @@ private lemma tendsto_localCriticalValue_add_one_div_localSampleSize {α β θ�
 
 private lemma tendsto_localCriticalValue_add_one_div_self {α β θ₀ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) :
+    (hsum : α + β ≠ 1) :
     Tendsto (fun δ ↦
       ((localCriticalValue α β θ₀ δ : ℝ) + 1) / (localCriticalValue α β θ₀ δ : ℝ))
       (𝓝[>] 0) (𝓝 1) := by
@@ -191,7 +191,7 @@ private lemma tendsto_localCriticalValue_add_one_div_self {α β θ₀ : ℝ}
 \max\{0, 1 - \theta_0 / \theta\}$ as $\delta \to 0^+$ for every $\theta \in (0, 1)$. -/
 theorem tendsto_sub_asn_div_localSampleSize {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦
       ((localSampleSize α β θ₀ δ : ℝ) -
         asn (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) θ) /
@@ -246,7 +246,7 @@ $E_\theta((N^*_\delta - M^*_\delta) / N^*_\delta) \to \max\{0, 1 - \theta_0 / \t
 $\delta \to 0^+$ for every $\theta \in (0, 1)$. -/
 theorem tendsto_integral_relativeSavings {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦ ∫ ω,
       relativeSavings (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) ω
         ∂bernoulliSeqMeasure θ)
@@ -258,7 +258,7 @@ theorem tendsto_integral_relativeSavings {α β θ₀ θ : ℝ}
 
 private lemma tendsto_regularizedIncompleteBeta_local {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) (a b : ℤ) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) (a b : ℤ) :
     Tendsto (fun δ ↦ TauCeti.regularizedIncompleteBeta
       ((localCriticalValue α β θ₀ δ : ℝ) + (a : ℝ))
       ((localSampleSize α β θ₀ δ : ℝ) - (localCriticalValue α β θ₀ δ : ℝ) + (b : ℝ)) θ)
@@ -276,7 +276,7 @@ private lemma tendsto_regularizedIncompleteBeta_local {α β θ₀ θ : ℝ}
 \to 1 - \lim_{\delta \to 0^+} \Pi_{\mathrm{T}^*_{\mathrm{seq}}}(\theta)$. -/
 theorem tendsto_measureReal_partialSum_pred_le_local {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦ (bernoulliSeqMeasure θ).real
       {ω | (partialSum (localSampleSize α β θ₀ δ - 1) ω : ℤ) ≤
         (localCriticalValue α β θ₀ δ : ℤ) - 1})
@@ -293,7 +293,7 @@ $E_\theta(\frac{S_{N^*_\delta}}{N^*_\delta} \mathbf{1}[S_{N^*_\delta} \le k^*_\d
 \theta(1 - \lim_{\delta \to 0^+} \Pi_{\mathrm{T}^*_{\mathrm{seq}}}(\theta))$. -/
 theorem tendsto_integral_nonstopped_postTestEstimator {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦ ∫ ω,
       ({ω' : ℕ → ℕ | partialSum (localSampleSize α β θ₀ δ) ω' ≤
         localCriticalValue α β θ₀ δ}).indicator
@@ -310,7 +310,7 @@ $E_\theta(\frac{k^*_\delta + 1}{M_{k^*_\delta}} \mathbf{1}[M_{k^*_\delta} \le N^
 \theta \lim_{\delta \to 0^+} \Pi_{\mathrm{T}^*_{\mathrm{seq}}}(\theta)$. -/
 theorem tendsto_integral_stopped_postTestEstimator {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦ ∫ ω,
       ({ω' : ℕ → ℕ | stopsBy (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) ω'}).indicator
         (fun ω' ↦ ((localCriticalValue α β θ₀ δ + 1 : ℕ) : ℝ) /
@@ -381,7 +381,7 @@ theorem tendsto_integral_stopped_postTestEstimator {α β θ₀ θ : ℝ}
 for every $\theta \in (0, 1)$. -/
 theorem tendsto_integral_postTestEstimator {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦
       ∫ ω, postTestEstimator (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) ω
         ∂bernoulliSeqMeasure θ)
@@ -397,7 +397,7 @@ $P_\theta(S_{N^*_\delta - 2} \le k^*_\delta - 2) \to
 1 - \lim_{\delta \to 0^+} \Pi_{\mathrm{T}^*_{\mathrm{seq}}}(\theta)$. -/
 theorem tendsto_measureReal_partialSum_sub_two_le_local {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦ (bernoulliSeqMeasure θ).real
       {ω | (partialSum (localSampleSize α β θ₀ δ - 2) ω : ℤ) ≤
         (localCriticalValue α β θ₀ δ : ℤ) - 2})
@@ -414,7 +414,7 @@ $E_\theta(\frac{S_{N^*_\delta}^2}{{N^*_\delta}^2} \mathbf{1}[S_{N^*_\delta} \le 
 \theta^2(1 - \lim_{\delta \to 0^+} \Pi_{\mathrm{T}^*_{\mathrm{seq}}}(\theta))$. -/
 theorem tendsto_integral_sq_nonstopped_postTestEstimator {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦ ∫ ω,
       ({ω' : ℕ → ℕ | partialSum (localSampleSize α β θ₀ δ) ω' ≤
         localCriticalValue α β θ₀ δ}).indicator
@@ -452,7 +452,7 @@ $E_\theta(\frac{(k^*_\delta + 1)^2}{M_{k^*_\delta}^2}
 \theta^2 \lim_{\delta \to 0^+} \Pi_{\mathrm{T}^*_{\mathrm{seq}}}(\theta)$. -/
 theorem tendsto_integral_sq_stopped_postTestEstimator {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦ ∫ ω,
       ({ω' : ℕ → ℕ | stopsBy (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) ω'}).indicator
         (fun ω' ↦ ((localCriticalValue α β θ₀ δ + 1 : ℕ) : ℝ) ^ 2 /
@@ -562,7 +562,7 @@ theorem tendsto_integral_sq_stopped_postTestEstimator {α β θ₀ θ : ℝ}
 \theta^2$ for every $\theta \in (0, 1)$. -/
 theorem tendsto_integral_sq_postTestEstimator {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦
       ∫ ω, (postTestEstimator (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) ω) ^ 2
         ∂bernoulliSeqMeasure θ)
@@ -578,7 +578,7 @@ $\lim_{\delta \to 0^+} \mathrm{Var}_\theta(\hat{\theta}_{M^*_\delta}) = 0$ for e
 $\theta \in (0, 1)$. -/
 theorem tendsto_variance_postTestEstimator {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦
       Var[postTestEstimator (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ);
         bernoulliSeqMeasure θ])
@@ -602,7 +602,7 @@ $\hat{\theta}_{M^*_\delta} \xrightarrow{P} \theta$ as $\delta \to 0^+$ for every
 $\theta \in (0, 1)$. -/
 theorem tendstoInMeasure_postTestEstimator {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     TendstoInMeasure (bernoulliSeqMeasure θ)
       (fun δ ω ↦ postTestEstimator (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) ω)
       (𝓝[>] 0) (fun _ ↦ θ) := by
@@ -753,7 +753,7 @@ $M_{k^*_\delta} / (k^*_\delta + 1) \xrightarrow{P} 1 / \theta$ as $\delta \to 0^
 $\theta \in (0, 1)$. -/
 theorem tendstoInMeasure_stoppingTime_div {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     TendstoInMeasure (bernoulliSeqMeasure θ)
       (fun δ ω ↦ (stoppingTime (localCriticalValue α β θ₀ δ) ω : ℝ) /
         ((localCriticalValue α β θ₀ δ : ℝ) + 1))
@@ -812,7 +812,7 @@ $\sqrt{N^*_\delta}(S_{N^*_\delta} / N^*_\delta - \theta) \xrightarrow{D}
 theorem tendstoInDistribution_fixedSample_pivot {Ω' : Type*} [MeasurableSpace Ω']
     {P' : Measure Ω'} [IsProbabilityMeasure P'] {Z : Ω' → ℝ} {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1)
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1)
     (hZ : HasLaw Z
       (gaussianReal 0 (NNReal.mk (θ * (1 - θ)) (mul_nonneg hθ.1.le (sub_nonneg.mpr hθ.2.le))))
       P') :
@@ -857,7 +857,7 @@ $\sqrt{M_{k^*_\delta}}((k^*_\delta + 1) / M_{k^*_\delta} - \theta) \xrightarrow{
 theorem tendstoInDistribution_stoppingTime_pivot {Ω' : Type*} [MeasurableSpace Ω']
     {P' : Measure Ω'} [IsProbabilityMeasure P'] {Z : Ω' → ℝ} {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1)
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1)
     (hZ : HasLaw Z
       (gaussianReal 0 (NNReal.mk (θ * (1 - θ)) (mul_nonneg hθ.1.le (sub_nonneg.mpr hθ.2.le))))
       P') :
@@ -899,7 +899,7 @@ theorem tendstoInDistribution_stoppingTime_pivot {Ω' : Type*} [MeasurableSpace 
 $M^*_\delta / N^*_\delta \xrightarrow{P} \min\{\theta_0 / \theta, 1\} > 0$ as $\delta \to 0^+$. -/
 theorem tendstoInMeasure_curtailedSampleSize_div {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     TendstoInMeasure (bernoulliSeqMeasure θ)
       (fun δ ω ↦ (curtailedSampleSize (localSampleSize α β θ₀ δ)
         (localCriticalValue α β θ₀ δ) ω : ℝ) / (localSampleSize α β θ₀ δ : ℝ))
@@ -1010,7 +1010,7 @@ $\mathcal{U}_\delta = \sqrt{M^*_\delta}(\hat{\theta}_{M^*_\delta} - \theta) \xri
 theorem tendstoInDistribution_localStandardizedPivot {Ω' : Type*} [MeasurableSpace Ω']
     {P' : Measure Ω'} [IsProbabilityMeasure P'] {Z : Ω' → ℝ} {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1)
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1)
     (hZ : HasLaw Z
       (gaussianReal 0 (NNReal.mk (θ * (1 - θ)) (mul_nonneg hθ.1.le (sub_nonneg.mpr hθ.2.le))))
       P') :
@@ -1048,7 +1048,7 @@ theorem tendstoInDistribution_localStandardizedPivot {Ω' : Type*} [MeasurableSp
 to the canonical Gaussian target measure $\mathcal{N}(0, \theta(1 - \theta))$. -/
 theorem tendstoInDistribution_localStandardizedPivot_gaussianReal {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     TendstoInDistribution (fun δ ω ↦ localStandardizedPivot α β θ₀ δ θ ω)
       (𝓝[>] 0) (id : ℝ → ℝ) (fun _ ↦ bernoulliSeqMeasure θ)
       (gaussianReal 0 (NNReal.mk (θ * (1 - θ)) (mul_nonneg hθ.1.le (sub_nonneg.mpr hθ.2.le)))) :=
@@ -1058,7 +1058,7 @@ theorem tendstoInDistribution_localStandardizedPivot_gaussianReal {α β θ₀ �
 
 private lemma tendsto_measureReal_sqrt_postTestEstimator_sub {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) {ε : ℝ} (hε : 0 < ε) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun δ ↦ (bernoulliSeqMeasure θ).real
       {ω | ε ≤ |√(postTestEstimator (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) ω *
         (1 - postTestEstimator (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) ω)) -
@@ -1084,7 +1084,7 @@ private lemma tendsto_measureReal_sqrt_postTestEstimator_sub {α β θ₀ θ : �
 standard normal law $\mathcal{N}(0, 1)$. -/
 theorem tendstoInDistribution_studentizedPivot {α β θ₀ θ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) :
     TendstoInDistribution
       (fun δ ω ↦ localStandardizedPivot α β θ₀ δ θ ω /
         √(postTestEstimator (localSampleSize α β θ₀ δ) (localCriticalValue α β θ₀ δ) ω *
@@ -1116,7 +1116,7 @@ theorem tendstoInDistribution_studentizedPivot {α β θ₀ θ : ℝ}
 $\delta \to 0^+$ for all $\theta \in (0, 1)$ and $\gamma \in (0, 1)$. -/
 theorem tendsto_coverage_waldConfidenceInterval {α β θ₀ θ γ : ℝ}
     (hθ₀ : θ₀ ∈ Ioo (0 : ℝ) 1) (hα : α ∈ Ioo (0 : ℝ) 1) (hβ : β ∈ Ioo (0 : ℝ) 1)
-    (hsum : α + β < 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) (hγ : γ ∈ Ioo (0 : ℝ) 1) :
+    (hsum : α + β ≠ 1) (hθ : θ ∈ Ioo (0 : ℝ) 1) (hγ : γ ∈ Ioo (0 : ℝ) 1) :
     Tendsto (fun δ ↦ (bernoulliSeqMeasure θ).real
       {ω | θ ∈ waldConfidenceInterval (localSampleSize α β θ₀ δ)
         (localCriticalValue α β θ₀ δ) γ ω})
@@ -1336,12 +1336,13 @@ theorem exists_curtailedSequential_benchmark :
   refine ⟨hθ₀, hα, hβ, hsum, hθ, hγ, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact fun δ ↦ isUMPTest_binomialThreshold _ _ hθ₀
   · exact fun δ ↦ curtailedSequentialPower_eq_fixedSamplePower _ _ θ
-  · filter_upwards [eventually_localCriticalValue_bounds hθ₀ hα hβ hsum] with δ hbounds
+  · filter_upwards [eventually_localCriticalValue_bounds hθ₀ hα hβ hsum.ne] with δ hbounds
     exact asn_lt_of_lt (by omega) hθ.1 hθ.2.le
-  · exact tendsto_curtailedSequentialPower_local_of_gt hθ₀ hα hβ hsum (by norm_num [θ₀, θ]) hθ.2
-  · simpa only [hsav] using tendsto_integral_relativeSavings hθ₀ hα hβ hsum hθ
-  · exact tendstoInMeasure_postTestEstimator hθ₀ hα hβ hsum hθ
-  · exact hv ▸ tendstoInDistribution_localStandardizedPivot_gaussianReal hθ₀ hα hβ hsum hθ
-  · simpa only [hcov] using tendsto_coverage_waldConfidenceInterval hθ₀ hα hβ hsum hθ hγ
+  · exact tendsto_curtailedSequentialPower_local_of_gt hθ₀ hα hβ hsum.ne
+      (by norm_num [θ₀, θ]) hθ.2
+  · simpa only [hsav] using tendsto_integral_relativeSavings hθ₀ hα hβ hsum.ne hθ
+  · exact tendstoInMeasure_postTestEstimator hθ₀ hα hβ hsum.ne hθ
+  · exact hv ▸ tendstoInDistribution_localStandardizedPivot_gaussianReal hθ₀ hα hβ hsum.ne hθ
+  · simpa only [hcov] using tendsto_coverage_waldConfidenceInterval hθ₀ hα hβ hsum.ne hθ hγ
 
 end Papers.arxiv_2401_13760

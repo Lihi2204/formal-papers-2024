@@ -1,0 +1,21 @@
+✖ [10886/10892] Building Papers.arxiv_2404_02251.MSequence (4.6s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2404_02251/MSequence.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2404_02251/MSequence.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2404_02251/MSequence.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2404_02251/MSequence.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2404_02251/MSequence.setup.json --json
+error: Papers/arxiv_2404_02251/MSequence.lean:177:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?r • ?x * ?y
+in the target expression
+  c * (α ^ m * R.coeffs j • α ^ ↑j) = R.coeffs j • (c * α ^ (m + ↑j))
+
+R : LinearRecurrence (ZMod 2)
+inst✝ : Fact (Irreducible R.charPoly)
+c : AdjoinRoot R.charPoly
+F : Type := AdjoinRoot R.charPoly
+α : F := AdjoinRoot.root R.charPoly
+hroot : (aeval α) ((monomial R.order) 1 - ∑ j, (monomial ↑j) (R.coeffs j)) = 0
+hpow_eq : α ^ R.order = ∑ j, R.coeffs j • α ^ ↑j
+m : ℕ
+j : Fin R.order
+x✝ : j ∈ univ
+⊢ c * (α ^ m * R.coeffs j • α ^ ↑j) = R.coeffs j • (c * α ^ (m + ↑j))
+Some required targets logged failures:
+- Papers.arxiv_2404_02251.MSequence
+error: build failed

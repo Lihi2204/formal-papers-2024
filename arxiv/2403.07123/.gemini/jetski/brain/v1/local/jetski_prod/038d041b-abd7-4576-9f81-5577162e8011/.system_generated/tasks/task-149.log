@@ -1,0 +1,48 @@
+ℹ [7773/7891] Replayed PaperLib.NumberTheory.LSeries.HurwitzLerchContinuation
+info: PaperLib/NumberTheory/LSeries/HurwitzLerchContinuation.lean:623:6: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/LSeries/HurwitzLerchContinuation.lean:1296:20: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [7797/7891] Replayed Papers.arxiv_2403_07123.AltHarmonicAnalytic
+info: Papers/arxiv_2403_07123/AltHarmonicAnalytic.lean:810:33: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [7805/7891] Replayed Papers.arxiv_2403_07123.HurwitzZetaPos
+info: Papers/arxiv_2403_07123/HurwitzZetaPos.lean:820:27: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [9278/9294] Built Papers.arxiv_2403_07123.HankelIntegral (9.8s)
+info: Papers/arxiv_2403_07123/HankelIntegral.lean:560:38: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: Papers/arxiv_2403_07123/HankelIntegral.lean:560:38: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [9280/9294] Built Papers.arxiv_2403_07123.ErrataRemarkCounterexample (12s)
+✔ [9282/9294] Built Papers.arxiv_2403_07123.HankelContinuation (5.4s)
+✔ [9284/9294] Built Papers.arxiv_2403_07123.ZetaAValues (5.1s)
+✔ [9286/9294] Built Papers.arxiv_2403_07123.LaurentValues (5.6s)
+✔ [9288/9294] Built Papers.arxiv_2403_07123.LimitAsymptotics (15s)
+✔ [9290/9294] Built Papers.arxiv_2403_07123.ErrataCounterexamples (6.8s)
+✔ [9292/9294] Built Papers.arxiv_2403_07123.LimitFormula (7.5s)
+Build completed successfully (9294 jobs).

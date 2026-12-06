@@ -14,6 +14,9 @@ public import PaperLib.Combinatorics.PolygonalComplex.Realization.Subdivision
 public import Papers.arxiv_2407_06680.Commensurability
 public import Papers.arxiv_2407_06680.Coverings
 
+import TauCeti.Topology.Covering.Clopen
+import TauCeti.Topology.Covering.Factorization
+
 /-!
 # Main Theorem: Small Non-Leighton Polygonal Complexes with Common Universal Cover
 
@@ -25,9 +28,12 @@ Fact (1)):
    `covToK : PolygonalCoveringMap bsComplex24 complexK` and
    `covToL : PolygonalCoveringMap bsComplex24 complexL` to `TauCeti.PolygonalComplex.CoveringMap`,
    prove that `bsComplex24.Realization` is simply connected
-   (`simplyConnectedSpace_bsComplex24Realization`), and show that `covToKPoly.toRealization`,
-   `covToLPoly.toRealization`, and `covToLTildePoly.toRealization` are topological covering maps
-   (exhibiting $X_{2, 4}$ as a common universal cover of $K$, $L$, and $\tilde{L}$).
+   (`simplyConnectedSpace_bsComplex24Realization`), show that `covToKPoly.toRealization`,
+   `covToLPoly.toRealization`, and `covToLTildePoly.toRealization` are topological covering maps,
+   and lift `covToLPoly.toRealization` along `covToLTildePoly.toRealization` to obtain an
+   explicit surjective topological covering map
+   `covX24ToLTildeRealization : C(bsComplex24.Realization, complexLTilde.Realization)` (exhibiting
+   $X_{2, 4}$ as a common universal cover of $K$, $L$, and $\tilde{L}$).
 2. **Topological homeomorphisms $K \cong \bar{K}$ and $L \cong \bar{L}$**: Using face rotation
    (`rotateFace_realizationHomeomorph`), edge merging (`mergeFaces_realizationHomeomorph`), and
    combinatorial isomorphism (`Iso.toRealizationHomeomorph`), we construct explicit homeomorphisms
@@ -46,14 +52,16 @@ Fact (1)):
   combinatorial covering maps on `TauCeti.PolygonalComplex`.
 - `simplyConnectedSpace_bsComplex24Realization`, `covToK_isCoveringMap_realization`,
   `covToL_isCoveringMap_realization`, `covToLTilde_isFiniteCover_realization`,
-  `covToLTilde_isCoveringMap_realization`: simply connected universal cover $X_{2, 4}$ and
-  topological covering maps onto $K$, $L$, and $\tilde{L}$.
-- `complexK_realizationHomeomorph_complexKBar`,
-  `complexL_realizationHomeomorph_complexLBar`: homeomorphisms between $K, L$ and the
+  `covToLTilde_isCoveringMap_realization`, `covX24ToLTildeRealization`,
+  `covX24ToLTilde_isCoveringMap_realization`, `covX24ToLTilde_surjective_realization`: simply
+  connected universal cover $X_{2, 4}$ and topological covering maps onto $K$, $L$, and $\tilde{L}$.
+- `complexKRealizationHomeomorphComplexKBar`,
+  `complexLRealizationHomeomorphComplexLBar`: homeomorphisms between $K, L$ and the
   merged complexes $\bar{K}, \bar{L}$.
 - `not_exists_common_finiteCover_K_L`, `not_exists_common_combinatorial_finiteCover_K_L`,
-  `not_exists_common_finiteCover_K_LTilde`, `not_exists_common_finiteCover_KBar_LBar`,
-  `theorem1_nonLeighton_K_L`, `fact1_nonLeighton_K_LTilde`: main non-Leighton theorems.
+  `not_exists_common_finiteCover_K_LTilde`, `not_exists_common_combinatorial_finiteCover_K_LTilde`,
+  `not_exists_common_finiteCover_KBar_LBar`, `theorem1_nonLeighton_K_L`,
+  `fact1_nonLeighton_K_LTilde`: main non-Leighton theorems.
 
 ## Source correspondence
 
@@ -98,10 +106,22 @@ theorem covToK_isCoveringMap_realization :
     IsCoveringMap covToKPoly.toRealization :=
   covToKPoly.isCoveringMap_toRealization isPathConnected_complexK
 
+/-- The realized map $X_{2, 4} \to K$ is surjective. -/
+theorem covToK_surjective_realization :
+    Function.Surjective covToKPoly.toRealization := by
+  have _ : Nonempty bsComplex24.graph.V := ⟨(bsTreeRoot, 0)⟩
+  exact covToKPoly.surjective_toRealization isPathConnected_complexK
+
 /-- The realized map $X_{2, 4} \to L$ is a topological covering map. -/
 theorem covToL_isCoveringMap_realization :
     IsCoveringMap covToLPoly.toRealization :=
   covToLPoly.isCoveringMap_toRealization isPathConnected_complexL
+
+/-- The realized map $X_{2, 4} \to L$ is surjective. -/
+theorem covToL_surjective_realization :
+    Function.Surjective covToLPoly.toRealization := by
+  have _ : Nonempty bsComplex24.graph.V := ⟨(bsTreeRoot, 0)⟩
+  exact covToLPoly.surjective_toRealization isPathConnected_complexL
 
 /-- The realized $2$-sheeted cover $\tilde{L} \to L$ is a genuine topological finite cover. -/
 theorem covToLTilde_isFiniteCover_realization :
@@ -113,6 +133,55 @@ theorem covToLTilde_isFiniteCover_realization :
 theorem covToLTilde_isCoveringMap_realization :
     IsCoveringMap covToLTildePoly.toRealization :=
   covToLTilde_isFiniteCover_realization.isCoveringMap
+
+private theorem exists_covX24ToLTildeRealization :
+    ∃ F : C(bsComplex24.Realization, complexLTilde.Realization),
+      (covToLTildePoly.toRealization : complexLTilde.Realization → complexL.Realization) ∘ F =
+        covToLPoly.toRealization := by
+  let y₀ : bsComplex24.Realization := bsComplex24.realizationVert (bsTreeRoot, 0)
+  obtain ⟨z₀, hz₀⟩ :=
+    covToLTilde_isFiniteCover_realization.surjective (covToLPoly.toRealization y₀)
+  have _ : SimplyConnectedSpace bsComplex24.Realization :=
+    simplyConnectedSpace_bsComplex24Realization
+  have _ : PathConnectedSpace bsComplex24.Realization := inferInstance
+  have _ : LocallyPathConnectedSpace bsComplex24.Realization := inferInstance
+  have _ : Subsingleton (_root_.FundamentalGroup bsComplex24.Realization y₀) := inferInstance
+  obtain ⟨F, ⟨_, hcomp⟩, -⟩ :=
+    IsCoveringMap.existsUnique_continuousMap_lifts_of_subsingleton_fundamentalGroup
+      covToLTilde_isCoveringMap_realization
+      (A := bsComplex24.Realization) (f := covToLPoly.toRealization)
+      (a₀ := y₀) (e₀ := z₀) hz₀
+  exact ⟨F, hcomp⟩
+
+/-- Topological covering map $|X_{2, 4}| \to |\tilde{L}|$ obtained by lifting the universal
+covering $|X_{2, 4}| \to |L|$ along the $2$-sheeted cover $|\tilde{L}| \to |L|$. -/
+noncomputable def covX24ToLTildeRealization :
+    C(bsComplex24.Realization, complexLTilde.Realization) :=
+  Classical.choose exists_covX24ToLTildeRealization
+
+/-- Commutativity of the covering triangle $|X_{2, 4}| \to |\tilde{L}| \to |L|$. -/
+theorem covX24ToLTildeRealization_comp :
+    (covToLTildePoly.toRealization : complexLTilde.Realization → complexL.Realization) ∘
+      covX24ToLTildeRealization = covToLPoly.toRealization :=
+  Classical.choose_spec exists_covX24ToLTildeRealization
+
+/-- The lifted map $|X_{2, 4}| \to |\tilde{L}|$ is a topological covering map. -/
+theorem covX24ToLTilde_isCoveringMap_realization :
+    IsCoveringMap
+      (covX24ToLTildeRealization : bsComplex24.Realization → complexLTilde.Realization) :=
+  IsCoveringMap.of_comp_eq covToL_isCoveringMap_realization
+    covToLTilde_isCoveringMap_realization covX24ToLTildeRealization.continuous
+    covX24ToLTildeRealization_comp
+
+/-- The lifted covering map $|X_{2, 4}| \to |\tilde{L}|$ is surjective. -/
+theorem covX24ToLTilde_surjective_realization :
+    Function.Surjective
+      (covX24ToLTildeRealization : bsComplex24.Realization → complexLTilde.Realization) := by
+  have _ : PathConnectedSpace complexLTilde.Realization :=
+    complexLTilde.pathConnectedSpace_realization isPathConnected_complexLTilde
+  have _ : Nonempty bsComplex24.Realization :=
+    ⟨bsComplex24.realizationVert (bsTreeRoot, 0)⟩
+  exact IsCoveringMap.surjective covX24ToLTilde_isCoveringMap_realization
 
 /-! ### 2. Homeomorphisms $K \cong \bar{K}$ and $L \cong \bar{L}$ -/
 
@@ -235,7 +304,7 @@ private noncomputable def isoKMergedRotKBar : Iso complexKMergedRot complexKBar 
 
 /-- The two-face subdivided complex $K$ and the one-face presentation complex $\bar{K}$ have
 homeomorphic CW realizations. -/
-noncomputable def complexK_realizationHomeomorph_complexKBar :
+noncomputable def complexKRealizationHomeomorphComplexKBar :
     complexK.Realization ≃ₜ complexKBar.Realization :=
   ((rotateFaceRealizationHomeomorph complexK (KFace.face0 : complexK.Face) 2).symm.trans
     (mergeFacesRealizationHomeomorph complexKRotated isMergeable_complexKRotated).symm).trans
@@ -399,7 +468,7 @@ private noncomputable def isoLMergedRotLBar : Iso complexLMergedRot complexLBar 
 
 /-- The four-face complex $L$ and the three-face merged complex $\bar{L}$ have homeomorphic CW
 realizations. -/
-noncomputable def complexL_realizationHomeomorph_complexLBar :
+noncomputable def complexLRealizationHomeomorphComplexLBar :
     complexL.Realization ≃ₜ complexLBar.Realization :=
   ((rotateFaceRealizationHomeomorph complexL (LFace.D : complexL.Face) 2).symm.trans
     (mergeFacesRealizationHomeomorph complexLRotated isMergeable_complexLRotated).symm).trans
@@ -489,6 +558,25 @@ theorem not_exists_common_finiteCover_K_LTilde :
           complexLTildeBase).symm)
   exact not_isAbstractlyCommensurable_pi1K_pi1LTilde hcomb
 
+/-- **Combinatorial Non-Leighton Corollary for $(K, \tilde{L})$**: no finite nonempty polygonal
+complex admits simultaneous combinatorial covering maps onto `complexK` and `complexLTilde`. -/
+theorem not_exists_common_combinatorial_finiteCover_K_LTilde :
+    ¬ ∃ (C : PolygonalComplex.{0, 0, 0}) (_ : Nonempty C.graph.V) (_ : Finite C.graph.V),
+        Nonempty (PolygonalCoveringMap C complexK) ∧
+          Nonempty (PolygonalCoveringMap C complexLTilde) := by
+  rintro ⟨C, hV, hFinV, ⟨pK⟩, ⟨pLTilde⟩⟩
+  have hfinK : ∀ v : complexK.graph.V,
+      Finite {v' : C.graph.V // pK.toCoveringMap.mapV v' = v} :=
+    fun _ ↦ Subtype.finite
+  have hfinLTilde : ∀ v : complexLTilde.graph.V,
+      Finite {v' : C.graph.V // pLTilde.toCoveringMap.mapV v' = v} :=
+    fun _ ↦ Subtype.finite
+  exact not_exists_common_finiteCover_K_LTilde
+    ⟨C.Realization, inferInstance, ⟨C.realizationVert hV.some⟩,
+      pK.toCoveringMap.toRealization, pLTilde.toCoveringMap.toRealization,
+      pK.toCoveringMap.isFiniteCover_toRealization isPathConnected_complexK hfinK,
+      pLTilde.toCoveringMap.isFiniteCover_toRealization isPathConnected_complexLTilde hfinLTilde⟩
+
 /-- **Non-Leighton Theorem for $(\bar{K}, \bar{L})$**: the one-face presentation complex $\bar{K}$
 and the three-face merged complex $\bar{L}$ likewise admit no common finite cover. -/
 theorem not_exists_common_finiteCover_KBar_LBar :
@@ -498,10 +586,10 @@ theorem not_exists_common_finiteCover_KBar_LBar :
   rintro ⟨E, hTop, hNE, pKBar, pLBar, hpKBar, hpLBar⟩
   exact not_exists_common_finiteCover_K_L
     ⟨E, hTop, hNE,
-      complexK_realizationHomeomorph_complexKBar.symm ∘ pKBar,
-      complexL_realizationHomeomorph_complexLBar.symm ∘ pLBar,
-      isFiniteCover_comp_homeomorph hpKBar complexK_realizationHomeomorph_complexKBar.symm,
-      isFiniteCover_comp_homeomorph hpLBar complexL_realizationHomeomorph_complexLBar.symm⟩
+      complexKRealizationHomeomorphComplexKBar.symm ∘ pKBar,
+      complexLRealizationHomeomorphComplexLBar.symm ∘ pLBar,
+      isFiniteCover_comp_homeomorph hpKBar complexKRealizationHomeomorphComplexKBar.symm,
+      isFiniteCover_comp_homeomorph hpLBar complexLRealizationHomeomorphComplexLBar.symm⟩
 
 /-- **Theorem 1 of `arXiv:2407.06680`**: the two finite two-dimensional polygonal complexes $K$
 (`1` vertex, `3` edges, `2` faces) and $L$ (`2` vertices, `6` edges, `4` faces) are path-connected,
@@ -529,33 +617,49 @@ theorem theorem1_nonLeighton_K_L :
    ⟨card_complexL_vertices, card_complexL_geomEdges, card_complexL_faces⟩,
    ⟨card_complexKBar_vertices, card_complexKBar_geomEdges, card_complexKBar_faces⟩,
    ⟨card_complexLBar_vertices, card_complexLBar_geomEdges, card_complexLBar_faces⟩,
-   ⟨complexK_realizationHomeomorph_complexKBar⟩,
-   ⟨complexL_realizationHomeomorph_complexLBar⟩,
+   ⟨complexKRealizationHomeomorphComplexKBar⟩,
+   ⟨complexLRealizationHomeomorphComplexLBar⟩,
    simplyConnectedSpace_bsComplex24Realization,
    covToK_isCoveringMap_realization,
    covToL_isCoveringMap_realization,
    not_exists_common_finiteCover_K_L⟩
 
 /-- **Fact (1) of `arXiv:2407.06680`**: the complexes $K$ (`1` vertex, `3` edges, `2` faces) and
-$\tilde{L}$ (`4` vertices, `12` edges, `8` faces, a $2$-sheeted cover of $L$ whose fundamental
-group is an index-$4$ subgroup of the one-relator group $\mathrm{BS}(4, 16)$) share the universal
-cover $X_{2, 4}$ and admit no common finite cover. -/
+$\tilde{L}$ (`4` vertices, `12` edges, `8` faces, a $2$-sheeted cover of $L$) share the simply
+connected universal cover $|X_{2, 4}|$ via surjective covering maps `covToKPoly.toRealization`
+and `covX24ToLTildeRealization` and admit no common finite cover, while $\pi_1(K) \cong
+\mathrm{BS}(2, 4)$ is a one-relator group and $\pi_1(\tilde{L})$ is an index-$4$ subgroup of
+the one-relator group $\mathrm{BS}(4, 16)$. -/
 theorem fact1_nonLeighton_K_LTilde :
     (Nat.card complexK.graph.V = 1 ∧ Nat.card complexK.graph.GeomEdge = 3 ∧
       Nat.card complexK.Face = 2) ∧
     (Nat.card complexLTilde.graph.V = 4 ∧ Nat.card complexLTilde.graph.GeomEdge = 12 ∧
       Nat.card complexLTilde.Face = 8) ∧
     TauCeti.IsFiniteCover covToLTildePoly.toRealization ∧
+    Nonempty (complexK.FundamentalGroup () ≃* BaumslagSolitar 2 4) ∧
     Nonempty (complexLTilde.FundamentalGroup complexLTildeBase ≃* BaumslagSolitar.bs416KerFour) ∧
     BaumslagSolitar.bs416KerFour.index = 4 ∧
+    SimplyConnectedSpace bsComplex24.Realization ∧
+    IsCoveringMap covToKPoly.toRealization ∧
+    Function.Surjective covToKPoly.toRealization ∧
+    IsCoveringMap
+      (covX24ToLTildeRealization : bsComplex24.Realization → complexLTilde.Realization) ∧
+    Function.Surjective
+      (covX24ToLTildeRealization : bsComplex24.Realization → complexLTilde.Realization) ∧
     (¬ ∃ (E : Type) (_ : TopologicalSpace E) (_ : Nonempty E)
         (pK : E → complexK.Realization) (pLTilde : E → complexLTilde.Realization),
         TauCeti.IsFiniteCover pK ∧ TauCeti.IsFiniteCover pLTilde) :=
   ⟨⟨card_complexK_vertices, card_complexK_geomEdges, card_complexK_faces⟩,
    ⟨card_complexLTilde_vertices, card_complexLTilde_geomEdges, card_complexLTilde_faces⟩,
    covToLTilde_isFiniteCover_realization,
+   ⟨complexKFundamentalGroupEquiv⟩,
    ⟨complexLTildeFundamentalGroupEquiv⟩,
    BaumslagSolitar.bs416KerFour_index,
+   simplyConnectedSpace_bsComplex24Realization,
+   covToK_isCoveringMap_realization,
+   covToK_surjective_realization,
+   covX24ToLTilde_isCoveringMap_realization,
+   covX24ToLTilde_surjective_realization,
    not_exists_common_finiteCover_K_LTilde⟩
 
 end Papers.arxiv_2407_06680

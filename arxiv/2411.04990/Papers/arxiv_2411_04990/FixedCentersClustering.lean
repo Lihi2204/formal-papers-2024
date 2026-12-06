@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Fixed-Center Causal Attention Dynamics: Clustering and Hyperbolic Dichotomy
 
 Establishes the causal cluster radius bounds and prefix-equilibrium hyperbolic dichotomy for
-`Theorem \ref{thm:fixed_centers}` of Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`,
+Theorem 5.1 of Karagodin, Polyanskiy, and Rigollet (`arXiv:2411.04990v1`,
 `main_arxiv.tex:721-746, 1681-1752`).
 
 ## Main declarations

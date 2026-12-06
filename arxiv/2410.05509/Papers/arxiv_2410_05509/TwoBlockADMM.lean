@@ -11,9 +11,11 @@ module
    endorsement by the original authors or copyright holders is implied.
    See README.md. -/
 
+public import PaperLib.Optimization.VariationalAnalysis.InfimalConvolution
 public import PaperLib.Analysis.Variational.MoreauDecomposition
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
+import PaperLib.Optimization.ADMM.ExtendedPointwise
 import PaperLib.Optimization.IntegerProgramming.Basic
 import Mathlib.Analysis.Convex.Continuous
 import TauCeti.Analysis.Convex.EffectiveDomain
@@ -69,14 +71,14 @@ Yacine Mokhtari, Emmanuel Moulay, Patrick Coirault, and Jérôme Le Ny,
 
 ## Source correspondence
 
-- `IEEE.tex` Eq. `\eqref{ADMM}` (lines 420–430): `Papers.arxiv_2410_05509.twoBlockFeasibleSet`
+- `IEEE.tex` Eq. `(5)` (`ADMM`, lines 420–430): `Papers.arxiv_2410_05509.twoBlockFeasibleSet`
   and `Papers.arxiv_2410_05509.IsTwoBlockOptimal`.
-- `IEEE.tex` unnumbered augmented Lagrangian and Eqs. `\eqref{dynamic1}`–`\eqref{dynamic3}`
-  (lines 431–458): `Papers.arxiv_2410_05509.twoBlockLagrangian`,
+- `IEEE.tex` unnumbered augmented Lagrangian and Eqs. `(6a)`–`(6c)` (`dynamic1`–`dynamic3`,
+  lines 431–458): `Papers.arxiv_2410_05509.twoBlockLagrangian`,
   `Papers.arxiv_2410_05509.twoBlockAugLagrangian`,
   `Papers.arxiv_2410_05509.IsTwoBlockSaddlePoint`, and
   `Papers.arxiv_2410_05509.IsTwoBlockADMMSeq`.
-- `IEEE.tex`  (lines 462–489, citing Boyd et al. Appendix A):
+- `IEEE.tex` `Theorem 2.4` (lines 462–489, citing Boyd et al. Appendix A):
   `Papers.arxiv_2410_05509.twoBlockLyapunov`,
   `Papers.arxiv_2410_05509.antitone_twoBlockLyapunov`,
   `Papers.arxiv_2410_05509.twoBlockLyapunov_descent`,
@@ -89,9 +91,9 @@ Yacine Mokhtari, Emmanuel Moulay, Patrick Coirault, and Jérôme Le Ny,
   `Papers.arxiv_2410_05509.isTwoBlockOptimal_of_tendsto_subseq`,
   `Papers.arxiv_2410_05509.isTwoBlockSaddlePoint_of_tendsto_subseq`, and
   `Papers.arxiv_2410_05509.tendsto_twoBlockADMM_x₁_of_strongConvex`.
-- `IEEE.tex` Eq. `\eqref{g_i}` indicator representation and linear-constraint saddle-point
-  applicability (lines 643–667): `Papers.arxiv_2410_05509.setIndicatorEReal`, its
-  proper/closed/convex regularity theorems,
+- `IEEE.tex` Eq. `(10)` (`g_i`) indicator representation and linear-constraint saddle-point
+  applicability (lines 643–667): `Papers.arxiv_2410_05509.setIndicatorEReal` (backed by
+  `VariationalAnalysis.charIndicator`), its proper/closed/convex regularity theorems,
   `Papers.arxiv_2410_05509.exists_polyhedral_eq_lagrange_multiplier`, and
   `Papers.arxiv_2410_05509.exists_isTwoBlockSaddlePoint_of_polyhedral`.
 
@@ -100,7 +102,7 @@ Yacine Mokhtari, Emmanuel Moulay, Patrick Coirault, and Jérôme Le Ny,
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set Topology
 open scoped InnerProductSpace
@@ -122,15 +124,17 @@ def twoBlockFeasibleSet (Ω₁ : Set E₁) (Ω₂ : Set E₂)
     (B₁ : E₁ →L[ℝ] F) (B₂ : E₂ →L[ℝ] F) (b : F) : Set (E₁ × E₂) :=
   {p | p.1 ∈ Ω₁ ∧ p.2 ∈ Ω₂ ∧ B₁ p.1 + B₂ p.2 = b}
 
-/-- Definitional formula for `Optimization.twoBlockFeasibleSet`. -/
+/-- Definitional formula for `Papers.arxiv_2410_05509.twoBlockFeasibleSet`. -/
 theorem twoBlockFeasibleSet_def (Ω₁ : Set E₁) (Ω₂ : Set E₂)
     (B₁ : E₁ →L[ℝ] F) (B₂ : E₂ →L[ℝ] F) (b : F) :
-    twoBlockFeasibleSet Ω₁ Ω₂ B₁ B₂ b = {p | p.1 ∈ Ω₁ ∧ p.2 ∈ Ω₂ ∧ B₁ p.1 + B₂ p.2 = b} := rfl
+    twoBlockFeasibleSet Ω₁ Ω₂ B₁ B₂ b = {p | p.1 ∈ Ω₁ ∧ p.2 ∈ Ω₂ ∧ B₁ p.1 + B₂ p.2 = b} := by
+  delta twoBlockFeasibleSet; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_twoBlockFeasibleSet_iff {Ω₁ : Set E₁} {Ω₂ : Set E₂}
     {B₁ : E₁ →L[ℝ] F} {B₂ : E₂ →L[ℝ] F} {b : F} {p : E₁ × E₂} :
-    p ∈ twoBlockFeasibleSet Ω₁ Ω₂ B₁ B₂ b ↔ p.1 ∈ Ω₁ ∧ p.2 ∈ Ω₂ ∧ B₁ p.1 + B₂ p.2 = b := Iff.rfl
+    p ∈ twoBlockFeasibleSet Ω₁ Ω₂ B₁ B₂ b ↔ p.1 ∈ Ω₁ ∧ p.2 ∈ Ω₂ ∧ B₁ p.1 + B₂ p.2 = b := by
+  delta twoBlockFeasibleSet; rfl
 
 /-- Primal optimality of $(x_1, x_2)$ for minimizing $g_1(x_1) + g_2(x_2)$ over
 $(x_1, x_2) \in \Omega_1 \times \Omega_2$ subject to $B_1 x_1 + B_2 x_2 = b$. -/
@@ -139,21 +143,23 @@ def IsTwoBlockOptimal (Ω₁ : Set E₁) (Ω₂ : Set E₂) (g₁ : E₁ → ℝ
   (x₁, x₂) ∈ twoBlockFeasibleSet Ω₁ Ω₂ B₁ B₂ b ∧
     ∀ y₁ y₂, (y₁, y₂) ∈ twoBlockFeasibleSet Ω₁ Ω₂ B₁ B₂ b → g₁ x₁ + g₂ x₂ ≤ g₁ y₁ + g₂ y₂
 
-/-- Definitional formula for `Optimization.IsTwoBlockOptimal`. -/
+/-- Definitional formula for `Papers.arxiv_2410_05509.IsTwoBlockOptimal`. -/
 theorem isTwoBlockOptimal_def (Ω₁ : Set E₁) (Ω₂ : Set E₂) (g₁ : E₁ → ℝ) (g₂ : E₂ → ℝ)
     (B₁ : E₁ →L[ℝ] F) (B₂ : E₂ →L[ℝ] F) (b : F) (x₁ : E₁) (x₂ : E₂) :
     IsTwoBlockOptimal Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁ x₂ =
       ((x₁, x₂) ∈ twoBlockFeasibleSet Ω₁ Ω₂ B₁ B₂ b ∧
         ∀ y₁ y₂, (y₁, y₂) ∈ twoBlockFeasibleSet Ω₁ Ω₂ B₁ B₂ b →
-          g₁ x₁ + g₂ x₂ ≤ g₁ y₁ + g₂ y₂) := rfl
+          g₁ x₁ + g₂ x₂ ≤ g₁ y₁ + g₂ y₂) := by
+  delta IsTwoBlockOptimal; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isTwoBlockOptimal_iff {Ω₁ : Set E₁} {Ω₂ : Set E₂} {g₁ : E₁ → ℝ} {g₂ : E₂ → ℝ}
     {B₁ : E₁ →L[ℝ] F} {B₂ : E₂ →L[ℝ] F} {b : F} {x₁ : E₁} {x₂ : E₂} :
     IsTwoBlockOptimal Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁ x₂ ↔
       (x₁, x₂) ∈ twoBlockFeasibleSet Ω₁ Ω₂ B₁ B₂ b ∧
         ∀ y₁ y₂, (y₁, y₂) ∈ twoBlockFeasibleSet Ω₁ Ω₂ B₁ B₂ b →
-          g₁ x₁ + g₂ x₂ ≤ g₁ y₁ + g₂ y₂ := Iff.rfl
+          g₁ x₁ + g₂ x₂ ≤ g₁ y₁ + g₂ y₂ := by
+  delta IsTwoBlockOptimal; rfl
 
 /-- Unaugmented Lagrangian $\mathcal{L}_0(x_1, x_2, \lambda) = g_1(x_1) + g_2(x_2) +
 \langle \lambda, B_1 x_1 + B_2 x_2 - b \rangle$ of the two-block optimization problem. -/
@@ -161,17 +167,19 @@ def twoBlockLagrangian (g₁ : E₁ → ℝ) (g₂ : E₂ → ℝ)
     (B₁ : E₁ →L[ℝ] F) (B₂ : E₂ →L[ℝ] F) (b : F) (x₁ : E₁) (x₂ : E₂) (lam : F) : ℝ :=
   g₁ x₁ + g₂ x₂ + ⟪lam, B₁ x₁ + B₂ x₂ - b⟫_ℝ
 
-/-- Definitional formula for `Optimization.twoBlockLagrangian`. -/
+/-- Definitional formula for `Papers.arxiv_2410_05509.twoBlockLagrangian`. -/
 theorem twoBlockLagrangian_def (g₁ : E₁ → ℝ) (g₂ : E₂ → ℝ)
     (B₁ : E₁ →L[ℝ] F) (B₂ : E₂ →L[ℝ] F) (b : F) (x₁ : E₁) (x₂ : E₂) (lam : F) :
     twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁ x₂ lam =
-      g₁ x₁ + g₂ x₂ + ⟪lam, B₁ x₁ + B₂ x₂ - b⟫_ℝ := rfl
+      g₁ x₁ + g₂ x₂ + ⟪lam, B₁ x₁ + B₂ x₂ - b⟫_ℝ := by
+  delta twoBlockLagrangian; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem twoBlockLagrangian_apply (g₁ : E₁ → ℝ) (g₂ : E₂ → ℝ)
     (B₁ : E₁ →L[ℝ] F) (B₂ : E₂ →L[ℝ] F) (b : F) (x₁ : E₁) (x₂ : E₂) (lam : F) :
     twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁ x₂ lam =
-      g₁ x₁ + g₂ x₂ + ⟪lam, B₁ x₁ + B₂ x₂ - b⟫_ℝ := rfl
+      g₁ x₁ + g₂ x₂ + ⟪lam, B₁ x₁ + B₂ x₂ - b⟫_ℝ := by
+  delta twoBlockLagrangian; rfl
 
 /-- Augmented Lagrangian $\mathcal{L}_\delta(x_1, x_2, \lambda) = \mathcal{L}_0(x_1, x_2, \lambda)
 + \frac{\delta}{2}\|B_1 x_1 + B_2 x_2 - b\|^2$ with penalty parameter $\delta \in \mathbb{R}$. -/
@@ -179,17 +187,19 @@ noncomputable def twoBlockAugLagrangian (g₁ : E₁ → ℝ) (g₂ : E₂ → �
     (B₁ : E₁ →L[ℝ] F) (B₂ : E₂ →L[ℝ] F) (b : F) (δ : ℝ) (x₁ : E₁) (x₂ : E₂) (lam : F) : ℝ :=
   twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁ x₂ lam + (δ / 2) * ‖B₁ x₁ + B₂ x₂ - b‖ ^ 2
 
-/-- Definitional formula for `Optimization.twoBlockAugLagrangian`. -/
+/-- Definitional formula for `Papers.arxiv_2410_05509.twoBlockAugLagrangian`. -/
 theorem twoBlockAugLagrangian_def (g₁ : E₁ → ℝ) (g₂ : E₂ → ℝ)
     (B₁ : E₁ →L[ℝ] F) (B₂ : E₂ →L[ℝ] F) (b : F) (δ : ℝ) (x₁ : E₁) (x₂ : E₂) (lam : F) :
     twoBlockAugLagrangian g₁ g₂ B₁ B₂ b δ x₁ x₂ lam =
-      twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁ x₂ lam + (δ / 2) * ‖B₁ x₁ + B₂ x₂ - b‖ ^ 2 := rfl
+      twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁ x₂ lam + (δ / 2) * ‖B₁ x₁ + B₂ x₂ - b‖ ^ 2 := by
+  delta twoBlockAugLagrangian; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem twoBlockAugLagrangian_apply (g₁ : E₁ → ℝ) (g₂ : E₂ → ℝ)
     (B₁ : E₁ →L[ℝ] F) (B₂ : E₂ →L[ℝ] F) (b : F) (δ : ℝ) (x₁ : E₁) (x₂ : E₂) (lam : F) :
     twoBlockAugLagrangian g₁ g₂ B₁ B₂ b δ x₁ x₂ lam =
-      g₁ x₁ + g₂ x₂ + ⟪lam, B₁ x₁ + B₂ x₂ - b⟫_ℝ + (δ / 2) * ‖B₁ x₁ + B₂ x₂ - b‖ ^ 2 := rfl
+      g₁ x₁ + g₂ x₂ + ⟪lam, B₁ x₁ + B₂ x₂ - b⟫_ℝ + (δ / 2) * ‖B₁ x₁ + B₂ x₂ - b‖ ^ 2 := by
+  delta twoBlockAugLagrangian twoBlockLagrangian; rfl
 
 /-- Saddle-point predicate for $\mathcal{L}_0$ on $\Omega_1 \times \Omega_2 \times F$:
 $\mathcal{L}_0(x_1^\ast, x_2^\ast, \lambda) \le \mathcal{L}_0(x_1^\ast, x_2^\ast, \lambda^\ast)
@@ -204,7 +214,7 @@ def IsTwoBlockSaddlePoint (Ω₁ : Set E₁) (Ω₂ : Set E₂) (g₁ : E₁ →
     (∀ x₁ ∈ Ω₁, ∀ x₂ ∈ Ω₂, twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar ≤
       twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁ x₂ lamStar)
 
-/-- Definitional formula for `Optimization.IsTwoBlockSaddlePoint`. -/
+/-- Definitional formula for `Papers.arxiv_2410_05509.IsTwoBlockSaddlePoint`. -/
 theorem isTwoBlockSaddlePoint_def (Ω₁ : Set E₁) (Ω₂ : Set E₂) (g₁ : E₁ → ℝ) (g₂ : E₂ → ℝ)
     (B₁ : E₁ →L[ℝ] F) (B₂ : E₂ →L[ℝ] F) (b : F) (x₁Star : E₁) (x₂Star : E₂) (lamStar : F) :
     IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar =
@@ -212,9 +222,10 @@ theorem isTwoBlockSaddlePoint_def (Ω₁ : Set E₁) (Ω₂ : Set E₂) (g₁ : 
         (∀ lam : F, twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁Star x₂Star lam ≤
           twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar) ∧
         (∀ x₁ ∈ Ω₁, ∀ x₂ ∈ Ω₂, twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar ≤
-          twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁ x₂ lamStar)) := rfl
+          twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁ x₂ lamStar)) := by
+  delta IsTwoBlockSaddlePoint; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isTwoBlockSaddlePoint_iff {Ω₁ : Set E₁} {Ω₂ : Set E₂} {g₁ : E₁ → ℝ} {g₂ : E₂ → ℝ}
     {B₁ : E₁ →L[ℝ] F} {B₂ : E₂ →L[ℝ] F} {b : F} {x₁Star : E₁} {x₂Star : E₂} {lamStar : F} :
     IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar ↔
@@ -222,7 +233,8 @@ theorem isTwoBlockSaddlePoint_iff {Ω₁ : Set E₁} {Ω₂ : Set E₂} {g₁ : 
         (∀ lam : F, twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁Star x₂Star lam ≤
           twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar) ∧
         (∀ x₁ ∈ Ω₁, ∀ x₂ ∈ Ω₂, twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar ≤
-          twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁ x₂ lamStar) := Iff.rfl
+          twoBlockLagrangian g₁ g₂ B₁ B₂ b x₁ x₂ lamStar) := by
+  delta IsTwoBlockSaddlePoint; rfl
 
 /-- Sequence predicate for two-block ADMM: at each iteration $k \in \mathbb{N}$,
 $x_1(k + 1) \in \Omega_1$ minimizes $\mathcal{L}_\delta(\cdot, x_2(k), \lambda(k))$ on $\Omega_1$,
@@ -240,7 +252,7 @@ def IsTwoBlockADMMSeq (Ω₁ : Set E₁) (Ω₂ : Set E₂) (g₁ : E₁ → ℝ
       twoBlockAugLagrangian g₁ g₂ B₁ B₂ b δ (x₁ (k + 1)) v (lam k)) ∧
     lam (k + 1) = lam k + δ • (B₁ (x₁ (k + 1)) + B₂ (x₂ (k + 1)) - b)
 
-/-- Definitional formula for `Optimization.IsTwoBlockADMMSeq`. -/
+/-- Definitional formula for `Papers.arxiv_2410_05509.IsTwoBlockADMMSeq`. -/
 theorem isTwoBlockADMMSeq_def (Ω₁ : Set E₁) (Ω₂ : Set E₂) (g₁ : E₁ → ℝ) (g₂ : E₂ → ℝ)
     (B₁ : E₁ →L[ℝ] F) (B₂ : E₂ →L[ℝ] F) (b : F) (δ : ℝ)
     (x₁ : ℕ → E₁) (x₂ : ℕ → E₂) (lam : ℕ → F) :
@@ -252,9 +264,10 @@ theorem isTwoBlockADMMSeq_def (Ω₁ : Set E₁) (Ω₂ : Set E₂) (g₁ : E₁
         x₂ (k + 1) ∈ Ω₂ ∧
         (∀ v ∈ Ω₂, twoBlockAugLagrangian g₁ g₂ B₁ B₂ b δ (x₁ (k + 1)) (x₂ (k + 1)) (lam k) ≤
           twoBlockAugLagrangian g₁ g₂ B₁ B₂ b δ (x₁ (k + 1)) v (lam k)) ∧
-        lam (k + 1) = lam k + δ • (B₁ (x₁ (k + 1)) + B₂ (x₂ (k + 1)) - b)) := rfl
+        lam (k + 1) = lam k + δ • (B₁ (x₁ (k + 1)) + B₂ (x₂ (k + 1)) - b)) := by
+  delta IsTwoBlockADMMSeq; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isTwoBlockADMMSeq_iff {Ω₁ : Set E₁} {Ω₂ : Set E₂} {g₁ : E₁ → ℝ} {g₂ : E₂ → ℝ}
     {B₁ : E₁ →L[ℝ] F} {B₂ : E₂ →L[ℝ] F} {b : F} {δ : ℝ}
     {x₁ : ℕ → E₁} {x₂ : ℕ → E₂} {lam : ℕ → F} :
@@ -266,7 +279,8 @@ theorem isTwoBlockADMMSeq_iff {Ω₁ : Set E₁} {Ω₂ : Set E₂} {g₁ : E₁
         x₂ (k + 1) ∈ Ω₂ ∧
         (∀ v ∈ Ω₂, twoBlockAugLagrangian g₁ g₂ B₁ B₂ b δ (x₁ (k + 1)) (x₂ (k + 1)) (lam k) ≤
           twoBlockAugLagrangian g₁ g₂ B₁ B₂ b δ (x₁ (k + 1)) v (lam k)) ∧
-        lam (k + 1) = lam k + δ • (B₁ (x₁ (k + 1)) + B₂ (x₂ (k + 1)) - b) := Iff.rfl
+        lam (k + 1) = lam k + δ • (B₁ (x₁ (k + 1)) + B₂ (x₂ (k + 1)) - b) := by
+  delta IsTwoBlockADMMSeq; rfl
 
 /-- Every saddle point $(x_1^\ast, x_2^\ast, \lambda^\ast)$ of the unaugmented Lagrangian satisfies
 the linear coupling constraint $B_1 x_1^\ast + B_2 x_2^\ast = b$. -/
@@ -293,6 +307,7 @@ theorem IsTwoBlockSaddlePoint.isTwoBlockOptimal {Ω₁ : Set E₁} {Ω₂ : Set 
     IsTwoBlockOptimal Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star := by
   refine ⟨⟨hSP.1, hSP.2.1, hSP.feasible⟩, fun y₁ y₂ hy ↦ ?_⟩
   have hprimal := hSP.2.2.2 y₁ hy.1 y₂ hy.2.1
+  rw [twoBlockLagrangian_apply, twoBlockLagrangian_apply] at hprimal
   simpa [hSP.feasible, hy.2.2] using hprimal
 
 /-- If $(x_1^\ast, x_2^\ast, \lambda^\ast)$ is a saddle point and $(\bar x_1, \bar x_2)$ is any
@@ -306,7 +321,8 @@ theorem IsTwoBlockSaddlePoint.of_isTwoBlockOptimal {Ω₁ : Set E₁} {Ω₂ : S
   have hStarOpt := hSP.isTwoBlockOptimal
   have hval : g₁ x₁Bar + g₂ x₂Bar = g₁ x₁Star + g₂ x₂Star :=
     le_antisymm (hOpt.2 x₁Star x₂Star hStarOpt.1) (hStarOpt.2 x₁Bar x₂Bar hOpt.1)
-  refine ⟨hOpt.1.1, hOpt.1.2.1, fun lam ↦ by simp [hOpt.1.2.2], fun x₁ hx₁ x₂ hx₂ ↦ ?_⟩
+  refine ⟨hOpt.1.1, hOpt.1.2.1, fun lam ↦ by simp [twoBlockLagrangian_apply, hOpt.1.2.2],
+    fun x₁ hx₁ x₂ hx₂ ↦ ?_⟩
   have hprimal := hSP.2.2.2 x₁ hx₁ x₂ hx₂
   simp only [twoBlockLagrangian_apply, hOpt.1.2.2, hSP.feasible, sub_self, inner_zero_right,
     add_zero] at hprimal ⊢
@@ -328,17 +344,19 @@ noncomputable def twoBlockLyapunov (B₂ : E₂ →L[ℝ] F) (δ : ℝ) (x₂Sta
     (x₂ : E₂) (lam : F) : ℝ :=
   δ⁻¹ * ‖lam - lamStar‖ ^ 2 + δ * ‖B₂ (x₂ - x₂Star)‖ ^ 2
 
-/-- Definitional formula for `Optimization.twoBlockLyapunov`. -/
+/-- Definitional formula for `Papers.arxiv_2410_05509.twoBlockLyapunov`. -/
 theorem twoBlockLyapunov_def (B₂ : E₂ →L[ℝ] F) (δ : ℝ) (x₂Star : E₂) (lamStar : F)
     (x₂ : E₂) (lam : F) :
     twoBlockLyapunov B₂ δ x₂Star lamStar x₂ lam =
-      δ⁻¹ * ‖lam - lamStar‖ ^ 2 + δ * ‖B₂ (x₂ - x₂Star)‖ ^ 2 := rfl
+      δ⁻¹ * ‖lam - lamStar‖ ^ 2 + δ * ‖B₂ (x₂ - x₂Star)‖ ^ 2 := by
+  delta twoBlockLyapunov; rfl
 
-@[simp, grind =]
+@[grind =]
 theorem twoBlockLyapunov_apply (B₂ : E₂ →L[ℝ] F) (δ : ℝ) (x₂Star : E₂) (lamStar : F)
     (x₂ : E₂) (lam : F) :
     twoBlockLyapunov B₂ δ x₂Star lamStar x₂ lam =
-      δ⁻¹ * ‖lam - lamStar‖ ^ 2 + δ * ‖B₂ (x₂ - x₂Star)‖ ^ 2 := rfl
+      δ⁻¹ * ‖lam - lamStar‖ ^ 2 + δ * ‖B₂ (x₂ - x₂Star)‖ ^ 2 := by
+  delta twoBlockLyapunov; rfl
 
 end LyapunovDef
 
@@ -566,41 +584,123 @@ private lemma tendsto_zero_of_mul_norm_sq_le {G : Type*} [NormedAddCommGroup G]
   rw [Real.sqrt_zero] at hsqrt
   exact hsqrt.congr fun k ↦ Real.sqrt_sq (norm_nonneg (u k))
 
+private noncomputable def extBlockObj {E : Type*} (Ω : Set E) (g : E → ℝ) (x : E) : EReal :=
+  (g x : EReal) + VariationalAnalysis.charIndicator Ω x
+
+private lemma extBlockObj_ne_bot {E : Type*} (Ω : Set E) (g : E → ℝ) (x : E) :
+    extBlockObj Ω g x ≠ ⊥ := by
+  classical by_cases hx : x ∈ Ω <;> simp [extBlockObj, hx]
+
+private lemma extBlockObj_of_mem {E : Type*} {Ω : Set E} (g : E → ℝ) {x : E} (hx : x ∈ Ω) :
+    extBlockObj Ω g x = (g x : EReal) := by
+  simp [extBlockObj, hx]
+
+private lemma extBlockObj_ne_top_iff {E : Type*} {Ω : Set E} {g : E → ℝ} {x : E} :
+    extBlockObj Ω g x ≠ ⊤ ↔ x ∈ Ω := by
+  classical by_cases hx : x ∈ Ω <;> simp [extBlockObj, hx]
+
+private lemma convex_epigraph_extBlockObj {E : Type*} [AddCommMonoid E] [SMul ℝ E]
+    {Ω : Set E} {g : E → ℝ} (hg : ConvexOn ℝ Ω g) :
+    Convex ℝ {p : E × ℝ | extBlockObj Ω g p.1 ≤ (p.2 : EReal)} := by
+  classical
+  have heq : {p : E × ℝ | extBlockObj Ω g p.1 ≤ (p.2 : EReal)} =
+      {p : E × ℝ | (if p.1 ∈ Ω then (g p.1 : EReal) else ⊤) ≤ (p.2 : EReal)} := by
+    ext p; by_cases hp : p.1 ∈ Ω <;> simp [extBlockObj, hp]
+  rw [heq]
+  exact TauCeti.convexOn_iff_convex_epigraph_ite.mp hg
+
+private lemma toIsAdmmSaddlePoint
+    (hSP : IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar) :
+    ADMM.IsAdmmSaddlePoint (extBlockObj Ω₁ g₁) (extBlockObj Ω₂ g₂)
+      B₁ B₂ b x₁Star x₂Star lamStar := by
+  refine ⟨fun lam ↦ ?_, fun x₁ x₂ ↦ ?_⟩
+  · simp only [ADMM.admmLagrangian_def, extBlockObj_of_mem g₁ hSP.1, extBlockObj_of_mem g₂ hSP.2.1]
+    norm_cast
+    exact hSP.2.2.1 lam
+  · by_cases hx₁ : x₁ ∈ Ω₁
+    · by_cases hx₂ : x₂ ∈ Ω₂
+      · simp only [ADMM.admmLagrangian_def, extBlockObj_of_mem g₁ hSP.1,
+          extBlockObj_of_mem g₂ hSP.2.1, extBlockObj_of_mem g₁ hx₁, extBlockObj_of_mem g₂ hx₂]
+        norm_cast
+        exact hSP.2.2.2 x₁ hx₁ x₂ hx₂
+      · have htop : extBlockObj Ω₂ g₂ x₂ = ⊤ := by simp [extBlockObj, hx₂]
+        simp only [ADMM.admmLagrangian_def, htop,
+          EReal.add_top_of_ne_bot (extBlockObj_ne_bot Ω₁ g₁ x₁), EReal.top_add_coe]
+        exact le_top
+    · have htop : extBlockObj Ω₁ g₁ x₁ = ⊤ := by simp [extBlockObj, hx₁]
+      simp only [ADMM.admmLagrangian_def, htop,
+        EReal.top_add_of_ne_bot (extBlockObj_ne_bot Ω₂ g₂ x₂), EReal.top_add_coe]
+      exact le_top
+
+private lemma ofIsAdmmSaddlePoint {x₁₀ : E₁} {x₂₀ : E₂} (hx₁₀ : x₁₀ ∈ Ω₁) (hx₂₀ : x₂₀ ∈ Ω₂)
+    {lamOpt : F}
+    (hSP : ADMM.IsAdmmSaddlePoint (extBlockObj Ω₁ g₁) (extBlockObj Ω₂ g₂)
+      B₁ B₂ b x₁Star x₂Star lamOpt) :
+    IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamOpt := by
+  have hfeas := hSP.primal_feasible (extBlockObj_ne_bot Ω₁ g₁) (extBlockObj_ne_bot Ω₂ g₂)
+    ⟨x₁₀, x₂₀, extBlockObj_ne_top_iff.mpr hx₁₀, extBlockObj_ne_top_iff.mpr hx₂₀⟩
+  have hx₁S : x₁Star ∈ Ω₁ := extBlockObj_ne_top_iff.mp hfeas.2.1
+  have hx₂S : x₂Star ∈ Ω₂ := extBlockObj_ne_top_iff.mp hfeas.2.2.2.1
+  refine ⟨hx₁S, hx₂S, fun lam ↦ ?_, fun x₁ hx₁ x₂ hx₂ ↦ ?_⟩
+  · have h := hSP.1 lam
+    simp only [ADMM.admmLagrangian_def, extBlockObj_of_mem g₁ hx₁S,
+      extBlockObj_of_mem g₂ hx₂S] at h
+    exact_mod_cast h
+  · have h := hSP.2 x₁ x₂
+    simp only [ADMM.admmLagrangian_def, extBlockObj_of_mem g₁ hx₁S, extBlockObj_of_mem g₂ hx₂S,
+      extBlockObj_of_mem g₁ hx₁, extBlockObj_of_mem g₂ hx₂] at h
+    exact_mod_cast h
+
+private lemma toIsExactExtAdmmTraj
+    (hSeq : IsTwoBlockADMMSeq Ω₁ Ω₂ g₁ g₂ B₁ B₂ b δ x₁ x₂ lam) :
+    ADMM.IsExactExtAdmmTraj (extBlockObj Ω₁ g₁) (extBlockObj Ω₂ g₂) B₁ B₂ b δ x₁ x₂ lam := by
+  simp only [ADMM.isExactExtAdmmTraj_iff, ADMM.isAdmmExtXMin_iff, ADMM.isAdmmZMin_iff,
+    ADMM.admmDualUpdate_def]
+  intro k
+  obtain ⟨hx₁, hmin₁, hx₂, hmin₂, hlam⟩ := hSeq k
+  refine ⟨fun u ↦ ?_, fun v ↦ ?_, hlam⟩
+  · by_cases hu : u ∈ Ω₁
+    · simp only [extBlockObj_of_mem g₁ hx₁, extBlockObj_of_mem g₁ hu]
+      norm_cast
+      have h := hmin₁ u hu
+      simp only [twoBlockAugLagrangian_apply, inner_sub_right, inner_add_right] at h
+      linarith
+    · have htop : extBlockObj Ω₁ g₁ u = ⊤ := by simp [extBlockObj, hu]
+      rw [htop, EReal.top_add_coe]
+      exact le_top
+  · by_cases hv : v ∈ Ω₂
+    · simp only [extBlockObj_of_mem g₂ hx₂, extBlockObj_of_mem g₂ hv]
+      norm_cast
+      have h := hmin₂ v hv
+      simp only [twoBlockAugLagrangian_apply, inner_sub_right, inner_add_right] at h
+      linarith
+    · have htop : extBlockObj Ω₂ g₂ v = ⊤ := by simp [extBlockObj, hv]
+      rw [htop, EReal.top_add_coe]
+      exact le_top
+
 /-- Primal residual convergence of two-block ADMM on real inner product spaces:
 $B_1 x_1(k) + B_2 x_2(k) - b \to 0$ as $k \to \infty$. -/
 theorem tendsto_twoBlockADMM_residual (hg₁ : ConvexOn ℝ Ω₁ g₁) (hg₂ : ConvexOn ℝ Ω₂ g₂)
     (hδ : 0 < δ) (hSP : IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar)
     (hSeq : IsTwoBlockADMMSeq Ω₁ Ω₂ g₁ g₂ B₁ B₂ b δ x₁ x₂ lam) :
-    Tendsto (fun k ↦ B₁ (x₁ k) + B₂ (x₂ k) - b) atTop (𝓝 0) := by
-  obtain ⟨L, hL⟩ := tendsto_twoBlockLyapunov hg₁ hg₂ hδ hSP hSeq
-  have hdiff : Tendsto (fun k ↦
-      twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ (k + 1)) (lam (k + 1)) -
-      twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ (k + 2)) (lam (k + 2))) atTop (𝓝 0) := by
-    simpa [sub_self] using
-      ((tendsto_add_atTop_iff_nat 1).mpr hL).sub ((tendsto_add_atTop_iff_nat 2).mpr hL)
-  refine (tendsto_add_atTop_iff_nat 2).mp
-    (tendsto_zero_of_mul_norm_sq_le (fun k ↦ B₁ (x₁ (k + 2)) + B₂ (x₂ (k + 2)) - b) hδ
-      (fun k ↦ ?_) hdiff)
-  have hd := twoBlockLyapunov_descent hg₁ hg₂ hδ hSP hSeq k
-  linarith [mul_nonneg hδ.le (sq_nonneg ‖B₂ (x₂ (k + 2) - x₂ (k + 1))‖)]
+    Tendsto (fun k ↦ B₁ (x₁ k) + B₂ (x₂ k) - b) atTop (𝓝 0) :=
+  (ADMM.ext_admm_residual_tendsto_zero hδ (convex_epigraph_extBlockObj hg₁)
+    (extBlockObj_ne_bot Ω₁ g₁) ⟨x₁Star, extBlockObj_ne_top_iff.mpr hSP.1⟩
+    (convex_epigraph_extBlockObj hg₂) (extBlockObj_ne_bot Ω₂ g₂)
+    ⟨x₂Star, extBlockObj_ne_top_iff.mpr hSP.2.1⟩
+    (toIsExactExtAdmmTraj hSeq) (toIsAdmmSaddlePoint hSP)).1
 
 /-- Second-block image difference convergence of two-block ADMM on real inner product spaces:
 $B_2(x_2(k + 1) - x_2(k)) \to 0$ as $k \to \infty$. -/
 theorem tendsto_twoBlockADMM_dualResidual_B₂ (hg₁ : ConvexOn ℝ Ω₁ g₁) (hg₂ : ConvexOn ℝ Ω₂ g₂)
     (hδ : 0 < δ) (hSP : IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar)
     (hSeq : IsTwoBlockADMMSeq Ω₁ Ω₂ g₁ g₂ B₁ B₂ b δ x₁ x₂ lam) :
-    Tendsto (fun k ↦ B₂ (x₂ (k + 1) - x₂ k)) atTop (𝓝 0) := by
-  obtain ⟨L, hL⟩ := tendsto_twoBlockLyapunov hg₁ hg₂ hδ hSP hSeq
-  have hdiff : Tendsto (fun k ↦
-      twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ (k + 1)) (lam (k + 1)) -
-      twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ (k + 2)) (lam (k + 2))) atTop (𝓝 0) := by
-    simpa [sub_self] using
-      ((tendsto_add_atTop_iff_nat 1).mpr hL).sub ((tendsto_add_atTop_iff_nat 2).mpr hL)
-  refine (tendsto_add_atTop_iff_nat 1).mp
-    (tendsto_zero_of_mul_norm_sq_le (fun k ↦ B₂ (x₂ (k + 2) - x₂ (k + 1))) hδ
-      (fun k ↦ ?_) hdiff)
-  have hd := twoBlockLyapunov_descent hg₁ hg₂ hδ hSP hSeq k
-  linarith [mul_nonneg hδ.le (sq_nonneg ‖B₁ (x₁ (k + 2)) + B₂ (x₂ (k + 2)) - b‖)]
+    Tendsto (fun k ↦ B₂ (x₂ (k + 1) - x₂ k)) atTop (𝓝 0) :=
+  (ADMM.ext_admm_residual_tendsto_zero hδ (convex_epigraph_extBlockObj hg₁)
+    (extBlockObj_ne_bot Ω₁ g₁) ⟨x₁Star, extBlockObj_ne_top_iff.mpr hSP.1⟩
+    (convex_epigraph_extBlockObj hg₂) (extBlockObj_ne_bot Ω₂ g₂)
+    ⟨x₂Star, extBlockObj_ne_top_iff.mpr hSP.2.1⟩
+    (toIsExactExtAdmmTraj hSeq) (toIsAdmmSaddlePoint hSP)).2.1
 
 /-- Dual residual convergence $B_1^\dagger B_2(x_2(k + 1) - x_2(k)) \to 0$ on complete real inner
 product spaces. -/
@@ -613,171 +713,20 @@ theorem tendsto_twoBlockADMM_dualResidual_adjoint [CompleteSpace E₁] [Complete
     (tendsto_twoBlockADMM_dualResidual_B₂ hg₁ hg₂ hδ hSP hSeq)
   rwa [map_zero] at h
 
-private lemma norm_dual_and_B₂_le (hg₁ : ConvexOn ℝ Ω₁ g₁) (hg₂ : ConvexOn ℝ Ω₂ g₂) (hδ : 0 < δ)
-    (hSP : IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar)
-    (hSeq : IsTwoBlockADMMSeq Ω₁ Ω₂ g₁ g₂ B₁ B₂ b δ x₁ x₂ lam) (k : ℕ) :
-    ‖lam k - lamStar‖ ≤
-        Real.sqrt (δ * twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ 0) (lam 0)) ∧
-      ‖B₂ (x₂ k - x₂Star)‖ ≤
-        Real.sqrt (δ⁻¹ * twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ 0) (lam 0)) := by
-  have hle : twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ k) (lam k) ≤
-      twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ 0) (lam 0) :=
-    antitone_twoBlockLyapunov hg₁ hg₂ hδ hSP hSeq (Nat.zero_le k)
-  rw [twoBlockLyapunov_apply] at hle
-  have h1 : ‖lam k - lamStar‖ ^ 2 ≤
-      δ * twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ 0) (lam 0) := by
-    calc ‖lam k - lamStar‖ ^ 2 = δ * (δ⁻¹ * ‖lam k - lamStar‖ ^ 2) := by field_simp [hδ.ne']
-      _ ≤ δ * twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ 0) (lam 0) :=
-        mul_le_mul_of_nonneg_left (by linarith [mul_nonneg hδ.le (sq_nonneg ‖B₂ (x₂ k - x₂Star)‖)])
-          hδ.le
-  have h2 : ‖B₂ (x₂ k - x₂Star)‖ ^ 2 ≤
-      δ⁻¹ * twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ 0) (lam 0) := by
-    calc ‖B₂ (x₂ k - x₂Star)‖ ^ 2 = δ⁻¹ * (δ * ‖B₂ (x₂ k - x₂Star)‖ ^ 2) := by field_simp [hδ.ne']
-      _ ≤ δ⁻¹ * twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ 0) (lam 0) :=
-        mul_le_mul_of_nonneg_left
-          (by linarith [mul_nonneg (inv_nonneg.mpr hδ.le) (sq_nonneg ‖lam k - lamStar‖)])
-          (inv_nonneg.mpr hδ.le)
-  exact ⟨by simpa [Real.sqrt_sq (norm_nonneg _)] using Real.sqrt_le_sqrt h1,
-    by simpa [Real.sqrt_sq (norm_nonneg _)] using Real.sqrt_le_sqrt h2⟩
-
 /-- Objective convergence of two-block ADMM on real inner product spaces:
 $g_1(x_1(k)) + g_2(x_2(k)) \to g_1(x_1^\ast) + g_2(x_2^\ast)$ as $k \to \infty$. -/
 theorem tendsto_twoBlockADMM_obj (hg₁ : ConvexOn ℝ Ω₁ g₁) (hg₂ : ConvexOn ℝ Ω₂ g₂) (hδ : 0 < δ)
     (hSP : IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar)
     (hSeq : IsTwoBlockADMMSeq Ω₁ Ω₂ g₁ g₂ B₁ B₂ b δ x₁ x₂ lam) :
     Tendsto (fun k ↦ g₁ (x₁ k) + g₂ (x₂ k)) atTop (𝓝 (g₁ x₁Star + g₂ x₂Star)) := by
-  set V₀ := twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ 0) (lam 0)
-  set M_lam := ‖lamStar‖ + Real.sqrt (δ * V₀)
-  set M_B₂ := Real.sqrt (δ⁻¹ * V₀)
-  have hr : Tendsto (fun k ↦ ‖B₁ (x₁ (k + 1)) + B₂ (x₂ (k + 1)) - b‖) atTop (𝓝 0) :=
-    tendsto_zero_iff_norm_tendsto_zero.mp
-      ((tendsto_add_atTop_iff_nat 1).mpr (tendsto_twoBlockADMM_residual hg₁ hg₂ hδ hSP hSeq))
-  have hd : Tendsto (fun k ↦ ‖B₂ (x₂ (k + 1) - x₂ k)‖) atTop (𝓝 0) :=
-    tendsto_zero_iff_norm_tendsto_zero.mp (tendsto_twoBlockADMM_dualResidual_B₂ hg₁ hg₂ hδ hSP hSeq)
-  have hdiff : Tendsto (fun k ↦ (g₁ (x₁ (k + 1)) + g₂ (x₂ (k + 1))) - (g₁ x₁Star + g₂ x₂Star))
-      atTop (𝓝 0) := by
-    rw [tendsto_zero_iff_norm_tendsto_zero]
-    refine squeeze_zero (g := fun k ↦
-        (‖lamStar‖ + M_lam) * ‖B₁ (x₁ (k + 1)) + B₂ (x₂ (k + 1)) - b‖ +
-        δ * (‖B₂ (x₂ (k + 1) - x₂ k)‖ * ‖B₁ (x₁ (k + 1)) + B₂ (x₂ (k + 1)) - b‖) +
-        δ * (‖B₂ (x₂ (k + 1) - x₂ k)‖ * M_B₂))
-      (fun _ ↦ norm_nonneg _) (fun k ↦ ?_) ?_
-    · set rk := B₁ (x₁ (k + 1)) + B₂ (x₂ (k + 1)) - b
-      set dk := B₂ (x₂ (k + 1) - x₂ k)
-      set ek := B₂ (x₂ (k + 1) - x₂Star)
-      obtain ⟨hlam_b, he_b⟩ := norm_dual_and_B₂_le hg₁ hg₂ hδ hSP hSeq (k + 1)
-      have hlam_norm : ‖lam (k + 1)‖ ≤ M_lam := by
-        calc ‖lam (k + 1)‖ = ‖lamStar + (lam (k + 1) - lamStar)‖ := by abel_nf
-          _ ≤ ‖lamStar‖ + ‖lam (k + 1) - lamStar‖ := norm_add_le _ _
-          _ ≤ M_lam := add_le_add_right hlam_b ‖lamStar‖
-      have hlow : -⟪lamStar, rk⟫_ℝ ≤
-          (g₁ (x₁ (k + 1)) + g₂ (x₂ (k + 1))) - (g₁ x₁Star + g₂ x₂Star) := by
-        have hp := hSP.2.2.2 (x₁ (k + 1)) (hSeq k).1 (x₂ (k + 1)) (hSeq k).2.2.1
-        simp only [twoBlockLagrangian_apply, hSP.feasible, sub_self, inner_zero_right, add_zero]
-          at hp
-        dsimp only [rk]; linarith
-      have hhigh : (g₁ (x₁ (k + 1)) + g₂ (x₂ (k + 1))) - (g₁ x₁Star + g₂ x₂Star) ≤
-          -⟪lam (k + 1), rk⟫_ℝ + δ * ⟪dk, rk⟫_ℝ - δ * ⟪dk, ek⟫_ℝ := by
-        have hv₁ := twoBlockADMM_variational_x₁ hg₁ hSeq k hSP.1
-        have hv₂ := twoBlockADMM_variational_x₂ hg₂ hSeq k hSP.2.1
-        have hB₁_eq : B₁ (x₁ (k + 1) - x₁Star) = rk - ek := by
-          dsimp only [rk, ek]; rw [← hSP.feasible, map_sub, map_sub]; abel
-        have hcomb : ⟪lam (k + 1) - δ • dk, B₁ (x₁ (k + 1) - x₁Star)⟫_ℝ + ⟪lam (k + 1), ek⟫_ℝ =
-            ⟪lam (k + 1), rk⟫_ℝ - δ * ⟪dk, rk⟫_ℝ + δ * ⟪dk, ek⟫_ℝ := by
-          rw [hB₁_eq, inner_sub_left, real_inner_smul_left, inner_sub_right (lam (k + 1)) rk ek,
-            inner_sub_right dk rk ek]; ring
-        change g₁ (x₁ (k + 1)) - g₁ x₁Star + ⟪lam (k + 1) - δ • dk, B₁ (x₁ (k + 1) - x₁Star)⟫_ℝ ≤ 0
-          at hv₁
-        change g₂ (x₂ (k + 1)) - g₂ x₂Star + ⟪lam (k + 1), ek⟫_ℝ ≤ 0 at hv₂
-        linarith [hv₁, hv₂, hcomb]
-      have hcs1 := abs_le.mp (abs_real_inner_le_norm lamStar rk)
-      have hcs2 := abs_le.mp ((abs_real_inner_le_norm (lam (k + 1)) rk).trans
-        (mul_le_mul_of_nonneg_right hlam_norm (norm_nonneg rk)))
-      have hcs3 := abs_le.mp (abs_real_inner_le_norm dk rk)
-      have hcs4 := abs_le.mp ((abs_real_inner_le_norm dk ek).trans
-        (mul_le_mul_of_nonneg_left he_b (norm_nonneg dk)))
-      have hM_nn : 0 ≤ M_lam := by dsimp only [M_lam]; positivity
-      have hB_nn : 0 ≤ M_B₂ := by dsimp only [M_B₂]; positivity
-      rw [Real.norm_eq_abs, abs_le]
-      exact ⟨by nlinarith [hlow, hcs1.2, hM_nn, hB_nn, hδ.le, norm_nonneg rk, norm_nonneg dk],
-        by nlinarith [hhigh, hcs2.1, hcs3.2, hcs4.1, hδ.le, norm_nonneg rk, norm_nonneg lamStar]⟩
-    · simpa using ((hr.const_mul (‖lamStar‖ + M_lam)).add ((hd.mul hr).const_mul δ)).add
-        ((hd.mul_const M_B₂).const_mul δ)
-  have hsucc : Tendsto (fun k ↦ g₁ (x₁ (k + 1)) + g₂ (x₂ (k + 1))) atTop
-      (𝓝 (g₁ x₁Star + g₂ x₂Star)) := by
-    simpa [sub_add_cancel] using hdiff.add_const (g₁ x₁Star + g₂ x₂Star)
-  exact (tendsto_add_atTop_iff_nat 1).mp hsucc
-
-private lemma isTwoBlockSaddlePoint_of_tendsto_dual_succ {lamOpt : F} {φ : ℕ → ℕ}
-    (hg₁ : ConvexOn ℝ Ω₁ g₁) (hg₂ : ConvexOn ℝ Ω₂ g₂) (hδ : 0 < δ)
-    (hSP : IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamStar)
-    (hSeq : IsTwoBlockADMMSeq Ω₁ Ω₂ g₁ g₂ B₁ B₂ b δ x₁ x₂ lam)
-    (hφ : Tendsto φ atTop atTop)
-    (hlim : Tendsto (fun l ↦ lam (φ l + 1)) atTop (𝓝 lamOpt)) :
-    IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamOpt := by
-  refine ⟨hSP.1, hSP.2.1, fun _ ↦ by simp [hSP.feasible], fun y₁ hy₁ y₂ hy₂ ↦ ?_⟩
-  simp only [twoBlockLagrangian_apply, hSP.feasible, sub_self, inner_zero_right, add_zero]
-  set w : F := B₁ y₁ + B₂ y₂ - b
-  have hobj : Tendsto (fun l ↦ g₁ (x₁ (φ l + 1)) + g₂ (x₂ (φ l + 1)) - (g₁ y₁ + g₂ y₂))
-      atTop (𝓝 (g₁ x₁Star + g₂ x₂Star - (g₁ y₁ + g₂ y₂))) :=
-    (((tendsto_add_atTop_iff_nat 1).mpr
-      (tendsto_twoBlockADMM_obj hg₁ hg₂ hδ hSP hSeq)).comp hφ).sub_const (g₁ y₁ + g₂ y₂)
-  have hr_sub : Tendsto (fun l ↦ B₁ (x₁ (φ l + 1)) + B₂ (x₂ (φ l + 1)) - b) atTop (𝓝 0) :=
-    ((tendsto_add_atTop_iff_nat 1).mpr
-      (tendsto_twoBlockADMM_residual hg₁ hg₂ hδ hSP hSeq)).comp hφ
-  have hd_sub : Tendsto (fun l ↦ B₂ (x₂ (φ l + 1) - x₂ (φ l))) atTop (𝓝 0) :=
-    (tendsto_twoBlockADMM_dualResidual_B₂ hg₁ hg₂ hδ hSP hSeq).comp hφ
-  have hcross : Tendsto (fun l ↦ ⟪B₂ (x₂ (φ l + 1) - x₂ (φ l)), B₁ (x₁ (φ l + 1) - y₁)⟫_ℝ)
-      atTop (𝓝 0) := by
-    rw [tendsto_zero_iff_norm_tendsto_zero]
-    set C₀ := ‖b - B₂ x₂Star - B₁ y₁‖ +
-      Real.sqrt (δ⁻¹ * twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ 0) (lam 0))
-    have hd_norm := tendsto_zero_iff_norm_tendsto_zero.mp hd_sub
-    have hr_norm := tendsto_zero_iff_norm_tendsto_zero.mp hr_sub
-    refine squeeze_zero (g := fun l ↦ ‖B₂ (x₂ (φ l + 1) - x₂ (φ l))‖ *
-        (C₀ + ‖B₁ (x₁ (φ l + 1)) + B₂ (x₂ (φ l + 1)) - b‖))
-      (fun _ ↦ norm_nonneg _) (fun l ↦ ?_) (by simpa using hd_norm.mul (hr_norm.const_add C₀))
-    rw [Real.norm_eq_abs]
-    have hdecomp : B₁ (x₁ (φ l + 1) - y₁) =
-        (b - B₂ x₂Star - B₁ y₁) + (B₁ (x₁ (φ l + 1)) + B₂ (x₂ (φ l + 1)) - b) -
-          B₂ (x₂ (φ l + 1) - x₂Star) := by rw [map_sub, map_sub]; abel
-    have he_b := (norm_dual_and_B₂_le hg₁ hg₂ hδ hSP hSeq (φ l + 1)).2
-    have hB₁_norm : ‖B₁ (x₁ (φ l + 1) - y₁)‖ ≤
-        C₀ + ‖B₁ (x₁ (φ l + 1)) + B₂ (x₂ (φ l + 1)) - b‖ := by
-      rw [hdecomp]
-      have ht1 := norm_sub_le ((b - B₂ x₂Star - B₁ y₁) +
-        (B₁ (x₁ (φ l + 1)) + B₂ (x₂ (φ l + 1)) - b)) (B₂ (x₂ (φ l + 1) - x₂Star))
-      have ht2 := norm_add_le (b - B₂ x₂Star - B₁ y₁)
-        (B₁ (x₁ (φ l + 1)) + B₂ (x₂ (φ l + 1)) - b)
-      dsimp only [C₀]; linarith [ht1, ht2, he_b]
-    exact (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left hB₁_norm (norm_nonneg _))
-  have hrhs : Tendsto (fun l ↦ ⟪lam (φ l + 1), w⟫_ℝ -
-      ⟪lam (φ l + 1), B₁ (x₁ (φ l + 1)) + B₂ (x₂ (φ l + 1)) - b⟫_ℝ +
-      δ * ⟪B₂ (x₂ (φ l + 1) - x₂ (φ l)), B₁ (x₁ (φ l + 1) - y₁)⟫_ℝ)
-      atTop (𝓝 ⟪lamOpt, w⟫_ℝ) := by
-    have h1 : Tendsto (fun l ↦ ⟪lam (φ l + 1), w⟫_ℝ) atTop (𝓝 ⟪lamOpt, w⟫_ℝ) :=
-      hlim.inner tendsto_const_nhds
-    have h2 : Tendsto (fun l ↦ ⟪lam (φ l + 1), B₁ (x₁ (φ l + 1)) + B₂ (x₂ (φ l + 1)) - b⟫_ℝ)
-        atTop (𝓝 0) := by simpa using hlim.inner hr_sub
-    simpa using (h1.sub h2).add (hcross.const_mul δ)
-  have hle : g₁ x₁Star + g₂ x₂Star - (g₁ y₁ + g₂ y₂) ≤ ⟪lamOpt, w⟫_ℝ := by
-    refine le_of_tendsto_of_tendsto hobj hrhs (Eventually.of_forall fun l ↦ ?_)
-    have hv₁ := twoBlockADMM_variational_x₁ hg₁ hSeq (φ l) hy₁
-    have hv₂ := twoBlockADMM_variational_x₂ hg₂ hSeq (φ l) hy₂
-    have hsum_B : B₁ (x₁ (φ l + 1) - y₁) + B₂ (x₂ (φ l + 1) - y₂) =
-        (B₁ (x₁ (φ l + 1)) + B₂ (x₂ (φ l + 1)) - b) - w := by
-      dsimp only [w]; rw [map_sub, map_sub]; abel
-    have hcomb : ⟪lam (φ l + 1) - δ • B₂ (x₂ (φ l + 1) - x₂ (φ l)), B₁ (x₁ (φ l + 1) - y₁)⟫_ℝ +
-        ⟪lam (φ l + 1), B₂ (x₂ (φ l + 1) - y₂)⟫_ℝ =
-        ⟪lam (φ l + 1), B₁ (x₁ (φ l + 1)) + B₂ (x₂ (φ l + 1)) - b⟫_ℝ - ⟪lam (φ l + 1), w⟫_ℝ -
-        δ * ⟪B₂ (x₂ (φ l + 1) - x₂ (φ l)), B₁ (x₁ (φ l + 1) - y₁)⟫_ℝ := by
-      have h1 : ⟪lam (φ l + 1), B₁ (x₁ (φ l + 1) - y₁)⟫_ℝ +
-          ⟪lam (φ l + 1), B₂ (x₂ (φ l + 1) - y₂)⟫_ℝ =
-          ⟪lam (φ l + 1), B₁ (x₁ (φ l + 1)) + B₂ (x₂ (φ l + 1)) - b⟫_ℝ - ⟪lam (φ l + 1), w⟫_ℝ := by
-        rw [← inner_add_right, hsum_B, inner_sub_right (lam (φ l + 1)) _ w]
-      rw [inner_sub_left, real_inner_smul_left]; linarith [h1]
-    linarith [hv₁, hv₂, hcomb]
-  dsimp only [w] at hle; linarith
+  have hobj := (ADMM.ext_admm_objective_tendsto hδ (convex_epigraph_extBlockObj hg₁)
+    (extBlockObj_ne_bot Ω₁ g₁) ⟨x₁Star, extBlockObj_ne_top_iff.mpr hSP.1⟩
+    (convex_epigraph_extBlockObj hg₂) (extBlockObj_ne_bot Ω₂ g₂)
+    ⟨x₂Star, extBlockObj_ne_top_iff.mpr hSP.2.1⟩
+    (toIsExactExtAdmmTraj hSeq) (toIsAdmmSaddlePoint hSP)).2.2.1
+  simp only [extBlockObj_of_mem g₁ hSP.1, extBlockObj_of_mem g₂ hSP.2.1, EReal.toReal_coe] at hobj
+  refine (tendsto_add_atTop_iff_nat 1).mp (hobj.congr fun k ↦ ?_)
+  simp [extBlockObj_of_mem g₁ (hSeq k).1, extBlockObj_of_mem g₂ (hSeq k).2.2.1]
 
 /-- Dual convergence of two-block ADMM when the coupling space $F$ is finite-dimensional:
 there exists a dual saddle point $\lambda_{\mathrm{opt}} \in F$ paired with $(x_1^\ast, x_2^\ast)$
@@ -788,45 +737,13 @@ theorem exists_tendsto_twoBlockADMM_dual [FiniteDimensional ℝ F]
     (hSeq : IsTwoBlockADMMSeq Ω₁ Ω₂ g₁ g₂ B₁ B₂ b δ x₁ x₂ lam) :
     ∃ lamOpt : F, IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamOpt ∧
       Tendsto lam atTop (𝓝 lamOpt) := by
-  set R : ℝ := Real.sqrt (δ * twoBlockLyapunov B₂ δ x₂Star lamStar (x₂ 0) (lam 0))
-  set K : Set F := Metric.closedBall lamStar R
-  have hK_comp : IsCompact K := isCompact_closedBall lamStar R
-  set lam' : ℕ → F := fun k ↦ lam (k + 1)
-  have hmem : ∀ k, lam' k ∈ K := fun k ↦ by
-    rw [Metric.mem_closedBall, dist_eq_norm]
-    exact (norm_dual_and_B₂_le hg₁ hg₂ hδ hSP hSeq (k + 1)).1
-  obtain ⟨lamOpt, _, φ₁, hφ₁_mono, hφ₁_lim⟩ := hK_comp.tendsto_subseq hmem
-  have hSP_opt : IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamOpt :=
-    isTwoBlockSaddlePoint_of_tendsto_dual_succ hg₁ hg₂ hδ hSP hSeq hφ₁_mono.tendsto_atTop hφ₁_lim
-  refine ⟨lamOpt, hSP_opt, (tendsto_add_atTop_iff_nat 1).mp ?_⟩
-  refine hK_comp.tendsto_nhds_of_unique_mapClusterPt (Eventually.of_forall hmem) fun z _ hz ↦ ?_
-  obtain ⟨φ₂, hφ₂_mono, hφ₂_lim⟩ := hz.tendsto_subseq
-  have hSP_z : IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star z :=
-    isTwoBlockSaddlePoint_of_tendsto_dual_succ hg₁ hg₂ hδ hSP hSeq hφ₂_mono.tendsto_atTop hφ₂_lim
-  obtain ⟨L₁, hL₁⟩ := tendsto_twoBlockLyapunov hg₁ hg₂ hδ hSP_opt hSeq
-  obtain ⟨L₂, hL₂⟩ := tendsto_twoBlockLyapunov hg₁ hg₂ hδ hSP_z hSeq
-  have hdiff_lim : Tendsto (fun k ↦ δ⁻¹ * (‖lam' k - lamOpt‖ ^ 2 - ‖lam' k - z‖ ^ 2))
-      atTop (𝓝 (L₁ - L₂)) :=
-    (((tendsto_add_atTop_iff_nat 1).mpr hL₁).sub
-      ((tendsto_add_atTop_iff_nat 1).mpr hL₂)).congr fun k ↦ by
-      simp only [twoBlockLyapunov_apply, lam']; ring
-  have hlim_1 : Tendsto (fun l ↦ δ⁻¹ * (‖lam' (φ₁ l) - lamOpt‖ ^ 2 - ‖lam' (φ₁ l) - z‖ ^ 2))
-      atTop (𝓝 (δ⁻¹ * (0 ^ 2 - ‖lamOpt - z‖ ^ 2))) := by
-    simpa only [Function.comp_def, sub_self, norm_zero] using
-      (((hφ₁_lim.sub_const lamOpt).norm.pow 2).sub
-        ((hφ₁_lim.sub_const z).norm.pow 2)).const_mul δ⁻¹
-  have hlim_2 : Tendsto (fun l ↦ δ⁻¹ * (‖lam' (φ₂ l) - lamOpt‖ ^ 2 - ‖lam' (φ₂ l) - z‖ ^ 2))
-      atTop (𝓝 (δ⁻¹ * (‖z - lamOpt‖ ^ 2 - 0 ^ 2))) := by
-    simpa only [Function.comp_def, sub_self, norm_zero] using
-      (((hφ₂_lim.sub_const lamOpt).norm.pow 2).sub
-        ((hφ₂_lim.sub_const z).norm.pow 2)).const_mul δ⁻¹
-  have heq₁ := tendsto_nhds_unique (hdiff_lim.comp hφ₁_mono.tendsto_atTop) hlim_1
-  have heq₂ := tendsto_nhds_unique (hdiff_lim.comp hφ₂_mono.tendsto_atTop) hlim_2
-  rw [norm_sub_rev lamOpt z] at heq₁
-  have hsq_zero : ‖z - lamOpt‖ ^ 2 = 0 :=
-    (mul_eq_zero.mp (show δ⁻¹ * ‖z - lamOpt‖ ^ 2 = 0 by linarith [heq₁, heq₂])).resolve_left
-      (inv_ne_zero hδ.ne')
-  exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hsq_zero))
+  obtain ⟨lamOpt, hSP_opt, hlim⟩ :=
+    ADMM.exists_isAdmmSaddlePoint_tendsto_ext_lam hδ (convex_epigraph_extBlockObj hg₁)
+      (extBlockObj_ne_bot Ω₁ g₁) ⟨x₁Star, extBlockObj_ne_top_iff.mpr hSP.1⟩
+      (convex_epigraph_extBlockObj hg₂) (extBlockObj_ne_bot Ω₂ g₂)
+      ⟨x₂Star, extBlockObj_ne_top_iff.mpr hSP.2.1⟩
+      (toIsExactExtAdmmTraj hSeq) (toIsAdmmSaddlePoint hSP)
+  exact ⟨lamOpt, ofIsAdmmSaddlePoint hSP.1 hSP.2.1 hSP_opt, hlim⟩
 
 /-- Convergence theorem for two-block ADMM: if $g_1, g_2$ are convex on $\Omega_1, \Omega_2$,
 $\delta > 0$, and $\mathcal{L}_0$ admits a saddle point $(x_1^\ast, x_2^\ast, \lambda^\ast)$, then
@@ -844,12 +761,18 @@ theorem twoBlockADMM_convergence [FiniteDimensional ℝ E₁] [FiniteDimensional
         Tendsto (fun k ↦ B₁.adjoint (B₂ (x₂ (k + 1) - x₂ k))) atTop (𝓝 0)) ∧
       Tendsto (fun k ↦ g₁ (x₁ k) + g₂ (x₂ k)) atTop (𝓝 (g₁ x₁Star + g₂ x₂Star)) ∧
       ∃ lamOpt : F, IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Star x₂Star lamOpt ∧
-        Tendsto lam atTop (𝓝 lamOpt) :=
-  ⟨tendsto_twoBlockADMM_residual hg₁ hg₂ hδ hSP hSeq,
-    ⟨tendsto_twoBlockADMM_dualResidual_B₂ hg₁ hg₂ hδ hSP hSeq,
-      tendsto_twoBlockADMM_dualResidual_adjoint hg₁ hg₂ hδ hSP hSeq⟩,
-    tendsto_twoBlockADMM_obj hg₁ hg₂ hδ hSP hSeq,
-    exists_tendsto_twoBlockADMM_dual hg₁ hg₂ hδ hSP hSeq⟩
+        Tendsto lam atTop (𝓝 lamOpt) := by
+  obtain ⟨hres, hd, _, _, lamOpt, hSP_opt, hlam⟩ :=
+    ADMM.ext_admm_pointwise_convergence hδ (convex_epigraph_extBlockObj hg₁)
+      (extBlockObj_ne_bot Ω₁ g₁) ⟨x₁Star, extBlockObj_ne_top_iff.mpr hSP.1⟩
+      (convex_epigraph_extBlockObj hg₂) (extBlockObj_ne_bot Ω₂ g₂)
+      ⟨x₂Star, extBlockObj_ne_top_iff.mpr hSP.2.1⟩
+      (toIsExactExtAdmmTraj hSeq) (toIsAdmmSaddlePoint hSP)
+  have hadj : Tendsto (fun k ↦ B₁.adjoint (B₂ (x₂ (k + 1) - x₂ k))) atTop (𝓝 0) := by
+    have h := (B₁.adjoint.continuous.tendsto 0).comp hd
+    rwa [map_zero] at h
+  exact ⟨hres, ⟨hd, hadj⟩, tendsto_twoBlockADMM_obj hg₁ hg₂ hδ hSP hSeq,
+    ⟨lamOpt, ofIsAdmmSaddlePoint hSP.1 hSP.2.1 hSP_opt, hlam⟩⟩
 
 /-! ### 3. Limit-Point Optimality and Strong-Convexity Primal Convergence -/
 
@@ -917,9 +840,14 @@ theorem isTwoBlockSaddlePoint_of_tendsto_subseq {x₁Bar : E₁} {x₂Bar : E₂
     (hlim : Tendsto (fun l ↦ (x₁ (u l), x₂ (u l))) atTop (𝓝 (x₁Bar, x₂Bar)))
     (hlam : Tendsto lam atTop (𝓝 lamOpt)) :
     IsTwoBlockSaddlePoint Ω₁ Ω₂ g₁ g₂ B₁ B₂ b x₁Bar x₂Bar lamOpt :=
-  (isTwoBlockSaddlePoint_of_tendsto_dual_succ hg₁ hg₂ hδ hSP hSeq tendsto_id
-    ((tendsto_add_atTop_iff_nat 1).mpr hlam)).of_isTwoBlockOptimal
-    (isTwoBlockOptimal_of_tendsto_subseq hg₁ hg₂ hΩ₁ hΩ₂ hlsc₁ hlsc₂ hδ hSP hSeq hu hlim)
+  ((ofIsAdmmSaddlePoint hSP.1 hSP.2.1
+    (ADMM.isAdmmSaddlePoint_of_ext_lam_subseq hδ (convex_epigraph_extBlockObj hg₁)
+      (extBlockObj_ne_bot Ω₁ g₁) ⟨x₁Star, extBlockObj_ne_top_iff.mpr hSP.1⟩
+      (convex_epigraph_extBlockObj hg₂) (extBlockObj_ne_bot Ω₂ g₂)
+      ⟨x₂Star, extBlockObj_ne_top_iff.mpr hSP.2.1⟩
+      (toIsExactExtAdmmTraj hSeq) (toIsAdmmSaddlePoint hSP) strictMono_id
+      hlam)).of_isTwoBlockOptimal
+    (isTwoBlockOptimal_of_tendsto_subseq hg₁ hg₂ hΩ₁ hΩ₂ hlsc₁ hlsc₂ hδ hSP hSeq hu hlim))
 
 /-- Unconditional first-block primal convergence under $\mu$-strong convexity of $g_1$ on
 $\Omega_1$: without any compactness or rank assumption, $x_1(k) \to x_1^\ast$ as $k \to \infty$. -/
@@ -1004,20 +932,23 @@ section IndicatorRepresentation
 
 /-- Extended-real characteristic indicator $\mathcal{I}_S : E \to \overline{\mathbb{R}}$ of a set
 $S \subseteq E$, taking $0$ on $S$ and $+\infty$ outside $S$. -/
-noncomputable def setIndicatorEReal {E : Type*} (S : Set E) (x : E) : EReal := by
-  classical exact if x ∈ S then 0 else ⊤
+noncomputable def setIndicatorEReal {E : Type*} (S : Set E) (x : E) : EReal :=
+  VariationalAnalysis.charIndicator S x
 
-/-- Definitional formula for `Optimization.setIndicatorEReal`. -/
+/-- Definitional formula for `setIndicatorEReal`. -/
 theorem setIndicatorEReal_def {E : Type*} (S : Set E) (x : E) :
-    setIndicatorEReal S x = (by classical exact if x ∈ S then 0 else ⊤) := rfl
+    setIndicatorEReal S x = (by classical exact if x ∈ S then 0 else ⊤) :=
+  VariationalAnalysis.charIndicator_def S x
 
 @[simp, grind =]
 theorem setIndicatorEReal_of_mem {E : Type*} {S : Set E} {x : E} (hx : x ∈ S) :
-    setIndicatorEReal S x = 0 := by classical simp [setIndicatorEReal, hx]
+    setIndicatorEReal S x = 0 :=
+  VariationalAnalysis.charIndicator_of_mem hx
 
 @[simp, grind =]
 theorem setIndicatorEReal_of_notMem {E : Type*} {S : Set E} {x : E} (hx : x ∉ S) :
-    setIndicatorEReal S x = ⊤ := by classical simp [setIndicatorEReal, hx]
+    setIndicatorEReal S x = ⊤ :=
+  VariationalAnalysis.charIndicator_of_notMem hx
 
 private lemma coe_add_setIndicatorEReal_eq_ite {E : Type*} (S : Set E) [DecidablePred (· ∈ S)]
     (g : E → ℝ) (x : E) :
@@ -1340,7 +1271,7 @@ theorem exists_fin2_twoBlockADMM_witness :
   have hSP : IsTwoBlockSaddlePoint Set.univ Set.univ
       (fun x ↦ (1 / 2 : ℝ) * ‖x‖ ^ 2) (fun _ ↦ 0)
       (ContinuousLinearMap.id ℝ _) (-ContinuousLinearMap.id ℝ _) b 0 (-b) 0 :=
-    ⟨trivial, trivial, fun _ ↦ by simp, fun u _ _ _ ↦ by
+    ⟨trivial, trivial, fun _ ↦ by simp [twoBlockLagrangian_apply], fun u _ _ _ ↦ by
       simp only [twoBlockLagrangian_apply, norm_zero, inner_zero_left, add_zero]
       have hu : 0 ≤ (1 / 2 : ℝ) * ‖u‖ ^ 2 := by positivity
       linarith [show (1 / 2 : ℝ) * (0 : ℝ) ^ 2 = 0 by norm_num, hu]⟩

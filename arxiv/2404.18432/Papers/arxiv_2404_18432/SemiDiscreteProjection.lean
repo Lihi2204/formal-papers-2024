@@ -30,12 +30,13 @@ import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Basis Projection, Discrete Bracket, and Discrete Entropy for Particle Landau
 
-Formalization of Subsections 3.1–3.3 (`\label{sec:particle-discretisation}`) of S. Jeyakumar,
+Formalization of Section 3, Subsections 3.1–3.3 of S. Jeyakumar,
 M. Kraus, M. J. Hole, and D. Pfefferlé, *Structure-preserving particle methods for the Landau
 collision operator using the metriplectic framework*, `arXiv:2404.18432v1`.
 
@@ -47,8 +48,9 @@ collision operator using the metriplectic framework*, `arXiv:2404.18432v1`.
   `grad_projectedBasisCoeff_update_filter_tsupport`.
 - **Discrete Landau bracket (Subsection 3.2)**: `discreteLandauBracket`,
   `discreteLandauBracket_symm`, `discreteLandauBracket_self_nonneg`,
-  `discreteLandauBilinearForm`, `discreteLandauBracketSystem`,
-  `discreteLandauBracket_const_eq_zero`, `discreteLandauBracket_vel_eq_zero`.
+  `discreteLandauBilinearForm`, `collisionlessVelDomain`, `CollisionlessSmoothObservable`,
+  `particleGrad`, `discreteLandauBracketSystem`, `discreteLandauBracket_const_eq_zero`,
+  `discreteLandauBracket_vel_eq_zero`.
 - **Discrete entropy & gradient (Subsection 3.3)**: `discreteEntropy`, `entropyDualCoeff`,
   `hasFDerivAt_discreteEntropy`, `hasFDerivAt_discreteEntropy_update`,
   `grad_discreteEntropy_update`.
@@ -56,13 +58,13 @@ collision operator using the metriplectic framework*, `arXiv:2404.18432v1`.
 ## Source correspondence
 
 - `body.tex`:
-  - Subsection 3.1 (`\eqref{eq:projection_f_general}`–`\eqref{eq:dof_derivatives}`, lines 144–178):
+  - Subsection 3.1 (Eqs. 23–26, lines 144–178):
     `basisMassMatrix`, `projectedBasisCoeff`, `projectedDist`, `weakL2Projection_eq`,
     `projectedBasisCoeff_eq_sum_filter_support`, `grad_projectedBasisCoeff_update`.
-  - Subsection 3.2 (`\eqref{eq:landau_bracket_discrete}`, lines 180–220):
+  - Subsection 3.2 (Eq. 32, lines 180–220):
     `discreteLandauBracket`, `discreteLandauBracket_symm`, `discreteLandauBracket_self_nonneg`,
     `discreteLandauBracketSystem`.
-  - Subsection 3.3 (`\eqref{eq:disc_entropy}`–`\eqref{eq:entropy_derivative}`, lines 221–252):
+  - Subsection 3.3 (Eqs. 33–37, lines 221–252):
     `discreteEntropy`, `entropyDualCoeff`, `hasFDerivAt_discreteEntropy`,
     `grad_discreteEntropy_update`.
 -/
@@ -178,8 +180,7 @@ theorem basisMassMatrix_mulVec_inv {d M : ℕ} {φ : Fin M → (Fin d → ℝ) �
     Matrix.one_mulVec]
 
 /-- Projected basis coefficient
-`f_i = \sum_k \mathbb{M}^{-1}_{ik} \sum_\alpha w_\alpha \varphi_k(v_\alpha)`
-(`\eqref{eq:projection_coeffs}`). -/
+`f_i = \sum_k \mathbb{M}^{-1}_{ik} \sum_\alpha w_\alpha \varphi_k(v_\alpha)` (Eq. 25). -/
 noncomputable def projectedBasisCoeff {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
     (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ) (i : Fin M) : ℝ :=
   ∑ k : Fin M, (basisMassMatrix φ)⁻¹ i k * ∑ α : Fin N, w α * φ k (V α)
@@ -207,7 +208,7 @@ theorem basisMassMatrix_mulVec_projectedBasisCoeff {d M N : ℕ} {φ : Fin M →
   rw [hvec, basisMassMatrix_mulVec_inv hdet]
 
 /-- Support-filtered expression matching `\sum_{\alpha : v_\alpha \in \Omega_{\varphi_k}}`
-in `\eqref{eq:projection_coeffs}`. -/
+in Eq. (25). -/
 theorem projectedBasisCoeff_eq_sum_filter_support {d M N : ℕ}
     (φ : Fin M → (Fin d → ℝ) → ℝ) (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ) (i : Fin M)
     [∀ k : Fin M, DecidablePred (fun α : Fin N ↦ V α ∈ Function.support (φ k))] :
@@ -223,8 +224,7 @@ theorem projectedBasisCoeff_eq_sum_filter_support {d M N : ℕ}
   · rfl
   · rw [Function.mem_support, not_not] at h; simp [h]
 
-/-- Projected distribution function `f_s(v) = \sum_i \varphi_i(v) f_i`
-(`\eqref{eq:projection_f_general}`). -/
+/-- Projected distribution function `f_s(v) = \sum_i \varphi_i(v) f_i` (Eq. 23). -/
 noncomputable def projectedDist {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
     (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ) (v : Fin d → ℝ) : ℝ :=
   ∑ i : Fin M, φ i v * projectedBasisCoeff φ w V i
@@ -266,7 +266,7 @@ theorem weakL2Projection_eq_of_posDef {d M N : ℕ} {φ : Fin M → (Fin d → �
   weakL2Projection_eq h_int (basisMassMatrix_det_ne_zero hM) w V j
 
 /-- Fréchet derivative of `u ↦ projectedBasisCoeff φ w (Function.update V β u) i` at `V β`
-(cf. `\eqref{eq:dof_derivatives}`). -/
+(cf. Eq. 26). -/
 theorem hasFDerivAt_projectedBasisCoeff_update {d M N : ℕ}
     {φ : Fin M → (Fin d → ℝ) → ℝ} (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ)
     (β : Fin N) (i : Fin M) (hφ : ∀ k, DifferentiableAt ℝ (φ k) (V β)) :
@@ -299,7 +299,7 @@ theorem hasFDerivAt_projectedBasisCoeff_update {d M N : ℕ}
 
 /-- Gradient of `projectedBasisCoeff` w.r.t. particle velocity `v_\beta`:
 `\partial f_i / \partial v_\beta = \sum_k \mathbb{M}^{-1}_{ik} w_\beta \nabla\varphi_k(v_\beta)`
-(`\eqref{eq:dof_derivatives}`). -/
+(Eq. 26). -/
 theorem grad_projectedBasisCoeff_update {d M N : ℕ}
     {φ : Fin M → (Fin d → ℝ) → ℝ} (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ)
     (β : Fin N) (i : Fin M) (hφ : ∀ k, DifferentiableAt ℝ (φ k) (V β)) :
@@ -310,8 +310,7 @@ theorem grad_projectedBasisCoeff_update {d M N : ℕ}
   rw [grad_apply, partialDeriv_apply, hf]
   simp [Finset.sum_apply, grad_apply, partialDeriv_apply]
 
-/-- Support-restricted form of `\eqref{eq:dof_derivatives}` over `k` with
-`v_\beta ∈ tsupport (φ k)`. -/
+/-- Support-restricted form of Eq. (26) over `k` with `v_\beta ∈ tsupport (φ k)`. -/
 theorem grad_projectedBasisCoeff_update_filter_tsupport {d M N : ℕ}
     {φ : Fin M → (Fin d → ℝ) → ℝ} (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ)
     (β : Fin N) (i : Fin M) (hφ : ∀ k, DifferentiableAt ℝ (φ k) (V β))
@@ -334,8 +333,7 @@ end BasisProjection
 
 section DiscreteBracket
 
-/-- Semi-discrete Landau metric bracket on particle velocity gradients
-(`\eqref{eq:landau_bracket_discrete}`). -/
+/-- Semi-discrete Landau metric bracket on particle velocity gradients (Eq. 32). -/
 noncomputable def discreteLandauBracket {d N : ℕ} (w : Fin N → ℝ)
     (V dA dB : Fin N → Fin d → ℝ) : ℝ :=
   (2⁻¹ : ℝ) * ∑ α : Fin N, ∑ β : Fin N,
@@ -432,36 +430,396 @@ theorem discreteLandauBilinearForm_apply {d N : ℕ} (w : Fin N → ℝ)
           dotProduct ((w α)⁻¹ • dA α - (w β)⁻¹ • dA β)
             ((landauTensor (V α - V β)).mulVec ((w α)⁻¹ • dB α - (w β)⁻¹ • dB β)) := by rfl
 
-/-- Bundling `discreteLandauBracket` as a `MetriplecticBracketSystem ℝ (Fin N → Fin d → ℝ)`. -/
+/-- Open collisionless velocity domain `{V | ∀ α β, α ≠ β → V α ≠ V β}` where all pairs of
+distinct particles have distinct velocities. -/
+@[expose] def collisionlessVelDomain (d N : ℕ) : Set (Fin N → Fin d → ℝ) :=
+  {V | ∀ α β : Fin N, α ≠ β → V α ≠ V β}
+
+theorem mem_collisionlessVelDomain {d N : ℕ} {V : Fin N → Fin d → ℝ} :
+    V ∈ collisionlessVelDomain d N ↔ ∀ α β : Fin N, α ≠ β → V α ≠ V β := Iff.rfl
+
+/-- `collisionlessVelDomain d N` is an open subset of particle velocity space. -/
+theorem isOpen_collisionlessVelDomain (d N : ℕ) : IsOpen (collisionlessVelDomain d N) := by
+  have heq : collisionlessVelDomain d N =
+      ⋂ p : {p : Fin N × Fin N // p.1 ≠ p.2},
+        {V : Fin N → Fin d → ℝ | V p.1.1 - V p.1.2 ≠ 0} := by
+    ext V
+    simp [mem_collisionlessVelDomain, sub_ne_zero]
+  rw [heq]
+  refine isOpen_iInter_of_finite fun p ↦ ?_
+  exact isOpen_ne.preimage ((continuous_apply p.1.1).sub (continuous_apply p.1.2))
+
+/-- Smooth (`C^∞`) observables on the collisionless velocity domain `collisionlessVelDomain d N`. -/
+structure CollisionlessSmoothObservable (d N : ℕ) where
+  /-- Underlying scalar function on particle velocity space. -/
+  toFun : (Fin N → Fin d → ℝ) → ℝ
+  /-- `C^∞` smoothness on the open collisionless domain `collisionlessVelDomain d N`. -/
+  contDiffOn : ContDiffOn ℝ ∞ toFun (collisionlessVelDomain d N)
+
+instance {d N : ℕ} : FunLike (CollisionlessSmoothObservable d N) (Fin N → Fin d → ℝ) ℝ where
+  coe f := f.toFun
+  coe_injective f g h := by cases f; cases g; congr
+
+@[ext]
+theorem CollisionlessSmoothObservable.ext {d N : ℕ}
+    {f g : CollisionlessSmoothObservable d N} (h : ∀ V, f V = g V) : f = g :=
+  DFunLike.ext f g h
+
+instance {d N : ℕ} : Zero (CollisionlessSmoothObservable d N) := ⟨⟨0, contDiffOn_const⟩⟩
+instance {d N : ℕ} : One (CollisionlessSmoothObservable d N) := ⟨⟨1, contDiffOn_const⟩⟩
+instance {d N : ℕ} : Add (CollisionlessSmoothObservable d N) :=
+  ⟨fun f g ↦ ⟨fun V ↦ f V + g V, ContDiffOn.add f.contDiffOn g.contDiffOn⟩⟩
+instance {d N : ℕ} : Sub (CollisionlessSmoothObservable d N) :=
+  ⟨fun f g ↦ ⟨fun V ↦ f V - g V, ContDiffOn.sub f.contDiffOn g.contDiffOn⟩⟩
+instance {d N : ℕ} : Neg (CollisionlessSmoothObservable d N) :=
+  ⟨fun f ↦ ⟨fun V ↦ -f V, ContDiffOn.neg f.contDiffOn⟩⟩
+instance {d N : ℕ} : Mul (CollisionlessSmoothObservable d N) :=
+  ⟨fun f g ↦ ⟨fun V ↦ f V * g V, ContDiffOn.mul f.contDiffOn g.contDiffOn⟩⟩
+instance {d N : ℕ} : SMul ℝ (CollisionlessSmoothObservable d N) :=
+  ⟨fun r f ↦ ⟨fun V ↦ r * f V, ContDiffOn.mul contDiffOn_const f.contDiffOn⟩⟩
+
+@[simp] theorem CollisionlessSmoothObservable.coe_zero {d N : ℕ} :
+    ((0 : CollisionlessSmoothObservable d N) : (Fin N → Fin d → ℝ) → ℝ) = 0 := rfl
+@[simp] theorem CollisionlessSmoothObservable.coe_one {d N : ℕ} :
+    ((1 : CollisionlessSmoothObservable d N) : (Fin N → Fin d → ℝ) → ℝ) = 1 := rfl
+@[simp] theorem CollisionlessSmoothObservable.coe_add {d N : ℕ}
+    (f g : CollisionlessSmoothObservable d N) :
+    ((f + g : CollisionlessSmoothObservable d N) : (Fin N → Fin d → ℝ) → ℝ) =
+      fun V ↦ f V + g V := rfl
+@[simp] theorem CollisionlessSmoothObservable.coe_sub {d N : ℕ}
+    (f g : CollisionlessSmoothObservable d N) :
+    ((f - g : CollisionlessSmoothObservable d N) : (Fin N → Fin d → ℝ) → ℝ) =
+      fun V ↦ f V - g V := rfl
+@[simp] theorem CollisionlessSmoothObservable.coe_neg {d N : ℕ}
+    (f : CollisionlessSmoothObservable d N) :
+    ((-f : CollisionlessSmoothObservable d N) : (Fin N → Fin d → ℝ) → ℝ) =
+      fun V ↦ -f V := rfl
+@[simp] theorem CollisionlessSmoothObservable.coe_mul {d N : ℕ}
+    (f g : CollisionlessSmoothObservable d N) :
+    ((f * g : CollisionlessSmoothObservable d N) : (Fin N → Fin d → ℝ) → ℝ) =
+      fun V ↦ f V * g V := rfl
+@[simp] theorem CollisionlessSmoothObservable.coe_smul {d N : ℕ}
+    (r : ℝ) (f : CollisionlessSmoothObservable d N) :
+    ((r • f : CollisionlessSmoothObservable d N) : (Fin N → Fin d → ℝ) → ℝ) =
+      fun V ↦ r * f V := rfl
+@[simp] theorem CollisionlessSmoothObservable.coe_mk {d N : ℕ}
+    (f : (Fin N → Fin d → ℝ) → ℝ) (hf : ContDiffOn ℝ ∞ f (collisionlessVelDomain d N)) :
+    ((⟨f, hf⟩ : CollisionlessSmoothObservable d N) : (Fin N → Fin d → ℝ) → ℝ) = f := rfl
+
+instance {d N : ℕ} : CommRing (CollisionlessSmoothObservable d N) where
+  add_assoc a b c := by ext V; simp [add_assoc]
+  zero_add a := by ext V; simp
+  add_zero a := by ext V; simp
+  nsmul := nsmulRec
+  add_comm a b := by ext V; simp [add_comm]
+  zsmul := zsmulRec
+  neg_add_cancel a := by ext V; simp
+  mul_assoc a b c := by ext V; simp [mul_assoc]
+  one_mul a := by ext V; simp
+  mul_one a := by ext V; simp
+  left_distrib a b c := by ext V; simp [mul_add]
+  right_distrib a b c := by ext V; simp [add_mul]
+  zero_mul a := by ext V; simp
+  mul_zero a := by ext V; simp
+  npow := npowRec
+  mul_comm a b := by ext V; simp [mul_comm]
+
+instance {d N : ℕ} : Algebra ℝ (CollisionlessSmoothObservable d N) where
+  algebraMap :=
+    { toFun r := ⟨fun _ ↦ r, contDiffOn_const⟩
+      map_one' := rfl
+      map_mul' _ _ := rfl
+      map_zero' := rfl
+      map_add' _ _ := rfl }
+  commutes' _ _ := by ext V; simp [mul_comm]
+  smul_def' _ _ := rfl
+
+instance {d N : ℕ} : PartialOrder (CollisionlessSmoothObservable d N) :=
+  PartialOrder.lift
+    (fun f : CollisionlessSmoothObservable d N ↦ (f : (Fin N → Fin d → ℝ) → ℝ))
+    DFunLike.coe_injective
+
+instance {d N : ℕ} : IsOrderedAddMonoid (CollisionlessSmoothObservable d N) where
+  add_le_add_left _ _ h c V := add_le_add_left (h V) (c V)
+
+/-- Particle velocity gradient `(\partial A / \partial v_\alpha)_{\alpha}` of a scalar function
+`A : (Fin N → Fin d → ℝ) → ℝ`. -/
+@[expose] noncomputable def particleGrad {d N : ℕ} (A : (Fin N → Fin d → ℝ) → ℝ)
+    (V : Fin N → Fin d → ℝ) (α : Fin N) : Fin d → ℝ :=
+  grad (fun u : Fin d → ℝ ↦ A (Function.update V α u)) (V α)
+
+theorem particleGrad_apply {d N : ℕ} (A : (Fin N → Fin d → ℝ) → ℝ)
+    (V : Fin N → Fin d → ℝ) (α : Fin N) (m : Fin d) :
+    particleGrad A V α m = fderiv ℝ (fun u : Fin d → ℝ ↦ A (Function.update V α u)) (V α)
+      (Pi.single m (1 : ℝ)) := rfl
+
+private lemma particleGrad_eq_fderiv {d N : ℕ} {A : (Fin N → Fin d → ℝ) → ℝ}
+    {V : Fin N → Fin d → ℝ} (hA : DifferentiableAt ℝ A V) (α : Fin N) (m : Fin d) :
+    particleGrad A V α m = fderiv ℝ A V (Pi.single α (Pi.single m (1 : ℝ))) := by
+  let ins : (Fin d → ℝ) →L[ℝ] (Fin N → Fin d → ℝ) :=
+    ContinuousLinearMap.pi
+      (Pi.single (M := fun _ : Fin N ↦ (Fin d → ℝ) →L[ℝ] Fin d → ℝ) α
+        (ContinuousLinearMap.id ℝ (Fin d → ℝ)))
+  have hupd : HasFDerivAt (fun u : Fin d → ℝ ↦ Function.update V α u) ins (V α) :=
+    hasFDerivAt_update (𝕜 := ℝ) V (V α)
+  have hcomp : HasFDerivAt (fun u : Fin d → ℝ ↦ A (Function.update V α u))
+      ((fderiv ℝ A V).comp ins) (V α) := by
+    have hA' : HasFDerivAt A (fderiv ℝ A V) (Function.update V α (V α)) := by
+      simpa only [Function.update_eq_self] using hA.hasFDerivAt
+    exact hA'.comp (V α) hupd
+  rw [particleGrad_apply, hcomp.fderiv, ContinuousLinearMap.comp_apply]
+  congr 1
+  ext β j
+  simp only [ins, ContinuousLinearMap.coe_pi', Pi.single_apply]
+  by_cases hβ : β = α
+  · subst hβ; simp
+  · simp [hβ]
+
+private lemma differentiableAt_of_collisionless {d N : ℕ}
+    (A : CollisionlessSmoothObservable d N) {V : Fin N → Fin d → ℝ}
+    (hV : V ∈ collisionlessVelDomain d N) :
+    DifferentiableAt ℝ (A : (Fin N → Fin d → ℝ) → ℝ) V :=
+  (A.contDiffOn.differentiableOn (by simp) V hV).differentiableAt
+    ((isOpen_collisionlessVelDomain d N).mem_nhds hV)
+
+private lemma particleGrad_add {d N : ℕ} (A B : CollisionlessSmoothObservable d N)
+    {V : Fin N → Fin d → ℝ} (hV : V ∈ collisionlessVelDomain d N) :
+    particleGrad (fun V' ↦ A V' + B V') V = particleGrad A V + particleGrad B V := by
+  have hA := differentiableAt_of_collisionless A hV
+  have hB := differentiableAt_of_collisionless B hV
+  have hAB : DifferentiableAt ℝ (fun V' ↦ A V' + B V') V := hA.add hB
+  have hf : fderiv ℝ (fun V' ↦ A V' + B V') V = fderiv ℝ A V + fderiv ℝ B V :=
+    (hA.hasFDerivAt.add hB.hasFDerivAt).fderiv
+  ext α m
+  rw [particleGrad_eq_fderiv hAB, Pi.add_apply, Pi.add_apply,
+    particleGrad_eq_fderiv hA, particleGrad_eq_fderiv hB, hf, add_apply]
+
+private lemma particleGrad_const_smul {d N : ℕ} (r : ℝ) (A : CollisionlessSmoothObservable d N)
+    {V : Fin N → Fin d → ℝ} (hV : V ∈ collisionlessVelDomain d N) :
+    particleGrad (fun V' ↦ r * A V') V = r • particleGrad A V := by
+  have hA := differentiableAt_of_collisionless A hV
+  have hrA : DifferentiableAt ℝ (fun V' ↦ r * A V') V := hA.const_mul r
+  have hf : fderiv ℝ (fun V' ↦ r * A V') V = r • fderiv ℝ A V :=
+    (hA.hasFDerivAt.const_mul r).fderiv
+  ext α m
+  rw [particleGrad_eq_fderiv hrA, Pi.smul_apply, Pi.smul_apply, smul_eq_mul,
+    particleGrad_eq_fderiv hA, hf, smul_apply, smul_eq_mul]
+
+private lemma particleGrad_mul {d N : ℕ} (A B : CollisionlessSmoothObservable d N)
+    {V : Fin N → Fin d → ℝ} (hV : V ∈ collisionlessVelDomain d N) :
+    particleGrad (fun V' ↦ A V' * B V') V =
+      A V • particleGrad B V + B V • particleGrad A V := by
+  have hA := differentiableAt_of_collisionless A hV
+  have hB := differentiableAt_of_collisionless B hV
+  have hAB : DifferentiableAt ℝ (fun V' ↦ A V' * B V') V := hA.mul hB
+  have hf : fderiv ℝ (fun V' ↦ A V' * B V') V =
+      A V • fderiv ℝ B V + B V • fderiv ℝ A V :=
+    (hA.hasFDerivAt.mul hB.hasFDerivAt).fderiv
+  ext α m
+  rw [particleGrad_eq_fderiv hAB, Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply,
+    Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul,
+    particleGrad_eq_fderiv hA, particleGrad_eq_fderiv hB, hf, add_apply,
+    smul_apply, smul_apply, smul_eq_mul, smul_eq_mul]
+
+private lemma contDiffOn_particleGrad {d N : ℕ} (A : CollisionlessSmoothObservable d N)
+    (α : Fin N) (m : Fin d) :
+    ContDiffOn ℝ ∞ (fun V ↦ particleGrad A V α m) (collisionlessVelDomain d N) := by
+  have hU := isOpen_collisionlessVelDomain d N
+  have hf' : ContDiffOn ℝ ∞ (fderivWithin ℝ (A : (Fin N → Fin d → ℝ) → ℝ)
+      (collisionlessVelDomain d N)) (collisionlessVelDomain d N) :=
+    A.contDiffOn.fderivWithin hU.uniqueDiffOn le_rfl
+  let ev : ((Fin N → Fin d → ℝ) →L[ℝ] ℝ) →L[ℝ] ℝ :=
+    ContinuousLinearMap.apply ℝ ℝ (Pi.single α (Pi.single m (1 : ℝ)))
+  have hev : ContDiffOn ℝ ∞
+      (fun V ↦ fderivWithin ℝ (A : (Fin N → Fin d → ℝ) → ℝ)
+        (collisionlessVelDomain d N) V (Pi.single α (Pi.single m (1 : ℝ))))
+      (collisionlessVelDomain d N) :=
+    ev.contDiff.comp_contDiffOn hf'
+  refine hev.congr fun V hV ↦ ?_
+  rw [particleGrad_eq_fderiv (differentiableAt_of_collisionless A hV),
+    fderivWithin_of_isOpen hU hV]
+
+private lemma contDiffOn_landauTensor_pair {d N : ℕ} (α β : Fin N) (i j : Fin d) :
+    ContDiffOn ℝ ∞ (fun V : Fin N → Fin d → ℝ ↦ landauTensor (V α - V β) i j)
+      (collisionlessVelDomain d N) := by
+  by_cases hαβ : α = β
+  · subst hαβ
+    have hzero : (fun V : Fin N → Fin d → ℝ ↦ landauTensor (V α - V α) i j) = 0 := by
+      ext V; simp
+    rw [hzero]
+    exact contDiffOn_const
+  · let diff : (Fin N → Fin d → ℝ) →L[ℝ] (Fin d → ℝ) :=
+      ContinuousLinearMap.proj (R := ℝ) (ι := Fin N) (φ := fun _ ↦ Fin d → ℝ) α -
+        ContinuousLinearMap.proj (R := ℝ) (ι := Fin N) (φ := fun _ ↦ Fin d → ℝ) β
+    let n2 : (Fin N → Fin d → ℝ) → ℝ := fun V ↦ dotProduct (V α - V β) (V α - V β)
+    have hn2_cd : ContDiff ℝ ∞ n2 := by
+      have hsum : n2 = fun V ↦ ∑ k : Fin d, (V α k - V β k) * (V α k - V β k) := rfl
+      rw [hsum]
+      refine ContDiff.sum fun k _ ↦ ?_
+      have hk : ContDiff ℝ ∞ (fun V : Fin N → Fin d → ℝ ↦ V α k - V β k) :=
+        ((ContinuousLinearMap.proj (R := ℝ) (ι := Fin d) (φ := fun _ ↦ ℝ) k).comp
+          diff).contDiff
+      exact hk.mul hk
+    have hn2_ne : ∀ V ∈ collisionlessVelDomain d N, n2 V ≠ 0 := fun V hV h0 ↦ by
+      have hne : V α - V β ≠ 0 := sub_ne_zero.mpr (hV α β hαβ)
+      have hnonneg : ∀ k ∈ (Finset.univ : Finset (Fin d)), 0 ≤ (V α k - V β k) ^ 2 :=
+        fun k _ ↦ sq_nonneg _
+      have hsum0 : (∑ k : Fin d, (V α k - V β k) ^ 2) = 0 := by
+        simpa [n2, dotProduct, sq] using h0
+      have hcomp : ∀ k : Fin d, V α k - V β k = 0 := fun k ↦
+        sq_eq_zero_iff.mp
+          ((Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp hsum0 k (Finset.mem_univ k))
+      exact hne (funext hcomp)
+    have hsqrt_cd : ContDiffOn ℝ ∞ (fun V ↦ Real.sqrt (n2 V)) (collisionlessVelDomain d N) :=
+      hn2_cd.contDiffOn.sqrt hn2_ne
+    have hsqrt_ne : ∀ V ∈ collisionlessVelDomain d N, Real.sqrt (n2 V) ^ 3 ≠ 0 := fun V hV ↦
+      pow_ne_zero 3 (Real.sqrt_ne_zero'.mpr (lt_of_le_of_ne
+        (Finset.sum_nonneg fun k _ ↦ mul_self_nonneg _) (Ne.symm (hn2_ne V hV))))
+    have hpref : ContDiffOn ℝ ∞ (fun V ↦ 1 / Real.sqrt (n2 V) ^ 3)
+        (collisionlessVelDomain d N) :=
+      contDiffOn_const.div (hsqrt_cd.pow 3) hsqrt_ne
+    have hwi : ContDiff ℝ ∞ (fun V : Fin N → Fin d → ℝ ↦ V α i - V β i) :=
+      ((ContinuousLinearMap.proj (R := ℝ) (ι := Fin d) (φ := fun _ ↦ ℝ) i).comp diff).contDiff
+    have hwj : ContDiff ℝ ∞ (fun V : Fin N → Fin d → ℝ ↦ V α j - V β j) :=
+      ((ContinuousLinearMap.proj (R := ℝ) (ι := Fin d) (φ := fun _ ↦ ℝ) j).comp diff).contDiff
+    have hratio : ContDiffOn ℝ ∞
+        (fun V ↦ (V α i - V β i) * (V α j - V β j) / n2 V) (collisionlessVelDomain d N) :=
+      (hwi.mul hwj).contDiffOn.div hn2_cd.contDiffOn hn2_ne
+    simpa only [landauTensor_apply, Pi.sub_apply, n2] using
+      hpref.mul (contDiffOn_const.sub hratio)
+
+private noncomputable def discreteLandauMetricVal {d N : ℕ} (w : Fin N → ℝ)
+    (A B : CollisionlessSmoothObservable d N) (V : Fin N → Fin d → ℝ) : ℝ := by
+  classical
+  exact if V ∈ collisionlessVelDomain d N then
+    discreteLandauBracket w V (particleGrad A V) (particleGrad B V) else 0
+
+private lemma discreteLandauMetricVal_of_mem {d N : ℕ} (w : Fin N → ℝ)
+    (A B : CollisionlessSmoothObservable d N) {V : Fin N → Fin d → ℝ}
+    (hV : V ∈ collisionlessVelDomain d N) :
+    discreteLandauMetricVal w A B V =
+      discreteLandauBracket w V (particleGrad A V) (particleGrad B V) := by
+  classical
+  simp [discreteLandauMetricVal, hV]
+
+private lemma discreteLandauMetricVal_of_not_mem {d N : ℕ} (w : Fin N → ℝ)
+    (A B : CollisionlessSmoothObservable d N) {V : Fin N → Fin d → ℝ}
+    (hV : V ∉ collisionlessVelDomain d N) :
+    discreteLandauMetricVal w A B V = 0 := by
+  classical
+  simp [discreteLandauMetricVal, hV]
+
+private lemma contDiffOn_discreteLandauBracket {d N : ℕ} (w : Fin N → ℝ)
+    (A B : CollisionlessSmoothObservable d N) :
+    ContDiffOn ℝ ∞ (discreteLandauMetricVal w A B) (collisionlessVelDomain d N) := by
+  have heq : ContDiffOn ℝ ∞
+      (fun V ↦ discreteLandauBracket w V (particleGrad A V) (particleGrad B V))
+      (collisionlessVelDomain d N) := by
+    simp only [discreteLandauBracket_apply]
+    refine contDiffOn_const.mul (ContDiffOn.sum fun α _ ↦ ContDiffOn.sum fun β _ ↦ ?_)
+    refine contDiffOn_const.mul ?_
+    simp only [dotProduct, Matrix.mulVec, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    refine ContDiffOn.sum fun i _ ↦ ContDiffOn.mul ?_ (ContDiffOn.sum fun j _ ↦ ?_)
+    · exact (contDiffOn_const.mul (contDiffOn_particleGrad A α i)).sub
+        (contDiffOn_const.mul (contDiffOn_particleGrad A β i))
+    · exact (contDiffOn_landauTensor_pair α β i j).mul
+        ((contDiffOn_const.mul (contDiffOn_particleGrad B α j)).sub
+          (contDiffOn_const.mul (contDiffOn_particleGrad B β j)))
+  exact heq.congr fun V hV ↦ discreteLandauMetricVal_of_mem w A B hV
+
+/-- Bundling `discreteLandauBracket` as a genuine `MetriplecticBracketSystem` on the smooth
+collisionless particle-velocity observable algebra `CollisionlessSmoothObservable d N`, with
+zero Poisson bracket and the discrete Landau metric bracket `(A, B)_h` (Eq. 32). -/
 noncomputable def discreteLandauBracketSystem {d N : ℕ} {w : Fin N → ℝ}
-    (hw : ∀ α, 0 ≤ w α) (V : Fin N → Fin d → ℝ) :
-    MetriplecticBracketSystem ℝ (Fin N → Fin d → ℝ) where
+    (hw : ∀ α, 0 ≤ w α) :
+    MetriplecticBracketSystem ℝ (CollisionlessSmoothObservable d N) where
   poisson := 0
   metric :=
     LinearMap.mk₂ ℝ
-      (fun dA dB : Fin N → Fin d → ℝ ↦
-        (discreteLandauBracket w V dA dB) • (fun (_ : Fin N) (_ : Fin d) ↦ (1 : ℝ)))
-      (fun dA₁ dA₂ dB ↦ by rw [discreteLandauBracket_add_left, add_smul])
-      (fun r dA dB ↦ by rw [discreteLandauBracket_smul_left, mul_smul])
-      (fun dA dB₁ dB₂ ↦ by
-        have h := (discreteLandauBilinearForm w V dA).map_add dB₁ dB₂
-        simp only [discreteLandauBilinearForm_def] at h
-        rw [h, add_smul])
-      (fun r dA dB ↦ by
-        have h := (discreteLandauBilinearForm w V dA).map_smul r dB
-        simp only [discreteLandauBilinearForm_def, smul_eq_mul] at h
-        rw [h, mul_smul])
+      (fun A B : CollisionlessSmoothObservable d N ↦
+        ⟨discreteLandauMetricVal w A B, contDiffOn_discreteLandauBracket w A B⟩)
+      (fun A₁ A₂ B ↦ by
+        ext V
+        simp only [CollisionlessSmoothObservable.coe_add, CollisionlessSmoothObservable.coe_mk]
+        by_cases hV : V ∈ collisionlessVelDomain d N
+        · simp only [discreteLandauMetricVal_of_mem w _ _ hV]
+          change discreteLandauBracket w V (particleGrad (fun V' ↦ A₁ V' + A₂ V') V)
+              (particleGrad B V) =
+            discreteLandauBracket w V (particleGrad A₁ V) (particleGrad B V) +
+              discreteLandauBracket w V (particleGrad A₂ V) (particleGrad B V)
+          rw [particleGrad_add A₁ A₂ hV, discreteLandauBracket_add_left]
+        · simp [discreteLandauMetricVal_of_not_mem w _ _ hV])
+      (fun r A B ↦ by
+        ext V
+        simp only [CollisionlessSmoothObservable.coe_smul, CollisionlessSmoothObservable.coe_mk]
+        by_cases hV : V ∈ collisionlessVelDomain d N
+        · simp only [discreteLandauMetricVal_of_mem w _ _ hV]
+          change discreteLandauBracket w V (particleGrad (fun V' ↦ r * A V') V)
+              (particleGrad B V) =
+            r * discreteLandauBracket w V (particleGrad A V) (particleGrad B V)
+          rw [particleGrad_const_smul r A hV, discreteLandauBracket_smul_left]
+        · simp [discreteLandauMetricVal_of_not_mem w _ _ hV])
+      (fun A B₁ B₂ ↦ by
+        ext V
+        simp only [CollisionlessSmoothObservable.coe_add, CollisionlessSmoothObservable.coe_mk]
+        by_cases hV : V ∈ collisionlessVelDomain d N
+        · simp only [discreteLandauMetricVal_of_mem w _ _ hV]
+          change discreteLandauBracket w V (particleGrad A V)
+              (particleGrad (fun V' ↦ B₁ V' + B₂ V') V) =
+            discreteLandauBracket w V (particleGrad A V) (particleGrad B₁ V) +
+              discreteLandauBracket w V (particleGrad A V) (particleGrad B₂ V)
+          rw [particleGrad_add B₁ B₂ hV, discreteLandauBracket_symm, discreteLandauBracket_add_left,
+            discreteLandauBracket_symm w V (particleGrad B₁ V),
+            discreteLandauBracket_symm w V (particleGrad B₂ V)]
+        · simp [discreteLandauMetricVal_of_not_mem w _ _ hV])
+      (fun r A B ↦ by
+        ext V
+        simp only [CollisionlessSmoothObservable.coe_smul, CollisionlessSmoothObservable.coe_mk]
+        by_cases hV : V ∈ collisionlessVelDomain d N
+        · simp only [discreteLandauMetricVal_of_mem w _ _ hV]
+          change discreteLandauBracket w V (particleGrad A V)
+              (particleGrad (fun V' ↦ r * B V') V) =
+            r * discreteLandauBracket w V (particleGrad A V) (particleGrad B V)
+          rw [particleGrad_const_smul r B hV, discreteLandauBracket_symm,
+            discreteLandauBracket_smul_left, discreteLandauBracket_symm w V (particleGrad B V)]
+        · simp [discreteLandauMetricVal_of_not_mem w _ _ hV])
   poisson_antisymm _ _ := by simp
-  metric_symm dA dB := by simp only [LinearMap.mk₂_apply]; rw [discreteLandauBracket_symm]
-  metric_self_nonneg dA γ i := by
-    simp only [LinearMap.mk₂_apply, Pi.zero_apply, Pi.smul_apply, smul_eq_mul, mul_one]
-    exact discreteLandauBracket_self_nonneg hw V dA
+  poisson_jacobi _ _ _ := by simp
+  poisson_leibniz _ _ _ := by simp
+  metric_symm A B := by
+    ext V
+    change discreteLandauMetricVal w A B V = discreteLandauMetricVal w B A V
+    by_cases hV : V ∈ collisionlessVelDomain d N
+    · simp only [discreteLandauMetricVal_of_mem w _ _ hV]
+      exact discreteLandauBracket_symm w V (particleGrad A V) (particleGrad B V)
+    · simp [discreteLandauMetricVal_of_not_mem w _ _ hV]
+  metric_self_nonneg A V := by
+    change 0 ≤ discreteLandauMetricVal w A A V
+    by_cases hV : V ∈ collisionlessVelDomain d N
+    · rw [discreteLandauMetricVal_of_mem w A A hV]
+      exact discreteLandauBracket_self_nonneg hw V (particleGrad A V)
+    · rw [discreteLandauMetricVal_of_not_mem w A A hV]
+  metric_leibniz A B C := by
+    ext V
+    change discreteLandauMetricVal w (A * B) C V =
+      A V * discreteLandauMetricVal w B C V + B V * discreteLandauMetricVal w A C V
+    by_cases hV : V ∈ collisionlessVelDomain d N
+    · simp only [discreteLandauMetricVal_of_mem w _ _ hV]
+      change discreteLandauBracket w V (particleGrad (fun V' ↦ A V' * B V') V)
+          (particleGrad C V) =
+        A V * discreteLandauBracket w V (particleGrad B V) (particleGrad C V) +
+          B V * discreteLandauBracket w V (particleGrad A V) (particleGrad C V)
+      rw [particleGrad_mul A B hV, discreteLandauBracket_add_left,
+        discreteLandauBracket_smul_left, discreteLandauBracket_smul_left]
+    · simp [discreteLandauMetricVal_of_not_mem w _ _ hV]
 
 theorem discreteLandauBracketSystem_metric_apply {d N : ℕ} {w : Fin N → ℝ}
-    (hw : ∀ α, 0 ≤ w α) (V dA dB : Fin N → Fin d → ℝ) (γ : Fin N) (i : Fin d) :
-    (discreteLandauBracketSystem hw V).metric dA dB γ i = discreteLandauBracket w V dA dB := by
-  change (discreteLandauBracket w V dA dB • (fun (_ : Fin N) (_ : Fin d) ↦ (1 : ℝ))) γ i = _
-  simp
+    (hw : ∀ α, 0 ≤ w α) (A B : CollisionlessSmoothObservable d N)
+    {V : Fin N → Fin d → ℝ} (hV : V ∈ collisionlessVelDomain d N) :
+    (discreteLandauBracketSystem hw).metric A B V =
+      discreteLandauBracket w V (particleGrad A V) (particleGrad B V) := by
+  change discreteLandauMetricVal w A B V = _
+  exact discreteLandauMetricVal_of_mem w A B hV
 
 /-- Momentum Casimir: `discreteLandauBracket w V dA (fun α ↦ w α • c) = 0` for `w ≠ 0`. -/
 theorem discreteLandauBracket_const_eq_zero {d N : ℕ} {w : Fin N → ℝ}
@@ -488,7 +846,7 @@ end DiscreteBracket
 
 section DiscreteEntropy
 
-/-- Discrete entropy functional `S_h = -\int f_s(v) \log f_s(v)\,dv` (`\eqref{eq:disc_entropy}`). -/
+/-- Discrete entropy functional `S_h = -\int f_s(v) \log f_s(v)\,dv` (Eq. 33). -/
 noncomputable def discreteEntropy {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
     (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ) : ℝ :=
   -∫ v : Fin d → ℝ, projectedDist φ w V v * Real.log (projectedDist φ w V v)
@@ -504,8 +862,7 @@ theorem discreteEntropy_eq_continuousEntropy {d M N : ℕ} (φ : Fin M → (Fin 
     discreteEntropy φ w V = continuousEntropy (projectedDist φ w V) := by rfl
 
 /-- Auxiliary dual entropy coefficient
-`\mathbb{L}_k = \sum_i \mathbb{M}^{-1}_{ik} \int \varphi_i(v) (1 + \log f_s(v))\,dv`
-(`\eqref{eq:defn_Lk}`). -/
+`\mathbb{L}_k = \sum_i \mathbb{M}^{-1}_{ik} \int \varphi_i(v) (1 + \log f_s(v))\,dv` (Eq. 36). -/
 noncomputable def entropyDualCoeff {d M N : ℕ} (φ : Fin M → (Fin d → ℝ) → ℝ)
     (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ) (k : Fin M) : ℝ :=
   ∑ i : Fin M, (basisMassMatrix φ)⁻¹ i k *
@@ -649,7 +1006,7 @@ private lemma integrable_basis_mul_one_add_log {d M N : ℕ}
       _ ≤ B v := hbound
 
 /-- Full Fréchet derivative of `discreteEntropy φ w` with respect to all particle velocities
-`V : Fin N → Fin d → ℝ` (`\eqref{eq:entropy_derivative}`). -/
+`V : Fin N → Fin d → ℝ` (Eq. 37). -/
 theorem hasFDerivAt_discreteEntropy {d M N : ℕ}
     {φ : Fin M → (Fin d → ℝ) → ℝ} (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ)
     (hφ_c1 : ∀ i, ContDiff ℝ 1 (φ i))
@@ -853,8 +1210,7 @@ theorem hasFDerivAt_discreteEntropy {d M N : ℕ}
       simp
     rw [hE0, hD0]; exact hasFDerivAt_const 0 V
 
-/-- Fréchet derivative of `u ↦ discreteEntropy φ w (Function.update V α u)` at `V α`
-(`\eqref{eq:entropy_derivative}`). -/
+/-- Fréchet derivative of `u ↦ discreteEntropy φ w (Function.update V α u)` at `V α` (Eq. 37). -/
 theorem hasFDerivAt_discreteEntropy_update {d M N : ℕ}
     {φ : Fin M → (Fin d → ℝ) → ℝ} (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ) (α : Fin N)
     (hφ_c1 : ∀ i, ContDiff ℝ 1 (φ i))
@@ -896,7 +1252,7 @@ theorem hasFDerivAt_discreteEntropy_update {d M N : ℕ}
 
 /-- Gradient of `discreteEntropy` w.r.t. the `α`-th particle velocity:
 `\partial S_h / \partial v_\alpha = -\sum_k w_\alpha \mathbb{L}_k \nabla \varphi_k(v_\alpha)`
-(`\eqref{eq:entropy_derivative}`). -/
+(Eq. 37). -/
 theorem grad_discreteEntropy_update {d M N : ℕ}
     {φ : Fin M → (Fin d → ℝ) → ℝ} (w : Fin N → ℝ) (V : Fin N → Fin d → ℝ) (α : Fin N)
     (hφ_c1 : ∀ i, ContDiff ℝ 1 (φ i))
@@ -911,5 +1267,31 @@ theorem grad_discreteEntropy_update {d M N : ℕ}
   simp [Finset.sum_apply, grad_apply, partialDeriv_apply]
 
 end DiscreteEntropy
+
+attribute [nolint defsWithUnderscore]
+  partialDeriv
+  grad
+  basisMassMatrix
+  projectedBasisCoeff
+  projectedDist
+  discreteLandauBracket
+  discreteLandauBilinearForm
+  collisionlessVelDomain
+  CollisionlessSmoothObservable.toFun
+  instFunLikeCollisionlessSmoothObservableForallFinForallReal
+  instZeroCollisionlessSmoothObservable
+  instOneCollisionlessSmoothObservable
+  instAddCollisionlessSmoothObservable
+  instSubCollisionlessSmoothObservable
+  instNegCollisionlessSmoothObservable
+  instMulCollisionlessSmoothObservable
+  instSMulRealCollisionlessSmoothObservable
+  instCommRingCollisionlessSmoothObservable
+  instAlgebraRealCollisionlessSmoothObservable
+  instPartialOrderCollisionlessSmoothObservable
+  particleGrad
+  discreteLandauBracketSystem
+  discreteEntropy
+  entropyDualCoeff
 
 end Papers.arxiv_2404_18432

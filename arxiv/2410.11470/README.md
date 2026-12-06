@@ -4,8 +4,8 @@ Lean 4 (`v4.36.0`) formalization of Sayan Bhattacharya, Martín Costa, Ermiya Fa
 Lattanzi, and Nikos Parotsidis, *Almost Optimal Fully Dynamic $k$-Center Clustering with Recourse*
 (`arXiv:2410.11470v2`, ICML 2025), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero `sorry`s and zero megatheorem axioms. All definitions and theorems live in
-`namespace Papers.arxiv_2410_11470` and are re-exported by
-[`Papers/arxiv_2410_11470.lean`](Papers/arxiv_2410_11470/).
+`namespace Papers.arxiv_2410_11470` across the modules in
+[`Papers/arxiv_2410_11470/`](Papers/arxiv_2410_11470/).
 
 ## Source & Attribution
 
@@ -42,8 +42,10 @@ The formalization directly bridges to and builds upon upstream library declarati
 | [`SparsifierMarkov.lean`](Papers/arxiv_2410_11470/SparsifierMarkov.lean) | Probabilistic Markov kernel (`buildSuffixPMF`, `initSparsifierPMF`, `stepSparsifierPMF`, `runSparsifierPMF`) and full trace invariants (`TraceValid`) |
 | [`SparsifierApprox.lean`](Papers/arxiv_2410_11470/SparsifierApprox.lean) | Union-bound w.h.p. proof of Lemma 3.5 (`sparsifier_approx_whp`, `sparsifier_approx_whp_poly`) |
 | [`Sparsifier.lean`](Papers/arxiv_2410_11470/Sparsifier.lean) | Backwards charging windows, Claim 3.12, Lemma 3.10 ($O(1)$ amortized recourse, $\le 8706$), Lemma 3.13 ($O(k M \log(n/k))$ amortized update time), Lemma 3.3, batch `Dynk` recourse, and **Theorems 1.1 & 1.3** (`theorem_result2`) |
-| [`BufferedSparsifier.lean`](Papers/arxiv_2410_11470/BufferedSparsifier.lean) | Appendix C Lemma C.1 counterexample on $K_{1,3}$ (`Star4`) + sharp repairs, Lemma C.2 (`BufferedSparsifier` $4$-approximation w.h.p.), Lemma C.3 ($(2 R_A + \varepsilon)$ amortized recourse), and composition with `Dynk` |
-| [`AmbientAndWitnesses.lean`](Papers/arxiv_2410_11470/AmbientAndWitnesses.lean) | Appendix C Remark C.4 ambient-center variant (lazy recourse $\le 1$, amortized recourse $R_A + \varepsilon$, $44$/$26$-approx with `Dynk`, black-box $20$-approx counterexample for $U \not\subseteq V$) and non-degenerate joint non-vacuity witnesses |
+| [`LazyUpdates.lean`](Papers/arxiv_2410_11470/LazyUpdates.lean) | Appendix C.2 Lemma C.1 counterexample on $K_{1,3}$ (`Star4`) and sharp repairs (`lazy_updates_internal_two_mul`, `lazy_updates_ambient`, `lazy_updates_of_subset`) |
+| [`BufferedSparsifier.lean`](Papers/arxiv_2410_11470/BufferedSparsifier.lean) | Lemma C.2 (`BufferedSparsifier` $4$-approximation w.h.p.), Lemma C.3 ($(2 R_A + \varepsilon)$ amortized recourse), and composition with `Dynk` ($20$-approx w.h.p., $16 + \varepsilon$ amortized recourse, $\tilde{O}((k/\varepsilon)\log\Delta)$ expected amortized update time) |
+| [`AmbientAndWitnesses.lean`](Papers/arxiv_2410_11470/AmbientAndWitnesses.lean) | Appendix C Remark C.4 ambient-center variant (lazy recourse $\le 1$, amortized recourse $R_A + \varepsilon$, $44$/$26$-approx with `Dynk`, $\tilde{O}((k/\varepsilon)\log\Delta)$ expected amortized update time, and black-box $20$-approx counterexample for $U \not\subseteq V$) |
+| [`JointWitnesses.lean`](Papers/arxiv_2410_11470/JointWitnesses.lean) | Concrete non-degenerate joint non-vacuity witness on $\mathbb{R}$ (`headline_theorems_nonvacuous_witness`) instantiating all headline theorems |
 
 ## Statement Mapping
 
@@ -74,8 +76,8 @@ The formalization directly bridges to and builds upon upstream library declarati
 | **Theorem 1.1** (informal, Section 1) & **Theorem 1.3** (Section 1.1) | `theorem_result2`, `sparsifier_approx_whp_poly` | $20$-approx w.h.p., $O(1)$ expected amortized recourse, $O(k \log(n/k)(M + \log \Delta))$ expected amortized work |
 | Lemma C.1 (Appendix C.2) | `lazy_updates_internal_counterexample`, `lazy_updates_internal_two_mul`, `lazy_updates_ambient`, `lazy_updates_of_subset`, `muCover_lazy_updates` | Disproved for internal centers on $K_{1,3}$; 4 sharp repairs (see Formalization Notes) |
 | Lemma C.2 (Appendix C.2) | `bufferedSparsifier_epoch_four_approx`, `bufferedSparsifier_multi_epoch_approx_whp` | Exact $4$-approximation w.h.p. via `muCover_lazy_updates` |
-| Lemma C.3 (Appendix C.2) | `bufferedSparsifier_amortized_recourse_le`, `bufferedSparsifier_dynKCenter_guarantee` | $2 R_A + \varepsilon$ general bound ($8 + \varepsilon$ for $R_A = 4$; $16 + \varepsilon$ + $20$-approx w.h.p. with `Dynk`) |
-| Remark C.4 (Appendix C.2) | `ambientLazyStep_recourse_le_one`, `ambientBufferedSparsifier_amortized_recourse_le`, `ambient_dynKCenter_approx_of_witness`, `ambientBufferedSparsifier_dynKCenter_guarantee`, `ambient_blackbox_twenty_counterexample` | Lazy recourse $\le 1$, $R_A + \varepsilon$ amortized recourse, $44$/$26$-approx with `Dynk` (see Formalization Notes) |
+| Lemma C.3 (Appendix C.2) | `bufferedSparsifier_amortized_recourse_le`, `bufferedSparsifier_dynKCenter_guarantee`, `buffered_dynKCenter_work_bound` | $2 R_A + \varepsilon$ general bound ($8 + \varepsilon$ for $R_A = 4$; $16 + \varepsilon$, $20$-approx w.h.p., and $\tilde{O}((k/\varepsilon)\log\Delta)$ expected amortized work with `Dynk`) |
+| Remark C.4 (Appendix C.2) | `ambientLazyStep_recourse_le_one`, `ambientBufferedSparsifier_amortized_recourse_le`, `ambient_dynKCenter_approx_of_witness`, `ambientBufferedSparsifier_dynKCenter_guarantee`, `ambient_blackbox_twenty_counterexample` | Lazy recourse $\le 1$, $R_A + \varepsilon$ amortized recourse, $44$/$26$-approx, and $\tilde{O}((k/\varepsilon)\log\Delta)$ expected amortized work with `Dynk` (see Formalization Notes) |
 
 ## Formalization Notes
 
@@ -86,7 +88,7 @@ under standard Lean axioms:
 1. **Internal-center Lemma C.1 (Appendix C.2)**:
    Under the paper's internal-center definition (`S ⊆ V`), the literal inequality
    $\mathrm{Opt}_{k+s}(V) \le \mathrm{Opt}_k(V')$ for $\lvert V \triangle V' \rvert \le s$ does
-   not hold when the removed point is an optimal center. In `BufferedSparsifier.lean`,
+   not hold when the removed point is an optimal center. In `LazyUpdates.lean`,
    `lazy_updates_internal_counterexample` constructs the 4-point star metric $K_{1,3}$ (`Star4`)
    with $V = \{1, 2, 3\}$, $V' = \{0, 1, 2, 3\}$, $k = 1$, $s = 1$, where
    $\lvert V \triangle V' \rvert = 1$, $\mathrm{Opt}_1(V') = 1$, and $\mathrm{Opt}_2(V) = 2$.

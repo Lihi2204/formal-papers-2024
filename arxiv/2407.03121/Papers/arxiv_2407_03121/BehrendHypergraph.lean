@@ -46,8 +46,8 @@ Dhruv Mubayi and Jacques Verstraëte, *Erdős-Rogers functions for arbitrary pai
 - `main.tex` (`arXiv:2407.03121v1`, Section 2 and Appendix):
   - Lines 187–190 (definitions of linear and triangle-free uniform hypergraphs):
     `IsLinear`, `IsTriangleFree`.
-  - `\label{thmEFR}` (Theorem 4, lines 183–192) and `\label{efr-theorem}` (Appendix Proposition A,
-    lines 459–483): `exists_linear_triangleFree_uniformHypergraph`.
+  - Theorem 4 (lines 183–192) and Appendix Proposition A (lines 459–483):
+    `exists_linear_triangleFree_uniformHypergraph`.
 
 ## Formalization Notes
 

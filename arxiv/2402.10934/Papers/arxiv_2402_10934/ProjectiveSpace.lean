@@ -1,12 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ergun Akleman, Somyung, Oh, Youyou Wang,
-   Bekir Tevfik Akgun, Jianer Chen, "Projective Holder-Minkowski Colors: A Generalized Set of
-   Commutative & Associative Operations with Inverse Elements for Representing and Manipulating
-   Colors", arXiv:2402.10934, https://arxiv.org/abs/2402.10934. Original paper copyright (c)
-   2024 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Adapted (AI-generated Lean 4 formalization) from: Ergun Akleman, Somyung (David) Oh,
+   Youyou Wang, Bekir Tevfik Akgun, Jianer Chen, "Projective Holder-Minkowski Colors:
+   A Generalized Set of Commutative & Associative Operations with Inverse Elements for
+   Representing and Manipulating Colors", arXiv:2402.10934, https://arxiv.org/abs/2402.10934.
+   Original paper copyright (c) 2024 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
@@ -66,13 +67,13 @@ luminance component) and a homogeneous weight `a : α` without identifying `(b *
 
 ## Formalization Notes
 
-- Theorem `\label{them01}` asserts that every point on the affine line (resp. complex plane) is
+- Theorem A.2 (`them01`) asserts that every point on the affine line (resp. complex plane) is
   realized by `C((a₀ x₀, a₀) + (a₁ x₁, a₁))`; when `a₀ ≠ 0` and `x₀ ≠ x₁`, the endpoint `x₁`
   (`t = 1`) is unattainable for finite `a₁` with `a₀ + a₁ ≠ 0` (see
   `README.md#formalization-notes` and `Errata.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2402_10934
 
@@ -172,17 +173,17 @@ section Algebra
 variable {α : Type*}
 
 /-- Predicate asserting that a homogeneous element `(x, a)` is a point (`a ≠ 0`). -/
-def isPoint [Zero α] (v : HMColor α) : Prop := v.a ≠ 0
+@[expose] def isPoint [Zero α] (v : HMColor α) : Prop := v.a ≠ 0
 
 /-- Predicate asserting that a homogeneous element `(x, a)` is a Minkowski vector (`a = 0`). -/
-def isVector [Zero α] (v : HMColor α) : Prop := v.a = 0
+@[expose] def isVector [Zero α] (v : HMColor α) : Prop := v.a = 0
 
 /-- Predicate asserting that a homogeneous element `(x, a)` represents a pure material `(0, a)`. -/
-def isMaterial [Zero α] (v : HMColor α) : Prop := v.x = 0
+@[expose] def isMaterial [Zero α] (v : HMColor α) : Prop := v.x = 0
 
-@[simp] theorem isPoint_iff [Zero α] (v : HMColor α) : v.isPoint ↔ v.a ≠ 0 := Iff.rfl
-@[simp] theorem isVector_iff [Zero α] (v : HMColor α) : v.isVector ↔ v.a = 0 := Iff.rfl
-@[simp] theorem isMaterial_iff [Zero α] (v : HMColor α) : v.isMaterial ↔ v.x = 0 := Iff.rfl
+@[simp] theorem isPoint_iff [Zero α] (v : HMColor α) : v.isPoint ↔ v.a ≠ 0 := by rfl
+@[simp] theorem isVector_iff [Zero α] (v : HMColor α) : v.isVector ↔ v.a = 0 := by rfl
+@[simp] theorem isMaterial_iff [Zero α] (v : HMColor α) : v.isMaterial ↔ v.x = 0 := by rfl
 
 instance [Zero α] : Zero (HMColor α) := ⟨⟨0, 0⟩⟩
 instance [Add α] : Add (HMColor α) := ⟨fun u v ↦ ⟨u.x + v.x, u.a + v.a⟩⟩
@@ -245,10 +246,10 @@ variable {α : Type*} [DivisionRing α]
 
 /-- Scalar projection operator `C((x, a)) = x / a` on homogeneous colors (valid on points
 `a ≠ 0`). -/
-def proj (v : HMColor α) : α := v.x / v.a
+@[expose] def proj (v : HMColor α) : α := v.x / v.a
 
 /-- Homogeneous pair projection `C((x, a)) = (x / a, 1)`. -/
-def projPair (v : HMColor α) : HMColor α := ⟨v.x / v.a, 1⟩
+@[expose] def projPair (v : HMColor α) : HMColor α := ⟨v.x / v.a, 1⟩
 
 @[simp] theorem proj_mk (x a : α) : (HMColor.mk x a).proj = x / a := rfl
 @[simp] theorem projPair_mk (x a : α) : (HMColor.mk x a).projPair = ⟨x / a, 1⟩ := rfl
@@ -337,11 +338,11 @@ theorem projPair_sum_eq_weighted_avg {α ι : Type*} [Field α] (s : Finset ι) 
 
 /-- Predicate asserting that a complex number is a nonnegative real (`0 ≤ z.re` and
 `z.im = 0`). -/
-def isNonnegReal (z : ℂ) : Prop := 0 ≤ z.re ∧ z.im = 0
+@[expose] def isNonnegReal (z : ℂ) : Prop := 0 ≤ z.re ∧ z.im = 0
 
 /-- Predicate asserting that a complex number is a strictly positive real (`0 < z.re` and
 `z.im = 0`). -/
-def isPosReal (z : ℂ) : Prop := 0 < z.re ∧ z.im = 0
+@[expose] def isPosReal (z : ℂ) : Prop := 0 < z.re ∧ z.im = 0
 
 /-- Characterization of `isNonnegReal` as an image of a nonnegative real number under coercion. -/
 theorem isNonnegReal_iff_exists_real {z : ℂ} :

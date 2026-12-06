@@ -37,7 +37,7 @@ and Römer (`arXiv:2405.11680v1`).
   $f_\beta \colon \overline{\mathbb{R}} \to \mathbb{R}$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set Topology
 open scoped Topology
@@ -50,33 +50,33 @@ namespace Papers.arxiv_2405_11680
 noncomputable def unforcedMap (α β x : ℝ) : ℝ := α * Real.arctan x + β
 
 /-- Definitional unfolding of `unforcedMap`. -/
-lemma unforcedMap_def (α β x : ℝ) : unforcedMap α β x = α * Real.arctan x + β := rfl
+lemma unforcedMap_def (α β x : ℝ) : unforcedMap α β x = α * Real.arctan x + β := by rfl
 
 /-- The derivative $f'(x) = \frac{\alpha}{1 + x^2}$ (independent of $\beta$). -/
 noncomputable def fiberDeriv (α x : ℝ) : ℝ := α / (1 + x ^ 2)
 
 /-- Definitional unfolding of `fiberDeriv`. -/
-lemma fiberDeriv_def (α x : ℝ) : fiberDeriv α x = α / (1 + x ^ 2) := rfl
+lemma fiberDeriv_def (α x : ℝ) : fiberDeriv α x = α / (1 + x ^ 2) := by rfl
 
 /-- The fixed-point classifier $x \mapsto x - \alpha \arctan(x)$, vanishing iff $f_\beta(x) = x$ at
 $\beta = x - \alpha \arctan(x)$. -/
 noncomputable def fixedGap (α x : ℝ) : ℝ := x - α * Real.arctan x
 
 /-- Definitional unfolding of `fixedGap`. -/
-lemma fixedGap_def (α x : ℝ) : fixedGap α x = x - α * Real.arctan x := rfl
+lemma fixedGap_def (α x : ℝ) : fixedGap α x = x - α * Real.arctan x := by rfl
 
 /-- Critical coordinate $x^* = \sqrt{\alpha - 1} > 0$ where $f'(x^*) = 1$. -/
 noncomputable def critPt (α : ℝ) : ℝ := Real.sqrt (α - 1)
 
 /-- Definitional unfolding of `critPt`. -/
-lemma critPt_def (α : ℝ) : critPt α = Real.sqrt (α - 1) := rfl
+lemma critPt_def (α : ℝ) : critPt α = Real.sqrt (α - 1) := by rfl
 
 /-- Critical bifurcation parameter $\beta^* = \alpha \arctan(x^*) - x^* > 0$ at which the
 saddle-node collision occurs. -/
 noncomputable def critParam (α : ℝ) : ℝ := α * Real.arctan (critPt α) - critPt α
 
 /-- Definitional unfolding of `critParam`. -/
-lemma critParam_def (α : ℝ) : critParam α = α * Real.arctan (critPt α) - critPt α := rfl
+lemma critParam_def (α : ℝ) : critParam α = α * Real.arctan (critPt α) - critPt α := by rfl
 
 /-- For $\alpha > 1$, $x^* = \sqrt{\alpha - 1}$ is strictly positive. -/
 lemma critPt_pos {α : ℝ} (hα : 1 < α) : 0 < critPt α :=
@@ -328,13 +328,13 @@ noncomputable def extFiberMap (α β : ℝ) : EReal → ℝ
   | (x : ℝ) => unforcedMap α β x
 
 @[simp]
-lemma extFiberMap_bot (α β : ℝ) : extFiberMap α β ⊥ = -α * (Real.pi / 2) + β := rfl
+lemma extFiberMap_bot (α β : ℝ) : extFiberMap α β ⊥ = -α * (Real.pi / 2) + β := by rfl
 
 @[simp]
-lemma extFiberMap_top (α β : ℝ) : extFiberMap α β ⊤ = α * (Real.pi / 2) + β := rfl
+lemma extFiberMap_top (α β : ℝ) : extFiberMap α β ⊤ = α * (Real.pi / 2) + β := by rfl
 
 @[simp]
-lemma extFiberMap_coe (α β x : ℝ) : extFiberMap α β x = unforcedMap α β x := rfl
+lemma extFiberMap_coe (α β x : ℝ) : extFiberMap α β x = unforcedMap α β x := by rfl
 
 /-- `extFiberMap α β` is strictly increasing on $\overline{\mathbb{R}}$ for $\alpha > 0$. -/
 lemma extFiberMap_strictMono {α : ℝ} (hα : 0 < α) (β : ℝ) :
@@ -379,11 +379,11 @@ private noncomputable def extArctan : EReal → ℝ
   | ⊤ => Real.pi / 2
   | (r : ℝ) => Real.arctan r
 
-private lemma extArctan_bot : extArctan ⊥ = -(Real.pi / 2) := rfl
+private lemma extArctan_bot : extArctan ⊥ = -(Real.pi / 2) := by rfl
 
-private lemma extArctan_top : extArctan ⊤ = Real.pi / 2 := rfl
+private lemma extArctan_top : extArctan ⊤ = Real.pi / 2 := by rfl
 
-private lemma extArctan_coe (r : ℝ) : extArctan (r : EReal) = Real.arctan r := rfl
+private lemma extArctan_coe (r : ℝ) : extArctan (r : EReal) = Real.arctan r := by rfl
 
 private lemma continuousAt_extArctan (x : EReal) : ContinuousAt extArctan x := by
   rw [ContinuousAt, Metric.tendsto_nhds]

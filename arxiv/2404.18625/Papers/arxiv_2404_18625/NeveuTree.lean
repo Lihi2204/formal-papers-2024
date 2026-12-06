@@ -61,11 +61,12 @@ geometry of Théodore Cherrière's preprint on recursive multimaterial topology 
 
 ## Formalization Notes
 
-None in this module (see `Papers.arxiv-2404.18625.RecursiveInterp` and
-`README.md#formalization-notes` for the Algorithm 1 line 181 statement discrepancy).
+None in this module (see `Papers.arxiv_2404_18625.RecursiveInterp`,
+`Papers.arxiv_2404_18625.AlgoSensitivity`, and `README.md#formalization-notes` for the
+Algorithm 1 line 181 statement discrepancy).
 -/
 
-@[expose] public section
+public section
 
 open scoped Topology InnerProductSpace
 
@@ -79,6 +80,7 @@ section NeveuTrees
 
 /-- A finite rooted Neveu tree $\mathcal{T} \subset \mathrm{List}\;\mathbb{N}^*$ is a nonempty
 finite set of positive-integer words containing the root $[]$ and closed under prefixes. -/
+@[expose]
 def IsNeveuTree (T : Finset (List ℕ+)) : Prop :=
   [] ∈ T ∧ ∀ ⦃u v : List ℕ+⦄, u <+: v → v ∈ T → u ∈ T
 
@@ -113,6 +115,7 @@ private lemma exists_eq_append_singleton_pnat_iff {l u : List ℕ+} :
 
 /-- The finite set of children $\mathcal{C}(l) = \{[l, n] \mid n \in \mathbb{N}^*,
 [l, n] \in \mathcal{T}\}$ of a node $l$ in $\mathcal{T}$. -/
+@[expose]
 def neveuChildren (T : Finset (List ℕ+)) (l : List ℕ+) : Finset (List ℕ+) :=
   T.filter (fun u ↦ u ≠ [] ∧ u.dropLast = l)
 
@@ -185,6 +188,7 @@ theorem mem_of_nonempty_neveuChildren {T : Finset (List ℕ+)} (hT : IsNeveuTree
   exact hT.prefix_mem (prefix_of_mem_neveuChildren hu) (neveuChildren_subset T l hu)
 
 /-- The finite set of leaves of $\mathcal{T}$: nodes in $\mathcal{T}$ with no children. -/
+@[expose]
 def neveuLeaves (T : Finset (List ℕ+)) : Finset (List ℕ+) :=
   T.filter (fun l ↦ neveuChildren T l = ∅)
 
@@ -204,6 +208,7 @@ theorem neveuLeaves_subset (T : Finset (List ℕ+)) : neveuLeaves T ⊆ T :=
 
 /-- The finite set of internal nodes of $\mathcal{T}$: nodes in $\mathcal{T}$ with at least one
 child. -/
+@[expose]
 def neveuInternalNodes (T : Finset (List ℕ+)) : Finset (List ℕ+) :=
   T.filter (fun l ↦ (neveuChildren T l).Nonempty)
 
@@ -252,6 +257,7 @@ theorem mem_neveuInternalNodes_or_neveuLeaves {T : Finset (List ℕ+)} {l : List
   exact hl
 
 /-- Maximum word length among nodes of a finite set $\mathcal{T}$. -/
+@[expose]
 def maxNodeLength (T : Finset (List ℕ+)) : ℕ :=
   T.sup List.length
 
@@ -309,6 +315,7 @@ theorem nonempty_neveuLeaves_of_isNeveuTree {T : Finset (List ℕ+)} (hT : IsNev
 
 /-- Canonical shift map from positive-integer Neveu words `List ℕ+` to zero-indexed Ulam–Harris
 words `List ℕ`, sending $n \mapsto n - 1$. -/
+@[expose]
 def toUlamHarrisList : List ℕ+ → List ℕ :=
   List.map PNat.natPred
 
@@ -317,6 +324,7 @@ theorem toUlamHarrisList_def : toUlamHarrisList = List.map PNat.natPred := rfl
 
 /-- Canonical inverse map from Ulam–Harris words `List ℕ` to Neveu words `List ℕ+`, sending
 $k \mapsto k + 1$. -/
+@[expose]
 def fromUlamHarrisList : List ℕ → List ℕ+ :=
   List.map Nat.succPNat
 
@@ -360,6 +368,7 @@ theorem toUlamHarrisList_fromUlamHarrisList (u : List ℕ) :
   simp [Function.comp_def]
 
 /-- Equivalence between Neveu words `List ℕ+` and Ulam–Harris words `List ℕ`. -/
+@[expose]
 def ulamHarrisListEquiv : List ℕ+ ≃ List ℕ where
   toFun := toUlamHarrisList
   invFun := fromUlamHarrisList
@@ -380,6 +389,7 @@ theorem toUlamHarrisList_prefix_iff {u v : List ℕ+} :
 
 /-- The offspring count configuration $\omega_{\mathcal{T}} : \mathrm{List}\;\mathbb{N} \to
 \mathbb{N}$ associated with a finite Neveu tree $\mathcal{T}$. -/
+@[expose]
 def neveuOffspringConfig (T : Finset (List ℕ+)) : List ℕ → ℕ :=
   fun u ↦ (neveuChildren T (fromUlamHarrisList u)).card
 
@@ -473,6 +483,7 @@ section ProductOptimization
 
 /-- Hierarchical product feasible domain $\mathcal{D}_{\mathcal{T}} = \prod_{l \in
 \mathrm{Internal}(\mathcal{T})} \mathcal{D}_l$ inside `PiLp 2` over internal nodes. -/
+@[expose]
 def neveuDomain (T : Finset (List ℕ+)) {E : List ℕ+ → Type*}
     (D : ∀ l : List ℕ+, Set (E l)) :
     Set (PiLp 2 (fun l : neveuInternalNodes T ↦ E l.1)) :=
@@ -513,6 +524,7 @@ theorem convex_neveuDomain {T : Finset (List ℕ+)} {E : List ℕ+ → Type*}
 
 /-- Canonical extension of a product optimization vector `x` indexed by `neveuInternalNodes T` to
 all nodes `List ℕ+` (taking `0` off internal nodes). -/
+@[expose]
 def expandNeveuVars (T : Finset (List ℕ+)) {E : List ℕ+ → Type*} [∀ l, Zero (E l)]
     (x : PiLp 2 (fun l : neveuInternalNodes T ↦ E l.1)) (l : List ℕ+) : E l :=
   if hl : l ∈ neveuInternalNodes T then x ⟨l, hl⟩ else 0

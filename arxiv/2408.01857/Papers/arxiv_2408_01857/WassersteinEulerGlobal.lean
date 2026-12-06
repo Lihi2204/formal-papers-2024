@@ -34,7 +34,7 @@ Evolution of Stochastic Particle Systems*, `arXiv:2408.01857` (2025-11-16):
    and `eq_map_characteristicGlobalFlow`.
 2. **Global Wasserstein Euler error (`thm:w2-euler-global-error`, L456–484, L550–630)**:
    - `wasserstein_euler_iterative_step` (`eqn:w2-euler-global-iterative`, L581);
-   - `w2_euler_global_error_zero_lip_counterexample` (Case-1 erratum witness at `L₁ + L₂ = 0`,
+   - `w2_euler_global_error_zero_lip_counterexample` (counterexample witness at `L₁ + L₂ = 0`,
      where denominator `2(L₁ + L₂) = 0` and `¬ (0 < H * (L₁ + L₂))` while
      `W₂(μ_{(1)}, μ₁) = 1/2 > 0`);
    - `w2_euler_global_error_of_pos`, `w2_euler_global_error_of_lip_eq_zero`, and the unified
@@ -76,6 +76,7 @@ open scoped BigOperators ContDiff ENNReal NNReal
 section GlobalCharacteristicFlow
 
 /-- Clamping map `clampIcc a b t := max a (min t b)` restricting real times `t` to `[a, b]`. -/
+@[nolint defsWithUnderscore]
 def clampIcc (a b t : ℝ) : ℝ :=
   max a (min t b)
 
@@ -139,6 +140,7 @@ variable [CompleteSpace E]
 constructed via `ODE.nonautonomousFlow` applied to the time-clamped field
 `t ↦ F (clampIcc 0 T t) (μ (clampIcc 0 T t))`. On `[0, T]` this yields the unique global `C²`
 solution to `γ s s x = x` and `d/dt γ s t x = F(t, μ_t)(γ s t x)`. -/
+@[nolint defsWithUnderscore]
 def characteristicGlobalFlow
     {T : ℝ} (hT : 0 ≤ T) (F : ℝ → TauCeti.WassersteinSpace 2 E → E → E)
     {L₁ : ℝ} (hL₁ : 0 ≤ L₁) (μ : ℝ → TauCeti.WassersteinSpace 2 E)
@@ -818,7 +820,7 @@ theorem wasserstein_euler_iterative_step
         add_le_add (add_le_add hstar hdag) hddag
     _ = (1 + H * (L₁ + L₂)) * dist μ_n (μ t_n) + (H ^ 2 / 2) * M := by ring
 
-/-- **Case-1 Counterexample to `thm:w2-euler-global-error` (`L₁ + L₂ = 0`, L456–484)**:
+/-- **Counterexample to `thm:w2-euler-global-error` (`L₁ + L₂ = 0`, L456–484)**:
 for `E = ℝ`, `T = 1`, `H = 1`, `n = 1`, `L₁ = L₂ = 0`, `F(t, ν)(x) = t`, and
 `μ_t = δ_{t²/2}`, ALL standing hypotheses of `thm:w2-euler-global-error` hold (with `M = 1`),
 yet `2 * (L₁ + L₂) = 0` (the L481 denominator vanishes) and `¬ (0 < H * (L₁ + L₂))` (the L621

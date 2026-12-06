@@ -26,13 +26,12 @@ Lakes via Fractal-Fractional Operators with Two Different Numerical Algorithms*,
 
 ## Main declarations
 
-- **State and path spaces** (Section 3, eq. `\eqref{eq44}`):
+- **State and path spaces** (Section 3, Eq. (11)):
   - `LakeState`, `lakeVec`, `LakePath`,
     `ScalarPath`, `lakePath`, `lakePathComp`, together
     with norm formulas (`norm_lakeState`, `norm_lakeVec`,
     `Papers.arxiv_2406_12856.norm_lakePathComp_le`, `Papers.arxiv_2406_12856.norm_lakePath_le_sum`).
-- **Compartmental lake network** (Sections 2–4 and 8, eqs. `\eqref{eq41}`, `\eqref{eq45}`,
-  `\eqref{eq51}`, `[baz]`):
+- **Compartmental lake network** (Sections 2–4 and 8, Eqs. (8), (12), (21), and Biazar et al.):
   - `Papers.arxiv_2406_12856.LakeNetwork`, `Papers.arxiv_2406_12856.LakeNetwork.balance₃`,
     `Papers.arxiv_2406_12856.LakeNetwork.lip₁`, `Papers.arxiv_2406_12856.LakeNetwork.lip₂`,
     `Papers.arxiv_2406_12856.LakeNetwork.lip₃`, `Papers.arxiv_2406_12856.LakeNetwork.lip`,
@@ -40,8 +39,8 @@ Lakes via Fractal-Fractional Operators with Two Different Numerical Algorithms*,
     `Papers.arxiv_2406_12856.LakeNetwork.rhs₃`, `Papers.arxiv_2406_12856.LakeNetwork.rhs`,
     `LakeNetwork.rhs₁_add_rhs₂_add_rhs₃`, `biazarLakeNetwork`,
     `Papers.arxiv_2406_12856.biazarLakeNetwork_max_lip`.
-- **Fractal-fractional Mittag-Leffler operators** (Sections 2–3, eqs. `\eqref{eq21}`,
-  `\eqref{eq22}`, `\eqref{eq42}`–`\eqref{eq4444}`, `\eqref{eq46}`, `\eqref{eq47}`, `\eqref{eq49}`):
+- **Fractal-fractional Mittag-Leffler operators** (Sections 2–3, Eqs. (6), (7), (9)–(13), (14),
+  (16), (18)):
   - `abConst`, `fractalDeriv`, `HasFractalDerivAt`,
     `ffmlKernel`, `abrDeriv`, `ffmlDeriv`,
     `Papers.arxiv_2406_12856.abrDeriv_eq_smul_ffmlDeriv`, `Papers.arxiv_2406_12856.ffmlIntegral`,
@@ -59,10 +58,10 @@ Lakes via Fractal-Fractional Operators with Two Different Numerical Algorithms*,
 ## Source correspondence
 
 * `Kanwal_Hussain_Avci_Etemad_Rezapour_Torres-rv.tex`,
-  Sections 2–3 and 8 (`\label{sec:2}`, `\label{sec:3}`, `\label{sec:8}`).
+  Sections 2–3 and 8.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -76,7 +75,7 @@ $\|(L_1, L_2, L_3)\|_1 = |L_1| + |L_2| + |L_3|$. -/
 abbrev LakeState := PiLp 1 (fun _ : Fin 3 ↦ ℝ)
 
 /-- Construct a `LakeState` from its three lake components $(a, b, c)$. -/
-def lakeVec (a b c : ℝ) : LakeState :=
+@[expose] def lakeVec (a b c : ℝ) : LakeState :=
   (WithLp.equiv 1 (Fin 3 → ℝ)).symm ![a, b, c]
 
 /-- Definitional unfolding of `PollutedLake.lakeVec`. -/
@@ -167,12 +166,12 @@ $[0, S]$ equipped with the supremum norm. -/
 abbrev ScalarPath (S : ℝ) := C(Set.Icc (0 : ℝ) S, ℝ)
 
 /-- Assemble a `LakePath S` from three component `ScalarPath S` trajectories. -/
-def lakePath {S : ℝ} (L₁ L₂ L₃ : ScalarPath S) : LakePath S :=
+@[expose] def lakePath {S : ℝ} (L₁ L₂ L₃ : ScalarPath S) : LakePath S :=
   ⟨fun s ↦ lakeVec (L₁ s) (L₂ s) (L₃ s),
     Continuous.lakeVec L₁.continuous L₂.continuous L₃.continuous⟩
 
 /-- Project a `LakePath S` onto its $i$-th scalar lake component. -/
-def lakePathComp {S : ℝ} (K : LakePath S) (i : Fin 3) : ScalarPath S :=
+@[expose] def lakePathComp {S : ℝ} (K : LakePath S) (i : Fin 3) : ScalarPath S :=
   ⟨fun s ↦ K s i, ((continuous_apply i).comp (PiLp.continuous_ofLp 1 _)).comp K.continuous⟩
 
 /-- Definitional unfolding of `PollutedLake.lakePath`. -/
@@ -311,16 +310,16 @@ theorem balance₃ (N : LakeNetwork) : N.flow₃₂ + N.flow₃₁ = N.flow₁�
   linarith [N.balance₁, N.balance₂]
 
 /-- Componentwise Lipschitz constant $\alpha_1 = (F_{31} + F_{21}) / V_1$. -/
-noncomputable def lip₁ (N : LakeNetwork) : ℝ := (N.flow₃₁ + N.flow₂₁) / N.vol₁
+@[expose] noncomputable def lip₁ (N : LakeNetwork) : ℝ := (N.flow₃₁ + N.flow₂₁) / N.vol₁
 
 /-- Componentwise Lipschitz constant $\alpha_2 = F_{32} / V_2$. -/
-noncomputable def lip₂ (N : LakeNetwork) : ℝ := N.flow₃₂ / N.vol₂
+@[expose] noncomputable def lip₂ (N : LakeNetwork) : ℝ := N.flow₃₂ / N.vol₂
 
 /-- Componentwise Lipschitz constant $\alpha_3 = F_{13} / V_3$. -/
-noncomputable def lip₃ (N : LakeNetwork) : ℝ := N.flow₁₃ / N.vol₃
+@[expose] noncomputable def lip₃ (N : LakeNetwork) : ℝ := N.flow₁₃ / N.vol₃
 
 /-- Indexed Lipschitz constant $\alpha_j$ for $j \in \{1, 2, 3\}$ (`Fin 3`). -/
-noncomputable def lip (N : LakeNetwork) (j : Fin 3) : ℝ :=
+@[expose] noncomputable def lip (N : LakeNetwork) (j : Fin 3) : ℝ :=
   match j with | 0 => N.lip₁ | 1 => N.lip₂ | 2 => N.lip₃
 
 /-- Definitional unfolding of `LakeNetwork.lip₁`. -/
@@ -375,20 +374,21 @@ theorem lip₃_pos (N : LakeNetwork) (h : 0 < N.flow₁₃) : 0 < N.lip₃ :=
 /-- First compartmental kernel
 $\mathbb{Q}_1(s, x) = \frac{F_{13}}{V_3} x_2 + c(s) - \frac{F_{31}}{V_1} x_0 -
 \frac{F_{21}}{V_1} x_0$. -/
-noncomputable def rhs₁ (N : LakeNetwork) (c : ℝ → ℝ) (s : ℝ) (x : LakeState) : ℝ :=
+@[expose] noncomputable def rhs₁ (N : LakeNetwork) (c : ℝ → ℝ) (s : ℝ) (x : LakeState) : ℝ :=
   N.flow₁₃ / N.vol₃ * x 2 + c s - N.flow₃₁ / N.vol₁ * x 0 - N.flow₂₁ / N.vol₁ * x 0
 
 /-- Second compartmental kernel
 $\mathbb{Q}_2(x) = \frac{F_{21}}{V_1} x_0 - \frac{F_{32}}{V_2} x_1$. -/
-noncomputable def rhs₂ (N : LakeNetwork) (x : LakeState) : ℝ :=
+@[expose] noncomputable def rhs₂ (N : LakeNetwork) (x : LakeState) : ℝ :=
   N.flow₂₁ / N.vol₁ * x 0 - N.flow₃₂ / N.vol₂ * x 1
 
 /-- Third compartmental kernel
 $\mathbb{Q}_3(x) = \frac{F_{31}}{V_1} x_0 + \frac{F_{32}}{V_2} x_1 - \frac{F_{13}}{V_3} x_2$. -/
-noncomputable def rhs₃ (N : LakeNetwork) (x : LakeState) : ℝ :=
+@[expose] noncomputable def rhs₃ (N : LakeNetwork) (x : LakeState) : ℝ :=
   N.flow₃₁ / N.vol₁ * x 0 + N.flow₃₂ / N.vol₂ * x 1 - N.flow₁₃ / N.vol₃ * x 2
 
 /-- Vector-valued compartmental right-hand side $\mathbb{Q}(s, x)$. -/
+@[expose]
 noncomputable def rhs (N : LakeNetwork) (c : ℝ → ℝ) (s : ℝ) (x : LakeState) : LakeState :=
   lakeVec (N.rhs₁ c s x) (N.rhs₂ x) (N.rhs₃ x)
 
@@ -570,7 +570,7 @@ end LakeNetwork
 
 /-- Benchmark three-lake parameter configuration: $V_1 = 2900$, $V_2 = 850$, $V_3 = 1180$,
 $F_{13} = 38$, $F_{21} = 18$, $F_{31} = 20$, $F_{32} = 18$. -/
-def biazarLakeNetwork : LakeNetwork where
+@[expose] def biazarLakeNetwork : LakeNetwork where
   vol₁ := 2900
   vol₂ := 850
   vol₃ := 1180
@@ -608,7 +608,7 @@ theorem biazarLakeNetwork_max_lip :
 
 /-- Atangana–Baleanu normalization constant
 $\mathcal{AB}(\theta) = 1 - \theta + \frac{\theta}{\Gamma(\theta)}$. -/
-noncomputable def abConst (θ : ℝ) : ℝ := 1 - θ + θ / Real.Gamma θ
+@[expose] noncomputable def abConst (θ : ℝ) : ℝ := 1 - θ + θ / Real.Gamma θ
 
 /-- Definitional unfolding of `PollutedLake.abConst`. -/
 lemma abConst_def (θ : ℝ) : abConst θ = 1 - θ + θ / Real.Gamma θ := rfl
@@ -681,13 +681,13 @@ private lemma uniqueDiffWithinAt_Ioi_of_nonneg {u : ℝ} (hu : 0 ≤ u) :
 /-- Fractal derivative of dimension $\sigma$ of $f : \mathbb{R} \to E$ at $s \ge 0$, defined
 via the reparametrization $u \mapsto f(u^{1/\sigma})$ on $(0, \infty)$ (yielding the right-hand
 limit at $s = 0$ and the two-sided limit at $s > 0$; guarded to $0$ for $s < 0$). -/
-noncomputable def fractalDeriv (σ : ℝ) (f : ℝ → E) (s : ℝ) : E :=
+@[expose] noncomputable def fractalDeriv (σ : ℝ) (f : ℝ → E) (s : ℝ) : E :=
   if 0 ≤ s then derivWithin (fun u : ℝ ↦ f (u ^ σ⁻¹)) (Set.Ioi 0) (s ^ σ) else 0
 
 /-- Predicate asserting that $f : \mathbb{R} \to E$ has fractal derivative $d$ of order
 $\sigma$ at $s \ge 0$, i.e., $(t^\sigma - s^\sigma)^{-1} \cdot (f(t) - f(s)) \to d$ as
 $t \to s$ within $(0, \infty) \setminus \{s\}$. -/
-def HasFractalDerivAt (σ : ℝ) (f : ℝ → E) (d : E) (s : ℝ) : Prop :=
+@[expose] def HasFractalDerivAt (σ : ℝ) (f : ℝ → E) (d : E) (s : ℝ) : Prop :=
   Filter.Tendsto (fun t : ℝ ↦ (t ^ σ - s ^ σ)⁻¹ • (f t - f s))
     (𝓝[Set.Ioi 0 \ {s}] s) (𝓝 d)
 
@@ -828,6 +828,7 @@ theorem fractalDeriv_rpow_self {σ s : ℝ} (hσ : 0 < σ) (hs : 0 ≤ s) :
 
 /-- Generalized Mittag-Leffler kernel
 $\mathbb{E}_\theta\!\left[-\frac{\theta}{1 - \theta} u^\theta\right]$. -/
+@[expose]
 noncomputable def ffmlKernel (θ u : ℝ) : ℝ :=
   Real.mittagLefflerOne θ (-(θ / (1 - θ)) * u ^ θ)
 
@@ -835,21 +836,24 @@ noncomputable def ffmlKernel (θ u : ℝ) : ℝ :=
 lemma ffmlKernel_def (θ u : ℝ) :
     ffmlKernel θ u = Real.mittagLefflerOne θ (-(θ / (1 - θ)) * u ^ θ) := rfl
 
-@[simp, grind =] theorem ffmlKernel_zero (θ : ℝ) : ffmlKernel θ 0 = 1 := by
+/-- Evaluation of `ffmlKernel` at $u = 0$ for $\theta > 0$ and $\theta \neq 1$. -/
+@[simp, grind =] theorem ffmlKernel_zero {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≠ 1) :
+    ffmlKernel θ 0 = 1 := by
+  have _ := hθ1
   rw [ffmlKernel_def]
-  by_cases hθ : θ = 0
-  · subst hθ; simp [Real.mittagLefflerOne_def, Real.mittagLeffler_def]
-  · simp [Real.zero_rpow hθ, Real.mittagLefflerOne_def, Real.mittagLeffler_def]
+  simp [Real.zero_rpow hθ0.ne', Real.mittagLefflerOne_def, Real.mittagLeffler_def]
 
-/-- Continuity of `ffmlKernel θ` on $[0, \infty)$ for $\theta > 0$. -/
-theorem continuousOn_ffmlKernel {θ : ℝ} (hθ : 0 < θ) :
+/-- Continuity of `ffmlKernel θ` on $[0, \infty)$ for $\theta > 0$ and $\theta \neq 1$. -/
+theorem continuousOn_ffmlKernel {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ ≠ 1) :
     ContinuousOn (ffmlKernel θ) (Set.Ici 0) := by
-  have hml : Continuous (Real.mittagLefflerOne θ) := (Real.contDiff_mittagLefflerOne hθ).continuous
+  have _ := hθ1
+  have hml : Continuous (Real.mittagLefflerOne θ) := (Real.contDiff_mittagLefflerOne hθ0).continuous
   exact hml.comp_continuousOn (continuousOn_const.mul (continuousOn_id.rpow_const
-    fun _ _ ↦ Or.inr hθ.le))
+    fun _ _ ↦ Or.inr hθ0.le))
 
 /-- Atangana–Baleanu–Riemann–Liouville derivative ${}^{\mathbf{ABR}}\mathcal{D}_{a,s}^\theta f(s)$,
 extended at $\theta = 1$ by $f'(s)$. -/
+@[expose]
 noncomputable def abrDeriv (θ a : ℝ) (f : ℝ → E) (s : ℝ) : E :=
   if θ = 1 then deriv f s
   else (abConst θ / (1 - θ)) • deriv (fun t ↦ ∫ w in a..t, ffmlKernel θ (t - w) • f w) s
@@ -857,6 +861,7 @@ noncomputable def abrDeriv (θ a : ℝ) (f : ℝ → E) (s : ℝ) : E :=
 /-- Fractal-fractional Atangana–Baleanu–Mittag-Leffler derivative
 ${}^{\mathbf{FFML}}\mathcal{D}_{a,s}^{(\theta,\sigma)} f(s)$, extended at $\theta = 1$ by the
 fractal derivative $\mathrm{d}f/\mathrm{d}s^\sigma$. -/
+@[expose]
 noncomputable def ffmlDeriv (θ σ a : ℝ) (f : ℝ → E) (s : ℝ) : E :=
   if θ = 1 then fractalDeriv σ f s
   else (abConst θ / (1 - θ)) • fractalDeriv σ (fun t ↦ ∫ w in a..t, ffmlKernel θ (t - w) • f w) s
@@ -914,7 +919,7 @@ $${}^{\mathbf{FFML}}\mathcal{I}_{a,s}^{(\theta,\sigma)} f(s) =
 \frac{\theta\sigma}{\mathcal{AB}(\theta)\Gamma(\theta)}
 \int_a^s \mathfrak{w}^{\sigma - 1} (s - \mathfrak{w})^{\theta - 1} f(\mathfrak{w})\,
 \mathrm{d}\mathfrak{w} + \frac{(1 - \theta)\sigma s^{\sigma - 1}}{\mathcal{AB}(\theta)} f(s).$$ -/
-noncomputable def ffmlIntegral (θ σ a : ℝ) (f : ℝ → E) (s : ℝ) : E :=
+@[expose] noncomputable def ffmlIntegral (θ σ a : ℝ) (f : ℝ → E) (s : ℝ) : E :=
   (θ * σ / (abConst θ * Real.Gamma θ)) •
     (∫ w in a..s, (w ^ (σ - 1) * (s - w) ^ (θ - 1)) • f w) +
     ((1 - θ) * σ * s ^ (σ - 1) / abConst θ) • f s
@@ -1132,7 +1137,7 @@ theorem continuousOn_ffmlIntegral {θ σ S : ℝ} {f : ℝ → E}
 $\Lambda(\theta, \sigma, S) = \frac{(1 - \theta)\sigma S^{\sigma - 1}}{\mathcal{AB}(\theta)} +
 \frac{\theta\sigma S^{\theta + \sigma - 1} \Gamma(\sigma)}
 {\mathcal{AB}(\theta)\Gamma(\theta + \sigma)}$. -/
-noncomputable def ffmlCoeff (θ σ S : ℝ) : ℝ :=
+@[expose] noncomputable def ffmlCoeff (θ σ S : ℝ) : ℝ :=
   (1 - θ) * σ * S ^ (σ - 1) / abConst θ +
     θ * σ * S ^ (θ + σ - 1) * Real.Gamma σ / (abConst θ * Real.Gamma (θ + σ))
 
@@ -1250,6 +1255,7 @@ theorem norm_ffmlIntegral_le_ffmlCoeff {θ σ S s M : ℝ} {f : ℝ → E}
 
 /-- Unbundled pointwise formula for the fractal-fractional Picard fixed-point operator evaluated at
 $s \in \mathbb{R}$, extending `K : LakePath S` outside $[0, S]$ via `Set.projIcc`. -/
+@[expose]
 noncomputable def ffmlRaw (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (K₀ : LakeState) (K : LakePath S) (s : ℝ) : LakeState :=
   K₀ + ffmlIntegral θ σ 0 (fun w ↦ N.rhs c w (K (Set.projIcc 0 S hS w))) s
@@ -1271,6 +1277,7 @@ theorem continuousOn_ffmlRaw (N : LakeNetwork) {c : ℝ → ℝ} {θ σ S : ℝ}
 
 /-- Bundled fixed-point operator $F : \mathrm{LakePath}\ S \to \mathrm{LakePath}\ S$ under the
 non-singular boundary condition $\theta = 1 \lor \sigma = 1$. -/
+@[expose]
 noncomputable def ffmlMap (N : LakeNetwork) (c : ℝ → ℝ) (θ σ S : ℝ) (hS : 0 ≤ S)
     (hθ0 : 0 < θ) (hσ0 : 0 < σ) (hreg : θ = 1 ∨ σ = 1)
     (hc : ContinuousOn c (Set.Icc 0 S)) (K₀ : LakeState) (K : LakePath S) : LakePath S :=

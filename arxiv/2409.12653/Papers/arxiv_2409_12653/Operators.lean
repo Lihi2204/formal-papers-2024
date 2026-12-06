@@ -515,16 +515,19 @@ theorem polarScale_last {d : ℕ} (hd : 2 ≤ d) (r : ℝ) (θ : Fin (d - 1) →
 
 /-- Volume Jacobian `h = ∏_{k=0}^{d-1} h_k = r^{d-1} ∏_{m=1}^{d-2} sin^m θ_m`
 (`main.tex:282`). -/
+@[expose]
 def polarJacobian (d : ℕ) (r : ℝ) (θ : Fin (d - 1) → ℝ) : ℝ :=
   ∏ k : Fin d, polarScale d r θ k
 
 /-- First angular operator `J_{θ₁}` in `main.tex:297` (without the spurious `/ r²`), evaluated on
 an eigenfunction with reflection eigenvalues `s₀, s₁`. -/
+@[expose]
 def angularOpFirst (μ₀ μ₁ s₀ s₁ : ℝ) (g : ℝ → ℝ) (θ : ℝ) : ℝ :=
   -deriv (deriv g) θ + 2 * (μ₀ * Real.tan θ - μ₁ / Real.tan θ) * deriv g θ +
     (μ₀ * (1 - s₀) / (Real.cos θ) ^ 2 + μ₁ * (1 - s₁) / (Real.sin θ) ^ 2) * g θ
 
 /-- Reflection-operator version of `J_{θ₁}` acting directly via `g (π - θ)` and `g (-θ)`. -/
+@[expose]
 def angularOpFirstR (μ₀ μ₁ : ℝ) (g : ℝ → ℝ) (θ : ℝ) : ℝ :=
   -deriv (deriv g) θ + 2 * (μ₀ * Real.tan θ - μ₁ / Real.tan θ) * deriv g θ +
     μ₀ * (g θ - g (Real.pi - θ)) / (Real.cos θ) ^ 2 +
@@ -540,12 +543,14 @@ theorem angularOpFirstR_eq_of_parity (μ₀ μ₁ s₀ s₁ : ℝ) {g : ℝ → 
 1-based `j = k + 1 ∈ {2, ..., d - 1}` in `main.tex:298-308`, with the corrected `- ∂² - [...] ∂`
 signs), where `Mprev = ∑_{i=0}^k μ_i`, `μnext = μ_{k+1}`, and `snext` is the eigenvalue of
 `R_{k+2}`. -/
+@[expose]
 def angularOpHigher (Mprev μnext : ℝ) (k : ℕ) (snext : ℝ) (g : ℝ → ℝ) (θ : ℝ) : ℝ :=
   -deriv (deriv g) θ -
     (((k : ℝ) + 2 * Mprev) / Real.tan θ - 2 * μnext * Real.tan θ) * deriv g θ +
     (μnext * (1 - snext) / (Real.cos θ) ^ 2) * g θ
 
 /-- Reflection-operator version of `J_{θ_j}` (`k ≥ 1`) acting via `g (π - θ)`. -/
+@[expose]
 def angularOpHigherR (Mprev μnext : ℝ) (k : ℕ) (g : ℝ → ℝ) (θ : ℝ) : ℝ :=
   -deriv (deriv g) θ -
     (((k : ℝ) + 2 * Mprev) / Real.tan θ - 2 * μnext * Real.tan θ) * deriv g θ +
@@ -558,24 +563,49 @@ theorem angularOpHigherR_eq_of_parity (Mprev μnext : ℝ) (k : ℕ) (snext : �
   ring
 
 /-- Partial sum of angular quantum numbers `ℓ₀ + ... + ℓ_k` (0-based `k : ℕ`). -/
+@[expose]
 def partialAngularSum {d : ℕ} (ℓ : Fin (d - 1) → ℝ) (k : ℕ) : ℝ :=
   ∑ i : Fin (d - 1), if i.1 ≤ k then ℓ i else 0
 
+/-- Definitional unfolding of `partialAngularSum`. -/
+theorem partialAngularSum_def {d : ℕ} (ℓ : Fin (d - 1) → ℝ) (k : ℕ) :
+    partialAngularSum ℓ k = ∑ i : Fin (d - 1), if i.1 ≤ k then ℓ i else 0 := by rfl
+
 /-- Partial sum of Dunkl parameters `μ₀ + ... + μ_{k+1}` (0-based `k : ℕ`). -/
+@[expose]
 def partialDunklSum {d : ℕ} (μ : Fin d → ℝ) (k : ℕ) : ℝ :=
   ∑ j : Fin d, if j.1 ≤ k then μ j else 0
 
+/-- Definitional unfolding of `partialDunklSum`. -/
+theorem partialDunklSum_def {d : ℕ} (μ : Fin d → ℝ) (k : ℕ) :
+    partialDunklSum μ k = ∑ j : Fin d, if j.1 ≤ k then μ j else 0 := by rfl
+
 /-- Angular separation eigenvalues `λ_j²` (`main.tex:352, 363, 405-418`, 0-based `k = j - 1`):
 `λ_{k+1}² = 4 (∑_{i ≤ k} ℓ_i) (∑_{i ≤ k} ℓ_i + ∑_{j ≤ k+1} μ_j + k / 2)`. -/
+@[expose]
 def angularEigenval {d : ℕ} (μ : Fin d → ℝ) (ℓ : Fin (d - 1) → ℝ) (k : ℕ) : ℝ :=
   4 * partialAngularSum ℓ k * (partialAngularSum ℓ k + partialDunklSum μ (k + 1) + (k : ℝ) / 2)
 
+/-- Definitional unfolding of `angularEigenval`. -/
+theorem angularEigenval_def {d : ℕ} (μ : Fin d → ℝ) (ℓ : Fin (d - 1) → ℝ) (k : ℕ) :
+    angularEigenval μ ℓ k =
+      4 * partialAngularSum ℓ k *
+        (partialAngularSum ℓ k + partialDunklSum μ (k + 1) + (k : ℝ) / 2) := by rfl
+
 /-- Full separation constant `ϖ²` (`main.tex:432-434`):
 `ϖ² = 4 L (L + M + (d - 2) / 2)` where `L = ∑ ℓ_i` and `M = ∑ μ_j`. -/
+@[expose]
 def separationConst {d : ℕ} (μ : Fin d → ℝ) (ℓ : Fin (d - 1) → ℝ) : ℝ :=
   let L := ∑ i : Fin (d - 1), ℓ i
   let M := ∑ j : Fin d, μ j
   4 * L * (L + M + ((d : ℝ) - 2) / 2)
+
+/-- Definitional unfolding of `separationConst`. -/
+theorem separationConst_def {d : ℕ} (μ : Fin d → ℝ) (ℓ : Fin (d - 1) → ℝ) :
+    separationConst μ ℓ =
+      let L := ∑ i : Fin (d - 1), ℓ i
+      let M := ∑ j : Fin d, μ j
+      4 * L * (L + M + ((d : ℝ) - 2) / 2) := by rfl
 
 theorem separationConst_eq_angularEigenval {d : ℕ} (hd : 2 ≤ d)
     (μ : Fin d → ℝ) (ℓ : Fin (d - 1) → ℝ) :
@@ -591,6 +621,7 @@ theorem separationConst_eq_angularEigenval {d : ℕ} (hd : 2 ≤ d)
   rw [angularEigenval, hL, hM, hcast, separationConst]
 
 /-- Radial Dunkl–Schrödinger Hamiltonian `H_r U` (`main.tex:321`). -/
+@[expose]
 def radialDunklOp (d : ℕ) (ħ m Mtotal ϖsq : ℝ) (V U : ℝ → ℝ) (r : ℝ) : ℝ :=
   -(ħ ^ 2 / (2 * m)) *
       (deriv (deriv U) r + ((d - 1 + 2 * Mtotal) / r) * deriv U r) +
@@ -598,6 +629,7 @@ def radialDunklOp (d : ℕ) (ħ m Mtotal ϖsq : ℝ) (V U : ℝ → ℝ) (r : �
 
 /-- Radial Dunkl–Schrödinger ODE expression (`main.tex:425-428`, Eq. `rad`), vanishing iff
 `radialDunklOp d ħ m Mtotal ϖsq V U r = E * U r`. -/
+@[expose]
 def radialDunklODE (d : ℕ) (ħ m Mtotal ϖsq E : ℝ) (V U : ℝ → ℝ) (r : ℝ) : ℝ :=
   deriv (deriv U) r + ((d - 1 + 2 * Mtotal) / r) * deriv U r +
     (-(2 * m / ħ ^ 2) * V r - ϖsq / r ^ 2 + 2 * m * E / ħ ^ 2) * U r

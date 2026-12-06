@@ -11,9 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Ratio
 public import PaperLib.Probability.Diffusion.FokkerPlanckPotential
-public import PaperLib.Probability.LargeDeviations.GartnerEllis
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -38,7 +36,8 @@ self-interacting diffusion (SID) on the ring `[0, 2π)` studied in `arXiv:2406.1
   moments of a density on `[0, 2π)`.
 * `IsRingDensity`, `empiricalOccupation`, `currentObservable`, `IsRingSIDSolution`,
   `IsAdiabaticProcess`: density normalization, empirical occupation measure, current observable,
-  and pathwise SDE predicates built on `TauCeti.Probability.IsFilteredPreBrownianReal`.
+  and pathwise SDE predicates built on `TauCeti.Probability.IsFilteredPreBrownianReal` and
+  `ProbabilityTheory.IsBrownianReal`.
 * `ringFPCurrent`, `ringFPOperator`: stationary 1D ring Fokker–Planck current and operator,
   bridged to `ProbabilityTheory.fokkerPlanckCurrent` and `ProbabilityTheory.fokkerPlanckOperator`.
 * `gibbsZ`, `gibbsDensity`, `paperGibbsZ`, `paperGibbsDensity`: stationary exponential family and
@@ -53,12 +52,12 @@ self-interacting diffusion (SID) on the ring `[0, 2π)` studied in `arXiv:2406.1
 
 ## Source correspondence
 
-* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`): Eqs. (1)–(59).
+* `SIDRing_JPAResub.tex` (`arXiv:2406.15561v1`): Eqs. (1)–(125).
 
 ## Formalization Notes
 
-* `paperGibbsDensity` captures the literal `- sin(θ - φ) * α₂` sign typo in Eq. (12)
-  (`SIDRing_JPAResub.tex:236`) alongside the repaired `gibbsDensity` matching Eq. (38) (`:592`).
+* `paperGibbsDensity` captures the literal `- sin(θ - φ) * α₂` sign typo in Eq. (17)
+  (`SIDRing_JPAResub.tex:236`) alongside the repaired `gibbsDensity` matching `:592`.
 -/
 
 public section
@@ -73,6 +72,7 @@ namespace Papers.arxiv_2406_15561
 /-! ### Potential, drift, and trigonometric moments -/
 
 /-- Periodic pair-interaction potential `V_θ(θ') = 2 c cos(θ - θ' + φ)` on the ring. -/
+@[nolint defsWithUnderscore]
 def sidPotential (c φ θ θ' : ℝ) : ℝ :=
   2 * c * Real.cos (θ - θ' + φ)
 
@@ -86,6 +86,7 @@ theorem sidPotential_def (c φ θ : ℝ) :
 
 /-- Effective spatial-convolution drift
 `F_ρ(θ') = - ∫ θ in 0..2π, 2 c sin(θ - θ' + φ) ρ(θ)`. -/
+@[nolint defsWithUnderscore]
 def effectiveDrift (c φ : ℝ) (ρ : ℝ → ℝ) (θ' : ℝ) : ℝ :=
   - ∫ θ in (0 : ℝ)..(2 * π), 2 * c * Real.sin (θ - θ' + φ) * ρ θ
 
@@ -100,6 +101,7 @@ theorem effectiveDrift_def (c φ : ℝ) (ρ : ℝ → ℝ) :
       - ∫ θ in (0 : ℝ)..(2 * π), 2 * c * Real.sin (θ - θ' + φ) * ρ θ := by rfl
 
 /-- Measure-valued effective drift `- ∫ θ, 2 c sin(θ - θ' + φ) ∂μ`. -/
+@[nolint defsWithUnderscore]
 def measureDrift (c φ : ℝ) (μ : Measure ℝ) (θ' : ℝ) : ℝ :=
   - ∫ θ, 2 * c * Real.sin (θ - θ' + φ) ∂μ
 
@@ -112,6 +114,7 @@ theorem measureDrift_def (c φ : ℝ) (μ : Measure ℝ) :
     measureDrift c φ μ θ' = - ∫ θ, 2 * c * Real.sin (θ - θ' + φ) ∂μ := by rfl
 
 /-- First cosine Fourier moment `α₁[ρ] = ∫ θ in 0..2π, ρ(θ) cos θ`. -/
+@[nolint defsWithUnderscore]
 def alpha1 (ρ : ℝ → ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..(2 * π), ρ θ * Real.cos θ
 
@@ -120,6 +123,7 @@ def alpha1 (ρ : ℝ → ℝ) : ℝ :=
     alpha1 ρ = ∫ θ in (0 : ℝ)..(2 * π), ρ θ * Real.cos θ := by rfl
 
 /-- First sine Fourier moment `α₂[ρ] = ∫ θ in 0..2π, ρ(θ) sin θ`. -/
+@[nolint defsWithUnderscore]
 def alpha2 (ρ : ℝ → ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..(2 * π), ρ θ * Real.sin θ
 
@@ -128,6 +132,7 @@ def alpha2 (ρ : ℝ → ℝ) : ℝ :=
     alpha2 ρ = ∫ θ in (0 : ℝ)..(2 * π), ρ θ * Real.sin θ := by rfl
 
 /-- Second-harmonic cosine moment `α₃[ρ] = ∫ θ in 0..2π, ρ(θ) cos² θ`. -/
+@[nolint defsWithUnderscore]
 def alpha3 (ρ : ℝ → ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..(2 * π), ρ θ * Real.cos θ ^ 2
 
@@ -136,6 +141,7 @@ def alpha3 (ρ : ℝ → ℝ) : ℝ :=
     alpha3 ρ = ∫ θ in (0 : ℝ)..(2 * π), ρ θ * Real.cos θ ^ 2 := by rfl
 
 /-- Mixed second-harmonic moment `α₄[ρ] = ∫ θ in 0..2π, ρ(θ) cos θ sin θ`. -/
+@[nolint defsWithUnderscore]
 def alpha4 (ρ : ℝ → ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..(2 * π), ρ θ * Real.cos θ * Real.sin θ
 
@@ -144,6 +150,7 @@ def alpha4 (ρ : ℝ → ℝ) : ℝ :=
     alpha4 ρ = ∫ θ in (0 : ℝ)..(2 * π), ρ θ * Real.cos θ * Real.sin θ := by rfl
 
 /-- Second-harmonic sine moment `α₅[ρ] = ∫ θ in 0..2π, ρ(θ) sin² θ`. -/
+@[nolint defsWithUnderscore]
 def alpha5 (ρ : ℝ → ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..(2 * π), ρ θ * Real.sin θ ^ 2
 
@@ -152,6 +159,7 @@ def alpha5 (ρ : ℝ → ℝ) : ℝ :=
     alpha5 ρ = ∫ θ in (0 : ℝ)..(2 * π), ρ θ * Real.sin θ ^ 2 := by rfl
 
 /-- Phase-shifted cosine moment `α₁^φ[ρ] = ∫ θ in 0..2π, cos(θ + φ) ρ(θ)`. -/
+@[nolint defsWithUnderscore]
 def alpha1Phi (φ : ℝ) (ρ : ℝ → ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..(2 * π), Real.cos (θ + φ) * ρ θ
 
@@ -160,6 +168,7 @@ def alpha1Phi (φ : ℝ) (ρ : ℝ → ℝ) : ℝ :=
     alpha1Phi φ ρ = ∫ θ in (0 : ℝ)..(2 * π), Real.cos (θ + φ) * ρ θ := by rfl
 
 /-- Phase-shifted sine moment `α₂^φ[ρ] = ∫ θ in 0..2π, sin(θ + φ) ρ(θ)`. -/
+@[nolint defsWithUnderscore]
 def alpha2Phi (φ : ℝ) (ρ : ℝ → ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..(2 * π), Real.sin (θ + φ) * ρ θ
 
@@ -168,6 +177,7 @@ def alpha2Phi (φ : ℝ) (ρ : ℝ → ℝ) : ℝ :=
     alpha2Phi φ ρ = ∫ θ in (0 : ℝ)..(2 * π), Real.sin (θ + φ) * ρ θ := by rfl
 
 /-- Predicate for a strictly positive `2π`-periodic normalized density on the ring. -/
+@[nolint defsWithUnderscore]
 def IsRingDensity (ρ : ℝ → ℝ) : Prop :=
   Function.Periodic ρ (2 * π) ∧ (∀ θ, 0 < ρ θ) ∧ ∫ θ in (0 : ℝ)..(2 * π), ρ θ = 1
 
@@ -187,6 +197,7 @@ theorem isRingDensity_uniform : IsRingDensity (fun _ : ℝ ↦ (2 * π)⁻¹) :=
 
 /-- Stationary 1D ring Fokker–Planck probability current
 `F_ρ(θ) ρ(θ) - (D / 2) ρ'(θ)`, specialized from `ProbabilityTheory.fokkerPlanckCurrent`. -/
+@[nolint defsWithUnderscore]
 def ringFPCurrent (c D φ : ℝ) (ρ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   ProbabilityTheory.fokkerPlanckCurrent
     (fun x _ ↦ effectiveDrift c φ ρ (x 0))
@@ -217,6 +228,7 @@ theorem ringFPCurrent_def (c D φ : ℝ) (ρ : ℝ → ℝ) :
 /-- Stationary 1D ring Fokker–Planck operator
 `-(d/dθ)(F_ρ(θ) ρ(θ)) + (D / 2) ρ''(θ)`, specialized from
 `ProbabilityTheory.fokkerPlanckOperator`. -/
+@[nolint defsWithUnderscore]
 def ringFPOperator (c D φ : ℝ) (ρ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   ProbabilityTheory.fokkerPlanckOperator
     (fun x _ ↦ effectiveDrift c φ ρ (x 0))
@@ -266,6 +278,7 @@ theorem ringFPOperator_def (c D φ : ℝ) (ρ : ℝ → ℝ) :
 
 /-- Partition function `Ƶ = ∫_0^{2π} exp(-(4c/D)(cos(θ - φ) α₁ + sin(θ - φ) α₂)) dθ` for the
 repaired Gibbs stationary density. -/
+@[nolint defsWithUnderscore]
 def gibbsZ (c D φ α₁ α₂ : ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..(2 * π),
     Real.exp (-(4 * c / D) * (Real.cos (θ - φ) * α₁ + Real.sin (θ - φ) * α₂))
@@ -286,6 +299,7 @@ theorem gibbsZ_pos (c D φ α₁ α₂ : ℝ) : 0 < gibbsZ c D φ α₁ α₂ :=
 
 /-- Repaired stationary exponential density
 `ρ_inv(θ) = Ƶ⁻¹ exp(-(4c/D)(cos(θ - φ) α₁ + sin(θ - φ) α₂))`. -/
+@[nolint defsWithUnderscore]
 def gibbsDensity (c D φ α₁ α₂ θ : ℝ) : ℝ :=
   Real.exp (-(4 * c / D) * (Real.cos (θ - φ) * α₁ + Real.sin (θ - φ) * α₂)) /
     gibbsZ c D φ α₁ α₂
@@ -320,6 +334,7 @@ theorem isRingDensity_gibbsDensity (c D φ α₁ α₂ : ℝ) :
   exact div_self (gibbsZ_pos c D φ α₁ α₂).ne'
 
 /-- Partition function for the literal stationary ansatz with `- sin(θ - φ) α₂`. -/
+@[nolint defsWithUnderscore]
 def paperGibbsZ (c D φ α₁ α₂ : ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..(2 * π),
     Real.exp (-(4 * c / D) * (Real.cos (θ - φ) * α₁ - Real.sin (θ - φ) * α₂))
@@ -330,6 +345,7 @@ def paperGibbsZ (c D φ α₁ α₂ : ℝ) : ℝ :=
       Real.exp (-(4 * c / D) * (Real.cos (θ - φ) * α₁ - Real.sin (θ - φ) * α₂)) := by rfl
 
 /-- Literal stationary density ansatz carrying the `- sin(θ - φ) α₂` sign. -/
+@[nolint defsWithUnderscore]
 def paperGibbsDensity (c D φ α₁ α₂ θ : ℝ) : ℝ :=
   Real.exp (-(4 * c / D) * (Real.cos (θ - φ) * α₁ - Real.sin (θ - φ) * α₂)) /
     paperGibbsZ c D φ α₁ α₂
@@ -344,6 +360,7 @@ def paperGibbsDensity (c D φ α₁ α₂ θ : ℝ) : ℝ :=
 
 /-- Empirical occupation measure `ρ_t` of a path `X : ℝ → ℝ` up to time `t > 0`, defined as the
 normalized pushforward of Lebesgue measure on `(0, t]`. -/
+@[nolint defsWithUnderscore]
 def empiricalOccupation (X : ℝ → ℝ) (t : ℝ) : Measure ℝ :=
   if 0 < t then (ENNReal.ofReal t)⁻¹ • (volume.restrict (Ioc 0 t)).map X else 0
 
@@ -359,6 +376,7 @@ theorem empiricalOccupation_def (X : ℝ → ℝ) (t : ℝ) :
   exact ite_eq_left_iff.mpr fun h ↦ absurd ht h
 
 /-- Average speed or current observable `Ω_t = (θ_t - θ_0) / t` for `t > 0`. -/
+@[nolint defsWithUnderscore]
 def currentObservable (θ : ℝ → ℝ) (t : ℝ) : ℝ :=
   (θ t - θ 0) / t
 
@@ -371,10 +389,15 @@ theorem currentObservable_def (θ : ℝ → ℝ) :
     currentObservable θ t = (θ t - θ 0) / t := by rfl
 
 /-- Pathwise solution predicate for the ring SID SDE with empirical-occupation drift. -/
+@[nolint defsWithUnderscore]
 def IsRingSIDSolution {Ω : Type*} [mΩ : MeasurableSpace Ω]
     (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω)
     (W : ℝ≥0 → Ω → ℝ) (θ : ℝ → Ω → ℝ) (c D φ : ℝ) : Prop :=
-  TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P ∧
+  0 < D ∧
+    TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P ∧
+    ProbabilityTheory.IsBrownianReal W P ∧
+    MeasureTheory.Adapted ℱ (fun t : ℝ≥0 ↦ θ (t : ℝ)) ∧
+    (∀ᵐ ω ∂P, Continuous fun t : ℝ ↦ θ t ω) ∧
     ∀ᵐ ω ∂P, ∀ (t : ℝ) (ht : 0 ≤ t),
       θ t ω = θ 0 ω + Real.sqrt D * W ⟨t, ht⟩ ω +
         ∫ s in (0 : ℝ)..t,
@@ -385,7 +408,11 @@ def IsRingSIDSolution {Ω : Type*} [mΩ : MeasurableSpace Ω]
     (ℱ : Filtration ℝ≥0 mΩ) (P : Measure Ω)
     (W : ℝ≥0 → Ω → ℝ) (θ : ℝ → Ω → ℝ) (c D φ : ℝ) :
     IsRingSIDSolution ℱ P W θ c D φ ↔
-      TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P ∧
+      0 < D ∧
+        TauCeti.Probability.IsFilteredPreBrownianReal ℱ W P ∧
+        ProbabilityTheory.IsBrownianReal W P ∧
+        MeasureTheory.Adapted ℱ (fun t : ℝ≥0 ↦ θ (t : ℝ)) ∧
+        (∀ᵐ ω ∂P, Continuous fun t : ℝ ↦ θ t ω) ∧
         ∀ᵐ ω ∂P, ∀ (t : ℝ) (ht : 0 ≤ t),
           θ t ω = θ 0 ω + Real.sqrt D * W ⟨t, ht⟩ ω +
             ∫ s in (0 : ℝ)..t,
@@ -394,9 +421,14 @@ def IsRingSIDSolution {Ω : Type*} [mΩ : MeasurableSpace Ω]
 
 /-- Pathwise solution predicate for the adiabatic Markov approximation SDE:
 `θ_t(ω) = θ_0(ω) + √D W_t(ω) + ∫_0^t 2 c (α₂ cos(θ_s(ω)) - α₁ sin(θ_s(ω))) ds`. -/
+@[nolint defsWithUnderscore]
 def IsAdiabaticProcess {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ) (θ : ℝ → Ω → ℝ) (c D α₁ α₂ : ℝ) : Prop :=
-  ProbabilityTheory.IsBrownianReal W P ∧
+  0 < D ∧
+    ProbabilityTheory.IsBrownianReal W P ∧
+    (∀ t : ℝ, 0 ≤ t → AEMeasurable (θ t) P) ∧
+    (∀ᵐ ω ∂P, Continuous fun t : ℝ ↦ θ t ω) ∧
+    (∀ s t : ℝ≥0, ProbabilityTheory.IndepFun (θ 0) (fun ω ↦ W t ω - W s ω) P) ∧
     ∀ᵐ ω ∂P, ∀ (t : ℝ) (ht : 0 ≤ t),
       θ t ω = θ 0 ω + Real.sqrt D * W ⟨t, ht⟩ ω +
         ∫ s in (0 : ℝ)..t, 2 * c * (α₂ * Real.cos (θ s ω) - α₁ * Real.sin (θ s ω))
@@ -405,7 +437,11 @@ def IsAdiabaticProcess {Ω : Type*} [MeasurableSpace Ω]
 @[simp] theorem isAdiabaticProcess_iff {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ) (θ : ℝ → Ω → ℝ) (c D α₁ α₂ : ℝ) :
     IsAdiabaticProcess P W θ c D α₁ α₂ ↔
-      ProbabilityTheory.IsBrownianReal W P ∧
+      0 < D ∧
+        ProbabilityTheory.IsBrownianReal W P ∧
+        (∀ t : ℝ, 0 ≤ t → AEMeasurable (θ t) P) ∧
+        (∀ᵐ ω ∂P, Continuous fun t : ℝ ↦ θ t ω) ∧
+        (∀ s t : ℝ≥0, ProbabilityTheory.IndepFun (θ 0) (fun ω ↦ W t ω - W s ω) P) ∧
         ∀ᵐ ω ∂P, ∀ (t : ℝ) (ht : 0 ≤ t),
           θ t ω = θ 0 ω + Real.sqrt D * W ⟨t, ht⟩ ω +
             ∫ s in (0 : ℝ)..t,
@@ -415,6 +451,7 @@ def IsAdiabaticProcess {Ω : Type*} [MeasurableSpace Ω]
 /-! ### Adiabatic tilted generator and Bloch–Fourier tridiagonal recurrence -/
 
 /-- Tilted generator `L_k` of the adiabatic diffusion acting on smooth complex functions on `ℝ`. -/
+@[nolint defsWithUnderscore]
 def tiltedGenerator (c D α₁ α₂ k : ℝ) (f : ℝ → ℂ) (θ : ℝ) : ℂ :=
   ((2 * c * (Real.cos θ * α₂ - Real.sin θ * α₁) : ℝ) : ℂ) * (deriv f θ + (k : ℂ) * f θ) +
     ((D / 2 : ℝ) : ℂ) * (deriv (deriv f) θ + 2 * (k : ℂ) * deriv f θ + (k : ℂ) ^ 2 * f θ)
@@ -434,6 +471,7 @@ theorem tiltedGenerator_def (c D α₁ α₂ k : ℝ) (f : ℝ → ℂ) :
           (deriv (deriv f) θ + 2 * (k : ℂ) * deriv f θ + (k : ℂ) ^ 2 * f θ) := by rfl
 
 /-- Subdiagonal coefficient on `c_{n-1}` in the Bloch–Fourier tridiagonal recurrence. -/
+@[nolint defsWithUnderscore]
 def tridCoeffSub (c α₁ α₂ k : ℝ) (n : ℤ) : ℂ :=
   (c : ℂ) * (α₂ : ℂ) * (Complex.I * ((n - 1 : ℤ) : ℂ) + (k : ℂ)) +
     (c : ℂ) * (α₁ : ℂ) * (((1 - n : ℤ) : ℂ) + Complex.I * (k : ℂ))
@@ -445,6 +483,7 @@ def tridCoeffSub (c α₁ α₂ k : ℝ) (n : ℤ) : ℂ :=
         (c : ℂ) * (α₁ : ℂ) * (((1 - n : ℤ) : ℂ) + Complex.I * (k : ℂ)) := by rfl
 
 /-- Diagonal coefficient on `c_n` in the Bloch–Fourier tridiagonal recurrence. -/
+@[nolint defsWithUnderscore]
 def tridCoeffDiag (D k : ℝ) (lam : ℂ) (n : ℤ) : ℂ :=
   -((D / 2 : ℝ) : ℂ) * (n : ℂ) ^ 2 + (k : ℂ) * (D : ℂ) * Complex.I * (n : ℂ) +
     ((D / 2 : ℝ) : ℂ) * (k : ℂ) ^ 2 - lam
@@ -456,6 +495,7 @@ def tridCoeffDiag (D k : ℝ) (lam : ℂ) (n : ℤ) : ℂ :=
         ((D / 2 : ℝ) : ℂ) * (k : ℂ) ^ 2 - lam := by rfl
 
 /-- Superdiagonal coefficient on `c_{n+1}` in the Bloch–Fourier tridiagonal recurrence. -/
+@[nolint defsWithUnderscore]
 def tridCoeffSup (c α₁ α₂ k : ℝ) (n : ℤ) : ℂ :=
   (c : ℂ) * (α₂ : ℂ) * (Complex.I * ((n + 1 : ℤ) : ℂ) + (k : ℂ)) +
     (c : ℂ) * (α₁ : ℂ) * (((n + 1 : ℤ) : ℂ) - Complex.I * (k : ℂ))
@@ -470,6 +510,7 @@ def tridCoeffSup (c α₁ α₂ k : ℝ) (n : ℤ) : ℂ :=
 
 /-- Unsimplified ring level-2.5 functional `I_{2.5}^{(SID)}[ρ, j]` for constant probability
 current `j`. -/
+@[nolint defsWithUnderscore]
 def level25RateRing (c D φ : ℝ) (ρ : ℝ → ℝ) (j : ℝ) : ℝ :=
   (1 / (2 * D)) * (∫ θ in (0 : ℝ)..(2 * π), (ρ θ)⁻¹ * (ringFPCurrent c D φ ρ θ) ^ 2) +
     (j ^ 2 / (2 * D)) * (∫ θ in (0 : ℝ)..(2 * π), (ρ θ)⁻¹) -
@@ -484,6 +525,7 @@ def level25RateRing (c D φ : ℝ) (ρ : ℝ → ℝ) (j : ℝ) : ℝ :=
 
 /-- Simplified ring level-2.5 functional `I_{2.5}^{(SID)}[ρ, ω]` for constant angular current
 `ω = 2π j`. -/
+@[nolint defsWithUnderscore]
 def level25RateRingFinal (c D φ : ℝ) (ρ : ℝ → ℝ) (ω : ℝ) : ℝ :=
   (D / 2) * ∫ θ in (0 : ℝ)..(2 * π),
     ρ θ * (deriv ρ θ / (2 * ρ θ) - effectiveDrift c φ ρ θ / D) ^ 2 +
@@ -497,6 +539,7 @@ def level25RateRingFinal (c D φ : ℝ) (ρ : ℝ → ℝ) (ω : ℝ) : ℝ :=
           ω ^ 2 / (4 * π ^ 2 * D ^ 2) * (ρ θ)⁻¹ := by rfl
 
 /-- Contraction Lagrangian functional `ℒ[ρ]` with normalization Lagrange multiplier `k`. -/
+@[nolint defsWithUnderscore]
 def lagrangian25 (c D φ ω k : ℝ) (ρ : ℝ → ℝ) : ℝ :=
   (D / 2) * ∫ θ in (0 : ℝ)..(2 * π),
     ρ θ * (deriv ρ θ / (2 * ρ θ) - effectiveDrift c φ ρ θ / D) ^ 2 +
@@ -510,6 +553,7 @@ def lagrangian25 (c D φ ω k : ℝ) (ρ : ℝ → ℝ) : ℝ :=
           (ρ θ)⁻¹ * (ω ^ 2 / (4 * π ^ 2 * D ^ 2)) + k * (ρ θ - 1) := by rfl
 
 /-- Shorthand residual `A_ρ(θ) = ρ'(θ)/(2ρ(θ)) - F_ρ(θ)/D`. -/
+@[nolint defsWithUnderscore]
 def actionResidual (c D φ : ℝ) (ρ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   deriv ρ θ / (2 * ρ θ) - effectiveDrift c φ ρ θ / D
 
@@ -518,6 +562,7 @@ def actionResidual (c D φ : ℝ) (ρ : ℝ → ℝ) (θ : ℝ) : ℝ :=
     actionResidual c D φ ρ θ = deriv ρ θ / (2 * ρ θ) - effectiveDrift c φ ρ θ / D := by rfl
 
 /-- Riccati-type Euler–Lagrange residual for the contracted current rate functional. -/
+@[nolint defsWithUnderscore]
 def eulerLagrangeResidual (c D φ ω k : ℝ) (ρ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   (actionResidual c D φ ρ θ) ^ 2 + k - (ρ θ) ^ (-2 : ℤ) * (ω ^ 2 / (4 * π ^ 2 * D ^ 2)) -
     deriv (actionResidual c D φ ρ) θ -
@@ -535,6 +580,7 @@ def eulerLagrangeResidual (c D φ ω k : ℝ) (ρ : ℝ → ℝ) (θ : ℝ) : �
           ρ θ₁ * actionResidual c D φ ρ θ₁ * Real.sin (θ - θ₁) := by rfl
 
 /-- First-order perturbative source term `g(θ)` with coefficient `2c/D` in the first bracket. -/
+@[nolint defsWithUnderscore]
 def pertG (c D : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   (4 * c / D) * ρ₀ θ * (
     (2 * c / D) * (alpha2 ρ₀ * Real.cos θ - alpha1 ρ₀ * Real.sin θ) *
@@ -560,6 +606,7 @@ def pertG (c D : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) (θ : ℝ) : ℝ :=
 
 /-- Exact first-order Euler–Lagrange source term `g_exact(θ)` obtained by linearizing the
 Riccati Euler–Lagrange residual around `ρ₀` (with `4c/D` in the first bracket). -/
+@[nolint defsWithUnderscore]
 def pertGExact (c D : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) (θ : ℝ) : ℝ :=
   (4 * c / D) * ρ₀ θ * (
     (4 * c / D) * (alpha2 ρ₀ * Real.cos θ - alpha1 ρ₀ * Real.sin θ) *
@@ -584,6 +631,7 @@ def pertGExact (c D : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) (θ : ℝ) : ℝ :=
         alpha1 ρ₁ * (alpha5 ρ₀ * Real.cos θ - alpha4 ρ₀ * Real.sin θ))) := by rfl
 
 /-- First homogeneous basis function `y₀(θ) = Ƶ ρ_inv(θ) exp(-4c α₁ / D)`. -/
+@[nolint defsWithUnderscore]
 def homogY0 (c D α₁ α₂ θ : ℝ) : ℝ :=
   gibbsZ c D π α₁ α₂ * gibbsDensity c D π α₁ α₂ θ * Real.exp (-(4 * c / D) * α₁)
 
@@ -593,6 +641,7 @@ def homogY0 (c D α₁ α₂ θ : ℝ) : ℝ :=
       gibbsZ c D π α₁ α₂ * gibbsDensity c D π α₁ α₂ θ * Real.exp (-(4 * c / D) * α₁) := by rfl
 
 /-- Second homogeneous basis function `y₁(θ)` for the linearized perturbation ODE. -/
+@[nolint defsWithUnderscore]
 def homogY1 (c D α₁ α₂ θ : ℝ) : ℝ :=
   gibbsZ c D π α₁ α₂ * gibbsDensity c D π α₁ α₂ θ *
     ∫ θ₁ in (0 : ℝ)..θ, Real.exp (-(4 * c / D) * (α₁ * Real.cos θ₁ + α₂ * Real.sin θ₁))
@@ -606,6 +655,7 @@ def homogY1 (c D α₁ α₂ θ : ℝ) : ℝ :=
 
 /-- Variation-of-parameters solution formula for the linear ODE
 `-ρ₁'' + (ρ₀'/ρ₀)' ρ₁ + (ρ₀'/ρ₀) ρ₁' + g = 0` anchored at `0`. -/
+@[nolint defsWithUnderscore]
 def pertSolution (ρ₀ g : ℝ → ℝ) (c₀tilde c₁ θ : ℝ) : ℝ :=
   ρ₀ θ * (c₀tilde + c₁ * (∫ θ₁ in (0 : ℝ)..θ, (ρ₀ θ₁)⁻¹) +
     (∫ θ₁ in (0 : ℝ)..θ, (ρ₀ θ₁)⁻¹) * (∫ θ₂ in (0 : ℝ)..θ, g θ₂) -
@@ -619,6 +669,7 @@ def pertSolution (ρ₀ g : ℝ → ℝ) (c₀tilde c₁ θ : ℝ) : ℝ :=
         ∫ θ₂ in (0 : ℝ)..θ, g θ₂ * ∫ θ₁ in (0 : ℝ)..θ₂, (ρ₀ θ₁)⁻¹) := by rfl
 
 /-- Lower bound `σ_c^2[ρ̃]` on the asymptotic variance from the small-current rate expansion. -/
+@[nolint defsWithUnderscore]
 def asymptoticVarianceC (c D φ : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) : ℝ :=
   (D * ∫ θ in (0 : ℝ)..(2 * π),
     ρ₀ θ * ((1 / 2 : ℝ) * deriv (fun t ↦ ρ₁ t / ρ₀ t) θ -
@@ -634,6 +685,7 @@ def asymptoticVarianceC (c D φ : ℝ) (ρ₀ ρ₁ : ℝ → ℝ) : ℝ :=
 /-! ### Mean-field XY Hamiltonian and Euler–Maruyama recursion -/
 
 /-- Mean-field XY Hamiltonian `H_N(θ) = -(B / N) ∑_{i, j} cos(θ_j - θ_i + φ)`. -/
+@[nolint defsWithUnderscore]
 def xyHamiltonian {N : ℕ} (B φ : ℝ) (θ : Fin N → ℝ) : ℝ :=
   -(B / (N : ℝ)) * ∑ i : Fin N, ∑ j : Fin N, Real.cos (θ j - θ i + φ)
 
@@ -644,6 +696,7 @@ def xyHamiltonian {N : ℕ} (B φ : ℝ) (θ : Fin N → ℝ) : ℝ :=
 
 /-- One deterministic drift+noise step of the Euler–Maruyama scheme at step `n` with discrete
 empirical weights `(θ̂_ℓ)_{ℓ ≤ n}`. -/
+@[nolint defsWithUnderscore]
 def eulerMaruyamaStep (c D dt : ℝ) {n : ℕ} (θhat : Fin (n + 1) → ℝ) (ξ : ℝ) : ℝ :=
   θhat ⟨n, Nat.lt_succ_self n⟩ + Real.sqrt (dt * D) * ξ +
     dt * (1 / ((n + 1 : ℕ) : ℝ)) *

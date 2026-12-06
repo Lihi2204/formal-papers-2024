@@ -31,7 +31,7 @@ existence of the parabolic/Hopf–Cole solutions `(u^ε, σ^ε)` from `(3.1)`–
 vanishing-viscosity convergence `lim_{ε→0+} (u^ε, σ^ε) = (u, σ)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -696,7 +696,7 @@ theorem variationalVelocity_oleinik_entropy_jump {k M₀ : ℝ} {j : ℕ} {u₀ 
 lines 716–722, 821–835)**: at `x = 0+`, `u(0+, t) - (-1)^{j+1} k` either equals
 `(u_b(t) - (-1)^{j+1} k)^+` OR is `≤ 0` with `(u(0+, t) - (-1)^{j+1} k)^2 ≥
 [(u_b(t) - (-1)^{j+1} k)^+]^2` (repairing the flipped `≤` sign in `main.tex` line 830). -/
-def IsRepairedBLNBoundaryCondition (k : ℝ) (j : ℕ) (u_trace u_b_val : ℝ) : Prop :=
+@[expose] def IsRepairedBLNBoundaryCondition (k : ℝ) (j : ℕ) (u_trace u_b_val : ℝ) : Prop :=
   let v := u_trace - (-1 : ℝ) ^ (j + 1) * k
   let vb_pos := posPart (u_b_val - (-1 : ℝ) ^ (j + 1) * k)
   v = vb_pos ∨ (v ≤ 0 ∧ vb_pos ^ 2 ≤ v ^ 2)
@@ -711,7 +711,7 @@ theorem isRepairedBLNBoundaryCondition_def (k : ℝ) (j : ℕ) (u_trace u_b_val 
 
 /-- Literal printed BLN boundary condition from `main.tex` line 830, with the flipped `≤` sign
 `(u(0+, t) - (-1)^{j+1} k)^2 ≤ [(u_b(t) - (-1)^{j+1} k)^+]^2`. -/
-def IsLiteralPrintedBLNBoundaryCondition (k : ℝ) (j : ℕ) (u_trace u_b_val : ℝ) : Prop :=
+@[expose] def IsLiteralPrintedBLNBoundaryCondition (k : ℝ) (j : ℕ) (u_trace u_b_val : ℝ) : Prop :=
   let v := u_trace - (-1 : ℝ) ^ (j + 1) * k
   let vb_pos := posPart (u_b_val - (-1 : ℝ) ^ (j + 1) * k)
   v = vb_pos ∨ (v ≤ 0 ∧ v ^ 2 ≤ vb_pos ^ 2)
@@ -1090,7 +1090,7 @@ theorem variationalVelocity_repaired_bln_boundary {k M₀ : ℝ} {j : ℕ} {u₀
 
 /-! ### 3.11 Packaged Repaired Theorem 3.1 (`main.tex`, lines 662–688, 734–798) -/
 
-/-- **Theorem 3.1 (`\label{e3.13}`, repaired `main.tex`,
+/-- **Theorem 3.1 (Eq. (3.13), repaired `main.tex`,
 lines 662–688, 734–798)**:
 For bounded integrable initial profile `u_0` and continuous boundary profile `u_b`:
 1. For every `(x, t) ∈ quarterPlane`, the minimum in `U(x, t)` (3.10) is attained by some `y ≥ 0`,

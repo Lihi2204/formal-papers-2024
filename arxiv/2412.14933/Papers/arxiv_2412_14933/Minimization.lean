@@ -38,8 +38,8 @@ This module formalizes Section 3.2 ("Synthesis") and Section 3.3 ("Minimization"
 * `hybrid_partial_synthesis_sound`: soundness of hybrid synthesis with partial functions /
   don't-cares (`main.tex:609-620`).
 * `maj6_formula_strict_counterexample`, `maj6_formula_eq_nonstrict_majority`,
-  `maj6_strict_eq_msb`, `sumFun_six_ne_all_ones`: verified Case-1 formalization note for
-  `MAJ₆` (`main.tex:272, 582-585, 616-619`).
+  `maj6_strict_eq_msb`, `sumFun_six_ne_all_ones`: formalization note, counterexample, and exact
+  characterizations for `MAJ₆` (`main.tex:272, 582-585, 616-619`).
 * `eval_cleanupDangling`, `binarySize_cleanupDangling_le`, `eval_cleanupDuplicates`,
   `binarySize_cleanupDuplicates_le`: soundness and non-increasing size of low-effort cleanup.
 * `maj7_eq_sum7_msb`, `maj7_cleanup_removes_two_gates`: `MAJ₇` MSB identity and removal of
@@ -76,7 +76,7 @@ theorem hybrid_partial_synthesis_sound {σ : Signature} {n m k : ℕ}
 @[expose] def maj6Formula (b : BitString 3) : Bool :=
   (b 0 && b 1) || b 2
 
-/-- **Case-1 counterexample (`main.tex:272` vs. `main.tex:582-585`)**: on the balanced 6-bit input
+/-- **Counterexample (`main.tex:272` vs. `main.tex:582-585`)**: on the balanced 6-bit input
 `x = (1, 1, 1, 0, 0, 0)` of weight `3`, `(b₀ ∧ b₁) ∨ b₂` evaluates to `true`, whereas the strict
 majority `MAJ₆(x) = [sum(x) > 6 / 2]` (`main.tex:272`) evaluates to `false`. -/
 theorem maj6_formula_strict_counterexample :
@@ -87,7 +87,7 @@ theorem maj6_formula_strict_counterexample :
   · decide
   · decide
 
-/-- **Case-1 exact characterization 1 (`main.tex:582-585`)**: `(b₀ ∧ b₁) ∨ b₂` applied to
+/-- **Exact characterization 1 (`main.tex:582-585`)**: `(b₀ ∧ b₁) ∨ b₂` applied to
 `SUM₆(x)` computes the non-strict majority `[sum(x) ≥ 3]` (`Cslib.majority 6`). -/
 theorem maj6_formula_eq_nonstrict_majority (x : BitString 6) :
     maj6Formula (fun i => sumFun 6 x (Fin.cast (by decide : 3 = sumWidth 6) i)) =
@@ -99,7 +99,7 @@ theorem maj6_formula_eq_nonstrict_majority (x : BitString 6) :
   generalize weight x = w at hw ⊢
   interval_cases w <;> decide
 
-/-- **Case-1 exact characterization 2 (`main.tex:272`)**: the strict majority
+/-- **Exact characterization 2 (`main.tex:272`)**: the strict majority
 `MAJ₆(x) = [sum(x) > 3]` equals the most significant bit `b₂` of `SUM₆(x)` alone. -/
 theorem maj6_strict_eq_msb (x : BitString 6) :
     sumFun 6 x ⟨2, by decide⟩ = majFun 6 x := by
